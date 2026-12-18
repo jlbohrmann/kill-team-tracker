@@ -7,8 +7,11 @@ needed once it is installed. Everything (games, rosters, ploys, saved weapons) i
 Open `KillTeamTracker.html` (the single file) by double-clicking it. It runs fully offline in any browser.
 Keep the file in one place: the browser remembers your data per file location.
 
+## Live app
+**https://jlbohrmann.github.io/kill-team-tracker/** (GitHub Pages, deployed from `main`).
+
 ## iPhone / iPad (and PC as an installed app)
-iOS only installs web apps from an https address, so the folder has to be put online once:
+iOS only installs web apps from an https address. The live link above is that address; the steps below are for hosting a copy elsewhere:
 
 1. Unzip `kill-team-tracker-app.zip`.
 2. Go to https://app.netlify.com/drop and drag the unzipped folder onto the page
