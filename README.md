@@ -13,7 +13,7 @@ Open the app once while online; afterwards it works offline. Each time it is ope
 the newest published version automatically.
 
 ## Versions and updates
-- Claude checks the tracker artifact hourly. When it changed, it rebuilds, publishes a new version
+- Claude checks the tracker artifact weekly (Sunday evening, Swiss time) and whenever asked. When it changed, it rebuilds, publishes a new version
   `vN`, archives it in `versions/vN/` and adds it to [CHANGELOG.md](CHANGELOG.md).
 - The current version is shown in the app under **⋯** and in `version.json`.
 - To go back to an older version, see [RECOVERY.md](RECOVERY.md).

@@ -27,7 +27,7 @@ python3 tools/build.py --artifact-version <artifact_version from versions/vN/ver
 git add -A && git commit -m "vM: rollback to vN" && git push origin main
 ```
 The rollback is published as a **new** version number (vM) so devices notice the change and reload.
-Claude also pauses the hourly auto-update, otherwise it would republish the newer artifact.
+Claude also pauses the weekly auto-update, otherwise it would republish the newer artifact.
 
 ## 3. Put an older version back on the live app (by hand, without Claude)
 1. On github.com open the repository, go to `versions/vN/KillTeamTracker.html` and download it (Download raw file).
