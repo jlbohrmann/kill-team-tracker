@@ -1,6 +1,6 @@
 # Changelog
 
-Newest first. Each entry has a git tag of the same name.
+Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
 ## v3 (2026-12-18)
 - Artifact version: `1797608035-7c21`

@@ -14,7 +14,7 @@ the newest published version automatically.
 
 ## Versions and updates
 - Claude checks the tracker artifact hourly. When it changed, it rebuilds, publishes a new version
-  `vN`, tags it in git and adds it to [CHANGELOG.md](CHANGELOG.md).
+  `vN`, archives it in `versions/vN/` and adds it to [CHANGELOG.md](CHANGELOG.md).
 - The current version is shown in the app under **⋯** and in `version.json`.
 - To go back to an older version, see [RECOVERY.md](RECOVERY.md).
 
@@ -27,5 +27,6 @@ Everything is stored on the device. Use **⋯ → Backup speichern / Backup lade
 | `source/artifact.html` | The Claude artifact, unchanged |
 | `tools/build.py` | Turns the artifact into the app (`python3 tools/build.py --artifact-version <id>`) |
 | `tools/sw.template.js` | Offline cache template |
+| `versions/vN/` | Archive of every published version (see RECOVERY.md) |
 | `index.html`, `sw.js`, `version.json`, `download/` | Build output (generated, do not edit by hand) |
 | `fonts/`, icons, `manifest.webmanifest` | Static app files |

@@ -6,7 +6,7 @@ Usage (from the repository root):
 
 Reads   source/artifact.html  (the artifact's index.html, unchanged)
 Writes  index.html, sw.js, version.json, download/KillTeamTracker.html, CHANGELOG.md
-Each run increases the app version by 1. See RECOVERY.md for rollback.
+Each run increases the app version by 1 and archives it in versions/vN/. See RECOVERY.md.
 """
 import argparse, base64, datetime, hashlib, json, os, re, sys
 
@@ -89,11 +89,19 @@ open(P('sw.js'), 'w').write(sw)
 
 json.dump(vinfo, open(vfile, 'w'), indent=2); open(vfile, 'a').write('\n')
 
+# archive: every version keeps its own copy, so it can be restored without git
+arch = P('versions', f'v{ver}')
+os.makedirs(arch, exist_ok=True)
+import shutil
+shutil.copyfile(P('source', 'artifact.html'), os.path.join(arch, 'artifact.html'))
+shutil.copyfile(P('download', 'KillTeamTracker.html'), os.path.join(arch, 'KillTeamTracker.html'))
+shutil.copyfile(vfile, os.path.join(arch, 'version.json'))
+
 if not args.keep_version:
     cl = P('CHANGELOG.md')
-    body = open(cl).read() if os.path.exists(cl) else '# Changelog\n\nNewest first. Each entry has a git tag of the same name.\n'
+    body = open(cl).read() if os.path.exists(cl) else '# Changelog\n\nNewest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".\n'
     head, _, rest = body.partition('\n\n')
     rest = rest.split('\n', 1)[1] if rest.startswith('Newest first') else rest
     entry = f'## v{ver} ({today})\n- Artifact version: `{args.artifact_version}`\n- Artifact SHA-256: `{sha[:16]}…`\n' + (f'- {args.note}\n' if args.note else '')
-    open(cl, 'w').write(head + '\n\nNewest first. Each entry has a git tag of the same name.\n\n' + entry + ('\n' + rest.lstrip('\n') if rest.strip() else ''))
+    open(cl, 'w').write(head + '\n\nNewest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".\n\n' + entry + ('\n' + rest.lstrip('\n') if rest.strip() else ''))
 print(json.dumps(vinfo))
