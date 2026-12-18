@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v4 (2026-12-18)
+- Artifact version: `1797625525-325d`
+- Artifact SHA-256: `a7920e28f16b2dfc…`
+- Update from the Claude artifact (requested by Herbert)
+
 ## v3 (2026-12-18)
 - Artifact version: `1797608035-7c21`
 - Artifact SHA-256: `b1e0e616931718bd…`
