@@ -8,6 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Kill Team">
+<meta name="kt-app-version" content="v3 · 1797608035-7c21 · 2026-12-18">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -49,8 +50,8 @@ select,input{background:#151714;border:1px solid var(--line);border-radius:8px;p
 #top{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
 body{padding-bottom:env(safe-area-inset-bottom)}
 #appmenu{position:relative}#appmenu summary{list-style:none;cursor:pointer;border:1px solid var(--line);background:var(--pan2);border-radius:8px;padding:6px 12px;min-height:40px;display:flex;align-items:center}#appmenu summary::-webkit-details-marker{display:none}
-#appmenu .mn{position:absolute;right:0;top:46px;z-index:30;background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:10px;display:grid;gap:6px;width:250px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
-#appmenu .mn button{text-align:left}#appmenu .mn p{margin:0;font-size:13px;color:var(--mut)}
+#appmenu .mn{position:absolute;right:0;top:46px;z-index:30;background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:10px;display:grid;gap:6px;width:260px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+#appmenu .mn button{text-align:left}#appmenu .mn p{margin:0;font-size:13px;color:var(--mut)}#appmenu .mn .vv{color:var(--ink);font-weight:600}
 #top button{min-height:40px;padding:6px 12px}
 @media(max-width:700px){#top{position:static}#top h1{font-size:22px}#tps i{width:20px}}
 </style>
@@ -66,6 +67,8 @@ body{padding-bottom:env(safe-area-inset-bottom)}
     <button data-x="import">Backup laden…</button>
     <input type="file" id="x-file" accept="application/json,.json" hidden>
     <p id="x-msg">Sichert laufendes Spiel, Aufstellung, Roster, Ploys und gemerkte Waffen als Datei.</p>
+    <p class="vv">App-Version v3</p>
+    <p>Artefakt 1797608035-7c21 · Build 2026-12-18</p>
     <p id="x-ver"></p>
   </div></details>
 </div></header>
@@ -1159,7 +1162,7 @@ function start(data){
 /* ================= STANDALONE: BACKUP & OFFLINE ================= */
 (()=>{const msg=t=>{$('x-msg').textContent=t;};
  document.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;
-  if(b.dataset.x==='export'){const data={app:'kt-tracker',v:1,at:new Date().toISOString(),state:S,lib:LIB};const blob=new Blob([JSON.stringify(data)],{type:'application/json'});
+  if(b.dataset.x==='export'){const data={app:'kt-tracker',v:1,appVersion:'v3',at:new Date().toISOString(),state:S,lib:LIB};const blob=new Blob([JSON.stringify(data)],{type:'application/json'});
    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='killteam-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);msg('Backup erstellt.');}
   if(b.dataset.x==='import')$('x-file').click();});
  $('x-file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(d.app!=='kt-tracker'||!d.state||!d.state.cfg)throw 0;

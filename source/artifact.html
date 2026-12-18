@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kill Team Tracker</title>
+<meta name="claude:search" content="Interaktiver Spielbegleiter für Warhammer 40,000 Kill Team (Edition 2024) im Turniermodus mit Approved Ops 2024, 2025 und 2026 samt allen Crit und Tac Ops. Führt Schritt für Schritt durch Turning Points, Strategy- und Firefight-Phase, zählt CP, VP, Wunden, Aktivierungen und Ploys würfelt Schuss und Nahkampf mit allen Weapon Rules, Deckung und Obscured aus und zeigt die Killzone Volkus als drehbares 3D-Modell mit Massen, Messwerkzeug und Layout-Editor zum Nachbauen der offiziellen Karten. Für Angel of Death, Plague Marines, Goremonger und Sanctifiers sind Operatoren, Waffen und Ploys hinterlegt. Unterstützt auch Koop-Spiele gegen KI-gesteuerte NPOs. Game tracker, match companion, score keeper.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#1a1c19;--pan:#232620;--pan2:#2c302a;--line:#3d4239;--ink:#ece6d6;--mut:#a7a493;--red:#e0483e;--p0:#e0483e;--p1:#41a9c9;--npo:#9cc25b;--ok:#9cc25b;--hd:"Barlow Condensed","Arial Narrow",sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--hd);font-weight:700;line-height:1.05;margin:0}
+a{color:var(--p1)}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--pan2);border-radius:8px;padding:9px 14px;min-height:44px}
+button:hover:not(:disabled){border-color:var(--mut)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+select,input{background:#151714;border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px;font-size:16px;width:100%}
+.mut{color:var(--mut)}.sm{font-size:14px}
+.pri{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+.pri:hover:not(:disabled){filter:brightness(1.1);border-color:var(--red)}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:99px;padding:2px 10px;font-size:13px;white-space:nowrap}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#top{position:sticky;top:0;z-index:20;background:#121411;border-bottom:1px solid var(--line)}
+#top .in{max-width:1400px;margin:auto;display:flex;align-items:center;gap:12px;padding:8px 16px;flex-wrap:wrap}
+#top h1{font-size:26px;letter-spacing:.02em}
+#top h1 b{color:var(--red)}
+#tps{display:flex;gap:4px}
+#tps i{width:30px;height:8px;border-radius:2px;background:var(--line);display:block}
+#tps i.on{background:var(--red)}#tps i.done{background:var(--mut)}
+#phase{font-family:var(--hd);font-size:18px;font-weight:600;color:var(--mut)}
+#top .sp{flex:1}
+#top button{min-height:40px;padding:6px 12px}
+@media(max-width:700px){#top{position:static}#top h1{font-size:22px}#tps i{width:20px}}
+</style>
+<header id="top"><div class="in">
+  <h1>Kill <b>Team</b> Tracker</h1>
+  <div id="tps" aria-label="Turning Points"></div>
+  <span id="phase"></span>
+  <span class="sp"></span>
+  <button id="b-undo" data-a="undo" title="Letzten Schritt rückgängig">↶ Rückgängig</button>
+  <button id="b-setup" data-a="tosetup">Aufstellung</button>
+</div></header>
+
+<style>
+#score{max-width:1400px;margin:auto;padding:14px 16px 0;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:stretch}
+.pl{background:var(--pan);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:10px;padding:10px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 16px;align-items:center}
+.pl .nm{font-family:var(--hd);font-size:22px;font-weight:700;line-height:1.1}
+.pl .tm{font-size:14px;color:var(--mut);grid-column:1}
+.pl .nm{grid-column:1;grid-row:1}.pl .tm{grid-row:2}.pl .cpb{grid-column:1;grid-row:3}
+.pl .big{font-family:var(--hd);font-size:44px;font-weight:700;line-height:1;text-align:center;grid-row:1/4}.pl .vpb{grid-column:2}.pl .cpv{grid-column:3}
+.pl .big small{display:block;font-size:13px;font-weight:500;color:var(--mut);letter-spacing:.04em}
+.pl .cpb{display:flex;align-items:center;gap:4px}
+.pl .cpb button{min-height:32px;min-width:32px;padding:0 8px}
+.ini{color:var(--c);font-weight:600;font-size:13px}
+.cards{grid-column:1/-1;display:flex;gap:4px;flex-wrap:wrap}
+.cards button{min-height:28px;padding:0 8px;font-size:12px;border-radius:99px}
+.cards button.used{text-decoration:line-through;opacity:.45}
+#tpbig{display:grid;place-items:center;text-align:center;padding:0 6px}
+#tpbig b{font-family:var(--hd);font-size:56px;line-height:.9}
+#tpbig span{font-size:13px;color:var(--mut)}
+@media(max-width:700px){#score{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}#tpbig{display:none}.pl{padding:8px 10px;gap:2px 10px}.pl .nm{font-size:18px}.pl .big{font-size:30px}.cards .sm{display:none}}
+</style>
+<section id="score"></section>
+
+<style>
+#main{max-width:1400px;margin:auto;padding:14px 16px 40px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:980px){#main{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:18px}
+#step .ph{font-family:var(--hd);font-size:15px;font-weight:600;color:var(--c,var(--red))}
+#step h2{font-size:38px;margin:2px 0 10px}
+#step .txt p{margin:0 0 10px;max-width:68ch}
+#step ol.ck{list-style:none;padding:0;margin:12px 0;display:grid;gap:6px}
+#step ol.ck li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;background:#1d201b;border-radius:8px;cursor:pointer}
+#step ol.ck li::before{content:"";flex:none;width:20px;height:20px;border:2px solid var(--mut);border-radius:5px;margin-top:2px}
+#step ol.ck li.on{color:var(--mut)}
+#step ol.ck li.on::before{background:var(--ok);border-color:var(--ok)}
+.nav{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.nav .nx{flex:1;font-size:14px;color:var(--mut)}
+.nav .nx b{color:var(--ink);font-weight:600}
+.box{border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0;background:#1d201b}
+.box h3{font-size:20px;margin-bottom:6px}
+.seg{display:inline-flex;gap:0;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:transparent}
+.seg button.on{background:var(--ink);color:#1a1c19;font-weight:600}
+.acts{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}
+.acts button{text-align:left;display:flex;justify-content:space-between;gap:8px}
+.acts button i{font-style:normal;color:var(--mut);font-size:14px}
+.acts button.done{background:#3a3f36;text-decoration:line-through}
+.apbar{display:flex;gap:4px;margin:8px 0}
+.apbar span{flex:1;height:10px;border-radius:3px;background:var(--line)}
+.apbar span.u{background:var(--c,var(--red))}
+.olist{display:grid;gap:6px}
+.olist button{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;border-left:4px solid var(--c)}
+.flow{margin:6px 0 0;padding-left:22px}
+.flow li{margin:3px 0}
+.log{font-size:13px;color:var(--mut);max-height:160px;overflow:auto;margin:0;padding-left:18px}
+.wtag{font-size:12px;font-weight:600;border-radius:4px;padding:1px 6px;background:#5b2a24;color:#ffd7d2}
+</style>
+<main id="main">
+<section id="left">
+  <div id="setup" class="card"></div>
+  <div id="step" class="card" hidden></div>
+</section>
+
+<style>
+#side{position:sticky;top:70px;max-height:calc(100vh - 80px);overflow:auto;overscroll-behavior:contain}
+@media(max-width:980px){#side{position:static}}
+.tabs{display:flex;gap:4px;overflow-x:auto;margin-bottom:8px}
+.tabs button{flex:none;border-radius:8px 8px 0 0;border-bottom:0;background:transparent;font-family:var(--hd);font-size:18px;font-weight:600;padding:6px 14px}
+.tabs button.on{background:var(--pan);border-color:var(--line);color:var(--ink)}
+.panel{background:var(--pan);border:1px solid var(--line);border-radius:0 12px 12px 12px;padding:14px}
+#kzwrap{position:relative;border-radius:10px;overflow:hidden;background:radial-gradient(120% 90% at 50% 20%,#3a352b 0%,#161712 75%);touch-action:none}
+#kz{display:block;width:100%;height:420px;cursor:grab}
+#kz:active{cursor:grabbing}
+#kzbar{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+#kzbar button{min-height:38px;padding:4px 10px;font-size:14px}
+#kzinfo{margin-top:10px}
+#kzinfo h3{font-size:24px}
+#kzinfo ul{margin:6px 0;padding-left:20px}
+.legend{position:absolute;left:10px;right:10px;top:8px;font-size:12px;color:#d9d3c0;text-shadow:0 1px 2px #000;pointer-events:none}
+.opgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:560px){.opgrid{grid-template-columns:minmax(0,1fr)}}
+.op{border:1px solid var(--line);border-left:4px solid var(--c);border-radius:8px;padding:8px 10px;margin-bottom:6px;background:#1d201b}
+.op.x{opacity:.65}.op.dead{opacity:.35}
+.op .h{display:flex;justify-content:space-between;gap:6px;align-items:baseline}
+.op .h b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wb{height:8px;background:var(--line);border-radius:3px;margin:6px 0;overflow:hidden}
+.wb i{display:block;height:100%;background:var(--c)}
+.op .ctl{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.op .ctl button{min-height:34px;min-width:34px;padding:0 8px;font-size:14px}
+table.vp{width:100%;border-collapse:collapse;font-size:15px}
+table.vp th,table.vp td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:center}
+table.vp th:first-child,table.vp td:first-child{text-align:left}
+table.vp td button{min-height:30px;min-width:30px;padding:0 6px;font-size:13px}
+table.vp .tot{font-family:var(--hd);font-size:22px;font-weight:700}
+.rules h3{font-size:22px;margin:14px 0 4px}
+.rules p,.rules li{max-width:68ch}
+.rules ul{padding-left:20px;margin:4px 0}
+.tdchip{border-color:var(--npo);color:var(--npo);min-height:36px;padding:2px 12px;border-radius:99px;font-size:14px}.tdchip.on{background:var(--npo);color:#1a1c19;font-weight:600}.tdrow{margin:8px 0}
+.tdbadge{display:inline-block;background:rgba(156,194,91,.15);border:1px solid var(--npo);color:#cfe6a8;border-radius:8px;padding:4px 10px;font-size:14px;margin:4px 0}.tdbox{border:1px dashed var(--npo);border-radius:10px;padding:10px;margin:8px 0}.acts button.lead{border-color:var(--ink)}
+.tk{min-height:30px!important;padding:0 10px!important;font-size:13px!important;border-radius:99px}.tk.on{background:#5b2a24;border-color:#e0483e;color:#ffd7d2}
+table.wt{width:100%;border-collapse:collapse;margin:6px 0;font-size:13px}table.wt td{border-bottom:1px solid var(--line);padding:3px 4px}
+.wpick{margin:8px 0}.wpick .acts{margin-top:4px}.wpick button.on{background:var(--ink);color:#1a1c19}.wpick button.on i{color:#1a1c19}
+.fg4{display:grid;grid-template-columns:minmax(0,2fr) repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
+@media(max-width:560px){.fg4{grid-template-columns:repeat(2,minmax(0,1fr))}.fg4 label:first-child{grid-column:1/-1}}
+.wr{display:flex;flex-wrap:wrap;gap:4px}.wr button{min-height:34px;padding:2px 10px;font-size:14px;border-radius:99px}.wr button.on{background:var(--ink);color:#1a1c19;font-weight:600}
+.rl{margin:6px 0;padding-left:18px}.ckl{display:inline-flex;gap:6px;align-items:center;font-size:14px}.ckl input[type=checkbox]{width:20px;height:20px;min-height:0}
+.pv{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chip.warn{border-color:var(--red);color:#ffb4ad}button.big{font-size:20px;padding:10px 22px}
+.res{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;background:#1d201b}.res h4{margin:0 0 6px;font-family:var(--hd);font-size:21px}.res.out{border-color:var(--ink)}
+.dice{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+.die{width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center;font-family:var(--hd);font-size:24px;font-weight:700;border-radius:9px;position:relative;border:2px solid var(--line);background:transparent;color:var(--mut)}
+.die.n{background:var(--ink);color:#1a1c19;border-color:var(--ink)}.die.c{background:var(--red);color:#fff;border-color:var(--red)}.die.auto{border-style:dashed}button.die:disabled{opacity:1}
+.die.rr::after{content:"↻";position:absolute;top:-7px;right:-7px;font:12px/16px Barlow,sans-serif;background:#121411;color:var(--ink);border-radius:99px;width:16px;height:16px}
+.die.sel{outline:3px solid var(--p1);outline-offset:2px}.die.roll{animation:roll .45s ease-out}
+@keyframes roll{0%{transform:rotate(-200deg) scale(.4);opacity:0}100%{transform:none;opacity:1}}
+.tally{margin:4px 0;font-size:15px}b.c{color:#ff8f86}.eff{margin:4px 0;padding-left:18px;font-size:14px}
+.dmg{font-family:var(--hd);font-size:20px;color:var(--mut)}.dmg b{font-size:44px;color:var(--red)}
+.fstat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:8px}.fstat div{border-left:4px solid var(--c);padding:4px 8px;background:#151714;border-radius:6px;display:flex;justify-content:space-between}
+</style>
+<aside id="side">
+  <nav class="tabs" role="tablist">
+    <button data-tab="kz" class="on">Killzone 3D</button>
+    <button data-tab="ops">Operatoren</button>
+    <button data-tab="dice">Würfeln</button>
+    <button data-tab="vp">Wertung</button>
+    <button data-tab="ploy">Ploys &amp; Ausrüstung</button>
+    <button data-tab="rules">Regeln</button>
+  </nav>
+  <div class="panel" id="p-kz">
+    <div id="kzwrap"><canvas id="kz" aria-label="Drehbares 3D-Modell der Killzone"></canvas><div class="legend" id="kzleg"></div></div>
+    <div id="kzbar">
+      <button data-kz="top">Draufsicht</button>
+      <button data-kz="iso">Schrägansicht</button>
+      <button data-kz="spin" id="kzspin">Rotation: an</button>
+      <button data-kz="lbl" id="kzlbl">Beschriftung: an</button>
+      <button data-kz="mk" id="kzmk">Marker: an</button>
+      <button data-kz="dims" id="kzdim">Masse: an</button>
+      <button data-kz="meas" id="kzmeas">Messen</button>
+      <button data-kz="edit" id="kzedit">Layout bearbeiten</button>
+    </div>
+    <div id="kzinfo"></div>
+  </div>
+  <div class="panel" id="p-ops" hidden></div>
+  <div class="panel" id="p-dice" hidden></div>
+  <div class="panel" id="p-vp" hidden></div>
+  <div class="panel" id="p-ploy" hidden></div>
+  <div class="panel rules" id="p-rules" hidden></div>
+</aside>
+</main>
+
+<style>
+.sec{margin-bottom:22px}
+.sec>h2{font-size:30px;margin-bottom:10px}
+.sec h3{font-size:22px;margin:10px 0 6px}
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+label.f{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+.pbox{border:1px solid var(--line);border-top:4px solid var(--c);border-radius:10px;padding:14px;margin-bottom:14px;background:#1d201b}
+.ros{display:grid;gap:6px;margin:8px 0}
+.ros .r{display:grid;grid-template-columns:minmax(0,1fr) 70px 70px 44px;gap:6px}
+.ros .r.p{grid-template-columns:minmax(0,1fr) 130px 60px 44px}
+.ros .r button{padding:0}
+.hint{font-size:14px;color:var(--mut);margin:4px 0}
+.eq{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px}
+.eq label{display:flex;gap:8px;align-items:center;font-size:15px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.eq input{width:20px;height:20px;min-height:0}
+</style>
+
+<div id="toast" role="status" hidden></div>
+<style>#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:50;background:var(--ink);color:#1a1c19;padding:10px 16px;border-radius:10px;font-weight:600;max-width:calc(100% - 32px);box-shadow:0 8px 30px rgba(0,0,0,.5)}</style>
+<script>
+{
+/* ================= DATA ================= */
+const WH='https://wahapedia.ru/kill-team3/';
+const TEAMS=[
+['Imperium',[['Angel of Death','angel-of-death'],['Battleclade','battleclade'],['Celestian Insidiants','celestian-insidiants'],['Death Korps','death-korps'],['Deathwatch','deathwatch'],['Elucidian Starstrider','elucidian-starstrider'],['Exaction Squad','exaction-squad'],['Hunter Clade','hunter-clade'],['Imperial Navy Breacher','imperial-navy-breacher'],['Inquisitorial Agent','inquisitorial-agent'],['Kasrkin','kasrkin'],['Legion of the Damned','legion-of-the-damned'],['Novitiates','novitiates'],['Phobos Strike Team','phobos-strike-team'],['Ratlings','ratlings'],['Sanctifiers','sanctifiers'],['Scout Squad','scout-squad'],['Spectre Squad','spectre-squad'],['Tempestus Aquilons','tempestus-aquilons'],['Wolf Scouts','wolf-scouts']]],
+['Chaos',[['Blooded','blooded'],['Chaos Cult','chaos-cult'],['Fellgor Ravager','fellgor-ravager'],['Gellerpox Infected','gellerpox-infected'],['Goremonger','goremonger'],['Legionary','legionary'],['Murderwing','murderwing'],['Nemesis Claw','nemesis-claw'],['Plague Marines','plague-marines'],['Warpcoven','warpcoven']]],
+['Aeldari',[['Blades of Khaine','blades-of-khaine'],['Corsair Voidscarred','corsair-voidscarred'],['Exodite Dragon Masters','exodite-dragon-masters'],['Hand of the Archon','hand-of-the-archon'],['Mandrakes','mandrakes'],['Void-dancer Troupe','void-dancer-troupe']]],
+['Xenos',[['Brood Brother','brood-brother'],['Canoptek Circle','canoptek-circle'],['Farstalker Kinband','farstalker-kinband'],['Hearthkyn Salvager','hearthkyn-salvager'],['Hernkyn Yaegir','hernkyn-yaegir'],['Hierotek Circle','hierotek-circle'],['Kommandos','kommandos'],['Nobz Mob','nobz-mob'],['Pathfinders','pathfinders'],['Raveners','raveners'],['Vespid Stingwings','vespid-stingwings'],['Wrecka Krew','wrecka-krew'],['Wyrmblade','wyrmblade'],['XV26 Stealth Battlesuits','xv26-stealth-battlesuits']]]
+];
+const TEAM={};TEAMS.forEach(([g,l])=>l.forEach(([n,s])=>TEAM[s]=n));
+const teamUrl=s=>s&&TEAM[s]?WH+'kill-teams/'+s:WH+'nav.html';
+/* ================= TEAM DATA (Werte aus Wahapedia, Texte eigene Zusammenfassungen) ================= */
+const PP=['Plasma pistol (standard)','R',4,3,3,5,'Range 8", Piercing 1'],PS=['Plasma pistol (supercharge)','R',4,3,4,5,'Range 8", Hot, Lethal 5+, Piercing 1'];
+const HBP=['Heavy bolt pistol','R',4,3,3,4,'Range 8", Piercing Crits 1'],BP=['Bolt pistol','R',4,3,3,4,'Range 8"'],FI=['Fists','M',4,3,3,4,''];
+const ABR=['Auto bolt rifle','R',4,3,3,4,'Torrent 1"'],BR=['Bolt rifle','R',4,3,3,4,'Piercing Crits 1'],SBH=['Stalker bolt rifle (heavy)','R',4,3,3,5,'Heavy (Dash only), Lethal 5+, Piercing Crits 1'],SBM=['Stalker bolt rifle (mobile)','R',4,3,3,4,''];
+const AP=['Autopistol','R',4,4,2,3,'Range 8"'],HF=['Hand flamer','R',4,2,3,3,'Range 6", Saturate, Torrent 1", Blaze'],GB=['Gun butt','M',3,4,2,3,''],CS4=['Chainsword','M',4,4,4,5,''];
+const TD={
+'angel-of-death':{upd:'Aug. 2026',arch:['Seek & Destroy','Security'],size:6,
+ sel:'1 Anführer (Assault Intercessor Sergeant, Intercessor Sergeant oder Space Marine Captain) und 5 aus Assault Intercessor Grenadier, Assault Intercessor Warrior, Eliminator Sniper, Heavy Intercessor Gunner, Intercessor Gunner, Intercessor Warrior. Außer den Warriors jeder nur einmal.',
+ ops:[
+ {k:'cap',n:'Space Marine Captain',apl:3,mv:6,sv:3,w:15,lead:1,wp:[PP,PS,['Power fist','M',5,3,5,7,'Brutal']],ab:[['Heroic Leader','Zusätzliche 0CP-Nutzung bei Firefight Ploys und Doctrine, einmal pro TP.'],['Iron Halo','Einmal pro Schlacht den Schaden eines normalen Treffers ignorieren.']]},
+ {k:'asg',n:'Assault Intercessor Sergeant',apl:3,mv:6,sv:3,w:15,lead:1,opt:'Hand flamer oder Heavy bolt pistol mit Chainsword, Power fist, Power weapon oder Thunder hammer; oder Plasma pistol mit Chainsword.',wp:[['Hand flamer','R',4,2,3,3,'Range 6", Saturate, Torrent 1"'],HBP,PP,PS,['Chainsword','M',5,3,4,5,''],['Power fist','M',5,4,5,7,'Brutal'],['Power weapon','M',5,3,4,6,'Lethal 5+'],['Thunder hammer','M',5,4,5,6,'Shock, Stun']],ab:[['Doctrine Warfare','Je einmal pro Schlacht kostet Assault oder Tactical Combat Doctrine 0CP.'],['Chapter Veteran','Wählt einen zusätzlichen Chapter Tactic.']]},
+ {k:'isg',n:'Intercessor Sergeant',apl:3,mv:6,sv:3,w:15,lead:1,wp:[ABR,BR,SBH,SBM,['Chainsword','M',4,3,4,5,''],FI,['Power fist','M',4,4,5,7,'Brutal'],['Power weapon','M',4,3,4,6,'Lethal 5+'],['Thunder hammer','M',4,4,5,6,'Shock, Stun']],ab:[['Doctrine Warfare','Je einmal pro Schlacht kostet Devastator oder Tactical Combat Doctrine 0CP.'],['Chapter Veteran','Wählt einen zusätzlichen Chapter Tactic.']]},
+ {k:'aig',n:'Assault Intercessor Grenadier',apl:3,mv:6,sv:3,w:14,wp:[HBP,['Chainsword','M',5,3,4,5,'']],ab:[['Grenadier','Frag und Krak ohne Verbrauch der Einsätze, Hit dabei 1 besser.']]},
+ {k:'aiw',n:'Assault Intercessor Warrior',apl:3,mv:6,sv:3,w:14,multi:1,wp:[HBP,['Chainsword','M',5,3,4,5,'']],ab:[]},
+ {k:'hig',n:'Heavy Intercessor Gunner',apl:3,mv:5,sv:3,w:18,wp:[BP,['Heavy bolter (focused)','R',5,3,4,5,'Piercing Crits 1'],['Heavy bolter (sweeping)','R',4,3,4,5,'Piercing Crits 1, Torrent 1"'],FI],ab:[]},
+ {k:'ig',n:'Intercessor Gunner',apl:3,mv:6,sv:3,w:14,opt:'Auxiliary grenade launcher plus Auto bolt rifle, Bolt rifle oder Stalker bolt rifle.',wp:[ABR,['Aux. grenade launcher (frag)','R',4,3,2,4,'Blast 2"'],['Aux. grenade launcher (krak)','R',4,3,4,5,'Piercing 1'],BR,SBH,SBM,FI],ab:[]},
+ {k:'iw',n:'Intercessor Warrior',apl:3,mv:6,sv:3,w:14,multi:1,wp:[ABR,BR,SBH,SBM,FI],ab:[]},
+ {k:'es',n:'Eliminator Sniper',apl:3,mv:7,sv:3,w:12,wp:[BP,['Bolt sniper rifle (executioner)','R',4,2,3,4,'Heavy (Dash only), Saturate, Seek Light, Silent'],['Bolt sniper rifle (hyperfrag)','R',4,2,2,4,'Blast 1", Heavy (Dash only), Silent'],['Bolt sniper rifle (mortis)','R',4,2,3,3,'Devastating 3, Heavy (Dash only), Piercing 1, Silent'],FI],ab:[['Camo Cloak','Ignoriert Saturate, wenn auf ihn geschossen wird, und hat den Chapter Tactic Stealthy.'],['Optics (1AP)','Bis zur nächsten Aktivierung sind Ziele für ihn nicht obscured.']]}],
+ fac:[['Chapter Tactics','Primären und sekundären Tactic wählen, z. B. Aggressive (Rending im Nahkampf), Stealthy (zusätzlicher Cover-Save), Hardy (Verteidigung 5+ wird Krit), Sharpshooter (Bolt-Waffen Accurate 1 und Severe).'],['Astartes','Zwei Shoot- oder zwei Fight-Aktionen pro Aktivierung, Counteract unabhängig von der Order.']],
+ ploys:[['Combat Doctrine','S','Devastator, Tactical oder Assault wählen: passende Waffen erhalten Balanced.'],['And They Shall Know No Fear','S','Stat-Änderungen durch Verletzung ignorieren.'],['Adaptive Tactics','S','Sekundären Chapter Tactic bis Ende des TP wechseln.'],['Indomitus','S','Bei 2+ Fehlwürfen in der Verteidigung einen verwerfen, einen anderen als normalen Erfolg behalten.'],['Adjust Doctrine','F','Combat Doctrine während der Aktivierung wechseln.'],['Transhuman Physiology','F','Beim Beschuss einen normalen Save als Krit behalten.'],['Shock Assault','F','Nach einem Charge erhält die Nahkampfwaffe Shock, erster Krit +1 Schaden (max. 7).'],['Wrath of Vengeance','F','Beim Counteract eine zusätzliche, andere 1AP-Aktion.']],
+ eq:[['Purity Seals','Einmal pro TP beim Schießen oder Kämpfen einen Fehlwurf verwerfen und einen anderen als normalen Erfolg behalten.'],['Chapter Reliquaries','Wrath of Vengeance kostet mit Engage-Order 0CP.'],['Tilting Shields','Einmal pro TP: Gegner, die gegen ihn kämpfen, behalten nur echte 6en als Krits.'],['Auspex','Einmal pro TP beim Schießen: Gegner bis 8" sind nicht obscured.']]},
+'plague-marines':{upd:'Okt. 2026',arch:['Seek & Destroy','Security'],size:6,def:{dr:1},tok:['poison'],
+ sel:'1 Plague Marine Champion und 5 verschiedene aus Bombardier, Fighter, Heavy Gunner, Icon Bearer, Malignant Plaguecaster, Warrior.',
+ ops:[
+ {k:'champ',n:'Plague Marine Champion',apl:3,mv:5,sv:3,w:15,lead:1,wp:[PP,PS,['Plague sword','M',5,3,4,5,'Severe, Poison, Toxic']],ab:[['Grandfather\'s Blessing','Heilt Wunden, wenn das Plague sword Gegner mit eurem Poison-Token beschädigt (max. 3 pro TP).']]},
+ {k:'bomb',n:'Plague Marine Bombardier',apl:3,mv:5,sv:3,w:14,wp:[['Boltgun','R',4,3,3,4,''],FI],ab:[['Grenadier','Blight- und Krak-Granaten ohne Verbrauch, Hit 1 besser, Blight erhält Toxic.']]},
+ {k:'fight',n:'Plague Marine Fighter',apl:3,mv:5,sv:3,w:14,wp:[BP,['Flail of Corruption','M',5,3,4,5,'Brutal, Severe, Shock, Poison']],ab:[['Flail (1AP)','Schaden an allen anderen sichtbaren Operatoren bis 2", Gegner können Poison erhalten.']]},
+ {k:'hg',n:'Plague Marine Heavy Gunner',apl:3,mv:5,sv:3,w:14,wp:[BP,['Plague spewer','R',5,2,3,3,'Range 7", Saturate, Severe, Torrent 2", Poison'],FI],ab:[]},
+ {k:'icon',n:'Plague Marine Icon Bearer',apl:3,mv:5,sv:3,w:14,wp:[BP,['Plague knife','M',5,3,3,4,'Severe, Poison']],ab:[['Icon Bearer','Zählt beim Kontrollieren von Markern mit APL +1.'],['Icon of Contagion','Contagion kostet im gegnerischen Gebiet 0CP.']]},
+ {k:'mp',n:'Malignant Plaguecaster',apl:3,mv:5,sv:3,w:14,wp:[['Entropy','R',4,3,3,7,'Psychic, Range 7", Saturate, Severe, Poison'],['Plague wind','R',6,3,2,3,'Psychic, Saturate, Severe, Torrent 1", Poison'],['Corrupted staff','M',4,3,3,4,'Psychic, Severe, Shock, Stun, Poison']],ab:[['Poisonous Miasma (1AP)','Gegner erhält Poison oder nimmt 3 Schaden, wenn er schon einen hat.'],['Putrescent Vitality (1AP)','Heilt einen Verbündeten bis 3" (2W6), einmal pro TP.']]},
+ {k:'war',n:'Plague Marine Warrior',apl:3,mv:5,sv:3,w:14,def:{dcrit5:1},wp:[['Boltgun','R',4,3,3,4,'Toxic'],['Plague knife','M',4,3,3,4,'Severe, Poison']],ab:[['Repulsive Fortitude','Beim Beschuss sind Verteidigungswürfe ab 5+ Krits.']]}],
+ fac:[['Astartes','Zwei Shoot- oder zwei Fight-Aktionen pro Aktivierung, Counteract unabhängig von der Order.'],['Poison','Operator mit Poison-Token nimmt bei jeder Aktivierung 1 Schaden.'],['Toxic','Gegen Ziele mit eurem Poison-Token +1 auf beide Dmg-Werte.'],['Disgustingly Resilient','Macht ein Angriffswürfel 3+ Schaden, W6: ab 4+ wird der Schaden um 1 reduziert.']],
+ ploys:[['Contagion','S','Gegner nahe Poison-Gegnern oder Icon Bearern: weniger Move, schlechterer Hit.'],['Lumbering Death','S','Waffen erhalten Ceaseless, wenn der Operator sich höchstens 3" bewegt hat.'],['Cloud of Flies','S','Marker, der Schüsse aus der Distanz auf Plague Marines obscured.'],['Nurglings','S','APL eines Gegners −1 bis zu seiner nächsten Aktivierung.'],['Virulent Poison','F','Ein Gegner nahe dem aktiven Operator erhält Poison.'],['Sickening Resilience','F','Disgustingly Resilient reduziert um 1 mehr (min. 2).'],['Poisonous Demise','F','Beim Ausschalten erhalten nahe Gegner Poison oder Schaden.'],['Curse of Rot','F','Im Kampf verursachen die 3en des Gegners Schaden bei ihm.']],
+ eq:[['Plague Bells','Plague Marines ignorieren Stat-Änderungen durch Verletzung.'],['Plague Rounds','Boltguns und Bolt pistols erhalten Poison und Severe.'],['Blight Grenades','2× pro Schlacht: Atk 4, Hit 4+, Dmg 2/4, Range 6", Blast 2", Saturate, Severe, Poison.'],['Poison Vents','Gegner, die bis 3" aktiviert werden, erhalten bei 3 auf W3 Poison (oder W3 Schaden).']],
+ xw:[['Blight grenade','R',4,4,2,4,'Range 6", Blast 2", Saturate, Severe, Poison, Limited 2']]},
+'goremonger':{upd:'Okt. 2026',arch:['Seek & Destroy','Recon'],size:8,def:{cap8:1},gore:1,
+ sel:'1 Blood Herald und 7 aus Aspirant, Bloodtaker, Impaler, Inciter, Skullclaimer, Stalker. Außer den Aspirants jeder nur einmal.',
+ ops:[
+ {k:'her',n:'Blood Herald',apl:2,mv:7,sv:5,w:11,lead:1,wp:[['Icon of Khorne','R',4,2,4,4,'Range 8", Saturate'],['Chainblade','M',4,3,4,5,'Rending']],ab:[['Khorne\'s Favour','Einmal pro Aktivierung: bei leerem Gore Tank den Tank erhöhen.'],['Impending Apotheosis','Einmal pro Schlacht den Schaden eines normalen Treffers ignorieren.']]},
+ {k:'asp',n:'Aspirant',apl:2,mv:7,sv:5,w:10,multi:1,wp:[AP,['Chainglaive','M',4,3,4,5,'Rending']],ab:[['Obsessive Bloodlust','Einmal pro TP nach einem Kampf ohne Gegner in Kontrollreichweite: freier Charge (max. 2").']]},
+ {k:'bt',n:'Bloodtaker',apl:2,mv:7,sv:5,w:10,wp:[AP,['Ritual blade','M',4,3,3,5,'Ritual']],ab:[['Ritual','Schaden im Kampf kann den Gore Tank erhöhen.'],['Transfusion Ritual (1AP)','Gore Tank abgeben, um den eines nahen Goremongers zu erhöhen.']]},
+ {k:'imp',n:'Impaler',apl:2,mv:7,sv:5,w:10,wp:[AP,['Fleshskewer','R',4,3,4,5,'Range 8", Piercing Crits 1, Stun, Drag'],['Fleshskewer (stab)','M',4,3,3,4,'']],ab:[['Drag','Getroffenes Ziel kann zu ihm gezogen werden.'],['Gore-Fuel (1AP)','Gore Tank ausgeben: Fleshskewer erhält Severe, bis er genutzt wird.']]},
+ {k:'inc',n:'Inciter',apl:2,mv:7,sv:5,w:10,wp:[['Dual autopistols (focused)','R',4,3,2,2,'Range 8", Ceaseless, Devastating 1, Rending'],['Dual autopistols (point-blank)','M',4,3,3,4,'Ceaseless, Rending']],ab:[['Dash and Spray (1AP)','Freier Dash und freier Schuss mit den fokussierten Pistolen.'],['Incite the Hunt','Bei einem Kill auf Distanz kann ein naher Goremonger seinen Gore Tank erhöhen.'],['Bleeding','Beschädigte Gegner erhalten Bleeding-Tokens, die Goremonger für den Gore Tank nutzen.']]},
+ {k:'sk',n:'Skullclaimer',apl:2,mv:7,sv:5,w:10,wp:[AP,['Great chainaxe','M',4,3,5,6,'Brutal']],ab:[['Brutish','Kann Krit-Schaden, den er nimmt, als normalen Schaden behandeln.'],['Claim Skull','Einmal pro TP: Kill mit der Great chainaxe bringt 1CP.']]},
+ {k:'st',n:'Stalker',apl:2,mv:7,sv:5,w:10,wp:[AP,['Pickrippers','M',4,3,4,5,'Rending']],ab:[['Climbing Picks','Beim Klettern zählt die Höhe als 2".'],['Rooftop Stalker','Nahkampfwaffen erhalten Relentless, wenn er von Vantage aus oder gegen einen Gegner darauf kämpft.']]}],
+ fac:[['Runes of Khorne','Goremonger verlieren pro Shoot-Aktion höchstens 8 Wunden.'],['Gore Tanks','Jeder Operator hat einen Tank (leer, halb, voll), startet halb voll. Steigt beim Ausschalten naher Gegner, sinkt durch Sanguavitae.'],['Sanguavitae','Für eine Tank-Stufe: Rejuvenate (W3+1 heilen), Mania (APL +1), Fury (zweiter Fight gratis), Rake (W3 Schaden nach Charge), Surge (+1" Move), Rage (+1 Atk im Nahkampf).']],
+ ploys:[['Enhanced Violence','S','Nahkampfwaffen erhalten Balanced (halber Tank) oder Relentless (voller Tank).'],['Augmented Endurance','S','Beim Beschuss einen (halb) oder beliebig viele (voll) Verteidigungswürfel neu würfeln.'],['Gory Tenacity','S','Den ersten Schaden im Kampf halbieren (min. 2).'],['Hunt for Blood','S','Ein Conceal-Operator wechselt auf Engage und macht einen freien Charge (max. 3").'],['Unbridled Aggression','F','Nach einem Charge erhalten Nahkampfwaffen Severe.'],['Gorethirst','F','Counteract mit einem Conceal-Operator (wird Engage, nur Charge, Shoot oder Fight).'],['Destructive Demise','F','Beim Ausschalten W3 (leer), W3+1 (halb) oder W3+2 (voll) Schaden an einem nahen Gegner.'],['Lacerate Flesh','F','Bei leerem Tank: Tank füllen, am Ende leeren oder W3 Schaden nehmen.']],
+ eq:[['Gory Totem','Gegner bis 3" dürfen beim Schießen und Kämpfen keine Angriffswürfel neu würfeln.'],['Bloody Cadaver','Kann aufgenommen werden und erhöht in der Strategy Phase den Gore Tank des Trägers.'],['Chaos Sigil','Einmal pro TP: Piercing eines Schützen gegen Goremonger um 1 schlechter.'],['Wrist Chains','Einmal pro TP: bestimmte Nahkampfwaffen auf 2" Reichweite zum Schießen nutzen.']]},
+'sanctifiers':{upd:'Feb. 2026',arch:['Seek & Destroy','Security'],size:11,tok:['blaze'],sermon:1,
+ sel:'1 Confessor, 1 Cherub und 9 aus Conflagrator, Death Cult Assassin, Drill Abbot, Miraculist, Missionary (2 Plätze), Persecutor, Preacher (bis zu 4), Reliquant, Salvationist.',
+ ops:[
+ {k:'conf',n:'Sanctifier Confessor',apl:2,mv:6,sv:5,w:10,lead:1,wp:[['Mace of Censure','M',4,3,5,5,'Brutal, Shock']],ab:[['Lead the Procession','Bewegt er sich als ORATOR, dürfen nahe Sermon-Operatoren sich ebenfalls bewegen.'],['Commanding Declamation','Einmal pro Schlacht eine gegnerische Aktion stoppen (W6 gegen deren APL).']]},
+ {k:'cher',n:'Sanctifier Cherub',apl:2,mv:7,sv:5,w:5,wp:[['Incentiviser','M',3,5,1,3,'Shock']],ab:[['Cherub','Zählt für Marker mit weniger APL, schwer zu treffen in Deckung mit Conceal.'],['Fly','Kann sich bei Charge, Fall Back und Reposition frei versetzen.'],['Incentivise (1AP)','APL eines nahen Verbündeten +1.']]},
+ {k:'cfl',n:'Sanctifier Conflagrator',apl:2,mv:6,sv:5,w:7,wp:[['Twin hand flamers (focused)','R',4,2,3,3,'Range 6", Saturate, Torrent 2", Blaze'],['Twin hand flamers (twin torrent)','R',4,2,3,3,'Range 6", Saturate, Torrent 0", Twin Torrent 1, Blaze'],['Gun butts','M',4,4,2,3,'']],ab:[['Twin Torrent 1','Kann ein zweites Ziel beschießen.'],['Sanctification Rack','Sanctification Orb ohne Limit pro TP.']]},
+ {k:'dca',n:'Death Cult Assassin',apl:3,mv:6,sv:5,w:8,wp:[['Throwing knives','R',4,3,2,5,'Range 6", Silent'],['Ritual blades','M',4,2,4,6,'']],ab:[['Bladed Stance','Kann einen Erfolg vorziehen, muss damit blocken.'],['Trained Assassin (1AP)','Wechselt die Order.']]},
+ {k:'drill',n:'Drill Abbot',apl:2,mv:6,sv:5,w:7,wp:[['Great hammer','M',4,4,4,4,'Brutal, Shock']],ab:[['Schola Progenium Disciplinarian','Nahe Sanctifiers ignorieren Verletzungs-Abzüge.'],['Null Skull','Gegner bis 4" erhalten keine positiven APL-Änderungen.']]},
+ {k:'mira',n:'Miraculist',apl:2,mv:6,sv:4,w:7,wp:[['Holy light','R',4,2,4,3,'Range 8", Devastating 3, Limited 1, Piercing 1, Saturate, Blaze'],['Wreathe in fire','R',4,2,4,4,'Blast 1", Limited 1, Wreathed 1, Blaze'],['Burning hands','M',1,2,7,8,'Brutal, Limited 1, Blaze'],['Fists','M',2,5,1,2,'']],ab:[['Miracle','Überlebt die erste Ausschaltung mit 1 Wunde und macht einen freien Dash oder Fall Back.']]},
+ {k:'miss',n:'Missionary',apl:2,mv:6,sv:5,w:8,slots:2,opt:'Ministorum flamer + Brazier; Ministorum flamer + Gun butt + Holy relic; Meltagun + Chainsword + Holy relic; Plasma gun + Chainsword + Brazier. Brazier nur einmal pro Schlacht.',wp:[['Brazier of holy fire','R',4,2,4,4,'Range 4", Saturate, Torrent 1", Blaze'],['Meltagun','R',4,4,6,3,'Range 6", Devastating 4, Piercing 2'],['Ministorum flamer','R',4,2,4,4,'Range 8", Saturate, Torrent 2", Blaze'],['Plasma gun (standard)','R',4,4,4,6,'Piercing 1'],['Plasma gun (supercharge)','R',4,4,5,6,'Hot, Lethal 5+, Piercing 1'],['Brazier of holy fire (Nahkampf)','M',4,4,4,4,'Shock, Blaze'],CS4,GB],ab:[['Holy Relic','Profitiert immer von der Sermon.'],['Spread the Word','Waffen erhalten Severe, wenn mehr als 6" von anderen Verbündeten entfernt.']]},
+ {k:'pers',n:'Persecutor',apl:2,mv:6,sv:5,w:7,wp:[['Hand flamer','R',4,3,3,3,'Range 6", Saturate, Torrent 1", Blaze'],['Eviscerator','M',4,4,5,6,'Brutal']],ab:[['Merciless Castigation','Nach dem ersten Fight pro Aktivierung ein freier zweiter Fight.'],['Fanatical Retribution','Wird er im Kampf ausgeschaltet, schlägt er mit offenen Erfolgen zurück.']]},
+ {k:'prea',n:'Preacher',apl:2,mv:6,sv:5,w:7,multi:4,wp:[HF,CS4],ab:[['Defend the Faith','Profitiert von der Sermon, solange er einen Marker kontrolliert.']]},
+ {k:'reli',n:'Reliquant',apl:2,mv:6,sv:5,w:7,wp:[HF,GB],ab:[['Cult Icon','Verbessert die Markerkontrolle in der Nähe.'],['Imperial Cult Devotion','Einmal pro TP: ein naher, ausgeschalteter Verbündeter macht vor dem Entfernen eine freie Aktion.']]},
+ {k:'salv',n:'Salvationist',apl:2,mv:6,sv:5,w:7,wp:[['Soulstave','M',3,5,2,3,'']],ab:[['Conversion Field','Verbessert den Save naher Verbündeter gegen Schüsse aus mehr als 6".'],['Medikit (1AP)','Heilt einen Sanctifier in Kontrollreichweite um bis zu 2W3.']]}],
+ fac:[['Blaze','Krit-Schaden gibt einen Blaze-Token: W3 Schaden bei jeder Aktivierung, bis er entfernt wird.'],['Ministorum Sermon','Strategic Gambit, bestimmt einen ORATOR. Sanctifiers bis 3" (6" beim Confessor) nehmen 1 Schaden weniger von Treffern mit 4+ Dmg.']],
+ ploys:[['The Emperor Protects','S','Ein Verteidigungswürfel neu würfeln für Sermon-Operatoren.'],['Fervent Brawl','S','Nahkampfwaffen erhalten Ceaseless für Sermon-Operatoren.'],['Zealous Persecution','S','Nahkampfwaffen erhalten Lethal 5+ nach einem Charge.'],['Rally the Flock','S','Sermon-Operatoren machen einen freien Dash oder kurzen Fall Back zum ORATOR (nicht in TP1).'],['Rosarius','F','Den Schaden eines normalen Treffers an einem Sanctifier ignorieren.'],['Ardent Eradication','F','Angriffswürfel nahe einem ORATOR neu würfeln.'],['Redeemed Through Fire','F','Wird ein Sanctifier mit Blaze-Waffe ausgeschaltet, erhalten nahe Gegner Blaze.'],['Unwavering Devotion','F','Ein anderer Sanctifier nimmt den Treffer für ORATOR oder Miraculist.']],
+ eq:[['Sanctification Orbs','Einmal pro TP: Orb werfen, nahe Gegner testen auf Doused-Tokens.'],['Purity Seals','Einmal pro TP: einen Fehlwurf beim Schießen oder Kämpfen als normalen Erfolg werten.'],['Ecclesiarchy Texts','In jeder Strategy Phase 3W6: unter den Wunden des ORATORs 1CP.'],['Imperial Cult Symbols','Einmal pro TP: einen Krit eines Schützen gegen einen Sermon-Sanctifier zu normal machen.']]}
+};
+const tdOf=s=>{if(!S.cfg)return null;if(s==1&&pve())return null;return TD[S.cfg.p[s].team]||null;};
+const tplOf=(s,o)=>{const t=tdOf(s);return t&&o&&o.tpl?t.ops.find(x=>x.k===o.tpl):null;};
+function parseWR(str){const r={},x=[];(str||'').split(',').map(t=>t.trim()).filter(Boolean).forEach(t=>{let m;
+ if(m=t.match(/^Accurate (\d)/))r.acc=+m[1];else if(m=t.match(/^Lethal (\d)\+/))r.leth=+m[1];else if(m=t.match(/^Devastating (\d)/))r.dev=+m[1];
+ else if(m=t.match(/^Piercing Crits (\d)/))r.prcc=+m[1];else if(m=t.match(/^Piercing (\d)/))r.prc=+m[1];else if(m=t.match(/^Limited (\d)/))r.lim=+m[1];
+ else if(m=t.match(/^Torrent ([123])"/))r.tor=m[1]+'"';else if(m=t.match(/^Blast ([123])"/))r.blast=m[1]+'"';else if(/^Heavy/.test(t))r.heavy=1;
+ else{const map={Balanced:'bal',Ceaseless:'cea',Relentless:'rel',Punishing:'pun',Rending:'ren',Severe:'sev',Saturate:'sat',Seek:'seek','Seek Light':'seekl',Brutal:'bru',Shock:'sho',Stun:'stun',Hot:'hot',Silent:'sil'};if(map[t])r[map[t]]=1;else x.push(t);}});
+ return{r,x};}
+function wpObj(w){const p=parseWR(w[6]);return{n:w[0],atk:w[2],hit:w[3],nd:w[4],cd:w[5],r:p.r,x:p.x};}
+
+
+const KT_A=[[1,2,3,4,5],[1,2,4,5,6],[1,3,4,6,7],[2,3,5,6,8],[2,4,5,7,9],[2,4,6,8,10],[2,4,7,9,11],[2,5,7,10,12],[3,5,8,10,13],[3,6,8,11,14]];
+const KT_B=KT_A.map((r,i)=>i==1?[1,2,3,5,6]:r);
+const ARCH=['Infiltration','Recon','Security','Seek & Destroy'];
+const PACKS={
+ ao24:{n:'Approved Ops 2024',url:'the-rules/the-missions',kill:KT_A,prim:true,cards:false,scout:true,
+  crit:[['Secure','Ab TP2: 1 VP, wenn ihr gesicherte Marker habt, +1 VP, wenn ihr mehr gesichert habt als der Gegner.'],['Loot','VP für Loot-Aktionen, max. 2 VP pro TP.'],['Transmission','Initiate Transmission auf Markern; VP für kontrollierte sendende Marker, +1 VP bei mehr als der Gegner.'],['Upload','Eigene Upload-Punkte auf Marker setzen und gegnerische entfernen; ab TP2 einmal VP von einem Marker mit euren Punkten.'],['Intel','Compile Intel fügt Intel-Punkte hinzu (ab TP2 aufnehmbar); am Ende VP gleich dem Intel auf kontrollierten Markern.'],['Extraction','Marker durchsuchen, der zuletzt durchsuchte wird Extraction-Marker; Suchen bringen 1 bzw. 2 VP, Kontrolle des Extraction-Markers 1 VP pro TP (2 VP am Ende von TP4).'],['Sabotage','Ein Ziel ganz im gegnerischen Gebiet sabotieren: 1 VP; am TP-Ende VP für Kontrolle eures Mittellinien-Ziels, max. 2.'],['Power Surge','Ab TP2 abwechselnd Ziele „surgen“; je 1 VP fürs Umleiten, für Kontrolle des Surge-Ziels und für die Mehrheit, max. 2 pro TP.'],['Coordinates','Input Coordinates setzt eure Punkte; am Ende VP pro Marker mit euren Punkten, 2 VP auf dem gegnerischen, 1 VP pro Marker mit mehr Punkten als der Gegner.']],
+  tac:{'Infiltration':[['Surveillance','siehe Karte','1 VP für Überwachung eines gültigen Ziels ganz im gegnerischen Gebiet, 1 VP fürs Überleben des TP mit Conceal-Order.'],['Implant','siehe Karte','Einen Schadenswürfel aufgeben, um einen Gegner zu implantieren: 1 VP, dazu 1 VP am TP-Ende, wenn der implantierende Operator lebt.'],['Wiretap','Erste Wiretap-Aktion','1 VP für Gegner, die bis 2" von eurem Wiretap-Marker starten oder enden, 1 VP für gebundene Gegner dort am TP-Ende.']],
+   'Recon':[['Confirm Kill','Erster ausgeschalteter Gegner','Confirm-Kill-Marker, wo Gegner fallen; ab TP2 VP pro kontrolliertem Marker (2 VP bei Gegnern ab 12 W), max. 2 VP pro TP.'],['Recover Items','Zu Beginn von Set Up Operatives','Der Gegner platziert zwei eurer Item-Marker, ihr einen; VP für aufgenommene und kontrollierte Marker.'],['Plant Beacons','Erste Plant-Beacon-Aktion','VP pro TP für Beacons im eigenen (1 VP) oder gegnerischen Gebiet (2 VP).']],
+   'Security':[['Contain','Erste VP aus dieser Op','Ab TP2 1 VP, wenn keine Gegner bis 6" von eurer Drop Zone stehen, +1 VP, wenn keine in eurem Gebiet sind.'],['Take Ground','Erste VP aus dieser Op','Ab TP2 VP für Kontrolle von Gelände im gegnerischen Gebiet (auf Volkus Strongholds und Ruinen).'],['Secure Centre','Erste VP aus dieser Op','Ab TP2 1 VP für mehr APL nahe der Mitte, 1 VP für mehr APL an der Mittellinie abseits der Mitte.']],
+   'Seek & Destroy':[['Overrun','siehe Karte','1 VP, wenn ein Operator einen Gegner in dessen Gebiet ausschaltet, +1 VP, wenn mindestens 3 APL dieser Operatoren das TP-Ende erleben.'],['Storm Objectives','siehe Karte','1 VP fürs Stürmen eines Ziels, 1 VP für Kontrolle eines gestürmten Ziels am TP-Ende.'],['Champion','Bestimmung als Strategic Gambit','Champion bestimmen; 1 VP pro Gegner, den er ausschaltet, max. 2.']]}},
+ ao26:{n:'Approved Ops 2026',url:'the-rules/approved-ops-2026',kill:KT_B,prim:true,cards:true,
+  crit:[['Secure','Ab TP2: VP, wenn ihr gesicherte Marker habt, +1 VP, wenn ihr mehr gesichert habt als der Gegner.'],['Loot','1 VP pro Loot-Aktion eurer Operatoren, max. 2 VP pro TP.'],['Transmission','Ab TP2: VP für kontrollierte sendende Marker, +1 VP, wenn ihr mehr kontrolliert als der Gegner.'],['Align Data-Spirits','1 VP pro Marker, der in diesem TP auf euch ausgerichtet ist, max. 2 VP pro TP.'],['Sacred Ground','VP für kontrollierte geweihte Marker und 1 VP pro Desecrate-Aktion.'],['Key Extraction','1 VP für mehr kontrollierte Marker, 1 VP pro Extract-Key-Aktion, 1–2 VP am Ende für den Key-Marker.'],['Signal Pulse','1–2 VP pro Direct-Signal-Aktion (je nach kontrollierten Markern), +1 VP pro TP für aktivierte Marker.'],['Unlock Archeotech','1 VP pro TP für mehr Marker, 1–2 VP für den ersten Input Code, 2–3 VP am Ende für euren Unlock-Token.'],['Sequence Code','Am Ende VP für die längste Folge aufeinanderfolgender, verschiedener Zahlen in eurer Code-Sequenz.']],
+  tac:{'Infiltration':[['Sabotage','Erste Sabotage-Aktion','Sabotage-Marker nahe Heavy-Terrain im gegnerischen Gebiet; 1 VP pro TP je Marker, der nicht deaktiviert wurde.'],['Place Devices','Erste Place-Device-Aktion','VP für Geräte nahe umkämpfter gegnerischer Ziele.'],['Intercept Enemy Plans','Erste Intercept-Aktion','Plan-Marker bringen am Ende jedes TP VP, wenn ihr sie kontrolliert.']],
+   'Recon':[['Scout Ahead','Erster Einsatz des Gambits','VP für Scouts im gegnerischen Gebiet oder nahe der gegnerischen Drop Zone, max. 2 VP pro TP.'],['Flare Signal','Erster Einsatz des Gambits','1 VP pro abgefeuertem Flare-Marker, max. 2 VP pro TP.'],['Scan Enemy Position','Erste Scan-Enemies-Aktion','1–2 VP für Scan-Punkte auf Scanner-Markern, die ihr entfernt.']],
+   'Security':[['Seekers','Erster Einsatz des Gambits','VP für Ziele, die eure Seekers umkämpfen.'],['Secure Perimeter','Aufdecken in TP2','VP, wenn keine Gegner in eurem Gebiet stehen, und für Präsenz an der Mittellinie.'],['Ritual','Erster Einsatz des Gambits','VP für kontrollierte, nicht umkämpfte Ritual-Site-Marker.']],
+   'Seek & Destroy':[['Targeted for Elimination','Erster Einsatz des Gambits','1 VP pro ausgeschaltetem markierten Ziel.'],['Blood Rites','Erster Einsatz des Gambits','Am Ende VP für Ceremony-Marker, die „blooded“ und „anointed“ sind.'],['Trophies','Erste Trophäen-Platzierung','1 VP pro Claim-Trophy-Aktion, max. 2 VP pro TP.']]}},
+ ao25:{n:'Approved Ops 2025',url:'the-rules/approved-ops-2025',kill:KT_A,prim:true,cards:true,
+  crit:[['Secure','Ab TP2: 1 VP, wenn ihr gesicherte Marker habt, +1 VP, wenn ihr mehr gesichert habt als der Gegner.'],['Loot','1 VP pro Loot-Aktion, max. 2 VP pro TP.'],['Transmission','VP für kontrollierte sendende Marker, +1 VP bei mehr als der Gegner.'],['Orb','Ab TP2: 1 VP pro kontrolliertem Marker ohne Orb-Token.'],['Stake Claim','Ab TP2: VP für mehr Marker als der Gegner, +1 VP, wenn eure angesagte Claim zutrifft.'],['Energy Cells','VP für mehr Marker pro TP, +1 VP pro getragenem Marker am Ende.'],['Download','VP für mehr Marker (heruntergeladene zählen nicht) plus VP fürs Herunterladen in TP3 und TP4.'],['Data','VP aus Compile-Data- gegen Send-Data-Aktionen plus VP gleich den entfernten Data-Punkten.'],['Reboot','Ab TP2: 1 VP pro kontrolliertem Marker, inerte Marker zählen nicht.']],
+  tac:{'Infiltration':[['Track Enemy','siehe Karte','Gegner bis 6" von einem Conceal-Operator werden getrackt; ab TP2 1 VP pro getracktem Gegner, Bonus in TP4.'],['Plant Devices','Erste Plant-Device-Aktion','Geräte auf kontrollierten Zielen; VP für Geräte auf gegnerischen und umkämpften Zielen, max. 2 VP pro TP.'],['Steal Intelligence','Erster ausgeschalteter Gegner','Ab TP2 1 VP, wenn ihr Intelligence-Marker tragt; am Ende 1 VP pro getragenem Marker.']],'Recon':[['Flank','siehe Karte','Spielfeld in zwei Flanken teilen; ab TP2 1 VP pro Flanke, die ihr im gegnerischen Gebiet mit mehr APL kontrolliert (TP4 bis 2 VP).'],['Retrieval','siehe Karte','Retrieve-Aktion (1AP) einmal pro Ziel erzeugt getragene Marker; 1 VP pro Retrieve, 1 VP pro getragenem Marker am Ende.'],['Scout Enemy Movement','siehe Karte','Conceal-Operatoren beobachten sichtbare, bereite Gegner über 6"; ab TP2 VP für beobachtete Gegner, max. 2 VP.']],'Security':[['Envoy','siehe Karte','Ab TP2 einen Operator bestimmen: 1 VP, wenn er ganz im gegnerischen Gebiet endet, +1 VP, wenn er unverwundet ist.'],['Plant Banner','siehe Karte','Einmal ein Banner (1AP) im gegnerischen Gebiet setzen; ab TP2 1 VP, wenn es dort steht, +1 VP, wenn es nicht umkämpft ist.'],['Martyrs','Erster eigener Ausfall auf einem Ziel','Martyr-Tokens auf umkämpften Markern ab TP2 für 1 VP (2 VP, wenn ihr den Marker kontrolliert), max. 2 VP pro TP.']],
+   'Seek & Destroy':[['Dominate','Erster Gegner, den ihr ausschaltet','Dominate-Tokens am Ende von TP3 und TP4 für je 1 VP einlösen, max. 3 VP pro TP (seit Dez. 2026: Bonus-Token ab 13 Wunden).'],['Sweep & Clear','Erster Gegner auf einem Ziel ausgeschaltet oder erste Clear-Aktion','Ab TP2 VP für geräumte und gesäuberte Marker, max. 2 VP pro TP.'],['Rout','Erste VP aus dieser Op','1 VP, wenn ihr einen Gegner nahe seiner Drop Zone ausschaltet (2 VP ab 12 Wunden), max. 2 VP pro TP.']]}},
+ prelim:{n:'Preliminary Ops (Core Book)',url:'the-rules/the-missions',kill:KT_A,prim:false,cards:false,
+  crit:[['Secure','VP für gesicherte Marker und dafür, mehr gesichert zu haben als der Gegner.'],['Loot','VP für Loot-Aktionen.'],['Transmission','VP für kontrollierte sendende Marker.']],tac:null},
+ joint:{n:'Joint Ops (Koop gegen NPOs)',url:'the-rules/the-missions',kill:KT_A,prim:false,cards:false,crit:[],tac:null}
+};
+const MISSIONS={breach:['Breach',90,'Sieg, wenn alle NPOs ausgeschaltet sind. Niederlage, wenn alle eure Operatoren ausgeschaltet sind.',false],
+ sabotage:['Sabotage',90,'Sieg, wenn alle Ziel-Marker sabotiert sind. Niederlage, wenn alle eure Operatoren ausgeschaltet sind.',true],
+ escape:['Escape',77,'Die Schlacht endet, wenn keine eurer Operatoren mehr in der Killzone sind. Sieg, wenn mehr als die Hälfte entkommen ist.',true]};
+const NPOC={tb:['Trooper, Brawler',2,6,'5+',7,'B'],tm:['Trooper, Marksman',2,6,'5+',7,'M'],ub:['Tough, Brawler',2,6,'4+',10,'B'],wm:['Warrior, Marksman',2,6,'4+',8,'M'],hb:['Heavy, Brawler',3,6,'3+',14,'B'],hm:['Heavy, Marksman',3,6,'3+',14,'M']};
+const BEH={B:{n:'Brawler',ord:'Engage, wenn es in dieser Aktivierung kämpfen oder chargen kann, sonst Conceal.',acts:['Fight','Charge auf den nächsten Gegner, kürzester Weg','Reposition zum nächsten Gegner, Deckung suchen','Dash zum nächsten Gegner, Deckung suchen'],tgt:'Fight-Ziel: verwundet → hält ein Ziel in Kontrollreichweite → bereit.'},
+ M:{n:'Marksman',ord:'Engage, wenn es schießen kann, sonst Conceal.',acts:['Fall Back in Deckung, möglichst mit gültigem Ziel oder Sicht auf ein Ziel','Shoot','Reposition in Deckung','Dash in Deckung'],tgt:'Shoot-Ziel: nicht obscured → nicht in Deckung → hält ein Ziel → am nächsten → verwundet → bereit.'}};
+const EQUIP=[['ammo','Ammo Cache',1,'Marker im eigenen Gebiet. Einmal pro TP darf ein Operator beim Schießen 1 Angriffswürfel neu würfeln.'],['razor','Razor Wire',0,'Exposed-, Obstructing-Terrain im eigenen Gebiet. Überqueren kostet 1" extra.'],['comms','Comms Device',0,'Marker: +3" Reichweite für SUPPORT-Regeln auf eigene Operatoren.'],['mines','Mines',1,'Marker im eigenen Gebiet. Der erste Gegner in Kontrollreichweite nimmt D3+3 Schaden.'],['lbar','Light Barricades (2x)',0,'Light-Terrain im eigenen Gebiet.'],['hbar','Heavy Barricade',0,'Heavy-Terrain bis 4" von der eigenen Drop Zone.'],['ladder','Ladders (2x)',0,'An Terrain ab 2" Höhe. Einmal pro Aktion zählt der Aufstieg als 1".'],['pbar','Portable Barricade',0,'Tragbare Light-Deckung, +1 auf den Save (max. 2+). Mitbewegen kostet 1AP.'],['smoke','Utility: Smoke Grenade',2,'1AP-Aktion, erzeugt einen Rauchbereich.'],['stun','Utility: Stun Grenade',2,'1AP-Aktion, Gegner machen einen Stun-Test (seit Dez. 2026 auf 2+ misslungen).'],['frag','Explosive: Frag Grenade',2,'Fernkampf 6", Blast 2", Saturate, 4 Würfel 4+, Schaden 2/4.'],['krak','Explosive: Krak Grenade',2,'Fernkampf 6", Piercing 1, Saturate, 4 Würfel 4+, Schaden 4/5.'],['breach','Breaching Charge',1,'Einmal pro Schlacht kostet eine Breach-Aktion 1AP weniger.']];
+const BASEACT=[['rep','Reposition',1],['dash','Dash',1],['fb','Fall Back',2],['chg','Charge',1],['sht','Shoot',1],['fgt','Fight',1],['pick','Pick Up Marker',1],['place','Place Marker',1],['mis','Missionsaktion',1]];
+const KZ={
+ volkus:{n:'Volkus',url:'the-rules/killzones',d:'Zerstörte Makropolstadt: 2 Strongholds, 2 große Ruinen, 2 kleine Ruinen, 2× Heavy Rubble, 3× Light Rubble auf 30" × 22".',act:[['door','Door Fight',1]],
+  rules:[['Condensed Stronghold','Blast-, Torrent- und x"-Devastating-Waffen erhalten Lethal 5+ gegen Ziele, die ganz in einem Stronghold stehen (Boden oder Fire Step).'],['Garrisoned Stronghold','Ein Operator ganz im Stronghold löst beim Zurückschlagen gegen einen Gegner draußen zuerst auf.'],['Door Fight (1AP)','Kampf gegen einen Gegner bis 2" auf der anderen Seite einer Tür, die der Operator berührt. Nicht in gegnerischer Kontrollreichweite.'],['Update Dez. 2026','Lücken im Stronghold blockieren jetzt Schüsse zur anderen Etage in beide Richtungen.']]},
+ gallowdark:{n:'Gallowdark',url:'the-rules/killzones',d:'Raumschiff-Korridore auf 6×7-Raster mit Wänden und Schotts. Close-Quarters-Regeln.',act:[['guard','Guard',1],['hatch','Operate Hatch',1],['hfight','Hatchway Fight',1]],rules:[['Wände','Nicht passierbar, blockieren Sicht und Messen.'],['Close Quarters','Blast, Torrent und x" Devastating erhalten Lethal 5+, dazu Guard und Hatchway Fight.']]},
+ tombworld:{n:'Tomb World',url:'the-rules/killzones',d:'Nekron-Grabwelt auf 6×7-Raster: Wände, Schotts, Breach Points und Teleport-Pads.',act:[['guard','Guard',1],['hatch','Operate Hatch',1],['brch','Breach',2]],rules:[['Breach Points','Werden mit der Breach-Aktion geöffnet.'],['Teleport-Pads','Bewegen Operatoren zwischen den Pads.']]},
+ bheta:{n:'Bheta-Decima',url:'the-rules/killzones',d:'Industriell: Gantries und Thermometric Condenser als Vantage- und Accessible-Flächen, Hazardous Areas.',act:[],rules:[['Hazardous Areas','Blockieren Bewegung und schränken Zielauswahl ein.']]},
+ octarius:{n:'Octarius',url:'the-rules/killzones',d:'Ork-Ruinenwelt; Approved Ops 2025 enthält Karten dafür.',act:[],rules:[['Terrain','Eigenschaften laut Kartenschlüssel und Wahapedia.']]},
+ generic:{n:'Ohne Killzone-Set',url:'the-rules/killzones',d:'Beliebiges Gelände auf 30" × 22" mit den allgemeinen Terrain-Regeln.',act:[],rules:[['Terrain','Vor dem Spiel festlegen, welche Teile Heavy, Light oder Vantage sind.']]},
+ armageddon:{n:'Armageddon',url:'the-rules/killzones',d:'Bunker mit Garrison- und Searchlight-Regeln, große und kleine Ruinen, Wracks, leichter Schutt (neu seit Dez. 2026).',act:[],rules:[['Bunker','Garrisoning- und Searchlight-Regeln, Details auf Wahapedia.']]}
+};
+const TRAITS=[['Heavy','Verdeckt Operatoren dahinter (obscuring).'],['Light','Keine Zusatzregel, andere Regeln behandeln es aber anders als Heavy.'],['Vantage','Erhöhte Fläche. Schuss auf Engage-Ziel ≥2" tiefer: Accurate 1, ≥4" tiefer: Accurate 2. Tiefere Conceal-Ziele bekommen keine Deckung durch Light-Terrain.'],['Accessible','Durchqueren kostet 1" extra, nur die Mitte der Base muss durchpassen.'],['Insignificant','Zählt beim Klettern und Fallen nicht.'],['Exposed','Nie dazwischenliegend für Deckung oder Obscuring.'],['Ceiling','Operatoren mit kleiner Base können darunter durch.'],['Blocking','Lücken blockieren Sicht, zählen aber als dazwischenliegend.'],['Barred','Sicht nur, wenn Schütze oder Ziel innerhalb 1" ist.'],['Door','Accessible und Heavy, für Sicht in Kontrollreichweite ignoriert.']];
+
+/* ================= STATE ================= */
+const SK='kt-tracker-v1',LK='kt-lib-v1';
+const uid=()=>Math.random().toString(36).slice(2,9);
+const defP=i=>({name:'Spieler '+(i+1),team:'',custom:'',tacArch:'',tac:'',tacCustom:'',equip:{},roster:[],ploys:[]});
+const defS=()=>({v:1,view:'setup',tab:'kz',cfg:{mode:'pvp',pack:'ao26',kz:'volkus',layout:'',crit:'',mission:'breach',p:[defP(0),defP(1)],npo:[]},g:null,hist:[]});
+let S=defS(),LIB={};
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+function save(){ls.set(SK,S);}
+function saveLib(i){const p=S.cfg.p[i];if(!p.team||p.team==='custom')return;LIB[p.team]={roster:p.roster,ploys:p.ploys};ls.set(LK,LIB);}
+
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pve=()=>S.cfg.mode==='pve';
+const PK=()=>PACKS[pve()?'joint':S.cfg.pack];
+const col=s=>s==1&&pve()?'var(--npo)':s?'var(--p1)':'var(--p0)';
+const pname=s=>s==1&&pve()?'NPOs':(S.cfg.p[s].name||('Spieler '+(s+1)));
+const tname=s=>{if(s==1&&pve())return 'Joint Ops · '+MISSIONS[S.cfg.mission][0];const p=S.cfg.p[s];return p.team==='custom'?(p.custom||'Eigenes Team'):(TEAM[p.team]||'Kein Team gewählt');};
+const lnk=(path,t)=>`<a href="${esc(WH+path)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`;
+
+/* ================= GAME ENGINE ================= */
+const g=()=>S.g;
+function push(){S.hist.push(JSON.stringify(S.g));if(S.hist.length>80)S.hist.shift();}
+function log(t){g().log.unshift(`TP${g().tp}: ${t}`);if(g().log.length>60)g().log.pop();}
+const alive=s=>g().ops[s].filter(o=>!o.inc);
+const ready=s=>g().ops[s].filter(o=>!o.inc&&o.st==='R');
+const caOK=s=>g().ops[s].filter(o=>!o.inc&&o.st==='X'&&o.order==='E'&&!o.ca);
+const kills=s=>g().ops[1-s].filter(o=>o.inc).length;
+function grade(s){const n=Math.max(5,Math.min(14,g().start[1-s]));const row=PK().kill[n-5];const k=kills(s);let gr=0;row.forEach(t=>{if(k>=t)gr++});return gr;}
+const sum=a=>a.reduce((x,y)=>x+y,0);
+function opVP(s){const G=g();const c=Math.min(6,sum(G.vp.c[s])),t=Math.min(6,sum(G.vp.t[s]));let k=grade(s);if(G.over&&grade(s)>grade(1-s))k++;k=Math.min(6,k);return{c,t,k};}
+function total(s){const v=opVP(s),G=g();let tot=v.c+v.t+v.k;if(G.over&&PK().prim&&G.prim[s]){tot+=Math.ceil(v[G.prim[s]]/2);}return tot;}
+
+function startGame(){
+ const C=S.cfg;
+ const mk=(s)=>{
+  if(s==1&&pve())return C.npo.map(n=>{const c=NPOC[n.card];return{id:n.id,name:n.name||c[0],w:c[4],mw:c[4],apl:c[1],beh:c[5],card:n.card,order:'C',st:'R',ca:false,inc:false};});
+  const td=TD[C.p[s].team];return C.p[s].roster.map(r=>({id:r.id,name:r.name||'Operator',w:+r.w||1,mw:+r.w||1,apl:+r.apl||2,order:'C',st:'R',ca:false,inc:false,tpl:r.tpl,tok:{},gore:td&&td.gore?1:undefined}));};
+ const ops=[mk(0),mk(1)];
+ const eq=[0,1].map(s=>{const o={},q=C.p[s].equip;Object.keys(q).forEach(k=>{if(q[k]){const e=EQUIP.find(x=>x[0]==k);let n=e&&e[2]?e[2]:/Grenades/.test(k)?2:0;if((k=='smoke'&&q.stun)||(k=='stun'&&q.smoke)||(k=='frag'&&q.krak)||(k=='krak'&&q.frag))n=1;o[k]=n;}});return o;});
+ S.g={tp:1,step:'pre-setup',init:null,setupWin:null,rollWin:null,cp:[0,0],vp:{c:[[0,0,0,0],[0,0,0,0]],t:[[0,0,0,0],[0,0,0,0]]},prim:[null,null],peek:[false,false],tacRev:[false,false],ops,used:[{},{}],eq,cards:[{},{}],start:[ops[0].length,ops[1].length],turn:0,act:null,ck:{},log:[],over:false,result:null};
+ S.hist=[];S.view='game';log('Spiel gestartet: '+tname(0)+' gegen '+tname(1));
+}
+const ORDER=['pre-setup','pre-select','pre-deploy','init','ready','gambit','fire','endtp','end'];
+const ord=()=>PK().scout?['pre-setup','pre-select','pre-deploy','pre-scout','init','ready','gambit','fire','endtp','end']:ORDER;
+function nextStep(){const G=g();const O=ord();let i=O.indexOf(G.step);
+ if(G.step==='endtp'){if(G.tp>=4){enter('end');return;}G.tp++;enter('init');return;}
+ enter(O[i+1]);}
+function enter(st){const G=g();G.step=st;G.ck={};
+ if(st==='pre-select'){G.cp=pve()?[2,0]:[2,2];log('Beide starten mit 2CP');}
+ if(st==='init'){G.init=null;G.rollWin=null;}
+ if(st==='ready'){
+  [0,1].forEach(s=>{if(s==1&&pve())return;const add=G.tp===1?1:(s===G.init?1:2);G.cp[s]+=add;log(pname(s)+' erhält '+add+'CP');});
+  [0,1].forEach(s=>G.ops[s].forEach(o=>{if(!o.inc){o.st='R';}o.ca=false;}));
+  G.used=[{},{}];
+  if(G.eq)G.eq.forEach(e=>{if('ammo' in e)e.ammo=1;});
+ }
+ if(st==='fire'){G.turn=G.init;G.act=null;}
+ if(st==='end'){G.over=true;[0,1].forEach(s=>G.peek[s]=true);log('Schlacht beendet');}
+}
+function canAdvance(){const G=g();
+ if(G.step==='pre-setup'&&PK().cards&&G.setupWin==null)return 'Wähle, wer den Roll-off gewonnen hat.';
+ if(G.step==='init'&&G.init==null)return 'Lege zuerst fest, wer die Initiative hat.';
+ if(G.step==='fire'){if(G.act)return 'Beende zuerst die laufende Aktivierung.';if(ready(0).length||ready(1).length)return 'Es sind noch Operatoren bereit.';}
+ if(G.step==='gambit'&&G.tp===1&&PK().prim&&(!G.prim[0]||!G.prim[1]))return 'Beide Spieler müssen ihre Primary Op wählen.';
+ return '';}
+
+/* firefight */
+function curSide(){const G=g();if(G.act)return G.act.s;const t=G.turn,o=1-t;
+ if(ready(t).length)return t;
+ if(ready(o).length)return t; // t may counteract
+ return null;}
+function fireMode(){const G=g();if(G.act)return G.act.ca?'ca':'act';const t=curSide();if(t==null)return 'done';if(ready(t).length)return 'pick';return 'ca';}
+function startAct(s,id,ca){push();const G=g();const o=G.ops[s].find(x=>x.id==id);G.act={s,id,acts:[],ca:!!ca};if(!ca&&o.tok&&o.tok.poison){o.w=Math.max(0,o.w-1);log(o.name+' nimmt 1 Schaden durch Poison');if(!o.w){o.inc=true;log(o.name+' ausgeschaltet');G.act=null;G.turn=1-s;return;}}log(pname(s)+': '+(ca?'Counteract mit ':'aktiviert ')+o.name);}
+function endAct(){push();const G=g();const a=G.act;const o=G.ops[a.s].find(x=>x.id==a.id);
+ if(a.ca)o.ca=true;else o.st='X';
+ G.act=null;const nxt=1-a.s;G.turn=nxt;
+ // if nobody left on either side ready, done
+}
+function passCA(){push();const G=g();log(pname(G.turn)+' passt beim Counteract');G.turn=1-G.turn;
+ if(!ready(G.turn).length&&!ready(1-G.turn).length)G.turn=G.turn;}
+function actAP(){const a=g().act;return a?sum(a.acts.map(x=>x[1])):0;}
+function actList(){const kz=KZ[S.cfg.kz];return BASEACT.concat(kz.act);}
+
+/* ================= RENDER: HEADER & SCORE ================= */
+const PHN={'pre-scout':'Vorbereitung','pre-setup':'Vorbereitung','pre-select':'Vorbereitung','pre-deploy':'Vorbereitung',init:'Strategy Phase',ready:'Strategy Phase',gambit:'Strategy Phase',fire:'Firefight Phase',endtp:'Ende des Turning Point',end:'Schlachtende'};
+function renderTop(){const G=g();
+ $('tps').innerHTML=[1,2,3,4].map(i=>`<i class="${G&&G.step!=='pre-setup'&&G.step!=='pre-select'&&G.step!=='pre-deploy'?(i<G.tp||G.over?'done':i==G.tp?'on':''):''}"></i>`).join('');
+ $('phase').textContent=!G||S.view==='setup'?'Aufstellung':(G.over?'Schlachtende':(G.step.startsWith('pre')?'Vorbereitung':'TP '+G.tp+' · '+PHN[G.step]));
+ $('b-undo').disabled=!S.hist.length||S.view!=='game';$('b-setup').textContent=S.view==='game'?'Aufstellung':'Zum Spiel';$('b-setup').disabled=S.view==='setup'&&!G;
+}
+function renderScore(){const G=g();const el=$('score');
+ if(!G){el.innerHTML='';el.hidden=true;return;}el.hidden=false;
+ const P=s=>{const npo=s==1&&pve();const cardBtns=PK().cards&&!npo?cardsHtml(s):'';
+  return `<div class="pl" style="--c:${col(s)}"><div class="nm">${esc(pname(s))}</div>
+  <div class="big vpb">${total(s)}<small>VP</small></div>
+  ${npo?`<div class="big cpv">${alive(1).length}<small>NPOs</small></div>`:`<div class="big cpv">${G.cp[s]}<small>CP</small></div>`}
+  <div class="tm">${esc(tname(s))} ${G.init===s?'<span class="ini">· Initiative</span>':''}</div>
+  ${npo?'':`<div class="cpb"><button data-a="cp" data-s="${s}" data-d="-1" aria-label="CP minus">−</button><button data-a="cp" data-s="${s}" data-d="1" aria-label="CP plus">+</button><span class="sm mut">CP</span></div>`}
+  ${cardBtns}</div>`};
+ el.innerHTML=P(0)+`<div id="tpbig"><span>Turning Point</span><b>${G.step.startsWith('pre')?'–':G.tp}</b><span>von 4</span></div>`+P(1);}
+function cardsHtml(s){const c=g().cards[s];const keys=Object.keys(c);if(!keys.length)return '';
+ const lab={rr:'Re-roll',c1:'±1',c2:'±2',c3:'±3'};
+ return `<div class="cards"><span class="sm mut">Initiativkarten:</span>${keys.map(k=>`<button data-a="card" data-s="${s}" data-k="${k}" class="${c[k]?'used':''}" title="Antippen, wenn genutzt">${lab[k]}</button>`).join('')}</div>`;}
+
+/* ================= RENDER: STEP ================= */
+function ck(items){const G=g();return `<ol class="ck">${items.map((t,i)=>`<li data-a="ck" data-i="${i}" class="${G.ck[i]?'on':''}">${t}</li>`).join('')}</ol>`;}
+function sideBtns(act,cur,label){return `<div class="seg" role="group">${[0,1].map(s=>`<button data-a="${act}" data-s="${s}" class="${cur===s?'on':''}">${esc(pname(s))}</button>`).join('')}</div>`;}
+const NEXTTXT={'pre-setup':['Operatoren wählen','Verdeckte Auswahl, Ausrüstung, Tac Op'],'pre-select':['Aufstellen','Ausrüstung platzieren, Operatoren in der Drop Zone aufstellen'],'pre-deploy':['TP 1 · Initiative','Roll-off um die Initiative'],'pre-scout':['TP 1 · Initiative','Gemäss Scouting-Ergebnis'],init:['Ready','CP erhalten, alle Operatoren bereit'],ready:['Gambits','Strategic Ploys abwechselnd einsetzen'],gambit:['Firefight','Abwechselnd Operatoren aktivieren'],fire:['Ende des TP','VP werten'],endtp:['Nächster Turning Point','Wieder Strategy Phase'],end:['','']};
+
+function renderStep(){const G=g(),P=PK(),C=S.cfg;const el=$('step');let ph=PHN[G.step],h='',b='',extra='';
+ const ini=G.init;
+ switch(G.step){
+ case 'pre-setup':h='Schlachtfeld aufbauen';
+  b=`<p>Baut die Killzone <b>${esc(KZ[C.kz].n)}</b> auf. Layout: <b>${esc(layName(C.layout))}</b>${C.layout&&LAYS[C.layout]?' (im Killzone-Tab als 3D-Modell)':''}. Legt die Ziel-Marker für die Crit Op aus.</p>`+
+  (pve()?ck(['Killzone und Gelände nach der Missionskarte aufbauen','Mission: '+esc(MISSIONS[C.mission][0])+' – Ziel-Marker platzieren','Spieler-Drop-Zone und NPO-Drop-Zone festlegen']):
+   ck(['Killzone-Gelände nach einer der 6 '+esc(P.n)+'-Karten aufbauen','Crit Op gemeinsam festlegen: <b>'+esc(C.crit||'noch offen')+'</b>, Ziel-Marker auf den Boden legen','Roll-off: Gewinner hat die Initiative und wählt seine Drop Zone'])+
+   (P.cards?`<div class="box"><h3>Wer hat den Roll-off gewonnen?</h3>${sideBtns('setupwin',G.setupWin)}<p class="hint">Der andere Spieler erhält die Initiativkarte „Re-roll“.</p></div>`:''));
+  break;
+ case 'pre-select':h='Operatoren & Ausrüstung';
+  b=`<p>Beide Spieler starten mit <b>2CP</b> (schon eingetragen).</p>`+ck(pve()?['Operatoren eures Kill Teams wählen (bei Koop aufteilen)','Bis zu 4 Ausrüstungsoptionen wählen (CP und Ausrüstung werden nicht verdoppelt)','NPO-Datenkarten bereitlegen (Wunden-Obergrenze '+MISSIONS[C.mission][1]+')']:['Operatoren verdeckt wählen, dann gleichzeitig aufdecken','Verdeckt bis zu 4 Ausrüstungsoptionen wählen, jede nur einmal','Verdeckt eine Tac Op aus einem Archetyp eures Teams wählen']);
+  break;
+ case 'pre-scout':h='Scouting';
+  b=`<p>Beide wählen verdeckt eine Scouting-Option und decken gleichzeitig auf. Zeitpunkt der Effekte und die Initiative in TP1 legen die Scouting-Karten fest.</p><ul><li><b>Equip:</b> eine fünfte Ausrüstungsoption.</li><li><b>Ploy:</b> in TP1 einen Strategy Ploy für 0CP.</li><li><b>Reposition:</b> freie Reposition für einen Operator, der ganz innerhalb 3" der eigenen Drop Zone bleibt.</li></ul>`+ck(['Verdeckt wählen und gleichzeitig aufdecken','Effekte abhandeln','Initiative für TP1 notieren']);break;
+ case 'pre-deploy':h='Aufstellen';
+  b=`<p>Abwechselnd, beginnend mit dem Spieler mit Initiative.</p>`+ck(pve()?['Ausrüstung im eigenen Gebiet platzieren','Eure Operatoren in der Drop Zone aufstellen, alle mit Conceal-Order','NPOs mit Conceal-Order ganz in der NPO-Drop-Zone, verteilt und in Deckung']:['Pre-Battle-Ausrüstung abwechselnd Stück für Stück platzieren','Abwechselnd je ein Drittel des Teams (aufgerundet: '+Math.ceil(G.start[0]/3)+' bzw. '+Math.ceil(G.start[1]/3)+') ganz in der eigenen Drop Zone aufstellen','Alle Operatoren starten mit Conceal-Order']);
+  break;
+ case 'init':h='Initiative';
+  b=pve()?`<p>Beide Seiten würfeln einen W6. Gewinnen die NPOs, nehmen sie immer die Initiative.</p>`:
+   `<p>${G.tp===1&&P.scout?'TP1: Die Initiative ergibt sich aus dem Scouting. Wähle unten, wer sie hat.':G.tp===1?'Roll-off um die Initiative.':'Roll-off um die Initiative. Bei Gleichstand gewinnt, wer im letzten TP nicht die Initiative hatte.'}${G.tp===1&&P.scout?'':' Der Gewinner entscheidet, wer sie nimmt.'}${P.cards?' Initiativkarten dürfen den Wurf verändern.':''}</p>`;
+  b+=`<div class="box"><h3>${pve()||(G.tp===1&&P.scout)?'Wer hat die Initiative?':'Wer hat den Roll-off gewonnen?'}</h3>${sideBtns('rollwin',G.rollWin)}</div>`;
+  if(G.rollWin!=null&&!pve()&&!(G.tp===1&&P.scout))b+=`<div class="box"><h3>Wer nimmt die Initiative?</h3>${sideBtns('setinit',G.init)}${P.cards&&G.tp<4?`<p class="hint">${esc(pname(1-G.rollWin))} erhält die Karte ±${G.tp} für spätere Roll-offs.</p>`:''}</div>`;
+  b+=`<p class="hint">Mit Initiative aktiviert man zuerst und legt die Reihenfolge gleichzeitiger Regeln fest.</p>`;
+  break;
+ case 'ready':h='Ready';
+  b=`<p>Erledigt der Tracker automatisch:</p><ul>${[0,1].filter(s=>!(s==1&&pve())).map(s=>`<li>${esc(pname(s))}: +${G.tp===1?1:(s===ini?1:2)}CP (jetzt ${G.cp[s]}CP)</li>`).join('')}<li>Alle Operatoren, die noch leben, sind wieder bereit</li><li>Ploy-Nutzung und Counteracts sind zurückgesetzt</li></ul>`+ck(['Guard endet bei allen Operatoren (falls genutzt)','Markierungen für „aktiviert“ am Tisch entfernen']);
+  break;
+ case 'gambit':h='Gambits';
+  b=`<p>Abwechselnd, beginnend mit <b>${esc(pname(ini))}</b>: einen STRATEGIC GAMBIT einsetzen (meist Strategy Ploys) oder passen. Endet, wenn beide nacheinander passen. Jeder Gambit nur einmal pro TP.</p>`;
+  if(pve())b+=`<p>NPOs passen immer.</p>`+reinfHtml();
+  b+=`<div class="box"><h3>Strategy Ploys</h3>${ployBtns(0,'S')}${pve()?'':ployBtns(1,'S')}</div>`;
+  if(G.tp===1&&P.prim)b+=`<div class="box"><h3>Primary Op wählen (verdeckt)</h3><p class="hint">Am Ende bringt die Primary Op zusätzlich die Hälfte ihrer VP (aufgerundet).</p>${[0,1].map(s=>primPick(s)).join('')}</div>`;
+  b+=tacRevealHtml();
+  break;
+ case 'fire':h='Firefight';b=fireHtml();break;
+ case 'endtp':h='Ende von TP '+G.tp;
+  b=`<p>Prüft jetzt die Wertung. Bei vielen Ops gibt es VP erst am Ende eines TP nach dem ersten.</p>`+scoreEntry()+tacRevealHtml()+
+   (pve()?`<div class="box"><h3>Mission ${esc(MISSIONS[C.mission][0])}</h3><p>${esc(MISSIONS[C.mission][2])}</p><div class="row"><button data-a="pveend" data-r="win">Mission gewonnen</button><button data-a="pveend" data-r="lose">Mission verloren</button></div></div>`:'');
+  break;
+ case 'end':h='Schlachtende';ph='Ergebnis';b=endHtml();break;
+ }
+ const why=canAdvance();const nx=G.step==='endtp'&&G.tp>=4?['Schlachtende','Primary Ops aufdecken, Ergebnis']:G.step==='endtp'?['TP '+(G.tp+1)+' · Initiative','Neuer Turning Point']:G.step==='pre-deploy'&&P.scout?['Scouting','Equip, Ploy oder Reposition verdeckt wählen']:NEXTTXT[G.step];
+ el.style.setProperty('--c',G.step==='fire'&&curSide()!=null?col(curSide()):'var(--red)');
+ el.innerHTML=`<div class="ph">${esc(ph)}${G.step.startsWith('pre')||G.over?'':' · TP '+G.tp}</div><h2>${esc(h)}</h2><div class="txt">${b}</div>${extra}
+ ${G.step==='end'?'':`<div class="nav"><div class="nx">${why?`<span>${esc(why)}</span>`:`Als Nächstes: <b>${esc(nx[0])}</b> · ${esc(nx[1])}`}</div><button class="pri" data-a="next" ${why?'disabled':''}>Weiter →</button></div>`}
+ <details class="box"><summary>Protokoll (${G.log.length})</summary><ol class="log">${G.log.map(l=>`<li>${esc(l)}</li>`).join('')}</ol></details>`;}
+
+function reinfHtml(){const C=S.cfg;if(!MISSIONS[C.mission][3])return '';const G=g();const dead=G.ops[1].filter(o=>o.inc).length;const half=dead>=Math.ceil(G.start[1]/2)&&dead>0;
+ return `<div class="box"><h3>Verstärkung der NPOs</h3><p>${half?'Mindestens die Hälfte der NPOs ist ausgeschaltet: Die NPOs rufen Verstärkung (Strategic Gambit). Zwei zufällige ausgeschaltete NPOs (nicht Heavy) oder ein Heavy kehren zurück.':'Noch nicht ausgelöst: '+dead+' von '+G.start[1]+' NPOs ausgeschaltet.'}</p>${half?'<button data-a="reinf">Zufällig zurückholen</button>':''}</div>`;}
+function primPick(s){const G=g();if(s==1&&pve())return '';const cur=G.prim[s];
+ return `<div class="row" style="margin:6px 0"><b style="color:${col(s)};min-width:110px">${esc(pname(s))}</b>${G.peek[s]?`<div class="seg">${[['c','Crit Op'],['t','Tac Op'],['k','Kill Op']].map(([k,l])=>`<button data-a="prim" data-s="${s}" data-k="${k}" class="${cur===k?'on':''}">${l}</button>`).join('')}</div><button data-a="peek" data-s="${s}">Verbergen</button>`:`<span class="chip">${cur?'gewählt (verdeckt)':'noch offen'}</span><button data-a="peek" data-s="${s}">Wählen / ansehen</button>`}</div>`;}
+function tacName(s){const p=S.cfg.p[s];return p.tac==='__c'?p.tacCustom:p.tac;}
+function tacRevealHtml(){if(pve()||!PK().tac)return '';const G=g();
+ return `<div class="box"><h3>Tac Ops aufdecken</h3><p class="hint">Eine Tac Op wird aufgedeckt, sobald ihre Bedingung eintritt.</p>${[0,1].map(s=>{const t=tacName(s);const tc=findTac(t);return `<div class="row" style="margin:4px 0"><b style="color:${col(s)};min-width:110px">${esc(pname(s))}</b>${G.tacRev[s]?`<span class="chip">${esc(t||'—')}</span>`:`<span class="chip">verdeckt</span>`}${tc&&!G.tacRev[s]?'':''}<button data-a="tacrev" data-s="${s}">${G.tacRev[s]?'Verdecken':'Aufdecken'}</button></div>`}).join('')}</div>`;}
+function findTac(n){const T=PK().tac;if(!T||!n)return null;for(const a of ARCH)for(const t of T[a]||[])if(t[0]===n)return [a].concat(t);return null;}
+function ployBtns(s,type){const G=g();if(s==1&&pve())return '';const p=S.cfg.p[s];const list=p.ploys.filter(x=>x.t===type);
+ const cr=type==='F'?[{id:'cr',n:'Command Re-roll',c:1,t:'F'}]:[];const all=cr.concat(list);
+ if(!all.length)return `<p class="hint">${esc(pname(s))}: keine ${type==='S'?'Strategy':'Firefight'} Ploys eingetragen (in der Aufstellung ergänzen).</p>`;
+ return `<div style="margin:6px 0"><b style="color:${col(s)}">${esc(pname(s))}</b> <span class="sm mut">${G.cp[s]}CP</span><div class="acts" style="margin-top:4px">${all.map(x=>{const used=G.used[s][x.id]&&x.id!=='cr';return `<button data-a="ploy" data-s="${s}" data-id="${esc(x.id)}" title="${esc(x.d||'')}" class="${used?'done':''}" ${used||G.cp[s]<+x.c?'disabled':''}>${esc(x.n)}<i>${+x.c}CP${x.id==='cr'&&G.used[s].cr?' ·'+G.used[s].cr+'×':''}</i></button>`}).join('')}</div></div>`;}
+
+function fireHtml(){const G=g();const m=fireMode();const t=curSide();let h='';
+ if(m==='done')return `<p><b>Alle Operatoren sind aktiviert.</b> Der Firefight ist vorbei.</p>`+ck(['Laufende Guard-Effekte prüfen','Zum Ende des TP weitergehen und werten'])+hpQuick();
+ if(m==='pick'){const npo=t==1&&pve();
+  h+=`<p><b style="color:${col(t)}">${esc(pname(t))}</b> ist dran: einen bereiten Operator aktivieren.</p>`;
+  if(npo)h+=`<div class="box"><h3>Welcher NPO?</h3><ol class="flow"><li>Einer, der laut Verhalten kämpfen oder schießen kann und am bedrohlichsten ist</li><li>Einer, der nicht in Deckung vor einem Spieler-Operator ist</li><li>Einer, der näher an einem Spieler-Operator ist</li></ol><p class="hint">Im Zweifel: was für die Spieler am schlechtesten ist, sonst zufällig.</p></div>`;
+  h+=`<div class="olist">${ready(t).map(o=>`<button style="--c:${col(t)}" data-a="act" data-s="${t}" data-id="${o.id}"><span>${esc(o.name)}</span><span class="sm mut">${o.w}/${o.mw} W · APL ${o.apl}${o.beh?' · '+BEH[o.beh].n:''}</span></button>`).join('')}</div>`;
+  h+=`<p class="hint">Noch bereit: ${esc(pname(0))} ${ready(0).length}, ${esc(pname(1))} ${ready(1).length}.</p>`;
+  return h+hpQuick();}
+ if(m==='ca'&&!G.act){const ok=caOK(t);
+  h+=`<p><b style="color:${col(t)}">${esc(pname(t))}</b> hat keine bereiten Operatoren mehr, der Gegner schon. <b>Counteract:</b> ein abgehandelter Operator mit Engage-Order darf eine 1AP-Aktion gratis ausführen (nicht Guard, max. 2" Bewegung, einmal pro TP je Operator).</p>`;
+  h+=ok.length?`<div class="olist">${ok.map(o=>`<button style="--c:${col(t)}" data-a="ca" data-s="${t}" data-id="${o.id}"><span>${esc(o.name)}</span><span class="sm mut">Counteract</span></button>`).join('')}</div>`:`<p class="hint">Kein Operator kann counteracten.</p>`;
+  return h+`<div class="row" style="margin-top:8px"><button data-a="passca">Passen</button></div>`+hpQuick();}
+ // active
+ const a=G.act,o=G.ops[a.s].find(x=>x.id==a.id),npo=!!o.beh,ap=actAP(),apl=a.ca?1:o.apl;
+ const inj=o.w<o.mw/2;
+ h+=`<div class="box" style="border-color:${col(a.s)}"><div class="row" style="justify-content:space-between"><h3 style="color:${col(a.s)}">${esc(o.name)}${a.ca?' · Counteract':''}</h3><span class="chip">${o.w}/${o.mw} W${inj?' · verletzt':''}</span></div>`;
+ if(inj)h+=`<p class="hint"><span class="wtag">Verletzt</span> −2" Move, Hit-Wert der Waffen um 1 schlechter.</p>`;
+ if(!a.ca&&o.tok&&o.tok.poison)h+=`<p class="hint"><span class="wtag">Poison</span> 1 Schaden beim Aktivieren wurde automatisch abgezogen.</p>`;
+ if(!a.ca&&o.tok&&o.tok.blaze)h+=`<div class="row" style="margin:6px 0"><span class="wtag">Blaze</span>${a.blz?`<span class="sm">W3 = ${a.blz} Schaden abgezogen</span>`:`<span class="sm">W3 Schaden bei Aktivierung</span><button data-a="blaze" style="min-height:34px;padding:2px 10px">W3 würfeln</button>`}</div>`;
+ if(!a.ca)h+=`<p class="sm" style="margin:8px 0 4px">1. Order wählen (gilt bis zur nächsten Aktivierung)</p><div class="seg"><button data-a="order" data-v="E" class="${o.order==='E'?'on':''}">Engage</button><button data-a="order" data-v="C" class="${o.order==='C'?'on':''}">Conceal</button></div><p class="hint">${o.order==='E'?'Engage: alle Aktionen erlaubt, kann counteracten.':'Conceal: kein Shoot, kein Charge, kein Counteract. In Deckung kein gültiges Ziel.'}</p>`;
+ if(npo&&!a.ca){const B=BEH[o.beh];h+=`<p class="sm"><b>${B.n}:</b> ${esc(B.ord)}</p><p class="sm" style="margin:4px 0">Führe die erste Aktion aus, die möglich ist:</p><ol class="flow">${B.acts.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><p class="hint">${esc(B.tgt)} Kann es nichts tun, ist es abgehandelt.</p>`;}
+ h+=`<p class="sm" style="margin:10px 0 0">${a.ca?'Gratis-Aktion (1AP)':'2. Aktionen (APL '+apl+')'}</p><div class="apbar">${Array.from({length:apl},(_,i)=>`<span class="${i<ap?'u':''}"></span>`).join('')}</div>`;
+ h+=`<div class="acts">${actList().map(([k,n,c])=>{const done=a.acts.some(x=>x[0]===k);const blocked=(o.order==='C'&&(k==='sht'||k==='chg'))||(a.ca&&(k==='guard'||c>1));const dis=done||blocked||ap+c>apl;return `<button data-a="do" data-k="${k}" data-c="${c}" class="${done?'done':''}" ${dis?'disabled':''}>${esc(n)}<i>${c}AP</i></button>`}).join('')}<button data-a="do" data-k="free" data-c="0">Gratis-Aktion<i>0AP</i></button></div>`;
+ h+=`<p class="hint">Keine Aktion zweimal pro Aktivierung. Reposition, Charge, Shoot und Pick Up gehen nicht in gegnerischer Kontrollreichweite (1"). Fall Back nur, wenn ein Gegner dort ist.</p>`;
+ if(a.acts.length)h+=`<p class="sm">Ausgeführt: ${a.acts.map(x=>esc(x[2])).join(' → ')} <button data-a="undoact" style="min-height:32px;padding:0 8px;font-size:13px">letzte entfernen</button></p>`;
+ h+=`<div class="box" style="margin-bottom:0"><h3>Firefight Ploys</h3>${ployBtns(0,'F')+(pve()?'':ployBtns(1,'F'))}</div>`;
+ h+=`<div class="row" style="margin-top:10px"><button class="pri" data-a="endact">${a.ca?'Counteract beenden':'Aktivierung beenden'}</button></div></div>`;
+ return h+hpQuick();}
+function hpQuick(){const G=g();return `<details class="box" ${G.step==='fire'?'open':''}><summary><b>Wunden eintragen</b></summary><div class="opgrid" style="margin-top:8px">${[0,1].map(s=>`<div>${G.ops[s].map(o=>opCard(s,o,true)).join('')||'<p class="hint">keine</p>'}</div>`).join('')}</div></details>`;}
+function opCard(s,o,mini){const pct=Math.max(0,o.w/o.mw*100);const inj=!o.inc&&o.w<o.mw/2;
+ return `<div class="op ${o.inc?'dead':o.st==='X'?'x':''}" style="--c:${col(s)}"><div class="h"><b>${esc(o.name)}</b><span class="sm mut">${o.inc?'ausgeschaltet':o.st==='X'?'abgehandelt':'bereit'}${mini&&o.tok&&o.tok.poison?' · Poison':''}${mini&&o.tok&&o.tok.blaze?' · Blaze':''}</span></div><div class="wb"><i style="width:${pct}%"></i></div>
+ <div class="ctl"><button data-a="w" data-s="${s}" data-id="${o.id}" data-d="-1" aria-label="1 Schaden">−1</button>${mini?'':`<button data-a="w" data-s="${s}" data-id="${o.id}" data-d="-3" aria-label="3 Schaden">−3</button>`}<span class="sm" style="min-width:52px;text-align:center"><b>${o.w}</b>/${o.mw} W</span><button data-a="w" data-s="${s}" data-id="${o.id}" data-d="1" aria-label="1 heilen">+1</button>${inj?'<span class="wtag">verletzt</span>':''}${mini?'':`<span class="chip">${o.order==='E'?'Engage':'Conceal'}</span>${o.ca?'<span class="chip">Counteract genutzt</span>':''}${o.beh?`<span class="chip">${BEH[o.beh].n}</span>`:''}<button data-a="ord" data-s="${s}" data-id="${o.id}">Order ↔</button><button data-a="st" data-s="${s}" data-id="${o.id}">${o.st==='R'?'→ abgehandelt':'→ bereit'}</button><button data-a="kill" data-s="${s}" data-id="${o.id}">${o.inc?'Zurück':'Ausschalten'}</button>`}</div>${mini?'':opExtra(s,o)}</div>`;}
+
+function scoreEntry(){const G=g();const tp=G.tp-1;const P=PK();
+ if(pve())return '';
+ const row=(s)=>`<tr><td><b style="color:${col(s)}">${esc(pname(s))}</b></td>
+  <td>${vpCell(s,'c',tp)}</td>${P.tac?`<td>${vpCell(s,'t',tp)}</td>`:''}<td>${grade(s)}<br><span class="sm mut">${kills(s)} Kills</span></td></tr>`;
+ const cr=P.crit.find(c=>c[0]===S.cfg.crit);
+ return `<div class="box"><h3>VP in TP ${G.tp}</h3><table class="vp"><thead><tr><th></th><th>Crit Op</th>${P.tac?'<th>Tac Op</th>':''}<th>Kill Grade</th></tr></thead><tbody>${row(0)}${row(1)}</tbody></table>
+ ${cr?`<p class="hint"><b>${esc(cr[0])}:</b> ${esc(cr[1])}</p>`:''}<p class="hint">Kill Op zählt automatisch über ausgeschaltete Operatoren. Jede Op bringt höchstens 6 VP.</p></div>`;}
+function vpCell(s,k,tp){const v=g().vp[k][s][tp];return `<span class="row" style="justify-content:center;gap:4px;flex-wrap:nowrap"><button data-a="vp" data-s="${s}" data-k="${k}" data-tp="${tp}" data-d="-1" aria-label="minus">−</button><b style="min-width:18px">${v}</b><button data-a="vp" data-s="${s}" data-k="${k}" data-tp="${tp}" data-d="1" aria-label="plus">+</button></span>`;}
+function endHtml(){const G=g();
+ if(pve()){const r=G.result;return `<p>${r==='win'?'<b>Mission erfüllt.</b>':r==='lose'?'<b>Mission gescheitert.</b>':'Mission beendet.'} ${esc(MISSIONS[S.cfg.mission][2])}</p><p>Ausgeschaltete NPOs: ${kills(0)} von ${G.start[1]} · Eigene Verluste: ${kills(1)} von ${G.start[0]}</p>${vpTable()}<div class="row"><button data-a="newgame">Neues Spiel</button></div>`;}
+ const t0=total(0),t1=total(1);const w=t0===t1?'Unentschieden':esc(pname(t0>t1?0:1))+' gewinnt';
+ const pr=s=>{const k=G.prim[s];const v=opVP(s);return k?`${{c:'Crit Op',t:'Tac Op',k:'Kill Op'}[k]}: +${Math.ceil(v[k]/2)} VP`:'keine gewählt';};
+ return `<h2 style="font-size:52px;color:${t0===t1?'var(--ink)':col(t0>t1?0:1)}">${w}</h2><p style="font-family:var(--hd);font-size:30px;margin:4px 0 12px">${t0} : ${t1}</p>
+ ${PK().prim?`<div class="box"><h3>Primary Ops aufgedeckt</h3><p>${esc(pname(0))}: ${pr(0)}<br>${esc(pname(1))}: ${pr(1)}</p></div>`:''}
+ <p class="hint">Kill Op: +1 VP für den höheren Kill Grade ist eingerechnet.</p>${vpTable()}<div class="row"><button data-a="newgame">Neues Spiel</button><button data-a="rematch">Revanche (gleiche Aufstellung)</button></div>`;}
+function vpTable(){const G=g();const P=PK();if(pve())return '';
+ const rows=(s)=>{const v=opVP(s);return `<tr><td colspan="6"><b style="color:${col(s)}">${esc(pname(s))}</b></td></tr>
+ <tr><td>Crit Op</td>${[0,1,2,3].map(i=>`<td>${G.vp.c[s][i]}</td>`).join('')}<td class="tot">${v.c}</td></tr>
+ ${P.tac?`<tr><td>Tac Op</td>${[0,1,2,3].map(i=>`<td>${G.vp.t[s][i]}</td>`).join('')}<td class="tot">${v.t}</td></tr>`:''}
+ <tr><td>Kill Op</td><td colspan="4" class="sm mut">Grade ${grade(s)} · ${kills(s)} von ${G.start[1-s]} Gegnern</td><td class="tot">${v.k}</td></tr>
+ ${G.over&&P.prim&&G.prim[s]?`<tr><td>Primary-Bonus</td><td colspan="4"></td><td class="tot">+${Math.ceil(v[G.prim[s]]/2)}</td></tr>`:''}
+ <tr><td><b>Gesamt</b></td><td colspan="4"></td><td class="tot" style="color:${col(s)}">${total(s)}</td></tr>`};
+ return `<table class="vp"><thead><tr><th>Op</th><th>TP1</th><th>TP2</th><th>TP3</th><th>TP4</th><th>Σ</th></tr></thead><tbody>${rows(0)}${rows(1)}</tbody></table>`;}
+
+/* ================= SIDE PANELS ================= */
+function renderOps(){const G=g();const el=$('p-ops');
+ if(!G){el.innerHTML='<p class="mut">Die Operatoren erscheinen hier, sobald das Spiel läuft. Trage sie in der Aufstellung ein.</p>';return;}
+ el.innerHTML=`<div class="opgrid">${[0,1].map(s=>`<div><h3 style="color:${col(s)};font-size:22px;margin-bottom:6px">${esc(pname(s))} <span class="sm mut">${alive(s).length}/${G.start[s]}</span></h3>${G.ops[s].map(o=>opCard(s,o,false)).join('')}</div>`).join('')}</div>`;}
+function renderVP(){const G=g();const el=$('p-vp');
+ if(!G){el.innerHTML='<p class="mut">Die Wertung erscheint, sobald das Spiel läuft.</p>'+killTable();return;}
+ const P=PK();let h=vpTable();
+ if(!pve()){const cr=P.crit.find(c=>c[0]===S.cfg.crit);h+=`<div class="box"><h3>Crit Op: ${esc(S.cfg.crit||'—')}</h3><p class="sm">${esc(cr?cr[1]:'Nicht festgelegt.')}</p>${lnk(P.url,P.n+' auf Wahapedia')}</div>`;
+  if(P.tac)h+=`<div class="box"><h3>Tac Ops</h3>${[0,1].map(s=>{const t=tacName(s);const tc=findTac(t);return `<p class="sm"><b style="color:${col(s)}">${esc(pname(s))}:</b> ${G.tacRev[s]||G.over?esc(t||'—')+(tc?` <span class="mut">(${esc(tc[0])}) · Aufdecken: ${esc(tc[2])} · ${esc(tc[3])}</span>`:''):'verdeckt'}</p>`}).join('')}</div>`;}
+ h+=killTable();el.innerHTML=h;}
+function killTable(){const P=PK();return `<details class="box"><summary><b>Kill-Grade-Tabelle (${esc(P.n)})</b></summary><table class="vp"><thead><tr><th>Gegner zu Beginn</th><th>G1</th><th>G2</th><th>G3</th><th>G4</th><th>G5</th></tr></thead><tbody>${P.kill.map((r,i)=>`<tr><td>${i+5}</td>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table><p class="hint">Jeder neue Grade bringt 1 VP, am Ende +1 VP für den höheren Grade.</p></details>`;}
+function renderPloy(){const G=g();const el=$('p-ploy');
+ if(!G){el.innerHTML='<p class="mut">Ploys und Ausrüstung werden in der Aufstellung pro Team eingetragen und hier während des Spiels abgehakt.</p>';return;}
+ let h='';[0,1].forEach(s=>{if(s==1&&pve())return;const p=S.cfg.p[s];
+  h+=`<div class="pbox" style="--c:${col(s)}"><h3 style="font-size:24px">${esc(pname(s))} · ${G.cp[s]}CP</h3>${ployBtns(s,'S')}${ployBtns(s,'F')}<h3 style="font-size:20px;margin-top:10px">Ausrüstung</h3>`;
+  const keys=Object.keys(G.eq[s]);
+  h+=keys.length?`<div class="acts">${keys.map(k=>{const td=tdOf(s);const fe=k.startsWith('f:')&&td?td.eq.find(x=>x[0]===k.slice(2)):null;const e=EQUIP.find(x=>x[0]==k)||[k,k.slice(2),G.eq[s][k]?1:0,fe?fe[1]:''];const n=G.eq[s][k];return e[2]?`<button data-a="eq" data-s="${s}" data-k="${k}" ${n<=0?'disabled':''} title="${esc(e[3])}">${esc(e[1])}<i>${n}× übrig</i></button>`:`<button disabled title="${esc(e[3])}">${esc(e[1])}<i>platziert</i></button>`}).join('')}</div>`:'<p class="hint">Keine Universal-Ausrüstung gewählt.</p>';
+  const td=tdOf(s);if(td)h+=`<details class="box"><summary><b>Ploys und Fraktions-Ausrüstung im Überblick</b></summary><ul class="rl sm">${p.ploys.map(x=>`<li><b>${esc(x.n)}</b> (${x.t==='S'?'Strategy':'Firefight'}, ${x.c}CP)${x.d?': '+esc(x.d):''}</li>`).join('')}</ul><ul class="rl sm">${td.eq.map(e=>`<li><b>${esc(e[0])}:</b> ${esc(e[1])}</li>`).join('')}</ul></details>`;
+  h+=`<p class="hint">Volltext: ${lnk('kill-teams/'+(p.team&&p.team!=='custom'?p.team:''),'Teamseite')}</p></div>`;});
+ if(pve())h+=`<div class="pbox" style="--c:var(--npo)"><h3 style="font-size:24px">NPO-Datenkarten</h3><table class="vp"><thead><tr><th>Karte</th><th>APL</th><th>Move</th><th>Save</th><th>W</th></tr></thead><tbody>${Object.values(NPOC).map(c=>`<tr><td>${c[0]}</td><td>${c[1]}</td><td>${c[2]}"</td><td>${c[3]}</td><td>${c[4]}</td></tr>`).join('')}</tbody></table><p class="hint">Waffen und Fähigkeiten: ${lnk('the-rules/the-missions','The Missions')}</p></div>`;
+ el.innerHTML=h;}
+function renderRules(){const kz=KZ[S.cfg.kz],P=PK();
+ $('p-rules').innerHTML=`<p class="hint">Eigene Zusammenfassungen. Verbindlich ist der Volltext auf Wahapedia: ${lnk('the-rules/core-rules','Core Rules')} · ${lnk(kz.url,'Killzones')} · ${lnk(P.url,P.n)} · ${lnk('the-rules/universal-equipment','Universal Equipment')}. Stand: Core Book Update Dez. 2026, ${esc(P.n)}.</p>
+ <h3>Ablauf einer Schlacht</h3><p>Vier Turning Points (TP). Jeder TP hat eine Strategy Phase und eine Firefight Phase, beide vollständig und in dieser Reihenfolge.</p>
+ <h3>Strategy Phase</h3><ul><li><b>Initiative:</b> Roll-off, der Gewinner entscheidet. Gleichstand: wer im letzten TP nicht hatte. Mit Initiative aktiviert man zuerst.</li><li><b>Ready:</b> TP1 je +1CP. Danach +1CP mit Initiative, +2CP ohne. Alle Operatoren bereit machen.</li><li><b>Gambits:</b> Abwechselnd ab Initiative, bis beide nacheinander passen. Jeder Gambit einmal pro TP.</li></ul>
+ <h3>Firefight Phase</h3><ul><li>Abwechselnd einen bereiten Operator aktivieren, ab Initiative.</li><li><b>Order:</b> Engage (alles erlaubt, kann counteracten) oder Conceal (kein Shoot, kein Charge, in Deckung kein gültiges Ziel).</li><li><b>Aktionen:</b> AP bis zum APL, keine Aktion doppelt pro Aktivierung. Danach abgehandelt.</li><li><b>Counteract:</b> Hat eine Seite keine bereiten Operatoren mehr, darf sie pro Zug einen abgehandelten Engage-Operator eine 1AP-Aktion gratis machen lassen (nicht Guard, max. 2" Bewegung, einmal pro TP).</li></ul>
+ <h3>Aktionen</h3><ul>${actList().map(([k,n,c])=>`<li><b>${esc(n)}</b> (${c}AP)</li>`).join('')}</ul><p class="hint">Reposition: bis Move. Dash: bis 3", kein Klettern. Fall Back (2AP): Rückzug aus Kontrollreichweite. Charge: Move +2", muss in Kontrollreichweite enden. Shoot: nicht in gegnerischer Kontrollreichweite. Fight: Gegner in Kontrollreichweite, beide würfeln, abwechselnd Strike oder Block.</p>
+ <h3>Wunden</h3><p>Unter der Hälfte der Wunden ist ein Operator <b>verletzt</b>: −2" Move, Hit-Wert der Waffen um 1 schlechter. Bei 0 Wunden ausgeschaltet.</p>
+ <h3>Ploys</h3><p>Ploys kosten meist 1CP und sind einmal pro TP nutzbar. Command Re-roll (1CP, Firefight): einen Angriffs- oder Verteidigungswürfel neu würfeln, beliebig oft pro TP.</p>
+ ${teamRulesHtml()}
+ <h3>Killzone ${esc(kz.n)}</h3><p>${esc(kz.d)}</p><ul>${kz.rules.map(r=>`<li><b>${esc(r[0])}:</b> ${esc(r[1])}</li>`).join('')}</ul>
+ <h3>Terrain-Eigenschaften</h3><ul>${TRAITS.map(t=>`<li><b>${t[0]}:</b> ${esc(t[1])}</li>`).join('')}</ul>
+ ${pve()?`<h3>NPO-Regeln (Joint Ops)</h3><ul><li>NPOs passen bei Gambits immer.</li><li>Sie wählen stets die Option, die für die Spieler am schlechtesten ist, sonst zufällig.</li><li>Brawler: ${esc(BEH.B.ord)} ${esc(BEH.B.acts.join(' → '))}</li><li>Marksman: ${esc(BEH.M.ord)} ${esc(BEH.M.acts.join(' → '))}</li></ul>`:''}`;}
+
+/* ================= SETUP ================= */
+function teamSel(i){const p=S.cfg.p[i];return `<select data-f="team" data-i="${i}" aria-label="Team ${i+1}"><option value="">Team wählen…</option>${TEAMS.map(([g,l])=>`<optgroup label="${g}">${l.map(([n,s])=>`<option value="${s}" ${p.team===s?'selected':''}${TD[s]?' style="color:#9cc25b;font-weight:600"':''}>${TD[s]?'★ ':''}${esc(n)}${TD[s]?' (Werte hinterlegt)':''}</option>`).join('')}</optgroup>`).join('')}<option value="custom" ${p.team==='custom'?'selected':''}>Anderes / eigenes Team</option></select>`;}
+function tacSel(i){const p=S.cfg.p[i],T=PK().tac;if(!T)return '';
+ const opts=ARCH.map(a=>`<optgroup label="${a}">${(T[a]||[]).map(t=>`<option value="${esc(t[0])}" ${p.tac===t[0]?'selected':''}>${esc(t[0])}</option>`).join('')}</optgroup>`).join('');
+ return `<label class="f">Tac Op (verdeckt)<select data-f="tac" data-i="${i}"><option value="">Später festlegen</option>${opts}<option value="__c" ${p.tac==='__c'?'selected':''}>Eigener Name…</option></select></label>${p.tac==='__c'?`<label class="f">Name der Tac Op<input data-f="tacCustom" data-i="${i}" value="${esc(p.tacCustom)}"></label>`:''}`;}
+function rosterHtml(i){const p=S.cfg.p[i];
+ return `<h3>Operatoren <span class="sm mut">(${p.roster.length})</span></h3>${tdRoster(i)}<div class="ros">${p.roster.map((r,j)=>`<div class="r"><input data-f="rn" data-i="${i}" data-j="${j}" value="${esc(r.name)}" placeholder="Name" aria-label="Name"><input type="number" min="1" max="40" data-f="rw" data-i="${i}" data-j="${j}" value="${r.w}" aria-label="Wunden"><input type="number" min="1" max="4" data-f="ra" data-i="${i}" data-j="${j}" value="${r.apl}" aria-label="APL"><button data-a="rdel" data-i="${i}" data-j="${j}" aria-label="Entfernen">✕</button></div>`).join('')}</div>
+ <p class="hint">Spalten: Name · Wunden · APL. Werte stehen auf der ${p.team&&p.team!=='custom'?lnk('kill-teams/'+p.team,'Teamseite'):'Teamseite'}.</p>
+ <div class="row"><button data-a="radd" data-i="${i}">+ Operator</button><span class="sm mut">Schnell:</span><input type="number" min="1" max="14" value="6" id="qn${i}" style="width:70px" aria-label="Anzahl"><span class="sm">×</span><input type="number" min="1" max="30" value="8" id="qw${i}" style="width:70px" aria-label="Wunden"><span class="sm">W</span><button data-a="rq" data-i="${i}">Hinzufügen</button></div>
+ <h3>Ploys</h3><div class="ros">${p.ploys.map((r,j)=>`<div class="r p"><input data-f="pn" data-i="${i}" data-j="${j}" value="${esc(r.n)}" placeholder="Ploy-Name" aria-label="Ploy"><select data-f="pt" data-i="${i}" data-j="${j}" aria-label="Typ"><option value="S" ${r.t==='S'?'selected':''}>Strategy</option><option value="F" ${r.t==='F'?'selected':''}>Firefight</option></select><input type="number" min="0" max="3" data-f="pc" data-i="${i}" data-j="${j}" value="${r.c}" aria-label="CP"><button data-a="pdel" data-i="${i}" data-j="${j}" aria-label="Entfernen">✕</button></div>`).join('')}</div>
+ <div class="row"><button data-a="padd" data-i="${i}" data-t="S">+ Strategy Ploy</button><button data-a="padd" data-i="${i}" data-t="F">+ Firefight Ploy</button></div><p class="hint">Command Re-roll ist automatisch dabei. Roster und Ploys werden pro Team auf diesem Gerät gemerkt.${TD[p.team]?' Die CP-Kosten stehen auf Wahapedia nicht dabei, eingetragen ist der Standard von 1CP. Bitte mit deinen Karten abgleichen.':''}</p>`;}
+function eqCount(q){const k=Object.keys(q).filter(x=>q[x]);return k.filter(x=>!['smoke','stun','frag','krak'].includes(x)).length+((q.smoke||q.stun)?1:0)+((q.frag||q.krak)?1:0);}
+function equipHtml(i){const p=S.cfg.p[i];const n=eqCount(p.equip);
+ return `<h3>Universal-Ausrüstung <span class="sm ${n>4?'':'mut'}" style="${n>4?'color:var(--red)':''}">(${n}/4)</span></h3><div class="eq">${EQUIP.map(e=>`<label title="${esc(e[3])}"><input type="checkbox" data-f="eq" data-i="${i}" data-k="${e[0]}" ${p.equip[e[0]]?'checked':''}>${esc(e[1])}</label>`).join('')}</div><p class="hint">Max. 4 Optionen inkl. Fraktions-Ausrüstung, jede nur einmal. Utility- und Explosive-Granaten zählen je als eine Option: 2 gleiche oder je 1 von beiden.</p>`;}
+function playerBox(i){const p=S.cfg.p[i];
+ return `<div class="pbox" style="--c:${col(i)}"><div class="fg"><label class="f">Name<input data-f="name" data-i="${i}" value="${esc(p.name)}"></label><label class="f">Kill Team${teamSel(i)}</label>${p.team==='custom'?`<label class="f">Teamname<input data-f="custom" data-i="${i}" value="${esc(p.custom)}"></label>`:''}${pve()?'':tacSel(i)}</div>
+ ${tdChips(i)}${tdBadge(i)}${p.team&&p.team!=='custom'?`<p class="sm">${lnk('kill-teams/'+p.team,'Regeln für '+TEAM[p.team]+' auf Wahapedia')}</p>`:''}${rosterHtml(i)}${equipHtml(i)}${tdEquip(i)}</div>`;}
+function npoBox(){const C=S.cfg;const tot=sum(C.npo.map(n=>NPOC[n.card][4]));const cap=MISSIONS[C.mission][1];
+ return `<div class="pbox" style="--c:var(--npo)"><div class="fg"><label class="f">Mission<select data-f="mission">${Object.entries(MISSIONS).map(([k,m])=>`<option value="${k}" ${C.mission===k?'selected':''}>${m[0]}</option>`).join('')}</select></label></div>
+ <p class="sm">${esc(MISSIONS[C.mission][2])}</p><h3>NPOs <span class="sm" style="color:${tot>cap?'var(--red)':'var(--mut)'}">${tot}/${cap} Wunden</span></h3>
+ <div class="ros">${C.npo.map((n,j)=>`<div class="r p"><input data-f="nn" data-j="${j}" value="${esc(n.name)}" placeholder="${esc(NPOC[n.card][0])}" aria-label="Name"><span class="sm mut" style="align-self:center">${esc(NPOC[n.card][0])}</span><span class="sm" style="align-self:center">${NPOC[n.card][4]} W</span><button data-a="ndel" data-j="${j}" aria-label="Entfernen">✕</button></div>`).join('')}</div>
+ <div class="acts">${Object.entries(NPOC).map(([k,c])=>`<button data-a="nadd" data-k="${k}">+ ${esc(c[0])}<i>${c[4]}W</i></button>`).join('')}</div>
+ <p class="hint">Die Gesamtwunden aller NPOs dürfen die Obergrenze der Mission nicht überschreiten. Brawler stürmen in den Nahkampf, Marksmen schießen aus der Deckung.</p></div>`;}
+function layoutSel(){const C=S.cfg;const pk=C.mode==='pvp'?C.pack:'';const sl=laySlots(C.kz).filter(x=>x[2]===pk||x[2]==='eigen'||(C.layout===x[0]));
+ return `<label class="f">Layout<select data-f="layout"><option value="">Beispiel-Aufbau</option>${sl.map(x=>`<option value="${x[0]}" ${C.layout===x[0]?'selected':''}>${esc(x[1])}${LAYS[x[0]]?' ✓ nachgebaut':''}</option>`).join('')}</select></label>`;}
+function layoutNote(){const C=S.cfg;const pk=C.mode==='pvp'?C.pack:'';const n=LAYMAP[pk]&&LAYMAP[pk][C.kz]||0;
+ let h=n?`<p class="hint">${esc(PACKS[pk].n)} enthält ${n} Karten für ${esc(KZ[C.kz].n)}.`:`<p class="hint">${pk&&LAYMAP[pk]?esc(PACKS[pk].n)+' enthält keine Karten für '+esc(KZ[C.kz].n)+'.':'Dieses Paket hat keine Approved-Ops-Karten.'}`;
+ if(C.layout&&!LAYS[C.layout])h+=C.kz==='volkus'?' Die gewählte Karte ist noch nicht nachgebaut: Im Killzone-Tab „Layout bearbeiten“ wählen und sie einmal nach deiner Karte aufstellen.':' Für diese Killzone gibt es noch kein 3D-Modell, die Auswahl wird nur für den Ablauf notiert.';
+ return h+'</p>';}
+function toast(m){const el=$('toast');if(!el)return;el.textContent=m;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,3500);}
+function renderSetup(){const C=S.cfg,P=PK();
+ $('setup').innerHTML=`<div class="sec"><h2>Aufstellung</h2><p class="mut">Spielmodus, Missionspaket, Killzone und Teams festlegen. Danach führt dich der Tracker durch jeden Schritt.</p>
+ <div class="fg"><label class="f">Spielmodus<select data-f="mode"><option value="pvp" ${C.mode==='pvp'?'selected':''}>Spieler gegen Spieler</option><option value="pve" ${C.mode==='pve'?'selected':''}>Koop/Solo gegen NPOs</option></select></label>
+ ${C.mode==='pvp'?`<label class="f">Missionspaket<select data-f="pack">${['ao26','ao25','ao24','prelim'].map(k=>`<option value="${k}" ${C.pack===k?'selected':''}>${PACKS[k].n}</option>`).join('')}</select></label>
+ <label class="f">Crit Op<select data-f="crit"><option value="">Später festlegen</option>${P.crit.map(c=>`<option ${C.crit===c[0]?'selected':''}>${esc(c[0])}</option>`).join('')}</select></label>`:''}
+ <label class="f">Killzone<select data-f="kz">${Object.entries(KZ).map(([k,z])=>`<option value="${k}" ${C.kz===k?'selected':''}>${z.n}${k==='volkus'?' (3D)':''}</option>`).join('')}</select></label>${layoutSel()}</div>${layoutNote()}
+ ${C.mode==='pvp'&&C.crit?`<p class="hint"><b>${esc(C.crit)}:</b> ${esc((P.crit.find(c=>c[0]===C.crit)||['',''])[1])}</p>`:''}${P.scout&&C.mode==='pvp'?'<p class="hint">Approved Ops 2024 nutzt noch den Scouting-Schritt und keine Initiativkarten.</p>':''}
+ <p class="sm">${lnk(P.url,P.n+' auf Wahapedia')} · ${lnk(KZ[C.kz].url,'Killzone '+KZ[C.kz].n)}</p></div>
+ <div class="sec"><h2 style="color:var(--p0)">${pve()?'Euer Kill Team':'Spieler 1'}</h2>${playerBox(0)}</div>
+ <div class="sec"><h2 style="color:${col(1)}">${pve()?'Gegner: NPOs':'Spieler 2'}</h2>${pve()?npoBox():playerBox(1)}</div>
+ <div class="nav"><div class="nx" id="setwhy"></div>${g()?'<button data-a="back">Zurück zum Spiel</button>':''}<button class="pri" data-a="start">${g()?'Neues Spiel starten':'Spiel starten →'}</button></div>`;
+ setWhy();}
+function setupProblem(){const C=S.cfg;if(!C.p[0].roster.length)return 'Trage Operatoren für '+pname(0)+' ein.';if(pve()&&!C.npo.length)return 'Füge mindestens einen NPO hinzu.';if(!pve()&&!C.p[1].roster.length)return 'Trage Operatoren für '+pname(1)+' ein.';return '';}
+function setWhy(){const w=setupProblem(),el=$('setwhy');if(el)el.textContent=w||'Bereit. Ein laufendes Spiel wird dabei ersetzt.';const b=document.querySelector('[data-a=start]');if(b)b.disabled=!!w;}
+
+/* ================= MASTER RENDER ================= */
+function render(){renderTop();renderScore();
+ const sv=S.view==='setup'||!g();$('setup').hidden=!sv;$('step').hidden=sv;
+ if(sv)renderSetup();else renderStep();
+ renderTab();save();}
+function renderTab(){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===S.tab));
+ ['kz','ops','dice','vp','ploy','rules'].forEach(t=>$('p-'+t).hidden=t!==S.tab);if(S.tab==='dice')renderDice();
+ if(S.tab==='ops')renderOps();if(S.tab==='vp')renderVP();if(S.tab==='ploy')renderPloy();if(S.tab==='rules')renderRules();if(S.tab==='kz'){K.build();K.resize();K.info();}}
+
+/* ================= EVENTS ================= */
+document.addEventListener('click',e=>{
+ const tb=e.target.closest('[data-tab]');if(tb){S.tab=tb.dataset.tab;renderTab();save();return;}
+ const kb=e.target.closest('[data-kz]');if(kb){K.cmd(kb.dataset.kz,kb);return;}
+ const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,s=+t.dataset.s,G=g(),C=S.cfg;
+ if(a.startsWith('d-')){if(onDiceClick(a,t))render();return;}
+ const op=()=>G.ops[s].find(x=>x.id==t.dataset.id);
+ switch(a){
+ case 'tosetup':if(S.view==='game')S.view='setup';else if(G)S.view='game';break;
+ case 'back':S.view='game';break;
+ case 'start':if(setupProblem())return;startGame();break;
+ case 'newgame':S.g=null;S.hist=[];S.view='setup';break;
+ case 'rematch':startGame();break;
+ case 'undo':if(S.hist.length){S.g=JSON.parse(S.hist.pop());}break;
+ case 'next':if(canAdvance())return;push();nextStep();window.scrollTo({top:0,behavior:'smooth'});break;
+ case 'ck':G.ck[t.dataset.i]=!G.ck[t.dataset.i];break;
+ case 'setupwin':push();G.setupWin=s;G.cards=[{},{}];G.cards[1-s].rr=false;G.init=s;log(pname(s)+' gewinnt den Setup-Roll-off, '+pname(1-s)+' erhält die Re-roll-Karte');break;
+ case 'rollwin':push();if(!pve()&&G.rollWin!=null&&PK().cards&&G.tp<4)delete G.cards[1-G.rollWin]['c'+G.tp];G.rollWin=s;G.init=s;if(pve()){log(pname(s)+' hat die Initiative');}else{giveCard(1-s);log(pname(s)+' gewinnt den Roll-off');}break;
+ case 'setinit':push();G.init=s;log(pname(s)+' nimmt die Initiative');break;
+ case 'card':push();G.cards[s][t.dataset.k]=!G.cards[s][t.dataset.k];break;
+ case 'cp':push();G.cp[s]=Math.max(0,G.cp[s]+(+t.dataset.d));break;
+ case 'peek':G.peek[s]=!G.peek[s];break;
+ case 'prim':push();G.prim[s]=t.dataset.k;log(pname(s)+' hat eine Primary Op gewählt');break;
+ case 'tacrev':push();G.tacRev[s]=!G.tacRev[s];if(G.tacRev[s])log(pname(s)+' deckt Tac Op auf: '+tacName(s));break;
+ case 'ploy':{push();const id=t.dataset.id;const pl=id==='cr'?{n:'Command Re-roll',c:1}:C.p[s].ploys.find(x=>x.id==id);if(!pl||G.cp[s]<+pl.c)return;G.cp[s]-=+pl.c;G.used[s][id]=(G.used[s][id]||0)+1;log(pname(s)+' nutzt '+pl.n+' ('+pl.c+'CP)');break;}
+ case 'eq':push();G.eq[s][t.dataset.k]--;log(pname(s)+' nutzt '+eqName(t.dataset.k));break;
+ case 'act':startAct(s,t.dataset.id,false);break;
+ case 'ca':startAct(s,t.dataset.id,true);break;
+ case 'passca':passCA();break;
+ case 'order':{push();const o=G.ops[G.act.s].find(x=>x.id==G.act.id);o.order=t.dataset.v;break;}
+ case 'do':{push();const k=t.dataset.k,c=+t.dataset.c;const n=k==='free'?'Gratis-Aktion':(actList().find(x=>x[0]===k)||[0,k])[1];G.act.acts.push([k,c,n]);if(k==='sht'||k==='fgt'){diceFromAct(k);if(innerWidth<980)setTimeout(()=>$('side').scrollIntoView({behavior:'smooth'}),60);}break;}
+ case 'undoact':push();G.act.acts.pop();break;
+ case 'endact':{const o=G.ops[G.act.s].find(x=>x.id==G.act.id);log(o.name+': '+(G.act.acts.map(x=>x[2]).join(', ')||'keine Aktion'));endAct();break;}
+ case 'w':{push();const o=op();o.w=Math.max(0,Math.min(o.mw,o.w+(+t.dataset.d)));const was=o.inc;o.inc=o.w===0;if(o.inc&&!was){log(o.name+' ausgeschaltet');if(G.act&&G.act.s===s&&G.act.id==o.id)G.act=null,G.turn=1-s;}break;}
+ case 'pickteam':setTeam(+t.dataset.i,t.dataset.k);break;
+ case 'radt':{const i=+t.dataset.i,p=C.p[i],o=TD[p.team].ops.find(x=>x.k===t.dataset.k);const c=p.roster.filter(r=>r.tpl===o.k).length;p.roster.push({id:uid(),name:o.n+(o.multi||o.slots?' '+(c+1):''),w:o.w,apl:o.apl,tpl:o.k});saveLib(i);break;}
+ case 'tok':{push();const o=op();o.tok=o.tok||{};o.tok[t.dataset.k]=!o.tok[t.dataset.k];log(o.name+(o.tok[t.dataset.k]?' erhält ':' verliert ')+TOKN[t.dataset.k]+'-Token');break;}
+ case 'gore':{push();const o=op();o.gore=(o.gore+1)%3;break;}
+ case 'blaze':{push();const a=G.act,o=G.ops[a.s].find(x=>x.id==a.id);const r=Math.ceil(d6()/2);a.blz=r;o.w=Math.max(0,o.w-r);log(o.name+' nimmt '+r+' Schaden durch Blaze');if(!o.w){o.inc=true;G.act=null;G.turn=1-a.s;log(o.name+' ausgeschaltet');}break;}
+ case 'kill':{push();const o=op();o.inc=!o.inc;o.w=o.inc?0:Math.max(1,o.w);log(o.name+(o.inc?' ausgeschaltet':' zurück im Spiel'));break;}
+ case 'ord':{push();const o=op();o.order=o.order==='E'?'C':'E';break;}
+ case 'st':{push();const o=op();o.st=o.st==='R'?'X':'R';break;}
+ case 'vp':{push();const k=t.dataset.k,tp=+t.dataset.tp;G.vp[k][s][tp]=Math.max(0,G.vp[k][s][tp]+(+t.dataset.d));break;}
+ case 'reinf':{push();const dead=G.ops[1].filter(o=>o.inc);const hv=dead.filter(o=>o.card&&o.card[0]==='h'),nh=dead.filter(o=>!(o.card&&o.card[0]==='h'));let back=[];
+  const pick=arr=>arr.splice(Math.floor(Math.random()*arr.length),1)[0];
+  if(nh.length>=2||!hv.length){back=[pick(nh),pick(nh)].filter(Boolean);}else back=[pick(hv)];
+  back.forEach(o=>{o.inc=false;o.w=o.mw;o.st='R';o.order='C';});log('Verstärkung: '+back.map(o=>o.name).join(', ')+' kehren zurück');break;}
+ case 'pveend':push();G.result=t.dataset.r;enter('end');break;
+ /* setup */
+ case 'radd':C.p[+t.dataset.i].roster.push({id:uid(),name:'',w:8,apl:2});saveLib(+t.dataset.i);break;
+ case 'rq':{const i=+t.dataset.i;const n=Math.min(14,+$('qn'+i).value||0),w=+$('qw'+i).value||8;const base=C.p[i].roster.length;for(let k=0;k<n;k++)C.p[i].roster.push({id:uid(),name:'Operator '+(base+k+1),w,apl:2});saveLib(i);break;}
+ case 'rdel':C.p[+t.dataset.i].roster.splice(+t.dataset.j,1);saveLib(+t.dataset.i);break;
+ case 'padd':C.p[+t.dataset.i].ploys.push({id:uid(),n:'',t:t.dataset.t,c:1});saveLib(+t.dataset.i);break;
+ case 'pdel':C.p[+t.dataset.i].ploys.splice(+t.dataset.j,1);saveLib(+t.dataset.i);break;
+ case 'nadd':C.npo.push({id:uid(),card:t.dataset.k,name:''});break;
+ case 'ndel':C.npo.splice(+t.dataset.j,1);break;
+ default:return;}
+ render();});
+function giveCard(s){const G=g();if(!PK().cards||G.tp>=4)return;G.cards[s]['c'+G.tp]=false;}
+/* setup inputs: update state without re-render, re-render on structural selects */
+document.addEventListener('input',e=>{const t=e.target,f=t.dataset.f;if(t.dataset.dfi){onDiceField(t);save();const b=t.closest('.pbox')&&t.closest('.pbox').querySelector('[data-a=d-save]');if(b)b.disabled=!t.value;return;}if(!f)return;const C=S.cfg,i=+t.dataset.i,j=+t.dataset.j,v=t.value;
+ const p=C.p[i];
+ switch(f){case 'name':p.name=v;break;case 'custom':p.custom=v;break;case 'tacCustom':p.tacCustom=v;break;
+ case 'rn':p.roster[j].name=v;saveLib(i);break;case 'rw':p.roster[j].w=Math.max(1,+v||1);saveLib(i);break;case 'ra':p.roster[j].apl=Math.max(1,+v||2);saveLib(i);break;
+ case 'pn':p.ploys[j].n=v;saveLib(i);break;case 'pc':p.ploys[j].c=Math.max(0,+v||0);saveLib(i);break;
+ case 'nn':C.npo[j].name=v;break;default:return;}
+ save();setWhy();if(f==='name'){renderTop();}});
+document.addEventListener('change',e=>{const t=e.target,f=t.dataset.f;if(t.dataset.df){onDiceField(t);render();return;}if(!f)return;const C=S.cfg,i=+t.dataset.i,j=+t.dataset.j,v=t.value;
+ switch(f){case 'mode':C.mode=v;break;case 'pack':C.pack=v;C.crit='';C.layout='';C.p.forEach(p=>{p.tac='';});break;case 'crit':C.crit=v;break;
+ case 'kz':C.kz=v;C.layout='';K.build(true);break;
+ case 'layout':C.layout=v;K.build(true);break;case 'mission':C.mission=v;break;
+ case 'team':setTeam(i,v);break;
+ case 'tac':C.p[i].tac=v;break;case 'pt':C.p[i].ploys[j].t=v;saveLib(i);break;
+ case 'eq':C.p[i].equip[t.dataset.k]=t.checked;break;default:return;}
+ render();});
+
+/* ================= DICE ROLLER ================= */
+const WR=[
+ ['acc','Accurate',[1,2],'sf','Bis zu x Angriffswürfel ohne Wurf als normale Erfolge behalten.'],
+ ['bal','Balanced',0,'sf','Einen Angriffswürfel neu würfeln.'],
+ ['cea','Ceaseless',0,'sf','Alle Angriffswürfel mit einem gewählten Ergebnis neu würfeln.'],
+ ['rel','Relentless',0,'sf','Beliebige Angriffswürfel neu würfeln.'],
+ ['leth','Lethal',[5,4,3],'sf','Erfolge ab x+ sind kritisch.'],
+ ['dev','Devastating',[1,2,3,4],'sf','Jeder behaltene Krit macht sofort x Schaden. Der Krit bleibt und wird später normal abgehandelt.'],
+ ['prc','Piercing',[1,2],'s','Der Verteidiger sammelt x Verteidigungswürfel weniger.'],
+ ['prcc','Piercing Crits',[1,2],'s','Wie Piercing x, aber nur wenn ihr mindestens einen Krit behaltet.'],
+ ['pun','Punishing',0,'sf','Mit mindestens einem Krit: einen Fehlwurf als normalen Erfolg behalten.'],
+ ['ren','Rending',0,'sf','Mit mindestens einem Krit: einen normalen Erfolg zum Krit aufwerten.'],
+ ['sev','Severe',0,'sf','Ohne Krit: einen normalen Erfolg zum Krit aufwerten. Punishing und Rending greifen dann nicht.'],
+ ['sat','Saturate',0,'s','Der Verteidiger darf keine Cover-Saves behalten.'],
+ ['seek','Seek',0,'s','Das Ziel darf bei der Zielauswahl kein Terrain als Deckung nutzen. Der Cover-Save bleibt erhalten.'],
+ ['seekl','Seek Light',0,'s','Wie Seek, aber nur für Light-Terrain.'],
+ ['bru','Brutal',0,'f','Der Gegner kann nur mit Krits blocken.'],
+ ['sho','Shock',0,'f','Beim ersten Krit-Strike einen unaufgelösten normalen Erfolg des Gegners verwerfen (sonst einen Krit).'],
+ ['stun','Stun',0,'sf','Mit mindestens einem Krit: APL des Ziels −1 bis zum Ende seiner nächsten Aktivierung.'],
+ ['hot','Hot',0,'s','Nach dem Einsatz W6 würfeln: unter dem Hit-Wert nimmt der Schütze 2× das Ergebnis als Schaden.'],
+ ['blast','Blast',['1"','2"','3"'],'s','Danach jedes andere sichtbare Ziel im Umkreis separat beschießen. Diese erben Deckung und Obscured des Hauptziels.'],
+ ['tor','Torrent',['1"','2"','3"'],'s','Weitere gültige Ziele im Umkreis wählen, jedes separat beschießen.'],
+ ['heavy','Heavy',0,'s','Nicht in einer Aktivierung einsetzbar, in der sich der Operator bewegt hat (und umgekehrt).'],
+ ['sil','Silent',0,'s','Darf auch mit Conceal-Order schießen.'],
+ ['lim','Limited',[1,2],'sf','Nach x Einsätzen pro Schlacht nicht mehr verfügbar.']];
+const WRK={};WR.forEach(r=>WRK[r[0]]=r);
+const defW=h=>({n:'',atk:4,hit:h||3,nd:3,cd:4,r:{}});
+const defD=()=>({mode:'shoot',as:0,aop:'',ds:1,dop:'',aw:defW(3),dw:defW(4),sv:3,dW:10,aW:10,cond:{cover:'none',obs:false,van:0,tord:'E',near2:false,vimp:'extra',assA:0,assD:0,injA:false,injD:false},res:null,tap:'rr'});
+function D(){if(!S.dice||!S.dice.cond)S.dice=defD();return S.dice;}
+const d6=()=>{try{const a=new Uint8Array(1);do{crypto.getRandomValues(a)}while(a[0]>251);return a[0]%6+1}catch(e){return 1+Math.floor(Math.random()*6)}};
+const tk=s=>s==1&&pve()?'_npo':(S.cfg.p[s].team||'_');
+const rl=(w,k)=>w.r[k]||0;
+const rname=(k,v)=>{const r=WRK[k];return r[1]+(Array.isArray(r[2])?' '+(k==='leth'?v+'+':typeof r[2][0]==='string'?v:v):'');};
+function effHit(side){const d=D(),w=side?d.dw:d.aw,c=d.cond;let h=+w.hit||4;const L=[];
+ if(side?c.injD:c.injA){h++;L.push(['Verletzt','Hit '+(+w.hit)+'+ → '+Math.min(6,h)+'+']);}
+ if(d.mode==='fight'){const n=+(side?c.assD:c.assA)||0;if(n){h-=n;L.push(['Unterstützung',n+' befreundete Operatoren: Hit '+n+' besser']);}}
+ h=Math.max(2,Math.min(6,h));return{h,L};}
+function accOf(side){const d=D(),w=side?d.dw:d.aw,c=d.cond;const wa=rl(w,'acc');const va=d.mode==='shoot'&&!side&&c.van&&c.tord==='E'?+c.van:0;
+ return{A:wa&&va?2:Math.max(wa,va),wa,va};}
+function cls(v,h,leth){if(v===1)return 'f';if(v===6)return 'c';if(v>=h)return leth&&v>=leth?'c':'n';return 'f';}
+function evalAtk(side,dice){const d=D(),w=side?d.dw:d.aw,r=w.r,c=d.cond;const E=effHit(side),h=E.h,L=E.L.slice();
+ const ac=accOf(side);if(ac.A)L.push(['Accurate '+ac.A,(ac.va?'Vantage '+(ac.va==2?'≥4"':'≥2"')+' höher'+(ac.wa?' + Waffe (zusammen max. Accurate 2)':''):'Waffenregel')+': '+ac.A+' Würfel automatisch normaler Erfolg']);
+ if(rl(w,'leth'))L.push(['Lethal '+r.leth+'+','Erfolge ab '+r.leth+' sind Krits']);
+ const k=dice.map(x=>x.auto?'n':cls(x.v,h,rl(w,'leth')));let C=k.filter(x=>x==='c').length,N=k.filter(x=>x==='n').length,F=k.filter(x=>x==='f').length;
+ const raw={C,N,F};
+ if(d.mode==='shoot'&&!side&&c.obs){const t=C+N;if(t){L.push(['Obscured',(C?C+' Krit'+(C>1?'s':'')+' → normal, ':'')+'1 Erfolg verworfen']);}C=0;N=Math.max(0,t-1);}
+ else{
+  if(rl(w,'sev')&&C===0&&N>0){N--;C++;L.push(['Severe','1 normaler Erfolg → Krit']);}
+  else if(!rl(w,'sev')){if(rl(w,'ren')&&C>0&&N>0){N--;C++;L.push(['Rending','1 normaler Erfolg → Krit']);}
+   if(rl(w,'pun')&&C>0&&F>0){F--;N++;L.push(['Punishing','1 Fehlwurf → normaler Erfolg']);}}}
+ return{h,k,C,N,F,raw,L,crit:C>0,dev:C*rl(w,'dev')};}
+function defPlan(A){const d=D(),c=d.cond,r=d.aw.r,L=[];let n=3;
+ const pr=rl(d.aw,'prc')+(A.crit?rl(d.aw,'prcc'):0);if(pr){n=Math.max(0,3-pr);L.push(['Piercing'+(rl(d.aw,'prcc')&&A.crit&&!rl(d.aw,'prc')?' Crits':'')+' '+pr,'Verteidiger sammelt '+n+' statt 3 Würfel']);}
+ let covRaw=c.cover!=='none',valid=true,cs=0,cc=0;
+ if(covRaw&&c.near2){covRaw=false;L.push(['Keine Deckung','Schütze ist bis 2" entfernt']);}
+ const vimp=c.van&&c.tord==='C'&&c.cover==='light'&&!(r.seek||r.seekl);
+ if(c.tord==='C'&&covRaw){const ok=r.seek||(r.seekl&&c.cover==='light')||(c.van&&c.cover==='light');
+  if(!ok){valid=false;L.push(['Kein gültiges Ziel','Conceal-Order in Deckung darf nicht beschossen werden']);}
+  else L.push([r.seek?'Seek':r.seekl&&c.cover==='light'?'Seek Light':'Vantage','Conceal-Ziel darf trotz Deckung gewählt werden, behält aber den Cover-Save']);}
+ if(covRaw){if(r.sat)L.push(['Saturate','Kein Cover-Save']);else{cs=1;if(vimp){if(c.vimp==='crit'){cs=0;cc=1;L.push(['Vantage-Bonus','Cover-Save zählt als Krit']);}else{cs=2;L.push(['Vantage-Bonus','1 zusätzlicher Cover-Save']);}}
+  const t=Math.min(n,cs+cc);if(cc&&t<1)cc=0;cs=Math.min(cs,n-cc);if(cs+cc)L.push(['Deckung ('+(c.cover==='light'?'Light':'Heavy')+')',(cs+cc)+' Verteidigungswürfel automatisch '+(cc?'als Krit-Save':'als normaler Save')+' behalten']);}}
+ return{n,cs,cc,roll:Math.max(0,n-cs-cc),L,valid,vimp};}
+function clsSave(v,sv,c5){if(v===1)return 'f';if(v===6)return 'c';if(v>=sv)return c5&&v>=5?'c':'n';return 'f';}
+function resolveShot(A,ds,P){const d=D(),O=dOpt(1),E=effDmg('aw',1);const nd=E.nd,cd=E.cd;const k=ds.map(x=>clsSave(x.v,+d.sv||4,O.dcrit5));
+ let CS=k.filter(x=>x==='c').length+P.cc,NS=k.filter(x=>x==='n').length+P.cs;
+ let best=null;for(let a=0;a<=Math.min(CS,A.C);a++)for(let b=0;b<=Math.floor(NS/2)&&a+b<=A.C;b++){const remC=A.C-a-b;const blkN=(CS-a)+(NS-2*b);const remN=Math.max(0,A.N-blkN);const dm=remC*cd+remN*nd;if(!best||dm<best.dm)best={a,b,remC,remN,dm};}
+ const L=[];if(best.a)L.push(best.a+' Krit-Save'+(best.a>1?'s':'')+' blockt '+best.a+' Krit');if(CS-best.a>0&&A.N)L.push(Math.min(CS-best.a,A.N)+' Krit-Save blockt normale Treffer');if(best.b)L.push(2*best.b+' normale Saves blocken '+best.b+' Krit');const nn=Math.min(NS-2*best.b,Math.max(0,A.N-(CS-best.a)));if(nn>0)L.push(nn>1?nn+' normale Saves blocken '+nn+' normale Treffer':'1 normaler Save blockt 1 normalen Treffer');
+ let inst=[...Array(A.dev?A.C:0)].map(()=>rl(d.aw,'dev')).concat([...Array(best.remC)].map(()=>cd),[...Array(best.remN)].map(()=>nd));const DR=[];
+ if(O.dr){const rr=(d.res&&d.res.dr)||[];inst=inst.map((v,i)=>{if(v<3)return v;const r=rr[i]||1;DR.push([v,r]);return r>=4?v-1:v;});}
+ let dmg=sum(inst);const raw=dmg;if(O.cap8&&dmg>8)dmg=8;
+ if(O.dcrit5)L.unshift('Verteidigung: Krit-Save ab 5+');
+ return{k,CS,NS,best,L,dmg,E,DR,raw,cap:O.cap8&&raw>8};}
+function opsOpt(s,cur){const G=g();if(!G)return '';return `<select data-df="${s==='d'?'dop':'aop'}" aria-label="Operator"><option value="">Kein Operator gewählt</option>${G.ops[s==='d'?D().ds:D().as].filter(o=>!o.inc).map(o=>`<option value="${o.id}" ${cur==o.id?'selected':''}>${esc(o.name)} (${o.w}/${o.mw} W)</option>`).join('')}</select>`;}
+function sideOpt(key,cur){return `<select data-df="${key}" data-num="1" aria-label="Seite">${[0,1].map(s=>`<option value="${s}" ${cur==s?'selected':''}>${esc(pname(s))}</option>`).join('')}</select>`;}
+function weapHtml(p,side){const d=D(),w=d[p],m=d.mode==='shoot'?'s':'f';const sv=(LIB[tk(side?d.ds:d.as)]||{}).weapons||[];
+ const rules=WR.filter(r=>r[3].includes(m)).filter(r=>!(side&&m==='s'));
+ return `<div class="fg4"><label class="f">Waffe<input data-dfi="${p}.n" value="${esc(w.n)}" placeholder="z. B. Bolter"></label>
+ <label class="f">Atk<input type="number" min="1" max="12" data-df="${p}.atk" value="${w.atk}"></label><label class="f">Hit<select data-df="${p}.hit" data-num="1">${[2,3,4,5,6].map(v=>`<option value="${v}" ${w.hit==v?'selected':''}>${v}+</option>`).join('')}</select></label>
+ <label class="f">Dmg<input type="number" min="0" max="12" data-df="${p}.nd" value="${w.nd}"></label><label class="f">Krit<input type="number" min="0" max="12" data-df="${p}.cd" value="${w.cd}"></label></div>
+ <div class="row" style="margin:6px 0">${sv.length?`<select data-df="${p}.load" aria-label="Gespeicherte Waffe" style="width:auto;flex:1"><option value="">Gespeicherte Waffe laden…</option>${sv.map((x,i)=>`<option value="${i}">${esc(x.n)}</option>`).join('')}</select>`:''}<button data-a="d-save" data-w="${p}" data-s="${side?d.ds:d.as}" ${w.n?'':'disabled'} style="min-height:38px;padding:4px 10px;font-size:14px">Waffe merken</button></div>
+ <div class="wr">${rules.map(r=>{const v=w.r[r[0]];return `<button data-a="d-rule" data-w="${p}" data-k="${r[0]}" class="${v?'on':''}" title="${esc(r[4])}">${esc(v?rname(r[0],v):r[1]+(Array.isArray(r[2])?' x':''))}</button>`}).join('')}</div>`;}
+function activeRules(p){const d=D(),w=d[p],m=d.mode==='shoot'?'s':'f';const a=Object.keys(w.r).filter(k=>w.r[k]&&WRK[k]&&WRK[k][3].includes(m));
+ return a.length?`<ul class="sm rl">${a.map(k=>`<li><b>${esc(rname(k,w.r[k]))}:</b> ${esc(WRK[k][4])}</li>`).join('')}</ul>`:'';}
+function dieHtml(x,k,grp,i){const lab=x.auto?'A':x.v;return `<button class="die ${k}${x.auto?' auto':''}${x.rr?' rr':''}${x.fresh?' roll':''}" data-a="d-die" data-g="${grp}" data-i="${i}" aria-label="Würfel ${lab}" ${x.auto?'disabled':''}>${lab}</button>`;}
+function effList(L){return L.length?`<ul class="eff">${L.map(([a,b])=>`<li><b>${esc(a)}</b> ${esc(b)}</li>`).join('')}</ul>`:'<p class="hint">Keine Modifikatoren.</p>';}
+function renderDice(){const el=$('p-dice');const d=D(),c=d.cond,G=g();const shoot=d.mode==='shoot';
+ let h=`<div class="row" style="justify-content:space-between"><div class="seg"><button data-a="d-mode" data-v="shoot" class="${shoot?'on':''}">Schießen</button><button data-a="d-mode" data-v="fight" class="${!shoot?'on':''}">Nahkampf</button></div><span class="hint">${G?'Operatoren aus dem laufenden Spiel wählbar':'Frei würfeln, auch ohne laufendes Spiel'}</span></div>`;
+ h+=`<div class="pbox" style="--c:${col(d.as)};margin-top:10px"><h3>Angreifer</h3><div class="fg">${sideOpt('as',d.as)}${G?opsOpt('a',d.aop):''}</div>${wpPick(0)}${weapHtml('aw',0)}${activeRules('aw')}${xRules(d.aw)}${!shoot?optHtml(0):''}
+  <div class="row" style="margin-top:6px"><label class="ckl"><input type="checkbox" data-df="cond.injA" ${c.injA?'checked':''}> Verletzt (Hit 1 schlechter)</label>${!shoot?`<label class="ckl">Unterstützer <input type="number" min="0" max="3" data-df="cond.assA" value="${c.assA}" style="width:64px"></label><label class="ckl">Wunden <input type="number" min="1" max="40" data-df="aW" value="${d.aW}" style="width:70px"></label>`:''}</div></div>`;
+ h+=`<div class="pbox" style="--c:${col(d.ds)}"><h3>${shoot?'Ziel':'Verteidiger'}</h3><div class="fg">${sideOpt('ds',d.ds)}${G?opsOpt('d',d.dop):''}</div>
+  <div class="fg" style="margin-top:8px">${shoot?`<label class="f">Save<select data-df="sv" data-num="1">${[2,3,4,5,6].map(v=>`<option value="${v}" ${d.sv==v?'selected':''}>${v}+</option>`).join('')}</select></label>`:''}<label class="f">Wunden<input type="number" min="1" max="40" data-df="dW" value="${d.dW}"></label>${shoot?`<label class="f">Order<select data-df="cond.tord"><option value="E" ${c.tord==='E'?'selected':''}>Engage</option><option value="C" ${c.tord==='C'?'selected':''}>Conceal</option></select></label>`:''}</div>
+  ${optHtml(1)}${!shoot?wpPick(1)+weapHtml('dw',1)+activeRules('dw')+xRules(d.dw)+`<div class="row" style="margin-top:6px"><label class="ckl"><input type="checkbox" data-df="cond.injD" ${c.injD?'checked':''}> Verletzt</label><label class="ckl">Unterstützer <input type="number" min="0" max="3" data-df="cond.assD" value="${c.assD}" style="width:64px"></label></div>`:''}</div>`;
+ if(shoot)h+=`<div class="pbox" style="--c:var(--mut)"><h3>Bedingungen</h3><div class="fg"><label class="f">Deckung des Ziels<select data-df="cond.cover"><option value="none" ${c.cover==='none'?'selected':''}>Keine</option><option value="light" ${c.cover==='light'?'selected':''}>Light-Terrain</option><option value="heavy" ${c.cover==='heavy'?'selected':''}>Heavy-Terrain</option></select></label>
+  <label class="f">Schütze auf Vantage<select data-df="cond.van" data-num="1"><option value="0" ${!c.van?'selected':''}>Nein</option><option value="1" ${c.van==1?'selected':''}>≥2" höher als Ziel</option><option value="2" ${c.van==2?'selected':''}>≥4" höher als Ziel</option></select></label></div>
+  <div class="row" style="margin-top:8px"><label class="ckl"><input type="checkbox" data-df="cond.obs" ${c.obs?'checked':''}> Ziel obscured (Heavy-Terrain dazwischen, mehr als 1" von beiden)</label><label class="ckl"><input type="checkbox" data-df="cond.near2" ${c.near2?'checked':''}> Schütze bis 2" vom Ziel (keine Deckung)</label></div>
+  ${c.van&&c.tord==='C'&&c.cover==='light'&&!(d.aw.r.seek||d.aw.r.seekl)?`<label class="f" style="margin-top:8px">Vantage-Bonus des Verteidigers<select data-df="cond.vimp"><option value="extra" ${c.vimp==='extra'?'selected':''}>1 zusätzlicher Cover-Save</option><option value="crit" ${c.vimp==='crit'?'selected':''}>Cover-Save als Krit</option></select></label>`:''}</div>`;
+ // preview
+ const pa=effHit(0),acA=accOf(0);
+ let pv=[`Hit ${pa.h}+`,acA.A?`${acA.A} auto`:'',`${Math.max(0,(+d.aw.atk||0)-acA.A)} Würfel`,rl(d.aw,'leth')?`Krit ab ${d.aw.r.leth}+`:'Krit auf 6'];
+ if(shoot){const P=defPlan({crit:true});const P0=defPlan({crit:false});pv.push(`Verteidigung ${P0.n===P.n?P0.n:P.n+'–'+P0.n} Würfel`,`Save ${d.sv}+`,(P0.cs+P0.cc)?`${P0.cs+P0.cc} Cover-Save`:'kein Cover-Save');if(!P0.valid)pv.unshift('⚠ kein gültiges Ziel');}
+ else{const pd=effHit(1);pv.push(`Verteidiger Hit ${pd.h}+`,`${d.dw.atk} Würfel`);}
+ h+=`<div class="pv">${pv.filter(Boolean).map(x=>`<span class="chip${x.startsWith('⚠')?' warn':''}">${esc(x)}</span>`).join('')}</div>`;
+ h+=`<div class="row" style="margin:10px 0"><button class="pri big" data-a="d-roll">🎲 Würfeln</button>${d.res?'<button data-a="d-clear">Zurücksetzen</button>':''}</div>`;
+ if(d.res)h+=shoot?shotRes():fightRes();
+ el.innerHTML=h;
+ d.res&&['a','d','b'].forEach(k=>(d.res[k]||[]).forEach(x=>delete x.fresh));}
+function tapBar(){const d=D();return `<div class="row sm" style="margin:6px 0"><span class="mut">Würfel antippen:</span><div class="seg"><button data-a="d-tap" data-v="rr" class="${d.tap==='rr'?'on':''}">neu würfeln</button><button data-a="d-tap" data-v="set" class="${d.tap==='set'?'on':''}">Wert ändern</button></div><span class="hint">„Wert ändern“ für echte Würfel.</span></div>`;}
+function rrBtn(p,grp){const d=D(),w=d[p],r=d.res;const has=rl(w,'rel')||rl(w,'cea')||rl(w,'bal');if(!has||r['rr_'+grp])return '';const lab=rl(w,'rel')?'Relentless':rl(w,'cea')?'Ceaseless':'Balanced';return `<button data-a="d-auto" data-g="${grp}" data-w="${p}" style="min-height:36px;padding:2px 10px;font-size:14px">${lab}: Fehlwürfe neu würfeln</button>`;}
+function shotRes(){const d=D(),R=d.res;const A=evalAtk(0,R.a);const P=defPlan(A);const ds=R.d.slice(0,P.roll);const X=resolveShot(A,ds,P);
+ const auto=[...Array(P.cs)].map(()=>({auto:1,v:0})).concat([...Array(P.cc)].map(()=>({auto:1,v:0,c:1})));
+ const after=(+d.dW)-X.dmg;
+ let h=tapBar()+`<div class="res"><h4>Angriff <span class="mut sm">Hit ${A.h}+</span></h4><div class="dice">${R.a.map((x,i)=>dieHtml(x,A.k[i],'a',i)).join('')}</div><div class="row">${rrBtn('aw','a')}</div>
+ <p class="tally"><b class="c">${A.C}</b> Krit · <b>${A.N}</b> normal · <span class="mut">${A.F} Fehlwurf</span>${A.dev?` · <b class="c">${A.dev}</b> Devastating-Schaden sofort`:''}</p>${effList(A.L)}</div>`;
+ h+=`<div class="res"><h4>Verteidigung <span class="mut sm">Save ${d.sv}+ · ${P.n} Würfel</span></h4><div class="dice">${auto.map(x=>`<span class="die ${x.c?'c':'n'} auto" title="Cover-Save">D</span>`).join('')}${ds.map((x,i)=>dieHtml(x,X.k[i],'d',i)).join('')}${P.n?'':'<span class="hint">Keine Verteidigungswürfel.</span>'}</div>
+ <p class="tally"><b class="c">${X.CS}</b> Krit-Save · <b>${X.NS}</b> normal</p>${effList(P.L)}</div>`;
+ h+=`<div class="res out"><h4>Ergebnis</h4>${X.L.length?`<ul class="sm" style="margin:0 0 6px;padding-left:18px">${X.L.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+ ${X.E.L.length?effList(X.E.L):''}<p class="tally">Durch: <b class="c">${X.best.remC}</b> Krit × ${X.E.cd} + <b>${X.best.remN}</b> normal × ${X.E.nd}${A.dev?` + ${A.dev} Devastating`:''}</p>
+ ${X.DR.length?`<p class="sm">Disgustingly Resilient: ${X.DR.map(([v,r])=>`${v} Schaden, W6 ${r}${r>=4?' → −1':''}`).join(' · ')}</p>`:''}${X.cap?`<p class="sm">Runes of Khorne: ${X.raw} auf 8 Schaden begrenzt.</p>`:''}
+ <div class="dmg"><b>${X.dmg}</b> Schaden <span>${after<=0?'· Ziel ausgeschaltet':`· Ziel hat noch ${after} W`}</span></div>
+ ${A.crit&&rl(d.aw,'stun')?'<p class="hint"><b>Stun:</b> APL des Ziels −1 bis zum Ende seiner nächsten Aktivierung.</p>':''}
+ ${rl(d.aw,'blast')||rl(d.aw,'tor')?'<p class="hint">Blast/Torrent: für jedes weitere Ziel erneut würfeln.</p>':''}
+ <p class="hint">Die Saves sind so verteilt, dass möglichst wenig Schaden durchkommt.</p>
+ <div class="row">${G_op('d')?`<button class="pri" data-a="d-apply">Schaden auf ${esc(G_op('d').name)} übertragen</button>`:''}${rl(d.aw,'hot')?`<button data-a="d-hot">Hot-Test würfeln</button>`:''}</div>
+ ${R.hot?`<p class="sm">Hot-Test: <b>${R.hot}</b> ${R.hot<A.h?`unter Hit ${A.h}+ → Schütze nimmt <b>${R.hot*2}</b> Schaden`:'– kein Schaden'}</p>`:''}</div>`;
+ return h;}
+function G_op(w){const d=D(),G=g();if(!G)return null;const s=w==='d'?d.ds:d.as,id=w==='d'?d.dop:d.aop;return id?G.ops[s].find(o=>o.id==id&&!o.inc):null;}
+function fightRes(){const d=D(),R=d.res;const A=evalAtk(0,R.a),B=evalAtk(1,R.b);
+ let h=tapBar();
+ const blk=(p,X,grp,dice,lab)=>`<div class="res"><h4>${lab} <span class="mut sm">Hit ${X.h}+</span></h4><div class="dice">${dice.map((x,i)=>dieHtml(x,X.k[i],grp,i)).join('')}</div><div class="row">${R.f?'':rrBtn(p,grp)}</div><p class="tally"><b class="c">${X.C}</b> Krit · <b>${X.N}</b> normal${X.dev?` · <b class="c">${X.dev}</b> Devastating sofort`:''}</p>${effList(X.L)}</div>`;
+ h+=blk('aw',A,'a',R.a,'Angreifer')+blk('dw',B,'b',R.b,'Verteidiger');
+ if(!R.f)return h+`<div class="row"><button class="pri" data-a="d-fstart">Kampf auflösen →</button></div><p class="hint">Re-rolls zuerst erledigen. Danach werden die Würfel festgelegt.</p>`;
+ const F=R.f,W=[+d.aW,+d.dW];const lw=s=>W[s]-F.dmg[s];const nm=['Angreifer','Verteidiger'];const ws=[d.aw,d.dw];
+ h+=`<div class="res out"><h4>Auflösung</h4><div class="fstat">${[0,1].map(s=>`<div style="--c:${col(s?d.ds:d.as)}"><b>${nm[s]}</b><span>${Math.max(0,lw(s))}/${W[s]} W</span></div>`).join('')}</div>`;
+ if(F.done)h+=`<div class="dmg"><b>${F.dmg[1]}</b> : <b>${F.dmg[0]}</b> <span>Schaden (Verteidiger : Angreifer)${lw(1)<=0?' · Verteidiger ausgeschaltet':lw(0)<=0?' · Angreifer ausgeschaltet':''}</span></div>`;
+ else{const s=F.turn,o=1-s;const mine=F.tok[s],opp=F.tok[o];
+  h+=`<p><b style="color:${col(s?d.ds:d.as)}">${nm[s]}</b> ist dran: einen eigenen Erfolg wählen, dann Strike oder Block.</p><div class="dice">${mine.map((t,i)=>t.u?'':`<button class="die ${t.k}${F.pick===i?' sel':''}" data-a="d-fpick" data-i="${i}">${t.k==='c'?'K':'N'}</button>`).join('')}</div>`;
+  if(F.pick!=null&&mine[F.pick]&&!mine[F.pick].u){const t=mine[F.pick];const dm=t.k==='c'?+ws[s].cd:+ws[s].nd;const bru=rl(ws[o],'bru');
+   const can=opp.map((x,j)=>({x,j})).filter(({x})=>!x.u&&(t.k==='c'||x.k==='n')&&!(bru&&t.k!=='c'));
+   h+=`<div class="row" style="margin-top:6px"><button class="pri" data-a="d-strike">Strike: ${dm} Schaden</button>${can.map(({x,j})=>`<button data-a="d-block" data-j="${j}">Block: ${x.k==='c'?'Krit':'normalen'} Erfolg</button>`).join('')}</div>${bru&&t.k!=='c'?'<p class="hint">Brutal: mit normalen Erfolgen kann nicht geblockt werden.</p>':''}`;}}
+ h+=`<ol class="log" style="margin-top:8px">${F.log.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${F.done&&(G_op('a')||G_op('d'))?`<button class="pri" data-a="d-fapply">Schaden ins Spiel übertragen</button>`:''}${!F.done?'<button data-a="d-fend" style="margin-top:6px">Auflösung beenden</button>':''}</div>`;
+ return h;}
+function fNext(){const F=D().res.f,W=[+D().aW,+D().dW];const un=s=>F.tok[s].filter(t=>!t.u).length;F.pick=null;
+ if(W[0]-F.dmg[0]<=0||W[1]-F.dmg[1]<=0||(!un(0)&&!un(1))){F.done=true;return;}let nx=1-F.turn;if(!un(nx))nx=F.turn;F.turn=nx;}
+function diceRoll(){const d=D();const mk=(p,side)=>{const w=d[p];const A=Math.min(+w.atk||0,accOf(side).A);return [...Array(A)].map(()=>({auto:1,v:0})).concat([...Array(Math.max(0,(+w.atk||0)-A))].map(()=>({v:d6(),fresh:1})));};
+ d.res={a:mk('aw',0),d:[...Array(3)].map(()=>({v:d6(),fresh:1})),b:d.mode==='fight'?mk('dw',1):[],f:null,hot:null,dr:[...Array(30)].map(()=>d6())};}
+function onDiceClick(a,t){const d=D(),R=d.res;
+ switch(a){
+ case 'd-mode':d.mode=t.dataset.v;d.res=null;loadTplWeapon(0);break;
+ case 'd-wp':{const x=findWp(t.dataset.w,t.dataset.n);if(x){d[t.dataset.w]=wpObj(x);d.res=null;}break;}
+ case 'd-roll':diceRoll();break;
+ case 'd-clear':d.res=null;break;
+ case 'd-tap':d.tap=t.dataset.v;break;
+ case 'd-rule':{const w=d[t.dataset.w],k=t.dataset.k,r=WRK[k];if(Array.isArray(r[2])){const o=r[2],i=o.indexOf(w.r[k]);w.r[k]=i<0?o[0]:i<o.length-1?o[i+1]:0;}else w.r[k]=w.r[k]?0:1;if(!w.r[k])delete w.r[k];break;}
+ case 'd-die':{if(!R)return;const x=R[t.dataset.g][+t.dataset.i];if(!x||x.auto)return;if(R.f&&t.dataset.g!=='d')return;
+  if(d.tap==='set'){x.v=x.v%6+1;}else{if(x.rr)return;x.v=d6();x.rr=1;x.fresh=1;}break;}
+ case 'd-auto':{const w=d[t.dataset.w],arr=R[t.dataset.g],side=t.dataset.g==='b'?1:0;const h=effHit(side).h;const fail=arr.map((x,i)=>({x,i})).filter(({x})=>!x.auto&&!x.rr&&cls(x.v,h,rl(w,'leth'))==='f');
+  let pick=[];if(rl(w,'rel'))pick=fail;else if(rl(w,'cea')){const cnt={};fail.forEach(({x})=>cnt[x.v]=(cnt[x.v]||0)+1);const best=Object.keys(cnt).sort((p,q)=>cnt[q]-cnt[p]||p-q)[0];pick=fail.filter(({x})=>x.v==best);}else pick=fail.slice(0,1).sort((p,q)=>p.x.v-q.x.v);
+  pick.forEach(({x})=>{x.v=d6();x.rr=1;x.fresh=1;});R['rr_'+t.dataset.g]=1;break;}
+ case 'd-save':{const s=+t.dataset.s,w=d[t.dataset.w];const key=tk(s);LIB[key]=LIB[key]||{roster:[],ploys:[]};const L=LIB[key].weapons=LIB[key].weapons||[];const j=L.findIndex(x=>x.n===w.n);const cp=JSON.parse(JSON.stringify(w));if(j>=0)L[j]=cp;else L.push(cp);ls.set(LK,LIB);break;}
+ case 'd-hot':R.hot=d6();break;
+ case 'd-apply':{const o=G_op('d');if(!o)return;const A=evalAtk(0,R.a),P=defPlan(A),X=resolveShot(A,R.d.slice(0,P.roll),P);push();o.w=Math.max(0,o.w-X.dmg);o.tok=o.tok||{};const xs=d.aw.x||[];if(X.dmg>0&&xs.includes('Poison')&&!o.tok.poison){o.tok.poison=1;log(o.name+' erhält einen Poison-Token');}if(X.best.remC>0&&xs.includes('Blaze')&&!o.tok.blaze){o.tok.blaze=1;log(o.name+' erhält einen Blaze-Token');}if(o.w===0){o.inc=true;log(o.name+' ausgeschaltet ('+X.dmg+' Schaden)');}else log(o.name+' nimmt '+X.dmg+' Schaden');
+  if(R.hot&&R.hot<A.h){const ao=G_op('a');if(ao){ao.w=Math.max(0,ao.w-R.hot*2);if(!ao.w)ao.inc=true;log(ao.name+' nimmt '+R.hot*2+' Schaden durch Hot');}}
+  d.dW=o.w;d.res=null;if(o.inc)d.dop='';break;}
+ case 'd-fstart':{const A=evalAtk(0,R.a),B=evalAtk(1,R.b);const tok=X=>[...Array(X.C)].map(()=>({k:'c'})).concat([...Array(X.N)].map(()=>({k:'n'})));
+  R.f={tok:[tok(A),tok(B)],turn:0,dmg:[B.dev,A.dev],shock:[0,0],log:[],pick:null,done:false};if(A.dev)R.f.log.push('Devastating: Verteidiger nimmt '+A.dev+' Schaden');if(B.dev)R.f.log.push('Devastating: Angreifer nimmt '+B.dev+' Schaden');
+  const F=R.f;if(!F.tok[0].length)F.turn=1;if((!F.tok[0].length&&!F.tok[1].length)||(+d.aW-F.dmg[0]<=0)||(+d.dW-F.dmg[1]<=0))F.done=true;break;}
+ case 'd-fpick':R.f.pick=+t.dataset.i;break;
+ case 'd-strike':{const F=R.f,s=F.turn,o=1-s,t0=F.tok[s][F.pick],w=s?d.dw:d.aw;const E=effDmg(s?'dw':'aw',o);let dm=t0.k==='c'?E.cd:E.nd;t0.u=1;const nm=['Angreifer','Verteidiger'];let drs='';if(dOpt(o).dr&&dm>=3){const r=d6();drs=' (Disgustingly Resilient W6 '+r+(r>=4?' → −1':'')+')';if(r>=4)dm--;}F.dmg[o]+=dm;F.hit=F.hit||[0,0];F.cr=F.cr||[0,0];if(dm>0){F.hit[s]=1;if(t0.k==='c')F.cr[s]=1;}F.log.push(nm[s]+': Strike mit '+(t0.k==='c'?'Krit':'normal')+' → '+dm+' Schaden'+drs);
+  if(t0.k==='c'&&rl(w,'sho')&&!F.shock[s]){F.shock[s]=1;const op=F.tok[o];const j=op.findIndex(x=>!x.u&&x.k==='n');const j2=j>=0?j:op.findIndex(x=>!x.u);if(j2>=0){op[j2].u=1;F.log.push('Shock: '+nm[o]+' verliert einen '+(op[j2].k==='c'?'Krit':'normalen Erfolg'));}}
+  fNext();break;}
+ case 'd-block':{const F=R.f,s=F.turn,o=1-s;F.tok[s][F.pick].u=1;const x=F.tok[o][+t.dataset.j];x.u=1;F.log.push(['Angreifer','Verteidiger'][s]+': Block gegen '+(x.k==='c'?'Krit':'normalen Erfolg'));fNext();break;}
+ case 'd-fend':R.f.done=true;break;
+ case 'd-fapply':{const F=R.f;push();[['a',0],['d',1]].forEach(([w,s])=>{const o=G_op(w);if(!o)return;o.tok=o.tok||{};const xs=(s?d.aw:d.dw).x||[];const st=1-s;if(F.hit&&F.hit[st]&&xs.includes('Poison')&&!o.tok.poison){o.tok.poison=1;log(o.name+' erhält einen Poison-Token');}if(F.cr&&F.cr[st]&&xs.includes('Blaze')&&!o.tok.blaze){o.tok.blaze=1;log(o.name+' erhält einen Blaze-Token');}if(!F.dmg[s])return;o.w=Math.max(0,o.w-F.dmg[s]);if(!o.w){o.inc=true;log(o.name+' im Nahkampf ausgeschaltet');}else log(o.name+' nimmt '+F.dmg[s]+' Schaden im Nahkampf');});
+  const ao=G_op('a'),dop=G_op('d');d.aW=ao?ao.w:d.aW;d.dW=dop?dop.w:d.dW;d.res=null;break;}
+ default:return false;}
+ return true;}
+function onDiceField(t){const d=D();const path=t.dataset.df||t.dataset.dfi;const parts=path.split('.');let o=d;for(let i=0;i<parts.length-1;i++)o=o[parts[i]];const k=parts[parts.length-1];
+ let v=t.type==='checkbox'?t.checked:t.value;
+ if(k==='load'){if(v==='')return;const w=parts[0];const s=w==='aw'?d.as:d.ds;const L=(LIB[tk(s)]||{}).weapons||[];if(L[+v])d[w]=JSON.parse(JSON.stringify(L[+v]));d.res=null;return;}
+ if(t.type==='number'||t.dataset.num)v=+v;
+ o[k]=v;
+ if(path==='as'||path==='ds'){if(path==='as')d.aop='';else d.dop='';}
+ if(path==='aop'||path==='dop'){const op=G_op(path[0]);if(op){if(path==='aop'){d.cond.injA=op.w<op.mw/2;d.aW=op.w;}else{d.dW=op.w;d.cond.injD=op.w<op.mw/2;d.cond.tord=op.order;}}const w=path==='dop'?1:0;autoOpt(w);const t=op&&tplOf(w?d.ds:d.as,op);if(t){if(w)d.sv=t.sv;loadTplWeapon(w);}d.res=null;}
+ if(path!=='aw.n'&&path!=='dw.n'&&d.res&&!d.res.f&&/^(aw|dw)\.(atk)$/.test(path))d.res=null;}
+function diceFromAct(k){const G=g(),a=G.act;if(!a)return;const d=D();const o=G.ops[a.s].find(x=>x.id==a.id);d.mode=k==='fgt'?'fight':'shoot';d.as=a.s;d.aop=a.id;d.ds=1-a.s;d.dop='';d.cond.injA=o.w<o.mw/2;d.aW=o.w;d.res=null;autoOpt(0);dOpt(1);d.opt[1]={};loadTplWeapon(0);S.tab='dice';}
+
+/* ================= TEAM INTEGRATION ================= */
+const TOKN={poison:'Poison',blaze:'Blaze'};
+const XR={Poison:'Gegner erhält bei Schaden einen Poison-Token (1 Schaden bei jeder Aktivierung).',Toxic:'+1 auf beide Dmg-Werte gegen Ziele mit eurem Poison-Token.',Blaze:'Krit-Schaden gibt einen Blaze-Token (W3 Schaden bei jeder Aktivierung).',Psychic:'Psychische Waffe.',Ritual:'Schaden im Kampf kann den Gore Tank erhöhen.',Drag:'Ziel kann zum Schützen gezogen werden.'};
+function tokTypes(side){const t=tdOf(1-side);return t&&t.tok?t.tok.slice():[];}
+function inPlay(k){const a=S.cfg.p.map((p,i)=>i==1&&pve()?'':p.team).filter(x=>TD[x]);return !a.length||a.includes(k);}
+function eqName(k){if(k.startsWith('f:'))return k.slice(2);const e=EQUIP.find(x=>x[0]==k);return e?e[1]:k;}
+function setTeam(i,v){const p=S.cfg.p[i];p.team=v;const td=TD[v];
+ if(LIB[v]&&((LIB[v].roster||[]).length||(LIB[v].ploys||[]).length)){p.roster=JSON.parse(JSON.stringify(LIB[v].roster||[]));p.ploys=JSON.parse(JSON.stringify(LIB[v].ploys||[]));}
+ else if(td){p.roster=[];p.ploys=td.ploys.map(([n,t,dd])=>({id:uid(),n,t,c:1,d:dd}));}
+ if(td&&!p.ploys.length)p.ploys=td.ploys.map(([n,t,dd])=>({id:uid(),n,t,c:1,d:dd}));
+ Object.keys(p.equip).forEach(k=>{if(k.startsWith('f:'))delete p.equip[k];});saveLib(i);}
+function tdRoster(i){const p=S.cfg.p[i],td=TD[p.team];if(!td)return '';
+ const lead=p.roster.filter(r=>{const o=td.ops.find(x=>x.k===r.tpl);return o&&o.lead;}).length;const n=p.roster.length;
+ return `<div class="tdbox"><p class="sm"><b>Auswahl:</b> ${esc(td.sel)}</p><p class="sm">Gewählt: <b style="color:${n===td.size?'var(--ok)':'var(--ink)'}">${n}/${td.size}</b>${lead>1?' · <span style="color:#ffb4ad">mehr als ein Anführer</span>':''}${lead===0&&n?' · <span style="color:#ffb4ad">kein Anführer</span>':''}</p>
+ <div class="acts">${td.ops.map(o=>{const c=p.roster.filter(r=>r.tpl===o.k).length;const max=o.multi?(o.multi>1?o.multi:99):(o.slots||1);return `<button data-a="radt" data-i="${i}" data-k="${o.k}" class="${o.lead?'lead':''}" ${c>=max?'disabled':''} title="APL ${o.apl} · Move ${o.mv}&quot; · Save ${o.sv}+ · ${o.w} W">${esc(o.n)}${o.lead?' ★':''}<i>${o.w}W${c?' · '+c+'×':''}</i></button>`}).join('')}</div>
+ <p class="hint">★ = Anführer. Antippen fügt den Operator mit seinen Werten hinzu. Waffenoptionen wählst du später in der Würfelhilfe.</p></div>`;}
+function tdBadge(i){const p=S.cfg.p[i],td=TD[p.team];if(!td)return '';return `<p class="tdbadge">✓ Werte hinterlegt · Stand Wahapedia ${esc(td.upd)} · Archetypen: ${esc(td.arch.join(', '))}</p>`;}
+function tdChips(i){const p=S.cfg.p[i];return `<div class="row tdrow"><span class="sm mut">Teams mit hinterlegten Werten:</span>${Object.keys(TD).map(k=>`<button class="tdchip ${p.team===k?'on':''}" data-a="pickteam" data-i="${i}" data-k="${k}">${esc(TEAM[k])}</button>`).join('')}</div>`;}
+function tdEquip(i){const p=S.cfg.p[i],td=TD[p.team];if(!td)return '';return `<h3>Fraktions-Ausrüstung</h3><div class="eq">${td.eq.map(e=>`<label title="${esc(e[1])}"><input type="checkbox" data-f="eq" data-i="${i}" data-k="f:${esc(e[0])}" ${p.equip['f:'+e[0]]?'checked':''}>${esc(e[0])}</label>`).join('')}</div>`;}
+function wpTable(t){return `<table class="wt"><tbody>${t.wp.map(w=>`<tr><td>${esc(w[0])}</td><td>${w[1]==='R'?'F':'N'}</td><td>${w[2]}</td><td>${w[3]}+</td><td>${w[4]}/${w[5]}</td><td class="mut">${esc(w[6])}</td></tr>`).join('')}</tbody></table>`;}
+function opExtra(s,o){const t=tplOf(s,o);let h='';
+ const toks=tokTypes(s);if(toks.length||o.gore!=null)h+=`<div class="ctl" style="margin-top:4px">${toks.map(k=>`<button data-a="tok" data-s="${s}" data-id="${o.id}" data-k="${k}" class="tk ${o.tok&&o.tok[k]?'on':''}">${TOKN[k]}</button>`).join('')}${o.gore!=null?`<button data-a="gore" data-s="${s}" data-id="${o.id}" class="tk on">Gore Tank: ${['leer','halb','voll'][o.gore]}</button>`:''}</div>`;
+ if(t)h+=`<div class="sm mut" style="margin-top:4px">APL ${t.apl} · Move ${t.mv}" · Save ${t.sv}+</div><details class="sm"><summary>Waffen und Fähigkeiten</summary>${wpTable(t)}${t.opt?`<p class="hint">Optionen: ${esc(t.opt)}</p>`:''}${t.ab.length?`<ul class="rl">${t.ab.map(a=>`<li><b>${esc(a[0])}:</b> ${esc(a[1])}</li>`).join('')}</ul>`:''}</details>`;
+ return h;}
+function teamRulesHtml(){let h='';[0,1].forEach(s=>{const t=tdOf(s);if(!t)return;const p=S.cfg.p[s];h+=`<h3>${esc(TEAM[p.team])}</h3><ul>${t.fac.map(f=>`<li><b>${esc(f[0])}:</b> ${esc(f[1])}</li>`).join('')}</ul><p class="sm">${lnk('kill-teams/'+p.team,'Volltext auf Wahapedia')} · Stand ${esc(t.upd)}</p>`;});return h;}
+/* dice helpers for teams */
+function dOpt(w){const d=D();if(!d.opt)d.opt=[{},{}];return d.opt[w];}
+function autoOpt(w){const d=D();dOpt(w);const s=w?d.ds:d.as,o=G_op(w?'d':'a'),td=tdOf(s),t=tplOf(s,o);d.opt[w]=Object.assign({},td&&td.def||{},t&&t.def||{});if(o)d.opt[w].pois=!!(o.tok&&o.tok.poison);}
+function loadTplWeapon(w){const d=D(),s=w?d.ds:d.as,o=G_op(w?'d':'a'),t=tplOf(s,o);if(!t)return;const ty=w?'M':d.mode==='shoot'?'R':'M';const x=t.wp.find(q=>q[1]===ty);if(x)d[w?'dw':'aw']=wpObj(x);}
+function wpPick(w){const d=D(),s=w?d.ds:d.as,o=G_op(w?'d':'a'),t=tplOf(s,o);if(!t)return '';const ty=w?'M':d.mode==='shoot'?'R':'M';const td=tdOf(s);const list=t.wp.concat(ty==='R'&&td.xw&&(S.cfg.p[s].equip['f:Blight Grenades']||t.k==='bomb')?td.xw:[]).filter(x=>x[1]===ty);const cur=d[w?'dw':'aw'].n;
+ return list.length?`<div class="wpick"><span class="sm mut">Waffen von ${esc(t.n)}:</span><div class="acts">${list.map(x=>`<button data-a="d-wp" data-w="${w?'dw':'aw'}" data-n="${esc(x[0])}" class="${cur===x[0]?'on':''}">${esc(x[0])}<i>${x[2]}× ${x[3]}+ ${x[4]}/${x[5]}</i></button>`).join('')}</div></div>`:`<p class="hint">${esc(t.n)} hat keine ${ty==='R'?'Fernkampf':'Nahkampf'}waffe.</p>`;}
+function findWp(w,name){const d=D(),s=w==='dw'?d.ds:d.as,o=G_op(w==='dw'?'d':'a'),t=tplOf(s,o),td=tdOf(s);if(!t)return null;return t.wp.concat(td.xw||[]).find(x=>x[0]===name);}
+function effDmg(p,tw){const d=D(),w=d[p];let nd=+w.nd||0,cd=+w.cd||0;const L=[];const O=dOpt(tw);
+ if((w.x||[]).includes('Toxic')&&O.pois){nd++;cd++;L.push(['Toxic','Ziel hat Poison: Dmg +1 → '+nd+'/'+cd]);}
+ if(O.red4){const a=nd,b=cd;if(nd>=4)nd--;if(cd>=4)cd--;if(a!==nd||b!==cd)L.push(['Sermon','Dmg ab 4 um 1 reduziert: '+a+'/'+b+' → '+nd+'/'+cd]);}
+ return{nd,cd,L};}
+function optHtml(w){const O=dOpt(w),shoot=D().mode==='shoot';const it=[inPlay('plague-marines')?['pois','Hat Poison-Token (für Toxic)']:null,shoot&&w?['dcrit5','Krit-Save ab 5+ (z. B. Repulsive Fortitude, Hardy)']:null,inPlay('sanctifiers')?['red4','Sermon aktiv: Dmg ab 4 um 1 reduziert']:null,inPlay('plague-marines')?['dr','Disgustingly Resilient (W6 je Treffer ab 3 Schaden)']:null,shoot&&w&&inPlay('goremonger')?['cap8','Runes of Khorne: max. 8 Schaden pro Schuss']:null].filter(Boolean);
+ return `<div class="row" style="margin-top:6px">${it.map(([k,l])=>`<label class="ckl"><input type="checkbox" data-df="opt.${w}.${k}" ${O[k]?'checked':''}> ${l}</label>`).join('')}</div>`;}
+function xRules(w){return w.x&&w.x.length?`<ul class="sm rl">${w.x.map(x=>{const k=x.split(' ')[0];const r=/^Range/.test(x)?'Nur Ziele bis '+x.slice(6)+'.':XR[k]||'Teamregel, siehe Teamseite.';return `<li><b>${esc(x)}:</b> ${esc(r)}</li>`}).join('')}</ul>`:'';}
+
+/* ================= LAYOUTS ================= */
+const LAYMAP={ao24:{volkus:6,gallowdark:6,bheta:6,generic:6},ao25:{volkus:6,bheta:6,tombworld:6,gallowdark:6,generic:6,octarius:6},ao26:{armageddon:6,volkus:6,tombworld:6}};
+const PKS={ao24:'AO 2024',ao25:'AO 2025',ao26:'AO 2026'};
+function laySlots(kz){const r=[];Object.keys(LAYMAP).forEach(p=>{const n=LAYMAP[p][kz]||0;for(let i=1;i<=n;i++)r.push([p+'-'+kz+'-'+i,PKS[p]+' · Karte '+i,p]);});for(let i=1;i<=3;i++)r.push(['eigen-'+kz+'-'+i,'Eigenes Layout '+i,'eigen']);return r;}
+function layName(id){if(!id)return 'Beispiel-Aufbau';const kz=id.split('-')[1];const s=laySlots(kz).find(x=>x[0]===id);return s?s[1]:id;}
+let LAYS={},DBL=null;
+const DEFLAY={p:[{id:'sa',t:'stronghold',x:9.5,y:15.5,r:0},{id:'sb',t:'strongholdB',x:20.5,y:6.5,r:180},{id:'l1',t:'large',x:20,y:16,r:0},{id:'l2',t:'large',x:10,y:6,r:180},{id:'s1',t:'small',x:6.5,y:8.5,r:0},{id:'s2',t:'small',x:23.5,y:13.5,r:180},{id:'h1',t:'heavy',x:14,y:15,r:0},{id:'h2',t:'heavy',x:16,y:7,r:180},{id:'r1',t:'light',x:15,y:11,r:0},{id:'r2',t:'light',x:6,y:18,r:0},{id:'r3',t:'light',x:24,y:4,r:180}],dz:{ax:'x',d:4,sw:false},mk:[{x:15,y:3.5},{x:15,y:18.5},{x:10.5,y:11},{x:19.5,y:11}]};
+const clone=o=>JSON.parse(JSON.stringify(o));
+function curLay(){const id=S.cfg.layout;return id&&LAYS[id]?LAYS[id]:DEFLAY;}
+async function initLayDB(){
+ try{const u=window.claude&&window.claude.use;if(!u)return;const db=await u('db');if(!db)return;DBL=db;
+  db.collection('layouts').onSnapshot(snap=>{let ch=false;(snap.docs||[]).forEach(d=>{try{const v=d.data();const id=v&&v.id||d.id;if(v&&v.json&&id){LAYS[id]=JSON.parse(v.json);ch=true;}}catch(e){}});
+   if(ch){ls.set('kt-layouts-v1',LAYS);K.build(true);K.info();const ae=document.activeElement;if(S.view==='setup'&&!(ae&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName)))renderSetup();}},()=>{});
+ }catch(e){}}
+async function saveLay(id,lay){LAYS[id]=clone(lay);ls.set('kt-layouts-v1',LAYS);if(!DBL)return 'local';try{await DBL.doc('layouts/'+id).set({id,json:JSON.stringify(lay),updated:Date.now()});return 'db';}catch(e){return 'local';}}
+
+/* ================= 3D KILLZONE (canvas, no library) ================= */
+const K=(()=>{
+ const cv=$('kz'),cx=cv.getContext('2d');
+ let dims=true,meas=false,mA=null,mB=null,ED=null,dragE=null,W=600,H=420,dpr=1,yaw=-0.5,pitch=0.72,dist=40,tYaw=yaw,tPitch=pitch,tDist=dist,spin=!matchMedia('(prefers-reduced-motion: reduce)').matches,lbl=true,mk=true,sel=null,pieces=[],faces=[],dirty=true,last=0,idle=0;
+ const T=[15,11,0];
+ const MAT={stone:[138,132,116],dark:[95,90,79],slab:[168,160,140],rust:[132,78,52],rub:[110,104,90],lrub:[124,118,98],door:[70,58,46],fire:[150,110,70]};
+ const DESC={
+  stronghold:['Stronghold',['Obere Ebenen: Ceiling und Vantage','Tür: Accessible und Heavy','Fire Steps: Vantage, Insignificant, Exposed','Lüftung und Lücken oben: Blocking. Seit Dez. 2026 blockieren Lücken Schüsse zur anderen Etage in beide Richtungen','Alles andere: Heavy','Condensed und Garrisoned Stronghold gelten hier']],
+  strongholdB:['Stronghold B',['Wie Stronghold A, zusätzlich eine höchste Ebene','Auf der höchsten Ebene darf nur ein befreundeter Operator stehen, und nur auf einer Seite']],
+  large:['Große Ruine',['Obere Ebene: Ceiling und Vantage, für Sichtlinien so hoch wie die erste Ebene eines Strongholds','Brüstung oben: Light','Tür: Accessible und Heavy','Intakte Fenster: Barred und Heavy','Alles andere: Heavy']],
+  small:['Kleine Ruine',['Heavy']],heavy:['Heavy Rubble',['Heavy']],light:['Light Rubble',['Light']]};
+ const t=.35;
+ const SH=(B)=>{const a=[[-3,-2.5,0,3,-2.5+t,2.2,'stone'],[-3,2.5-t,0,3,2.5,2.2,'stone'],[-3,-2.5,0,-3+t,2.5,2.2,'stone'],[3-t,-2.5,0,3,-0.6,2.2,'stone'],[3-t,0.6,0,3,2.5,2.2,'stone'],[2.6,-0.6,1.9,3,0.6,2.2,'door'],
+   [-3,-2.5,2.2,3,2.5,2.45,'slab'],[-3,2.5-t,2.45,3,2.5,3.1,'dark'],[-3,-2.5,2.45,-3+t,2.5,3.1,'dark'],[-2.6,-2.5+t,0.95,2.6,-1.7,1.15,'fire']];
+  if(B)a.push([-2.6,-0.4,2.45,0.4,2.1,4.3,'stone'],[-2.6,-0.4,4.3,0.4,2.1,4.55,'slab']);return a;};
+ const GEO={stronghold:SH(false),strongholdB:SH(true),
+  large:[[-2.5,1.8,0,2.5,2.2,4.6,'stone'],[-2.5,-2,0,-2.1,2.2,4.6,'stone'],[-2.5,0,2.6,1,2.2,2.85,'slab'],[1,0,2.6,1.15,2.2,3.3,'rust'],[-2.5,-2,0,-0.5,-1.7,1.6,'dark'],[-0.4,1.8,0,0.6,2.2,0.01,'door']],
+  small:[[-2,1.2,0,2,1.55,2.5,'stone'],[-2,-1.5,0,-1.65,1.55,2.5,'stone']],
+  heavy:[[-1.5,-0.8,0,0,0.8,1.5,'rub'],[0,-0.6,0,1.2,0.7,1.1,'rub'],[-0.6,0.2,1.5,0.5,0.8,1.9,'dark']],
+  light:[[-1.2,-0.6,0,0.2,0.6,0.55,'lrub'],[0.2,-0.4,0,1.2,0.5,0.4,'lrub']]};
+ function inst(q){const g=GEO[q.t];const a=(q.r||0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a);const R=(x,y)=>[q.x+x*c-y*s,q.y+x*s+y*c];
+  const boxes=g.map(b=>{const[x0,y0,z0,x1,y1,z1,m]=b;return{C:[R(x0,y0),R(x1,y0),R(x1,y1),R(x0,y1)],z0,z1,m,c,s};});
+  const all=boxes.flatMap(b=>b.C);return{id:q.id,type:q.t,cx:q.x,cy:q.y,r:q.r||0,boxes,top:Math.max(...g.map(b=>b[5])),bb:[Math.min(...all.map(p=>p[0])),Math.min(...all.map(p=>p[1])),Math.max(...all.map(p=>p[0])),Math.max(...all.map(p=>p[1]))]};}
+ const lay=()=>ED?ED.lay:curLay();
+ function build(){pieces=S.cfg.kz==='volkus'?lay().p.filter(q=>!q.h&&GEO[q.t]).map(inst):[];dirty=true;}
+ function cam(){const cp=Math.cos(pitch);const e=[T[0]+dist*cp*Math.sin(yaw),T[1]-dist*cp*Math.cos(yaw),T[2]+dist*Math.sin(pitch)];
+  const f=norm(sub(T,e));const r=norm(cross(f,[0,0,1]));const u=cross(r,f);return{e,f,r,u};}
+ const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],norm=a=>{const l=Math.hypot(...a)||1;return[a[0]/l,a[1]/l,a[2]/l];};
+ let C0=cam();
+ const FOC=()=>Math.min(W,H*1.45)*1.05;
+ function floorAt(sx,sy){C0=cam();const F=FOC(),a=(sx-W/2)/F,b=-(sy-H/2)/F;const dr=[0,1,2].map(i=>C0.f[i]+C0.r[i]*a+C0.u[i]*b);if(dr[2]>=0)return null;const t=-C0.e[2]/dr[2];return[C0.e[0]+t*dr[0],C0.e[1]+t*dr[1]];}
+ function proj(p){const d=sub(p,C0.e);const z=dot(d,C0.f);const F=FOC();return[W/2+dot(d,C0.r)*F/z,H/2-dot(d,C0.u)*F/z,z];}
+ function seg(a,b,c,w,dash){const A=proj(a),B=proj(b);cx.strokeStyle=c;cx.lineWidth=w||1.5;cx.setLineDash(dash||[]);cx.beginPath();cx.moveTo(A[0],A[1]);cx.lineTo(B[0],B[1]);cx.stroke();cx.setLineDash([]);}
+ function tag(p,s,c,bg){const q=proj(p);cx.font='600 12px Barlow,sans-serif';cx.textAlign='center';const w=cx.measureText(s).width+8;cx.fillStyle=bg||'rgba(18,20,17,.82)';cx.fillRect(q[0]-w/2,q[1]-9,w,17);cx.fillStyle=c||'#ece6d6';cx.fillText(s,q[0],q[1]+4);}
+ function ring(x,y,r,c,w,dash){const P=[];for(let k=0;k<=40;k++){const an=k/40*Math.PI*2;P.push(proj([x+Math.cos(an)*r,y+Math.sin(an)*r,0.04]));}cx.strokeStyle=c;cx.lineWidth=w||1;cx.setLineDash(dash||[]);cx.beginPath();P.forEach((q,i)=>i?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1]));cx.stroke();cx.setLineDash([]);}
+ const f1=v=>(Math.round(v*10)/10).toFixed(1).replace('.0','')+'"';
+ const cline=()=>(lay().dz||{}).ax==='y'?'y':'x';
+ function clDist(bb){const[x0,y0,x1,y1]=bb;return cline()==='x'?(x1<15?15-x1:x0>15?x0-15:0):(y1<11?11-y1:y0>11?y0-11:0);}
+ function overlay(){
+  if(dims){for(let x=0;x<=30;x+=6){seg([x,0,0],[x,-0.6,0],'#d9d3c0');tag([x,-1.2,0],x+'"');}for(const y of [6,12,18,22]){seg([0,y,0],[-0.6,y,0],'#d9d3c0');tag([-1.4,y,0],y+'"');}tag([15,-2.4,0],'30" · Kante A','#ece6d6');tag([15,23.2,0],'Kante B');}
+  const p=pieces.find(x=>x.id===sel);if(p&&dims){const[x0,y0,x1,y1]=p.bb,hc='#ff8f86';seg([x0,y0-0.6,0.05],[x1,y0-0.6,0.05],hc,2);seg([x0,y0-0.9,0.05],[x0,y0-0.3,0.05],hc,2);seg([x1,y0-0.9,0.05],[x1,y0-0.3,0.05],hc,2);tag([(x0+x1)/2,y0-1.2,0.05],f1(x1-x0),'#fff','rgba(150,40,34,.9)');
+   seg([x1+0.6,y0,0.05],[x1+0.6,y1,0.05],hc,2);seg([x1+0.3,y0,0.05],[x1+0.9,y0,0.05],hc,2);seg([x1+0.3,y1,0.05],[x1+0.9,y1,0.05],hc,2);tag([x1+1.4,(y0+y1)/2,0.05],f1(y1-y0),'#fff','rgba(150,40,34,.9)');
+   seg([x1,y0,0],[x1,y0,p.top],hc,2);tag([x1,y0,p.top/2],'H '+f1(p.top),'#fff','rgba(150,40,34,.9)');
+   const ex=x0<30-x1?[[0,(y0+y1)/2],[x0,(y0+y1)/2],x0]:[[x1,(y0+y1)/2],[30,(y0+y1)/2],30-x1];seg([ex[0][0],ex[0][1],0.05],[ex[1][0],ex[1][1],0.05],'#e9d77a',1.5,[5,4]);tag([(ex[0][0]+ex[1][0])/2,ex[0][1],0.05],f1(ex[2]),'#1a1c19','rgba(233,215,122,.95)');
+   const ey=y0<22-y1?[[(x0+x1)/2,0],[(x0+x1)/2,y0],y0]:[[(x0+x1)/2,y1],[(x0+x1)/2,22],22-y1];seg([ey[0][0],ey[0][1],0.05],[ey[1][0],ey[1][1],0.05],'#e9d77a',1.5,[5,4]);tag([ey[0][0],(ey[0][1]+ey[1][1])/2,0.05],f1(ey[2]),'#1a1c19','rgba(233,215,122,.95)');}
+  if(ED){lay().mk.forEach((m,i)=>tag([m.x,m.y,0.9],'M'+(i+1),'#1a1c19','rgba(233,215,122,.95)'));if(p)tag([p.cx,p.cy,p.top+1.6],'X '+p.cx+' · Y '+p.cy+' · '+p.r+'°','#fff','rgba(30,110,140,.95)');}
+  if(meas&&mA){[1,2,3,6].forEach(r=>ring(mA[0],mA[1],r,'rgba(65,169,201,.55)',1,[4,4]));[1,2,3,6].forEach(r=>tag([mA[0]+r,mA[1],0.05],r+'"','#cfeaf3','rgba(18,20,17,.7)'));ring(mA[0],mA[1],0.25,'#41a9c9',3);
+   if(mB){ring(mB[0],mB[1],0.25,'#41a9c9',3);seg([mA[0],mA[1],0.06],[mB[0],mB[1],0.06],'#41a9c9',3);tag([(mA[0]+mB[0])/2,(mA[1]+mB[1])/2,0.06],f1(Math.hypot(mB[0]-mA[0],mB[1]-mA[1])),'#fff','rgba(30,110,140,.95)');}}}
+ const LV=norm([-0.45,-0.7,0.85]);
+ function shade(m,n,hi){const c=MAT[m];const k=0.5+0.5*Math.max(0,dot(n,LV));let r=c[0]*k,g=c[1]*k,b=c[2]*k;if(hi){r=r*0.6+224*0.4;g=g*0.6+72*0.4;b=b*0.6+62*0.4;}return `rgb(${r|0},${g|0},${b|0})`;}
+ function boxFaces(b,pid,hi){const{C,z0,z1,m,c,s}=b;const P3=(i,z)=>[C[i][0],C[i][1],z];const nr=(nx,ny)=>[nx*c-ny*s,nx*s+ny*c,0];
+  const list=[[[P3(0,z1),P3(1,z1),P3(2,z1),P3(3,z1)],[0,0,1]],[[P3(0,z0),P3(1,z0),P3(1,z1),P3(0,z1)],nr(0,-1)],[[P3(2,z0),P3(3,z0),P3(3,z1),P3(2,z1)],nr(0,1)],[[P3(3,z0),P3(0,z0),P3(0,z1),P3(3,z1)],nr(-1,0)],[[P3(1,z0),P3(2,z0),P3(2,z1),P3(1,z1)],nr(1,0)]];
+  list.forEach(([pts,n])=>{const ce=[0,1,2].map(i=>(pts[0][i]+pts[1][i]+pts[2][i]+pts[3][i])/4);if(dot(n,sub(C0.e,ce))<=0)return;const P=pts.map(proj);if(P.some(p=>p[2]<=0.1))return;faces.push({P,d:Math.hypot(...sub(ce,C0.e)),col:shade(m,n,hi),pid});});}
+ function draw(){if(!cv.isConnected||$('p-kz').hidden)return;C0=cam();cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);
+  if(S.cfg.kz!=='volkus'){cx.fillStyle='#d9d3c0';cx.font='600 22px "Barlow Condensed",sans-serif';cx.textAlign='center';cx.fillText('Killzone '+KZ[S.cfg.kz].n,W/2,H/2-10);cx.font='15px Barlow,sans-serif';cx.fillStyle='#a7a493';cx.fillText('3D-Modell bisher nur für Volkus. Regeln siehe unten.',W/2,H/2+18);$('kzleg').textContent='';return;}
+  const L=lay(),dz=L.dz||{ax:'x',d:4},c0='rgba(224,72,62,.28)',c1=pve()?'rgba(156,194,91,.28)':'rgba(65,169,201,.28)',ca=dz.sw?c1:c0,cb=dz.sw?c0:c1,d=+dz.d||3;
+  poly([[0,0,0],[30,0,0],[30,22,0],[0,22,0]].map(proj),'#4a4637','#2b281f');
+  if(dz.ax==='y'){poly([[0,0,.01],[30,0,.01],[30,d,.01],[0,d,.01]].map(proj),ca);poly([[0,22-d,.01],[30,22-d,.01],[30,22,.01],[0,22,.01]].map(proj),cb);}
+  else{poly([[0,0,.01],[d,0,.01],[d,22,.01],[0,22,.01]].map(proj),ca);poly([[30-d,0,.01],[30,0,.01],[30,22,.01],[30-d,22,.01]].map(proj),cb);}
+  cx.strokeStyle='rgba(255,255,255,'+(ED?.14:.06)+')';cx.lineWidth=1;cx.beginPath();for(let x=2;x<30;x+=2){const a=proj([x,0,0]),b=proj([x,22,0]);cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1]);}for(let y=2;y<22;y+=2){const a=proj([0,y,0]),b=proj([30,y,0]);cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1]);}cx.stroke();
+  cx.setLineDash([6,6]);cx.strokeStyle='rgba(236,230,214,.35)';cx.beginPath();const ce=cline()==='x'?[[15,0],[15,22]]:[[0,11],[30,11]];let a=proj([ce[0][0],ce[0][1],0.02]),b=proj([ce[1][0],ce[1][1],0.02]);cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1]);cx.stroke();cx.setLineDash([]);
+  faces=[];pieces.forEach(p=>p.boxes.forEach(bx=>boxFaces(bx,p.id,sel===p.id)));
+  if(mk||ED)L.mk.forEach(({x,y})=>{const r=0.6;const pts=[];for(let k=0;k<12;k++){const an=k/12*Math.PI*2;pts.push([x+Math.cos(an)*r,y+Math.sin(an)*r]);}
+   for(let k=0;k<12;k++){const p=pts[k],q=pts[(k+1)%12];const n=norm([(p[0]+q[0])/2-x,(p[1]+q[1])/2-y,0]);const c=[(p[0]+q[0])/2,(p[1]+q[1])/2,0.15];if(dot(n,sub(C0.e,c))<=0)continue;const sh=0.6+0.4*Math.max(0,dot(n,LV));faces.push({P:[[p[0],p[1],0],[q[0],q[1],0],[q[0],q[1],0.3],[p[0],p[1],0.3]].map(proj),d:Math.hypot(...sub(c,C0.e)),col:`rgb(${(200*sh)|0},${(180*sh)|0},90)`,pid:'m'});}
+   faces.push({P:pts.map(p=>proj([p[0],p[1],0.3])),d:Math.hypot(...sub([x,y,0.3],C0.e))-0.01,col:'#e9d77a',pid:'m'});});
+  faces.sort((p,q)=>q.d-p.d);
+  faces.forEach(f=>poly(f.P,f.col,'rgba(20,18,14,.55)'));
+  if(lbl){cx.font='600 13px Barlow,sans-serif';cx.textAlign='center';pieces.forEach(p=>{if((p.type==='heavy'||p.type==='light')&&sel!==p.id&&!ED)return;const q=proj([p.cx,p.cy,p.top+0.6]);const n=DESC[p.type][0];const w=cx.measureText(n).width+10;cx.fillStyle='rgba(18,20,17,.78)';cx.fillRect(q[0]-w/2,q[1]-15,w,19);cx.fillStyle=sel===p.id?'#ff8f86':'#ece6d6';cx.fillText(n,q[0],q[1]-1);});}
+  overlay();
+  $('kzleg').textContent=(ED?'Bearbeiten: '+layName(ED.id)+' · Gelände und Marker ziehen':meas?'Messen: zwei Punkte auf dem Boden antippen':layName(S.cfg.layout)+(S.cfg.layout&&!LAYS[S.cfg.layout]?' (noch nicht nachgebaut, Beispiel gezeigt)':''))+' · rot: '+pname(dz.sw?1:0)+' · '+(pve()?'grün':'blau')+': '+pname(dz.sw?0:1);}
+ function poly(P,fill,stroke){cx.beginPath();cx.moveTo(P[0][0],P[0][1]);for(let i=1;i<P.length;i++)cx.lineTo(P[i][0],P[i][1]);cx.closePath();cx.fillStyle=fill;cx.fill();if(stroke){cx.strokeStyle=stroke;cx.lineWidth=1;cx.stroke();}}
+ function inPoly(x,y,P){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){if(((P[i][1]>y)!==(P[j][1]>y))&&(x<(P[j][0]-P[i][0])*(y-P[i][1])/(P[j][1]-P[i][1])+P[i][0]))c=!c;}return c;}
+ function pick(x,y){for(let i=faces.length-1;i>=0;i--){if(faces[i].pid!=='m'&&inPoly(x,y,faces[i].P))return faces[i].pid;}return null;}
+ function resize(){const r=cv.getBoundingClientRect();if(!r.width)return;dpr=Math.min(2,window.devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;dirty=true;}
+ function loop(ts){const dt=Math.min(50,ts-(last||ts));last=ts;idle+=dt;
+  if(spin&&!meas&&!ED&&idle>2500&&!drag&&S.cfg.kz==='volkus'){tYaw+=dt*0.00012;}
+  const k=0.15;const dy=tYaw-yaw,dp=tPitch-pitch,dd=tDist-dist;if(Math.abs(dy)+Math.abs(dp)+Math.abs(dd)>1e-4){yaw+=dy*k;pitch+=dp*k;dist+=dd*k;dirty=true;}
+  if(dirty){dirty=false;draw();}requestAnimationFrame(loop);}
+ const snap=v=>Math.round(v*4)/4,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ let drag=null,pts=new Map(),pinch=0;
+ const rel=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top];};
+ cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);drag={x:e.clientX,y:e.clientY,mv:0};idle=0;dragE=null;
+  if(pts.size===2){const[a,b]=[...pts.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1]);return;}
+  if(ED&&S.cfg.kz==='volkus'){const[sx,sy]=rel(e);C0=cam();const mi=ED.lay.mk.findIndex(m=>{const q=proj([m.x,m.y,0.3]);return Math.hypot(q[0]-sx,q[1]-sy)<16;});
+   if(mi>=0){dragE={m:mi};return;}const id=pick(sx,sy);if(id){const f=floorAt(sx,sy);const q=ED.lay.p.find(p=>p.id===id);if(f&&q){dragE={p:id,off:[f[0]-q.x,f[1]-q.y]};sel=id;dirty=true;}}}});
+ cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);idle=0;
+  if(pts.size===2){const[a,b]=[...pts.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch){tDist=Math.max(18,Math.min(70,tDist*pinch/d));}pinch=d;if(drag)drag.mv=99;dragE=null;return;}
+  if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.mv+=Math.abs(dx)+Math.abs(dy);drag.x=e.clientX;drag.y=e.clientY;
+  if(dragE){const[sx,sy]=rel(e);const f=floorAt(sx,sy);if(!f)return;if(dragE.m!=null){const m=ED.lay.mk[dragE.m];m.x=clamp(snap(f[0]),0,30);m.y=clamp(snap(f[1]),0,22);}else{const q=ED.lay.p.find(p=>p.id===dragE.p);q.x=clamp(snap(f[0]-dragE.off[0]),0,30);q.y=clamp(snap(f[1]-dragE.off[1]),0,22);}build();return;}
+  tYaw-=dx*0.008;tPitch=Math.max(0.18,Math.min(1.5,tPitch+dy*0.006));});
+ const up=e=>{const was=dragE;dragE=null;
+  if(was){if(drag&&drag.mv<6&&was.p){sel=was.p;}info();pts.delete(e.pointerId);if(!pts.size){drag=null;pinch=0;}dirty=true;return;}
+  if(meas&&drag&&drag.mv<6&&pts.size===1&&S.cfg.kz==='volkus'){const[sx,sy]=rel(e);const q=floorAt(sx,sy);if(q){q[0]=clamp(q[0],0,30);q[1]=clamp(q[1],0,22);if(!mA||mB){mA=q;mB=null;}else mB=q;dirty=true;info();}pts.delete(e.pointerId);if(!pts.size){drag=null;pinch=0;}return;}
+  if(drag&&drag.mv<6&&pts.size===1){const[sx,sy]=rel(e);const id=pick(sx,sy);sel=id===sel&&!ED?null:id;dirty=true;info();}pts.delete(e.pointerId);if(!pts.size){drag=null;pinch=0;}};
+ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',e=>{pts.delete(e.pointerId);drag=null;dragE=null;});
+ cv.addEventListener('wheel',e=>{e.preventDefault();idle=0;tDist=Math.max(18,Math.min(70,tDist*(1+Math.sign(e.deltaY)*0.08)));},{passive:false});
+ const num=(ke,v,st,mn,mx,extra)=>`<input type="number" data-ke="${ke}" value="${v}" step="${st}" min="${mn}" max="${mx}" style="width:84px" ${extra||''}>`;
+ function editHtml(){const L=ED.lay,q=L.p.find(p=>p.id===sel),slots=laySlots('volkus');
+  return `<h3>Layout bearbeiten</h3>
+  <label class="f">Speicherplatz<select data-ke="slot">${slots.map(s=>`<option value="${s[0]}" ${s[0]===ED.id?'selected':''}>${esc(s[1])}${LAYS[s[0]]?' ✓':''}</option>`).join('')}</select></label>
+  <p class="hint">Stelle die Karte aus deinem Kartenset nach: Gelände oder Marker antippen und ziehen, oder die Werte eintragen. X läuft von 0 bis 30" ab der linken kurzen Kante, Y von 0 bis 22" ab Kante A. Ein Gitterfeld ist 2", gezogen wird in 0,25"-Schritten.</p>
+  <div class="box"><h3>${q?esc(DESC[q.t][0]):'Gelände wählen'}</h3>${q?`<div class="row"><label class="ckl">X ${num('px',q.x,0.25,0,30)}</label><label class="ckl">Y ${num('py',q.y,0.25,0,22)}</label><label class="ckl">Winkel ${num('pr',q.r||0,15,-360,360)}°</label></div>
+   <div class="row" style="margin-top:6px"><button data-kz="ed-rot" data-v="-15">↺ 15°</button><button data-kz="ed-rot" data-v="15">↻ 15°</button><button data-kz="ed-rot" data-v="90">↻ 90°</button><button data-kz="ed-hide">${q.h?'Wieder einsetzen':'Nicht verwendet'}</button></div>`:'<p class="hint">Tippe ein Geländeteil im Modell oder in der Liste an.</p>'}
+   <div class="wr" style="margin-top:8px">${L.p.map(p=>{const same=L.p.filter(x=>x.t===p.t);const nr=same.length>1?' '+(same.indexOf(p)+1):'';return `<button data-kz="ed-sel" data-v="${p.id}" class="${p.id===sel?'on':''}" style="${p.h?'opacity:.45;text-decoration:line-through':''}">${esc(DESC[p.t][0])}${nr}</button>`}).join('')}</div></div>
+  <div class="box"><h3>Drop Zones</h3><div class="row"><label class="ckl">An den <select data-ke="dzax" style="width:auto"><option value="x" ${L.dz.ax==='x'?'selected':''}>kurzen Kanten (22")</option><option value="y" ${L.dz.ax==='y'?'selected':''}>langen Kanten (30")</option></select></label>
+   <label class="ckl">Tiefe ${num('dzd',L.dz.d,0.5,1,11)}"</label><label class="ckl"><input type="checkbox" data-ke="dzsw" ${L.dz.sw?'checked':''}> Seiten tauschen</label></div></div>
+  <div class="box"><h3>Ziel-Marker (${L.mk.length})</h3>${L.mk.map((m,i)=>`<div class="row" style="margin:4px 0"><b class="sm" style="min-width:28px">M${i+1}</b><label class="ckl">X ${num('mx-'+i,m.x,0.25,0,30)}</label><label class="ckl">Y ${num('my-'+i,m.y,0.25,0,22)}</label><button data-kz="ed-delm" data-v="${i}" aria-label="Marker entfernen" style="min-height:36px;padding:0 10px">✕</button></div>`).join('')}<button data-kz="ed-addm">+ Marker</button></div>
+  <div class="row"><button class="pri" data-kz="ed-save">Speichern</button><button data-kz="ed-cancel">Abbrechen</button><button data-kz="ed-def">Beispiel-Aufbau laden</button></div>
+  ${ED.msg?`<p class="hint">${esc(ED.msg)}</p>`:''}`;}
+ function info(){const el=$('kzinfo');const kz=KZ[S.cfg.kz];
+  if(S.cfg.kz!=='volkus'){el.innerHTML=`<h3>${esc(kz.n)}</h3><p class="sm">${esc(kz.d)}</p><ul class="sm">${kz.rules.map(r=>`<li><b>${esc(r[0])}:</b> ${esc(r[1])}</li>`).join('')}</ul>${layHint()}<p class="sm">${lnk(kz.url,'Killzone-Regeln auf Wahapedia')}</p>`;return;}
+  if(ED){el.innerHTML=editHtml();return;}
+  if(meas){const dd=mA&&mB?Math.hypot(mB[0]-mA[0],mB[1]-mA[1]):null;el.innerHTML=`<h3>Messen</h3><p class="sm">Tippe Punkt A und dann Punkt B auf dem Spielbrett an. Ein dritter Tipp beginnt eine neue Messung. Die Ringe um A zeigen 1", 2", 3" und 6". Gemessen wird waagrecht auf dem Boden.</p>${dd!=null?`<p style="font-family:var(--hd);font-size:34px;margin:4px 0">${f1(dd)}</p><div class="row">${[[1,'Kontrollreichweite'],[2,'2"'],[3,'Dash'],[6,'6"']].map(([v,l])=>`<span class="chip" style="${dd<=v?'border-color:var(--ok);color:var(--ok)':''}">${dd<=v?'✓':'✗'} ≤${v}" ${l!==v+'"'?l:''}</span>`).join('')}</div>`:mA?'<p class="sm">Punkt A gesetzt. Jetzt Punkt B antippen.</p>':''}<p class="hint">Gemessen wird im Modell. Für echte Spielzüge am Tisch messen.</p>`;return;}
+  const p=pieces.find(x=>x.id===sel);
+  if(!p){el.innerHTML=`<h3>Killzone Volkus</h3><p class="sm">${esc(kz.d)} Ziehen zum Drehen, Mausrad oder zwei Finger zum Zoomen, Gelände antippen für Regeln und Masse. Mit „Messen“ misst du beliebige Abstände auf dem Brett.</p>${layHint()}<ul class="sm">${kz.rules.map(r=>`<li><b>${esc(r[0])}:</b> ${esc(r[1])}</li>`).join('')}</ul><p class="sm">${lnk(kz.url,'Volkus-Regeln auf Wahapedia')}</p>`;return;}
+  const d=DESC[p.type],base=p.type==='strongholdB'?DESC.stronghold[1].concat(d[1].slice(1)):d[1];
+  const[x0,y0,x1,y1]=p.bb;
+  el.innerHTML=`<h3>${esc(d[0])}</h3><p class="sm"><b>Masse im Modell (angenähert):</b> ${f1(x1-x0)} × ${f1(y1-y0)}, Höhe ${f1(p.top)}${p.r%90?' (gedreht, Aussenmasse)':''}</p><p class="sm"><b>Abstand zu den Kanten:</b> links ${f1(x0)} · rechts ${f1(30-x1)} · Kante A ${f1(y0)} · Kante B ${f1(22-y1)} · Mittellinie ${f1(clDist(p.bb))}</p><ul class="sm">${base.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="sm">${lnk(kz.url,'Volltext auf Wahapedia')} · <button data-kz="desel" style="min-height:34px;padding:2px 10px">Auswahl aufheben</button></p>`;}
+ function layHint(){const id=S.cfg.layout;return `<p class="hint"><b>Layout:</b> ${esc(layName(id))}${id&&!LAYS[id]?' – noch nicht nachgebaut, gezeigt wird der Beispiel-Aufbau. Mit „Layout bearbeiten“ stellst du die Karte einmal nach.':id?' ✓ nachgebaut':' – zur Orientierung. Offizielle Karten wählst du in der Aufstellung.'}</p>`;}
+ function edField(t){if(!ED)return;const L=ED.lay,k=t.dataset.ke,v=t.type==='checkbox'?t.checked:t.value;const q=L.p.find(p=>p.id===sel);
+  if(k==='slot'){ED.id=v;if(LAYS[v])ED.lay=clone(LAYS[v]);ED.msg='';build();info();return;}
+  if(k==='px'&&q)q.x=clamp(+v||0,0,30);if(k==='py'&&q)q.y=clamp(+v||0,0,22);if(k==='pr'&&q)q.r=((+v||0)%360+360)%360;
+  if(k==='dzax')L.dz.ax=v;if(k==='dzd')L.dz.d=clamp(+v||3,1,11);if(k==='dzsw')L.dz.sw=v;
+  if(/^m[xy]-/.test(k)){const i=+k.split('-')[1];if(L.mk[i])L.mk[i][k[1]]=clamp(+v||0,0,k[1]==='x'?30:22);}
+  build();if(t.tagName==='SELECT'||t.type==='checkbox')info();}
+ $('kzinfo').addEventListener('change',e=>{if(e.target.dataset.ke)edField(e.target);});
+ $('kzinfo').addEventListener('input',e=>{const t=e.target;if(t.dataset.ke&&t.type==='number'&&t.value!=='')edField(t);});
+ async function cmd(c,el){idle=0;const v=el&&el.dataset.v;
+  if(c==='top'){tPitch=1.5;tDist=34;}if(c==='iso'){tPitch=0.72;tDist=40;}if(c==='spin'){spin=!spin;$('kzspin').textContent='Rotation: '+(spin?'an':'aus');}if(c==='lbl'){lbl=!lbl;$('kzlbl').textContent='Beschriftung: '+(lbl?'an':'aus');}if(c==='mk'){mk=!mk;$('kzmk').textContent='Marker: '+(mk?'an':'aus');}if(c==='desel'){sel=null;info();}if(c==='dims'){dims=!dims;$('kzdim').textContent='Masse: '+(dims?'an':'aus');}
+  if(c==='meas'){if(ED)return;meas=!meas;mA=mB=null;$('kzmeas').textContent=meas?'Messen beenden':'Messen';$('kzmeas').classList.toggle('pri',meas);info();}
+  if(c==='edit'){if(S.cfg.kz!=='volkus')return;if(meas)cmd('meas');const pk=LAYMAP[S.cfg.pack]&&LAYMAP[S.cfg.pack].volkus?S.cfg.pack:'ao26';const id=S.cfg.layout&&S.cfg.layout.includes('-volkus-')?S.cfg.layout:pk+'-volkus-1';ED={id,lay:clone(LAYS[id]||curLay()),msg:''};ED.lay.dz=Object.assign({ax:'x',d:4,sw:false},ED.lay.dz);sel=null;tPitch=1.5;tDist=34;$('kzedit').textContent='Bearbeiten …';$('kzedit').classList.add('pri');build();info();}
+  if(!ED){dirty=true;return;}
+  const L=ED.lay,q=L.p.find(p=>p.id===sel);
+  if(c==='ed-sel'){sel=v;}
+  if(c==='ed-rot'&&q){q.r=(((q.r||0)+(+v))%360+360)%360;}
+  if(c==='ed-hide'&&q){q.h=!q.h;}
+  if(c==='ed-addm'){L.mk.push({x:15,y:11});}
+  if(c==='ed-delm'){L.mk.splice(+v,1);}
+  if(c==='ed-def'){ED.lay=clone(DEFLAY);sel=null;}
+  if(c==='ed-cancel'||c==='ed-save'){if(c==='ed-save'){const where=await saveLay(ED.id,ED.lay);S.cfg.layout=ED.id;if(typeof toast==='function')toast(where==='db'?'Layout gespeichert, auf allen deinen Geräten verfügbar.':'Layout gespeichert (nur auf diesem Gerät).');}
+   ED=null;sel=null;tPitch=0.72;tDist=40;$('kzedit').textContent='Layout bearbeiten';$('kzedit').classList.remove('pri');build();info();if(c==='ed-save')render();return;}
+  build();info();}
+ new ResizeObserver(resize).observe(cv);
+ requestAnimationFrame(loop);
+ return{build,resize,info,cmd,redraw:()=>{dirty=true}};
+})();
+
+/* ================= BOOT ================= */
+function start(data){
+ const saved=data&&data.cfg?data:ls.get(SK);LIB=ls.get(LK)||{};LAYS=ls.get('kt-layouts-v1')||{};
+ if(saved&&saved.cfg&&saved.v===1){S=Object.assign(defS(),saved);}
+ if(!S.g&&S.view==='game')S.view='setup';
+ K.build(true);render();
+ initLayDB();
+}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??null);
+}
+</script>
+</body>
+</html>

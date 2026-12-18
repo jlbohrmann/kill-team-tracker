@@ -1,31 +1,31 @@
 # Kill Team Tracker – standalone app
 
-The same tracker as in Claude, as a self-contained web app. No Claude, no account and no internet
-needed once it is installed. Everything (games, rosters, ploys, saved weapons) is stored on the device.
+The Kill Team Tracker from Claude as an installable offline web app for iPhone, iPad and PC.
 
-## PC (Windows/Mac), quickest
-Open `KillTeamTracker.html` (the single file) by double-clicking it. It runs fully offline in any browser.
-Keep the file in one place: the browser remembers your data per file location.
+**Live app:** https://jlbohrmann.github.io/kill-team-tracker/
 
-## Live app
-**https://jlbohrmann.github.io/kill-team-tracker/** (GitHub Pages, deployed from `main`).
+## Install
+- **iPhone/iPad:** open the link in Safari → Share → **Add to Home Screen**.
+- **PC:** open the link in Chrome or Edge → install icon in the address bar.
+- **PC, single file:** `download/KillTeamTracker.html`, double-click, runs offline (does not auto-update).
 
-## iPhone / iPad (and PC as an installed app)
-iOS only installs web apps from an https address. The live link above is that address; the steps below are for hosting a copy elsewhere:
+Open the app once while online; afterwards it works offline. Each time it is opened online it loads
+the newest published version automatically.
 
-1. Unzip `kill-team-tracker-app.zip`.
-2. Go to https://app.netlify.com/drop and drag the unzipped folder onto the page
-   (free; sign up so the link does not expire). You get an address like `https://something.netlify.app`.
-   Any static host works too (GitHub Pages, Cloudflare Pages, your own web space).
-3. iPhone/iPad: open that address in **Safari** → Share button → **Add to Home Screen**.
-   PC: open it in Chrome or Edge → install icon in the address bar (or menu → "Install app").
-4. Open it once while online. After that it works offline, also in airplane mode.
+## Versions and updates
+- Claude checks the tracker artifact hourly. When it changed, it rebuilds, publishes a new version
+  `vN`, tags it in git and adds it to [CHANGELOG.md](CHANGELOG.md).
+- The current version is shown in the app under **⋯** and in `version.json`.
+- To go back to an older version, see [RECOVERY.md](RECOVERY.md).
 
-## Moving your data between devices
-Each device keeps its own data. Use the **⋯** menu (top right) → **Backup speichern** to export a
-`.json` file, and **Backup laden…** on the other device to import it.
-Data from the Claude version is not carried over automatically.
+## Data
+Everything is stored on the device. Use **⋯ → Backup speichern / Backup laden…** to move data between devices.
 
-## Updating
-Replace the files on the host and bump `VERSION` in `sw.js` (e.g. `kt-v2`). The app picks up
-the new version the next time it is opened online.
+## Repository layout
+| Path | What |
+|---|---|
+| `source/artifact.html` | The Claude artifact, unchanged |
+| `tools/build.py` | Turns the artifact into the app (`python3 tools/build.py --artifact-version <id>`) |
+| `tools/sw.template.js` | Offline cache template |
+| `index.html`, `sw.js`, `version.json`, `download/` | Build output (generated, do not edit by hand) |
+| `fonts/`, icons, `manifest.webmanifest` | Static app files |
