@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Kill Team Tracker</title>
-<meta name="claude:search" content="Interaktiver Spielbegleiter für Warhammer 40,000 Kill Team (Edition 2024) im Turniermodus mit Approved Ops. Führt Schritt für Schritt durch Turning Points, Strategy- und Firefight-Phase, zählt CP, VP, Wunden, Aktivierungen und Ploys würfelt Schuss und Nahkampf mit allen Weapon Rules, Deckung und Obscured aus und zeigt die Killzone Volkus als drehbares 3D-Modell mit Massen und Messwerkzeug. Für Angel of Death, Plague Marines, Goremonger und Sanctifiers sind Operatoren, Waffen und Ploys hinterlegt. Unterstützt auch Koop-Spiele gegen KI-gesteuerte NPOs. Game tracker, match companion, score keeper.">
+<meta name="claude:search" content="Interaktiver Spielbegleiter für Warhammer 40,000 Kill Team (Edition 2024) im Turniermodus mit Approved Ops 2024, 2025 und 2026 samt allen Crit und Tac Ops. Führt Schritt für Schritt durch Turning Points, Strategy- und Firefight-Phase, zählt CP, VP, Wunden, Aktivierungen und Ploys würfelt Schuss und Nahkampf mit allen Weapon Rules, Deckung und Obscured aus und zeigt die Killzone Volkus als drehbares 3D-Modell mit Massen, Messwerkzeug und Layout-Editor zum Nachbauen der offiziellen Karten. Für Angel of Death, Plague Marines, Goremonger und Sanctifiers sind Operatoren, Waffen und Ploys hinterlegt. Unterstützt auch Koop-Spiele gegen KI-gesteuerte NPOs. Game tracker, match companion, score keeper.">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
 :root{color-scheme:dark;--bg:#1a1c19;--pan:#232620;--pan2:#2c302a;--line:#3d4239;--ink:#ece6d6;--mut:#a7a493;--red:#e0483e;--p0:#e0483e;--p1:#41a9c9;--npo:#9cc25b;--ok:#9cc25b;--hd:"Barlow Condensed","Arial Narrow",sans-serif}
@@ -132,7 +132,7 @@ body{padding-bottom:env(safe-area-inset-bottom)}
 </section>
 
 <style>
-#side{position:sticky;top:70px}
+#side{position:sticky;top:70px;max-height:calc(100vh - 80px);overflow:auto;overscroll-behavior:contain}
 @media(max-width:980px){#side{position:static}}
 .tabs{display:flex;gap:4px;overflow-x:auto;margin-bottom:8px}
 .tabs button{flex:none;border-radius:8px 8px 0 0;border-bottom:0;background:transparent;font-family:var(--hd);font-size:18px;font-weight:600;padding:6px 14px}
@@ -205,6 +205,7 @@ table.wt{width:100%;border-collapse:collapse;margin:6px 0;font-size:13px}table.w
       <button data-kz="mk" id="kzmk">Marker: an</button>
       <button data-kz="dims" id="kzdim">Masse: an</button>
       <button data-kz="meas" id="kzmeas">Messen</button>
+      <button data-kz="edit" id="kzedit">Layout bearbeiten</button>
     </div>
     <div id="kzinfo"></div>
   </div>
@@ -233,6 +234,8 @@ label.f{display:grid;gap:4px;font-size:14px;color:var(--mut)}
 .eq input{width:20px;height:20px;min-height:0}
 </style>
 
+<div id="toast" role="status" hidden></div>
+<style>#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:50;background:var(--ink);color:#1a1c19;padding:10px 16px;border-radius:10px;font-weight:600;max-width:calc(100% - 32px);box-shadow:0 8px 30px rgba(0,0,0,.5)}</style>
 <script>
 {
 /* ================= DATA ================= */
@@ -326,6 +329,12 @@ const KT_A=[[1,2,3,4,5],[1,2,4,5,6],[1,3,4,6,7],[2,3,5,6,8],[2,4,5,7,9],[2,4,6,8
 const KT_B=KT_A.map((r,i)=>i==1?[1,2,3,5,6]:r);
 const ARCH=['Infiltration','Recon','Security','Seek & Destroy'];
 const PACKS={
+ ao24:{n:'Approved Ops 2024',url:'the-rules/the-missions',kill:KT_A,prim:true,cards:false,scout:true,
+  crit:[['Secure','Ab TP2: 1 VP, wenn ihr gesicherte Marker habt, +1 VP, wenn ihr mehr gesichert habt als der Gegner.'],['Loot','VP für Loot-Aktionen, max. 2 VP pro TP.'],['Transmission','Initiate Transmission auf Markern; VP für kontrollierte sendende Marker, +1 VP bei mehr als der Gegner.'],['Upload','Eigene Upload-Punkte auf Marker setzen und gegnerische entfernen; ab TP2 einmal VP von einem Marker mit euren Punkten.'],['Intel','Compile Intel fügt Intel-Punkte hinzu (ab TP2 aufnehmbar); am Ende VP gleich dem Intel auf kontrollierten Markern.'],['Extraction','Marker durchsuchen, der zuletzt durchsuchte wird Extraction-Marker; Suchen bringen 1 bzw. 2 VP, Kontrolle des Extraction-Markers 1 VP pro TP (2 VP am Ende von TP4).'],['Sabotage','Ein Ziel ganz im gegnerischen Gebiet sabotieren: 1 VP; am TP-Ende VP für Kontrolle eures Mittellinien-Ziels, max. 2.'],['Power Surge','Ab TP2 abwechselnd Ziele „surgen“; je 1 VP fürs Umleiten, für Kontrolle des Surge-Ziels und für die Mehrheit, max. 2 pro TP.'],['Coordinates','Input Coordinates setzt eure Punkte; am Ende VP pro Marker mit euren Punkten, 2 VP auf dem gegnerischen, 1 VP pro Marker mit mehr Punkten als der Gegner.']],
+  tac:{'Infiltration':[['Surveillance','siehe Karte','1 VP für Überwachung eines gültigen Ziels ganz im gegnerischen Gebiet, 1 VP fürs Überleben des TP mit Conceal-Order.'],['Implant','siehe Karte','Einen Schadenswürfel aufgeben, um einen Gegner zu implantieren: 1 VP, dazu 1 VP am TP-Ende, wenn der implantierende Operator lebt.'],['Wiretap','Erste Wiretap-Aktion','1 VP für Gegner, die bis 2" von eurem Wiretap-Marker starten oder enden, 1 VP für gebundene Gegner dort am TP-Ende.']],
+   'Recon':[['Confirm Kill','Erster ausgeschalteter Gegner','Confirm-Kill-Marker, wo Gegner fallen; ab TP2 VP pro kontrolliertem Marker (2 VP bei Gegnern ab 12 W), max. 2 VP pro TP.'],['Recover Items','Zu Beginn von Set Up Operatives','Der Gegner platziert zwei eurer Item-Marker, ihr einen; VP für aufgenommene und kontrollierte Marker.'],['Plant Beacons','Erste Plant-Beacon-Aktion','VP pro TP für Beacons im eigenen (1 VP) oder gegnerischen Gebiet (2 VP).']],
+   'Security':[['Contain','Erste VP aus dieser Op','Ab TP2 1 VP, wenn keine Gegner bis 6" von eurer Drop Zone stehen, +1 VP, wenn keine in eurem Gebiet sind.'],['Take Ground','Erste VP aus dieser Op','Ab TP2 VP für Kontrolle von Gelände im gegnerischen Gebiet (auf Volkus Strongholds und Ruinen).'],['Secure Centre','Erste VP aus dieser Op','Ab TP2 1 VP für mehr APL nahe der Mitte, 1 VP für mehr APL an der Mittellinie abseits der Mitte.']],
+   'Seek & Destroy':[['Overrun','siehe Karte','1 VP, wenn ein Operator einen Gegner in dessen Gebiet ausschaltet, +1 VP, wenn mindestens 3 APL dieser Operatoren das TP-Ende erleben.'],['Storm Objectives','siehe Karte','1 VP fürs Stürmen eines Ziels, 1 VP für Kontrolle eines gestürmten Ziels am TP-Ende.'],['Champion','Bestimmung als Strategic Gambit','Champion bestimmen; 1 VP pro Gegner, den er ausschaltet, max. 2.']]}},
  ao26:{n:'Approved Ops 2026',url:'the-rules/approved-ops-2026',kill:KT_B,prim:true,cards:true,
   crit:[['Secure','Ab TP2: VP, wenn ihr gesicherte Marker habt, +1 VP, wenn ihr mehr gesichert habt als der Gegner.'],['Loot','1 VP pro Loot-Aktion eurer Operatoren, max. 2 VP pro TP.'],['Transmission','Ab TP2: VP für kontrollierte sendende Marker, +1 VP, wenn ihr mehr kontrolliert als der Gegner.'],['Align Data-Spirits','1 VP pro Marker, der in diesem TP auf euch ausgerichtet ist, max. 2 VP pro TP.'],['Sacred Ground','VP für kontrollierte geweihte Marker und 1 VP pro Desecrate-Aktion.'],['Key Extraction','1 VP für mehr kontrollierte Marker, 1 VP pro Extract-Key-Aktion, 1–2 VP am Ende für den Key-Marker.'],['Signal Pulse','1–2 VP pro Direct-Signal-Aktion (je nach kontrollierten Markern), +1 VP pro TP für aktivierte Marker.'],['Unlock Archeotech','1 VP pro TP für mehr Marker, 1–2 VP für den ersten Input Code, 2–3 VP am Ende für euren Unlock-Token.'],['Sequence Code','Am Ende VP für die längste Folge aufeinanderfolgender, verschiedener Zahlen in eurer Code-Sequenz.']],
   tac:{'Infiltration':[['Sabotage','Erste Sabotage-Aktion','Sabotage-Marker nahe Heavy-Terrain im gegnerischen Gebiet; 1 VP pro TP je Marker, der nicht deaktiviert wurde.'],['Place Devices','Erste Place-Device-Aktion','VP für Geräte nahe umkämpfter gegnerischer Ziele.'],['Intercept Enemy Plans','Erste Intercept-Aktion','Plan-Marker bringen am Ende jedes TP VP, wenn ihr sie kontrolliert.']],
@@ -334,9 +343,8 @@ const PACKS={
    'Seek & Destroy':[['Targeted for Elimination','Erster Einsatz des Gambits','1 VP pro ausgeschaltetem markierten Ziel.'],['Blood Rites','Erster Einsatz des Gambits','Am Ende VP für Ceremony-Marker, die „blooded“ und „anointed“ sind.'],['Trophies','Erste Trophäen-Platzierung','1 VP pro Claim-Trophy-Aktion, max. 2 VP pro TP.']]}},
  ao25:{n:'Approved Ops 2025',url:'the-rules/approved-ops-2025',kill:KT_A,prim:true,cards:true,
   crit:[['Secure','Ab TP2: 1 VP, wenn ihr gesicherte Marker habt, +1 VP, wenn ihr mehr gesichert habt als der Gegner.'],['Loot','1 VP pro Loot-Aktion, max. 2 VP pro TP.'],['Transmission','VP für kontrollierte sendende Marker, +1 VP bei mehr als der Gegner.'],['Orb','Ab TP2: 1 VP pro kontrolliertem Marker ohne Orb-Token.'],['Stake Claim','Ab TP2: VP für mehr Marker als der Gegner, +1 VP, wenn eure angesagte Claim zutrifft.'],['Energy Cells','VP für mehr Marker pro TP, +1 VP pro getragenem Marker am Ende.'],['Download','VP für mehr Marker (heruntergeladene zählen nicht) plus VP fürs Herunterladen in TP3 und TP4.'],['Data','VP aus Compile-Data- gegen Send-Data-Aktionen plus VP gleich den entfernten Data-Punkten.'],['Reboot','Ab TP2: 1 VP pro kontrolliertem Marker, inerte Marker zählen nicht.']],
-  tac:{'Infiltration':[['Steal Intelligence','Erster ausgeschalteter Gegner','Ab TP2 1 VP, wenn ihr Intelligence-Marker tragt; am Ende 1 VP pro getragenem Marker.']],'Recon':[],'Security':[['Martyrs','Erster eigener Ausfall auf einem Ziel','Martyr-Tokens auf umkämpften Markern ab TP2 für 1 VP (2 VP, wenn ihr den Marker kontrolliert), max. 2 VP pro TP.']],
-   'Seek & Destroy':[['Dominate','Erster Gegner, den ihr ausschaltet','Dominate-Tokens am Ende von TP3 und TP4 für je 1 VP einlösen, max. 3 VP pro TP (seit Dez. 2026: Bonus-Token ab 13 Wunden).'],['Sweep & Clear','Erster Gegner auf einem Ziel ausgeschaltet oder erste Clear-Aktion','Ab TP2 VP für geräumte und gesäuberte Marker, max. 2 VP pro TP.'],['Rout','Erste VP aus dieser Op','1 VP, wenn ihr einen Gegner nahe seiner Drop Zone ausschaltet (2 VP ab 12 Wunden), max. 2 VP pro TP.']]},
-  note:'Nicht alle Tac Ops von 2025 sind hier hinterlegt. Fehlende kannst du unten als eigenen Namen eintragen.'},
+  tac:{'Infiltration':[['Track Enemy','siehe Karte','Gegner bis 6" von einem Conceal-Operator werden getrackt; ab TP2 1 VP pro getracktem Gegner, Bonus in TP4.'],['Plant Devices','Erste Plant-Device-Aktion','Geräte auf kontrollierten Zielen; VP für Geräte auf gegnerischen und umkämpften Zielen, max. 2 VP pro TP.'],['Steal Intelligence','Erster ausgeschalteter Gegner','Ab TP2 1 VP, wenn ihr Intelligence-Marker tragt; am Ende 1 VP pro getragenem Marker.']],'Recon':[['Flank','siehe Karte','Spielfeld in zwei Flanken teilen; ab TP2 1 VP pro Flanke, die ihr im gegnerischen Gebiet mit mehr APL kontrolliert (TP4 bis 2 VP).'],['Retrieval','siehe Karte','Retrieve-Aktion (1AP) einmal pro Ziel erzeugt getragene Marker; 1 VP pro Retrieve, 1 VP pro getragenem Marker am Ende.'],['Scout Enemy Movement','siehe Karte','Conceal-Operatoren beobachten sichtbare, bereite Gegner über 6"; ab TP2 VP für beobachtete Gegner, max. 2 VP.']],'Security':[['Envoy','siehe Karte','Ab TP2 einen Operator bestimmen: 1 VP, wenn er ganz im gegnerischen Gebiet endet, +1 VP, wenn er unverwundet ist.'],['Plant Banner','siehe Karte','Einmal ein Banner (1AP) im gegnerischen Gebiet setzen; ab TP2 1 VP, wenn es dort steht, +1 VP, wenn es nicht umkämpft ist.'],['Martyrs','Erster eigener Ausfall auf einem Ziel','Martyr-Tokens auf umkämpften Markern ab TP2 für 1 VP (2 VP, wenn ihr den Marker kontrolliert), max. 2 VP pro TP.']],
+   'Seek & Destroy':[['Dominate','Erster Gegner, den ihr ausschaltet','Dominate-Tokens am Ende von TP3 und TP4 für je 1 VP einlösen, max. 3 VP pro TP (seit Dez. 2026: Bonus-Token ab 13 Wunden).'],['Sweep & Clear','Erster Gegner auf einem Ziel ausgeschaltet oder erste Clear-Aktion','Ab TP2 VP für geräumte und gesäuberte Marker, max. 2 VP pro TP.'],['Rout','Erste VP aus dieser Op','1 VP, wenn ihr einen Gegner nahe seiner Drop Zone ausschaltet (2 VP ab 12 Wunden), max. 2 VP pro TP.']]}},
  prelim:{n:'Preliminary Ops (Core Book)',url:'the-rules/the-missions',kill:KT_A,prim:false,cards:false,
   crit:[['Secure','VP für gesicherte Marker und dafür, mehr gesichert zu haben als der Gegner.'],['Loot','VP für Loot-Aktionen.'],['Transmission','VP für kontrollierte sendende Marker.']],tac:null},
  joint:{n:'Joint Ops (Koop gegen NPOs)',url:'the-rules/the-missions',kill:KT_A,prim:false,cards:false,crit:[],tac:null}
@@ -355,6 +363,8 @@ const KZ={
  gallowdark:{n:'Gallowdark',url:'the-rules/killzones',d:'Raumschiff-Korridore auf 6×7-Raster mit Wänden und Schotts. Close-Quarters-Regeln.',act:[['guard','Guard',1],['hatch','Operate Hatch',1],['hfight','Hatchway Fight',1]],rules:[['Wände','Nicht passierbar, blockieren Sicht und Messen.'],['Close Quarters','Blast, Torrent und x" Devastating erhalten Lethal 5+, dazu Guard und Hatchway Fight.']]},
  tombworld:{n:'Tomb World',url:'the-rules/killzones',d:'Nekron-Grabwelt auf 6×7-Raster: Wände, Schotts, Breach Points und Teleport-Pads.',act:[['guard','Guard',1],['hatch','Operate Hatch',1],['brch','Breach',2]],rules:[['Breach Points','Werden mit der Breach-Aktion geöffnet.'],['Teleport-Pads','Bewegen Operatoren zwischen den Pads.']]},
  bheta:{n:'Bheta-Decima',url:'the-rules/killzones',d:'Industriell: Gantries und Thermometric Condenser als Vantage- und Accessible-Flächen, Hazardous Areas.',act:[],rules:[['Hazardous Areas','Blockieren Bewegung und schränken Zielauswahl ein.']]},
+ octarius:{n:'Octarius',url:'the-rules/killzones',d:'Ork-Ruinenwelt; Approved Ops 2025 enthält Karten dafür.',act:[],rules:[['Terrain','Eigenschaften laut Kartenschlüssel und Wahapedia.']]},
+ generic:{n:'Ohne Killzone-Set',url:'the-rules/killzones',d:'Beliebiges Gelände auf 30" × 22" mit den allgemeinen Terrain-Regeln.',act:[],rules:[['Terrain','Vor dem Spiel festlegen, welche Teile Heavy, Light oder Vantage sind.']]},
  armageddon:{n:'Armageddon',url:'the-rules/killzones',d:'Bunker mit Garrison- und Searchlight-Regeln, große und kleine Ruinen, Wracks, leichter Schutt (neu seit Dez. 2026).',act:[],rules:[['Bunker','Garrisoning- und Searchlight-Regeln, Details auf Wahapedia.']]}
 };
 const TRAITS=[['Heavy','Verdeckt Operatoren dahinter (obscuring).'],['Light','Keine Zusatzregel, andere Regeln behandeln es aber anders als Heavy.'],['Vantage','Erhöhte Fläche. Schuss auf Engage-Ziel ≥2" tiefer: Accurate 1, ≥4" tiefer: Accurate 2. Tiefere Conceal-Ziele bekommen keine Deckung durch Light-Terrain.'],['Accessible','Durchqueren kostet 1" extra, nur die Mitte der Base muss durchpassen.'],['Insignificant','Zählt beim Klettern und Fallen nicht.'],['Exposed','Nie dazwischenliegend für Deckung oder Obscuring.'],['Ceiling','Operatoren mit kleiner Base können darunter durch.'],['Blocking','Lücken blockieren Sicht, zählen aber als dazwischenliegend.'],['Barred','Sicht nur, wenn Schütze oder Ziel innerhalb 1" ist.'],['Door','Accessible und Heavy, für Sicht in Kontrollreichweite ignoriert.']];
@@ -363,7 +373,7 @@ const TRAITS=[['Heavy','Verdeckt Operatoren dahinter (obscuring).'],['Light','Ke
 const SK='kt-tracker-v1',LK='kt-lib-v1';
 const uid=()=>Math.random().toString(36).slice(2,9);
 const defP=i=>({name:'Spieler '+(i+1),team:'',custom:'',tacArch:'',tac:'',tacCustom:'',equip:{},roster:[],ploys:[]});
-const defS=()=>({v:1,view:'setup',tab:'kz',cfg:{mode:'pvp',pack:'ao26',kz:'volkus',crit:'',mission:'breach',p:[defP(0),defP(1)],npo:[]},g:null,hist:[]});
+const defS=()=>({v:1,view:'setup',tab:'kz',cfg:{mode:'pvp',pack:'ao26',kz:'volkus',layout:'',crit:'',mission:'breach',p:[defP(0),defP(1)],npo:[]},g:null,hist:[]});
 let S=defS(),LIB={};
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 function save(){ls.set(SK,S);}
@@ -402,9 +412,10 @@ function startGame(){
  S.hist=[];S.view='game';log('Spiel gestartet: '+tname(0)+' gegen '+tname(1));
 }
 const ORDER=['pre-setup','pre-select','pre-deploy','init','ready','gambit','fire','endtp','end'];
-function nextStep(){const G=g();let i=ORDER.indexOf(G.step);
+const ord=()=>PK().scout?['pre-setup','pre-select','pre-deploy','pre-scout','init','ready','gambit','fire','endtp','end']:ORDER;
+function nextStep(){const G=g();const O=ord();let i=O.indexOf(G.step);
  if(G.step==='endtp'){if(G.tp>=4){enter('end');return;}G.tp++;enter('init');return;}
- enter(ORDER[i+1]);}
+ enter(O[i+1]);}
 function enter(st){const G=g();G.step=st;G.ck={};
  if(st==='pre-select'){G.cp=pve()?[2,0]:[2,2];log('Beide starten mit 2CP');}
  if(st==='init'){G.init=null;G.rollWin=null;}
@@ -442,7 +453,7 @@ function actAP(){const a=g().act;return a?sum(a.acts.map(x=>x[1])):0;}
 function actList(){const kz=KZ[S.cfg.kz];return BASEACT.concat(kz.act);}
 
 /* ================= RENDER: HEADER & SCORE ================= */
-const PHN={'pre-setup':'Vorbereitung','pre-select':'Vorbereitung','pre-deploy':'Vorbereitung',init:'Strategy Phase',ready:'Strategy Phase',gambit:'Strategy Phase',fire:'Firefight Phase',endtp:'Ende des Turning Point',end:'Schlachtende'};
+const PHN={'pre-scout':'Vorbereitung','pre-setup':'Vorbereitung','pre-select':'Vorbereitung','pre-deploy':'Vorbereitung',init:'Strategy Phase',ready:'Strategy Phase',gambit:'Strategy Phase',fire:'Firefight Phase',endtp:'Ende des Turning Point',end:'Schlachtende'};
 function renderTop(){const G=g();
  $('tps').innerHTML=[1,2,3,4].map(i=>`<i class="${G&&G.step!=='pre-setup'&&G.step!=='pre-select'&&G.step!=='pre-deploy'?(i<G.tp||G.over?'done':i==G.tp?'on':''):''}"></i>`).join('');
  $('phase').textContent=!G||S.view==='setup'?'Aufstellung':(G.over?'Schlachtende':(G.step.startsWith('pre')?'Vorbereitung':'TP '+G.tp+' · '+PHN[G.step]));
@@ -465,13 +476,13 @@ function cardsHtml(s){const c=g().cards[s];const keys=Object.keys(c);if(!keys.le
 /* ================= RENDER: STEP ================= */
 function ck(items){const G=g();return `<ol class="ck">${items.map((t,i)=>`<li data-a="ck" data-i="${i}" class="${G.ck[i]?'on':''}">${t}</li>`).join('')}</ol>`;}
 function sideBtns(act,cur,label){return `<div class="seg" role="group">${[0,1].map(s=>`<button data-a="${act}" data-s="${s}" class="${cur===s?'on':''}">${esc(pname(s))}</button>`).join('')}</div>`;}
-const NEXTTXT={'pre-setup':['Operatoren wählen','Verdeckte Auswahl, Ausrüstung, Tac Op'],'pre-select':['Aufstellen','Ausrüstung platzieren, Operatoren in der Drop Zone aufstellen'],'pre-deploy':['TP 1 · Initiative','Roll-off um die Initiative'],init:['Ready','CP erhalten, alle Operatoren bereit'],ready:['Gambits','Strategic Ploys abwechselnd einsetzen'],gambit:['Firefight','Abwechselnd Operatoren aktivieren'],fire:['Ende des TP','VP werten'],endtp:['Nächster Turning Point','Wieder Strategy Phase'],end:['','']};
+const NEXTTXT={'pre-setup':['Operatoren wählen','Verdeckte Auswahl, Ausrüstung, Tac Op'],'pre-select':['Aufstellen','Ausrüstung platzieren, Operatoren in der Drop Zone aufstellen'],'pre-deploy':['TP 1 · Initiative','Roll-off um die Initiative'],'pre-scout':['TP 1 · Initiative','Gemäss Scouting-Ergebnis'],init:['Ready','CP erhalten, alle Operatoren bereit'],ready:['Gambits','Strategic Ploys abwechselnd einsetzen'],gambit:['Firefight','Abwechselnd Operatoren aktivieren'],fire:['Ende des TP','VP werten'],endtp:['Nächster Turning Point','Wieder Strategy Phase'],end:['','']};
 
 function renderStep(){const G=g(),P=PK(),C=S.cfg;const el=$('step');let ph=PHN[G.step],h='',b='',extra='';
  const ini=G.init;
  switch(G.step){
  case 'pre-setup':h='Schlachtfeld aufbauen';
-  b=`<p>Baut die Killzone <b>${esc(KZ[C.kz].n)}</b> nach einer Karte aus dem Missionspaket auf und legt die Ziel-Marker für die Crit Op aus.</p>`+
+  b=`<p>Baut die Killzone <b>${esc(KZ[C.kz].n)}</b> auf. Layout: <b>${esc(layName(C.layout))}</b>${C.layout&&LAYS[C.layout]?' (im Killzone-Tab als 3D-Modell)':''}. Legt die Ziel-Marker für die Crit Op aus.</p>`+
   (pve()?ck(['Killzone und Gelände nach der Missionskarte aufbauen','Mission: '+esc(MISSIONS[C.mission][0])+' – Ziel-Marker platzieren','Spieler-Drop-Zone und NPO-Drop-Zone festlegen']):
    ck(['Killzone-Gelände nach einer der 6 '+esc(P.n)+'-Karten aufbauen','Crit Op gemeinsam festlegen: <b>'+esc(C.crit||'noch offen')+'</b>, Ziel-Marker auf den Boden legen','Roll-off: Gewinner hat die Initiative und wählt seine Drop Zone'])+
    (P.cards?`<div class="box"><h3>Wer hat den Roll-off gewonnen?</h3>${sideBtns('setupwin',G.setupWin)}<p class="hint">Der andere Spieler erhält die Initiativkarte „Re-roll“.</p></div>`:''));
@@ -479,14 +490,16 @@ function renderStep(){const G=g(),P=PK(),C=S.cfg;const el=$('step');let ph=PHN[G
  case 'pre-select':h='Operatoren & Ausrüstung';
   b=`<p>Beide Spieler starten mit <b>2CP</b> (schon eingetragen).</p>`+ck(pve()?['Operatoren eures Kill Teams wählen (bei Koop aufteilen)','Bis zu 4 Ausrüstungsoptionen wählen (CP und Ausrüstung werden nicht verdoppelt)','NPO-Datenkarten bereitlegen (Wunden-Obergrenze '+MISSIONS[C.mission][1]+')']:['Operatoren verdeckt wählen, dann gleichzeitig aufdecken','Verdeckt bis zu 4 Ausrüstungsoptionen wählen, jede nur einmal','Verdeckt eine Tac Op aus einem Archetyp eures Teams wählen']);
   break;
+ case 'pre-scout':h='Scouting';
+  b=`<p>Beide wählen verdeckt eine Scouting-Option und decken gleichzeitig auf. Zeitpunkt der Effekte und die Initiative in TP1 legen die Scouting-Karten fest.</p><ul><li><b>Equip:</b> eine fünfte Ausrüstungsoption.</li><li><b>Ploy:</b> in TP1 einen Strategy Ploy für 0CP.</li><li><b>Reposition:</b> freie Reposition für einen Operator, der ganz innerhalb 3" der eigenen Drop Zone bleibt.</li></ul>`+ck(['Verdeckt wählen und gleichzeitig aufdecken','Effekte abhandeln','Initiative für TP1 notieren']);break;
  case 'pre-deploy':h='Aufstellen';
   b=`<p>Abwechselnd, beginnend mit dem Spieler mit Initiative.</p>`+ck(pve()?['Ausrüstung im eigenen Gebiet platzieren','Eure Operatoren in der Drop Zone aufstellen, alle mit Conceal-Order','NPOs mit Conceal-Order ganz in der NPO-Drop-Zone, verteilt und in Deckung']:['Pre-Battle-Ausrüstung abwechselnd Stück für Stück platzieren','Abwechselnd je ein Drittel des Teams (aufgerundet: '+Math.ceil(G.start[0]/3)+' bzw. '+Math.ceil(G.start[1]/3)+') ganz in der eigenen Drop Zone aufstellen','Alle Operatoren starten mit Conceal-Order']);
   break;
  case 'init':h='Initiative';
   b=pve()?`<p>Beide Seiten würfeln einen W6. Gewinnen die NPOs, nehmen sie immer die Initiative.</p>`:
-   `<p>${G.tp===1?'Roll-off um die Initiative.':'Roll-off um die Initiative. Bei Gleichstand gewinnt, wer im letzten TP nicht die Initiative hatte.'} Der Gewinner entscheidet, wer sie nimmt. Initiativkarten dürfen den Wurf verändern.</p>`;
-  b+=`<div class="box"><h3>${pve()?'Wer hat die Initiative?':'Wer hat den Roll-off gewonnen?'}</h3>${sideBtns('rollwin',G.rollWin)}</div>`;
-  if(G.rollWin!=null&&!pve())b+=`<div class="box"><h3>Wer nimmt die Initiative?</h3>${sideBtns('setinit',G.init)}${P.cards&&G.tp<4?`<p class="hint">${esc(pname(1-G.rollWin))} erhält die Karte ±${G.tp} für spätere Roll-offs.</p>`:''}</div>`;
+   `<p>${G.tp===1&&P.scout?'TP1: Die Initiative ergibt sich aus dem Scouting. Wähle unten, wer sie hat.':G.tp===1?'Roll-off um die Initiative.':'Roll-off um die Initiative. Bei Gleichstand gewinnt, wer im letzten TP nicht die Initiative hatte.'}${G.tp===1&&P.scout?'':' Der Gewinner entscheidet, wer sie nimmt.'}${P.cards?' Initiativkarten dürfen den Wurf verändern.':''}</p>`;
+  b+=`<div class="box"><h3>${pve()||(G.tp===1&&P.scout)?'Wer hat die Initiative?':'Wer hat den Roll-off gewonnen?'}</h3>${sideBtns('rollwin',G.rollWin)}</div>`;
+  if(G.rollWin!=null&&!pve()&&!(G.tp===1&&P.scout))b+=`<div class="box"><h3>Wer nimmt die Initiative?</h3>${sideBtns('setinit',G.init)}${P.cards&&G.tp<4?`<p class="hint">${esc(pname(1-G.rollWin))} erhält die Karte ±${G.tp} für spätere Roll-offs.</p>`:''}</div>`;
   b+=`<p class="hint">Mit Initiative aktiviert man zuerst und legt die Reihenfolge gleichzeitiger Regeln fest.</p>`;
   break;
  case 'ready':h='Ready';
@@ -506,7 +519,7 @@ function renderStep(){const G=g(),P=PK(),C=S.cfg;const el=$('step');let ph=PHN[G
   break;
  case 'end':h='Schlachtende';ph='Ergebnis';b=endHtml();break;
  }
- const why=canAdvance();const nx=G.step==='endtp'&&G.tp>=4?['Schlachtende','Primary Ops aufdecken, Ergebnis']:G.step==='endtp'?['TP '+(G.tp+1)+' · Initiative','Neuer Turning Point']:NEXTTXT[G.step];
+ const why=canAdvance();const nx=G.step==='endtp'&&G.tp>=4?['Schlachtende','Primary Ops aufdecken, Ergebnis']:G.step==='endtp'?['TP '+(G.tp+1)+' · Initiative','Neuer Turning Point']:G.step==='pre-deploy'&&P.scout?['Scouting','Equip, Ploy oder Reposition verdeckt wählen']:NEXTTXT[G.step];
  el.style.setProperty('--c',G.step==='fire'&&curSide()!=null?col(curSide()):'var(--red)');
  el.innerHTML=`<div class="ph">${esc(ph)}${G.step.startsWith('pre')||G.over?'':' · TP '+G.tp}</div><h2>${esc(h)}</h2><div class="txt">${b}</div>${extra}
  ${G.step==='end'?'':`<div class="nav"><div class="nx">${why?`<span>${esc(why)}</span>`:`Als Nächstes: <b>${esc(nx[0])}</b> · ${esc(nx[1])}`}</div><button class="pri" data-a="next" ${why?'disabled':''}>Weiter →</button></div>`}
@@ -639,13 +652,20 @@ function npoBox(){const C=S.cfg;const tot=sum(C.npo.map(n=>NPOC[n.card][4]));con
  <div class="ros">${C.npo.map((n,j)=>`<div class="r p"><input data-f="nn" data-j="${j}" value="${esc(n.name)}" placeholder="${esc(NPOC[n.card][0])}" aria-label="Name"><span class="sm mut" style="align-self:center">${esc(NPOC[n.card][0])}</span><span class="sm" style="align-self:center">${NPOC[n.card][4]} W</span><button data-a="ndel" data-j="${j}" aria-label="Entfernen">✕</button></div>`).join('')}</div>
  <div class="acts">${Object.entries(NPOC).map(([k,c])=>`<button data-a="nadd" data-k="${k}">+ ${esc(c[0])}<i>${c[4]}W</i></button>`).join('')}</div>
  <p class="hint">Die Gesamtwunden aller NPOs dürfen die Obergrenze der Mission nicht überschreiten. Brawler stürmen in den Nahkampf, Marksmen schießen aus der Deckung.</p></div>`;}
+function layoutSel(){const C=S.cfg;const pk=C.mode==='pvp'?C.pack:'';const sl=laySlots(C.kz).filter(x=>x[2]===pk||x[2]==='eigen'||(C.layout===x[0]));
+ return `<label class="f">Layout<select data-f="layout"><option value="">Beispiel-Aufbau</option>${sl.map(x=>`<option value="${x[0]}" ${C.layout===x[0]?'selected':''}>${esc(x[1])}${LAYS[x[0]]?' ✓ nachgebaut':''}</option>`).join('')}</select></label>`;}
+function layoutNote(){const C=S.cfg;const pk=C.mode==='pvp'?C.pack:'';const n=LAYMAP[pk]&&LAYMAP[pk][C.kz]||0;
+ let h=n?`<p class="hint">${esc(PACKS[pk].n)} enthält ${n} Karten für ${esc(KZ[C.kz].n)}.`:`<p class="hint">${pk&&LAYMAP[pk]?esc(PACKS[pk].n)+' enthält keine Karten für '+esc(KZ[C.kz].n)+'.':'Dieses Paket hat keine Approved-Ops-Karten.'}`;
+ if(C.layout&&!LAYS[C.layout])h+=C.kz==='volkus'?' Die gewählte Karte ist noch nicht nachgebaut: Im Killzone-Tab „Layout bearbeiten“ wählen und sie einmal nach deiner Karte aufstellen.':' Für diese Killzone gibt es noch kein 3D-Modell, die Auswahl wird nur für den Ablauf notiert.';
+ return h+'</p>';}
+function toast(m){const el=$('toast');if(!el)return;el.textContent=m;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,3500);}
 function renderSetup(){const C=S.cfg,P=PK();
  $('setup').innerHTML=`<div class="sec"><h2>Aufstellung</h2><p class="mut">Spielmodus, Missionspaket, Killzone und Teams festlegen. Danach führt dich der Tracker durch jeden Schritt.</p>
  <div class="fg"><label class="f">Spielmodus<select data-f="mode"><option value="pvp" ${C.mode==='pvp'?'selected':''}>Spieler gegen Spieler</option><option value="pve" ${C.mode==='pve'?'selected':''}>Koop/Solo gegen NPOs</option></select></label>
- ${C.mode==='pvp'?`<label class="f">Missionspaket<select data-f="pack">${['ao26','ao25','prelim'].map(k=>`<option value="${k}" ${C.pack===k?'selected':''}>${PACKS[k].n}</option>`).join('')}</select></label>
+ ${C.mode==='pvp'?`<label class="f">Missionspaket<select data-f="pack">${['ao26','ao25','ao24','prelim'].map(k=>`<option value="${k}" ${C.pack===k?'selected':''}>${PACKS[k].n}</option>`).join('')}</select></label>
  <label class="f">Crit Op<select data-f="crit"><option value="">Später festlegen</option>${P.crit.map(c=>`<option ${C.crit===c[0]?'selected':''}>${esc(c[0])}</option>`).join('')}</select></label>`:''}
- <label class="f">Killzone<select data-f="kz">${Object.entries(KZ).map(([k,z])=>`<option value="${k}" ${C.kz===k?'selected':''}>${z.n}${k==='volkus'?' (3D)':''}</option>`).join('')}</select></label></div>
- ${C.mode==='pvp'&&C.crit?`<p class="hint"><b>${esc(C.crit)}:</b> ${esc((P.crit.find(c=>c[0]===C.crit)||['',''])[1])}</p>`:''}${P.note&&C.mode==='pvp'?`<p class="hint">${esc(P.note)}</p>`:''}
+ <label class="f">Killzone<select data-f="kz">${Object.entries(KZ).map(([k,z])=>`<option value="${k}" ${C.kz===k?'selected':''}>${z.n}${k==='volkus'?' (3D)':''}</option>`).join('')}</select></label>${layoutSel()}</div>${layoutNote()}
+ ${C.mode==='pvp'&&C.crit?`<p class="hint"><b>${esc(C.crit)}:</b> ${esc((P.crit.find(c=>c[0]===C.crit)||['',''])[1])}</p>`:''}${P.scout&&C.mode==='pvp'?'<p class="hint">Approved Ops 2024 nutzt noch den Scouting-Schritt und keine Initiativkarten.</p>':''}
  <p class="sm">${lnk(P.url,P.n+' auf Wahapedia')} · ${lnk(KZ[C.kz].url,'Killzone '+KZ[C.kz].n)}</p></div>
  <div class="sec"><h2 style="color:var(--p0)">${pve()?'Euer Kill Team':'Spieler 1'}</h2>${playerBox(0)}</div>
  <div class="sec"><h2 style="color:${col(1)}">${pve()?'Gegner: NPOs':'Spieler 2'}</h2>${pve()?npoBox():playerBox(1)}</div>
@@ -666,7 +686,7 @@ function renderTab(){document.querySelectorAll('.tabs button').forEach(b=>b.clas
 /* ================= EVENTS ================= */
 document.addEventListener('click',e=>{
  const tb=e.target.closest('[data-tab]');if(tb){S.tab=tb.dataset.tab;renderTab();save();return;}
- const kb=e.target.closest('[data-kz]');if(kb){K.cmd(kb.dataset.kz);return;}
+ const kb=e.target.closest('[data-kz]');if(kb){K.cmd(kb.dataset.kz,kb);return;}
  const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,s=+t.dataset.s,G=g(),C=S.cfg;
  if(a.startsWith('d-')){if(onDiceClick(a,t))render();return;}
  const op=()=>G.ops[s].find(x=>x.id==t.dataset.id);
@@ -731,8 +751,9 @@ document.addEventListener('input',e=>{const t=e.target,f=t.dataset.f;if(t.datase
  case 'nn':C.npo[j].name=v;break;default:return;}
  save();setWhy();if(f==='name'){renderTop();}});
 document.addEventListener('change',e=>{const t=e.target,f=t.dataset.f;if(t.dataset.df){onDiceField(t);render();return;}if(!f)return;const C=S.cfg,i=+t.dataset.i,j=+t.dataset.j,v=t.value;
- switch(f){case 'mode':C.mode=v;break;case 'pack':C.pack=v;C.crit='';C.p.forEach(p=>{p.tac='';});break;case 'crit':C.crit=v;break;
- case 'kz':C.kz=v;K.build(true);break;case 'mission':C.mission=v;break;
+ switch(f){case 'mode':C.mode=v;break;case 'pack':C.pack=v;C.crit='';C.layout='';C.p.forEach(p=>{p.tac='';});break;case 'crit':C.crit=v;break;
+ case 'kz':C.kz=v;C.layout='';K.build(true);break;
+ case 'layout':C.layout=v;K.build(true);break;case 'mission':C.mission=v;break;
  case 'team':setTeam(i,v);break;
  case 'tac':C.p[i].tac=v;break;case 'pt':C.p[i].ploys[j].t=v;saveLib(i);break;
  case 'eq':C.p[i].equip[t.dataset.k]=t.checked;break;default:return;}
@@ -964,10 +985,26 @@ function optHtml(w){const O=dOpt(w),shoot=D().mode==='shoot';const it=[inPlay('p
  return `<div class="row" style="margin-top:6px">${it.map(([k,l])=>`<label class="ckl"><input type="checkbox" data-df="opt.${w}.${k}" ${O[k]?'checked':''}> ${l}</label>`).join('')}</div>`;}
 function xRules(w){return w.x&&w.x.length?`<ul class="sm rl">${w.x.map(x=>{const k=x.split(' ')[0];const r=/^Range/.test(x)?'Nur Ziele bis '+x.slice(6)+'.':XR[k]||'Teamregel, siehe Teamseite.';return `<li><b>${esc(x)}:</b> ${esc(r)}</li>`}).join('')}</ul>`:'';}
 
+/* ================= LAYOUTS ================= */
+const LAYMAP={ao24:{volkus:6,gallowdark:6,bheta:6,generic:6},ao25:{volkus:6,bheta:6,tombworld:6,gallowdark:6,generic:6,octarius:6},ao26:{armageddon:6,volkus:6,tombworld:6}};
+const PKS={ao24:'AO 2024',ao25:'AO 2025',ao26:'AO 2026'};
+function laySlots(kz){const r=[];Object.keys(LAYMAP).forEach(p=>{const n=LAYMAP[p][kz]||0;for(let i=1;i<=n;i++)r.push([p+'-'+kz+'-'+i,PKS[p]+' · Karte '+i,p]);});for(let i=1;i<=3;i++)r.push(['eigen-'+kz+'-'+i,'Eigenes Layout '+i,'eigen']);return r;}
+function layName(id){if(!id)return 'Beispiel-Aufbau';const kz=id.split('-')[1];const s=laySlots(kz).find(x=>x[0]===id);return s?s[1]:id;}
+let LAYS={},DBL=null;
+const DEFLAY={p:[{id:'sa',t:'stronghold',x:9.5,y:15.5,r:0},{id:'sb',t:'strongholdB',x:20.5,y:6.5,r:180},{id:'l1',t:'large',x:20,y:16,r:0},{id:'l2',t:'large',x:10,y:6,r:180},{id:'s1',t:'small',x:6.5,y:8.5,r:0},{id:'s2',t:'small',x:23.5,y:13.5,r:180},{id:'h1',t:'heavy',x:14,y:15,r:0},{id:'h2',t:'heavy',x:16,y:7,r:180},{id:'r1',t:'light',x:15,y:11,r:0},{id:'r2',t:'light',x:6,y:18,r:0},{id:'r3',t:'light',x:24,y:4,r:180}],dz:{ax:'x',d:4,sw:false},mk:[{x:15,y:3.5},{x:15,y:18.5},{x:10.5,y:11},{x:19.5,y:11}]};
+const clone=o=>JSON.parse(JSON.stringify(o));
+function curLay(){const id=S.cfg.layout;return id&&LAYS[id]?LAYS[id]:DEFLAY;}
+async function initLayDB(){
+ try{const u=window.claude&&window.claude.use;if(!u)return;const db=await u('db');if(!db)return;DBL=db;
+  db.collection('layouts').onSnapshot(snap=>{let ch=false;(snap.docs||[]).forEach(d=>{try{const v=d.data();const id=v&&v.id||d.id;if(v&&v.json&&id){LAYS[id]=JSON.parse(v.json);ch=true;}}catch(e){}});
+   if(ch){ls.set('kt-layouts-v1',LAYS);K.build(true);K.info();const ae=document.activeElement;if(S.view==='setup'&&!(ae&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName)))renderSetup();}},()=>{});
+ }catch(e){}}
+async function saveLay(id,lay){LAYS[id]=clone(lay);ls.set('kt-layouts-v1',LAYS);if(!DBL)return 'local';try{await DBL.doc('layouts/'+id).set({id,json:JSON.stringify(lay),updated:Date.now()});return 'db';}catch(e){return 'local';}}
+
 /* ================= 3D KILLZONE (canvas, no library) ================= */
 const K=(()=>{
  const cv=$('kz'),cx=cv.getContext('2d');
- let dims=true,meas=false,mA=null,mB=null,W=600,H=420,dpr=1,yaw=-0.5,pitch=0.72,dist=40,tYaw=yaw,tPitch=pitch,tDist=dist,spin=!matchMedia('(prefers-reduced-motion: reduce)').matches,lbl=true,mk=true,sel=null,pieces=[],faces=[],dirty=true,last=0,idle=0,builtFor='';
+ let dims=true,meas=false,mA=null,mB=null,ED=null,dragE=null,W=600,H=420,dpr=1,yaw=-0.5,pitch=0.72,dist=40,tYaw=yaw,tPitch=pitch,tDist=dist,spin=!matchMedia('(prefers-reduced-motion: reduce)').matches,lbl=true,mk=true,sel=null,pieces=[],faces=[],dirty=true,last=0,idle=0;
  const T=[15,11,0];
  const MAT={stone:[138,132,116],dark:[95,90,79],slab:[168,160,140],rust:[132,78,52],rub:[110,104,90],lrub:[124,118,98],door:[70,58,46],fire:[150,110,70]};
  const DESC={
@@ -975,34 +1012,33 @@ const K=(()=>{
   strongholdB:['Stronghold B',['Wie Stronghold A, zusätzlich eine höchste Ebene','Auf der höchsten Ebene darf nur ein befreundeter Operator stehen, und nur auf einer Seite']],
   large:['Große Ruine',['Obere Ebene: Ceiling und Vantage, für Sichtlinien so hoch wie die erste Ebene eines Strongholds','Brüstung oben: Light','Tür: Accessible und Heavy','Intakte Fenster: Barred und Heavy','Alles andere: Heavy']],
   small:['Kleine Ruine',['Heavy']],heavy:['Heavy Rubble',['Heavy']],light:['Light Rubble',['Light']]};
- function box(x0,y0,z0,x1,y1,z1,m){return [Math.min(x0,x1),Math.min(y0,y1),z0,Math.max(x0,x1),Math.max(y0,y1),z1,m];}
- function piece(type,id,cx0,cy0,rot,parts){const r=rot?-1:1;const bx=parts.map(p=>box(cx0+r*p[0],cy0+r*p[1],p[2],cx0+r*p[3],cy0+r*p[4],p[5],p[6]));return{type,id,cx:cx0,cy:cy0,boxes:bx,top:Math.max(...parts.map(p=>p[5])),bb:[Math.min(...bx.map(b=>b[0])),Math.min(...bx.map(b=>b[1])),Math.max(...bx.map(b=>b[3])),Math.max(...bx.map(b=>b[4]))]};}
  const t=.35;
  const SH=(B)=>{const a=[[-3,-2.5,0,3,-2.5+t,2.2,'stone'],[-3,2.5-t,0,3,2.5,2.2,'stone'],[-3,-2.5,0,-3+t,2.5,2.2,'stone'],[3-t,-2.5,0,3,-0.6,2.2,'stone'],[3-t,0.6,0,3,2.5,2.2,'stone'],[2.6,-0.6,1.9,3,0.6,2.2,'door'],
    [-3,-2.5,2.2,3,2.5,2.45,'slab'],[-3,2.5-t,2.45,3,2.5,3.1,'dark'],[-3,-2.5,2.45,-3+t,2.5,3.1,'dark'],[-2.6,-2.5+t,0.95,2.6,-1.7,1.15,'fire']];
   if(B)a.push([-2.6,-0.4,2.45,0.4,2.1,4.3,'stone'],[-2.6,-0.4,4.3,0.4,2.1,4.55,'slab']);return a;};
- const LR=[[-2.5,1.8,0,2.5,2.2,4.6,'stone'],[-2.5,-2,0,-2.1,2.2,4.6,'stone'],[-2.5,0,2.6,1,2.2,2.85,'slab'],[1,0,2.6,1.15,2.2,3.3,'rust'],[-2.5,-2,0,-0.5,-1.7,1.6,'dark'],[-0.4,1.8,0,0.6,2.2,0.01,'door']];
- const SR=[[-2,1.2,0,2,1.55,2.5,'stone'],[-2,-1.5,0,-1.65,1.55,2.5,'stone'],[0.6,1.2,2.5,2,1.55,2.5,'stone']];
- const HR=[[-1.5,-0.8,0,0,0.8,1.5,'rub'],[0,-0.6,0,1.2,0.7,1.1,'rub'],[-0.6,0.2,1.5,0.5,0.8,1.9,'dark']];
- const LRB=[[-1.2,-0.6,0,0.2,0.6,0.55,'lrub'],[0.2,-0.4,0,1.2,0.5,0.4,'lrub']];
- function layout(){return [
-  piece('stronghold','sa',9.5,15.5,0,SH(false)),piece('strongholdB','sb',20.5,6.5,1,SH(true)),
-  piece('large','l1',20,16,0,LR),piece('large','l2',10,6,1,LR),
-  piece('small','s1',6.5,8.5,0,SR),piece('small','s2',23.5,13.5,1,SR),
-  piece('heavy','h1',14,15,0,HR),piece('heavy','h2',16,7,1,HR),
-  piece('light','r1',15,11,0,LRB),piece('light','r2',6,18,0,LRB),piece('light','r3',24,4,1,LRB)];}
- const MARKERS=[[15,3.5],[15,18.5],[10.5,11],[19.5,11]];
- function build(force){if(S.cfg.kz!=='volkus'){pieces=[];dirty=true;builtFor=S.cfg.kz;return;}if(builtFor==='volkus'&&!force&&pieces.length)return;builtFor='volkus';pieces=layout();dirty=true;}
+ const GEO={stronghold:SH(false),strongholdB:SH(true),
+  large:[[-2.5,1.8,0,2.5,2.2,4.6,'stone'],[-2.5,-2,0,-2.1,2.2,4.6,'stone'],[-2.5,0,2.6,1,2.2,2.85,'slab'],[1,0,2.6,1.15,2.2,3.3,'rust'],[-2.5,-2,0,-0.5,-1.7,1.6,'dark'],[-0.4,1.8,0,0.6,2.2,0.01,'door']],
+  small:[[-2,1.2,0,2,1.55,2.5,'stone'],[-2,-1.5,0,-1.65,1.55,2.5,'stone']],
+  heavy:[[-1.5,-0.8,0,0,0.8,1.5,'rub'],[0,-0.6,0,1.2,0.7,1.1,'rub'],[-0.6,0.2,1.5,0.5,0.8,1.9,'dark']],
+  light:[[-1.2,-0.6,0,0.2,0.6,0.55,'lrub'],[0.2,-0.4,0,1.2,0.5,0.4,'lrub']]};
+ function inst(q){const g=GEO[q.t];const a=(q.r||0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a);const R=(x,y)=>[q.x+x*c-y*s,q.y+x*s+y*c];
+  const boxes=g.map(b=>{const[x0,y0,z0,x1,y1,z1,m]=b;return{C:[R(x0,y0),R(x1,y0),R(x1,y1),R(x0,y1)],z0,z1,m,c,s};});
+  const all=boxes.flatMap(b=>b.C);return{id:q.id,type:q.t,cx:q.x,cy:q.y,r:q.r||0,boxes,top:Math.max(...g.map(b=>b[5])),bb:[Math.min(...all.map(p=>p[0])),Math.min(...all.map(p=>p[1])),Math.max(...all.map(p=>p[0])),Math.max(...all.map(p=>p[1]))]};}
+ const lay=()=>ED?ED.lay:curLay();
+ function build(){pieces=S.cfg.kz==='volkus'?lay().p.filter(q=>!q.h&&GEO[q.t]).map(inst):[];dirty=true;}
  function cam(){const cp=Math.cos(pitch);const e=[T[0]+dist*cp*Math.sin(yaw),T[1]-dist*cp*Math.cos(yaw),T[2]+dist*Math.sin(pitch)];
   const f=norm(sub(T,e));const r=norm(cross(f,[0,0,1]));const u=cross(r,f);return{e,f,r,u};}
  const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],norm=a=>{const l=Math.hypot(...a)||1;return[a[0]/l,a[1]/l,a[2]/l];};
- let C0;
+ let C0=cam();
  const FOC=()=>Math.min(W,H*1.45)*1.05;
  function floorAt(sx,sy){C0=cam();const F=FOC(),a=(sx-W/2)/F,b=-(sy-H/2)/F;const dr=[0,1,2].map(i=>C0.f[i]+C0.r[i]*a+C0.u[i]*b);if(dr[2]>=0)return null;const t=-C0.e[2]/dr[2];return[C0.e[0]+t*dr[0],C0.e[1]+t*dr[1]];}
+ function proj(p){const d=sub(p,C0.e);const z=dot(d,C0.f);const F=FOC();return[W/2+dot(d,C0.r)*F/z,H/2-dot(d,C0.u)*F/z,z];}
  function seg(a,b,c,w,dash){const A=proj(a),B=proj(b);cx.strokeStyle=c;cx.lineWidth=w||1.5;cx.setLineDash(dash||[]);cx.beginPath();cx.moveTo(A[0],A[1]);cx.lineTo(B[0],B[1]);cx.stroke();cx.setLineDash([]);}
  function tag(p,s,c,bg){const q=proj(p);cx.font='600 12px Barlow,sans-serif';cx.textAlign='center';const w=cx.measureText(s).width+8;cx.fillStyle=bg||'rgba(18,20,17,.82)';cx.fillRect(q[0]-w/2,q[1]-9,w,17);cx.fillStyle=c||'#ece6d6';cx.fillText(s,q[0],q[1]+4);}
  function ring(x,y,r,c,w,dash){const P=[];for(let k=0;k<=40;k++){const an=k/40*Math.PI*2;P.push(proj([x+Math.cos(an)*r,y+Math.sin(an)*r,0.04]));}cx.strokeStyle=c;cx.lineWidth=w||1;cx.setLineDash(dash||[]);cx.beginPath();P.forEach((q,i)=>i?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1]));cx.stroke();cx.setLineDash([]);}
  const f1=v=>(Math.round(v*10)/10).toFixed(1).replace('.0','')+'"';
+ const cline=()=>(lay().dz||{}).ax==='y'?'y':'x';
+ function clDist(bb){const[x0,y0,x1,y1]=bb;return cline()==='x'?(x1<15?15-x1:x0>15?x0-15:0):(y1<11?11-y1:y0>11?y0-11:0);}
  function overlay(){
   if(dims){for(let x=0;x<=30;x+=6){seg([x,0,0],[x,-0.6,0],'#d9d3c0');tag([x,-1.2,0],x+'"');}for(const y of [6,12,18,22]){seg([0,y,0],[-0.6,y,0],'#d9d3c0');tag([-1.4,y,0],y+'"');}tag([15,-2.4,0],'30" · Kante A','#ece6d6');tag([15,23.2,0],'Kante B');}
   const p=pieces.find(x=>x.id===sel);if(p&&dims){const[x0,y0,x1,y1]=p.bb,hc='#ff8f86';seg([x0,y0-0.6,0.05],[x1,y0-0.6,0.05],hc,2);seg([x0,y0-0.9,0.05],[x0,y0-0.3,0.05],hc,2);seg([x1,y0-0.9,0.05],[x1,y0-0.3,0.05],hc,2);tag([(x0+x1)/2,y0-1.2,0.05],f1(x1-x0),'#fff','rgba(150,40,34,.9)');
@@ -1010,63 +1046,103 @@ const K=(()=>{
    seg([x1,y0,0],[x1,y0,p.top],hc,2);tag([x1,y0,p.top/2],'H '+f1(p.top),'#fff','rgba(150,40,34,.9)');
    const ex=x0<30-x1?[[0,(y0+y1)/2],[x0,(y0+y1)/2],x0]:[[x1,(y0+y1)/2],[30,(y0+y1)/2],30-x1];seg([ex[0][0],ex[0][1],0.05],[ex[1][0],ex[1][1],0.05],'#e9d77a',1.5,[5,4]);tag([(ex[0][0]+ex[1][0])/2,ex[0][1],0.05],f1(ex[2]),'#1a1c19','rgba(233,215,122,.95)');
    const ey=y0<22-y1?[[(x0+x1)/2,0],[(x0+x1)/2,y0],y0]:[[(x0+x1)/2,y1],[(x0+x1)/2,22],22-y1];seg([ey[0][0],ey[0][1],0.05],[ey[1][0],ey[1][1],0.05],'#e9d77a',1.5,[5,4]);tag([ey[0][0],(ey[0][1]+ey[1][1])/2,0.05],f1(ey[2]),'#1a1c19','rgba(233,215,122,.95)');}
+  if(ED){lay().mk.forEach((m,i)=>tag([m.x,m.y,0.9],'M'+(i+1),'#1a1c19','rgba(233,215,122,.95)'));if(p)tag([p.cx,p.cy,p.top+1.6],'X '+p.cx+' · Y '+p.cy+' · '+p.r+'°','#fff','rgba(30,110,140,.95)');}
   if(meas&&mA){[1,2,3,6].forEach(r=>ring(mA[0],mA[1],r,'rgba(65,169,201,.55)',1,[4,4]));[1,2,3,6].forEach(r=>tag([mA[0]+r,mA[1],0.05],r+'"','#cfeaf3','rgba(18,20,17,.7)'));ring(mA[0],mA[1],0.25,'#41a9c9',3);
    if(mB){ring(mB[0],mB[1],0.25,'#41a9c9',3);seg([mA[0],mA[1],0.06],[mB[0],mB[1],0.06],'#41a9c9',3);tag([(mA[0]+mB[0])/2,(mA[1]+mB[1])/2,0.06],f1(Math.hypot(mB[0]-mA[0],mB[1]-mA[1])),'#fff','rgba(30,110,140,.95)');}}}
- function proj(p){const d=sub(p,C0.e);const z=dot(d,C0.f);const F=FOC();return[W/2+dot(d,C0.r)*F/z,H/2-dot(d,C0.u)*F/z,z];}
- const L=norm([-0.45,-0.7,0.85]);
- function shade(m,n,hi){const c=MAT[m];const k=0.5+0.5*Math.max(0,dot(n,L));let r=c[0]*k,g=c[1]*k,b=c[2]*k;if(hi){r=r*0.6+224*0.4;g=g*0.6+72*0.4;b=b*0.6+62*0.4;}return `rgb(${r|0},${g|0},${b|0})`;}
- function boxFaces(b,pid,hi){const[x0,y0,z0,x1,y1,z1,m]=b;const v=(x,y,z)=>[x,y,z];
-  const F=[[[v(x0,y0,z1),v(x1,y0,z1),v(x1,y1,z1),v(x0,y1,z1)],[0,0,1]],[[v(x0,y0,z0),v(x1,y0,z0),v(x1,y0,z1),v(x0,y0,z1)],[0,-1,0]],[[v(x1,y1,z0),v(x0,y1,z0),v(x0,y1,z1),v(x1,y1,z1)],[0,1,0]],[[v(x0,y1,z0),v(x0,y0,z0),v(x0,y0,z1),v(x0,y1,z1)],[-1,0,0]],[[v(x1,y0,z0),v(x1,y1,z0),v(x1,y1,z1),v(x1,y0,z1)],[1,0,0]]];
-  F.forEach(([pts,n])=>{const c=[(x0+x1)/2+n[0]*(x1-x0)/2,(y0+y1)/2+n[1]*(y1-y0)/2,(z0+z1)/2+n[2]*(z1-z0)/2];if(dot(n,sub(C0.e,c))<=0)return;const P=pts.map(proj);if(P.some(p=>p[2]<=0.1))return;
-   faces.push({P,d:Math.hypot(...sub(c,C0.e)),col:shade(m,n,hi),pid});});}
+ const LV=norm([-0.45,-0.7,0.85]);
+ function shade(m,n,hi){const c=MAT[m];const k=0.5+0.5*Math.max(0,dot(n,LV));let r=c[0]*k,g=c[1]*k,b=c[2]*k;if(hi){r=r*0.6+224*0.4;g=g*0.6+72*0.4;b=b*0.6+62*0.4;}return `rgb(${r|0},${g|0},${b|0})`;}
+ function boxFaces(b,pid,hi){const{C,z0,z1,m,c,s}=b;const P3=(i,z)=>[C[i][0],C[i][1],z];const nr=(nx,ny)=>[nx*c-ny*s,nx*s+ny*c,0];
+  const list=[[[P3(0,z1),P3(1,z1),P3(2,z1),P3(3,z1)],[0,0,1]],[[P3(0,z0),P3(1,z0),P3(1,z1),P3(0,z1)],nr(0,-1)],[[P3(2,z0),P3(3,z0),P3(3,z1),P3(2,z1)],nr(0,1)],[[P3(3,z0),P3(0,z0),P3(0,z1),P3(3,z1)],nr(-1,0)],[[P3(1,z0),P3(2,z0),P3(2,z1),P3(1,z1)],nr(1,0)]];
+  list.forEach(([pts,n])=>{const ce=[0,1,2].map(i=>(pts[0][i]+pts[1][i]+pts[2][i]+pts[3][i])/4);if(dot(n,sub(C0.e,ce))<=0)return;const P=pts.map(proj);if(P.some(p=>p[2]<=0.1))return;faces.push({P,d:Math.hypot(...sub(ce,C0.e)),col:shade(m,n,hi),pid});});}
  function draw(){if(!cv.isConnected||$('p-kz').hidden)return;C0=cam();cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);
   if(S.cfg.kz!=='volkus'){cx.fillStyle='#d9d3c0';cx.font='600 22px "Barlow Condensed",sans-serif';cx.textAlign='center';cx.fillText('Killzone '+KZ[S.cfg.kz].n,W/2,H/2-10);cx.font='15px Barlow,sans-serif';cx.fillStyle='#a7a493';cx.fillText('3D-Modell bisher nur für Volkus. Regeln siehe unten.',W/2,H/2+18);$('kzleg').textContent='';return;}
-  // board
-  const bd=[[0,0,0],[30,0,0],[30,22,0],[0,22,0]].map(proj);poly(bd,'#4a4637','#2b281f');
-  const side=[[0,0,-0.5],[30,0,-0.5],[30,0,0],[0,0,0]];
-  // drop zones (example)
-  poly([[0,0,0.01],[4,0,0.01],[4,22,0.01],[0,22,0.01]].map(proj),'rgba(224,72,62,.28)');
-  poly([[26,0,0.01],[30,0,0.01],[30,22,0.01],[26,22,0.01]].map(proj),pve()?'rgba(156,194,91,.28)':'rgba(65,169,201,.28)');
-  // grid
-  cx.strokeStyle='rgba(255,255,255,.06)';cx.lineWidth=1;cx.beginPath();for(let x=2;x<30;x+=2){const a=proj([x,0,0]),b=proj([x,22,0]);cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1]);}for(let y=2;y<22;y+=2){const a=proj([0,y,0]),b=proj([30,y,0]);cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1]);}cx.stroke();
-  // centreline
-  cx.setLineDash([6,6]);cx.strokeStyle='rgba(236,230,214,.35)';cx.beginPath();let a=proj([15,0,0.02]),b=proj([15,22,0.02]);cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1]);cx.stroke();cx.setLineDash([]);
+  const L=lay(),dz=L.dz||{ax:'x',d:4},c0='rgba(224,72,62,.28)',c1=pve()?'rgba(156,194,91,.28)':'rgba(65,169,201,.28)',ca=dz.sw?c1:c0,cb=dz.sw?c0:c1,d=+dz.d||3;
+  poly([[0,0,0],[30,0,0],[30,22,0],[0,22,0]].map(proj),'#4a4637','#2b281f');
+  if(dz.ax==='y'){poly([[0,0,.01],[30,0,.01],[30,d,.01],[0,d,.01]].map(proj),ca);poly([[0,22-d,.01],[30,22-d,.01],[30,22,.01],[0,22,.01]].map(proj),cb);}
+  else{poly([[0,0,.01],[d,0,.01],[d,22,.01],[0,22,.01]].map(proj),ca);poly([[30-d,0,.01],[30,0,.01],[30,22,.01],[30-d,22,.01]].map(proj),cb);}
+  cx.strokeStyle='rgba(255,255,255,'+(ED?.14:.06)+')';cx.lineWidth=1;cx.beginPath();for(let x=2;x<30;x+=2){const a=proj([x,0,0]),b=proj([x,22,0]);cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1]);}for(let y=2;y<22;y+=2){const a=proj([0,y,0]),b=proj([30,y,0]);cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1]);}cx.stroke();
+  cx.setLineDash([6,6]);cx.strokeStyle='rgba(236,230,214,.35)';cx.beginPath();const ce=cline()==='x'?[[15,0],[15,22]]:[[0,11],[30,11]];let a=proj([ce[0][0],ce[0][1],0.02]),b=proj([ce[1][0],ce[1][1],0.02]);cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1]);cx.stroke();cx.setLineDash([]);
   faces=[];pieces.forEach(p=>p.boxes.forEach(bx=>boxFaces(bx,p.id,sel===p.id)));
-  if(mk)MARKERS.forEach(([x,y],i)=>{const r=0.6;const pts=[];for(let k=0;k<12;k++){const an=k/12*Math.PI*2;pts.push([x+Math.cos(an)*r,y+Math.sin(an)*r]);}
-   for(let k=0;k<12;k++){const p=pts[k],q=pts[(k+1)%12];const n=norm([(p[0]+q[0])/2-x,(p[1]+q[1])/2-y,0]);const c=[(p[0]+q[0])/2,(p[1]+q[1])/2,0.15];if(dot(n,sub(C0.e,c))<=0)continue;faces.push({P:[[p[0],p[1],0],[q[0],q[1],0],[q[0],q[1],0.3],[p[0],p[1],0.3]].map(proj),d:Math.hypot(...sub(c,C0.e)),col:`rgb(${(200*(0.6+0.4*Math.max(0,dot(n,L))))|0},${(180*(0.6+0.4*Math.max(0,dot(n,L))))|0},90)`,pid:'m'});}
+  if(mk||ED)L.mk.forEach(({x,y})=>{const r=0.6;const pts=[];for(let k=0;k<12;k++){const an=k/12*Math.PI*2;pts.push([x+Math.cos(an)*r,y+Math.sin(an)*r]);}
+   for(let k=0;k<12;k++){const p=pts[k],q=pts[(k+1)%12];const n=norm([(p[0]+q[0])/2-x,(p[1]+q[1])/2-y,0]);const c=[(p[0]+q[0])/2,(p[1]+q[1])/2,0.15];if(dot(n,sub(C0.e,c))<=0)continue;const sh=0.6+0.4*Math.max(0,dot(n,LV));faces.push({P:[[p[0],p[1],0],[q[0],q[1],0],[q[0],q[1],0.3],[p[0],p[1],0.3]].map(proj),d:Math.hypot(...sub(c,C0.e)),col:`rgb(${(200*sh)|0},${(180*sh)|0},90)`,pid:'m'});}
    faces.push({P:pts.map(p=>proj([p[0],p[1],0.3])),d:Math.hypot(...sub([x,y,0.3],C0.e))-0.01,col:'#e9d77a',pid:'m'});});
   faces.sort((p,q)=>q.d-p.d);
   faces.forEach(f=>poly(f.P,f.col,'rgba(20,18,14,.55)'));
-  if(lbl){cx.font='600 13px Barlow,sans-serif';cx.textAlign='center';pieces.forEach(p=>{if((p.type==='heavy'||p.type==='light')&&sel!==p.id)return;const q=proj([p.cx,p.cy,p.top+0.6]);const n=DESC[p.type][0];const w=cx.measureText(n).width+10;cx.fillStyle='rgba(18,20,17,.78)';cx.fillRect(q[0]-w/2,q[1]-15,w,19);cx.fillStyle=sel===p.id?'#ff8f86':'#ece6d6';cx.fillText(n,q[0],q[1]-1);});}
+  if(lbl){cx.font='600 13px Barlow,sans-serif';cx.textAlign='center';pieces.forEach(p=>{if((p.type==='heavy'||p.type==='light')&&sel!==p.id&&!ED)return;const q=proj([p.cx,p.cy,p.top+0.6]);const n=DESC[p.type][0];const w=cx.measureText(n).width+10;cx.fillStyle='rgba(18,20,17,.78)';cx.fillRect(q[0]-w/2,q[1]-15,w,19);cx.fillStyle=sel===p.id?'#ff8f86':'#ece6d6';cx.fillText(n,q[0],q[1]-1);});}
   overlay();
-  $('kzleg').textContent=(meas?'Messen: zwei Punkte auf dem Boden antippen · ':'')+'Beispiel-Aufbau · rot: Drop Zone '+pname(0)+' · '+(pve()?'grün: NPOs':'blau: '+pname(1))+(mk?' · gelb: Marker':'');}
+  $('kzleg').textContent=(ED?'Bearbeiten: '+layName(ED.id)+' · Gelände und Marker ziehen':meas?'Messen: zwei Punkte auf dem Boden antippen':layName(S.cfg.layout)+(S.cfg.layout&&!LAYS[S.cfg.layout]?' (noch nicht nachgebaut, Beispiel gezeigt)':''))+' · rot: '+pname(dz.sw?1:0)+' · '+(pve()?'grün':'blau')+': '+pname(dz.sw?0:1);}
  function poly(P,fill,stroke){cx.beginPath();cx.moveTo(P[0][0],P[0][1]);for(let i=1;i<P.length;i++)cx.lineTo(P[i][0],P[i][1]);cx.closePath();cx.fillStyle=fill;cx.fill();if(stroke){cx.strokeStyle=stroke;cx.lineWidth=1;cx.stroke();}}
  function inPoly(x,y,P){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){if(((P[i][1]>y)!==(P[j][1]>y))&&(x<(P[j][0]-P[i][0])*(y-P[i][1])/(P[j][1]-P[i][1])+P[i][0]))c=!c;}return c;}
  function pick(x,y){for(let i=faces.length-1;i>=0;i--){if(faces[i].pid!=='m'&&inPoly(x,y,faces[i].P))return faces[i].pid;}return null;}
  function resize(){const r=cv.getBoundingClientRect();if(!r.width)return;dpr=Math.min(2,window.devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;dirty=true;}
  function loop(ts){const dt=Math.min(50,ts-(last||ts));last=ts;idle+=dt;
-  if(spin&&!meas&&idle>2500&&!drag&&S.cfg.kz==='volkus'){tYaw+=dt*0.00012;}
+  if(spin&&!meas&&!ED&&idle>2500&&!drag&&S.cfg.kz==='volkus'){tYaw+=dt*0.00012;}
   const k=0.15;const dy=tYaw-yaw,dp=tPitch-pitch,dd=tDist-dist;if(Math.abs(dy)+Math.abs(dp)+Math.abs(dd)>1e-4){yaw+=dy*k;pitch+=dp*k;dist+=dd*k;dirty=true;}
   if(dirty){dirty=false;draw();}requestAnimationFrame(loop);}
- // pointer
+ const snap=v=>Math.round(v*4)/4,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  let drag=null,pts=new Map(),pinch=0;
- cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);drag={x:e.clientX,y:e.clientY,mv:0};idle=0;if(pts.size===2){const[a,b]=[...pts.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1]);}});
+ const rel=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top];};
+ cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);drag={x:e.clientX,y:e.clientY,mv:0};idle=0;dragE=null;
+  if(pts.size===2){const[a,b]=[...pts.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1]);return;}
+  if(ED&&S.cfg.kz==='volkus'){const[sx,sy]=rel(e);C0=cam();const mi=ED.lay.mk.findIndex(m=>{const q=proj([m.x,m.y,0.3]);return Math.hypot(q[0]-sx,q[1]-sy)<16;});
+   if(mi>=0){dragE={m:mi};return;}const id=pick(sx,sy);if(id){const f=floorAt(sx,sy);const q=ED.lay.p.find(p=>p.id===id);if(f&&q){dragE={p:id,off:[f[0]-q.x,f[1]-q.y]};sel=id;dirty=true;}}}});
  cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);idle=0;
-  if(pts.size===2){const[a,b]=[...pts.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch){tDist=Math.max(18,Math.min(70,tDist*pinch/d));}pinch=d;if(drag)drag.mv=99;return;}
-  if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.mv+=Math.abs(dx)+Math.abs(dy);drag.x=e.clientX;drag.y=e.clientY;tYaw-=dx*0.008;tPitch=Math.max(0.18,Math.min(1.5,tPitch+dy*0.006));});
- const up=e=>{if(meas&&drag&&drag.mv<6&&pts.size===1&&S.cfg.kz==='volkus'){const r=cv.getBoundingClientRect();const q=floorAt(e.clientX-r.left,e.clientY-r.top);if(q){q[0]=Math.max(0,Math.min(30,q[0]));q[1]=Math.max(0,Math.min(22,q[1]));if(!mA||mB){mA=q;mB=null;}else mB=q;dirty=true;info();}pts.delete(e.pointerId);if(!pts.size){drag=null;pinch=0;}return;}
-  if(drag&&drag.mv<6&&pts.size===1){const r=cv.getBoundingClientRect();const id=pick(e.clientX-r.left,e.clientY-r.top);sel=id===sel?null:id;dirty=true;info();}pts.delete(e.pointerId);if(!pts.size){drag=null;pinch=0;}};
- cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',e=>{pts.delete(e.pointerId);drag=null;});
+  if(pts.size===2){const[a,b]=[...pts.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch){tDist=Math.max(18,Math.min(70,tDist*pinch/d));}pinch=d;if(drag)drag.mv=99;dragE=null;return;}
+  if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.mv+=Math.abs(dx)+Math.abs(dy);drag.x=e.clientX;drag.y=e.clientY;
+  if(dragE){const[sx,sy]=rel(e);const f=floorAt(sx,sy);if(!f)return;if(dragE.m!=null){const m=ED.lay.mk[dragE.m];m.x=clamp(snap(f[0]),0,30);m.y=clamp(snap(f[1]),0,22);}else{const q=ED.lay.p.find(p=>p.id===dragE.p);q.x=clamp(snap(f[0]-dragE.off[0]),0,30);q.y=clamp(snap(f[1]-dragE.off[1]),0,22);}build();return;}
+  tYaw-=dx*0.008;tPitch=Math.max(0.18,Math.min(1.5,tPitch+dy*0.006));});
+ const up=e=>{const was=dragE;dragE=null;
+  if(was){if(drag&&drag.mv<6&&was.p){sel=was.p;}info();pts.delete(e.pointerId);if(!pts.size){drag=null;pinch=0;}dirty=true;return;}
+  if(meas&&drag&&drag.mv<6&&pts.size===1&&S.cfg.kz==='volkus'){const[sx,sy]=rel(e);const q=floorAt(sx,sy);if(q){q[0]=clamp(q[0],0,30);q[1]=clamp(q[1],0,22);if(!mA||mB){mA=q;mB=null;}else mB=q;dirty=true;info();}pts.delete(e.pointerId);if(!pts.size){drag=null;pinch=0;}return;}
+  if(drag&&drag.mv<6&&pts.size===1){const[sx,sy]=rel(e);const id=pick(sx,sy);sel=id===sel&&!ED?null:id;dirty=true;info();}pts.delete(e.pointerId);if(!pts.size){drag=null;pinch=0;}};
+ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',e=>{pts.delete(e.pointerId);drag=null;dragE=null;});
  cv.addEventListener('wheel',e=>{e.preventDefault();idle=0;tDist=Math.max(18,Math.min(70,tDist*(1+Math.sign(e.deltaY)*0.08)));},{passive:false});
+ const num=(ke,v,st,mn,mx,extra)=>`<input type="number" data-ke="${ke}" value="${v}" step="${st}" min="${mn}" max="${mx}" style="width:84px" ${extra||''}>`;
+ function editHtml(){const L=ED.lay,q=L.p.find(p=>p.id===sel),slots=laySlots('volkus');
+  return `<h3>Layout bearbeiten</h3>
+  <label class="f">Speicherplatz<select data-ke="slot">${slots.map(s=>`<option value="${s[0]}" ${s[0]===ED.id?'selected':''}>${esc(s[1])}${LAYS[s[0]]?' ✓':''}</option>`).join('')}</select></label>
+  <p class="hint">Stelle die Karte aus deinem Kartenset nach: Gelände oder Marker antippen und ziehen, oder die Werte eintragen. X läuft von 0 bis 30" ab der linken kurzen Kante, Y von 0 bis 22" ab Kante A. Ein Gitterfeld ist 2", gezogen wird in 0,25"-Schritten.</p>
+  <div class="box"><h3>${q?esc(DESC[q.t][0]):'Gelände wählen'}</h3>${q?`<div class="row"><label class="ckl">X ${num('px',q.x,0.25,0,30)}</label><label class="ckl">Y ${num('py',q.y,0.25,0,22)}</label><label class="ckl">Winkel ${num('pr',q.r||0,15,-360,360)}°</label></div>
+   <div class="row" style="margin-top:6px"><button data-kz="ed-rot" data-v="-15">↺ 15°</button><button data-kz="ed-rot" data-v="15">↻ 15°</button><button data-kz="ed-rot" data-v="90">↻ 90°</button><button data-kz="ed-hide">${q.h?'Wieder einsetzen':'Nicht verwendet'}</button></div>`:'<p class="hint">Tippe ein Geländeteil im Modell oder in der Liste an.</p>'}
+   <div class="wr" style="margin-top:8px">${L.p.map(p=>{const same=L.p.filter(x=>x.t===p.t);const nr=same.length>1?' '+(same.indexOf(p)+1):'';return `<button data-kz="ed-sel" data-v="${p.id}" class="${p.id===sel?'on':''}" style="${p.h?'opacity:.45;text-decoration:line-through':''}">${esc(DESC[p.t][0])}${nr}</button>`}).join('')}</div></div>
+  <div class="box"><h3>Drop Zones</h3><div class="row"><label class="ckl">An den <select data-ke="dzax" style="width:auto"><option value="x" ${L.dz.ax==='x'?'selected':''}>kurzen Kanten (22")</option><option value="y" ${L.dz.ax==='y'?'selected':''}>langen Kanten (30")</option></select></label>
+   <label class="ckl">Tiefe ${num('dzd',L.dz.d,0.5,1,11)}"</label><label class="ckl"><input type="checkbox" data-ke="dzsw" ${L.dz.sw?'checked':''}> Seiten tauschen</label></div></div>
+  <div class="box"><h3>Ziel-Marker (${L.mk.length})</h3>${L.mk.map((m,i)=>`<div class="row" style="margin:4px 0"><b class="sm" style="min-width:28px">M${i+1}</b><label class="ckl">X ${num('mx-'+i,m.x,0.25,0,30)}</label><label class="ckl">Y ${num('my-'+i,m.y,0.25,0,22)}</label><button data-kz="ed-delm" data-v="${i}" aria-label="Marker entfernen" style="min-height:36px;padding:0 10px">✕</button></div>`).join('')}<button data-kz="ed-addm">+ Marker</button></div>
+  <div class="row"><button class="pri" data-kz="ed-save">Speichern</button><button data-kz="ed-cancel">Abbrechen</button><button data-kz="ed-def">Beispiel-Aufbau laden</button></div>
+  ${ED.msg?`<p class="hint">${esc(ED.msg)}</p>`:''}`;}
  function info(){const el=$('kzinfo');const kz=KZ[S.cfg.kz];
-  if(S.cfg.kz!=='volkus'){el.innerHTML=`<h3>${esc(kz.n)}</h3><p class="sm">${esc(kz.d)}</p><ul class="sm">${kz.rules.map(r=>`<li><b>${esc(r[0])}:</b> ${esc(r[1])}</li>`).join('')}</ul><p class="sm">${lnk(kz.url,'Killzone-Regeln auf Wahapedia')}</p>`;return;}
-  if(meas){const dd=mA&&mB?Math.hypot(mB[0]-mA[0],mB[1]-mA[1]):null;el.innerHTML=`<h3>Messen</h3><p class="sm">Tippe Punkt A und dann Punkt B auf dem Spielbrett an. Ein dritter Tipp beginnt eine neue Messung. Die Ringe um A zeigen 1", 2", 3" und 6". Gemessen wird waagrecht auf dem Boden.</p>${dd!=null?`<p style="font-family:var(--hd);font-size:34px;margin:4px 0">${f1(dd)}</p><div class="row">${[[1,'Kontrollreichweite'],[2,'2"'],[3,'Dash'],[6,'6"']].map(([v,l])=>`<span class="chip" style="${dd<=v?'border-color:var(--ok);color:var(--ok)':''}">${dd<=v?'✓':'✗'} ≤${v}" ${l!==v+'"'?l:''}</span>`).join('')}</div>`:mA?'<p class="sm">Punkt A gesetzt. Jetzt Punkt B antippen.</p>':''}<p class="hint">Das Modell ist ein angenäherter Beispiel-Aufbau. Für echte Spielzüge am Tisch messen.</p>`;return;}
+  if(S.cfg.kz!=='volkus'){el.innerHTML=`<h3>${esc(kz.n)}</h3><p class="sm">${esc(kz.d)}</p><ul class="sm">${kz.rules.map(r=>`<li><b>${esc(r[0])}:</b> ${esc(r[1])}</li>`).join('')}</ul>${layHint()}<p class="sm">${lnk(kz.url,'Killzone-Regeln auf Wahapedia')}</p>`;return;}
+  if(ED){el.innerHTML=editHtml();return;}
+  if(meas){const dd=mA&&mB?Math.hypot(mB[0]-mA[0],mB[1]-mA[1]):null;el.innerHTML=`<h3>Messen</h3><p class="sm">Tippe Punkt A und dann Punkt B auf dem Spielbrett an. Ein dritter Tipp beginnt eine neue Messung. Die Ringe um A zeigen 1", 2", 3" und 6". Gemessen wird waagrecht auf dem Boden.</p>${dd!=null?`<p style="font-family:var(--hd);font-size:34px;margin:4px 0">${f1(dd)}</p><div class="row">${[[1,'Kontrollreichweite'],[2,'2"'],[3,'Dash'],[6,'6"']].map(([v,l])=>`<span class="chip" style="${dd<=v?'border-color:var(--ok);color:var(--ok)':''}">${dd<=v?'✓':'✗'} ≤${v}" ${l!==v+'"'?l:''}</span>`).join('')}</div>`:mA?'<p class="sm">Punkt A gesetzt. Jetzt Punkt B antippen.</p>':''}<p class="hint">Gemessen wird im Modell. Für echte Spielzüge am Tisch messen.</p>`;return;}
   const p=pieces.find(x=>x.id===sel);
-  if(!p){el.innerHTML=`<h3>Killzone Volkus</h3><p class="sm">${esc(kz.d)} Ziehen zum Drehen, Mausrad oder zwei Finger zum Zoomen, Gelände antippen für Regeln und Masse. Mit „Messen“ misst du beliebige Abstände auf dem Brett.</p><p class="hint">Beispiel-Aufbau zur Orientierung. Die offiziellen Karten mit Drop Zones und Markern stehen im Missionspaket.</p><ul class="sm">${kz.rules.map(r=>`<li><b>${esc(r[0])}:</b> ${esc(r[1])}</li>`).join('')}</ul><p class="sm">${lnk(kz.url,'Volkus-Regeln auf Wahapedia')}</p>`;return;}
+  if(!p){el.innerHTML=`<h3>Killzone Volkus</h3><p class="sm">${esc(kz.d)} Ziehen zum Drehen, Mausrad oder zwei Finger zum Zoomen, Gelände antippen für Regeln und Masse. Mit „Messen“ misst du beliebige Abstände auf dem Brett.</p>${layHint()}<ul class="sm">${kz.rules.map(r=>`<li><b>${esc(r[0])}:</b> ${esc(r[1])}</li>`).join('')}</ul><p class="sm">${lnk(kz.url,'Volkus-Regeln auf Wahapedia')}</p>`;return;}
   const d=DESC[p.type],base=p.type==='strongholdB'?DESC.stronghold[1].concat(d[1].slice(1)):d[1];
   const[x0,y0,x1,y1]=p.bb;
-  el.innerHTML=`<h3>${esc(d[0])}</h3><p class="sm"><b>Masse im Modell (angenähert):</b> ${f1(x1-x0)} × ${f1(y1-y0)}, Höhe ${f1(p.top)}</p><p class="sm"><b>Abstand zu den Kanten:</b> Seite ${esc(pname(0))} ${f1(x0)} · Seite ${esc(pname(1))} ${f1(30-x1)} · Kante A ${f1(y0)} · Kante B ${f1(22-y1)} · Mittellinie ${f1(x1<15?15-x1:x0>15?x0-15:0)}</p><ul class="sm">${base.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="sm">${lnk(kz.url,'Volltext auf Wahapedia')} · <button data-kz="desel" style="min-height:34px;padding:2px 10px">Auswahl aufheben</button></p>`;}
- function cmd(c){idle=0;if(c==='top'){tPitch=1.5;tDist=34;}if(c==='iso'){tPitch=0.72;tDist=40;}if(c==='spin'){spin=!spin;$('kzspin').textContent='Rotation: '+(spin?'an':'aus');}if(c==='lbl'){lbl=!lbl;$('kzlbl').textContent='Beschriftung: '+(lbl?'an':'aus');}if(c==='mk'){mk=!mk;$('kzmk').textContent='Marker: '+(mk?'an':'aus');}if(c==='desel'){sel=null;info();}if(c==='dims'){dims=!dims;$('kzdim').textContent='Masse: '+(dims?'an':'aus');}if(c==='meas'){meas=!meas;mA=mB=null;$('kzmeas').textContent=meas?'Messen beenden':'Messen';$('kzmeas').classList.toggle('pri',meas);info();}dirty=true;}
+  el.innerHTML=`<h3>${esc(d[0])}</h3><p class="sm"><b>Masse im Modell (angenähert):</b> ${f1(x1-x0)} × ${f1(y1-y0)}, Höhe ${f1(p.top)}${p.r%90?' (gedreht, Aussenmasse)':''}</p><p class="sm"><b>Abstand zu den Kanten:</b> links ${f1(x0)} · rechts ${f1(30-x1)} · Kante A ${f1(y0)} · Kante B ${f1(22-y1)} · Mittellinie ${f1(clDist(p.bb))}</p><ul class="sm">${base.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="sm">${lnk(kz.url,'Volltext auf Wahapedia')} · <button data-kz="desel" style="min-height:34px;padding:2px 10px">Auswahl aufheben</button></p>`;}
+ function layHint(){const id=S.cfg.layout;return `<p class="hint"><b>Layout:</b> ${esc(layName(id))}${id&&!LAYS[id]?' – noch nicht nachgebaut, gezeigt wird der Beispiel-Aufbau. Mit „Layout bearbeiten“ stellst du die Karte einmal nach.':id?' ✓ nachgebaut':' – zur Orientierung. Offizielle Karten wählst du in der Aufstellung.'}</p>`;}
+ function edField(t){if(!ED)return;const L=ED.lay,k=t.dataset.ke,v=t.type==='checkbox'?t.checked:t.value;const q=L.p.find(p=>p.id===sel);
+  if(k==='slot'){ED.id=v;if(LAYS[v])ED.lay=clone(LAYS[v]);ED.msg='';build();info();return;}
+  if(k==='px'&&q)q.x=clamp(+v||0,0,30);if(k==='py'&&q)q.y=clamp(+v||0,0,22);if(k==='pr'&&q)q.r=((+v||0)%360+360)%360;
+  if(k==='dzax')L.dz.ax=v;if(k==='dzd')L.dz.d=clamp(+v||3,1,11);if(k==='dzsw')L.dz.sw=v;
+  if(/^m[xy]-/.test(k)){const i=+k.split('-')[1];if(L.mk[i])L.mk[i][k[1]]=clamp(+v||0,0,k[1]==='x'?30:22);}
+  build();if(t.tagName==='SELECT'||t.type==='checkbox')info();}
+ $('kzinfo').addEventListener('change',e=>{if(e.target.dataset.ke)edField(e.target);});
+ $('kzinfo').addEventListener('input',e=>{const t=e.target;if(t.dataset.ke&&t.type==='number'&&t.value!=='')edField(t);});
+ async function cmd(c,el){idle=0;const v=el&&el.dataset.v;
+  if(c==='top'){tPitch=1.5;tDist=34;}if(c==='iso'){tPitch=0.72;tDist=40;}if(c==='spin'){spin=!spin;$('kzspin').textContent='Rotation: '+(spin?'an':'aus');}if(c==='lbl'){lbl=!lbl;$('kzlbl').textContent='Beschriftung: '+(lbl?'an':'aus');}if(c==='mk'){mk=!mk;$('kzmk').textContent='Marker: '+(mk?'an':'aus');}if(c==='desel'){sel=null;info();}if(c==='dims'){dims=!dims;$('kzdim').textContent='Masse: '+(dims?'an':'aus');}
+  if(c==='meas'){if(ED)return;meas=!meas;mA=mB=null;$('kzmeas').textContent=meas?'Messen beenden':'Messen';$('kzmeas').classList.toggle('pri',meas);info();}
+  if(c==='edit'){if(S.cfg.kz!=='volkus')return;if(meas)cmd('meas');const pk=LAYMAP[S.cfg.pack]&&LAYMAP[S.cfg.pack].volkus?S.cfg.pack:'ao26';const id=S.cfg.layout&&S.cfg.layout.includes('-volkus-')?S.cfg.layout:pk+'-volkus-1';ED={id,lay:clone(LAYS[id]||curLay()),msg:''};ED.lay.dz=Object.assign({ax:'x',d:4,sw:false},ED.lay.dz);sel=null;tPitch=1.5;tDist=34;$('kzedit').textContent='Bearbeiten …';$('kzedit').classList.add('pri');build();info();}
+  if(!ED){dirty=true;return;}
+  const L=ED.lay,q=L.p.find(p=>p.id===sel);
+  if(c==='ed-sel'){sel=v;}
+  if(c==='ed-rot'&&q){q.r=(((q.r||0)+(+v))%360+360)%360;}
+  if(c==='ed-hide'&&q){q.h=!q.h;}
+  if(c==='ed-addm'){L.mk.push({x:15,y:11});}
+  if(c==='ed-delm'){L.mk.splice(+v,1);}
+  if(c==='ed-def'){ED.lay=clone(DEFLAY);sel=null;}
+  if(c==='ed-cancel'||c==='ed-save'){if(c==='ed-save'){const where=await saveLay(ED.id,ED.lay);S.cfg.layout=ED.id;if(typeof toast==='function')toast(where==='db'?'Layout gespeichert, auf allen deinen Geräten verfügbar.':'Layout gespeichert (nur auf diesem Gerät).');}
+   ED=null;sel=null;tPitch=0.72;tDist=40;$('kzedit').textContent='Layout bearbeiten';$('kzedit').classList.remove('pri');build();info();if(c==='ed-save')render();return;}
+  build();info();}
  new ResizeObserver(resize).observe(cv);
  requestAnimationFrame(loop);
  return{build,resize,info,cmd,redraw:()=>{dirty=true}};
@@ -1074,10 +1150,11 @@ const K=(()=>{
 
 /* ================= BOOT ================= */
 function start(data){
- const saved=data&&data.cfg?data:ls.get(SK);LIB=ls.get(LK)||{};
+ const saved=data&&data.cfg?data:ls.get(SK);LIB=ls.get(LK)||{};LAYS=ls.get('kt-layouts-v1')||{};
  if(saved&&saved.cfg&&saved.v===1){S=Object.assign(defS(),saved);}
  if(!S.g&&S.view==='game')S.view='setup';
  K.build(true);render();
+ initLayDB();
 }
 /* ================= STANDALONE: BACKUP & OFFLINE ================= */
 (()=>{const msg=t=>{$('x-msg').textContent=t;};
