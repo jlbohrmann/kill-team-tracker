@@ -11,7 +11,7 @@ archive folder `versions/vN/` with:
 
 The commit that published a version has a message starting with `vN:`. Nothing is ever deleted.
 
-**Which version am I running?** In the app, tap **⋯** (top right). It shows the app version (e.g. `v3`),
+**Which version am I running?** In the app, tap **⋯** (top right). It shows the app version (e.g. `v8`),
 the artifact version it was built from, and the build date.
 
 ## 1. Quickest: open an older version right now (no changes needed)

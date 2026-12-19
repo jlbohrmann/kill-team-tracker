@@ -28,9 +28,10 @@ today = datetime.date.today().isoformat()
 vinfo = {'app_version': ver, 'tag': f'v{ver}', 'artifact_version': args.artifact_version,
          'artifact_sha256': sha, 'built': today}
 
-def rep(a, b):
+def rep(a, b, many=False):
     global src
-    if src.count(a) != 1:
+    n = src.count(a)
+    if (n < 1) if many else (n != 1):
         sys.exit(f'Build stopped: expected exactly one match for:\n{a[:120]}\n(found {src.count(a)}). '
                  'The artifact layout changed; adjust tools/build.py.')
     src = src.replace(a, b)
@@ -57,21 +58,22 @@ rep('''  <button id="b-setup" data-a="tosetup">Aufstellung</button>''',
     <button data-x="import">Backup laden…</button>
     <input type="file" id="x-file" accept="application/json,.json" hidden>
     <p id="x-msg">Sichert laufendes Spiel, Aufstellung, Roster, Ploys und gemerkte Waffen als Datei.</p>
-    <p class="vv">App-Version ''' + f'v{ver}' + '''</p>
-    <p>Artefakt ''' + args.artifact_version + ''' · Build ''' + today + '''</p>
+    <p class="vv">Version ''' + f'v{ver}' + '''</p>
+    <p>Claude ''' + args.artifact_version + ''' · Build ''' + today + '''</p>
     <p id="x-ver"></p>
   </div></details>''')
 rep('''window.claude?.hot?.snapshot?.(()=>S);''', '''/* ================= STANDALONE: BACKUP & OFFLINE ================= */
-(()=>{const msg=t=>{$('x-msg').textContent=t;};
+(()=>{const EN=typeof KT_LANG!=='undefined'&&KT_LANG==='en';const T=(de,en)=>EN?en:de;const msg=t=>{$('x-msg').textContent=t;};
+ try{document.querySelector('[data-x=export]').textContent=T('Backup speichern','Save backup');document.querySelector('[data-x=import]').textContent=T('Backup laden…','Load backup…');$('x-msg').textContent=T('Sichert laufendes Spiel, Aufstellung, Roster, Ploys und gemerkte Waffen als Datei.','Saves the current game, setup, rosters, ploys and saved weapons as a file.');}catch(e){}
  document.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;
   if(b.dataset.x==='export'){const data={app:'kt-tracker',v:1,appVersion:''' + f"'v{ver}'" + ''',at:new Date().toISOString(),state:S,lib:LIB};const blob=new Blob([JSON.stringify(data)],{type:'application/json'});
-   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='killteam-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);msg('Backup erstellt.');}
+   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='killteam-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);msg(T('Backup erstellt.','Backup saved.'));}
   if(b.dataset.x==='import')$('x-file').click();});
  $('x-file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(d.app!=='kt-tracker'||!d.state||!d.state.cfg)throw 0;
-   S=Object.assign(defS(),d.state);LIB=d.lib||{};ls.set(LK,LIB);if(!S.g&&S.view==='game')S.view='setup';K.build(true);render();msg('Backup geladen.');$('appmenu').open=false;}catch(err){msg('Die Datei ist kein gültiges Backup.');}e.target.value='';};r.readAsText(f);});
- if('serviceWorker' in navigator&&location.protocol!=='file:'){navigator.serviceWorker.register('sw.js').then(()=>{$('x-ver').textContent='Offline verfügbar.';}).catch(()=>{});}
+   S=Object.assign(defS(),d.state);LIB=d.lib||{};ls.set(LK,LIB);if(!S.g&&S.view==='game')S.view='setup';K.build(true);render();msg(T('Backup geladen.','Backup loaded.'));$('appmenu').open=false;}catch(err){msg(T('Die Datei ist kein gültiges Backup.','This file is not a valid backup.'));}e.target.value='';};r.readAsText(f);});
+ if('serviceWorker' in navigator&&location.protocol!=='file:'){navigator.serviceWorker.register('sw.js').then(()=>{$('x-ver').textContent=T('Offline verfügbar.','Available offline.');}).catch(()=>{});}
 })();
-window.claude?.hot?.snapshot?.(()=>S);''')
+window.claude?.hot?.snapshot?.(()=>S);''', many=True)
 open(P('index.html'), 'w', encoding='utf-8').write(src)
 
 # single-file download for PC (fonts and favicon inlined, no service worker)
