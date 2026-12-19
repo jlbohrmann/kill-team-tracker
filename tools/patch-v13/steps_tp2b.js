@@ -1,0 +1,9 @@
+st({ph:PH(2,FP),who:PM,h:T('Plaguecaster climbs the ladder','Plaguecaster steigt die Leiter hoch'),fn:()=>{act('mpc','E');mv('mpc',[[21.8,12.0],[21.8,13.9,2.85]],{max:5,climb:1,nochk:1});
+  note('op:mpc',T('On the upper floor of ruin C: Vantage, 2.85" high. The low parapet there is Light terrain.','Auf der oberen Ebene von Ruine C: Vantage, 2,85" hoch. Die niedrige Brüstung dort ist Light-Gelände.'));
+  note('eq:lad2',T('Used just now: climbing the 2.85" floor next to the ladder counted as only 1".','Gerade benutzt: Das Klettern auf die 2,85" hohe Ebene neben der Leiter zählte nur als 1".'));},
+ b:()=>P(T(`The ${N('mpc')} (Malignant Plaguecaster) makes a <b>Reposition</b> to the ${LK('eq:lad2','ladder')} and climbs onto the upper floor of ruin C. Normally the climb would count 2.85"; next to a ladder it counts only 1". Move used: 1" + 1" climb + 1.9" = 3.9".`,`Der ${N('mpc')} (Malignant Plaguecaster) macht ein <b>Reposition</b> zur ${LK('eq:lad2','Leiter')} und klettert auf die obere Ebene von Ruine C. Normal würde das Klettern 2,85" zählen, an einer Leiter nur 1". Verbrauchte Bewegung: 1" + 1" Klettern + 1,9" = 3,9".`)),
+ f:()=>fo('mpc',18,{yaw:0.6,p:0.8})});
+st({ph:PH(2,FP),who:PM,h:T('Plaguecaster: Poisonous Miasma','Plaguecaster: Poisonous Miasma'),fn:()=>{dmg('war',3);ex('mpc');
+  note('op:war',T('2/14 left and poisoned.','Noch 2/14 und vergiftet.'));},
+ b:()=>P(T(`From up there he uses <b>Poisonous Miasma</b> (1AP, Psychic) on the ${N('war')}, who is visible within 7". The Warrior already has a Poison token, so instead of a second token he suffers <b>3 damage</b>: 5 → 2.`,`Von oben setzt er <b>Poisonous Miasma</b> (1AP, Psychic) auf den ${N('war')} ein, der bis 7" sichtbar ist. Der Warrior hat schon einen Gift-Token, also erleidet er statt eines zweiten Tokens <b>3 Schaden</b>: 5 → 2.`)),
+ f:()=>({x:19,y:13.5,z:0,d:16,yaw:0.5,p:0.8})});
