@@ -305,6 +305,9 @@ button.fd-b.fd-hl{border-color:#e3b55b;box-shadow:inset 0 0 0 1px #e3b55b}
 .sslockbar{position:sticky;bottom:0;z-index:5;background:var(--pan);border-top:1px solid var(--line);padding:10px 0 4px;margin-top:12px;display:grid;gap:6px}
 .ssnext{justify-content:flex-end;margin-top:14px}
 .acts button i{white-space:nowrap;flex:none}
+#info{z-index:10001}
+.pl .ssx{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:4px}
+.ssdc{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
 </style>
 <script>
 /* EXTENSIONS: add new kill teams, mission packs, killzones, equipment or game modes here without touching the engine.
@@ -990,7 +993,7 @@ function eqInfo(k){if(k==='gen')return {t:'Equipment',s:'Core Rules',h:`<p>${esc
 function feInfo(team,n){const td=TD[team];if(!td)return null;const e=td.eq.find(x=>x[0]===n);if(!e)return null;const X=FEX[team]&&FEX[team][n];
  return {t:n,s:'Faction equipment · '+esc(TEAM[team]||team),h:`${X?`<ul class="rl">${X.map(z=>`<li>${z}</li>`).join('')}</ul>`:`<p>${esc(e[1])}</p>`}${srcLinks(team)}`};}
 
-function infoContent(k){const r=String(k).split('|');const ty=r[0];
+function infoContent(k){{const x0=ssInfo(k);if(x0)return x0;}const r=String(k).split('|');const ty=r[0];
  if(ty==='nm'||ty==='nd'||ty==='nr')return nInfo(r);
  if(ty==='eq')return eqInfo(r[1]);
  if(ty==='fe')return feInfo(r[1],r.slice(2).join('|'));
@@ -1111,7 +1114,7 @@ function kwObserve(){if(!KWOBS)KWOBS=new MutationObserver(()=>{if(!KWPEND){KWPEN
 function kwInfo(id){const e=KWI[id];if(!e)return null;return {t:e[2],s:esc(e[3]),h:`<p>${esc(e[4])}</p><p class="hint isrc">${e[5]?lnk(e[5],'Full text on Wahapedia')+' · ':''}${xlnk(GWDL,'Official rules')}</p>`};}
 document.addEventListener('keydown',e=>{const t=e.target;if((e.key==='Enter'||e.key===' ')&&t&&t.classList&&t.classList.contains('kw')){e.preventDefault();showInfo(t.dataset.k);}});
 
-kwObserve();requestAnimationFrame(kwRun);
+window.KT_KW=kwify;kwObserve();requestAnimationFrame(kwRun);
 
 /* ===== Nemesis Dossier (Kill Team: Nemesis Operatives, Mai 2026) – Daten ===== */
 const NEMURL='the-rules/nemesis-operatives/';
@@ -2109,10 +2112,10 @@ function setupProblem0(){{const f=frProblem();if(f)return f;}if(nem())return nSe
 function setWhy(){const w=setupProblem(),el=$('setwhy');if(el)el.textContent=w||'Ready. A game in progress will be replaced.';const b=document.querySelector('[data-a=start]');if(b)b.disabled=!!w;}
 
 /* ================= MASTER RENDER ================= */
-function render(){renderTop();renderScore();
+function render(){renderTop();renderScore();ssScoreApply();
  const tu=tutS().on,sv=S.view==='setup'||!g();$('tut').hidden=!tu;$('setup').hidden=tu||!sv;$('step').hidden=tu||sv;
  $('b-tut').classList.toggle('pri',tu);$('b-tut').textContent=tu?'Close tutorial':'Tutorial';
- if(tu)renderTut();else if(sv){renderSetup();ssApply();}else{renderStep();ssStepApply();}  renderTab();save();doTop();upBtn();}
+ if(tu)renderTut();else if(sv){renderSetup();ssApply();}else{renderStep();ssStepApply();ssActApply();}  renderTab();save();doTop();upBtn();}
 function renderTab(){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===S.tab));
  ['kz','ops','dice','vp','ploy','rules'].forEach(t=>$('p-'+t).hidden=t!==S.tab);if(S.tab==='dice')renderDice();
  if(S.tab==='ops')renderOps();if(S.tab==='vp')renderVP();if(S.tab==='ploy')renderPloy();if(S.tab==='rules')renderRules();if(S.tab==='kz'){K.build();K.resize();K.info();}}
@@ -2431,7 +2434,7 @@ function wpTable(t){return `<table class="wt"><tbody>${t.wp.map(w=>`<tr><td>${es
 function opExtra(s,o){const t=tplOf(s,o);let h=nem()?nOpExtra(s,o):'';
  const gt=frOn()&&o.gore!=null;const toks=tokTypes(s);if(toks.length||gt)h+=`<div class="ctl" style="margin-top:4px">${toks.map(k=>`<button data-a="tok" data-s="${s}" data-id="${o.id}" data-k="${k}" class="tk ${o.tok&&o.tok[k]?'on':''}">${TOKN[k]}</button>`).join('')}${gt?`<button data-a="gore" data-s="${s}" data-id="${o.id}" class="tk on">Gore Tank: ${['empty','half','full'][o.gore]}</button>`:''}</div>`;
  if(t)h+=`<div class="sm mut" style="margin-top:4px">APL ${t.apl} · Move ${t.mv}" · Save ${t.sv}+</div><details class="sm"><summary>Weapons and abilities</summary>${wpTable(t)}${t.opt?`<p class="hint">Options: ${esc(t.opt)}</p>`:''}${t.ab.length?`<ul class="rl">${t.ab.map(a=>`<li><b>${esc(a[0])}:</b> ${esc(a[1])}</li>`).join('')}</ul>`:''}</details>`;
- return h;}
+ return h+ssDcRow(s,o,t);}
 function teamRulesHtml(){let h=`<p class="hint">${frOn()?'Faction rules are on: the tracker applies them.':'Faction rules are off (quick game). Turn them on in the setup.'}</p>`;[0,1].forEach(s=>{const t=tdOf(s);if(!t)return;const p=S.cfg.p[s];h+=`<h3>${esc(TEAM[p.team])}</h3><ul>${t.fac.map(f=>`<li><b>${esc(f[0])}</b>${f[0]==='Chapter Tactics'?ib('cts|'+s,'Explain Chapter Tactics'):''}: ${esc(f[1])}${f[0]==='Chapter Tactics'?esc(frCtTxt(s)):''}</li>`).join('')}</ul><p class="sm">${GWPDF[p.team]?xlnk(GWPDF[p.team],'Official team rules (PDF)')+' · ':''}${lnk('kill-teams/'+p.team,'Full text on Wahapedia')} · Stand ${esc(t.upd)}</p>`;});return h;}
 /* dice helpers for teams */
 function dOptE(w){const O=Object.assign({},dOpt(w));if(!frOn())['pois','red4','dr','cap8'].forEach(k=>delete O[k]);if(!abOn())['ih','stw','rts','cvf','sch'].forEach(k=>delete O[k]);return O;}
@@ -2739,7 +2742,12 @@ const SSL={gen:'General',tabs:'Setup sections',secret:'Secret selection on one d
  selT:'Select operatives, equipment and Tac Op',selS:'Each player opens their own section alone, selects and confirms. Both selections are revealed together when you continue.',selO:'Each player selects operatives, equipment and Tac Op in their section.',
  selBtn:'Select privately',selEd:'Edit',nOps:n=>n+' operatives',needOps:n=>'No operatives selected for '+n+' yet.',
  logRev:'Operatives and equipment revealed',
- later:'Operatives, equipment and Tac Op can also be selected later: the game asks for them after the drop zones are allocated, as in the official sequence.'};
+ later:'Operatives, equipment and Tac Op can also be selected later: the game asks for them after the drop zones are allocated, as in the official sequence.',
+ abil:'Abilities',dc:'Datacard',dcFull:'Full datacard',mv:'Move',sv:'Save',noAb:'No abilities stored.',noTpl:'No stored stats for this operative: see your team\'s datacards.',
+ abOnT:'Operative abilities are on: the tracker applies them where it can.',abOffT:'Operative abilities are off: shown for reference only (turn them on in Setup → General).',
+ noFac:'No faction rules stored for this team. See the official team rules.',sPl:'Strategy Ploys',fPl:'Firefight Ploys',
+ frOnT:'Faction rules are on: the tracker applies them.',frOffT:'Faction rules are off (quick game): shown for reference only.',pdf:'Official team rules (PDF)',wah:'Full text on Wahapedia',
+ frT:'Faction rules',frBtn:'Faction rules',active:'Ploys this TP'};
 let SS_OPEN=null;
 const modeDef=m=>MODES[m==null?S.cfg.mode:m]||{};
 function ssSecret(){return !!modeDef().secret&&S.cfg.secret!==false;}
@@ -2818,6 +2826,31 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
  if(a==='setupwin'&&G)delete G.dzo;
  if(a==='ss-dz'&&G){e.stopPropagation();push();const w=G.setupWin;G.dzo=t.dataset.v==='o'?w:1-w;log(SSL.dzLog(pname(w),t.dataset.v==='o'?SSL.dzO:SSL.dzG));render();}
  if(a==='ss-go'){e.stopPropagation();S.view='setup';S.stab='p'+t.dataset.v;SS_OPEN=null;tutS().on=false;toTop();render();}},true);
+/* ===== In-game reference: faction rules pop-up, datacards with abilities, ploys used this Turning Point ===== */
+function ssInfo(k){const a=String(k).split('|');const ty=a[0];
+ if(ty==='xdc'||ty==='xab'){const G=g();if(!G)return null;const s=+a[1],o=(G.ops[s]||[]).find(x=>String(x.id)===a[2]);if(!o)return null;const t=tplOf(s,o);
+  if(ty==='xab'){const ab=t&&t.ab&&t.ab[+a[3]];if(!ab)return null;return {t:ab[0],s:esc(o.name)+' · '+SSL.abil,h:`<p>${esc(ab[1])}</p><p><button type="button" data-a="info" data-k="xdc|${s}|${esc(o.id)}">📇 ${SSL.dcFull}</button></p>`};}
+  const ab=t&&t.ab||[];
+  const h=t?`<p class="sm">APL ${t.apl} · ${SSL.mv} ${t.mv}" · ${SSL.sv} ${t.sv}+ · ${t.w} W</p>${t.wp&&t.wp.length?wpTable(t):''}${t.opt?`<p class="hint">${esc(t.opt)}</p>`:''}<h3 style="font-size:20px;margin-top:10px">${SSL.abil}</h3>${ab.length?`<ul class="rl">${ab.map(x=>`<li><b>${esc(x[0])}:</b> ${esc(x[1])}</li>`).join('')}</ul>`:`<p class="sm mut">${SSL.noAb}</p>`}<p class="hint">${abOn()?SSL.abOnT:SSL.abOffT}</p>`
+   :`<p class="sm">APL ${o.apl} · ${o.mw} W</p><p class="hint">${SSL.noTpl}</p>`;
+  return {t:o.name,s:esc(tname(s))+' · '+SSL.dc+' · '+o.w+'/'+o.mw+' W',h};}
+ if(ty==='xfr'){const s=+a[1],p=S.cfg.p[s];if(!p)return null;const t=TD[p.team];let h='';
+  if(t&&t.fac&&t.fac.length)h+=`<ul class="rl">${t.fac.map(f=>`<li><b>${esc(f[0])}:</b> ${esc(f[1])}${f[0]==='Chapter Tactics'?esc(frCtTxt(s)):''}</li>`).join('')}</ul>`;
+  else h+=`<p class="sm mut">${SSL.noFac}</p>`;
+  const pl=p.ploys||[];
+  [['S',SSL.sPl],['F',SSL.fPl]].forEach(([ty2,lab])=>{const l=pl.filter(x=>x.t===ty2&&x.n);if(!l.length)return;h+=`<h3 style="font-size:20px;margin-top:10px">${lab}</h3><ul class="rl">${l.map(x=>{const X=plx(s,x.n);return `<li><b>${esc(x.n)}</b> (${esc(x.c)}CP)${X?` <button type="button" class="ib" data-a="info" data-k="p|${s}|${esc(x.n)}" aria-label="${esc(x.n)}">i</button>`:''}${!X&&x.d?': '+esc(x.d):''}</li>`;}).join('')}</ul>`;});
+  h+=`<p class="hint">${frOn()?SSL.frOnT:SSL.frOffT}</p><p class="sm">${GWPDF[p.team]?xlnk(GWPDF[p.team],SSL.pdf)+' · ':''}${p.team&&p.team!=='custom'&&TEAM[p.team]?lnk('kill-teams/'+p.team,SSL.wah):''}</p>`;
+  return {t:SSL.frT+': '+tname(s),s:esc(pname(s)),h};}
+ return null;}
+function ssDcRow(s,o,t){if(!t)return '';return `<div class="ssdc"><button type="button" class="tk" data-a="info" data-k="xdc|${s}|${esc(o.id)}">📇 ${SSL.dc}</button>${(t.ab||[]).map((x,i)=>`<button type="button" class="tk" data-a="info" data-k="xab|${s}|${esc(o.id)}|${i}">${esc(x[0])}</button>`).join('')}</div>`;}
+function ssScoreApply(){const G=g(),el=$('score');if(!G||!el||el.hidden)return;const pls=el.querySelectorAll('.pl');
+ [0,1].forEach(s=>{const box=pls[s];if(!box||(s===1&&pve()))return;const p=S.cfg.p[s];if(!p)return;
+  const u=G.used&&G.used[s]||{};const names=Object.keys(u).filter(id=>id!=='cr'&&u[id]).map(id=>(p.ploys.find(x=>String(x.id)===id)||{}).n).filter(Boolean);
+  let h='';if(p.team)h+=`<button type="button" class="tk" data-a="info" data-k="xfr|${s}">📜 ${SSL.frBtn}</button>`;
+  if(names.length)h+=`<span class="sm mut">${SSL.active}:</span>`+names.map(n=>plx(s,n)?`<button type="button" class="tk on" data-a="info" data-k="p|${s}|${esc(n)}">${esc(n)}</button>`:`<span class="chip">${esc(n)}</span>`).join('');
+  if(h)box.insertAdjacentHTML('beforeend',`<div class="ssx">${h}</div>`);});}
+function ssActApply(){const G=g(),el=$('step');if(!G||!el||G.step!=='fire'||!G.act||G.act.s>1)return;const o=(G.ops[G.act.s]||[]).find(x=>x.id==G.act.id);if(!o)return;const t=tplOf(G.act.s,o);if(!t)return;
+ const nav=el.querySelector('.nav');if(nav)nav.insertAdjacentHTML('beforebegin',`<div class="box"><h3 style="font-size:18px">${esc(o.name)}</h3>${ssDcRow(G.act.s,o,t)}</div>`);}
 
 /* ================= BOOT ================= */
 function start(data){
@@ -3498,7 +3531,7 @@ function eqInfo(k){if(k==='gen')return {t:'Ausrüstung',s:'Core Rules',h:`<p>${e
 function feInfo(team,n){const td=TD[team];if(!td)return null;const e=td.eq.find(x=>x[0]===n);if(!e)return null;const X=FEX[team]&&FEX[team][n];
  return {t:n,s:'Fraktions-Ausrüstung · '+esc(TEAM[team]||team),h:`${X?`<ul class="rl">${X.map(z=>`<li>${z}</li>`).join('')}</ul>`:`<p>${esc(e[1])}</p>`}${srcLinks(team)}`};}
 
-function infoContent(k){const r=String(k).split('|');const ty=r[0];
+function infoContent(k){{const x0=ssInfo(k);if(x0)return x0;}const r=String(k).split('|');const ty=r[0];
  if(ty==='nm'||ty==='nd'||ty==='nr')return nInfo(r);
  if(ty==='eq')return eqInfo(r[1]);
  if(ty==='fe')return feInfo(r[1],r.slice(2).join('|'));
@@ -3619,7 +3652,7 @@ function kwObserve(){if(!KWOBS)KWOBS=new MutationObserver(()=>{if(!KWPEND){KWPEN
 function kwInfo(id){const e=KWI[id];if(!e)return null;return {t:e[2],s:esc(e[3]),h:`<p>${esc(e[4])}</p><p class="hint isrc">${e[5]?lnk(e[5],'Volltext auf Wahapedia')+' · ':''}${xlnk(GWDL,'Offizielle Regeln')}</p>`};}
 document.addEventListener('keydown',e=>{const t=e.target;if((e.key==='Enter'||e.key===' ')&&t&&t.classList&&t.classList.contains('kw')){e.preventDefault();showInfo(t.dataset.k);}});
 
-kwObserve();requestAnimationFrame(kwRun);
+window.KT_KW=kwify;kwObserve();requestAnimationFrame(kwRun);
 
 /* ===== Nemesis Dossier (Kill Team: Nemesis Operatives, Mai 2026) – Daten ===== */
 const NEMURL='the-rules/nemesis-operatives/';
@@ -4617,10 +4650,10 @@ function setupProblem0(){{const f=frProblem();if(f)return f;}if(nem())return nSe
 function setWhy(){const w=setupProblem(),el=$('setwhy');if(el)el.textContent=w||'Bereit. Ein laufendes Spiel wird dabei ersetzt.';const b=document.querySelector('[data-a=start]');if(b)b.disabled=!!w;}
 
 /* ================= MASTER RENDER ================= */
-function render(){renderTop();renderScore();
+function render(){renderTop();renderScore();ssScoreApply();
  const tu=tutS().on,sv=S.view==='setup'||!g();$('tut').hidden=!tu;$('setup').hidden=tu||!sv;$('step').hidden=tu||sv;
  $('b-tut').classList.toggle('pri',tu);$('b-tut').textContent=tu?'Tutorial schließen':'Tutorial';
- if(tu)renderTut();else if(sv){renderSetup();ssApply();}else{renderStep();ssStepApply();}  renderTab();save();doTop();upBtn();}
+ if(tu)renderTut();else if(sv){renderSetup();ssApply();}else{renderStep();ssStepApply();ssActApply();}  renderTab();save();doTop();upBtn();}
 function renderTab(){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===S.tab));
  ['kz','ops','dice','vp','ploy','rules'].forEach(t=>$('p-'+t).hidden=t!==S.tab);if(S.tab==='dice')renderDice();
  if(S.tab==='ops')renderOps();if(S.tab==='vp')renderVP();if(S.tab==='ploy')renderPloy();if(S.tab==='rules')renderRules();if(S.tab==='kz'){K.build();K.resize();K.info();}}
@@ -4939,7 +4972,7 @@ function wpTable(t){return `<table class="wt"><tbody>${t.wp.map(w=>`<tr><td>${es
 function opExtra(s,o){const t=tplOf(s,o);let h=nem()?nOpExtra(s,o):'';
  const gt=frOn()&&o.gore!=null;const toks=tokTypes(s);if(toks.length||gt)h+=`<div class="ctl" style="margin-top:4px">${toks.map(k=>`<button data-a="tok" data-s="${s}" data-id="${o.id}" data-k="${k}" class="tk ${o.tok&&o.tok[k]?'on':''}">${TOKN[k]}</button>`).join('')}${gt?`<button data-a="gore" data-s="${s}" data-id="${o.id}" class="tk on">Gore Tank: ${['leer','halb','voll'][o.gore]}</button>`:''}</div>`;
  if(t)h+=`<div class="sm mut" style="margin-top:4px">APL ${t.apl} · Move ${t.mv}" · Save ${t.sv}+</div><details class="sm"><summary>Waffen und Fähigkeiten</summary>${wpTable(t)}${t.opt?`<p class="hint">Optionen: ${esc(t.opt)}</p>`:''}${t.ab.length?`<ul class="rl">${t.ab.map(a=>`<li><b>${esc(a[0])}:</b> ${esc(a[1])}</li>`).join('')}</ul>`:''}</details>`;
- return h;}
+ return h+ssDcRow(s,o,t);}
 function teamRulesHtml(){let h=`<p class="hint">${frOn()?'Fraktionsregeln sind eingeschaltet: Der Tracker wendet sie an.':'Fraktionsregeln sind ausgeschaltet (schnelles Spiel). Einschalten in der Aufstellung.'}</p>`;[0,1].forEach(s=>{const t=tdOf(s);if(!t)return;const p=S.cfg.p[s];h+=`<h3>${esc(TEAM[p.team])}</h3><ul>${t.fac.map(f=>`<li><b>${esc(f[0])}</b>${f[0]==='Chapter Tactics'?ib('cts|'+s,'Chapter Tactics erklären'):''}: ${esc(f[1])}${f[0]==='Chapter Tactics'?esc(frCtTxt(s)):''}</li>`).join('')}</ul><p class="sm">${GWPDF[p.team]?xlnk(GWPDF[p.team],'Offizielle Team-Regeln (PDF)')+' · ':''}${lnk('kill-teams/'+p.team,'Volltext auf Wahapedia')} · Stand ${esc(t.upd)}</p>`;});return h;}
 /* dice helpers for teams */
 function dOptE(w){const O=Object.assign({},dOpt(w));if(!frOn())['pois','red4','dr','cap8'].forEach(k=>delete O[k]);if(!abOn())['ih','stw','rts','cvf','sch'].forEach(k=>delete O[k]);return O;}
@@ -5247,7 +5280,12 @@ const SSL={gen:'Allgemein',tabs:'Bereiche der Aufstellung',secret:'Geheime Auswa
  selT:'Operatoren, Ausrüstung und Tac Op wählen',selS:'Jeder öffnet allein seinen Bereich, wählt und bestätigt. Beim Weitergehen werden beide Auswahlen gleichzeitig aufgedeckt.',selO:'Jeder wählt in seinem Bereich Operatoren, Ausrüstung und Tac Op.',
  selBtn:'Privat wählen',selEd:'Bearbeiten',nOps:n=>n+' Operatoren',needOps:n=>'Für '+n+' sind noch keine Operatoren gewählt.',
  logRev:'Operatoren und Ausrüstung aufgedeckt',
- later:'Operatoren, Ausrüstung und Tac Op können auch später gewählt werden: Das Spiel fragt danach, sobald die Drop Zones verteilt sind, wie im offiziellen Ablauf.'};
+ later:'Operatoren, Ausrüstung und Tac Op können auch später gewählt werden: Das Spiel fragt danach, sobald die Drop Zones verteilt sind, wie im offiziellen Ablauf.',
+ abil:'Fähigkeiten',dc:'Datenkarte',dcFull:'Ganze Datenkarte',mv:'Move',sv:'Save',noAb:'Keine Fähigkeiten hinterlegt.',noTpl:'Keine hinterlegten Werte für diesen Operator: siehe Datenkarten des Teams.',
+ abOnT:'Operator-Fähigkeiten sind an: Der Tracker wendet sie an, wo er kann.',abOffT:'Operator-Fähigkeiten sind aus: nur zum Nachlesen (in Aufstellung → Allgemein einschalten).',
+ noFac:'Für dieses Team sind keine Fraktionsregeln hinterlegt. Siehe offizielle Teamregeln.',sPl:'Strategy Ploys',fPl:'Firefight Ploys',
+ frOnT:'Fraktionsregeln sind an: Der Tracker wendet sie an.',frOffT:'Fraktionsregeln sind aus (schnelles Spiel): nur zum Nachlesen.',pdf:'Offizielle Teamregeln (PDF)',wah:'Volltext auf Wahapedia',
+ frT:'Fraktionsregeln',frBtn:'Fraktionsregeln',active:'Ploys in diesem TP'};
 let SS_OPEN=null;
 const modeDef=m=>MODES[m==null?S.cfg.mode:m]||{};
 function ssSecret(){return !!modeDef().secret&&S.cfg.secret!==false;}
@@ -5326,6 +5364,31 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
  if(a==='setupwin'&&G)delete G.dzo;
  if(a==='ss-dz'&&G){e.stopPropagation();push();const w=G.setupWin;G.dzo=t.dataset.v==='o'?w:1-w;log(SSL.dzLog(pname(w),t.dataset.v==='o'?SSL.dzO:SSL.dzG));render();}
  if(a==='ss-go'){e.stopPropagation();S.view='setup';S.stab='p'+t.dataset.v;SS_OPEN=null;tutS().on=false;toTop();render();}},true);
+/* ===== In-game reference: faction rules pop-up, datacards with abilities, ploys used this Turning Point ===== */
+function ssInfo(k){const a=String(k).split('|');const ty=a[0];
+ if(ty==='xdc'||ty==='xab'){const G=g();if(!G)return null;const s=+a[1],o=(G.ops[s]||[]).find(x=>String(x.id)===a[2]);if(!o)return null;const t=tplOf(s,o);
+  if(ty==='xab'){const ab=t&&t.ab&&t.ab[+a[3]];if(!ab)return null;return {t:ab[0],s:esc(o.name)+' · '+SSL.abil,h:`<p>${esc(ab[1])}</p><p><button type="button" data-a="info" data-k="xdc|${s}|${esc(o.id)}">📇 ${SSL.dcFull}</button></p>`};}
+  const ab=t&&t.ab||[];
+  const h=t?`<p class="sm">APL ${t.apl} · ${SSL.mv} ${t.mv}" · ${SSL.sv} ${t.sv}+ · ${t.w} W</p>${t.wp&&t.wp.length?wpTable(t):''}${t.opt?`<p class="hint">${esc(t.opt)}</p>`:''}<h3 style="font-size:20px;margin-top:10px">${SSL.abil}</h3>${ab.length?`<ul class="rl">${ab.map(x=>`<li><b>${esc(x[0])}:</b> ${esc(x[1])}</li>`).join('')}</ul>`:`<p class="sm mut">${SSL.noAb}</p>`}<p class="hint">${abOn()?SSL.abOnT:SSL.abOffT}</p>`
+   :`<p class="sm">APL ${o.apl} · ${o.mw} W</p><p class="hint">${SSL.noTpl}</p>`;
+  return {t:o.name,s:esc(tname(s))+' · '+SSL.dc+' · '+o.w+'/'+o.mw+' W',h};}
+ if(ty==='xfr'){const s=+a[1],p=S.cfg.p[s];if(!p)return null;const t=TD[p.team];let h='';
+  if(t&&t.fac&&t.fac.length)h+=`<ul class="rl">${t.fac.map(f=>`<li><b>${esc(f[0])}:</b> ${esc(f[1])}${f[0]==='Chapter Tactics'?esc(frCtTxt(s)):''}</li>`).join('')}</ul>`;
+  else h+=`<p class="sm mut">${SSL.noFac}</p>`;
+  const pl=p.ploys||[];
+  [['S',SSL.sPl],['F',SSL.fPl]].forEach(([ty2,lab])=>{const l=pl.filter(x=>x.t===ty2&&x.n);if(!l.length)return;h+=`<h3 style="font-size:20px;margin-top:10px">${lab}</h3><ul class="rl">${l.map(x=>{const X=plx(s,x.n);return `<li><b>${esc(x.n)}</b> (${esc(x.c)}CP)${X?` <button type="button" class="ib" data-a="info" data-k="p|${s}|${esc(x.n)}" aria-label="${esc(x.n)}">i</button>`:''}${!X&&x.d?': '+esc(x.d):''}</li>`;}).join('')}</ul>`;});
+  h+=`<p class="hint">${frOn()?SSL.frOnT:SSL.frOffT}</p><p class="sm">${GWPDF[p.team]?xlnk(GWPDF[p.team],SSL.pdf)+' · ':''}${p.team&&p.team!=='custom'&&TEAM[p.team]?lnk('kill-teams/'+p.team,SSL.wah):''}</p>`;
+  return {t:SSL.frT+': '+tname(s),s:esc(pname(s)),h};}
+ return null;}
+function ssDcRow(s,o,t){if(!t)return '';return `<div class="ssdc"><button type="button" class="tk" data-a="info" data-k="xdc|${s}|${esc(o.id)}">📇 ${SSL.dc}</button>${(t.ab||[]).map((x,i)=>`<button type="button" class="tk" data-a="info" data-k="xab|${s}|${esc(o.id)}|${i}">${esc(x[0])}</button>`).join('')}</div>`;}
+function ssScoreApply(){const G=g(),el=$('score');if(!G||!el||el.hidden)return;const pls=el.querySelectorAll('.pl');
+ [0,1].forEach(s=>{const box=pls[s];if(!box||(s===1&&pve()))return;const p=S.cfg.p[s];if(!p)return;
+  const u=G.used&&G.used[s]||{};const names=Object.keys(u).filter(id=>id!=='cr'&&u[id]).map(id=>(p.ploys.find(x=>String(x.id)===id)||{}).n).filter(Boolean);
+  let h='';if(p.team)h+=`<button type="button" class="tk" data-a="info" data-k="xfr|${s}">📜 ${SSL.frBtn}</button>`;
+  if(names.length)h+=`<span class="sm mut">${SSL.active}:</span>`+names.map(n=>plx(s,n)?`<button type="button" class="tk on" data-a="info" data-k="p|${s}|${esc(n)}">${esc(n)}</button>`:`<span class="chip">${esc(n)}</span>`).join('');
+  if(h)box.insertAdjacentHTML('beforeend',`<div class="ssx">${h}</div>`);});}
+function ssActApply(){const G=g(),el=$('step');if(!G||!el||G.step!=='fire'||!G.act||G.act.s>1)return;const o=(G.ops[G.act.s]||[]).find(x=>x.id==G.act.id);if(!o)return;const t=tplOf(G.act.s,o);if(!t)return;
+ const nav=el.querySelector('.nav');if(nav)nav.insertAdjacentHTML('beforebegin',`<div class="box"><h3 style="font-size:18px">${esc(o.name)}</h3>${ssDcRow(G.act.s,o,t)}</div>`);}
 
 /* ================= BOOT ================= */
 function start(data){
@@ -5576,11 +5639,11 @@ function go(i,force){i=Math.max(0,Math.min(ST.length-1,i));if(i===cur&&!force)re
 function opRow(o){const f=Math.max(0,o.w/o.mw),inj=o.w*2<o.mw;return `<div class="kx-op${o.inc?' x':''}${o.exp&&!o.inc?' e':''}" data-op="${o.id}" title="${esc(o.n)}"><span class="o" style="background:${o.inc?'#555':o.ord==='E'?'#e0712c':'#2f86b8'}">${o.inc?'✕':o.ord}</span><span class="n">${esc(o.sh)} · ${esc(o.n)}${o.tok&&o.tok.includes('poison')?' ☣':''}</span><span class="bar"><i style="width:${f*100}%;background:${inj?'#ff6a5a':SIDE[o.s].c}"></i></span><span class="wv">${o.w}/${o.mw}</span></div>`;}
 function renderSide(){const S=ST[cur];$x('kx-ph').textContent=S.ph||'';
  $x('kx-sb').innerHTML=[0,1].map(s=>`<div class="kx-pl" style="--c:${SIDE[s].c}"><div class="nm">${SIDE[s].n}<small>${S.ini===s?T('initiative','Initiative'):''}</small></div><div class="vc"><b>${S.vp[s]}</b> VP · <b>${S.cp[s]}</b> CP</div>${S.ops.filter(o=>o.s===s).map(opRow).join('')}</div>`).join('');
- const st=S.step;$x('kx-step').innerHTML=`${st.who!=null?`<div class="who" style="color:${SIDE[st.who].c}">${SIDE[st.who].n}</div>`:''}<h3>${esc(st.h)}</h3>${st.b}`;
+ const st=S.step;$x('kx-step').innerHTML=`${st.who!=null?`<div class="who" style="color:${SIDE[st.who].c}">${SIDE[st.who].n}</div>`:''}<h3>${esc(st.h)}</h3>${st.b}`;window.KT_KW&&KT_KW($x('kx-step'));
  $x('kx-step').scrollTop=0;$x('kx-cnt').textContent=(cur+1)+' / '+ST.length;$x('kx-prev').disabled=cur===0;$x('kx-next').textContent=cur>=ST.length-1?T('Finish','Beenden'):T('Next','Weiter')+' →';
  const ch=KX.chapters();let j=0;ch.forEach(([k],n)=>{if(k<=cur)j=n;});$x('kx-jump').selectedIndex=j;}
 function showPop(){const p=$x('kx-pop');if(!p)return;if(!sel){p.hidden=true;return;}const S=ST[cur];const h=KX.info(sel,S,cur);if(!h){p.hidden=true;return;}
- p.innerHTML=`<button class="x" aria-label="${T('Close','Schließen')}">✕</button>`+h;p.hidden=false;p.scrollTop=0;}
+ p.innerHTML=`<button class="x" aria-label="${T('Close','Schließen')}">✕</button>`+h;p.hidden=false;p.scrollTop=0;window.KT_KW&&KT_KW(p);}
 /* public */
 window.KTEX={open,close,_KX:KX,_go:go,_state:()=>ST[cur],_set:(o)=>{if('ortho' in o)ortho=o.ortho;if('yaw' in o){yaw=tYaw=o.yaw;}if('pitch' in o){pitch=tPitch=o.pitch;}if('dist' in o){dist=tDist=o.dist;}dirty=true;}};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ex="open"]');if(b){e.preventDefault();open(0);}});

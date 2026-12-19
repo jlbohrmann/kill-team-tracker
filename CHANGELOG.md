@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v12 (2026-12-19)
+- Artifact version: `1797711942-7f05`
+- Artifact SHA-256: `be2d089602f6c0b6…`
+- Clickable keywords in the example game; faction rules pop-up in each player's score card; datacard pop-up with abilities on every operative and the active one; ploys used this Turning Point shown in the score card
+
 ## v11 (2026-12-19)
 - Artifact version: `1797708316-91ca`
 - Artifact SHA-256: `b4b024626ec62043…`
