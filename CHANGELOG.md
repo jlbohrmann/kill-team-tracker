@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v14 (2026-12-19)
+- Artifact version: `1797715028-f210`
+- Artifact SHA-256: `a71c5047ec26bcb6…`
+- Example game: every move counted by the rules (increments rounded up, climb minimum 2", ladder), illegal routes fixed, automatic movement check
+
 ## v13 (2026-12-19)
 - Artifact version: `1797713280-f0db`
 - Artifact SHA-256: `2b969f97be56a552…`
