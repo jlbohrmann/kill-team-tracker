@@ -514,7 +514,7 @@ const ord=()=>PK().scout?['pre-setup','pre-select','pre-deploy','pre-scout','ini
 function nextStep(){const G=g();const O=ord();let i=O.indexOf(G.step);
  if(G.step==='endtp'){if(nem()?nWillEnd():G.tp>=4&&!cpve()){enter('end');return;}if(nem())G.mv.ext=false;G.tp++;enter('init');return;}
  enter(O[i+1]);}
-function enter(st){const G=g();G.step=st;G.ck={};
+function enter(st){if(st==='pre-deploy')ssLoad();const G=g();G.step=st;G.ck={};
  if(st==='pre-select'){G.cp=pve()?[2,0]:[2,2];log('Both start with 2CP');}
  if(st==='init'){G.prevInit=G.init!=null?G.init:G.setupWin;G.init=null;G.rollWin=null;G.rollTie=false;if(G.tp===1&&PK().scout&&!pve()&&G.scoutWin!=null){G.rollWin=G.scoutWin;G.init=G.scoutWin;}}
  if(st==='ready'){
@@ -2104,7 +2104,7 @@ function renderSetup(){if(nem()){renderNemSetup();return;}const C=S.cfg,P=PK();
  <div class="sec" data-ss="p1"><h2 style="color:${col(1)}">${pve()?'Opponent: NPOs':'Player 2'}</h2>${pve()?npoBox():playerBox(1)}</div>
  <div class="nav"><div class="nx" id="setwhy"></div>${g()?'<button data-a="back">Back to the game</button>':''}<button class="pri" data-a="start">${g()?'Start new game':'Start game →'}</button></div>`;
  setWhy();}
-function setupProblem(){return ssEqProblem()||setupProblem0()||ssPost();}
+function setupProblem(){if(lateSel())return ssEqProblem()||frProblem()||'';return ssEqProblem()||setupProblem0()||ssPost();}
 function setupProblem0(){{const f=frProblem();if(f)return f;}if(nem())return nSetupProblem();const C=S.cfg;if(!C.p[0].roster.length)return 'Enter operatives for '+pname(0)+'.';if(pve()&&!C.npo.length)return 'Add at least one NPO.';if(!pve()&&!C.p[1].roster.length)return 'Enter operatives for '+pname(1)+'.';return '';}
 function setWhy(){const w=setupProblem(),el=$('setwhy');if(el)el.textContent=w||'Ready. A game in progress will be replaced.';const b=document.querySelector('[data-a=start]');if(b)b.disabled=!!w;}
 
@@ -2112,7 +2112,7 @@ function setWhy(){const w=setupProblem(),el=$('setwhy');if(el)el.textContent=w||
 function render(){renderTop();renderScore();
  const tu=tutS().on,sv=S.view==='setup'||!g();$('tut').hidden=!tu;$('setup').hidden=tu||!sv;$('step').hidden=tu||sv;
  $('b-tut').classList.toggle('pri',tu);$('b-tut').textContent=tu?'Close tutorial':'Tutorial';
- if(tu)renderTut();else if(sv){renderSetup();ssApply();}else renderStep();  renderTab();save();doTop();upBtn();}
+ if(tu)renderTut();else if(sv){renderSetup();ssApply();}else{renderStep();ssStepApply();}  renderTab();save();doTop();upBtn();}
 function renderTab(){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===S.tab));
  ['kz','ops','dice','vp','ploy','rules'].forEach(t=>$('p-'+t).hidden=t!==S.tab);if(S.tab==='dice')renderDice();
  if(S.tab==='ops')renderOps();if(S.tab==='vp')renderVP();if(S.tab==='ploy')renderPloy();if(S.tab==='rules')renderRules();if(S.tab==='kz'){K.build();K.resize();K.info();}}
@@ -2604,7 +2604,7 @@ const K=(()=>{
   else if(o[0]==='t')tag([o[1],o[2],0.05],o[3],'#fff',OVB[o[4]]||OVB.rd);});}
  function vtag(p,s,ang){const q=proj(p);cx.save();cx.translate(q[0],q[1]);cx.rotate(ang);cx.font='600 12px Barlow,sans-serif';cx.textAlign='center';const w=cx.measureText(s).width+8;cx.fillStyle='rgba(18,20,17,.82)';cx.fillRect(-w/2,-9,w,17);cx.fillStyle='#ece6d6';cx.fillText(s,0,4);cx.restore();}
  function draw(){if(!cv.isConnected||$('p-kz').hidden)return;C0=cam();OMc=ortho?OM():null;cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);
-  const L=lay(),bw=BW(),bh=BH(),dz=L.dz||{ax:'x',d:4},c0='rgba(224,72,62,.28)',c1=pve()?'rgba(156,194,91,.28)':'rgba(65,169,201,.28)',ca=dz.sw?c1:c0,cb=dz.sw?c0:c1,d=+dz.d||3;
+  const L=lay(),bw=BW(),bh=BH(),dz=L.dz||{ax:'x',d:4},c0='rgba(224,72,62,.28)',c1=pve()?'rgba(156,194,91,.28)':'rgba(65,169,201,.28)',ca=(!!dz.sw!==dzFl())?c1:c0,cb=(!!dz.sw!==dzFl())?c0:c1,d=+dz.d||3;
   poly([[0,0,0],[bw,0,0],[bw,bh,0],[0,bh,0]].map(proj),'#4a4637','#2b281f');
   if(L.zn)L.zn.forEach(z=>poly([[z[0],z[1],.01],[z[2],z[1],.01],[z[2],z[3],.01],[z[0],z[3],.01]].map(proj),ZNC[z[4]]||'rgba(0,0,0,0)'));
   else if(!L.empty){if(dz.ax==='y'){poly([[0,0,.01],[bw,0,.01],[bw,d,.01],[0,d,.01]].map(proj),ca);poly([[0,bh-d,.01],[bw,bh-d,.01],[bw,bh,.01],[0,bh,.01]].map(proj),cb);}
@@ -2623,7 +2623,7 @@ const K=(()=>{
   if(lbl){cx.font='600 13px Barlow,sans-serif';cx.textAlign='center';pieces.forEach(p=>{const isSel=sel===p.id;let n;if(!p.ras){if(!BIG.has(p.type)&&!isSel&&!ED)return;n=DESC[p.type][0];}else{const big=BIG.has(p.type);if(!p.lb&&!isSel)return;n=((big&&!ortho)||isSel)?(p.lb?p.lb+' · ':'')+(DESC[p.type]||['?'])[0]:p.lb;}const q=proj([p.cx,p.cy,p.top+0.6]);const w=cx.measureText(n).width+10;cx.fillStyle='rgba(18,20,17,.78)';cx.fillRect(q[0]-w/2,q[1]-15,w,19);cx.fillStyle=isSel?'#ff8f86':'#ece6d6';cx.fillText(n,q[0],q[1]-1);});}
   overlay();
   if(L.empty){cx.fillStyle='rgba(18,20,17,.8)';const msg=S.cfg.kz==='volkus'?'':'No map selected';if(msg){cx.font='600 18px Barlow,sans-serif';const w=cx.measureText(msg).width+24;cx.fillRect(W/2-w/2,H/2-18,w,34);cx.fillStyle='#ece6d6';cx.textAlign='center';cx.fillText(msg,W/2,H/2+5);}}
-  $('kzleg').textContent=(ED?'Editing: '+layName(ED.id)+' · drag terrain and markers':meas?'Measure: tap two points on the floor':layName(effLay())+(S.cfg.layout&&!hasLay(S.cfg.layout)?' (not built yet)':''))+(ortho?' · map view':'')+(L.empty?'':L.zn?' · orange: '+pname(0)+' · blue: '+pname(1):' · red: '+pname(dz.sw?1:0)+' · '+(pve()?'green':'blue')+': '+pname(dz.sw?0:1));}
+  $('kzleg').textContent=(ED?'Editing: '+layName(ED.id)+' · drag terrain and markers':meas?'Measure: tap two points on the floor':layName(effLay())+(S.cfg.layout&&!hasLay(S.cfg.layout)?' (not built yet)':''))+(ortho?' · map view':'')+(L.empty?'':L.zn?' · orange: '+pname(0)+' · blue: '+pname(1):dzLeg(dz));}
  function poly(P,fill,stroke){cx.beginPath();cx.moveTo(P[0][0],P[0][1]);for(let i=1;i<P.length;i++)cx.lineTo(P[i][0],P[i][1]);cx.closePath();cx.fillStyle=fill;cx.fill();if(stroke){cx.strokeStyle=stroke;cx.lineWidth=1;cx.stroke();}}
  function inPoly(x,y,P){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){if(((P[i][1]>y)!==(P[j][1]>y))&&(x<(P[j][0]-P[i][0])*(y-P[i][1])/(P[j][1]-P[i][1])+P[i][0]))c=!c;}return c;}
  function pick(x,y){for(let i=faces.length-1;i>=0;i--){if(faces[i].pid!=='m'&&inPoly(x,y,faces[i].P))return faces[i].pid;}return null;}
@@ -2730,7 +2730,16 @@ const SSL={gen:'General',tabs:'Setup sections',secret:'Secret selection on one d
  size:(a,b)=>a+' operatives entered; this kill team normally fields '+b+'. Check the team selection rules.',
  lead:n=>n?'More than one leader selected.':'No leader selected.',
  needCrit:'Determine the Crit Op first: select it here in the step or in Setup → General.',critLab:'Crit Op',critSel:'Select…',
- needTac:n=>'Tac Op missing for '+n+'. Each player selects it privately: Setup → their own section → Tac Op (the game in progress is kept).'};
+ needTac:n=>'Tac Op missing for '+n+'. Each player selects it privately: Setup → their own section → Tac Op (the game in progress is kept).',
+ legR:'red',legB:'blue',legG:'green',dzOr:'orange map zone',dzTbd:'drop zones: chosen in the game by the player with the initiative',
+ dzT:'Drop zones',dzP:(w,o)=>'<b>'+w+'</b> has the initiative and selects a drop zone. '+o+' gets the other one.',
+ dzO:'Orange drop zone',dzG:'Grey drop zone',dzRes:(a,b)=>a+': orange drop zone · '+b+': grey drop zone.',
+ dzH:'Orange and grey as on the map card. In the 3D view each drop zone then shows its owner\'s colour.',
+ dzLog:(n,z)=>n+' selects the '+z.toLowerCase(),needDz:n=>n+' (initiative) must select a drop zone first.',
+ selT:'Select operatives, equipment and Tac Op',selS:'Each player opens their own section alone, selects and confirms. Both selections are revealed together when you continue.',selO:'Each player selects operatives, equipment and Tac Op in their section.',
+ selBtn:'Select privately',selEd:'Edit',nOps:n=>n+' operatives',needOps:n=>'No operatives selected for '+n+' yet.',
+ logRev:'Operatives and equipment revealed',
+ later:'Operatives, equipment and Tac Op can also be selected later: the game asks for them after the drop zones are allocated, as in the official sequence.'};
 let SS_OPEN=null;
 const modeDef=m=>MODES[m==null?S.cfg.mode:m]||{};
 function ssSecret(){return !!modeDef().secret&&S.cfg.secret!==false;}
@@ -2743,7 +2752,7 @@ function ssWarn(i){const p=S.cfg.p[i],td=TD[p.team],w=[];
  if(td&&td.size&&p.roster.length&&p.roster.length!==td.size&&!nem())w.push(SSL.size(p.roster.length,td.size));
  if(td&&p.roster.length&&!nem()){const ld=p.roster.filter(r=>{const o=td.ops.find(x=>x.k===r.tpl);return o&&o.lead;}).length;if(ld!==1)w.push(SSL.lead(ld));}
  return w.join(' ');}
-function ssPost(){if(!ssSecret())return '';for(const i of [0,1])if(ssHuman(i)&&!ssOk(i))return SSL.confirm(pname(i),i+2);return '';}
+function ssPost(){if(!ssSecret()||lateSel())return '';for(const i of [0,1])if(ssHuman(i)&&!ssOk(i))return SSL.confirm(pname(i),i+2);return '';}
 function ssApply(){const root=$('setup');if(!root)return;const secs=[...root.querySelectorAll('[data-ss]')];if(secs.length<3)return;
  const tab=ssTab(),sec=ssSecret(),md=modeDef();
  const lab=k=>{const el=root.querySelector('[data-ss='+k+'] h2');return el?el.textContent:k;};
@@ -2761,25 +2770,54 @@ function ssApply(){const root=$('setup');if(!root)return;const secs=[...root.que
  const i=+tab[1],ps=root.querySelector('[data-ss='+tab+']');
  if(sec&&ssHuman(i)&&SS_OPEN!==i){ps.hidden=true;const cv=document.createElement('div');cv.className='sscover';cv.style.setProperty('--c',col(i));
   cv.innerHTML=`<div class="sslock" aria-hidden="true">🔒</div><h2>${esc(lab(tab))}</h2><p>${SSL.handTo(esc(pname(i)))}</p>${ssOk(i)?`<p class="sm">${SSL.done}</p>`:''}<button class="pri" type="button" data-a="ss-open" data-v="${i}">${SSL.open(esc(pname(i)))}</button>`;ps.after(cv);return;}
+ if(lateSel()&&!g())ps.querySelector('h2').insertAdjacentHTML('afterend',`<p class="hint">${SSL.later}</p>`);
  if(sec&&ssHuman(i)){ps.querySelector('h2').insertAdjacentHTML('afterend',`<p class="sshint">${SSL.priv(esc(pname(1-i)))}</p>`);const w=ssWarn(i);
   ps.insertAdjacentHTML('beforeend',`<div class="sslockbar">${w?`<p class="hint" style="color:#ffb4ab">${esc(w)}</p>`:''}<button type="button" class="pri" data-a="ss-done" data-v="${i}">${i===0&&ssHuman(1)?SSL.doneNext(esc(pname(1))):SSL.doneEnd}</button></div>`);}
  else{const w=ssHuman(i)?ssWarn(i):'';ps.insertAdjacentHTML('beforeend',`${w?`<p class="hint" style="color:#ffb4ab">${esc(w)}</p>`:''}<div class="row ssnext">${i===0?nb('p1',SSL.next(esc(lab('p1'))),'pri'):nb('gen',SSL.back)}</div>`);}}
 function ssDirty(t){if(!t||!t.closest)return;const x=t.closest('[data-ss^="p"]');if(!x)return;const i=+x.dataset.ss[1];if(S.cfg.ok&&S.cfg.ok[i])S.cfg.ok[i]=false;}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a;
- if(!a.startsWith('ss-')){if(!/^(info|info-x|info-back|ss-)/.test(a))ssDirty(t);if(a==='tosetup'||a==='back'||a==='start')SS_OPEN=null;if(a==='start'&&ssSecret()&&!setupProblem())setTimeout(()=>toast(SSL.revealed),50);if(a==='newgame'){S.cfg.ok=[false,false];S.stab='gen';}return;}
+ if(!a.startsWith('ss-')){if(!/^(info|info-x|info-back|ss-)/.test(a))ssDirty(t);if(a==='tosetup'||a==='back'||a==='start')SS_OPEN=null;if(a==='start'&&ssSecret()&&!lateSel()&&!setupProblem())setTimeout(()=>toast(SSL.revealed),50);if(a==='newgame'){S.cfg.ok=[false,false];S.stab='gen';}return;}
  e.stopPropagation();const v=t.dataset.v;
  if(a==='ss-tab'){S.stab=v;SS_OPEN=null;}
  else if(a==='ss-open')SS_OPEN=+v;
- else if(a==='ss-done'){const i=+v;S.cfg.ok=Array.isArray(S.cfg.ok)?S.cfg.ok:[false,false];S.cfg.ok[i]=true;SS_OPEN=null;S.stab=i===0&&ssHuman(1)&&!ssOk(1)?'p1':'gen';toast(SSL.hidden(pname(i)));}
+ else if(a==='ss-done'){const i=+v;S.cfg.ok=Array.isArray(S.cfg.ok)?S.cfg.ok:[false,false];S.cfg.ok[i]=true;SS_OPEN=null;S.stab=i===0&&ssHuman(1)&&!ssOk(1)?'p1':'gen';const G=g();if(G&&G.step==='pre-select'&&lateSel()){const o=1-i;if(!ssOk(o)){S.stab='p'+o;}else S.view='game';}toast(SSL.hidden(pname(i)));}
  toTop();render();},true);
 document.addEventListener('input',e=>ssDirty(e.target),true);
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.ssk==='secret'){S.cfg.secret=t.checked;SS_OPEN=null;render();e.stopPropagation();return;}ssDirty(t);},true);
 /* critical checks before the next step (kept to rule-relevant decisions only) */
 function ssAdv(){const G=g();if(!G||pve()||nem())return '';const P=PK();
  if(G.step==='pre-setup'&&P.crit&&P.crit.length&&!S.cfg.crit)return SSL.needCrit;
+ if(G.step==='pre-setup'&&G.setupWin!=null&&G.dzo==null)return SSL.needDz(pname(G.setupWin));
+ if(G.step==='pre-select'&&lateSel()){const w=ssSelAdv();if(w)return w;}
  if(G.step==='pre-select'&&P.tac){const m=[0,1].filter(x=>!tacName(x));if(m.length)return SSL.needTac(m.map(pname).join(' & '));}
  return '';}
 function ssCritPick(){const C=S.cfg,P=PK();if(C.crit||!P.crit||!P.crit.length)return '';return `<div class="box"><label class="f">${SSL.critLab}<select data-f="crit"><option value="">${SSL.critSel}</option>${P.crit.map(c=>`<option>${esc(c[0])}</option>`).join('')}</select></label></div>`;}
+/* ===== Operatives after drop zones (Approved Ops / Core Book order): in player vs player the game starts with the battle setup; operatives, equipment and Tac Op are selected afterwards, in secret ===== */
+const lateSel=()=>ML(S.cfg.mode)==='pvp'&&!nem();
+const dzOn=()=>!pve()&&!nem();
+function dzFl(){const G=g();return !!(G&&dzOn()&&G.dzo===1);}
+function dzLeg(dz){const G=g();if(G&&dzOn()&&G.dzo!=null)return ' · '+SSL.legR+': '+pname(0)+' · '+SSL.legB+': '+pname(1)+' · '+SSL.dzOr+': '+pname(G.dzo);
+ if(dzOn())return ' · '+SSL.dzTbd;
+ return ' · '+SSL.legR+': '+pname(dz.sw?1:0)+' · '+SSL.legG+': '+pname(dz.sw?0:1);}
+function ssLoad(){if(!lateSel())return;const old=S.g,h=S.hist,v=S.view;startGame();const n=S.g;old.ops=n.ops;old.eq=n.eq;old.start=n.start;S.g=old;S.hist=h;S.view=v;
+ log(SSL.logRev);if(ssSecret())setTimeout(()=>toast(SSL.revealed),60);}
+function ssSelAdv(){const P=PK();for(const s of [0,1]){const p=S.cfg.p[s];
+  if(!p.roster.length)return SSL.needOps(pname(s));
+  {const n=eqCount(p.equip||{});if(n>4)return SSL.eqMax(pname(s),n);}
+  if(P.tac&&!tacName(s))return SSL.needTac(pname(s));
+  if(ssSecret()&&!ssOk(s))return SSL.confirm(pname(s),s+2);}
+ return '';}
+function ssStepApply(){const G=g(),el=$('step');if(!G||!el)return;const nav=el.querySelector('.nav');if(!nav)return;let h='';
+ if(G.step==='pre-setup'&&dzOn()&&G.setupWin!=null){const w=G.setupWin,o=G.dzo;
+  h=`<div class="box"><h3>${SSL.dzT}</h3><p class="sm">${SSL.dzP(esc(pname(w)),esc(pname(1-w)))}</p><div class="seg">${[['o',SSL.dzO],['g',SSL.dzG]].map(([k,l])=>`<button type="button" data-a="ss-dz" data-v="${k}" class="${o!=null&&((k==='o')===(o===w))?'on':''}">${l}</button>`).join('')}</div>${o!=null?`<p class="sm" style="margin-top:6px">${SSL.dzRes(esc(pname(o)),esc(pname(1-o)))}</p>`:''}<p class="hint">${SSL.dzH}</p></div>`;}
+ if(G.step==='pre-select'&&lateSel()){const sec=ssSecret();
+  h=`<div class="box"><h3>${SSL.selT}</h3><p class="sm">${sec?SSL.selS:SSL.selO}</p>${[0,1].map(s=>{const p=S.cfg.p[s],n=p.roster.length;const st=sec?(ssOk(s)?SSL.stOk:SSL.stOpen):(n?SSL.nOps(n):SSL.stOpen);
+   return `<div class="row" style="margin:6px 0"><b style="color:${col(s)};min-width:110px">${esc(pname(s))}</b><span class="chip">${st}</span><button type="button" data-a="ss-go" data-v="${s}">${sec?'🔒 '+SSL.selBtn:SSL.selEd}</button></div>`;}).join('')}</div>`;}
+ if(h)nav.insertAdjacentHTML('beforebegin',h);}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,G=g();
+ if(a==='setupwin'&&G)delete G.dzo;
+ if(a==='ss-dz'&&G){e.stopPropagation();push();const w=G.setupWin;G.dzo=t.dataset.v==='o'?w:1-w;log(SSL.dzLog(pname(w),t.dataset.v==='o'?SSL.dzO:SSL.dzG));render();}
+ if(a==='ss-go'){e.stopPropagation();S.view='setup';S.stab='p'+t.dataset.v;SS_OPEN=null;tutS().on=false;toTop();render();}},true);
 
 /* ================= BOOT ================= */
 function start(data){
@@ -2984,7 +3022,7 @@ const ord=()=>PK().scout?['pre-setup','pre-select','pre-deploy','pre-scout','ini
 function nextStep(){const G=g();const O=ord();let i=O.indexOf(G.step);
  if(G.step==='endtp'){if(nem()?nWillEnd():G.tp>=4&&!cpve()){enter('end');return;}if(nem())G.mv.ext=false;G.tp++;enter('init');return;}
  enter(O[i+1]);}
-function enter(st){const G=g();G.step=st;G.ck={};
+function enter(st){if(st==='pre-deploy')ssLoad();const G=g();G.step=st;G.ck={};
  if(st==='pre-select'){G.cp=pve()?[2,0]:[2,2];log('Beide starten mit 2CP');}
  if(st==='init'){G.prevInit=G.init!=null?G.init:G.setupWin;G.init=null;G.rollWin=null;G.rollTie=false;if(G.tp===1&&PK().scout&&!pve()&&G.scoutWin!=null){G.rollWin=G.scoutWin;G.init=G.scoutWin;}}
  if(st==='ready'){
@@ -4574,7 +4612,7 @@ function renderSetup(){if(nem()){renderNemSetup();return;}const C=S.cfg,P=PK();
  <div class="sec" data-ss="p1"><h2 style="color:${col(1)}">${pve()?'Gegner: NPOs':'Spieler 2'}</h2>${pve()?npoBox():playerBox(1)}</div>
  <div class="nav"><div class="nx" id="setwhy"></div>${g()?'<button data-a="back">Zurück zum Spiel</button>':''}<button class="pri" data-a="start">${g()?'Neues Spiel starten':'Spiel starten →'}</button></div>`;
  setWhy();}
-function setupProblem(){return ssEqProblem()||setupProblem0()||ssPost();}
+function setupProblem(){if(lateSel())return ssEqProblem()||frProblem()||'';return ssEqProblem()||setupProblem0()||ssPost();}
 function setupProblem0(){{const f=frProblem();if(f)return f;}if(nem())return nSetupProblem();const C=S.cfg;if(!C.p[0].roster.length)return 'Trage Operatoren für '+pname(0)+' ein.';if(pve()&&!C.npo.length)return 'Füge mindestens einen NPO hinzu.';if(!pve()&&!C.p[1].roster.length)return 'Trage Operatoren für '+pname(1)+' ein.';return '';}
 function setWhy(){const w=setupProblem(),el=$('setwhy');if(el)el.textContent=w||'Bereit. Ein laufendes Spiel wird dabei ersetzt.';const b=document.querySelector('[data-a=start]');if(b)b.disabled=!!w;}
 
@@ -4582,7 +4620,7 @@ function setWhy(){const w=setupProblem(),el=$('setwhy');if(el)el.textContent=w||
 function render(){renderTop();renderScore();
  const tu=tutS().on,sv=S.view==='setup'||!g();$('tut').hidden=!tu;$('setup').hidden=tu||!sv;$('step').hidden=tu||sv;
  $('b-tut').classList.toggle('pri',tu);$('b-tut').textContent=tu?'Tutorial schließen':'Tutorial';
- if(tu)renderTut();else if(sv){renderSetup();ssApply();}else renderStep();  renderTab();save();doTop();upBtn();}
+ if(tu)renderTut();else if(sv){renderSetup();ssApply();}else{renderStep();ssStepApply();}  renderTab();save();doTop();upBtn();}
 function renderTab(){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===S.tab));
  ['kz','ops','dice','vp','ploy','rules'].forEach(t=>$('p-'+t).hidden=t!==S.tab);if(S.tab==='dice')renderDice();
  if(S.tab==='ops')renderOps();if(S.tab==='vp')renderVP();if(S.tab==='ploy')renderPloy();if(S.tab==='rules')renderRules();if(S.tab==='kz'){K.build();K.resize();K.info();}}
@@ -5074,7 +5112,7 @@ const K=(()=>{
   else if(o[0]==='t')tag([o[1],o[2],0.05],o[3],'#fff',OVB[o[4]]||OVB.rd);});}
  function vtag(p,s,ang){const q=proj(p);cx.save();cx.translate(q[0],q[1]);cx.rotate(ang);cx.font='600 12px Barlow,sans-serif';cx.textAlign='center';const w=cx.measureText(s).width+8;cx.fillStyle='rgba(18,20,17,.82)';cx.fillRect(-w/2,-9,w,17);cx.fillStyle='#ece6d6';cx.fillText(s,0,4);cx.restore();}
  function draw(){if(!cv.isConnected||$('p-kz').hidden)return;C0=cam();OMc=ortho?OM():null;cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);
-  const L=lay(),bw=BW(),bh=BH(),dz=L.dz||{ax:'x',d:4},c0='rgba(224,72,62,.28)',c1=pve()?'rgba(156,194,91,.28)':'rgba(65,169,201,.28)',ca=dz.sw?c1:c0,cb=dz.sw?c0:c1,d=+dz.d||3;
+  const L=lay(),bw=BW(),bh=BH(),dz=L.dz||{ax:'x',d:4},c0='rgba(224,72,62,.28)',c1=pve()?'rgba(156,194,91,.28)':'rgba(65,169,201,.28)',ca=(!!dz.sw!==dzFl())?c1:c0,cb=(!!dz.sw!==dzFl())?c0:c1,d=+dz.d||3;
   poly([[0,0,0],[bw,0,0],[bw,bh,0],[0,bh,0]].map(proj),'#4a4637','#2b281f');
   if(L.zn)L.zn.forEach(z=>poly([[z[0],z[1],.01],[z[2],z[1],.01],[z[2],z[3],.01],[z[0],z[3],.01]].map(proj),ZNC[z[4]]||'rgba(0,0,0,0)'));
   else if(!L.empty){if(dz.ax==='y'){poly([[0,0,.01],[bw,0,.01],[bw,d,.01],[0,d,.01]].map(proj),ca);poly([[0,bh-d,.01],[bw,bh-d,.01],[bw,bh,.01],[0,bh,.01]].map(proj),cb);}
@@ -5093,7 +5131,7 @@ const K=(()=>{
   if(lbl){cx.font='600 13px Barlow,sans-serif';cx.textAlign='center';pieces.forEach(p=>{const isSel=sel===p.id;let n;if(!p.ras){if(!BIG.has(p.type)&&!isSel&&!ED)return;n=DESC[p.type][0];}else{const big=BIG.has(p.type);if(!p.lb&&!isSel)return;n=((big&&!ortho)||isSel)?(p.lb?p.lb+' · ':'')+(DESC[p.type]||['?'])[0]:p.lb;}const q=proj([p.cx,p.cy,p.top+0.6]);const w=cx.measureText(n).width+10;cx.fillStyle='rgba(18,20,17,.78)';cx.fillRect(q[0]-w/2,q[1]-15,w,19);cx.fillStyle=isSel?'#ff8f86':'#ece6d6';cx.fillText(n,q[0],q[1]-1);});}
   overlay();
   if(L.empty){cx.fillStyle='rgba(18,20,17,.8)';const msg=S.cfg.kz==='volkus'?'':'Keine Karte gewählt';if(msg){cx.font='600 18px Barlow,sans-serif';const w=cx.measureText(msg).width+24;cx.fillRect(W/2-w/2,H/2-18,w,34);cx.fillStyle='#ece6d6';cx.textAlign='center';cx.fillText(msg,W/2,H/2+5);}}
-  $('kzleg').textContent=(ED?'Bearbeiten: '+layName(ED.id)+' · Gelände und Marker ziehen':meas?'Messen: zwei Punkte auf dem Boden antippen':layName(effLay())+(S.cfg.layout&&!hasLay(S.cfg.layout)?' (noch nicht nachgebaut)':''))+(ortho?' · Kartenansicht':'')+(L.empty?'':L.zn?' · orange: '+pname(0)+' · blau: '+pname(1):' · rot: '+pname(dz.sw?1:0)+' · '+(pve()?'grün':'blau')+': '+pname(dz.sw?0:1));}
+  $('kzleg').textContent=(ED?'Bearbeiten: '+layName(ED.id)+' · Gelände und Marker ziehen':meas?'Messen: zwei Punkte auf dem Boden antippen':layName(effLay())+(S.cfg.layout&&!hasLay(S.cfg.layout)?' (noch nicht nachgebaut)':''))+(ortho?' · Kartenansicht':'')+(L.empty?'':L.zn?' · orange: '+pname(0)+' · blau: '+pname(1):dzLeg(dz));}
  function poly(P,fill,stroke){cx.beginPath();cx.moveTo(P[0][0],P[0][1]);for(let i=1;i<P.length;i++)cx.lineTo(P[i][0],P[i][1]);cx.closePath();cx.fillStyle=fill;cx.fill();if(stroke){cx.strokeStyle=stroke;cx.lineWidth=1;cx.stroke();}}
  function inPoly(x,y,P){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){if(((P[i][1]>y)!==(P[j][1]>y))&&(x<(P[j][0]-P[i][0])*(y-P[i][1])/(P[j][1]-P[i][1])+P[i][0]))c=!c;}return c;}
  function pick(x,y){for(let i=faces.length-1;i>=0;i--){if(faces[i].pid!=='m'&&inPoly(x,y,faces[i].P))return faces[i].pid;}return null;}
@@ -5200,7 +5238,16 @@ const SSL={gen:'Allgemein',tabs:'Bereiche der Aufstellung',secret:'Geheime Auswa
  size:(a,b)=>a+' Operatoren eingetragen; dieses Kill Team stellt normalerweise '+b+'. Prüfe die Auswahlregeln des Teams.',
  lead:n=>n?'Mehr als ein Anführer gewählt.':'Kein Anführer gewählt.',
  needCrit:'Lege zuerst die Crit Op fest: hier im Schritt wählen oder in Aufstellung → Allgemein.',critLab:'Crit Op',critSel:'Wählen…',
- needTac:n=>'Tac Op fehlt bei '+n+'. Jeder wählt sie privat: Aufstellung → eigener Bereich → Tac Op (das laufende Spiel bleibt erhalten).'};
+ needTac:n=>'Tac Op fehlt bei '+n+'. Jeder wählt sie privat: Aufstellung → eigener Bereich → Tac Op (das laufende Spiel bleibt erhalten).',
+ legR:'rot',legB:'blau',legG:'grün',dzOr:'orange Kartenzone',dzTbd:'Drop Zones: wählt im Spiel, wer die Initiative hat',
+ dzT:'Drop Zones',dzP:(w,o)=>'<b>'+w+'</b> hat die Initiative und wählt eine Drop Zone. '+o+' bekommt die andere.',
+ dzO:'Orange Drop Zone',dzG:'Graue Drop Zone',dzRes:(a,b)=>a+': orange Drop Zone · '+b+': graue Drop Zone.',
+ dzH:'Orange und grau wie auf der Karte. In der 3D-Ansicht zeigt jede Drop Zone danach die Farbe ihres Besitzers.',
+ dzLog:(n,z)=>n+' wählt die '+z,needDz:n=>n+' (Initiative) muss zuerst eine Drop Zone wählen.',
+ selT:'Operatoren, Ausrüstung und Tac Op wählen',selS:'Jeder öffnet allein seinen Bereich, wählt und bestätigt. Beim Weitergehen werden beide Auswahlen gleichzeitig aufgedeckt.',selO:'Jeder wählt in seinem Bereich Operatoren, Ausrüstung und Tac Op.',
+ selBtn:'Privat wählen',selEd:'Bearbeiten',nOps:n=>n+' Operatoren',needOps:n=>'Für '+n+' sind noch keine Operatoren gewählt.',
+ logRev:'Operatoren und Ausrüstung aufgedeckt',
+ later:'Operatoren, Ausrüstung und Tac Op können auch später gewählt werden: Das Spiel fragt danach, sobald die Drop Zones verteilt sind, wie im offiziellen Ablauf.'};
 let SS_OPEN=null;
 const modeDef=m=>MODES[m==null?S.cfg.mode:m]||{};
 function ssSecret(){return !!modeDef().secret&&S.cfg.secret!==false;}
@@ -5213,7 +5260,7 @@ function ssWarn(i){const p=S.cfg.p[i],td=TD[p.team],w=[];
  if(td&&td.size&&p.roster.length&&p.roster.length!==td.size&&!nem())w.push(SSL.size(p.roster.length,td.size));
  if(td&&p.roster.length&&!nem()){const ld=p.roster.filter(r=>{const o=td.ops.find(x=>x.k===r.tpl);return o&&o.lead;}).length;if(ld!==1)w.push(SSL.lead(ld));}
  return w.join(' ');}
-function ssPost(){if(!ssSecret())return '';for(const i of [0,1])if(ssHuman(i)&&!ssOk(i))return SSL.confirm(pname(i),i+2);return '';}
+function ssPost(){if(!ssSecret()||lateSel())return '';for(const i of [0,1])if(ssHuman(i)&&!ssOk(i))return SSL.confirm(pname(i),i+2);return '';}
 function ssApply(){const root=$('setup');if(!root)return;const secs=[...root.querySelectorAll('[data-ss]')];if(secs.length<3)return;
  const tab=ssTab(),sec=ssSecret(),md=modeDef();
  const lab=k=>{const el=root.querySelector('[data-ss='+k+'] h2');return el?el.textContent:k;};
@@ -5231,25 +5278,54 @@ function ssApply(){const root=$('setup');if(!root)return;const secs=[...root.que
  const i=+tab[1],ps=root.querySelector('[data-ss='+tab+']');
  if(sec&&ssHuman(i)&&SS_OPEN!==i){ps.hidden=true;const cv=document.createElement('div');cv.className='sscover';cv.style.setProperty('--c',col(i));
   cv.innerHTML=`<div class="sslock" aria-hidden="true">🔒</div><h2>${esc(lab(tab))}</h2><p>${SSL.handTo(esc(pname(i)))}</p>${ssOk(i)?`<p class="sm">${SSL.done}</p>`:''}<button class="pri" type="button" data-a="ss-open" data-v="${i}">${SSL.open(esc(pname(i)))}</button>`;ps.after(cv);return;}
+ if(lateSel()&&!g())ps.querySelector('h2').insertAdjacentHTML('afterend',`<p class="hint">${SSL.later}</p>`);
  if(sec&&ssHuman(i)){ps.querySelector('h2').insertAdjacentHTML('afterend',`<p class="sshint">${SSL.priv(esc(pname(1-i)))}</p>`);const w=ssWarn(i);
   ps.insertAdjacentHTML('beforeend',`<div class="sslockbar">${w?`<p class="hint" style="color:#ffb4ab">${esc(w)}</p>`:''}<button type="button" class="pri" data-a="ss-done" data-v="${i}">${i===0&&ssHuman(1)?SSL.doneNext(esc(pname(1))):SSL.doneEnd}</button></div>`);}
  else{const w=ssHuman(i)?ssWarn(i):'';ps.insertAdjacentHTML('beforeend',`${w?`<p class="hint" style="color:#ffb4ab">${esc(w)}</p>`:''}<div class="row ssnext">${i===0?nb('p1',SSL.next(esc(lab('p1'))),'pri'):nb('gen',SSL.back)}</div>`);}}
 function ssDirty(t){if(!t||!t.closest)return;const x=t.closest('[data-ss^="p"]');if(!x)return;const i=+x.dataset.ss[1];if(S.cfg.ok&&S.cfg.ok[i])S.cfg.ok[i]=false;}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a;
- if(!a.startsWith('ss-')){if(!/^(info|info-x|info-back|ss-)/.test(a))ssDirty(t);if(a==='tosetup'||a==='back'||a==='start')SS_OPEN=null;if(a==='start'&&ssSecret()&&!setupProblem())setTimeout(()=>toast(SSL.revealed),50);if(a==='newgame'){S.cfg.ok=[false,false];S.stab='gen';}return;}
+ if(!a.startsWith('ss-')){if(!/^(info|info-x|info-back|ss-)/.test(a))ssDirty(t);if(a==='tosetup'||a==='back'||a==='start')SS_OPEN=null;if(a==='start'&&ssSecret()&&!lateSel()&&!setupProblem())setTimeout(()=>toast(SSL.revealed),50);if(a==='newgame'){S.cfg.ok=[false,false];S.stab='gen';}return;}
  e.stopPropagation();const v=t.dataset.v;
  if(a==='ss-tab'){S.stab=v;SS_OPEN=null;}
  else if(a==='ss-open')SS_OPEN=+v;
- else if(a==='ss-done'){const i=+v;S.cfg.ok=Array.isArray(S.cfg.ok)?S.cfg.ok:[false,false];S.cfg.ok[i]=true;SS_OPEN=null;S.stab=i===0&&ssHuman(1)&&!ssOk(1)?'p1':'gen';toast(SSL.hidden(pname(i)));}
+ else if(a==='ss-done'){const i=+v;S.cfg.ok=Array.isArray(S.cfg.ok)?S.cfg.ok:[false,false];S.cfg.ok[i]=true;SS_OPEN=null;S.stab=i===0&&ssHuman(1)&&!ssOk(1)?'p1':'gen';const G=g();if(G&&G.step==='pre-select'&&lateSel()){const o=1-i;if(!ssOk(o)){S.stab='p'+o;}else S.view='game';}toast(SSL.hidden(pname(i)));}
  toTop();render();},true);
 document.addEventListener('input',e=>ssDirty(e.target),true);
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.ssk==='secret'){S.cfg.secret=t.checked;SS_OPEN=null;render();e.stopPropagation();return;}ssDirty(t);},true);
 /* critical checks before the next step (kept to rule-relevant decisions only) */
 function ssAdv(){const G=g();if(!G||pve()||nem())return '';const P=PK();
  if(G.step==='pre-setup'&&P.crit&&P.crit.length&&!S.cfg.crit)return SSL.needCrit;
+ if(G.step==='pre-setup'&&G.setupWin!=null&&G.dzo==null)return SSL.needDz(pname(G.setupWin));
+ if(G.step==='pre-select'&&lateSel()){const w=ssSelAdv();if(w)return w;}
  if(G.step==='pre-select'&&P.tac){const m=[0,1].filter(x=>!tacName(x));if(m.length)return SSL.needTac(m.map(pname).join(' & '));}
  return '';}
 function ssCritPick(){const C=S.cfg,P=PK();if(C.crit||!P.crit||!P.crit.length)return '';return `<div class="box"><label class="f">${SSL.critLab}<select data-f="crit"><option value="">${SSL.critSel}</option>${P.crit.map(c=>`<option>${esc(c[0])}</option>`).join('')}</select></label></div>`;}
+/* ===== Operatives after drop zones (Approved Ops / Core Book order): in player vs player the game starts with the battle setup; operatives, equipment and Tac Op are selected afterwards, in secret ===== */
+const lateSel=()=>ML(S.cfg.mode)==='pvp'&&!nem();
+const dzOn=()=>!pve()&&!nem();
+function dzFl(){const G=g();return !!(G&&dzOn()&&G.dzo===1);}
+function dzLeg(dz){const G=g();if(G&&dzOn()&&G.dzo!=null)return ' · '+SSL.legR+': '+pname(0)+' · '+SSL.legB+': '+pname(1)+' · '+SSL.dzOr+': '+pname(G.dzo);
+ if(dzOn())return ' · '+SSL.dzTbd;
+ return ' · '+SSL.legR+': '+pname(dz.sw?1:0)+' · '+SSL.legG+': '+pname(dz.sw?0:1);}
+function ssLoad(){if(!lateSel())return;const old=S.g,h=S.hist,v=S.view;startGame();const n=S.g;old.ops=n.ops;old.eq=n.eq;old.start=n.start;S.g=old;S.hist=h;S.view=v;
+ log(SSL.logRev);if(ssSecret())setTimeout(()=>toast(SSL.revealed),60);}
+function ssSelAdv(){const P=PK();for(const s of [0,1]){const p=S.cfg.p[s];
+  if(!p.roster.length)return SSL.needOps(pname(s));
+  {const n=eqCount(p.equip||{});if(n>4)return SSL.eqMax(pname(s),n);}
+  if(P.tac&&!tacName(s))return SSL.needTac(pname(s));
+  if(ssSecret()&&!ssOk(s))return SSL.confirm(pname(s),s+2);}
+ return '';}
+function ssStepApply(){const G=g(),el=$('step');if(!G||!el)return;const nav=el.querySelector('.nav');if(!nav)return;let h='';
+ if(G.step==='pre-setup'&&dzOn()&&G.setupWin!=null){const w=G.setupWin,o=G.dzo;
+  h=`<div class="box"><h3>${SSL.dzT}</h3><p class="sm">${SSL.dzP(esc(pname(w)),esc(pname(1-w)))}</p><div class="seg">${[['o',SSL.dzO],['g',SSL.dzG]].map(([k,l])=>`<button type="button" data-a="ss-dz" data-v="${k}" class="${o!=null&&((k==='o')===(o===w))?'on':''}">${l}</button>`).join('')}</div>${o!=null?`<p class="sm" style="margin-top:6px">${SSL.dzRes(esc(pname(o)),esc(pname(1-o)))}</p>`:''}<p class="hint">${SSL.dzH}</p></div>`;}
+ if(G.step==='pre-select'&&lateSel()){const sec=ssSecret();
+  h=`<div class="box"><h3>${SSL.selT}</h3><p class="sm">${sec?SSL.selS:SSL.selO}</p>${[0,1].map(s=>{const p=S.cfg.p[s],n=p.roster.length;const st=sec?(ssOk(s)?SSL.stOk:SSL.stOpen):(n?SSL.nOps(n):SSL.stOpen);
+   return `<div class="row" style="margin:6px 0"><b style="color:${col(s)};min-width:110px">${esc(pname(s))}</b><span class="chip">${st}</span><button type="button" data-a="ss-go" data-v="${s}">${sec?'🔒 '+SSL.selBtn:SSL.selEd}</button></div>`;}).join('')}</div>`;}
+ if(h)nav.insertAdjacentHTML('beforebegin',h);}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,G=g();
+ if(a==='setupwin'&&G)delete G.dzo;
+ if(a==='ss-dz'&&G){e.stopPropagation();push();const w=G.setupWin;G.dzo=t.dataset.v==='o'?w:1-w;log(SSL.dzLog(pname(w),t.dataset.v==='o'?SSL.dzO:SSL.dzG));render();}
+ if(a==='ss-go'){e.stopPropagation();S.view='setup';S.stab='p'+t.dataset.v;SS_OPEN=null;tutS().on=false;toTop();render();}},true);
 
 /* ================= BOOT ================= */
 function start(data){

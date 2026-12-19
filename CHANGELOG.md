@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v11 (2026-12-19)
+- Artifact version: `1797708316-91ca`
+- Artifact SHA-256: `b4b024626ec62043…`
+- Operatives, equipment and Tac Op are selected after drop zone allocation (official sequence); the player with the initiative selects the orange or grey drop zone; 3D view shows each zone in its owner's colour
+
 ## v10 (2026-12-19)
 - Artifact version: `1797703610-5ec3`
 - Artifact SHA-256: `2186cd32d8928455…`
