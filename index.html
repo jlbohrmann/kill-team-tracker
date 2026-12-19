@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Kill Team">
-<meta name="kt-app-version" content="v13 · 1797713280-f0db · 2026-12-19">
+<meta name="kt-app-version" content="v14 · 1797715028-f210 · 2026-12-19">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -72,8 +72,8 @@ body{padding-bottom:env(safe-area-inset-bottom)}
     <input type="file" id="x-file" accept="application/json,.json" hidden>
     <button data-ex="open" id="x-ex">▶ Beispielspiel</button>
     <p id="x-msg">Sichert laufendes Spiel, Aufstellung, Roster, Ploys und gemerkte Waffen als Datei.</p>
-    <p class="vv">Version v13</p>
-    <p>Claude 1797713280-f0db · Build 2026-12-19</p>
+    <p class="vv">Version v14</p>
+    <p>Claude 1797715028-f210 · Build 2026-12-19</p>
     <p id="x-ver"></p>
   </div></details>
   <select id="lang" aria-label="Sprache / Language" title="Sprache / Language"><option value="de">DE</option><option value="en">EN</option></select>
@@ -2890,7 +2890,7 @@ function start(data){
 (()=>{const EN=typeof KT_LANG!=='undefined'&&KT_LANG==='en';const T=(de,en)=>EN?en:de;const msg=t=>{$('x-msg').textContent=t;};
  try{document.querySelector('[data-x=export]').textContent=T('Backup speichern','Save backup');document.querySelector('[data-x=import]').textContent=T('Backup laden…','Load backup…');$('x-ex').textContent=T('▶ Beispielspiel','▶ Example game');$('x-msg').textContent=T('Sichert laufendes Spiel, Aufstellung, Roster, Ploys und gemerkte Waffen als Datei.','Saves the current game, setup, rosters, ploys and saved weapons as a file.');}catch(e){}
  document.addEventListener('click',e=>{if(e.target.closest('#x-ex'))$('appmenu').open=false;const b=e.target.closest('[data-x]');if(!b)return;
-  if(b.dataset.x==='export'){const data={app:'kt-tracker',v:1,appVersion:'v13',at:new Date().toISOString(),state:S,lib:LIB};const blob=new Blob([JSON.stringify(data)],{type:'application/json'});
+  if(b.dataset.x==='export'){const data={app:'kt-tracker',v:1,appVersion:'v14',at:new Date().toISOString(),state:S,lib:LIB};const blob=new Blob([JSON.stringify(data)],{type:'application/json'});
    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='killteam-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);msg(T('Backup erstellt.','Backup saved.'));}
   if(b.dataset.x==='import')$('x-file').click();});
  $('x-file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(d.app!=='kt-tracker'||!d.state||!d.state.cfg)throw 0;
@@ -5439,7 +5439,7 @@ function start(data){
 (()=>{const EN=typeof KT_LANG!=='undefined'&&KT_LANG==='en';const T=(de,en)=>EN?en:de;const msg=t=>{$('x-msg').textContent=t;};
  try{document.querySelector('[data-x=export]').textContent=T('Backup speichern','Save backup');document.querySelector('[data-x=import]').textContent=T('Backup laden…','Load backup…');$('x-ex').textContent=T('▶ Beispielspiel','▶ Example game');$('x-msg').textContent=T('Sichert laufendes Spiel, Aufstellung, Roster, Ploys und gemerkte Waffen als Datei.','Saves the current game, setup, rosters, ploys and saved weapons as a file.');}catch(e){}
  document.addEventListener('click',e=>{if(e.target.closest('#x-ex'))$('appmenu').open=false;const b=e.target.closest('[data-x]');if(!b)return;
-  if(b.dataset.x==='export'){const data={app:'kt-tracker',v:1,appVersion:'v13',at:new Date().toISOString(),state:S,lib:LIB};const blob=new Blob([JSON.stringify(data)],{type:'application/json'});
+  if(b.dataset.x==='export'){const data={app:'kt-tracker',v:1,appVersion:'v14',at:new Date().toISOString(),state:S,lib:LIB};const blob=new Blob([JSON.stringify(data)],{type:'application/json'});
    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='killteam-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);msg(T('Backup erstellt.','Backup saved.'));}
   if(b.dataset.x==='import')$('x-file').click();});
  $('x-file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(d.app!=='kt-tracker'||!d.state||!d.state.cfg)throw 0;
@@ -5759,12 +5759,29 @@ function hitsWall(x,y,r){const W=wallSet();for(let gx=Math.floor((x-r)*4);gx<=Ma
 function pathLen(p){let d=0;for(let i=1;i<p.length;i++)d+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return d;}
 let SI=0;
 /* move along a path; checks distance and walls */
-function mv(id,pts,o){o=o||{};const op=O(id);const p=[[op.x,op.y,op.z]].concat(pts);const d=pathLen(p)+(o.climb||0);
- if(o.max!=null&&d>o.max+0.02)WARN.push(`step ${SI} ${id}: move ${d.toFixed(2)} > ${o.max}`);
- if(!o.nochk)for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i];const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/0.2);for(let k=0;k<=n;k++){const x=a[0]+(b[0]-a[0])*k/n,y=a[1]+(b[1]-a[1])*k/n;if(((a[2]||0)<2&&(b[2]||0)<2)&&hitsWall(x,y,BR*0.8)){WARN.push(`step ${SI} ${id}: path hits wall near ${x.toFixed(1)},${y.toFixed(1)}`);k=n+1;i=p.length;}}}
+let LOW=null;
+function lowSet(){if(LOW)return LOW;LOW=[];for(let i=0;i<LAY.g.length;i+=6){const pc=OLET[LAY.g[i+5]],t=OTY[pc];if(LAY.g[i+4]===0&&(t==='heavy'||t==='light'||t==='sterr'))LOW.push([LAY.g[i]/4,LAY.g[i+1]/4,LAY.g[i+2]/4,LAY.g[i+3]/4,pc]);}return LOW;}
+function hitsLow(x,y,r){for(const[x0,y0,x1,y1,pc]of lowSet()){const dx=Math.max(x0-x,0,x-x1),dy=Math.max(y0-y,0,y-y1);if(Math.hypot(dx,dy)<r-0.05)return pc;}return null;}
+const CEIL=v=>Math.ceil(v-0.005);
+function seen(ax,ay,bx,by){const n=40;for(let k=1;k<n;k++){if(hitsWall(ax+(bx-ax)*k/n,ay+(by-ay)*k/n,0.12))return false;}return true;}
+/* move along a path. Rules: each straight increment is rounded up to the next inch; a climb counts its total vertical distance
+   rounded up once, minimum 2" (o.climb = vertical inches, ladder already applied). Checks Move, walls, rubble, enemy control range. */
+function mv(id,pts,o){o=o||{};const op=O(id);const p=[[op.x,op.y,op.z]].concat(pts);
+ let d=0;const inc=[];for(let i=1;i<p.length;i++){const h=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);if(h<0.01)continue;inc.push(CEIL(h));d+=CEIL(h);}
+ if(o.climb){const c=Math.max(2,CEIL(o.climb));inc.push('climb '+c);d+=c;}
+ if(o.max!=null&&d>o.max)WARN.push(`step ${SI} ${id}: move counts ${d}" (${inc.join('+')}) > ${o.max}`);
+ const foes=S.ops.filter(q=>q.s!==op.s&&!q.inc&&!q.off);
+ for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i];const n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/0.1));let wall=false,low=false,cr=false;
+  for(let k=0;k<=n;k++){const x=a[0]+(b[0]-a[0])*k/n,y=a[1]+(b[1]-a[1])*k/n,z=(a[2]||0)+((b[2]||0)-(a[2]||0))*k/n;
+   if(!o.nochk&&!wall&&z<2&&hitsWall(x,y,BR*0.8)){WARN.push(`step ${SI} ${id}: path hits wall near ${x.toFixed(1)},${y.toFixed(1)}`);wall=true;}
+   if(!low&&z<0.4){const pc=hitsLow(x,y,BR);if(pc){WARN.push(`step ${SI} ${id}: base crosses terrain ${pc} near ${x.toFixed(1)},${y.toFixed(1)}`);low=true;}}
+   const last=i===p.length-1&&k===n;
+   if(!cr&&!o.charge)foes.forEach(q=>{if(!cr&&Math.hypot(q.x-x,q.y-y)-2*BR<=1&&Math.abs((q.z||0)-z)<2&&seen(x,y,q.x,q.y)){WARN.push(`step ${SI} ${id}: within control range of ${q.id} near ${x.toFixed(1)},${y.toFixed(1)}`);cr=true;}});}}
+ if(o.charge){const L=p[p.length-1];if(!foes.some(q=>Math.hypot(q.x-L[0],q.y-L[1])-2*BR<=1))WARN.push(`step ${SI} ${id}: charge does not end in control range`);}
  const L=p[p.length-1];op.x=L[0];op.y=L[1];op.z=L[2]||0;
  S.ops.forEach(q=>{if(q!==op&&!q.inc&&!q.off&&Math.hypot(q.x-op.x,q.y-op.y)<2*BR-0.02&&Math.abs((q.z||0)-op.z)<1)WARN.push(`step ${SI} ${id} overlaps ${q.id} (${Math.hypot(q.x-op.x,q.y-op.y).toFixed(2)})`);});
- S.ov.push({k:'mv',p:p.map(q=>[q[0],q[1],(q[2]||0)+0.06]),c:op.s,l:o.l||fmt(d)});return d;}
+ if(window.KT_MVLOG)window.KT_MVLOG.push([SI,id,d,inc.join('+')]);
+ S.ov.push({k:'mv',p:p.map(q=>[q[0],q[1],(q[2]||0)+0.06]),c:op.s,l:o.l||(fmt(d))});return d;}
 function put(id,x,y,z){const op=O(id);op.x=x;op.y=y;op.z=z||0;op.off=false;}
 function shot(a,b,l,o){const A=O(a),B=O(b);o=o||{};S.ov.push({k:'sh',a:[A.x,A.y,(A.z||0)+1.9],b:[B.x,B.y,(B.z||0)+1.3],c:A.s,l:(l?l+' · ':'')+fmt(Math.hypot(A.x-B.x,A.y-B.y))});
  if(!o.nochk&&(A.z||0)<2&&(B.z||0)<2){const n=60;for(let k=6;k<n-6;k++){const x=A.x+(B.x-A.x)*k/n,y=A.y+(B.y-A.y)*k/n;if(hitsWall(x,y,0.05)){WARN.push(`step ${SI} LoS ${a}->${b} crosses wall near ${x.toFixed(1)},${y.toFixed(1)}`);break;}}}}
@@ -5894,12 +5911,13 @@ st({ph:PH(1,SP),h:T('Gambits','Gambits'),fn:()=>{cp(0,-1);cp(1,-1);eqAdd({id:'fl
 st({ph:PH(1,FP),who:AOD,h:T('Warrior advances','Warrior rückt vor'),fn:()=>{act('war','E');mv('war',[[10.6,12.6]],{max:6});ex('war');},
  b:()=>P(T(`Activations alternate, one operative at a time. The ${N('war')} (Assault Intercessor Warrior) goes first: he changes his order to <b>Engage</b> and makes a <b>Reposition</b> (1AP) of up to his Move of 6", into the corridor between the two strongholds.`,`Die Aktivierungen wechseln sich ab, je ein Operator. Der ${N('war')} (Assault Intercessor Warrior) beginnt: Er wechselt auf <b>Engage</b> und macht ein <b>Reposition</b> (1AP) bis zu seinem Move von 6", in den Gang zwischen den beiden Strongholds.`))
   +R('Engage / Conceal:',T('with Engage an operative may shoot, charge and counteract. With Conceal it cannot be shot while it is in cover, but it may not shoot or charge itself.','mit Engage darf ein Operator schießen, chargen und counteracten. Mit Conceal ist er in Deckung kein gültiges Ziel, darf aber selbst nicht schießen oder chargen.'))
+  +R(T('Measuring moves:','Bewegung messen:'),T('each straight part of a move is rounded up to the next full inch: 5.9" counts as 6". The number on each arrow is the distance that counts.','jede gerade Teilstrecke wird auf den nächsten vollen Zoll aufgerundet: 5,9" zählen als 6". Die Zahl an jedem Pfeil ist die Strecke, die zählt.'))
   +P(T('He has APL 3, so 2AP are left, but there is nothing in reach yet. After his activation he is <b>expended</b> (dimmed tag).','Er hat APL 3, also bleiben 2AP, aber noch ist nichts in Reichweite. Nach seiner Aktivierung ist er <b>expended</b> (abgedunkeltes Schild).')),
  f:()=>fo('war',22)});
 
 st({ph:PH(1,FP),who:PM,h:T('Heavy Gunner into the Cloud of Flies','Heavy Gunner in die Cloud of Flies'),fn:()=>{act('hg','E');mv('hg',[[21.2,11.6]],{max:5});ex('hg');ring(21.4,11.0,1,'1"','#a6c25b');
   note('op:hg',T('Wholly within 1" of the Cloud of Flies: obscured against shooters more than 3" away. Heavy rubble H next to him gives cover against shots from the west.','Ganz bis 1" an der Cloud of Flies: obscured gegen Schützen weiter als 3". Die Heavy Rubble H neben ihm gibt Deckung gegen Schüsse von Westen.'));},
- b:()=>P(T(`The ${N('hg')} (Heavy Gunner) moves through the gap between ruins C and E (Engage, Reposition 4.9") and stops wholly within 1" of the ${LK('eq:flies','Cloud of Flies')}.`,`Der ${N('hg')} (Heavy Gunner) geht durch die Lücke zwischen den Ruinen C und E (Engage, Reposition 4,9") und bleibt ganz bis 1" an der ${LK('eq:flies','Cloud of Flies')} stehen.`))
+ b:()=>P(T(`The ${N('hg')} (Heavy Gunner) moves through the gap between ruins C and E (Engage, Reposition 5") and stops wholly within 1" of the ${LK('eq:flies','Cloud of Flies')}.`,`Der ${N('hg')} (Heavy Gunner) geht durch die Lücke zwischen den Ruinen C und E (Engage, Reposition 5") und bleibt ganz bis 1" an der ${LK('eq:flies','Cloud of Flies')} stehen.`))
   +P(T('His plague spewer only reaches 7", so he cannot shoot yet. Standing in the cloud, any shot from far away will be obscured.','Sein Plague spewer reicht nur 7", schießen kann er noch nicht. In der Wolke ist jeder Schuss aus der Ferne obscured.')),
  f:()=>fo('hg',20,{yaw:0.4})});
 st({ph:PH(1,FP),who:AOD,h:T('Sniper: Optics','Sniper: Optics'),fn:()=>{act('snp','C');
@@ -5916,10 +5934,13 @@ st({ph:PH(1,FP),who:AOD,h:T('Sniper shoots the Heavy Gunner','Sniper schießt au
    [T('Defence (Heavy Gunner, Save 3+): no cover save, because the rifle has Saturate','Verteidigung (Heavy Gunner, Save 3+): kein Cover Save, weil das Gewehr Saturate hat'),'n5 n3 f2',1]],
    T('1 crit + 3 normal hits against 2 normal saves. The Plague Marine blocks two normal hits. Left: crit (4) + normal (3). <b>Disgustingly Resilient</b>: D6 for each hit with 3+ damage: 5 (crit −1 → 3) and 2 (no effect, 3). <b>6 damage</b>: 14 → 8.','1 Krit + 3 normale Treffer gegen 2 normale Saves. Der Plague Marine blockt zwei normale Treffer. Übrig: Krit (4) + normal (3). <b>Disgustingly Resilient</b>: W6 für jeden Treffer mit 3+ Schaden: 5 (Krit −1 → 3) und 2 (kein Effekt, 3). <b>6 Schaden</b>: 14 → 8.')),
  f:()=>({x:13,y:8.5,z:0,d:30,yaw:-0.55,p:0.75})});
-st({ph:PH(1,FP),who:PM,h:T('Icon Bearer behind the rubble','Icon Bearer hinter dem Schutt'),fn:()=>{act('icn','E');mv('icn',[[23.2,11.7],[21.0,13.5]],{max:5});ex('icn');
+st({ph:PH(1,FP),who:PM,h:T('Icon Bearer: Reposition','Icon Bearer: Reposition'),fn:()=>{act('icn','E');mv('icn',[[23.2,11.7],[21.0,13.5]],{max:5});},
+ b:()=>P(T(`The ${N('icn')} (Icon Bearer) also comes through the gap between ruins C and E.`,`Auch der ${N('icn')} (Icon Bearer) kommt durch die Lücke zwischen den Ruinen C und E.`))
+  +R(T('Movement:','Bewegung:'),T('a move can be split into straight parts, and each part is rounded up on its own. Here he goes around the corner of ruin C: 1.7" + 2.8" count as 2" + 3" = 5", his full Move.','eine Bewegung darf aus mehreren geraden Teilstrecken bestehen, jede wird für sich aufgerundet. Hier geht er um die Ecke von Ruine C: 1,7" + 2,8" zählen als 2" + 3" = 5", sein voller Move.')),
+ f:()=>fo('icn',20,{yaw:0.3})});
+st({ph:PH(1,FP),who:PM,h:T('Icon Bearer: Dash behind the rubble','Icon Bearer: Dash hinter den Schutt'),fn:()=>{mv('icn',[[20.6,14.8]],{max:3});ex('icn');
   note('op:icn',T('In cover: heavy rubble H lies between him and anyone shooting from the west, within 1" of him.','In Deckung: Heavy Rubble H liegt zwischen ihm und jedem Schützen im Westen, bis 1" von ihm.'));},
- b:()=>P(T(`The ${N('icn')} (Icon Bearer) also comes through the gap and takes cover behind the heavy rubble ${LK('tr:H','H')}.`,`Auch der ${N('icn')} (Icon Bearer) kommt durch die Lücke und geht hinter der Heavy Rubble ${LK('tr:H','H')} in Deckung.`))
-  +R(T('Movement:','Bewegung:'),T('a move can be split into straight lines and each straight part counts in full. Here he goes around the corner of ruin C: 1.7" + 2.8".','eine Bewegung darf aus mehreren geraden Strecken bestehen, jede zählt voll. Hier geht er um die Ecke von Ruine C: 1,7" + 2,8".')),
+ b:()=>P(T(`2nd action, <b>Dash</b> (1AP, up to 3"): 1.4", counted as 2". He now stands north of the heavy rubble ${LK('tr:H','H')}, in cover from the west and a step closer to stronghold A for the next turn.`,`2. Aktion, <b>Dash</b> (1AP, bis 3"): 1,4", gezählt als 2". Er steht jetzt nördlich der Heavy Rubble ${LK('tr:H','H')}, in Deckung gegen Westen und einen Schritt näher an Stronghold A für den nächsten Zug.`)),
  f:()=>fo('icn',20,{yaw:0.3})});
 st({ph:PH(1,FP),who:AOD,h:T('Heavy bolter against cover','Heavy bolter gegen Deckung'),fn:()=>{act('hvy','E');shot('hvy','icn','Heavy bolter');dmg('icn',7);ex('hvy');
   note('op:icn',T('Took 7 damage: 7/14 left. Exactly half is not injured yet; injured means fewer than half.','7 Schaden: noch 7/14. Genau die Hälfte ist noch nicht verletzt; verletzt heißt weniger als die Hälfte.'));
@@ -5929,7 +5950,7 @@ st({ph:PH(1,FP),who:AOD,h:T('Heavy bolter against cover','Heavy bolter gegen Dec
    [T('Defence: the target is in cover (rubble H), so one die is a cover save without rolling. Piercing Crits 1: he retained a crit, so the defender collects only 2 dice. He rolls the other one: 6','Verteidigung: Das Ziel ist in Deckung (Schutt H), also ist ein Würfel ungewürfelt ein Cover Save. Piercing Crits 1: Er hat einen Krit behalten, also nimmt der Verteidiger nur 2 Würfel. Den anderen würfelt er: 6'),'cv c6',1]],
    T('1 crit + 3 normal hits against 1 critical and 1 normal save. The critical save blocks the crit, the normal save one normal hit. Two normal hits of 4 remain. Disgustingly Resilient: 4 (−1 → 3) and 1 (4). <b>7 damage</b>: 14 → 7.','1 Krit + 3 normale Treffer gegen 1 kritischen und 1 normalen Save. Der kritische Save blockt den Krit, der normale einen normalen Treffer. Zwei normale Treffer à 4 bleiben. Disgustingly Resilient: 4 (−1 → 3) und 1 (4). <b>7 Schaden</b>: 14 → 7.')),
  f:()=>({x:12,y:12.5,z:0,d:30,yaw:-0.05,p:0.6})});
-st({ph:PH(1,FP),who:PM,h:T('Plaguecaster to the ladder','Plaguecaster zur Leiter'),fn:()=>{act('mpc','E');mv('mpc',[[24.6,11.4],[22.8,11.2]],{max:5});ex('mpc');},
+st({ph:PH(1,FP),who:PM,h:T('Plaguecaster to the ladder','Plaguecaster zur Leiter'),fn:()=>{act('mpc','E');mv('mpc',[[22.9,11.8]],{max:5});ex('mpc');},
  b:()=>P(T(`The ${N('mpc')} (Plaguecaster) changes to Engage and makes a <b>Reposition</b>. He waits at the foot of the ${LK('eq:lad2','ladder')} at ruin C, ready to climb next turn.`,`Der ${N('mpc')} (Plaguecaster) wechselt auf Engage und macht ein <b>Reposition</b>. Er wartet am Fuß der ${LK('eq:lad2','Leiter')} an Ruine C, bereit zum Klettern im nächsten Zug.`)),
  f:()=>fo('mpc',18,{yaw:0.4})});
 st({ph:PH(1,FP),who:AOD,h:T('Gunner into the corridor','Gunner in den Gang'),fn:()=>{act('gun','E');mv('gun',[[7.0,13.2]],{max:6});ex('gun');},
@@ -5963,12 +5984,12 @@ st({ph:PH(2,SP),h:T('Initiative, Ready, Gambits','Initiative, Ready, Gambits'),f
    T('<b>Angels of Death: Combat Doctrine, Tactical (0CP).</b> The Sergeant\'s ability Doctrine Warfare makes it free once per battle. Weapons gain Balanced when shooting at targets within 6".','<b>Angels of Death: Combat Doctrine, Tactical (0CP).</b> Die Fähigkeit Doctrine Warfare des Sergeant macht sie einmal pro Schlacht kostenlos. Waffen haben Balanced beim Schießen auf Ziele bis 6".'),
    T('Both pass. CP: Angels of Death 4, Plague Marines 2.','Beide passen. CP: Angels of Death 4, Plague Marines 2.')]),
  f:{all:1,d:36}});
-st({ph:PH(2,FP),who:PM,h:T('Icon Bearer: Reposition to the door','Icon Bearer: Reposition zur Tür'),fn:()=>{act('icn','E');mv('icn',[[19.6,14.85],[17.05,13.25]],{max:5});},
- b:()=>P(T(`The ${N('icn')} activates first and will use all three action points. 1st action, <b>Reposition</b> (1AP): 5" around the rubble to the door of stronghold A. He stays more than 1" away from the ${LK('eq:mine','Mines')}, which would also hit his own side.`,`Der ${N('icn')} aktiviert zuerst und wird alle drei Aktionspunkte nutzen. 1. Aktion, <b>Reposition</b> (1AP): 5" um den Schutt herum zur Tür von Stronghold A. Er bleibt mehr als 1" von den ${LK('eq:mine','Minen')} weg, die auch die eigene Seite treffen würden.`)),
+st({ph:PH(2,FP),who:PM,h:T('Icon Bearer: Reposition to the door','Icon Bearer: Reposition zur Tür'),fn:()=>{act('icn','E');mv('icn',[[18.75,15.0],[17.1,13.1]],{max:5});},
+ b:()=>P(T(`The ${N('icn')} activates first and will use all three action points. 1st action, <b>Reposition</b> (1AP): 1.9" + 2.5", counted as 2" + 3" = 5", past the rubble to the door of stronghold A. He stays more than 1" away from the ${LK('eq:mine','Mines')}, which would also hit his own side.`,`Der ${N('icn')} aktiviert zuerst und wird alle drei Aktionspunkte nutzen. 1. Aktion, <b>Reposition</b> (1AP): 1,9" + 2,5", gezählt als 2" + 3" = 5", am Schutt vorbei zur Tür von Stronghold A. Er bleibt mehr als 1" von den ${LK('eq:mine','Minen')} weg, die auch die eigene Seite treffen würden.`)),
  f:()=>fo('icn',16,{yaw:0.2,p:0.95})});
-st({ph:PH(2,FP),who:PM,h:T('Icon Bearer: Dash through the door','Icon Bearer: Dash durch die Tür'),fn:()=>{mv('icn',[[16.25,13.6],[16.25,14.25],[15.75,15.35]],{max:3,nochk:1});tx(16.25,14.1,T('Door','Tür'),2.6);
+st({ph:PH(2,FP),who:PM,h:T('Icon Bearer: Dash through the door','Icon Bearer: Dash durch die Tür'),fn:()=>{mv('icn',[[15.75,15.35]],{max:3,nochk:1});tx(16.25,14.1,T('Door','Tür'),2.6);
   note('tr:A',T('The Icon Bearer stands wholly within the stronghold. If he is attacked from outside, Garrisoned Stronghold lets him resolve first when he strikes back.','Der Icon Bearer steht ganz im Stronghold. Wird er von draußen angegriffen, löst er dank Garrisoned Stronghold beim Zurückschlagen zuerst auf.'));},
- b:()=>P(T('2nd action, <b>Dash</b> (1AP): up to 3" (here 2.7") through the door into the stronghold. Dash is a separate action, so it can follow a Reposition in the same activation.','2. Aktion, <b>Dash</b> (1AP): bis 3" (hier 2,7") durch die Tür in den Stronghold. Dash ist eine eigene Aktion und darf in derselben Aktivierung auf ein Reposition folgen.')),
+ b:()=>P(T('2nd action, <b>Dash</b> (1AP): up to 3": 2.6" in one straight line through the door into the stronghold, counted as 3". Dash is a separate action, so it can follow a Reposition in the same activation.','2. Aktion, <b>Dash</b> (1AP): bis 3": 2,6" in einer geraden Linie durch die Tür in den Stronghold, gezählt als 3". Dash ist eine eigene Aktion und darf in derselben Aktivierung auf ein Reposition folgen.')),
  f:()=>fo('icn',14,{yaw:0.2,p:0.95})});
 st({ph:PH(2,FP),who:PM,h:T('Icon Bearer: Secure','Icon Bearer: Secure'),fn:()=>{ex('icn');sec('k',PM);
   note('mk:k',T('Secured by the Plague Marines. It stays theirs until the Angels of Death secure it themselves.','Von den Plague Marines gesichert. Er bleibt ihrer, bis die Angels of Death ihn selbst sichern.'));},
@@ -5977,7 +5998,7 @@ st({ph:PH(2,FP),who:PM,h:T('Icon Bearer: Secure','Icon Bearer: Secure'),fn:()=>{
  f:()=>fo('icn',14,{yaw:0.2,p:0.95})});
 st({ph:PH(2,FP),who:AOD,h:T('Warrior: into the mines','Warrior: in die Minen'),fn:()=>{act('war','E');mv('war',[[16.2,13.2]],{max:6});ring(15.75,11.3,1.45,null,'#ff6a5a',0.55);eqDel('mine');dmg('war',5);ex('war');
   note('op:war',T('Hit by the mines on his way: 5 damage (D3+3 with a roll of 2). 9/14 left.','Auf dem Weg von den Minen erwischt: 5 Schaden (W3+3 mit einer 2). Noch 9/14.'));},
- b:()=>P(T(`The ${N('war')} wants the Icon Bearer. He makes a <b>Reposition</b> of 5.6" along the corridor to the door of stronghold A.`,`Der ${N('war')} will den Icon Bearer. Er macht ein <b>Reposition</b> von 5,6" durch den Gang zur Tür von Stronghold A.`))
+ b:()=>P(T(`The ${N('war')} wants the Icon Bearer. He makes a <b>Reposition</b> of 5.6" (counts as 6", his full Move) along the corridor to the door of stronghold A.`,`Der ${N('war')} will den Icon Bearer. Er macht ein <b>Reposition</b> von 5,6" (zählt als 6", sein voller Move) durch den Gang zur Tür von Stronghold A.`))
   +P(T('On the way he comes within 1" of the Plague Marines\' <b>Mines</b> at the end of the light rubble. They go off: D3+3 damage, the D3 shows 2, so <b>5 damage</b> (14 → 9). Then the mines are removed. He finishes his move.','Unterwegs kommt er am Ende der Light Rubble bis 1" an die <b>Minen</b> der Plague Marines. Sie gehen hoch: W3+3 Schaden, der W3 zeigt 2, also <b>5 Schaden</b> (14 → 9). Danach werden die Minen entfernt. Er beendet seine Bewegung.'))
   +DI([[T('Mines: D3','Minen: W3'),'n2']]),
  f:()=>fo('war',16,{yaw:-0.4,p:0.85})});
@@ -5994,10 +6015,11 @@ st({ph:PH(2,FP),who:AOD,h:T('Door Fight','Door Fight'),fn:()=>{tok('war','poison
   +R('Poisonous Demise (1CP):',T('as the Icon Bearer falls, the Plague Marines use this Firefight Ploy: each enemy within 3" gains Poison, or suffers 1 damage if it already has it. The Warrior is already poisoned: 6 → 5.','als der Icon Bearer fällt, setzen die Plague Marines diesen Firefight Ploy ein: Jeder Gegner bis 3" erhält Gift, oder 1 Schaden, wenn er schon vergiftet ist. Der Warrior ist schon vergiftet: 6 → 5.'))
   +P(T('The centre marker stays secured by the Plague Marines: secured markers only change hands with a new Secure action.','Der zentrale Marker bleibt von den Plague Marines gesichert: Gesicherte Marker wechseln nur durch eine neue Secure-Aktion.')),
  f:()=>({x:16,y:14.2,z:0,d:14,yaw:-0.6,p:0.8})});
-st({ph:PH(2,FP),who:PM,h:T('Plaguecaster climbs the ladder','Plaguecaster steigt die Leiter hoch'),fn:()=>{act('mpc','E');mv('mpc',[[21.8,12.0],[21.8,13.9,2.85]],{max:5,climb:1,nochk:1});
+st({ph:PH(2,FP),who:PM,h:T('Plaguecaster climbs the ladder','Plaguecaster steigt die Leiter hoch'),fn:()=>{act('mpc','E');mv('mpc',[[22.8,13.9,2.85]],{max:5,climb:1,nochk:1});
   note('op:mpc',T('On the upper floor of ruin C: Vantage, 2.85" high. The low parapet there is Light terrain.','Auf der oberen Ebene von Ruine C: Vantage, 2,85" hoch. Die niedrige Brüstung dort ist Light-Gelände.'));
-  note('eq:lad2',T('Used just now: climbing the 2.85" floor next to the ladder counted as only 1".','Gerade benutzt: Das Klettern auf die 2,85" hohe Ebene neben der Leiter zählte nur als 1".'));},
- b:()=>P(T(`The ${N('mpc')} (Malignant Plaguecaster) makes a <b>Reposition</b> to the ${LK('eq:lad2','ladder')} and climbs onto the upper floor of ruin C. Normally the climb would count 2.85"; next to a ladder it counts only 1". Move used: 1.3" + 1" climb + 1.9" = 4.2".`,`Der ${N('mpc')} (Malignant Plaguecaster) macht ein <b>Reposition</b> zur ${LK('eq:lad2','Leiter')} und klettert auf die obere Ebene von Ruine C. Normal würde das Klettern 2,85" zählen, an einer Leiter nur 1". Verbrauchte Bewegung: 1,3" + 1" Klettern + 1,9" = 4,2".`)),
+  note('eq:lad2',T('Used just now: the 2.85" climb counted as 1", raised to the 2" minimum for a climb.','Gerade benutzt: Die 2,85" Kletterhöhe zählte als 1", angehoben auf das Minimum von 2" fürs Klettern.'));},
+ b:()=>P(T(`The ${N('mpc')} (Malignant Plaguecaster) makes a <b>Reposition</b> to the ${LK('eq:lad2','ladder')} and climbs onto the upper floor of ruin C. Move used: 2.1" across, rounded up to 3", plus the climb. The ladder makes the 2.85" climb count as 1", but every climb counts at least 2": 3" + 2" = 5", his full Move. Without the ladder it would be 3" + 3" = 6", too far.`,`Der ${N('mpc')} (Malignant Plaguecaster) macht ein <b>Reposition</b> zur ${LK('eq:lad2','Leiter')} und klettert auf die obere Ebene von Ruine C. Verbrauchte Bewegung: 2,1" quer, aufgerundet 3", plus das Klettern. Die Leiter macht die 2,85" Kletterhöhe zu 1", aber jedes Klettern zählt mindestens 2": 3" + 2" = 5", sein voller Move. Ohne Leiter wären es 3" + 3" = 6", zu weit.`))
+  +R(T('Climb, drop, jump:','Klettern, Fallen, Springen:'),T('climbing needs terrain within 1" horizontally and 3" vertically, and its height is added to the move (at least 2"). Dropping down costs nothing for the first 2" in an action. Jumping is only allowed from Vantage terrain more than 2" high, up to 4" across in one straight line. Dash may drop and jump, but never climb.','Klettern braucht Gelände bis 1" waagrecht und 3" senkrecht, die Höhe kommt zur Bewegung dazu (mindestens 2"). Herunterfallen kostet die ersten 2" pro Aktion nichts. Springen geht nur von Vantage-Gelände höher als 2", bis 4" weit in einer geraden Linie. Dash darf fallen und springen, aber nie klettern.')),
  f:()=>fo('mpc',18,{yaw:0.6,p:0.8})});
 st({ph:PH(2,FP),who:PM,h:T('Plaguecaster: Poisonous Miasma','Plaguecaster: Poisonous Miasma'),fn:()=>{dmg('war',3);ex('mpc');
   note('op:war',T('2/14 left and poisoned.','Noch 2/14 und vergiftet.'));},
@@ -6010,30 +6032,29 @@ st({ph:PH(2,FP),who:AOD,h:T('Sniper on the Plaguecaster','Sniper auf den Plaguec
    [T('Defence (no cover save because of Saturate)','Verteidigung (kein Cover Save wegen Saturate)'),'n4 f2 f1',1]],
    T('1 crit + 2 normal against 1 normal save: one normal hit is blocked. Crit 4 (Disgustingly Resilient 5: → 3) + normal 3 (roll 2: stays 3). <b>6 damage</b>: 14 → 8.','1 Krit + 2 normale gegen 1 normalen Save: Ein normaler Treffer wird geblockt. Krit 4 (Disgustingly Resilient 5: → 3) + normal 3 (Wurf 2: bleibt 3). <b>6 Schaden</b>: 14 → 8.')),
  f:()=>({x:14,y:9.5,z:0,d:30,yaw:-0.5,p:0.75})});
-st({ph:PH(2,FP),who:PM,h:T('Heavy Gunner moves up','Heavy Gunner rückt vor'),fn:()=>{act('hg','E');mv('hg',[[19.6,10.4],[18.0,12.2]],{max:5});},
- b:()=>P(T(`The ${N('hg')} wants to finish the Warrior, but his plague spewer only reaches 7". He makes a <b>Reposition</b> south around the heavy rubble H, to within 7" of the Warrior.`,`Der ${N('hg')} will den Warrior erledigen, aber sein Plague spewer reicht nur 7". Er macht ein <b>Reposition</b> südlich um die Heavy Rubble H bis auf 7" an den Warrior heran.`)),
- f:()=>fo('hg',16,{yaw:-0.2})});
-st({ph:PH(2,FP),who:PM,h:T('Heavy Gunner finishes the Warrior','Heavy Gunner erledigt den Warrior'),fn:()=>{shot('hg','war','Plague spewer');dmg('war',9);ex('hg');},
- b:()=>P(T('<b>Shoot</b> with the plague spewer (Atk 5, Hit 2+, Dmg 3/3, Saturate, Severe, Torrent 2", Poison).','<b>Shoot</b> mit dem Plague spewer (Atk 5, Hit 2+, Dmg 3/3, Saturate, Severe, Torrent 2", Poison).'))
+
+st({ph:PH(2,FP),who:PM,h:T('Heavy Gunner finishes the Warrior','Heavy Gunner erledigt den Warrior'),fn:()=>{act('hg','E');shot('hg','war','Plague spewer');dmg('war',9);ex('hg');},
+ b:()=>P(T(`The ${N('hg')} wants to finish the Warrior. The plague spewer only reaches 7", but the Warrior is 5.3" away, so he does not need to move. The heavy rubble H right next to him does not obscure the target, because it is within 1" of the shooter.`,`Der ${N('hg')} will den Warrior erledigen. Der Plague spewer reicht nur 7", aber der Warrior ist 5,3" entfernt, er muss sich also nicht bewegen. Die Heavy Rubble H direkt neben ihm verdeckt das Ziel nicht, weil sie bis 1" am Schützen liegt.`))
+  +P(T('<b>Shoot</b> with the plague spewer (Atk 5, Hit 2+, Dmg 3/3, Saturate, Severe, Torrent 2", Poison).','<b>Shoot</b> mit dem Plague spewer (Atk 5, Hit 2+, Dmg 3/3, Saturate, Severe, Torrent 2", Poison).'))
   +R('Torrent 2":',T('after the first target he could also shoot every other valid target within 2" of it. There is nobody else here.','nach dem ersten Ziel dürfte er auch jedes weitere gültige Ziel bis 2" darum beschießen. Hier ist niemand sonst.'))
   +DI([[T('Attack','Angriff'),'c6 n4 n3 n2 f1'],[T('Defence: Warrior, Save 3+','Verteidigung: Warrior, Save 3+'),'f2 f1 f1',1]],
    T('No saves. The Warrior with 2 wounds is <b>incapacitated</b>. First kill for the Plague Marines.','Keine Saves. Der Warrior mit 2 Wunden ist <b>ausgeschaltet</b>. Erster Kill für die Plague Marines.')),
  f:()=>fo('hg',16,{yaw:-0.2})});
 st({ph:PH(2,FP),who:AOD,h:T('Heavy bolter: first shot','Heavy bolter: erster Schuss'),fn:()=>{act('hvy','E');shot('hvy','hg','Heavy bolter');dmg('hg',5);},
- b:()=>P(T(`The ${N('hvy')} stays put again (Sharpshooter) and uses <b>Astartes</b>: two Shoot actions in one activation. A second heavy bolter shot costs 1 AP more, so 1AP + 2AP = his whole APL of 3. The Heavy Gunner has the light rubble ${LK('tr:I','I')} just in front of him: cover.`,`Der ${N('hvy')} bleibt wieder stehen (Sharpshooter) und nutzt <b>Astartes</b>: zwei Shoot-Aktionen in einer Aktivierung. Ein zweiter Schuss mit dem Heavy bolter kostet 1 AP mehr, also 1AP + 2AP = seine ganze APL von 3. Vor dem Heavy Gunner liegt die Light Rubble ${LK('tr:I','I')}: Deckung.`))
+ b:()=>P(T(`The ${N('hvy')} stays put again (Sharpshooter) and uses <b>Astartes</b>: two Shoot actions in one activation. A second heavy bolter shot costs 1 AP more, so 1AP + 2AP = his whole APL of 3. The Heavy Gunner has the heavy rubble ${LK('tr:H','H')} right in front of him: cover, but not obscured, because it is within 1" of him.`,`Der ${N('hvy')} bleibt wieder stehen (Sharpshooter) und nutzt <b>Astartes</b>: zwei Shoot-Aktionen in einer Aktivierung. Ein zweiter Schuss mit dem Heavy bolter kostet 1 AP mehr, also 1AP + 2AP = seine ganze APL von 3. Direkt vor dem Heavy Gunner liegt die Heavy Rubble ${LK('tr:H','H')}: Deckung, aber nicht obscured, weil sie bis 1" an ihm liegt.`))
   +DI([[T('1st shot (1AP): 1 automatic + 6, 4, 2, 1','1. Schuss (1AP): 1 automatisch + 6, 4, 2, 1'),'a c6 n4 f2 f1'],[T('Defence: cover save + 1 die (Piercing Crits 1)','Verteidigung: Cover Save + 1 Würfel (Piercing Crits 1)'),'cv n3',1]],
    T('Two normal saves block both normal hits; the crit hits for 5 (Disgustingly Resilient 2: no effect). 8 → 3.','Zwei normale Saves blocken beide normalen Treffer; der Krit trifft mit 5 (Disgustingly Resilient 2: kein Effekt). 8 → 3.')),
  f:()=>({x:10,y:12,z:0,d:30,yaw:-0.1,p:0.6})});
 st({ph:PH(2,FP),who:AOD,h:T('Heavy bolter: second shot','Heavy bolter: zweiter Schuss'),fn:()=>{shot('hvy','hg','Heavy bolter');dmg('hg',9);ex('hvy');
-  note('tr:I',T('Light rubble: it gave the Heavy Gunner cover against the Heavy Intercessor (one cover save), but Light terrain never makes a target obscured.','Light Rubble: Sie gab dem Heavy Gunner Deckung gegen den Heavy Intercessor (ein Cover Save), aber Light-Gelände macht nie obscured.'));},
+  note('tr:H',T('Heavy rubble within 1" of the Heavy Gunner: cover (one cover save), but not obscured.','Heavy Rubble bis 1" am Heavy Gunner: Deckung (ein Cover Save), aber nicht obscured.'));},
  b:()=>P(T('2nd shot (2AP) at the same target.','2. Schuss (2AP) auf dasselbe Ziel.'))
   +DI([[T('2nd shot: 1 automatic + 5, 4, 1. Severe: no crit, so one normal hit becomes a crit','2. Schuss: 1 automatisch + 5, 4, 1. Severe: kein Krit, also wird ein normaler Treffer kritisch'),'a n5 n4 f1'],[T('Defence: cover save + 1 die (the Severe crit also triggers Piercing Crits)','Verteidigung: Cover Save + 1 Würfel (auch der Severe-Krit löst Piercing Crits aus)'),'cv f2',1]],
    T('The cover save blocks a normal hit, the crit (5) and a normal hit (4) get through. The Heavy Gunner is <b>incapacitated</b>.','Der Cover Save blockt einen normalen Treffer, Krit (5) und ein normaler Treffer (4) kommen durch. Der Heavy Gunner ist <b>ausgeschaltet</b>.')),
  f:()=>({x:10,y:12,z:0,d:30,yaw:-0.1,p:0.6})});
-st({ph:PH(2,FP),who:PM,h:T('Fighter comes south','Fighter kommt nach Süden'),fn:()=>{act('ftr','E');mv('ftr',[[18.7,19.3],[18.5,16.0]],{max:5});ex('ftr');},
+st({ph:PH(2,FP),who:PM,h:T('Fighter comes south','Fighter kommt nach Süden'),fn:()=>{act('ftr','E');mv('ftr',[[18.5,19.0],[18.5,16.0]],{max:5});ex('ftr');},
  b:()=>P(T(`The rest of TP2 is about positions. The ${N('ftr')} comes down from the north towards stronghold A (Reposition).`,`Im Rest von TP2 geht es um Positionen. Der ${N('ftr')} kommt von Norden auf Stronghold A zu (Reposition).`)),
  f:()=>fo('ftr',18,{yaw:0.3})});
-st({ph:PH(2,FP),who:AOD,h:T('Sergeant behind the barricade','Sergeant hinter die Barrikade'),fn:()=>{act('sgt','E');mv('sgt',[[11.9,10.9],[11.68,8.5]],{max:6});
+st({ph:PH(2,FP),who:AOD,h:T('Sergeant behind the barricade','Sergeant hinter die Barrikade'),fn:()=>{act('sgt','E');mv('sgt',[[11.75,11.5],[11.68,8.5]],{max:6});
   note('op:sgt',T('Connected to the Portable Barricade: against shots from the east he is in cover and gets +1 on his save (2+).','Steht direkt an der Portable Barricade: Gegen Schüsse von Osten ist er in Deckung und hat +1 auf den Save (2+).'));},
  b:()=>P(T(`The ${N('sgt')} makes a <b>Reposition</b> across the ${LK('mk:g','grey marker')} to the ${LK('eq:pbar','Portable Barricade')}. Operatives may move over and stand on objective markers.`,`Der ${N('sgt')} macht ein <b>Reposition</b> über den ${LK('mk:g','grauen Marker')} hinweg an die ${LK('eq:pbar','Portable Barricade')}. Operatoren dürfen über Ziel-Marker gehen und darauf stehen.`)),
  f:()=>fo('sgt',14,{yaw:-0.3,p:0.9})});
@@ -6041,7 +6062,7 @@ st({ph:PH(2,FP),who:AOD,h:T('Sergeant: Secure','Sergeant: Secure'),fn:()=>{sec('
   note('mk:g',T('Secured by the Angels of Death in TP2.','In TP2 von den Angels of Death gesichert.'));},
  b:()=>P(T(`The marker is within his control range (1"), so he controls it. <b>Secure</b> (1AP): the ${LK('mk:g','grey marker')} is now secured by the Angels of Death.`,`Der Marker ist in seiner Kontrollreichweite (1"), also kontrolliert er ihn. <b>Secure</b> (1AP): Der ${LK('mk:g','graue Marker')} ist jetzt von den Angels of Death gesichert.`)),
  f:()=>fo('sgt',14,{yaw:-0.3,p:0.9})});
-st({ph:PH(2,FP),who:PM,h:T('Bombardier on the orange marker','Bombardier am orangen Marker'),fn:()=>{act('bom','E');mv('bom',[[18.2,5.0]],{max:5});},
+st({ph:PH(2,FP),who:PM,h:T('Bombardier on the orange marker','Bombardier am orangen Marker'),fn:()=>{act('bom','E');mv('bom',[[20.5,6.0],[18.2,5.0]],{max:5});},
  b:()=>P(T(`The ${N('bom')} makes a <b>Reposition</b> to the ${LK('mk:or','orange marker')}.`,`Der ${N('bom')} macht ein <b>Reposition</b> zum ${LK('mk:or','orangen Marker')}.`)),
  f:()=>fo('bom',16,{yaw:0.3})});
 st({ph:PH(2,FP),who:PM,h:T('Bombardier: Secure','Bombardier: Secure'),fn:()=>{sec('or',PM);ex('bom');
@@ -6051,10 +6072,10 @@ st({ph:PH(2,FP),who:PM,h:T('Bombardier: Secure','Bombardier: Secure'),fn:()=>{se
 st({ph:PH(2,FP),who:AOD,h:T('Gunner moves up','Gunner rückt vor'),fn:()=>{act('gun','E');mv('gun',[[12.9,13.0]],{max:6});ex('gun');},
  b:()=>P(T(`The ${N('gun')} moves up the corridor (Reposition).`,`Der ${N('gun')} rückt durch den Gang vor (Reposition).`)),
  f:()=>fo('gun',18,{yaw:-0.2})});
-st({ph:PH(2,FP),who:PM,h:T('Champion rounds ruin C','Champion umrundet Ruine C'),fn:()=>{act('cha','E');mv('cha',[[18.9,19.6],[18.9,17.9]],{max:5});ex('cha');},
- b:()=>P(T(`The ${N('cha')} rounds the west end of ruin C, ready to strike at the centre (Reposition).`,`Der ${N('cha')} umrundet das Westende von Ruine C, bereit für einen Angriff aufs Zentrum (Reposition).`)),
+st({ph:PH(2,FP),who:PM,h:T('Champion waits north of ruin C','Champion wartet nördlich von Ruine C'),fn:()=>{act('cha','E');mv('cha',[[20.6,20.8]],{max:5});ex('cha');},
+ b:()=>P(T(`The ${N('cha')} moves only 1.1" (counted as 2") and waits north of ruin C. Any closer and he would block the Angels of Death path into his territory, but he could not reach the centre this turn anyway.`,`Der ${N('cha')} geht nur 1,1" (gezählt als 2") und wartet nördlich von Ruine C. Ins Zentrum käme er in diesem Zug ohnehin nicht.`)),
  f:()=>fo('cha',18,{yaw:0.3})});
-st({ph:PH(2,FP),who:AOD,h:T('Grenadier to the corner of stronghold A','Grenadier zur Ecke von Stronghold A'),fn:()=>{act('grn','E');mv('grn',[[16.2,20.9]],{max:6});ex('grn');},
+st({ph:PH(2,FP),who:AOD,h:T('Grenadier to the corner of stronghold A','Grenadier zur Ecke von Stronghold A'),fn:()=>{act('grn','E');mv('grn',[[16.4,20.9]],{max:6});ex('grn');},
  b:()=>P(T(`The ${N('grn')} follows the northern lane to the corner of stronghold A (Reposition). All operatives are expended: TP2 ends.`,`Der ${N('grn')} folgt der Nordgasse bis zur Ecke von Stronghold A (Reposition). Alle Operatoren sind aktiviert: TP2 endet.`)),
  f:()=>fo('grn',18,{yaw:0.1})});
 st({ph:PH(2,T('End of TP','Ende des TP')),h:T('Scoring TP2','Wertung TP2'),fn:()=>{vp(0,1);vp(1,2);vp(0,2);vp(1,1);},
@@ -6071,7 +6092,7 @@ st({ph:PH(3,SP),h:T('The initiative card','Die Initiativkarte'),fn:()=>{S.ini=PM
    T('<b>Plague Marines: Lumbering Death (1CP).</b> Their weapons gain <b>Ceaseless</b> (re-roll all dice showing one chosen result) when the operative has moved no more than 3" in its activation, and always when striking back.','<b>Plague Marines: Lumbering Death (1CP).</b> Ihre Waffen haben <b>Ceaseless</b> (alle Würfel mit einem gewählten Ergebnis neu würfeln), wenn sich der Operator in seiner Aktivierung höchstens 3" bewegt hat, und immer beim Zurückschlagen.'),
    T('<b>Angels of Death: Combat Doctrine, Assault (1CP).</b> Balanced in melee. CP: Angels of Death 5, Plague Marines 1.','<b>Angels of Death: Combat Doctrine, Assault (1CP).</b> Balanced im Nahkampf. CP: Angels of Death 5, Plague Marines 1.')]),
  f:{all:1,d:36}});
-st({ph:PH(3,FP),who:PM,h:T('Fighter charges the Gunner','Fighter chargt den Gunner'),fn:()=>{act('ftr','E');mv('ftr',[[17.6,13.2],[14.5,13.0]],{max:7});},
+st({ph:PH(3,FP),who:PM,h:T('Fighter charges the Gunner','Fighter chargt den Gunner'),fn:()=>{act('ftr','E');mv('ftr',[[17.6,13.2],[14.5,13.0]],{max:7,charge:1});},
  b:()=>P(T(`The ${N('ftr')} makes a <b>Charge</b> (1AP): Move + 2" = 7", ending within control range of the ${N('gun')} (Intercessor Gunner). He moved more than 3", so Lumbering Death will not help him.`,`Der ${N('ftr')} macht einen <b>Charge</b> (1AP): Move + 2" = 7", Ende in Kontrollreichweite des ${N('gun')} (Intercessor Gunner). Er hat sich mehr als 3" bewegt, Lumbering Death hilft ihm also nicht.`))
   +R('Charge:',T('only with an Engage order and only if the operative is not already within control range of an enemy. The move must end within control range (1") of an enemy.','nur mit Engage-Order und nur, wenn der Operator nicht schon in Kontrollreichweite eines Gegners ist. Die Bewegung muss in Kontrollreichweite (1") eines Gegners enden.')),
  f:()=>fo('ftr',16,{yaw:-0.3,p:0.85})});
@@ -6086,10 +6107,10 @@ st({ph:PH(3,FP),who:PM,h:T('Fighter: Fight','Fighter: Fight'),fn:()=>{tok('gun',
    T('Fighter normal (4): Gunner 9 → 5. Gunner normal (3), roll 2: Fighter 11 → 8.','Fighter normal (4): Gunner 9 → 5. Gunner normal (3), Wurf 2: Fighter 11 → 8.'),
    T('Fighter normal (4): 5 → 1, and normal (4): the Gunner is <b>incapacitated</b>. He could not block anything: his only crit was used to strike.','Fighter normal (4): 5 → 1, und normal (4): Der Gunner ist <b>ausgeschaltet</b>. Blocken konnte er nichts: Seinen einzigen Krit hat er zum Zuschlagen genutzt.')]),
  f:()=>fo('ftr',14,{yaw:-0.3,p:0.85})});
-st({ph:PH(3,FP),who:AOD,h:T('Grenadier: Reposition','Grenadier: Reposition'),fn:()=>{act('grn','E');mv('grn',[[17.9,20.0],[17.9,16.4]],{max:6});},
- b:()=>P(T(`The ${N('grn')} makes a <b>Reposition</b> of 5.5" along the east side of stronghold A, into Plague Marine territory.`,`Der ${N('grn')} macht ein <b>Reposition</b> von 5,5" an der Ostseite von Stronghold A entlang, ins Gebiet der Plague Marines.`)),
+st({ph:PH(3,FP),who:AOD,h:T('Grenadier: Reposition','Grenadier: Reposition'),fn:()=>{act('grn','E');mv('grn',[[18.0,19.8],[17.8,15.8]],{max:6});},
+ b:()=>P(T(`The ${N('grn')} makes a <b>Reposition</b> of 1.9" + 4" (counted 2" + 4" = 6") along the east side of stronghold A, into Plague Marine territory. He stays more than 1" away from the Champion, as a Reposition must.`,`Der ${N('grn')} macht ein <b>Reposition</b> von 1,9" + 4" (gezählt 2" + 4" = 6") an der Ostseite von Stronghold A entlang, ins Gebiet der Plague Marines. Er bleibt mehr als 1" vom Champion entfernt, wie es ein Reposition verlangt.`)),
  f:()=>fo('grn',18,{yaw:0.4,p:0.85})});
-st({ph:PH(3,FP),who:AOD,h:T('Grenadier plants the banner','Grenadier setzt das Banner'),fn:()=>{eqAdd({id:'banner',t:'banner',x:17.7,y:15.2});
+st({ph:PH(3,FP),who:AOD,h:T('Grenadier plants the banner','Grenadier setzt das Banner'),fn:()=>{eqAdd({id:'banner',t:'banner',x:17.8,y:14.2});
   S.ov.push({k:'zone',P:[[15,5],[30,5],[30,17],[15,17]],fill:'rgba(233,215,122,.07)',c:'rgba(233,215,122,.5)',l:T('banner zone','Banner-Zone'),lx:22,ly:5.6});
   note('eq:banner',T('Planted in TP3 by the Grenadier: wholly in Plague Marine territory and more than 5" from the top and bottom edges.','In TP3 vom Grenadier gesetzt: ganz im Gebiet der Plague Marines und mehr als 5" von oberer und unterer Kante.'));},
  b:()=>P(T(`He reveals the Tac Op <b>Plant Banner</b> and performs it (1AP): he places the ${LK('eq:banner','banner')} within his control range, wholly in enemy territory and more than 5" from the neutral edges (the yellow zone).`,`Er deckt die Tac Op <b>Plant Banner</b> auf und führt sie aus (1AP): Er setzt das ${LK('eq:banner','Banner')} in seine Kontrollreichweite, ganz im gegnerischen Gebiet und mehr als 5" von den neutralen Kanten (die gelbe Zone).`)),
@@ -6100,14 +6121,14 @@ st({ph:PH(3,FP),who:AOD,h:T('Grenadier: krak grenade','Grenadier: Krak-Granate')
    [T('Defence: Piercing 1, so only 2 dice','Verteidigung: Piercing 1, also nur 2 Würfel'),'n3 f2',1]],
    T('1 crit + 2 normal against 1 normal save. Crit (5, Disgustingly Resilient 3: no effect) and normal (4, roll 6: → 3) = 8 damage. The Plaguecaster with 8 wounds is <b>incapacitated</b>.','1 Krit + 2 normale gegen 1 normalen Save. Krit (5, Disgustingly Resilient 3: kein Effekt) und normal (4, Wurf 6: → 3) = 8 Schaden. Der Plaguecaster mit 8 Wunden ist <b>ausgeschaltet</b>.')),
  f:()=>fo('grn',18,{yaw:0.4,p:0.85})});
-st({ph:PH(3,FP),who:PM,h:T('Champion charges the Grenadier','Champion chargt den Grenadier'),fn:()=>{act('cha','E');mv('cha',[[19.4,15.9]],{max:3});},
- b:()=>P(T(`The ${N('cha')} makes a <b>Charge</b> of only 2.1" into control range of the Grenadier. Because he moved no more than 3", <b>Lumbering Death</b> will give his weapons Ceaseless.`,`Der ${N('cha')} macht einen <b>Charge</b> von nur 2,1" in die Kontrollreichweite des Grenadiers. Weil er sich höchstens 3" bewegt hat, gibt <b>Lumbering Death</b> seinen Waffen Ceaseless.`)),
+st({ph:PH(3,FP),who:PM,h:T('Champion charges the Grenadier','Champion chargt den Grenadier'),fn:()=>{act('cha','E');mv('cha',[[18.8,19.2],[19.5,15.5]],{max:7,charge:1});},
+ b:()=>P(T(`The ${N('cha')} makes a <b>Charge</b> (Move + 2" = 7"): 2.4" + 3.8", counted 3" + 4" = 7", around ruin C into control range of the Grenadier. He moved more than 3", so <b>Lumbering Death</b> does not help him. He also ends within 1" of the banner.`,`Der ${N('cha')} macht einen <b>Charge</b> (Move + 2" = 7"): 2,4" + 3,8", gezählt 3" + 4" = 7", um Ruine C herum in die Kontrollreichweite des Grenadiers. Er hat sich mehr als 3" bewegt, Lumbering Death hilft ihm also nicht. Er steht danach auch bis 1" am Banner.`)),
  f:()=>fo('cha',14,{yaw:0.3,p:0.8})});
 st({ph:PH(3,FP),who:PM,h:T('Champion against Grenadier','Champion gegen Grenadier'),fn:()=>{dmg('grn',5);tok('grn','poison');dmg('cha',4);dmg('grn',5);heal('cha',3);dmg('cha',5);dmg('grn',5);ex('cha');
   note('op:cha',T('9/15 after the fight. He is within 1" of the banner, so he contests it.','Nach dem Kampf 9/15. Er steht bis 1" am Banner, also bestreitet er es.'));
   note('eq:banner',T('The Grenadier is gone and the Champion contests the banner: the Angels of Death do not control it right now.','Der Grenadier ist weg und der Champion bestreitet das Banner: Die Angels of Death kontrollieren es gerade nicht.'));},
  b:()=>P(T('<b>Fight</b> (1AP) with the plague sword (Atk 5, Hit 3+, Dmg 4/5, Severe, Poison, Toxic).','<b>Fight</b> (1AP) mit dem Plague sword (Atk 5, Hit 3+, Dmg 4/5, Severe, Poison, Toxic).'))
-  +DI([[T('Champion: 5, 4, 2, 2, 1. Ceaseless: he re-rolls both 2s → 6 and 3','Champion: 5, 4, 2, 2, 1. Ceaseless: Er würfelt beide 2en neu → 6 und 3'),'n5 n4 r2>c6 r2>n3 f1'],
+  +DI([[T('Champion: 6, 5, 4, 3, 1','Champion: 6, 5, 4, 3, 1'),'c6 n5 n4 n3 f1'],
    [T('Grenadier strikes back, chainsword (Atk 5, Hit 3+, Dmg 4/5): Balanced re-rolls the 1 → 4; Aggressive (Rending) turns a normal success into a crit','Grenadier schlägt zurück, Chainsword (Atk 5, Hit 3+, Dmg 4/5): Balanced würfelt die 1 neu → 4; Aggressive (Rending) macht einen normalen Erfolg kritisch'),'c6 c6 n3 r1>n4 f2']],
    T('Champion 1 crit + 3 normal, Grenadier 3 crits + 1 normal (after Rending).','Champion 1 Krit + 3 normale, Grenadier 3 Krits + 1 normal (nach Rending).'))
   +UL([T('Champion crit (5): Grenadier 14 → 9 and Poison token.','Champion Krit (5): Grenadier 14 → 9 und Gift-Token.'),
@@ -6124,8 +6145,8 @@ st({ph:PH(3,FP),who:AOD,h:T('Sergeant: second shot','Sergeant: zweiter Schuss'),
  b:()=>P(T('The bolt rifle is a bolt weapon, so the second Shoot action costs the normal 1AP.','Das Bolt rifle ist eine Bolt-Waffe, also kostet die zweite Shoot-Aktion die normalen 1AP.'))
   +DI([[T('2nd shot: 1 automatic + 5, 3, 2. Severe turns a normal hit into a crit','2. Schuss: 1 automatisch + 5, 3, 2. Severe macht einen normalen Treffer kritisch'),'a n5 n3 f2'],[T('Defence: cover save + 1 die','Verteidigung: Cover Save + 1 Würfel'),'cv f1',1]],T('One normal hit blocked, crit (4) + normal (3) get through. The Fighter is <b>incapacitated</b>: the Angels of Death\'s 4th kill.','Ein normaler Treffer geblockt, Krit (4) + normal (3) kommen durch. Der Fighter ist <b>ausgeschaltet</b>: der 4. Kill der Angels of Death.')),
  f:()=>({x:13.1,y:10.5,z:0,d:16,yaw:-0.2,p:0.85})});
-st({ph:PH(3,FP),who:PM,h:T('Bombardier leaves his marker','Bombardier verlässt seinen Marker'),fn:()=>{act('bom','E');mv('bom',[[19.6,7.0],[19.9,9.4]],{max:5});},
- b:()=>P(T(`The ${N('bom')} leaves the orange marker (it stays secured) and makes a <b>Reposition</b> along ruin D until he can see the Sergeant.`,`Der ${N('bom')} verlässt den orangen Marker (er bleibt gesichert) und macht ein <b>Reposition</b> an Ruine D entlang, bis er den Sergeant sieht.`)),
+st({ph:PH(3,FP),who:PM,h:T('Bombardier leaves his marker','Bombardier verlässt seinen Marker'),fn:()=>{act('bom','E');mv('bom',[[19.9,9.4]],{max:5});},
+ b:()=>P(T(`The ${N('bom')} leaves the orange marker (it stays secured) and makes a <b>Reposition</b> of 4.7" (counted 5") past ruin D until he can see the Sergeant.`,`Der ${N('bom')} verlässt den orangen Marker (er bleibt gesichert) und macht ein <b>Reposition</b> von 4,7" (gezählt 5") an Ruine D vorbei, bis er den Sergeant sieht.`)),
  f:()=>fo('bom',18,{yaw:0.2,p:0.85})});
 st({ph:PH(3,FP),who:PM,h:T('Bombardier against the barricade','Bombardier gegen die Barrikade'),fn:()=>{shot('bom','sgt','Boltgun');tok('sgt','poison');dmg('sgt',3);ex('bom');
   note('eq:pbar',T('Protective in action: the Sergeant saved on 2+ instead of 3+ because the barricade was between him and the Bombardier.','Protective in Aktion: Der Sergeant hat auf 2+ statt 3+ gerettet, weil die Barrikade zwischen ihm und dem Bombardier war.'));},
@@ -6135,7 +6156,7 @@ st({ph:PH(3,FP),who:PM,h:T('Bombardier against the barricade','Bombardier gegen 
    T('The critical save blocks the crit, the cover save one normal hit. One normal hit: 3 damage (15 → 12) and a Poison token.','Der kritische Save blockt den Krit, der Cover Save einen normalen Treffer. Ein normaler Treffer: 3 Schaden (15 → 12) und ein Gift-Token.')),
  f:()=>({x:16,y:9,z:0,d:20,yaw:0.1,p:0.85})});
 st({ph:PH(3,FP),who:AOD,h:T('Heavy Intercessor repositions','Heavy Intercessor zieht um'),fn:()=>{act('hvy','E');mv('hvy',[[6.9,12.0]],{max:5});},
- b:()=>P(T(`From his corner the ${N('hvy')} cannot see the Bombardier. He makes a <b>Reposition</b> of 4.9". Because he moved, Sharpshooter is off for this activation.`,`Aus seiner Ecke sieht der ${N('hvy')} den Bombardier nicht. Er macht ein <b>Reposition</b> von 4,9". Weil er sich bewegt hat, ist Sharpshooter in dieser Aktivierung aus.`)),
+ b:()=>P(T(`From his corner the ${N('hvy')} cannot see the Bombardier. He makes a <b>Reposition</b> of 4.9" (counted 5"). Because he moved, Sharpshooter is off for this activation.`,`Aus seiner Ecke sieht der ${N('hvy')} den Bombardier nicht. Er macht ein <b>Reposition</b> von 4,9" (gezählt 5"). Weil er sich bewegt hat, ist Sharpshooter in dieser Aktivierung aus.`)),
  f:()=>fo('hvy',18,{yaw:-0.2,p:0.8})});
 st({ph:PH(3,FP),who:AOD,h:T('Heavy Intercessor shoots the Bombardier','Heavy Intercessor schießt auf den Bombardier'),fn:()=>{shot('hvy','bom','Heavy bolter');dmg('bom',4);ex('hvy');},
  b:()=>P(T('<b>Shoot</b> (1AP). After Reposition + Shoot he has 1AP left, not enough for an expensive second heavy bolter shot (2AP).','<b>Shoot</b> (1AP). Nach Reposition + Shoot bleibt 1AP, zu wenig für einen teuren zweiten Heavy-bolter-Schuss (2AP).'))
@@ -6146,13 +6167,10 @@ st({ph:PH(3,FP),h:T('Counteract?','Counteract?'),
  b:()=>P(T('All Plague Marines are now expended, but the Angels of Death still have a ready operative (the sniper). Before he activates, the Plague Marines may <b>counteract</b>: one expended operative performs a free 1AP action and moves no more than 2". Thanks to Astartes, Plague Marines may do this with any order.','Alle Plague Marines sind jetzt aktiviert, die Angels of Death haben aber noch einen bereiten Operator (den Sniper). Bevor er aktiviert, dürfen die Plague Marines <b>counteracten</b>: Ein aktivierter Operator führt eine kostenlose 1AP-Aktion aus und bewegt sich höchstens 2". Dank Astartes dürfen Plague Marines das mit jeder Order.'))
   +P(T('The Champion could step 2", but then he would no longer contest the banner. The Bombardier has nothing in reach. The Plague Marines decline.','Der Champion könnte 2" gehen, würde dann aber das Banner nicht mehr bestreiten. Der Bombardier hat nichts in Reichweite. Die Plague Marines verzichten.')),
  f:{all:1,d:34}});
-st({ph:PH(3,FP),who:AOD,h:T('Sniper: Optics again','Sniper: wieder Optics'),fn:()=>{act('snp','C');
-  note('tr:H',T('Heavy rubble more than 1" from both the sniper and the Champion: without Optics the Champion would be obscured.','Heavy Rubble mehr als 1" von Sniper und Champion entfernt: Ohne Optics wäre der Champion obscured.'));},
- b:()=>P(T(`The ${N('snp')} aims at the Champion. The heavy rubble ${LK('tr:H','H')} lies between them, more than 1" from both: the Champion would be <b>obscured</b> (one success lost, crits count as normal). So the first action is <b>Optics</b> (1AP) again.`,`Der ${N('snp')} zielt auf den Champion. Die Heavy Rubble ${LK('tr:H','H')} liegt dazwischen, mehr als 1" von beiden entfernt: Der Champion wäre <b>obscured</b> (ein Erfolg weg, Krits zählen als normale). Deshalb ist die erste Aktion wieder <b>Optics</b> (1AP).`)),
- f:()=>({x:12,y:10,z:0,d:30,yaw:-0.45,p:0.75})});
-st({ph:PH(3,FP),who:AOD,h:T('Sniper shoots the Champion','Sniper schießt auf den Champion'),fn:()=>{shot('snp','cha','Executioner');cp(0,-1);dmg('cha',2);ex('snp');
+st({ph:PH(3,FP),who:AOD,h:T('Sniper shoots the Champion','Sniper schießt auf den Champion'),fn:()=>{act('snp','C');shot('snp','cha','Executioner');cp(0,-1);dmg('cha',2);ex('snp');
+  note('tr:I',T('Light rubble between the sniper and the Champion: Light terrain never obscures, so no Optics was needed.','Light Rubble zwischen Sniper und Champion: Light-Gelände macht nie obscured, Optics war also nicht nötig.'));
   note('op:cha',T('7/15: below half, so he is now injured (−2" Move, hits 1 worse).','7/15: unter der Hälfte, also jetzt verletzt (−2" Move, trifft 1 schlechter).'));},
- b:()=>P(T('Then <b>Shoot</b>. Vantage + Sharpshooter: Accurate 2.','Dann <b>Shoot</b>. Vantage + Sharpshooter: Accurate 2.'))
+ b:()=>P(T(`The ${N('snp')} aims at the Champion. This time only the light rubble ${LK('tr:I','I')} lies in between, and Light terrain never obscures, so he does not need Optics. <b>Shoot</b> (1AP). Vantage + Sharpshooter: Accurate 2.`,`Der ${N('snp')} zielt auf den Champion. Diesmal liegt nur die Light Rubble ${LK('tr:I','I')} dazwischen, und Light-Gelände macht nie obscured, Optics braucht er also nicht. <b>Shoot</b> (1AP). Vantage + Sharpshooter: Accurate 2.`))
   +DI([[T('Attack: 2 automatic + 3 and 1. <b>Command Re-roll</b> (1CP): the 1 → 6','Angriff: 2 automatisch + 3 und 1. <b>Command Re-roll</b> (1CP): die 1 → 6'),'a a n3 r1>c6'],[T('Defence (Saturate: no cover save)','Verteidigung (Saturate: kein Cover Save)'),'c6 n5 n3',1]],
    T('1 crit + 3 normal against 1 critical + 2 normal saves. One normal hit remains: 3, reduced to 2 (Disgustingly Resilient 4). Champion 9 → 7: now <b>injured</b>.','1 Krit + 3 normale gegen 1 kritischen + 2 normale Saves. Ein normaler Treffer bleibt: 3, reduziert auf 2 (Disgustingly Resilient 4). Champion 9 → 7: jetzt <b>verletzt</b>.')),
  f:()=>({x:12,y:10,z:0,d:30,yaw:-0.45,p:0.75})});
@@ -6169,11 +6187,11 @@ st({ph:PH(4,SP),h:T('Last Turning Point','Letzter Turning Point'),fn:()=>{S.ini=
   +P(T('Gambits: the Angels of Death choose Combat Doctrine Devastator for 0CP (Doctrine Warfare, the second free use). Both pass after that.','Gambits: Die Angels of Death wählen Combat Doctrine Devastator für 0CP (Doctrine Warfare, die zweite freie Nutzung). Danach passen beide.'))
   +R(T('What is at stake:','Worum es geht:'),T('the Plague Marines want to <b>clear</b> the centre marker (Sweep & Clear). The Angels of Death want to <b>control the banner</b> at the end of the TP.','die Plague Marines wollen den zentralen Marker <b>räumen</b> (Sweep & Clear). Die Angels of Death wollen am Ende des TP <b>das Banner kontrollieren</b>.')),
  f:{all:1,d:36}});
-st({ph:PH(4,FP),who:PM,h:T('Champion: Reposition','Champion: Reposition'),fn:()=>{act('cha','E');mv('cha',[[17.8,13.4]],{max:3});},
- b:()=>P(T(`The injured ${N('cha')} has only Move 3". He makes a <b>Reposition</b> of 3" towards the door of stronghold A.`,`Der verletzte ${N('cha')} hat nur Move 3". Er macht ein <b>Reposition</b> von 3" auf die Tür von Stronghold A zu.`)),
+st({ph:PH(4,FP),who:PM,h:T('Champion: Reposition','Champion: Reposition'),fn:()=>{act('cha','E');mv('cha',[[17.95,14.05]],{max:3});},
+ b:()=>P(T(`The injured ${N('cha')} has only Move 3". He makes a <b>Reposition</b> of 2.1" (counted 3") past the heavy rubble towards the door of stronghold A.`,`Der verletzte ${N('cha')} hat nur Move 3". Er macht ein <b>Reposition</b> von 2,1" (gezählt 3") an der Heavy Rubble vorbei auf die Tür von Stronghold A zu.`)),
  f:()=>fo('cha',14,{yaw:0.4,p:0.95})});
-st({ph:PH(4,FP),who:PM,h:T('Champion: Dash through the door','Champion: Dash durch die Tür'),fn:()=>{mv('cha',[[16.3,13.95],[15.75,15.1]],{max:3,nochk:1});},
- b:()=>P(T('<b>Dash</b> of 2.9" through the door. Dash is always up to 3", injured or not.','<b>Dash</b> von 2,9" durch die Tür. Dash ist immer bis 3", verletzt oder nicht.'))
+st({ph:PH(4,FP),who:PM,h:T('Champion: Dash through the door','Champion: Dash durch die Tür'),fn:()=>{mv('cha',[[15.75,15.1]],{max:3,nochk:1});},
+ b:()=>P(T('<b>Dash</b> of 2.4" (counted 3") in one straight line through the door. Dash is always up to 3", injured or not.','<b>Dash</b> von 2,4" (gezählt 3") in einer geraden Linie durch die Tür. Dash ist immer bis 3", verletzt oder nicht.'))
   +P(T('Inside the stronghold walls he is out of sight of the sniper and the Heavy Intercessor.','Hinter den Stronghold-Mauern ist er aus der Sicht von Sniper und Heavy Intercessor.')),
  f:()=>fo('cha',14,{yaw:0.4,p:0.95})});
 st({ph:PH(4,FP),who:PM,h:T('Champion clears the centre','Champion räumt das Zentrum'),fn:()=>{mkf('k','cl',1);ex('cha');
@@ -6185,28 +6203,28 @@ st({ph:PH(4,FP),who:AOD,h:T('No line of sight','Keine Sichtlinie'),fn:()=>{act('
  b:()=>P(T(`The ${N('snp')} looks for a target. The Champion is hidden inside stronghold A, and the walls of ruin ${LK('tr:D','D')} block the line to the Bombardier. With the Heavy rule he could only Dash, and from stronghold B there is no better spot within 3". He stays on Conceal and does nothing else.`,`Der ${N('snp')} sucht ein Ziel. Der Champion ist im Stronghold A verborgen, und die Mauern von Ruine ${LK('tr:D','D')} verdecken die Linie zum Bombardier. Mit der Heavy-Regel dürfte er nur Dash machen, und auf Stronghold B gibt es in 3" keinen besseren Platz. Er bleibt auf Conceal und tut nichts weiter.`))
   +R(T('Visibility:','Sichtbarkeit:'),T('a target must be visible: a line from the shooter\'s head to any part of the target that does not pass through solid terrain.','ein Ziel muss sichtbar sein: eine Linie vom Kopf des Schützen zu irgendeinem Teil des Ziels, die nicht durch festes Gelände führt.')),
  f:()=>({x:12,y:7,z:0,d:28,yaw:-0.6,p:0.7})});
-st({ph:PH(4,FP),who:PM,h:T('Bombardier takes cover','Bombardier geht in Deckung'),fn:()=>{act('bom','E');mv('bom',[[20.8,11.8]],{max:5});ex('bom');
+st({ph:PH(4,FP),who:PM,h:T('Bombardier takes cover','Bombardier geht in Deckung'),fn:()=>{act('bom','E');mv('bom',[[21.2,11.5]],{max:5});ex('bom');
   note('op:bom',T('In cover behind heavy rubble H. He keeps Engage so that he can still shoot when he counteracts.','In Deckung hinter Heavy Rubble H. Er bleibt auf Engage, damit er beim Counteract noch schießen kann.'));},
- b:()=>P(T(`The ${N('bom')} moves behind the heavy rubble H. He thinks about <b>Conceal</b>: with Conceal an operative in cover is <b>not a valid target</b> at all. But then he could not shoot. He keeps <b>Engage</b> and only relies on the cover save, because he wants to throw a grenade later.`,`Der ${N('bom')} geht hinter die Heavy Rubble H. Er überlegt <b>Conceal</b>: Mit Conceal ist ein Operator in Deckung überhaupt <b>kein gültiges Ziel</b>. Dann könnte er aber nicht schießen. Er bleibt auf <b>Engage</b> und verlässt sich nur auf den Cover Save, weil er später noch eine Granate werfen will.`)),
+ b:()=>P(T(`The ${N('bom')} moves 2.5" (counted 3") around the heavy rubble H and stands right behind it. He thinks about <b>Conceal</b>: with Conceal an operative in cover is <b>not a valid target</b> at all. But then he could not shoot. He keeps <b>Engage</b> and only relies on the cover save, because he wants to throw a grenade later.`,`Der ${N('bom')} geht 2,5" (gezählt 3") um die Heavy Rubble H herum und stellt sich direkt dahinter. Er überlegt <b>Conceal</b>: Mit Conceal ist ein Operator in Deckung überhaupt <b>kein gültiges Ziel</b>. Dann könnte er aber nicht schießen. Er bleibt auf <b>Engage</b> und verlässt sich nur auf den Cover Save, weil er später noch eine Granate werfen will.`)),
  f:()=>fo('bom',18,{yaw:-0.6,p:0.8})});
-st({ph:PH(4,FP),who:AOD,h:T('Sergeant: Poison and Reposition','Sergeant: Gift und Reposition'),fn:()=>{act('sgt','E');dmg('sgt',1);mv('sgt',[[12.25,11.9],[14.6,12.85]],{max:6});},
+st({ph:PH(4,FP),who:AOD,h:T('Sergeant: Poison and Reposition','Sergeant: Gift und Reposition'),fn:()=>{act('sgt','E');dmg('sgt',1);mv('sgt',[[12.21,12.55],[13.1,12.9]],{max:6});},
  b:()=>P(T(`The ${N('sgt')} is poisoned: at the start of his activation he suffers <b>1 damage</b> (12 → 11).`,`Der ${N('sgt')} ist vergiftet: Zu Beginn seiner Aktivierung erleidet er <b>1 Schaden</b> (12 → 11).`))
-  +P(T('He leaves the grey marker (it stays secured) and makes a <b>Reposition</b> of 6" through the corridor.','Er verlässt den grauen Marker (er bleibt gesichert) und macht ein <b>Reposition</b> von 6" durch den Gang.')),
+  +P(T('He leaves the grey marker (it stays secured) and makes a <b>Reposition</b>: 4.1" north past the light rubble I and 1" into the corridor, counted 5" + 1" = 6". He goes around the rubble: climbing onto it would cost at least 2" more.','Er verlässt den grauen Marker (er bleibt gesichert) und macht ein <b>Reposition</b>: 4,1" nach Norden an der Light Rubble I vorbei und 1" in den Gang, gezählt 5" + 1" = 6". Er geht um den Schutt herum: Hinaufklettern würde mindestens 2" mehr kosten.')),
  f:()=>fo('sgt',16,{yaw:-0.3,p:0.9})});
-st({ph:PH(4,FP),who:AOD,h:T('Sergeant: Dash to the banner','Sergeant: Dash zum Banner'),fn:()=>{mv('sgt',[[17.55,13.35]],{max:3});ring(17.7,15.2,1.19,null,'#e9d77a');ex('sgt');
+st({ph:PH(4,FP),who:AOD,h:T('Sergeant: Dash to the banner','Sergeant: Dash zum Banner'),fn:()=>{mv('sgt',[[16.1,12.9]],{max:3});ring(17.8,14.2,1.19,null,'#e9d77a');ex('sgt');
   note('op:sgt',T('11/15, poisoned. Within 1" of the banner, and no Plague Marine is near it: the Angels of Death control it.','11/15, vergiftet. Bis 1" am Banner, und kein Plague Marine ist in der Nähe: Die Angels of Death kontrollieren es.'));
   note('eq:banner',T('Controlled by the Sergeant, and no enemy contests it.','Vom Sergeant kontrolliert, und kein Gegner bestreitet es.'));},
- b:()=>P(T(`<b>Dash</b> of 3" to the ${LK('eq:banner','banner')}. Now the banner is within his control range, and no Plague Marine is anywhere near it.`,`<b>Dash</b> von 3" zum ${LK('eq:banner','Banner')}. Jetzt ist das Banner in seiner Kontrollreichweite, und kein Plague Marine ist in der Nähe.`))
+ b:()=>P(T(`<b>Dash</b> of 3" along the south wall of stronghold A to the ${LK('eq:banner','banner')}. Now the banner is within his control range, and no Plague Marine is anywhere near it.`,`<b>Dash</b> von 3" an der Südwand von Stronghold A entlang zum ${LK('eq:banner','Banner')}. Jetzt ist das Banner in seiner Kontrollreichweite, und kein Plague Marine ist in der Nähe.`))
   +R(T('Contesting:','Bestreiten:'),T('the Champion is only a wall away, but he is not visible and not within 1" of the banner, so he does not contest it.','der Champion ist nur eine Mauer entfernt, aber nicht sichtbar und nicht bis 1" am Banner, also bestreitet er es nicht.')),
  f:()=>fo('sgt',16,{yaw:-0.3,p:0.9})});
-st({ph:PH(4,FP),who:PM,h:T('Counteract: blight grenade','Counteract: Blight-Granate'),fn:()=>{shot('bom','sgt',T('Blight grenade','Blight-Granate'),{nochk:1});ring(17.55,13.35,2,'Blast 2"','#a6c25b');
+st({ph:PH(4,FP),who:PM,h:T('Counteract: blight grenade','Counteract: Blight-Granate'),fn:()=>{shot('bom','sgt',T('Blight grenade','Blight-Granate'),{nochk:1});ring(16.1,12.9,2,'Blast 2"','#a6c25b');
   note('op:sgt',T('Survived the blight grenade thanks to Hardy. Still 11/15 and holding the banner.','Hat die Blight-Granate dank Hardy überstanden. Weiter 11/15 und am Banner.'));},
- b:()=>P(T(`All Plague Marines are expended, the Heavy Intercessor is still ready: the Plague Marines <b>counteract</b> with the ${N('bom')}. Without moving he throws a <b>blight grenade</b> (free 1AP action) at the Sergeant, 3.6" away. His Grenadier ability means it does not use up the team's two blight grenades, he hits on 3+, and it gains Toxic.`,`Alle Plague Marines sind aktiviert, der Heavy Intercessor ist noch bereit: Die Plague Marines <b>counteracten</b> mit dem ${N('bom')}. Ohne sich zu bewegen wirft er eine <b>Blight-Granate</b> (kostenlose 1AP-Aktion) auf den 3,6" entfernten Sergeant. Durch seine Fähigkeit Grenadier verbraucht sie nicht die zwei Blight-Granaten des Teams, er trifft auf 3+, und sie hat Toxic.`))
+ b:()=>P(T(`All Plague Marines are expended, the Heavy Intercessor is still ready: the Plague Marines <b>counteract</b> with the ${N('bom')}. Without moving he throws a <b>blight grenade</b> (free 1AP action) at the Sergeant, 5.3" away. His Grenadier ability means it does not use up the team's two blight grenades, he hits on 3+, and it gains Toxic.`,`Alle Plague Marines sind aktiviert, der Heavy Intercessor ist noch bereit: Die Plague Marines <b>counteracten</b> mit dem ${N('bom')}. Ohne sich zu bewegen wirft er eine <b>Blight-Granate</b> (kostenlose 1AP-Aktion) auf den 5,3" entfernten Sergeant. Durch seine Fähigkeit Grenadier verbraucht sie nicht die zwei Blight-Granaten des Teams, er trifft auf 3+, und sie hat Toxic.`))
   +R('Blast 2":',T('every other operative within 2" of the target would be hit too, friend or foe. Nobody else is there.','jeder andere Operator bis 2" ums Ziel würde ebenfalls getroffen, Freund wie Feind. Hier ist sonst niemand.'))
   +DI([[T('Attack: blight grenade (Atk 4, Hit 3+, Dmg 2/4, +1 Toxic = 3/5). Severe: no crit, so one normal hit becomes a crit','Angriff: Blight-Granate (Atk 4, Hit 3+, Dmg 2/4, +1 Toxic = 3/5). Severe: kein Krit, also wird ein normaler Treffer kritisch'),'n5 n4 f2 f1'],
    [T('Defence: Saturate, so no cover save. Hardy makes the 6 (and any 5) a critical save','Verteidigung: Saturate, also kein Cover Save. Hardy macht die 6 (und jede 5) zu einem kritischen Save'),'c6 n3 f2',1]],
    T('The critical save blocks the crit, the normal save the normal hit. <b>No damage</b>: the Sergeant keeps the banner.','Der kritische Save blockt den Krit, der normale Save den normalen Treffer. <b>Kein Schaden</b>: Der Sergeant hält das Banner.')),
- f:()=>({x:19,y:12.6,z:0,d:15,yaw:0.2,p:0.85})});
+ f:()=>({x:18.5,y:12.4,z:0,d:16,yaw:0.2,p:0.85})});
 st({ph:PH(4,FP),who:AOD,h:T('The last activation: Reposition','Die letzte Aktivierung: Reposition'),fn:()=>{act('hvy','E');mv('hvy',[[11.8,12.6]],{max:5});},
  b:()=>P(T(`The ${N('hvy')} cannot reach the centre marker (it is inside the stronghold, too far away). But the Bombardier stayed on Engage, so he is a valid target, even though he is in cover. The Heavy Intercessor makes a <b>Reposition</b> to get a clear line.`,`Der ${N('hvy')} erreicht den zentralen Marker nicht (er liegt im Stronghold, zu weit weg). Aber der Bombardier ist auf Engage geblieben und damit ein gültiges Ziel, auch in Deckung. Der Heavy Intercessor macht ein <b>Reposition</b>, um freie Sicht zu bekommen.`)),
  f:()=>fo('hvy',18,{yaw:-0.1,p:0.75})});
