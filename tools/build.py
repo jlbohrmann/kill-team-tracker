@@ -57,6 +57,7 @@ rep('''  <button id="b-setup" data-a="tosetup">Aufstellung</button>''',
     <button data-x="export">Backup speichern</button>
     <button data-x="import">Backup laden…</button>
     <input type="file" id="x-file" accept="application/json,.json" hidden>
+    <button data-ex="open" id="x-ex">▶ Beispielspiel</button>
     <p id="x-msg">Sichert laufendes Spiel, Aufstellung, Roster, Ploys und gemerkte Waffen als Datei.</p>
     <p class="vv">Version ''' + f'v{ver}' + '''</p>
     <p>Claude ''' + args.artifact_version + ''' · Build ''' + today + '''</p>
@@ -64,8 +65,8 @@ rep('''  <button id="b-setup" data-a="tosetup">Aufstellung</button>''',
   </div></details>''')
 rep('''window.claude?.hot?.snapshot?.(()=>S);''', '''/* ================= STANDALONE: BACKUP & OFFLINE ================= */
 (()=>{const EN=typeof KT_LANG!=='undefined'&&KT_LANG==='en';const T=(de,en)=>EN?en:de;const msg=t=>{$('x-msg').textContent=t;};
- try{document.querySelector('[data-x=export]').textContent=T('Backup speichern','Save backup');document.querySelector('[data-x=import]').textContent=T('Backup laden…','Load backup…');$('x-msg').textContent=T('Sichert laufendes Spiel, Aufstellung, Roster, Ploys und gemerkte Waffen als Datei.','Saves the current game, setup, rosters, ploys and saved weapons as a file.');}catch(e){}
- document.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;
+ try{document.querySelector('[data-x=export]').textContent=T('Backup speichern','Save backup');document.querySelector('[data-x=import]').textContent=T('Backup laden…','Load backup…');$('x-ex').textContent=T('▶ Beispielspiel','▶ Example game');$('x-msg').textContent=T('Sichert laufendes Spiel, Aufstellung, Roster, Ploys und gemerkte Waffen als Datei.','Saves the current game, setup, rosters, ploys and saved weapons as a file.');}catch(e){}
+ document.addEventListener('click',e=>{if(e.target.closest('#x-ex'))$('appmenu').open=false;const b=e.target.closest('[data-x]');if(!b)return;
   if(b.dataset.x==='export'){const data={app:'kt-tracker',v:1,appVersion:''' + f"'v{ver}'" + ''',at:new Date().toISOString(),state:S,lib:LIB};const blob=new Blob([JSON.stringify(data)],{type:'application/json'});
    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='killteam-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);msg(T('Backup erstellt.','Backup saved.'));}
   if(b.dataset.x==='import')$('x-file').click();});

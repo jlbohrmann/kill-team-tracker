@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v9 (2026-12-19)
+- Artifact version: `1797689940-c5ec`
+- Artifact SHA-256: `9b82800f3a186903…`
+- Example game: Angels of Death vs Plague Marines on Volkus, step by step in 3D (tutorial, setup screen and ⋯ menu); German/English
+
 ## v8 (2026-12-19)
 - Artifact version: `1797675105-5ee6`
 - Artifact SHA-256: `cadeedeceec5f54e…`
