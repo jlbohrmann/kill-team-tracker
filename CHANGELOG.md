@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v10 (2026-12-19)
+- Artifact version: `1797703610-5ec3`
+- Artifact SHA-256: `2186cd32d8928455…`
+- Setup split into General / Player 1 / Player 2 with secret selection on one device; extension registry (EXTENDING.md); Crit Op and Tac Op step checks; equipment limit blocks start; layout-neutral texts
+
 ## v9 (2026-12-19)
 - Artifact version: `1797689940-c5ec`
 - Artifact SHA-256: `9b82800f3a186903…`

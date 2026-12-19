@@ -1,0 +1,93 @@
+# Extending the Kill Team Tracker
+
+From v10 the tracker reads new content from one place: the **EXTENSIONS** block near the top of
+the artifact (`window.KTX = {...}`). It is empty by default. Anything added there is merged into the
+built-in data at start-up, so new kill teams, mission packs, killzones, equipment and game modes do
+not need changes to the game engine.
+
+Edit the artifact first (it is the source of truth), then publish the next app version as described
+in `RECOVERY.md` / `tools/build.py`. Edits made only in this repository are overwritten by the next build.
+
+## Rules for every entry
+
+- Every text can be one string or a pair `{de: '…', en: '…'}`. The app picks the active language.
+- Keys (`slug`, pack id, killzone id, mode id) are lower-case, without spaces, and must be new.
+  An entry whose key already exists is ignored, so a built-in entry can never be overwritten by mistake.
+- A broken entry is skipped with a warning in the browser console; the rest of the app keeps working.
+- Saved games that point to something that no longer exists fall back to safe defaults
+  (mode `pvp`, pack `ao26`, killzone `volkus`).
+
+## Kill teams
+
+```js
+window.KTX.teams.push({
+  group: 'Imperium',               // existing group (Imperium, Chaos, Aeldari, Xenos) or a new one
+  slug: 'new-team',                // Wahapedia slug: https://wahapedia.ru/kill-team3/kill-teams/<slug>
+  name: 'New Team',
+  pdf: 'https://assets.warhammer-community.com/…pdf',   // optional: official team rules
+  data: {                          // optional: stored stats (enables one-tap operatives and dice helper)
+    upd: 'Jan. 2027', arch: ['Security', 'Seek & Destroy'], size: 6,
+    sel: {de: 'Auswahlregel…', en: 'Selection rule…'},
+    ops: [ {k: 'leader', n: 'Leader', apl: 3, mv: 6, sv: 3, w: 15, lead: 1,
+            wp: [['Bolt pistol', 'R', 4, 3, 3, 4, 'Range 8"']],   // name, R/M, atk, hit, dmg, crit dmg, rules
+            ab: [['Ability', 'Text']]} ],
+    ploys: [['Ploy name', 'S', 'Text'], ['Other ploy', 'F', 'Text']],   // S = Strategy, F = Firefight
+    eq: [['Faction equipment', 'Text']],
+  },
+});
+```
+
+Without `data` the team appears in the team list and players enter operatives by hand.
+Team-specific faction rule automation (like Chapter Tactics) still needs engine code.
+
+## Mission packs
+
+```js
+window.KTX.packs.ao27 = {
+  n: 'Approved Ops 2027', url: 'the-rules/approved-ops-2027',
+  prim: true,       // Primary Op at the end of the battle
+  cards: true,      // initiative cards (Re-roll etc.)
+  scout: false,     // Scouting step (AO 2024 style)
+  // kill: [[...]]  // kill op table rows for 5..14 starting operatives; default = AO 2024/2025 table
+  crit: [['Secure', 'Short text']],
+  tac: {'Security': [['Op name', 'When it is revealed', 'Short text']]},
+};
+```
+
+The pack appears in the mission pack list after the built-in ones (set `hidden: true` to keep it out
+of the list, e.g. for a pack used only by a mode).
+
+## Killzones
+
+```js
+window.KTX.killzones.newzone = {n: 'New Zone', url: 'the-rules/killzones', d: 'Short description',
+  act: [['newact', 'New action', 1]], rules: [['Rule name', 'Text']]};
+```
+
+New killzones have no 3D model; the 3D view is available for the built-in killzones listed in `KZ3D`.
+
+## Universal equipment
+
+```js
+window.KTX.equip.push(['newkit', 'New Kit', 1, 'Text']);   // key, name, uses per battle (0 = no counter), text
+```
+
+## Game modes
+
+```js
+window.KTX.modes.tourn27 = {
+  like: 'pvp',                 // built-in flow it follows: pvp, pve, njo or nvs
+  n: {de: 'Turnier 2027', en: 'Tournament 2027'},
+  pack: 'ao27',                // optional: fixed mission pack for this mode
+  secret: true,                // offer "secret selection on one device"
+  secretItems: ['ops', 'equip', 'tac'],   // what is shown as hidden in the setup hint
+};
+```
+
+## Secret selection
+
+Modes with `secret: true` (built-in: player vs player and Nemesis/Adversary Ops) split the setup into
+General · Player 1 · Player 2. With "Secret selection on one device" on, each player's section is
+behind a cover; the player opens it, makes their choices and confirms with "Done", which hides it
+again. The game can only start when both players have confirmed. Changing a confirmed section makes
+it unconfirmed again.
