@@ -89,5 +89,9 @@ window.KTX.modes.tourn27 = {
 Modes with `secret: true` (built-in: player vs player and Nemesis/Adversary Ops) split the setup into
 General · Player 1 · Player 2. With "Secret selection on one device" on, each player's section is
 behind a cover; the player opens it, makes their choices and confirms with "Done", which hides it
-again. The game can only start when both players have confirmed. Changing a confirmed section makes
-it unconfirmed again.
+again. Changing a confirmed section makes it unconfirmed again.
+
+In player-vs-player modes (`like: 'pvp'`) the game starts with the battle setup. Operatives, equipment
+and Tac Op are selected in the step after the drop zones are allocated, as in the official sequence;
+the game only moves on once both players have confirmed. In Nemesis/Adversary Ops the selection
+happens before the game starts.
