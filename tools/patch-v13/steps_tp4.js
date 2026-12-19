@@ -1,0 +1,10 @@
+st({ph:PH(3,FP),who:AOD,h:T('Sniper: Optics again','Sniper: wieder Optics'),fn:()=>{act('snp','C');
+  note('tr:H',T('Heavy rubble more than 1" from both the sniper and the Champion: without Optics the Champion would be obscured.','Heavy Rubble mehr als 1" von Sniper und Champion entfernt: Ohne Optics wäre der Champion obscured.'));},
+ b:()=>P(T(`The ${N('snp')} aims at the Champion. The heavy rubble ${LK('tr:H','H')} lies between them, more than 1" from both: the Champion would be <b>obscured</b> (one success lost, crits count as normal). So the first action is <b>Optics</b> (1AP) again.`,`Der ${N('snp')} zielt auf den Champion. Die Heavy Rubble ${LK('tr:H','H')} liegt dazwischen, mehr als 1" von beiden entfernt: Der Champion wäre <b>obscured</b> (ein Erfolg weg, Krits zählen als normale). Deshalb ist die erste Aktion wieder <b>Optics</b> (1AP).`)),
+ f:()=>({x:12,y:10,z:0,d:30,yaw:-0.45,p:0.75})});
+st({ph:PH(3,FP),who:AOD,h:T('Sniper shoots the Champion','Sniper schießt auf den Champion'),fn:()=>{shot('snp','cha','Executioner');cp(0,-1);dmg('cha',2);ex('snp');
+  note('op:cha',T('7/15: below half, so he is now injured (−2" Move, hits 1 worse).','7/15: unter der Hälfte, also jetzt verletzt (−2" Move, trifft 1 schlechter).'));},
+ b:()=>P(T('Then <b>Shoot</b>. Vantage + Sharpshooter: Accurate 2.','Dann <b>Shoot</b>. Vantage + Sharpshooter: Accurate 2.'))
+  +DI([[T('Attack: 2 automatic + 3 and 1. <b>Command Re-roll</b> (1CP): the 1 → 6','Angriff: 2 automatisch + 3 und 1. <b>Command Re-roll</b> (1CP): die 1 → 6'),'a a n3 r1>c6'],[T('Defence (Saturate: no cover save)','Verteidigung (Saturate: kein Cover Save)'),'c6 n5 n3',1]],
+   T('1 crit + 3 normal against 1 critical + 2 normal saves. One normal hit remains: 3, reduced to 2 (Disgustingly Resilient 4). Champion 9 → 7: now <b>injured</b>.','1 Krit + 3 normale gegen 1 kritischen + 2 normale Saves. Ein normaler Treffer bleibt: 3, reduziert auf 2 (Disgustingly Resilient 4). Champion 9 → 7: jetzt <b>verletzt</b>.')),
+ f:()=>({x:12,y:10,z:0,d:30,yaw:-0.45,p:0.75})});

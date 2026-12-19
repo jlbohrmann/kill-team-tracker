@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v13 (2026-12-19)
+- Artifact version: `1797713280-f0db`
+- Artifact SHA-256: `2b969f97be56a552…`
+- Example game: equipment placed by the rules (mines, barricade, ladder), one activation or action per step (83 steps), phone: scroll the text below the map with a Map/Text button, rings on the map now drawn
+
 ## v12 (2026-12-19)
 - Artifact version: `1797711942-7f05`
 - Artifact SHA-256: `be2d089602f6c0b6…`

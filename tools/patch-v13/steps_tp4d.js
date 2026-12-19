@@ -1,0 +1,9 @@
+st({ph:PH(4,FP),who:AOD,h:T('The last activation: Reposition','Die letzte Aktivierung: Reposition'),fn:()=>{act('hvy','E');mv('hvy',[[11.8,12.6]],{max:5});},
+ b:()=>P(T(`The ${N('hvy')} cannot reach the centre marker (it is inside the stronghold, too far away). But the Bombardier stayed on Engage, so he is a valid target, even though he is in cover. The Heavy Intercessor makes a <b>Reposition</b> to get a clear line.`,`Der ${N('hvy')} erreicht den zentralen Marker nicht (er liegt im Stronghold, zu weit weg). Aber der Bombardier ist auf Engage geblieben und damit ein gültiges Ziel, auch in Deckung. Der Heavy Intercessor macht ein <b>Reposition</b>, um freie Sicht zu bekommen.`)),
+ f:()=>fo('hvy',18,{yaw:-0.1,p:0.75})});
+st({ph:PH(4,FP),who:AOD,h:T('The last shot','Der letzte Schuss'),fn:()=>{shot('hvy','bom','Heavy bolter');dmg('bom',8);ex('hvy');
+  note('op:bom',T('2/14 left. Being on Engage made him a valid target.','Noch 2/14. Auf Engage war er ein gültiges Ziel.'));},
+ b:()=>P(T('<b>Shoot</b>. Devastator gives Balanced (target more than 6" away); he moved, so no Sharpshooter.','<b>Shoot</b>. Devastator gibt Balanced (Ziel weiter als 6"); er hat sich bewegt, also kein Sharpshooter.'))
+  +DI([[T('Attack: 6, 5, 4, 1, 1. Balanced: one 1 → 3','Angriff: 6, 5, 4, 1, 1. Balanced: eine 1 → 3'),'c6 n5 n4 r1>n3 f1'],[T('Defence: cover save + 1 die (Piercing Crits 1)','Verteidigung: Cover Save + 1 Würfel (Piercing Crits 1)'),'cv n5',1]],
+   T('Two normal hits blocked. Crit 5 (Disgustingly Resilient 4 → 4) and normal 4 (roll 2: 4) = 8. Bombardier 10 → 2: he survives. The battle is over.','Zwei normale Treffer geblockt. Krit 5 (Disgustingly Resilient 4 → 4) und normal 4 (Wurf 2: 4) = 8. Bombardier 10 → 2: Er überlebt. Die Schlacht ist vorbei.')),
+ f:()=>({x:16,y:12.2,z:0,d:26,yaw:-0.1,p:0.7})});

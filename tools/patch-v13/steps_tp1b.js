@@ -1,0 +1,19 @@
+st({ph:PH(1,FP),who:PM,h:T('Plaguecaster to the ladder','Plaguecaster zur Leiter'),fn:()=>{act('mpc','E');mv('mpc',[[24.6,11.4],[22.8,11.2]],{max:5});ex('mpc');},
+ b:()=>P(T(`The ${N('mpc')} (Plaguecaster) changes to Engage and makes a <b>Reposition</b>. He waits at the foot of the ${LK('eq:lad2','ladder')} at ruin C, ready to climb next turn.`,`Der ${N('mpc')} (Plaguecaster) wechselt auf Engage und macht ein <b>Reposition</b>. Er wartet am Fuß der ${LK('eq:lad2','Leiter')} an Ruine C, bereit zum Klettern im nächsten Zug.`)),
+ f:()=>fo('mpc',18,{yaw:0.4})});
+st({ph:PH(1,FP),who:AOD,h:T('Gunner into the corridor','Gunner in den Gang'),fn:()=>{act('gun','E');mv('gun',[[7.0,13.2]],{max:6});ex('gun');},
+ b:()=>P(T(`The ${N('gun')} (Intercessor Gunner) follows the Warrior towards the corridor between the strongholds (Engage, Reposition).`,`Der ${N('gun')} (Intercessor Gunner) folgt dem Warrior in Richtung des Gangs zwischen den Strongholds (Engage, Reposition).`)),
+ f:()=>fo('gun',20,{yaw:-0.3})});
+st({ph:PH(1,FP),who:PM,h:T('Fighter takes the northern lane','Fighter nimmt die Nordgasse'),fn:()=>{act('ftr','E');mv('ftr',[[20.1,20.2]],{max:5});ex('ftr');},
+ b:()=>P(T(`The ${N('ftr')} (Fighter) moves west along the northern lane, above ruin C (Engage, Reposition).`,`Der ${N('ftr')} (Fighter) geht durch die Nordgasse oberhalb von Ruine C nach Westen (Engage, Reposition).`)),
+ f:()=>fo('ftr',20,{yaw:0.4})});
+st({ph:PH(1,FP),who:AOD,h:T('Grenadier to the north','Grenadier nach Norden'),fn:()=>{act('grn','E');mv('grn',[[10.4,20.9]],{max:6});ex('grn');},
+ b:()=>P(T(`The ${N('grn')} (Grenadier) takes the northern lane on his side, above stronghold A. He wants to reach enemy territory for the banner later.`,`Der ${N('grn')} (Grenadier) nimmt die Nordgasse auf seiner Seite, oberhalb von Stronghold A. Er will später für das Banner ins gegnerische Gebiet.`)),
+ f:()=>fo('grn',20,{yaw:-0.2})});
+st({ph:PH(1,FP),who:PM,h:T('Bombardier to his marker','Bombardier zu seinem Marker'),fn:()=>{act('bom','E');mv('bom',[[20.6,4.0]],{max:5});ex('bom');},
+ b:()=>P(T(`The ${N('bom')} (Bombardier) goes south around ruin E towards his own ${LK('mk:or','orange marker')}.`,`Der ${N('bom')} (Bombardier) geht südlich um Ruine E zu seinem eigenen ${LK('mk:or','orangen Marker')}.`)),
+ f:()=>fo('bom',20,{yaw:0.3})});
+st({ph:PH(1,FP),who:AOD,h:T('Sergeant heads for the grey marker','Sergeant hält auf den grauen Marker zu'),fn:()=>{act('sgt','E');mv('sgt',[[9.0,11.7]],{max:6});ex('sgt');},
+ b:()=>P(T(`The ${N('sgt')} (Sergeant) moves towards the ${LK('mk:g','grey marker')} (Engage, Reposition).`,`Der ${N('sgt')} (Sergeant) bewegt sich zum ${LK('mk:g','grauen Marker')} (Engage, Reposition).`))
+  +R(T('Why no Secure yet?','Warum noch kein Secure?'),T('the Secure action is not allowed in TP1. Everybody gets into position for TP2.','die Aktion Secure ist in TP1 nicht erlaubt. Alle bringen sich für TP2 in Stellung.')),
+ f:()=>fo('sgt',20,{yaw:-0.3})});
