@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Kill Team">
-<meta name="kt-app-version" content="v15 · 1797717069-55e7 · 2026-12-19">
+<meta name="kt-app-version" content="v16 · 1797717744-f35c · 2026-12-19">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -72,8 +72,8 @@ body{padding-bottom:env(safe-area-inset-bottom)}
     <input type="file" id="x-file" accept="application/json,.json" hidden>
     <button data-ex="open" id="x-ex">▶ Beispielspiel</button>
     <p id="x-msg">Sichert laufendes Spiel, Aufstellung, Roster, Ploys und gemerkte Waffen als Datei.</p>
-    <p class="vv">Version v15</p>
-    <p>Claude 1797717069-55e7 · Build 2026-12-19</p>
+    <p class="vv">Version v16</p>
+    <p>Claude 1797717744-f35c · Build 2026-12-19</p>
     <p id="x-ver"></p>
   </div></details>
   <select id="lang" aria-label="Sprache / Language" title="Sprache / Language"><option value="de">DE</option><option value="en">EN</option></select>
@@ -2108,7 +2108,7 @@ function npoBox(){const C=S.cfg;const tot=sum(C.npo.map(n=>NPOC[n.card][4]));con
  <div class="ros">${C.npo.map((n,j)=>`<div class="r p"><input data-f="nn" data-j="${j}" value="${esc(n.name)}" placeholder="${esc(NPOC[n.card][0])}" aria-label="Name"><span class="sm mut" style="align-self:center">${esc(NPOC[n.card][0])}</span><span class="sm" style="align-self:center">${NPOC[n.card][4]} W</span><button data-a="ndel" data-j="${j}" aria-label="Remove">✕</button></div>`).join('')}</div>
  <div class="acts">${Object.entries(NPOC).map(([k,c])=>`<button data-a="nadd" data-k="${k}">+ ${esc(c[0])}<i>${c[4]}W</i></button>`).join('')}</div>
  <p class="hint">The total wounds of all NPOs cannot exceed the mission's cap. Brawlers rush into melee, Marksmen shoot from cover.</p></div>`;}
-function layoutSel(){const C=S.cfg;const pk=ML(C.mode)==='pvp'?C.pack:'';const sl=laySlots(C.kz).filter(x=>x[2]===pk||x[2]==='eigen'||(x[2]==='nem'&&nem())||(C.layout===x[0]));
+function layoutSel(){const C=S.cfg;const pk=ML(C.mode)==='pvp'?C.pack:'';const sl=laySlots(C.kz).filter(x=>x[2]===pk||(pk==='prelim'&&!!PKS[x[2]])||x[2]==='eigen'||(x[2]==='nem'&&nem())||(C.layout===x[0]));
  return `<label class="f">Layout<select data-f="layout"><option value="">${C.kz==='volkus'?'Example setup':'No map'}</option>${sl.map(x=>`<option value="${x[0]}" ${C.layout===x[0]?'selected':''}${isPre(x[0])?' style="font-style:italic"':''}>${esc(x[1])}${isPre(x[0])?' – preliminary map':layTag(x[0])}</option>`).join('')}</select></label>`;}
 function layoutNote(){const C=S.cfg;const pk=ML(C.mode)==='pvp'?C.pack:'';const n=LAYMAP[pk]&&LAYMAP[pk][C.kz]||0;
  let h=n?`<p class="hint">${esc(PACKS[pk].n)} contains ${n} maps for ${esc(KZ[C.kz].n)}.`:`<p class="hint">${pk&&LAYMAP[pk]?esc(PACKS[pk].n)+' contains no maps for '+esc(KZ[C.kz].n)+'.':'This pack has no Approved Ops maps.'}`;
@@ -2116,7 +2116,7 @@ function layoutNote(){const C=S.cfg;const pk=ML(C.mode)==='pvp'?C.pack:'';const 
  if(n&&pk!=='ao24')h+=free?(C.kz==='octarius'?' Wahapedia has no map images of its own for Octarius. The general (non-specific) maps are provided here: drop zones and objective markers; you set up the terrain yourselves.':' The general maps show drop zones and objective markers. You set up the terrain yourselves.'):' All maps are built from the map images on Wahapedia: terrain, drop zones and objective markers, in the killzone tab in 3D and as a map view.';
  if(pk==='ao24'&&n)h+=C.kz==='generic'?' The general AO 2024 maps (no set killzone) aren\'t built yet. If needed, set up drop zones and markers in the killzone tab with “Edit layout”.':' The AO 2024 maps are built from the printed Approved Ops 2024 map sheet: terrain, drop zones and objective markers, in the killzone tab in 3D and as a map view.';
  if(isPre(C.layout))h+='<br><i>Preliminary map:</i> '+(C.kz==='octarius'?'the official terrain layout is missing; only drop zones and objective markers are shown.':'this map hasn\'t been built yet.');
- if(C.layout&&!hasLay(C.layout)&&pk!=='ao24')h+=' The selected map hasn\'t been built yet.';
+ if(C.layout&&!hasLay(C.layout)&&pk!=='ao24')h+=' The selected map hasn\'t been built yet.'; if(pk==='prelim')h=`<p class="hint">Preliminary Ops has no maps of its own. You can play on any official map layout from Approved Ops 2024, 2025 and 2026 for ${esc(KZ[C.kz].n)}.`+(isPre(C.layout)?'<br><i>Preliminary map:</i> '+(C.kz==='octarius'?'the official terrain layout is missing; only drop zones and objective markers are shown.':'this map hasn\'t been built yet.'):'');
  return h+'</p>';}
 function toast(m){const el=$('toast');if(!el)return;el.textContent=m;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,3500);}
 function renderSetup(){if(nem()){renderNemSetup();return;}const C=S.cfg,P=PK();
@@ -2894,7 +2894,7 @@ function start(data){
 (()=>{const EN=typeof KT_LANG!=='undefined'&&KT_LANG==='en';const T=(de,en)=>EN?en:de;const msg=t=>{$('x-msg').textContent=t;};
  try{document.querySelector('[data-x=export]').textContent=T('Backup speichern','Save backup');document.querySelector('[data-x=import]').textContent=T('Backup laden…','Load backup…');$('x-ex').textContent=T('▶ Beispielspiel','▶ Example game');$('x-msg').textContent=T('Sichert laufendes Spiel, Aufstellung, Roster, Ploys und gemerkte Waffen als Datei.','Saves the current game, setup, rosters, ploys and saved weapons as a file.');}catch(e){}
  document.addEventListener('click',e=>{if(e.target.closest('#x-ex'))$('appmenu').open=false;const b=e.target.closest('[data-x]');if(!b)return;
-  if(b.dataset.x==='export'){const data={app:'kt-tracker',v:1,appVersion:'v15',at:new Date().toISOString(),state:S,lib:LIB};const blob=new Blob([JSON.stringify(data)],{type:'application/json'});
+  if(b.dataset.x==='export'){const data={app:'kt-tracker',v:1,appVersion:'v16',at:new Date().toISOString(),state:S,lib:LIB};const blob=new Blob([JSON.stringify(data)],{type:'application/json'});
    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='killteam-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);msg(T('Backup erstellt.','Backup saved.'));}
   if(b.dataset.x==='import')$('x-file').click();});
  $('x-file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(d.app!=='kt-tracker'||!d.state||!d.state.cfg)throw 0;
@@ -4661,7 +4661,7 @@ function npoBox(){const C=S.cfg;const tot=sum(C.npo.map(n=>NPOC[n.card][4]));con
  <div class="ros">${C.npo.map((n,j)=>`<div class="r p"><input data-f="nn" data-j="${j}" value="${esc(n.name)}" placeholder="${esc(NPOC[n.card][0])}" aria-label="Name"><span class="sm mut" style="align-self:center">${esc(NPOC[n.card][0])}</span><span class="sm" style="align-self:center">${NPOC[n.card][4]} W</span><button data-a="ndel" data-j="${j}" aria-label="Entfernen">✕</button></div>`).join('')}</div>
  <div class="acts">${Object.entries(NPOC).map(([k,c])=>`<button data-a="nadd" data-k="${k}">+ ${esc(c[0])}<i>${c[4]}W</i></button>`).join('')}</div>
  <p class="hint">Die Gesamtwunden aller NPOs dürfen die Obergrenze der Mission nicht überschreiten. Brawler stürmen in den Nahkampf, Marksmen schießen aus der Deckung.</p></div>`;}
-function layoutSel(){const C=S.cfg;const pk=ML(C.mode)==='pvp'?C.pack:'';const sl=laySlots(C.kz).filter(x=>x[2]===pk||x[2]==='eigen'||(x[2]==='nem'&&nem())||(C.layout===x[0]));
+function layoutSel(){const C=S.cfg;const pk=ML(C.mode)==='pvp'?C.pack:'';const sl=laySlots(C.kz).filter(x=>x[2]===pk||(pk==='prelim'&&!!PKS[x[2]])||x[2]==='eigen'||(x[2]==='nem'&&nem())||(C.layout===x[0]));
  return `<label class="f">Layout<select data-f="layout"><option value="">${C.kz==='volkus'?'Beispiel-Aufbau':'Keine Karte'}</option>${sl.map(x=>`<option value="${x[0]}" ${C.layout===x[0]?'selected':''}${isPre(x[0])?' style="font-style:italic"':''}>${esc(x[1])}${isPre(x[0])?' – vorläufige Karte':layTag(x[0])}</option>`).join('')}</select></label>`;}
 function layoutNote(){const C=S.cfg;const pk=ML(C.mode)==='pvp'?C.pack:'';const n=LAYMAP[pk]&&LAYMAP[pk][C.kz]||0;
  let h=n?`<p class="hint">${esc(PACKS[pk].n)} enthält ${n} Karten für ${esc(KZ[C.kz].n)}.`:`<p class="hint">${pk&&LAYMAP[pk]?esc(PACKS[pk].n)+' enthält keine Karten für '+esc(KZ[C.kz].n)+'.':'Dieses Paket hat keine Approved-Ops-Karten.'}`;
@@ -4669,7 +4669,7 @@ function layoutNote(){const C=S.cfg;const pk=ML(C.mode)==='pvp'?C.pack:'';const 
  if(n&&pk!=='ao24')h+=free?(C.kz==='octarius'?' Für Octarius gibt es auf Wahapedia keine eigenen Kartenbilder. Hier stehen die allgemeinen Karten (Non-specific) bereit: Drop Zones und Ziel-Marker, das Gelände stellt ihr selbst auf.':' Die allgemeinen Karten zeigen Drop Zones und Ziel-Marker. Das Gelände stellt ihr selbst auf.'):' Alle Karten sind aus den Kartenbildern auf Wahapedia nachgebaut: Gelände, Drop Zones und Ziel-Marker, im Killzone-Tab in 3D und als Kartenansicht.';
  if(pk==='ao24'&&n)h+=C.kz==='generic'?' Die allgemeinen AO-2024-Karten (ohne festgelegte Killzone) sind noch nicht nachgebaut. Drop Zones und Marker kannst du bei Bedarf im Killzone-Tab mit „Layout bearbeiten“ setzen.':' Die AO-2024-Karten sind nach dem gedruckten Approved-Ops-2024-Kartenbogen nachgebaut: Gelände, Drop Zones und Ziel-Marker, im Killzone-Tab in 3D und als Kartenansicht.';
  if(isPre(C.layout))h+='<br><i>Vorläufige Karte:</i> '+(C.kz==='octarius'?'das offizielle Gelände-Layout fehlt, gezeigt werden nur Drop Zones und Ziel-Marker.':'diese Karte ist noch nicht nachgebaut.');
- if(C.layout&&!hasLay(C.layout)&&pk!=='ao24')h+=' Die gewählte Karte ist noch nicht nachgebaut.';
+ if(C.layout&&!hasLay(C.layout)&&pk!=='ao24')h+=' Die gewählte Karte ist noch nicht nachgebaut.'; if(pk==='prelim')h=`<p class="hint">Preliminary Ops hat keine eigenen Karten. Du kannst auf jedem offiziellen Karten-Layout aus Approved Ops 2024, 2025 und 2026 für ${esc(KZ[C.kz].n)} spielen.`+(isPre(C.layout)?'<br><i>Vorläufige Karte:</i> '+(C.kz==='octarius'?'das offizielle Gelände-Layout fehlt, gezeigt werden nur Drop Zones und Ziel-Marker.':'diese Karte ist noch nicht nachgebaut.'):'');
  return h+'</p>';}
 function toast(m){const el=$('toast');if(!el)return;el.textContent=m;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,3500);}
 function renderSetup(){if(nem()){renderNemSetup();return;}const C=S.cfg,P=PK();
@@ -5447,7 +5447,7 @@ function start(data){
 (()=>{const EN=typeof KT_LANG!=='undefined'&&KT_LANG==='en';const T=(de,en)=>EN?en:de;const msg=t=>{$('x-msg').textContent=t;};
  try{document.querySelector('[data-x=export]').textContent=T('Backup speichern','Save backup');document.querySelector('[data-x=import]').textContent=T('Backup laden…','Load backup…');$('x-ex').textContent=T('▶ Beispielspiel','▶ Example game');$('x-msg').textContent=T('Sichert laufendes Spiel, Aufstellung, Roster, Ploys und gemerkte Waffen als Datei.','Saves the current game, setup, rosters, ploys and saved weapons as a file.');}catch(e){}
  document.addEventListener('click',e=>{if(e.target.closest('#x-ex'))$('appmenu').open=false;const b=e.target.closest('[data-x]');if(!b)return;
-  if(b.dataset.x==='export'){const data={app:'kt-tracker',v:1,appVersion:'v15',at:new Date().toISOString(),state:S,lib:LIB};const blob=new Blob([JSON.stringify(data)],{type:'application/json'});
+  if(b.dataset.x==='export'){const data={app:'kt-tracker',v:1,appVersion:'v16',at:new Date().toISOString(),state:S,lib:LIB};const blob=new Blob([JSON.stringify(data)],{type:'application/json'});
    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='killteam-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);msg(T('Backup erstellt.','Backup saved.'));}
   if(b.dataset.x==='import')$('x-file').click();});
  $('x-file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(d.app!=='kt-tracker'||!d.state||!d.state.cfg)throw 0;
