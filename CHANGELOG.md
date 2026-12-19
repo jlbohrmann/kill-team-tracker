@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v15 (2026-12-19)
+- Artifact version: `1797717069-55e7`
+- Artifact SHA-256: `f463ce10e6ede7eb…`
+- AO2024 maps: Volkus, Gallowdark and Bheta-Decima 1-6 in the Approved Ops 2024 mode; maps with missing information marked as preliminary (italic)
+
 ## v14 (2026-12-19)
 - Artifact version: `1797715028-f210`
 - Artifact SHA-256: `a71c5047ec26bcb6…`
