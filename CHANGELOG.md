@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v17 (2026-12-20)
+- Artifact version: `1797725428-f5fe`
+- Artifact SHA-256: `8e67e74764f88c2a…`
+- Fix list: Chapter Tactics boxes, tappable ploys and equipment, ploys per TP, incapacitated operatives greyed, Engage/Conceal colours, 3D pan/recenter, no flicker, wider doors, 40 mm markers, territory tint, marker states, default official map, iPhone text size
+
 ## v16 (2026-12-19)
 - Artifact version: `1797717744-f35c`
 - Artifact SHA-256: `631ea31b1fbc5c7b…`
