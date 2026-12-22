@@ -1,56 +1,70 @@
 /* example/06-commands: Commands used by the steps: mv, shot, dmg, vp, cp, ply, st ... */
 /* ---------- compile helpers ---------- */
 let S = null;
-const STEPS = [];
-const CH = [];
-const OP0 = [
-  ['snp', 0, 'SNP', 4.4, 4.6, 3.1],
-  ['hvy', 0, 'HVY', 2.0, 11.5],
-  ['sgt', 0, 'SGT', 3.8, 11.9],
-  ['gun', 0, 'GUN', 2.2, 13.6],
-  ['war', 0, 'WAR', 4.8, 13.4],
-  ['grn', 0, 'GRN', 4.6, 20.4],
-  ['hg', 1, 'HG', 26.0, 10.4],
-  ['icn', 1, 'ICN', 24.9, 11.6],
-  ['mpc', 1, 'MPC', 26.8, 12.2],
-  ['cha', 1, 'CHA', 26.6, 20.2],
-  ['bom', 1, 'BOM', 25.4, 3.0],
-  ['ftr', 1, 'FTR', 25.0, 20.0],
-];
+let STEPS = [];
+let CH = [];
+/* ---------- scenarios: each example mission has its own map, sides, operatives, markers and steps ----------
+   scenario(id, d) starts a new one; the step files that follow it add their steps to it.
+   d: n (name in the list), mode (tracker game mode), lay (map), side, ops [id, side, short name, x, y, z, extra],
+   mk (markers), fac (faction rules per side), mkd (marker texts), mkInfo (mission text in the marker pop-up),
+   ctl (control value of an operative), legend, sb (score card line for a side without VP/CP), cp (starting CP). */
+const SCN = {},
+  SCNL = [];
+let SC = null,
+  OP0 = [];
+function useScn(id) {
+  SC = SCN[id];
+  LAY = SC.lay;
+  SIDE = SC.side;
+  OP0 = SC.ops;
+  FAC = SC.fac;
+  MKD = SC.mkd;
+  STEPS = SC.STEPS;
+  CH = SC.CH;
+  OP0.forEach(([id]) => (NAME[id] = DC[id].n));
+}
+function scenario(id, d) {
+  SCN[id] = Object.assign({ id, STEPS: [], CH: [] }, d);
+  SCNL.push(id);
+  useScn(id);
+}
 function initState() {
   return {
-    ops: OP0.map(([id, s, sh, x, y, z]) => ({
-      id,
-      s,
-      sh,
-      n: DC[id].n,
-      mw: DC[id].w,
-      w: DC[id].w,
-      x,
-      y,
-      z: z || 0,
-      ord: 'C',
-      exp: false,
-      inc: false,
-      off: true,
-      tok: [],
-    })),
-    mk: [
-      { id: 'g', c: 'g', x: 11.77, y: 10.21, lb: 'AoD marker' },
-      { id: 'k', c: 'k', x: 14.96, y: 16.04, lb: 'Centre' },
-      { id: 'or', c: 'or', x: 18.17, y: 3.79, lb: 'PM marker' },
-    ],
+    ops: OP0.map(([id, s, sh, x, y, z, x2]) =>
+      Object.assign(
+        {
+          id,
+          s,
+          sh,
+          n: DC[id].n,
+          mw: DC[id].w,
+          w: DC[id].w,
+          x,
+          y,
+          z: z || 0,
+          ord: 'C',
+          exp: false,
+          inc: false,
+          off: true,
+          tok: [],
+        },
+        DC[id].op || {},
+        x2 || {},
+      ),
+    ),
+    mk: SC.mk.map(m => Object.assign({}, m)),
     mks: {},
     ply: [[], []],
     eq: [],
     vp: [0, 0],
-    cp: [2, 2],
+    cp: (SC.cp || [2, 2]).slice(),
     ini: null,
     ov: [],
     f: null,
     ph: '',
     notes: {},
     kills: [0, 0],
+    sb: ['', ''],
   };
 }
 const O = id => S.ops.find(o => o.id === id);
@@ -88,7 +102,7 @@ function seen(ax, ay, bx, by) {
   return true;
 }
 /* move along a path. Rules: each straight increment is rounded up to the next inch; a climb counts its total vertical distance
-   rounded up once, minimum 2" (o.climb = vertical inches, ladder already applied). Checks Move, walls, rubble, enemy control range. */
+   rounded up once, minimum 2" (o.climb = vertical inches); a ladder climb (o.ladder) counts 1" in total (Herbert's item 27). Checks Move, walls, rubble, enemy control range. */
 function mv(id, pts, o) {
   o = o || {};
   const op = O(id);
@@ -101,7 +115,10 @@ function mv(id, pts, o) {
     inc.push(CEIL(h));
     d += CEIL(h);
   }
-  if (o.climb) {
+  if (o.ladder) {
+    inc.push('ladder 1');
+    d += 1;
+  } else if (o.climb) {
     const c = Math.max(2, CEIL(o.climb));
     inc.push('climb ' + c);
     d += c;
@@ -119,12 +136,12 @@ function mv(id, pts, o) {
       const x = a[0] + ((b[0] - a[0]) * k) / n,
         y = a[1] + ((b[1] - a[1]) * k) / n,
         z = (a[2] || 0) + (((b[2] || 0) - (a[2] || 0)) * k) / n;
-      if (!o.nochk && !wall && z < 2 && hitsWall(x, y, BR * 0.8)) {
+      if (!o.nochk && !wall && z < 2 && hitsWall(x, y, RR(op) * 0.8)) {
         WARN.push(`step ${SI} ${id}: path hits wall near ${x.toFixed(1)},${y.toFixed(1)}`);
         wall = true;
       }
       if (!low && z < 0.4) {
-        const pc = hitsLow(x, y, BR);
+        const pc = o.over ? null : hitsLow(x, y, RR(op));
         if (pc) {
           WARN.push(`step ${SI} ${id}: base crosses terrain ${pc} near ${x.toFixed(1)},${y.toFixed(1)}`);
           low = true;
@@ -133,7 +150,7 @@ function mv(id, pts, o) {
       const last = i === p.length - 1 && k === n;
       if (!cr && !o.charge)
         foes.forEach(q => {
-          if (!cr && Math.hypot(q.x - x, q.y - y) - 2 * BR <= 1 && Math.abs((q.z || 0) - z) < 2 && seen(x, y, q.x, q.y)) {
+          if (!cr && Math.hypot(q.x - x, q.y - y) - RR(op) - RR(q) <= 1 && Math.abs((q.z || 0) - z) < 2 && seen(x, y, q.x, q.y)) {
             WARN.push(`step ${SI} ${id}: within control range of ${q.id} near ${x.toFixed(1)},${y.toFixed(1)}`);
             cr = true;
           }
@@ -142,7 +159,7 @@ function mv(id, pts, o) {
   }
   if (o.charge) {
     const L = p[p.length - 1];
-    if (!foes.some(q => Math.hypot(q.x - L[0], q.y - L[1]) - 2 * BR <= 1))
+    if (!foes.some(q => Math.hypot(q.x - L[0], q.y - L[1]) - RR(op) - RR(q) <= 1))
       WARN.push(`step ${SI} ${id}: charge does not end in control range`);
   }
   const L = p[p.length - 1];
@@ -150,7 +167,7 @@ function mv(id, pts, o) {
   op.y = L[1];
   op.z = L[2] || 0;
   S.ops.forEach(q => {
-    if (q !== op && !q.inc && !q.off && Math.hypot(q.x - op.x, q.y - op.y) < 2 * BR - 0.02 && Math.abs((q.z || 0) - op.z) < 1)
+    if (q !== op && !q.inc && !q.off && Math.hypot(q.x - op.x, q.y - op.y) < RR(q) + RR(op) - 0.02 && Math.abs((q.z || 0) - op.z) < 1)
       WARN.push(`step ${SI} ${id} overlaps ${q.id} (${Math.hypot(q.x - op.x, q.y - op.y).toFixed(2)})`);
   });
   if (window.KT_MVLOG) window.KT_MVLOG.push([SI, id, d, inc.join('+')]);
@@ -290,7 +307,6 @@ function DI(rows, res) {
 }
 const UL = a => `<ul>${a.map(x => `<li>${x}</li>`).join('')}</ul>`;
 const NAME = {};
-OP0.forEach(([id]) => (NAME[id] = DC[id].n));
 const N = id => LK('op:' + id, (O(id) || { sh: id }).sh);
 /* phase labels */
 const PH = (tp, p) => (tp ? `TP ${tp} · ${p}` : p);

@@ -1,6 +1,8 @@
 /* example/20-compile: Builds the states from the steps; pop-ups */
+useScn(SCNL[0]);
 /* ---------- compile all steps into states ---------- */
 KX.compile = function () {
+  WARN.length = 0;
   S = initState();
   const out = [];
   STEPS.forEach((s, i) => {
@@ -14,6 +16,7 @@ KX.compile = function () {
     const r = s.fn ? s.fn() : null;
     S.step = { who: s.who, h: typeof s.h === 'function' ? s.h() : s.h, b: typeof s.b === 'function' ? s.b() : s.b };
     if (s.f) S.f = typeof s.f === 'function' ? s.f() : s.f;
+    if (SC.sbf) S.sb = SC.sbf(S);
     out.push(S);
   });
   if (WARN.length && window.console) console.warn('KTEX: ' + WARN.join('\n'));
@@ -57,9 +60,9 @@ KX.info = function (sel, S, i) {
               'cannot be shot while in cover, but may not shoot (except Silent weapons) or charge.',
       );
     return `<h4 style="color:${SIDE[o.s].c}">${esc(o.sh)} · ${esc(dc.n)}</h4><div class="st">${SIDE[o.s].n} · ${stt}</div>${nt ? `<div class="now">${nt}</div>` : ''}
-  <div>APL <b>${dc.apl}</b> · Move <b>${dc.mv}"</b> · Save <b>${dc.sv}+</b> · Wounds <b>${dc.w}</b> · Base 40 mm</div>${wtable(dc)}
+  <div>${dc.ctl ? `Control <b>${dc.ctl}</b> (APL ${dc.apl} only when the card or rule says)` : `APL <b>${dc.apl}</b>`} · Move <b>${dc.mv}"</b> · Save <b>${dc.sv}+</b> · Wounds <b>${dc.w}</b> · Base ${dc.base || '40 mm'}</div>${dc.beh ? `<div class="now"><b>${esc(dc.beh[0])}:</b> ${dc.beh[1]}</div>` : ''}${wtable(dc)}
   ${dc.ab.length ? UL(dc.ab.map(([a, b]) => `<b>${esc(a)}:</b> ${b}`)) : ''}<ul>${now.map(x => `<li>${x}</li>`).join('')}</ul>
-  <details><summary>Faction rules ${SIDE[o.s].n}</summary>${UL(FAC[o.s].map(([a, b]) => `<b>${a}:</b> ${b}`))}</details>`;
+  ${FAC[o.s] && FAC[o.s].length ? `<details><summary>${SIDE[o.s].npo ? 'NPO rules' : 'Faction rules'} ${SIDE[o.s].n}</summary>${UL(FAC[o.s].map(([a, b]) => `<b>${a}:</b> ${b}`))}</details>` : ''}`;
   }
   if (sel.k === 'tr') {
     const p = PIECES.find(x => x.id === sel.id);
@@ -75,12 +78,11 @@ KX.info = function (sel, S, i) {
     const s = S.mks[m.id] || {};
     const ctl = [0, 1].map(sd =>
       S.ops
-        .filter(o => o.s === sd && !o.inc && !o.off && Math.hypot(o.x - m.x, o.y - m.y) <= 1 + BR + 0.6 + 0.05)
-        .reduce((a, o) => a + 3 + (o.id === 'icn' ? 1 : 0), 0),
+        .filter(o => o.s === sd && !o.inc && !o.off && Math.hypot(o.x - m.x, o.y - m.y) <= 1 + RR(o) + 0.79 + 0.05)
+        .reduce((a, o) => a + SC.ctl(o), 0),
     );
     const who = ctl[0] > ctl[1] ? SIDE[0].n : ctl[1] > ctl[0] ? SIDE[1].n : ctl[0] ? 'contested, nobody' : 'nobody';
-    return `<h4>${d[0]}</h4><div class="st">Objective marker · controlled by ${who} (APL ${ctl[0]} : ${ctl[1]})${s.sec != null ? ' · ' + 'secured by' + ' ' + SIDE[s.sec].n : ''}${s.cl ? ' · ' + 'cleared' : ''}${s.sw ? ' · ' + 'swept' : ''}</div>${nt ? `<div class="now">${nt}</div>` : ''}<p>${d[1]}</p><p>${SECURE}</p>
-  <p class="hint">Sweep & Clear (Plague Marines Tac Op): Clear (1AP) on a controlled marker; when an enemy contesting a marker is incapacitated, that marker is swept. From TP2: 1VP if the centre or the enemy marker is cleared and not contested by an enemy, 2VP if it is also swept; 1VP for controlling a swept marker; max. 2VP per TP.</p>`;
+    return `<h4>${d[0]}</h4><div class="st">Objective marker · controlled by ${who} (APL ${ctl[0]} : ${ctl[1]})${s.sec != null ? ' · ' + 'secured by' + ' ' + SIDE[s.sec].n : ''}${s.cl ? ' · ' + 'cleared' : ''}${s.sw ? ' · ' + 'swept' : ''}</div>${nt ? `<div class="now">${nt}</div>` : ''}<p>${d[1]}</p>${SC.mkInfo ? SC.mkInfo(m, s) : ''}`;
   }
   if (sel.k === 'eq') {
     const e = S.eq.find(x => x.id === sel.id);

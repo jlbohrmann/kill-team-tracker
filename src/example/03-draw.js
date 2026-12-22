@@ -2,6 +2,8 @@
 /* ---------- state helpers ---------- */
 const OPR = 24 / 25.4; /* 40mm base: radius in inches ≈ 0.79 */
 const BR = 0.79;
+/* base radius in inches: 40 mm unless the operative says otherwise (o.r) */
+const RR = o => (o && o.r) || BR;
 function opZ(o) {
   return o.z || 0;
 }
@@ -28,41 +30,18 @@ function draw() {
     '#4a4637',
     '#2b281f',
   );
-  poly(
-    [
-      [0, 0, 0.005],
-      [BW / 2, 0, 0.005],
-      [BW / 2, BH, 0.005],
-      [0, BH, 0.005],
-    ].map(proj),
-    'rgba(61,143,224,.2)',
-  );
-  poly(
-    [
-      [BW / 2, 0, 0.005],
-      [BW, 0, 0.005],
-      [BW, BH, 0.005],
-      [BW / 2, BH, 0.005],
-    ].map(proj),
-    'rgba(127,176,63,.2)',
-  );
-  poly(
-    [
-      [0, 0, 0.01],
-      [6, 0, 0.01],
-      [6, BH, 0.01],
-      [0, BH, 0.01],
-    ].map(proj),
-    SIDE[0].cd,
-  );
-  poly(
-    [
-      [BW - 6, 0, 0.01],
-      [BW, 0, 0.01],
-      [BW, BH, 0.01],
-      [BW - 6, BH, 0.01],
-    ].map(proj),
-    SIDE[1].cd,
+  /* territories (weak) and drop zones (strong) in the colour of their side */
+  const rgba = (c, a) => `rgba(${parseInt(c.slice(1, 3), 16)},${parseInt(c.slice(3, 5), 16)},${parseInt(c.slice(5, 7), 16)},${a})`;
+  LAY.zn.forEach(([x0, y0, x1, y1, s, k]) =>
+    poly(
+      [
+        [x0, y0, k === 'd' ? 0.01 : 0.005],
+        [x1, y0, k === 'd' ? 0.01 : 0.005],
+        [x1, y1, k === 'd' ? 0.01 : 0.005],
+        [x0, y1, k === 'd' ? 0.01 : 0.005],
+      ].map(proj),
+      k === 'd' ? SIDE[s].cd : rgba(SIDE[s].c, 0.2),
+    ),
   );
   cx.strokeStyle = 'rgba(255,255,255,.06)';
   cx.lineWidth = 1;
@@ -80,7 +59,7 @@ function draw() {
     cx.lineTo(b[0], b[1]);
   }
   cx.stroke();
-  seg([15, 0, 0.02], [15, BH, 0.02], 'rgba(236,230,214,.35)', 1, [6, 6]);
+  seg([LAY.cl[0], LAY.cl[1], 0.02], [LAY.cl[2], LAY.cl[3], 0.02], 'rgba(236,230,214,.35)', 1, [6, 6]);
   const ov = S.ov || [];
   /* ground overlays below models */
   ov.forEach(o => {
@@ -95,6 +74,7 @@ function draw() {
   });
   (S.eq || []).forEach(e => {
     if (e.t === 'flies' && !e.gone) ring3(e.x, e.y, 1.5, '#d4f060', 2.4, [7, 4], 0.03, 'rgba(184,214,74,.22)');
+    if (e.t === 'smoke' && !e.gone) ring3(e.x, e.y, 1, '#d8d8d8', 2.4, [6, 3], (e.z || 0) + 0.03, 'rgba(220,220,220,.35)');
   });
   S.mk.forEach(m => {
     const st = S.mks[m.id] || {};
@@ -103,7 +83,7 @@ function draw() {
   if (sel && sel.k === 'op') {
     const o = opById(S, sel.id);
     if (o && !o.inc && !o.off) {
-      ring3(o.x, o.y, BR + 1, 'rgba(255,240,180,.85)', 1.5, [4, 3], opZ(o) + 0.03);
+      ring3(o.x, o.y, RR(o) + 1, 'rgba(255,240,180,.85)', 1.5, [4, 3], opZ(o) + 0.03);
     }
   }
   faces = [];
@@ -160,6 +140,13 @@ function draw() {
         [-th, hl],
       ].map(([u, v]) => [e.x + u * c - v * s, e.y + u * s + v * c]);
       boxFaces({ C, z0: 0.05, z1: 1.25, m: 'shield' }, pk, hi);
+    } else if (e.t === 'ammo') {
+      obox(e.x - 0.4, e.y - 0.3, e.x + 0.4, e.y + 0.3, 0, 0.45, 'wood', pk, hi);
+      obox(e.x - 0.3, e.y - 0.2, e.x + 0.3, e.y + 0.2, 0.45, 0.6, 'r#c9a640', pk, hi);
+    } else if (e.t === 'smoke') {
+      const z = e.z || 0;
+      prism(e.x, e.y, z, z + 0.25, 0.4, 10, 'r#bdbdbd', pk, hi);
+      prism(e.x, e.y, z + 0.25, z + 1.6, 0.85, 12, 'rgb(210,210,210)', pk, hi);
     } else if (e.t === 'mine') {
       const z = e.z || 0,
         n0 = faces.length;
@@ -218,20 +205,23 @@ function draw() {
       pk = { k: 'op', id: o.id },
       hi = sel && sel.k === 'op' && sel.id === o.id,
       sd = o.s;
-    CUROB = { a: [o.x - BR, o.y - BR, z, o.x + BR, o.y + BR, z + (o.inc ? 0.6 : 2.08)] };
+    const r = RR(o),
+      hs = o.hs || 1;
+    CUROB = { a: [o.x - r, o.y - r, z, o.x + r, o.y + r, z + (o.inc ? 0.6 : 2.08 * hs)] };
     if (o.inc) {
-      prism(o.x, o.y, z, z + 0.14, BR, 16, 'dead', pk, hi);
-      prism(o.x, o.y, z + 0.14, z + 0.55, 0.44, 8, 'dead', pk, hi, Math.PI / 8);
+      prism(o.x, o.y, z, z + 0.14, r, 16, 'dead', pk, hi);
+      prism(o.x, o.y, z + 0.14, z + 0.55, r * 0.56, 8, 'dead', pk, hi, Math.PI / 8);
       tags.push(o);
       return;
     }
-    const m = sd ? 'b1' : 'b0',
-      md = sd ? 'b1d' : 'b0d';
-    prism(o.x, o.y, z, z + 0.14, BR, 16, 'base', pk, hi);
-    const big = o.big ? 1.12 : 1;
-    prism(o.x, o.y, z + 0.14, z + 0.95, 0.36 * big, 8, md, pk, hi, Math.PI / 8);
-    prism(o.x, o.y, z + 0.95, z + 1.75, 0.44 * big, 8, m, pk, hi, Math.PI / 8);
-    prism(o.x, o.y, z + 1.75, z + 2.08, 0.2, 8, sd ? 'b1' : 'skin', pk, hi);
+    const sm = SIDE[sd].m || (sd ? 'b1' : 'b0'),
+      m = o.m || sm,
+      md = (o.m || sm) + 'd';
+    prism(o.x, o.y, z, z + 0.14, r, 16, 'base', pk, hi);
+    const big = (o.big ? 1.12 : 1) * (r / BR);
+    prism(o.x, o.y, z + 0.14, z + 0.95 * hs, 0.36 * big, 8, md, pk, hi, Math.PI / 8);
+    prism(o.x, o.y, z + 0.95 * hs, z + 1.75 * hs, 0.44 * big, 8, m, pk, hi, Math.PI / 8);
+    prism(o.x, o.y, z + 1.75 * hs, z + 2.08 * hs, 0.2 * Math.max(1, big * 0.8), 8, o.hd || (sd ? sm : 'skin'), pk, hi);
     tags.push(o);
   });
   CUROB = null;
@@ -258,6 +248,8 @@ function draw() {
   (S.eq || []).forEach(e => {
     if (e.t === 'flies' && !e.gone)
       label([e.x, e.y, 1.25], 'Cloud of Flies', '#1a1c19', 'rgba(196,226,90,.96)', '700 12px Barlow,sans-serif');
+    if (e.t === 'smoke' && !e.gone) label([e.x, e.y, (e.z || 0) + 1.9], 'Smoke', '#1a1c19', 'rgba(230,230,230,.96)', '700 12px Barlow,sans-serif');
+    if (e.t === 'ammo' && !e.gone) label([e.x, e.y, 0.9], e.used ? 'Ammo Cache · used' : 'Ammo Cache', '#1a1c19', 'rgba(201,166,64,.96)', '700 11px Barlow,sans-serif');
     if (e.t === 'ladder' && !e.gone && ortho)
       label([e.x, e.y, 0.2], 'Ladder', '#1a1c19', 'rgba(226,180,60,.96)', '700 11px Barlow,sans-serif');
   });
@@ -316,7 +308,7 @@ function draw() {
   });
   /* operative tags */
   tags.forEach(o => {
-    const z = opZ(o) + 2.55;
+    const z = opZ(o) + 2.55 * (o.hs || 1);
     const q = proj([o.x, o.y, z]);
     cx.font = '700 12px Barlow,sans-serif';
     cx.textAlign = 'center';

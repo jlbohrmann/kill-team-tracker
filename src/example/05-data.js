@@ -10,7 +10,7 @@ const DC = {
     w: 15,
     wp: [WP('Bolt rifle', 4, 3, '3/4', 'Piercing Crits 1'), WP('Chainsword', 4, 3, '4/5')],
     ab: [
-      ['Doctrine Warfare', 'Once per battle each: Combat Doctrine with Devastator or with Tactical costs him 0CP.'],
+      ['Doctrine Warfare', 'Once per battle each: Combat Doctrine with Assault or with Tactical costs 0CP while he is in the killzone.'],
       ['Chapter Veteran', 'He gets one extra Chapter Tactic. Here: Hardy (defence results of 5+ are critical saves).'],
     ],
   },
@@ -163,7 +163,7 @@ const DC = {
     ],
   },
 };
-const FAC = [
+let FAC = [
   [
     [
       'Astartes',
@@ -204,7 +204,7 @@ const EQD = {
   ladder: [
     'Ladders',
     'Universal equipment · Plague Marines',
-    'Insignificant and Exposed terrain. Set up wholly within your territory, upright against terrain at least 2" tall, more than 2" from other equipment terrain and more than 1" from doors and access points. Operatives can move through a ladder as if it were not there (but not end on it) or climb it: once per action, climbing the terrain the ladder stands against counts as 1" vertical distance if the ladder stays within the operative\'s control range for the whole climb. <i>Not settled officially: the core rules count every climb as at least 2". This example applies both (ladder climb = 2"); some tournaments count it as 1".</i>',
+    'Insignificant and Exposed terrain. Set up wholly within your territory, upright against terrain at least 2" tall, more than 2" from other equipment terrain and more than 1" from doors and access points. Operatives can move through a ladder as if it were not there (but not end on it) or climb it: once per action, climbing the terrain the ladder stands against counts as 1" vertical distance if the ladder stays within the operative\'s control range for the whole climb. In this example a ladder climb counts as 1" in total; all other conditions of the ladder and climbing rules still apply.',
   ],
   banner: [
     'Banner (Plant Banner)',
@@ -228,7 +228,7 @@ const TRD = {
 };
 const VOLKUS =
   '<b>Volkus rules:</b> Condensed Stronghold (Blast, Torrent and Devastating weapons gain Lethal 5+ against targets wholly within a stronghold), Garrisoned Stronghold (an operative wholly within a stronghold resolves first when it retaliates against an attacker outside), Door Fight (fight through a door against an enemy within 2" on the other side).';
-const MKD = {
+let MKD = {
   g: [
     'Angels of Death home marker',
     'Wholly within the Angels of Death\'s territory (left half), so it is their marker. For Sweep & Clear it is the "enemy objective" of the Plague Marines.',
