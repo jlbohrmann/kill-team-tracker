@@ -129,7 +129,7 @@ st({
   b: () =>
     P(`The ${N('sgt')} is poisoned: at the start of his activation he suffers <b>1 damage</b> (12 → 11).`) +
     P(
-      'He leaves the grey marker (it stays secured) and makes a <b>Reposition</b>: 4.1" north past the light rubble I and 1" into the corridor, counted 5" + 1" = 6". He goes around the rubble: climbing onto it would cost at least 2" more.',
+      'He leaves the grey marker (it stays secured) and makes a <b>Reposition</b>: 3.8" north past the light rubble I and 1" into the corridor, counted 4" + 1" = 5". He goes around the rubble: climbing onto it would cost at least 2" more.',
     ),
   f: () => fo('sgt', 16, { yaw: -0.3, p: 0.9 }),
 });

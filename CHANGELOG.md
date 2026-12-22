@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v26 (2026-12-22)
+- Artifact version: `1797970374-b835`
+- Artifact SHA-256: `f72e40fad5a66d36…`
+- Volkus terrain close to the original models: windows, gaps, broken edges and floor outlines, with surface detail on walls, floors and rubble. Zoom and pan no longer get stuck after an interrupted touch and follow the fingers; zoom buttons in the example game. Ploys removed from the player setup; every team always has all its ploys; teams without stored data enter theirs in the Ploys & Equipment tab.
+
 ## v25 (2026-12-22)
 - Artifact version: `1797966584-421d`
 - Artifact SHA-256: `f0f9445f8ed83c1d…`

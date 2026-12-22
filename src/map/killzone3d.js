@@ -40,6 +40,7 @@ const K = (() => {
     rust: [132, 78, 52],
     rub: [110, 104, 90],
     lrub: [124, 118, 98],
+    chip: [158, 151, 134],
     door: [70, 58, 46],
     gate: [172, 106, 52],
     fire: [150, 110, 70],
@@ -416,24 +417,7 @@ const K = (() => {
       dz = q.z || 0;
     if (!V) return null;
     const bb = (a, b) => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])];
-    const boxes = V.box.map(([x0, y0, z0, x1, y1, z1, m]) => {
-      const [a, b, c, d] = bb(vpAt(q, x0, y0), vpAt(q, x1, y1));
-      return {
-        C: [
-          [a, b],
-          [c, b],
-          [c, d],
-          [a, d],
-        ],
-        z0: z0 + dz,
-        z1: z1 + dz,
-        m,
-        c: 1,
-        s: 0,
-        fix: 1,
-        ns: m === 'slab',
-      };
-    });
+    const boxes = vpSolids(q, dz).map(b => Object.assign(b, { c: 1, s: 0, fix: 1 }));
     return {
       id: q.id,
       type: q.t,
@@ -572,10 +556,16 @@ const K = (() => {
       const [x, y] = MV.to(OMc || OM(), p[0], p[1]);
       return [x, y, 1000 - (p[2] || 0)];
     }
-    const d = sub(p, C0.e);
-    const z = dot(d, C0.f);
-    const F = FOC();
-    return [W / 2 + (dot(d, C0.r) * F) / z, H / 2 - (dot(d, C0.u) * F) / z, z];
+    const E = C0.e,
+      A = C0.f,
+      R = C0.r,
+      U = C0.u,
+      x = p[0] - E[0],
+      y = p[1] - E[1],
+      h = p[2] - E[2],
+      z = x * A[0] + y * A[1] + h * A[2],
+      F = FOC() / z;
+    return [W / 2 + (x * R[0] + y * R[1] + h * R[2]) * F, H / 2 - (x * U[0] + y * U[1] + h * U[2]) * F, z];
   }
   function seg(a, b, c, w, dash) {
     const A = proj(a),
@@ -739,7 +729,6 @@ const K = (() => {
     }
   }
   const LV = norm([-0.45, -0.7, 0.85]);
-  const mapCol = (b, hi) => (hi ? '#e07a68' : vpMapCol(b.m, b.z1));
   function shade(m, n, hi, zt) {
     const c = MAT[m] || MAT.stone;
     let k = ortho ? 0.74 + 0.07 * Math.min(4.6, zt || 0) : 0.5 + 0.5 * Math.max(0, dot(n, LV));
@@ -757,9 +746,22 @@ const K = (() => {
     const { C, z0, z1, m, c, s } = b;
     const P3 = (i, z) => [C[i][0], C[i][1], z];
     const nr = (nx, ny) => [nx * c - ny * s, nx * s + ny * c, 0];
+    if (b.f) {
+      if (ortho) {
+        const top = (Q, m) => faces.push({ P: Q.map(p => proj([p[0], p[1], z1])), d: 1000 - z1, col: hi ? '#e07a68' : vpMapCol(m, z1), pid, ns: m === 'slab' });
+        if (b.T) top(b.T, m);
+        else b.R.forEach(([x0, y0, x1, y1, w]) => top([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], w));
+      } else
+        vpFaces(b, C0.e, (f, d) => {
+          const P = f.p.map(proj);
+          if (P.some(p => p[2] <= 0.1)) return;
+          faces.push({ P, H: f.h && f.h.length ? f.h.map(h => h.map(proj)) : null, d, col: shade(f.m, f.s || f.n, hi), D: f.D, q: f.q, pid, ns: f.top || f.q });
+        });
+      return;
+    }
     if (ortho) {
       const P = [0, 1, 2, 3].map(i => proj(P3(i, z1)));
-      faces.push({ P, d: 1000 - z1, col: b.fix ? mapCol(b, hi) : shade(m, [0, 0, 1], hi, z1), pid, ns: b.ras || b.ns, sc: b.ras || b.ns ? 0 : 'rgba(20,18,14,.6)' });
+      faces.push({ P, d: 1000 - z1, col: shade(m, [0, 0, 1], hi, z1), pid, ns: b.ras || b.ns, sc: b.ras || b.ns ? 0 : 'rgba(20,18,14,.6)' });
       return;
     }
     const list = [
@@ -1104,7 +1106,7 @@ const K = (() => {
         boxFaces(bx, p.id, sel === p.id);
         const xs = bx.C.map(c => c[0]),
           ys = bx.C.map(c => c[1]);
-        obTag(faces, n0, [Math.min(...xs), Math.min(...ys), bx.z0, Math.max(...xs), Math.max(...ys), bx.z1]);
+        obTag(faces, n0, [Math.min(...xs), Math.min(...ys), bx.z0, Math.max(...xs), Math.max(...ys), bx.zs ? bx.zs[1] : bx.z1]);
       }),
     );
     const MKC = { or: [232, 137, 79], g: [163, 168, 174], k: [46, 46, 46], wh: [240, 240, 234] };
@@ -1158,11 +1160,17 @@ const K = (() => {
       pieces.forEach(p => {
         if (!p.fix) return;
         p.boxes.forEach(b => {
-          if (b.m === 'gate') faces.push({ P: b.C.map(c => proj([c[0], c[1], 9])), d: -0.5, col: mapCol(b), pid: p.id, sc: 'rgba(20,18,14,.8)' });
+          b.R.forEach(([x0, y0, x1, y1, m]) => {
+            if (m === 'gate') faces.push({ P: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(c => proj([c[0], c[1], 9])), d: -0.5, col: vpMapCol(m), pid: p.id, sc: 'rgba(20,18,14,.8)' });
+          });
         });
       });
     faces = dSort(faces, ortho ? [BW() / 2, BH() / 2, 1e6] : C0.e);
-    faces.forEach(f => poly(f.P, f.col, f.sc || (f.ns ? f.col : 'rgba(20,18,14,.55)')));
+    const FO = FOC();
+  vpDraw(cx, faces, f => {
+    poly(f.P, f.col, f.sc || (f.ns ? f.col : 'rgba(20,18,14,.55)'), f.H);
+    if (f.D) vpPaint(cx, f.D, proj, FO, f.col);
+  });
     if (L.ov) ovTop(L.ov);
     dTags = [];
     mTags = [];
@@ -1257,13 +1265,15 @@ const K = (() => {
       (ortho ? ' · map view' : '') +
       (L.empty ? '' : L.zn ? (nem() ? nemLeg() : '') : dzLeg(dz));
   }
-  function poly(P, fill, stroke) {
+  function poly(P, fill, stroke, H) {
     cx.beginPath();
-    cx.moveTo(P[0][0], P[0][1]);
-    for (let i = 1; i < P.length; i++) cx.lineTo(P[i][0], P[i][1]);
-    cx.closePath();
+    (H ? [P, ...H] : [P]).forEach(Q => {
+      cx.moveTo(Q[0][0], Q[0][1]);
+      for (let i = 1; i < Q.length; i++) cx.lineTo(Q[i][0], Q[i][1]);
+      cx.closePath();
+    });
     cx.fillStyle = fill;
-    cx.fill();
+    cx.fill('evenodd');
     if (stroke) {
       cx.strokeStyle = stroke;
       cx.lineWidth = 1;
@@ -1287,36 +1297,38 @@ const K = (() => {
   function resize() {
     const r = cv.getBoundingClientRect();
     if (!r.width) return;
-    dpr = Math.min(2, window.devicePixelRatio || 1);
+    dpr = Math.min(2, window.devicePixelRatio || 1) * (VPLOD.min ? 0.5 : 1);
     W = r.width;
     H = r.height;
     cv.width = W * dpr;
     cv.height = H * dpr;
     dirty = true;
   }
+  const speed = vpSpeed();
   function loop(ts) {
-    const dt = Math.min(50, ts - (last || ts));
+    const dt = Math.min(100, ts - (last || ts));
     last = ts;
     idle += dt;
     if (spin && !ortho && !meas && !ED && idle > 2500 && !drag) {
       tYaw += dt * 0.00012;
     }
-    const k = 0.15;
+    const k = ease(0.15, dt);
     const dy = tYaw - yaw,
       dp = tPitch - pitch,
       dd = tDist - dist;
-    if (Math.abs(dy) + Math.abs(dp) + Math.abs(dd) > 1e-4) {
+    if (Math.abs(dy) + Math.abs(dp) + Math.abs(dd) * 0.1 > 6e-4) {
       yaw += dy * k;
       pitch += dp * k;
       dist += dd * k;
       dirty = true;
     }
-    if (Math.abs(tPN[0] - PN[0]) + Math.abs(tPN[1] - PN[1]) > 1e-3) {
+    if (Math.abs(tPN[0] - PN[0]) + Math.abs(tPN[1] - PN[1]) > 6e-3) {
       PN[0] += (tPN[0] - PN[0]) * k;
       PN[1] += (tPN[1] - PN[1]) * k;
       dirty = true;
     }
-    if (ortho && MV.step(0.25)) dirty = true;
+    if (ortho && MV.step(ease(0.25, dt))) dirty = true;
+    if (speed(ts, dirty && !ortho)) resize();
     if (dirty) {
       dirty = false;
       draw();
@@ -1355,8 +1367,21 @@ const K = (() => {
     const cb2 = $('kzctr');
     if (cb2) cb2.textContent = 'Recenter';
   };
+  fingerGuard(cv, pts, () => {
+    drag = null;
+    dragE = null;
+    pm = null;
+    pinch = 0;
+    MV.end();
+  });
+  /* 3D: zoom by f; the ground under pixel (x, y) stays where it is */
+  const zoom3 = (f, x = W / 2, y = H / 2) => {
+    const d = tDist;
+    tDist = clamp(d / f, 8, 70);
+    const q = ((1 - tDist / d) * d) / dist;
+    panBy((W / 2 - x) * q, (H / 2 - y) * q);
+  };
   cv.addEventListener('pointerdown', e => {
-    cv.setPointerCapture(e.pointerId);
     pts.set(e.pointerId, [e.clientX, e.clientY]);
     drag = { x: e.clientX, y: e.clientY, mv: 0 };
     idle = 0;
@@ -1398,9 +1423,7 @@ const K = (() => {
       const [a, b] = [...pts.values()];
       const d = Math.hypot(a[0] - b[0], a[1] - b[1]);
       if (ortho) MV.fingers(...[a, b].map(relXY));
-      else if (pinch) {
-        tDist = Math.max(18, Math.min(70, (tDist * pinch) / d));
-      }
+      else if (pinch) zoom3(d / pinch, ...relXY([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]));
       pinch = d;
       const mx = (a[0] + b[0]) / 2,
         my = (a[1] + b[1]) / 2;
@@ -1453,7 +1476,7 @@ const K = (() => {
   function panBy(dx, dy) {
     const C = cam(),
       s = dist / FOC(),
-      l = Math.hypot(C.f[0], C.f[1]) || 1,
+      l = (Math.hypot(C.f[0], C.f[1]) || 1) * Math.max(0.4, Math.sin(pitch)),
       fx = C.f[0] / l,
       fy = C.f[1] / l,
       bw = BW(),
@@ -1533,7 +1556,7 @@ const K = (() => {
         MV.zoom(1 - Math.sign(e.deltaY) * 0.12, ...rel(e));
         return;
       }
-      tDist = Math.max(18, Math.min(70, tDist * (1 + Math.sign(e.deltaY) * 0.08)));
+      zoom3(1 - Math.sign(e.deltaY) * 0.08, ...rel(e));
     },
     { passive: false },
   );
@@ -1707,7 +1730,7 @@ const K = (() => {
     if (c === 'zin' || c === 'zout') {
       const f = c === 'zin' ? 1.4 : 1 / 1.4;
       if (ortho) MV.zoom(f);
-      else tDist = clamp(tDist / f, 18, 70);
+      else zoom3(f);
       return;
     }
     if (c === 'turn') {
@@ -1853,7 +1876,7 @@ const K = (() => {
     doors: () => pieces.map(p => [p.id, p.type, (p.doors || []).map(d => d.k + (d.w ? d.w : '')).join(' ')]),
     cmd: c => cmd(c),
     /* top-down view: board inches to canvas pixels (used by tools/test-map.cjs) */
-    at: (x, y) => MV.to(OM(), x, y),
+    at: (x, y) => (ortho ? MV.to(OM(), x, y) : proj([x, y, 0])),
   };
   new ResizeObserver(resize).observe(cv);
   requestAnimationFrame(loop);

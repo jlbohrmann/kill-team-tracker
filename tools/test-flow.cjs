@@ -265,6 +265,18 @@ const cfg = (mode, x) => ({
   ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'active effects fit a phone');
   await p.ev(() => { S.tab = 'dice'; const d = D(); d.mode = 'shoot'; d.as = 0; d.ds = 1; d.aop = 'a1'; d.dop = 'b1'; render(); }); await p.shot('m-fx-dice', '#p-dice');
   await p.ev(() => { showInfo('src'); }); await p.waitForTimeout(150); await p.shot('m-fx-legend');
+  /* ---------- ploys are fixed: not in the setup, complete in the game, also in old saves with missing or changed ploys ---------- */
+  const old = cfg('pvp'); old.p[0].ploys = [{ id: 'keep', n: 'Combat Doctrine', t: 'F', c: 3 }, { id: 'own', n: 'My ploy', t: 'S', c: 1 }]; old.p[1].ploys = [];
+  p = await open(old, { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  const setupPloys = () => p.evaluate(() => /ploy/i.test(document.getElementById('setup').innerText) || !!document.querySelector('#setup [data-a=padd], #setup [data-f=pn]'));
+  for (const v of ['gen', 'p0', 'p1']) { await p.k(`[data-a=ss-tab][data-v=${v}]`); ok(!(await setupPloys()), 'no ploys in the setup: ' + v); if (v === 'p0') await p.shot('m-setup-p0', '#setup'); }
+  ok(await p.ev(() => [0, 1].every(i => { const a = S.cfg.p[i].ploys, b = TD[S.cfg.p[i].team].ploys; return a.length === b.length && b.every((x, j) => a[j].n === x[0] && a[j].t === x[1] && a[j].c === 1); })), 'old save: all ploys of the team, official type and cost');
+  ok(await p.ev(() => S.cfg.p[0].ploys.find(x => x.n === 'Combat Doctrine').id === 'keep'), 'old save: ploy ids stay');
+  await p.ev(() => { setTeam(0, 'custom'); S.tab = 'ploy'; render(); });
+  ok(await p.ev(() => !S.cfg.p[0].ploys.length), 'custom team does not inherit the ploys of the team before');
+  await p.k('#p-ploy summary'); await p.waitForTimeout(100); await p.k('#p-ploy [data-a=padd][data-t=S]'); await p.locator('#p-ploy [data-f=pn]').first().fill('Own strategy'); await p.shot('m-custom-ploys', '#p-ploy');
+  ok(await p.evaluate(() => document.querySelector('#p-ploy details[data-k=pe-0]').open), 'ploy entry stays open while adding');
+  await toFire(p).catch(e => bad.push('custom team game: ' + e.message)); ok((await p.ev(() => ployBtns(0, 'S'))).includes('Own strategy'), 'own ploy of a custom team is usable in the game');
   await br.close();
   if (errs.length) bad.push('page errors: ' + [...new Set(errs)].join('; '));
   console.log(bad.length ? 'FAILED\n- ' + bad.join('\n- ') : `OK: ${n} checks, ${steps} steps undone (${size} characters of history)`);

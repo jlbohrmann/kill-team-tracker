@@ -125,7 +125,7 @@ scenario('njo', {
     ['sgt2', 0, 'SGT', 9.2, 2.2],
     ['grn', 0, 'GRN', 14.3, 2.2],
     ['sk', 1, 'SK', 12.0, 20.23],
-    ['t1', 1, 'T1', 23.5, 14.5],
+    ['t1', 1, 'T1', 24.2, 14.1],
     ['t2', 1, 'T2', 7.6, 12.4],
     ['t3', 1, 'T3', 16.1, 12.2],
     ['h1', 1, 'H1', 10.5, 12.2],
@@ -522,14 +522,14 @@ st({
   fn: () => {
     card(1, 'NPO');
     act('t1', 'E');
-    mv('t1', [[23.0, 13.9], [20.7, 13.9]], { max: 6 });
+    mv('t1', [[20.7, 14.2]], { max: 6 });
     shot('t1', 'grn', 'Fleshborer');
     ex('t1');
   },
   b: () =>
     NCARD(1, 'activate one ready NPO that is not the NEMESIS.') +
     P(
-      `The ${NJ('t1')} under ruin C has no target. <b>Reposition</b> west out of the ruin to where it sees the wounded Grenadier past the end of wall F, then <b>Shoot</b> (<b>Engage</b>).`,
+      `The ${NJ('t1')} under ruin C has no target. <b>Reposition</b> 3.5" (4") west out of the ruin to where it sees the wounded Grenadier past the end of wall F, then <b>Shoot</b> (<b>Engage</b>).`,
     ) +
     DI(
       [
@@ -787,7 +787,7 @@ st({
     mv('r5', [[20.4, 16.5]], { max: 6 });
     ex('r5');
     act('r2', 'C');
-    mv('r2', [[25.6, 19.3], [25.2, 17.0]], { max: 6 });
+    mv('r2', [[25.65, 19.3], [25.35, 17.0]], { max: 6 });
     ex('r2');
     act('r6', 'C');
     mv('r6', [[26.6, 17.2]], { max: 6 });

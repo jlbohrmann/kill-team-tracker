@@ -93,7 +93,7 @@ function draw() {
     p.boxes.forEach(b => {
       const xs = b.C.map(c => c[0]),
         ys = b.C.map(c => c[1]);
-      CUROB = { a: [Math.min(...xs), Math.min(...ys), b.z0, Math.max(...xs), Math.max(...ys), b.z1] };
+      CUROB = { a: [Math.min(...xs), Math.min(...ys), b.z0, Math.max(...xs), Math.max(...ys), b.zs ? b.zs[1] : b.z1] };
       boxFaces(b, { k: 'tr', id: p.id }, hiT === p.id);
     }),
   );
@@ -226,7 +226,11 @@ function draw() {
   });
   CUROB = null;
   faces = dSort(faces, ortho ? [BW / 2, BH / 2, 1e6] : C0.e);
-  faces.forEach(f => poly(f.P, f.col, f.ns ? f.col : 'rgba(20,18,14,.55)', 1));
+  const FO = FOC();
+  vpDraw(cx, faces, f => {
+    poly(f.P, f.col, f.ns ? f.col : 'rgba(20,18,14,.55)', 1, f.H);
+    if (f.D) vpPaint(cx, f.D, proj, FO, f.col);
+  });
   /* doors and the Cloud of Flies */
   dtags = [];
   DOORS.forEach((d, i) => {
@@ -364,23 +368,27 @@ function resize() {
   if (!cv) return;
   const r = cv.getBoundingClientRect();
   if (!r.width) return;
-  dpr = Math.min(2, window.devicePixelRatio || 1);
+  dpr = Math.min(2, window.devicePixelRatio || 1) * (VPLOD.min ? 0.5 : 1);
   W = r.width;
   H = r.height;
   cv.width = Math.round(W * dpr);
   cv.height = Math.round(H * dpr);
   dirty = true;
 }
-function loop() {
+const speed = vpSpeed();
+let lastT = 0;
+function loop(ts) {
   if (!openF) {
     raf = 0;
     return;
   }
-  const k = 0.14;
+  const dt = Math.min(100, ts - (lastT || ts) || 16.7);
+  lastT = ts;
+  const k = ease(0.14, dt);
   const dy = tYaw - yaw,
     dp = tPitch - pitch,
     dd = tDist - dist;
-  let mv = Math.abs(dy) + Math.abs(dp) + Math.abs(dd) > 1e-4;
+  let mv = Math.abs(dy) + Math.abs(dp) + Math.abs(dd) * 0.1 > 6e-4;
   if (mv) {
     yaw += dy * k;
     pitch += dp * k;
@@ -388,13 +396,14 @@ function loop() {
   }
   for (let i = 0; i < 3; i++) {
     const d = tTg[i] - tg[i];
-    if (Math.abs(d) > 1e-3) {
+    if (Math.abs(d) > 4e-3) {
       tg[i] += d * k;
       mv = true;
     }
   }
-  if (ortho && MV.step(0.25)) mv = true;
+  if (ortho && MV.step(ease(0.25, dt))) mv = true;
   if (mv) dirty = true;
+  if (speed(ts, dirty && !ortho)) resize();
   if (dirty) {
     dirty = false;
     draw();

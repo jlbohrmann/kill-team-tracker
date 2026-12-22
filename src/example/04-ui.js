@@ -110,7 +110,7 @@ function build() {
   d.innerHTML = `<div class="kx-top"><h2>Example game</h2><select id="kx-scn" aria-label="Choose the example mission">${SCNL.map(k => `<option value="${k}">${esc(SCN[k].n)}</option>`).join('')}</select><span class="ph" id="kx-ph"></span><span class="sp"></span><button id="kx-view">Map view</button><button id="kx-close">✕ Close</button></div>
  <div class="kx-main"><div class="kx-stage"><canvas id="kx-cv" aria-label="3D killzone of the example game"></canvas><div class="kx-pop" id="kx-pop" hidden></div>
  <div class="kx-legend" id="kx-legend"></div>
- <div class="kx-camb"><button id="kx-pan" aria-pressed="false" title="One finger moves the view instead of rotating it">✋ Move</button><button id="kx-turn" title="Turn the view by a quarter">↻ 90°</button><button id="kx-ctr" title="Back to the camera of this step">⌖ Recenter</button></div>
+ <div class="kx-camb"><button id="kx-zout" aria-label="Zoom out" title="Zoom out">−</button><button id="kx-zin" aria-label="Zoom in" title="Zoom in">＋</button><button id="kx-pan" aria-pressed="false" title="One finger moves the view instead of rotating it">✋ Move</button><button id="kx-turn" title="Turn the view by a quarter">↻ 90°</button><button id="kx-ctr" title="Back to the camera of this step">⌖ Recenter</button></div>
  <div class="kx-hint">${HINT[0]}</div></div>
  <div class="kx-side"><div class="kx-sb" id="kx-sb"></div><div class="kx-step" id="kx-step" aria-live="polite"></div>
  <div class="kx-nav"><button id="kx-prev" aria-label="Back">←<span class="kx-bt"> Back</span></button><select id="kx-jump" aria-label="Jump to"></select><span class="cnt" id="kx-cnt"></span><button id="kx-map" class="kx-mapbtn" aria-label="Show map or text">▼ Text</button><button id="kx-next" class="pri">Next →</button></div></div></div>`;
@@ -206,10 +206,21 @@ function build() {
   const panBy = (dx, dy) => {
     const C = cam(),
       s = dist / FOC(),
-      l = Math.hypot(C.f[0], C.f[1]) || 1;
+      l = (Math.hypot(C.f[0], C.f[1]) || 1) * Math.max(0.4, Math.sin(pitch));
     tTg[0] = Math.max(-3, Math.min(BW + 3, tTg[0] - C.r[0] * dx * s + (C.f[0] / l) * dy * s));
     tTg[1] = Math.max(-3, Math.min(BH + 3, tTg[1] - C.r[1] * dx * s + (C.f[1] / l) * dy * s));
   };
+  /* 3D: zoom by f; the ground under pixel (x, y) stays where it is */
+  const zoom3 = (f, x = W / 2, y = H / 2) => {
+    const d = tDist;
+    tDist = Math.max(7, Math.min(60, d / f));
+    const q = ((1 - tDist / d) * d) / dist;
+    panBy((W / 2 - x) * q, (H / 2 - y) * q);
+  };
+  [
+    ['kx-zin', 1.4],
+    ['kx-zout', 1 / 1.4],
+  ].forEach(([id, f]) => $x(id).addEventListener('click', () => (ortho ? MV.zoom(f) : zoom3(f))));
   $x('kx-pan').addEventListener('click', () => {
     panM = !panM;
     $x('kx-pan').classList.toggle('on', panM);
@@ -230,8 +241,13 @@ function build() {
     dirty = true;
   });
   cv.addEventListener('contextmenu', e => e.preventDefault());
+  fingerGuard(cv, pts, () => {
+    drag = null;
+    pm = null;
+    pinch = 0;
+    MV.end();
+  });
   cv.addEventListener('pointerdown', e => {
-    cv.setPointerCapture(e.pointerId);
     pts.set(e.pointerId, [e.clientX, e.clientY]);
     drag = { x: e.clientX, y: e.clientY, mv: 0 };
     if (pts.size === 2) {
@@ -251,10 +267,11 @@ function build() {
         if (drag) drag.mv = 99;
         return;
       }
-      if (pinch) tDist = Math.max(9, Math.min(60, (tDist * pinch) / dd));
-      pinch = dd;
       const mx = (a[0] + b[0]) / 2,
-        my = (a[1] + b[1]) / 2;
+        my = (a[1] + b[1]) / 2,
+        r = cv.getBoundingClientRect();
+      if (pinch) zoom3(dd / pinch, mx - r.left, my - r.top);
+      pinch = dd;
       if (pm) panBy(mx - pm[0], my - pm[1]);
       pm = [mx, my];
       if (drag) drag.mv = 99;
@@ -299,6 +316,8 @@ function build() {
   cv.addEventListener('pointercancel', e => {
     pts.delete(e.pointerId);
     drag = null;
+    pm = null;
+    pinch = 0;
     MV.end();
   });
   cv.addEventListener(
@@ -310,7 +329,8 @@ function build() {
         MV.zoom(1 - Math.sign(e.deltaY) * 0.12, e.clientX - r.left, e.clientY - r.top);
         return;
       }
-      tDist = Math.max(9, Math.min(60, tDist * (1 + Math.sign(e.deltaY) * 0.08)));
+      const r = cv.getBoundingClientRect();
+      zoom3(1 - Math.sign(e.deltaY) * 0.08, e.clientX - r.left, e.clientY - r.top);
     },
     { passive: false },
   );
@@ -450,6 +470,7 @@ window.KTEX = {
   _KX: KX,
   _go: go,
   _state: () => ST[cur],
+  at: (x, y, z) => proj([x, y, z || 0]),
   _set: o => {
     if ('ortho' in o) ortho = o.ortho;
     if ('yaw' in o) {

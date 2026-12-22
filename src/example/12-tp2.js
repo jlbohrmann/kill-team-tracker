@@ -210,31 +210,18 @@ st({
 st({
   ph: PH(2, FP),
   who: PM,
-  h: 'Heavy Gunner: Dash',
-  fn: () => {
-    act('hg', 'E');
-    mv('hg', [[20.7, 10.8]], { max: 3 });
-  },
-  b: () =>
-    P(
-      `The ${N('hg')} wants to finish the Warrior, but the tall rubble ${LK('tr:H', 'H')} blocks his view completely. 1st action, <b>Dash</b> (1AP): 0.9", counted as 1", to the south end of the rubble. From there he can see past it.`,
-    ),
-  f: () => fo('hg', 16, { yaw: -0.2 }),
-});
-st({
-  ph: PH(2, FP),
-  who: PM,
   h: 'Heavy Gunner finishes the Warrior',
   fn: () => {
+    act('hg', 'E');
     shot('hg', 'war', 'Plague spewer');
     dmg('war', 9);
     ex('hg');
   },
   b: () =>
     P(
-      `The plague spewer only reaches 7", but the Warrior is well inside that. The heavy rubble H does not obscure the target, because it is within 1" of the shooter.`,
+      `The ${N('hg')} wants to finish the Warrior. The plague spewer only reaches 7", but the Warrior is well inside that. The tall rubble ${LK('tr:H', 'H')} hides most of him, but a small part is visible, and that is enough. The rubble does not obscure the target, because it is within 1" of the shooter.`,
     ) +
-    P('2nd action, <b>Shoot</b> with the plague spewer (Atk 5, Hit 2+, Dmg 3/3, Saturate, Severe, Torrent 2", Poison).') +
+    P('<b>Shoot</b> with the plague spewer (Atk 5, Hit 2+, Dmg 3/3, Saturate, Severe, Torrent 2", Poison).') +
     R('Torrent 2":', 'after the first target he could also shoot every other valid target within 2" of it. There is nobody else here.') +
     DI(
       [
@@ -316,8 +303,8 @@ st({
     mv(
       'sgt',
       [
-        [11.75, 11.5],
-        [11.68, 8.5],
+        [11.75, 11.8],
+        [11.7, 8.81],
       ],
       { max: 6 },
     );
