@@ -1,110 +1,135 @@
 #!/usr/bin/env python3
-"""Build the standalone Kill Team Tracker from the Claude artifact.
+"""Build the Kill Team Tracker from src/ (the source of truth). See CLAUDE.md for the workflow.
 
-Usage (from the repository root):
-    python3 tools/build.py --artifact-version <id> [--note "text"]
-
-Reads   source/artifact.html  (the artifact's index.html, unchanged)
-Writes  index.html, sw.js, version.json, download/KillTeamTracker.html, CHANGELOG.md
-Each run increases the app version by 1 and archives it in versions/vN/. See RECOVERY.md.
+  python3 tools/build.py                       assemble source/artifact.html (the page for the Claude artifact) and src/MAP.md
+  python3 tools/build.py release --artifact-version <id> --note "text"
+                                               also build the standalone app as the next version vN:
+                                               index.html, sw.js, version.json, download/, CHANGELOG.md, versions/vN/
+  --keep-version  rebuild the app without raising the version number
+  --all-killzones / --killzones a,b  test build with archived killzones (writes only the file given with --out)
 """
-import argparse, base64, datetime, hashlib, json, os, re, sys
+import argparse, base64, datetime, hashlib, json, os, re, shutil, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 P = lambda *a: os.path.join(ROOT, *a)
-
 ap = argparse.ArgumentParser()
-ap.add_argument('--artifact-version', required=True)
+ap.add_argument('cmd', nargs='?', default='assemble', choices=['assemble', 'release'])
+ap.add_argument('--artifact-version')
 ap.add_argument('--note', default='')
-ap.add_argument('--keep-version', action='store_true', help='rebuild without bumping the app version')
+ap.add_argument('--keep-version', action='store_true')
+ap.add_argument('--all-killzones', action='store_true')
+ap.add_argument('--killzones')
+ap.add_argument('--out')
 args = ap.parse_args()
+if args.cmd == 'release' and not args.artifact_version:
+    sys.exit('release needs --artifact-version (the version id the artifact got when it was published)')
+if (args.all_killzones or args.killzones) and (args.cmd == 'release' or not args.out):
+    sys.exit('Test builds with other killzones need --out and cannot be released. To switch a killzone on, see archive/killzones/README.md')
 
-src = open(P('source', 'artifact.html'), encoding='utf-8').read()
-sha = hashlib.sha256(src.encode('utf-8')).hexdigest()
+
+def read(*a):
+    with open(P(*a), encoding='utf-8') as f:
+        return f.read()
+
+
+def write(path, text):
+    with open(path, 'w', encoding='utf-8') as f:
+        f.write(text)
+
+
+ORDER = json.loads(read('src', 'order.json'))
+KZS = ORDER['killzones']
+if args.all_killzones:
+    KZS = ['volkus', 'gallowdark', 'tombworld', 'bheta', 'octarius', 'generic', 'armageddon', 'hivesprawl']
+elif args.killzones:
+    KZS = args.killzones.split(',')
+
+
+def kz_file(k):
+    p = ('src', 'killzones', k + '.js')
+    return p if os.path.exists(P(*p)) else ('archive', 'killzones', k + '.js')
+
+
+def page(app=None):
+    """The whole page. app = {'__APPVER__': .., ..} adds the standalone parts (⋯ menu, backup, offline)."""
+    sub = lambda s: re.sub(r'__(APPVER|ARTVER|DATE)__', lambda m: app[m.group(0)], s)
+    html = read('src', 'page.html')
+    main = []
+    for m in ORDER['main']:
+        if app and m == 'core/boot':
+            main.append(sub(read('src', 'app', 'app.js')))
+        main.append(read('src', m + '.js'))
+        if m == 'data/terrain-traits':
+            main += [read(*kz_file(k)) for k in KZS]
+    if app:
+        anchor = '  <button id="b-setup" data-a="tosetup">Setup</button>\n'
+        if html.count(anchor) != 1:
+            sys.exit('Build stopped: the Setup button in src/page.html was not found, the ⋯ menu goes after it.')
+        html = html.replace(anchor, anchor + sub(read('src', 'app', 'menu.html')))
+    fonts = '<link rel="stylesheet" href="fonts/fonts.css">\n' if app else read('src', 'fonts.html')
+    return ''.join([
+        '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n',
+        '<meta name="viewport" content="width=device-width,initial-scale=1' + (',viewport-fit=cover' if app else '') + '">\n',
+        '<title>Kill Team Tracker</title>\n', read('src', 'description.html'),
+        sub(read('src', 'app', 'head.html')) if app else '', fonts,
+        '<style>\n', read('src', 'style.css'), read('src', 'app', 'app.css') if app else '', '</style>\n</head>\n<body>\n', html,
+        '<script>\n', *[read('src', m + '.js') for m in ORDER['shared']], '</script>\n',
+        '<script>\n{\n', *main, '}\n</script>\n',
+        "<script>\n(function () {\n'use strict';\n", *[read('src', m + '.js') for m in ORDER['example']], '})();\n</script>\n',
+        '</body>\n</html>\n'])
+
+
+art = page()
+if args.out:
+    write(args.out, art)
+    sys.exit(0)
+os.makedirs(P('source'), exist_ok=True)
+write(P('source', 'artifact.html'), art)
+
+# src/MAP.md: one line per file, so a change can be located without reading the code
+rows = []
+for m in ORDER['shared'] + ORDER['main'] + ['killzones/' + k for k in KZS] + ORDER['example']:
+    p = ('src', m + '.js') if not m.startswith('killzones/') else kz_file(m[10:])
+    s = read(*p)
+    first = s.split('\n', 1)[0].strip('/* ')
+    rows.append(f"| {m}.js | {s.count(chr(10))} | {first.split(': ', 1)[-1]} |")
+write(P('src', 'MAP.md'), '# Source map (generated by tools/build.py)\n\nFind a function with `grep -rn "name" src`. Files are joined in this order.\n\n'
+      '| File | Lines | What |\n|---|---|---|\n' + '\n'.join(rows) + '\n')
+sha = hashlib.sha256(art.encode('utf-8')).hexdigest()
+print(f'source/artifact.html: {len(art.encode("utf-8")) // 1024} KB')
+if args.cmd == 'assemble':
+    sys.exit(0)
+
 vfile = P('version.json')
-old = json.load(open(vfile)) if os.path.exists(vfile) else {'app_version': 0}
+old = json.loads(read('version.json')) if os.path.exists(vfile) else {'app_version': 0}
 ver = old['app_version'] if args.keep_version else old['app_version'] + 1
 today = datetime.date.today().isoformat()
-vinfo = {'app_version': ver, 'tag': f'v{ver}', 'artifact_version': args.artifact_version,
-         'artifact_sha256': sha, 'built': today}
-
-def rep(a, b, many=False):
-    global src
-    n = src.count(a)
-    if (n < 1) if many else (n != 1):
-        sys.exit(f'Build stopped: expected exactly one match for:\n{a[:120]}\n(found {src.count(a)}). '
-                 'The artifact layout changed; adjust tools/build.py.')
-    src = src.replace(a, b)
-
-rep('<meta name="viewport" content="width=device-width,initial-scale=1">',
-'''<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#121411">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="apple-mobile-web-app-title" content="Kill Team">
-<meta name="kt-app-version" content="''' + f"v{ver} · {args.artifact_version} · {today}" + '''">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">''')
-rep('''<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">''',
-'<link rel="stylesheet" href="fonts/fonts.css">')
-rep('#top .sp{flex:1}', '#top .sp{flex:1}\n#top{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}\nbody{padding-bottom:env(safe-area-inset-bottom)}\n#appmenu{position:relative}#appmenu summary{list-style:none;cursor:pointer;border:1px solid var(--line);background:var(--pan2);border-radius:8px;padding:6px 12px;min-height:40px;display:flex;align-items:center}#appmenu summary::-webkit-details-marker{display:none}\n#appmenu .mn{position:absolute;right:0;top:46px;z-index:30;background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:10px;display:grid;gap:6px;width:260px;box-shadow:0 8px 24px rgba(0,0,0,.5)}\n#appmenu .mn button{text-align:left}#appmenu .mn p{margin:0;font-size:13px;color:var(--mut)}#appmenu .mn .vv{color:var(--ink);font-weight:600}')
-rep('''  <button id="b-setup" data-a="tosetup">Aufstellung</button>''',
-'''  <button id="b-setup" data-a="tosetup">Aufstellung</button>
-  <details id="appmenu"><summary aria-label="Menü">⋯</summary><div class="mn">
-    <button data-x="export">Backup speichern</button>
-    <button data-x="import">Backup laden…</button>
-    <input type="file" id="x-file" accept="application/json,.json" hidden>
-    <button data-ex="open" id="x-ex">▶ Beispielspiel</button>
-    <p id="x-msg">Sichert laufendes Spiel, Aufstellung, Roster, Ploys und gemerkte Waffen als Datei.</p>
-    <p class="vv">Version ''' + f'v{ver}' + '''</p>
-    <p>Claude ''' + args.artifact_version + ''' · Build ''' + today + '''</p>
-    <p id="x-ver"></p>
-  </div></details>''')
-rep('''window.claude?.hot?.snapshot?.(()=>S);''', '''/* ================= STANDALONE: BACKUP & OFFLINE ================= */
-(()=>{const EN=typeof KT_LANG!=='undefined'&&KT_LANG==='en';const T=(de,en)=>EN?en:de;const msg=t=>{$('x-msg').textContent=t;};
- try{document.querySelector('[data-x=export]').textContent=T('Backup speichern','Save backup');document.querySelector('[data-x=import]').textContent=T('Backup laden…','Load backup…');$('x-ex').textContent=T('▶ Beispielspiel','▶ Example game');$('x-msg').textContent=T('Sichert laufendes Spiel, Aufstellung, Roster, Ploys und gemerkte Waffen als Datei.','Saves the current game, setup, rosters, ploys and saved weapons as a file.');}catch(e){}
- document.addEventListener('click',e=>{if(e.target.closest('#x-ex'))$('appmenu').open=false;const b=e.target.closest('[data-x]');if(!b)return;
-  if(b.dataset.x==='export'){const data={app:'kt-tracker',v:1,appVersion:''' + f"'v{ver}'" + ''',at:new Date().toISOString(),state:S,lib:LIB};const blob=new Blob([JSON.stringify(data)],{type:'application/json'});
-   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='killteam-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);msg(T('Backup erstellt.','Backup saved.'));}
-  if(b.dataset.x==='import')$('x-file').click();});
- $('x-file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(d.app!=='kt-tracker'||!d.state||!d.state.cfg)throw 0;
-   S=Object.assign(defS(),d.state);LIB=d.lib||{};ls.set(LK,LIB);if(!S.g&&S.view==='game')S.view='setup';K.build(true);render();msg(T('Backup geladen.','Backup loaded.'));$('appmenu').open=false;}catch(err){msg(T('Die Datei ist kein gültiges Backup.','This file is not a valid backup.'));}e.target.value='';};r.readAsText(f);});
- if('serviceWorker' in navigator&&location.protocol!=='file:'){navigator.serviceWorker.register('sw.js').then(()=>{$('x-ver').textContent=T('Offline verfügbar.','Available offline.');}).catch(()=>{});}
-})();
-window.claude?.hot?.snapshot?.(()=>S);''', many=True)
-open(P('index.html'), 'w', encoding='utf-8').write(src)
+vinfo = {'app_version': ver, 'tag': f'v{ver}', 'artifact_version': args.artifact_version, 'artifact_sha256': sha, 'built': today}
+app = page({'__APPVER__': f'v{ver}', '__ARTVER__': args.artifact_version, '__DATE__': today})
+write(P('index.html'), app)
 
 # single-file download for PC (fonts and favicon inlined, no service worker)
-css = open(P('fonts', 'fonts.css')).read()
-css = re.sub(r'url\((.*?\.woff2)\)', lambda m: 'url(data:font/woff2;base64,' + base64.b64encode(open(P('fonts', m.group(1)), 'rb').read()).decode() + ')', css)
-one = src.replace('<link rel="stylesheet" href="fonts/fonts.css">', '<style>' + css + '</style>')
-one = one.replace('href="favicon-32.png"', 'href="data:image/png;base64,' + base64.b64encode(open(P('favicon-32.png'), 'rb').read()).decode() + '"')
+b64 = lambda *a: base64.b64encode(open(P(*a), 'rb').read()).decode()
+css = re.sub(r'url\((.*?\.woff2)\)', lambda m: 'url(data:font/woff2;base64,' + b64('fonts', m.group(1)) + ')', read('fonts', 'fonts.css'))
+one = app.replace('<link rel="stylesheet" href="fonts/fonts.css">', '<style>' + css + '</style>')
+one = one.replace('href="favicon-32.png"', 'href="data:image/png;base64,' + b64('favicon-32.png') + '"')
 one = one.replace('<link rel="manifest" href="manifest.webmanifest">\n', '').replace('<link rel="apple-touch-icon" href="apple-touch-icon.png">\n', '')
 os.makedirs(P('download'), exist_ok=True)
-open(P('download', 'KillTeamTracker.html'), 'w', encoding='utf-8').write(one)
-
-# service worker with versioned cache
-sw = open(P('tools', 'sw.template.js')).read().replace('__VERSION__', f'kt-v{ver}')
-open(P('sw.js'), 'w').write(sw)
-
-json.dump(vinfo, open(vfile, 'w'), indent=2); open(vfile, 'a').write('\n')
+write(P('download', 'KillTeamTracker.html'), one)
+write(P('sw.js'), read('tools', 'sw.template.js').replace('__VERSION__', f'kt-v{ver}'))
+write(vfile, json.dumps(vinfo, indent=2) + '\n')
 
 # archive: every version keeps its own copy, so it can be restored without git
 arch = P('versions', f'v{ver}')
 os.makedirs(arch, exist_ok=True)
-import shutil
 shutil.copyfile(P('source', 'artifact.html'), os.path.join(arch, 'artifact.html'))
 shutil.copyfile(P('download', 'KillTeamTracker.html'), os.path.join(arch, 'KillTeamTracker.html'))
 shutil.copyfile(vfile, os.path.join(arch, 'version.json'))
 
 if not args.keep_version:
-    cl = P('CHANGELOG.md')
-    body = open(cl).read() if os.path.exists(cl) else '# Changelog\n\nNewest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".\n'
-    head, _, rest = body.partition('\n\n')
-    rest = rest.split('\n', 1)[1] if rest.startswith('Newest first') else rest
+    HEAD = '# Changelog\n\nNewest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".\n\n'
+    body = read('CHANGELOG.md')
+    i = body.find('## v')
     entry = f'## v{ver} ({today})\n- Artifact version: `{args.artifact_version}`\n- Artifact SHA-256: `{sha[:16]}…`\n' + (f'- {args.note}\n' if args.note else '')
-    open(cl, 'w').write(head + '\n\nNewest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".\n\n' + entry + ('\n' + rest.lstrip('\n') if rest.strip() else ''))
+    write(P('CHANGELOG.md'), HEAD + entry + ('\n' + body[i:] if i >= 0 else ''))
 print(json.dumps(vinfo))

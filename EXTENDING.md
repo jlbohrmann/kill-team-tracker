@@ -1,16 +1,15 @@
 # Extending the Kill Team Tracker
 
-From v10 the tracker reads new content from one place: the **EXTENSIONS** block near the top of
-the artifact (`window.KTX = {...}`). It is empty by default. Anything added there is merged into the
+From v10 the tracker reads new content from one place: the **EXTENSIONS** block in
+`src/core/ktx.js` (`window.KTX = {...}`). It is empty by default. Anything added there is merged into the
 built-in data at start-up, so new kill teams, mission packs, killzones, equipment and game modes do
 not need changes to the game engine.
 
-Edit the artifact first (it is the source of truth), then publish the next app version as described
-in `RECOVERY.md` / `tools/build.py`. Edits made only in this repository are overwritten by the next build.
+Edit `src/core/ktx.js`, then build, test and release as described in CLAUDE.md.
 
 ## Rules for every entry
 
-- Every text can be one string or a pair `{de: '…', en: '…'}`. The app picks the active language.
+- Texts are English. A pair `{de: '…', en: '…'}` also works; the app shows the English one while German is switched off.
 - Keys (`slug`, pack id, killzone id, mode id) are lower-case, without spaces, and must be new.
   An entry whose key already exists is ignored, so a built-in entry can never be overwritten by mistake.
 - A broken entry is skipped with a warning in the browser console; the rest of the app keeps working.

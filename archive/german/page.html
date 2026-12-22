@@ -1,0 +1,55 @@
+</head>
+<body>
+<header id="top"><div class="in">
+  <h1>Kill <b>Team</b> Tracker</h1>
+  <div id="tps" aria-label="Turning Points"></div>
+  <span id="phase"></span>
+  <span class="sp"></span>
+  <button id="b-tut" data-a="tut" title="Spielablauf Schritt für Schritt lernen">Tutorial</button>
+  <button id="b-undo" data-a="undo" title="Letzten Schritt rückgängig">↶ Rückgängig</button>
+  <button id="b-setup" data-a="tosetup">Aufstellung</button>
+  <select id="lang" aria-label="Sprache / Language" title="Sprache / Language"><option value="de">DE</option><option value="en">EN</option></select>
+</div></header>
+<section id="score"></section>
+<main id="main">
+<section id="left">
+  <div id="tut" class="card" hidden></div>
+  <div id="setup" class="card"></div>
+  <div id="step" class="card" hidden></div>
+</section>
+<aside id="side">
+  <nav class="tabs" role="tablist">
+    <button data-tab="kz" class="on">Killzone 3D</button>
+    <button data-tab="ops">Operatoren</button>
+    <button data-tab="dice">Würfeln</button>
+    <button data-tab="vp">Wertung</button>
+    <button data-tab="ploy">Ploys &amp; Ausrüstung</button>
+    <button data-tab="rules">Regeln</button>
+  </nav>
+  <div class="panel" id="p-kz">
+    <div id="kzwrap"><canvas id="kz" aria-label="Drehbares 3D-Modell der Killzone"></canvas><div class="legend" id="kzleg"></div></div>
+    <div id="kzbar">
+      <button data-kz="map" id="kzmap">Kartenansicht</button>
+      <button data-kz="iso" id="kz3d" class="on">3D-Ansicht</button>
+      <button data-kz="spin" id="kzspin">Rotation: aus</button>
+      <button data-kz="lbl" id="kzlbl">Beschriftung: an</button>
+      <button data-kz="mk" id="kzmk">Marker: an</button>
+      <button data-kz="dims" id="kzdim">Abmessungen: an</button>
+      <button data-kz="unit" id="kzunit" title="Abstände und Abmessungen im Killzone-Modell in Zoll oder Zentimetern anzeigen">Einheit: Zoll</button>
+      <button data-kz="meas" id="kzmeas">Messen</button>
+      <button data-kz="edit" id="kzedit">Layout bearbeiten</button>
+      <button data-kz="pan" id="kzpan" title="Ein Finger verschiebt die Ansicht statt sie zu drehen">Verschieben: aus</button>
+      <button data-kz="ctr" id="kzctr">Zentrieren</button>
+    </div>
+    <div id="kzinfo"></div>
+  </div>
+  <div class="panel" id="p-ops" hidden></div>
+  <div class="panel" id="p-dice" hidden></div>
+  <div class="panel" id="p-vp" hidden></div>
+  <div class="panel" id="p-ploy" hidden></div>
+  <div class="panel rules" id="p-rules" hidden></div>
+</aside>
+</main>
+<div id="toast" role="status" hidden></div>
+<div id="info" hidden><div class="ibk" data-a="info-x"></div><div class="icard" role="dialog" aria-modal="true" aria-labelledby="info-t"><button type="button" class="ix" data-a="info-x" aria-label="Schließen">✕</button><button type="button" class="iback mini" data-a="info-back" hidden>← Zurück</button><p class="isub" id="info-s"></p><h3 id="info-t"></h3><div id="info-b"></div></div></div>
+<button type="button" id="b-up" data-a="totop" hidden>↑ Zum Ablauf</button>

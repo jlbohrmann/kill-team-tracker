@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v18 (2026-12-22)
+- Artifact version: `1797957782-0909`
+- Artifact SHA-256: `66822d634b5640a0…`
+- English only (German kept in archive/), Volkus only (other killzones and the mission Betrayal kept for later), source split into small files; app about half the size
+
 ## v17 (2026-12-20)
 - Artifact version: `1797725428-f5fe`
 - Artifact SHA-256: `8e67e74764f88c2a…`

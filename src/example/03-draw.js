@@ -1,0 +1,429 @@
+/* example/03-draw: Drawing of the example map, operatives, markers */
+/* ---------- state helpers ---------- */
+const OPR = 24 / 25.4; /* 40mm base: radius in inches ≈ 0.79 */
+const BR = 0.79;
+function opZ(o) {
+  return o.z || 0;
+}
+function opById(S, id) {
+  return S.ops.find(o => o.id === id);
+}
+/* ---------- drawing ---------- */
+function draw() {
+  if (!openF || !cv) return;
+  const S = ST[cur];
+  if (!S) return;
+  C0 = cam();
+  OMc = ortho ? OM() : null;
+  cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  cx.clearRect(0, 0, W, H);
+  /* board, drop zones, centreline, grid */
+  poly(
+    [
+      [0, 0, 0],
+      [BW, 0, 0],
+      [BW, BH, 0],
+      [0, BH, 0],
+    ].map(proj),
+    '#4a4637',
+    '#2b281f',
+  );
+  poly(
+    [
+      [0, 0, 0.005],
+      [BW / 2, 0, 0.005],
+      [BW / 2, BH, 0.005],
+      [0, BH, 0.005],
+    ].map(proj),
+    'rgba(61,143,224,.08)',
+  );
+  poly(
+    [
+      [BW / 2, 0, 0.005],
+      [BW, 0, 0.005],
+      [BW, BH, 0.005],
+      [BW / 2, BH, 0.005],
+    ].map(proj),
+    'rgba(127,176,63,.08)',
+  );
+  poly(
+    [
+      [0, 0, 0.01],
+      [6, 0, 0.01],
+      [6, BH, 0.01],
+      [0, BH, 0.01],
+    ].map(proj),
+    SIDE[0].cd,
+  );
+  poly(
+    [
+      [BW - 6, 0, 0.01],
+      [BW, 0, 0.01],
+      [BW, BH, 0.01],
+      [BW - 6, BH, 0.01],
+    ].map(proj),
+    SIDE[1].cd,
+  );
+  cx.strokeStyle = 'rgba(255,255,255,.06)';
+  cx.lineWidth = 1;
+  cx.beginPath();
+  for (let x = 2; x < BW; x += 2) {
+    const a = proj([x, 0, 0]),
+      b = proj([x, BH, 0]);
+    cx.moveTo(a[0], a[1]);
+    cx.lineTo(b[0], b[1]);
+  }
+  for (let y = 2; y < BH; y += 2) {
+    const a = proj([0, y, 0]),
+      b = proj([BW, y, 0]);
+    cx.moveTo(a[0], a[1]);
+    cx.lineTo(b[0], b[1]);
+  }
+  cx.stroke();
+  seg([15, 0, 0.02], [15, BH, 0.02], 'rgba(236,230,214,.35)', 1, [6, 6]);
+  const ov = S.ov || [];
+  /* ground overlays below models */
+  ov.forEach(o => {
+    if (o.k === 'rg' && !o.top) ring3(o.x, o.y, o.r, o.c || '#e9d77a', o.w || 1.6, o.dash || [5, 4], 0.03, o.fill);
+    if (o.k === 'zone')
+      poly(
+        o.P.map(p => proj([p[0], p[1], 0.02])),
+        o.fill || 'rgba(233,215,122,.15)',
+        o.c || 'rgba(233,215,122,.7)',
+        1.5,
+      );
+  });
+  (S.eq || []).forEach(e => {
+    if (e.t === 'flies' && !e.gone) ring3(e.x, e.y, 1.5, '#d4f060', 2.4, [7, 4], 0.03, 'rgba(184,214,74,.22)');
+  });
+  S.mk.forEach(m => {
+    const st = S.mks[m.id] || {};
+    ring3(m.x, m.y, 0.79 + 0.24, st.sec != null ? SIDE[st.sec].c : 'rgba(255,248,220,.8)', st.sec != null ? 4 : 2, null, 0.03);
+  });
+  if (sel && sel.k === 'op') {
+    const o = opById(S, sel.id);
+    if (o && !o.inc && !o.off) {
+      ring3(o.x, o.y, BR + 1, 'rgba(255,240,180,.85)', 1.5, [4, 3], opZ(o) + 0.03);
+    }
+  }
+  faces = [];
+  tags = [];
+  const hiT = sel && sel.k === 'tr' ? sel.id : null;
+  PIECES.forEach(p =>
+    p.boxes.forEach(b => {
+      const xs = b.C.map(c => c[0]),
+        ys = b.C.map(c => c[1]);
+      CUROB = { a: [Math.min(...xs), Math.min(...ys), b.z0, Math.max(...xs), Math.max(...ys), b.z1] };
+      boxFaces(b, { k: 'tr', id: p.id }, hiT === p.id);
+    }),
+  );
+  /* objective markers */
+  S.mk.forEach(m => {
+    const bc = MKC[m.c];
+    const col = `rgb(${bc[0]},${bc[1]},${bc[2]})`;
+    CUROB = { a: [m.x - 0.79, m.y - 0.79, 0, m.x + 0.79, m.y + 0.79, 0.3] };
+    prism(m.x, m.y, 0, 0.3, 0.79, 16, 'r' + col.slice(1), { k: 'mk', id: m.id }, sel && sel.k === 'mk' && sel.id === m.id);
+  });
+  /* equipment */
+  (S.eq || []).forEach(e => {
+    if (e.gone) return;
+    const pk = { k: 'eq', id: e.id },
+      hi = sel && sel.k === 'eq' && sel.id === e.id;
+    {
+      const z = e.z || 0,
+        ex = {
+          pbar: [1.45, 0, 1.25],
+          mine: [0.45, z, z + 0.32],
+          ladder: [0.55, 0, e.h || 2.8],
+          banner: [1.0, z, z + 2.4],
+          flies: [0.5, 0, 0.4],
+        }[e.t] || [0.6, z, z + 1];
+      CUROB = { a: [e.x - ex[0], e.y - ex[0], ex[1], e.x + ex[0], e.y + ex[0], ex[2]] };
+      if (e.t === 'ladder') {
+        const c = Math.cos(e.r || 0),
+          s = Math.sin(e.r || 0),
+          hx = Math.abs(0.55 * s) + Math.abs(0.09 * c) + 0.01,
+          hy = Math.abs(0.55 * c) + Math.abs(0.09 * s) + 0.01;
+        CUROB.a = [e.x - hx, e.y - hy, 0, e.x + hx, e.y + hy, e.h || 2.8];
+      }
+    }
+    if (e.t === 'pbar') {
+      const a = e.r || 0,
+        c = Math.cos(a),
+        s = Math.sin(a),
+        hl = 1.4,
+        th = 0.12;
+      const C = [
+        [-th, -hl],
+        [th, -hl],
+        [th, hl],
+        [-th, hl],
+      ].map(([u, v]) => [e.x + u * c - v * s, e.y + u * s + v * c]);
+      boxFaces({ C, z0: 0.05, z1: 1.25, m: 'shield' }, pk, hi);
+    } else if (e.t === 'mine') {
+      const z = e.z || 0,
+        n0 = faces.length;
+      prism(e.x, e.y, z, z + 0.22, 0.45, 10, 'mine', pk, hi);
+      prism(e.x, e.y, z + 0.22, z + 0.32, 0.15, 8, 'r#c0392b', pk, hi);
+      if (z && !ortho) for (let k = n0; k < faces.length; k++) faces[k].d -= 3;
+    } else if (e.t === 'ladder') {
+      const a = e.r || 0,
+        c = Math.cos(a),
+        s = Math.sin(a);
+      [-0.46, 0.46].forEach(v => {
+        const C = [
+          [-0.09, v - 0.09],
+          [0.09, v - 0.09],
+          [0.09, v + 0.09],
+          [-0.09, v + 0.09],
+        ].map(([u, w]) => [e.x + u * c - w * s, e.y + u * s + w * c]);
+        boxFaces({ C, z0: 0, z1: (e.h || 2.8) + 0.25, m: 'lad' }, pk, hi);
+      });
+      for (let z = 0.35; z < (e.h || 2.8); z += 0.45) {
+        const C = [
+          [-0.07, -0.46],
+          [0.07, -0.46],
+          [0.07, 0.46],
+          [-0.07, 0.46],
+        ].map(([u, w]) => [e.x + u * c - w * s, e.y + u * s + w * c]);
+        boxFaces({ C, z0: z, z1: z + 0.1, m: 'ladd' }, pk, hi);
+      }
+    } else if (e.t === 'banner') {
+      const z = e.z || 0;
+      prism(e.x, e.y, z, z + 0.12, 0.35, 10, 'base', pk, hi);
+      prism(e.x, e.y, z + 0.12, z + 2.4, 0.06, 6, 'gold', pk, hi);
+      obox(e.x, e.y - 0.04, e.x + 1.0, e.y + 0.04, z + 1.6, z + 2.35, 'flag0', pk, hi);
+    } else if (e.t === 'flies') {
+      prism(e.x, e.y, 0, 0.35, 0.5, 12, 'flies', pk, hi);
+      for (let k = 0; k < 6; k++) {
+        const an = (k / 6) * Math.PI * 2 + 0.3;
+        prism(
+          e.x + Math.cos(an) * 0.3,
+          e.y + Math.sin(an) * 0.3,
+          0.35 + 0.15 * (k % 3),
+          0.45 + 0.15 * (k % 3),
+          0.07,
+          4,
+          'r#20240f',
+          pk,
+          hi,
+        );
+      }
+    }
+  });
+  /* operatives */
+  S.ops.forEach(o => {
+    if (o.off || o.gone) return;
+    const z = opZ(o),
+      pk = { k: 'op', id: o.id },
+      hi = sel && sel.k === 'op' && sel.id === o.id,
+      sd = o.s;
+    CUROB = { a: [o.x - BR, o.y - BR, z, o.x + BR, o.y + BR, z + (o.inc ? 0.6 : 2.08)] };
+    if (o.inc) {
+      prism(o.x, o.y, z, z + 0.14, BR, 16, 'dead', pk, hi);
+      prism(o.x, o.y, z + 0.14, z + 0.55, 0.44, 8, 'dead', pk, hi, Math.PI / 8);
+      tags.push(o);
+      return;
+    }
+    const m = sd ? 'b1' : 'b0',
+      md = sd ? 'b1d' : 'b0d';
+    prism(o.x, o.y, z, z + 0.14, BR, 16, 'base', pk, hi);
+    const big = o.big ? 1.12 : 1;
+    prism(o.x, o.y, z + 0.14, z + 0.95, 0.36 * big, 8, md, pk, hi, Math.PI / 8);
+    prism(o.x, o.y, z + 0.95, z + 1.75, 0.44 * big, 8, m, pk, hi, Math.PI / 8);
+    prism(o.x, o.y, z + 1.75, z + 2.08, 0.2, 8, sd ? 'b1' : 'skin', pk, hi);
+    tags.push(o);
+  });
+  CUROB = null;
+  faces = dSort(faces, ortho ? [BW / 2, BH / 2, 1e6] : C0.e);
+  faces.forEach(f => poly(f.P, f.col, f.ns ? f.col : 'rgba(20,18,14,.55)', 1));
+  /* doors and the Cloud of Flies */
+  dtags = [];
+  DOORS.forEach((d, i) => {
+    const s = d.k === 'd' ? 'Door' : '?';
+    const q = proj([d.x, d.y, ortho ? 0.5 : 2.3]);
+    cx.font = '600 11px Barlow,sans-serif';
+    cx.textAlign = 'center';
+    const w = cx.measureText(s).width + 8,
+      on = sel && sel.k === 'door' && sel.id == i;
+    cx.fillStyle = on ? 'rgba(150,40,34,.95)' : 'rgba(70,58,46,.92)';
+    cx.fillRect(q[0] - w / 2, q[1] - 8, w, 15);
+    cx.strokeStyle = '#d9b77a';
+    cx.lineWidth = 1;
+    cx.strokeRect(q[0] - w / 2 + 0.5, q[1] - 7.5, w - 1, 14);
+    cx.fillStyle = '#f3e6c8';
+    cx.fillText(s, q[0], q[1] + 3);
+    dtags.push([q[0] - w / 2, q[1] - 8, w, 15, i]);
+  });
+  (S.eq || []).forEach(e => {
+    if (e.t === 'flies' && !e.gone)
+      label([e.x, e.y, 1.25], 'Cloud of Flies', '#1a1c19', 'rgba(196,226,90,.96)', '700 12px Barlow,sans-serif');
+    if (e.t === 'ladder' && !e.gone && ortho)
+      label([e.x, e.y, 0.2], 'Ladder', '#1a1c19', 'rgba(226,180,60,.96)', '700 11px Barlow,sans-serif');
+  });
+  /* terrain letters */
+  cx.font = '600 12px Barlow,sans-serif';
+  PIECES.forEach(p => {
+    const big = /^(stronghold|strongholdB|large)$/.test(p.t);
+    if (!big && !ortho && !(hiT === p.id)) return;
+    label([p.x, p.y, p.top + 0.5], p.id, hiT === p.id ? '#ffd27a' : '#ece6d6');
+  });
+  /* marker letters */
+  S.mk.forEach(m => {
+    const st = S.mks[m.id] || {};
+    let s = m.lb;
+    if (st.sec != null) s += ' · ' + 'secured' + ' ' + SIDE[st.sec].s;
+    if (st.sw) s += ' · ' + 'swept';
+    if (st.cl) s += ' · ' + 'cleared';
+    label([m.x, m.y, 0.9], s, '#1a1c19', st.sec != null ? SIDE[st.sec].c : 'rgba(233,215,122,.95)');
+  });
+  /* overlays on top: moves, shots */
+  ov.forEach(o => {
+    if (o.k === 'mv') {
+      const c = o.c != null ? SIDE[o.c].c : '#e9d77a',
+        z = o.z || 0.05;
+      let d = 0;
+      for (let i = 1; i < o.p.length; i++) {
+        const a = o.p[i - 1],
+          b = o.p[i];
+        d += Math.hypot(b[0] - a[0], b[1] - a[1]);
+        seg([a[0], a[1], a[2] != null ? a[2] : z], [b[0], b[1], b[2] != null ? b[2] : z], c, 3, o.dash || [8, 5]);
+      }
+      const a = o.p[o.p.length - 2],
+        b = o.p[o.p.length - 1];
+      arrowHead(a, b, c, b[2] != null ? b[2] : z);
+      const mid = o.p[Math.floor(o.p.length / 2) - (o.p.length % 2 ? 0 : 1)],
+        nx = o.p[Math.floor(o.p.length / 2) - (o.p.length % 2 ? 0 : 1) + 1] || mid;
+      label(
+        [(mid[0] + nx[0]) / 2, (mid[1] + nx[1]) / 2, 0.2],
+        o.l || fmt(o.d != null ? o.d : d),
+        '#fff',
+        o.c != null ? (o.c ? 'rgba(70,110,30,.95)' : 'rgba(30,90,160,.95)') : 'rgba(120,100,30,.95)',
+      );
+    }
+    if (o.k === 'sh') {
+      const A = o.a,
+        B = o.b,
+        c = o.c != null ? SIDE[o.c].c : '#ff8f6b';
+      seg(A, B, 'rgba(255,120,80,.95)', 2.6, [2, 5]);
+      const m = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2, (A[2] + B[2]) / 2 + 0.4];
+      label(m, o.l || fmt(Math.hypot(B[0] - A[0], B[1] - A[1])), '#fff', 'rgba(170,52,30,.95)');
+    }
+    if (o.k === 'rg' && o.top) ring3(o.x, o.y, o.r, o.c || '#e9d77a', o.w || 2, o.dash || [5, 4], o.top, o.fill);
+    if (o.k === 'rg' && o.l) label([o.x + o.r * 0.71, o.y - o.r * 0.71, 0.1], o.l, '#1a1c19', 'rgba(233,215,122,.95)');
+    if (o.k === 'zone' && o.l) label([o.lx, o.ly, 0.1], o.l, '#1a1c19', 'rgba(233,215,122,.95)');
+    if (o.k === 'tx') label([o.x, o.y, o.z || 0.3], o.l, '#fff', 'rgba(30,30,30,.9)');
+  });
+  /* operative tags */
+  tags.forEach(o => {
+    const z = opZ(o) + 2.55;
+    const q = proj([o.x, o.y, z]);
+    cx.font = '700 12px Barlow,sans-serif';
+    cx.textAlign = 'center';
+    if (o.inc) {
+      const s = '✕ ' + o.sh;
+      cx.font = '700 12px Barlow,sans-serif';
+      const w = cx.measureText(s).width + 14,
+        x0 = q[0] - w / 2,
+        y0 = q[1] + 18;
+      cx.fillStyle = 'rgba(40,40,38,.9)';
+      cx.fillRect(x0, y0, w, 20);
+      cx.strokeStyle = '#8a8a84';
+      cx.lineWidth = 1;
+      cx.strokeRect(x0 + 0.5, y0 + 0.5, w - 1, 19);
+      cx.fillStyle = '#c9c6bc';
+      cx.textAlign = 'center';
+      cx.fillText(s, q[0], y0 + 14);
+      o._tag = [x0, y0, w, 20];
+      return;
+    }
+    const nm = o.sh + (o.tok && o.tok.length ? ' ' + o.tok.map(t => (t === 'poison' ? '☣' : t === 'banner' ? '⚑' : '')).join('') : '');
+    const w = Math.max(46, cx.measureText(nm).width + 26),
+      x0 = q[0] - w / 2,
+      y0 = q[1] - 20;
+    cx.globalAlpha = o.exp ? 0.62 : 1;
+    cx.fillStyle = 'rgba(18,20,17,.88)';
+    cx.fillRect(x0, y0, w, 26);
+    cx.strokeStyle = o.w * 2 < o.mw ? '#ff6a5a' : SIDE[o.s].c;
+    cx.lineWidth = o.w * 2 < o.mw ? 2 : 1.2;
+    cx.strokeRect(x0 + 0.5, y0 + 0.5, w - 1, 25);
+    /* order token */
+    cx.fillStyle = o.ord === 'E' ? '#e0712c' : '#2f86b8';
+    cx.fillRect(x0 + 2, y0 + 2, 15, 14);
+    cx.fillStyle = '#fff';
+    cx.font = '800 11px Barlow,sans-serif';
+    cx.fillText(o.ord === 'E' ? 'E' : 'C', x0 + 9.5, y0 + 13);
+    cx.font = '700 12px Barlow,sans-serif';
+    cx.fillStyle = '#ece6d6';
+    cx.textAlign = 'left';
+    cx.fillText(nm, x0 + 21, y0 + 13);
+    /* wounds bar */
+    const f = Math.max(0, o.w / o.mw);
+    cx.fillStyle = '#3a3a34';
+    cx.fillRect(x0 + 2, y0 + 19, w - 4, 4);
+    cx.fillStyle = f < 0.5 ? '#ff6a5a' : SIDE[o.s].c;
+    cx.fillRect(x0 + 2, y0 + 19, (w - 4) * f, 4);
+    cx.globalAlpha = 1;
+    o._tag = [x0, y0, w, 26];
+  });
+  /* hit regions for tags */
+}
+function resize() {
+  if (!cv) return;
+  const r = cv.getBoundingClientRect();
+  if (!r.width) return;
+  dpr = Math.min(2, window.devicePixelRatio || 1);
+  W = r.width;
+  H = r.height;
+  cv.width = Math.round(W * dpr);
+  cv.height = Math.round(H * dpr);
+  dirty = true;
+}
+function loop() {
+  if (!openF) {
+    raf = 0;
+    return;
+  }
+  const k = 0.14;
+  const dy = tYaw - yaw,
+    dp = tPitch - pitch,
+    dd = tDist - dist;
+  let mv = Math.abs(dy) + Math.abs(dp) + Math.abs(dd) > 1e-4;
+  if (mv) {
+    yaw += dy * k;
+    pitch += dp * k;
+    dist += dd * k;
+  }
+  for (let i = 0; i < 3; i++) {
+    const d = tTg[i] - tg[i];
+    if (Math.abs(d) > 1e-3) {
+      tg[i] += d * k;
+      mv = true;
+    }
+  }
+  if (mv) dirty = true;
+  if (dirty) {
+    dirty = false;
+    draw();
+  }
+  raf = requestAnimationFrame(loop);
+}
+function inPoly(x, y, P) {
+  let c = false;
+  for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
+    if (P[i][1] > y !== P[j][1] > y && x < ((P[j][0] - P[i][0]) * (y - P[i][1])) / (P[j][1] - P[i][1]) + P[i][0]) c = !c;
+  }
+  return c;
+}
+let dtags = [];
+function pickAt(x, y) {
+  for (const t of dtags) if (x >= t[0] && x <= t[0] + t[2] && y >= t[1] && y <= t[1] + t[3]) return { k: 'door', id: String(t[4]) };
+  for (const o of tags) {
+    const t = o._tag;
+    if (t && x >= t[0] && x <= t[0] + t[2] && y >= t[1] && y <= t[1] + t[3]) return { k: 'op', id: o.id };
+  }
+  for (let i = faces.length - 1; i >= 0; i--) {
+    if (faces[i].pick && inPoly(x, y, faces[i].P)) return faces[i].pick;
+  }
+  return null;
+}

@@ -1,0 +1,208 @@
+/* ui/late-selection: Operative selection after the drop zones; faction rules pop-up, datacards */
+/* ===== Operatives after drop zones (Approved Ops / Core Book order): in player vs player the game starts with the battle setup; operatives, equipment and Tac Op are selected afterwards, in secret ===== */
+const lateSel = () => ML(S.cfg.mode) === 'pvp' && !nem();
+const dzOn = () => !pve() && !nem();
+function dzFl() {
+  const G = g();
+  return !!(G && dzOn() && G.dzo === 1);
+}
+function dzLeg(dz) {
+  const G = g();
+  if (G && dzOn() && G.dzo != null)
+    return ' · ' + SSL.legR + ': ' + pname(0) + ' · ' + SSL.legB + ': ' + pname(1) + ' · ' + SSL.dzOr + ': ' + pname(G.dzo);
+  if (dzOn()) return ' · ' + SSL.dzTbd;
+  return ' · ' + SSL.legR + ': ' + pname(dz.sw ? 1 : 0) + ' · ' + SSL.legG + ': ' + pname(dz.sw ? 0 : 1);
+}
+function ssLoad() {
+  if (!lateSel()) return;
+  const old = S.g,
+    h = S.hist,
+    v = S.view;
+  startGame();
+  const n = S.g;
+  old.ops = n.ops;
+  old.eq = n.eq;
+  old.start = n.start;
+  S.g = old;
+  S.hist = h;
+  S.view = v;
+  log(SSL.logRev);
+  if (ssSecret()) setTimeout(() => toast(SSL.revealed), 60);
+}
+function ssSelAdv() {
+  const P = PK();
+  for (const s of [0, 1]) {
+    const p = S.cfg.p[s];
+    if (!p.roster.length) return SSL.needOps(pname(s));
+    {
+      const n = eqCount(p.equip || {});
+      if (n > 4) return SSL.eqMax(pname(s), n);
+    }
+    if (P.tac && !tacName(s)) return SSL.needTac(pname(s));
+    if (ssSecret() && !ssOk(s)) return SSL.confirm(pname(s), s + 2);
+  }
+  return '';
+}
+function ssStepApply() {
+  const G = g(),
+    el = $('step');
+  if (!G || !el) return;
+  const nav = el.querySelector('.nav');
+  if (!nav) return;
+  let h = '';
+  if (G.step === 'pre-setup' && dzOn() && G.setupWin != null) {
+    const w = G.setupWin,
+      o = G.dzo;
+    h = `<div class="box"><h3>${SSL.dzT}</h3><p class="sm">${SSL.dzP(esc(pname(w)), esc(pname(1 - w)))}</p><div class="seg">${[
+      ['o', SSL.dzO],
+      ['g', SSL.dzG],
+    ]
+      .map(
+        ([k, l]) =>
+          `<button type="button" data-a="ss-dz" data-v="${k}" class="${o != null && (k === 'o') === (o === w) ? 'on' : ''}">${l}</button>`,
+      )
+      .join(
+        '',
+      )}</div>${o != null ? `<p class="sm" style="margin-top:6px">${SSL.dzRes(esc(pname(o)), esc(pname(1 - o)))}</p>` : ''}<p class="hint">${SSL.dzH}</p></div>`;
+  }
+  if (G.step === 'pre-select' && lateSel()) {
+    const sec = ssSecret();
+    h = `<div class="box"><h3>${SSL.selT}</h3><p class="sm">${sec ? SSL.selS : SSL.selO}</p>${[0, 1]
+      .map(s => {
+        const p = S.cfg.p[s],
+          n = p.roster.length;
+        const st = sec ? (ssOk(s) ? SSL.stOk : SSL.stOpen) : n ? SSL.nOps(n) : SSL.stOpen;
+        return `<div class="row" style="margin:6px 0"><b style="color:${col(s)};min-width:110px">${esc(pname(s))}</b><span class="chip">${st}</span><button type="button" data-a="ss-go" data-v="${s}">${sec ? '🔒 ' + SSL.selBtn : SSL.selEd}</button></div>`;
+      })
+      .join('')}</div>`;
+  }
+  if (h) nav.insertAdjacentHTML('beforebegin', h);
+}
+document.addEventListener(
+  'click',
+  e => {
+    const t = e.target.closest && e.target.closest('[data-a]');
+    if (!t) return;
+    const a = t.dataset.a,
+      G = g();
+    if (a === 'setupwin' && G) delete G.dzo;
+    if (a === 'ss-dz' && G) {
+      e.stopPropagation();
+      push();
+      const w = G.setupWin;
+      G.dzo = t.dataset.v === 'o' ? w : 1 - w;
+      log(SSL.dzLog(pname(w), t.dataset.v === 'o' ? SSL.dzO : SSL.dzG));
+      render();
+    }
+    if (a === 'ss-go') {
+      e.stopPropagation();
+      S.view = 'setup';
+      S.stab = 'p' + t.dataset.v;
+      SS_OPEN = null;
+      tutS().on = false;
+      toTop();
+      render();
+    }
+  },
+  true,
+);
+/* ===== In-game reference: faction rules pop-up, datacards with abilities, ploys used this Turning Point ===== */
+function ssInfo(k) {
+  const a = String(k).split('|');
+  const ty = a[0];
+  if (ty === 'xdc' || ty === 'xab') {
+    const G = g();
+    if (!G) return null;
+    const s = +a[1],
+      o = (G.ops[s] || []).find(x => String(x.id) === a[2]);
+    if (!o) return null;
+    const t = tplOf(s, o);
+    if (ty === 'xab') {
+      const ab = t && t.ab && t.ab[+a[3]];
+      if (!ab) return null;
+      return {
+        t: ab[0],
+        s: esc(o.name) + ' · ' + SSL.abil,
+        h: `<p>${esc(ab[1])}</p><p><button type="button" data-a="info" data-k="xdc|${s}|${esc(o.id)}">📇 ${SSL.dcFull}</button></p>`,
+      };
+    }
+    const ab = (t && t.ab) || [];
+    const h = t
+      ? `<p class="sm">APL ${t.apl} · ${SSL.mv} ${t.mv}" · ${SSL.sv} ${t.sv}+ · ${t.w} W</p>${t.wp && t.wp.length ? wpTable(t) : ''}${t.opt ? `<p class="hint">${esc(t.opt)}</p>` : ''}<h3 style="font-size:20px;margin-top:10px">${SSL.abil}</h3>${ab.length ? `<ul class="rl">${ab.map(x => `<li><b>${esc(x[0])}:</b> ${esc(x[1])}</li>`).join('')}</ul>` : `<p class="sm mut">${SSL.noAb}</p>`}<p class="hint">${abOn() ? SSL.abOnT : SSL.abOffT}</p>`
+      : `<p class="sm">APL ${o.apl} · ${o.mw} W</p><p class="hint">${SSL.noTpl}</p>`;
+    return { t: o.name, s: esc(tname(s)) + ' · ' + SSL.dc + ' · ' + o.w + '/' + o.mw + ' W', h };
+  }
+  if (ty === 'xfr') {
+    const s = +a[1],
+      p = S.cfg.p[s];
+    if (!p) return null;
+    const t = TD[p.team];
+    let h = '';
+    if (t && t.fac && t.fac.length)
+      h += `<ul class="rl">${t.fac.map(f => `<li><b>${esc(f[0])}:</b> ${esc(f[1])}${f[0] === 'Chapter Tactics' ? esc(frCtTxt(s)) + ctDet(ctAct(s)) : ''}</li>`).join('')}</ul>`;
+    else h += `<p class="sm mut">${SSL.noFac}</p>`;
+    const pl = p.ploys || [];
+    [
+      ['S', SSL.sPl],
+      ['F', SSL.fPl],
+    ].forEach(([ty2, lab]) => {
+      const l = pl.filter(x => x.t === ty2 && x.n);
+      if (!l.length) return;
+      h += `<h3 style="font-size:20px;margin-top:10px">${lab}</h3><ul class="rl">${l
+        .map(x => {
+          const X = plx(s, x.n);
+          return `<li><b>${esc(x.n)}</b> (${esc(x.c)}CP)${X ? ` <button type="button" class="ib" data-a="info" data-k="p|${s}|${esc(x.n)}" aria-label="${esc(x.n)}">i</button>` : ''}${!X && x.d ? ': ' + esc(x.d) : ''}</li>`;
+        })
+        .join('')}</ul>`;
+    });
+    h += `<p class="hint">${frOn() ? SSL.frOnT : SSL.frOffT}</p><p class="sm">${GWPDF[p.team] ? xlnk(GWPDF[p.team], SSL.pdf) + ' · ' : ''}${p.team && p.team !== 'custom' && TEAM[p.team] ? lnk('kill-teams/' + p.team, SSL.wah) : ''}</p>`;
+    return { t: SSL.frT + ': ' + tname(s), s: esc(pname(s)), h };
+  }
+  return null;
+}
+function ssDcRow(s, o, t) {
+  if (!t) return '';
+  return `<div class="ssdc"><button type="button" class="tk" data-a="info" data-k="xdc|${s}|${esc(o.id)}">📇 ${SSL.dc}</button>${(t.ab || []).map((x, i) => `<button type="button" class="tk" data-a="info" data-k="xab|${s}|${esc(o.id)}|${i}">${esc(x[0])}</button>`).join('')}</div>`;
+}
+function ssScoreApply() {
+  const G = g(),
+    el = $('score');
+  if (!G || !el || el.hidden) return;
+  const pls = el.querySelectorAll('.pl');
+  [0, 1].forEach(s => {
+    const box = pls[s];
+    if (!box || (s === 1 && pve())) return;
+    const p = S.cfg.p[s];
+    if (!p) return;
+    const u = (G.used && G.used[s]) || {};
+    const names = Object.keys(u)
+      .filter(id => id !== 'cr' && u[id])
+      .map(id => (p.ploys.find(x => String(x.id) === id) || {}).n)
+      .filter(Boolean);
+    let h = '';
+    if (p.team) h += `<button type="button" class="tk" data-a="info" data-k="xfr|${s}">📜 ${SSL.frBtn}</button>`;
+    if (names.length)
+      h +=
+        `<span class="sm mut">${SSL.active}:</span>` +
+        names
+          .map(n =>
+            plx(s, n)
+              ? `<button type="button" class="tk on" data-a="info" data-k="p|${s}|${esc(n)}">${esc(n)}</button>`
+              : `<span class="chip">${esc(n)}</span>`,
+          )
+          .join('');
+    if (h) box.insertAdjacentHTML('beforeend', `<div class="ssx">${h}</div>`);
+  });
+}
+function ssActApply() {
+  const G = g(),
+    el = $('step');
+  if (!G || !el || G.step !== 'fire' || !G.act || G.act.s > 1) return;
+  const o = (G.ops[G.act.s] || []).find(x => x.id == G.act.id);
+  if (!o) return;
+  const t = tplOf(G.act.s, o);
+  if (!t) return;
+  const nav = el.querySelector('.nav');
+  if (nav)
+    nav.insertAdjacentHTML('beforebegin', `<div class="box"><h3 style="font-size:18px">${esc(o.name)}</h3>${ssDcRow(G.act.s, o, t)}</div>`);
+}
