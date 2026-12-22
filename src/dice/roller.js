@@ -422,7 +422,7 @@ function renderDice() {
     .filter(Boolean)
     .map(x => `<span class="chip${x.startsWith('⚠') ? ' warn' : ''}">${esc(x)}</span>`)
     .join('')}</div>`;
-  h += `<div class="row" style="margin:10px 0"><button class="pri big" data-a="d-roll">🎲 Roll</button>${d.res ? '<button data-a="d-clear">Reset</button>' : ''}</div>`;
+  h += `<div class="row" style="margin:10px 0"><button class="pri big" data-a="d-roll">🎲 Roll</button>${d.res ? '<button class="big" data-a="d-clear">Reset</button>' : ''}</div>`;
   if (d.res) h += shoot ? shotRes() : fightRes();
   h += abPendHtml();
   h += `<div class="row" style="margin-top:12px"><span class="sm mut">Quick roll:</span>${['D3', '2D3', 'D6', '2D6', 'D3+3'].map(x => rollBtn(x)).join('')}${d.q ? `<b class="sm">${esc(d.q)}</b>` : ''}</div>`;

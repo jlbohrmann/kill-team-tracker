@@ -1,0 +1,222 @@
+#!/usr/bin/env node
+/* Layout check of every screen: setup, all steps of all modes, every operative's activation, dice, side panels, pop-ups, tutorial, example missions,
+   on several screen sizes. Teams, modes, packs, missions, NPOs and examples come from the app's own lists, so new ones are checked by themselves.
+   node tools/test-ui.cjs                 one OK line, or the list of faults (exit code 1)
+     --hints                              also list what is not wrong but could be leaner: duplicates, small targets, long or full screens
+     --only TEXT                          only screens whose name matches TEXT (regular expression), e.g. --only "pvp fire"
+     --size phone|small|land|tablet|pc    one screen size; --size all for all five (default: phone and pc)
+     --shots DIR                          a picture of each fault (first place it was found), fault outlined
+     --screens DIR                        a picture of every screen (use with --only and --size)
+     --json FILE                          everything found, for a report
+     --file F                             page under test, default source/artifact.html
+   Fault = page scrolls sideways, text cut off, text outside its box, text or controls on top of each other, fields of one row not in line,
+   unreadable contrast, "undefined"/"NaN" on the screen. Accepted exceptions: KNOWN below, each with its reason. */
+const { chromium } = require('playwright');
+const path = require('path'), fs = require('fs'), os = require('os');
+const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i < 0 ? d : process.argv[i + 1]; };
+const has = n => process.argv.includes('--' + n);
+const FILE = path.resolve(arg('file', path.join(__dirname, '..', 'source', 'artifact.html'))), ONLY = arg('only', ''), SHOTS = arg('shots'), SCREENS = arg('screens');
+const SIZES = { phone: [390, 844], small: [360, 640], land: [844, 390], tablet: [820, 1180], pc: [1366, 850] };
+const skip = nm => ONLY && !new RegExp(ONLY).test(nm);
+const USE = arg('size') === 'all' ? Object.keys(SIZES) : (arg('size') || 'phone,pc').split(',');
+/* accepted exceptions: [kind, text in "where", reason] */
+const KNOWN = [];
+const HOOK = 'function save() {', page0 = fs.readFileSync(FILE, 'utf8');
+if (page0.split(HOOK).length !== 2) throw Error('hook place not found');
+const TMP = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'ktui-')), 'page.html');
+fs.writeFileSync(TMP, page0.replace(HOOK, () => 'window.__ev = s => eval(s);\n' + HOOK));
+
+/* ---------- runs in the page: checks what is visible now ---------- */
+function lib() {
+  const cs = e => getComputedStyle(e), R = e => e.getBoundingClientRect();
+  const name = e => (e.id ? '#' + e.id : e.tagName.toLowerCase() + [...e.classList].filter(c => !/^(on|sel|x|done|u|pri)$/.test(c)).slice(0, 2).map(c => '.' + c).join('') + (e.dataset.a ? `[${e.dataset.a}]` : ''));
+  const where = e => { const l = []; for (let x = e; x && x !== document.body && l.length < 4; x = x.parentElement) { l.unshift(name(x)); if (x.id) break; } const top = e.closest('#step,#setup,#tut,#score,#top,#side,#info,#kx,#ban'); return (top && !l[0].startsWith('#') ? '#' + top.id + ' … ' : '') + l.join(' > '); };
+  const CTRL = 'button,select,input,textarea,summary';
+  const isCtl = e => e.matches(CTRL) && !e.matches('.ib');
+  const boxed = e => { const s = cs(e); return (parseFloat(s.borderLeftWidth) && parseFloat(s.borderRightWidth) && s.borderLeftColor !== 'rgba(0, 0, 0, 0)') || (s.backgroundColor !== 'rgba(0, 0, 0, 0)' && s.display !== 'inline'); };
+  const rgb = c => { const m = c.match(/[\d.]+/g).map(Number); if (/^color\(srgb/.test(c)) return [m[0] * 255, m[1] * 255, m[2] * 255, m[3] ?? 1]; return [m[0], m[1], m[2], m[3] ?? 1]; };
+  const lum = c => { const f = c.slice(0, 3).map(v => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2]; };
+  const over = (a, b) => [0, 1, 2].map(i => a[i] * a[3] + b[i] * (1 - a[3])).concat(1);
+  window.__check = (root, full) => {
+    const out = [], add = (k, e, t) => { const r = R(e); if (!out.some(o => o.k === k && o.e === e)) out.push({ k, w: where(e), t: String(t || e.textContent || e.value || '').replace(/\s+/g, ' ').trim().slice(0, 90), e, b: [r.left + scrollX, r.top + scrollY, r.width, r.height] }); };
+    const vis = e => { const r = R(e); return r.width > 0 && r.height > 0 && e.checkVisibility({ visibilityProperty: true }); }; /* also false inside closed <details> */
+    if (document.documentElement.scrollWidth > innerWidth + 1) { const e = [...root.querySelectorAll('*')].filter(vis).sort((a, b) => R(b).right - R(a).right)[0]; add('page scrolls sideways', e || root); }
+    const all = [...root.querySelectorAll('*')].filter(e => !e.closest('svg,canvas,script,style,option') && vis(e));
+    const cl = new Map();
+    const clips = e => { if (!e || e === root.parentElement) return []; if (cl.has(e)) return cl.get(e); const s = cs(e), l = clips(e.parentElement).slice(); if (s.overflowX !== 'visible' || s.overflowY !== 'visible') l.push([e, s]); cl.set(e, l); return l; };
+    /* texts, one entry per line */
+    const T = [];
+    for (const e of all) {
+      if (e.tagName === 'SELECT' || e.tagName === 'INPUT') continue;
+      for (const n of e.childNodes) {
+        if (n.nodeType !== 3 || !n.data.trim()) continue;
+        if (/\bundefined\b|\bNaN\b|\[object |\bnull\b/.test(n.data)) add('broken text', e, n.data);
+        const r = document.createRange(); r.selectNodeContents(n);
+        for (const q of r.getClientRects()) if (q.width > 1 && q.height > 1) T.push({ e, n, l: q.left, r: q.right, t: q.top, b: q.bottom, fs: parseFloat(cs(e).fontSize) });
+      }
+    }
+    for (const x of T) {
+      let hidden = false;
+      /* from the inside out: what a scroll area hides is not cut off further out */
+      for (const [c, s] of clips(x.e).slice().reverse()) {
+        const q = R(c), L = q.left + c.clientLeft, W = L + c.clientWidth, Y = q.top + c.clientTop, H = Y + c.clientHeight, sx = /auto|scroll/.test(s.overflowX), sy = /auto|scroll/.test(s.overflowY), cx = s.overflowX !== 'visible', cy = s.overflowY !== 'visible';
+        if (cx && !sx && (x.r > W + 1.5 || x.l < L - 1.5)) add(s.textOverflow === 'ellipsis' ? 'text shortened with …' : 'text cut off', c, c.textContent);
+        if (cy && !sy && (x.b - x.fs * 0.2 > H + 1 || x.t + x.fs * 0.2 < Y - 1)) add('text cut off', c, c.textContent);
+        if (cx) { x.l = Math.max(x.l, L); x.r = Math.min(x.r, W); }
+        if (cy) { x.t = Math.max(x.t, Y); x.b = Math.min(x.b, H); }
+        if (x.r - x.l < 2 || x.b - x.t < 2) { hidden = true; break; }
+      }
+      x.hid = hidden;
+      if (hidden) continue;
+      let b = x.e; while (b && b !== root && !boxed(b)) b = b.parentElement;
+      if (b && boxed(b) && !/auto|scroll/.test(cs(b).overflowX)) { const q = R(b); if (x.r > q.right + 1 || x.l < q.left - 1 || (x.b - x.fs * 0.25 > q.bottom + 1 && cs(b).display !== 'inline')) add('text outside its box', b, x.n.data); }
+      if (x.fs < 12) add('~small text (under 12 px)', x.e, x.fs + 'px ' + x.n.data);
+    }
+    const cv = (window.__cv = window.__cv || document.createElement('canvas').getContext('2d'));
+    for (const e of all) if (e.matches('input:not([type]),input[type=text],input[type=number]')) { if (e.value && e.scrollWidth > e.clientWidth + 1) add('text cut off in a field', e, e.value); }
+      else if (e.tagName === 'SELECT' && e.selectedOptions[0]) { const s = cs(e); cv.font = s.fontWeight + ' ' + s.fontSize + ' ' + s.fontFamily; const w = cv.measureText(e.selectedOptions[0].text).width; if (w > e.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight) - 14) add('~choice cut off in a closed list', e, e.selectedOptions[0].text); }
+    /* text on text, text under a control, control on control */
+    const V = T.filter(x => !x.hid && !x.e.closest('.hp,[hidden]')), C = all.filter(e => isCtl(e) && cs(e).opacity !== '0' && !clips(e.parentElement).some(([c, s]) => /auto|scroll/.test(s.overflow) && (R(e).left >= R(c).right - 2 || R(e).top >= R(c).bottom - 2 || R(e).bottom <= R(c).top + 2)));
+    const sticky = e => { for (let x = e; x && x !== root; x = x.parentElement) if (/sticky|fixed/.test(cs(x).position)) return x; return null; };
+    const S = [...V].sort((a, b) => a.t - b.t);
+    S.forEach((a, i) => { for (let j = i + 1; j < S.length && S[j].t < a.b; j++) { const b = S[j]; if (a.e === b.e || a.e.contains(b.e) && cs(b.e).display === 'inline' || b.e.contains(a.e) && cs(a.e).display === 'inline') continue; const w = Math.min(a.r, b.r) - Math.max(a.l, b.l), h = Math.min(a.b, b.b) - Math.max(a.t, b.t); if (w > 2 && h > Math.min(a.b - a.t, b.b - b.t) * 0.45 && sticky(a.e) === sticky(b.e)) add('text on top of text', b.e, a.n.data.trim().slice(0, 40) + ' / ' + b.n.data.trim().slice(0, 40)); } });
+    const CR = C.concat(all.filter(e => e.matches('.ib'))).map(e => ({ e, r: R(e) })).sort((a, b) => a.r.top - b.r.top);
+    CR.forEach((a, i) => { for (let j = i + 1; j < CR.length && CR[j].r.top < a.r.bottom - 2; j++) { const b = CR[j]; if (a.e.contains(b.e) || b.e.contains(a.e)) continue; const w = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left); if (w > 2 && Math.min(a.r.bottom, b.r.bottom) - b.r.top > 2 && sticky(a.e) === sticky(b.e)) { const small = a.e.matches('.ib') ? a : b.e.matches('.ib') ? b : null, big = small === a ? b : a; if (!small) add('controls on top of each other', b.e, a.e.textContent + ' / ' + b.e.textContent); else if (V.some(x => big.e.contains(x.e) && x.r > small.r.left + 1 && x.l < small.r.right - 1 && x.b - 4 > small.r.top && x.t + 4 < small.r.bottom)) add('text on top of text', small.e, 'info button over: ' + big.e.textContent); } } });
+    for (const x of V) for (const c of CR) { if (c.r.top > x.b || c.r.bottom < x.t || c.e.contains(x.e)) continue; if (Math.min(x.r, c.r.right) - Math.max(x.l, c.r.left) > 2 && Math.min(x.b, c.r.bottom) - Math.max(x.t, c.r.top) > (x.b - x.t) * 0.45 && sticky(x.e) === sticky(c.e) && !c.e.closest('.pw')) add('text under a control', c.e, x.n.data); }
+    /* rows: controls next to each other share a line and a height; fields of one row start on one line; boxes of one column share their edges */
+    for (const p of all) {
+      const d = cs(p).display; if (!/flex|grid/.test(d) || p.matches(CTRL)) continue;
+      const k = [...p.children].filter(e => vis(e) && !/absolute|fixed/.test(cs(e).position)).map(e => ({ e, r: R(e) })); if (k.length < 2) continue;
+      for (let i = 0; i < k.length - 1; i++) {
+        const a = k[i], b = k[i + 1], v = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
+        if (v > Math.min(a.r.height, b.r.height) * 0.5 && (b.r.left >= a.r.right - 2)) {
+          const near = (x, y, m = 2) => Math.abs(x - y) <= m;
+          const base = near(a.r.top, b.r.top) || near(a.r.bottom, b.r.bottom) || near(a.r.top + a.r.bottom, b.r.top + b.r.bottom, 4);
+          if (!base && !/span|\/ \d/.test(cs(a.e).gridRow + cs(b.e).gridRow) && !/baseline/.test(cs(p).alignItems)) add('row not in line', p, (a.e.textContent || a.e.value).trim().slice(0, 40) + ' | ' + (b.e.textContent || b.e.value).trim().slice(0, 40));
+          if (isCtl(a.e) && isCtl(b.e) && a.e.tagName === b.e.tagName && !a.e.matches('[type=checkbox]') && Math.abs(a.r.height - b.r.height) > 2) add('buttons of different height in one row', p, a.e.textContent.trim().slice(0, 40) + ' | ' + b.e.textContent.trim().slice(0, 40));
+          const f = e => { const l = [...e.querySelectorAll('select,input:not([type=checkbox])')].filter(vis); return a.e.tagName === b.e.tagName && l.length === 1 ? R(l[0]).top : null; };
+          const x = f(a.e), y = f(b.e); if (x != null && y != null && Math.abs(x - y) > 2) add('fields of one row not in line', p, a.e.textContent.trim().slice(0, 30) + ' | ' + b.e.textContent.trim().slice(0, 30));
+        } else if (b.r.top >= a.r.bottom - 2 && boxed(a.e) && boxed(b.e)) { const q = Math.abs(a.r.left - b.r.left); if (q > 1 && q < 8) add('left edges almost in line', b.e, q.toFixed(1) + ' px: ' + b.e.textContent.trim().slice(0, 50)); }
+      }
+    }
+    /* contrast */
+    const seen = new Set();
+    for (const x of V) { if (seen.has(x.e)) continue; seen.add(x.e); if (x.e.closest('canvas,.legend,.hp') || x.e.closest(':disabled')) continue; let bg = [0, 0, 0, 0], st = [], op = 1; for (let e = x.e; e; e = e.parentElement) { const s = cs(e); op *= +s.opacity; const c = rgb(s.backgroundColor); if (c[3]) st.push(c); if (c[3] === 1) break; if (s.backgroundImage !== 'none') { st = null; break; } } if (!st) continue; bg = [26, 28, 25, 1]; st.reverse().forEach(c => (bg = over(c, bg))); const fgc = rgb(cs(x.e).color); fgc[3] *= op; const a = lum(over(fgc, bg)), b = lum(bg), q = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05), big = x.fs >= 24 || (x.fs >= 18.6 && +cs(x.e).fontWeight >= 700); if (q < (big ? 2 : 3)) add('unreadable contrast', x.e, q.toFixed(1) + ':1 ' + x.n.data); else if (q < (big ? 3 : 4.5)) add('~weak contrast', x.e, q.toFixed(1) + ':1 ' + x.n.data); }
+    /* hints: duplicates, targets, sideways scrolling, empty boxes */
+    for (const e of all) { const s = cs(e); if (/auto|scroll/.test(s.overflowX) && e.scrollWidth > e.clientWidth + 2 && !e.matches('pre,input,select')) add('~hidden sideways', e, [...e.children].filter(c => R(c).right > R(e).right + 2).map(c => c.textContent.trim()).join(', ')); }
+    if (innerWidth < 900) for (const e of C) { const r = R(e); if (!e.matches('[type=checkbox]') && (r.height < 30 || r.width < 30)) add('~small target (under 30 px)', e, Math.round(r.width) + '×' + Math.round(r.height) + ' ' + (e.textContent || e.getAttribute('aria-label') || '')); }
+    for (const sec of [...document.querySelectorAll('#step,#setup,#side,#kx-side,#info,#score')].filter(e => root.contains(e) && vis(e))) {
+      const by = {}; for (const e of sec.querySelectorAll('button[data-a],select[data-f],input[data-f],select[data-g]')) if (vis(e)) { const k = JSON.stringify(e.dataset); (by[k] = by[k] || []).push(e); }
+      for (const [k, l] of Object.entries(by)) if (l.length > 1 && !/"a":"(vp|w)"/.test(k)) add('~same control twice on one screen', l[1], l.length + '× ' + (l[0].textContent || l[0].getAttribute('aria-label')).trim().slice(0, 40) + ' ' + k.slice(0, 60));
+      const tx = {}; for (const e of sec.querySelectorAll('p,li,h3,h2,dd')) if (vis(e)) { const k = e.textContent.replace(/\s+/g, ' ').trim(); if (k.length > 24) (tx[k] = tx[k] || []).push(e); }
+      for (const [k, l] of Object.entries(tx)) if (l.length > 1 && !l[0].contains(l[1])) add('~same text twice on one screen', l[1], l.length + '× ' + k);
+    }
+    for (const e of all) if (e.matches('.box,.pbox,table,ul,ol') && !e.textContent.trim() && !e.querySelector('canvas,input,select')) add('empty box', e, e.outerHTML.slice(0, 80));
+    const o = document.querySelector('.uichk-first'); if (o) o.classList.remove('uichk-first');
+    const mt = root.querySelector('#step,#setup,#tut'), main = [...document.querySelectorAll('#step,#setup,#tut')].find(vis);
+    return { f: out.map(({ e, ...o }) => o), m: main && root === document.body ? { h: +(R(main).height / innerHeight).toFixed(1), c: [...main.querySelectorAll('button,select,input')].filter(vis).length, w: main.innerText.split(/\s+/).length } : null };
+  };
+}
+
+/* ---------- runs in the page: makes the screens of one mode, in turn ---------- */
+function screens(mode, variant) {
+  const ev = window.__ev, $ = s => document.querySelector(s), J = x => JSON.parse(JSON.stringify(x));
+  const all = ev('({ TD, NPOC, MISSIONS, NMIS, NPOD, NALG, PACKLIST, PACKS, NWP, NTR })'), teams = Object.keys(all.TD), S = ev('S');
+  const pair = i => [teams[(2 * i) % teams.length], teams[(2 * i + 1) % teams.length]];
+  const pl = (t, i) => { const d = all.TD[t]; return { name: ['Alexander', 'Maximilian'][i], team: t, custom: '', tacArch: '', tac: '', tacCustom: '', equip: { ammo: 1, mines: 1, smoke: 1, ['f:' + ((d.eq || [])[0] || ['x'])[0]]: 1 }, ploys: [], roster: d.ops.map((o, k) => ({ id: 'r' + i + k, name: o.n, w: o.w, apl: o.apl, tpl: o.k })) }; };
+  const nem = i => ({ on: true, pre: '', name: 'Redemptor Dreadnought', nick: 'Ironclad', alg: 'IMPERIUM', sz: 'L', beh: 'nG', wp: [all.NWP[0][0], all.NWP[1][0]], mod: {}, tr: [all.NTR[0][0]] });
+  const L = [], add = (n, f, o) => L.push([n, f, o || {}]);
+  const base = x => { ev('hideInfo')(); Object.assign(S, { view: 'setup', stab: 'gen', tab: 'rules', g: null, hist: [], redo: [], dice: null, tut: { on: false, i: 0, ex: false } }); const p = pair(variant); S.cfg = Object.assign(S.cfg, { mode, pack: all.PACKLIST[variant % all.PACKLIST.length], kz: 'volkus', layout: '', crit: 'Secure', mission: Object.keys(all.MISSIONS)[variant % Object.keys(all.MISSIONS).length], fr: true, abl: true, secret: false, ok: [true, true], nst: [1, 2], nv: 'strat', nm: 'jo1', amb1: 12, nalg: 'IMPERIUM', p: p.map(pl), npo: Object.keys(all.NPOC).map((c, i) => ({ id: 'n' + i, card: c, name: all.NPOC[c][0] })), nem: /^n/.test(mode) ? [nem(0), nem(1)] : [null, null], nnpo: Object.keys(all.NPOD).filter(k => all.NPOD[k][0] === 'IMPERIUM').map((k, i) => ({ k, id: 'q' + i })), ...x }); [0, 1].forEach(i => { const t = Object.values(all.PACKS.ao26.tac || {}).flat()[i]; S.cfg.p[i].tac = t ? t[0] : ''; }); ev('[0, 1].forEach(ploySync)'); };
+  const render = () => ev('render()');
+  const tabs = (pre, t, prep) => t.forEach(k => add(`${pre} ${k}`, () => { prep(); S.tab = k; render(); }, { side: 1 }));
+  /* setup */
+  const setup = x => { base(x); render(); };
+  if (!variant) add(`${mode} setup empty`, () => { base({ npo: [], nnpo: [], crit: '' }); S.cfg.p = [0, 1].map(ev('defP')); S.stab = 'p0'; render(); });
+  ['gen', 'p0', 'p1'].forEach(t => add(`${mode} setup ${t}`, () => { setup(); S.stab = t; render(); }));
+  if (!variant) add(`${mode} setup team list open`, () => { setup(); S.stab = 'p0'; render(); document.querySelectorAll('#setup details').forEach(d => (d.open = true)); });
+  if (!variant) ['p0', 'p1'].forEach(t => add(`${mode} setup secret ${t}`, () => { setup({ secret: true, ok: [false, false] }); S.stab = t; render(); }));
+  if (!variant) tabs(`${mode} before the game, tab`, ['kz', 'ops', 'dice', 'vp', 'ploy', 'rules'], setup);
+  /* the game */
+  const game = (st, tp = 2, x) => { base(x); ev('startGame()'); const G = S.g; Object.assign(G, { setupWin: 0, init: 0, rollWin: 0, tp, dz: [0, 1] }); if (G.prim) G.prim = ['c', 'k']; ev('enter')(st); S.tab = 'rules'; if (st !== 'init') { G.init = 0; G.turn = 0; } render(); return G; };
+  const mis = mode === 'njo' ? Object.keys(all.NMIS).filter(k => ev('NJOM').includes(k)).map(nm => [nm, { nm }]) : mode === 'nvs' ? Object.keys(all.NMIS).filter(k => !ev('NJOM').includes(k)).map(nv => [nv, { nv }]) : mode === 'pve' ? Object.keys(all.MISSIONS).map(mission => [mission, { mission }]) : all.PACKLIST.map(pack => [pack, { pack }]);
+  if (!variant) for (const [mn, mx] of mis) for (const st of (() => { base(mx); return ev('ord()'); })()) { if (st === 'fire') continue; for (const tp of st.startsWith('pre') || st === 'end' ? [1] : st === 'gambit' ? [1, 2] : [2]) add(`${mode} ${mn} ${st}${tp > 1 ? ' TP ' + tp : ''}`, () => game(st, tp, mx)); }
+  if (!variant) for (const [mn, mx] of mis) add(`${mode} ${mn} fire pick`, () => game('fire', 2, mx));
+  const busy = G => { G.ops[0].forEach((o, i) => { o.tok = { poison: 1, blaze: 1 }; ev('apeAdd')(o, 'stun'); if (i % 2) o.w = Math.ceil(o.mw / 3); if (i % 3 === 0) o.order = 'E'; }); S.cfg.p.forEach((p, s) => p.ploys.forEach(x => { if (G.used[s]) G.used[s][x.id] = 1; })); if (G.eq) G.vp.c[0][0] = 2; };
+  add(`${mode} fire pick, all effects`, () => { busy(game('fire')); render(); });
+  add(`${mode} fire counteract`, () => { const G = game('fire'); G.ops[0].forEach(o => { o.st = 'X'; o.order = 'E'; }); render(); });
+  const click = (s, i = 0) => { const e = document.querySelectorAll(s)[i]; if (!e) throw Error('no ' + s); if (e.disabled) throw Error('disabled ' + s); e.click(); };
+  for (const s of [0, 1]) { base(); ev('startGame()'); J(S.g.ops[s]).forEach((o, i) => add(`${mode} fire act ${o.name}`, () => { const G = game('fire'); if (i % 2) busy(G); G.turn = s; G.act = null; if (s && (mode === 'njo' || mode === 'nvs')) G.cur = { w: 'main', c: 1, ty: 'npo', ap: false, obj: null, bid: 1, bw: null }; ev('startAct')(s, G.ops[s][i].id, false); render(); if (!G.act) return false; if (i % 2 === 0) { const b = [...document.querySelectorAll('#step [data-a=order][data-v=E]')][0]; if (b && !b.disabled) b.click(); } const act = document.querySelector('#step .acts [data-a=do]:not(:disabled)'); if (act && i % 3 === 0) act.click(); })); }
+  tabs(`${mode} game, tab`, ['kz', 'ops', 'vp', 'ploy', 'rules'], () => { busy(game('fire')); });
+  for (const s of [0, 1]) { base(); ev('startGame()'); J(S.g.ops[s]).forEach((o, i) => ['shoot', 'fight'].forEach(m => add(`${mode} dice ${m} ${o.name}`, () => { const G = game('fire'); if (i % 2) busy(G); S.tab = 'dice'; const d = ev('D()'); Object.assign(d, { mode: m, as: s, ds: 1 - s, aop: G.ops[s][i].id, dop: G.ops[1 - s][0].id }); render(); const sel = [...document.querySelectorAll('#p-dice .wpick button')][0]; if (sel) sel.click(); if (i % 2 === 0) { const b = $('#p-dice [data-a=d-roll]'); if (b && !b.disabled) b.click(); } }, { side: 1 }))); }
+  add(`${mode} with tips for beginners`, () => { game('gambit', 1); S.tut.ex = true; render(); });
+  /* pop-ups: every info button found on the screens above */
+  if (!variant || mode === 'pvp') add(`${mode} pop-ups`, () => { const G = game('fire'); busy(G); render(); }, { info: 1 });
+  if (!variant) { base(); const n = ev('tutList')(ev('tutMd()')).length; for (let i = 0; i < n; i++) add(`${mode} tutorial ${i + 1}`, () => { base(); S.tut = { on: true, i, ex: false }; render(); }); }
+  return L;
+}
+/* keywords are marked in the next frame: do it now instead of waiting */
+const nap = p => p.evaluate(() => window.__ev('kwRun()'));
+
+(async () => {
+  const br = await chromium.launch(), found = [], metr = [], errs = [], miss = [];
+  let n = 0;
+  const open = async size => {
+    const [width, height] = SIZES[size], ctx = await br.newContext({ viewport: { width, height }, hasTouch: width < 900, isMobile: width < 900 }), p = await ctx.newPage();
+    await p.route(/^https?:/, r => r.abort());
+    p.on('pageerror', e => errs.push(size + ': ' + e.message));
+    await p.addInitScript(() => { window.confirm = () => true; window.open = () => null; });
+    /* the maps are not checked here: leave out the drawing, it costs most of the time */
+    if (!SCREENS && !SHOTS) await p.addInitScript(() => { for (const k of ['fill', 'stroke', 'fillRect', 'strokeRect', 'clearRect', 'fillText', 'strokeText', 'drawImage', 'putImageData']) CanvasRenderingContext2D.prototype[k] = () => {}; });
+    await p.addInitScript(lib);
+    await p.goto('file://' + TMP);
+    await p.addStyleTag({ content: '*{animation:none!important;transition:none!important}' });
+    await p.evaluate(s => { window.__mk = eval('(' + s + ')'); }, String(screens));
+    return p;
+  };
+  const shot = async (p, f, b) => { if (b) await p.evaluate(b => { const d = document.createElement('div'); d.id = '__o'; d.style.cssText = `position:absolute;left:${b[0] - 3}px;top:${b[1] - 3}px;width:${b[2] + 6}px;height:${b[3] + 6}px;outline:3px solid #f0f;z-index:99999;pointer-events:none`; document.body.append(d); }, b); await p.screenshot({ path: f, fullPage: true }); if (b) await p.evaluate(() => document.getElementById('__o').remove()); };
+  const fn = s => s.replace(/[^\w.-]+/g, '_').slice(0, 90);
+  const seen = new Set();
+  const take = async (p, size, screen, r) => {
+    n++;
+    if (r.m) metr.push({ size, screen, ...r.m });
+    for (const f of r.f) {
+      const key = f.k + '|' + f.w; f.size = size; f.screen = screen; found.push(f);
+      if (SHOTS && !f.k.startsWith('~') && !seen.has(key) && seen.size < 80) { seen.add(key); await shot(p, path.join(SHOTS, fn(String(seen.size).padStart(2, '0') + ' ' + f.k + ' ' + size + ' ' + screen) + '.png'), f.b); }
+    }
+    if (SCREENS) await shot(p, path.join(SCREENS, fn(size + ' ' + screen) + '.png'));
+  };
+  const job = async (size, mode, variant) => {
+    const p = await open(size), L = await p.evaluate(([m, v]) => { window.__L = window.__mk(m, v); return window.__L.map(([n, , o]) => [n, o]); }, [mode, variant]);
+    for (let i = 0; i < L.length; i++) {
+      const [nm, o] = L[i]; if (skip(nm)) continue;
+      const w = await p.evaluate(i => { try { return window.__L[i][1]() === false ? 'skip' : ''; } catch (e) { return e.message; } }, i);
+      if (w === 'skip') continue; if (w) { miss.push(`${size} ${nm}: ${w}`); continue; }
+      await nap(p);
+      if (o.info) {
+        const ks = await p.evaluate(() => { const l = new Set(), ev = window.__ev, S = ev('S'), get = () => document.querySelectorAll('[data-a=info][data-k]').forEach(e => l.add(e.dataset.k)); for (const t of ['ops', 'dice', 'vp', 'ploy', 'rules', 'kz']) { S.tab = t; ev('render()'); get(); } S.view = 'setup'; for (const t of ['gen', 'p0', 'p1']) { S.stab = t; ev('render()'); get(); } return [...l]; });
+        for (const k of ks) { const bad = await p.evaluate(k => { try { window.__ev('showInfo')(k); return document.querySelector('#info').hidden; } catch (e) { return true; } }, k); if (bad) { miss.push('pop-up ' + k); continue; } await take(p, size, nm + ' ' + k, await p.evaluate(() => window.__check(document.querySelector('#info')))); }
+        await p.evaluate(() => window.__ev('hideInfo()')); continue;
+      }
+      await take(p, size, nm, await p.evaluate(() => window.__check(document.body)));
+    }
+    await p.context().close();
+  };
+  const example = async size => {
+    const p = await open(size), ids = await p.evaluate(() => { document.querySelector('[data-ex=open]').click(); return [...document.querySelectorAll('#kx-scn option')].map(o => o.value); });
+    for (const id of ids) { const c = await p.evaluate(id => { KTEX.open(0, id); return KTEX._KX.compile().length; }, id); for (let i = 0; i < c; i++) { const nm = `example ${id} ${i + 1}`; if (!skip(nm)) { await p.evaluate(([i, id]) => KTEX.open(i, id), [i, id]); await take(p, size, nm, await p.evaluate(() => window.__check(document.querySelector('#kx')))); } } }
+    await p.context().close();
+  };
+  const p0 = await open('pc'), M = await p0.evaluate(() => [Object.keys(window.__ev('MODES')), Math.ceil(Object.keys(window.__ev('TD')).length / 2)]); await p0.context().close();
+  const jobs = [];
+  for (const s of USE) { for (const m of M[0]) for (let v = 0; v < (/^pv|^njo/.test(m) || v === 0 ? M[1] : 1); v++) jobs.push(() => job(s, m, v)); jobs.push(() => example(s)); }
+  await Promise.all(Array.from({ length: Math.min(4, os.cpus().length) }, async () => { while (jobs.length) await jobs.shift()(); }));
+  await br.close();
+  const G = {}; for (const f of found) { const kn = KNOWN.find(([k, w]) => f.k.includes(k) && (f.w + ' ' + f.t).includes(w)); if (kn) continue; const k = f.k + '|' + f.w; (G[k] = G[k] || { ...f, n: 0, sizes: new Set() }).n++; G[k].sizes.add(f.size); }
+  const list = Object.values(G).sort((a, b) => a.k.localeCompare(b.k) || b.n - a.n), bad = list.filter(f => !f.k.startsWith('~')), hint = list.filter(f => f.k.startsWith('~'));
+  const line = f => `- ${f.k.replace('~', '')}: ${f.w}  "${f.t}"  [${f.n}× on ${[...f.sizes].join(', ')}; e.g. ${f.screen}]`;
+  if (arg('json')) fs.writeFileSync(arg('json'), JSON.stringify({ screens: n, faults: bad.map(f => ({ ...f, sizes: [...f.sizes] })), hints: hint.map(f => ({ ...f, sizes: [...f.sizes] })), metrics: metr, miss }, null, 1));
+  const e = [...new Set(errs)];
+  if (has('hints')) { console.log(`Hints (${hint.length}):\n` + hint.map(line).join('\n')); const ph = metr.filter(m => m.size === 'phone').sort((a, b) => b.h - a.h).slice(0, 12); console.log('Longest screens on a phone (screen heights, controls, words):\n' + ph.map(m => `- ${m.screen}: ${m.h}, ${m.c}, ${m.w}`).join('\n')); }
+  if (bad.length || e.length || miss.length || !n) { console.log(`FAILED ${bad.length} faults on ${n} screens\n` + bad.map(line).concat(e.map(x => '- page error: ' + x), miss.slice(0, 20).map(x => '- screen not reached: ' + x)).join('\n')); process.exit(1); }
+  console.log(`OK: ${n} screens in ${USE.length} sizes (${USE.join(', ')}) without layout faults, ${hint.length} hints (--hints)`);
+})().catch(e => { console.log('FAILED ' + e.message); process.exit(1); });

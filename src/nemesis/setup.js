@@ -15,7 +15,7 @@ function nemBox(s, npo) {
     `<select data-nf="${f}" data-s="${s}" ${dis ? 'disabled' : ''}>${opts.map(([k, n]) => `<option value="${k}" ${cur === k ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>`;
   const rsel = c.wp.filter(x => NWPI[x] && NWPI[x][2] === 'R' && x !== 'twinned'),
     msel = c.wp.filter(x => NWPI[x] && NWPI[x][2] === 'M' && x !== 'paired');
-  return `<h3>${npo ? 'NEMESIS-NPO' : 'Your Nemesis'}${ib('nr|nemesis', 'Explain Nemesis operatives')}</h3>
+  return `<h3>${npo ? 'NEMESIS NPO' : 'Your Nemesis'}${ib('nr|nemesis', 'Explain Nemesis operatives')}</h3>
  <div class="fg"><label class="f">Template${sel('pre', [['', 'Custom Nemesis']].concat(Object.entries(NPRE).map(([k, p]) => [k, p.name + ' ‘' + p.nick + '’'])), c.pre)}</label>
  <label class="f">Name<input data-nf="name" data-s="${s}" value="${esc(c.name)}" placeholder="e.g. Redemptor Dreadnought"></label><label class="f">Epithet<input data-nf="nick" data-s="${s}" value="${esc(c.nick)}" placeholder="optional"></label>
  <label class="f">Faction${sel(
@@ -176,7 +176,7 @@ function nSetupProblem() {
     if (nPts() > nBudget() + 1e-9) return 'Too many NPO points: ' + fpt(nPts()) + ' of ' + fpt(nBudget()) + '.';
     for (const s of [0, 1])
       if (nemOn(s)) {
-        const e = nemErr(nemGet(s), s ? 'NEMESIS-NPO' : 'Your Nemesis');
+        const e = nemErr(nemGet(s), s ? 'NEMESIS NPO' : 'Your Nemesis');
         if (e) return e;
       }
     return '';

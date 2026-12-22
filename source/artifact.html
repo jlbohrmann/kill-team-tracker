@@ -47,7 +47,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media(max-width:520px){#top .in{gap:8px;padding:8px 12px}#top button{padding:6px 9px}#top .in>*{order:3}#top .in>h1{order:0}#top #tps{order:1}#top #lang{order:2;margin-left:auto;min-height:34px;padding:2px 4px;font-size:14px}}
 @media(max-width:700px){#top{position:static}#top h1{font-size:22px}#tps i{width:20px}}
 #score{max-width:1400px;margin:auto;padding:14px 16px 0;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:stretch}
-.pl{background:var(--pan);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:10px;padding:10px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 16px;align-items:center}
+.pl{background:var(--pan);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:10px;padding:10px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 16px;align-items:center;align-content:start}
 .pl .nm{font-family:var(--hd);font-size:22px;font-weight:700;line-height:1.1}
 .pl .tm{font-size:14px;color:var(--mut);grid-column:1}
 .pl .nm{grid-column:1;grid-row:1}.pl .tm{grid-row:2}.pl .cpb{grid-column:1;grid-row:3}
@@ -85,7 +85,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .acts{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}
 .acts button{text-align:left;display:flex;justify-content:space-between;gap:8px}
 .acts button i{font-style:normal;color:var(--mut);font-size:14px}
-.acts button.done{background:#3a3f36;text-decoration:line-through}
+.acts button.done{background:#3a3f36}.acts button.done i{color:var(--ok)}
 .apbar{display:flex;gap:4px;margin:8px 0}
 .apbar span{flex:1;height:10px;border-radius:3px;background:var(--line)}
 .apbar span.u{background:var(--c,var(--red))}
@@ -96,10 +96,10 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .log{font-size:13px;color:var(--mut);max-height:160px;overflow:auto;margin:0;padding-left:18px}
 .wtag{font-size:12px;font-weight:600;border-radius:4px;padding:1px 6px;background:#5b2a24;color:#ffd7d2}
 #side{position:sticky;top:70px;max-height:calc(100vh - 80px);max-height:calc(100dvh - 80px);overflow:auto;overscroll-behavior:contain} @media(max-width:980px){#side{position:static;max-height:none;overflow:visible;overscroll-behavior:auto}}
-.tabs{display:flex;gap:4px;overflow-x:auto;margin-bottom:8px}
-.tabs button{flex:none;border-radius:8px 8px 0 0;border-bottom:0;background:transparent;font-family:var(--hd);font-size:18px;font-weight:600;padding:6px 14px}
-.tabs button.on{background:var(--pan);border-color:var(--line);color:var(--ink)}
-.panel{background:var(--pan);border:1px solid var(--line);border-radius:0 12px 12px 12px;padding:14px}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+.tabs button{flex:1 1 auto;background:transparent;font-family:var(--hd);font-size:17px;font-weight:600;padding:6px 8px;white-space:nowrap}
+.tabs button.on{background:#3b4036;border-color:var(--ink);color:var(--ink)}
+.panel{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:14px}
 #kzwrap{position:relative;border-radius:10px;overflow:hidden;background:radial-gradient(120% 90% at 50% 20%,#3a352b 0%,#161712 75%);touch-action:none}
 #kz{display:block;width:100%;height:420px;cursor:grab}
 #kz:active{cursor:grabbing}
@@ -115,7 +115,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .op{border:1px solid var(--line);border-left:4px solid var(--c);border-radius:8px;padding:8px 10px;margin-bottom:6px;background:#1d201b}
 .op.x{opacity:.65}.op.dead{opacity:.35}
 .op .h{display:flex;justify-content:space-between;gap:6px;align-items:baseline}
-.op .h b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.op .h b{font-weight:600;overflow-wrap:anywhere}
 .wb{height:8px;background:var(--line);border-radius:3px;margin:6px 0;overflow:hidden}
 .wb i{display:block;height:100%;background:var(--c)}
 .op .ctl{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
@@ -124,6 +124,8 @@ table.vp{width:100%;border-collapse:collapse;font-size:15px}
 table.vp th,table.vp td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:center}
 table.vp th:first-child,table.vp td:first-child{text-align:left}
 table.vp td button{min-height:30px;min-width:30px;padding:0 6px;font-size:13px}
+table.vp td:first-child{overflow-wrap:anywhere}
+@media(max-width:520px){table.vp{font-size:14px}table.vp th,table.vp td{padding:6px 2px}.vpe tr{display:grid;grid-template-columns:1fr 1fr 72px;align-items:center;border-bottom:1px solid var(--line)}.vpe th:first-child{display:none}.vpe td:first-child{grid-column:1/-1}table.vpe th,table.vpe td{border:0}table.dct{font-size:12.5px}}
 table.vp .tot{font-family:var(--hd);font-size:22px;font-weight:700}
 .rules h3{font-size:22px;margin:14px 0 4px}
 .rules p,.rules li{max-width:68ch}
@@ -133,11 +135,11 @@ table.vp .tot{font-family:var(--hd);font-size:22px;font-weight:700}
 .tlg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:6px}.tlr{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;text-align:left;width:100%}.tlx{font-size:14px;color:var(--mut);white-space:nowrap}.tlr.on{border-color:var(--ok);background:rgba(156,194,91,.14)}.tlr.on .tln{font-weight:600}
 .acts.opl{grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}.acts.opl .pm>button:first-child{flex-wrap:nowrap;align-items:center}
 .tdbadge{display:inline-block;background:rgba(156,194,91,.15);border:1px solid var(--npo);color:#cfe6a8;border-radius:8px;padding:4px 10px;font-size:14px;margin:4px 0}.tdbox{border:1px dashed var(--npo);border-radius:10px;padding:10px;margin:8px 0}.acts button.lead{border-color:var(--ink)}
-.tk{min-height:30px!important;padding:0 10px!important;font-size:13px!important;border-radius:99px}.tk.on{background:#5b2a24;border-color:#e0483e;color:#ffd7d2}
-table.wt{width:100%;border-collapse:collapse;margin:6px 0;font-size:13px}table.wt td{border-bottom:1px solid var(--line);padding:3px 4px}
+.tk{display:inline-flex;align-items:center;text-align:left;line-height:1.25;min-height:30px!important;padding:0 10px!important;font-size:13px!important;border-radius:99px}.tk.on{background:#5b2a24;border-color:#e0483e;color:#ffd7d2}
+table.wt{width:100%;border-collapse:collapse;margin:6px 0;font-size:13px}table.wt td{border-bottom:1px solid var(--line);padding:3px 4px}table.wt td:first-child,table.wt td:last-child{overflow-wrap:anywhere}
 .wpick{margin:8px 0}.wpick .acts{margin-top:4px}.wpick button.on{background:var(--ink);color:#1a1c19}.wpick button.on i{color:#1a1c19}
-.fg4{display:grid;grid-template-columns:minmax(0,2fr) repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
-@media(max-width:560px){.fg4{grid-template-columns:repeat(2,minmax(0,1fr))}.fg4 label:first-child{grid-column:1/-1}}
+.fg4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}.fg4 label:first-child{grid-column:1/-1}
+@media(max-width:560px){.fg4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .wr{display:flex;flex-wrap:wrap;gap:4px}.wr button{min-height:34px;padding:2px 10px;font-size:14px;border-radius:99px}.wr button.on{background:var(--ink);color:#1a1c19;font-weight:600}
 .rl{margin:6px 0;padding-left:18px}.ckl{display:inline-flex;gap:6px;align-items:center;font-size:14px}.ckl input[type=checkbox]{width:20px;height:20px;min-height:0}
 .pv{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chip.warn{border-color:var(--red);color:#ffb4ad}button.big{font-size:20px;padding:10px 22px}
@@ -189,7 +191,7 @@ button.ib::after{content:"";position:absolute;inset:-10px}
 button.ib:hover,button.ib:focus-visible{border-color:var(--ink);background:#2c3028}
 .pw{position:relative;display:block;min-width:0}.pw>button:first-child{width:100%;height:100%;padding-right:36px}.pw>.ib{position:absolute;right:8px;bottom:8px;margin:0}
 .pin,.selib{display:flex;gap:6px;align-items:center;min-width:0}.pin input,.selib select{flex:1;min-width:0}
-@media(max-width:640px){.ros .r.p{grid-template-columns:minmax(0,1fr) 64px 44px}.ros .r.p .pin{grid-column:1/-1}.ros .r.p+.r.p{margin-top:8px}}
+@media(max-width:640px){.ros .r{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px}.ros .r>input:first-child{grid-column:1/-1}.ros .r+.r{margin-top:8px}.ros .r.p{grid-template-columns:minmax(0,1fr) 44px 44px}}
 #info{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:16px}
 #info[hidden]{display:none}
 #info .ibk{position:absolute;inset:0;background:rgba(0,0,0,.62)}
@@ -222,7 +224,7 @@ button.fd-b.fd-hl{border-color:#e3b55b;box-shadow:inset 0 0 0 1px #e3b55b}
 .fd-ar{text-align:center;color:var(--mut);font-size:17px;line-height:1;margin:3px 0}
 .fd-loop{margin-top:8px;font-size:13px;color:#ffb4ab;text-align:center;border-top:1px dashed var(--line);padding-top:6px}
 .kw{color:#f0cf86;text-decoration:underline dotted 1.5px;text-underline-offset:3px;cursor:pointer;border-radius:3px}
-.ph .kw,h2 .kw,h3 .kw,h4 .kw,.chip .kw,#score .kw{color:inherit}
+.ph .kw,.fch .kw,.op .h .kw,h2 .kw,h3 .kw,h4 .kw,.chip .kw,#score .kw{color:inherit}
 .kw:hover,.kw:focus-visible{color:#ffe3a6;text-decoration-style:solid;outline:none;background:rgba(240,207,134,.12)}
 #info .iback{margin:0 0 8px;min-height:0;padding:4px 10px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:50;background:var(--ink);color:#1a1c19;padding:10px 16px;border-radius:10px;font-weight:600;max-width:calc(100% - 32px);box-shadow:0 8px 30px rgba(0,0,0,.5)}
@@ -249,7 +251,7 @@ button.fd-b.fd-hl{border-color:#e3b55b;box-shadow:inset 0 0 0 1px #e3b55b}
 .fc{border:1px solid var(--line);border-left:5px solid var(--c);border-radius:10px;padding:10px 12px;background:#1d201b;display:grid;gap:8px;align-content:start}.fc.x{opacity:.72}.fc.dead{opacity:.4}.opgrid .fc{margin-bottom:8px}
 .fch{display:flex;align-items:center;gap:8px}.fch b{font-family:var(--hd);font-size:21px;line-height:1.1;flex:1;overflow-wrap:anywhere}
 .fcs{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}.fcs .bad{color:#ffb4ab}
-.fca{display:flex;flex-wrap:wrap;gap:6px}.fca button{min-width:44px;padding:6px 10px}.fca .pri{flex:1 1 110px}
+.fca{display:flex;flex-wrap:wrap;gap:6px}.fca button{flex:1 1 auto;min-width:44px;padding:6px 8px}.fca [data-a=w]{flex:none}.fca .pri{flex:1 0 100%}
 .hp{position:relative;height:24px;border-radius:6px;background:#0f110e;border:1px solid var(--line);overflow:hidden}.hp i{display:block;height:100%;background:#4f7f35}.hp.inj i{background:#b3372d}.hp::after{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:1px dashed rgba(236,230,214,.55)}.hp b{position:absolute;inset:0;display:grid;place-items:center;font-size:14px;line-height:1;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000}
 .op .hp{margin:6px 0}.op .h{align-items:center}.op .h b{flex:1}
 .osym{width:26px;height:26px;flex:none;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}.osym.oE{stroke:#ff9550}.osym.oC{stroke:#8fd0f5;fill:rgba(47,134,184,.35)}.seg .osym{width:20px;height:20px}.seg button.on .osym.oE{stroke:#b04a0c}.seg button.on .osym.oC{stroke:#1d5f86}
@@ -263,11 +265,12 @@ button.fd-b.fd-hl{border-color:#e3b55b;box-shadow:inset 0 0 0 1px #e3b55b}
 #ban .bp{display:flex;gap:8px;align-items:center;min-width:0;flex:1;max-width:420px}#ban .bp:last-child{justify-content:flex-end}#ban .bp b{color:var(--c);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ban .bp span{font-weight:600;white-space:nowrap}#ban .bt{font-family:var(--hd);font-size:18px;font-weight:700;white-space:nowrap}
 @media(min-width:981px){.ban-on #side{top:106px;max-height:calc(100dvh - 116px)}}
 @media(max-width:520px){#b-undo span,#b-redo span{display:none}#b-undo,#b-redo{min-width:44px;justify-content:center;font-size:19px;line-height:1}}
-.acts button,.pw>button:first-child{flex-wrap:wrap;column-gap:8px;row-gap:0;overflow-wrap:anywhere}.acts button.done i{display:inline-block;text-decoration:none}
+.acts button,.pw>button:first-child{flex-wrap:wrap;column-gap:8px;row-gap:0;overflow-wrap:anywhere}
 .box>.row+.fc{margin-top:8px}
 .box .wr{align-items:center;gap:6px}.box .wr .ib{margin:0 8px 0 0}
-.pw>button:first-child{padding-right:12px;overflow-wrap:break-word}.pw>button:first-child>i{margin-right:26px}
-@media(max-width:520px){#top #tps{display:none}#top #phase{order:1;margin-left:auto;font-size:15px}#top .sp{display:none}#top #b-tut,#top #b-setup{flex:1}}
+.pw>button:first-child{flex-flow:column nowrap;align-items:flex-start;padding-right:12px;overflow-wrap:break-word}.pw>button:first-child>i{margin-right:26px}
+/* phone: title and phase in the first line, all buttons in the second (.sp is the line break) */
+@media(max-width:520px){#top #tps{display:none}#top #phase{order:1;margin-left:auto;font-size:15px}#top .sp{order:2;flex:0 0 100%;margin-top:-8px}#top #b-tut,#top #b-setup{flex:1;white-space:nowrap}}
 .acts.wide{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
 .nadds,.nsel{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:8px;margin:8px 0}
 .nadd{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px}.nadd.on{border-color:var(--ok);background:rgba(156,194,91,.1)}
@@ -283,9 +286,11 @@ button.fxc{min-height:36px}.fxr{display:flex;flex-wrap:wrap;gap:6px}
 .fxa{margin-top:8px}.fxa .mini.on{border-color:var(--ok);color:var(--ok)}
 .srcl dt{margin-top:8px;font-weight:600}.srcl dd{margin:0 0 0 22px}
 .eff{list-style:none;padding-left:0}.eff li{display:flex;gap:2px;margin:2px 0}
-.ckl input{flex:none}
+.ckl input{flex:none;margin:0}
+.row>h3{margin:0}.pbox>h3+*{margin-top:8px}
+.nw{display:inline-flex;align-items:center;white-space:nowrap}
 .box.prim{border-color:#e9d77a;background:rgba(233,215,122,.08)}.primb{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}.primb button{padding:9px 6px;font-weight:600;border-color:#e9d77a}
-.opl .pm{align-items:center}.opl .pm .ib{margin:0 6px}
+.opl .pm .ib{align-self:center;margin:0 6px}
 table.wt th{text-align:left;font-weight:600;color:var(--mut);padding:3px 4px}table.wt abbr{text-decoration:none}
 </style>
 </head>
@@ -4222,7 +4227,9 @@ function renderTop() {
         ? 'End of the battle'
         : G.step.startsWith('pre')
           ? 'Preparation'
-          : 'TP ' + G.tp + ' · ' + PHN[G.step];
+          : G.step === 'endtp'
+            ? 'End of TP ' + G.tp
+            : 'TP ' + G.tp + ' · ' + PHN[G.step];
   $('b-undo').disabled = !S.hist.length || S.view !== 'game';
   $('b-redo').disabled = !(S.redo || []).length || S.view !== 'game';
   $('b-setup').textContent = S.view === 'game' ? 'Setup' : 'Go to game';
@@ -5135,24 +5142,23 @@ function ffCard(s, o, btn, note) {
   ].filter(Boolean);
   const tk = [fxChips(s, o)];
   if (o.gore != null && frOn()) tk.push(`<span class="chip">Gore Tank ${['empty', 'half', 'full'][o.gore]}</span>`);
-  return `<div class="fc ${o.inc ? 'dead' : o.st === 'X' ? 'x' : ''}" style="--c:${col(s)}"><div class="fch">${o.inc ? '' : ordSym(o.order)}<b>${esc(o.name)}</b><span class="sm mut">${opState(o)}</span></div>${hpBar(o)}<div class="fcs sm">${st.map(x => `<span>${x}</span>`).join('')}${tk.join('')}</div>${note ? `<p class="hint">${note}</p>` : ''}<div class="fca"><button data-a="w" ${d} data-d="-1" aria-label="1 damage to ${esc(o.name)}">−1</button><button data-a="w" ${d} data-d="1" aria-label="${esc(o.name)} regains 1 wound">+1</button>${t ? `<button data-a="info" data-k="xdc|${s}|${esc(o.id)}">📇 Datacard</button>` : ''}${btn === '' || o.inc ? '' : `<button data-a="info" data-k="fx|${s}|${esc(o.id)}">Effects</button>`}${btn || ''}</div></div>`;
+  return `<div class="fc ${o.inc ? 'dead' : o.st === 'X' ? 'x' : ''}" style="--c:${col(s)}"><div class="fch">${o.inc ? '' : ordSym(o.order)}<b>${esc(o.name)}</b><span class="sm mut">${opState(o)}</span></div>${hpBar(o)}<div class="fcs sm">${st.map(x => `<span>${x}</span>`).join('')}${tk.join('')}</div>${note ? `<p class="hint">${note}</p>` : ''}<div class="fca"><button data-a="w" ${d} data-d="-1" aria-label="1 damage to ${esc(o.name)}">−1</button><button data-a="w" ${d} data-d="1" aria-label="${esc(o.name)} regains 1 wound">+1</button>${t ? `<button data-a="info" data-k="xdc|${s}|${esc(o.id)}">Datacard</button>` : ''}${btn === '' || o.inc ? '' : `<button data-a="info" data-k="fx|${s}|${esc(o.id)}">Effects</button>`}${btn || ''}</div></div>`;
 }
 const actBtn = (s, o, a, lab, x) => `<button class="pri" data-a="${a}" data-s="${s}" data-id="${o.id}" ${x || ''}>${lab}</button>`;
 /* all operatives that are not shown above, wounds can be changed here at any time */
 function hpQuick() {
   const G = g();
   const sides = (G.ops[2] && G.ops[2].length ? [0, 1, 2] : [0, 1]).map(s => [s, G.ops[s].filter(o => !FC_SHOWN.has(o.id))]);
-  if (!sides.some(x => x[1].length)) return '';
-  return `<div class="box"><h3>${FC_SHOWN.size ? 'Other operatives' : 'Operatives'}</h3><div class="opgrid">${sides
+  const shown = sides.filter(x => x[1].length);
+  if (!shown.length) return '';
+  return `<div class="box"><h3>${FC_SHOWN.size ? 'Other operatives' : 'Operatives'}</h3><div class="${shown.length > 1 ? 'opgrid' : ''}">${shown
     .map(
       ([s, l]) =>
-        `<div><p class="sm" style="color:${col(s)};font-weight:600;margin:0 0 4px">${esc(pname(s))}</p>${
-          l
+        `<div><p class="sm" style="color:${col(s)};font-weight:600;margin:0 0 4px">${esc(pname(s))}</p><div class="${shown.length > 1 ? '' : 'fcg'}">${l
             .slice()
             .sort((a, b) => !!a.inc - !!b.inc)
             .map(o => ffCard(s, o))
-            .join('') || '<p class="hint">none</p>'
-        }</div>`,
+            .join('')}</div></div>`,
     )
     .join('')}</div></div>`;
 }
@@ -6142,7 +6148,7 @@ function ctSel(i) {
       .map(x => `<option ${v === x ? 'selected' : ''}>${esc(x)}</option>`)
       .join('')}`;
   const vet = abOn() && p.roster.some(r => /^(asg|isg)$/.test(r.tpl));
-  return `<div class="fg" style="margin-top:8px"><label class="f">Primary Chapter Tactic<span class="selib"><select data-fr="ct1" data-i="${i}">${o(p.ct1)}</select>${ib('cts|' + i, 'Explain Chapter Tactics')}</span></label><label class="f">Secondary Chapter Tactic<select data-fr="ct2" data-i="${i}">${o(p.ct2)}</select></label>${vet ? `<label class="f">Chapter Veteran (Sergeant only)<select data-fr="ctv" data-i="${i}">${o(p.ctv)}</select></label>` : ''}</div>${p.ct1 && p.ct1 === p.ct2 ? '<p class="hint">Primary and secondary should differ; multiple instances of the same Chapter Tactic aren\'t cumulative.</p>' : ''}`;
+  return `<div class="fg" style="margin-top:8px"><label class="f">Primary Chapter Tactic<span class="selib"><select data-fr="ct1" data-i="${i}">${o(p.ct1)}</select>${ib('cts|' + i, 'Explain Chapter Tactics')}</span></label><label class="f">Secondary Chapter Tactic<span class="selib"><select data-fr="ct2" data-i="${i}">${o(p.ct2)}</select>${ib('cts|' + i, 'Explain Chapter Tactics')}</span></label>${vet ? `<label class="f">Chapter Veteran (Sergeant only)<span class="selib"><select data-fr="ctv" data-i="${i}">${o(p.ctv)}</select>${ib('cts|' + i, 'Explain Chapter Tactics')}</span></label>` : ''}</div>${p.ct1 && p.ct1 === p.ct2 ? '<p class="hint">Primary and secondary should differ; multiple instances of the same Chapter Tactic aren\'t cumulative.</p>' : ''}`;
 }
 function frProblem() {
   if (!frOn()) return '';
@@ -7289,7 +7295,7 @@ function fxPanel(s, o) {
   if (t && t.sv) tot.push(`<span>Save <b>${t.sv}+</b></span>`);
   if (isInj(o) && !o.nem && !injIgn(s)) tot.push(`<span>Hit <span class="fxt" style="--s:${SRC.C[1]}">1 worse, Injured</span></span>`);
   const inf = { stun: 'kw|stun', sgr: 'eq|stun', nurg: 'tp|plague-marines|Nurglings' };
-  const b = (k, n) => `<button class="mini${o.ape && o.ape[k] ? ' on' : ''}" data-a="f:ape" data-s="${s}" data-id="${esc(o.id)}" data-k="${k}">${srcB(APE[k][1])} ${n}</button>${ib(inf[k], n + ' reveal')}`;
+  const b = (k, n) => `<span class="nw"><button class="mini${o.ape && o.ape[k] ? ' on' : ''}" data-a="f:ape" data-s="${s}" data-id="${esc(o.id)}" data-k="${k}">${srcB(APE[k][1])} ${n}</button>${ib(inf[k], n + ' reveal')}</span>`;
   const nur = [0, 1].some(x => x !== s && !(x === 1 && pve()) && isT(x, 'plague-marines'));
   return `<div class="fxp"><div class="fxtot">${tot.join('')}</div>${
     own.length || pl.length ? `<ul class="fxu">${own.concat(pl).map(fxRow).join('')}</ul>` : '<p class="hint">No temporary effects.</p>'
@@ -11718,7 +11724,7 @@ function nEndHtml() {
   const t0 = nTotal(0),
     t1 = nTotal(1),
     w = t0 === t1 ? 'Draw' : esc(pname(t0 > t1 ? 0 : 1)) + ' wins';
-  let tb = `<table class="vp"><thead><tr><th></th>${G.nvp[0].map((_, i) => (i < Math.max(4, G.tp) ? `<th>TP${i + 1}</th>` : '')).join('')}<th>Bonuses</th><th>Total</th></tr></thead><tbody>${[0, 1].map(s => `<tr><td><b style="color:${col(s)}">${esc(pname(s))}</b></td>${G.nvp[s].map((v, i) => (i < Math.max(4, G.tp) ? `<td>${v}</td>` : '')).join('')}<td>${(G.nve[s] || 0) + nBonus(s)}</td><td><b>${nTotal(s)}</b></td></tr>`).join('')}</tbody></table>`;
+  let tb = `<table class="vp"><thead><tr><th></th>${G.nvp[0].map((_, i) => (i < Math.max(4, G.tp) ? `<th>TP${i + 1}</th>` : '')).join('')}<th>Bonus</th><th>Total</th></tr></thead><tbody>${[0, 1].map(s => `<tr><td><b style="color:${col(s)}">${esc(pname(s))}</b></td>${G.nvp[s].map((v, i) => (i < Math.max(4, G.tp) ? `<td>${v}</td>` : '')).join('')}<td>${(G.nve[s] || 0) + nBonus(s)}</td><td><b>${nTotal(s)}</b></td></tr>`).join('')}</tbody></table>`;
   if (M.set === 'no')
     tb += `<p class="hint">Bonuses include the enemy Nemesis: 2VP if it is incapacitated, 1VP if it is injured${id === 'no4' ? ', plus 2VP per objective marker' : ''}.</p>`;
   h =
@@ -11777,7 +11783,7 @@ function nOpExtra(s, o) {
 }
 /* ---------- Ploys- und Regeln-Tab ---------- */
 function nDCTable(keys) {
-  return `<table class="vp"><thead><tr><th>NPO</th><th>APL</th><th>Move</th><th>Save</th><th>W</th><th>Points</th><th>Behaviour</th></tr></thead><tbody>${keys
+  return `<table class="vp dct"><thead><tr><th>NPO</th><th>APL</th><th>Move</th><th>Save</th><th>W</th><th>Pts</th><th>Behaviour</th></tr></thead><tbody>${keys
     .map(k => {
       const d = NPOD[k];
       return `<tr><td>${esc(d[1])}${ib('nd|' + k, d[1] + ' reveal')}</td><td>${d[2]}</td><td>${d[3]}"</td><td>${d[4]}+</td><td>${d[5]}</td><td>${fpt(d[6])}</td><td>${esc(behOf(d[7]).n)}${d[8] ? ' / ' + esc(behOf(d[8][0]).n) : ''}</td></tr>`;
@@ -11925,7 +11931,7 @@ function nemBox(s, npo) {
     `<select data-nf="${f}" data-s="${s}" ${dis ? 'disabled' : ''}>${opts.map(([k, n]) => `<option value="${k}" ${cur === k ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>`;
   const rsel = c.wp.filter(x => NWPI[x] && NWPI[x][2] === 'R' && x !== 'twinned'),
     msel = c.wp.filter(x => NWPI[x] && NWPI[x][2] === 'M' && x !== 'paired');
-  return `<h3>${npo ? 'NEMESIS-NPO' : 'Your Nemesis'}${ib('nr|nemesis', 'Explain Nemesis operatives')}</h3>
+  return `<h3>${npo ? 'NEMESIS NPO' : 'Your Nemesis'}${ib('nr|nemesis', 'Explain Nemesis operatives')}</h3>
  <div class="fg"><label class="f">Template${sel('pre', [['', 'Custom Nemesis']].concat(Object.entries(NPRE).map(([k, p]) => [k, p.name + ' ‘' + p.nick + '’'])), c.pre)}</label>
  <label class="f">Name<input data-nf="name" data-s="${s}" value="${esc(c.name)}" placeholder="e.g. Redemptor Dreadnought"></label><label class="f">Epithet<input data-nf="nick" data-s="${s}" value="${esc(c.nick)}" placeholder="optional"></label>
  <label class="f">Faction${sel(
@@ -12086,7 +12092,7 @@ function nSetupProblem() {
     if (nPts() > nBudget() + 1e-9) return 'Too many NPO points: ' + fpt(nPts()) + ' of ' + fpt(nBudget()) + '.';
     for (const s of [0, 1])
       if (nemOn(s)) {
-        const e = nemErr(nemGet(s), s ? 'NEMESIS-NPO' : 'Your Nemesis');
+        const e = nemErr(nemGet(s), s ? 'NEMESIS NPO' : 'Your Nemesis');
         if (e) return e;
       }
     return '';
@@ -13775,7 +13781,7 @@ function scoreEntry() {
   const row = s => `<tr><td><b style="color:${col(s)}">${esc(pname(s))}</b></td>
   <td>${vpCell(s, 'c', tp)}</td>${P.tac ? `<td>${vpCell(s, 't', tp)}${(G.tacRev[s] || G.over) && tacName(s) && findTac(tacName(s)) ? `<div>${ib(opKey(tacName(s)), tacName(s) + ' reveal')}</div>` : ''}</td>` : ''}<td>${grade(s)}<br><span class="sm mut">${kills(s)} Kills</span></td></tr>`;
   const cr = P.crit.find(c => c[0] === S.cfg.crit);
-  return `<div class="box"><h3>VP in TP ${G.tp}</h3><table class="vp"><thead><tr><th></th><th>Crit Op${cr ? ib(opKey(cr[0]), cr[0] + ' reveal') : ''}</th>${P.tac ? '<th>Tac Op</th>' : ''}<th>Kill grade${ib('g|kill', 'Explain Kill Op')}</th></tr></thead><tbody>${row(0)}${row(1)}</tbody></table>
+  return `<div class="box"><h3>VP in TP ${G.tp}</h3><table class="vp vpe"><thead><tr><th></th><th>Crit Op${cr ? ib(opKey(cr[0]), cr[0] + ' reveal') : ''}</th>${P.tac ? '<th>Tac Op</th>' : ''}<th>Kill grade${ib('g|kill', 'Explain Kill Op')}</th></tr></thead><tbody>${row(0)}${row(1)}</tbody></table>
  ${cr ? `<p class="hint"><b>${esc(cr[0])}</b>${ib(opKey(cr[0]), cr[0] + ' reveal')} ${esc(cr[1])}</p>` : ''}<p class="hint">The Kill Op counts automatically via incapacitated operatives.${P.prim ? ' Each op scores no more than 6VP.' : ' At the end of TP 4 there is 1VP for the higher kill grade.'}</p></div>`;
 }
 function vpCell(s, k, tp) {
@@ -13810,7 +13816,7 @@ function vpTable() {
  <tr><td>Crit Op</td>${[0, 1, 2, 3].map(i => `<td>${G.vp.c[s][i]}</td>`).join('')}<td class="tot">${v.c}</td></tr>
  ${P.tac ? `<tr><td>Tac Op</td>${[0, 1, 2, 3].map(i => `<td>${G.vp.t[s][i]}</td>`).join('')}<td class="tot">${v.t}</td></tr>` : ''}
  <tr><td>Kill Op</td><td colspan="4" class="sm mut">Grade ${grade(s)} · ${kills(s)} of ${G.start[1 - s]} enemy operatives</td><td class="tot">${v.k}</td></tr>
- ${G.over && P.prim && G.prim[s] ? `<tr><td>Primary-Bonus</td><td colspan="4"></td><td class="tot">+${Math.ceil(v[G.prim[s]] / 2)}</td></tr>` : ''}
+ ${G.over && P.prim && G.prim[s] ? `<tr><td>Primary bonus</td><td colspan="4"></td><td class="tot">+${Math.ceil(v[G.prim[s]] / 2)}</td></tr>` : ''}
  <tr><td><b>Total</b></td><td colspan="4"></td><td class="tot" style="color:${col(s)}">${total(s)}</td></tr>`;
   };
   return `<table class="vp"><thead><tr><th>Op</th><th>TP1</th><th>TP2</th><th>TP3</th><th>TP4</th><th>Σ</th></tr></thead><tbody>${rows(0)}${rows(1)}</tbody></table>`;
@@ -15287,7 +15293,7 @@ function renderDice() {
     .filter(Boolean)
     .map(x => `<span class="chip${x.startsWith('⚠') ? ' warn' : ''}">${esc(x)}</span>`)
     .join('')}</div>`;
-  h += `<div class="row" style="margin:10px 0"><button class="pri big" data-a="d-roll">🎲 Roll</button>${d.res ? '<button data-a="d-clear">Reset</button>' : ''}</div>`;
+  h += `<div class="row" style="margin:10px 0"><button class="pri big" data-a="d-roll">🎲 Roll</button>${d.res ? '<button class="big" data-a="d-clear">Reset</button>' : ''}</div>`;
   if (d.res) h += shoot ? shotRes() : fightRes();
   h += abPendHtml();
   h += `<div class="row" style="margin-top:12px"><span class="sm mut">Quick roll:</span>${['D3', '2D3', 'D6', '2D6', 'D3+3'].map(x => rollBtn(x)).join('')}${d.q ? `<b class="sm">${esc(d.q)}</b>` : ''}</div>`;
@@ -16086,7 +16092,7 @@ function teamRulesHtml() {
     const t = tdOf(s);
     if (!t) return;
     const p = S.cfg.p[s];
-    h += `<h3>${esc(TEAM[p.team])}</h3><ul>${t.fac.map(f => `<li><b>${esc(f[0])}</b>${f[0] === 'Chapter Tactics' ? ib('cts|' + s, 'Explain Chapter Tactics') : ''}: ${esc(f[1])}${f[0] === 'Chapter Tactics' ? esc(frCtTxt(s)) + ctDet(ctAct(s)) : ''}</li>`).join('')}</ul><p class="sm">${GWPDF[p.team] ? xlnk(GWPDF[p.team], 'Official team rules (PDF)') + ' · ' : ''}${lnk('kill-teams/' + p.team, 'Full text on Wahapedia')} · Stand ${esc(t.upd)}</p>`;
+    h += `<h3>${esc(TEAM[p.team])}</h3><ul>${t.fac.map(f => `<li><b>${esc(f[0])}</b>${f[0] === 'Chapter Tactics' ? ib('cts|' + s, 'Explain Chapter Tactics') : ''}: ${esc(f[1])}${f[0] === 'Chapter Tactics' ? esc(frCtTxt(s)) + ctDet(ctAct(s)) : ''}</li>`).join('')}</ul><p class="sm">${GWPDF[p.team] ? xlnk(GWPDF[p.team], 'Official team rules (PDF)') + ' · ' : ''}${lnk('kill-teams/' + p.team, 'Full text on Wahapedia')} · as of ${esc(t.upd)}</p>`;
   });
   return h;
 }
@@ -18516,7 +18522,7 @@ function ssApply() {
   if (md.secret) {
     const d = document.createElement('div');
     d.className = 'box';
-    d.innerHTML = `<label class="ckl"><input type="checkbox" data-ssk="secret" ${sec ? 'checked' : ''}> <b>${SSL.secret}</b></label><p class="hint">${sec ? SSL.secOn(md.secretItems || []) : SSL.secOff}</p>${sec ? `<p class="sm">${[0, 1].map(i => `<span class="chip" style="border-color:${col(i)}">${esc(pname(i))}: ${ssOk(i) ? SSL.stOk : SSL.stOpen}</span>`).join(' ')}</p>` : ''}`;
+    d.innerHTML = `<label class="ckl"><input type="checkbox" data-ssk="secret" ${sec ? 'checked' : ''}> <b>${SSL.secret}</b></label><p class="hint">${sec ? SSL.secOn(md.secretItems || []) : SSL.secOff}</p>${sec ? `<p class="row">${[0, 1].map(i => `<span class="chip" style="border-color:${col(i)}">${esc(pname(i))}: ${ssOk(i) ? SSL.stOk : SSL.stOpen}</span>`).join(' ')}</p>` : ''}`;
     gsec.appendChild(d);
   }
   const nb = (k, t, c) => `<button type="button" class="${c || ''}" data-a="ss-tab" data-v="${k}">${t}</button>`;
@@ -18751,7 +18757,7 @@ document.addEventListener(
 /* the datacard itself: stats, weapons, options, abilities (t = operative of the stored team data) */
 function dcBody(t) {
   const ab = t.ab || [];
-  return `<p class="sm">APL ${t.apl} · ${SSL.mv} ${t.mv}" · ${SSL.sv} ${t.sv}+ · ${t.w} W</p>${t.wp && t.wp.length ? wpTable(t) : ''}${t.opt ? `<p class="hint">${esc(t.opt)}</p>` : ''}<h3 style="font-size:20px;margin-top:10px">${SSL.abil}</h3>${ab.length ? `<ul class="rl">${ab.map(x => `<li><b>${esc(x[0])}:</b> ${esc(x[1])}</li>`).join('')}</ul>` : `<p class="sm mut">${SSL.noAb}</p>`}`;
+  return `<p class="sm">${/^–/.test(t.apl) ? String(t.apl).replace(/^– · /, '') : 'APL ' + t.apl} · ${SSL.mv} ${t.mv}" · ${SSL.sv} ${t.sv}+${t.w ? ` · ${t.w} W` : ''}</p>${t.wp && t.wp.length ? wpTable(t) : ''}${t.opt ? `<p class="hint">${esc(t.opt)}</p>` : ''}<h3 style="font-size:20px;margin-top:10px">${SSL.abil}</h3>${ab.length ? `<ul class="rl">${ab.map(x => `<li><b>${esc(x[0])}:</b> ${esc(x[1])}</li>`).join('')}</ul>` : `<p class="sm mut">${SSL.noAb}</p>`}`;
 }
 /* datacards in the selection, before there is a game: dct|team|operative, dcn|NPO card (Core Book), dcm|side (Nemesis) */
 function dcInfo(a) {
@@ -19906,14 +19912,14 @@ const CSS = `#kx{position:fixed;inset:0;z-index:9999;background:#141613;color:va
 #kx .kx-side{flex:1;max-width:560px;min-width:330px;display:flex;flex-direction:column;border-left:1px solid var(--line,#3d4239);background:var(--pan,#232620);min-height:0}
 #kx .kx-sb{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px 10px;border-bottom:1px solid var(--line,#3d4239)}
 #kx .kx-pl{border:1px solid var(--line,#3d4239);border-top:4px solid var(--c);border-radius:8px;padding:5px 8px;background:var(--pan2,#2c302a)}
-#kx .kx-pl .nm{font-family:var(--hd);font-weight:700;font-size:17px;line-height:1.1;display:flex;justify-content:space-between;gap:6px}
+#kx .kx-pl .nm{font-family:var(--hd);font-weight:700;font-size:17px;line-height:1.1;display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 6px}
 #kx .kx-pl .nm small{font-weight:600;color:var(--mut,#a7a493);font-size:13px;white-space:nowrap}
 #kx .kx-pl .vc{font-family:var(--hd);font-size:15px;margin:2px 0 3px}
 #kx .kx-pl .vc b{font-size:22px}
 #kx .kx-op{display:flex;align-items:center;gap:5px;font-size:12.5px;line-height:1.25;cursor:pointer;padding:1px 2px;border-radius:4px}
 #kx .kx-op:hover{background:rgba(255,255,255,.06)}
 #kx .kx-op .o{width:14px;height:14px;border-radius:3px;font-size:10px;font-weight:800;color:#fff;text-align:center;line-height:14px;flex:none}
-#kx .kx-op .n{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#kx .kx-op .n{flex:1}
 #kx .kx-op .bar{width:44px;height:6px;background:#3a3a34;border-radius:3px;overflow:hidden;flex:none}
 #kx .kx-op .bar i{display:block;height:100%}
 #kx .kx-op .wv{width:36px;text-align:right;flex:none;font-variant-numeric:tabular-nums}
@@ -19956,15 +19962,15 @@ const CSS = `#kx{position:fixed;inset:0;z-index:9999;background:#141613;color:va
 #kx .kx-hint{max-width:44%;text-align:right}
 #kx .kx-camb{position:absolute;right:10px;top:10px;z-index:2;display:flex;gap:6px}#kx .kx-camb button{min-height:34px;padding:2px 10px;font-size:13px;background:rgba(28,30,26,.9)}#kx .kx-camb button.on{background:#e9d77a;color:#1a1c19;border-color:#e9d77a}
 #kx .kx-ply{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 5px;align-items:center}#kx .kx-plyl{font-size:11px;color:var(--mut,#a7a493);text-transform:uppercase;letter-spacing:.03em;width:100%}
-#kx button.kx-pc{min-height:26px;padding:2px 8px 2px 3px;font-size:12.5px;font-weight:700;border-radius:13px;display:inline-flex;align-items:center;gap:5px;line-height:1.15;text-align:left}#kx .kx-pc i{font-style:normal;font-size:11px;font-weight:800;width:18px;height:18px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+#kx button.kx-pc{height:auto;max-width:100%;white-space:normal;min-height:26px;padding:2px 8px 2px 3px;font-size:12.5px;font-weight:700;border-radius:13px;display:inline-flex;align-items:center;gap:5px;line-height:1.15;text-align:left}#kx .kx-pc i{font-style:normal;font-size:11px;font-weight:800;width:18px;height:18px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;flex:none}
 #kx .kx-pc.S{background:rgba(233,215,122,.16);border:1.5px solid #e9d77a;color:#f3e7b0}#kx .kx-pc.S i{background:#e9d77a;color:#1a1c19}#kx .kx-pc.F{background:rgba(255,143,107,.16);border:1.5px solid #ff8f6b;color:#ffd0bf}#kx .kx-pc.F i{background:#ff8f6b;color:#1a1c19}
 #kx .kx-pc.nw{animation:kxglow 1.2s ease-in-out 3;box-shadow:0 0 0 2px rgba(255,255,255,.55)}@keyframes kxglow{50%{box-shadow:0 0 12px 4px rgba(255,230,150,.75)}}
 #kx a.kx-plyb{display:block;text-decoration:none;margin:6px 0 8px;padding:7px 10px;border-radius:8px;border:2px solid #e9d77a;border-left:6px solid var(--c);background:rgba(233,215,122,.12);color:#ece6d6;font-weight:700;font-size:15px}#kx a.kx-plyb.F{border-color:#ff8f6b;border-left-color:var(--c);background:rgba(255,143,107,.12)}#kx a.kx-plyb i{font-style:normal;display:inline-block;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;padding:1px 6px;border-radius:4px;background:#e9d77a;color:#1a1c19;margin-right:4px;vertical-align:1px}#kx a.kx-plyb.F i{background:#ff8f6b}#kx a.kx-plyb small{display:block;font-weight:500;font-size:12.5px;color:var(--mut,#a7a493);margin-top:2px}
 #kx a.xw{color:#ffd27a;text-decoration:underline dotted;text-underline-offset:3px}
 #kx .ordE{color:#ff9d5c;font-weight:700}#kx .ordC{color:#6cc0f0;font-weight:700}
 #kx .kx-legend i{display:inline-block;width:11px;height:11px;border-radius:2px;vertical-align:-1px;margin-right:4px}
-@media(max-width:480px){#kx .kx-bt{display:none}#kx .kx-nav .cnt{font-size:11.5px}}
-@media(max-width:900px){#kx .kx-main{flex-direction:column;overflow-y:auto;overscroll-behavior:contain}#kx .kx-stage{flex:none;height:46vh}#kx .kx-side{max-width:none;min-width:0;border-left:0;border-top:1px solid var(--line,#3d4239);flex:none;min-height:100%}#kx .kx-step{flex:1 0 auto;overflow:visible}#kx .kx-nav{position:sticky;bottom:0;z-index:2;background:var(--pan,#232620)}#kx .kx-mapbtn{display:inline-flex;align-items:center;padding:4px 9px}#kx .kx-top h2{flex-shrink:0}#kx .kx-top .ph{flex:1 1 0}#kx .kx-pop{position:fixed;left:8px;right:8px;top:auto;bottom:64px;max-width:none;max-height:55vh;z-index:5}#kx .kx-top h2{font-size:18px}#kx .kx-hint{display:none}#kx .kx-top{flex-wrap:nowrap;gap:6px;padding:6px 8px}#kx .kx-top .ph{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}#kx .kx-top button{padding:4px 8px;font-size:13px;white-space:nowrap;flex-shrink:0}#kx .kx-top h2{white-space:nowrap}#kx .kx-legend{font-size:10.5px}#kx-cnt{white-space:nowrap;font-size:12px}#kx .kx-nav{gap:6px;padding:8px}#kx .kx-nav select{max-width:40%;flex:1 1 0}}
+@media(max-width:480px){#kx .kx-bt,#kx .kx-top h2,#kx .kx-top .ph{display:none}#kx .kx-top #kx-scn{flex:1;max-width:none}#kx .kx-nav .cnt{font-size:11.5px}}
+@media(max-width:900px){#kx .kx-ln{display:none}#kx .kx-op .bar{flex:2}#kx .kx-nav button{min-height:44px}#kx .kx-main{flex-direction:column;overflow-y:auto;overscroll-behavior:contain}#kx .kx-stage{flex:none;height:46vh}#kx .kx-side{max-width:none;min-width:0;border-left:0;border-top:1px solid var(--line,#3d4239);flex:none;min-height:100%}#kx .kx-step{flex:1 0 auto;overflow:visible}#kx .kx-nav{position:sticky;bottom:0;z-index:2;background:var(--pan,#232620)}#kx .kx-mapbtn{display:inline-flex;align-items:center;padding:4px 9px}#kx .kx-top h2{flex-shrink:0}#kx .kx-top .ph{flex:1 1 0}#kx .kx-pop{position:fixed;left:8px;right:8px;top:auto;bottom:64px;max-width:none;max-height:55vh;z-index:5}#kx .kx-top h2{font-size:18px}#kx .kx-hint{display:none}#kx .kx-top{flex-wrap:nowrap;gap:6px;padding:6px 8px}#kx .kx-top .ph{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}#kx .kx-top button{padding:4px 8px;font-size:13px;white-space:nowrap;flex-shrink:0}#kx .kx-top h2{white-space:nowrap}#kx .kx-legend{font-size:10.5px}#kx-cnt{white-space:nowrap;font-size:12px}#kx .kx-nav{gap:6px;padding:8px}#kx .kx-nav select{max-width:40%;flex:1 1 0}}
 `;
 function build() {
   if ($x('kx')) return;
@@ -20269,7 +20275,7 @@ function go(i, force) {
 function opRow(o) {
   const f = Math.max(0, o.w / o.mw),
     inj = o.w * 2 < o.mw;
-  return `<div class="kx-op${o.inc ? ' x' : ''}${o.exp && !o.inc ? ' e' : ''}" data-op="${o.id}" title="${esc(o.n)}"><span class="o" style="background:${o.inc ? '#555' : o.ord === 'E' ? '#e0712c' : '#2f86b8'}">${o.inc ? '✕' : o.ord}</span><span class="n">${esc(o.sh)} · ${esc(o.n)}${o.tok && o.tok.includes('poison') ? ' ☣' : ''}</span><span class="bar"><i style="width:${f * 100}%;background:${inj ? '#ff6a5a' : SIDE[o.s].c}"></i></span><span class="wv">${o.w}/${o.mw}</span></div>`;
+  return `<div class="kx-op${o.inc ? ' x' : ''}${o.exp && !o.inc ? ' e' : ''}" data-op="${o.id}" title="${esc(o.n)}"><span class="o" style="background:${o.inc ? '#555' : o.ord === 'E' ? '#e0712c' : '#2f86b8'}">${o.inc ? '✕' : o.ord}</span><span class="n">${esc(o.sh)}<span class="kx-ln"> · ${esc(o.n)}</span>${o.tok && o.tok.includes('poison') ? ' ☣' : ''}</span><span class="bar"><i style="width:${f * 100}%;background:${inj ? '#ff6a5a' : SIDE[o.s].c}"></i></span><span class="wv">${o.w}/${o.mw}</span></div>`;
 }
 function renderSide() {
   const S = ST[cur];

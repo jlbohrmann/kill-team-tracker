@@ -338,7 +338,7 @@ function ctSel(i) {
       .map(x => `<option ${v === x ? 'selected' : ''}>${esc(x)}</option>`)
       .join('')}`;
   const vet = abOn() && p.roster.some(r => /^(asg|isg)$/.test(r.tpl));
-  return `<div class="fg" style="margin-top:8px"><label class="f">Primary Chapter Tactic<span class="selib"><select data-fr="ct1" data-i="${i}">${o(p.ct1)}</select>${ib('cts|' + i, 'Explain Chapter Tactics')}</span></label><label class="f">Secondary Chapter Tactic<select data-fr="ct2" data-i="${i}">${o(p.ct2)}</select></label>${vet ? `<label class="f">Chapter Veteran (Sergeant only)<select data-fr="ctv" data-i="${i}">${o(p.ctv)}</select></label>` : ''}</div>${p.ct1 && p.ct1 === p.ct2 ? '<p class="hint">Primary and secondary should differ; multiple instances of the same Chapter Tactic aren\'t cumulative.</p>' : ''}`;
+  return `<div class="fg" style="margin-top:8px"><label class="f">Primary Chapter Tactic<span class="selib"><select data-fr="ct1" data-i="${i}">${o(p.ct1)}</select>${ib('cts|' + i, 'Explain Chapter Tactics')}</span></label><label class="f">Secondary Chapter Tactic<span class="selib"><select data-fr="ct2" data-i="${i}">${o(p.ct2)}</select>${ib('cts|' + i, 'Explain Chapter Tactics')}</span></label>${vet ? `<label class="f">Chapter Veteran (Sergeant only)<span class="selib"><select data-fr="ctv" data-i="${i}">${o(p.ctv)}</select>${ib('cts|' + i, 'Explain Chapter Tactics')}</span></label>` : ''}</div>${p.ct1 && p.ct1 === p.ct2 ? '<p class="hint">Primary and secondary should differ; multiple instances of the same Chapter Tactic aren\'t cumulative.</p>' : ''}`;
 }
 function frProblem() {
   if (!frOn()) return '';
