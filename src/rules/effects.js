@@ -58,8 +58,7 @@ const FPLAST = ['Shock Assault', 'Wrath of Vengeance', 'Unbridled Aggression', '
 function fxOwn(s, o) {
   const G = g(),
     a = G.act && G.act.s === s && G.act.id == o.id ? G.act : null,
-    L = [],
-    tk = o.tok || {};
+    L = [];
   if (o.inc) return L;
   if (isInj(o)) {
     const ig = o.nem ? '' : injIgn(s);
@@ -70,10 +69,7 @@ function fxOwn(s, o) {
     res = ap.length && ctO(s, o, 'Resolute');
   ap.forEach(([c, n, v, d]) => L.push({ c, n, t: `APL ${v > 0 ? '+1' : '−1'} ${d}`, sh: `APL ${v > 0 ? '+1' : '−1'}`, bad: v < 0 }));
   if (res) L.push({ c: 'R', n: 'Resolute', t: 'changes to its APL stat are ignored', sh: 'APL changes ignored', k: 'ctx|Resolute' });
-  if (frOn() && tk.poison) L.push({ c: 'R', n: 'Poison token', t: '1 damage whenever it is activated', sh: '', bad: 1, k: 'kw|pois' });
-  if (frOn() && tk.blaze) L.push({ c: 'R', n: 'Blaze token', t: 'D3 damage whenever it is activated, then remove the token on a 3+ or for APL −1', sh: '', bad: 1, k: 'kw|blaze' });
-  if (frOn() && tk.bleed) L.push({ c: 'A', n: 'Bleeding token', t: 'a Goremonger within 8" can remove it to increase its Gore Tank', sh: '', bad: 1, k: 'kw|bleed' });
-  if (frOn() && (frOrator(s) || {}).id == o.id) L.push({ c: 'R', n: 'ORATOR', t: 'friendly Sanctifiers within ' + (o.tpl === 'conf' ? 6 : 3) + '" benefit from the SERMON', sh: '', k: 'kw|orat' });
+  L.push(...tokFx(s, o));
   if (abOn() && o.optics) L.push({ c: 'A', n: 'Optics', t: 'when it shoots, enemy operatives cannot be obscured, until the start of its next activation', sh: '' });
   if (abOn() && o.gf) L.push({ c: 'A', n: 'Gore-Fuel', t: 'its fleshskewer has Severe until it is used', sh: '' });
   if (nAmb(s, o)) L.push({ c: 'M', n: 'Ambush Advantage', t: 'set up this Turning Point: its weapons have Accurate 1', sh: 'Accurate 1' });
@@ -120,9 +116,10 @@ function fxAlways(s, o) {
   td.eq.filter(e => p.equip['f:' + e[0]]).forEach(e => L.push({ c: 'E', n: e[0], k: 'fe|' + p.team + '|' + e[0] }));
   return L;
 }
-/* short chips on an operative card */
+/* short chips on an operative card; tokens are drawn beside the health bar instead */
 const fxChips = (s, o) =>
   fxOwn(s, o)
+    .filter(e => !e.tk)
     .map(e => `<span class="fxc${e.bad ? ' bad' : ''}" style="--s:${SRC[e.c][1]}" title="${esc(SRC[e.c][0] + ': ' + e.n + ', ' + e.t)}">${srcB(e.c)}<span>${esc(e.n)}${e.sh ? ' <b>' + esc(e.sh) + '</b>' : ''}</span></span>`)
     .join('');
 const fxRow = e =>
@@ -155,7 +152,7 @@ function fxPanel(s, o) {
   const nur = [0, 1].some(x => x !== s && !(x === 1 && pve()) && isT(x, 'plague-marines'));
   return `<div class="fxp"><div class="fxtot">${tot.join('')}</div>${
     own.length || pl.length ? `<ul class="fxu">${own.concat(pl).map(fxRow).join('')}</ul>` : '<p class="hint">No temporary effects.</p>'
-  }${
+  }${tokCtl(s, o)}${
     o.nem ? '' : `<div class="row fxa"><span class="sm mut">APL −1 until the end of its next activation:</span>${b('stun', 'Stun')}${b('sgr', 'Stun Grenade')}${nur ? b('nurg', 'Nurglings') : ''}</div>`
   }${
     al.length

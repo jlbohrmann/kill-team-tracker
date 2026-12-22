@@ -14,6 +14,7 @@ Never read or edit `index.html`, `source/`, `download/`, `versions/` (generated,
    Map view (zoom, move, turn, recenter; `src/shared/map-view.js`): `node tools/test-map.cjs`.
    Tappable keywords: fixed terms in `src/rules/keywords.js`, names from the data (ploys, abilities, equipment, ops ...) in
    `src/rules/glossary.js` (automatic for new teams); `node tools/test-keywords.cjs` checks that each one opens a text.
+   Tokens beside the health bars and team markers on the map: one table in `src/rules/tokens.js`; `node tools/test-tokens.cjs` checks every entry.
    For a pure clean-up, `node tools/test.cjs --compare versions/vN/artifact.html` proves nothing changed.
    Lines of sight on a Volkus map: `node tools/los.cjs ao25-volkus-1 2,11.5 20.6,14.8` (x,y[,height] of both models); after changing a terrain piece: `node tools/los.cjs --check`.
 4. Collect several changes, then release once.

@@ -282,3 +282,11 @@ button.fxc{min-height:36px}.fxr{display:flex;flex-wrap:wrap;gap:6px}
 .box.prim{border-color:#e9d77a;background:rgba(233,215,122,.08)}.primb{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}.primb button{padding:9px 6px;font-weight:600;border-color:#e9d77a}
 .opl .pm .ib{align-self:center;margin:0 6px}
 table.wt th{text-align:left;font-weight:600;color:var(--mut);padding:3px 4px}table.wt abbr{text-decoration:none}
+
+/* tokens beside the health bar (rules/tokens.js), colour --t = the token's own colour */
+.hpr{display:flex;align-items:center;gap:6px}.hpr .hp{flex:1;min-width:90px}
+.tkb{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:2px;min-width:34px;min-height:34px;padding:3px;border:1px solid var(--t);border-radius:8px;background:color-mix(in srgb,var(--t) 14%,#14160f);color:var(--t)}
+.tsym{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.tltr{font:700 15px/1 var(--hd)}.tpip{font-size:12px;font-weight:700}
+.tkr{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}.tkr .tkc,.op .tkr .tkc{display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:2px 10px 2px 6px;font-size:13px;color:var(--mut)}.tkr .tkc .tsym{width:20px;height:20px}.tkr .tkc.on{border-color:var(--t);color:var(--ink);background:color-mix(in srgb,var(--t) 18%,transparent)}.tkr .tkc.on .tsym,.tkr .tkc.on .tltr{color:var(--t)}
+.tkbig{color:var(--t)}.tkbig .tsym{width:64px;height:64px}.tkbig .tltr{font-size:40px}
+.tmkb .row{margin-top:8px}.tkbn{color:var(--t);display:inline-flex}

@@ -10,6 +10,7 @@ const K = (() => {
     mTags = [];
   let dims = true,
     meas = false,
+    put = null /* team marker to be placed with the next tap: 'player|key' */,
     mA = null,
     mB = null,
     ED = null,
@@ -591,6 +592,44 @@ const K = (() => {
     cx.fillStyle = c || '#ece6d6';
     cx.fillText(s, q[0], q[1] + 4);
   }
+  /* team markers (rules/tokens.js) are drawn as 20 mm markers */
+  const TMR = 0.4;
+  /* a flat round marker */
+  function mkDisc(x, y, r, bc, dark) {
+    const pts = [];
+    for (let k = 0; k < 12; k++) {
+      const an = (k / 12) * Math.PI * 2;
+      pts.push([x + Math.cos(an) * r, y + Math.sin(an) * r]);
+    }
+    if (!ortho)
+      for (let k = 0; k < 12; k++) {
+        const p = pts[k],
+          q = pts[(k + 1) % 12];
+        const n = norm([(p[0] + q[0]) / 2 - x, (p[1] + q[1]) / 2 - y, 0]);
+        const c = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, 0.15];
+        if (dot(n, sub(C0.e, c)) <= 0) continue;
+        const sh = 0.6 + 0.4 * Math.max(0, dot(n, LV));
+        faces.push({
+          P: [
+            [p[0], p[1], 0],
+            [q[0], q[1], 0],
+            [q[0], q[1], 0.3],
+            [p[0], p[1], 0.3],
+          ].map(proj),
+          d: Math.hypot(...sub(c, C0.e)),
+          col: `rgb(${(bc[0] * 0.85 * sh) | 0},${(bc[1] * 0.85 * sh) | 0},${(bc[2] * 0.85 * sh) | 0})`,
+          pid: 'm',
+          sc: dark ? 'rgba(230,226,214,.7)' : 0,
+        });
+      }
+    faces.push({
+      P: pts.map(p => proj([p[0], p[1], 0.3])),
+      d: ortho ? -1 : Math.hypot(...sub([x, y, 0.3], C0.e)) - 0.01,
+      col: `rgb(${bc[0]},${bc[1]},${bc[2]})`,
+      pid: 'm',
+      sc: dark ? 'rgba(230,226,214,.8)' : 'rgba(20,18,14,.6)',
+    });
+  }
   function ring(x, y, r, c, w, dash) {
     const P = [];
     for (let k = 0; k <= 40; k++) {
@@ -1120,41 +1159,18 @@ const K = (() => {
         if (ms && ms.o != null)
           ring(x, y, r + 0.28, ms.o ? 'rgba(65,169,201,.95)' : 'rgba(224,72,62,.95)', 4, ms.st === 'con' ? [6, 4] : null);
         else ring(x, y, r + 0.22, 'rgba(255,248,220,.75)', 2);
-        const pts = [];
-        for (let k = 0; k < 12; k++) {
-          const an = (k / 12) * Math.PI * 2;
-          pts.push([x + Math.cos(an) * r, y + Math.sin(an) * r]);
-        }
-        if (!ortho)
-          for (let k = 0; k < 12; k++) {
-            const p = pts[k],
-              q = pts[(k + 1) % 12];
-            const n = norm([(p[0] + q[0]) / 2 - x, (p[1] + q[1]) / 2 - y, 0]);
-            const c = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, 0.15];
-            if (dot(n, sub(C0.e, c)) <= 0) continue;
-            const sh = 0.6 + 0.4 * Math.max(0, dot(n, LV));
-            faces.push({
-              P: [
-                [p[0], p[1], 0],
-                [q[0], q[1], 0],
-                [q[0], q[1], 0.3],
-                [p[0], p[1], 0.3],
-              ].map(proj),
-              d: Math.hypot(...sub(c, C0.e)),
-              col: `rgb(${(bc[0] * 0.85 * sh) | 0},${(bc[1] * 0.85 * sh) | 0},${(bc[2] * 0.85 * sh) | 0})`,
-              pid: 'm',
-              sc: o === 'k' ? 'rgba(230,226,214,.7)' : 0,
-            });
-          }
-        faces.push({
-          P: pts.map(p => proj([p[0], p[1], 0.3])),
-          d: ortho ? -1 : Math.hypot(...sub([x, y, 0.3], C0.e)) - 0.01,
-          col: `rgb(${bc[0]},${bc[1]},${bc[2]})`,
-          pid: 'm',
-          sc: o === 'k' ? 'rgba(230,226,214,.8)' : 'rgba(20,18,14,.6)',
-        });
+        mkDisc(x, y, r, bc, o === 'k');
         for (let k = n0; k < faces.length; k++) faces[k].pid = 'mk:' + mi;
         obTag(faces, n0, [x - r, y - r, 0, x + r, y + r, 0.3]);
+      });
+    if (!ED)
+      tmkOn().forEach(({ m, M }) => {
+        const n0 = faces.length;
+        if (M.r) ring(m.x, m.y, TMR + M.r, M.col, 2, [6, 5]);
+        ring(m.x, m.y, TMR + 0.18, m.s ? 'rgba(65,169,201,.95)' : 'rgba(224,72,62,.95)', 3);
+        mkDisc(m.x, m.y, TMR, [1, 3, 5].map(i => parseInt(M.col.slice(i, i + 2), 16)), false);
+        for (let k = n0; k < faces.length; k++) faces[k].pid = 'tmk:' + m.s + '|' + m.k;
+        obTag(faces, n0, [m.x - TMR, m.y - TMR, 0, m.x + TMR, m.y + TMR, 0.3]);
       });
     if (ortho)
       pieces.forEach(p => {
@@ -1240,6 +1256,18 @@ const K = (() => {
         cx.fillText(n, q[0], q[1] - 1);
       });
     }
+    if (!ED)
+      tmkOn().forEach(({ m, M }) => {
+        const q = proj([m.x, m.y, 0.3]);
+        cx.font = '700 11.5px Barlow,sans-serif';
+        cx.textAlign = 'center';
+        const w = cx.measureText(M.n).width + 10;
+        cx.fillStyle = m.s ? 'rgba(40,130,165,.95)' : 'rgba(190,56,46,.95)';
+        cx.fillRect(q[0] - w / 2, q[1] - 26, w, 17);
+        cx.fillStyle = '#fff';
+        cx.fillText(M.n, q[0], q[1] - 13);
+        mTags.push([q[0] - w / 2, q[1] - 26, w, 17, 'tmk:' + m.s + '|' + m.k]);
+      });
     overlay();
     if (L.empty) {
       cx.fillStyle = 'rgba(18,20,17,.8)';
@@ -1257,6 +1285,8 @@ const K = (() => {
     $('kzleg').textContent =
       (ED
         ? 'Editing: ' + layName(ED.id) + ' · drag terrain and markers'
+        : put
+          ? 'Tap the place for the ' + putDef().n
         : meas
           ? 'Measure: tap two points on the floor'
           : layName(effLay()) +
@@ -1502,6 +1532,14 @@ const K = (() => {
       dirty = true;
       return;
     }
+    if (put && drag && drag.mv < 6 && pts.size === 1) {
+      const q = floorAt(...rel(e));
+      if (q) putAt(clamp(q[0], TMR, BW() - TMR), clamp(q[1], TMR, BH() - TMR));
+      pts.delete(e.pointerId);
+      drag = null;
+      pinch = 0;
+      return;
+    }
     if (meas && drag && drag.mv < 6 && pts.size === 1) {
       const [sx, sy] = rel(e);
       const q = floorAt(sx, sy);
@@ -1596,9 +1634,22 @@ const K = (() => {
   <div class="row"><button class="pri" data-kz="ed-save">Save</button><button data-kz="ed-cancel">Cancel</button>${offLay(ED.id) ? '<button data-kz="ed-off">Load official map</button>' : ''}</div>
   ${ED.msg ? `<p class="hint">${esc(ED.msg)}</p>` : ''}`;
   }
+  const putDef = () => tmkDefs(+put.split('|')[0]).find(M => M.k === put.split('|')[1]) || { n: 'marker' };
+  function putAt(x, y) {
+    const [s, k] = put.split('|'),
+      gap = putDef().gap,
+      near = (m, r) => Math.hypot(m.x - x, m.y - y) - r - TMR <= gap;
+    tmkPut(+s, k, x, y);
+    if (gap && (lay().mk.some((m, i) => !nMkGone(i) && near(m, 0.79)) || tmkOn().some(({ m, M }) => !(m.s === +s && M.gap) && near(m, TMR))))
+      toast(`Closer than ${gap}" to another marker: check the distance on the table.`);
+    put = null;
+    dirty = true;
+    render();
+  }
   function kzSelInfo(id) {
     const a = id.split(':');
     const back = `<p class="sm"><button data-kz="desel" style="min-height:36px">Close</button></p>`;
+    if (a[0] === 'tmk') return tmkBox(a[1]) + back;
     if (a[0] === 'mk') {
       const i = +a[1],
         m = lay().mk[i];
@@ -1626,6 +1677,10 @@ const K = (() => {
       el.innerHTML = editHtml();
       return;
     }
+    if (put) {
+      el.innerHTML = `<h3>Place ${esc(putDef().n)}</h3><p class="sm">Tap its place on the floor of the killzone. The map can still be moved and turned.</p><div class="row"><button data-kz="tmk-no">Cancel</button></div>`;
+      return;
+    }
     if (meas) {
       const dd = mA && mB ? Math.hypot(mB[0] - mA[0], mB[1] - mA[1]) : null;
       el.innerHTML = `<h3>Measure</h3><p class="sm">Tap point A and then point B on the board. A third tap starts a new measurement. The rings around A show 1", 2", 3" and 6". Measurements are horizontal on the floor.</p>${
@@ -1647,13 +1702,13 @@ const K = (() => {
       }<p class="hint">Measured in the model. Measure on the table for actual moves.${S.cfg.kz === 'gallowdark' || S.cfg.kz === 'tombworld' ? ' In this killzone distances are measured around walls.' : ''}</p>`;
       return;
     }
-    if (typeof sel === 'string' && /^(door|mk):/.test(sel)) {
+    if (typeof sel === 'string' && /^(door|mk|tmk):/.test(sel)) {
       el.innerHTML = kzSelInfo(sel);
       return;
     }
     const p = pieces.find(x => x.id === sel);
     if (!p) {
-      el.innerHTML = `<h3>Killzone ${esc(kz.n)}</h3><p class="sm">${esc(lenTxt(kz.d))} ${ortho ? 'Map view: from above like on the official map. Move the map by dragging it, mouse wheel or two fingers to zoom, twist two fingers or Shift-drag to turn. “Recenter” brings the official layout back.' : 'Drag to rotate, mouse wheel or two fingers to zoom. Two fingers, Shift-drag, right-drag or “Move” shift the view; “Recenter” brings it back.'} Tap terrain for rules and dimensions. With “Measure” you can measure any distance on the board.</p>${layHint()}<ul class="sm">${kz.rules.map(r => `<li><b>${esc(r[0])}:</b> ${esc(r[1])}</li>`).join('')}</ul><p class="sm">${lnk(kz.url, 'Killzone rules on Wahapedia')}</p>`;
+      el.innerHTML = tmkBox() + `<h3>Killzone ${esc(kz.n)}</h3><p class="sm">${esc(lenTxt(kz.d))} ${ortho ? 'Map view: from above like on the official map. Move the map by dragging it, mouse wheel or two fingers to zoom, twist two fingers or Shift-drag to turn. “Recenter” brings the official layout back.' : 'Drag to rotate, mouse wheel or two fingers to zoom. Two fingers, Shift-drag, right-drag or “Move” shift the view; “Recenter” brings it back.'} Tap terrain for rules and dimensions. With “Measure” you can measure any distance on the board.</p>${layHint()}<ul class="sm">${kz.rules.map(r => `<li><b>${esc(r[0])}:</b> ${esc(r[1])}</li>`).join('')}</ul><p class="sm">${lnk(kz.url, 'Killzone rules on Wahapedia')}</p>`;
       return;
     }
     const d = DESC[p.type] || ['Terrain', []],
@@ -1781,8 +1836,26 @@ const K = (() => {
       ubtn();
       info();
     }
+    if (c === 'tmk-put' || c === 'tmk-no') {
+      if (meas) cmd('meas');
+      put = c === 'tmk-put' && !ED ? v : null;
+      sel = null;
+      dirty = true;
+      info();
+      if (put) cv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      return;
+    }
+    if (c === 'tmk-del') {
+      const [s, k] = v.split('|');
+      sel = null;
+      dirty = true;
+      tmkDel(+s, k);
+      render();
+      return;
+    }
     if (c === 'meas') {
       if (ED) return;
+      put = null;
       meas = !meas;
       mA = mB = null;
       $('kzmeas').textContent = meas ? 'Stop measuring' : 'Measure';
@@ -1790,6 +1863,7 @@ const K = (() => {
       info();
     }
     if (c === 'edit') {
+      put = null;
       if (meas) cmd('meas');
       const kz = S.cfg.kz,
         sl = laySlots(kz);
@@ -1868,6 +1942,10 @@ const K = (() => {
     info();
   }
   window.KTK = {
+    putAt: (v, x, y) => {
+      put = v;
+      putAt(x, y);
+    },
     setSel: v => {
       sel = v;
       dirty = true;

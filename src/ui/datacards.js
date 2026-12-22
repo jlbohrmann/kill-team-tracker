@@ -34,8 +34,7 @@ function ffCard(s, o, btn, note) {
     o.beh ? esc(behOf(o.beh).n) : '',
   ].filter(Boolean);
   const tk = [fxChips(s, o)];
-  if (o.gore != null && frOn()) tk.push(`<span class="chip">Gore Tank ${['empty', 'half', 'full'][o.gore]}</span>`);
-  return `<div class="fc ${o.inc ? 'dead' : o.st === 'X' ? 'x' : ''}" style="--c:${col(s)}"><div class="fch">${o.inc ? '' : ordSym(o.order)}<b>${esc(o.name)}</b><span class="sm mut">${opState(o)}</span></div>${hpBar(o)}<div class="fcs sm">${st.map(x => `<span>${x}</span>`).join('')}${tk.join('')}</div>${note ? `<p class="hint">${note}</p>` : ''}<div class="fca"><button data-a="w" ${d} data-d="-1" aria-label="1 damage to ${esc(o.name)}">−1</button><button data-a="w" ${d} data-d="1" aria-label="${esc(o.name)} regains 1 wound">+1</button>${t ? `<button data-a="info" data-k="xdc|${s}|${esc(o.id)}">Datacard</button>` : ''}${btn === '' || o.inc ? '' : `<button data-a="info" data-k="fx|${s}|${esc(o.id)}">Effects</button>`}${btn || ''}</div></div>`;
+  return `<div class="fc ${o.inc ? 'dead' : o.st === 'X' ? 'x' : ''}" style="--c:${col(s)}"><div class="fch">${o.inc ? '' : ordSym(o.order)}<b>${esc(o.name)}</b><span class="sm mut">${opState(o)}</span></div>${hpRow(s, o)}<div class="fcs sm">${st.map(x => `<span>${x}</span>`).join('')}${tk.join('')}</div>${note ? `<p class="hint">${note}</p>` : ''}<div class="fca"><button data-a="w" ${d} data-d="-1" aria-label="1 damage to ${esc(o.name)}">−1</button><button data-a="w" ${d} data-d="1" aria-label="${esc(o.name)} regains 1 wound">+1</button>${t ? `<button data-a="info" data-k="xdc|${s}|${esc(o.id)}">Datacard</button>` : ''}${btn === '' || o.inc ? '' : `<button data-a="info" data-k="fx|${s}|${esc(o.id)}">Effects</button>`}${btn || ''}</div></div>`;
 }
 const actBtn = (s, o, a, lab, x) => `<button class="pri" data-a="${a}" data-s="${s}" data-id="${o.id}" ${x || ''}>${lab}</button>`;
 /* all operatives that are not shown above, wounds can be changed here at any time */

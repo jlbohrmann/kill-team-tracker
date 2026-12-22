@@ -185,6 +185,7 @@ function enter(st) {
         o.ca = false;
       }),
     );
+    tmkReady();
     G.used = [{}, {}];
     G.paid = [{}, {}];
     G.pch = [{}, {}];

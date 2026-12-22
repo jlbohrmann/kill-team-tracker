@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Kill Team">
-<meta name="kt-app-version" content="v27 · 1797973292-5dad · 2026-12-22">
+<meta name="kt-app-version" content="v28 · 1797974115-fc52 · 2026-12-22">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -295,6 +295,14 @@ button.fxc{min-height:36px}.fxr{display:flex;flex-wrap:wrap;gap:6px}
 .box.prim{border-color:#e9d77a;background:rgba(233,215,122,.08)}.primb{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}.primb button{padding:9px 6px;font-weight:600;border-color:#e9d77a}
 .opl .pm{align-items:center}.opl .pm .ib{margin:0 6px}
 table.wt th{text-align:left;font-weight:600;color:var(--mut);padding:3px 4px}table.wt abbr{text-decoration:none}
+
+/* tokens beside the health bar (rules/tokens.js), colour --t = the token's own colour */
+.hpr{display:flex;align-items:center;gap:6px}.hpr .hp{flex:1;min-width:90px}
+.tkb{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:2px;min-width:34px;min-height:34px;padding:3px;border:1px solid var(--t);border-radius:8px;background:color-mix(in srgb,var(--t) 14%,#14160f);color:var(--t)}
+.tsym{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.tltr{font:700 15px/1 var(--hd)}.tpip{font-size:12px;font-weight:700}
+.tkr{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}.tkr .tkc,.op .tkr .tkc{display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:2px 10px 2px 6px;font-size:13px;color:var(--mut)}.tkr .tkc .tsym{width:20px;height:20px}.tkr .tkc.on{border-color:var(--t);color:var(--ink);background:color-mix(in srgb,var(--t) 18%,transparent)}.tkr .tkc.on .tsym,.tkr .tkc.on .tltr{color:var(--t)}
+.tkbig{color:var(--t)}.tkbig .tsym{width:64px;height:64px}.tkbig .tltr{font-size:40px}
+.tmkb .row{margin-top:8px}.tkbn{color:var(--t);display:inline-flex}
 /* only in the standalone app: ⋯ menu, safe areas */
 #top{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
 body{padding-bottom:env(safe-area-inset-bottom)}
@@ -319,8 +327,8 @@ body{padding-bottom:env(safe-area-inset-bottom)}
     <input type="file" id="x-file" accept="application/json,.json" hidden>
     <button data-ex="open" id="x-ex">▶ Example game</button>
     <p id="x-msg">Saves the current game, setup, rosters, ploys and saved weapons as a file.</p>
-    <p class="vv">Version v27</p>
-    <p>Claude 1797973292-5dad · Build 2026-12-22</p>
+    <p class="vv">Version v28</p>
+    <p>Claude 1797974115-fc52 · Build 2026-12-22</p>
     <p id="x-ver"></p>
   </div></details>
 </div></header>
@@ -3713,6 +3721,7 @@ function unDo(i) {
     const f = a.acts.filter(y => y[0] === 'fgt');
     if (f.length === 1) f[0][1] = Math.max(1, f[0][1]);
   }
+  if (x[0] === 'pick' || x[0] === 'place') tokCarry(a.s, o, x[0] === 'pick' ? 0 : 1);
   if (x[0] === 'mis' && nNemG()) nMisUndo();
   if (x[0] === 'sht' && !a.acts.some(y => y[0] === 'sht')) delete a.hv;
 }
@@ -3909,6 +3918,7 @@ function enter(st) {
         o.ca = false;
       }),
     );
+    tmkReady();
     G.used = [{}, {}];
     G.paid = [{}, {}];
     G.pch = [{}, {}];
@@ -5158,8 +5168,7 @@ function ffCard(s, o, btn, note) {
     o.beh ? esc(behOf(o.beh).n) : '',
   ].filter(Boolean);
   const tk = [fxChips(s, o)];
-  if (o.gore != null && frOn()) tk.push(`<span class="chip">Gore Tank ${['empty', 'half', 'full'][o.gore]}</span>`);
-  return `<div class="fc ${o.inc ? 'dead' : o.st === 'X' ? 'x' : ''}" style="--c:${col(s)}"><div class="fch">${o.inc ? '' : ordSym(o.order)}<b>${esc(o.name)}</b><span class="sm mut">${opState(o)}</span></div>${hpBar(o)}<div class="fcs sm">${st.map(x => `<span>${x}</span>`).join('')}${tk.join('')}</div>${note ? `<p class="hint">${note}</p>` : ''}<div class="fca"><button data-a="w" ${d} data-d="-1" aria-label="1 damage to ${esc(o.name)}">−1</button><button data-a="w" ${d} data-d="1" aria-label="${esc(o.name)} regains 1 wound">+1</button>${t ? `<button data-a="info" data-k="xdc|${s}|${esc(o.id)}">📇 Datacard</button>` : ''}${btn === '' || o.inc ? '' : `<button data-a="info" data-k="fx|${s}|${esc(o.id)}">Effects</button>`}${btn || ''}</div></div>`;
+  return `<div class="fc ${o.inc ? 'dead' : o.st === 'X' ? 'x' : ''}" style="--c:${col(s)}"><div class="fch">${o.inc ? '' : ordSym(o.order)}<b>${esc(o.name)}</b><span class="sm mut">${opState(o)}</span></div>${hpRow(s, o)}<div class="fcs sm">${st.map(x => `<span>${x}</span>`).join('')}${tk.join('')}</div>${note ? `<p class="hint">${note}</p>` : ''}<div class="fca"><button data-a="w" ${d} data-d="-1" aria-label="1 damage to ${esc(o.name)}">−1</button><button data-a="w" ${d} data-d="1" aria-label="${esc(o.name)} regains 1 wound">+1</button>${t ? `<button data-a="info" data-k="xdc|${s}|${esc(o.id)}">📇 Datacard</button>` : ''}${btn === '' || o.inc ? '' : `<button data-a="info" data-k="fx|${s}|${esc(o.id)}">Effects</button>`}${btn || ''}</div></div>`;
 }
 const actBtn = (s, o, a, lab, x) => `<button class="pri" data-a="${a}" data-s="${s}" data-id="${o.id}" ${x || ''}>${lab}</button>`;
 /* all operatives that are not shown above, wounds can be changed here at any time */
@@ -5899,6 +5908,12 @@ function frRl(w, k) {
   if (k === 'rel' && o.tpl === 'st' && d.mode === 'fight' && dOpt(side).rts) return 1;
   return 0;
 }
+/* a Sanctifier shoots an operative with a Doused token with a Blaze weapon */
+function frDoused() {
+  const d = D(),
+    o = dOp(1);
+  return !!(frOn() && d.mode === 'shoot' && isT(d.as, 'sanctifiers') && (d.aw.x || []).includes('Blaze') && o && o.tok && o.tok.doused);
+}
 function frWSide(w) {
   const d = D();
   return w === d.aw ? d.as : w === d.dw ? d.ds : null;
@@ -5923,6 +5938,7 @@ function frNotes(side) {
     if (!side && frRage()) L.push(['Rage (Sanguavitae)', '+1 Atk for this Fight action']);
   } else if (!side) {
     if (ctO(s, o, 'Siege Specialist') && !w.r.sat) L.push(['Siege Specialist (Chapter Tactic)', 'Ranged weapons have Saturate']);
+    if (frDoused() && !w.r.seek) L.push(['Doused token', 'Weapons with Blaze have Seek; the token is removed after this action']);
     if (frSharp()) L.push(['Sharpshooter (Chapter Tactic)', 'Bolt weapon, no Charge, Fall Back or Reposition: Accurate 1 and Severe']);
   }
   if (abOn() && o) {
@@ -7065,6 +7081,7 @@ function infoContent(k) {
   const ty = r[0];
   if (ty === 'rr') return rrInfo(r[1], +r[2]);
   if (ty === 'nm' || ty === 'nd' || ty === 'nr') return nInfo(r);
+  if (ty === 'tok') return tokInfo(r);
   if (ty === 'eq') return eqInfo(r[1]);
   if (ty === 'fe') return feInfo(r[1], r.slice(2).join('|'));
   if (ty === 'p') return ployInfo(+r[1], r.slice(2).join('|'));
@@ -7160,6 +7177,206 @@ function hideInfo() {
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') hideInfo();
 });
+/* rules/tokens: One table of all operative tokens and team markers (Gore Tank, Poison, Totem ...) and their symbols beside the health bar. New team = new entry, see EXTENDING.md */
+/* symbols, 24 x 24, drawn in the token's colour; l = level, m = highest level */
+const TSYM = {
+  tank: (l, m) => {
+    const h = (14 * l) / m;
+    return `<path d="M9 1.5h6v3H9z" fill="currentColor"/>${l ? `<rect x="6" y="${20.5 - h}" width="12" height="${h}" fill="currentColor"/>` : ''}<rect x="5" y="5.5" width="14" height="16" rx="3"/><path d="M5 13.5h4"/>`;
+  },
+  drop: () => '<path d="M12 2.5c4 5.5 6.5 8.5 6.5 12a6.5 6.5 0 0 1-13 0c0-3.5 2.5-6.5 6.5-12z" fill="currentColor"/>',
+  poison: () =>
+    '<circle cx="12" cy="7" r="4"/><circle cx="7.5" cy="15" r="4"/><circle cx="16.5" cy="15" r="4"/><circle cx="12" cy="12.5" r="2" fill="currentColor"/>',
+  flame: () => '<path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-4 2.5-6.5 1.5 1 2 2 2 3.5C12 9 12.5 5.5 12 2z" fill="currentColor"/>',
+  splash: () =>
+    '<path d="M12 3c2.5 3.5 4 5.5 4 7.5a4 4 0 0 1-8 0c0-2 1.5-4 4-7.5z" fill="currentColor"/><path d="M3 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 21c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/>',
+  voice: () => '<path d="M3 9v6h4l7 5V4L7 9z" fill="currentColor"/><path d="M17.5 8.5a5 5 0 0 1 0 7M20 5.5a9 9 0 0 1 0 13"/>',
+  flag: () => '<path d="M6 22V2.5"/><path d="M6 3.500h13l-3.5 4.5 3.5 4.500H6z" fill="currentColor"/>',
+  skull: () =>
+    '<path d="M12 2.500a8 8 0 0 0-5 14.200V21h10v-4.300A8 8 0 0 0 12 2.500z"/><circle cx="9" cy="11" r="1.8" fill="currentColor"/><circle cx="15" cy="11" r="1.8" fill="currentColor"/><path d="M12 17v4"/>',
+  shield: () => '<path d="M12 2l8.5 3v6.500c0 5-3.5 8.5-8.5 10.5-5-2-8.5-5.5-8.5-10.500V5z" fill="currentColor"/>',
+  star: () => '<path d="M12 2l3 6.7 7.2.800-5.4 4.9 1.5 7.200L12 18l-6.3 3.6 1.5-7.200L1.8 9.5 9 8.700z" fill="currentColor"/>',
+  dot: () => '<circle cx="12" cy="12" r="8" fill="currentColor"/>',
+};
+/* Tokens on operatives. Key = team slug, '*' = every team. Fields of an entry:
+   k   key (unique), stored in o.tok[k]; f = own field of the operative instead (o.gore)
+   n   name;  t = what it does (one sentence);  sym = symbol from TSYM, or up to two letters;  col = colour
+   on  'own' = on this team's operatives, 'foe' = put on enemy operatives
+   lv  names of the levels, start = level at the start of the battle; without lv the token is either there or not
+   c   kind of source for the colour coding (SRC in rules/effects.js);  bad = to the operative's disadvantage
+   ab  belongs to an operative ability, not to a faction rule;  kw = info key of the full rule
+   get(s, o) = worked out from another rule, not set by hand */
+const TOKT = {
+  '*': [
+    { k: 'carry', n: 'Carried marker', t: 'It carries, contests and controls a marker. It cannot pick up another one and must place the marker when it is incapacitated.', sym: 'flag', col: '#e9d77a', on: 'own', c: 'C', core: 1 },
+  ],
+  goremonger: [
+    { k: 'gore', f: 'gore', n: 'Gore Tank', t: 'Sanguavitae rules decrease it by one level; incapacitating an operative close by can increase it.', sym: 'tank', col: '#ff5a4d', on: 'own', lv: ['empty', 'half', 'full'], start: 1, c: 'R', kw: 'kw|gore' },
+    { k: 'bleed', n: 'Bleeding', t: 'a Goremonger within 8" can remove it to increase its Gore Tank', sym: 'drop', col: '#ff7d72', on: 'foe', c: 'A', bad: 1, ab: 1, kw: 'kw|bleed' },
+  ],
+  'plague-marines': [
+    { k: 'poison', n: 'Poison', t: '1 damage whenever it is activated', sym: 'poison', col: '#a5d64c', on: 'foe', c: 'R', bad: 1, kw: 'kw|pois' },
+  ],
+  sanctifiers: [
+    { k: 'blaze', n: 'Blaze', t: 'D3 damage whenever it is activated, then remove the token on a 3+ or for APL −1', sym: 'flame', col: '#ff9a3d', on: 'foe', c: 'R', bad: 1, kw: 'kw|blaze' },
+    { k: 'doused', n: 'Doused', t: 'weapons with Blaze have Seek when a Sanctifier shoots it; the token is removed after that', sym: 'splash', col: '#6fc3ff', on: 'foe', c: 'E', bad: 1, kw: 'kw|dous' },
+    { k: 'orator', n: 'ORATOR', t: 'friendly Sanctifiers within 3" (6" if it is the Confessor) benefit from the SERMON', sym: 'voice', col: '#ffd34d', on: 'own', c: 'R', kw: 'kw|orat', get: (s, o) => (frOrator(s) || {}).id == o.id },
+  ],
+};
+/* Markers a team places in the killzone. eq = faction equipment that brings it, ploy = Strategy Ploy that brings it;
+   r = distance in inches its rule uses, drawn as a circle;  tp = removed in the next Ready step;  pick = can be picked up;
+   gap = must be more than this many inches from other markers, and wholly within your territory */
+const TMKT = {
+  goremonger: [
+    { k: 'totem', n: 'Gory Totem', t: 'Enemy operatives within 3" cannot re-roll their attack dice when shooting, fighting or retaliating.', sym: 'skull', col: '#ff5a4d', eq: 'Gory Totem', r: 3, gap: 2, info: 'fe|goremonger|Gory Totem' },
+    { k: 'cadaver', n: 'Bloody Cadaver', t: 'In each Ready step, the Gore Tank of one Goremonger that controls it can increase (not within control range of an enemy operative).', sym: 'drop', col: '#ff7d72', eq: 'Bloody Cadaver', pick: 1, gap: 2, info: 'fe|goremonger|Bloody Cadaver' },
+  ],
+  'plague-marines': [
+    { k: 'flies', n: 'Cloud of Flies', t: 'A Plague Marine wholly within 1" of it is obscured when the shooter is more than 3" away. Removed in the next Ready step.', sym: 'poison', col: '#a5d64c', ploy: 'Cloud of Flies', r: 1, tp: 1, info: 'tp|plague-marines|Cloud of Flies' },
+  ],
+};
+/* ---------- which tokens an operative can have ---------- */
+const teamOf = s => (S.cfg && S.cfg.p[s] && !(s == 1 && pve()) ? S.cfg.p[s].team : '');
+const tokOn = D => D.core || (D.ab ? frOn() && abOn() : frOn());
+/* an operative selected from its kill team's list; NPOs and Nemeses have no faction rules */
+const isTeamOp = o => !(o.nem || o.beh || o.dc);
+function tokDefs(s, o) {
+  const L = [],
+    add = (t, on) => (TOKT[t] || []).forEach(D => D.on === on && tokOn(D) && !L.includes(D) && L.push(D));
+  if (isTeamOp(o)) add(teamOf(s), 'own');
+  [0, 1].forEach(x => x !== s && teamOf(x) && add(teamOf(x), 'foe'));
+  if (!o.beh && !o.dc) add('*', 'own');
+  return L;
+}
+const tokDef = (s, o, k) => tokDefs(s, o).find(D => D.k === k);
+/* level, or 1/0 */
+function tokVal(s, o, D) {
+  if (D.get) return D.get(s, o) ? 1 : 0;
+  const v = D.f ? o[D.f] : (o.tok || {})[D.k];
+  return v == null ? (D.lv ? D.start || 0 : 0) : +v;
+}
+function tokSet(s, o, D, v) {
+  v = Math.max(0, Math.min(D.lv ? D.lv.length - 1 : 1, v));
+  if (D.get || v === tokVal(s, o, D)) return false;
+  if (D.f) o[D.f] = v;
+  else (o.tok = o.tok || {})[D.k] = v;
+  log(o.name + (D.lv ? ': ' + D.n + ' ' + D.lv[v] : (v ? ' gains ' : ' loses ') + D.n));
+  return true;
+}
+/* ---------- drawing ---------- */
+const tokState = (D, v) => (D.lv ? D.lv[v] : v ? 'yes' : 'no');
+function tokSvg(D, v) {
+  const f = TSYM[D.sym],
+    m = D.lv ? D.lv.length - 1 : 1;
+  /* a levelled token without a tank symbol gets one pip per level */
+  const pips = D.lv && D.sym !== 'tank' ? `<span class="tpip">${v}/${m}</span>` : '';
+  return `${f ? `<svg class="tsym" viewBox="0 0 24 24" aria-hidden="true">${f(v, m)}</svg>` : `<span class="tltr" aria-hidden="true">${esc(String(D.sym || D.n).slice(0, 2))}</span>`}${pips}`;
+}
+/* the symbols beside the health bar: levels always, other tokens while the operative has them. Tapping one explains it. */
+function tokBar(s, o) {
+  if (o.inc) return '';
+  return tokDefs(s, o)
+    .map(D => [D, tokVal(s, o, D)])
+    .filter(([D, v]) => D.lv || v)
+    .map(([D, v]) => {
+      const n = D.n + (D.lv ? ': ' + D.lv[v] : '');
+      return `<button type="button" class="tkb" style="--t:${esc(D.col || '#ddd')}" data-a="info" data-k="tok|${s}|${esc(o.id)}|${esc(D.k)}" title="${esc(n)}" aria-label="${esc(n)}">${tokSvg(D, v)}</button>`;
+    })
+    .join('');
+}
+const hpRow = (s, o) => `<div class="hpr">${hpBar(o)}${tokBar(s, o)}</div>`;
+/* buttons to change a token by hand */
+function tokBtn(s, o, D) {
+  const v = tokVal(s, o, D),
+    b = (x, lab, on) =>
+      `<button type="button" class="tkc${on ? ' on' : ''}" style="--t:${esc(D.col || '#ddd')}" data-a="tok" data-s="${s}" data-id="${esc(o.id)}" data-k="${esc(D.k)}" data-v="${x}" aria-pressed="${!!on}">${lab}</button>`;
+  return D.lv ? D.lv.map((n, i) => b(i, tokSvg(D, i) + esc(D.n) + ' ' + esc(n), i === v)).join('') : b(v ? 0 : 1, tokSvg(D, v) + esc(D.n), v);
+}
+function tokCtl(s, o) {
+  const L = o.inc ? [] : tokDefs(s, o).filter(D => !D.get);
+  return L.length ? `<div class="tkr"><span class="sm mut">Tokens:</span>${L.map(D => tokBtn(s, o, D)).join('')}</div>` : '';
+}
+/* entries for the list of active effects */
+const tokFx = (s, o) =>
+  tokDefs(s, o)
+    .map(D => [D, tokVal(s, o, D)])
+    .filter(([D, v]) => D.lv || v)
+    .map(([D, v]) => ({ c: D.c || 'R', n: D.n + (D.lv ? ': ' + D.lv[v] : D.on === 'foe' ? ' token' : ''), t: D.t || '', sh: '', bad: D.bad, k: D.kw || '', tk: 1 }));
+function tokInfo(r) {
+  const G = g(),
+    s = +r[1],
+    o = G && G.ops[s] && G.ops[s].find(x => String(x.id) === r[2]),
+    D = o && tokDef(s, o, r[3]);
+  if (!D) return null;
+  const v = tokVal(s, o, D),
+    full = D.kw && infoContent(D.kw);
+  return {
+    t: D.n + (D.lv ? ': ' + D.lv[v] : ''),
+    s: 'Token · ' + esc(o.name),
+    h: `<div class="tkbig" style="--t:${esc(D.col || '#ddd')}">${tokSvg(D, v)}</div>${full ? full.h : `<p>${esc(D.t || '')}</p>`}${D.get ? '' : `<div class="tkr">${tokBtn(s, o, D)}</div>`}`,
+  };
+}
+/* Pick Up Marker / Place Marker */
+function tokCarry(s, o, v) {
+  const D = tokDef(s, o, 'carry');
+  if (D) tokSet(s, o, D, v);
+}
+/* ---------- team markers in the killzone: G.tmk = [{k, s, x, y}], x/y in inches, no x = not placed yet ---------- */
+function tmkDefs(s) {
+  const G = g(),
+    p = S.cfg.p[s];
+  if (!G || !frOn() || !teamOf(s)) return [];
+  return (TMKT[teamOf(s)] || []).filter(M => {
+    if (M.eq) return !!(G.eq && G.eq[s] && 'f:' + M.eq in G.eq[s]);
+    if (M.ploy) return (p.ploys || []).some(x => x.n === M.ploy && G.used[s][x.id]);
+    return true;
+  });
+}
+/* all markers standing in the killzone */
+function tmkOn() {
+  const G = g();
+  return ((G && G.tmk) || []).map(m => ({ m, M: tmkDefs(m.s).find(x => x.k === m.k) })).filter(x => x.M);
+}
+const tmkGet = (s, k) => ((g() && g().tmk) || []).find(m => m.s === s && m.k === k);
+function tmkPut(s, k, x, y) {
+  const G = g(),
+    M = tmkDefs(s).find(z => z.k === k),
+    old = tmkGet(s, k);
+  if (!M) return;
+  push();
+  if (old) Object.assign(old, { x, y });
+  else (G.tmk = G.tmk || []).push({ k, s, x, y });
+  log(pname(s) + ': ' + M.n + (old ? ' moved' : ' placed'));
+}
+function tmkDel(s, k) {
+  const G = g(),
+    m = tmkGet(s, k);
+  if (!m) return;
+  push();
+  G.tmk = G.tmk.filter(x => x !== m);
+  log(pname(s) + ': ' + (tmkDefs(s).find(z => z.k === k) || { n: 'Marker' }).n + ' removed');
+}
+/* buttons for the killzone tab */
+function tmkBox(cur) {
+  const L = [0, 1].flatMap(s => tmkDefs(s).map(M => [s, M])).filter(([s, M]) => !cur || cur === s + '|' + M.k);
+  if (!L.length) return '';
+  return `<div class="box tmkb"><h3>Team markers</h3>${L.map(([s, M]) => {
+    const on = tmkGet(s, M.k),
+      v = `data-v="${s}|${esc(M.k)}"`;
+    return `<div class="row"><span class="tkbn" style="--t:${esc(M.col)}">${tokSvg(M, 1)}</span><b>${esc(M.n)}</b>${M.info ? ib(M.info, M.n + ' explain') : ''}<span class="sm" style="color:${col(s)}">${esc(pname(s))}</span><span style="flex:1"></span><button data-kz="tmk-put" ${v}>${on ? 'Move' : 'Place'}</button>${on ? `<button data-kz="tmk-del" ${v}>${M.pick ? 'Picked up' : 'Remove'}</button>` : ''}</div><p class="hint">${esc(M.t)}${M.gap ? ` Place it wholly within your territory, more than ${M.gap}" from other markers.` : ''}</p>`;
+  }).join('')}</div>`;
+}
+/* Ready step: markers that last one Turning Point disappear */
+function tmkReady() {
+  const G = g();
+  if (!G.tmk) return;
+  G.tmk = G.tmk.filter(m => {
+    const M = (TMKT[teamOf(m.s)] || []).find(x => x.k === m.k);
+    if (M && M.tp) log(pname(m.s) + ': ' + M.n + ' removed');
+    return M && !M.tp;
+  });
+  G.tmk.forEach(m => m.k === 'cadaver' && toast('Bloody Cadaver: the Gore Tank of one Goremonger that controls it can increase by one level.'));
+}
 /* rules/effects: Active effects of an operative, colour-coded by the kind of rule they come from; totals of APL and Move */
 /* kind of source: [name, colour, how long it lasts, examples]. The letter is shown with the colour, so nobody has to rely on the colour alone. */
 const SRC = {
@@ -7220,8 +7437,7 @@ const FPLAST = ['Shock Assault', 'Wrath of Vengeance', 'Unbridled Aggression', '
 function fxOwn(s, o) {
   const G = g(),
     a = G.act && G.act.s === s && G.act.id == o.id ? G.act : null,
-    L = [],
-    tk = o.tok || {};
+    L = [];
   if (o.inc) return L;
   if (isInj(o)) {
     const ig = o.nem ? '' : injIgn(s);
@@ -7232,10 +7448,7 @@ function fxOwn(s, o) {
     res = ap.length && ctO(s, o, 'Resolute');
   ap.forEach(([c, n, v, d]) => L.push({ c, n, t: `APL ${v > 0 ? '+1' : '−1'} ${d}`, sh: `APL ${v > 0 ? '+1' : '−1'}`, bad: v < 0 }));
   if (res) L.push({ c: 'R', n: 'Resolute', t: 'changes to its APL stat are ignored', sh: 'APL changes ignored', k: 'ctx|Resolute' });
-  if (frOn() && tk.poison) L.push({ c: 'R', n: 'Poison token', t: '1 damage whenever it is activated', sh: '', bad: 1, k: 'kw|pois' });
-  if (frOn() && tk.blaze) L.push({ c: 'R', n: 'Blaze token', t: 'D3 damage whenever it is activated, then remove the token on a 3+ or for APL −1', sh: '', bad: 1, k: 'kw|blaze' });
-  if (frOn() && tk.bleed) L.push({ c: 'A', n: 'Bleeding token', t: 'a Goremonger within 8" can remove it to increase its Gore Tank', sh: '', bad: 1, k: 'kw|bleed' });
-  if (frOn() && (frOrator(s) || {}).id == o.id) L.push({ c: 'R', n: 'ORATOR', t: 'friendly Sanctifiers within ' + (o.tpl === 'conf' ? 6 : 3) + '" benefit from the SERMON', sh: '', k: 'kw|orat' });
+  L.push(...tokFx(s, o));
   if (abOn() && o.optics) L.push({ c: 'A', n: 'Optics', t: 'when it shoots, enemy operatives cannot be obscured, until the start of its next activation', sh: '' });
   if (abOn() && o.gf) L.push({ c: 'A', n: 'Gore-Fuel', t: 'its fleshskewer has Severe until it is used', sh: '' });
   if (nAmb(s, o)) L.push({ c: 'M', n: 'Ambush Advantage', t: 'set up this Turning Point: its weapons have Accurate 1', sh: 'Accurate 1' });
@@ -7282,9 +7495,10 @@ function fxAlways(s, o) {
   td.eq.filter(e => p.equip['f:' + e[0]]).forEach(e => L.push({ c: 'E', n: e[0], k: 'fe|' + p.team + '|' + e[0] }));
   return L;
 }
-/* short chips on an operative card */
+/* short chips on an operative card; tokens are drawn beside the health bar instead */
 const fxChips = (s, o) =>
   fxOwn(s, o)
+    .filter(e => !e.tk)
     .map(e => `<span class="fxc${e.bad ? ' bad' : ''}" style="--s:${SRC[e.c][1]}" title="${esc(SRC[e.c][0] + ': ' + e.n + ', ' + e.t)}">${srcB(e.c)}<span>${esc(e.n)}${e.sh ? ' <b>' + esc(e.sh) + '</b>' : ''}</span></span>`)
     .join('');
 const fxRow = e =>
@@ -7317,7 +7531,7 @@ function fxPanel(s, o) {
   const nur = [0, 1].some(x => x !== s && !(x === 1 && pve()) && isT(x, 'plague-marines'));
   return `<div class="fxp"><div class="fxtot">${tot.join('')}</div>${
     own.length || pl.length ? `<ul class="fxu">${own.concat(pl).map(fxRow).join('')}</ul>` : '<p class="hint">No temporary effects.</p>'
-  }${
+  }${tokCtl(s, o)}${
     o.nem ? '' : `<div class="row fxa"><span class="sm mut">APL −1 until the end of its next activation:</span>${b('stun', 'Stun')}${b('sgr', 'Stun Grenade')}${nur ? b('nurg', 'Nurglings') : ''}</div>`
   }${
     al.length
@@ -9962,6 +10176,8 @@ function applyExt() {
         });
         TD[t.slug] = d;
       }
+      if (Array.isArray(t.tokens)) TOKT[t.slug] = t.tokens.filter(x => x && x.k && x.n);
+      if (Array.isArray(t.markers)) TMKT[t.slug] = t.markers.filter(x => x && x.k && x.n);
       if (t.pdf) GWPDF[t.slug] = t.pdf;
     }),
   );
@@ -13787,7 +14003,7 @@ function fireHtml() {
 }
 function opCard(s, o, mini) {
   const inj = !o.inc && o.w < o.mw / 2;
-  return `<div class="op ${o.inc ? 'dead' : o.st === 'X' ? 'x' : ''}" style="--c:${col(s)}"><div class="h">${o.inc ? '' : ordSym(o.order)}<b>${esc(o.name)}</b><span class="sm mut">${o.inc ? 'incapacitated' : o.esc ? 'escaped' : o.res ? 'in reserve' : o.st === 'X' ? 'expended' : 'ready'}${mini && o.tok && o.tok.poison ? ' · Poison' : ''}${mini && o.tok && o.tok.blaze ? ' · Blaze' : ''}</span></div>${hpBar(o)}
+  return `<div class="op ${o.inc ? 'dead' : o.st === 'X' ? 'x' : ''}" style="--c:${col(s)}"><div class="h">${o.inc ? '' : ordSym(o.order)}<b>${esc(o.name)}</b><span class="sm mut">${o.inc ? 'incapacitated' : o.esc ? 'escaped' : o.res ? 'in reserve' : o.st === 'X' ? 'expended' : 'ready'}</span></div>${hpRow(s, o)}
  <div class="ctl"><button data-a="w" data-s="${s}" data-id="${o.id}" data-d="-1" aria-label="1 damage">−1</button>${mini ? '' : `<button data-a="w" data-s="${s}" data-id="${o.id}" data-d="-3" aria-label="3 damage">−3</button>`}<span class="sm" style="min-width:52px;text-align:center"><b>${o.w}</b>/${o.mw} W</span><button data-a="w" data-s="${s}" data-id="${o.id}" data-d="1" aria-label="Regain 1 wound">+1</button>${inj ? '<span class="wtag">injured</span>' : ''}${mini ? '' : `<span class="chip ord${o.order === 'E' ? 'E' : 'C'}">${o.order === 'E' ? 'Engage' : 'Conceal'}</span>${o.ca ? '<span class="chip">Counteract used</span>' : ''}${o.beh ? `<span class="chip">${behOf(o.beh).n}</span>` : ''}<button data-a="ord" data-s="${s}" data-id="${o.id}">Order ↔</button><button data-a="st" data-s="${s}" data-id="${o.id}">${o.st === 'R' ? '→ expended' : '→ ready'}</button><button data-a="kill" data-s="${s}" data-id="${o.id}">${o.inc ? 'Back' : 'Incapacitate'}</button>`}</div>${mini ? '' : opExtra(s, o)}</div>`;
 }
 
@@ -14552,6 +14768,7 @@ document.addEventListener('click', e => {
       const o = G.ops[G.act.s].find(x => x.id == G.act.id),
         n = k === 'free' ? 'Free action' : actName(G.act, o, k, (actList().find(x => x[0] === k) || [0, k])[1]);
       G.act.acts.push([k, c, n]);
+      if (k === 'pick' || k === 'place') tokCarry(G.act.s, o, k === 'pick' ? 1 : 0);
       if (k === 'mis' && nNemG()) nMisDo();
       if ((k === 'sht' || k === 'fgt') && G.act.s !== 2) {
         diceFromAct(k);
@@ -14605,17 +14822,12 @@ document.addEventListener('click', e => {
       break;
     }
     case 'tok': {
+      const o = op(),
+        D = o && tokDef(s, o, t.dataset.k);
+      if (!D) return;
       push();
-      const o = op();
-      o.tok = o.tok || {};
-      o.tok[t.dataset.k] = !o.tok[t.dataset.k];
-      log(o.name + (o.tok[t.dataset.k] ? ' gains ' : ' loses ') + TOKN[t.dataset.k] + '-Token');
-      break;
-    }
-    case 'gore': {
-      push();
-      const o = op();
-      o.gore = (o.gore + 1) % 3;
+      tokSet(s, o, D, +t.dataset.v);
+      if (/^(fx|tok)\|/.test(INFO_CUR || '')) showInfo(INFO_CUR, true);
       break;
     }
     case 'kill': {
@@ -15078,6 +15290,7 @@ function defPlan(A) {
   const d = D(),
     c = d.cond,
     r = d.aw.r,
+    seek = r.seek || frDoused(),
     L = [];
   const n0 = 3 + nXdef();
   let n = n0;
@@ -15100,15 +15313,15 @@ function defPlan(A) {
     covRaw = false;
     L.push(['No cover', 'Shooter is within 2"']);
   }
-  const vimp = c.van && c.tord === 'C' && c.cover === 'light' && !(r.seek || r.seekl);
+  const vimp = c.van && c.tord === 'C' && c.cover === 'light' && !(seek || r.seekl);
   if (c.tord === 'C' && covRaw) {
-    const ok = r.seek || (r.seekl && c.cover === 'light') || (c.van && c.cover === 'light');
+    const ok = seek || (r.seekl && c.cover === 'light') || (c.van && c.cover === 'light');
     if (!ok) {
       valid = false;
       L.push(['Not a valid target', 'Conceal order in cover cannot be shot']);
     } else
       L.push([
-        r.seek ? 'Seek' : r.seekl && c.cover === 'light' ? 'Seek Light' : 'Vantage',
+        seek ? (r.seek ? 'Seek' : 'Seek (Doused token)') : r.seekl && c.cover === 'light' ? 'Seek Light' : 'Vantage',
         'Conceal target can be selected despite cover, but keeps its cover save',
       ]);
   }
@@ -15576,6 +15789,10 @@ function onDiceClick(a, t) {
       o.w = abMir(o, o.w - X.dmg);
       o.tok = o.tok || {};
       const xs = d.aw.x || [];
+      if (frDoused()) {
+        o.tok.doused = 0;
+        log(o.name + ' loses Doused');
+      }
       if (frOn() && X.dmg > 0 && xs.includes('Poison') && !o.tok.poison && !isT(d.ds, 'plague-marines')) {
         o.tok.poison = 1;
         log(o.name + ' gains a Poison token');
@@ -15994,7 +16211,6 @@ function autoCrit5() {
 }
 /* dice/team-helpers: Team data in setup and dice roller */
 /* ================= TEAM INTEGRATION ================= */
-const TOKN = { poison: 'Poison', blaze: 'Blaze', bleed: 'Bleeding' };
 const XR = {
   Poison: 'If you inflict damage with any successes, the target gains a Poison token (1 damage whenever it is activated).',
   Toxic: '+1 to both Dmg stats against an enemy operative that had one of your Poison tokens at the start of the action.',
@@ -16003,13 +16219,6 @@ const XR = {
   Ritual: 'The first time you inflict damage in the sequence, you can increase this operative\'s Gore Tank.',
   Drag: 'Before damage, move the target up to 2" per unblocked success towards this operative, as close as possible.',
 };
-function tokTypes(side) {
-  if (!frOn()) return [];
-  const t = tdOf(1 - side);
-  const r = t && t.tok ? t.tok.slice() : [];
-  if (abOn() && isT(1 - side, 'goremonger')) r.push('bleed');
-  return r;
-}
 function inPlay(k) {
   const a = S.cfg.p.map((p, i) => (i == 1 && pve() ? '' : p.team)).filter(x => TD[x]);
   return !a.length || a.includes(k);
@@ -16096,10 +16305,7 @@ function wpTable(t) {
 function opExtra(s, o) {
   const t = tplOf(s, o);
   let h = nem() ? nOpExtra(s, o) : '';
-  const gt = frOn() && o.gore != null;
-  const toks = tokTypes(s);
-  if (toks.length || gt)
-    h += `<div class="ctl" style="margin-top:4px">${toks.map(k => `<button data-a="tok" data-s="${s}" data-id="${o.id}" data-k="${k}" class="tk ${o.tok && o.tok[k] ? 'on' : ''}">${TOKN[k]}</button>`).join('')}${gt ? `<button data-a="gore" data-s="${s}" data-id="${o.id}" class="tk on">Gore Tank: ${['empty', 'half', 'full'][o.gore]}</button>` : ''}</div>`;
+  h += tokCtl(s, o);
   if (t)
     h += `<div class="sm mut" style="margin-top:4px">APL ${t.apl} · Move ${t.mv}" · Save ${t.sv}+</div><details class="sm"><summary>Weapons and abilities</summary>${wpTable(t)}${t.opt ? `<p class="hint">Options: ${esc(t.opt)}</p>` : ''}${t.ab.length ? `<ul class="rl">${t.ab.map(a => `<li><b>${esc(a[0])}:</b> ${esc(a[1])}</li>`).join('')}</ul>` : ''}</details>`;
   return h + ssDcRow(s, o, t);
@@ -16481,6 +16687,7 @@ const K = (() => {
     mTags = [];
   let dims = true,
     meas = false,
+    put = null /* team marker to be placed with the next tap: 'player|key' */,
     mA = null,
     mB = null,
     ED = null,
@@ -17062,6 +17269,44 @@ const K = (() => {
     cx.fillStyle = c || '#ece6d6';
     cx.fillText(s, q[0], q[1] + 4);
   }
+  /* team markers (rules/tokens.js) are drawn as 20 mm markers */
+  const TMR = 0.4;
+  /* a flat round marker */
+  function mkDisc(x, y, r, bc, dark) {
+    const pts = [];
+    for (let k = 0; k < 12; k++) {
+      const an = (k / 12) * Math.PI * 2;
+      pts.push([x + Math.cos(an) * r, y + Math.sin(an) * r]);
+    }
+    if (!ortho)
+      for (let k = 0; k < 12; k++) {
+        const p = pts[k],
+          q = pts[(k + 1) % 12];
+        const n = norm([(p[0] + q[0]) / 2 - x, (p[1] + q[1]) / 2 - y, 0]);
+        const c = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, 0.15];
+        if (dot(n, sub(C0.e, c)) <= 0) continue;
+        const sh = 0.6 + 0.4 * Math.max(0, dot(n, LV));
+        faces.push({
+          P: [
+            [p[0], p[1], 0],
+            [q[0], q[1], 0],
+            [q[0], q[1], 0.3],
+            [p[0], p[1], 0.3],
+          ].map(proj),
+          d: Math.hypot(...sub(c, C0.e)),
+          col: `rgb(${(bc[0] * 0.85 * sh) | 0},${(bc[1] * 0.85 * sh) | 0},${(bc[2] * 0.85 * sh) | 0})`,
+          pid: 'm',
+          sc: dark ? 'rgba(230,226,214,.7)' : 0,
+        });
+      }
+    faces.push({
+      P: pts.map(p => proj([p[0], p[1], 0.3])),
+      d: ortho ? -1 : Math.hypot(...sub([x, y, 0.3], C0.e)) - 0.01,
+      col: `rgb(${bc[0]},${bc[1]},${bc[2]})`,
+      pid: 'm',
+      sc: dark ? 'rgba(230,226,214,.8)' : 'rgba(20,18,14,.6)',
+    });
+  }
   function ring(x, y, r, c, w, dash) {
     const P = [];
     for (let k = 0; k <= 40; k++) {
@@ -17591,41 +17836,18 @@ const K = (() => {
         if (ms && ms.o != null)
           ring(x, y, r + 0.28, ms.o ? 'rgba(65,169,201,.95)' : 'rgba(224,72,62,.95)', 4, ms.st === 'con' ? [6, 4] : null);
         else ring(x, y, r + 0.22, 'rgba(255,248,220,.75)', 2);
-        const pts = [];
-        for (let k = 0; k < 12; k++) {
-          const an = (k / 12) * Math.PI * 2;
-          pts.push([x + Math.cos(an) * r, y + Math.sin(an) * r]);
-        }
-        if (!ortho)
-          for (let k = 0; k < 12; k++) {
-            const p = pts[k],
-              q = pts[(k + 1) % 12];
-            const n = norm([(p[0] + q[0]) / 2 - x, (p[1] + q[1]) / 2 - y, 0]);
-            const c = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, 0.15];
-            if (dot(n, sub(C0.e, c)) <= 0) continue;
-            const sh = 0.6 + 0.4 * Math.max(0, dot(n, LV));
-            faces.push({
-              P: [
-                [p[0], p[1], 0],
-                [q[0], q[1], 0],
-                [q[0], q[1], 0.3],
-                [p[0], p[1], 0.3],
-              ].map(proj),
-              d: Math.hypot(...sub(c, C0.e)),
-              col: `rgb(${(bc[0] * 0.85 * sh) | 0},${(bc[1] * 0.85 * sh) | 0},${(bc[2] * 0.85 * sh) | 0})`,
-              pid: 'm',
-              sc: o === 'k' ? 'rgba(230,226,214,.7)' : 0,
-            });
-          }
-        faces.push({
-          P: pts.map(p => proj([p[0], p[1], 0.3])),
-          d: ortho ? -1 : Math.hypot(...sub([x, y, 0.3], C0.e)) - 0.01,
-          col: `rgb(${bc[0]},${bc[1]},${bc[2]})`,
-          pid: 'm',
-          sc: o === 'k' ? 'rgba(230,226,214,.8)' : 'rgba(20,18,14,.6)',
-        });
+        mkDisc(x, y, r, bc, o === 'k');
         for (let k = n0; k < faces.length; k++) faces[k].pid = 'mk:' + mi;
         obTag(faces, n0, [x - r, y - r, 0, x + r, y + r, 0.3]);
+      });
+    if (!ED)
+      tmkOn().forEach(({ m, M }) => {
+        const n0 = faces.length;
+        if (M.r) ring(m.x, m.y, TMR + M.r, M.col, 2, [6, 5]);
+        ring(m.x, m.y, TMR + 0.18, m.s ? 'rgba(65,169,201,.95)' : 'rgba(224,72,62,.95)', 3);
+        mkDisc(m.x, m.y, TMR, [1, 3, 5].map(i => parseInt(M.col.slice(i, i + 2), 16)), false);
+        for (let k = n0; k < faces.length; k++) faces[k].pid = 'tmk:' + m.s + '|' + m.k;
+        obTag(faces, n0, [m.x - TMR, m.y - TMR, 0, m.x + TMR, m.y + TMR, 0.3]);
       });
     if (ortho)
       pieces.forEach(p => {
@@ -17711,6 +17933,18 @@ const K = (() => {
         cx.fillText(n, q[0], q[1] - 1);
       });
     }
+    if (!ED)
+      tmkOn().forEach(({ m, M }) => {
+        const q = proj([m.x, m.y, 0.3]);
+        cx.font = '700 11.5px Barlow,sans-serif';
+        cx.textAlign = 'center';
+        const w = cx.measureText(M.n).width + 10;
+        cx.fillStyle = m.s ? 'rgba(40,130,165,.95)' : 'rgba(190,56,46,.95)';
+        cx.fillRect(q[0] - w / 2, q[1] - 26, w, 17);
+        cx.fillStyle = '#fff';
+        cx.fillText(M.n, q[0], q[1] - 13);
+        mTags.push([q[0] - w / 2, q[1] - 26, w, 17, 'tmk:' + m.s + '|' + m.k]);
+      });
     overlay();
     if (L.empty) {
       cx.fillStyle = 'rgba(18,20,17,.8)';
@@ -17728,6 +17962,8 @@ const K = (() => {
     $('kzleg').textContent =
       (ED
         ? 'Editing: ' + layName(ED.id) + ' · drag terrain and markers'
+        : put
+          ? 'Tap the place for the ' + putDef().n
         : meas
           ? 'Measure: tap two points on the floor'
           : layName(effLay()) +
@@ -17973,6 +18209,14 @@ const K = (() => {
       dirty = true;
       return;
     }
+    if (put && drag && drag.mv < 6 && pts.size === 1) {
+      const q = floorAt(...rel(e));
+      if (q) putAt(clamp(q[0], TMR, BW() - TMR), clamp(q[1], TMR, BH() - TMR));
+      pts.delete(e.pointerId);
+      drag = null;
+      pinch = 0;
+      return;
+    }
     if (meas && drag && drag.mv < 6 && pts.size === 1) {
       const [sx, sy] = rel(e);
       const q = floorAt(sx, sy);
@@ -18067,9 +18311,22 @@ const K = (() => {
   <div class="row"><button class="pri" data-kz="ed-save">Save</button><button data-kz="ed-cancel">Cancel</button>${offLay(ED.id) ? '<button data-kz="ed-off">Load official map</button>' : ''}</div>
   ${ED.msg ? `<p class="hint">${esc(ED.msg)}</p>` : ''}`;
   }
+  const putDef = () => tmkDefs(+put.split('|')[0]).find(M => M.k === put.split('|')[1]) || { n: 'marker' };
+  function putAt(x, y) {
+    const [s, k] = put.split('|'),
+      gap = putDef().gap,
+      near = (m, r) => Math.hypot(m.x - x, m.y - y) - r - TMR <= gap;
+    tmkPut(+s, k, x, y);
+    if (gap && (lay().mk.some((m, i) => !nMkGone(i) && near(m, 0.79)) || tmkOn().some(({ m, M }) => !(m.s === +s && M.gap) && near(m, TMR))))
+      toast(`Closer than ${gap}" to another marker: check the distance on the table.`);
+    put = null;
+    dirty = true;
+    render();
+  }
   function kzSelInfo(id) {
     const a = id.split(':');
     const back = `<p class="sm"><button data-kz="desel" style="min-height:36px">Close</button></p>`;
+    if (a[0] === 'tmk') return tmkBox(a[1]) + back;
     if (a[0] === 'mk') {
       const i = +a[1],
         m = lay().mk[i];
@@ -18097,6 +18354,10 @@ const K = (() => {
       el.innerHTML = editHtml();
       return;
     }
+    if (put) {
+      el.innerHTML = `<h3>Place ${esc(putDef().n)}</h3><p class="sm">Tap its place on the floor of the killzone. The map can still be moved and turned.</p><div class="row"><button data-kz="tmk-no">Cancel</button></div>`;
+      return;
+    }
     if (meas) {
       const dd = mA && mB ? Math.hypot(mB[0] - mA[0], mB[1] - mA[1]) : null;
       el.innerHTML = `<h3>Measure</h3><p class="sm">Tap point A and then point B on the board. A third tap starts a new measurement. The rings around A show 1", 2", 3" and 6". Measurements are horizontal on the floor.</p>${
@@ -18118,13 +18379,13 @@ const K = (() => {
       }<p class="hint">Measured in the model. Measure on the table for actual moves.${S.cfg.kz === 'gallowdark' || S.cfg.kz === 'tombworld' ? ' In this killzone distances are measured around walls.' : ''}</p>`;
       return;
     }
-    if (typeof sel === 'string' && /^(door|mk):/.test(sel)) {
+    if (typeof sel === 'string' && /^(door|mk|tmk):/.test(sel)) {
       el.innerHTML = kzSelInfo(sel);
       return;
     }
     const p = pieces.find(x => x.id === sel);
     if (!p) {
-      el.innerHTML = `<h3>Killzone ${esc(kz.n)}</h3><p class="sm">${esc(lenTxt(kz.d))} ${ortho ? 'Map view: from above like on the official map. Move the map by dragging it, mouse wheel or two fingers to zoom, twist two fingers or Shift-drag to turn. “Recenter” brings the official layout back.' : 'Drag to rotate, mouse wheel or two fingers to zoom. Two fingers, Shift-drag, right-drag or “Move” shift the view; “Recenter” brings it back.'} Tap terrain for rules and dimensions. With “Measure” you can measure any distance on the board.</p>${layHint()}<ul class="sm">${kz.rules.map(r => `<li><b>${esc(r[0])}:</b> ${esc(r[1])}</li>`).join('')}</ul><p class="sm">${lnk(kz.url, 'Killzone rules on Wahapedia')}</p>`;
+      el.innerHTML = tmkBox() + `<h3>Killzone ${esc(kz.n)}</h3><p class="sm">${esc(lenTxt(kz.d))} ${ortho ? 'Map view: from above like on the official map. Move the map by dragging it, mouse wheel or two fingers to zoom, twist two fingers or Shift-drag to turn. “Recenter” brings the official layout back.' : 'Drag to rotate, mouse wheel or two fingers to zoom. Two fingers, Shift-drag, right-drag or “Move” shift the view; “Recenter” brings it back.'} Tap terrain for rules and dimensions. With “Measure” you can measure any distance on the board.</p>${layHint()}<ul class="sm">${kz.rules.map(r => `<li><b>${esc(r[0])}:</b> ${esc(r[1])}</li>`).join('')}</ul><p class="sm">${lnk(kz.url, 'Killzone rules on Wahapedia')}</p>`;
       return;
     }
     const d = DESC[p.type] || ['Terrain', []],
@@ -18252,8 +18513,26 @@ const K = (() => {
       ubtn();
       info();
     }
+    if (c === 'tmk-put' || c === 'tmk-no') {
+      if (meas) cmd('meas');
+      put = c === 'tmk-put' && !ED ? v : null;
+      sel = null;
+      dirty = true;
+      info();
+      if (put) cv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      return;
+    }
+    if (c === 'tmk-del') {
+      const [s, k] = v.split('|');
+      sel = null;
+      dirty = true;
+      tmkDel(+s, k);
+      render();
+      return;
+    }
     if (c === 'meas') {
       if (ED) return;
+      put = null;
       meas = !meas;
       mA = mB = null;
       $('kzmeas').textContent = meas ? 'Stop measuring' : 'Measure';
@@ -18261,6 +18540,7 @@ const K = (() => {
       info();
     }
     if (c === 'edit') {
+      put = null;
       if (meas) cmd('meas');
       const kz = S.cfg.kz,
         sl = laySlots(kz);
@@ -18339,6 +18619,10 @@ const K = (() => {
     info();
   }
   window.KTK = {
+    putAt: (v, x, y) => {
+      put = v;
+      putAt(x, y);
+    },
     setSel: v => {
       sel = v;
       dirty = true;
@@ -18917,7 +19201,7 @@ function ssActApply() {
     const b = e.target.closest('[data-x]');
     if (!b) return;
     if (b.dataset.x === 'export') {
-      const data = { app: 'kt-tracker', v: 1, appVersion: 'v27', at: new Date().toISOString(), state: S, lib: LIB };
+      const data = { app: 'kt-tracker', v: 1, appVersion: 'v28', at: new Date().toISOString(), state: S, lib: LIB };
       const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
