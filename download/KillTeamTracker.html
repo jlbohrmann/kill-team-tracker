@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Kill Team">
-<meta name="kt-app-version" content="v21 · 1797960432-c7d8 · 2026-12-22">
+<meta name="kt-app-version" content="v22 · 1797960869-3f8e · 2026-12-22">
 <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAABr0lEQVR4nGMUEhFkoCVgIlXDORPdcya6NLSAVMBIZBBhutrozGUqWEBMaOC3CV8QIZtudOYyBGEait8RLPiNxuM6uBQ82rEqxhJExJhOvBacQUS86fgVo1uAx7PE2IEZHygWkG06HjtontEIWJCSEHXr0lE9HS13F4dbl44mxkXMntpz69JROHJzsSfWAqzhw8zMzMDAwMTEmJ4c+/HT51VrNx0+dnLjlp0MDAyPHj9dvW7LkyfPkdVjhhL2fIAGLM1NdLQ1psyY//Xrt0VLV/Px8vj7uJ89f6m6oZ2gXqLiID4m7Pv3H4uWrSZGMRpgYUD1EdaAEhIU+P79x+/fv/GbhdUconzw9NlzTk4OH09Xot2NAEwMsIIMwkdmw0FNY+fnL1/Cgnzxm4XVHCZkaQYcRePXr9+27dirq6OprqaC3w7MECYQRP/+/WNgYPj37//aDVsZGBhCAr0ZGBj+/f8PlyIIUEpTCosKrCag+ABPKJFnOroFlNiBy/c444AkO/AoxmIBcl2I1Sw0cfw1IPayCB5QeDSjNQmwmsNAh2bLQDe8cNlEfF4ZNG1TsgEAfkHhoELCWFkAAAAASUVORK5CYII=">
 <style>@font-face {
   font-family: 'Barlow';
@@ -347,8 +347,8 @@ body{padding-bottom:env(safe-area-inset-bottom)}
     <input type="file" id="x-file" accept="application/json,.json" hidden>
     <button data-ex="open" id="x-ex">▶ Example game</button>
     <p id="x-msg">Saves the current game, setup, rosters, ploys and saved weapons as a file.</p>
-    <p class="vv">Version v21</p>
-    <p>Claude 1797960432-c7d8 · Build 2026-12-22</p>
+    <p class="vv">Version v22</p>
+    <p>Claude 1797960869-3f8e · Build 2026-12-22</p>
     <p id="x-ver"></p>
   </div></details>
 </div></header>
@@ -374,6 +374,10 @@ body{padding-bottom:env(safe-area-inset-bottom)}
     <div id="kzbar">
       <button data-kz="map" id="kzmap">Map view</button>
       <button data-kz="iso" id="kz3d" class="on">3D view</button>
+      <button data-kz="zin" id="kzzin" aria-label="Zoom in" title="Zoom in">＋</button>
+      <button data-kz="zout" id="kzzout" aria-label="Zoom out" title="Zoom out">－</button>
+      <button data-kz="turn" id="kzturn" title="Turn the view by a quarter">↻ 90°</button>
+      <button data-kz="ctr" id="kzctr">Recenter</button>
       <button data-kz="spin" id="kzspin">Rotation: off</button>
       <button data-kz="lbl" id="kzlbl">Labels: on</button>
       <button data-kz="mk" id="kzmk">Markers: on</button>
@@ -382,7 +386,6 @@ body{padding-bottom:env(safe-area-inset-bottom)}
       <button data-kz="meas" id="kzmeas">Measure</button>
       <button data-kz="edit" id="kzedit">Edit layout</button>
       <button data-kz="pan" id="kzpan" title="One finger moves the view instead of rotating it">Move: off</button>
-      <button data-kz="ctr" id="kzctr">Recenter</button>
     </div>
     <div id="kzinfo"></div>
   </div>
@@ -1002,6 +1005,114 @@ function vpAt(q, x, y) {
 /* colours of the pieces seen from above: light walls, darker floors (the top floor lighter), rubble, fire steps and doors in their own colours */
 const VPMAP = { metal: '#a9b1bb', gate: '#e08a3c', rust: '#a5613f', rub: '#94765a', lrub: '#8f8a66', fire: '#b08650' };
 const vpMapCol = (m, z1) => (m === 'slab' ? (z1 > 5 ? '#a19a82' : '#7f7a68') : VPMAP[m] || '#ddd5bd');
+/* shared/map-view: zoom, turn and move for the top-down map, used by the killzone tab and the example game.
+   mapView(size, board, pad): functions that return [width, height] of the canvas, [width, height] of the board in inches and
+   the space kept free beside the board in pixels [left/right, top/bottom]. The start view shows the whole board, edge A at the bottom.
+   z = zoom (1 = whole board), a = clockwise turn in radians, x and y = shift of the view's centre in inches. */
+function mapView(size, board, pad) {
+  const ZMAX = 6,
+    HALF = Math.PI / 2,
+    now = { z: 1, a: 0, x: 0, y: 0 },
+    goal = { z: 1, a: 0, x: 0, y: 0 },
+    lim = (v, a, b) => Math.max(a, Math.min(b, v));
+  let two = null;
+  /* pixels per inch that show the whole board at this angle */
+  const fit = a => {
+    const [w, h] = size(),
+      [bw, bh] = board(),
+      [px, py] = pad(),
+      c = Math.abs(Math.cos(a)),
+      s = Math.abs(Math.sin(a));
+    return Math.max(1, Math.min((w - 2 * (px * c + py * s)) / (bw * c + bh * s), (h - 2 * (px * s + py * c)) / (bw * s + bh * c)));
+  };
+  const calc = v => {
+    const [w, h] = size(),
+      [bw, bh] = board();
+    return { sc: fit(v.a) * v.z, a: v.a, c: Math.cos(v.a), s: Math.sin(v.a), w2: w / 2, h2: h / 2, mx: bw / 2 + v.x, my: bh / 2 + v.y };
+  };
+  /* board inches to pixels and back */
+  const to = (o, x, y) => {
+    const dx = (x - o.mx) * o.sc,
+      dy = (y - o.my) * o.sc;
+    return [o.w2 + dx * o.c + dy * o.s, o.h2 + dx * o.s - dy * o.c];
+  };
+  const from = (o, px, py) => {
+    const u = (px - o.w2) / o.sc,
+      v = (py - o.h2) / o.sc;
+    return [o.mx + u * o.c + v * o.s, o.my + u * o.s - v * o.c];
+  };
+  /* shifts the view so that board point q lies under pixel (px, py) */
+  const hold = (q, px, py) => {
+    const p = from(calc(goal), px, py),
+      [bw, bh] = board();
+    goal.x = lim(goal.x + q[0] - p[0], -bw / 2, bw / 2);
+    goal.y = lim(goal.y + q[1] - p[1], -bh / 2, bh / 2);
+  };
+  const zoom = (f, px, py) => {
+    const [w, h] = size(),
+      x = px == null ? w / 2 : px,
+      y = py == null ? h / 2 : py,
+      q = from(calc(goal), x, y);
+    goal.z = lim(goal.z * f, 1, ZMAX);
+    hold(q, x, y);
+  };
+  const move = (dx, dy) => {
+    const [w, h] = size();
+    hold(from(calc(goal), w / 2, h / 2), w / 2 + dx, h / 2 + dy);
+  };
+  return {
+    calc: () => calc(now),
+    to,
+    from,
+    zoom,
+    move,
+    turn: d => (goal.a += d),
+    quarter: () => (goal.a = (Math.round(goal.a / HALF) + 1) * HALF),
+    /* two fingers at pixels A and B: zoom, turn and move together; small twists while zooming do not turn the map */
+    fingers(A, B) {
+      const n = { d: Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, t: Math.atan2(B[1] - A[1], B[0] - A[0]), x: (A[0] + B[0]) / 2, y: (A[1] + B[1]) / 2 };
+      if (two) {
+        let da = n.t - two.t;
+        da -= Math.round(da / (2 * Math.PI)) * 2 * Math.PI;
+        n.tw = two.tw + da;
+        n.on = two.on || Math.abs(n.tw) > 0.2;
+        const o = calc(goal),
+          q = from(o, two.x, two.y);
+        if (n.on) goal.a += da;
+        goal.z = lim((o.sc * n.d) / two.d / fit(goal.a), 1, ZMAX);
+        hold(q, n.x, n.y);
+      } else {
+        n.tw = 0;
+        n.on = false;
+      }
+      two = n;
+    },
+    /* end of a two-finger or turning gesture: an almost straight map becomes straight */
+    end() {
+      two = null;
+      const r = Math.round(goal.a / HALF) * HALF;
+      if (Math.abs(goal.a - r) < 0.14) goal.a = r;
+    },
+    /* back to the start view, by the shorter way round */
+    reset(jump) {
+      const full = 2 * Math.PI;
+      now.a -= Math.round(now.a / full) * full;
+      Object.assign(goal, { z: 1, a: 0, x: 0, y: 0 });
+      if (jump) Object.assign(now, goal);
+    },
+    /* one animation step towards the goal; true while the view is still changing */
+    step(k) {
+      let on = false;
+      ['z', 'a', 'x', 'y'].forEach(p => {
+        const d = goal[p] - now[p];
+        if (!d) return;
+        now[p] = Math.abs(d) < 1e-3 ? goal[p] : now[p] + d * k;
+        on = true;
+      });
+      return on;
+    },
+  };
+}
 </script>
 <script>
 {
@@ -2286,16 +2397,16 @@ OFFL['ao25-volkus-3'] = {"p":[["A",21.0,16.0,90],["B",10.0,6.0,0],["C",12.75,15.
 OFFL['ao25-volkus-4'] = {"p":[["A",6.0,15.0,90],["B",17.0,10.0,270],["C",7.25,5.25,0],["D",25.125,17.125,90],["E",14.25,17.5,180],["F",24.625,3.75,0],["G",16.5,3.5,0],["H",16.375,10.5,0],["I",24.0,13.75,90],["J",4.25,8.375,0],["K",26.0,9.625,0],["L",15.0,7.25,0],["M",4.5,17.875,0],["N",14.5,13.125,0]],"mk":[[7.04,12.92,"or"],[24.21,11.04,"k"],[14.98,9.25,"g"]],"dz":["y",3,1]};
 OFFL['ao25-volkus-5'] = {"p":[["A",17.0,4.0,270],["B",11.0,18.0,180],["C",5.25,8.75,90],["D",25.125,11.875,270],["E",23.25,17.5,180],["F",25.375,3.75,0],["G",7.5,3.5,0],["H",12.625,10.5,0],["I",18.0,12.75,90],["J",3.25,8.625,0],["K",4.0,18.625,0],["L",8.25,20.0,90],["M",18.5,1.125,0],["N",14.125,20.5,90]],"mk":[[25.2,13.8,"or"],[14.96,11.04,"k"],[5.19,8.04,"g"]],"dz":["y",3,1]};
 OFFL['ao25-volkus-6'] = {"p":[["A",6.0,10.0,180],["B",24.0,7.0,90],["C",14.75,10.75,90],["D",24.125,17.125,90],["E",7.75,17.5,180],["F",11.625,3.75,0],["G",21.5,14.5,0],["H",15.375,18.5,0],["I",13.0,9.25,90],["J",3.25,3.375,0],["K",5.5,9.375,0],["L",26.0,9.75,0],["M",3.125,8.5,90],["N",26.5,3.875,0]],"mk":[[23.76,13.8,"or"],[14.96,11.04,"k"],[7.02,8.21,"g"]],"dz":["y",3,1]};
-OFFL2['nem-volkus-jo1'] = {"p":[["A",7.0,15.0,90],["B",19.0,4.0,270],["C",24.75,15.25,0],["D",5.875,4.875,270],["E",16.75,17.5,180],["F",15.75,12.375,270],["G",10.5,6.5,0],["H",23.375,18.5,0],["I",27.0,4.75,90],["J",1.25,9.625,0],["K",22.0,15.375,0],["L",17.0,1.25,0],["M",5.5,18.125,0],["N",16.5,6.875,0]],"mk":[[22.67,14.06,"or"],[9.42,11.98,"or"],[15.37,9.28,"or"]],"dz":["y",3,0],"zn":[[0,0,30,3,"P"],[0,3,30,11,"p"],[0,11,30,19,"n"],[0,19,30,22,"N"]],"ov":[["l",0,11,30,11,"dk"],["l",15,0,15,22,"th"]]};
+OFFL2['nem-volkus-jo1'] = {"p":[["A",7.0,15.0,90],["B",19.0,4.0,270],["C",24.75,15.25,0],["D",5.875,4.875,270],["E",16.75,17.5,180],["F",15.75,12.375,270],["G",10.5,6.5,0],["H",23.375,18.5,0],["I",27.0,4.75,90],["J",1.25,9.625,0],["K",22.0,15.375,0],["L",17.0,1.25,0],["M",5.5,18.125,0],["N",16.5,6.875,0]],"mk":[[22.27,13.95,"or"],[9.1,11.9,"or"],[15.37,9.28,"or"]],"dz":["y",3,0],"zn":[[0,0,30,3,"P"],[0,3,30,11,"p"],[0,11,30,19,"n"],[0,19,30,22,"N"]],"ov":[["l",0,11,30,11,"dk"],["l",15,0,15,22,"th"]]};
 OFFL2['nem-volkus-jo2'] = {"p":[["A",6.0,18.0,90],["B",23.0,16.0,270],["C",14.75,4.25,180],["D",6.125,9.125,90],["E",25.5,8.25,270],["F",14.25,12.625,270],["G",21.5,3.5,0],["H",15.125,18.5,0],["I",21.0,16.0,0],["J",4.25,3.375,0],["K",19.375,10.0,90],["L",21.0,13.25,0],["M",4.5,21.125,0],["N",20.5,18.875,0]],"mk":[[5.48,17.52,"or"],[23.98,16.06,"or"],[24.95,8.45,"or"],[6.81,7.89,"or"]],"dz":["y",3,0],"zn":[[0,0,30,3,"P"],[0,3,30,11,"p"],[0,11,30,19,"n"],[0,19,30,22,"N"]],"ov":[["l",0,11,30,11,"dk"],["l",15,0,15,22,"th"]]};
 OFFL2['nem-volkus-jo3'] = {"p":[["A",18.0,4.0,270],["B",6.0,15.0,270],["C",24.25,16.25,270],["D",6.875,5.125,180],["E",10.5,2.75,90],["F",14.75,11.625,270],["G",16.5,16.5,0],["H",18.5,12.375,90],["I",26.0,3.25,90],["J",15.375,20.75,90],["K",26.375,10.0,90],["L",4.0,12.25,0],["M",19.5,1.125,0],["N",3.5,18.125,0]],"mk":[[20.7,11.32,"or"]],"dz":["x",6,0],"zn":[[0,0,6,22,"P"],[6,0,15,22,"p"],[15,0,30,22,"n"]],"ov":[["l",15,0,15,22,"dk"],["l",0,11,30,11,"th"]]};
-OFFL2['nem-volkus-jo4'] = {"p":[["A",26.0,15.0,0],["B",26.0,8.0,180],["C",14.75,5.25,90],["D",9.125,17.875,0],["E",7.5,5.25,270],["F",17.25,13.375,90],["G",6.5,13.5,90],["H",15.0,19.375,90],["I",26.0,7.25,90],["J",10.625,10.75,90],["K",10.6,5.52,90],["L",23.25,10.0,90],["M",28.875,16.5,90],["N",29.125,10.5,90]],"mk":[],"dz":["x",6,0],"zn":[[0,0,6,22,"P"],[6,0,15,22,"p"],[15,0,30,22,"n"]],"ov":[["l",15,0,15,22,"rd"],["l",0,11,30,11,"gd"],["r",21.94,3.98,30,18.06,"rd"],["t",26.05,18.45,"BASE AREA","rd"],["a",9.33,17.21,14.96,17.21],["a",14.96,17.21,21.17,17.21],["a",9.33,4.83,14.96,4.83],["a",14.96,4.83,21.17,4.83],["c",9.33,17.21,"1",1],["c",14.96,17.21,"2",0],["c",21.17,17.21,"3",0],["c",9.33,4.83,"1",0],["c",14.96,4.83,"2",1],["c",21.17,4.83,"3",0]],"el":{"l":"OFFENCE KILLZONE EDGE","r":"DEFENCE KILLZONE EDGE"}};
-OFFL2['nem-volkus-no1'] = {"p":[["A",27.0,18.0,90],["B",15.0,4.0,0],["C",5.75,16.0,0],["D",5.875,4.875,270],["E",23.75,7.5,180],["F",14.625,18.25,180],["G",24.5,3.5,0],["H",15.125,13.5,0],["J",6.25,9.625,0],["K",21.0,14.375,0],["L",17.75,2.0,90],["M",25.5,21.125,0],["N",11.875,1.5,90]],"mk":[[16.7,10.99,"or"],[10.28,7.03,"or"],[24.98,15.16,"or"]],"dz":["y",3,0],"zn":[[0,0,30,3,"P"],[0,3,30,11,"p"],[0,11,30,19,"n"],[0,19,30,22,"N"]],"ov":[["l",0,11,30,11,"dk"],["l",15,0,15,22,"th"]],"el":{"t":"PLAYER B KILLZONE EDGE","b":"PLAYER A KILLZONE EDGE"}};
+OFFL2['nem-volkus-jo4'] = {"p":[["A",26.0,15.0,0],["B",26.0,8.0,180],["C",14.75,5.25,90],["D",9.125,17.875,0],["E",7.5,5.25,270],["F",17.25,13.375,90],["G",6.5,13.5,90],["H",15.0,19.375,90],["I",26.0,7.25,90],["J",10.625,10.75,90],["K",10.62,5.0,90],["L",23.25,10.0,90],["M",28.875,16.5,90],["N",29.125,10.5,90]],"mk":[],"dz":["x",6,0],"zn":[[0,0,6,22,"P"],[6,0,15,22,"p"],[15,0,30,22,"n"]],"ov":[["l",15,0,15,22,"rd"],["l",0,11,30,11,"gd"],["r",21.94,3.98,30,18.06,"rd"],["t",26.05,18.45,"BASE AREA","rd"],["a",9.33,17.21,14.96,17.21],["a",14.96,17.21,21.17,17.21],["a",9.33,4.83,14.96,4.83],["a",14.96,4.83,21.17,4.83],["c",9.33,17.21,"1",1],["c",14.96,17.21,"2",0],["c",21.17,17.21,"3",0],["c",9.33,4.83,"1",0],["c",14.96,4.83,"2",1],["c",21.17,4.83,"3",0]],"el":{"l":"OFFENCE KILLZONE EDGE","r":"DEFENCE KILLZONE EDGE"}};
+OFFL2['nem-volkus-no1'] = {"p":[["A",27.0,18.0,90],["B",15.0,4.0,0],["C",5.75,16.0,0],["D",5.875,4.875,270],["E",23.75,7.5,180],["F",14.625,18.25,180],["G",24.5,3.5,0],["H",15.125,13.5,0],["J",6.25,9.625,0],["K",21.0,14.375,0],["L",17.75,2.0,90],["M",25.5,21.125,0],["N",11.875,1.5,90]],"mk":[[16.7,10.99,"or"],[10.28,7.03,"or"],[24.95,14.82,"or"]],"dz":["y",3,0],"zn":[[0,0,30,3,"P"],[0,3,30,11,"p"],[0,11,30,19,"n"],[0,19,30,22,"N"]],"ov":[["l",0,11,30,11,"dk"],["l",15,0,15,22,"th"]],"el":{"t":"PLAYER B KILLZONE EDGE","b":"PLAYER A KILLZONE EDGE"}};
 OFFL2['nem-volkus-no2'] = {"p":[["A",7.0,16.0,180],["B",19.0,7.0,0],["C",7.25,5.25,0],["D",20.875,16.875,270],["E",26.5,10.25,90],["F",2.375,10.25,180],["G",4.5,7.5,0],["H",26.625,18.5,0],["I",14.0,17.25,90],["J",26.75,7.375,0],["K",9.0,10.625,0],["L",21.75,5.0,90],["M",3.875,14.5,90],["N",15.875,4.5,90]],"mk":[],"dz":["y",3,0],"zn":[[0,0,30,3,"P"],[0,3,30,11,"p"],[0,11,30,19,"n"],[0,19,30,22,"N"]],"ov":[["l",15,0,15,22,"tl"],["l",0,11,30,11,"tl"],["t",7.16,21.5,"LEFT FLANK","tl"],["t",21.3,21.5,"RIGHT FLANK","tl"]],"el":{"t":"HOLDING PLAYER","b":"MANOEUVRING PLAYER"}};
 OFFL2['nem-volkus-no3'] = {"p":[["A",23.0,13.0,0],["B",10.0,6.0,270],["C",5.25,18.0,0],["D",13.125,16.875,0],["E",20.75,5.5,0],["F",21.375,19.25,180],["G",5.5,12.5,90],["H",2.5,3.375,90],["I",9.25,6.0,0],["J",17.375,7.75,90],["K",12.0,19.625,0],["L",8.0,3.25,0],["M",26.125,14.5,90],["N",7.5,9.125,0]],"mk":[[4.23,11,"or"],[25.96,11,"or"]],"dz":["x",0,0],"zn":[[0,0,15,22,"p"],[15,0,30,8,"n"],[15,8,30,14,"N"],[15,14,30,22,"n"]],"ov":[["l",15,0,15,22,"dk"],["l",0,11,30,11,"ob"],["t",11.46,11.45,"OBJECTIVE LINE","rd"]],"el":{"l":"MANOEUVRING PLAYER","r":"ADVANCING PLAYER"}};
 OFFL2['nem-volkus-no4'] = {"p":[["A",24.0,16.0,90],["B",6.0,16.0,270],["C",4.25,5.25,90],["D",24.875,5.125,180],["E",11.75,5.75,270],["F",17.75,5.375,90],["G",13.5,11.5,90],["H",16.5,18.625,90],["I",18.0,11.75,90],["J",13.625,6.25,90],["L",4.0,13.25,0],["M",22.5,19.125,0],["N",3.5,19.125,0]],"mk":[[3.95,16.03,"or"],[10.74,10.78,"or"],[9.37,2.78,"or"]],"dz":["x",6,0],"zn":[[0,0,6,22,"P"],[6,0,15,22,"p"],[15,0,27,22,"n"],[27,0,30,22,"N"]],"ov":[["l",15,0,15,22,"dk"],["l",0,11,30,11,"th"]],"el":{"l":"HOLDING PLAYER","r":"ADVANCING PLAYER"}};
-OFFL2['nem-volkus-amb1'] = {"p":[["A",23.0,16.0,0],["B",6.0,4.0,0],["C",23.75,5.25,180],["D",5.125,15.875,0],["E",14.5,5.75,270],["F",13.75,16.625,270],["G",15.5,8.5,0],["H",20.375,10.5,0],["I",10.25,11.0,0],["J",14.75,14.375,0],["K",4.0,18.625,0],["L",8.75,2.0,90],["M",26.125,17.5,90],["N",2.875,1.5,90]],"mk":[[4.65,16.93,"or"],[14.99,16.78,"or"],[24.2,16.78,"or"],[14.99,5.24,"or"],[24.19,5.18,"or"]],"dz":["y",0,0],"zn":[[0,19,30,22,"n"],[0,18.25,5,19,"n"],[5,18.25,7,19,"N"],[7,18.75,14.5,19,"n"],[14.5,18.75,17,19,"N"],[17,18.75,30,19,"n"],[7,18,14,18.75,"n"],[14,18,17,18.75,"N"],[17,17.25,24.5,18.75,"n"],[24.5,17.25,26.75,18.75,"N"],[26.75,13.25,30,18.75,"n"],[0,13,3,18.25,"n"],[3,13,7,18.25,"N"],[7,14.5,13.25,18,"n"],[13.25,14.5,17,18,"N"],[17,17,23.25,17.25,"n"],[23.25,17,26.75,17.25,"N"],[17,16.75,23,17,"n"],[23,16.75,26.75,17,"N"],[17,16.5,22.75,16.75,"n"],[22.75,16.5,26.75,16.75,"N"],[17,15.75,22.5,16.5,"n"],[22.5,15.75,26.75,16.5,"N"],[17,14.75,22.25,15.75,"n"],[22.25,14.75,26.75,15.75,"N"],[17,14.5,22,14.75,"n"],[22,14.5,26.75,14.75,"N"],[7,14,13,14.5,"n"],[13,14,17,14.5,"N"],[17,14.25,21.75,14.5,"n"],[21.75,14.25,26.75,14.5,"N"],[17,14,21.5,14.25,"n"],[21.5,13.25,26.75,14.25,"N"],[7,13.25,21.5,14,"n"],[7,13,30,13.25,"n"],[0,11,30,13,"n"],[0,9,15,11,"p"],[15,9,30,11,"n"],[0,8,17,9,"p"],[17,7.25,30,9,"n"],[0,5.25,15,8,"p"],[15,3.25,17,8,"N"],[17,5.75,26.5,7.25,"n"],[26.5,5.75,27,7.25,"N"],[27,3,30,7.25,"n"],[17,4,26.25,5.75,"n"],[26.25,4,27,5.75,"N"],[0,5,5,5.25,"p"],[5,5,9.75,5.25,"P"],[9.75,3.25,15,5.25,"p"],[0,4.75,4.75,5,"p"],[4.75,4.75,9.75,5,"P"],[0,4.5,4.5,4.75,"p"],[4.5,4.5,9.75,4.75,"P"],[0,4.25,4.25,4.5,"p"],[4.25,4.25,9.75,4.5,"P"],[0,2.75,2.25,4.25,"p"],[2.25,2.75,9.75,4.25,"P"],[17,3.75,21.75,4,"n"],[21.75,3.75,27,4,"N"],[17,3,20.75,3.75,"n"],[20.75,3,27,3.75,"N"],[9.75,3,15.75,3.25,"p"],[15.75,3,17,3.25,"N"],[9.75,0.25,15,3,"p"],[15,0,30,3,"n"],[0,0.25,3.5,2.75,"p"],[3.5,0.25,9.75,2.75,"P"],[0,0,15,0.25,"p"]],"ov":[["l",0,11,30,11,"dk"],["l",15,0,15,22,"th"]]};
-OFFL2['nem-volkus-amb2'] = {"p":[["A",27.0,15.0,270],["B",15.0,15.0,0],["C",11.75,5.25,270],["D",18.125,4.875,0],["E",7.5,16.75,270],["F",6.75,7.625,270],["G",15.0,5.5,0],["H",23.5,4.375,90],["I",15.0,13.0,90],["J",14.875,9.75,90],["K",6.375,1.0,90],["L",17.75,13.0,90],["M",28.5,12.125,0],["N",11.875,12.5,90]],"mk":[[14.98,15.47,"or"],[12.36,6.31,"or"],[17.56,6.31,"or"]],"dz":["x",6,0],"zn":[[0,0,6,22,"P"],[6,0,15,22,"p"],[15,0,24,22,"n"],[24,0,30,22,"N"]],"ov":[["l",15,0,15,22,"dk"],["l",0,11,30,11,"th"]]};
+OFFL2['nem-volkus-amb1'] = {"p":[["A",23.0,16.0,0],["B",6.0,4.0,0],["C",23.75,5.25,180],["D",5.125,15.875,0],["E",14.5,5.75,270],["F",13.75,16.625,270],["G",15.5,8.5,0],["H",20.375,10.5,0],["I",10.25,11.0,0],["J",14.75,14.375,0],["K",4.0,18.625,0],["L",8.75,2.0,90],["M",26.125,17.5,90],["N",2.875,1.5,90]],"mk":[[4.65,16.93,"or"],[14.99,16.78,"or"],[24.2,16.78,"or"],[14.99,5.24,"or"],[24.19,5.18,"or"]],"dz":["y",0,0],"zn":[[0,0,2,3,"p"],[2,0,10,3,"P"],[10,0,15,3,"p"],[15,0,30,3,"n"],[0,3,2,7.4,"p"],[2,3,10,7.4,"P"],[10,3,13,7.4,"p"],[13,3,17,7.4,"N"],[17,3,20.5,7.4,"n"],[20.5,3,27,7.4,"N"],[27,3,30,7.4,"n"],[0,7.4,2,8,"p"],[2,7.4,10,8,"P"],[10,7.4,13,8,"p"],[13,7.4,17,8,"N"],[17,7.4,30,8,"n"],[0,8,15,11,"p"],[15,8,30,11,"n"],[0,11,30,13,"n"],[0,13,3,14,"n"],[3,13,7,14,"N"],[7,13,19,14,"n"],[19,13,27,14,"N"],[27,13,30,14,"n"],[0,14,3,19,"n"],[3,14,7,19,"N"],[7,14,13,19,"n"],[13,14,17,19,"N"],[17,14,19,19,"n"],[19,14,27,19,"N"],[27,14,30,19,"n"],[0,19,30,22,"n"]],"ov":[["l",0,11,30,11,"dk"],["l",15,0,15,22,"th"]]};
+OFFL2['nem-volkus-amb2'] = {"p":[["A",27.0,15.0,270],["B",15.0,15.0,0],["C",11.75,5.25,270],["D",18.125,4.875,0],["E",7.5,16.75,270],["F",6.75,7.625,270],["G",15.0,5.5,0],["H",23.5,4.375,90],["I",15.0,13.0,90],["J",15.0,9.75,90],["K",6.375,1.0,90],["L",17.75,13.0,90],["M",28.5,12.125,0],["N",11.875,12.5,90]],"mk":[[14.98,15.47,"or"],[12.36,6.31,"or"],[17.56,6.31,"or"]],"dz":["x",6,0],"zn":[[0,0,6,22,"P"],[6,0,15,22,"p"],[15,0,24,22,"n"],[24,0,30,22,"N"]],"ov":[["l",15,0,15,22,"dk"],["l",0,11,30,11,"th"]]};
 OFFL2['nem-volkus-arc2'] = {"p":[["A",5.0,15.0,270],["B",15.0,11.0,270],["C",23.75,5.25,0],["D",26.125,11.125,180],["E",5.75,4.5,0],["F",15.375,18.25,180],["G",24.5,18.5,0],["H",4.375,6.5,0],["I",15.0,3.0,0],["L",13.0,8.25,0],["M",6.5,11.875,0],["N",12.5,14.125,0]],"mk":[[17.89,15.52,"wh"],[10.55,15.03,"wh"],[28.12,14.41,"wh"],[2.65,11.64,"wh"],[21.55,10.98,"wh"],[24.94,8.27,"wh"],[10.55,7.4,"wh"],[2.5,6.54,"wh"],[18.65,6.53,"wh"]],"dz":["y",3,0],"zn":[[0,0,30,3,"P"],[0,3,30,11,"p"],[0,11,30,19,"n"],[0,19,30,22,"N"]],"ov":[["l",15,0,15,22,"dk"],["l",0,11,30,11,"dk"]]};
 /* core/state: State S, save/load, undo history, helpers */
 /* ================= STATE ================= */
@@ -8317,6 +8428,9 @@ const NSC = [
   ['65,169,201', 'blue'],
   ['156,194,91', 'green'],
 ];
+/* strength of the map colours: drop zone, territory (same colour, weaker), drop zone drawn on top of the territory */
+const ZNA = { dz: 0.5, terr: 0.2, dzOn: 0.375 };
+const znPal = (a, b) => ({ P: `rgba(${a},${ZNA.dz})`, p: `rgba(${a},${ZNA.terr})`, N: `rgba(${b},${ZNA.dz})`, n: `rgba(${b},${ZNA.terr})` });
 const nSideCol = s => NSC[s === 1 && njo() ? 2 : s];
 /* zone colours of the map in the colours of their owners, null = colours of the printed map */
 function nemZn() {
@@ -8325,7 +8439,7 @@ function nemZn() {
   if (o == null) return null;
   const a = nSideCol(o)[0],
     b = nSideCol(1 - o)[0];
-  return { P: `rgba(${a},.42)`, p: `rgba(${a},.15)`, N: `rgba(${b},.42)`, n: `rgba(${b},.15)` };
+  return znPal(a, b);
 }
 /* names of the killzone edges (l, r, t, b) and their colours (c) */
 function nemEl(L) {
@@ -15068,21 +15182,18 @@ const K = (() => {
   const EL = () => nemEl(lay()) || lay().el,
     elBg = (el, k) => el.c && el.c[k] && `rgba(${el.c[k]},.95)`,
     elFg = (el, k) => (elBg(el, k) ? '#14160f' : undefined);
-  const OM = () => {
-    const el = EL() || {},
-      m = dims ? 44 : 14,
-      mx = el.l || el.r ? (dims ? 66 : 34) : m,
-      my = el.t || el.b ? (dims ? 48 : 32) : m,
-      bw = BW(),
-      bh = BH();
-    const sc = Math.min((W - 2 * mx) / bw, (H - 2 * my) / bh);
-    return { sc, ox: (W - bw * sc) / 2, oy: (H + bh * sc) / 2 };
-  };
+  const MV = mapView(
+    () => [W, H],
+    () => [BW(), BH()],
+    () => {
+      const el = EL() || {},
+        m = dims ? 44 : 14;
+      return [el.l || el.r ? (dims ? 66 : 34) : m, el.t || el.b ? (dims ? 48 : 32) : m];
+    },
+  );
+  const OM = MV.calc;
   function floorAt(sx, sy) {
-    if (ortho) {
-      const o = OM();
-      return [(sx - o.ox) / o.sc, (o.oy - sy) / o.sc];
-    }
+    if (ortho) return MV.from(OM(), sx, sy);
     C0 = cam();
     const F = FOC(),
       a = (sx - W / 2) / F,
@@ -15095,8 +15206,8 @@ const K = (() => {
   let OMc = null;
   function proj(p) {
     if (ortho) {
-      const o = OMc || OM();
-      return [o.ox + p[0] * o.sc, o.oy - p[1] * o.sc, 1000 - (p[2] || 0)];
+      const [x, y] = MV.to(OMc || OM(), p[0], p[1]);
+      return [x, y, 1000 - (p[2] || 0)];
     }
     const d = sub(p, C0.e);
     const z = dot(d, C0.f);
@@ -15202,8 +15313,8 @@ const K = (() => {
       } else {
         const o = OM();
         const dy = 22 / o.sc;
-        tag([bw / 2, -off - dy, 0], f1(bw) + ' · ' + (el.b || 'Edge A'), elFg(el, 'b'), elBg(el, 'b'));
-        tag([bw / 2, bh + (0.55 * 22) / o.sc + 0.15, 0], el.t || 'Edge B', elFg(el, 't'), elBg(el, 't'));
+        vtag([bw / 2, -off - dy, 0], f1(bw) + ' · ' + (el.b || 'Edge A'), o.a, elFg(el, 'b'), elBg(el, 'b'));
+        vtag([bw / 2, bh + (0.55 * 22) / o.sc + 0.15, 0], el.t || 'Edge B', o.a, elFg(el, 't'), elBg(el, 't'));
       }
     } else if (!ortho) {
       const el = EL() || {};
@@ -15217,12 +15328,12 @@ const K = (() => {
       if (el) {
         const o = OM();
         if (!dims) {
-          if (el.b) tag([bw / 2, -14 / o.sc, 0], el.b, elFg(el, 'b'), elBg(el, 'b'));
-          if (el.t) tag([bw / 2, bh + 14 / o.sc, 0], el.t, elFg(el, 't'), elBg(el, 't'));
+          if (el.b) vtag([bw / 2, -14 / o.sc, 0], el.b, o.a, elFg(el, 'b'), elBg(el, 'b'));
+          if (el.t) vtag([bw / 2, bh + 14 / o.sc, 0], el.t, o.a, elFg(el, 't'), elBg(el, 't'));
         }
         const lx = (dims ? 50 : 17) / o.sc;
-        if (el.l) vtag([-lx, bh / 2, 0], el.l, -Math.PI / 2, elFg(el, 'l'), elBg(el, 'l'));
-        if (el.r) vtag([bw + (dims ? 24 : 17) / o.sc, bh / 2, 0], el.r, Math.PI / 2, elFg(el, 'r'), elBg(el, 'r'));
+        if (el.l) vtag([-lx, bh / 2, 0], el.l, o.a - Math.PI / 2, elFg(el, 'l'), elBg(el, 'l'));
+        if (el.r) vtag([bw + (dims ? 24 : 17) / o.sc, bh / 2, 0], el.r, o.a + Math.PI / 2, elFg(el, 'r'), elBg(el, 'r'));
       }
     }
     const p = pieces.find(x => x.id === sel);
@@ -15308,7 +15419,7 @@ const K = (() => {
     });
   }
 
-  const ZNC = { P: 'rgba(232,146,104,.46)', p: 'rgba(236,206,186,.16)', N: 'rgba(104,178,204,.46)', n: 'rgba(196,222,226,.12)' };
+  const ZNC = znPal('232,146,104', '104,178,204');
   const OVS = {
     dk: ['rgba(240,234,218,.62)', 1.7, [8, 6]],
     th: ['rgba(240,234,218,.3)', 1, null],
@@ -15450,7 +15561,8 @@ const K = (() => {
     const q = proj(p);
     cx.save();
     cx.translate(q[0], q[1]);
-    cx.rotate(ang);
+    /* never upside down */
+    cx.rotate(Math.cos(ang) < -1e-6 ? ang + Math.PI : ang);
     cx.font = '600 12px Barlow,sans-serif';
     cx.textAlign = 'center';
     const w = cx.measureText(s).width + 8;
@@ -15470,8 +15582,8 @@ const K = (() => {
       bw = BW(),
       bh = BH(),
       dz = L.dz || { ax: 'x', d: 4 },
-      c0 = 'rgba(224,72,62,.28)',
-      c1 = pve() ? 'rgba(156,194,91,.28)' : 'rgba(65,169,201,.28)',
+      c0 = NSC[0][0],
+      c1 = NSC[pve() ? 2 : 1][0],
       ca = !!dz.sw !== dzFl() ? c1 : c0,
       cb = !!dz.sw !== dzFl() ? c0 : c1,
       d = +dz.d || 3;
@@ -15486,8 +15598,8 @@ const K = (() => {
       '#2b281f',
     );
     if (!L.zn && !L.empty) {
-      const ta = ca.replace('.28', '.09'),
-        tb = cb.replace('.28', '.09');
+      const ta = `rgba(${ca},${ZNA.terr})`,
+        tb = `rgba(${cb},${ZNA.terr})`;
       if (dz.ax === 'y') {
         poly(
           [
@@ -15528,7 +15640,9 @@ const K = (() => {
         );
       }
     }
-    const znc = (L.zn && nemZn()) || ZNC;
+    const znc = (L.zn && nemZn()) || ZNC,
+      da = `rgba(${ca},${ZNA.dzOn})`,
+      db = `rgba(${cb},${ZNA.dzOn})`;
     if (L.zn)
       L.zn.forEach(z =>
         poly(
@@ -15550,7 +15664,7 @@ const K = (() => {
             [bw, d, 0.01],
             [0, d, 0.01],
           ].map(proj),
-          ca,
+          da,
         );
         poly(
           [
@@ -15559,7 +15673,7 @@ const K = (() => {
             [bw, bh, 0.01],
             [0, bh, 0.01],
           ].map(proj),
-          cb,
+          db,
         );
       } else {
         poly(
@@ -15569,7 +15683,7 @@ const K = (() => {
             [d, bh, 0.01],
             [0, bh, 0.01],
           ].map(proj),
-          ca,
+          da,
         );
         poly(
           [
@@ -15578,7 +15692,7 @@ const K = (() => {
             [bw, bh, 0.01],
             [bw - d, bh, 0.01],
           ].map(proj),
-          cb,
+          db,
         );
       }
     }
@@ -15839,6 +15953,7 @@ const K = (() => {
       PN[1] += (tPN[1] - PN[1]) * k;
       dirty = true;
     }
+    if (ortho && MV.step(0.25)) dirty = true;
     if (dirty) {
       dirty = false;
       draw();
@@ -15850,10 +15965,11 @@ const K = (() => {
   let drag = null,
     pts = new Map(),
     pinch = 0;
-  const rel = e => {
+  const relXY = ([x, y]) => {
     const r = cv.getBoundingClientRect();
-    return [e.clientX - r.left, e.clientY - r.top];
+    return [x - r.left, y - r.top];
   };
+  const rel = e => relXY([e.clientX, e.clientY]);
   const ubtn = () => {
     const b = $('kzunit');
     if (b) {
@@ -15866,12 +15982,12 @@ const K = (() => {
     $('kzmap').classList.toggle('on', ortho);
     $('kz3d').classList.toggle('on', !ortho);
     $('kzspin').textContent = 'Rotation: ' + (spin ? 'on' : 'off');
-    $('kzspin').disabled = ortho;
+    $('kzspin').hidden = ortho;
     const pb = $('kzpan');
     if (pb) {
       pb.textContent = 'Move: ' + (panM ? 'on' : 'off');
-      pb.classList.toggle('on', panM && !ortho);
-      pb.disabled = ortho;
+      pb.classList.toggle('on', panM);
+      pb.hidden = ortho;
     }
     const cb2 = $('kzctr');
     if (cb2) cb2.textContent = 'Recenter';
@@ -15918,7 +16034,8 @@ const K = (() => {
     if (pts.size === 2) {
       const [a, b] = [...pts.values()];
       const d = Math.hypot(a[0] - b[0], a[1] - b[1]);
-      if (pinch && !ortho) {
+      if (ortho) MV.fingers(...[a, b].map(relXY));
+      else if (pinch) {
         tDist = Math.max(18, Math.min(70, (tDist * pinch) / d));
       }
       pinch = d;
@@ -15957,7 +16074,12 @@ const K = (() => {
       build();
       return;
     }
-    if (ortho) return;
+    if (ortho) {
+      if (drag.mv < 6) return;
+      if (e.shiftKey || e.buttons & 6) MV.turn(dx * 0.008);
+      else MV.move(dx, dy);
+      return;
+    }
     if (panM || e.shiftKey || e.buttons & 6) {
       panBy(dx, dy);
       return;
@@ -16025,14 +16147,16 @@ const K = (() => {
     if (!pts.size) {
       drag = null;
       pinch = 0;
-    }
+    } else if (drag) [drag.x, drag.y] = [...pts.values()][0]; // the finger that stays goes on from where it is
   };
   cv.addEventListener('pointerup', e => {
     pm = null;
+    if (ortho) MV.end();
     up(e);
   });
   cv.addEventListener('pointercancel', e => {
     pm = null;
+    if (ortho) MV.end();
     pts.delete(e.pointerId);
     drag = null;
     dragE = null;
@@ -16040,9 +16164,12 @@ const K = (() => {
   cv.addEventListener(
     'wheel',
     e => {
-      if (ortho) return;
       e.preventDefault();
       idle = 0;
+      if (ortho) {
+        MV.zoom(1 - Math.sign(e.deltaY) * 0.12, ...rel(e));
+        return;
+      }
       tDist = Math.max(18, Math.min(70, tDist * (1 + Math.sign(e.deltaY) * 0.08)));
     },
     { passive: false },
@@ -16140,7 +16267,7 @@ const K = (() => {
     }
     const p = pieces.find(x => x.id === sel);
     if (!p) {
-      el.innerHTML = `<h3>Killzone ${esc(kz.n)}</h3><p class="sm">${esc(lenTxt(kz.d))} ${ortho ? 'Map view: from above like on the map, edge A at the bottom.' : 'Drag to rotate, mouse wheel or two fingers to zoom. Two fingers, Shift-drag, right-drag or “Move” shift the view; “Recenter” brings it back.'} Tap terrain for rules and dimensions. With “Measure” you can measure any distance on the board.</p>${layHint()}<ul class="sm">${kz.rules.map(r => `<li><b>${esc(r[0])}:</b> ${esc(r[1])}</li>`).join('')}</ul><p class="sm">${lnk(kz.url, 'Killzone rules on Wahapedia')}</p>`;
+      el.innerHTML = `<h3>Killzone ${esc(kz.n)}</h3><p class="sm">${esc(lenTxt(kz.d))} ${ortho ? 'Map view: from above like on the official map. Move the map by dragging it, mouse wheel or two fingers to zoom, twist two fingers or Shift-drag to turn. “Recenter” brings the official layout back.' : 'Drag to rotate, mouse wheel or two fingers to zoom. Two fingers, Shift-drag, right-drag or “Move” shift the view; “Recenter” brings it back.'} Tap terrain for rules and dimensions. With “Measure” you can measure any distance on the board.</p>${layHint()}<ul class="sm">${kz.rules.map(r => `<li><b>${esc(r[0])}:</b> ${esc(r[1])}</li>`).join('')}</ul><p class="sm">${lnk(kz.url, 'Killzone rules on Wahapedia')}</p>`;
       return;
     }
     const d = DESC[p.type] || ['Terrain', []],
@@ -16205,13 +16332,25 @@ const K = (() => {
       info();
     }
     if (c === 'ctr') {
-      tPN = [0, 0];
-      if (!ortho) {
+      if (ortho) MV.reset();
+      else {
+        tPN = [0, 0];
         tPitch = 0.72;
         tDist = 40;
         tYaw = Math.round(tYaw / (2 * Math.PI)) * 2 * Math.PI;
       }
       dirty = true;
+    }
+    if (c === 'zin' || c === 'zout') {
+      const f = c === 'zin' ? 1.4 : 1 / 1.4;
+      if (ortho) MV.zoom(f);
+      else tDist = clamp(tDist / f, 18, 70);
+      return;
+    }
+    if (c === 'turn') {
+      if (ortho) MV.quarter();
+      else tYaw += Math.PI / 2;
+      return;
     }
     if (c === 'pan') {
       if (ortho) return;
@@ -16276,6 +16415,7 @@ const K = (() => {
       ED.lay.dz = Object.assign({ ax: 'x', d: 4, sw: false }, ED.lay.dz);
       sel = null;
       ortho = true;
+      MV.reset(true);
       btn();
       $('kzedit').textContent = 'Editing …';
       $('kzedit').classList.add('pri');
@@ -16349,6 +16489,8 @@ const K = (() => {
     },
     doors: () => pieces.map(p => [p.id, p.type, (p.doors || []).map(d => d.k + (d.w ? d.w : '')).join(' ')]),
     cmd: c => cmd(c),
+    /* top-down view: board inches to canvas pixels (used by tools/test-map.cjs) */
+    at: (x, y) => MV.to(OM(), x, y),
   };
   new ResizeObserver(resize).observe(cv);
   requestAnimationFrame(loop);
@@ -16882,7 +17024,7 @@ function ssActApply() {
     const b = e.target.closest('[data-x]');
     if (!b) return;
     if (b.dataset.x === 'export') {
-      const data = { app: 'kt-tracker', v: 1, appVersion: 'v21', at: new Date().toISOString(), state: S, lib: LIB };
+      const data = { app: 'kt-tracker', v: 1, appVersion: 'v22', at: new Date().toISOString(), state: S, lib: LIB };
       const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -17162,8 +17304,8 @@ const MAT = {
   gold: [214, 180, 90],
 };
 const SIDE = [
-  { c: '#3d8fe0', cd: 'rgba(61,143,224,.30)', n: 'Angels of Death', s: 'AoD' },
-  { c: '#7fb03f', cd: 'rgba(127,176,63,.30)', n: 'Plague Marines', s: 'PM' },
+  { c: '#3d8fe0', cd: 'rgba(61,143,224,.375)', n: 'Angels of Death', s: 'AoD' },
+  { c: '#7fb03f', cd: 'rgba(127,176,63,.375)', n: 'Plague Marines', s: 'PM' },
 ];
 const MKC = { g: [163, 168, 174], k: [52, 52, 52], or: [232, 137, 79] };
 /* ---------- terrain: the shared shapes of volkus-pieces.js ---------- */
@@ -17247,16 +17389,16 @@ function cam() {
   return { e, f, r, u };
 }
 const FOC = () => Math.min(W, H * 1.45) * 1.05;
-const OM = () => {
-  const m = 24,
-    sc = Math.min((W - 2 * m) / BW, (H - 2 * m) / BH);
-  return { sc, ox: (W - BW * sc) / 2, oy: (H + BH * sc) / 2 };
-};
+const MV = mapView(
+  () => [W, H],
+  () => [BW, BH],
+  () => [24, 24],
+);
 let OMc = null;
 function proj(p) {
   if (ortho) {
-    const o = OMc;
-    return [o.ox + p[0] * o.sc, o.oy - p[1] * o.sc, 1000 - (p[2] || 0)];
+    const [x, y] = MV.to(OMc, p[0], p[1]);
+    return [x, y, 1000 - (p[2] || 0)];
   }
   const d = sub(p, C0.e);
   const z = dot(d, C0.f);
@@ -17464,7 +17606,7 @@ function draw() {
   const S = ST[cur];
   if (!S) return;
   C0 = cam();
-  OMc = ortho ? OM() : null;
+  OMc = ortho ? MV.calc() : null;
   cx.setTransform(dpr, 0, 0, dpr, 0, 0);
   cx.clearRect(0, 0, W, H);
   /* board, drop zones, centreline, grid */
@@ -17485,7 +17627,7 @@ function draw() {
       [BW / 2, BH, 0.005],
       [0, BH, 0.005],
     ].map(proj),
-    'rgba(61,143,224,.08)',
+    'rgba(61,143,224,.2)',
   );
   poly(
     [
@@ -17494,7 +17636,7 @@ function draw() {
       [BW, BH, 0.005],
       [BW / 2, BH, 0.005],
     ].map(proj),
-    'rgba(127,176,63,.08)',
+    'rgba(127,176,63,.2)',
   );
   poly(
     [
@@ -17851,6 +17993,7 @@ function loop() {
       mv = true;
     }
   }
+  if (ortho && MV.step(0.25)) mv = true;
   if (mv) dirty = true;
   if (dirty) {
     dirty = false;
@@ -17976,6 +18119,10 @@ function build() {
   const st = document.createElement('style');
   st.textContent = CSS;
   document.head.appendChild(st);
+  const HINT = [
+    'Tap anything · drag rotates · two fingers, Shift-drag or ✋ move · scroll zooms',
+    'Tap anything · drag moves · scroll or two fingers zoom · twist or Shift-drag turns',
+  ];
   const d = document.createElement('div');
   d.id = 'kx';
   d.hidden = true;
@@ -17984,8 +18131,8 @@ function build() {
   d.innerHTML = `<div class="kx-top"><h2>Example game</h2><span class="ph" id="kx-ph"></span><span class="sp"></span><button id="kx-view">Map view</button><button id="kx-close">✕ Close</button></div>
  <div class="kx-main"><div class="kx-stage"><canvas id="kx-cv" aria-label="3D killzone of the example game"></canvas><div class="kx-pop" id="kx-pop" hidden></div>
  <div class="kx-legend"><i style="background:#3d8fe0"></i>Angels of Death · <i style="background:#7fb03f"></i>Plague Marines<br><i style="background:#e0712c"></i>Engage · <i style="background:#2f86b8"></i>Conceal · ☣ Poison · <i style="background:#5c5c58"></i>incapacitated</div>
- <div class="kx-camb"><button id="kx-pan" aria-pressed="false" title="One finger moves the view instead of rotating it">✋ Move</button><button id="kx-ctr" title="Back to the camera of this step">⌖ Recenter</button></div>
- <div class="kx-hint">Tap anything · drag rotates · two fingers, Shift-drag or ✋ move · scroll zooms</div></div>
+ <div class="kx-camb"><button id="kx-pan" aria-pressed="false" title="One finger moves the view instead of rotating it">✋ Move</button><button id="kx-turn" title="Turn the view by a quarter">↻ 90°</button><button id="kx-ctr" title="Back to the camera of this step">⌖ Recenter</button></div>
+ <div class="kx-hint">${HINT[0]}</div></div>
  <div class="kx-side"><div class="kx-sb" id="kx-sb"></div><div class="kx-step" id="kx-step" aria-live="polite"></div>
  <div class="kx-nav"><button id="kx-prev" aria-label="Back">←<span class="kx-bt"> Back</span></button><select id="kx-jump" aria-label="Jump to"></select><span class="cnt" id="kx-cnt"></span><button id="kx-map" class="kx-mapbtn" aria-label="Show map or text">▼ Text</button><button id="kx-next" class="pri">Next →</button></div></div></div>`;
   document.body.appendChild(d);
@@ -18014,6 +18161,8 @@ function build() {
   $x('kx-view').addEventListener('click', () => {
     ortho = !ortho;
     $x('kx-view').textContent = ortho ? '3D view' : 'Map view';
+    $x('kx-pan').hidden = ortho;
+    d.querySelector('.kx-hint').textContent = ortho ? HINT[1] : HINT[0];
     dirty = true;
   });
   $x('kx-sb').addEventListener('click', e => {
@@ -18075,7 +18224,6 @@ function build() {
     pm = null,
     panM = false;
   const panBy = (dx, dy) => {
-    if (ortho) return;
     const C = cam(),
       s = dist / FOC(),
       l = Math.hypot(C.f[0], C.f[1]) || 1;
@@ -18087,7 +18235,15 @@ function build() {
     $x('kx-pan').classList.toggle('on', panM);
     $x('kx-pan').setAttribute('aria-pressed', panM ? 'true' : 'false');
   });
+  $x('kx-turn').addEventListener('click', () => {
+    if (ortho) MV.quarter();
+    else tYaw += Math.PI / 2;
+  });
   $x('kx-ctr').addEventListener('click', () => {
+    if (ortho) {
+      MV.reset();
+      return;
+    }
     const S = ST[cur];
     focus(S && S.f);
     if (!(S && S.f && S.f.p != null)) tPitch = 0.85;
@@ -18109,7 +18265,13 @@ function build() {
     if (pts.size === 2) {
       const [a, b] = [...pts.values()];
       const dd = Math.hypot(a[0] - b[0], a[1] - b[1]);
-      if (pinch && !ortho) tDist = Math.max(9, Math.min(60, (tDist * pinch) / dd));
+      if (ortho) {
+        const r = cv.getBoundingClientRect();
+        MV.fingers(...[a, b].map(q => [q[0] - r.left, q[1] - r.top]));
+        if (drag) drag.mv = 99;
+        return;
+      }
+      if (pinch) tDist = Math.max(9, Math.min(60, (tDist * pinch) / dd));
       pinch = dd;
       const mx = (a[0] + b[0]) / 2,
         my = (a[1] + b[1]) / 2;
@@ -18124,7 +18286,12 @@ function build() {
     drag.mv += Math.abs(dx) + Math.abs(dy);
     drag.x = e.clientX;
     drag.y = e.clientY;
-    if (ortho) return;
+    if (ortho) {
+      if (drag.mv < 7) return;
+      if (e.shiftKey || e.buttons & 6) MV.turn(dx * 0.008);
+      else MV.move(dx, dy);
+      return;
+    }
     if (panM || e.shiftKey || e.buttons & 6) {
       panBy(dx, dy);
       return;
@@ -18142,21 +18309,27 @@ function build() {
     }
     pts.delete(e.pointerId);
     pm = null;
+    if (ortho) MV.end();
     if (!pts.size) {
       drag = null;
       pinch = 0;
-    }
+    } else if (drag) [drag.x, drag.y] = [...pts.values()][0];
   };
   cv.addEventListener('pointerup', up);
   cv.addEventListener('pointercancel', e => {
     pts.delete(e.pointerId);
     drag = null;
+    MV.end();
   });
   cv.addEventListener(
     'wheel',
     e => {
-      if (ortho) return;
       e.preventDefault();
+      if (ortho) {
+        const r = cv.getBoundingClientRect();
+        MV.zoom(1 - Math.sign(e.deltaY) * 0.12, e.clientX - r.left, e.clientY - r.top);
+        return;
+      }
       tDist = Math.max(9, Math.min(60, tDist * (1 + Math.sign(e.deltaY) * 0.08)));
     },
     { passive: false },

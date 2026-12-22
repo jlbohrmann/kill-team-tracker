@@ -14,7 +14,7 @@ function draw() {
   const S = ST[cur];
   if (!S) return;
   C0 = cam();
-  OMc = ortho ? OM() : null;
+  OMc = ortho ? MV.calc() : null;
   cx.setTransform(dpr, 0, 0, dpr, 0, 0);
   cx.clearRect(0, 0, W, H);
   /* board, drop zones, centreline, grid */
@@ -35,7 +35,7 @@ function draw() {
       [BW / 2, BH, 0.005],
       [0, BH, 0.005],
     ].map(proj),
-    'rgba(61,143,224,.08)',
+    'rgba(61,143,224,.2)',
   );
   poly(
     [
@@ -44,7 +44,7 @@ function draw() {
       [BW, BH, 0.005],
       [BW / 2, BH, 0.005],
     ].map(proj),
-    'rgba(127,176,63,.08)',
+    'rgba(127,176,63,.2)',
   );
   poly(
     [
@@ -401,6 +401,7 @@ function loop() {
       mv = true;
     }
   }
+  if (ortho && MV.step(0.25)) mv = true;
   if (mv) dirty = true;
   if (dirty) {
     dirty = false;

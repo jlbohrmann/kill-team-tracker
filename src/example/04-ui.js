@@ -97,6 +97,10 @@ function build() {
   const st = document.createElement('style');
   st.textContent = CSS;
   document.head.appendChild(st);
+  const HINT = [
+    'Tap anything · drag rotates · two fingers, Shift-drag or ✋ move · scroll zooms',
+    'Tap anything · drag moves · scroll or two fingers zoom · twist or Shift-drag turns',
+  ];
   const d = document.createElement('div');
   d.id = 'kx';
   d.hidden = true;
@@ -105,8 +109,8 @@ function build() {
   d.innerHTML = `<div class="kx-top"><h2>Example game</h2><span class="ph" id="kx-ph"></span><span class="sp"></span><button id="kx-view">Map view</button><button id="kx-close">✕ Close</button></div>
  <div class="kx-main"><div class="kx-stage"><canvas id="kx-cv" aria-label="3D killzone of the example game"></canvas><div class="kx-pop" id="kx-pop" hidden></div>
  <div class="kx-legend"><i style="background:#3d8fe0"></i>Angels of Death · <i style="background:#7fb03f"></i>Plague Marines<br><i style="background:#e0712c"></i>Engage · <i style="background:#2f86b8"></i>Conceal · ☣ Poison · <i style="background:#5c5c58"></i>incapacitated</div>
- <div class="kx-camb"><button id="kx-pan" aria-pressed="false" title="One finger moves the view instead of rotating it">✋ Move</button><button id="kx-ctr" title="Back to the camera of this step">⌖ Recenter</button></div>
- <div class="kx-hint">Tap anything · drag rotates · two fingers, Shift-drag or ✋ move · scroll zooms</div></div>
+ <div class="kx-camb"><button id="kx-pan" aria-pressed="false" title="One finger moves the view instead of rotating it">✋ Move</button><button id="kx-turn" title="Turn the view by a quarter">↻ 90°</button><button id="kx-ctr" title="Back to the camera of this step">⌖ Recenter</button></div>
+ <div class="kx-hint">${HINT[0]}</div></div>
  <div class="kx-side"><div class="kx-sb" id="kx-sb"></div><div class="kx-step" id="kx-step" aria-live="polite"></div>
  <div class="kx-nav"><button id="kx-prev" aria-label="Back">←<span class="kx-bt"> Back</span></button><select id="kx-jump" aria-label="Jump to"></select><span class="cnt" id="kx-cnt"></span><button id="kx-map" class="kx-mapbtn" aria-label="Show map or text">▼ Text</button><button id="kx-next" class="pri">Next →</button></div></div></div>`;
   document.body.appendChild(d);
@@ -135,6 +139,8 @@ function build() {
   $x('kx-view').addEventListener('click', () => {
     ortho = !ortho;
     $x('kx-view').textContent = ortho ? '3D view' : 'Map view';
+    $x('kx-pan').hidden = ortho;
+    d.querySelector('.kx-hint').textContent = ortho ? HINT[1] : HINT[0];
     dirty = true;
   });
   $x('kx-sb').addEventListener('click', e => {
@@ -196,7 +202,6 @@ function build() {
     pm = null,
     panM = false;
   const panBy = (dx, dy) => {
-    if (ortho) return;
     const C = cam(),
       s = dist / FOC(),
       l = Math.hypot(C.f[0], C.f[1]) || 1;
@@ -208,7 +213,15 @@ function build() {
     $x('kx-pan').classList.toggle('on', panM);
     $x('kx-pan').setAttribute('aria-pressed', panM ? 'true' : 'false');
   });
+  $x('kx-turn').addEventListener('click', () => {
+    if (ortho) MV.quarter();
+    else tYaw += Math.PI / 2;
+  });
   $x('kx-ctr').addEventListener('click', () => {
+    if (ortho) {
+      MV.reset();
+      return;
+    }
     const S = ST[cur];
     focus(S && S.f);
     if (!(S && S.f && S.f.p != null)) tPitch = 0.85;
@@ -230,7 +243,13 @@ function build() {
     if (pts.size === 2) {
       const [a, b] = [...pts.values()];
       const dd = Math.hypot(a[0] - b[0], a[1] - b[1]);
-      if (pinch && !ortho) tDist = Math.max(9, Math.min(60, (tDist * pinch) / dd));
+      if (ortho) {
+        const r = cv.getBoundingClientRect();
+        MV.fingers(...[a, b].map(q => [q[0] - r.left, q[1] - r.top]));
+        if (drag) drag.mv = 99;
+        return;
+      }
+      if (pinch) tDist = Math.max(9, Math.min(60, (tDist * pinch) / dd));
       pinch = dd;
       const mx = (a[0] + b[0]) / 2,
         my = (a[1] + b[1]) / 2;
@@ -245,7 +264,12 @@ function build() {
     drag.mv += Math.abs(dx) + Math.abs(dy);
     drag.x = e.clientX;
     drag.y = e.clientY;
-    if (ortho) return;
+    if (ortho) {
+      if (drag.mv < 7) return;
+      if (e.shiftKey || e.buttons & 6) MV.turn(dx * 0.008);
+      else MV.move(dx, dy);
+      return;
+    }
     if (panM || e.shiftKey || e.buttons & 6) {
       panBy(dx, dy);
       return;
@@ -263,21 +287,27 @@ function build() {
     }
     pts.delete(e.pointerId);
     pm = null;
+    if (ortho) MV.end();
     if (!pts.size) {
       drag = null;
       pinch = 0;
-    }
+    } else if (drag) [drag.x, drag.y] = [...pts.values()][0];
   };
   cv.addEventListener('pointerup', up);
   cv.addEventListener('pointercancel', e => {
     pts.delete(e.pointerId);
     drag = null;
+    MV.end();
   });
   cv.addEventListener(
     'wheel',
     e => {
-      if (ortho) return;
       e.preventDefault();
+      if (ortho) {
+        const r = cv.getBoundingClientRect();
+        MV.zoom(1 - Math.sign(e.deltaY) * 0.12, e.clientX - r.left, e.clientY - r.top);
+        return;
+      }
       tDist = Math.max(9, Math.min(60, tDist * (1 + Math.sign(e.deltaY) * 0.08)));
     },
     { passive: false },

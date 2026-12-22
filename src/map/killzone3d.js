@@ -545,21 +545,18 @@ const K = (() => {
   const EL = () => nemEl(lay()) || lay().el,
     elBg = (el, k) => el.c && el.c[k] && `rgba(${el.c[k]},.95)`,
     elFg = (el, k) => (elBg(el, k) ? '#14160f' : undefined);
-  const OM = () => {
-    const el = EL() || {},
-      m = dims ? 44 : 14,
-      mx = el.l || el.r ? (dims ? 66 : 34) : m,
-      my = el.t || el.b ? (dims ? 48 : 32) : m,
-      bw = BW(),
-      bh = BH();
-    const sc = Math.min((W - 2 * mx) / bw, (H - 2 * my) / bh);
-    return { sc, ox: (W - bw * sc) / 2, oy: (H + bh * sc) / 2 };
-  };
+  const MV = mapView(
+    () => [W, H],
+    () => [BW(), BH()],
+    () => {
+      const el = EL() || {},
+        m = dims ? 44 : 14;
+      return [el.l || el.r ? (dims ? 66 : 34) : m, el.t || el.b ? (dims ? 48 : 32) : m];
+    },
+  );
+  const OM = MV.calc;
   function floorAt(sx, sy) {
-    if (ortho) {
-      const o = OM();
-      return [(sx - o.ox) / o.sc, (o.oy - sy) / o.sc];
-    }
+    if (ortho) return MV.from(OM(), sx, sy);
     C0 = cam();
     const F = FOC(),
       a = (sx - W / 2) / F,
@@ -572,8 +569,8 @@ const K = (() => {
   let OMc = null;
   function proj(p) {
     if (ortho) {
-      const o = OMc || OM();
-      return [o.ox + p[0] * o.sc, o.oy - p[1] * o.sc, 1000 - (p[2] || 0)];
+      const [x, y] = MV.to(OMc || OM(), p[0], p[1]);
+      return [x, y, 1000 - (p[2] || 0)];
     }
     const d = sub(p, C0.e);
     const z = dot(d, C0.f);
@@ -679,8 +676,8 @@ const K = (() => {
       } else {
         const o = OM();
         const dy = 22 / o.sc;
-        tag([bw / 2, -off - dy, 0], f1(bw) + ' · ' + (el.b || 'Edge A'), elFg(el, 'b'), elBg(el, 'b'));
-        tag([bw / 2, bh + (0.55 * 22) / o.sc + 0.15, 0], el.t || 'Edge B', elFg(el, 't'), elBg(el, 't'));
+        vtag([bw / 2, -off - dy, 0], f1(bw) + ' · ' + (el.b || 'Edge A'), o.a, elFg(el, 'b'), elBg(el, 'b'));
+        vtag([bw / 2, bh + (0.55 * 22) / o.sc + 0.15, 0], el.t || 'Edge B', o.a, elFg(el, 't'), elBg(el, 't'));
       }
     } else if (!ortho) {
       const el = EL() || {};
@@ -694,12 +691,12 @@ const K = (() => {
       if (el) {
         const o = OM();
         if (!dims) {
-          if (el.b) tag([bw / 2, -14 / o.sc, 0], el.b, elFg(el, 'b'), elBg(el, 'b'));
-          if (el.t) tag([bw / 2, bh + 14 / o.sc, 0], el.t, elFg(el, 't'), elBg(el, 't'));
+          if (el.b) vtag([bw / 2, -14 / o.sc, 0], el.b, o.a, elFg(el, 'b'), elBg(el, 'b'));
+          if (el.t) vtag([bw / 2, bh + 14 / o.sc, 0], el.t, o.a, elFg(el, 't'), elBg(el, 't'));
         }
         const lx = (dims ? 50 : 17) / o.sc;
-        if (el.l) vtag([-lx, bh / 2, 0], el.l, -Math.PI / 2, elFg(el, 'l'), elBg(el, 'l'));
-        if (el.r) vtag([bw + (dims ? 24 : 17) / o.sc, bh / 2, 0], el.r, Math.PI / 2, elFg(el, 'r'), elBg(el, 'r'));
+        if (el.l) vtag([-lx, bh / 2, 0], el.l, o.a - Math.PI / 2, elFg(el, 'l'), elBg(el, 'l'));
+        if (el.r) vtag([bw + (dims ? 24 : 17) / o.sc, bh / 2, 0], el.r, o.a + Math.PI / 2, elFg(el, 'r'), elBg(el, 'r'));
       }
     }
     const p = pieces.find(x => x.id === sel);
@@ -785,7 +782,7 @@ const K = (() => {
     });
   }
 
-  const ZNC = { P: 'rgba(232,146,104,.46)', p: 'rgba(236,206,186,.16)', N: 'rgba(104,178,204,.46)', n: 'rgba(196,222,226,.12)' };
+  const ZNC = znPal('232,146,104', '104,178,204');
   const OVS = {
     dk: ['rgba(240,234,218,.62)', 1.7, [8, 6]],
     th: ['rgba(240,234,218,.3)', 1, null],
@@ -927,7 +924,8 @@ const K = (() => {
     const q = proj(p);
     cx.save();
     cx.translate(q[0], q[1]);
-    cx.rotate(ang);
+    /* never upside down */
+    cx.rotate(Math.cos(ang) < -1e-6 ? ang + Math.PI : ang);
     cx.font = '600 12px Barlow,sans-serif';
     cx.textAlign = 'center';
     const w = cx.measureText(s).width + 8;
@@ -947,8 +945,8 @@ const K = (() => {
       bw = BW(),
       bh = BH(),
       dz = L.dz || { ax: 'x', d: 4 },
-      c0 = 'rgba(224,72,62,.28)',
-      c1 = pve() ? 'rgba(156,194,91,.28)' : 'rgba(65,169,201,.28)',
+      c0 = NSC[0][0],
+      c1 = NSC[pve() ? 2 : 1][0],
       ca = !!dz.sw !== dzFl() ? c1 : c0,
       cb = !!dz.sw !== dzFl() ? c0 : c1,
       d = +dz.d || 3;
@@ -963,8 +961,8 @@ const K = (() => {
       '#2b281f',
     );
     if (!L.zn && !L.empty) {
-      const ta = ca.replace('.28', '.09'),
-        tb = cb.replace('.28', '.09');
+      const ta = `rgba(${ca},${ZNA.terr})`,
+        tb = `rgba(${cb},${ZNA.terr})`;
       if (dz.ax === 'y') {
         poly(
           [
@@ -1005,7 +1003,9 @@ const K = (() => {
         );
       }
     }
-    const znc = (L.zn && nemZn()) || ZNC;
+    const znc = (L.zn && nemZn()) || ZNC,
+      da = `rgba(${ca},${ZNA.dzOn})`,
+      db = `rgba(${cb},${ZNA.dzOn})`;
     if (L.zn)
       L.zn.forEach(z =>
         poly(
@@ -1027,7 +1027,7 @@ const K = (() => {
             [bw, d, 0.01],
             [0, d, 0.01],
           ].map(proj),
-          ca,
+          da,
         );
         poly(
           [
@@ -1036,7 +1036,7 @@ const K = (() => {
             [bw, bh, 0.01],
             [0, bh, 0.01],
           ].map(proj),
-          cb,
+          db,
         );
       } else {
         poly(
@@ -1046,7 +1046,7 @@ const K = (() => {
             [d, bh, 0.01],
             [0, bh, 0.01],
           ].map(proj),
-          ca,
+          da,
         );
         poly(
           [
@@ -1055,7 +1055,7 @@ const K = (() => {
             [bw, bh, 0.01],
             [bw - d, bh, 0.01],
           ].map(proj),
-          cb,
+          db,
         );
       }
     }
@@ -1316,6 +1316,7 @@ const K = (() => {
       PN[1] += (tPN[1] - PN[1]) * k;
       dirty = true;
     }
+    if (ortho && MV.step(0.25)) dirty = true;
     if (dirty) {
       dirty = false;
       draw();
@@ -1327,10 +1328,11 @@ const K = (() => {
   let drag = null,
     pts = new Map(),
     pinch = 0;
-  const rel = e => {
+  const relXY = ([x, y]) => {
     const r = cv.getBoundingClientRect();
-    return [e.clientX - r.left, e.clientY - r.top];
+    return [x - r.left, y - r.top];
   };
+  const rel = e => relXY([e.clientX, e.clientY]);
   const ubtn = () => {
     const b = $('kzunit');
     if (b) {
@@ -1343,12 +1345,12 @@ const K = (() => {
     $('kzmap').classList.toggle('on', ortho);
     $('kz3d').classList.toggle('on', !ortho);
     $('kzspin').textContent = 'Rotation: ' + (spin ? 'on' : 'off');
-    $('kzspin').disabled = ortho;
+    $('kzspin').hidden = ortho;
     const pb = $('kzpan');
     if (pb) {
       pb.textContent = 'Move: ' + (panM ? 'on' : 'off');
-      pb.classList.toggle('on', panM && !ortho);
-      pb.disabled = ortho;
+      pb.classList.toggle('on', panM);
+      pb.hidden = ortho;
     }
     const cb2 = $('kzctr');
     if (cb2) cb2.textContent = 'Recenter';
@@ -1395,7 +1397,8 @@ const K = (() => {
     if (pts.size === 2) {
       const [a, b] = [...pts.values()];
       const d = Math.hypot(a[0] - b[0], a[1] - b[1]);
-      if (pinch && !ortho) {
+      if (ortho) MV.fingers(...[a, b].map(relXY));
+      else if (pinch) {
         tDist = Math.max(18, Math.min(70, (tDist * pinch) / d));
       }
       pinch = d;
@@ -1434,7 +1437,12 @@ const K = (() => {
       build();
       return;
     }
-    if (ortho) return;
+    if (ortho) {
+      if (drag.mv < 6) return;
+      if (e.shiftKey || e.buttons & 6) MV.turn(dx * 0.008);
+      else MV.move(dx, dy);
+      return;
+    }
     if (panM || e.shiftKey || e.buttons & 6) {
       panBy(dx, dy);
       return;
@@ -1502,14 +1510,16 @@ const K = (() => {
     if (!pts.size) {
       drag = null;
       pinch = 0;
-    }
+    } else if (drag) [drag.x, drag.y] = [...pts.values()][0]; // the finger that stays goes on from where it is
   };
   cv.addEventListener('pointerup', e => {
     pm = null;
+    if (ortho) MV.end();
     up(e);
   });
   cv.addEventListener('pointercancel', e => {
     pm = null;
+    if (ortho) MV.end();
     pts.delete(e.pointerId);
     drag = null;
     dragE = null;
@@ -1517,9 +1527,12 @@ const K = (() => {
   cv.addEventListener(
     'wheel',
     e => {
-      if (ortho) return;
       e.preventDefault();
       idle = 0;
+      if (ortho) {
+        MV.zoom(1 - Math.sign(e.deltaY) * 0.12, ...rel(e));
+        return;
+      }
       tDist = Math.max(18, Math.min(70, tDist * (1 + Math.sign(e.deltaY) * 0.08)));
     },
     { passive: false },
@@ -1617,7 +1630,7 @@ const K = (() => {
     }
     const p = pieces.find(x => x.id === sel);
     if (!p) {
-      el.innerHTML = `<h3>Killzone ${esc(kz.n)}</h3><p class="sm">${esc(lenTxt(kz.d))} ${ortho ? 'Map view: from above like on the map, edge A at the bottom.' : 'Drag to rotate, mouse wheel or two fingers to zoom. Two fingers, Shift-drag, right-drag or “Move” shift the view; “Recenter” brings it back.'} Tap terrain for rules and dimensions. With “Measure” you can measure any distance on the board.</p>${layHint()}<ul class="sm">${kz.rules.map(r => `<li><b>${esc(r[0])}:</b> ${esc(r[1])}</li>`).join('')}</ul><p class="sm">${lnk(kz.url, 'Killzone rules on Wahapedia')}</p>`;
+      el.innerHTML = `<h3>Killzone ${esc(kz.n)}</h3><p class="sm">${esc(lenTxt(kz.d))} ${ortho ? 'Map view: from above like on the official map. Move the map by dragging it, mouse wheel or two fingers to zoom, twist two fingers or Shift-drag to turn. “Recenter” brings the official layout back.' : 'Drag to rotate, mouse wheel or two fingers to zoom. Two fingers, Shift-drag, right-drag or “Move” shift the view; “Recenter” brings it back.'} Tap terrain for rules and dimensions. With “Measure” you can measure any distance on the board.</p>${layHint()}<ul class="sm">${kz.rules.map(r => `<li><b>${esc(r[0])}:</b> ${esc(r[1])}</li>`).join('')}</ul><p class="sm">${lnk(kz.url, 'Killzone rules on Wahapedia')}</p>`;
       return;
     }
     const d = DESC[p.type] || ['Terrain', []],
@@ -1682,13 +1695,25 @@ const K = (() => {
       info();
     }
     if (c === 'ctr') {
-      tPN = [0, 0];
-      if (!ortho) {
+      if (ortho) MV.reset();
+      else {
+        tPN = [0, 0];
         tPitch = 0.72;
         tDist = 40;
         tYaw = Math.round(tYaw / (2 * Math.PI)) * 2 * Math.PI;
       }
       dirty = true;
+    }
+    if (c === 'zin' || c === 'zout') {
+      const f = c === 'zin' ? 1.4 : 1 / 1.4;
+      if (ortho) MV.zoom(f);
+      else tDist = clamp(tDist / f, 18, 70);
+      return;
+    }
+    if (c === 'turn') {
+      if (ortho) MV.quarter();
+      else tYaw += Math.PI / 2;
+      return;
     }
     if (c === 'pan') {
       if (ortho) return;
@@ -1753,6 +1778,7 @@ const K = (() => {
       ED.lay.dz = Object.assign({ ax: 'x', d: 4, sw: false }, ED.lay.dz);
       sel = null;
       ortho = true;
+      MV.reset(true);
       btn();
       $('kzedit').textContent = 'Editing …';
       $('kzedit').classList.add('pri');
@@ -1826,6 +1852,8 @@ const K = (() => {
     },
     doors: () => pieces.map(p => [p.id, p.type, (p.doors || []).map(d => d.k + (d.w ? d.w : '')).join(' ')]),
     cmd: c => cmd(c),
+    /* top-down view: board inches to canvas pixels (used by tools/test-map.cjs) */
+    at: (x, y) => MV.to(OM(), x, y),
   };
   new ResizeObserver(resize).observe(cv);
   requestAnimationFrame(loop);

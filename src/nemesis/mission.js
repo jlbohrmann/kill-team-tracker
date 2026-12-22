@@ -32,6 +32,9 @@ const NSC = [
   ['65,169,201', 'blue'],
   ['156,194,91', 'green'],
 ];
+/* strength of the map colours: drop zone, territory (same colour, weaker), drop zone drawn on top of the territory */
+const ZNA = { dz: 0.5, terr: 0.2, dzOn: 0.375 };
+const znPal = (a, b) => ({ P: `rgba(${a},${ZNA.dz})`, p: `rgba(${a},${ZNA.terr})`, N: `rgba(${b},${ZNA.dz})`, n: `rgba(${b},${ZNA.terr})` });
 const nSideCol = s => NSC[s === 1 && njo() ? 2 : s];
 /* zone colours of the map in the colours of their owners, null = colours of the printed map */
 function nemZn() {
@@ -40,7 +43,7 @@ function nemZn() {
   if (o == null) return null;
   const a = nSideCol(o)[0],
     b = nSideCol(1 - o)[0];
-  return { P: `rgba(${a},.42)`, p: `rgba(${a},.15)`, N: `rgba(${b},.42)`, n: `rgba(${b},.15)` };
+  return znPal(a, b);
 }
 /* names of the killzone edges (l, r, t, b) and their colours (c) */
 function nemEl(L) {

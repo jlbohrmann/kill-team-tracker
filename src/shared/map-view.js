@@ -1,0 +1,108 @@
+/* shared/map-view: zoom, turn and move for the top-down map, used by the killzone tab and the example game.
+   mapView(size, board, pad): functions that return [width, height] of the canvas, [width, height] of the board in inches and
+   the space kept free beside the board in pixels [left/right, top/bottom]. The start view shows the whole board, edge A at the bottom.
+   z = zoom (1 = whole board), a = clockwise turn in radians, x and y = shift of the view's centre in inches. */
+function mapView(size, board, pad) {
+  const ZMAX = 6,
+    HALF = Math.PI / 2,
+    now = { z: 1, a: 0, x: 0, y: 0 },
+    goal = { z: 1, a: 0, x: 0, y: 0 },
+    lim = (v, a, b) => Math.max(a, Math.min(b, v));
+  let two = null;
+  /* pixels per inch that show the whole board at this angle */
+  const fit = a => {
+    const [w, h] = size(),
+      [bw, bh] = board(),
+      [px, py] = pad(),
+      c = Math.abs(Math.cos(a)),
+      s = Math.abs(Math.sin(a));
+    return Math.max(1, Math.min((w - 2 * (px * c + py * s)) / (bw * c + bh * s), (h - 2 * (px * s + py * c)) / (bw * s + bh * c)));
+  };
+  const calc = v => {
+    const [w, h] = size(),
+      [bw, bh] = board();
+    return { sc: fit(v.a) * v.z, a: v.a, c: Math.cos(v.a), s: Math.sin(v.a), w2: w / 2, h2: h / 2, mx: bw / 2 + v.x, my: bh / 2 + v.y };
+  };
+  /* board inches to pixels and back */
+  const to = (o, x, y) => {
+    const dx = (x - o.mx) * o.sc,
+      dy = (y - o.my) * o.sc;
+    return [o.w2 + dx * o.c + dy * o.s, o.h2 + dx * o.s - dy * o.c];
+  };
+  const from = (o, px, py) => {
+    const u = (px - o.w2) / o.sc,
+      v = (py - o.h2) / o.sc;
+    return [o.mx + u * o.c + v * o.s, o.my + u * o.s - v * o.c];
+  };
+  /* shifts the view so that board point q lies under pixel (px, py) */
+  const hold = (q, px, py) => {
+    const p = from(calc(goal), px, py),
+      [bw, bh] = board();
+    goal.x = lim(goal.x + q[0] - p[0], -bw / 2, bw / 2);
+    goal.y = lim(goal.y + q[1] - p[1], -bh / 2, bh / 2);
+  };
+  const zoom = (f, px, py) => {
+    const [w, h] = size(),
+      x = px == null ? w / 2 : px,
+      y = py == null ? h / 2 : py,
+      q = from(calc(goal), x, y);
+    goal.z = lim(goal.z * f, 1, ZMAX);
+    hold(q, x, y);
+  };
+  const move = (dx, dy) => {
+    const [w, h] = size();
+    hold(from(calc(goal), w / 2, h / 2), w / 2 + dx, h / 2 + dy);
+  };
+  return {
+    calc: () => calc(now),
+    to,
+    from,
+    zoom,
+    move,
+    turn: d => (goal.a += d),
+    quarter: () => (goal.a = (Math.round(goal.a / HALF) + 1) * HALF),
+    /* two fingers at pixels A and B: zoom, turn and move together; small twists while zooming do not turn the map */
+    fingers(A, B) {
+      const n = { d: Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, t: Math.atan2(B[1] - A[1], B[0] - A[0]), x: (A[0] + B[0]) / 2, y: (A[1] + B[1]) / 2 };
+      if (two) {
+        let da = n.t - two.t;
+        da -= Math.round(da / (2 * Math.PI)) * 2 * Math.PI;
+        n.tw = two.tw + da;
+        n.on = two.on || Math.abs(n.tw) > 0.2;
+        const o = calc(goal),
+          q = from(o, two.x, two.y);
+        if (n.on) goal.a += da;
+        goal.z = lim((o.sc * n.d) / two.d / fit(goal.a), 1, ZMAX);
+        hold(q, n.x, n.y);
+      } else {
+        n.tw = 0;
+        n.on = false;
+      }
+      two = n;
+    },
+    /* end of a two-finger or turning gesture: an almost straight map becomes straight */
+    end() {
+      two = null;
+      const r = Math.round(goal.a / HALF) * HALF;
+      if (Math.abs(goal.a - r) < 0.14) goal.a = r;
+    },
+    /* back to the start view, by the shorter way round */
+    reset(jump) {
+      const full = 2 * Math.PI;
+      now.a -= Math.round(now.a / full) * full;
+      Object.assign(goal, { z: 1, a: 0, x: 0, y: 0 });
+      if (jump) Object.assign(now, goal);
+    },
+    /* one animation step towards the goal; true while the view is still changing */
+    step(k) {
+      let on = false;
+      ['z', 'a', 'x', 'y'].forEach(p => {
+        const d = goal[p] - now[p];
+        if (!d) return;
+        now[p] = Math.abs(d) < 1e-3 ? goal[p] : now[p] + d * k;
+        on = true;
+      });
+      return on;
+    },
+  };
+}
