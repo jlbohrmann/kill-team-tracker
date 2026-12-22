@@ -7,11 +7,11 @@ function nOpExtra(s, o) {
   if (o.nem)
     h += `<div class="sm mut" style="margin-top:4px">Nemesis · Control ${o.nem.ctl} · activations ${o.na || 0}/2${o.nem.player ? ' · ' + (o.apu || 0) + '/5AP' : ''}</div>`;
   const b = [];
-  if (s === 0 && ['jo3', 'amb1'].includes(G.nm) && !o.inc)
+  if (s === 0 && (o.esc || G.nm === 'amb1' || (G.nm === 'jo3' && G.mv.extr)) && !o.inc)
     b.push(
       `<button data-a="n:esc" data-s="${s}" data-id="${o.id}" class="tk ${o.esc ? 'on' : ''}">${o.esc ? 'Escaped ✓' : 'Escaped'}</button>`,
     );
-  if (s !== 2 && !o.inc && ['jo2', 'jo4', 'no2', 'no3', 'no4'].includes(G.nm))
+  if (s === nResSide() && !o.inc)
     b.push(
       `<button data-a="n:res2" data-s="${s}" data-id="${o.id}" class="tk ${o.res ? 'on' : ''}">${o.res ? 'Reserve ✓' : 'Reserve'}</button>`,
     );
@@ -76,7 +76,7 @@ function nInfo(r) {
     return {
       t: M.n,
       s: esc(M.pk + ' · mission ' + M.nr),
-      h: `<p>${esc(M.sum)}</p>${(M.setup || []).length ? `<h3>Set up</h3><ul>${M.setup.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${(M.rules || []).length ? `<h3>Mission rules</h3><ul>${M.rules.map(x => `<li><b>${esc(x[0])}:</b> ${esc(x[1])}</li>`).join('')}</ul>` : ''}${M.gam ? `<h3>NPO-Gambit</h3><p>${esc(M.gam[1])}</p>` : ''}${(M.act || []).length ? `<h3>Mission action</h3>${M.act.map(x => `<p><b>${esc(x[0])} (${x[1]}):</b> ${esc(x[2])}</p>`).join('')}` : ''}${NDECK[k] ? `<h3>NPO activation cards</h3><ul>${NDECK[k].map(rw => `<li><b>${rw[0] === rw[1] ? rw[0] : rw[0] + '–' + rw[1]}:</b> ${esc(nCtxt({ ty: rw[2], v: rw[3] }))}</li>`).join('')}</ul>` : ''}<h3>Victory</h3><p>${esc(M.vic)}</p><p class="hint isrc">${nLink(M.a, 'Full text on Wahapedia')}${M.pdf ? ' · ' + xlnk(M.pdf, 'Official mission pack (PDF)') : ''}</p>`,
+      h: `<p>${esc(M.sum)}</p>${(M.setup || []).length ? `<h3>Set up</h3><ul>${M.setup.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${(M.rules || []).length ? `<h3>Mission rules</h3><ul>${M.rules.map(x => `<li><b>${esc(x[0])}:</b> ${esc(x[1])}</li>`).join('')}</ul>` : ''}${M.gam ? `<h3>NPO gambit</h3><p>${esc(M.gam[1])}</p>` : ''}${(M.act || []).length ? `<h3>Mission action</h3>${M.act.map(x => `<p><b>${esc(x[0])} (${x[1]}):</b> ${esc(x[2])}</p>`).join('')}` : ''}${NDECK[k] ? `<h3>NPO activation cards</h3><ul>${NDECK[k].map(rw => `<li><b>${rw[0] === rw[1] ? rw[0] : rw[0] + '–' + rw[1]}:</b> ${esc(nCtxt({ ty: rw[2], v: rw[3] }))}</li>`).join('')}</ul>` : ''}<h3>Victory</h3><p>${esc(M.vic)}</p><p class="hint isrc">${nLink(M.a, 'Full text on Wahapedia')}${M.pdf ? ' · ' + xlnk(M.pdf, 'Official mission pack (PDF)') : ''}</p>`,
     };
   }
   if (ty === 'nd') {

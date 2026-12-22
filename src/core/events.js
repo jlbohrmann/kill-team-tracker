@@ -286,6 +286,7 @@ document.addEventListener('click', e => {
       break;
     case 'act':
       startAct(s, t.dataset.id, false);
+      if (nNemG()) nResStart();
       break;
     case 'ca':
       startAct(s, t.dataset.id, true);
@@ -303,8 +304,10 @@ document.addEventListener('click', e => {
       push();
       const k = t.dataset.k,
         c = +t.dataset.c;
-      const n = k === 'free' ? 'Free action' : (actList().find(x => x[0] === k) || [0, k])[1];
+      const o = G.ops[G.act.s].find(x => x.id == G.act.id),
+        n = k === 'free' ? 'Free action' : actName(G.act, o, k, (actList().find(x => x[0] === k) || [0, k])[1]);
       G.act.acts.push([k, c, n]);
+      if (k === 'mis' && nNemG()) nMisDo();
       if ((k === 'sht' || k === 'fgt') && G.act.s !== 2) {
         diceFromAct(k);
         if (innerWidth < 980) setTimeout(() => $('side').scrollIntoView({ behavior: 'smooth' }), 60);
@@ -351,6 +354,7 @@ document.addEventListener('click', e => {
         saveLib(i);
         break;
       }
+      if (nFull(i)) break;
       p.roster.push({ id: uid(), name: o.n + (o.multi || o.slots ? ' ' + (c + 1) : ''), w: o.w, apl: o.apl, tpl: o.k });
       saveLib(i);
       break;
@@ -426,6 +430,7 @@ document.addEventListener('click', e => {
     /* setup */
     case 'radd': {
       const i = +t.dataset.i;
+      if (nFull(i)) break;
       C.p[i].roster.push({ id: uid(), name: 'Operative ' + (C.p[i].roster.length + 1), w: 8, apl: 2 });
       saveLib(i);
       break;

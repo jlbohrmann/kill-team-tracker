@@ -218,16 +218,16 @@ const NTR = [
 const NTRI = {};
 NTR.forEach(t => (NTRI[t[0]] = t));
 const NCORE = [
-  ['xdef', 'Extra Defence', 'When it is shot at, it rolls one additional defence dice while it is not injured.'],
+  ['xdef', 'Extra Defence', 'Whenever an operative is shooting this operative, collect and roll one additional defence dice, unless this operative is injured.'],
   [
     'bulky',
     'Bulky',
-    'Cannot be placed on Vantage terrain more than 2" high. For the Fight action, its control range can be 1" horizontally and 4" vertically. It can move through other operatives (not through NEMESIS operatives). Changes to its APL are ignored; as a player operative they don\'t change the 5AP per TP either.',
+    'It cannot be placed on Vantage terrain higher than 2" from the killzone floor. Whenever it would perform the Fight action, the distance requirements of its control range can be changed to 1" horizontally and 4" vertically until the end of that action. It can move through other operatives (excluding NEMESIS operatives). Ignore all changes to its APL; for a player operative, APL changes don\'t affect the 5AP you can spend per Turning Point either.',
   ],
   [
     'tower',
     'Towering Size',
-    'In the Firefight phase it cannot be given a Conceal order. Light terrain, terrain features less than 3" high and terrain that isn\'t wholly intervening provide it neither cover nor obscuring. It remains a valid target even within control range of friendly operatives. It moves through terrain features less than 2" high, but not through Accessible terrain (except passageways) unless it is also less than 2" high. If it finishes a move in terrain less than 2" high, that terrain is removed until it moves on; equipment terrain is removed from the battle entirely.',
+    'In the Firefight phase, you cannot select Conceal as its order. It cannot be in cover or obscured by Light terrain, by terrain parts less than 3" tall or by terrain that isn\'t wholly intervening. It can be shot while within control range of operatives friendly to it. It can move through terrain parts less than 2" tall, but not through Accessible terrain (excluding hatchways) unless that is also less than 2" tall. If it would finish a move in a terrain feature less than 2" tall, temporarily remove that feature and return it when the operative leaves; an equipment terrain feature is removed from the battle instead.',
   ],
 ];
 /* Verhalten laut Nemesis Dossier (Gegner = Spieler-Operatoren) */
@@ -936,7 +936,16 @@ const NINTR = [
   [11, 12, 'bwup'],
   [13, 13, 'ambup'],
 ];
-/* Missionen. set: jo (Joint Ops), no (Nemesis Ops), amb/arc (Missionspakete). side: pve oder pvp */
+/* Missionen. set: jo (Joint Ops), no (Nemesis Ops), amb/arc (Missionspakete). side: pve oder pvp.
+   The texts follow the official wording closely (same conditions, same order); full text via the Wahapedia link. */
+const NPTS = (n, s, m, l) =>
+  `Then set up the other NPOs wholly within NPO territory, each with a Conceal order: ${n} points without a NEMESIS NPO, ${s} with a small, ${m} with a medium, ${l} with a large one. Unused points go into the NPO reinforcement pool`;
+const NREDGE = 'Each reinforcement must be set up ready, with a Conceal order and with its base touching the NPO killzone edge.';
+const NGAMT = `NPO STRATEGIC GAMBIT in each Turning Point after the first: add D3 points to the NPO reinforcement pool, then set up NPO reinforcements from that pool. ${NREDGE}`;
+const NNOT = 'An operative cannot perform this action during the first Turning Point, or while within control range of an enemy operative';
+const NSECT = `One objective marker the active operative controls is secured by your kill team until the opponent's kill team secures that marker. ${NNOT}. A NEMESIS operative cannot perform it.`;
+const NNEMVP = 'At the end of the battle: 2VP if the enemy NEMESIS operative is incapacitated, or 1VP if it is injured but not incapacitated.';
+const NTHIRD = 'After the last player has activated and before the first player activates again';
 const NMIS = {
   jo1: {
     set: 'jo',
@@ -947,24 +956,18 @@ const NMIS = {
     tp: 4,
     pts: { N: 15, S: 11, M: 8, L: 5 },
     vp: true,
-    sum: "Sabotage the NPOs' objective markers. Each sabotage scores 1VP; after four TPs the VP total decides.",
-    setup: [
-      'Set up the NEMESIS NPO (if any) wholly within the NPO drop zone',
-      'Set up the remaining NPOs according to the points table wholly within NPO territory, all with a Conceal order',
-    ],
-    gam: [
-      'd3',
-      'From TP 2 as an NPO STRATEGIC GAMBIT: D3 points into the reinforcement pool, then set up reinforcements (ready, Conceal, base touching the NPO killzone edge).',
-    ],
+    sum: "Sabotage the NPOs' objective markers. Each sabotage scores 1VP; after four Turning Points the VP total decides.",
+    setup: ['Set up the NEMESIS NPO (if any) wholly within the NPO drop zone', NPTS(15, 11, 8, 5)],
+    gam: ['d3', NGAMT],
     act: [
       [
         'Sabotage Nexus',
         '1AP',
-        "An objective marker the active operative controls is sabotaged until the end of the TP. If the action is performed for the third time this TP, you gain 1 sabotage point. When an NPO activation card is drawn, you can spend 1 sabotage point: the card is discarded without effect and the NPO activation is skipped. Not in TP 1, not while within control range of an enemy operative, not at a marker already sabotaged this TP. Only player operatives that aren't NEMESIS.",
+        `One objective marker the active operative controls is sabotaged until the end of the Turning Point. If this is the third time this action has been performed during this Turning Point, you gain 1 Sabotage point. Whenever an NPO activation card is drawn, you can spend 1 Sabotage point to discard that card without resolving its effects and skip that NPO activation. ${NNOT}, or if that marker has already been sabotaged during this Turning Point. Only player operatives (excluding NEMESIS) can perform it.`,
       ],
     ],
     rules: [],
-    vic: 'The battle ends after TP 4. Each Sabotage Nexus scores 1VP.',
+    vic: 'The battle ends at the end of the fourth Turning Point. You score 1VP whenever a player operative performs the Sabotage Nexus action. Result by total VP: 7–9 major win, 5–6 minor win, 3–4 minor loss, 0–2 major loss.',
     res: [
       [7, 'Major victory', 'jo4o'],
       [5, 'Minor victory', 'jo2'],
@@ -981,24 +984,24 @@ const NMIS = {
     tp: 0,
     minTP: 4,
     pts: { N: 14, S: 10, M: 8, L: 5 },
-    sum: 'Half your kill team outflanks from TP 2 via a neutral killzone edge. At the end, hold two objective markers and contest the third.',
+    sum: 'Half your kill team outflanks and arrives from Turning Point 2 at a neutral killzone edge. At the end, control two objective markers and contest the third.',
     setup: [
       'Set up the NEMESIS NPO (if any) wholly within the NPO drop zone',
-      'Set up the remaining NPOs according to the points table wholly within NPO territory, all with a Conceal order',
-      'Reserve: set up half your operatives as normal; the other half outflanks (place them beside the killzone)',
+      NPTS(14, 10, 8, 5),
+      'Set up half of your operatives as normal. The remaining half must be set up outflanking: place them to one side instead of in the killzone',
     ],
-    gam: [
-      'd3',
-      'From TP 2 as an NPO STRATEGIC GAMBIT: D3 points into the reinforcement pool, then set up reinforcements (ready, Conceal, base touching the NPO killzone edge).',
-    ],
+    gam: ['d3', NGAMT],
     rules: [
-      ['Reserve', 'If an outflanking operative is activated in TP 1, it is immediately expended.'],
+      [
+        'Reserve',
+        'When you set up your operatives before the battle, half must be set up as normal. The remaining half must be set up outflanking: place them to one side instead of in the killzone. Whenever an outflanking operative is activated during the first Turning Point, it is immediately expended.',
+      ],
       [
         'Outflank',
-        'In TP 2 as your STRATEGIC GAMBIT: select a neutral killzone edge as the flank edge and remove the objective marker in your territory closest to it. When an outflanking operative is then activated, set it up with an order of your choice wholly within your territory, its base touching the flank edge. Then its activation continues as normal.',
+        'Your STRATEGIC GAMBIT in the second Turning Point: select a neutral killzone edge to also be the outflank edge. Remove the objective marker within player territory that is nearest to that edge from the killzone. Then, whenever an outflanking operative is activated, set it up with an order of your choice wholly within player territory with its base touching the outflank edge (it is no longer outflanking), and continue its activation as normal.',
       ],
     ],
-    vic: 'At the end of each TP after the third, you can end the battle. The objective markers are scored at the end.',
+    vic: 'At the end of any Turning Point after the third, you can choose to end the battle. The result depends on the objective markers at that moment. Win: player operatives control two markers and contest the third. Minor loss: they control two and do not contest the third. Major loss: they control one or none.',
     resSel: [
       ['Two markers controlled, the third contested', 'Victory', 'jo4o'],
       ['Two markers controlled, the third not contested', 'Minor defeat', 'jo1'],
@@ -1013,30 +1016,30 @@ const NMIS = {
     a: 'Ambush',
     tp: 0,
     pts: { N: 13, S: 9, M: 7, L: 5 },
-    sum: 'You are surrounded. Coordinate the escape at the objective marker and get as many operatives as possible across the escape edge.',
-    setup: [
-      'Set up the NEMESIS NPO (if any) with its base touching the NPO killzone edge',
-      'Set up the remaining NPOs according to the points table wholly within NPO territory, all with a Conceal order',
-    ],
+    sum: 'You are surrounded. Coordinate the extraction at the objective marker, then get as many operatives as possible over the escape edge.',
+    setup: ['Set up the NEMESIS NPO (if any) with its base touching the NPO killzone edge', NPTS(13, 9, 7, 5)],
     gam: [
       'amb3',
-      'From TP 2 as an NPO STRATEGIC GAMBIT: 1 point into the reinforcement pool, D3 points once Coordinate Extraction has been performed. Then set up reinforcements (ready, Conceal, base touching the NPO killzone edge).',
+      `NPO STRATEGIC GAMBIT in each Turning Point after the first: add 1 point to the NPO reinforcement pool, or D3 points if a player operative has performed the Coordinate Extraction action. Then set up NPO reinforcements from that pool. ${NREDGE}`,
     ],
     act: [
       [
         'Coordinate Extraction',
         '1AP',
-        "Randomly determine a killzone edge (not the players' one) as the escape edge. Not in TP 1, not while within control range of an enemy operative, only if the operative controls the objective marker, only once per battle.",
+        `Randomly determine one killzone edge (excluding the players' edge) to be the escape edge. ${NNOT}, if it does not control the objective marker, or if this action has already been performed during the battle. Only player operatives (excluding NEMESIS) can perform it.`,
       ],
     ],
     rules: [
-      ['Ambush Advantage', 'NPOs set up this TP have Accurate 1 when shooting and fighting.'],
+      [
+        'Ambush Advantage',
+        'Whenever an NPO is shooting or fighting during the same Turning Point in which it was set up, its weapons have the Accurate 1 weapon rule.',
+      ],
       [
         'Escape',
-        'Once the escape edge is determined, player operatives wholly within NPO territory can move across it. If any part of the base touches the edge, they have escaped and are removed.',
+        'Once the escape edge has been determined, player operatives can move over that edge while wholly within NPO territory. If any part of their base does, they are removed from the killzone and have escaped.',
       ],
     ],
-    vic: 'The battle ends when each player operative is incapacitated or has escaped.',
+    vic: 'The battle ends when every player operative is either incapacitated or has escaped. Result by the number of player operatives that escaped: three quarters or more major win, half or more minor win, less than half major loss.',
     resEsc: [
       [0.75, 'Major victory', 'jo2'],
       [0.5, 'Minor victory', 'jo1'],
@@ -1052,24 +1055,35 @@ const NMIS = {
     tp: 5,
     pts: { N: 13, S: 9, M: 7, L: 5 },
     roles: true,
-    sum: "Offence pushes two objective markers through positions 1 → 2 → 3, Defence pushes them back. After five TPs, the markers' positions count.",
+    sum: 'The Offence moves two objective markers along the locations 1 → 2 → 3, the Defence moves them back. After five Turning Points their locations decide.',
     setup: [
-      'Set up the NEMESIS NPO (if any) wholly within its drop zone',
-      'Set up the remaining NPOs according to the points table as per Offence/Defence',
-      'Defence sets up wholly within the defence drop zone. Offence can place operatives in reserve; when one is activated, set it up with an order of your choice wholly within the offence drop zone',
+      'Set up the NEMESIS NPO (if any) wholly within its assigned drop zone',
+      'Then set up the other NPOs as described for their role (Offence/Defence), each with a Conceal order: 13 points without a NEMESIS NPO, 9 with a small, 7 with a medium, 5 with a large one. Unused points go into the NPO reinforcement pool',
+      'Defence operatives must be set up wholly within the Defence drop zone. Any Offence operatives can be set up in reserve instead: place them to one side instead of in the killzone',
     ],
     gam: [
       'd3',
-      'From TP 2 as an NPO STRATEGIC GAMBIT: D3 points into the reinforcement pool, then set up reinforcements (ready, Conceal; as Offence wholly within the offence drop zone, as Defence wholly within the base area with the defence edge within control range).',
+      'NPO STRATEGIC GAMBIT in each Turning Point after the first: add D3 points to the NPO reinforcement pool, then set up NPO reinforcements from that pool. Each must be set up ready with a Conceal order. If the NPOs are the Offence: wholly within the Offence drop zone. If they are the Defence: wholly within the Base area and with the Defence killzone edge within its control range.',
     ],
     rules: [
       [
-        'Safeguard Munition Routes',
-        'Both objective markers start on position 1. At the end of each TP: if Offence controls a marker, it can move it one position forward (1 → 2 → 3). If Defence controls one, it can move it back one position.',
+        'Offence/Defence',
+        'You take the role of Offence or Defence, the NPOs take the other one. The previous mission determines this; in a one-off game you choose or randomise. Defence operatives set up before the battle must be wholly within the Defence drop zone.',
       ],
-      ['Threat principle', "When an NPO moves, it has high priority to contest an objective marker the NPOs don't control."],
+      [
+        'Reserve',
+        'When Offence operatives are set up before the battle, any of them can be set up in reserve: place them to one side instead of in the killzone. They are activated as normal in the Firefight phase. Whenever one is activated, set it up with an order of your choice wholly within the Offence drop zone (it is no longer in reserve), then continue its activation as normal.',
+      ],
+      [
+        'Safeguard Munition Routes',
+        'There are two objective markers; each starts at a location marked 1 on the map. At the end of each Turning Point: if the Offence controls an objective marker, they can move it to the next location (1 to 2, or 2 to 3). If the Defence controls one, they can move it to the previous location (3 to 2, or 2 to 1).',
+      ],
+      [
+        'Threat Principle',
+        "Whenever an NPO performs an action in which it moves, contesting an objective marker that NPOs don't control is a high priority (if possible).",
+      ],
     ],
-    vic: 'The battle ends after TP 5. The positions of both objective markers are scored.',
+    vic: 'The battle ends at the end of the fifth Turning Point. At least one marker at location 3: major win for the Offence, major loss for the Defence. None at 3, but both at 2: minor loss for the Offence, minor win for the Defence. None at 3 and no more than one at 2: major loss for the Offence, major win for the Defence.',
   },
   amb1: {
     set: 'amb',
@@ -1081,38 +1095,41 @@ const NMIS = {
     vp: true,
     pdf: NAMBPDF,
     three: true,
-    sum: 'Three-way battle: you eliminate assets and escape, sentry NPOs hunt you, and the Ambull bursts from the ground.',
+    sum: 'Three-way battle: you eliminate assets and escape, Sentry NPOs hunt you, and the Ambull bursts from the ground.',
     setup: [
-      'Place the Ambull and two Borewyrm Infestations in reserve (they arrive via the intruder deck)',
-      'Sentry NPOs: D6+10 points, each with a Conceal order wholly within alternating NPO drop zones, starting with a random one',
+      'Set up 1 Ambull and 2 Borewyrm Infestations in reserve: place them to one side. They arrive via the Intruder deck',
+      'Set up D6+10 points of Sentry NPOs with a Conceal order, each wholly within alternating NPO drop zones, starting with a random one',
     ],
     gam: [
       'd3',
-      "From TP 2 as the sentries' STRATEGIC GAMBIT: D3 points into the reinforcement pool, then set up reinforcements (ready, Conceal, base touching the NPO killzone edge).",
+      `Sentry NPO STRATEGIC GAMBIT in each Turning Point after the first: add D3 points to the NPO reinforcement pool, then set up NPO reinforcements from that pool. ${NREDGE}`,
     ],
     act: [
       [
         'Eliminate Assets',
         '1AP',
-        "An objective marker the active operative controls is removed from the killzone. Then an intruder card must be drawn while the deck isn't empty. Not in TP 1, not while within control range of an enemy operative.",
+        `One objective marker the active operative controls is removed from the killzone. Whenever an operative finishes performing this action, a card must be drawn from the Intruder deck unless it is empty. ${NNOT}. Only player operatives (excluding NEMESIS) can perform it.`,
       ],
     ],
     rules: [
       [
-        'Activation order',
-        'Instead of the initiative, each side (you, sentries, Ambull side) rolls a D6. The highest side activates first, then the second and so on; ties are re-rolled.',
+        'Player order',
+        'Whenever you would determine initiative, establish an order instead: roll one D6 each for the player(s) and for each NPO side. The highest result is first, the second highest second, and so on; tied sides keep rolling between them. Sides activate in the Firefight phase in this order.',
       ],
       [
         'NPO activation',
-        "The Ambull and Borewyrms activate via the Ambull deck (cards 1–8), but only if one of them is in the killzone. The sentries activate according to the threat principle and don't counteract.",
+        'The Ambull and the Borewyrms are activated with the Ambull activation deck (cards 1–8): a card is drawn if any of them is in the killzone. Sentry NPOs are activated according to the threat principle and cannot counteract.',
       ],
       [
-        'Intruder-Deck',
-        'Cards 9–13: draw a card and remove it from play at the end of each TP after the first and after each mission action (except Operate Hatch).',
+        'Intruder deck',
+        'Cards 9–13. At the end of each Turning Point after the first, and whenever an operative finishes performing a mission action (excluding Operate Hatch), draw a card unless the deck is empty, resolve it and remove it from the game.',
       ],
-      ['Escape', 'Player operatives can move across their own killzone edge. If any part of the base touches the edge, they have escaped.'],
+      [
+        'Escape',
+        'Player operatives can move over the player killzone edge. If any part of their base does, they are removed from the killzone and have escaped.',
+      ],
     ],
-    vic: 'The battle ends when all player operatives have escaped or are incapacitated. You score 1VP per removed objective marker; the NPOs score 1VP per remaining marker and 1VP per third of your starting operatives that is incapacitated. The higher VP total wins; a tie is a draw.',
+    vic: 'The battle ends when all player operatives have escaped or been incapacitated. You score 1VP for each objective marker removed from the killzone. The NPOs together score 1VP for each that has not been removed, and 1VP for each third of your starting operatives that is incapacitated. More VP wins; a tie is a draw.',
   },
   arc1: {
     set: 'arc',
@@ -1125,26 +1142,32 @@ const NMIS = {
     pdf: NARCPDF,
     sum: 'With the Archivist as your ally, you retrieve an artefact from a vault. Sooner or later he betrays you.',
     setup: [
-      'Set up 15 points of NPOs wholly within NPO territory, not in the vault, all with a Conceal order',
-      "Set up the Archivist wholly within your drop zone at point “A” at the start of the Archivist's path; he starts as your operative",
+      'Set up 15 points of NPOs wholly within NPO territory but not within the Vault, each with a Conceal order',
+      'Set up the Archivist wholly within your drop zone at the point marked “A” at the start of the Archivist’s Path. He starts the battle as a friendly player operative',
     ],
-    gam: ['d3p2', 'From TP 2 as an NPO STRATEGIC GAMBIT: set up D3+2 points of NPOs wholly within NPO territory (not in the vault).'],
+    gam: [
+      'd3p2',
+      'NPO STRATEGIC GAMBIT in each Turning Point after the first: set up D3+2 points of NPOs wholly within NPO territory but not within the Vault.',
+    ],
     rules: [
       [
         'Archivist’s Path',
-        'While the Archivist is your operative, he must move along the path towards the vault whenever he is activated; you decide everything else. As an NPO he follows his behaviour and ignores the path.',
+        'Whenever the Archivist is activated as a player operative, he must move along the Archivist’s Path towards the Vault; you make all other decisions. Once he is an NPO, he follows his behaviour and moves without following the path.',
       ],
       [
         'Xenotech Vault',
-        'While the hatchway to the vault is closed, no operative can be set up there. Player operatives can pick up the objective marker in the vault. The operative carrying it cannot be removed and set up again and cannot perform a Dash.',
+        'Operatives cannot be set up within the Vault while its hatchway is closed. Player operatives can perform the Pick Up Marker action on the objective marker within the Vault. While a player operative carries that marker, it cannot be removed from the killzone and set up again, and it cannot perform the Dash action.',
       ],
       [
         'Betrayal',
-        'In the Ready step of each Strategy phase from TP 2, roll a D6: +1 if two or more of your operatives are closer to your killzone edge than the Archivist; +1 in TP 3 and 4; +2 if a player operative is carrying the objective marker. On a 7+ or in TP 5 the Archivist becomes an NPO and is then the enemy of all other operatives.',
+        'In the Ready step of each Strategy phase after the first, roll one D6 and add (cumulative): 1 if two or more player operatives are closer to the player killzone edge than the Archivist is; 1 in the third or fourth Turning Point; 2 if a player operative is carrying the objective marker. On a 7+, or if it is the fifth Turning Point, the Archivist becomes an NPO for the rest of the battle and is an enemy operative to all other operatives.',
       ],
-      ['Threat principle', 'When the Archivist moves as an NPO, it has high priority to get closer to the objective marker.'],
+      [
+        'Threat Principle',
+        'Whenever the Archivist NPO performs an action in which he moves, moving closer to the objective marker is a high priority (if possible).',
+      ],
     ],
-    vic: "The battle ends after TP 5. Victory: a player operative carries the objective marker and is in your territory. Otherwise a draw, as long as the Archivist NPO doesn't contest the marker. Defeat: the Archivist NPO contests the marker or the marker isn't in your territory.",
+    vic: "The battle ends at the end of the fifth Turning Point. Win: a player operative is carrying the objective marker and is in player territory. Otherwise a draw if the Archivist NPO isn't contesting the marker. Loss: the Archivist NPO is contesting the marker, or the marker isn't within player territory.",
   },
   no1: {
     set: 'no',
@@ -1153,25 +1176,19 @@ const NMIS = {
     n: 'Territorial Gains',
     a: 'Territorial-Gains',
     tp: 4,
-    sum: 'Both players set up the terrain themselves and secure objective markers. From TP 2, each secured marker scores 1VP every TP.',
+    sum: 'Both players set up the terrain themselves and secure objective markers. From Turning Point 2, each secured marker scores 1VP every Turning Point.',
     rules: [
       [
         'Terrain Features',
-        'Don\'t set up the terrain according to the map: form pairs of similar size (same type if possible); with an odd number, one is left out. Alternating, initiative first, each player takes one from each pair into their pool and the other player gets the second. Then alternate setting them up: wholly within your own territory, more than 2" from killzone edges and other terrain.',
+        'Don\'t set up terrain as normal; the map is only an example. Pair up terrain features of similar size, ideally with the same Heavy or Light type; with an odd number, discard the additional one. Starting with the player with initiative, alternate selecting one feature from each pair for your own terrain pool; the opponent gets the other one. Then, starting with the player with initiative, alternate setting up one feature at a time: wholly within your own territory and more than 2" from killzone edges and other terrain features.',
       ],
       [
         'Objective Markers',
-        'The player without the initiative places one marker on the centreline, centred between the territories and more than 6" from the edges. Then each player places one wholly within their territory, initiative first: more than 3" from their own drop zone, the edges and other markers. All on the killzone floor.',
+        'Set up after the terrain, all on the killzone floor. The player without initiative sets up one marker on the centreline, equally between each player\'s territory and more than 6" from the killzone edges. Then, starting with the player with initiative, each player sets up one wholly within their territory and more than 3" from their drop zone, the killzone edges and other objective markers.',
       ],
     ],
-    act: [
-      [
-        'Secure',
-        '1AP',
-        'An objective marker the active operative controls is secured for your team until your opponent secures it. Not in TP 1, not while within control range of an enemy operative, not with the NEMESIS.',
-      ],
-    ],
-    vic: 'At the end of each TP after the first: 1VP per objective marker your team has secured. At the end: 2VP if the enemy Nemesis is incapacitated, 1VP if it is injured.',
+    act: [['Secure', '1AP', NSECT]],
+    vic: `At the end of each Turning Point after the first: 1VP for each objective marker secured by your kill team. ${NNEMVP}`,
   },
   no2: {
     set: 'no',
@@ -1180,18 +1197,18 @@ const NMIS = {
     n: 'Flanking Strike',
     a: 'Flanking-Strike',
     tp: 4,
-    sum: "The Manoeuvring player outflanks with half their kill team. The two flanks in the Holding player's territory are scored.",
+    sum: "The Manoeuvring player outflanks with half of their kill team. The two flanks in the Holding player's territory are scored.",
     rules: [
       [
         'Reserve',
-        'The Manoeuvring player sets up half as normal; the other half outflanks. If an outflanking operative is activated in TP 1, it is expended. In TP 2, they set it up with an order of their choice wholly within their own territory, its base touching a neutral killzone edge, then the activation continues.',
+        'When the Manoeuvring player sets up their operatives before the battle, half must be set up as normal. The remaining half must be set up outflanking: place them to one side instead of in the killzone. Whenever an outflanking operative is activated in the first Turning Point, expend it. In the second Turning Point, set it up with an order of your choice wholly within Manoeuvring player territory with its base touching a neutral killzone edge (it is no longer outflanking), then continue its activation as normal.',
       ],
       [
         'Flanks',
-        "The Holding player's territory has two flanks (left and right). Operatives contest a flank while they are wholly within it. A side controls it if the total APL of its operatives there is higher; for the NEMESIS, Control counts.",
+        'Holding player territory is divided into two flanks (left and right, see map). Friendly operatives contest a flank while wholly within it. They control it if the total APL stat of those contesting it is higher than that of enemy operatives; use the Control stat for NEMESIS operatives. An operative within Manoeuvring player territory is not contesting a flank.',
       ],
     ],
-    vic: "At the end of TP 3 and TP 4: 2VP per controlled flank, 1VP per flank you contest but don't control. At the end: 2VP if the enemy Nemesis is incapacitated, 1VP if it is injured.",
+    vic: `At the end of the third and fourth Turning Point: 2VP for each flank friendly operatives control, 1VP for each flank they contest but don't control. ${NNEMVP}`,
   },
   no3: {
     set: 'no',
@@ -1200,29 +1217,23 @@ const NMIS = {
     n: 'Counterassault',
     a: 'Counterassault',
     tp: 4,
-    sum: 'The Advancing player pushes forward; the Manoeuvring player arrives entirely from reserve. Secured markers and quarters in enemy territory are scored.',
+    sum: 'The Advancing player pushes forward; the Manoeuvring player arrives entirely from reserve. Secured markers and killzone quarters in enemy territory are scored.',
     rules: [
       [
         'Objective Markers',
-        'After the terrain, each player places an objective marker, the Advancing player first: on the killzone floor, on the centre of the objective line, more than 3" from the edges and from enemy territory.',
+        'After the terrain has been set up, each player sets up one objective marker, starting with the Advancing player (the map is only an example): on the killzone floor, on the centre of the objective line, and more than 3" from the killzone edges and the opponent\'s territory.',
       ],
       [
         'Reserve',
-        'The Manoeuvring player sets up no operatives in the killzone; all can be in reserve. When one is activated, they set it up with an order of their choice wholly within their own territory at a killzone edge (a NEMESIS at their own edge), then the activation continues.',
+        'Before the battle, the Manoeuvring player cannot set up any operatives in the killzone. They can set up any in reserve instead: place them to one side. Whenever one is activated, set it up with an order of your choice wholly within Manoeuvring player territory with its base touching a killzone edge (a NEMESIS operative: the Manoeuvring player killzone edge). It is no longer in reserve; continue its activation as normal.',
       ],
       [
         'Table Quarters',
-        'The centreline and the objective line divide the killzone into quarters. Operatives contest a quarter while they are wholly within it. A side controls it if the total APL of its operatives there is higher; for the NEMESIS, Control counts.',
+        'The killzone is quartered by the centreline and the objective line. Friendly operatives contest a killzone quarter while wholly within it. They control it if the total APL stat of those contesting it is higher than that of enemy operatives; use the Control stat for NEMESIS operatives.',
       ],
     ],
-    act: [
-      [
-        'Secure',
-        '1AP',
-        'An objective marker the active operative controls is secured for your team until your opponent secures it. Not in TP 1, not while within control range of an enemy operative, not with the NEMESIS.',
-      ],
-    ],
-    vic: 'At the end of TP 3 and TP 4: 2VP per objective marker your team has secured, and 1VP per quarter wholly within enemy territory that you control. At the end: 2VP if the enemy Nemesis is incapacitated, 1VP if it is injured.',
+    act: [['Secure', '1AP', NSECT]],
+    vic: `At the end of the third and fourth Turning Point: 2VP for each objective marker secured by your kill team, and 1VP for each killzone quarter wholly within the opponent's territory that friendly operatives control. ${NNEMVP}`,
   },
   no4: {
     set: 'no',
@@ -1232,33 +1243,33 @@ const NMIS = {
     a: 'Fracture-Defences',
     tp: 4,
     ext: true,
-    sum: "The Advancing player must destroy three of the Holding player's objective markers. At the end, each marker scores 2VP for one side.",
+    sum: "The Advancing player must demolish the Holding player's three objective markers. At the end, each marker scores 2VP for one of the two sides.",
     rules: [
       [
         'Defensive Terrain',
-        'The Advancing player has the initiative before the battle. The Holding player can set up the terrain wholly within their territory differently: again wholly within their own territory and more than 2" from other terrain.',
+        'The Advancing player has initiative before the battle. When setting up the killzone, the Holding player can change the position of terrain features wholly within their territory. Each one changed must be set up again wholly within their territory and more than 2" from other terrain features.',
       ],
       [
         'Objective Markers',
-        'The Holding player places three objective markers on the killzone floor: one wholly within their drop zone, two wholly within their territory and more than 2" from the drop zone. All more than 2" from the edges and more than 4" from each other.',
+        'After the terrain, the Holding player sets up three objective markers (the map is only an example): one wholly within their drop zone, the other two wholly within their territory and more than 2" from their drop zone. Each on the killzone floor, more than 2" from the killzone edges and more than 4" from each other.',
       ],
       [
         'Reserve',
-        'The Advancing player can place operatives in reserve. When one is activated: either set it up with an order of their choice wholly within their own territory at an edge, which counts as a Dash (pay the AP), or it is expended. Any still in reserve at the end count as incapacitated.',
+        'When the Advancing player sets up their operatives before the battle, they can set up any in reserve instead: place them to one side. Whenever one is activated, choose one. Either set it up with an order of your choice wholly within Advancing player territory with its base touching a killzone edge; it is treated as performing the Dash action (spend the AP), then continue its activation as normal. Or expend it. Operatives still in reserve at the end of the battle are incapacitated.',
       ],
       [
         'Besieged',
-        "In the Initiative step, the Advancing player can re-roll their roll. At the end of each TP after the third, they can roll a D6 if friendly operatives are in the Holding player's territory: on a 3+ another TP follows.",
+        'In the Initiative step of each Strategy phase, the Advancing player can re-roll their initiative roll. At the end of each Turning Point after the third, if they have friendly operatives within Holding player territory, they can roll one D6: on a 3+, the game continues for another Turning Point.',
       ],
     ],
     act: [
       [
         'Demolish',
         '1–3AP',
-        'Roll as many D6 as you spend AP. If any roll is 3+, remove an objective marker the active operative controls. Only for the Advancing player, not in TP 1, not while within control range of an enemy operative, not with the NEMESIS.',
+        `Roll a number of D6 equal to the AP you spend on this action. If any result is a 3+, remove one objective marker the active operative controls from the killzone. ${NNOT}. Only the Advancing player's operatives (excluding NEMESIS) can perform it.`,
       ],
     ],
-    vic: 'At the end: the Holding player scores 2VP per objective marker in the killzone, the Advancing player 2VP per removed one. Plus 2VP if the enemy Nemesis is incapacitated, 1VP if it is injured.',
+    vic: `At the end of the battle, the Holding player scores 2VP for each objective marker in the killzone; the Advancing player scores 2VP for each that isn't. ${NNEMVP}`,
   },
   amb2: {
     set: 'amb',
@@ -1269,33 +1280,37 @@ const NMIS = {
     tp: 4,
     pdf: NAMBPDF,
     third: 'amb',
-    sum: 'Two kill teams tap energy cells while the Ambull and its Borewyrms attack both as a third party.',
+    sum: 'Two kill teams siphon power cells while the Ambull and its Borewyrms attack both as a third party.',
     rules: [
       [
         'NPOs',
-        "The Ambull and two Borewyrm Infestations are a third party in reserve and arrive via the intruder deck. After the second player has activated and before the first player's turn again, a card from the Ambull deck is drawn if one of them is in the killzone.",
+        `The Ambull and two Borewyrm Infestations are third party operatives, set up in reserve. They arrive via the Intruder deck. ${NTHIRD}, a card is drawn from the Ambull activation deck if one of these NPOs is in the killzone.`,
+      ],
+      [
+        'Intruder deck',
+        'Cards 9–13. At the end of each Turning Point after the first, and whenever an operative finishes performing a mission action, draw a card unless the deck is empty, resolve it and remove it from the game.',
       ],
       [
         'Modified Threat Principle',
-        'The target is the closest visible player operative the NPO could fight or move towards according to its behaviour (otherwise simply the closest). In a tie, roll off. The NPO is controlled by the opponent of the player the target belongs to; they must make it charge and fight as best they can, otherwise move as per Drawn to Energy.',
+        'Whenever an NPO performs an action, its target is the closest visible player operative it could fight or move towards according to its behaviour (or simply the closest if none are visible). If operatives of both players are equally close, roll off: the winner decides which is the target. The opponent of the player who controls the target controls the NPO for that action. They must make every effort to charge or fight the target if the NPO can, and otherwise move it as specified in Drawn to Energy.',
       ],
       [
         'Drawn to Energy',
-        'With Reposition and Dash, the Ambull and Borewyrms move towards the closest objective marker if possible. Fight and Charge still come first according to their behaviour.',
+        'Whenever the Ambull or a Borewyrm performs the Reposition or Dash action, move it towards the closest objective marker instead (if possible). It still performs Fight and Charge ahead of those actions, as per its behaviour.',
       ],
       [
         'Sickening Emissions',
-        'If a player operative has an objective marker within control range, its attack and defence dice cannot be re-rolled.',
+        'Whenever a friendly player operative has an objective marker within its control range, you cannot re-roll its attack or defence dice.',
       ],
     ],
     act: [
       [
         'Siphon Power',
         '1AP',
-        "An objective marker the active operative controls is tapped. Then draw an intruder card while the deck isn't empty. Not in TP 1, not while within control range of an enemy operative, not at a marker already tapped this TP.",
+        `One objective marker the active operative controls is siphoned. Whenever an operative finishes performing this action, a card must be drawn from the Intruder deck unless it is empty. ${NNOT}, or if that marker has already been siphoned during this Turning Point.`,
       ],
     ],
-    vic: 'The battle ends after TP 4. 1VP per Siphon Power (no more than 2VP per TP), 2VP if your operative incapacitates the Ambull. An incapacitated Borewyrm leaves a Borewyrm marker; each one your operatives carry at the end scores 1VP.',
+    vic: 'The battle ends at the end of the fourth Turning Point; the most VP wins, a tie is a draw. 1VP whenever a friendly operative performs Siphon Power (max. 2VP per Turning Point). 2VP if a friendly operative incapacitates the Ambull. Whenever a Borewyrm is incapacitated, place a Borewyrm marker underneath the centre of its base; player operatives can pick it up. At the end of the battle: 1VP for each Borewyrm marker friendly operatives are carrying.',
   },
   arc2: {
     set: 'arc',
@@ -1310,22 +1325,22 @@ const NMIS = {
     rules: [
       [
         'NPOs',
-        "The Archivist is a third party. In the Ready step of the second Strategy phase he is set up ready, with a Conceal order, at the centre of a random neutral killzone edge. After the second player has activated and before the first player's turn again, a card from his deck is drawn.",
+        `The Archivist is a third party operative. In the Ready step of the second Strategy phase, set him up ready with a Conceal order, touching the centre of a random neutral killzone edge (or as close as possible). ${NTHIRD}, a card is drawn from his activation deck if he is in the killzone.`,
       ],
       [
         'Infocore Extraction',
-        'Player operatives can pick up infocore markers; operatives with APL 3 or more (unmodified) can carry two. At the end of each TP, each player gains negotiation points equal to the number of infocores enemy operatives control.',
+        'Player operatives (excluding the Archivist) can perform the Pick Up Marker action on infocore markers. Operatives with an APL stat of 3 or more (ignoring all changes) can carry two at a time. At the end of each Turning Point, each player gains Negotiation points equal to the number of infocore markers enemy operatives control.',
       ],
       [
         'Negotiation',
-        'When the Archivist would activate, each player bids negotiation points in secret (0 is allowed), and both reveal simultaneously. Whoever bids more spends the points and controls him for this activation as their own operative. Otherwise he remains an NPO and follows his behaviour.',
+        'Each time the Archivist would activate as a result of his deck, each player secretly bids any number of their own Negotiation points (0 is allowed); reveal simultaneously. The player with the higher bid spends the points they bid and controls the Archivist as a friendly player operative for that activation. If neither bid is higher, he remains an NPO, activates as normal and follows his behaviour.',
       ],
       [
         'Modified Threat Principle',
-        'The target is the closest player operative within his control range, otherwise the closest visible one that controls an infocore. In a tie, roll off. He is controlled by the opponent of the player the target belongs to. If nobody controls an infocore and no player controls him, the activation is skipped.',
+        'Whenever the Archivist NPO performs an action, his target is the closest player operative within his control range. If there is none, it is the closest visible player operative controlling an infocore marker that he could fight, shoot or move towards (or simply the closest if none are visible). If several are equally close, roll off: the winner decides. The opponent of the player who controls the target controls the Archivist for that action and must make every effort to fight, shoot or move towards that target. If no player operative controls an infocore marker and no player is controlling him, skip the activation and discard the card.',
       ],
     ],
-    vic: 'The battle ends after TP 4. 1VP if your operative incapacitates the Archivist. At the end, 1VP per infocore your operatives control.',
+    vic: 'The battle ends at the end of the fourth Turning Point; the most VP wins, a tie is a draw. 1VP if a friendly operative incapacitates the Archivist. At the end of the battle: 1VP for each infocore marker friendly operatives control.',
   },
 };
 /* missions whose killzone is not switched on (order.json) are not offered */

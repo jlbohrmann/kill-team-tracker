@@ -134,6 +134,9 @@ function nStartGame() {
       roles: nRoles(id),
       strat: C.nst.slice(),
       gamTP: 0,
+      dz: null,
+      flank: '',
+      rm: null,
       intrTP: 0,
       intr: null,
     },
@@ -150,6 +153,7 @@ function nStartGame() {
 function nEnter(st) {
   const G = g(),
     M = NMIS[G.nm];
+  if (st === 'pre-deploy' && G.nm === 'no3') G.ops[nResSide()].forEach(o => (o.res = 1));
   if (st === 'init') {
     if (njo() && G.nm !== 'amb1' && G.tp === 1) {
       G.init = 0;
@@ -206,6 +210,14 @@ function nEnter(st) {
     nAdvance(true);
   }
   if (st === 'end') {
+    if (G.nm === 'no4')
+      G.ops[nResSide()]
+        .filter(o => o.res && !o.inc)
+        .forEach(o => {
+          o.inc = true;
+          o.w = 0;
+          log(o.name + ' is still in reserve and counts as incapacitated');
+        });
     G.over = true;
   }
 }
@@ -244,7 +256,11 @@ function nNext() {
 }
 function nCanAdv() {
   const G = g();
-  if (G.step === 'pre-setup') return nvs() && G.setupWin == null ? 'Enter who has the initiative during the battle setup.' : '';
+  if (G.step === 'pre-setup') {
+    if (nvs() && G.setupWin == null) return 'Enter who has the initiative during the battle setup.';
+    return nOrange() == null ? pname(G.setupWin) + ' must select a drop zone first.' : '';
+  }
+  if (G.step === 'pre-deploy') return nResWhy();
   if (G.step === 'init' && G.nm === 'amb1') return G.mv.order ? '' : 'Determine the order of the three sides.';
   if (G.step === 'fire') {
     if (G.act) return 'First finish the current activation.';
@@ -362,23 +378,27 @@ function nApply() {
     log('+' + n + ' point' + (n > 1 ? 's' : '') + ' into the reinforcement pool (now ' + fpt(G.pool) + ')');
   }
 }
+const NMAX = m => `It cannot activate more than twice per Turning Point and cannot move more than ${m}" per Turning Point.`;
 const NCTXT = {
-  npo: 'Activate one NPO (not a NEMESIS).',
-  rein: v => v + ' point into the reinforcement pool, then set up reinforcements if there are enough points.',
+  npo: 'Activate one non-NEMESIS NPO.',
+  rein: v =>
+    `Add ${v} point${v > 1 ? 's' : ''} to the NPO reinforcement pool${nmId() === 'jo3' ? ', or 2 points if a player operative has performed the Coordinate Extraction action' : ''}. If there are enough points in the pool, set up any reinforcements. ${nReinWhere()}`,
   nem: v =>
-    'Activate the NEMESIS NPO, during this activation with APL ' + v + '. No more than twice per TP, no more than 12" of movement per TP.',
-  obj: "If your operatives control at least one objective marker: remove 1 point from the reinforcement pool. Otherwise add 1 point (don't set up reinforcements yet). Then activate one NPO (not a NEMESIS).",
-  arc: v => 'Activate the Archivist NPO, APL ' + v + '. No more than twice per TP, no more than 9" of movement per TP.',
-  bw: 'Borewyrm activation: activate a ready Borewyrm, otherwise an expended one.',
-  rad: 'Rad-Maggot Outbreak: roll a D6 for each operative on the killzone floor (except the Ambull and Borewyrms). If the result is less than its Save stat, it suffers damage equal to half the result (rounding up).',
+    `Activate one NEMESIS NPO. During that activation it has an APL of ${v}. ${NMAX(12)}${
+      nmId() === 'jo4' && v === 3 ? ' If it has already activated twice this Turning Point, add 1 point to the NPO reinforcement pool.' : ''
+    }`,
+  obj: "If player operatives control 1 or more objective markers, remove 1 point from the NPO reinforcement pool (if any). If they don't control any, add 1 point to the pool (don't set up any reinforcements yet). In either case, then activate one non-NEMESIS NPO.",
+  arc: v => `Activate the Archivist NPO. During that activation he has an APL of ${v}. ${NMAX(9)}`,
+  bw: 'Borewyrm Activation: activate one ready Borewyrm Infestation, or an expended one if none are ready.',
+  rad: "Rad-Maggot Outbreak: roll one D6 separately for each operative (excluding the Ambull and Borewyrms) on the killzone floor. If the result is less than the operative's Save stat, inflict damage on it equal to half the dice result (rounding up).",
   pulse:
-    'Energy Pulse: each operative within 6" of the Ambull (except the Ambull and Borewyrms) suffers D6 damage, rolled separately for each.',
+    'Energy Pulse: inflict D6 damage on each operative (excluding the Ambull and Borewyrms) within 6" of the Ambull. Roll separately for each.',
   amb: v =>
     v === 3
-      ? 'Enraged Ambull: activate with APL 3; it can perform two Fight actions. No more than twice per TP, no more than 12" per TP.'
-      : 'Activate the Ambull, APL 2. No more than twice per TP, no more than 12" of movement per TP.',
-  skip: 'This activation is skipped.',
-  arcb: v => 'The Archivist would activate (APL ' + v + ', no more than twice and 12" per TP). First comes the negotiation.',
+      ? `Enraged Ambull Activation: activate the Ambull. During that activation it has an APL of 3 and can perform two Fight actions. ${NMAX(12)}`
+      : `Ambull Activation: activate the Ambull. During that activation it has an APL of 2. ${NMAX(12)}`,
+  skip: 'Skip that activation.',
+  arcb: v => `The Archivist would activate with an APL of ${v}. ${NMAX(12)} First resolve the Negotiation rule.`,
 };
 const nCtxt = c => {
   const t = NCTXT[c.ty];
@@ -476,14 +496,14 @@ function nDeckHtml(w) {
 function nMTP() {
   const id = g().nm;
   return id === 'amb2'
-    ? `<p class="hint">Modified Threat Principle: the target is the closest visible player operative it can fight or move towards. In a tie, roll off. The opponent of the player the target belongs to controls it. With Reposition and Dash it moves towards the closest objective marker (Drawn to Energy).</p>`
+    ? `<p class="hint"><b>Modified Threat Principle:</b> ${esc(NMIS.amb2.rules.find(x => x[0] === 'Modified Threat Principle')[1])} <b>Drawn to Energy:</b> ${esc(NMIS.amb2.rules.find(x => x[0] === 'Drawn to Energy')[1])}</p>`
     : '';
 }
 function nThreatBox() {
   return `<div class="box"><h3>Which NPO?${ib('nr|threat', 'Explain the threat principle')}</h3><ol class="flow"><li>One that can shoot or fight according to its behaviour and is the most threatening doing so (more likely to incapacitate one of your operatives or prevent your victory)</li><li>One that is not in cover from a player operative</li><li>One that is closer to a player operative</li></ol><p class="hint">If in doubt, the option that is worst for you, otherwise random.</p></div>`;
 }
 function nOpBtn(s, o, a, apl) {
-  const n = [o.nem ? `Nemesis activation ${(o.na || 0) + 1} of 2` : '', apl ? 'APL ' + apl + ' during this activation' : ''].filter(Boolean).join(' · ');
+  const n = [nResNote(o), o.nem ? `Nemesis activation ${(o.na || 0) + 1} of 2` : '', apl ? 'APL ' + apl + ' during this activation' : ''].filter(Boolean).join(' · ');
   return ffCard(s, o, actBtn(s, o, a, 'Activate', apl ? `data-v="${apl}"` : ''), n);
 }
 /* ---------- Verstärkung ---------- */
@@ -492,16 +512,16 @@ function nReinHtml(inCard) {
     C = nC();
   const L = Object.entries(NPOD).filter(([k, d]) => d[0] === C.nalg);
   return `<div class="box"><h3>Reinforcement pool: ${fpt(G.pool)} points</h3><div class="row"><button data-a="n:pool" data-d="-1" aria-label="Pool minus 1">−1</button><button data-a="n:pool" data-d="1" aria-label="Pool plus 1">+1</button></div>
- <div class="acts" style="margin-top:6px">${L.map(([k, d]) => `<button data-a="n:rein" data-k="${k}" ${G.pool + 1e-9 < d[6] ? 'disabled' : ''}>+ ${esc(d[1])}<i>${fpt(d[6])} P</i></button>`).join('')}</div>
- <p class="hint">${esc(nReinWhere())} Tapping sets up the NPO ready with a Conceal order and deducts the points.</p></div>`;
+ <div class="acts wide" style="margin-top:6px">${L.map(([k, d]) => `<button data-a="n:rein" data-k="${k}" ${G.pool + 1e-9 < d[6] ? 'disabled' : ''}>+ ${esc(d[1])}<i>${fpt(d[6])} P</i></button>`).join('')}</div>
+ <p class="hint">${esc(nReinWhere())} Tapping an NPO sets it up and deducts its points.</p></div>`;
 }
 function nReinWhere() {
   const G = g(),
-    id = G.nm;
+    id = nmId();
   if (id === 'jo4')
-    return G.mv.role === 'off'
-      ? 'NPOs are Defence: set up wholly within the base area, with the defence edge within their control range.'
-      : 'NPOs are Offence: set up wholly within the offence drop zone.';
-  if (id === 'arc1') return 'Set up wholly within NPO territory, not in the vault.';
-  return 'Base touching the NPO killzone edge.';
+    return (G && G.nm ? G.mv.role : nC().nrole) === 'off'
+      ? 'The NPOs are the Defence: set up each one ready with a Conceal order wholly within the Base area and with the Defence killzone edge within its control range.'
+      : 'The NPOs are the Offence: set up each one ready with a Conceal order wholly within the Offence drop zone.';
+  if (id === 'arc1') return 'Set up each one ready with a Conceal order wholly within NPO territory but not within the Vault.';
+  return NREDGE;
 }

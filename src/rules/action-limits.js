@@ -56,7 +56,7 @@ function actWhy(a, o, k, c, apl, twice) {
 /* actions of a counteraction; Wrath of Vengeance allows a second, different one */
 const caAP = a => (a.wr ? 2 : 1);
 /* the order is chosen before the first action */
-const orderLocked = a => a.acts.length > 0;
+const orderLocked = a => a.acts.some(x => !x[3]);
 function orderHtml(a, o, noC) {
   const lk = orderLocked(a);
   const b = (v, n, dis) =>
@@ -75,8 +75,10 @@ function orderHtml(a, o, noC) {
 function actsHtml(a, o, apl, costOf, twiceOf, extra) {
   const gone = [];
   const h = actList()
-    .map(([k, n, c0]) => {
+    .filter(([k]) => actShown(a, o, k))
+    .map(([k, n0, c0]) => {
       const c = costOf(k, c0),
+        n = actName(a, o, k, n0),
         did = a.acts.some(x => x[0] === k),
         why = (extra && extra(k)) || actWhy(a, o, k, c, apl, twiceOf(k));
       if (why && !did) gone.push([n, why]);

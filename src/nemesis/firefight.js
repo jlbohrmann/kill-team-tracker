@@ -37,25 +37,12 @@ function nfireHtml() {
     }).join('')}</div>`;
     if (L.some(o => o.nem))
       h += `<p class="hint">${nvs() ? 'The Nemesis must activate twice per TP' : 'Your Nemesis activates twice per TP'}, the second time only once all other friendly operatives are expended. No more than 5AP and 12" of movement per TP in total.</p>`;
-    if (L.some(o => o.res)) h += `<p class="hint">Operatives in reserve activate as normal; ${esc(nResTxt())}</p>`;
   } else if (ty === 'ca') {
     const ok = caOK(t);
     h += `<p><b style="color:${col(t)}">${esc(pname(t))}</b> has no ready operatives left, but the other side does. <b>Counteract:</b> an expended operative with an Engage order performs a 1AP action for free (not Guard, max. 2" of movement, once per TP).${njo() ? " NPOs don't counteract." : ''}</p><div class="fcg">${ok.map(o => ffCard(t, o, actBtn(t, o, 'ca', 'Counteract'))).join('')}</div><div class="row" style="margin-top:8px"><button data-a="passca">Pass</button></div>`;
   }
   h += `<details class="sm" style="margin-top:8px"><summary>Special case</summary><p class="hint">If the sequence gets stuck, you can end the Firefight phase. All remaining operatives then count as expended.</p><button class="warn" data-a="n:fend">End Firefight phase</button></details>`;
   return h + nMisBox() + hpQuick();
-}
-function nResTxt() {
-  const id = g().nm;
-  return (
-    {
-      jo2: 'outflanking operatives are immediately expended in TP 1; from TP 2 they enter at the flank edge.',
-      jo4: 'set them up wholly within the offence drop zone.',
-      no2: 'in TP 1 outflanking operatives are expended; in TP 2 they enter at a neutral killzone edge.',
-      no3: 'set them up wholly within your own territory at an edge (NEMESIS at your own edge).',
-      no4: 'set up at an edge within your own territory (counts as a Dash) or expend.',
-    }[id] || 'set them up as per the mission.'
-  );
 }
 function nRotHtml() {
   const G = g();
@@ -92,10 +79,12 @@ function nActBox() {
   if (inj)
     h += `<p class="hint"><span class="wtag">Injured</span> −2" Move, weapons' Hit worsened by 1${N && N.tr && (N.tr.includes('implacable') || N.alg === 'TYRANID') ? ' (note exceptions from traits)' : ''}.</p>`;
   if (a.fx) h += `<p class="hint"><span class="wtag">Card</span> ${esc(a.fx)}</p>`;
-  if (G.nm === 'jo3' && a.s === 1 && o.setTP === G.tp)
-    h += `<p class="hint"><span class="wtag">Ambush Advantage</span> Set up this TP: Accurate 1 when shooting and fighting.</p>`;
+  if (nAmb(a.s, o))
+    h += `<p class="hint"><span class="wtag">Ambush Advantage</span> Set up this Turning Point: its weapons have Accurate 1 when shooting and fighting. The dice helper applies it.</p>`;
   if (o.arc && N && N.player)
     h += `<p class="hint">The Archivist must move along the Archivist's path towards the vault; you decide everything else.</p>`;
+  h += nResAct(a, o);
+  if (a.wait) return h + '</div>';
   if (!a.ca) h += orderHtml(a, o, N && N.tower);
   if (npo && !a.ca) {
     const B = behOf(o.beh);
@@ -111,13 +100,11 @@ function nActBox() {
     a,
     o,
     apl,
-    (k, c) => (pl ? frCost(a, o, k, c) : c),
+    (k, c) => (k === 'mis' && G.nm === 'no4' ? a.dem || 1 : pl ? frCost(a, o, k, c) : c),
     k => !a.ca && (a.acts.filter(x => x[0] === k).length < nTwice(o, k) || (pl && frTwice(a, k))),
-    k => (k === 'mis' && N ? 'not for a Nemesis' : ''),
+    k => (k === 'mis' ? nMisWhy(a) : ''),
   );
-  const M = NMIS[G.nm];
-  if (M.act && !N)
-    h += `<p class="hint">Mission action: ${M.act.map(x => `<b>${esc(x[0])}</b> (${x[1]})${ib('nm|' + G.nm, x[0] + ' reveal')}`).join(', ')}</p>`;
+  h += nMisHtml(a, o);
   h += `<p class="hint">No action twice per activation${o.dc && nTwice(o, 'sht') + nTwice(o, 'fgt') > 2 ? ' (exception as per datacard)' : ''}. Reposition, Charge, Shoot and Pick Up aren't possible within enemy control range.</p>`;
   if (!o.dc && !o.beh && !N) h += frActHtml(a, o);
   h += doneHtml(a) + d3Act(a) + ffPloys();
@@ -147,26 +134,27 @@ function nMisBox() {
     M = NMIS[id],
     V = G.mv;
   let h = `<div class="box"><h3>Mission: ${esc(M.n)}${ib('nm|' + id, M.n + ' reveal')}</h3>`;
-  const vp0 = sum(G.nvp[0]);
+  const vp0 = sum(G.nvp[0]),
+    fix = b => `<details class="sm"><summary>Correct by hand</summary><div class="row">${b}</div></details>`;
   switch (id) {
     case 'jo1':
-      h += `<p class="sm">Sabotage Nexus: <b>${vp0} VP</b> · this TP ${V.sabTP}× · sabotage points: <b>${V.sabPts}</b></p><div class="row"><button data-a="n:sab1" ${G.tp === 1 ? 'disabled' : ''}>Sabotage Nexus performed (+1VP)</button><button data-a="n:sab0" aria-label="Undo sabotage">−1</button></div><p class="hint">Not in TP 1. The third time per TP automatically grants a sabotage point.</p>`;
+      h += `<p class="sm">Sabotage Nexus: <b>${vp0} VP</b> · this TP ${V.sabTP}× · sabotage points: <b>${V.sabPts}</b></p><p class="hint">Counted automatically when an operative performs the action. The third time in a Turning Point grants 1 Sabotage point.</p>${fix(`<button data-a="n:sab1" ${G.tp === 1 ? 'disabled' : ''}>+1 sabotage</button><button data-a="n:sab0">−1 sabotage</button>`)}`;
       break;
     case 'jo2':
       h += `<p class="sm">${G.tp >= 4 ? 'You can end the battle at the end of this TP.' : 'From the end of TP 4 you can end the battle.'}${G.tp === 2 ? ' TP 2: select the flank edge (Outflank).' : ''}</p>`;
       break;
     case 'jo3': {
       const e = G.ops[0].filter(o => o.esc).length;
-      h += `<p class="sm">Escape edge: <b>${esc(V.edge || 'not yet determined')}</b> · escaped: <b>${e}</b> of ${G.start[0]}</p>${V.extr ? '' : `<div class="row"><button data-a="n:extr" ${G.tp === 1 ? 'disabled' : ''}>Coordinate Extraction performed: roll for the edge</button></div>`}<p class="hint">Mark escaped operatives on the operative card.</p>`;
+      h += `<p class="sm">Escape edge: <b>${esc(V.edge || 'not yet determined')}</b> · escaped: <b>${e}</b> of ${G.start[0]}</p><p class="hint">${V.extr ? 'Mark escaped operatives in the Operatives tab.' : 'The escape edge is rolled when an operative performs Coordinate Extraction. It is then marked on the map.'}</p>${V.extr ? '' : fix(`<button data-a="n:extr" ${G.tp === 1 ? 'disabled' : ''}>Roll for the escape edge</button>`)}`;
       break;
     }
     case 'jo4':
-      h += `<p class="sm">You are <b>${V.role === 'off' ? 'Offence' : 'Defence'}</b>.</p><div class="row">${nStep3(0, 'mk0', 0, 'Marker A on position', V.mk[0])}${nStep3(0, 'mk1', 0, 'Marker B on position', V.mk[1])}</div><p class="hint">At the end of each TP, Offence moves a marker it controls one position forward, Defence moves one back.</p>`;
+      h += `<p class="sm">You are <b>${V.role === 'off' ? 'Offence' : 'Defence'}</b>.</p><div class="row">${nStep3(0, 'mk0', 0, 'Marker A on position', V.mk[0])}${nStep3(0, 'mk1', 0, 'Marker B on position', V.mk[1])}</div><p class="hint">At the end of each Turning Point, the Offence can move each marker it controls to the next location, the Defence each marker it controls to the previous one.</p>`;
       break;
     case 'amb1': {
       const e = G.ops[0].filter(o => o.esc).length;
       h +=
-        `<p class="sm">Removed objective markers: <b>${V.elim}</b> of ${V.objN} · escaped: ${e} of ${G.start[0]}</p><div class="row"><button data-a="n:elim" ${G.tp === 1 ? 'disabled' : ''}>Eliminate Assets performed</button><button data-a="n:elim0" aria-label="undo">−1</button></div>` +
+        `<p class="sm">Removed objective markers: <b>${V.elim}</b> of ${V.objN} · escaped: ${e} of ${G.start[0]}</p>${fix(`<button data-a="n:elim" ${G.tp === 1 ? 'disabled' : ''}>+1 marker removed</button><button data-a="n:elim0">−1 marker removed</button>`)}` +
         nIntrHtml();
       break;
     }
@@ -175,7 +163,7 @@ function nMisBox() {
       break;
     case 'amb2':
       h +=
-        `<div class="row">${[0, 1].map(s => `<button data-a="n:siph" data-s="${s}" ${G.tp === 1 || V.siph[s] >= 2 ? 'disabled' : ''}>${esc(pname(s))}: Siphon Power</button>`).join('')}</div><p class="sm">This TP: ${esc(pname(0))} ${V.siph[0]}, ${esc(pname(1))} ${V.siph[1]} (no more than 2VP per TP).</p><div class="row">${[0, 1].map(s => `<button data-a="n:kill3" data-s="${s}" data-v="2">${esc(pname(s))} incapacitates the Ambull (+2VP)</button>`).join('')}</div>` +
+        `<p class="sm">Siphon Power this TP: ${esc(pname(0))} ${V.siph[0]}, ${esc(pname(1))} ${V.siph[1]} (max. 2VP each per TP). Counted when an operative performs the action.</p>${fix([0, 1].map(s => `<button data-a="n:siph" data-s="${s}" ${G.tp === 1 ? 'disabled' : ''}>+1 for ${esc(pname(s))}</button>`).join(''))}<div class="row">${[0, 1].map(s => `<button data-a="n:kill3" data-s="${s}" data-v="2">${esc(pname(s))} incapacitates the Ambull (+2VP)</button>`).join('')}</div>` +
         nIntrHtml();
       break;
     case 'arc2':
@@ -191,7 +179,7 @@ function nIntrHtml() {
     D = G.dk.intr;
   if (!D) return '';
   const V = G.mv;
-  return `<p class="sm">Intruder deck: ${D.pile.length} cards left${V.intr ? ` · last <b>${V.intr.c}</b>: ${esc(V.intr.t)}` : ''}</p><div class="row"><button data-a="n:intr" data-v="act" ${D.pile.length ? '' : 'disabled'}>Intruder card after a mission action</button></div>`;
+  return `<p class="sm">Intruder deck: ${D.pile.length} cards left${V.intr ? ` · last <b>${V.intr.c}</b>: ${esc(V.intr.t)}` : ''}</p><div class="row"><button data-a="n:intr" data-v="act" ${D.pile.length ? '' : 'disabled'}>Draw an extra card</button></div>`;
 }
 function nIntr(why, np) {
   const G = g(),

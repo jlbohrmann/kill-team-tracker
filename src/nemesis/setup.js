@@ -49,11 +49,14 @@ function nemBox(s, npo) {
 function nemCount(s) {
   const C = nC(),
     c = nemGet(s),
-    n = C.nnorm[s] || 10,
-    row = NTAB[Math.max(5, Math.min(14, n))];
-  const i = ['S', 'M', 'L'].indexOf(c.sz);
-  const have = C.p[s].roster.length;
-  return `<div class="row" style="margin-top:6px"><label class="f" style="min-width:150px">Normal kill team size<input type="number" min="5" max="14" data-nf="nnorm" data-s="${s}" value="${n}"></label><span class="sm">With a ${{ S: 'small', M: 'medium', L: 'large' }[c.sz]} Nemesis: <b>${row[i]}</b> other operatives${have > row[i] ? ` <span style="color:var(--red)">(entered: ${have})</span>` : ''}. Small ${row[0]} · medium ${row[1]} · large ${row[2]}.</span></div><p class="hint">The remaining operatives must meet the team's selection rules, but mandatory operatives such as the LEADER can be left out.</p>`;
+    n = nNorm(s),
+    row = NTAB[Math.max(5, Math.min(14, n))],
+    td = TD[C.p[s].team];
+  return `<div class="box nemcap"><p class="sm">With a ${NSZN[c.sz]} Nemesis you select <b>${nCap(s)} other operatives</b> (normally ${n}). Small: ${row[0]} · medium: ${row[1]} · large: ${row[2]}.</p>${
+    td && td.size
+      ? ''
+      : `<label class="f" style="max-width:260px">Normal number of operatives of your kill team<input type="number" min="5" max="14" data-nf="nnorm" data-s="${s}" value="${n}"></label>`
+  }</div>`;
 }
 function npoBoxN() {
   const C = nC(),
@@ -69,19 +72,29 @@ function npoBoxN() {
     .join('')}</select></label></div>`;
   if (M.set === 'jo') {
     const on = nemOn(1);
-    h += `<label class="ckl"><input type="checkbox" data-nf="nemon" data-s="1" ${on ? 'checked' : ''}> The NPOs have a NEMESIS NPO</label>${on ? `<div class="pbox nembox">${nemBox(1, true)}</div>` : ''}<table class="vp"><thead><tr><th>NEMESIS NPO</th><th>none</th><th>small</th><th>medium</th><th>large</th></tr></thead><tbody><tr><td>Starting points</td><td>${M.pts.N}</td><td>${M.pts.S}</td><td>${M.pts.M}</td><td>${M.pts.L}</td></tr></tbody></table>`;
+    h += `<label class="ckl"><input type="checkbox" data-nf="nemon" data-s="1" ${on ? 'checked' : ''}> The NPOs have a NEMESIS NPO</label>${on ? `<div class="pbox nembox">${nemBox(1, true)}</div>` : ''}<p class="sm">Decide this first: it sets the points for the other NPOs.</p><table class="vp"><thead><tr><th>NEMESIS NPO</th><th>none</th><th>small</th><th>medium</th><th>large</th></tr></thead><tbody><tr><td>Starting points</td><td>${M.pts.N}</td><td>${M.pts.S}</td><td>${M.pts.M}</td><td>${M.pts.L}</td></tr></tbody></table>`;
   }
   if (id === 'amb1')
     h += `<p class="sm">The tracker controls the Ambull side (Ambull and two Borewyrm Infestations). In addition there are the sentries: D6+10 points.</p><div class="row"><button data-a="n:amb1pts">Roll D6+10</button><span class="sm">${C.amb1 ? 'Rolled: <b>' + C.amb1 + '</b> points' : 'not rolled yet'}</span></div>`;
   if (id === 'arc1') h += `<p class="sm">The Archivist starts on your side; the tracker controls him. The NPOs start with 15 points.</p>`;
-  h += `<h3>NPOs <span class="sm" style="color:${pts > bud ? 'var(--red)' : 'var(--mut)'}">${fpt(pts)}/${fpt(bud)} points</span></h3><div class="ros">${C.nnpo
-    .map((n, j) => {
-      const d = NPOD[n.k];
-      return `<div class="r p"><input data-nf="npn" data-j="${j}" value="${esc(n.name)}" placeholder="${esc(d[1])}" aria-label="Name"><span class="sm mut" style="align-self:center">${esc(d[1])} · ${fpt(d[6])} P</span>${d[8] ? `<label class="ckl sm" style="align-self:center;margin:0"><input type="checkbox" data-nf="npb" data-j="${j}" ${n.b ? 'checked' : ''}> ${esc(behOf(d[8][0]).n)} ${esc(d[8][1])}</label>` : `<span class="sm" style="align-self:center">${esc(behOf(d[7]).n)}</span>`}<button data-a="n:npdel" data-j="${j}" aria-label="Remove">✕</button></div>`;
-    })
-    .join('')}</div>
- <div class="acts">${L.map(([k, d]) => `<span class="pw"><button data-a="n:npadd" data-k="${k}">+ ${esc(d[1])}<i>${fpt(d[6])} P</i></button>${ib('nd|' + k, d[1] + ' reveal')}${minusBtn(C.nnpo.filter(n => n.k === k).length, `data-a="n:npadd" data-k="${k}"`, d[1])}</span>`).join('')}</div>
- <p class="hint">Unspent points go into the reinforcement pool. For a harder or easier game, start with one point more or less and add one point more or less for each reinforcement.</p></div>`;
+  const wait = id === 'amb1' && !C.amb1;
+  h += `<h3>${id === 'amb1' ? 'Sentry NPOs' : 'NPOs'} <span class="sm" style="color:${pts > bud ? 'var(--red)' : 'var(--mut)'}">${fpt(pts)} of ${fpt(bud)} points</span></h3><div class="nadds">${L.map(
+    ([k, d]) => {
+      const n = C.nnpo.filter(x => x.k === k).length,
+        no = wait || pts + d[6] > bud + 1e-9;
+      return `<div class="nadd ${n ? 'on' : ''}"><div class="nn"><b>${esc(d[1])}</b>${ib('nd|' + k, d[1] + ' reveal')}</div><div class="ns"><b>${fpt(d[6])} point${d[6] === 1 ? '' : 's'}</b> · APL ${d[2]} · Move ${d[3]}" · Save ${d[4]}+ · ${d[5]} wounds</div><div class="nc"><button data-a="n:npadd" data-d="1" data-k="${k}" aria-label="Remove one ${esc(d[1])}" ${n ? '' : 'disabled'}>−</button><b>${n}</b><button data-a="n:npadd" data-k="${k}" aria-label="Add one ${esc(d[1])}" title="${no ? 'Not enough points left' : ''}" ${no ? 'disabled' : ''}>+</button></div></div>`;
+    },
+  ).join('')}</div>
+ <p class="hint">${wait ? 'First roll the points of the sentries.' : 'NPOs that cost more than the points left cannot be added.'} Unspent points go into the reinforcement pool. For a harder or easier game, start with one point more or less and add one point more or less for each reinforcement.</p>${
+   C.nnpo.length
+     ? `<h3>Selected NPOs <span class="sm mut">(${C.nnpo.length})</span></h3><div class="nsel">${C.nnpo
+         .map((n, j) => {
+           const d = NPOD[n.k];
+           return `<div class="nr"><div class="nn"><b>${esc(d[1])}</b><span class="sm mut">${fpt(d[6])} point${d[6] === 1 ? '' : 's'}</span><button data-a="n:npdel" data-j="${j}" aria-label="Remove ${esc(d[1])}">✕</button></div><input data-nf="npn" data-j="${j}" value="${esc(n.name)}" placeholder="Own name (optional)" aria-label="Own name of ${esc(d[1])}">${d[8] ? `<label class="ckl sm"><input type="checkbox" data-nf="npb" data-j="${j}" ${n.b ? 'checked' : ''}><span>${esc(behOf(d[8][0]).n)} ${esc(d[8][1])} (otherwise ${esc(behOf(d[7]).n)})</span></label>` : `<span class="sm mut">Behaviour: ${esc(behOf(d[7]).n)}</span>`}</div>`;
+         })
+         .join('')}</div>`
+     : ''
+ }</div>`;
   return h;
 }
 function nMisSel() {
@@ -144,8 +157,8 @@ function renderNemSetup() {
     `<div class="sec" data-ss="gen"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Setup</h2><button class="warn" data-a="resetall" title="Delete the current game and all saved selections">Reset everything</button></div><p class="mut">Nemesis Dossier: ${ML(C.mode) === 'njo' ? 'Joint Ops against NPOs, solo or in co-op. In co-op you are one player together.' : 'Nemesis Ops and Adversary Ops, player vs player.'}</p><div class="box tt-ex"><div class="row" style="justify-content:space-between"><span class="sm"><b>New to this mode?</b> The tutorial explains it step by step.</span><button data-a="tut-open" data-v="0">Start tutorial</button></div></div>
  <div class="fg"><label class="f">Game mode<select data-f="mode">${modeOpts(C.mode)}</select></label>${nMisSel()}
  ${kzSel()}${layoutSel()}</div>${nMisCard()}${frSetup()}</div>
- <div class="sec" data-ss="p0"><h2 style="color:var(--p0)">${ML(C.mode) === 'njo' ? 'Your kill team' : 'Player 1'}</h2>${playerBox(0)}${nemSec(0)}</div>
- <div class="sec" data-ss="p1"><h2 style="color:${col(1)}">${ML(C.mode) === 'njo' ? (id === 'amb1' ? 'Opponent: sentry NPOs' : 'Opponent: NPOs') : 'Player 2'}</h2>${ML(C.mode) === 'njo' ? npoBoxN() : playerBox(1) + nemSec(1)}</div>
+ <div class="sec" data-ss="p0"><h2 style="color:var(--p0)">${ML(C.mode) === 'njo' ? 'Your kill team' : 'Player 1'}</h2>${playerBox(0, nemSec(0))}</div>
+ <div class="sec" data-ss="p1"><h2 style="color:${col(1)}">${ML(C.mode) === 'njo' ? (id === 'amb1' ? 'Opponent: sentry NPOs' : 'Opponent: NPOs') : 'Player 2'}</h2>${ML(C.mode) === 'njo' ? npoBoxN() : playerBox(1, nemSec(1))}</div>
  <div class="nav"><div class="nx" id="setwhy"></div>${g() ? '<button data-a="back">Back to the game</button>' : ''}<button class="pri" data-a="start">${g() ? 'Start new game' : 'Start game →'}</button></div>`;
   setWhy();
 }
@@ -154,6 +167,9 @@ function nSetupProblem() {
     id = nmId(),
     M = NMIS[id];
   if (!C.p[0].roster.length) return 'Enter operatives for ' + pname(0) + '.';
+  for (const s of [0, 1])
+    if (nCap(s) != null && C.p[s].roster.length > nCap(s))
+      return `${pname(s)}: ${C.p[s].roster.length} operatives selected, no more than ${nCap(s)} allowed${nemOn(s) ? ' alongside a ' + NSZN[nemGet(s).sz] + ' Nemesis' : ''}.`;
   if (ML(C.mode) === 'njo') {
     if (!C.nnpo.length) return 'Add NPOs (' + fpt(nBudget()) + ' points).';
     if (id === 'amb1' && !C.amb1) return "Roll the sentries' points (D6+10).";

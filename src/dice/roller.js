@@ -119,8 +119,9 @@ function accOf(side) {
     w = side ? d.dw : d.aw,
     c = d.cond;
   const wa = rl(w, 'acc');
-  const va = d.mode === 'shoot' && !side && c.van && c.tord === 'E' ? +c.van : 0;
-  return { A: wa && va ? 2 : Math.max(wa, va), wa, va };
+  const va = d.mode === 'shoot' && !side && c.van && c.tord === 'E' ? +c.van : 0,
+    na = nAmbDice(side) ? 1 : 0;
+  return { A: [wa, va, na].filter(Boolean).length > 1 ? 2 : Math.max(wa, va, na), wa, va, na };
 }
 function cls(v, h, leth) {
   if (v === 1) return 'f';
@@ -143,7 +144,10 @@ function evalAtk(side, dice) {
       'Accurate ' + ac.A,
       (ac.va
         ? 'Vantage ' + (ac.va == 2 ? '≥4"' : '≥2"') + ' better' + (ac.wa ? ' + weapon (max. Accurate 2 combined)' : '')
-        : 'Weapon rule') +
+        : ac.wa || !ac.na
+          ? 'Weapon rule'
+          : '') +
+        (ac.na ? (ac.wa || ac.va ? ' + ' : '') + 'Ambush Advantage' : '') +
         ': ' +
         ac.A +
         ' dice automatically a normal success',
@@ -186,13 +190,17 @@ function defPlan(A) {
     c = d.cond,
     r = d.aw.r,
     L = [];
-  let n = 3;
-  const pr = rl(d.aw, 'prc') + (A.crit ? rl(d.aw, 'prcc') : 0);
+  const n0 = 3 + nXdef();
+  let n = n0;
+  const pr0 = rl(d.aw, 'prc') + (A.crit ? rl(d.aw, 'prcc') : 0),
+    pr = nXeno() ? 0 : pr0;
+  if (n0 > 3) L.push(['Extra Defence', 'Defender collects 1 additional dice']);
+  if (pr0 && !pr) L.push(['Xenotech Shielding', 'Piercing is ignored']);
   if (pr) {
-    n = Math.max(0, 3 - pr);
+    n = Math.max(0, n0 - pr);
     L.push([
       'Piercing' + (rl(d.aw, 'prcc') && A.crit && !rl(d.aw, 'prc') ? ' Crits' : '') + ' ' + pr,
-      'Defender collects ' + n + ' instead of 3 dice',
+      'Defender collects ' + n + ' instead of ' + n0 + ' dice',
     ]);
   }
   let covRaw = c.cover !== 'none',
@@ -295,14 +303,15 @@ function resolveShot(A, ds, P) {
       [...Array(best.remC)].map(() => cd),
       [...Array(best.remN)].map(() => nd),
     );
-  const DR = [];
-  if (O.dr) {
+  const DR = [],
+    dr = drRule(1);
+  if (dr) {
     const rr = (d.res && d.res.dr) || [];
     inst = inst.map((v, i) => {
-      if (v < 3) return v;
+      if (v < dr[1]) return v;
       const r = rr[i] || 1;
       DR.push([v, r]);
-      return r >= 4 ? v - 1 : v;
+      return r >= dr[2] ? v - 1 : v;
     });
   }
   let ih = 0;
@@ -316,8 +325,8 @@ function resolveShot(A, ds, P) {
   if (O.cap8 && dmg > 8) dmg = 8;
   if (O.dcrit5) L.unshift('Defence: critical save on 5+');
   else if (c5) L.unshift('Hardy (Chapter Tactic): critical save on 5+');
-  if (sv < (+d.sv || 4)) L.unshift('Conversion Field: Save ' + sv + '+');
-  return { k, CS, NS, best, L, dmg, E, DR, raw, ih, cap: O.cap8 && raw > 8 };
+  if (sv < (+d.sv || 4)) L.unshift((nArm() ? 'Armoured' : 'Conversion Field') + ': Save ' + sv + '+');
+  return { k, CS, NS, best, L, dmg, E, DR, dr, raw, ih, cap: O.cap8 && raw > 8 };
 }
 function opsOpt(s, cur) {
   const G = g();
@@ -386,6 +395,7 @@ function renderDice() {
   ${c.obs && c.cover && c.cover !== 'none' ? '<p class="hint">Cover and obscuring from <b>the same</b> terrain feature don\'t combine: the defender chooses one of the two when the target is determined. If they come from different terrain features, both apply.</p>' : ''}
   ${c.van && c.tord === 'C' && c.cover === 'light' && !(d.aw.r.seek || d.aw.r.seekl) ? `<label class="f" style="margin-top:8px">Defender's Vantage bonus<select data-df="cond.vimp"><option value="extra" ${c.vimp === 'extra' ? 'selected' : ''}>1 additional cover save</option><option value="crit" ${c.vimp === 'crit' ? 'selected' : ''}>Cover save as critical</option></select></label>` : ''}</div>`;
   h += stratDice(d, shoot);
+  h += nDiceHtml();
   // preview
   const pa = effHit(0),
     acA = accOf(0);
@@ -454,7 +464,7 @@ function shotRes() {
  <p class="tally"><b class="c">${X.CS}</b> critical save · <b>${X.NS}</b> normal</p>${effList(P.L)}</div>`;
   h += `<div class="res out"><h4>Result</h4>${X.L.length ? `<ul class="sm" style="margin:0 0 6px;padding-left:18px">${X.L.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
  ${X.E.L.length ? effList(X.E.L) : ''}<p class="tally">Through: <b class="c">${X.best.remC}</b> critical × ${X.E.cd} + <b>${X.best.remN}</b> normal × ${X.E.nd}${A.dev ? ` + ${A.dev} Devastating` : ''}</p>
- ${X.DR.length ? `<p class="sm">Disgustingly Resilient: ${X.DR.map(([v, r]) => `${v} damage, D6 ${r}${r >= 4 ? ' → −1' : ''}`).join(' · ')}</p>` : ''}${X.cap ? `<p class="sm">Runes of Khorne: ${X.raw} capped at 8 damage.</p>` : ''}
+ ${X.DR.length ? `<p class="sm">${X.dr[0]}: ${X.DR.map(([v, r]) => `${v} damage, D6 ${r}${r >= X.dr[2] ? ' → −1' : ''}`).join(' · ')}</p>` : ''}${X.cap ? `<p class="sm">Runes of Khorne: ${X.raw} capped at 8 damage.</p>` : ''}
  ${abShotNotes(A, X)}<div class="dmg"><b>${X.dmg}</b> damage <span>${after <= 0 ? '· target incapacitated' : `· target has ${after} W left`}</span></div>
  ${A.crit && rl(d.aw, 'stun') ? '<p class="hint"><b>Stun:</b> the target\'s APL −1 until the end of its next activation.</p>' : ''}
  ${rl(d.aw, 'blast') || rl(d.aw, 'tor') ? '<p class="hint">Blast/Torrent: roll again for each additional target.</p>' : ''}
@@ -546,7 +556,7 @@ function diceRoll() {
   d.res = {
     ru: {},
     a: mk('aw', 0),
-    d: [...Array(3)].map(() => ({ v: d6(), fresh: 1 })),
+    d: [...Array(3 + nXdef())].map(() => ({ v: d6(), fresh: 1 })),
     b: d.mode === 'fight' ? mk('dw', 1) : [],
     f: null,
     hot: null,
@@ -738,10 +748,11 @@ function onDiceClick(a, t) {
       }
       const nm = ['Attacker', 'Defender'];
       let drs = '';
-      if (dOptE(o).dr && dm >= 3) {
+      const dr = drRule(o);
+      if (dr && dm >= dr[1]) {
         const r = d6();
-        drs = ' (Disgustingly Resilient D6 ' + r + (r >= 4 ? ' → −1' : '') + ')';
-        if (r >= 4) dm--;
+        drs = ' (' + dr[0] + ' D6 ' + r + (r >= dr[2] ? ' → −1' : '') + ')';
+        if (r >= dr[2]) dm--;
       }
       F.dmg[o] += dm;
       F.hit = F.hit || [0, 0];
@@ -879,6 +890,7 @@ function onDiceField(t) {
     else d.dop = '';
   }
   if (path === 'aop' || path === 'dop') {
+    d.cond[path === 'aop' ? 'sickA' : 'sickD'] = false;
     const op = G_op(path[0]);
     if (op) {
       if (path === 'aop') {
@@ -913,6 +925,7 @@ function diceFromAct(k) {
   d.ds = 1 - a.s;
   d.dop = '';
   d.cond.injA = isInj(o);
+  d.cond.sickA = d.cond.sickD = false;
   d.aW = o.w;
   d.res = null;
   autoOpt(0);
