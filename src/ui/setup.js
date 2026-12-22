@@ -36,6 +36,8 @@ function playerBox(i) {
   return `<div class="pbox" style="--c:${col(i)}"><div class="fg"><label class="f">Name<input data-f="name" data-i="${i}" value="${esc(p.name)}"></label><label class="f">Kill Team${teamSel(i)}</label>${p.team === 'custom' ? `<label class="f">Team name<input data-f="custom" data-i="${i}" value="${esc(p.custom)}"></label>` : ''}${pve() ? '' : tacSel(i)}</div>${ctSel(i)}
  ${tdChips(i)}${tdBadge(i)}${p.team && p.team !== 'custom' ? `<p class="sm">${GWPDF[p.team] ? xlnk(GWPDF[p.team], 'Official team rules (PDF)') + ' · ' : ''}${lnk('kill-teams/' + p.team, 'Rules for ' + TEAM[p.team] + ' on Wahapedia')}</p>` : ''}${rosterHtml(i)}${equipHtml(i)}${tdEquip(i)}</div>`;
 }
+/* takes back one of the n selected operatives of a kind */
+const minusBtn = (n, d, nm) => (n ? `<button class="mns" ${d} data-d="1" aria-label="Remove one ${esc(nm)}">− ${n}</button>` : '');
 function npoBox() {
   const C = S.cfg;
   const tot = sum(C.npo.map(n => NPOC[n.card][4]));
@@ -48,7 +50,7 @@ function npoBox() {
  <p class="sm">${esc(MISSIONS[C.mission][2])}</p><h3>NPOs <span class="sm" style="color:${tot > cap ? 'var(--red)' : 'var(--mut)'}">${tot}/${cap} wounds</span></h3>
  <div class="ros">${C.npo.map((n, j) => `<div class="r p"><input data-f="nn" data-j="${j}" value="${esc(n.name)}" placeholder="${esc(NPOC[n.card][0])}" aria-label="Name"><span class="sm mut" style="align-self:center">${esc(NPOC[n.card][0])}</span><span class="sm" style="align-self:center">${NPOC[n.card][4]} W</span><button data-a="ndel" data-j="${j}" aria-label="Remove">✕</button></div>`).join('')}</div>
  <div class="acts">${Object.entries(NPOC)
-   .map(([k, c]) => `<button data-a="nadd" data-k="${k}">+ ${esc(c[0])}<i>${c[4]}W</i></button>`)
+   .map(([k, c]) => `<span class="pm"><button data-a="nadd" data-k="${k}">+ ${esc(c[0])}<i>${c[4]}W</i></button>${minusBtn(C.npo.filter(n => n.card === k).length, `data-a="nadd" data-k="${k}"`, c[0])}</span>`)
    .join('')}</div>
  <p class="hint">The total wounds of all NPOs cannot exceed the mission's cap. Brawlers rush into melee, Marksmen shoot from cover.</p></div>`;
 }
@@ -186,6 +188,7 @@ function render() {
   save();
   doTop();
   upBtn();
+  renderBan();
 }
 function renderTab() {
   document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === S.tab));

@@ -55,7 +55,7 @@ function abActHtml(a, o) {
     G = g();
   const U = UACT[o.tpl] || [],
     ap = actAP(),
-    apl = a.ca ? 1 : frApl(a, o);
+    apl = a.ca ? caAP(a) : frApl(a, o);
   if (U.length)
     h += `<div class="box" style="margin-bottom:8px"><h3>Unique actions</h3><div class="acts">${U.map(([k, n]) => {
       const w = uaWhy(a, o, k) || (ap + 1 > apl ? 'Not enough AP' : '');
@@ -71,7 +71,7 @@ function abActHtml(a, o) {
               .join('') || '<span class="hint">No suitable target.</span>'
           }</div>`
         : ''
-    }${a.fla ? `<p class="sm">Flail: ${a.fla.map((r, i) => `${i + 1}. D3 = ${r} → ${r + 2} damage${r === 3 ? ' + Poison (enemy)' : ''}`).join(' · ')}</p><div class="row"><button data-a="f:fla" style="min-height:34px;padding:2px 10px">Roll for the next operative</button></div><p class="hint">Subtract the damage from the operatives under “Enter wounds”.</p>` : ''}${a.uaM ? `<p class="sm"><b>${esc(a.uaM)}</b></p>` : ''}<ul class="sm rl">${U.map(([k, n]) => `<li><b>${esc(n)}:</b> ${esc(UTX[k])}</li>`).join('')}</ul></div>`;
+    }${a.fla ? `<p class="sm">Flail: ${a.fla.map((r, i) => `${i + 1}. D3 = ${r} → ${r + 2} damage${r === 3 ? ' + Poison (enemy)' : ''}`).join(' · ') || 'roll once per operative'}</p><p class="hint">Subtract the damage on the cards of the operatives.</p>` : ''}${a.uaM ? `<p class="sm"><b>${esc(a.uaM)}</b></p>` : ''}<ul class="sm rl">${U.map(([k, n]) => `<li><b>${esc(n)}:</b> ${esc(UTX[k])}</li>`).join('')}</ul></div>`;
   const B = [];
   if (o.tpl === 'cap' && !a.ca) {
     const used = G.hlTP && G.hlTP[s] === G.tp;
@@ -259,23 +259,32 @@ function onFrClick(k, t) {
     case 'ora': {
       push();
       G.orator = G.orator || {};
+      if (G.orator[s] == t.dataset.id && G.oraTP === G.tp) {
+        G.orator[s] = null;
+        gbBack(s);
+        log(pname(s) + ': ORATOR selection taken back');
+        return true;
+      }
       G.orator[s] = t.dataset.id;
       const o = fo(s, t.dataset.id);
       log(pname(s) + ': ORATOR is ' + (o ? o.name : ''));
-      return true;
-    }
-    case 'adapt': {
-      push();
-      G.ctTmp = G.ctTmp || {};
-      G.ctTmp[s] = { tp: G.tp, v: t.dataset.v };
-      log(pname(s) + ': Adaptive Tactics → ' + t.dataset.v);
+      G.oraTP = G.tp;
+      gbUsed(s);
       return true;
     }
     case 'dw': {
       push();
       G.dw = G.dw || {};
       G.dw[s] = G.dw[s] || {};
+      if (G.dwU && G.dwU.s === s) {
+        delete G.dw[s][G.dwU.v];
+        G.dwU = null;
+        G.cp[s] = Math.max(0, G.cp[s] - 1);
+        log(pname(s) + ': Doctrine Warfare taken back');
+        return true;
+      }
       G.dw[s][t.dataset.v] = 1;
+      G.dwU = { s, v: t.dataset.v };
       G.cp[s]++;
       log(pname(s) + ': Doctrine Warfare (' + t.dataset.v + '), 1CP refunded');
       return true;
@@ -317,18 +326,13 @@ function onFrClick(k, t) {
       o.gore--;
       a.sgv = (a.sgv || []).concat(kk);
       let m = SGV.find(x => x[0] === kk)[1];
-      if (kk === 'rej') {
-        const r = Math.ceil(d6() / 2) + 1,
-          w0 = o.w;
-        o.w = Math.min(o.mw, o.w + r);
-        m += ': D3+1 = ' + r + ', ' + (o.w - w0) + ' wounds regained';
-      } else if (kk === 'man') {
+      if (kk === 'rej') d3Add(a, { k: 'rej', lab: 'Rejuvenate: regain D3+1 lost wounds' }); else if (kk === 'man') {
         o.mania = 1;
         m += ': +1 APL';
       } else if (kk === 'fur') {
         a.fury = 1;
         m += ': second Fight action free';
-      } else if (kk === 'rak') m += ': D3 = ' + Math.ceil(d6() / 2) + ' damage to one enemy operative within control range';
+      } else if (kk === 'rak') d3Add(a, { k: 'rak', lab: 'Rake: D3 damage to one enemy operative' });
       else if (kk === 'sur') m += ': +1" Move';
       else if (kk === 'rag') {
         a.rage = 1;
@@ -375,7 +379,8 @@ function onFrClick(k, t) {
         o.optics = 1;
         a.uaM = 'Optics active until its next activation';
       } else if (kk === 'fla') {
-        a.fla = [Math.ceil(d6() / 2)];
+        a.fla = [];
+        d3Add(a, { k: 'fla', lab: 'Flail: D3+2 damage for each operative' });
       } else if (kk === 'gfu') {
         o.gore--;
         o.gf = 1;
@@ -387,13 +392,6 @@ function onFrClick(k, t) {
         a.uaM = 'Free Dash and free Shoot (dual autopistols, focused)';
         diceFromAct('sht');
       } else a.uaPick = kk;
-      return true;
-    }
-    case 'fla': {
-      const a = G.act;
-      if (!a || !a.fla) return false;
-      push();
-      a.fla.push(Math.ceil(d6() / 2));
       return true;
     }
     case 'tg': {
@@ -435,11 +433,8 @@ function onFrClick(k, t) {
         x.incv = 1;
         m = x.name + ': +1 APL until the end of its next activation';
       } else if (kk === 'med') {
-        const r1 = Math.ceil(d6() / 2),
-          r2 = Math.ceil(d6() / 2),
-          w0 = x.w;
-        x.w = Math.min(x.mw, x.w + r1 + r2);
-        m = `2D3 = ${r1 + r2}: ${x.name} regains ${x.w - w0} lost wounds`;
+        d3Add(a, { k: 'med', n: 2, s: G.ops[0].includes(x) ? 0 : 1, id: x.id, lab: 'Medikit: ' + x.name + ' regains 2D3 lost wounds' });
+        m = 'Medikit on ' + x.name;
       }
       a.uaM = m;
       log(m);
@@ -597,6 +592,13 @@ function ployInfo(s, n) {
       h += `<p class="ih">${n === 'Combat Doctrine' ? 'Doctrines' : n === 'Adaptive Tactics' ? 'Chapter Tactics' : 'Selection'}</p><dl class="idl">${X.ch.map(([v, d]) => `<dt>${esc(v)}</dt><dd>${esc(chText(n, v, d))}</dd>`).join('')}</dl>`;
     if (X.x && !(n === 'Adaptive Tactics')) h += `<p class="hint">${esc(X.x)}</p>`;
     if (X.dn) h += `<p><b>When rolling:</b> ${esc(X.dn)}</p>`;
+    if (X.dnc) {
+      const c = pch(s, n);
+      h += `<p class="ih">When rolling</p><dl class="idl">${Object.entries(X.dnc)
+        .filter(([v]) => !c || v === c)
+        .map(([v, l]) => `<dt>${esc(v)}</dt><dd>${esc(l[1])}</dd>`)
+        .join('')}</dl>`;
+    }
     h += `<p class="hint">${tp === 'F' ? 'Use once per Turning Point.' : 'Duration: ' + esc(X.du || 'until the end of the Turning Point.')}${X.no1 ? ' Cannot be used in the first Turning Point.' : ''}</p>`;
   } else
     h += `<p>${esc(x.d || (td && (td.ploys.find(y => y[0] === n) || [])[2]) || "No detailed rules are stored for this team. You'll find the text on your ploy card.")}</p>`;

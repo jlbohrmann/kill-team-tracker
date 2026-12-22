@@ -21,6 +21,7 @@ const defS = () => ({
   cfg: { mode: 'pvp', pack: 'ao26', kz: 'volkus', layout: '', crit: '', mission: 'breach', p: [defP(0), defP(1)], npo: [] },
   g: null,
   hist: [],
+  redo: [],
   tut: { on: false, i: 0, ex: false },
 });
 let S = defS(),

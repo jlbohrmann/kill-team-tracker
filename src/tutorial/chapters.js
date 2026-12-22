@@ -677,7 +677,7 @@ const TUT = [
   {
     s: 'Basics',
     h: "What it's about",
-    b: '<p>Kill Team is a skirmish game for two players. Each player commands a small squad, the <b>kill team</b>, whose models are called <b>operatives</b>. It is played on a <b>killzone</b> of 30" × 22" with lots of terrain.</p><p>A game lasts <b>four Turning Points (TP)</b>. Mission objectives and incapacitated enemy operatives score <b>victory points (VP)</b>. The player with more VP at the end wins.</p><p><b>How the tracker helps:</b></p><ul><li>The step card always shows the current step with a checklist. <b>Next</b> takes you to the next one.</li><li>The tool tabs sit next to it on a wide screen and below it on a phone: 3D killzone, operatives with wounds, dice, scoring, ploys and rules.</li><li>At the top you see the TP and phase, below them both players\' VP and CP. <b>Undo</b> reverts the last step.</li></ul><p class="tt-tip">You can open and close this tutorial at any time with the “Tutorial” button at the top. A game in progress is kept.</p>',
+    b: '<p>Kill Team is a skirmish game for two players. Each player commands a small squad, the <b>kill team</b>, whose models are called <b>operatives</b>. It is played on a <b>killzone</b> of 30" × 22" with lots of terrain.</p><p>A game lasts <b>four Turning Points (TP)</b>. Mission objectives and incapacitated enemy operatives score <b>victory points (VP)</b>. The player with more VP at the end wins.</p><p><b>How the tracker helps:</b></p><ul><li>The step card always shows the current step with a checklist. <b>Next</b> takes you to the next one.</li><li>The tool tabs sit next to it on a wide screen and below it on a phone: 3D killzone, operatives with wounds, dice, scoring, ploys and rules.</li><li>At the top you see the TP and phase, below them both players\' VP and CP. <b>Undo</b> reverts any number of steps, <b>Redo</b> repeats up to 15.</li></ul><p class="tt-tip">You can open and close this tutorial at any time with the “Tutorial” button at the top. A game in progress is kept.</p>',
     a: [],
   },
   { s: 'Basics', h: 'Game sequence at a glance', b: '', a: [], f: 'flow' },
@@ -758,7 +758,7 @@ const TUT = [
   {
     s: 'A Turning Point',
     h: 'Ready and Command Points',
-    b: '<ul><li>Each player gains 1CP. From TP 2, the player <b>without</b> the initiative gains 2CP.</li><li>All operatives are readied: flip the order tokens to the light side.</li></ul><p>You spend CP on <b>ploys</b>:</p><ul><li><b>Strategy Ploys</b> in the Gambit step</li><li><b>Firefight Ploys</b> during the Firefight phase</li><li><b>Command Re-roll</b> (1CP): re-roll one of your attack or defence dice</li></ul><p class="tt-tip">The tracker handles the Ready step automatically, including the CP.</p>',
+    b: '<ul><li>Each player gains 1CP. From TP 2, the player <b>without</b> the initiative gains 2CP.</li><li>All operatives are readied: flip the order tokens to the light side.</li></ul><p>You spend CP on <b>ploys</b>:</p><ul><li><b>Strategy Ploys</b> in the Gambit step</li><li><b>Firefight Ploys</b> during the Firefight phase</li><li><b>Command Re-roll</b> (1CP): re-roll one of your attack or defence dice. In the Dice tab, tap a dice to see every rule that lets you re-roll it.</li></ul><p class="tt-tip">The tracker handles the Ready step automatically, including the CP.</p>',
     a: [],
   },
   {
@@ -801,7 +801,7 @@ const TUT = [
   {
     s: 'A Turning Point',
     h: 'Damage and incapacitation',
-    b: '<ul><li>Damage removes wounds.</li><li>Below half its starting wounds, the operative is <b>injured</b>: −2" Move, Hit worsened by 1.</li><li>At 0 wounds it is <b>incapacitated</b> and removed after the current action.</li><li>Incapacitated enemy operatives count for the Kill Op.</li></ul><p class="tt-tip">Enter wounds in the Operatives tab or directly in the Firefight step. After a dice result you can apply the damage with one tap.</p>',
+    b: '<ul><li>Damage removes wounds.</li><li>Below half its starting wounds, the operative is <b>injured</b>: −2" Move, Hit worsened by 1.</li><li>At 0 wounds it is <b>incapacitated</b> and removed after the current action.</li><li>Incapacitated enemy operatives count for the Kill Op.</li></ul><p class="tt-tip">Tap −1 or +1 on a datacard in the Firefight step or in the Operatives tab to change its wounds. After a dice result you can apply the damage with one tap.</p>',
     a: [['Operatives tab', 'tab', 'ops']],
   },
   {

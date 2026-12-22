@@ -201,6 +201,7 @@ function infoContent(k) {
   }
   const r = String(k).split('|');
   const ty = r[0];
+  if (ty === 'rr') return rrInfo(r[1], +r[2]);
   if (ty === 'nm' || ty === 'nd' || ty === 'nr') return nInfo(r);
   if (ty === 'eq') return eqInfo(r[1]);
   if (ty === 'fe') return feInfo(r[1], r.slice(2).join('|'));

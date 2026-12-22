@@ -7,7 +7,7 @@ Never read or edit `index.html`, `source/`, `download/`, `versions/` (generated,
 1. Find the place: `src/MAP.md` (one line per file), then `grep -rn "name" src`. Read only that part of the file.
 2. Edit the file in `src/`. Texts are English only. Maps: `src/killzones/volkus.js`, one line per map.
    Example game steps: `src/example/1x-*.js`. App-only parts (⋯ menu, backup, offline): `src/app/`.
-3. `python3 tools/build.py && node tools/test.cjs` (about 30 s: random clicks in all modes, all example steps, movement rules).
+3. `python3 tools/build.py && node tools/test.cjs && node tools/test-flow.cjs` (about 40 s: random clicks in all modes, all example steps, movement rules; then the scripted game flow: undo, gambits, action limits, re-rolls, D3).
    For a pure clean-up, `node tools/test.cjs --compare versions/vN/artifact.html` proves nothing changed.
 4. Collect several changes, then release once.
 

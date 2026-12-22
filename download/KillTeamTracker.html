@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Kill Team">
-<meta name="kt-app-version" content="v18 · 1797957782-0909 · 2026-12-22">
+<meta name="kt-app-version" content="v19 · 1797959047-f412 · 2026-12-22">
 <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAABr0lEQVR4nGMUEhFkoCVgIlXDORPdcya6NLSAVMBIZBBhutrozGUqWEBMaOC3CV8QIZtudOYyBGEait8RLPiNxuM6uBQ82rEqxhJExJhOvBacQUS86fgVo1uAx7PE2IEZHygWkG06HjtontEIWJCSEHXr0lE9HS13F4dbl44mxkXMntpz69JROHJzsSfWAqzhw8zMzMDAwMTEmJ4c+/HT51VrNx0+dnLjlp0MDAyPHj9dvW7LkyfPkdVjhhL2fIAGLM1NdLQ1psyY//Xrt0VLV/Px8vj7uJ89f6m6oZ2gXqLiID4m7Pv3H4uWrSZGMRpgYUD1EdaAEhIU+P79x+/fv/GbhdUconzw9NlzTk4OH09Xot2NAEwMsIIMwkdmw0FNY+fnL1/Cgnzxm4XVHCZkaQYcRePXr9+27dirq6OprqaC3w7MECYQRP/+/WNgYPj37//aDVsZGBhCAr0ZGBj+/f8PlyIIUEpTCosKrCag+ABPKJFnOroFlNiBy/c444AkO/AoxmIBcl2I1Sw0cfw1IPayCB5QeDSjNQmwmsNAh2bLQDe8cNlEfF4ZNG1TsgEAfkHhoELCWFkAAAAASUVORK5CYII=">
 <style>@font-face {
   font-family: 'Barlow';
@@ -292,6 +292,32 @@ button.fd-b.fd-hl{border-color:#e3b55b;box-shadow:inset 0 0 0 1px #e3b55b}
 #info{z-index:10001}
 .pl .ssx{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:4px}
 .ssdc{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+
+.ro{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:4px 0 8px}.rod{display:grid;gap:2px;font-size:13px;color:var(--c);font-weight:600}.rod select{width:84px;color:var(--ink);border-color:var(--c)}
+.d3b{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;padding:8px 10px;border:1px solid #e3b55b;border-radius:8px}.d3b .mini{min-width:36px}
+.fcg{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));margin:8px 0}
+.fc{border:1px solid var(--line);border-left:5px solid var(--c);border-radius:10px;padding:10px 12px;background:#1d201b;display:grid;gap:8px;align-content:start}.fc.x{opacity:.72}.fc.dead{opacity:.4}.opgrid .fc{margin-bottom:8px}
+.fch{display:flex;align-items:center;gap:8px}.fch b{font-family:var(--hd);font-size:21px;line-height:1.1;flex:1;overflow-wrap:anywhere}
+.fcs{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}.fcs .bad{color:#ffb4ab}
+.fca{display:flex;flex-wrap:wrap;gap:6px}.fca button{min-width:44px;padding:6px 10px}.fca .pri{flex:1 1 110px}
+.hp{position:relative;height:24px;border-radius:6px;background:#0f110e;border:1px solid var(--line);overflow:hidden}.hp i{display:block;height:100%;background:#4f7f35}.hp.inj i{background:#b3372d}.hp::after{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:1px dashed rgba(236,230,214,.55)}.hp b{position:absolute;inset:0;display:grid;place-items:center;font-size:14px;line-height:1;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000}
+.op .hp{margin:6px 0}.op .h{align-items:center}.op .h b{flex:1}
+.osym{width:26px;height:26px;flex:none;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}.osym.oE{stroke:#ff9550}.osym.oC{stroke:#8fd0f5;fill:rgba(47,134,184,.35)}.seg .osym{width:20px;height:20px}.seg button.on .osym.oE{stroke:#b04a0c}.seg button.on .osym.oC{stroke:#1d5f86}
+.react{border:2px dashed var(--c);background:#181a22}.react h3{color:var(--c)}
+.chip .chx{min-height:26px;min-width:26px;padding:0;border:0;background:transparent;color:var(--mut)}
+.pm{display:flex;gap:4px}.pm>button:first-child{flex:1}.pm .mns,.pw .mns{flex:none;justify-content:center;min-width:52px}.pw .mns{width:100%;margin-top:4px}.pw:has(.mns)>button:first-child{height:auto}.pw:has(.mns)>.ib{bottom:auto;top:11px}
+.acts button.sel{border-color:var(--ok);background:rgba(156,194,91,.14)}
+.die.norr{cursor:default}button.die.norr:not(.auto):disabled{opacity:.85}button.die:not(.norr):not(.sel):not(:disabled){box-shadow:0 0 0 2px #e3b55b}
+.rrl{display:grid;gap:8px;margin:8px 0}.rrl button{text-align:left;display:grid;gap:2px}
+#ban{position:fixed;left:0;right:0;top:0;z-index:19;display:flex;justify-content:center;align-items:center;gap:10px;height:36px;padding:0 10px;background:#121411;border-bottom:1px solid var(--line);font-size:14px;cursor:pointer}#ban[hidden]{display:none}
+#ban .bp{display:flex;gap:8px;align-items:center;min-width:0;flex:1;max-width:420px}#ban .bp:last-child{justify-content:flex-end}#ban .bp b{color:var(--c);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ban .bp span{font-weight:600;white-space:nowrap}#ban .bt{font-family:var(--hd);font-size:18px;font-weight:700;white-space:nowrap}
+@media(min-width:981px){.ban-on #side{top:106px;max-height:calc(100dvh - 116px)}}
+@media(max-width:520px){#b-undo span,#b-redo span{display:none}#b-undo,#b-redo{min-width:44px;justify-content:center;font-size:19px;line-height:1}}
+.acts button,.pw>button:first-child{flex-wrap:wrap;column-gap:8px;row-gap:0;overflow-wrap:anywhere}.acts button.done i{display:inline-block;text-decoration:none}
+.box>.row+.fc{margin-top:8px}
+.box .wr{align-items:center;gap:6px}.box .wr .ib{margin:0 8px 0 0}
+.pw>button:first-child{padding-right:12px;overflow-wrap:break-word}.pw>button:first-child>i{margin-right:26px}
+@media(max-width:520px){#top #tps{display:none}#top #phase{order:1;margin-left:auto;font-size:15px}#top .sp{display:none}#top #b-tut,#top #b-setup{flex:1}}
 /* only in the standalone app: ⋯ menu, safe areas */
 #top{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
 body{padding-bottom:env(safe-area-inset-bottom)}
@@ -307,7 +333,8 @@ body{padding-bottom:env(safe-area-inset-bottom)}
   <span id="phase"></span>
   <span class="sp"></span>
   <button id="b-tut" data-a="tut" title="Learn the game sequence step by step">Tutorial</button>
-  <button id="b-undo" data-a="undo" title="Undo the last step">↶ Undo</button>
+  <button id="b-undo" data-a="undo" title="Undo the last step" aria-label="Undo">↶<span> Undo</span></button>
+  <button id="b-redo" data-a="redo" title="Redo the last undone step (up to 15)" aria-label="Redo">↷<span> Redo</span></button>
   <button id="b-setup" data-a="tosetup">Setup</button>
   <details id="appmenu"><summary aria-label="Menu">⋯</summary><div class="mn">
     <button data-x="export">Save backup</button>
@@ -315,11 +342,12 @@ body{padding-bottom:env(safe-area-inset-bottom)}
     <input type="file" id="x-file" accept="application/json,.json" hidden>
     <button data-ex="open" id="x-ex">▶ Example game</button>
     <p id="x-msg">Saves the current game, setup, rosters, ploys and saved weapons as a file.</p>
-    <p class="vv">Version v18</p>
-    <p>Claude 1797957782-0909 · Build 2026-12-22</p>
+    <p class="vv">Version v19</p>
+    <p>Claude 1797959047-f412 · Build 2026-12-22</p>
     <p id="x-ver"></p>
   </div></details>
 </div></header>
+<div id="ban" data-a="totop" role="status" hidden></div>
 <section id="score"></section>
 <main id="main">
 <section id="left">
@@ -1434,7 +1462,7 @@ function parseWR(str) {
 }
 function wpObj(w) {
   const p = parseWR(w[6]);
-  return { n: w[0], atk: w[2], hit: w[3], nd: w[4], cd: w[5], r: p.r, x: p.x };
+  return { n: w[0], atk: w[2], hit: w[3], nd: w[4], cd: w[5], r: p.r, x: p.x, hx: heavyOf(w[6]) };
 }
 /* data/packs: Approved Ops packs (Crit/Tac/Kill Ops), Core Book missions, NPO cards, universal equipment, basic actions */
 const KT_A = [
@@ -1894,6 +1922,7 @@ const defS = () => ({
   cfg: { mode: 'pvp', pack: 'ao26', kz: 'volkus', layout: '', crit: '', mission: 'breach', p: [defP(0), defP(1)], npo: [] },
   g: null,
   hist: [],
+  redo: [],
   tut: { on: false, i: 0, ex: false },
 });
 let S = defS(),
@@ -1950,20 +1979,158 @@ const GWPDF = {
   goremonger: 'https://assets.warhammer-community.com/eng_28-10_kill_team_team_rules_goremongers-koq98fxysa-7cc5ewsb8n.pdf',
   sanctifiers: 'https://assets.warhammer-community.com/eng_25-02_kt_teamrules_sanctifiers-3vpsecfbfe-vclbyfaed7.pdf',
 };
+/* core/history: Undo (every step of the game) and redo (last 15 steps) */
+/* S.hist: the newest entry is a complete snapshot (text), older entries only hold what differs from the entry after them,
+   so a whole game fits into the browser's storage. Entry = {top-level key: [equal start, equal end, old text between]} or {key: 0} (key did not exist). */
+const REDO_MAX = 15;
+const snap = () => JSON.stringify(Object.assign({}, S.g, { _d: S.dice || null }));
+function snapDiff(old, neu) {
+  const a = JSON.parse(old),
+    b = JSON.parse(neu),
+    r = {};
+  new Set([...Object.keys(a), ...Object.keys(b)]).forEach(k => {
+    if (!(k in a)) return void (r[k] = 0);
+    const x = JSON.stringify(a[k]),
+      y = k in b ? JSON.stringify(b[k]) : '';
+    if (x === y) return;
+    const m = Math.min(x.length, y.length);
+    let i = 0,
+      j = 0;
+    while (i < m && x[i] === y[i]) i++;
+    while (j < m - i && x[x.length - 1 - j] === y[y.length - 1 - j]) j++;
+    r[k] = [i, j, x.slice(i, x.length - j)];
+  });
+  return r;
+}
+function snapApply(d, neu) {
+  const b = JSON.parse(neu);
+  Object.entries(d).forEach(([k, v]) => {
+    if (v === 0) return void delete b[k];
+    const y = k in b ? JSON.stringify(b[k]) : '';
+    b[k] = JSON.parse(y.slice(0, v[0]) + v[2] + y.slice(y.length - v[1]));
+  });
+  return JSON.stringify(b);
+}
+function histAdd() {
+  const h = S.hist,
+    s = snap(),
+    n = h.length - 1;
+  if (n >= 0 && typeof h[n] === 'string') h[n] = snapDiff(h[n], s);
+  h.push(s);
+}
+function histClear() {
+  S.hist = [];
+  S.redo = [];
+}
+function snapLoad(s) {
+  const o = JSON.parse(s);
+  if ('_d' in o) {
+    if (o._d) S.dice = o._d;
+    delete o._d;
+  }
+  S.g = o;
+}
+function undo() {
+  const h = S.hist;
+  if (!h.length || !S.g) return;
+  S.redo = (S.redo || []).concat(snap()).slice(-REDO_MAX);
+  const s = h.pop(),
+    n = h.length - 1;
+  if (n >= 0 && typeof h[n] !== 'string') h[n] = snapApply(h[n], s);
+  snapLoad(s);
+}
+function redo() {
+  if (!S.redo || !S.redo.length || !S.g) return;
+  histAdd();
+  snapLoad(S.redo.pop());
+}
+/* taking back single selections (the change itself is one more step that undo can revert) */
+function unPloy(s, id) {
+  const G = g(),
+    x = id === 'cr' ? { n: 'Command Re-roll', c: 1, id } : S.cfg.p[s].ploys.find(y => y.id == id);
+  if (!x || !G.used[s][id]) return;
+  const pd = (G.paid && G.paid[s][id]) || { c: +x.c || 0 };
+  if (id === 'cr' && G.used[s].cr > 1) G.used[s].cr--;
+  else {
+    delete G.used[s][id];
+    if (G.paid) delete G.paid[s][id];
+  }
+  G.cp[s] += pd.c;
+  if (pd.hl) G.hlFree[s] = 1;
+  if (pd.sc) G.freeP[s] = true;
+  if (G.pch) delete G.pch[s][x.n];
+  if (x.n === 'Adaptive Tactics' && G.ctTmp) delete G.ctTmp[s];
+  if (x.n === 'Gorethirst') G.gth = null;
+  if (x.n === 'Wrath of Vengeance' && G.act) delete G.act.wr;
+  if (x.n === 'Combat Doctrine' && G.dwU && G.dwU.s === s) {
+    G.cp[s] = Math.max(0, G.cp[s] - 1);
+    delete G.dw[s][G.dwU.v];
+    G.dwU = null;
+  }
+  if (G.step === 'gambit' && x.t === 'S') gbBack(s);
+  log(pname(s) + ' takes back ' + x.n + (pd.c ? ' (' + pd.c + 'CP refunded)' : ''));
+}
+/* an activation without any action yet can be cancelled */
+function canUnact() {
+  const a = g() && g().act;
+  return !!(a && !a.acts.length && !a.blz && !a.sgv);
+}
+function unAct() {
+  const G = g(),
+    a = G.act,
+    o = G.ops[a.s].find(x => x.id == a.id),
+    b = a.bk || {};
+  ['order', 'mania', 'optics', 'incv'].forEach(k => (b[k] === undefined ? delete o[k] : (o[k] = b[k])));
+  delete o.incvA;
+  if (b.hurt) o.w = Math.min(o.mw, o.w + 1);
+  if (b.heal) o.w = Math.max(1, o.w - b.heal);
+  if (b.bid) G.mv.neg[b.bid[0]] += b.bid[1];
+  if (a.gth) G.gth = { s: a.s, tp: G.tp };
+  G.act = null;
+  log(o.name + ': ' + (a.ca ? 'counteraction' : 'activation') + ' cancelled');
+}
+/* which performed actions can be removed again; rolled results (Flail, Medikit ..) only with Undo */
+const undoable = x => !/^ua:/.test(x[0]) && x[2] !== 'Flail' ? true : /^ua:(opt|gfu|tas)$/.test(x[0]);
+function unDo(i) {
+  const a = g().act,
+    x = a.acts[i],
+    o = g().ops[a.s].find(y => y.id == a.id);
+  if (!x || !undoable(x)) return;
+  a.acts.splice(i, 1);
+  if (x[0] === 'ua:opt') delete o.optics;
+  if (x[0] === 'ua:gfu') {
+    o.gore++;
+    delete o.gf;
+  }
+  if (x[0] === 'ua:tas') o.order = o.order === 'E' ? 'C' : 'E';
+  if (x[0] === 'fgt') {
+    const f = a.acts.filter(y => y[0] === 'fgt');
+    if (f.length === 1) f[0][1] = Math.max(1, f[0][1]);
+  }
+  if (x[0] === 'sht' && !a.acts.some(y => y[0] === 'sht')) delete a.hv;
+}
+/* number of uses of an equipment option per battle or Turning Point; q = everything the player selected */
+function eqUses(k, q) {
+  if ((k == 'smoke' && q.stun) || (k == 'stun' && q.smoke) || (k == 'frag' && q.krak) || (k == 'krak' && q.frag)) return 1;
+  const e = EQUIP.find(x => x[0] == k);
+  return e && e[2] ? e[2] : /Grenades/.test(k) ? 2 : 0;
+}
 /* core/engine: Game sequence: steps, activations, scoring helpers */
 /* ================= GAME ENGINE ================= */
 const g = () => S.g;
+/* call push() before every change of the game; core/history keeps the steps */
 function push() {
-  S.hist.push(JSON.stringify(S.g));
-  if (S.hist.length > 80) S.hist.shift();
+  if (!S.g) return;
+  histAdd();
+  S.redo = [];
 }
 function log(t) {
   g().log.unshift(`TP${g().tp}: ${t}`);
-  if (g().log.length > 60) g().log.pop();
+  if (g().log.length > 400) g().log.pop();
 }
 const alive = s => g().ops[s].filter(o => !o.inc);
 const ready = s => g().ops[s].filter(o => !o.inc && o.st === 'R');
-const caOK = s => g().ops[s].filter(o => !o.inc && o.st === 'X' && (o.order === 'E' || astartes(s)) && !o.ca);
+const caOK = s => g().ops[s].filter(o => !o.inc && o.st === 'X' && (o.order === 'E' || astartes(s) || gorethirst(s)) && !o.ca);
 const kills = s => g().ops[1 - s].filter(o => o.inc).length;
 function grade(s) {
   const n = Math.max(5, Math.min(14, g().start[1 - s]));
@@ -2039,10 +2206,7 @@ function startGame() {
       q = C.p[s].equip;
     Object.keys(q).forEach(k => {
       if (q[k]) {
-        const e = EQUIP.find(x => x[0] == k);
-        let n = e && e[2] ? e[2] : /Grenades/.test(k) ? 2 : 0;
-        if ((k == 'smoke' && q.stun) || (k == 'stun' && q.smoke) || (k == 'frag' && q.krak) || (k == 'krak' && q.frag)) n = 1;
-        o[k] = n;
+        o[k] = eqUses(k, q);
       }
     });
     return o;
@@ -2080,7 +2244,7 @@ function startGame() {
     over: false,
     result: null,
   };
-  S.hist = [];
+  histClear();
   S.view = 'game';
   log('Game started: ' + tname(0) + ' vs ' + tname(1));
 }
@@ -2117,6 +2281,7 @@ function enter(st) {
     G.init = null;
     G.rollWin = null;
     G.rollTie = false;
+    G.ro = null;
     if (G.tp === 1 && PK().scout && !pve() && G.scoutWin != null) {
       G.rollWin = G.scoutWin;
       G.init = G.scoutWin;
@@ -2138,12 +2303,15 @@ function enter(st) {
       }),
     );
     G.used = [{}, {}];
+    G.paid = [{}, {}];
     G.pch = [{}, {}];
+    G.dwU = null;
     if (G.eq)
       G.eq.forEach(e => {
         if ('ammo' in e) e.ammo = 1;
       });
   }
+  if (st === 'gambit') G.gb = null;
   if (st === 'fire') {
     G.turn = G.init;
     G.act = null;
@@ -2173,6 +2341,7 @@ function canAdvance0() {
     if (G.act) return 'First finish the current activation.';
     if (ready(0).length || ready(1).length) return 'There are still ready operatives.';
   }
+  if (G.step === 'gambit' && gbWhy()) return gbWhy();
   if (G.step === 'gambit' && G.tp === 1 && PK().prim && (!G.prim[0] || !G.prim[1])) return 'Both players must select their Primary Op.';
   return '';
 }
@@ -2200,7 +2369,13 @@ function startAct(s, id, ca) {
   push();
   const G = g();
   const o = G.ops[s].find(x => x.id == id);
-  G.act = { s, id, acts: [], ca: !!ca };
+  G.act = { s, id, acts: [], ca: !!ca, bk: { order: o.order, mania: o.mania, optics: o.optics, incv: o.incv } };
+  if (o.nem && o.nem.tower) o.order = 'E';
+  if (ca && o.order === 'C' && gorethirst(s) && !astartes(s)) {
+    o.order = 'E';
+    G.act.gth = 1;
+    G.gth = null;
+  }
   if (!ca) {
     delete o.mania;
     delete o.optics;
@@ -2208,6 +2383,7 @@ function startAct(s, id, ca) {
   }
   if (!ca && frOn() && o.tok && o.tok.poison) {
     o._pois = 1;
+    G.act.bk.hurt = 1;
     o.w = abMir(o, o.w - 1);
     abAfter(null, o, 1 - s, s, { n: '' }, 1, 0);
     log(o.name + ' suffers 1 damage from Poison');
@@ -2257,6 +2433,188 @@ function actList() {
   const kz = KZ[S.cfg.kz];
   return BASEACT.concat(kz.act);
 }
+/* core/rolls: Roll-offs, D3 rolls and quick rolls: roll in the app or enter the result of real dice */
+/* ---------- roll-off between the two sides: G.ro = {d: [value, value], n: number of ties rolled again} ---------- */
+const roCards = s => {
+  const G = g();
+  if (!PK().cards || G.step !== 'init' || (s === 1 && pve())) return [];
+  return Object.keys(G.cards[s]).filter(k => !G.cards[s][k] && k !== 'c' + G.tp);
+};
+/* who wins a tie: null = roll again */
+function roTie() {
+  const G = g();
+  if (G.step !== 'init' || (pve() && G.tp === 1)) return null;
+  return 1 - (G.prevInit != null ? G.prevInit : G.setupWin || 0);
+}
+function rollOffHtml() {
+  const G = g(),
+    d = (G.ro && G.ro.d) || [null, null],
+    done = d[0] != null && d[1] != null;
+  const sel = s =>
+    `<label class="rod" style="--c:${col(s)}"><span>${esc(pname(s))}</span><select data-g="ro" data-s="${s}" aria-label="Roll of ${esc(pname(s))}"><option value="">–</option>${[
+      ...new Set([1, 2, 3, 4, 5, 6].concat(d[s] != null ? [d[s]] : [])),
+    ]
+      .sort((a, b) => a - b)
+      .map(v => `<option value="${v}" ${d[s] === v ? 'selected' : ''}>${v}</option>`)
+      .join('')}</select></label>`;
+  let h = `<div class="ro"><button class="pri" data-a="ro-roll">🎲 Roll off</button>${sel(0)}${sel(1)}</div>`;
+  if (done && d[0] === d[1]) h += `<p class="sm"><b>Tie.</b> ${roTie() == null ? 'Roll again.' : esc(pname(roTie())) + ' wins the tie.'}</p>`;
+  else if (done) h += `<p class="sm"><b style="color:${col(d[0] > d[1] ? 0 : 1)}">${esc(pname(d[0] > d[1] ? 0 : 1))}</b> wins the roll-off.${G.ro.n ? ' Ties rolled again: ' + G.ro.n + '.' : ''}</p>`;
+  if (done && PK().cards && G.step === 'init') {
+    const lose = d[0] === d[1] ? 1 - roTie() : d[0] < d[1] ? 0 : 1;
+    const cards = [lose, 1 - lose].filter(s => roCards(s).length);
+    if (cards.length)
+      h += `<p class="hint">Initiative cards: alternate playing one or passing, starting with ${esc(pname(lose))}, until both pass in succession.</p>${cards
+        .map(
+          s =>
+            `<div class="row" style="margin:4px 0"><b class="sm" style="color:${col(s)}">${esc(pname(s))}</b>${roCards(s)
+              .map(k =>
+                k === 'rr'
+                  ? `<button class="mini" data-a="ro-card" data-s="${s}" data-k="rr">Re-roll</button>`
+                  : [1, -1]
+                      .map(q => `<button class="mini" data-a="ro-card" data-s="${s}" data-k="${k}" data-v="${q * +k[1]}">${q > 0 ? '+' : '−'}${k[1]}</button>`)
+                      .join(''),
+              )
+              .join('')}</div>`,
+        )
+        .join('')}`;
+  }
+  return h + '<p class="hint">With real dice: enter both results, or tap the winner below.</p>';
+}
+function setSetupWin(w) {
+  const G = g();
+  G.setupWin = w;
+  G.init = w;
+  delete G.dzo;
+  if (PK().cards) {
+    G.cards = [{}, {}];
+    if (w != null) G.cards[1 - w].rr = false;
+  }
+  if (w != null)
+    log(pname(w) + ' has the initiative during the battle setup' + (PK().cards ? ', ' + pname(1 - w) + ' gains the Re-roll card' : ''));
+}
+function setRollWin(w, tie) {
+  const G = g(),
+    c = PK().cards && !pve() && G.tp < 4;
+  if (w === G.rollWin && !!tie === !!G.rollTie) return;
+  if (c && G.rollWin != null) delete G.cards[1 - G.rollWin]['c' + G.tp];
+  G.rollWin = w;
+  G.init = w;
+  G.rollTie = !!tie;
+  if (w == null) return;
+  if (c) giveCard(1 - w);
+  log(
+    pve() ? pname(w) + ' has the initiative' : tie ? 'Roll-off tie: ' + pname(w) + (PK().cards ? ' wins' : ' decides') : pname(w) + ' wins the roll-off',
+  );
+}
+function roApply() {
+  const G = g(),
+    [a, b] = G.ro.d,
+    set = (w, t) => (G.step === 'pre-setup' ? setSetupWin(w) : setRollWin(w, t));
+  if (a == null || b == null) return;
+  if (a !== b) set(a > b ? 0 : 1);
+  else set(roTie(), roTie() != null);
+}
+function roRoll() {
+  const G = g();
+  let a,
+    b,
+    n = 0;
+  do {
+    a = d6();
+    b = d6();
+  } while (a === b && roTie() == null && ++n);
+  G.ro = { d: [a, b], n };
+  log('Roll-off: ' + pname(0) + ' ' + a + ', ' + pname(1) + ' ' + b + (n ? ' (ties rolled again: ' + n + ')' : ''));
+  roApply();
+}
+/* ---------- D3: a button instead of an automatic roll; the result of a real dice can be tapped as well ---------- */
+const d3 = () => Math.ceil(d6() / 2);
+function d3Html(lab, k, o) {
+  o = o || {};
+  const n = o.n || 1;
+  return `<div class="d3b"><span class="sm">${lab}</span><button class="pri" data-a="d3" data-k="${esc(k)}" ${o.dis ? 'disabled' : ''}>🎲 Roll ${n > 1 ? n : ''}D3</button><span class="sm mut">or real dice:</span>${Array.from(
+    { length: 2 * n + 1 },
+    (_, i) => i + n,
+  )
+    .map(v => `<button class="mini" data-a="d3" data-k="${esc(k)}" data-v="${v}" ${o.dis ? 'disabled' : ''}>${v}</button>`)
+    .join('')}</div>`;
+}
+/* rolls an activation is waiting for: a.d3s = [{k, lab, n, s, id}] */
+const d3Act = a => (a.d3s || []).map((x, i) => d3Html(esc(x.lab), 'act|' + i, { n: x.n })).join('');
+function d3Add(a, x) {
+  a.d3s = (a.d3s || []).concat(x);
+}
+function onD3(k, v) {
+  const G = g(),
+    p = k.split('|'),
+    a = G.act,
+    q = p[0] === 'act' && a && a.d3s ? a.d3s[+p[1]] : null,
+    n = (q && q.n) || 1;
+  let r = +v || 0;
+  if (!r) for (let i = 0; i < n; i++) r += d3();
+  push();
+  if (p[0] === 'crit') {
+    S.cfg.crit = PK().crit[r - 1][0];
+    log('Crit Op rolled: D3 = ' + r + ', ' + S.cfg.crit);
+  } else if (p[0] === 'gam') nGam(r);
+  else if (p[0] === 'heal') nHeal(p[1], r);
+  else if (p[0] === 'blaze' && a) {
+    const o = G.ops[a.s].find(x => x.id == a.id);
+    a.blz = r;
+    o.w = abMir(o, o.w - r);
+    log(o.name + ' suffers ' + r + ' damage from Blaze');
+    if (!o.w) {
+      o.inc = true;
+      log(o.name + ' incapacitated');
+      actGone();
+    }
+  } else if (q) {
+    const o = G.ops[a.s].find(x => x.id == a.id);
+    if (q.k !== 'fla') a.d3s.splice(+p[1], 1);
+    if (q.k === 'fla') {
+      a.fla = (a.fla || []).concat(r);
+      log(o.name + ': Flail, D3+2 = ' + (r + 2) + ' damage');
+    } else if (q.k === 'rej') {
+      const w0 = o.w;
+      o.w = Math.min(o.mw, o.w + r + 1);
+      a.sgvl = 'Rejuvenate: D3+1 = ' + (r + 1) + ', ' + (o.w - w0) + ' wounds regained';
+      log(o.name + ': ' + a.sgvl);
+    } else if (q.k === 'rak') {
+      a.sgvl = 'Rake: D3 = ' + r + ' damage to one enemy operative within control range';
+      log(o.name + ': ' + a.sgvl);
+    } else if (q.k === 'med') {
+      const x = G.ops[q.s].find(y => y.id == q.id),
+        w0 = x.w;
+      x.w = Math.min(x.mw, x.w + r);
+      a.uaM = `2D3 = ${r}: ${x.name} regains ${x.w - w0} lost wounds`;
+      log(a.uaM);
+    }
+  }
+}
+/* the active operative is incapacitated during its own activation */
+function actGone() {
+  const G = g(),
+    s = G.act.s;
+  G.act = null;
+  if (nem()) nAdvance();
+  else G.turn = 1 - s;
+}
+/* ---------- quick rolls such as D3+3 for mines ---------- */
+const rollBtn = (x, lab) => `<button class="mini" data-a="qr" data-x="${x}" data-n="${esc(lab || '')}">🎲 ${x}</button>`;
+function quickRoll(x, lab) {
+  const m = /^(\d*)D([36])(?:\+(\d+))?$/.exec(x);
+  if (!m) return;
+  const l = Array.from({ length: +m[1] || 1 }, () => (m[2] === '3' ? d3() : d6())),
+    r = sum(l) + (+m[3] || 0),
+    t = (lab ? lab + ': ' : '') + x + ' = ' + r + (l.length > 1 || m[3] ? ' (' + l.join(' + ') + (m[3] ? ' + ' + m[3] : '') + ')' : '');
+  if (g() && S.view === 'game') {
+    push();
+    log(t);
+  }
+  D().q = t;
+  toast(t);
+}
 /* ui/score: Header and score cards */
 /* ================= RENDER: HEADER & SCORE ================= */
 const PHN = {
@@ -2289,6 +2647,7 @@ function renderTop() {
           ? 'Preparation'
           : 'TP ' + G.tp + ' · ' + PHN[G.step];
   $('b-undo').disabled = !S.hist.length || S.view !== 'game';
+  $('b-redo').disabled = !(S.redo || []).length || S.view !== 'game';
   $('b-setup').textContent = S.view === 'game' ? 'Setup' : 'Go to game';
   $('b-setup').disabled = S.view === 'setup' && !G;
 }
@@ -2350,6 +2709,7 @@ function renderStep() {
     P = PK(),
     C = S.cfg;
   const el = $('step');
+  FC_SHOWN = new Set();
   let ph = PHN[G.step],
     h = '',
     b = '',
@@ -2374,7 +2734,7 @@ function renderStep() {
           break;
         }
         {
-          const iniBox = `<div class="box"><h3>Roll-off: who has the initiative?</h3>${sideBtns('setupwin', G.setupWin)}<p class="hint">Both roll a D6, re-roll ties. The winner decides who has the initiative. ${P.cards ? 'The player without the initiative gains the “Re-roll” initiative card.' : P.scout ? 'The player with it selects the drop zone, sets up first and resolves scouting first.' : 'The player with it rolls for the map and Crit Op and selects the drop zone first.'}</p></div>`;
+          const iniBox = `<div class="box"><h3>Roll-off: who has the initiative?</h3>${rollOffHtml()}${sideBtns('setupwin', G.setupWin)}<p class="hint">Both roll a D6, re-roll ties. The winner decides who has the initiative. ${P.cards ? 'The player without the initiative gains the “Re-roll” initiative card.' : P.scout ? 'The player with it selects the drop zone, sets up first and resolves scouting first.' : 'The player with it rolls for the map and Crit Op and selects the drop zone first.'}</p></div>`;
           if (C.pack === 'prelim') {
             const cr = C.crit;
             b =
@@ -2388,7 +2748,7 @@ function renderStep() {
                 'Objective markers: the player without the initiative places one on the centreline, more than 2" from neutral killzone edges. Then one per player, the player with the initiative first: wholly within different territories, within 3" of the centreline, more than 5" from other markers and more than 2" from neutral killzone edges',
                 'Select drop zones, the player with the initiative first',
               ]) +
-              `<div class="row"><button data-a="rollcrit">Roll Crit Op (D3)</button></div>`;
+              d3Html('<b>Crit Op</b>', 'crit');
           } else
             b =
               `<p>Set up the killzone <b>${esc(KZ[C.kz].n)}</b>. Layout: <b>${esc(layName(C.layout))}</b>${hasLay(C.layout) ? ' (as a 3D model in the killzone tab)' : ''}.</p>` +
@@ -2447,7 +2807,7 @@ function renderStep() {
             const opts = EQUIP.filter(e => !have.includes(e[0]))
               .map(e => [e[0], e[1]])
               .concat(td ? td.eq.filter(e => !have.includes('f:' + e[0])).map(e => ['f:' + e[0], e[0]]) : []);
-            b += `<div class="box"><h3>${esc(pname(s))}: Equip</h3>${G.xeq && G.xeq[s] ? `<p class="sm">Additionally selected: <b>${esc(eqName(G.xeq[s]))}</b></p>` : `<label class="f">Additional equipment<select data-g="xeq" data-s="${s}"><option value="">Select option…</option>${opts.map(o => `<option value="${esc(o[0])}">${esc(o[1])}</option>`).join('')}</select></label>`}<p class="hint">If it must be set up before the battle, set it up now.</p></div>`;
+            b += `<div class="box"><h3>${esc(pname(s))}: Equip</h3>${G.xeq && G.xeq[s] ? `<p class="sm">Additionally selected: <b>${esc(eqName(G.xeq[s]))}</b> <button class="mini" data-a="unxeq" data-s="${s}">Change</button></p>` : `<label class="f">Additional equipment<select data-g="xeq" data-s="${s}"><option value="">Select option…</option>${opts.map(o => `<option value="${esc(o[0])}">${esc(o[1])}</option>`).join('')}</select></label>`}<p class="hint">If it must be set up before the battle, set it up now.</p></div>`;
           }
         });
         b += ck(['Resolve effects, ' + esc(pname(fs)) + ' first']);
@@ -2481,7 +2841,7 @@ function renderStep() {
           const pv = G.prevInit != null ? G.prevInit : G.setupWin != null ? G.setupWin : 0;
           const sc1 = G.tp === 1 && P.scout && !pve();
           if (pve()) {
-            b = `<p>Both sides roll a D6. If the NPOs win, they always take the initiative.</p><div class="box"><h3>Who has the initiative?</h3>${sideBtns('rollwin', G.rollWin)}</div>`;
+            b = `<p>Both sides roll a D6. If the NPOs win, they always take the initiative.</p><div class="box"><h3>Who has the initiative?</h3>${rollOffHtml()}${sideBtns('rollwin', G.rollWin)}</div>`;
           } else if (sc1) {
             b =
               `<p>In ${esc(P.n)} there is no roll-off in TP 1: the player who won the scouting decides the initiative.</p>` +
@@ -2497,7 +2857,7 @@ function renderStep() {
             b = P.cards
               ? `<p>Roll off for the initiative in every TP, without re-rolling ties. Then both players alternate playing initiative cards or passing, starting with whoever is currently losing, until both pass in succession. Team rules for the roll-off come before the cards.</p><p>${tie}</p>`
               : `<p>Roll off for the initiative. The winner decides who takes it. ${tie}</p>`;
-            b += `<div class="box"><h3>Who won the roll-off?</h3><div class="row">${sideBtns('rollwin', G.rollWin)}<button data-a="rolltie" class="${G.rollTie ? 'on' : ''}">Tie</button></div>${P.cards ? '<p class="hint">Only enter the final result after all initiative cards.</p>' : ''}</div>`;
+            b += `<div class="box"><h3>Who won the roll-off?</h3>${rollOffHtml()}<div class="row">${sideBtns('rollwin', G.rollWin)}<button data-a="rolltie" class="${G.rollTie ? 'on' : ''}">Tie</button></div>${P.cards ? '<p class="hint">Only tap the winner here after all initiative cards.</p>' : ''}</div>`;
           }
           if (!pve() && G.rollWin != null)
             b += `<div class="box"><h3>${esc(pname(G.rollWin))} decides: who takes the initiative?</h3>${sideBtns('setinit', G.init)}${P.cards && G.tp < 4 && !sc1 ? `<p class="hint">${esc(pname(1 - G.rollWin))} lost the roll-off and gains the ±${G.tp} card.</p>` : ''}</div>`;
@@ -2515,18 +2875,7 @@ function renderStep() {
         break;
       case 'gambit':
         h = 'Gambits';
-        b = `<p>Alternating, starting with <b>${esc(pname(ini))}</b>: use a STRATEGIC GAMBIT (usually Strategy Ploys) or pass. Ends when both pass in succession. Each gambit only once per TP.</p>`;
-        if (pve()) b += `<p>NPOs always pass.</p>` + reinfHtml();
-        if (G.tp === 1 && G.freeP && (G.freeP[0] || G.freeP[1]))
-          b += `<p class="hint"><b>Scouting ploy:</b> ${[0, 1]
-            .filter(x => G.freeP[x])
-            .map(x => esc(pname(x)))
-            .join(' and ')} can use one Strategy Ploy for 0CP in this Strategy phase. The tracker charges the first one used at 0CP.</p>`;
-        b +=
-          `<div class="box"><h3>Strategy Ploys</h3><p class="hint">Costs are shown on the ploy; each ploy once per TP. The effect lasts until the end of the TP unless stated otherwise.</p>${ployBtns(0, 'S')}${stratRules(0, 'g')}${pve() ? '' : ployBtns(1, 'S') + stratRules(1, 'g')}</div>` +
-          frGambit();
-        if (G.tp === 1 && P.prim)
-          b += `<div class="box"><h3>Select Primary Op (in secret)${ib('g|prim', 'Reveal Primary Op')}</h3><p class="hint">At the end, the Primary Op additionally scores half its VP (rounding up).</p>${[0, 1].map(s => primPick(s)).join('')}</div>`;
+        b = gambitHtml(pve() ? reinfHtml() : '');
         b += tacRevealHtml();
         break;
       case 'fire':
@@ -2572,13 +2921,18 @@ function renderStep() {
  <details class="box"><summary>Log (${G.log.length})</summary><ol class="log">${G.log.map(l => `<li>${esc(l)}</li>`).join('')}</ol></details>`;
 }
 
+const reinfDue = () => {
+  const G = g(),
+    dead = G.ops[1].filter(o => o.inc).length;
+  return !!MISSIONS[S.cfg.mission][3] && dead > 0 && dead >= Math.ceil(G.start[1] / 2);
+};
 function reinfHtml() {
   const C = S.cfg;
   if (!MISSIONS[C.mission][3]) return '';
   const G = g();
   const dead = G.ops[1].filter(o => o.inc).length;
   const half = dead >= Math.ceil(G.start[1] / 2) && dead > 0;
-  return `<div class="box"><h3>NPO reinforcements</h3><p>${half ? 'At least half of the NPOs are incapacitated: the NPOs call reinforcements (Strategic Gambit). Two random incapacitated NPOs (not Heavy) or one Heavy return.' : 'Not yet triggered: ' + dead + ' of ' + G.start[1] + ' NPOs incapacitated.'}</p>${half ? '<button data-a="reinf">Bring back at random</button>' : ''}</div>`;
+  return `<div class="box"><h3>NPO reinforcements</h3><p>${half ? 'At least half of the NPOs are incapacitated: the NPOs call reinforcements (Strategic Gambit). Two random incapacitated NPOs (not Heavy) or one Heavy return.' : 'Not yet triggered: ' + dead + ' of ' + G.start[1] + ' NPOs incapacitated.'}</p>${half && G.reinfTP !== G.tp ? '<button data-a="reinf">Bring back at random</button>' : ''}</div>`;
 }
 function primPick(s) {
   const G = g();
@@ -2647,7 +3001,7 @@ const PLOYX = {
       ],
       m: 'sf',
       r: 'ad',
-      dn: "Injured Angels of Death operatives roll without the Hit penalty: don't tick “Injured” for your own operative.",
+      dn: "Injured Angels of Death operatives roll without the Hit penalty. “Injured” is set accordingly for operatives of this game.",
     },
     'Adaptive Tactics': {
       k: 'Change the secondary Chapter Tactic until the end of the TP.',
@@ -2955,6 +3309,402 @@ const PLOYX = {
       dn: 'Another Sanctifier within 3" becomes the target instead.',
     },
   },
+};
+/* ui/gambit: Gambit step: whose turn it is, use a gambit or pass, until both pass in succession */
+/* G.gb = {t: side to act, p: passes in succession, end, w: ploy whose selection is still open} */
+const gbNpo = s => s === 1 && pve();
+function gbG() {
+  const G = g();
+  if (!G.gb) {
+    const first = G.init === 2 && G.mv && G.mv.order ? G.mv.order.find(x => x < 2) : G.init || 0;
+    G.gb = { t: first, p: 0, end: false, w: null };
+    gbAuto();
+  }
+  return G.gb;
+}
+/* the NPOs only have the gambits of their mission; otherwise they pass by themselves */
+function gbNpoHas() {
+  const G = g();
+  if (njo()) return !!(NMIS[G.nm].gam && G.tp >= 2 && G.mv.gamTP !== G.tp);
+  return reinfDue() && G.reinfTP !== G.tp;
+}
+function gbAuto() {
+  const b = g().gb;
+  if (b.end || !gbNpo(b.t) || gbNpoHas()) return;
+  b.p++;
+  b.t = 0;
+  if (b.p >= 2) b.end = true;
+}
+function gbUsed(s) {
+  const G = g();
+  if (G.step !== 'gambit') return;
+  const b = gbG();
+  b.p = 0;
+  b.end = false;
+  b.w = null;
+  b.t = 1 - s;
+  gbAuto();
+}
+function gbPass() {
+  const b = gbG();
+  log(pname(b.t) + ' passes (gambit)');
+  b.p++;
+  if (b.p >= 2) b.end = true;
+  else {
+    b.t = 1 - b.t;
+    gbAuto();
+  }
+}
+/* a gambit was taken back: that player is to act again */
+function gbBack(s) {
+  g().gb = { t: s, p: 0, end: false, w: null };
+}
+const primMissing = s => g().tp === 1 && !!PK().prim && !gbNpo(s) && !g().prim[s];
+/* reason why the step can't be left yet */
+function gbWhy() {
+  const b = gbG();
+  if (b.w) return 'First make the selection for ' + b.w.n + '.';
+  return b.end ? '' : 'Alternate using gambits until both players pass in succession.';
+}
+/* reason why a ploy can't be used right now, '' = possible */
+function ployWhy(s, x) {
+  const G = g();
+  if (x.t === 'S') {
+    if (G.step !== 'gambit') return 'Strategy Ploys are used in the Gambit step';
+    if (G.tp === 1 && (plx(s, x.n) || {}).no1) return 'Cannot be used in TP 1';
+    const b = gbG();
+    if (b.w) return 'First make the selection for ' + b.w.n;
+    if (b.end) return 'Both players have passed';
+    if (b.t !== s) return 'It is ' + pname(b.t) + "'s turn";
+  } else {
+    if (G.step !== 'fire') return 'Firefight Ploys are used in the Firefight phase';
+    const r = ployWhen(s, x);
+    if (r) return r;
+  }
+  return G.cp[s] < (freeP(s, x) ? 0 : +x.c) ? 'Not enough CP' : '';
+}
+/* When a Firefight Ploy can be used (official ploy texts): own = own activation or counteraction, opp = reaction to an enemy operative,
+   ca = when you would counteract. Not listed = both. */
+const PLOYT = {
+  'angel-of-death': { 'Adjust Doctrine': 'own', 'Transhuman Physiology': 'opp', 'Shock Assault': 'own', 'Wrath of Vengeance': 'cact' },
+  'plague-marines': { 'Virulent Poison': 'own', 'Curse of Rot': 'own' },
+  goremonger: { 'Unbridled Aggression': 'own', Gorethirst: 'ca', 'Lacerate Flesh': 'own' },
+  sanctifiers: { 'Ardent Eradication': 'own', 'Unwavering Devotion': 'opp' },
+};
+function ployWhen(s, x) {
+  const G = g(),
+    a = G.act,
+    w = (PLOYT[(S.cfg.p[s] || {}).team] || {})[x.n];
+  if (!w) return '';
+  const own = a && a.s === s;
+  if (w === 'ca') return !a && G.turn === s && !ready(s).length ? '' : 'When you would counteract';
+  if (w === 'cact') return own && a.ca ? '' : 'When your operative counteracts';
+  if (w === 'own') return own ? '' : 'During the activation of your own operative';
+  return a && !own ? '' : 'When an enemy operative attacks yours';
+}
+const spent = (s, x) => !!g().used[s][x.id] && x.id !== 'cr';
+function ployBtns(s, type, only) {
+  const G = g();
+  if (s == 1 && pve()) return '';
+  const list = S.cfg.p[s].ploys.filter(x => x.t === type);
+  const all = (type === 'F' ? [{ id: 'cr', n: 'Command Re-roll', c: 1, t: 'F' }] : []).concat(list).filter(x => !only || only(x));
+  if (!list.length && type === 'S')
+    return `<p class="hint">${esc(pname(s))}: no Strategy ploys entered (add them in the setup).</p>`;
+  return `<div style="margin:6px 0"><b style="color:${col(s)}">${esc(pname(s))}</b> <span class="sm mut">${G.cp[s]}CP</span><div class="acts" style="margin-top:4px">${all
+    .map(x => {
+      const cr = x.id === 'cr',
+        n = G.used[s][x.id] || 0,
+        why = ployWhy(s, x),
+        info = ib(cr ? 'cr' : 'p|' + s + '|' + x.n, x.n + ' reveal');
+      if (spent(s, x))
+        return `<span class="pw"><button data-a="unploy" data-s="${s}" data-id="${esc(x.id)}" class="done" title="Used. Tap to take it back.">${esc(x.n)}<i>✓</i></button>${info}</span>`;
+      return `<span class="pw"><button data-a="ploy" data-s="${s}" data-id="${esc(x.id)}" title="${esc(why || (cr ? 'Re-roll one attack or defence dice' : plk(s, x)))}" ${why ? 'disabled' : ''}>${esc(x.n)}<i>${freeP(s, x) ? '0CP' : +x.c + 'CP'}</i></button>${info}</span>${
+        cr && n ? `<button data-a="unploy" data-s="${s}" data-id="cr">Command Re-roll used ${n}×<i>take back 1</i></button>` : ''
+      }`;
+    })
+    .join('')}</div></div>`;
+}
+/* used ploys that still need or allow a selection, such as the doctrine of Combat Doctrine */
+function ployChoices(s, type) {
+  const G = g();
+  if (gbNpo(s)) return '';
+  return S.cfg.p[s].ploys
+    .filter(x => x.t === type && G.used[s][x.id])
+    .map(x => {
+      const X = plx(s, x.n) || {};
+      let h = '';
+      if (X.ch)
+        h += `<div class="wr">${X.ch
+          .filter(([v]) => !(x.n === 'Adaptive Tactics' && v === S.cfg.p[s].ct1))
+          .map(
+            ([v, d]) =>
+              `<button data-a="pch" data-s="${s}" data-n="${esc(x.n)}" data-v="${esc(v)}" class="${pch(s, x.n) === v ? 'on' : ''}" title="${esc(d)}">${esc(v)}</button>${ib('ch|' + s + '|' + x.n + '|' + v, v + ' reveal')}`,
+          )
+          .join('')}</div>`;
+      if (PLOYD[x.n]) h += `<div class="row">${PLOYD[x.n].map(([d, l]) => `<span class="sm">${l}</span>${rollBtn(d, x.n)}`).join(' ')}</div>`;
+      return h ? `<div class="box" style="border-color:${col(s)}"><p class="sm" style="margin:0 0 6px"><b>${esc(x.n)}</b>: ${X.ch ? 'select' : 'roll'}</p>${h}</div>` : '';
+    })
+    .join('');
+}
+const PLOYD = {
+  'Destructive Demise': [
+    ['D3', 'Tank empty'],
+    ['D3+1', 'half'],
+    ['D3+2', 'full'],
+  ],
+  'Lacerate Flesh': [['D3', 'If the tank cannot be decreased']],
+};
+/* the whole step; npoHtml = box with the gambits of the NPOs */
+function gambitHtml(npoHtml) {
+  const G = g(),
+    b = gbG(),
+    P = PK(),
+    t = b.t;
+  let h = `<p>Starting with the initiative, the players alternate: use <b>one</b> STRATEGIC GAMBIT or pass. The step ends when both pass in succession. Each gambit only once per TP.${pve() ? ' NPOs only use the gambits of their mission and otherwise pass.' : ''}</p>`;
+  if (G.tp === 1 && G.freeP && (G.freeP[0] || G.freeP[1]))
+    h += `<p class="hint"><b>Scouting ploy:</b> ${[0, 1]
+      .filter(x => G.freeP[x])
+      .map(x => esc(pname(x)))
+      .join(' and ')} can use one Strategy Ploy for 0CP in this Strategy phase.</p>`;
+  if (b.end) h += `<div class="box gbx" style="border-color:var(--ok)"><h3>Both passed: Gambit step complete</h3><p class="sm">Continue with the Firefight phase.</p></div>`;
+  else if (gbNpo(t))
+    h += `<div class="box gbx" style="border-color:${col(1)}"><h3 style="color:${col(1)}">${esc(pname(1))}: gambit</h3>${npoHtml || ''}<div class="row"><button data-a="gb-pass">Skip: NPOs pass</button></div></div>`;
+  else {
+    const pm = primMissing(t);
+    h += `<div class="box gbx" style="border-color:${col(t)}"><h3 style="color:${col(t)}">${esc(pname(t))}: use one gambit or pass</h3>${b.p ? `<p class="sm">${esc(pname(1 - t))} has passed. If ${esc(pname(t))} passes too, the step ends.</p>` : ''}`;
+    if (b.w) h += `<p class="sm">Make the selection for <b>${esc(b.w.n)}</b> below, then it is ${esc(pname(1 - t))}'s turn.</p>`;
+    else
+      h += `${pm ? `<p class="sm"><b>Primary Op</b>${ib('g|prim', 'Explain Primary Op')}: required gambit in the first TP, selected in secret.</p>${primPick(t)}` : ''}${ployBtns(t, 'S')}${frGambit(t)}<div class="row" style="margin-top:8px"><button class="pri" data-a="gb-pass" ${pm ? 'disabled' : ''}>Pass</button><button data-a="gb-other" title="A gambit the tracker doesn't list, for example from a Tac Op, equipment or a team rule">Other gambit used</button></div>${pm ? '<p class="hint">Pass is possible once the Primary Op is selected.</p>' : ''}`;
+    h += '</div>';
+  }
+  h += [0, 1].map(s => ployChoices(s, 'S') + frDw(s)).join('');
+  const used = [0, 1].filter(s => !gbNpo(s) && S.cfg.p[s].ploys.some(x => x.t === 'S' && G.used[s][x.id]));
+  if (used.length)
+    h += `<div class="box"><h3>Used this Turning Point</h3>${used
+      .map(
+        s =>
+          `<div class="row" style="margin:4px 0"><b class="sm" style="color:${col(s)}">${esc(pname(s))}</b>${S.cfg.p[s].ploys
+            .filter(x => x.t === 'S' && G.used[s][x.id])
+            .map(
+              x =>
+                `<span class="chip on">${esc(x.n)}${pch(s, x.n) ? ': ' + esc(pch(s, x.n)) : ''}${ib('p|' + s + '|' + x.n, x.n + ' reveal')}<button class="chx" data-a="unploy" data-s="${s}" data-id="${esc(x.id)}" aria-label="Take back ${esc(x.n)}">✕</button></span>`,
+            )
+            .join('')}</div>`,
+      )
+      .join('')}</div>`;
+  if (G.tp === 1 && P.prim) {
+    const l = [0, 1].filter(s => !gbNpo(s) && G.prim[s]);
+    if (l.length) h += `<div class="box"><h3>Primary Op selected (in secret)</h3>${l.map(s => primPick(s)).join('')}</div>`;
+  }
+  return h;
+}
+/* ---------- Firefight Ploys during an activation: own ploys, and separately the reactions of the other side ---------- */
+function ffPloys() {
+  const G = g(),
+    a = G.act,
+    own = a.ctrl != null ? a.ctrl : a.s;
+  const fits = s => x => spent(s, x) || !ployWhen(s, x);
+  let h = '';
+  if (own < 2 && !gbNpo(own))
+    h += `<div class="box"><h3>Firefight Ploys</h3>${ployBtns(own, 'F', fits(own))}${ployChoices(own, 'F')}</div>`;
+  [0, 1]
+    .filter(s => s !== own && !gbNpo(s))
+    .forEach(s => {
+      h += `<div class="box react" style="--c:${col(s)}"><h3>↩ Reaction of ${esc(pname(s))}</h3><p class="hint">Only in response to what ${esc(pname(a.s))} ${pname(a.s) === 'NPOs' ? 'do' : 'does'} now, for example when your operative is shot at, fought or incapacitated.</p>${ployBtns(s, 'F', fits(s))}${ployChoices(s, 'F')}</div>`;
+    });
+  return h;
+}
+/* ui/datacards: Order symbols and the large operative cards of the Firefight phase (health bar, wounds, Activate) */
+const ORDN = { E: 'Engage', C: 'Conceal' };
+/* own drawings: orange crosshair = Engage, blue shield = Conceal */
+const ordSym = v =>
+  v === 'E'
+    ? `<svg class="osym oE" viewBox="0 0 24 24" role="img" aria-label="Engage"><title>Engage</title><circle cx="12" cy="12" r="6.5"/><path d="M12 1.5v6M12 16.5v6M1.5 12h6M16.5 12h6"/></svg>`
+    : `<svg class="osym oC" viewBox="0 0 24 24" role="img" aria-label="Conceal"><title>Conceal</title><path d="M12 2l8.5 3v6.5c0 5-3.5 8.5-8.5 10.5-5-2-8.5-5.5-8.5-10.5V5z"/><path d="M7.5 12h9"/></svg>`;
+const isInj = o => !o.inc && o.w < o.mw / 2;
+/* an injured operative moves 2" less unless a rule ignores that */
+const moveIgnored = (s, o) =>
+  !!(o.nem && ((o.nem.tr || []).includes('tenacious') || o.nem.alg === 'TYRANID')) || noFear(s);
+const noFear = s =>
+  isT(s, 'angel-of-death') && S.cfg.p[s].ploys.some(x => x.n === 'And They Shall Know No Fear' && g().used[s][x.id]);
+const hpBar = o =>
+  `<div class="hp${isInj(o) ? ' inj' : ''}" role="img" aria-label="${o.w} of ${o.mw} wounds"><i style="width:${Math.max(0, (o.w / o.mw) * 100)}%"></i><b>${o.w}/${o.mw}</b></div>`;
+/* operatives already shown as a card in this step; the overview below leaves them out */
+let FC_SHOWN = new Set();
+function opState(o) {
+  return o.inc ? 'incapacitated' : o.esc ? 'escaped' : o.res ? 'in reserve' : o.st === 'X' ? 'expended' : 'ready';
+}
+/* btn = html of the main button (Activate ..), '' for none */
+function ffCard(s, o, btn, note) {
+  const t = tplOf(s, o),
+    inj = isInj(o),
+    d = `data-s="${s}" data-id="${o.id}"`;
+  if (btn != null) FC_SHOWN.add(o.id);
+  const mv = t && t.mv ? (inj && !moveIgnored(s, o) ? `<b class="bad">${Math.max(0, t.mv - 2)}"</b>` : t.mv + '"') : '';
+  const st = [
+    o.nem ? 'Control ' + o.nem.ctl : 'APL ' + (o.beh || o.dc ? o.apl : frApl({ s, acts: [] }, o)),
+    mv ? 'Move ' + mv : '',
+    t && t.sv ? 'Save ' + t.sv + '+' : '',
+    o.beh ? esc(behOf(o.beh).n) : '',
+  ].filter(Boolean);
+  const tk = ['poison', 'blaze', 'bleed'].filter(k => o.tok && o.tok[k]).map(k => `<span class="wtag">${TOKN[k]}</span>`);
+  if (o.gore != null && frOn()) tk.push(`<span class="chip">Gore Tank ${['empty', 'half', 'full'][o.gore]}</span>`);
+  if (inj) tk.unshift('<span class="wtag">injured</span>');
+  return `<div class="fc ${o.inc ? 'dead' : o.st === 'X' ? 'x' : ''}" style="--c:${col(s)}"><div class="fch">${o.inc ? '' : ordSym(o.order)}<b>${esc(o.name)}</b><span class="sm mut">${opState(o)}</span></div>${hpBar(o)}<div class="fcs sm">${st.map(x => `<span>${x}</span>`).join('')}${tk.join('')}</div>${note ? `<p class="hint">${note}</p>` : ''}<div class="fca"><button data-a="w" ${d} data-d="-1" aria-label="1 damage to ${esc(o.name)}">−1</button><button data-a="w" ${d} data-d="1" aria-label="${esc(o.name)} regains 1 wound">+1</button>${t ? `<button data-a="info" data-k="xdc|${s}|${esc(o.id)}">📇 Datacard</button>` : ''}${btn || ''}</div></div>`;
+}
+const actBtn = (s, o, a, lab, x) => `<button class="pri" data-a="${a}" data-s="${s}" data-id="${o.id}" ${x || ''}>${lab}</button>`;
+/* all operatives that are not shown above, wounds can be changed here at any time */
+function hpQuick() {
+  const G = g();
+  const sides = (G.ops[2] && G.ops[2].length ? [0, 1, 2] : [0, 1]).map(s => [s, G.ops[s].filter(o => !FC_SHOWN.has(o.id))]);
+  if (!sides.some(x => x[1].length)) return '';
+  return `<div class="box"><h3>${FC_SHOWN.size ? 'Other operatives' : 'Operatives'}</h3><div class="opgrid">${sides
+    .map(
+      ([s, l]) =>
+        `<div><p class="sm" style="color:${col(s)};font-weight:600;margin:0 0 4px">${esc(pname(s))}</p>${
+          l
+            .slice()
+            .sort((a, b) => !!a.inc - !!b.inc)
+            .map(o => ffCard(s, o))
+            .join('') || '<p class="hint">none</p>'
+        }</div>`,
+    )
+    .join('')}</div></div>`;
+}
+/* ---------- condensed status line, visible as soon as the score cards are scrolled out of view ---------- */
+function renderBan() {
+  const G = g(),
+    el = $('ban');
+  if (!el) return;
+  const on = !!G && S.view === 'game' && !tutS().on;
+  el.dataset.on = on ? 1 : '';
+  if (on) {
+    const P = s =>
+      `<span class="bp" style="--c:${col(s)}"><b>${esc(pname(s))}</b><span>${s === 1 && pve() ? alive(1).length + ' left' : G.cp[s] + 'CP'}</span>${pve() && !nem() ? '' : `<span>${total(s)}VP</span>`}</span>`;
+    el.innerHTML = P(0) + `<span class="bt">${G.step.startsWith('pre') ? 'Setup' : G.over ? 'End' : 'TP ' + G.tp}</span>` + P(1);
+  }
+  banShow();
+}
+function banShow() {
+  const el = $('ban'),
+    sc = $('score');
+  if (!el) return;
+  const top = getComputedStyle($('top')).position === 'sticky' ? $('top').offsetHeight : 0,
+    show = !!el.dataset.on && sc.getBoundingClientRect().bottom < top + 8;
+  el.style.top = top + 'px';
+  el.hidden = !show;
+  document.body.classList.toggle('ban-on', show);
+}
+addEventListener('scroll', banShow, { passive: true });
+addEventListener('resize', banShow);
+/* rules/action-limits: Which actions, orders and weapons are possible right now, with the reason if not */
+/* Core rules: actions that exclude each other within one activation (first action -> actions that are then impossible, both ways) */
+const EXCL = {
+  rep: ['fb', 'chg'],
+  dash: ['chg'],
+  fb: ['rep', 'chg'],
+  chg: ['rep', 'dash', 'fb'],
+  pick: ['place'],
+};
+const ACTN = { rep: 'Reposition', dash: 'Dash', fb: 'Fall Back', chg: 'Charge', sht: 'Shoot', fgt: 'Fight', pick: 'Pick Up Marker' };
+/* Dash and Spray contains a free Dash and a free Shoot */
+const didAct = (a, k) => a.acts.some(x => x[0] === k || (x[0] === 'ua:das' && (k === 'dash' || k === 'sht')));
+const heavyOf = str => {
+  const m = /Heavy(?: \((Dash|Reposition) only\))?(?=,|$)/.exec(str || '');
+  return m ? (m[1] === 'Dash' ? 'dash' : m[1] ? 'rep' : 'none') : '';
+};
+/* weapon x = [name, type, atk, hit, dmg, crit, rules] */
+function wpWhy(a, o, x) {
+  if (!a || x[1] !== 'R') return '';
+  if (o.order === 'C' && !/\bSilent\b/.test(x[6] || '')) return 'Conceal order: only Silent weapons';
+  const hv = heavyOf(x[6]);
+  if (hv && !a.ca) {
+    const m = ['rep', 'dash', 'fb', 'chg'].find(k => k !== hv && didAct(a, k));
+    if (m) return 'Heavy: not after ' + ACTN[m];
+  }
+  return '';
+}
+function shootWhy(a, o) {
+  const t = tplOf(a.s, o),
+    L = t && t.wp ? t.wp.filter(x => x[1] === 'R') : null;
+  if (!L) return o.order === 'C' ? 'Conceal order' : '';
+  if (o.order !== 'C' && ['frag', 'krak'].some(k => (g().eq[a.s] || {})[k] > 0)) return '';
+  if (!L.length) return 'no ranged weapon';
+  const w = L.map(x => wpWhy(a, o, x));
+  return w.every(Boolean) ? w[0] : '';
+}
+/* reason why action k (cost c) is impossible, '' = possible. twice = a rule allows it a second time */
+function actWhy(a, o, k, c, apl, twice) {
+  if (didAct(a, k) && !twice) return 'already performed';
+  if (a.ca && k === 'guard') return 'not when counteracting';
+  if (a.gth && !/^(chg|sht|fgt)$/.test(k)) return 'Gorethirst: only Charge, Shoot or Fight';
+  if (k === 'chg' && o.order === 'C') return 'Conceal order';
+  if (!a.ca) {
+    const p = Object.keys(EXCL).find(x => didAct(a, x) && EXCL[x].includes(k));
+    if (p) return 'not after ' + ACTN[p];
+    if (a.hv && /^(rep|dash|fb|chg)$/.test(k) && k !== a.hv) return 'not after shooting a Heavy weapon';
+  }
+  if (k === 'sht') {
+    const w = shootWhy(a, o);
+    if (w) return w;
+  }
+  if (a.ca && c > 1) return 'only a 1AP action';
+  if (actAP() + c > apl) return 'not enough AP';
+  return '';
+}
+/* actions of a counteraction; Wrath of Vengeance allows a second, different one */
+const caAP = a => (a.wr ? 2 : 1);
+/* the order is chosen before the first action */
+const orderLocked = a => a.acts.length > 0;
+function orderHtml(a, o, noC) {
+  const lk = orderLocked(a);
+  const b = (v, n, dis) =>
+    `<button data-a="order" data-v="${v}" class="${o.order === v ? 'on' : ''}" ${dis || (lk && o.order !== v) ? 'disabled' : ''}>${ordSym(v)} ${n}</button>`;
+  return `<p class="sm" style="margin:8px 0 4px">1. Select order (applies until the next activation)</p><div class="seg">${b('E', 'Engage')}${b('C', 'Conceal', noC)}</div><p class="hint">${
+    noC
+      ? 'Towering Size: no Conceal order.'
+      : lk
+        ? 'The order is fixed once an action has been performed.'
+        : o.order === 'E'
+          ? 'Engage: all actions allowed, can counteract.'
+          : 'Conceal: no Shoot (except Silent weapons), no Charge, no counteract. Not a valid target while in cover.'
+  }</p>`;
+}
+/* the action buttons of an activation. costOf(k, c) and twiceOf(k) carry team rules */
+function actsHtml(a, o, apl, costOf, twiceOf, extra) {
+  const gone = [];
+  const h = actList()
+    .map(([k, n, c0]) => {
+      const c = costOf(k, c0),
+        did = a.acts.some(x => x[0] === k),
+        why = (extra && extra(k)) || actWhy(a, o, k, c, apl, twiceOf(k));
+      if (why && !did) gone.push([n, why]);
+      return did && why
+        ? `<button data-a="undoact" data-k="${k}" class="done" title="Performed. Tap to take it back.">${esc(n)}<i>✓</i></button>`
+        : `<button data-a="do" data-k="${k}" data-c="${c}" title="${esc(why)}" ${why ? 'disabled' : ''}>${esc(n)}<i>${c}AP</i></button>`;
+    })
+    .join('');
+  const by = {};
+  gone.forEach(([n, w]) => (by[w] = (by[w] || []).concat(n)));
+  const l = Object.entries(by).filter(([w]) => w !== 'not enough AP');
+  return `<div class="acts">${h}<button data-a="do" data-k="free" data-c="0">Free action<i>0AP</i></button></div>${
+    l.length ? `<p class="hint">Not possible now: ${l.map(([w, n]) => `${esc(n.join(', '))} (${esc(w)})`).join(' · ')}.</p>` : ''
+  }`;
+}
+const doneHtml = a =>
+  a.acts.length
+    ? `<div class="row sm" style="margin:6px 0"><span>Performed:</span>${a.acts
+        .map(
+          (x, i) =>
+            `<span class="chip">${esc(x[2])}${undoable(x) ? ` <button class="chx" data-a="undoact" data-i="${i}" aria-label="Take back ${esc(x[2])}">✕</button>` : ''}</span>`,
+        )
+        .join('')}</div>`
+    : '';
+const cancelBtn = a => (canUnact() ? `<button data-a="unact">${a.ca ? 'Cancel counteraction' : 'Cancel activation'}</button>` : '');
+/* Gorethirst: this player may counteract with one operative with a Conceal order */
+const gorethirst = s => {
+  const G = g();
+  return !!(G.gth && G.gth.s === s && G.gth.tp === G.tp);
 };
 /* rules/rule-info: Texts of the info pop-ups (own summaries) */
 /* ================= RULE INFO (eigene Zusammenfassungen) ================= */
@@ -3721,11 +4471,27 @@ function frBlazeHtml(a, o) {
   return `<div class="row" style="margin:0 0 8px"><span class="sm">Remove Blaze token:</span><button data-a="f:blz6" style="min-height:34px;padding:2px 10px">D6, on a 3+</button><button data-a="f:blzapl" style="min-height:34px;padding:2px 10px">−1 APL until the end of the activation</button></div>`;
 }
 /* strategy phase */
-function frGambit() {
+/* Doctrine Warfare: CP back for Combat Doctrine. Selectable while Combat Doctrine is in use, tapping again takes it back */
+function frDw(s) {
+  const G = g();
+  if (!isT(s, 'angel-of-death') || !abOn()) return '';
+  const cdp = (S.cfg.p[s].ploys || []).find(x => x.n === 'Combat Doctrine');
+  if (!cdp || !G.used[s][cdp.id]) return '';
+  const u = G.dwU && G.dwU.s === s ? G.dwU.v : null,
+    dw = (G.dw && G.dw[s]) || {},
+    ch = pch(s, 'Combat Doctrine'),
+    sg = alive(s).filter(o => /^(asg|isg)$/.test(o.tpl)),
+    l = u ? [u] : [...new Set(sg.flatMap(o => (o.tpl === 'asg' ? ['Assault', 'Tactical'] : ['Devastator', 'Tactical'])))].filter(x => !dw[x] && x === ch);
+  return l.length
+    ? `<div class="box" style="border-color:${col(s)}"><p class="sm" style="margin:0 0 6px"><b>Doctrine Warfare:</b> Combat Doctrine with this doctrine costs 0CP (once per battle each, Sergeant in the killzone)</p><div class="wr">${l.map(x => `<button data-a="f:dw" data-s="${s}" data-v="${x}" class="${u ? 'on' : ''}">${x}: 1CP refunded</button>`).join('')}</div></div>`
+    : '';
+}
+/* gambits and Chapter Tactics of one player in the Gambit step */
+function frGambit(only) {
   const G = g();
   let h = '';
   if (frOn())
-    [0, 1].forEach(s => {
+    [only].forEach(s => {
       if (!isT(s, 'sanctifiers')) return;
       const al = alive(s),
         conf = al.find(o => o.tpl === 'conf'),
@@ -3733,36 +4499,8 @@ function frGambit() {
       const opts = conf ? [conf] : al;
       h += `<div class="box"><h3 style="color:${col(s)}">${esc(pname(s))}: Ministorum Sermon</h3><p class="sm">STRATEGIC GAMBIT: select one friendly operative to be the ORATOR. If the Confessor hasn't been incapacitated, you must select it. Lasts until you use this gambit again.</p><div class="acts">${opts.map(o => `<button data-a="f:ora" data-s="${s}" data-id="${o.id}" class="${r && r.id == o.id ? 'done' : ''}">${esc(o.name)}</button>`).join('')}</div><p class="hint">${r ? 'ORATOR: ' + esc(r.name) : 'No ORATOR selected yet.'}</p></div>`;
     });
-  [0, 1].forEach(s => {
-    if (!isT(s, 'angel-of-death')) return;
-    const p = S.cfg.p[s];
-    const cdp = (p.ploys || []).find(x => x.n === 'Combat Doctrine');
-    const cdu = cdp && G.used[s][cdp.id];
-    const sg = abOn() ? alive(s).filter(o => /^(asg|isg)$/.test(o.tpl)) : [];
-    const dw = (G.dw && G.dw[s]) || {};
-    const dwo = [...new Set(sg.flatMap(o => (o.tpl === 'asg' ? ['Assault', 'Tactical'] : ['Devastator', 'Tactical'])))].filter(x => !dw[x]);
-    const dwh =
-      cdu && dwo.length
-        ? `<p class="sm"><b>Doctrine Warfare:</b> Combat Doctrine with this doctrine costs 0CP (once per battle each, Sergeant in the killzone)</p><div class="acts">${dwo.map(x => `<button data-a="f:dw" data-s="${s}" data-v="${x}">${x}: 1CP refunded</button>`).join('')}</div>`
-        : '';
-    if (!frOn() || !p.ct1) {
-      if (dwh) h += `<div class="box"><h3 style="color:${col(s)}">${esc(pname(s))}: Doctrine Warfare</h3>${dwh}</div>`;
-      return;
-    }
-    const pl = (p.ploys || []).find(x => x.n === 'Adaptive Tactics');
-    const used = pl && G.used[s][pl.id];
-    const cur = ctAct(s);
-    h += `<div class="box"><h3 style="color:${col(s)}">${esc(pname(s))}: Chapter Tactics</h3>${ctDet(cur)}<p class="sm">Primary <b>${esc(p.ct1)}</b>, secondary <b>${esc(cur[1] || '–')}</b>${cur[1] !== p.ct2 ? ' (Adaptive Tactics, until the end of the turning point)' : ''}.</p>${
-      used
-        ? `<p class="sm">Adaptive Tactics: new secondary Chapter Tactic until the end of the turning point</p><div class="acts">${Object.keys(
-            CTX,
-          )
-            .filter(k => k !== p.ct1)
-            .map(k => `<button data-a="f:adapt" data-s="${s}" data-v="${esc(k)}" class="${cur[1] === k ? 'done' : ''}">${esc(k)}</button>`)
-            .join('')}</div>`
-        : '<p class="hint">The Adaptive Tactics strategy ploy changes the secondary until the end of the turning point.</p>'
-    }${dwh}</div>`;
-  });
+  if (frOn() && isT(only, 'angel-of-death') && S.cfg.p[only].ct1)
+    h += `<p class="sm">Chapter Tactics: <b>${esc(ctAct(only).join(', '))}</b>${ib('cts|' + only, 'Explain Chapter Tactics')}</p>`;
   return h;
 }
 /* dice section */
@@ -3897,7 +4635,7 @@ function abActHtml(a, o) {
     G = g();
   const U = UACT[o.tpl] || [],
     ap = actAP(),
-    apl = a.ca ? 1 : frApl(a, o);
+    apl = a.ca ? caAP(a) : frApl(a, o);
   if (U.length)
     h += `<div class="box" style="margin-bottom:8px"><h3>Unique actions</h3><div class="acts">${U.map(([k, n]) => {
       const w = uaWhy(a, o, k) || (ap + 1 > apl ? 'Not enough AP' : '');
@@ -3913,7 +4651,7 @@ function abActHtml(a, o) {
               .join('') || '<span class="hint">No suitable target.</span>'
           }</div>`
         : ''
-    }${a.fla ? `<p class="sm">Flail: ${a.fla.map((r, i) => `${i + 1}. D3 = ${r} → ${r + 2} damage${r === 3 ? ' + Poison (enemy)' : ''}`).join(' · ')}</p><div class="row"><button data-a="f:fla" style="min-height:34px;padding:2px 10px">Roll for the next operative</button></div><p class="hint">Subtract the damage from the operatives under “Enter wounds”.</p>` : ''}${a.uaM ? `<p class="sm"><b>${esc(a.uaM)}</b></p>` : ''}<ul class="sm rl">${U.map(([k, n]) => `<li><b>${esc(n)}:</b> ${esc(UTX[k])}</li>`).join('')}</ul></div>`;
+    }${a.fla ? `<p class="sm">Flail: ${a.fla.map((r, i) => `${i + 1}. D3 = ${r} → ${r + 2} damage${r === 3 ? ' + Poison (enemy)' : ''}`).join(' · ') || 'roll once per operative'}</p><p class="hint">Subtract the damage on the cards of the operatives.</p>` : ''}${a.uaM ? `<p class="sm"><b>${esc(a.uaM)}</b></p>` : ''}<ul class="sm rl">${U.map(([k, n]) => `<li><b>${esc(n)}:</b> ${esc(UTX[k])}</li>`).join('')}</ul></div>`;
   const B = [];
   if (o.tpl === 'cap' && !a.ca) {
     const used = G.hlTP && G.hlTP[s] === G.tp;
@@ -4101,23 +4839,32 @@ function onFrClick(k, t) {
     case 'ora': {
       push();
       G.orator = G.orator || {};
+      if (G.orator[s] == t.dataset.id && G.oraTP === G.tp) {
+        G.orator[s] = null;
+        gbBack(s);
+        log(pname(s) + ': ORATOR selection taken back');
+        return true;
+      }
       G.orator[s] = t.dataset.id;
       const o = fo(s, t.dataset.id);
       log(pname(s) + ': ORATOR is ' + (o ? o.name : ''));
-      return true;
-    }
-    case 'adapt': {
-      push();
-      G.ctTmp = G.ctTmp || {};
-      G.ctTmp[s] = { tp: G.tp, v: t.dataset.v };
-      log(pname(s) + ': Adaptive Tactics → ' + t.dataset.v);
+      G.oraTP = G.tp;
+      gbUsed(s);
       return true;
     }
     case 'dw': {
       push();
       G.dw = G.dw || {};
       G.dw[s] = G.dw[s] || {};
+      if (G.dwU && G.dwU.s === s) {
+        delete G.dw[s][G.dwU.v];
+        G.dwU = null;
+        G.cp[s] = Math.max(0, G.cp[s] - 1);
+        log(pname(s) + ': Doctrine Warfare taken back');
+        return true;
+      }
       G.dw[s][t.dataset.v] = 1;
+      G.dwU = { s, v: t.dataset.v };
       G.cp[s]++;
       log(pname(s) + ': Doctrine Warfare (' + t.dataset.v + '), 1CP refunded');
       return true;
@@ -4159,18 +4906,13 @@ function onFrClick(k, t) {
       o.gore--;
       a.sgv = (a.sgv || []).concat(kk);
       let m = SGV.find(x => x[0] === kk)[1];
-      if (kk === 'rej') {
-        const r = Math.ceil(d6() / 2) + 1,
-          w0 = o.w;
-        o.w = Math.min(o.mw, o.w + r);
-        m += ': D3+1 = ' + r + ', ' + (o.w - w0) + ' wounds regained';
-      } else if (kk === 'man') {
+      if (kk === 'rej') d3Add(a, { k: 'rej', lab: 'Rejuvenate: regain D3+1 lost wounds' }); else if (kk === 'man') {
         o.mania = 1;
         m += ': +1 APL';
       } else if (kk === 'fur') {
         a.fury = 1;
         m += ': second Fight action free';
-      } else if (kk === 'rak') m += ': D3 = ' + Math.ceil(d6() / 2) + ' damage to one enemy operative within control range';
+      } else if (kk === 'rak') d3Add(a, { k: 'rak', lab: 'Rake: D3 damage to one enemy operative' });
       else if (kk === 'sur') m += ': +1" Move';
       else if (kk === 'rag') {
         a.rage = 1;
@@ -4217,7 +4959,8 @@ function onFrClick(k, t) {
         o.optics = 1;
         a.uaM = 'Optics active until its next activation';
       } else if (kk === 'fla') {
-        a.fla = [Math.ceil(d6() / 2)];
+        a.fla = [];
+        d3Add(a, { k: 'fla', lab: 'Flail: D3+2 damage for each operative' });
       } else if (kk === 'gfu') {
         o.gore--;
         o.gf = 1;
@@ -4229,13 +4972,6 @@ function onFrClick(k, t) {
         a.uaM = 'Free Dash and free Shoot (dual autopistols, focused)';
         diceFromAct('sht');
       } else a.uaPick = kk;
-      return true;
-    }
-    case 'fla': {
-      const a = G.act;
-      if (!a || !a.fla) return false;
-      push();
-      a.fla.push(Math.ceil(d6() / 2));
       return true;
     }
     case 'tg': {
@@ -4277,11 +5013,8 @@ function onFrClick(k, t) {
         x.incv = 1;
         m = x.name + ': +1 APL until the end of its next activation';
       } else if (kk === 'med') {
-        const r1 = Math.ceil(d6() / 2),
-          r2 = Math.ceil(d6() / 2),
-          w0 = x.w;
-        x.w = Math.min(x.mw, x.w + r1 + r2);
-        m = `2D3 = ${r1 + r2}: ${x.name} regains ${x.w - w0} lost wounds`;
+        d3Add(a, { k: 'med', n: 2, s: G.ops[0].includes(x) ? 0 : 1, id: x.id, lab: 'Medikit: ' + x.name + ' regains 2D3 lost wounds' });
+        m = 'Medikit on ' + x.name;
       }
       a.uaM = m;
       log(m);
@@ -4439,6 +5172,13 @@ function ployInfo(s, n) {
       h += `<p class="ih">${n === 'Combat Doctrine' ? 'Doctrines' : n === 'Adaptive Tactics' ? 'Chapter Tactics' : 'Selection'}</p><dl class="idl">${X.ch.map(([v, d]) => `<dt>${esc(v)}</dt><dd>${esc(chText(n, v, d))}</dd>`).join('')}</dl>`;
     if (X.x && !(n === 'Adaptive Tactics')) h += `<p class="hint">${esc(X.x)}</p>`;
     if (X.dn) h += `<p><b>When rolling:</b> ${esc(X.dn)}</p>`;
+    if (X.dnc) {
+      const c = pch(s, n);
+      h += `<p class="ih">When rolling</p><dl class="idl">${Object.entries(X.dnc)
+        .filter(([v]) => !c || v === c)
+        .map(([v, l]) => `<dt>${esc(v)}</dt><dd>${esc(l[1])}</dd>`)
+        .join('')}</dl>`;
+    }
     h += `<p class="hint">${tp === 'F' ? 'Use once per Turning Point.' : 'Duration: ' + esc(X.du || 'until the end of the Turning Point.')}${X.no1 ? ' Cannot be used in the first Turning Point.' : ''}</p>`;
   } else
     h += `<p>${esc(x.d || (td && (td.ploys.find(y => y[0] === n) || [])[2]) || "No detailed rules are stored for this team. You'll find the text on your ploy card.")}</p>`;
@@ -4686,6 +5426,7 @@ function infoContent(k) {
   }
   const r = String(k).split('|');
   const ty = r[0];
+  if (ty === 'rr') return rrInfo(r[1], +r[2]);
   if (ty === 'nm' || ty === 'nd' || ty === 'nr') return nInfo(r);
   if (ty === 'eq') return eqInfo(r[1]);
   if (ty === 'fe') return feInfo(r[1], r.slice(2).join('|'));
@@ -7180,10 +7921,7 @@ function nStartGame() {
     if (s === 1 && ML(C.mode) === 'njo') return o;
     Object.keys(q).forEach(k => {
       if (q[k]) {
-        const e = EQUIP.find(x => x[0] == k);
-        let n = e && e[2] ? e[2] : /Grenades/.test(k) ? 2 : 0;
-        if ((k == 'smoke' && q.stun) || (k == 'stun' && q.smoke) || (k == 'frag' && q.krak) || (k == 'krak' && q.frag)) n = 1;
-        o[k] = n;
+        o[k] = eqUses(k, q);
       }
     });
     return o;
@@ -7270,7 +8008,7 @@ function nStartGame() {
     const r = nRoles(id);
     S.g.setupWin = r[0] === 'Advancing' ? 0 : 1;
   }
-  S.hist = [];
+  histClear();
   S.view = 'game';
   log('Game started: ' + M.pk + ' ' + M.nr + ' ' + M.n + ' · ' + tname(0) + ' vs ' + tname(1));
 }
@@ -7537,7 +8275,7 @@ function nDeckHtml(w) {
   const npoList = () => {
     const L = G.ops[1].filter(o => !gone(o) && !o.nem && o.st === 'R');
     return L.length
-      ? nThreatBox() + `<div class="olist">${L.map(o => nOpBtn(1, o, 'act')).join('')}</div>`
+      ? nThreatBox() + `<div class="fcg">${L.map(o => nOpBtn(1, o, 'act')).join('')}</div>`
       : `<p class="hint">No ready NPO.</p><div class="row">${skip()}</div>`;
   };
   switch (c.ty) {
@@ -7560,7 +8298,7 @@ function nDeckHtml(w) {
         h += `<p class="hint">${c.ty === 'arc' ? (G.mv.betr ? 'The Archivist is incapacitated.' : 'The Archivist is still your operative.') : 'There is no NEMESIS NPO.'}</p><div class="row">${skip()}</div>`;
       else if ((o.na || 0) >= 2)
         h += `<p class="hint">${esc(o.name)} has already activated twice this TP.${c.ap ? ' 1 point was added to the pool for this.' : ''}</p><div class="row">${skip()}</div>`;
-      else h += `<div class="olist">${nOpBtn(1, o, 'n:nact', c.v)}</div>`;
+      else h += `<div class="fcg">${nOpBtn(1, o, 'n:nact', c.v)}</div>`;
       break;
     }
     case 'bw': {
@@ -7568,7 +8306,7 @@ function nDeckHtml(w) {
       const R = L.filter(o => o.st === 'R');
       const use = R.length ? R : L;
       h += use.length
-        ? `<div class="olist">${use.map(o => nOpBtn(2, o, 'act')).join('')}</div>${nMTP()}`
+        ? `<div class="fcg">${use.map(o => nOpBtn(2, o, 'act')).join('')}</div>${nMTP()}`
         : `<p class="hint">No Borewyrm in the killzone.</p><div class="row">${skip()}</div>`;
       break;
     }
@@ -7578,7 +8316,7 @@ function nDeckHtml(w) {
         ? `<p class="hint">The Ambull is not in the killzone.</p><div class="row">${skip()}</div>`
         : (o.na || 0) >= 2
           ? `<p class="hint">The Ambull has already activated twice this TP.</p><div class="row">${skip()}</div>`
-          : `<div class="olist">${nOpBtn(2, o, 'n:nact', c.v)}</div>${nMTP()}`;
+          : `<div class="fcg">${nOpBtn(2, o, 'n:nact', c.v)}</div>${nMTP()}`;
       break;
     }
     case 'rad':
@@ -7611,8 +8349,8 @@ function nThreatBox() {
   return `<div class="box"><h3>Which NPO?${ib('nr|threat', 'Explain the threat principle')}</h3><ol class="flow"><li>One that can shoot or fight according to its behaviour and is the most threatening doing so (more likely to incapacitate one of your operatives or prevent your victory)</li><li>One that is not in cover from a player operative</li><li>One that is closer to a player operative</li></ol><p class="hint">If in doubt, the option that is worst for you, otherwise random.</p></div>`;
 }
 function nOpBtn(s, o, a, apl) {
-  const nm = o.nem ? ` · Nemesis ${(o.na || 0) + 1}/2` : '';
-  return `<button style="--c:${col(s)}" data-a="${a}" data-s="${s}" data-id="${o.id}"${apl ? ` data-v="${apl}"` : ''}><span>${esc(o.name)}</span><span class="sm mut">${o.w}/${o.mw} W${o.nem ? ' · Control ' + o.nem.ctl : ' · APL ' + o.apl}${o.beh ? ' · ' + behOf(o.beh).n : ''}${nm}${apl ? ' · APL ' + apl : ''}${o.st === 'X' && !o.nem ? ' · expended' : ''}</span></button>`;
+  const n = [o.nem ? `Nemesis activation ${(o.na || 0) + 1} of 2` : '', apl ? 'APL ' + apl + ' during this activation' : ''].filter(Boolean).join(' · ');
+  return ffCard(s, o, actBtn(s, o, a, 'Activate', apl ? `data-v="${apl}"` : ''), n);
 }
 /* ---------- Verstärkung ---------- */
 function nReinHtml(inCard) {
@@ -7658,16 +8396,16 @@ function nfireHtml() {
     h +=
       `<p><b style="color:${col(1)}">Sentries</b> are up: activate a ready sentry NPO. They don't counteract.</p>` +
       nThreatBox() +
-      `<div class="olist">${ready(1)
+      `<div class="fcg">${ready(1)
         .map(o => nOpBtn(1, o, 'act'))
         .join('')}</div>`;
   } else if (ty === 'pick') {
     const L = G.ops[t].filter(o => !gone(o) && (o.nem ? (o.na || 0) < 2 : o.st === 'R'));
     const oth = G.ops[t].some(o => !gone(o) && !o.nem && o.st === 'R');
-    h += `<p><b style="color:${col(t)}">${esc(pname(t))}</b> is up: activate an operative.</p><div class="olist">${L.map(o => {
+    h += `<p><b style="color:${col(t)}">${esc(pname(t))}</b> ${pname(t) === 'NPOs' ? 'are' : 'is'} up: activate an operative.</p><div class="fcg">${L.map(o => {
       const lock = o.nem && (o.na || 0) >= 1 && oth;
       return lock
-        ? `<button style="--c:${col(t)}" disabled><span>${esc(o.name)}</span><span class="sm mut">2nd activation only once all others are expended</span></button>`
+        ? ffCard(t, o, '<button disabled>Activate</button>', '2nd activation only once all others are expended')
         : nOpBtn(t, o, 'act');
     }).join('')}</div>`;
     if (L.some(o => o.nem))
@@ -7675,7 +8413,7 @@ function nfireHtml() {
     if (L.some(o => o.res)) h += `<p class="hint">Operatives in reserve activate as normal; ${esc(nResTxt())}</p>`;
   } else if (ty === 'ca') {
     const ok = caOK(t);
-    h += `<p><b style="color:${col(t)}">${esc(pname(t))}</b> has no ready operatives left, but the other side does. <b>Counteract:</b> an expended operative with an Engage order performs a 1AP action for free (not Guard, max. 2" of movement, once per TP).${njo() ? " NPOs don't counteract." : ''}</p><div class="olist">${ok.map(o => `<button style="--c:${col(t)}" data-a="ca" data-s="${t}" data-id="${o.id}"><span>${esc(o.name)}</span><span class="sm mut">Counteract</span></button>`).join('')}</div><div class="row" style="margin-top:8px"><button data-a="passca">Pass</button></div>`;
+    h += `<p><b style="color:${col(t)}">${esc(pname(t))}</b> has no ready operatives left, but the other side does. <b>Counteract:</b> an expended operative with an Engage order performs a 1AP action for free (not Guard, max. 2" of movement, once per TP).${njo() ? " NPOs don't counteract." : ''}</p><div class="fcg">${ok.map(o => ffCard(t, o, actBtn(t, o, 'ca', 'Counteract'))).join('')}</div><div class="row" style="margin-top:8px"><button data-a="passca">Pass</button></div>`;
   }
   h += `<details class="sm" style="margin-top:8px"><summary>Special case</summary><p class="hint">If the sequence gets stuck, you can end the Firefight phase. All remaining operatives then count as expended.</p><button class="warn" data-a="n:fend">End Firefight phase</button></details>`;
   return h + nMisBox() + hpQuick();
@@ -7709,10 +8447,10 @@ function nActBox() {
   const N = o.nem,
     npo = !!o.beh && a.ctrl == null && !(N && N.player),
     ap = actAP();
-  const apl = a.ca ? 1 : a.apl != null ? a.apl : N && N.player ? Math.max(0, 5 - (o.apu || 0)) : o.beh || o.dc ? o.apl : frApl(a, o);
+  const apl = a.ca ? caAP(a) : a.apl != null ? a.apl : N && N.player ? Math.max(0, 5 - (o.apu || 0)) : o.beh || o.dc ? o.apl : frApl(a, o);
   const inj = o.w < o.mw / 2;
   const t = tplOf(a.s, o);
-  let h = `<div class="box" style="border-color:${col(a.s)}"><div class="row" style="justify-content:space-between"><h3 style="color:${col(a.s)}">${esc(o.name)}${a.ca ? ' · Counteract' : ''}</h3><span class="chip">${o.w}/${o.mw} W${inj ? ' · injured' : ''}</span></div>`;
+  let h = `<div class="box" style="border-color:${col(a.s)}"><div class="row" style="justify-content:space-between"><h3 style="color:${col(a.s)}">${a.ca ? 'Counteraction' : 'Activation'}</h3>${cancelBtn(a)}</div>${ffCard(a.s, o, '')}`;
   if (a.ctrl != null)
     h += `<p class="sm"><b style="color:${col(a.ctrl)}">${esc(pname(a.ctrl))}</b> controls him during this activation as their own operative.</p>`;
   if (N)
@@ -7731,10 +8469,7 @@ function nActBox() {
     h += `<p class="hint"><span class="wtag">Ambush Advantage</span> Set up this TP: Accurate 1 when shooting and fighting.</p>`;
   if (o.arc && N && N.player)
     h += `<p class="hint">The Archivist must move along the Archivist's path towards the vault; you decide everything else.</p>`;
-  if (!a.ca) {
-    const noC = N && N.tower;
-    h += `<p class="sm" style="margin:8px 0 4px">1. Select order</p><div class="seg"><button data-a="order" data-v="E" class="${o.order === 'E' ? 'on' : ''}">Engage</button><button data-a="order" data-v="C" class="${o.order === 'C' ? 'on' : ''}" ${noC ? 'disabled' : ''}>Conceal</button></div>${noC ? '<p class="hint">Towering Size: no Conceal order.</p>' : ''}`;
-  }
+  if (!a.ca) h += orderHtml(a, o, N && N.tower);
   if (npo && !a.ca) {
     const B = behOf(o.beh);
     h +=
@@ -7744,28 +8479,21 @@ function nActBox() {
   if (t && ((t.ab && t.ab.length) || t.wp))
     h += `<details class="sm"><summary>Weapons and rules</summary>${wpTable(t)}${t.ab && t.ab.length ? `<ul class="rl">${t.ab.map(x => `<li><b>${esc(x[0])}:</b> ${esc(x[1])}</li>`).join('')}</ul>` : ''}</details>`;
   h += `<p class="sm" style="margin:10px 0 0">${a.ca ? 'Free action (1AP)' : '2. Actions (' + (N && N.player ? '' + apl + 'AP left this TP' : 'APL ' + apl) + ')'}</p><div class="apbar">${Array.from({ length: Math.max(1, apl) }, (_, i) => `<span class="${i < ap ? 'u' : ''}"></span>`).join('')}</div>`;
-  h += `<div class="acts">${actList()
-    .map(([k, n, c0]) => {
-      const pl = !o.dc && !o.beh && !N,
-        c = pl ? frCost(a, o, k, c0) : c0;
-      const done =
-        a.acts.some(x => x[0] === k) &&
-        !(/^(sht|fgt)$/.test(k) && a.acts.filter(x => x[0] === k).length < nTwice(o, k)) &&
-        !(pl && frTwice(a, k));
-      const blocked = (o.order === 'C' && (k === 'sht' || k === 'chg')) || (a.ca && (k === 'guard' || c > 1)) || (k === 'mis' && N);
-      const dis = done || blocked || ap + c > apl;
-      return `<button data-a="do" data-k="${k}" data-c="${c}" class="${done ? 'done' : ''}" ${dis ? 'disabled' : ''}>${esc(n)}<i>${c}AP</i></button>`;
-    })
-    .join('')}<button data-a="do" data-k="free" data-c="0">Free action<i>0AP</i></button></div>`;
+  const pl = !o.dc && !o.beh && !N;
+  h += actsHtml(
+    a,
+    o,
+    apl,
+    (k, c) => (pl ? frCost(a, o, k, c) : c),
+    k => !a.ca && (a.acts.filter(x => x[0] === k).length < nTwice(o, k) || (pl && frTwice(a, k))),
+    k => (k === 'mis' && N ? 'not for a Nemesis' : ''),
+  );
   const M = NMIS[G.nm];
   if (M.act && !N)
     h += `<p class="hint">Mission action: ${M.act.map(x => `<b>${esc(x[0])}</b> (${x[1]})${ib('nm|' + G.nm, x[0] + ' reveal')}`).join(', ')}</p>`;
   h += `<p class="hint">No action twice per activation${o.dc && nTwice(o, 'sht') + nTwice(o, 'fgt') > 2 ? ' (exception as per datacard)' : ''}. Reposition, Charge, Shoot and Pick Up aren't possible within enemy control range.</p>`;
   if (!o.dc && !o.beh && !N) h += frActHtml(a, o);
-  if (a.acts.length)
-    h += `<p class="sm">Performed: ${a.acts.map(x => esc(x[2])).join(' → ')} <button data-a="undoact" style="min-height:32px;padding:0 8px;font-size:13px">remove last</button></p>`;
-  const ps = [0, 1].filter(s => !(s === 1 && njo()));
-  h += `<div class="box" style="margin-bottom:0"><h3>Firefight Ploys</h3>${ps.map(s => ployBtns(s, 'F') + stratRules(s, 'f', 'F')).join('')}<p class="hint">Command Re-roll (1CP): re-roll one of your attack or defence dice.</p></div>`;
+  h += doneHtml(a) + d3Act(a) + ffPloys();
   return (
     h +
     `<div class="row" style="margin-top:10px"><button class="pri" data-a="endact">${a.ca ? 'End counteraction' : 'End activation'}</button></div></div>`
@@ -7932,7 +8660,7 @@ function nStep(st) {
           ),
         );
         if (id !== 'no4')
-          b += `<div class="box"><h3>Roll-off: who has the initiative?</h3>${sideBtns('setupwin', G.setupWin)}<p class="hint">Both roll a D6, re-roll ties. The winner decides.</p></div>`;
+          b += `<div class="box"><h3>Roll-off: who has the initiative?</h3>${rollOffHtml()}${sideBtns('setupwin', G.setupWin)}<p class="hint">Both roll a D6, re-roll ties. The winner decides.</p></div>`;
       }
       return { h: 'Set up the battle', b: b + rulesBox() + `<p class="sm">${lnkM}</p>` };
     }
@@ -8011,7 +8739,7 @@ function nStep(st) {
         const cur = G.mv.order ? G.mv.order.join('') : '';
         return {
           h: 'Activation order',
-          b: `<p>Instead of the initiative, each side rolls a D6: you, the sentries and the Ambull side. The highest activates first, then the second and so on. Ties are re-rolled.</p><div class="row"><button data-a="n:ord3r">Roll for everyone</button></div><div class="box"><h3>Enter the order</h3><div class="acts">${perms.map(p => `<button data-a="n:ord3" data-v="${p.join('')}" class="${cur === p.join('') ? 'on' : ''}">${p.map(x => esc(pname(x))).join(' → ')}</button>`).join('')}</div></div><p class="hint">Whoever activates first has the initiative for CP purposes: otherwise you gain 2CP from TP 2.</p>`,
+          b: `<p>Instead of the initiative, each side rolls a D6: you, the sentries and the Ambull side. The highest activates first, then the second and so on. Ties are re-rolled.</p><div class="row"><button class="pri" data-a="n:ord3r">🎲 Roll for everyone</button></div><div class="box"><h3>Enter the order</h3><div class="acts">${perms.map(p => `<button data-a="n:ord3" data-v="${p.join('')}" class="${cur === p.join('') ? 'on' : ''}">${p.map(x => esc(pname(x))).join(' → ')}</button>`).join('')}</div></div><p class="hint">Whoever activates first has the initiative for CP purposes: otherwise you gain 2CP from TP 2.</p>`,
         };
       }
       if (G.tp === 1)
@@ -8021,24 +8749,30 @@ function nStep(st) {
         };
       return {
         h: 'Initiative',
-        b: `<p>Roll-off: one D6 for you, one for the NPOs. If the NPOs win, they always take the initiative.</p><div class="box"><h3>Who won?</h3>${sideBtns('rollwin', G.rollWin)}</div><p class="hint">The side with the initiative activates first. Without the initiative you gain 2CP instead of 1CP from TP 2.</p>`,
+        b: `<p>Roll-off: one D6 for you, one for the NPOs. If the NPOs win, they always take the initiative.</p><div class="box"><h3>Who won?</h3>${rollOffHtml()}${sideBtns('rollwin', G.rollWin)}</div><p class="hint">The side with the initiative activates first. Without the initiative you gain 2CP instead of 1CP from TP 2.</p>`,
       };
     }
     case 'gambit': {
       if (!P) return null;
       const gm = M.gam;
-      let b = `<p>Starting with <b>${esc(pname(G.init != null ? G.init : 0))}</b>: alternate STRATEGIC GAMBITS or passing until both pass in succession. NPOs only use their mission's gambits and then pass.</p>`;
+      let n = '';
       if (gm && G.tp >= 2) {
-        const done = G.mv.gamTP === G.tp;
-        const lab = gm[0] === 'd3p2' ? 'Roll D3+2' : gm[0] === 'amb3' ? (G.mv.extr ? 'Roll D3' : '+1 point') : 'Roll D3';
-        b +=
-          `<div class="box" style="border-color:var(--npo)"><h3 style="color:var(--npo)">NPO gambit: reinforcements</h3><p class="sm">${esc(gm[1])}</p><div class="row"><button data-a="n:gam" ${done ? 'disabled' : ''}>${lab}</button>${done ? '<span class="sm mut">done this TP</span>' : ''}</div></div>` +
-          nReinHtml();
-      } else if (gm) b += `<p class="hint">In TP 1 the NPOs have no gambit. From TP 2 they bring reinforcements.</p>`;
+        const done = G.mv.gamTP === G.tp,
+          p = gm[0] === 'd3p2' ? 'D3+2' : 'D3';
+        n = `<p class="sm"><b>Reinforcements.</b> ${esc(gm[1])}</p>${
+          done
+            ? '<p class="hint">Done this TP.</p>'
+            : gm[0] === 'amb3' && !G.mv.extr
+              ? '<div class="row"><button class="pri" data-a="n:gam">+1 point</button></div>'
+              : d3Html(p + ' points into the pool', 'gam')
+        }`;
+      }
+      let b = gambitHtml(n);
+      if (gm && G.tp >= 2) b += nReinHtml();
+      else if (gm) b += `<p class="hint">In TP 1 the NPOs have no gambit. From TP 2 they bring reinforcements.</p>`;
       if (id === 'jo2' && G.tp === 2)
-        b += `<div class="box"><h3>Your gambit: Outflank</h3>${ck(['Select a neutral killzone edge as the flank edge', 'Remove the objective marker in your territory closest to it', 'Outflanking operatives enter wholly within your territory at the flank edge when activated'])}</div>`;
-      b += `<div class="box"><h3>Strategy Ploys</h3>${ployBtns(0, 'S')}${stratRules(0, 'g')}</div>`;
-      return { h: 'Gambits', b: b + frGambit() };
+        b += `<div class="box"><h3>Your gambit: Outflank</h3>${ck(['Select a neutral killzone edge as the flank edge', 'Remove the objective marker in your territory closest to it', 'Outflanking operatives enter wholly within your territory at the flank edge when activated'])}<p class="hint">Counts as a gambit: tap "Other gambit used".</p></div>`;
+      return { h: 'Gambits', b };
     }
     case 'endtp': {
       let b = '';
@@ -8100,7 +8834,7 @@ function nExtra(st) {
       h += `<p class="hint">The Archivist has now been set up at the centre of a random neutral killzone edge (ready, Conceal).</p>`;
     const nec = G.ops.flat().filter(o => o.nem && o.nem.alg === 'NECRON' && !o.inc);
     nec.forEach(o => {
-      h += `<div class="row"><span class="sm">${esc(o.name)}: Living Metal</span><button data-a="n:heal" data-id="${o.id}">Regain D3+1 wounds</button></div>`;
+      h += `${o.lm && o.lm[0] === G.tp ? `<p class="sm">${esc(o.name)}: Living Metal, ${o.lm[1]} wounds regained</p>` : d3Html(esc(o.name) + ': Living Metal, regain D3+1 wounds', 'heal|' + o.id)}`;
     });
   }
   return h;
@@ -8206,6 +8940,7 @@ function nEndHtml() {
     if (id === 'amb1')
       h += `<div class="row">${nStep3(0, 'objN', 0, 'Objective markers on the map', V.objN)}</div><p class="sm">You: ${nTotal(0)}VP (removed markers) · NPOs: ${nTotal(1)}VP (remaining markers and per third of incapacitated operatives)</p>`;
     const R = nResult();
+    if (V.res != null) h += `<button class="mini" data-a="n:res" data-v="-1">Change the answer</button>`;
     h =
       `<h2 style="font-size:46px;color:${/Sieg|[Vv]ictory/.test(R.lab) ? 'var(--ok)' : /Niederlage|[Dd]efeat/.test(R.lab) ? 'var(--red)' : 'var(--ink)'}">${esc(R.lab)}</h2><p class="sm">${esc(R.why)}</p>` +
       h;
@@ -8278,7 +9013,7 @@ function nOpExtra(s, o) {
     b.push(
       `<button data-a="n:res2" data-s="${s}" data-id="${o.id}" class="tk ${o.res ? 'on' : ''}">${o.res ? 'Reserve ✓' : 'Reserve'}</button>`,
     );
-  if (s === 2 && o.res) b.push(`<button data-a="n:dep" data-s="2" data-id="${o.id}" class="tk">Set up</button>`);
+  if (s === 2 && !o.inc) b.push(`<button data-a="n:dep" data-s="2" data-id="${o.id}" class="tk">${o.res ? 'Set up' : 'Back to reserve'}</button>`);
   if (b.length) h += `<div class="ctl" style="margin-top:4px">${b.join('')}</div>`;
   return h;
 }
@@ -8497,7 +9232,7 @@ function npoBoxN() {
       return `<div class="r p"><input data-nf="npn" data-j="${j}" value="${esc(n.name)}" placeholder="${esc(d[1])}" aria-label="Name"><span class="sm mut" style="align-self:center">${esc(d[1])} · ${fpt(d[6])} P</span>${d[8] ? `<label class="ckl sm" style="align-self:center;margin:0"><input type="checkbox" data-nf="npb" data-j="${j}" ${n.b ? 'checked' : ''}> ${esc(behOf(d[8][0]).n)} ${esc(d[8][1])}</label>` : `<span class="sm" style="align-self:center">${esc(behOf(d[7]).n)}</span>`}<button data-a="n:npdel" data-j="${j}" aria-label="Remove">✕</button></div>`;
     })
     .join('')}</div>
- <div class="acts">${L.map(([k, d]) => `<span class="pw"><button data-a="n:npadd" data-k="${k}">+ ${esc(d[1])}<i>${fpt(d[6])} P</i></button>${ib('nd|' + k, d[1] + ' reveal')}</span>`).join('')}</div>
+ <div class="acts">${L.map(([k, d]) => `<span class="pw"><button data-a="n:npadd" data-k="${k}">+ ${esc(d[1])}<i>${fpt(d[6])} P</i></button>${ib('nd|' + k, d[1] + ' reveal')}${minusBtn(C.nnpo.filter(n => n.k === k).length, `data-a="n:npadd" data-k="${k}"`, d[1])}</span>`).join('')}</div>
  <p class="hint">Unspent points go into the reinforcement pool. For a harder or easier game, start with one point more or less and add one point more or less for each reinforcement.</p></div>`;
   return h;
 }
@@ -8717,9 +9452,11 @@ document.addEventListener('change', e => {
       C.nnorm[s] = Math.max(5, Math.min(14, +v || 10));
       break;
     case 'carry':
+      push();
       if (G) G.mv.carry = t.checked;
       break;
     case 'bm1':
+      push();
       if (G) G.mv.bm1 = t.checked;
       break;
     default:
@@ -8734,6 +9471,11 @@ function onNemClick(a, t) {
     op = () => G.ops[s].find(x => x.id == t.dataset.id);
   switch (a) {
     case 'npadd':
+      if (t.dataset.d) {
+        const j = C.nnpo.map(n => n.k).lastIndexOf(t.dataset.k);
+        if (j >= 0) C.nnpo.splice(j, 1);
+        return true;
+      }
       C.nnpo.push({ id: uid(), k: t.dataset.k, b: false, name: '' });
       return true;
     case 'npdel':
@@ -8741,7 +9483,7 @@ function onNemClick(a, t) {
       return true;
     case 'amb1pts':
       C.amb1 = d6() + 10;
-      toast('W6+10 = ' + C.amb1 + ' points for the sentries');
+      toast('D6+10 = ' + C.amb1 + ' points for the sentries');
       return true;
     case 'camp0':
       C.ncamp[ML(C.mode) === 'njo' ? 'jo' : 'no'] = [];
@@ -8799,6 +9541,7 @@ function onNemClick(a, t) {
       if (o && o.fix === 'ambull') {
         const hl = Math.min(o.mw - o.w, apl + 1);
         o.w += hl;
+        G.act.bk.heal = hl;
         log('Rad-Maggot Symbiosis: ' + o.name + ' gains ' + hl + ' wounds regained');
         if (apl === 3) {
           G.act.fx = 'Enraged: can perform two Fight actions.';
@@ -8809,20 +9552,26 @@ function onNemClick(a, t) {
       return true;
     }
     case 'bidn':
+      push();
       G.cur.bid = Math.max(1, G.cur.bid + +t.dataset.d);
       return true;
     case 'bid': {
       const o = G.ops[2].find(x => x.fix === 'archivist' && !x.inc && !x.res);
       if (!o) return true;
-      const apl = G.cur.v;
+      const apl = G.cur.v,
+        bid = G.cur ? Math.min(G.cur.bid, G.mv.neg[s] || 0) : 0;
       if (s >= 0) {
         push();
         G.mv.neg[s] = Math.max(0, G.mv.neg[s] - G.cur.bid);
         log(pname(s) + ' bids ' + G.cur.bid + ' negotiation points and controls the Archivist');
       }
       startAct(2, o.id, false);
+      if (!G.act) return true;
       G.act.apl = apl;
-      if (s >= 0) G.act.ctrl = s;
+      if (s >= 0) {
+        G.act.ctrl = s;
+        G.act.bk.bid = [s, bid];
+      }
       return true;
     }
     case 'rein': {
@@ -8842,18 +9591,10 @@ function onNemClick(a, t) {
       push();
       G.pool = Math.max(0, G.pool + +t.dataset.d);
       return true;
-    case 'gam': {
-      const M = NMIS[G.nm],
-        gm = M.gam[0];
+    case 'gam':
       push();
-      let n;
-      if (gm === 'amb3' && !G.mv.extr) n = 1;
-      else n = Math.ceil(d6() / 2) + (gm === 'd3p2' ? 2 : 0);
-      G.pool += n;
-      G.mv.gamTP = G.tp;
-      log('NPO gambit: +' + n + ' points into the reinforcement pool (now ' + fpt(G.pool) + ')');
+      nGam(0);
       return true;
-    }
     case 'betr': {
       push();
       const md = (G.mv.bm1 ? 1 : 0) + (G.tp === 3 || G.tp === 4 ? 1 : 0) + (G.mv.carry ? 2 : 0),
@@ -8888,6 +9629,11 @@ function onNemClick(a, t) {
     case 'dep': {
       push();
       const o = op();
+      if (!o.res) {
+        o.res = 1;
+        log(o.name + ' is back in reserve');
+        return true;
+      }
       o.res = 0;
       o.st = 'R';
       o.order = 'C';
@@ -8895,6 +9641,7 @@ function onNemClick(a, t) {
       return true;
     }
     case 'mv': {
+      push();
       const o = G.ops[G.act.s].find(x => x.id == G.act.id);
       o.mv = Math.max(0, (o.mv || 0) + +t.dataset.d);
       return true;
@@ -9008,6 +9755,11 @@ function onNemClick(a, t) {
       return true;
     case 'ord3':
       push();
+      if (G.mv.order && G.mv.order.join('') === t.dataset.v) {
+        G.mv.order = null;
+        G.init = null;
+        return true;
+      }
       G.mv.order = t.dataset.v.split('').map(Number);
       G.init = G.mv.order[0];
       log('Order: ' + G.mv.order.map(x => pname(x)).join(' → '));
@@ -9023,18 +9775,8 @@ function onNemClick(a, t) {
     }
     case 'res':
       push();
-      G.mv.res = +t.dataset.v;
+      G.mv.res = +t.dataset.v < 0 ? null : +t.dataset.v;
       return true;
-    case 'heal': {
-      push();
-      const o = G.ops.flat().find(x => x.id == t.dataset.id);
-      if (o) {
-        const h = Math.min(o.mw - o.w, Math.ceil(d6() / 2) + 1);
-        o.w += h;
-        log('Living Metal: ' + o.name + ' +' + h + ' wounds');
-      }
-      return true;
-    }
     case 'camp': {
       const R = nResult();
       C.ncamp.jo.push({ m: G.nm, r: R ? R.lab : '' });
@@ -9043,7 +9785,7 @@ function onNemClick(a, t) {
       if (q[1]) C.nrole = q[1];
       C.kz = NMIS[q[0]].kz || 'volkus';
       S.g = null;
-      S.hist = [];
+      histClear();
       S.view = 'setup';
       toTop();
       return true;
@@ -9055,13 +9797,33 @@ function onNemClick(a, t) {
       C.nst = [0, 0];
       C.nv = 'strat';
       S.g = null;
-      S.hist = [];
+      histClear();
       S.view = 'setup';
       toTop();
       return true;
     }
   }
   return false;
+}
+/* NPO gambit: r = result of the D3 (not needed for the fixed +1 point) */
+function nGam(r) {
+  const G = g(),
+    gm = NMIS[G.nm].gam[0],
+    n = gm === 'amb3' && !G.mv.extr ? 1 : r + (gm === 'd3p2' ? 2 : 0);
+  if (G.mv.gamTP === G.tp) return;
+  G.pool += n;
+  G.mv.gamTP = G.tp;
+  log('NPO gambit: +' + n + ' points into the reinforcement pool (now ' + fpt(G.pool) + ')');
+  gbUsed(1);
+}
+function nHeal(id, r) {
+  const G = g(),
+    o = G.ops.flat().find(x => x.id == id);
+  if (!o) return;
+  const h = Math.min(o.mw - o.w, r + 1);
+  o.w += h;
+  o.lm = [G.tp, h];
+  log('Living Metal: ' + o.name + ' +' + h + ' wounds');
 }
 function nDots() {
   const G = g(),
@@ -9755,7 +10517,7 @@ const TUT = [
   {
     s: 'Basics',
     h: "What it's about",
-    b: '<p>Kill Team is a skirmish game for two players. Each player commands a small squad, the <b>kill team</b>, whose models are called <b>operatives</b>. It is played on a <b>killzone</b> of 30" × 22" with lots of terrain.</p><p>A game lasts <b>four Turning Points (TP)</b>. Mission objectives and incapacitated enemy operatives score <b>victory points (VP)</b>. The player with more VP at the end wins.</p><p><b>How the tracker helps:</b></p><ul><li>The step card always shows the current step with a checklist. <b>Next</b> takes you to the next one.</li><li>The tool tabs sit next to it on a wide screen and below it on a phone: 3D killzone, operatives with wounds, dice, scoring, ploys and rules.</li><li>At the top you see the TP and phase, below them both players\' VP and CP. <b>Undo</b> reverts the last step.</li></ul><p class="tt-tip">You can open and close this tutorial at any time with the “Tutorial” button at the top. A game in progress is kept.</p>',
+    b: '<p>Kill Team is a skirmish game for two players. Each player commands a small squad, the <b>kill team</b>, whose models are called <b>operatives</b>. It is played on a <b>killzone</b> of 30" × 22" with lots of terrain.</p><p>A game lasts <b>four Turning Points (TP)</b>. Mission objectives and incapacitated enemy operatives score <b>victory points (VP)</b>. The player with more VP at the end wins.</p><p><b>How the tracker helps:</b></p><ul><li>The step card always shows the current step with a checklist. <b>Next</b> takes you to the next one.</li><li>The tool tabs sit next to it on a wide screen and below it on a phone: 3D killzone, operatives with wounds, dice, scoring, ploys and rules.</li><li>At the top you see the TP and phase, below them both players\' VP and CP. <b>Undo</b> reverts any number of steps, <b>Redo</b> repeats up to 15.</li></ul><p class="tt-tip">You can open and close this tutorial at any time with the “Tutorial” button at the top. A game in progress is kept.</p>',
     a: [],
   },
   { s: 'Basics', h: 'Game sequence at a glance', b: '', a: [], f: 'flow' },
@@ -9836,7 +10598,7 @@ const TUT = [
   {
     s: 'A Turning Point',
     h: 'Ready and Command Points',
-    b: '<ul><li>Each player gains 1CP. From TP 2, the player <b>without</b> the initiative gains 2CP.</li><li>All operatives are readied: flip the order tokens to the light side.</li></ul><p>You spend CP on <b>ploys</b>:</p><ul><li><b>Strategy Ploys</b> in the Gambit step</li><li><b>Firefight Ploys</b> during the Firefight phase</li><li><b>Command Re-roll</b> (1CP): re-roll one of your attack or defence dice</li></ul><p class="tt-tip">The tracker handles the Ready step automatically, including the CP.</p>',
+    b: '<ul><li>Each player gains 1CP. From TP 2, the player <b>without</b> the initiative gains 2CP.</li><li>All operatives are readied: flip the order tokens to the light side.</li></ul><p>You spend CP on <b>ploys</b>:</p><ul><li><b>Strategy Ploys</b> in the Gambit step</li><li><b>Firefight Ploys</b> during the Firefight phase</li><li><b>Command Re-roll</b> (1CP): re-roll one of your attack or defence dice. In the Dice tab, tap a dice to see every rule that lets you re-roll it.</li></ul><p class="tt-tip">The tracker handles the Ready step automatically, including the CP.</p>',
     a: [],
   },
   {
@@ -9879,7 +10641,7 @@ const TUT = [
   {
     s: 'A Turning Point',
     h: 'Damage and incapacitation',
-    b: '<ul><li>Damage removes wounds.</li><li>Below half its starting wounds, the operative is <b>injured</b>: −2" Move, Hit worsened by 1.</li><li>At 0 wounds it is <b>incapacitated</b> and removed after the current action.</li><li>Incapacitated enemy operatives count for the Kill Op.</li></ul><p class="tt-tip">Enter wounds in the Operatives tab or directly in the Firefight step. After a dice result you can apply the damage with one tap.</p>',
+    b: '<ul><li>Damage removes wounds.</li><li>Below half its starting wounds, the operative is <b>injured</b>: −2" Move, Hit worsened by 1.</li><li>At 0 wounds it is <b>incapacitated</b> and removed after the current action.</li><li>Incapacitated enemy operatives count for the Kill Op.</li></ul><p class="tt-tip">Tap −1 or +1 on a datacard in the Firefight step or in the Operatives tab to change its wounds. After a dice result you can apply the damage with one tap.</p>',
     a: [['Operatives tab', 'tab', 'ops']],
   },
   {
@@ -10137,24 +10899,7 @@ function freeP(s, x) {
   const G = g();
   return abHL(s, x) || !!(G && x && x.t === 'S' && G.tp === 1 && G.step === 'gambit' && G.freeP && G.freeP[s]);
 }
-function ployBtns(s, type) {
-  const G = g();
-  if (s == 1 && pve()) return '';
-  const p = S.cfg.p[s];
-  const list = p.ploys.filter(x => x.t === type);
-  const cr = type === 'F' ? [{ id: 'cr', n: 'Command Re-roll', c: 1, t: 'F' }] : [];
-  const all = cr.concat(list);
-  if (!all.length)
-    return `<p class="hint">${esc(pname(s))}: no ${type === 'S' ? 'Strategy' : 'Firefight'} ploys entered (add them in the setup).</p>`;
-  return `<div style="margin:6px 0"><b style="color:${col(s)}">${esc(pname(s))}</b> <span class="sm mut">${G.cp[s]}CP</span><div class="acts" style="margin-top:4px">${all
-    .map(x => {
-      const used = G.used[s][x.id] && x.id !== 'cr';
-      const lk = type === 'S' && G.tp === 1 && (plx(s, x.n) || {}).no1;
-      return `<span class="pw"><button data-a="ploy" data-s="${s}" data-id="${esc(x.id)}" title="${esc(lk ? 'Cannot be used in TP 1' : x.id === 'cr' ? 'Re-roll one attack or defence dice' : plk(s, x))}" class="${used ? 'done' : ''}" ${used || lk || G.cp[s] < (freeP(s, x) ? 0 : +x.c) ? 'disabled' : ''}>${esc(x.n)}<i>${freeP(s, x) ? '0CP' : +x.c + 'CP'}${x.id === 'cr' && G.used[s].cr ? ' ·' + G.used[s].cr + '×' : ''}</i></button>${ib(x.id === 'cr' ? 'cr' : 'p|' + s + '|' + x.n, x.n + ' reveal')}</span>`;
-    })
-    .join('')}</div></div>`;
-}
-
+const caPloy = (s, x) => (PLOYT[S.cfg.p[s].team] || {})[x.n] === 'ca';
 function fireHtml() {
   const G = g();
   const m = fireMode();
@@ -10168,14 +10913,11 @@ function fireHtml() {
     );
   if (m === 'pick') {
     const npo = t == 1 && pve();
-    h += `<p><b style="color:${col(t)}">${esc(pname(t))}</b> is up: activate a ready operative.</p>`;
+    h += `<p><b style="color:${col(t)}">${esc(pname(t))}</b> ${pname(t) === 'NPOs' ? 'are' : 'is'} up: activate a ready operative.</p>`;
     if (npo)
       h += `<div class="box"><h3>Which NPO?</h3><ol class="flow"><li>One that can fight or shoot according to its behaviour and is the most threatening</li><li>One that is not in cover from a player operative</li><li>One that is closer to a player operative</li></ol><p class="hint">If in doubt: whatever is worst for the players, otherwise random.</p></div>`;
-    h += `<div class="olist">${ready(t)
-      .map(
-        o =>
-          `<button style="--c:${col(t)}" data-a="act" data-s="${t}" data-id="${o.id}"><span>${esc(o.name)}</span><span class="sm mut">${o.w}/${o.mw} W · APL ${o.apl}${o.beh ? ' · ' + behOf(o.beh).n : ''}</span></button>`,
-      )
+    h += `<div class="fcg">${ready(t)
+      .map(o => ffCard(t, o, actBtn(t, o, 'act', 'Activate')))
       .join('')}</div>`;
     h += `<p class="hint">Still ready: ${esc(pname(0))} ${ready(0).length}, ${esc(pname(1))} ${ready(1).length}.</p>`;
     return h + hpQuick();
@@ -10187,9 +10929,10 @@ function fireHtml() {
         '<p class="hint">NPOs counteract according to their behaviour: an expended NPO with an Engage order performs the first suitable 1AP action. If none is possible, it passes.</p>';
     h += `<p><b style="color:${col(t)}">${esc(pname(t))}</b> has no ready operatives left, but the opponent does. <b>Counteract:</b> an expended operative with an Engage order can perform a 1AP action for free (not Guard, max. 2" of movement, once per TP per operative).</p>`;
     h += ok.length
-      ? `<div class="olist">${ok.map(o => `<button style="--c:${col(t)}" data-a="ca" data-s="${t}" data-id="${o.id}"><span>${esc(o.name)}</span><span class="sm mut">Counteract</span></button>`).join('')}</div>`
+      ? `<div class="fcg">${ok.map(o => ffCard(t, o, actBtn(t, o, 'ca', 'Counteract'), o.order === 'C' && gorethirst(t) ? 'Gorethirst: changes to Engage; only Charge, Shoot or Fight.' : '')).join('')}</div>`
       : `<p class="hint">No operative can counteract.</p>`;
     if (astartes(t)) h += `<p class="hint"><b>Astartes:</b> your operatives can counteract regardless of their order.</p>`;
+    if (!gbNpo(t) && S.cfg.p[t].ploys.some(x => caPloy(t, x))) h += `<div class="box"><h3>Firefight Ploys</h3>${ployBtns(t, 'F', x => caPloy(t, x))}</div>`;
     return h + `<div class="row" style="margin-top:8px"><button data-a="passca">Pass</button></div>` + hpQuick();
   }
   // active
@@ -10197,47 +10940,37 @@ function fireHtml() {
     o = G.ops[a.s].find(x => x.id == a.id),
     npo = !!o.beh,
     ap = actAP(),
-    apl = a.ca ? 1 : npo ? o.apl : frApl(a, o);
+    apl = a.ca ? caAP(a) : npo ? o.apl : frApl(a, o);
   const inj = o.w < o.mw / 2;
-  h += `<div class="box" style="border-color:${col(a.s)}"><div class="row" style="justify-content:space-between"><h3 style="color:${col(a.s)}">${esc(o.name)}${a.ca ? ' · Counteract' : ''}</h3><span class="chip">${o.w}/${o.mw} W${inj ? ' · injured' : ''}</span></div>`;
+  h += `<div class="box" style="border-color:${col(a.s)}"><div class="row" style="justify-content:space-between"><h3 style="color:${col(a.s)}">${a.ca ? 'Counteraction' : 'Activation'}</h3>${cancelBtn(a)}</div>${ffCard(a.s, o, '')}`;
   if (inj) h += `<p class="hint"><span class="wtag">Injured</span> −2" Move, weapons' Hit stat worsened by 1.</p>`;
   if (!a.ca && frOn() && o.tok && o.tok.poison)
     h += `<p class="hint"><span class="wtag">Poison</span> 1 damage on activation was deducted automatically.</p>`;
   if (!a.ca && frOn() && o.tok && o.tok.blaze)
-    h += `<div class="row" style="margin:6px 0"><span class="wtag">Blaze</span>${a.blz ? `<span class="sm">D3 = ${a.blz} damage deducted</span>` : `<span class="sm">D3 damage on activation</span><button data-a="blaze" style="min-height:34px;padding:2px 10px">Roll D3</button>`}</div>`;
+    h += `<div class="row" style="margin:6px 0"><span class="wtag">Blaze</span>${a.blz ? `<span class="sm">D3 = ${a.blz} damage deducted</span>` : `<span class="sm">D3 damage on activation</span>`}</div>${a.blz ? '' : d3Html('Blaze damage', 'blaze')}`;
   if (!npo) h += frBlazeHtml(a, o);
-  if (!a.ca)
-    h += `<p class="sm" style="margin:8px 0 4px">1. Select order (applies until the next activation)</p><div class="seg"><button data-a="order" data-v="E" class="${o.order === 'E' ? 'on' : ''}">Engage</button><button data-a="order" data-v="C" class="${o.order === 'C' ? 'on' : ''}">Conceal</button></div><p class="hint">${o.order === 'E' ? 'Engage: all actions allowed, can counteract.' : 'Conceal: no Shoot, no Charge, no counteract. Not a valid target while in cover.'}</p>`;
+  if (!a.ca) h += orderHtml(a, o);
   if (npo && !a.ca) {
     const B = behOf(o.beh);
     h += `<p class="sm"><b>${B.n}:</b> ${esc(B.ord)}</p><p class="sm" style="margin:4px 0">Perform the first action that is possible:</p><ol class="flow">${B.acts.map(x => `<li>${esc(x)}</li>`).join('')}</ol><p class="hint">${esc(B.tgt)} If it can't do anything, it is expended.</p>`;
   }
   h += `<p class="sm" style="margin:10px 0 0">${a.ca ? 'Free action (1AP)' : '2. Actions (APL ' + apl + ')'}</p><div class="apbar">${Array.from({ length: apl }, (_, i) => `<span class="${i < ap ? 'u' : ''}"></span>`).join('')}</div>`;
-  h += `<div class="acts">${actList()
-    .map(([k, n, c0]) => {
-      const c = npo ? c0 : frCost(a, o, k, c0);
-      const done = a.acts.some(x => x[0] === k) && !(!npo && frTwice(a, k));
-      const blocked = (o.order === 'C' && (k === 'sht' || k === 'chg')) || (a.ca && (k === 'guard' || c > 1));
-      const dis = done || blocked || ap + c > apl;
-      return `<button data-a="do" data-k="${k}" data-c="${c}" class="${done ? 'done' : ''}" ${dis ? 'disabled' : ''}>${esc(n)}<i>${c}AP</i></button>`;
-    })
-    .join('')}<button data-a="do" data-k="free" data-c="0">Free action<i>0AP</i></button></div>`;
+  h += actsHtml(
+    a,
+    o,
+    apl,
+    (k, c) => (npo ? c : frCost(a, o, k, c)),
+    k => !npo && !a.ca && frTwice(a, k),
+  );
   h += `<p class="hint">No action twice per activation. Reposition, Charge, Shoot and Pick Up aren't possible within enemy control range (1"). Fall Back only if an enemy operative is there.</p>`;
   if (!npo) h += frActHtml(a, o);
-  if (a.acts.length)
-    h += `<p class="sm">Performed: ${a.acts.map(x => esc(x[2])).join(' → ')} <button data-a="undoact" style="min-height:32px;padding:0 8px;font-size:13px">remove last</button></p>`;
-  h += `<div class="box" style="margin-bottom:0"><h3>Firefight Ploys</h3>${ployBtns(0, 'F') + stratRules(0, 'f', 'F') + (pve() ? '' : ployBtns(1, 'F') + stratRules(1, 'f', 'F'))}<p class="hint">Command Re-roll (1CP): after rolling, re-roll one of your attack or defence dice. The only ploy allowed more than once per TP.</p></div>`;
+  h += doneHtml(a) + d3Act(a) + ffPloys();
   h += `<div class="row" style="margin-top:10px"><button class="pri" data-a="endact">${a.ca ? 'End counteraction' : 'End activation'}</button></div></div>`;
   return h + hpQuick();
 }
-function hpQuick() {
-  const G = g();
-  return `<details class="box" ${G.step === 'fire' ? 'open' : ''}><summary><b>Enter wounds</b></summary><div class="opgrid" style="margin-top:8px">${(G.ops[2] && G.ops[2].length ? [0, 1, 2] : [0, 1]).map(s => `<div>${s === 2 ? `<p class="sm" style="color:var(--tp);font-weight:600">${esc(pname(2))}</p>` : ''}${G.ops[s].map(o => opCard(s, o, true)).join('') || '<p class="hint">none</p>'}</div>`).join('')}</div></details>`;
-}
 function opCard(s, o, mini) {
-  const pct = Math.max(0, (o.w / o.mw) * 100);
   const inj = !o.inc && o.w < o.mw / 2;
-  return `<div class="op ${o.inc ? 'dead' : o.st === 'X' ? 'x' : ''}" style="--c:${col(s)}"><div class="h"><b>${esc(o.name)}</b><span class="sm mut">${o.inc ? 'incapacitated' : o.esc ? 'escaped' : o.res ? 'in reserve' : o.st === 'X' ? 'expended' : 'ready'}${mini && o.tok && o.tok.poison ? ' · Poison' : ''}${mini && o.tok && o.tok.blaze ? ' · Blaze' : ''}</span></div><div class="wb"><i style="width:${pct}%"></i></div>
+  return `<div class="op ${o.inc ? 'dead' : o.st === 'X' ? 'x' : ''}" style="--c:${col(s)}"><div class="h">${o.inc ? '' : ordSym(o.order)}<b>${esc(o.name)}</b><span class="sm mut">${o.inc ? 'incapacitated' : o.esc ? 'escaped' : o.res ? 'in reserve' : o.st === 'X' ? 'expended' : 'ready'}${mini && o.tok && o.tok.poison ? ' · Poison' : ''}${mini && o.tok && o.tok.blaze ? ' · Blaze' : ''}</span></div>${hpBar(o)}
  <div class="ctl"><button data-a="w" data-s="${s}" data-id="${o.id}" data-d="-1" aria-label="1 damage">−1</button>${mini ? '' : `<button data-a="w" data-s="${s}" data-id="${o.id}" data-d="-3" aria-label="3 damage">−3</button>`}<span class="sm" style="min-width:52px;text-align:center"><b>${o.w}</b>/${o.mw} W</span><button data-a="w" data-s="${s}" data-id="${o.id}" data-d="1" aria-label="Regain 1 wound">+1</button>${inj ? '<span class="wtag">injured</span>' : ''}${mini ? '' : `<span class="chip ord${o.order === 'E' ? 'E' : 'C'}">${o.order === 'E' ? 'Engage' : 'Conceal'}</span>${o.ca ? '<span class="chip">Counteract used</span>' : ''}${o.beh ? `<span class="chip">${behOf(o.beh).n}</span>` : ''}<button data-a="ord" data-s="${s}" data-id="${o.id}">Order ↔</button><button data-a="st" data-s="${s}" data-id="${o.id}">${o.st === 'R' ? '→ expended' : '→ ready'}</button><button data-a="kill" data-s="${s}" data-id="${o.id}">${o.inc ? 'Back' : 'Incapacitate'}</button>`}</div>${mini ? '' : opExtra(s, o)}</div>`;
 }
 
@@ -10356,6 +11089,7 @@ document.addEventListener('change', e => {
   if (!t || !t.dataset || !t.dataset.mks) return;
   const G = g();
   if (!G) return;
+  push();
   G.mks = G.mks || {};
   const i = +t.dataset.i;
   const m = (G.mks[i] = G.mks[i] || {});
@@ -10433,10 +11167,10 @@ function renderPloy() {
           .map(k => {
             const td = tdOf(s);
             const fe = k.startsWith('f:') && td ? td.eq.find(x => x[0] === k.slice(2)) : null;
-            const e = EQUIP.find(x => x[0] == k) || [k, k.slice(2), G.eq[s][k] ? 1 : 0, fe ? fe[1] : ''];
+            const e = EQUIP.find(x => x[0] == k) || [k, k.slice(2), eqUses(k, p.equip || {}), fe ? fe[1] : ''];
             const n = G.eq[s][k];
             const ik = k.startsWith('f:') ? 'fe|' + S.cfg.p[s].team + '|' + k.slice(2) : 'eq|' + k;
-            return `<span class="pw">${e[2] ? `<button data-a="eq" data-s="${s}" data-k="${k}" ${n <= 0 ? 'disabled' : ''} title="${esc(e[3])}">${esc(e[1])}<i>${n}× left</i></button>` : `<button disabled title="${esc(e[3])}">${esc(e[1])}<i>${k.startsWith('f:') ? 'selected' : 'placed'}</i></button>`}${ib(ik, e[1] + ' reveal')}</span>`;
+            return `<span class="pw">${e[2] ? `<button data-a="eq" data-s="${s}" data-k="${k}" ${n <= 0 ? 'disabled' : ''} title="${esc(e[3])}">${esc(e[1])}<i>${n}× left</i></button>` : `<button disabled title="${esc(e[3])}">${esc(e[1])}<i>${k.startsWith('f:') ? 'selected' : 'placed'}</i></button>`}${ib(ik, e[1] + ' reveal')}</span>${e[2] && n < eqUses(k, p.equip || {}) ? `<button data-a="uneq" data-s="${s}" data-k="${k}">${esc(e[1])}<i>take back 1</i></button>` : ''}${k === 'mines' ? `<span class="row sm">Mine damage ${rollBtn('D3+3', 'Mines')}</span>` : ''}`;
           })
           .join('')}</div>`
       : '<p class="hint">No universal equipment selected.</p>';
@@ -10512,6 +11246,8 @@ function playerBox(i) {
   return `<div class="pbox" style="--c:${col(i)}"><div class="fg"><label class="f">Name<input data-f="name" data-i="${i}" value="${esc(p.name)}"></label><label class="f">Kill Team${teamSel(i)}</label>${p.team === 'custom' ? `<label class="f">Team name<input data-f="custom" data-i="${i}" value="${esc(p.custom)}"></label>` : ''}${pve() ? '' : tacSel(i)}</div>${ctSel(i)}
  ${tdChips(i)}${tdBadge(i)}${p.team && p.team !== 'custom' ? `<p class="sm">${GWPDF[p.team] ? xlnk(GWPDF[p.team], 'Official team rules (PDF)') + ' · ' : ''}${lnk('kill-teams/' + p.team, 'Rules for ' + TEAM[p.team] + ' on Wahapedia')}</p>` : ''}${rosterHtml(i)}${equipHtml(i)}${tdEquip(i)}</div>`;
 }
+/* takes back one of the n selected operatives of a kind */
+const minusBtn = (n, d, nm) => (n ? `<button class="mns" ${d} data-d="1" aria-label="Remove one ${esc(nm)}">− ${n}</button>` : '');
 function npoBox() {
   const C = S.cfg;
   const tot = sum(C.npo.map(n => NPOC[n.card][4]));
@@ -10524,7 +11260,7 @@ function npoBox() {
  <p class="sm">${esc(MISSIONS[C.mission][2])}</p><h3>NPOs <span class="sm" style="color:${tot > cap ? 'var(--red)' : 'var(--mut)'}">${tot}/${cap} wounds</span></h3>
  <div class="ros">${C.npo.map((n, j) => `<div class="r p"><input data-f="nn" data-j="${j}" value="${esc(n.name)}" placeholder="${esc(NPOC[n.card][0])}" aria-label="Name"><span class="sm mut" style="align-self:center">${esc(NPOC[n.card][0])}</span><span class="sm" style="align-self:center">${NPOC[n.card][4]} W</span><button data-a="ndel" data-j="${j}" aria-label="Remove">✕</button></div>`).join('')}</div>
  <div class="acts">${Object.entries(NPOC)
-   .map(([k, c]) => `<button data-a="nadd" data-k="${k}">+ ${esc(c[0])}<i>${c[4]}W</i></button>`)
+   .map(([k, c]) => `<span class="pm"><button data-a="nadd" data-k="${k}">+ ${esc(c[0])}<i>${c[4]}W</i></button>${minusBtn(C.npo.filter(n => n.card === k).length, `data-a="nadd" data-k="${k}"`, c[0])}</span>`)
    .join('')}</div>
  <p class="hint">The total wounds of all NPOs cannot exceed the mission's cap. Brawlers rush into melee, Marksmen shoot from cover.</p></div>`;
 }
@@ -10662,6 +11398,7 @@ function render() {
   save();
   doTop();
   upBtn();
+  renderBan();
 }
 function renderTab() {
   document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === S.tab));
@@ -10789,7 +11526,7 @@ document.addEventListener('click', e => {
       break;
     case 'newgame':
       S.g = null;
-      S.hist = [];
+      histClear();
       S.view = 'setup';
       toTop();
       break;
@@ -10798,13 +11535,13 @@ document.addEventListener('click', e => {
       toTop();
       break;
     case 'undo':
-      if (S.hist.length) {
-        const st0 = G && G.step + '|' + G.tp;
-        S.g = JSON.parse(S.hist.pop());
-        const G2 = g();
-        if (G2 && G2.step + '|' + G2.tp !== st0) toTop();
-      }
+    case 'redo': {
+      const st0 = G && G.step + '|' + G.tp;
+      a === 'undo' ? undo() : redo();
+      const G2 = g();
+      if (G2 && G2.step + '|' + G2.tp !== st0) toTop();
       break;
+    }
     case 'next':
       if (canAdvance()) return;
       push();
@@ -10812,34 +11549,54 @@ document.addEventListener('click', e => {
       toTop();
       break;
     case 'ck':
+      push();
       G.ck[t.dataset.i] = !G.ck[t.dataset.i];
       break;
     case 'setupwin':
       push();
-      G.setupWin = s;
-      G.init = s;
-      if (PK().cards) {
-        G.cards = [{}, {}];
-        G.cards[1 - s].rr = false;
-        log(pname(s) + ' has the initiative during the battle setup, ' + pname(1 - s) + ' gains the Re-roll card');
-      } else log(pname(s) + ' has the initiative during the battle setup');
+      G.ro = null;
+      setSetupWin(G.setupWin === s ? null : s);
       break;
     case 'rolltie': {
       push();
+      G.ro = null;
       const pv = G.prevInit != null ? G.prevInit : G.setupWin || 0;
-      const w = 1 - pv;
-      if (G.rollWin != null && PK().cards && G.tp < 4) delete G.cards[1 - G.rollWin]['c' + G.tp];
-      G.rollWin = w;
-      G.init = w;
-      G.rollTie = true;
-      giveCard(1 - w);
-      log('Roll-off tie: ' + pname(w) + (PK().cards ? ' wins' : ' decides'));
+      G.rollTie ? setRollWin(null) : setRollWin(1 - pv, true);
       break;
     }
+    case 'ro-roll':
+      push();
+      roRoll();
+      break;
+    case 'ro-card': {
+      if (!G.ro || G.ro.d[s] == null) return;
+      push();
+      const k = t.dataset.k;
+      G.cards[s][k] = true;
+      G.ro.d[s] = k === 'rr' ? d6() : G.ro.d[s] + +t.dataset.v;
+      log(pname(s) + ': initiative card ' + (k === 'rr' ? 'Re-roll' : '±' + k[1]) + ' → ' + G.ro.d[s]);
+      roApply();
+      break;
+    }
+    case 'd3':
+      onD3(t.dataset.k, t.dataset.v);
+      break;
+    case 'qr':
+      quickRoll(t.dataset.x, t.dataset.n);
+      break;
+    case 'gb-pass':
+      push();
+      gbPass();
+      break;
+    case 'gb-other':
+      push();
+      log(pname(gbG().t) + ' uses another gambit');
+      gbUsed(gbG().t);
+      break;
     case 'scout': {
       push();
       G.scout = G.scout || [null, null];
-      G.scout[s] = t.dataset.k;
+      G.scout[s] = G.scout[s] === t.dataset.k ? null : t.dataset.k;
       const a = G.scout[0],
         b2 = G.scout[1];
       G.freeP = [a === 'p', b2 === 'p'];
@@ -10862,31 +11619,15 @@ document.addEventListener('click', e => {
       } else G.scoutWin = null;
       break;
     }
-    case 'rollcrit': {
-      const P = PK();
-      const c = P.crit[Math.floor(Math.random() * 3)];
-      C.crit = c[0];
-      if (G) log('Crit Op rolled: ' + c[0]);
-      toast('W3: ' + c[0]);
-      break;
-    }
     case 'rollwin':
       push();
-      if (!pve() && G.rollWin != null && PK().cards && G.tp < 4) delete G.cards[1 - G.rollWin]['c' + G.tp];
-      G.rollWin = s;
-      G.init = s;
-      G.rollTie = false;
-      if (pve()) {
-        log(pname(s) + ' has the initiative');
-      } else {
-        giveCard(1 - s);
-        log(pname(s) + ' wins the roll-off');
-      }
+      G.ro = null;
+      setRollWin(G.rollWin === s && !G.rollTie ? null : s);
       break;
     case 'setinit':
       push();
-      G.init = s;
-      log(pname(s) + ' takes the initiative');
+      G.init = G.init === s ? null : s;
+      if (G.init != null) log(pname(s) + ' takes the initiative');
       break;
     case 'card':
       push();
@@ -10899,11 +11640,18 @@ document.addEventListener('click', e => {
     case 'peek':
       G.peek[s] = !G.peek[s];
       break;
-    case 'prim':
+    case 'prim': {
       push();
-      G.prim[s] = t.dataset.k;
-      log(pname(s) + ' has selected a Primary Op');
+      const p0 = G.prim[s];
+      G.prim[s] = p0 === t.dataset.k ? null : t.dataset.k;
+      if (!G.prim[s]) gbBack(s);
+      else if (!p0) {
+        log(pname(s) + ' has selected a Primary Op');
+        G.peek[s] = false;
+        gbUsed(s);
+      }
       break;
+    }
     case 'tacrev':
       push();
       G.tacRev[s] = !G.tacRev[s];
@@ -10912,39 +11660,45 @@ document.addEventListener('click', e => {
     case 'pch': {
       push();
       G.pch = G.pch || [{}, {}];
-      G.pch[s][t.dataset.n] = t.dataset.v;
-      log(pname(s) + ': ' + t.dataset.n + ' → ' + t.dataset.v);
+      const nm = t.dataset.n,
+        v = G.pch[s][nm] === t.dataset.v ? '' : t.dataset.v;
+      G.pch[s][nm] = v;
+      if (nm === 'Adaptive Tactics') {
+        G.ctTmp = G.ctTmp || {};
+        G.ctTmp[s] = { tp: G.tp, v };
+      }
+      if (v) log(pname(s) + ': ' + nm + ' → ' + v);
+      if (v && G.step === 'gambit' && G.gb && G.gb.w && G.gb.w.n === nm) gbUsed(s);
       break;
     }
-    case 'ploy': {
+    case 'ploy':
       push();
-      const id = t.dataset.id;
-      const pl = id === 'cr' ? { n: 'Command Re-roll', c: 1 } : C.p[s].ploys.find(x => x.id == id);
-      const fr = freeP(s, pl);
-      const cost = fr ? 0 : +(pl && pl.c);
-      if (!pl || G.cp[s] < cost) return;
-      G.cp[s] -= cost;
-      if (fr) {
-        if (abHL(s, pl)) {
-          G.hlFree[s] = 0;
-          log(pname(s) + ': Heroic Leader, ' + pl.n + ' for 0CP');
-        } else {
-          G.freeP[s] = false;
-          log(pname(s) + ' uses the scouting ploy: ' + pl.n + ' for 0CP');
-        }
-      }
-      G.used[s][id] = (G.used[s][id] || 0) + 1;
-      if (id !== 'cr' && (plx(s, pl.n) || {}).ch) {
-        OPEN.add('pl-g-' + s + '-' + id);
-        OPEN.add('pl-t-' + s + '-' + id);
-      }
-      if (!fr) log(pname(s) + ' uses ' + pl.n + ' (' + pl.c + 'CP)');
+      usePloy(s, t.dataset.id);
       break;
-    }
+    case 'unploy':
+      push();
+      unPloy(s, t.dataset.id);
+      break;
     case 'eq':
       push();
       G.eq[s][t.dataset.k]--;
       log(pname(s) + ' uses ' + eqName(t.dataset.k));
+      break;
+    case 'uneq':
+      push();
+      G.eq[s][t.dataset.k]++;
+      log(pname(s) + ' takes back ' + eqName(t.dataset.k));
+      break;
+    case 'unxeq':
+      push();
+      if (G.xeq && G.xeq[s]) {
+        delete G.eq[s][G.xeq[s]];
+        G.xeq[s] = null;
+      }
+      break;
+    case 'unact':
+      push();
+      unAct();
       break;
     case 'act':
       startAct(s, t.dataset.id, false);
@@ -10973,10 +11727,12 @@ document.addEventListener('click', e => {
       }
       break;
     }
-    case 'undoact':
+    case 'undoact': {
       push();
-      G.act.acts.pop();
+      const l = G.act.acts;
+      unDo(t.dataset.k ? l.map(x => x[0]).lastIndexOf(t.dataset.k) : +t.dataset.i);
       break;
+    }
     case 'endact': {
       const o = G.ops[G.act.s].find(x => x.id == G.act.id);
       log(o.name + ': ' + (G.act.acts.map(x => x[2]).join(', ') || 'no action'));
@@ -10992,21 +11748,25 @@ document.addEventListener('click', e => {
       if (o.inc && !was) {
         log(o.name + ' incapacitated');
         if (G.act && G.act.s === s && G.act.id == o.id) {
-          G.act = null;
-          if (nem()) nAdvance();
-          else G.turn = 1 - s;
+          actGone();
         }
       }
       break;
     }
     case 'pickteam':
-      setTeam(+t.dataset.i, t.dataset.k);
+      setTeam(+t.dataset.i, C.p[+t.dataset.i].team === t.dataset.k ? '' : t.dataset.k);
       break;
     case 'radt': {
       const i = +t.dataset.i,
         p = C.p[i],
         o = TD[p.team].ops.find(x => x.k === t.dataset.k);
       const c = p.roster.filter(r => r.tpl === o.k).length;
+      if (t.dataset.d) {
+        const j = p.roster.map(r => r.tpl).lastIndexOf(o.k);
+        if (j >= 0) p.roster.splice(j, 1);
+        saveLib(i);
+        break;
+      }
       p.roster.push({ id: uid(), name: o.n + (o.multi || o.slots ? ' ' + (c + 1) : ''), w: o.w, apl: o.apl, tpl: o.k });
       saveLib(i);
       break;
@@ -11023,22 +11783,6 @@ document.addEventListener('click', e => {
       push();
       const o = op();
       o.gore = (o.gore + 1) % 3;
-      break;
-    }
-    case 'blaze': {
-      push();
-      const a = G.act,
-        o = G.ops[a.s].find(x => x.id == a.id);
-      const r = Math.ceil(d6() / 2);
-      a.blz = r;
-      o.w = abMir(o, o.w - r);
-      log(o.name + ' suffers ' + r + ' damage from Blaze');
-      if (!o.w) {
-        o.inc = true;
-        G.act = null;
-        G.turn = 1 - a.s;
-        log(o.name + ' incapacitated');
-      }
       break;
     }
     case 'kill': {
@@ -11085,6 +11829,8 @@ document.addEventListener('click', e => {
         o.st = 'R';
         o.order = 'C';
       });
+      G.reinfTP = G.tp;
+      gbUsed(1);
       log('Reinforcements: ' + back.map(o => o.name).join(', ') + ' return');
       break;
     }
@@ -11113,6 +11859,11 @@ document.addEventListener('click', e => {
       saveLib(+t.dataset.i);
       break;
     case 'nadd':
+      if (t.dataset.d) {
+        const j = C.npo.map(n => n.card).lastIndexOf(t.dataset.k);
+        if (j >= 0) C.npo.splice(j, 1);
+        break;
+      }
       C.npo.push({ id: uid(), card: t.dataset.k, name: '' });
       break;
     case 'ndel':
@@ -11123,6 +11874,33 @@ document.addEventListener('click', e => {
   }
   render();
 });
+/* use a ploy: pay the CP and remember what was paid, so it can be taken back */
+function usePloy(s, id) {
+  const G = g(),
+    pl = id === 'cr' ? { id, n: 'Command Re-roll', c: 1, t: 'F' } : S.cfg.p[s].ploys.find(x => x.id == id);
+  if (!pl || ployWhy(s, pl) || (id !== 'cr' && G.used[s][id])) return;
+  const fr = freeP(s, pl),
+    cost = fr ? 0 : +pl.c || 0,
+    hl = fr && abHL(s, pl);
+  G.cp[s] -= cost;
+  if (hl) G.hlFree[s] = 0;
+  else if (fr) G.freeP[s] = false;
+  G.used[s][id] = (G.used[s][id] || 0) + 1;
+  G.paid = G.paid || [{}, {}];
+  G.paid[s][id] = { c: cost, hl: hl ? 1 : 0, sc: fr && !hl ? 1 : 0 };
+  if (pl.n === 'Wrath of Vengeance' && G.act) G.act.wr = 1;
+  if (pl.n === 'Gorethirst') G.gth = { s, tp: G.tp };
+  log(
+    hl
+      ? pname(s) + ': Heroic Leader, ' + pl.n + ' for 0CP'
+      : fr
+        ? pname(s) + ' uses the scouting ploy: ' + pl.n + ' for 0CP'
+        : pname(s) + ' uses ' + pl.n + ' (' + pl.c + 'CP)',
+  );
+  if (pl.t !== 'S') return;
+  if ((plx(s, pl.n) || {}).ch) gbG().w = { s, n: pl.n };
+  else gbUsed(s);
+}
 function giveCard(s) {
   const G = g();
   if (!PK().cards || G.tp >= 4) return;
@@ -11199,14 +11977,23 @@ document.addEventListener('change', e => {
     onFrField(t);
     return;
   }
+  if (t.dataset.g === 'ro' && g()) {
+    const G = g();
+    push();
+    G.ro = { d: (G.ro && G.ro.d) || [null, null], n: 0 };
+    G.ro.d[+t.dataset.s] = t.value === '' ? null : +t.value;
+    roApply();
+    render();
+    return;
+  }
   if (t.dataset.g === 'xeq' && t.value) {
     const G = g();
     if (!G) return;
     push();
     const sd = +t.dataset.s,
       k = t.value;
-    const e0 = EQUIP.find(x => x[0] == k);
-    G.eq[sd][k] = e0 && e0[2] ? e0[2] : /Grenades/.test(k) ? 2 : 0;
+    const C0 = S.cfg.p[sd];
+    G.eq[sd][k] = eqUses(k, Object.assign({}, C0.equip, { [k]: 1 }));
     G.xeq = G.xeq || [null, null];
     G.xeq[sd] = k;
     log(pname(sd) + ' additionally selects via Equip: ' + eqName(k));
@@ -11222,7 +12009,7 @@ document.addEventListener('change', e => {
     case 'mode':
       if (C.mode !== v && g()) {
         S.g = null;
-        S.hist = [];
+        histClear();
         toast('Game mode changed: the game in progress has ended.');
       }
       C.mode = v;
@@ -11370,7 +12157,7 @@ function effHit(side) {
     c = d.cond;
   let h = +w.hit || 4;
   const L = [];
-  if ((side ? c.injD : c.injA) && abNoInj(side)) L.push(['Schola Progenium Disciplinarian', 'Injury ignored']);
+  if ((side ? c.injD : c.injA) && noInj(side)) L.push([noInj(side), 'Injury ignored']);
   else if (side ? c.injD : c.injA) {
     h++;
     L.push(['Injured', 'Hit ' + +w.hit + '+ → ' + Math.min(6, h) + '+']);
@@ -11633,8 +12420,9 @@ function activeRules(p) {
   return a.length ? `<ul class="sm rl">${a.map(k => `<li><b>${esc(rname(k, w.r[k]))}:</b> ${esc(WRK[k][4])}</li>`).join('')}</ul>` : '';
 }
 function dieHtml(x, k, grp, i) {
-  const lab = x.auto ? 'A' : x.v;
-  return `<button class="die ${k}${x.auto ? ' auto' : ''}${x.rr ? ' rr' : ''}${x.fresh ? ' roll' : ''}" data-a="d-die" data-g="${grp}" data-i="${i}" aria-label="Dice ${lab}" ${x.auto ? 'disabled' : ''}>${lab}</button>`;
+  const lab = x.auto ? 'A' : x.v,
+    can = !x.auto && (D().tap === 'set' ? !(D().res.f && grp !== 'd') : rrOpen(grp, x) && rrRules(grp).length > 0);
+  return `<button class="die ${k}${can ? '' : ' norr'}${x.auto ? ' auto' : ''}${x.rr ? ' rr' : ''}${x.fresh ? ' roll' : ''}" data-a="d-die" data-g="${grp}" data-i="${i}" aria-label="Dice ${lab}" title="${can ? (D().tap === 'set' ? 'Change value' : 'Re-roll: choose a rule') : x.rr ? 'Already re-rolled' : 'No re-roll available'}" ${can ? '' : 'disabled'}>${lab}</button>`;
 }
 function effList(L) {
   return L.length
@@ -11643,16 +12431,17 @@ function effList(L) {
 }
 function renderDice() {
   const el = $('p-dice');
+  syncDice();
   const d = D(),
     c = d.cond,
     G = g();
   const shoot = d.mode === 'shoot';
   let h = `<div class="row" style="justify-content:space-between"><div class="seg"><button data-a="d-mode" data-v="shoot" class="${shoot ? 'on' : ''}">Shooting</button><button data-a="d-mode" data-v="fight" class="${!shoot ? 'on' : ''}">Melee</button></div><span class="hint">${G ? 'Operatives from the current game can be selected' : 'Roll freely, even without a game in progress'}</span></div>`;
   h += `<div class="pbox" style="--c:${col(d.as)};margin-top:10px"><h3>Attacker</h3><div class="fg">${sideOpt('as', d.as)}${G ? opsOpt('a', d.aop) : ''}</div>${wpPick(0)}${weapHtml('aw', 0)}${activeRules('aw')}${xRules(d.aw)}${!shoot ? optHtml(0) : frOptHtml(0)}
-  <div class="row" style="margin-top:6px"><label class="ckl"><input type="checkbox" data-df="cond.injA" ${c.injA ? 'checked' : ''}> Injured (Hit worsened by 1)</label>${!shoot ? `<label class="ckl">Assisting <input type="number" min="0" max="3" data-df="cond.assA" value="${c.assA}" style="width:64px"></label><label class="ckl">Wounds <input type="number" min="1" max="40" data-df="aW" value="${d.aW}" style="width:70px"></label>` : ''}</div></div>`;
+  <div class="row" style="margin-top:6px">${injHtml(0)}${!shoot ? `<label class="ckl">Assisting <input type="number" min="0" max="3" data-df="cond.assA" value="${c.assA}" style="width:64px"></label><label class="ckl">Wounds <input type="number" min="1" max="40" data-df="aW" value="${d.aW}" ${dOp(0) ? 'disabled' : ''} style="width:70px"></label>` : ''}</div></div>`;
   h += `<div class="pbox" style="--c:${col(d.ds)}"><h3>${shoot ? 'Target' : 'Defender'}</h3><div class="fg">${sideOpt('ds', d.ds)}${G ? opsOpt('d', d.dop) : ''}</div>
-  <div class="fg" style="margin-top:8px">${shoot ? `<label class="f">Save<select data-df="sv" data-num="1">${[2, 3, 4, 5, 6].map(v => `<option value="${v}" ${d.sv == v ? 'selected' : ''}>${v}+</option>`).join('')}</select></label>` : ''}<label class="f">Wounds<input type="number" min="1" max="40" data-df="dW" value="${d.dW}"></label>${shoot ? `<label class="f">Order<select data-df="cond.tord"><option value="E" ${c.tord === 'E' ? 'selected' : ''}>Engage</option><option value="C" ${c.tord === 'C' ? 'selected' : ''}>Conceal</option></select></label>` : ''}</div>
-  ${optHtml(1)}${!shoot ? wpPick(1) + weapHtml('dw', 1) + activeRules('dw') + xRules(d.dw) + `<div class="row" style="margin-top:6px"><label class="ckl"><input type="checkbox" data-df="cond.injD" ${c.injD ? 'checked' : ''}> Injured</label><label class="ckl">Assisting <input type="number" min="0" max="3" data-df="cond.assD" value="${c.assD}" style="width:64px"></label></div>` : ''}</div>`;
+  <div class="fg" style="margin-top:8px">${shoot ? `<label class="f">Save<select data-df="sv" data-num="1">${[2, 3, 4, 5, 6].map(v => `<option value="${v}" ${d.sv == v ? 'selected' : ''}>${v}+</option>`).join('')}</select></label>` : ''}<label class="f">Wounds<input type="number" min="1" max="40" data-df="dW" value="${d.dW}" ${dOp(1) ? 'disabled' : ''}></label>${shoot ? `<label class="f">Order<select data-df="cond.tord" ${dOp(1) ? 'disabled title="Order of the selected operative"' : ''}><option value="E" ${c.tord === 'E' ? 'selected' : ''}>Engage</option><option value="C" ${c.tord === 'C' ? 'selected' : ''}>Conceal</option></select></label>` : ''}</div>
+  ${optHtml(1)}${!shoot ? wpPick(1) + weapHtml('dw', 1) + activeRules('dw') + xRules(d.dw) + `<div class="row" style="margin-top:6px">${injHtml(1)}<label class="ckl">Assisting <input type="number" min="0" max="3" data-df="cond.assD" value="${c.assD}" style="width:64px"></label></div>` : ''}</div>`;
   if (shoot)
     h += `<div class="pbox" style="--c:var(--mut)"><h3>Conditions</h3><div class="fg"><label class="f">Target's cover<select data-df="cond.cover"><option value="none" ${c.cover === 'none' ? 'selected' : ''}>None</option><option value="light" ${c.cover === 'light' ? 'selected' : ''}>Light terrain</option><option value="heavy" ${c.cover === 'heavy' ? 'selected' : ''}>Heavy terrain</option></select></label>
   <label class="f">Shooter on Vantage<select data-df="cond.van" data-num="1"><option value="0" ${!c.van ? 'selected' : ''}>No</option><option value="1" ${c.van == 1 ? 'selected' : ''}>≥2" higher than target</option><option value="2" ${c.van == 2 ? 'selected' : ''}>≥4" higher than target</option></select></label></div>
@@ -11689,21 +12478,27 @@ function renderDice() {
   h += `<div class="row" style="margin:10px 0"><button class="pri big" data-a="d-roll">🎲 Roll</button>${d.res ? '<button data-a="d-clear">Reset</button>' : ''}</div>`;
   if (d.res) h += shoot ? shotRes() : fightRes();
   h += abPendHtml();
+  h += `<div class="row" style="margin-top:12px"><span class="sm mut">Quick roll:</span>${['D3', '2D3', 'D6', '2D6', 'D3+3'].map(x => rollBtn(x)).join('')}${d.q ? `<b class="sm">${esc(d.q)}</b>` : ''}</div>`;
   el.innerHTML = h;
   d.res && ['a', 'd', 'b'].forEach(k => (d.res[k] || []).forEach(x => delete x.fresh));
 }
 function tapBar() {
   const d = D();
-  return `<div class="row sm" style="margin:6px 0"><span class="mut">Tap dice:</span><div class="seg"><button data-a="d-tap" data-v="rr" class="${d.tap === 'rr' ? 'on' : ''}">re-roll</button><button data-a="d-tap" data-v="set" class="${d.tap === 'set' ? 'on' : ''}">change value</button></div><span class="hint">"Change value" for real dice.</span></div>`;
+  return `<div class="row sm" style="margin:6px 0"><span class="mut">Tap dice:</span><div class="seg"><button data-a="d-tap" data-v="rr" class="${d.tap === 'rr' ? 'on' : ''}">re-roll</button><button data-a="d-tap" data-v="set" class="${d.tap === 'set' ? 'on' : ''}">change value</button></div><span class="hint">Re-rolls need a rule that allows them: tap a dice and choose it. "Change value" is for real dice.</span></div>`;
 }
 function rrBtn(p, grp) {
   const d = D(),
     w = d[p],
     r = d.res;
-  const has = rl(w, 'rel') || rl(w, 'cea') || rl(w, 'bal');
-  if (!has || r['rr_' + grp]) return '';
-  const lab = rl(w, 'rel') ? 'Relentless' : rl(w, 'cea') ? 'Ceaseless' : 'Balanced';
+  const k = autoRR(w, grp, r);
+  if (!k || !r[grp].some(x => rrOpen(grp, x) && cls(x.v, effHit(rrSide(grp)).h, rl(w, 'leth')) === 'f')) return '';
+  const lab = WRK[k][1];
   return `<button data-a="d-auto" data-g="${grp}" data-w="${p}" style="min-height:36px;padding:2px 10px;font-size:14px">${lab}: re-roll fails</button>`;
+}
+/* strongest re-roll weapon rule that is still unused in this roll */
+function autoRR(w, grp, r) {
+  if (rrBlocked(grp)) return '';
+  return ['rel', 'cea', 'bal'].find(k => rl(w, k) && (k === 'rel' || !(r.ru || {})[grp + ':' + k])) || '';
 }
 function shotRes() {
   const d = D(),
@@ -11809,7 +12604,10 @@ function diceRoll() {
     const A = Math.min(atkOf(p), accOf(side).A);
     return [...Array(A)].map(() => ({ auto: 1, v: 0 })).concat([...Array(Math.max(0, atkOf(p) - A))].map(() => ({ v: d6(), fresh: 1 })));
   };
+  const act = frActOf();
+  if (act && d.mode === 'shoot' && d.aw.r.heavy) act.hv = d.aw.hx || 'none';
   d.res = {
+    ru: {},
     a: mk('aw', 0),
     d: [...Array(3)].map(() => ({ v: d6(), fresh: 1 })),
     b: d.mode === 'fight' ? mk('dw', 1) : [],
@@ -11836,9 +12634,11 @@ function onDiceClick(a, t) {
       break;
     }
     case 'd-roll':
+      push();
       diceRoll();
       break;
     case 'd-clear':
+      push();
       d.res = null;
       break;
     case 'd-tap':
@@ -11847,7 +12647,8 @@ function onDiceClick(a, t) {
     case 'd-srule': {
       const w = d[t.dataset.w];
       if (w) {
-        w.r[t.dataset.k] = +t.dataset.v || 1;
+        if (w.r[t.dataset.k]) delete w.r[t.dataset.k];
+        else w.r[t.dataset.k] = +t.dataset.v || 1;
         d.res = null;
       }
       break;
@@ -11869,25 +12670,30 @@ function onDiceClick(a, t) {
       const x = R[t.dataset.g][+t.dataset.i];
       if (!x || x.auto) return;
       if (R.f && t.dataset.g !== 'd') return;
-      if (d.tap === 'set') {
-        x.v = (x.v % 6) + 1;
-      } else {
-        if (x.rr) return;
-        x.v = d6();
-        x.rr = 1;
-        x.fresh = 1;
+      if (d.tap !== 'set') {
+        showInfo('rr|' + t.dataset.g + '|' + t.dataset.i);
+        return false;
       }
+      push();
+      x.v = (x.v % 6) + 1;
       break;
     }
+    case 'd-rr':
+      hideInfo();
+      rrDo(t.dataset.g, +t.dataset.i, t.dataset.k);
+      break;
     case 'd-auto': {
       const w = d[t.dataset.w],
         arr = R[t.dataset.g],
         side = t.dataset.g === 'b' ? 1 : 0;
       const h = effHit(side).h;
       const fail = arr.map((x, i) => ({ x, i })).filter(({ x }) => !x.auto && !x.rr && cls(x.v, h, rl(w, 'leth')) === 'f');
+      const k = autoRR(w, t.dataset.g, R);
+      if (!k || !fail.length || R.f) return false;
+      push();
       let pick = [];
-      if (rl(w, 'rel')) pick = fail;
-      else if (rl(w, 'cea')) {
+      if (k === 'rel') pick = fail;
+      else if (k === 'cea') {
         const cnt = {};
         fail.forEach(({ x }) => (cnt[x.v] = (cnt[x.v] || 0) + 1));
         const best = Object.keys(cnt).sort((p, q) => cnt[q] - cnt[p] || p - q)[0];
@@ -11898,7 +12704,8 @@ function onDiceClick(a, t) {
         x.rr = 1;
         x.fresh = 1;
       });
-      R['rr_' + t.dataset.g] = 1;
+      R.ru = R.ru || {};
+      R.ru[t.dataset.g + ':' + k] = 1;
       break;
     }
     case 'd-save': {
@@ -11915,6 +12722,7 @@ function onDiceClick(a, t) {
       break;
     }
     case 'd-hot':
+      push();
       R.hot = d6();
       break;
     case 'd-apply': {
@@ -11959,6 +12767,7 @@ function onDiceClick(a, t) {
       break;
     }
     case 'd-fstart': {
+      push();
       const A = evalAtk(0, R.a),
         B = evalAtk(1, R.b);
       const tok = X => [...Array(X.C)].map(() => ({ k: 'c' })).concat([...Array(X.N)].map(() => ({ k: 'n' })));
@@ -11971,10 +12780,11 @@ function onDiceClick(a, t) {
       break;
     }
     case 'd-fpick':
-      R.f.pick = +t.dataset.i;
+      R.f.pick = R.f.pick === +t.dataset.i ? null : +t.dataset.i;
       break;
     case 'd-strike': {
       if (R.f && R.f.bs === R.f.turn) return false;
+      push();
       const F = R.f,
         s = F.turn,
         o = 1 - s,
@@ -12027,6 +12837,7 @@ function onDiceClick(a, t) {
       break;
     }
     case 'd-bs': {
+      push();
       const F = R.f;
       F.bs = 1;
       F.bsUsed = 1;
@@ -12036,6 +12847,7 @@ function onDiceClick(a, t) {
       break;
     }
     case 'd-block': {
+      push();
       const F = R.f,
         s = F.turn,
         o = 1 - s;
@@ -12048,6 +12860,7 @@ function onDiceClick(a, t) {
       break;
     }
     case 'd-fend':
+      push();
       R.f.done = true;
       break;
     case 'd-fapply': {
@@ -12132,11 +12945,11 @@ function onDiceField(t) {
     const op = G_op(path[0]);
     if (op) {
       if (path === 'aop') {
-        d.cond.injA = op.w < op.mw / 2;
+        d.cond.injA = isInj(op);
         d.aW = op.w;
       } else {
         d.dW = op.w;
-        d.cond.injD = op.w < op.mw / 2;
+        d.cond.injD = isInj(op);
         d.cond.tord = op.order;
       }
     }
@@ -12162,7 +12975,7 @@ function diceFromAct(k) {
   d.aop = a.id;
   d.ds = 1 - a.s;
   d.dop = '';
-  d.cond.injA = o.w < o.mw / 2;
+  d.cond.injA = isInj(o);
   d.aW = o.w;
   d.res = null;
   autoOpt(0);
@@ -12170,6 +12983,172 @@ function diceFromAct(k) {
   d.opt[1] = {};
   loadTplWeapon(0);
   S.tab = 'dice';
+}
+/* dice/reroll: Re-rolls only through a rule that allows them: finds the available rules and the pop-up to choose one */
+/* R.ru = rules used in this roll: 'a:bal' = Balanced used for the attacker's dice. how: one = one dice, val = all dice with the tapped result, any = any dice */
+const rrSide = grp => (grp === 'a' ? 0 : 1);
+function rrBlocked(grp) {
+  const d = D(),
+    e = dOp(1 - rrSide(grp)),
+    t = e && e.tpx;
+  return grp !== 'd' && d.mode === 'fight' && !!t && (t.ab || []).some(x => /^Murderous Dexterity/.test(x[0]));
+}
+function rrRules(grp) {
+  const d = D(),
+    R = d.res,
+    G = g(),
+    side = rrSide(grp),
+    s = side ? d.ds : d.as,
+    m = d.mode === 'shoot' ? 's' : 'f',
+    role = side ? 'd' : 'a',
+    w = grp === 'a' ? d.aw : grp === 'b' ? d.dw : null,
+    o = dOp(side),
+    ru = (R && R.ru) || {},
+    npo = s === 1 && pve(),
+    L = [];
+  if (!R || rrBlocked(grp)) return L;
+  const HOW = { bal: 'one', cea: 'val', rel: 'any' },
+    add = (k, n, how, note, x) => {
+      if (L.some(y => y.k === k) || (how !== 'any' && k !== 'cr' && ru[grp + ':' + k])) return;
+      L.push(Object.assign({ k, n, how, note }, x));
+    };
+  if (w) ['bal', 'cea', 'rel'].forEach(k => rl(w, k) && add(k, WRK[k][1], HOW[k], 'Weapon rule of ' + (w.n || 'the weapon')));
+  if (G && !npo && S.cfg.p[s]) {
+    const tm = S.cfg.p[s].team,
+      gore = frOn() && o && o.gore != null ? o.gore : null;
+    S.cfg.p[s].ploys
+      .filter(x => x.t === 'S' && G.used[s][x.id])
+      .forEach(x => {
+        const X = plx(s, x.n);
+        if (!X) return;
+        const ch = pch(s, x.n),
+          dn = X.dnc ? (X.dnc[ch] || [])[1] : X.dn;
+        if (w)
+          (X.ap || [])
+            .concat((X.apc && X.apc[ch]) || [])
+            .filter(a => a[0].includes(m) && a[1].includes(role) && HOW[a[2]])
+            .forEach(a => {
+              if (x.n === 'Enhanced Violence' && gore != null && gore !== { bal: 1, rel: 2 }[a[2]]) return;
+              add(a[2], x.n + ': ' + WRK[a[2]][1], HOW[a[2]], 'Strategy Ploy. ' + (dn || ''));
+            });
+        if (grp === 'd' && x.n === 'Augmented Endurance' && gore !== 0) {
+          if (gore !== 2) add('aeh', x.n + ' (half Gore Tank)', 'one', 'Strategy Ploy. Re-roll one defence dice.');
+          if (gore !== 1) add('aef', x.n + ' (full Gore Tank)', 'any', 'Strategy Ploy. Re-roll any defence dice.');
+        }
+        if (grp === 'd' && x.n === 'The Emperor Protects') add('emp', x.n, 'val', 'Strategy Ploy. ' + dn);
+      });
+    if (grp === 'a')
+      S.cfg.p[s].ploys
+        .filter(x => x.n === 'Ardent Eradication' && tm === 'sanctifiers')
+        .forEach(x => {
+          if (ru['a:ard']) add('ard', x.n, 'any', 'Firefight Ploy, already paid for this roll.');
+          else if (!ployWhy(s, x)) add('ard', x.n, 'any', 'Firefight Ploy. ' + plx(s, x.n).dn, { cp: freeP(s, x) ? 0 : +x.c, id: x.id });
+        });
+    if (grp === 'a' && m === 's' && G.eq && G.eq[s]) {
+      if (o && o.ammoTP === G.tp) add('ammo', 'Ammo Cache', 'one', 'Ammo Resupply performed this Turning Point.');
+      else if (G.eq[s].ammo > 0) add('ammo', 'Ammo Cache', 'one', 'Only if this operative performed Ammo Resupply (0AP) at the marker. Uses the cache for this TP.');
+    }
+    if (tm && !TD[tm]) add('team', 'Rule of ' + tname(s), 'any', "This team's rules are not stored in the tracker. Check that the rule allows a re-roll.");
+  }
+  if (w && o && o.nem) {
+    const al = o.nem.alg,
+      f = NALG[al];
+    if (al === 'AELDARI') add('aeld', f[1], 'one', f[2]);
+    if (al === 'CHAOS' || al === 'VOTANN' || (al === 'ORK' && m === 'f')) add('bal', f[1] + ': Balanced', 'one', f[2]);
+  }
+  if (!npo) {
+    if (!G) add('cr', 'Command Re-roll', 'one', 'Firefight Ploy, 1CP (no game is running, CP are not counted).');
+    else if (G.step === 'fire' && G.cp[s] >= 1) add('cr', 'Command Re-roll', 'one', 'Firefight Ploy, any number of times per TP.', { cp: 1 });
+  }
+  return L;
+}
+const rrOpen = (grp, x) => !!x && !x.auto && !x.rr && !(D().res.f && grp !== 'd');
+function rrInfo(grp, i) {
+  const R = D().res,
+    x = R && R[grp] && R[grp][i];
+  if (!rrOpen(grp, x)) return null;
+  const s = rrSide(grp) ? D().ds : D().as,
+    L = rrRules(grp);
+  const eff = { one: 'this dice', val: 'all dice showing ' + x.v, any: 'this dice, further dice are possible' };
+  return {
+    t: 'Re-roll the ' + x.v + ': which rule?',
+    s: esc(pname(s)) + ' · ' + (grp === 'd' ? 'defence dice' : 'attack dice'),
+    h: L.length
+      ? `<div class="rrl">${L.map(r => `<button data-a="d-rr" data-g="${grp}" data-i="${i}" data-k="${r.k}"><b>${esc(r.n)}${r.cp != null ? ` · ${r.cp}CP` : ''}</b><span class="sm">Re-rolls ${eff[r.how]}. ${esc(r.note)}</span></button>`).join('')}</div><p class="hint">A dice can never be re-rolled more than once, and the new result counts even if it is worse.</p>`
+      : '<p>No rule currently allows a re-roll of this dice.</p>',
+  };
+}
+function rrDo(grp, i, k) {
+  const d = D(),
+    R = d.res,
+    G = g(),
+    x = R && R[grp] && R[grp][i];
+  if (!rrOpen(grp, x)) return;
+  const r = rrRules(grp).find(y => y.k === k),
+    s = rrSide(grp) ? d.ds : d.as;
+  if (!r) return;
+  push();
+  R.ru = R.ru || {};
+  if (k === 'cr' && G) {
+    G.cp[s]--;
+    G.used[s].cr = (G.used[s].cr || 0) + 1;
+  }
+  if (k === 'ard' && r.id) usePloy(s, r.id);
+  if (k === 'ammo') {
+    const o = dOp(rrSide(grp));
+    if (!(o && o.ammoTP === G.tp)) G.eq[s].ammo--;
+    if (o) o.ammoTP = G.tp;
+  }
+  R.ru[grp + ':' + k] = 1;
+  const v = x.v,
+    l = r.how === 'val' ? R[grp].filter(y => rrOpen(grp, y) && y.v === v) : [x];
+  l.forEach(y => {
+    y.v = d6();
+    y.rr = 1;
+    y.fresh = 1;
+  });
+  if (G) log(pname(s) + ': ' + r.n + ', ' + l.length + ' × ' + v + ' re-rolled → ' + l.map(y => y.v).join(', '));
+}
+/* ---------- automatic conditions: whatever follows from the state of the selected operatives ---------- */
+function syncDice() {
+  const d = D();
+  if (!g() || d.res) return;
+  [0, 1].forEach(w => {
+    const o = G_op(w ? 'd' : 'a');
+    if (!o) return;
+    d[w ? 'dW' : 'aW'] = o.w;
+    d.cond[w ? 'injD' : 'injA'] = isInj(o);
+    if (w) d.cond.tord = o.order;
+    if (frOn()) dOpt(w).pois = !!(o.tok && o.tok.poison);
+  });
+}
+/* rule that lets an injured operative ignore the changes to its weapons, '' if none */
+function noInj(side) {
+  const d = D(),
+    s = side ? d.ds : d.as,
+    o = dOp(side),
+    G = g();
+  if (abNoInj(side)) return 'Schola Progenium Disciplinarian';
+  if (o && o.nem) {
+    if ((o.nem.tr || []).includes('implacable')) return 'Implacable';
+    if (o.nem.alg === 'TYRANID') return NALG.TYRANID[1];
+  }
+  if (G && noFear(s)) return 'And They Shall Know No Fear';
+  return '';
+}
+const injHtml = w => {
+  const c = D().cond,
+    k = w ? 'injD' : 'injA',
+    o = dOp(w);
+  return `<label class="ckl"><input type="checkbox" data-df="cond.${k}" ${c[k] ? 'checked' : ''} ${o ? 'disabled' : ''}> Injured (Hit worsened by 1)${o ? ' <span class="mut">· set automatically</span>' : ''}</label>`;
+};
+/* critical saves on 5+: rule that applies automatically, '' if none */
+function autoCrit5() {
+  const d = D(),
+    t = tplOf(d.ds, dOp(1));
+  if (frHardy()) return 'Hardy';
+  if (abOn() && t && t.def && t.def.dcrit5) return 'Repulsive Fortitude';
+  return '';
 }
 /* dice/team-helpers: Team data in setup and dice roller */
 /* ================= TEAM INTEGRATION ================= */
@@ -12205,9 +13184,9 @@ function setTeam(i, v) {
   if (LIB[v] && ((LIB[v].roster || []).length || (LIB[v].ploys || []).length)) {
     p.roster = JSON.parse(JSON.stringify(LIB[v].roster || []));
     p.ploys = JSON.parse(JSON.stringify(LIB[v].ploys || []));
-  } else if (td) {
+  } else if (td || !v) {
     p.roster = [];
-    p.ploys = td.ploys.map(([n, t, dd]) => ({ id: uid(), n, t, c: 1, d: dd }));
+    p.ploys = td ? td.ploys.map(([n, t, dd]) => ({ id: uid(), n, t, c: 1, d: dd })) : [];
   }
   if (td && !p.ploys.length) p.ploys = td.ploys.map(([n, t, dd]) => ({ id: uid(), n, t, c: 1, d: dd }));
   Object.keys(p.equip).forEach(k => {
@@ -12229,10 +13208,11 @@ function tdRoster(i) {
    .map(o => {
      const c = p.roster.filter(r => r.tpl === o.k).length;
      const max = o.multi ? (o.multi > 1 ? o.multi : 99) : o.slots || 1;
-     return `<button data-a="radt" data-i="${i}" data-k="${o.k}" class="${o.lead ? 'lead' : ''}" ${c >= max ? 'disabled' : ''} title="APL ${o.apl} · Move ${o.mv}&quot; · Save ${o.sv}+ · ${o.w} W">${esc(o.n)}${o.lead ? ' ★' : ''}<i>${o.w}W${c ? ' · ' + c + '×' : ''}</i></button>`;
+     const one = max === 1 && c;
+     return `<span class="pm"><button data-a="radt" data-i="${i}" data-k="${o.k}" ${one ? 'data-d="1"' : ''} class="${o.lead ? 'lead' : ''}${c ? ' sel' : ''}" ${c >= max && !one ? 'disabled' : ''} title="APL ${o.apl} · Move ${o.mv}&quot; · Save ${o.sv}+ · ${o.w} W">${esc(o.n)}${o.lead ? ' ★' : ''}<i>${o.w}W${one ? ' ✓' : ''}</i></button>${one ? '' : minusBtn(c, `data-a="radt" data-i="${i}" data-k="${o.k}"`, o.n)}</span>`;
    })
    .join('')}</div>
- <p class="hint">★ = leader. Tapping adds the operative with its stats. You select weapon options later in the dice helper.</p></div>`;
+ <p class="hint">★ = leader. Tapping adds the operative with its stats, tapping a selected one again (or −) removes it. You select weapon options later in the dice helper.</p></div>`;
 }
 function tdBadge(i) {
   const p = S.cfg.p[i],
@@ -12305,7 +13285,8 @@ function loadTplWeapon(w) {
     t = tplOf(s, o);
   if (!t) return;
   const ty = w ? 'M' : d.mode === 'shoot' ? 'R' : 'M';
-  const x = t.wp.find(q => q[1] === ty);
+  const a = w ? null : frActOf();
+  const x = t.wp.find(q => q[1] === ty && !wpWhy(a, o, q)) || t.wp.find(q => q[1] === ty);
   if (x) d[w ? 'dw' : 'aw'] = wpObj(x);
 }
 function wpPick(w) {
@@ -12319,9 +13300,11 @@ function wpPick(w) {
   const list = t.wp
     .concat(ty === 'R' && td && td.xw && (S.cfg.p[s].equip['f:Blight Grenades'] || t.k === 'bomb') ? td.xw : [])
     .filter(x => x[1] === ty);
-  const cur = d[w ? 'dw' : 'aw'].n;
+  const cur = d[w ? 'dw' : 'aw'].n,
+    act = w ? null : frActOf(),
+    no = list.map(x => [x[0], wpWhy(act, o, x)]).filter(x => x[1]);
   return list.length
-    ? `<div class="wpick"><span class="sm mut">Weapons of ${esc(t.n)}:</span><div class="acts">${list.map(x => `<button data-a="d-wp" data-w="${w ? 'dw' : 'aw'}" data-n="${esc(x[0])}" class="${cur === x[0] ? 'on' : ''}">${esc(x[0])}<i>${x[2]}× ${x[3]}+ ${x[4]}/${x[5]}</i></button>`).join('')}</div></div>`
+    ? `<div class="wpick"><span class="sm mut">Weapons of ${esc(t.n)}:</span><div class="acts">${list.map(x => `<button data-a="d-wp" data-w="${w ? 'dw' : 'aw'}" data-n="${esc(x[0])}" class="${cur === x[0] ? 'on' : ''}" ${no.some(y => y[0] === x[0]) ? 'disabled' : ''}>${esc(x[0])}<i>${x[2]}× ${x[3]}+ ${x[4]}/${x[5]}</i></button>`).join('')}</div>${no.length ? `<p class="hint">Not possible now: ${no.map(y => esc(y[0] + ' (' + y[1] + ')')).join(' · ')}.</p>` : ''}</div>`
     : `<p class="hint">${esc(t.n)} has no ${ty === 'R' ? 'ranged' : 'Melee'} weapon.</p>`;
 }
 function findWp(w, name) {
@@ -12364,15 +13347,16 @@ function optHtml(w) {
   const F = frOn(),
     sw = w ? D().ds : D().as,
     so = w ? D().as : D().ds;
+  const c5 = w && shoot ? autoCrit5() : '';
   const it = [
     F && isT(so, 'plague-marines') ? ['pois', 'Has a Poison token (for Toxic)'] : null,
-    shoot && w ? ['dcrit5', 'Critical save on 5+ (e.g. Repulsive Fortitude, Hardy)'] : null,
+    shoot && w ? ['dcrit5', 'Critical save on 5+' + (c5 ? ` <span class="mut">· set automatically: ${esc(c5)}</span>` : ''), c5] : null,
     F && isT(sw, 'sanctifiers') ? ['red4', 'Sermon active: Dmg of 4+ reduced by 1'] : null,
     F && isT(sw, 'plague-marines') ? ['dr', 'Disgustingly Resilient (D6 per attack dice with 3+ damage)'] : null,
     shoot && w && F && isT(sw, 'goremonger') ? ['cap8', 'Runes of Khorne: max. 8 damage per shot'] : null,
   ].filter(Boolean);
   return (
-    `<div class="row" style="margin-top:6px">${it.map(([k, l]) => `<label class="ckl"><input type="checkbox" data-df="opt.${w}.${k}" ${O[k] ? 'checked' : ''}> ${l}</label>`).join('')}</div>` +
+    `<div class="row" style="margin-top:6px">${it.map(([k, l, auto]) => `<label class="ckl"><input type="checkbox" data-df="opt.${w}.${k}" ${auto || O[k] ? 'checked' : ''} ${auto ? 'disabled' : ''}> ${l}</label>`).join('')}</div>` +
     frOptHtml(w)
   );
 }
@@ -14757,13 +15741,13 @@ document.addEventListener(
     if (!t) return;
     const a = t.dataset.a,
       G = g();
-    if (a === 'setupwin' && G) delete G.dzo;
     if (a === 'ss-dz' && G) {
       e.stopPropagation();
       push();
       const w = G.setupWin;
-      G.dzo = t.dataset.v === 'o' ? w : 1 - w;
-      log(SSL.dzLog(pname(w), t.dataset.v === 'o' ? SSL.dzO : SSL.dzG));
+      const z = t.dataset.v === 'o' ? w : 1 - w;
+      G.dzo = G.dzo === z ? null : z;
+      if (G.dzo != null) log(SSL.dzLog(pname(w), t.dataset.v === 'o' ? SSL.dzO : SSL.dzG));
       render();
     }
     if (a === 'ss-go') {
@@ -14888,7 +15872,7 @@ function ssActApply() {
     const b = e.target.closest('[data-x]');
     if (!b) return;
     if (b.dataset.x === 'export') {
-      const data = { app: 'kt-tracker', v: 1, appVersion: 'v18', at: new Date().toISOString(), state: S, lib: LIB };
+      const data = { app: 'kt-tracker', v: 1, appVersion: 'v19', at: new Date().toISOString(), state: S, lib: LIB };
       const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);

@@ -1,0 +1,204 @@
+/* ui/gambit: Gambit step: whose turn it is, use a gambit or pass, until both pass in succession */
+/* G.gb = {t: side to act, p: passes in succession, end, w: ploy whose selection is still open} */
+const gbNpo = s => s === 1 && pve();
+function gbG() {
+  const G = g();
+  if (!G.gb) {
+    const first = G.init === 2 && G.mv && G.mv.order ? G.mv.order.find(x => x < 2) : G.init || 0;
+    G.gb = { t: first, p: 0, end: false, w: null };
+    gbAuto();
+  }
+  return G.gb;
+}
+/* the NPOs only have the gambits of their mission; otherwise they pass by themselves */
+function gbNpoHas() {
+  const G = g();
+  if (njo()) return !!(NMIS[G.nm].gam && G.tp >= 2 && G.mv.gamTP !== G.tp);
+  return reinfDue() && G.reinfTP !== G.tp;
+}
+function gbAuto() {
+  const b = g().gb;
+  if (b.end || !gbNpo(b.t) || gbNpoHas()) return;
+  b.p++;
+  b.t = 0;
+  if (b.p >= 2) b.end = true;
+}
+function gbUsed(s) {
+  const G = g();
+  if (G.step !== 'gambit') return;
+  const b = gbG();
+  b.p = 0;
+  b.end = false;
+  b.w = null;
+  b.t = 1 - s;
+  gbAuto();
+}
+function gbPass() {
+  const b = gbG();
+  log(pname(b.t) + ' passes (gambit)');
+  b.p++;
+  if (b.p >= 2) b.end = true;
+  else {
+    b.t = 1 - b.t;
+    gbAuto();
+  }
+}
+/* a gambit was taken back: that player is to act again */
+function gbBack(s) {
+  g().gb = { t: s, p: 0, end: false, w: null };
+}
+const primMissing = s => g().tp === 1 && !!PK().prim && !gbNpo(s) && !g().prim[s];
+/* reason why the step can't be left yet */
+function gbWhy() {
+  const b = gbG();
+  if (b.w) return 'First make the selection for ' + b.w.n + '.';
+  return b.end ? '' : 'Alternate using gambits until both players pass in succession.';
+}
+/* reason why a ploy can't be used right now, '' = possible */
+function ployWhy(s, x) {
+  const G = g();
+  if (x.t === 'S') {
+    if (G.step !== 'gambit') return 'Strategy Ploys are used in the Gambit step';
+    if (G.tp === 1 && (plx(s, x.n) || {}).no1) return 'Cannot be used in TP 1';
+    const b = gbG();
+    if (b.w) return 'First make the selection for ' + b.w.n;
+    if (b.end) return 'Both players have passed';
+    if (b.t !== s) return 'It is ' + pname(b.t) + "'s turn";
+  } else {
+    if (G.step !== 'fire') return 'Firefight Ploys are used in the Firefight phase';
+    const r = ployWhen(s, x);
+    if (r) return r;
+  }
+  return G.cp[s] < (freeP(s, x) ? 0 : +x.c) ? 'Not enough CP' : '';
+}
+/* When a Firefight Ploy can be used (official ploy texts): own = own activation or counteraction, opp = reaction to an enemy operative,
+   ca = when you would counteract. Not listed = both. */
+const PLOYT = {
+  'angel-of-death': { 'Adjust Doctrine': 'own', 'Transhuman Physiology': 'opp', 'Shock Assault': 'own', 'Wrath of Vengeance': 'cact' },
+  'plague-marines': { 'Virulent Poison': 'own', 'Curse of Rot': 'own' },
+  goremonger: { 'Unbridled Aggression': 'own', Gorethirst: 'ca', 'Lacerate Flesh': 'own' },
+  sanctifiers: { 'Ardent Eradication': 'own', 'Unwavering Devotion': 'opp' },
+};
+function ployWhen(s, x) {
+  const G = g(),
+    a = G.act,
+    w = (PLOYT[(S.cfg.p[s] || {}).team] || {})[x.n];
+  if (!w) return '';
+  const own = a && a.s === s;
+  if (w === 'ca') return !a && G.turn === s && !ready(s).length ? '' : 'When you would counteract';
+  if (w === 'cact') return own && a.ca ? '' : 'When your operative counteracts';
+  if (w === 'own') return own ? '' : 'During the activation of your own operative';
+  return a && !own ? '' : 'When an enemy operative attacks yours';
+}
+const spent = (s, x) => !!g().used[s][x.id] && x.id !== 'cr';
+function ployBtns(s, type, only) {
+  const G = g();
+  if (s == 1 && pve()) return '';
+  const list = S.cfg.p[s].ploys.filter(x => x.t === type);
+  const all = (type === 'F' ? [{ id: 'cr', n: 'Command Re-roll', c: 1, t: 'F' }] : []).concat(list).filter(x => !only || only(x));
+  if (!list.length && type === 'S')
+    return `<p class="hint">${esc(pname(s))}: no Strategy ploys entered (add them in the setup).</p>`;
+  return `<div style="margin:6px 0"><b style="color:${col(s)}">${esc(pname(s))}</b> <span class="sm mut">${G.cp[s]}CP</span><div class="acts" style="margin-top:4px">${all
+    .map(x => {
+      const cr = x.id === 'cr',
+        n = G.used[s][x.id] || 0,
+        why = ployWhy(s, x),
+        info = ib(cr ? 'cr' : 'p|' + s + '|' + x.n, x.n + ' reveal');
+      if (spent(s, x))
+        return `<span class="pw"><button data-a="unploy" data-s="${s}" data-id="${esc(x.id)}" class="done" title="Used. Tap to take it back.">${esc(x.n)}<i>✓</i></button>${info}</span>`;
+      return `<span class="pw"><button data-a="ploy" data-s="${s}" data-id="${esc(x.id)}" title="${esc(why || (cr ? 'Re-roll one attack or defence dice' : plk(s, x)))}" ${why ? 'disabled' : ''}>${esc(x.n)}<i>${freeP(s, x) ? '0CP' : +x.c + 'CP'}</i></button>${info}</span>${
+        cr && n ? `<button data-a="unploy" data-s="${s}" data-id="cr">Command Re-roll used ${n}×<i>take back 1</i></button>` : ''
+      }`;
+    })
+    .join('')}</div></div>`;
+}
+/* used ploys that still need or allow a selection, such as the doctrine of Combat Doctrine */
+function ployChoices(s, type) {
+  const G = g();
+  if (gbNpo(s)) return '';
+  return S.cfg.p[s].ploys
+    .filter(x => x.t === type && G.used[s][x.id])
+    .map(x => {
+      const X = plx(s, x.n) || {};
+      let h = '';
+      if (X.ch)
+        h += `<div class="wr">${X.ch
+          .filter(([v]) => !(x.n === 'Adaptive Tactics' && v === S.cfg.p[s].ct1))
+          .map(
+            ([v, d]) =>
+              `<button data-a="pch" data-s="${s}" data-n="${esc(x.n)}" data-v="${esc(v)}" class="${pch(s, x.n) === v ? 'on' : ''}" title="${esc(d)}">${esc(v)}</button>${ib('ch|' + s + '|' + x.n + '|' + v, v + ' reveal')}`,
+          )
+          .join('')}</div>`;
+      if (PLOYD[x.n]) h += `<div class="row">${PLOYD[x.n].map(([d, l]) => `<span class="sm">${l}</span>${rollBtn(d, x.n)}`).join(' ')}</div>`;
+      return h ? `<div class="box" style="border-color:${col(s)}"><p class="sm" style="margin:0 0 6px"><b>${esc(x.n)}</b>: ${X.ch ? 'select' : 'roll'}</p>${h}</div>` : '';
+    })
+    .join('');
+}
+const PLOYD = {
+  'Destructive Demise': [
+    ['D3', 'Tank empty'],
+    ['D3+1', 'half'],
+    ['D3+2', 'full'],
+  ],
+  'Lacerate Flesh': [['D3', 'If the tank cannot be decreased']],
+};
+/* the whole step; npoHtml = box with the gambits of the NPOs */
+function gambitHtml(npoHtml) {
+  const G = g(),
+    b = gbG(),
+    P = PK(),
+    t = b.t;
+  let h = `<p>Starting with the initiative, the players alternate: use <b>one</b> STRATEGIC GAMBIT or pass. The step ends when both pass in succession. Each gambit only once per TP.${pve() ? ' NPOs only use the gambits of their mission and otherwise pass.' : ''}</p>`;
+  if (G.tp === 1 && G.freeP && (G.freeP[0] || G.freeP[1]))
+    h += `<p class="hint"><b>Scouting ploy:</b> ${[0, 1]
+      .filter(x => G.freeP[x])
+      .map(x => esc(pname(x)))
+      .join(' and ')} can use one Strategy Ploy for 0CP in this Strategy phase.</p>`;
+  if (b.end) h += `<div class="box gbx" style="border-color:var(--ok)"><h3>Both passed: Gambit step complete</h3><p class="sm">Continue with the Firefight phase.</p></div>`;
+  else if (gbNpo(t))
+    h += `<div class="box gbx" style="border-color:${col(1)}"><h3 style="color:${col(1)}">${esc(pname(1))}: gambit</h3>${npoHtml || ''}<div class="row"><button data-a="gb-pass">Skip: NPOs pass</button></div></div>`;
+  else {
+    const pm = primMissing(t);
+    h += `<div class="box gbx" style="border-color:${col(t)}"><h3 style="color:${col(t)}">${esc(pname(t))}: use one gambit or pass</h3>${b.p ? `<p class="sm">${esc(pname(1 - t))} has passed. If ${esc(pname(t))} passes too, the step ends.</p>` : ''}`;
+    if (b.w) h += `<p class="sm">Make the selection for <b>${esc(b.w.n)}</b> below, then it is ${esc(pname(1 - t))}'s turn.</p>`;
+    else
+      h += `${pm ? `<p class="sm"><b>Primary Op</b>${ib('g|prim', 'Explain Primary Op')}: required gambit in the first TP, selected in secret.</p>${primPick(t)}` : ''}${ployBtns(t, 'S')}${frGambit(t)}<div class="row" style="margin-top:8px"><button class="pri" data-a="gb-pass" ${pm ? 'disabled' : ''}>Pass</button><button data-a="gb-other" title="A gambit the tracker doesn't list, for example from a Tac Op, equipment or a team rule">Other gambit used</button></div>${pm ? '<p class="hint">Pass is possible once the Primary Op is selected.</p>' : ''}`;
+    h += '</div>';
+  }
+  h += [0, 1].map(s => ployChoices(s, 'S') + frDw(s)).join('');
+  const used = [0, 1].filter(s => !gbNpo(s) && S.cfg.p[s].ploys.some(x => x.t === 'S' && G.used[s][x.id]));
+  if (used.length)
+    h += `<div class="box"><h3>Used this Turning Point</h3>${used
+      .map(
+        s =>
+          `<div class="row" style="margin:4px 0"><b class="sm" style="color:${col(s)}">${esc(pname(s))}</b>${S.cfg.p[s].ploys
+            .filter(x => x.t === 'S' && G.used[s][x.id])
+            .map(
+              x =>
+                `<span class="chip on">${esc(x.n)}${pch(s, x.n) ? ': ' + esc(pch(s, x.n)) : ''}${ib('p|' + s + '|' + x.n, x.n + ' reveal')}<button class="chx" data-a="unploy" data-s="${s}" data-id="${esc(x.id)}" aria-label="Take back ${esc(x.n)}">✕</button></span>`,
+            )
+            .join('')}</div>`,
+      )
+      .join('')}</div>`;
+  if (G.tp === 1 && P.prim) {
+    const l = [0, 1].filter(s => !gbNpo(s) && G.prim[s]);
+    if (l.length) h += `<div class="box"><h3>Primary Op selected (in secret)</h3>${l.map(s => primPick(s)).join('')}</div>`;
+  }
+  return h;
+}
+/* ---------- Firefight Ploys during an activation: own ploys, and separately the reactions of the other side ---------- */
+function ffPloys() {
+  const G = g(),
+    a = G.act,
+    own = a.ctrl != null ? a.ctrl : a.s;
+  const fits = s => x => spent(s, x) || !ployWhen(s, x);
+  let h = '';
+  if (own < 2 && !gbNpo(own))
+    h += `<div class="box"><h3>Firefight Ploys</h3>${ployBtns(own, 'F', fits(own))}${ployChoices(own, 'F')}</div>`;
+  [0, 1]
+    .filter(s => s !== own && !gbNpo(s))
+    .forEach(s => {
+      h += `<div class="box react" style="--c:${col(s)}"><h3>↩ Reaction of ${esc(pname(s))}</h3><p class="hint">Only in response to what ${esc(pname(a.s))} ${pname(a.s) === 'NPOs' ? 'do' : 'does'} now, for example when your operative is shot at, fought or incapacitated.</p>${ployBtns(s, 'F', fits(s))}${ployChoices(s, 'F')}</div>`;
+    });
+  return h;
+}
