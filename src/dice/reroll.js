@@ -148,7 +148,7 @@ function noInj(side) {
     if ((o.nem.tr || []).includes('implacable')) return 'Implacable';
     if (o.nem.alg === 'TYRANID') return NALG.TYRANID[1];
   }
-  if (G && noFear(s)) return 'And They Shall Know No Fear';
+  if (G && injIgn(s)) return injIgn(s);
   return '';
 }
 const injHtml = w => {

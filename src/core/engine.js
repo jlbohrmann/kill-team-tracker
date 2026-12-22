@@ -252,7 +252,7 @@ function startAct(s, id, ca) {
   push();
   const G = g();
   const o = G.ops[s].find(x => x.id == id);
-  G.act = { s, id, acts: [], ca: !!ca, bk: { order: o.order, mania: o.mania, optics: o.optics, incv: o.incv } };
+  G.act = { s, id, acts: [], ca: !!ca, bk: { order: o.order, mania: o.mania, optics: o.optics, incv: o.incv, ape: o.ape && JSON.parse(JSON.stringify(o.ape)) } };
   if (o.nem && o.nem.tower) o.order = 'E';
   if (ca && o.order === 'C' && gorethirst(s) && !astartes(s)) {
     o.order = 'E';
@@ -263,6 +263,7 @@ function startAct(s, id, ca) {
     delete o.mania;
     delete o.optics;
     if (o.incv) o.incvA = 1;
+    Object.values(o.ape || {}).forEach(x => (x.a = 1));
   }
   if (!ca && frOn() && o.tok && o.tok.poison) {
     o._pois = 1;

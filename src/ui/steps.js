@@ -369,7 +369,7 @@ const PLOYX = {
       x: 'Select the new doctrine at Combat Doctrine (Gambit step or Ploys tab).',
     },
     'Transhuman Physiology': {
-      k: 'When being shot at, retain one normal save as a critical success.',
+      k: 'When being shot at, retain one of your normal successes as a critical success.',
       w: 'When an Angels of Death operative is shot at, in the Roll Defence Dice step.',
       e: ['You retain one of your normal successes as a critical success.'],
       m: 's',
@@ -393,7 +393,7 @@ const PLOYX = {
   },
   'plague-marines': {
     Contagion: {
-      k: 'Enemy operatives near Poison or the Icon Bearer: −2" Move, Hit worsened by 1.',
+      k: 'Enemy operatives with a Poison token within 3" of a Plague Marine, or within 3" of the Icon Bearer: −2" Move, Hit worsened by 1 (not cumulative with injured).',
       e: [
         'Until the end of the TP, enemy operatives have −2" Move and their weapons\' Hit stat is worsened by 1 (not cumulative with being injured) while one of these conditions applies:',
         'It has one of your Poison tokens and is within 3" of one of your Plague Marines, visible to either.',
@@ -404,7 +404,7 @@ const PLOYX = {
       dn: "If an enemy operative within Contagion range rolls, its weapon's Hit stat is worsened by 1: tick “Injured” for the enemy operative unless it is already injured.",
     },
     'Lumbering Death': {
-      k: 'Ceaseless after moving no more than 3" and when retaliating.',
+      k: 'Weapons have Ceaseless when shooting or fighting in an activation in which the operative hasn\'t moved more than 3", and whenever it retaliates.',
       e: [
         "Until the end of the TP, your Plague Marines' weapons have Ceaseless:",
         'when shooting or fighting during an activation in which they have moved no more than 3",',
@@ -419,7 +419,7 @@ const PLOYX = {
       ],
     },
     'Cloud of Flies': {
-      k: 'Marker: Plague Marines near it are obscured against shots from distance.',
+      k: 'A Plague Marine wholly within 1" of the marker is obscured when the shooter is more than 3" away.',
       du: 'The marker remains until the Ready step of the next Strategy phase.',
       e: [
         'Place a Cloud of Flies marker in the killzone.',
@@ -439,7 +439,7 @@ const PLOYX = {
       ],
     },
     'Virulent Poison': {
-      k: 'A nearby enemy operative gains a Poison token.',
+      k: 'One enemy operative within 3", or visible to and within 7", gains a Poison token.',
       w: "During a Plague Marine's activation or counteraction, before or after an action.",
       e: [
         'One enemy operative within 3" of it, or visible within 7" of it, gains one of your Poison tokens if it doesn\'t already have one.',
@@ -456,11 +456,11 @@ const PLOYX = {
       dn: 'Disgustingly Resilient applies to every attack without a roll.',
     },
     'Poisonous Demise': {
-      k: 'When incapacitated: Poison or 1 damage for nearby enemy operatives.',
+      k: 'When incapacitated: each enemy operative visible to and within 3" gains a Poison token, or suffers 1 damage if it already has one.',
       w: 'When a Plague Marine is incapacitated, before it is removed.',
       e: [
-        'Each enemy operative visible within 3" gains one of your Poison tokens.',
-        'Any that already have one, including one just gained, suffer 1 damage instead.',
+        'Each enemy operative visible to and within 3" of it gains one of your Poison tokens (if it doesn\'t already have one).',
+        'Each of those that already has one of your Poison tokens, including one gained during this action, suffers 1 damage instead.',
       ],
     },
     'Curse of Rot': {
@@ -524,15 +524,15 @@ const PLOYX = {
       ap: [['f', 'a', 'sev']],
     },
     Gorethirst: {
-      k: 'Counteract with a Goremonger with a Conceal order.',
+      k: 'Counteract with a Goremonger that has a Conceal order: it changes to Engage and can only Charge, Shoot or Fight.',
       w: 'When you would counteract.',
       e: [
-        'You can counteract with a Goremonger that has a Conceal order.',
+        'You can counteract with one friendly Goremonger that has a Conceal order.',
         'First its order changes to Engage, and it can only perform Charge, Shoot or Fight during this counteraction.',
       ],
     },
     'Destructive Demise': {
-      k: 'When incapacitated, damage to an enemy operative based on the Gore Tank.',
+      k: 'When incapacitated: one enemy operative within its control range suffers D3 (tank empty), D3+1 (half) or D3+2 (full) damage.',
       w: 'When a Goremonger is incapacitated, before it is removed.',
       e: ['One enemy operative within its control range suffers damage based on its Gore Tank:', 'empty: D3', 'half: D3+1', 'full: D3+2'],
     },
@@ -599,7 +599,7 @@ const PLOYX = {
       dn: 'Ignore the damage of one normal success.',
     },
     'Ardent Eradication': {
-      k: 'Re-roll attack dice against targets near the ORATOR.',
+      k: 'Re-roll any of your attack dice against an enemy operative within 3" of the ORATOR (6" if a Confessor).',
       w: 'After rolling the attack dice of a Sanctifier shooting or fighting an enemy operative within 3" of the ORATOR (within 6" if the ORATOR is a Confessor).',
       e: ['You can re-roll any of your attack dice.'],
       m: 'sf',
@@ -607,12 +607,12 @@ const PLOYX = {
       dn: 'Target near the ORATOR: re-roll any attack dice.',
     },
     'Redeemed Through Fire': {
-      k: 'When incapacitated with a Blaze weapon: Blaze for nearby enemy operatives.',
+      k: 'When a Sanctifier with a Blaze weapon is incapacitated: each enemy operative visible to and within 2" gains a Blaze token.',
       w: 'When a Sanctifier with a Blaze weapon is incapacitated, before it is removed.',
-      e: ['Each enemy operative visible within 2" gains one of your Blaze tokens if it doesn\'t already have one.'],
+      e: ['Each enemy operative visible to and within 2" of it gains one of your Blaze tokens if it doesn\'t already have one.'],
     },
     'Unwavering Devotion': {
-      k: 'Another Sanctifier takes the attack for the ORATOR or Miraculist.',
+      k: 'Another Sanctifier visible to and within 3" becomes the target instead of the ORATOR or Miraculist.',
       w: 'When the ORATOR or Miraculist is selected as the target of a shot or as the enemy operative in a fight.',
       e: [
         'Another Sanctifier (not Confessor, Miraculist or ORATOR) visible within 3" of the first becomes the target or enemy operative instead, even if it wouldn\'t otherwise be valid.',

@@ -2,12 +2,12 @@
 /* ================= TEAM INTEGRATION ================= */
 const TOKN = { poison: 'Poison', blaze: 'Blaze', bleed: 'Bleeding' };
 const XR = {
-  Poison: 'The enemy operative gains a Poison token when damaged (1 damage whenever it is activated).',
-  Toxic: '+1 to both Dmg stats against targets with your Poison token.',
-  Blaze: 'Critical damage gives a Blaze token (D3 damage whenever it is activated).',
+  Poison: 'If you inflict damage with any successes, the target gains a Poison token (1 damage whenever it is activated).',
+  Toxic: '+1 to both Dmg stats against an enemy operative that had one of your Poison tokens at the start of the action.',
+  Blaze: 'If you inflict damage with any critical successes, the target gains a Blaze token (D3 damage whenever it is activated).',
   Psychic: 'Psychic weapon.',
-  Ritual: 'Damage in melee can increase the Gore Tank.',
-  Drag: 'The target can be dragged towards the shooter.',
+  Ritual: 'The first time you inflict damage in the sequence, you can increase this operative\'s Gore Tank.',
+  Drag: 'Before damage, move the target up to 2" per unblocked success towards this operative, as close as possible.',
 };
 function tokTypes(side) {
   if (!frOn()) return [];

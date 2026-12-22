@@ -26,7 +26,7 @@ const KW = [
     'Heavy \\([A-Za-z ]+ only\\)',
     'Heavy (x only)',
     'Weapon rule',
-    "The operative cannot shoot with this weapon if it has moved during this activation or counteraction, and cannot move after using it. Only the named move is allowed, e.g. a Dash with “Heavy (Dash only)”. The Guard action isn't prevented.",
+    "An operative cannot use this weapon in an activation or counteraction in which it moved, and cannot move in one in which it used this weapon. Only the named move is allowed, e.g. Dash with “Heavy (Dash only)”. The Guard action isn't prevented.",
     APX,
   ],
   [
@@ -42,7 +42,7 @@ const KW = [
     'Accurate(?: \\d)?',
     'Accurate x',
     'Weapon rule',
-    'You can retain up to x attack dice as normal successes without rolling them. Several Accurate rules together count as Accurate 2.',
+    'You can retain up to x attack dice as normal successes without rolling them. If a weapon has more than one instance of Accurate, you can treat them as one Accurate 2 instead.',
     APX,
   ],
   ['bal', 'Balanced', 'Balanced', 'Weapon rule', 'You can re-roll one of your attack dice.', APX],
@@ -54,13 +54,13 @@ const KW = [
     'The selected valid target is the primary target. Then shoot each secondary target separately: all other operatives visible to and within x of the primary target, including friendly ones and those with a Conceal order. Secondary targets are in cover and obscured if the primary target was.',
     APX,
   ],
-  ['bru', 'Brutal', 'Brutal', 'Weapon rule', 'The enemy can only block with critical successes.', APX],
+  ['bru', 'Brutal', 'Brutal', 'Weapon rule', 'Your opponent can only block with critical successes.', APX],
   [
     'cea',
     'Ceaseless',
     'Ceaseless',
     'Weapon rule',
-    'You can re-roll all of your attack dice with one particular result, for example all 2s.',
+    'You can re-roll any of your attack dice results of one result, for example any of your results of 2.',
     APX,
   ],
   [
@@ -76,7 +76,7 @@ const KW = [
     'Hot',
     'Hot',
     'Weapon rule',
-    "After using it, roll a D6. If the result is less than the weapon's Hit stat, the operative suffers damage equal to double the result. With several uses in one action (e.g. Blast), only one roll.",
+    "After an operative uses this weapon, roll one D6. If the result is less than the weapon's Hit stat, inflict damage on that operative equal to the result multiplied by two. If the weapon is used several times in one action (e.g. Blast), still only roll once.",
     APX,
   ],
   [
@@ -84,7 +84,7 @@ const KW = [
     'Lethal(?: \\d\\+)?',
     'Lethal x+',
     'Weapon rule',
-    'Successes of x+ are critical successes, for example with Lethal 5+ all 5s and 6s.',
+    'Your successes equal to or greater than x are critical successes, for example results of 5 and 6 with Lethal 5+.',
     APX,
   ],
   [
@@ -101,7 +101,7 @@ const KW = [
     'Punishing',
     'Punishing',
     'Weapon rule',
-    'If you retain at least one critical success, you can retain one fail as a normal success.',
+    'If you retain any critical successes, you can retain one of your fails as a normal success instead of discarding it.',
     APX,
   ],
   ['rng', 'Range \\d+"', 'Range x', 'Weapon rule', 'Only operatives within x of the active operative can be valid targets.', APX],
@@ -111,7 +111,7 @@ const KW = [
     'Rending',
     'Rending',
     'Weapon rule',
-    'If you retain at least one critical success, you can retain one normal success as a critical success.',
+    'If you retain any critical successes, you can retain one of your normal successes as a critical success instead.',
     APX,
   ],
   ['sat', 'Saturate', 'Saturate', 'Weapon rule', 'The defender cannot retain cover saves.', APX],
@@ -128,7 +128,7 @@ const KW = [
     'Severe',
     'Severe',
     'Weapon rule',
-    "If you don't retain any critical successes, you can change one normal success to a critical success. Devastating and Piercing Crits then apply, Punishing and Rending don't.",
+    "If you don't retain any critical successes, you can change one of your normal successes to a critical success. Devastating and Piercing Crits still take effect, but Punishing and Rending don't.",
     APX,
   ],
   [
@@ -136,7 +136,7 @@ const KW = [
     'Shock(?! Assault| Array)',
     'Shock',
     'Weapon rule',
-    "With the first strike with a critical success in each sequence, also discard one of the enemy's unresolved normal successes, or a critical success if it has none.",
+    "The first time you strike with a critical success in each sequence, also discard one of your opponent's unresolved normal successes (or a critical success if there are none).",
     APX,
   ],
   ['sil', 'Silent', 'Silent', 'Weapon rule', 'The operative can shoot with this weapon even with a Conceal order.', APX],
@@ -145,7 +145,7 @@ const KW = [
     'Stun(?! [Gg]renade| test)',
     'Stun',
     'Weapon rule',
-    'If you retain at least one critical success, the target has APL −1 until the end of its next activation.',
+    'If you retain any critical successes, subtract 1 from the APL stat of the operative this weapon is used against until the end of its next activation.',
     APX,
   ],
   [
@@ -200,7 +200,7 @@ const KW = [
     'Place Marker',
     'Place Marker (1AP)',
     'Action',
-    "Place a carried marker within the operative's control range. If a carrier is incapacitated, it must do this for 0AP before it is removed. Not during the same activation as Pick Up Marker.",
+    "Place a marker the active operative is carrying within its control range. An operative carrying a marker that is incapacitated must do this for 0AP before it is removed. Otherwise not during the same activation as Pick Up Marker.",
     CR + '#Place-Marker',
   ],
   [
@@ -232,7 +232,7 @@ const KW = [
     'Charge',
     'Charge (1AP)',
     'Action',
-    'Like Reposition with an additional 2". The operative can move within enemy control range and must finish there. If it reaches an enemy operative that no friendly operative is within control range of, it cannot leave that operative\'s control range again. Not with a Conceal order, not if already within enemy control range, and not during the same activation as Fall Back or Reposition.',
+    'Like Reposition, but the operative can move an additional 2". It can move, and must finish the move, within control range of an enemy operative. If it moves within control range of an enemy operative that no other friendly operative is within control range of, it cannot leave that control range. Not with a Conceal order, not if already within control range of an enemy operative, and not during the same activation as Reposition, Dash or Fall Back.',
     CR + '#Charge',
   ],
   [
@@ -240,7 +240,7 @@ const KW = [
     'Shoot',
     'Shoot (1AP)',
     'Action',
-    'Select a ranged weapon, select a valid target with no friendly operatives within its control range, roll attack and defence dice, resolve damage. Not with a Conceal order (except Silent) and not while within control range of an enemy operative.',
+    'Select a ranged weapon and collect attack dice equal to its Atk stat. Select an enemy operative that is a valid target and has no friendly operatives within its control range. Roll the attack dice; the defender rolls three defence dice. Defence successes block attack successes: a normal one blocks a normal one, two normal ones block a critical one, a critical one blocks either. Each unblocked success inflicts damage. Not with a Conceal order (except with Silent) and not while within control range of an enemy operative.',
     CR + '#Shoot',
   ],
   [
@@ -248,7 +248,7 @@ const KW = [
     'Fight',
     'Fight (1AP)',
     'Action',
-    "Select an enemy operative within control range; it retaliates. Both select a melee weapon and roll simultaneously. Alternating, starting with the attacker, each resolves one success: a strike inflicts damage, a block cancels one of the enemy's unresolved successes. Each assisting friendly operative improves the Hit stat by 1.",
+    "Select an enemy operative within the active operative's control range; it retaliates. Both players select a melee weapon and roll their attack dice simultaneously. Then, starting with the attacker, they alternate resolving one success. Strike: inflict its damage. Block: discard one of the opponent's unresolved successes (a normal success only blocks a normal one, a critical success blocks either). Each friendly operative that assists improves the Hit stat by 1: it must be within control range of the enemy operative in that fight and not of another enemy operative.",
     CR + '#Fight',
   ],
   [
@@ -272,7 +272,7 @@ const KW = [
     '[Cc]ounteract(?:s|ed|ing|ions?)?',
     'Counteract',
     'Core rule',
-    'If all your operatives are expended but your opponent still has ready ones, instead of an activation you can have one of your expended operatives with an Engage order perform a 1AP action for free (not Guard). Each operative only once per TP, moving no more than 2". Optional.',
+    'When you would activate a ready friendly operative, if all your operatives are expended but your opponent still has ready operatives, you can select an expended friendly operative with an Engage order to perform a 1AP action (excluding Guard) for free. Each operative can only counteract once per Turning Point and cannot move more than 2" while doing so. Counteracting is optional. It is not an activation, so action restrictions do not apply.',
     CR + '#Counteract',
   ],
   // Orders und Grundbegriffe
@@ -281,7 +281,7 @@ const KW = [
     'Engage',
     'Engage',
     'Order',
-    'The operative acts as normal and can counteract. It is a valid target as soon as it is visible; in cover, however, it gets a cover save.',
+    'The operative can perform actions as normal and can counteract. It is a valid target whenever it is visible. If it is in cover, it has a cover save.',
     CR + '#Orders',
   ],
   [
@@ -289,7 +289,7 @@ const KW = [
     'Conceal',
     'Conceal',
     'Order',
-    'The operative cannot perform Shoot or Charge and cannot counteract. In exchange, it is not a valid target while in cover. All operatives are set up with Conceal; the order is changed when activating.',
+    'The operative cannot perform Shoot and Charge actions, and it cannot counteract. However, it is not a valid target while in cover. Operatives are set up before the battle with a Conceal order; you select the order whenever the operative is activated.',
     CR + '#Orders',
   ],
   [
@@ -305,7 +305,7 @@ const KW = [
     '(?:in )?[Cc]over(?: saves?)?',
     'Cover',
     'Core rule',
-    'An operative is in cover if intervening terrain is within its control range, but not if the other operative is within 2". With a Conceal order it is not a valid target while in cover. With an Engage order it is a valid target but gets a cover save: one defence dice counts as a normal success without being rolled.',
+    'An operative is in cover if there is intervening terrain within its control range. It cannot be in cover while within 2" of the other operative. In cover with a Conceal order, it is not a valid target. In cover with an Engage order, it is a valid target but has a cover save: the defender can retain one normal success without rolling it. An operative cannot be in cover from and obscured by the same terrain feature; the defender selects one of them.',
     CR + '#Cover',
   ],
   [
@@ -313,7 +313,7 @@ const KW = [
     '[Oo]bscured',
     'Obscured',
     'Core rule',
-    'An operative is obscured if intervening Heavy terrain is more than 1" from both operatives. When shooting it, the attacker discards one success of their choice, and all critical successes count as normal successes.',
+    'An operative is obscured if there is intervening Heavy terrain, but not by the parts of it that are within 1" of either operative. While the target is obscured, the attacker must discard one success of their choice, and all their critical successes are retained as normal successes and cannot be changed to critical successes.',
     CR + '#Obscured',
   ],
   [
@@ -345,7 +345,7 @@ const KW = [
     '[Ii]njured',
     'Injured',
     'Core rule',
-    'If an operative has fewer than half its starting wounds, it is injured: Move −2" and its weapons\' Hit stat is worsened by 1.',
+    'While an operative has fewer than half its starting wounds remaining, it is injured: subtract 2" from its Move stat and worsen the Hit stat of its weapons by 1. A Move stat can never be changed to less than 4".',
     CR + '#Damage',
   ],
   [
@@ -353,7 +353,7 @@ const KW = [
     '[Ii]ncapacitated',
     'Incapacitated',
     'Core rule',
-    "When an operative's wounds are reduced to 0, it is incapacitated and removed from the killzone. If a rule allows it to act first, it can perform no more than one free action (except Place Marker).",
+    "When an operative's wounds are reduced to 0 or less, it is incapacitated, then removed from the killzone. If rules allow it to perform a free action before it is removed, it cannot perform more than one (excluding Place Marker).",
     CR + '#Damage',
   ],
   [
@@ -361,7 +361,7 @@ const KW = [
     '[Cc]ontest(?:s|ed|ing)?',
     'Contesting and controlling markers',
     'Core rule',
-    "Operatives contest markers within their control range. A side controls a marker if the total APL of its operatives there is higher than the enemy's. Control doesn't change during an action. An operative carrying a marker contests and controls it alone.",
+    "Operatives contest markers within their control range. Friendly operatives control a marker if the total APL stat of those contesting it is greater than that of the enemy operatives contesting it. Control cannot change during an action. While an operative is carrying a marker, it contests and controls that marker and is the only operative that can.",
     CR + '#Markers',
   ],
   [
@@ -369,7 +369,7 @@ const KW = [
     'APL',
     'APL',
     'Core rule',
-    'Action Point Limit: how many action points an operative can spend per activation. Each action only once per activation.',
+    'Action Point Limit: how many action points (AP) an operative can spend on actions during its activation. It is also used to determine control of markers. However many changes affect it, the total can never be more than 1 above or 1 below the normal APL.',
     CR + '#Datacards',
   ],
   [
@@ -377,7 +377,7 @@ const KW = [
     '[Ss]trategic Gambits?|STRATEGIC GAMBIT',
     'Strategic Gambit',
     'Core rule',
-    'In the Gambit step of the Strategy phase, players alternate, initiative first, using a Strategic Gambit or passing until both pass in succession. Most are Strategy Ploys. Each gambit only once per TP.',
+    'In the Gambit step of the Strategy phase, starting with the player who has initiative, the players alternate either using a STRATEGIC GAMBIT or passing, until both have passed in succession. Every Strategy Ploy is a STRATEGIC GAMBIT. You cannot use the same STRATEGIC GAMBIT more than once per Turning Point.',
     CR + '#3.-Gambit',
   ],
   [
@@ -385,7 +385,7 @@ const KW = [
     'Command Re-roll',
     'Command Re-roll',
     'Firefight Ploy · 1CP',
-    'After an attack or defence roll, re-roll one of your dice. A dice can never be re-rolled more than once.',
+    'Use this after rolling your attack or defence dice: re-roll one of those dice. A dice can never be re-rolled more than once.',
     CR + '#Ploys',
   ],
   [
@@ -402,7 +402,7 @@ const KW = [
     'Heavy(?! Intercessor| bolter| Gunner| Rubble| Barricade| Wreck| Debris| \\()',
     'Heavy (Terrain)',
     'Terrain',
-    'Larger terrain. If it is intervening, it can make an operative obscured.',
+    'Larger terrain. Intervening Heavy terrain makes an operative obscured, except the parts within 1" of either operative. It also provides cover if it is intervening and within the operative\'s control range.',
     KZR + '#Heavy',
   ],
   [
@@ -418,7 +418,7 @@ const KW = [
     'Vantage',
     'Vantage',
     'Terrain',
-    'Upper levels operatives can be placed on; also Light terrain. When an operative shoots from there at an Engage target at least 2" lower, its weapon has Accurate 1, Accurate 2 if 4" or more lower. Lower Conceal targets cannot use Light terrain for cover, but keep the cover save (or two, or one critical). Heavy terrain connected to the Vantage surface of the shooter or target doesn\'t make it obscured.',
+    'Upper levels that operatives can be placed on; also Light terrain. (1) Whenever an operative on Vantage terrain is shooting an operative with an Engage order, its weapon has Accurate 1 if the target is at least 2" lower, or Accurate 2 if at least 4" lower. (2) When it selects a valid target, operatives with a Conceal order at least 2" lower cannot use Light terrain for cover. They keep their cover save, and the defender can retain it as a critical success or retain one additional cover save. (3) For obscured, ignore Heavy terrain connected to the Vantage terrain that the active operative or the target is on.',
     KZR + '#Vantage',
   ],
   [
@@ -426,7 +426,7 @@ const KW = [
     'Accessible',
     'Accessible',
     'Terrain',
-    'Operatives can move through this terrain, but it costs an additional 1". Only the centre of the base needs to fit through.',
+    'Operatives can move through this terrain, but it counts as an additional 1" to do so. Only the centre of the base needs to move through it, so the base size is irrelevant.',
     KZR + '#Accessible',
   ],
   [
@@ -483,7 +483,7 @@ const KW = [
     'Poison',
     'Poison',
     'Weapon rule · Plague Marines',
-    "If the weapon inflicts damage when resolving, the target (not a friendly Plague Marine) gains one of your Poison tokens if it doesn't already have one. When an operative with your Poison token is activated, it suffers 1 damage.",
+    "In the Resolve Attack Dice step, if you inflict damage with any successes, the target (excluding friendly Plague Marines) gains one of your Poison tokens if it doesn't already have one. Whenever an operative that has one of your Poison tokens is activated, inflict 1 damage on it.",
     '',
   ],
   [
@@ -507,7 +507,7 @@ const KW = [
     'Doused',
     'Doused',
     'Token · Sanctifiers',
-    'Gained through Sanctification Orbs. When a Sanctifier shoots an enemy operative with your Doused token with a Blaze weapon, the weapon has Seek. Then the token is removed.',
+    'Gained through a Sanctification Orb. Whenever a friendly Sanctifier shoots an operative that has one of your Doused tokens with a weapon that has Blaze, that weapon also has Seek. After it uses such a weapon against that operative, remove the token.',
     '',
   ],
   [

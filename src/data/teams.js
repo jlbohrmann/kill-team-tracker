@@ -32,9 +32,9 @@ const TD = {
         ab: [
           [
             'Heroic Leader',
-            'Once per Turning Point, one of these: use a Firefight Ploy for 0CP if he is the specified operative (not Command Re-roll); use Combat Doctrine when activating an Angels of Death operative (pay CP as normal, not if already used this TP); or Adjust Doctrine for 0CP. The last two only if he is in the killzone and not within control range of an enemy operative.',
+            'Once per Turning Point, do one of the following. (1) Use a Firefight Ploy for 0CP if this operative is the specified operative (excluding Command Re-roll). (2) Use the Combat Doctrine Strategy Ploy when you activate a friendly Angels of Death operative: pay its CP as normal, and not if you have already used it this Turning Point. (3) Use the Adjust Doctrine Firefight Ploy for 0CP. Options 2 and 3 require this operative to be in the killzone and not within control range of enemy operatives.',
           ],
-          ['Iron Halo', 'Once per battle, ignore the damage from one normal success.'],
+          ['Iron Halo', 'Once per battle, when an attack dice inflicts Normal Dmg on this operative, you can ignore that damage.'],
         ],
       },
       {
@@ -59,7 +59,7 @@ const TD = {
         ab: [
           [
             'Doctrine Warfare',
-            'Once per battle each, while he is in the killzone: Combat Doctrine with Assault costs 0CP, and Combat Doctrine with Tactical costs 0CP.',
+            'While this operative is in the killzone, you can do each of these once per battle: use Combat Doctrine and select Assault for 0CP; use Combat Doctrine and select Tactical for 0CP.',
           ],
           ['Chapter Veteran', 'Select one additional Chapter Tactic.'],
         ],
@@ -86,7 +86,7 @@ const TD = {
         ab: [
           [
             'Doctrine Warfare',
-            'Once per battle each, while he is in the killzone: Combat Doctrine with Devastator costs 0CP, and Combat Doctrine with Tactical costs 0CP.',
+            'While this operative is in the killzone, you can do each of these once per battle: use Combat Doctrine and select Devastator for 0CP; use Combat Doctrine and select Tactical for 0CP.',
           ],
           ['Chapter Veteran', 'Select one additional Chapter Tactic.'],
         ],
@@ -99,7 +99,7 @@ const TD = {
         sv: 3,
         w: 14,
         wp: [HBP, ['Chainsword', 'M', 5, 3, 4, 5, '']],
-        ab: [['Grenadier', "Frag and krak grenades don't count towards their uses, and their Hit stat is improved by 1."]],
+        ab: [['Grenadier', "This operative can use frag and krak grenades, even if you did not select them as equipment. Doing so doesn't count towards their limited uses. When it does, improve the Hit stat of that weapon by 1."]],
       },
       {
         k: 'aiw',
@@ -164,11 +164,11 @@ const TD = {
         ab: [
           [
             'Camo Cloak',
-            "When he is shot at, Saturate doesn't apply. He has the Stealthy Chapter Tactic; if you already selected Stealthy, he can use both options (retain two cover saves, one normal and one critical).",
+            "Whenever an operative is shooting this operative, ignore the Saturate weapon rule. This operative has the Stealthy Chapter Tactic. If you also selected Stealthy as a primary or secondary Chapter Tactic, it can use both options of that tactic: with a cover save, it retains two cover saves, one normal success and one critical success.",
           ],
           [
             'Optics (1AP)',
-            'Until the start of his next activation, enemy operatives he shoots at are not obscured. Not while within control range of an enemy operative.',
+            'Until the start of this operative\'s next activation, whenever it is shooting, enemy operatives cannot be obscured. Not while within control range of an enemy operative.',
           ],
         ],
       },
@@ -176,11 +176,11 @@ const TD = {
     fac: [
       [
         'Chapter Tactics',
-        'Select a primary and a secondary Tactic, e.g. Aggressive (Rending in melee), Stealthy (extra cover save), Hardy (defence 5+ is a critical success), Sharpshooter (bolt weapons gain Accurate 1 and Severe).',
+        'When selecting your kill team, select a primary and a secondary Chapter Tactic. All friendly Angels of Death operatives have both for the battle. Multiple instances of the same Chapter Tactic are not cumulative.',
       ],
       [
         'Astartes',
-        'Two Shoot or two Fight actions per activation. With two Shoot actions, at least one must use a bolt weapon; shooting a Bolt sniper rifle or Heavy bolter twice costs 1 additional AP for the second shot. Can counteract regardless of order.',
+        'During its activation, each friendly Angels of Death operative can perform either two Shoot actions or two Fight actions. With two Shoot actions, a bolt weapon must be selected for at least one of them. If both use the bolt sniper rifle, or both use the heavy bolter, the second action costs 1 additional AP. Each friendly Angels of Death operative can counteract regardless of its order.',
       ],
     ],
     ploys: [
@@ -226,7 +226,7 @@ const TD = {
         ab: [
           [
             "Grandfather's Blessing",
-            'Whenever an enemy operative with one of your Poison tokens within 7" of him loses wounds, he regains the same number (max. 3 per Turning Point, only while he is not incapacitated).',
+            'Whenever an enemy operative that has one of your Poison tokens loses one or more wounds within 7" of this operative, this operative regains up to the same number of lost wounds. No more than 3 per Turning Point, and only if this operative is not incapacitated.',
           ],
         ],
       },
@@ -238,7 +238,7 @@ const TD = {
         sv: 3,
         w: 14,
         wp: [['Boltgun', 'R', 4, 3, 3, 4, ''], FI],
-        ab: [['Grenadier', "Blight and krak grenades don't count towards their uses, Hit improved by 1, Blight gains Toxic."]],
+        ab: [['Grenadier', "This operative can use blight and krak grenades, even if you did not select them as equipment. Doing so doesn't count towards their limited uses. When it does, improve the Hit stat of that weapon by 1, and blight grenades have the Toxic weapon rule."]],
       },
       {
         k: 'fight',
@@ -248,7 +248,7 @@ const TD = {
         sv: 3,
         w: 14,
         wp: [BP, ['Flail of Corruption', 'M', 5, 3, 4, 5, 'Brutal, Severe, Shock, Poison']],
-        ab: [['Flail (1AP)', 'Damage to all other visible operatives within 2"; enemy operatives can gain Poison.']],
+        ab: [['Flail (1AP)', 'Inflict D3+2 damage on each other operative (friendly ones too) visible to and within 2" of this operative; roll separately for each. If the D3 result is a 3 and it is an enemy operative, it also gains one of your Poison tokens. Counts as a Fight action. Not with a Conceal order.']],
       },
       {
         k: 'hg',
@@ -269,8 +269,8 @@ const TD = {
         w: 14,
         wp: [BP, ['Plague knife', 'M', 5, 3, 3, 4, 'Severe, Poison']],
         ab: [
-          ['Icon Bearer', 'Counts as APL +1 when controlling markers.'],
-          ['Icon of Contagion', 'Contagion costs 0CP in enemy territory.'],
+          ['Icon Bearer', 'When determining control of a marker, treat this operative\'s APL stat as 1 higher. This is not a change to its APL stat, so actual changes are added to it.'],
+          ['Icon of Contagion', 'Whenever this operative is within your opponent\'s territory, the Contagion Strategy Ploy costs you 0CP.'],
         ],
       },
       {
@@ -288,11 +288,11 @@ const TD = {
         ab: [
           [
             'Poisonous Miasma (1AP)',
-            'PSYCHIC. One enemy operative visible within 7" (or a valid target) gains Poison; if it already has one, it suffers 3 damage instead. Not while within control range of an enemy operative.',
+            'PSYCHIC. Select one enemy operative that is visible to and within 7" of this operative, or that is a valid target for it. It gains one of your Poison tokens; if it already has one, inflict 3 damage on it instead. Not while within control range of an enemy operative.',
           ],
           [
             'Putrescent Vitality (1AP)',
-            'PSYCHIC. One friendly operative visible within 3": roll 2D6; on exactly 7 it regains 7 wounds, otherwise as many as the higher D6. Once per Turning Point, not while within control range of an enemy operative.',
+            'PSYCHIC. Select one friendly operative visible to and within 3" of this operative and roll 2D6. If the total is 7, it regains 7 lost wounds; otherwise it regains lost wounds equal to the highest D6. Once per Turning Point, not while within control range of an enemy operative.',
           ],
         ],
       },
@@ -308,17 +308,17 @@ const TD = {
           ['Boltgun', 'R', 4, 3, 3, 4, 'Toxic'],
           ['Plague knife', 'M', 4, 3, 3, 4, 'Severe, Poison'],
         ],
-        ab: [['Repulsive Fortitude', 'When being shot at, defence dice results of 5+ are critical successes.']],
+        ab: [['Repulsive Fortitude', 'Whenever an operative is shooting this operative, defence dice results of 5+ are critical successes.']],
       },
     ],
     fac: [
       [
         'Astartes',
-        'Two Shoot or two Fight actions per activation. With two Shoot actions, at least one must use a Bolt pistol, Boltgun or a PSYCHIC weapon; the same PSYCHIC ranged weapon at most once per activation. Can counteract regardless of order.',
+        'During its activation, each friendly Plague Marine can perform either two Shoot actions or two Fight actions. With two Shoot actions, a bolt pistol, boltgun or PSYCHIC weapon must be selected for at least one of them. The same PSYCHIC ranged weapon cannot be selected more than once per activation. Each friendly Plague Marine can counteract regardless of its order.',
       ],
-      ['Poison', 'An operative with a Poison token suffers 1 damage whenever it is activated.'],
-      ['Toxic', '+1 to both Dmg stats against targets with your Poison token.'],
-      ['Disgustingly Resilient', 'Whenever an attack dice would inflict 3+ damage, roll a D6: on a 4+, that damage is reduced by 1.'],
+      ['Poison', 'If a weapon with Poison inflicts damage with any successes in the Resolve Attack Dice step, the target (excluding friendly Plague Marines) gains one of your Poison tokens if it doesn\'t already have one. Whenever an operative with one of your Poison tokens is activated, inflict 1 damage on it.'],
+      ['Toxic', 'Whenever the operative uses this weapon against an enemy operative that had one of your Poison tokens at the start of the action, add 1 to both Dmg stats of the weapon.'],
+      ['Disgustingly Resilient', 'Whenever an attack dice inflicts damage of 3 or more on a friendly Plague Marine, roll one D6: on a 4+, subtract 1 from that damage.'],
     ],
     ploys: [
       ['Contagion', 'S', 'Enemy operatives near poisoned enemies or Icon Bearers: reduced Move, worse Hit.'],
@@ -359,8 +359,8 @@ const TD = {
           ['Chainblade', 'M', 4, 3, 4, 5, 'Rending'],
         ],
         ab: [
-          ["Khorne's Favour", 'Once per activation: if the Gore Tank is empty, increase the tank.'],
-          ['Impending Apotheosis', 'Once per battle, ignore the damage from one normal success.'],
+          ["Khorne's Favour", 'Once during each of this operative\'s activations, before or after it performs an action, if its Gore Tank is empty, you can increase it.'],
+          ['Impending Apotheosis', 'Once per battle, when an attack dice inflicts Normal Dmg on this operative, you can ignore that damage.'],
         ],
       },
       {
@@ -375,7 +375,7 @@ const TD = {
         ab: [
           [
             'Obsessive Bloodlust',
-            'Once per Turning Point after a fight with no enemy operatives within control range: free Charge (max. 2").',
+            'Once per Turning Point, when a friendly operative with this rule ends the Fight action and is no longer within control range of enemy operatives, it can immediately perform a free Charge action of no more than 2", even if it has already charged this activation. This doesn\'t prevent it from performing Charge, Dash or Reposition afterwards in that activation.',
           ],
         ],
       },
@@ -388,8 +388,8 @@ const TD = {
         w: 10,
         wp: [AP, ['Ritual blade', 'M', 4, 3, 3, 5, 'Ritual']],
         ab: [
-          ['Ritual', 'Damage in melee can increase the Gore Tank.'],
-          ['Transfusion Ritual (1AP)', 'Spend a Gore Tank level to increase that of a nearby Goremonger.'],
+          ['Ritual', 'Weapon rule of the ritual blade: the first time in each sequence that you inflict damage with it on an operative within this operative\'s control range, you can increase this operative\'s Gore Tank. This is in addition to the increase for incapacitating an operative.'],
+          ['Transfusion Ritual (1AP)', 'Decrease this operative\'s Gore Tank to increase the Gore Tank of one other friendly Goremonger within 8" of it. Not while within control range of an enemy operative, and not if its Gore Tank is empty.'],
         ],
       },
       {
@@ -407,9 +407,9 @@ const TD = {
         ab: [
           [
             'Drag',
-            'At the start of the Resolve step (before damage): drag the target up to x" as close as possible to him, x = unblocked successes × 2, in straight increments. Then you can discard unblocked successes (inflict no damage).',
+            'Weapon rule of the ranged fleshskewer. At the start of the Resolve Attack Dice step, before inflicting damage, you can move the target up to x", where x is your number of unblocked successes multiplied by 2. It must end as close as possible to this operative for the distance you choose. Move in straight-line increments, each rounded up to the nearest inch; ignore vertical distance when it drops. Then you can discard any of your unblocked successes.',
           ],
-          ['Gore-Fuel (1AP)', 'Spend a Gore Tank level: Fleshskewer gains Severe until it is used.'],
+          ['Gore-Fuel (1AP)', 'Decrease this operative\'s Gore Tank. Until it uses any profile of its fleshskewer, all profiles of it have the Severe weapon rule.'],
         ],
       },
       {
@@ -424,9 +424,9 @@ const TD = {
           ['Dual autopistols (point-blank)', 'M', 4, 3, 3, 4, 'Ceaseless, Rending'],
         ],
         ab: [
-          ['Dash and Spray (1AP)', 'Free Dash and free shot with the focused pistols.'],
-          ['Incite the Hunt', 'After a kill at range, a nearby Goremonger can increase its Gore Tank.'],
-          ['Bleeding', 'Damaged enemy operatives gain Bleeding tokens, which Goremongers use for their Gore Tank.'],
+          ['Dash and Spray (1AP)', 'Perform a free Dash action and a free Shoot action, in any order. Only dual autopistols (focused) can be selected for that Shoot action. Not with a Conceal order and not while within control range of an enemy operative.'],
+          ['Incite the Hunt', 'Whenever this operative incapacitates an enemy operative from more than 2" away, before that enemy operative is removed, you can increase the Gore Tank of one friendly Goremonger within 8" of it.'],
+          ['Bleeding', 'Whenever this operative damages an enemy operative with either profile of its dual autopistols but doesn\'t incapacitate it, that enemy operative gains one of your Bleeding tokens. During a friendly Goremonger\'s activation or counteraction, before or after an action, if it is within 8" of an enemy operative with a Bleeding token, you can remove the token to increase that Goremonger\'s Gore Tank.'],
         ],
       },
       {
@@ -438,8 +438,8 @@ const TD = {
         w: 10,
         wp: [AP, ['Great chainaxe', 'M', 4, 3, 5, 6, 'Brutal']],
         ab: [
-          ['Brutish', 'Can treat critical damage he suffers as normal damage.'],
-          ['Claim Skull', 'Once per Turning Point: a kill with the Great chainaxe gains 1CP.'],
+          ['Brutish', 'Whenever an attack dice would inflict Critical Dmg on this operative, you can choose for it to inflict Normal Dmg instead.'],
+          ['Claim Skull', 'Once per Turning Point, if this operative incapacitates an enemy operative with its great chainaxe, you gain 1CP.'],
         ],
       },
       {
@@ -451,20 +451,20 @@ const TD = {
         w: 10,
         wp: [AP, ['Pickrippers', 'M', 4, 3, 4, 5, 'Rending']],
         ab: [
-          ['Climbing Picks', 'When climbing, the height counts as 2".'],
-          ['Rooftop Stalker', 'Melee weapons gain Relentless when he fights from Vantage terrain or against an enemy operative on it.'],
+          ['Climbing Picks', 'Whenever this operative is climbing up, you can treat the vertical distance as 2", however far it actually climbs.'],
+          ['Rooftop Stalker', 'This operative\'s melee weapons have Relentless in two cases: when it fights during an activation in which it dropped from Vantage terrain at least 2" higher than the killzone floor, or when it fights against an enemy operative that is on such Vantage terrain.'],
         ],
       },
     ],
     fac: [
-      ['Runes of Khorne', 'Goremongers lose no more than 8 wounds per Shoot action.'],
+      ['Runes of Khorne', 'Each friendly Goremonger cannot lose more than 8 wounds per Shoot action.'],
       [
         'Gore Tanks',
-        'Each operative has a tank (empty, half, full) and starts at half. It increases when nearby enemy operatives are incapacitated and decreases through Sanguavitae.',
+        'Each friendly Goremonger has a Gore Tank with three levels: full, half, empty. It starts the battle at half. Whenever a friendly Goremonger incapacitates an operative within its control range, or visible to and within 2" of it, you can increase its Gore Tank by one level. Whenever it uses a Sanguavitae rule, its Gore Tank decreases by one level.',
       ],
       [
         'Sanguavitae',
-        'For one tank level: Rejuvenate (regain D3+1 wounds), Mania (APL +1), Fury (second Fight for free), Rake (D3 damage after a Charge), Surge (+1" Move), Rage (+1 Atk in melee).',
+        'Each of these rules decreases the Gore Tank by one level. Rejuvenate: regain D3+1 lost wounds. Mania: +1 APL until the start of the next activation. Fury: two Fight actions this activation, the second one free. Rake: after its Charge move, inflict D3 damage on one enemy operative within control range. Surge: +1" Move for this Charge or Reposition. Rage: +1 Atk for melee weapons for this Fight action. The same rule no more than once and no more than two rules per activation or counteraction; not Mania and Fury in the same activation. Mania, Fury and Rake cannot be used when counteracting.',
       ],
     ],
     ploys: [
@@ -508,10 +508,10 @@ const TD = {
         lead: 1,
         wp: [['Mace of Censure', 'M', 4, 3, 5, 5, 'Brutal, Shock']],
         ab: [
-          ['Lead the Procession', 'When he moves as the ORATOR, nearby Sermon operatives can also move.'],
+          ['Lead the Procession', 'From the second Turning Point, when this operative is the ORATOR and performs Charge, Fall Back or Reposition during its activation, before it moves you can note each other friendly Sanctifier that benefits from the SERMON and is visible to it (either way). After that action, each of them can immediately perform a free Charge, Fall Back or Reposition action of no more than 3", in an order of your choice. Each must end that move where it still benefits from the SERMON.'],
           [
             'Commanding Declamation',
-            'When an enemy operative visible within 6" would perform an action: roll a D6. If the result is higher than its APL, it cannot perform that action during this activation (the AP are lost, a counteract ends). Cannot be used again after the first success in this battle.',
+            'Whenever an enemy operative visible to and within 6" of this operative would perform an action during its activation or counteraction, you can roll one D6. If the result is higher than its APL stat, it cannot perform that action during that activation or counteraction: the AP spent are not refunded, and a counteraction ends. After that success you cannot use this rule again during the battle.',
           ],
         ],
       },
@@ -524,11 +524,11 @@ const TD = {
         w: 5,
         wp: [['Incentiviser', 'M', 3, 5, 1, 3, 'Shock']],
         ab: [
-          ['Cherub', 'Counts as lower APL for markers; hard to hit in cover with a Conceal order.'],
-          ['Fly', 'Can be freely relocated when performing Charge, Fall Back and Reposition.'],
+          ['Cherub', 'When determining control of an objective marker, treat this operative\'s APL stat as 1 lower (this is not a change to its APL stat). While it has a Conceal order and is in cover, it cannot be selected as a valid target, whatever other rules say (e.g. Seek, Vantage), unless the shooter is within 2". It can only use the weapons on its datacard, and Incentivise is its only unique action.'],
+          ['Fly', 'When this operative performs Charge, Fall Back or Reposition, you can remove it and set it up again instead of moving it: wholly within a horizontal distance equal to its Move stat from where it was (no additional 2" for a Charge), in a location it can be placed. Only a Charge may end within control range of an enemy operative.'],
           [
             'Incentivise (1AP)',
-            'SUPPORT. Another Sanctifier visible within 2" (not Confessor, Death Cult Assassin, Miraculist or ORATOR) has APL +1 until the end of its next activation. Not while within control range of an enemy operative.',
+            'SUPPORT. Select one other friendly Sanctifier (excluding Confessor, Death Cult Assassin, Miraculist and ORATOR) visible to and within 2" of this operative. Until the end of that operative\'s next activation, add 1 to its APL stat. Not while within control range of an enemy operative.',
           ],
         ],
       },
@@ -549,7 +549,7 @@ const TD = {
             'Twin Torrent',
             'Select up to two different valid targets that are not within control range of friendly operatives and shoot both in turn (roll separately). Torrent 0": no secondary targets.',
           ],
-          ['Sanctification Rack', 'Sanctification Orb with no limit per Turning Point.'],
+          ['Sanctification Rack', 'This operative can perform the Sanctification Orb action (see faction equipment), even if you did not select it. Doing so doesn\'t count towards the limit of once per Turning Point.'],
         ],
       },
       {
@@ -564,7 +564,7 @@ const TD = {
           ['Ritual blades', 'M', 4, 2, 4, 6, ''],
         ],
         ab: [
-          ['Bladed Stance', 'Can resolve one success first and must use it to block.'],
+          ['Bladed Stance', 'Whenever this operative is fighting or retaliating, you can resolve one of your successes before the normal order. That success must be used to block.'],
           ['Trained Assassin (1AP)', 'Changes its order.'],
         ],
       },
@@ -577,8 +577,8 @@ const TD = {
         w: 7,
         wp: [['Great hammer', 'M', 4, 4, 4, 4, 'Brutal, Shock']],
         ab: [
-          ['Schola Progenium Disciplinarian', 'Nearby Sanctifiers ignore injury modifiers.'],
-          ['Null Skull', 'Enemy operatives within 4" cannot have their APL increased.'],
+          ['Schola Progenium Disciplinarian', 'Whenever a friendly Sanctifier is within 6" of this operative, you can ignore any changes to its stats from being injured (including its weapons\' stats).'],
+          ['Null Skull', 'Whenever an enemy operative is within 4" of this operative, its APL stat cannot be added to: remove all positive changes to it.'],
         ],
       },
       {
@@ -594,7 +594,7 @@ const TD = {
           ['Burning hands', 'M', 1, 2, 7, 8, 'Brutal, Limited 1, Blaze'],
           ['Fists', 'M', 2, 5, 1, 2, ''],
         ],
-        ab: [['Miracle', 'Survives the first time it would be incapacitated with 1 wound and performs a free Dash or Fall Back.']],
+        ab: [['Miracle', 'The first time this operative would be incapacitated during the battle, it is not: it has 1 wound remaining and cannot be incapacitated for the rest of the action. Discard all remaining attack dice (yours too, if it is fighting or retaliating). Then it can immediately perform a free Dash action, or a free Fall Back action of no more than 3".']],
       },
       {
         k: 'miss',
@@ -616,8 +616,8 @@ const TD = {
           GB,
         ],
         ab: [
-          ['Holy Relic', 'Always benefits from the Sermon.'],
-          ['Spread the Word', 'Weapons gain Severe if he is more than 6" from other friendly operatives.'],
+          ['Holy Relic', 'If equipped with a holy relic, this operative always benefits from the SERMON.'],
+          ['Spread the Word', 'Whenever this operative is more than 6" from other friendly operatives, its weapons have Severe.'],
         ],
       },
       {
@@ -632,8 +632,8 @@ const TD = {
           ['Eviscerator', 'M', 4, 4, 5, 6, 'Brutal'],
         ],
         ab: [
-          ['Merciless Castigation', 'After the first Fight per activation, a free second Fight.'],
-          ['Fanatical Retribution', 'If he is incapacitated in melee, he strikes back with his unresolved successes.'],
+          ['Merciless Castigation', 'The first time this operative performs the Fight action during each of its activations, if neither it nor the enemy operative is incapacitated, it can immediately perform a free Fight action afterwards, only against the same enemy operative and only if that is still possible.'],
+          ['Fanatical Retribution', 'If this operative is incapacitated during the Fight action, you can strike the enemy operative with one of your unresolved successes before this operative is removed.'],
         ],
       },
       {
@@ -645,7 +645,7 @@ const TD = {
         w: 7,
         multi: 4,
         wp: [HF, CS4],
-        ab: [['Defend the Faith', 'Benefits from the Sermon while controlling a marker.']],
+        ab: [['Defend the Faith', 'Whenever this operative controls an objective marker, it benefits from the SERMON.']],
       },
       {
         k: 'reli',
@@ -656,10 +656,10 @@ const TD = {
         w: 7,
         wp: [HF, GB],
         ab: [
-          ['Cult Icon', 'Improves marker control nearby.'],
+          ['Cult Icon', 'When determining control of a marker within 4" of this operative that at least one friendly Sanctifier contests, treat the total APL stat of the friendly Sanctifiers contesting it as 1 higher. This is not a change to an APL stat.'],
           [
             'Imperial Cult Devotion',
-            'Once per Turning Point: a nearby incapacitated friendly operative performs a free action before being removed.',
+            'Once per Turning Point, when a ready friendly Sanctifier is incapacitated while visible to and within 6" of this operative, it can perform one free action (excluding Fight) before it is removed. You can change its order to do so.',
           ],
         ],
       },
@@ -672,19 +672,19 @@ const TD = {
         w: 7,
         wp: [['Soulstave', 'M', 3, 5, 2, 3, '']],
         ab: [
-          ['Conversion Field', 'Improves the save of nearby friendly operatives against shots from more than 6".'],
-          ['Medikit (1AP)', 'Regain up to 2D3 wounds for one Sanctifier within control range.'],
+          ['Conversion Field', 'Whenever an operative more than 6" from this operative is shooting a friendly Sanctifier within 6" of this operative, improve the Save stat of that Sanctifier by 1.'],
+          ['Medikit (1AP)', 'Select one friendly Sanctifier within this operative\'s control range. It regains up to 2D3 lost wounds. Not while within control range of an enemy operative.'],
         ],
       },
     ],
     fac: [
       [
         'Blaze',
-        'Inflicting damage with a critical success gives the target a Blaze token. Whenever it is activated, it suffers D3 damage; then its controlling player chooses: roll a D6 and remove the token on a 3+, or APL −1 until the end of the activation to remove it.',
+        'If a weapon with Blaze inflicts damage with any critical successes, the target gains one of your Blaze tokens if it doesn\'t already have one. Whenever an operative with a Blaze token is activated, inflict D3 damage on it. Then its controlling player selects one: roll one D6 and remove the token on a 3+; or subtract 1 from its APL stat until the end of that activation to remove the token.',
       ],
       [
         'Ministorum Sermon',
-        'Strategic Gambit that selects an ORATOR. Sanctifiers within 3" (6" for the Confessor) suffer 1 less damage from attacks with a Dmg stat of 4+.',
+        'STRATEGIC GAMBIT. Select one friendly Sanctifier to be the ORATOR until you use this gambit again. If a friendly Confessor hasn\'t been incapacitated, you must select it. A friendly Sanctifier benefits from the SERMON whenever it is within 3" of the ORATOR (6" if the ORATOR is a Confessor). If it is activated there, it benefits until the end of that activation, even if it moves away. While it benefits, Normal and Critical Dmg of 4 or more inflicts 1 less damage on it.',
       ],
     ],
     ploys: [
@@ -699,7 +699,7 @@ const TD = {
     ],
     eq: [
       ['Sanctification Orbs', 'Once per Turning Point: throw an orb; nearby enemy operatives test for Doused tokens.'],
-      ['Purity Seals', 'Once per Turning Point: treat one fail when shooting or fighting as a normal success.'],
+      ['Purity Seals', 'Once per Turning Point, when a friendly Sanctifier is shooting or fighting (not retaliating) and you roll two or more fails: discard one of them to retain another as a normal success.'],
       ['Ecclesiarchy Texts', "In each Strategy phase roll 3D6: if lower than the ORATOR's wounds, gain 1CP."],
       [
         'Imperial Cult Symbols',

@@ -61,10 +61,9 @@ function nActBox() {
   const N = o.nem,
     npo = !!o.beh && a.ctrl == null && !(N && N.player),
     ap = actAP();
-  const apl = a.ca ? caAP(a) : a.apl != null ? a.apl : N && N.player ? Math.max(0, 5 - (o.apu || 0)) : o.beh || o.dc ? o.apl : frApl(a, o);
-  const inj = o.w < o.mw / 2;
+  const apl = a.ca ? caAP(a) : a.apl != null ? a.apl : N && N.player ? Math.max(0, 5 - (o.apu || 0)) : frApl(a, o);
   const t = tplOf(a.s, o);
-  let h = `<div class="box" style="border-color:${col(a.s)}"><div class="row" style="justify-content:space-between"><h3 style="color:${col(a.s)}">${a.ca ? 'Counteraction' : 'Activation'}</h3>${cancelBtn(a)}</div>${ffCard(a.s, o, '')}`;
+  let h = `<div class="box" style="border-color:${col(a.s)}"><div class="row" style="justify-content:space-between"><h3 style="color:${col(a.s)}">${a.ca ? 'Counteraction' : 'Activation'}</h3>${cancelBtn(a)}</div>${ffCard(a.s, o, '')}${fxBox(a.s, o)}`;
   if (a.ctrl != null)
     h += `<p class="sm"><b style="color:${col(a.ctrl)}">${esc(pname(a.ctrl))}</b> controls him during this activation as their own operative.</p>`;
   if (N)
@@ -76,11 +75,7 @@ function nActBox() {
       .join(
         ' · ',
       )}</p><div class="row"><span class="sm">Moved this TP:</span><button data-a="n:mv" data-d="-1" aria-label="less">−</button><b>${o.mv || 0}"</b><button data-a="n:mv" data-d="1" aria-label="more">+</button><span class="sm mut">of ${o.fix === 'archivist' && G.nm === 'arc1' && !N.player ? 9 : 12}"</span></div>`;
-  if (inj)
-    h += `<p class="hint"><span class="wtag">Injured</span> −2" Move, weapons' Hit worsened by 1${N && N.tr && (N.tr.includes('implacable') || N.alg === 'TYRANID') ? ' (note exceptions from traits)' : ''}.</p>`;
   if (a.fx) h += `<p class="hint"><span class="wtag">Card</span> ${esc(a.fx)}</p>`;
-  if (nAmb(a.s, o))
-    h += `<p class="hint"><span class="wtag">Ambush Advantage</span> Set up this Turning Point: its weapons have Accurate 1 when shooting and fighting. The dice helper applies it.</p>`;
   if (o.arc && N && N.player)
     h += `<p class="hint">The Archivist must move along the Archivist's path towards the vault; you decide everything else.</p>`;
   h += nResAct(a, o);
@@ -101,7 +96,7 @@ function nActBox() {
     o,
     apl,
     (k, c) => (k === 'mis' && G.nm === 'no4' ? a.dem || 1 : pl ? frCost(a, o, k, c) : c),
-    k => !a.ca && (a.acts.filter(x => x[0] === k).length < nTwice(o, k) || (pl && frTwice(a, k))),
+    k => !a.ca && (a.acts.filter(x => sameAct(x[0], k)).length < nTwice(o, k === 'door' ? 'fgt' : k) || (pl && frTwice(a, k))),
     k => (k === 'mis' ? nMisWhy(a) : ''),
   );
   h += nMisHtml(a, o);

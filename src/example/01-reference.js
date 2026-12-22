@@ -7,7 +7,7 @@ const fmt = v => fin(v);
 
 /* v17: Chapter Tactics boxes, tappable equipment and ploys (EXW), object depth sort */
 const CTE = {
-  Aggressive: 'Melee weapons have Rending: if you retain a critical success, you can change one normal success into a critical success.',
+  Aggressive: 'Melee weapons have Rending: if you retain any critical successes, you can retain one of your normal successes as a critical success instead.',
   Sharpshooter:
     'When the operative shoots in an activation in which it did not Charge, Fall Back or Reposition, its bolt weapons have Accurate 1 and Severe.',
   Hardy: 'When the operative is shot at, defence dice results of 5+ are critical saves.',
@@ -33,7 +33,7 @@ const EXW = [
     'Contagion',
     'cont',
     'Strategy Ploy · Plague Marines · 1CP',
-    'Until the end of the Turning Point, enemy operatives with a Poison token that are within 3" of a Plague Marine (or of the Icon Bearer) have −2" Move and their weapons hit 1 worse.',
+    'Until the end of the Turning Point, an enemy operative has −2" Move and the Hit stat of its weapons is worsened by 1 (not cumulative with being injured) if one of these is true: it has a Poison token and is visible to and within 3" of a Plague Marine; or it is visible to and within 3" of the Icon Bearer.',
   ],
   [
     'Lumbering Death',
@@ -45,7 +45,7 @@ const EXW = [
     'Poisonous Demise',
     'pdem',
     'Firefight Ploy · Plague Marines · 1CP',
-    'When a Plague Marine is incapacitated: each enemy operative within 3" of it gains a Poison token, or suffers 1 damage if it already has one.',
+    'When a Plague Marine is incapacitated: each enemy operative visible to and within 3" of it gains a Poison token, or suffers 1 damage if it already has one.',
   ],
   ['Command Re-roll', 'crr', 'Firefight Ploy · core rules · 1CP', 'After rolling your attack or defence dice, re-roll one of them.'],
   [

@@ -15,16 +15,16 @@ const UACT = {
   salv: [['med', 'Medikit']],
 };
 const UTX = {
-  opt: "Until the start of its next activation, whenever it's shooting, enemy operatives cannot be obscured.",
-  fla: 'Inflict D3+2 damage on each other operative visible to and within 2". An enemy operative also gains a Poison token if the D3 is a 3. Treated as a Fight action.',
-  mia: 'One enemy operative visible to and within 7" (or a valid target) gains a Poison token; if it already has one, inflict 3 damage on it instead.',
-  vit: 'One friendly operative visible to and within 3": roll 2D6; on a 7 it regains 7 lost wounds, otherwise lost wounds equal to the highest D6. Once per turning point.',
-  tra: 'Decrease its own Gore Tank to increase the Gore Tank of one other friendly Goremonger within 8".',
+  opt: "Until the start of its next activation, whenever it's shooting, enemy operatives cannot be obscured. Not within enemy control range.",
+  fla: 'Inflict D3+2 damage on each other operative (friendly ones too) visible to and within 2"; roll separately for each. An enemy operative also gains a Poison token if the D3 is a 3. Treated as a Fight action. Not with a Conceal order.',
+  mia: 'One enemy operative visible to and within 7", or a valid target, gains a Poison token; if it already has one, inflict 3 damage on it instead. Not within enemy control range.',
+  vit: 'One friendly operative visible to and within 3": roll 2D6. If the total is 7, it regains 7 lost wounds, otherwise lost wounds equal to the highest D6. Once per Turning Point, not within enemy control range.',
+  tra: 'Decrease its own Gore Tank to increase the Gore Tank of one other friendly Goremonger within 8". Not within enemy control range.',
   gfu: 'Decrease its Gore Tank: all fleshskewer profiles have Severe until it uses the fleshskewer.',
-  das: 'A free Dash and a free Shoot action with dual autopistols (focused), in any order.',
-  ince: 'SUPPORT. One other friendly Sanctifier visible to and within 2" (excluding Confessor, Death Cult Assassin, Miraculist and ORATOR) adds 1 to its APL until the end of its next activation.',
-  tas: 'Change its order.',
-  med: 'One friendly Sanctifier within its control range regains up to 2D3 lost wounds.',
+  das: 'A free Dash and a free Shoot action with dual autopistols (focused), in any order. Not with a Conceal order, not within enemy control range.',
+  ince: 'SUPPORT. One other friendly Sanctifier visible to and within 2" (excluding Confessor, Death Cult Assassin, Miraculist and ORATOR) adds 1 to its APL stat until the end of its next activation. Not within enemy control range.',
+  tas: 'Change the order of this operative.',
+  med: 'One friendly Sanctifier within its control range regains up to 2D3 lost wounds. Not within enemy control range.',
 };
 function uaWhy(a, o, k) {
   if (a.acts.some(x => x[0] === 'ua:' + k || (k === 'fla' && x[2] === 'Flail'))) return 'Already used this activation';
@@ -90,9 +90,6 @@ function abActHtml(a, o) {
   const nt = [];
   if (isT(opp, 'sanctifiers') && alive(opp).some(x => x.tpl === 'drill') && frApl(a, o) > o.apl)
     nt.push('<b>Null Skull:</b> within 4" of the Drill Abbot its APL cannot be added to.');
-  if (o.incv) nt.push('<b>Incentivise:</b> +1 APL until the end of this activation.');
-  if (o.optics) nt.push('<b>Optics:</b> active.');
-  if (o.gf) nt.push('<b>Gore-Fuel:</b> fleshskewer has Severe.');
   if (nt.length) h += `<p class="hint">${nt.join(' ')}</p>`;
   if (t && t.ab && t.ab.length)
     h += `<details class="sm" style="margin-bottom:8px"><summary>Abilities: ${t.ab.map(x => esc(x[0])).join(', ')}</summary><ul class="rl">${t.ab.map(x => `<li><b>${esc(x[0])}:</b> ${esc(x[1])}</li>`).join('')}</ul></details>`;
@@ -112,8 +109,8 @@ function abOptHtml(w) {
       'ih',
       (o.tpl === 'cap' ? 'Iron Halo' : 'Impending Apotheosis') + ': ignore the damage of one Normal Dmg attack dice (once per battle)',
     ]);
-  if (o && o.tpl === 'miss') it.push(['stw', 'More than 6" from other friendly operatives (Spread the Word): Severe']);
-  if (o && o.tpl === 'st' && !shoot) it.push(['rts', 'Rooftop Stalker: Vantage condition met (Relentless)']);
+  if (o && o.tpl === 'miss') it.push(['stw', 'More than 6" from other friendly operatives (Spread the Word of the God-Emperor): Severe']);
+  if (o && o.tpl === 'st' && !shoot) it.push(['rts', 'Rooftop Stalker: dropped from Vantage terrain (2"+ high) this activation, or the enemy operative is on it (Relentless)']);
   if (w && shoot && isT(s, 'sanctifiers') && alive(s).some(x => x.tpl === 'salv'))
     it.push(['cvf', 'Conversion Field: shooter more than 6" away, target within 6" of the Salvationist (Save improved by 1)']);
   if (isT(s, 'sanctifiers') && alive(s).some(x => x.tpl === 'drill') && (w ? d.cond.injD : d.cond.injA))
@@ -125,13 +122,13 @@ function abOptHtml(w) {
   if (o && o.tpl === 'sk') n.push('<b>Brutish:</b> Critical Dmg on it can be inflicted as Normal Dmg instead.');
   if (o && o.tpl === 'es' && w && shoot) n.push('<b>Camo Cloak:</b> Saturate is ignored, it has the Stealthy Chapter Tactic.');
   if (o && o.tpl === 'mira' && !o.mir) n.push('<b>Miracle:</b> the first time it would be incapacitated it stays with 1 wound.');
-  if (o && o.tpl === 'miss') n.push('<b>Holy Relic:</b> with a holy relic it always benefits from the SERMON.');
+  if (o && o.tpl === 'miss') n.push('<b>Holy Relic:</b> if equipped with a holy relic, it always benefits from the SERMON.');
   if (o && o.tpl === 'prea') n.push('<b>Defend the Faith:</b> while it controls an objective marker it benefits from the SERMON.');
   if (o && o.tpl === 'cher' && w && shoot)
     n.push('<b>Cherub:</b> with a Conceal order and in cover it cannot be selected as a valid target (except within 2").');
-  if (o && o.tpl === 'dca' && !shoot) n.push('<b>Bladed Stance:</b> can resolve one success first, to block.');
+  if (o && o.tpl === 'dca' && !shoot) n.push('<b>Bladed Stance:</b> can resolve one of its successes before the normal order; that success must block.');
   if (o && o.tpl === 'pers' && !shoot)
-    n.push('<b>Fanatical Retribution:</b> if incapacitated during a Fight action, it strikes once more.');
+    n.push('<b>Fanatical Retribution:</b> if incapacitated during the Fight action, it can strike with one of its unresolved successes before it is removed.');
   if (n.length) h += `<p class="hint">${n.join(' ')}</p>`;
   return h;
 }
@@ -256,6 +253,22 @@ function onFrClick(k, t) {
   const ao = () => G.act && G.ops[G.act.s].find(x => x.id == G.act.id);
   const fo = (ss, id) => G.ops[ss].find(x => x.id == id);
   switch (k) {
+    case 'ape': {
+      const o = fo(s, t.dataset.id),
+        e = t.dataset.k;
+      if (!o) return false;
+      push();
+      if (o.ape && o.ape[e]) {
+        delete o.ape[e];
+        if (!Object.keys(o.ape).length) delete o.ape;
+        log(o.name + ': APL −1 (' + APE[e][0] + ') removed');
+      } else {
+        apeAdd(o, e);
+        if (ao() === o) o.ape[e].a = G.act.acts.length ? 0 : 1;
+      }
+      if (/^fx\|/.test(INFO_CUR || '')) showInfo(INFO_CUR, true);
+      return true;
+    }
     case 'ora': {
       push();
       G.orator = G.orator || {};
@@ -540,6 +553,11 @@ function abEndAct(o) {
     delete o.incv;
     delete o.incvA;
   }
+  /* APL −1 that was there when the activation started ends now */
+  if (o && o.ape) {
+    Object.keys(o.ape).forEach(k => o.ape[k].a && delete o.ape[k]);
+    if (!Object.keys(o.ape).length) delete o.ape;
+  }
 }
 
 const WRX = { Balanced: 'Balanced: you can re-roll one attack dice.' };
@@ -554,7 +572,7 @@ const GENX = {
   ],
   kill: [
     'Kill Op',
-    "You start without a kill grade. It increases with each incapacitated enemy operative, up to grade 5. Each new grade scores 1VP. At the end of the battle you score 1 more VP if your grade is higher than your opponent's. How many kills a grade needs depends on the starting number of enemy operatives (table in the Scoring tab). No more than 6VP can be scored from one op.",
+    "You start without a kill grade. As enemy operatives are incapacitated, your kill grade goes up until it reaches 5. How many must be incapacitated for each grade depends on the starting number of enemy operatives: see the table. Whenever you move to a new kill grade, you score 1VP. At the end of the battle, if your kill grade is higher than your opponent's, you score 1VP. No more than 6VP can be scored from one op.",
   ],
   prim: [
     'Primary Op',
@@ -562,7 +580,7 @@ const GENX = {
   ],
   cr: [
     'Command Re-roll',
-    'Firefight Ploy from the Core Rules for 1CP, available to every team. After an attack or defence roll, re-roll one of your dice. A dice can never be re-rolled more than once.',
+    'Firefight Ploy from the Core Rules for 1CP, available to every team. Use it after rolling your attack or defence dice: re-roll one of those dice. It is the only ploy you can use more than once per Turning Point. A dice can never be re-rolled more than once, and the new result counts even if it is worse.',
   ],
 };
 const ib = (k, lab) =>

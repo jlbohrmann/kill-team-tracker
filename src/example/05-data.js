@@ -40,7 +40,7 @@ const DC = {
       WP('Bolt pistol', 4, 3, '3/4', 'Range 8"'),
     ],
     ab: [
-      ['Camo Cloak', 'Saturate does not work against him, and he counts as having the Stealthy Chapter Tactic.'],
+      ['Camo Cloak', 'Whenever an operative is shooting him, ignore the Saturate weapon rule. He has the Stealthy Chapter Tactic.'],
       ['Optics (1AP)', 'Until his next activation, enemies he shoots at are not obscured.'],
     ],
   },
@@ -117,7 +117,7 @@ const DC = {
       WP('Bolt pistol', 4, 3, '3/4', 'Range 8", Poison, Severe (Plague Rounds)'),
       WP('Flail of Corruption', 5, 3, '4/5', 'Brutal, Severe, Shock, Poison'),
     ],
-    ab: [['Flail (1AP)', 'Swings the flail: damage to all other visible operatives within 2".']],
+    ab: [['Flail (1AP)', 'Inflicts D3+2 damage on each other operative visible to and within 2", rolled separately. On a D3 result of 3, an enemy operative also gains a Poison token. Counts as a Fight action.']],
   },
   hg: {
     n: 'Plague Marine Heavy Gunner',
@@ -139,7 +139,7 @@ const DC = {
     w: 14,
     wp: [WP('Bolt pistol', 4, 3, '3/4', 'Range 8", Poison, Severe'), WP('Plague knife', 5, 3, '3/4', 'Severe, Poison')],
     ab: [
-      ['Icon Bearer', 'Counts as APL +1 when working out who controls a marker.'],
+      ['Icon Bearer', 'When determining control of a marker, treat his APL stat as 1 higher.'],
       ['Icon of Contagion', 'The Contagion ploy costs 0CP while he is in enemy territory.'],
     ],
   },
@@ -186,7 +186,7 @@ const FAC = [
       'Poison',
       'Weapons with Poison give the target a Poison token when they damage it. A poisoned operative suffers 1 damage each time it is activated.',
     ],
-    ['Toxic', '+1 to both damage values against targets with a Poison token.'],
+    ['Toxic', '+1 to both Dmg stats against an enemy operative that had a Poison token at the start of the action.'],
     ['Disgustingly Resilient', 'Each attack dice that would inflict 3 or more damage: roll a D6, on 4+ the damage is reduced by 1.'],
   ],
 ];

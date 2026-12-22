@@ -478,6 +478,7 @@ function usePloy(s, id) {
   G.paid = G.paid || [{}, {}];
   G.paid[s][id] = { c: cost, hl: hl ? 1 : 0, sc: fr && !hl ? 1 : 0 };
   if (pl.n === 'Wrath of Vengeance' && G.act) G.act.wr = 1;
+  if (pl.t === 'F' && G.act && FPLAST.includes(pl.n)) (G.act.fp = G.act.fp || []).push([s, pl.n]);
   if (pl.n === 'Gorethirst') G.gth = { s, tp: G.tp };
   log(
     hl

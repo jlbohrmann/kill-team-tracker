@@ -477,23 +477,23 @@ const OPX = {
   },
 };
 const CDX = {
-  Devastator: 'When an Angels of Death operative shoots an enemy operative more than 6" away, its weapons have Balanced.',
-  Tactical: 'When an Angels of Death operative shoots an enemy operative within 6", its weapons have Balanced.',
-  Assault: 'When an Angels of Death operative fights or retaliates, its weapons have Balanced.',
+  Devastator: 'Whenever a friendly Angels of Death operative is shooting an operative more than 6" from it, its weapons have Balanced.',
+  Tactical: 'Whenever a friendly Angels of Death operative is shooting an operative within 6" of it, its weapons have Balanced.',
+  Assault: 'Whenever a friendly Angels of Death operative is fighting or retaliating, its weapons have Balanced.',
 };
 const CTX = {
   Aggressive:
-    "The operative's melee weapons have Rending: if you retain at least one critical success, you can change one normal success to a critical success.",
+    "This operative's melee weapons have Rending: if you retain any critical successes, you can retain one of your normal successes as a critical success instead.",
   Dueller:
-    'When fighting or retaliating, each normal success can block an unresolved critical success, unless the enemy weapon has Brutal.',
-  Resolute: "Changes to the operative's APL are ignored, and the enemy's Shock has no effect on it.",
+    'Whenever this operative is fighting or retaliating, each of your normal successes can block one unresolved critical success (unless the enemy operative\'s weapon has Brutal).',
+  Resolute: "You can ignore any changes to this operative's APL stat, and it isn't affected by the Shock weapon rule of enemy operatives.",
   Stealthy:
-    'When the operative is shot at and can retain cover saves, it retains one additional cover save or one cover save as a critical success. Not cumulative with the improved cover save from Vantage terrain.',
-  Mobile: 'Fall Back costs 1 less AP. Charge is also allowed from within enemy control range (normal conditions then apply to the move).',
-  Hardy: 'When the operative is shot at, defence dice results of 5+ are critical successes.',
+    'Whenever an operative is shooting this operative, if you can retain any cover saves, you can do one of these: retain one additional cover save, or retain one cover save as a critical success instead. Not cumulative with improved cover saves from Vantage terrain.',
+  Mobile: 'This operative can perform the Fall Back action for 1 less AP. It can also perform the Charge action while within control range of an enemy operative, and can leave that control range to do so; the normal requirements for the move then apply.',
+  Hardy: 'Whenever an operative is shooting this operative, defence dice results of 5+ are critical successes.',
   Sharpshooter:
-    'When the operative shoots during an activation without Charge, Fall Back and Reposition, its bolt weapons have Accurate 1 and Severe.',
-  'Siege Specialist': "The operative's ranged weapons have Saturate. When it fights or retaliates, enemy operatives cannot assist.",
+    'Whenever this operative is shooting during an activation in which it hasn\'t performed the Charge, Fall Back or Reposition action, its bolt weapons have Accurate 1 and Severe.',
+  'Siege Specialist': "This operative's ranged weapons have Saturate. Whenever it is fighting or retaliating, enemy operatives cannot assist.",
 };
 function ctDet(list) {
   list = (list && list.length ? list : Object.keys(CTX)).filter(k => CTX[k]);
