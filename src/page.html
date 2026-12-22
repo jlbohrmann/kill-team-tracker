@@ -1,0 +1,52 @@
+<header id="top"><div class="in">
+  <h1>Kill <b>Team</b> Tracker</h1>
+  <div id="tps" aria-label="Turning Points"></div>
+  <span id="phase"></span>
+  <span class="sp"></span>
+  <button id="b-tut" data-a="tut" title="Learn the game sequence step by step">Tutorial</button>
+  <button id="b-undo" data-a="undo" title="Undo the last step">↶ Undo</button>
+  <button id="b-setup" data-a="tosetup">Setup</button>
+</div></header>
+<section id="score"></section>
+<main id="main">
+<section id="left">
+  <div id="tut" class="card" hidden></div>
+  <div id="setup" class="card"></div>
+  <div id="step" class="card" hidden></div>
+</section>
+<aside id="side">
+  <nav class="tabs" role="tablist">
+    <button data-tab="kz" class="on">Killzone 3D</button>
+    <button data-tab="ops">Operatives</button>
+    <button data-tab="dice">Dice</button>
+    <button data-tab="vp">Scoring</button>
+    <button data-tab="ploy">Ploys &amp; Equipment</button>
+    <button data-tab="rules">Rules</button>
+  </nav>
+  <div class="panel" id="p-kz">
+    <div id="kzwrap"><canvas id="kz" aria-label="Rotatable 3D model of the killzone"></canvas><div class="legend" id="kzleg"></div></div>
+    <div id="kzbar">
+      <button data-kz="map" id="kzmap">Map view</button>
+      <button data-kz="iso" id="kz3d" class="on">3D view</button>
+      <button data-kz="spin" id="kzspin">Rotation: off</button>
+      <button data-kz="lbl" id="kzlbl">Labels: on</button>
+      <button data-kz="mk" id="kzmk">Markers: on</button>
+      <button data-kz="dims" id="kzdim">Dimensions: on</button>
+      <button data-kz="unit" id="kzunit" title="Show distances and dimensions in the killzone model in inches or centimetres">Unit: inches</button>
+      <button data-kz="meas" id="kzmeas">Measure</button>
+      <button data-kz="edit" id="kzedit">Edit layout</button>
+      <button data-kz="pan" id="kzpan" title="One finger moves the view instead of rotating it">Move: off</button>
+      <button data-kz="ctr" id="kzctr">Recenter</button>
+    </div>
+    <div id="kzinfo"></div>
+  </div>
+  <div class="panel" id="p-ops" hidden></div>
+  <div class="panel" id="p-dice" hidden></div>
+  <div class="panel" id="p-vp" hidden></div>
+  <div class="panel" id="p-ploy" hidden></div>
+  <div class="panel rules" id="p-rules" hidden></div>
+</aside>
+</main>
+<div id="toast" role="status" hidden></div>
+<div id="info" hidden><div class="ibk" data-a="info-x"></div><div class="icard" role="dialog" aria-modal="true" aria-labelledby="info-t"><button type="button" class="ix" data-a="info-x" aria-label="Close">✕</button><button type="button" class="iback mini" data-a="info-back" hidden>← Back</button><p class="isub" id="info-s"></p><h3 id="info-t"></h3><div id="info-b"></div></div></div>
+<button type="button" id="b-up" data-a="totop" hidden>↑ To the sequence</button>

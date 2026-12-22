@@ -1,0 +1,326 @@
+/* example/06-commands: Commands used by the steps: mv, shot, dmg, vp, cp, ply, st ... */
+/* ---------- compile helpers ---------- */
+let S = null;
+const STEPS = [];
+const CH = [];
+const OP0 = [
+  ['snp', 0, 'SNP', 4.4, 4.6, 2.45],
+  ['hvy', 0, 'HVY', 2.0, 11.5],
+  ['sgt', 0, 'SGT', 3.8, 11.9],
+  ['gun', 0, 'GUN', 2.2, 13.6],
+  ['war', 0, 'WAR', 4.8, 13.4],
+  ['grn', 0, 'GRN', 4.6, 20.4],
+  ['hg', 1, 'HG', 26.0, 10.4],
+  ['icn', 1, 'ICN', 24.9, 11.6],
+  ['mpc', 1, 'MPC', 26.8, 12.2],
+  ['cha', 1, 'CHA', 26.6, 20.2],
+  ['bom', 1, 'BOM', 25.4, 3.0],
+  ['ftr', 1, 'FTR', 25.0, 20.0],
+];
+function initState() {
+  return {
+    ops: OP0.map(([id, s, sh, x, y, z]) => ({
+      id,
+      s,
+      sh,
+      n: DC[id].n,
+      mw: DC[id].w,
+      w: DC[id].w,
+      x,
+      y,
+      z: z || 0,
+      ord: 'C',
+      exp: false,
+      inc: false,
+      off: true,
+      tok: [],
+    })),
+    mk: [
+      { id: 'g', c: 'g', x: 11.77, y: 10.21, lb: 'AoD marker' },
+      { id: 'k', c: 'k', x: 14.96, y: 16.04, lb: 'Centre' },
+      { id: 'or', c: 'or', x: 18.17, y: 3.79, lb: 'PM marker' },
+    ],
+    mks: {},
+    ply: [[], []],
+    eq: [],
+    vp: [0, 0],
+    cp: [2, 2],
+    ini: null,
+    ov: [],
+    f: null,
+    ph: '',
+    notes: {},
+    kills: [0, 0],
+  };
+}
+const O = id => S.ops.find(o => o.id === id);
+const WARN = [];
+let WALL = null;
+function wallSet() {
+  if (WALL) return WALL;
+  WALL = new Set();
+  if (!FIXG) terrain();
+  FIXG.forEach(r => {
+    if (r[4] !== 'W' && r[4] !== 'V') return;
+    for (let x = Math.round(r[0] * 4); x < Math.round(r[2] * 4); x++)
+      for (let y = Math.round(r[1] * 4); y < Math.round(r[3] * 4); y++) WALL.add(x + ',' + y);
+  });
+  return WALL;
+}
+function hitsWall(x, y, r) {
+  const W = wallSet();
+  for (let gx = Math.floor((x - r) * 4); gx <= Math.floor((x + r) * 4); gx++)
+    for (let gy = Math.floor((y - r) * 4); gy <= Math.floor((y + r) * 4); gy++) {
+      if (!W.has(gx + ',' + gy)) continue;
+      const cx0 = gx / 4 + 0.125,
+        cy0 = gy / 4 + 0.125;
+      const dx = Math.max(Math.abs(x - cx0) - 0.125, 0),
+        dy = Math.max(Math.abs(y - cy0) - 0.125, 0);
+      if (Math.hypot(dx, dy) < r - 0.05) return true;
+    }
+  return false;
+}
+function pathLen(p) {
+  let d = 0;
+  for (let i = 1; i < p.length; i++) d += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]);
+  return d;
+}
+let SI = 0;
+/* move along a path; checks distance and walls */
+let LOW = null;
+function lowSet() {
+  if (LOW) return LOW;
+  LOW = [];
+  for (let i = 0; i < LAY.g.length; i += 6) {
+    const pc = OLET[LAY.g[i + 5]],
+      t = OTY[pc];
+    if (LAY.g[i + 4] === 0 && (t === 'heavy' || t === 'light' || t === 'sterr'))
+      LOW.push([LAY.g[i] / 4, LAY.g[i + 1] / 4, LAY.g[i + 2] / 4, LAY.g[i + 3] / 4, pc]);
+  }
+  return LOW;
+}
+function hitsLow(x, y, r) {
+  for (const [x0, y0, x1, y1, pc] of lowSet()) {
+    const dx = Math.max(x0 - x, 0, x - x1),
+      dy = Math.max(y0 - y, 0, y - y1);
+    if (Math.hypot(dx, dy) < r - 0.05) return pc;
+  }
+  return null;
+}
+const CEIL = v => Math.ceil(v - 0.005);
+function seen(ax, ay, bx, by) {
+  const n = 40;
+  for (let k = 1; k < n; k++) {
+    if (hitsWall(ax + ((bx - ax) * k) / n, ay + ((by - ay) * k) / n, 0.12)) return false;
+  }
+  return true;
+}
+/* move along a path. Rules: each straight increment is rounded up to the next inch; a climb counts its total vertical distance
+   rounded up once, minimum 2" (o.climb = vertical inches, ladder already applied). Checks Move, walls, rubble, enemy control range. */
+function mv(id, pts, o) {
+  o = o || {};
+  const op = O(id);
+  const p = [[op.x, op.y, op.z]].concat(pts);
+  let d = 0;
+  const inc = [];
+  for (let i = 1; i < p.length; i++) {
+    const h = Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]);
+    if (h < 0.01) continue;
+    inc.push(CEIL(h));
+    d += CEIL(h);
+  }
+  if (o.climb) {
+    const c = Math.max(2, CEIL(o.climb));
+    inc.push('climb ' + c);
+    d += c;
+  }
+  if (o.max != null && d > o.max) WARN.push(`step ${SI} ${id}: move counts ${d}" (${inc.join('+')}) > ${o.max}`);
+  const foes = S.ops.filter(q => q.s !== op.s && !q.inc && !q.off);
+  for (let i = 1; i < p.length; i++) {
+    const a = p[i - 1],
+      b = p[i];
+    const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.1));
+    let wall = false,
+      low = false,
+      cr = false;
+    for (let k = 0; k <= n; k++) {
+      const x = a[0] + ((b[0] - a[0]) * k) / n,
+        y = a[1] + ((b[1] - a[1]) * k) / n,
+        z = (a[2] || 0) + (((b[2] || 0) - (a[2] || 0)) * k) / n;
+      if (!o.nochk && !wall && z < 2 && hitsWall(x, y, BR * 0.8)) {
+        WARN.push(`step ${SI} ${id}: path hits wall near ${x.toFixed(1)},${y.toFixed(1)}`);
+        wall = true;
+      }
+      if (!low && z < 0.4) {
+        const pc = hitsLow(x, y, BR);
+        if (pc) {
+          WARN.push(`step ${SI} ${id}: base crosses terrain ${pc} near ${x.toFixed(1)},${y.toFixed(1)}`);
+          low = true;
+        }
+      }
+      const last = i === p.length - 1 && k === n;
+      if (!cr && !o.charge)
+        foes.forEach(q => {
+          if (!cr && Math.hypot(q.x - x, q.y - y) - 2 * BR <= 1 && Math.abs((q.z || 0) - z) < 2 && seen(x, y, q.x, q.y)) {
+            WARN.push(`step ${SI} ${id}: within control range of ${q.id} near ${x.toFixed(1)},${y.toFixed(1)}`);
+            cr = true;
+          }
+        });
+    }
+  }
+  if (o.charge) {
+    const L = p[p.length - 1];
+    if (!foes.some(q => Math.hypot(q.x - L[0], q.y - L[1]) - 2 * BR <= 1))
+      WARN.push(`step ${SI} ${id}: charge does not end in control range`);
+  }
+  const L = p[p.length - 1];
+  op.x = L[0];
+  op.y = L[1];
+  op.z = L[2] || 0;
+  S.ops.forEach(q => {
+    if (q !== op && !q.inc && !q.off && Math.hypot(q.x - op.x, q.y - op.y) < 2 * BR - 0.02 && Math.abs((q.z || 0) - op.z) < 1)
+      WARN.push(`step ${SI} ${id} overlaps ${q.id} (${Math.hypot(q.x - op.x, q.y - op.y).toFixed(2)})`);
+  });
+  if (window.KT_MVLOG) window.KT_MVLOG.push([SI, id, d, inc.join('+')]);
+  S.ov.push({ k: 'mv', p: p.map(q => [q[0], q[1], (q[2] || 0) + 0.06]), c: op.s, l: o.l || fmt(d) });
+  return d;
+}
+function put(id, x, y, z) {
+  const op = O(id);
+  op.x = x;
+  op.y = y;
+  op.z = z || 0;
+  op.off = false;
+}
+function shot(a, b, l, o) {
+  const A = O(a),
+    B = O(b);
+  o = o || {};
+  S.ov.push({
+    k: 'sh',
+    a: [A.x, A.y, (A.z || 0) + 1.9],
+    b: [B.x, B.y, (B.z || 0) + 1.3],
+    c: A.s,
+    l: (l ? l + ' · ' : '') + fmt(Math.hypot(A.x - B.x, A.y - B.y)),
+  });
+  if (!o.nochk && (A.z || 0) < 2 && (B.z || 0) < 2) {
+    const n = 60;
+    for (let k = 6; k < n - 6; k++) {
+      const x = A.x + ((B.x - A.x) * k) / n,
+        y = A.y + ((B.y - A.y) * k) / n;
+      if (hitsWall(x, y, 0.05)) {
+        WARN.push(`step ${SI} LoS ${a}->${b} crosses wall near ${x.toFixed(1)},${y.toFixed(1)}`);
+        break;
+      }
+    }
+  }
+}
+function ord(id, v) {
+  O(id).ord = v;
+}
+function ex(id) {
+  O(id).exp = true;
+}
+function act(id, v) {
+  ord(id, v);
+  O(id).act = true;
+}
+function dmg(id, n) {
+  const o = O(id);
+  o.w = Math.max(0, o.w - n);
+  if (!o.w) {
+    o.inc = true;
+    S.kills[1 - o.s]++;
+  }
+  return o.w;
+}
+function heal(id, n) {
+  const o = O(id);
+  o.w = Math.min(o.mw, o.w + n);
+  return o.w;
+}
+function tok(id, t) {
+  const o = O(id);
+  if (!o.tok.includes(t)) o.tok.push(t);
+}
+function vp(s, n) {
+  S.vp[s] += n;
+}
+function ply(s, t, n, k) {
+  (S.ply = S.ply || [[], []])[s].push({ t, n, k, nw: 1 });
+}
+function cp(s, n) {
+  S.cp[s] += n;
+}
+function eqAdd(e) {
+  S.eq.push(e);
+}
+function eqDel(id) {
+  S.eq = S.eq.filter(e => e.id !== id);
+}
+function eqGet(id) {
+  return S.eq.find(e => e.id === id);
+}
+function sec(m, s) {
+  (S.mks[m] = S.mks[m] || {}).sec = s;
+}
+function mkf(m, k, v) {
+  (S.mks[m] = S.mks[m] || {})[k] = v;
+}
+function ring(x, y, r, l, c, top) {
+  S.ov.push({ k: 'rg', x, y, r, l, c, top });
+}
+function tx(x, y, l, z) {
+  S.ov.push({ k: 'tx', x, y, l, z });
+}
+function note(k, h) {
+  S.notes[k] = h;
+}
+function readyAll() {
+  S.ops.forEach(o => {
+    o.exp = false;
+    if (o.inc) o.gone = true;
+  });
+  S.ply = [[], []];
+}
+function fo(id, d, o) {
+  const op = typeof id === 'string' ? O(id) : null;
+  const p = op ? { x: op.x, y: op.y, z: op.z || 0 } : { x: id[0], y: id[1], z: 0 };
+  return Object.assign(p, { d: d || 20 }, o || {});
+}
+/* step */
+function st(o) {
+  STEPS.push(o);
+}
+function chap(n) {
+  CH.push([STEPS.length, n]);
+}
+/* text helpers */
+const P = s => `<p>${s}</p>`;
+const R = (n, s) => `<div class="kx-rule"><b>${n}</b> ${s}</div>`;
+const LK = (k, s) => `<a href="#" data-pk="${k}" onclick="return false" style="color:#ffd27a">${s}</a>`;
+function dspec(s, def) {
+  return s
+    .split(' ')
+    .filter(Boolean)
+    .map(t => {
+      if (t === 'a') return `<span class="d a" title="automatic normal success">A</span>`;
+      if (t === 'cv') return `<span class="d a" title="cover save">🛡</span>`;
+      let m = t.match(/^r(\d)>([cnf])(\d)$/);
+      if (m) return `<span class="d ${m[2]}${def ? ' def' : ''}">${m[3]}<sup>${m[1]}↻</sup></span>`;
+      m = t.match(/^([cnf])(\d)$/);
+      return m ? `<span class="d ${m[1]}${def ? ' def' : ''}">${m[2]}</span>` : esc(t);
+    })
+    .join('');
+}
+function DI(rows, res) {
+  return `<div class="kx-dice">${rows.map(([l, s, def]) => `<div class="dl">${l}</div><div class="dr">${dspec(s, def)}</div>`).join('')}${res ? `<div class="rs">${res}</div>` : ''}</div>`;
+}
+const UL = a => `<ul>${a.map(x => `<li>${x}</li>`).join('')}</ul>`;
+const NAME = {};
+OP0.forEach(([id]) => (NAME[id] = DC[id].n));
+const N = id => LK('op:' + id, (O(id) || { sh: id }).sh);
+/* phase labels */
+const PH = (tp, p) => (tp ? `TP ${tp} · ${p}` : p);
+const SP = 'Strategy phase',
+  FP = 'Firefight phase';

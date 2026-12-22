@@ -1,0 +1,643 @@
+/* rules/operative-abilities: Abilities of single operatives */
+/* ---------- operative abilities ---------- */
+const UACT = {
+  es: [['opt', 'Optics']],
+  fight: [['fla', 'Flail']],
+  mp: [
+    ['mia', 'Poisonous Miasma'],
+    ['vit', 'Putrescent Vitality'],
+  ],
+  bt: [['tra', 'Transfusion Ritual']],
+  imp: [['gfu', 'Gore-Fuel']],
+  inc: [['das', 'Dash and Spray']],
+  cher: [['ince', 'Incentivise']],
+  dca: [['tas', 'Trained Assassin']],
+  salv: [['med', 'Medikit']],
+};
+const UTX = {
+  opt: "Until the start of its next activation, whenever it's shooting, enemy operatives cannot be obscured.",
+  fla: 'Inflict D3+2 damage on each other operative visible to and within 2". An enemy operative also gains a Poison token if the D3 is a 3. Treated as a Fight action.',
+  mia: 'One enemy operative visible to and within 7" (or a valid target) gains a Poison token; if it already has one, inflict 3 damage on it instead.',
+  vit: 'One friendly operative visible to and within 3": roll 2D6; on a 7 it regains 7 lost wounds, otherwise lost wounds equal to the highest D6. Once per turning point.',
+  tra: 'Decrease its own Gore Tank to increase the Gore Tank of one other friendly Goremonger within 8".',
+  gfu: 'Decrease its Gore Tank: all fleshskewer profiles have Severe until it uses the fleshskewer.',
+  das: 'A free Dash and a free Shoot action with dual autopistols (focused), in any order.',
+  ince: 'SUPPORT. One other friendly Sanctifier visible to and within 2" (excluding Confessor, Death Cult Assassin, Miraculist and ORATOR) adds 1 to its APL until the end of its next activation.',
+  tas: 'Change its order.',
+  med: 'One friendly Sanctifier within its control range regains up to 2D3 lost wounds.',
+};
+function uaWhy(a, o, k) {
+  if (a.acts.some(x => x[0] === 'ua:' + k || (k === 'fla' && x[2] === 'Flail'))) return 'Already used this activation';
+  if ((k === 'fla' || k === 'das') && o.order === 'C') return 'Not with a Conceal order';
+  if (k === 'fla' && a.acts.filter(x => x[0] === 'fgt').length && !frTwice(a, 'fgt')) return 'Already fought';
+  if (k === 'vit' && o.pvTP === g().tp) return 'Once per turning point';
+  if ((k === 'tra' || k === 'gfu') && (!frOn() || !o.gore)) return frOn() ? 'Gore Tank empty' : 'Only with faction rules';
+  return '';
+}
+function uaTargets(a, o, k) {
+  const G = g(),
+    s = a.s;
+  if (k === 'mia') return alive(1 - s);
+  if (k === 'vit') return alive(s);
+  if (k === 'tra') return alive(s).filter(x => x.id != o.id && x.gore != null && x.gore < 2);
+  if (k === 'ince') {
+    const r = frOrator(s);
+    return alive(s).filter(x => x.id != o.id && !/^(conf|dca|mira)$/.test(x.tpl) && !(r && r.id == x.id));
+  }
+  if (k === 'med') return alive(s);
+  return [];
+}
+function abActHtml(a, o) {
+  if (!abOn()) return '';
+  const t = tplOf(a.s, o);
+  let h = '';
+  const s = a.s,
+    G = g();
+  const U = UACT[o.tpl] || [],
+    ap = actAP(),
+    apl = a.ca ? 1 : frApl(a, o);
+  if (U.length)
+    h += `<div class="box" style="margin-bottom:8px"><h3>Unique actions</h3><div class="acts">${U.map(([k, n]) => {
+      const w = uaWhy(a, o, k) || (ap + 1 > apl ? 'Not enough AP' : '');
+      return `<button data-a="f:ua" data-k="${k}" title="${esc(w || UTX[k])}" ${w ? 'disabled' : ''}>${esc(n)}<i>1AP</i></button>`;
+    }).join('')}</div>${
+      a.uaPick
+        ? `<p class="sm" style="margin:6px 0 2px">Select target:</p><div class="acts">${
+            uaTargets(a, o, a.uaPick)
+              .map(
+                x =>
+                  `<button data-a="f:tg" data-s="${G.ops[0].includes(x) ? 0 : 1}" data-id="${x.id}">${esc(x.name)} <i>${x.w}/${x.mw} W</i></button>`,
+              )
+              .join('') || '<span class="hint">No suitable target.</span>'
+          }</div>`
+        : ''
+    }${a.fla ? `<p class="sm">Flail: ${a.fla.map((r, i) => `${i + 1}. D3 = ${r} → ${r + 2} damage${r === 3 ? ' + Poison (enemy)' : ''}`).join(' · ')}</p><div class="row"><button data-a="f:fla" style="min-height:34px;padding:2px 10px">Roll for the next operative</button></div><p class="hint">Subtract the damage from the operatives under “Enter wounds”.</p>` : ''}${a.uaM ? `<p class="sm"><b>${esc(a.uaM)}</b></p>` : ''}<ul class="sm rl">${U.map(([k, n]) => `<li><b>${esc(n)}:</b> ${esc(UTX[k])}</li>`).join('')}</ul></div>`;
+  const B = [];
+  if (o.tpl === 'cap' && !a.ca) {
+    const used = G.hlTP && G.hlTP[s] === G.tp;
+    B.push(`<button data-a="f:hl" ${used ? 'disabled' : ''}>Heroic Leader: next firefight ploy 0CP</button>`);
+  }
+  if (o.tpl === 'asp' && a.acts.some(x => x[0] === 'fgt')) {
+    const used = o.obTP === G.tp;
+    B.push(`<button data-a="f:ob" ${used ? 'disabled' : ''}>Obsessive Bloodlust: free Charge (max. 2")</button>`);
+  }
+  const opp = 1 - s,
+    cf = isT(opp, 'sanctifiers') && alive(opp).find(x => x.tpl === 'conf');
+  if (cf && !(G.cdUsed && G.cdUsed[opp]))
+    B.push(`<button data-a="f:cd" data-s="${opp}">Roll Commanding Declamation (${esc(pname(opp))})</button>`);
+  if (B.length || a.abM)
+    h += `<div class="row" style="margin:0 0 8px">${B.join('')}</div>${a.abM ? `<p class="sm"><b>${esc(a.abM)}</b></p>` : ''}`;
+  const nt = [];
+  if (isT(opp, 'sanctifiers') && alive(opp).some(x => x.tpl === 'drill') && frApl(a, o) > o.apl)
+    nt.push('<b>Null Skull:</b> within 4" of the Drill Abbot its APL cannot be added to.');
+  if (o.incv) nt.push('<b>Incentivise:</b> +1 APL until the end of this activation.');
+  if (o.optics) nt.push('<b>Optics:</b> active.');
+  if (o.gf) nt.push('<b>Gore-Fuel:</b> fleshskewer has Severe.');
+  if (nt.length) h += `<p class="hint">${nt.join(' ')}</p>`;
+  if (t && t.ab && t.ab.length)
+    h += `<details class="sm" style="margin-bottom:8px"><summary>Abilities: ${t.ab.map(x => esc(x[0])).join(', ')}</summary><ul class="rl">${t.ab.map(x => `<li><b>${esc(x[0])}:</b> ${esc(x[1])}</li>`).join('')}</ul></details>`;
+  return h;
+}
+function abOptHtml(w) {
+  if (!abOn()) return '';
+  const d = D(),
+    shoot = d.mode === 'shoot',
+    o = dOp(w),
+    s = w ? d.ds : d.as,
+    O = dOpt(w);
+  if (!o && !isT(s, 'sanctifiers')) return '';
+  const it = [];
+  if (o && /^(cap|her)$/.test(o.tpl) && !o.ihU)
+    it.push([
+      'ih',
+      (o.tpl === 'cap' ? 'Iron Halo' : 'Impending Apotheosis') + ': ignore the damage of one Normal Dmg attack dice (once per battle)',
+    ]);
+  if (o && o.tpl === 'miss') it.push(['stw', 'More than 6" from other friendly operatives (Spread the Word): Severe']);
+  if (o && o.tpl === 'st' && !shoot) it.push(['rts', 'Rooftop Stalker: Vantage condition met (Relentless)']);
+  if (w && shoot && isT(s, 'sanctifiers') && alive(s).some(x => x.tpl === 'salv'))
+    it.push(['cvf', 'Conversion Field: shooter more than 6" away, target within 6" of the Salvationist (Save improved by 1)']);
+  if (isT(s, 'sanctifiers') && alive(s).some(x => x.tpl === 'drill') && (w ? d.cond.injD : d.cond.injA))
+    it.push(['sch', 'Within 6" of the Drill Abbot: ignore injury']);
+  let h = it.length
+    ? `<div class="row" style="margin-top:6px">${it.map(([k, l]) => `<label class="ckl"><input type="checkbox" data-df="opt.${w}.${k}" ${O[k] ? 'checked' : ''}> ${l}</label>`).join('')}</div>`
+    : '';
+  const n = [];
+  if (o && o.tpl === 'sk') n.push('<b>Brutish:</b> Critical Dmg on it can be inflicted as Normal Dmg instead.');
+  if (o && o.tpl === 'es' && w && shoot) n.push('<b>Camo Cloak:</b> Saturate is ignored, it has the Stealthy Chapter Tactic.');
+  if (o && o.tpl === 'mira' && !o.mir) n.push('<b>Miracle:</b> the first time it would be incapacitated it stays with 1 wound.');
+  if (o && o.tpl === 'miss') n.push('<b>Holy Relic:</b> with a holy relic it always benefits from the SERMON.');
+  if (o && o.tpl === 'prea') n.push('<b>Defend the Faith:</b> while it controls an objective marker it benefits from the SERMON.');
+  if (o && o.tpl === 'cher' && w && shoot)
+    n.push('<b>Cherub:</b> with a Conceal order and in cover it cannot be selected as a valid target (except within 2").');
+  if (o && o.tpl === 'dca' && !shoot) n.push('<b>Bladed Stance:</b> can resolve one success first, to block.');
+  if (o && o.tpl === 'pers' && !shoot)
+    n.push('<b>Fanatical Retribution:</b> if incapacitated during a Fight action, it strikes once more.');
+  if (n.length) h += `<p class="hint">${n.join(' ')}</p>`;
+  return h;
+}
+function abShotNotes(A, X) {
+  if (!abOn()) return '';
+  const d = D(),
+    o = dOp(0);
+  if (!o) return '';
+  let h = '';
+  if (o.tpl === 'imp' && /fleshskewer/i.test(d.aw.n || '') && X.best.remC + X.best.remN)
+    h += `<p class="hint"><b>Drag:</b> move the target up to ${2 * (X.best.remC + X.best.remN)}" towards the Impaler (2 × unblocked successes, as close as possible). Then you can discard any unblocked successes.</p>`;
+  return h;
+}
+function abMir(o, nw) {
+  if (nw > 0) return nw;
+  if (abOn() && o.tpl === 'mira' && !o.mir) {
+    o.mir = 1;
+    log(o.name + ': Miracle, stays in play with 1 wound and can perform a free Dash or Fall Back (max. 3")');
+    return 1;
+  }
+  return 0;
+}
+function abHL(s, x) {
+  const G = g();
+  return abOn() && !!(G && x && x.t === 'F' && x.id !== 'cr' && G.hlFree && G.hlFree[s]);
+}
+function abPend(k, s, n, txt) {
+  const G = g();
+  G.pend = G.pend || [];
+  G.pend.push({ k, s, n, txt, id: uid() });
+}
+function abPendHtml() {
+  const G = g();
+  if (!G || !G.pend || !G.pend.length) return '';
+  return G.pend
+    .map((p, i) => {
+      let b = '';
+      if (p.k === 'ith')
+        b = alive(p.s)
+          .filter(x => x.gore != null && x.gore < 2)
+          .map(x => `<button data-a="f:pend" data-i="${i}" data-id="${x.id}">${esc(x.name)}: Tank +1</button>`)
+          .join('');
+      else b = `<button class="pri" data-a="f:pend" data-i="${i}">Apply</button>`;
+      return `<div class="box" style="border-color:${col(p.s)}"><p class="sm" style="margin:0 0 6px">${esc(p.txt)}</p><div class="row">${b}<button data-a="f:pendx" data-i="${i}">Dismiss</button></div></div>`;
+    })
+    .join('');
+}
+/* after damage was applied in the dice section */
+function abAfter(att, def, as, ds, wa, dmg, crit) {
+  if (!def) return;
+  const wasP = def._pois;
+  delete def._pois;
+  if (!abOn()) return;
+  const G = g();
+
+  if (frOn() && wasP && dmg > 0 && isT(1 - ds, 'plague-marines')) {
+    const ch = alive(1 - ds).find(x => x.tpl === 'champ');
+    if (ch)
+      abPend(
+        'gfb',
+        1 - ds,
+        dmg,
+        'Grandfather’s Blessing: ' +
+          def.name +
+          ' (with a Poison token) loses ' +
+          dmg +
+          ' wounds. If ' +
+          ch.name +
+          ' is within 7", it regains up to ' +
+          Math.min(dmg, 3) +
+          ' lost wounds (max. 3 per turning point).',
+      );
+  }
+  if (!att) return;
+  if (def.inc && att.tpl === 'sk' && /chainaxe/i.test(wa.n || '') && att.csTP !== G.tp) {
+    att.csTP = G.tp;
+    G.cp[as]++;
+    log(att.name + ': Claim Skull, +1CP');
+  }
+  if (frOn() && att.tpl === 'bt' && dmg > 0 && /ritual blade/i.test(wa.n || '') && att.gore != null && att.gore < 2) {
+    att.gore++;
+    log(att.name + ': Ritual, Gore Tank increases');
+  }
+  if (frOn() && att.tpl === 'inc' && def.inc && D().mode === 'shoot')
+    abPend(
+      'ith',
+      as,
+      0,
+      'Incite the Hunt: ' +
+        att.name +
+        ' incapacitated ' +
+        def.name +
+        ' from more than 2" away? Then increase the Gore Tank of one friendly Goremonger within 8" of that operative.',
+    );
+  if (frOn() && att.tpl === 'inc' && dmg > 0 && !def.inc && /dual autopistols/i.test(wa.n || '')) {
+    def.tok = def.tok || {};
+    if (!def.tok.bleed) {
+      def.tok.bleed = 1;
+      log(def.name + ' gains a Bleeding token');
+    }
+  }
+  if (att.gf && /fleshskewer/i.test(wa.n || '')) delete att.gf;
+  if (def.inc && def.st === 'R' && isT(ds, 'sanctifiers')) {
+    const r = alive(ds).find(x => x.tpl === 'reli');
+    if (r && r.icdTP !== G.tp)
+      abPend(
+        'icd',
+        ds,
+        0,
+        'Imperial Cult Devotion: ' +
+          def.name +
+          ' was ready. If ' +
+          r.name +
+          ' is within 6" and visible, it can perform one free action (excluding Fight) before it\'s removed, and can change its order to do so.',
+      );
+  }
+}
+function onFrClick(k, t) {
+  const G = g();
+  if (!G) return false;
+  const s = +t.dataset.s;
+  const ao = () => G.act && G.ops[G.act.s].find(x => x.id == G.act.id);
+  const fo = (ss, id) => G.ops[ss].find(x => x.id == id);
+  switch (k) {
+    case 'ora': {
+      push();
+      G.orator = G.orator || {};
+      G.orator[s] = t.dataset.id;
+      const o = fo(s, t.dataset.id);
+      log(pname(s) + ': ORATOR is ' + (o ? o.name : ''));
+      return true;
+    }
+    case 'adapt': {
+      push();
+      G.ctTmp = G.ctTmp || {};
+      G.ctTmp[s] = { tp: G.tp, v: t.dataset.v };
+      log(pname(s) + ': Adaptive Tactics → ' + t.dataset.v);
+      return true;
+    }
+    case 'dw': {
+      push();
+      G.dw = G.dw || {};
+      G.dw[s] = G.dw[s] || {};
+      G.dw[s][t.dataset.v] = 1;
+      G.cp[s]++;
+      log(pname(s) + ': Doctrine Warfare (' + t.dataset.v + '), 1CP refunded');
+      return true;
+    }
+    case 'gore': {
+      const o = fo(s, t.dataset.id);
+      if (!o || o.gore >= 2) return false;
+      push();
+      o.gore++;
+      log(o.name + ': Gore Tank increases');
+      return true;
+    }
+    case 'kf': {
+      const a = G.act,
+        o = ao();
+      if (!o || o.gore || a.kf) return false;
+      push();
+      a.kf = 1;
+      o.gore = 1;
+      log(o.name + ': Khorne’s Favour, Gore Tank increases');
+      return true;
+    }
+    case 'bleed': {
+      const o = ao(),
+        e = fo(1 - G.act.s, t.dataset.id);
+      if (!o || !e || o.gore >= 2) return false;
+      push();
+      e.tok.bleed = 0;
+      o.gore++;
+      log(o.name + ': Bleeding token of ' + e.name + ' used, Gore Tank increases');
+      return true;
+    }
+    case 'sv': {
+      const a = G.act,
+        o = ao();
+      const kk = t.dataset.k;
+      if (!o || sgvWhy(a, o, kk)) return false;
+      push();
+      o.gore--;
+      a.sgv = (a.sgv || []).concat(kk);
+      let m = SGV.find(x => x[0] === kk)[1];
+      if (kk === 'rej') {
+        const r = Math.ceil(d6() / 2) + 1,
+          w0 = o.w;
+        o.w = Math.min(o.mw, o.w + r);
+        m += ': D3+1 = ' + r + ', ' + (o.w - w0) + ' wounds regained';
+      } else if (kk === 'man') {
+        o.mania = 1;
+        m += ': +1 APL';
+      } else if (kk === 'fur') {
+        a.fury = 1;
+        m += ': second Fight action free';
+      } else if (kk === 'rak') m += ': D3 = ' + Math.ceil(d6() / 2) + ' damage to one enemy operative within control range';
+      else if (kk === 'sur') m += ': +1" Move';
+      else if (kk === 'rag') {
+        a.rage = 1;
+        m += ': +1 Atk in the next Fight action';
+      }
+      a.sgvl = m;
+      log(o.name + ': ' + m);
+      return true;
+    }
+    case 'blz6': {
+      const a = G.act,
+        o = ao();
+      if (!o) return false;
+      push();
+      const r = d6();
+      a.blzM = 'Blaze: D6 = ' + r + (r >= 3 ? ', token removed' : ', token stays');
+      if (r >= 3) o.tok.blaze = 0;
+      log(o.name + ': ' + a.blzM);
+      return true;
+    }
+    case 'blzapl': {
+      const a = G.act,
+        o = ao();
+      if (!o) return false;
+      push();
+      a.blzA = 1;
+      o.tok.blaze = 0;
+      a.blzM = 'Blaze: −1 APL until the end of the activation, token removed';
+      log(o.name + ': ' + a.blzM);
+      return true;
+    }
+    case 'ua': {
+      const a = G.act,
+        o = ao(),
+        kk = t.dataset.k;
+      if (!o || uaWhy(a, o, kk)) return false;
+      const n = (UACT[o.tpl].find(x => x[0] === kk) || [0, kk])[1];
+      push();
+      a.acts.push([kk === 'fla' ? 'fgt' : 'ua:' + kk, 1, n]);
+      a.uaM = '';
+      a.uaPick = null;
+      log(o.name + ': ' + n);
+      if (kk === 'opt') {
+        o.optics = 1;
+        a.uaM = 'Optics active until its next activation';
+      } else if (kk === 'fla') {
+        a.fla = [Math.ceil(d6() / 2)];
+      } else if (kk === 'gfu') {
+        o.gore--;
+        o.gf = 1;
+        a.uaM = 'Gore Tank decreases, fleshskewer has Severe';
+      } else if (kk === 'tas') {
+        o.order = o.order === 'E' ? 'C' : 'E';
+        a.uaM = 'Order changed: ' + (o.order === 'E' ? 'Engage' : 'Conceal');
+      } else if (kk === 'das') {
+        a.uaM = 'Free Dash and free Shoot (dual autopistols, focused)';
+        diceFromAct('sht');
+      } else a.uaPick = kk;
+      return true;
+    }
+    case 'fla': {
+      const a = G.act;
+      if (!a || !a.fla) return false;
+      push();
+      a.fla.push(Math.ceil(d6() / 2));
+      return true;
+    }
+    case 'tg': {
+      const a = G.act,
+        o = ao(),
+        kk = a && a.uaPick,
+        x = fo(s, t.dataset.id);
+      if (!o || !kk || !x) return false;
+      push();
+      a.uaPick = null;
+      let m = '';
+      if (kk === 'mia') {
+        if (!frOn()) m = x.name + ' gains a Poison token (only tracked with faction rules)';
+        else if (x.tok && x.tok.poison) {
+          x._pois = 1;
+          const w0 = x.w;
+          x.w = abMir(x, x.w - 3);
+          if (!x.w) x.inc = true;
+          m = x.name + ' already has Poison and takes 3 damage';
+          abAfter(o, x, a.s, s, { n: '' }, w0 - x.w, 0);
+        } else {
+          x.tok = x.tok || {};
+          x.tok.poison = 1;
+          m = x.name + ' gains a Poison token';
+        }
+      } else if (kk === 'vit') {
+        const r1 = d6(),
+          r2 = d6(),
+          hl = r1 + r2 === 7 ? 7 : Math.max(r1, r2),
+          w0 = x.w;
+        x.w = Math.min(x.mw, x.w + hl);
+        o.pvTP = G.tp;
+        m = `2D6 = ${r1} + ${r2}: ${x.name} regains ${x.w - w0} lost wounds`;
+      } else if (kk === 'tra') {
+        o.gore--;
+        x.gore++;
+        m = x.name + ': Gore Tank increases, ' + o.name + ': Gore Tank decreases';
+      } else if (kk === 'ince') {
+        x.incv = 1;
+        m = x.name + ': +1 APL until the end of its next activation';
+      } else if (kk === 'med') {
+        const r1 = Math.ceil(d6() / 2),
+          r2 = Math.ceil(d6() / 2),
+          w0 = x.w;
+        x.w = Math.min(x.mw, x.w + r1 + r2);
+        m = `2D3 = ${r1 + r2}: ${x.name} regains ${x.w - w0} lost wounds`;
+      }
+      a.uaM = m;
+      log(m);
+      return true;
+    }
+    case 'hl': {
+      push();
+      G.hlTP = G.hlTP || {};
+      G.hlFree = G.hlFree || {};
+      G.hlTP[G.act.s] = G.tp;
+      G.hlFree[G.act.s] = 1;
+      G.act.abM = 'Heroic Leader: the next firefight ploy costs 0CP (excluding Command Re-roll) if the Captain is the specified operative.';
+      log(G.act.abM);
+      return true;
+    }
+    case 'ob': {
+      const o = ao();
+      if (!o) return false;
+      push();
+      o.obTP = G.tp;
+      G.act.abM = 'Obsessive Bloodlust: free Charge, max. 2" (only if no longer within control range of enemy operatives)';
+      log(o.name + ': ' + G.act.abM);
+      return true;
+    }
+    case 'cd': {
+      const o = ao();
+      if (!o) return false;
+      push();
+      const r = d6(),
+        ap = frApl(G.act, o);
+      const ok = r > ap;
+      G.act.abM =
+        'Commanding Declamation: D6 = ' +
+        r +
+        (ok
+          ? ' > APL ' +
+            ap +
+            ": it cannot perform that action (the AP spent isn't refunded; a counteraction ends). The rule cannot be used again this battle."
+          : ' ≤ APL ' + ap + ': no effect');
+      if (ok) {
+        G.cdUsed = G.cdUsed || {};
+        G.cdUsed[s] = 1;
+      }
+      log(G.act.abM);
+      return true;
+    }
+    case 'pend': {
+      const p = (G.pend || [])[+t.dataset.i];
+      if (!p) return false;
+      push();
+      G.pend.splice(+t.dataset.i, 1);
+      if (p.k === 'gfb') {
+        const ch = alive(p.s).find(x => x.tpl === 'champ');
+        if (ch) {
+          G.gfb = G.gfb || {};
+          const u = G.gfb.tp === G.tp ? G.gfb.n : 0;
+          const hl = Math.min(p.n, 3 - u, ch.mw - ch.w);
+          ch.w += Math.max(0, hl);
+          G.gfb = { tp: G.tp, n: u + Math.max(0, hl) };
+          log(ch.name + ': Grandfather’s Blessing, ' + Math.max(0, hl) + ' wounds regained');
+        }
+      } else if (p.k === 'ith') {
+        const x = fo(p.s, t.dataset.id);
+        if (x && x.gore < 2) {
+          x.gore++;
+          log(x.name + ': Incite the Hunt, Gore Tank increases');
+        }
+      } else if (p.k === 'icd') {
+        const r = alive(p.s).find(x => x.tpl === 'reli');
+        if (r) r.icdTP = G.tp;
+        log('Imperial Cult Devotion used');
+      }
+      return true;
+    }
+    case 'pendx': {
+      push();
+      (G.pend || []).splice(+t.dataset.i, 1);
+      return true;
+    }
+  }
+  return false;
+}
+function abFanat(F, W, un) {
+  if (!abOn() || F.fanatUsed) return null;
+  for (const s of [0, 1]) {
+    if (W[s] - F.dmg[s] <= 0 && un(s) && W[1 - s] - F.dmg[1 - s] > 0 && abO(s, 'pers')) return s;
+  }
+  return null;
+}
+function abFightHint(F, s) {
+  if (!abOn()) return '';
+  let h = '';
+  if (F.fanat === s)
+    h +=
+      '<p class="hint"><b>Fanatical Retribution:</b> before it\'s removed, the Persecutor strikes with one of its unresolved successes.</p>';
+  if (F.bs === s) h += '<p class="hint"><b>Bladed Stance:</b> use this success to block.</p>';
+  if (!F.log.length && !F.bsUsed && F.turn === 0 && abO(1, 'dca') && F.tok[1].some(t => !t.u))
+    h += '<div class="row" style="margin:4px 0"><button data-a="d-bs">Bladed Stance: defender blocks first</button></div>';
+  return h;
+}
+function abEndAct(o) {
+  if (o && o.incvA) {
+    delete o.incv;
+    delete o.incvA;
+  }
+}
+
+const WRX = { Balanced: 'Balanced: you can re-roll one attack dice.' };
+const GENX = {
+  crit: [
+    'Crit Op',
+    'The mission shared by both players. It determines how objective markers are scored and which mission actions exist. No more than 6VP can be scored from one op.',
+  ],
+  tac: [
+    'Tac Op',
+    "Each player selects a Tac Op in secret from their team's archetypes. It stays hidden until the reveal condition on its card is met. No more than 6VP can be scored from one op.",
+  ],
+  kill: [
+    'Kill Op',
+    "You start without a kill grade. It increases with each incapacitated enemy operative, up to grade 5. Each new grade scores 1VP. At the end of the battle you score 1 more VP if your grade is higher than your opponent's. How many kills a grade needs depends on the starting number of enemy operatives (table in the Scoring tab). No more than 6VP can be scored from one op.",
+  ],
+  prim: [
+    'Primary Op',
+    'Mandatory gambit in the first Turning Point: each player selects Crit Op, Kill Op or Tac Op as their Primary Op in secret. At the end of the battle both reveal simultaneously and additionally score half the VP they scored from that op, rounding up.',
+  ],
+  cr: [
+    'Command Re-roll',
+    'Firefight Ploy from the Core Rules for 1CP, available to every team. After an attack or defence roll, re-roll one of your dice. A dice can never be re-rolled more than once.',
+  ],
+};
+const ib = (k, lab) =>
+  `<button type="button" class="ib" data-a="info" data-k="${esc(k)}" aria-label="${esc(lab || 'Explain rule')}" title="${esc(lab || 'Explain rule')}">i</button>`;
+const opKey = n => 'o|' + (pve() ? 'joint' : S.cfg.pack) + '|' + n;
+function srcLinks(team) {
+  const t = team && team !== 'custom' ? team : '';
+  return `<p class="hint isrc">${t && GWPDF[t] ? xlnk(GWPDF[t], 'Official team rules (PDF)') + ' · ' : xlnk(GWDL, 'Official downloads') + ' · '}${lnk('kill-teams/' + t, 'Full text on Wahapedia')}</p>`;
+}
+function chText(pl, v, d) {
+  if (pl === 'Combat Doctrine' && CDX[v]) return CDX[v] + ' ' + WRX.Balanced;
+  if (pl === 'Adaptive Tactics' && CTX[v]) return CTX[v];
+  return d || '';
+}
+function ployInfo(s, n) {
+  const p = S.cfg.p[s] || {};
+  const X = plx(s, n);
+  const x = (p.ploys || []).find(y => y.n === n) || {};
+  const td = TD[p.team];
+  const tp = x.t || (td && (td.ploys.find(y => y[0] === n) || [])[1]) || 'S';
+  const ul = a => `<ul class="rl">${a.map(z => `<li>${esc(z)}</li>`).join('')}</ul>`;
+  let h = '';
+  if (X) {
+    if (X.w) h += `<p><b>When:</b> ${esc(X.w)}</p>`;
+    h += `<p class="ih">Effect</p>${ul(X.e)}`;
+    if (X.ch)
+      h += `<p class="ih">${n === 'Combat Doctrine' ? 'Doctrines' : n === 'Adaptive Tactics' ? 'Chapter Tactics' : 'Selection'}</p><dl class="idl">${X.ch.map(([v, d]) => `<dt>${esc(v)}</dt><dd>${esc(chText(n, v, d))}</dd>`).join('')}</dl>`;
+    if (X.x && !(n === 'Adaptive Tactics')) h += `<p class="hint">${esc(X.x)}</p>`;
+    if (X.dn) h += `<p><b>When rolling:</b> ${esc(X.dn)}</p>`;
+    h += `<p class="hint">${tp === 'F' ? 'Use once per Turning Point.' : 'Duration: ' + esc(X.du || 'until the end of the Turning Point.')}${X.no1 ? ' Cannot be used in the first Turning Point.' : ''}</p>`;
+  } else
+    h += `<p>${esc(x.d || (td && (td.ploys.find(y => y[0] === n) || [])[2]) || "No detailed rules are stored for this team. You'll find the text on your ploy card.")}</p>`;
+  return {
+    t: n,
+    s: `${tp === 'F' ? 'Firefight Ploy' : 'Strategy Ploy'} · ${x.c != null ? +x.c : 1}CP · ${esc(p.team && TEAM[p.team] ? TEAM[p.team] : pname(s))}`,
+    h: h + srcLinks(p.team),
+  };
+}
+function findTacIn(P, n) {
+  if (!P || !P.tac) return null;
+  for (const a of ARCH) for (const t of P.tac[a] || []) if (t[0] === n) return [a].concat(t);
+  return null;
+}
+function opInfo(pk, n) {
+  const P = PACKS[pk];
+  if (!P) return null;
+  const c = (P.crit || []).find(x => x[0] === n);
+  const tc = c ? null : findTacIn(P, n);
+  if (!c && !tc) return null;
+  const X = OPX[pk] && OPX[pk][n];
+  const ul = a => `<ul class="rl">${a.map(z => `<li>${esc(z)}</li>`).join('')}</ul>`;
+  let h = '';
+  if (tc) h += `<p><b>Reveal:</b> ${esc((X && X.rev) || tc[2])}</p>`;
+  if (X) {
+    if (X.add) h += `<p class="ih">Additional rules</p>${ul(X.add)}`;
+    if (X.act)
+      h +=
+        `<p class="ih">Mission action${X.act.length > 1 ? 'en' : ''}</p>` +
+        X.act
+          .map(
+            ([an, ap, ef, re]) =>
+              `<div class="iact"><p><b>${esc(an)}</b> <span class="chip">${esc(ap)}</span></p><p>${esc(ef)}</p>${re ? `<p class="hint">${esc(re)}</p>` : ''}</div>`,
+          )
+          .join('');
+    h += `<p class="ih">Victory points</p>${ul(X.vp)}`;
+    if (X.n) h += `<p class="hint">${esc(X.n)}</p>`;
+  } else {
+    h += c ? `<p>${esc(c[1])}</p>` : `<p><b>Victory points:</b> ${esc(tc[3])}</p>`;
+    h += `<p class="hint">Summary. You'll find the full text on your card from ${esc(P.n)}.</p>`;
+  }
+  h += `<p class="hint">Each player scores no more than 6VP from one op.</p><p class="hint isrc">${lnk(P.url, P.n + ' on Wahapedia')} · ${xlnk(GWDL, 'Official downloads and update logs')}</p>`;
+  return { t: n, s: c ? `Crit Op · ${esc(P.n)}` : `Tac Op · ${esc(tc[0])} · ${esc(P.n)}`, h };
+}
