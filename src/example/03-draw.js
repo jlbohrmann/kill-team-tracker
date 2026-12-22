@@ -74,6 +74,7 @@ function draw() {
   });
   (S.eq || []).forEach(e => {
     if (e.t === 'flies' && !e.gone) ring3(e.x, e.y, 1.5, '#d4f060', 2.4, [7, 4], 0.03, 'rgba(184,214,74,.22)');
+    if (e.t === 'smoke' && !e.gone) ring3(e.x, e.y, 1, '#d8d8d8', 2.4, [6, 3], (e.z || 0) + 0.03, 'rgba(220,220,220,.35)');
   });
   S.mk.forEach(m => {
     const st = S.mks[m.id] || {};
@@ -139,6 +140,13 @@ function draw() {
         [-th, hl],
       ].map(([u, v]) => [e.x + u * c - v * s, e.y + u * s + v * c]);
       boxFaces({ C, z0: 0.05, z1: 1.25, m: 'shield' }, pk, hi);
+    } else if (e.t === 'ammo') {
+      obox(e.x - 0.4, e.y - 0.3, e.x + 0.4, e.y + 0.3, 0, 0.45, 'wood', pk, hi);
+      obox(e.x - 0.3, e.y - 0.2, e.x + 0.3, e.y + 0.2, 0.45, 0.6, 'r#c9a640', pk, hi);
+    } else if (e.t === 'smoke') {
+      const z = e.z || 0;
+      prism(e.x, e.y, z, z + 0.25, 0.4, 10, 'r#bdbdbd', pk, hi);
+      prism(e.x, e.y, z + 0.25, z + 1.6, 0.85, 12, 'rgb(210,210,210)', pk, hi);
     } else if (e.t === 'mine') {
       const z = e.z || 0,
         n0 = faces.length;
@@ -240,6 +248,8 @@ function draw() {
   (S.eq || []).forEach(e => {
     if (e.t === 'flies' && !e.gone)
       label([e.x, e.y, 1.25], 'Cloud of Flies', '#1a1c19', 'rgba(196,226,90,.96)', '700 12px Barlow,sans-serif');
+    if (e.t === 'smoke' && !e.gone) label([e.x, e.y, (e.z || 0) + 1.9], 'Smoke', '#1a1c19', 'rgba(230,230,230,.96)', '700 12px Barlow,sans-serif');
+    if (e.t === 'ammo' && !e.gone) label([e.x, e.y, 0.9], e.used ? 'Ammo Cache · used' : 'Ammo Cache', '#1a1c19', 'rgba(201,166,64,.96)', '700 11px Barlow,sans-serif');
     if (e.t === 'ladder' && !e.gone && ortho)
       label([e.x, e.y, 0.2], 'Ladder', '#1a1c19', 'rgba(226,180,60,.96)', '700 11px Barlow,sans-serif');
   });

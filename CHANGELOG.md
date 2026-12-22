@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v24 (2026-12-22)
+- Artifact version: `1797964069-b5f4`
+- Artifact SHA-256: `d6571ddb224ea3fa…`
+- Example missions for co-op/solo (Breach vs NPOs) and Nemesis Joint Ops (Erosion of Power), mission picker in the example game; ladder climb counts 1" in examples; Doctrine Warfare fix in the pvp example; test covers all examples
+
 ## v23 (2026-12-22)
 - Artifact version: `1797961515-9623`
 - Artifact SHA-256: `88ca6ddf16ee48fc…`

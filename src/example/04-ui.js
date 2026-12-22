@@ -385,7 +385,7 @@ function renderSide() {
     .map(
       s =>
         `<div class="kx-pl" style="--c:${SIDE[s].c}"><div class="nm">${SIDE[s].n}<small>${S.ini === s ? 'initiative' : ''}</small></div><div class="vc">${SIDE[s].npo ? S.sb[s] || '&nbsp;' : `<b>${S.vp[s]}</b> VP · <b>${S.cp[s]}</b> CP`}</div>${((S.ply && S.ply[s]) || []).length ? `<div class="kx-ply"><span class="kx-plyl">Ploys this TP</span>${S.ply[s].map(p => `<button class="kx-pc ${p.t}${p.nw ? ' nw' : ''}" data-pk="xw:${p.k}" title="${p.t === 'S' ? 'Strategy Ploy' : 'Firefight Ploy'}"><i>${p.t === 'S' ? 'S' : 'F'}</i>${esc(p.n)}</button>`).join('')}</div>` : ''}${S.ops
-          .filter(o => o.s === s)
+          .filter(o => o.s === s && !(o.res && o.off))
           .map(opRow)
           .join('')}</div>`,
     )

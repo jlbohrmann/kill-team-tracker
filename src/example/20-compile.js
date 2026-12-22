@@ -16,6 +16,7 @@ KX.compile = function () {
     const r = s.fn ? s.fn() : null;
     S.step = { who: s.who, h: typeof s.h === 'function' ? s.h() : s.h, b: typeof s.b === 'function' ? s.b() : s.b };
     if (s.f) S.f = typeof s.f === 'function' ? s.f() : s.f;
+    if (SC.sbf) S.sb = SC.sbf(S);
     out.push(S);
   });
   if (WARN.length && window.console) console.warn('KTEX: ' + WARN.join('\n'));
