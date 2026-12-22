@@ -376,16 +376,19 @@ function resize() {
   dirty = true;
 }
 const speed = vpSpeed();
+let lastT = 0;
 function loop(ts) {
   if (!openF) {
     raf = 0;
     return;
   }
-  const k = 0.14;
+  const dt = Math.min(100, ts - (lastT || ts) || 16.7);
+  lastT = ts;
+  const k = ease(0.14, dt);
   const dy = tYaw - yaw,
     dp = tPitch - pitch,
     dd = tDist - dist;
-  let mv = Math.abs(dy) + Math.abs(dp) + Math.abs(dd) > 1e-4;
+  let mv = Math.abs(dy) + Math.abs(dp) + Math.abs(dd) * 0.1 > 6e-4;
   if (mv) {
     yaw += dy * k;
     pitch += dp * k;
@@ -393,12 +396,12 @@ function loop(ts) {
   }
   for (let i = 0; i < 3; i++) {
     const d = tTg[i] - tg[i];
-    if (Math.abs(d) > 1e-3) {
+    if (Math.abs(d) > 4e-3) {
       tg[i] += d * k;
       mv = true;
     }
   }
-  if (ortho && MV.step(0.25)) mv = true;
+  if (ortho && MV.step(ease(0.25, dt))) mv = true;
   if (mv) dirty = true;
   if (speed(ts, dirty && !ortho)) resize();
   if (dirty) {

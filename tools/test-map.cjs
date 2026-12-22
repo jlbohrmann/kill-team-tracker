@@ -140,6 +140,12 @@ const near = (a, b, t = 1.5) => Math.hypot(a[0] - b[0], a[1] - b[1]) < t;
     if (SHOTS) await m.screenshot({ path: path.join(SHOTS, 'iphone-' + n.replace(' ', '-') + '.png') });
   }
 
+  /* after moving, the picture must come back in full resolution */
+  await m.click('#kx-view'); await m.waitForTimeout(500);
+  await m.evaluate(() => KTEX._set({ yaw: 1 }));
+  await m.waitForTimeout(3500);
+  ok(await m.evaluate(() => { const c = document.querySelector('#kx-cv'); return c.width >= c.getBoundingClientRect().width * 1.9; }), 'example game: full resolution at rest');
+
   await br.close();
   console.log(bad ? bad + ' map view checks failed' : 'Map view: all checks passed');
   process.exit(bad ? 1 : 0);

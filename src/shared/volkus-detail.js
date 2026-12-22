@@ -935,6 +935,7 @@ function vpSpeed() {
   let last = 0,
     avg = 14,
     end = 0,
+    mine = 0,
     slow = false;
   return (ts, moving) => {
     if (moving && last && ts - last < 250) avg += (ts - last - avg) * 0.12;
@@ -942,8 +943,9 @@ function vpSpeed() {
     if (moving) end = ts + 150;
     if (avg > 24) slow = true;
     const m = slow && ts < end ? 0.9 : 0,
-      change = m !== VPLOD.min;
-    VPLOD.min = m;
+      change = m !== mine;
+    /* the killzone tab and the example game each have their own state */
+    VPLOD.min = mine = m;
     return change;
   };
 }

@@ -1306,28 +1306,28 @@ const K = (() => {
   }
   const speed = vpSpeed();
   function loop(ts) {
-    const dt = Math.min(50, ts - (last || ts));
+    const dt = Math.min(100, ts - (last || ts));
     last = ts;
     idle += dt;
     if (spin && !ortho && !meas && !ED && idle > 2500 && !drag) {
       tYaw += dt * 0.00012;
     }
-    const k = 0.15;
+    const k = ease(0.15, dt);
     const dy = tYaw - yaw,
       dp = tPitch - pitch,
       dd = tDist - dist;
-    if (Math.abs(dy) + Math.abs(dp) + Math.abs(dd) > 1e-4) {
+    if (Math.abs(dy) + Math.abs(dp) + Math.abs(dd) * 0.1 > 6e-4) {
       yaw += dy * k;
       pitch += dp * k;
       dist += dd * k;
       dirty = true;
     }
-    if (Math.abs(tPN[0] - PN[0]) + Math.abs(tPN[1] - PN[1]) > 1e-3) {
+    if (Math.abs(tPN[0] - PN[0]) + Math.abs(tPN[1] - PN[1]) > 6e-3) {
       PN[0] += (tPN[0] - PN[0]) * k;
       PN[1] += (tPN[1] - PN[1]) * k;
       dirty = true;
     }
-    if (ortho && MV.step(0.25)) dirty = true;
+    if (ortho && MV.step(ease(0.25, dt))) dirty = true;
     if (speed(ts, dirty && !ortho)) resize();
     if (dirty) {
       dirty = false;

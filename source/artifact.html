@@ -991,7 +991,7 @@ function vpFaces(b, e, cb) {
     /* facets of a heap do not cover each other: order them by tone, stones after the heap */
     cb(f, f.q ? far - back - (f.m === 'chip' ? 11 : 0) * 0.001 - f.lv * 0.001 : Math.hypot(x, y, z) - back);
     /* stones lying on a visible face are drawn after all faces of the heap */
-    if (f.K && !VPLOD.min) f.K.forEach(g => one(g, 300));
+    if (f.K) f.K.forEach(g => one(g, 300));
   };
   b.f.forEach(f => one(f, f.o * 100));
 }
@@ -1935,6 +1935,7 @@ function vpSpeed() {
   let last = 0,
     avg = 14,
     end = 0,
+    mine = 0,
     slow = false;
   return (ts, moving) => {
     if (moving && last && ts - last < 250) avg += (ts - last - avg) * 0.12;
@@ -1942,8 +1943,9 @@ function vpSpeed() {
     if (moving) end = ts + 150;
     if (avg > 24) slow = true;
     const m = slow && ts < end ? 0.9 : 0,
-      change = m !== VPLOD.min;
-    VPLOD.min = m;
+      change = m !== mine;
+    /* the killzone tab and the example game each have their own state */
+    VPLOD.min = mine = m;
     return change;
   };
 }
@@ -2005,6 +2007,8 @@ function vpPaint(cx, D, proj, F, col) {
    mapView(size, board, pad): functions that return [width, height] of the canvas, [width, height] of the board in inches and
    the space kept free beside the board in pixels [left/right, top/bottom]. The start view shows the whole board, edge A at the bottom.
    z = zoom (1 = whole board), a = clockwise turn in radians, x and y = shift of the view's centre in inches. */
+/* share of the way to the goal covered in dt milliseconds: k per 1/60 s, so slow devices do not lag behind the finger */
+const ease = (k, dt) => 1 - Math.pow(1 - k, Math.max(8, dt) / 16.7);
 function mapView(size, board, pad) {
   const ZMAX = 6,
     HALF = Math.PI / 2,
@@ -17700,28 +17704,28 @@ const K = (() => {
   }
   const speed = vpSpeed();
   function loop(ts) {
-    const dt = Math.min(50, ts - (last || ts));
+    const dt = Math.min(100, ts - (last || ts));
     last = ts;
     idle += dt;
     if (spin && !ortho && !meas && !ED && idle > 2500 && !drag) {
       tYaw += dt * 0.00012;
     }
-    const k = 0.15;
+    const k = ease(0.15, dt);
     const dy = tYaw - yaw,
       dp = tPitch - pitch,
       dd = tDist - dist;
-    if (Math.abs(dy) + Math.abs(dp) + Math.abs(dd) > 1e-4) {
+    if (Math.abs(dy) + Math.abs(dp) + Math.abs(dd) * 0.1 > 6e-4) {
       yaw += dy * k;
       pitch += dp * k;
       dist += dd * k;
       dirty = true;
     }
-    if (Math.abs(tPN[0] - PN[0]) + Math.abs(tPN[1] - PN[1]) > 1e-3) {
+    if (Math.abs(tPN[0] - PN[0]) + Math.abs(tPN[1] - PN[1]) > 6e-3) {
       PN[0] += (tPN[0] - PN[0]) * k;
       PN[1] += (tPN[1] - PN[1]) * k;
       dirty = true;
     }
-    if (ortho && MV.step(0.25)) dirty = true;
+    if (ortho && MV.step(ease(0.25, dt))) dirty = true;
     if (speed(ts, dirty && !ortho)) resize();
     if (dirty) {
       dirty = false;
@@ -19729,16 +19733,19 @@ function resize() {
   dirty = true;
 }
 const speed = vpSpeed();
+let lastT = 0;
 function loop(ts) {
   if (!openF) {
     raf = 0;
     return;
   }
-  const k = 0.14;
+  const dt = Math.min(100, ts - (lastT || ts) || 16.7);
+  lastT = ts;
+  const k = ease(0.14, dt);
   const dy = tYaw - yaw,
     dp = tPitch - pitch,
     dd = tDist - dist;
-  let mv = Math.abs(dy) + Math.abs(dp) + Math.abs(dd) > 1e-4;
+  let mv = Math.abs(dy) + Math.abs(dp) + Math.abs(dd) * 0.1 > 6e-4;
   if (mv) {
     yaw += dy * k;
     pitch += dp * k;
@@ -19746,12 +19753,12 @@ function loop(ts) {
   }
   for (let i = 0; i < 3; i++) {
     const d = tTg[i] - tg[i];
-    if (Math.abs(d) > 1e-3) {
+    if (Math.abs(d) > 4e-3) {
       tg[i] += d * k;
       mv = true;
     }
   }
-  if (ortho && MV.step(0.25)) mv = true;
+  if (ortho && MV.step(ease(0.25, dt))) mv = true;
   if (mv) dirty = true;
   if (speed(ts, dirty && !ortho)) resize();
   if (dirty) {

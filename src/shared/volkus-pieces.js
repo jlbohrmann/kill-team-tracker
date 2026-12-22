@@ -433,7 +433,7 @@ function vpFaces(b, e, cb) {
     /* facets of a heap do not cover each other: order them by tone, stones after the heap */
     cb(f, f.q ? far - back - (f.m === 'chip' ? 11 : 0) * 0.001 - f.lv * 0.001 : Math.hypot(x, y, z) - back);
     /* stones lying on a visible face are drawn after all faces of the heap */
-    if (f.K && !VPLOD.min) f.K.forEach(g => one(g, 300));
+    if (f.K) f.K.forEach(g => one(g, 300));
   };
   b.f.forEach(f => one(f, f.o * 100));
 }

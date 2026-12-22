@@ -2,6 +2,8 @@
    mapView(size, board, pad): functions that return [width, height] of the canvas, [width, height] of the board in inches and
    the space kept free beside the board in pixels [left/right, top/bottom]. The start view shows the whole board, edge A at the bottom.
    z = zoom (1 = whole board), a = clockwise turn in radians, x and y = shift of the view's centre in inches. */
+/* share of the way to the goal covered in dt milliseconds: k per 1/60 s, so slow devices do not lag behind the finger */
+const ease = (k, dt) => 1 - Math.pow(1 - k, Math.max(8, dt) / 16.7);
 function mapView(size, board, pad) {
   const ZMAX = 6,
     HALF = Math.PI / 2,

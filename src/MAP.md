@@ -7,8 +7,8 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | core/ktx.js | 3 | add new kill teams, mission packs, killzones, equipment or game modes here without touching the engine. |
 | shared/geometry.js | 211 | door openings in ruin walls widened to 1.75" (a 40mm base fits), 1-2 cell slits in wall lines closed, |
 | shared/volkus-pieces.js | 442 | The 14 Volkus terrain pieces A-N: one fixed shape each, used on every Volkus map and in the example games |
-| shared/volkus-detail.js | 1003 | Surface detail of the 14 Volkus pieces: seams, rivets, pipes, hatches, door wheels, floor plates, loose stones |
-| shared/map-view.js | 108 | zoom, turn and move for the top-down map, used by the killzone tab and the example game. |
+| shared/volkus-detail.js | 1005 | Surface detail of the 14 Volkus pieces: seams, rivets, pipes, hatches, door wheels, floor plates, loose stones |
+| shared/map-view.js | 110 | zoom, turn and move for the top-down map, used by the killzone tab and the example game. |
 | shared/fingers.js | 37 | keeps the list of fingers on a map correct, so that zoom and move never get stuck; used by the killzone tab and the example game. |
 | core/registries.js | 90 | Lists of game modes and mission packs, kill team list, Wahapedia links |
 | data/teams.js | 765 | Stored team data TD (operatives, weapons, ploys, equipment) and the weapon rule parser |
@@ -56,7 +56,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | killzones/volkus.js | 57 | name, rules and actions, then every official map (one line per map). |
 | example/01-reference.js | 135 | Helpers, Chapter Tactics, tappable ploys and equipment of the example game |
 | example/02-map.js | 381 | Killzone data, terrain geometry, camera, drawing helpers |
-| example/03-draw.js | 428 | Drawing of the example map, operatives, markers |
+| example/03-draw.js | 431 | Drawing of the example map, operatives, markers |
 | example/04-ui.js | 494 | Example game window: CSS, buttons, score cards |
 | example/05-data.js | 240 | Datacards, faction rules, equipment, terrain and marker texts |
 | example/06-commands.js | 314 | Commands used by the steps: mv, shot, dmg, vp, cp, ply, st ... |
