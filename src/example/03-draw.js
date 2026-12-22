@@ -113,7 +113,7 @@ function draw() {
     p.boxes.forEach(b => {
       const xs = b.C.map(c => c[0]),
         ys = b.C.map(c => c[1]);
-      CUROB = { a: [Math.min(...xs), Math.min(...ys), b.z0, Math.max(...xs), Math.max(...ys), b.z1] };
+      CUROB = { a: [Math.min(...xs), Math.min(...ys), b.z0, Math.max(...xs), Math.max(...ys), b.zs ? b.zs[1] : b.z1] };
       boxFaces(b, { k: 'tr', id: p.id }, hiT === p.id);
     }),
   );
@@ -236,7 +236,7 @@ function draw() {
   });
   CUROB = null;
   faces = dSort(faces, ortho ? [BW / 2, BH / 2, 1e6] : C0.e);
-  faces.forEach(f => poly(f.P, f.col, f.ns ? f.col : 'rgba(20,18,14,.55)', 1));
+  faces.forEach(f => poly(f.P, f.col, f.ns ? f.col : 'rgba(20,18,14,.55)', 1, f.H));
   /* doors and the Cloud of Flies */
   dtags = [];
   DOORS.forEach((d, i) => {

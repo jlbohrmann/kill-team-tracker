@@ -416,24 +416,7 @@ const K = (() => {
       dz = q.z || 0;
     if (!V) return null;
     const bb = (a, b) => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])];
-    const boxes = V.box.map(([x0, y0, z0, x1, y1, z1, m]) => {
-      const [a, b, c, d] = bb(vpAt(q, x0, y0), vpAt(q, x1, y1));
-      return {
-        C: [
-          [a, b],
-          [c, b],
-          [c, d],
-          [a, d],
-        ],
-        z0: z0 + dz,
-        z1: z1 + dz,
-        m,
-        c: 1,
-        s: 0,
-        fix: 1,
-        ns: m === 'slab',
-      };
-    });
+    const boxes = vpSolids(q, dz).map(b => Object.assign(b, { c: 1, s: 0, fix: 1 }));
     return {
       id: q.id,
       type: q.t,
@@ -739,7 +722,6 @@ const K = (() => {
     }
   }
   const LV = norm([-0.45, -0.7, 0.85]);
-  const mapCol = (b, hi) => (hi ? '#e07a68' : vpMapCol(b.m, b.z1));
   function shade(m, n, hi, zt) {
     const c = MAT[m] || MAT.stone;
     let k = ortho ? 0.74 + 0.07 * Math.min(4.6, zt || 0) : 0.5 + 0.5 * Math.max(0, dot(n, LV));
@@ -757,9 +739,22 @@ const K = (() => {
     const { C, z0, z1, m, c, s } = b;
     const P3 = (i, z) => [C[i][0], C[i][1], z];
     const nr = (nx, ny) => [nx * c - ny * s, nx * s + ny * c, 0];
+    if (b.f) {
+      if (ortho) {
+        const top = (Q, m) => faces.push({ P: Q.map(p => proj([p[0], p[1], z1])), d: 1000 - z1, col: hi ? '#e07a68' : vpMapCol(m, z1), pid, ns: m === 'slab' });
+        if (b.T) top(b.T, m);
+        else b.R.forEach(([x0, y0, x1, y1, w]) => top([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], w));
+      } else
+        vpFaces(b, C0.e, (f, d) => {
+          const P = f.p.map(proj);
+          if (P.some(p => p[2] <= 0.1)) return;
+          faces.push({ P, H: f.h && f.h.length ? f.h.map(h => h.map(proj)) : null, d, col: shade(f.m, f.n, hi), pid, ns: f.top });
+        });
+      return;
+    }
     if (ortho) {
       const P = [0, 1, 2, 3].map(i => proj(P3(i, z1)));
-      faces.push({ P, d: 1000 - z1, col: b.fix ? mapCol(b, hi) : shade(m, [0, 0, 1], hi, z1), pid, ns: b.ras || b.ns, sc: b.ras || b.ns ? 0 : 'rgba(20,18,14,.6)' });
+      faces.push({ P, d: 1000 - z1, col: shade(m, [0, 0, 1], hi, z1), pid, ns: b.ras || b.ns, sc: b.ras || b.ns ? 0 : 'rgba(20,18,14,.6)' });
       return;
     }
     const list = [
@@ -1104,7 +1099,7 @@ const K = (() => {
         boxFaces(bx, p.id, sel === p.id);
         const xs = bx.C.map(c => c[0]),
           ys = bx.C.map(c => c[1]);
-        obTag(faces, n0, [Math.min(...xs), Math.min(...ys), bx.z0, Math.max(...xs), Math.max(...ys), bx.z1]);
+        obTag(faces, n0, [Math.min(...xs), Math.min(...ys), bx.z0, Math.max(...xs), Math.max(...ys), bx.zs ? bx.zs[1] : bx.z1]);
       }),
     );
     const MKC = { or: [232, 137, 79], g: [163, 168, 174], k: [46, 46, 46], wh: [240, 240, 234] };
@@ -1158,11 +1153,13 @@ const K = (() => {
       pieces.forEach(p => {
         if (!p.fix) return;
         p.boxes.forEach(b => {
-          if (b.m === 'gate') faces.push({ P: b.C.map(c => proj([c[0], c[1], 9])), d: -0.5, col: mapCol(b), pid: p.id, sc: 'rgba(20,18,14,.8)' });
+          b.R.forEach(([x0, y0, x1, y1, m]) => {
+            if (m === 'gate') faces.push({ P: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(c => proj([c[0], c[1], 9])), d: -0.5, col: vpMapCol(m), pid: p.id, sc: 'rgba(20,18,14,.8)' });
+          });
         });
       });
     faces = dSort(faces, ortho ? [BW() / 2, BH() / 2, 1e6] : C0.e);
-    faces.forEach(f => poly(f.P, f.col, f.sc || (f.ns ? f.col : 'rgba(20,18,14,.55)')));
+    faces.forEach(f => poly(f.P, f.col, f.sc || (f.ns ? f.col : 'rgba(20,18,14,.55)'), f.H));
     if (L.ov) ovTop(L.ov);
     dTags = [];
     mTags = [];
@@ -1257,13 +1254,15 @@ const K = (() => {
       (ortho ? ' · map view' : '') +
       (L.empty ? '' : L.zn ? (nem() ? nemLeg() : '') : dzLeg(dz));
   }
-  function poly(P, fill, stroke) {
+  function poly(P, fill, stroke, H) {
     cx.beginPath();
-    cx.moveTo(P[0][0], P[0][1]);
-    for (let i = 1; i < P.length; i++) cx.lineTo(P[i][0], P[i][1]);
-    cx.closePath();
+    (H ? [P, ...H] : [P]).forEach(Q => {
+      cx.moveTo(Q[0][0], Q[0][1]);
+      for (let i = 1; i < Q.length; i++) cx.lineTo(Q[i][0], Q[i][1]);
+      cx.closePath();
+    });
     cx.fillStyle = fill;
-    cx.fill();
+    cx.fill('evenodd');
     if (stroke) {
       cx.strokeStyle = stroke;
       cx.lineWidth = 1;

@@ -89,22 +89,10 @@ function terrain() {
       const [a, b] = vpAt(q, dx, dy);
       DOORS.push({ p: id, x: a, y: b, k: 'd', w });
     });
-    const boxes = V.box.map(([x0, y0, z0, x1, y1, z1, m]) => {
-      const [a, b, c, d] = rect(x0, y0, x1, y1);
-      /* what stands on the ground stops movement; doors are Accessible */
-      if (z0 === 0 && m !== 'gate') FIXG.push([a, b, c, d, id]);
-      return {
-        C: [
-          [a, b],
-          [c, b],
-          [c, d],
-          [a, d],
-        ],
-        z0,
-        z1,
-        m,
-        ns: m === 'slab',
-      };
+    const boxes = vpSolids(q);
+    /* what stands on the ground stops movement; doors are Accessible */
+    boxes.forEach(b => {
+      if (b.z0 === 0) b.R.forEach(([a, b, c, d, m]) => m !== 'gate' && FIXG.push([a, b, c, d, id]));
     });
     return { id, t: OTY[id], x, y, boxes, top: Math.max(...boxes.map(b => b.z1)), bb: rect(0, 0, V.sz[0], V.sz[1]) };
   });
@@ -205,6 +193,19 @@ function pushFace(pts, n, m, pick, hi, extra) {
 function boxFaces(b, pick, hi) {
   const { C, z0, z1, m } = b;
   const P3 = (i, z) => [C[i][0], C[i][1], z];
+  if (b.f) {
+    if (ortho) {
+      const top = (Q, m) => pushFace(Q.map(p => [p[0], p[1], z1]), [0, 0, 1], hi ? m : vpMapCol(m, z1), pick, hi, { d: 1000 - (m === 'gate' ? 9 : z1), ns: m === 'slab' });
+      if (b.T) top(b.T, m);
+      else b.R.forEach(([x0, y0, x1, y1, w]) => top([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], w));
+    } else
+      vpFaces(b, C0.e, (f, d) => {
+        const P = f.p.map(proj);
+        if (P.some(p => p[2] <= 0.1)) return;
+        faces.push({ P, H: f.h && f.h.length ? f.h.map(h => h.map(proj)) : null, d, col: shade(f.m, f.n, hi), pick, ns: f.top, ob: CUROB });
+      });
+    return;
+  }
   if (ortho) {
     pushFace(
       [0, 1, 2, 3].map(i => P3(i, z1)),
@@ -294,14 +295,16 @@ function obox(x0, y0, x1, y1, z0, z1, m, pick, hi) {
     hi,
   );
 }
-function poly(P, fill, stroke, w) {
+function poly(P, fill, stroke, w, H) {
   cx.beginPath();
-  cx.moveTo(P[0][0], P[0][1]);
-  for (let i = 1; i < P.length; i++) cx.lineTo(P[i][0], P[i][1]);
-  cx.closePath();
+  (H ? [P, ...H] : [P]).forEach(Q => {
+    cx.moveTo(Q[0][0], Q[0][1]);
+    for (let i = 1; i < Q.length; i++) cx.lineTo(Q[i][0], Q[i][1]);
+    cx.closePath();
+  });
   if (fill) {
     cx.fillStyle = fill;
-    cx.fill();
+    cx.fill('evenodd');
   }
   if (stroke) {
     cx.strokeStyle = stroke;
