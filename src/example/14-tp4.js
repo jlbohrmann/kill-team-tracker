@@ -31,27 +31,27 @@ st({
 st({
   ph: PH(4, FP),
   who: PM,
-  h: 'Champion: Reposition',
+  h: 'Champion: Dash to the wall',
   fn: () => {
-    act('cha', 'E');
-    mv('cha', [[17.95, 14.05]], { max: 3 });
+    act('cha', 'C');
+    mv('cha', [[17.8, 15.7]], { max: 3 });
   },
   b: () =>
     P(
-      `The injured ${N('cha')} has only Move 3". He makes a <b>Reposition</b> of 2.1" (counted 3") past the heavy rubble towards the door of stronghold A.`,
+      `The ${N('cha')} has 8 of 15 wounds, so he is not injured and keeps his full Move of 5". He makes a <b>Dash</b> of 2" (counted 3") to the broken east wall of stronghold A. This time he takes a <b>Conceal</b> order: he does not want to shoot or charge, only to stay safe.`,
     ),
   f: () => fo('cha', 14, { yaw: 0.4, p: 0.95 }),
 });
 st({
   ph: PH(4, FP),
   who: PM,
-  h: 'Champion: Dash through the door',
+  h: 'Champion: over the wall',
   fn: () => {
-    mv('cha', [[15.75, 15.1]], { max: 3, nochk: 1 });
+    mv('cha', [[15.6, 15.8]], { max: 5, climb: 2, nochk: 1 });
   },
   b: () =>
-    P('<b>Dash</b> of 2.4" (counted 3") in one straight line through the door. Dash is always up to 3", injured or not.') +
-    P('Inside the stronghold walls he is out of sight of the sniper and the Heavy Intercessor.'),
+    P('<b>Reposition</b> over the wall, like the Icon Bearer before him: 2.2" across (counted 3") plus 2" for the climb = 5". Injured, with Move 3", he could not have done it.') +
+    P('Behind the Heavy walls of the stronghold he is in cover. With his Conceal order that means: he is not a valid target for the sniper or the Heavy Intercessor.'),
   f: () => fo('cha', 14, { yaw: 0.4, p: 0.95 }),
 });
 st({
@@ -85,7 +85,7 @@ st({
   },
   b: () =>
     P(
-      `The ${N('snp')} looks for a target. The Champion is hidden inside stronghold A, and the walls of ruin ${LK('tr:D', 'D')} block the line to the Bombardier. With the Heavy rule he could only Dash, and from stronghold B there is no better spot within 3". He stays on Conceal and does nothing else.`,
+      `The ${N('snp')} looks for a target. The Champion has a Conceal order and is in cover behind the wall of stronghold A, so he is not a valid target, and the walls of ruin ${LK('tr:D', 'D')} block the line to the Bombardier. With the Heavy rule he could only Dash, and from stronghold B there is no better spot within 3". He stays on Conceal and does nothing else.`,
     ) +
     R(
       'Visibility:',
@@ -99,13 +99,13 @@ st({
   h: 'Bombardier takes cover',
   fn: () => {
     act('bom', 'E');
-    mv('bom', [[21.2, 11.5]], { max: 5 });
+    mv('bom', [[20.7, 10.8]], { max: 5 });
     ex('bom');
     note('op:bom', 'In cover behind heavy rubble H. He keeps Engage so that he can still shoot when he counteracts.');
   },
   b: () =>
     P(
-      `The ${N('bom')} moves 2.5" (counted 3") around the heavy rubble H and stands right behind it. He thinks about <b>Conceal</b>: with Conceal an operative in cover is <b>not a valid target</b> at all. But then he could not shoot. He keeps <b>Engage</b> and only relies on the cover save, because he wants to throw a grenade later.`,
+      `The ${N('bom')} moves 1.6" (counted 2") and stands right behind the south end of the heavy rubble H. He thinks about <b>Conceal</b>: with Conceal an operative in cover is <b>not a valid target</b> at all. But then he could not shoot. He keeps <b>Engage</b> and only relies on the cover save, because he wants to throw a grenade later.`,
     ),
   f: () => fo('bom', 18, { yaw: -0.6, p: 0.8 }),
 });
@@ -137,8 +137,8 @@ st({
   who: AOD,
   h: 'Sergeant: Dash to the banner',
   fn: () => {
-    mv('sgt', [[16.1, 12.9]], { max: 3 });
-    ring(17.8, 14.2, 1.19, null, '#e9d77a');
+    mv('sgt', [[16.07, 13.2]], { max: 3 });
+    ring(17.8, 14.5, 1.19, null, '#e9d77a');
     ex('sgt');
     note('op:sgt', '11/15, poisoned. Within 1" of the banner, and no Plague Marine is near it: the Angels of Death control it.');
     note('eq:banner', 'Controlled by the Sergeant, and no enemy contests it.');
@@ -147,7 +147,7 @@ st({
     P(
       `<b>Dash</b> of 3" along the south wall of stronghold A to the ${LK('eq:banner', 'banner')}. Now the banner is within his control range, and no Plague Marine is anywhere near it.`,
     ) +
-    R('Contesting:', 'the Champion is only a wall away, but he is not visible and not within 1" of the banner, so he does not contest it.'),
+    R('Contesting:', 'the Champion is only a wall away, but the banner is not within 1" of him, so he does not contest it.'),
   f: () => fo('sgt', 16, { yaw: -0.3, p: 0.9 }),
 });
 st({
@@ -156,12 +156,12 @@ st({
   h: 'Counteract: blight grenade',
   fn: () => {
     shot('bom', 'sgt', 'Blight grenade', { nochk: 1 });
-    ring(16.1, 12.9, 2, 'Blast 2"', '#a6c25b');
+    ring(16.07, 13.2, 2, 'Blast 2"', '#a6c25b');
     note('op:sgt', 'Survived the blight grenade thanks to Hardy. Still 11/15 and holding the banner.');
   },
   b: () =>
     P(
-      `All Plague Marines are expended, the Heavy Intercessor is still ready: the Plague Marines <b>counteract</b> with the ${N('bom')}. Without moving he throws a <b>blight grenade</b> (free 1AP action) at the Sergeant, 5.3" away. His Grenadier ability means it does not use up the team's two blight grenades, he hits on 3+, and it gains Toxic.`,
+      `All Plague Marines are expended, the Heavy Intercessor is still ready: the Plague Marines <b>counteract</b> with the ${N('bom')}. Without moving he throws a <b>blight grenade</b> (free 1AP action) at the Sergeant, 5.2" away. His Grenadier ability means it does not use up the team's two blight grenades, he hits on 3+, and it gains Toxic.`,
     ) +
     R('Blast 2":', 'every other operative within 2" of the target would be hit too, friend or foe. Nobody else is there.') +
     DI(
@@ -256,7 +256,7 @@ st({
   b: () =>
     UL([
       'Orders: Engage and Conceal, Silent weapons, counteracting, and the choice between Conceal (safe) and Engage (able to act).',
-      'Actions: Reposition, Dash, Charge, Shoot, Fight, Secure, Door Fight, Plant Banner, Clear, Optics, Poisonous Miasma; climbing with a ladder.',
+      'Actions: Reposition, Dash, Charge, Shoot, Fight, Secure, Plant Banner, Clear, Optics, Poisonous Miasma; climbing over a wall and with a ladder.',
       'Shooting: cover, obscured, Vantage, Accurate, Balanced, Severe, Saturate, Piercing, Piercing Crits, Torrent, Blast, Astartes double shots.',
       'Melee: strike and block, Rending, Brutal, Shock, Ceaseless, Toxic, Garrisoned Stronghold.',
       "Faction rules: Chapter Tactics, Combat Doctrine, Poison, Disgustingly Resilient, Grandfather's Blessing.",

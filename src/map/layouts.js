@@ -70,6 +70,21 @@ const OLET = 'ABCDEFGHIJKLMN',
   OFFC = {};
 function offLay(id) {
   if (OFFC[id]) return OFFC[id];
+  const pl = OFFL[id] || OFFL2[id];
+  if (pl && !pl.g) {
+    /* the map places the fixed pieces of volkus-pieces.js; placed: 1 marks this kind of layout (g stays empty) */
+    const L = {
+      off: 1,
+      placed: 1,
+      p: pl.p.map(([i, x, y, r, z]) => (z ? { id: i, t: OTY[i], x, y, r, z } : { id: i, t: OTY[i], x, y, r })),
+      g: [],
+      mk: pl.mk.map(([x, y, c]) => ({ x, y, o: c })),
+      dz: { ax: pl.dz[0], d: pl.dz[1], sw: !!pl.dz[2] },
+    };
+    ['zn', 'ov', 'el'].forEach(k => pl[k] && (L[k] = pl[k]));
+    OFFC[id] = L;
+    return L;
+  }
   const o = OFFL[id];
   if (o) {
     const g = [];

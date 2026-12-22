@@ -1,39 +1,21 @@
 /* example/02-map: Killzone data, terrain geometry, camera, drawing helpers */
-/* ---------- killzone: AO 2025 Volkus map 1 (same data as the killzone tab) ---------- */
+/* ---------- killzone: AO 2025 Volkus map 1: [piece, centre x, y, rotation] as in src/killzones/volkus.js ---------- */
 const LAY = {
   p: [
-    ['A', 10.96, 17.27],
-    ['B', 7.46, 4.63],
-    ['C', 22.23, 16.1],
-    ['D', 16.6, 6.94],
-    ['E', 23.35, 9.4],
-    ['F', 5.56, 15.65],
-    ['G', 6.48, 7.52],
-    ['H', 19.48, 12.5],
-    ['I', 14.71, 11.02],
-    ['J', 19.35, 3.25],
-    ['K', 13.6, 17.02],
-    ['L', 4.19, 9.02],
-    ['M', 15.85, 18.48],
-    ['N', 10.1, 9.52],
-  ],
-  g: [
-    76, 8, 79, 18, 0, 9, 12, 12, 27, 13, 1, 1, 27, 12, 28, 13, 0, 1, 28, 12, 30, 13, 1, 1, 30, 12, 31, 13, 0, 1, 31, 12, 33, 13, 1, 1, 33,
-    12, 34, 13, 0, 1, 34, 12, 44, 13, 1, 1, 60, 12, 61, 25, 1, 3, 61, 12, 62, 13, 0, 3, 12, 13, 13, 35, 1, 1, 13, 13, 35, 22, 0, 1, 35, 13,
-    43, 22, 2, 1, 43, 13, 44, 38, 1, 1, 61, 13, 63, 14, 0, 3, 61, 14, 64, 15, 0, 3, 61, 15, 63, 18, 0, 3, 61, 18, 65, 19, 0, 3, 95, 18, 96,
-    39, 1, 4, 61, 19, 68, 21, 0, 3, 71, 20, 73, 21, 0, 3, 61, 21, 74, 25, 0, 3, 13, 22, 43, 23, 0, 1, 13, 23, 27, 24, 0, 1, 32, 23, 43, 24,
-    0, 1, 13, 24, 20, 27, 0, 1, 20, 24, 28, 25, 0, 6, 33, 24, 43, 25, 0, 1, 20, 25, 23, 26, 0, 6, 24, 25, 28, 36, 0, 6, 34, 25, 43, 26, 0,
-    1, 60, 25, 73, 26, 0, 3, 20, 26, 21, 27, 0, 6, 35, 26, 43, 27, 0, 1, 60, 26, 61, 28, 1, 3, 61, 26, 72, 27, 0, 3, 61, 27, 73, 28, 0, 3,
-    60, 28, 73, 29, 0, 3, 13, 29, 21, 43, 0, 11, 60, 29, 61, 31, 1, 3, 61, 29, 74, 31, 0, 3, 60, 31, 74, 32, 0, 3, 60, 32, 61, 34, 1, 3, 61,
-    32, 74, 34, 0, 3, 38, 33, 43, 43, 0, 13, 60, 34, 75, 35, 1, 3, 92, 36, 95, 39, 0, 4, 84, 39, 96, 40, 1, 4, 52, 40, 66, 48, 0, 8, 12, 41,
-    13, 43, 1, 5, 12, 43, 37, 44, 1, 5, 76, 44, 80, 56, 0, 7, 95, 50, 96, 52, 1, 4, 81, 52, 86, 53, 0, 2, 89, 52, 95, 53, 0, 2, 95, 52, 96,
-    75, 1, 2, 81, 53, 95, 55, 0, 2, 82, 55, 95, 56, 0, 2, 36, 56, 64, 57, 1, 0, 66, 56, 68, 57, 1, 2, 81, 56, 95, 57, 0, 2, 36, 57, 37, 73,
-    1, 0, 37, 57, 46, 61, 0, 0, 67, 57, 68, 75, 1, 2, 80, 57, 95, 60, 0, 2, 19, 60, 25, 61, 1, 5, 81, 60, 95, 61, 0, 2, 21, 61, 24, 64, 0,
-    5, 24, 61, 25, 79, 1, 5, 37, 61, 47, 62, 0, 0, 82, 61, 95, 62, 0, 2, 37, 62, 48, 63, 0, 0, 81, 62, 95, 66, 0, 2, 37, 63, 49, 64, 0, 0,
-    37, 64, 50, 69, 0, 0, 53, 64, 56, 72, 0, 10, 82, 66, 95, 69, 0, 2, 37, 69, 51, 71, 0, 0, 60, 69, 67, 79, 0, 12, 83, 69, 95, 71, 0, 2,
-    37, 71, 52, 72, 0, 0, 82, 71, 95, 75, 0, 2, 37, 72, 53, 73, 0, 0, 36, 73, 57, 74, 0, 0, 36, 74, 37, 76, 1, 0, 37, 74, 58, 76, 0, 0, 78,
-    75, 87, 76, 1, 2, 87, 75, 88, 76, 0, 2, 88, 75, 90, 76, 1, 2, 90, 75, 91, 76, 0, 2, 91, 75, 93, 76, 1, 2, 93, 75, 94, 76, 0, 2, 94, 75,
-    96, 76, 1, 2, 36, 76, 58, 77, 0, 0, 36, 77, 37, 79, 1, 0, 37, 77, 58, 79, 0, 0, 36, 79, 65, 80, 1, 0,
+    ['A', 13.0, 17.0, 0],
+    ['B', 7.0, 7.0, 180],
+    ['C', 21.75, 15.75, 90],
+    ['D', 16.875, 5.875, 180],
+    ['E', 22.5, 7.25, 90],
+    ['F', 5.5, 17.375, 90],
+    ['G', 6.5, 7.5, 90],
+    ['H', 19.5, 12.625, 90],
+    ['I', 14.75, 11.0, 0],
+    ['J', 19.375, 3.25, 90],
+    ['K', 13.625, 17.0, 90],
+    ['L', 4.25, 9.0, 90],
+    ['M', 15.875, 18.5, 90],
+    ['N', 10.125, 9.5, 90],
   ],
   mk: [
     [18.17, 3.79, 'or'],
@@ -60,15 +42,6 @@ const OTY = {
   M: 'sterr',
   N: 'sterr',
 };
-const RZ = {
-  stronghold: { T: [2.2, 2.45, 'slab'], W: [0, 3.1, 'stone'] },
-  strongholdB: { T: [2.2, 2.45, 'slab'], W: [0, 3.1, 'stone'], V: [2.2, 4.55, 'stone'] },
-  large: { T: [2.6, 2.85, 'slab'], W: [0, 4.6, 'stone'] },
-  small: { W: [0, 2.5, 'stone'] },
-  heavy: { T: [0, 1.4, 'rub'] },
-  light: { T: [0, 0.5, 'lrub'] },
-  sterr: { T: [0, 1, 'dark'] },
-};
 const MAT = {
   stone: [138, 132, 116],
   dark: [95, 90, 79],
@@ -76,6 +49,9 @@ const MAT = {
   rub: [110, 104, 90],
   lrub: [124, 118, 98],
   metal: [104, 110, 118],
+  rust: [132, 78, 52],
+  fire: [150, 110, 70],
+  gate: [172, 106, 52],
   wood: [120, 92, 60],
   lad: [226, 180, 60],
   ladd: [150, 110, 30],
@@ -92,79 +68,45 @@ const MAT = {
   flag0: [52, 120, 196],
   gold: [214, 180, 90],
 };
-const OLET = 'ABCDEFGHIJKLMN';
 const SIDE = [
   { c: '#3d8fe0', cd: 'rgba(61,143,224,.30)', n: 'Angels of Death', s: 'AoD' },
   { c: '#7fb03f', cd: 'rgba(127,176,63,.30)', n: 'Plague Marines', s: 'PM' },
 ];
 const MKC = { g: [163, 168, 174], k: [52, 52, 52], or: [232, 137, 79] };
-/* ---------- terrain geometry (same method as the killzone tab) ---------- */
+/* ---------- terrain: the shared shapes of volkus-pieces.js ---------- */
 function terrain() {
-  const G0 = [];
-  for (let i = 0; i < LAY.g.length; i += 6)
-    G0.push([LAY.g[i] / 4, LAY.g[i + 1] / 4, LAY.g[i + 2] / 4, LAY.g[i + 3] / 4, 'TWV'[LAY.g[i + 4]], OLET[LAY.g[i + 5]]]);
-  const G = [];
   DOORS = [];
-  LAY.p.forEach(([id]) => {
-    const f = doorFix(
-      G0.filter(r => r[5] === id),
-      /^(stronghold|strongholdB|large|small)$/.test(OTY[id]),
-    );
-    f.r.forEach(r => G.push(r));
-    f.d.forEach(d => DOORS.push(Object.assign({ p: id }, d)));
-  });
-  FIXG = G;
-  return LAY.p.map(([id, x, y]) => {
-    const t = OTY[id],
-      z = RZ[t],
-      mine = G.filter(r => r[5] === id),
-      key = new Set(),
-      R4 = v => Math.round(v * 4);
-    mine.forEach(r => {
-      for (let i = R4(r[0]); i < R4(r[2]); i++) for (let j = R4(r[1]); j < R4(r[3]); j++) key.add(r[4] + i + ',' + j);
+  FIXG = [];
+  return LAY.p.map(([id, x, y, r]) => {
+    const q = { id, x, y, r },
+      V = VPC[id],
+      rect = (x0, y0, x1, y1) => {
+        const a = vpAt(q, x0, y0),
+          b = vpAt(q, x1, y1);
+        return [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])];
+      };
+    (V.doors || []).forEach(([dx, dy, w]) => {
+      const [a, b] = vpAt(q, dx, dy);
+      DOORS.push({ p: id, x: a, y: b, k: 'd', w });
     });
-    const full = (c, i0, i1, j0, j1) => {
-      if (i1 <= i0 || j1 <= j0) return false;
-      for (let i = i0; i < i1; i++) for (let j = j0; j < j1; j++) if (!key.has(c + i + ',' + j)) return false;
-      return true;
-    };
-    const boxes = [];
-    mine.forEach(r => {
-      const s = z[r[4]];
-      if (!s) return;
-      const [x0, y0, x1, y1, c] = r,
-        I0 = R4(x0),
-        I1 = R4(x1),
-        J0 = R4(y0),
-        J1 = R4(y1);
-      boxes.push({
+    const boxes = V.box.map(([x0, y0, z0, x1, y1, z1, m]) => {
+      const [a, b, c, d] = rect(x0, y0, x1, y1);
+      /* what stands on the ground stops movement; doors are Accessible */
+      if (z0 === 0 && m !== 'gate') FIXG.push([a, b, c, d, id]);
+      return {
         C: [
-          [x0, y0],
-          [x1, y0],
-          [x1, y1],
-          [x0, y1],
+          [a, b],
+          [c, b],
+          [c, d],
+          [a, d],
         ],
-        z0: s[0],
-        z1: s[1],
-        m: s[2],
-        sk: [full(c, I0, I1, J0 - 1, J0), full(c, I0, I1, J1, J1 + 1), full(c, I0 - 1, I0, J0, J1), full(c, I1, I1 + 1, J0, J1)],
-      });
+        z0,
+        z1,
+        m,
+        ns: m === 'slab',
+      };
     });
-    const all = boxes.flatMap(b => b.C);
-    return {
-      id,
-      t,
-      x,
-      y,
-      boxes,
-      top: Math.max(...boxes.map(b => b.z1)),
-      bb: [
-        Math.min(...all.map(p => p[0])),
-        Math.min(...all.map(p => p[1])),
-        Math.max(...all.map(p => p[0])),
-        Math.max(...all.map(p => p[1])),
-      ],
-    };
+    return { id, t: OTY[id], x, y, boxes, top: Math.max(...boxes.map(b => b.z1)), bb: rect(0, 0, V.sz[0], V.sz[1]) };
   });
 }
 let PIECES = null;
@@ -253,7 +195,7 @@ function pushFace(pts, n, m, pick, hi, extra) {
       {
         P,
         d: ortho ? 1000 - Math.max(...pts.map(p => p[2])) : Math.hypot(...sub(ce, C0.e)),
-        col: typeof m === 'string' && m[0] === 'r' ? m : shade(m, n, hi),
+        col: /^rgb/.test(m) ? m : /^r?#/.test(m) ? m.replace('r#', '#') : shade(m, n, hi),
         pick,
       },
       extra || {},
@@ -267,10 +209,10 @@ function boxFaces(b, pick, hi) {
     pushFace(
       [0, 1, 2, 3].map(i => P3(i, z1)),
       [0, 0, 1],
-      m,
+      hi ? m : vpMapCol(m, z1),
       pick,
       hi,
-      { d: 1000 - z1, ns: 1 },
+      { d: 1000 - (m === 'gate' ? 9 : z1), ns: m === 'slab' },
     );
     return;
   }

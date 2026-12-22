@@ -32,31 +32,23 @@ st({
 st({
   ph: PH(2, FP),
   who: PM,
-  h: 'Icon Bearer: Reposition to the door',
+  h: 'Icon Bearer: Dash to the broken wall',
   fn: () => {
     act('icn', 'E');
-    mv(
-      'icn',
-      [
-        [18.75, 15.0],
-        [17.1, 13.1],
-      ],
-      { max: 5 },
-    );
+    mv('icn', [[17.8, 15.7]], { max: 3 });
   },
   b: () =>
     P(
-      `The ${N('icn')} activates first and will use all three action points. 1st action, <b>Reposition</b> (1AP): 1.9" + 2.5", counted as 2" + 3" = 5", past the rubble to the door of stronghold A. He stays more than 1" away from the ${LK('eq:mine', 'Mines')}, which would also hit his own side.`,
+      `The ${N('icn')} activates first and will use all three action points. 1st action, <b>Dash</b> (1AP, up to 3"): 2.9", counted as 3", past the rubble to the broken east wall of stronghold A. The only door of the stronghold is on the far side, in the west, so he will climb over the wall. A Dash may not climb, so he uses it for the approach and keeps his Reposition for the wall.`,
     ),
   f: () => fo('icn', 16, { yaw: 0.2, p: 0.95 }),
 });
 st({
   ph: PH(2, FP),
   who: PM,
-  h: 'Icon Bearer: Dash through the door',
+  h: 'Icon Bearer: over the wall',
   fn: () => {
-    mv('icn', [[15.75, 15.35]], { max: 3, nochk: 1 });
-    tx(16.25, 14.1, 'Door', 2.6);
+    mv('icn', [[15.6, 15.5]], { max: 5, climb: 2, nochk: 1 });
     note(
       'tr:A',
       'The Icon Bearer stands wholly within the stronghold. If he is attacked from outside, Garrisoned Stronghold lets him resolve first when he strikes back.',
@@ -64,8 +56,8 @@ st({
   },
   b: () =>
     P(
-      '2nd action, <b>Dash</b> (1AP): up to 3": 2.6" in one straight line through the door into the stronghold, counted as 3". Dash is a separate action, so it can follow a Reposition in the same activation.',
-    ),
+      '2nd action, <b>Reposition</b> (1AP): over the broken wall into the stronghold. The wall is at most 2" high here, so the climb counts 2". Across it is 2.2", counted as 3": 3" + 2" = 5", his full Move. Dropping down on the other side is free, because the first 2" of dropping do not count.',
+    ) + R('Order of actions:', 'Reposition and Dash are separate actions. Both may be used in one activation, in any order.'),
   f: () => fo('icn', 14, { yaw: 0.2, p: 0.95 }),
 });
 st({
@@ -93,7 +85,7 @@ st({
   h: 'Warrior: into the mines',
   fn: () => {
     act('war', 'E');
-    mv('war', [[16.2, 13.2]], { max: 6 });
+    mv('war', [[16.2, 13.2]], { max: 8, charge: 1 });
     ring(15.75, 11.3, 1.45, null, '#ff6a5a', 0.55);
     eqDel('mine');
     dmg('war', 5);
@@ -102,7 +94,7 @@ st({
   },
   b: () =>
     P(
-      `The ${N('war')} wants the Icon Bearer. He makes a <b>Reposition</b> of 5.6" (counts as 6", his full Move) along the corridor to the door of stronghold A.`,
+      `The ${N('war')} wants the Icon Bearer. He makes a <b>Charge</b> (Move + 2" = 8") of 5.6", counted as 6", along the corridor to the low south wall of stronghold A. The Icon Bearer is visible over the wall and within 1", so the Warrior ends within control range, as a Charge must.`,
     ) +
     P(
       'On the way he comes within 1" of the Plague Marines\' <b>Mines</b> at the end of the light rubble. They go off: D3+3 damage, the D3 shows 2, so <b>5 damage</b> (14 → 9). Then the mines are removed. He finishes his move.',
@@ -113,7 +105,7 @@ st({
 st({
   ph: PH(2, FP),
   who: AOD,
-  h: 'Door Fight',
+  h: 'Fight over the wall',
   fn: () => {
     tok('war', 'poison');
     dmg('war', 3);
@@ -123,12 +115,11 @@ st({
     ply(1, 'F', 'Poisonous Demise', 'pdem');
     dmg('war', 1);
     ex('war');
-    tx(16.25, 14.1, 'Door', 2.6);
     note('op:war', '5/14 left and poisoned. From now on he takes 1 damage whenever he is activated.');
   },
   b: () =>
     P(
-      `The Warrior touches the door; the Icon Bearer stands on the other side, within 2". Volkus allows the <b>Door Fight</b> action (1AP): a fight through the door as if both were in control range.`,
+      `The Warrior stands outside the low wall, the Icon Bearer inside, visible and within 1": both are in control range, so the Warrior can <b>Fight</b> (1AP) over the wall. Through a door it would work from up to 2" away: that is the Volkus action <b>Door Fight</b>.`,
     ) +
     DI(
       [
@@ -162,13 +153,13 @@ st({
   h: 'Plaguecaster climbs the ladder',
   fn: () => {
     act('mpc', 'E');
-    mv('mpc', [[22.8, 13.9, 2.85]], { max: 5, climb: 1, nochk: 1 });
-    note('op:mpc', 'On the upper floor of ruin C: Vantage, 2.85" high. The low parapet there is Light terrain.');
-    note('eq:lad2', 'Used just now: the 2.85" climb counted as 1", raised to the 2" minimum for a climb.');
+    mv('mpc', [[22.8, 14.1, 3.55]], { max: 5, climb: 1, nochk: 1 });
+    note('op:mpc', 'On the upper floor of ruin C: Vantage, 3.55" high.');
+    note('eq:lad2', 'Used just now: the 3.55" climb counted as 1", raised to the 2" minimum for a climb.');
   },
   b: () =>
     P(
-      `The ${N('mpc')} (Malignant Plaguecaster) makes a <b>Reposition</b> to the ${LK('eq:lad2', 'ladder')} and climbs onto the upper floor of ruin C. Move used: 2.1" across, rounded up to 3", plus the climb. The ladder makes the 2.85" climb count as 1", but every climb counts at least 2": 3" + 2" = 5", his full Move. Without the ladder it would be 3" + 3" = 6", too far.`,
+      `The ${N('mpc')} (Malignant Plaguecaster) makes a <b>Reposition</b> to the ${LK('eq:lad2', 'ladder')} and climbs onto the upper floor of ruin C. Move used: 2.3" across, rounded up to 3", plus the climb. The ladder makes the 3.55" climb count as 1", but every climb counts at least 2": 3" + 2" = 5", his full Move. Without the ladder it would be 3" + 4" = 7", too far.`,
     ) +
     R(
       'Climb, drop, jump:',
@@ -204,7 +195,7 @@ st({
   },
   b: () =>
     P(
-      `The ${N('snp')} answers. The Plaguecaster stands just as high as he does, so this time there is no Vantage bonus; only Sharpshooter gives Accurate 1. The Light parapet would give cover, but Saturate ignores cover saves.`,
+      `The ${N('snp')} answers. The Plaguecaster stands about as high as he does, so this time there is no Vantage bonus; only Sharpshooter gives Accurate 1. Cover would not help either: Saturate ignores cover saves.`,
     ) +
     DI(
       [
@@ -219,18 +210,31 @@ st({
 st({
   ph: PH(2, FP),
   who: PM,
-  h: 'Heavy Gunner finishes the Warrior',
+  h: 'Heavy Gunner: Dash',
   fn: () => {
     act('hg', 'E');
+    mv('hg', [[20.7, 10.8]], { max: 3 });
+  },
+  b: () =>
+    P(
+      `The ${N('hg')} wants to finish the Warrior, but the tall rubble ${LK('tr:H', 'H')} blocks his view completely. 1st action, <b>Dash</b> (1AP): 0.9", counted as 1", to the south end of the rubble. From there he can see past it.`,
+    ),
+  f: () => fo('hg', 16, { yaw: -0.2 }),
+});
+st({
+  ph: PH(2, FP),
+  who: PM,
+  h: 'Heavy Gunner finishes the Warrior',
+  fn: () => {
     shot('hg', 'war', 'Plague spewer');
     dmg('war', 9);
     ex('hg');
   },
   b: () =>
     P(
-      `The ${N('hg')} wants to finish the Warrior. The plague spewer only reaches 7", but the Warrior is 5.3" away, so he does not need to move. The heavy rubble H right next to him does not obscure the target, because it is within 1" of the shooter.`,
+      `The plague spewer only reaches 7", but the Warrior is well inside that. The heavy rubble H does not obscure the target, because it is within 1" of the shooter.`,
     ) +
-    P('<b>Shoot</b> with the plague spewer (Atk 5, Hit 2+, Dmg 3/3, Saturate, Severe, Torrent 2", Poison).') +
+    P('2nd action, <b>Shoot</b> with the plague spewer (Atk 5, Hit 2+, Dmg 3/3, Saturate, Severe, Torrent 2", Poison).') +
     R('Torrent 2":', 'after the first target he could also shoot every other valid target within 2" of it. There is nobody else here.') +
     DI(
       [

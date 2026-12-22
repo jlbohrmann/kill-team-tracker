@@ -101,7 +101,7 @@ st({
     act('snp', 'C');
     note(
       'op:snp',
-      'Upper floor of stronghold B, 2.45" above the floor: Vantage. Conceal order, but his rifle is Silent, so he can still shoot.',
+      'Upper floor of stronghold B, 3.1" above the floor: Vantage. Conceal order, but his rifle is Silent, so he can still shoot.',
     );
   },
   b: () =>

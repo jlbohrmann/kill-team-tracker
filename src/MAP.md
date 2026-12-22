@@ -6,6 +6,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 |---|---|---|
 | core/ktx.js | 3 | add new kill teams, mission packs, killzones, equipment or game modes here without touching the engine. |
 | shared/geometry.js | 211 | door openings in ruin walls widened to 1.75" (a 40mm base fits), 1-2 cell slits in wall lines closed, |
+| shared/volkus-pieces.js | 391 | The 14 Volkus terrain pieces A-N: one fixed shape each, used on every Volkus map and in the example game |
 | core/registries.js | 90 | Lists of game modes and mission packs, kill team list, Wahapedia links |
 | data/teams.js | 765 | Stored team data TD (operatives, weapons, ploys, equipment) and the weapon rule parser |
 | data/packs.js | 356 | Approved Ops packs (Crit/Tac/Kill Ops), Core Book missions, NPO cards, universal equipment, basic actions |
@@ -41,21 +42,21 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | dice/roller.js | 923 | Dice roller: attack, defence, damage |
 | dice/reroll.js | 166 | Re-rolls only through a rule that allows them: finds the available rules and the pop-up to choose one |
 | dice/team-helpers.js | 221 | Team data in setup and dice roller |
-| map/layouts.js | 218 | Layout registry: official maps, custom layouts, saving |
-| map/killzone3d.js | 1765 | 3D and top-down map: drawing, input, measuring, layout editor |
+| map/layouts.js | 233 | Layout registry: official maps, custom layouts, saving |
+| map/killzone3d.js | 1828 | 3D and top-down map: drawing, input, measuring, layout editor |
 | ui/setup-split.js | 300 | Setup tabs General / Player 1 / Player 2, secret selection |
 | ui/late-selection.js | 208 | Operative selection after the drop zones; faction rules pop-up, datacards |
 | core/boot.js | 36 | Start-up |
-| killzones/volkus.js | 55 | name, rules and actions, then every official map (one line per map). |
+| killzones/volkus.js | 57 | name, rules and actions, then every official map (one line per map). |
 | example/01-reference.js | 121 | Helpers, Chapter Tactics, tappable ploys and equipment of the example game |
-| example/02-map.js | 415 | Killzone data, terrain geometry, camera, drawing helpers |
+| example/02-map.js | 357 | Killzone data, terrain geometry, camera, drawing helpers |
 | example/03-draw.js | 429 | Drawing of the example map, operatives, markers |
 | example/04-ui.js | 428 | Example game window: CSS, buttons, score cards |
 | example/05-data.js | 240 | Datacards, faction rules, equipment, terrain and marker texts |
-| example/06-commands.js | 326 | Commands used by the steps: mv, shot, dmg, vp, cp, ply, st ... |
+| example/06-commands.js | 298 | Commands used by the steps: mv, shot, dmg, vp, cp, ply, st ... |
 | example/10-setup.js | 275 | Steps: setup |
 | example/11-tp1.js | 311 | Steps: Turning Point 1 |
-| example/12-tp2.js | 429 | Steps: Turning Point 2 |
+| example/12-tp2.js | 433 | Steps: Turning Point 2 |
 | example/13-tp3.js | 400 | Steps: Turning Point 3 |
 | example/14-tp4.js | 267 | Steps: Turning Point 4 and result |
 | example/20-compile.js | 92 | Builds the states from the steps; pop-ups |

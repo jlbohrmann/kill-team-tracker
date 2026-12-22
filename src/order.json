@@ -1,7 +1,8 @@
 {
   "shared": [
     "core/ktx",
-    "shared/geometry"
+    "shared/geometry",
+    "shared/volkus-pieces"
   ],
   "main": [
     "core/registries",
