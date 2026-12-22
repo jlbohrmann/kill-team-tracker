@@ -2,7 +2,8 @@
   "shared": [
     "core/ktx",
     "shared/geometry",
-    "shared/volkus-pieces"
+    "shared/volkus-pieces",
+    "shared/map-view"
   ],
   "main": [
     "core/registries",

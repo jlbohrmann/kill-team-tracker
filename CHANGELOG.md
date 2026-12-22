@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v22 (2026-12-22)
+- Artifact version: `1797960869-3f8e`
+- Artifact SHA-256: `e9597e4b8a4dfaf0…`
+- Top-down map: zoom, move, turn and recenter (also in the example game); territories in the drop zone colour, weaker; Volkus maps checked against the official images, 5 Nemesis maps corrected
+
 ## v21 (2026-12-22)
 - Artifact version: `1797960432-c7d8`
 - Artifact SHA-256: `d5655f2d934a6fd2…`

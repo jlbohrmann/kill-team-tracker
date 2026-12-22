@@ -69,8 +69,8 @@ const MAT = {
   gold: [214, 180, 90],
 };
 const SIDE = [
-  { c: '#3d8fe0', cd: 'rgba(61,143,224,.30)', n: 'Angels of Death', s: 'AoD' },
-  { c: '#7fb03f', cd: 'rgba(127,176,63,.30)', n: 'Plague Marines', s: 'PM' },
+  { c: '#3d8fe0', cd: 'rgba(61,143,224,.375)', n: 'Angels of Death', s: 'AoD' },
+  { c: '#7fb03f', cd: 'rgba(127,176,63,.375)', n: 'Plague Marines', s: 'PM' },
 ];
 const MKC = { g: [163, 168, 174], k: [52, 52, 52], or: [232, 137, 79] };
 /* ---------- terrain: the shared shapes of volkus-pieces.js ---------- */
@@ -154,16 +154,16 @@ function cam() {
   return { e, f, r, u };
 }
 const FOC = () => Math.min(W, H * 1.45) * 1.05;
-const OM = () => {
-  const m = 24,
-    sc = Math.min((W - 2 * m) / BW, (H - 2 * m) / BH);
-  return { sc, ox: (W - BW * sc) / 2, oy: (H + BH * sc) / 2 };
-};
+const MV = mapView(
+  () => [W, H],
+  () => [BW, BH],
+  () => [24, 24],
+);
 let OMc = null;
 function proj(p) {
   if (ortho) {
-    const o = OMc;
-    return [o.ox + p[0] * o.sc, o.oy - p[1] * o.sc, 1000 - (p[2] || 0)];
+    const [x, y] = MV.to(OMc, p[0], p[1]);
+    return [x, y, 1000 - (p[2] || 0)];
   }
   const d = sub(p, C0.e);
   const z = dot(d, C0.f);
