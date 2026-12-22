@@ -52,14 +52,14 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | core/boot.js | 36 | Start-up |
 | killzones/volkus.js | 57 | name, rules and actions, then every official map (one line per map). |
 | example/01-reference.js | 121 | Helpers, Chapter Tactics, tappable ploys and equipment of the example game |
-| example/02-map.js | 357 | Killzone data, terrain geometry, camera, drawing helpers |
-| example/03-draw.js | 430 | Drawing of the example map, operatives, markers |
-| example/04-ui.js | 458 | Example game window: CSS, buttons, score cards |
+| example/02-map.js | 371 | Killzone data, terrain geometry, camera, drawing helpers |
+| example/03-draw.js | 412 | Drawing of the example map, operatives, markers |
+| example/04-ui.js | 473 | Example game window: CSS, buttons, score cards |
 | example/05-data.js | 240 | Datacards, faction rules, equipment, terrain and marker texts |
-| example/06-commands.js | 298 | Commands used by the steps: mv, shot, dmg, vp, cp, ply, st ... |
-| example/10-setup.js | 275 | Steps: setup |
+| example/06-commands.js | 314 | Commands used by the steps: mv, shot, dmg, vp, cp, ply, st ... |
+| example/10-setup.js | 306 | Steps: setup |
 | example/11-tp1.js | 311 | Steps: Turning Point 1 |
 | example/12-tp2.js | 433 | Steps: Turning Point 2 |
-| example/13-tp3.js | 400 | Steps: Turning Point 3 |
-| example/14-tp4.js | 267 | Steps: Turning Point 4 and result |
-| example/20-compile.js | 92 | Builds the states from the steps; pop-ups |
+| example/13-tp3.js | 399 | Steps: Turning Point 3 |
+| example/14-tp4.js | 268 | Steps: Turning Point 4 and result |
+| example/20-compile.js | 93 | Builds the states from the steps; pop-ups |

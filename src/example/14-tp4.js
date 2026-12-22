@@ -9,18 +9,19 @@ st({
     cp(1, 1);
     cp(0, 2);
     readyAll();
+    cp(0, -1);
     ply(0, 'S', 'Combat Doctrine: Devastator', 'cd');
   },
   b: () =>
     P(
-      'Initiative roll: Plague Marines 4, Angels of Death 2. Plague Marines take the initiative. Ready: Plague Marines 2CP, Angels of Death 6CP.',
+      'Initiative roll: Plague Marines 4, Angels of Death 2. Plague Marines take the initiative. Ready: Plague Marines 2CP, Angels of Death 7CP.',
     ) +
     DI([
       ['Plague Marines', 'n4'],
       ['Angels of Death', 'f2'],
     ]) +
     P(
-      'Gambits: the Angels of Death choose Combat Doctrine Devastator for 0CP (Doctrine Warfare, the second free use). Both pass after that.',
+      'Gambits: the Angels of Death choose Combat Doctrine Devastator for 1CP (Doctrine Warfare only makes Assault and Tactical free, and both were used): 6CP left. Both pass after that.',
     ) +
     R(
       'What is at stake:',

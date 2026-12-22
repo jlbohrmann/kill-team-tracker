@@ -23,6 +23,7 @@ const CSS = `#kx{position:fixed;inset:0;z-index:9999;background:#141613;color:va
 #kx[hidden]{display:none}
 #kx .kx-top{display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--line,#3d4239);background:var(--pan,#232620);flex-wrap:wrap}
 #kx .kx-top h2{margin:0;font-family:var(--hd);font-size:22px}
+#kx #kx-scn{max-width:min(420px,60vw);min-height:36px}
 #kx .kx-top .ph{font-family:var(--hd);font-size:18px;color:var(--mut,#a7a493);font-weight:600}
 #kx .sp{flex:1}
 #kx button{min-height:40px}
@@ -106,9 +107,9 @@ function build() {
   d.hidden = true;
   d.setAttribute('role', 'dialog');
   d.setAttribute('aria-label', 'Example game');
-  d.innerHTML = `<div class="kx-top"><h2>Example game</h2><span class="ph" id="kx-ph"></span><span class="sp"></span><button id="kx-view">Map view</button><button id="kx-close">✕ Close</button></div>
+  d.innerHTML = `<div class="kx-top"><h2>Example game</h2><select id="kx-scn" aria-label="Choose the example mission">${SCNL.map(k => `<option value="${k}">${esc(SCN[k].n)}</option>`).join('')}</select><span class="ph" id="kx-ph"></span><span class="sp"></span><button id="kx-view">Map view</button><button id="kx-close">✕ Close</button></div>
  <div class="kx-main"><div class="kx-stage"><canvas id="kx-cv" aria-label="3D killzone of the example game"></canvas><div class="kx-pop" id="kx-pop" hidden></div>
- <div class="kx-legend"><i style="background:#3d8fe0"></i>Angels of Death · <i style="background:#7fb03f"></i>Plague Marines<br><i style="background:#e0712c"></i>Engage · <i style="background:#2f86b8"></i>Conceal · ☣ Poison · <i style="background:#5c5c58"></i>incapacitated</div>
+ <div class="kx-legend" id="kx-legend"></div>
  <div class="kx-camb"><button id="kx-pan" aria-pressed="false" title="One finger moves the view instead of rotating it">✋ Move</button><button id="kx-turn" title="Turn the view by a quarter">↻ 90°</button><button id="kx-ctr" title="Back to the camera of this step">⌖ Recenter</button></div>
  <div class="kx-hint">${HINT[0]}</div></div>
  <div class="kx-side"><div class="kx-sb" id="kx-sb"></div><div class="kx-step" id="kx-step" aria-live="polite"></div>
@@ -117,6 +118,7 @@ function build() {
   cv = $x('kx-cv');
   cx = cv.getContext('2d');
   $x('kx-close').addEventListener('click', close);
+  $x('kx-scn').addEventListener('change', e => open(0, e.target.value));
   $x('kx-prev').addEventListener('click', () => go(cur - 1));
   $x('kx-next').addEventListener('click', () => {
     if (cur >= ST.length - 1) close();
@@ -320,10 +322,23 @@ function build() {
       if (openF) resize();
     }).observe(cv);
 }
-function open(i) {
+function open(i, id) {
   build();
+  if (id && SCN[id] && (!SC || id !== SC.id || !ST.length)) {
+    if (SC) SC.last = cur;
+    useScn(id);
+    PIECES = null;
+    WALL = null;
+    ST = [];
+    sel = null;
+    if (i == null) i = SC.last || 0;
+  }
   if (!PIECES) PIECES = terrain();
   if (!ST.length) ST = KX.compile();
+  $x('kx-scn').value = SC.id;
+  $x('kx-legend').innerHTML =
+    SIDE.map(s => `<i style="background:${s.c}"></i>${esc(s.n)}`).join(' · ') +
+    `<br><i style="background:#e0712c"></i>Engage · <i style="background:#2f86b8"></i>Conceal · ${SC.legend ? SC.legend + ' · ' : ''}<i style="background:#5c5c58"></i>incapacitated`;
   openF = true;
   $x('kx').hidden = false;
   document.body.style.overflow = 'hidden';
@@ -369,7 +384,7 @@ function renderSide() {
   $x('kx-sb').innerHTML = [0, 1]
     .map(
       s =>
-        `<div class="kx-pl" style="--c:${SIDE[s].c}"><div class="nm">${SIDE[s].n}<small>${S.ini === s ? 'initiative' : ''}</small></div><div class="vc"><b>${S.vp[s]}</b> VP · <b>${S.cp[s]}</b> CP</div>${((S.ply && S.ply[s]) || []).length ? `<div class="kx-ply"><span class="kx-plyl">Ploys this TP</span>${S.ply[s].map(p => `<button class="kx-pc ${p.t}${p.nw ? ' nw' : ''}" data-pk="xw:${p.k}" title="${p.t === 'S' ? 'Strategy Ploy' : 'Firefight Ploy'}"><i>${p.t === 'S' ? 'S' : 'F'}</i>${esc(p.n)}</button>`).join('')}</div>` : ''}${S.ops
+        `<div class="kx-pl" style="--c:${SIDE[s].c}"><div class="nm">${SIDE[s].n}<small>${S.ini === s ? 'initiative' : ''}</small></div><div class="vc">${SIDE[s].npo ? S.sb[s] || '&nbsp;' : `<b>${S.vp[s]}</b> VP · <b>${S.cp[s]}</b> CP`}</div>${((S.ply && S.ply[s]) || []).length ? `<div class="kx-ply"><span class="kx-plyl">Ploys this TP</span>${S.ply[s].map(p => `<button class="kx-pc ${p.t}${p.nw ? ' nw' : ''}" data-pk="xw:${p.k}" title="${p.t === 'S' ? 'Strategy Ploy' : 'Firefight Ploy'}"><i>${p.t === 'S' ? 'S' : 'F'}</i>${esc(p.n)}</button>`).join('')}</div>` : ''}${S.ops
           .filter(o => o.s === s)
           .map(opRow)
           .join('')}</div>`,
@@ -453,6 +468,6 @@ document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-ex="open"]');
   if (b) {
     e.preventDefault();
-    open(0);
+    open(0, b.dataset.scn && SCN[b.dataset.scn] ? b.dataset.scn : SC ? SC.id : SCNL[0]);
   }
 });

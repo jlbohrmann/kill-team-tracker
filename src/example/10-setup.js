@@ -1,7 +1,38 @@
 /* example/10-setup: Steps: setup */
-/* =================== THE GAME =================== */
+/* =================== EXAMPLE 1: Approved Ops, Angels of Death vs Plague Marines =================== */
 const AOD = 0,
   PM = 1;
+scenario('pvp', {
+  n: 'Player vs player: Angels of Death vs Plague Marines (Approved Ops, Crit Op Secure)',
+  mode: 'pvp',
+  lay: LAY,
+  side: SIDE,
+  ops: [
+    ['snp', 0, 'SNP', 4.4, 4.6, 3.1],
+    ['hvy', 0, 'HVY', 2.0, 11.5],
+    ['sgt', 0, 'SGT', 3.8, 11.9],
+    ['gun', 0, 'GUN', 2.2, 13.6],
+    ['war', 0, 'WAR', 4.8, 13.4],
+    ['grn', 0, 'GRN', 4.6, 20.4],
+    ['hg', 1, 'HG', 26.0, 10.4],
+    ['icn', 1, 'ICN', 24.9, 11.6],
+    ['mpc', 1, 'MPC', 26.8, 12.2],
+    ['cha', 1, 'CHA', 26.6, 20.2],
+    ['bom', 1, 'BOM', 25.4, 3.0],
+    ['ftr', 1, 'FTR', 25.0, 20.0],
+  ],
+  mk: [
+    { id: 'g', c: 'g', x: 11.77, y: 10.21, lb: 'AoD marker' },
+    { id: 'k', c: 'k', x: 14.96, y: 16.04, lb: 'Centre' },
+    { id: 'or', c: 'or', x: 18.17, y: 3.79, lb: 'PM marker' },
+  ],
+  fac: FAC,
+  mkd: MKD,
+  ctl: o => 3 + (o.id === 'icn' ? 1 : 0),
+  mkInfo: () =>
+    `<p>${SECURE}</p><p class="hint">Sweep & Clear (Plague Marines Tac Op): Clear (1AP) on a controlled marker; when an enemy contesting a marker is incapacitated, that marker is swept. From TP2: 1VP if the centre or the enemy marker is cleared and not contested by an enemy, 2VP if it is also swept; 1VP for controlling a swept marker; max. 2VP per TP.</p>`,
+  legend: '☣ Poison',
+});
 /* ---- Setup ---- */
 chap('Setup');
 st({
