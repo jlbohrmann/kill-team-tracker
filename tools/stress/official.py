@@ -160,18 +160,23 @@ def team(slug, src):
     st, ff = wrapped(sec['Strategy-Ploys'], 'stratStrategicPloy'), wrapped(sec['Firefight-Ploys'], 'stratTacticalPloy')
     eq = wrapped(sec['Faction-Equipment'], 'stratEquipment')
     arch = re.search(r'Archetypes?:\s*(.*?)(?:Kill Team|Below|$)', text(re.sub(r'<br', ' ¦ <br', page[page.find('Archetype'):][:600])))
+    ops = datacards(sec['Datacards'])
+    pick, most = composition(page, ops)
     upd = re.findall(r'((?:January|February|March|April|May|June|July|August|September|October|November|December) 20\d\d)', text(page[page.find('Last update'):][:3000]))
     return {
         'team': slug,
         'source': BASE + 'kill-teams/' + slug + '/',
         'updated': upd[0] if upd else '',
         'size': size(page),
+        'pick': pick,
+        'most': most,
+        'tokens': tokens(page),
         'arch': [x for x in ('Infiltration', 'Recon', 'Security', 'Seek & Destroy') if arch and x in arch.group(1)],
         'fac': fac,
         'ploys': [[n, 'S', f] for n, f, _ in st] + [[n, 'F', f] for n, f, _ in ff],
         'eq': [[n, f] for n, f, _ in eq],
         'xw': [w for x in eq for w in x[2]],
-        'ops': datacards(sec['Datacards']),
+        'ops': ops,
     }
 
 
@@ -208,6 +213,44 @@ def size(page):
     t = text(page[i if i > 0 else page.find('Archetype'):page.find('id="Datacards"')])
     m = re.search(r'\bOperatives\b(.*)', t)
     return sum(int(x) for x in re.findall(r'(?<![\w"])(\d+) [A-Z][A-Z ]+ operatives?\b', m.group(1) if m else ''))
+
+
+def composition(page, ops):
+    """who may be in the kill team: groups [number, [operatives]] and how often one operative may be taken (default once)"""
+    i = page.find('id="Operatives"')
+    t = text(page[i:min(x for x in (page.find('id="' + k + '"', i) for k in ('Marker-Token-Guide', 'Faction-Rules')) if x > 0)])
+    names = [o['n'] for o in ops]
+    full = lambda s: [n for n in names if re.search(r'\b' + re.escape(' '.join(n.upper().split()[-len(s.split()):])) + r'$', s)]
+    parts = re.split(r'(?<![\w"])(\d+) ([A-Z][A-Z ]+?) operatives?\b', t)
+    pick = []
+    for n, name, body in zip(parts[1::3], parts[2::3], parts[3::3]):
+        one = [x for x in names if name.endswith(x.upper().split(' ', 1)[-1]) or name.endswith(x.upper())]
+        inside = [x for x in names if any(re.search(r'\b' + re.escape(y) + r'\b', body) for y in (x.upper(), x.upper().split(' ', 1)[-1], ' '.join(x.upper().split(' ')[2:])) if y)]
+        pick.append([int(n), one if one and 'selected from' not in body[:20] else inside])
+    most = {}
+    word = {'two': 2, 'three': 3, 'four': 4, 'five': 5}
+    m = re.search(r'Other than ([A-Z][A-Z ,]*?)(?: operatives)?, your kill team can only include each', t)
+    for x in re.split(r', | OR | AND ', m.group(1)) if m else []:
+        for n in names:
+            if n.upper().endswith(x.strip()):
+                most[n] = 99
+    for c, x in re.findall(r'up to (\w+) ([A-Z][A-Z ]+?) operatives', t):
+        for n in names:
+            if n.upper().endswith(x):
+                most[n] = word.get(c, most.get(n, 1))
+    for n in names:
+        entries = len(re.findall(r'\b' + re.escape(n.upper().split(' ', 1)[-1]) + r' with one of', t))
+        if entries > 1 and n not in most:
+            most[n] = entries
+    return pick, most
+
+
+def tokens(page):
+    """the tokens and markers that belong to the team, by name"""
+    i = page.find('<h2 id="Marker-Token-Guide"')
+    if i < 0:
+        return []
+    return [text(x) for x in re.findall(r'text-align:center">(.*?)</div>', page[i:page.find('id="Faction-Rules"', i)])]
 
 
 def fmt(x, ind=0):

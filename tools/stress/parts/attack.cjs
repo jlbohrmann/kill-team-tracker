@@ -1,0 +1,165 @@
+/* Complete attacks in real games: every weapon of every operative against operatives of every team, with random wounds, orders, tokens,
+   cover, assists, Chapter Tactics and earlier actions. First many dice are compared (all rules that are always on), then one attack is
+   applied and the state of both operatives checked: wounds, tokens, Stun, Gore Tank, CP, reminders, end of the activation.
+   One part per attacking team; new teams are found by themselves. */
+const R = require('../rules.cjs'),
+  D = require('../duel.cjs'),
+  { compare } = require('./fight.cjs');
+const QUIRKS = ['severeOff', 'rendAuto', 'tieCrit', 'resistDev'],
+  FQUIRKS = ['severeOff', 'rendAuto', 'noIdleBlock'],
+  KEYS = ['valid', 'hit', 'atk', 'auto', 'C', 'N', 'dev', 'dice', 'coverN', 'coverC', 'CS', 'NS', 'dmg'];
+const TACTICS = ['Aggressive', 'Dueller', 'Resolute', 'Stealthy', 'Mobile', 'Hardy', 'Sharpshooter', 'Siege Specialist'];
+const ACTN = { chg: 'Charge', rep: 'Reposition', dash: 'Dash' };
+
+const teams = ['angel-of-death', 'plague-marines', 'goremonger', 'sanctifiers'];
+/* teams that are added later: one part for all of them together, found when the page is open */
+module.exports.parts = teams.concat('').map(team => ({
+  name: 'attack ' + (team || 'other teams'),
+  what: team ? 'complete attacks of this team with everything that is always on; wounds, tokens and statuses afterwards' : 'the same for teams that were added later',
+  async run(t) {
+    const app = await t.app(),
+      all = t.data.teams;
+    for (const me of all.filter(x => (team ? x.key === team : !teams.includes(x.key)))) await attacks(t, app, me, all);
+  },
+}));
+
+async function attacks(t, app, me, all) {
+  const done = new Set(),
+    used = {};
+  for (const ros of D.rosters(me)) {
+    const ops = [...new Set(ros)].filter(k => !done.has(k)).map(k => me.ops.find(o => o.k === k));
+    ops.forEach(o => done.add(o.k));
+    if (!ops.length) continue;
+    const foes = t.quick ? [t.pick(all)] : all;
+    for (const foe of foes) {
+      const fr = t.pick(D.rosters(foe)),
+        two = () => { const a = t.pick(TACTICS); let b; do b = t.pick(TACTICS); while (b === a); let c; do c = t.pick(TACTICS); while (c === a || c === b); return [a, b, c]; },
+        tactics = [two(), two()];
+      await app.run('start', { teams: [me.key, foe.key], rosters: [ros, fr], tactics }, 'fire');
+      for (const op of ops) for (const w of op.wp) {
+        /* every operative is a target sooner or later */
+        const k = [...new Set(fr)].sort((a, b) => (used[foe.key + a] || 0) - (used[foe.key + b] || 0))[0],
+          fop = foe.ops.find(o => o.k === k);
+        used[foe.key + k] = (used[foe.key + k] || 0) + 1;
+        await duel(t, app, { me, op, w, foe, fop, tactics, ids: [ros.indexOf(op.k), fr.indexOf(k)] });
+      }
+    }
+  }
+}
+function situation(t, x) {
+  const { me, op, w, foe, fop } = x,
+    shoot = w[1] === 'R',
+    melee = fop.wp.filter(y => y[1] === 'M'),
+    dw = shoot ? null : t.pick(melee),
+    odd = p => t.rnd() < p,
+    tok = (team, on) => {
+      const r = {};
+      if (team === 'plague-marines' && odd(0.4)) r.poison = 1;
+      if (team === 'sanctifiers' && odd(0.25)) r.blaze = 1;
+      if (team === 'sanctifiers' && on && odd(0.4)) r.doused = 1;
+      if (team === 'goremonger' && odd(0.25)) r.bleed = 1;
+      return r;
+    },
+    heavy = /Heavy \(Dash/.test(w[6]) ? 'dash' : /Heavy/.test(w[6]) ? '' : 'rep',
+    acts = shoot ? (heavy && odd(0.3) ? [heavy] : []) : odd(0.4) ? ['chg'] : [],
+    c = shoot
+      ? { cover: t.pick(['none', 'light', 'heavy']), near: odd(0.15) ? 1 : 0, obscured: odd(0.3) ? 1 : 0, conceal: odd(0.3) ? 1 : 0, vantage: t.pick([0, 0, 0, 1, 2]), improved: t.pick(['extra', 'crit']), stealthy: t.pick(['extra', 'crit']) }
+      : { assist: [t.int(0, 2), t.int(0, 2)] };
+  if (/Wreathed/.test(w[6])) Object.assign(c, { cover: 'none', obscured: 0, conceal: 0 }); // hits the operatives around it, never in cover or obscured
+  return {
+    mode: shoot ? 'shoot' : 'fight', att: 'p0' + x.ids[0], def: 'p1' + x.ids[1], weapon: w[0], defWeapon: dw && dw[0], dw, c, acts,
+    put: [{ w: odd(0.5) ? op.w : t.int(1, op.w), tok: tok(foe.key), gore: t.int(0, 2) }, { w: odd(0.5) ? fop.w : t.int(1, fop.w), tok: tok(me.key, 1), gore: t.int(0, 2) }],
+  };
+}
+async function duel(t, app, x) {
+  const { me, op, w, foe, fop, tactics } = x,
+    s = situation(t, x),
+    shoot = s.mode === 'shoot',
+    dice = () => (shoot ? { a: t.roll(9), d: t.roll(6), resist: t.int(1, 6) } : { a: t.roll(9), b: t.roll(9), r: Array.from({ length: 12 }, t.rnd), resist: t.int(1, 6) }),
+    bulk = Array.from({ length: shoot ? (t.long ? 80 : 20) : t.long ? 12 : 4 }, dice),
+    hit = dice();
+  t.seen(me.key + op.k + w[0]);
+  const base = { mode: s.mode, w, dw: s.dw, c: s.c, acts: s.acts },
+    sides = st => Object.assign({ att: { team: me.key, op, tactics: tactics[0], state: st[0] }, def: { team: foe.key, op: fop, tactics: tactics[1], state: st[1] } }, base);
+  /* a target that cannot be selected is compared as well, but no attack is applied to it */
+  const g = await app.run('duel', Object.assign({ bulk, hit }, s)),
+    full = sides(g.before),
+    where = `${op.n} (${me.key}${me.key === 'angel-of-death' ? ', ' + tactics[0].slice(0, /^(asg|isg)$/.test(op.k) ? 3 : 2).join(' + ') : ''}, ${g.before[0].w}/${op.w} wounds) with ${w[0]}${s.acts.length ? ' after ' + s.acts.map(a => ACTN[a]).join() : ''} ${shoot ? 'at' : 'against'} ${fop.n} (${foe.key}${foe.key === 'angel-of-death' ? ', ' + tactics[1].slice(0, /^(asg|isg)$/.test(fop.k) ? 3 : 2).join(' + ') : ''}, ${g.before[1].w}/${fop.w} wounds${Object.keys(g.before[1].tok).length ? ', ' + Object.keys(g.before[1].tok).join(', ') : ''})${s.dw ? ' with ' + s.dw[0] : ''}${shoot ? ', ' + words(s.c) : `, assists ${s.c.assist.join(' : ')}`}`;
+  /* 1. all dice */
+  bulk.forEach((d, i) => {
+    t.count();
+    const sp = D.spec(full, d),
+      got = g.bulk[i];
+    if (shoot) {
+      t.log([got.C, got.N, got.CS, got.NS, got.dmg, +got.valid]);
+      const run = q => R.shoot(sp, q),
+        same = y => KEYS.every(k => y[k] === got[k]) && (!sp.att.w.x.includes('Blaze') || !!got.remC === y.blaze),
+        b = run({});
+      if (same(b)) return;
+      const q = R.explain(run, same, QUIRKS),
+        bad = KEYS.filter(k => b[k] !== got[k]);
+      (q ? q.map(k => 'dice.' + k) : [`attack.dice.${me.key}.${bad[0]}`]).forEach(id => t.find(id, `${where}, dice ${d.a.slice(0, b.atk - b.auto).join(' ')}, defence ${d.d.slice(0, b.roll).join(' ') || 'none'}: ${bad.map(k => `${k} ${got[k]} instead of ${b[k]}`).join(', ') || 'a critical success gets through although it could be blocked at the same damage'}`));
+    } else {
+      t.log(got.log.map(y => y.after.left.join('/')).join(' '));
+      const bad = compare(sp, got, {});
+      if (!bad) return;
+      const q = R.explain(y => compare(sp, got, y), y => !y, FQUIRKS);
+      (q ? q.map(k => 'dice.' + k) : [`attack.fight.${me.key}.${bad.k}`]).forEach(id => t.find(id, `${where}, dice ${d.a.join(' ')} against ${d.b.join(' ')}: ${bad.t}`));
+    }
+  });
+  /* 2. the attack that was applied */
+  const sp = D.spec(full, hit),
+    got = [g.hit.att, g.hit.def],
+    result = q => {
+      let fin = null;
+      if (!shoot) {
+        fin = R.fightStart(sp, q);
+        g.hit.res.log.forEach(m => R.fightDo(fin, m.did));
+      }
+      const e = D.after(full, sp, q, fin),
+        L = [];
+      e.out.forEach((o, i) => {
+        const a = got[i],
+          n = [op.n, fop.n][i],
+          keys = l => Object.keys(l).filter(k => l[k]).sort().join(' + ') || 'none';
+        if (a.w !== o.w) return void L.push(['wounds', `${n} has ${a.w} wounds left instead of ${o.w}`]);
+        if (o.miracle) L.push(['miracle', '']);
+        if (a.dead !== o.dead) L.push(['incapacitated', `${n} is ${a.dead ? '' : 'not '}incapacitated with ${a.w} wounds`]);
+        if (o.dead) return;
+        if (keys(a.tok) !== keys(o.tok)) L.push([[...new Set(Object.keys(a.tok).concat(Object.keys(o.tok)))].find(k => !a.tok[k] !== !o.tok[k]), `tokens of ${n}: ${keys(a.tok)} instead of ${keys(o.tok)}`]);
+        if (a.minus.slice().sort().join() !== o.minus.slice().sort().join()) L.push(['stun', `APL −1 of ${n}: ${a.minus.join() || 'none'} instead of ${o.minus.join() || 'none'}`]);
+        if (a.gore != null && a.gore !== o.gore) L.push(['gore', `Gore Tank of ${n}: level ${a.gore} instead of ${o.gore}`]);
+      });
+      const cp = [0, 1].map(i => g.cp[1][i] - g.cp[0][i]);
+      if (cp.join() !== e.cp.join()) L.push(['cp', `CP changed by ${cp.join(' : ')} instead of ${e.cp.join(' : ')}`]);
+      return { L: L.filter(l => l[1]), e };
+    };
+  t.count();
+  const b = result({});
+  t.log([got.map(o => [o.w, o.tok, o.minus, o.gore]), g.pend]);
+  const show = `${where}, dice ${hit.a.join(' ')} against ${(hit.d || hit.b).join(' ')}`;
+  if (b.L.length) {
+    const q = R.explain(result, r => !r.L.length, shoot ? QUIRKS : FQUIRKS);
+    if (q) q.forEach(k => t.find('dice.' + k, `${show}: ${b.L[0][1]}`));
+    else b.L.forEach(l => t.find(`state.${l[0]}.${me.key === foe.key ? 'mirror.' : ''}${shoot ? 'shoot' : 'fight'}`, `${show}: ${l[1]}`));
+    return;
+  }
+  /* 3. reminders that belong to it */
+  const e = b.e,
+    dead = e.out.map(o => o.dead),
+    had = (i, k) => g.before[i].tok[k],
+    lost = i => g.before[i].w - e.out[i].w > 0;
+  [0, 1].forEach(i => {
+    const [mine, its] = i ? [foe, me] : [me, foe],
+      o = i ? fop : op,
+      says = re => g.pend.some(p => re.test(p));
+    /* i = the side whose operative did it */
+    if (mine.key === 'plague-marines' && had(1 - i, 'poison') && lost(1 - i) && !(o.k === 'champ' && dead[i])) t.check(says(/Grandfather/), 'state.reminder.Grandfather’s Blessing', () => show + ': an operative with a Poison token lost wounds, but the Champion’s healing is not offered');
+    if (mine.key === 'goremonger' && o.k === 'inc' && shoot && !i && dead[1]) t.check(says(/Incite the Hunt/), 'state.reminder.Incite the Hunt', () => show + ': not offered after a kill from a distance');
+    if (mine.key === 'sanctifiers' && dead[i] && o.k !== 'reli') t.check(says(/Imperial Cult Devotion/), 'state.reminder.Imperial Cult Devotion', () => show + ': a ready Sanctifier was incapacitated, but the free action is not offered');
+    void its;
+  });
+  /* 4. an operative that is incapacitated in its own activation ends it */
+  if (!shoot && dead[0]) t.check(!g.hit.act, 'state.activeDead.fight', () => show + ': the active operative is incapacitated, but its activation goes on');
+}
+const words = c => [c.conceal ? 'target with Conceal order' : 'target with Engage order', c.cover === 'none' ? 'no cover' : c.cover + ' cover', c.near ? 'within 2"' : '', c.obscured ? 'obscured' : '', c.vantage ? `shooter ${c.vantage * 2}" higher` : ''].filter(Boolean).join(', ');

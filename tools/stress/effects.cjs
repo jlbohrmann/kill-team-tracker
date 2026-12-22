@@ -28,6 +28,7 @@ const ALWAYS = {
   sanctifiers: {
     Cherub: x => x.op === 'cher' && x.shoot && x.def && { hide: 1 },
     'Fanatical Retribution': x => x.op === 'pers' && x.fight && { lastStrike: 1 },
+    'Sanctification Orbs': x => x.shoot && x.att && x.w.x.includes('Blaze') && x.foeTok.doused && { rules: { seek: 1 } },
   },
 };
 const always = x => Object.values(ALWAYS[x.team] || {}).map(f => f(x)).filter(Boolean);
@@ -42,6 +43,8 @@ const always = x => Object.values(ALWAYS[x.team] || {}).map(f => f(x)).filter(Bo
      own, foe        modifiers for the two sides; reroll = re-roll that must be offered: 'one', 'value' (all dice of one result), 'any', 'none'
      control         words of the control in the dice helper, if it does not carry the name of the rule
      field           setting by hand that the rule text asks for: [field, value]
+     weapon          the rule gives a weapon: it must be offered with the right numbers (no other change)
+     foeRule, foeDmg only enemy weapons with one of these rules / with at least this Critical Dmg can show the effect
      choice          depends on distances that the tracker cannot know, or the player may choose freely: a control to tap is the right answer */
 const AoD = 'angel-of-death',
   PM = 'plague-marines',
@@ -87,7 +90,7 @@ const EFFECTS = [
   ...both({ team: PM, rule: 'Plague Bells', op: 'icon', w: 'Plague knife', equip: 'Plague Bells', wounds: 3, own: [{ noInjury: 1 }] }),
   { team: PM, rule: 'Plague Rounds', note: 'boltgun', op: 'bomb', w: 'Boltgun', mode: 'shoot', role: 'att', equip: 'Plague Rounds', own: [{ rules: { severe: 1 }, x: ['Poison'] }] },
   { team: PM, rule: 'Plague Rounds', note: 'bolt pistol', op: 'fight', w: 'Bolt pistol', mode: 'shoot', role: 'att', equip: 'Plague Rounds', own: [{ rules: { severe: 1 }, x: ['Poison'] }] },
-  { team: PM, rule: 'Blight Grenades', op: 'icon', w: 'Blight grenade', mode: 'shoot', role: 'att', equip: 'Blight Grenades', own: [] },
+  { team: PM, rule: 'Blight Grenades', op: 'icon', w: 'Blight grenade', mode: 'shoot', role: 'att', equip: 'Blight Grenades', weapon: 1 },
   { team: PM, rule: 'Toxic', op: 'champ', w: 'Plague sword', mode: 'fight', role: 'att', foeTok: { poison: 1 }, own: [{ dmg: 1 }], extra: 'ALWAYS' },
   { team: PM, rule: 'Toxic', op: 'war', w: 'Boltgun', mode: 'shoot', role: 'att', foeTok: { poison: 1 }, own: [{ dmg: 1 }], extra: 'ALWAYS' },
   { team: PM, rule: 'Grenadier', note: 'blight grenade', op: 'bomb', w: 'Blight grenade', mode: 'shoot', role: 'att', own: [{ hit: -1 }] },
@@ -105,15 +108,15 @@ const EFFECTS = [
   { team: GM, rule: 'Unbridled Aggression', op: 'sk', w: 'Great chainaxe', mode: 'fight', role: 'att', act: ['chg'], fire: ['Unbridled Aggression'], own: [{ rules: { severe: 1 } }] },
   { team: GM, rule: 'Gory Totem', op: 'sk', mode: 'shoot', role: 'def', equip: 'Gory Totem', foeReroll: 'none', choice: 1 },
   { team: GM, rule: 'Chaos Sigil', op: 'asp', mode: 'shoot', role: 'def', equip: 'Chaos Sigil', foeRule: ['piercing'], own: [{ piercing: -1 }] },
-  { team: GM, rule: 'Wrist Chains', op: 'asp', w: 'Chainglaive', wAs: 'R', mode: 'shoot', role: 'att', equip: 'Wrist Chains', own: [] },
+  { team: GM, rule: 'Wrist Chains', op: 'asp', w: 'Chainglaive', wAs: 'R', mode: 'shoot', role: 'att', equip: 'Wrist Chains', weapon: 1 },
   { team: GM, rule: 'Impending Apotheosis', choice: 1, op: 'her', mode: 'shoot', role: 'def', own: [{ ignoreNormal: 1 }] },
   ...both({ team: GM, rule: 'Impending Apotheosis', choice: 1, op: 'her', w: 'Chainblade', own: [{ ignoreNormal: 1 }] }),
   { team: GM, rule: 'Gore-Fuel', op: 'imp', w: 'Fleshskewer (ranged)', mode: 'shoot', role: 'att', unique: 'Gore-Fuel', own: [{ rules: { severe: 1 } }] },
   { team: GM, rule: 'Gore-Fuel', note: 'stab', op: 'imp', w: 'Fleshskewer (stab)', mode: 'fight', role: 'att', unique: 'Gore-Fuel', own: [{ rules: { severe: 1 } }] },
   { team: GM, rule: 'Rooftop Stalker', op: 'st', w: 'Pickrippers', mode: 'fight', role: 'att', reroll: 'any', choice: 1 },
   /* ---------- Sanctifiers ---------- */
-  { team: SA, rule: 'Ministorum Sermon', op: 'prea', mode: 'shoot', role: 'def', strat: ['ORATOR'], own: [{ dmg4: 1 }], control: 'Sermon active', choice: 1 },
-  ...both({ team: SA, rule: 'Ministorum Sermon', op: 'prea', w: 'Chainsword', strat: ['ORATOR'], own: [{ dmg4: 1 }], control: 'Sermon active', choice: 1 }),
+  { team: SA, rule: 'Ministorum Sermon', op: 'prea', mode: 'shoot', role: 'def', strat: ['ORATOR'], foeDmg: 5, own: [{ dmg4: 1 }], control: 'Sermon active', choice: 1 },
+  ...both({ team: SA, rule: 'Ministorum Sermon', op: 'prea', w: 'Chainsword', strat: ['ORATOR'], foeDmg: 5, own: [{ dmg4: 1 }], control: 'Sermon active', choice: 1 }),
   { team: SA, rule: 'The Emperor Protects', op: 'prea', mode: 'shoot', role: 'def', strat: ['The Emperor Protects'], reroll: 'value', dice: 'd', choice: 1 },
   ...both({ team: SA, rule: 'Fervent Brawl', op: 'prea', w: 'Chainsword', strat: ['Fervent Brawl'], reroll: 'value', choice: 1 }),
   { team: SA, rule: 'Zealous Persecution', op: 'prea', w: 'Chainsword', mode: 'fight', role: 'att', strat: ['Zealous Persecution'], act: ['chg'], own: [{ rules: { lethal: 5 } }] },
@@ -121,10 +124,10 @@ const EFFECTS = [
   ...both({ team: SA, rule: 'Rosarius', op: 'conf', w: 'Mace of Censure', fire: ['Rosarius'], own: [{ ignoreNormal: 1 }] }),
   { team: SA, rule: 'Ardent Eradication', note: 'shooting', op: 'prea', w: 'Hand flamer', mode: 'shoot', role: 'att', strat: ['ORATOR'], reroll: 'any', choice: 1 },
   { team: SA, rule: 'Ardent Eradication', note: 'fighting', op: 'prea', w: 'Chainsword', mode: 'fight', role: 'att', strat: ['ORATOR'], reroll: 'any', choice: 1 },
-  { team: SA, rule: 'Purity Seals', note: 'shooting', op: 'prea', w: 'Hand flamer', mode: 'shoot', role: 'att', equip: 'Purity Seals', own: [{ oneMore: 1 }] },
+  { team: SA, rule: 'Purity Seals', note: 'shooting', op: 'miss', w: 'Meltagun', mode: 'shoot', role: 'att', equip: 'Purity Seals', own: [{ oneMore: 1 }] },
   { team: SA, rule: 'Purity Seals', note: 'fighting', op: 'prea', w: 'Chainsword', mode: 'fight', role: 'att', equip: 'Purity Seals', own: [{ oneMore: 1 }] },
   { team: SA, rule: 'Imperial Cult Symbols', op: 'prea', mode: 'shoot', role: 'def', equip: 'Imperial Cult Symbols', own: [{ lessCrit: 1 }] },
-  { team: SA, rule: 'Sanctification Orbs', note: 'Blaze weapon against a Doused token', op: 'prea', w: 'Hand flamer', mode: 'shoot', role: 'att', foeTok: { doused: 1 }, c: { conceal: 1, cover: 'heavy', near: 0 }, own: [{ rules: { seek: 1 } }] },
+  { team: SA, rule: 'Sanctification Orbs', note: 'Blaze weapon against a Doused token', op: 'prea', w: 'Hand flamer', mode: 'shoot', role: 'att', foeTok: { doused: 1 }, c: { conceal: 1, cover: 'heavy', near: 0 }, own: [{ rules: { seek: 1 } }], extra: 'ALWAYS' },
   { team: SA, rule: 'Schola Progenium Disciplinarian', op: 'prea', w: 'Hand flamer', mode: 'shoot', role: 'att', wounds: 2, own: [{ noInjury: 1 }], control: 'Drill Abbot', choice: 1 },
   ...both({ team: SA, rule: 'Schola Progenium Disciplinarian', op: 'prea', w: 'Chainsword', wounds: 2, own: [{ noInjury: 1 }], control: 'Drill Abbot', choice: 1 }),
   { team: SA, rule: 'Spread the Word of the God-Emperor', note: 'shooting', op: 'miss', w: 'Plasma gun (standard)', mode: 'shoot', role: 'att', own: [{ rules: { severe: 1 } }], choice: 1 },

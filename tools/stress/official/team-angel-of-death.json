@@ -3,6 +3,22 @@
  "source": "https://wahapedia.ru/kill-team3/kill-teams/angel-of-death/",
  "updated": "August 2026",
  "size": 6,
+ "pick": [
+  [1, ["Space Marine Captain", "Assault Intercessor Sergeant", "Intercessor Sergeant"]],
+  [
+   5,
+   [
+    "Assault Intercessor Grenadier",
+    "Assault Intercessor Warrior",
+    "Heavy Intercessor Gunner",
+    "Intercessor Gunner",
+    "Intercessor Warrior",
+    "Eliminator Sniper"
+   ]
+  ]
+ ],
+ "most": {"Assault Intercessor Warrior": 99, "Intercessor Warrior": 99},
+ "tokens": [],
  "arch": ["Security", "Seek & Destroy"],
  "fac": [["Chapter Tactics", ["apl", "dice", "ignore", "limit", "weaponrule"]], ["Astartes", ["counteract", "limit"]]],
  "ploys": [

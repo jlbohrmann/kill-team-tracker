@@ -1,0 +1,737 @@
+/* Statuses over time, in scripted games: what gives them, what they do when the operative is activated, how long they last, what removes
+   them, how often a rule may be used, and whether the screen shows them. Expected results: official texts (see README.md).
+   A story = [id of the finding, what is checked, async function that throws or calls no(text) when something is wrong]. */
+const { roster } = require('./effects.cjs');
+const AoD = 'angel-of-death',
+  PM = 'plague-marines',
+  GM = 'goremonger',
+  SA = 'sanctifiers';
+
+/* the game of one story */
+class Story {
+  constructor(t, app) {
+    this.t = t;
+    this.app = app;
+    this.bad = [];
+  }
+  run(...a) {
+    return this.app.run(...a);
+  }
+  no(text) {
+    this.bad.push(text);
+  }
+  is(got, want, text) {
+    this.t.count();
+    if (JSON.stringify(got) !== JSON.stringify(want)) this.no(`${text}: ${JSON.stringify(got)} instead of ${JSON.stringify(want)}`);
+  }
+  ok(x, text) {
+    this.t.count();
+    if (!x) this.no(text);
+  }
+  /* two operatives of two teams in the first Firefight phase; o: {equip: [name, name], ploys, choice, put, tactics, active: side or none, order} */
+  async meet(a, b, o) {
+    o = o || {};
+    const d = this.t.data,
+      eq = i => Object.fromEntries([].concat((o.equip || [])[i] || []).map(n => [d.equip.some(e => e.k === n) ? n : 'f:' + n, 1]));
+    await this.run('start', { teams: [a[0], b[0]], rosters: [roster(d, a[0], a[1]), roster(d, b[0], b[1])], equip: [eq(0), eq(1)], tactics: o.tactics || [['Mobile', 'Sharpshooter'], ['Mobile', 'Sharpshooter']] }, 'fire', { ploys: o.ploys || [[], []], choice: o.choice || {} });
+    this.a = await this.run('idOf', 0, a[1]);
+    this.b = await this.run('idOf', 1, b[1]);
+    if (o.put) for (const [i, p] of o.put.entries()) if (p) await this.run('put', [this.a, this.b][i], p);
+    if (o.active !== undefined) await this.run('activate', [this.a, this.b][o.active], o.order || 'Engage');
+    return this;
+  }
+  op(id) {
+    return this.run('op', id);
+  }
+  /* goes to the Firefight phase of the next Turning Point */
+  async nextTP() {
+    const s = await this.run('state');
+    await this.run('go', 'fire', s.tp + 1, {});
+  }
+}
+
+const TOKENS = [
+  /* ---------- Poison ---------- */
+  ['poison.activation', 'Poison: 1 damage on every activation, the token stays', async s => {
+    await s.meet([PM, 'champ'], [AoD, 'iw'], { put: [null, { tok: { poison: 1 } }], active: 1 });
+    let o = await s.op(s.b);
+    s.is([o.w, o.tok.poison], [13, 1], 'wounds and token after the activation');
+    await s.run('end');
+    await s.run('activate', s.b);
+    o = await s.op(s.b);
+    s.is([o.w, o.tok.poison], [12, 1], 'wounds and token after the second activation');
+  }],
+  ['poison.counteract', 'Poison: no damage when counteracting (that is no activation)', async s => {
+    await s.meet([PM, 'champ'], [AoD, 'iw'], { put: [null, { tok: { poison: 1 } }] });
+    await s.run('counter', s.b);
+    s.is((await s.op(s.b)).w, 14, 'wounds after counteracting');
+  }],
+  ['poison.kill', 'Poison can incapacitate on activation; the other player goes on', async s => {
+    await s.meet([PM, 'champ'], [AoD, 'iw'], { put: [null, { w: 1, tok: { poison: 1 } }], active: 1 });
+    const x = await s.run('state');
+    s.is([(await s.op(s.b)).dead, x.act, x.turn], [true, null, 0], 'incapacitated, no active operative, turn of the opponent');
+  }],
+  ['poison.blessing', 'Grandfather’s Blessing: the Champion regains the wounds lost to Poison, at most 3 per Turning Point', async s => {
+    await s.meet([PM, 'champ'], [AoD, 'iw'], { put: [{ w: 5 }, { tok: { poison: 1 } }], active: 1 });
+    s.ok((await s.run('state')).pend.some(p => /Grandfather/.test(p)), 'not offered when Poison inflicts damage on activation');
+    for (let i = 0; i < 4; i++) {
+      if ((await s.run('can', 'Apply')) === '') await s.run('tap', 'Apply');
+      await s.run('end');
+      await s.run('activate', s.b);
+    }
+    s.is((await s.op(s.a)).w, 8, 'wounds of the Champion after 5 losses in one Turning Point');
+  }],
+  ['poison.vents', 'Poison Vents: D3 damage instead of 1 on activation within 3", or a token on a 3', async s => {
+    await s.meet([PM, 'champ'], [AoD, 'iw'], { equip: [['Poison Vents']], put: [null, { tok: { poison: 1 } }], active: 1 });
+    s.ok(/Poison Vents/.test(await s.run('text', '#step')), 'neither applied nor mentioned when an operative with a Poison token is activated');
+    await s.meet([PM, 'champ'], [AoD, 'iw'], { equip: [['Poison Vents']], active: 1 });
+    s.ok(/Poison Vents/.test(await s.run('text', '#step')), 'neither applied nor mentioned when an operative without a token is activated');
+  }],
+  ['poison.virulent', 'Virulent Poison: gives a Poison token', async s => {
+    await s.meet([PM, 'champ'], [AoD, 'iw'], { active: 0 });
+    s.is(await s.run('ploy', 0, 'Virulent Poison'), '', 'ploy');
+    s.ok(/Virulent Poison/.test(await s.run('text', '#step')), 'nothing on the screen helps to give the token');
+    s.ok((await s.run('asksTarget', 'Virulent Poison')), 'the ploy does not ask for the operative that gains the token; it has to be set by hand on its card');
+  }],
+  ['poison.miasma', 'Poisonous Miasma: Poison token, or 3 damage if it already has one', async s => {
+    await s.meet([PM, 'mp'], [AoD, 'iw'], { active: 0 });
+    await s.run('act', 'unique:Poisonous Miasma');
+    await s.run('target', s.b);
+    let o = await s.op(s.b);
+    s.is([o.w, o.tok.poison], [14, 1], 'first time');
+    await s.run('end');
+    await s.run('activate', s.a);
+    await s.run('act', 'unique:Poisonous Miasma');
+    await s.run('target', s.b);
+    o = await s.op(s.b);
+    s.is([o.w, o.tok.poison], [11, 1], 'second time');
+  }],
+  ['poison.flail', 'Flail: D3+2 damage on each operative within 2", Poison on a 3', async s => {
+    await s.meet([PM, 'fight'], [AoD, 'iw'], { active: 0 });
+    await s.run('act', 'unique:Flail');
+    s.ok((await s.run('asks')).some(x => /Flail/.test(x)), 'no D3 is asked for');
+    await s.run('d3', 3);
+    const o = await s.op(s.b);
+    s.ok(o.w === 9 && o.tok.poison, 'the damage and the Poison token are only written as a text; the players have to change the wounds and the token by hand');
+  }],
+  ['poison.demise', 'Poisonous Demise: Poison tokens or 1 damage when a Plague Marine is incapacitated', async s => {
+    await s.meet([PM, 'champ'], [AoD, 'cap'], { put: [{ w: 1 }], active: 1 });
+    await s.run('hit', { mode: 'fight', att: s.b, def: s.a, weapon: 'Power fist', defWeapon: 'Plague sword', a: [6, 6, 6, 6, 6], b: [1, 1, 1, 1, 1] });
+    s.is(await s.run('ploy', 0, 'Poisonous Demise'), '', 'ploy after a Plague Marine was incapacitated');
+    s.ok(await s.run('asksTarget', 'Poisonous Demise'), 'the ploy does not ask for the operatives within 3"; tokens and damage have to be set by hand');
+  }],
+  /* ---------- Blaze ---------- */
+  ['blaze.activation', 'Blaze: D3 damage on activation, then D6 (3+ removes) or APL −1', async s => {
+    await s.meet([SA, 'conf'], [AoD, 'iw'], { put: [null, { tok: { blaze: 1 } }], active: 1 });
+    s.ok((await s.run('asks')).some(x => /Blaze/.test(x)), 'no D3 is asked for');
+    await s.run('d3', 3);
+    let o = await s.op(s.b);
+    s.is([o.w, o.tok.blaze], [11, 1], 'after the D3');
+    await s.run('dice', [2]);
+    await s.run('tap', 'D6, on a 3+');
+    s.is((await s.op(s.b)).tok.blaze, 1, 'token after a 2');
+    await s.run('end');
+    await s.run('activate', s.b);
+    await s.run('d3', 1);
+    await s.run('dice', [3]);
+    await s.run('tap', 'D6, on a 3+');
+    o = await s.op(s.b);
+    s.is([o.w, o.tok.blaze, o.aplNow], [10, undefined, 3], 'after a 3');
+  }],
+  ['blaze.apl', 'Blaze: removed for APL −1 until the end of this activation only', async s => {
+    await s.meet([SA, 'conf'], [AoD, 'iw'], { put: [null, { tok: { blaze: 1 } }], active: 1 });
+    await s.run('d3', 1);
+    await s.run('tap', '−1 APL');
+    let o = await s.op(s.b);
+    s.is([o.aplNow, o.tok.blaze], [2, undefined], 'APL and token');
+    s.ok(/APL −1/.test(await s.run('shown', s.b)), 'APL −1 is not shown');
+    await s.run('end');
+    await s.run('activate', s.b);
+    s.is((await s.op(s.b)).aplNow, 3, 'APL in the next activation');
+  }],
+  ['blaze.kill', 'Blaze can incapacitate on activation; the other player goes on', async s => {
+    await s.meet([SA, 'conf'], [AoD, 'iw'], { put: [null, { w: 2, tok: { blaze: 1 } }], active: 1 });
+    await s.run('d3', 2);
+    const x = await s.run('state');
+    s.is([(await s.op(s.b)).dead, x.act, x.turn], [true, null, 0], 'incapacitated, no active operative, turn of the opponent');
+  }],
+  ['blaze.counteract', 'Blaze: nothing happens when counteracting', async s => {
+    await s.meet([SA, 'conf'], [AoD, 'iw'], { put: [null, { tok: { blaze: 1 } }] });
+    await s.run('counter', s.b);
+    s.is((await s.run('asks')).length, 0, 'D3 asked for');
+  }],
+  ['blaze.first', 'Blaze is resolved before the first action and cannot be forgotten', async s => {
+    await s.meet([SA, 'conf'], [AoD, 'iw'], { put: [null, { tok: { blaze: 1 } }], active: 1 });
+    const a = await s.run('actions');
+    s.ok(a.rep[2], 'actions are possible although the D3 damage has not been rolled');
+    s.ok((await s.run('can', 'End activation')) !== '', 'the activation can be ended without rolling the D3 damage');
+  }],
+  ['blaze.both', 'Blaze and Poison on the same operative both act', async s => {
+    await s.meet([SA, 'conf'], [PM, 'icon'], { put: [{ tok: { poison: 1, blaze: 0 } }, { tok: { blaze: 1 } }], active: 0 });
+    s.is((await s.op(s.a)).w, 9, 'wounds of the Sanctifier with Poison');
+    await s.run('activate', s.b);
+    await s.run('d3', 2);
+    s.is((await s.op(s.b)).w, 12, 'wounds of the Plague Marine with Blaze');
+  }],
+  ['blaze.redeemed', 'Redeemed Through Fire: Blaze tokens when a Sanctifier with a Blaze weapon is incapacitated', async s => {
+    await s.meet([SA, 'prea'], [AoD, 'cap'], { put: [{ w: 1 }], active: 1 });
+    await s.run('hit', { mode: 'fight', att: s.b, def: s.a, weapon: 'Power fist', defWeapon: 'Chainsword', a: [6, 6, 6, 6, 6], b: [1, 1, 1, 1, 1] });
+    s.is(await s.run('ploy', 0, 'Redeemed Through Fire'), '', 'ploy after a Sanctifier was incapacitated');
+    s.ok(await s.run('asksTarget', 'Redeemed Through Fire'), 'the ploy does not ask for the operatives within 2"; the tokens have to be set by hand');
+  }],
+  /* ---------- Doused ---------- */
+  ['doused.orb', 'Sanctification Orb: 1AP, once per Turning Point, D6 per enemy operative, Doused on a 3+', async s => {
+    await s.meet([SA, 'prea'], [AoD, 'iw'], { equip: [['Sanctification Orbs']], active: 0 });
+    const a = Object.keys(await s.run('actions'));
+    s.ok(a.some(x => /Sanctification Orb/i.test(x)), 'the action does not exist: no AP is spent, no D6 rolled and the limit of once per Turning Point not checked');
+  }],
+  ['doused.rack', 'Sanctification Rack: the Conflagrator can perform the Sanctification Orb action without the equipment', async s => {
+    await s.meet([SA, 'cfl'], [AoD, 'iw'], { active: 0 });
+    const a = Object.keys(await s.run('actions'));
+    s.ok(a.some(x => /Sanctification Orb/i.test(x)), 'the action is not offered');
+  }],
+];
+const STATS = [
+  /* ---------- APL −1 ---------- */
+  ['stun.lasts', 'Stun: APL −1 until the end of the next activation', async s => {
+    await s.meet([PM, 'mp'], [AoD, 'iw'], { active: 0 });
+    await s.run('hit', { mode: 'fight', att: s.a, def: s.b, weapon: 'Corrupted staff', defWeapon: 'Fists', a: [6, 1, 1, 1], b: [1, 1, 1, 1] });
+    let o = await s.op(s.b);
+    s.is(o.aplNow, 2, 'APL after Stun');
+    s.ok(/Stun/.test(await s.run('shown', s.b)), 'Stun is not shown');
+    await s.run('end');
+    await s.run('activate', s.b, 'Engage');
+    s.is((await s.op(s.b)).aplNow, 2, 'APL during the next activation');
+    await s.run('act', 'rep');
+    await s.run('act', 'sht');
+    s.ok((await s.run('actions')).dash[2], 'a third AP can be spent');
+    await s.run('end');
+    s.is((await s.op(s.b)).aplNow, 3, 'APL after that activation');
+  }],
+  ['stun.expended', 'Stun on an operative that was already activated lasts into the next Turning Point', async s => {
+    await s.meet([PM, 'mp'], [AoD, 'iw'], { active: 1 });
+    await s.run('end');
+    await s.run('activate', s.a);
+    await s.run('hit', { mode: 'fight', att: s.a, def: s.b, weapon: 'Corrupted staff', defWeapon: 'Fists', a: [6, 1, 1, 1], b: [1, 1, 1, 1] });
+    await s.nextTP();
+    s.is((await s.op(s.b)).aplNow, 2, 'APL in the next Turning Point');
+  }],
+  ['stun.own', 'Stun during the own activation (retaliation) acts now and in the next activation', async s => {
+    await s.meet([PM, 'mp'], [AoD, 'iw'], { active: 1 });
+    await s.run('hit', { mode: 'fight', att: s.b, def: s.a, weapon: 'Fists', defWeapon: 'Corrupted staff', a: [1, 1, 1, 1], b: [6, 1, 1, 1] });
+    s.is((await s.op(s.b)).aplNow, 2, 'APL in this activation');
+    await s.run('end');
+    s.is((await s.op(s.b)).aplNow, 2, 'APL after this activation');
+    await s.run('activate', s.b);
+    await s.run('end');
+    s.is((await s.op(s.b)).aplNow, 3, 'APL after the next activation');
+  }],
+  ['apl.limit', 'APL never changes by more than 1, plus and minus cancel each other', async s => {
+    await s.meet([GM, 'asp'], [PM, 'mp'], { put: [{ gore: 2 }] });
+    await s.run('minus', s.a, 'stun');
+    await s.run('minus', s.a, 'sgr');
+    s.is((await s.op(s.a)).aplNow, 1, 'APL with Stun and Stun Grenade');
+    await s.run('activate', s.a);
+    await s.run('tap', 'Mania');
+    s.ok([1, 2].includes((await s.op(s.a)).aplNow), 'APL with two reductions and Mania is outside 1 to 2');
+  }],
+  ['stun.grenade', 'Stun Grenade: 1AP action, D6 per enemy operative, APL −1 on a 3+', async s => {
+    await s.meet([AoD, 'iw'], [PM, 'mp'], { equip: [['stun']], active: 0 });
+    const a = Object.keys(await s.run('actions'));
+    s.ok(a.some(x => /Stun/i.test(x)), 'the action is not in the list of actions, so no AP is spent and it can be used after any other action');
+  }],
+  ['smoke.grenade', 'Smoke Grenade: 1AP action, the smoke is removed after D3 activations of the next Turning Point', async s => {
+    await s.meet([AoD, 'iw'], [PM, 'mp'], { equip: [['smoke']], active: 0 });
+    const a = Object.keys(await s.run('actions'));
+    s.ok(a.some(x => /Smoke/i.test(x)), 'the action is not in the list of actions, and the tracker keeps no note of standing smoke and when it goes away');
+  }],
+  ['ammo', 'Ammo Cache: 0AP action, once per Turning Point, one re-roll for this operative', async s => {
+    await s.meet([AoD, 'iw'], [PM, 'mp'], { equip: [['ammo']], active: 0 });
+    const a = Object.keys(await s.run('actions'));
+    s.ok(a.some(x => /Ammo|Resupply/i.test(x)), 'the action is not in the list of actions, and the re-roll is not tied to the operative that used it');
+  }],
+  ['nurglings', 'Nurglings: APL −1 until the end of the next activation of the selected operative', async s => {
+    await s.meet([PM, 'icon'], [AoD, 'iw'], { ploys: [['Nurglings'], []] });
+    const chosen = (await s.op(s.b)).minus.includes('nurg');
+    if (!chosen) {
+      s.ok(await s.run('asksTarget', 'Nurglings'), 'the ploy does not ask for the operative; its APL has to be set by hand on its card');
+      await s.run('minus', s.b, 'nurg');
+    }
+    s.is((await s.op(s.b)).aplNow, 2, 'APL');
+    await s.run('activate', s.b);
+    await s.run('end');
+    s.is((await s.op(s.b)).aplNow, 3, 'APL after its activation');
+  }],
+  /* ---------- APL +1 ---------- */
+  ['mania', 'Mania: APL +1 until the start of the next activation', async s => {
+    await s.meet([GM, 'asp'], [PM, 'mp'], { put: [{ gore: 2 }], active: 0 });
+    await s.run('tap', 'Mania');
+    s.is([(await s.op(s.a)).aplNow, (await s.op(s.a)).gore], [3, 1], 'APL and Gore Tank');
+    await s.run('end');
+    s.is((await s.op(s.a)).aplNow, 3, 'APL after this activation (counts for markers)');
+    s.ok(/Mania/.test(await s.run('shown', s.a)), 'Mania is not shown');
+    await s.run('activate', s.a);
+    s.is((await s.op(s.a)).aplNow, 2, 'APL in the next activation');
+  }],
+  ['incentivise', 'Incentivise: APL +1 until the end of the next activation; not for Confessor, Death Cult Assassin, Miraculist, ORATOR', async s => {
+    await s.meet([SA, 'cher'], [AoD, 'iw'], { ploys: [['ORATOR'], []], active: 0 });
+    await s.run('act', 'unique:Incentivise');
+    const l = await s.run('targets'),
+      wrong = [];
+    for (const k of ['conf', 'dca', 'mira']) if (l.includes(await s.run('idOf', 0, k))) wrong.push(k);
+    s.is(wrong, [], 'operatives that must not be offered');
+    const id = await s.run('idOf', 0, 'prea');
+    await s.run('target', id);
+    s.is((await s.op(id)).aplNow, 3, 'APL');
+    await s.run('activate', id);
+    s.is((await s.op(id)).aplNow, 3, 'APL during the next activation');
+    await s.run('end');
+    s.is((await s.op(id)).aplNow, 2, 'APL after it');
+  }],
+  ['nullskull', 'Null Skull: the APL of enemy operatives within 4" cannot be added to', async s => {
+    await s.meet([GM, 'asp'], [SA, 'drill'], { put: [{ gore: 2 }], active: 0 });
+    await s.run('tap', 'Mania');
+    s.ok(/Null Skull/.test(await s.run('text', '#step')), 'not mentioned when the APL is raised');
+  }],
+  ['resolute', 'Resolute: APL changes are ignored', async s => {
+    await s.meet([AoD, 'iw'], [PM, 'mp'], { tactics: [['Resolute', 'Hardy'], []] });
+    await s.run('minus', s.a, 'stun');
+    s.is((await s.op(s.a)).aplNow, 3, 'APL with Stun');
+  }],
+  /* ---------- effects on dice that last ---------- */
+  ['optics', 'Optics: until the start of the next activation', async s => {
+    await s.meet([AoD, 'es'], [PM, 'mp'], { active: 0 });
+    await s.run('act', 'unique:Optics');
+    await s.run('end');
+    s.ok((await s.op(s.a)).optics && /Optics/.test(await s.run('shown', s.a)), 'not active or not shown after the activation');
+    await s.run('activate', s.a);
+    s.ok(!(await s.op(s.a)).optics, 'still active in the next activation');
+  }],
+  ['gorefuel', 'Gore-Fuel: Severe until the fleshskewer is used, also in a later activation', async s => {
+    await s.meet([GM, 'imp'], [AoD, 'iw'], { active: 0 });
+    await s.run('act', 'unique:Gore-Fuel');
+    s.is([(await s.op(s.a)).gore, (await s.op(s.a)).goreFuel], [0, true], 'Gore Tank and effect');
+    await s.run('end');
+    await s.run('activate', s.a);
+    s.ok((await s.op(s.a)).goreFuel && /Gore-Fuel/.test(await s.run('shown', s.a)), 'lost or not shown in the next activation');
+    await s.run('hit', { mode: 'shoot', att: s.a, def: s.b, weapon: 'Fleshskewer (ranged)', a: [1, 1, 1, 1], d: [6, 6, 6], c: { cover: 'none' } });
+    s.ok(!(await s.op(s.a)).goreFuel, 'still active after a use without damage');
+  }],
+  ['injured', 'Injured: below half of the wounds, Move −2" (minimum 4"), Hit 1 worse', async s => {
+    for (const x of s.t.data.teams) {
+      const all = x.ops.map(o => o.k),
+        lead = x.ops.filter(o => o.lead).map(o => o.k),
+        lists = lead.length ? lead.map(l => [l].concat(all.filter(k => !lead.includes(k)))) : [all];
+      for (const l of lists) {
+        await s.run('start', { teams: [x.key, 'sanctifiers'], rosters: [l.slice(0, x.size)], tactics: [['Hardy', 'Dueller']] }, 'fire');
+        for (const k of l.slice(0, x.size)) {
+          const o = x.ops.find(y => y.k === k),
+            id = await s.run('idOf', 0, k);
+          for (const w of [Math.ceil(o.w / 2), Math.ceil(o.w / 2) - 1]) {
+            await s.run('put', id, { w });
+            const y = await s.op(id),
+              inj = w * 2 < o.w;
+            s.is([y.injured, y.move], [inj, inj ? Math.max(4, o.mv - 2) : o.mv], `${o.n} with ${w} of ${o.w} wounds: injured, Move`);
+            if (inj) s.ok(/Injured/.test(await s.run('shown', id)), `${o.n}: injured is not shown`);
+          }
+        }
+      }
+    }
+  }],
+  ['injured.ignored', 'And They Shall Know No Fear, Plague Bells: Move does not change either', async s => {
+    await s.meet([AoD, 'iw'], [PM, 'mp'], { ploys: [['And They Shall Know No Fear'], []], equip: [[], ['Plague Bells']], put: [{ w: 2 }, { w: 2 }] });
+    s.is([(await s.op(s.a)).move, (await s.op(s.b)).move], [6, 5], 'Move of both');
+  }],
+];
+const GORE = [
+  /* ---------- Gore Tank and Sanguavitae ---------- */
+  ['gore.start', 'Gore Tank: half at the start, for every Goremonger', async s => {
+    await s.meet([GM, 'asp'], [AoD, 'iw']);
+    s.is([...new Set((await s.run('state')).ops[0].map(o => o.gore))], [1], 'levels');
+  }],
+  ['gore.limits', 'Sanguavitae: at most two per activation, none twice, not Mania and Fury together, not with an empty tank', async s => {
+    await s.meet([GM, 'asp'], [AoD, 'iw'], { put: [{ gore: 2 }], active: 0 });
+    await s.run('tap', 'Mania');
+    s.ok(await s.run('can', 'Fury'), 'Fury is possible after Mania');
+    s.ok(await s.run('can', 'Mania'), 'Mania is possible twice');
+    s.ok(await s.run('can', 'Rake'), 'Rake is possible without a Charge');
+    await s.run('tap', 'Rejuvenate');
+    s.is((await s.op(s.a)).gore, 0, 'Gore Tank after two');
+    await s.run('put', s.a, { gore: 2 });
+    s.ok(await s.run('can', 'Rage'), 'a third Sanguavitae is possible');
+    await s.run('end');
+    await s.run('put', s.a, { gore: 0 });
+    await s.run('activate', s.a);
+    s.ok(await s.run('can', 'Rejuvenate'), 'possible with an empty tank');
+  }],
+  ['gore.rejuvenate', 'Rejuvenate: D3+1 wounds, never more than at the start', async s => {
+    await s.meet([GM, 'asp'], [AoD, 'iw'], { put: [{ gore: 2, w: 8 }], active: 0 });
+    await s.run('tap', 'Rejuvenate');
+    await s.run('d3', 3);
+    s.is((await s.op(s.a)).w, 10, 'wounds');
+  }],
+  ['gore.fury', 'Fury: second Fight is free', async s => {
+    await s.meet([GM, 'asp'], [AoD, 'iw'], { put: [{ gore: 2 }], active: 0 });
+    await s.run('tap', 'Fury');
+    await s.run('act', 'fgt');
+    const a = (await s.run('actions')).fgt;
+    s.is([a[1], a[2]], [0, ''], 'cost and reason against the second Fight');
+  }],
+  ['gore.rage', 'Rage: +1 attack dice for one Fight action only', async s => {
+    await s.meet([GM, 'asp'], [AoD, 'iw'], { put: [{ gore: 2 }], active: 0 });
+    await s.run('tap', 'Rage');
+    await s.run('act', 'fgt');
+    await s.run('aim', { mode: 'fight', att: s.a, def: s.b, weapon: 'Chainglaive', defWeapon: 'Fists' });
+    s.is((await s.run('atk'))[0], 5, 'attack dice of the first Fight');
+    await s.run('hit', { mode: 'fight', att: s.a, def: s.b, weapon: 'Chainglaive', defWeapon: 'Fists', a: [1, 1, 1, 1, 1], b: [1, 1, 1, 1] });
+    await s.run('aim', { mode: 'fight', att: s.a, def: s.b, weapon: 'Chainglaive', defWeapon: 'Fists' });
+    s.is((await s.run('atk'))[0], 4, 'attack dice of the next Fight');
+  }],
+  ['gore.rake', 'Rake: D3 damage on an enemy operative after the Charge', async s => {
+    await s.meet([GM, 'asp'], [AoD, 'iw'], { put: [{ gore: 2 }], active: 0 });
+    await s.run('act', 'chg');
+    await s.run('tap', 'Rake');
+    await s.run('d3', 3);
+    s.is((await s.op(s.b)).w, 11, 'the damage is only written as a text; the players have to change the wounds by hand. Wounds of the target');
+  }],
+  ['gore.surge', 'Surge: only with Charge or Reposition, Move +1"', async s => {
+    await s.meet([GM, 'asp'], [AoD, 'iw'], { put: [{ gore: 2 }], active: 0 });
+    await s.run('act', 'sht');
+    await s.run('act', 'fgt');
+    s.ok(await s.run('can', 'Surge'), 'Surge can be used without a Charge or Reposition action');
+  }],
+  ['gore.favour', 'Khorne’s Favour: once per activation with an empty tank', async s => {
+    await s.meet([GM, 'her'], [AoD, 'iw'], { put: [{ gore: 0 }], active: 0 });
+    await s.run('tap', 'Khorne');
+    s.is((await s.op(s.a)).gore, 1, 'Gore Tank');
+    await s.run('put', s.a, { gore: 0 });
+    s.ok(await s.run('can', 'Khorne'), 'possible twice in one activation');
+  }],
+  ['gore.bleeding', 'Bleeding: the token can be removed to increase a Gore Tank', async s => {
+    await s.meet([GM, 'asp'], [AoD, 'iw'], { put: [{ gore: 0 }, { tok: { bleed: 1 } }], active: 0 });
+    await s.run('tapFor', 'f:bleed', s.b);
+    s.is([(await s.op(s.a)).gore, (await s.op(s.b)).tok.bleed], [1, undefined], 'Gore Tank and token');
+  }],
+  ['gore.transfusion', 'Transfusion Ritual: own tank down, another one up', async s => {
+    await s.meet([GM, 'bt'], [AoD, 'iw'], { active: 0 });
+    const id = await s.run('idOf', 0, 'asp');
+    await s.run('act', 'unique:Transfusion Ritual');
+    await s.run('target', id);
+    s.is([(await s.op(s.a)).gore, (await s.op(id)).gore], [0, 2], 'Gore Tanks');
+  }],
+  ['gore.lacerate', 'Lacerate Flesh: tank +1; at the end of the activation −1, or D3 damage if it is empty', async s => {
+    await s.meet([GM, 'asp'], [AoD, 'iw'], { put: [{ gore: 1 }], active: 0 });
+    s.ok(await s.run('ploy', 0, 'Lacerate Flesh'), 'the ploy can be used although the Gore Tank is not empty');
+    await s.meet([GM, 'asp'], [AoD, 'iw'], { put: [{ gore: 0 }], active: 0 });
+    s.is(await s.run('ploy', 0, 'Lacerate Flesh'), '', 'ploy with an empty tank');
+    s.is((await s.op(s.a)).gore, 1, 'Gore Tank after the ploy');
+    await s.run('end');
+    s.is((await s.op(s.a)).gore, 0, 'Gore Tank after the activation');
+  }],
+  ['gore.demise', 'Destructive Demise: D3, D3+1 or D3+2 damage by the level of the tank', async s => {
+    await s.meet([GM, 'asp'], [AoD, 'cap'], { put: [{ w: 1, gore: 2 }], active: 1 });
+    await s.run('hit', { mode: 'fight', att: s.b, def: s.a, weapon: 'Power fist', defWeapon: 'Chainglaive', a: [6, 6, 6, 6, 6], b: [1, 1, 1, 1, 1] });
+    s.is(await s.run('ploy', 0, 'Destructive Demise'), '', 'ploy after a Goremonger was incapacitated');
+    s.ok(await s.run('asksTarget', 'Destructive Demise'), 'the damage is not rolled and not applied; the players have to do it by hand');
+  }],
+  ['gore.gorethirst', 'Gorethirst: counteract with a Conceal order, order becomes Engage, only Charge, Shoot, Fight', async s => {
+    await s.meet([GM, 'asp'], [AoD, 'iw']);
+    await s.run('put', s.a, { order: 'Conceal' });
+    s.is(await s.run('counter', s.a), null, 'counteraction with a Conceal order without the ploy');
+    s.is(await s.run('ploy', 0, 'Gorethirst'), '', 'ploy before a counteraction');
+    s.ok(await s.run('counter', s.a), 'no counteraction possible after the ploy');
+    s.is((await s.op(s.a)).order, 'Engage', 'order');
+    const a = await s.run('actions');
+    s.is(Object.keys(a).filter(k => k !== 'free' && !a[k][2]).sort(), ['chg', 'fgt', 'sht'], 'possible actions');
+  }],
+];
+const LIMITS = [
+  /* ---------- carried markers ---------- */
+  ['carry', 'Carrying a marker: shown, only one at a time, placed when incapacitated', async s => {
+    await s.meet([AoD, 'iw'], [PM, 'mp'], { active: 0 });
+    await s.run('act', 'pick');
+    s.ok((await s.op(s.a)).tok.carry && /Carried marker/.test(await s.run('shown', s.a)), 'not shown after Pick Up Marker');
+    await s.run('end');
+    await s.run('activate', s.a);
+    s.ok((await s.run('actions')).pick[2], 'a second marker can be picked up');
+    await s.run('act', 'place');
+    s.ok(!(await s.op(s.a)).tok.carry, 'still carried after Place Marker');
+    await s.run('end');
+    await s.run('activate', s.a);
+    s.ok((await s.run('actions')).place[2], 'Place Marker is possible without a carried marker');
+  }],
+  ['carry.dead', 'An incapacitated operative must place its marker', async s => {
+    await s.meet([AoD, 'iw'], [PM, 'mp'], { put: [{ w: 1, tok: { carry: 1 } }], active: 1 });
+    await s.run('hit', { mode: 'fight', att: s.b, def: s.a, weapon: 'Corrupted staff', defWeapon: 'Fists', a: [6, 6, 6, 6], b: [1, 1, 1, 1] });
+    s.ok(/marker/i.test((await s.run('text', '#step')).replace(/Pick Up Marker|Place Marker|1AP/g, '')) || (await s.run('state')).pend.some(p => /marker/i.test(p)), 'nothing reminds the players to place the marker of the incapacitated operative');
+  }],
+  /* ---------- once per Turning Point / once per battle ---------- */
+  ['once.halo', 'Iron Halo: once per battle', async s => {
+    await s.meet([PM, 'champ'], [AoD, 'cap'], { active: 0 });
+    const x = { mode: 'shoot', att: s.a, def: s.b, weapon: 'Plasma pistol (standard)', a: [4, 4, 1, 1], d: [1, 1, 1], c: { cover: 'none' } };
+    await s.run('aim', x);
+    s.is((await s.run('help', 'Iron Halo', 1)).length, 1, 'boxes for Iron Halo');
+    await s.run('shotNow', x);
+    await s.run('press', '#p-dice [data-a=d-apply]');
+    s.is((await s.op(s.b)).w, 12, 'wounds after ignoring one of two normal successes');
+    await s.run('aim', x);
+    s.is((await s.run('help', 'Iron Halo', 1)).length, 0, 'boxes for Iron Halo in the next attack');
+    s.ok(/Iron Halo[^.]{0,40}used|used[^.]{0,40}Iron Halo/i.test(await s.run('shown', s.b)), 'the card of the Captain does not show that Iron Halo has been used');
+  }],
+  ['once.skull', 'Claim Skull: 1CP, once per Turning Point', async s => {
+    await s.meet([GM, 'sk'], [AoD, 'iw'], { active: 0 });
+    const c0 = (await s.run('state')).cp[0],
+      kill = async k => {
+        const id = await s.run('idOf', 1, k);
+        await s.run('put', id, { w: 1 });
+        await s.run('hit', { mode: 'fight', att: s.a, def: id, weapon: 'Great chainaxe', defWeapon: 'Fists', a: [6, 6, 6, 6], b: [1, 1, 1, 1] });
+        return (await s.run('state')).cp[0] - c0;
+      };
+    s.is(await kill('iw'), 1, 'CP gained after the first kill');
+    s.is(await kill('ig'), 1, 'CP gained after the second kill in the same Turning Point');
+  }],
+  ['once.miracle', 'Miracle: once per battle', async s => {
+    await s.meet([SA, 'mira'], [AoD, 'cap'], { active: 1 });
+    const x = { mode: 'fight', att: s.b, def: s.a, weapon: 'Power fist', defWeapon: 'Fists', a: [6, 6, 6, 6, 6], b: [1, 1] };
+    await s.run('hit', x);
+    let o = await s.op(s.a);
+    s.is([o.w, o.dead], [1, false], 'wounds the first time');
+    s.ok(/Miracle/.test(await s.run('shown', s.a)) && /Miracle[^.]*used/i.test(await s.run('shown', s.a)), 'the card of the Miraculist does not show that Miracle has been used');
+    await s.run('hit', x);
+    o = await s.op(s.a);
+    s.is([o.w, o.dead], [0, true], 'wounds the second time');
+  }],
+  ['once.vitality', 'Putrescent Vitality: 2D6, a total of 7 heals 7, otherwise the highest; once per Turning Point', async s => {
+    await s.meet([PM, 'mp'], [AoD, 'iw'], { active: 0 });
+    const id = await s.run('idOf', 0, 'icon');
+    await s.run('put', id, { w: 2 });
+    await s.run('act', 'unique:Putrescent Vitality');
+    await s.run('dice', [3, 4]);
+    await s.run('target', id);
+    s.is((await s.op(id)).w, 9, 'wounds after 3 + 4');
+    await s.run('end');
+    await s.run('activate', s.a);
+    s.ok((await s.run('actions'))['unique:Putrescent Vitality'][2], 'possible twice per Turning Point');
+    await s.nextTP();
+    await s.run('activate', s.a);
+    await s.run('put', id, { w: 2 });
+    await s.run('act', 'unique:Putrescent Vitality');
+    await s.run('dice', [2, 6]);
+    await s.run('target', id);
+    s.is((await s.op(id)).w, 8, 'wounds after 2 + 6 in the next Turning Point');
+  }],
+  ['once.bloodlust', 'Obsessive Bloodlust: after a Fight action, once per Turning Point', async s => {
+    await s.meet([GM, 'asp'], [AoD, 'iw'], { active: 0 });
+    s.is(await s.run('can', 'Obsessive Bloodlust'), null, 'offered before the Fight action');
+    await s.run('act', 'fgt');
+    s.is(await s.run('can', 'Obsessive Bloodlust'), '', 'offered after the Fight action');
+    await s.run('tap', 'Obsessive Bloodlust');
+    s.ok(await s.run('can', 'Obsessive Bloodlust'), 'possible twice');
+  }],
+  ['once.leader', 'Heroic Leader: one firefight ploy for 0CP per Turning Point; not for Command Re-roll', async s => {
+    await s.meet([AoD, 'cap'], [PM, 'mp'], { active: 0 });
+    const c0 = (await s.run('state')).cp[0];
+    await s.run('tap', 'Heroic Leader');
+    await s.run('act', 'chg');
+    await s.run('act', 'fgt');
+    await s.run('ploy', 0, 'Command Re-roll');
+    s.is((await s.run('state')).cp[0], c0 - 1, 'CP after a Command Re-roll');
+    await s.run('ploy', 0, 'Shock Assault');
+    s.is((await s.run('state')).cp[0], c0 - 1, 'CP after a free firefight ploy');
+    s.ok(await s.run('can', 'Heroic Leader'), 'possible twice per Turning Point');
+  }],
+  ['once.leader.lost', 'Heroic Leader: an unused free ploy does not move to another operative or Turning Point', async s => {
+    await s.meet([AoD, 'cap'], [PM, 'mp'], { active: 0 });
+    await s.run('tap', 'Heroic Leader');
+    await s.run('end');
+    await s.nextTP();
+    const id = await s.run('idOf', 0, 'aiw');
+    await s.run('activate', id, 'Engage');
+    await s.run('act', 'chg');
+    await s.run('act', 'fgt');
+    const c = (await s.run('state')).cp[0];
+    s.is(await s.run('ploy', 0, 'Shock Assault'), '', 'ploy');
+    s.is((await s.run('state')).cp[0], c - 1, 'CP after a ploy for another operative in the next Turning Point');
+  }],
+  ['once.leader.doctrine', 'Heroic Leader: Combat Doctrine can be used when activating an operative', async s => {
+    await s.meet([AoD, 'cap'], [PM, 'mp'], { active: 0 });
+    s.ok(await s.run('hasPloy', 0, 'Combat Doctrine'), 'Combat Doctrine is not offered in the Firefight phase');
+  }],
+  ['once.declamation', 'Commanding Declamation: D6 higher than the APL; only once it worked it is used up', async s => {
+    await s.meet([SA, 'conf'], [AoD, 'iw'], { active: 1 });
+    await s.run('dice', [3]);
+    await s.run('tap', 'Roll Commanding Declamation');
+    s.ok(/no effect/.test(await s.run('text', '#step')), 'a 3 against APL 3 works');
+    await s.run('dice', [4]);
+    await s.run('tap', 'Roll Commanding Declamation');
+    s.ok(/cannot perform/.test(await s.run('text', '#step')), 'a 4 against APL 3 does not work');
+    s.is(await s.run('can', 'Roll Commanding Declamation'), null, 'still offered after it worked');
+  }],
+  ['once.devotion', 'Imperial Cult Devotion: once per Turning Point', async s => {
+    await s.meet([SA, 'reli'], [AoD, 'cap'], { active: 1 });
+    const kill = async k => {
+      const id = await s.run('idOf', 0, k);
+      await s.run('hit', { mode: 'fight', att: s.b, def: id, weapon: 'Power fist', defWeapon: 'Chainsword', a: [6, 6, 6, 6, 6], b: [1, 1, 1, 1] });
+    };
+    await kill('prea');
+    s.is((await s.run('state')).pend.filter(p => /Devotion/.test(p)).length, 1, 'offered after the first kill');
+    await s.run('tap', 'Apply');
+    await kill('miss');
+    s.is((await s.run('state')).pend.filter(p => /Devotion/.test(p)).length, 0, 'offered after the second kill');
+  }],
+  ['once.equipment', 'Equipment that works once per Turning Point: used state is kept and reset', async s => {
+    const miss = [];
+    for (const [team, op, l] of [[AoD, 'iw', ['Purity Seals', 'Tilting Shields', 'Auspex']], [GM, 'asp', ['Chaos Sigil', 'Wrist Chains']], [SA, 'prea', ['Sanctification Orbs', 'Purity Seals', 'Imperial Cult Symbols']]]) {
+      await s.meet([team, op], [team === AoD ? PM : AoD, team === AoD ? 'mp' : 'iw'], { equip: [l], active: 0 });
+      for (const n of l) {
+        s.t.count();
+        if (!(await s.run('usable', 0, n))) miss.push(`${n} (${team})`);
+      }
+    }
+    s.ok(!miss.length, `no button marks them as used in this Turning Point: ${miss.join(', ')}`);
+  }],
+  ['limited', 'Limited x: the uses of a weapon are counted', async s => {
+    const l = [];
+    s.t.data.teams.forEach(x => x.ops.forEach(o => o.wp.forEach(w => /Limited (\d)/.test(w[6]) && l.push([x.key, o, w]))));
+    for (const [team, o, w] of l) {
+      await s.meet([team, o.k], [team === AoD ? PM : AoD, team === AoD ? 'mp' : 'iw'], { active: 0 });
+      const mode = w[1] === 'R' ? 'shoot' : 'fight',
+        n = +/Limited (\d)/.exec(w[6])[1],
+        x = { mode, att: s.a, def: s.b, weapon: w[0], defWeapon: 'Fists', a: [1, 1, 1, 1], b: [1, 1, 1, 1], d: [1, 1, 1], c: { cover: 'none' } };
+      for (let i = 0; i < n; i++) await s.run('hit', x);
+      await s.run('aim', { mode, att: s.a, def: s.b });
+      const y = (await s.run('weapons', 0)).find(z => z[0] === w[0]);
+      s.ok(!y || y[1], `${w[0]} (${o.n}, ${w[6].match(/Limited \d/)[0]}) can be used again after ${n} use${n > 1 ? 's' : ''}`);
+    }
+  }],
+  ['limited.blight', 'Blight Grenades: at most twice per battle', async s => {
+    await s.meet([PM, 'icon'], [AoD, 'iw'], { equip: [['Blight Grenades']], active: 0 });
+    for (let i = 0; i < 2; i++) await s.run('hit', { mode: 'shoot', att: s.a, def: s.b, weapon: 'Blight grenade', a: [1, 1, 1, 1], d: [1, 1, 1], c: { cover: 'none' } });
+    await s.run('aim', { mode: 'shoot', att: s.a, def: s.b });
+    const y = (await s.run('weapons', 0)).find(z => z[0] === 'Blight grenade');
+    s.ok(!y || y[1], 'can be used a third time');
+  }],
+  /* ---------- ploys over the Turning Point ---------- */
+  ['ploy.ends', 'Strategy ploys end with the Turning Point; Adaptive Tactics gives the original tactic back', async s => {
+    await s.meet([AoD, 'iw'], [PM, 'mp'], { ploys: [['Adaptive Tactics'], []], choice: { 'Adaptive Tactics': 'Hardy' }, tactics: [['Mobile', 'Aggressive'], []] });
+    s.ok(/Hardy/.test(await s.run('shown', s.a)), 'the new Chapter Tactic is not shown');
+    await s.nextTP();
+    const x = await s.run('shown', s.a);
+    s.ok(!/Hardy|Adaptive/.test(x) && /Aggressive/.test(x), 'the ploy is still shown in the next Turning Point');
+  }],
+  ['hot', 'Hot: after the attack one D6 below the Hit stat inflicts twice the result', async s => {
+    await s.meet([AoD, 'cap'], [PM, 'mp'], { active: 0 });
+    const x = { mode: 'shoot', att: s.a, def: s.b, weapon: 'Plasma pistol (supercharge)', a: [1, 1, 1, 1], d: [1, 1, 1], c: { cover: 'none' } };
+    await s.run('aim', x);
+    await s.run('shotNow', x);
+    await s.run('dice', [2]);
+    await s.run('press', '#p-dice [data-a=d-hot]');
+    await s.run('press', '#p-dice [data-a=d-apply]');
+    s.is((await s.op(s.a)).w, 11, 'wounds of the shooter after a 2');
+    await s.run('aim', x);
+    await s.run('shotNow', x);
+    await s.run('press', '#p-dice [data-a=d-apply]');
+    s.ok(/Hot/.test(await s.run('text', '#p-dice')) || /Hot/.test(await s.run('text', '#step')), 'the Hot roll can be forgotten: after "Apply damage" it is neither rolled nor asked for');
+  }],
+  ['hot.kill', 'Hot can incapacitate the shooter and ends its activation', async s => {
+    await s.meet([AoD, 'cap'], [PM, 'mp'], { put: [{ w: 2 }], active: 0 });
+    const x = { mode: 'shoot', att: s.a, def: s.b, weapon: 'Plasma pistol (supercharge)', a: [1, 1, 1, 1], d: [1, 1, 1], c: { cover: 'none' } };
+    await s.run('aim', x);
+    await s.run('shotNow', x);
+    await s.run('dice', [2]);
+    await s.run('press', '#p-dice [data-a=d-hot]');
+    await s.run('press', '#p-dice [data-a=d-apply]');
+    const o = await s.op(s.a);
+    s.is(o.dead, true, 'incapacitated');
+    s.is((await s.run('state')).act, null, 'active operative');
+  }],
+  ['persecutor', 'Merciless Castigation: free second Fight only if nobody was incapacitated', async s => {
+    await s.meet([SA, 'pers'], [AoD, 'iw'], { active: 0 });
+    await s.run('act', 'fgt');
+    await s.run('hit', { mode: 'fight', att: s.a, def: s.b, weapon: 'Eviscerator', defWeapon: 'Fists', a: [1, 1, 1, 1], b: [1, 1, 1, 1] });
+    let a = (await s.run('actions')).fgt;
+    s.is([a[1], a[2]], [0, ''], 'second Fight when both are still there: cost, reason against it');
+    await s.meet([SA, 'pers'], [AoD, 'iw'], { put: [null, { w: 1 }], active: 0 });
+    await s.run('act', 'fgt');
+    await s.run('hit', { mode: 'fight', att: s.a, def: s.b, weapon: 'Eviscerator', defWeapon: 'Fists', a: [6, 6, 6, 6], b: [1, 1, 1, 1] });
+    a = (await s.run('actions')).fgt;
+    s.ok(a[2], 'the free second Fight is offered although the enemy operative was incapacitated');
+  }],
+  ['medikit', 'Medikit: up to 2D3 wounds', async s => {
+    await s.meet([SA, 'salv'], [AoD, 'iw'], { active: 0 });
+    const id = await s.run('idOf', 0, 'prea');
+    await s.run('put', id, { w: 2 });
+    await s.run('act', 'unique:Medikit');
+    await s.run('target', id);
+    await s.run('d3', 6);
+    s.is((await s.op(id)).w, 7, 'wounds, not more than at the start');
+  }],
+  ['orator', 'ORATOR: must be the Confessor while it is alive; the keyword is shown and lost with the operative', async s => {
+    await s.meet([SA, 'conf'], [AoD, 'cap'], { ploys: [['ORATOR'], []], active: 1 });
+    s.ok(/ORATOR/.test(await s.run('shown', s.a)), 'not shown');
+    await s.run('hit', { mode: 'fight', att: s.b, def: s.a, weapon: 'Power fist', defWeapon: 'Mace of Censure', a: [6, 6, 6, 6, 6], b: [1, 1, 1, 1] });
+    await s.run('aim', { mode: 'shoot', att: s.b, def: await s.run('idOf', 0, 'prea') });
+    s.ok(!/ORATOR: Sanctifier Confessor/.test(await s.run('text', '#p-dice')), 'the incapacitated Confessor is still shown as ORATOR');
+  }],
+  ['texts', 'Ecclesiarchy Texts: 3D6 below the wounds of the ORATOR in the Ready step gives 1CP', async s => {
+    await s.meet([SA, 'conf'], [AoD, 'iw'], { equip: [['Ecclesiarchy Texts']], ploys: [['ORATOR'], []] });
+    await s.run('go', 'ready', 2, {});
+    s.ok(/Ecclesiarchy/.test(await s.run('text', '#step')), 'not mentioned in the Ready step of Turning Point 2');
+  }],
+  ['cadaver', 'Bloody Cadaver: Gore Tank +1 in the Ready step', async s => {
+    await s.meet([GM, 'asp'], [AoD, 'iw'], { equip: [['Bloody Cadaver']] });
+    await s.run('go', 'ready', 2, {});
+    s.ok(/Cadaver/.test(await s.run('text', '#step')), 'not mentioned in the Ready step of Turning Point 2 (only a short message when a marker was placed on the map)');
+  }],
+  ['npo', 'Statuses on NPOs: Poison, Blaze and Stun work in the games against NPOs', async s => {
+    for (const [team, op, tok] of [[PM, 'mp', 'poison'], [SA, 'prea', 'blaze']]) {
+      await s.run('start', { mode: 'pve', teams: [team, ''], rosters: [roster(s.t.data, team, op)] }, 'fire');
+      const x = await s.run('state'),
+        n = x.ops[1][0];
+      s.a = await s.run('idOf', 0, op);
+      await s.run('activate', s.a, 'Engage');
+      if (tok === 'poison') {
+        await s.run('act', 'unique:Poisonous Miasma');
+        await s.run('target', n.id);
+        s.ok((await s.op(n.id)).tok.poison, 'Poisonous Miasma gives an NPO no Poison token');
+      } else await s.run('put', n.id, { tok: { blaze: 1 } });
+      await s.run('activate', n.id);
+      if (tok === 'poison') s.is((await s.op(n.id)).w, n.w - 1, 'wounds of an NPO with Poison after activation');
+      else {
+        s.ok((await s.run('asks')).some(q => /Blaze/.test(q)), 'no D3 for Blaze when an NPO is activated');
+        s.ok(/Blaze/.test(await s.run('shown', n.id)), 'Blaze is not shown on an NPO');
+      }
+    }
+  }],
+];
+
+const GROUPS = {
+  tokens: [TOKENS, 'Poison, Blaze and Doused in scripted games: gained, acting on activation, removed'],
+  stats: [STATS, 'changes of APL, Move and dice in scripted games: how long they last, limits, shown on the screen'],
+  gore: [GORE, 'Gore Tank, Sanguavitae and the rules of the Goremongers in scripted games'],
+  limits: [LIMITS, 'markers, once per Turning Point or battle, limited weapons, ploys over time, NPOs in scripted games'],
+};
+module.exports.parts = Object.entries(GROUPS).map(([g, [stories, what]]) => ({
+  name: 'status ' + g,
+  what,
+  async run(t) {
+    const app = await t.app();
+    await tell(t, app, stories, 'status');
+  },
+}));
+/* plays stories; every broken expectation is a finding with the id of the story */
+async function tell(t, app, stories, prefix) {
+  for (const [id, what, f] of stories) {
+    const s = new Story(t, app);
+    t.seen(id);
+    try {
+      await f(s);
+    } catch (e) {
+      s.no('the story breaks off: ' + String(e.message).split('\n')[0].replace(/^page.evaluate: (Error: )?/, ''));
+    }
+    t.log(id + ': ' + s.bad.join('; '));
+    s.bad.forEach(b => t.find(prefix + '.' + id, `${what}. ${b}`));
+  }
+}
+module.exports.Story = Story;
+module.exports.tell = tell;

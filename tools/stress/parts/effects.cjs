@@ -6,21 +6,15 @@
      wrong     something is applied, but not what the official text says */
 const R = require('../rules.cjs'),
   { always, EFFECTS } = require('../effects.cjs'),
+  D = require('../duel.cjs'),
   { compare } = require('./fight.cjs');
 const QUIRKS = ['severeOff', 'rendAuto', 'tieCrit', 'resistDev'],
   FQUIRKS = ['severeOff', 'rendAuto', 'noIdleBlock'],
   KEYS = ['valid', 'hit', 'atk', 'auto', 'C', 'N', 'dev', 'dice', 'coverN', 'coverC', 'CS', 'NS', 'dmg'];
 const LEVEL = { auto: 'applied by itself', tap: 'applied after one more tap', reminder: 'only a text, not applied', none: 'neither applied nor mentioned in the dice helper', wrong: 'applied in a wrong way' };
 
-/* teams of a game: the operative that is needed plus others up to the size of the team */
-function roster(d, team, op) {
-  const x = d.teams.find(y => y.key === team),
-    o = x.ops.find(y => y.k === op),
-    l = [op];
-  x.ops.filter(y => y.k !== op && !(y.lead && o.lead)).forEach(y => l.length < x.size && l.push(y.k));
-  while (l.length < x.size) l.push(x.ops[x.ops.length - 1].k);
-  return l;
-}
+/* a kill team that contains this operative */
+const roster = (d, team, op) => D.roster(d.teams.find(y => y.key === team), [op]);
 /* one situation in the tracker; returns what the dice helper computes for the given dice, before and after help */
 class Situation {
   constructor(t, app, e, foe) {
@@ -156,6 +150,7 @@ module.exports.parts = [...new Set(EFFECTS.map(e => e.team))].map(team => ({
         L = [];
       all.forEach(x => x.ops.forEach(o => (need ? o.wp.filter(w => w[1] === need) : [null]).forEach(w => {
         if (w && e.foeRule && !e.foeRule.some(k => R.weapon(w).r[k])) return;
+        if (w && e.foeDmg && w[5] < e.foeDmg) return;
         if (w && /Heavy/.test(w[6]) && e.act) return;
         if (o.k === 'cher' && e.mode === 'shoot' && e.role === 'att') return; // can hardly be selected as a target
         L.push({ team: x.key, op: o.k, w });
@@ -195,7 +190,7 @@ module.exports.parts = [...new Set(EFFECTS.map(e => e.team))].map(team => ({
 }));
 async function situation(t, app, e, foe) {
   const s = new Situation(t, app, e, foe),
-    n = t.long ? 60 : 25,
+    n = t.long ? 80 : e.mode === 'shoot' ? 50 : 25,
     name = (e.control || e.rule).replace(/[()]/g, '.');
   await s.start();
   const before = async () => {
@@ -217,7 +212,7 @@ async function situation(t, app, e, foe) {
     if (want === 'none') return mine.length ? { level: 'wrong', ex: 're-roll offered although the rule gives none: ' + mine.map(x => x[0]).join(', ') } : { level: 'auto' };
     if (mine.some(x => x[1] === want) && mine.every(x => x[1] === want)) return { level: 'auto' };
     if (mine.length) return { level: 'wrong', ex: 'offered re-roll: ' + mine.map(x => x[0] + ' (' + x[1] + ')').join(', ') + ', official: ' + want };
-    const h = await app.run('help', name),
+    const h = await app.run('help', name, e.role === 'att' ? 0 : 1),
       l2 = await s.offered(g);
     if (h.length && l2.some(x => x[1] === want)) return { level: 'tap' };
     return { level: (await app.run('says', name)) ? 'reminder' : 'none', ex: 'no such re-roll is offered' };
@@ -228,15 +223,19 @@ async function situation(t, app, e, foe) {
   const why = await s.use();
   if (why) return { level: 'none', ex: 'the tracker does not allow it: ' + why };
   await s.aim();
-  const m = await s.measure(n);
+  let m = await s.measure(n);
+  /* rare dice: try again before giving up */
+  for (let i = 0; i < 4 && !m.dif && !e.noChange && !e.weapon; i++) m = await s.measure(n);
   t.log(m.log);
+  /* a rule that gives a weapon: it is enough that the weapon is offered and right */
+  if (e.weapon) return m.w === n ? { level: 'auto' } : { level: 'wrong', ex: m.ex };
   if (!m.dif && !e.noChange) return null;
   if (e.noChange) return m.w === n ? { level: 'auto' } : { level: 'wrong', ex: m.ex };
   if (m.w === n) return m.o === n ? null : { level: 'auto' };
   if (m.o < n) return { level: 'wrong', ex: m.ex };
   /* not applied by itself: use what the dice helper offers */
   const says = await app.run('says', name),
-    h = await app.run('help', name);
+    h = await app.run('help', name, e.role === 'att' ? 0 : 1);
   let how = h.length ? 'after' : '';
   if (h.length) {
     const m2 = await s.measure(n);
@@ -253,7 +252,7 @@ async function situation(t, app, e, foe) {
     const s2 = new Situation(t, app, e, foe);
     await s2.start();
     await s2.aim();
-    const h2 = await app.run('help', name);
+    const h2 = await app.run('help', name, e.role === 'att' ? 0 : 1);
     if (h2.length) {
       const m4 = await s2.measure(n);
       if (m4.w === n) return { level: 'tap', ex: `only before the ploy is used: ${h2.join(', ')}` };

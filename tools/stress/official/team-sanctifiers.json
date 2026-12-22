@@ -3,6 +3,39 @@
  "source": "https://wahapedia.ru/kill-team3/kill-teams/sanctifiers/",
  "updated": "February 2026",
  "size": 11,
+ "pick": [
+  [1, ["Sanctifier Confessor"]],
+  [1, ["Sanctifier Cherub"]],
+  [
+   9,
+   [
+    "Sanctifier Conflagrator",
+    "Sanctifier Death Cult Assassin",
+    "Sanctifier Drill Abbot",
+    "Sanctifier Persecutor",
+    "Sanctifier Miraculist",
+    "Sanctifier Missionary",
+    "Sanctifier Preacher",
+    "Sanctifier Reliquant",
+    "Sanctifier Salvationist"
+   ]
+  ]
+ ],
+ "most": {"Sanctifier Preacher": 4, "Sanctifier Missionary": 2},
+ "tokens": [
+  "Blaze token",
+  "Commanding Declamation token",
+  "Burning Hands token",
+  "Orator token",
+  "Holy Light token",
+  "Miracle token",
+  "Doused token",
+  "Wreathe in Fire token",
+  "Imperial Cult Devotion token",
+  "Purity Seals",
+  "Imperial Cult Symbols token",
+  "Sanctification Orbs token"
+ ],
  "arch": ["Security", "Seek & Destroy"],
  "fac": [["Blaze", ["apl", "damage", "dice", "token", "until", "weaponrule"]], ["Ministorum Sermon", ["damage", "gambit", "until"]]],
  "ploys": [

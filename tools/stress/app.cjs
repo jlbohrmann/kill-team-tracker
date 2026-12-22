@@ -24,7 +24,7 @@ function hooked(file) {
 const NEEDS = [
   'S', 'g', 'render', 'defS', 'D', 'defD', 'evalAtk', 'defPlan', 'resolveShot', 'atkOf', 'accOf', 'effDmg', 'onDiceClick', 'onDiceField', 'renderDice', 'wpObj', 'tplOf', 'tdOf',
   'TD', 'TEAM', 'MODES', 'PACKS', 'PACKLIST', 'MISSIONS', 'NMIS', 'NPOD', 'NPOC', 'NPOW', 'NWP', 'NTR', 'NALG', 'NSZ', 'NTAB', 'NFIX', 'XR', 'EQUIP', 'KZ', 'UACT', 'CTX', 'TOKT', 'TMKT', 'BASEACT', 'WR', 'PLOYX', 'OPX', 'UTX',
-  'setupProblem', 'canAdvance', 'startGame', 'ploySync', 'undo', 'redo', 'infoContent', 'frApl', 'moveNow', 'isInj', 'total', 'opVP', 'grade', 'pve', 'nem', 'ktMigrate', 'fxOwn', 'fxPloys', 'fxAlways', 'nemProf', 'nemErr', 'ployWhy',
+  'setupProblem', 'canAdvance', 'startGame', 'ploySync', 'undo', 'redo', 'infoContent', 'frApl', 'moveNow', 'isInj', 'total', 'opVP', 'grade', 'pve', 'nem', 'ktMigrate', 'fxOwn', 'fxPloys', 'fxAlways', 'nemProf', 'nemErr', 'ployWhy', 'tokBar',
 ];
 
 /* ================= library inside the page ================= */
@@ -54,7 +54,7 @@ function LIB() {
       const t = TD[k];
       return {
         key: k, name: TEAM[k], size: t.size, arch: t.arch, fac: (t.fac || []).map(x => x[0]), ploys: t.ploys.map(x => [x[0], x[1]]), eq: t.eq.map(x => x[0]), xw: (t.xw || []).map(row),
-        ops: t.ops.map(o => ({ k: o.k, n: o.n, apl: o.apl, mv: o.mv, sv: o.sv, w: o.w, lead: !!o.lead, multi: o.multi || o.slots || 1, wp: o.wp.map(row), ab: o.ab.map(x => x[0]), act: (UACT[o.k] || []).map(x => x[1]) })),
+        ops: t.ops.map(o => ({ k: o.k, n: o.n, apl: o.apl, mv: o.mv, sv: o.sv, w: o.w, lead: !!o.lead, most: o.multi ? (o.multi > 1 ? o.multi : 99) : o.slots || 1, wp: o.wp.map(row), ab: o.ab.map(x => x[0]), act: (UACT[o.k] || []).map(x => x[1]) })),
         tokens: (TOKT[k] || []).map(x => ({ k: x.k, n: x.n, on: x.on, lv: x.lv ? x.lv.length : 0, derived: !!x.get })), markers: (TMKT[k] || []).map(x => x.n),
       };
     }),
@@ -340,9 +340,18 @@ function LIB() {
       pend: (g0.pend || []).map(p => p.txt), log: g0.log.slice(0, 12),
     };
   };
-  /* changes a value for the test (a situation that would take many clicks): {w, order, ready, tok: {poison: 1}, gore, minus: ['stun']} */
-  T.put = (id, x) => {
+  /* changes a value for the test (a situation that would take many clicks): {w, order, ready, tok: {poison: 1}, gore, cp};
+     fresh = first back to the state at the start of the battle: all wounds, no tokens, no temporary effects, nothing used */
+  const set = (id, x) => {
     const [, o] = need(id);
+    if (x.fresh) {
+      ['ape', 'tok', 'optics', 'gf', 'mania', 'incv', 'incvA', 'ihU', 'mir', '_pois', 'csTP', 'obTP', 'pvTP', 'icdTP', 'ammoTP'].forEach(k => delete o[k]);
+      o.w = o.mw;
+      o.inc = false;
+      if (o.gore != null) o.gore = 1;
+      o.order = 'E';
+      G().pend = [];
+    }
     if (x.w != null) {
       o.w = x.w;
       o.inc = !x.w;
@@ -350,10 +359,10 @@ function LIB() {
     if (x.order) o.order = x.order === 'Engage' ? 'E' : 'C';
     if (x.ready != null) o.st = x.ready ? 'R' : 'X';
     if (x.tok) o.tok = Object.assign(o.tok || {}, x.tok);
-    if (x.gore != null) o.gore = x.gore;
+    if (x.gore != null && o.gore != null) o.gore = x.gore;
     if (x.cp) G().cp = x.cp;
-    render();
   };
+  T.put = (id, x) => void (set(id, x), render());
   T.cp = l => void ((G().cp = l), render());
   T.idOf = (s, tpl) => (G().ops[s].find(o => o.tpl === tpl || o.card === tpl || o.id === tpl) || {}).id;
   /* selection that belongs to a used ploy (doctrine, Chapter Tactic) */
@@ -362,10 +371,43 @@ function LIB() {
     render();
     press($$('#step [data-a=pch],#side [data-a=pch]').find(b => +b.dataset.s === s && b.dataset.n === ploy && b.dataset.v === v) || `selection ${v} of ${ploy}`);
   };
+  /* is there a button of the current step whose text starts like this? null = no, '' = yes, otherwise the reason why it is off */
+  T.can = text => {
+    const b = $$('#step button').find(e => e.offsetParent && e.dataset.a !== 'info' && e.textContent.trim().startsWith(text));
+    return b ? (b.disabled ? b.title || 'off' : '') : null;
+  };
   /* a button of the current step by its text */
-  T.tap = text => void press($$('#step button').find(b => vis(b) && b.textContent.trim().startsWith(text)) || 'button ' + text);
+  T.tap = text => void press($$('#step button').find(b => vis(b) && b.dataset.a !== 'info' && b.textContent.trim().startsWith(text)) || 'button ' + text);
   T.turn = s => void ((G().turn = s), render());
-  T.newTP = () => void 0;
+  /* APL −1 with the button on the card of an operative: 'stun', 'sgr' (Stun Grenade), 'nurg' (Nurglings) */
+  T.minus = (id, k) => {
+    const [s, o] = need(id),
+      e = document.createElement('button');
+    e.dataset.a = 'f:ape';
+    e.dataset.s = s;
+    e.dataset.id = o.id;
+    e.dataset.k = k;
+    document.getElementById('step').appendChild(e);
+    e.click();
+    render();
+  };
+  /* operatives offered as targets right now; a button of this kind for one operative */
+  T.targets = () => $$('#step [data-a="f:tg"]').map(b => b.dataset.id);
+  T.tapFor = (act, id) => void press(`#step [data-a="${act}"][data-id="${need(id)[1].id}"]`);
+  /* after a ploy was used: does the tracker ask for the operative (a button with the name of an operative that belongs to it)? */
+  T.asksTarget = name => $$('#step .box,#step .row,#step .acts').some(e => e.textContent.includes(name) && $$('button[data-id]', e).some(b => /^f:(tg|pend|pl)/.test(b.dataset.a)));
+  /* is there a button for this ploy in the current step? */
+  T.hasPloy = (s, name) => {
+    const x = S.cfg.p[s].ploys.find(y => y.n === name);
+    return !!x && $$('#step [data-a=ploy]').some(e => e.dataset.id === x.id && +e.dataset.s === s && !e.disabled);
+  };
+  /* is there anything to tap for this piece of faction equipment (use it, mark it as used)? */
+  T.usable = (s, name) => {
+    S.tab = 'ploy';
+    render();
+    const re = new RegExp(name.replace(/s$/, ''), 'i');
+    return $$('#side button,#step button,#side input').some(b => !b.disabled && !/^info$/.test(b.dataset.a || '') && re.test(b.textContent + ' ' + (b.title || '')));
+  };
   /* activation */
   T.activate = (id, order) => {
     const [s, o] = need(id);
@@ -417,6 +459,8 @@ function LIB() {
     press(`#step [data-a="f:tg"][data-id="${o.id}"]`);
     return T.state();
   };
+  /* is the tracker waiting for a D3? */
+  T.asks = () => $$('#step .d3b').map(e => e.querySelector('span').textContent.trim());
   T.d3 = v => {
     press($$('#step [data-a=d3]').find(b => +b.dataset.v === v && vis(b)) || 'D3 button ' + v);
     return T.state();
@@ -470,7 +514,7 @@ function LIB() {
     field('aop', a.id);
     field('dop', b.id);
     if (x.weapon) T.arm(0, x.weapon);
-    if (x.defWeapon) T.arm(1, x.defWeapon);
+    if (x.defWeapon && x.mode === 'fight') T.arm(1, x.defWeapon);
     if (x.c) T.cond(x.c);
     return T.weapons(0);
   };
@@ -542,8 +586,9 @@ function LIB() {
     render();
     return r;
   };
-  /* What the dice helper offers for a rule by name (a checkbox, a "Set ..." button) is switched on. Returns what was found. */
-  T.help = name => {
+  /* What the dice helper offers for a rule by name (a checkbox, a "Set ..." button) is switched on. side = 0 attacker, 1 defender:
+     only boxes of this side. Returns what was found. */
+  T.help = (name, side) => {
     const re = new RegExp(name, 'i'),
       done = [];
     for (let n = 0; n < 6; n++) {
@@ -555,7 +600,7 @@ function LIB() {
         box = $$('label', root)
           .filter(e => re.test(e.textContent))
           .map(e => e.querySelector('input[type=checkbox]'))
-          .find(e => e && !e.disabled && !e.checked && !done.includes(e.dataset.df));
+          .find(e => e && !e.disabled && !e.checked && !done.includes(e.dataset.df) && !(side != null && e.dataset.df.startsWith('opt.' + (1 - side) + '.')));
       const e = set || box;
       if (!e) break;
       done.push(set ? e.textContent + e.dataset.w : e.dataset.df);
@@ -585,6 +630,59 @@ function LIB() {
     queue = [];
     render();
     return r;
+  };
+  /* One complete attack in the game with given dice: select, roll, apply. In a fight every success strikes if x.r is left out.
+     x: {mode, att, def, weapon, defWeapon, a, d | b, c, resist, r}. Returns both operatives afterwards. */
+  T.hit = x => {
+    T.aim(x);
+    let res;
+    if (x.mode === 'fight') {
+      const d = D();
+      putDice(d, x);
+      if (x.resist) queue = Array(60).fill(x.resist);
+      res = playFight(d, x.r || [0], [+d.aW, +d.dW]);
+      queue = [];
+      render();
+      press('#p-dice [data-a=d-fapply]');
+    } else {
+      res = T.shotNow(x);
+      press('#p-dice [data-a=d-apply]');
+    }
+    return { res, att: T.op(x.att), def: T.op(x.def), step: G().step, act: G().act ? G().act.id : null, turn: G().turn };
+  };
+  /* One duel in the running game: both operatives get their values, the attacker is activated (acts = actions before), weapons and
+     conditions are selected, then the dice of bulk are compared and those of hit applied. x as in T.hit, plus put: [attacker, defender] */
+  T.duel = x => {
+    if (G().act) press('#step [data-a=endact]');
+    G().ops.forEach(l => l.forEach(o => set(o.id, { fresh: 1, ready: 1 }))); // nobody is missing because of an earlier duel
+    set(x.att, x.put[0]);
+    set(x.def, x.put[1]);
+    const tok = x.put[0].tok;
+    if (tok) need(x.att)[1].tok = {}; // tokens that act on activation are put on afterwards
+    T.activate(x.att, 'Engage');
+    if (tok) set(x.att, { tok });
+    (x.acts || []).forEach(a => T.act(a));
+    if (x.mode === 'shoot') set(x.def, { order: x.c.conceal ? 'Conceal' : 'Engage' });
+    const before = [T.op(x.att), T.op(x.def)],
+      cp = G().cp.slice(),
+      bulk = [];
+    let hit = null;
+    if (x.bulk.length) {
+      T.aim(x);
+      bulk.push(...(x.mode === 'fight' ? T.fightsNow(x.bulk) : T.shotsNow(x.bulk)));
+    }
+    if (x.hit) hit = T.hit(Object.assign({}, x, x.hit));
+    return { before, cp: [cp, G().cp.slice()], bulk, hit, pend: (G().pend || []).map(p => p.txt) };
+  };
+  /* everything that the tracker shows about the state of one operative: overview of its effects, tokens and marks on its card */
+  T.shown = id => {
+    const [s, o] = need(id),
+      c = infoContent('fx|' + s + '|' + o.id),
+      e = document.createElement('div');
+    e.innerHTML = c ? c.h : '';
+    /* what is on, not the buttons to switch something on */
+    $$('.fxa button:not(.on),.tkr button:not(.on)', e).forEach(b => b.remove());
+    return (e.textContent + ' ' + tokBar(s, o).replace(/<svg.*?<\/svg>/g, '')).replace(/\s+/g, ' ');
   };
   /* names of the re-roll rules offered for the dice of a group ('a' attacker, 'd' defence dice, 'b' defender in a fight) */
   T.rerolls = (grp, i) => {

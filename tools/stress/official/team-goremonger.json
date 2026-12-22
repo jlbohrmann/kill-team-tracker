@@ -3,6 +3,22 @@
  "source": "https://wahapedia.ru/kill-team3/kill-teams/goremonger/",
  "updated": "October 2026",
  "size": 8,
+ "pick": [
+  [1, ["Goremonger Blood Herald"]],
+  [7, ["Goremonger Aspirant", "Goremonger Bloodtaker", "Goremonger Impaler", "Goremonger Inciter", "Goremonger Skullclaimer", "Goremonger Stalker"]]
+ ],
+ "most": {"Goremonger Aspirant": 99},
+ "tokens": [
+  "Gore Tank token (full)",
+  "Bleeding token",
+  "Gory Totem marker",
+  "Gore Tank token (half)",
+  "Claim Skull token",
+  "Chaos Sigil token",
+  "Impending Apotheosis token",
+  "Bloody Cadaver marker",
+  "Wrist Chains token"
+ ],
  "arch": ["Recon", "Seek & Destroy"],
  "fac": [
   ["Runes of Khorne", ["limit"]],

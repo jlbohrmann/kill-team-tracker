@@ -3,6 +3,22 @@
  "source": "https://wahapedia.ru/kill-team3/kill-teams/plague-marines/",
  "updated": "October 2026",
  "size": 6,
+ "pick": [
+  [1, ["Plague Marine Champion"]],
+  [
+   5,
+   [
+    "Plague Marine Bombardier",
+    "Plague Marine Fighter",
+    "Plague Marine Heavy Gunner",
+    "Plague Marine Icon Bearer",
+    "Malignant Plaguecaster",
+    "Plague Marine Warrior"
+   ]
+  ]
+ ],
+ "most": {},
+ "tokens": [],
  "arch": ["Security", "Seek & Destroy"],
  "fac": [["Astartes", ["counteract", "limit"]], ["Poison", ["damage", "dice", "token", "weaponrule"]], ["Disgustingly Resilient", ["damage", "dice"]]],
  "ploys": [
