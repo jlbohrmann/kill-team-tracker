@@ -585,8 +585,9 @@ const K = (() => {
     cx.font = '600 12px Barlow,sans-serif';
     cx.textAlign = 'center';
     const w = cx.measureText(s).width + 8;
-    // a coloured label that is cut by the picture's edge moves inside (3D view on a phone)
-    if (bg && q[0] > -w && q[0] < W + w) q[0] = Math.max(w / 2 + 2, Math.min(W - w / 2 - 2, q[0]));
+    // a label that is cut by the picture's edge moves inside (3D view on a phone)
+    if (q[0] > -w && q[0] < W + w) q[0] = Math.max(w / 2 + 2, Math.min(W - w / 2 - 2, q[0]));
+    labs.push([q[0] - w / 2, q[1] - 9, w, 17]);
     cx.fillStyle = bg || 'rgba(18,20,17,.82)';
     cx.fillRect(q[0] - w / 2, q[1] - 9, w, 17);
     cx.fillStyle = c || '#ece6d6';
@@ -676,7 +677,8 @@ const K = (() => {
       my = BH() / 2;
     return cline() === 'x' ? (x1 < mx ? mx - x1 : x0 > mx ? x0 - mx : 0) : y1 < my ? my - y1 : y0 > my ? y0 - my : 0;
   }
-  function overlay() {
+  /* edge names and scale: drawn before all other labels, which then keep clear of them */
+  function edges() {
     const bw = BW(),
       bh = BH();
     if (dims) {
@@ -728,7 +730,11 @@ const K = (() => {
         if (el.r) vtag([bw + (dims ? 24 : 17) / o.sc, bh / 2, 0], el.r, o.a + Math.PI / 2, elFg(el, 'r'), elBg(el, 'r'));
       }
     }
-    const p = pieces.find(x => x.id === sel);
+  }
+  function overlay() {
+    const bw = BW(),
+      bh = BH(),
+      p = pieces.find(x => x.id === sel);
     if (p && dims) {
       const [x0, y0, x1, y1] = p.bb,
         hc = '#ff8f86';
@@ -982,6 +988,7 @@ const K = (() => {
     OMc = ortho ? OM() : null;
     cx.setTransform(dpr, 0, 0, dpr, 0, 0);
     cx.clearRect(0, 0, W, H);
+    labNew();
     const L = lay(),
       bw = BW(),
       bh = BH(),
@@ -1190,6 +1197,7 @@ const K = (() => {
     if (L.ov) ovTop(L.ov);
     dTags = [];
     mTags = [];
+    edges();
     if (lbl && !ED) {
       pieces.forEach(p =>
         (p.doors || []).forEach((d, i) => {
@@ -1198,15 +1206,16 @@ const K = (() => {
           cx.font = '600 11px Barlow,sans-serif';
           cx.textAlign = 'center';
           const w = cx.measureText(s).width + 8,
-            on = sel === 'door:' + p.id + ':' + i;
+            on = sel === 'door:' + p.id + ':' + i,
+            y = labY(q[0] - w / 2, q[1] - 8, w, 15);
           cx.fillStyle = on ? 'rgba(150,40,34,.95)' : 'rgba(70,58,46,.92)';
-          cx.fillRect(q[0] - w / 2, q[1] - 8, w, 15);
+          cx.fillRect(q[0] - w / 2, y, w, 15);
           cx.strokeStyle = '#d9b77a';
           cx.lineWidth = 1;
-          cx.strokeRect(q[0] - w / 2 + 0.5, q[1] - 7.5, w - 1, 14);
+          cx.strokeRect(q[0] - w / 2 + 0.5, y + 0.5, w - 1, 14);
           cx.fillStyle = '#f3e6c8';
-          cx.fillText(s, q[0], q[1] + 3);
-          dTags.push([q[0] - w / 2, q[1] - 8, w, 15, 'door:' + p.id + ':' + i]);
+          cx.fillText(s, q[0], y + 11);
+          dTags.push([q[0] - w / 2, y, w, 15, 'door:' + p.id + ':' + i]);
         }),
       );
     }
@@ -1220,7 +1229,8 @@ const K = (() => {
         cx.textAlign = 'center';
         const w = cx.measureText(s).width + 10,
           ms = mksGet(i),
-          on = sel === 'mk:' + i;
+          on = sel === 'mk:' + i,
+          y = labY(q[0] - w / 2, q[1] - 9, w, 17);
         cx.fillStyle =
           ms && ms.o != null
             ? ms.o
@@ -1229,10 +1239,10 @@ const K = (() => {
             : on
               ? 'rgba(150,40,34,.95)'
               : 'rgba(233,215,122,.95)';
-        cx.fillRect(q[0] - w / 2, q[1] - 9, w, 17);
+        cx.fillRect(q[0] - w / 2, y, w, 17);
         cx.fillStyle = (ms && ms.o != null) || on ? '#fff' : '#1a1c19';
-        cx.fillText(s, q[0], q[1] + 4);
-        mTags.push([q[0] - w / 2, q[1] - 9, w, 17, 'mk:' + i]);
+        cx.fillText(s, q[0], y + 13);
+        mTags.push([q[0] - w / 2, y, w, 17, 'mk:' + i]);
       });
     if (lbl) {
       cx.font = '600 13px Barlow,sans-serif';
@@ -1253,11 +1263,14 @@ const K = (() => {
           n = (big && room) || isSel ? (p.lb ? p.lb + ' · ' : '') + (DESC[p.type] || ['?'])[0].replace(/ B$/, '') : p.lb;
         }
         const q = proj([p.cx, p.cy, p.top + 0.6]);
-        const w = cx.measureText(n).width + 10;
+        let w = cx.measureText(n).width + 10;
+        /* no room for the name: the letter alone */
+        if (p.lb && n !== p.lb && !isSel && !labFree(q[0] - w / 2, q[1] - 15, w, 19)) w = cx.measureText((n = p.lb)).width + 10;
+        const y = labY(q[0] - w / 2, q[1] - 15, w, 19);
         cx.fillStyle = 'rgba(18,20,17,.78)';
-        cx.fillRect(q[0] - w / 2, q[1] - 15, w, 19);
+        cx.fillRect(q[0] - w / 2, y, w, 19);
         cx.fillStyle = isSel ? '#ff8f86' : '#ece6d6';
-        cx.fillText(n, q[0], q[1] - 1);
+        cx.fillText(n, q[0], y + 14);
       });
     }
     if (!ED)
@@ -1265,12 +1278,13 @@ const K = (() => {
         const q = proj([m.x, m.y, 0.3]);
         cx.font = '700 11.5px Barlow,sans-serif';
         cx.textAlign = 'center';
-        const w = cx.measureText(M.n).width + 10;
+        const w = cx.measureText(M.n).width + 10,
+          y = labY(q[0] - w / 2, q[1] - 26, w, 17);
         cx.fillStyle = m.s ? 'rgba(40,130,165,.95)' : 'rgba(190,56,46,.95)';
-        cx.fillRect(q[0] - w / 2, q[1] - 26, w, 17);
+        cx.fillRect(q[0] - w / 2, y, w, 17);
         cx.fillStyle = '#fff';
-        cx.fillText(M.n, q[0], q[1] - 13);
-        mTags.push([q[0] - w / 2, q[1] - 26, w, 17, 'tmk:' + m.s + '|' + m.k]);
+        cx.fillText(M.n, q[0], y + 13);
+        mTags.push([q[0] - w / 2, y, w, 17, 'tmk:' + m.s + '|' + m.k]);
       });
     overlay();
     if (L.empty) {

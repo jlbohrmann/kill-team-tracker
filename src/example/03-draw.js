@@ -19,6 +19,7 @@ function draw() {
   OMc = ortho ? MV.calc() : null;
   cx.setTransform(dpr, 0, 0, dpr, 0, 0);
   cx.clearRect(0, 0, W, H);
+  labNew();
   /* board, drop zones, centreline, grid */
   poly(
     [
@@ -239,15 +240,16 @@ function draw() {
     cx.font = '600 11px Barlow,sans-serif';
     cx.textAlign = 'center';
     const w = cx.measureText(s).width + 8,
-      on = sel && sel.k === 'door' && sel.id == i;
+      on = sel && sel.k === 'door' && sel.id == i,
+      y = labY(q[0] - w / 2, q[1] - 8, w, 15);
     cx.fillStyle = on ? 'rgba(150,40,34,.95)' : 'rgba(70,58,46,.92)';
-    cx.fillRect(q[0] - w / 2, q[1] - 8, w, 15);
+    cx.fillRect(q[0] - w / 2, y, w, 15);
     cx.strokeStyle = '#d9b77a';
     cx.lineWidth = 1;
-    cx.strokeRect(q[0] - w / 2 + 0.5, q[1] - 7.5, w - 1, 14);
+    cx.strokeRect(q[0] - w / 2 + 0.5, y + 0.5, w - 1, 14);
     cx.fillStyle = '#f3e6c8';
-    cx.fillText(s, q[0], q[1] + 3);
-    dtags.push([q[0] - w / 2, q[1] - 8, w, 15, i]);
+    cx.fillText(s, q[0], y + 11);
+    dtags.push([q[0] - w / 2, y, w, 15, i]);
   });
   (S.eq || []).forEach(e => {
     if (e.t === 'flies' && !e.gone)
