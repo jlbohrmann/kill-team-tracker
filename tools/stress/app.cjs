@@ -23,7 +23,7 @@ function hooked(file) {
 /* parts of the tracker that the library needs; a missing one is reported by name instead of failing somewhere */
 const NEEDS = [
   'S', 'g', 'render', 'defS', 'D', 'defD', 'evalAtk', 'defPlan', 'resolveShot', 'atkOf', 'accOf', 'effDmg', 'onDiceClick', 'onDiceField', 'renderDice', 'wpObj', 'tplOf', 'tdOf',
-  'TD', 'TEAM', 'MODES', 'PACKS', 'PACKLIST', 'MISSIONS', 'NMIS', 'NPOD', 'NPOC', 'NPOW', 'NWP', 'NTR', 'NALG', 'NSZ', 'NTAB', 'EQUIP', 'KZ', 'UACT', 'CTX', 'TOKT', 'TMKT', 'BASEACT', 'WR', 'PLOYX',
+  'TD', 'TEAM', 'MODES', 'PACKS', 'PACKLIST', 'MISSIONS', 'NMIS', 'NPOD', 'NPOC', 'NPOW', 'NWP', 'NTR', 'NALG', 'NSZ', 'NTAB', 'NFIX', 'XR', 'EQUIP', 'KZ', 'UACT', 'CTX', 'TOKT', 'TMKT', 'BASEACT', 'WR', 'PLOYX', 'OPX', 'UTX',
   'setupProblem', 'canAdvance', 'startGame', 'ploySync', 'undo', 'redo', 'infoContent', 'frApl', 'moveNow', 'isInj', 'total', 'opVP', 'grade', 'pve', 'nem', 'ktMigrate', 'fxOwn', 'fxPloys', 'fxAlways', 'nemProf', 'nemErr', 'ployWhy',
 ];
 
@@ -59,7 +59,9 @@ function LIB() {
       };
     }),
     otherTeams: Object.keys(TEAM).filter(k => !TD[k]),
-    npo: Object.keys(NPOD).map(k => ({ k, n: NPOD[k][1], apl: NPOD[k][2], mv: NPOD[k][3], sv: NPOD[k][4], w: NPOD[k][5], pts: NPOD[k][6], wp: NPOD[k][9].map(row), ab: (NPOD[k][11] || []).map(x => x[0]) })),
+    npo: Object.keys(NPOD).map(k => ({ k, n: NPOD[k][1], apl: NPOD[k][2], mv: NPOD[k][3], sv: NPOD[k][4], w: NPOD[k][5], pts: NPOD[k][6], wp: NPOD[k][9].map(row), ab: (NPOD[k][11] || []).map(x => x[0]) }))
+      .concat(Object.keys(NFIX).map(k => ({ k, n: NFIX[k].n, apl: NFIX[k].apl, mv: NFIX[k].mv, sv: NFIX[k].sv, w: NFIX[k].w, wp: NFIX[k].wp.map(row), ab: NFIX[k].ab.map(x => x[0]), fixed: true }))),
+    teamRules: Object.keys(XR),
     core: Object.keys(NPOC).map(k => ({ k, n: NPOC[k][0], apl: NPOC[k][1], mv: NPOC[k][2], sv: NPOC[k][3], w: NPOC[k][4], wp: ((NPOW[k] || {}).wp || []).map(row) })),
     nemWeapons: NWP.flatMap(w => (w[10] ? w[10].map(p => [w[1] + ' (' + p[0] + ')', w[2], ...p.slice(1, 6), w[8]]) : [[...w.slice(1, 8), w[8]]])),
     nemTraits: NTR.map(x => x[1]), allegiances: Object.keys(NALG).map(k => [k, NALG[k][1]]), nemSizes: NSZ, nemTable: NTAB,
@@ -67,6 +69,13 @@ function LIB() {
     packData: Object.fromEntries(PACKLIST.map(k => [k, { n: PACKS[k].n, kill: PACKS[k].kill, crit: (PACKS[k].crit || []).map(x => x[0]), tac: PACKS[k].tac ? Object.fromEntries(Object.entries(PACKS[k].tac).map(([a, l]) => [a, l.map(x => x[0])])) : null, prim: !!PACKS[k].prim, cards: !!PACKS[k].cards }])),
     equip: EQUIP.map(e => ({ k: e[0], n: e[1], uses: e[2] })), actions: BASEACT.map(x => x.slice(0, 3)), rules: WR.map(r => r[1]), tactics: Object.keys(CTX), killzones: Object.keys(KZ),
   });
+
+  /* every rule text that the tracker stores, as one long text; used to find out whether a rule is explained at all */
+  let corpus = '';
+  T.explained = names => {
+    if (!corpus) corpus = [TD, PLOYX, NPOD, NFIX, NTR, NALG, NMIS, EQUIP, WR, CTX, XR, OPX, UTX, PACKS, MISSIONS, KZ].map(x => JSON.stringify(x)).join('\n').toLowerCase().replace(/’/g, "'");
+    return names.map(n => corpus.includes(n.toLowerCase().replace(/’/g, "'")));
+  };
 
   /* ---------- dice rules in bulk, without a game ---------- */
   const pure = f => {
@@ -90,7 +99,7 @@ function LIB() {
   /* puts the given dice into the dice helper as if they had been rolled */
   function putDice(d, s) {
     const a = Math.min(atkOf('aw'), accOf(0).A);
-    d.res = { ru: {}, a: auto(a).concat(vals(s.a.slice(0, Math.max(0, atkOf('aw') - a)))), d: vals(s.d.slice(0, defPlanDice())), b: [], f: null, hot: null, dr: Array(30).fill(s.resist || 1) };
+    d.res = { ru: {}, a: auto(a).concat(vals(s.a.slice(0, Math.max(0, atkOf('aw') - a)))), d: vals((s.d || []).slice(0, defPlanDice())), b: [], f: null, hot: null, dr: Array(30).fill(s.resist || 1) };
     if (d.mode === 'fight') {
       const b = Math.min(atkOf('dw'), accOf(1).A);
       d.res.b = auto(b).concat(vals(s.b.slice(0, Math.max(0, atkOf('dw') - b))));
@@ -346,6 +355,15 @@ function LIB() {
     render();
   };
   T.cp = l => void ((G().cp = l), render());
+  T.idOf = (s, tpl) => (G().ops[s].find(o => o.tpl === tpl || o.card === tpl || o.id === tpl) || {}).id;
+  /* selection that belongs to a used ploy (doctrine, Chapter Tactic) */
+  T.choose = (s, ploy, v) => {
+    S.tab = 'ploy';
+    render();
+    press($$('#step [data-a=pch],#side [data-a=pch]').find(b => +b.dataset.s === s && b.dataset.n === ploy && b.dataset.v === v) || `selection ${v} of ${ploy}`);
+  };
+  /* a button of the current step by its text */
+  T.tap = text => void press($$('#step button').find(b => vis(b) && b.textContent.trim().startsWith(text)) || 'button ' + text);
   T.turn = s => void ((G().turn = s), render());
   T.newTP = () => void 0;
   /* activation */
@@ -403,6 +421,16 @@ function LIB() {
     press($$('#step [data-a=d3]').find(b => +b.dataset.v === v && vis(b)) || 'D3 button ' + v);
     return T.state();
   };
+  /* A whole situation in one go: game: setup, opt: ploys, ops: [operative of player 1, of player 2], put: [values, values],
+     active: 0 or 1, acts: actions of the active operative before. Returns the ids. */
+  T.scene = x => {
+    T.start(x.game, 'fire', x.opt);
+    const ids = x.ops.map((k, s) => T.idOf(s, k));
+    x.put.forEach((p, s) => T.put(ids[s], p));
+    T.activate(ids[x.active], 'Engage');
+    (x.acts || []).forEach(a => T.act(a));
+    return ids;
+  };
   /* ploys: reason why not, or '' after it was used */
   T.ploy = (s, name) => {
     const x = name === 'Command Re-roll' ? { id: 'cr', n: name, c: 1, t: 'F' } : S.cfg.p[s].ploys.find(y => y.n === name);
@@ -421,6 +449,7 @@ function LIB() {
   const field = (name, v) => {
     const e = document.querySelector(`#p-dice [data-df="${name}"]`);
     if (!e) return false;
+    if (e.type === 'checkbox' ? e.checked === !!v : String(e.value) === String(v)) return true;
     if (e.disabled) throw Error('field is fixed: ' + name);
     if (e.type === 'checkbox') e.checked = !!v;
     else e.value = v;
@@ -488,6 +517,55 @@ function LIB() {
     render();
     return showShot(D());
   };
+  /* many shots with the selected operatives and conditions; the page is drawn only once */
+  T.shotsNow = l => {
+    const r = l.map(s => {
+      putDice(D(), s);
+      return showShot(D());
+    });
+    D().res = null;
+    render();
+    return r;
+  };
+  T.fightsNow = l => {
+    const r = l.map(s => {
+      const keep = JSON.stringify(D()),
+        d = D();
+      putDice(d, s);
+      if (s.resist) queue = Array(60).fill(s.resist);
+      const x = playFight(d, s.r, [+d.aW, +d.dW]);
+      queue = [];
+      S.dice = JSON.parse(keep);
+      if (S.hist.length > 50) S.hist = S.hist.slice(-20);
+      return x;
+    });
+    render();
+    return r;
+  };
+  /* What the dice helper offers for a rule by name (a checkbox, a "Set ..." button) is switched on. Returns what was found. */
+  T.help = name => {
+    const re = new RegExp(name, 'i'),
+      done = [];
+    for (let n = 0; n < 6; n++) {
+      const root = document.getElementById('p-dice'),
+        set = $$('li', root)
+          .filter(e => re.test(e.textContent))
+          .flatMap(e => $$('button[data-a=d-srule]', e))
+          .find(b => vis(b) && !done.includes(b.textContent + b.dataset.w)),
+        box = $$('label', root)
+          .filter(e => re.test(e.textContent))
+          .map(e => e.querySelector('input[type=checkbox]'))
+          .find(e => e && !e.disabled && !e.checked && !done.includes(e.dataset.df));
+      const e = set || box;
+      if (!e) break;
+      done.push(set ? e.textContent + e.dataset.w : e.dataset.df);
+      e.click();
+    }
+    return done;
+  };
+  T.clear = () => void ((D().res = null), render());
+  /* does the dice helper mention the rule at all? */
+  T.says = name => new RegExp(name, 'i').test(T.text('#p-dice'));
   T.rollNow = () => {
     press('#p-dice [data-a=d-roll]');
     const r = D().res;
@@ -510,7 +588,7 @@ function LIB() {
   };
   /* names of the re-roll rules offered for the dice of a group ('a' attacker, 'd' defence dice, 'b' defender in a fight) */
   T.rerolls = (grp, i) => {
-    const b = document.querySelector(`#p-dice [data-a=d-die][data-g=${grp}][data-i="${i || 0}"]`);
+    const b = i === undefined ? $$(`#p-dice [data-a=d-die][data-g=${grp}]`).find(e => !e.disabled) : document.querySelector(`#p-dice [data-a=d-die][data-g=${grp}][data-i="${i}"]`);
     if (!b || b.disabled) return [];
     b.click();
     const inf = document.getElementById('info'),

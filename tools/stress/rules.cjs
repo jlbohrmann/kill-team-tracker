@@ -53,8 +53,10 @@ function weapon(row) {
   String(row[6] || '').split(',').map(t => t.trim()).filter(Boolean).forEach(t => {
     const k = WEAPON_RULES.find(([re]) => re.test(t));
     if (k) Object.assign(r, k[1](k[0].exec(t)));
-    else if (TEAM_WEAPON_RULES[t]) x.push(t);
-    else unknown.push(t);
+    else {
+      const n = Object.keys(TEAM_WEAPON_RULES).find(y => y.toLowerCase() === t.toLowerCase());
+      n ? x.push(n) : unknown.push(t);
+    }
   });
   return { n: row[0], ty: row[1], atk: row[2], hit: row[3], nd: row[4], cd: row[5], r, x, unknown };
 }
@@ -62,6 +64,7 @@ function weapon(row) {
 /* ---------- modifiers: what a status, ability, ploy or piece of equipment does to the dice ----------
    dice of the operative that has it:
      rules {rule: value}   its weapon gains weapon rules          hit +1 / -1      Hit stat worse / better
+     x ['Poison']          its weapon gains team weapon rules     minusThree       Curse of Rot: results of 3 of the opponent are discarded, 1 damage each
      atk +1                more attack dice                       noInjury         ignores the changes from being injured
      asInjured             Hit 1 worse, not cumulative with being injured (Contagion)
      noObscured            its target cannot be obscured          dmg +1           both Dmg stats
@@ -70,8 +73,10 @@ function weapon(row) {
      blockFirst            may resolve one success before the normal order, to block
      lastStrike            may strike with one unresolved success when incapacitated
      oneMore               two or more fails: discard one, another one is a normal success
+     onlySix               results below 6 are never critical successes (Tilting Shields, for the opponent's dice)
    when it is attacked:
      save -1               Save stat better                       crit5            saves of 5+ are critical
+     saveCrit              one rolled normal save becomes critical (Transhuman Physiology)
      dice +1               more defence dice                      autoSave         one defence dice is a normal success without rolling
      noPiercing            ignores Piercing                       piercing -1      x of Piercing 1 lower
      noSaturate            keeps its cover save against Saturate  cover 'one'      Stealthy: one more cover save or one as critical
@@ -83,8 +88,7 @@ function weapon(row) {
      ignoreNormal          ignores one Normal Dmg attack dice     ignoreAny        ignores one attack dice
      halfFirst             the first strike against it is halved (rounded up, minimum 2)
      noAssist              enemy operatives cannot assist against it
-     lessCrit              one retained critical success of the attacker becomes normal
-     minusThree            results of 3 of the opponent are discarded and inflict 1 damage each (Curse of Rot) */
+     lessCrit              one retained critical success of the attacker becomes normal */
 const has = (side, k) => (side.mods || []).some(m => m[k] !== undefined && m[k] !== 0);
 const total = (side, k) => (side.mods || []).reduce((n, m) => n + (m[k] || 0), 0);
 const pick = (side, k) => ((side.mods || []).find(m => m[k] !== undefined) || {})[k];
@@ -116,9 +120,12 @@ function attackDice(side, o, dice, q) {
     rolled = dice.slice(0, atk - auto);
   const crit = v => v === 6 || (v !== 1 && v >= hit && r.lethal && v >= r.lethal),
     success = v => v !== 1 && (v === 6 || v >= hit);
-  let C = rolled.filter(crit).length,
-    N = rolled.filter(v => success(v) && !crit(v)).length,
-    F = rolled.length - C - N,
+  const six = has(side, 'onlySix'),
+    lost = side.lost || (() => false); // results that count for nothing (Curse of Rot)
+  if (six) ['lethal', 'rending', 'severe'].forEach(k => delete r[k]);
+  let C = rolled.filter(v => crit(v) && !lost(v)).length,
+    N = rolled.filter(v => success(v) && !crit(v) && !lost(v)).length,
+    F = rolled.length - C - N - rolled.filter(lost).length,
     A = auto; // normal successes retained without rolling
   const natural = { C, N: N + A, F };
   if (has(side, 'oneMore') && F >= 2) {
@@ -180,7 +187,8 @@ function shoot(s, q) {
     A.N++;
   }
   /* defence dice */
-  let pierce = (r.piercing || 0) + (A.natural.C || A.C ? (A.dev || A.C ? r.piercingCrits || 0 : 0) : 0);
+  const crits = A.C + (has(def, 'lessCrit') && A.natural.C ? 1 : 0); // critical successes retained at first
+  let pierce = (r.piercing || 0) + (crits ? r.piercingCrits || 0 : 0);
   pierce = has(def, 'noPiercing') ? 0 : Math.max(0, pierce + total(def, 'piercing'));
   const dice = Math.max(0, 3 + total(def, 'dice') - pierce),
     cov = coverOf(def, c, r, dice);
@@ -188,10 +196,15 @@ function shoot(s, q) {
   const rollN = dice - cov.n - cov.k - own,
     rolled = s.dice.d.slice(0, rollN),
     save = Math.max(2, def.save + total(def, 'save'));
-  const sc = v => v === 6 || (has(def, 'crit5') && v === 5),
-    sn = v => v !== 1 && !sc(v) && v >= save;
+  const rot = has(att, 'minusThree') ? v => v === 3 : () => false, // Curse of Rot: 3s are discarded, 1 damage each
+    sc = v => !rot(v) && (v === 6 || (has(def, 'crit5') && v === 5)),
+    sn = v => !rot(v) && v !== 1 && !sc(v) && v >= save;
   let CS = rolled.filter(sc).length + cov.k,
     NS = rolled.filter(sn).length + cov.n + own;
+  if (has(def, 'saveCrit') && rolled.some(sn)) {
+    NS--;
+    CS++;
+  }
   if (has(def, 'oneMore') && rolled.length - rolled.filter(v => sc(v) || sn(v)).length >= 2) NS++;
   /* damage of one attack dice against this target */
   const D = damageOf(att, def);
@@ -212,8 +225,9 @@ function shoot(s, q) {
   }
   const less = resistance(def, s.dice.resist, q);
   let dmg = hits.reduce((n, h) => n + less(h[1]), 0) + (q.resistDev && r.devastating ? A.C * less(r.devastating) : A.dev);
+  dmg += rolled.filter(rot).length;
   if (has(def, 'cap')) dmg = Math.min(dmg, pick(def, 'cap'));
-  const x = att.w.x;
+  const x = att.w.x.concat(...(att.mods || []).map(m => m.x || []));
   return {
     valid: cov.valid, hit: A.hit, atk: A.atk, auto: A.auto, C: A.C, N: A.N, dev: A.dev,
     dice, coverN: cov.n, coverC: cov.k, roll: rollN, CS, NS, remC: best.remC, remN: best.remN, dmg,
@@ -242,16 +256,19 @@ function resistance(def, v) {
 /* ---------- a fight, step by step ---------- */
 function fightStart(s, q) {
   q = q || {};
+  const rot = i => has(i ? s.att : s.def, 'minusThree');
   const side = i => {
     const me = i ? s.def : s.att,
-      foe = i ? s.att : s.def;
-    return attackDice(me, { assist: has(foe, 'noAssist') ? 0 : me.assist || 0 }, i ? s.dice.b : s.dice.a, q);
+      foe = i ? s.att : s.def,
+      o = { assist: has(foe, 'noAssist') ? 0 : me.assist || 0 };
+    return attackDice(rot(i) ? Object.assign({}, me, { lost: v => v === 3 }) : me, o, i ? s.dice.b : s.dice.a, q);
   };
-  const A = [side(0), side(1)];
+  const A = [side(0), side(1)],
+    threes = i => (rot(i) ? (i ? s.dice.b : s.dice.a).slice(0, A[i].atk - A[i].auto).filter(v => v === 3).length : 0);
   const f = {
     s, q, A,
     tok: A.map(x => ({ c: x.C, n: x.N })),
-    left: [s.att.wounds - A[1].dev, s.def.wounds - A[0].dev],
+    left: [s.att.wounds - A[1].dev - threes(0), s.def.wounds - A[0].dev - threes(1)],
     turn: 0, first: [true, true], shock: [true, true], ignored: [false, false], inflicted: [false, false], crit: [false, false], bs: false, done: false, start: true,
   };
   if (!open(f, 0)) f.turn = 1;

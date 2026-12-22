@@ -19,19 +19,21 @@ const DIR = path.join(__dirname, 'stress'),
   has = n => process.argv.includes('--' + n),
   arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i < 0 ? d : process.argv[i + 1]; };
 const O = { file: path.resolve(arg('file', path.join(__dirname, '..', 'source', 'artifact.html'))), quick: has('quick'), long: has('long'), seed: +arg('seed', 1), report: arg('report') && path.resolve(arg('report')) };
-const PARTS = fs.readdirSync(path.join(DIR, 'parts')).filter(f => f.endsWith('.cjs')).map(f => require(path.join(DIR, 'parts', f))).sort((a, b) => (a.order || 5) - (b.order || 5));
+const PARTS = fs.readdirSync(path.join(DIR, 'parts')).filter(f => f.endsWith('.cjs')).flatMap(f => { const m = require(path.join(DIR, 'parts', f)); return m.parts || [m]; }).sort((a, b) => (a.order || 5) - (b.order || 5));
 
 if (process.argv[2] === '--worker') require('./stress/worker.cjs').work(PARTS.find(p => p.name === process.argv[3]), JSON.parse(process.argv[4]));
 else main().catch(e => { console.log('FAILED ' + e.stack); process.exit(1); });
 
 /* every part runs in its own process with its own browser */
-const runPart = (p, o) => new Promise(done => {
+function runPart(p, o) {
+  return new Promise(done => {
   const t0 = Date.now(),
     c = fork(__filename, ['--worker', p.name, JSON.stringify(o)], { stdio: ['ignore', 'inherit', 'inherit', 'ipc'] });
   let r = null;
   c.on('message', m => (r = m));
   c.on('exit', code => done(Object.assign(r || { name: p.name, checks: 0, seen: 0, finds: {}, log: [], crash: 'stopped with code ' + code }, { sec: (Date.now() - t0) / 1000 })));
-});
+  });
+}
 async function runAll(parts, o) {
   const todo = parts.slice(),
     out = [];
@@ -41,9 +43,9 @@ async function runAll(parts, o) {
   return parts.map(p => out.find(r => r.name === p.name));
 }
 async function main() {
-  if (has('list')) return PARTS.forEach(p => console.log(p.name.padEnd(12) + p.what));
+  if (has('list')) return PARTS.forEach(p => console.log(p.name.padEnd(28) + p.what));
   const only = arg('only', '') && arg('only', '').split(','),
-    parts = PARTS.filter(p => !only || only.includes(p.name));
+    parts = PARTS.filter(p => !only || only.some(x => p.name === x || p.name.startsWith(x + ' ')));
   if (!parts.length) throw Error('no such part; --list shows them');
   const known = JSON.parse(fs.readFileSync(path.join(DIR, 'known.json'), 'utf8')),
     res = await runAll(parts, O),
@@ -59,7 +61,7 @@ async function main() {
     old = Object.values(finds).filter(f => known[f.id]),
     fixed = Object.keys(known).filter(id => !finds[id] && known[id].part && parts.some(p => p.name === known[id].part) && !O.quick);
   if (!has('silent')) {
-    res.forEach(r => console.log(`${r.crash ? 'BROKEN ' : ''}${r.name.padEnd(10)} ${String(r.checks).padStart(7)} checks, ${String(r.seen).padStart(4)} different things, ${Object.keys(r.finds).length} findings, ${r.sec.toFixed(0)} s${r.crash ? ': ' + r.crash : ''}`));
+    res.forEach(r => console.log(`${r.crash ? 'BROKEN ' : ''}${r.name.padEnd(24)} ${String(r.checks).padStart(7)} checks, ${String(r.seen).padStart(4)} different things, ${Object.keys(r.finds).length} findings, ${r.sec.toFixed(0)} s${r.crash ? ': ' + r.crash : ''}`));
     old.forEach(f => console.log(`known (${known[f.id].sev}) ${f.id}: ${known[f.id].title}`));
   }
   if (O.report) require('./stress/report.cjs').write(O.report, { res, finds, known, fixed, file: O.file });
