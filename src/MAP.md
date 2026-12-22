@@ -59,7 +59,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | example/06-commands.js | 314 | Commands used by the steps: mv, shot, dmg, vp, cp, ply, st ... |
 | example/10-setup.js | 306 | Steps: setup |
 | example/11-tp1.js | 311 | Steps: Turning Point 1 |
-| example/12-tp2.js | 433 | Steps: Turning Point 2 |
+| example/12-tp2.js | 420 | Steps: Turning Point 2 |
 | example/13-tp3.js | 399 | Steps: Turning Point 3 |
 | example/14-tp4.js | 268 | Steps: Turning Point 4 and result |
 | example/30-coop.js | 726 | Example 2, Core Book Joint Ops (co-op/solo against NPOs): mission Breach, Angels of Death vs NPOs |

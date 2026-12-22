@@ -11,6 +11,7 @@ Never read or edit `index.html`, `source/`, `download/`, `versions/` (generated,
 3. `python3 tools/build.py && node tools/test.cjs && node tools/test-flow.cjs` (about 40 s: random clicks in all modes, all example steps, movement rules; then the scripted game flow: undo, gambits, action limits, re-rolls, D3).
    Map view (zoom, move, turn, recenter; `src/shared/map-view.js`): `node tools/test-map.cjs`.
    For a pure clean-up, `node tools/test.cjs --compare versions/vN/artifact.html` proves nothing changed.
+   Lines of sight on a Volkus map: `node tools/los.cjs ao25-volkus-1 2,11.5 20.6,14.8` (x,y[,height] of both models); after changing a terrain piece: `node tools/los.cjs --check`.
 4. Collect several changes, then release once.
 
 ## Release

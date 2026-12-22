@@ -50,9 +50,9 @@ const TYB = ['Brawler', 'Engage if it will Fight or Charge in this activation, o
 const TYM = ['Marksman', 'Engage if it will Shoot in this activation, otherwise Conceal. 1. Fall Back, ideally to a spot with an unobscured valid target. 2. Shoot. 3. Reposition, ideally to such a spot, otherwise to a spot that helps the NPOs win the mission. 4. Dash, as for Reposition.'];
 const TGX = { r: 0.55, m: 't1', hd: 'bone' };
 DC.tg = { n: 'Termagant', apl: 2, mv: 6, sv: 5, w: 7, base: '28 mm', beh: TYM, wp: [WP('Fleshborer', 4, 4, '3/4'), WP('Claws & teeth', 3, 4, '2/3')], ab: [['Points 1', 'Costs 1 point of the NPO budget.']], op: TGX };
-DC.hg = { n: 'Hormagaunt', apl: 2, mv: 6, sv: 5, w: 7, base: '28 mm', beh: TYB, wp: [WP('Scything talons', 4, 3, '3/4')], ab: [['Points 1', 'Costs 1 point of the NPO budget.']], op: TGX };
+DC.hm = { n: 'Hormagaunt', apl: 2, mv: 6, sv: 5, w: 7, base: '28 mm', beh: TYB, wp: [WP('Scything talons', 4, 3, '3/4')], ab: [['Points 1', 'Costs 1 point of the NPO budget.']], op: TGX };
 ['t1', 't2', 't3', 'r2', 'r3', 'r6', 'r8'].forEach(k => (DC[k] = DC.tg));
-['h1', 'h2', 'r1', 'r4', 'r5', 'r7', 'r9'].forEach(k => (DC[k] = DC.hg));
+['h1', 'h2', 'r1', 'r4', 'r5', 'r7', 'r9'].forEach(k => (DC[k] = DC.hm));
 EXW.push(
   [
     'Wrath of Vengeance',
@@ -125,7 +125,7 @@ scenario('njo', {
     ['sgt2', 0, 'SGT', 9.2, 2.2],
     ['grn', 0, 'GRN', 14.3, 2.2],
     ['sk', 1, 'SK', 12.0, 20.23],
-    ['t1', 1, 'T1', 23.5, 14.5],
+    ['t1', 1, 'T1', 24.2, 14.1],
     ['t2', 1, 'T2', 7.6, 12.4],
     ['t3', 1, 'T3', 16.1, 12.2],
     ['h1', 1, 'H1', 10.5, 12.2],
@@ -522,14 +522,14 @@ st({
   fn: () => {
     card(1, 'NPO');
     act('t1', 'E');
-    mv('t1', [[23.0, 13.9], [20.7, 13.9]], { max: 6 });
+    mv('t1', [[20.7, 14.2]], { max: 6 });
     shot('t1', 'grn', 'Fleshborer');
     ex('t1');
   },
   b: () =>
     NCARD(1, 'activate one ready NPO that is not the NEMESIS.') +
     P(
-      `The ${NJ('t1')} under ruin C has no target. <b>Reposition</b> west out of the ruin to where it sees the wounded Grenadier past the end of wall F, then <b>Shoot</b> (<b>Engage</b>).`,
+      `The ${NJ('t1')} under ruin C has no target. <b>Reposition</b> 3.5" (4") west out of the ruin to where it sees the wounded Grenadier past the end of wall F, then <b>Shoot</b> (<b>Engage</b>).`,
     ) +
     DI(
       [
@@ -787,7 +787,7 @@ st({
     mv('r5', [[20.4, 16.5]], { max: 6 });
     ex('r5');
     act('r2', 'C');
-    mv('r2', [[25.6, 19.3], [25.2, 17.0]], { max: 6 });
+    mv('r2', [[25.65, 19.3], [25.35, 17.0]], { max: 6 });
     ex('r2');
     act('r6', 'C');
     mv('r6', [[26.6, 17.2]], { max: 6 });

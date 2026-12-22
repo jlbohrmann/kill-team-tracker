@@ -131,7 +131,7 @@ scenario('pve', {
     ['grn', 0, 'GRN', 4.6, 20.4],
     ['hb', 1, 'HB', 24.9, 8.3],
     ['wm1', 1, 'WM1', 24.7, 12.6],
-    ['wm2', 1, 'WM2', 24.7, 5.0],
+    ['wm2', 1, 'WM2', 24.7, 7.1],
     ['tm', 1, 'TM', 24.7, 15.4],
     ['tb', 1, 'TB', 24.7, 17.8],
   ],
@@ -674,7 +674,7 @@ st({
   },
   b: () =>
     P(
-      `The ${NP('wm2')}: no target from where it stands, so <b>Reposition</b> 5.9" north along ruin E to a covered spot with a valid target, then <b>Shoot</b> (<b>Engage</b>). All marines in view are obscured by the rubble H; none is in cover; there are no markers; so it shoots the closest: the Sergeant.`,
+      `The ${NP('wm2')}: no target from where it stands, so <b>Reposition</b> 3.8" (4") north along ruin E to a covered spot with a valid target, then <b>Shoot</b> (<b>Engage</b>). All marines in view are obscured by the rubble H; none is in cover; there are no markers; so it shoots the closest: the Sergeant.`,
     ) +
     DI(
       [
