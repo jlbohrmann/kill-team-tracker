@@ -55,6 +55,7 @@ const MAT = {
   slab: [168, 160, 140],
   rub: [110, 104, 90],
   lrub: [124, 118, 98],
+  chip: [158, 151, 134],
   metal: [104, 110, 118],
   rust: [132, 78, 52],
   fire: [150, 110, 70],
@@ -216,7 +217,7 @@ function boxFaces(b, pick, hi) {
       vpFaces(b, C0.e, (f, d) => {
         const P = f.p.map(proj);
         if (P.some(p => p[2] <= 0.1)) return;
-        faces.push({ P, H: f.h && f.h.length ? f.h.map(h => h.map(proj)) : null, d, col: shade(f.m, f.n, hi), pick, ns: f.top, ob: CUROB });
+        faces.push({ P, H: f.h && f.h.length ? f.h.map(h => h.map(proj)) : null, d, col: shade(f.m, f.s || f.n, hi), D: f.D, pick, ns: f.top || f.q, ob: CUROB });
       });
     return;
   }

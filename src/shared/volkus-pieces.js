@@ -33,13 +33,17 @@ const VPC = (() => {
   };
   /* square buttress: outline at the ground and at the top */
   const post = (b, t, z, cut) => solid(box4(...b), box4(...t), 0, z, 'dark', cut);
-  /* eight-sided pillar with a stub of rebar on top */
+  const ngon = (x, y, r, n) => Array.from({ length: n }, (_, k) => [x + Math.cos(((2 * k + 1) * Math.PI) / n) * r, y + Math.sin(((2 * k + 1) * Math.PI) / n) * r]);
+  const oct4 = (x, y) => ngon(x, y, 0.055, 4);
+  const rebar = [[-0.15, -0.1, -0.05, -0.02, 0.24], [0, 0.12, 0.02, 0.05, 0.18], [0.15, -0.07, 0.04, -0.03, 0.27]];
+  /* eight-sided pillar with three stubs of rebar on top */
   const oct = (x, y, r) => [-3, -1, 1, 3, 5, 7, 9, 11].map(k => [x + Math.cos((k * Math.PI) / 8) * r, y + Math.sin((k * Math.PI) / 8) * r]);
-  const octo = (x, y, z, cut) => [...solid(oct(x, y, 0.32), oct(x, y, 0.3), 0, z, 'dark', cut), ...solid(oct(x, y, 0.1), oct(x, y, 0.08), z, z + 0.22, 'rust')];
+  const octo = (x, y, z, cut) => [...solid(oct(x, y, 0.32), oct(x, y, 0.3), 0, z, 'dark', cut), ...rebar.flatMap(([a, b, u, v, h]) => solid(oct4(x + a, y + b), oct4(x + a + u, y + b + v), z, z + h, 'rust'))];
   const slab = (z, P) => ({ k: 'p', b: P, t: P, z: [z - 0.1, z], m: 'slab', fl: 1 });
   /* rubble: ground outline, shrunk towards c at the top */
   const shr = (P, c, sx, sy) => P.map(([x, y]) => [c[0] + (x - c[0]) * sx, c[1] + (y - c[1]) * sy]);
-  const heap = (P, c, sx, sy, z0, z1, m) => solid(P, shr(P, c, sx, sy), z0, z1, m);
+  let seed = 0;
+  const heap = (P, c, sx, sy, z0, z1, m, plates) => solid(P, shr(P, c, sx, sy), z0, z1, m).map(p => Object.assign(p, { rock: ++seed, plates }));
   const P = {};
   /* A: stronghold, 8 x 6: ground floor, one upper floor, door in the left wall, three tanks in the back wall */
   const tank = (x, z) => [...solid(oct(x, 5.42, 0.63), oct(x, 5.42, 0.63), 0, Math.min(z, 1.65), 'rust'), ...(z > 1.65 ? solid(oct(x, 5.42, 0.6), oct(x, 5.42, 0.3), 1.65, z, 'rust') : [])];
@@ -250,10 +254,10 @@ const VPC = (() => {
   P.I = {
     sz: [3.5, 2],
     parts: [
-      ...heap(Ip, [1.72, 0.97], 0.86, 0.78, 0, 0.45, 'lrub'),
-      ...heap(shr(Ip, [1.8, 0.97], 0.84, 0.76), [1.8, 0.97], 0.68, 0.84, 0.45, 0.7, 'lrub'),
-      ...solid(oct(1.68, 0.95, 0.68), oct(1.68, 0.95, 0.5), 0.7, 0.93, 'metal'),
-      ...solid(oct(1.65, 0.95, 0.46), oct(1.65, 0.95, 0.22), 0.93, 1.08, 'metal'),
+      ...heap(Ip, [1.72, 0.97], 0.86, 0.78, 0, 0.45, 'lrub', [[2.3, 0.2, 0.24, 'metal'], [2.9, 0.4, 0.2, 'metal'], [0.6, 0.45, 0.22, 'chip'], [1.45, 0.2, 0.15, 'metal'], [0.9, 1.6, 0.26, 'chip'], [2.45, 1.7, 0.2, 'metal'], [1.7, 1.85, 0.14, 'chip']]),
+      ...heap(shr(Ip, [1.8, 0.97], 0.84, 0.76), [1.8, 0.97], 0.68, 0.84, 0.45, 0.7, 'lrub', [[2.75, 0.55, 0.17, 'metal'], [0.75, 0.6, 0.16, 'chip'], [2.6, 1.4, 0.15, 'rust']]),
+      ...solid(ngon(1.68, 0.95, 0.66, 16), ngon(1.68, 0.95, 0.5, 16), 0.7, 0.93, 'metal'),
+      ...solid(ngon(1.65, 0.95, 0.46, 16), ngon(1.65, 0.95, 0.22, 16), 0.93, 1.08, 'metal'),
     ],
   };
   /* J: light rubble, tilted plate up to 1.6" high with holes in it */
@@ -307,7 +311,7 @@ function vpAt(q, x, y) {
 }
 /* All parts of a placed piece in board coordinates, for drawing, movement and lines of sight. q = {id, x, y (centre), r}, dz = height it stands on.
    Each part: C = corners of its rectangle on the map, z0, z1, m; R = ground rectangles [x0, y0, x1, y1, material] (a door is its own rectangle, 'gate');
-   T = outline seen from above; f = faces {p: points, h: holes, n: direction, m: material, o: 0 = edge, 1 = bar, 2 = front (drawn last)}; zs for the drawing order */
+   T = outline seen from above; f = faces {p: points, h: holes, n: direction, m: material, o: 0 = edge, 1 = bar, 2 = front (drawn last), D: painted detail, K: stones lying on it, q: no outline, s: direction for the light}; zs for the drawing order */
 function vpSolids(q, dz = 0) {
   const area = P => P.reduce((a, p, i) => a + p[0] * P[(i + 1) % P.length][1] - P[(i + 1) % P.length][0] * p[1], 0);
   const turn = (P, s) => (area(P) * s < 0 ? P.slice().reverse() : P);
@@ -326,8 +330,12 @@ function vpSolids(q, dz = 0) {
     const l = Math.hypot(...n) || 1;
     return n.map(v => v / l);
   };
-  return VPC[q.id].parts.map(p => {
+  /* surface detail (volkus-detail.js); worked out once per piece */
+  const paint = (D, to) => (D && D.length ? D.map(d => ({ t: d.t, w: d.w, c: d.c, s: d.s.map(s => s.map(to)) })) : null);
+  return VPC[q.id].parts.map((p, pi) => {
     const f = [];
+    if (!p.D) p.D = {};
+    const once = (k, g) => (k in p.D ? p.D[k] : (p.D[k] = g()));
     if (p.k === 'w') {
       const X = p.ax === 'x',
         [a0, a1] = p.a,
@@ -353,9 +361,9 @@ function vpSolids(q, dz = 0) {
       );
       [[a0, -1], [a1, 1]].forEach(([a, s]) => {
         const n = nr(0, s, 0);
-        f.push({ p: O.map(e => at(e[0], a, e[1])), h: H.map(h => h.map(e => at(e[0], a, e[1]))), n, m: p.m, o: 2 });
+        f.push({ p: O.map(e => at(e[0], a, e[1])), h: H.map(h => h.map(e => at(e[0], a, e[1]))), n, m: p.m, o: 2, D: paint(once(s, () => vpWallPaint(q.id, pi, p, s)), e => at(e[0], a, e[1])) });
         p.b.forEach(([v0, w0, v1, w1]) => f.push({ p: [[v0, w0], [v1, w0], [v1, w1], [v0, w1]].map(e => at(e[0], am + s * 0.03, e[1])), n, m: 'metal', o: 1 }));
-        if (p.gate) f.push({ p: [[0, 1], [2, 1], [2, 3], [0, 3]].map(([i, j]) => at(p.gate[i], a, p.gate[j])), n, m: 'gate', o: 3 });
+        if (p.gate) f.push({ p: [[0, 1], [2, 1], [2, 3], [0, 3]].map(([i, j]) => at(p.gate[i], a, p.gate[j])), n, m: 'gate', o: 3, D: paint(once('g' + s, () => vpWallPaint(q.id, pi, p, s, 1)), e => at(e[0], a, e[1])) });
       });
       const r = (a, b, m) => [...(X ? rect(a, a0, b, a1) : rect(a0, a, a1, b)), m];
       const R = p.gate ? [r(u0, p.gate[0], p.m), r(p.gate[0], p.gate[2], 'gate'), r(p.gate[2], u1, p.m)] : [r(u0, u1, p.m)];
@@ -367,7 +375,17 @@ function vpSolids(q, dz = 0) {
       [z0, z1] = p.z,
       N = B.length;
     const at = ([x, y], z) => [...vpAt(q, x, y), z + dz];
-    B.forEach((b, i) => {
+    /* [s, z] on a side face -> point */
+    const side = (a, b, c, d) => ([s, z]) => {
+      const k = (z - z0) / (z1 - z0),
+        m = i => (a[i] + (b[i] - a[i]) * s) * (1 - k) + (d[i] + (c[i] - d[i]) * s) * k;
+      return at([m(0), m(1)], z);
+    };
+    if (p.rock != null) {
+      const turnN = n => [...dir(n[0], n[1]), n[2]],
+        put = g => ({ p: g.p.map(e => at(e, e[2])), n: turnN(g.n), s: g.s && turnN(g.s), m: g.m, o: 0, q: 1 });
+      once('r', () => vpRock(Object.assign({}, p, { b: B, t: T }))).forEach(g => f.push(Object.assign(put(g), { K: g.K.map(put) })));
+    } else B.forEach((b, i) => {
       const j = (i + 1) % N,
         g = B[j],
         t = T[i],
@@ -376,9 +394,9 @@ function vpSolids(q, dz = 0) {
         l = Math.hypot(dx, dy) || 1,
         inw = ((t[0] - b[0]) * -dy + (t[1] - b[1]) * dx) / l;
       const n = nv([dy / l, -dx / l, inw / (z1 - z0)]);
-      f.push({ p: [at(b, z0), at(g, z0), at(T[j], z1), at(t, z1)], n: [...dir(n[0], n[1]), n[2]], m: p.m, o: 0 });
+      f.push({ p: [at(b, z0), at(g, z0), at(T[j], z1), at(t, z1)], n: [...dir(n[0], n[1]), n[2]], m: p.m, o: 0, D: paint(once(i, () => vpSolidPaint(q.id, Object.assign({}, p, { b: B, t: T }), i)), side(b, g, T[j], t)) });
     });
-    if (!p.in) f.push({ p: T.map(t => at(t, z1)), n: [0, 0, 1], m: p.m, o: 2, top: true });
+    if (!p.in && p.rock == null) f.push({ p: T.map(t => at(t, z1)), n: [0, 0, 1], m: p.m, o: 2, top: true, D: paint(once('t', () => vpSolidPaint(q.id, p, -1)), e => at(e, z1)) });
     const all = B.concat(T),
       xs = all.map(a => a[0]),
       ys = all.map(a => a[1]),
@@ -388,7 +406,7 @@ function vpSolids(q, dz = 0) {
 }
 /* faces of one part turned towards the eye e, in drawing order: cb(face, distance) */
 function vpFaces(b, e, cb) {
-  b.f.forEach(f => {
+  const one = (f, back) => {
     let x = 0,
       y = 0,
       z = 0;
@@ -402,8 +420,11 @@ function vpFaces(b, e, cb) {
     y = e[1] - y / k;
     z = e[2] - z / k;
     if (f.n[0] * x + f.n[1] * y + f.n[2] * z <= 0) return;
-    cb(f, Math.hypot(x, y, z) - f.o * 100);
-  });
+    cb(f, Math.hypot(x, y, z) - back);
+    /* stones lying on a visible face are drawn after all faces of the heap */
+    if (f.K) f.K.forEach(g => one(g, 300));
+  };
+  b.f.forEach(f => one(f, f.o * 100));
 }
 /* colours of the pieces seen from above: light walls, darker floors (the top floor lighter), rubble, fire steps and doors in their own colours */
 const VPMAP = { metal: '#a9b1bb', gate: '#e08a3c', rust: '#a5613f', rub: '#94765a', lrub: '#8f8a66', fire: '#b08650' };

@@ -40,6 +40,7 @@ const K = (() => {
     rust: [132, 78, 52],
     rub: [110, 104, 90],
     lrub: [124, 118, 98],
+    chip: [158, 151, 134],
     door: [70, 58, 46],
     gate: [172, 106, 52],
     fire: [150, 110, 70],
@@ -748,7 +749,7 @@ const K = (() => {
         vpFaces(b, C0.e, (f, d) => {
           const P = f.p.map(proj);
           if (P.some(p => p[2] <= 0.1)) return;
-          faces.push({ P, H: f.h && f.h.length ? f.h.map(h => h.map(proj)) : null, d, col: shade(f.m, f.n, hi), pid, ns: f.top });
+          faces.push({ P, H: f.h && f.h.length ? f.h.map(h => h.map(proj)) : null, d, col: shade(f.m, f.s || f.n, hi), D: f.D, pid, ns: f.top || f.q });
         });
       return;
     }
@@ -1159,7 +1160,11 @@ const K = (() => {
         });
       });
     faces = dSort(faces, ortho ? [BW() / 2, BH() / 2, 1e6] : C0.e);
-    faces.forEach(f => poly(f.P, f.col, f.sc || (f.ns ? f.col : 'rgba(20,18,14,.55)'), f.H));
+    const FO = FOC();
+  faces.forEach(f => {
+    poly(f.P, f.col, f.sc || (f.ns ? f.col : 'rgba(20,18,14,.55)'), f.H);
+    if (f.D) vpPaint(cx, f.D, proj, FO, f.col);
+  });
     if (L.ov) ovTop(L.ov);
     dTags = [];
     mTags = [];
@@ -1354,8 +1359,21 @@ const K = (() => {
     const cb2 = $('kzctr');
     if (cb2) cb2.textContent = 'Recenter';
   };
+  fingerGuard(cv, pts, () => {
+    drag = null;
+    dragE = null;
+    pm = null;
+    pinch = 0;
+    MV.end();
+  });
+  /* 3D: zoom by f; the ground under pixel (x, y) stays where it is */
+  const zoom3 = (f, x = W / 2, y = H / 2) => {
+    const d = tDist;
+    tDist = clamp(d / f, 8, 70);
+    const q = ((1 - tDist / d) * d) / dist;
+    panBy((W / 2 - x) * q, (H / 2 - y) * q);
+  };
   cv.addEventListener('pointerdown', e => {
-    cv.setPointerCapture(e.pointerId);
     pts.set(e.pointerId, [e.clientX, e.clientY]);
     drag = { x: e.clientX, y: e.clientY, mv: 0 };
     idle = 0;
@@ -1397,9 +1415,7 @@ const K = (() => {
       const [a, b] = [...pts.values()];
       const d = Math.hypot(a[0] - b[0], a[1] - b[1]);
       if (ortho) MV.fingers(...[a, b].map(relXY));
-      else if (pinch) {
-        tDist = Math.max(18, Math.min(70, (tDist * pinch) / d));
-      }
+      else if (pinch) zoom3(d / pinch, ...relXY([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]));
       pinch = d;
       const mx = (a[0] + b[0]) / 2,
         my = (a[1] + b[1]) / 2;
@@ -1452,7 +1468,7 @@ const K = (() => {
   function panBy(dx, dy) {
     const C = cam(),
       s = dist / FOC(),
-      l = Math.hypot(C.f[0], C.f[1]) || 1,
+      l = (Math.hypot(C.f[0], C.f[1]) || 1) * Math.max(0.4, Math.sin(pitch)),
       fx = C.f[0] / l,
       fy = C.f[1] / l,
       bw = BW(),
@@ -1532,7 +1548,7 @@ const K = (() => {
         MV.zoom(1 - Math.sign(e.deltaY) * 0.12, ...rel(e));
         return;
       }
-      tDist = Math.max(18, Math.min(70, tDist * (1 + Math.sign(e.deltaY) * 0.08)));
+      zoom3(1 - Math.sign(e.deltaY) * 0.08, ...rel(e));
     },
     { passive: false },
   );
@@ -1706,7 +1722,7 @@ const K = (() => {
     if (c === 'zin' || c === 'zout') {
       const f = c === 'zin' ? 1.4 : 1 / 1.4;
       if (ortho) MV.zoom(f);
-      else tDist = clamp(tDist / f, 18, 70);
+      else zoom3(f);
       return;
     }
     if (c === 'turn') {

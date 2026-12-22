@@ -226,7 +226,11 @@ function draw() {
   });
   CUROB = null;
   faces = dSort(faces, ortho ? [BW / 2, BH / 2, 1e6] : C0.e);
-  faces.forEach(f => poly(f.P, f.col, f.ns ? f.col : 'rgba(20,18,14,.55)', 1, f.H));
+  const FO = FOC();
+  faces.forEach(f => {
+    poly(f.P, f.col, f.ns ? f.col : 'rgba(20,18,14,.55)', 1, f.H);
+    if (f.D) vpPaint(cx, f.D, proj, FO, f.col);
+  });
   /* doors and the Cloud of Flies */
   dtags = [];
   DOORS.forEach((d, i) => {
