@@ -359,6 +359,15 @@ function weapHtml(p, side) {
    })
    .join('')}${ib('wrs', 'Explain all weapon rules')}</div>`;
 }
+/* a stored weapon is picked above; its values are folded away and only needed to change them. Own weapons: always open */
+function weapFold(p, side) {
+  const w = p === 'dw' ? 'dw' : 'aw',
+    k = 'dv-' + p;
+  const n = D()[p].n;
+  return (n ? findWp(w, n) : wpPick(side).includes('d-wp'))
+    ? `<details class="sm fold" data-k="${k}" ${OPEN.has(k) ? 'open' : ''}><summary>Change weapon values</summary>${weapHtml(p, side)}</details>`
+    : weapHtml(p, side);
+}
 function activeRules(p) {
   const d = D(),
     w = d[p],
@@ -384,11 +393,11 @@ function renderDice() {
     G = g();
   const shoot = d.mode === 'shoot';
   let h = `<div class="row" style="justify-content:space-between"><div class="seg"><button data-a="d-mode" data-v="shoot" class="${shoot ? 'on' : ''}">Shooting</button><button data-a="d-mode" data-v="fight" class="${!shoot ? 'on' : ''}">Melee</button></div><span class="hint">${G ? 'Operatives from the current game can be selected' : 'Roll freely, even without a game in progress'}</span></div>`;
-  h += `<div class="pbox" style="--c:${col(d.as)};margin-top:10px"><h3>Attacker</h3><div class="fg">${sideOpt('as', d.as)}${G ? opsOpt('a', d.aop) : ''}</div>${wpPick(0)}${weapHtml('aw', 0)}${activeRules('aw')}${xRules(d.aw)}${!shoot ? optHtml(0) : frOptHtml(0)}
+  h += `<div class="pbox" style="--c:${col(d.as)};margin-top:10px"><h3>Attacker</h3><div class="fg">${sideOpt('as', d.as)}${G ? opsOpt('a', d.aop) : ''}</div>${wpPick(0)}${weapFold('aw', 0)}${activeRules('aw')}${xRules(d.aw)}${!shoot ? optHtml(0) : frOptHtml(0)}
   <div class="row" style="margin-top:6px">${injHtml(0)}${!shoot ? `<label class="ckl">Assisting <input type="number" min="0" max="3" data-df="cond.assA" value="${c.assA}" style="width:64px"></label><label class="ckl">Wounds <input type="number" min="1" max="40" data-df="aW" value="${d.aW}" ${dOp(0) ? 'disabled' : ''} style="width:70px"></label>` : ''}</div></div>`;
   h += `<div class="pbox" style="--c:${col(d.ds)}"><h3>${shoot ? 'Target' : 'Defender'}</h3><div class="fg">${sideOpt('ds', d.ds)}${G ? opsOpt('d', d.dop) : ''}</div>
   <div class="fg" style="margin-top:8px">${shoot ? `<label class="f">Save<select data-df="sv" data-num="1">${[2, 3, 4, 5, 6].map(v => `<option value="${v}" ${d.sv == v ? 'selected' : ''}>${v}+</option>`).join('')}</select></label>` : ''}<label class="f">Wounds<input type="number" min="1" max="40" data-df="dW" value="${d.dW}" ${dOp(1) ? 'disabled' : ''}></label>${shoot ? `<label class="f">Order<select data-df="cond.tord" ${dOp(1) ? 'disabled title="Order of the selected operative"' : ''}><option value="E" ${c.tord === 'E' ? 'selected' : ''}>Engage</option><option value="C" ${c.tord === 'C' ? 'selected' : ''}>Conceal</option></select></label>` : ''}</div>
-  ${optHtml(1)}${!shoot ? wpPick(1) + weapHtml('dw', 1) + activeRules('dw') + xRules(d.dw) + `<div class="row" style="margin-top:6px">${injHtml(1)}<label class="ckl">Assisting <input type="number" min="0" max="3" data-df="cond.assD" value="${c.assD}" style="width:64px"></label></div>` : ''}</div>`;
+  ${optHtml(1)}${!shoot ? wpPick(1) + weapFold('dw', 1) + activeRules('dw') + xRules(d.dw) + `<div class="row" style="margin-top:6px">${injHtml(1)}<label class="ckl">Assisting <input type="number" min="0" max="3" data-df="cond.assD" value="${c.assD}" style="width:64px"></label></div>` : ''}</div>`;
   if (shoot)
     h += `<div class="pbox" style="--c:var(--mut)"><h3>Conditions</h3><div class="fg"><label class="f">Target's cover<select data-df="cond.cover"><option value="none" ${c.cover === 'none' ? 'selected' : ''}>None</option><option value="light" ${c.cover === 'light' ? 'selected' : ''}>Light terrain</option><option value="heavy" ${c.cover === 'heavy' ? 'selected' : ''}>Heavy terrain</option></select></label>
   <label class="f">Shooter on Vantage<select data-df="cond.van" data-num="1"><option value="0" ${!c.van ? 'selected' : ''}>No</option><option value="1" ${c.van == 1 ? 'selected' : ''}>≥2" higher than target</option><option value="2" ${c.van == 2 ? 'selected' : ''}>≥4" higher than target</option></select></label></div>

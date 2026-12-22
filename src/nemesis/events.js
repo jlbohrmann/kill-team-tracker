@@ -151,9 +151,6 @@ function onNemClick(a, t) {
       if (nPts() + NPOD[t.dataset.k][6] > nBudget() + 1e-9) return true;
       C.nnpo.push({ id: uid(), k: t.dataset.k, b: false, name: '' });
       return true;
-    case 'npdel':
-      C.nnpo.splice(+t.dataset.j, 1);
-      return true;
     case 'amb1pts':
       C.amb1 = d6() + 10;
       toast('D6+10 = ' + C.amb1 + ' points for the sentries');

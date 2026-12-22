@@ -554,7 +554,7 @@ document.addEventListener(
   'toggle',
   e => {
     const t = e.target;
-    if (t && t.dataset && t.dataset.k) {
+    if (t && t.dataset && t.dataset.k && !t.dataset.q) {
       t.open ? OPEN.add(t.dataset.k) : OPEN.delete(t.dataset.k);
     }
   },
@@ -571,39 +571,6 @@ function plk(s, x) {
 function pch(s, n) {
   const G = g();
   return G && G.pch && G.pch[s] ? G.pch[s][n] : '';
-}
-function stratRules(s, ctx, type) {
-  type = type || 'S';
-  const G = g();
-  const p = S.cfg.p[s];
-  const list = p.ploys.filter(x => x.t === type);
-  if (!list.length || (s == 1 && pve())) return '';
-  return `<div class="plr"><p class="hint" style="margin-top:8px"><b style="color:${col(s)}">${esc(pname(s))}</b> · expand rules</p>${list
-    .map(x => {
-      const X = plx(s, x.n);
-      const on = G && G.used[s][x.id];
-      const k = 'pl-' + ctx + '-' + s + '-' + x.id;
-      const ch = pch(s, x.n);
-      const imm = type === 'F' || (X && X.du === 'Immediately.');
-      const lock = X && X.no1 && G && G.tp === 1;
-      let b = '';
-      if (X) {
-        if (X.w) b += `<p class="sm" style="margin:4px 0"><b>When:</b> ${esc(X.w)}</p>`;
-        b += `<ul class="rl">${X.e.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`;
-        if (X.ch)
-          b += `<p class="sm" style="margin:6px 0 2px"><b>${on ? 'Selected' : 'Selection'}:</b></p><div class="wr">${X.ch.map(([v, d]) => (on ? `<button data-a="pch" data-s="${s}" data-n="${esc(x.n)}" data-v="${esc(v)}" class="${ch === v ? 'on' : ''}" title="${esc(d)}">${esc(v)}</button>${ib('ch|' + s + '|' + x.n + '|' + v, v + ' reveal')}` : `<span class="chip">${esc(v)}: ${esc(d)}</span>${ib('ch|' + s + '|' + x.n + '|' + v, v + ' reveal')}`)).join('')}</div>`;
-        if (X.x) b += `<p class="hint">${esc(X.x)}</p>`;
-        if (X.dn || X.dnc)
-          b += `<p class="sm"><b>When rolling:</b> ${esc(X.dnc ? (X.dnc[ch] ? X.dnc[ch][1] : 'depends on the selection.') : X.dn)}</p>`;
-        b +=
-          type === 'F'
-            ? `<p class="hint">Costs ${+x.c}CP · once per Turning Point</p>`
-            : `<p class="hint">Cost ${+x.c}CP · duration: ${esc(X.du || 'until the end of the Turning Point.')}${lock ? ' · Cannot be used in TP 1.' : ''}</p>`;
-      } else b += `<p class="sm">${esc(x.d || 'No rule entered.')}</p><p class="hint">No detailed rules are stored for this team.</p>`;
-      b += `<p class="hint">${lnk('kill-teams/' + (p.team && p.team !== 'custom' ? p.team : ''), 'Full text on Wahapedia')}</p>`;
-      return `<details class="ply" data-k="${k}" ${OPEN.has(k) ? 'open' : ''}><summary><b>${esc(x.n)}</b>${ib('p|' + s + '|' + x.n, x.n + ' reveal')} <span class="mut sm">${+x.c}CP</span>${on ? ` <span class="chip on">${imm ? 'used' : 'active'}${ch ? ': ' + esc(ch) : ''}</span>` : ''}<span class="sm mut ps">${esc(plk(s, x))}</span></summary><div class="plb">${b}</div></details>`;
-    })
-    .join('')}</div>`;
 }
 function stratDice(d, shoot) {
   const G = g();
@@ -792,7 +759,7 @@ const TUT = [
     b: '<ol class="flow"><li>Select an enemy operative within control range. It retaliates.</li><li>Both select a melee weapon and roll simultaneously. Each assisting operative improves the Hit stat by 1.</li><li>Then they take turns, the attacker first. Each turn uses up one success, to <b>strike</b> or to <b>block</b>.</li><li>The fight ends when an operative is incapacitated or all successes are used up. If one side has none left, the other goes on alone.</li></ol><p><b>Strike</b>: the enemy suffers the damage at once, the normal value for a normal success, the critical value for a critical one.</p><p><b>Block</b>: the enemy loses one success that it has not used yet. A normal success only blocks a normal one, a critical success blocks any.</p><p><b>Example.</b> The attacker (damage 4, critical 5) rolled 1 critical and 1 normal success, the defender (damage 3) 2 normal ones. Both have 10 wounds.</p>' +
       fightList(
         [
-          { n: 'Attacker', c: '#e0483e', w: 10, m: 10 },
+          { n: 'Attacker', c: '#f2756b', w: 10, m: 10 },
           { n: 'Defender', c: '#41a9c9', w: 10, m: 10 },
         ],
         [

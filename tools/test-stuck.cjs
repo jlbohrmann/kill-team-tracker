@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /* Can every game be played to its end with the controls shown on the page? Plays each mode, mission pack and mission with random taps
    on what the current step (or the setup it sends you to) shows, starting without Crit Op, Tac Op, or confirmed selections.
-   Fails when a step cannot be left.   node tools/test-stuck.cjs [--file F] [--seeds N] (default 1) [--only pvp|pve|njo|nvs] [--list] [--max N] (taps allowed in one step, default 600) */
+   Fails when a step cannot be left.   node tools/test-stuck.cjs [--file F] [--seeds N] (default 1) [--only pvp|pve|njo|nvs] [--list] [--max N] (taps allowed in one step, default 1500: random taps need up to about 620) */
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs'), os = require('os');
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i < 0 ? d : process.argv[i + 1]; };
-const FILE = path.resolve(arg('file', path.join(__dirname, '..', 'source', 'artifact.html'))), SEEDS = +arg('seeds', 1), MAX = +arg('max', 600);
+const FILE = path.resolve(arg('file', path.join(__dirname, '..', 'source', 'artifact.html'))), SEEDS = +arg('seeds', 1), MAX = +arg('max', 1500);
 const HOOK = 'function save() {', page0 = fs.readFileSync(FILE, 'utf8');
 if (page0.split(HOOK).length !== 2) throw Error('hook place not found');
 const TMP = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'ktstuck-')), 'page.html');

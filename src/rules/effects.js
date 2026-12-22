@@ -124,14 +124,11 @@ const fxChips = (s, o) =>
     .join('');
 const fxRow = e =>
   `<li class="fxl${e.bad ? ' bad' : ''}" style="--s:${SRC[e.c][1]}">${srcB(e.c)}<span><b>${esc(e.n)}</b>${e.k ? ib(e.k, e.n + ' explain') : ''} ${e.bad ? '<span class="fxm">disadvantage</span> ' : ''}${esc(e.t)}</span></li>`;
-/* the whole overview: totals, effects now, ploys, rules that are always on */
+/* the whole overview behind the Effects button: totals, effects now, tokens, APL changes, rules that are always on */
 function fxPanel(s, o) {
   const G = g(),
     t = tplOf(s, o),
     a = G.act && G.act.s === s && G.act.id == o.id ? G.act : null,
-    own = fxOwn(s, o),
-    pl = fxPloys(s, o),
-    al = fxAlways(s, o),
     tot = [];
   if (!o.nem) {
     const n = frApl(a || { s, acts: [] }, o),
@@ -150,17 +147,27 @@ function fxPanel(s, o) {
   const inf = { stun: 'kw|stun', sgr: 'eq|stun', nurg: 'tp|plague-marines|Nurglings' };
   const b = (k, n) => `<span class="nw"><button class="mini${o.ape && o.ape[k] ? ' on' : ''}" data-a="f:ape" data-s="${s}" data-id="${esc(o.id)}" data-k="${k}">${srcB(APE[k][1])} ${n}</button>${ib(inf[k], n + ' reveal')}</span>`;
   const nur = [0, 1].some(x => x !== s && !(x === 1 && pve()) && isT(x, 'plague-marines'));
-  return `<div class="fxp"><div class="fxtot">${tot.join('')}</div>${
-    own.length || pl.length ? `<ul class="fxu">${own.concat(pl).map(fxRow).join('')}</ul>` : '<p class="hint">No temporary effects.</p>'
-  }${tokCtl(s, o)}${
+  return `<div class="fxp"><div class="fxtot">${tot.join('')}</div>${fxList(s, o) || '<p class="hint">No temporary effects.</p>'}${tokCtl(s, o)}${
     o.nem ? '' : `<div class="row fxa"><span class="sm mut">APL −1 until the end of its next activation:</span>${b('stun', 'Stun')}${b('sgr', 'Stun Grenade')}${nur ? b('nurg', 'Nurglings') : ''}</div>`
-  }${
-    al.length
-      ? `<p class="sm mut" style="margin:8px 0 4px">Always on (tap for the rule):</p><div class="fxr">${al.map(e => `<button type="button" class="fxc" style="--s:${SRC[e.c][1]}" data-a="info" data-k="${esc(e.k)}">${srcB(e.c)}<span>${esc(e.n)}</span></button>`).join('')}</div>`
-      : ''
-  }</div>`;
+  }${fxOn(s, o)}</div>`;
 }
-const fxBox = (s, o) => `<div class="box fxb"><h3>Active effects${ib('src', 'What the colours mean')}</h3>${fxPanel(s, o)}</div>`;
+/* effects that apply now */
+function fxList(s, o) {
+  const L = fxOwn(s, o).concat(fxPloys(s, o));
+  return L.length ? `<ul class="fxu">${L.map(fxRow).join('')}</ul>` : '';
+}
+/* rules that are always on, folded into one line */
+function fxOn(s, o) {
+  const al = fxAlways(s, o);
+  return al.length
+    ? `<details class="fxd" data-k="fxd" ${OPEN.has('fxd') ? 'open' : ''}><summary>Always on: ${al.length} rule${al.length > 1 ? 's' : ''}</summary><div class="fxr">${al.map(e => `<button type="button" class="fxc" style="--s:${SRC[e.c][1]}" data-a="info" data-k="${esc(e.k)}">${srcB(e.c)}<span>${esc(e.n)}</span></button>`).join('')}</div></details>`
+    : '';
+}
+/* below the card of the active operative. Stats are on the card, tokens and APL changes behind its Effects button */
+function fxBox(s, o) {
+  const l = fxList(s, o);
+  return (l ? `<div class="fxb"><h4>Active effects${ib('src', 'What the colours mean')}</h4>${l}</div>` : '') + fxOn(s, o);
+}
 function fxInfo(k) {
   if (k === 'src')
     return {

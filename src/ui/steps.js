@@ -210,7 +210,7 @@ function renderStep() {
         break;
       case 'end':
         h = 'End of the battle';
-        ph = 'Result';
+        ph = '';
         b = endHtml();
         break;
     }
@@ -231,8 +231,8 @@ function renderStep() {
               : G.step === 'pre-setup' && !P.tac
                 ? ['Select operatives', 'Hidden selection and equipment']
                 : NEXTTXT[G.step];
-  el.style.setProperty('--c', G.step === 'fire' && curSide() != null ? col(curSide()) : 'var(--red)');
-  el.innerHTML = `<div class="ph">${esc(ph)}${G.step.startsWith('pre') || G.over ? '' : ' · TP ' + G.tp}</div><h2>${esc(h)}</h2>${tutBox(G.step)}<div class="txt">${b}</div>${extra}
+  el.style.setProperty('--c', G.step === 'fire' && curSide() != null ? col(curSide()) : 'var(--redt)');
+  el.innerHTML = `${ph ? `<div class="ph">${esc(ph)}${G.step.startsWith('pre') || G.over ? '' : ' · TP ' + G.tp}</div>` : ''}<h2>${esc(h)}</h2>${tutBox(G.step)}<div class="txt">${b}</div>${extra}
  ${G.step === 'end' ? '' : `<div class="nav"><div class="nx">${why ? `<span>${esc(why)}</span>` : `Next up: <b>${esc(nx[0])}</b> · ${esc(nx[1])}`}</div><button class="pri" data-a="next" ${why ? 'disabled' : ''}>Next →</button></div>`}
  <details class="box"><summary>Log (${G.log.length})</summary><ol class="log">${G.log.map(l => `<li>${esc(l)}</li>`).join('')}</ol></details>`;
 }

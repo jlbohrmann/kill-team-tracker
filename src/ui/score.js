@@ -20,6 +20,7 @@ function renderTop() {
         `<i class="${G && G.step !== 'pre-setup' && G.step !== 'pre-select' && G.step !== 'pre-deploy' ? (i < G.tp || G.over ? 'done' : i == G.tp ? 'on' : '') : ''}"></i>`,
     )
     .join('');
+  $('tps').title = G && (nem() || cpve()) ? 'Turning Points: ' + nMaxTxt() : 'Turning Points: of 4';
   $('phase').textContent = tutS().on
     ? 'Tutorial'
     : !G || S.view === 'setup'
@@ -47,18 +48,14 @@ function renderScore() {
   el.hidden = false;
   const P = s => {
     const npo = s == 1 && pve();
-    const cardBtns = PK().cards && !npo ? cardsHtml(s) : '';
+    const iniCards = PK().cards && !npo ? cardsHtml(s) : '';
     return `<div class="pl" style="--c:${col(s)}"><div class="nm">${esc(pname(s))}</div>
   <div class="big vpb">${total(s)}<small>VP</small></div>
-  ${npo ? `<div class="big cpv">${alive(1).length}<small>NPOs</small></div>` : `<div class="big cpv">${G.cp[s]}<small>CP</small></div>`}
+  ${npo ? `<div class="big cpv">${alive(1).length}<small>NPOs</small></div>` : `<div class="cpv"><button data-a="cp" data-s="${s}" data-d="-1" aria-label="CP minus">−</button><div class="big">${G.cp[s]}<small>CP</small></div><button data-a="cp" data-s="${s}" data-d="1" aria-label="CP plus">+</button></div>`}
   <div class="tm">${esc(tname(s))} ${G.init === s ? '<span class="ini">Initiative</span>' : ''}</div>
-  ${npo ? '' : `<div class="cpb"><button data-a="cp" data-s="${s}" data-d="-1" aria-label="CP minus">−</button><button data-a="cp" data-s="${s}" data-d="1" aria-label="CP plus">+</button><span class="sm mut">CP</span></div>`}
-  ${cardBtns}</div>`;
+  ${iniCards}</div>`;
   };
-  el.innerHTML =
-    P(0) +
-    `<div id="tpbig"><span>Turning Point</span><b>${G.step.startsWith('pre') ? '–' : G.tp}</b><span>${nem() || cpve() ? nMaxTxt() : 'of 4'}</span></div>` +
-    P(1);
+  el.innerHTML = P(0) + P(1);
 }
 function cardsHtml(s) {
   const c = g().cards[s];

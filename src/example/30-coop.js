@@ -201,12 +201,12 @@ st({
   h: 'Kill team and NPO datacards',
   b: () =>
     P(
-      `<b style="color:${SIDE[0].c}">Angels of Death</b> (one kill team, as normal): ` +
+      `<b style="color:${SIDET(0)}">Angels of Death</b> (one kill team, as normal): ` +
         ['sgt2', 'grn', 'snp', 'hvy', 'gun', 'war'].map(id => LK('op:' + id, DC[id].n)).join(', ') +
         '. Chapter Tactics: primary <b>Mobile</b>, secondary <b>Siege Specialist</b>; the Sergeant also has <b>Dueller</b>.',
     ) +
     P(
-      `<b style="color:${SIDE[1].c}">NPOs</b> from the Core Book datacards, 44 wounds in total: ` +
+      `<b style="color:${SIDET(1)}">NPOs</b> from the Core Book datacards, 44 wounds in total: ` +
         UL([
           `${LK('op:hb', 'Heavy (Brawler)')}: 14 wounds, Save 3+, two Fight actions per activation.`,
           `two ${LK('op:wm1', 'Warriors (Marksman)')}: 8 wounds each, Save 4+.`,

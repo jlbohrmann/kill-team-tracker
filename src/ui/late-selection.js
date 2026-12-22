@@ -168,6 +168,25 @@ function ssInfo(k) {
       : `<p class="sm">APL ${o.apl} · ${o.mw} W</p><p class="hint">${SSL.noTpl}</p>`;
     return { t: o.name, s: esc(tname(s)) + ' · ' + SSL.dc + ' · ' + o.w + '/' + o.mw + ' W', h };
   }
+  /* ploys used this Turning Point, with their rules */
+  if (ty === 'xpl') {
+    const s = +a[1],
+      G = g(),
+      l = G ? S.cfg.p[s].ploys.filter(x => (G.used[s] || {})[x.id]) : [];
+    return {
+      t: SSL.active,
+      s: esc(pname(s)),
+      h: l.length
+        ? l
+            .map(x => {
+              const X = plx(s, x.n) || {},
+                ch = pch(s, x.n);
+              return `<div class="fxl" style="--s:${SRC[x.t][1]};margin:8px 0">${srcB(x.t)}<span><b>${esc(x.n)}${ch ? ': ' + esc(ch) : ''}</b>${ib('p|' + s + '|' + x.n, x.n + ' explain')}<br>${(X.e || [x.d || 'No rule entered.']).map(esc).join('<br>')}</span></div>`;
+            })
+            .join('')
+        : '<p class="hint">No ploy used this Turning Point.</p>',
+    };
+  }
   if (ty === 'xfr') {
     const s = +a[1],
       p = S.cfg.p[s];
@@ -196,10 +215,6 @@ function ssInfo(k) {
   }
   return null;
 }
-function ssDcRow(s, o, t) {
-  if (!t) return '';
-  return `<div class="ssdc"><button type="button" class="tk" data-a="info" data-k="xdc|${s}|${esc(o.id)}">📇 ${SSL.dc}</button>${(t.ab || []).map((x, i) => `<button type="button" class="tk" data-a="info" data-k="xab|${s}|${esc(o.id)}|${i}">${esc(x[0])}</button>`).join('')}</div>`;
-}
 function ssScoreApply() {
   const G = g(),
     el = $('score');
@@ -218,27 +233,7 @@ function ssScoreApply() {
     let h = '';
     if (p.team) h += `<button type="button" class="tk" data-a="info" data-k="xfr|${s}">📜 ${SSL.frBtn}</button>`;
     if (names.length)
-      h +=
-        `<span class="sm mut">${SSL.active}:</span>` +
-        names
-          .map(n =>
-            plx(s, n)
-              ? `<button type="button" class="tk on" data-a="info" data-k="p|${s}|${esc(n)}">${srcB((p.ploys.find(x => x.n === n) || {}).t === 'F' ? 'F' : 'S')} ${esc(n)}</button>`
-              : `<span class="chip">${esc(n)}</span>`,
-          )
-          .join('');
+      h += `<button type="button" class="tk" data-a="info" data-k="xpl|${s}" aria-label="${SSL.active}: ${esc(names.join(', '))}">${['S', 'F'].map(t => [t, names.filter(n => ((p.ploys.find(x => x.n === n) || {}).t === 'F' ? 'F' : 'S') === t).length]).map(([t, n]) => (n ? srcB(t) + (n > 1 ? '<b>×' + n + '</b>' : '') : '')).join('')}<span>Ploys</span></button>`;
     if (h) box.insertAdjacentHTML('beforeend', `<div class="ssx">${h}</div>`);
   });
-}
-function ssActApply() {
-  const G = g(),
-    el = $('step');
-  if (!G || !el || G.step !== 'fire' || !G.act || G.act.s > 1) return;
-  const o = (G.ops[G.act.s] || []).find(x => x.id == G.act.id);
-  if (!o) return;
-  const t = tplOf(G.act.s, o);
-  if (!t) return;
-  const nav = el.querySelector('.nav');
-  if (nav)
-    nav.insertAdjacentHTML('beforebegin', `<div class="box"><h3 style="font-size:18px">${esc(o.name)}</h3>${ssDcRow(G.act.s, o, t)}</div>`);
 }

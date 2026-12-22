@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Kill Team">
-<meta name="kt-app-version" content="v30 · 1797977039-eeb1 · 2026-12-22">
+<meta name="kt-app-version" content="v31 · 1797978653-0890 · 2026-12-22">
 <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAABr0lEQVR4nGMUEhFkoCVgIlXDORPdcya6NLSAVMBIZBBhutrozGUqWEBMaOC3CV8QIZtudOYyBGEait8RLPiNxuM6uBQ82rEqxhJExJhOvBacQUS86fgVo1uAx7PE2IEZHygWkG06HjtontEIWJCSEHXr0lE9HS13F4dbl44mxkXMntpz69JROHJzsSfWAqzhw8zMzMDAwMTEmJ4c+/HT51VrNx0+dnLjlp0MDAyPHj9dvW7LkyfPkdVjhhL2fIAGLM1NdLQ1psyY//Xrt0VLV/Px8vj7uJ89f6m6oZ2gXqLiID4m7Pv3H4uWrSZGMRpgYUD1EdaAEhIU+P79x+/fv/GbhdUconzw9NlzTk4OH09Xot2NAEwMsIIMwkdmw0FNY+fnL1/Cgnzxm4XVHCZkaQYcRePXr9+27dirq6OprqaC3w7MECYQRP/+/WNgYPj37//aDVsZGBhCAr0ZGBj+/f8PlyIIUEpTCosKrCag+ABPKJFnOroFlNiBy/c444AkO/AoxmIBcl2I1Sw0cfw1IPayCB5QeDSjNQmwmsNAh2bLQDe8cNlEfF4ZNG1TsgEAfkHhoELCWFkAAAAASUVORK5CYII=">
 <style>@font-face {
   font-family: 'Barlow';
@@ -62,7 +62,7 @@
 }
 </style>
 <style>
-:root{--tp:#c58be0;color-scheme:dark;--bg:#1a1c19;--pan:#232620;--pan2:#2c302a;--line:#3d4239;--ink:#ece6d6;--mut:#a7a493;--red:#e0483e;--p0:#e0483e;--p1:#41a9c9;--npo:#9cc25b;--ok:#9cc25b;--hd:"Barlow Condensed","Arial Narrow",sans-serif}
+:root{--tp:#c58be0;color-scheme:dark;--bg:#1a1c19;--pan:#232620;--pan2:#2c302a;--line:#3d4239;--ink:#ece6d6;--mut:#a7a493;--red:#e0483e;--redt:#f2756b;--p0:#f2756b;--p1:#41a9c9;--npo:#9cc25b;--ok:#9cc25b;--hd:"Barlow Condensed","Arial Narrow",sans-serif}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:var(--hd);font-weight:700;line-height:1.05;margin:0}
@@ -82,7 +82,7 @@ select,input{background:#151714;border:1px solid var(--line);border-radius:8px;p
 .ncard{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0;background:#1d201b}.ncard b{font-family:var(--hd);font-size:44px;line-height:1;min-width:64px;padding:6px 0;text-align:center;border:2px solid var(--ink);border-radius:8px}.ncard span{font-size:15px}.nembox{margin-top:10px}.nrot .chip{margin:2px}.nwp{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
 
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-details.box>summary,details.sm>summary{padding:5px 0}
+details.box>summary,details.sm>summary,details.fold>summary,details.fxd>summary{padding:6px 0;min-height:34px;cursor:pointer}
 .ctds{margin:6px 0}.ctd{border:1px solid var(--line,#3d4239);border-radius:8px;padding:3px 10px;margin:4px 0;background:rgba(255,255,255,.03)}
 .ctd summary{cursor:pointer;font-weight:700;min-height:34px;display:flex;align-items:center;gap:6px}.ctd summary::marker{color:#e9d77a}.ctd p{margin:2px 0 6px;font-size:14px;line-height:1.4}
 .chip.ordE{border-color:#e0712c;color:#ffb27c;background:rgba(224,113,44,.14)}.chip.ordC{border-color:#2f86b8;color:#8fd0f5;background:rgba(47,134,184,.16)}
@@ -91,7 +91,7 @@ details.box>summary,details.sm>summary{padding:5px 0}
 #top{position:sticky;top:0;z-index:20;background:#121411;border-bottom:1px solid var(--line)}
 #top .in{max-width:1400px;margin:auto;display:flex;align-items:center;gap:12px;padding:8px 16px;flex-wrap:wrap}
 #top h1{font-size:26px;letter-spacing:.02em}
-#top h1 b{color:var(--red)}
+#top h1 b{color:var(--redt)}
 #tps{display:flex;gap:4px}
 #tps i{width:30px;height:8px;border-radius:2px;background:var(--line);display:block}
 #tps i.on{background:var(--red)}#tps i.done{background:var(--mut)}
@@ -101,27 +101,23 @@ details.box>summary,details.sm>summary{padding:5px 0}
 #top #lang{flex:0 0 auto;width:auto;min-height:40px;padding:4px 6px;font-weight:600}
 @media(max-width:520px){#top .in{gap:8px;padding:8px 12px}#top button{padding:6px 9px}#top .in>*{order:3}#top .in>h1{order:0}#top #tps{order:1}#top #lang{order:2;margin-left:auto;min-height:34px;padding:2px 4px;font-size:14px}}
 @media(max-width:700px){#top{position:static}#top h1{font-size:22px}#tps i{width:20px}}
-#score{max-width:1400px;margin:auto;padding:14px 16px 0;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:stretch}
+#score{max-width:1400px;margin:auto;padding:14px 16px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:stretch}
 .pl{background:var(--pan);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:10px;padding:10px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 16px;align-items:center;align-content:start}
 .pl .nm{font-family:var(--hd);font-size:22px;font-weight:700;line-height:1.1}
 .pl .tm{font-size:14px;color:var(--mut);grid-column:1}
-.pl .nm{grid-column:1;grid-row:1}.pl .tm{grid-row:2}.pl .cpb{grid-column:1;grid-row:3}
-.pl .big{font-family:var(--hd);font-size:44px;font-weight:700;line-height:1;text-align:center;grid-row:1/4}.pl .vpb{grid-column:2}.pl .cpv{grid-column:3}
+.pl .nm{grid-column:1;grid-row:1}.pl .tm{grid-row:2}
+.pl .big{font-family:var(--hd);font-size:44px;font-weight:700;line-height:1;text-align:center;}.pl .vpb,.pl .cpv{grid-row:1/3}.pl .vpb{grid-column:2}.pl .cpv{grid-column:3}div.cpv:not(.big){display:flex;align-items:center;gap:6px}
 .pl .big small{display:block;font-size:13px;font-weight:500;color:var(--mut);letter-spacing:.04em}
-.pl .cpb{display:flex;align-items:center;gap:4px}
-.pl .cpb button{min-height:32px;min-width:32px;padding:0 8px}
+.pl .cpv button{min-height:40px;min-width:40px;padding:0}
 .ini{color:var(--c);font-weight:600;font-size:13px}
 .cards{grid-column:1/-1;display:flex;gap:4px;flex-wrap:wrap}
-.cards button{min-height:28px;padding:0 8px;font-size:12px;border-radius:99px}
+.cards button{min-height:34px;padding:0 8px;font-size:12px;border-radius:99px}
 .cards button.used{text-decoration:line-through;opacity:.45}
-#tpbig{display:grid;place-items:center;text-align:center;padding:0 6px}
-#tpbig b{font-family:var(--hd);font-size:56px;line-height:.9}
-#tpbig span{font-size:13px;color:var(--mut)}
-@media(max-width:700px){#score{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}#tpbig{display:none}.pl{padding:8px 10px;gap:2px 10px}.pl .nm{font-size:18px}.pl .big{font-size:30px}.cards .sm{display:none}}
+@media(max-width:700px){#score{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.pl{padding:8px 10px;gap:2px 10px}.pl .nm{font-size:18px}.pl .big{font-size:30px}.cards .sm{display:none}}
 #main{max-width:1400px;margin:auto;padding:14px 16px 40px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;align-items:start}
 @media(max-width:980px){#main{grid-template-columns:minmax(0,1fr)}}
 .card{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:18px}
-#step .ph{font-family:var(--hd);font-size:15px;font-weight:600;color:var(--c,var(--red))}
+#step .ph{font-family:var(--hd);font-size:15px;font-weight:600;color:var(--c,var(--redt))}
 #step h2{font-size:38px;margin:2px 0 10px}
 #step .txt p{margin:0 0 10px;max-width:68ch}
 #step ol.ck{list-style:none;padding:0;margin:12px 0;display:grid;gap:6px}
@@ -167,18 +163,12 @@ details.box>summary,details.sm>summary{padding:5px 0}
 .legend{position:absolute;left:10px;right:10px;top:8px;font-size:12px;color:#d9d3c0;text-shadow:0 1px 2px #000;pointer-events:none}
 .opgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 @media(max-width:560px){.opgrid{grid-template-columns:minmax(0,1fr)}}
-.op{border:1px solid var(--line);border-left:4px solid var(--c);border-radius:8px;padding:8px 10px;margin-bottom:6px;background:#1d201b}
-.op.x{opacity:.65}.op.dead{opacity:.35}
-.op .h{display:flex;justify-content:space-between;gap:6px;align-items:baseline}
-.op .h b{font-weight:600;overflow-wrap:anywhere}
 .wb{height:8px;background:var(--line);border-radius:3px;margin:6px 0;overflow:hidden}
 .wb i{display:block;height:100%;background:var(--c)}
-.op .ctl{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
-.op .ctl button{min-height:34px;min-width:34px;padding:0 8px;font-size:14px}
 table.vp{width:100%;border-collapse:collapse;font-size:15px}
 table.vp th,table.vp td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:center}
 table.vp th:first-child,table.vp td:first-child{text-align:left}
-table.vp td button{min-height:30px;min-width:30px;padding:0 6px;font-size:13px}
+table.vp td button{min-height:34px;min-width:34px;padding:0 6px;font-size:13px}
 table.vp td:first-child{overflow-wrap:anywhere}
 @media(max-width:520px){table.vp{font-size:14px}table.vp th,table.vp td{padding:6px 2px}.vpe tr{display:grid;grid-template-columns:1fr 1fr 72px;align-items:center;border-bottom:1px solid var(--line)}.vpe th:first-child{display:none}.vpe td:first-child{grid-column:1/-1}table.vpe th,table.vpe td{border:0}table.dct{font-size:12.5px}}
 table.vp .tot{font-family:var(--hd);font-size:22px;font-weight:700}
@@ -189,8 +179,8 @@ table.vp .tot{font-family:var(--hd);font-size:22px;font-weight:700}
 .tl summary{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;min-height:32px;cursor:pointer;list-style:none}.tl summary::-webkit-details-marker{display:none}.tl summary .tlx{color:var(--p1);text-decoration:underline}
 .tlg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:6px}.tlr{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;text-align:left;width:100%}.tlx{font-size:14px;color:var(--mut);white-space:nowrap}.tlr.on{border-color:var(--ok);background:rgba(156,194,91,.14)}.tlr.on .tln{font-weight:600}
 .acts.opl{grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}.acts.opl .pm>button:first-child{flex-wrap:nowrap;align-items:center}
-.tdbadge{display:inline-block;background:rgba(156,194,91,.15);border:1px solid var(--npo);color:#cfe6a8;border-radius:8px;padding:4px 10px;font-size:14px;margin:4px 0}.tdbox{border:1px dashed var(--npo);border-radius:10px;padding:10px;margin:8px 0}.acts button.lead{border-color:var(--ink)}
-.tk{display:inline-flex;align-items:center;text-align:left;line-height:1.25;min-height:30px!important;padding:0 10px!important;font-size:13px!important;border-radius:99px}.tk.on{background:#5b2a24;border-color:#e0483e;color:#ffd7d2}
+.tdbox{border:1px dashed var(--npo);border-radius:10px;padding:10px;margin:8px 0}.acts button.lead{border-color:var(--ink)}
+.tk{display:inline-flex;align-items:center;text-align:left;line-height:1.25;min-height:34px!important;padding:0 10px!important;font-size:13px!important;border-radius:99px}.tk.on{background:#5b2a24;border-color:#e0483e;color:#ffd7d2}
 table.wt{width:100%;border-collapse:collapse;margin:6px 0;font-size:13px}table.wt td{border-bottom:1px solid var(--line);padding:3px 4px}table.wt td:first-child,table.wt td:last-child{overflow-wrap:anywhere}
 .wpick{margin:8px 0}.wpick .acts{margin-top:4px}.wpick button.on{background:var(--ink);color:#1a1c19}.wpick button.on i{color:#1a1c19}
 .fg4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}.fg4 label:first-child{grid-column:1/-1}
@@ -206,7 +196,7 @@ table.wt{width:100%;border-collapse:collapse;margin:6px 0;font-size:13px}table.w
 .die.sel{outline:3px solid var(--p1);outline-offset:2px}.die.roll{animation:roll .45s ease-out}
 @keyframes roll{0%{transform:rotate(-200deg) scale(.4);opacity:0}100%{transform:none;opacity:1}}
 .tally{margin:4px 0;font-size:15px}b.c{color:#ff8f86}.eff{margin:4px 0;padding-left:18px;font-size:14px}
-.dmg{font-family:var(--hd);font-size:20px;color:var(--mut)}.dmg b{font-size:44px;color:var(--red)}
+.dmg{font-family:var(--hd);font-size:20px;color:var(--mut)}.dmg b{font-size:44px;color:var(--redt)}
 .fstat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:8px}.fstat div{border-left:4px solid var(--c);padding:4px 8px;background:#151714;border-radius:6px;display:flex;flex-direction:column;line-height:1.35}
 .fuse button{min-width:88px}.fuse .c{border-color:var(--red);color:#ffb4ad;font-weight:600}.fuse .sel{outline:2px solid var(--ink)}.fch2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin:8px 0}.fch2 button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;line-height:1.3}.fch2 span{font-size:14px;font-weight:400}
 .sec{margin-bottom:22px}
@@ -228,16 +218,8 @@ label.f{display:grid;gap:4px;font-size:14px;color:var(--mut)}
 .tt-act td:first-child{white-space:nowrap;font-weight:600}.tt-act td:nth-child(2){text-align:center}
 .tt-nav{margin-top:16px;align-items:flex-end}
 .tt-ex{border-color:#3d5a33;background:#1b2118}
-details.ply{border:1px solid var(--line);border-radius:8px;margin:6px 0;background:#1a1d18}
-details.ply>summary{cursor:pointer;padding:9px 10px 9px 28px;list-style:none;line-height:1.35;position:relative}
-details.ply>summary::-webkit-details-marker{display:none}
-details.ply>summary::before{content:'▸';position:absolute;left:10px;top:9px;color:var(--mut);transition:transform .15s}
-details.ply[open]>summary::before{transform:rotate(90deg)}
-details.ply .ps{display:block}
-.plb{padding:0 12px 10px 28px;font-size:15px}
-.plb ul{margin:2px 0 6px}
 .chip.on{border-color:var(--ok);color:var(--ok)}
-button.mini{min-height:30px;padding:2px 9px;font-size:13px;margin:2px 0}
+button.mini{min-height:34px;padding:2px 9px;font-size:13px;margin:2px 0}
 .eq{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px}
 .eq label{display:flex;gap:8px;align-items:center;font-size:15px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;cursor:pointer}
 .eq input{width:20px;height:20px;min-height:0}
@@ -268,7 +250,7 @@ button.warn{border-color:#8a3a33;color:#ffb4ab}button.pri.warn{background:#b3372
 .fd-g{border:1px solid var(--line);border-radius:12px;padding:10px;background:#1a1d18}
 .fd-pre{border-left:4px solid var(--mut)}.fd-tp{border-left:4px solid var(--red)}.fd-end{border-left:4px solid var(--ok)}
 .fd-h{font-family:var(--hd);font-size:19px;font-weight:600;margin:0 0 8px;display:flex;gap:8px;align-items:center}
-.fd-x{background:var(--red);color:#fff;border-radius:99px;padding:1px 10px;font-size:15px}
+.fd-x{background:#cf3a30;color:#fff;border-radius:99px;padding:1px 10px;font-size:15px}
 .fd-ph{border:1px dashed var(--line);border-radius:10px;padding:8px}
 .fd-phh{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);margin-bottom:6px;font-weight:600}
 .fd-st .fd-phh{color:#e3b55b}.fd-ff .fd-phh{color:#6fb7d6}
@@ -280,9 +262,8 @@ button.fd-b.fd-hl{border-color:#e3b55b;box-shadow:inset 0 0 0 1px #e3b55b}
 .fd-ar{text-align:center;color:var(--mut);font-size:17px;line-height:1;margin:3px 0}
 .fd-loop{margin-top:8px;font-size:13px;color:#ffb4ab;text-align:center;border-top:1px dashed var(--line);padding-top:6px}
 .kw{color:#f0cf86;text-decoration:underline dotted 1.5px;text-underline-offset:3px;cursor:pointer;border-radius:3px}
-.ph .kw,.fch .kw,.op .h .kw,h2 .kw,h3 .kw,h4 .kw,.chip .kw,#score .kw{color:inherit}
-.kw:hover,.kw:focus-visible{color:#ffe3a6;text-decoration-style:solid;outline:none;background:rgba(240,207,134,.12)}
-#info .iback{margin:0 0 8px;min-height:0;padding:4px 10px}
+.ph .kw,.fch .kw,.kw:hover,.kw:focus-visible{color:#ffe3a6;text-decoration-style:solid;outline:none;background:rgba(240,207,134,.12)}
+#info .iback{margin:0 0 8px;min-height:34px;padding:4px 10px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:50;background:var(--ink);color:#1a1c19;padding:10px 16px;border-radius:10px;font-weight:600;max-width:calc(100% - 32px);box-shadow:0 8px 30px rgba(0,0,0,.5)}
 .sstabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 16px}
 .sstabs button{display:flex;align-items:center;justify-content:center;gap:6px;padding:6px 8px;font-family:var(--hd);font-size:17px;font-weight:600;line-height:1.1;border-bottom:3px solid var(--c);text-align:center}
@@ -299,7 +280,6 @@ button.fd-b.fd-hl{border-color:#e3b55b;box-shadow:inset 0 0 0 1px #e3b55b}
 .acts button i{white-space:nowrap;flex:none}
 #info{z-index:10001}
 .pl .ssx{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:4px}
-.ssdc{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
 
 .ro{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:4px 0 8px}
 .d3b{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;padding:8px 10px;border:1px solid #e3b55b;border-radius:8px}.d3b .mini{min-width:36px}
@@ -309,10 +289,9 @@ button.fd-b.fd-hl{border-color:#e3b55b;box-shadow:inset 0 0 0 1px #e3b55b}
 .fcs{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}.fcs .bad{color:#ffb4ab}
 .fca{display:flex;flex-wrap:wrap;gap:6px}.fca button{flex:1 1 auto;min-width:44px;padding:6px 8px}.fca [data-a=w]{flex:none}.fca .pri{flex:1 0 100%}
 .hp{position:relative;height:24px;border-radius:6px;background:#0f110e;border:1px solid var(--line);overflow:hidden}.hp i{display:block;height:100%;background:#4f7f35}.hp.inj i{background:#b3372d}.hp::after{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:1px dashed rgba(236,230,214,.55)}.hp b{position:absolute;inset:0;display:grid;place-items:center;font-size:14px;line-height:1;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000}
-.op .hp{margin:6px 0}.op .h{align-items:center}.op .h b{flex:1}
 .osym{width:26px;height:26px;flex:none;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}.osym.oE{stroke:#ff9550}.osym.oC{stroke:#8fd0f5;fill:rgba(47,134,184,.35)}.seg .osym{width:20px;height:20px}.seg button.on .osym.oE{stroke:#b04a0c}.seg button.on .osym.oC{stroke:#1d5f86}
 .react{border:2px dashed var(--c);background:#181a22}.react h3{color:var(--c)}
-.chip .chx{min-height:26px;min-width:26px;padding:0;border:0;background:transparent;color:var(--mut)}
+.chip .chx{min-height:34px;min-width:34px;margin:-3px -8px -3px 0;padding:0;border:0;background:transparent;color:var(--mut)}
 .pm{display:flex;gap:4px}.pm>button:first-child{flex:1}.pm .mns,.pw .mns{flex:none;justify-content:center;min-width:52px}.pw .mns{width:100%;margin-top:4px}.pw:has(.mns)>button:first-child{height:auto}.pw:has(.mns)>.ib{bottom:auto;top:11px}
 .acts button.sel{border-color:var(--ok);background:rgba(156,194,91,.14)}
 .die.norr{cursor:default}button.die.norr:not(.auto):disabled{opacity:.85}button.die:not(.norr):not(.sel):not(:disabled){box-shadow:0 0 0 2px #e3b55b}
@@ -353,7 +332,7 @@ table.wt th{text-align:left;font-weight:600;color:var(--mut);padding:3px 4px}tab
 .hpr{display:flex;align-items:center;gap:6px}.hpr .hp{flex:1;min-width:90px}
 .tkb{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:2px;min-width:34px;min-height:34px;padding:3px;border:1px solid var(--t);border-radius:8px;background:color-mix(in srgb,var(--t) 14%,#14160f);color:var(--t)}
 .tsym{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.tltr{font:700 15px/1 var(--hd)}.tpip{font-size:12px;font-weight:700}
-.tkr{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}.tkr .tkc,.op .tkr .tkc{display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:2px 10px 2px 6px;font-size:13px;color:var(--mut)}.tkr .tkc .tsym{width:20px;height:20px}.tkr .tkc.on{border-color:var(--t);color:var(--ink);background:color-mix(in srgb,var(--t) 18%,transparent)}.tkr .tkc.on .tsym,.tkr .tkc.on .tltr{color:var(--t)}
+.tkr{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}.tkr .tkc{display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:2px 10px 2px 6px;font-size:13px;color:var(--mut)}.tkr .tkc .tsym{width:20px;height:20px}.tkr .tkc.on{border-color:var(--t);color:var(--ink);background:color-mix(in srgb,var(--t) 18%,transparent)}.tkr .tkc.on .tsym,.tkr .tkc.on .tltr{color:var(--t)}
 .tkbig{color:var(--t)}.tkbig .tsym{width:64px;height:64px}.tkbig .tltr{font-size:40px}
 .tmkb .row{margin-top:8px}.tkbn{color:var(--t);display:inline-flex}
 /* very narrow phones (320 px): everything but the map a little smaller, so that the layout for 360 px fits */
@@ -363,6 +342,19 @@ table.wt th{text-align:left;font-weight:600;color:var(--mut);padding:3px 4px}tab
 .fl li.fl-t{counter-increment:none;padding-left:10px;border-left-color:var(--line);color:var(--mut)}.fl li.fl-t::before{content:none}
 .fl-h{display:flex;justify-content:space-between;gap:10px}.fl-d{flex:none;white-space:nowrap}.fl-c{color:#ffb4ad}.fl-n{margin-top:3px;font-size:13.5px;color:var(--mut)}
 .fl-w{display:grid;grid-template-columns:auto minmax(30px,1fr) auto;gap:8px;align-items:center;margin-top:4px;font-size:13.5px}.fl-w i{height:7px;border-radius:4px;background:#0f110e;overflow:hidden}.fl-w u{display:block;height:100%}
+/* one line per operative (opLine in ui/datacards.js); tapping opens stats and buttons */
+.ol{border:1px solid var(--line);border-left:4px solid var(--c);border-radius:8px;background:#1d201b;margin-bottom:6px}.ol.x>summary{opacity:.75}.ol.dead>summary{opacity:.5}
+.ol>summary{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 10px;cursor:pointer;list-style:none}.ol>summary::-webkit-details-marker{display:none}
+.ol>summary>b{flex:1;font-weight:600;line-height:1.2;overflow-wrap:anywhere}.ol .hpr{flex:0 0 auto}.ol .hpr .hp{flex:none;width:74px;min-width:0}
+.olb{display:grid;gap:8px;padding:4px 10px 10px}.ol .fca button{min-height:38px;font-size:14px}
+.fxd{font-size:14px;margin-top:6px}.fxb{margin-top:10px}.fxb h4{margin:0 0 6px;font-size:15px}
+details.fold{margin:8px 0}.fold .tlx{color:var(--p1);text-decoration:underline;margin-left:8px}.fold>summary .fxr{display:inline-flex;vertical-align:middle}
+.nadd .nb{grid-column:1/-1;margin-top:6px;display:grid;gap:4px}.nadd .nb .hint{margin:0}
+#kzdisp>summary{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:4px 10px;font-size:14px;border:1px solid var(--line);background:var(--pan2);border-radius:8px;cursor:pointer;list-style:none}#kzdisp>summary::-webkit-details-marker{display:none}#kzdisp>summary::after{content:"▾"}#kzdisp[open]{flex:1 0 100%}#kzdisp>div{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.rt{border-bottom:1px solid var(--line)}.rt>summary{cursor:pointer;padding:9px 0;min-height:44px}.rt>summary h3{display:inline;margin:0}#rq{margin-bottom:8px}
+@media(max-width:700px){.pl .nm,.pl .tm{grid-column:1/-1}.pl .vpb,.pl .cpv{grid-row:3}.pl .vpb{grid-column:1;text-align:left}.pl .cpv{grid-column:3}.pl .cpv button{min-width:36px;min-height:36px}}
+.tk>.srcb{margin-right:3px}.tk>b{margin-right:6px;font-size:13px}
+.row>.ckl{min-height:34px}
 /* only in the standalone app: ⋯ menu, safe areas */
 #top{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
 body{padding-bottom:env(safe-area-inset-bottom)}
@@ -387,8 +379,8 @@ body{padding-bottom:env(safe-area-inset-bottom)}
     <input type="file" id="x-file" accept="application/json,.json" hidden>
     <button data-ex="open" id="x-ex">▶ Example game</button>
     <p id="x-msg">Saves the current game, setup, rosters, ploys and saved weapons as a file.</p>
-    <p class="vv">Version v30</p>
-    <p>Claude 1797977039-eeb1 · Build 2026-12-22</p>
+    <p class="vv">Version v31</p>
+    <p>Claude 1797978653-0890 · Build 2026-12-22</p>
     <p id="x-ver"></p>
   </div></details>
 </div></header>
@@ -418,14 +410,16 @@ body{padding-bottom:env(safe-area-inset-bottom)}
       <button data-kz="zout" id="kzzout" aria-label="Zoom out" title="Zoom out">－</button>
       <button data-kz="turn" id="kzturn" title="Turn the view by a quarter">↻ 90°</button>
       <button data-kz="ctr" id="kzctr">Recenter</button>
-      <button data-kz="spin" id="kzspin">Rotation: off</button>
-      <button data-kz="lbl" id="kzlbl">Labels: on</button>
-      <button data-kz="mk" id="kzmk">Markers: on</button>
-      <button data-kz="dims" id="kzdim">Dimensions: on</button>
-      <button data-kz="unit" id="kzunit" title="Show distances and dimensions in the killzone model in inches or centimetres">Unit: inches</button>
-      <button data-kz="meas" id="kzmeas">Measure</button>
-      <button data-kz="edit" id="kzedit">Edit layout</button>
       <button data-kz="pan" id="kzpan" title="One finger moves the view instead of rotating it">Move: off</button>
+      <button data-kz="meas" id="kzmeas">Measure</button>
+      <details id="kzdisp"><summary>Display</summary><div>
+        <button data-kz="lbl" id="kzlbl">Labels: on</button>
+        <button data-kz="mk" id="kzmk">Markers: on</button>
+        <button data-kz="dims" id="kzdim">Dimensions: on</button>
+        <button data-kz="unit" id="kzunit" title="Show distances and dimensions in the killzone model in inches or centimetres">Unit: inches</button>
+        <button data-kz="spin" id="kzspin">Rotation: off</button>
+        <button data-kz="edit" id="kzedit">Edit layout</button>
+      </div></details>
     </div>
     <div id="kzinfo"></div>
   </div>
@@ -4374,6 +4368,7 @@ function renderTop() {
         `<i class="${G && G.step !== 'pre-setup' && G.step !== 'pre-select' && G.step !== 'pre-deploy' ? (i < G.tp || G.over ? 'done' : i == G.tp ? 'on' : '') : ''}"></i>`,
     )
     .join('');
+  $('tps').title = G && (nem() || cpve()) ? 'Turning Points: ' + nMaxTxt() : 'Turning Points: of 4';
   $('phase').textContent = tutS().on
     ? 'Tutorial'
     : !G || S.view === 'setup'
@@ -4401,18 +4396,14 @@ function renderScore() {
   el.hidden = false;
   const P = s => {
     const npo = s == 1 && pve();
-    const cardBtns = PK().cards && !npo ? cardsHtml(s) : '';
+    const iniCards = PK().cards && !npo ? cardsHtml(s) : '';
     return `<div class="pl" style="--c:${col(s)}"><div class="nm">${esc(pname(s))}</div>
   <div class="big vpb">${total(s)}<small>VP</small></div>
-  ${npo ? `<div class="big cpv">${alive(1).length}<small>NPOs</small></div>` : `<div class="big cpv">${G.cp[s]}<small>CP</small></div>`}
+  ${npo ? `<div class="big cpv">${alive(1).length}<small>NPOs</small></div>` : `<div class="cpv"><button data-a="cp" data-s="${s}" data-d="-1" aria-label="CP minus">−</button><div class="big">${G.cp[s]}<small>CP</small></div><button data-a="cp" data-s="${s}" data-d="1" aria-label="CP plus">+</button></div>`}
   <div class="tm">${esc(tname(s))} ${G.init === s ? '<span class="ini">Initiative</span>' : ''}</div>
-  ${npo ? '' : `<div class="cpb"><button data-a="cp" data-s="${s}" data-d="-1" aria-label="CP minus">−</button><button data-a="cp" data-s="${s}" data-d="1" aria-label="CP plus">+</button><span class="sm mut">CP</span></div>`}
-  ${cardBtns}</div>`;
+  ${iniCards}</div>`;
   };
-  el.innerHTML =
-    P(0) +
-    `<div id="tpbig"><span>Turning Point</span><b>${G.step.startsWith('pre') ? '–' : G.tp}</b><span>${nem() || cpve() ? nMaxTxt() : 'of 4'}</span></div>` +
-    P(1);
+  el.innerHTML = P(0) + P(1);
 }
 function cardsHtml(s) {
   const c = g().cards[s];
@@ -4633,7 +4624,7 @@ function renderStep() {
         break;
       case 'end':
         h = 'End of the battle';
-        ph = 'Result';
+        ph = '';
         b = endHtml();
         break;
     }
@@ -4654,8 +4645,8 @@ function renderStep() {
               : G.step === 'pre-setup' && !P.tac
                 ? ['Select operatives', 'Hidden selection and equipment']
                 : NEXTTXT[G.step];
-  el.style.setProperty('--c', G.step === 'fire' && curSide() != null ? col(curSide()) : 'var(--red)');
-  el.innerHTML = `<div class="ph">${esc(ph)}${G.step.startsWith('pre') || G.over ? '' : ' · TP ' + G.tp}</div><h2>${esc(h)}</h2>${tutBox(G.step)}<div class="txt">${b}</div>${extra}
+  el.style.setProperty('--c', G.step === 'fire' && curSide() != null ? col(curSide()) : 'var(--redt)');
+  el.innerHTML = `${ph ? `<div class="ph">${esc(ph)}${G.step.startsWith('pre') || G.over ? '' : ' · TP ' + G.tp}</div>` : ''}<h2>${esc(h)}</h2>${tutBox(G.step)}<div class="txt">${b}</div>${extra}
  ${G.step === 'end' ? '' : `<div class="nav"><div class="nx">${why ? `<span>${esc(why)}</span>` : `Next up: <b>${esc(nx[0])}</b> · ${esc(nx[1])}`}</div><button class="pri" data-a="next" ${why ? 'disabled' : ''}>Next →</button></div>`}
  <details class="box"><summary>Log (${G.log.length})</summary><ol class="log">${G.log.map(l => `<li>${esc(l)}</li>`).join('')}</ol></details>`;
 }
@@ -5149,14 +5140,14 @@ function ployWhen(s, x) {
   return a && !own ? '' : 'When an enemy operative attacks yours';
 }
 const spent = (s, x) => !!g().used[s][x.id] && x.id !== 'cr';
-function ployBtns(s, type, only) {
+function ployBtns(s, type, only, head) {
   const G = g();
   if (s == 1 && pve()) return '';
   const list = S.cfg.p[s].ploys.filter(x => x.t === type);
   const all = (type === 'F' ? [{ id: 'cr', n: 'Command Re-roll', c: 1, t: 'F' }] : []).concat(list).filter(x => !only || only(x));
   if (!list.length && type === 'S')
     return `<p class="hint">${esc(pname(s))}: no Strategy Ploys stored for this team. Enter them in the Ploys &amp; Equipment tab.</p>`;
-  return `<div style="margin:6px 0"><b style="color:${col(s)}">${esc(pname(s))}</b> <span class="sm mut">${G.cp[s]}CP</span><div class="acts" style="margin-top:4px">${all
+  return `<div style="margin:6px 0"><span class="sm mut">${head || `CP available: ${G.cp[s]}`}</span><div class="acts" style="margin-top:4px">${all
     .map(x => {
       const cr = x.id === 'cr',
         n = G.used[s][x.id] || 0,
@@ -5260,7 +5251,7 @@ function ffPloys() {
     });
   return h;
 }
-/* ui/datacards: Order symbols and the large operative cards of the Firefight phase (health bar, wounds, Activate) */
+/* ui/datacards: Order symbols, operative cards (Activate, active operative) and one-line operatives that open when tapped */
 const ORDN = { E: 'Engage', C: 'Conceal' };
 /* own drawings: orange crosshair = Engage, blue shield = Conceal */
 const ordSym = v =>
@@ -5282,21 +5273,37 @@ let FC_SHOWN = new Set();
 function opState(o) {
   return o.inc ? 'incapacitated' : o.esc ? 'escaped' : o.res ? 'in reserve' : o.st === 'X' ? 'expended' : 'ready';
 }
-/* btn = html of the main button (Activate ..), '' for none */
-function ffCard(s, o, btn, note) {
+/* APL, Move, Save and behaviour as they are now */
+function opStats(s, o) {
   const t = tplOf(s, o),
-    inj = isInj(o),
-    d = `data-s="${s}" data-id="${o.id}"`;
-  if (btn != null) FC_SHOWN.add(o.id);
-  const mv = t && t.mv ? (inj && !moveIgnored(s, o) ? `<b class="bad">${moveNow(s, o, t.mv)}"</b>` : t.mv + '"') : '';
-  const st = [
-    o.nem ? 'Control ' + o.nem.ctl : 'APL ' + frApl(g().act && g().act.id == o.id ? g().act : { s, acts: [] }, o),
-    mv ? 'Move ' + mv : '',
-    t && t.sv ? 'Save ' + t.sv + '+' : '',
-    o.beh ? esc(behOf(o.beh).n) : '',
-  ].filter(Boolean);
-  const tk = [fxChips(s, o)];
-  return `<div class="fc ${o.inc ? 'dead' : o.st === 'X' ? 'x' : ''}" style="--c:${col(s)}"><div class="fch">${o.inc ? '' : ordSym(o.order)}<b>${esc(o.name)}</b><span class="sm mut">${opState(o)}</span></div>${hpRow(s, o)}<div class="fcs sm">${st.map(x => `<span>${x}</span>`).join('')}${tk.join('')}</div>${note ? `<p class="hint">${note}</p>` : ''}<div class="fca"><button data-a="w" ${d} data-d="-1" aria-label="1 damage to ${esc(o.name)}">−1</button><button data-a="w" ${d} data-d="1" aria-label="${esc(o.name)} regains 1 wound">+1</button>${t ? `<button data-a="info" data-k="xdc|${s}|${esc(o.id)}">Datacard</button>` : ''}${btn === '' || o.inc ? '' : `<button data-a="info" data-k="fx|${s}|${esc(o.id)}">Effects</button>`}${btn || ''}</div></div>`;
+    a = g().act,
+    mv = t && t.mv ? (isInj(o) && !moveIgnored(s, o) ? `<b class="bad">${moveNow(s, o, t.mv)}"</b>` : t.mv + '"') : '';
+  return [o.nem ? 'Control ' + o.nem.ctl : 'APL ' + frApl(a && a.id == o.id ? a : { s, acts: [] }, o), mv ? 'Move ' + mv : '', t && t.sv ? 'Save ' + t.sv + '+' : '', o.beh ? esc(behOf(o.beh).n) : '', o.ca ? 'Counteract used' : '']
+    .filter(Boolean)
+    .map(x => `<span>${x}</span>`)
+    .join('');
+}
+const wBtn = (s, o, d) =>
+  `<button data-a="w" data-s="${s}" data-id="${o.id}" data-d="${d}" aria-label="${d < 0 ? `${-d} damage to ${esc(o.name)}` : `${esc(o.name)} regains ${d} wound`}">${d < 0 ? '−' + -d : '+' + d}</button>`;
+const cardBtns = (s, o) =>
+  (tplOf(s, o) ? `<button data-a="info" data-k="xdc|${s}|${esc(o.id)}">Datacard</button>` : '') +
+  (o.inc ? '' : `<button data-a="info" data-k="fx|${s}|${esc(o.id)}">Effects</button>`);
+/* large card. btn = html of the main button (Activate ..), '' for the active operative: its effects are listed below the card */
+function ffCard(s, o, btn, note) {
+  FC_SHOWN.add(o.id);
+  return `<div class="fc ${o.inc ? 'dead' : o.st === 'X' ? 'x' : ''}" style="--c:${col(s)}"><div class="fch">${o.inc ? '' : ordSym(o.order)}<b>${esc(o.name)}</b><span class="sm mut">${opState(o)}</span></div>${hpRow(s, o)}<div class="fcs sm">${opStats(s, o)}${btn === '' ? '' : fxChips(s, o)}</div>${note ? `<p class="hint">${note}</p>` : ''}<div class="fca">${wBtn(s, o, -1)}${wBtn(s, o, 1)}${cardBtns(s, o)}${btn || ''}</div></div>`;
+}
+/* one line per operative: order, name, state, tokens, health bar. Tapping opens stats and buttons.
+   full = Operatives tab, where order and state can be changed by hand */
+function opLine(s, o, full) {
+  const k = (full ? 'ol-' : 'oq-') + s + '-' + o.id,
+    d = `data-s="${s}" data-id="${o.id}"`,
+    st = opState(o);
+  return `<details class="ol${o.inc ? ' dead' : o.st === 'X' ? ' x' : ''}" style="--c:${col(s)}" data-k="${esc(k)}" ${OPEN.has(k) ? 'open' : ''}><summary>${o.inc ? '' : ordSym(o.order)}<b>${esc(o.name)}</b>${st === 'ready' ? '' : `<span class="sm mut">${st}</span>`}${hpRow(s, o)}</summary><div class="olb"><div class="fcs sm">${opStats(s, o)}${fxChips(s, o)}</div><div class="fca">${full ? wBtn(s, o, -3) : ''}${wBtn(s, o, -1)}${wBtn(s, o, 1)}${
+    full
+      ? `<button data-a="ord" ${d}>Order ↔</button><button data-a="st" ${d}>${o.st === 'R' ? '→ expended' : '→ ready'}</button><button data-a="kill" ${d}>${o.inc ? 'Back' : 'Incapacitate'}</button>`
+      : ''
+  }${cardBtns(s, o)}</div>${full && nem() ? nOpExtra(s, o) : ''}</div></details>`;
 }
 const actBtn = (s, o, a, lab, x) => `<button class="pri" data-a="${a}" data-s="${s}" data-id="${o.id}" ${x || ''}>${lab}</button>`;
 /* all operatives that are not shown above, wounds can be changed here at any time */
@@ -5308,10 +5315,10 @@ function hpQuick() {
   return `<div class="box"><h3>${FC_SHOWN.size ? 'Other operatives' : 'Operatives'}</h3><div class="${shown.length > 1 ? 'opgrid' : ''}">${shown
     .map(
       ([s, l]) =>
-        `<div><p class="sm" style="color:${col(s)};font-weight:600;margin:0 0 4px">${esc(pname(s))}</p><div class="${shown.length > 1 ? '' : 'fcg'}">${l
+        `<div><p class="sm" style="color:${col(s)};font-weight:600;margin:0 0 4px">${esc(pname(s))}</p><div>${l
             .slice()
             .sort((a, b) => !!a.inc - !!b.inc)
-            .map(o => ffCard(s, o))
+            .map(o => opLine(s, o))
             .join('')}</div></div>`,
     )
     .join('')}</div></div>`;
@@ -6299,7 +6306,7 @@ function frOptF(w) {
 }
 /* setup */
 function frSetup() {
-  return `<div class="box" style="margin-top:10px"><label class="ckl"><input type="checkbox" data-fr="on" ${frOn() ? 'checked' : ''}> <b>Include faction rules</b></label><p class="hint">${frOn() ? "On: the tracker applies each team's faction rules in the game sequence and in the dice section, e.g. Chapter Tactics, Astartes, Poison, Gore Tanks, Sermon and Blaze." : 'Off: quick game without faction rules. Team rules can still be read but are not applied.'}</p><label class="ckl"><input type="checkbox" data-fr="ab" ${abOn() ? 'checked' : ''}> <b>Include operative abilities</b></label><p class="hint" style="margin-bottom:0">${abOn() ? 'On: abilities and unique actions on the datacards are applied, e.g. Iron Halo, Camo Cloak, Brutish, Miracle or Medikit.' : 'Off: abilities stay on the datacards for reference only.'}</p></div>`;
+  return `<div class="box" style="margin-top:10px"><div class="row"><label class="ckl"><input type="checkbox" data-fr="on" ${frOn() ? 'checked' : ''}> <b>Include faction rules</b></label>${ib('su|fr', 'Explain faction rules')}</div><div class="row"><label class="ckl"><input type="checkbox" data-fr="ab" ${abOn() ? 'checked' : ''}> <b>Include operative abilities</b></label>${ib('su|ab', 'Explain operative abilities')}</div></div>`;
 }
 function ctSel(i) {
   const p = S.cfg.p[i];
@@ -7210,6 +7217,7 @@ function infoContent(k) {
   if (ty === 'rr') return rrInfo(r[1], +r[2]);
   if (ty === 'nm' || ty === 'nd' || ty === 'nr') return nInfo(r);
   if (ty === 'tok') return tokInfo(r);
+  if (ty === 'su') return suInfo(r);
   if (ty === 'eq') return eqInfo(r[1]);
   if (ty === 'fe') return feInfo(r[1], r.slice(2).join('|'));
   if (ty === 'p') return ployInfo(+r[1], r.slice(2).join('|'));
@@ -7631,14 +7639,11 @@ const fxChips = (s, o) =>
     .join('');
 const fxRow = e =>
   `<li class="fxl${e.bad ? ' bad' : ''}" style="--s:${SRC[e.c][1]}">${srcB(e.c)}<span><b>${esc(e.n)}</b>${e.k ? ib(e.k, e.n + ' explain') : ''} ${e.bad ? '<span class="fxm">disadvantage</span> ' : ''}${esc(e.t)}</span></li>`;
-/* the whole overview: totals, effects now, ploys, rules that are always on */
+/* the whole overview behind the Effects button: totals, effects now, tokens, APL changes, rules that are always on */
 function fxPanel(s, o) {
   const G = g(),
     t = tplOf(s, o),
     a = G.act && G.act.s === s && G.act.id == o.id ? G.act : null,
-    own = fxOwn(s, o),
-    pl = fxPloys(s, o),
-    al = fxAlways(s, o),
     tot = [];
   if (!o.nem) {
     const n = frApl(a || { s, acts: [] }, o),
@@ -7657,17 +7662,27 @@ function fxPanel(s, o) {
   const inf = { stun: 'kw|stun', sgr: 'eq|stun', nurg: 'tp|plague-marines|Nurglings' };
   const b = (k, n) => `<span class="nw"><button class="mini${o.ape && o.ape[k] ? ' on' : ''}" data-a="f:ape" data-s="${s}" data-id="${esc(o.id)}" data-k="${k}">${srcB(APE[k][1])} ${n}</button>${ib(inf[k], n + ' reveal')}</span>`;
   const nur = [0, 1].some(x => x !== s && !(x === 1 && pve()) && isT(x, 'plague-marines'));
-  return `<div class="fxp"><div class="fxtot">${tot.join('')}</div>${
-    own.length || pl.length ? `<ul class="fxu">${own.concat(pl).map(fxRow).join('')}</ul>` : '<p class="hint">No temporary effects.</p>'
-  }${tokCtl(s, o)}${
+  return `<div class="fxp"><div class="fxtot">${tot.join('')}</div>${fxList(s, o) || '<p class="hint">No temporary effects.</p>'}${tokCtl(s, o)}${
     o.nem ? '' : `<div class="row fxa"><span class="sm mut">APL −1 until the end of its next activation:</span>${b('stun', 'Stun')}${b('sgr', 'Stun Grenade')}${nur ? b('nurg', 'Nurglings') : ''}</div>`
-  }${
-    al.length
-      ? `<p class="sm mut" style="margin:8px 0 4px">Always on (tap for the rule):</p><div class="fxr">${al.map(e => `<button type="button" class="fxc" style="--s:${SRC[e.c][1]}" data-a="info" data-k="${esc(e.k)}">${srcB(e.c)}<span>${esc(e.n)}</span></button>`).join('')}</div>`
-      : ''
-  }</div>`;
+  }${fxOn(s, o)}</div>`;
 }
-const fxBox = (s, o) => `<div class="box fxb"><h3>Active effects${ib('src', 'What the colours mean')}</h3>${fxPanel(s, o)}</div>`;
+/* effects that apply now */
+function fxList(s, o) {
+  const L = fxOwn(s, o).concat(fxPloys(s, o));
+  return L.length ? `<ul class="fxu">${L.map(fxRow).join('')}</ul>` : '';
+}
+/* rules that are always on, folded into one line */
+function fxOn(s, o) {
+  const al = fxAlways(s, o);
+  return al.length
+    ? `<details class="fxd" data-k="fxd" ${OPEN.has('fxd') ? 'open' : ''}><summary>Always on: ${al.length} rule${al.length > 1 ? 's' : ''}</summary><div class="fxr">${al.map(e => `<button type="button" class="fxc" style="--s:${SRC[e.c][1]}" data-a="info" data-k="${esc(e.k)}">${srcB(e.c)}<span>${esc(e.n)}</span></button>`).join('')}</div></details>`
+    : '';
+}
+/* below the card of the active operative. Stats are on the card, tokens and APL changes behind its Effects button */
+function fxBox(s, o) {
+  const l = fxList(s, o);
+  return (l ? `<div class="fxb"><h4>Active effects${ib('src', 'What the colours mean')}</h4>${l}</div>` : '') + fxOn(s, o);
+}
 function fxInfo(k) {
   if (k === 'src')
     return {
@@ -12129,7 +12144,7 @@ function nOpExtra(s, o) {
   if (!G || !G.nm) return '';
   let h = '';
   if (o.nem)
-    h += `<div class="sm mut" style="margin-top:4px">Nemesis · Control ${o.nem.ctl} · activations ${o.na || 0}/2${o.nem.player ? ' · ' + (o.apu || 0) + '/5AP' : ''}</div>`;
+    h += `<div class="sm mut" style="margin-top:4px">Nemesis activations ${o.na || 0}/2${o.nem.player ? ' · ' + (o.apu || 0) + '/5AP' : ''}</div>`;
   const b = [];
   if (s === 0 && (o.esc || G.nm === 'amb1' || (G.nm === 'jo3' && G.mv.extr)) && !o.inc)
     b.push(
@@ -12140,7 +12155,7 @@ function nOpExtra(s, o) {
       `<button data-a="n:res2" data-s="${s}" data-id="${o.id}" class="tk ${o.res ? 'on' : ''}">${o.res ? 'Reserve ✓' : 'Reserve'}</button>`,
     );
   if (s === 2 && !o.inc) b.push(`<button data-a="n:dep" data-s="2" data-id="${o.id}" class="tk">${o.res ? 'Set up' : 'Back to reserve'}</button>`);
-  if (b.length) h += `<div class="ctl" style="margin-top:4px">${b.join('')}</div>`;
+  if (b.length) h += `<div class="fca">${b.join('')}</div>`;
   return h;
 }
 /* ---------- Ploys- und Regeln-Tab ---------- */
@@ -12316,13 +12331,13 @@ function nemBox(s, npo) {
  }</div>
  ${c.pre && NPRE[c.pre] ? `<p class="hint">Example from the book, intended for ${esc(NPRE[c.pre].team)}.</p>` : ''}${lockA ? '<p class="hint">A NEMESIS NPO has the same faction as the other NPOs.</p>' : `<p class="hint">The faction must match your kill team (e.g. IMPERIUM for Angels of Death and Sanctifiers, CHAOS for Plague Marines and Goremongers).</p>`}
  <p class="sm">Control ${Z.ctl} · Move ${Z.mv}" · Save ${Z.sv}+ · ${Z.w} wounds · <b>${al[1]}</b>${ib('nr|' + c.alg, al[1] + ' reveal')}</p>
- <h3 style="font-size:18px">Weapons <span class="sm" style="color:${u > Z.ws ? 'var(--red)' : 'var(--mut)'}">(${u}/${Z.ws} selections)</span></h3>
- <div class="eq nwp">${NWP.map(w => `<label title="${esc(w[11] || w[7] || '')}"><input type="checkbox" data-nf="wp" data-s="${s}" data-k="${w[0]}" ${c.wp.includes(w[0]) ? 'checked' : ''}><span class="eqn">${esc(w[1])}${w[8] !== 1 ? ` <span class="mut">(${w[8]})</span>` : ''}${w[2] === 'M' ? ' <span class="mut">· melee</span>' : ''}</span></label>`).join('')}</div>
+ <h3 style="font-size:18px">Weapons <span class="sm" style="color:${u > Z.ws ? 'var(--redt)' : 'var(--mut)'}">(${u}/${Z.ws} selections)</span></h3>
+ <details class="fold" data-k="nwp-${s}" ${OPEN.has('nwp-' + s) || !c.wp.length ? 'open' : ''}><summary><span class="fxr">${c.wp.length ? c.wp.filter(x => NWPI[x]).map(x => `<span class="chip on">${esc(NWPI[x][1])}</span>`).join('') : '<span class="mut">Select weapons</span>'}</span><span class="tlx">Change</span></summary><div class="eq nwp">${NWP.map(w => `<label title="${esc(w[11] || w[7] || '')}"><input type="checkbox" data-nf="wp" data-s="${s}" data-k="${w[0]}" ${c.wp.includes(w[0]) ? 'checked' : ''}><span class="eqn">${esc(w[1])}${w[8] !== 1 ? ` <span class="mut">(${w[8]})</span>` : ''}${w[2] === 'M' ? ' <span class="mut">· melee</span>' : ''}</span></label>`).join('')}</div></details>
  ${c.wp.includes('twinned') ? `<label class="f">Twinned applies to${sel('mod', [['', 'Select weapon…']].concat(rsel.map(x => [x, NWPI[x][1]])), c.mod.twinned || '').replace('data-nf="mod"', 'data-nf="mod" data-k="twinned"')}</label>` : ''}${c.wp.includes('paired') ? `<label class="f">Paired applies to${sel('mod', [['', 'Select weapon…']].concat(msel.map(x => [x, NWPI[x][1]])), c.mod.paired || '').replace('data-nf="mod"', 'data-nf="mod" data-k="paired"')}</label>` : ''}
- <h3 style="font-size:18px">Nemesis traits <span class="sm" style="color:${c.tr.length > m ? 'var(--red)' : 'var(--mut)'}">(${c.tr.length}/${m})</span></h3>
+ <h3 style="font-size:18px">Nemesis traits <span class="sm" style="color:${c.tr.length > m ? 'var(--redt)' : 'var(--mut)'}">(${c.tr.length}/${m})</span></h3>
  <div class="eq">${NTR.map(t => `<label title="${esc(t[2])}"><input type="checkbox" data-nf="tr" data-s="${s}" data-k="${t[0]}" ${c.tr.includes(t[0]) ? 'checked' : ''}><span class="eqn">${esc(t[1])}</span>${ib('nr|' + t[0], t[1] + ' reveal')}</label>`).join('')}</div>
  <p class="hint">One trait is mandatory; each unused weapon selection grants another.</p>
- ${P.wp.length ? `<details class="box"><summary><b>Datacard</b>${ib('dcm|' + s, 'Full datacard of the Nemesis')}</summary>${wpTable({ wp: P.wp })}<p class="hint">Traits that permanently change weapons (Fury, Waaagh!, Twinned, Paired) are included.</p></details>` : ''}${err ? `<p class="hint" style="color:var(--red)">${esc(err)}</p>` : ''}`;
+ ${P.wp.length ? `<details class="box"><summary><b>Datacard</b>${ib('dcm|' + s, 'Full datacard of the Nemesis')}</summary>${wpTable({ wp: P.wp })}<p class="hint">Traits that permanently change weapons (Fury, Waaagh!, Twinned, Paired) are included.</p></details>` : ''}${err ? `<p class="hint" style="color:var(--redt)">${esc(err)}</p>` : ''}`;
 }
 function nemCount(s) {
   const C = nC(),
@@ -12356,23 +12371,20 @@ function npoBoxN() {
     h += `<p class="sm">The tracker controls the Ambull side (Ambull and two Borewyrm Infestations). In addition there are the sentries: D6+10 points.</p><div class="row"><button data-a="n:amb1pts">Roll D6+10</button><span class="sm">${C.amb1 ? 'Rolled: <b>' + C.amb1 + '</b> points' : 'not rolled yet'}</span></div>`;
   if (id === 'arc1') h += `<p class="sm">The Archivist starts on your side; the tracker controls him. The NPOs start with 15 points.</p>`;
   const wait = id === 'amb1' && !C.amb1;
-  h += `<h3>${id === 'amb1' ? 'Sentry NPOs' : 'NPOs'} <span class="sm" style="color:${pts > bud ? 'var(--red)' : 'var(--mut)'}">${fpt(pts)} of ${fpt(bud)} points</span></h3><div class="nadds">${L.map(
+  h += `<h3>${id === 'amb1' ? 'Sentry NPOs' : 'NPOs'}${ib('su|pts', 'Explain the points')} <span class="sm" style="color:${pts > bud ? 'var(--redt)' : 'var(--mut)'}">${fpt(pts)} of ${fpt(bud)} points</span></h3><div class="nadds">${L.map(
     ([k, d]) => {
       const n = C.nnpo.filter(x => x.k === k).length,
         no = wait || pts + d[6] > bud + 1e-9;
-      return `<div class="nadd ${n ? 'on' : ''}"><div class="nn"><b>${esc(d[1])}</b>${ib('nd|' + k, d[1] + ' reveal')}</div><div class="ns"><b>${fpt(d[6])} point${d[6] === 1 ? '' : 's'}</b> · APL ${d[2]} · Move ${d[3]}" · Save ${d[4]}+ · ${d[5]} wounds</div><div class="nc"><button data-a="n:npadd" data-d="1" data-k="${k}" aria-label="Remove one ${esc(d[1])}" ${n ? '' : 'disabled'}>−</button><b>${n}</b><button data-a="n:npadd" data-k="${k}" aria-label="Add one ${esc(d[1])}" title="${no ? 'Not enough points left' : ''}" ${no ? 'disabled' : ''}>+</button></div></div>`;
+      return `<div class="nadd ${n ? 'on' : ''}"><div class="nn"><b>${esc(d[1])}</b>${ib('nd|' + k, d[1] + ' reveal')}</div><div class="ns"><b>${fpt(d[6])} point${d[6] === 1 ? '' : 's'}</b> · APL ${d[2]} · Move ${d[3]}" · Save ${d[4]}+ · ${d[5]} wounds</div><div class="nc"><button data-a="n:npadd" data-d="1" data-k="${k}" aria-label="Remove one ${esc(d[1])}" ${n ? '' : 'disabled'}>−</button><b>${n}</b><button data-a="n:npadd" data-k="${k}" aria-label="Add one ${esc(d[1])}" title="${no ? 'Not enough points left' : ''}" ${no ? 'disabled' : ''}>+</button></div>${
+        n && d[8]
+          ? `<div class="nb">${C.nnpo
+              .map((x, j) => (x.k === k ? `<label class="ckl sm"><input type="checkbox" data-nf="npb" data-j="${j}" ${x.b ? 'checked' : ''}><span>${esc(x.name || (n > 1 ? 'No. ' + (C.nnpo.slice(0, j).filter(y => y.k === k).length + 1) : ''))}${x.name || n > 1 ? ': ' : ''}${esc(behOf(d[8][0]).n)} ${esc(d[8][1])}</span></label>` : ''))
+              .join('')}<p class="hint">Otherwise ${esc(behOf(d[7]).n)}</p></div>`
+          : ''
+      }</div>`;
     },
   ).join('')}</div>
- <p class="hint">${wait ? 'First roll the points of the sentries.' : 'NPOs that cost more than the points left cannot be added.'} Unspent points go into the reinforcement pool. For a harder or easier game, start with one point more or less and add one point more or less for each reinforcement.</p>${
-   C.nnpo.length
-     ? `<h3>Selected NPOs <span class="sm mut">(${C.nnpo.length})</span></h3><div class="nsel">${C.nnpo
-         .map((n, j) => {
-           const d = NPOD[n.k];
-           return `<div class="nr"><div class="nn"><b>${esc(d[1])}</b><span class="sm mut">${fpt(d[6])} point${d[6] === 1 ? '' : 's'}</span><button data-a="n:npdel" data-j="${j}" aria-label="Remove ${esc(d[1])}">✕</button></div><input data-nf="npn" data-j="${j}" value="${esc(n.name)}" placeholder="Own name (optional)" aria-label="Own name of ${esc(d[1])}">${d[8] ? `<label class="ckl sm"><input type="checkbox" data-nf="npb" data-j="${j}" ${n.b ? 'checked' : ''}><span>${esc(behOf(d[8][0]).n)} ${esc(d[8][1])} (otherwise ${esc(behOf(d[7]).n)})</span></label>` : `<span class="sm mut">Behaviour: ${esc(behOf(d[7]).n)}</span>`}</div>`;
-         })
-         .join('')}</div>`
-     : ''
- }</div>`;
+${wait ? '<p class="hint">First roll the points of the sentries.</p>' : ''}${npoNames(C.nnpo.map(n => [n.name, NPOD[n.k][1]]), 'data-nf="npn"')}</div>`;
   return h;
 }
 function nMisSel() {
@@ -12432,7 +12444,7 @@ function renderNemSetup() {
     return '';
   };
   $('setup').innerHTML =
-    `<div class="sec" data-ss="gen"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Setup</h2><button class="warn" data-a="resetall" title="Delete the current game and all saved selections">Reset everything</button></div><p class="mut">Nemesis Dossier: ${ML(C.mode) === 'njo' ? 'Joint Ops against NPOs, solo or in co-op. In co-op you are one player together.' : 'Nemesis Ops and Adversary Ops, player vs player.'}</p><div class="box tt-ex"><div class="row" style="justify-content:space-between"><span class="sm"><b>New to this mode?</b> The tutorial explains it step by step${ML(C.mode) === 'njo' ? ', the example game shows a whole mission' : ''}.</span><span class="row"><button data-a="tut-open" data-v="0">Start tutorial</button>${ML(C.mode) === 'njo' ? '<button data-ex="open" data-scn="njo">▶ Example game</button>' : ''}</span></div></div>
+    `<div class="sec" data-ss="gen"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Setup${ib('su|gen', 'About the setup')}</h2><button class="warn" data-a="resetall" title="Delete the current game and all saved selections">Reset everything</button></div><div class="box tt-ex"><div class="row" style="justify-content:space-between"><span class="sm"><b>New to this mode?</b> The tutorial explains it step by step${ML(C.mode) === 'njo' ? ', the example game shows a whole mission' : ''}.</span><span class="row"><button data-a="tut-open" data-v="0">Start tutorial</button>${ML(C.mode) === 'njo' ? '<button data-ex="open" data-scn="njo">▶ Example game</button>' : ''}</span></div></div>
  <div class="fg"><label class="f">Game mode<select data-f="mode">${modeOpts(C.mode)}</select></label>${nMisSel()}
  ${kzSel()}${layoutSel()}</div>${nMisCard()}${frSetup()}</div>
  <div class="sec" data-ss="p0"><h2 style="color:var(--p0)">${ML(C.mode) === 'njo' ? 'Your kill team' : 'Player 1'}</h2>${playerBox(0, nemSec(0))}</div>
@@ -12620,9 +12632,6 @@ function onNemClick(a, t) {
       }
       if (nPts() + NPOD[t.dataset.k][6] > nBudget() + 1e-9) return true;
       C.nnpo.push({ id: uid(), k: t.dataset.k, b: false, name: '' });
-      return true;
-    case 'npdel':
-      C.nnpo.splice(+t.dataset.j, 1);
       return true;
     case 'amb1pts':
       C.amb1 = d6() + 10;
@@ -13557,7 +13566,7 @@ document.addEventListener(
   'toggle',
   e => {
     const t = e.target;
-    if (t && t.dataset && t.dataset.k) {
+    if (t && t.dataset && t.dataset.k && !t.dataset.q) {
       t.open ? OPEN.add(t.dataset.k) : OPEN.delete(t.dataset.k);
     }
   },
@@ -13574,39 +13583,6 @@ function plk(s, x) {
 function pch(s, n) {
   const G = g();
   return G && G.pch && G.pch[s] ? G.pch[s][n] : '';
-}
-function stratRules(s, ctx, type) {
-  type = type || 'S';
-  const G = g();
-  const p = S.cfg.p[s];
-  const list = p.ploys.filter(x => x.t === type);
-  if (!list.length || (s == 1 && pve())) return '';
-  return `<div class="plr"><p class="hint" style="margin-top:8px"><b style="color:${col(s)}">${esc(pname(s))}</b> · expand rules</p>${list
-    .map(x => {
-      const X = plx(s, x.n);
-      const on = G && G.used[s][x.id];
-      const k = 'pl-' + ctx + '-' + s + '-' + x.id;
-      const ch = pch(s, x.n);
-      const imm = type === 'F' || (X && X.du === 'Immediately.');
-      const lock = X && X.no1 && G && G.tp === 1;
-      let b = '';
-      if (X) {
-        if (X.w) b += `<p class="sm" style="margin:4px 0"><b>When:</b> ${esc(X.w)}</p>`;
-        b += `<ul class="rl">${X.e.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`;
-        if (X.ch)
-          b += `<p class="sm" style="margin:6px 0 2px"><b>${on ? 'Selected' : 'Selection'}:</b></p><div class="wr">${X.ch.map(([v, d]) => (on ? `<button data-a="pch" data-s="${s}" data-n="${esc(x.n)}" data-v="${esc(v)}" class="${ch === v ? 'on' : ''}" title="${esc(d)}">${esc(v)}</button>${ib('ch|' + s + '|' + x.n + '|' + v, v + ' reveal')}` : `<span class="chip">${esc(v)}: ${esc(d)}</span>${ib('ch|' + s + '|' + x.n + '|' + v, v + ' reveal')}`)).join('')}</div>`;
-        if (X.x) b += `<p class="hint">${esc(X.x)}</p>`;
-        if (X.dn || X.dnc)
-          b += `<p class="sm"><b>When rolling:</b> ${esc(X.dnc ? (X.dnc[ch] ? X.dnc[ch][1] : 'depends on the selection.') : X.dn)}</p>`;
-        b +=
-          type === 'F'
-            ? `<p class="hint">Costs ${+x.c}CP · once per Turning Point</p>`
-            : `<p class="hint">Cost ${+x.c}CP · duration: ${esc(X.du || 'until the end of the Turning Point.')}${lock ? ' · Cannot be used in TP 1.' : ''}</p>`;
-      } else b += `<p class="sm">${esc(x.d || 'No rule entered.')}</p><p class="hint">No detailed rules are stored for this team.</p>`;
-      b += `<p class="hint">${lnk('kill-teams/' + (p.team && p.team !== 'custom' ? p.team : ''), 'Full text on Wahapedia')}</p>`;
-      return `<details class="ply" data-k="${k}" ${OPEN.has(k) ? 'open' : ''}><summary><b>${esc(x.n)}</b>${ib('p|' + s + '|' + x.n, x.n + ' reveal')} <span class="mut sm">${+x.c}CP</span>${on ? ` <span class="chip on">${imm ? 'used' : 'active'}${ch ? ': ' + esc(ch) : ''}</span>` : ''}<span class="sm mut ps">${esc(plk(s, x))}</span></summary><div class="plb">${b}</div></details>`;
-    })
-    .join('')}</div>`;
 }
 function stratDice(d, shoot) {
   const G = g();
@@ -13795,7 +13771,7 @@ const TUT = [
     b: '<ol class="flow"><li>Select an enemy operative within control range. It retaliates.</li><li>Both select a melee weapon and roll simultaneously. Each assisting operative improves the Hit stat by 1.</li><li>Then they take turns, the attacker first. Each turn uses up one success, to <b>strike</b> or to <b>block</b>.</li><li>The fight ends when an operative is incapacitated or all successes are used up. If one side has none left, the other goes on alone.</li></ol><p><b>Strike</b>: the enemy suffers the damage at once, the normal value for a normal success, the critical value for a critical one.</p><p><b>Block</b>: the enemy loses one success that it has not used yet. A normal success only blocks a normal one, a critical success blocks any.</p><p><b>Example.</b> The attacker (damage 4, critical 5) rolled 1 critical and 1 normal success, the defender (damage 3) 2 normal ones. Both have 10 wounds.</p>' +
       fightList(
         [
-          { n: 'Attacker', c: '#e0483e', w: 10, m: 10 },
+          { n: 'Attacker', c: '#f2756b', w: 10, m: 10 },
           { n: 'Defender', c: '#41a9c9', w: 10, m: 10 },
         ],
         [
@@ -14141,12 +14117,6 @@ function fireHtml() {
   h += `<div class="row" style="margin-top:10px"><button class="pri" data-a="endact">${a.ca ? 'End counteraction' : 'End activation'}</button></div></div>`;
   return h + hpQuick();
 }
-function opCard(s, o, mini) {
-  const inj = !o.inc && o.w < o.mw / 2;
-  return `<div class="op ${o.inc ? 'dead' : o.st === 'X' ? 'x' : ''}" style="--c:${col(s)}"><div class="h">${o.inc ? '' : ordSym(o.order)}<b>${esc(o.name)}</b><span class="sm mut">${o.inc ? 'incapacitated' : o.esc ? 'escaped' : o.res ? 'in reserve' : o.st === 'X' ? 'expended' : 'ready'}</span></div>${hpRow(s, o)}
- <div class="ctl"><button data-a="w" data-s="${s}" data-id="${o.id}" data-d="-1" aria-label="1 damage">−1</button>${mini ? '' : `<button data-a="w" data-s="${s}" data-id="${o.id}" data-d="-3" aria-label="3 damage">−3</button>`}<span class="sm" style="min-width:52px;text-align:center"><b>${o.w}</b>/${o.mw} W</span><button data-a="w" data-s="${s}" data-id="${o.id}" data-d="1" aria-label="Regain 1 wound">+1</button>${inj ? '<span class="wtag">injured</span>' : ''}${mini ? '' : `<span class="chip ord${o.order === 'E' ? 'E' : 'C'}">${o.order === 'E' ? 'Engage' : 'Conceal'}</span>${o.ca ? '<span class="chip">Counteract used</span>' : ''}${o.beh ? `<span class="chip">${behOf(o.beh).n}</span>` : ''}<button data-a="ord" data-s="${s}" data-id="${o.id}">Order ↔</button><button data-a="st" data-s="${s}" data-id="${o.id}">${o.st === 'R' ? '→ expended' : '→ ready'}</button><button data-a="kill" data-s="${s}" data-id="${o.id}">${o.inc ? 'Back' : 'Incapacitate'}</button>`}</div>${mini ? '' : opExtra(s, o)}</div>`;
-}
-
 function scoreEntry() {
   const G = g();
   const tp = G.tp - 1;
@@ -14204,7 +14174,7 @@ function renderOps() {
     el.innerHTML = '<p class="mut">The operatives appear here once the game is running. Enter them in the setup.</p>';
     return;
   }
-  el.innerHTML = `<div class="opgrid">${(G.ops[2] && G.ops[2].length ? [0, 1, 2] : [0, 1]).map(s => `<div><h3 style="color:${col(s)};font-size:22px;margin-bottom:6px">${esc(pname(s))} <span class="sm mut">${alive(s).length}/${G.start[s]}</span></h3>${G.ops[s].map(o => opCard(s, o, false)).join('')}</div>`).join('')}</div>`;
+  el.innerHTML = `<div class="opgrid">${(G.ops[2] && G.ops[2].length ? [0, 1, 2] : [0, 1]).map(s => `<div><h3 style="color:${col(s)};font-size:22px;margin-bottom:6px">${esc(pname(s))} <span class="sm mut">${alive(s).length}/${G.start[s]}</span></h3>${G.ops[s].map(o => opLine(s, o, true)).join('')}</div>`).join('')}</div>`;
 }
 
 /* v17: objective marker states during a real game (secured, looted …), owned by a player; stored in the game */
@@ -14320,12 +14290,13 @@ function renderPloy() {
       '<p class="mut">During the game, ploys and equipment are used and ticked off here. A kill team always has all of its ploys.</p>' +
       [0, 1]
         .map(s => {
-          const r = stratRules(s, 't'),
-            f = stratRules(s, 'tf', 'F');
-          const e = ployEdit(s);
-          return r || f || e
-            ? `<div class="pbox" style="--c:${col(s)}"><h3 style="font-size:22px">${esc(pname(s))}</h3>${r ? '<h3 style="font-size:18px">Strategy Ploys</h3>' + r : ''}${f ? '<h3 style="font-size:18px;margin-top:10px">Firefight Ploys</h3>' + f : ''}${e}</div>`
-            : '';
+          const e = ployEdit(s),
+            l = pve() && s === 1 ? [] : S.cfg.p[s].ploys.filter(x => x.n);
+          const L = (t, h) => {
+            const a = l.filter(x => x.t === t);
+            return a.length ? `<p class="sm mut" style="margin:8px 0 4px">${h}</p><div class="fxr">${a.map(x => `<button type="button" class="tk" data-a="info" data-k="p|${s}|${esc(x.n)}">${srcB(t)} ${esc(x.n)}</button>`).join('')}</div>` : '';
+          };
+          return l.length || e ? `<div class="pbox" style="--c:${col(s)}"><h3 style="font-size:22px">${esc(pname(s))}</h3>${L('S', 'Strategy Ploys')}${L('F', 'Firefight Ploys')}${e}</div>` : '';
         })
         .join('');
     return;
@@ -14334,7 +14305,7 @@ function renderPloy() {
   [0, 1].forEach(s => {
     if (s == 1 && pve()) return;
     const p = S.cfg.p[s];
-    h += `<div class="pbox" style="--c:${col(s)}"><h3 style="font-size:24px">${esc(pname(s))} · ${G.cp[s]}CP</h3>${ployBtns(s, 'S')}${stratRules(s, 't')}${ployBtns(s, 'F')}${stratRules(s, 'tf', 'F')}${ployEdit(s)}<h3 style="font-size:20px;margin-top:10px">Equipment${ib('eq|gen', 'Explain equipment')}</h3>`;
+    h += `<div class="pbox" style="--c:${col(s)}"><h3 style="font-size:24px">${esc(pname(s))} · ${G.cp[s]}CP</h3>${ployBtns(s, 'S', null, 'Strategy Ploys')}${ployChoices(s, 'S')}${ployBtns(s, 'F', null, 'Firefight Ploys')}${ployChoices(s, 'F')}${ployEdit(s)}<h3 style="font-size:20px;margin-top:10px">Equipment${ib('eq|gen', 'Explain equipment')}</h3>`;
     const keys = Object.keys(G.eq[s]);
     h += keys.length
       ? `<div class="acts">${keys
@@ -14348,9 +14319,6 @@ function renderPloy() {
           })
           .join('')}</div>`
       : '<p class="hint">No universal equipment selected.</p>';
-    const td = tdOf(s);
-    if (td)
-      h += `<details class="box"><summary><b>Ploys and faction equipment at a glance</b></summary><ul class="rl sm">${p.ploys.map(x => `<li><b>${esc(x.n)}</b> (${x.t === 'S' ? 'Strategy' : 'Firefight'}, ${x.c}CP)${plk(s, x) ? ': ' + esc(plk(s, x)) : ''}</li>`).join('')}</ul><ul class="rl sm">${td.eq.map(e => `<li><b>${esc(e[0])}</b>${ib('fe|' + p.team + '|' + e[0], e[0] + ' reveal')}: ${esc(e[1])}</li>`).join('')}</ul></details>`;
     h += `<p class="hint">Full text: ${lnk('kill-teams/' + (p.team && p.team !== 'custom' ? p.team : ''), 'team page')}</p></div>`;
   });
   if (cpve())
@@ -14365,8 +14333,9 @@ function renderPloy() {
 function renderRules() {
   const kz = KZ[S.cfg.kz],
     P = PK();
-  $('p-rules').innerHTML =
-    `<p class="hint">Our own summaries. The official Games Workshop rules are binding (${xlnk(GWDL, 'Downloads on Warhammer Community')}); in case of differences, the official version applies. Full text on Wahapedia: ${lnk('the-rules/core-rules', 'Core Rules')} · ${lnk(kz.url, 'Killzones')} · ${lnk(P.url, P.n)} · ${lnk('the-rules/universal-equipment', 'Universal Equipment')}. As of: Core Book update Dec. 2026, ${esc(P.n)}.</p>
+  const el = $('p-rules');
+  el.innerHTML =
+    `<input type="search" id="rq" placeholder="Search the rules" aria-label="Search the rules" value="${esc(RQ)}"><p class="hint" id="rq0" hidden>Nothing found. Many terms are explained when you tap them in the game steps.</p><p class="hint">Our own summaries. The official Games Workshop rules are binding (${xlnk(GWDL, 'Downloads on Warhammer Community')}); in case of differences, the official version applies. Full text on Wahapedia: ${lnk('the-rules/core-rules', 'Core Rules')} · ${lnk(kz.url, 'Killzones')} · ${lnk(P.url, P.n)} · ${lnk('the-rules/universal-equipment', 'Universal Equipment')}. As of: Core Book update Dec. 2026, ${esc(P.n)}.</p>
  <h3>Sequence of a battle</h3><p>Four Turning Points (TP). Each TP has a Strategy phase and a Firefight phase, both in full and in this order.</p>
  <h3>Strategy phase</h3><ul><li><b>Initiative:</b> roll-off, the winner decides. Tie: the player who didn't have it in the previous TP. The player with the initiative activates first.</li><li><b>Ready:</b> TP1 +1CP each. Then +1CP with the initiative, +2CP without. Ready all operatives.</li><li><b>Gambits:</b> alternating from the initiative until both pass in succession. Each gambit once per TP.</li></ul>
  <h3>Firefight phase</h3><ul><li>Alternate activating one ready operative, starting with the initiative.</li><li><b>Order:</b> Engage (everything allowed, can counteract) or Conceal (no Shoot, no Charge, not a valid target while in cover).</li><li><b>Actions:</b> AP up to the APL, no action twice per activation. Then expended.</li><li><b>Counteract:</b> if one side has no ready operatives left, each turn it can have one expended operative with an Engage order perform a 1AP action for free (not Guard, max. 2" of movement, once per TP).</li></ul>
@@ -14381,7 +14350,49 @@ function renderRules() {
  <h3>Killzone ${esc(kz.n)}</h3><p>${esc(kz.d)}</p><ul>${kz.rules.map(r => `<li><b>${esc(r[0])}:</b> ${esc(r[1])}</li>`).join('')}</ul>
  <h3>Terrain traits</h3><ul>${TRAITS.map(t => `<li><b>${t[0]}:</b> ${esc(t[1])}</li>`).join('')}</ul>
  ${nem() ? nRulesHtml() : ''}${cpve() ? `<h3>NPO rules (Joint Ops)</h3><ul><li>NPOs always pass during gambits.</li><li>NPOs counteract according to their behaviour; if no action fits, they pass.</li><li>The battle ends as soon as the mission is won or lost, not after four TPs.</li><li>They always choose the option that is worst for the players, otherwise random.</li><li>Brawler: ${esc(BEH.B.ord)} ${esc(BEH.B.acts.join(' → '))}</li><li>Marksman: ${esc(BEH.M.ord)} ${esc(BEH.M.acts.join(' → '))}</li></ul>` : ''}`;
+  /* one closed heading per topic */
+  [...el.querySelectorAll(':scope > h3')].forEach(h => {
+    const d = document.createElement('details'),
+      sm = document.createElement('summary'),
+      k = 'ru-' + h.textContent;
+    d.className = 'rt';
+    d.dataset.k = k;
+    d.open = OPEN.has(k);
+    let n = h.nextSibling;
+    h.before(d);
+    sm.append(h);
+    d.append(sm);
+    while (n && n.nodeName !== 'H3') {
+      const x = n.nextSibling;
+      d.append(n);
+      n = x;
+    }
+  });
+  ruleSearch();
 }
+let RQ = '';
+/* shows only the topics and entries that contain the words, opened */
+function ruleSearch() {
+  const q = RQ.trim().toLowerCase(),
+    has = x => x.textContent.toLowerCase().includes(q),
+    on = q.length > 1;
+  let n = 0;
+  document.querySelectorAll('#p-rules details.rt').forEach(d => {
+    const all = !on || has(d.querySelector('summary'));
+    d.hidden = on && !has(d);
+    n += !d.hidden;
+    d.querySelectorAll('li').forEach(l => (l.hidden = !all && !has(l)));
+    if (on) d.open = true;
+    else if (d.dataset.q) d.open = OPEN.has(d.dataset.k);
+    d.dataset.q = on ? 1 : '';
+  });
+  $('rq0').hidden = !on || !!n;
+}
+document.addEventListener('input', e => {
+  if (e.target.id !== 'rq') return;
+  RQ = e.target.value;
+  ruleSearch();
+});
 /* ui/setup: Setup screen and master render */
 /* ================= SETUP ================= */
 /* Kill team list, built from the registry: teams with stored data as rows under their faction, all others in one drop-down.
@@ -14398,7 +14409,7 @@ function teamSel(i) {
     .map(([g, l]) => `<optgroup label="${esc(g)}">${l.map(([n, k]) => `<option value="${k}" ${p.team === k ? 'selected' : ''}>${esc(n)}</option>`).join('')}</optgroup>`)
     .join('')}<option value="custom" ${p.team === 'custom' ? 'selected' : ''}>Other / custom team</option></select></label>`;
   if (!p.team) return `<div class="tl"><div class="tlh">Kill Team</div>${list}</div>`;
-  return `<details class="tl" data-k="${key}" ${OPEN.has(key) ? 'open' : ''}><summary><span class="tlh">Kill Team</span><b>${esc(TEAM[p.team] || 'Other / custom team')}</b><span class="tlx">Change</span></summary>${list}</details>`;
+  return `<details class="tl" data-k="${key}" ${OPEN.has(key) ? 'open' : ''}><summary><span class="tlh">Kill Team</span><b>${esc(TEAM[p.team] || 'Other / custom team')}${p.team === 'custom' ? '' : ib('su|team|' + i, 'About ' + TEAM[p.team])}</b><span class="tlx">Change</span></summary>${list}</details>`;
 }
 function tacSel(i) {
   const p = S.cfg.p[i],
@@ -14412,9 +14423,12 @@ function tacSel(i) {
 }
 function rosterHtml(i) {
   const p = S.cfg.p[i];
-  return `<h3>Operatives <span class="sm mut">(${p.roster.length}${nCap(i) != null ? ' of ' + nCap(i) : ''})</span></h3>${tdRoster(i)}<div class="ros">${p.roster.map((r, j) => `<div class="r"><input data-f="rn" data-i="${i}" data-j="${j}" value="${esc(r.name)}" placeholder="Name" aria-label="Name"><input type="number" min="1" max="40" data-f="rw" data-i="${i}" data-j="${j}" value="${r.w}" aria-label="Wounds"><input type="number" min="1" max="4" data-f="ra" data-i="${i}" data-j="${j}" value="${r.apl}" aria-label="APL"><button data-a="rdel" data-i="${i}" data-j="${j}" aria-label="Remove">✕</button></div>`).join('')}</div>
- <p class="hint">Columns: name · wounds · APL. Stats are on the ${p.team && p.team !== 'custom' ? lnk('kill-teams/' + p.team, 'team page') : 'team page'}.</p>
- <div class="row"><button data-a="radd" data-i="${i}" ${nFull(i) ? 'disabled' : ''}>+ Operative</button></div><p class="hint">Rosters are remembered per team on this device.</p>`;
+  const own = !TD[p.team],
+    key = 'rn-' + i,
+    list = `<div class="ros">${p.roster.map((r, j) => `<div class="r"><input data-f="rn" data-i="${i}" data-j="${j}" value="${esc(r.name)}" placeholder="Name" aria-label="Name"><input type="number" min="1" max="40" data-f="rw" data-i="${i}" data-j="${j}" value="${r.w}" aria-label="Wounds"><input type="number" min="1" max="4" data-f="ra" data-i="${i}" data-j="${j}" value="${r.apl}" aria-label="APL"><button data-a="rdel" data-i="${i}" data-j="${j}" aria-label="Remove">✕</button></div>`).join('')}</div>
+ <p class="hint">Columns: name · wounds · APL.${own ? ` Stats are on the ${p.team && p.team !== 'custom' ? lnk('kill-teams/' + p.team, 'team page') : 'team page'}.` : ''} Rosters are remembered per team on this device.</p>
+ <div class="row"><button data-a="radd" data-i="${i}" ${nFull(i) ? 'disabled' : ''}>+ Operative</button></div>`;
+  return `<h3>Operatives${own ? '' : ib('su|sel|' + i, 'How to select operatives')} <span class="sm mut">(${p.roster.length}${nCap(i) != null ? ' of ' + nCap(i) : ''})</span></h3>${tdRoster(i)}${own ? list : p.roster.length ? `<details class="sm fold" data-k="${key}" ${OPEN.has(key) ? 'open' : ''}><summary>Change names or wounds</summary>${list}</details>` : ''}`;
 }
 function eqCount(q) {
   const k = Object.keys(q).filter(x => q[x]);
@@ -14423,13 +14437,13 @@ function eqCount(q) {
 function equipHtml(i) {
   const p = S.cfg.p[i];
   const n = eqCount(p.equip);
-  return `<h3>Universal equipment${ib('eq|gen', 'Explain equipment')} <span class="sm ${n > 4 ? '' : 'mut'}" style="${n > 4 ? 'color:var(--red)' : ''}">(${n}/4)</span></h3><div class="eq">${EQUIP.map(e => `<label title="${esc(e[3])}"><input type="checkbox" data-f="eq" data-i="${i}" data-k="${e[0]}" ${p.equip[e[0]] ? 'checked' : ''}><span class="eqn">${esc(e[1])}</span>${ib('eq|' + e[0], e[1] + ' reveal')}</label>`).join('')}</div><p class="hint">Max. 4 options including faction equipment, each only once. Utility and explosive grenades count as one option each: 2 of the same or 1 of each.</p>`;
+  return `<h3>Universal equipment${ib('eq|gen', 'Explain equipment')} <span class="sm ${n > 4 ? '' : 'mut'}" style="${n > 4 ? 'color:var(--redt)' : ''}">(${n}/4)</span></h3><div class="eq">${EQUIP.map(e => `<label title="${esc(e[3])}"><input type="checkbox" data-f="eq" data-i="${i}" data-k="${e[0]}" ${p.equip[e[0]] ? 'checked' : ''}><span class="eqn">${esc(e[1])}</span>${ib('eq|' + e[0], e[1] + ' reveal')}</label>`).join('')}</div>`;
 }
 /* mid = html between the team and its operatives (the Nemesis) */
 function playerBox(i, mid) {
   const p = S.cfg.p[i];
   return `<div class="pbox" style="--c:${col(i)}"><div class="fg"><label class="f">Name<input data-f="name" data-i="${i}" value="${esc(p.name)}"></label>${pve() ? '' : tacSel(i)}</div>${teamSel(i)}${p.team === 'custom' ? `<label class="f">Team name<input data-f="custom" data-i="${i}" value="${esc(p.custom)}"></label>` : ''}${ctSel(i)}
- ${tdBadge(i)}${p.team && p.team !== 'custom' ? `<p class="sm">${GWPDF[p.team] ? xlnk(GWPDF[p.team], 'Official team rules (PDF)') + ' · ' : ''}${lnk('kill-teams/' + p.team, 'Rules for ' + TEAM[p.team] + ' on Wahapedia')}</p>` : ''}${mid || ''}${rosterHtml(i)}${equipHtml(i)}${tdEquip(i)}</div>`;
+ ${mid || ''}${rosterHtml(i)}${equipHtml(i)}${tdEquip(i)}</div>`;
 }
 /* takes back one of the n selected operatives of a kind */
 const minusBtn = (n, d, nm) => (n ? `<button class="mns" ${d} data-d="1" aria-label="Remove one ${esc(nm)}">− ${n}</button>` : '');
@@ -14442,13 +14456,19 @@ function npoBox() {
   )
     .map(([k, m]) => `<option value="${k}" ${C.mission === k ? 'selected' : ''}>${m[0]}</option>`)
     .join('')}</select></label></div>
- <p class="sm">${esc(MISSIONS[C.mission][2])}</p><h3>NPOs <span class="sm" style="color:${tot > cap ? 'var(--red)' : 'var(--mut)'}">${tot}/${cap} wounds</span></h3>
- <div class="ros">${C.npo.map((n, j) => `<div class="r p"><input data-f="nn" data-j="${j}" value="${esc(n.name)}" placeholder="${esc(NPOC[n.card][0])}" aria-label="Name"><span class="sm mut" style="align-self:center">${esc(NPOC[n.card][0])}</span><span class="sm" style="align-self:center">${NPOC[n.card][4]} W</span><button data-a="ndel" data-j="${j}" aria-label="Remove">✕</button></div>`).join('')}</div>
- <div class="acts opl">${Object.entries(NPOC)
-   .map(([k, c]) => `<span class="pm"><button data-a="nadd" data-k="${k}">+ ${esc(c[0])}<i>${c[4]}W</i></button>${minusBtn(C.npo.filter(n => n.card === k).length, `data-a="nadd" data-k="${k}"`, c[0])}${ib('dcn|' + k, 'Datacard of ' + c[0])}</span>`)
-   .join('')}</div>
- <p class="hint">The total wounds of all NPOs cannot exceed the mission's cap. Brawlers rush into melee, Marksmen shoot from cover.</p></div>`;
+ <p class="sm">${esc(MISSIONS[C.mission][2])}</p><h3>NPOs${ib('su|npo', 'How to select NPOs')} <span class="sm" style="color:${tot > cap ? 'var(--redt)' : 'var(--mut)'}">${tot}/${cap} wounds</span></h3>
+ <div class="nadds">${Object.entries(NPOC)
+   .map(([k, c]) => {
+     const n = C.npo.filter(x => x.card === k).length;
+     return `<div class="nadd ${n ? 'on' : ''}"><div class="nn"><b>${esc(c[0])}</b>${ib('dcn|' + k, 'Datacard of ' + c[0])}</div><div class="ns">${c[4]} wounds</div><div class="nc"><button data-a="nadd" data-d="1" data-k="${k}" aria-label="Remove one ${esc(c[0])}" ${n ? '' : 'disabled'}>−</button><b>${n}</b><button data-a="nadd" data-k="${k}" aria-label="Add one ${esc(c[0])}">+</button></div></div>`;
+   })
+   .join('')}</div>${npoNames(C.npo.map(n => [n.name, NPOC[n.card][0]]), 'data-f="nn"')}</div>`;
 }
+/* own names for single NPOs, folded because hardly anybody needs them. l = [[name, type], ..] */
+const npoNames = (l, f) =>
+  l.length
+    ? `<details class="sm fold" data-k="nnm" ${OPEN.has('nnm') ? 'open' : ''}><summary>Change names</summary><div class="fg">${l.map(([n, t], j) => `<label class="f">${esc(t)}<input ${f} data-j="${j}" value="${esc(n)}" placeholder="Own name (optional)"></label>`).join('')}</div></details>`
+    : '';
 /* killzone choice, only shown when more than one killzone is switched on */
 function kzSel() {
   const l = Object.entries(KZ);
@@ -14463,7 +14483,7 @@ function layoutSel() {
   const sl = laySlots(C.kz).filter(
     x => x[2] === pk || (pk === 'prelim' && !!PKS[x[2]]) || x[2] === 'eigen' || (x[2] === 'nem' && nem()) || C.layout === x[0],
   );
-  return `<label class="f">Layout<select data-f="layout"><option value="">${defLayId() ? 'Default: ' + layName(defLayId()) : 'No map'}</option>${sl.map(x => `<option value="${x[0]}" ${C.layout === x[0] ? 'selected' : ''}${isPre(x[0]) ? ' style="font-style:italic"' : ''}>${esc(x[1])}${isPre(x[0]) ? ' – preliminary map' : layTag(x[0])}</option>`).join('')}</select></label>`;
+  return `<label class="f">Layout<span class="selib"><select data-f="layout"><option value="">${defLayId() ? 'Default: ' + layName(defLayId()) : 'No map'}</option>${sl.map(x => `<option value="${x[0]}" ${C.layout === x[0] ? 'selected' : ''}${isPre(x[0]) ? ' style="font-style:italic"' : ''}>${esc(x[1])}${isPre(x[0]) ? ' – preliminary map' : layTag(x[0])}</option>`).join('')}</select>${nem() ? '' : ib('su|map', 'About the maps')}</span></label>`;
 }
 function layoutNote() {
   const C = S.cfg;
@@ -14502,6 +14522,35 @@ function layoutNote() {
         : '');
   return h + '</p>';
 }
+/* explanations behind the i of the setup headings */
+function suInfo(r) {
+  const P = PK(),
+    kz = KZ[S.cfg.kz],
+    i = +r[2],
+    p = S.cfg.p[i],
+    td = p && TD[p.team];
+  if (r[1] === 'gen')
+    return {
+      t: 'Setup',
+      s: nem() ? 'Nemesis Dossier' : esc(P.n),
+      h: `<p>${nem() ? (ML(S.cfg.mode) === 'njo' ? 'Joint Ops against NPOs, solo or in co-op. In co-op you are one player together.' : 'Nemesis Ops and Adversary Ops, player vs player.') : 'Choose the game mode, mission pack, map layout and teams.'} The tracker then guides you through every step.</p>${P.scout && ML(S.cfg.mode) === 'pvp' ? '<p>Approved Ops 2024 still uses the Scouting step and no initiative cards.</p>' : ''}<p class="hint isrc">${nem() ? '' : lnk(P.url, P.n + ' on Wahapedia') + ' · '}${lnk(kz.url, 'Killzone ' + kz.n)}</p>`,
+    };
+  if (r[1] === 'map') return { t: 'Map layouts', s: 'Killzone ' + esc(kz.n), h: layoutNote() + `<p class="hint isrc">${lnk(kz.url, 'Killzone ' + kz.n + ' on Wahapedia')}</p>` };
+  if (r[1] === 'fr') return { t: 'Faction rules', s: 'Setup', h: "<p><b>On:</b> the tracker applies each team's faction rules in the game sequence and in the dice section, e.g. Chapter Tactics, Astartes, Poison, Gore Tanks, Sermon and Blaze.</p><p><b>Off:</b> quick game without faction rules. Team rules can still be read but are not applied.</p>" };
+  if (r[1] === 'ab') return { t: 'Operative abilities', s: 'Setup', h: '<p><b>On:</b> abilities and unique actions on the datacards are applied, e.g. Iron Halo, Camo Cloak, Brutish, Miracle or Medikit.</p><p><b>Off:</b> abilities stay on the datacards for reference only.</p>' };
+  if (r[1] === 'sec') return { t: SSL.secret, s: 'Setup', h: `<p>${SSL.secOn(modeDef().secretItems || [])}</p><p>${SSL.secOff}</p>` };
+  if (r[1] === 'npo') return { t: 'NPOs', s: 'Joint Ops', h: "<p>The total wounds of all NPOs cannot exceed the mission's cap. Brawlers rush into melee, Marksmen shoot from cover.</p>" };
+  if (r[1] === 'pts') return { t: 'NPOs and points', s: 'Nemesis Joint Ops', h: '<p>NPOs that cost more than the points left cannot be added. Unspent points go into the reinforcement pool.</p><p>For a harder or easier game, start with one point more or less and add one point more or less for each reinforcement.</p>' };
+  if (r[1] === 'team' && p)
+    return {
+      t: tname(i),
+      s: 'Kill Team',
+      h: `${td ? `<p>✓ Stats stored, checked against the official team rules (${esc(td.upd)}). Archetypes: ${esc(td.arch.join(', '))}.</p>` : '<p>No stats are stored for this team: enter its operatives yourself.</p>'}<p class="hint isrc">${GWPDF[p.team] ? xlnk(GWPDF[p.team], 'Official team rules (PDF)') + ' · ' : ''}${lnk('kill-teams/' + p.team, 'Rules for ' + TEAM[p.team] + ' on Wahapedia')}</p>`,
+    };
+  if (r[1] === 'sel' && td)
+    return { t: 'Selecting operatives', s: esc(tname(i)), h: `<p>${esc(td.sel)}</p><p>★ = leader. Tapping adds the operative with its stats, tapping a selected one again (or −) removes it. The i shows its datacard. You select weapon options later in the dice helper.</p><p class="hint">Rosters are remembered per team on this device.</p>` };
+  return null;
+}
 function toast(m) {
   const el = $('toast');
   if (!el) return;
@@ -14518,7 +14567,7 @@ function renderSetup() {
   const C = S.cfg,
     P = PK();
   $('setup').innerHTML =
-    `<div class="sec" data-ss="gen"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Setup</h2><button class="warn" data-a="resetall" title="Delete the current game and all saved selections">Reset everything</button></div><p class="mut">Determine the game mode, mission pack, map layout and teams. The tracker then guides you through every step.</p><div class="box tt-ex"><div class="row" style="justify-content:space-between"><span class="sm"><b>New to Kill Team?</b> The tutorial explains setup and sequence from start to finish, the example game shows a full match.</span><span class="row"><button data-a="tut-open" data-v="0">Start tutorial</button><button data-ex="open" data-scn="${exScn(C.mode, C.pack)}">▶ Example game</button></span></div></div>
+    `<div class="sec" data-ss="gen"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Setup${ib('su|gen', 'About the setup')}</h2><button class="warn" data-a="resetall" title="Delete the current game and all saved selections">Reset everything</button></div><div class="box tt-ex"><div class="row" style="justify-content:space-between"><span class="sm"><b>New to Kill Team?</b> The tutorial explains setup and sequence from start to finish, the example game shows a full match.</span><span class="row"><button data-a="tut-open" data-v="0">Start tutorial</button><button data-ex="open" data-scn="${exScn(C.mode, C.pack)}">▶ Example game</button></span></div></div>
  <div class="fg"><label class="f">Game mode<select data-f="mode">${modeOpts(C.mode)}</select></label>
  ${
    ML(C.mode) === 'pvp'
@@ -14526,9 +14575,8 @@ function renderSetup() {
  <label class="f">Crit Op<span class="selib"><select data-f="crit"><option value="">Decide later</option>${P.crit.map(c => `<option ${C.crit === c[0] ? 'selected' : ''}>${esc(c[0])}</option>`).join('')}</select>${C.crit ? ib(opKey(C.crit), C.crit + ' reveal') : ib('g|crit', 'Explain Crit Op')}</span></label>`
      : ''
  }
- ${kzSel()}${layoutSel()}</div>${layoutNote()}
- ${ML(C.mode) === 'pvp' && C.crit ? `<p class="hint"><b>${esc(C.crit)}</b>${ib(opKey(C.crit), C.crit + ' reveal')} ${esc((P.crit.find(c => c[0] === C.crit) || ['', ''])[1])}</p>` : ''}${P.scout && ML(C.mode) === 'pvp' ? '<p class="hint">Approved Ops 2024 still uses the Scouting step and no initiative cards.</p>' : ''}
- ${frSetup()}<p class="sm">${lnk(P.url, P.n + ' on Wahapedia')} · ${lnk(KZ[C.kz].url, 'Killzone ' + KZ[C.kz].n)}</p></div>
+ ${kzSel()}${layoutSel()}</div>${C.layout && (isPre(C.layout) || !hasLay(C.layout)) ? layoutNote() : ''}
+ ${frSetup()}</div>
  <div class="sec" data-ss="p0"><h2 style="color:var(--p0)">${pve() ? 'Your kill team' : 'Player 1'}</h2>${playerBox(0)}</div>
  <div class="sec" data-ss="p1"><h2 style="color:${col(1)}">${pve() ? 'Opponent: NPOs' : 'Player 2'}</h2>${pve() ? npoBox() : playerBox(1)}</div>
  <div class="nav"><div class="nx" id="setwhy"></div>${g() ? '<button data-a="back">Back to the game</button>' : ''}<button class="pri" data-a="start">${g() ? 'Start new game' : 'Start game →'}</button></div>`;
@@ -14577,7 +14625,6 @@ function render() {
   } else {
     renderStep();
     ssStepApply();
-    ssActApply();
   }
   renderTab();
   save();
@@ -15051,9 +15098,6 @@ document.addEventListener('click', e => {
         break;
       }
       C.npo.push({ id: uid(), card: t.dataset.k, name: '' });
-      break;
-    case 'ndel':
-      C.npo.splice(+t.dataset.j, 1);
       break;
     default:
       return;
@@ -15600,6 +15644,15 @@ function weapHtml(p, side) {
    })
    .join('')}${ib('wrs', 'Explain all weapon rules')}</div>`;
 }
+/* a stored weapon is picked above; its values are folded away and only needed to change them. Own weapons: always open */
+function weapFold(p, side) {
+  const w = p === 'dw' ? 'dw' : 'aw',
+    k = 'dv-' + p;
+  const n = D()[p].n;
+  return (n ? findWp(w, n) : wpPick(side).includes('d-wp'))
+    ? `<details class="sm fold" data-k="${k}" ${OPEN.has(k) ? 'open' : ''}><summary>Change weapon values</summary>${weapHtml(p, side)}</details>`
+    : weapHtml(p, side);
+}
 function activeRules(p) {
   const d = D(),
     w = d[p],
@@ -15625,11 +15678,11 @@ function renderDice() {
     G = g();
   const shoot = d.mode === 'shoot';
   let h = `<div class="row" style="justify-content:space-between"><div class="seg"><button data-a="d-mode" data-v="shoot" class="${shoot ? 'on' : ''}">Shooting</button><button data-a="d-mode" data-v="fight" class="${!shoot ? 'on' : ''}">Melee</button></div><span class="hint">${G ? 'Operatives from the current game can be selected' : 'Roll freely, even without a game in progress'}</span></div>`;
-  h += `<div class="pbox" style="--c:${col(d.as)};margin-top:10px"><h3>Attacker</h3><div class="fg">${sideOpt('as', d.as)}${G ? opsOpt('a', d.aop) : ''}</div>${wpPick(0)}${weapHtml('aw', 0)}${activeRules('aw')}${xRules(d.aw)}${!shoot ? optHtml(0) : frOptHtml(0)}
+  h += `<div class="pbox" style="--c:${col(d.as)};margin-top:10px"><h3>Attacker</h3><div class="fg">${sideOpt('as', d.as)}${G ? opsOpt('a', d.aop) : ''}</div>${wpPick(0)}${weapFold('aw', 0)}${activeRules('aw')}${xRules(d.aw)}${!shoot ? optHtml(0) : frOptHtml(0)}
   <div class="row" style="margin-top:6px">${injHtml(0)}${!shoot ? `<label class="ckl">Assisting <input type="number" min="0" max="3" data-df="cond.assA" value="${c.assA}" style="width:64px"></label><label class="ckl">Wounds <input type="number" min="1" max="40" data-df="aW" value="${d.aW}" ${dOp(0) ? 'disabled' : ''} style="width:70px"></label>` : ''}</div></div>`;
   h += `<div class="pbox" style="--c:${col(d.ds)}"><h3>${shoot ? 'Target' : 'Defender'}</h3><div class="fg">${sideOpt('ds', d.ds)}${G ? opsOpt('d', d.dop) : ''}</div>
   <div class="fg" style="margin-top:8px">${shoot ? `<label class="f">Save<select data-df="sv" data-num="1">${[2, 3, 4, 5, 6].map(v => `<option value="${v}" ${d.sv == v ? 'selected' : ''}>${v}+</option>`).join('')}</select></label>` : ''}<label class="f">Wounds<input type="number" min="1" max="40" data-df="dW" value="${d.dW}" ${dOp(1) ? 'disabled' : ''}></label>${shoot ? `<label class="f">Order<select data-df="cond.tord" ${dOp(1) ? 'disabled title="Order of the selected operative"' : ''}><option value="E" ${c.tord === 'E' ? 'selected' : ''}>Engage</option><option value="C" ${c.tord === 'C' ? 'selected' : ''}>Conceal</option></select></label>` : ''}</div>
-  ${optHtml(1)}${!shoot ? wpPick(1) + weapHtml('dw', 1) + activeRules('dw') + xRules(d.dw) + `<div class="row" style="margin-top:6px">${injHtml(1)}<label class="ckl">Assisting <input type="number" min="0" max="3" data-df="cond.assD" value="${c.assD}" style="width:64px"></label></div>` : ''}</div>`;
+  ${optHtml(1)}${!shoot ? wpPick(1) + weapFold('dw', 1) + activeRules('dw') + xRules(d.dw) + `<div class="row" style="margin-top:6px">${injHtml(1)}<label class="ckl">Assisting <input type="number" min="0" max="3" data-df="cond.assD" value="${c.assD}" style="width:64px"></label></div>` : ''}</div>`;
   if (shoot)
     h += `<div class="pbox" style="--c:var(--mut)"><h3>Conditions</h3><div class="fg"><label class="f">Target's cover<select data-df="cond.cover"><option value="none" ${c.cover === 'none' ? 'selected' : ''}>None</option><option value="light" ${c.cover === 'light' ? 'selected' : ''}>Light terrain</option><option value="heavy" ${c.cover === 'heavy' ? 'selected' : ''}>Heavy terrain</option></select></label>
   <label class="f">Shooter on Vantage<select data-df="cond.van" data-num="1"><option value="0" ${!c.van ? 'selected' : ''}>No</option><option value="1" ${c.van == 1 ? 'selected' : ''}>≥2" higher than target</option><option value="2" ${c.van == 2 ? 'selected' : ''}>≥4" higher than target</option></select></label></div>
@@ -16441,7 +16494,7 @@ function tdRoster(i) {
     cap = nCap(i),
     full = nFull(i),
     nm = nem() && nemOn(i);
-  return `<div class="tdbox"><p class="sm"><b>Selection:</b> ${esc(td.sel)}</p><p class="sm">Selected: <b style="color:${n === (cap || td.size) ? 'var(--ok)' : 'var(--ink)'}">${n}/${cap || td.size}</b>${nm ? ` alongside a ${NSZN[nemGet(i).sz]} Nemesis. The other selection rules still apply, but you choose who is left out (even the leader).` : ''}${lead > 1 ? ' · <span style="color:#ffb4ad">more than one leader</span>' : ''}${lead === 0 && n && !nm ? ' · <span style="color:#ffb4ad">no leader</span>' : ''}</p>
+  return `<div class="tdbox"><p class="sm">Selected: <b style="color:${n === (cap || td.size) ? 'var(--ok)' : 'var(--ink)'}">${n}/${cap || td.size}</b>${nm ? ` alongside a ${NSZN[nemGet(i).sz]} Nemesis. The other selection rules still apply, but you choose who is left out (even the leader).` : ''}${lead > 1 ? ' · <span style="color:#ffb4ad">more than one leader</span>' : ''}${lead === 0 && n && !nm ? ' · <span style="color:#ffb4ad">no leader</span>' : ''}</p>
  <div class="acts opl">${td.ops
    .map(o => {
      const c = p.roster.filter(r => r.tpl === o.k).length;
@@ -16450,13 +16503,7 @@ function tdRoster(i) {
      return `<span class="pm"><button data-a="radt" data-i="${i}" data-k="${o.k}" ${one ? 'data-d="1"' : ''} class="${o.lead ? 'lead' : ''}${c ? ' sel' : ''}" ${(c >= max || full) && !one ? 'disabled' : ''} title="APL ${o.apl} · Move ${o.mv}&quot; · Save ${o.sv}+ · ${o.w} W">${esc(o.n)}${o.lead ? '\u00a0★' : ''}<i>${o.w}W${one ? ' ✓' : ''}</i></button>${one ? '' : minusBtn(c, `data-a="radt" data-i="${i}" data-k="${o.k}"`, o.n)}${ib('dct|' + p.team + '|' + o.k, 'Datacard of ' + o.n)}</span>`;
    })
    .join('')}</div>
- <p class="hint">★ = leader. Tapping adds the operative with its stats, tapping a selected one again (or −) removes it. The i shows its datacard. You select weapon options later in the dice helper.</p></div>`;
-}
-function tdBadge(i) {
-  const p = S.cfg.p[i],
-    td = TD[p.team];
-  if (!td) return '';
-  return `<p class="tdbadge">✓ Stats stored · checked against the official team rules (${esc(td.upd)}) · archetypes: ${esc(td.arch.join(', '))}</p>`;
+ </div>`;
 }
 function tdEquip(i) {
   const p = S.cfg.p[i],
@@ -16467,21 +16514,14 @@ function tdEquip(i) {
 function wpTable(t) {
   return `<table class="wt"><thead><tr><th>Weapon</th><th></th><th>Atk</th><th>Hit</th><th>Dmg</th><th>Rules</th></tr></thead><tbody>${t.wp.map(w => `<tr><td>${esc(w[0])}</td><td><abbr title="${w[1] === 'R' ? 'Ranged' : 'Melee'}">${w[1]}</abbr></td><td>${w[2]}</td><td>${w[3]}+</td><td>${w[4]}/${w[5]}</td><td class="mut">${esc(w[6])}</td></tr>`).join('')}</tbody></table>`;
 }
-function opExtra(s, o) {
-  const t = tplOf(s, o);
-  let h = nem() ? nOpExtra(s, o) : '';
-  h += tokCtl(s, o);
-  if (t)
-    h += `<div class="sm mut" style="margin-top:4px">APL ${t.apl} · Move ${t.mv}" · Save ${t.sv}+</div><details class="sm"><summary>Weapons and abilities</summary>${wpTable(t)}${t.opt ? `<p class="hint">Options: ${esc(t.opt)}</p>` : ''}${t.ab.length ? `<ul class="rl">${t.ab.map(a => `<li><b>${esc(a[0])}:</b> ${esc(a[1])}</li>`).join('')}</ul>` : ''}</details>`;
-  return h + ssDcRow(s, o, t);
-}
 function teamRulesHtml() {
-  let h = `<p class="hint">${frOn() ? 'Faction rules are on: the tracker applies them.' : 'Faction rules are off (quick game). Turn them on in the setup.'}</p>`;
+  const on = `<p class="hint">${frOn() ? 'Faction rules are on: the tracker applies them.' : 'Faction rules are off (quick game). Turn them on in the setup.'}</p>`;
+  let h = '';
   [0, 1].forEach(s => {
     const t = tdOf(s);
     if (!t) return;
     const p = S.cfg.p[s];
-    h += `<h3>${esc(TEAM[p.team])}</h3><ul>${t.fac.map(f => `<li><b>${esc(f[0])}</b>${f[0] === 'Chapter Tactics' ? ib('cts|' + s, 'Explain Chapter Tactics') : ''}: ${esc(f[1])}${f[0] === 'Chapter Tactics' ? esc(frCtTxt(s)) + ctDet(ctAct(s)) : ''}</li>`).join('')}</ul><p class="sm">${GWPDF[p.team] ? xlnk(GWPDF[p.team], 'Official team rules (PDF)') + ' · ' : ''}${lnk('kill-teams/' + p.team, 'Full text on Wahapedia')} · as of ${esc(t.upd)}</p>`;
+    h += `<h3>Faction rules: ${esc(TEAM[p.team])}</h3>${on}<ul>${t.fac.map(f => `<li><b>${esc(f[0])}</b>${f[0] === 'Chapter Tactics' ? ib('cts|' + s, 'Explain Chapter Tactics') : ''}: ${esc(f[1])}${f[0] === 'Chapter Tactics' ? esc(frCtTxt(s)) + ctDet(ctAct(s)) : ''}</li>`).join('')}</ul><p class="sm">${GWPDF[p.team] ? xlnk(GWPDF[p.team], 'Official team rules (PDF)') + ' · ' : ''}${lnk('kill-teams/' + p.team, 'Full text on Wahapedia')} · as of ${esc(t.upd)}</p>`;
   });
   return h;
 }
@@ -18929,7 +18969,7 @@ const SSL = {
   needOps: n => 'No operatives selected for ' + n + ' yet.',
   logRev: 'Operatives and equipment revealed',
   later:
-    'Operatives, equipment and Tac Op can also be selected later: the game asks for them after the drop zones are allocated, as in the official sequence.',
+    'Can also be selected later: the game asks for it after the drop zones are allocated.',
   abil: 'Abilities',
   dc: 'Datacard',
   dcFull: 'Full datacard',
@@ -19045,7 +19085,7 @@ function ssApply() {
   if (md.secret) {
     const d = document.createElement('div');
     d.className = 'box';
-    d.innerHTML = `<label class="ckl"><input type="checkbox" data-ssk="secret" ${sec ? 'checked' : ''}> <b>${SSL.secret}</b></label><p class="hint">${sec ? SSL.secOn(md.secretItems || []) : SSL.secOff}</p>${sec ? `<p class="row">${[0, 1].map(i => `<span class="chip" style="border-color:${col(i)}">${esc(pname(i))}: ${ssOk(i) ? SSL.stOk : SSL.stOpen}</span>`).join(' ')}</p>` : ''}`;
+    d.innerHTML = `<div class="row"><label class="ckl"><input type="checkbox" data-ssk="secret" ${sec ? 'checked' : ''}> <b>${SSL.secret}</b></label>${ib('su|sec', 'Explain the secret selection')}</div>${sec ? `<p class="row">${[0, 1].map(i => `<span class="chip" style="border-color:${col(i)}">${esc(pname(i))}: ${ssOk(i) ? SSL.stOk : SSL.stOpen}</span>`).join(' ')}</p>` : ''}`;
     gsec.appendChild(d);
   }
   const nb = (k, t, c) => `<button type="button" class="${c || ''}" data-a="ss-tab" data-v="${k}">${t}</button>`;
@@ -19338,6 +19378,25 @@ function ssInfo(k) {
       : `<p class="sm">APL ${o.apl} · ${o.mw} W</p><p class="hint">${SSL.noTpl}</p>`;
     return { t: o.name, s: esc(tname(s)) + ' · ' + SSL.dc + ' · ' + o.w + '/' + o.mw + ' W', h };
   }
+  /* ploys used this Turning Point, with their rules */
+  if (ty === 'xpl') {
+    const s = +a[1],
+      G = g(),
+      l = G ? S.cfg.p[s].ploys.filter(x => (G.used[s] || {})[x.id]) : [];
+    return {
+      t: SSL.active,
+      s: esc(pname(s)),
+      h: l.length
+        ? l
+            .map(x => {
+              const X = plx(s, x.n) || {},
+                ch = pch(s, x.n);
+              return `<div class="fxl" style="--s:${SRC[x.t][1]};margin:8px 0">${srcB(x.t)}<span><b>${esc(x.n)}${ch ? ': ' + esc(ch) : ''}</b>${ib('p|' + s + '|' + x.n, x.n + ' explain')}<br>${(X.e || [x.d || 'No rule entered.']).map(esc).join('<br>')}</span></div>`;
+            })
+            .join('')
+        : '<p class="hint">No ploy used this Turning Point.</p>',
+    };
+  }
   if (ty === 'xfr') {
     const s = +a[1],
       p = S.cfg.p[s];
@@ -19366,10 +19425,6 @@ function ssInfo(k) {
   }
   return null;
 }
-function ssDcRow(s, o, t) {
-  if (!t) return '';
-  return `<div class="ssdc"><button type="button" class="tk" data-a="info" data-k="xdc|${s}|${esc(o.id)}">📇 ${SSL.dc}</button>${(t.ab || []).map((x, i) => `<button type="button" class="tk" data-a="info" data-k="xab|${s}|${esc(o.id)}|${i}">${esc(x[0])}</button>`).join('')}</div>`;
-}
 function ssScoreApply() {
   const G = g(),
     el = $('score');
@@ -19388,29 +19443,9 @@ function ssScoreApply() {
     let h = '';
     if (p.team) h += `<button type="button" class="tk" data-a="info" data-k="xfr|${s}">📜 ${SSL.frBtn}</button>`;
     if (names.length)
-      h +=
-        `<span class="sm mut">${SSL.active}:</span>` +
-        names
-          .map(n =>
-            plx(s, n)
-              ? `<button type="button" class="tk on" data-a="info" data-k="p|${s}|${esc(n)}">${srcB((p.ploys.find(x => x.n === n) || {}).t === 'F' ? 'F' : 'S')} ${esc(n)}</button>`
-              : `<span class="chip">${esc(n)}</span>`,
-          )
-          .join('');
+      h += `<button type="button" class="tk" data-a="info" data-k="xpl|${s}" aria-label="${SSL.active}: ${esc(names.join(', '))}">${['S', 'F'].map(t => [t, names.filter(n => ((p.ploys.find(x => x.n === n) || {}).t === 'F' ? 'F' : 'S') === t).length]).map(([t, n]) => (n ? srcB(t) + (n > 1 ? '<b>×' + n + '</b>' : '') : '')).join('')}<span>Ploys</span></button>`;
     if (h) box.insertAdjacentHTML('beforeend', `<div class="ssx">${h}</div>`);
   });
-}
-function ssActApply() {
-  const G = g(),
-    el = $('step');
-  if (!G || !el || G.step !== 'fire' || !G.act || G.act.s > 1) return;
-  const o = (G.ops[G.act.s] || []).find(x => x.id == G.act.id);
-  if (!o) return;
-  const t = tplOf(G.act.s, o);
-  if (!t) return;
-  const nav = el.querySelector('.nav');
-  if (nav)
-    nav.insertAdjacentHTML('beforebegin', `<div class="box"><h3 style="font-size:18px">${esc(o.name)}</h3>${ssDcRow(G.act.s, o, t)}</div>`);
 }
 /* ================= STANDALONE: BACKUP & OFFLINE ================= */
 (() => {
@@ -19422,7 +19457,7 @@ function ssActApply() {
     const b = e.target.closest('[data-x]');
     if (!b) return;
     if (b.dataset.x === 'export') {
-      const data = { app: 'kt-tracker', v: 1, appVersion: 'v30', at: new Date().toISOString(), state: S, lib: LIB };
+      const data = { app: 'kt-tracker', v: 1, appVersion: 'v31', at: new Date().toISOString(), state: S, lib: LIB };
       const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -19747,6 +19782,8 @@ let SIDE = [
   { c: '#3d8fe0', cd: 'rgba(61,143,224,.375)', n: 'Angels of Death', s: 'AoD' },
   { c: '#7fb03f', cd: 'rgba(127,176,63,.375)', n: 'Plague Marines', s: 'PM' },
 ];
+/* the colour of a side as text: lighter, so that it is easy to read on the dark background */
+const SIDET = s => `color-mix(in srgb,${SIDE[s].c} 68%,#fff)`;
 const MKC = { g: [163, 168, 174], k: [52, 52, 52], or: [232, 137, 79], sab: [120, 60, 50] };
 /* ---------- terrain: the shared shapes of volkus-pieces.js ---------- */
 function terrain() {
@@ -20540,11 +20577,11 @@ const CSS = `#kx{position:fixed;inset:0;z-index:9999;background:#141613;color:va
 #kx .kx-rule b:first-child{color:#e9d77a}
 #kx .kx-dice{margin:8px 0;padding:6px 8px;background:#1b1d19;border:1px solid var(--line,#3d4239);border-radius:8px}
 #kx .kx-fh{font-size:17px;margin:12px 0 4px}#kx .kx-dice .dl{font-size:13px;color:var(--mut,#a7a493);margin:4px 0 3px}
-#kx .kx-dice .dr{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+#kx .kx-dice .dr{display:flex;gap:11px 9px;flex-wrap:wrap;align-items:center}
 #kx .d{width:28px;height:28px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;border:2px solid #777;background:#e9e5d8;color:#222;position:relative}
 #kx .d.c{background:#f2c94c;border-color:#b8860b}
 #kx .d.n{background:#f4f1e8;border-color:#a9a28c}
-#kx .d.f{background:#5a5a54;border-color:#45453f;color:#bbb;text-decoration:line-through}
+#kx .d.f{background:#5a5a54;border-color:#45453f;color:#e0e0da;text-decoration:line-through}
 #kx .d.a{background:transparent;border-style:dashed;border-color:#e9d77a;color:#e9d77a;font-size:11px}
 #kx .d.def.n{background:#cfe6f5;border-color:#5f8fb0}
 #kx .d.def.c{background:#7cc4f2;border-color:#2f7fb8}
@@ -20563,12 +20600,12 @@ const CSS = `#kx{position:fixed;inset:0;z-index:9999;background:#141613;color:va
 #kx .kx-pop td,#kx .kx-pop th{border-bottom:1px solid #3d4239;padding:2px 4px;text-align:left}
 #kx .kx-pop ul{margin:4px 0;padding-left:18px}
 #kx .kx-hint{position:absolute;right:10px;bottom:10px;font-size:12px;color:var(--mut,#a7a493);background:rgba(18,20,17,.75);padding:3px 8px;border-radius:6px;pointer-events:none}
-#kx .kx-legend{position:absolute;left:10px;bottom:10px;font-size:12px;background:rgba(18,20,17,.8);padding:4px 8px;border-radius:6px;pointer-events:none;line-height:1.5}
+#kx .kx-legend{position:absolute;left:8px;bottom:8px;font-size:12px;line-height:1.5;display:flex;flex-direction:column-reverse;align-items:flex-start;gap:4px;max-width:calc(100% - 16px);pointer-events:none}#kx .kx-legend summary{pointer-events:auto;cursor:pointer;list-style:none;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;border:1.5px solid var(--mut,#a7a493);background:rgba(18,20,17,.85);font:italic 700 16px/1 Georgia,serif}#kx .kx-legend summary::-webkit-details-marker{display:none}#kx .kx-legend>div{background:rgba(18,20,17,.9);padding:4px 8px;border-radius:6px}
 #kx .kx-mapbtn{display:none}
 #kx .kx-hint{max-width:44%;text-align:right}
-#kx .kx-camb{position:absolute;right:10px;top:10px;z-index:2;display:flex;gap:6px}#kx .kx-camb button{min-height:34px;padding:2px 10px;font-size:13px;background:rgba(28,30,26,.9)}#kx .kx-camb button.on{background:#e9d77a;color:#1a1c19;border-color:#e9d77a}
+#kx .kx-camb{position:absolute;right:10px;top:10px;z-index:2;display:flex;gap:6px}#kx .kx-camb button{min-height:34px;min-width:34px;padding:2px 10px;font-size:13px;background:rgba(28,30,26,.9)}#kx .kx-camb button.on{background:#e9d77a;color:#1a1c19;border-color:#e9d77a}
 #kx .kx-ply{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 5px;align-items:center}#kx .kx-plyl{font-size:11px;color:var(--mut,#a7a493);text-transform:uppercase;letter-spacing:.03em;width:100%}
-#kx button.kx-pc{height:auto;max-width:100%;white-space:normal;min-height:26px;padding:2px 8px 2px 3px;font-size:12.5px;font-weight:700;border-radius:13px;display:inline-flex;align-items:center;gap:5px;line-height:1.15;text-align:left}#kx .kx-pc i{font-style:normal;font-size:11px;font-weight:800;width:18px;height:18px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+#kx button.kx-pc{height:auto;max-width:100%;white-space:normal;min-height:34px;padding:4px 10px 4px 7px;font-size:12.5px;font-weight:700;border-radius:17px;display:inline-flex;align-items:center;gap:5px;line-height:1.15;text-align:left}#kx .kx-pc i{font-style:normal;font-size:11px;font-weight:800;width:18px;height:18px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;flex:none}
 #kx .kx-pc.S{background:rgba(233,215,122,.16);border:1.5px solid #e9d77a;color:#f3e7b0}#kx .kx-pc.S i{background:#e9d77a;color:#1a1c19}#kx .kx-pc.F{background:rgba(255,143,107,.16);border:1.5px solid #ff8f6b;color:#ffd0bf}#kx .kx-pc.F i{background:#ff8f6b;color:#1a1c19}
 #kx .kx-pc.nw{animation:kxglow 1.2s ease-in-out 3;box-shadow:0 0 0 2px rgba(255,255,255,.55)}@keyframes kxglow{50%{box-shadow:0 0 12px 4px rgba(255,230,150,.75)}}
 #kx a.kx-plyb{display:block;text-decoration:none;margin:6px 0 8px;padding:7px 10px;border-radius:8px;border:2px solid #e9d77a;border-left:6px solid var(--c);background:rgba(233,215,122,.12);color:#ece6d6;font-weight:700;font-size:15px}#kx a.kx-plyb.F{border-color:#ff8f6b;border-left-color:var(--c);background:rgba(255,143,107,.12)}#kx a.kx-plyb i{font-style:normal;display:inline-block;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;padding:1px 6px;border-radius:4px;background:#e9d77a;color:#1a1c19;margin-right:4px;vertical-align:1px}#kx a.kx-plyb.F i{background:#ff8f6b}#kx a.kx-plyb small{display:block;font-weight:500;font-size:12.5px;color:var(--mut,#a7a493);margin-top:2px}
@@ -20594,7 +20631,7 @@ function build() {
   d.setAttribute('aria-label', 'Example game');
   d.innerHTML = `<div class="kx-top"><h2>Example game</h2><select id="kx-scn" aria-label="Choose the example mission">${SCNL.map(k => `<option value="${k}">${esc(SCN[k].n)}</option>`).join('')}</select><span class="ph" id="kx-ph"></span><span class="sp"></span><button id="kx-view">Map view</button><button id="kx-close">✕ Close</button></div>
  <div class="kx-main"><div class="kx-stage"><canvas id="kx-cv" aria-label="3D killzone of the example game"></canvas><div class="kx-pop" id="kx-pop" hidden></div>
- <div class="kx-legend" id="kx-legend"></div>
+ <details class="kx-legend"><summary aria-label="Explain the colours" title="Explain the colours">i</summary><div id="kx-legend"></div></details>
  <div class="kx-camb"><button id="kx-zout" aria-label="Zoom out" title="Zoom out">−</button><button id="kx-zin" aria-label="Zoom in" title="Zoom in">＋</button><button id="kx-pan" aria-pressed="false" title="One finger moves the view instead of rotating it">✋ Move</button><button id="kx-turn" title="Turn the view by a quarter">↻ 90°</button><button id="kx-ctr" title="Back to the camera of this step">⌖ Recenter</button></div>
  <div class="kx-hint">${HINT[0]}</div></div>
  <div class="kx-side"><div class="kx-sb" id="kx-sb"></div><div class="kx-step" id="kx-step" aria-live="polite"></div>
@@ -20881,7 +20918,7 @@ function go(i, force) {
 function opRow(o) {
   const f = Math.max(0, o.w / o.mw),
     inj = o.w * 2 < o.mw;
-  return `<div class="kx-op${o.inc ? ' x' : ''}${o.exp && !o.inc ? ' e' : ''}" data-op="${o.id}" title="${esc(o.n)}"><span class="o" style="background:${o.inc ? '#555' : o.ord === 'E' ? '#e0712c' : '#2f86b8'}">${o.inc ? '✕' : o.ord}</span><span class="n">${esc(o.sh)}<span class="kx-ln"> · ${esc(o.n)}</span>${tokStr(o) ? ' ' + tokStr(o) : ''}</span><span class="bar"><i style="width:${f * 100}%;background:${inj ? '#ff6a5a' : SIDE[o.s].c}"></i></span><span class="wv">${o.w}/${o.mw}</span></div>`;
+  return `<div class="kx-op${o.inc ? ' x' : ''}${o.exp && !o.inc ? ' e' : ''}" data-op="${o.id}" title="${esc(o.n)}"><span class="o" style="background:${o.inc ? '#555' : o.ord === 'E' ? '#b85016' : '#2877a5'}">${o.inc ? '✕' : o.ord}</span><span class="n">${esc(o.sh)}<span class="kx-ln"> · ${esc(o.n)}</span>${tokStr(o) ? ' ' + tokStr(o) : ''}</span><span class="bar"><i style="width:${f * 100}%;background:${inj ? '#ff6a5a' : SIDE[o.s].c}"></i></span><span class="wv">${o.w}/${o.mw}</span></div>`;
 }
 function renderSide() {
   const S = ST[cur];
@@ -20907,7 +20944,7 @@ function renderSide() {
     )
     .join('');
   $x('kx-step').innerHTML =
-    `${st.who != null ? `<div class="who" style="color:${SIDE[st.who].c}">${SIDE[st.who].n}</div>` : ''}<h3>${esc(st.h)}</h3>${nwp}${st.b}`;
+    `${st.who != null ? `<div class="who" style="color:${SIDET(st.who)}">${SIDE[st.who].n}</div>` : ''}<h3>${esc(st.h)}</h3>${nwp}${st.b}`;
   exWrap($x('kx-step'));
   window.KT_KW && KT_KW($x('kx-step'), exCtx());
   $x('kx-step').scrollTop = 0;
@@ -21689,7 +21726,7 @@ st({
   b: () =>
     P('Both players field six operatives, shown here next to the board. Tap one to see its datacard.') +
     P(
-      `<b style="color:${SIDE[0].c}">Angels of Death:</b> ` +
+      `<b style="color:${SIDET(0)}">Angels of Death:</b> ` +
         ['sgt', 'grn', 'snp', 'hvy', 'gun', 'war'].map(id => LK('op:' + id, DC[id].n)).join(', ') +
         '.',
     ) +
@@ -21703,7 +21740,7 @@ st({
       'primary <b>Aggressive</b> (melee weapons gain Rending), secondary <b>Sharpshooter</b> (bolt weapons gain Accurate 1 and Severe when the operative has not moved). The Sergeant is a Chapter Veteran and also has <b>Hardy</b>.',
     ) +
     P(
-      `<b style="color:${SIDE[1].c}">Plague Marines:</b> ` +
+      `<b style="color:${SIDET(1)}">Plague Marines:</b> ` +
         ['cha', 'bom', 'ftr', 'hg', 'icn', 'mpc'].map(id => LK('op:' + id, DC[id].n)).join(', ') +
         '.',
     ) +
@@ -21736,10 +21773,10 @@ st({
   b: () =>
     P('Both players now choose in secret and reveal together. Each starts with <b>2CP</b>.') +
     P(
-      `<b style="color:${SIDE[0].c}">Angels of Death equipment:</b> Purity Seals and Tilting Shields (faction), Explosive Grenades (1 frag, 1 krak) and a Portable Barricade (universal).`,
+      `<b style="color:${SIDET(0)}">Angels of Death equipment:</b> Purity Seals and Tilting Shields (faction), Explosive Grenades (1 frag, 1 krak) and a Portable Barricade (universal).`,
     ) +
     P(
-      `<b style="color:${SIDE[1].c}">Plague Marines equipment:</b> Blight Grenades and Plague Rounds (faction), Mines and Ladders (universal).`,
+      `<b style="color:${SIDET(1)}">Plague Marines equipment:</b> Blight Grenades and Plague Rounds (faction), Mines and Ladders (universal).`,
     ) +
     R(
       'Tac Ops (hidden):',
@@ -23506,12 +23543,12 @@ st({
   h: 'Kill team and NPO datacards',
   b: () =>
     P(
-      `<b style="color:${SIDE[0].c}">Angels of Death</b> (one kill team, as normal): ` +
+      `<b style="color:${SIDET(0)}">Angels of Death</b> (one kill team, as normal): ` +
         ['sgt2', 'grn', 'snp', 'hvy', 'gun', 'war'].map(id => LK('op:' + id, DC[id].n)).join(', ') +
         '. Chapter Tactics: primary <b>Mobile</b>, secondary <b>Siege Specialist</b>; the Sergeant also has <b>Dueller</b>.',
     ) +
     P(
-      `<b style="color:${SIDE[1].c}">NPOs</b> from the Core Book datacards, 44 wounds in total: ` +
+      `<b style="color:${SIDET(1)}">NPOs</b> from the Core Book datacards, 44 wounds in total: ` +
         UL([
           `${LK('op:hb', 'Heavy (Brawler)')}: 14 wounds, Save 3+, two Fight actions per activation.`,
           `two ${LK('op:wm1', 'Warriors (Marksman)')}: 8 wounds each, Save 4+.`,
@@ -25265,9 +25302,9 @@ st({
   h: 'The two kill teams',
   b: () =>
     P(
-      `<b style="color:${SIDE[1].c}">Goremongers (8):</b> ${G24('gher', 'Blood Herald')}, two ${G24('gas1', 'Aspirants')}, ${G24('gbt', 'Bloodtaker')}, ${G24('gimp', 'Impaler')}, ${G24('ginc', 'Inciter')}, ${G24('gskc', 'Skullclaimer')} and ${G24('gstk', 'Stalker')}. APL 2, Move 7", Save 5+, 10-11 wounds: fast and fragile, deadly in melee.`,
+      `<b style="color:${SIDET(1)}">Goremongers (8):</b> ${G24('gher', 'Blood Herald')}, two ${G24('gas1', 'Aspirants')}, ${G24('gbt', 'Bloodtaker')}, ${G24('gimp', 'Impaler')}, ${G24('ginc', 'Inciter')}, ${G24('gskc', 'Skullclaimer')} and ${G24('gstk', 'Stalker')}. APL 2, Move 7", Save 5+, 10-11 wounds: fast and fragile, deadly in melee.`,
     ) +
-    P(`<b style="color:${SIDE[0].c}">Angels of Death (6):</b> the same team as in the 2025 example: Sergeant, Heavy Intercessor, Sniper, Gunner, Warrior and Grenadier. APL 3, Save 3+, Chapter Tactics Aggressive and Sharpshooter.`) +
+    P(`<b style="color:${SIDET(0)}">Angels of Death (6):</b> the same team as in the 2025 example: Sergeant, Heavy Intercessor, Sniper, Gunner, Warrior and Grenadier. APL 3, Save 3+, Chapter Tactics Aggressive and Sharpshooter.`) +
     R('Gore Tanks:', 'every Goremonger starts half full (●○). Incapacitating an enemy close by fills it up by one level; each <b>Sanguavitae</b> rule (Rejuvenate, Mania, Fury, Rake, Surge, Rage) empties it by one.') +
     R('Runes of Khorne:', 'a Goremonger never loses more than 8 wounds in one Shoot action.'),
   f: { all: 1, d: 38 },
@@ -25282,7 +25319,7 @@ st({
   },
   b: () =>
     P(
-      `<b style="color:${SIDE[1].c}">Goremongers:</b> ${LK('eq:totem', 'Gory Totem')}, ${LK('eq:cad', 'Bloody Cadaver')}, Chaos Sigil and Wrist Chains. <b style="color:${SIDE[0].c}">Angels of Death:</b> Purity Seals, Tilting Shields, Frag Grenade and Krak Grenade.`,
+      `<b style="color:${SIDET(1)}">Goremongers:</b> ${LK('eq:totem', 'Gory Totem')}, ${LK('eq:cad', 'Bloody Cadaver')}, Chaos Sigil and Wrist Chains. <b style="color:${SIDET(0)}">Angels of Death:</b> Purity Seals, Tilting Shields, Frag Grenade and Krak Grenade.`,
     ) +
     R('Set up before the battle:', 'the Totem and the Cadaver, each wholly within Goremonger territory and more than 2" from other markers (the two may stand near each other). The Totem guards the way to the centre.'),
   f: () => fo([21, 10], 22, { yaw: 0.3, p: 0.8 }),
@@ -26053,7 +26090,7 @@ scenario('ao26', {
 });
 exw(...SNW);
 const G26 = (id, t) => LK('op:' + id, t || (O(id) || { sh: id }).sh);
-const SB = s => `<b style="color:${SIDE[s].c}">${SIDE[s].n}</b>`;
+const SB = s => `<b style="color:${SIDET(s)}">${SIDE[s].n}</b>`;
 /* a fight, strike by strike: one plain sentence per strike */
 const con = (m, s) => mkf(m, 'con', s + 1);
 /* ---- Setup ---- */
@@ -26580,7 +26617,7 @@ KX.info = function (sel, S, i) {
           : `<span class="ordC">Conceal order</span>: ` +
               'cannot be shot while in cover, but may not shoot (except Silent weapons) or charge.',
       );
-    return `<h4 style="color:${SIDE[o.s].c}">${esc(o.sh)} · ${esc(dc.n)}</h4><div class="st">${SIDE[o.s].n} · ${stt}</div>${nt ? `<div class="now">${nt}</div>` : ''}
+    return `<h4 style="color:${SIDET(o.s)}">${esc(o.sh)} · ${esc(dc.n)}</h4><div class="st">${SIDE[o.s].n} · ${stt}</div>${nt ? `<div class="now">${nt}</div>` : ''}
   <div>${dc.ctl ? `Control <b>${dc.ctl}</b> (APL ${dc.apl} only when the card or rule says)` : `APL <b>${dc.apl}</b>`} · Move <b>${dc.mv}"</b> · Save <b>${dc.sv}+</b> · Wounds <b>${dc.w}</b> · Base ${dc.base || '40 mm'}</div>${dc.beh ? `<div class="now"><b>${esc(dc.beh[0])}:</b> ${dc.beh[1]}</div>` : ''}${wtable(dc)}
   ${dc.ab.length ? UL(dc.ab.map(([a, b]) => `<b>${esc(a)}:</b> ${b}`)) : ''}<ul>${now.map(x => `<li>${x}</li>`).join('')}</ul>
   ${FAC[o.s] && FAC[o.s].length ? `<details><summary>${SIDE[o.s].npo ? 'NPO rules' : 'Faction rules'} ${SIDE[o.s].n}</summary>${UL(FAC[o.s].map(([a, b]) => `<b>${a}:</b> ${b}`))}</details>` : ''}`;

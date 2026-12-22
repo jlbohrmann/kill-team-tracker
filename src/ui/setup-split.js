@@ -59,7 +59,7 @@ const SSL = {
   needOps: n => 'No operatives selected for ' + n + ' yet.',
   logRev: 'Operatives and equipment revealed',
   later:
-    'Operatives, equipment and Tac Op can also be selected later: the game asks for them after the drop zones are allocated, as in the official sequence.',
+    'Can also be selected later: the game asks for it after the drop zones are allocated.',
   abil: 'Abilities',
   dc: 'Datacard',
   dcFull: 'Full datacard',
@@ -175,7 +175,7 @@ function ssApply() {
   if (md.secret) {
     const d = document.createElement('div');
     d.className = 'box';
-    d.innerHTML = `<label class="ckl"><input type="checkbox" data-ssk="secret" ${sec ? 'checked' : ''}> <b>${SSL.secret}</b></label><p class="hint">${sec ? SSL.secOn(md.secretItems || []) : SSL.secOff}</p>${sec ? `<p class="row">${[0, 1].map(i => `<span class="chip" style="border-color:${col(i)}">${esc(pname(i))}: ${ssOk(i) ? SSL.stOk : SSL.stOpen}</span>`).join(' ')}</p>` : ''}`;
+    d.innerHTML = `<div class="row"><label class="ckl"><input type="checkbox" data-ssk="secret" ${sec ? 'checked' : ''}> <b>${SSL.secret}</b></label>${ib('su|sec', 'Explain the secret selection')}</div>${sec ? `<p class="row">${[0, 1].map(i => `<span class="chip" style="border-color:${col(i)}">${esc(pname(i))}: ${ssOk(i) ? SSL.stOk : SSL.stOpen}</span>`).join(' ')}</p>` : ''}`;
     gsec.appendChild(d);
   }
   const nb = (k, t, c) => `<button type="button" class="${c || ''}" data-a="ss-tab" data-v="${k}">${t}</button>`;

@@ -99,7 +99,7 @@ const cfg = (mode, x) => ({
   await p.k('#info .ix'); await p.k('[data-a=next]');
   /* firefight */
   ok(!/Enter wounds/.test(await p.locator('#step').innerText()), 'no Enter wounds field');
-  ok((await p.locator('#step .fc .hp').count()) === 5 && (await p.locator('#step .fc .osym').count()) === 5, 'five cards with health bar and order symbol');
+  ok((await p.locator('#step .hp').count()) === 5 && (await p.locator('#step .osym').count()) === 5 && (await p.locator('#step .ol').count()) > 0, 'five operatives, cards and lines, with health bar and order symbol');
   await p.shot('pick', '#step');
   await p.k('#step [data-a=act][data-id=a1]'); await p.k('#step [data-a=unact]');
   ok((await p.g()).act === null && (await p.g()).ops[0][0].st === 'R', 'activation can be cancelled');
@@ -258,9 +258,9 @@ const cfg = (mode, x) => ({
   ok(await p.ev(() => { const o = g().ops[0][0], n = fxOwn(0, o).concat(fxPloys(0, o)).map(x => x.c + x.n).join('|'); return /CInjured/.test(n) && /RPoison/.test(n) && /WStun\|EStun Grenade/.test(n) && /SCombat Doctrine/.test(n) && /SContagion/.test(n) && !/Nurglings/.test(n); }), 'active effects name their kind of source');
   ok(await p.ev(() => { const o = g().ops[0][0], a = moveNow(0, o, 5), b = moveNow(0, o, 7); return a === 4 && b === 5; }), 'injured Move is never below 4"');
   await p.k('#step [data-a=act][data-id=a1]');
-  ok(await p.has('.fxb .fxtot') && (await p.locator('.fxb .fxl').count()) >= 5, 'overview is shown in the activation'); await p.shot('fx-act', '#step');
-  await p.k('.fxb [data-a="f:ape"][data-k=stun]'); ok(!(await p.g()).ops[0][0].ape.stun, 'APL button removes the effect'); await p.k('.fxb [data-a="f:ape"][data-k=stun]');
-  ok((await p.g()).ops[0][0].ape.stun.a === 1, 'and sets it again');
+  ok(!(await p.has('.fxb .fxtot')) && (await p.locator('.fxb .fxl').count()) >= 5, 'overview is shown in the activation'); await p.shot('fx-act', '#step');
+  await p.k('#step .fc [data-k^="fx|"]'); ok(await p.has('#info .fxtot'), 'totals are behind the Effects button'); await p.k('#info [data-a="f:ape"][data-k=stun]'); ok(!(await p.g()).ops[0][0].ape.stun, 'APL button removes the effect'); await p.k('#info [data-a="f:ape"][data-k=stun]');
+  ok((await p.g()).ops[0][0].ape.stun.a === 1, 'and sets it again'); await p.k('#info .ix');
   await p.k('#step [data-a=order][data-v=E]').catch(() => {});
   await p.k('#step [data-a=unact]'); ok((await p.g()).ops[0][0].ape.sgr.a === undefined, 'cancelled activation keeps the APL change');
   await p.k('#step [data-a=act][data-id=a1]'); await p.ev(() => { const G = g(); G.act.acts.push(['repo', 1]); render(); }); await p.k('#step [data-a=order][data-v=E]').catch(() => {}); await p.k('#step [data-a=endact]');

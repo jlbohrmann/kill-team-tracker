@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v31 (2026-12-22)
+- Artifact version: `1797978653-0890`
+- Artifact SHA-256: `14fffe9993763c30…`
+- Leaner interface: one line per operative, values shown once, folded setup, dice, map and rules sections, lighter player red, larger tap areas
+
 ## v30 (2026-12-22)
 - Artifact version: `1797977039-eeb1`
 - Artifact SHA-256: `a2dc2a862a333186…`
