@@ -1,0 +1,153 @@
+#!/usr/bin/env node
+/* Checks every token and team marker in src/rules/tokens.js, plus a made-up team added through window.KTX.
+   node tools/test-tokens.cjs [--file F] [--shots DIR]   (default file: source/artifact.html) */
+const { chromium } = require('playwright');
+const path = require('path'), fs = require('fs'), os = require('os');
+const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i < 0 ? d : process.argv[i + 1]; };
+const FILE = path.resolve(arg('file', path.join(__dirname, '..', 'source', 'artifact.html'))), SHOTS = arg('shots');
+const HOOK = 'function save() {', page0 = fs.readFileSync(FILE, 'utf8');
+if (page0.split(HOOK).length !== 2) throw Error('hook place not found');
+const TMP = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'kttok-')), 'page.html');
+fs.writeFileSync(TMP, page0.replace(HOOK, () => 'window.__ev = s => eval(s);\n' + HOOK));
+let n = 0;
+const bad = [], ok = (c, m) => { n++; if (!c) bad.push(m); };
+/* a future team: a level with pips, letters instead of a symbol, a marker */
+const NEW = {
+  group: 'Xenos', slug: 'test-team', name: 'Test Team',
+  tokens: [
+    { k: 'rage', n: 'Fury Level', t: 'Test level.', sym: 'star', col: '#ff5a4d', on: 'own', lv: ['0', '1', '2', '3'], start: 2 },
+    { k: 'marked', n: 'Marked', t: 'Test token.', sym: 'Ma', col: '#6fc3ff', on: 'foe', bad: 1 },
+  ],
+  markers: [{ k: 'beacon', n: 'Beacon', t: 'Test marker.', sym: 'star', col: '#ffd34d', r: 3 }],
+};
+(async () => {
+  const br = await chromium.launch(), errs = [];
+  const open = async (teams, x, vp) => {
+    const p = await (await br.newContext(vp || { viewport: { width: 1200, height: 900 } })).newPage();
+    await p.route(/^https?:/, r => r.abort());
+    p.on('pageerror', e => errs.push(teams.join() + ': ' + e.message));
+    await p.addInitScript(t => { window.KTX = { teams: [t], packs: {}, killzones: {}, equip: [], modes: {} }; }, NEW);
+    await p.goto('file://' + TMP);
+    p.ev = (f, a) => p.evaluate(([s, a]) => window.__ev('(' + s + ')')(a), [String(f), a]);
+    await p.ev(([teams, x]) => {
+      Object.assign(S.cfg, { mode: 'pvp', pack: 'ao26', crit: 'Secure', layout: 'ao26-volkus-1', fr: true, abl: true, secret: false, ok: [true, true] }, x);
+      teams.forEach((t, i) => {
+        setTeam(i, t);
+        const p = S.cfg.p[i], T = TD[t];
+        p.tac = '__c'; p.tacCustom = 'T'; p.name = ['Anna', 'Ben'][i];
+        p.roster = T ? T.ops.slice(0, 6).map((o, j) => ({ id: 'p' + i + j, name: o.n, w: o.w, apl: o.apl, tpl: o.k })) : [{ id: 'p' + i + '0', name: 'Trooper', w: 10, apl: 2 }];
+        if (T) T.eq.slice(0, 4).forEach(e => (p.equip['f:' + e[0]] = 1));
+      });
+      startGame();
+      S.g.step = 'fire'; S.g.turn = 0; S.g.init = 0;
+      render();
+    }, [teams, x || {}]);
+    return p;
+  };
+  const probe = await open(['angel-of-death', 'angel-of-death']);
+  const teams = await probe.ev(() => [...new Set(Object.keys(TD).concat(Object.keys(TOKT), Object.keys(TMKT)))].filter(t => t !== '*'));
+  await probe.close();
+  await Promise.all(teams.map(async t => {
+    const foe = t === 'angel-of-death' ? 'plague-marines' : 'angel-of-death', p = await open([t, foe]);
+    const r = await p.ev(t => {
+      const out = [], bad = (c, m) => { if (!c) out.push(t + ' ' + m); }, vis = (s, o, k) => [...document.querySelectorAll('#step .tkb')].some(b => b.dataset.k === `tok|${s}|${o.id}|${k}`);
+      let n = 0;
+      (TOKT[t] || []).concat(TOKT['*']).forEach(D => {
+        n++;
+        const s = D.on === 'foe' ? 1 : 0, o = S.g.ops[s][0];
+        bad(/^#[0-9a-f]{6}$/i.test(D.col) && D.t && SRC[D.c || 'R'], D.k + ': colour, text or source missing');
+        bad(tokDef(s, o, D.k) === D, D.k + ': not offered to the operative');
+        bad(D.on === 'foe' ? !tokDef(0, S.g.ops[0][0], D.k) : D.core || !tokDef(1, S.g.ops[1][0], D.k), D.k + ': offered to the wrong side');
+        bad(!D.kw || infoContent(D.kw), D.k + ': rule text missing');
+        if (D.get) return;
+        const v0 = tokVal(s, o, D);
+        if (D.lv) bad(v0 === (D.start || 0) && vis(s, o, D.k), D.k + ': start level or symbol wrong');
+        else bad(!v0 && !vis(s, o, D.k), D.k + ': shown without being there');
+        (D.lv ? D.lv.map((_, i) => i) : [1, 0]).forEach(v => {
+          showInfo(`tok|${s}|${o.id}|${D.k}`);
+          const b = document.querySelector(`#info-b [data-a=tok][data-v="${v}"]`);
+          if (!b) return bad(0, D.k + ': no button for ' + v);
+          b.click();
+          bad(tokVal(s, o === S.g.ops[s][0] ? o : S.g.ops[s][0], D) === v, D.k + ': value ' + v + ' not set');
+          bad(vis(s, o, D.k) === !!(D.lv || v), D.k + ': symbol wrong at ' + v);
+          bad(D.lv || !v || fxOwn(s, S.g.ops[s][0]).some(e => e.tk && e.n.startsWith(D.n)), D.k + ': not in the active effects');
+          hideInfo();
+        });
+        const o2 = S.g.ops[s][0], i0 = o2.inc;
+        o2.inc = true; bad(tokBar(s, o2) === '', D.k + ': shown on an incapacitated operative'); o2.inc = i0;
+      });
+      (TMKT[t] || []).forEach(M => {
+        n++;
+        if (M.ploy) {
+          bad(!tmkDefs(0).includes(M), M.k + ': offered before the ploy is used');
+          S.g.used[0][S.cfg.p[0].ploys.find(x => x.n === M.ploy).id] = 1;
+        }
+        bad(tmkDefs(0).includes(M), M.k + ': not offered');
+        bad(!M.info || infoContent(M.info), M.k + ': rule text missing');
+        S.tab = 'kz'; render();
+        bad(document.querySelector(`#kzinfo [data-kz=tmk-put][data-v="0|${M.k}"]`), M.k + ': no Place button');
+        KTK.putAt('0|' + M.k, 5, 6);
+        bad(tmkOn().some(x => x.M === M && x.m.x === 5 && x.m.y === 6), M.k + ': not placed');
+        KTK.setSel(`tmk:0|${M.k}`);
+        bad(document.getElementById('kzinfo').textContent.includes(M.n), M.k + ': no explanation');
+        tmkReady();
+        bad(!!tmkGet(0, M.k) === !M.tp, M.k + ': wrong after the Ready step');
+        tmkDel(0, M.k); KTK.setSel(null); bad(!tmkGet(0, M.k), M.k + ': not removed');
+      });
+      S.cfg.fr = false; render();
+      bad(![...document.querySelectorAll('.tkb')].some(b => !/\|carry$/.test(b.dataset.k)), 'tokens shown although faction rules are off');
+      return { out, n };
+    }, t);
+    n += r.n; bad.push(...r.out);
+    await p.close();
+  }));
+  /* carried marker: set by Pick Up Marker, gone when the action is taken back */
+  let p = await open(['goremonger', 'sanctifiers']);
+  const c = await p.ev(() => {
+    const o = S.g.ops[0][0]; S.g.act = { s: 0, id: o.id, acts: [], ca: false, bk: {} }; o.order = 'E'; render();
+    const v = () => tokVal(0, S.g.ops[0][0], TOKT['*'][0]), L = [];
+    document.querySelector('#step [data-a=do][data-k=pick]').click(); L.push(v());
+    document.querySelector('#step [data-a=undoact][data-k=pick], #step [data-a=undoact]').click(); L.push(v());
+    return L.join();
+  });
+  ok(c === '1,0', 'Pick Up Marker sets the carried marker, taking it back removes it: ' + c);
+  /* Doused: Blaze gets Seek once, then the token is gone */
+  const s = await p.ev(() => {
+    S.g.act = null;
+    const d = D(), a = S.g.ops[1].find(o => tplOf(1, o).wp.some(w => w[1] === 'R' && /Blaze/.test(w[6]))), t = S.g.ops[0][1], w = tplOf(1, a).wp.find(w => w[1] === 'R' && /Blaze/.test(w[6]));
+    Object.assign(d, { mode: 'shoot', as: 1, ds: 0, aop: a.id, dop: t.id, aw: wpObj(w), res: null });
+    Object.assign(d.cond, { cover: 'heavy', tord: 'C', near2: false, van: false, obs: false });
+    const val = () => !JSON.stringify(defPlan(evalAtk(0, [{ v: 1 }, { v: 1 }]))).includes('Not a valid target');
+    const r = [val()];
+    t.tok.doused = 1; r.push(val());
+    d.res = { a: [{ v: 1 }], d: [] };
+    onDiceClick('d-apply', document.body); r.push(!!S.g.ops[0][1].tok.doused);
+    return r.join();
+  });
+  ok(s === 'false,true,false', 'Doused gives Seek and is removed: ' + s);
+  /* NPOs and Nemeses take enemy tokens but have none of their own */
+  const np = await p.ev(() => { const t = tokDefs(1, { id: 'x', beh: 'b', tok: {} }).map(D => D.k).join(), m = tokDefs(1, { id: 'y', nem: {}, tok: {} }).map(D => D.k).join(); return t + '/' + m; });
+  ok(np === 'bleed/bleed,carry', 'tokens of NPOs and Nemeses: ' + np);
+  await p.close();
+  if (SHOTS) {
+    fs.mkdirSync(SHOTS, { recursive: true });
+    p = await open(['goremonger', 'sanctifiers'], {}, { viewport: { width: 1200, height: 1000 }, deviceScaleFactor: 2 });
+    await p.ev(() => {
+      const [A, B] = S.g.ops; A[0].gore = 2; A[1].gore = 0; A[2].tok = { blaze: 1, doused: 1 }; A[0].w -= 4; A[1].tok = { carry: 1 }; B[0].tok = { bleed: 1 }; B[2].w = 3; S.g.orator = [null, B[0].id];
+      S.tab = 'kz'; KTK.cmd('map'); KTK.putAt('0|totem', 5, 6); KTK.putAt('0|cadaver', 9, 14); hideInfo(); render();
+    });
+    await p.waitForTimeout(600);
+    await p.screenshot({ path: path.join(SHOTS, 'desktop.png') });
+    await p.locator('#p-kz').screenshot({ path: path.join(SHOTS, 'map.png') });
+    await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(300);
+    await p.locator('#step').screenshot({ path: path.join(SHOTS, 'phone.png') });
+    await p.ev(() => showInfo('tok|0|' + S.g.ops[0][0].id + '|gore')); await p.waitForTimeout(200);
+    await p.screenshot({ path: path.join(SHOTS, 'info.png') });
+    await p.ev(() => showInfo('fx|0|' + S.g.ops[0][2].id)); await p.waitForTimeout(200);
+    await p.screenshot({ path: path.join(SHOTS, 'effects.png') });
+  }
+  await br.close();
+  errs.forEach(e => bad.push('error: ' + e));
+  console.log(bad.length ? 'FAILED:\n- ' + bad.join('\n- ') : `OK: ${n} tokens, markers and rules in ${teams.length} teams (one made up), no errors`);
+  process.exit(bad.length ? 1 : 0);
+})();

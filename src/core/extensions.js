@@ -34,6 +34,8 @@ function applyExt() {
         });
         TD[t.slug] = d;
       }
+      if (Array.isArray(t.tokens)) TOKT[t.slug] = t.tokens.filter(x => x && x.k && x.n);
+      if (Array.isArray(t.markers)) TMKT[t.slug] = t.markers.filter(x => x && x.k && x.n);
       if (t.pdf) GWPDF[t.slug] = t.pdf;
     }),
   );

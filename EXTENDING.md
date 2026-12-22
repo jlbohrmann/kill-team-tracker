@@ -36,6 +36,25 @@ window.KTX.teams.push({
 });
 ```
 
+### Tokens and markers of a team
+
+Add `tokens` and `markers` next to `data` (both also work for a team without `data`):
+
+```js
+  tokens: [
+    // a level on the team's own operatives, always shown beside the health bar
+    {k: 'rage', n: 'Rage', t: 'What it does, one sentence.', sym: 'tank', col: '#ff5a4d', on: 'own', lv: ['0', '1', '2', '3'], start: 0},
+    // a token put on enemy operatives, shown while they have it
+    {k: 'marked', n: 'Marked', t: 'What it does.', sym: 'Ma', col: '#6fc3ff', on: 'foe', bad: 1},
+  ],
+  markers: [ {k: 'beacon', n: 'Beacon', t: 'What it does.', sym: 'star', col: '#ffd34d', r: 3} ],   // placed on the map; r = distance circle
+```
+
+`sym` is a symbol from `TSYM` in `src/rules/tokens.js` (tank, drop, poison, flame, splash, voice, flag, skull, shield, star, dot)
+or one or two letters. `col` must be a six-digit hex colour. All fields: comments in that file. The tokens are then drawn beside the
+health bars, can be set by hand (Effects, or the Operatives tab), and are listed in the active effects. Effects that should happen
+automatically still need engine code. Built-in teams have their entries in the same file; `node tools/test-tokens.cjs` checks all of them.
+
 Without `data` the team appears in the team list and players enter operatives by hand.
 Team-specific faction rule automation (like Chapter Tactics) still needs engine code.
 

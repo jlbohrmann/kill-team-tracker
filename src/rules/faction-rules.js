@@ -71,6 +71,12 @@ function frRl(w, k) {
   if (k === 'rel' && o.tpl === 'st' && d.mode === 'fight' && dOpt(side).rts) return 1;
   return 0;
 }
+/* a Sanctifier shoots an operative with a Doused token with a Blaze weapon */
+function frDoused() {
+  const d = D(),
+    o = dOp(1);
+  return !!(frOn() && d.mode === 'shoot' && isT(d.as, 'sanctifiers') && (d.aw.x || []).includes('Blaze') && o && o.tok && o.tok.doused);
+}
 function frWSide(w) {
   const d = D();
   return w === d.aw ? d.as : w === d.dw ? d.ds : null;
@@ -95,6 +101,7 @@ function frNotes(side) {
     if (!side && frRage()) L.push(['Rage (Sanguavitae)', '+1 Atk for this Fight action']);
   } else if (!side) {
     if (ctO(s, o, 'Siege Specialist') && !w.r.sat) L.push(['Siege Specialist (Chapter Tactic)', 'Ranged weapons have Saturate']);
+    if (frDoused() && !w.r.seek) L.push(['Doused token', 'Weapons with Blaze have Seek; the token is removed after this action']);
     if (frSharp()) L.push(['Sharpshooter (Chapter Tactic)', 'Bolt weapon, no Charge, Fall Back or Reposition: Accurate 1 and Severe']);
   }
   if (abOn() && o) {

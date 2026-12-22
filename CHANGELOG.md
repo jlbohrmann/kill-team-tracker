@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v28 (2026-12-22)
+- Artifact version: `1797974115-fc52`
+- Artifact SHA-256: `b7165dba696bb0c7…`
+- Team tokens as symbols beside the health bars (Gore Tank, Poison, Blaze, Bleeding, Doused, ORATOR, carried marker); Gory Totem, Bloody Cadaver and Cloud of Flies on the map; one token table for all teams
+
 ## v27 (2026-12-22)
 - Artifact version: `1797973292-5dad`
 - Artifact SHA-256: `e9466955e87ea726…`
