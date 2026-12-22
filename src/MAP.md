@@ -50,7 +50,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | dice/reroll.js | 167 | Re-rolls only through a rule that allows them: finds the available rules and the pop-up to choose one |
 | dice/team-helpers.js | 233 | Team data in setup and dice roller |
 | map/layouts.js | 233 | Layout registry: official maps, custom layouts, saving |
-| map/killzone3d.js | 1972 | 3D and top-down map: drawing, input, measuring, layout editor |
+| map/killzone3d.js | 1976 | 3D and top-down map: drawing, input, measuring, layout editor |
 | ui/setup-split.js | 300 | Setup tabs General / Player 1 / Player 2, secret selection |
 | ui/late-selection.js | 244 | Operative selection after the drop zones; faction rules pop-up, datacards |
 | core/boot.js | 36 | Start-up |
