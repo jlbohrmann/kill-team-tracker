@@ -356,7 +356,7 @@ function weapHtml(p, side) {
      const v = w.r[r[0]];
      return `<button data-a="d-rule" data-w="${p}" data-k="${r[0]}" class="${v ? 'on' : ''}" title="${esc(r[4])}">${esc(v ? rname(r[0], v) : r[1] + (Array.isArray(r[2]) ? ' x' : ''))}</button>`;
    })
-   .join('')}</div>`;
+   .join('')}${ib('wrs', 'Explain all weapon rules')}</div>`;
 }
 function activeRules(p) {
   const d = D(),

@@ -403,8 +403,8 @@ function renderSide() {
     .join('');
   $x('kx-step').innerHTML =
     `${st.who != null ? `<div class="who" style="color:${SIDE[st.who].c}">${SIDE[st.who].n}</div>` : ''}<h3>${esc(st.h)}</h3>${nwp}${st.b}`;
-  window.KT_KW && KT_KW($x('kx-step'));
   exWrap($x('kx-step'));
+  window.KT_KW && KT_KW($x('kx-step'), exCtx());
   $x('kx-step').scrollTop = 0;
   {
     const m = document.querySelector('#kx .kx-main'),
@@ -440,8 +440,8 @@ function showPop() {
   p.innerHTML = `<button class="x" aria-label="Close">✕</button>` + h;
   p.hidden = false;
   p.scrollTop = 0;
-  window.KT_KW && KT_KW(p);
   exWrap(p);
+  window.KT_KW && KT_KW(p, exCtx(sel));
 }
 /* public */
 window.KTEX = {

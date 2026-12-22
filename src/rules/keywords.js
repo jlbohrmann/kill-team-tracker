@@ -26,7 +26,7 @@ const KW = [
     'Heavy \\([A-Za-z ]+ only\\)',
     'Heavy (x only)',
     'Weapon rule',
-    "An operative cannot use this weapon in an activation or counteraction in which it moved, and cannot move in one in which it used this weapon. Only the named move is allowed, e.g. Dash with “Heavy (Dash only)”. The Guard action isn't prevented.",
+    "An operative cannot use this weapon in an activation or counteraction in which it moved, and cannot move in one in which it used this weapon. Only the named move is allowed, e.g. Dash with “Heavy (Dash only)”; plain “Heavy” allows no move at all. The Guard action isn't prevented.",
     APX,
   ],
   [
@@ -117,7 +117,7 @@ const KW = [
   ['sat', 'Saturate', 'Saturate', 'Weapon rule', 'The defender cannot retain cover saves.', APX],
   [
     'seek',
-    'Seek',
+    'Seek(?! & Destroy)',
     'Seek',
     'Weapon rule',
     'When selecting a valid target, operatives cannot use terrain for cover. A target with a Conceal order in cover can be selected this way, but keeps its cover save.',
@@ -133,7 +133,7 @@ const KW = [
   ],
   [
     'sho',
-    'Shock(?! Assault| Array)',
+    'Shock(?! Assault| Array| Trooper)',
     'Shock',
     'Weapon rule',
     "The first time you strike with a critical success in each sequence, also discard one of your opponent's unresolved normal successes (or a critical success if there are none).",
@@ -261,7 +261,7 @@ const KW = [
   ],
   [
     'breach',
-    'Breach',
+    'Breach(?= action| \\()',
     'Breach (2AP)',
     'Action · Close Quarters',
     'Open a closed breach point whose access point is within control range. Operatives with “breach marker”, “grenadier” or “mine” on their datacard, or with a weapon with Piercing 2 or Piercing Crits 2 (without Blast or Torrent), pay 1 less AP.',
@@ -358,7 +358,7 @@ const KW = [
   ],
   [
     'mk',
-    '[Cc]ontest(?:s|ed|ing)?',
+    '[Cc]ontest(?:s|ed|ing)?|[Oo]bjective markers?|Objective Markers?',
     'Contesting and controlling markers',
     'Core rule',
     "Operatives contest markers within their control range. Friendly operatives control a marker if the total APL stat of those contesting it is greater than that of the enemy operatives contesting it. Control cannot change during an action. While an operative is carrying a marker, it contests and controls that marker and is the only operative that can.",
@@ -374,7 +374,7 @@ const KW = [
   ],
   [
     'gam',
-    '[Ss]trategic Gambits?|STRATEGIC GAMBIT',
+    '[Ss]trategic Gambits?|STRATEGIC GAMBITS?|Gambit step|NPO gambit',
     'Strategic Gambit',
     'Core rule',
     'In the Gambit step of the Strategy phase, starting with the player who has initiative, the players alternate either using a STRATEGIC GAMBIT or passing, until both have passed in succession. Every Strategy Ploy is a STRATEGIC GAMBIT. You cannot use the same STRATEGIC GAMBIT more than once per Turning Point.',
@@ -399,7 +399,7 @@ const KW = [
   // Terrain
   [
     'heavyt',
-    'Heavy(?! Intercessor| bolter| Gunner| Rubble| Barricade| Wreck| Debris| \\()',
+    'Heavy(?!”| Intercessor| bolt| flamer| stubber| rail| onslaught| phosphor| venom| mining| Gunner| Rubble| Barricade| Wreck| Debris| \\(|,? (?:Brawler|Marksman))',
     'Heavy (Terrain)',
     'Terrain',
     'Larger terrain. Intervening Heavy terrain makes an operative obscured, except the parts within 1" of either operative. It also provides cover if it is intervening and within the operative\'s control range.',
@@ -476,6 +476,282 @@ const KW = [
     'Terrain',
     'When an operative crosses this terrain within 1" of it, the distance counts as 1" more.',
     'the-rules/universal-equipment',
+  ],
+  // Grundbegriffe mit eigener Regel (true am Ende: nur einmal je Absatz markieren)
+  ['=g|crit', 'Crit Ops?', 'Crit Op', '', '', '', true],
+  ['=g|tac', 'Tac Ops?', 'Tac Op', '', '', '', true],
+  ['=g|kill', 'Kill Ops?', 'Kill Op', '', '', '', true],
+  ['=g|prim', 'Primary Ops?', 'Primary Op', '', '', '', true],
+  ['=nr|nemesis', 'NEMESIS', 'NEMESIS', '', '', '', true],
+  ['=nr|deck', 'NPO activation cards?', 'NPO activation cards', '', '', '', true],
+  [
+    'ini',
+    '[Ii]nitiative(?! cards?)',
+    'Initiative',
+    'Core rule',
+    'The player with initiative activates first in the Turning Point and decides the order of rules that would happen at the same time. From the second Turning Point, the players roll off and the winner decides who has initiative; on a tie, the player who did not have it in the previous Turning Point decides.',
+    CR + '#1.-Initiative',
+    true,
+  ],
+  [
+    'cp',
+    'CP|Command [Pp]oints?',
+    'Command points (CP)',
+    'Core rule',
+    'You spend CP to use ploys. In the Ready step each player gains 1CP; from the second Turning Point, the player without initiative gains 2CP instead. CP are kept until spent.',
+    CR + '#2.-Ready',
+    true,
+  ],
+  [
+    'stp',
+    'Strategy [Pp]loys?',
+    'Strategy Ploys',
+    'Core rule',
+    'Used in the Gambit step of the Strategy phase, because every Strategy Ploy is a STRATEGIC GAMBIT. Unless they say otherwise, they last until the end of the Turning Point. Each one can be used once per Turning Point and costs the CP on its card.',
+    CR + '#Ploys',
+    true,
+  ],
+  [
+    'ffp',
+    'Firefight [Pp]loys?',
+    'Firefight Ploys',
+    'Core rule',
+    'Used in the Firefight phase at the moment the ploy names. Each one can be used once per Turning Point; only Command Re-roll can be used more often.',
+    CR + '#Ploys',
+    true,
+  ],
+  [
+    'sph',
+    'Strategy phase',
+    'Strategy phase',
+    'Core rule',
+    'First part of each Turning Point, in three steps. Initiative: determine who has it. Ready: gain CP and ready all operatives. Gambit: alternate using a STRATEGIC GAMBIT or passing until both players pass in succession.',
+    CR + '#Strategy-Phase',
+    true,
+  ],
+  [
+    'fph',
+    'Firefight phase',
+    'Firefight phase',
+    'Core rule',
+    "Second part of each Turning Point. Starting with the player with initiative, the players alternate activating one ready friendly operative: select its order, perform actions, then it is expended. A player without ready operatives can counteract between the opponent's activations. The phase ends when all operatives are expended.",
+    CR + '#Firefight-Phase',
+    true,
+  ],
+  [
+    'tpt',
+    'Turning Points?',
+    'Turning Point (TP)',
+    'Core rule',
+    'One round of the battle: a Strategy phase, then a Firefight phase. The mission pack says when the battle ends, usually after four Turning Points.',
+    CR,
+    true,
+  ],
+  [
+    'rdy',
+    '[Ee]xpended|[Rr]eady (?:step|operatives?|friendly|enemy|NPOs?)',
+    'Ready and expended',
+    'Core rule',
+    'In the Ready step of each Strategy phase all operatives become ready. Only a ready operative can be activated. After its activation it is expended, which means it is no longer ready. An expended operative with an Engage order may be able to counteract.',
+    CR + '#3.-Expended',
+    true,
+  ],
+  [
+    'ap',
+    'AP|[Aa]ction points?',
+    'Action points (AP)',
+    'Core rule',
+    'The cost of an action. During its activation an operative cannot spend more AP than its APL and cannot perform the same action more than once. The cost of an action can never drop below 0AP.',
+    CR + '#2.-Perform-Actions',
+    true,
+  ],
+  [
+    'free',
+    '[Ff]ree actions?',
+    'Free action',
+    'Core rule',
+    "Only possible when a rule says so. The action costs no AP, but its conditions must be met and it counts as performed: a free action during the operative's activation cannot be performed again in that activation. One performed outside the activation does not count towards it.",
+    CR + '#Actions',
+    true,
+  ],
+  [
+    'misa',
+    '[Mm]ission actions?',
+    'Mission action',
+    'Core rule',
+    'An action that comes from the mission, the killzone or selected equipment. The card or rule that gives it says what it costs, what it does and when it is not possible.',
+    CR + '#Actions',
+    true,
+  ],
+  [
+    'uniq',
+    '[Uu]nique actions?',
+    'Unique action',
+    'Core rule',
+    "An action from the kill team's rules that only the named operatives can perform. It is described on their datacard.",
+    CR + '#Actions',
+    true,
+  ],
+  [
+    'ret',
+    '[Rr]etaliat(?:es?|ed|ing|ion)',
+    'Retaliate',
+    'Core rule',
+    'In a Fight action, the selected enemy operative retaliates: it also selects a melee weapon and rolls attack dice, and both players alternate resolving their successes, the attacker first. The retaliating operative is not the active operative, so rules for an operative that “is fighting” do not apply to it.',
+    CR + '#Fight',
+    true,
+  ],
+  [
+    'ass',
+    '[Aa]ssist(?:s|ed|ing)?',
+    'Assist',
+    'Core rule',
+    'In a fight, the Hit stat of an operative\'s melee weapons is improved by 1 for each other friendly operative that assists it. To assist, that operative must be within control range of the enemy operative in the fight and not within control range of another enemy operative.',
+    CR + '#Fight',
+    true,
+  ],
+  [
+    'crit',
+    '[Cc]ritical success(?:es)?|[Nn]ormal success(?:es)?|[Cc]ritical saves?|[Nn]ormal saves?',
+    'Normal and critical successes',
+    'Core rule',
+    "A dice that equals or beats the required stat (Hit for attack dice, Save for defence dice) is a success. A 6 is always a critical success, a 1 is always a fail; every other success is a normal success. A normal success inflicts the weapon's Normal Dmg, a critical success its Critical Dmg. When shooting, a normal save blocks a normal success, two normal saves or one critical save block a critical success.",
+    CR + '#Shoot',
+    true,
+  ],
+  [
+    'rrl',
+    '[Rr]e-roll(?:s|ed|ing)?',
+    'Re-roll',
+    'Core rule',
+    'Only possible if a rule allows it. A dice can never be re-rolled more than once, and the new result counts even if it is worse. Attack and defence dice are re-rolled before they are retained or discarded.',
+    CR + '#Dice',
+    true,
+  ],
+  [
+    'd3',
+    '\\d?D3(?:\\+\\d)?',
+    'D3',
+    'Core rule',
+    'Roll one D6 and halve the result, rounding up: 1-2 is 1, 3-4 is 2, 5-6 is 3. With 2D3, roll two dice and add them; with D3+3, add 3 to the result.',
+    CR + '#Dice',
+    true,
+  ],
+  [
+    'mvs',
+    'Move stat',
+    'Move stat',
+    'Core rule',
+    'The distance an operative can move with the Reposition, Fall Back and Charge actions. It can never be changed to less than 4".',
+    CR + '#Datacards',
+    true,
+  ],
+  [
+    'svs',
+    'Save stat',
+    'Save stat',
+    'Core rule',
+    'The result a defence dice needs to be a success when the operative is shot at.',
+    CR + '#Datacards',
+    true,
+  ],
+  [
+    'hts',
+    '(?:Hit|Atk|(?:Normal |Critical )?Dmg) stats?|(?:Normal|Critical)(?: and Critical)? Dmg',
+    'Weapon stats: Atk, Hit, Dmg',
+    'Core rule',
+    'Atk is the number of attack dice. Hit is the result an attack dice needs to be a success. Dmg is the damage of one success: the first value for a normal success (Normal Dmg), the second for a critical success (Critical Dmg).',
+    CR + '#Datacards',
+    true,
+  ],
+  [
+    'whw',
+    '[Ww]holly within',
+    'Within and wholly within',
+    'Core rule',
+    'Something is within a distance if any part of it is that far away or less. It is wholly within if every part of it is. For an operative, its base is measured.',
+    CR + '#Distances',
+    true,
+  ],
+  [
+    'clm',
+    '[Cc]limb(?:s|ed|ing)?',
+    'Climbing',
+    'Core rule',
+    'To climb terrain, the operative must be within 1" horizontally and 3" vertically of it, and the terrain must be visible to it. Each climb counts as at least 2" of the move. An operative cannot climb during a Dash.',
+    CR + '#Climbing',
+    true,
+  ],
+  [
+    'jmp',
+    '[Jj]ump(?:s|ed|ing)?(?! to)',
+    'Jumping',
+    'Core rule',
+    'When an operative moves off Vantage terrain higher than 2" from the killzone floor, it can jump: up to 4" horizontally from the edge in one straight line. It must then drop or climb from there. A rampart at the edge must be climbed first. When jumping to a terrain feature, a height difference of 1" or less can be ignored.',
+    CR + '#Jumping',
+    true,
+  ],
+  [
+    'drp',
+    '[Dd]rop(?:s|ped|ping)?(?! zones?| down | below)',
+    'Dropping',
+    'Core rule',
+    'Operatives drop when they move off terrain or after a jump. In each action, 2" of the vertical distance they drop is ignored in total, not 2" for each drop.',
+    CR + '#Dropping',
+    true,
+  ],
+  [
+    'dz',
+    '[Dd]rop zones?',
+    'Drop zone',
+    'Mission rule',
+    "The area shown on the map in which a player sets up their operatives before the battle, wholly within it unless a rule says otherwise. It is part of that player's territory.",
+    '',
+    true,
+  ],
+  [
+    'terr',
+    '[Tt]erritor(?:y|ies)',
+    'Territory',
+    'Mission rule',
+    "The killzone is divided into two territories by the centreline shown on the map. The territory with your drop zone is yours, the other one is your opponent's. Something can be wholly within a territory while it is on the centreline; it is then not within the other territory.",
+    CR + '#Distances',
+    true,
+  ],
+  [
+    'flo',
+    '[Kk]illzone floor',
+    'Killzone floor',
+    'Core rule',
+    'The lowest level of the killzone, the game board itself. Something on a marker that is on the killzone floor is also on the killzone floor.',
+    CR + '#Killzone-Floor',
+    true,
+  ],
+  [
+    'supp',
+    'SUPPORT',
+    'SUPPORT',
+    'Keyword',
+    'Marks rules that help other operatives. It has no effect of its own, but other rules refer to it: a Comms Device, for example, extends the range of SUPPORT rules by 3".',
+    CR + '#Keywords',
+  ],
+  ['=eq|pbar', 'Protective|Portable(?! Barricade)', 'Protective and Portable', '', '', ''],
+  [
+    'barr',
+    'Barred',
+    'Barred',
+    'Terrain',
+    'Visibility through this terrain is only possible if the shooter or the target is within 1" of it.',
+    KZR,
+  ],
+  [
+    'door',
+    '[Dd]oors?',
+    'Door',
+    'Terrain · Volkus',
+    'A door is Accessible and Heavy terrain. It is ignored for visibility within control range. In Volkus, the Door Fight action allows a fight through it.',
+    KZR,
+    true,
   ],
   // Team-Begriffe
   [
@@ -568,7 +844,7 @@ const KW = [
   ],
   [
     'psy',
-    'PSYCHIC',
+    'PSYCHIC|Psychic',
     'PSYCHIC',
     'Keyword',
     'Marks psychic weapons and actions. Plague Marines can select the same PSYCHIC ranged weapon no more than once per activation.',
@@ -589,59 +865,103 @@ const KW = [
 ];
 const KWI = {};
 KW.forEach(e => (KWI[e[0]] = e));
-const KWRE = new RegExp(KW.map(e => '\\b(' + e[1] + ')(?![A-Za-zÄÖÜäöüß])').join('|'), 'g');
-function kwify(root) {
+/* a name that is exactly one of the keywords above keeps that explanation */
+const KWEX = new RegExp('^(?:' + KW.map(e => e[1]).join('|') + ')$');
+const kwKey = e => (e[0][0] === '=' ? e[0].slice(1) : 'kw|' + e[0]);
+const KWNO = 'button,a,label,select,option,textarea,input,summary,h1,.kw,.nokw,canvas,script,style,#info-t,.legend';
+/* all keywords in a text: [{ i position, t text, k key of the info pop-up, soft }]. c = context (glCtx) */
+function kwFind(s, c, el, root) {
+  const L = [];
+  let m;
+  GLRE.lastIndex = 0;
+  while ((m = GLRE.exec(s))) {
+    const t = m[0];
+    if (!t) {
+      GLRE.lastIndex++;
+      continue;
+    }
+    let k = '',
+      e = null;
+    if (m[1] || m[m.length - 1]) k = glPick(t, c, el, root, s.slice(0, m.index), s.slice(m.index + t.length));
+    else {
+      let gi = 2;
+      while (m[gi] === undefined) gi++;
+      e = KW[gi - 2];
+      if (e[0] === 'heavyt' && el.closest('table')) e = KWI.heavyw; /* plain "Heavy" in a list of weapon rules */
+      k = kwKey(e);
+    }
+    if (!k || k === c.self || (c.title && t === c.title)) continue; /* not to the pop-up that is already open */
+    L.push({ i: m.index, t, k, e, soft: !!(e && e[6]) });
+  }
+  return L;
+}
+/* marks the keywords below root. x: context of the example game */
+function kwify(root, x) {
   if (!root || !root.isConnected) return;
+  if (!GLRE) glBuild();
+  const c = glCtx(root, x),
+    seen = new Map();
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
     acceptNode(n) {
       const p = n.parentElement;
-      if (
-        !p ||
-        p.closest(
-          'button,a,label,select,option,textarea,input,summary,h1,h2,h3,.kw,.nokw,canvas,script,style,.chip,#info-t,#info-s,.legend',
-        )
-      )
-        return NodeFilter.FILTER_REJECT;
-      return /[A-Za-z]{3}/.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+      if (!p || p.closest(KWNO)) return NodeFilter.FILTER_REJECT;
+      return /[A-Z]{2}|D3|[A-Za-z]{3}/.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
     },
   });
   const nodes = [];
   while (w.nextNode()) nodes.push(w.currentNode);
   nodes.forEach(n => {
-    const s = n.nodeValue;
-    KWRE.lastIndex = 0;
-    let m,
-      last = 0,
+    const s = n.nodeValue,
+      p = n.parentElement,
+      bl = p.closest('p,li,td,dd,dt,h2,h3,h4,div');
+    let last = 0,
       frag = null;
-    while ((m = KWRE.exec(s))) {
-      let gi = 1;
-      while (gi < m.length && m[gi] === undefined) gi++;
-      const e = KW[gi - 1];
-      if (!e) {
-        continue;
+    kwFind(s, c, p, root).forEach(({ i, t, k, e, soft }) => {
+      if (soft) {
+        /* general terms: once per paragraph, otherwise the text is hard to read */
+        if (!seen.has(bl)) seen.set(bl, new Set([...bl.querySelectorAll(':scope .kw')].map(y => y.dataset.k)));
+        if (seen.get(bl).has(k)) return;
+        seen.get(bl).add(k);
       }
       if (!frag) frag = document.createDocumentFragment();
-      if (m.index > last) frag.append(s.slice(last, m.index));
+      if (i > last) frag.append(s.slice(last, i));
       const sp = document.createElement('span');
-      sp.className = 'kw' + (e[0] === 'eng' ? ' kwE' : e[0] === 'con' ? ' kwC' : '');
+      sp.className = 'kw' + (k === 'kw|eng' ? ' kwE' : k === 'kw|con' ? ' kwC' : '');
       sp.dataset.a = 'info';
-      sp.dataset.k = e[0][0] === '=' ? e[0].slice(1) : 'kw|' + e[0];
+      sp.dataset.k = k;
       sp.tabIndex = 0;
       sp.setAttribute('role', 'button');
-      sp.title = (e[2] || m[0]) + ' reveal';
-      sp.textContent = m[0];
+      sp.title = ((e && e[2]) || t) + ' reveal';
+      sp.textContent = t;
       frag.append(sp);
-      last = m.index + m[0].length;
-    }
+      last = i + t.length;
+    });
     if (frag) {
       if (last < s.length) frag.append(s.slice(last));
       n.replaceWith(frag);
     }
   });
+  /* in a label the text belongs to its checkbox or field: an info button instead */
+  root.querySelectorAll('label').forEach(l => {
+    if (l.querySelector('.ib')) return;
+    for (const n of [...l.querySelectorAll('*'), l].flatMap(e => [...e.childNodes])) {
+      if (n.nodeType !== 3 || n.parentElement.closest('select,button,option')) continue;
+      const f = kwFind(n.nodeValue, c, n.parentElement, root)[0];
+      if (!f) continue;
+      const b = document.createRange().createContextualFragment(ib(f.k, f.t + ' reveal'));
+      if (n.parentElement === l && l.classList.contains('f')) {
+        /* a field label is a column: keep text and button in one line */
+        const sp = document.createElement('span');
+        n.before(sp);
+        sp.append(n, b);
+      } else n.after(b);
+      break;
+    }
+  });
 }
 let KWOBS = null,
   KWPEND = false;
-const KWROOTS = ['step', 'tut', 'setup', 'kzinfo', 'p-ops', 'p-dice', 'p-vp', 'p-ploy', 'p-rules', 'info-b'];
+const KWROOTS = ['score', 'step', 'tut', 'setup', 'kzinfo', 'p-ops', 'p-dice', 'p-vp', 'p-ploy', 'p-rules', 'info-s', 'info-b'];
 function kwRun() {
   KWPEND = false;
   if (KWOBS) KWOBS.disconnect();

@@ -219,6 +219,7 @@ button.fd-b.fd-hl{border-color:#e3b55b;box-shadow:inset 0 0 0 1px #e3b55b}
 .fd-ar{text-align:center;color:var(--mut);font-size:17px;line-height:1;margin:3px 0}
 .fd-loop{margin-top:8px;font-size:13px;color:#ffb4ab;text-align:center;border-top:1px dashed var(--line);padding-top:6px}
 .kw{color:#f0cf86;text-decoration:underline dotted 1.5px;text-underline-offset:3px;cursor:pointer;border-radius:3px}
+.ph .kw,h2 .kw,h3 .kw,h4 .kw,.chip .kw,#score .kw{color:inherit}
 .kw:hover,.kw:focus-visible{color:#ffe3a6;text-decoration-style:solid;outline:none;background:rgba(240,207,134,.12)}
 #info .iback{margin:0 0 8px;min-height:0;padding:4px 10px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:50;background:var(--ink);color:#1a1c19;padding:10px 16px;border-radius:10px;font-weight:600;max-width:calc(100% - 32px);box-shadow:0 8px 30px rgba(0,0,0,.5)}
@@ -279,6 +280,7 @@ button.fxc{min-height:36px}.fxr{display:flex;flex-wrap:wrap;gap:6px}
 .fxa{margin-top:8px}.fxa .mini.on{border-color:var(--ok);color:var(--ok)}
 .srcl dt{margin-top:8px;font-weight:600}.srcl dd{margin:0 0 0 22px}
 .eff{list-style:none;padding-left:0}.eff li{display:flex;gap:2px;margin:2px 0}
+.ckl input{flex:none}
 </style>
 </head>
 <body>
@@ -4117,7 +4119,7 @@ function orderHtml(a, o, noC) {
   const lk = orderLocked(a);
   const b = (v, n, dis) =>
     `<button data-a="order" data-v="${v}" class="${o.order === v ? 'on' : ''}" ${dis || (lk && o.order !== v) ? 'disabled' : ''}>${ordSym(v)} ${n}</button>`;
-  return `<p class="sm" style="margin:8px 0 4px">1. Select order (applies until the next activation)</p><div class="seg">${b('E', 'Engage')}${b('C', 'Conceal', noC)}</div><p class="hint">${
+  return `<p class="sm" style="margin:8px 0 4px">1. Select order: Engage or Conceal (applies until the next activation)</p><div class="seg">${b('E', 'Engage')}${b('C', 'Conceal', noC)}</div><p class="hint">${
     noC
       ? 'Towering Size: no Conceal order.'
       : lk
@@ -4127,6 +4129,8 @@ function orderHtml(a, o, noC) {
           : 'Conceal: no Shoot (except Silent weapons), no Charge, no counteract. Not a valid target while in cover.'
   }</p>`;
 }
+/* a button with an info button in its corner */
+const withInfo = (b, k, n) => (k ? `<span class="pw">${b}${ib(k, n + ' reveal')}</span>` : b);
 /* the action buttons of an activation. costOf(k, c) and twiceOf(k) carry team rules */
 function actsHtml(a, o, apl, costOf, twiceOf, extra) {
   const gone = [];
@@ -4138,15 +4142,19 @@ function actsHtml(a, o, apl, costOf, twiceOf, extra) {
         did = a.acts.some(x => x[0] === k),
         why = (extra && extra(k)) || actWhy(a, o, k, c, apl, twiceOf(k));
       if (why && !did) gone.push([n, why]);
-      return did && why
-        ? `<button data-a="undoact" data-k="${k}" class="done" title="Performed. Tap to take it back.">${esc(n)}<i>✓</i></button>`
-        : `<button data-a="do" data-k="${k}" data-c="${c}" title="${esc(why)}" ${why ? 'disabled' : ''}>${esc(n)}<i>${c}AP</i></button>`;
+      return withInfo(
+        did && why
+          ? `<button data-a="undoact" data-k="${k}" class="done" title="Performed. Tap to take it back.">${esc(n)}<i>✓</i></button>`
+          : `<button data-a="do" data-k="${k}" data-c="${c}" title="${esc(why)}" ${why ? 'disabled' : ''}>${esc(n)}<i>${c}AP</i></button>`,
+        actKey(k),
+        n,
+      );
     })
     .join('');
   const by = {};
   gone.forEach(([n, w]) => (by[w] = (by[w] || []).concat(n)));
   const l = Object.entries(by).filter(([w]) => w !== 'not enough AP');
-  return `<div class="acts">${h}<button data-a="do" data-k="free" data-c="0">Free action<i>0AP</i></button></div>${
+  return `<div class="acts">${h}${withInfo('<button data-a="do" data-k="free" data-c="0">Free action<i>0AP</i></button>', 'kw|free', 'Free action')}</div>${
     l.length ? `<p class="hint">Not possible now: ${l.map(([w, n]) => `${esc(n.join(', '))} (${esc(w)})`).join(' · ')}.</p>` : ''
   }`;
 }
@@ -4996,7 +5004,7 @@ function frOptF(w) {
 }
 /* setup */
 function frSetup() {
-  return `<div class="box" style="margin-top:10px"><label class="ckl"><input type="checkbox" data-fr="on" ${frOn() ? 'checked' : ''}> <b>Include faction rules</b></label><p class="hint">${frOn() ? "On: the tracker applies each team's faction rules in the game sequence and in the dice section, e.g. Chapter Tactics, Astartes, Poison, Gore Tanks, Sermon and Blaze." : 'Off: quick game without faction rules. Team rules stay visible for reference but are not applied.'}</p><label class="ckl"><input type="checkbox" data-fr="ab" ${abOn() ? 'checked' : ''}> <b>Include operative abilities</b></label><p class="hint" style="margin-bottom:0">${abOn() ? 'On: abilities and unique actions on the datacards are applied, e.g. Iron Halo, Camo Cloak, Brutish, Miracle or Medikit.' : 'Off: abilities stay on the datacards for reference only.'}</p></div>`;
+  return `<div class="box" style="margin-top:10px"><label class="ckl"><input type="checkbox" data-fr="on" ${frOn() ? 'checked' : ''}> <b>Include faction rules</b></label><p class="hint">${frOn() ? "On: the tracker applies each team's faction rules in the game sequence and in the dice section, e.g. Chapter Tactics, Astartes, Poison, Gore Tanks, Sermon and Blaze." : 'Off: quick game without faction rules. Team rules can still be read but are not applied.'}</p><label class="ckl"><input type="checkbox" data-fr="ab" ${abOn() ? 'checked' : ''}> <b>Include operative abilities</b></label><p class="hint" style="margin-bottom:0">${abOn() ? 'On: abilities and unique actions on the datacards are applied, e.g. Iron Halo, Camo Cloak, Brutish, Miracle or Medikit.' : 'Off: abilities stay on the datacards for reference only.'}</p></div>`;
 }
 function ctSel(i) {
   const p = S.cfg.p[i];
@@ -5632,9 +5640,10 @@ function chText(pl, v, d) {
   if (pl === 'Adaptive Tactics' && CTX[v]) return CTX[v];
   return d || '';
 }
-function ployInfo(s, n) {
-  const p = S.cfg.p[s] || {};
-  const X = plx(s, n);
+/* s = player, or -1 with a team key: the ploy as written, without the state of a game */
+function ployInfo(s, n, team) {
+  const p = team ? { team } : S.cfg.p[s] || {};
+  const X = team ? (PLOYX[team] || {})[n] : plx(s, n);
   const x = (p.ploys || []).find(y => y.n === n) || {};
   const td = TD[p.team];
   const tp = x.t || (td && (td.ploys.find(y => y[0] === n) || [])[1]) || 'S';
@@ -5648,7 +5657,7 @@ function ployInfo(s, n) {
     if (X.x && !(n === 'Adaptive Tactics')) h += `<p class="hint">${esc(X.x)}</p>`;
     if (X.dn) h += `<p><b>When rolling:</b> ${esc(X.dn)}</p>`;
     if (X.dnc) {
-      const c = pch(s, n);
+      const c = team ? '' : pch(s, n);
       h += `<p class="ih">When rolling</p><dl class="idl">${Object.entries(X.dnc)
         .filter(([v]) => !c || v === c)
         .map(([v, l]) => `<dt>${esc(v)}</dt><dd>${esc(l[1])}</dd>`)
@@ -5909,6 +5918,7 @@ function infoContent(k) {
   if (ty === 'p') return ployInfo(+r[1], r.slice(2).join('|'));
   if (ty === 'o') return opInfo(r[1], r.slice(2).join('|'));
   if (ty === 'kw') return kwInfo(r[1]);
+  if (/^(tp|tf|ta|cdx|na|kz|ms|wrs)$/.test(ty)) return glInfo(r);
   if (ty === 'ctx') {
     const v = r.slice(1).join('|');
     if (!CTX[v]) return null;
@@ -6150,7 +6160,8 @@ function fxPanel(s, o) {
   }
   if (t && t.sv) tot.push(`<span>Save <b>${t.sv}+</b></span>`);
   if (isInj(o) && !o.nem && !injIgn(s)) tot.push(`<span>Hit <span class="fxt" style="--s:${SRC.C[1]}">1 worse, Injured</span></span>`);
-  const b = (k, n) => `<button class="mini${o.ape && o.ape[k] ? ' on' : ''}" data-a="f:ape" data-s="${s}" data-id="${esc(o.id)}" data-k="${k}">${srcB(APE[k][1])} ${n}</button>`;
+  const inf = { stun: 'kw|stun', sgr: 'eq|stun', nurg: 'tp|plague-marines|Nurglings' };
+  const b = (k, n) => `<button class="mini${o.ape && o.ape[k] ? ' on' : ''}" data-a="f:ape" data-s="${s}" data-id="${esc(o.id)}" data-k="${k}">${srcB(APE[k][1])} ${n}</button>${ib(inf[k], n + ' reveal')}`;
   const nur = [0, 1].some(x => x !== s && !(x === 1 && pve()) && isT(x, 'plague-marines'));
   return `<div class="fxp"><div class="fxtot">${tot.join('')}</div>${
     own.length || pl.length ? `<ul class="fxu">${own.concat(pl).map(fxRow).join('')}</ul>` : '<p class="hint">No temporary effects.</p>'
@@ -6205,7 +6216,7 @@ const KW = [
     'Heavy \\([A-Za-z ]+ only\\)',
     'Heavy (x only)',
     'Weapon rule',
-    "An operative cannot use this weapon in an activation or counteraction in which it moved, and cannot move in one in which it used this weapon. Only the named move is allowed, e.g. Dash with “Heavy (Dash only)”. The Guard action isn't prevented.",
+    "An operative cannot use this weapon in an activation or counteraction in which it moved, and cannot move in one in which it used this weapon. Only the named move is allowed, e.g. Dash with “Heavy (Dash only)”; plain “Heavy” allows no move at all. The Guard action isn't prevented.",
     APX,
   ],
   [
@@ -6296,7 +6307,7 @@ const KW = [
   ['sat', 'Saturate', 'Saturate', 'Weapon rule', 'The defender cannot retain cover saves.', APX],
   [
     'seek',
-    'Seek',
+    'Seek(?! & Destroy)',
     'Seek',
     'Weapon rule',
     'When selecting a valid target, operatives cannot use terrain for cover. A target with a Conceal order in cover can be selected this way, but keeps its cover save.',
@@ -6312,7 +6323,7 @@ const KW = [
   ],
   [
     'sho',
-    'Shock(?! Assault| Array)',
+    'Shock(?! Assault| Array| Trooper)',
     'Shock',
     'Weapon rule',
     "The first time you strike with a critical success in each sequence, also discard one of your opponent's unresolved normal successes (or a critical success if there are none).",
@@ -6440,7 +6451,7 @@ const KW = [
   ],
   [
     'breach',
-    'Breach',
+    'Breach(?= action| \\()',
     'Breach (2AP)',
     'Action · Close Quarters',
     'Open a closed breach point whose access point is within control range. Operatives with “breach marker”, “grenadier” or “mine” on their datacard, or with a weapon with Piercing 2 or Piercing Crits 2 (without Blast or Torrent), pay 1 less AP.',
@@ -6537,7 +6548,7 @@ const KW = [
   ],
   [
     'mk',
-    '[Cc]ontest(?:s|ed|ing)?',
+    '[Cc]ontest(?:s|ed|ing)?|[Oo]bjective markers?|Objective Markers?',
     'Contesting and controlling markers',
     'Core rule',
     "Operatives contest markers within their control range. Friendly operatives control a marker if the total APL stat of those contesting it is greater than that of the enemy operatives contesting it. Control cannot change during an action. While an operative is carrying a marker, it contests and controls that marker and is the only operative that can.",
@@ -6553,7 +6564,7 @@ const KW = [
   ],
   [
     'gam',
-    '[Ss]trategic Gambits?|STRATEGIC GAMBIT',
+    '[Ss]trategic Gambits?|STRATEGIC GAMBITS?|Gambit step|NPO gambit',
     'Strategic Gambit',
     'Core rule',
     'In the Gambit step of the Strategy phase, starting with the player who has initiative, the players alternate either using a STRATEGIC GAMBIT or passing, until both have passed in succession. Every Strategy Ploy is a STRATEGIC GAMBIT. You cannot use the same STRATEGIC GAMBIT more than once per Turning Point.',
@@ -6578,7 +6589,7 @@ const KW = [
   // Terrain
   [
     'heavyt',
-    'Heavy(?! Intercessor| bolter| Gunner| Rubble| Barricade| Wreck| Debris| \\()',
+    'Heavy(?!”| Intercessor| bolt| flamer| stubber| rail| onslaught| phosphor| venom| mining| Gunner| Rubble| Barricade| Wreck| Debris| \\(|,? (?:Brawler|Marksman))',
     'Heavy (Terrain)',
     'Terrain',
     'Larger terrain. Intervening Heavy terrain makes an operative obscured, except the parts within 1" of either operative. It also provides cover if it is intervening and within the operative\'s control range.',
@@ -6655,6 +6666,282 @@ const KW = [
     'Terrain',
     'When an operative crosses this terrain within 1" of it, the distance counts as 1" more.',
     'the-rules/universal-equipment',
+  ],
+  // Grundbegriffe mit eigener Regel (true am Ende: nur einmal je Absatz markieren)
+  ['=g|crit', 'Crit Ops?', 'Crit Op', '', '', '', true],
+  ['=g|tac', 'Tac Ops?', 'Tac Op', '', '', '', true],
+  ['=g|kill', 'Kill Ops?', 'Kill Op', '', '', '', true],
+  ['=g|prim', 'Primary Ops?', 'Primary Op', '', '', '', true],
+  ['=nr|nemesis', 'NEMESIS', 'NEMESIS', '', '', '', true],
+  ['=nr|deck', 'NPO activation cards?', 'NPO activation cards', '', '', '', true],
+  [
+    'ini',
+    '[Ii]nitiative(?! cards?)',
+    'Initiative',
+    'Core rule',
+    'The player with initiative activates first in the Turning Point and decides the order of rules that would happen at the same time. From the second Turning Point, the players roll off and the winner decides who has initiative; on a tie, the player who did not have it in the previous Turning Point decides.',
+    CR + '#1.-Initiative',
+    true,
+  ],
+  [
+    'cp',
+    'CP|Command [Pp]oints?',
+    'Command points (CP)',
+    'Core rule',
+    'You spend CP to use ploys. In the Ready step each player gains 1CP; from the second Turning Point, the player without initiative gains 2CP instead. CP are kept until spent.',
+    CR + '#2.-Ready',
+    true,
+  ],
+  [
+    'stp',
+    'Strategy [Pp]loys?',
+    'Strategy Ploys',
+    'Core rule',
+    'Used in the Gambit step of the Strategy phase, because every Strategy Ploy is a STRATEGIC GAMBIT. Unless they say otherwise, they last until the end of the Turning Point. Each one can be used once per Turning Point and costs the CP on its card.',
+    CR + '#Ploys',
+    true,
+  ],
+  [
+    'ffp',
+    'Firefight [Pp]loys?',
+    'Firefight Ploys',
+    'Core rule',
+    'Used in the Firefight phase at the moment the ploy names. Each one can be used once per Turning Point; only Command Re-roll can be used more often.',
+    CR + '#Ploys',
+    true,
+  ],
+  [
+    'sph',
+    'Strategy phase',
+    'Strategy phase',
+    'Core rule',
+    'First part of each Turning Point, in three steps. Initiative: determine who has it. Ready: gain CP and ready all operatives. Gambit: alternate using a STRATEGIC GAMBIT or passing until both players pass in succession.',
+    CR + '#Strategy-Phase',
+    true,
+  ],
+  [
+    'fph',
+    'Firefight phase',
+    'Firefight phase',
+    'Core rule',
+    "Second part of each Turning Point. Starting with the player with initiative, the players alternate activating one ready friendly operative: select its order, perform actions, then it is expended. A player without ready operatives can counteract between the opponent's activations. The phase ends when all operatives are expended.",
+    CR + '#Firefight-Phase',
+    true,
+  ],
+  [
+    'tpt',
+    'Turning Points?',
+    'Turning Point (TP)',
+    'Core rule',
+    'One round of the battle: a Strategy phase, then a Firefight phase. The mission pack says when the battle ends, usually after four Turning Points.',
+    CR,
+    true,
+  ],
+  [
+    'rdy',
+    '[Ee]xpended|[Rr]eady (?:step|operatives?|friendly|enemy|NPOs?)',
+    'Ready and expended',
+    'Core rule',
+    'In the Ready step of each Strategy phase all operatives become ready. Only a ready operative can be activated. After its activation it is expended, which means it is no longer ready. An expended operative with an Engage order may be able to counteract.',
+    CR + '#3.-Expended',
+    true,
+  ],
+  [
+    'ap',
+    'AP|[Aa]ction points?',
+    'Action points (AP)',
+    'Core rule',
+    'The cost of an action. During its activation an operative cannot spend more AP than its APL and cannot perform the same action more than once. The cost of an action can never drop below 0AP.',
+    CR + '#2.-Perform-Actions',
+    true,
+  ],
+  [
+    'free',
+    '[Ff]ree actions?',
+    'Free action',
+    'Core rule',
+    "Only possible when a rule says so. The action costs no AP, but its conditions must be met and it counts as performed: a free action during the operative's activation cannot be performed again in that activation. One performed outside the activation does not count towards it.",
+    CR + '#Actions',
+    true,
+  ],
+  [
+    'misa',
+    '[Mm]ission actions?',
+    'Mission action',
+    'Core rule',
+    'An action that comes from the mission, the killzone or selected equipment. The card or rule that gives it says what it costs, what it does and when it is not possible.',
+    CR + '#Actions',
+    true,
+  ],
+  [
+    'uniq',
+    '[Uu]nique actions?',
+    'Unique action',
+    'Core rule',
+    "An action from the kill team's rules that only the named operatives can perform. It is described on their datacard.",
+    CR + '#Actions',
+    true,
+  ],
+  [
+    'ret',
+    '[Rr]etaliat(?:es?|ed|ing|ion)',
+    'Retaliate',
+    'Core rule',
+    'In a Fight action, the selected enemy operative retaliates: it also selects a melee weapon and rolls attack dice, and both players alternate resolving their successes, the attacker first. The retaliating operative is not the active operative, so rules for an operative that “is fighting” do not apply to it.',
+    CR + '#Fight',
+    true,
+  ],
+  [
+    'ass',
+    '[Aa]ssist(?:s|ed|ing)?',
+    'Assist',
+    'Core rule',
+    'In a fight, the Hit stat of an operative\'s melee weapons is improved by 1 for each other friendly operative that assists it. To assist, that operative must be within control range of the enemy operative in the fight and not within control range of another enemy operative.',
+    CR + '#Fight',
+    true,
+  ],
+  [
+    'crit',
+    '[Cc]ritical success(?:es)?|[Nn]ormal success(?:es)?|[Cc]ritical saves?|[Nn]ormal saves?',
+    'Normal and critical successes',
+    'Core rule',
+    "A dice that equals or beats the required stat (Hit for attack dice, Save for defence dice) is a success. A 6 is always a critical success, a 1 is always a fail; every other success is a normal success. A normal success inflicts the weapon's Normal Dmg, a critical success its Critical Dmg. When shooting, a normal save blocks a normal success, two normal saves or one critical save block a critical success.",
+    CR + '#Shoot',
+    true,
+  ],
+  [
+    'rrl',
+    '[Rr]e-roll(?:s|ed|ing)?',
+    'Re-roll',
+    'Core rule',
+    'Only possible if a rule allows it. A dice can never be re-rolled more than once, and the new result counts even if it is worse. Attack and defence dice are re-rolled before they are retained or discarded.',
+    CR + '#Dice',
+    true,
+  ],
+  [
+    'd3',
+    '\\d?D3(?:\\+\\d)?',
+    'D3',
+    'Core rule',
+    'Roll one D6 and halve the result, rounding up: 1-2 is 1, 3-4 is 2, 5-6 is 3. With 2D3, roll two dice and add them; with D3+3, add 3 to the result.',
+    CR + '#Dice',
+    true,
+  ],
+  [
+    'mvs',
+    'Move stat',
+    'Move stat',
+    'Core rule',
+    'The distance an operative can move with the Reposition, Fall Back and Charge actions. It can never be changed to less than 4".',
+    CR + '#Datacards',
+    true,
+  ],
+  [
+    'svs',
+    'Save stat',
+    'Save stat',
+    'Core rule',
+    'The result a defence dice needs to be a success when the operative is shot at.',
+    CR + '#Datacards',
+    true,
+  ],
+  [
+    'hts',
+    '(?:Hit|Atk|(?:Normal |Critical )?Dmg) stats?|(?:Normal|Critical)(?: and Critical)? Dmg',
+    'Weapon stats: Atk, Hit, Dmg',
+    'Core rule',
+    'Atk is the number of attack dice. Hit is the result an attack dice needs to be a success. Dmg is the damage of one success: the first value for a normal success (Normal Dmg), the second for a critical success (Critical Dmg).',
+    CR + '#Datacards',
+    true,
+  ],
+  [
+    'whw',
+    '[Ww]holly within',
+    'Within and wholly within',
+    'Core rule',
+    'Something is within a distance if any part of it is that far away or less. It is wholly within if every part of it is. For an operative, its base is measured.',
+    CR + '#Distances',
+    true,
+  ],
+  [
+    'clm',
+    '[Cc]limb(?:s|ed|ing)?',
+    'Climbing',
+    'Core rule',
+    'To climb terrain, the operative must be within 1" horizontally and 3" vertically of it, and the terrain must be visible to it. Each climb counts as at least 2" of the move. An operative cannot climb during a Dash.',
+    CR + '#Climbing',
+    true,
+  ],
+  [
+    'jmp',
+    '[Jj]ump(?:s|ed|ing)?(?! to)',
+    'Jumping',
+    'Core rule',
+    'When an operative moves off Vantage terrain higher than 2" from the killzone floor, it can jump: up to 4" horizontally from the edge in one straight line. It must then drop or climb from there. A rampart at the edge must be climbed first. When jumping to a terrain feature, a height difference of 1" or less can be ignored.',
+    CR + '#Jumping',
+    true,
+  ],
+  [
+    'drp',
+    '[Dd]rop(?:s|ped|ping)?(?! zones?| down | below)',
+    'Dropping',
+    'Core rule',
+    'Operatives drop when they move off terrain or after a jump. In each action, 2" of the vertical distance they drop is ignored in total, not 2" for each drop.',
+    CR + '#Dropping',
+    true,
+  ],
+  [
+    'dz',
+    '[Dd]rop zones?',
+    'Drop zone',
+    'Mission rule',
+    "The area shown on the map in which a player sets up their operatives before the battle, wholly within it unless a rule says otherwise. It is part of that player's territory.",
+    '',
+    true,
+  ],
+  [
+    'terr',
+    '[Tt]erritor(?:y|ies)',
+    'Territory',
+    'Mission rule',
+    "The killzone is divided into two territories by the centreline shown on the map. The territory with your drop zone is yours, the other one is your opponent's. Something can be wholly within a territory while it is on the centreline; it is then not within the other territory.",
+    CR + '#Distances',
+    true,
+  ],
+  [
+    'flo',
+    '[Kk]illzone floor',
+    'Killzone floor',
+    'Core rule',
+    'The lowest level of the killzone, the game board itself. Something on a marker that is on the killzone floor is also on the killzone floor.',
+    CR + '#Killzone-Floor',
+    true,
+  ],
+  [
+    'supp',
+    'SUPPORT',
+    'SUPPORT',
+    'Keyword',
+    'Marks rules that help other operatives. It has no effect of its own, but other rules refer to it: a Comms Device, for example, extends the range of SUPPORT rules by 3".',
+    CR + '#Keywords',
+  ],
+  ['=eq|pbar', 'Protective|Portable(?! Barricade)', 'Protective and Portable', '', '', ''],
+  [
+    'barr',
+    'Barred',
+    'Barred',
+    'Terrain',
+    'Visibility through this terrain is only possible if the shooter or the target is within 1" of it.',
+    KZR,
+  ],
+  [
+    'door',
+    '[Dd]oors?',
+    'Door',
+    'Terrain · Volkus',
+    'A door is Accessible and Heavy terrain. It is ignored for visibility within control range. In Volkus, the Door Fight action allows a fight through it.',
+    KZR,
+    true,
   ],
   // Team-Begriffe
   [
@@ -6747,7 +7034,7 @@ const KW = [
   ],
   [
     'psy',
-    'PSYCHIC',
+    'PSYCHIC|Psychic',
     'PSYCHIC',
     'Keyword',
     'Marks psychic weapons and actions. Plague Marines can select the same PSYCHIC ranged weapon no more than once per activation.',
@@ -6768,59 +7055,103 @@ const KW = [
 ];
 const KWI = {};
 KW.forEach(e => (KWI[e[0]] = e));
-const KWRE = new RegExp(KW.map(e => '\\b(' + e[1] + ')(?![A-Za-zÄÖÜäöüß])').join('|'), 'g');
-function kwify(root) {
+/* a name that is exactly one of the keywords above keeps that explanation */
+const KWEX = new RegExp('^(?:' + KW.map(e => e[1]).join('|') + ')$');
+const kwKey = e => (e[0][0] === '=' ? e[0].slice(1) : 'kw|' + e[0]);
+const KWNO = 'button,a,label,select,option,textarea,input,summary,h1,.kw,.nokw,canvas,script,style,#info-t,.legend';
+/* all keywords in a text: [{ i position, t text, k key of the info pop-up, soft }]. c = context (glCtx) */
+function kwFind(s, c, el, root) {
+  const L = [];
+  let m;
+  GLRE.lastIndex = 0;
+  while ((m = GLRE.exec(s))) {
+    const t = m[0];
+    if (!t) {
+      GLRE.lastIndex++;
+      continue;
+    }
+    let k = '',
+      e = null;
+    if (m[1] || m[m.length - 1]) k = glPick(t, c, el, root, s.slice(0, m.index), s.slice(m.index + t.length));
+    else {
+      let gi = 2;
+      while (m[gi] === undefined) gi++;
+      e = KW[gi - 2];
+      if (e[0] === 'heavyt' && el.closest('table')) e = KWI.heavyw; /* plain "Heavy" in a list of weapon rules */
+      k = kwKey(e);
+    }
+    if (!k || k === c.self || (c.title && t === c.title)) continue; /* not to the pop-up that is already open */
+    L.push({ i: m.index, t, k, e, soft: !!(e && e[6]) });
+  }
+  return L;
+}
+/* marks the keywords below root. x: context of the example game */
+function kwify(root, x) {
   if (!root || !root.isConnected) return;
+  if (!GLRE) glBuild();
+  const c = glCtx(root, x),
+    seen = new Map();
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
     acceptNode(n) {
       const p = n.parentElement;
-      if (
-        !p ||
-        p.closest(
-          'button,a,label,select,option,textarea,input,summary,h1,h2,h3,.kw,.nokw,canvas,script,style,.chip,#info-t,#info-s,.legend',
-        )
-      )
-        return NodeFilter.FILTER_REJECT;
-      return /[A-Za-z]{3}/.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+      if (!p || p.closest(KWNO)) return NodeFilter.FILTER_REJECT;
+      return /[A-Z]{2}|D3|[A-Za-z]{3}/.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
     },
   });
   const nodes = [];
   while (w.nextNode()) nodes.push(w.currentNode);
   nodes.forEach(n => {
-    const s = n.nodeValue;
-    KWRE.lastIndex = 0;
-    let m,
-      last = 0,
+    const s = n.nodeValue,
+      p = n.parentElement,
+      bl = p.closest('p,li,td,dd,dt,h2,h3,h4,div');
+    let last = 0,
       frag = null;
-    while ((m = KWRE.exec(s))) {
-      let gi = 1;
-      while (gi < m.length && m[gi] === undefined) gi++;
-      const e = KW[gi - 1];
-      if (!e) {
-        continue;
+    kwFind(s, c, p, root).forEach(({ i, t, k, e, soft }) => {
+      if (soft) {
+        /* general terms: once per paragraph, otherwise the text is hard to read */
+        if (!seen.has(bl)) seen.set(bl, new Set([...bl.querySelectorAll(':scope .kw')].map(y => y.dataset.k)));
+        if (seen.get(bl).has(k)) return;
+        seen.get(bl).add(k);
       }
       if (!frag) frag = document.createDocumentFragment();
-      if (m.index > last) frag.append(s.slice(last, m.index));
+      if (i > last) frag.append(s.slice(last, i));
       const sp = document.createElement('span');
-      sp.className = 'kw' + (e[0] === 'eng' ? ' kwE' : e[0] === 'con' ? ' kwC' : '');
+      sp.className = 'kw' + (k === 'kw|eng' ? ' kwE' : k === 'kw|con' ? ' kwC' : '');
       sp.dataset.a = 'info';
-      sp.dataset.k = e[0][0] === '=' ? e[0].slice(1) : 'kw|' + e[0];
+      sp.dataset.k = k;
       sp.tabIndex = 0;
       sp.setAttribute('role', 'button');
-      sp.title = (e[2] || m[0]) + ' reveal';
-      sp.textContent = m[0];
+      sp.title = ((e && e[2]) || t) + ' reveal';
+      sp.textContent = t;
       frag.append(sp);
-      last = m.index + m[0].length;
-    }
+      last = i + t.length;
+    });
     if (frag) {
       if (last < s.length) frag.append(s.slice(last));
       n.replaceWith(frag);
     }
   });
+  /* in a label the text belongs to its checkbox or field: an info button instead */
+  root.querySelectorAll('label').forEach(l => {
+    if (l.querySelector('.ib')) return;
+    for (const n of [...l.querySelectorAll('*'), l].flatMap(e => [...e.childNodes])) {
+      if (n.nodeType !== 3 || n.parentElement.closest('select,button,option')) continue;
+      const f = kwFind(n.nodeValue, c, n.parentElement, root)[0];
+      if (!f) continue;
+      const b = document.createRange().createContextualFragment(ib(f.k, f.t + ' reveal'));
+      if (n.parentElement === l && l.classList.contains('f')) {
+        /* a field label is a column: keep text and button in one line */
+        const sp = document.createElement('span');
+        n.before(sp);
+        sp.append(n, b);
+      } else n.after(b);
+      break;
+    }
+  });
 }
 let KWOBS = null,
   KWPEND = false;
-const KWROOTS = ['step', 'tut', 'setup', 'kzinfo', 'p-ops', 'p-dice', 'p-vp', 'p-ploy', 'p-rules', 'info-b'];
+const KWROOTS = ['score', 'step', 'tut', 'setup', 'kzinfo', 'p-ops', 'p-dice', 'p-vp', 'p-ploy', 'p-rules', 'info-s', 'info-b'];
 function kwRun() {
   KWPEND = false;
   if (KWOBS) KWOBS.disconnect();
@@ -6864,6 +7195,205 @@ document.addEventListener('keydown', e => {
 window.KT_KW = kwify;
 kwObserve();
 requestAnimationFrame(kwRun);
+/* rules/glossary: Names of ploys, faction rules, abilities, equipment, ops, missions and traits as tappable keywords; which rule a name means in its context */
+/* The names come from the data (TD, EQUIP, PACKS, NMIS, NTR ...), so new teams and missions are tappable without extra work.
+   GLN: name -> list of { k: key of the info pop-up, team } ; a single word is only tappable where its rule can be meant (see glPick). */
+let GLN = null,
+  GLRE = null;
+const glBare = n => String(n).replace(/ \(\d?AP\)$/, '').replace(/ \(2x\)$/, '').replace(/^(Utility|Explosive): /, '');
+/* parts of the Sanguavitae rule and the doctrines are used by their own name */
+const GLSANG = ['Rejuvenate', 'Mania', 'Fury', 'Rake', 'Surge', 'Rage'];
+function glBuild() {
+  GLN = {};
+  const put = (n, k, x) => {
+    n = glBare(n);
+    if (KWEX.test(n)) return; /* has its own entry in KW */
+    (GLN[n] = GLN[n] || []).push(Object.assign({ k }, x));
+  };
+  Object.entries(TD).forEach(([team, t]) => {
+    t.ploys.forEach(p => put(p[0], 'tp|' + team + '|' + p[0], { team }));
+    t.fac.forEach((f, i) => put(f[0], f[0] === 'Chapter Tactics' ? 'cts' : 'tf|' + team + '|' + i, { team }));
+    t.eq.forEach(e => put(e[0], 'fe|' + team + '|' + e[0], { team }));
+    const seen = {};
+    t.ops.forEach((o, i) =>
+      o.ab.forEach((a, j) => {
+        if (seen[a[0]] === a[1]) return;
+        seen[a[0]] = a[1];
+        put(a[0], 'ta|' + team + '|' + i + '|' + j, { team });
+      }),
+    );
+  });
+  if (TD['angel-of-death']) {
+    put('Chapter Tactic', 'cts', { team: 'angel-of-death' });
+    Object.keys(CDX).forEach(n => put(n, 'cdx|' + n, { team: 'angel-of-death' }));
+  }
+  if (TD.goremonger) GLSANG.forEach(n => put(n, 'kw|sang', { team: 'goremonger' }));
+  EQUIP.forEach(e => {
+    const n = glBare(e[1]);
+    put(n, 'eq|' + e[0], { any: 1 });
+    put(/s$/.test(n) ? n.slice(0, -1) : n + 's', 'eq|' + e[0], { any: 1 });
+  });
+  put('Ammo Resupply', 'eq|ammo', { any: 1 });
+  put('Utility Grenades', 'eq|smoke', { any: 1 });
+  put('Explosive Grenades', 'eq|frag', { any: 1 });
+  Object.entries(PACKS).forEach(([pk, P]) => {
+    const ops = P.crit.map(c => c[0]).concat(Object.values(P.tac || {}).flatMap(l => l.map(c => c[0])));
+    ops.forEach(n => {
+      put(n, 'o|' + pk + '|' + n, { pack: pk, op: n });
+      const X = OPX[pk] && OPX[pk][n];
+      ((X && X.act) || []).forEach(a => a[0] !== n && put(a[0], 'o|' + pk + '|' + n, { pack: pk, op: n }));
+    });
+  });
+  Object.keys(MISSIONS).forEach(k => {
+    put('Mission ' + MISSIONS[k][0], 'ms|' + k, { any: 1 });
+    put(MISSIONS[k][0], 'ms|' + k, { ms: k });
+  });
+  Object.values(KZ).forEach(z => (z.rules || []).forEach((r, i) => /^[A-Z]\w+ Stronghold$/.test(r[0]) && put(r[0], 'kz|' + z.n + '|' + i, { any: 1 })));
+  NTR.forEach(t => put(t[1], 'nr|' + t[0], { nem: 1 }));
+  Object.entries(NALG).forEach(([k, a]) => put(a[1], 'nr|' + k, { nem: 1 }));
+  Object.entries(BEHN).forEach(([k, b]) => k !== 'ARC' && put(b.n, 'nr|beh-' + k, { beh: 1, nem: 1 }));
+  Object.entries(BEH).forEach(([k, b]) => put(b.n, 'nr|beh-' + k, { beh: 1, pve: 1 }));
+  /* abilities of NPOs: only distinctive names; "Small" or "Shield" always stand right before their own text */
+  Object.entries(Object.assign({}, NPOD, NFIX)).forEach(([k, d]) =>
+    (Array.isArray(d) ? d[11] : d.ab).forEach((a, i) => (/ /.test(a[0]) || a[0] === 'Unrelenting') && !/^(Heavy|Magna)/.test(a[0]) && put(a[0], 'na|' + k + '|' + i, { nem: 1 })),
+  );
+  Object.entries(NMIS).forEach(([k, M]) => {
+    if (!KZ[M.kz || 'volkus']) return;
+    put(M.n, 'nm|' + k, { nem: 1, nm: k });
+    (M.act || []).forEach(a => put(a[0], 'nm|' + k, { nm: k, own: 1 }));
+    (M.rules || []).forEach(r => {
+      if (/^(NPOs|NPO activation|Objective Markers|Terrain Features|Threat Principle|Player order|Escape)$/.test(r[0])) return;
+      r[0].split('/').forEach(n => put(n, 'nm|' + k, { nm: k, own: 1 }));
+      if (r[0] === 'Reserve') ['in reserve', 'outflanking', 'Outflanking'].forEach(n => put(n, 'nm|' + k, { nm: k, own: 1 }));
+    });
+  });
+  const esR = n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
+    L = Object.keys(GLN).sort((a, b) => b.length - a.length),
+    alt = f => L.filter(f).map(esR).join('|'),
+    end = '(?![A-Za-zÄÖÜäöüß])';
+  /* names of several words first, then the fixed keywords, then single words. Group 1 = name, last group = single word */
+  GLRE = new RegExp('\\b(' + alt(n => / /.test(n)) + ')' + end + '|' + KW.map(e => '\\b(' + e[1] + ')' + end).join('|') + '|\\b(' + alt(n => !/ /.test(n)) + ')' + end, 'g');
+}
+/* what is on the screen: teams in the game, Nemesis or co-op, pack, mission. The example game passes its own */
+function glCtx(root, x) {
+  if (x) return x;
+  const G = g(),
+    C = S.cfg,
+    c = {
+      teams: C.p.map(p => p.team).filter(Boolean),
+      nem: nem(),
+      pve: cpve(),
+      pack: C.pack,
+      nm: nem() ? (G && G.nm) || nmId() : '',
+      ms: cpve() ? C.mission : '',
+      /* single-word ops: only the Crit Op and revealed Tac Ops, so a hidden Tac Op is never given away */
+      ops: [C.crit].concat([0, 1].map(s => (G && (G.tacRev[s] || G.over) ? tacName(s) : ''))).filter(Boolean),
+    };
+  if (root.id === 'info-b' || root.id === 'info-s') {
+    const r = String(INFO_CUR).split('|');
+    c.self = INFO_CUR;
+    c.title = ($('info-t') || {}).textContent;
+    if (/^(tp|tf|ta|fe)$/.test(r[0])) c.teams = [r[1]];
+    else if (/^(p|xfr|xab|xdc|fx)$/.test(r[0]) && C.p[+r[1]]) c.teams = [C.p[+r[1]].team];
+    else if (/^(ctx|cts|cdx|ch)$/.test(r[0])) c.teams = ['angel-of-death'];
+    else if (r[0] === 'kw') c.teams = [{ sang: 'goremonger', gore: 'goremonger', bleed: 'goremonger', pois: 'plague-marines', tox: 'plague-marines', serm: 'sanctifiers', orat: 'sanctifiers', blaze: 'sanctifiers', dous: 'sanctifiers' }[r[1]]].concat(c.teams).filter(Boolean);
+    else if (r[0] === 'o') {
+      c.pack = r[1];
+      c.ops = [r[2]];
+    } else if (/^(nm|nd|nr|na)$/.test(r[0])) {
+      c.nem = !/^beh-[BM]$/.test(r[1]);
+      if (r[0] === 'nd' || r[0] === 'na') c.teams = [];
+      if (r[0] === 'nm') c.nm = r[1];
+    }
+  }
+  return c;
+}
+/* the team a piece of text belongs to: marked with data-kwt, or the only side with buttons in the same card */
+function glTeam(el, root) {
+  const m = el.closest('[data-kwt]');
+  if (m) return m.dataset.kwt;
+  for (let e = el; e && e !== root; e = e.parentElement) {
+    const s = new Set([...e.querySelectorAll('[data-s]')].map(b => b.dataset.s).filter(v => /^[01]$/.test(v)));
+    if (s.size === 1) return (S.cfg.p[+[...s][0]] || {}).team;
+    if (s.size > 1) return '';
+  }
+  return '';
+}
+/* key of the info pop-up for a name at this place, or '' if the word is not meant as a rule here */
+function glPick(n, c, el, root, before, after) {
+  const l = GLN[n],
+    one = !/ /.test(n);
+  if (!l) return '';
+  let f = l;
+  if (one) {
+    f = l.filter(x => x.any || (x.team ? c.teams.includes(x.team) : x.op ? x.pack === c.pack && c.ops.includes(x.op) : x.own ? x.nm === c.nm : x.ms ? x.ms === c.ms : (x.nem && c.nem) || (x.pve && c.pve)));
+    /* part of a longer name: Intercessor Grenadier, Sanctifier Cherub, Assault Intercessor */
+    if (f.some(x => x.team) && (/(Intercessor|Sanctifier|Marine|Cult) $/.test(before) || (/^cdx/.test(f[0].k) && /^( [A-Z]|-)/.test(after)))) return '';
+    if (n === 'Flail' && /^ of/.test(after)) return '';
+    if (/^(Defence|Offence)$/.test(n) && /^( (dice|\d)|\/)/.test(after)) return '';
+    if (n === 'Guardian' && !/[Bb]ehaviour/.test((el.parentElement || el).textContent)) return '';
+  } else {
+    const own = l.filter(x => (x.pack && x.pack === c.pack) || (x.nm && x.nm === c.nm));
+    if (own.length) f = own;
+    else if (l.every(x => x.own)) return '';
+  }
+  if (f.length > 1 && f.some(x => x.team)) {
+    const t = glTeam(el, root),
+      y = f.find(x => x.team && x.team === t) || c.teams.map(q => f.find(x => x.team === q)).find(Boolean);
+    if (y) return y.k;
+  }
+  return f.length ? f[0].k : '';
+}
+/* pop-ups of the names: tp ploy, tf faction rule, ta ability, cdx doctrine, na NPO ability, kz killzone rule, ms Joint Ops mission, wrs all weapon rules */
+function glInfo(r) {
+  const ty = r[0],
+    td = TD[r[1]],
+    team = esc(TEAM[r[1]] || r[1] || '');
+  if (ty === 'tp') return td && td.ploys.some(p => p[0] === r[2]) ? ployInfo(-1, r[2], r[1]) : null;
+  if (ty === 'tf') {
+    const f = td && td.fac[+r[2]];
+    return f ? { t: f[0], s: 'Faction rule · ' + team, h: `<p>${esc(f[1])}</p>${srcLinks(r[1])}` } : null;
+  }
+  if (ty === 'ta') {
+    const o = td && td.ops[+r[2]],
+      a = o && o.ab[+r[3]];
+    if (!a) return null;
+    const w = td.ops.filter(x => x.ab.some(y => y[0] === a[0] && y[1] === a[1])).map(x => x.n);
+    return { t: a[0], s: 'Operative ability · ' + team, h: `<p class="hint">${esc(w.join(', '))}</p><p>${esc(a[1])}</p>${srcLinks(r[1])}` };
+  }
+  if (ty === 'cdx') return CDX[r[1]] ? { t: r[1], s: 'Combat Doctrine · Angels of Death', h: `<p>${esc(chText('Combat Doctrine', r[1]))}</p>${srcLinks('angel-of-death')}` } : null;
+  if (ty === 'na') {
+    const d = NPOD[r[1]],
+      f = NFIX[r[1]],
+      a = (d ? d[11] : f ? f.ab : [])[+r[2]];
+    return a ? { t: a[0], s: 'NPO ability · ' + esc(d ? d[1] : f.n), h: `<p>${esc(a[1])}</p><p class="hint isrc">${nLink('', 'Full text on Wahapedia')}</p>` } : null;
+  }
+  if (ty === 'kz') {
+    const z = Object.values(KZ).find(x => x.n === r[1]),
+      x = z && z.rules[+r[2]];
+    return x ? { t: x[0], s: 'Killzone rule · ' + esc(z.n), h: `<p>${esc(x[1])}</p><p class="hint isrc">${lnk(z.url, 'Full text on Wahapedia')}</p>` } : null;
+  }
+  if (ty === 'ms') {
+    const m = MISSIONS[r[1]];
+    return m ? { t: m[0], s: 'Joint Ops mission · Core Book', h: `<p>${esc(m[2])}</p><p>NPO wounds: up to ${m[1]} in total.</p><p class="hint isrc">${lnk('the-rules/the-missions', 'Full text on Wahapedia')}</p>` } : null;
+  }
+  if (ty === 'wrs')
+    return {
+      t: 'Weapon rules',
+      s: 'Core Rules',
+      h: `<dl class="idl">${KW.filter(e => /^Weapon rule/.test(e[3] || ''))
+        .map(e => `<dt>${esc(e[2])}</dt><dd>${esc(e[4])}</dd>`)
+        .join('')}</dl><p class="hint isrc">${lnk(APX, 'Full text on Wahapedia')}</p>`,
+    };
+  return null;
+}
+/* info key of an action button */
+function actKey(k) {
+  if (k === 'door') return 'kw|doorf';
+  if (k !== 'mis') return KWI[k] ? 'kw|' + k : '';
+  const G = g();
+  return nem() ? 'nm|' + G.nm : cpve() ? 'ms|' + S.cfg.mission : opInfo(S.cfg.pack, S.cfg.crit) ? opKey(S.cfg.crit) : 'kw|misa';
+}
 /* nemesis/data: Nemesis Dossier data: weapons, traits, NPO datacards, activation cards, missions NMIS */
 /* ===== Nemesis Dossier (Kill Team: Nemesis Operatives, Mai 2026) – Daten ===== */
 const NEMURL = 'the-rules/nemesis-operatives/';
@@ -13560,7 +14090,7 @@ function weapHtml(p, side) {
      const v = w.r[r[0]];
      return `<button data-a="d-rule" data-w="${p}" data-k="${r[0]}" class="${v ? 'on' : ''}" title="${esc(r[4])}">${esc(v ? rname(r[0], v) : r[1] + (Array.isArray(r[2]) ? ' x' : ''))}</button>`;
    })
-   .join('')}</div>`;
+   .join('')}${ib('wrs', 'Explain all weapon rules')}</div>`;
 }
 function activeRules(p) {
   const d = D(),
@@ -17270,6 +17800,20 @@ const EXW = [
 const EXWI = {};
 EXW.forEach(e => (EXWI[e[1]] = e));
 const EXRE = new RegExp(EXW.map(e => '\\b(' + e[0] + ')(?![A-Za-zÄÖÜäöüß])').join('|'), 'g');
+/* which rules the words of this example mission mean, for the tappable keywords (rules/glossary.js) */
+function exCtx(sel) {
+  const T = ['angel-of-death'].concat(SC.mode === 'pvp' ? ['plague-marines'] : []),
+    o = sel && sel.k === 'op' && ST[cur].ops.find(x => x.id === sel.id);
+  return {
+    teams: o ? (T[o.s] ? [T[o.s]] : []) : T,
+    nem: SC.mode === 'njo',
+    pve: SC.mode === 'pve',
+    pack: 'ao25',
+    nm: SC.mode === 'njo' ? 'jo1' : '',
+    ms: SC.mode === 'pve' ? 'breach' : '',
+    ops: SC.mode === 'pvp' ? ['Secure', 'Plant Banner', 'Sweep & Clear'] : [],
+  };
+}
 function exWrap(root) {
   if (!root) return;
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
@@ -18510,8 +19054,8 @@ function renderSide() {
     .join('');
   $x('kx-step').innerHTML =
     `${st.who != null ? `<div class="who" style="color:${SIDE[st.who].c}">${SIDE[st.who].n}</div>` : ''}<h3>${esc(st.h)}</h3>${nwp}${st.b}`;
-  window.KT_KW && KT_KW($x('kx-step'));
   exWrap($x('kx-step'));
+  window.KT_KW && KT_KW($x('kx-step'), exCtx());
   $x('kx-step').scrollTop = 0;
   {
     const m = document.querySelector('#kx .kx-main'),
@@ -18547,8 +19091,8 @@ function showPop() {
   p.innerHTML = `<button class="x" aria-label="Close">✕</button>` + h;
   p.hidden = false;
   p.scrollTop = 0;
-  window.KT_KW && KT_KW(p);
   exWrap(p);
+  window.KT_KW && KT_KW(p, exCtx(sel));
 }
 /* public */
 window.KTEX = {

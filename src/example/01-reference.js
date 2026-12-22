@@ -77,6 +77,20 @@ const EXW = [
 const EXWI = {};
 EXW.forEach(e => (EXWI[e[1]] = e));
 const EXRE = new RegExp(EXW.map(e => '\\b(' + e[0] + ')(?![A-Za-zÄÖÜäöüß])').join('|'), 'g');
+/* which rules the words of this example mission mean, for the tappable keywords (rules/glossary.js) */
+function exCtx(sel) {
+  const T = ['angel-of-death'].concat(SC.mode === 'pvp' ? ['plague-marines'] : []),
+    o = sel && sel.k === 'op' && ST[cur].ops.find(x => x.id === sel.id);
+  return {
+    teams: o ? (T[o.s] ? [T[o.s]] : []) : T,
+    nem: SC.mode === 'njo',
+    pve: SC.mode === 'pve',
+    pack: 'ao25',
+    nm: SC.mode === 'njo' ? 'jo1' : '',
+    ms: SC.mode === 'pve' ? 'breach' : '',
+    ops: SC.mode === 'pvp' ? ['Secure', 'Plant Banner', 'Sweep & Clear'] : [],
+  };
+}
 function exWrap(root) {
   if (!root) return;
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
