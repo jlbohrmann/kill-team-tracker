@@ -100,4 +100,11 @@ function after(x, sp, q, fin) {
   });
   return { r, out, cp };
 }
-module.exports = { roster, rosters, spec, after, EFFECTS };
+/* names without capitals and signs */
+const norm = s => String(s).toLowerCase().replace(/’/g, "'").replace(/\baux\./g, 'auxiliary').replace(/[^a-z0-9+]+/g, ' ').trim();
+/* the operative of team x (tracker) with this official name; the tracker leaves out the name of the team: "Preacher", not "Sanctifier Preacher" */
+function card(x, name) {
+  const short = n => norm(n).split(' ').filter(w => !norm(x.name + ' ' + x.key).split(' ').some(k => k.replace(/s$/, '') === w.replace(/s$/, ''))).join(' ');
+  return x.ops.find(y => short(y.n) === short(name)) || x.ops.find(y => short(name).endsWith(short(y.n)) || short(y.n).endsWith(short(name)));
+}
+module.exports = { norm, card, roster, rosters, spec, after, EFFECTS };

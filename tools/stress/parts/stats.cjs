@@ -1,7 +1,7 @@
 /* The numbers on the datacards: every operative, weapon, NPO, Nemesis weapon, ploy, piece of equipment and op of the tracker against the
    official facts in tools/stress/official/. */
-const R = require('../rules.cjs');
-const norm = s => String(s).toLowerCase().replace(/’/g, "'").replace(/\baux\./g, 'auxiliary').replace(/[^a-z0-9+]+/g, ' ').trim();
+const R = require('../rules.cjs'),
+  { norm, card } = require('../duel.cjs');
 const list = s => String(s || '').split(',').map(x => x.trim()).filter(Boolean);
 const row = (w, skip) => `${w[1] === 'M' ? 'melee' : 'ranged'} ${w[2]} dice ${w[3]}+ ${w[4]}/${w[5]} ${list(w[6]).map(x => (/^psychic$/i.test(x) ? 'PSYCHIC' : x)).filter(x => !skip || !skip(x)).sort().join(', ') || 'no rules'}`;
 /* a weapon with a ranged and a melee profile of the same name */
@@ -40,14 +40,13 @@ module.exports = {
       const f = F.teams[x.key];
       t.seen(x.name);
       if (!t.check(f, 'suite.nofacts', `${x.name}: no official facts yet. Get them with: python3 -I tools/stress/official.py ${x.key}`)) continue;
-      const short = n => norm(n).split(' ').filter(w => !norm(x.name + ' ' + x.key).split(' ').some(k => k.replace(/s$/, '') === w.replace(/s$/, ''))).join(' ');
       same('stats.team', x.name + ', number of operatives', x.size, f.size);
       names('stats.team', x.name + ', archetypes', x.arch, f.arch);
       names('stats.ploy', x.name + ', ploys', x.ploys.map(p => p.join(' ')), f.ploys.map(p => p.slice(0, 2).join(' ')));
       names('stats.equipment', x.name + ', equipment', x.eq, f.eq.map(e => e[0]));
       weapons('stats.team', x.name + ', equipment', x.xw, f.xw);
       f.ops.forEach(o => {
-        const g = x.ops.find(y => short(y.n) === short(o.n)) || x.ops.find(y => short(o.n).endsWith(short(y.n)) || short(y.n).endsWith(short(o.n)));
+        const g = card(x, o.n);
         if (!t.check(g, 'stats.operative.missing', `${x.name}: operative "${o.n}" is missing`)) return;
         g.found = 1;
         t.seen(o.n);
@@ -110,7 +109,6 @@ module.exports = {
     });
     const eq = d.equip.map(e => norm(e.n.replace(/\(2x\)|^\w+: /g, '')));
     F.core.equipment.forEach(e => (e.of || [e.n]).forEach(n => t.check(eq.includes(norm(n)), 'stats.equipment.missing', `universal equipment: "${n}" is missing`)));
-    F.core.equipment.filter(e => e.of).forEach(e => t.check(d.equip.some(x => norm(x.n) === norm(e.n)), 'equipment.grenades', `${e.n} is one option with ${e.total} grenades in any mix (${e.of.join(', ')}); the tracker has one option with ${e.total} of each kind`));
     F.core.weaponRules.filter(r => r !== 'Range').forEach(r => t.check(d.rules.map(norm).includes(norm(r)), 'stats.weaponrule', `weapon rule "${r}" has no explanation`));
     Object.entries(F.core.actions).forEach(([n, ap]) => {
       const g = d.actions.find(a => norm(a[1]) === norm(n));

@@ -234,6 +234,28 @@ function LIB() {
     render();
     return setupProblem() || '';
   };
+  /* selects operatives in the setup by tapping them one after the other: {n: the kill team that results, hint: the warnings shown with it} */
+  T.pickTeam = (x, i, l) => {
+    T.setup(Object.assign({}, x, { rosters: [[], []] }));
+    S.stab = 'p' + i;
+    S.cfg.secret = false;
+    S.cfg.p[i].roster = [];
+    render();
+    l.forEach(k => {
+      const b = document.querySelector(`#setup [data-a=radt][data-i="${i}"][data-k="${k}"]`);
+      if (vis(b)) b.click();
+    });
+    return { n: S.cfg.p[i].roster.map(r => r.tpl), hint: $$('#setup .hint').filter(e => e.offsetParent && e.style.color).map(e => e.textContent.trim()).join(' ') };
+  };
+  /* the pieces of equipment of a side: how often each can still be used */
+  T.eq = s => Object.assign({}, G().eq[s]);
+  /* what the scouting option Equip offers */
+  T.scoutEquip = s => {
+    const b = $$('#step [data-a=scout]').find(e => e.dataset.s === String(s) && e.dataset.k === 'e');
+    if (!vis(b)) return [];
+    b.click();
+    return $$(`#step select[data-g=xeq][data-s="${s}"] option`).filter(o => o.value).map(o => o.textContent);
+  };
   const G = () => S.g;
   const vis = e => !!(e && !e.disabled && e.offsetParent);
   /* one step forward with the controls of the step; opt.ploys = [[names], [names]] to use in the Gambit step */
@@ -442,6 +464,7 @@ function LIB() {
     return T.state();
   };
   T.end = () => (press('#step [data-a=endact]'), T.state());
+  T.orderLocked = () => $$('#step [data-a=order]').some(b => b.disabled);
   T.undo = () => void press('[data-a=undo]');
   /* the action buttons: {key: [label, AP, reason why not]} */
   T.actions = () => Object.fromEntries($$('#step .acts [data-a=do]').map(b => [b.dataset.k, [b.childNodes[0].textContent.trim(), +b.dataset.c, b.disabled ? b.title || 'not possible' : '']])
