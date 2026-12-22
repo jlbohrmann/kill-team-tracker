@@ -7,7 +7,8 @@ const K = (() => {
     panM = false,
     pm = null,
     dTags = [],
-    mTags = [];
+    mTags = [],
+    dHit = [];
   let dims = true,
     meas = false,
     put = null /* team marker to be placed with the next tap: 'player|key' */,
@@ -1198,6 +1199,14 @@ const K = (() => {
     dTags = [];
     mTags = [];
     edges();
+    dHit = [];
+    if (!ED)
+      pieces.forEach(p =>
+        (p.doors || []).forEach((d, i) => {
+          const id = 'door:' + p.id + ':' + i;
+          dHit.push([...proj([d.x, d.y, ortho ? 0 : 1]).slice(0, 2), id]);
+        }),
+      );
     if (lbl && !ED) {
       pieces.forEach(p =>
         (p.doors || []).forEach((d, i) => {
@@ -1216,6 +1225,7 @@ const K = (() => {
           cx.fillStyle = '#f3e6c8';
           cx.fillText(s, q[0], y + 11);
           dTags.push([q[0] - w / 2, y, w, 15, 'door:' + p.id + ':' + i]);
+          dHit.push([q[0], y + 8, 'door:' + p.id + ':' + i]);
         }),
       );
     }
@@ -1337,6 +1347,8 @@ const K = (() => {
   }
   function pick(x, y) {
     for (const t of dTags.concat(mTags)) if (x >= t[0] && x <= t[0] + t[2] && y >= t[1] && y <= t[1] + t[3]) return t[4];
+    const near = doorNear(dHit, x, y);
+    if (near) return near;
     for (let i = faces.length - 1; i >= 0; i--) {
       if (faces[i].pid !== 'm' && inPoly(x, y, faces[i].P)) return faces[i].pid;
     }
@@ -1534,6 +1546,17 @@ const K = (() => {
     idle = 0;
   }
   cv.addEventListener('contextmenu', e => e.preventDefault());
+  /* the rule box of a door. It opens with the click that follows the tap: opened earlier, that click would land on the box and close it */
+  function popDoor(id) {
+    let t = 0;
+    const go = () => {
+      clearTimeout(t);
+      cv.removeEventListener('click', go);
+      showInfo('vdr|' + id);
+    };
+    cv.addEventListener('click', go);
+    t = setTimeout(go, 400);
+  }
   const up = e => {
     const was = dragE;
     dragE = null;
@@ -1581,9 +1604,11 @@ const K = (() => {
     if (drag && drag.mv < 6 && pts.size === 1) {
       const [sx, sy] = rel(e);
       const id = pick(sx, sy);
-      sel = id === sel && !ED ? null : id;
+      const door = /^door:/.test(id || '');
+      sel = id === sel && !ED && !door ? null : id;
       dirty = true;
       info();
+      if (door) popDoor(id);
     }
     pts.delete(e.pointerId);
     if (!pts.size) {
@@ -1677,14 +1702,24 @@ const K = (() => {
       const MKN = { or: 'orange', g: 'grey', k: 'black', wh: 'white' };
       return `<h3>Objective marker ${i + 1}${m.o && MKN[m.o] ? ' (' + MKN[m.o] + ')' : ''}</h3><p class="sm">X ${f1(m.x)} · Y ${f1(m.y)} · 40 mm marker (radius about 0.8")${st ? ' · <b>' + esc(st) + '</b>' : ''}</p><ul class="sm"><li>An operative contests a marker if the marker is within its control range (1").</li><li>A player controls it if the total APL of their operatives contesting it is greater than the opponent's.</li><li>Crit Op: ${esc(S.cfg.crit || '—')}${S.cfg.crit ? ' – ' + 'see the scoring tab for its rules.' : ''}</li></ul>${G ? mksRow(i) + `<p class="hint">Change who holds it and its state; the map shows the player's colour.</p>` : `<p class="hint">During a game you can set here who holds the marker and its state (secured, looted …).</p>`}${back}`;
     }
-    const p = pieces.find(x => x.id === a[1]),
+    const D = doorInfo(id);
+    return D ? `<h3>${esc(D.t)}</h3><p class="sm">${D.s}</p>${D.h}${back}` : back;
+  }
+  /* rules of a door, hatchway or breach point; id = door:<piece>:<number> */
+  function doorInfo(id) {
+    const a = id.split(':'),
+      p = pieces.find(x => x.id === a[1]),
       d = p && p.doors && p.doors[+a[2]];
-    if (!d) return back;
+    if (!d) return null;
     if (d.k === 'h' || d.k === 'b') {
       const D = DESC[d.k === 'h' ? 'ghatch' : 'gbreach'];
-      return `<h3>${esc(D[0])}</h3><ul class="sm">${D[1].map(x => `<li>${esc(x)}</li>`).join('')}</ul>${back}`;
+      return { t: D[0], s: 'Terrain', h: `<ul class="rl">${D[1].map(x => `<li>${esc(x)}</li>`).join('')}</ul>` };
     }
-    return `<h3>Door · ${esc(p.lb ? p.lb + ' · ' : '')}${esc((DESC[p.type] || ['?'])[0])}</h3><p class="sm">Opening about ${f1(d.w || 1.75)} wide in the model, so 32 mm and 40 mm bases fit through.</p><ul class="sm"><li>Doors in Volkus ruins and strongholds are Accessible: operatives move through them normally.</li><li>The door frame itself is Heavy terrain.</li>${S.cfg.kz === 'volkus' ? `<li>Door Fight (Volkus, 1AP): fight an enemy on the other side of the door within 2" as if it were in control range.</li>` : ''}</ul>${back}`;
+    return {
+      t: 'Door',
+      s: esc((p.lb ? p.lb + ' · ' : '') + (DESC[p.type] || ['?'])[0].replace(/ B$/, '') + ' · Terrain'),
+      h: `${S.cfg.kz === 'volkus' ? vdoorHtml() : '<ul class="rl"><li>Accessible and Heavy terrain.</li></ul>'}<p class="hint isrc">${lnk('the-rules/killzones/', 'Full text on Wahapedia')}</p>`,
+    };
   }
   function info() {
     const el = $('kzinfo');
@@ -1971,6 +2006,8 @@ const K = (() => {
     },
     doors: () => pieces.map(p => [p.id, p.type, (p.doors || []).map(d => d.k + (d.w ? d.w : '')).join(' ')]),
     cmd: c => cmd(c),
+    /* labels of the doors on the canvas (tools/test-map.cjs) */
+    doorPx: () => dHit.filter((q, i) => i === dHit.findIndex(z => z[2] === q[2])),
     /* top-down view: board inches to canvas pixels (used by tools/test-map.cjs) */
     at: (x, y) => (ortho ? MV.to(OM(), x, y) : proj([x, y, 0])),
   };
@@ -1985,6 +2022,7 @@ const K = (() => {
       dirty = true;
     },
     btn,
+    door: doorInfo,
     desc: DESC,
   };
 })();

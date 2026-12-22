@@ -234,6 +234,7 @@ function draw() {
   });
   /* doors and the Cloud of Flies */
   dtags = [];
+  dhit = [];
   DOORS.forEach((d, i) => {
     const s = d.k === 'd' ? 'Door' : '?';
     const q = proj([d.x, d.y, ortho ? 0.5 : 2.3]);
@@ -250,6 +251,7 @@ function draw() {
     cx.fillStyle = '#f3e6c8';
     cx.fillText(s, q[0], y + 11);
     dtags.push([q[0] - w / 2, y, w, 15, i]);
+    dhit.push([q[0], y + 8, i], [...proj([d.x, d.y, ortho ? 0 : 1]).slice(0, 2), i]);
   });
   (S.eq || []).forEach(e => {
     if (e.t === 'flies' && !e.gone)
@@ -419,15 +421,17 @@ function inPoly(x, y, P) {
   }
   return c;
 }
-let dtags = [];
+let dtags = [],
+  dhit = [];
 function pickAt(x, y) {
   for (const t of dtags) if (x >= t[0] && x <= t[0] + t[2] && y >= t[1] && y <= t[1] + t[3]) return { k: 'door', id: String(t[4]) };
   for (const o of tags) {
     const t = o._tag;
     if (t && x >= t[0] && x <= t[0] + t[2] && y >= t[1] && y <= t[1] + t[3]) return { k: 'op', id: o.id };
   }
-  for (let i = faces.length - 1; i >= 0; i--) {
-    if (faces[i].pick && inPoly(x, y, faces[i].P)) return faces[i].pick;
-  }
-  return null;
+  let r = null;
+  for (let i = faces.length - 1; i >= 0 && !r; i--) if (faces[i].pick && inPoly(x, y, faces[i].P)) r = faces[i].pick;
+  /* close to a door: the door rather than the building or the floor, but never instead of an operative or marker */
+  const near = !r || r.k === 'tr' ? doorNear(dhit, x, y) : null;
+  return near == null ? r : { k: 'door', id: String(near) };
 }

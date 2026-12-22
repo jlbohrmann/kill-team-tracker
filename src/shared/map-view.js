@@ -1,11 +1,12 @@
 /* shared/map-view: zoom, turn and move for the top-down map, used by the killzone tab and the example game.
    mapView(size, board, pad): functions that return [width, height] of the canvas, [width, height] of the board in inches and
    the space kept free beside the board in pixels [left/right, top/bottom]. The start view shows the whole board, edge A at the bottom.
-   z = zoom (1 = whole board), a = clockwise turn in radians, x and y = shift of the view's centre in inches. */
+   z = zoom (1 = whole board, smaller = space around it, so that buttons and labels at the edge cover nothing), a = clockwise turn in radians, x and y = shift of the view's centre in inches. */
 /* share of the way to the goal covered in dt milliseconds: k per 1/60 s, so slow devices do not lag behind the finger */
 const ease = (k, dt) => 1 - Math.pow(1 - k, Math.max(8, dt) / 16.7);
 function mapView(size, board, pad) {
-  const ZMAX = 6,
+  const ZMIN = 0.5,
+    ZMAX = 6,
     HALF = Math.PI / 2,
     now = { z: 1, a: 0, x: 0, y: 0 },
     goal = { z: 1, a: 0, x: 0, y: 0 },
@@ -48,7 +49,7 @@ function mapView(size, board, pad) {
       x = px == null ? w / 2 : px,
       y = py == null ? h / 2 : py,
       q = from(calc(goal), x, y);
-    goal.z = lim(goal.z * f, 1, ZMAX);
+    goal.z = lim(goal.z * f, ZMIN, ZMAX);
     hold(q, x, y);
   };
   const move = (dx, dy) => {
@@ -74,7 +75,7 @@ function mapView(size, board, pad) {
         const o = calc(goal),
           q = from(o, two.x, two.y);
         if (n.on) goal.a += da;
-        goal.z = lim((o.sc * n.d) / two.d / fit(goal.a), 1, ZMAX);
+        goal.z = lim((o.sc * n.d) / two.d / fit(goal.a), ZMIN, ZMAX);
         hold(q, n.x, n.y);
       } else {
         n.tw = 0;

@@ -4,7 +4,7 @@
    node tools/test-ui.cjs                 one OK line, or the list of faults (exit code 1)
      --hints                              also list what is not wrong but could be leaner: duplicates, small targets, long or full screens
      --only TEXT                          only screens whose name matches TEXT (regular expression), e.g. --only "pvp fire"
-     --size phone|small|land|tablet|pc    one screen size; --size all for all five (default: phone and pc)
+     --size phone|small|mini|land|tablet|pc    one screen size; --size all for all five (default: phone and pc)
      --shots DIR                          a picture of each fault (first place it was found), fault outlined
      --screens DIR                        a picture of every screen (use with --only and --size)
      --json FILE                          everything found, for a report
@@ -16,7 +16,7 @@ const path = require('path'), fs = require('fs'), os = require('os');
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i < 0 ? d : process.argv[i + 1]; };
 const has = n => process.argv.includes('--' + n);
 const FILE = path.resolve(arg('file', path.join(__dirname, '..', 'source', 'artifact.html'))), ONLY = arg('only', ''), SHOTS = arg('shots'), SCREENS = arg('screens');
-const SIZES = { phone: [390, 844], small: [360, 640], land: [844, 390], tablet: [820, 1180], pc: [1366, 850] };
+const SIZES = { phone: [390, 844], small: [360, 640], mini: [320, 568], land: [844, 390], tablet: [820, 1180], pc: [1366, 850] };
 const skip = nm => ONLY && !new RegExp(ONLY).test(nm);
 const USE = arg('size') === 'all' ? Object.keys(SIZES) : (arg('size') || 'phone,pc').split(',');
 /* accepted exceptions: [kind, text in "where", reason] */

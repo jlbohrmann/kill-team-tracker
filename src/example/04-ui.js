@@ -90,7 +90,7 @@ const CSS = `#kx{position:fixed;inset:0;z-index:9999;background:#141613;color:va
 #kx a.xw{color:#ffd27a;text-decoration:underline dotted;text-underline-offset:3px}
 #kx .ordE{color:#ff9d5c;font-weight:700}#kx .ordC{color:#6cc0f0;font-weight:700}
 #kx .kx-legend i{display:inline-block;width:11px;height:11px;border-radius:2px;vertical-align:-1px;margin-right:4px}
-@media(max-width:480px){#kx .kx-bt,#kx .kx-top h2{display:none}#kx .kx-top #kx-scn{flex:1;max-width:none}#kx .kx-nav .cnt{font-size:11.5px}}
+@media(max-width:350px){#kx .kx-top{padding-left:6px;padding-right:6px;gap:5px}#kx .kx-top button{padding:8px;font-size:12px}#kx .kx-nav{gap:5px;padding-left:6px;padding-right:6px}#kx .kx-nav button{padding:8px 10px}}@media(max-width:480px){#kx .kx-bt,#kx .kx-top h2{display:none}#kx .kx-top #kx-scn{flex:1;max-width:none}#kx .kx-nav .cnt{font-size:11.5px}}
 @media(max-width:900px){#kx .kx-ln,#kx .kx-top .ph{display:none}#kx .kx-op .bar{flex:2}#kx .kx-nav button{min-height:44px}#kx .kx-main{flex-direction:column;overflow-y:auto;overscroll-behavior:contain}#kx .kx-stage{flex:none;height:46vh}#kx .kx-side{max-width:none;min-width:0;border-left:0;border-top:1px solid var(--line,#3d4239);flex:none;min-height:100%}#kx .kx-step{flex:1 0 auto;overflow:visible}#kx .kx-nav{position:sticky;bottom:0;z-index:2;background:var(--pan,#232620)}#kx .kx-mapbtn{display:inline-flex;align-items:center;padding:4px 9px}#kx .kx-top h2{flex-shrink:0}#kx .kx-top .ph{flex:1 1 0}#kx .kx-pop{position:fixed;left:8px;right:8px;top:auto;bottom:64px;max-width:none;max-height:55vh;z-index:5}#kx .kx-top h2{font-size:18px}#kx .kx-hint{display:none}#kx .kx-top{flex-wrap:nowrap;gap:6px;padding:6px 8px}#kx .kx-top .ph{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}#kx .kx-top button{padding:4px 8px;font-size:13px;white-space:nowrap;flex-shrink:0}#kx .kx-top h2{white-space:nowrap}#kx .kx-legend{font-size:10.5px}#kx-cnt{white-space:nowrap;font-size:12px}#kx .kx-nav{gap:6px;padding:8px}#kx .kx-nav select{max-width:40%;flex:1 1 0}}
 `;
 function build() {
@@ -468,6 +468,7 @@ window.KTEX = {
   open,
   close,
   _KX: KX,
+  doorPx: () => dhit.filter((q, i) => i === dhit.findIndex(z => z[2] === q[2])),
   _go: go,
   _state: () => ST[cur],
   at: (x, y, z) => proj([x, y, z || 0]),

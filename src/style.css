@@ -291,3 +291,5 @@ table.wt th{text-align:left;font-weight:600;color:var(--mut);padding:3px 4px}tab
 .tkr{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}.tkr .tkc,.op .tkr .tkc{display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:2px 10px 2px 6px;font-size:13px;color:var(--mut)}.tkr .tkc .tsym{width:20px;height:20px}.tkr .tkc.on{border-color:var(--t);color:var(--ink);background:color-mix(in srgb,var(--t) 18%,transparent)}.tkr .tkc.on .tsym,.tkr .tkc.on .tltr{color:var(--t)}
 .tkbig{color:var(--t)}.tkbig .tsym{width:64px;height:64px}.tkbig .tltr{font-size:40px}
 .tmkb .row{margin-top:8px}.tkbn{color:var(--t);display:inline-flex}
+/* very narrow phones (320 px): everything but the map a little smaller, so that the layout for 360 px fits */
+@media(max-width:350px){#top .in,#score,#step,#setup,#tut,#side>:not(#p-kz){zoom:.86}}

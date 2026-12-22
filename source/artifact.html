@@ -301,6 +301,8 @@ table.wt th{text-align:left;font-weight:600;color:var(--mut);padding:3px 4px}tab
 .tkr{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}.tkr .tkc,.op .tkr .tkc{display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:2px 10px 2px 6px;font-size:13px;color:var(--mut)}.tkr .tkc .tsym{width:20px;height:20px}.tkr .tkc.on{border-color:var(--t);color:var(--ink);background:color-mix(in srgb,var(--t) 18%,transparent)}.tkr .tkc.on .tsym,.tkr .tkc.on .tltr{color:var(--t)}
 .tkbig{color:var(--t)}.tkbig .tsym{width:64px;height:64px}.tkbig .tltr{font-size:40px}
 .tmkb .row{margin-top:8px}.tkbn{color:var(--t);display:inline-flex}
+/* very narrow phones (320 px): everything but the map a little smaller, so that the layout for 360 px fits */
+@media(max-width:350px){#top .in,#score,#step,#setup,#tut,#side>:not(#p-kz){zoom:.86}}
 </style>
 </head>
 <body>
@@ -1018,6 +1020,14 @@ function vpFaces(b, e, cb) {
 /* colours of the pieces seen from above: light walls, darker floors (the top floor lighter), rubble, fire steps and doors in their own colours */
 const VPMAP = { metal: '#a9b1bb', gate: '#e08a3c', rust: '#a5613f', rub: '#94765a', lrub: '#8f8a66', fire: '#b08650' };
 const vpMapCol = (m, z1) => (m === 'slab' ? (z1 > 5 ? '#a19a82' : '#7f7a68') : VPMAP[m] || '#ddd5bd');
+/* what the rules say about a door of a Volkus stronghold or large ruin; shown when a door on a map is tapped */
+const VDOOR = [
+  ['Accessible', 'operatives can move through the door, but it counts as an additional 1". Only the centre of the base has to fit through, so the base size does not matter. Because of the extra 1", an operative normally cannot move through a door while counteracting.'],
+  ['Heavy', 'the door is Heavy terrain, like the walls around it: more than 1" from both shooter and target, it obscures the target.'],
+  ['Control range', 'ignore the door when determining visibility for control range, so operatives on both sides within 1" of each other are within control range.'],
+  ['Door Fight (1AP)', 'the active operative touches the door and fights an enemy on the killzone floor within 2" on the other side. For that action both count as within each other\'s control range. It counts as a Fight action and is not possible while within control range of an enemy operative.'],
+];
+const vdoorHtml = () => `<ul class="rl">${VDOOR.map(([n, t]) => `<li><b>${n}:</b> ${t}</li>`).join('')}</ul>`;
 /* shared/volkus-detail: Surface detail of the 14 Volkus pieces: seams, rivets, pipes, hatches, door wheels, floor plates, loose stones */
 /* Only drawing: nothing here changes the outline, height or gaps of a piece, so cover, movement and lines of sight stay as in volkus-pieces.js.
    Placed by hand after Herbert's reference models. Coordinates in inches of the piece: walls [u, z] (u along the wall), floors [x, y],
@@ -2026,11 +2036,12 @@ function vpPaint(cx, D, proj, F, col) {
 /* shared/map-view: zoom, turn and move for the top-down map, used by the killzone tab and the example game.
    mapView(size, board, pad): functions that return [width, height] of the canvas, [width, height] of the board in inches and
    the space kept free beside the board in pixels [left/right, top/bottom]. The start view shows the whole board, edge A at the bottom.
-   z = zoom (1 = whole board), a = clockwise turn in radians, x and y = shift of the view's centre in inches. */
+   z = zoom (1 = whole board, smaller = space around it, so that buttons and labels at the edge cover nothing), a = clockwise turn in radians, x and y = shift of the view's centre in inches. */
 /* share of the way to the goal covered in dt milliseconds: k per 1/60 s, so slow devices do not lag behind the finger */
 const ease = (k, dt) => 1 - Math.pow(1 - k, Math.max(8, dt) / 16.7);
 function mapView(size, board, pad) {
-  const ZMAX = 6,
+  const ZMIN = 0.5,
+    ZMAX = 6,
     HALF = Math.PI / 2,
     now = { z: 1, a: 0, x: 0, y: 0 },
     goal = { z: 1, a: 0, x: 0, y: 0 },
@@ -2073,7 +2084,7 @@ function mapView(size, board, pad) {
       x = px == null ? w / 2 : px,
       y = py == null ? h / 2 : py,
       q = from(calc(goal), x, y);
-    goal.z = lim(goal.z * f, 1, ZMAX);
+    goal.z = lim(goal.z * f, ZMIN, ZMAX);
     hold(q, x, y);
   };
   const move = (dx, dy) => {
@@ -2099,7 +2110,7 @@ function mapView(size, board, pad) {
         const o = calc(goal),
           q = from(o, two.x, two.y);
         if (n.on) goal.a += da;
-        goal.z = lim((o.sc * n.d) / two.d / fit(goal.a), 1, ZMAX);
+        goal.z = lim((o.sc * n.d) / two.d / fit(goal.a), ZMIN, ZMAX);
         hold(q, n.x, n.y);
       } else {
         n.tw = 0;
@@ -2180,6 +2191,19 @@ function fingerGuard(cv, pts, lost) {
   ['touchmove', 'gesturestart', 'gesturechange'].forEach(t => cv.addEventListener(t, stay, { passive: false }));
   window.addEventListener('blur', clear);
   document.addEventListener('visibilitychange', () => document.hidden && clear());
+}
+/* the door meant by a tap: l = [[x, y, id], ...] in pixels, label and opening of each door; a finger needs about 44 pixels */
+function doorNear(l, x, y) {
+  let r = null,
+    m = 1;
+  l.forEach(([a, b, id]) => {
+    const d = Math.max(Math.abs(x - a) / 24, Math.abs(y - b) / 20);
+    if (d <= m) {
+      m = d;
+      r = id;
+    }
+  });
+  return r;
 }
 </script>
 <script>
@@ -7073,6 +7097,7 @@ function infoContent(k) {
   }
   const r = String(k).split('|');
   const ty = r[0];
+  if (ty === 'vdr') return K.door(r[1]);
   if (ty === 'rr') return rrInfo(r[1], +r[2]);
   if (ty === 'nm' || ty === 'nd' || ty === 'nr') return nInfo(r);
   if (ty === 'tok') return tokInfo(r);
@@ -16678,7 +16703,8 @@ const K = (() => {
     panM = false,
     pm = null,
     dTags = [],
-    mTags = [];
+    mTags = [],
+    dHit = [];
   let dims = true,
     meas = false,
     put = null /* team marker to be placed with the next tap: 'player|key' */,
@@ -17869,6 +17895,14 @@ const K = (() => {
     dTags = [];
     mTags = [];
     edges();
+    dHit = [];
+    if (!ED)
+      pieces.forEach(p =>
+        (p.doors || []).forEach((d, i) => {
+          const id = 'door:' + p.id + ':' + i;
+          dHit.push([...proj([d.x, d.y, ortho ? 0 : 1]).slice(0, 2), id]);
+        }),
+      );
     if (lbl && !ED) {
       pieces.forEach(p =>
         (p.doors || []).forEach((d, i) => {
@@ -17887,6 +17921,7 @@ const K = (() => {
           cx.fillStyle = '#f3e6c8';
           cx.fillText(s, q[0], y + 11);
           dTags.push([q[0] - w / 2, y, w, 15, 'door:' + p.id + ':' + i]);
+          dHit.push([q[0], y + 8, 'door:' + p.id + ':' + i]);
         }),
       );
     }
@@ -18008,6 +18043,8 @@ const K = (() => {
   }
   function pick(x, y) {
     for (const t of dTags.concat(mTags)) if (x >= t[0] && x <= t[0] + t[2] && y >= t[1] && y <= t[1] + t[3]) return t[4];
+    const near = doorNear(dHit, x, y);
+    if (near) return near;
     for (let i = faces.length - 1; i >= 0; i--) {
       if (faces[i].pid !== 'm' && inPoly(x, y, faces[i].P)) return faces[i].pid;
     }
@@ -18205,6 +18242,17 @@ const K = (() => {
     idle = 0;
   }
   cv.addEventListener('contextmenu', e => e.preventDefault());
+  /* the rule box of a door. It opens with the click that follows the tap: opened earlier, that click would land on the box and close it */
+  function popDoor(id) {
+    let t = 0;
+    const go = () => {
+      clearTimeout(t);
+      cv.removeEventListener('click', go);
+      showInfo('vdr|' + id);
+    };
+    cv.addEventListener('click', go);
+    t = setTimeout(go, 400);
+  }
   const up = e => {
     const was = dragE;
     dragE = null;
@@ -18252,9 +18300,11 @@ const K = (() => {
     if (drag && drag.mv < 6 && pts.size === 1) {
       const [sx, sy] = rel(e);
       const id = pick(sx, sy);
-      sel = id === sel && !ED ? null : id;
+      const door = /^door:/.test(id || '');
+      sel = id === sel && !ED && !door ? null : id;
       dirty = true;
       info();
+      if (door) popDoor(id);
     }
     pts.delete(e.pointerId);
     if (!pts.size) {
@@ -18348,14 +18398,24 @@ const K = (() => {
       const MKN = { or: 'orange', g: 'grey', k: 'black', wh: 'white' };
       return `<h3>Objective marker ${i + 1}${m.o && MKN[m.o] ? ' (' + MKN[m.o] + ')' : ''}</h3><p class="sm">X ${f1(m.x)} · Y ${f1(m.y)} · 40 mm marker (radius about 0.8")${st ? ' · <b>' + esc(st) + '</b>' : ''}</p><ul class="sm"><li>An operative contests a marker if the marker is within its control range (1").</li><li>A player controls it if the total APL of their operatives contesting it is greater than the opponent's.</li><li>Crit Op: ${esc(S.cfg.crit || '—')}${S.cfg.crit ? ' – ' + 'see the scoring tab for its rules.' : ''}</li></ul>${G ? mksRow(i) + `<p class="hint">Change who holds it and its state; the map shows the player's colour.</p>` : `<p class="hint">During a game you can set here who holds the marker and its state (secured, looted …).</p>`}${back}`;
     }
-    const p = pieces.find(x => x.id === a[1]),
+    const D = doorInfo(id);
+    return D ? `<h3>${esc(D.t)}</h3><p class="sm">${D.s}</p>${D.h}${back}` : back;
+  }
+  /* rules of a door, hatchway or breach point; id = door:<piece>:<number> */
+  function doorInfo(id) {
+    const a = id.split(':'),
+      p = pieces.find(x => x.id === a[1]),
       d = p && p.doors && p.doors[+a[2]];
-    if (!d) return back;
+    if (!d) return null;
     if (d.k === 'h' || d.k === 'b') {
       const D = DESC[d.k === 'h' ? 'ghatch' : 'gbreach'];
-      return `<h3>${esc(D[0])}</h3><ul class="sm">${D[1].map(x => `<li>${esc(x)}</li>`).join('')}</ul>${back}`;
+      return { t: D[0], s: 'Terrain', h: `<ul class="rl">${D[1].map(x => `<li>${esc(x)}</li>`).join('')}</ul>` };
     }
-    return `<h3>Door · ${esc(p.lb ? p.lb + ' · ' : '')}${esc((DESC[p.type] || ['?'])[0])}</h3><p class="sm">Opening about ${f1(d.w || 1.75)} wide in the model, so 32 mm and 40 mm bases fit through.</p><ul class="sm"><li>Doors in Volkus ruins and strongholds are Accessible: operatives move through them normally.</li><li>The door frame itself is Heavy terrain.</li>${S.cfg.kz === 'volkus' ? `<li>Door Fight (Volkus, 1AP): fight an enemy on the other side of the door within 2" as if it were in control range.</li>` : ''}</ul>${back}`;
+    return {
+      t: 'Door',
+      s: esc((p.lb ? p.lb + ' · ' : '') + (DESC[p.type] || ['?'])[0].replace(/ B$/, '') + ' · Terrain'),
+      h: `${S.cfg.kz === 'volkus' ? vdoorHtml() : '<ul class="rl"><li>Accessible and Heavy terrain.</li></ul>'}<p class="hint isrc">${lnk('the-rules/killzones/', 'Full text on Wahapedia')}</p>`,
+    };
   }
   function info() {
     const el = $('kzinfo');
@@ -18642,6 +18702,8 @@ const K = (() => {
     },
     doors: () => pieces.map(p => [p.id, p.type, (p.doors || []).map(d => d.k + (d.w ? d.w : '')).join(' ')]),
     cmd: c => cmd(c),
+    /* labels of the doors on the canvas (tools/test-map.cjs) */
+    doorPx: () => dHit.filter((q, i) => i === dHit.findIndex(z => z[2] === q[2])),
     /* top-down view: board inches to canvas pixels (used by tools/test-map.cjs) */
     at: (x, y) => (ortho ? MV.to(OM(), x, y) : proj([x, y, 0])),
   };
@@ -18656,6 +18718,7 @@ const K = (() => {
       dirty = true;
     },
     btn,
+    door: doorInfo,
     desc: DESC,
   };
 })();
@@ -19997,6 +20060,7 @@ function draw() {
   });
   /* doors and the Cloud of Flies */
   dtags = [];
+  dhit = [];
   DOORS.forEach((d, i) => {
     const s = d.k === 'd' ? 'Door' : '?';
     const q = proj([d.x, d.y, ortho ? 0.5 : 2.3]);
@@ -20013,6 +20077,7 @@ function draw() {
     cx.fillStyle = '#f3e6c8';
     cx.fillText(s, q[0], y + 11);
     dtags.push([q[0] - w / 2, y, w, 15, i]);
+    dhit.push([q[0], y + 8, i], [...proj([d.x, d.y, ortho ? 0 : 1]).slice(0, 2), i]);
   });
   (S.eq || []).forEach(e => {
     if (e.t === 'flies' && !e.gone)
@@ -20182,17 +20247,19 @@ function inPoly(x, y, P) {
   }
   return c;
 }
-let dtags = [];
+let dtags = [],
+  dhit = [];
 function pickAt(x, y) {
   for (const t of dtags) if (x >= t[0] && x <= t[0] + t[2] && y >= t[1] && y <= t[1] + t[3]) return { k: 'door', id: String(t[4]) };
   for (const o of tags) {
     const t = o._tag;
     if (t && x >= t[0] && x <= t[0] + t[2] && y >= t[1] && y <= t[1] + t[3]) return { k: 'op', id: o.id };
   }
-  for (let i = faces.length - 1; i >= 0; i--) {
-    if (faces[i].pick && inPoly(x, y, faces[i].P)) return faces[i].pick;
-  }
-  return null;
+  let r = null;
+  for (let i = faces.length - 1; i >= 0 && !r; i--) if (faces[i].pick && inPoly(x, y, faces[i].P)) r = faces[i].pick;
+  /* close to a door: the door rather than the building or the floor, but never instead of an operative or marker */
+  const near = !r || r.k === 'tr' ? doorNear(dhit, x, y) : null;
+  return near == null ? r : { k: 'door', id: String(near) };
 }
 /* example/04-ui: Example game window: CSS, buttons, score cards */
 /* ---------- camera focus ---------- */
@@ -20286,7 +20353,7 @@ const CSS = `#kx{position:fixed;inset:0;z-index:9999;background:#141613;color:va
 #kx a.xw{color:#ffd27a;text-decoration:underline dotted;text-underline-offset:3px}
 #kx .ordE{color:#ff9d5c;font-weight:700}#kx .ordC{color:#6cc0f0;font-weight:700}
 #kx .kx-legend i{display:inline-block;width:11px;height:11px;border-radius:2px;vertical-align:-1px;margin-right:4px}
-@media(max-width:480px){#kx .kx-bt,#kx .kx-top h2{display:none}#kx .kx-top #kx-scn{flex:1;max-width:none}#kx .kx-nav .cnt{font-size:11.5px}}
+@media(max-width:350px){#kx .kx-top{padding-left:6px;padding-right:6px;gap:5px}#kx .kx-top button{padding:8px;font-size:12px}#kx .kx-nav{gap:5px;padding-left:6px;padding-right:6px}#kx .kx-nav button{padding:8px 10px}}@media(max-width:480px){#kx .kx-bt,#kx .kx-top h2{display:none}#kx .kx-top #kx-scn{flex:1;max-width:none}#kx .kx-nav .cnt{font-size:11.5px}}
 @media(max-width:900px){#kx .kx-ln,#kx .kx-top .ph{display:none}#kx .kx-op .bar{flex:2}#kx .kx-nav button{min-height:44px}#kx .kx-main{flex-direction:column;overflow-y:auto;overscroll-behavior:contain}#kx .kx-stage{flex:none;height:46vh}#kx .kx-side{max-width:none;min-width:0;border-left:0;border-top:1px solid var(--line,#3d4239);flex:none;min-height:100%}#kx .kx-step{flex:1 0 auto;overflow:visible}#kx .kx-nav{position:sticky;bottom:0;z-index:2;background:var(--pan,#232620)}#kx .kx-mapbtn{display:inline-flex;align-items:center;padding:4px 9px}#kx .kx-top h2{flex-shrink:0}#kx .kx-top .ph{flex:1 1 0}#kx .kx-pop{position:fixed;left:8px;right:8px;top:auto;bottom:64px;max-width:none;max-height:55vh;z-index:5}#kx .kx-top h2{font-size:18px}#kx .kx-hint{display:none}#kx .kx-top{flex-wrap:nowrap;gap:6px;padding:6px 8px}#kx .kx-top .ph{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}#kx .kx-top button{padding:4px 8px;font-size:13px;white-space:nowrap;flex-shrink:0}#kx .kx-top h2{white-space:nowrap}#kx .kx-legend{font-size:10.5px}#kx-cnt{white-space:nowrap;font-size:12px}#kx .kx-nav{gap:6px;padding:8px}#kx .kx-nav select{max-width:40%;flex:1 1 0}}
 `;
 function build() {
@@ -20664,6 +20731,7 @@ window.KTEX = {
   open,
   close,
   _KX: KX,
+  doorPx: () => dhit.filter((q, i) => i === dhit.findIndex(z => z[2] === q[2])),
   _go: go,
   _state: () => ST[cur],
   at: (x, y, z) => proj([x, y, z || 0]),
@@ -24634,7 +24702,7 @@ KX.info = function (sel, S, i) {
   if (sel.k === 'door') {
     const d = DOORS[+sel.id];
     if (!d) return '';
-    return `<h4>Door · ${d.p}</h4><div class="st">Opening about ${fmt(d.w || 1.75)} wide: 32 mm and 40 mm bases fit through</div><p>The door is Accessible: operatives move through it normally. The frame around it is Heavy.</p><p><b>Door Fight</b> (Volkus, 1AP): fight an enemy on the other side of the door within 2" as if it were within control range.</p>`;
+    return `<h4>Door</h4><div class="st">${d.p} · ${esc(TRD[PIECES.find(p => p.id === d.p).t][0].replace(/ B$/, ''))}</div>${vdoorHtml()}`;
   }
   if (sel.k === 'op') {
     const o = S.ops.find(x => x.id === sel.id);

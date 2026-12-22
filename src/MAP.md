@@ -6,10 +6,10 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 |---|---|---|
 | core/ktx.js | 3 | add new kill teams, mission packs, killzones, equipment or game modes here without touching the engine. |
 | shared/geometry.js | 211 | door openings in ruin walls widened to 1.75" (a 40mm base fits), 1-2 cell slits in wall lines closed, |
-| shared/volkus-pieces.js | 442 | The 14 Volkus terrain pieces A-N: one fixed shape each, used on every Volkus map and in the example games |
+| shared/volkus-pieces.js | 450 | The 14 Volkus terrain pieces A-N: one fixed shape each, used on every Volkus map and in the example games |
 | shared/volkus-detail.js | 1005 | Surface detail of the 14 Volkus pieces: seams, rivets, pipes, hatches, door wheels, floor plates, loose stones |
-| shared/map-view.js | 121 | zoom, turn and move for the top-down map, used by the killzone tab and the example game. |
-| shared/fingers.js | 37 | keeps the list of fingers on a map correct, so that zoom and move never get stuck; used by the killzone tab and the example game. |
+| shared/map-view.js | 122 | zoom, turn and move for the top-down map, used by the killzone tab and the example game. |
+| shared/fingers.js | 50 | keeps the list of fingers on a map correct, so that zoom and move never get stuck; used by the killzone tab and the example game. |
 | core/registries.js | 90 | Lists of game modes and mission packs, kill team list, Wahapedia links |
 | data/teams.js | 765 | Stored team data TD (operatives, weapons, ploys, equipment) and the weapon rule parser |
 | data/packs.js | 383 | Approved Ops packs (Crit/Tac/Kill Ops), Core Book missions, NPO cards, universal equipment, basic actions |
@@ -26,7 +26,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | rules/rule-info.js | 501 | Texts of the info pop-ups (own summaries) |
 | rules/faction-rules.js | 376 | Chapter Tactics and other faction rules that change the game |
 | rules/operative-abilities.js | 664 | Abilities of single operatives |
-| rules/equipment-info.js | 302 | Long equipment explanations |
+| rules/equipment-info.js | 303 | Long equipment explanations |
 | rules/tokens.js | 200 | One table of all operative tokens and team markers (Gore Tank, Poison, Totem ...) and their symbols beside the health bar. New team = new entry, see EXTENDING.md |
 | rules/effects.js | 177 | Active effects of an operative, colour-coded by the kind of rule they come from; totals of APL and Move |
 | rules/keywords.js | 1007 | Tappable keywords and their explanations |
@@ -50,15 +50,15 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | dice/reroll.js | 167 | Re-rolls only through a rule that allows them: finds the available rules and the pop-up to choose one |
 | dice/team-helpers.js | 233 | Team data in setup and dice roller |
 | map/layouts.js | 233 | Layout registry: official maps, custom layouts, saving |
-| map/killzone3d.js | 1990 | 3D and top-down map: drawing, input, measuring, layout editor |
+| map/killzone3d.js | 2028 | 3D and top-down map: drawing, input, measuring, layout editor |
 | ui/setup-split.js | 300 | Setup tabs General / Player 1 / Player 2, secret selection |
 | ui/late-selection.js | 244 | Operative selection after the drop zones; faction rules pop-up, datacards |
 | core/boot.js | 36 | Start-up |
 | killzones/volkus.js | 57 | name, rules and actions, then every official map (one line per map). |
 | example/01-reference.js | 135 | Helpers, Chapter Tactics, tappable ploys and equipment of the example game |
 | example/02-map.js | 382 | Killzone data, terrain geometry, camera, drawing helpers |
-| example/03-draw.js | 433 | Drawing of the example map, operatives, markers |
-| example/04-ui.js | 494 | Example game window: CSS, buttons, score cards |
+| example/03-draw.js | 437 | Drawing of the example map, operatives, markers |
+| example/04-ui.js | 495 | Example game window: CSS, buttons, score cards |
 | example/05-data.js | 240 | Datacards, faction rules, equipment, terrain and marker texts |
 | example/06-commands.js | 314 | Commands used by the steps: mv, shot, dmg, vp, cp, ply, st ... |
 | example/10-setup.js | 306 | Steps: setup |
