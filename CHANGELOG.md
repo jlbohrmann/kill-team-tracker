@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v20 (2026-12-22)
+- Artifact version: `1797959631-3c98`
+- Artifact SHA-256: `ac6f3e2d3e694c09…`
+- Volkus terrain rebuilt: 14 fixed pieces A-N with true sizes, doors and floor heights on all 29 maps and in the example game; example moves adapted to the real walls
+
 ## v19 (2026-12-22)
 - Artifact version: `1797959047-f412`
 - Artifact SHA-256: `00e1dab394bc9cf4…`

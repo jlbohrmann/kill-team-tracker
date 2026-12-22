@@ -224,7 +224,7 @@ const TRD = {
   small: ['Small ruin', 'Heavy.'],
   heavy: ['Heavy rubble', 'Heavy: gives cover, and can make targets behind it obscured.'],
   light: ['Light rubble', 'Light: gives cover to an operative right behind it, but never obscures.'],
-  sterr: ['Stronghold terrain', 'A single piece of the stronghold kit. Heavy for cover.'],
+  sterr: ['Fire step', 'Low platform inside a stronghold: Vantage, Insignificant and Exposed. It never gives cover or obscures.'],
 };
 const VOLKUS =
   '<b>Volkus rules:</b> Condensed Stronghold (Blast, Torrent and Devastating weapons gain Lethal 5+ against targets wholly within a stronghold), Garrisoned Stronghold (an operative wholly within a stronghold resolves first when it retaliates against an attacker outside), Door Fight (fight through a door against an enemy within 2" on the other side).';
@@ -233,7 +233,7 @@ const MKD = {
     'Angels of Death home marker',
     'Wholly within the Angels of Death\'s territory (left half), so it is their marker. For Sweep & Clear it is the "enemy objective" of the Plague Marines.',
   ],
-  k: ['Centre marker', 'On the centreline inside stronghold A, reachable through its door. Both teams want it.'],
+  k: ['Centre marker', 'On the centreline inside stronghold A: reachable through its door in the west or over the broken east wall. Both teams want it.'],
   or: ['Plague Marines home marker', "Wholly within the Plague Marines' territory (right half), next to ruin D."],
 };
 const SECURE =

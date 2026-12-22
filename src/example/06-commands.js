@@ -4,7 +4,7 @@ let S = null;
 const STEPS = [];
 const CH = [];
 const OP0 = [
-  ['snp', 0, 'SNP', 4.4, 4.6, 2.45],
+  ['snp', 0, 'SNP', 4.4, 4.6, 3.1],
   ['hvy', 0, 'HVY', 2.0, 11.5],
   ['sgt', 0, 'SGT', 3.8, 11.9],
   ['gun', 0, 'GUN', 2.2, 13.6],
@@ -55,30 +55,18 @@ function initState() {
 }
 const O = id => S.ops.find(o => o.id === id);
 const WARN = [];
+/* ground-level terrain rectangles [x0, y0, x1, y1, piece]: walls (A-F) and low pieces (G-N) */
 let WALL = null;
-function wallSet() {
-  if (WALL) return WALL;
-  WALL = new Set();
-  if (!FIXG) terrain();
-  FIXG.forEach(r => {
-    if (r[4] !== 'W' && r[4] !== 'V') return;
-    for (let x = Math.round(r[0] * 4); x < Math.round(r[2] * 4); x++)
-      for (let y = Math.round(r[1] * 4); y < Math.round(r[3] * 4); y++) WALL.add(x + ',' + y);
-  });
-  return WALL;
+function ground(low) {
+  if (!WALL) {
+    if (!FIXG) terrain();
+    WALL = [FIXG.filter(r => r[4] < 'G'), FIXG.filter(r => r[4] >= 'G')];
+  }
+  return WALL[low ? 1 : 0];
 }
+const hitsIn = (L, x, y, r) => L.find(([x0, y0, x1, y1]) => Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(y0 - y, 0, y - y1)) < r - 0.05);
 function hitsWall(x, y, r) {
-  const W = wallSet();
-  for (let gx = Math.floor((x - r) * 4); gx <= Math.floor((x + r) * 4); gx++)
-    for (let gy = Math.floor((y - r) * 4); gy <= Math.floor((y + r) * 4); gy++) {
-      if (!W.has(gx + ',' + gy)) continue;
-      const cx0 = gx / 4 + 0.125,
-        cy0 = gy / 4 + 0.125;
-      const dx = Math.max(Math.abs(x - cx0) - 0.125, 0),
-        dy = Math.max(Math.abs(y - cy0) - 0.125, 0);
-      if (Math.hypot(dx, dy) < r - 0.05) return true;
-    }
-  return false;
+  return !!hitsIn(ground(), x, y, r);
 }
 function pathLen(p) {
   let d = 0;
@@ -87,25 +75,9 @@ function pathLen(p) {
 }
 let SI = 0;
 /* move along a path; checks distance and walls */
-let LOW = null;
-function lowSet() {
-  if (LOW) return LOW;
-  LOW = [];
-  for (let i = 0; i < LAY.g.length; i += 6) {
-    const pc = OLET[LAY.g[i + 5]],
-      t = OTY[pc];
-    if (LAY.g[i + 4] === 0 && (t === 'heavy' || t === 'light' || t === 'sterr'))
-      LOW.push([LAY.g[i] / 4, LAY.g[i + 1] / 4, LAY.g[i + 2] / 4, LAY.g[i + 3] / 4, pc]);
-  }
-  return LOW;
-}
 function hitsLow(x, y, r) {
-  for (const [x0, y0, x1, y1, pc] of lowSet()) {
-    const dx = Math.max(x0 - x, 0, x - x1),
-      dy = Math.max(y0 - y, 0, y - y1);
-    if (Math.hypot(dx, dy) < r - 0.05) return pc;
-  }
-  return null;
+  const h = hitsIn(ground(1), x, y, r);
+  return h ? h[4] : null;
 }
 const CEIL = v => Math.ceil(v - 0.005);
 function seen(ax, ay, bx, by) {

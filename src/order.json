@@ -1,7 +1,8 @@
 {
   "shared": [
     "core/ktx",
-    "shared/geometry"
+    "shared/geometry",
+    "shared/volkus-pieces"
   ],
   "main": [
     "core/registries",
@@ -39,7 +40,6 @@
     "dice/roller",
     "dice/reroll",
     "dice/team-helpers",
-    "map/volkus-pieces",
     "map/layouts",
     "map/killzone3d",
     "ui/setup-split",

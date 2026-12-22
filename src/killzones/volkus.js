@@ -1,5 +1,5 @@
 /* Killzone volkus: name, rules and actions, then every official map (one line per map).
-   The terrain pieces themselves are in src/map/volkus-pieces.js; a map only places them:
+   The terrain pieces themselves are in src/shared/volkus-pieces.js; a map only places them:
    p = pieces [letter, x and y of the centre, rotation (degrees counterclockwise), height it stands on], mk = markers [x, y, colour],
    dz = drop zones. y counts from the bottom edge. */
 KZ.volkus = {

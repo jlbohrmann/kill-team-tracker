@@ -97,15 +97,15 @@ st({
     mv(
       'grn',
       [
-        [18.0, 19.8],
-        [17.8, 15.8],
+        [18.05, 20.15],
+        [17.78, 16.2],
       ],
       { max: 6 },
     );
   },
   b: () =>
     P(
-      `The ${N('grn')} makes a <b>Reposition</b> of 1.9" + 4" (counted 2" + 4" = 6") along the east side of stronghold A, into Plague Marine territory. He stays more than 1" away from the Champion, as a Reposition must.`,
+      `The ${N('grn')} makes a <b>Reposition</b> of 2" + 4" (counted 2" + 4" = 6") along the east side of stronghold A, into Plague Marine territory. He stays more than 1" away from the Champion, as a Reposition must.`,
     ),
   f: () => fo('grn', 18, { yaw: 0.4, p: 0.85 }),
 });
@@ -114,7 +114,7 @@ st({
   who: AOD,
   h: 'Grenadier plants the banner',
   fn: () => {
-    eqAdd({ id: 'banner', t: 'banner', x: 17.8, y: 14.2 });
+    eqAdd({ id: 'banner', t: 'banner', x: 17.8, y: 14.5 });
     S.ov.push({
       k: 'zone',
       P: [
@@ -171,15 +171,15 @@ st({
     mv(
       'cha',
       [
-        [18.8, 19.2],
-        [19.5, 15.5],
+        [18.5, 19.0],
+        [19.8, 15.3],
       ],
       { max: 7, charge: 1 },
     );
   },
   b: () =>
     P(
-      `The ${N('cha')} makes a <b>Charge</b> (Move + 2" = 7"): 2.4" + 3.8", counted 3" + 4" = 7", around ruin C into control range of the Grenadier. He moved more than 3", so <b>Lumbering Death</b> does not help him. He also ends within 1" of the banner.`,
+      `The ${N('cha')} makes a <b>Charge</b> (Move + 2" = 7"): 2.8" + 3.9", counted 3" + 4" = 7", around ruin C into control range of the Grenadier. He moved more than 3", so <b>Lumbering Death</b> does not help him. He also ends within 1" of the banner.`,
     ),
   f: () => fo('cha', 14, { yaw: 0.3, p: 0.8 }),
 });
@@ -193,10 +193,10 @@ st({
     dmg('cha', 4);
     dmg('grn', 5);
     heal('cha', 3);
-    dmg('cha', 5);
+    dmg('cha', 4);
     dmg('grn', 5);
     ex('cha');
-    note('op:cha', '9/15 after the fight. He is within 1" of the banner, so he contests it.');
+    note('op:cha', '10/15 after the fight. He is within 1" of the banner, so he contests it.');
     note('eq:banner', 'The Grenadier is gone and the Champion contests the banner: the Angels of Death do not control it right now.');
   },
   b: () =>
@@ -215,7 +215,7 @@ st({
       'Champion crit (5): Grenadier 14 → 9 and Poison token.',
       'Grenadier crit (5), Disgustingly Resilient 6 → 4: Champion 15 → 11.',
       'Champion normal hit, now with <b>Toxic</b> (+1, the Grenadier is poisoned): 5. Grenadier 9 → 4. <b>Grandfather\'s Blessing</b>: a poisoned enemy within 7" lost wounds, so the Champion regains 3 (the maximum per TP): 11 → 14.',
-      'Grenadier crit (5), roll 1: Champion 14 → 9.',
+      'Grenadier crit (5), roll 5 → 4: Champion 14 → 10.',
       'Champion normal (5): the Grenadier is <b>incapacitated</b>.',
     ]),
   f: () => fo('cha', 14, { yaw: 0.3, p: 0.8 }),
@@ -363,7 +363,7 @@ st({
     dmg('cha', 2);
     ex('snp');
     note('tr:I', 'Light rubble between the sniper and the Champion: Light terrain never obscures, so no Optics was needed.');
-    note('op:cha', '7/15: below half, so he is now injured (−2" Move, hits 1 worse).');
+    note('op:cha', '8/15: just above half, so he is not injured.');
   },
   b: () =>
     P(
@@ -374,7 +374,7 @@ st({
         ['Attack: 2 automatic + 3 and 1. <b>Command Re-roll</b> (1CP): the 1 → 6', 'a a n3 r1>c6'],
         ['Defence (Saturate: no cover save)', 'c6 n5 n3', 1],
       ],
-      '1 crit + 3 normal against 1 critical + 2 normal saves. One normal hit remains: 3, reduced to 2 (Disgustingly Resilient 4). Champion 9 → 7: now <b>injured</b>.',
+      '1 crit + 3 normal against 1 critical + 2 normal saves. One normal hit remains: 3, reduced to 2 (Disgustingly Resilient 4). Champion 10 → 8: one more wound and he would be <b>injured</b> (below half).',
     ),
   f: () => ({ x: 12, y: 10, z: 0, d: 30, yaw: -0.45, p: 0.75 }),
 });

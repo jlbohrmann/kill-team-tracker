@@ -163,7 +163,7 @@ st({
     ring(15.75, 11.3, 2.45, '2"', '#ff6a5a', 0.55);
     note(
       'eq:mine',
-      'At the east end of the light rubble I, wholly in Plague Marine territory and 2.3" from the door of stronghold A: right where the Angels of Death will pass on their way to that door.',
+      'At the east end of the light rubble I, wholly in Plague Marine territory and far from any door: right where the Angels of Death will pass on their way to the centre.',
     );
   },
   b: () =>
@@ -172,7 +172,7 @@ st({
     ) +
     R(
       'Placement:',
-      'wholly within your own territory and more than 2" from other markers, access points and Accessible terrain. The red circle shows 2" around the mines: the door of stronghold A and the centre marker are outside it. Unlike barricades, mines may lie on rubble.',
+      'wholly within your own territory and more than 2" from other markers, access points and Accessible terrain. The red circle shows 2" around the mines: no door and no marker is inside it. Unlike barricades, mines may lie on rubble.',
     ),
   f: { x: 15.5, y: 12, d: 16, yaw: -0.2, p: 1.0 },
 });
@@ -180,9 +180,9 @@ st({
   who: PM,
   h: 'Equipment 3: Ladders',
   fn: () => {
-    eqAdd({ id: 'lad1', t: 'ladder', x: 16.6, y: 8.85, r: Math.PI / 2, h: 3.1 });
-    eqAdd({ id: 'lad2', t: 'ladder', x: 21.8, y: 12.85, r: Math.PI / 2, h: 2.85 });
-    note('eq:lad1', 'Upright against the south wall of ruin D (4.6" tall), 2.2" from its doorway.');
+    eqAdd({ id: 'lad1', t: 'ladder', x: 17.7, y: 8.9, r: Math.PI / 2, h: 3.1 });
+    eqAdd({ id: 'lad2', t: 'ladder', x: 21.8, y: 13.15, r: Math.PI / 2, h: 3.55 });
+    note('eq:lad1', 'Upright against the corner of the north wall of ruin D (over 4" tall), more than 2" from its doorway.');
   },
   b: () =>
     P(
@@ -190,7 +190,7 @@ st({
     ) +
     R(
       'Placement:',
-      'wholly within your own territory, upright against terrain at least 2" tall, more than 2" from other equipment terrain and more than 1" from doors and access points. Both ladders touch their wall.',
+      'wholly within your own territory, upright against terrain at least 2" tall, more than 2" from other equipment terrain and more than 1" from doors and access points. Both ladders touch their ruin.',
     ),
   f: { x: 19, y: 10.5, d: 20, yaw: -0.3, p: 0.9 },
 });
@@ -198,7 +198,7 @@ st({
   who: AOD,
   h: 'Deployment 1: Angels of Death',
   fn: () => {
-    put('snp', 4.4, 4.6, 2.45);
+    put('snp', 4.4, 4.6, 3.1);
     put('hvy', 2.0, 11.5);
   },
   b: () =>

@@ -730,18 +730,7 @@ const K = (() => {
     }
   }
   const LV = norm([-0.45, -0.7, 0.85]);
-  /* map view of the fixed pieces: light walls, darker floors (the higher, the lighter), rubble and fire steps in their own colours */
-  const MAPC = {
-    stone: '#ddd5bd',
-    dark: '#ddd5bd',
-    metal: '#a9b1bb',
-    gate: '#e08a3c',
-    rust: '#a5613f',
-    rub: '#94765a',
-    lrub: '#8f8a66',
-    fire: '#b08650',
-  };
-  const mapCol = (b, hi) => (hi ? '#e07a68' : b.m === 'slab' ? (b.z1 > 5 ? '#a19a82' : '#7f7a68') : MAPC[b.m] || '#ddd5bd');
+  const mapCol = (b, hi) => (hi ? '#e07a68' : vpMapCol(b.m, b.z1));
   function shade(m, n, hi, zt) {
     const c = MAT[m] || MAT.stone;
     let k = ortho ? 0.74 + 0.07 * Math.min(4.6, zt || 0) : 0.5 + 0.5 * Math.max(0, dot(n, LV));

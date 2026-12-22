@@ -1,4 +1,4 @@
-/* map/volkus-pieces: The 14 Volkus terrain pieces A-N: one fixed shape each, used on every Volkus map */
+/* shared/volkus-pieces: The 14 Volkus terrain pieces A-N: one fixed shape each, used on every Volkus map and in the example game */
 /* Sizes in inches, simple shapes. Every piece has its own small coordinate system: x to the right, y up, [0,0] = bottom left corner
    of its footprint (sz = [width, depth]) in the position r = 0. A map only says where the centre is and how far the piece is turned
    (r = 0/90/180/270 degrees counterclockwise), so a change here changes the piece on all maps.
@@ -386,3 +386,6 @@ function vpAt(q, x, y) {
   const [a, b] = [[u, v], [-v, u], [-u, -v], [v, -u]][k];
   return [q.x + a, q.y + b];
 }
+/* colours of the pieces seen from above: light walls, darker floors (the top floor lighter), rubble, fire steps and doors in their own colours */
+const VPMAP = { metal: '#a9b1bb', gate: '#e08a3c', rust: '#a5613f', rub: '#94765a', lrub: '#8f8a66', fire: '#b08650' };
+const vpMapCol = (m, z1) => (m === 'slab' ? (z1 > 5 ? '#a19a82' : '#7f7a68') : VPMAP[m] || '#ddd5bd');
