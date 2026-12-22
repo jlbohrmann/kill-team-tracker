@@ -1328,7 +1328,8 @@ const NMIS = {
     vic: 'The battle ends after TP 4. 1VP if your operative incapacitates the Archivist. At the end, 1VP per infocore your operatives control.',
   },
 };
-const NJOM = ['jo1', 'jo2', 'jo3', 'jo4', 'amb1', 'arc1'],
+/* missions whose killzone is not switched on (order.json) are not offered */
+const NJOM = ['jo1', 'jo2', 'jo3', 'jo4', 'amb1', 'arc1'].filter(k => KZ[NMIS[k].kz || 'volkus']),
   NVSM = ['no1', 'no2', 'no3', 'no4', 'amb2', 'arc2'];
 const NSTRAT = { 1: 'Advance', 2: 'Hold', 3: 'Manoeuvre' };
 const NSTRN = { 1: 'Advancing', 2: 'Holding', 3: 'Manoeuvring' };

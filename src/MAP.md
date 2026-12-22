@@ -19,19 +19,19 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | rules/operative-abilities.js | 643 | Abilities of single operatives |
 | rules/equipment-info.js | 298 | Long equipment explanations |
 | rules/keywords.js | 687 | Tappable keywords and their explanations |
-| nemesis/data.js | 1364 | Nemesis Dossier data: weapons, traits, NPO datacards, activation cards, missions NMIS |
+| nemesis/data.js | 1365 | Nemesis Dossier data: weapons, traits, NPO datacards, activation cards, missions NMIS |
 | core/extensions.js | 86 | Reads window.KTX (EXTENDING.md) and repairs old saves (ktMigrate) |
 | nemesis/operatives.js | 204 | Nemesis and NPO operatives, budgets, roles |
 | nemesis/flow.js | 510 | Nemesis game start, sequence, activation cards, reinforcements |
 | nemesis/firefight.js | 235 | Nemesis firefight steps and mission box |
 | nemesis/steps.js | 393 | Nemesis step texts and results |
 | nemesis/ui.js | 154 | Nemesis operative card, ploys/rules tab, info pop-ups |
-| nemesis/setup.js | 178 | Nemesis setup screen |
+| nemesis/setup.js | 176 | Nemesis setup screen |
 | nemesis/events.js | 485 | Clicks and inputs of the Nemesis modes |
 | tutorial/chapters.js | 861 | Tutorial chapters (TUT) including co-op and Nemesis |
 | tutorial/pack-chapters.js | 352 | Tutorial chapters that depend on the mission pack, sequence chart |
 | ui/side-panels.js | 185 | Operatives, scoring, ploys and rules tabs; objective marker states |
-| ui/setup.js | 197 | Setup screen and master render |
+| ui/setup.js | 203 | Setup screen and master render |
 | core/events.js | 597 | Click and input handling |
 | dice/roller.js | 897 | Dice roller: attack, defence, damage |
 | dice/team-helpers.js | 216 | Team data in setup and dice roller |

@@ -143,9 +143,7 @@ function renderNemSetup() {
   $('setup').innerHTML =
     `<div class="sec" data-ss="gen"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Setup</h2><button class="warn" data-a="resetall" title="Delete the current game and all saved selections">Reset everything</button></div><p class="mut">Nemesis Dossier: ${ML(C.mode) === 'njo' ? 'Joint Ops against NPOs, solo or in co-op. In co-op you are one player together.' : 'Nemesis Ops and Adversary Ops, player vs player.'}</p><div class="box tt-ex"><div class="row" style="justify-content:space-between"><span class="sm"><b>New to this mode?</b> The tutorial explains it step by step.</span><button data-a="tut-open" data-v="0">Start tutorial</button></div></div>
  <div class="fg"><label class="f">Game mode<select data-f="mode">${modeOpts(C.mode)}</select></label>${nMisSel()}
- <label class="f">Killzone<select data-f="kz">${Object.entries(KZ)
-   .map(([k, z]) => `<option value="${k}" ${C.kz === k ? 'selected' : ''}>${z.n}</option>`)
-   .join('')}</select></label>${layoutSel()}</div>${nMisCard()}${frSetup()}</div>
+ ${kzSel()}${layoutSel()}</div>${nMisCard()}${frSetup()}</div>
  <div class="sec" data-ss="p0"><h2 style="color:var(--p0)">${ML(C.mode) === 'njo' ? 'Your kill team' : 'Player 1'}</h2>${playerBox(0)}${nemSec(0)}</div>
  <div class="sec" data-ss="p1"><h2 style="color:${col(1)}">${ML(C.mode) === 'njo' ? (id === 'amb1' ? 'Opponent: sentry NPOs' : 'Opponent: NPOs') : 'Player 2'}</h2>${ML(C.mode) === 'njo' ? npoBoxN() : playerBox(1) + nemSec(1)}</div>
  <div class="nav"><div class="nx" id="setwhy"></div>${g() ? '<button data-a="back">Back to the game</button>' : ''}<button class="pri" data-a="start">${g() ? 'Start new game' : 'Start game →'}</button></div>`;

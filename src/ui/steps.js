@@ -56,11 +56,11 @@ function renderStep() {
               `<p>Preliminary Ops from the Core Book: set up the killzone <b>${esc(KZ[C.kz].n)}</b>. First the initiative is determined; it sets the order of the following steps.</p>` +
               iniBox +
               ck([
-                'Map: the player with the initiative rolls a D6, 1–3 map 1, 4–6 map 2 (Gallowdark: D6 for the map, re-roll 5–6)',
+                'Map: the player with the initiative rolls a D6, 1–3 map 1, 4–6 map 2',
                 'Crit Op: the player with the initiative rolls a D3: 1 Secure, 2 Loot, 3 Transmission. Selected: <b>' +
                   esc(cr || 'not yet decided') +
                   '</b>',
-                'Objective markers: the player without the initiative places one on the centreline, more than 2" from neutral killzone edges. Then one per player, the player with the initiative first: wholly within different territories, within 3" of the centreline, more than 5" from other markers and more than 2" from neutral killzone edges (Gallowdark: markers are shown on the map)',
+                'Objective markers: the player without the initiative places one on the centreline, more than 2" from neutral killzone edges. Then one per player, the player with the initiative first: wholly within different territories, within 3" of the centreline, more than 5" from other markers and more than 2" from neutral killzone edges',
                 'Select drop zones, the player with the initiative first',
               ]) +
               `<div class="row"><button data-a="rollcrit">Roll Crit Op (D3)</button></div>`;
@@ -71,7 +71,7 @@ function renderStep() {
                 'Set up the killzone terrain according to one of the 6 ' + esc(P.n) + ' maps, determine terrain types',
                 'Agree on the Crit Op: <b>' +
                   esc(C.crit || 'not yet decided') +
-                  '</b>. Place objective markers on the floor (except in Bheta-Decima)',
+                  '</b>. Place objective markers on the floor',
                 'Roll-off: the winner decides who has the initiative',
                 'The player with the initiative selects a drop zone, the other player gets the other one',
               ]) +

@@ -22,10 +22,16 @@ To keep it offline on a PC, save that page (Ctrl+S) and double-click the saved f
 ## 2. Put an older version back on the live app (with Claude)
 Ask Claude in this project: *"Roll the Kill Team app back to vN."* Claude does:
 ```bash
-cp versions/vN/artifact.html source/artifact.html
-python3 tools/build.py --artifact-version <artifact_version from versions/vN/version.json> --note "Rollback to vN"
-git add -A && git commit -m "vM: rollback to vN" && git push origin main
+# from v18 on the source is src/: take it from the commit of that version
+git log --oneline --grep="^vN:"          # find the commit
+git checkout <commit> -- src
+python3 tools/build.py && node tools/test.cjs
+# publish source/artifact.html to the artifact, then:
+python3 tools/build.py release --artifact-version <new id> --note "Rollback to vN"
+git add -A && git commit -m "vM: rollback to vN"
 ```
+Versions up to v17 have no `src/`: check out the whole repository state of that commit (including the old `tools/build.py`),
+and raise `app_version` in `version.json` above the current one before building.
 The rollback is published as a **new** version number (vM) so devices notice the change and reload.
 Claude also pauses the weekly auto-update, otherwise it would republish the newer artifact.
 
@@ -42,4 +48,4 @@ GitHub Pages republishes within 1–2 minutes. The app then loads the old versio
 
 ## Your game data
 Rosters, ploys and games live on each device, not in the repository, and survive updates and rollbacks.
-Before a rollback, save a backup with **⋯ → Backup speichern** to be safe.
+Before a rollback, save a backup with **⋯ → Save backup** to be safe.

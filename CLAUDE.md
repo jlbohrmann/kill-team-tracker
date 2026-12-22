@@ -1,0 +1,27 @@
+# Kill Team Tracker: how to change it cheaply
+
+`src/` is the source of truth. The Claude artifact and the GitHub Pages app are both built from it.
+Never read or edit `index.html`, `source/`, `download/`, `versions/` (generated, about 1 MB each); `rg` skips them via `.ignore`.
+
+## Make a change
+1. Find the place: `src/MAP.md` (one line per file), then `grep -rn "name" src`. Read only that part of the file.
+2. Edit the file in `src/`. Texts are English only. Maps: `src/killzones/volkus.js`, one line per map.
+   Example game steps: `src/example/1x-*.js`. App-only parts (⋯ menu, backup, offline): `src/app/`.
+3. `python3 tools/build.py && node tools/test.cjs` (about 30 s: random clicks in all modes, all example steps, movement rules).
+   For a pure clean-up, `node tools/test.cjs --compare versions/vN/artifact.html` proves nothing changed.
+4. Collect several changes, then release once.
+
+## Release
+1. Publish `source/artifact.html` as `index.html` of artifact `3ab52ccb-271d-485a-af18-ef501fa12636` with `publish_files`
+   (the file goes straight from disk; never paste the page into a tool call). Note the new version id.
+2. `python3 tools/build.py release --artifact-version <id> --note "what changed"`
+3. Commit `vN: …`, push the branch, open a pull request, merge once Herbert has approved. Pages deploys in 1-2 minutes.
+
+If the artifact's live version is not the `artifact_version` in `version.json`, somebody edited the artifact directly:
+compare it with `versions/vN/artifact.html` and carry the change into `src/` before publishing.
+
+## Structure
+- `src/order.json`: file order. The `main` files share one scope (functions and constants are visible across files);
+  the `example` files share another; `shared` is visible to both.
+- `src/core/ktx.js` + EXTENDING.md: add teams, packs, modes without touching the engine.
+- Switched off, kept for later: `archive/killzones/`, `archive/german/` (each with a README). `archive/patches/`: old one-off scripts.

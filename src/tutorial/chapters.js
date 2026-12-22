@@ -26,7 +26,7 @@ const TUTM = {
       'pv2',
       'Basics',
       'What you need',
-      `<ul><li>Your kill team with its datacards</li><li>A killzone. Each mission has one map for Gallowdark and one for all other killzones.</li><li>Models for the NPOs, any miniatures from your collection</li><li>The NPO datacards from the Core Book: Trooper, Tough, Warrior and Heavy, each Brawler or Marksman</li><li>D6, tape measure, objective markers and order tokens</li><li>Optional: equipment for the NPOs from the equipment pack, e.g. barricades</li></ul><p class="tt-tip">The NPO stats are stored in the tracker.</p>`,
+      `<ul><li>Your kill team with its datacards</li><li>The Volkus killzone. Each mission has its own map.</li><li>Models for the NPOs, any miniatures from your collection</li><li>The NPO datacards from the Core Book: Trooper, Tough, Warrior and Heavy, each Brawler or Marksman</li><li>D6, tape measure, objective markers and order tokens</li><li>Optional: equipment for the NPOs from the equipment pack, e.g. barricades</li></ul><p class="tt-tip">The NPO stats are stored in the tracker.</p>`,
     ),
     3,
     4,
@@ -53,7 +53,7 @@ const TUTM = {
       'pv-beh',
       'NPOs',
       'NPO behaviour',
-      `<p>Each NPO datacard has a behaviour. For each action, the NPO performs the <b>first</b> one that is currently possible. If none is possible, it is expended (when counteracting, it passes).</p><h3>Brawler</h3><p>Engage if it can fight or charge during this activation, otherwise Conceal.</p><ol><li>Fight</li><li>Charge the closest enemy operative, shortest route</li><li>Reposition towards the closest enemy operative, in cover if possible</li><li>Dash towards the closest enemy operative, in cover if possible</li></ol><h3>Marksman</h3><p>Engage if it can shoot during this activation, otherwise Conceal.</p><ol><li>Fall Back into cover, ideally with a clear shot at a target, otherwise with line of sight to an objective marker</li><li>Shoot</li><li>Reposition into cover, likewise</li><li>Dash into cover, likewise</li></ol><p>In Gallowdark, NPOs open hatches (Operate Hatch) if their behaviour requires it.</p>`,
+      `<p>Each NPO datacard has a behaviour. For each action, the NPO performs the <b>first</b> one that is currently possible. If none is possible, it is expended (when counteracting, it passes).</p><h3>Brawler</h3><p>Engage if it can fight or charge during this activation, otherwise Conceal.</p><ol><li>Fight</li><li>Charge the closest enemy operative, shortest route</li><li>Reposition towards the closest enemy operative, in cover if possible</li><li>Dash towards the closest enemy operative, in cover if possible</li></ol><h3>Marksman</h3><p>Engage if it can shoot during this activation, otherwise Conceal.</p><ol><li>Fall Back into cover, ideally with a clear shot at a target, otherwise with line of sight to an objective marker</li><li>Shoot</li><li>Reposition into cover, likewise</li><li>Dash into cover, likewise</li></ol>`,
     ),
     TT(
       'pv-threat',
@@ -118,7 +118,7 @@ const TUTM = {
       'nj-need',
       'Basics',
       'What you need',
-      `<ul><li>Your kill team with its datacards</li><li>Killzone: Volkus; Betrayal is played on Tomb World. Other killzones work if you set up the terrain similarly</li><li>NPO models of one faction and their datacards from the Nemesis Operatives card set</li><li>The NPO activation cards 1–13. Substitute: one suit of normal playing cards (ace 1, jack 11, queen 12, king 13)</li><li>If you play with a Nemesis: the model and two blank Nemesis datacards</li><li>D6, tape measure, markers and order tokens</li></ul><p class="tt-tip">The tracker draws the activation cards, runs the reinforcement pool and knows the stats of all NPO datacards.</p>`,
+      `<ul><li>Your kill team with its datacards</li><li>Killzone: Volkus</li><li>NPO models of one faction and their datacards from the Nemesis Operatives card set</li><li>The NPO activation cards 1–13. Substitute: one suit of normal playing cards (ace 1, jack 11, queen 12, king 13)</li><li>If you play with a Nemesis: the model and two blank Nemesis datacards</li><li>D6, tape measure, markers and order tokens</li></ul><p class="tt-tip">The tracker draws the activation cards, runs the reinforcement pool and knows the stats of all NPO datacards.</p>`,
     ),
     3,
     4,
@@ -129,7 +129,7 @@ const TUTM = {
       'nj-mis',
       'Preparation',
       'Missions and campaign',
-      `<p>Joint Ops has four missions. For a single game, select one or roll for it. As a campaign you start with 01; the result determines the next one each time:</p><ol class="flow"><li><b>01 Erosion of Power:</b> sabotage objective markers, 1VP per sabotage. After 4 TPs the VP count.</li><li><b>02 Outmanoeuvre:</b> half your kill team outflanks from TP 2. At the end, hold two markers and contest the third.</li><li><b>03 Ambush:</b> coordinate the escape at the objective marker and escape across the escape edge.</li><li><b>04 Strongpoint Assault:</b> Offence or Defence. Two markers move through positions 1, 2 and 3. Five TPs.</li></ol><p>A major victory in 04 as Offence wins the campaign; a major defeat as Defence loses it.</p><p>Plus: <b>The Hidden Enemy</b> (Ambull pack) and <b>Betrayal</b> (Archivist pack).</p>`,
+      `<p>Joint Ops has four missions. For a single game, select one or roll for it. As a campaign you start with 01; the result determines the next one each time:</p><ol class="flow"><li><b>01 Erosion of Power:</b> sabotage objective markers, 1VP per sabotage. After 4 TPs the VP count.</li><li><b>02 Outmanoeuvre:</b> half your kill team outflanks from TP 2. At the end, hold two markers and contest the third.</li><li><b>03 Ambush:</b> coordinate the escape at the objective marker and escape across the escape edge.</li><li><b>04 Strongpoint Assault:</b> Offence or Defence. Two markers move through positions 1, 2 and 3. Five TPs.</li></ol><p>A major victory in 04 as Offence wins the campaign; a major defeat as Defence loses it.</p><p>Plus: <b>The Hidden Enemy</b> (Ambull pack).</p>`,
     ),
     TT(
       'nj-team',
@@ -189,7 +189,7 @@ const TUTM = {
       'nj-amb',
       'Special missions',
       'Ambull and Archivist',
-      `<h3>The Hidden Enemy (Ambull)</h3><p>Three sides: you, the sentry NPOs (D6+10 points) and the Ambull side. Instead of the initiative each side rolls; the order applies in the Firefight phase. The sentries activate according to the threat principle. The Ambull and two Borewyrms are in reserve and arrive via the <b>intruder deck</b> (cards 9–13): a card is drawn at the end of each TP after the first and after each mission action. After that, the <b>Ambull deck</b> (cards 1–8) controls them. You remove objective markers and escape across your edge.</p><h3>Betrayal (Archivist)</h3><p>On Tomb World. The Archivist starts as your operative and moves along his path to the vault. In the Ready step from TP 2 you roll: on a 7+ (with modifiers) or in TP 5 he betrays you and becomes the enemy of all. You must carry the objective marker from the vault into your territory.</p><p class="tt-tip">Both decks and the betrayal roll are handled in the tracker.</p>`,
+      `<h3>The Hidden Enemy (Ambull)</h3><p>Three sides: you, the sentry NPOs (D6+10 points) and the Ambull side. Instead of the initiative each side rolls; the order applies in the Firefight phase. The sentries activate according to the threat principle. The Ambull and two Borewyrms are in reserve and arrive via the <b>intruder deck</b> (cards 9–13): a card is drawn at the end of each TP after the first and after each mission action. After that, the <b>Ambull deck</b> (cards 1–8) controls them. You remove objective markers and escape across your edge.</p><p class="tt-tip">Both decks are handled in the tracker.</p>`,
     ),
     TT(
       'nj-diff',
@@ -702,7 +702,7 @@ const TUT = [
   {
     s: 'Basics',
     h: 'Terrain',
-    b: '<p>Terrain features have traits that determine how they work:</p><ul><li><b>Heavy</b>: large obstacles. A target behind them can be <b>obscured</b>.</li><li><b>Light</b>: low cover, for example rubble.</li><li><b>Vantage</b>: elevated surfaces. Shooting from above grants benefits.</li><li><b>Accessible</b>, <b>Insignificant</b>, <b>Exposed</b>, <b>Blocking</b>: special cases for movement and visibility.</li></ul><p>Volkus consists of two strongholds, ruins and rubble. For the maps from Approved Ops 2025 and 2026 and the Nemesis Dossier missions, the tracker shows the layout in 3D, for Volkus, Gallowdark, Tomb World, Bheta-Decima, Armageddon and Hivesprawl. With “Map view” you see it from above like on the map. Tap a piece to see its rules and dimensions.</p>',
+    b: '<p>Terrain features have traits that determine how they work:</p><ul><li><b>Heavy</b>: large obstacles. A target behind them can be <b>obscured</b>.</li><li><b>Light</b>: low cover, for example rubble.</li><li><b>Vantage</b>: elevated surfaces. Shooting from above grants benefits.</li><li><b>Accessible</b>, <b>Insignificant</b>, <b>Exposed</b>, <b>Blocking</b>: special cases for movement and visibility.</li></ul><p>Volkus consists of two strongholds, ruins and rubble. For the maps from Approved Ops 2025 and 2026 and the Nemesis Dossier missions, the tracker shows the layout in 3D. With “Map view” you see it from above like on the map. Tap a piece to see its rules and dimensions.</p>',
     a: [
       ['Open 3D killzone', 'tab', 'kz'],
       ['Rules tab', 'tab', 'rules'],

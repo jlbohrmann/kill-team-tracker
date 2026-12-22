@@ -52,6 +52,14 @@ function npoBox() {
    .join('')}</div>
  <p class="hint">The total wounds of all NPOs cannot exceed the mission's cap. Brawlers rush into melee, Marksmen shoot from cover.</p></div>`;
 }
+/* killzone choice, only shown when more than one killzone is switched on */
+function kzSel() {
+  const l = Object.entries(KZ);
+  if (l.length < 2) return '';
+  return `<label class="f">Killzone<select data-f="kz">${l
+    .map(([k, z]) => `<option value="${k}" ${S.cfg.kz === k ? 'selected' : ''}>${z.n}${KZ3D.includes(k) ? ' (3D)' : ''}</option>`)
+    .join('')}</select></label>`;
+}
 function layoutSel() {
   const C = S.cfg;
   const pk = ML(C.mode) === 'pvp' ? C.pack : '';
@@ -113,7 +121,7 @@ function renderSetup() {
   const C = S.cfg,
     P = PK();
   $('setup').innerHTML =
-    `<div class="sec" data-ss="gen"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Setup</h2><button class="warn" data-a="resetall" title="Delete the current game and all saved selections">Reset everything</button></div><p class="mut">Determine the game mode, mission pack, killzone and teams. The tracker then guides you through every step.</p><div class="box tt-ex"><div class="row" style="justify-content:space-between"><span class="sm"><b>New to Kill Team?</b> The tutorial explains setup and sequence from start to finish, the example game shows a full match.</span><span class="row"><button data-a="tut-open" data-v="0">Start tutorial</button><button data-ex="open">▶ Example game</button></span></div></div>
+    `<div class="sec" data-ss="gen"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Setup</h2><button class="warn" data-a="resetall" title="Delete the current game and all saved selections">Reset everything</button></div><p class="mut">Determine the game mode, mission pack, map layout and teams. The tracker then guides you through every step.</p><div class="box tt-ex"><div class="row" style="justify-content:space-between"><span class="sm"><b>New to Kill Team?</b> The tutorial explains setup and sequence from start to finish, the example game shows a full match.</span><span class="row"><button data-a="tut-open" data-v="0">Start tutorial</button><button data-ex="open">▶ Example game</button></span></div></div>
  <div class="fg"><label class="f">Game mode<select data-f="mode">${modeOpts(C.mode)}</select></label>
  ${
    ML(C.mode) === 'pvp'
@@ -121,9 +129,7 @@ function renderSetup() {
  <label class="f">Crit Op<span class="selib"><select data-f="crit"><option value="">Decide later</option>${P.crit.map(c => `<option ${C.crit === c[0] ? 'selected' : ''}>${esc(c[0])}</option>`).join('')}</select>${C.crit ? ib(opKey(C.crit), C.crit + ' reveal') : ib('g|crit', 'Explain Crit Op')}</span></label>`
      : ''
  }
- <label class="f">Killzone<select data-f="kz">${Object.entries(KZ)
-   .map(([k, z]) => `<option value="${k}" ${C.kz === k ? 'selected' : ''}>${z.n}${KZ3D.includes(k) ? ' (3D)' : ''}</option>`)
-   .join('')}</select></label>${layoutSel()}</div>${layoutNote()}
+ ${kzSel()}${layoutSel()}</div>${layoutNote()}
  ${ML(C.mode) === 'pvp' && C.crit ? `<p class="hint"><b>${esc(C.crit)}</b>${ib(opKey(C.crit), C.crit + ' reveal')} ${esc((P.crit.find(c => c[0] === C.crit) || ['', ''])[1])}</p>` : ''}${P.scout && ML(C.mode) === 'pvp' ? '<p class="hint">Approved Ops 2024 still uses the Scouting step and no initiative cards.</p>' : ''}
  ${frSetup()}<p class="sm">${lnk(P.url, P.n + ' on Wahapedia')} · ${lnk(KZ[C.kz].url, 'Killzone ' + KZ[C.kz].n)}</p></div>
  <div class="sec" data-ss="p0"><h2 style="color:var(--p0)">${pve() ? 'Your kill team' : 'Player 1'}</h2>${playerBox(0)}</div>
