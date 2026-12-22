@@ -247,6 +247,26 @@ function LIB() {
     });
     return { n: S.cfg.p[i].roster.map(r => r.tpl), hint: $$('#setup .hint').filter(e => e.offsetParent && e.style.color).map(e => e.textContent.trim()).join(' ') };
   };
+  /* scoring: n VP from the Crit Op (c) or Tac Op (t) in this Turning Point; the initiative cards of both players; the result */
+  T.score = (s, k, n) => {
+    const b = d => $$(`#step [data-a=vp][data-s="${s}"][data-k=${k}][data-d="${d}"]`).filter(vis).pop();
+    for (let i = 0; i < 12 && b(1); i++) {
+      const v = G().vp[k][s][G().tp - 1];
+      if (v === n) return true;
+      b(v < n ? 1 : -1).click();
+    }
+    return false;
+  };
+  /* n more operatives of a side are incapacitated */
+  T.kill = (s, n) => {
+    G().ops[s].filter(o => !o.inc).slice(0, n).forEach(o => {
+      o.w = 0;
+      o.inc = true;
+    });
+    render();
+  };
+  T.cards = () => G().cards.map(c => Object.keys(c).filter(k => !c[k]).sort());
+  T.result = () => ({ vp: [0, 1].map(s => total(s)), text: document.getElementById('step').textContent.replace(/\s+/g, ' ') });
   /* the pieces of equipment of a side: how often each can still be used */
   T.eq = s => Object.assign({}, G().eq[s]);
   /* what the scouting option Equip offers */
@@ -258,7 +278,7 @@ function LIB() {
   };
   const G = () => S.g;
   const vis = e => !!(e && !e.disabled && e.offsetParent);
-  /* one step forward with the controls of the step; opt.ploys = [[names], [names]] to use in the Gambit step */
+  /* one step forward with the controls of the step; opt.ploys = [[names], [names]] to use in the Gambit step, opt.prim = the Primary Ops (c, t, k) */
   function forward(opt) {
     const st = document.getElementById('step'),
       inf = document.getElementById('info');
@@ -293,6 +313,10 @@ function LIB() {
         if (!vis($$('#step [data-a=prim]')[0])) throw Error('ploy cannot be used: ' + n + ' ' + (e ? e.title : '(no button)'));
       }
     }
+    if (opt.prim && G().step === 'gambit') {
+      const e = $$('#step [data-a=prim]').find(e => vis(e) && !G().prim[+e.dataset.s] && e.dataset.k === opt.prim[+e.dataset.s]);
+      if (e) return void e.click();
+    }
     const next = $$('[data-a=next]', st).find(vis);
     if (next) return void next.click();
     const by = [
@@ -319,6 +343,7 @@ function LIB() {
     T.go(to || 'fire', 1, opt);
     return T.state();
   };
+  /* opt.skip = nobody activates in the Firefight phases on the way */
   T.go = (step, tp, opt) => {
     opt = Object.assign({}, opt);
     if (opt.ploys) opt.ploys = opt.ploys.map(l => (l || []).slice());
@@ -327,7 +352,10 @@ function LIB() {
       if (G().over || ++n > 900) throw Error(`cannot reach ${step} of TP ${tp}: at ${G().step} TP ${G().tp}, ${canAdvance()}`);
       if (G().step === 'fire') {
         if (G().act) press('#step [data-a=endact]');
-        else {
+        else if (opt.skip && G().ops.some(l => l.some(o => o.st === 'R' || !o.ca))) {
+          G().ops.forEach(l => l.forEach(o => Object.assign(o, { st: 'X', ca: true })));
+          render();
+        } else {
           const e = $$('#step [data-a=act]').find(vis) || $$('#step [data-a=passca]').find(vis) || $$('#step [data-a=next]').find(vis);
           if (e) e.click();
           else forward(opt);
@@ -469,7 +497,7 @@ function LIB() {
   /* the action buttons: {key: [label, AP, reason why not]} */
   T.actions = () => Object.fromEntries($$('#step .acts [data-a=do]').map(b => [b.dataset.k, [b.childNodes[0].textContent.trim(), +b.dataset.c, b.disabled ? b.title || 'not possible' : '']])
     .concat($$('#step .acts [data-a=undoact]').map(b => [b.dataset.k, [b.childNodes[0].textContent.trim(), 0, 'performed']]))
-    .concat($$('#step [data-a="f:ua"]').map(b => ['unique:' + b.childNodes[0].textContent.trim(), [b.childNodes[0].textContent.trim(), 1, b.disabled ? b.title || 'not possible' : '']])));
+    .concat($$('#step [data-a="f:ua"]').map(b => ['unique:' + b.childNodes[0].textContent.trim(), [b.childNodes[0].textContent.trim(), +(/(\d) ?AP/.exec(b.textContent) || [0, 0])[1], b.disabled ? b.title || 'not possible' : '']])));
   T.act = k => {
     const u = /^unique:(.*)$/.exec(k);
     if (u) press($$('#step [data-a="f:ua"]').find(b => b.childNodes[0].textContent.trim() === u[1]) || 'unique action ' + u[1]);

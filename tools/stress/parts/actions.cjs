@@ -19,7 +19,7 @@ function may(x, k, cost) {
     twice = astartes && !x.counter && ((k === 'sht' && n('fgt') < 2) || (k === 'fgt' && n('sht') < 2)),
     c = k === 'fb' && x.team === AoD && x.tactics.includes('Mobile') ? cost.fb - 1 : k === 'fgt' && x.op.k === 'pers' && n('fgt') === 1 ? 0 : cost[k];
   if (x.counter) {
-    if (x.done.length) return 'one action per counteraction';
+    if (x.n) return 'one action per counteraction';
     if (c > 1) return 'costs more than 1AP';
   } else {
     if (n(k) >= (twice || (k === 'fgt' && x.op.k === 'pers') ? 2 : 1)) return 'action restrictions';
@@ -32,6 +32,19 @@ function may(x, k, cost) {
   if (k === 'pick' && x.carry) return 'already carries a marker';
   if (k === 'place' && !x.carry) return 'carries no marker';
   if (k === 'sht' && !weapons(x).length) return 'no weapon can be used';
+  return '';
+}
+/* the same for a unique action u: [name, AP] */
+const AS = { Flail: ['fgt'], 'Dash and Spray': ['dash', 'sht'] }; // counts as / contains these actions
+function mayUnique(x, u, cost) {
+  if (x.used.includes(u[0])) return 'action restrictions';
+  if (!x.counter && x.spent + u[1] > x.apl) return 'not enough AP';
+  if (x.counter && x.n) return 'one action per counteraction';
+  if (AS[u[0]] && x.order === 'Conceal') return 'Conceal order';
+  for (const k of AS[u[0]] || []) {
+    const why = may(Object.assign({}, x, { spent: 0 }), k, cost);
+    if (why) return `${NAME[k]}: ${why}`;
+  }
   return '';
 }
 /* ranged weapons that can be selected now */
@@ -63,8 +76,9 @@ const sequences = {
         const target = (await app.run('state')).ops[1][0].id;
         for (const [i, k] of ros.entries()) {
           if (ros.indexOf(k) !== i) continue;
-          const op = team.ops.find(o => o.k === k);
-          for (let n = 0; n < (t.quick ? 1 : t.long ? 10 : 3); n++) await walk(t, app, { team: team.key, op, tactics, id: 'p0' + i, target, cost, counter: n % 3 === 2 });
+          const op = team.ops.find(o => o.k === k),
+            card = ((t.official.teams[team.key] || {}).ops || []).find(o => (D.card(team, o.n) || {}).k === k);
+          for (let n = 0; n < (t.quick ? 1 : t.long ? 10 : 3); n++) await walk(t, app, { team: team.key, op, unique: card ? card.act : [], tactics, id: 'p0' + i, target, cost, counter: n % 3 === 2 });
         }
       }
     }
@@ -73,7 +87,7 @@ const sequences = {
 async function walk(t, app, w) {
   const order = t.pick(['Engage', 'Engage', 'Conceal']),
     astartes = /^(angel-of-death|plague-marines)$/.test(w.team),
-    x = { team: w.team, op: w.op, tactics: w.tactics, order, done: [], spent: 0, carry: false, counter: w.counter, shots: [] };
+    x = { team: w.team, op: w.op, tactics: w.tactics, order, done: [], used: [], said: [], n: 0, spent: 0, carry: false, counter: w.counter };
   t.seen(w.team + w.op.k);
   await app.run('put', w.id, { fresh: 1, order });
   if (w.counter) {
@@ -86,8 +100,19 @@ async function walk(t, app, w) {
     const st = await app.run('op', w.id),
       got = await app.run('actions');
     x.apl = st.aplNow;
-    const said = `${w.op.n} (${w.team}${w.team === AoD ? ', ' + w.tactics.join(' + ') : ''}), ${order} order${w.counter ? ', counteracting' : ''}, ${x.done.length ? 'after ' + x.done.map(k => NAME[k]).join(', ') : 'before the first action'}`,
+    const said = `${w.op.n} (${w.team}${w.team === AoD ? ', ' + w.tactics.join(' + ') : ''}), ${order} order${w.counter ? ', counteracting' : ''}, ${x.n ? 'after ' + x.said.join(', ') : 'before the first action'}`,
       open = [];
+    for (const u of w.unique) {
+      const key = Object.keys(got).find(k => /^unique:/.test(k) && D.norm(k.slice(7)) === D.norm(u[0])),
+        ap = parseInt(u[1], 10),
+        why = mayUnique(x, [u[0], ap], w.cost);
+      if (!t.check(key, 'actions.missing.unique', () => `${said}: no button for ${u[0]}`)) continue;
+      const [, c, off] = got[key];
+      t.check(c === ap, 'actions.cost.unique', () => `${said}: ${u[0]} costs ${c}AP instead of ${ap}AP`);
+      if (!why && off) t.find('actions.blocked.' + u[0], `${said}: ${u[0]} is not possible (${off}), but the rules allow it`);
+      else if (why && !off) t.find('actions.allowed.' + u[0], `${said}: ${u[0]} is offered, but the rules forbid it (${why})`);
+      else if (!why) open.push(key);
+    }
     Object.keys(NAME).forEach(k => {
       if (!got[k]) return void t.check(false, 'actions.missing.' + k, said + ': no button for ' + NAME[k]);
       const why = may(x, k, w.cost),
@@ -106,8 +131,19 @@ async function walk(t, app, w) {
     const k = t.pick(open),
       c = got[k][1];
     await app.run('act', k);
-    x.done.push(k);
+    x.n++;
     x.spent += c;
+    x.said.push(NAME[k] || k.slice(7));
+    if (!NAME[k]) {
+      const u = w.unique.find(y => D.norm(y[0]) === D.norm(k.slice(7)))[0],
+        l = await app.run('targets');
+      if (l.length) await app.run('target', l[0]);
+      x.used.push(u);
+      x.done.push(...(AS[u] || []));
+      if (u === 'Trained Assassin') x.order = x.order === 'Engage' ? 'Conceal' : 'Engage';
+      continue;
+    }
+    x.done.push(k);
     if (k === 'pick') x.carry = true;
     if (k === 'place') x.carry = false;
     if (k === 'sht') {
@@ -130,7 +166,6 @@ async function walk(t, app, w) {
         await app.run('clear');
         const h = /Heavy(?: \((Dash|Reposition) only\))?/.exec(row[6]);
         if (h && !w.counter) x.heavy = h[1] === 'Dash' ? 'dash' : h[1] ? 'rep' : 'none';
-        x.shots.push(n);
       }
     }
   }
@@ -242,9 +277,25 @@ const RULES = [
     await s.run('act', 'dash');
     s.ok((await s.run('actions')).fgt[2], 'a third action is possible');
   }],
-  ['counter.once', 'Counteract: once per Turning Point per operative, again in the next one', async s => {
+  ['wrath.heavy', 'Heavy weapons also limit the moves in a counteraction with two actions (Wrath of Vengeance)', async s => {
+    for (const [op, w, bad] of [['hig', 'Heavy bolter (focused)', 'dash'], ['es', 'Bolt sniper rifle (executioner)', 'rep']]) {
+      await s.meet([AoD, op], [PM, 'icon']);
+      await s.run('put', s.a, { order: 'Engage' });
+      await s.run('counter', s.a);
+      s.is(await s.run('ploy', 0, 'Wrath of Vengeance'), '', 'ploy');
+      await shot(s, w, 0);
+      s.is(s.stop, '', w);
+      s.ok((await s.run('actions'))[bad][2], `${w}: ${NAME[bad]} is possible after the shot`);
+    }
+  }],
+  ['adjust', 'Adjust Doctrine only if Combat Doctrine was used in this Turning Point', async s => {
+    await s.meet([AoD, 'iw'], [PM, 'icon'], { active: 0 });
+    s.ok(await s.run('ploy', 0, 'Adjust Doctrine'), 'possible without Combat Doctrine');
+  }],
+  ['counter.once', 'Counteract: at most 2" of movement, once per Turning Point per operative, again in the next one', async s => {
     await s.meet([AoD, 'iw'], [PM, 'icon']);
     s.ok(await s.run('counter', s.a), 'not possible');
+    s.ok(/2"/.test(await s.run('text', '#step')), 'the limit of 2" is not mentioned');
     await s.run('end');
     s.is(await s.run('counter', s.a), null, 'a second time');
     await s.nextTP();
@@ -288,7 +339,7 @@ const RULES = [
       await s.meet([AoD, op], [PM, 'icon'], { active: 0 });
       await shot(s, w, 0);
       const a = (await s.run('actions')).sht;
-      s.ok(a[1] === 2 || (await s.run('says', '1 additional AP|\\+1 ?AP|2AP')), `${w}: the second Shoot action costs ${a[1]}AP and nothing points to the additional AP`);
+      s.ok(a[1] === 2 || /additional AP|\+1 ?AP/.test((await s.run('text', '#step')) + (await s.run('text', '#p-dice'))), `${w}: the second Shoot action costs ${a[1]}AP and nothing points to the additional AP`);
     }
   }],
   ['astartes.psychic', 'Plague Marines: the same PSYCHIC ranged weapon only once per activation', async s => {
