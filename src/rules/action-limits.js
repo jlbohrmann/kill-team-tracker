@@ -9,7 +9,9 @@ const EXCL = {
 };
 const ACTN = { rep: 'Reposition', dash: 'Dash', fb: 'Fall Back', chg: 'Charge', sht: 'Shoot', fgt: 'Fight', pick: 'Pick Up Marker' };
 /* Dash and Spray contains a free Dash and a free Shoot */
-const didAct = (a, k) => a.acts.some(x => x[0] === k || (x[0] === 'ua:das' && (k === 'dash' || k === 'sht')));
+/* Door Fight is treated as a Fight action */
+const sameAct = (x, k) => x === k || (/^(fgt|door)$/.test(x) && /^(fgt|door)$/.test(k));
+const didAct = (a, k) => a.acts.some(x => sameAct(x[0], k) || (x[0] === 'ua:das' && (k === 'dash' || k === 'sht')));
 const heavyOf = str => {
   const m = /Heavy(?: \((Dash|Reposition) only\))?(?=,|$)/.exec(str || '');
   return m ? (m[1] === 'Dash' ? 'dash' : m[1] ? 'rep' : 'none') : '';

@@ -10,15 +10,15 @@ KZ.volkus = {
   rules: [
     [
       'Condensed Stronghold',
-      'Blast, Torrent and x" Devastating weapons gain Lethal 5+ against targets wholly within a stronghold (floor or fire step).',
+      'Whenever an operative is shooting with a weapon that has Blast, Torrent or Devastating with a distance (x" Devastating), that weapon also has Lethal 5+ if the target is wholly within a stronghold and on the killzone floor or a fire step.',
     ],
     [
       'Garrisoned Stronghold',
-      'An operative wholly within a stronghold resolves first when retaliating against an enemy operative outside.',
+      'When an operative wholly within a stronghold is retaliating against an operative that isn\'t, the defender resolves first.',
     ],
     [
       'Door Fight (1AP)',
-      'Fight against an enemy operative within 2" on the other side of a door the operative is touching. Not while within control range of an enemy operative.',
+      'Fight against an enemy operative on the killzone floor, within 2" of and on the other side of a door the active operative is touching. For that action, both count as within each other\'s control range. Treated as a Fight action. Not while within control range of an enemy operative.',
     ],
     ['Errata Nov. 2026', 'The broken vent and all gaps in the floors of the upper stronghold levels are Blocking terrain.'],
   ],

@@ -239,10 +239,8 @@ function fireHtml() {
     o = G.ops[a.s].find(x => x.id == a.id),
     npo = !!o.beh,
     ap = actAP(),
-    apl = a.ca ? caAP(a) : npo ? o.apl : frApl(a, o);
-  const inj = o.w < o.mw / 2;
-  h += `<div class="box" style="border-color:${col(a.s)}"><div class="row" style="justify-content:space-between"><h3 style="color:${col(a.s)}">${a.ca ? 'Counteraction' : 'Activation'}</h3>${cancelBtn(a)}</div>${ffCard(a.s, o, '')}`;
-  if (inj) h += `<p class="hint"><span class="wtag">Injured</span> −2" Move, weapons' Hit stat worsened by 1.</p>`;
+    apl = a.ca ? caAP(a) : frApl(a, o);
+  h += `<div class="box" style="border-color:${col(a.s)}"><div class="row" style="justify-content:space-between"><h3 style="color:${col(a.s)}">${a.ca ? 'Counteraction' : 'Activation'}</h3>${cancelBtn(a)}</div>${ffCard(a.s, o, '')}${fxBox(a.s, o)}`;
   if (!a.ca && frOn() && o.tok && o.tok.poison)
     h += `<p class="hint"><span class="wtag">Poison</span> 1 damage on activation was deducted automatically.</p>`;
   if (!a.ca && frOn() && o.tok && o.tok.blaze)

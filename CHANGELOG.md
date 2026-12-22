@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v23 (2026-12-22)
+- Artifact version: `1797961515-9623`
+- Artifact SHA-256: `88ca6ddf16ee48fc…`
+- Rule texts closer to the official wording; active effects of an operative with colours by kind of source; APL, injury and Door Fight rule fixes
+
 ## v22 (2026-12-22)
 - Artifact version: `1797960869-3f8e`
 - Artifact SHA-256: `e9597e4b8a4dfaf0…`

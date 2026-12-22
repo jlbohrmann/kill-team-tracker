@@ -3,7 +3,7 @@
 const WR = [
   ['acc', 'Accurate', [1, 2], 'sf', 'Retain up to x attack dice as normal successes without rolling.'],
   ['bal', 'Balanced', 0, 'sf', 'Re-roll one attack dice.'],
-  ['cea', 'Ceaseless', 0, 'sf', 'Re-roll all attack dice with one chosen result.'],
+  ['cea', 'Ceaseless', 0, 'sf', 'Re-roll any of your attack dice results of one result, e.g. all 2s.'],
   ['rel', 'Relentless', 0, 'sf', 'Re-roll any attack dice.'],
   ['leth', 'Lethal', [5, 4, 3], 'sf', 'Successes of x+ are critical.'],
   [
@@ -14,15 +14,15 @@ const WR = [
     'Each retained critical success immediately inflicts x damage. The critical success remains and is resolved as normal later.',
   ],
   ['prc', 'Piercing', [1, 2], 's', 'The defender collects x fewer defence dice.'],
-  ['prcc', 'Piercing Crits', [1, 2], 's', 'Like Piercing x, but only if you retain at least one critical success.'],
-  ['pun', 'Punishing', 0, 'sf', 'With at least one critical success: retain one fail as a normal success.'],
-  ['ren', 'Rending', 0, 'sf', 'With at least one critical success: upgrade one normal success to a critical success.'],
+  ['prcc', 'Piercing Crits', [1, 2], 's', 'The defender collects x fewer defence dice if you retain any critical successes.'],
+  ['pun', 'Punishing', 0, 'sf', 'If you retain any critical successes, retain one of your fails as a normal success.'],
+  ['ren', 'Rending', 0, 'sf', 'If you retain any critical successes, retain one of your normal successes as a critical success.'],
   [
     'sev',
     'Severe',
     0,
     'sf',
-    "Without a critical success: upgrade one normal success to a critical success. Punishing and Rending then don't apply.",
+    "If you don't retain any critical successes, change one of your normal successes to a critical success. Devastating and Piercing Crits then still take effect, Punishing and Rending don't.",
   ],
   ['sat', 'Saturate', 0, 's', 'The defender cannot retain cover saves.'],
   ['seek', 'Seek', 0, 's', 'Operatives cannot use terrain for cover when the target is selected. The cover save is kept.'],
@@ -33,18 +33,18 @@ const WR = [
     'Shock',
     0,
     'f',
-    "With the first critical strike, discard one of the enemy's unresolved normal successes (otherwise a critical one).",
+    "The first time you strike with a critical success, also discard one of the opponent's unresolved normal successes (a critical one if there are none).",
   ],
-  ['stun', 'Stun', 0, 'sf', "With at least one critical success: the target's APL −1 until the end of its next activation."],
+  ['stun', 'Stun', 0, 'sf', "If you retain any critical successes, the target has APL −1 until the end of its next activation."],
   ['hot', 'Hot', 0, 's', 'After using it, roll a D6: if lower than the Hit stat, the shooter suffers 2× the result as damage.'],
   [
     'blast',
     'Blast',
     ['1"', '2"', '3"'],
     's',
-    "Then shoot each other visible target within range separately. They inherit the primary target's cover and obscured status.",
+    "Then shoot each other operative (friendly ones too) visible to and within x of the primary target, one after the other. They are in cover and obscured if the primary target was.",
   ],
-  ['tor', 'Torrent', ['1"', '2"', '3"'], 's', 'Select other valid targets within range and shoot each separately.'],
+  ['tor', 'Torrent', ['1"', '2"', '3"'], 's', 'Also select any number of other valid targets within x of the primary target, not within control range of friendly operatives. Shoot each separately.'],
   ['heavy', 'Heavy', 0, 's', 'Cannot be used during an activation in which the operative has moved (and vice versa).'],
   ['sil', 'Silent', 0, 's', 'Can shoot even with a Conceal order.'],
   ['lim', 'Limited', [1, 2], 'sf', 'No longer available after x uses per battle.'],
@@ -372,7 +372,7 @@ function dieHtml(x, k, grp, i) {
 }
 function effList(L) {
   return L.length
-    ? `<ul class="eff">${L.map(([a, b]) => `<li><b>${esc(a)}</b> ${esc(b)}</li>`).join('')}</ul>`
+    ? `<ul class="eff">${L.map(([a, b]) => `<li>${srcB(srcOf(a))}<span><b>${esc(a)}</b> ${esc(b)}</span></li>`).join('')}</ul>`
     : '<p class="hint">No modifiers.</p>';
 }
 function renderDice() {
@@ -682,6 +682,7 @@ function onDiceClick(a, t) {
       const att = G_op('a');
       o._pois = !!(o.tok && o.tok.poison);
       if (X.ih) o.ihU = 1;
+      if (A.crit && rl(d.aw, 'stun')) apeAdd(o, 'stun');
       const w0 = o.w;
       o.w = abMir(o, o.w - X.dmg);
       o.tok = o.tok || {};
@@ -826,6 +827,7 @@ function onDiceClick(a, t) {
         o.tok = o.tok || {};
         o._pois = !!o.tok.poison;
         const xs = (s ? d.aw : d.dw).x || [];
+        if (rl(s ? d.aw : d.dw, 'stun') && evalAtk(1 - s, s ? R.a : R.b).crit) apeAdd(o, 'stun');
         const st = 1 - s;
         if (frOn() && F.hit && F.hit[st] && xs.includes('Poison') && !o.tok.poison && !isT(s ? d.ds : d.as, 'plague-marines')) {
           o.tok.poison = 1;

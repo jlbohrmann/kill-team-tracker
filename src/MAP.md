@@ -13,35 +13,36 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | data/packs.js | 356 | Approved Ops packs (Crit/Tac/Kill Ops), Core Book missions, NPO cards, universal equipment, basic actions |
 | data/terrain-traits.js | 24 | KZ registry (filled by src/killzones/*) and terrain traits |
 | core/state.js | 80 | State S, save/load, undo history, helpers |
-| core/history.js | 139 | Undo (every step of the game) and redo (last 15 steps) |
-| core/engine.js | 318 | Game sequence: steps, activations, scoring helpers |
+| core/history.js | 140 | Undo (every step of the game) and redo (last 15 steps) |
+| core/engine.js | 319 | Game sequence: steps, activations, scoring helpers |
 | core/rolls.js | 182 | Roll-offs, D3 rolls and quick rolls: roll in the app or enter the result of real dice |
 | ui/score.js | 67 | Header and score cards |
 | ui/steps.js | 628 | What each step of the game shows (strategy, firefight, scoring steps) |
 | ui/gambit.js | 204 | Gambit step: whose turn it is, use a gambit or pass, until both pass in succession |
 | ui/datacards.js | 84 | Order symbols and the large operative cards of the Firefight phase (health bar, wounds, Activate) |
-| rules/action-limits.js | 111 | Which actions, orders and weapons are possible right now, with the reason if not |
+| rules/action-limits.js | 113 | Which actions, orders and weapons are possible right now, with the reason if not |
 | rules/rule-info.js | 501 | Texts of the info pop-ups (own summaries) |
-| rules/faction-rules.js | 371 | Chapter Tactics and other faction rules that change the game |
-| rules/operative-abilities.js | 645 | Abilities of single operatives |
-| rules/equipment-info.js | 299 | Long equipment explanations |
+| rules/faction-rules.js | 369 | Chapter Tactics and other faction rules that change the game |
+| rules/operative-abilities.js | 663 | Abilities of single operatives |
+| rules/equipment-info.js | 300 | Long equipment explanations |
+| rules/effects.js | 179 | Active effects of an operative, colour-coded by the kind of rule they come from; totals of APL and Move |
 | rules/keywords.js | 687 | Tappable keywords and their explanations |
 | nemesis/data.js | 1380 | Nemesis Dossier data: weapons, traits, NPO datacards, activation cards, missions NMIS |
 | core/extensions.js | 86 | Reads window.KTX (EXTENDING.md) and repairs old saves (ktMigrate) |
 | nemesis/operatives.js | 204 | Nemesis and NPO operatives, budgets, roles |
 | nemesis/mission.js | 419 | Mission rules that act on the game: map sides, team size limit, reserve, mission actions, dice |
 | nemesis/flow.js | 527 | Nemesis game start, sequence, activation cards, reinforcements |
-| nemesis/firefight.js | 213 | Nemesis firefight steps and mission box |
+| nemesis/firefight.js | 208 | Nemesis firefight steps and mission box |
 | nemesis/steps.js | 407 | Nemesis step texts and results |
 | nemesis/ui.js | 154 | Nemesis operative card, ploys/rules tab, info pop-ups |
 | nemesis/setup.js | 192 | Nemesis setup screen |
 | nemesis/events.js | 533 | Clicks and inputs of the Nemesis modes |
 | tutorial/chapters.js | 861 | Tutorial chapters (TUT) including co-op and Nemesis |
-| tutorial/pack-chapters.js | 323 | Tutorial chapters that depend on the mission pack, sequence chart |
+| tutorial/pack-chapters.js | 321 | Tutorial chapters that depend on the mission pack, sequence chart |
 | ui/side-panels.js | 186 | Operatives, scoring, ploys and rules tabs; objective marker states |
 | ui/setup.js | 207 | Setup screen and master render |
-| core/events.js | 652 | Click and input handling |
-| dice/roller.js | 936 | Dice roller: attack, defence, damage |
+| core/events.js | 653 | Click and input handling |
+| dice/roller.js | 938 | Dice roller: attack, defence, damage |
 | dice/reroll.js | 167 | Re-rolls only through a rule that allows them: finds the available rules and the pop-up to choose one |
 | dice/team-helpers.js | 231 | Team data in setup and dice roller |
 | map/layouts.js | 233 | Layout registry: official maps, custom layouts, saving |

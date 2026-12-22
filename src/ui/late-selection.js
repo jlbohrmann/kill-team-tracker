@@ -187,7 +187,7 @@ function ssScoreApply() {
         names
           .map(n =>
             plx(s, n)
-              ? `<button type="button" class="tk on" data-a="info" data-k="p|${s}|${esc(n)}">${esc(n)}</button>`
+              ? `<button type="button" class="tk on" data-a="info" data-k="p|${s}|${esc(n)}">${srcB((p.ploys.find(x => x.n === n) || {}).t === 'F' ? 'F' : 'S')} ${esc(n)}</button>`
               : `<span class="chip">${esc(n)}</span>`,
           )
           .join('');

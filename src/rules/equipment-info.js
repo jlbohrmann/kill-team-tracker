@@ -195,6 +195,7 @@ function feInfo(team, n) {
 }
 
 function infoContent(k) {
+  if (k === 'src' || /^fx\|/.test(k)) return fxInfo(k);
   {
     const x0 = ssInfo(k);
     if (x0) return x0;

@@ -7,10 +7,12 @@ const ordSym = v =>
     : `<svg class="osym oC" viewBox="0 0 24 24" role="img" aria-label="Conceal"><title>Conceal</title><path d="M12 2l8.5 3v6.5c0 5-3.5 8.5-8.5 10.5-5-2-8.5-5.5-8.5-10.5V5z"/><path d="M7.5 12h9"/></svg>`;
 const isInj = o => !o.inc && o.w < o.mw / 2;
 /* an injured operative moves 2" less unless a rule ignores that */
-const moveIgnored = (s, o) =>
-  !!(o.nem && ((o.nem.tr || []).includes('tenacious') || o.nem.alg === 'TYRANID')) || noFear(s);
+const moveIgnored = (s, o) => !!(o.nem && ((o.nem.tr || []).includes('tenacious') || o.nem.alg === 'TYRANID')) || !!injIgn(s);
 const noFear = s =>
   isT(s, 'angel-of-death') && S.cfg.p[s].ploys.some(x => x.n === 'And They Shall Know No Fear' && g().used[s][x.id]);
+/* rule of this team that ignores the changes from being injured, '' if none */
+const injIgn = s =>
+  noFear(s) ? 'And They Shall Know No Fear' : isT(s, 'plague-marines') && S.cfg.p[s].equip['f:Plague Bells'] ? 'Plague Bells' : '';
 const hpBar = o =>
   `<div class="hp${isInj(o) ? ' inj' : ''}" role="img" aria-label="${o.w} of ${o.mw} wounds"><i style="width:${Math.max(0, (o.w / o.mw) * 100)}%"></i><b>${o.w}/${o.mw}</b></div>`;
 /* operatives already shown as a card in this step; the overview below leaves them out */
@@ -24,18 +26,16 @@ function ffCard(s, o, btn, note) {
     inj = isInj(o),
     d = `data-s="${s}" data-id="${o.id}"`;
   if (btn != null) FC_SHOWN.add(o.id);
-  const mv = t && t.mv ? (inj && !moveIgnored(s, o) ? `<b class="bad">${Math.max(0, t.mv - 2)}"</b>` : t.mv + '"') : '';
+  const mv = t && t.mv ? (inj && !moveIgnored(s, o) ? `<b class="bad">${moveNow(s, o, t.mv)}"</b>` : t.mv + '"') : '';
   const st = [
-    o.nem ? 'Control ' + o.nem.ctl : 'APL ' + (o.beh || o.dc ? o.apl : frApl({ s, acts: [] }, o)),
+    o.nem ? 'Control ' + o.nem.ctl : 'APL ' + frApl(g().act && g().act.id == o.id ? g().act : { s, acts: [] }, o),
     mv ? 'Move ' + mv : '',
     t && t.sv ? 'Save ' + t.sv + '+' : '',
     o.beh ? esc(behOf(o.beh).n) : '',
   ].filter(Boolean);
-  const tk = ['poison', 'blaze', 'bleed'].filter(k => o.tok && o.tok[k]).map(k => `<span class="wtag">${TOKN[k]}</span>`);
+  const tk = [fxChips(s, o)];
   if (o.gore != null && frOn()) tk.push(`<span class="chip">Gore Tank ${['empty', 'half', 'full'][o.gore]}</span>`);
-  if (nAmb(s, o)) tk.push('<span class="chip" title="Set up this Turning Point">Ambush Advantage: Accurate 1</span>');
-  if (inj) tk.unshift('<span class="wtag">injured</span>');
-  return `<div class="fc ${o.inc ? 'dead' : o.st === 'X' ? 'x' : ''}" style="--c:${col(s)}"><div class="fch">${o.inc ? '' : ordSym(o.order)}<b>${esc(o.name)}</b><span class="sm mut">${opState(o)}</span></div>${hpBar(o)}<div class="fcs sm">${st.map(x => `<span>${x}</span>`).join('')}${tk.join('')}</div>${note ? `<p class="hint">${note}</p>` : ''}<div class="fca"><button data-a="w" ${d} data-d="-1" aria-label="1 damage to ${esc(o.name)}">−1</button><button data-a="w" ${d} data-d="1" aria-label="${esc(o.name)} regains 1 wound">+1</button>${t ? `<button data-a="info" data-k="xdc|${s}|${esc(o.id)}">📇 Datacard</button>` : ''}${btn || ''}</div></div>`;
+  return `<div class="fc ${o.inc ? 'dead' : o.st === 'X' ? 'x' : ''}" style="--c:${col(s)}"><div class="fch">${o.inc ? '' : ordSym(o.order)}<b>${esc(o.name)}</b><span class="sm mut">${opState(o)}</span></div>${hpBar(o)}<div class="fcs sm">${st.map(x => `<span>${x}</span>`).join('')}${tk.join('')}</div>${note ? `<p class="hint">${note}</p>` : ''}<div class="fca"><button data-a="w" ${d} data-d="-1" aria-label="1 damage to ${esc(o.name)}">−1</button><button data-a="w" ${d} data-d="1" aria-label="${esc(o.name)} regains 1 wound">+1</button>${t ? `<button data-a="info" data-k="xdc|${s}|${esc(o.id)}">📇 Datacard</button>` : ''}${btn === '' || o.inc ? '' : `<button data-a="info" data-k="fx|${s}|${esc(o.id)}">Effects</button>`}${btn || ''}</div></div>`;
 }
 const actBtn = (s, o, a, lab, x) => `<button class="pri" data-a="${a}" data-s="${s}" data-id="${o.id}" ${x || ''}>${lab}</button>`;
 /* all operatives that are not shown above, wounds can be changed here at any time */

@@ -176,22 +176,21 @@ function frResol(s) {
 }
 /* activation */
 function frApl(a, o) {
-  let v = o.apl;
-  if (ctO(a.s, o, 'Resolute')) return v;
-  if (frOn() && o.mania) v++;
-  if (frOn() && a.blzA) v--;
-  if (abOn() && o.incv) v++;
-  return Math.max(0, v);
+  if (ctO(a.s, o, 'Resolute')) return o.apl;
+  /* core rules: never more than 1 above or below the normal APL */
+  const v = sum(aplFx(a, o).map(x => x[2]));
+  return Math.max(0, o.apl + Math.max(-1, Math.min(1, v)));
 }
 function frCost(a, o, k, c) {
-  const nf = a.acts.filter(x => x[0] === 'fgt').length;
+  const nf = a.acts.filter(x => sameAct(x[0], 'fgt')).length;
   if (k === 'fb' && ctO(a.s, o, 'Mobile')) return Math.max(0, c - 1);
   if (k === 'fgt' && nf === 1 && ((frOn() && a.fury) || (abOn() && o.tpl === 'pers'))) return 0;
   return c;
 }
 function frTwice(a, k) {
+  if (k === 'door') k = 'fgt';
   if (!/^(sht|fgt)$/.test(k)) return false;
-  const n = x => a.acts.filter(y => y[0] === x).length;
+  const n = x => a.acts.filter(y => sameAct(y[0], x)).length;
   if (n(k) !== 1) return false;
   const o = g().ops[a.s].find(x => x.id == a.id);
   if (k === 'fgt' && ((frOn() && a.fury) || (abOn() && o && o.tpl === 'pers'))) return true;
@@ -238,7 +237,6 @@ function frActF(a, o) {
         (r ? ' ORATOR: ' + esc(r.name) + '.' : ''),
     );
   }
-  if (o.mania) n.push('<b>Mania:</b> +1 APL.');
   if (n.length) h += `<p class="hint">${n.join(' ')}</p>`;
   if (isT(s, 'goremonger') && o.gore != null) {
     const G = g(),

@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Kill Team">
-<meta name="kt-app-version" content="v22 · 1797960869-3f8e · 2026-12-22">
+<meta name="kt-app-version" content="v23 · 1797961515-9623 · 2026-12-22">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -277,6 +277,16 @@ button.fd-b.fd-hl{border-color:#e3b55b;box-shadow:inset 0 0 0 1px #e3b55b}
 .nadd{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px}.nadd.on{border-color:var(--ok);background:rgba(156,194,91,.1)}
 .nadd .nn b,.nr .nn b{overflow-wrap:anywhere}.nadd .ns{grid-column:1;font-size:14px;color:var(--mut)}.nadd .nc{grid-column:2;grid-row:1/3;display:flex;align-items:center;gap:6px}.nadd .nc>b{min-width:20px;text-align:center}.nadd .nc button{width:44px;padding:0}
 .nr{display:grid;gap:6px;align-content:start;border:1px solid var(--line);border-radius:10px;padding:8px 10px}.nr .nn{display:flex;gap:8px;align-items:center}.nr .nn b{flex:1;min-width:0}.nr .nn button{width:44px;padding:0;flex:none}.nr .ckl{align-items:flex-start}
+
+/* active effects, colour = kind of source (rules/effects.js) */
+.srcb{display:inline-grid;place-items:center;width:18px;height:18px;flex:none;border-radius:4px;background:var(--s);color:#15170f;font:700 12px/1 Barlow,system-ui,sans-serif;font-style:normal;vertical-align:-3px;margin-right:4px}
+.fxc{display:inline-flex;align-items:center;border:1px solid var(--s);border-radius:6px;padding:2px 8px 2px 3px;font-size:13px;line-height:1.3;min-height:0;background:color-mix(in srgb,var(--s) 12%,transparent);color:var(--ink)}.fxc.bad{border-style:dashed}.fxc b{color:var(--s)}
+button.fxc{min-height:36px}.fxr{display:flex;flex-wrap:wrap;gap:6px}
+.fxtot{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:16px;margin:4px 0 8px}.fxt{color:var(--s);font-weight:600}
+.fxu{list-style:none;margin:0;padding:0;display:grid;gap:6px}.fxl{display:flex;gap:4px;align-items:flex-start;border-left:4px solid var(--s);padding:2px 0 2px 8px;font-size:14px}.fxl.bad{border-left-style:dashed}.fxl .srcb{margin-top:2px}.fxm{font-size:12px;color:var(--mut);border:1px dashed var(--mut);border-radius:4px;padding:0 4px}
+.fxa{margin-top:8px}.fxa .mini.on{border-color:var(--ok);color:var(--ok)}
+.srcl dt{margin-top:8px;font-weight:600}.srcl dd{margin:0 0 0 22px}
+.eff{list-style:none;padding-left:0}.eff li{display:flex;gap:2px;margin:2px 0}
 /* only in the standalone app: ⋯ menu, safe areas */
 #top{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
 body{padding-bottom:env(safe-area-inset-bottom)}
@@ -301,8 +311,8 @@ body{padding-bottom:env(safe-area-inset-bottom)}
     <input type="file" id="x-file" accept="application/json,.json" hidden>
     <button data-ex="open" id="x-ex">▶ Example game</button>
     <p id="x-msg">Saves the current game, setup, rosters, ploys and saved weapons as a file.</p>
-    <p class="vv">Version v22</p>
-    <p>Claude 1797960869-3f8e · Build 2026-12-22</p>
+    <p class="vv">Version v23</p>
+    <p>Claude 1797961515-9623 · Build 2026-12-22</p>
     <p id="x-ver"></p>
   </div></details>
 </div></header>
@@ -1194,9 +1204,9 @@ const TD = {
         ab: [
           [
             'Heroic Leader',
-            'Once per Turning Point, one of these: use a Firefight Ploy for 0CP if he is the specified operative (not Command Re-roll); use Combat Doctrine when activating an Angels of Death operative (pay CP as normal, not if already used this TP); or Adjust Doctrine for 0CP. The last two only if he is in the killzone and not within control range of an enemy operative.',
+            'Once per Turning Point, do one of the following. (1) Use a Firefight Ploy for 0CP if this operative is the specified operative (excluding Command Re-roll). (2) Use the Combat Doctrine Strategy Ploy when you activate a friendly Angels of Death operative: pay its CP as normal, and not if you have already used it this Turning Point. (3) Use the Adjust Doctrine Firefight Ploy for 0CP. Options 2 and 3 require this operative to be in the killzone and not within control range of enemy operatives.',
           ],
-          ['Iron Halo', 'Once per battle, ignore the damage from one normal success.'],
+          ['Iron Halo', 'Once per battle, when an attack dice inflicts Normal Dmg on this operative, you can ignore that damage.'],
         ],
       },
       {
@@ -1221,7 +1231,7 @@ const TD = {
         ab: [
           [
             'Doctrine Warfare',
-            'Once per battle each, while he is in the killzone: Combat Doctrine with Assault costs 0CP, and Combat Doctrine with Tactical costs 0CP.',
+            'While this operative is in the killzone, you can do each of these once per battle: use Combat Doctrine and select Assault for 0CP; use Combat Doctrine and select Tactical for 0CP.',
           ],
           ['Chapter Veteran', 'Select one additional Chapter Tactic.'],
         ],
@@ -1248,7 +1258,7 @@ const TD = {
         ab: [
           [
             'Doctrine Warfare',
-            'Once per battle each, while he is in the killzone: Combat Doctrine with Devastator costs 0CP, and Combat Doctrine with Tactical costs 0CP.',
+            'While this operative is in the killzone, you can do each of these once per battle: use Combat Doctrine and select Devastator for 0CP; use Combat Doctrine and select Tactical for 0CP.',
           ],
           ['Chapter Veteran', 'Select one additional Chapter Tactic.'],
         ],
@@ -1261,7 +1271,7 @@ const TD = {
         sv: 3,
         w: 14,
         wp: [HBP, ['Chainsword', 'M', 5, 3, 4, 5, '']],
-        ab: [['Grenadier', "Frag and krak grenades don't count towards their uses, and their Hit stat is improved by 1."]],
+        ab: [['Grenadier', "This operative can use frag and krak grenades, even if you did not select them as equipment. Doing so doesn't count towards their limited uses. When it does, improve the Hit stat of that weapon by 1."]],
       },
       {
         k: 'aiw',
@@ -1326,11 +1336,11 @@ const TD = {
         ab: [
           [
             'Camo Cloak',
-            "When he is shot at, Saturate doesn't apply. He has the Stealthy Chapter Tactic; if you already selected Stealthy, he can use both options (retain two cover saves, one normal and one critical).",
+            "Whenever an operative is shooting this operative, ignore the Saturate weapon rule. This operative has the Stealthy Chapter Tactic. If you also selected Stealthy as a primary or secondary Chapter Tactic, it can use both options of that tactic: with a cover save, it retains two cover saves, one normal success and one critical success.",
           ],
           [
             'Optics (1AP)',
-            'Until the start of his next activation, enemy operatives he shoots at are not obscured. Not while within control range of an enemy operative.',
+            'Until the start of this operative\'s next activation, whenever it is shooting, enemy operatives cannot be obscured. Not while within control range of an enemy operative.',
           ],
         ],
       },
@@ -1338,11 +1348,11 @@ const TD = {
     fac: [
       [
         'Chapter Tactics',
-        'Select a primary and a secondary Tactic, e.g. Aggressive (Rending in melee), Stealthy (extra cover save), Hardy (defence 5+ is a critical success), Sharpshooter (bolt weapons gain Accurate 1 and Severe).',
+        'When selecting your kill team, select a primary and a secondary Chapter Tactic. All friendly Angels of Death operatives have both for the battle. Multiple instances of the same Chapter Tactic are not cumulative.',
       ],
       [
         'Astartes',
-        'Two Shoot or two Fight actions per activation. With two Shoot actions, at least one must use a bolt weapon; shooting a Bolt sniper rifle or Heavy bolter twice costs 1 additional AP for the second shot. Can counteract regardless of order.',
+        'During its activation, each friendly Angels of Death operative can perform either two Shoot actions or two Fight actions. With two Shoot actions, a bolt weapon must be selected for at least one of them. If both use the bolt sniper rifle, or both use the heavy bolter, the second action costs 1 additional AP. Each friendly Angels of Death operative can counteract regardless of its order.',
       ],
     ],
     ploys: [
@@ -1388,7 +1398,7 @@ const TD = {
         ab: [
           [
             "Grandfather's Blessing",
-            'Whenever an enemy operative with one of your Poison tokens within 7" of him loses wounds, he regains the same number (max. 3 per Turning Point, only while he is not incapacitated).',
+            'Whenever an enemy operative that has one of your Poison tokens loses one or more wounds within 7" of this operative, this operative regains up to the same number of lost wounds. No more than 3 per Turning Point, and only if this operative is not incapacitated.',
           ],
         ],
       },
@@ -1400,7 +1410,7 @@ const TD = {
         sv: 3,
         w: 14,
         wp: [['Boltgun', 'R', 4, 3, 3, 4, ''], FI],
-        ab: [['Grenadier', "Blight and krak grenades don't count towards their uses, Hit improved by 1, Blight gains Toxic."]],
+        ab: [['Grenadier', "This operative can use blight and krak grenades, even if you did not select them as equipment. Doing so doesn't count towards their limited uses. When it does, improve the Hit stat of that weapon by 1, and blight grenades have the Toxic weapon rule."]],
       },
       {
         k: 'fight',
@@ -1410,7 +1420,7 @@ const TD = {
         sv: 3,
         w: 14,
         wp: [BP, ['Flail of Corruption', 'M', 5, 3, 4, 5, 'Brutal, Severe, Shock, Poison']],
-        ab: [['Flail (1AP)', 'Damage to all other visible operatives within 2"; enemy operatives can gain Poison.']],
+        ab: [['Flail (1AP)', 'Inflict D3+2 damage on each other operative (friendly ones too) visible to and within 2" of this operative; roll separately for each. If the D3 result is a 3 and it is an enemy operative, it also gains one of your Poison tokens. Counts as a Fight action. Not with a Conceal order.']],
       },
       {
         k: 'hg',
@@ -1431,8 +1441,8 @@ const TD = {
         w: 14,
         wp: [BP, ['Plague knife', 'M', 5, 3, 3, 4, 'Severe, Poison']],
         ab: [
-          ['Icon Bearer', 'Counts as APL +1 when controlling markers.'],
-          ['Icon of Contagion', 'Contagion costs 0CP in enemy territory.'],
+          ['Icon Bearer', 'When determining control of a marker, treat this operative\'s APL stat as 1 higher. This is not a change to its APL stat, so actual changes are added to it.'],
+          ['Icon of Contagion', 'Whenever this operative is within your opponent\'s territory, the Contagion Strategy Ploy costs you 0CP.'],
         ],
       },
       {
@@ -1450,11 +1460,11 @@ const TD = {
         ab: [
           [
             'Poisonous Miasma (1AP)',
-            'PSYCHIC. One enemy operative visible within 7" (or a valid target) gains Poison; if it already has one, it suffers 3 damage instead. Not while within control range of an enemy operative.',
+            'PSYCHIC. Select one enemy operative that is visible to and within 7" of this operative, or that is a valid target for it. It gains one of your Poison tokens; if it already has one, inflict 3 damage on it instead. Not while within control range of an enemy operative.',
           ],
           [
             'Putrescent Vitality (1AP)',
-            'PSYCHIC. One friendly operative visible within 3": roll 2D6; on exactly 7 it regains 7 wounds, otherwise as many as the higher D6. Once per Turning Point, not while within control range of an enemy operative.',
+            'PSYCHIC. Select one friendly operative visible to and within 3" of this operative and roll 2D6. If the total is 7, it regains 7 lost wounds; otherwise it regains lost wounds equal to the highest D6. Once per Turning Point, not while within control range of an enemy operative.',
           ],
         ],
       },
@@ -1470,17 +1480,17 @@ const TD = {
           ['Boltgun', 'R', 4, 3, 3, 4, 'Toxic'],
           ['Plague knife', 'M', 4, 3, 3, 4, 'Severe, Poison'],
         ],
-        ab: [['Repulsive Fortitude', 'When being shot at, defence dice results of 5+ are critical successes.']],
+        ab: [['Repulsive Fortitude', 'Whenever an operative is shooting this operative, defence dice results of 5+ are critical successes.']],
       },
     ],
     fac: [
       [
         'Astartes',
-        'Two Shoot or two Fight actions per activation. With two Shoot actions, at least one must use a Bolt pistol, Boltgun or a PSYCHIC weapon; the same PSYCHIC ranged weapon at most once per activation. Can counteract regardless of order.',
+        'During its activation, each friendly Plague Marine can perform either two Shoot actions or two Fight actions. With two Shoot actions, a bolt pistol, boltgun or PSYCHIC weapon must be selected for at least one of them. The same PSYCHIC ranged weapon cannot be selected more than once per activation. Each friendly Plague Marine can counteract regardless of its order.',
       ],
-      ['Poison', 'An operative with a Poison token suffers 1 damage whenever it is activated.'],
-      ['Toxic', '+1 to both Dmg stats against targets with your Poison token.'],
-      ['Disgustingly Resilient', 'Whenever an attack dice would inflict 3+ damage, roll a D6: on a 4+, that damage is reduced by 1.'],
+      ['Poison', 'If a weapon with Poison inflicts damage with any successes in the Resolve Attack Dice step, the target (excluding friendly Plague Marines) gains one of your Poison tokens if it doesn\'t already have one. Whenever an operative with one of your Poison tokens is activated, inflict 1 damage on it.'],
+      ['Toxic', 'Whenever the operative uses this weapon against an enemy operative that had one of your Poison tokens at the start of the action, add 1 to both Dmg stats of the weapon.'],
+      ['Disgustingly Resilient', 'Whenever an attack dice inflicts damage of 3 or more on a friendly Plague Marine, roll one D6: on a 4+, subtract 1 from that damage.'],
     ],
     ploys: [
       ['Contagion', 'S', 'Enemy operatives near poisoned enemies or Icon Bearers: reduced Move, worse Hit.'],
@@ -1521,8 +1531,8 @@ const TD = {
           ['Chainblade', 'M', 4, 3, 4, 5, 'Rending'],
         ],
         ab: [
-          ["Khorne's Favour", 'Once per activation: if the Gore Tank is empty, increase the tank.'],
-          ['Impending Apotheosis', 'Once per battle, ignore the damage from one normal success.'],
+          ["Khorne's Favour", 'Once during each of this operative\'s activations, before or after it performs an action, if its Gore Tank is empty, you can increase it.'],
+          ['Impending Apotheosis', 'Once per battle, when an attack dice inflicts Normal Dmg on this operative, you can ignore that damage.'],
         ],
       },
       {
@@ -1537,7 +1547,7 @@ const TD = {
         ab: [
           [
             'Obsessive Bloodlust',
-            'Once per Turning Point after a fight with no enemy operatives within control range: free Charge (max. 2").',
+            'Once per Turning Point, when a friendly operative with this rule ends the Fight action and is no longer within control range of enemy operatives, it can immediately perform a free Charge action of no more than 2", even if it has already charged this activation. This doesn\'t prevent it from performing Charge, Dash or Reposition afterwards in that activation.',
           ],
         ],
       },
@@ -1550,8 +1560,8 @@ const TD = {
         w: 10,
         wp: [AP, ['Ritual blade', 'M', 4, 3, 3, 5, 'Ritual']],
         ab: [
-          ['Ritual', 'Damage in melee can increase the Gore Tank.'],
-          ['Transfusion Ritual (1AP)', 'Spend a Gore Tank level to increase that of a nearby Goremonger.'],
+          ['Ritual', 'Weapon rule of the ritual blade: the first time in each sequence that you inflict damage with it on an operative within this operative\'s control range, you can increase this operative\'s Gore Tank. This is in addition to the increase for incapacitating an operative.'],
+          ['Transfusion Ritual (1AP)', 'Decrease this operative\'s Gore Tank to increase the Gore Tank of one other friendly Goremonger within 8" of it. Not while within control range of an enemy operative, and not if its Gore Tank is empty.'],
         ],
       },
       {
@@ -1569,9 +1579,9 @@ const TD = {
         ab: [
           [
             'Drag',
-            'At the start of the Resolve step (before damage): drag the target up to x" as close as possible to him, x = unblocked successes × 2, in straight increments. Then you can discard unblocked successes (inflict no damage).',
+            'Weapon rule of the ranged fleshskewer. At the start of the Resolve Attack Dice step, before inflicting damage, you can move the target up to x", where x is your number of unblocked successes multiplied by 2. It must end as close as possible to this operative for the distance you choose. Move in straight-line increments, each rounded up to the nearest inch; ignore vertical distance when it drops. Then you can discard any of your unblocked successes.',
           ],
-          ['Gore-Fuel (1AP)', 'Spend a Gore Tank level: Fleshskewer gains Severe until it is used.'],
+          ['Gore-Fuel (1AP)', 'Decrease this operative\'s Gore Tank. Until it uses any profile of its fleshskewer, all profiles of it have the Severe weapon rule.'],
         ],
       },
       {
@@ -1586,9 +1596,9 @@ const TD = {
           ['Dual autopistols (point-blank)', 'M', 4, 3, 3, 4, 'Ceaseless, Rending'],
         ],
         ab: [
-          ['Dash and Spray (1AP)', 'Free Dash and free shot with the focused pistols.'],
-          ['Incite the Hunt', 'After a kill at range, a nearby Goremonger can increase its Gore Tank.'],
-          ['Bleeding', 'Damaged enemy operatives gain Bleeding tokens, which Goremongers use for their Gore Tank.'],
+          ['Dash and Spray (1AP)', 'Perform a free Dash action and a free Shoot action, in any order. Only dual autopistols (focused) can be selected for that Shoot action. Not with a Conceal order and not while within control range of an enemy operative.'],
+          ['Incite the Hunt', 'Whenever this operative incapacitates an enemy operative from more than 2" away, before that enemy operative is removed, you can increase the Gore Tank of one friendly Goremonger within 8" of it.'],
+          ['Bleeding', 'Whenever this operative damages an enemy operative with either profile of its dual autopistols but doesn\'t incapacitate it, that enemy operative gains one of your Bleeding tokens. During a friendly Goremonger\'s activation or counteraction, before or after an action, if it is within 8" of an enemy operative with a Bleeding token, you can remove the token to increase that Goremonger\'s Gore Tank.'],
         ],
       },
       {
@@ -1600,8 +1610,8 @@ const TD = {
         w: 10,
         wp: [AP, ['Great chainaxe', 'M', 4, 3, 5, 6, 'Brutal']],
         ab: [
-          ['Brutish', 'Can treat critical damage he suffers as normal damage.'],
-          ['Claim Skull', 'Once per Turning Point: a kill with the Great chainaxe gains 1CP.'],
+          ['Brutish', 'Whenever an attack dice would inflict Critical Dmg on this operative, you can choose for it to inflict Normal Dmg instead.'],
+          ['Claim Skull', 'Once per Turning Point, if this operative incapacitates an enemy operative with its great chainaxe, you gain 1CP.'],
         ],
       },
       {
@@ -1613,20 +1623,20 @@ const TD = {
         w: 10,
         wp: [AP, ['Pickrippers', 'M', 4, 3, 4, 5, 'Rending']],
         ab: [
-          ['Climbing Picks', 'When climbing, the height counts as 2".'],
-          ['Rooftop Stalker', 'Melee weapons gain Relentless when he fights from Vantage terrain or against an enemy operative on it.'],
+          ['Climbing Picks', 'Whenever this operative is climbing up, you can treat the vertical distance as 2", however far it actually climbs.'],
+          ['Rooftop Stalker', 'This operative\'s melee weapons have Relentless in two cases: when it fights during an activation in which it dropped from Vantage terrain at least 2" higher than the killzone floor, or when it fights against an enemy operative that is on such Vantage terrain.'],
         ],
       },
     ],
     fac: [
-      ['Runes of Khorne', 'Goremongers lose no more than 8 wounds per Shoot action.'],
+      ['Runes of Khorne', 'Each friendly Goremonger cannot lose more than 8 wounds per Shoot action.'],
       [
         'Gore Tanks',
-        'Each operative has a tank (empty, half, full) and starts at half. It increases when nearby enemy operatives are incapacitated and decreases through Sanguavitae.',
+        'Each friendly Goremonger has a Gore Tank with three levels: full, half, empty. It starts the battle at half. Whenever a friendly Goremonger incapacitates an operative within its control range, or visible to and within 2" of it, you can increase its Gore Tank by one level. Whenever it uses a Sanguavitae rule, its Gore Tank decreases by one level.',
       ],
       [
         'Sanguavitae',
-        'For one tank level: Rejuvenate (regain D3+1 wounds), Mania (APL +1), Fury (second Fight for free), Rake (D3 damage after a Charge), Surge (+1" Move), Rage (+1 Atk in melee).',
+        'Each of these rules decreases the Gore Tank by one level. Rejuvenate: regain D3+1 lost wounds. Mania: +1 APL until the start of the next activation. Fury: two Fight actions this activation, the second one free. Rake: after its Charge move, inflict D3 damage on one enemy operative within control range. Surge: +1" Move for this Charge or Reposition. Rage: +1 Atk for melee weapons for this Fight action. The same rule no more than once and no more than two rules per activation or counteraction; not Mania and Fury in the same activation. Mania, Fury and Rake cannot be used when counteracting.',
       ],
     ],
     ploys: [
@@ -1670,10 +1680,10 @@ const TD = {
         lead: 1,
         wp: [['Mace of Censure', 'M', 4, 3, 5, 5, 'Brutal, Shock']],
         ab: [
-          ['Lead the Procession', 'When he moves as the ORATOR, nearby Sermon operatives can also move.'],
+          ['Lead the Procession', 'From the second Turning Point, when this operative is the ORATOR and performs Charge, Fall Back or Reposition during its activation, before it moves you can note each other friendly Sanctifier that benefits from the SERMON and is visible to it (either way). After that action, each of them can immediately perform a free Charge, Fall Back or Reposition action of no more than 3", in an order of your choice. Each must end that move where it still benefits from the SERMON.'],
           [
             'Commanding Declamation',
-            'When an enemy operative visible within 6" would perform an action: roll a D6. If the result is higher than its APL, it cannot perform that action during this activation (the AP are lost, a counteract ends). Cannot be used again after the first success in this battle.',
+            'Whenever an enemy operative visible to and within 6" of this operative would perform an action during its activation or counteraction, you can roll one D6. If the result is higher than its APL stat, it cannot perform that action during that activation or counteraction: the AP spent are not refunded, and a counteraction ends. After that success you cannot use this rule again during the battle.',
           ],
         ],
       },
@@ -1686,11 +1696,11 @@ const TD = {
         w: 5,
         wp: [['Incentiviser', 'M', 3, 5, 1, 3, 'Shock']],
         ab: [
-          ['Cherub', 'Counts as lower APL for markers; hard to hit in cover with a Conceal order.'],
-          ['Fly', 'Can be freely relocated when performing Charge, Fall Back and Reposition.'],
+          ['Cherub', 'When determining control of an objective marker, treat this operative\'s APL stat as 1 lower (this is not a change to its APL stat). While it has a Conceal order and is in cover, it cannot be selected as a valid target, whatever other rules say (e.g. Seek, Vantage), unless the shooter is within 2". It can only use the weapons on its datacard, and Incentivise is its only unique action.'],
+          ['Fly', 'When this operative performs Charge, Fall Back or Reposition, you can remove it and set it up again instead of moving it: wholly within a horizontal distance equal to its Move stat from where it was (no additional 2" for a Charge), in a location it can be placed. Only a Charge may end within control range of an enemy operative.'],
           [
             'Incentivise (1AP)',
-            'SUPPORT. Another Sanctifier visible within 2" (not Confessor, Death Cult Assassin, Miraculist or ORATOR) has APL +1 until the end of its next activation. Not while within control range of an enemy operative.',
+            'SUPPORT. Select one other friendly Sanctifier (excluding Confessor, Death Cult Assassin, Miraculist and ORATOR) visible to and within 2" of this operative. Until the end of that operative\'s next activation, add 1 to its APL stat. Not while within control range of an enemy operative.',
           ],
         ],
       },
@@ -1711,7 +1721,7 @@ const TD = {
             'Twin Torrent',
             'Select up to two different valid targets that are not within control range of friendly operatives and shoot both in turn (roll separately). Torrent 0": no secondary targets.',
           ],
-          ['Sanctification Rack', 'Sanctification Orb with no limit per Turning Point.'],
+          ['Sanctification Rack', 'This operative can perform the Sanctification Orb action (see faction equipment), even if you did not select it. Doing so doesn\'t count towards the limit of once per Turning Point.'],
         ],
       },
       {
@@ -1726,7 +1736,7 @@ const TD = {
           ['Ritual blades', 'M', 4, 2, 4, 6, ''],
         ],
         ab: [
-          ['Bladed Stance', 'Can resolve one success first and must use it to block.'],
+          ['Bladed Stance', 'Whenever this operative is fighting or retaliating, you can resolve one of your successes before the normal order. That success must be used to block.'],
           ['Trained Assassin (1AP)', 'Changes its order.'],
         ],
       },
@@ -1739,8 +1749,8 @@ const TD = {
         w: 7,
         wp: [['Great hammer', 'M', 4, 4, 4, 4, 'Brutal, Shock']],
         ab: [
-          ['Schola Progenium Disciplinarian', 'Nearby Sanctifiers ignore injury modifiers.'],
-          ['Null Skull', 'Enemy operatives within 4" cannot have their APL increased.'],
+          ['Schola Progenium Disciplinarian', 'Whenever a friendly Sanctifier is within 6" of this operative, you can ignore any changes to its stats from being injured (including its weapons\' stats).'],
+          ['Null Skull', 'Whenever an enemy operative is within 4" of this operative, its APL stat cannot be added to: remove all positive changes to it.'],
         ],
       },
       {
@@ -1756,7 +1766,7 @@ const TD = {
           ['Burning hands', 'M', 1, 2, 7, 8, 'Brutal, Limited 1, Blaze'],
           ['Fists', 'M', 2, 5, 1, 2, ''],
         ],
-        ab: [['Miracle', 'Survives the first time it would be incapacitated with 1 wound and performs a free Dash or Fall Back.']],
+        ab: [['Miracle', 'The first time this operative would be incapacitated during the battle, it is not: it has 1 wound remaining and cannot be incapacitated for the rest of the action. Discard all remaining attack dice (yours too, if it is fighting or retaliating). Then it can immediately perform a free Dash action, or a free Fall Back action of no more than 3".']],
       },
       {
         k: 'miss',
@@ -1778,8 +1788,8 @@ const TD = {
           GB,
         ],
         ab: [
-          ['Holy Relic', 'Always benefits from the Sermon.'],
-          ['Spread the Word', 'Weapons gain Severe if he is more than 6" from other friendly operatives.'],
+          ['Holy Relic', 'If equipped with a holy relic, this operative always benefits from the SERMON.'],
+          ['Spread the Word', 'Whenever this operative is more than 6" from other friendly operatives, its weapons have Severe.'],
         ],
       },
       {
@@ -1794,8 +1804,8 @@ const TD = {
           ['Eviscerator', 'M', 4, 4, 5, 6, 'Brutal'],
         ],
         ab: [
-          ['Merciless Castigation', 'After the first Fight per activation, a free second Fight.'],
-          ['Fanatical Retribution', 'If he is incapacitated in melee, he strikes back with his unresolved successes.'],
+          ['Merciless Castigation', 'The first time this operative performs the Fight action during each of its activations, if neither it nor the enemy operative is incapacitated, it can immediately perform a free Fight action afterwards, only against the same enemy operative and only if that is still possible.'],
+          ['Fanatical Retribution', 'If this operative is incapacitated during the Fight action, you can strike the enemy operative with one of your unresolved successes before this operative is removed.'],
         ],
       },
       {
@@ -1807,7 +1817,7 @@ const TD = {
         w: 7,
         multi: 4,
         wp: [HF, CS4],
-        ab: [['Defend the Faith', 'Benefits from the Sermon while controlling a marker.']],
+        ab: [['Defend the Faith', 'Whenever this operative controls an objective marker, it benefits from the SERMON.']],
       },
       {
         k: 'reli',
@@ -1818,10 +1828,10 @@ const TD = {
         w: 7,
         wp: [HF, GB],
         ab: [
-          ['Cult Icon', 'Improves marker control nearby.'],
+          ['Cult Icon', 'When determining control of a marker within 4" of this operative that at least one friendly Sanctifier contests, treat the total APL stat of the friendly Sanctifiers contesting it as 1 higher. This is not a change to an APL stat.'],
           [
             'Imperial Cult Devotion',
-            'Once per Turning Point: a nearby incapacitated friendly operative performs a free action before being removed.',
+            'Once per Turning Point, when a ready friendly Sanctifier is incapacitated while visible to and within 6" of this operative, it can perform one free action (excluding Fight) before it is removed. You can change its order to do so.',
           ],
         ],
       },
@@ -1834,19 +1844,19 @@ const TD = {
         w: 7,
         wp: [['Soulstave', 'M', 3, 5, 2, 3, '']],
         ab: [
-          ['Conversion Field', 'Improves the save of nearby friendly operatives against shots from more than 6".'],
-          ['Medikit (1AP)', 'Regain up to 2D3 wounds for one Sanctifier within control range.'],
+          ['Conversion Field', 'Whenever an operative more than 6" from this operative is shooting a friendly Sanctifier within 6" of this operative, improve the Save stat of that Sanctifier by 1.'],
+          ['Medikit (1AP)', 'Select one friendly Sanctifier within this operative\'s control range. It regains up to 2D3 lost wounds. Not while within control range of an enemy operative.'],
         ],
       },
     ],
     fac: [
       [
         'Blaze',
-        'Inflicting damage with a critical success gives the target a Blaze token. Whenever it is activated, it suffers D3 damage; then its controlling player chooses: roll a D6 and remove the token on a 3+, or APL −1 until the end of the activation to remove it.',
+        'If a weapon with Blaze inflicts damage with any critical successes, the target gains one of your Blaze tokens if it doesn\'t already have one. Whenever an operative with a Blaze token is activated, inflict D3 damage on it. Then its controlling player selects one: roll one D6 and remove the token on a 3+; or subtract 1 from its APL stat until the end of that activation to remove the token.',
       ],
       [
         'Ministorum Sermon',
-        'Strategic Gambit that selects an ORATOR. Sanctifiers within 3" (6" for the Confessor) suffer 1 less damage from attacks with a Dmg stat of 4+.',
+        'STRATEGIC GAMBIT. Select one friendly Sanctifier to be the ORATOR until you use this gambit again. If a friendly Confessor hasn\'t been incapacitated, you must select it. A friendly Sanctifier benefits from the SERMON whenever it is within 3" of the ORATOR (6" if the ORATOR is a Confessor). If it is activated there, it benefits until the end of that activation, even if it moves away. While it benefits, Normal and Critical Dmg of 4 or more inflicts 1 less damage on it.',
       ],
     ],
     ploys: [
@@ -1861,7 +1871,7 @@ const TD = {
     ],
     eq: [
       ['Sanctification Orbs', 'Once per Turning Point: throw an orb; nearby enemy operatives test for Doused tokens.'],
-      ['Purity Seals', 'Once per Turning Point: treat one fail when shooting or fighting as a normal success.'],
+      ['Purity Seals', 'Once per Turning Point, when a friendly Sanctifier is shooting or fighting (not retaliating) and you roll two or more fails: discard one of them to retain another as a normal success.'],
       ['Ecclesiarchy Texts', "In each Strategy phase roll 3D6: if lower than the ORATOR's wounds, gain 1CP."],
       [
         'Imperial Cult Symbols',
@@ -2045,12 +2055,12 @@ const PACKS = {
     prim: true,
     cards: true,
     crit: [
-      ['Secure', 'From TP2: VP if you have secured markers, +1VP if you have secured more than your opponent.'],
+      ['Secure', 'From TP2, at the end of each Turning Point: 1VP if you have secured any markers, +1VP if you have secured more than your opponent.'],
       ['Loot', '1VP per Loot action by your operatives, max. 2VP per Turning Point.'],
-      ['Transmission', 'From TP2: VP for controlled transmitting markers, +1VP if you control more than your opponent.'],
+      ['Transmission', 'From TP2, at the end of each Turning Point: 1VP if you control any transmitting markers, +1VP if you control more of them than your opponent.'],
       ['Align Data-Spirits', '1VP per marker aligned to you this Turning Point, max. 2VP per Turning Point.'],
-      ['Sacred Ground', 'VP for controlled consecrated markers and 1VP per Desecrate action.'],
-      ['Key Extraction', '1VP for controlling more markers, 1VP per Extract Key action, 1–2VP at the end for the key marker.'],
+      ['Sacred Ground', 'At the end of each Turning Point: 1VP for each marker you control that you consecrated. 1VP per Desecrate action.'],
+      ['Key Extraction', 'From TP2, at the end of each Turning Point: 1VP if you control more markers than your opponent. 1VP for Extract Key. At the end of the battle: 1VP if you contest your key marker, 2VP if you control it.'],
       ['Signal Pulse', '1–2VP per Direct Signal action (depending on controlled markers), +1VP per Turning Point for activated markers.'],
       [
         'Unlock Archeotech',
@@ -2063,28 +2073,28 @@ const PACKS = {
         [
           'Sabotage',
           'First Sabotage action',
-          "Sabotage markers near Heavy terrain in enemy territory; 1VP per Turning Point for each marker that hasn't been deactivated.",
+          "From TP2, at the end of each Turning Point: 1VP for each of your sabotage markers (enemy territory, within 1\" of Heavy terrain) that isn't deactivated.",
         ],
-        ['Place Devices', 'First Place Device action', 'VP for devices near contested enemy objectives.'],
-        ['Intercept Enemy Plans', 'First Intercept action', 'Plan markers score VP at the end of each Turning Point if you control them.'],
+        ['Place Devices', 'First Place Device action', 'From TP2, at the end of each Turning Point: 1VP per device marker within 4" of an enemy operative that contests an objective marker (a different one for each device).'],
+        ['Intercept Enemy Plans', 'First Intercept action', 'At the end of each Turning Point: 1VP for each of your plan markers your operatives control. Then all are removed.'],
       ],
       Recon: [
         [
           'Scout Ahead',
           'First use of the gambit',
-          'VP for scouts in enemy territory or near the enemy drop zone, max. 2VP per Turning Point.',
+          'From TP2, at the end of each Turning Point: 1VP if both scouts are wholly within enemy territory, +1VP per scout within 4" of the enemy drop zone (not within enemy control range, more than 6" from each other). Max. 2VP per Turning Point.',
         ],
         ['Flare Signal', 'First use of the gambit', '1VP per fired flare marker, max. 2VP per Turning Point.'],
-        ['Scan Enemy Position', 'First Scan Enemies action', '1–2VP for scan points on scanner markers that you remove.'],
+        ['Scan Enemy Position', 'First Scan Enemies action', 'From TP2, at the end of each Turning Point, remove scanner markers you control: 1VP for 6 or more scan points in total, 2VP for 8 or more.'],
       ],
       Security: [
-        ['Seekers', 'First use of the gambit', 'VP for objectives contested by your Seekers.'],
-        ['Secure Perimeter', 'Reveal in TP2', 'VP if no enemy operatives are in your territory, and for presence on the centreline.'],
-        ['Ritual', 'First use of the gambit', 'VP for controlled, uncontested ritual site markers.'],
+        ['Seekers', 'First use of the gambit', 'At the end of each Turning Point: 1VP for each objective marker contested by a Seeker that isn\'t within enemy control range.'],
+        ['Secure Perimeter', 'Reveal in TP2', 'From TP2, at the end of each Turning Point: 1VP if no enemy operatives are wholly within your territory, 1VP if your total APL within 1" of the centreline is greater than your opponent\'s.'],
+        ['Ritual', 'First use of the gambit', 'From TP2, at the end of each Turning Point: 1VP if you control your ritual site marker, +1VP if no enemy operatives contest it.'],
       ],
       'Seek & Destroy': [
         ['Targeted for Elimination', 'First use of the gambit', '1VP per incapacitated marked target.'],
-        ['Blood Rites', 'First use of the gambit', 'At the end, VP for ceremony markers that are “blooded” and “anointed”.'],
+        ['Blood Rites', 'First use of the gambit', 'At the end of the battle: 1VP per blooded ceremony marker, +1VP for each that is also anointed.'],
         ['Trophies', 'First trophy placement', '1VP per Claim Trophy action, max. 2VP per Turning Point.'],
       ],
     },
@@ -2098,12 +2108,12 @@ const PACKS = {
     crit: [
       ['Secure', 'From TP2: 1VP if you have secured markers, +1VP if you have secured more than your opponent.'],
       ['Loot', '1VP per Loot action, max. 2VP per Turning Point.'],
-      ['Transmission', 'VP for controlled transmitting markers, +1VP if more than your opponent.'],
+      ['Transmission', 'From TP2, at the end of each Turning Point: 1VP if you control any transmitting markers, +1VP if you control more of them than your opponent.'],
       ['Orb', 'From TP2: 1VP per controlled marker without an orb token.'],
-      ['Stake Claim', 'From TP2: VP for more markers than your opponent, +1VP if your announced claim is correct.'],
-      ['Energy Cells', 'VP for more markers per Turning Point, +1VP per carried marker at the end.'],
-      ['Download', "VP for more markers (downloaded ones don't count) plus VP for downloading in TP3 and TP4."],
-      ['Data', 'VP from Compile Data versus Send Data actions plus VP equal to the removed data points.'],
+      ['Stake Claim', 'From TP2, at the end of each Turning Point: 1VP if you control more markers than your opponent, 1VP if your claim is true.'],
+      ['Energy Cells', 'From TP2, at the end of each Turning Point: 1VP if you control more markers than your opponent. At the end of the battle: 1VP per marker your operatives are carrying.'],
+      ['Download', "From TP2, at the end of each Turning Point: 1VP if you control more markers than your opponent (downloaded ones don't count). Download action: 1VP in TP3, 2VP in TP4."],
+      ['Data', 'End of TP2 and TP3: 1VP if you performed more Compile Data actions this Turning Point than your opponent. Send Data (TP4): VP equal to the data points removed.'],
       ['Reboot', "From TP2: 1VP per controlled marker; inert markers don't count."],
     ],
     tac: {
@@ -2180,9 +2190,9 @@ const PACKS = {
     prim: false,
     cards: false,
     crit: [
-      ['Secure', 'VP for secured markers and for having secured more than your opponent.'],
-      ['Loot', 'VP for Loot actions.'],
-      ['Transmission', 'VP for controlled transmitting markers.'],
+      ['Secure', 'From TP2, at the end of each Turning Point: 1VP if you have secured any markers, +1VP if you have secured more than your opponent.'],
+      ['Loot', '1VP per Loot action by your operatives, max. 2VP per Turning Point.'],
+      ['Transmission', 'From TP2, at the end of each Turning Point: 1VP if you control any transmitting markers, +1VP if you control more of them than your opponent.'],
     ],
     tac: null,
   },
@@ -2291,17 +2301,17 @@ const OFFL = {},
 /* maps with missing information: shown as 'preliminary map' (italic) */
 const PRELIM = {};
 const TRAITS = [
-  ['Heavy', 'Obscures operatives behind it (obscuring).'],
+  ['Heavy', 'Intervening Heavy terrain makes an operative obscured, except the parts within 1" of either operative.'],
   ['Light', 'No additional rule, but other rules treat it differently from Heavy.'],
   [
     'Vantage',
-    'Elevated surface. Shooting an Engage target ≥2" lower: Accurate 1, ≥4" lower: Accurate 2. Lower Conceal targets don\'t get cover from Light terrain.',
+    'Upper level, also Light terrain. Shooting an Engage target at least 2" lower: Accurate 1; at least 4" lower: Accurate 2. Conceal targets at least 2" lower cannot use Light terrain for cover, but keep their cover save (one additional, or one as a critical success).',
   ],
   ['Accessible', 'Moving through it costs an additional 1"; only the centre of the base needs to fit through.'],
   ['Insignificant', 'Ignored when climbing and dropping.'],
   ['Exposed', 'Never intervening for cover or obscuring.'],
-  ['Ceiling', 'Operatives with a small base can move underneath.'],
-  ['Blocking', 'Gaps block visibility but count as intervening.'],
+  ['Ceiling', 'Operatives with a round base of 50mm or less (or 60×35mm oval) can move underneath, whatever their height.'],
+  ['Blocking', 'Visibility cannot be drawn through these gaps; for cover and obscured they are intervening like the terrain around them.'],
   ['Barred', 'Visibility only if the shooter or target is within 1".'],
   ['Door', 'Accessible and Heavy, ignored for visibility within control range.'],
 ];
@@ -2317,15 +2327,15 @@ KZ.volkus = {
   rules: [
     [
       'Condensed Stronghold',
-      'Blast, Torrent and x" Devastating weapons gain Lethal 5+ against targets wholly within a stronghold (floor or fire step).',
+      'Whenever an operative is shooting with a weapon that has Blast, Torrent or Devastating with a distance (x" Devastating), that weapon also has Lethal 5+ if the target is wholly within a stronghold and on the killzone floor or a fire step.',
     ],
     [
       'Garrisoned Stronghold',
-      'An operative wholly within a stronghold resolves first when retaliating against an enemy operative outside.',
+      'When an operative wholly within a stronghold is retaliating against an operative that isn\'t, the defender resolves first.',
     ],
     [
       'Door Fight (1AP)',
-      'Fight against an enemy operative within 2" on the other side of a door the operative is touching. Not while within control range of an enemy operative.',
+      'Fight against an enemy operative on the killzone floor, within 2" of and on the other side of a door the active operative is touching. For that action, both count as within each other\'s control range. Treated as a Fight action. Not while within control range of an enemy operative.',
     ],
     ['Errata Nov. 2026', 'The broken vent and all gaps in the floors of the upper stronghold levels are Blocking terrain.'],
   ],
@@ -2521,6 +2531,7 @@ function unPloy(s, id) {
   G.cp[s] += pd.c;
   if (pd.hl) G.hlFree[s] = 1;
   if (pd.sc) G.freeP[s] = true;
+  if (G.act && G.act.fp) G.act.fp = G.act.fp.filter(y => !(y[0] === s && y[1] === x.n));
   if (G.pch) delete G.pch[s][x.n];
   if (x.n === 'Adaptive Tactics' && G.ctTmp) delete G.ctTmp[s];
   if (x.n === 'Gorethirst') G.gth = null;
@@ -2543,7 +2554,7 @@ function unAct() {
     a = G.act,
     o = G.ops[a.s].find(x => x.id == a.id),
     b = a.bk || {};
-  ['order', 'mania', 'optics', 'incv'].forEach(k => (b[k] === undefined ? delete o[k] : (o[k] = b[k])));
+  ['order', 'mania', 'optics', 'incv', 'ape'].forEach(k => (b[k] === undefined ? delete o[k] : (o[k] = b[k])));
   delete o.incvA;
   if (b.res) o.res = 1;
   if (b.hurt) o.w = Math.min(o.mw, o.w + 1);
@@ -2835,7 +2846,7 @@ function startAct(s, id, ca) {
   push();
   const G = g();
   const o = G.ops[s].find(x => x.id == id);
-  G.act = { s, id, acts: [], ca: !!ca, bk: { order: o.order, mania: o.mania, optics: o.optics, incv: o.incv } };
+  G.act = { s, id, acts: [], ca: !!ca, bk: { order: o.order, mania: o.mania, optics: o.optics, incv: o.incv, ape: o.ape && JSON.parse(JSON.stringify(o.ape)) } };
   if (o.nem && o.nem.tower) o.order = 'E';
   if (ca && o.order === 'C' && gorethirst(s) && !astartes(s)) {
     o.order = 'E';
@@ -2846,6 +2857,7 @@ function startAct(s, id, ca) {
     delete o.mania;
     delete o.optics;
     if (o.incv) o.incvA = 1;
+    Object.values(o.ape || {}).forEach(x => (x.a = 1));
   }
   if (!ca && frOn() && o.tok && o.tok.poison) {
     o._pois = 1;
@@ -3519,7 +3531,7 @@ const PLOYX = {
       x: 'Select the new doctrine at Combat Doctrine (Gambit step or Ploys tab).',
     },
     'Transhuman Physiology': {
-      k: 'When being shot at, retain one normal save as a critical success.',
+      k: 'When being shot at, retain one of your normal successes as a critical success.',
       w: 'When an Angels of Death operative is shot at, in the Roll Defence Dice step.',
       e: ['You retain one of your normal successes as a critical success.'],
       m: 's',
@@ -3543,7 +3555,7 @@ const PLOYX = {
   },
   'plague-marines': {
     Contagion: {
-      k: 'Enemy operatives near Poison or the Icon Bearer: −2" Move, Hit worsened by 1.',
+      k: 'Enemy operatives with a Poison token within 3" of a Plague Marine, or within 3" of the Icon Bearer: −2" Move, Hit worsened by 1 (not cumulative with injured).',
       e: [
         'Until the end of the TP, enemy operatives have −2" Move and their weapons\' Hit stat is worsened by 1 (not cumulative with being injured) while one of these conditions applies:',
         'It has one of your Poison tokens and is within 3" of one of your Plague Marines, visible to either.',
@@ -3554,7 +3566,7 @@ const PLOYX = {
       dn: "If an enemy operative within Contagion range rolls, its weapon's Hit stat is worsened by 1: tick “Injured” for the enemy operative unless it is already injured.",
     },
     'Lumbering Death': {
-      k: 'Ceaseless after moving no more than 3" and when retaliating.',
+      k: 'Weapons have Ceaseless when shooting or fighting in an activation in which the operative hasn\'t moved more than 3", and whenever it retaliates.',
       e: [
         "Until the end of the TP, your Plague Marines' weapons have Ceaseless:",
         'when shooting or fighting during an activation in which they have moved no more than 3",',
@@ -3569,7 +3581,7 @@ const PLOYX = {
       ],
     },
     'Cloud of Flies': {
-      k: 'Marker: Plague Marines near it are obscured against shots from distance.',
+      k: 'A Plague Marine wholly within 1" of the marker is obscured when the shooter is more than 3" away.',
       du: 'The marker remains until the Ready step of the next Strategy phase.',
       e: [
         'Place a Cloud of Flies marker in the killzone.',
@@ -3589,7 +3601,7 @@ const PLOYX = {
       ],
     },
     'Virulent Poison': {
-      k: 'A nearby enemy operative gains a Poison token.',
+      k: 'One enemy operative within 3", or visible to and within 7", gains a Poison token.',
       w: "During a Plague Marine's activation or counteraction, before or after an action.",
       e: [
         'One enemy operative within 3" of it, or visible within 7" of it, gains one of your Poison tokens if it doesn\'t already have one.',
@@ -3606,11 +3618,11 @@ const PLOYX = {
       dn: 'Disgustingly Resilient applies to every attack without a roll.',
     },
     'Poisonous Demise': {
-      k: 'When incapacitated: Poison or 1 damage for nearby enemy operatives.',
+      k: 'When incapacitated: each enemy operative visible to and within 3" gains a Poison token, or suffers 1 damage if it already has one.',
       w: 'When a Plague Marine is incapacitated, before it is removed.',
       e: [
-        'Each enemy operative visible within 3" gains one of your Poison tokens.',
-        'Any that already have one, including one just gained, suffer 1 damage instead.',
+        'Each enemy operative visible to and within 3" of it gains one of your Poison tokens (if it doesn\'t already have one).',
+        'Each of those that already has one of your Poison tokens, including one gained during this action, suffers 1 damage instead.',
       ],
     },
     'Curse of Rot': {
@@ -3674,15 +3686,15 @@ const PLOYX = {
       ap: [['f', 'a', 'sev']],
     },
     Gorethirst: {
-      k: 'Counteract with a Goremonger with a Conceal order.',
+      k: 'Counteract with a Goremonger that has a Conceal order: it changes to Engage and can only Charge, Shoot or Fight.',
       w: 'When you would counteract.',
       e: [
-        'You can counteract with a Goremonger that has a Conceal order.',
+        'You can counteract with one friendly Goremonger that has a Conceal order.',
         'First its order changes to Engage, and it can only perform Charge, Shoot or Fight during this counteraction.',
       ],
     },
     'Destructive Demise': {
-      k: 'When incapacitated, damage to an enemy operative based on the Gore Tank.',
+      k: 'When incapacitated: one enemy operative within its control range suffers D3 (tank empty), D3+1 (half) or D3+2 (full) damage.',
       w: 'When a Goremonger is incapacitated, before it is removed.',
       e: ['One enemy operative within its control range suffers damage based on its Gore Tank:', 'empty: D3', 'half: D3+1', 'full: D3+2'],
     },
@@ -3749,7 +3761,7 @@ const PLOYX = {
       dn: 'Ignore the damage of one normal success.',
     },
     'Ardent Eradication': {
-      k: 'Re-roll attack dice against targets near the ORATOR.',
+      k: 'Re-roll any of your attack dice against an enemy operative within 3" of the ORATOR (6" if a Confessor).',
       w: 'After rolling the attack dice of a Sanctifier shooting or fighting an enemy operative within 3" of the ORATOR (within 6" if the ORATOR is a Confessor).',
       e: ['You can re-roll any of your attack dice.'],
       m: 'sf',
@@ -3757,12 +3769,12 @@ const PLOYX = {
       dn: 'Target near the ORATOR: re-roll any attack dice.',
     },
     'Redeemed Through Fire': {
-      k: 'When incapacitated with a Blaze weapon: Blaze for nearby enemy operatives.',
+      k: 'When a Sanctifier with a Blaze weapon is incapacitated: each enemy operative visible to and within 2" gains a Blaze token.',
       w: 'When a Sanctifier with a Blaze weapon is incapacitated, before it is removed.',
-      e: ['Each enemy operative visible within 2" gains one of your Blaze tokens if it doesn\'t already have one.'],
+      e: ['Each enemy operative visible to and within 2" of it gains one of your Blaze tokens if it doesn\'t already have one.'],
     },
     'Unwavering Devotion': {
-      k: 'Another Sanctifier takes the attack for the ORATOR or Miraculist.',
+      k: 'Another Sanctifier visible to and within 3" becomes the target instead of the ORATOR or Miraculist.',
       w: 'When the ORATOR or Miraculist is selected as the target of a shot or as the enemy operative in a fight.',
       e: [
         'Another Sanctifier (not Confessor, Miraculist or ORATOR) visible within 3" of the first becomes the target or enemy operative instead, even if it wouldn\'t otherwise be valid.',
@@ -3989,10 +4001,12 @@ const ordSym = v =>
     : `<svg class="osym oC" viewBox="0 0 24 24" role="img" aria-label="Conceal"><title>Conceal</title><path d="M12 2l8.5 3v6.5c0 5-3.5 8.5-8.5 10.5-5-2-8.5-5.5-8.5-10.5V5z"/><path d="M7.5 12h9"/></svg>`;
 const isInj = o => !o.inc && o.w < o.mw / 2;
 /* an injured operative moves 2" less unless a rule ignores that */
-const moveIgnored = (s, o) =>
-  !!(o.nem && ((o.nem.tr || []).includes('tenacious') || o.nem.alg === 'TYRANID')) || noFear(s);
+const moveIgnored = (s, o) => !!(o.nem && ((o.nem.tr || []).includes('tenacious') || o.nem.alg === 'TYRANID')) || !!injIgn(s);
 const noFear = s =>
   isT(s, 'angel-of-death') && S.cfg.p[s].ploys.some(x => x.n === 'And They Shall Know No Fear' && g().used[s][x.id]);
+/* rule of this team that ignores the changes from being injured, '' if none */
+const injIgn = s =>
+  noFear(s) ? 'And They Shall Know No Fear' : isT(s, 'plague-marines') && S.cfg.p[s].equip['f:Plague Bells'] ? 'Plague Bells' : '';
 const hpBar = o =>
   `<div class="hp${isInj(o) ? ' inj' : ''}" role="img" aria-label="${o.w} of ${o.mw} wounds"><i style="width:${Math.max(0, (o.w / o.mw) * 100)}%"></i><b>${o.w}/${o.mw}</b></div>`;
 /* operatives already shown as a card in this step; the overview below leaves them out */
@@ -4006,18 +4020,16 @@ function ffCard(s, o, btn, note) {
     inj = isInj(o),
     d = `data-s="${s}" data-id="${o.id}"`;
   if (btn != null) FC_SHOWN.add(o.id);
-  const mv = t && t.mv ? (inj && !moveIgnored(s, o) ? `<b class="bad">${Math.max(0, t.mv - 2)}"</b>` : t.mv + '"') : '';
+  const mv = t && t.mv ? (inj && !moveIgnored(s, o) ? `<b class="bad">${moveNow(s, o, t.mv)}"</b>` : t.mv + '"') : '';
   const st = [
-    o.nem ? 'Control ' + o.nem.ctl : 'APL ' + (o.beh || o.dc ? o.apl : frApl({ s, acts: [] }, o)),
+    o.nem ? 'Control ' + o.nem.ctl : 'APL ' + frApl(g().act && g().act.id == o.id ? g().act : { s, acts: [] }, o),
     mv ? 'Move ' + mv : '',
     t && t.sv ? 'Save ' + t.sv + '+' : '',
     o.beh ? esc(behOf(o.beh).n) : '',
   ].filter(Boolean);
-  const tk = ['poison', 'blaze', 'bleed'].filter(k => o.tok && o.tok[k]).map(k => `<span class="wtag">${TOKN[k]}</span>`);
+  const tk = [fxChips(s, o)];
   if (o.gore != null && frOn()) tk.push(`<span class="chip">Gore Tank ${['empty', 'half', 'full'][o.gore]}</span>`);
-  if (nAmb(s, o)) tk.push('<span class="chip" title="Set up this Turning Point">Ambush Advantage: Accurate 1</span>');
-  if (inj) tk.unshift('<span class="wtag">injured</span>');
-  return `<div class="fc ${o.inc ? 'dead' : o.st === 'X' ? 'x' : ''}" style="--c:${col(s)}"><div class="fch">${o.inc ? '' : ordSym(o.order)}<b>${esc(o.name)}</b><span class="sm mut">${opState(o)}</span></div>${hpBar(o)}<div class="fcs sm">${st.map(x => `<span>${x}</span>`).join('')}${tk.join('')}</div>${note ? `<p class="hint">${note}</p>` : ''}<div class="fca"><button data-a="w" ${d} data-d="-1" aria-label="1 damage to ${esc(o.name)}">−1</button><button data-a="w" ${d} data-d="1" aria-label="${esc(o.name)} regains 1 wound">+1</button>${t ? `<button data-a="info" data-k="xdc|${s}|${esc(o.id)}">📇 Datacard</button>` : ''}${btn || ''}</div></div>`;
+  return `<div class="fc ${o.inc ? 'dead' : o.st === 'X' ? 'x' : ''}" style="--c:${col(s)}"><div class="fch">${o.inc ? '' : ordSym(o.order)}<b>${esc(o.name)}</b><span class="sm mut">${opState(o)}</span></div>${hpBar(o)}<div class="fcs sm">${st.map(x => `<span>${x}</span>`).join('')}${tk.join('')}</div>${note ? `<p class="hint">${note}</p>` : ''}<div class="fca"><button data-a="w" ${d} data-d="-1" aria-label="1 damage to ${esc(o.name)}">−1</button><button data-a="w" ${d} data-d="1" aria-label="${esc(o.name)} regains 1 wound">+1</button>${t ? `<button data-a="info" data-k="xdc|${s}|${esc(o.id)}">📇 Datacard</button>` : ''}${btn === '' || o.inc ? '' : `<button data-a="info" data-k="fx|${s}|${esc(o.id)}">Effects</button>`}${btn || ''}</div></div>`;
 }
 const actBtn = (s, o, a, lab, x) => `<button class="pri" data-a="${a}" data-s="${s}" data-id="${o.id}" ${x || ''}>${lab}</button>`;
 /* all operatives that are not shown above, wounds can be changed here at any time */
@@ -4075,7 +4087,9 @@ const EXCL = {
 };
 const ACTN = { rep: 'Reposition', dash: 'Dash', fb: 'Fall Back', chg: 'Charge', sht: 'Shoot', fgt: 'Fight', pick: 'Pick Up Marker' };
 /* Dash and Spray contains a free Dash and a free Shoot */
-const didAct = (a, k) => a.acts.some(x => x[0] === k || (x[0] === 'ua:das' && (k === 'dash' || k === 'sht')));
+/* Door Fight is treated as a Fight action */
+const sameAct = (x, k) => x === k || (/^(fgt|door)$/.test(x) && /^(fgt|door)$/.test(k));
+const didAct = (a, k) => a.acts.some(x => sameAct(x[0], k) || (x[0] === 'ua:das' && (k === 'dash' || k === 'sht')));
 const heavyOf = str => {
   const m = /Heavy(?: \((Dash|Reposition) only\))?(?=,|$)/.exec(str || '');
   return m ? (m[1] === 'Dash' ? 'dash' : m[1] ? 'rep' : 'none') : '';
@@ -4654,23 +4668,23 @@ const OPX = {
   },
 };
 const CDX = {
-  Devastator: 'When an Angels of Death operative shoots an enemy operative more than 6" away, its weapons have Balanced.',
-  Tactical: 'When an Angels of Death operative shoots an enemy operative within 6", its weapons have Balanced.',
-  Assault: 'When an Angels of Death operative fights or retaliates, its weapons have Balanced.',
+  Devastator: 'Whenever a friendly Angels of Death operative is shooting an operative more than 6" from it, its weapons have Balanced.',
+  Tactical: 'Whenever a friendly Angels of Death operative is shooting an operative within 6" of it, its weapons have Balanced.',
+  Assault: 'Whenever a friendly Angels of Death operative is fighting or retaliating, its weapons have Balanced.',
 };
 const CTX = {
   Aggressive:
-    "The operative's melee weapons have Rending: if you retain at least one critical success, you can change one normal success to a critical success.",
+    "This operative's melee weapons have Rending: if you retain any critical successes, you can retain one of your normal successes as a critical success instead.",
   Dueller:
-    'When fighting or retaliating, each normal success can block an unresolved critical success, unless the enemy weapon has Brutal.',
-  Resolute: "Changes to the operative's APL are ignored, and the enemy's Shock has no effect on it.",
+    'Whenever this operative is fighting or retaliating, each of your normal successes can block one unresolved critical success (unless the enemy operative\'s weapon has Brutal).',
+  Resolute: "You can ignore any changes to this operative's APL stat, and it isn't affected by the Shock weapon rule of enemy operatives.",
   Stealthy:
-    'When the operative is shot at and can retain cover saves, it retains one additional cover save or one cover save as a critical success. Not cumulative with the improved cover save from Vantage terrain.',
-  Mobile: 'Fall Back costs 1 less AP. Charge is also allowed from within enemy control range (normal conditions then apply to the move).',
-  Hardy: 'When the operative is shot at, defence dice results of 5+ are critical successes.',
+    'Whenever an operative is shooting this operative, if you can retain any cover saves, you can do one of these: retain one additional cover save, or retain one cover save as a critical success instead. Not cumulative with improved cover saves from Vantage terrain.',
+  Mobile: 'This operative can perform the Fall Back action for 1 less AP. It can also perform the Charge action while within control range of an enemy operative, and can leave that control range to do so; the normal requirements for the move then apply.',
+  Hardy: 'Whenever an operative is shooting this operative, defence dice results of 5+ are critical successes.',
   Sharpshooter:
-    'When the operative shoots during an activation without Charge, Fall Back and Reposition, its bolt weapons have Accurate 1 and Severe.',
-  'Siege Specialist': "The operative's ranged weapons have Saturate. When it fights or retaliates, enemy operatives cannot assist.",
+    'Whenever this operative is shooting during an activation in which it hasn\'t performed the Charge, Fall Back or Reposition action, its bolt weapons have Accurate 1 and Severe.',
+  'Siege Specialist': "This operative's ranged weapons have Saturate. Whenever it is fighting or retaliating, enemy operatives cannot assist.",
 };
 function ctDet(list) {
   list = (list && list.length ? list : Object.keys(CTX)).filter(k => CTX[k]);
@@ -4854,22 +4868,21 @@ function frResol(s) {
 }
 /* activation */
 function frApl(a, o) {
-  let v = o.apl;
-  if (ctO(a.s, o, 'Resolute')) return v;
-  if (frOn() && o.mania) v++;
-  if (frOn() && a.blzA) v--;
-  if (abOn() && o.incv) v++;
-  return Math.max(0, v);
+  if (ctO(a.s, o, 'Resolute')) return o.apl;
+  /* core rules: never more than 1 above or below the normal APL */
+  const v = sum(aplFx(a, o).map(x => x[2]));
+  return Math.max(0, o.apl + Math.max(-1, Math.min(1, v)));
 }
 function frCost(a, o, k, c) {
-  const nf = a.acts.filter(x => x[0] === 'fgt').length;
+  const nf = a.acts.filter(x => sameAct(x[0], 'fgt')).length;
   if (k === 'fb' && ctO(a.s, o, 'Mobile')) return Math.max(0, c - 1);
   if (k === 'fgt' && nf === 1 && ((frOn() && a.fury) || (abOn() && o.tpl === 'pers'))) return 0;
   return c;
 }
 function frTwice(a, k) {
+  if (k === 'door') k = 'fgt';
   if (!/^(sht|fgt)$/.test(k)) return false;
-  const n = x => a.acts.filter(y => y[0] === x).length;
+  const n = x => a.acts.filter(y => sameAct(y[0], x)).length;
   if (n(k) !== 1) return false;
   const o = g().ops[a.s].find(x => x.id == a.id);
   if (k === 'fgt' && ((frOn() && a.fury) || (abOn() && o && o.tpl === 'pers'))) return true;
@@ -4916,7 +4929,6 @@ function frActF(a, o) {
         (r ? ' ORATOR: ' + esc(r.name) + '.' : ''),
     );
   }
-  if (o.mania) n.push('<b>Mania:</b> +1 APL.');
   if (n.length) h += `<p class="hint">${n.join(' ')}</p>`;
   if (isT(s, 'goremonger') && o.gore != null) {
     const G = g(),
@@ -5064,16 +5076,16 @@ const UACT = {
   salv: [['med', 'Medikit']],
 };
 const UTX = {
-  opt: "Until the start of its next activation, whenever it's shooting, enemy operatives cannot be obscured.",
-  fla: 'Inflict D3+2 damage on each other operative visible to and within 2". An enemy operative also gains a Poison token if the D3 is a 3. Treated as a Fight action.',
-  mia: 'One enemy operative visible to and within 7" (or a valid target) gains a Poison token; if it already has one, inflict 3 damage on it instead.',
-  vit: 'One friendly operative visible to and within 3": roll 2D6; on a 7 it regains 7 lost wounds, otherwise lost wounds equal to the highest D6. Once per turning point.',
-  tra: 'Decrease its own Gore Tank to increase the Gore Tank of one other friendly Goremonger within 8".',
+  opt: "Until the start of its next activation, whenever it's shooting, enemy operatives cannot be obscured. Not within enemy control range.",
+  fla: 'Inflict D3+2 damage on each other operative (friendly ones too) visible to and within 2"; roll separately for each. An enemy operative also gains a Poison token if the D3 is a 3. Treated as a Fight action. Not with a Conceal order.',
+  mia: 'One enemy operative visible to and within 7", or a valid target, gains a Poison token; if it already has one, inflict 3 damage on it instead. Not within enemy control range.',
+  vit: 'One friendly operative visible to and within 3": roll 2D6. If the total is 7, it regains 7 lost wounds, otherwise lost wounds equal to the highest D6. Once per Turning Point, not within enemy control range.',
+  tra: 'Decrease its own Gore Tank to increase the Gore Tank of one other friendly Goremonger within 8". Not within enemy control range.',
   gfu: 'Decrease its Gore Tank: all fleshskewer profiles have Severe until it uses the fleshskewer.',
-  das: 'A free Dash and a free Shoot action with dual autopistols (focused), in any order.',
-  ince: 'SUPPORT. One other friendly Sanctifier visible to and within 2" (excluding Confessor, Death Cult Assassin, Miraculist and ORATOR) adds 1 to its APL until the end of its next activation.',
-  tas: 'Change its order.',
-  med: 'One friendly Sanctifier within its control range regains up to 2D3 lost wounds.',
+  das: 'A free Dash and a free Shoot action with dual autopistols (focused), in any order. Not with a Conceal order, not within enemy control range.',
+  ince: 'SUPPORT. One other friendly Sanctifier visible to and within 2" (excluding Confessor, Death Cult Assassin, Miraculist and ORATOR) adds 1 to its APL stat until the end of its next activation. Not within enemy control range.',
+  tas: 'Change the order of this operative.',
+  med: 'One friendly Sanctifier within its control range regains up to 2D3 lost wounds. Not within enemy control range.',
 };
 function uaWhy(a, o, k) {
   if (a.acts.some(x => x[0] === 'ua:' + k || (k === 'fla' && x[2] === 'Flail'))) return 'Already used this activation';
@@ -5139,9 +5151,6 @@ function abActHtml(a, o) {
   const nt = [];
   if (isT(opp, 'sanctifiers') && alive(opp).some(x => x.tpl === 'drill') && frApl(a, o) > o.apl)
     nt.push('<b>Null Skull:</b> within 4" of the Drill Abbot its APL cannot be added to.');
-  if (o.incv) nt.push('<b>Incentivise:</b> +1 APL until the end of this activation.');
-  if (o.optics) nt.push('<b>Optics:</b> active.');
-  if (o.gf) nt.push('<b>Gore-Fuel:</b> fleshskewer has Severe.');
   if (nt.length) h += `<p class="hint">${nt.join(' ')}</p>`;
   if (t && t.ab && t.ab.length)
     h += `<details class="sm" style="margin-bottom:8px"><summary>Abilities: ${t.ab.map(x => esc(x[0])).join(', ')}</summary><ul class="rl">${t.ab.map(x => `<li><b>${esc(x[0])}:</b> ${esc(x[1])}</li>`).join('')}</ul></details>`;
@@ -5161,8 +5170,8 @@ function abOptHtml(w) {
       'ih',
       (o.tpl === 'cap' ? 'Iron Halo' : 'Impending Apotheosis') + ': ignore the damage of one Normal Dmg attack dice (once per battle)',
     ]);
-  if (o && o.tpl === 'miss') it.push(['stw', 'More than 6" from other friendly operatives (Spread the Word): Severe']);
-  if (o && o.tpl === 'st' && !shoot) it.push(['rts', 'Rooftop Stalker: Vantage condition met (Relentless)']);
+  if (o && o.tpl === 'miss') it.push(['stw', 'More than 6" from other friendly operatives (Spread the Word of the God-Emperor): Severe']);
+  if (o && o.tpl === 'st' && !shoot) it.push(['rts', 'Rooftop Stalker: dropped from Vantage terrain (2"+ high) this activation, or the enemy operative is on it (Relentless)']);
   if (w && shoot && isT(s, 'sanctifiers') && alive(s).some(x => x.tpl === 'salv'))
     it.push(['cvf', 'Conversion Field: shooter more than 6" away, target within 6" of the Salvationist (Save improved by 1)']);
   if (isT(s, 'sanctifiers') && alive(s).some(x => x.tpl === 'drill') && (w ? d.cond.injD : d.cond.injA))
@@ -5174,13 +5183,13 @@ function abOptHtml(w) {
   if (o && o.tpl === 'sk') n.push('<b>Brutish:</b> Critical Dmg on it can be inflicted as Normal Dmg instead.');
   if (o && o.tpl === 'es' && w && shoot) n.push('<b>Camo Cloak:</b> Saturate is ignored, it has the Stealthy Chapter Tactic.');
   if (o && o.tpl === 'mira' && !o.mir) n.push('<b>Miracle:</b> the first time it would be incapacitated it stays with 1 wound.');
-  if (o && o.tpl === 'miss') n.push('<b>Holy Relic:</b> with a holy relic it always benefits from the SERMON.');
+  if (o && o.tpl === 'miss') n.push('<b>Holy Relic:</b> if equipped with a holy relic, it always benefits from the SERMON.');
   if (o && o.tpl === 'prea') n.push('<b>Defend the Faith:</b> while it controls an objective marker it benefits from the SERMON.');
   if (o && o.tpl === 'cher' && w && shoot)
     n.push('<b>Cherub:</b> with a Conceal order and in cover it cannot be selected as a valid target (except within 2").');
-  if (o && o.tpl === 'dca' && !shoot) n.push('<b>Bladed Stance:</b> can resolve one success first, to block.');
+  if (o && o.tpl === 'dca' && !shoot) n.push('<b>Bladed Stance:</b> can resolve one of its successes before the normal order; that success must block.');
   if (o && o.tpl === 'pers' && !shoot)
-    n.push('<b>Fanatical Retribution:</b> if incapacitated during a Fight action, it strikes once more.');
+    n.push('<b>Fanatical Retribution:</b> if incapacitated during the Fight action, it can strike with one of its unresolved successes before it is removed.');
   if (n.length) h += `<p class="hint">${n.join(' ')}</p>`;
   return h;
 }
@@ -5305,6 +5314,22 @@ function onFrClick(k, t) {
   const ao = () => G.act && G.ops[G.act.s].find(x => x.id == G.act.id);
   const fo = (ss, id) => G.ops[ss].find(x => x.id == id);
   switch (k) {
+    case 'ape': {
+      const o = fo(s, t.dataset.id),
+        e = t.dataset.k;
+      if (!o) return false;
+      push();
+      if (o.ape && o.ape[e]) {
+        delete o.ape[e];
+        if (!Object.keys(o.ape).length) delete o.ape;
+        log(o.name + ': APL −1 (' + APE[e][0] + ') removed');
+      } else {
+        apeAdd(o, e);
+        if (ao() === o) o.ape[e].a = G.act.acts.length ? 0 : 1;
+      }
+      if (/^fx\|/.test(INFO_CUR || '')) showInfo(INFO_CUR, true);
+      return true;
+    }
     case 'ora': {
       push();
       G.orator = G.orator || {};
@@ -5589,6 +5614,11 @@ function abEndAct(o) {
     delete o.incv;
     delete o.incvA;
   }
+  /* APL −1 that was there when the activation started ends now */
+  if (o && o.ape) {
+    Object.keys(o.ape).forEach(k => o.ape[k].a && delete o.ape[k]);
+    if (!Object.keys(o.ape).length) delete o.ape;
+  }
 }
 
 const WRX = { Balanced: 'Balanced: you can re-roll one attack dice.' };
@@ -5603,7 +5633,7 @@ const GENX = {
   ],
   kill: [
     'Kill Op',
-    "You start without a kill grade. It increases with each incapacitated enemy operative, up to grade 5. Each new grade scores 1VP. At the end of the battle you score 1 more VP if your grade is higher than your opponent's. How many kills a grade needs depends on the starting number of enemy operatives (table in the Scoring tab). No more than 6VP can be scored from one op.",
+    "You start without a kill grade. As enemy operatives are incapacitated, your kill grade goes up until it reaches 5. How many must be incapacitated for each grade depends on the starting number of enemy operatives: see the table. Whenever you move to a new kill grade, you score 1VP. At the end of the battle, if your kill grade is higher than your opponent's, you score 1VP. No more than 6VP can be scored from one op.",
   ],
   prim: [
     'Primary Op',
@@ -5611,7 +5641,7 @@ const GENX = {
   ],
   cr: [
     'Command Re-roll',
-    'Firefight Ploy from the Core Rules for 1CP, available to every team. After an attack or defence roll, re-roll one of your dice. A dice can never be re-rolled more than once.',
+    'Firefight Ploy from the Core Rules for 1CP, available to every team. Use it after rolling your attack or defence dice: re-roll one of those dice. It is the only ploy you can use more than once per Turning Point. A dice can never be re-rolled more than once, and the new result counts even if it is worse.',
   ],
 };
 const ib = (k, lab) =>
@@ -5889,6 +5919,7 @@ function feInfo(team, n) {
 }
 
 function infoContent(k) {
+  if (k === 'src' || /^fx\|/.test(k)) return fxInfo(k);
   {
     const x0 = ssInfo(k);
     if (x0) return x0;
@@ -5991,6 +6022,185 @@ function hideInfo() {
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') hideInfo();
 });
+/* rules/effects: Active effects of an operative, colour-coded by the kind of rule they come from; totals of APL and Move */
+/* kind of source: [name, colour, how long it lasts, examples]. The letter is shown with the colour, so nobody has to rely on the colour alone. */
+const SRC = {
+  S: ['Strategy Ploy', '#f2b53c', 'Until the end of the Turning Point, unless the ploy says otherwise.', 'Combat Doctrine, Contagion, Fervent Brawl'],
+  F: ['Firefight Ploy', '#ff86ad', 'As the ploy says: one roll, one action or the rest of the activation.', 'Shock Assault, Sickening Resilience, Rosarius'],
+  R: ['Faction rule', '#b99bff', 'Always on, or until a token is removed or a level is spent.', 'Chapter Tactics, Poison, Gore Tank, SERMON, Blaze'],
+  A: ['Operative ability', '#86d672', "Always on for that operative, or as long as its unique action (1AP) says. Some affect operatives near it.", 'Camo Cloak, Optics, Incentivise, Null Skull'],
+  E: ['Equipment', '#69b7ff', 'The whole battle, once per Turning Point, or a limited number of uses.', 'Plague Bells, Purity Seals, Stun Grenade'],
+  W: ['Weapon rule', '#e2d3a0', 'The attack with that weapon. Stun lasts longer.', 'Severe, Piercing 1, Lethal 5+, Stun'],
+  C: ['Core rule or terrain', '#bfc4b8', 'As long as the situation lasts.', 'Injured, order, cover, obscured, Vantage, assisting'],
+  M: ['Mission or Nemesis rule', '#4fd6c3', 'As the mission or datacard says.', 'Ambush Advantage, Extra Defence, Sickening Emissions'],
+};
+const srcB = c => `<i class="srcb" style="--s:${SRC[c][1]}" title="${SRC[c][0]}">${c}</i>`;
+/* kind of source of a rule by its name, for the lists of the dice helper */
+let SRCN = null;
+function srcOf(label) {
+  if (!SRCN) {
+    SRCN = {};
+    const put = (n, c) => (SRCN[n.replace(/ \(\d?AP\)$/, '')] = c);
+    WR.forEach(r => put(r[1], 'W'));
+    ['Extra Defence', 'Armoured', 'Tough', 'Xenotech Shielding', 'Ambush Advantage', 'Implacable', NALG.TYRANID[1]].forEach(n => put(n, 'M'));
+    Object.values(TD).forEach(t => {
+      t.ops.forEach(o => o.ab.forEach(x => put(x[0], 'A')));
+      t.fac.forEach(x => put(x[0], 'R'));
+      t.eq.forEach(x => put(x[0], 'E'));
+      t.ploys.forEach(x => put(x[0], x[1]));
+    });
+    Object.keys(CTX).concat(['Sermon']).forEach(n => put(n, 'R'));
+    put('Spread the Word of the God-Emperor', 'A');
+  }
+  if (/\((Chapter Tactic|Sanguavitae)\)/.test(label)) return 'R';
+  return SRCN[label] || SRCN[label.split(' + ')[0].replace(/ \d\+?$/, '')] || 'C';
+}
+/* APL −1 until the end of the operative's next activation: key -> [name, kind of source] */
+const APE = { stun: ['Stun', 'W'], sgr: ['Stun Grenade', 'E'], nurg: ['Nurglings', 'S'] };
+function apeAdd(o, k) {
+  if (!o || o.inc || o.nem) return;
+  o.ape = o.ape || {};
+  if (!o.ape[k]) log(o.name + ': APL −1 (' + APE[k][0] + ') until the end of its next activation');
+  o.ape[k] = { n: 1 };
+}
+/* all changes to the APL stat: [kind of source, name, value, duration] */
+function aplFx(a, o) {
+  const L = [];
+  if (frOn() && o.mania) L.push(['R', 'Mania', 1, 'until the start of its next activation']);
+  if (abOn() && o.incv) L.push(['A', 'Incentivise', 1, 'until the end of its next activation']);
+  if (frOn() && a && a.blzA) L.push(['R', 'Blaze', -1, 'until the end of this activation']);
+  Object.keys(o.ape || {}).forEach(k => L.push([APE[k][1], APE[k][0], -1, 'until the end of its next activation']));
+  return L;
+}
+/* Move stat right now; never less than 4" */
+const moveNow = (s, o, mv) => (isInj(o) && !moveIgnored(s, o) ? Math.min(mv, Math.max(4, mv - 2)) : mv);
+/* strategy ploys that act on the opponent's operatives; Nurglings is tracked with the APL buttons */
+const SPFOE = { Contagion: 1, Nurglings: 0 };
+/* firefight ploys that still matter after the moment they are used */
+const FPLAST = ['Shock Assault', 'Wrath of Vengeance', 'Unbridled Aggression', 'Gorethirst', 'Lacerate Flesh', 'Sickening Resilience'];
+/* effects on this one operative right now: {c kind, n name, t text, bad = to its disadvantage, k key of the info pop-up} */
+function fxOwn(s, o) {
+  const G = g(),
+    a = G.act && G.act.s === s && G.act.id == o.id ? G.act : null,
+    L = [],
+    tk = o.tok || {};
+  if (o.inc) return L;
+  if (isInj(o)) {
+    const ig = o.nem ? '' : injIgn(s);
+    if (ig) L.push({ c: srcOf(ig), n: ig, t: 'injured, but the changes to its stats are ignored', sh: 'injury ignored' });
+    else L.push({ c: 'C', n: 'Injured', t: 'Move −2" (minimum 4"), Hit of its weapons worsened by 1' + (o.nem ? ' (note exceptions from traits)' : ''), sh: '', bad: 1, k: 'kw|inj' });
+  }
+  const ap = o.nem ? [] : aplFx(a, o),
+    res = ap.length && ctO(s, o, 'Resolute');
+  ap.forEach(([c, n, v, d]) => L.push({ c, n, t: `APL ${v > 0 ? '+1' : '−1'} ${d}`, sh: `APL ${v > 0 ? '+1' : '−1'}`, bad: v < 0 }));
+  if (res) L.push({ c: 'R', n: 'Resolute', t: 'changes to its APL stat are ignored', sh: 'APL changes ignored', k: 'ctx|Resolute' });
+  if (frOn() && tk.poison) L.push({ c: 'R', n: 'Poison token', t: '1 damage whenever it is activated', sh: '', bad: 1, k: 'kw|pois' });
+  if (frOn() && tk.blaze) L.push({ c: 'R', n: 'Blaze token', t: 'D3 damage whenever it is activated, then remove the token on a 3+ or for APL −1', sh: '', bad: 1, k: 'kw|blaze' });
+  if (frOn() && tk.bleed) L.push({ c: 'A', n: 'Bleeding token', t: 'a Goremonger within 8" can remove it to increase its Gore Tank', sh: '', bad: 1, k: 'kw|bleed' });
+  if (frOn() && (frOrator(s) || {}).id == o.id) L.push({ c: 'R', n: 'ORATOR', t: 'friendly Sanctifiers within ' + (o.tpl === 'conf' ? 6 : 3) + '" benefit from the SERMON', sh: '', k: 'kw|orat' });
+  if (abOn() && o.optics) L.push({ c: 'A', n: 'Optics', t: 'when it shoots, enemy operatives cannot be obscured, until the start of its next activation', sh: '' });
+  if (abOn() && o.gf) L.push({ c: 'A', n: 'Gore-Fuel', t: 'its fleshskewer has Severe until it is used', sh: '' });
+  if (nAmb(s, o)) L.push({ c: 'M', n: 'Ambush Advantage', t: 'set up this Turning Point: its weapons have Accurate 1', sh: 'Accurate 1' });
+  if (a && a.fury) L.push({ c: 'R', n: 'Fury', t: 'two Fight actions this activation, the second one is free', sh: '' });
+  if (a && a.rage) L.push({ c: 'R', n: 'Rage', t: '+1 Atk for its melee weapons for this Fight action', sh: '+1 Atk' });
+  if (a)
+    (a.fp || []).forEach(([ps, n]) =>
+      L.push({ c: 'F', n, t: (ps === s ? '' : esc(pname(ps)) + ': ') + ((plx(ps, n) || {}).k || 'used this activation'), sh: '', bad: ps !== s, k: 'p|' + ps + '|' + n }),
+    );
+  return L;
+}
+/* strategy ploys in use that can affect this operative */
+function fxPloys(s, o) {
+  const G = g(),
+    L = [];
+  [0, 1].forEach(ps => {
+    if (o.nem || o.beh || o.dc ? ps === s : false) return;
+    if ((ps === 1 && pve()) || !S.cfg.p[ps]) return;
+    (S.cfg.p[ps].ploys || [])
+      .filter(x => x.t === 'S' && G.used[ps][x.id])
+      .forEach(x => {
+        const X = plx(ps, x.n) || {},
+          foe = SPFOE[x.n],
+          ch = pch(ps, x.n);
+        if (X.du === 'Immediately.' || foe === 0 || (foe ? ps === s : ps !== s)) return;
+        const c = ((X.ch || []).find(z => z[0] === ch) || [])[1];
+        L.push({ c: 'S', n: x.n + (ch ? ': ' + ch : ''), t: x.n === 'Adaptive Tactics' && ch ? 'secondary Chapter Tactic this Turning Point' : c ? c + ': Balanced' : plk(ps, x), bad: !!foe, k: 'p|' + ps + '|' + x.n });
+      });
+  });
+  return L;
+}
+/* rules that are on for the whole battle */
+function fxAlways(s, o) {
+  const L = [],
+    td = tdOf(s),
+    t = tplOf(s, o),
+    p = S.cfg.p[s];
+  if (o.nem || o.beh || o.dc || !td || !t) return L;
+  if (frOn()) {
+    if (isT(s, 'angel-of-death')) Object.keys(CTX).filter(k => ctO(s, o, k)).forEach(k => L.push({ c: 'R', n: k, k: 'ctx|' + k }));
+    td.fac.filter(x => x[0] !== 'Chapter Tactics').forEach(x => L.push({ c: 'R', n: x[0], k: 'xfr|' + s }));
+  }
+  if (abOn()) (t.ab || []).forEach((x, i) => L.push({ c: 'A', n: x[0], k: 'xab|' + s + '|' + o.id + '|' + i }));
+  td.eq.filter(e => p.equip['f:' + e[0]]).forEach(e => L.push({ c: 'E', n: e[0], k: 'fe|' + p.team + '|' + e[0] }));
+  return L;
+}
+/* short chips on an operative card */
+const fxChips = (s, o) =>
+  fxOwn(s, o)
+    .map(e => `<span class="fxc${e.bad ? ' bad' : ''}" style="--s:${SRC[e.c][1]}" title="${esc(SRC[e.c][0] + ': ' + e.n + ', ' + e.t)}">${srcB(e.c)}<span>${esc(e.n)}${e.sh ? ' <b>' + esc(e.sh) + '</b>' : ''}</span></span>`)
+    .join('');
+const fxRow = e =>
+  `<li class="fxl${e.bad ? ' bad' : ''}" style="--s:${SRC[e.c][1]}">${srcB(e.c)}<span><b>${esc(e.n)}</b>${e.k ? ib(e.k, e.n + ' explain') : ''} ${e.bad ? '<span class="fxm">disadvantage</span> ' : ''}${esc(e.t)}</span></li>`;
+/* the whole overview: totals, effects now, ploys, rules that are always on */
+function fxPanel(s, o) {
+  const G = g(),
+    t = tplOf(s, o),
+    a = G.act && G.act.s === s && G.act.id == o.id ? G.act : null,
+    own = fxOwn(s, o),
+    pl = fxPloys(s, o),
+    al = fxAlways(s, o),
+    tot = [];
+  if (!o.nem) {
+    const n = frApl(a || { s, acts: [] }, o),
+      fx = ctO(s, o, 'Resolute') ? [] : aplFx(a, o),
+      cut = fx.reduce((x, y) => x + y[2], 0);
+    tot.push(
+      `<span>APL <b>${n}</b>${fx.length ? ` = ${o.apl} ${fx.map(([c, m, v]) => `<span class="fxt" style="--s:${SRC[c][1]}">${v > 0 ? '+' : '−'}1 ${esc(m)}</span>`).join(' ')}${Math.abs(cut) > 1 ? ' (never more than 1 above or below)' : ''}` : ''}</span>`,
+    );
+  }
+  if (t && t.mv) {
+    const m = moveNow(s, o, t.mv);
+    tot.push(`<span>Move <b>${m}"</b>${m !== t.mv ? ` = ${t.mv}" <span class="fxt" style="--s:${SRC.C[1]}">−${t.mv - m}" Injured</span>` : ''}</span>`);
+  }
+  if (t && t.sv) tot.push(`<span>Save <b>${t.sv}+</b></span>`);
+  if (isInj(o) && !o.nem && !injIgn(s)) tot.push(`<span>Hit <span class="fxt" style="--s:${SRC.C[1]}">1 worse, Injured</span></span>`);
+  const b = (k, n) => `<button class="mini${o.ape && o.ape[k] ? ' on' : ''}" data-a="f:ape" data-s="${s}" data-id="${esc(o.id)}" data-k="${k}">${srcB(APE[k][1])} ${n}</button>`;
+  const nur = [0, 1].some(x => x !== s && !(x === 1 && pve()) && isT(x, 'plague-marines'));
+  return `<div class="fxp"><div class="fxtot">${tot.join('')}</div>${
+    own.length || pl.length ? `<ul class="fxu">${own.concat(pl).map(fxRow).join('')}</ul>` : '<p class="hint">No temporary effects.</p>'
+  }${
+    o.nem ? '' : `<div class="row fxa"><span class="sm mut">APL −1 until the end of its next activation:</span>${b('stun', 'Stun')}${b('sgr', 'Stun Grenade')}${nur ? b('nurg', 'Nurglings') : ''}</div>`
+  }${
+    al.length
+      ? `<p class="sm mut" style="margin:8px 0 4px">Always on (tap for the rule):</p><div class="fxr">${al.map(e => `<button type="button" class="fxc" style="--s:${SRC[e.c][1]}" data-a="info" data-k="${esc(e.k)}">${srcB(e.c)}<span>${esc(e.n)}</span></button>`).join('')}</div>`
+      : ''
+  }</div>`;
+}
+const fxBox = (s, o) => `<div class="box fxb"><h3>Active effects${ib('src', 'What the colours mean')}</h3>${fxPanel(s, o)}</div>`;
+function fxInfo(k) {
+  if (k === 'src')
+    return {
+      t: 'Where effects come from',
+      s: 'Colours of the active effects',
+      h: `<p>Every effect on an operative comes from one of these kinds of rules. The letter and colour are the same on the operative cards, in the active effects and in the dice helper.</p><dl class="srcl">${Object.entries(SRC)
+        .map(([c, x]) => `<dt>${srcB(c)} ${x[0]}</dt><dd>${esc(x[2])} <span class="mut">For example: ${esc(x[3])}.</span></dd>`)
+        .join('')}</dl><p class="hint">A dashed outline marks an effect to the operative's disadvantage. The tracker does not know distances: check conditions such as “within 3"” on the table.</p>`,
+    };
+  const r = k.split('|'),
+    G = g(),
+    o = G && G.ops[+r[1]] && G.ops[+r[1]].find(x => String(x.id) === r[2]);
+  return o ? { t: o.name, s: 'Active effects', h: fxPanel(+r[1], o) + `<p class="hint">${ib('src', 'What the colours mean')} What the colours mean</p>` } : null;
+}
 /* rules/keywords: Tappable keywords and their explanations */
 /* ===== Schlüsselwörter: hervorheben und erklären (eigene Worte, nach Core Rules, Killzones und Team-Regeln) ===== */
 const CR = 'the-rules/core-rules/',
@@ -6019,7 +6229,7 @@ const KW = [
     'Heavy \\([A-Za-z ]+ only\\)',
     'Heavy (x only)',
     'Weapon rule',
-    "The operative cannot shoot with this weapon if it has moved during this activation or counteraction, and cannot move after using it. Only the named move is allowed, e.g. a Dash with “Heavy (Dash only)”. The Guard action isn't prevented.",
+    "An operative cannot use this weapon in an activation or counteraction in which it moved, and cannot move in one in which it used this weapon. Only the named move is allowed, e.g. Dash with “Heavy (Dash only)”. The Guard action isn't prevented.",
     APX,
   ],
   [
@@ -6035,7 +6245,7 @@ const KW = [
     'Accurate(?: \\d)?',
     'Accurate x',
     'Weapon rule',
-    'You can retain up to x attack dice as normal successes without rolling them. Several Accurate rules together count as Accurate 2.',
+    'You can retain up to x attack dice as normal successes without rolling them. If a weapon has more than one instance of Accurate, you can treat them as one Accurate 2 instead.',
     APX,
   ],
   ['bal', 'Balanced', 'Balanced', 'Weapon rule', 'You can re-roll one of your attack dice.', APX],
@@ -6047,13 +6257,13 @@ const KW = [
     'The selected valid target is the primary target. Then shoot each secondary target separately: all other operatives visible to and within x of the primary target, including friendly ones and those with a Conceal order. Secondary targets are in cover and obscured if the primary target was.',
     APX,
   ],
-  ['bru', 'Brutal', 'Brutal', 'Weapon rule', 'The enemy can only block with critical successes.', APX],
+  ['bru', 'Brutal', 'Brutal', 'Weapon rule', 'Your opponent can only block with critical successes.', APX],
   [
     'cea',
     'Ceaseless',
     'Ceaseless',
     'Weapon rule',
-    'You can re-roll all of your attack dice with one particular result, for example all 2s.',
+    'You can re-roll any of your attack dice results of one result, for example any of your results of 2.',
     APX,
   ],
   [
@@ -6069,7 +6279,7 @@ const KW = [
     'Hot',
     'Hot',
     'Weapon rule',
-    "After using it, roll a D6. If the result is less than the weapon's Hit stat, the operative suffers damage equal to double the result. With several uses in one action (e.g. Blast), only one roll.",
+    "After an operative uses this weapon, roll one D6. If the result is less than the weapon's Hit stat, inflict damage on that operative equal to the result multiplied by two. If the weapon is used several times in one action (e.g. Blast), still only roll once.",
     APX,
   ],
   [
@@ -6077,7 +6287,7 @@ const KW = [
     'Lethal(?: \\d\\+)?',
     'Lethal x+',
     'Weapon rule',
-    'Successes of x+ are critical successes, for example with Lethal 5+ all 5s and 6s.',
+    'Your successes equal to or greater than x are critical successes, for example results of 5 and 6 with Lethal 5+.',
     APX,
   ],
   [
@@ -6094,7 +6304,7 @@ const KW = [
     'Punishing',
     'Punishing',
     'Weapon rule',
-    'If you retain at least one critical success, you can retain one fail as a normal success.',
+    'If you retain any critical successes, you can retain one of your fails as a normal success instead of discarding it.',
     APX,
   ],
   ['rng', 'Range \\d+"', 'Range x', 'Weapon rule', 'Only operatives within x of the active operative can be valid targets.', APX],
@@ -6104,7 +6314,7 @@ const KW = [
     'Rending',
     'Rending',
     'Weapon rule',
-    'If you retain at least one critical success, you can retain one normal success as a critical success.',
+    'If you retain any critical successes, you can retain one of your normal successes as a critical success instead.',
     APX,
   ],
   ['sat', 'Saturate', 'Saturate', 'Weapon rule', 'The defender cannot retain cover saves.', APX],
@@ -6121,7 +6331,7 @@ const KW = [
     'Severe',
     'Severe',
     'Weapon rule',
-    "If you don't retain any critical successes, you can change one normal success to a critical success. Devastating and Piercing Crits then apply, Punishing and Rending don't.",
+    "If you don't retain any critical successes, you can change one of your normal successes to a critical success. Devastating and Piercing Crits still take effect, but Punishing and Rending don't.",
     APX,
   ],
   [
@@ -6129,7 +6339,7 @@ const KW = [
     'Shock(?! Assault| Array)',
     'Shock',
     'Weapon rule',
-    "With the first strike with a critical success in each sequence, also discard one of the enemy's unresolved normal successes, or a critical success if it has none.",
+    "The first time you strike with a critical success in each sequence, also discard one of your opponent's unresolved normal successes (or a critical success if there are none).",
     APX,
   ],
   ['sil', 'Silent', 'Silent', 'Weapon rule', 'The operative can shoot with this weapon even with a Conceal order.', APX],
@@ -6138,7 +6348,7 @@ const KW = [
     'Stun(?! [Gg]renade| test)',
     'Stun',
     'Weapon rule',
-    'If you retain at least one critical success, the target has APL −1 until the end of its next activation.',
+    'If you retain any critical successes, subtract 1 from the APL stat of the operative this weapon is used against until the end of its next activation.',
     APX,
   ],
   [
@@ -6193,7 +6403,7 @@ const KW = [
     'Place Marker',
     'Place Marker (1AP)',
     'Action',
-    "Place a carried marker within the operative's control range. If a carrier is incapacitated, it must do this for 0AP before it is removed. Not during the same activation as Pick Up Marker.",
+    "Place a marker the active operative is carrying within its control range. An operative carrying a marker that is incapacitated must do this for 0AP before it is removed. Otherwise not during the same activation as Pick Up Marker.",
     CR + '#Place-Marker',
   ],
   [
@@ -6225,7 +6435,7 @@ const KW = [
     'Charge',
     'Charge (1AP)',
     'Action',
-    'Like Reposition with an additional 2". The operative can move within enemy control range and must finish there. If it reaches an enemy operative that no friendly operative is within control range of, it cannot leave that operative\'s control range again. Not with a Conceal order, not if already within enemy control range, and not during the same activation as Fall Back or Reposition.',
+    'Like Reposition, but the operative can move an additional 2". It can move, and must finish the move, within control range of an enemy operative. If it moves within control range of an enemy operative that no other friendly operative is within control range of, it cannot leave that control range. Not with a Conceal order, not if already within control range of an enemy operative, and not during the same activation as Reposition, Dash or Fall Back.',
     CR + '#Charge',
   ],
   [
@@ -6233,7 +6443,7 @@ const KW = [
     'Shoot',
     'Shoot (1AP)',
     'Action',
-    'Select a ranged weapon, select a valid target with no friendly operatives within its control range, roll attack and defence dice, resolve damage. Not with a Conceal order (except Silent) and not while within control range of an enemy operative.',
+    'Select a ranged weapon and collect attack dice equal to its Atk stat. Select an enemy operative that is a valid target and has no friendly operatives within its control range. Roll the attack dice; the defender rolls three defence dice. Defence successes block attack successes: a normal one blocks a normal one, two normal ones block a critical one, a critical one blocks either. Each unblocked success inflicts damage. Not with a Conceal order (except with Silent) and not while within control range of an enemy operative.',
     CR + '#Shoot',
   ],
   [
@@ -6241,7 +6451,7 @@ const KW = [
     'Fight',
     'Fight (1AP)',
     'Action',
-    "Select an enemy operative within control range; it retaliates. Both select a melee weapon and roll simultaneously. Alternating, starting with the attacker, each resolves one success: a strike inflicts damage, a block cancels one of the enemy's unresolved successes. Each assisting friendly operative improves the Hit stat by 1.",
+    "Select an enemy operative within the active operative's control range; it retaliates. Both players select a melee weapon and roll their attack dice simultaneously. Then, starting with the attacker, they alternate resolving one success. Strike: inflict its damage. Block: discard one of the opponent's unresolved successes (a normal success only blocks a normal one, a critical success blocks either). Each friendly operative that assists improves the Hit stat by 1: it must be within control range of the enemy operative in that fight and not of another enemy operative.",
     CR + '#Fight',
   ],
   [
@@ -6265,7 +6475,7 @@ const KW = [
     '[Cc]ounteract(?:s|ed|ing|ions?)?',
     'Counteract',
     'Core rule',
-    'If all your operatives are expended but your opponent still has ready ones, instead of an activation you can have one of your expended operatives with an Engage order perform a 1AP action for free (not Guard). Each operative only once per TP, moving no more than 2". Optional.',
+    'When you would activate a ready friendly operative, if all your operatives are expended but your opponent still has ready operatives, you can select an expended friendly operative with an Engage order to perform a 1AP action (excluding Guard) for free. Each operative can only counteract once per Turning Point and cannot move more than 2" while doing so. Counteracting is optional. It is not an activation, so action restrictions do not apply.',
     CR + '#Counteract',
   ],
   // Orders und Grundbegriffe
@@ -6274,7 +6484,7 @@ const KW = [
     'Engage',
     'Engage',
     'Order',
-    'The operative acts as normal and can counteract. It is a valid target as soon as it is visible; in cover, however, it gets a cover save.',
+    'The operative can perform actions as normal and can counteract. It is a valid target whenever it is visible. If it is in cover, it has a cover save.',
     CR + '#Orders',
   ],
   [
@@ -6282,7 +6492,7 @@ const KW = [
     'Conceal',
     'Conceal',
     'Order',
-    'The operative cannot perform Shoot or Charge and cannot counteract. In exchange, it is not a valid target while in cover. All operatives are set up with Conceal; the order is changed when activating.',
+    'The operative cannot perform Shoot and Charge actions, and it cannot counteract. However, it is not a valid target while in cover. Operatives are set up before the battle with a Conceal order; you select the order whenever the operative is activated.',
     CR + '#Orders',
   ],
   [
@@ -6298,7 +6508,7 @@ const KW = [
     '(?:in )?[Cc]over(?: saves?)?',
     'Cover',
     'Core rule',
-    'An operative is in cover if intervening terrain is within its control range, but not if the other operative is within 2". With a Conceal order it is not a valid target while in cover. With an Engage order it is a valid target but gets a cover save: one defence dice counts as a normal success without being rolled.',
+    'An operative is in cover if there is intervening terrain within its control range. It cannot be in cover while within 2" of the other operative. In cover with a Conceal order, it is not a valid target. In cover with an Engage order, it is a valid target but has a cover save: the defender can retain one normal success without rolling it. An operative cannot be in cover from and obscured by the same terrain feature; the defender selects one of them.',
     CR + '#Cover',
   ],
   [
@@ -6306,7 +6516,7 @@ const KW = [
     '[Oo]bscured',
     'Obscured',
     'Core rule',
-    'An operative is obscured if intervening Heavy terrain is more than 1" from both operatives. When shooting it, the attacker discards one success of their choice, and all critical successes count as normal successes.',
+    'An operative is obscured if there is intervening Heavy terrain, but not by the parts of it that are within 1" of either operative. While the target is obscured, the attacker must discard one success of their choice, and all their critical successes are retained as normal successes and cannot be changed to critical successes.',
     CR + '#Obscured',
   ],
   [
@@ -6338,7 +6548,7 @@ const KW = [
     '[Ii]njured',
     'Injured',
     'Core rule',
-    'If an operative has fewer than half its starting wounds, it is injured: Move −2" and its weapons\' Hit stat is worsened by 1.',
+    'While an operative has fewer than half its starting wounds remaining, it is injured: subtract 2" from its Move stat and worsen the Hit stat of its weapons by 1. A Move stat can never be changed to less than 4".',
     CR + '#Damage',
   ],
   [
@@ -6346,7 +6556,7 @@ const KW = [
     '[Ii]ncapacitated',
     'Incapacitated',
     'Core rule',
-    "When an operative's wounds are reduced to 0, it is incapacitated and removed from the killzone. If a rule allows it to act first, it can perform no more than one free action (except Place Marker).",
+    "When an operative's wounds are reduced to 0 or less, it is incapacitated, then removed from the killzone. If rules allow it to perform a free action before it is removed, it cannot perform more than one (excluding Place Marker).",
     CR + '#Damage',
   ],
   [
@@ -6354,7 +6564,7 @@ const KW = [
     '[Cc]ontest(?:s|ed|ing)?',
     'Contesting and controlling markers',
     'Core rule',
-    "Operatives contest markers within their control range. A side controls a marker if the total APL of its operatives there is higher than the enemy's. Control doesn't change during an action. An operative carrying a marker contests and controls it alone.",
+    "Operatives contest markers within their control range. Friendly operatives control a marker if the total APL stat of those contesting it is greater than that of the enemy operatives contesting it. Control cannot change during an action. While an operative is carrying a marker, it contests and controls that marker and is the only operative that can.",
     CR + '#Markers',
   ],
   [
@@ -6362,7 +6572,7 @@ const KW = [
     'APL',
     'APL',
     'Core rule',
-    'Action Point Limit: how many action points an operative can spend per activation. Each action only once per activation.',
+    'Action Point Limit: how many action points (AP) an operative can spend on actions during its activation. It is also used to determine control of markers. However many changes affect it, the total can never be more than 1 above or 1 below the normal APL.',
     CR + '#Datacards',
   ],
   [
@@ -6370,7 +6580,7 @@ const KW = [
     '[Ss]trategic Gambits?|STRATEGIC GAMBIT',
     'Strategic Gambit',
     'Core rule',
-    'In the Gambit step of the Strategy phase, players alternate, initiative first, using a Strategic Gambit or passing until both pass in succession. Most are Strategy Ploys. Each gambit only once per TP.',
+    'In the Gambit step of the Strategy phase, starting with the player who has initiative, the players alternate either using a STRATEGIC GAMBIT or passing, until both have passed in succession. Every Strategy Ploy is a STRATEGIC GAMBIT. You cannot use the same STRATEGIC GAMBIT more than once per Turning Point.',
     CR + '#3.-Gambit',
   ],
   [
@@ -6378,7 +6588,7 @@ const KW = [
     'Command Re-roll',
     'Command Re-roll',
     'Firefight Ploy · 1CP',
-    'After an attack or defence roll, re-roll one of your dice. A dice can never be re-rolled more than once.',
+    'Use this after rolling your attack or defence dice: re-roll one of those dice. A dice can never be re-rolled more than once.',
     CR + '#Ploys',
   ],
   [
@@ -6395,7 +6605,7 @@ const KW = [
     'Heavy(?! Intercessor| bolter| Gunner| Rubble| Barricade| Wreck| Debris| \\()',
     'Heavy (Terrain)',
     'Terrain',
-    'Larger terrain. If it is intervening, it can make an operative obscured.',
+    'Larger terrain. Intervening Heavy terrain makes an operative obscured, except the parts within 1" of either operative. It also provides cover if it is intervening and within the operative\'s control range.',
     KZR + '#Heavy',
   ],
   [
@@ -6411,7 +6621,7 @@ const KW = [
     'Vantage',
     'Vantage',
     'Terrain',
-    'Upper levels operatives can be placed on; also Light terrain. When an operative shoots from there at an Engage target at least 2" lower, its weapon has Accurate 1, Accurate 2 if 4" or more lower. Lower Conceal targets cannot use Light terrain for cover, but keep the cover save (or two, or one critical). Heavy terrain connected to the Vantage surface of the shooter or target doesn\'t make it obscured.',
+    'Upper levels that operatives can be placed on; also Light terrain. (1) Whenever an operative on Vantage terrain is shooting an operative with an Engage order, its weapon has Accurate 1 if the target is at least 2" lower, or Accurate 2 if at least 4" lower. (2) When it selects a valid target, operatives with a Conceal order at least 2" lower cannot use Light terrain for cover. They keep their cover save, and the defender can retain it as a critical success or retain one additional cover save. (3) For obscured, ignore Heavy terrain connected to the Vantage terrain that the active operative or the target is on.',
     KZR + '#Vantage',
   ],
   [
@@ -6419,7 +6629,7 @@ const KW = [
     'Accessible',
     'Accessible',
     'Terrain',
-    'Operatives can move through this terrain, but it costs an additional 1". Only the centre of the base needs to fit through.',
+    'Operatives can move through this terrain, but it counts as an additional 1" to do so. Only the centre of the base needs to move through it, so the base size is irrelevant.',
     KZR + '#Accessible',
   ],
   [
@@ -6476,7 +6686,7 @@ const KW = [
     'Poison',
     'Poison',
     'Weapon rule · Plague Marines',
-    "If the weapon inflicts damage when resolving, the target (not a friendly Plague Marine) gains one of your Poison tokens if it doesn't already have one. When an operative with your Poison token is activated, it suffers 1 damage.",
+    "In the Resolve Attack Dice step, if you inflict damage with any successes, the target (excluding friendly Plague Marines) gains one of your Poison tokens if it doesn't already have one. Whenever an operative that has one of your Poison tokens is activated, inflict 1 damage on it.",
     '',
   ],
   [
@@ -6500,7 +6710,7 @@ const KW = [
     'Doused',
     'Doused',
     'Token · Sanctifiers',
-    'Gained through Sanctification Orbs. When a Sanctifier shoots an enemy operative with your Doused token with a Blaze weapon, the weapon has Seek. Then the token is removed.',
+    'Gained through a Sanctification Orb. Whenever a friendly Sanctifier shoots an operative that has one of your Doused tokens with a weapon that has Blaze, that weapon also has Seek. After it uses such a weapon against that operative, remove the token.',
     '',
   ],
   [
@@ -9357,10 +9567,9 @@ function nActBox() {
   const N = o.nem,
     npo = !!o.beh && a.ctrl == null && !(N && N.player),
     ap = actAP();
-  const apl = a.ca ? caAP(a) : a.apl != null ? a.apl : N && N.player ? Math.max(0, 5 - (o.apu || 0)) : o.beh || o.dc ? o.apl : frApl(a, o);
-  const inj = o.w < o.mw / 2;
+  const apl = a.ca ? caAP(a) : a.apl != null ? a.apl : N && N.player ? Math.max(0, 5 - (o.apu || 0)) : frApl(a, o);
   const t = tplOf(a.s, o);
-  let h = `<div class="box" style="border-color:${col(a.s)}"><div class="row" style="justify-content:space-between"><h3 style="color:${col(a.s)}">${a.ca ? 'Counteraction' : 'Activation'}</h3>${cancelBtn(a)}</div>${ffCard(a.s, o, '')}`;
+  let h = `<div class="box" style="border-color:${col(a.s)}"><div class="row" style="justify-content:space-between"><h3 style="color:${col(a.s)}">${a.ca ? 'Counteraction' : 'Activation'}</h3>${cancelBtn(a)}</div>${ffCard(a.s, o, '')}${fxBox(a.s, o)}`;
   if (a.ctrl != null)
     h += `<p class="sm"><b style="color:${col(a.ctrl)}">${esc(pname(a.ctrl))}</b> controls him during this activation as their own operative.</p>`;
   if (N)
@@ -9372,11 +9581,7 @@ function nActBox() {
       .join(
         ' · ',
       )}</p><div class="row"><span class="sm">Moved this TP:</span><button data-a="n:mv" data-d="-1" aria-label="less">−</button><b>${o.mv || 0}"</b><button data-a="n:mv" data-d="1" aria-label="more">+</button><span class="sm mut">of ${o.fix === 'archivist' && G.nm === 'arc1' && !N.player ? 9 : 12}"</span></div>`;
-  if (inj)
-    h += `<p class="hint"><span class="wtag">Injured</span> −2" Move, weapons' Hit worsened by 1${N && N.tr && (N.tr.includes('implacable') || N.alg === 'TYRANID') ? ' (note exceptions from traits)' : ''}.</p>`;
   if (a.fx) h += `<p class="hint"><span class="wtag">Card</span> ${esc(a.fx)}</p>`;
-  if (nAmb(a.s, o))
-    h += `<p class="hint"><span class="wtag">Ambush Advantage</span> Set up this Turning Point: its weapons have Accurate 1 when shooting and fighting. The dice helper applies it.</p>`;
   if (o.arc && N && N.player)
     h += `<p class="hint">The Archivist must move along the Archivist's path towards the vault; you decide everything else.</p>`;
   h += nResAct(a, o);
@@ -9397,7 +9602,7 @@ function nActBox() {
     o,
     apl,
     (k, c) => (k === 'mis' && G.nm === 'no4' ? a.dem || 1 : pl ? frCost(a, o, k, c) : c),
-    k => !a.ca && (a.acts.filter(x => x[0] === k).length < nTwice(o, k) || (pl && frTwice(a, k))),
+    k => !a.ca && (a.acts.filter(x => sameAct(x[0], k)).length < nTwice(o, k === 'door' ? 'fgt' : k) || (pl && frTwice(a, k))),
     k => (k === 'mis' ? nMisWhy(a) : ''),
   );
   h += nMisHtml(a, o);
@@ -11434,7 +11639,7 @@ function stratDice(d, shoot) {
         const w = role === 'a' ? 'aw' : shoot ? null : 'dw';
         const ap = w ? (X.ap || []).concat((X.apc && X.apc[ch]) || []).filter(a => a[0].includes(m) && a[1].includes(role)) : [];
         rows.push(
-          `<li><b style="color:${col(s)}">${esc(x.n)}${ch ? ' (' + esc(ch) + ')' : ''}</b>${ib('p|' + s + '|' + x.n, x.n + ' reveal')} <span class="mut">${role === 'a' ? 'Attacker' : shoot ? 'Target' : 'Defender'}</span>: ${esc(dn)} ${ap.map(a => `<button class="mini" data-a="d-srule" data-w="${w}" data-k="${a[2]}" data-v="${a[3] || 1}">Set ${esc(WRK[a[2]][1])}${a[3] ? ' ' + a[3] + (a[2] === 'leth' ? '+' : '') : ''}</button>`).join(' ')}</li>`,
+          `<li>${srcB('S')}<b style="color:${col(s)}">${esc(x.n)}${ch ? ' (' + esc(ch) + ')' : ''}</b>${ib('p|' + s + '|' + x.n, x.n + ' reveal')} <span class="mut">${role === 'a' ? 'Attacker' : shoot ? 'Target' : 'Defender'}</span>: ${esc(dn)} ${ap.map(a => `<button class="mini" data-a="d-srule" data-w="${w}" data-k="${a[2]}" data-v="${a[3] || 1}">Set ${esc(WRK[a[2]][1])}${a[3] ? ' ' + a[3] + (a[2] === 'leth' ? '+' : '') : ''}</button>`).join(' ')}</li>`,
         );
       });
   });
@@ -11455,7 +11660,7 @@ function stratDice(d, shoot) {
         const w = role === 'a' ? 'aw' : shoot ? null : 'dw';
         const ap = w ? (X.ap || []).filter(a => a[0].includes(m) && a[1].includes(role)) : [];
         fr.push(
-          `<li><b style="color:${col(s)}">${esc(x.n)}</b>${ib('p|' + s + '|' + x.n, x.n + ' reveal')} <span class="mut">${+x.c}CP · ${role === 'a' ? 'Attacker' : shoot ? 'Target' : 'Defender'}</span>: ${esc(X.dn)} <button class="mini" data-a="ploy" data-s="${s}" data-id="${esc(x.id)}" ${G.cp[s] < +x.c ? 'disabled' : ''}>Use</button>${ap.map(a => ` <button class="mini" data-a="d-srule" data-w="${w}" data-k="${a[2]}" data-v="${a[3] || 1}">Set ${esc(WRK[a[2]][1])}</button>`).join('')}</li>`,
+          `<li>${srcB('F')}<b style="color:${col(s)}">${esc(x.n)}</b>${ib('p|' + s + '|' + x.n, x.n + ' reveal')} <span class="mut">${+x.c}CP · ${role === 'a' ? 'Attacker' : shoot ? 'Target' : 'Defender'}</span>: ${esc(X.dn)} <button class="mini" data-a="ploy" data-s="${s}" data-id="${esc(x.id)}" ${G.cp[s] < +x.c ? 'disabled' : ''}>Use</button>${ap.map(a => ` <button class="mini" data-a="d-srule" data-w="${w}" data-k="${a[2]}" data-v="${a[3] || 1}">Set ${esc(WRK[a[2]][1])}</button>`).join('')}</li>`,
         );
       });
   });
@@ -11895,10 +12100,8 @@ function fireHtml() {
     o = G.ops[a.s].find(x => x.id == a.id),
     npo = !!o.beh,
     ap = actAP(),
-    apl = a.ca ? caAP(a) : npo ? o.apl : frApl(a, o);
-  const inj = o.w < o.mw / 2;
-  h += `<div class="box" style="border-color:${col(a.s)}"><div class="row" style="justify-content:space-between"><h3 style="color:${col(a.s)}">${a.ca ? 'Counteraction' : 'Activation'}</h3>${cancelBtn(a)}</div>${ffCard(a.s, o, '')}`;
-  if (inj) h += `<p class="hint"><span class="wtag">Injured</span> −2" Move, weapons' Hit stat worsened by 1.</p>`;
+    apl = a.ca ? caAP(a) : frApl(a, o);
+  h += `<div class="box" style="border-color:${col(a.s)}"><div class="row" style="justify-content:space-between"><h3 style="color:${col(a.s)}">${a.ca ? 'Counteraction' : 'Activation'}</h3>${cancelBtn(a)}</div>${ffCard(a.s, o, '')}${fxBox(a.s, o)}`;
   if (!a.ca && frOn() && o.tok && o.tok.poison)
     h += `<p class="hint"><span class="wtag">Poison</span> 1 damage on activation was deducted automatically.</p>`;
   if (!a.ca && frOn() && o.tok && o.tok.blaze)
@@ -12850,6 +13053,7 @@ function usePloy(s, id) {
   G.paid = G.paid || [{}, {}];
   G.paid[s][id] = { c: cost, hl: hl ? 1 : 0, sc: fr && !hl ? 1 : 0 };
   if (pl.n === 'Wrath of Vengeance' && G.act) G.act.wr = 1;
+  if (pl.t === 'F' && G.act && FPLAST.includes(pl.n)) (G.act.fp = G.act.fp || []).push([s, pl.n]);
   if (pl.n === 'Gorethirst') G.gth = { s, tp: G.tp };
   log(
     hl
@@ -13027,7 +13231,7 @@ document.addEventListener('change', e => {
 const WR = [
   ['acc', 'Accurate', [1, 2], 'sf', 'Retain up to x attack dice as normal successes without rolling.'],
   ['bal', 'Balanced', 0, 'sf', 'Re-roll one attack dice.'],
-  ['cea', 'Ceaseless', 0, 'sf', 'Re-roll all attack dice with one chosen result.'],
+  ['cea', 'Ceaseless', 0, 'sf', 'Re-roll any of your attack dice results of one result, e.g. all 2s.'],
   ['rel', 'Relentless', 0, 'sf', 'Re-roll any attack dice.'],
   ['leth', 'Lethal', [5, 4, 3], 'sf', 'Successes of x+ are critical.'],
   [
@@ -13038,15 +13242,15 @@ const WR = [
     'Each retained critical success immediately inflicts x damage. The critical success remains and is resolved as normal later.',
   ],
   ['prc', 'Piercing', [1, 2], 's', 'The defender collects x fewer defence dice.'],
-  ['prcc', 'Piercing Crits', [1, 2], 's', 'Like Piercing x, but only if you retain at least one critical success.'],
-  ['pun', 'Punishing', 0, 'sf', 'With at least one critical success: retain one fail as a normal success.'],
-  ['ren', 'Rending', 0, 'sf', 'With at least one critical success: upgrade one normal success to a critical success.'],
+  ['prcc', 'Piercing Crits', [1, 2], 's', 'The defender collects x fewer defence dice if you retain any critical successes.'],
+  ['pun', 'Punishing', 0, 'sf', 'If you retain any critical successes, retain one of your fails as a normal success.'],
+  ['ren', 'Rending', 0, 'sf', 'If you retain any critical successes, retain one of your normal successes as a critical success.'],
   [
     'sev',
     'Severe',
     0,
     'sf',
-    "Without a critical success: upgrade one normal success to a critical success. Punishing and Rending then don't apply.",
+    "If you don't retain any critical successes, change one of your normal successes to a critical success. Devastating and Piercing Crits then still take effect, Punishing and Rending don't.",
   ],
   ['sat', 'Saturate', 0, 's', 'The defender cannot retain cover saves.'],
   ['seek', 'Seek', 0, 's', 'Operatives cannot use terrain for cover when the target is selected. The cover save is kept.'],
@@ -13057,18 +13261,18 @@ const WR = [
     'Shock',
     0,
     'f',
-    "With the first critical strike, discard one of the enemy's unresolved normal successes (otherwise a critical one).",
+    "The first time you strike with a critical success, also discard one of the opponent's unresolved normal successes (a critical one if there are none).",
   ],
-  ['stun', 'Stun', 0, 'sf', "With at least one critical success: the target's APL −1 until the end of its next activation."],
+  ['stun', 'Stun', 0, 'sf', "If you retain any critical successes, the target has APL −1 until the end of its next activation."],
   ['hot', 'Hot', 0, 's', 'After using it, roll a D6: if lower than the Hit stat, the shooter suffers 2× the result as damage.'],
   [
     'blast',
     'Blast',
     ['1"', '2"', '3"'],
     's',
-    "Then shoot each other visible target within range separately. They inherit the primary target's cover and obscured status.",
+    "Then shoot each other operative (friendly ones too) visible to and within x of the primary target, one after the other. They are in cover and obscured if the primary target was.",
   ],
-  ['tor', 'Torrent', ['1"', '2"', '3"'], 's', 'Select other valid targets within range and shoot each separately.'],
+  ['tor', 'Torrent', ['1"', '2"', '3"'], 's', 'Also select any number of other valid targets within x of the primary target, not within control range of friendly operatives. Shoot each separately.'],
   ['heavy', 'Heavy', 0, 's', 'Cannot be used during an activation in which the operative has moved (and vice versa).'],
   ['sil', 'Silent', 0, 's', 'Can shoot even with a Conceal order.'],
   ['lim', 'Limited', [1, 2], 'sf', 'No longer available after x uses per battle.'],
@@ -13396,7 +13600,7 @@ function dieHtml(x, k, grp, i) {
 }
 function effList(L) {
   return L.length
-    ? `<ul class="eff">${L.map(([a, b]) => `<li><b>${esc(a)}</b> ${esc(b)}</li>`).join('')}</ul>`
+    ? `<ul class="eff">${L.map(([a, b]) => `<li>${srcB(srcOf(a))}<span><b>${esc(a)}</b> ${esc(b)}</span></li>`).join('')}</ul>`
     : '<p class="hint">No modifiers.</p>';
 }
 function renderDice() {
@@ -13706,6 +13910,7 @@ function onDiceClick(a, t) {
       const att = G_op('a');
       o._pois = !!(o.tok && o.tok.poison);
       if (X.ih) o.ihU = 1;
+      if (A.crit && rl(d.aw, 'stun')) apeAdd(o, 'stun');
       const w0 = o.w;
       o.w = abMir(o, o.w - X.dmg);
       o.tok = o.tok || {};
@@ -13850,6 +14055,7 @@ function onDiceClick(a, t) {
         o.tok = o.tok || {};
         o._pois = !!o.tok.poison;
         const xs = (s ? d.aw : d.dw).x || [];
+        if (rl(s ? d.aw : d.dw, 'stun') && evalAtk(1 - s, s ? R.a : R.b).crit) apeAdd(o, 'stun');
         const st = 1 - s;
         if (frOn() && F.hit && F.hit[st] && xs.includes('Poison') && !o.tok.poison && !isT(s ? d.ds : d.as, 'plague-marines')) {
           o.tok.poison = 1;
@@ -14108,7 +14314,7 @@ function noInj(side) {
     if ((o.nem.tr || []).includes('implacable')) return 'Implacable';
     if (o.nem.alg === 'TYRANID') return NALG.TYRANID[1];
   }
-  if (G && noFear(s)) return 'And They Shall Know No Fear';
+  if (G && injIgn(s)) return injIgn(s);
   return '';
 }
 const injHtml = w => {
@@ -14129,12 +14335,12 @@ function autoCrit5() {
 /* ================= TEAM INTEGRATION ================= */
 const TOKN = { poison: 'Poison', blaze: 'Blaze', bleed: 'Bleeding' };
 const XR = {
-  Poison: 'The enemy operative gains a Poison token when damaged (1 damage whenever it is activated).',
-  Toxic: '+1 to both Dmg stats against targets with your Poison token.',
-  Blaze: 'Critical damage gives a Blaze token (D3 damage whenever it is activated).',
+  Poison: 'If you inflict damage with any successes, the target gains a Poison token (1 damage whenever it is activated).',
+  Toxic: '+1 to both Dmg stats against an enemy operative that had one of your Poison tokens at the start of the action.',
+  Blaze: 'If you inflict damage with any critical successes, the target gains a Blaze token (D3 damage whenever it is activated).',
   Psychic: 'Psychic weapon.',
-  Ritual: 'Damage in melee can increase the Gore Tank.',
-  Drag: 'The target can be dragged towards the shooter.',
+  Ritual: 'The first time you inflict damage in the sequence, you can increase this operative\'s Gore Tank.',
+  Drag: 'Before damage, move the target up to 2" per unblocked success towards this operative, as close as possible.',
 };
 function tokTypes(side) {
   if (!frOn()) return [];
@@ -16949,7 +17155,7 @@ function ssScoreApply() {
         names
           .map(n =>
             plx(s, n)
-              ? `<button type="button" class="tk on" data-a="info" data-k="p|${s}|${esc(n)}">${esc(n)}</button>`
+              ? `<button type="button" class="tk on" data-a="info" data-k="p|${s}|${esc(n)}">${srcB((p.ploys.find(x => x.n === n) || {}).t === 'F' ? 'F' : 'S')} ${esc(n)}</button>`
               : `<span class="chip">${esc(n)}</span>`,
           )
           .join('');
@@ -16978,7 +17184,7 @@ function ssActApply() {
     const b = e.target.closest('[data-x]');
     if (!b) return;
     if (b.dataset.x === 'export') {
-      const data = { app: 'kt-tracker', v: 1, appVersion: 'v22', at: new Date().toISOString(), state: S, lib: LIB };
+      const data = { app: 'kt-tracker', v: 1, appVersion: 'v23', at: new Date().toISOString(), state: S, lib: LIB };
       const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -17075,7 +17281,7 @@ const fmt = v => fin(v);
 
 /* v17: Chapter Tactics boxes, tappable equipment and ploys (EXW), object depth sort */
 const CTE = {
-  Aggressive: 'Melee weapons have Rending: if you retain a critical success, you can change one normal success into a critical success.',
+  Aggressive: 'Melee weapons have Rending: if you retain any critical successes, you can retain one of your normal successes as a critical success instead.',
   Sharpshooter:
     'When the operative shoots in an activation in which it did not Charge, Fall Back or Reposition, its bolt weapons have Accurate 1 and Severe.',
   Hardy: 'When the operative is shot at, defence dice results of 5+ are critical saves.',
@@ -17101,7 +17307,7 @@ const EXW = [
     'Contagion',
     'cont',
     'Strategy Ploy · Plague Marines · 1CP',
-    'Until the end of the Turning Point, enemy operatives with a Poison token that are within 3" of a Plague Marine (or of the Icon Bearer) have −2" Move and their weapons hit 1 worse.',
+    'Until the end of the Turning Point, an enemy operative has −2" Move and the Hit stat of its weapons is worsened by 1 (not cumulative with being injured) if one of these is true: it has a Poison token and is visible to and within 3" of a Plague Marine; or it is visible to and within 3" of the Icon Bearer.',
   ],
   [
     'Lumbering Death',
@@ -17113,7 +17319,7 @@ const EXW = [
     'Poisonous Demise',
     'pdem',
     'Firefight Ploy · Plague Marines · 1CP',
-    'When a Plague Marine is incapacitated: each enemy operative within 3" of it gains a Poison token, or suffers 1 damage if it already has one.',
+    'When a Plague Marine is incapacitated: each enemy operative visible to and within 3" of it gains a Poison token, or suffers 1 damage if it already has one.',
   ],
   ['Command Re-roll', 'crr', 'Firefight Ploy · core rules · 1CP', 'After rolling your attack or defence dice, re-roll one of them.'],
   [
@@ -18474,7 +18680,7 @@ const DC = {
       WP('Bolt pistol', 4, 3, '3/4', 'Range 8"'),
     ],
     ab: [
-      ['Camo Cloak', 'Saturate does not work against him, and he counts as having the Stealthy Chapter Tactic.'],
+      ['Camo Cloak', 'Whenever an operative is shooting him, ignore the Saturate weapon rule. He has the Stealthy Chapter Tactic.'],
       ['Optics (1AP)', 'Until his next activation, enemies he shoots at are not obscured.'],
     ],
   },
@@ -18551,7 +18757,7 @@ const DC = {
       WP('Bolt pistol', 4, 3, '3/4', 'Range 8", Poison, Severe (Plague Rounds)'),
       WP('Flail of Corruption', 5, 3, '4/5', 'Brutal, Severe, Shock, Poison'),
     ],
-    ab: [['Flail (1AP)', 'Swings the flail: damage to all other visible operatives within 2".']],
+    ab: [['Flail (1AP)', 'Inflicts D3+2 damage on each other operative visible to and within 2", rolled separately. On a D3 result of 3, an enemy operative also gains a Poison token. Counts as a Fight action.']],
   },
   hg: {
     n: 'Plague Marine Heavy Gunner',
@@ -18573,7 +18779,7 @@ const DC = {
     w: 14,
     wp: [WP('Bolt pistol', 4, 3, '3/4', 'Range 8", Poison, Severe'), WP('Plague knife', 5, 3, '3/4', 'Severe, Poison')],
     ab: [
-      ['Icon Bearer', 'Counts as APL +1 when working out who controls a marker.'],
+      ['Icon Bearer', 'When determining control of a marker, treat his APL stat as 1 higher.'],
       ['Icon of Contagion', 'The Contagion ploy costs 0CP while he is in enemy territory.'],
     ],
   },
@@ -18620,7 +18826,7 @@ const FAC = [
       'Poison',
       'Weapons with Poison give the target a Poison token when they damage it. A poisoned operative suffers 1 damage each time it is activated.',
     ],
-    ['Toxic', '+1 to both damage values against targets with a Poison token.'],
+    ['Toxic', '+1 to both Dmg stats against an enemy operative that had a Poison token at the start of the action.'],
     ['Disgustingly Resilient', 'Each attack dice that would inflict 3 or more damage: roll a D6, on 4+ the damage is reduced by 1.'],
   ],
 ];

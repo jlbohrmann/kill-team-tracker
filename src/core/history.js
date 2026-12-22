@@ -77,6 +77,7 @@ function unPloy(s, id) {
   G.cp[s] += pd.c;
   if (pd.hl) G.hlFree[s] = 1;
   if (pd.sc) G.freeP[s] = true;
+  if (G.act && G.act.fp) G.act.fp = G.act.fp.filter(y => !(y[0] === s && y[1] === x.n));
   if (G.pch) delete G.pch[s][x.n];
   if (x.n === 'Adaptive Tactics' && G.ctTmp) delete G.ctTmp[s];
   if (x.n === 'Gorethirst') G.gth = null;
@@ -99,7 +100,7 @@ function unAct() {
     a = G.act,
     o = G.ops[a.s].find(x => x.id == a.id),
     b = a.bk || {};
-  ['order', 'mania', 'optics', 'incv'].forEach(k => (b[k] === undefined ? delete o[k] : (o[k] = b[k])));
+  ['order', 'mania', 'optics', 'incv', 'ape'].forEach(k => (b[k] === undefined ? delete o[k] : (o[k] = b[k])));
   delete o.incvA;
   if (b.res) o.res = 1;
   if (b.hurt) o.w = Math.min(o.mw, o.w + 1);
