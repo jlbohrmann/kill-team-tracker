@@ -63,6 +63,7 @@ function nStep(st) {
         );
         if (id !== 'no4')
           b += `<div class="box"><h3>Roll-off: who has the initiative?</h3>${rollOffHtml()}${sideBtns('setupwin', G.setupWin)}<p class="hint">Both roll a D6, re-roll ties. The winner decides.</p></div>`;
+        b += nSideBox();
       }
       return { h: 'Set up the battle', b: b + rulesBox() + `<p class="sm">${lnkM}</p>` };
     }
@@ -70,7 +71,11 @@ function nStep(st) {
       let L;
       if (P) {
         const nn = G.ops[0].some(o => o.nem && !o.arc);
-        L = [
+        L = (
+          nn || nNemNPO()
+            ? ['Create the NEMESIS operative of each side that uses one. Its size limits how many other operatives (or NPO points) that side has']
+            : []
+        ).concat([
           'Select the operatives for your kill team' +
             (nn ? ' (fewer with a Nemesis, see the table in the setup)' : '') +
             '; in co-op you split them',
@@ -79,7 +84,7 @@ function nStep(st) {
             : 'Select NPO datacards, all from the same faction' + (nNemNPO() ? ' as the NEMESIS NPO' : ''),
           "Up to 4 equipment options, each only once, in total (not per player). NPOs don't get equipment",
           'Together you gain 2CP, the NPOs none (already entered)',
-        ];
+        ]);
       } else
         L = (
           M.set === 'no'
@@ -123,8 +128,7 @@ function nStep(st) {
       }
       let b = ck(L);
       if (P) b += `<p class="sm">NPO points: ${fpt(nPtsG())} set up, ${fpt(G.pool)} in the reinforcement pool.</p>`;
-      if (M.rules && /Reserve/.test(JSON.stringify(M.rules)))
-        b += `<p class="hint">${esc((M.rules.find(x => x[0] === 'Reserve') || ['', ''])[1])}</p>`;
+      b += nResBox();
       return { h: 'Set up', b };
     }
     case 'init': {
@@ -172,15 +176,14 @@ function nStep(st) {
       let b = gambitHtml(n);
       if (gm && G.tp >= 2) b += nReinHtml();
       else if (gm) b += `<p class="hint">In TP 1 the NPOs have no gambit. From TP 2 they bring reinforcements.</p>`;
-      if (id === 'jo2' && G.tp === 2)
-        b += `<div class="box"><h3>Your gambit: Outflank</h3>${ck(['Select a neutral killzone edge as the flank edge', 'Remove the objective marker in your territory closest to it', 'Outflanking operatives enter wholly within your territory at the flank edge when activated'])}<p class="hint">Counts as a gambit: tap "Other gambit used".</p></div>`;
+      b += nFlankHtml();
       return { h: 'Gambits', b };
     }
     case 'endtp': {
       let b = '';
       if (P) {
         if (id === 'jo4')
-          b += `<p>End of TP ${G.tp}: move markers. If Offence controls a marker, it can move it forward; if Defence controls one, it can move it back.</p>`;
+          b += `<p><b>End of TP ${G.tp}.</b> ${esc(M.rules.find(x => x[0] === 'Safeguard Munition Routes')[1])}</p>`;
         else if (id === 'amb1' && G.tp >= 2)
           b += `<div class="box"><h3>Intruder deck</h3><p class="sm">Draw a card at the end of each TP after the first.</p><div class="row"><button data-a="n:intr" data-v="end" ${G.mv.intrTP === G.tp || !G.dk.intr.pile.length ? 'disabled' : ''}>Draw intruder card</button></div>${G.mv.intr ? `<p class="sm">Card ${G.mv.intr.c}: ${esc(G.mv.intr.t)}</p>` : ''}</div>`;
         else b += `<p>End of TP ${G.tp}. ${esc(M.vic)}</p>`;
@@ -191,7 +194,11 @@ function nStep(st) {
         b +=
           `<p>${esc(M.vic)}</p>` +
           (sc
-            ? `<div class="box"><h3>VP in TP ${G.tp}</h3><div class="row">${[0, 1].map(s => `<span class="row" style="gap:4px"><b style="color:${col(s)}">${esc(pname(s))}</b><button data-a="n:vp" data-s="${s}" data-d="-1" aria-label="minus">−</button><b style="min-width:20px;text-align:center">${G.nvp[s][G.tp - 1]}</b><button data-a="n:vp" data-s="${s}" data-d="1" aria-label="plus">+</button></span>`).join('')}</div><p class="hint">${esc(sc)}</p></div>`
+            ? `<div class="box"><h3>VP in TP ${G.tp}</h3><div class="row">${[0, 1].map(s => `<span class="row" style="gap:4px"><b style="color:${col(s)}">${esc(pname(s))}</b><button data-a="n:vp" data-s="${s}" data-d="-1" aria-label="minus">−</button><b style="min-width:20px;text-align:center">${G.nvp[s][G.tp - 1]}</b><button data-a="n:vp" data-s="${s}" data-d="1" aria-label="plus">+</button></span>`).join('')}</div><p class="hint">${esc(sc)}</p>${
+                M.act && M.act[0][0] === 'Secure'
+                  ? `<p class="sm">Secured markers: ${[0, 1].map(s => esc(pname(s)) + ' <b>' + nSecN(s) + '</b>').join(', ')}. <button class="mini" data-a="n:secvp">Enter their VP</button>${id === 'no3' ? ' Then add the VP for killzone quarters.' : ''}</p>`
+                  : ''
+              }</div>`
             : '');
         if (id === 'arc2')
           b += `<div class="box"><h3>Negotiation points</h3><p class="sm">Each player gains points equal to the number of infocores enemy operatives control.</p><div class="row">${[0, 1].map(s => nStep3(s, 'neg', 0, esc(pname(s)), G.mv.neg[s])).join('')}</div></div>`;
@@ -396,5 +403,5 @@ function nVPHtml() {
           `<tr><td><b style="color:${col(s)}">${esc(pname(s))}</b></td>${G.nvp[s].map((v, i) => (i < Math.max(4, G.tp) ? `<td>${v}</td>` : '')).join('')}<td><b>${nTotal(s)}</b></td></tr>`,
       )
       .join('')}</tbody></table>`;
-  return h + (G.over ? '' : nMisBox());
+  return h + (G.over ? '' : nMisBox()) + (M.act && M.act[0][0] === 'Secure' ? mksBox() : '');
 }

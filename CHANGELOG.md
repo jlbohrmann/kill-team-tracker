@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v21 (2026-12-22)
+- Artifact version: `1797960432-c7d8`
+- Artifact SHA-256: `d5655f2d934a6fd2…`
+- Nemesis: choose the Nemesis first, new NPO selection, player and NPO side on the map, mission rules act on dice and operatives, mission texts close to the original
+
 ## v20 (2026-12-22)
 - Artifact version: `1797959631-3c98`
 - Artifact SHA-256: `ac6f3e2d3e694c09…`

@@ -148,6 +148,7 @@ function onNemClick(a, t) {
         if (j >= 0) C.nnpo.splice(j, 1);
         return true;
       }
+      if (nPts() + NPOD[t.dataset.k][6] > nBudget() + 1e-9) return true;
       C.nnpo.push({ id: uid(), k: t.dataset.k, b: false, name: '' });
       return true;
     case 'npdel':
@@ -209,6 +210,8 @@ function onNemClick(a, t) {
       startAct(s, t.dataset.id, false);
       if (!G.act) return true;
       G.act.apl = apl;
+      nResStart();
+      if (!G.act) return true;
       const o = op();
       if (o && o.fix === 'ambull') {
         const hl = Math.min(o.mw - o.w, apl + 1);
@@ -331,18 +334,10 @@ function onNemClick(a, t) {
       else if (k === 'objN') V.objN = Math.max(1, V.objN + d);
       return true;
     }
-    case 'sab1': {
+    case 'sab1':
       push();
-      const V = G.mv;
-      G.nvp[0][G.tp - 1]++;
-      V.sabTP++;
-      log('Sabotage Nexus (' + V.sabTP + '. this TP)');
-      if (V.sabTP === 3) {
-        V.sabPts++;
-        log('Third sabotage this TP: +1 sabotage point');
-      }
+      nSab();
       return true;
-    }
     case 'sab0': {
       push();
       const V = G.mv;
@@ -353,14 +348,10 @@ function onNemClick(a, t) {
       }
       return true;
     }
-    case 'elim': {
+    case 'elim':
       push();
-      G.mv.elim++;
-      G.nvp[0][G.tp - 1]++;
-      log('Eliminate Assets: objective marker removed');
-      nIntr('act', 1);
+      nElim();
       return true;
-    }
     case 'elim0':
       push();
       if (G.mv.elim > 0) {
@@ -368,28 +359,58 @@ function onNemClick(a, t) {
         G.nvp[0][G.tp - 1] = Math.max(0, G.nvp[0][G.tp - 1] - 1);
       }
       return true;
-    case 'siph': {
-      if (G.mv.siph[s] >= 2) return true;
+    case 'siph':
       push();
-      G.mv.siph[s]++;
-      G.nvp[s][G.tp - 1]++;
-      log(pname(s) + ': Siphon Power (+1VP)');
-      nIntr('act', 1);
+      nSiph(s);
       return true;
-    }
     case 'kill3':
       push();
       G.nve[s] = (G.nve[s] || 0) + +t.dataset.v;
       log(pname(s) + ' incapacitates ' + pname(2) + ' (+' + t.dataset.v + 'VP)');
       return true;
-    case 'extr': {
+    case 'extr':
       push();
-      const E = ['left neutral killzone edge', 'NPO edge', 'right neutral killzone edge'];
-      G.mv.edge = E[Math.floor(Math.random() * 3)];
-      G.mv.extr = true;
-      log('Coordinate Extraction: the escape edge is the ' + G.mv.edge);
+      nExtr();
+      return true;
+    case 'dz':
+      push();
+      G.mv.dz = G.mv.dz === +t.dataset.v ? null : +t.dataset.v;
+      return true;
+    case 'flank':
+      push();
+      nFlank(t.dataset.v);
+      return true;
+    case 'dem':
+      push();
+      G.act.dem = +t.dataset.v;
+      return true;
+    case 'sec':
+      push();
+      nSecure(+t.dataset.i);
+      return true;
+    case 'secvp':
+      push();
+      [0, 1].forEach(x => (G.nvp[x][G.tp - 1] = nSecN(x) * (G.nm === 'no3' ? 2 : 1)));
+      log('VP from secured markers: ' + [0, 1].map(x => pname(x) + ' ' + G.nvp[x][G.tp - 1]).join(', '));
+      return true;
+    case 'resup': {
+      push();
+      const a = G.act,
+        o = G.ops[a.s].find(x => x.id == a.id);
+      delete a.wait;
+      o.res = 0;
+      a.setup = 1;
+      a.acts.push(['dash', 1, 'Dash (set up from reserve)', 1]);
+      log(o.name + ' is set up from reserve (Dash)');
       return true;
     }
+    case 'resx':
+      push();
+      nResExpend(
+        G.ops[G.act.s].find(x => x.id == G.act.id),
+        'stays in reserve and is expended',
+      );
+      return true;
     case 'vp':
       push();
       G.nvp[s][G.tp - 1] = Math.max(0, G.nvp[s][G.tp - 1] + +t.dataset.d);

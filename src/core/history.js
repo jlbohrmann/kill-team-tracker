@@ -101,6 +101,7 @@ function unAct() {
     b = a.bk || {};
   ['order', 'mania', 'optics', 'incv'].forEach(k => (b[k] === undefined ? delete o[k] : (o[k] = b[k])));
   delete o.incvA;
+  if (b.res) o.res = 1;
   if (b.hurt) o.w = Math.min(o.mw, o.w + 1);
   if (b.heal) o.w = Math.max(1, o.w - b.heal);
   if (b.bid) G.mv.neg[b.bid[0]] += b.bid[1];
@@ -109,7 +110,8 @@ function unAct() {
   log(o.name + ': ' + (a.ca ? 'counteraction' : 'activation') + ' cancelled');
 }
 /* which performed actions can be removed again; rolled results (Flail, Medikit ..) only with Undo */
-const undoable = x => !/^ua:/.test(x[0]) && x[2] !== 'Flail' ? true : /^ua:(opt|gfu|tas)$/.test(x[0]);
+/* x[3] = the action came with a rule (set up from reserve) */
+const undoable = x => x[3] ? false : !/^ua:/.test(x[0]) && x[2] !== 'Flail' ? true : /^ua:(opt|gfu|tas)$/.test(x[0]);
 function unDo(i) {
   const a = g().act,
     x = a.acts[i],
@@ -126,6 +128,7 @@ function unDo(i) {
     const f = a.acts.filter(y => y[0] === 'fgt');
     if (f.length === 1) f[0][1] = Math.max(1, f[0][1]);
   }
+  if (x[0] === 'mis' && nNemG()) nMisUndo();
   if (x[0] === 'sht' && !a.acts.some(y => y[0] === 'sht')) delete a.hv;
 }
 /* number of uses of an equipment option per battle or Turning Point; q = everything the player selected */

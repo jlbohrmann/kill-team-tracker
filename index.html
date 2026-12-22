@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Kill Team">
-<meta name="kt-app-version" content="v20 · 1797959631-3c98 · 2026-12-22">
+<meta name="kt-app-version" content="v21 · 1797960432-c7d8 · 2026-12-22">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -272,6 +272,11 @@ button.fd-b.fd-hl{border-color:#e3b55b;box-shadow:inset 0 0 0 1px #e3b55b}
 .box .wr{align-items:center;gap:6px}.box .wr .ib{margin:0 8px 0 0}
 .pw>button:first-child{padding-right:12px;overflow-wrap:break-word}.pw>button:first-child>i{margin-right:26px}
 @media(max-width:520px){#top #tps{display:none}#top #phase{order:1;margin-left:auto;font-size:15px}#top .sp{display:none}#top #b-tut,#top #b-setup{flex:1}}
+.acts.wide{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.nadds,.nsel{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:8px;margin:8px 0}
+.nadd{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px}.nadd.on{border-color:var(--ok);background:rgba(156,194,91,.1)}
+.nadd .nn b,.nr .nn b{overflow-wrap:anywhere}.nadd .ns{grid-column:1;font-size:14px;color:var(--mut)}.nadd .nc{grid-column:2;grid-row:1/3;display:flex;align-items:center;gap:6px}.nadd .nc>b{min-width:20px;text-align:center}.nadd .nc button{width:44px;padding:0}
+.nr{display:grid;gap:6px;align-content:start;border:1px solid var(--line);border-radius:10px;padding:8px 10px}.nr .nn{display:flex;gap:8px;align-items:center}.nr .nn b{flex:1;min-width:0}.nr .nn button{width:44px;padding:0;flex:none}.nr .ckl{align-items:flex-start}
 /* only in the standalone app: ⋯ menu, safe areas */
 #top{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
 body{padding-bottom:env(safe-area-inset-bottom)}
@@ -296,8 +301,8 @@ body{padding-bottom:env(safe-area-inset-bottom)}
     <input type="file" id="x-file" accept="application/json,.json" hidden>
     <button data-ex="open" id="x-ex">▶ Example game</button>
     <p id="x-msg">Saves the current game, setup, rosters, ploys and saved weapons as a file.</p>
-    <p class="vv">Version v20</p>
-    <p>Claude 1797959631-3c98 · Build 2026-12-22</p>
+    <p class="vv">Version v21</p>
+    <p>Claude 1797960432-c7d8 · Build 2026-12-22</p>
     <p id="x-ver"></p>
   </div></details>
 </div></header>
@@ -2429,6 +2434,7 @@ function unAct() {
     b = a.bk || {};
   ['order', 'mania', 'optics', 'incv'].forEach(k => (b[k] === undefined ? delete o[k] : (o[k] = b[k])));
   delete o.incvA;
+  if (b.res) o.res = 1;
   if (b.hurt) o.w = Math.min(o.mw, o.w + 1);
   if (b.heal) o.w = Math.max(1, o.w - b.heal);
   if (b.bid) G.mv.neg[b.bid[0]] += b.bid[1];
@@ -2437,7 +2443,8 @@ function unAct() {
   log(o.name + ': ' + (a.ca ? 'counteraction' : 'activation') + ' cancelled');
 }
 /* which performed actions can be removed again; rolled results (Flail, Medikit ..) only with Undo */
-const undoable = x => !/^ua:/.test(x[0]) && x[2] !== 'Flail' ? true : /^ua:(opt|gfu|tas)$/.test(x[0]);
+/* x[3] = the action came with a rule (set up from reserve) */
+const undoable = x => x[3] ? false : !/^ua:/.test(x[0]) && x[2] !== 'Flail' ? true : /^ua:(opt|gfu|tas)$/.test(x[0]);
 function unDo(i) {
   const a = g().act,
     x = a.acts[i],
@@ -2454,6 +2461,7 @@ function unDo(i) {
     const f = a.acts.filter(y => y[0] === 'fgt');
     if (f.length === 1) f[0][1] = Math.max(1, f[0][1]);
   }
+  if (x[0] === 'mis' && nNemG()) nMisUndo();
   if (x[0] === 'sht' && !a.acts.some(y => y[0] === 'sht')) delete a.hv;
 }
 /* number of uses of an equipment option per battle or Turning Point; q = everything the player selected */
@@ -3896,6 +3904,7 @@ function ffCard(s, o, btn, note) {
   ].filter(Boolean);
   const tk = ['poison', 'blaze', 'bleed'].filter(k => o.tok && o.tok[k]).map(k => `<span class="wtag">${TOKN[k]}</span>`);
   if (o.gore != null && frOn()) tk.push(`<span class="chip">Gore Tank ${['empty', 'half', 'full'][o.gore]}</span>`);
+  if (nAmb(s, o)) tk.push('<span class="chip" title="Set up this Turning Point">Ambush Advantage: Accurate 1</span>');
   if (inj) tk.unshift('<span class="wtag">injured</span>');
   return `<div class="fc ${o.inc ? 'dead' : o.st === 'X' ? 'x' : ''}" style="--c:${col(s)}"><div class="fch">${o.inc ? '' : ordSym(o.order)}<b>${esc(o.name)}</b><span class="sm mut">${opState(o)}</span></div>${hpBar(o)}<div class="fcs sm">${st.map(x => `<span>${x}</span>`).join('')}${tk.join('')}</div>${note ? `<p class="hint">${note}</p>` : ''}<div class="fca"><button data-a="w" ${d} data-d="-1" aria-label="1 damage to ${esc(o.name)}">−1</button><button data-a="w" ${d} data-d="1" aria-label="${esc(o.name)} regains 1 wound">+1</button>${t ? `<button data-a="info" data-k="xdc|${s}|${esc(o.id)}">📇 Datacard</button>` : ''}${btn || ''}</div></div>`;
 }
@@ -4002,7 +4011,7 @@ function actWhy(a, o, k, c, apl, twice) {
 /* actions of a counteraction; Wrath of Vengeance allows a second, different one */
 const caAP = a => (a.wr ? 2 : 1);
 /* the order is chosen before the first action */
-const orderLocked = a => a.acts.length > 0;
+const orderLocked = a => a.acts.some(x => !x[3]);
 function orderHtml(a, o, noC) {
   const lk = orderLocked(a);
   const b = (v, n, dis) =>
@@ -4021,8 +4030,10 @@ function orderHtml(a, o, noC) {
 function actsHtml(a, o, apl, costOf, twiceOf, extra) {
   const gone = [];
   const h = actList()
-    .map(([k, n, c0]) => {
+    .filter(([k]) => actShown(a, o, k))
+    .map(([k, n0, c0]) => {
       const c = costOf(k, c0),
+        n = actName(a, o, k, n0),
         did = a.acts.some(x => x[0] === k),
         why = (extra && extra(k)) || actWhy(a, o, k, c, apl, twiceOf(k));
       if (why && !did) gone.push([n, why]);
@@ -4712,7 +4723,7 @@ function abCherub() {
 function abSv() {
   const d = D(),
     O = dOptE(1);
-  return Math.max(2, (+d.sv || 4) - (O.cvf && isT(d.ds, 'sanctifiers') ? 1 : 0));
+  return Math.max(2, (+d.sv || 4) - (O.cvf && isT(d.ds, 'sanctifiers') ? 1 : 0) - (nArm() ? 1 : 0));
 }
 function frHardy() {
   const d = D();
@@ -6776,16 +6787,16 @@ const NTR = [
 const NTRI = {};
 NTR.forEach(t => (NTRI[t[0]] = t));
 const NCORE = [
-  ['xdef', 'Extra Defence', 'When it is shot at, it rolls one additional defence dice while it is not injured.'],
+  ['xdef', 'Extra Defence', 'Whenever an operative is shooting this operative, collect and roll one additional defence dice, unless this operative is injured.'],
   [
     'bulky',
     'Bulky',
-    'Cannot be placed on Vantage terrain more than 2" high. For the Fight action, its control range can be 1" horizontally and 4" vertically. It can move through other operatives (not through NEMESIS operatives). Changes to its APL are ignored; as a player operative they don\'t change the 5AP per TP either.',
+    'It cannot be placed on Vantage terrain higher than 2" from the killzone floor. Whenever it would perform the Fight action, the distance requirements of its control range can be changed to 1" horizontally and 4" vertically until the end of that action. It can move through other operatives (excluding NEMESIS operatives). Ignore all changes to its APL; for a player operative, APL changes don\'t affect the 5AP you can spend per Turning Point either.',
   ],
   [
     'tower',
     'Towering Size',
-    'In the Firefight phase it cannot be given a Conceal order. Light terrain, terrain features less than 3" high and terrain that isn\'t wholly intervening provide it neither cover nor obscuring. It remains a valid target even within control range of friendly operatives. It moves through terrain features less than 2" high, but not through Accessible terrain (except passageways) unless it is also less than 2" high. If it finishes a move in terrain less than 2" high, that terrain is removed until it moves on; equipment terrain is removed from the battle entirely.',
+    'In the Firefight phase, you cannot select Conceal as its order. It cannot be in cover or obscured by Light terrain, by terrain parts less than 3" tall or by terrain that isn\'t wholly intervening. It can be shot while within control range of operatives friendly to it. It can move through terrain parts less than 2" tall, but not through Accessible terrain (excluding hatchways) unless that is also less than 2" tall. If it would finish a move in a terrain feature less than 2" tall, temporarily remove that feature and return it when the operative leaves; an equipment terrain feature is removed from the battle instead.',
   ],
 ];
 /* Verhalten laut Nemesis Dossier (Gegner = Spieler-Operatoren) */
@@ -7494,7 +7505,16 @@ const NINTR = [
   [11, 12, 'bwup'],
   [13, 13, 'ambup'],
 ];
-/* Missionen. set: jo (Joint Ops), no (Nemesis Ops), amb/arc (Missionspakete). side: pve oder pvp */
+/* Missionen. set: jo (Joint Ops), no (Nemesis Ops), amb/arc (Missionspakete). side: pve oder pvp.
+   The texts follow the official wording closely (same conditions, same order); full text via the Wahapedia link. */
+const NPTS = (n, s, m, l) =>
+  `Then set up the other NPOs wholly within NPO territory, each with a Conceal order: ${n} points without a NEMESIS NPO, ${s} with a small, ${m} with a medium, ${l} with a large one. Unused points go into the NPO reinforcement pool`;
+const NREDGE = 'Each reinforcement must be set up ready, with a Conceal order and with its base touching the NPO killzone edge.';
+const NGAMT = `NPO STRATEGIC GAMBIT in each Turning Point after the first: add D3 points to the NPO reinforcement pool, then set up NPO reinforcements from that pool. ${NREDGE}`;
+const NNOT = 'An operative cannot perform this action during the first Turning Point, or while within control range of an enemy operative';
+const NSECT = `One objective marker the active operative controls is secured by your kill team until the opponent's kill team secures that marker. ${NNOT}. A NEMESIS operative cannot perform it.`;
+const NNEMVP = 'At the end of the battle: 2VP if the enemy NEMESIS operative is incapacitated, or 1VP if it is injured but not incapacitated.';
+const NTHIRD = 'After the last player has activated and before the first player activates again';
 const NMIS = {
   jo1: {
     set: 'jo',
@@ -7505,24 +7525,18 @@ const NMIS = {
     tp: 4,
     pts: { N: 15, S: 11, M: 8, L: 5 },
     vp: true,
-    sum: "Sabotage the NPOs' objective markers. Each sabotage scores 1VP; after four TPs the VP total decides.",
-    setup: [
-      'Set up the NEMESIS NPO (if any) wholly within the NPO drop zone',
-      'Set up the remaining NPOs according to the points table wholly within NPO territory, all with a Conceal order',
-    ],
-    gam: [
-      'd3',
-      'From TP 2 as an NPO STRATEGIC GAMBIT: D3 points into the reinforcement pool, then set up reinforcements (ready, Conceal, base touching the NPO killzone edge).',
-    ],
+    sum: "Sabotage the NPOs' objective markers. Each sabotage scores 1VP; after four Turning Points the VP total decides.",
+    setup: ['Set up the NEMESIS NPO (if any) wholly within the NPO drop zone', NPTS(15, 11, 8, 5)],
+    gam: ['d3', NGAMT],
     act: [
       [
         'Sabotage Nexus',
         '1AP',
-        "An objective marker the active operative controls is sabotaged until the end of the TP. If the action is performed for the third time this TP, you gain 1 sabotage point. When an NPO activation card is drawn, you can spend 1 sabotage point: the card is discarded without effect and the NPO activation is skipped. Not in TP 1, not while within control range of an enemy operative, not at a marker already sabotaged this TP. Only player operatives that aren't NEMESIS.",
+        `One objective marker the active operative controls is sabotaged until the end of the Turning Point. If this is the third time this action has been performed during this Turning Point, you gain 1 Sabotage point. Whenever an NPO activation card is drawn, you can spend 1 Sabotage point to discard that card without resolving its effects and skip that NPO activation. ${NNOT}, or if that marker has already been sabotaged during this Turning Point. Only player operatives (excluding NEMESIS) can perform it.`,
       ],
     ],
     rules: [],
-    vic: 'The battle ends after TP 4. Each Sabotage Nexus scores 1VP.',
+    vic: 'The battle ends at the end of the fourth Turning Point. You score 1VP whenever a player operative performs the Sabotage Nexus action. Result by total VP: 7–9 major win, 5–6 minor win, 3–4 minor loss, 0–2 major loss.',
     res: [
       [7, 'Major victory', 'jo4o'],
       [5, 'Minor victory', 'jo2'],
@@ -7539,24 +7553,24 @@ const NMIS = {
     tp: 0,
     minTP: 4,
     pts: { N: 14, S: 10, M: 8, L: 5 },
-    sum: 'Half your kill team outflanks from TP 2 via a neutral killzone edge. At the end, hold two objective markers and contest the third.',
+    sum: 'Half your kill team outflanks and arrives from Turning Point 2 at a neutral killzone edge. At the end, control two objective markers and contest the third.',
     setup: [
       'Set up the NEMESIS NPO (if any) wholly within the NPO drop zone',
-      'Set up the remaining NPOs according to the points table wholly within NPO territory, all with a Conceal order',
-      'Reserve: set up half your operatives as normal; the other half outflanks (place them beside the killzone)',
+      NPTS(14, 10, 8, 5),
+      'Set up half of your operatives as normal. The remaining half must be set up outflanking: place them to one side instead of in the killzone',
     ],
-    gam: [
-      'd3',
-      'From TP 2 as an NPO STRATEGIC GAMBIT: D3 points into the reinforcement pool, then set up reinforcements (ready, Conceal, base touching the NPO killzone edge).',
-    ],
+    gam: ['d3', NGAMT],
     rules: [
-      ['Reserve', 'If an outflanking operative is activated in TP 1, it is immediately expended.'],
+      [
+        'Reserve',
+        'When you set up your operatives before the battle, half must be set up as normal. The remaining half must be set up outflanking: place them to one side instead of in the killzone. Whenever an outflanking operative is activated during the first Turning Point, it is immediately expended.',
+      ],
       [
         'Outflank',
-        'In TP 2 as your STRATEGIC GAMBIT: select a neutral killzone edge as the flank edge and remove the objective marker in your territory closest to it. When an outflanking operative is then activated, set it up with an order of your choice wholly within your territory, its base touching the flank edge. Then its activation continues as normal.',
+        'Your STRATEGIC GAMBIT in the second Turning Point: select a neutral killzone edge to also be the outflank edge. Remove the objective marker within player territory that is nearest to that edge from the killzone. Then, whenever an outflanking operative is activated, set it up with an order of your choice wholly within player territory with its base touching the outflank edge (it is no longer outflanking), and continue its activation as normal.',
       ],
     ],
-    vic: 'At the end of each TP after the third, you can end the battle. The objective markers are scored at the end.',
+    vic: 'At the end of any Turning Point after the third, you can choose to end the battle. The result depends on the objective markers at that moment. Win: player operatives control two markers and contest the third. Minor loss: they control two and do not contest the third. Major loss: they control one or none.',
     resSel: [
       ['Two markers controlled, the third contested', 'Victory', 'jo4o'],
       ['Two markers controlled, the third not contested', 'Minor defeat', 'jo1'],
@@ -7571,30 +7585,30 @@ const NMIS = {
     a: 'Ambush',
     tp: 0,
     pts: { N: 13, S: 9, M: 7, L: 5 },
-    sum: 'You are surrounded. Coordinate the escape at the objective marker and get as many operatives as possible across the escape edge.',
-    setup: [
-      'Set up the NEMESIS NPO (if any) with its base touching the NPO killzone edge',
-      'Set up the remaining NPOs according to the points table wholly within NPO territory, all with a Conceal order',
-    ],
+    sum: 'You are surrounded. Coordinate the extraction at the objective marker, then get as many operatives as possible over the escape edge.',
+    setup: ['Set up the NEMESIS NPO (if any) with its base touching the NPO killzone edge', NPTS(13, 9, 7, 5)],
     gam: [
       'amb3',
-      'From TP 2 as an NPO STRATEGIC GAMBIT: 1 point into the reinforcement pool, D3 points once Coordinate Extraction has been performed. Then set up reinforcements (ready, Conceal, base touching the NPO killzone edge).',
+      `NPO STRATEGIC GAMBIT in each Turning Point after the first: add 1 point to the NPO reinforcement pool, or D3 points if a player operative has performed the Coordinate Extraction action. Then set up NPO reinforcements from that pool. ${NREDGE}`,
     ],
     act: [
       [
         'Coordinate Extraction',
         '1AP',
-        "Randomly determine a killzone edge (not the players' one) as the escape edge. Not in TP 1, not while within control range of an enemy operative, only if the operative controls the objective marker, only once per battle.",
+        `Randomly determine one killzone edge (excluding the players' edge) to be the escape edge. ${NNOT}, if it does not control the objective marker, or if this action has already been performed during the battle. Only player operatives (excluding NEMESIS) can perform it.`,
       ],
     ],
     rules: [
-      ['Ambush Advantage', 'NPOs set up this TP have Accurate 1 when shooting and fighting.'],
+      [
+        'Ambush Advantage',
+        'Whenever an NPO is shooting or fighting during the same Turning Point in which it was set up, its weapons have the Accurate 1 weapon rule.',
+      ],
       [
         'Escape',
-        'Once the escape edge is determined, player operatives wholly within NPO territory can move across it. If any part of the base touches the edge, they have escaped and are removed.',
+        'Once the escape edge has been determined, player operatives can move over that edge while wholly within NPO territory. If any part of their base does, they are removed from the killzone and have escaped.',
       ],
     ],
-    vic: 'The battle ends when each player operative is incapacitated or has escaped.',
+    vic: 'The battle ends when every player operative is either incapacitated or has escaped. Result by the number of player operatives that escaped: three quarters or more major win, half or more minor win, less than half major loss.',
     resEsc: [
       [0.75, 'Major victory', 'jo2'],
       [0.5, 'Minor victory', 'jo1'],
@@ -7610,24 +7624,35 @@ const NMIS = {
     tp: 5,
     pts: { N: 13, S: 9, M: 7, L: 5 },
     roles: true,
-    sum: "Offence pushes two objective markers through positions 1 → 2 → 3, Defence pushes them back. After five TPs, the markers' positions count.",
+    sum: 'The Offence moves two objective markers along the locations 1 → 2 → 3, the Defence moves them back. After five Turning Points their locations decide.',
     setup: [
-      'Set up the NEMESIS NPO (if any) wholly within its drop zone',
-      'Set up the remaining NPOs according to the points table as per Offence/Defence',
-      'Defence sets up wholly within the defence drop zone. Offence can place operatives in reserve; when one is activated, set it up with an order of your choice wholly within the offence drop zone',
+      'Set up the NEMESIS NPO (if any) wholly within its assigned drop zone',
+      'Then set up the other NPOs as described for their role (Offence/Defence), each with a Conceal order: 13 points without a NEMESIS NPO, 9 with a small, 7 with a medium, 5 with a large one. Unused points go into the NPO reinforcement pool',
+      'Defence operatives must be set up wholly within the Defence drop zone. Any Offence operatives can be set up in reserve instead: place them to one side instead of in the killzone',
     ],
     gam: [
       'd3',
-      'From TP 2 as an NPO STRATEGIC GAMBIT: D3 points into the reinforcement pool, then set up reinforcements (ready, Conceal; as Offence wholly within the offence drop zone, as Defence wholly within the base area with the defence edge within control range).',
+      'NPO STRATEGIC GAMBIT in each Turning Point after the first: add D3 points to the NPO reinforcement pool, then set up NPO reinforcements from that pool. Each must be set up ready with a Conceal order. If the NPOs are the Offence: wholly within the Offence drop zone. If they are the Defence: wholly within the Base area and with the Defence killzone edge within its control range.',
     ],
     rules: [
       [
-        'Safeguard Munition Routes',
-        'Both objective markers start on position 1. At the end of each TP: if Offence controls a marker, it can move it one position forward (1 → 2 → 3). If Defence controls one, it can move it back one position.',
+        'Offence/Defence',
+        'You take the role of Offence or Defence, the NPOs take the other one. The previous mission determines this; in a one-off game you choose or randomise. Defence operatives set up before the battle must be wholly within the Defence drop zone.',
       ],
-      ['Threat principle', "When an NPO moves, it has high priority to contest an objective marker the NPOs don't control."],
+      [
+        'Reserve',
+        'When Offence operatives are set up before the battle, any of them can be set up in reserve: place them to one side instead of in the killzone. They are activated as normal in the Firefight phase. Whenever one is activated, set it up with an order of your choice wholly within the Offence drop zone (it is no longer in reserve), then continue its activation as normal.',
+      ],
+      [
+        'Safeguard Munition Routes',
+        'There are two objective markers; each starts at a location marked 1 on the map. At the end of each Turning Point: if the Offence controls an objective marker, they can move it to the next location (1 to 2, or 2 to 3). If the Defence controls one, they can move it to the previous location (3 to 2, or 2 to 1).',
+      ],
+      [
+        'Threat Principle',
+        "Whenever an NPO performs an action in which it moves, contesting an objective marker that NPOs don't control is a high priority (if possible).",
+      ],
     ],
-    vic: 'The battle ends after TP 5. The positions of both objective markers are scored.',
+    vic: 'The battle ends at the end of the fifth Turning Point. At least one marker at location 3: major win for the Offence, major loss for the Defence. None at 3, but both at 2: minor loss for the Offence, minor win for the Defence. None at 3 and no more than one at 2: major loss for the Offence, major win for the Defence.',
   },
   amb1: {
     set: 'amb',
@@ -7639,38 +7664,41 @@ const NMIS = {
     vp: true,
     pdf: NAMBPDF,
     three: true,
-    sum: 'Three-way battle: you eliminate assets and escape, sentry NPOs hunt you, and the Ambull bursts from the ground.',
+    sum: 'Three-way battle: you eliminate assets and escape, Sentry NPOs hunt you, and the Ambull bursts from the ground.',
     setup: [
-      'Place the Ambull and two Borewyrm Infestations in reserve (they arrive via the intruder deck)',
-      'Sentry NPOs: D6+10 points, each with a Conceal order wholly within alternating NPO drop zones, starting with a random one',
+      'Set up 1 Ambull and 2 Borewyrm Infestations in reserve: place them to one side. They arrive via the Intruder deck',
+      'Set up D6+10 points of Sentry NPOs with a Conceal order, each wholly within alternating NPO drop zones, starting with a random one',
     ],
     gam: [
       'd3',
-      "From TP 2 as the sentries' STRATEGIC GAMBIT: D3 points into the reinforcement pool, then set up reinforcements (ready, Conceal, base touching the NPO killzone edge).",
+      `Sentry NPO STRATEGIC GAMBIT in each Turning Point after the first: add D3 points to the NPO reinforcement pool, then set up NPO reinforcements from that pool. ${NREDGE}`,
     ],
     act: [
       [
         'Eliminate Assets',
         '1AP',
-        "An objective marker the active operative controls is removed from the killzone. Then an intruder card must be drawn while the deck isn't empty. Not in TP 1, not while within control range of an enemy operative.",
+        `One objective marker the active operative controls is removed from the killzone. Whenever an operative finishes performing this action, a card must be drawn from the Intruder deck unless it is empty. ${NNOT}. Only player operatives (excluding NEMESIS) can perform it.`,
       ],
     ],
     rules: [
       [
-        'Activation order',
-        'Instead of the initiative, each side (you, sentries, Ambull side) rolls a D6. The highest side activates first, then the second and so on; ties are re-rolled.',
+        'Player order',
+        'Whenever you would determine initiative, establish an order instead: roll one D6 each for the player(s) and for each NPO side. The highest result is first, the second highest second, and so on; tied sides keep rolling between them. Sides activate in the Firefight phase in this order.',
       ],
       [
         'NPO activation',
-        "The Ambull and Borewyrms activate via the Ambull deck (cards 1–8), but only if one of them is in the killzone. The sentries activate according to the threat principle and don't counteract.",
+        'The Ambull and the Borewyrms are activated with the Ambull activation deck (cards 1–8): a card is drawn if any of them is in the killzone. Sentry NPOs are activated according to the threat principle and cannot counteract.',
       ],
       [
-        'Intruder-Deck',
-        'Cards 9–13: draw a card and remove it from play at the end of each TP after the first and after each mission action (except Operate Hatch).',
+        'Intruder deck',
+        'Cards 9–13. At the end of each Turning Point after the first, and whenever an operative finishes performing a mission action (excluding Operate Hatch), draw a card unless the deck is empty, resolve it and remove it from the game.',
       ],
-      ['Escape', 'Player operatives can move across their own killzone edge. If any part of the base touches the edge, they have escaped.'],
+      [
+        'Escape',
+        'Player operatives can move over the player killzone edge. If any part of their base does, they are removed from the killzone and have escaped.',
+      ],
     ],
-    vic: 'The battle ends when all player operatives have escaped or are incapacitated. You score 1VP per removed objective marker; the NPOs score 1VP per remaining marker and 1VP per third of your starting operatives that is incapacitated. The higher VP total wins; a tie is a draw.',
+    vic: 'The battle ends when all player operatives have escaped or been incapacitated. You score 1VP for each objective marker removed from the killzone. The NPOs together score 1VP for each that has not been removed, and 1VP for each third of your starting operatives that is incapacitated. More VP wins; a tie is a draw.',
   },
   arc1: {
     set: 'arc',
@@ -7683,26 +7711,32 @@ const NMIS = {
     pdf: NARCPDF,
     sum: 'With the Archivist as your ally, you retrieve an artefact from a vault. Sooner or later he betrays you.',
     setup: [
-      'Set up 15 points of NPOs wholly within NPO territory, not in the vault, all with a Conceal order',
-      "Set up the Archivist wholly within your drop zone at point “A” at the start of the Archivist's path; he starts as your operative",
+      'Set up 15 points of NPOs wholly within NPO territory but not within the Vault, each with a Conceal order',
+      'Set up the Archivist wholly within your drop zone at the point marked “A” at the start of the Archivist’s Path. He starts the battle as a friendly player operative',
     ],
-    gam: ['d3p2', 'From TP 2 as an NPO STRATEGIC GAMBIT: set up D3+2 points of NPOs wholly within NPO territory (not in the vault).'],
+    gam: [
+      'd3p2',
+      'NPO STRATEGIC GAMBIT in each Turning Point after the first: set up D3+2 points of NPOs wholly within NPO territory but not within the Vault.',
+    ],
     rules: [
       [
         'Archivist’s Path',
-        'While the Archivist is your operative, he must move along the path towards the vault whenever he is activated; you decide everything else. As an NPO he follows his behaviour and ignores the path.',
+        'Whenever the Archivist is activated as a player operative, he must move along the Archivist’s Path towards the Vault; you make all other decisions. Once he is an NPO, he follows his behaviour and moves without following the path.',
       ],
       [
         'Xenotech Vault',
-        'While the hatchway to the vault is closed, no operative can be set up there. Player operatives can pick up the objective marker in the vault. The operative carrying it cannot be removed and set up again and cannot perform a Dash.',
+        'Operatives cannot be set up within the Vault while its hatchway is closed. Player operatives can perform the Pick Up Marker action on the objective marker within the Vault. While a player operative carries that marker, it cannot be removed from the killzone and set up again, and it cannot perform the Dash action.',
       ],
       [
         'Betrayal',
-        'In the Ready step of each Strategy phase from TP 2, roll a D6: +1 if two or more of your operatives are closer to your killzone edge than the Archivist; +1 in TP 3 and 4; +2 if a player operative is carrying the objective marker. On a 7+ or in TP 5 the Archivist becomes an NPO and is then the enemy of all other operatives.',
+        'In the Ready step of each Strategy phase after the first, roll one D6 and add (cumulative): 1 if two or more player operatives are closer to the player killzone edge than the Archivist is; 1 in the third or fourth Turning Point; 2 if a player operative is carrying the objective marker. On a 7+, or if it is the fifth Turning Point, the Archivist becomes an NPO for the rest of the battle and is an enemy operative to all other operatives.',
       ],
-      ['Threat principle', 'When the Archivist moves as an NPO, it has high priority to get closer to the objective marker.'],
+      [
+        'Threat Principle',
+        'Whenever the Archivist NPO performs an action in which he moves, moving closer to the objective marker is a high priority (if possible).',
+      ],
     ],
-    vic: "The battle ends after TP 5. Victory: a player operative carries the objective marker and is in your territory. Otherwise a draw, as long as the Archivist NPO doesn't contest the marker. Defeat: the Archivist NPO contests the marker or the marker isn't in your territory.",
+    vic: "The battle ends at the end of the fifth Turning Point. Win: a player operative is carrying the objective marker and is in player territory. Otherwise a draw if the Archivist NPO isn't contesting the marker. Loss: the Archivist NPO is contesting the marker, or the marker isn't within player territory.",
   },
   no1: {
     set: 'no',
@@ -7711,25 +7745,19 @@ const NMIS = {
     n: 'Territorial Gains',
     a: 'Territorial-Gains',
     tp: 4,
-    sum: 'Both players set up the terrain themselves and secure objective markers. From TP 2, each secured marker scores 1VP every TP.',
+    sum: 'Both players set up the terrain themselves and secure objective markers. From Turning Point 2, each secured marker scores 1VP every Turning Point.',
     rules: [
       [
         'Terrain Features',
-        'Don\'t set up the terrain according to the map: form pairs of similar size (same type if possible); with an odd number, one is left out. Alternating, initiative first, each player takes one from each pair into their pool and the other player gets the second. Then alternate setting them up: wholly within your own territory, more than 2" from killzone edges and other terrain.',
+        'Don\'t set up terrain as normal; the map is only an example. Pair up terrain features of similar size, ideally with the same Heavy or Light type; with an odd number, discard the additional one. Starting with the player with initiative, alternate selecting one feature from each pair for your own terrain pool; the opponent gets the other one. Then, starting with the player with initiative, alternate setting up one feature at a time: wholly within your own territory and more than 2" from killzone edges and other terrain features.',
       ],
       [
         'Objective Markers',
-        'The player without the initiative places one marker on the centreline, centred between the territories and more than 6" from the edges. Then each player places one wholly within their territory, initiative first: more than 3" from their own drop zone, the edges and other markers. All on the killzone floor.',
+        'Set up after the terrain, all on the killzone floor. The player without initiative sets up one marker on the centreline, equally between each player\'s territory and more than 6" from the killzone edges. Then, starting with the player with initiative, each player sets up one wholly within their territory and more than 3" from their drop zone, the killzone edges and other objective markers.',
       ],
     ],
-    act: [
-      [
-        'Secure',
-        '1AP',
-        'An objective marker the active operative controls is secured for your team until your opponent secures it. Not in TP 1, not while within control range of an enemy operative, not with the NEMESIS.',
-      ],
-    ],
-    vic: 'At the end of each TP after the first: 1VP per objective marker your team has secured. At the end: 2VP if the enemy Nemesis is incapacitated, 1VP if it is injured.',
+    act: [['Secure', '1AP', NSECT]],
+    vic: `At the end of each Turning Point after the first: 1VP for each objective marker secured by your kill team. ${NNEMVP}`,
   },
   no2: {
     set: 'no',
@@ -7738,18 +7766,18 @@ const NMIS = {
     n: 'Flanking Strike',
     a: 'Flanking-Strike',
     tp: 4,
-    sum: "The Manoeuvring player outflanks with half their kill team. The two flanks in the Holding player's territory are scored.",
+    sum: "The Manoeuvring player outflanks with half of their kill team. The two flanks in the Holding player's territory are scored.",
     rules: [
       [
         'Reserve',
-        'The Manoeuvring player sets up half as normal; the other half outflanks. If an outflanking operative is activated in TP 1, it is expended. In TP 2, they set it up with an order of their choice wholly within their own territory, its base touching a neutral killzone edge, then the activation continues.',
+        'When the Manoeuvring player sets up their operatives before the battle, half must be set up as normal. The remaining half must be set up outflanking: place them to one side instead of in the killzone. Whenever an outflanking operative is activated in the first Turning Point, expend it. In the second Turning Point, set it up with an order of your choice wholly within Manoeuvring player territory with its base touching a neutral killzone edge (it is no longer outflanking), then continue its activation as normal.',
       ],
       [
         'Flanks',
-        "The Holding player's territory has two flanks (left and right). Operatives contest a flank while they are wholly within it. A side controls it if the total APL of its operatives there is higher; for the NEMESIS, Control counts.",
+        'Holding player territory is divided into two flanks (left and right, see map). Friendly operatives contest a flank while wholly within it. They control it if the total APL stat of those contesting it is higher than that of enemy operatives; use the Control stat for NEMESIS operatives. An operative within Manoeuvring player territory is not contesting a flank.',
       ],
     ],
-    vic: "At the end of TP 3 and TP 4: 2VP per controlled flank, 1VP per flank you contest but don't control. At the end: 2VP if the enemy Nemesis is incapacitated, 1VP if it is injured.",
+    vic: `At the end of the third and fourth Turning Point: 2VP for each flank friendly operatives control, 1VP for each flank they contest but don't control. ${NNEMVP}`,
   },
   no3: {
     set: 'no',
@@ -7758,29 +7786,23 @@ const NMIS = {
     n: 'Counterassault',
     a: 'Counterassault',
     tp: 4,
-    sum: 'The Advancing player pushes forward; the Manoeuvring player arrives entirely from reserve. Secured markers and quarters in enemy territory are scored.',
+    sum: 'The Advancing player pushes forward; the Manoeuvring player arrives entirely from reserve. Secured markers and killzone quarters in enemy territory are scored.',
     rules: [
       [
         'Objective Markers',
-        'After the terrain, each player places an objective marker, the Advancing player first: on the killzone floor, on the centre of the objective line, more than 3" from the edges and from enemy territory.',
+        'After the terrain has been set up, each player sets up one objective marker, starting with the Advancing player (the map is only an example): on the killzone floor, on the centre of the objective line, and more than 3" from the killzone edges and the opponent\'s territory.',
       ],
       [
         'Reserve',
-        'The Manoeuvring player sets up no operatives in the killzone; all can be in reserve. When one is activated, they set it up with an order of their choice wholly within their own territory at a killzone edge (a NEMESIS at their own edge), then the activation continues.',
+        'Before the battle, the Manoeuvring player cannot set up any operatives in the killzone. They can set up any in reserve instead: place them to one side. Whenever one is activated, set it up with an order of your choice wholly within Manoeuvring player territory with its base touching a killzone edge (a NEMESIS operative: the Manoeuvring player killzone edge). It is no longer in reserve; continue its activation as normal.',
       ],
       [
         'Table Quarters',
-        'The centreline and the objective line divide the killzone into quarters. Operatives contest a quarter while they are wholly within it. A side controls it if the total APL of its operatives there is higher; for the NEMESIS, Control counts.',
+        'The killzone is quartered by the centreline and the objective line. Friendly operatives contest a killzone quarter while wholly within it. They control it if the total APL stat of those contesting it is higher than that of enemy operatives; use the Control stat for NEMESIS operatives.',
       ],
     ],
-    act: [
-      [
-        'Secure',
-        '1AP',
-        'An objective marker the active operative controls is secured for your team until your opponent secures it. Not in TP 1, not while within control range of an enemy operative, not with the NEMESIS.',
-      ],
-    ],
-    vic: 'At the end of TP 3 and TP 4: 2VP per objective marker your team has secured, and 1VP per quarter wholly within enemy territory that you control. At the end: 2VP if the enemy Nemesis is incapacitated, 1VP if it is injured.',
+    act: [['Secure', '1AP', NSECT]],
+    vic: `At the end of the third and fourth Turning Point: 2VP for each objective marker secured by your kill team, and 1VP for each killzone quarter wholly within the opponent's territory that friendly operatives control. ${NNEMVP}`,
   },
   no4: {
     set: 'no',
@@ -7790,33 +7812,33 @@ const NMIS = {
     a: 'Fracture-Defences',
     tp: 4,
     ext: true,
-    sum: "The Advancing player must destroy three of the Holding player's objective markers. At the end, each marker scores 2VP for one side.",
+    sum: "The Advancing player must demolish the Holding player's three objective markers. At the end, each marker scores 2VP for one of the two sides.",
     rules: [
       [
         'Defensive Terrain',
-        'The Advancing player has the initiative before the battle. The Holding player can set up the terrain wholly within their territory differently: again wholly within their own territory and more than 2" from other terrain.',
+        'The Advancing player has initiative before the battle. When setting up the killzone, the Holding player can change the position of terrain features wholly within their territory. Each one changed must be set up again wholly within their territory and more than 2" from other terrain features.',
       ],
       [
         'Objective Markers',
-        'The Holding player places three objective markers on the killzone floor: one wholly within their drop zone, two wholly within their territory and more than 2" from the drop zone. All more than 2" from the edges and more than 4" from each other.',
+        'After the terrain, the Holding player sets up three objective markers (the map is only an example): one wholly within their drop zone, the other two wholly within their territory and more than 2" from their drop zone. Each on the killzone floor, more than 2" from the killzone edges and more than 4" from each other.',
       ],
       [
         'Reserve',
-        'The Advancing player can place operatives in reserve. When one is activated: either set it up with an order of their choice wholly within their own territory at an edge, which counts as a Dash (pay the AP), or it is expended. Any still in reserve at the end count as incapacitated.',
+        'When the Advancing player sets up their operatives before the battle, they can set up any in reserve instead: place them to one side. Whenever one is activated, choose one. Either set it up with an order of your choice wholly within Advancing player territory with its base touching a killzone edge; it is treated as performing the Dash action (spend the AP), then continue its activation as normal. Or expend it. Operatives still in reserve at the end of the battle are incapacitated.',
       ],
       [
         'Besieged',
-        "In the Initiative step, the Advancing player can re-roll their roll. At the end of each TP after the third, they can roll a D6 if friendly operatives are in the Holding player's territory: on a 3+ another TP follows.",
+        'In the Initiative step of each Strategy phase, the Advancing player can re-roll their initiative roll. At the end of each Turning Point after the third, if they have friendly operatives within Holding player territory, they can roll one D6: on a 3+, the game continues for another Turning Point.',
       ],
     ],
     act: [
       [
         'Demolish',
         '1–3AP',
-        'Roll as many D6 as you spend AP. If any roll is 3+, remove an objective marker the active operative controls. Only for the Advancing player, not in TP 1, not while within control range of an enemy operative, not with the NEMESIS.',
+        `Roll a number of D6 equal to the AP you spend on this action. If any result is a 3+, remove one objective marker the active operative controls from the killzone. ${NNOT}. Only the Advancing player's operatives (excluding NEMESIS) can perform it.`,
       ],
     ],
-    vic: 'At the end: the Holding player scores 2VP per objective marker in the killzone, the Advancing player 2VP per removed one. Plus 2VP if the enemy Nemesis is incapacitated, 1VP if it is injured.',
+    vic: `At the end of the battle, the Holding player scores 2VP for each objective marker in the killzone; the Advancing player scores 2VP for each that isn't. ${NNEMVP}`,
   },
   amb2: {
     set: 'amb',
@@ -7827,33 +7849,37 @@ const NMIS = {
     tp: 4,
     pdf: NAMBPDF,
     third: 'amb',
-    sum: 'Two kill teams tap energy cells while the Ambull and its Borewyrms attack both as a third party.',
+    sum: 'Two kill teams siphon power cells while the Ambull and its Borewyrms attack both as a third party.',
     rules: [
       [
         'NPOs',
-        "The Ambull and two Borewyrm Infestations are a third party in reserve and arrive via the intruder deck. After the second player has activated and before the first player's turn again, a card from the Ambull deck is drawn if one of them is in the killzone.",
+        `The Ambull and two Borewyrm Infestations are third party operatives, set up in reserve. They arrive via the Intruder deck. ${NTHIRD}, a card is drawn from the Ambull activation deck if one of these NPOs is in the killzone.`,
+      ],
+      [
+        'Intruder deck',
+        'Cards 9–13. At the end of each Turning Point after the first, and whenever an operative finishes performing a mission action, draw a card unless the deck is empty, resolve it and remove it from the game.',
       ],
       [
         'Modified Threat Principle',
-        'The target is the closest visible player operative the NPO could fight or move towards according to its behaviour (otherwise simply the closest). In a tie, roll off. The NPO is controlled by the opponent of the player the target belongs to; they must make it charge and fight as best they can, otherwise move as per Drawn to Energy.',
+        'Whenever an NPO performs an action, its target is the closest visible player operative it could fight or move towards according to its behaviour (or simply the closest if none are visible). If operatives of both players are equally close, roll off: the winner decides which is the target. The opponent of the player who controls the target controls the NPO for that action. They must make every effort to charge or fight the target if the NPO can, and otherwise move it as specified in Drawn to Energy.',
       ],
       [
         'Drawn to Energy',
-        'With Reposition and Dash, the Ambull and Borewyrms move towards the closest objective marker if possible. Fight and Charge still come first according to their behaviour.',
+        'Whenever the Ambull or a Borewyrm performs the Reposition or Dash action, move it towards the closest objective marker instead (if possible). It still performs Fight and Charge ahead of those actions, as per its behaviour.',
       ],
       [
         'Sickening Emissions',
-        'If a player operative has an objective marker within control range, its attack and defence dice cannot be re-rolled.',
+        'Whenever a friendly player operative has an objective marker within its control range, you cannot re-roll its attack or defence dice.',
       ],
     ],
     act: [
       [
         'Siphon Power',
         '1AP',
-        "An objective marker the active operative controls is tapped. Then draw an intruder card while the deck isn't empty. Not in TP 1, not while within control range of an enemy operative, not at a marker already tapped this TP.",
+        `One objective marker the active operative controls is siphoned. Whenever an operative finishes performing this action, a card must be drawn from the Intruder deck unless it is empty. ${NNOT}, or if that marker has already been siphoned during this Turning Point.`,
       ],
     ],
-    vic: 'The battle ends after TP 4. 1VP per Siphon Power (no more than 2VP per TP), 2VP if your operative incapacitates the Ambull. An incapacitated Borewyrm leaves a Borewyrm marker; each one your operatives carry at the end scores 1VP.',
+    vic: 'The battle ends at the end of the fourth Turning Point; the most VP wins, a tie is a draw. 1VP whenever a friendly operative performs Siphon Power (max. 2VP per Turning Point). 2VP if a friendly operative incapacitates the Ambull. Whenever a Borewyrm is incapacitated, place a Borewyrm marker underneath the centre of its base; player operatives can pick it up. At the end of the battle: 1VP for each Borewyrm marker friendly operatives are carrying.',
   },
   arc2: {
     set: 'arc',
@@ -7868,22 +7894,22 @@ const NMIS = {
     rules: [
       [
         'NPOs',
-        "The Archivist is a third party. In the Ready step of the second Strategy phase he is set up ready, with a Conceal order, at the centre of a random neutral killzone edge. After the second player has activated and before the first player's turn again, a card from his deck is drawn.",
+        `The Archivist is a third party operative. In the Ready step of the second Strategy phase, set him up ready with a Conceal order, touching the centre of a random neutral killzone edge (or as close as possible). ${NTHIRD}, a card is drawn from his activation deck if he is in the killzone.`,
       ],
       [
         'Infocore Extraction',
-        'Player operatives can pick up infocore markers; operatives with APL 3 or more (unmodified) can carry two. At the end of each TP, each player gains negotiation points equal to the number of infocores enemy operatives control.',
+        'Player operatives (excluding the Archivist) can perform the Pick Up Marker action on infocore markers. Operatives with an APL stat of 3 or more (ignoring all changes) can carry two at a time. At the end of each Turning Point, each player gains Negotiation points equal to the number of infocore markers enemy operatives control.',
       ],
       [
         'Negotiation',
-        'When the Archivist would activate, each player bids negotiation points in secret (0 is allowed), and both reveal simultaneously. Whoever bids more spends the points and controls him for this activation as their own operative. Otherwise he remains an NPO and follows his behaviour.',
+        'Each time the Archivist would activate as a result of his deck, each player secretly bids any number of their own Negotiation points (0 is allowed); reveal simultaneously. The player with the higher bid spends the points they bid and controls the Archivist as a friendly player operative for that activation. If neither bid is higher, he remains an NPO, activates as normal and follows his behaviour.',
       ],
       [
         'Modified Threat Principle',
-        'The target is the closest player operative within his control range, otherwise the closest visible one that controls an infocore. In a tie, roll off. He is controlled by the opponent of the player the target belongs to. If nobody controls an infocore and no player controls him, the activation is skipped.',
+        'Whenever the Archivist NPO performs an action, his target is the closest player operative within his control range. If there is none, it is the closest visible player operative controlling an infocore marker that he could fight, shoot or move towards (or simply the closest if none are visible). If several are equally close, roll off: the winner decides. The opponent of the player who controls the target controls the Archivist for that action and must make every effort to fight, shoot or move towards that target. If no player operative controls an infocore marker and no player is controlling him, skip the activation and discard the card.',
       ],
     ],
-    vic: 'The battle ends after TP 4. 1VP if your operative incapacitates the Archivist. At the end, 1VP per infocore your operatives control.',
+    vic: 'The battle ends at the end of the fourth Turning Point; the most VP wins, a tie is a draw. 1VP if a friendly operative incapacitates the Archivist. At the end of the battle: 1VP for each infocore marker friendly operatives control.',
   },
 };
 /* missions whose killzone is not switched on (order.json) are not offered */
@@ -8211,6 +8237,422 @@ function nTeamName(s) {
   if (s === 1 && njo()) return (id === 'amb1' ? 'Sentries' : 'NPOs') + ' · ' + M.pk + ' ' + M.nr + ' ' + M.n;
   return '';
 }
+/* nemesis/mission: Mission rules that act on the game: map sides, team size limit, reserve, mission actions, dice */
+const nNemG = () => nem() && !!g() && !!g().nm;
+/* ---------- number of operatives next to the Nemesis ---------- */
+function nNorm(s) {
+  const C = nC(),
+    td = TD[C.p[s].team];
+  return td && td.size ? td.size : C.nnorm[s] || 10;
+}
+/* most operatives this side may select (without the Nemesis), null = no limit known */
+function nCap(s) {
+  if (!nem() || (s === 1 && njo())) return null;
+  if (nemOn(s)) return NTAB[Math.max(5, Math.min(14, nNorm(s)))][['S', 'M', 'L'].indexOf(nemGet(s).sz)];
+  const td = TD[nC().p[s].team];
+  return td && td.size ? td.size : null;
+}
+const nFull = s => nCap(s) != null && nC().p[s].roster.length >= nCap(s);
+const NSZN = { S: 'small', M: 'medium', L: 'large' };
+/* ---------- which side of the map belongs to whom ---------- */
+/* the orange side of the printed map: Player A / the player(s), or the role named there. null = not chosen yet */
+function nOrange() {
+  const id = nmId(),
+    live = nNemG() && S.view === 'game',
+    V = live ? g().mv : null;
+  if (njo()) return id === 'jo4' && (live ? V.role : nC().nrole) === 'def' ? 1 : 0;
+  const r = live ? V.roles : nRoles(id);
+  if (r) return r.indexOf({ no2: 'Manoeuvring', no3: 'Manoeuvring', no4: 'Holding' }[id]);
+  if (live && V.dz != null) return V.dz;
+  return id === 'no1' ? 0 : null;
+}
+const NSC = [
+  ['224,72,62', 'red'],
+  ['65,169,201', 'blue'],
+  ['156,194,91', 'green'],
+];
+const nSideCol = s => NSC[s === 1 && njo() ? 2 : s];
+/* zone colours of the map in the colours of their owners, null = colours of the printed map */
+function nemZn() {
+  if (!nem()) return null;
+  const o = nOrange();
+  if (o == null) return null;
+  const a = nSideCol(o)[0],
+    b = nSideCol(1 - o)[0];
+  return { P: `rgba(${a},.42)`, p: `rgba(${a},.15)`, N: `rgba(${b},.42)`, n: `rgba(${b},.15)` };
+}
+/* names of the killzone edges (l, r, t, b) and their colours (c) */
+function nemEl(L) {
+  if (!nem() || !L || !L.zn) return null;
+  const id = nmId(),
+    o = nOrange(),
+    x = !(L.dz && L.dz.ax === 'y'),
+    G = g(),
+    V = nNemG() && S.view === 'game' ? G.mv : null,
+    r = V ? V.roles : njo() ? null : nRoles(id);
+  const nm = s => {
+    if (s == null) return '';
+    if (njo()) {
+      const ro = id === 'jo4' ? (s === o ? ' · OFFENCE' : ' · DEFENCE') : '';
+      return (s ? (id === 'amb1' ? 'SENTRY NPO SIDE' : 'NPO SIDE') : 'YOUR SIDE') + ro;
+    }
+    return pname(s).toUpperCase() + (r ? ' · ' + r[s].toUpperCase() : '');
+  };
+  const e = { c: {} },
+    kA = x ? 'l' : 'b',
+    kB = x ? 'r' : 't',
+    n1 = x ? 't' : 'l',
+    n2 = x ? 'b' : 'r';
+  e[kA] = o == null ? 'DROP ZONE A' : nm(o);
+  e[kB] = o == null ? 'DROP ZONE B' : nm(1 - o);
+  if (o != null) {
+    e.c[kA] = nSideCol(o)[0];
+    e.c[kB] = nSideCol(1 - o)[0];
+  }
+  /* neutral edges are only named when the mission uses them (left/right as seen from the player's edge) */
+  const esc3 = V && id === 'jo3' && V.edge ? { left: n1, NPO: kB, right: n2 }[V.edge.split(' ')[0]] : '';
+  if (esc3) {
+    e[esc3] = (e[esc3] ? e[esc3] + ' · ' : '') + 'ESCAPE EDGE';
+    e.c[esc3] = '233,215,122';
+  }
+  if (V && id === 'jo2' && V.flank) {
+    e[V.flank] = 'OUTFLANK EDGE';
+    e.c[V.flank] = '233,215,122';
+  }
+  return e;
+}
+function nemLeg() {
+  const o = nOrange();
+  return o == null
+    ? ' · ' + SSL.dzTbd
+    : ' · ' + [0, 1].map(s => nSideCol(s)[1] + ': ' + (njo() ? (s ? 'NPO side' : 'your side') : pname(s))).join(' · ');
+}
+/* objective marker taken off the map by Outflank */
+const nMkGone = i => nNemG() && S.view === 'game' && g().nm === 'jo2' && g().mv.rm === i;
+/* Player A and B of the map, where the mission lets the players choose */
+function nSideBox() {
+  const G = g(),
+    id = G.nm;
+  if (njo() || G.mv.roles) return '';
+  const o = nOrange(),
+    w = G.setupWin;
+  if (id !== 'no1' && w == null) return '';
+  return `<div class="box"><h3>Who has which side of the map?</h3><p class="sm">${
+    id === 'no1' ? 'Assign Player A and Player B of the mission map.' : `<b>${esc(pname(w))}</b> has initiative and selects one drop zone. The opponent has the other.`
+  }</p><div class="seg">${[0, 1]
+    .map(s => `<button data-a="n:dz" data-v="${s}" class="${o === s ? 'on' : ''}">Drop zone A: ${esc(pname(s))}</button>`)
+    .join('')}</div><p class="hint">The map in the Killzone tab then shows both sides in the players' colours.</p></div>`;
+}
+/* ---------- reserve and outflanking ---------- */
+const NRESK = { jo2: 'half', no2: 'half', no3: 'all', jo4: 'any', no4: 'any' };
+/* side whose operatives can start in reserve, -1 = none */
+function nResSide() {
+  const G = g(),
+    id = G.nm,
+    r = G.mv.roles;
+  if (id === 'jo2') return 0;
+  if (id === 'jo4') return G.mv.role === 'off' ? 0 : 1;
+  if (id === 'no2' || id === 'no3') return r.indexOf('Manoeuvring');
+  if (id === 'no4') return r.indexOf('Advancing');
+  return -1;
+}
+const nResWord = () => (NRESK[g().nm] === 'half' ? 'outflanking' : 'in reserve');
+function nResWhy() {
+  const s = nResSide();
+  if (s < 0) return '';
+  const L = g().ops[s].filter(o => !o.inc),
+    n = L.filter(o => o.res).length,
+    k = NRESK[g().nm];
+  if (k === 'half' && n !== Math.floor(L.length / 2) && n !== Math.ceil(L.length / 2))
+    return `Select the half of ${pname(s)}'s operatives that outflanks: ${n} of ${Math.floor(L.length / 2)} selected.`;
+  if (k === 'all' && n < L.length) return `${pname(s)} cannot set up any operatives in the killzone: all must be in reserve.`;
+  return '';
+}
+function nResBox() {
+  const s = nResSide();
+  if (s < 0) return '';
+  const G = g(),
+    L = G.ops[s],
+    w = nResWord(),
+    k = NRESK[G.nm],
+    n = L.filter(o => o.res).length;
+  return `<div class="box" style="border-color:${col(s)}"><h3>Who is ${w}? <span class="sm mut">${n} of ${L.length}</span></h3><p class="sm">${esc((NMIS[G.nm].rules.find(x => x[0] === 'Reserve') || ['', ''])[1])}</p><p class="sm"><b style="color:${col(s)}">${esc(pname(s))}</b>: ${
+    { half: 'tap the half that outflanks', any: 'tap each operative you set up in reserve', all: 'all operatives start in reserve' }[k]
+  }.</p><div class="acts wide">${L.map(o => `<button data-a="n:res2" data-s="${s}" data-id="${o.id}" class="${o.res ? 'sel' : ''}" ${k === 'all' && o.res ? 'disabled' : ''}>${esc(o.name)}<i>${o.res ? w + ' ✓' : 'set up'}</i></button>`).join('')}</div></div>`;
+}
+/* text for an operative in reserve that can be activated now */
+function nResNote(o) {
+  const G = g(),
+    id = G.nm;
+  if (!o.res) return '';
+  if (NRESK[id] === 'half' && G.tp === 1) return 'Outflanking: if activated in the first Turning Point, it is expended.';
+  if (id === 'no4') return 'In reserve: set it up (counts as a Dash) or expend it.';
+  return (NRESK[id] === 'half' ? 'Outflanking' : 'In reserve') + ': it is set up when activated.';
+}
+function nResWhere(o) {
+  const G = g(),
+    id = G.nm;
+  return {
+    jo2: `wholly within player territory with its base touching the outflank edge${G.mv.flank ? ' (' + (G.mv.flank === 'l' ? 'left' : 'right') + ' edge)' : ''}`,
+    jo4: 'wholly within the Offence drop zone',
+    no2: 'wholly within Manoeuvring player territory with its base touching a neutral killzone edge',
+    no3: `wholly within Manoeuvring player territory with its base touching ${o.nem ? 'the Manoeuvring player killzone edge' : 'a killzone edge'}`,
+    no4: 'wholly within Advancing player territory with its base touching a killzone edge',
+  }[id];
+}
+/* called right after an operative was activated */
+function nResStart() {
+  const G = g(),
+    a = G.act;
+  if (!a || a.s === 2 || !NRESK[G.nm]) return;
+  const o = G.ops[a.s].find(x => x.id == a.id);
+  if (!o || !o.res) return;
+  if (NRESK[G.nm] === 'half' && G.tp === 1) {
+    nResExpend(o, 'is outflanking and is expended in the first Turning Point');
+    return;
+  }
+  if (G.nm === 'no4') {
+    a.wait = 1;
+    return;
+  }
+  o.res = 0;
+  a.bk.res = 1;
+  a.setup = 1;
+  log(o.name + ' is set up from ' + (NRESK[G.nm] === 'half' ? 'outflanking' : 'reserve'));
+}
+function nResExpend(o, t) {
+  const G = g();
+  o.st = 'X';
+  if (o.nem) o.na = 2;
+  G.act = null;
+  log(o.name + ' ' + t);
+  nAdvance();
+}
+/* box at the top of an activation */
+function nResAct(a, o) {
+  if (a.wait)
+    return `<div class="box" style="border-color:var(--tp)"><h3>In reserve: choose one</h3><p class="sm">Set it up with an order of your choice ${nResWhere(o)}. This is treated as performing the Dash action (1AP), then the activation continues as normal. Or expend it.</p><div class="row"><button class="pri" data-a="n:resup">Set up (Dash, 1AP)</button><button data-a="n:resx">Expend</button></div></div>`;
+  return a.setup
+    ? `<p class="sm"><span class="wtag">Set up now</span> With an order of your choice, ${nResWhere(o)}. Then continue the activation as normal.</p>`
+    : '';
+}
+/* jo2: the player's gambit in TP 2 */
+function nFlankHtml() {
+  const G = g(),
+    V = G.mv;
+  if (G.nm !== 'jo2' || G.tp !== 2) return '';
+  const mine = !gbG().end && gbG().t === 0;
+  return `<div class="box" style="border-color:${col(0)}"><h3>Your STRATEGIC GAMBIT: Outflank</h3><p class="sm">${esc(NMIS.jo2.rules.find(x => x[0] === 'Outflank')[1])}</p><div class="seg">${[
+    ['l', 'Left edge'],
+    ['r', 'Right edge'],
+  ]
+    .map(([k, n]) => `<button data-a="n:flank" data-v="${k}" class="${V.flank === k ? 'on' : ''}" ${V.flank || mine ? '' : 'disabled'}>${n}</button>`)
+    .join('')}</div><p class="hint">${
+    V.flank
+      ? `Outflank edge: ${V.flank === 'l' ? 'left' : 'right'}. Objective ${V.rm + 1} is removed from the map. Tap the edge again to take it back.`
+      : mine
+        ? 'Left and right as seen from your killzone edge. The nearest marker in your territory is removed automatically.'
+        : 'Possible when it is your turn to use a gambit.'
+  }</p></div>`;
+}
+function nFlank(v) {
+  const V = g().mv;
+  if (V.flank) {
+    const same = V.flank === v;
+    V.flank = '';
+    V.rm = null;
+    log('Outflank taken back');
+    gbBack(0);
+    if (same) return;
+  }
+  const L = curLay(),
+    x0 = v === 'l' ? 0 : 30;
+  const m = (L.mk || []).map((q, i) => [Math.abs(q.x - x0), i, q.y]).filter(q => q[2] < 11);
+  m.sort((a, b) => a[0] - b[0]);
+  V.flank = v;
+  V.rm = m.length ? m[0][1] : null;
+  log('Outflank: ' + (v === 'l' ? 'left' : 'right') + ' neutral killzone edge' + (V.rm != null ? ', objective marker ' + (V.rm + 1) + ' removed' : ''));
+  gbUsed(0);
+}
+/* ---------- mission actions ---------- */
+/* mission action [name, AP, text] this operative can perform in this mission, null = none (the button is not shown) */
+function nMisAct(s, o) {
+  const G = g(),
+    M = NMIS[G.nm];
+  if (!M.act || s > 1 || (s === 1 && njo()) || o.nem || o.beh) return null;
+  if (G.nm === 'no4' && G.mv.roles[s] !== 'Advancing') return null;
+  return M.act[0];
+}
+const nMkN = () => (curLay().mk || []).length || 3;
+function nMisWhy(a) {
+  const G = g(),
+    V = G.mv,
+    id = G.nm;
+  if (a.acts.some(x => x[0] === 'mis')) return '';
+  if (G.tp === 1) return 'not during the first Turning Point';
+  if (id === 'jo3' && V.extr) return 'already performed during the battle';
+  if (id === 'jo1' && V.sabTP >= nMkN()) return 'all markers already sabotaged this Turning Point';
+  if (id === 'amb2' && V.siph[0] + V.siph[1] >= nMkN()) return 'all markers already siphoned this Turning Point';
+  if (id === 'amb1' && V.elim >= V.objN) return 'no objective marker left';
+  if (id === 'no4' && !V.left) return 'no objective marker left';
+  return '';
+}
+/* the result of a mission action is entered at once; a.mb = state before, for taking the action back */
+function nMisDo() {
+  const G = g(),
+    a = G.act,
+    id = G.nm,
+    V = G.mv,
+    s = a.s;
+  a.mb = JSON.stringify({
+    mv: V,
+    nvp: G.nvp,
+    mks: G.mks || null,
+    intr: G.dk.intr || null,
+    o3: G.ops[2].map(o => [o.id, o.res, o.st, o.order]),
+  });
+  if (id === 'jo1') nSab();
+  else if (id === 'jo3') nExtr();
+  else if (id === 'amb1') nElim();
+  else if (id === 'amb2') nSiph(s);
+  else if (id === 'no4') {
+    const r = Array.from({ length: a.dem || 1 }, d6),
+      hit = r.some(x => x >= 3);
+    a.demR = r;
+    if (hit) V.left = Math.max(0, V.left - 1);
+    log('Demolish: D6 ' + r.join(', ') + (hit ? ', objective marker removed' : ', no effect'));
+  }
+}
+function nMisUndo() {
+  const G = g(),
+    a = G.act;
+  if (!a.mb) return;
+  const b = JSON.parse(a.mb);
+  G.mv = b.mv;
+  G.nvp = b.nvp;
+  G.mks = b.mks || {};
+  if (b.intr) G.dk.intr = b.intr;
+  b.o3.forEach(([i, res, st, ord]) => {
+    const o = G.ops[2].find(x => x.id == i);
+    if (o) Object.assign(o, { res, st, order: ord });
+  });
+  ['mb', 'demR', 'sec'].forEach(k => delete a[k]);
+  log('Mission action taken back');
+}
+/* selection before (Demolish) or after (Secure) the action, and its result */
+function nMisHtml(a, o) {
+  const G = g(),
+    m = nMisAct(a.s, o),
+    did = a.acts.some(x => x[0] === 'mis');
+  if (!m) return '';
+  let h = `<p class="hint">Mission action: <b>${esc(m[0])}</b> (${m[1]})${ib('nm|' + G.nm, m[0] + ' reveal')} ${esc(m[2])}</p>`;
+  if (G.nm === 'no4' && !did && !nMisWhy(a))
+    h += `<div class="row"><span class="sm">Demolish: spend</span><div class="seg">${[1, 2, 3].map(n => `<button data-a="n:dem" data-v="${n}" class="${(a.dem || 1) === n ? 'on' : ''}">${n}AP</button>`).join('')}</div></div>`;
+  if (did && a.demR) h += `<p class="sm">Demolish rolled <b>${a.demR.join(', ')}</b>: ${a.demR.some(x => x >= 3) ? 'one objective marker is removed.' : 'no 3+, nothing happens.'}</p>`;
+  if (did && m[0] === 'Secure')
+    h += `<div class="box"><h3>Which objective marker is secured?</h3><div class="seg">${(curLay().mk || []).map((x, i) => `<button data-a="n:sec" data-i="${i}" class="${a.sec === i ? 'on' : ''}">Objective ${i + 1}</button>`).join('')}</div><p class="hint">The map shows it in ${esc(pname(a.s))}'s colour, and it counts for the VP at the end of the Turning Point.</p></div>`;
+  if (did && G.mv.intr && G.dk.intr) h += `<p class="sm">Intruder card <b>${G.mv.intr.c}</b>: ${esc(G.mv.intr.t)}</p>`;
+  if (did && G.nm === 'jo3') h += `<p class="sm">Escape edge: <b>${esc(G.mv.edge)}</b></p>`;
+  return h;
+}
+function nSecure(i) {
+  const G = g(),
+    a = G.act,
+    b = JSON.parse(a.mb).mks || {};
+  if (a.sec != null) {
+    if (b[a.sec]) G.mks[a.sec] = b[a.sec];
+    else delete G.mks[a.sec];
+  }
+  if (a.sec === i) {
+    delete a.sec;
+    return;
+  }
+  a.sec = i;
+  G.mks = G.mks || {};
+  G.mks[i] = { o: a.s, st: 'sec' };
+  log(pname(a.s) + ' secures objective marker ' + (i + 1));
+}
+const nSecN = s => Object.values(g().mks || {}).filter(m => m && m.st === 'sec' && m.o === s).length;
+function nSab() {
+  const G = g(),
+    V = G.mv;
+  G.nvp[0][G.tp - 1]++;
+  V.sabTP++;
+  log('Sabotage Nexus (' + V.sabTP + '. this TP)');
+  if (V.sabTP === 3) {
+    V.sabPts++;
+    log('Third sabotage this TP: +1 Sabotage point');
+  }
+}
+function nExtr() {
+  const V = g().mv,
+    E = ['left neutral killzone edge', 'NPO killzone edge', 'right neutral killzone edge'];
+  V.edge = E[Math.floor(Math.random() * 3)];
+  V.extr = true;
+  log('Coordinate Extraction: the escape edge is the ' + V.edge);
+}
+function nElim() {
+  const G = g();
+  G.mv.elim++;
+  G.nvp[0][G.tp - 1]++;
+  log('Eliminate Assets: objective marker removed');
+  nIntr('act', 1);
+}
+function nSiph(s) {
+  const G = g(),
+    vp = G.mv.siph[s] < 2;
+  G.mv.siph[s]++;
+  if (vp) G.nvp[s][G.tp - 1]++;
+  log(pname(s) + ': Siphon Power' + (vp ? ' (+1VP)' : ' (no VP, already 2VP this TP)'));
+  nIntr('act', 1);
+}
+/* ---------- which actions are shown ---------- */
+/* an NPO only performs the actions of its behaviour */
+const behKeys = k => behOf(k).acts.map(x => Object.keys(ACTN).find(y => x.startsWith(ACTN[y])));
+function actShown(a, o, k) {
+  const player = a.ctrl != null || (o.nem && o.nem.player);
+  if (o.beh && !player) return behKeys(o.beh).includes(k);
+  if (!nNemG()) return true;
+  if (k === 'mis') return !!nMisAct(a.s, o);
+  return !(o.fix === 'archivist' && g().nm === 'arc2' && /^(pick|place)$/.test(k));
+}
+const actName = (a, o, k, n) => (k === 'mis' && nNemG() && nMisAct(a.s, o) ? nMisAct(a.s, o)[0] : n);
+/* ---------- dice ---------- */
+/* Ambush Advantage (Joint Ops 03): NPO set up this Turning Point */
+const nAmb = (s, o) => nNemG() && g().nm === 'jo3' && s === 1 && !!o && o.setTP === g().tp;
+/* only while it shoots or performs the Fight action, not when retaliating */
+const nAmbDice = side => !side && nAmb(D().as, dOp(0));
+const nemHas = (o, t) => !!(o && o.nem && (o.nem.tr || []).includes(t));
+const nXeno = () => D().mode === 'shoot' && (dOp(1) || {}).fix === 'archivist';
+function nXdef() {
+  const o = dOp(1);
+  return D().mode === 'shoot' && o && o.nem && (!isInj(o) || o.fix === 'archivist') ? 1 : 0;
+}
+const nArm = () => D().mode === 'shoot' && nemHas(dOp(1), 'armoured') && +D().aw.nd <= 3;
+/* damage reduced by a D6 per attack dice: [name, from this damage, on this roll] */
+const drRule = side => (dOptE(side).dr ? ['Disgustingly Resilient', 3, 4] : nemHas(dOp(side), 'tough') ? ['Tough', 4, 5] : null);
+/* Sickening Emissions (Ambull 02) */
+const nSick = side => nNemG() && g().nm === 'amb2' && (side ? D().ds : D().as) < 2 && !!D().cond[side ? 'sickD' : 'sickA'];
+function nDiceHtml() {
+  if (!nNemG()) return '';
+  const d = D(),
+    c = d.cond,
+    a = dOp(0),
+    t = dOp(1),
+    L = [];
+  if (nAmbDice(0)) L.push(['Ambush Advantage', a.name + ' was set up this Turning Point: Accurate 1']);
+  if (nXdef()) L.push(['Extra Defence', '1 additional defence dice for ' + t.name]);
+  if (nArm()) L.push(['Armoured', 'Normal Dmg 3 or less: Save improved by 1']);
+  if (nXeno()) L.push(['Xenotech Shielding', 'Piercing is ignored, Dmg of 4 or more inflicts 1 less']);
+  if (drRule(1) && drRule(1)[0] === 'Tough') L.push(['Tough', 'D6 per attack dice with 4+ damage: on a 5+, 1 less']);
+  const k = (key, s, n) =>
+    s < 2
+      ? `<label class="ckl"><input type="checkbox" data-df="cond.${key}" ${c[key] ? 'checked' : ''}> ${n} has an objective marker within its control range: no re-rolls</label>`
+      : '';
+  const sick = g().nm === 'amb2' ? k('sickA', d.as, 'Attacker') + k('sickD', d.ds, d.mode === 'shoot' ? 'Target' : 'Defender') : '';
+  if (!L.length && !sick) return '';
+  return `<div class="pbox" style="--c:var(--tp)"><h3>Mission and Nemesis rules</h3>${L.length ? effList(L) : ''}${sick ? `<p class="sm" style="margin:4px 0"><b>Sickening Emissions</b></p><div class="row">${sick}</div>` : ''}</div>`;
+}
 /* nemesis/flow: Nemesis game start, sequence, activation cards, reinforcements */
 /* ---------- Spielstart ---------- */
 function nStartGame() {
@@ -8347,6 +8789,9 @@ function nStartGame() {
       roles: nRoles(id),
       strat: C.nst.slice(),
       gamTP: 0,
+      dz: null,
+      flank: '',
+      rm: null,
       intrTP: 0,
       intr: null,
     },
@@ -8363,6 +8808,7 @@ function nStartGame() {
 function nEnter(st) {
   const G = g(),
     M = NMIS[G.nm];
+  if (st === 'pre-deploy' && G.nm === 'no3') G.ops[nResSide()].forEach(o => (o.res = 1));
   if (st === 'init') {
     if (njo() && G.nm !== 'amb1' && G.tp === 1) {
       G.init = 0;
@@ -8419,6 +8865,14 @@ function nEnter(st) {
     nAdvance(true);
   }
   if (st === 'end') {
+    if (G.nm === 'no4')
+      G.ops[nResSide()]
+        .filter(o => o.res && !o.inc)
+        .forEach(o => {
+          o.inc = true;
+          o.w = 0;
+          log(o.name + ' is still in reserve and counts as incapacitated');
+        });
     G.over = true;
   }
 }
@@ -8457,7 +8911,11 @@ function nNext() {
 }
 function nCanAdv() {
   const G = g();
-  if (G.step === 'pre-setup') return nvs() && G.setupWin == null ? 'Enter who has the initiative during the battle setup.' : '';
+  if (G.step === 'pre-setup') {
+    if (nvs() && G.setupWin == null) return 'Enter who has the initiative during the battle setup.';
+    return nOrange() == null ? pname(G.setupWin) + ' must select a drop zone first.' : '';
+  }
+  if (G.step === 'pre-deploy') return nResWhy();
   if (G.step === 'init' && G.nm === 'amb1') return G.mv.order ? '' : 'Determine the order of the three sides.';
   if (G.step === 'fire') {
     if (G.act) return 'First finish the current activation.';
@@ -8575,23 +9033,27 @@ function nApply() {
     log('+' + n + ' point' + (n > 1 ? 's' : '') + ' into the reinforcement pool (now ' + fpt(G.pool) + ')');
   }
 }
+const NMAX = m => `It cannot activate more than twice per Turning Point and cannot move more than ${m}" per Turning Point.`;
 const NCTXT = {
-  npo: 'Activate one NPO (not a NEMESIS).',
-  rein: v => v + ' point into the reinforcement pool, then set up reinforcements if there are enough points.',
+  npo: 'Activate one non-NEMESIS NPO.',
+  rein: v =>
+    `Add ${v} point${v > 1 ? 's' : ''} to the NPO reinforcement pool${nmId() === 'jo3' ? ', or 2 points if a player operative has performed the Coordinate Extraction action' : ''}. If there are enough points in the pool, set up any reinforcements. ${nReinWhere()}`,
   nem: v =>
-    'Activate the NEMESIS NPO, during this activation with APL ' + v + '. No more than twice per TP, no more than 12" of movement per TP.',
-  obj: "If your operatives control at least one objective marker: remove 1 point from the reinforcement pool. Otherwise add 1 point (don't set up reinforcements yet). Then activate one NPO (not a NEMESIS).",
-  arc: v => 'Activate the Archivist NPO, APL ' + v + '. No more than twice per TP, no more than 9" of movement per TP.',
-  bw: 'Borewyrm activation: activate a ready Borewyrm, otherwise an expended one.',
-  rad: 'Rad-Maggot Outbreak: roll a D6 for each operative on the killzone floor (except the Ambull and Borewyrms). If the result is less than its Save stat, it suffers damage equal to half the result (rounding up).',
+    `Activate one NEMESIS NPO. During that activation it has an APL of ${v}. ${NMAX(12)}${
+      nmId() === 'jo4' && v === 3 ? ' If it has already activated twice this Turning Point, add 1 point to the NPO reinforcement pool.' : ''
+    }`,
+  obj: "If player operatives control 1 or more objective markers, remove 1 point from the NPO reinforcement pool (if any). If they don't control any, add 1 point to the pool (don't set up any reinforcements yet). In either case, then activate one non-NEMESIS NPO.",
+  arc: v => `Activate the Archivist NPO. During that activation he has an APL of ${v}. ${NMAX(9)}`,
+  bw: 'Borewyrm Activation: activate one ready Borewyrm Infestation, or an expended one if none are ready.',
+  rad: "Rad-Maggot Outbreak: roll one D6 separately for each operative (excluding the Ambull and Borewyrms) on the killzone floor. If the result is less than the operative's Save stat, inflict damage on it equal to half the dice result (rounding up).",
   pulse:
-    'Energy Pulse: each operative within 6" of the Ambull (except the Ambull and Borewyrms) suffers D6 damage, rolled separately for each.',
+    'Energy Pulse: inflict D6 damage on each operative (excluding the Ambull and Borewyrms) within 6" of the Ambull. Roll separately for each.',
   amb: v =>
     v === 3
-      ? 'Enraged Ambull: activate with APL 3; it can perform two Fight actions. No more than twice per TP, no more than 12" per TP.'
-      : 'Activate the Ambull, APL 2. No more than twice per TP, no more than 12" of movement per TP.',
-  skip: 'This activation is skipped.',
-  arcb: v => 'The Archivist would activate (APL ' + v + ', no more than twice and 12" per TP). First comes the negotiation.',
+      ? `Enraged Ambull Activation: activate the Ambull. During that activation it has an APL of 3 and can perform two Fight actions. ${NMAX(12)}`
+      : `Ambull Activation: activate the Ambull. During that activation it has an APL of 2. ${NMAX(12)}`,
+  skip: 'Skip that activation.',
+  arcb: v => `The Archivist would activate with an APL of ${v}. ${NMAX(12)} First resolve the Negotiation rule.`,
 };
 const nCtxt = c => {
   const t = NCTXT[c.ty];
@@ -8689,14 +9151,14 @@ function nDeckHtml(w) {
 function nMTP() {
   const id = g().nm;
   return id === 'amb2'
-    ? `<p class="hint">Modified Threat Principle: the target is the closest visible player operative it can fight or move towards. In a tie, roll off. The opponent of the player the target belongs to controls it. With Reposition and Dash it moves towards the closest objective marker (Drawn to Energy).</p>`
+    ? `<p class="hint"><b>Modified Threat Principle:</b> ${esc(NMIS.amb2.rules.find(x => x[0] === 'Modified Threat Principle')[1])} <b>Drawn to Energy:</b> ${esc(NMIS.amb2.rules.find(x => x[0] === 'Drawn to Energy')[1])}</p>`
     : '';
 }
 function nThreatBox() {
   return `<div class="box"><h3>Which NPO?${ib('nr|threat', 'Explain the threat principle')}</h3><ol class="flow"><li>One that can shoot or fight according to its behaviour and is the most threatening doing so (more likely to incapacitate one of your operatives or prevent your victory)</li><li>One that is not in cover from a player operative</li><li>One that is closer to a player operative</li></ol><p class="hint">If in doubt, the option that is worst for you, otherwise random.</p></div>`;
 }
 function nOpBtn(s, o, a, apl) {
-  const n = [o.nem ? `Nemesis activation ${(o.na || 0) + 1} of 2` : '', apl ? 'APL ' + apl + ' during this activation' : ''].filter(Boolean).join(' · ');
+  const n = [nResNote(o), o.nem ? `Nemesis activation ${(o.na || 0) + 1} of 2` : '', apl ? 'APL ' + apl + ' during this activation' : ''].filter(Boolean).join(' · ');
   return ffCard(s, o, actBtn(s, o, a, 'Activate', apl ? `data-v="${apl}"` : ''), n);
 }
 /* ---------- Verstärkung ---------- */
@@ -8705,18 +9167,18 @@ function nReinHtml(inCard) {
     C = nC();
   const L = Object.entries(NPOD).filter(([k, d]) => d[0] === C.nalg);
   return `<div class="box"><h3>Reinforcement pool: ${fpt(G.pool)} points</h3><div class="row"><button data-a="n:pool" data-d="-1" aria-label="Pool minus 1">−1</button><button data-a="n:pool" data-d="1" aria-label="Pool plus 1">+1</button></div>
- <div class="acts" style="margin-top:6px">${L.map(([k, d]) => `<button data-a="n:rein" data-k="${k}" ${G.pool + 1e-9 < d[6] ? 'disabled' : ''}>+ ${esc(d[1])}<i>${fpt(d[6])} P</i></button>`).join('')}</div>
- <p class="hint">${esc(nReinWhere())} Tapping sets up the NPO ready with a Conceal order and deducts the points.</p></div>`;
+ <div class="acts wide" style="margin-top:6px">${L.map(([k, d]) => `<button data-a="n:rein" data-k="${k}" ${G.pool + 1e-9 < d[6] ? 'disabled' : ''}>+ ${esc(d[1])}<i>${fpt(d[6])} P</i></button>`).join('')}</div>
+ <p class="hint">${esc(nReinWhere())} Tapping an NPO sets it up and deducts its points.</p></div>`;
 }
 function nReinWhere() {
   const G = g(),
-    id = G.nm;
+    id = nmId();
   if (id === 'jo4')
-    return G.mv.role === 'off'
-      ? 'NPOs are Defence: set up wholly within the base area, with the defence edge within their control range.'
-      : 'NPOs are Offence: set up wholly within the offence drop zone.';
-  if (id === 'arc1') return 'Set up wholly within NPO territory, not in the vault.';
-  return 'Base touching the NPO killzone edge.';
+    return (G && G.nm ? G.mv.role : nC().nrole) === 'off'
+      ? 'The NPOs are the Defence: set up each one ready with a Conceal order wholly within the Base area and with the Defence killzone edge within its control range.'
+      : 'The NPOs are the Offence: set up each one ready with a Conceal order wholly within the Offence drop zone.';
+  if (id === 'arc1') return 'Set up each one ready with a Conceal order wholly within NPO territory but not within the Vault.';
+  return NREDGE;
 }
 /* nemesis/firefight: Nemesis firefight steps and mission box */
 /* ---------- Firefight ---------- */
@@ -8757,25 +9219,12 @@ function nfireHtml() {
     }).join('')}</div>`;
     if (L.some(o => o.nem))
       h += `<p class="hint">${nvs() ? 'The Nemesis must activate twice per TP' : 'Your Nemesis activates twice per TP'}, the second time only once all other friendly operatives are expended. No more than 5AP and 12" of movement per TP in total.</p>`;
-    if (L.some(o => o.res)) h += `<p class="hint">Operatives in reserve activate as normal; ${esc(nResTxt())}</p>`;
   } else if (ty === 'ca') {
     const ok = caOK(t);
     h += `<p><b style="color:${col(t)}">${esc(pname(t))}</b> has no ready operatives left, but the other side does. <b>Counteract:</b> an expended operative with an Engage order performs a 1AP action for free (not Guard, max. 2" of movement, once per TP).${njo() ? " NPOs don't counteract." : ''}</p><div class="fcg">${ok.map(o => ffCard(t, o, actBtn(t, o, 'ca', 'Counteract'))).join('')}</div><div class="row" style="margin-top:8px"><button data-a="passca">Pass</button></div>`;
   }
   h += `<details class="sm" style="margin-top:8px"><summary>Special case</summary><p class="hint">If the sequence gets stuck, you can end the Firefight phase. All remaining operatives then count as expended.</p><button class="warn" data-a="n:fend">End Firefight phase</button></details>`;
   return h + nMisBox() + hpQuick();
-}
-function nResTxt() {
-  const id = g().nm;
-  return (
-    {
-      jo2: 'outflanking operatives are immediately expended in TP 1; from TP 2 they enter at the flank edge.',
-      jo4: 'set them up wholly within the offence drop zone.',
-      no2: 'in TP 1 outflanking operatives are expended; in TP 2 they enter at a neutral killzone edge.',
-      no3: 'set them up wholly within your own territory at an edge (NEMESIS at your own edge).',
-      no4: 'set up at an edge within your own territory (counts as a Dash) or expend.',
-    }[id] || 'set them up as per the mission.'
-  );
 }
 function nRotHtml() {
   const G = g();
@@ -8812,10 +9261,12 @@ function nActBox() {
   if (inj)
     h += `<p class="hint"><span class="wtag">Injured</span> −2" Move, weapons' Hit worsened by 1${N && N.tr && (N.tr.includes('implacable') || N.alg === 'TYRANID') ? ' (note exceptions from traits)' : ''}.</p>`;
   if (a.fx) h += `<p class="hint"><span class="wtag">Card</span> ${esc(a.fx)}</p>`;
-  if (G.nm === 'jo3' && a.s === 1 && o.setTP === G.tp)
-    h += `<p class="hint"><span class="wtag">Ambush Advantage</span> Set up this TP: Accurate 1 when shooting and fighting.</p>`;
+  if (nAmb(a.s, o))
+    h += `<p class="hint"><span class="wtag">Ambush Advantage</span> Set up this Turning Point: its weapons have Accurate 1 when shooting and fighting. The dice helper applies it.</p>`;
   if (o.arc && N && N.player)
     h += `<p class="hint">The Archivist must move along the Archivist's path towards the vault; you decide everything else.</p>`;
+  h += nResAct(a, o);
+  if (a.wait) return h + '</div>';
   if (!a.ca) h += orderHtml(a, o, N && N.tower);
   if (npo && !a.ca) {
     const B = behOf(o.beh);
@@ -8831,13 +9282,11 @@ function nActBox() {
     a,
     o,
     apl,
-    (k, c) => (pl ? frCost(a, o, k, c) : c),
+    (k, c) => (k === 'mis' && G.nm === 'no4' ? a.dem || 1 : pl ? frCost(a, o, k, c) : c),
     k => !a.ca && (a.acts.filter(x => x[0] === k).length < nTwice(o, k) || (pl && frTwice(a, k))),
-    k => (k === 'mis' && N ? 'not for a Nemesis' : ''),
+    k => (k === 'mis' ? nMisWhy(a) : ''),
   );
-  const M = NMIS[G.nm];
-  if (M.act && !N)
-    h += `<p class="hint">Mission action: ${M.act.map(x => `<b>${esc(x[0])}</b> (${x[1]})${ib('nm|' + G.nm, x[0] + ' reveal')}`).join(', ')}</p>`;
+  h += nMisHtml(a, o);
   h += `<p class="hint">No action twice per activation${o.dc && nTwice(o, 'sht') + nTwice(o, 'fgt') > 2 ? ' (exception as per datacard)' : ''}. Reposition, Charge, Shoot and Pick Up aren't possible within enemy control range.</p>`;
   if (!o.dc && !o.beh && !N) h += frActHtml(a, o);
   h += doneHtml(a) + d3Act(a) + ffPloys();
@@ -8867,26 +9316,27 @@ function nMisBox() {
     M = NMIS[id],
     V = G.mv;
   let h = `<div class="box"><h3>Mission: ${esc(M.n)}${ib('nm|' + id, M.n + ' reveal')}</h3>`;
-  const vp0 = sum(G.nvp[0]);
+  const vp0 = sum(G.nvp[0]),
+    fix = b => `<details class="sm"><summary>Correct by hand</summary><div class="row">${b}</div></details>`;
   switch (id) {
     case 'jo1':
-      h += `<p class="sm">Sabotage Nexus: <b>${vp0} VP</b> · this TP ${V.sabTP}× · sabotage points: <b>${V.sabPts}</b></p><div class="row"><button data-a="n:sab1" ${G.tp === 1 ? 'disabled' : ''}>Sabotage Nexus performed (+1VP)</button><button data-a="n:sab0" aria-label="Undo sabotage">−1</button></div><p class="hint">Not in TP 1. The third time per TP automatically grants a sabotage point.</p>`;
+      h += `<p class="sm">Sabotage Nexus: <b>${vp0} VP</b> · this TP ${V.sabTP}× · sabotage points: <b>${V.sabPts}</b></p><p class="hint">Counted automatically when an operative performs the action. The third time in a Turning Point grants 1 Sabotage point.</p>${fix(`<button data-a="n:sab1" ${G.tp === 1 ? 'disabled' : ''}>+1 sabotage</button><button data-a="n:sab0">−1 sabotage</button>`)}`;
       break;
     case 'jo2':
       h += `<p class="sm">${G.tp >= 4 ? 'You can end the battle at the end of this TP.' : 'From the end of TP 4 you can end the battle.'}${G.tp === 2 ? ' TP 2: select the flank edge (Outflank).' : ''}</p>`;
       break;
     case 'jo3': {
       const e = G.ops[0].filter(o => o.esc).length;
-      h += `<p class="sm">Escape edge: <b>${esc(V.edge || 'not yet determined')}</b> · escaped: <b>${e}</b> of ${G.start[0]}</p>${V.extr ? '' : `<div class="row"><button data-a="n:extr" ${G.tp === 1 ? 'disabled' : ''}>Coordinate Extraction performed: roll for the edge</button></div>`}<p class="hint">Mark escaped operatives on the operative card.</p>`;
+      h += `<p class="sm">Escape edge: <b>${esc(V.edge || 'not yet determined')}</b> · escaped: <b>${e}</b> of ${G.start[0]}</p><p class="hint">${V.extr ? 'Mark escaped operatives in the Operatives tab.' : 'The escape edge is rolled when an operative performs Coordinate Extraction. It is then marked on the map.'}</p>${V.extr ? '' : fix(`<button data-a="n:extr" ${G.tp === 1 ? 'disabled' : ''}>Roll for the escape edge</button>`)}`;
       break;
     }
     case 'jo4':
-      h += `<p class="sm">You are <b>${V.role === 'off' ? 'Offence' : 'Defence'}</b>.</p><div class="row">${nStep3(0, 'mk0', 0, 'Marker A on position', V.mk[0])}${nStep3(0, 'mk1', 0, 'Marker B on position', V.mk[1])}</div><p class="hint">At the end of each TP, Offence moves a marker it controls one position forward, Defence moves one back.</p>`;
+      h += `<p class="sm">You are <b>${V.role === 'off' ? 'Offence' : 'Defence'}</b>.</p><div class="row">${nStep3(0, 'mk0', 0, 'Marker A on position', V.mk[0])}${nStep3(0, 'mk1', 0, 'Marker B on position', V.mk[1])}</div><p class="hint">At the end of each Turning Point, the Offence can move each marker it controls to the next location, the Defence each marker it controls to the previous one.</p>`;
       break;
     case 'amb1': {
       const e = G.ops[0].filter(o => o.esc).length;
       h +=
-        `<p class="sm">Removed objective markers: <b>${V.elim}</b> of ${V.objN} · escaped: ${e} of ${G.start[0]}</p><div class="row"><button data-a="n:elim" ${G.tp === 1 ? 'disabled' : ''}>Eliminate Assets performed</button><button data-a="n:elim0" aria-label="undo">−1</button></div>` +
+        `<p class="sm">Removed objective markers: <b>${V.elim}</b> of ${V.objN} · escaped: ${e} of ${G.start[0]}</p>${fix(`<button data-a="n:elim" ${G.tp === 1 ? 'disabled' : ''}>+1 marker removed</button><button data-a="n:elim0">−1 marker removed</button>`)}` +
         nIntrHtml();
       break;
     }
@@ -8895,7 +9345,7 @@ function nMisBox() {
       break;
     case 'amb2':
       h +=
-        `<div class="row">${[0, 1].map(s => `<button data-a="n:siph" data-s="${s}" ${G.tp === 1 || V.siph[s] >= 2 ? 'disabled' : ''}>${esc(pname(s))}: Siphon Power</button>`).join('')}</div><p class="sm">This TP: ${esc(pname(0))} ${V.siph[0]}, ${esc(pname(1))} ${V.siph[1]} (no more than 2VP per TP).</p><div class="row">${[0, 1].map(s => `<button data-a="n:kill3" data-s="${s}" data-v="2">${esc(pname(s))} incapacitates the Ambull (+2VP)</button>`).join('')}</div>` +
+        `<p class="sm">Siphon Power this TP: ${esc(pname(0))} ${V.siph[0]}, ${esc(pname(1))} ${V.siph[1]} (max. 2VP each per TP). Counted when an operative performs the action.</p>${fix([0, 1].map(s => `<button data-a="n:siph" data-s="${s}" ${G.tp === 1 ? 'disabled' : ''}>+1 for ${esc(pname(s))}</button>`).join(''))}<div class="row">${[0, 1].map(s => `<button data-a="n:kill3" data-s="${s}" data-v="2">${esc(pname(s))} incapacitates the Ambull (+2VP)</button>`).join('')}</div>` +
         nIntrHtml();
       break;
     case 'arc2':
@@ -8911,7 +9361,7 @@ function nIntrHtml() {
     D = G.dk.intr;
   if (!D) return '';
   const V = G.mv;
-  return `<p class="sm">Intruder deck: ${D.pile.length} cards left${V.intr ? ` · last <b>${V.intr.c}</b>: ${esc(V.intr.t)}` : ''}</p><div class="row"><button data-a="n:intr" data-v="act" ${D.pile.length ? '' : 'disabled'}>Intruder card after a mission action</button></div>`;
+  return `<p class="sm">Intruder deck: ${D.pile.length} cards left${V.intr ? ` · last <b>${V.intr.c}</b>: ${esc(V.intr.t)}` : ''}</p><div class="row"><button data-a="n:intr" data-v="act" ${D.pile.length ? '' : 'disabled'}>Draw an extra card</button></div>`;
 }
 function nIntr(why, np) {
   const G = g(),
@@ -9008,6 +9458,7 @@ function nStep(st) {
         );
         if (id !== 'no4')
           b += `<div class="box"><h3>Roll-off: who has the initiative?</h3>${rollOffHtml()}${sideBtns('setupwin', G.setupWin)}<p class="hint">Both roll a D6, re-roll ties. The winner decides.</p></div>`;
+        b += nSideBox();
       }
       return { h: 'Set up the battle', b: b + rulesBox() + `<p class="sm">${lnkM}</p>` };
     }
@@ -9015,7 +9466,11 @@ function nStep(st) {
       let L;
       if (P) {
         const nn = G.ops[0].some(o => o.nem && !o.arc);
-        L = [
+        L = (
+          nn || nNemNPO()
+            ? ['Create the NEMESIS operative of each side that uses one. Its size limits how many other operatives (or NPO points) that side has']
+            : []
+        ).concat([
           'Select the operatives for your kill team' +
             (nn ? ' (fewer with a Nemesis, see the table in the setup)' : '') +
             '; in co-op you split them',
@@ -9024,7 +9479,7 @@ function nStep(st) {
             : 'Select NPO datacards, all from the same faction' + (nNemNPO() ? ' as the NEMESIS NPO' : ''),
           "Up to 4 equipment options, each only once, in total (not per player). NPOs don't get equipment",
           'Together you gain 2CP, the NPOs none (already entered)',
-        ];
+        ]);
       } else
         L = (
           M.set === 'no'
@@ -9068,8 +9523,7 @@ function nStep(st) {
       }
       let b = ck(L);
       if (P) b += `<p class="sm">NPO points: ${fpt(nPtsG())} set up, ${fpt(G.pool)} in the reinforcement pool.</p>`;
-      if (M.rules && /Reserve/.test(JSON.stringify(M.rules)))
-        b += `<p class="hint">${esc((M.rules.find(x => x[0] === 'Reserve') || ['', ''])[1])}</p>`;
+      b += nResBox();
       return { h: 'Set up', b };
     }
     case 'init': {
@@ -9117,15 +9571,14 @@ function nStep(st) {
       let b = gambitHtml(n);
       if (gm && G.tp >= 2) b += nReinHtml();
       else if (gm) b += `<p class="hint">In TP 1 the NPOs have no gambit. From TP 2 they bring reinforcements.</p>`;
-      if (id === 'jo2' && G.tp === 2)
-        b += `<div class="box"><h3>Your gambit: Outflank</h3>${ck(['Select a neutral killzone edge as the flank edge', 'Remove the objective marker in your territory closest to it', 'Outflanking operatives enter wholly within your territory at the flank edge when activated'])}<p class="hint">Counts as a gambit: tap "Other gambit used".</p></div>`;
+      b += nFlankHtml();
       return { h: 'Gambits', b };
     }
     case 'endtp': {
       let b = '';
       if (P) {
         if (id === 'jo4')
-          b += `<p>End of TP ${G.tp}: move markers. If Offence controls a marker, it can move it forward; if Defence controls one, it can move it back.</p>`;
+          b += `<p><b>End of TP ${G.tp}.</b> ${esc(M.rules.find(x => x[0] === 'Safeguard Munition Routes')[1])}</p>`;
         else if (id === 'amb1' && G.tp >= 2)
           b += `<div class="box"><h3>Intruder deck</h3><p class="sm">Draw a card at the end of each TP after the first.</p><div class="row"><button data-a="n:intr" data-v="end" ${G.mv.intrTP === G.tp || !G.dk.intr.pile.length ? 'disabled' : ''}>Draw intruder card</button></div>${G.mv.intr ? `<p class="sm">Card ${G.mv.intr.c}: ${esc(G.mv.intr.t)}</p>` : ''}</div>`;
         else b += `<p>End of TP ${G.tp}. ${esc(M.vic)}</p>`;
@@ -9136,7 +9589,11 @@ function nStep(st) {
         b +=
           `<p>${esc(M.vic)}</p>` +
           (sc
-            ? `<div class="box"><h3>VP in TP ${G.tp}</h3><div class="row">${[0, 1].map(s => `<span class="row" style="gap:4px"><b style="color:${col(s)}">${esc(pname(s))}</b><button data-a="n:vp" data-s="${s}" data-d="-1" aria-label="minus">−</button><b style="min-width:20px;text-align:center">${G.nvp[s][G.tp - 1]}</b><button data-a="n:vp" data-s="${s}" data-d="1" aria-label="plus">+</button></span>`).join('')}</div><p class="hint">${esc(sc)}</p></div>`
+            ? `<div class="box"><h3>VP in TP ${G.tp}</h3><div class="row">${[0, 1].map(s => `<span class="row" style="gap:4px"><b style="color:${col(s)}">${esc(pname(s))}</b><button data-a="n:vp" data-s="${s}" data-d="-1" aria-label="minus">−</button><b style="min-width:20px;text-align:center">${G.nvp[s][G.tp - 1]}</b><button data-a="n:vp" data-s="${s}" data-d="1" aria-label="plus">+</button></span>`).join('')}</div><p class="hint">${esc(sc)}</p>${
+                M.act && M.act[0][0] === 'Secure'
+                  ? `<p class="sm">Secured markers: ${[0, 1].map(s => esc(pname(s)) + ' <b>' + nSecN(s) + '</b>').join(', ')}. <button class="mini" data-a="n:secvp">Enter their VP</button>${id === 'no3' ? ' Then add the VP for killzone quarters.' : ''}</p>`
+                  : ''
+              }</div>`
             : '');
         if (id === 'arc2')
           b += `<div class="box"><h3>Negotiation points</h3><p class="sm">Each player gains points equal to the number of infocores enemy operatives control.</p><div class="row">${[0, 1].map(s => nStep3(s, 'neg', 0, esc(pname(s)), G.mv.neg[s])).join('')}</div></div>`;
@@ -9341,7 +9798,7 @@ function nVPHtml() {
           `<tr><td><b style="color:${col(s)}">${esc(pname(s))}</b></td>${G.nvp[s].map((v, i) => (i < Math.max(4, G.tp) ? `<td>${v}</td>` : '')).join('')}<td><b>${nTotal(s)}</b></td></tr>`,
       )
       .join('')}</tbody></table>`;
-  return h + (G.over ? '' : nMisBox());
+  return h + (G.over ? '' : nMisBox()) + (M.act && M.act[0][0] === 'Secure' ? mksBox() : '');
 }
 /* nemesis/ui: Nemesis operative card, ploys/rules tab, info pop-ups */
 /* ---------- Operator-Karte ---------- */
@@ -9352,11 +9809,11 @@ function nOpExtra(s, o) {
   if (o.nem)
     h += `<div class="sm mut" style="margin-top:4px">Nemesis · Control ${o.nem.ctl} · activations ${o.na || 0}/2${o.nem.player ? ' · ' + (o.apu || 0) + '/5AP' : ''}</div>`;
   const b = [];
-  if (s === 0 && ['jo3', 'amb1'].includes(G.nm) && !o.inc)
+  if (s === 0 && (o.esc || G.nm === 'amb1' || (G.nm === 'jo3' && G.mv.extr)) && !o.inc)
     b.push(
       `<button data-a="n:esc" data-s="${s}" data-id="${o.id}" class="tk ${o.esc ? 'on' : ''}">${o.esc ? 'Escaped ✓' : 'Escaped'}</button>`,
     );
-  if (s !== 2 && !o.inc && ['jo2', 'jo4', 'no2', 'no3', 'no4'].includes(G.nm))
+  if (s === nResSide() && !o.inc)
     b.push(
       `<button data-a="n:res2" data-s="${s}" data-id="${o.id}" class="tk ${o.res ? 'on' : ''}">${o.res ? 'Reserve ✓' : 'Reserve'}</button>`,
     );
@@ -9421,7 +9878,7 @@ function nInfo(r) {
     return {
       t: M.n,
       s: esc(M.pk + ' · mission ' + M.nr),
-      h: `<p>${esc(M.sum)}</p>${(M.setup || []).length ? `<h3>Set up</h3><ul>${M.setup.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${(M.rules || []).length ? `<h3>Mission rules</h3><ul>${M.rules.map(x => `<li><b>${esc(x[0])}:</b> ${esc(x[1])}</li>`).join('')}</ul>` : ''}${M.gam ? `<h3>NPO-Gambit</h3><p>${esc(M.gam[1])}</p>` : ''}${(M.act || []).length ? `<h3>Mission action</h3>${M.act.map(x => `<p><b>${esc(x[0])} (${x[1]}):</b> ${esc(x[2])}</p>`).join('')}` : ''}${NDECK[k] ? `<h3>NPO activation cards</h3><ul>${NDECK[k].map(rw => `<li><b>${rw[0] === rw[1] ? rw[0] : rw[0] + '–' + rw[1]}:</b> ${esc(nCtxt({ ty: rw[2], v: rw[3] }))}</li>`).join('')}</ul>` : ''}<h3>Victory</h3><p>${esc(M.vic)}</p><p class="hint isrc">${nLink(M.a, 'Full text on Wahapedia')}${M.pdf ? ' · ' + xlnk(M.pdf, 'Official mission pack (PDF)') : ''}</p>`,
+      h: `<p>${esc(M.sum)}</p>${(M.setup || []).length ? `<h3>Set up</h3><ul>${M.setup.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${(M.rules || []).length ? `<h3>Mission rules</h3><ul>${M.rules.map(x => `<li><b>${esc(x[0])}:</b> ${esc(x[1])}</li>`).join('')}</ul>` : ''}${M.gam ? `<h3>NPO gambit</h3><p>${esc(M.gam[1])}</p>` : ''}${(M.act || []).length ? `<h3>Mission action</h3>${M.act.map(x => `<p><b>${esc(x[0])} (${x[1]}):</b> ${esc(x[2])}</p>`).join('')}` : ''}${NDECK[k] ? `<h3>NPO activation cards</h3><ul>${NDECK[k].map(rw => `<li><b>${rw[0] === rw[1] ? rw[0] : rw[0] + '–' + rw[1]}:</b> ${esc(nCtxt({ ty: rw[2], v: rw[3] }))}</li>`).join('')}</ul>` : ''}<h3>Victory</h3><p>${esc(M.vic)}</p><p class="hint isrc">${nLink(M.a, 'Full text on Wahapedia')}${M.pdf ? ' · ' + xlnk(M.pdf, 'Official mission pack (PDF)') : ''}</p>`,
     };
   }
   if (ty === 'nd') {
@@ -9548,11 +10005,14 @@ function nemBox(s, npo) {
 function nemCount(s) {
   const C = nC(),
     c = nemGet(s),
-    n = C.nnorm[s] || 10,
-    row = NTAB[Math.max(5, Math.min(14, n))];
-  const i = ['S', 'M', 'L'].indexOf(c.sz);
-  const have = C.p[s].roster.length;
-  return `<div class="row" style="margin-top:6px"><label class="f" style="min-width:150px">Normal kill team size<input type="number" min="5" max="14" data-nf="nnorm" data-s="${s}" value="${n}"></label><span class="sm">With a ${{ S: 'small', M: 'medium', L: 'large' }[c.sz]} Nemesis: <b>${row[i]}</b> other operatives${have > row[i] ? ` <span style="color:var(--red)">(entered: ${have})</span>` : ''}. Small ${row[0]} · medium ${row[1]} · large ${row[2]}.</span></div><p class="hint">The remaining operatives must meet the team's selection rules, but mandatory operatives such as the LEADER can be left out.</p>`;
+    n = nNorm(s),
+    row = NTAB[Math.max(5, Math.min(14, n))],
+    td = TD[C.p[s].team];
+  return `<div class="box nemcap"><p class="sm">With a ${NSZN[c.sz]} Nemesis you select <b>${nCap(s)} other operatives</b> (normally ${n}). Small: ${row[0]} · medium: ${row[1]} · large: ${row[2]}.</p>${
+    td && td.size
+      ? ''
+      : `<label class="f" style="max-width:260px">Normal number of operatives of your kill team<input type="number" min="5" max="14" data-nf="nnorm" data-s="${s}" value="${n}"></label>`
+  }</div>`;
 }
 function npoBoxN() {
   const C = nC(),
@@ -9568,19 +10028,29 @@ function npoBoxN() {
     .join('')}</select></label></div>`;
   if (M.set === 'jo') {
     const on = nemOn(1);
-    h += `<label class="ckl"><input type="checkbox" data-nf="nemon" data-s="1" ${on ? 'checked' : ''}> The NPOs have a NEMESIS NPO</label>${on ? `<div class="pbox nembox">${nemBox(1, true)}</div>` : ''}<table class="vp"><thead><tr><th>NEMESIS NPO</th><th>none</th><th>small</th><th>medium</th><th>large</th></tr></thead><tbody><tr><td>Starting points</td><td>${M.pts.N}</td><td>${M.pts.S}</td><td>${M.pts.M}</td><td>${M.pts.L}</td></tr></tbody></table>`;
+    h += `<label class="ckl"><input type="checkbox" data-nf="nemon" data-s="1" ${on ? 'checked' : ''}> The NPOs have a NEMESIS NPO</label>${on ? `<div class="pbox nembox">${nemBox(1, true)}</div>` : ''}<p class="sm">Decide this first: it sets the points for the other NPOs.</p><table class="vp"><thead><tr><th>NEMESIS NPO</th><th>none</th><th>small</th><th>medium</th><th>large</th></tr></thead><tbody><tr><td>Starting points</td><td>${M.pts.N}</td><td>${M.pts.S}</td><td>${M.pts.M}</td><td>${M.pts.L}</td></tr></tbody></table>`;
   }
   if (id === 'amb1')
     h += `<p class="sm">The tracker controls the Ambull side (Ambull and two Borewyrm Infestations). In addition there are the sentries: D6+10 points.</p><div class="row"><button data-a="n:amb1pts">Roll D6+10</button><span class="sm">${C.amb1 ? 'Rolled: <b>' + C.amb1 + '</b> points' : 'not rolled yet'}</span></div>`;
   if (id === 'arc1') h += `<p class="sm">The Archivist starts on your side; the tracker controls him. The NPOs start with 15 points.</p>`;
-  h += `<h3>NPOs <span class="sm" style="color:${pts > bud ? 'var(--red)' : 'var(--mut)'}">${fpt(pts)}/${fpt(bud)} points</span></h3><div class="ros">${C.nnpo
-    .map((n, j) => {
-      const d = NPOD[n.k];
-      return `<div class="r p"><input data-nf="npn" data-j="${j}" value="${esc(n.name)}" placeholder="${esc(d[1])}" aria-label="Name"><span class="sm mut" style="align-self:center">${esc(d[1])} · ${fpt(d[6])} P</span>${d[8] ? `<label class="ckl sm" style="align-self:center;margin:0"><input type="checkbox" data-nf="npb" data-j="${j}" ${n.b ? 'checked' : ''}> ${esc(behOf(d[8][0]).n)} ${esc(d[8][1])}</label>` : `<span class="sm" style="align-self:center">${esc(behOf(d[7]).n)}</span>`}<button data-a="n:npdel" data-j="${j}" aria-label="Remove">✕</button></div>`;
-    })
-    .join('')}</div>
- <div class="acts">${L.map(([k, d]) => `<span class="pw"><button data-a="n:npadd" data-k="${k}">+ ${esc(d[1])}<i>${fpt(d[6])} P</i></button>${ib('nd|' + k, d[1] + ' reveal')}${minusBtn(C.nnpo.filter(n => n.k === k).length, `data-a="n:npadd" data-k="${k}"`, d[1])}</span>`).join('')}</div>
- <p class="hint">Unspent points go into the reinforcement pool. For a harder or easier game, start with one point more or less and add one point more or less for each reinforcement.</p></div>`;
+  const wait = id === 'amb1' && !C.amb1;
+  h += `<h3>${id === 'amb1' ? 'Sentry NPOs' : 'NPOs'} <span class="sm" style="color:${pts > bud ? 'var(--red)' : 'var(--mut)'}">${fpt(pts)} of ${fpt(bud)} points</span></h3><div class="nadds">${L.map(
+    ([k, d]) => {
+      const n = C.nnpo.filter(x => x.k === k).length,
+        no = wait || pts + d[6] > bud + 1e-9;
+      return `<div class="nadd ${n ? 'on' : ''}"><div class="nn"><b>${esc(d[1])}</b>${ib('nd|' + k, d[1] + ' reveal')}</div><div class="ns"><b>${fpt(d[6])} point${d[6] === 1 ? '' : 's'}</b> · APL ${d[2]} · Move ${d[3]}" · Save ${d[4]}+ · ${d[5]} wounds</div><div class="nc"><button data-a="n:npadd" data-d="1" data-k="${k}" aria-label="Remove one ${esc(d[1])}" ${n ? '' : 'disabled'}>−</button><b>${n}</b><button data-a="n:npadd" data-k="${k}" aria-label="Add one ${esc(d[1])}" title="${no ? 'Not enough points left' : ''}" ${no ? 'disabled' : ''}>+</button></div></div>`;
+    },
+  ).join('')}</div>
+ <p class="hint">${wait ? 'First roll the points of the sentries.' : 'NPOs that cost more than the points left cannot be added.'} Unspent points go into the reinforcement pool. For a harder or easier game, start with one point more or less and add one point more or less for each reinforcement.</p>${
+   C.nnpo.length
+     ? `<h3>Selected NPOs <span class="sm mut">(${C.nnpo.length})</span></h3><div class="nsel">${C.nnpo
+         .map((n, j) => {
+           const d = NPOD[n.k];
+           return `<div class="nr"><div class="nn"><b>${esc(d[1])}</b><span class="sm mut">${fpt(d[6])} point${d[6] === 1 ? '' : 's'}</span><button data-a="n:npdel" data-j="${j}" aria-label="Remove ${esc(d[1])}">✕</button></div><input data-nf="npn" data-j="${j}" value="${esc(n.name)}" placeholder="Own name (optional)" aria-label="Own name of ${esc(d[1])}">${d[8] ? `<label class="ckl sm"><input type="checkbox" data-nf="npb" data-j="${j}" ${n.b ? 'checked' : ''}><span>${esc(behOf(d[8][0]).n)} ${esc(d[8][1])} (otherwise ${esc(behOf(d[7]).n)})</span></label>` : `<span class="sm mut">Behaviour: ${esc(behOf(d[7]).n)}</span>`}</div>`;
+         })
+         .join('')}</div>`
+     : ''
+ }</div>`;
   return h;
 }
 function nMisSel() {
@@ -9643,8 +10113,8 @@ function renderNemSetup() {
     `<div class="sec" data-ss="gen"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Setup</h2><button class="warn" data-a="resetall" title="Delete the current game and all saved selections">Reset everything</button></div><p class="mut">Nemesis Dossier: ${ML(C.mode) === 'njo' ? 'Joint Ops against NPOs, solo or in co-op. In co-op you are one player together.' : 'Nemesis Ops and Adversary Ops, player vs player.'}</p><div class="box tt-ex"><div class="row" style="justify-content:space-between"><span class="sm"><b>New to this mode?</b> The tutorial explains it step by step.</span><button data-a="tut-open" data-v="0">Start tutorial</button></div></div>
  <div class="fg"><label class="f">Game mode<select data-f="mode">${modeOpts(C.mode)}</select></label>${nMisSel()}
  ${kzSel()}${layoutSel()}</div>${nMisCard()}${frSetup()}</div>
- <div class="sec" data-ss="p0"><h2 style="color:var(--p0)">${ML(C.mode) === 'njo' ? 'Your kill team' : 'Player 1'}</h2>${playerBox(0)}${nemSec(0)}</div>
- <div class="sec" data-ss="p1"><h2 style="color:${col(1)}">${ML(C.mode) === 'njo' ? (id === 'amb1' ? 'Opponent: sentry NPOs' : 'Opponent: NPOs') : 'Player 2'}</h2>${ML(C.mode) === 'njo' ? npoBoxN() : playerBox(1) + nemSec(1)}</div>
+ <div class="sec" data-ss="p0"><h2 style="color:var(--p0)">${ML(C.mode) === 'njo' ? 'Your kill team' : 'Player 1'}</h2>${playerBox(0, nemSec(0))}</div>
+ <div class="sec" data-ss="p1"><h2 style="color:${col(1)}">${ML(C.mode) === 'njo' ? (id === 'amb1' ? 'Opponent: sentry NPOs' : 'Opponent: NPOs') : 'Player 2'}</h2>${ML(C.mode) === 'njo' ? npoBoxN() : playerBox(1, nemSec(1))}</div>
  <div class="nav"><div class="nx" id="setwhy"></div>${g() ? '<button data-a="back">Back to the game</button>' : ''}<button class="pri" data-a="start">${g() ? 'Start new game' : 'Start game →'}</button></div>`;
   setWhy();
 }
@@ -9653,6 +10123,9 @@ function nSetupProblem() {
     id = nmId(),
     M = NMIS[id];
   if (!C.p[0].roster.length) return 'Enter operatives for ' + pname(0) + '.';
+  for (const s of [0, 1])
+    if (nCap(s) != null && C.p[s].roster.length > nCap(s))
+      return `${pname(s)}: ${C.p[s].roster.length} operatives selected, no more than ${nCap(s)} allowed${nemOn(s) ? ' alongside a ' + NSZN[nemGet(s).sz] + ' Nemesis' : ''}.`;
   if (ML(C.mode) === 'njo') {
     if (!C.nnpo.length) return 'Add NPOs (' + fpt(nBudget()) + ' points).';
     if (id === 'amb1' && !C.amb1) return "Roll the sentries' points (D6+10).";
@@ -9823,6 +10296,7 @@ function onNemClick(a, t) {
         if (j >= 0) C.nnpo.splice(j, 1);
         return true;
       }
+      if (nPts() + NPOD[t.dataset.k][6] > nBudget() + 1e-9) return true;
       C.nnpo.push({ id: uid(), k: t.dataset.k, b: false, name: '' });
       return true;
     case 'npdel':
@@ -9884,6 +10358,8 @@ function onNemClick(a, t) {
       startAct(s, t.dataset.id, false);
       if (!G.act) return true;
       G.act.apl = apl;
+      nResStart();
+      if (!G.act) return true;
       const o = op();
       if (o && o.fix === 'ambull') {
         const hl = Math.min(o.mw - o.w, apl + 1);
@@ -10006,18 +10482,10 @@ function onNemClick(a, t) {
       else if (k === 'objN') V.objN = Math.max(1, V.objN + d);
       return true;
     }
-    case 'sab1': {
+    case 'sab1':
       push();
-      const V = G.mv;
-      G.nvp[0][G.tp - 1]++;
-      V.sabTP++;
-      log('Sabotage Nexus (' + V.sabTP + '. this TP)');
-      if (V.sabTP === 3) {
-        V.sabPts++;
-        log('Third sabotage this TP: +1 sabotage point');
-      }
+      nSab();
       return true;
-    }
     case 'sab0': {
       push();
       const V = G.mv;
@@ -10028,14 +10496,10 @@ function onNemClick(a, t) {
       }
       return true;
     }
-    case 'elim': {
+    case 'elim':
       push();
-      G.mv.elim++;
-      G.nvp[0][G.tp - 1]++;
-      log('Eliminate Assets: objective marker removed');
-      nIntr('act', 1);
+      nElim();
       return true;
-    }
     case 'elim0':
       push();
       if (G.mv.elim > 0) {
@@ -10043,28 +10507,58 @@ function onNemClick(a, t) {
         G.nvp[0][G.tp - 1] = Math.max(0, G.nvp[0][G.tp - 1] - 1);
       }
       return true;
-    case 'siph': {
-      if (G.mv.siph[s] >= 2) return true;
+    case 'siph':
       push();
-      G.mv.siph[s]++;
-      G.nvp[s][G.tp - 1]++;
-      log(pname(s) + ': Siphon Power (+1VP)');
-      nIntr('act', 1);
+      nSiph(s);
       return true;
-    }
     case 'kill3':
       push();
       G.nve[s] = (G.nve[s] || 0) + +t.dataset.v;
       log(pname(s) + ' incapacitates ' + pname(2) + ' (+' + t.dataset.v + 'VP)');
       return true;
-    case 'extr': {
+    case 'extr':
       push();
-      const E = ['left neutral killzone edge', 'NPO edge', 'right neutral killzone edge'];
-      G.mv.edge = E[Math.floor(Math.random() * 3)];
-      G.mv.extr = true;
-      log('Coordinate Extraction: the escape edge is the ' + G.mv.edge);
+      nExtr();
+      return true;
+    case 'dz':
+      push();
+      G.mv.dz = G.mv.dz === +t.dataset.v ? null : +t.dataset.v;
+      return true;
+    case 'flank':
+      push();
+      nFlank(t.dataset.v);
+      return true;
+    case 'dem':
+      push();
+      G.act.dem = +t.dataset.v;
+      return true;
+    case 'sec':
+      push();
+      nSecure(+t.dataset.i);
+      return true;
+    case 'secvp':
+      push();
+      [0, 1].forEach(x => (G.nvp[x][G.tp - 1] = nSecN(x) * (G.nm === 'no3' ? 2 : 1)));
+      log('VP from secured markers: ' + [0, 1].map(x => pname(x) + ' ' + G.nvp[x][G.tp - 1]).join(', '));
+      return true;
+    case 'resup': {
+      push();
+      const a = G.act,
+        o = G.ops[a.s].find(x => x.id == a.id);
+      delete a.wait;
+      o.res = 0;
+      a.setup = 1;
+      a.acts.push(['dash', 1, 'Dash (set up from reserve)', 1]);
+      log(o.name + ' is set up from reserve (Dash)');
       return true;
     }
+    case 'resx':
+      push();
+      nResExpend(
+        G.ops[G.act.s].find(x => x.id == G.act.id),
+        'stays in reserve and is expended',
+      );
+      return true;
     case 'vp':
       push();
       G.nvp[s][G.tp - 1] = Math.max(0, G.nvp[s][G.tp - 1] + +t.dataset.d);
@@ -11573,9 +12067,9 @@ function tacSel(i) {
 }
 function rosterHtml(i) {
   const p = S.cfg.p[i];
-  return `<h3>Operatives <span class="sm mut">(${p.roster.length})</span></h3>${tdRoster(i)}<div class="ros">${p.roster.map((r, j) => `<div class="r"><input data-f="rn" data-i="${i}" data-j="${j}" value="${esc(r.name)}" placeholder="Name" aria-label="Name"><input type="number" min="1" max="40" data-f="rw" data-i="${i}" data-j="${j}" value="${r.w}" aria-label="Wounds"><input type="number" min="1" max="4" data-f="ra" data-i="${i}" data-j="${j}" value="${r.apl}" aria-label="APL"><button data-a="rdel" data-i="${i}" data-j="${j}" aria-label="Remove">✕</button></div>`).join('')}</div>
+  return `<h3>Operatives <span class="sm mut">(${p.roster.length}${nCap(i) != null ? ' of ' + nCap(i) : ''})</span></h3>${tdRoster(i)}<div class="ros">${p.roster.map((r, j) => `<div class="r"><input data-f="rn" data-i="${i}" data-j="${j}" value="${esc(r.name)}" placeholder="Name" aria-label="Name"><input type="number" min="1" max="40" data-f="rw" data-i="${i}" data-j="${j}" value="${r.w}" aria-label="Wounds"><input type="number" min="1" max="4" data-f="ra" data-i="${i}" data-j="${j}" value="${r.apl}" aria-label="APL"><button data-a="rdel" data-i="${i}" data-j="${j}" aria-label="Remove">✕</button></div>`).join('')}</div>
  <p class="hint">Columns: name · wounds · APL. Stats are on the ${p.team && p.team !== 'custom' ? lnk('kill-teams/' + p.team, 'team page') : 'team page'}.</p>
- <div class="row"><button data-a="radd" data-i="${i}">+ Operative</button></div>
+ <div class="row"><button data-a="radd" data-i="${i}" ${nFull(i) ? 'disabled' : ''}>+ Operative</button></div>
  <h3>Ploys</h3><div class="ros">${p.ploys.map((r, j) => `<div class="r p"><div class="pin"><input data-f="pn" data-i="${i}" data-j="${j}" value="${esc(r.n)}" placeholder="Ploy-Name" aria-label="Ploy">${plx(i, r.n) ? ib('p|' + i + '|' + r.n, r.n + ' reveal') : ''}</div><select data-f="pt" data-i="${i}" data-j="${j}" aria-label="Type"><option value="S" ${r.t === 'S' ? 'selected' : ''}>Strategy</option><option value="F" ${r.t === 'F' ? 'selected' : ''}>Firefight</option></select><input type="number" min="0" max="3" data-f="pc" data-i="${i}" data-j="${j}" value="${r.c}" aria-label="CP"><button data-a="pdel" data-i="${i}" data-j="${j}" aria-label="Remove">✕</button></div>`).join('')}</div>
  <div class="row"><button data-a="padd" data-i="${i}" data-t="S">+ Strategy Ploy</button><button data-a="padd" data-i="${i}" data-t="F">+ Firefight Ploy</button></div><p class="hint">Command Re-roll is included automatically. Rosters and ploys are remembered per team on this device.${TD[p.team] ? ' Ploys cost 1CP unless a rule says otherwise (e.g. 0CP via Heroic Leader or Icon of Contagion).' : ''}</p>`;
 }
@@ -11588,10 +12082,11 @@ function equipHtml(i) {
   const n = eqCount(p.equip);
   return `<h3>Universal equipment${ib('eq|gen', 'Explain equipment')} <span class="sm ${n > 4 ? '' : 'mut'}" style="${n > 4 ? 'color:var(--red)' : ''}">(${n}/4)</span></h3><div class="eq">${EQUIP.map(e => `<label title="${esc(e[3])}"><input type="checkbox" data-f="eq" data-i="${i}" data-k="${e[0]}" ${p.equip[e[0]] ? 'checked' : ''}><span class="eqn">${esc(e[1])}</span>${ib('eq|' + e[0], e[1] + ' reveal')}</label>`).join('')}</div><p class="hint">Max. 4 options including faction equipment, each only once. Utility and explosive grenades count as one option each: 2 of the same or 1 of each.</p>`;
 }
-function playerBox(i) {
+/* mid = html between the team and its operatives (the Nemesis) */
+function playerBox(i, mid) {
   const p = S.cfg.p[i];
   return `<div class="pbox" style="--c:${col(i)}"><div class="fg"><label class="f">Name<input data-f="name" data-i="${i}" value="${esc(p.name)}"></label><label class="f">Kill Team${teamSel(i)}</label>${p.team === 'custom' ? `<label class="f">Team name<input data-f="custom" data-i="${i}" value="${esc(p.custom)}"></label>` : ''}${pve() ? '' : tacSel(i)}</div>${ctSel(i)}
- ${tdChips(i)}${tdBadge(i)}${p.team && p.team !== 'custom' ? `<p class="sm">${GWPDF[p.team] ? xlnk(GWPDF[p.team], 'Official team rules (PDF)') + ' · ' : ''}${lnk('kill-teams/' + p.team, 'Rules for ' + TEAM[p.team] + ' on Wahapedia')}</p>` : ''}${rosterHtml(i)}${equipHtml(i)}${tdEquip(i)}</div>`;
+ ${tdChips(i)}${tdBadge(i)}${p.team && p.team !== 'custom' ? `<p class="sm">${GWPDF[p.team] ? xlnk(GWPDF[p.team], 'Official team rules (PDF)') + ' · ' : ''}${lnk('kill-teams/' + p.team, 'Rules for ' + TEAM[p.team] + ' on Wahapedia')}</p>` : ''}${mid || ''}${rosterHtml(i)}${equipHtml(i)}${tdEquip(i)}</div>`;
 }
 /* takes back one of the n selected operatives of a kind */
 const minusBtn = (n, d, nm) => (n ? `<button class="mns" ${d} data-d="1" aria-label="Remove one ${esc(nm)}">− ${n}</button>` : '');
@@ -12049,6 +12544,7 @@ document.addEventListener('click', e => {
       break;
     case 'act':
       startAct(s, t.dataset.id, false);
+      if (nNemG()) nResStart();
       break;
     case 'ca':
       startAct(s, t.dataset.id, true);
@@ -12066,8 +12562,10 @@ document.addEventListener('click', e => {
       push();
       const k = t.dataset.k,
         c = +t.dataset.c;
-      const n = k === 'free' ? 'Free action' : (actList().find(x => x[0] === k) || [0, k])[1];
+      const o = G.ops[G.act.s].find(x => x.id == G.act.id),
+        n = k === 'free' ? 'Free action' : actName(G.act, o, k, (actList().find(x => x[0] === k) || [0, k])[1]);
       G.act.acts.push([k, c, n]);
+      if (k === 'mis' && nNemG()) nMisDo();
       if ((k === 'sht' || k === 'fgt') && G.act.s !== 2) {
         diceFromAct(k);
         if (innerWidth < 980) setTimeout(() => $('side').scrollIntoView({ behavior: 'smooth' }), 60);
@@ -12114,6 +12612,7 @@ document.addEventListener('click', e => {
         saveLib(i);
         break;
       }
+      if (nFull(i)) break;
       p.roster.push({ id: uid(), name: o.n + (o.multi || o.slots ? ' ' + (c + 1) : ''), w: o.w, apl: o.apl, tpl: o.k });
       saveLib(i);
       break;
@@ -12189,6 +12688,7 @@ document.addEventListener('click', e => {
     /* setup */
     case 'radd': {
       const i = +t.dataset.i;
+      if (nFull(i)) break;
       C.p[i].roster.push({ id: uid(), name: 'Operative ' + (C.p[i].roster.length + 1), w: 8, apl: 2 });
       saveLib(i);
       break;
@@ -12529,8 +13029,9 @@ function accOf(side) {
     w = side ? d.dw : d.aw,
     c = d.cond;
   const wa = rl(w, 'acc');
-  const va = d.mode === 'shoot' && !side && c.van && c.tord === 'E' ? +c.van : 0;
-  return { A: wa && va ? 2 : Math.max(wa, va), wa, va };
+  const va = d.mode === 'shoot' && !side && c.van && c.tord === 'E' ? +c.van : 0,
+    na = nAmbDice(side) ? 1 : 0;
+  return { A: [wa, va, na].filter(Boolean).length > 1 ? 2 : Math.max(wa, va, na), wa, va, na };
 }
 function cls(v, h, leth) {
   if (v === 1) return 'f';
@@ -12553,7 +13054,10 @@ function evalAtk(side, dice) {
       'Accurate ' + ac.A,
       (ac.va
         ? 'Vantage ' + (ac.va == 2 ? '≥4"' : '≥2"') + ' better' + (ac.wa ? ' + weapon (max. Accurate 2 combined)' : '')
-        : 'Weapon rule') +
+        : ac.wa || !ac.na
+          ? 'Weapon rule'
+          : '') +
+        (ac.na ? (ac.wa || ac.va ? ' + ' : '') + 'Ambush Advantage' : '') +
         ': ' +
         ac.A +
         ' dice automatically a normal success',
@@ -12596,13 +13100,17 @@ function defPlan(A) {
     c = d.cond,
     r = d.aw.r,
     L = [];
-  let n = 3;
-  const pr = rl(d.aw, 'prc') + (A.crit ? rl(d.aw, 'prcc') : 0);
+  const n0 = 3 + nXdef();
+  let n = n0;
+  const pr0 = rl(d.aw, 'prc') + (A.crit ? rl(d.aw, 'prcc') : 0),
+    pr = nXeno() ? 0 : pr0;
+  if (n0 > 3) L.push(['Extra Defence', 'Defender collects 1 additional dice']);
+  if (pr0 && !pr) L.push(['Xenotech Shielding', 'Piercing is ignored']);
   if (pr) {
-    n = Math.max(0, 3 - pr);
+    n = Math.max(0, n0 - pr);
     L.push([
       'Piercing' + (rl(d.aw, 'prcc') && A.crit && !rl(d.aw, 'prc') ? ' Crits' : '') + ' ' + pr,
-      'Defender collects ' + n + ' instead of 3 dice',
+      'Defender collects ' + n + ' instead of ' + n0 + ' dice',
     ]);
   }
   let covRaw = c.cover !== 'none',
@@ -12705,14 +13213,15 @@ function resolveShot(A, ds, P) {
       [...Array(best.remC)].map(() => cd),
       [...Array(best.remN)].map(() => nd),
     );
-  const DR = [];
-  if (O.dr) {
+  const DR = [],
+    dr = drRule(1);
+  if (dr) {
     const rr = (d.res && d.res.dr) || [];
     inst = inst.map((v, i) => {
-      if (v < 3) return v;
+      if (v < dr[1]) return v;
       const r = rr[i] || 1;
       DR.push([v, r]);
-      return r >= 4 ? v - 1 : v;
+      return r >= dr[2] ? v - 1 : v;
     });
   }
   let ih = 0;
@@ -12726,8 +13235,8 @@ function resolveShot(A, ds, P) {
   if (O.cap8 && dmg > 8) dmg = 8;
   if (O.dcrit5) L.unshift('Defence: critical save on 5+');
   else if (c5) L.unshift('Hardy (Chapter Tactic): critical save on 5+');
-  if (sv < (+d.sv || 4)) L.unshift('Conversion Field: Save ' + sv + '+');
-  return { k, CS, NS, best, L, dmg, E, DR, raw, ih, cap: O.cap8 && raw > 8 };
+  if (sv < (+d.sv || 4)) L.unshift((nArm() ? 'Armoured' : 'Conversion Field') + ': Save ' + sv + '+');
+  return { k, CS, NS, best, L, dmg, E, DR, dr, raw, ih, cap: O.cap8 && raw > 8 };
 }
 function opsOpt(s, cur) {
   const G = g();
@@ -12796,6 +13305,7 @@ function renderDice() {
   ${c.obs && c.cover && c.cover !== 'none' ? '<p class="hint">Cover and obscuring from <b>the same</b> terrain feature don\'t combine: the defender chooses one of the two when the target is determined. If they come from different terrain features, both apply.</p>' : ''}
   ${c.van && c.tord === 'C' && c.cover === 'light' && !(d.aw.r.seek || d.aw.r.seekl) ? `<label class="f" style="margin-top:8px">Defender's Vantage bonus<select data-df="cond.vimp"><option value="extra" ${c.vimp === 'extra' ? 'selected' : ''}>1 additional cover save</option><option value="crit" ${c.vimp === 'crit' ? 'selected' : ''}>Cover save as critical</option></select></label>` : ''}</div>`;
   h += stratDice(d, shoot);
+  h += nDiceHtml();
   // preview
   const pa = effHit(0),
     acA = accOf(0);
@@ -12864,7 +13374,7 @@ function shotRes() {
  <p class="tally"><b class="c">${X.CS}</b> critical save · <b>${X.NS}</b> normal</p>${effList(P.L)}</div>`;
   h += `<div class="res out"><h4>Result</h4>${X.L.length ? `<ul class="sm" style="margin:0 0 6px;padding-left:18px">${X.L.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
  ${X.E.L.length ? effList(X.E.L) : ''}<p class="tally">Through: <b class="c">${X.best.remC}</b> critical × ${X.E.cd} + <b>${X.best.remN}</b> normal × ${X.E.nd}${A.dev ? ` + ${A.dev} Devastating` : ''}</p>
- ${X.DR.length ? `<p class="sm">Disgustingly Resilient: ${X.DR.map(([v, r]) => `${v} damage, D6 ${r}${r >= 4 ? ' → −1' : ''}`).join(' · ')}</p>` : ''}${X.cap ? `<p class="sm">Runes of Khorne: ${X.raw} capped at 8 damage.</p>` : ''}
+ ${X.DR.length ? `<p class="sm">${X.dr[0]}: ${X.DR.map(([v, r]) => `${v} damage, D6 ${r}${r >= X.dr[2] ? ' → −1' : ''}`).join(' · ')}</p>` : ''}${X.cap ? `<p class="sm">Runes of Khorne: ${X.raw} capped at 8 damage.</p>` : ''}
  ${abShotNotes(A, X)}<div class="dmg"><b>${X.dmg}</b> damage <span>${after <= 0 ? '· target incapacitated' : `· target has ${after} W left`}</span></div>
  ${A.crit && rl(d.aw, 'stun') ? '<p class="hint"><b>Stun:</b> the target\'s APL −1 until the end of its next activation.</p>' : ''}
  ${rl(d.aw, 'blast') || rl(d.aw, 'tor') ? '<p class="hint">Blast/Torrent: roll again for each additional target.</p>' : ''}
@@ -12956,7 +13466,7 @@ function diceRoll() {
   d.res = {
     ru: {},
     a: mk('aw', 0),
-    d: [...Array(3)].map(() => ({ v: d6(), fresh: 1 })),
+    d: [...Array(3 + nXdef())].map(() => ({ v: d6(), fresh: 1 })),
     b: d.mode === 'fight' ? mk('dw', 1) : [],
     f: null,
     hot: null,
@@ -13148,10 +13658,11 @@ function onDiceClick(a, t) {
       }
       const nm = ['Attacker', 'Defender'];
       let drs = '';
-      if (dOptE(o).dr && dm >= 3) {
+      const dr = drRule(o);
+      if (dr && dm >= dr[1]) {
         const r = d6();
-        drs = ' (Disgustingly Resilient D6 ' + r + (r >= 4 ? ' → −1' : '') + ')';
-        if (r >= 4) dm--;
+        drs = ' (' + dr[0] + ' D6 ' + r + (r >= dr[2] ? ' → −1' : '') + ')';
+        if (r >= dr[2]) dm--;
       }
       F.dmg[o] += dm;
       F.hit = F.hit || [0, 0];
@@ -13289,6 +13800,7 @@ function onDiceField(t) {
     else d.dop = '';
   }
   if (path === 'aop' || path === 'dop') {
+    d.cond[path === 'aop' ? 'sickA' : 'sickD'] = false;
     const op = G_op(path[0]);
     if (op) {
       if (path === 'aop') {
@@ -13323,6 +13835,7 @@ function diceFromAct(k) {
   d.ds = 1 - a.s;
   d.dop = '';
   d.cond.injA = isInj(o);
+  d.cond.sickA = d.cond.sickD = false;
   d.aW = o.w;
   d.res = null;
   autoOpt(0);
@@ -13338,6 +13851,7 @@ function rrBlocked(grp) {
   const d = D(),
     e = dOp(1 - rrSide(grp)),
     t = e && e.tpx;
+  if (nSick(rrSide(grp))) return true;
   return grp !== 'd' && d.mode === 'fight' && !!t && (t.ab || []).some(x => /^Murderous Dexterity/.test(x[0]));
 }
 function rrRules(grp) {
@@ -13549,14 +14063,17 @@ function tdRoster(i) {
     const o = td.ops.find(x => x.k === r.tpl);
     return o && o.lead;
   }).length;
-  const n = p.roster.length;
-  return `<div class="tdbox"><p class="sm"><b>Selection:</b> ${esc(td.sel)}</p><p class="sm">Selected: <b style="color:${n === td.size ? 'var(--ok)' : 'var(--ink)'}">${n}/${td.size}</b>${lead > 1 ? ' · <span style="color:#ffb4ad">more than one leader</span>' : ''}${lead === 0 && n ? ' · <span style="color:#ffb4ad">no leader</span>' : ''}</p>
+  const n = p.roster.length,
+    cap = nCap(i),
+    full = nFull(i),
+    nm = nem() && nemOn(i);
+  return `<div class="tdbox"><p class="sm"><b>Selection:</b> ${esc(td.sel)}</p><p class="sm">Selected: <b style="color:${n === (cap || td.size) ? 'var(--ok)' : 'var(--ink)'}">${n}/${cap || td.size}</b>${nm ? ` alongside a ${NSZN[nemGet(i).sz]} Nemesis. The other selection rules still apply, but you choose who is left out (even the leader).` : ''}${lead > 1 ? ' · <span style="color:#ffb4ad">more than one leader</span>' : ''}${lead === 0 && n && !nm ? ' · <span style="color:#ffb4ad">no leader</span>' : ''}</p>
  <div class="acts">${td.ops
    .map(o => {
      const c = p.roster.filter(r => r.tpl === o.k).length;
      const max = o.multi ? (o.multi > 1 ? o.multi : 99) : o.slots || 1;
      const one = max === 1 && c;
-     return `<span class="pm"><button data-a="radt" data-i="${i}" data-k="${o.k}" ${one ? 'data-d="1"' : ''} class="${o.lead ? 'lead' : ''}${c ? ' sel' : ''}" ${c >= max && !one ? 'disabled' : ''} title="APL ${o.apl} · Move ${o.mv}&quot; · Save ${o.sv}+ · ${o.w} W">${esc(o.n)}${o.lead ? ' ★' : ''}<i>${o.w}W${one ? ' ✓' : ''}</i></button>${one ? '' : minusBtn(c, `data-a="radt" data-i="${i}" data-k="${o.k}"`, o.n)}</span>`;
+     return `<span class="pm"><button data-a="radt" data-i="${i}" data-k="${o.k}" ${one ? 'data-d="1"' : ''} class="${o.lead ? 'lead' : ''}${c ? ' sel' : ''}" ${(c >= max || full) && !one ? 'disabled' : ''} title="APL ${o.apl} · Move ${o.mv}&quot; · Save ${o.sv}+ · ${o.w} W">${esc(o.n)}${o.lead ? ' ★' : ''}<i>${o.w}W${one ? ' ✓' : ''}</i></button>${one ? '' : minusBtn(c, `data-a="radt" data-i="${i}" data-k="${o.k}"`, o.n)}</span>`;
    })
    .join('')}</div>
  <p class="hint">★ = leader. Tapping adds the operative with its stats, tapping a selected one again (or −) removes it. You select weapon options later in the dice helper.</p></div>`;
@@ -13651,7 +14168,7 @@ function wpPick(w) {
     act = w ? null : frActOf(),
     no = list.map(x => [x[0], wpWhy(act, o, x)]).filter(x => x[1]);
   return list.length
-    ? `<div class="wpick"><span class="sm mut">Weapons of ${esc(t.n)}:</span><div class="acts">${list.map(x => `<button data-a="d-wp" data-w="${w ? 'dw' : 'aw'}" data-n="${esc(x[0])}" class="${cur === x[0] ? 'on' : ''}" ${no.some(y => y[0] === x[0]) ? 'disabled' : ''}>${esc(x[0])}<i>${x[2]}× ${x[3]}+ ${x[4]}/${x[5]}</i></button>`).join('')}</div>${no.length ? `<p class="hint">Not possible now: ${no.map(y => esc(y[0] + ' (' + y[1] + ')')).join(' · ')}.</p>` : ''}</div>`
+    ? `<div class="wpick"><span class="sm mut">Weapons of ${esc(t.n || (o && o.n) || 'this operative')}:</span><div class="acts">${list.map(x => `<button data-a="d-wp" data-w="${w ? 'dw' : 'aw'}" data-n="${esc(x[0])}" class="${cur === x[0] ? 'on' : ''}" ${no.some(y => y[0] === x[0]) ? 'disabled' : ''}>${esc(x[0])}<i>${x[2]}× ${x[3]}+ ${x[4]}/${x[5]}</i></button>`).join('')}</div>${no.length ? `<p class="hint">Not possible now: ${no.map(y => esc(y[0] + ' (' + y[1] + ')')).join(' · ')}.</p>` : ''}</div>`
     : `<p class="hint">${esc(t.n)} has no ${ty === 'R' ? 'ranged' : 'Melee'} weapon.</p>`;
 }
 function findWp(w, name) {
@@ -13681,6 +14198,13 @@ function effDmg(p, tw) {
     if (nd >= 4) nd--;
     if (cd >= 4) cd--;
     if (a !== nd || b !== cd) L.push(['Sermon', 'Dmg of 4+ reduced by 1: ' + a + '/' + b + ' → ' + nd + '/' + cd]);
+  }
+  if (tw && nXeno() && (nd >= 4 || cd >= 4)) {
+    const a = nd,
+      b = cd;
+    if (nd >= 4) nd--;
+    if (cd >= 4) cd--;
+    L.push(['Xenotech Shielding', 'Dmg of 4+ inflicts 1 less: ' + a + '/' + b + ' → ' + nd + '/' + cd]);
   }
   if (abBrut(tw) && cd > nd) {
     L.push(['Brutish', 'Critical Dmg inflicted as Normal Dmg: ' + cd + ' → ' + nd]);
@@ -14494,8 +15018,12 @@ const K = (() => {
   }
   let C0 = cam();
   const FOC = () => Math.min(W, H * 1.45) * 1.05;
+  /* names of the killzone edges: in the Nemesis missions the owners of the sides */
+  const EL = () => nemEl(lay()) || lay().el,
+    elBg = (el, k) => el.c && el.c[k] && `rgba(${el.c[k]},.95)`,
+    elFg = (el, k) => (elBg(el, k) ? '#14160f' : undefined);
   const OM = () => {
-    const el = lay().el || {},
+    const el = EL() || {},
       m = dims ? 44 : 14,
       mx = el.l || el.r ? (dims ? 66 : 34) : m,
       my = el.t || el.b ? (dims ? 48 : 32) : m,
@@ -14546,6 +15074,8 @@ const K = (() => {
     cx.font = '600 12px Barlow,sans-serif';
     cx.textAlign = 'center';
     const w = cx.measureText(s).width + 8;
+    // a coloured label that is cut by the picture's edge moves inside (3D view on a phone)
+    if (bg && q[0] > -w && q[0] < W + w) q[0] = Math.max(w / 2 + 2, Math.min(W - w / 2 - 2, q[0]));
     cx.fillStyle = bg || 'rgba(18,20,17,.82)';
     cx.fillRect(q[0] - w / 2, q[1] - 9, w, 17);
     cx.fillStyle = c || '#ece6d6';
@@ -14617,30 +15147,36 @@ const K = (() => {
         seg([0, y, 0], [-0.5, y, 0], '#d9d3c0');
         tag([-(ortho ? 1.1 : 1.4), y, 0], ftk(y));
       });
-      const el = lay().el || {};
+      const el = EL() || {};
       if (!ortho) {
-        tag([bw / 2, -2.4, 0], f1(bw) + ' · ' + (el.b || 'Edge A'), '#ece6d6');
-        tag([bw / 2, bh + 1.2, 0], el.t || 'Edge B');
-        if (el.l) tag([bw * 0.2, -2.4, 0], '◂ ' + el.l);
-        if (el.r) tag([bw * 0.8, -2.4, 0], el.r + ' ▸');
+        tag([bw / 2, -2.4, 0], f1(bw) + ' · ' + (el.b || 'Edge A'), elFg(el, 'b'), elBg(el, 'b'));
+        tag([bw / 2, bh + 1.2, 0], el.t || 'Edge B', elFg(el, 't'), elBg(el, 't'));
+        if (el.l) tag([-3.4, bh / 2, 0], el.l, elFg(el, 'l'), elBg(el, 'l'));
+        if (el.r) tag([bw + 2, bh / 2, 0], el.r, elFg(el, 'r'), elBg(el, 'r'));
       } else {
         const o = OM();
         const dy = 22 / o.sc;
-        tag([bw / 2, -off - dy, 0], f1(bw) + ' · ' + (el.b || 'Edge A'), '#ece6d6');
-        tag([bw / 2, bh + (0.55 * 22) / o.sc + 0.15, 0], el.t || 'Edge B');
+        tag([bw / 2, -off - dy, 0], f1(bw) + ' · ' + (el.b || 'Edge A'), elFg(el, 'b'), elBg(el, 'b'));
+        tag([bw / 2, bh + (0.55 * 22) / o.sc + 0.15, 0], el.t || 'Edge B', elFg(el, 't'), elBg(el, 't'));
       }
+    } else if (!ortho) {
+      const el = EL() || {};
+      if (el.b) tag([bw / 2, -1.2, 0], el.b, elFg(el, 'b'), elBg(el, 'b'));
+      if (el.t) tag([bw / 2, bh + 1.2, 0], el.t, elFg(el, 't'), elBg(el, 't'));
+      if (el.l) tag([-1.8, bh / 2, 0], el.l, elFg(el, 'l'), elBg(el, 'l'));
+      if (el.r) tag([bw + 1.8, bh / 2, 0], el.r, elFg(el, 'r'), elBg(el, 'r'));
     }
     if (ortho) {
-      const el = lay().el;
+      const el = EL();
       if (el) {
         const o = OM();
         if (!dims) {
-          if (el.b) tag([bw / 2, -14 / o.sc, 0], el.b);
-          if (el.t) tag([bw / 2, bh + 14 / o.sc, 0], el.t);
+          if (el.b) tag([bw / 2, -14 / o.sc, 0], el.b, elFg(el, 'b'), elBg(el, 'b'));
+          if (el.t) tag([bw / 2, bh + 14 / o.sc, 0], el.t, elFg(el, 't'), elBg(el, 't'));
         }
         const lx = (dims ? 50 : 17) / o.sc;
-        if (el.l) vtag([-lx, bh / 2, 0], el.l, -Math.PI / 2);
-        if (el.r) vtag([bw + (dims ? 24 : 17) / o.sc, bh / 2, 0], el.r, Math.PI / 2);
+        if (el.l) vtag([-lx, bh / 2, 0], el.l, -Math.PI / 2, elFg(el, 'l'), elBg(el, 'l'));
+        if (el.r) vtag([bw + (dims ? 24 : 17) / o.sc, bh / 2, 0], el.r, Math.PI / 2, elFg(el, 'r'), elBg(el, 'r'));
       }
     }
     const p = pieces.find(x => x.id === sel);
@@ -14864,7 +15400,7 @@ const K = (() => {
       } else if (o[0] === 't') tag([o[1], o[2], 0.05], o[3], '#fff', OVB[o[4]] || OVB.rd);
     });
   }
-  function vtag(p, s, ang) {
+  function vtag(p, s, ang, c, bg) {
     const q = proj(p);
     cx.save();
     cx.translate(q[0], q[1]);
@@ -14872,9 +15408,9 @@ const K = (() => {
     cx.font = '600 12px Barlow,sans-serif';
     cx.textAlign = 'center';
     const w = cx.measureText(s).width + 8;
-    cx.fillStyle = 'rgba(18,20,17,.82)';
+    cx.fillStyle = bg || 'rgba(18,20,17,.82)';
     cx.fillRect(-w / 2, -9, w, 17);
-    cx.fillStyle = '#ece6d6';
+    cx.fillStyle = c || '#ece6d6';
     cx.fillText(s, 0, 4);
     cx.restore();
   }
@@ -14946,6 +15482,7 @@ const K = (() => {
         );
       }
     }
+    const znc = (L.zn && nemZn()) || ZNC;
     if (L.zn)
       L.zn.forEach(z =>
         poly(
@@ -14955,7 +15492,7 @@ const K = (() => {
             [z[2], z[3], 0.01],
             [z[0], z[3], 0.01],
           ].map(proj),
-          ZNC[z[4]] || 'rgba(0,0,0,0)',
+          znc[z[4]] || 'rgba(0,0,0,0)',
         ),
       );
     else if (!L.empty) {
@@ -15050,6 +15587,7 @@ const K = (() => {
     const MKC = { or: [232, 137, 79], g: [163, 168, 174], k: [46, 46, 46], wh: [240, 240, 234] };
     if (mk || ED)
       L.mk.forEach(({ x, y, o }, mi) => {
+        if (nMkGone(mi)) return;
         const r = 0.79,
           bc = MKC[o] || [233, 215, 122],
           n0 = faces.length,
@@ -15127,6 +15665,7 @@ const K = (() => {
     }
     if ((lbl || sel) && !ED && (mk || ED))
       L.mk.forEach((m, i) => {
+        if (nMkGone(i)) return;
         const st = mksTxt(i);
         const s = 'Objective ' + (i + 1) + (st ? ' · ' + st : '');
         const q = proj([m.x, m.y, 0.95]);
@@ -15193,7 +15732,7 @@ const K = (() => {
             (isPre(effLay()) ? ' (preliminary map)' : '') +
             (S.cfg.layout && !hasLay(S.cfg.layout) ? ' (not built yet)' : '')) +
       (ortho ? ' · map view' : '') +
-      (L.empty ? '' : L.zn ? ' · orange: ' + pname(0) + ' · blue: ' + pname(1) : dzLeg(dz));
+      (L.empty ? '' : L.zn ? (nem() ? nemLeg() : '') : dzLeg(dz));
   }
   function poly(P, fill, stroke) {
     cx.beginPath();
@@ -16297,7 +16836,7 @@ function ssActApply() {
     const b = e.target.closest('[data-x]');
     if (!b) return;
     if (b.dataset.x === 'export') {
-      const data = { app: 'kt-tracker', v: 1, appVersion: 'v20', at: new Date().toISOString(), state: S, lib: LIB };
+      const data = { app: 'kt-tracker', v: 1, appVersion: 'v21', at: new Date().toISOString(), state: S, lib: LIB };
       const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);

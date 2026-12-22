@@ -33,6 +33,7 @@ function ffCard(s, o, btn, note) {
   ].filter(Boolean);
   const tk = ['poison', 'blaze', 'bleed'].filter(k => o.tok && o.tok[k]).map(k => `<span class="wtag">${TOKN[k]}</span>`);
   if (o.gore != null && frOn()) tk.push(`<span class="chip">Gore Tank ${['empty', 'half', 'full'][o.gore]}</span>`);
+  if (nAmb(s, o)) tk.push('<span class="chip" title="Set up this Turning Point">Ambush Advantage: Accurate 1</span>');
   if (inj) tk.unshift('<span class="wtag">injured</span>');
   return `<div class="fc ${o.inc ? 'dead' : o.st === 'X' ? 'x' : ''}" style="--c:${col(s)}"><div class="fch">${o.inc ? '' : ordSym(o.order)}<b>${esc(o.name)}</b><span class="sm mut">${opState(o)}</span></div>${hpBar(o)}<div class="fcs sm">${st.map(x => `<span>${x}</span>`).join('')}${tk.join('')}</div>${note ? `<p class="hint">${note}</p>` : ''}<div class="fca"><button data-a="w" ${d} data-d="-1" aria-label="1 damage to ${esc(o.name)}">−1</button><button data-a="w" ${d} data-d="1" aria-label="${esc(o.name)} regains 1 wound">+1</button>${t ? `<button data-a="info" data-k="xdc|${s}|${esc(o.id)}">📇 Datacard</button>` : ''}${btn || ''}</div></div>`;
 }

@@ -156,7 +156,7 @@ function abCherub() {
 function abSv() {
   const d = D(),
     O = dOptE(1);
-  return Math.max(2, (+d.sv || 4) - (O.cvf && isT(d.ds, 'sanctifiers') ? 1 : 0));
+  return Math.max(2, (+d.sv || 4) - (O.cvf && isT(d.ds, 'sanctifiers') ? 1 : 0) - (nArm() ? 1 : 0));
 }
 function frHardy() {
   const d = D();

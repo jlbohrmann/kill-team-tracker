@@ -50,14 +50,17 @@ function tdRoster(i) {
     const o = td.ops.find(x => x.k === r.tpl);
     return o && o.lead;
   }).length;
-  const n = p.roster.length;
-  return `<div class="tdbox"><p class="sm"><b>Selection:</b> ${esc(td.sel)}</p><p class="sm">Selected: <b style="color:${n === td.size ? 'var(--ok)' : 'var(--ink)'}">${n}/${td.size}</b>${lead > 1 ? ' · <span style="color:#ffb4ad">more than one leader</span>' : ''}${lead === 0 && n ? ' · <span style="color:#ffb4ad">no leader</span>' : ''}</p>
+  const n = p.roster.length,
+    cap = nCap(i),
+    full = nFull(i),
+    nm = nem() && nemOn(i);
+  return `<div class="tdbox"><p class="sm"><b>Selection:</b> ${esc(td.sel)}</p><p class="sm">Selected: <b style="color:${n === (cap || td.size) ? 'var(--ok)' : 'var(--ink)'}">${n}/${cap || td.size}</b>${nm ? ` alongside a ${NSZN[nemGet(i).sz]} Nemesis. The other selection rules still apply, but you choose who is left out (even the leader).` : ''}${lead > 1 ? ' · <span style="color:#ffb4ad">more than one leader</span>' : ''}${lead === 0 && n && !nm ? ' · <span style="color:#ffb4ad">no leader</span>' : ''}</p>
  <div class="acts">${td.ops
    .map(o => {
      const c = p.roster.filter(r => r.tpl === o.k).length;
      const max = o.multi ? (o.multi > 1 ? o.multi : 99) : o.slots || 1;
      const one = max === 1 && c;
-     return `<span class="pm"><button data-a="radt" data-i="${i}" data-k="${o.k}" ${one ? 'data-d="1"' : ''} class="${o.lead ? 'lead' : ''}${c ? ' sel' : ''}" ${c >= max && !one ? 'disabled' : ''} title="APL ${o.apl} · Move ${o.mv}&quot; · Save ${o.sv}+ · ${o.w} W">${esc(o.n)}${o.lead ? ' ★' : ''}<i>${o.w}W${one ? ' ✓' : ''}</i></button>${one ? '' : minusBtn(c, `data-a="radt" data-i="${i}" data-k="${o.k}"`, o.n)}</span>`;
+     return `<span class="pm"><button data-a="radt" data-i="${i}" data-k="${o.k}" ${one ? 'data-d="1"' : ''} class="${o.lead ? 'lead' : ''}${c ? ' sel' : ''}" ${(c >= max || full) && !one ? 'disabled' : ''} title="APL ${o.apl} · Move ${o.mv}&quot; · Save ${o.sv}+ · ${o.w} W">${esc(o.n)}${o.lead ? ' ★' : ''}<i>${o.w}W${one ? ' ✓' : ''}</i></button>${one ? '' : minusBtn(c, `data-a="radt" data-i="${i}" data-k="${o.k}"`, o.n)}</span>`;
    })
    .join('')}</div>
  <p class="hint">★ = leader. Tapping adds the operative with its stats, tapping a selected one again (or −) removes it. You select weapon options later in the dice helper.</p></div>`;
@@ -152,7 +155,7 @@ function wpPick(w) {
     act = w ? null : frActOf(),
     no = list.map(x => [x[0], wpWhy(act, o, x)]).filter(x => x[1]);
   return list.length
-    ? `<div class="wpick"><span class="sm mut">Weapons of ${esc(t.n)}:</span><div class="acts">${list.map(x => `<button data-a="d-wp" data-w="${w ? 'dw' : 'aw'}" data-n="${esc(x[0])}" class="${cur === x[0] ? 'on' : ''}" ${no.some(y => y[0] === x[0]) ? 'disabled' : ''}>${esc(x[0])}<i>${x[2]}× ${x[3]}+ ${x[4]}/${x[5]}</i></button>`).join('')}</div>${no.length ? `<p class="hint">Not possible now: ${no.map(y => esc(y[0] + ' (' + y[1] + ')')).join(' · ')}.</p>` : ''}</div>`
+    ? `<div class="wpick"><span class="sm mut">Weapons of ${esc(t.n || (o && o.n) || 'this operative')}:</span><div class="acts">${list.map(x => `<button data-a="d-wp" data-w="${w ? 'dw' : 'aw'}" data-n="${esc(x[0])}" class="${cur === x[0] ? 'on' : ''}" ${no.some(y => y[0] === x[0]) ? 'disabled' : ''}>${esc(x[0])}<i>${x[2]}× ${x[3]}+ ${x[4]}/${x[5]}</i></button>`).join('')}</div>${no.length ? `<p class="hint">Not possible now: ${no.map(y => esc(y[0] + ' (' + y[1] + ')')).join(' · ')}.</p>` : ''}</div>`
     : `<p class="hint">${esc(t.n)} has no ${ty === 'R' ? 'ranged' : 'Melee'} weapon.</p>`;
 }
 function findWp(w, name) {
@@ -182,6 +185,13 @@ function effDmg(p, tw) {
     if (nd >= 4) nd--;
     if (cd >= 4) cd--;
     if (a !== nd || b !== cd) L.push(['Sermon', 'Dmg of 4+ reduced by 1: ' + a + '/' + b + ' → ' + nd + '/' + cd]);
+  }
+  if (tw && nXeno() && (nd >= 4 || cd >= 4)) {
+    const a = nd,
+      b = cd;
+    if (nd >= 4) nd--;
+    if (cd >= 4) cd--;
+    L.push(['Xenotech Shielding', 'Dmg of 4+ inflicts 1 less: ' + a + '/' + b + ' → ' + nd + '/' + cd]);
   }
   if (abBrut(tw) && cd > nd) {
     L.push(['Brutish', 'Critical Dmg inflicted as Normal Dmg: ' + cd + ' → ' + nd]);

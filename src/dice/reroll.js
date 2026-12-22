@@ -5,6 +5,7 @@ function rrBlocked(grp) {
   const d = D(),
     e = dOp(1 - rrSide(grp)),
     t = e && e.tpx;
+  if (nSick(rrSide(grp))) return true;
   return grp !== 'd' && d.mode === 'fight' && !!t && (t.ab || []).some(x => /^Murderous Dexterity/.test(x[0]));
 }
 function rrRules(grp) {

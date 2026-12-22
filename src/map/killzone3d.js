@@ -541,8 +541,12 @@ const K = (() => {
   }
   let C0 = cam();
   const FOC = () => Math.min(W, H * 1.45) * 1.05;
+  /* names of the killzone edges: in the Nemesis missions the owners of the sides */
+  const EL = () => nemEl(lay()) || lay().el,
+    elBg = (el, k) => el.c && el.c[k] && `rgba(${el.c[k]},.95)`,
+    elFg = (el, k) => (elBg(el, k) ? '#14160f' : undefined);
   const OM = () => {
-    const el = lay().el || {},
+    const el = EL() || {},
       m = dims ? 44 : 14,
       mx = el.l || el.r ? (dims ? 66 : 34) : m,
       my = el.t || el.b ? (dims ? 48 : 32) : m,
@@ -593,6 +597,8 @@ const K = (() => {
     cx.font = '600 12px Barlow,sans-serif';
     cx.textAlign = 'center';
     const w = cx.measureText(s).width + 8;
+    // a coloured label that is cut by the picture's edge moves inside (3D view on a phone)
+    if (bg && q[0] > -w && q[0] < W + w) q[0] = Math.max(w / 2 + 2, Math.min(W - w / 2 - 2, q[0]));
     cx.fillStyle = bg || 'rgba(18,20,17,.82)';
     cx.fillRect(q[0] - w / 2, q[1] - 9, w, 17);
     cx.fillStyle = c || '#ece6d6';
@@ -664,30 +670,36 @@ const K = (() => {
         seg([0, y, 0], [-0.5, y, 0], '#d9d3c0');
         tag([-(ortho ? 1.1 : 1.4), y, 0], ftk(y));
       });
-      const el = lay().el || {};
+      const el = EL() || {};
       if (!ortho) {
-        tag([bw / 2, -2.4, 0], f1(bw) + ' · ' + (el.b || 'Edge A'), '#ece6d6');
-        tag([bw / 2, bh + 1.2, 0], el.t || 'Edge B');
-        if (el.l) tag([bw * 0.2, -2.4, 0], '◂ ' + el.l);
-        if (el.r) tag([bw * 0.8, -2.4, 0], el.r + ' ▸');
+        tag([bw / 2, -2.4, 0], f1(bw) + ' · ' + (el.b || 'Edge A'), elFg(el, 'b'), elBg(el, 'b'));
+        tag([bw / 2, bh + 1.2, 0], el.t || 'Edge B', elFg(el, 't'), elBg(el, 't'));
+        if (el.l) tag([-3.4, bh / 2, 0], el.l, elFg(el, 'l'), elBg(el, 'l'));
+        if (el.r) tag([bw + 2, bh / 2, 0], el.r, elFg(el, 'r'), elBg(el, 'r'));
       } else {
         const o = OM();
         const dy = 22 / o.sc;
-        tag([bw / 2, -off - dy, 0], f1(bw) + ' · ' + (el.b || 'Edge A'), '#ece6d6');
-        tag([bw / 2, bh + (0.55 * 22) / o.sc + 0.15, 0], el.t || 'Edge B');
+        tag([bw / 2, -off - dy, 0], f1(bw) + ' · ' + (el.b || 'Edge A'), elFg(el, 'b'), elBg(el, 'b'));
+        tag([bw / 2, bh + (0.55 * 22) / o.sc + 0.15, 0], el.t || 'Edge B', elFg(el, 't'), elBg(el, 't'));
       }
+    } else if (!ortho) {
+      const el = EL() || {};
+      if (el.b) tag([bw / 2, -1.2, 0], el.b, elFg(el, 'b'), elBg(el, 'b'));
+      if (el.t) tag([bw / 2, bh + 1.2, 0], el.t, elFg(el, 't'), elBg(el, 't'));
+      if (el.l) tag([-1.8, bh / 2, 0], el.l, elFg(el, 'l'), elBg(el, 'l'));
+      if (el.r) tag([bw + 1.8, bh / 2, 0], el.r, elFg(el, 'r'), elBg(el, 'r'));
     }
     if (ortho) {
-      const el = lay().el;
+      const el = EL();
       if (el) {
         const o = OM();
         if (!dims) {
-          if (el.b) tag([bw / 2, -14 / o.sc, 0], el.b);
-          if (el.t) tag([bw / 2, bh + 14 / o.sc, 0], el.t);
+          if (el.b) tag([bw / 2, -14 / o.sc, 0], el.b, elFg(el, 'b'), elBg(el, 'b'));
+          if (el.t) tag([bw / 2, bh + 14 / o.sc, 0], el.t, elFg(el, 't'), elBg(el, 't'));
         }
         const lx = (dims ? 50 : 17) / o.sc;
-        if (el.l) vtag([-lx, bh / 2, 0], el.l, -Math.PI / 2);
-        if (el.r) vtag([bw + (dims ? 24 : 17) / o.sc, bh / 2, 0], el.r, Math.PI / 2);
+        if (el.l) vtag([-lx, bh / 2, 0], el.l, -Math.PI / 2, elFg(el, 'l'), elBg(el, 'l'));
+        if (el.r) vtag([bw + (dims ? 24 : 17) / o.sc, bh / 2, 0], el.r, Math.PI / 2, elFg(el, 'r'), elBg(el, 'r'));
       }
     }
     const p = pieces.find(x => x.id === sel);
@@ -911,7 +923,7 @@ const K = (() => {
       } else if (o[0] === 't') tag([o[1], o[2], 0.05], o[3], '#fff', OVB[o[4]] || OVB.rd);
     });
   }
-  function vtag(p, s, ang) {
+  function vtag(p, s, ang, c, bg) {
     const q = proj(p);
     cx.save();
     cx.translate(q[0], q[1]);
@@ -919,9 +931,9 @@ const K = (() => {
     cx.font = '600 12px Barlow,sans-serif';
     cx.textAlign = 'center';
     const w = cx.measureText(s).width + 8;
-    cx.fillStyle = 'rgba(18,20,17,.82)';
+    cx.fillStyle = bg || 'rgba(18,20,17,.82)';
     cx.fillRect(-w / 2, -9, w, 17);
-    cx.fillStyle = '#ece6d6';
+    cx.fillStyle = c || '#ece6d6';
     cx.fillText(s, 0, 4);
     cx.restore();
   }
@@ -993,6 +1005,7 @@ const K = (() => {
         );
       }
     }
+    const znc = (L.zn && nemZn()) || ZNC;
     if (L.zn)
       L.zn.forEach(z =>
         poly(
@@ -1002,7 +1015,7 @@ const K = (() => {
             [z[2], z[3], 0.01],
             [z[0], z[3], 0.01],
           ].map(proj),
-          ZNC[z[4]] || 'rgba(0,0,0,0)',
+          znc[z[4]] || 'rgba(0,0,0,0)',
         ),
       );
     else if (!L.empty) {
@@ -1097,6 +1110,7 @@ const K = (() => {
     const MKC = { or: [232, 137, 79], g: [163, 168, 174], k: [46, 46, 46], wh: [240, 240, 234] };
     if (mk || ED)
       L.mk.forEach(({ x, y, o }, mi) => {
+        if (nMkGone(mi)) return;
         const r = 0.79,
           bc = MKC[o] || [233, 215, 122],
           n0 = faces.length,
@@ -1174,6 +1188,7 @@ const K = (() => {
     }
     if ((lbl || sel) && !ED && (mk || ED))
       L.mk.forEach((m, i) => {
+        if (nMkGone(i)) return;
         const st = mksTxt(i);
         const s = 'Objective ' + (i + 1) + (st ? ' · ' + st : '');
         const q = proj([m.x, m.y, 0.95]);
@@ -1240,7 +1255,7 @@ const K = (() => {
             (isPre(effLay()) ? ' (preliminary map)' : '') +
             (S.cfg.layout && !hasLay(S.cfg.layout) ? ' (not built yet)' : '')) +
       (ortho ? ' · map view' : '') +
-      (L.empty ? '' : L.zn ? ' · orange: ' + pname(0) + ' · blue: ' + pname(1) : dzLeg(dz));
+      (L.empty ? '' : L.zn ? (nem() ? nemLeg() : '') : dzLeg(dz));
   }
   function poly(P, fill, stroke) {
     cx.beginPath();
