@@ -1200,13 +1200,6 @@ const K = (() => {
     mTags = [];
     edges();
     dHit = [];
-    if (!ED)
-      pieces.forEach(p =>
-        (p.doors || []).forEach((d, i) => {
-          const id = 'door:' + p.id + ':' + i;
-          dHit.push([...proj([d.x, d.y, ortho ? 0 : 1]).slice(0, 2), id]);
-        }),
-      );
     if (lbl && !ED) {
       pieces.forEach(p =>
         (p.doors || []).forEach((d, i) => {
@@ -1229,6 +1222,13 @@ const K = (() => {
         }),
       );
     }
+    if (!ED)
+      pieces.forEach(p =>
+        (p.doors || []).forEach((d, i) => {
+          const id = 'door:' + p.id + ':' + i;
+          dHit.push([...proj([d.x, d.y, ortho ? 0 : 1]).slice(0, 2), id]);
+        }),
+      );
     if ((lbl || sel) && !ED && (mk || ED))
       L.mk.forEach((m, i) => {
         if (nMkGone(i)) return;

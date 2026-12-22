@@ -457,12 +457,20 @@ st({
     ) +
     DI(
       [
-        ['Hormagaunt (scything talons: 4 dice, 3+, damage 3/4): 5, 4, 2, 1', 'n5 n4 f2 f1'],
-        ['Grenadier (chainsword: 5 dice, 3+, damage 4/5): 6, 5, 3, 1, 1', 'c6 n5 n3 f1 f1'],
+        ['Hormagaunt · scything talons: 4 dice, hits on 3+, damage 3 (critical 4)', 'n5 n4 f2 f1'],
+        ['Grenadier · chainsword: 5 dice, hits on 3+, damage 4 (critical 5)', 'c6 n5 n3 f1 f1'],
       ],
-      'HB strikes 3 (GRN 5) · GRN blocks the second hit with a normal success · GRN strikes the critical 5 (H1 2) · GRN strikes 4: the Hormagaunt is incapacitated.',
     ) +
-    R('Block first:', 'the Grenadier could have struck at once, but blocking the Hormagaunt\'s last hit first means it can no longer hurt him.'),
+    FI(
+      ['h1', 7],
+      ['grn', 8],
+      [
+        ['h1', 'n', 3],
+        ['grn', 'bn', 0, 'He could have struck at once. By blocking its last success first, he makes sure that it can no longer hurt him.'],
+        ['grn', 'c', 5, 'The Hormagaunt has no successes left, so the Grenadier goes on.'],
+        ['grn', 'n', 4],
+      ],
+    ),
   f: () => fo('grn', 16, { yaw: 0.3, p: 0.8 }),
 });
 st({
@@ -507,11 +515,24 @@ st({
     ) +
     DI(
       [
-        ['Screamer-Killer (6 dice, 3+, damage 4/6, Relentless: re-roll any dice): 6, 5, 4, 2, 1, 1. Re-rolls the 2, 1, 1 → 6, 3, 1', 'c6 n5 n4 r2>c6 r1>n3 r1>f1'],
-        ['Redemptor (power fist: 4 dice, 3+, damage 6/8, Brutal, Shock): 6, 4, 3, 1', 'c6 n4 n3 f1'],
+        ['Screamer-Killer · scything talons: 6 dice, hits on 3+, damage 4 (critical 6). Relentless: it re-rolls its three misses and gets a 6, a 3 and a 1', 'c6 n5 n4 r2>c6 r1>n3 r1>f1'],
+        ['Redemptor · power fist: 4 dice, hits on 3+, damage 6 (critical 8), Brutal, Shock', 'c6 n4 n3 f1'],
       ],
-      'Brutal: the Screamer-Killer may only block with critical successes. SK strikes 6 (DRD 69) · DRD strikes the critical 8 and Shock discards one of its normal successes (SK 41) · SK 6 (DRD 63) · DRD 6 (SK 35) · SK 4 (DRD 59) · DRD 6 (SK 29) · SK 4 (DRD 55).',
     ) +
+    FI(
+      ['sk', 49],
+      ['drd', 75],
+      [
+        ['sk', 'c', 6],
+        ['drd', 'c', 8, '<b>Shock</b>: the Screamer-Killer also loses one normal success.'],
+        ['sk', 'c', 6],
+        ['drd', 'n', 6],
+        ['sk', 'n', 4],
+        ['drd', 'n', 6],
+        ['sk', 'n', 4, 'All successes are used up: the fight ends and both are still standing.'],
+      ],
+    ) +
+    R('Brutal:', 'the Screamer-Killer could only have blocked with its critical successes. It used them to strike.') +
     R('Will of the Hive Mind / Implacable:', 'neither giant gets worse when injured: the Screamer-Killer ignores all injury changes, the Redemptor those to its weapons.'),
   f: () => fo([12.2, 9.6], 18, { yaw: 0.2, p: 0.75 }),
 });
@@ -662,13 +683,20 @@ st({
   },
   b: () =>
     NCARD(7, 'activate one ready NPO that is not the NEMESIS.') +
-    P(`The ${NJ('h2')} can fight: <b>Charge</b> 1.4" (2") at the injured Grenadier, <b>Fight</b>. The Grenadier is injured, so his chainsword hits on 4+; Assault doctrine gives Balanced.`) +
+    P(`The ${NJ('h2')} can fight: <b>Charge</b> 1.4" (2") at the injured Grenadier, <b>Fight</b>. The Grenadier is injured, so he hits 1 worse.`) +
     DI(
       [
-        ['Hormagaunt: 4, 2, 1, 1', 'n4 f2 f1 f1'],
-        ['Grenadier (4+): 6, 5, 4, 1, 1. Balanced: one 1 → 4', 'c6 n5 n4 r1>n4 f1'],
+        ['Hormagaunt · scything talons: 4 dice, hits on 3+. No success at all', 'f2 f2 f1 f1'],
+        ['Grenadier · chainsword: 5 dice, hits on 4+, damage 4 (critical 5). Balanced (Assault doctrine): he re-rolls one 1 and gets a 4', 'c6 n5 n4 r1>n4 f1'],
       ],
-      'H2 strikes... no: the Grenadier blocks its only success first. Then he strikes the critical 5 and a normal 4: the Hormagaunt is incapacitated.',
+    ) +
+    FI(
+      ['h2', 7],
+      ['grn', 5],
+      [
+        ['grn', 'c', 5, 'The attacker would start, but the Hormagaunt has no success to use.'],
+        ['grn', 'n', 4],
+      ],
     ),
   f: () => fo('grn', 16, { yaw: 0.3, p: 0.8 }),
 });
@@ -716,10 +744,18 @@ st({
     P(`Both player operatives are expended, so the ${N('drd')} activates: <b>Fight</b> against the Screamer-Killer (13 wounds left).`) +
     DI(
       [
-        ['Redemptor: 6, 5, 3, 2', 'c6 n5 n3 f2'],
-        ['Screamer-Killer: 6, 6, 4, 3, 2, 1. Relentless: re-roll the 2, 1 → 1, 1', 'c6 c6 n4 n3 r2>f1 r1>f1'],
+        ['Redemptor · power fist: 4 dice, hits on 3+, damage 6 (critical 8), Brutal, Shock', 'c6 n5 n3 f2'],
+        ['Screamer-Killer · scything talons: 6 dice, hits on 3+, damage 4 (critical 6). Relentless: it re-rolls its two misses and gets two 1s', 'c6 c6 n4 n3 r2>f1 r1>f1'],
       ],
-      'DRD strikes the critical 8, Shock discards a normal success (SK 5) · SK strikes 6 (DRD 29) · DRD strikes 6: the Screamer-Killer is incapacitated.',
+    ) +
+    FI(
+      ['drd', 35],
+      ['sk', 13],
+      [
+        ['drd', 'c', 8, '<b>Shock</b>: the Screamer-Killer also loses one normal success.'],
+        ['sk', 'c', 6],
+        ['drd', 'n', 6],
+      ],
     ),
   f: () => fo([12.2, 9.6], 18, { yaw: 0.2, p: 0.75 }),
 });
@@ -796,7 +832,7 @@ st({
   },
   b: () =>
     UL([
-      '<b>Card 5</b>: Hormagaunt R1 can reach the Redemptor, the closest player operative, past the end of wall F: <b>Charge</b> 5.8" (6"), <b>Fight</b>. It strikes a critical 4 and a normal 3 (Redemptor 22/75). The power fist (Brutal: the Hormagaunt could only block with critical successes) answers with two normal hits, 6 + 6: incapacitated.',
+      '<b>Card 5</b>: Hormagaunt R1 can reach the Redemptor, the closest player operative, past the end of wall F: <b>Charge</b> 5.8" (6"), <b>Fight</b>. It strikes twice, with a critical success for 4 damage and a normal one for 3: the Redemptor has 22 wounds left. In between, the Redemptor strikes twice with its power fist for 6 damage each, and the Hormagaunt is incapacitated.',
       '<b>Card 10</b>: 1 point, a Termagant (R6) arrives.',
       '<b>Card 1</b>: Termagant T3 shoots the Grenadier, who is obscured in the smoke: one success discarded, the rest saved.',
       '<b>Cards 4, 6, 8</b>: Hormagaunts R4 and R5 and Termagant R3 move up towards the players, staying in cover where they can (Conceal).',

@@ -10,6 +10,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | shared/volkus-detail.js | 1005 | Surface detail of the 14 Volkus pieces: seams, rivets, pipes, hatches, door wheels, floor plates, loose stones |
 | shared/map-view.js | 122 | zoom, turn and move for the top-down map, used by the killzone tab and the example game. |
 | shared/fingers.js | 50 | keeps the list of fingers on a map correct, so that zoom and move never get stuck; used by the killzone tab and the example game. |
+| shared/fight.js | 27 | shows a fight one success at a time, used by the example games (FI in example/06-commands.js) and the dice helper (dice/roller.js). |
 | core/registries.js | 90 | Lists of game modes and mission packs, kill team list, Wahapedia links |
 | data/teams.js | 765 | Stored team data TD (operatives, weapons, ploys, equipment) and the weapon rule parser |
 | data/packs.js | 383 | Approved Ops packs (Crit/Tac/Kill Ops), Core Book missions, NPO cards, universal equipment, basic actions |
@@ -41,12 +42,12 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | nemesis/ui.js | 154 | Nemesis operative card, ploys/rules tab, info pop-ups |
 | nemesis/setup.js | 192 | Nemesis setup screen |
 | nemesis/events.js | 533 | Clicks and inputs of the Nemesis modes |
-| tutorial/chapters.js | 861 | Tutorial chapters (TUT) including co-op and Nemesis |
+| tutorial/chapters.js | 873 | Tutorial chapters (TUT) including co-op and Nemesis |
 | tutorial/pack-chapters.js | 321 | Tutorial chapters that depend on the mission pack, sequence chart |
 | ui/side-panels.js | 187 | Operatives, scoring, ploys and rules tabs; objective marker states |
 | ui/setup.js | 217 | Setup screen and master render |
 | core/events.js | 640 | Click and input handling |
-| dice/roller.js | 943 | Dice roller: attack, defence, damage |
+| dice/roller.js | 968 | Dice roller: attack, defence, damage |
 | dice/reroll.js | 167 | Re-rolls only through a rule that allows them: finds the available rules and the pop-up to choose one |
 | dice/team-helpers.js | 233 | Team data in setup and dice roller |
 | map/layouts.js | 233 | Layout registry: official maps, custom layouts, saving |
@@ -60,12 +61,12 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | example/03-draw.js | 437 | Drawing of the example map, operatives, markers |
 | example/04-ui.js | 495 | Example game window: CSS, buttons, score cards |
 | example/05-data.js | 240 | Datacards, faction rules, equipment, terrain and marker texts |
-| example/06-commands.js | 314 | Commands used by the steps: mv, shot, dmg, vp, cp, ply, st ... |
+| example/06-commands.js | 319 | Commands used by the steps: mv, shot, dmg, vp, cp, ply, st ... |
 | example/10-setup.js | 306 | Steps: setup |
 | example/11-tp1.js | 311 | Steps: Turning Point 1 |
-| example/12-tp2.js | 420 | Steps: Turning Point 2 |
-| example/13-tp3.js | 399 | Steps: Turning Point 3 |
+| example/12-tp2.js | 424 | Steps: Turning Point 2 |
+| example/13-tp3.js | 414 | Steps: Turning Point 3 |
 | example/14-tp4.js | 268 | Steps: Turning Point 4 and result |
-| example/30-coop.js | 726 | Example 2, Core Book Joint Ops (co-op/solo against NPOs): mission Breach, Angels of Death vs NPOs |
-| example/40-nemesis.js | 921 | Example 3, Nemesis Dossier Joint Ops: mission 01 Erosion of Power on Volkus, |
+| example/30-coop.js | 752 | Example 2, Core Book Joint Ops (co-op/solo against NPOs): mission Breach, Angels of Death vs NPOs |
+| example/40-nemesis.js | 957 | Example 3, Nemesis Dossier Joint Ops: mission 01 Erosion of Power on Volkus, |
 | example/20-compile.js | 94 | Builds the states from the steps; pop-ups |

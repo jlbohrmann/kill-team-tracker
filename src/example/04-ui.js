@@ -54,7 +54,7 @@ const CSS = `#kx{position:fixed;inset:0;z-index:9999;background:#141613;color:va
 #kx .kx-rule{border-left:3px solid #e9d77a;background:rgba(233,215,122,.07);padding:5px 9px;margin:8px 0;border-radius:0 6px 6px 0;font-size:14px;line-height:1.4}
 #kx .kx-rule b:first-child{color:#e9d77a}
 #kx .kx-dice{margin:8px 0;padding:6px 8px;background:#1b1d19;border:1px solid var(--line,#3d4239);border-radius:8px}
-#kx .kx-dice .dl{font-size:13px;color:var(--mut,#a7a493);margin:4px 0 3px}
+#kx .kx-fh{font-size:17px;margin:12px 0 4px}#kx .kx-dice .dl{font-size:13px;color:var(--mut,#a7a493);margin:4px 0 3px}
 #kx .kx-dice .dr{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
 #kx .d{width:28px;height:28px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;border:2px solid #777;background:#e9e5d8;color:#222;position:relative}
 #kx .d.c{background:#f2c94c;border-color:#b8860b}

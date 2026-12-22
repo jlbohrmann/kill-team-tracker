@@ -153,7 +153,8 @@ table.wt{width:100%;border-collapse:collapse;margin:6px 0;font-size:13px}table.w
 @keyframes roll{0%{transform:rotate(-200deg) scale(.4);opacity:0}100%{transform:none;opacity:1}}
 .tally{margin:4px 0;font-size:15px}b.c{color:#ff8f86}.eff{margin:4px 0;padding-left:18px;font-size:14px}
 .dmg{font-family:var(--hd);font-size:20px;color:var(--mut)}.dmg b{font-size:44px;color:var(--red)}
-.fstat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:8px}.fstat div{border-left:4px solid var(--c);padding:4px 8px;background:#151714;border-radius:6px;display:flex;justify-content:space-between}
+.fstat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:8px}.fstat div{border-left:4px solid var(--c);padding:4px 8px;background:#151714;border-radius:6px;display:flex;flex-direction:column;line-height:1.35}
+.fuse button{min-width:88px}.fuse .c{border-color:var(--red);color:#ffb4ad;font-weight:600}.fuse .sel{outline:2px solid var(--ink)}.fch2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin:8px 0}.fch2 button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;line-height:1.3}.fch2 span{font-size:14px;font-weight:400}
 .sec{margin-bottom:22px}
 .sec>h2{font-size:30px;margin-bottom:10px}
 .sec h3{font-size:22px;margin:10px 0 6px}
@@ -303,6 +304,11 @@ table.wt th{text-align:left;font-weight:600;color:var(--mut);padding:3px 4px}tab
 .tmkb .row{margin-top:8px}.tkbn{color:var(--t);display:inline-flex}
 /* very narrow phones (320 px): everything but the map a little smaller, so that the layout for 360 px fits */
 @media(max-width:350px){#top .in,#score,#step,#setup,#tut,#side>:not(#p-kz){zoom:.86}}
+/* a fight, one success at a time (shared/fight.js) */
+.fl{list-style:none;counter-reset:fl;margin:8px 0;padding:0;font-size:14.5px;line-height:1.35}.fl li{counter-increment:fl;position:relative;margin:6px 0;padding:7px 10px 8px 38px;border-left:4px solid var(--c);border-radius:6px;background:#1b1d19}.fl li::before{content:counter(fl);position:absolute;left:9px;top:6px;width:20px;height:20px;border-radius:50%;background:var(--pan2);font:700 13px/20px var(--hd);text-align:center}
+.fl li.fl-t{counter-increment:none;padding-left:10px;border-left-color:var(--line);color:var(--mut)}.fl li.fl-t::before{content:none}
+.fl-h{display:flex;justify-content:space-between;gap:10px}.fl-d{flex:none;white-space:nowrap}.fl-c{color:#ffb4ad}.fl-n{margin-top:3px;font-size:13.5px;color:var(--mut)}
+.fl-w{display:grid;grid-template-columns:auto minmax(30px,1fr) auto;gap:8px;align-items:center;margin-top:4px;font-size:13.5px}.fl-w i{height:7px;border-radius:4px;background:#0f110e;overflow:hidden}.fl-w u{display:block;height:100%}
 </style>
 </head>
 <body>
@@ -2204,6 +2210,33 @@ function doorNear(l, x, y) {
     }
   });
   return r;
+}
+/* shared/fight: shows a fight one success at a time, used by the example games (FI in example/06-commands.js) and the dice helper (dice/roller.js).
+   sides = [attacker, defender], each { n: name, c: colour, w: wounds at the start, m: maximum }
+   steps = { s: 0 | 1 (who acts), k: kind, d: damage suffered, t: sentence below, h: wounds the striker regains }
+   kinds: 'n' normal strike, 'c' critical strike, 'bn' / 'bc' blocks a normal / critical success, 'dev' Devastating; a string = a remark.
+   The wounds left are calculated here. Names and sentences are HTML. */
+function fightList(sides, steps) {
+  const w = sides.map(x => x.w),
+    TX = {
+      n: 'strikes with a normal success',
+      c: 'strikes with a <b class="fl-c">critical</b> success',
+      dev: 'hits with Devastating before the first strike',
+    };
+  return `<ol class="fl">${steps
+    .map(x => {
+      if (typeof x === 'string') return `<li class="fl-t">${x}</li>`;
+      const a = sides[x.s],
+        o = 1 - x.s,
+        b = sides[o],
+        note = x.t ? `<div class="fl-n">${x.t}</div>` : '';
+      if (x.k[0] === 'b')
+        return `<li style="--c:${a.c}"><div class="fl-h"><span><b>${a.n}</b> blocks</span></div><div class="fl-n">${b.n} loses one ${x.k === 'bc' ? 'critical' : 'normal'} success, nobody suffers damage.</div>${note}</li>`;
+      w[o] = Math.max(0, w[o] - x.d);
+      if (x.h) w[x.s] = Math.min(a.m, w[x.s] + x.h);
+      return `<li style="--c:${a.c}"><div class="fl-h"><span><b>${a.n}</b> ${TX[x.k]}</span><b class="fl-d">${x.d} damage</b></div><div class="fl-w"><span>${b.n}</span><i><u style="width:${(w[o] / b.m) * 100}%;background:${b.c}"></u></i><span>${w[o] ? `${w[o]} of ${b.m} wounds left` : '<b>incapacitated</b>'}</span></div>${note}</li>`;
+    })
+    .join('')}</ol>`;
 }
 </script>
 <script>
@@ -13683,7 +13716,19 @@ const TUT = [
   {
     s: 'A Turning Point',
     h: 'Melee',
-    b: '<ol class="flow"><li>Select an enemy operative within control range. It retaliates.</li><li>Both select a melee weapon and roll simultaneously. Each assisting operative improves the Hit stat by 1.</li><li>Alternating, starting with the attacker, each resolves one success: <b>strike</b> inflicts damage immediately, <b>block</b> cancels one of the enemy\'s unresolved successes.</li><li>A normal success blocks a normal one, a critical success blocks any.</li><li>The fight ends when an operative is incapacitated or all successes are resolved.</li></ol><p>An <b>assisting</b> operative is a friendly operative within the enemy operative\'s control range that doesn\'t have another enemy operative within its own control range.</p><p class="tt-tip">In the Dice tab, melee takes you through strike and block dice by dice.</p>',
+    b: '<ol class="flow"><li>Select an enemy operative within control range. It retaliates.</li><li>Both select a melee weapon and roll simultaneously. Each assisting operative improves the Hit stat by 1.</li><li>Then they take turns, the attacker first. Each turn uses up one success, to <b>strike</b> or to <b>block</b>.</li><li>The fight ends when an operative is incapacitated or all successes are used up. If one side has none left, the other goes on alone.</li></ol><p><b>Strike</b>: the enemy suffers the damage at once, the normal value for a normal success, the critical value for a critical one.</p><p><b>Block</b>: the enemy loses one success that it has not used yet. A normal success only blocks a normal one, a critical success blocks any.</p><p><b>Example.</b> The attacker (damage 4, critical 5) rolled 1 critical and 1 normal success, the defender (damage 3) 2 normal ones. Both have 10 wounds.</p>' +
+      fightList(
+        [
+          { n: 'Attacker', c: '#e0483e', w: 10, m: 10 },
+          { n: 'Defender', c: '#41a9c9', w: 10, m: 10 },
+        ],
+        [
+          { s: 0, k: 'c', d: 5 },
+          { s: 1, k: 'bn', t: 'The attacker has nothing left, so the last success of the defender cannot be stopped.' },
+          { s: 1, k: 'n', d: 3 },
+        ],
+      ) +
+      '<p>An <b>assisting</b> operative is a friendly operative within the enemy operative\'s control range that doesn\'t have another enemy operative within its own control range.</p><p class="tt-tip">In the Dice tab, melee takes you through the fight in the same way, one success at a time.</p>',
     a: [['Example: roll a fight', 'demo', 'fight']],
   },
   {
@@ -15617,32 +15662,55 @@ function fightRes() {
       `<div class="row"><button class="pri" data-a="d-fstart">Resolve fight →</button></div><p class="hint">Handle re-rolls first. The dice are then locked in.</p>`
     );
   const F = R.f,
-    W = [+d.aW, +d.dW];
-  const lw = s => W[s] - F.dmg[s];
-  const nm = ['Attacker', 'Defender'];
-  const ws = [d.aw, d.dw];
-  h += `<div class="res out"><h4>Resolution</h4><div class="fstat">${[0, 1].map(s => `<div style="--c:${col(s ? d.ds : d.as)}"><b>${nm[s]}</b><span>${Math.max(0, lw(s))}/${W[s]} W</span></div>`).join('')}</div>`;
+    W = [+d.aW, +d.dW],
+    lw = s => Math.max(0, W[s] - F.dmg[s]),
+    nm = fNames().map(esc),
+    ws = [d.aw, d.dw],
+    un = s => F.tok[s].filter(t => !t.u),
+    kn = k => (k === 'c' ? 'critical' : 'normal'),
+    cl = s => col(s ? d.ds : d.as);
+  /* what is left: wounds and unused successes of both sides */
+  const left = s => {
+    const c = un(s).filter(t => t.k === 'c').length,
+      n = un(s).length - c;
+    return c + n ? [c && c + ' critical', n && n + ' normal'].filter(Boolean).join(', ') : 'none';
+  };
+  h += `<div class="res out"><h4>The fight, one success at a time</h4>${F.done ? '' : `<div class="fstat">${[0, 1].map(s => `<div style="--c:${cl(s)}"><b>${nm[s]}</b><span>${lw(s)} of ${W[s]} wounds</span><span class="sm mut">Successes left: ${left(s)}</span></div>`).join('')}</div>`}`;
+  if (F.log.length)
+    h += fightList(
+      [0, 1].map(s => ({ n: nm[s], c: cl(s), w: W[s], m: W[s] })),
+      F.log.map(x => (typeof x === 'string' ? esc(x) : { ...x, t: x.t && esc(x.t) })),
+    );
   if (F.done)
-    h += `<div class="dmg"><b>${F.dmg[1]}</b> : <b>${F.dmg[0]}</b> <span>damage (defender : attacker)${lw(1) <= 0 ? ' · defender incapacitated' : lw(0) <= 0 ? ' · attacker incapacitated' : ''}</span></div>`;
+    h += `<p><b>The fight is over.</b> ${[0, 1].map(s => `${nm[s]}: ${lw(s) ? `${lw(s)} of ${W[s]} wounds left` : '<b>incapacitated</b>'}.`).join(' ')}</p>`;
   else {
     const s = F.turn,
       o = 1 - s;
     const mine = F.tok[s],
       opp = F.tok[o];
     h += abFightHint(F, s);
-    h += `<p><b style="color:${col(s ? d.ds : d.as)}">${nm[s]}</b> is up: select one of your successes, then strike or block.</p><div class="dice">${mine.map((t, i) => (t.u ? '' : `<button class="die ${t.k}${F.pick === i ? ' sel' : ''}" data-a="d-fpick" data-i="${i}">${t.k === 'c' ? 'K' : 'N'}</button>`)).join('')}</div>`;
+    h += `<p><b style="color:${cl(s)}">${nm[s]}</b> is up${un(o).length ? '' : ` (${nm[o]} has no successes left)`}. Use one success:</p><div class="row fuse">${mine.map((t, i) => (t.u ? '' : `<button class="${t.k === 'c' ? 'c' : ''}${F.pick === i ? ' sel' : ''}" data-a="d-fpick" data-i="${i}" aria-pressed="${F.pick === i}">${t.k === 'c' ? 'Critical' : 'Normal'}</button>`)).join('')}</div>`;
     if (F.pick != null && mine[F.pick] && !mine[F.pick].u) {
       const t = mine[F.pick];
-      const dm = t.k === 'c' ? +ws[s].cd : +ws[s].nd;
+      const E = effDmg(s ? 'dw' : 'aw', o),
+        dm = t.k === 'c' ? E.cd : E.nd;
       const bru = rl(ws[o], 'bru');
+      /* the same kind of success is offered only once */
       const can = opp
         .map((x, j) => ({ x, j }))
-        .filter(({ x }) => !x.u && (t.k === 'c' || x.k === 'n' || frDuel(s)) && !(bru && t.k !== 'c') && F.fanat !== s);
-      h += `<div class="row" style="margin-top:6px"><button class="pri" data-a="d-strike">Strike: ${dm} damage</button>${can.map(({ x, j }) => `<button data-a="d-block" data-j="${j}">Block: ${x.k === 'c' ? 'Critical' : 'normal'} success</button>`).join('')}</div>${bru && t.k !== 'c' ? '<p class="hint">Brutal: you cannot block with normal successes.</p>' : ''}`;
-    }
+        .filter(({ x }) => !x.u && (t.k === 'c' || x.k === 'n' || frDuel(s)) && !(bru && t.k !== 'c') && F.fanat !== s)
+        .filter(({ x }, i, l) => l.findIndex(y => y.x.k === x.k) === i);
+      h += `<div class="fch2"><button class="pri" data-a="d-strike"><b>Strike</b><span>${dm} damage: ${nm[o]} ${lw(o)} → ${Math.max(0, lw(o) - dm) || 'incapacitated'}</span></button>${can.map(({ x, j }) => `<button data-a="d-block" data-j="${j}"><b>Block</b><span>${nm[o]} loses a ${kn(x.k)} success</span></button>`).join('')}</div>${bru && t.k !== 'c' ? '<p class="hint">Brutal: you cannot block with normal successes.</p>' : ''}`;
+    } else h += '<p class="hint">Strike inflicts damage at once. Block cancels one success of the enemy; a normal success cannot block a critical one.</p>';
   }
-  h += `<ol class="log" style="margin-top:8px">${F.log.map(x => `<li>${esc(x)}</li>`).join('')}</ol>${F.done && (G_op('a') || G_op('d')) ? `<button class="pri" data-a="d-fapply">Apply damage to the game</button>` : ''}${!F.done ? '<button data-a="d-fend" style="margin-top:6px">End resolution</button>' : ''}</div>`;
+  h += `${F.done && (G_op('a') || G_op('d')) ? `<button class="pri" data-a="d-fapply">Apply damage to the game</button>` : ''}${!F.done ? '<button data-a="d-fend" style="margin-top:6px">End the fight here</button>' : ''}</div>`;
   return h;
+}
+/* names of both sides in a fight: the operatives, or attacker and defender when none are selected */
+function fNames() {
+  const a = G_op('a'),
+    b = G_op('d');
+  return [a ? a.name + (b && b.name === a.name ? ' (attacker)' : '') : 'Attacker', b ? b.name + (a && b.name === a.name ? ' (defender)' : '') : 'Defender'];
 }
 function fNext() {
   const F = D().res.f,
@@ -15845,8 +15913,8 @@ function onDiceClick(a, t) {
         B = evalAtk(1, R.b);
       const tok = X => [...Array(X.C)].map(() => ({ k: 'c' })).concat([...Array(X.N)].map(() => ({ k: 'n' })));
       R.f = { tok: [tok(A), tok(B)], turn: 0, dmg: [B.dev, A.dev], shock: [0, 0], log: [], pick: null, done: false };
-      if (A.dev) R.f.log.push('Devastating: defender suffers ' + A.dev + ' damage');
-      if (B.dev) R.f.log.push('Devastating: attacker suffers ' + B.dev + ' damage');
+      if (A.dev) R.f.log.push({ s: 0, k: 'dev', d: A.dev });
+      if (B.dev) R.f.log.push({ s: 1, k: 'dev', d: B.dev });
       const F = R.f;
       if (!F.tok[0].length) F.turn = 1;
       if ((!F.tok[0].length && !F.tok[1].length) || +d.aW - F.dmg[0] <= 0 || +d.dW - F.dmg[1] <= 0) F.done = true;
@@ -15865,19 +15933,19 @@ function onDiceClick(a, t) {
         w = s ? d.dw : d.aw;
       const E = effDmg(s ? 'dw' : 'aw', o);
       let dm = t0.k === 'c' ? E.cd : E.nd;
+      const rem = [];
       t0.u = 1;
       if (t0.k === 'n' && dm > 0 && dOptE(o).ih && !(dOp(o) || {}).ihU && !(F.ihs && F.ihs[o])) {
         F.ihs = F.ihs || [0, 0];
         F.ihs[o] = 1;
-        F.log.push('Iron Halo / Impending Apotheosis: damage ignored');
+        rem.push('Iron Halo / Impending Apotheosis: the damage is ignored.');
         dm = 0;
       }
-      const nm = ['Attacker', 'Defender'];
-      let drs = '';
+      const nm = fNames();
       const dr = drRule(o);
       if (dr && dm >= dr[1]) {
         const r = d6();
-        drs = ' (' + dr[0] + ' D6 ' + r + (r >= dr[2] ? ' → −1' : '') + ')';
+        rem.push(`${dr[0]}: ${nm[o]} rolls a ${r}, ${r >= dr[2] ? '1 damage less' : 'no effect'}.`);
         if (r >= dr[2]) dm--;
       }
       F.dmg[o] += dm;
@@ -15887,10 +15955,11 @@ function onDiceClick(a, t) {
         F.hit[s] = 1;
         if (t0.k === 'c') F.cr[s] = 1;
       }
-      F.log.push(nm[s] + ': strike with ' + (t0.k === 'c' ? 'Critical' : 'normal') + ' → ' + dm + ' damage' + drs);
+      const L = { s, k: t0.k, d: dm };
+      F.log.push(L);
       if (t0.k === 'c' && rl(w, 'sho') && !F.shock[s] && frResol(o)) {
         F.shock[s] = 1;
-        F.log.push('Resolute: not affected by Shock');
+        rem.push('Resolute: not affected by Shock.');
       }
       if (t0.k === 'c' && rl(w, 'sho') && !F.shock[s]) {
         F.shock[s] = 1;
@@ -15899,14 +15968,15 @@ function onDiceClick(a, t) {
         const j2 = j >= 0 ? j : op.findIndex(x => !x.u);
         if (j2 >= 0) {
           op[j2].u = 1;
-          F.log.push('Shock: ' + nm[o] + ' loses a ' + (op[j2].k === 'c' ? 'Critical' : 'normal success'));
+          rem.push(`Shock: ${nm[o]} also loses a ${op[j2].k === 'c' ? 'critical' : 'normal'} success.`);
         }
       }
       if (F.fanat != null) {
         F.fanatUsed = 1;
         F.fanat = null;
-        F.log.push('Fanatical Retribution');
+        rem.push('Fanatical Retribution: struck before being removed.');
       }
+      if (rem.length) L.t = rem.join(' ');
       fNext();
       break;
     }
@@ -15917,7 +15987,7 @@ function onDiceClick(a, t) {
       F.bsUsed = 1;
       F.turn = 1;
       F.pick = null;
-      F.log.push('Bladed Stance');
+      F.log.push('Bladed Stance: the defender acts first and blocks.');
       break;
     }
     case 'd-block': {
@@ -15929,7 +15999,7 @@ function onDiceClick(a, t) {
       F.tok[s][F.pick].u = 1;
       const x = F.tok[o][+t.dataset.j];
       x.u = 1;
-      F.log.push(['Attacker', 'Defender'][s] + ': block against ' + (x.k === 'c' ? 'Critical' : 'normal success'));
+      F.log.push({ s, k: x.k === 'c' ? 'bc' : 'bn' });
       fNext();
       break;
     }
@@ -17896,13 +17966,6 @@ const K = (() => {
     mTags = [];
     edges();
     dHit = [];
-    if (!ED)
-      pieces.forEach(p =>
-        (p.doors || []).forEach((d, i) => {
-          const id = 'door:' + p.id + ':' + i;
-          dHit.push([...proj([d.x, d.y, ortho ? 0 : 1]).slice(0, 2), id]);
-        }),
-      );
     if (lbl && !ED) {
       pieces.forEach(p =>
         (p.doors || []).forEach((d, i) => {
@@ -17925,6 +17988,13 @@ const K = (() => {
         }),
       );
     }
+    if (!ED)
+      pieces.forEach(p =>
+        (p.doors || []).forEach((d, i) => {
+          const id = 'door:' + p.id + ':' + i;
+          dHit.push([...proj([d.x, d.y, ortho ? 0 : 1]).slice(0, 2), id]);
+        }),
+      );
     if ((lbl || sel) && !ED && (mk || ED))
       L.mk.forEach((m, i) => {
         if (nMkGone(i)) return;
@@ -20317,7 +20387,7 @@ const CSS = `#kx{position:fixed;inset:0;z-index:9999;background:#141613;color:va
 #kx .kx-rule{border-left:3px solid #e9d77a;background:rgba(233,215,122,.07);padding:5px 9px;margin:8px 0;border-radius:0 6px 6px 0;font-size:14px;line-height:1.4}
 #kx .kx-rule b:first-child{color:#e9d77a}
 #kx .kx-dice{margin:8px 0;padding:6px 8px;background:#1b1d19;border:1px solid var(--line,#3d4239);border-radius:8px}
-#kx .kx-dice .dl{font-size:13px;color:var(--mut,#a7a493);margin:4px 0 3px}
+#kx .kx-fh{font-size:17px;margin:12px 0 4px}#kx .kx-dice .dl{font-size:13px;color:var(--mut,#a7a493);margin:4px 0 3px}
 #kx .kx-dice .dr{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
 #kx .d{width:28px;height:28px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;border:2px solid #777;background:#e9e5d8;color:#222;position:relative}
 #kx .d.c{background:#f2c94c;border-color:#b8860b}
@@ -21303,6 +21373,11 @@ function dspec(s, def) {
 function DI(rows, res) {
   return `<div class="kx-dice">${rows.map(([l, s, def]) => `<div class="dl">${l}</div><div class="dr">${dspec(s, def)}</div>`).join('')}${res ? `<div class="rs">${res}</div>` : ''}</div>`;
 }
+/* a fight, one success at a time: FI([attacker, wounds], [defender, wounds], [[who, kind, damage, sentence, wounds regained], ...]), kinds see shared/fight.js */
+function FI(a, b, l) {
+  const sd = [a, b].map(([id, w]) => ({ n: LK('op:' + id, O(id).n.replace(/^(Plague Marine|(Assault |Heavy )?Intercessor) | Dreadnought| ".*| \(|\)/g, x => (x === ' (' ? ' ' : ''))), c: SIDE[O(id).s].c, w, m: O(id).mw }));
+  return `<h3 class="kx-fh">The fight, one success at a time</h3>` + fightList(sd, l.map(x => (typeof x === 'string' ? x : { s: x[0] === a[0] ? 0 : 1, k: x[1], d: x[2] || 0, t: x[3], h: x[4] })));
+}
 const UL = a => `<ul>${a.map(x => `<li>${x}</li>`).join('')}</ul>`;
 const NAME = {};
 const N = id => LK('op:' + id, (O(id) || { sh: id }).sh);
@@ -22053,22 +22128,26 @@ st({
     DI(
       [
         [
-          'Warrior, chainsword (Atk 5, Hit 3+, Dmg 4/5). Aggressive gives Rending: with a crit, one normal hit becomes a crit too',
+          'Warrior · chainsword: 5 dice, hits on 3+, damage 4 (critical 5). Rending (from Aggressive): because he rolled a critical success, one normal success becomes critical too',
           'c6 c5 n4 f2 f1',
         ],
         [
-          'Icon Bearer strikes back, plague knife (Atk 5, Hit 3+, Dmg 3/4, Severe, Poison). The Angels of Death use <b>Tilting Shields</b>: in this fight the enemy may only keep unmodified 6s as crits, so Severe does nothing',
+          'Icon Bearer · plague knife: 5 dice, hits on 3+, damage 3 (critical 4), Severe, Poison. The Angels of Death use <b>Tilting Shields</b>: in this fight only a rolled 6 is critical for the enemy, so Severe does nothing',
           'n5 n3 n3 f2 f1',
         ],
       ],
-      'Warrior: 2 crits + 1 normal. Icon Bearer: 3 normal. Normally the attacker starts, but <b>Garrisoned Stronghold</b>: the Icon Bearer is wholly inside the stronghold and the Warrior outside, so the Icon Bearer resolves first.',
     ) +
-    UL([
-      'Icon Bearer strikes (3): Warrior 9 → 6, and he gains a <b>Poison</b> token.',
-      'Warrior strikes with a crit (5). Disgustingly Resilient 4: −1. Icon Bearer 7 → 3.',
-      "Icon Bearer blocks the Warrior's normal hit with a normal success. A normal success cannot block a crit.",
-      'Warrior strikes with his second crit (5). Disgustingly Resilient 2: no effect. The Icon Bearer is <b>incapacitated</b>.',
-    ]) +
+    R('Who starts?', 'Normally the attacker. Here it is the Icon Bearer, because of <b>Garrisoned Stronghold</b>: he is wholly inside the stronghold and the Warrior is outside.') +
+    FI(
+      ['war', 9],
+      ['icn', 7],
+      [
+        ['icn', 'n', 3, 'The Warrior also gains a <b>Poison</b> token.'],
+        ['war', 'c', 4, 'The critical damage is 5. Disgustingly Resilient: the Icon Bearer rolls a 4 and suffers 1 less.'],
+        ['icn', 'bn', 0, "He would rather block the Warrior's last critical success, but a normal success can only block a normal one."],
+        ['war', 'c', 5, 'Disgustingly Resilient: the Icon Bearer rolls a 2, so he suffers the full 5.'],
+      ],
+    ) +
     R(
       'Poisonous Demise (1CP):',
       'as the Icon Bearer falls, the Plague Marines use this Firefight Ploy: each enemy within 3" gains Poison, or suffers 1 damage if it already has it. The Warrior is already poisoned: 6 → 5.',
@@ -22423,17 +22502,23 @@ st({
     ) +
     DI(
       [
-        ['Fighter, Flail of Corruption (Atk 5, Hit 3+, Dmg 4/5, Brutal, Severe, Shock, Poison)', 'c6 n5 n3 n3 f2'],
-        ['Gunner strikes back with his fists (Atk 4, Hit 3+, Dmg 3/4). Assault doctrine: Balanced, re-roll a 1 → 6', 'n5 n4 r1>c6 f1'],
+        ['Fighter · Flail of Corruption: 5 dice, hits on 3+, damage 4 (critical 5), Brutal, Severe, Shock, Poison', 'c6 n5 n3 n3 f2'],
+        ['Gunner · fists: 4 dice, hits on 3+, damage 3 (critical 4). Balanced (Assault doctrine): he re-rolls the 1 and gets a 6', 'n5 n4 r1>c6 f1'],
       ],
-      "<b>Brutal:</b> the Gunner may only block with crits. <b>Shock:</b> the first time the Fighter strikes with a crit, one of the Gunner's normal successes is discarded as well.",
     ) +
-    UL([
-      "Fighter crit (5): Gunner 14 → 9, Poison token. Shock discards one of the Gunner's normal successes.",
-      'Gunner crit (4), Disgustingly Resilient 5 → 3: Fighter 14 → 11.',
-      'Fighter normal (4): Gunner 9 → 5. Gunner normal (3), roll 2: Fighter 11 → 8.',
-      'Fighter normal (4): 5 → 1, and normal (4): the Gunner is <b>incapacitated</b>. He could not block anything: his only crit was used to strike.',
-    ]),
+    FI(
+      ['ftr', 14],
+      ['gun', 14],
+      [
+        ['ftr', 'c', 5, 'The Gunner gains a <b>Poison</b> token. <b>Shock</b>: he also loses one of his normal successes.'],
+        ['gun', 'c', 3, 'The critical damage is 4. Disgustingly Resilient: the Fighter rolls a 5 and suffers 1 less.'],
+        ['ftr', 'n', 4],
+        ['gun', 'n', 3, 'Disgustingly Resilient: the Fighter rolls a 2, no effect. The Gunner has no successes left.'],
+        ['ftr', 'n', 4, 'The Gunner can no longer answer, so the Fighter goes on.'],
+        ['ftr', 'n', 4],
+      ],
+    ) +
+    R('Brutal:', 'the Gunner could only have blocked with his critical success. He used it to strike.'),
   f: () => fo('ftr', 14, { yaw: -0.3, p: 0.85 }),
 });
 st({
@@ -22548,24 +22633,33 @@ st({
     note('eq:banner', 'The Grenadier is gone and the Champion contests the banner: the Angels of Death do not control it right now.');
   },
   b: () =>
-    P('<b>Fight</b> (1AP) with the plague sword (Atk 5, Hit 3+, Dmg 4/5, Severe, Poison, Toxic).') +
+    P('<b>Fight</b> (1AP) with the plague sword: Severe, Poison, Toxic.') +
     DI(
       [
-        ['Champion: 6, 5, 4, 3, 1', 'c6 n5 n4 n3 f1'],
+        ['Champion · plague sword: 5 dice, hits on 3+, damage 4 (critical 5)', 'c6 n5 n4 n3 f1'],
         [
-          'Grenadier strikes back, chainsword (Atk 5, Hit 3+, Dmg 4/5): Balanced re-rolls the 1 → 4; Aggressive (Rending) turns a normal success into a crit',
+          'Grenadier · chainsword: 5 dice, hits on 3+, damage 4 (critical 5). Balanced: he re-rolls the 1 and gets a 4. Rending (from Aggressive): one normal success becomes critical, so he has 3 critical and 1 normal',
           'c6 c6 n3 r1>n4 f2',
         ],
       ],
-      'Champion 1 crit + 3 normal, Grenadier 3 crits + 1 normal (after Rending).',
     ) +
-    UL([
-      'Champion crit (5): Grenadier 14 → 9 and Poison token.',
-      'Grenadier crit (5), Disgustingly Resilient 6 → 4: Champion 15 → 11.',
-      'Champion normal hit, now with <b>Toxic</b> (+1, the Grenadier is poisoned): 5. Grenadier 9 → 4. <b>Grandfather\'s Blessing</b>: a poisoned enemy within 7" lost wounds, so the Champion regains 3 (the maximum per TP): 11 → 14.',
-      'Grenadier crit (5), roll 5 → 4: Champion 14 → 10.',
-      'Champion normal (5): the Grenadier is <b>incapacitated</b>.',
-    ]),
+    FI(
+      ['cha', 15],
+      ['grn', 14],
+      [
+        ['cha', 'c', 5, 'The Grenadier also gains a <b>Poison</b> token.'],
+        ['grn', 'c', 4, 'The critical damage is 5. Disgustingly Resilient: the Champion rolls a 6 and suffers 1 less.'],
+        [
+          'cha',
+          'n',
+          5,
+          '<b>Toxic</b>: 1 extra damage, because the Grenadier is poisoned. <b>Grandfather\'s Blessing</b>: a poisoned enemy within 7" lost wounds, so the Champion regains 3 and has 14 again.',
+          3,
+        ],
+        ['grn', 'c', 4, 'Disgustingly Resilient: the Champion rolls a 5 and again suffers 1 less.'],
+        ['cha', 'n', 5, 'Toxic adds 1 damage again.'],
+      ],
+    ),
   f: () => fo('cha', 14, { yaw: 0.3, p: 0.8 }),
 });
 st({
@@ -23588,12 +23682,21 @@ st({
     ) +
     DI(
       [
-        ['Trooper Brawler (blades: 4 dice, 4+, damage 3/4, Ceaseless): 4, 4, 3, 1. Ceaseless: re-roll all 1s → 5', 'n4 n4 f3 r1>n5'],
-        ['Grenadier (chainsword: 5 dice, 3+, damage 4/5): 6, 5, 3, 2, 1. Balanced (Assault): the 1 → 3', 'c6 n5 n3 f2 r1>n3'],
+        ['Trooper Brawler · blades: 4 dice, hits on 4+, damage 3 (critical 4). Ceaseless: it re-rolls the 1 and gets a 5', 'n4 n4 f3 r1>n5'],
+        ['Grenadier · chainsword: 5 dice, hits on 3+, damage 4 (critical 5). Balanced (Assault doctrine): he re-rolls the 1 and gets a 3', 'c6 n5 n3 f2 r1>n3'],
       ],
-      'The attacker resolves first, then they alternate: TB strikes 3 (GRN 11) · GRN strikes critical 5 (TB 2) · TB strikes 3 (GRN 8) · GRN strikes 4: the Trooper Brawler is incapacitated.',
     ) +
-    R('Fight:', 'both roll at once. Each success can strike (deal its damage) or block one enemy success (a critical blocks either, a normal only a normal). The attacker resolves the first dice.'),
+    R('How a fight works:', 'both roll at the same time. Then they take turns, the attacker first, and each turn uses up one success: to <b>strike</b> (inflict its damage) or to <b>block</b> (cancel one enemy success; a normal one cannot cancel a critical one).') +
+    FI(
+      ['tb', 7],
+      ['grn', 14],
+      [
+        ['tb', 'n', 3],
+        ['grn', 'c', 5],
+        ['tb', 'n', 3],
+        ['grn', 'n', 4, 'The fight ends at once. Successes that are left over are lost.'],
+      ],
+    ),
   f: () => fo('grn', 16, { yaw: 0.2, p: 0.8 }),
 });
 st({
@@ -23632,18 +23735,27 @@ st({
     ) +
     DI(
       [
-        ['1st Fight · HB (5 dice, 3+, damage 4/5, Ceaseless): 6, 4, 2, 1, 1. Ceaseless: the 1s → 5, 2', 'c6 n4 f2 r1>n5 r1>f2'],
-        ['WAR (chainsword 5 dice, 3+): 5, 3, 2, 2, 1. Balanced: the 1 → 2', 'n5 n3 f2 f2 r1>f2'],
+        ['<b>First fight.</b> Heavy Brawler: 5 dice, hits on 3+, damage 4 (critical 5). Ceaseless: it re-rolls both 1s and gets a 5 and a 2', 'c6 n4 f2 r1>n5 r1>f2'],
+        ['Warrior · chainsword: 5 dice, hits on 3+, damage 4 (critical 5). Balanced: he re-rolls the 1 and gets a 2', 'n5 n3 f2 f2 r1>f2'],
       ],
-      'HB strikes critical 5 (WAR 5) · WAR strikes 4 (HB 10) · HB strikes 4 (WAR 1) · WAR blocks the last hit.',
+    ) +
+    FI(
+      ['hb', 14],
+      ['war', 10],
+      [
+        ['hb', 'c', 5],
+        ['war', 'n', 4],
+        ['hb', 'n', 4],
+        ['war', 'bn', 0, 'With 1 wound left, the Warrior stops the last strike instead of striking himself.'],
+      ],
     ) +
     DI(
       [
-        ['2nd Fight · HB: 6, 3, 2, 2, 1. Ceaseless: the 2s → 4, 1', 'c6 n3 r2>n4 r2>f1 f1'],
-        ['WAR, injured (hits on 4+ now): 4, 3, 1, 1, 1. Balanced: one 1 → 2', 'n4 f3 f1 f1 r1>f2'],
+        ['<b>Second fight.</b> Heavy Brawler, same weapon. Ceaseless: it re-rolls both 2s and gets a 4 and a 1', 'c6 n3 r2>n4 r2>f1 f1'],
+        ['Warrior, now injured: he hits on 4+. Balanced: he re-rolls one 1 and gets a 2', 'n4 f3 f1 f1 r1>f2'],
       ],
-      'HB strikes the critical first: 5 damage. The Warrior is incapacitated.',
     ) +
+    FI(['hb', 10], ['war', 1], [['hb', 'c', 5, 'The attacker starts, so the Warrior never gets to use his success.']]) +
     R('Injured:', 'below half its wounds an operative has −2" Move and its weapons hit 1 worse.'),
   f: () => fo('hb', 16, { yaw: 0.4, p: 0.8 }),
 });
@@ -23668,10 +23780,18 @@ st({
     ) +
     DI(
       [
-        ['SGT (chainsword 4 dice, 3+, damage 4/5): 6, 5, 2, 1. Balanced (Assault): the 1 → 4', 'c6 n5 f2 r1>n4'],
-        ['HB: 6, 4, 3, 2, 2. Ceaseless: the 2s → 5, 1', 'c6 n4 n3 r2>n5 r2>f1'],
+        ['Sergeant · chainsword: 4 dice, hits on 3+, damage 4 (critical 5). Balanced (Assault doctrine): he re-rolls the 1 and gets a 4', 'c6 n5 f2 r1>n4'],
+        ['Heavy Brawler: 5 dice, hits on 3+, damage 4 (critical 5). Ceaseless: it re-rolls both 2s and gets a 5 and a 1', 'c6 n4 n3 r2>n5 r2>f1'],
       ],
-      'SGT strikes the critical: 5 + 1 (Shock Assault) = 6, and Shock discards one of the Brawler\'s normal successes (HB 4) · HB strikes critical 5 (SGT 10) · SGT strikes 4: the Heavy Brawler is incapacitated.',
+    ) +
+    FI(
+      ['sgt2', 15],
+      ['hb', 10],
+      [
+        ['sgt2', 'c', 6, '5 critical damage and 1 extra from Shock Assault. <b>Shock</b>: the Heavy Brawler also loses one normal success.'],
+        ['hb', 'c', 5],
+        ['sgt2', 'n', 4],
+      ],
     ) +
     R('Dueller:', 'his normal successes could also block the Brawler\'s critical successes. Here striking first was better: the Brawler was nearly finished.'),
   f: () => fo('sgt2', 16, { yaw: 0.3, p: 0.8 }),
@@ -24199,12 +24319,20 @@ st({
     ) +
     DI(
       [
-        ['Hormagaunt (scything talons: 4 dice, 3+, damage 3/4): 5, 4, 2, 1', 'n5 n4 f2 f1'],
-        ['Grenadier (chainsword: 5 dice, 3+, damage 4/5): 6, 5, 3, 1, 1', 'c6 n5 n3 f1 f1'],
+        ['Hormagaunt · scything talons: 4 dice, hits on 3+, damage 3 (critical 4)', 'n5 n4 f2 f1'],
+        ['Grenadier · chainsword: 5 dice, hits on 3+, damage 4 (critical 5)', 'c6 n5 n3 f1 f1'],
       ],
-      'HB strikes 3 (GRN 5) · GRN blocks the second hit with a normal success · GRN strikes the critical 5 (H1 2) · GRN strikes 4: the Hormagaunt is incapacitated.',
     ) +
-    R('Block first:', 'the Grenadier could have struck at once, but blocking the Hormagaunt\'s last hit first means it can no longer hurt him.'),
+    FI(
+      ['h1', 7],
+      ['grn', 8],
+      [
+        ['h1', 'n', 3],
+        ['grn', 'bn', 0, 'He could have struck at once. By blocking its last success first, he makes sure that it can no longer hurt him.'],
+        ['grn', 'c', 5, 'The Hormagaunt has no successes left, so the Grenadier goes on.'],
+        ['grn', 'n', 4],
+      ],
+    ),
   f: () => fo('grn', 16, { yaw: 0.3, p: 0.8 }),
 });
 st({
@@ -24249,11 +24377,24 @@ st({
     ) +
     DI(
       [
-        ['Screamer-Killer (6 dice, 3+, damage 4/6, Relentless: re-roll any dice): 6, 5, 4, 2, 1, 1. Re-rolls the 2, 1, 1 → 6, 3, 1', 'c6 n5 n4 r2>c6 r1>n3 r1>f1'],
-        ['Redemptor (power fist: 4 dice, 3+, damage 6/8, Brutal, Shock): 6, 4, 3, 1', 'c6 n4 n3 f1'],
+        ['Screamer-Killer · scything talons: 6 dice, hits on 3+, damage 4 (critical 6). Relentless: it re-rolls its three misses and gets a 6, a 3 and a 1', 'c6 n5 n4 r2>c6 r1>n3 r1>f1'],
+        ['Redemptor · power fist: 4 dice, hits on 3+, damage 6 (critical 8), Brutal, Shock', 'c6 n4 n3 f1'],
       ],
-      'Brutal: the Screamer-Killer may only block with critical successes. SK strikes 6 (DRD 69) · DRD strikes the critical 8 and Shock discards one of its normal successes (SK 41) · SK 6 (DRD 63) · DRD 6 (SK 35) · SK 4 (DRD 59) · DRD 6 (SK 29) · SK 4 (DRD 55).',
     ) +
+    FI(
+      ['sk', 49],
+      ['drd', 75],
+      [
+        ['sk', 'c', 6],
+        ['drd', 'c', 8, '<b>Shock</b>: the Screamer-Killer also loses one normal success.'],
+        ['sk', 'c', 6],
+        ['drd', 'n', 6],
+        ['sk', 'n', 4],
+        ['drd', 'n', 6],
+        ['sk', 'n', 4, 'All successes are used up: the fight ends and both are still standing.'],
+      ],
+    ) +
+    R('Brutal:', 'the Screamer-Killer could only have blocked with its critical successes. It used them to strike.') +
     R('Will of the Hive Mind / Implacable:', 'neither giant gets worse when injured: the Screamer-Killer ignores all injury changes, the Redemptor those to its weapons.'),
   f: () => fo([12.2, 9.6], 18, { yaw: 0.2, p: 0.75 }),
 });
@@ -24404,13 +24545,20 @@ st({
   },
   b: () =>
     NCARD(7, 'activate one ready NPO that is not the NEMESIS.') +
-    P(`The ${NJ('h2')} can fight: <b>Charge</b> 1.4" (2") at the injured Grenadier, <b>Fight</b>. The Grenadier is injured, so his chainsword hits on 4+; Assault doctrine gives Balanced.`) +
+    P(`The ${NJ('h2')} can fight: <b>Charge</b> 1.4" (2") at the injured Grenadier, <b>Fight</b>. The Grenadier is injured, so he hits 1 worse.`) +
     DI(
       [
-        ['Hormagaunt: 4, 2, 1, 1', 'n4 f2 f1 f1'],
-        ['Grenadier (4+): 6, 5, 4, 1, 1. Balanced: one 1 → 4', 'c6 n5 n4 r1>n4 f1'],
+        ['Hormagaunt · scything talons: 4 dice, hits on 3+. No success at all', 'f2 f2 f1 f1'],
+        ['Grenadier · chainsword: 5 dice, hits on 4+, damage 4 (critical 5). Balanced (Assault doctrine): he re-rolls one 1 and gets a 4', 'c6 n5 n4 r1>n4 f1'],
       ],
-      'H2 strikes... no: the Grenadier blocks its only success first. Then he strikes the critical 5 and a normal 4: the Hormagaunt is incapacitated.',
+    ) +
+    FI(
+      ['h2', 7],
+      ['grn', 5],
+      [
+        ['grn', 'c', 5, 'The attacker would start, but the Hormagaunt has no success to use.'],
+        ['grn', 'n', 4],
+      ],
     ),
   f: () => fo('grn', 16, { yaw: 0.3, p: 0.8 }),
 });
@@ -24458,10 +24606,18 @@ st({
     P(`Both player operatives are expended, so the ${N('drd')} activates: <b>Fight</b> against the Screamer-Killer (13 wounds left).`) +
     DI(
       [
-        ['Redemptor: 6, 5, 3, 2', 'c6 n5 n3 f2'],
-        ['Screamer-Killer: 6, 6, 4, 3, 2, 1. Relentless: re-roll the 2, 1 → 1, 1', 'c6 c6 n4 n3 r2>f1 r1>f1'],
+        ['Redemptor · power fist: 4 dice, hits on 3+, damage 6 (critical 8), Brutal, Shock', 'c6 n5 n3 f2'],
+        ['Screamer-Killer · scything talons: 6 dice, hits on 3+, damage 4 (critical 6). Relentless: it re-rolls its two misses and gets two 1s', 'c6 c6 n4 n3 r2>f1 r1>f1'],
       ],
-      'DRD strikes the critical 8, Shock discards a normal success (SK 5) · SK strikes 6 (DRD 29) · DRD strikes 6: the Screamer-Killer is incapacitated.',
+    ) +
+    FI(
+      ['drd', 35],
+      ['sk', 13],
+      [
+        ['drd', 'c', 8, '<b>Shock</b>: the Screamer-Killer also loses one normal success.'],
+        ['sk', 'c', 6],
+        ['drd', 'n', 6],
+      ],
     ),
   f: () => fo([12.2, 9.6], 18, { yaw: 0.2, p: 0.75 }),
 });
@@ -24538,7 +24694,7 @@ st({
   },
   b: () =>
     UL([
-      '<b>Card 5</b>: Hormagaunt R1 can reach the Redemptor, the closest player operative, past the end of wall F: <b>Charge</b> 5.8" (6"), <b>Fight</b>. It strikes a critical 4 and a normal 3 (Redemptor 22/75). The power fist (Brutal: the Hormagaunt could only block with critical successes) answers with two normal hits, 6 + 6: incapacitated.',
+      '<b>Card 5</b>: Hormagaunt R1 can reach the Redemptor, the closest player operative, past the end of wall F: <b>Charge</b> 5.8" (6"), <b>Fight</b>. It strikes twice, with a critical success for 4 damage and a normal one for 3: the Redemptor has 22 wounds left. In between, the Redemptor strikes twice with its power fist for 6 damage each, and the Hormagaunt is incapacitated.',
       '<b>Card 10</b>: 1 point, a Termagant (R6) arrives.',
       '<b>Card 1</b>: Termagant T3 shoots the Grenadier, who is obscured in the smoke: one success discarded, the rest saved.',
       '<b>Cards 4, 6, 8</b>: Hormagaunts R4 and R5 and Termagant R3 move up towards the players, staying in cover where they can (Conceal).',

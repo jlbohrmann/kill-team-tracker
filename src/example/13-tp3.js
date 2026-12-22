@@ -74,17 +74,23 @@ st({
     ) +
     DI(
       [
-        ['Fighter, Flail of Corruption (Atk 5, Hit 3+, Dmg 4/5, Brutal, Severe, Shock, Poison)', 'c6 n5 n3 n3 f2'],
-        ['Gunner strikes back with his fists (Atk 4, Hit 3+, Dmg 3/4). Assault doctrine: Balanced, re-roll a 1 → 6', 'n5 n4 r1>c6 f1'],
+        ['Fighter · Flail of Corruption: 5 dice, hits on 3+, damage 4 (critical 5), Brutal, Severe, Shock, Poison', 'c6 n5 n3 n3 f2'],
+        ['Gunner · fists: 4 dice, hits on 3+, damage 3 (critical 4). Balanced (Assault doctrine): he re-rolls the 1 and gets a 6', 'n5 n4 r1>c6 f1'],
       ],
-      "<b>Brutal:</b> the Gunner may only block with crits. <b>Shock:</b> the first time the Fighter strikes with a crit, one of the Gunner's normal successes is discarded as well.",
     ) +
-    UL([
-      "Fighter crit (5): Gunner 14 → 9, Poison token. Shock discards one of the Gunner's normal successes.",
-      'Gunner crit (4), Disgustingly Resilient 5 → 3: Fighter 14 → 11.',
-      'Fighter normal (4): Gunner 9 → 5. Gunner normal (3), roll 2: Fighter 11 → 8.',
-      'Fighter normal (4): 5 → 1, and normal (4): the Gunner is <b>incapacitated</b>. He could not block anything: his only crit was used to strike.',
-    ]),
+    FI(
+      ['ftr', 14],
+      ['gun', 14],
+      [
+        ['ftr', 'c', 5, 'The Gunner gains a <b>Poison</b> token. <b>Shock</b>: he also loses one of his normal successes.'],
+        ['gun', 'c', 3, 'The critical damage is 4. Disgustingly Resilient: the Fighter rolls a 5 and suffers 1 less.'],
+        ['ftr', 'n', 4],
+        ['gun', 'n', 3, 'Disgustingly Resilient: the Fighter rolls a 2, no effect. The Gunner has no successes left.'],
+        ['ftr', 'n', 4, 'The Gunner can no longer answer, so the Fighter goes on.'],
+        ['ftr', 'n', 4],
+      ],
+    ) +
+    R('Brutal:', 'the Gunner could only have blocked with his critical success. He used it to strike.'),
   f: () => fo('ftr', 14, { yaw: -0.3, p: 0.85 }),
 });
 st({
@@ -199,24 +205,33 @@ st({
     note('eq:banner', 'The Grenadier is gone and the Champion contests the banner: the Angels of Death do not control it right now.');
   },
   b: () =>
-    P('<b>Fight</b> (1AP) with the plague sword (Atk 5, Hit 3+, Dmg 4/5, Severe, Poison, Toxic).') +
+    P('<b>Fight</b> (1AP) with the plague sword: Severe, Poison, Toxic.') +
     DI(
       [
-        ['Champion: 6, 5, 4, 3, 1', 'c6 n5 n4 n3 f1'],
+        ['Champion · plague sword: 5 dice, hits on 3+, damage 4 (critical 5)', 'c6 n5 n4 n3 f1'],
         [
-          'Grenadier strikes back, chainsword (Atk 5, Hit 3+, Dmg 4/5): Balanced re-rolls the 1 → 4; Aggressive (Rending) turns a normal success into a crit',
+          'Grenadier · chainsword: 5 dice, hits on 3+, damage 4 (critical 5). Balanced: he re-rolls the 1 and gets a 4. Rending (from Aggressive): one normal success becomes critical, so he has 3 critical and 1 normal',
           'c6 c6 n3 r1>n4 f2',
         ],
       ],
-      'Champion 1 crit + 3 normal, Grenadier 3 crits + 1 normal (after Rending).',
     ) +
-    UL([
-      'Champion crit (5): Grenadier 14 → 9 and Poison token.',
-      'Grenadier crit (5), Disgustingly Resilient 6 → 4: Champion 15 → 11.',
-      'Champion normal hit, now with <b>Toxic</b> (+1, the Grenadier is poisoned): 5. Grenadier 9 → 4. <b>Grandfather\'s Blessing</b>: a poisoned enemy within 7" lost wounds, so the Champion regains 3 (the maximum per TP): 11 → 14.',
-      'Grenadier crit (5), roll 5 → 4: Champion 14 → 10.',
-      'Champion normal (5): the Grenadier is <b>incapacitated</b>.',
-    ]),
+    FI(
+      ['cha', 15],
+      ['grn', 14],
+      [
+        ['cha', 'c', 5, 'The Grenadier also gains a <b>Poison</b> token.'],
+        ['grn', 'c', 4, 'The critical damage is 5. Disgustingly Resilient: the Champion rolls a 6 and suffers 1 less.'],
+        [
+          'cha',
+          'n',
+          5,
+          '<b>Toxic</b>: 1 extra damage, because the Grenadier is poisoned. <b>Grandfather\'s Blessing</b>: a poisoned enemy within 7" lost wounds, so the Champion regains 3 and has 14 again.',
+          3,
+        ],
+        ['grn', 'c', 4, 'Disgustingly Resilient: the Champion rolls a 5 and again suffers 1 less.'],
+        ['cha', 'n', 5, 'Toxic adds 1 damage again.'],
+      ],
+    ),
   f: () => fo('cha', 14, { yaw: 0.3, p: 0.8 }),
 });
 st({
