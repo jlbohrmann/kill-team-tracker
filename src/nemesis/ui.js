@@ -15,7 +15,7 @@ function nOpExtra(s, o) {
     b.push(
       `<button data-a="n:res2" data-s="${s}" data-id="${o.id}" class="tk ${o.res ? 'on' : ''}">${o.res ? 'Reserve ✓' : 'Reserve'}</button>`,
     );
-  if (s === 2 && o.res) b.push(`<button data-a="n:dep" data-s="2" data-id="${o.id}" class="tk">Set up</button>`);
+  if (s === 2 && !o.inc) b.push(`<button data-a="n:dep" data-s="2" data-id="${o.id}" class="tk">${o.res ? 'Set up' : 'Back to reserve'}</button>`);
   if (b.length) h += `<div class="ctl" style="margin-top:4px">${b.join('')}</div>`;
   return h;
 }

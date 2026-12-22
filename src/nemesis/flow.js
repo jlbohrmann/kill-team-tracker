@@ -55,10 +55,7 @@ function nStartGame() {
     if (s === 1 && ML(C.mode) === 'njo') return o;
     Object.keys(q).forEach(k => {
       if (q[k]) {
-        const e = EQUIP.find(x => x[0] == k);
-        let n = e && e[2] ? e[2] : /Grenades/.test(k) ? 2 : 0;
-        if ((k == 'smoke' && q.stun) || (k == 'stun' && q.smoke) || (k == 'frag' && q.krak) || (k == 'krak' && q.frag)) n = 1;
-        o[k] = n;
+        o[k] = eqUses(k, q);
       }
     });
     return o;
@@ -145,7 +142,7 @@ function nStartGame() {
     const r = nRoles(id);
     S.g.setupWin = r[0] === 'Advancing' ? 0 : 1;
   }
-  S.hist = [];
+  histClear();
   S.view = 'game';
   log('Game started: ' + M.pk + ' ' + M.nr + ' ' + M.n + ' · ' + tname(0) + ' vs ' + tname(1));
 }
@@ -412,7 +409,7 @@ function nDeckHtml(w) {
   const npoList = () => {
     const L = G.ops[1].filter(o => !gone(o) && !o.nem && o.st === 'R');
     return L.length
-      ? nThreatBox() + `<div class="olist">${L.map(o => nOpBtn(1, o, 'act')).join('')}</div>`
+      ? nThreatBox() + `<div class="fcg">${L.map(o => nOpBtn(1, o, 'act')).join('')}</div>`
       : `<p class="hint">No ready NPO.</p><div class="row">${skip()}</div>`;
   };
   switch (c.ty) {
@@ -435,7 +432,7 @@ function nDeckHtml(w) {
         h += `<p class="hint">${c.ty === 'arc' ? (G.mv.betr ? 'The Archivist is incapacitated.' : 'The Archivist is still your operative.') : 'There is no NEMESIS NPO.'}</p><div class="row">${skip()}</div>`;
       else if ((o.na || 0) >= 2)
         h += `<p class="hint">${esc(o.name)} has already activated twice this TP.${c.ap ? ' 1 point was added to the pool for this.' : ''}</p><div class="row">${skip()}</div>`;
-      else h += `<div class="olist">${nOpBtn(1, o, 'n:nact', c.v)}</div>`;
+      else h += `<div class="fcg">${nOpBtn(1, o, 'n:nact', c.v)}</div>`;
       break;
     }
     case 'bw': {
@@ -443,7 +440,7 @@ function nDeckHtml(w) {
       const R = L.filter(o => o.st === 'R');
       const use = R.length ? R : L;
       h += use.length
-        ? `<div class="olist">${use.map(o => nOpBtn(2, o, 'act')).join('')}</div>${nMTP()}`
+        ? `<div class="fcg">${use.map(o => nOpBtn(2, o, 'act')).join('')}</div>${nMTP()}`
         : `<p class="hint">No Borewyrm in the killzone.</p><div class="row">${skip()}</div>`;
       break;
     }
@@ -453,7 +450,7 @@ function nDeckHtml(w) {
         ? `<p class="hint">The Ambull is not in the killzone.</p><div class="row">${skip()}</div>`
         : (o.na || 0) >= 2
           ? `<p class="hint">The Ambull has already activated twice this TP.</p><div class="row">${skip()}</div>`
-          : `<div class="olist">${nOpBtn(2, o, 'n:nact', c.v)}</div>${nMTP()}`;
+          : `<div class="fcg">${nOpBtn(2, o, 'n:nact', c.v)}</div>${nMTP()}`;
       break;
     }
     case 'rad':
@@ -486,8 +483,8 @@ function nThreatBox() {
   return `<div class="box"><h3>Which NPO?${ib('nr|threat', 'Explain the threat principle')}</h3><ol class="flow"><li>One that can shoot or fight according to its behaviour and is the most threatening doing so (more likely to incapacitate one of your operatives or prevent your victory)</li><li>One that is not in cover from a player operative</li><li>One that is closer to a player operative</li></ol><p class="hint">If in doubt, the option that is worst for you, otherwise random.</p></div>`;
 }
 function nOpBtn(s, o, a, apl) {
-  const nm = o.nem ? ` · Nemesis ${(o.na || 0) + 1}/2` : '';
-  return `<button style="--c:${col(s)}" data-a="${a}" data-s="${s}" data-id="${o.id}"${apl ? ` data-v="${apl}"` : ''}><span>${esc(o.name)}</span><span class="sm mut">${o.w}/${o.mw} W${o.nem ? ' · Control ' + o.nem.ctl : ' · APL ' + o.apl}${o.beh ? ' · ' + behOf(o.beh).n : ''}${nm}${apl ? ' · APL ' + apl : ''}${o.st === 'X' && !o.nem ? ' · expended' : ''}</span></button>`;
+  const n = [o.nem ? `Nemesis activation ${(o.na || 0) + 1} of 2` : '', apl ? 'APL ' + apl + ' during this activation' : ''].filter(Boolean).join(' · ');
+  return ffCard(s, o, actBtn(s, o, a, 'Activate', apl ? `data-v="${apl}"` : ''), n);
 }
 /* ---------- Verstärkung ---------- */
 function nReinHtml(inCard) {

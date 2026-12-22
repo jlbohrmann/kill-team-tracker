@@ -32,9 +32,9 @@ function setTeam(i, v) {
   if (LIB[v] && ((LIB[v].roster || []).length || (LIB[v].ploys || []).length)) {
     p.roster = JSON.parse(JSON.stringify(LIB[v].roster || []));
     p.ploys = JSON.parse(JSON.stringify(LIB[v].ploys || []));
-  } else if (td) {
+  } else if (td || !v) {
     p.roster = [];
-    p.ploys = td.ploys.map(([n, t, dd]) => ({ id: uid(), n, t, c: 1, d: dd }));
+    p.ploys = td ? td.ploys.map(([n, t, dd]) => ({ id: uid(), n, t, c: 1, d: dd })) : [];
   }
   if (td && !p.ploys.length) p.ploys = td.ploys.map(([n, t, dd]) => ({ id: uid(), n, t, c: 1, d: dd }));
   Object.keys(p.equip).forEach(k => {
@@ -56,10 +56,11 @@ function tdRoster(i) {
    .map(o => {
      const c = p.roster.filter(r => r.tpl === o.k).length;
      const max = o.multi ? (o.multi > 1 ? o.multi : 99) : o.slots || 1;
-     return `<button data-a="radt" data-i="${i}" data-k="${o.k}" class="${o.lead ? 'lead' : ''}" ${c >= max ? 'disabled' : ''} title="APL ${o.apl} · Move ${o.mv}&quot; · Save ${o.sv}+ · ${o.w} W">${esc(o.n)}${o.lead ? ' ★' : ''}<i>${o.w}W${c ? ' · ' + c + '×' : ''}</i></button>`;
+     const one = max === 1 && c;
+     return `<span class="pm"><button data-a="radt" data-i="${i}" data-k="${o.k}" ${one ? 'data-d="1"' : ''} class="${o.lead ? 'lead' : ''}${c ? ' sel' : ''}" ${c >= max && !one ? 'disabled' : ''} title="APL ${o.apl} · Move ${o.mv}&quot; · Save ${o.sv}+ · ${o.w} W">${esc(o.n)}${o.lead ? ' ★' : ''}<i>${o.w}W${one ? ' ✓' : ''}</i></button>${one ? '' : minusBtn(c, `data-a="radt" data-i="${i}" data-k="${o.k}"`, o.n)}</span>`;
    })
    .join('')}</div>
- <p class="hint">★ = leader. Tapping adds the operative with its stats. You select weapon options later in the dice helper.</p></div>`;
+ <p class="hint">★ = leader. Tapping adds the operative with its stats, tapping a selected one again (or −) removes it. You select weapon options later in the dice helper.</p></div>`;
 }
 function tdBadge(i) {
   const p = S.cfg.p[i],
@@ -132,7 +133,8 @@ function loadTplWeapon(w) {
     t = tplOf(s, o);
   if (!t) return;
   const ty = w ? 'M' : d.mode === 'shoot' ? 'R' : 'M';
-  const x = t.wp.find(q => q[1] === ty);
+  const a = w ? null : frActOf();
+  const x = t.wp.find(q => q[1] === ty && !wpWhy(a, o, q)) || t.wp.find(q => q[1] === ty);
   if (x) d[w ? 'dw' : 'aw'] = wpObj(x);
 }
 function wpPick(w) {
@@ -146,9 +148,11 @@ function wpPick(w) {
   const list = t.wp
     .concat(ty === 'R' && td && td.xw && (S.cfg.p[s].equip['f:Blight Grenades'] || t.k === 'bomb') ? td.xw : [])
     .filter(x => x[1] === ty);
-  const cur = d[w ? 'dw' : 'aw'].n;
+  const cur = d[w ? 'dw' : 'aw'].n,
+    act = w ? null : frActOf(),
+    no = list.map(x => [x[0], wpWhy(act, o, x)]).filter(x => x[1]);
   return list.length
-    ? `<div class="wpick"><span class="sm mut">Weapons of ${esc(t.n)}:</span><div class="acts">${list.map(x => `<button data-a="d-wp" data-w="${w ? 'dw' : 'aw'}" data-n="${esc(x[0])}" class="${cur === x[0] ? 'on' : ''}">${esc(x[0])}<i>${x[2]}× ${x[3]}+ ${x[4]}/${x[5]}</i></button>`).join('')}</div></div>`
+    ? `<div class="wpick"><span class="sm mut">Weapons of ${esc(t.n)}:</span><div class="acts">${list.map(x => `<button data-a="d-wp" data-w="${w ? 'dw' : 'aw'}" data-n="${esc(x[0])}" class="${cur === x[0] ? 'on' : ''}" ${no.some(y => y[0] === x[0]) ? 'disabled' : ''}>${esc(x[0])}<i>${x[2]}× ${x[3]}+ ${x[4]}/${x[5]}</i></button>`).join('')}</div>${no.length ? `<p class="hint">Not possible now: ${no.map(y => esc(y[0] + ' (' + y[1] + ')')).join(' · ')}.</p>` : ''}</div>`
     : `<p class="hint">${esc(t.n)} has no ${ty === 'R' ? 'ranged' : 'Melee'} weapon.</p>`;
 }
 function findWp(w, name) {
@@ -191,15 +195,16 @@ function optHtml(w) {
   const F = frOn(),
     sw = w ? D().ds : D().as,
     so = w ? D().as : D().ds;
+  const c5 = w && shoot ? autoCrit5() : '';
   const it = [
     F && isT(so, 'plague-marines') ? ['pois', 'Has a Poison token (for Toxic)'] : null,
-    shoot && w ? ['dcrit5', 'Critical save on 5+ (e.g. Repulsive Fortitude, Hardy)'] : null,
+    shoot && w ? ['dcrit5', 'Critical save on 5+' + (c5 ? ` <span class="mut">· set automatically: ${esc(c5)}</span>` : ''), c5] : null,
     F && isT(sw, 'sanctifiers') ? ['red4', 'Sermon active: Dmg of 4+ reduced by 1'] : null,
     F && isT(sw, 'plague-marines') ? ['dr', 'Disgustingly Resilient (D6 per attack dice with 3+ damage)'] : null,
     shoot && w && F && isT(sw, 'goremonger') ? ['cap8', 'Runes of Khorne: max. 8 damage per shot'] : null,
   ].filter(Boolean);
   return (
-    `<div class="row" style="margin-top:6px">${it.map(([k, l]) => `<label class="ckl"><input type="checkbox" data-df="opt.${w}.${k}" ${O[k] ? 'checked' : ''}> ${l}</label>`).join('')}</div>` +
+    `<div class="row" style="margin-top:6px">${it.map(([k, l, auto]) => `<label class="ckl"><input type="checkbox" data-df="opt.${w}.${k}" ${auto || O[k] ? 'checked' : ''} ${auto ? 'disabled' : ''}> ${l}</label>`).join('')}</div>` +
     frOptHtml(w)
   );
 }

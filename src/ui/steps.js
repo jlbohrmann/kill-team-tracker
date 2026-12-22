@@ -25,6 +25,7 @@ function renderStep() {
     P = PK(),
     C = S.cfg;
   const el = $('step');
+  FC_SHOWN = new Set();
   let ph = PHN[G.step],
     h = '',
     b = '',
@@ -49,7 +50,7 @@ function renderStep() {
           break;
         }
         {
-          const iniBox = `<div class="box"><h3>Roll-off: who has the initiative?</h3>${sideBtns('setupwin', G.setupWin)}<p class="hint">Both roll a D6, re-roll ties. The winner decides who has the initiative. ${P.cards ? 'The player without the initiative gains the “Re-roll” initiative card.' : P.scout ? 'The player with it selects the drop zone, sets up first and resolves scouting first.' : 'The player with it rolls for the map and Crit Op and selects the drop zone first.'}</p></div>`;
+          const iniBox = `<div class="box"><h3>Roll-off: who has the initiative?</h3>${rollOffHtml()}${sideBtns('setupwin', G.setupWin)}<p class="hint">Both roll a D6, re-roll ties. The winner decides who has the initiative. ${P.cards ? 'The player without the initiative gains the “Re-roll” initiative card.' : P.scout ? 'The player with it selects the drop zone, sets up first and resolves scouting first.' : 'The player with it rolls for the map and Crit Op and selects the drop zone first.'}</p></div>`;
           if (C.pack === 'prelim') {
             const cr = C.crit;
             b =
@@ -63,7 +64,7 @@ function renderStep() {
                 'Objective markers: the player without the initiative places one on the centreline, more than 2" from neutral killzone edges. Then one per player, the player with the initiative first: wholly within different territories, within 3" of the centreline, more than 5" from other markers and more than 2" from neutral killzone edges',
                 'Select drop zones, the player with the initiative first',
               ]) +
-              `<div class="row"><button data-a="rollcrit">Roll Crit Op (D3)</button></div>`;
+              d3Html('<b>Crit Op</b>', 'crit');
           } else
             b =
               `<p>Set up the killzone <b>${esc(KZ[C.kz].n)}</b>. Layout: <b>${esc(layName(C.layout))}</b>${hasLay(C.layout) ? ' (as a 3D model in the killzone tab)' : ''}.</p>` +
@@ -122,7 +123,7 @@ function renderStep() {
             const opts = EQUIP.filter(e => !have.includes(e[0]))
               .map(e => [e[0], e[1]])
               .concat(td ? td.eq.filter(e => !have.includes('f:' + e[0])).map(e => ['f:' + e[0], e[0]]) : []);
-            b += `<div class="box"><h3>${esc(pname(s))}: Equip</h3>${G.xeq && G.xeq[s] ? `<p class="sm">Additionally selected: <b>${esc(eqName(G.xeq[s]))}</b></p>` : `<label class="f">Additional equipment<select data-g="xeq" data-s="${s}"><option value="">Select option…</option>${opts.map(o => `<option value="${esc(o[0])}">${esc(o[1])}</option>`).join('')}</select></label>`}<p class="hint">If it must be set up before the battle, set it up now.</p></div>`;
+            b += `<div class="box"><h3>${esc(pname(s))}: Equip</h3>${G.xeq && G.xeq[s] ? `<p class="sm">Additionally selected: <b>${esc(eqName(G.xeq[s]))}</b> <button class="mini" data-a="unxeq" data-s="${s}">Change</button></p>` : `<label class="f">Additional equipment<select data-g="xeq" data-s="${s}"><option value="">Select option…</option>${opts.map(o => `<option value="${esc(o[0])}">${esc(o[1])}</option>`).join('')}</select></label>`}<p class="hint">If it must be set up before the battle, set it up now.</p></div>`;
           }
         });
         b += ck(['Resolve effects, ' + esc(pname(fs)) + ' first']);
@@ -156,7 +157,7 @@ function renderStep() {
           const pv = G.prevInit != null ? G.prevInit : G.setupWin != null ? G.setupWin : 0;
           const sc1 = G.tp === 1 && P.scout && !pve();
           if (pve()) {
-            b = `<p>Both sides roll a D6. If the NPOs win, they always take the initiative.</p><div class="box"><h3>Who has the initiative?</h3>${sideBtns('rollwin', G.rollWin)}</div>`;
+            b = `<p>Both sides roll a D6. If the NPOs win, they always take the initiative.</p><div class="box"><h3>Who has the initiative?</h3>${rollOffHtml()}${sideBtns('rollwin', G.rollWin)}</div>`;
           } else if (sc1) {
             b =
               `<p>In ${esc(P.n)} there is no roll-off in TP 1: the player who won the scouting decides the initiative.</p>` +
@@ -172,7 +173,7 @@ function renderStep() {
             b = P.cards
               ? `<p>Roll off for the initiative in every TP, without re-rolling ties. Then both players alternate playing initiative cards or passing, starting with whoever is currently losing, until both pass in succession. Team rules for the roll-off come before the cards.</p><p>${tie}</p>`
               : `<p>Roll off for the initiative. The winner decides who takes it. ${tie}</p>`;
-            b += `<div class="box"><h3>Who won the roll-off?</h3><div class="row">${sideBtns('rollwin', G.rollWin)}<button data-a="rolltie" class="${G.rollTie ? 'on' : ''}">Tie</button></div>${P.cards ? '<p class="hint">Only enter the final result after all initiative cards.</p>' : ''}</div>`;
+            b += `<div class="box"><h3>Who won the roll-off?</h3>${rollOffHtml()}<div class="row">${sideBtns('rollwin', G.rollWin)}<button data-a="rolltie" class="${G.rollTie ? 'on' : ''}">Tie</button></div>${P.cards ? '<p class="hint">Only tap the winner here after all initiative cards.</p>' : ''}</div>`;
           }
           if (!pve() && G.rollWin != null)
             b += `<div class="box"><h3>${esc(pname(G.rollWin))} decides: who takes the initiative?</h3>${sideBtns('setinit', G.init)}${P.cards && G.tp < 4 && !sc1 ? `<p class="hint">${esc(pname(1 - G.rollWin))} lost the roll-off and gains the ±${G.tp} card.</p>` : ''}</div>`;
@@ -190,18 +191,7 @@ function renderStep() {
         break;
       case 'gambit':
         h = 'Gambits';
-        b = `<p>Alternating, starting with <b>${esc(pname(ini))}</b>: use a STRATEGIC GAMBIT (usually Strategy Ploys) or pass. Ends when both pass in succession. Each gambit only once per TP.</p>`;
-        if (pve()) b += `<p>NPOs always pass.</p>` + reinfHtml();
-        if (G.tp === 1 && G.freeP && (G.freeP[0] || G.freeP[1]))
-          b += `<p class="hint"><b>Scouting ploy:</b> ${[0, 1]
-            .filter(x => G.freeP[x])
-            .map(x => esc(pname(x)))
-            .join(' and ')} can use one Strategy Ploy for 0CP in this Strategy phase. The tracker charges the first one used at 0CP.</p>`;
-        b +=
-          `<div class="box"><h3>Strategy Ploys</h3><p class="hint">Costs are shown on the ploy; each ploy once per TP. The effect lasts until the end of the TP unless stated otherwise.</p>${ployBtns(0, 'S')}${stratRules(0, 'g')}${pve() ? '' : ployBtns(1, 'S') + stratRules(1, 'g')}</div>` +
-          frGambit();
-        if (G.tp === 1 && P.prim)
-          b += `<div class="box"><h3>Select Primary Op (in secret)${ib('g|prim', 'Reveal Primary Op')}</h3><p class="hint">At the end, the Primary Op additionally scores half its VP (rounding up).</p>${[0, 1].map(s => primPick(s)).join('')}</div>`;
+        b = gambitHtml(pve() ? reinfHtml() : '');
         b += tacRevealHtml();
         break;
       case 'fire':
@@ -247,13 +237,18 @@ function renderStep() {
  <details class="box"><summary>Log (${G.log.length})</summary><ol class="log">${G.log.map(l => `<li>${esc(l)}</li>`).join('')}</ol></details>`;
 }
 
+const reinfDue = () => {
+  const G = g(),
+    dead = G.ops[1].filter(o => o.inc).length;
+  return !!MISSIONS[S.cfg.mission][3] && dead > 0 && dead >= Math.ceil(G.start[1] / 2);
+};
 function reinfHtml() {
   const C = S.cfg;
   if (!MISSIONS[C.mission][3]) return '';
   const G = g();
   const dead = G.ops[1].filter(o => o.inc).length;
   const half = dead >= Math.ceil(G.start[1] / 2) && dead > 0;
-  return `<div class="box"><h3>NPO reinforcements</h3><p>${half ? 'At least half of the NPOs are incapacitated: the NPOs call reinforcements (Strategic Gambit). Two random incapacitated NPOs (not Heavy) or one Heavy return.' : 'Not yet triggered: ' + dead + ' of ' + G.start[1] + ' NPOs incapacitated.'}</p>${half ? '<button data-a="reinf">Bring back at random</button>' : ''}</div>`;
+  return `<div class="box"><h3>NPO reinforcements</h3><p>${half ? 'At least half of the NPOs are incapacitated: the NPOs call reinforcements (Strategic Gambit). Two random incapacitated NPOs (not Heavy) or one Heavy return.' : 'Not yet triggered: ' + dead + ' of ' + G.start[1] + ' NPOs incapacitated.'}</p>${half && G.reinfTP !== G.tp ? '<button data-a="reinf">Bring back at random</button>' : ''}</div>`;
 }
 function primPick(s) {
   const G = g();
@@ -322,7 +317,7 @@ const PLOYX = {
       ],
       m: 'sf',
       r: 'ad',
-      dn: "Injured Angels of Death operatives roll without the Hit penalty: don't tick “Injured” for your own operative.",
+      dn: "Injured Angels of Death operatives roll without the Hit penalty. “Injured” is set accordingly for operatives of this game.",
     },
     'Adaptive Tactics': {
       k: 'Change the secondary Chapter Tactic until the end of the TP.',

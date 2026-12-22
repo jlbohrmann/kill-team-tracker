@@ -110,7 +110,7 @@ document.addEventListener('click', e => {
       break;
     case 'newgame':
       S.g = null;
-      S.hist = [];
+      histClear();
       S.view = 'setup';
       toTop();
       break;
@@ -119,13 +119,13 @@ document.addEventListener('click', e => {
       toTop();
       break;
     case 'undo':
-      if (S.hist.length) {
-        const st0 = G && G.step + '|' + G.tp;
-        S.g = JSON.parse(S.hist.pop());
-        const G2 = g();
-        if (G2 && G2.step + '|' + G2.tp !== st0) toTop();
-      }
+    case 'redo': {
+      const st0 = G && G.step + '|' + G.tp;
+      a === 'undo' ? undo() : redo();
+      const G2 = g();
+      if (G2 && G2.step + '|' + G2.tp !== st0) toTop();
       break;
+    }
     case 'next':
       if (canAdvance()) return;
       push();
@@ -133,34 +133,54 @@ document.addEventListener('click', e => {
       toTop();
       break;
     case 'ck':
+      push();
       G.ck[t.dataset.i] = !G.ck[t.dataset.i];
       break;
     case 'setupwin':
       push();
-      G.setupWin = s;
-      G.init = s;
-      if (PK().cards) {
-        G.cards = [{}, {}];
-        G.cards[1 - s].rr = false;
-        log(pname(s) + ' has the initiative during the battle setup, ' + pname(1 - s) + ' gains the Re-roll card');
-      } else log(pname(s) + ' has the initiative during the battle setup');
+      G.ro = null;
+      setSetupWin(G.setupWin === s ? null : s);
       break;
     case 'rolltie': {
       push();
+      G.ro = null;
       const pv = G.prevInit != null ? G.prevInit : G.setupWin || 0;
-      const w = 1 - pv;
-      if (G.rollWin != null && PK().cards && G.tp < 4) delete G.cards[1 - G.rollWin]['c' + G.tp];
-      G.rollWin = w;
-      G.init = w;
-      G.rollTie = true;
-      giveCard(1 - w);
-      log('Roll-off tie: ' + pname(w) + (PK().cards ? ' wins' : ' decides'));
+      G.rollTie ? setRollWin(null) : setRollWin(1 - pv, true);
       break;
     }
+    case 'ro-roll':
+      push();
+      roRoll();
+      break;
+    case 'ro-card': {
+      if (!G.ro || G.ro.d[s] == null) return;
+      push();
+      const k = t.dataset.k;
+      G.cards[s][k] = true;
+      G.ro.d[s] = k === 'rr' ? d6() : G.ro.d[s] + +t.dataset.v;
+      log(pname(s) + ': initiative card ' + (k === 'rr' ? 'Re-roll' : '±' + k[1]) + ' → ' + G.ro.d[s]);
+      roApply();
+      break;
+    }
+    case 'd3':
+      onD3(t.dataset.k, t.dataset.v);
+      break;
+    case 'qr':
+      quickRoll(t.dataset.x, t.dataset.n);
+      break;
+    case 'gb-pass':
+      push();
+      gbPass();
+      break;
+    case 'gb-other':
+      push();
+      log(pname(gbG().t) + ' uses another gambit');
+      gbUsed(gbG().t);
+      break;
     case 'scout': {
       push();
       G.scout = G.scout || [null, null];
-      G.scout[s] = t.dataset.k;
+      G.scout[s] = G.scout[s] === t.dataset.k ? null : t.dataset.k;
       const a = G.scout[0],
         b2 = G.scout[1];
       G.freeP = [a === 'p', b2 === 'p'];
@@ -183,31 +203,15 @@ document.addEventListener('click', e => {
       } else G.scoutWin = null;
       break;
     }
-    case 'rollcrit': {
-      const P = PK();
-      const c = P.crit[Math.floor(Math.random() * 3)];
-      C.crit = c[0];
-      if (G) log('Crit Op rolled: ' + c[0]);
-      toast('W3: ' + c[0]);
-      break;
-    }
     case 'rollwin':
       push();
-      if (!pve() && G.rollWin != null && PK().cards && G.tp < 4) delete G.cards[1 - G.rollWin]['c' + G.tp];
-      G.rollWin = s;
-      G.init = s;
-      G.rollTie = false;
-      if (pve()) {
-        log(pname(s) + ' has the initiative');
-      } else {
-        giveCard(1 - s);
-        log(pname(s) + ' wins the roll-off');
-      }
+      G.ro = null;
+      setRollWin(G.rollWin === s && !G.rollTie ? null : s);
       break;
     case 'setinit':
       push();
-      G.init = s;
-      log(pname(s) + ' takes the initiative');
+      G.init = G.init === s ? null : s;
+      if (G.init != null) log(pname(s) + ' takes the initiative');
       break;
     case 'card':
       push();
@@ -220,11 +224,18 @@ document.addEventListener('click', e => {
     case 'peek':
       G.peek[s] = !G.peek[s];
       break;
-    case 'prim':
+    case 'prim': {
       push();
-      G.prim[s] = t.dataset.k;
-      log(pname(s) + ' has selected a Primary Op');
+      const p0 = G.prim[s];
+      G.prim[s] = p0 === t.dataset.k ? null : t.dataset.k;
+      if (!G.prim[s]) gbBack(s);
+      else if (!p0) {
+        log(pname(s) + ' has selected a Primary Op');
+        G.peek[s] = false;
+        gbUsed(s);
+      }
       break;
+    }
     case 'tacrev':
       push();
       G.tacRev[s] = !G.tacRev[s];
@@ -233,39 +244,45 @@ document.addEventListener('click', e => {
     case 'pch': {
       push();
       G.pch = G.pch || [{}, {}];
-      G.pch[s][t.dataset.n] = t.dataset.v;
-      log(pname(s) + ': ' + t.dataset.n + ' → ' + t.dataset.v);
+      const nm = t.dataset.n,
+        v = G.pch[s][nm] === t.dataset.v ? '' : t.dataset.v;
+      G.pch[s][nm] = v;
+      if (nm === 'Adaptive Tactics') {
+        G.ctTmp = G.ctTmp || {};
+        G.ctTmp[s] = { tp: G.tp, v };
+      }
+      if (v) log(pname(s) + ': ' + nm + ' → ' + v);
+      if (v && G.step === 'gambit' && G.gb && G.gb.w && G.gb.w.n === nm) gbUsed(s);
       break;
     }
-    case 'ploy': {
+    case 'ploy':
       push();
-      const id = t.dataset.id;
-      const pl = id === 'cr' ? { n: 'Command Re-roll', c: 1 } : C.p[s].ploys.find(x => x.id == id);
-      const fr = freeP(s, pl);
-      const cost = fr ? 0 : +(pl && pl.c);
-      if (!pl || G.cp[s] < cost) return;
-      G.cp[s] -= cost;
-      if (fr) {
-        if (abHL(s, pl)) {
-          G.hlFree[s] = 0;
-          log(pname(s) + ': Heroic Leader, ' + pl.n + ' for 0CP');
-        } else {
-          G.freeP[s] = false;
-          log(pname(s) + ' uses the scouting ploy: ' + pl.n + ' for 0CP');
-        }
-      }
-      G.used[s][id] = (G.used[s][id] || 0) + 1;
-      if (id !== 'cr' && (plx(s, pl.n) || {}).ch) {
-        OPEN.add('pl-g-' + s + '-' + id);
-        OPEN.add('pl-t-' + s + '-' + id);
-      }
-      if (!fr) log(pname(s) + ' uses ' + pl.n + ' (' + pl.c + 'CP)');
+      usePloy(s, t.dataset.id);
       break;
-    }
+    case 'unploy':
+      push();
+      unPloy(s, t.dataset.id);
+      break;
     case 'eq':
       push();
       G.eq[s][t.dataset.k]--;
       log(pname(s) + ' uses ' + eqName(t.dataset.k));
+      break;
+    case 'uneq':
+      push();
+      G.eq[s][t.dataset.k]++;
+      log(pname(s) + ' takes back ' + eqName(t.dataset.k));
+      break;
+    case 'unxeq':
+      push();
+      if (G.xeq && G.xeq[s]) {
+        delete G.eq[s][G.xeq[s]];
+        G.xeq[s] = null;
+      }
+      break;
+    case 'unact':
+      push();
+      unAct();
       break;
     case 'act':
       startAct(s, t.dataset.id, false);
@@ -294,10 +311,12 @@ document.addEventListener('click', e => {
       }
       break;
     }
-    case 'undoact':
+    case 'undoact': {
       push();
-      G.act.acts.pop();
+      const l = G.act.acts;
+      unDo(t.dataset.k ? l.map(x => x[0]).lastIndexOf(t.dataset.k) : +t.dataset.i);
       break;
+    }
     case 'endact': {
       const o = G.ops[G.act.s].find(x => x.id == G.act.id);
       log(o.name + ': ' + (G.act.acts.map(x => x[2]).join(', ') || 'no action'));
@@ -313,21 +332,25 @@ document.addEventListener('click', e => {
       if (o.inc && !was) {
         log(o.name + ' incapacitated');
         if (G.act && G.act.s === s && G.act.id == o.id) {
-          G.act = null;
-          if (nem()) nAdvance();
-          else G.turn = 1 - s;
+          actGone();
         }
       }
       break;
     }
     case 'pickteam':
-      setTeam(+t.dataset.i, t.dataset.k);
+      setTeam(+t.dataset.i, C.p[+t.dataset.i].team === t.dataset.k ? '' : t.dataset.k);
       break;
     case 'radt': {
       const i = +t.dataset.i,
         p = C.p[i],
         o = TD[p.team].ops.find(x => x.k === t.dataset.k);
       const c = p.roster.filter(r => r.tpl === o.k).length;
+      if (t.dataset.d) {
+        const j = p.roster.map(r => r.tpl).lastIndexOf(o.k);
+        if (j >= 0) p.roster.splice(j, 1);
+        saveLib(i);
+        break;
+      }
       p.roster.push({ id: uid(), name: o.n + (o.multi || o.slots ? ' ' + (c + 1) : ''), w: o.w, apl: o.apl, tpl: o.k });
       saveLib(i);
       break;
@@ -344,22 +367,6 @@ document.addEventListener('click', e => {
       push();
       const o = op();
       o.gore = (o.gore + 1) % 3;
-      break;
-    }
-    case 'blaze': {
-      push();
-      const a = G.act,
-        o = G.ops[a.s].find(x => x.id == a.id);
-      const r = Math.ceil(d6() / 2);
-      a.blz = r;
-      o.w = abMir(o, o.w - r);
-      log(o.name + ' suffers ' + r + ' damage from Blaze');
-      if (!o.w) {
-        o.inc = true;
-        G.act = null;
-        G.turn = 1 - a.s;
-        log(o.name + ' incapacitated');
-      }
       break;
     }
     case 'kill': {
@@ -406,6 +413,8 @@ document.addEventListener('click', e => {
         o.st = 'R';
         o.order = 'C';
       });
+      G.reinfTP = G.tp;
+      gbUsed(1);
       log('Reinforcements: ' + back.map(o => o.name).join(', ') + ' return');
       break;
     }
@@ -434,6 +443,11 @@ document.addEventListener('click', e => {
       saveLib(+t.dataset.i);
       break;
     case 'nadd':
+      if (t.dataset.d) {
+        const j = C.npo.map(n => n.card).lastIndexOf(t.dataset.k);
+        if (j >= 0) C.npo.splice(j, 1);
+        break;
+      }
       C.npo.push({ id: uid(), card: t.dataset.k, name: '' });
       break;
     case 'ndel':
@@ -444,6 +458,33 @@ document.addEventListener('click', e => {
   }
   render();
 });
+/* use a ploy: pay the CP and remember what was paid, so it can be taken back */
+function usePloy(s, id) {
+  const G = g(),
+    pl = id === 'cr' ? { id, n: 'Command Re-roll', c: 1, t: 'F' } : S.cfg.p[s].ploys.find(x => x.id == id);
+  if (!pl || ployWhy(s, pl) || (id !== 'cr' && G.used[s][id])) return;
+  const fr = freeP(s, pl),
+    cost = fr ? 0 : +pl.c || 0,
+    hl = fr && abHL(s, pl);
+  G.cp[s] -= cost;
+  if (hl) G.hlFree[s] = 0;
+  else if (fr) G.freeP[s] = false;
+  G.used[s][id] = (G.used[s][id] || 0) + 1;
+  G.paid = G.paid || [{}, {}];
+  G.paid[s][id] = { c: cost, hl: hl ? 1 : 0, sc: fr && !hl ? 1 : 0 };
+  if (pl.n === 'Wrath of Vengeance' && G.act) G.act.wr = 1;
+  if (pl.n === 'Gorethirst') G.gth = { s, tp: G.tp };
+  log(
+    hl
+      ? pname(s) + ': Heroic Leader, ' + pl.n + ' for 0CP'
+      : fr
+        ? pname(s) + ' uses the scouting ploy: ' + pl.n + ' for 0CP'
+        : pname(s) + ' uses ' + pl.n + ' (' + pl.c + 'CP)',
+  );
+  if (pl.t !== 'S') return;
+  if ((plx(s, pl.n) || {}).ch) gbG().w = { s, n: pl.n };
+  else gbUsed(s);
+}
 function giveCard(s) {
   const G = g();
   if (!PK().cards || G.tp >= 4) return;
@@ -520,14 +561,23 @@ document.addEventListener('change', e => {
     onFrField(t);
     return;
   }
+  if (t.dataset.g === 'ro' && g()) {
+    const G = g();
+    push();
+    G.ro = { d: (G.ro && G.ro.d) || [null, null], n: 0 };
+    G.ro.d[+t.dataset.s] = t.value === '' ? null : +t.value;
+    roApply();
+    render();
+    return;
+  }
   if (t.dataset.g === 'xeq' && t.value) {
     const G = g();
     if (!G) return;
     push();
     const sd = +t.dataset.s,
       k = t.value;
-    const e0 = EQUIP.find(x => x[0] == k);
-    G.eq[sd][k] = e0 && e0[2] ? e0[2] : /Grenades/.test(k) ? 2 : 0;
+    const C0 = S.cfg.p[sd];
+    G.eq[sd][k] = eqUses(k, Object.assign({}, C0.equip, { [k]: 1 }));
     G.xeq = G.xeq || [null, null];
     G.xeq[sd] = k;
     log(pname(sd) + ' additionally selects via Equip: ' + eqName(k));
@@ -543,7 +593,7 @@ document.addEventListener('change', e => {
     case 'mode':
       if (C.mode !== v && g()) {
         S.g = null;
-        S.hist = [];
+        histClear();
         toast('Game mode changed: the game in progress has ended.');
       }
       C.mode = v;

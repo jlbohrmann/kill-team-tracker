@@ -262,11 +262,27 @@ function frBlazeHtml(a, o) {
   return `<div class="row" style="margin:0 0 8px"><span class="sm">Remove Blaze token:</span><button data-a="f:blz6" style="min-height:34px;padding:2px 10px">D6, on a 3+</button><button data-a="f:blzapl" style="min-height:34px;padding:2px 10px">−1 APL until the end of the activation</button></div>`;
 }
 /* strategy phase */
-function frGambit() {
+/* Doctrine Warfare: CP back for Combat Doctrine. Selectable while Combat Doctrine is in use, tapping again takes it back */
+function frDw(s) {
+  const G = g();
+  if (!isT(s, 'angel-of-death') || !abOn()) return '';
+  const cdp = (S.cfg.p[s].ploys || []).find(x => x.n === 'Combat Doctrine');
+  if (!cdp || !G.used[s][cdp.id]) return '';
+  const u = G.dwU && G.dwU.s === s ? G.dwU.v : null,
+    dw = (G.dw && G.dw[s]) || {},
+    ch = pch(s, 'Combat Doctrine'),
+    sg = alive(s).filter(o => /^(asg|isg)$/.test(o.tpl)),
+    l = u ? [u] : [...new Set(sg.flatMap(o => (o.tpl === 'asg' ? ['Assault', 'Tactical'] : ['Devastator', 'Tactical'])))].filter(x => !dw[x] && x === ch);
+  return l.length
+    ? `<div class="box" style="border-color:${col(s)}"><p class="sm" style="margin:0 0 6px"><b>Doctrine Warfare:</b> Combat Doctrine with this doctrine costs 0CP (once per battle each, Sergeant in the killzone)</p><div class="wr">${l.map(x => `<button data-a="f:dw" data-s="${s}" data-v="${x}" class="${u ? 'on' : ''}">${x}: 1CP refunded</button>`).join('')}</div></div>`
+    : '';
+}
+/* gambits and Chapter Tactics of one player in the Gambit step */
+function frGambit(only) {
   const G = g();
   let h = '';
   if (frOn())
-    [0, 1].forEach(s => {
+    [only].forEach(s => {
       if (!isT(s, 'sanctifiers')) return;
       const al = alive(s),
         conf = al.find(o => o.tpl === 'conf'),
@@ -274,36 +290,8 @@ function frGambit() {
       const opts = conf ? [conf] : al;
       h += `<div class="box"><h3 style="color:${col(s)}">${esc(pname(s))}: Ministorum Sermon</h3><p class="sm">STRATEGIC GAMBIT: select one friendly operative to be the ORATOR. If the Confessor hasn't been incapacitated, you must select it. Lasts until you use this gambit again.</p><div class="acts">${opts.map(o => `<button data-a="f:ora" data-s="${s}" data-id="${o.id}" class="${r && r.id == o.id ? 'done' : ''}">${esc(o.name)}</button>`).join('')}</div><p class="hint">${r ? 'ORATOR: ' + esc(r.name) : 'No ORATOR selected yet.'}</p></div>`;
     });
-  [0, 1].forEach(s => {
-    if (!isT(s, 'angel-of-death')) return;
-    const p = S.cfg.p[s];
-    const cdp = (p.ploys || []).find(x => x.n === 'Combat Doctrine');
-    const cdu = cdp && G.used[s][cdp.id];
-    const sg = abOn() ? alive(s).filter(o => /^(asg|isg)$/.test(o.tpl)) : [];
-    const dw = (G.dw && G.dw[s]) || {};
-    const dwo = [...new Set(sg.flatMap(o => (o.tpl === 'asg' ? ['Assault', 'Tactical'] : ['Devastator', 'Tactical'])))].filter(x => !dw[x]);
-    const dwh =
-      cdu && dwo.length
-        ? `<p class="sm"><b>Doctrine Warfare:</b> Combat Doctrine with this doctrine costs 0CP (once per battle each, Sergeant in the killzone)</p><div class="acts">${dwo.map(x => `<button data-a="f:dw" data-s="${s}" data-v="${x}">${x}: 1CP refunded</button>`).join('')}</div>`
-        : '';
-    if (!frOn() || !p.ct1) {
-      if (dwh) h += `<div class="box"><h3 style="color:${col(s)}">${esc(pname(s))}: Doctrine Warfare</h3>${dwh}</div>`;
-      return;
-    }
-    const pl = (p.ploys || []).find(x => x.n === 'Adaptive Tactics');
-    const used = pl && G.used[s][pl.id];
-    const cur = ctAct(s);
-    h += `<div class="box"><h3 style="color:${col(s)}">${esc(pname(s))}: Chapter Tactics</h3>${ctDet(cur)}<p class="sm">Primary <b>${esc(p.ct1)}</b>, secondary <b>${esc(cur[1] || '–')}</b>${cur[1] !== p.ct2 ? ' (Adaptive Tactics, until the end of the turning point)' : ''}.</p>${
-      used
-        ? `<p class="sm">Adaptive Tactics: new secondary Chapter Tactic until the end of the turning point</p><div class="acts">${Object.keys(
-            CTX,
-          )
-            .filter(k => k !== p.ct1)
-            .map(k => `<button data-a="f:adapt" data-s="${s}" data-v="${esc(k)}" class="${cur[1] === k ? 'done' : ''}">${esc(k)}</button>`)
-            .join('')}</div>`
-        : '<p class="hint">The Adaptive Tactics strategy ploy changes the secondary until the end of the turning point.</p>'
-    }${dwh}</div>`;
-  });
+  if (frOn() && isT(only, 'angel-of-death') && S.cfg.p[only].ct1)
+    h += `<p class="sm">Chapter Tactics: <b>${esc(ctAct(only).join(', '))}</b>${ib('cts|' + only, 'Explain Chapter Tactics')}</p>`;
   return h;
 }
 /* dice section */

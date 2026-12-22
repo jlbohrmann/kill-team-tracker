@@ -80,7 +80,7 @@ function npoBoxN() {
       return `<div class="r p"><input data-nf="npn" data-j="${j}" value="${esc(n.name)}" placeholder="${esc(d[1])}" aria-label="Name"><span class="sm mut" style="align-self:center">${esc(d[1])} · ${fpt(d[6])} P</span>${d[8] ? `<label class="ckl sm" style="align-self:center;margin:0"><input type="checkbox" data-nf="npb" data-j="${j}" ${n.b ? 'checked' : ''}> ${esc(behOf(d[8][0]).n)} ${esc(d[8][1])}</label>` : `<span class="sm" style="align-self:center">${esc(behOf(d[7]).n)}</span>`}<button data-a="n:npdel" data-j="${j}" aria-label="Remove">✕</button></div>`;
     })
     .join('')}</div>
- <div class="acts">${L.map(([k, d]) => `<span class="pw"><button data-a="n:npadd" data-k="${k}">+ ${esc(d[1])}<i>${fpt(d[6])} P</i></button>${ib('nd|' + k, d[1] + ' reveal')}</span>`).join('')}</div>
+ <div class="acts">${L.map(([k, d]) => `<span class="pw"><button data-a="n:npadd" data-k="${k}">+ ${esc(d[1])}<i>${fpt(d[6])} P</i></button>${ib('nd|' + k, d[1] + ' reveal')}${minusBtn(C.nnpo.filter(n => n.k === k).length, `data-a="n:npadd" data-k="${k}"`, d[1])}</span>`).join('')}</div>
  <p class="hint">Unspent points go into the reinforcement pool. For a harder or easier game, start with one point more or less and add one point more or less for each reinforcement.</p></div>`;
   return h;
 }

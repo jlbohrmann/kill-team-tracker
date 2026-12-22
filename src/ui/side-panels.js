@@ -65,6 +65,7 @@ document.addEventListener('change', e => {
   if (!t || !t.dataset || !t.dataset.mks) return;
   const G = g();
   if (!G) return;
+  push();
   G.mks = G.mks || {};
   const i = +t.dataset.i;
   const m = (G.mks[i] = G.mks[i] || {});
@@ -142,10 +143,10 @@ function renderPloy() {
           .map(k => {
             const td = tdOf(s);
             const fe = k.startsWith('f:') && td ? td.eq.find(x => x[0] === k.slice(2)) : null;
-            const e = EQUIP.find(x => x[0] == k) || [k, k.slice(2), G.eq[s][k] ? 1 : 0, fe ? fe[1] : ''];
+            const e = EQUIP.find(x => x[0] == k) || [k, k.slice(2), eqUses(k, p.equip || {}), fe ? fe[1] : ''];
             const n = G.eq[s][k];
             const ik = k.startsWith('f:') ? 'fe|' + S.cfg.p[s].team + '|' + k.slice(2) : 'eq|' + k;
-            return `<span class="pw">${e[2] ? `<button data-a="eq" data-s="${s}" data-k="${k}" ${n <= 0 ? 'disabled' : ''} title="${esc(e[3])}">${esc(e[1])}<i>${n}× left</i></button>` : `<button disabled title="${esc(e[3])}">${esc(e[1])}<i>${k.startsWith('f:') ? 'selected' : 'placed'}</i></button>`}${ib(ik, e[1] + ' reveal')}</span>`;
+            return `<span class="pw">${e[2] ? `<button data-a="eq" data-s="${s}" data-k="${k}" ${n <= 0 ? 'disabled' : ''} title="${esc(e[3])}">${esc(e[1])}<i>${n}× left</i></button>` : `<button disabled title="${esc(e[3])}">${esc(e[1])}<i>${k.startsWith('f:') ? 'selected' : 'placed'}</i></button>`}${ib(ik, e[1] + ' reveal')}</span>${e[2] && n < eqUses(k, p.equip || {}) ? `<button data-a="uneq" data-s="${s}" data-k="${k}">${esc(e[1])}<i>take back 1</i></button>` : ''}${k === 'mines' ? `<span class="row sm">Mine damage ${rollBtn('D3+3', 'Mines')}</span>` : ''}`;
           })
           .join('')}</div>`
       : '<p class="hint">No universal equipment selected.</p>';

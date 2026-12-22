@@ -198,24 +198,7 @@ function freeP(s, x) {
   const G = g();
   return abHL(s, x) || !!(G && x && x.t === 'S' && G.tp === 1 && G.step === 'gambit' && G.freeP && G.freeP[s]);
 }
-function ployBtns(s, type) {
-  const G = g();
-  if (s == 1 && pve()) return '';
-  const p = S.cfg.p[s];
-  const list = p.ploys.filter(x => x.t === type);
-  const cr = type === 'F' ? [{ id: 'cr', n: 'Command Re-roll', c: 1, t: 'F' }] : [];
-  const all = cr.concat(list);
-  if (!all.length)
-    return `<p class="hint">${esc(pname(s))}: no ${type === 'S' ? 'Strategy' : 'Firefight'} ploys entered (add them in the setup).</p>`;
-  return `<div style="margin:6px 0"><b style="color:${col(s)}">${esc(pname(s))}</b> <span class="sm mut">${G.cp[s]}CP</span><div class="acts" style="margin-top:4px">${all
-    .map(x => {
-      const used = G.used[s][x.id] && x.id !== 'cr';
-      const lk = type === 'S' && G.tp === 1 && (plx(s, x.n) || {}).no1;
-      return `<span class="pw"><button data-a="ploy" data-s="${s}" data-id="${esc(x.id)}" title="${esc(lk ? 'Cannot be used in TP 1' : x.id === 'cr' ? 'Re-roll one attack or defence dice' : plk(s, x))}" class="${used ? 'done' : ''}" ${used || lk || G.cp[s] < (freeP(s, x) ? 0 : +x.c) ? 'disabled' : ''}>${esc(x.n)}<i>${freeP(s, x) ? '0CP' : +x.c + 'CP'}${x.id === 'cr' && G.used[s].cr ? ' ·' + G.used[s].cr + '×' : ''}</i></button>${ib(x.id === 'cr' ? 'cr' : 'p|' + s + '|' + x.n, x.n + ' reveal')}</span>`;
-    })
-    .join('')}</div></div>`;
-}
-
+const caPloy = (s, x) => (PLOYT[S.cfg.p[s].team] || {})[x.n] === 'ca';
 function fireHtml() {
   const G = g();
   const m = fireMode();
@@ -229,14 +212,11 @@ function fireHtml() {
     );
   if (m === 'pick') {
     const npo = t == 1 && pve();
-    h += `<p><b style="color:${col(t)}">${esc(pname(t))}</b> is up: activate a ready operative.</p>`;
+    h += `<p><b style="color:${col(t)}">${esc(pname(t))}</b> ${pname(t) === 'NPOs' ? 'are' : 'is'} up: activate a ready operative.</p>`;
     if (npo)
       h += `<div class="box"><h3>Which NPO?</h3><ol class="flow"><li>One that can fight or shoot according to its behaviour and is the most threatening</li><li>One that is not in cover from a player operative</li><li>One that is closer to a player operative</li></ol><p class="hint">If in doubt: whatever is worst for the players, otherwise random.</p></div>`;
-    h += `<div class="olist">${ready(t)
-      .map(
-        o =>
-          `<button style="--c:${col(t)}" data-a="act" data-s="${t}" data-id="${o.id}"><span>${esc(o.name)}</span><span class="sm mut">${o.w}/${o.mw} W · APL ${o.apl}${o.beh ? ' · ' + behOf(o.beh).n : ''}</span></button>`,
-      )
+    h += `<div class="fcg">${ready(t)
+      .map(o => ffCard(t, o, actBtn(t, o, 'act', 'Activate')))
       .join('')}</div>`;
     h += `<p class="hint">Still ready: ${esc(pname(0))} ${ready(0).length}, ${esc(pname(1))} ${ready(1).length}.</p>`;
     return h + hpQuick();
@@ -248,9 +228,10 @@ function fireHtml() {
         '<p class="hint">NPOs counteract according to their behaviour: an expended NPO with an Engage order performs the first suitable 1AP action. If none is possible, it passes.</p>';
     h += `<p><b style="color:${col(t)}">${esc(pname(t))}</b> has no ready operatives left, but the opponent does. <b>Counteract:</b> an expended operative with an Engage order can perform a 1AP action for free (not Guard, max. 2" of movement, once per TP per operative).</p>`;
     h += ok.length
-      ? `<div class="olist">${ok.map(o => `<button style="--c:${col(t)}" data-a="ca" data-s="${t}" data-id="${o.id}"><span>${esc(o.name)}</span><span class="sm mut">Counteract</span></button>`).join('')}</div>`
+      ? `<div class="fcg">${ok.map(o => ffCard(t, o, actBtn(t, o, 'ca', 'Counteract'), o.order === 'C' && gorethirst(t) ? 'Gorethirst: changes to Engage; only Charge, Shoot or Fight.' : '')).join('')}</div>`
       : `<p class="hint">No operative can counteract.</p>`;
     if (astartes(t)) h += `<p class="hint"><b>Astartes:</b> your operatives can counteract regardless of their order.</p>`;
+    if (!gbNpo(t) && S.cfg.p[t].ploys.some(x => caPloy(t, x))) h += `<div class="box"><h3>Firefight Ploys</h3>${ployBtns(t, 'F', x => caPloy(t, x))}</div>`;
     return h + `<div class="row" style="margin-top:8px"><button data-a="passca">Pass</button></div>` + hpQuick();
   }
   // active
@@ -258,47 +239,37 @@ function fireHtml() {
     o = G.ops[a.s].find(x => x.id == a.id),
     npo = !!o.beh,
     ap = actAP(),
-    apl = a.ca ? 1 : npo ? o.apl : frApl(a, o);
+    apl = a.ca ? caAP(a) : npo ? o.apl : frApl(a, o);
   const inj = o.w < o.mw / 2;
-  h += `<div class="box" style="border-color:${col(a.s)}"><div class="row" style="justify-content:space-between"><h3 style="color:${col(a.s)}">${esc(o.name)}${a.ca ? ' · Counteract' : ''}</h3><span class="chip">${o.w}/${o.mw} W${inj ? ' · injured' : ''}</span></div>`;
+  h += `<div class="box" style="border-color:${col(a.s)}"><div class="row" style="justify-content:space-between"><h3 style="color:${col(a.s)}">${a.ca ? 'Counteraction' : 'Activation'}</h3>${cancelBtn(a)}</div>${ffCard(a.s, o, '')}`;
   if (inj) h += `<p class="hint"><span class="wtag">Injured</span> −2" Move, weapons' Hit stat worsened by 1.</p>`;
   if (!a.ca && frOn() && o.tok && o.tok.poison)
     h += `<p class="hint"><span class="wtag">Poison</span> 1 damage on activation was deducted automatically.</p>`;
   if (!a.ca && frOn() && o.tok && o.tok.blaze)
-    h += `<div class="row" style="margin:6px 0"><span class="wtag">Blaze</span>${a.blz ? `<span class="sm">D3 = ${a.blz} damage deducted</span>` : `<span class="sm">D3 damage on activation</span><button data-a="blaze" style="min-height:34px;padding:2px 10px">Roll D3</button>`}</div>`;
+    h += `<div class="row" style="margin:6px 0"><span class="wtag">Blaze</span>${a.blz ? `<span class="sm">D3 = ${a.blz} damage deducted</span>` : `<span class="sm">D3 damage on activation</span>`}</div>${a.blz ? '' : d3Html('Blaze damage', 'blaze')}`;
   if (!npo) h += frBlazeHtml(a, o);
-  if (!a.ca)
-    h += `<p class="sm" style="margin:8px 0 4px">1. Select order (applies until the next activation)</p><div class="seg"><button data-a="order" data-v="E" class="${o.order === 'E' ? 'on' : ''}">Engage</button><button data-a="order" data-v="C" class="${o.order === 'C' ? 'on' : ''}">Conceal</button></div><p class="hint">${o.order === 'E' ? 'Engage: all actions allowed, can counteract.' : 'Conceal: no Shoot, no Charge, no counteract. Not a valid target while in cover.'}</p>`;
+  if (!a.ca) h += orderHtml(a, o);
   if (npo && !a.ca) {
     const B = behOf(o.beh);
     h += `<p class="sm"><b>${B.n}:</b> ${esc(B.ord)}</p><p class="sm" style="margin:4px 0">Perform the first action that is possible:</p><ol class="flow">${B.acts.map(x => `<li>${esc(x)}</li>`).join('')}</ol><p class="hint">${esc(B.tgt)} If it can't do anything, it is expended.</p>`;
   }
   h += `<p class="sm" style="margin:10px 0 0">${a.ca ? 'Free action (1AP)' : '2. Actions (APL ' + apl + ')'}</p><div class="apbar">${Array.from({ length: apl }, (_, i) => `<span class="${i < ap ? 'u' : ''}"></span>`).join('')}</div>`;
-  h += `<div class="acts">${actList()
-    .map(([k, n, c0]) => {
-      const c = npo ? c0 : frCost(a, o, k, c0);
-      const done = a.acts.some(x => x[0] === k) && !(!npo && frTwice(a, k));
-      const blocked = (o.order === 'C' && (k === 'sht' || k === 'chg')) || (a.ca && (k === 'guard' || c > 1));
-      const dis = done || blocked || ap + c > apl;
-      return `<button data-a="do" data-k="${k}" data-c="${c}" class="${done ? 'done' : ''}" ${dis ? 'disabled' : ''}>${esc(n)}<i>${c}AP</i></button>`;
-    })
-    .join('')}<button data-a="do" data-k="free" data-c="0">Free action<i>0AP</i></button></div>`;
+  h += actsHtml(
+    a,
+    o,
+    apl,
+    (k, c) => (npo ? c : frCost(a, o, k, c)),
+    k => !npo && !a.ca && frTwice(a, k),
+  );
   h += `<p class="hint">No action twice per activation. Reposition, Charge, Shoot and Pick Up aren't possible within enemy control range (1"). Fall Back only if an enemy operative is there.</p>`;
   if (!npo) h += frActHtml(a, o);
-  if (a.acts.length)
-    h += `<p class="sm">Performed: ${a.acts.map(x => esc(x[2])).join(' → ')} <button data-a="undoact" style="min-height:32px;padding:0 8px;font-size:13px">remove last</button></p>`;
-  h += `<div class="box" style="margin-bottom:0"><h3>Firefight Ploys</h3>${ployBtns(0, 'F') + stratRules(0, 'f', 'F') + (pve() ? '' : ployBtns(1, 'F') + stratRules(1, 'f', 'F'))}<p class="hint">Command Re-roll (1CP): after rolling, re-roll one of your attack or defence dice. The only ploy allowed more than once per TP.</p></div>`;
+  h += doneHtml(a) + d3Act(a) + ffPloys();
   h += `<div class="row" style="margin-top:10px"><button class="pri" data-a="endact">${a.ca ? 'End counteraction' : 'End activation'}</button></div></div>`;
   return h + hpQuick();
 }
-function hpQuick() {
-  const G = g();
-  return `<details class="box" ${G.step === 'fire' ? 'open' : ''}><summary><b>Enter wounds</b></summary><div class="opgrid" style="margin-top:8px">${(G.ops[2] && G.ops[2].length ? [0, 1, 2] : [0, 1]).map(s => `<div>${s === 2 ? `<p class="sm" style="color:var(--tp);font-weight:600">${esc(pname(2))}</p>` : ''}${G.ops[s].map(o => opCard(s, o, true)).join('') || '<p class="hint">none</p>'}</div>`).join('')}</div></details>`;
-}
 function opCard(s, o, mini) {
-  const pct = Math.max(0, (o.w / o.mw) * 100);
   const inj = !o.inc && o.w < o.mw / 2;
-  return `<div class="op ${o.inc ? 'dead' : o.st === 'X' ? 'x' : ''}" style="--c:${col(s)}"><div class="h"><b>${esc(o.name)}</b><span class="sm mut">${o.inc ? 'incapacitated' : o.esc ? 'escaped' : o.res ? 'in reserve' : o.st === 'X' ? 'expended' : 'ready'}${mini && o.tok && o.tok.poison ? ' · Poison' : ''}${mini && o.tok && o.tok.blaze ? ' · Blaze' : ''}</span></div><div class="wb"><i style="width:${pct}%"></i></div>
+  return `<div class="op ${o.inc ? 'dead' : o.st === 'X' ? 'x' : ''}" style="--c:${col(s)}"><div class="h">${o.inc ? '' : ordSym(o.order)}<b>${esc(o.name)}</b><span class="sm mut">${o.inc ? 'incapacitated' : o.esc ? 'escaped' : o.res ? 'in reserve' : o.st === 'X' ? 'expended' : 'ready'}${mini && o.tok && o.tok.poison ? ' · Poison' : ''}${mini && o.tok && o.tok.blaze ? ' · Blaze' : ''}</span></div>${hpBar(o)}
  <div class="ctl"><button data-a="w" data-s="${s}" data-id="${o.id}" data-d="-1" aria-label="1 damage">−1</button>${mini ? '' : `<button data-a="w" data-s="${s}" data-id="${o.id}" data-d="-3" aria-label="3 damage">−3</button>`}<span class="sm" style="min-width:52px;text-align:center"><b>${o.w}</b>/${o.mw} W</span><button data-a="w" data-s="${s}" data-id="${o.id}" data-d="1" aria-label="Regain 1 wound">+1</button>${inj ? '<span class="wtag">injured</span>' : ''}${mini ? '' : `<span class="chip ord${o.order === 'E' ? 'E' : 'C'}">${o.order === 'E' ? 'Engage' : 'Conceal'}</span>${o.ca ? '<span class="chip">Counteract used</span>' : ''}${o.beh ? `<span class="chip">${behOf(o.beh).n}</span>` : ''}<button data-a="ord" data-s="${s}" data-id="${o.id}">Order ↔</button><button data-a="st" data-s="${s}" data-id="${o.id}">${o.st === 'R' ? '→ expended' : '→ ready'}</button><button data-a="kill" data-s="${s}" data-id="${o.id}">${o.inc ? 'Back' : 'Incapacitate'}</button>`}</div>${mini ? '' : opExtra(s, o)}</div>`;
 }
 
