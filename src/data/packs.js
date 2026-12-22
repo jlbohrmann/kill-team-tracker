@@ -279,6 +279,33 @@ const NPOC = {
   hb: ['Heavy, Brawler', 3, 6, '3+', 14, 'B'],
   hm: ['Heavy, Marksman', 3, 6, '3+', 14, 'M'],
 };
+/* their weapons and rules (Core Book, Joint Ops): {wp: as in TD, x: note} */
+const NPOW = {
+  tb: { wp: [['Blades', 'M', 4, 4, 3, 4, 'Ceaseless']] },
+  tm: {
+    wp: [
+      ['Firearm', 'R', 4, 4, 2, 3, ''],
+      ['Special weapon', 'R', 4, 4, 4, 5, 'Piercing 1'],
+      ['Knife', 'M', 3, 4, 2, 3, ''],
+    ],
+    x: 'Only 1 in 3 Troopers (Marksman) can have the Special weapon.',
+  },
+  ub: { wp: [['Blades', 'M', 4, 4, 4, 5, 'Ceaseless']] },
+  wm: {
+    wp: [
+      ['Firearm', 'R', 4, 4, 3, 4, ''],
+      ['Knife', 'M', 3, 4, 2, 3, ''],
+    ],
+  },
+  hb: { wp: [['Blades', 'M', 5, 3, 4, 5, 'Ceaseless']], x: 'Can perform two Fight actions during its activation.' },
+  hm: {
+    wp: [
+      ['Firearm', 'R', 4, 3, 3, 4, ''],
+      ['Knife', 'M', 4, 3, 3, 4, ''],
+    ],
+    x: 'Can perform two Shoot actions during its activation.',
+  },
+};
 const BEH = {
   B: {
     n: 'Brawler',

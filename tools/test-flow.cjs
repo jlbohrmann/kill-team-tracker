@@ -45,6 +45,13 @@ const cfg = (mode, x) => ({
     await p.k('[data-a=start]'); await p.k('[data-a=setupwin][data-s="0"]'); await p.k('[data-a=ss-dz]'); await p.k('[data-a=next]'); await p.k('[data-a=next]'); await p.k('[data-a=next]');
     await p.k('[data-a=rollwin][data-s="0"]'); await p.k('[data-a=next]'); await p.k('[data-a=next]');
   };
+  /* ---------- datacards in the operative selection ---------- */
+  {
+    const q = await open(cfg('pvp')), miss = await q.ev(() => Object.keys(TD).flatMap(k => TD[k].ops.map(o => 'dct|' + k + '|' + o.k)).concat(Object.keys(NPOC).map(k => 'dcn|' + k)).filter(k => { const c = infoContent(k); return !c || !/table class="wt"/.test(c.h) || /undefined/.test(c.h); }));
+    ok(!miss.length, 'datacards missing or incomplete: ' + miss.join());
+    const no = await q.ev(() => { S.stab = 'p0'; render(); return [...document.querySelectorAll('[data-ss=p0] [data-a=radt]')].filter(b => !b.parentNode.querySelector('.ib')).length; });
+    ok(no === 0, 'each operative in the selection has the i'); await q.close();
+  }
   /* ---------- player vs player ---------- */
   let p = await open(cfg('pvp'));
   await p.k('[data-a=start]');
@@ -54,12 +61,13 @@ const cfg = (mode, x) => ({
   let G = await p.g();
   ok(G.ro.d[0] !== G.ro.d[1] && G.setupWin === (G.ro.d[0] > G.ro.d[1] ? 0 : 1), 'setup roll-off sets the winner, no ties');
   ok(G.cards[1 - G.setupWin].rr === false, 'loser gains the Re-roll card');
-  await p.locator('[data-g=ro][data-s="0"]').selectOption('6'); await p.locator('[data-g=ro][data-s="1"]').selectOption('2');
-  ok((await p.g()).setupWin === 0, 'entered dice decide the roll-off');
+  ok(!(await p.has('[data-g=ro]')), 'no fields for single dice in the roll-off');
+  await p.k('[data-a=setupwin][data-s="0"]'); if ((await p.g()).setupWin !== 0) await p.k('[data-a=setupwin][data-s="0"]');
+  G = await p.g(); ok(G.setupWin === 0 && !G.ro, 'the winner can be tapped instead of rolling');
   await p.shot('rolloff', '#step');
   await p.k('[data-a=ss-dz]'); await p.k('[data-a=next]'); await p.k('[data-a=next]'); await p.k('[data-a=next]');
   ok((await p.g()).step === 'init', 'reached the Initiative step');
-  await p.locator('[data-g=ro][data-s="0"]').selectOption('4'); await p.locator('[data-g=ro][data-s="1"]').selectOption('4');
+  await p.ev(() => { g().ro = { d: [4, 4], n: 0 }; roApply(); render(); });
   G = await p.g(); ok(G.rollWin === 1 && G.rollTie, 'tie: the player without the initiative wins');
   await p.k('[data-a=ro-card][data-s="1"][data-k=rr]'); G = await p.g(); ok(G.cards[1].rr === true && G.ro.d[1] >= 1, 'Re-roll card is used');
   await p.shot('initiative', '#step');
@@ -69,9 +77,10 @@ const cfg = (mode, x) => ({
   ok(await p.dis('[data-a=next]'), 'Gambit step cannot be skipped');
   ok(await p.dis('[data-a=gb-pass]'), 'no pass before the Primary Op');
   ok(!(await p.has('#step details.ply')), 'no expandable rule boxes in the Gambit step');
-  await p.k('#step [data-a=peek]'); await p.k('#step [data-a=prim][data-k=c]');
+  ok((await p.locator('#step .prim [data-a=prim]').count()) === 3 && /Primary Op/.test(await p.locator('#step .nx').innerText()), 'the Primary Op can be chosen at once, and Next says what is missing');
+  await p.shot('primary', '#step'); await p.k('#step [data-a=prim][data-k=c]');
   G = await p.g(); ok(G.gb.t === 1 && G.prim[0] === 'c', 'Primary Op counts as a gambit, turn passes');
-  await p.k('#step [data-a=peek][data-s="1"]'); await p.k('#step [data-a=prim][data-s="1"][data-k=k]');
+  await p.k('#step [data-a=prim][data-s="1"][data-k=k]');
   await p.shot('gambit', '#step');
   const cp0 = (await p.g()).cp[0];
   await p.k('#step [data-a=ploy][data-id=a0]'); G = await p.g();

@@ -1,8 +1,20 @@
 /* ui/setup: Setup screen and master render */
 /* ================= SETUP ================= */
+/* Kill team list, built from the registry: teams with stored data as rows under their faction, all others in one drop-down.
+   Once a team is chosen the list folds up to one row. New teams (also from KTX) appear by themselves. */
 function teamSel(i) {
-  const p = S.cfg.p[i];
-  return `<select data-f="team" data-i="${i}" aria-label="Team ${i + 1}"><option value="">Select team…</option>${TEAMS.map(([g, l]) => `<optgroup label="${g}">${l.map(([n, s]) => `<option value="${s}" ${p.team === s ? 'selected' : ''}${TD[s] ? ' style="color:#9cc25b;font-weight:600"' : ''}>${TD[s] ? '★ ' : ''}${esc(n)}${TD[s] ? ' (stats stored)' : ''}</option>`).join('')}</optgroup>`).join('')}<option value="custom" ${p.team === 'custom' ? 'selected' : ''}>Other / custom team</option></select>`;
+  const p = S.cfg.p[i],
+    key = 'tl-' + i,
+    by = has => TEAMS.map(([g, l]) => [g, l.filter(x => !!TD[x[1]] === has)]).filter(x => x[1].length);
+  const row = ([n, k]) =>
+    `<button class="tlr${p.team === k ? ' on' : ''}" data-a="pickteam" data-i="${i}" data-k="${k}" aria-pressed="${p.team === k}"><span class="tln">${esc(n)}</span>${TD[k].size ? `<span class="tlx">${TD[k].size} operatives</span>` : ''}</button>`;
+  const list = `${by(true)
+    .map(([g, l]) => `<h4>${esc(g)}</h4><div class="tlg">${l.map(row).join('')}</div>`)
+    .join('')}<label class="f">Team not in the list (you enter its operatives yourself)<select data-f="team" data-i="${i}"><option value="">Select…</option>${by(false)
+    .map(([g, l]) => `<optgroup label="${esc(g)}">${l.map(([n, k]) => `<option value="${k}" ${p.team === k ? 'selected' : ''}>${esc(n)}</option>`).join('')}</optgroup>`)
+    .join('')}<option value="custom" ${p.team === 'custom' ? 'selected' : ''}>Other / custom team</option></select></label>`;
+  if (!p.team) return `<div class="tl"><div class="tlh">Kill Team</div>${list}</div>`;
+  return `<details class="tl" data-k="${key}" ${OPEN.has(key) ? 'open' : ''}><summary><span class="tlh">Kill Team</span><b>${esc(TEAM[p.team] || 'Other / custom team')}</b><span class="tlx">Change</span></summary>${list}</details>`;
 }
 function tacSel(i) {
   const p = S.cfg.p[i],
@@ -32,8 +44,8 @@ function equipHtml(i) {
 /* mid = html between the team and its operatives (the Nemesis) */
 function playerBox(i, mid) {
   const p = S.cfg.p[i];
-  return `<div class="pbox" style="--c:${col(i)}"><div class="fg"><label class="f">Name<input data-f="name" data-i="${i}" value="${esc(p.name)}"></label><label class="f">Kill Team${teamSel(i)}</label>${p.team === 'custom' ? `<label class="f">Team name<input data-f="custom" data-i="${i}" value="${esc(p.custom)}"></label>` : ''}${pve() ? '' : tacSel(i)}</div>${ctSel(i)}
- ${tdChips(i)}${tdBadge(i)}${p.team && p.team !== 'custom' ? `<p class="sm">${GWPDF[p.team] ? xlnk(GWPDF[p.team], 'Official team rules (PDF)') + ' · ' : ''}${lnk('kill-teams/' + p.team, 'Rules for ' + TEAM[p.team] + ' on Wahapedia')}</p>` : ''}${mid || ''}${rosterHtml(i)}${equipHtml(i)}${tdEquip(i)}</div>`;
+  return `<div class="pbox" style="--c:${col(i)}"><div class="fg"><label class="f">Name<input data-f="name" data-i="${i}" value="${esc(p.name)}"></label>${pve() ? '' : tacSel(i)}</div>${teamSel(i)}${p.team === 'custom' ? `<label class="f">Team name<input data-f="custom" data-i="${i}" value="${esc(p.custom)}"></label>` : ''}${ctSel(i)}
+ ${tdBadge(i)}${p.team && p.team !== 'custom' ? `<p class="sm">${GWPDF[p.team] ? xlnk(GWPDF[p.team], 'Official team rules (PDF)') + ' · ' : ''}${lnk('kill-teams/' + p.team, 'Rules for ' + TEAM[p.team] + ' on Wahapedia')}</p>` : ''}${mid || ''}${rosterHtml(i)}${equipHtml(i)}${tdEquip(i)}</div>`;
 }
 /* takes back one of the n selected operatives of a kind */
 const minusBtn = (n, d, nm) => (n ? `<button class="mns" ${d} data-d="1" aria-label="Remove one ${esc(nm)}">− ${n}</button>` : '');
@@ -48,8 +60,8 @@ function npoBox() {
     .join('')}</select></label></div>
  <p class="sm">${esc(MISSIONS[C.mission][2])}</p><h3>NPOs <span class="sm" style="color:${tot > cap ? 'var(--red)' : 'var(--mut)'}">${tot}/${cap} wounds</span></h3>
  <div class="ros">${C.npo.map((n, j) => `<div class="r p"><input data-f="nn" data-j="${j}" value="${esc(n.name)}" placeholder="${esc(NPOC[n.card][0])}" aria-label="Name"><span class="sm mut" style="align-self:center">${esc(NPOC[n.card][0])}</span><span class="sm" style="align-self:center">${NPOC[n.card][4]} W</span><button data-a="ndel" data-j="${j}" aria-label="Remove">✕</button></div>`).join('')}</div>
- <div class="acts">${Object.entries(NPOC)
-   .map(([k, c]) => `<span class="pm"><button data-a="nadd" data-k="${k}">+ ${esc(c[0])}<i>${c[4]}W</i></button>${minusBtn(C.npo.filter(n => n.card === k).length, `data-a="nadd" data-k="${k}"`, c[0])}</span>`)
+ <div class="acts opl">${Object.entries(NPOC)
+   .map(([k, c]) => `<span class="pm"><button data-a="nadd" data-k="${k}">+ ${esc(c[0])}<i>${c[4]}W</i></button>${minusBtn(C.npo.filter(n => n.card === k).length, `data-a="nadd" data-k="${k}"`, c[0])}${ib('dcn|' + k, 'Datacard of ' + c[0])}</span>`)
    .join('')}</div>
  <p class="hint">The total wounds of all NPOs cannot exceed the mission's cap. Brawlers rush into melee, Marksmen shoot from cover.</p></div>`;
 }

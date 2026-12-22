@@ -107,9 +107,46 @@ document.addEventListener(
   true,
 );
 /* ===== In-game reference: faction rules pop-up, datacards with abilities, ploys used this Turning Point ===== */
+/* the datacard itself: stats, weapons, options, abilities (t = operative of the stored team data) */
+function dcBody(t) {
+  const ab = t.ab || [];
+  return `<p class="sm">APL ${t.apl} · ${SSL.mv} ${t.mv}" · ${SSL.sv} ${t.sv}+ · ${t.w} W</p>${t.wp && t.wp.length ? wpTable(t) : ''}${t.opt ? `<p class="hint">${esc(t.opt)}</p>` : ''}<h3 style="font-size:20px;margin-top:10px">${SSL.abil}</h3>${ab.length ? `<ul class="rl">${ab.map(x => `<li><b>${esc(x[0])}:</b> ${esc(x[1])}</li>`).join('')}</ul>` : `<p class="sm mut">${SSL.noAb}</p>`}`;
+}
+/* datacards in the selection, before there is a game: dct|team|operative, dcn|NPO card (Core Book), dcm|side (Nemesis) */
+function dcInfo(a) {
+  if (a[0] === 'dct') {
+    const t = TD[a[1]] && TD[a[1]].ops.find(x => x.k === a[2]);
+    return t ? { t: t.n, s: esc(TEAM[a[1]]) + ' · ' + SSL.dc, h: dcBody(t) + srcLinks(a[1]) } : null;
+  }
+  if (a[0] === 'dcn') {
+    const c = NPOC[a[1]],
+      B = c && BEH[c[5]];
+    if (!c) return null;
+    return {
+      t: c[0],
+      s: 'NPO · ' + SSL.dc,
+      h: `<p class="sm">APL ${c[1]} · ${SSL.mv} ${c[2]}" · ${SSL.sv} ${c[3]} · ${c[4]} W</p>${wpTable(NPOW[a[1]])}${NPOW[a[1]].x ? `<p>${esc(NPOW[a[1]].x)}</p>` : ''}<h3 style="font-size:20px;margin-top:10px">Behaviour: ${esc(B.n)}</h3><p><b>Order:</b> ${esc(B.ord)}</p><p>It performs the first action that is possible:</p><ol>${B.acts.map(x => `<li>${esc(x)}</li>`).join('')}</ol><p>${esc(B.tgt)}</p><p class="hint isrc">${lnk(PACKS.joint.url, 'Full text on Wahapedia')}</p>`,
+    };
+  }
+  const c = nemGet(+a[1]);
+  if (!c) return null;
+  const Z = NSZ[c.sz],
+    P = nemProf(c),
+    al = NALG[c.alg],
+    tr = c.tr.map(x => NTRI[x]).filter(Boolean);
+  return {
+    t: c.name || 'Nemesis',
+    s: 'NEMESIS · ' + SSL.dc,
+    h: `<p class="sm">Control ${Z.ctl} · ${SSL.mv} ${Z.mv}" · ${SSL.sv} ${Z.sv}+ · ${Z.w} W</p>${P.wp.length ? wpTable({ wp: P.wp }) : '<p class="sm mut">No weapons selected yet.</p>'}<h3 style="font-size:20px;margin-top:10px">Traits</h3><ul class="rl">${[[al[1], al[2]]]
+      .concat(tr.map(x => [x[1], x[2]]))
+      .map(x => `<li><b>${esc(x[0])}:</b> ${esc(x[1])}</li>`)
+      .join('')}</ul>${tr.length ? '' : '<p class="sm mut">No Nemesis trait selected yet.</p>'}`,
+  };
+}
 function ssInfo(k) {
   const a = String(k).split('|');
   const ty = a[0];
+  if (/^dc[tnm]$/.test(ty)) return dcInfo(a);
   if (ty === 'xdc' || ty === 'xab') {
     const G = g();
     if (!G) return null;
@@ -126,9 +163,8 @@ function ssInfo(k) {
         h: `<p>${esc(ab[1])}</p><p><button type="button" data-a="info" data-k="xdc|${s}|${esc(o.id)}">📇 ${SSL.dcFull}</button></p>`,
       };
     }
-    const ab = (t && t.ab) || [];
     const h = t
-      ? `<p class="sm">APL ${t.apl} · ${SSL.mv} ${t.mv}" · ${SSL.sv} ${t.sv}+ · ${t.w} W</p>${t.wp && t.wp.length ? wpTable(t) : ''}${t.opt ? `<p class="hint">${esc(t.opt)}</p>` : ''}<h3 style="font-size:20px;margin-top:10px">${SSL.abil}</h3>${ab.length ? `<ul class="rl">${ab.map(x => `<li><b>${esc(x[0])}:</b> ${esc(x[1])}</li>`).join('')}</ul>` : `<p class="sm mut">${SSL.noAb}</p>`}<p class="hint">${abOn() ? SSL.abOnT : SSL.abOffT}</p>`
+      ? `${dcBody(t)}<p class="hint">${abOn() ? SSL.abOnT : SSL.abOffT}</p>`
       : `<p class="sm">APL ${o.apl} · ${o.mw} W</p><p class="hint">${SSL.noTpl}</p>`;
     return { t: o.name, s: esc(tname(s)) + ' · ' + SSL.dc + ' · ' + o.w + '/' + o.mw + ' W', h };
   }

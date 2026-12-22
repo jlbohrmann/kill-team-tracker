@@ -10,6 +10,7 @@ Never read or edit `index.html`, `source/`, `download/`, `versions/` (generated,
    Their surface (rivets, pipes, stones; drawing only, no effect on lines of sight): `src/shared/volkus-detail.js`. Touch handling: `src/shared/fingers.js`.
    Example game steps: `src/example/1x-*.js`. App-only parts (⋯ menu, backup, offline): `src/app/`.
 3. `python3 tools/build.py && node tools/test.cjs && node tools/test-flow.cjs` (about 40 s: random clicks in all modes, all example steps, movement rules; then the scripted game flow: undo, gambits, action limits, re-rolls, D3).
+   After changing steps or what they require: `node tools/test-stuck.cjs` plays every mode, pack and mission to the end with random taps and fails when a step cannot be left (about 1 min; `--only pvp|pve|njo|nvs`).
    Map view (zoom, move, turn, recenter; `src/shared/map-view.js`): `node tools/test-map.cjs`.
    Tappable keywords: fixed terms in `src/rules/keywords.js`, names from the data (ploys, abilities, equipment, ops ...) in
    `src/rules/glossary.js` (automatic for new teams); `node tools/test-keywords.cjs` checks that each one opens a text.

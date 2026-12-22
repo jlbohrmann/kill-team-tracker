@@ -48,10 +48,16 @@ function gbBack(s) {
   g().gb = { t: s, p: 0, end: false, w: null };
 }
 const primMissing = s => g().tp === 1 && !!PK().prim && !gbNpo(s) && !g().prim[s];
+/* the choice itself, open in the box of the player whose turn it is; it is hidden as soon as it is made */
+const primAsk = s =>
+  `<div class="box prim"><h3>Choose your Primary Op${ib('g|prim', 'Explain Primary Op')}</h3><p class="sm">Required once in the first Turning Point, before you can pass. Choose in secret: ${esc(pname(1 - s))} should not look at the screen now.</p><div class="primb">${PRIMS.map(
+    ([k, l]) => `<button data-a="prim" data-s="${s}" data-k="${k}">${l}</button>`,
+  ).join('')}</div><p class="hint">Your choice is hidden right away and it is ${esc(pname(1 - s))}'s turn.</p></div>`;
 /* reason why the step can't be left yet */
 function gbWhy() {
   const b = gbG();
   if (b.w) return 'First make the selection for ' + b.w.n + '.';
+  if (!b.end && primMissing(b.t)) return pname(b.t) + ' must still choose a Primary Op: tap Crit Op, Tac Op or Kill Op above.';
   return b.end ? '' : 'Alternate using gambits until both players pass in succession.';
 }
 /* reason why a ploy can't be used right now, '' = possible */
@@ -162,7 +168,7 @@ function gambitHtml(npoHtml) {
     h += `<div class="box gbx" style="border-color:${col(t)}"><h3 style="color:${col(t)}">${esc(pname(t))}: use one gambit or pass</h3>${b.p ? `<p class="sm">${esc(pname(1 - t))} has passed. If ${esc(pname(t))} passes too, the step ends.</p>` : ''}`;
     if (b.w) h += `<p class="sm">Make the selection for <b>${esc(b.w.n)}</b> below, then it is ${esc(pname(1 - t))}'s turn.</p>`;
     else
-      h += `${pm ? `<p class="sm"><b>Primary Op</b>${ib('g|prim', 'Explain Primary Op')}: required gambit in the first TP, selected in secret.</p>${primPick(t)}` : ''}${ployBtns(t, 'S')}${frGambit(t)}<div class="row" style="margin-top:8px"><button class="pri" data-a="gb-pass" ${pm ? 'disabled' : ''}>Pass</button><button data-a="gb-other" title="A gambit the tracker doesn't list, for example from a Tac Op, equipment or a team rule">Other gambit used</button></div>${pm ? '<p class="hint">Pass is possible once the Primary Op is selected.</p>' : ''}`;
+      h += `${pm ? primAsk(t) : ''}${ployBtns(t, 'S')}${frGambit(t)}<div class="row" style="margin-top:8px"><button class="pri" data-a="gb-pass" ${pm ? 'disabled' : ''}>Pass</button><button data-a="gb-other" title="A gambit the tracker doesn't list, for example from a Tac Op, equipment or a team rule">Other gambit used</button></div>${pm ? `<p class="hint">${esc(pname(t))} can pass after choosing a Primary Op at the top of this box.</p>` : ''}`;
     h += '</div>';
   }
   h += [0, 1].map(s => ployChoices(s, 'S') + frDw(s)).join('');

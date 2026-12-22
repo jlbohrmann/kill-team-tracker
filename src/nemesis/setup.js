@@ -44,7 +44,7 @@ function nemBox(s, npo) {
  <h3 style="font-size:18px">Nemesis traits <span class="sm" style="color:${c.tr.length > m ? 'var(--red)' : 'var(--mut)'}">(${c.tr.length}/${m})</span></h3>
  <div class="eq">${NTR.map(t => `<label title="${esc(t[2])}"><input type="checkbox" data-nf="tr" data-s="${s}" data-k="${t[0]}" ${c.tr.includes(t[0]) ? 'checked' : ''}><span class="eqn">${esc(t[1])}</span>${ib('nr|' + t[0], t[1] + ' reveal')}</label>`).join('')}</div>
  <p class="hint">One trait is mandatory; each unused weapon selection grants another.</p>
- ${P.wp.length ? `<details class="box"><summary><b>Datacard</b></summary>${wpTable({ wp: P.wp })}<p class="hint">Traits that permanently change weapons (Fury, Waaagh!, Twinned, Paired) are included.</p></details>` : ''}${err ? `<p class="hint" style="color:var(--red)">${esc(err)}</p>` : ''}`;
+ ${P.wp.length ? `<details class="box"><summary><b>Datacard</b>${ib('dcm|' + s, 'Full datacard of the Nemesis')}</summary>${wpTable({ wp: P.wp })}<p class="hint">Traits that permanently change weapons (Fury, Waaagh!, Twinned, Paired) are included.</p></details>` : ''}${err ? `<p class="hint" style="color:var(--red)">${esc(err)}</p>` : ''}`;
 }
 function nemCount(s) {
   const C = nC(),

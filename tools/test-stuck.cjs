@@ -1,0 +1,81 @@
+#!/usr/bin/env node
+/* Can every game be played to its end with the controls shown on the page? Plays each mode, mission pack and mission with random taps
+   on what the current step (or the setup it sends you to) shows, starting without Crit Op, Tac Op, or confirmed selections.
+   Fails when a step cannot be left.   node tools/test-stuck.cjs [--file F] [--seeds N] (default 1) [--only pvp|pve|njo|nvs] [--list] [--max N] (taps allowed in one step, default 600) */
+const { chromium } = require('playwright');
+const path = require('path'), fs = require('fs'), os = require('os');
+const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i < 0 ? d : process.argv[i + 1]; };
+const FILE = path.resolve(arg('file', path.join(__dirname, '..', 'source', 'artifact.html'))), SEEDS = +arg('seeds', 1), MAX = +arg('max', 600);
+const HOOK = 'function save() {', page0 = fs.readFileSync(FILE, 'utf8');
+if (page0.split(HOOK).length !== 2) throw Error('hook place not found');
+const TMP = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'ktstuck-')), 'page.html');
+fs.writeFileSync(TMP, page0.replace(HOOK, () => 'window.__ev = s => eval(s);\n' + HOOK));
+const op = (id, name, tpl) => ({ id, name, tpl, w: 8, apl: 2 });
+const cfg = (mode, x) => ({
+  mode, pack: 'ao26', kz: 'volkus', layout: '', crit: '', mission: 'breach', fr: true, abl: true, secret: false, ok: [false, false], nst: [1, 1], nv: 'strat', nm: 'jo1', amb1: 12, nnpo: [{ k: 'guardian' }, { k: 'guardian' }],
+  nem: [0, 1].map(() => (mode === 'nvs' ? { on: true, pre: '', name: '', nick: '', alg: 'IMPERIUM', sz: 'M', beh: 'nG', wp: ['autocannon'], mod: {}, tr: ['armoured'] } : null)),
+  npo: [{ id: 'n1', card: 'tb', name: 'Brawler' }, { id: 'n2', card: 'tm', name: 'Marksman' }],
+  p: [['Anna', 'angel-of-death', 'cap'], ['Ben', 'plague-marines', 'champ']].map(([name, team, t], i) => ({ name, team, custom: '', tacArch: '', tac: '', tacCustom: '', ct1: 'Hardy', ct2: 'Aggressive', equip: {}, ploys: [], roster: [op(i + 'a', 'Leader', t)] })), ...x,
+});
+(async () => {
+  const br = await chromium.launch(), p0 = await br.newPage();
+  await p0.goto('file://' + TMP);
+  const L = await p0.evaluate(() => window.__ev('({ packs: PACKLIST, mis: Object.keys(MISSIONS), nm: Object.keys(NMIS), nmk: NMIS })'));
+  const jobs = [], only = arg('only', '');
+  for (let s = 1; s <= SEEDS; s++) {
+    L.packs.forEach(pack => [true, false].forEach(secret => jobs.push([`pvp ${pack}${secret ? ' secret' : ''}`, s, cfg('pvp', { pack, secret })])));
+    L.mis.forEach(mission => jobs.push(['pve ' + mission, s, cfg('pve', { mission })]));
+    L.nm.forEach(nm => jobs.push(['njo ' + nm, s, cfg('njo', { nm })], ['nvs ' + nm, s, cfg('nvs', { nm })]));
+  }
+  if (only) jobs.splice(0, jobs.length, ...jobs.filter(j => j[0].startsWith(only)));
+  await p0.close();
+  const res = [];
+  const run = async ([name, seed, c]) => {
+    const p = await br.newPage({ viewport: { width: 1000, height: 800 } }), errs = [];
+    await p.route(/^https?:/, r => r.abort());
+    p.on('pageerror', e => errs.push(e.message));
+    await p.addInitScript(([s, seed]) => {
+      let x = seed * 7919; Math.random = () => { x = (x * 16807) % 2147483647; return x / 2147483647; };
+      crypto.getRandomValues = a => { for (let i = 0; i < a.length; i++) a[i] = Math.floor(Math.random() * 4294967296); return a; };
+      window.confirm = () => true; window.open = () => null;
+      localStorage.setItem('kt-tracker-v1', JSON.stringify(s));
+    }, [{ v: 1, view: 'setup', tab: 'rules', cfg: c, g: null, hist: [], tut: { on: false, i: 0, ex: false } }, seed]);
+    await p.goto('file://' + TMP);
+    const r = await p.evaluate(async MAX => {
+      const ev = window.__ev, seen = new Set(), R = () => Math.random();
+      const sb = document.querySelector('[data-a=start]');
+      if (!sb || sb.disabled) return { skip: ev('setupProblem()') };
+      sb.click();
+      let last = '', n = 0, all = 0, max = 0, wh = '';
+      for (;;) {
+        const G = ev('S.g'), key = G.tp + ' ' + G.step;
+        /* Joint Ops of the Core Book go on until the players enter the result */
+        if (G.over || G.step === 'end' || G.tp > 4) return { ok: 1, all, max, wh, seen: seen.size };
+        if (key !== last) { last = key; n = 0; seen.add(key); }
+        if (n > max) { max = n; wh = key; }
+        if (++n > MAX) return { stuck: key, why: ev('canAdvance()'), all };
+        if (++all % 40 === 0) { ev('S.hist.length = 0'); await new Promise(r => setTimeout(r)); }
+        /* what the player sees: the step, or the setup section the step sent them to */
+        const inf = document.querySelector('#info'), setup = !document.querySelector('#setup').hidden, root = document.querySelector(setup ? '#setup' : '#step');
+        if (inf && !inf.hidden) { inf.querySelector('.ix').click(); continue; }
+        const l = [...root.querySelectorAll('button,select,input[type=checkbox]')].filter(e => !e.disabled && e.offsetParent && !/^(start|resetall|newgame|tut-open|pickteam|info|tosetup|unact|undoact|rdel|radd|pveend)$/.test(e.dataset.a || '') && !e.dataset.ex && !/^(team|mode|pack|kz|layout)$/.test(e.dataset.f || '') && !e.dataset.ssk);
+        const pick = f => { const x = l.filter(f); return x[Math.floor(R() * x.length)]; };
+        const tac = setup && l.find(e => e.dataset.f === 'tac' && !e.value);
+        if (tac) { tac.selectedIndex = 1 + Math.floor(R() * (tac.options.length - 2)); tac.dispatchEvent(new Event('change', { bubbles: true })); continue; }
+        const e = (R() < 0.5 && pick(e => /^(next|back|ss-done|ss-open|endact)$/.test(e.dataset.a || ''))) || pick(() => true);
+        if (!e) return { stuck: key, why: 'no control: ' + ev('canAdvance()'), all };
+        if (e.tagName === 'SELECT') { e.selectedIndex = Math.floor(R() * e.options.length); e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }
+        else e.click();
+      }
+    }, MAX);
+    res.push([name, seed, r, errs]);
+    if (process.argv.includes('--list')) console.log(JSON.stringify([name, seed, r, errs]));
+    await p.close();
+  };
+  await Promise.all([0, 1].map(async () => { while (jobs.length) await run(jobs.shift()); }));
+  await br.close();
+  const bad = res.filter(([, , r, e]) => !r.ok && !r.skip || e.length), good = res.filter(x => x[2].ok), skip = [...new Set(res.filter(x => x[2].skip).map(x => x[0] + ': ' + x[2].skip))];
+  if (skip.length) console.log('Not played (setup does not allow it): ' + skip.join(' | '));
+  if (bad.length || !good.length) { console.log('FAILED ' + bad.map(([n, s, r, e]) => `${n} seed ${s}: ${JSON.stringify(r)} ${e.slice(0, 2).join('; ')}`).join('\n')); process.exit(1); }
+  console.log(`OK: ${good.length} games in ${new Set(good.map(x => x[0])).size} combinations played to the end, longest step ${Math.max(...good.map(x => x[2].max))} random taps`);
+})().catch(e => { console.log('FAILED ' + e.message); process.exit(1); });
