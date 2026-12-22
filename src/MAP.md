@@ -17,7 +17,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | core/state.js | 80 | State S, save/load, undo history, helpers |
 | core/history.js | 140 | Undo (every step of the game) and redo (last 15 steps) |
 | core/engine.js | 319 | Game sequence: steps, activations, scoring helpers |
-| core/rolls.js | 182 | Roll-offs, D3 rolls and quick rolls: roll in the app or enter the result of real dice |
+| core/rolls.js | 175 | Roll-offs (roll in the app or tap the winner), D3 rolls and quick rolls |
 | ui/score.js | 67 | Header and score cards |
 | ui/steps.js | 628 | What each step of the game shows (strategy, firefight, scoring steps) |
 | ui/gambit.js | 204 | Gambit step: whose turn it is, use a gambit or pass, until both pass in succession |
@@ -43,11 +43,11 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | tutorial/chapters.js | 861 | Tutorial chapters (TUT) including co-op and Nemesis |
 | tutorial/pack-chapters.js | 321 | Tutorial chapters that depend on the mission pack, sequence chart |
 | ui/side-panels.js | 187 | Operatives, scoring, ploys and rules tabs; objective marker states |
-| ui/setup.js | 205 | Setup screen and master render |
-| core/events.js | 653 | Click and input handling |
+| ui/setup.js | 217 | Setup screen and master render |
+| core/events.js | 644 | Click and input handling |
 | dice/roller.js | 938 | Dice roller: attack, defence, damage |
 | dice/reroll.js | 167 | Re-rolls only through a rule that allows them: finds the available rules and the pop-up to choose one |
-| dice/team-helpers.js | 249 | Team data in setup and dice roller |
+| dice/team-helpers.js | 244 | Team data in setup and dice roller |
 | map/layouts.js | 233 | Layout registry: official maps, custom layouts, saving |
 | map/killzone3d.js | 1894 | 3D and top-down map: drawing, input, measuring, layout editor |
 | ui/setup-split.js | 300 | Setup tabs General / Player 1 / Player 2, secret selection |

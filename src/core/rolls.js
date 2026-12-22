@@ -1,4 +1,4 @@
-/* core/rolls: Roll-offs, D3 rolls and quick rolls: roll in the app or enter the result of real dice */
+/* core/rolls: Roll-offs (roll in the app or tap the winner), D3 rolls and quick rolls */
 /* ---------- roll-off between the two sides: G.ro = {d: [value, value], n: number of ties rolled again} ---------- */
 const roCards = s => {
   const G = g();
@@ -15,16 +15,9 @@ function rollOffHtml() {
   const G = g(),
     d = (G.ro && G.ro.d) || [null, null],
     done = d[0] != null && d[1] != null;
-  const sel = s =>
-    `<label class="rod" style="--c:${col(s)}"><span>${esc(pname(s))}</span><select data-g="ro" data-s="${s}" aria-label="Roll of ${esc(pname(s))}"><option value="">–</option>${[
-      ...new Set([1, 2, 3, 4, 5, 6].concat(d[s] != null ? [d[s]] : [])),
-    ]
-      .sort((a, b) => a - b)
-      .map(v => `<option value="${v}" ${d[s] === v ? 'selected' : ''}>${v}</option>`)
-      .join('')}</select></label>`;
-  let h = `<div class="ro"><button class="pri" data-a="ro-roll">🎲 Roll off</button>${sel(0)}${sel(1)}</div>`;
-  if (done && d[0] === d[1]) h += `<p class="sm"><b>Tie.</b> ${roTie() == null ? 'Roll again.' : esc(pname(roTie())) + ' wins the tie.'}</p>`;
-  else if (done) h += `<p class="sm"><b style="color:${col(d[0] > d[1] ? 0 : 1)}">${esc(pname(d[0] > d[1] ? 0 : 1))}</b> wins the roll-off.${G.ro.n ? ' Ties rolled again: ' + G.ro.n + '.' : ''}</p>`;
+  let h = `<div class="ro"><button class="pri" data-a="ro-roll">🎲 Roll off</button></div>`;
+  if (done && d[0] === d[1]) h += `<p class="sm"><b>Tie, ${d[0]} to ${d[1]}.</b> ${roTie() == null ? 'Roll again.' : esc(pname(roTie())) + ' wins the tie.'}</p>`;
+  else if (done) h += `<p class="sm"><b style="color:${col(d[0] > d[1] ? 0 : 1)}">${esc(pname(d[0] > d[1] ? 0 : 1))}</b> wins the roll-off, ${Math.max(...d)} to ${Math.min(...d)}.${G.ro.n ? ' Ties rolled again: ' + G.ro.n + '.' : ''}</p>`;
   if (done && PK().cards && G.step === 'init') {
     const lose = d[0] === d[1] ? 1 - roTie() : d[0] < d[1] ? 0 : 1;
     const cards = [lose, 1 - lose].filter(s => roCards(s).length);
@@ -44,7 +37,7 @@ function rollOffHtml() {
         )
         .join('')}`;
   }
-  return h + '<p class="hint">With real dice: enter both results, or tap the winner below.</p>';
+  return h + `<p class="hint">With real dice: tap the winner below.${PK().cards && G.step === 'init' && !done ? ' Mark initiative cards you used in the score area at the top.' : ''}</p>`;
 }
 function setSetupWin(w) {
   const G = g();

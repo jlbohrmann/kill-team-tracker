@@ -54,12 +54,13 @@ const cfg = (mode, x) => ({
   let G = await p.g();
   ok(G.ro.d[0] !== G.ro.d[1] && G.setupWin === (G.ro.d[0] > G.ro.d[1] ? 0 : 1), 'setup roll-off sets the winner, no ties');
   ok(G.cards[1 - G.setupWin].rr === false, 'loser gains the Re-roll card');
-  await p.locator('[data-g=ro][data-s="0"]').selectOption('6'); await p.locator('[data-g=ro][data-s="1"]').selectOption('2');
-  ok((await p.g()).setupWin === 0, 'entered dice decide the roll-off');
+  ok(!(await p.has('[data-g=ro]')), 'no fields for single dice in the roll-off');
+  await p.k('[data-a=setupwin][data-s="0"]'); if ((await p.g()).setupWin !== 0) await p.k('[data-a=setupwin][data-s="0"]');
+  G = await p.g(); ok(G.setupWin === 0 && !G.ro, 'the winner can be tapped instead of rolling');
   await p.shot('rolloff', '#step');
   await p.k('[data-a=ss-dz]'); await p.k('[data-a=next]'); await p.k('[data-a=next]'); await p.k('[data-a=next]');
   ok((await p.g()).step === 'init', 'reached the Initiative step');
-  await p.locator('[data-g=ro][data-s="0"]').selectOption('4'); await p.locator('[data-g=ro][data-s="1"]').selectOption('4');
+  await p.ev(() => { g().ro = { d: [4, 4], n: 0 }; roApply(); render(); });
   G = await p.g(); ok(G.rollWin === 1 && G.rollTie, 'tie: the player without the initiative wins');
   await p.k('[data-a=ro-card][data-s="1"][data-k=rr]'); G = await p.g(); ok(G.cards[1].rr === true && G.ro.d[1] >= 1, 'Re-roll card is used');
   await p.shot('initiative', '#step');

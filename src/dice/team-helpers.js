@@ -46,6 +46,7 @@ function ployEdit(i) {
 function setTeam(i, v) {
   const p = S.cfg.p[i];
   p.team = v;
+  OPEN.delete('tl-' + i);
   const td = TD[v];
   if (LIB[v] && ((LIB[v].roster || []).length || (LIB[v].ploys || []).length)) {
     p.roster = JSON.parse(JSON.stringify(LIB[v].roster || []));
@@ -73,12 +74,12 @@ function tdRoster(i) {
     full = nFull(i),
     nm = nem() && nemOn(i);
   return `<div class="tdbox"><p class="sm"><b>Selection:</b> ${esc(td.sel)}</p><p class="sm">Selected: <b style="color:${n === (cap || td.size) ? 'var(--ok)' : 'var(--ink)'}">${n}/${cap || td.size}</b>${nm ? ` alongside a ${NSZN[nemGet(i).sz]} Nemesis. The other selection rules still apply, but you choose who is left out (even the leader).` : ''}${lead > 1 ? ' · <span style="color:#ffb4ad">more than one leader</span>' : ''}${lead === 0 && n && !nm ? ' · <span style="color:#ffb4ad">no leader</span>' : ''}</p>
- <div class="acts">${td.ops
+ <div class="acts opl">${td.ops
    .map(o => {
      const c = p.roster.filter(r => r.tpl === o.k).length;
      const max = o.multi ? (o.multi > 1 ? o.multi : 99) : o.slots || 1;
      const one = max === 1 && c;
-     return `<span class="pm"><button data-a="radt" data-i="${i}" data-k="${o.k}" ${one ? 'data-d="1"' : ''} class="${o.lead ? 'lead' : ''}${c ? ' sel' : ''}" ${(c >= max || full) && !one ? 'disabled' : ''} title="APL ${o.apl} · Move ${o.mv}&quot; · Save ${o.sv}+ · ${o.w} W">${esc(o.n)}${o.lead ? ' ★' : ''}<i>${o.w}W${one ? ' ✓' : ''}</i></button>${one ? '' : minusBtn(c, `data-a="radt" data-i="${i}" data-k="${o.k}"`, o.n)}</span>`;
+     return `<span class="pm"><button data-a="radt" data-i="${i}" data-k="${o.k}" ${one ? 'data-d="1"' : ''} class="${o.lead ? 'lead' : ''}${c ? ' sel' : ''}" ${(c >= max || full) && !one ? 'disabled' : ''} title="APL ${o.apl} · Move ${o.mv}&quot; · Save ${o.sv}+ · ${o.w} W">${esc(o.n)}${o.lead ? '\u00a0★' : ''}<i>${o.w}W${one ? ' ✓' : ''}</i></button>${one ? '' : minusBtn(c, `data-a="radt" data-i="${i}" data-k="${o.k}"`, o.n)}</span>`;
    })
    .join('')}</div>
  <p class="hint">★ = leader. Tapping adds the operative with its stats, tapping a selected one again (or −) removes it. You select weapon options later in the dice helper.</p></div>`;
@@ -88,12 +89,6 @@ function tdBadge(i) {
     td = TD[p.team];
   if (!td) return '';
   return `<p class="tdbadge">✓ Stats stored · checked against the official team rules (${esc(td.upd)}) · archetypes: ${esc(td.arch.join(', '))}</p>`;
-}
-function tdChips(i) {
-  const p = S.cfg.p[i];
-  return `<div class="row tdrow"><span class="sm mut">Teams with stored stats:</span>${Object.keys(TD)
-    .map(k => `<button class="tdchip ${p.team === k ? 'on' : ''}" data-a="pickteam" data-i="${i}" data-k="${k}">${esc(TEAM[k])}</button>`)
-    .join('')}</div>`;
 }
 function tdEquip(i) {
   const p = S.cfg.p[i],

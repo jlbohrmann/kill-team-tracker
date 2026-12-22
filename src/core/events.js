@@ -567,15 +567,6 @@ document.addEventListener('change', e => {
     onFrField(t);
     return;
   }
-  if (t.dataset.g === 'ro' && g()) {
-    const G = g();
-    push();
-    G.ro = { d: (G.ro && G.ro.d) || [null, null], n: 0 };
-    G.ro.d[+t.dataset.s] = t.value === '' ? null : +t.value;
-    roApply();
-    render();
-    return;
-  }
   if (t.dataset.g === 'xeq' && t.value) {
     const G = g();
     if (!G) return;
