@@ -37,7 +37,7 @@ function lib() {
   const rgb = c => { const m = c.match(/[\d.]+/g).map(Number); if (/^color\(srgb/.test(c)) return [m[0] * 255, m[1] * 255, m[2] * 255, m[3] ?? 1]; return [m[0], m[1], m[2], m[3] ?? 1]; };
   const lum = c => { const f = c.slice(0, 3).map(v => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2]; };
   const over = (a, b) => [0, 1, 2].map(i => a[i] * a[3] + b[i] * (1 - a[3])).concat(1);
-  window.__check = (root, full) => {
+  window.__check = root => {
     const out = [], add = (k, e, t) => { const r = R(e); if (!out.some(o => o.k === k && o.e === e)) out.push({ k, w: where(e), t: String(t || e.textContent || e.value || '').replace(/\s+/g, ' ').trim().slice(0, 90), e, b: [r.left + scrollX, r.top + scrollY, r.width, r.height] }); };
     const vis = e => { const r = R(e); return r.width > 0 && r.height > 0 && e.checkVisibility({ visibilityProperty: true }); }; /* also false inside closed <details> */
     if (document.documentElement.scrollWidth > innerWidth + 1) { const e = [...root.querySelectorAll('*')].filter(vis).sort((a, b) => R(b).right - R(a).right)[0]; add('page scrolls sideways', e || root); }
@@ -112,9 +112,10 @@ function lib() {
       for (const [k, l] of Object.entries(tx)) if (l.length > 1 && !l[0].contains(l[1])) add('~same text twice on one screen', l[1], l.length + '× ' + k);
     }
     for (const e of all) if (e.matches('.box,.pbox,table,ul,ol') && !e.textContent.trim() && !e.querySelector('canvas,input,select')) add('empty box', e, e.outerHTML.slice(0, 80));
-    const o = document.querySelector('.uichk-first'); if (o) o.classList.remove('uichk-first');
-    const mt = root.querySelector('#step,#setup,#tut'), main = [...document.querySelectorAll('#step,#setup,#tut')].find(vis);
-    return { f: out.map(({ e, ...o }) => o), m: main && root === document.body ? { h: +(R(main).height / innerHeight).toFixed(1), c: [...main.querySelectorAll('button,select,input')].filter(vis).length, w: main.innerText.split(/\s+/).length } : null };
+    /* size of the step (or setup, tutorial) and of the open tab: height in screens, controls, words */
+    const m = {};
+    if (root === document.body) for (const [k, s] of [['', '#step,#setup,#tut'], ['tab ', '#side']]) { const e = [...document.querySelectorAll(s)].find(vis); if (e) m[k] = { h: +(R(e).height / innerHeight).toFixed(1), c: [...e.querySelectorAll('button,select,input')].filter(vis).length, w: e.innerText.split(/\s+/).length }; }
+    return { f: out.map(({ e, ...o }) => o), m };
   };
 }
 
@@ -178,7 +179,7 @@ const nap = p => p.evaluate(() => window.__ev('kwRun()'));
   const seen = new Set();
   const take = async (p, size, screen, r) => {
     n++;
-    if (r.m) metr.push({ size, screen, ...r.m });
+    for (const k in r.m) if (!k || / tab |dice/.test(screen)) metr.push({ size, screen, part: k ? 'tab' : 'step', ...r.m[k] });
     for (const f of r.f) {
       const key = f.k + '|' + f.w; f.size = size; f.screen = screen; found.push(f);
       if (SHOTS && !f.k.startsWith('~') && !seen.has(key) && seen.size < 80) { seen.add(key); await shot(p, path.join(SHOTS, fn(String(seen.size).padStart(2, '0') + ' ' + f.k + ' ' + size + ' ' + screen) + '.png'), f.b); }
@@ -216,7 +217,7 @@ const nap = p => p.evaluate(() => window.__ev('kwRun()'));
   const line = f => `- ${f.k.replace('~', '')}: ${f.w}  "${f.t}"  [${f.n}× on ${[...f.sizes].join(', ')}; e.g. ${f.screen}]`;
   if (arg('json')) fs.writeFileSync(arg('json'), JSON.stringify({ screens: n, faults: bad.map(f => ({ ...f, sizes: [...f.sizes] })), hints: hint.map(f => ({ ...f, sizes: [...f.sizes] })), metrics: metr, miss }, null, 1));
   const e = [...new Set(errs)];
-  if (has('hints')) { console.log(`Hints (${hint.length}):\n` + hint.map(line).join('\n')); const ph = metr.filter(m => m.size === 'phone').sort((a, b) => b.h - a.h).slice(0, 12); console.log('Longest screens on a phone (screen heights, controls, words):\n' + ph.map(m => `- ${m.screen}: ${m.h}, ${m.c}, ${m.w}`).join('\n')); }
+  if (has('hints')) { console.log(`Hints (${hint.length}):\n` + hint.map(line).join('\n')); const ph = metr.filter(m => m.size === 'phone').sort((a, b) => b.h - a.h).slice(0, 12); console.log('Longest screens on a phone (screen heights, controls, words):\n' + ph.map(m => `- ${m.screen} (${m.part}): ${m.h}, ${m.c}, ${m.w}`).join('\n')); }
   if (bad.length || e.length || miss.length || !n) { console.log(`FAILED ${bad.length} faults on ${n} screens\n` + bad.map(line).concat(e.map(x => '- page error: ' + x), miss.slice(0, 20).map(x => '- screen not reached: ' + x)).join('\n')); process.exit(1); }
   console.log(`OK: ${n} screens in ${USE.length} sizes (${USE.join(', ')}) without layout faults, ${hint.length} hints (--hints)`);
 })().catch(e => { console.log('FAILED ' + e.message); process.exit(1); });

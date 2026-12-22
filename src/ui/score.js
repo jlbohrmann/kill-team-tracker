@@ -51,7 +51,7 @@ function renderScore() {
     return `<div class="pl" style="--c:${col(s)}"><div class="nm">${esc(pname(s))}</div>
   <div class="big vpb">${total(s)}<small>VP</small></div>
   ${npo ? `<div class="big cpv">${alive(1).length}<small>NPOs</small></div>` : `<div class="big cpv">${G.cp[s]}<small>CP</small></div>`}
-  <div class="tm">${esc(tname(s))} ${G.init === s ? '<span class="ini">· Initiative</span>' : ''}</div>
+  <div class="tm">${esc(tname(s))} ${G.init === s ? '<span class="ini">Initiative</span>' : ''}</div>
   ${npo ? '' : `<div class="cpb"><button data-a="cp" data-s="${s}" data-d="-1" aria-label="CP minus">−</button><button data-a="cp" data-s="${s}" data-d="1" aria-label="CP plus">+</button><span class="sm mut">CP</span></div>`}
   ${cardBtns}</div>`;
   };
