@@ -468,6 +468,7 @@ window.KTEX = {
   open,
   close,
   _KX: KX,
+  doorPx: () => dhit.filter((q, i) => i === dhit.findIndex(z => z[2] === q[2])),
   _go: go,
   _state: () => ST[cur],
   at: (x, y, z) => proj([x, y, z || 0]),
