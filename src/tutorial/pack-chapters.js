@@ -149,7 +149,7 @@ function renderTut() {
  <div class="row tt-nav"><button data-a="tut-go" data-v="${i - 1}" ${i ? '' : 'disabled'}>← Back</button>${i < L.length - 1 ? `<button class="pri" data-a="tut-go" data-v="${i + 1}">Next →</button>` : `<button class="pri" data-a="tut-setup">Go to setup</button>`}<span class="sp"></span>
  <label class="f" style="min-width:220px">Chapter<select data-tut="ch">${secs.map(sx => `<optgroup label="${esc(sx)}">${L.map((x, j) => (x.s === sx ? `<option value="${j}" ${j === i ? 'selected' : ''}>${j + 1}. ${esc(tH(x))}</option>` : '')).join('')}</optgroup>`).join('')}</select></label></div>
  <p class="hint">Rules in our own words, based on Kill Team 2024 with the updates up to December 2026. The official Games Workshop rules are binding: ${xlnk(GWDL, 'Downloads on Warhammer Community')}. Quick full text: ${lnk('the-rules/core-rules', 'Core Rules on Wahapedia')}${md === 'pve' ? ' · ' + lnk('the-rules/the-missions', 'Joint Ops in the Core Book') : ''}${md === 'njo' || md === 'nvs' ? ' · ' + nLink('', 'Nemesis Operatives on Wahapedia') + ' · ' + xlnk(NAMBPDF, 'Ambull pack (PDF)') + ' · ' + xlnk(NARCPDF, 'Archivist pack (PDF)') : ''}. In case of differences, the official version applies.</p>
- <div class="row"><button data-a="tut-close">Close tutorial</button>${ML(S.cfg.mode) === 'nvs' ? '' : `<button data-ex="open" data-scn="${ML(S.cfg.mode)}" class="pri">▶ Play example game</button>`}</div>`;
+ <div class="row"><button data-a="tut-close">Close tutorial</button>${ML(S.cfg.mode) === 'nvs' ? '' : `<button data-ex="open" data-scn="${exScn(S.cfg.mode, S.cfg.pack)}" class="pri">▶ Play example game</button>`}</div>`;
 }
 function tutBox(step) {
   const T = tutS();

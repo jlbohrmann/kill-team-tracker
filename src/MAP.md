@@ -12,7 +12,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | shared/fingers.js | 37 | keeps the list of fingers on a map correct, so that zoom and move never get stuck; used by the killzone tab and the example game. |
 | core/registries.js | 90 | Lists of game modes and mission packs, kill team list, Wahapedia links |
 | data/teams.js | 765 | Stored team data TD (operatives, weapons, ploys, equipment) and the weapon rule parser |
-| data/packs.js | 383 | Approved Ops packs (Crit/Tac/Kill Ops), Core Book missions, NPO cards, universal equipment, basic actions |
+| data/packs.js | 389 | Approved Ops packs (Crit/Tac/Kill Ops), Core Book missions, NPO cards, universal equipment, basic actions |
 | data/terrain-traits.js | 24 | KZ registry (filled by src/killzones/*) and terrain traits |
 | core/state.js | 80 | State S, save/load, undo history, helpers |
 | core/history.js | 141 | Undo (every step of the game) and redo (last 15 steps) |
@@ -56,7 +56,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | core/boot.js | 36 | Start-up |
 | killzones/volkus.js | 57 | name, rules and actions, then every official map (one line per map). |
 | example/01-reference.js | 145 | Helpers, Chapter Tactics, tappable ploys and equipment of the example game |
-| example/02-map.js | 381 | Killzone data, terrain geometry, camera, drawing helpers |
+| example/02-map.js | 383 | Killzone data, terrain geometry, camera, drawing helpers |
 | example/03-draw.js | 437 | Drawing of the example map, operatives, markers |
 | example/04-ui.js | 494 | Example game window: CSS, buttons, score cards |
 | example/05-data.js | 255 | Datacards, faction rules, equipment, terrain and marker texts |
@@ -69,4 +69,5 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | example/30-coop.js | 726 | Example 2, Core Book Joint Ops (co-op/solo against NPOs): mission Breach, Angels of Death vs NPOs |
 | example/40-nemesis.js | 921 | Example 3, Nemesis Dossier Joint Ops: mission 01 Erosion of Power on Volkus, |
 | example/50-ao24.js | 917 | Example 4, Approved Ops 2024: Goremongers vs Angels of Death, Crit Op Loot, Volkus map 1 of 2024 |
+| example/60-ao26.js | 577 | Example 5, Approved Ops 2026: Sanctifiers vs Plague Marines, Crit Op Sacred Ground, Volkus map 1 of 2026 |
 | example/20-compile.js | 96 | Builds the states from the steps; pop-ups |
