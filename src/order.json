@@ -27,6 +27,7 @@
     "rules/equipment-info",
     "rules/effects",
     "rules/keywords",
+    "rules/glossary",
     "nemesis/data",
     "core/extensions",
     "nemesis/operatives",

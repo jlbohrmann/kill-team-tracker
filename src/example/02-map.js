@@ -168,10 +168,16 @@ function proj(p) {
     const [x, y] = MV.to(OMc, p[0], p[1]);
     return [x, y, 1000 - (p[2] || 0)];
   }
-  const d = sub(p, C0.e);
-  const z = dot(d, C0.f);
-  const F = FOC();
-  return [W / 2 + (dot(d, C0.r) * F) / z, H / 2 - (dot(d, C0.u) * F) / z, z];
+  const E = C0.e,
+    A = C0.f,
+    R = C0.r,
+    U = C0.u,
+    x = p[0] - E[0],
+    y = p[1] - E[1],
+    h = p[2] - E[2],
+    z = x * A[0] + y * A[1] + h * A[2],
+    F = FOC() / z;
+  return [W / 2 + (x * R[0] + y * R[1] + h * R[2]) * F, H / 2 - (x * U[0] + y * U[1] + h * U[2]) * F, z];
 }
 function shade(m, n, hi) {
   const c = MAT[m] || MAT.stone;
@@ -217,7 +223,7 @@ function boxFaces(b, pick, hi) {
       vpFaces(b, C0.e, (f, d) => {
         const P = f.p.map(proj);
         if (P.some(p => p[2] <= 0.1)) return;
-        faces.push({ P, H: f.h && f.h.length ? f.h.map(h => h.map(proj)) : null, d, col: shade(f.m, f.s || f.n, hi), D: f.D, pick, ns: f.top || f.q, ob: CUROB });
+        faces.push({ P, H: f.h && f.h.length ? f.h.map(h => h.map(proj)) : null, d, col: shade(f.m, f.s || f.n, hi), D: f.D, q: f.q, pick, ns: f.top || f.q, ob: CUROB });
       });
     return;
   }

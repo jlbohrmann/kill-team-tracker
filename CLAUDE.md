@@ -7,9 +7,12 @@ Never read or edit `index.html`, `source/`, `download/`, `versions/` (generated,
 1. Find the place: `src/MAP.md` (one line per file), then `grep -rn "name" src`. Read only that part of the file.
 2. Edit the file in `src/`. Texts are English only. Maps: `src/killzones/volkus.js`, one line per map (where each piece stands);
    the shapes of the terrain pieces A-N: `src/shared/volkus-pieces.js` (one definition for all maps).
+   Their surface (rivets, pipes, stones; drawing only, no effect on lines of sight): `src/shared/volkus-detail.js`. Touch handling: `src/shared/fingers.js`.
    Example game steps: `src/example/1x-*.js`. App-only parts (⋯ menu, backup, offline): `src/app/`.
 3. `python3 tools/build.py && node tools/test.cjs && node tools/test-flow.cjs` (about 40 s: random clicks in all modes, all example steps, movement rules; then the scripted game flow: undo, gambits, action limits, re-rolls, D3).
    Map view (zoom, move, turn, recenter; `src/shared/map-view.js`): `node tools/test-map.cjs`.
+   Tappable keywords: fixed terms in `src/rules/keywords.js`, names from the data (ploys, abilities, equipment, ops ...) in
+   `src/rules/glossary.js` (automatic for new teams); `node tools/test-keywords.cjs` checks that each one opens a text.
    For a pure clean-up, `node tools/test.cjs --compare versions/vN/artifact.html` proves nothing changed.
    Lines of sight on a Volkus map: `node tools/los.cjs ao25-volkus-1 2,11.5 20.6,14.8` (x,y[,height] of both models); after changing a terrain piece: `node tools/los.cjs --check`.
 4. Collect several changes, then release once.

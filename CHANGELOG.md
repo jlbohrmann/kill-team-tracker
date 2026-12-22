@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v25 (2026-12-22)
+- Artifact version: `1797966584-421d`
+- Artifact SHA-256: `f0f9445f8ed83c1d…`
+- Every rule keyword is tappable: ploys, faction rules, abilities, equipment, ops, missions, Nemesis traits, NPO behaviours and core terms, also inside the explanations and in the example missions; info buttons on actions and dice conditions
+
 ## v24 (2026-12-22)
 - Artifact version: `1797964845-52e1`
 - Artifact SHA-256: `ee541770e11ae71f…`

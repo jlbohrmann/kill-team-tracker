@@ -1,0 +1,199 @@
+/* rules/glossary: Names of ploys, faction rules, abilities, equipment, ops, missions and traits as tappable keywords; which rule a name means in its context */
+/* The names come from the data (TD, EQUIP, PACKS, NMIS, NTR ...), so new teams and missions are tappable without extra work.
+   GLN: name -> list of { k: key of the info pop-up, team } ; a single word is only tappable where its rule can be meant (see glPick). */
+let GLN = null,
+  GLRE = null;
+const glBare = n => String(n).replace(/ \(\d?AP\)$/, '').replace(/ \(2x\)$/, '').replace(/^(Utility|Explosive): /, '');
+/* parts of the Sanguavitae rule and the doctrines are used by their own name */
+const GLSANG = ['Rejuvenate', 'Mania', 'Fury', 'Rake', 'Surge', 'Rage'];
+function glBuild() {
+  GLN = {};
+  const put = (n, k, x) => {
+    n = glBare(n);
+    if (KWEX.test(n)) return; /* has its own entry in KW */
+    (GLN[n] = GLN[n] || []).push(Object.assign({ k }, x));
+  };
+  Object.entries(TD).forEach(([team, t]) => {
+    t.ploys.forEach(p => put(p[0], 'tp|' + team + '|' + p[0], { team }));
+    t.fac.forEach((f, i) => put(f[0], f[0] === 'Chapter Tactics' ? 'cts' : 'tf|' + team + '|' + i, { team }));
+    t.eq.forEach(e => put(e[0], 'fe|' + team + '|' + e[0], { team }));
+    const seen = {};
+    t.ops.forEach((o, i) =>
+      o.ab.forEach((a, j) => {
+        if (seen[a[0]] === a[1]) return;
+        seen[a[0]] = a[1];
+        put(a[0], 'ta|' + team + '|' + i + '|' + j, { team });
+      }),
+    );
+  });
+  if (TD['angel-of-death']) {
+    put('Chapter Tactic', 'cts', { team: 'angel-of-death' });
+    Object.keys(CDX).forEach(n => put(n, 'cdx|' + n, { team: 'angel-of-death' }));
+  }
+  if (TD.goremonger) GLSANG.forEach(n => put(n, 'kw|sang', { team: 'goremonger' }));
+  EQUIP.forEach(e => {
+    const n = glBare(e[1]);
+    put(n, 'eq|' + e[0], { any: 1 });
+    put(/s$/.test(n) ? n.slice(0, -1) : n + 's', 'eq|' + e[0], { any: 1 });
+  });
+  put('Ammo Resupply', 'eq|ammo', { any: 1 });
+  put('Utility Grenades', 'eq|smoke', { any: 1 });
+  put('Explosive Grenades', 'eq|frag', { any: 1 });
+  Object.entries(PACKS).forEach(([pk, P]) => {
+    const ops = P.crit.map(c => c[0]).concat(Object.values(P.tac || {}).flatMap(l => l.map(c => c[0])));
+    ops.forEach(n => {
+      put(n, 'o|' + pk + '|' + n, { pack: pk, op: n });
+      const X = OPX[pk] && OPX[pk][n];
+      ((X && X.act) || []).forEach(a => a[0] !== n && put(a[0], 'o|' + pk + '|' + n, { pack: pk, op: n }));
+    });
+  });
+  Object.keys(MISSIONS).forEach(k => {
+    put('Mission ' + MISSIONS[k][0], 'ms|' + k, { any: 1 });
+    put(MISSIONS[k][0], 'ms|' + k, { ms: k });
+  });
+  Object.values(KZ).forEach(z => (z.rules || []).forEach((r, i) => /^[A-Z]\w+ Stronghold$/.test(r[0]) && put(r[0], 'kz|' + z.n + '|' + i, { any: 1 })));
+  NTR.forEach(t => put(t[1], 'nr|' + t[0], { nem: 1 }));
+  Object.entries(NALG).forEach(([k, a]) => put(a[1], 'nr|' + k, { nem: 1 }));
+  Object.entries(BEHN).forEach(([k, b]) => k !== 'ARC' && put(b.n, 'nr|beh-' + k, { beh: 1, nem: 1 }));
+  Object.entries(BEH).forEach(([k, b]) => put(b.n, 'nr|beh-' + k, { beh: 1, pve: 1 }));
+  /* abilities of NPOs: only distinctive names; "Small" or "Shield" always stand right before their own text */
+  Object.entries(Object.assign({}, NPOD, NFIX)).forEach(([k, d]) =>
+    (Array.isArray(d) ? d[11] : d.ab).forEach((a, i) => (/ /.test(a[0]) || a[0] === 'Unrelenting') && !/^(Heavy|Magna)/.test(a[0]) && put(a[0], 'na|' + k + '|' + i, { nem: 1 })),
+  );
+  Object.entries(NMIS).forEach(([k, M]) => {
+    if (!KZ[M.kz || 'volkus']) return;
+    put(M.n, 'nm|' + k, { nem: 1, nm: k });
+    (M.act || []).forEach(a => put(a[0], 'nm|' + k, { nm: k, own: 1 }));
+    (M.rules || []).forEach(r => {
+      if (/^(NPOs|NPO activation|Objective Markers|Terrain Features|Threat Principle|Player order|Escape)$/.test(r[0])) return;
+      r[0].split('/').forEach(n => put(n, 'nm|' + k, { nm: k, own: 1 }));
+      if (r[0] === 'Reserve') ['in reserve', 'outflanking', 'Outflanking'].forEach(n => put(n, 'nm|' + k, { nm: k, own: 1 }));
+    });
+  });
+  const esR = n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
+    L = Object.keys(GLN).sort((a, b) => b.length - a.length),
+    alt = f => L.filter(f).map(esR).join('|'),
+    end = '(?![A-Za-zÄÖÜäöüß])';
+  /* names of several words first, then the fixed keywords, then single words. Group 1 = name, last group = single word */
+  GLRE = new RegExp('\\b(' + alt(n => / /.test(n)) + ')' + end + '|' + KW.map(e => '\\b(' + e[1] + ')' + end).join('|') + '|\\b(' + alt(n => !/ /.test(n)) + ')' + end, 'g');
+}
+/* what is on the screen: teams in the game, Nemesis or co-op, pack, mission. The example game passes its own */
+function glCtx(root, x) {
+  if (x) return x;
+  const G = g(),
+    C = S.cfg,
+    c = {
+      teams: C.p.map(p => p.team).filter(Boolean),
+      nem: nem(),
+      pve: cpve(),
+      pack: C.pack,
+      nm: nem() ? (G && G.nm) || nmId() : '',
+      ms: cpve() ? C.mission : '',
+      /* single-word ops: only the Crit Op and revealed Tac Ops, so a hidden Tac Op is never given away */
+      ops: [C.crit].concat([0, 1].map(s => (G && (G.tacRev[s] || G.over) ? tacName(s) : ''))).filter(Boolean),
+    };
+  if (root.id === 'info-b' || root.id === 'info-s') {
+    const r = String(INFO_CUR).split('|');
+    c.self = INFO_CUR;
+    c.title = ($('info-t') || {}).textContent;
+    if (/^(tp|tf|ta|fe)$/.test(r[0])) c.teams = [r[1]];
+    else if (/^(p|xfr|xab|xdc|fx)$/.test(r[0]) && C.p[+r[1]]) c.teams = [C.p[+r[1]].team];
+    else if (/^(ctx|cts|cdx|ch)$/.test(r[0])) c.teams = ['angel-of-death'];
+    else if (r[0] === 'kw') c.teams = [{ sang: 'goremonger', gore: 'goremonger', bleed: 'goremonger', pois: 'plague-marines', tox: 'plague-marines', serm: 'sanctifiers', orat: 'sanctifiers', blaze: 'sanctifiers', dous: 'sanctifiers' }[r[1]]].concat(c.teams).filter(Boolean);
+    else if (r[0] === 'o') {
+      c.pack = r[1];
+      c.ops = [r[2]];
+    } else if (/^(nm|nd|nr|na)$/.test(r[0])) {
+      c.nem = !/^beh-[BM]$/.test(r[1]);
+      if (r[0] === 'nd' || r[0] === 'na') c.teams = [];
+      if (r[0] === 'nm') c.nm = r[1];
+    }
+  }
+  return c;
+}
+/* the team a piece of text belongs to: marked with data-kwt, or the only side with buttons in the same card */
+function glTeam(el, root) {
+  const m = el.closest('[data-kwt]');
+  if (m) return m.dataset.kwt;
+  for (let e = el; e && e !== root; e = e.parentElement) {
+    const s = new Set([...e.querySelectorAll('[data-s]')].map(b => b.dataset.s).filter(v => /^[01]$/.test(v)));
+    if (s.size === 1) return (S.cfg.p[+[...s][0]] || {}).team;
+    if (s.size > 1) return '';
+  }
+  return '';
+}
+/* key of the info pop-up for a name at this place, or '' if the word is not meant as a rule here */
+function glPick(n, c, el, root, before, after) {
+  const l = GLN[n],
+    one = !/ /.test(n);
+  if (!l) return '';
+  let f = l;
+  if (one) {
+    f = l.filter(x => x.any || (x.team ? c.teams.includes(x.team) : x.op ? x.pack === c.pack && c.ops.includes(x.op) : x.own ? x.nm === c.nm : x.ms ? x.ms === c.ms : (x.nem && c.nem) || (x.pve && c.pve)));
+    /* part of a longer name: Intercessor Grenadier, Sanctifier Cherub, Assault Intercessor */
+    if (f.some(x => x.team) && (/(Intercessor|Sanctifier|Marine|Cult) $/.test(before) || (/^cdx/.test(f[0].k) && /^( [A-Z]|-)/.test(after)))) return '';
+    if (n === 'Flail' && /^ of/.test(after)) return '';
+    if (/^(Defence|Offence)$/.test(n) && /^( (dice|\d)|\/)/.test(after)) return '';
+    if (n === 'Guardian' && !/[Bb]ehaviour/.test((el.parentElement || el).textContent)) return '';
+  } else {
+    const own = l.filter(x => (x.pack && x.pack === c.pack) || (x.nm && x.nm === c.nm));
+    if (own.length) f = own;
+    else if (l.every(x => x.own)) return '';
+  }
+  if (f.length > 1 && f.some(x => x.team)) {
+    const t = glTeam(el, root),
+      y = f.find(x => x.team && x.team === t) || c.teams.map(q => f.find(x => x.team === q)).find(Boolean);
+    if (y) return y.k;
+  }
+  return f.length ? f[0].k : '';
+}
+/* pop-ups of the names: tp ploy, tf faction rule, ta ability, cdx doctrine, na NPO ability, kz killzone rule, ms Joint Ops mission, wrs all weapon rules */
+function glInfo(r) {
+  const ty = r[0],
+    td = TD[r[1]],
+    team = esc(TEAM[r[1]] || r[1] || '');
+  if (ty === 'tp') return td && td.ploys.some(p => p[0] === r[2]) ? ployInfo(-1, r[2], r[1]) : null;
+  if (ty === 'tf') {
+    const f = td && td.fac[+r[2]];
+    return f ? { t: f[0], s: 'Faction rule · ' + team, h: `<p>${esc(f[1])}</p>${srcLinks(r[1])}` } : null;
+  }
+  if (ty === 'ta') {
+    const o = td && td.ops[+r[2]],
+      a = o && o.ab[+r[3]];
+    if (!a) return null;
+    const w = td.ops.filter(x => x.ab.some(y => y[0] === a[0] && y[1] === a[1])).map(x => x.n);
+    return { t: a[0], s: 'Operative ability · ' + team, h: `<p class="hint">${esc(w.join(', '))}</p><p>${esc(a[1])}</p>${srcLinks(r[1])}` };
+  }
+  if (ty === 'cdx') return CDX[r[1]] ? { t: r[1], s: 'Combat Doctrine · Angels of Death', h: `<p>${esc(chText('Combat Doctrine', r[1]))}</p>${srcLinks('angel-of-death')}` } : null;
+  if (ty === 'na') {
+    const d = NPOD[r[1]],
+      f = NFIX[r[1]],
+      a = (d ? d[11] : f ? f.ab : [])[+r[2]];
+    return a ? { t: a[0], s: 'NPO ability · ' + esc(d ? d[1] : f.n), h: `<p>${esc(a[1])}</p><p class="hint isrc">${nLink('', 'Full text on Wahapedia')}</p>` } : null;
+  }
+  if (ty === 'kz') {
+    const z = Object.values(KZ).find(x => x.n === r[1]),
+      x = z && z.rules[+r[2]];
+    return x ? { t: x[0], s: 'Killzone rule · ' + esc(z.n), h: `<p>${esc(x[1])}</p><p class="hint isrc">${lnk(z.url, 'Full text on Wahapedia')}</p>` } : null;
+  }
+  if (ty === 'ms') {
+    const m = MISSIONS[r[1]];
+    return m ? { t: m[0], s: 'Joint Ops mission · Core Book', h: `<p>${esc(m[2])}</p><p>NPO wounds: up to ${m[1]} in total.</p><p class="hint isrc">${lnk('the-rules/the-missions', 'Full text on Wahapedia')}</p>` } : null;
+  }
+  if (ty === 'wrs')
+    return {
+      t: 'Weapon rules',
+      s: 'Core Rules',
+      h: `<dl class="idl">${KW.filter(e => /^Weapon rule/.test(e[3] || ''))
+        .map(e => `<dt>${esc(e[2])}</dt><dd>${esc(e[4])}</dd>`)
+        .join('')}</dl><p class="hint isrc">${lnk(APX, 'Full text on Wahapedia')}</p>`,
+    };
+  return null;
+}
+/* info key of an action button */
+function actKey(k) {
+  if (k === 'door') return 'kw|doorf';
+  if (k !== 'mis') return KWI[k] ? 'kw|' + k : '';
+  const G = g();
+  return nem() ? 'nm|' + G.nm : cpve() ? 'ms|' + S.cfg.mission : opInfo(S.cfg.pack, S.cfg.crit) ? opKey(S.cfg.crit) : 'kw|misa';
+}

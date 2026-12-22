@@ -818,7 +818,7 @@ function vpRock(p) {
   const rnd = vpRnd(p.rock * 977 + 5),
     [z0, z1] = p.z,
     N = p.b.length,
-    L = [0, 0.38, 0.75, 1],
+    L = [0, 0.5, 1],
     out = [];
   const nrm = v => {
     const l = Math.hypot(...v) || 1;
@@ -829,10 +829,10 @@ function vpRock(p) {
     p.b.map((b, i) => {
       const t = p.t[i],
         /* the heap bulges in the middle, like the originals */
-        g = r === 0 || r === 3 ? f : f * f * (0.75 + rnd() * 0.35) + (1 - f) * 0.05,
+        g = r !== 1 ? f : f * f * (0.75 + rnd() * 0.35) + (1 - f) * 0.05,
         x = b[0] + (t[0] - b[0]) * g,
         y = b[1] + (t[1] - b[1]) * g;
-      return [x, y, z0 + (z1 - z0) * (r === 0 || r === 3 ? f : f + (rnd() - 0.5) * 0.16)];
+      return [x, y, z0 + (z1 - z0) * (r !== 1 ? f : f + (rnd() - 0.5) * 0.16)];
     }),
   );
   const tri = (a, b, d, m) => {
@@ -850,7 +850,7 @@ function vpRock(p) {
       n = f.n,
       e1 = nrm(Math.abs(n[2]) > 0.95 ? [1, 0, 0] : [-n[1], n[0], 0]),
       e2 = [n[1] * e1[2] - n[2] * e1[1], n[2] * e1[0] - n[0] * e1[2], n[0] * e1[1] - n[1] * e1[0]],
-      k = 4 + ((rnd() * 3) | 0),
+      k = 4 + ((rnd() * 2) | 0),
       a0 = rnd() * 6,
       pt = (a, q, d) => {
         const v = [0, 1, 2].map(j => o[j] + (e1[j] * Math.cos(a) + e2[j] * Math.sin(a)) * q + n[j] * d);
@@ -876,7 +876,7 @@ function vpRock(p) {
     face(T);
     f.K.push(...R);
   };
-  for (let r = 0; r < 3; r++)
+  for (let r = 0; r < 2; r++)
     for (let i = 0; i < N; i++) {
       const j = (i + 1) % N,
         a = rings[r][i],
@@ -897,7 +897,7 @@ function vpRock(p) {
     }, [9])[1];
     stone(f, r, 0.05, m, [1 / 3, 1 / 3]);
   });
-  const Z = rings[3];
+  const Z = rings[2];
   Z.forEach((a, i) => {
     const b = Z[(i + 1) % N],
       f = tri(a, b, [c[0] + (a[0] - c[0]) * 0.15, c[1] + (a[1] - c[1]) * 0.15, z1], p.m);
@@ -905,12 +905,55 @@ function vpRock(p) {
   });
   return out;
 }
+/* draws sorted faces: one(face) for each, facets of rubble with the same colour in one go */
+function vpDraw(cx, faces, one) {
+  for (let i = 0; i < faces.length; i++) {
+    const f = faces[i];
+    if (!f.q) {
+      one(f);
+      continue;
+    }
+    cx.beginPath();
+    let j = i;
+    for (; j < faces.length && faces[j].q && faces[j].col === f.col && faces[j].ob === f.ob; j++) {
+      const P = faces[j].P;
+      cx.moveTo(P[0][0], P[0][1]);
+      for (let k = 1; k < P.length; k++) cx.lineTo(P[k][0], P[k][1]);
+      cx.closePath();
+    }
+    i = j - 1;
+    cx.fillStyle = cx.strokeStyle = f.col;
+    cx.lineWidth = 0.8;
+    cx.fill();
+    cx.stroke();
+  }
+}
+/* on a slow device the view is drawn coarser (no fine lines, half resolution) while it moves and in full as soon as it rests.
+   vpSpeed() gives a function (time, moving) for the drawing loop: true = quality changed, call resize() and draw again */
+const VPLOD = { min: 0 };
+function vpSpeed() {
+  let last = 0,
+    avg = 14,
+    end = 0,
+    slow = false;
+  return (ts, moving) => {
+    if (moving && last && ts - last < 250) avg += (ts - last - avg) * 0.12;
+    last = moving ? ts : 0;
+    if (moving) end = ts + 150;
+    if (avg > 24) slow = true;
+    const m = slow && ts < end ? 0.9 : 0,
+      change = m !== VPLOD.min;
+    VPLOD.min = m;
+    return change;
+  };
+}
 /* draws the paint of one face of colour col; F = size in pixels of one inch at distance 1 */
 function vpPaint(cx, D, proj, F, col) {
   const k = F / proj(D[0].s[0][0])[2],
     lit = col.match(/\d+/g).map(v => Math.min(235, v * 1.2 + 22) | 0);
   D.forEach(d => {
     const w = d.w * k;
+    if (VPLOD.min && (d.t === 'f' ? d.c !== 2 && d.c !== 4 : w < VPLOD.min)) return;
     if (d.t !== 'f' && w < (d.t === 'r' ? 0.45 : 0.22)) return;
     cx.beginPath();
     if (d.t === 'r') {

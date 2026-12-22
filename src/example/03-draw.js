@@ -227,7 +227,7 @@ function draw() {
   CUROB = null;
   faces = dSort(faces, ortho ? [BW / 2, BH / 2, 1e6] : C0.e);
   const FO = FOC();
-  faces.forEach(f => {
+  vpDraw(cx, faces, f => {
     poly(f.P, f.col, f.ns ? f.col : 'rgba(20,18,14,.55)', 1, f.H);
     if (f.D) vpPaint(cx, f.D, proj, FO, f.col);
   });
@@ -368,14 +368,15 @@ function resize() {
   if (!cv) return;
   const r = cv.getBoundingClientRect();
   if (!r.width) return;
-  dpr = Math.min(2, window.devicePixelRatio || 1);
+  dpr = Math.min(2, window.devicePixelRatio || 1) * (VPLOD.min ? 0.5 : 1);
   W = r.width;
   H = r.height;
   cv.width = Math.round(W * dpr);
   cv.height = Math.round(H * dpr);
   dirty = true;
 }
-function loop() {
+const speed = vpSpeed();
+function loop(ts) {
   if (!openF) {
     raf = 0;
     return;
@@ -399,6 +400,7 @@ function loop() {
   }
   if (ortho && MV.step(0.25)) mv = true;
   if (mv) dirty = true;
+  if (speed(ts, dirty && !ortho)) resize();
   if (dirty) {
     dirty = false;
     draw();

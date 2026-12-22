@@ -556,10 +556,16 @@ const K = (() => {
       const [x, y] = MV.to(OMc || OM(), p[0], p[1]);
       return [x, y, 1000 - (p[2] || 0)];
     }
-    const d = sub(p, C0.e);
-    const z = dot(d, C0.f);
-    const F = FOC();
-    return [W / 2 + (dot(d, C0.r) * F) / z, H / 2 - (dot(d, C0.u) * F) / z, z];
+    const E = C0.e,
+      A = C0.f,
+      R = C0.r,
+      U = C0.u,
+      x = p[0] - E[0],
+      y = p[1] - E[1],
+      h = p[2] - E[2],
+      z = x * A[0] + y * A[1] + h * A[2],
+      F = FOC() / z;
+    return [W / 2 + (x * R[0] + y * R[1] + h * R[2]) * F, H / 2 - (x * U[0] + y * U[1] + h * U[2]) * F, z];
   }
   function seg(a, b, c, w, dash) {
     const A = proj(a),
@@ -749,7 +755,7 @@ const K = (() => {
         vpFaces(b, C0.e, (f, d) => {
           const P = f.p.map(proj);
           if (P.some(p => p[2] <= 0.1)) return;
-          faces.push({ P, H: f.h && f.h.length ? f.h.map(h => h.map(proj)) : null, d, col: shade(f.m, f.s || f.n, hi), D: f.D, pid, ns: f.top || f.q });
+          faces.push({ P, H: f.h && f.h.length ? f.h.map(h => h.map(proj)) : null, d, col: shade(f.m, f.s || f.n, hi), D: f.D, q: f.q, pid, ns: f.top || f.q });
         });
       return;
     }
@@ -1161,7 +1167,7 @@ const K = (() => {
       });
     faces = dSort(faces, ortho ? [BW() / 2, BH() / 2, 1e6] : C0.e);
     const FO = FOC();
-  faces.forEach(f => {
+  vpDraw(cx, faces, f => {
     poly(f.P, f.col, f.sc || (f.ns ? f.col : 'rgba(20,18,14,.55)'), f.H);
     if (f.D) vpPaint(cx, f.D, proj, FO, f.col);
   });
@@ -1291,13 +1297,14 @@ const K = (() => {
   function resize() {
     const r = cv.getBoundingClientRect();
     if (!r.width) return;
-    dpr = Math.min(2, window.devicePixelRatio || 1);
+    dpr = Math.min(2, window.devicePixelRatio || 1) * (VPLOD.min ? 0.5 : 1);
     W = r.width;
     H = r.height;
     cv.width = W * dpr;
     cv.height = H * dpr;
     dirty = true;
   }
+  const speed = vpSpeed();
   function loop(ts) {
     const dt = Math.min(50, ts - (last || ts));
     last = ts;
@@ -1321,6 +1328,7 @@ const K = (() => {
       dirty = true;
     }
     if (ortho && MV.step(0.25)) dirty = true;
+    if (speed(ts, dirty && !ortho)) resize();
     if (dirty) {
       dirty = false;
       draw();
@@ -1868,7 +1876,7 @@ const K = (() => {
     doors: () => pieces.map(p => [p.id, p.type, (p.doors || []).map(d => d.k + (d.w ? d.w : '')).join(' ')]),
     cmd: c => cmd(c),
     /* top-down view: board inches to canvas pixels (used by tools/test-map.cjs) */
-    at: (x, y) => MV.to(OM(), x, y),
+    at: (x, y) => (ortho ? MV.to(OM(), x, y) : proj([x, y, 0])),
   };
   new ResizeObserver(resize).observe(cv);
   requestAnimationFrame(loop);

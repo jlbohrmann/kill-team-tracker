@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Test of the top-down map view: zoom, move, turn and recenter with mouse, two fingers and buttons, in the killzone tab and the example game.
    node tools/test-map.cjs [--shots DIR] */
-const { chromium } = require('playwright');
+const { chromium, devices } = require('playwright');
 const path = require('path');
 const i = process.argv.indexOf('--shots'), SHOTS = i < 0 ? '' : process.argv[i + 1];
 const FILE = path.join(__dirname, '..', 'source', 'artifact.html');
@@ -87,6 +87,58 @@ const near = (a, b, t = 1.5) => Math.hypot(a[0] - b[0], a[1] - b[1]) < t;
   await p.click('#kx-turn'); await rest(); ok((await pic()) !== e1, 'example game: turn button');
   if (SHOTS) await p.screenshot({ path: path.join(SHOTS, '6-example.png') });
   await p.click('#kx-ctr'); await rest(); ok((await pic()) === e0, 'example game: recenter restores the start view');
+
+  /* real touches on an iPhone screen, in all four views; also after iOS has swallowed the end of a touch */
+  const cx = await br.newContext({ ...devices['iPhone 14'] }), m = await cx.newPage(), cdp = await cx.newCDPSession(m);
+  await m.route(/^https?:/, r => r.abort());
+  m.on('pageerror', e => ok(false, 'iPhone: page error ' + e.message));
+  await m.goto('file://' + FILE);
+  const T = (type, q) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: q.map((a, i) => ({ x: a[0], y: a[1], id: i + 1 })) });
+  const touch = async (A, B) => {
+    const F = [A, B].filter(Boolean);
+    await T('touchStart', [A[0]]);
+    if (B) await T('touchStart', F.map(q => q[0]));
+    for (let k = 1; k <= 10; k++) { await T('touchMove', F.map(q => q[0].map((v, j) => v + ((q[1][j] - v) * k) / 10))); await m.waitForTimeout(16); }
+    if (B) await T('touchEnd', [A[1]]);
+    await T('touchEnd', []);
+    await m.waitForTimeout(800);
+  };
+  const views = [
+    ['killzone 3D', '#kz', () => m.evaluate(() => document.querySelector('#kzbar [data-kz="iso"]').click()), '#kzctr'],
+    ['killzone map', '#kz', () => m.evaluate(() => document.querySelector('#kzbar [data-kz="map"]').click()), '#kzctr'],
+    ['example 3D', '#kx-cv', () => m.evaluate(() => KTEX.open(5)), '#kx-ctr'],
+    ['example map', '#kx-cv', () => m.click('#kx-view'), '#kx-ctr'],
+  ];
+  await m.click('[data-tab="kz"]').catch(() => {});
+  for (const [n, sel, go, ctr] of views) {
+    await go();
+    await m.waitForTimeout(900);
+    await m.locator(sel).scrollIntoViewIfNeeded();
+    const r = await m.locator(sel).boundingBox(), c = [r.x + r.width / 2, r.y + r.height / 2];
+    const at = () => m.evaluate(([ex, x, y]) => (ex ? KTEX : KTK).at(x, y), [sel === '#kx-cv', 15, 11]);
+    const size = () => m.evaluate(ex => { const o = ex ? KTEX : KTK, a = o.at(14, 11), b = o.at(16, 11); return Math.hypot(a[0] - b[0], a[1] - b[1]); }, sel === '#kx-cv');
+    const center = async () => { await m.evaluate(s => document.querySelector(s).click(), ctr); await m.waitForTimeout(900); };
+    const round = async t => {
+      await center();
+      const s0 = await size(), top = await m.evaluate(() => scrollY);
+      await touch([[c[0] - 35, c[1]], [c[0] - 70, c[1]]], [[c[0] + 35, c[1]], [c[0] + 70, c[1]]]);
+      const s1 = await size();
+      ok(s1 > s0 * 1.6 && s1 < s0 * 2.6, `${n}${t}: pinch zooms in, factor ${(s1 / s0).toFixed(2)}`);
+      const p0 = await at();
+      await touch([[c[0] - 40, c[1]], [c[0] - 5, c[1] + 25]], [[c[0] + 40, c[1]], [c[0] + 75, c[1] + 25]]);
+      const p1 = await at();
+      ok(near([p1[0] - p0[0], p1[1] - p0[1]], [35, 25], 14), `${n}${t}: two fingers move the map, got ${(p1[0] - p0[0]).toFixed(0)}, ${(p1[1] - p0[1]).toFixed(0)}`);
+      await touch([[c[0], c[1]], [c[0] + 40, c[1] - 30]]);
+      ok(!near(await at(), p1, 4), `${n}${t}: one finger drags`);
+      ok((await m.evaluate(() => scrollY)) === top && (await m.evaluate(() => visualViewport.scale)) === 1, `${n}${t}: the page stays where it is`);
+    };
+    await round('');
+    /* a finger that never says goodbye */
+    await m.evaluate(([s, x, y]) => document.querySelector(s).dispatchEvent(new PointerEvent('pointerdown', { pointerId: 99, pointerType: 'touch', clientX: x, clientY: y, bubbles: true })), [sel, c[0] - 90, c[1] - 60]);
+    await round(' after a lost finger');
+    await center();
+    if (SHOTS) await m.screenshot({ path: path.join(SHOTS, 'iphone-' + n.replace(' ', '-') + '.png') });
+  }
 
   await br.close();
   console.log(bad ? bad + ' map view checks failed' : 'Map view: all checks passed');

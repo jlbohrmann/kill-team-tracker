@@ -383,8 +383,16 @@ function vpSolids(q, dz = 0) {
     };
     if (p.rock != null) {
       const turnN = n => [...dir(n[0], n[1]), n[2]],
-        put = g => ({ p: g.p.map(e => at(e, e[2])), n: turnN(g.n), s: g.s && turnN(g.s), m: g.m, o: 0, q: 1 });
-      once('r', () => vpRock(Object.assign({}, p, { b: B, t: T }))).forEach(g => f.push(Object.assign(put(g), { K: g.K.map(put) })));
+        put = g => ({ p: g.p.map(e => at(e, e[2])), n: turnN(g.n), m: g.m, o: 0, q: 1 }),
+        /* light in ten steps: facets of one tone are filled together (vpDraw) */
+        tone = g => {
+          const r = put(g),
+            n = g.s ? turnN(g.s) : r.n;
+          r.lv = Math.round(10 * Math.max(0, n[0] * VPLIGHT[0] + n[1] * VPLIGHT[1] + n[2] * VPLIGHT[2]));
+          r.s = VPLIGHT.map(v => (v * r.lv) / 10);
+          return r;
+        };
+      once('r', () => vpRock(Object.assign({}, p, { b: B, t: T }))).forEach(g => f.push(Object.assign(tone(g), { K: g.K.map(tone) })));
     } else B.forEach((b, i) => {
       const j = (i + 1) % N,
         g = B[j],
@@ -405,7 +413,9 @@ function vpSolids(q, dz = 0) {
   });
 }
 /* faces of one part turned towards the eye e, in drawing order: cb(face, distance) */
+const VPLIGHT = [-0.378, -0.588, 0.715];
 function vpFaces(b, e, cb) {
+  const far = Math.hypot(e[0] - (b.C[0][0] + b.C[2][0]) / 2, e[1] - (b.C[0][1] + b.C[2][1]) / 2, e[2] - b.z0);
   const one = (f, back) => {
     let x = 0,
       y = 0,
@@ -420,9 +430,10 @@ function vpFaces(b, e, cb) {
     y = e[1] - y / k;
     z = e[2] - z / k;
     if (f.n[0] * x + f.n[1] * y + f.n[2] * z <= 0) return;
-    cb(f, Math.hypot(x, y, z) - back);
+    /* facets of a heap do not cover each other: order them by tone, stones after the heap */
+    cb(f, f.q ? far - back - (f.m === 'chip' ? 11 : 0) * 0.001 - f.lv * 0.001 : Math.hypot(x, y, z) - back);
     /* stones lying on a visible face are drawn after all faces of the heap */
-    if (f.K) f.K.forEach(g => one(g, 300));
+    if (f.K && !VPLOD.min) f.K.forEach(g => one(g, 300));
   };
   b.f.forEach(f => one(f, f.o * 100));
 }
