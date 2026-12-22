@@ -260,7 +260,7 @@ function draw() {
   /* terrain letters */
   cx.font = '600 12px Barlow,sans-serif';
   PIECES.forEach(p => {
-    const big = /^(stronghold|strongholdB|large)$/.test(p.t);
+    const big = /^(stronghold|strongholdB|large|small)$/.test(p.t);
     if (!big && !ortho && !(hiT === p.id)) return;
     label([p.x, p.y, p.top + 0.5], p.id, hiT === p.id ? '#ffd27a' : '#ece6d6');
   });

@@ -54,7 +54,7 @@ const K = (() => {
     gantry: [108, 128, 116],
     haz: [112, 128, 170],
   };
-  const BIG = new Set(['stronghold', 'strongholdB', 'large', 'bunker', 'aruinL', 'mruin', 'cond', 'sarc']);
+  const BIG = new Set(['stronghold', 'strongholdB', 'large', 'small', 'bunker', 'aruinL', 'aruinS', 'mruin', 'cond', 'sarc']);
   const KZB = { gallowdark: [27.7, 23.85], tombworld: [27.7, 23.85] };
   const DESC = {
     stronghold: [
@@ -1237,6 +1237,10 @@ const K = (() => {
     if (lbl) {
       cx.font = '600 13px Barlow,sans-serif';
       cx.textAlign = 'center';
+      /* top-down view: names only while they fit beside each other (zoom in on a phone), otherwise the letters */
+      const o0 = proj([0, 0, 0]),
+        o1 = proj([1, 0, 0]),
+        room = !ortho || Math.hypot(o1[0] - o0[0], o1[1] - o0[1]) >= 12;
       pieces.forEach(p => {
         const isSel = sel === p.id;
         let n;
@@ -1246,7 +1250,7 @@ const K = (() => {
         } else {
           const big = BIG.has(p.type);
           if (!p.lb && !isSel) return;
-          n = (big && !ortho) || isSel ? (p.lb ? p.lb + ' · ' : '') + (DESC[p.type] || ['?'])[0] : p.lb;
+          n = (big && room) || isSel ? (p.lb ? p.lb + ' · ' : '') + (DESC[p.type] || ['?'])[0].replace(/ B$/, '') : p.lb;
         }
         const q = proj([p.cx, p.cy, p.top + 0.6]);
         const w = cx.measureText(n).width + 10;
