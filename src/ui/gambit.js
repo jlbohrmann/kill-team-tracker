@@ -97,7 +97,7 @@ function ployBtns(s, type, only) {
   const list = S.cfg.p[s].ploys.filter(x => x.t === type);
   const all = (type === 'F' ? [{ id: 'cr', n: 'Command Re-roll', c: 1, t: 'F' }] : []).concat(list).filter(x => !only || only(x));
   if (!list.length && type === 'S')
-    return `<p class="hint">${esc(pname(s))}: no Strategy ploys entered (add them in the setup).</p>`;
+    return `<p class="hint">${esc(pname(s))}: no Strategy Ploys stored for this team. Enter them in the Ploys &amp; Equipment tab.</p>`;
   return `<div style="margin:6px 0"><b style="color:${col(s)}">${esc(pname(s))}</b> <span class="sm mut">${G.cp[s]}CP</span><div class="acts" style="margin-top:4px">${all
     .map(x => {
       const cr = x.id === 'cr',

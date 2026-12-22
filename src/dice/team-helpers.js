@@ -25,6 +25,24 @@ function eqName(k) {
   const e = EQUIP.find(x => x[0] == k);
   return e ? e[1] : k;
 }
+/* A kill team always has all of its ploys (Core Rules, Ploys), so there is nothing to select. Teams with stored data get the full list;
+   ids stay, so ploys used in a running game remain used. Also repairs saved games and rosters in which ploys were removed or changed. */
+function ploySync(i) {
+  const p = S.cfg.p[i],
+    td = TD[p.team];
+  if (!td) return;
+  const old = p.ploys || [],
+    used = (S.g && S.g.used && S.g.used[i]) || {},
+    std = td.ploys.map(([n, t, d]) => ({ id: (old.find(x => x.n === n) || {}).id || uid(), n, t, c: 1, d }));
+  p.ploys = std.concat(old.filter(x => used[x.id] && !std.some(y => y.id === x.id)));
+}
+/* Teams without stored data: the players enter the ploys of their team themselves, in the Ploys tab */
+function ployEdit(i) {
+  const p = S.cfg.p[i];
+  if (!p.team || TD[p.team] || (i === 1 && pve())) return '';
+  return `<details class="box" data-k="pe-${i}" ${OPEN.has('pe-' + i) ? 'open' : ''}><summary><b>Enter the ploys of ${esc(tname(i))}</b></summary><p class="hint">No ploys are stored for this team. Enter them once from your team rules.${p.team === 'custom' ? '' : ' They are remembered on this device.'} Command Re-roll is included automatically.</p><div class="ros">${p.ploys.map((r, j) => `<div class="r p"><div class="pin"><input data-f="pn" data-i="${i}" data-j="${j}" value="${esc(r.n)}" placeholder="Ploy name" aria-label="Ploy"></div><select data-f="pt" data-i="${i}" data-j="${j}" aria-label="Type"><option value="S" ${r.t === 'S' ? 'selected' : ''}>Strategy</option><option value="F" ${r.t === 'F' ? 'selected' : ''}>Firefight</option></select><input type="number" min="0" max="3" data-f="pc" data-i="${i}" data-j="${j}" value="${r.c}" aria-label="CP"><button data-a="pdel" data-i="${i}" data-j="${j}" aria-label="Remove">✕</button></div>`).join('')}</div>
+ <div class="row"><button data-a="padd" data-i="${i}" data-t="S">+ Strategy Ploy</button><button data-a="padd" data-i="${i}" data-t="F">+ Firefight Ploy</button></div></details>`;
+}
 function setTeam(i, v) {
   const p = S.cfg.p[i];
   p.team = v;
@@ -32,11 +50,11 @@ function setTeam(i, v) {
   if (LIB[v] && ((LIB[v].roster || []).length || (LIB[v].ploys || []).length)) {
     p.roster = JSON.parse(JSON.stringify(LIB[v].roster || []));
     p.ploys = JSON.parse(JSON.stringify(LIB[v].ploys || []));
-  } else if (td || !v) {
-    p.roster = [];
-    p.ploys = td ? td.ploys.map(([n, t, dd]) => ({ id: uid(), n, t, c: 1, d: dd })) : [];
+  } else {
+    if (td || !v) p.roster = [];
+    p.ploys = [];
   }
-  if (td && !p.ploys.length) p.ploys = td.ploys.map(([n, t, dd]) => ({ id: uid(), n, t, c: 1, d: dd }));
+  ploySync(i);
   Object.keys(p.equip).forEach(k => {
     if (k.startsWith('f:')) delete p.equip[k];
   });

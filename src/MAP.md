@@ -31,7 +31,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | rules/keywords.js | 1007 | Tappable keywords and their explanations |
 | rules/glossary.js | 199 | Names of ploys, faction rules, abilities, equipment, ops, missions and traits as tappable keywords; which rule a name means in its context |
 | nemesis/data.js | 1380 | Nemesis Dossier data: weapons, traits, NPO datacards, activation cards, missions NMIS |
-| core/extensions.js | 86 | Reads window.KTX (EXTENDING.md) and repairs old saves (ktMigrate) |
+| core/extensions.js | 87 | Reads window.KTX (EXTENDING.md) and repairs old saves (ktMigrate) |
 | nemesis/operatives.js | 204 | Nemesis and NPO operatives, budgets, roles |
 | nemesis/mission.js | 419 | Mission rules that act on the game: map sides, team size limit, reserve, mission actions, dice |
 | nemesis/flow.js | 527 | Nemesis game start, sequence, activation cards, reinforcements |
@@ -42,12 +42,12 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | nemesis/events.js | 533 | Clicks and inputs of the Nemesis modes |
 | tutorial/chapters.js | 861 | Tutorial chapters (TUT) including co-op and Nemesis |
 | tutorial/pack-chapters.js | 321 | Tutorial chapters that depend on the mission pack, sequence chart |
-| ui/side-panels.js | 186 | Operatives, scoring, ploys and rules tabs; objective marker states |
-| ui/setup.js | 207 | Setup screen and master render |
+| ui/side-panels.js | 187 | Operatives, scoring, ploys and rules tabs; objective marker states |
+| ui/setup.js | 205 | Setup screen and master render |
 | core/events.js | 653 | Click and input handling |
 | dice/roller.js | 938 | Dice roller: attack, defence, damage |
 | dice/reroll.js | 167 | Re-rolls only through a rule that allows them: finds the available rules and the pop-up to choose one |
-| dice/team-helpers.js | 231 | Team data in setup and dice roller |
+| dice/team-helpers.js | 249 | Team data in setup and dice roller |
 | map/layouts.js | 233 | Layout registry: official maps, custom layouts, saving |
 | map/killzone3d.js | 1894 | 3D and top-down map: drawing, input, measuring, layout editor |
 | ui/setup-split.js | 300 | Setup tabs General / Player 1 / Player 2, secret selection |

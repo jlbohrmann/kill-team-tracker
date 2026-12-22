@@ -33,6 +33,7 @@
         if (d.app !== 'kt-tracker' || !d.state || !d.state.cfg) throw 0;
         S = Object.assign(defS(), d.state);
         LIB = d.lib || {};
+        ktMigrate();
         ls.set(LK, LIB);
         if (!S.g && S.view === 'game') S.view = 'setup';
         K.build(true);

@@ -120,13 +120,14 @@ function renderPloy() {
   const el = $('p-ploy');
   if (!G) {
     el.innerHTML =
-      '<p class="mut">Ploys and equipment are entered per team in the setup and ticked off here during the game.</p>' +
+      '<p class="mut">During the game, ploys and equipment are used and ticked off here. A kill team always has all of its ploys.</p>' +
       [0, 1]
         .map(s => {
           const r = stratRules(s, 't'),
             f = stratRules(s, 'tf', 'F');
-          return r || f
-            ? `<div class="pbox" style="--c:${col(s)}"><h3 style="font-size:22px">${esc(pname(s))}</h3>${r ? '<h3 style="font-size:18px">Strategy Ploys</h3>' + r : ''}${f ? '<h3 style="font-size:18px;margin-top:10px">Firefight Ploys</h3>' + f : ''}</div>`
+          const e = ployEdit(s);
+          return r || f || e
+            ? `<div class="pbox" style="--c:${col(s)}"><h3 style="font-size:22px">${esc(pname(s))}</h3>${r ? '<h3 style="font-size:18px">Strategy Ploys</h3>' + r : ''}${f ? '<h3 style="font-size:18px;margin-top:10px">Firefight Ploys</h3>' + f : ''}${e}</div>`
             : '';
         })
         .join('');
@@ -136,7 +137,7 @@ function renderPloy() {
   [0, 1].forEach(s => {
     if (s == 1 && pve()) return;
     const p = S.cfg.p[s];
-    h += `<div class="pbox" style="--c:${col(s)}"><h3 style="font-size:24px">${esc(pname(s))} · ${G.cp[s]}CP</h3>${ployBtns(s, 'S')}${stratRules(s, 't')}${ployBtns(s, 'F')}${stratRules(s, 'tf', 'F')}<h3 style="font-size:20px;margin-top:10px">Equipment${ib('eq|gen', 'Explain equipment')}</h3>`;
+    h += `<div class="pbox" style="--c:${col(s)}"><h3 style="font-size:24px">${esc(pname(s))} · ${G.cp[s]}CP</h3>${ployBtns(s, 'S')}${stratRules(s, 't')}${ployBtns(s, 'F')}${stratRules(s, 'tf', 'F')}${ployEdit(s)}<h3 style="font-size:20px;margin-top:10px">Equipment${ib('eq|gen', 'Explain equipment')}</h3>`;
     const keys = Object.keys(G.eq[s]);
     h += keys.length
       ? `<div class="acts">${keys

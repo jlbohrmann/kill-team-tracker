@@ -81,6 +81,7 @@ function ktMigrate() {
     Object.keys(d).forEach(k => {
       if (p[k] == null) p[k] = d[k];
     });
+    ploySync(i);
   });
   if (S.stab !== 'p0' && S.stab !== 'p1') S.stab = 'gen';
 }
