@@ -298,7 +298,7 @@ st({
   },
   b: () =>
     P(
-      `The ${N('sgt2')} gets an <b>Engage</b> order: up there he wants to shoot, and only an operative with an Engage order can counteract later. <b>Reposition</b>: 1.5" north to the ${LK('eq:lad', 'ladder')} (2"), up the ladder (counts 1"), then 2.9" in a straight line across the floor (3"): 6" of his 6". Then <b>Dash</b> 2.2" (3") across the upper floor to its north edge.`,
+      `The ${N('sgt2')} gets an <b>Engage</b> order: up there he wants to be able to shoot. <b>Reposition</b>: 1.5" north to the ${LK('eq:lad', 'ladder')} (2"), up the ladder (counts 1"), then 2.9" in a straight line across the floor (3"): 6" of his 6". Then <b>Dash</b> 2.2" (3") across the upper floor to its north edge.`,
     ) +
     R('Climbing:', 'an operative within 1" horizontally and 3" vertically of terrain can climb it; the height is added to the move, at least 2" per climb. With a ladder in control range during the whole climb it counts 1" here. Dash cannot climb, but it can move across the same level.'),
   f: () => fo([7, 5], 16, { yaw: -0.4, p: 0.8 }),
@@ -537,7 +537,7 @@ st({
         ['Grenadier: 6, 3, 2', 'c6 n3 f2', 1],
       ],
       'Critical save against the critical hit, normal save against the normal hit: no damage.',
-    ) + P('The players cannot counteract: the Sergeant already has, the Grenadier has a Conceal order.'),
+    ) + P('The players do not counteract: the Sergeant already has, and no enemy is within the 8" range of the Grenadier\'s heavy bolt pistol. (Angels of Death could counteract whatever their order.)'),
   f: () => fo([18, 11], 22, { yaw: 0.4, p: 0.8 }),
 });
 st({

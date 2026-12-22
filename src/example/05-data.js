@@ -163,6 +163,21 @@ const DC = {
     ],
   },
 };
+/* tokens beside an operative's name: symbol and explanation */
+const TOKS = {
+  poison: ['☣', 'Poison token: suffers 1 damage at the start of each of its activations.'],
+  banner: ['⚑', ''],
+  g2: ['●●', 'Gore Tank full.'],
+  g1: ['●○', 'Gore Tank half.'],
+  g0: ['○○', 'Gore Tank empty: no Sanguavitae rule can be used until it is increased again.'],
+  bleed: ['♦', 'Bleeding token (Inciter): a Goremonger within 8" can remove it during its activation or counteraction to increase its Gore Tank.'],
+  blaze: ['♨', 'Blaze token: whenever it is activated it suffers D3 damage, then either rolls a D6 (removed on 3+) or takes −1 APL for that activation to remove it.'],
+  doused: ['≈', 'Doused token: Sanctifier Blaze weapons shooting it have Seek; removed after such a weapon is used against it.'],
+  stun: ['✷', 'Stunned: −1 APL until the end of its next activation.'],
+  cad: ['✚', 'Carries the Bloody Cadaver marker (Pick Up Marker).'],
+  orator: ['✠', 'ORATOR: Sanctifiers within 3" (6" for the Confessor) benefit from the SERMON: Normal and Critical Dmg of 4 or more inflicts 1 less damage on them.'],
+};
+const tokStr = o => (o.tok || []).map(t => (TOKS[t] ? TOKS[t][0] : '')).join('');
 let FAC = [
   [
     [

@@ -74,21 +74,30 @@ const EXW = [
     'Frag grenade (Range 6", Blast 2", Saturate, Atk 4, Hit 4+, Dmg 2/4) and krak grenade (Range 6", Piercing 1, Saturate, Atk 4, Hit 4+, Dmg 4/5). Each counts as one use; the team has two uses in total.',
   ],
 ];
+/* EXW is filled further by the scenario files (30-coop, 40-nemesis, 50-ao24 ...): build the index on first use */
 const EXWI = {};
-EXW.forEach(e => (EXWI[e[1]] = e));
-const EXRE = new RegExp(EXW.map(e => '\\b(' + e[0] + ')(?![A-Za-zÄÖÜäöüß])').join('|'), 'g');
+let EXRE = null;
+let EXL = EXW;
+function exwIndex() {
+  const k = EXW.length + ':' + (SC ? SC.id : '');
+  if (EXRE && EXWI._k === k) return;
+  EXL = EXW.filter(e => !e.scn || (SC && e.scn === SC.id));
+  EXL.forEach(e => (EXWI[e[1]] = e));
+  EXWI._k = k;
+  EXRE = new RegExp(EXL.map(e => '\\b(' + e[0] + ')(?![A-Za-zÄÖÜäöüß])').join('|'), 'g');
+}
 /* which rules the words of this example mission mean, for the tappable keywords (rules/glossary.js) */
 function exCtx(sel) {
-  const T = ['angel-of-death'].concat(SC.mode === 'pvp' ? ['plague-marines'] : []),
+  const T = SC.teams || ['angel-of-death'].concat(SC.mode === 'pvp' ? ['plague-marines'] : []),
     o = sel && sel.k === 'op' && ST[cur].ops.find(x => x.id === sel.id);
   return {
     teams: o ? (T[o.s] ? [T[o.s]] : []) : T,
     nem: SC.mode === 'njo',
     pve: SC.mode === 'pve',
-    pack: 'ao25',
+    pack: SC.pack || 'ao25',
     nm: SC.mode === 'njo' ? 'jo1' : '',
     ms: SC.mode === 'pve' ? 'breach' : '',
-    ops: SC.mode === 'pvp' ? ['Secure', 'Plant Banner', 'Sweep & Clear'] : [],
+    ops: SC.ops2 || (SC.mode === 'pvp' ? ['Secure', 'Plant Banner', 'Sweep & Clear'] : []),
   };
 }
 function exWrap(root) {
@@ -101,6 +110,7 @@ function exWrap(root) {
     },
   });
   const L = [];
+  exwIndex();
   while (w.nextNode()) L.push(w.currentNode);
   L.forEach(n => {
     const s = n.nodeValue;
@@ -111,7 +121,7 @@ function exWrap(root) {
     while ((m = EXRE.exec(s))) {
       let gi = 1;
       while (gi < m.length && m[gi] === undefined) gi++;
-      const e = EXW[gi - 1];
+      const e = EXL[gi - 1];
       if (!e) continue;
       if (!fr) fr = document.createDocumentFragment();
       if (m.index > last) fr.append(s.slice(last, m.index));

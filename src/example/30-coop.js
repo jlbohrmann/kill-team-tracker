@@ -244,7 +244,7 @@ st({
     P(
       `The NPOs are set up first, all with a <b>Conceal</b> order, wholly within their drop zone, spread out and in cover. Following the threat principle the players pick the spots that are worst for themselves: right behind the east walls of ruins ${LK('tr:C', 'C')} and ${LK('tr:E', 'E')}, where shots from the west cannot reach them.`,
     ) +
-    R('Conceal:', 'an operative with a Conceal order is not a valid target while it is in cover. It cannot Shoot or Charge and cannot counteract.'),
+    R('Conceal:', 'an operative with a Conceal order is not a valid target while it is in cover. It cannot Shoot or Charge, and normally cannot counteract (Angels of Death can, whatever their order).'),
   f: { x: 23, y: 11, d: 26, yaw: -0.5, p: 0.95 },
 });
 st({

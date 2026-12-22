@@ -180,6 +180,11 @@ function draw() {
       prism(e.x, e.y, z, z + 0.12, 0.35, 10, 'base', pk, hi);
       prism(e.x, e.y, z + 0.12, z + 2.4, 0.06, 6, 'gold', pk, hi);
       obox(e.x, e.y - 0.04, e.x + 1.0, e.y + 0.04, z + 1.6, z + 2.35, 'flag0', pk, hi);
+    } else if (e.t === 'mkr') {
+      /* a team's own marker (e.g. Gory Totem): a flat disc with a post, colour e.c */
+      const z = e.z || 0;
+      prism(e.x, e.y, z, z + 0.15, e.r || 0.4, 12, 'r' + e.c, pk, hi);
+      prism(e.x, e.y, z + 0.15, z + (e.h || 0.9), 0.08, 6, 'r' + e.c, pk, hi);
     } else if (e.t === 'flies') {
       prism(e.x, e.y, 0, 0.35, 0.5, 12, 'flies', pk, hi);
       for (let k = 0; k < 6; k++) {
@@ -254,6 +259,7 @@ function draw() {
       label([e.x, e.y, 1.25], 'Cloud of Flies', '#1a1c19', 'rgba(196,226,90,.96)', '700 12px Barlow,sans-serif');
     if (e.t === 'smoke' && !e.gone) label([e.x, e.y, (e.z || 0) + 1.9], 'Smoke', '#1a1c19', 'rgba(230,230,230,.96)', '700 12px Barlow,sans-serif');
     if (e.t === 'ammo' && !e.gone) label([e.x, e.y, 0.9], e.used ? 'Ammo Cache · used' : 'Ammo Cache', '#1a1c19', 'rgba(201,166,64,.96)', '700 11px Barlow,sans-serif');
+    if (e.t === 'mkr' && !e.gone) label([e.x, e.y, (e.z || 0) + (e.h || 0.9) + 0.3], e.l, '#1a1c19', 'rgba(230,220,200,.96)', '700 11px Barlow,sans-serif');
     if (e.t === 'ladder' && !e.gone && ortho)
       label([e.x, e.y, 0.2], 'Ladder', '#1a1c19', 'rgba(226,180,60,.96)', '700 11px Barlow,sans-serif');
   });
@@ -333,7 +339,7 @@ function draw() {
       o._tag = [x0, y0, w, 20];
       return;
     }
-    const nm = o.sh + (o.tok && o.tok.length ? ' ' + o.tok.map(t => (t === 'poison' ? '☣' : t === 'banner' ? '⚑' : '')).join('') : '');
+    const nm = o.sh + (tokStr(o) ? ' ' + tokStr(o) : '');
     const w = Math.max(46, cx.measureText(nm).width + 26),
       x0 = q[0] - w / 2,
       y0 = q[1] - 20;

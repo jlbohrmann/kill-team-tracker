@@ -55,12 +55,12 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | ui/late-selection.js | 244 | Operative selection after the drop zones; faction rules pop-up, datacards |
 | core/boot.js | 36 | Start-up |
 | killzones/volkus.js | 57 | name, rules and actions, then every official map (one line per map). |
-| example/01-reference.js | 135 | Helpers, Chapter Tactics, tappable ploys and equipment of the example game |
+| example/01-reference.js | 145 | Helpers, Chapter Tactics, tappable ploys and equipment of the example game |
 | example/02-map.js | 381 | Killzone data, terrain geometry, camera, drawing helpers |
-| example/03-draw.js | 431 | Drawing of the example map, operatives, markers |
+| example/03-draw.js | 437 | Drawing of the example map, operatives, markers |
 | example/04-ui.js | 494 | Example game window: CSS, buttons, score cards |
-| example/05-data.js | 240 | Datacards, faction rules, equipment, terrain and marker texts |
-| example/06-commands.js | 314 | Commands used by the steps: mv, shot, dmg, vp, cp, ply, st ... |
+| example/05-data.js | 255 | Datacards, faction rules, equipment, terrain and marker texts |
+| example/06-commands.js | 342 | Commands used by the steps: mv, shot, dmg, vp, cp, ply, st ... |
 | example/10-setup.js | 306 | Steps: setup |
 | example/11-tp1.js | 311 | Steps: Turning Point 1 |
 | example/12-tp2.js | 420 | Steps: Turning Point 2 |
@@ -68,4 +68,5 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | example/14-tp4.js | 268 | Steps: Turning Point 4 and result |
 | example/30-coop.js | 726 | Example 2, Core Book Joint Ops (co-op/solo against NPOs): mission Breach, Angels of Death vs NPOs |
 | example/40-nemesis.js | 921 | Example 3, Nemesis Dossier Joint Ops: mission 01 Erosion of Power on Volkus, |
-| example/20-compile.js | 94 | Builds the states from the steps; pop-ups |
+| example/50-ao24.js | 917 | Example 4, Approved Ops 2024: Goremongers vs Angels of Death, Crit Op Loot, Volkus map 1 of 2024 |
+| example/20-compile.js | 96 | Builds the states from the steps; pop-ups |

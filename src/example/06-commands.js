@@ -12,6 +12,13 @@ const SCN = {},
   SCNL = [];
 let SC = null,
   OP0 = [];
+/* rule words that belong to one scenario only (tappable in its texts) */
+function exw(...l) {
+  l.forEach(e => {
+    e.scn = SC.id;
+    EXW.push(e);
+  });
+}
 function useScn(id) {
   SC = SCN[id];
   LAY = SC.lay;
@@ -102,7 +109,8 @@ function seen(ax, ay, bx, by) {
   return true;
 }
 /* move along a path. Rules: each straight increment is rounded up to the next inch; a climb counts its total vertical distance
-   rounded up once, minimum 2" (o.climb = vertical inches); a ladder climb (o.ladder) counts 1" in total (Herbert's item 27). Checks Move, walls, rubble, enemy control range. */
+   rounded up once, minimum 2" (o.climb = vertical inches); a ladder climb (o.ladder) counts 1" in total (Herbert's item 27);
+   o.door = doors passed (Accessible terrain: +1" each); o.drop = height dropped (2" ignored per action, the rest rounded up). Checks Move, walls, rubble, enemy control range. */
 function mv(id, pts, o) {
   o = o || {};
   const op = O(id);
@@ -122,6 +130,17 @@ function mv(id, pts, o) {
     const c = Math.max(2, CEIL(o.climb));
     inc.push('climb ' + c);
     d += c;
+  }
+  if (o.door) {
+    inc.push('door ' + o.door);
+    d += o.door;
+  }
+  if (o.drop) {
+    const c = CEIL(Math.max(0, o.drop - 2));
+    if (c) {
+      inc.push('drop ' + c);
+      d += c;
+    }
   }
   if (o.max != null && d > o.max) WARN.push(`step ${SI} ${id}: move counts ${d}" (${inc.join('+')}) > ${o.max}`);
   const foes = S.ops.filter(q => q.s !== op.s && !q.inc && !q.off);
@@ -231,6 +250,15 @@ function heal(id, n) {
 function tok(id, t) {
   const o = O(id);
   if (!o.tok.includes(t)) o.tok.push(t);
+}
+function untok(id, t) {
+  const o = O(id);
+  o.tok = o.tok.filter(x => x !== t);
+}
+/* Goremonger Gore Tank: 0 empty, 1 half, 2 full (shown as a token) */
+function gt(id, n) {
+  const o = O(id);
+  o.tok = o.tok.filter(x => !/^g[012]$/.test(x)).concat('g' + Math.max(0, Math.min(2, n)));
 }
 function vp(s, n) {
   S.vp[s] += n;
