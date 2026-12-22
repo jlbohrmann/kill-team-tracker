@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Kill Team">
-<meta name="kt-app-version" content="v29 · 1797976573-293e · 2026-12-22">
+<meta name="kt-app-version" content="v30 · 1797977039-eeb1 · 2026-12-22">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -341,8 +341,8 @@ body{padding-bottom:env(safe-area-inset-bottom)}
     <input type="file" id="x-file" accept="application/json,.json" hidden>
     <button data-ex="open" id="x-ex">▶ Example game</button>
     <p id="x-msg">Saves the current game, setup, rosters, ploys and saved weapons as a file.</p>
-    <p class="vv">Version v29</p>
-    <p>Claude 1797976573-293e · Build 2026-12-22</p>
+    <p class="vv">Version v30</p>
+    <p>Claude 1797977039-eeb1 · Build 2026-12-22</p>
     <p id="x-ver"></p>
   </div></details>
 </div></header>
@@ -3451,6 +3451,12 @@ const BEH = {
     ],
     tgt: 'Shoot target: not obscured → not in cover → holding an objective → closest → wounded → ready.',
   },
+};
+/* which example mission the "Play example game" buttons open: one per game mode, for player vs player one per Approved Ops year */
+const exScn = (mode, pack) => {
+  const m = ML(mode);
+  if (m !== 'pvp') return m;
+  return { ao24: 'ao24', ao26: 'ao26' }[pack] || 'pvp';
 };
 const EQUIP = [
   [
@@ -13973,7 +13979,7 @@ function renderTut() {
  <div class="row tt-nav"><button data-a="tut-go" data-v="${i - 1}" ${i ? '' : 'disabled'}>← Back</button>${i < L.length - 1 ? `<button class="pri" data-a="tut-go" data-v="${i + 1}">Next →</button>` : `<button class="pri" data-a="tut-setup">Go to setup</button>`}<span class="sp"></span>
  <label class="f" style="min-width:220px">Chapter<select data-tut="ch">${secs.map(sx => `<optgroup label="${esc(sx)}">${L.map((x, j) => (x.s === sx ? `<option value="${j}" ${j === i ? 'selected' : ''}>${j + 1}. ${esc(tH(x))}</option>` : '')).join('')}</optgroup>`).join('')}</select></label></div>
  <p class="hint">Rules in our own words, based on Kill Team 2024 with the updates up to December 2026. The official Games Workshop rules are binding: ${xlnk(GWDL, 'Downloads on Warhammer Community')}. Quick full text: ${lnk('the-rules/core-rules', 'Core Rules on Wahapedia')}${md === 'pve' ? ' · ' + lnk('the-rules/the-missions', 'Joint Ops in the Core Book') : ''}${md === 'njo' || md === 'nvs' ? ' · ' + nLink('', 'Nemesis Operatives on Wahapedia') + ' · ' + xlnk(NAMBPDF, 'Ambull pack (PDF)') + ' · ' + xlnk(NARCPDF, 'Archivist pack (PDF)') : ''}. In case of differences, the official version applies.</p>
- <div class="row"><button data-a="tut-close">Close tutorial</button>${ML(S.cfg.mode) === 'nvs' ? '' : `<button data-ex="open" data-scn="${ML(S.cfg.mode)}" class="pri">▶ Play example game</button>`}</div>`;
+ <div class="row"><button data-a="tut-close">Close tutorial</button>${ML(S.cfg.mode) === 'nvs' ? '' : `<button data-ex="open" data-scn="${exScn(S.cfg.mode, S.cfg.pack)}" class="pri">▶ Play example game</button>`}</div>`;
 }
 function tutBox(step) {
   const T = tutS();
@@ -14466,7 +14472,7 @@ function renderSetup() {
   const C = S.cfg,
     P = PK();
   $('setup').innerHTML =
-    `<div class="sec" data-ss="gen"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Setup</h2><button class="warn" data-a="resetall" title="Delete the current game and all saved selections">Reset everything</button></div><p class="mut">Determine the game mode, mission pack, map layout and teams. The tracker then guides you through every step.</p><div class="box tt-ex"><div class="row" style="justify-content:space-between"><span class="sm"><b>New to Kill Team?</b> The tutorial explains setup and sequence from start to finish, the example game shows a full match.</span><span class="row"><button data-a="tut-open" data-v="0">Start tutorial</button><button data-ex="open" data-scn="${ML(C.mode) === 'pve' ? 'pve' : 'pvp'}">▶ Example game</button></span></div></div>
+    `<div class="sec" data-ss="gen"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Setup</h2><button class="warn" data-a="resetall" title="Delete the current game and all saved selections">Reset everything</button></div><p class="mut">Determine the game mode, mission pack, map layout and teams. The tracker then guides you through every step.</p><div class="box tt-ex"><div class="row" style="justify-content:space-between"><span class="sm"><b>New to Kill Team?</b> The tutorial explains setup and sequence from start to finish, the example game shows a full match.</span><span class="row"><button data-a="tut-open" data-v="0">Start tutorial</button><button data-ex="open" data-scn="${exScn(C.mode, C.pack)}">▶ Example game</button></span></div></div>
  <div class="fg"><label class="f">Game mode<select data-f="mode">${modeOpts(C.mode)}</select></label>
  ${
    ML(C.mode) === 'pvp'
@@ -19370,7 +19376,7 @@ function ssActApply() {
     const b = e.target.closest('[data-x]');
     if (!b) return;
     if (b.dataset.x === 'export') {
-      const data = { app: 'kt-tracker', v: 1, appVersion: 'v29', at: new Date().toISOString(), state: S, lib: LIB };
+      const data = { app: 'kt-tracker', v: 1, appVersion: 'v30', at: new Date().toISOString(), state: S, lib: LIB };
       const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -19535,21 +19541,30 @@ const EXW = [
     'Frag grenade (Range 6", Blast 2", Saturate, Atk 4, Hit 4+, Dmg 2/4) and krak grenade (Range 6", Piercing 1, Saturate, Atk 4, Hit 4+, Dmg 4/5). Each counts as one use; the team has two uses in total.',
   ],
 ];
+/* EXW is filled further by the scenario files (30-coop, 40-nemesis, 50-ao24 ...): build the index on first use */
 const EXWI = {};
-EXW.forEach(e => (EXWI[e[1]] = e));
-const EXRE = new RegExp(EXW.map(e => '\\b(' + e[0] + ')(?![A-Za-zÄÖÜäöüß])').join('|'), 'g');
+let EXRE = null;
+let EXL = EXW;
+function exwIndex() {
+  const k = EXW.length + ':' + (SC ? SC.id : '');
+  if (EXRE && EXWI._k === k) return;
+  EXL = EXW.filter(e => !e.scn || (SC && e.scn === SC.id));
+  EXL.forEach(e => (EXWI[e[1]] = e));
+  EXWI._k = k;
+  EXRE = new RegExp(EXL.map(e => '\\b(' + e[0] + ')(?![A-Za-zÄÖÜäöüß])').join('|'), 'g');
+}
 /* which rules the words of this example mission mean, for the tappable keywords (rules/glossary.js) */
 function exCtx(sel) {
-  const T = ['angel-of-death'].concat(SC.mode === 'pvp' ? ['plague-marines'] : []),
+  const T = SC.teams || ['angel-of-death'].concat(SC.mode === 'pvp' ? ['plague-marines'] : []),
     o = sel && sel.k === 'op' && ST[cur].ops.find(x => x.id === sel.id);
   return {
     teams: o ? (T[o.s] ? [T[o.s]] : []) : T,
     nem: SC.mode === 'njo',
     pve: SC.mode === 'pve',
-    pack: 'ao25',
+    pack: SC.pack || 'ao25',
     nm: SC.mode === 'njo' ? 'jo1' : '',
     ms: SC.mode === 'pve' ? 'breach' : '',
-    ops: SC.mode === 'pvp' ? ['Secure', 'Plant Banner', 'Sweep & Clear'] : [],
+    ops: SC.ops2 || (SC.mode === 'pvp' ? ['Secure', 'Plant Banner', 'Sweep & Clear'] : []),
   };
 }
 function exWrap(root) {
@@ -19562,6 +19577,7 @@ function exWrap(root) {
     },
   });
   const L = [];
+  exwIndex();
   while (w.nextNode()) L.push(w.currentNode);
   L.forEach(n => {
     const s = n.nodeValue;
@@ -19572,7 +19588,7 @@ function exWrap(root) {
     while ((m = EXRE.exec(s))) {
       let gi = 1;
       while (gi < m.length && m[gi] === undefined) gi++;
-      const e = EXW[gi - 1];
+      const e = EXL[gi - 1];
       if (!e) continue;
       if (!fr) fr = document.createDocumentFragment();
       if (m.index > last) fr.append(s.slice(last, m.index));
@@ -19667,6 +19683,8 @@ const MAT = {
   b1d: [60, 86, 36],
   r1: [150, 62, 70],
   r1d: [96, 38, 46],
+  s1: [196, 160, 96],
+  s1d: [130, 100, 56],
   t1: [132, 84, 160],
   t1d: [82, 50, 104],
   bone: [214, 204, 178],
@@ -20159,6 +20177,11 @@ function draw() {
       prism(e.x, e.y, z, z + 0.12, 0.35, 10, 'base', pk, hi);
       prism(e.x, e.y, z + 0.12, z + 2.4, 0.06, 6, 'gold', pk, hi);
       obox(e.x, e.y - 0.04, e.x + 1.0, e.y + 0.04, z + 1.6, z + 2.35, 'flag0', pk, hi);
+    } else if (e.t === 'mkr') {
+      /* a team's own marker (e.g. Gory Totem): a flat disc with a post, colour e.c */
+      const z = e.z || 0;
+      prism(e.x, e.y, z, z + 0.15, e.r || 0.4, 12, 'r' + e.c, pk, hi);
+      prism(e.x, e.y, z + 0.15, z + (e.h || 0.9), 0.08, 6, 'r' + e.c, pk, hi);
     } else if (e.t === 'flies') {
       prism(e.x, e.y, 0, 0.35, 0.5, 12, 'flies', pk, hi);
       for (let k = 0; k < 6; k++) {
@@ -20236,6 +20259,7 @@ function draw() {
       label([e.x, e.y, 1.25], 'Cloud of Flies', '#1a1c19', 'rgba(196,226,90,.96)', '700 12px Barlow,sans-serif');
     if (e.t === 'smoke' && !e.gone) label([e.x, e.y, (e.z || 0) + 1.9], 'Smoke', '#1a1c19', 'rgba(230,230,230,.96)', '700 12px Barlow,sans-serif');
     if (e.t === 'ammo' && !e.gone) label([e.x, e.y, 0.9], e.used ? 'Ammo Cache · used' : 'Ammo Cache', '#1a1c19', 'rgba(201,166,64,.96)', '700 11px Barlow,sans-serif');
+    if (e.t === 'mkr' && !e.gone) label([e.x, e.y, (e.z || 0) + (e.h || 0.9) + 0.3], e.l, '#1a1c19', 'rgba(230,220,200,.96)', '700 11px Barlow,sans-serif');
     if (e.t === 'ladder' && !e.gone && ortho)
       label([e.x, e.y, 0.2], 'Ladder', '#1a1c19', 'rgba(226,180,60,.96)', '700 11px Barlow,sans-serif');
   });
@@ -20315,7 +20339,7 @@ function draw() {
       o._tag = [x0, y0, w, 20];
       return;
     }
-    const nm = o.sh + (o.tok && o.tok.length ? ' ' + o.tok.map(t => (t === 'poison' ? '☣' : t === 'banner' ? '⚑' : '')).join('') : '');
+    const nm = o.sh + (tokStr(o) ? ' ' + tokStr(o) : '');
     const w = Math.max(46, cx.measureText(nm).width + 26),
       x0 = q[0] - w / 2,
       y0 = q[1] - 20;
@@ -20811,7 +20835,7 @@ function go(i, force) {
 function opRow(o) {
   const f = Math.max(0, o.w / o.mw),
     inj = o.w * 2 < o.mw;
-  return `<div class="kx-op${o.inc ? ' x' : ''}${o.exp && !o.inc ? ' e' : ''}" data-op="${o.id}" title="${esc(o.n)}"><span class="o" style="background:${o.inc ? '#555' : o.ord === 'E' ? '#e0712c' : '#2f86b8'}">${o.inc ? '✕' : o.ord}</span><span class="n">${esc(o.sh)}<span class="kx-ln"> · ${esc(o.n)}</span>${o.tok && o.tok.includes('poison') ? ' ☣' : ''}</span><span class="bar"><i style="width:${f * 100}%;background:${inj ? '#ff6a5a' : SIDE[o.s].c}"></i></span><span class="wv">${o.w}/${o.mw}</span></div>`;
+  return `<div class="kx-op${o.inc ? ' x' : ''}${o.exp && !o.inc ? ' e' : ''}" data-op="${o.id}" title="${esc(o.n)}"><span class="o" style="background:${o.inc ? '#555' : o.ord === 'E' ? '#e0712c' : '#2f86b8'}">${o.inc ? '✕' : o.ord}</span><span class="n">${esc(o.sh)}<span class="kx-ln"> · ${esc(o.n)}</span>${tokStr(o) ? ' ' + tokStr(o) : ''}</span><span class="bar"><i style="width:${f * 100}%;background:${inj ? '#ff6a5a' : SIDE[o.s].c}"></i></span><span class="wv">${o.w}/${o.mw}</span></div>`;
 }
 function renderSide() {
   const S = ST[cur];
@@ -21073,6 +21097,21 @@ const DC = {
     ],
   },
 };
+/* tokens beside an operative's name: symbol and explanation */
+const TOKS = {
+  poison: ['☣', 'Poison token: suffers 1 damage at the start of each of its activations.'],
+  banner: ['⚑', ''],
+  g2: ['●●', 'Gore Tank full.'],
+  g1: ['●○', 'Gore Tank half.'],
+  g0: ['○○', 'Gore Tank empty: no Sanguavitae rule can be used until it is increased again.'],
+  bleed: ['♦', 'Bleeding token (Inciter): a Goremonger within 8" can remove it during its activation or counteraction to increase its Gore Tank.'],
+  blaze: ['♨', 'Blaze token: whenever it is activated it suffers D3 damage, then either rolls a D6 (removed on 3+) or takes −1 APL for that activation to remove it.'],
+  doused: ['≈', 'Doused token: Sanctifier Blaze weapons shooting it have Seek; removed after such a weapon is used against it.'],
+  stun: ['✷', 'Stunned: −1 APL until the end of its next activation.'],
+  cad: ['✚', 'Carries the Bloody Cadaver marker (Pick Up Marker).'],
+  orator: ['✠', 'ORATOR: Sanctifiers within 3" (6" for the Confessor) benefit from the SERMON: Normal and Critical Dmg of 4 or more inflicts 1 less damage on them.'],
+};
+const tokStr = o => (o.tok || []).map(t => (TOKS[t] ? TOKS[t][0] : '')).join('');
 let FAC = [
   [
     [
@@ -21162,6 +21201,13 @@ const SCN = {},
   SCNL = [];
 let SC = null,
   OP0 = [];
+/* rule words that belong to one scenario only (tappable in its texts) */
+function exw(...l) {
+  l.forEach(e => {
+    e.scn = SC.id;
+    EXW.push(e);
+  });
+}
 function useScn(id) {
   SC = SCN[id];
   LAY = SC.lay;
@@ -21252,7 +21298,8 @@ function seen(ax, ay, bx, by) {
   return true;
 }
 /* move along a path. Rules: each straight increment is rounded up to the next inch; a climb counts its total vertical distance
-   rounded up once, minimum 2" (o.climb = vertical inches); a ladder climb (o.ladder) counts 1" in total (Herbert's item 27). Checks Move, walls, rubble, enemy control range. */
+   rounded up once, minimum 2" (o.climb = vertical inches); a ladder climb (o.ladder) counts 1" in total (Herbert's item 27);
+   o.door = doors passed (Accessible terrain: +1" each); o.drop = height dropped (2" ignored per action, the rest rounded up). Checks Move, walls, rubble, enemy control range. */
 function mv(id, pts, o) {
   o = o || {};
   const op = O(id);
@@ -21272,6 +21319,17 @@ function mv(id, pts, o) {
     const c = Math.max(2, CEIL(o.climb));
     inc.push('climb ' + c);
     d += c;
+  }
+  if (o.door) {
+    inc.push('door ' + o.door);
+    d += o.door;
+  }
+  if (o.drop) {
+    const c = CEIL(Math.max(0, o.drop - 2));
+    if (c) {
+      inc.push('drop ' + c);
+      d += c;
+    }
   }
   if (o.max != null && d > o.max) WARN.push(`step ${SI} ${id}: move counts ${d}" (${inc.join('+')}) > ${o.max}`);
   const foes = S.ops.filter(q => q.s !== op.s && !q.inc && !q.off);
@@ -21382,6 +21440,15 @@ function tok(id, t) {
   const o = O(id);
   if (!o.tok.includes(t)) o.tok.push(t);
 }
+function untok(id, t) {
+  const o = O(id);
+  o.tok = o.tok.filter(x => x !== t);
+}
+/* Goremonger Gore Tank: 0 empty, 1 half, 2 full (shown as a token) */
+function gt(id, n) {
+  const o = O(id);
+  o.tok = o.tok.filter(x => !/^g[012]$/.test(x)).concat('g' + Math.max(0, Math.min(2, n)));
+}
 function vp(s, n) {
   S.vp[s] += n;
 }
@@ -21457,7 +21524,7 @@ function DI(rows, res) {
 }
 /* a fight, one success at a time: FI([attacker, wounds], [defender, wounds], [[who, kind, damage, sentence, wounds regained], ...]), kinds see shared/fight.js */
 function FI(a, b, l) {
-  const sd = [a, b].map(([id, w]) => ({ n: LK('op:' + id, O(id).n.replace(/^(Plague Marine|(Assault |Heavy )?Intercessor) | Dreadnought| ".*| \(|\)/g, x => (x === ' (' ? ' ' : ''))), c: SIDE[O(id).s].c, w, m: O(id).mw }));
+  const sd = [a, b].map(([id, w]) => ({ n: LK('op:' + id, O(id).n.replace(/^(Plague Marine|Goremonger|Sanctifier|(Assault |Heavy )?Intercessor) | Dreadnought| ".*| \(|\)/g, x => (x === ' (' ? ' ' : ''))), c: SIDE[O(id).s].c, w, m: O(id).mw }));
   return `<h3 class="kx-fh">The fight, one success at a time</h3>` + fightList(sd, l.map(x => (typeof x === 'string' ? x : { s: x[0] === a[0] ? 0 : 1, k: x[1], d: x[2] || 0, t: x[3], h: x[4] })));
 }
 const UL = a => `<ul>${a.map(x => `<li>${x}</li>`).join('')}</ul>`;
@@ -23436,7 +23503,7 @@ st({
     P(
       `The NPOs are set up first, all with a <b>Conceal</b> order, wholly within their drop zone, spread out and in cover. Following the threat principle the players pick the spots that are worst for themselves: right behind the east walls of ruins ${LK('tr:C', 'C')} and ${LK('tr:E', 'E')}, where shots from the west cannot reach them.`,
     ) +
-    R('Conceal:', 'an operative with a Conceal order is not a valid target while it is in cover. It cannot Shoot or Charge and cannot counteract.'),
+    R('Conceal:', 'an operative with a Conceal order is not a valid target while it is in cover. It cannot Shoot or Charge, and normally cannot counteract (Angels of Death can, whatever their order).'),
   f: { x: 23, y: 11, d: 26, yaw: -0.5, p: 0.95 },
 });
 st({
@@ -24242,7 +24309,7 @@ st({
   },
   b: () =>
     P(
-      `The ${N('sgt2')} gets an <b>Engage</b> order: up there he wants to shoot, and only an operative with an Engage order can counteract later. <b>Reposition</b>: 1.5" north to the ${LK('eq:lad', 'ladder')} (2"), up the ladder (counts 1"), then 2.9" in a straight line across the floor (3"): 6" of his 6". Then <b>Dash</b> 2.2" (3") across the upper floor to its north edge.`,
+      `The ${N('sgt2')} gets an <b>Engage</b> order: up there he wants to be able to shoot. <b>Reposition</b>: 1.5" north to the ${LK('eq:lad', 'ladder')} (2"), up the ladder (counts 1"), then 2.9" in a straight line across the floor (3"): 6" of his 6". Then <b>Dash</b> 2.2" (3") across the upper floor to its north edge.`,
     ) +
     R('Climbing:', 'an operative within 1" horizontally and 3" vertically of terrain can climb it; the height is added to the move, at least 2" per climb. With a ladder in control range during the whole climb it counts 1" here. Dash cannot climb, but it can move across the same level.'),
   f: () => fo([7, 5], 16, { yaw: -0.4, p: 0.8 }),
@@ -24502,7 +24569,7 @@ st({
         ['Grenadier: 6, 3, 2', 'c6 n3 f2', 1],
       ],
       'Critical save against the critical hit, normal save against the normal hit: no damage.',
-    ) + P('The players cannot counteract: the Sergeant already has, the Grenadier has a Conceal order.'),
+    ) + P('The players do not counteract: the Sergeant already has, and no enemy is within the 8" range of the Grenadier\'s heavy bolt pistol. (Angels of Death could counteract whatever their order.)'),
   f: () => fo([18, 11], 22, { yaw: 0.4, p: 0.8 }),
 });
 st({
@@ -24899,6 +24966,1511 @@ st({
     P('Not shown: Guard and hatchways only exist in close quarters killzones (Gallowdark, Tomb World); the app currently uses Volkus only.'),
   f: { all: 1, d: 38 },
 });
+/* example/50-ao24: Example 4, Approved Ops 2024: Goremongers vs Angels of Death, Crit Op Loot, Volkus map 1 of 2024 */
+/* ---------- Goremonger datacards (own summaries of the official team rules) ---------- */
+const GMX = { r: 0.63 };
+const GMTANK = ['Gore Tank', 'Full, half or empty; starts at half. +1 level when it incapacitates an operative within its control range (or visible and within 2"). Each Sanguavitae rule costs one level.'];
+const GMAP = WP('Autopistol', 4, 4, '2/3', 'Range 8"');
+DC.gher = {
+  n: 'Goremonger Blood Herald',
+  apl: 2,
+  mv: 7,
+  sv: 5,
+  w: 11,
+  base: '32 mm',
+  wp: [WP('Icon of Khorne', 4, 2, '4/4', 'Range 8", Saturate'), WP('Chainblade', 4, 3, '4/5', 'Rending')],
+  ab: [
+    ["Khorne's Favour", 'Once during each of its activations, before or after an action, if its Gore Tank is empty, you can increase it.'],
+    ['Impending Apotheosis', 'Once per battle, when an attack dice inflicts Normal Dmg on it, you can ignore that damage.'],
+    GMTANK,
+  ],
+  op: GMX,
+};
+DC.gas1 = {
+  n: 'Goremonger Aspirant',
+  apl: 2,
+  mv: 7,
+  sv: 5,
+  w: 10,
+  base: '32 mm',
+  wp: [GMAP, WP('Chainglaive', 4, 3, '4/5', 'Rending')],
+  ab: [
+    ['Obsessive Bloodlust', 'Once per Turning Point, when it ends a Fight action and is no longer within control range of an enemy, it can make a free Charge of no more than 2".'],
+    GMTANK,
+  ],
+  op: GMX,
+};
+DC.gas2 = DC.gas1;
+DC.gbt = {
+  n: 'Goremonger Bloodtaker',
+  apl: 2,
+  mv: 7,
+  sv: 5,
+  w: 10,
+  base: '32 mm',
+  wp: [GMAP, WP('Ritual blade', 4, 3, '3/5', 'Ritual')],
+  ab: [
+    ['Ritual', 'The first time in each sequence it damages an operative within its control range with the ritual blade, you can increase its Gore Tank.'],
+    ['Transfusion Ritual (1AP)', 'Decrease its Gore Tank to increase the Gore Tank of another Goremonger within 8". Not within control range of an enemy, not with an empty tank.'],
+    GMTANK,
+  ],
+  op: GMX,
+};
+DC.gimp = {
+  n: 'Goremonger Impaler',
+  apl: 2,
+  mv: 7,
+  sv: 5,
+  w: 10,
+  base: '32 mm',
+  wp: [GMAP, WP('Fleshskewer (ranged)', 4, 3, '4/5', 'Range 8", Piercing Crits 1, Stun, Drag'), WP('Fleshskewer (stab)', 4, 3, '3/4')],
+  ab: [
+    ['Drag', 'Before damage is inflicted, you can move the target up to 2" per unblocked success, ending as close as possible to the Impaler, in straight lines.'],
+    ['Gore-Fuel (1AP)', 'Decrease its Gore Tank: until it next uses the fleshskewer, all its profiles have Severe.'],
+    GMTANK,
+  ],
+  op: GMX,
+};
+DC.ginc = {
+  n: 'Goremonger Inciter',
+  apl: 2,
+  mv: 7,
+  sv: 5,
+  w: 10,
+  base: '32 mm',
+  wp: [WP('Dual autopistols (focused)', 4, 3, '2/2', 'Range 8", Ceaseless, Devastating 1, Rending'), WP('Dual autopistols (point-blank)', 4, 3, '3/4', 'Ceaseless, Rending')],
+  ab: [
+    ['Dash and Spray (1AP)', 'A free Dash and a free Shoot with the focused autopistols, in any order. Not with a Conceal order, not within control range of an enemy.'],
+    ['Incite the Hunt', 'When it incapacitates an enemy from more than 2" away, you can increase the Gore Tank of a Goremonger within 8" of that enemy.'],
+    ['Bleeding', 'An enemy it damages with its autopistols but does not incapacitate gains a Bleeding token. A Goremonger within 8" of it can remove the token during its activation to increase its own Gore Tank.'],
+    GMTANK,
+  ],
+  op: GMX,
+};
+DC.gskc = {
+  n: 'Goremonger Skullclaimer',
+  apl: 2,
+  mv: 7,
+  sv: 5,
+  w: 10,
+  base: '32 mm',
+  wp: [GMAP, WP('Great chainaxe', 4, 3, '5/6', 'Brutal')],
+  ab: [
+    ['Brutish', 'When an attack dice would inflict Critical Dmg on it, you can make it inflict Normal Dmg instead.'],
+    ['Claim Skull', 'Once per Turning Point, when it incapacitates an enemy with its great chainaxe, you gain 1CP.'],
+    GMTANK,
+  ],
+  op: GMX,
+};
+DC.gstk = {
+  n: 'Goremonger Stalker',
+  apl: 2,
+  mv: 7,
+  sv: 5,
+  w: 10,
+  base: '32 mm',
+  wp: [GMAP, WP('Pickrippers', 4, 3, '4/5', 'Rending')],
+  ab: [
+    ['Climbing Picks', 'Whenever it climbs up, you can treat the vertical distance as 2", however high it climbs.'],
+    ['Rooftop Stalker', 'Its melee weapons have Relentless when it fights in an activation in which it dropped from Vantage terrain at least 2" above the killzone floor, or against an enemy on such Vantage terrain.'],
+    GMTANK,
+  ],
+  op: GMX,
+};
+const GMW = [
+  ['Gore Tanks?', 'gtank', 'Faction rule · Goremongers', 'Each Goremonger has a Gore Tank: full, half or empty; all start at half. Whenever one incapacitates an operative within its control range (or visible to and within 2" of it), you can increase its tank. Each <b>Sanguavitae</b> rule costs one level.'],
+  [
+    'Sanguavitae',
+    'sang',
+    'Faction rule · Goremongers',
+    'Each costs one level of the Gore Tank; each at most once and at most two per activation or counteraction. <b>Rejuvenate:</b> regain D3+1 wounds. <b>Mania:</b> +1 APL until its next activation. <b>Fury:</b> two Fight actions this activation, the second free (not with Mania). <b>Rake:</b> after its Charge move, D3 damage to an enemy within control range. <b>Surge:</b> +1" Move for a Charge or Reposition. <b>Rage:</b> +1 Atk for its melee weapons in a Fight action.',
+  ],
+  ['Runes of Khorne', 'rok', 'Faction rule · Goremongers', 'Each Goremonger can lose no more than 8 wounds per Shoot action.'],
+  ['Rake', 'rake', 'Sanguavitae · Goremongers', 'When it performs the Charge action in its activation: after the move, inflict D3 damage on one enemy within its control range. Costs one Gore Tank level.'],
+  ['Rejuvenate', 'rejv', 'Sanguavitae · Goremongers', 'During its activation or counteraction, before or after an action: it regains D3+1 lost wounds. Costs one Gore Tank level.'],
+  ['Fury', 'fury', 'Sanguavitae · Goremongers', 'During its activation: it can perform two Fight actions, the second one free. Not together with Mania. Costs one Gore Tank level.'],
+  ['Enhanced Violence', 'enhv', 'Strategy Ploy · Goremongers · 1CP', 'Until the end of the Turning Point: Goremongers with a half Gore Tank have Balanced on their melee weapons, those with a full tank Relentless.'],
+  ['Hunt for Blood', 'hfb', 'Strategy Ploy · Goremongers · 1CP', 'One Goremonger with a Conceal order changes to Engage, then it can make a free Charge of no more than 3".'],
+  ['Unbridled Aggression', 'unag', 'Firefight Ploy · Goremongers · 1CP', 'When a Goremonger fights in an activation in which it charged, at the end of the Roll Attack Dice step: its melee weapons have Severe until the end of that sequence.'],
+  ['Gorethirst', 'gthi', 'Firefight Ploy · Goremongers · 1CP', 'When you would counteract: you can do it with a Goremonger that has a Conceal order. Change it to Engage first; it can only Charge, Shoot or Fight in that counteraction.'],
+  ['Chaos Sigil', 'csig', 'Faction equipment · Goremongers', 'Once per Turning Point, when a Goremonger is shot, at the start of the Roll Defence Dice step: worsen the Piercing of the weapon by 1 for that sequence (Piercing 1 is ignored).'],
+  ['Transfusion Ritual', 'trf', 'Unique action · Bloodtaker · 1AP', 'Decrease its Gore Tank to increase the Gore Tank of another Goremonger within 8". Not within control range of an enemy, not with an empty tank.'],
+  ['Dash and Spray', 'dsp', 'Unique action · Inciter · 1AP', 'A free Dash and a free Shoot with the focused dual autopistols, in any order. Not with a Conceal order, not within control range of an enemy.'],
+  ['Climbing Picks', 'cpk', 'Ability · Stalker', 'Whenever it climbs up, you can treat the vertical distance as 2", however high it climbs.'],
+  ['Rooftop Stalker', 'rts', 'Ability · Stalker', 'Melee weapons have Relentless when it fights in an activation in which it dropped from Vantage terrain at least 2" up, or against an enemy on such terrain.'],
+  ['Claim Skull', 'csk', 'Ability · Skullclaimer', 'Once per Turning Point, when it incapacitates an enemy with its great chainaxe, you gain 1CP.'],
+  ['Gory Tenacity', 'gten', 'Strategy Ploy · Goremongers · 1CP', 'Until the end of the Turning Point: whenever a Goremonger is fighting or retaliating, the first time the opponent strikes it in that sequence, halve the damage (round up, minimum 2).'],
+  ["Khorne's Favour", 'kfav', 'Ability · Blood Herald', 'Once during each of its activations, before or after an action: if its Gore Tank is empty, you can increase it.'],
+  ['Impending Apotheosis', 'iapo', 'Ability · Blood Herald', 'Once per battle, when an attack dice inflicts Normal Dmg on him, you can ignore that damage.'],
+  ['Surge', 'surg', 'Sanguavitae · Goremongers', 'When it performs a Charge or Reposition action: +1" Move until the end of that action. Costs one Gore Tank level.'],
+  ['Incite the Hunt', 'inch', 'Ability · Inciter', 'When it incapacitates an enemy from more than 2" away: you can increase the Gore Tank of a Goremonger within 8" of that enemy.'],
+  ['Drag', 'drag', 'Weapon rule · Impaler', 'Before damage, you can move the target up to 2" per unblocked success, as close as possible to the Impaler, in straight lines rounded up to the inch. Then you may discard unblocked dice.'],
+  ['Brutish', 'brut', 'Ability · Skullclaimer', 'When an attack dice would inflict Critical Dmg on it, you can make it inflict Normal Dmg instead.'],
+  ['Scouting', 'scou', 'Approved Ops 2024', 'After setting up: each player picks Equip, Ploy or Reposition in secret. Equip beats Ploy, Ploy beats Reposition, Reposition beats Equip; the winner decides who has the initiative in TP 1 (same choice: the player who did not have the initiative at setup decides).'],
+];
+EQD.totem = ['Gory Totem', 'Faction equipment · Goremongers', 'Set up wholly within Goremonger territory, more than 2" from other markers. Enemy operatives within 3" of it cannot re-roll their attack dice when shooting, fighting or retaliating.'];
+EQD.cadaver = ['Bloody Cadaver', 'Faction equipment · Goremongers', 'Set up wholly within Goremonger territory; Goremongers can pick it up. In the Ready step of each Strategy phase, the Gore Tank of a Goremonger that controls it increases (not while within control range of an enemy).'];
+const GMFAC = [
+  ['Gore Tanks', 'Each Goremonger has a Gore Tank: full ●●, half ●○ or empty ○○, all start at half. +1 level when it incapacitates an operative within its control range (or visible and within 2"). Each Sanguavitae rule costs one level: Rejuvenate, Mania, Fury, Rake, Surge, Rage (at most two per activation).'],
+  ['Runes of Khorne', 'Each Goremonger can lose no more than 8 wounds per Shoot action.'],
+  ['Kill team', '1 Blood Herald and 7 more operatives; here 2 Aspirants, Bloodtaker, Impaler, Inciter, Skullclaimer, Stalker. 8 operatives, so the Angels of Death need 2 kills for kill grade 1.'],
+];
+const LOOT = '<b>Crit Op Loot:</b> Loot (1AP) on a marker the operative controls, not in TP 1, not within control range of an enemy and only once per marker per Turning Point: 1VP each time, at most 2VP per Turning Point.';
+scenario('ao24', {
+  n: 'Approved Ops 2024: Goremongers vs Angels of Death (Crit Op Loot)',
+  mode: 'pvp',
+  pack: 'ao24',
+  lay: {
+    p: [
+      ['A', 20.0, 13.75, 0],
+      ['B', 9.25, 14.75, 180],
+      ['C', 12.75, 4.0, 0],
+      ['D', 22.125, 4.875, 0],
+      ['E', 4.75, 4.75, 90],
+      ['F', 9.75, 4.125, 270],
+      ['G', 20.25, 6.5, 90],
+      ['H', 14.875, 8.5, 0],
+      ['I', 19.5, 18.75, 0],
+      ['J', 14.625, 20.75, 90],
+      ['K', 18.375, 1.0, 90],
+      ['L', 6.25, 17.0, 90],
+      ['M', 22.875, 15.5, 90],
+      ['N', 12.375, 17.5, 90],
+    ],
+    zn: [
+      [0, 0, 15, 22, 0, 't'],
+      [15, 0, 30, 22, 1, 't'],
+      [0, 0, 6, 22, 0, 'd'],
+      [24, 0, 30, 22, 1, 'd'],
+    ],
+    cl: [15, 0, 15, 22],
+  },
+  side: [
+    { c: '#3d8fe0', cd: 'rgba(61,143,224,.375)', n: 'Angels of Death', s: 'AoD' },
+    { c: '#c0453c', cd: 'rgba(192,69,60,.3)', n: 'Goremongers', s: 'GM', m: 'r1' },
+  ],
+  ops: [
+    ['snp', 0, 'SNP', 2.5, 10.6],
+    ['hvy', 0, 'HVY', 3.6, 9.3],
+    ['sgt', 0, 'SGT', 5.2, 8.5],
+    ['war', 0, 'WAR', 5.1, 10.1],
+    ['gun', 0, 'GUN', 4.3, 4.8],
+    ['grn', 0, 'GRN', 3.8, 19.6],
+    ['gher', 1, 'HER', 26.0, 9.4],
+    ['gas1', 1, 'AS1', 24.8, 10.9],
+    ['gas2', 1, 'AS2', 24.8, 17.5],
+    ['gbt', 1, 'BT', 24.8, 13.6],
+    ['gimp', 1, 'IMP', 26.1, 12.0],
+    ['ginc', 1, 'INC', 24.8, 5.5],
+    ['gskc', 1, 'SKC', 24.8, 19.0],
+    ['gstk', 1, 'STK', 24.8, 8.4],
+  ],
+  mk: [
+    { id: 'm1', c: 'or', x: 11.4, y: 14.88, lb: 'AoD marker' },
+    { id: 'm2', c: 'or', x: 14.95, y: 5.75, lb: 'Centre' },
+    { id: 'm3', c: 'or', x: 18.6, y: 12.68, lb: 'GM marker' },
+  ],
+  fac: [SCN.pvp.fac[0], GMFAC],
+  mkd: {
+    or: ['Objective marker', 'One of the three markers of the 2024 map 1: one inside each stronghold, one at the corner of ruin C on the centreline. ' + LOOT],
+  },
+  ctl: o => (DC[o.id] ? DC[o.id].apl : 2),
+  mkInfo: (m, s) => `<p>${s.loot ? '<b>Looted in this Turning Point by ' + esc(SIDE[s.loot - 1].n) + '.</b> ' : ''}${LOOT}</p>`,
+  cp: [2, 2],
+  legend: '●● Gore Tank',
+});
+const G24 = (id, t) => LK('op:' + id, t || (O(id) || { sh: id }).sh);
+function loot(m, s) {
+  mkf(m, 'loot', s + 1);
+  vp(s, 1);
+}
+const unloot = () => Object.values(S.mks).forEach(m => delete m.loot);
+exw(...GMW);
+/* a fight, strike by strike: one plain sentence per strike */
+const KD = (a, b, c, d) => `${a} incapacitated so far: kill grade ${b}${c ? ' (+1VP)' : ''}${d ? '. ' + d : ''}`;
+/* ---- Setup ---- */
+chap('Setup');
+st({
+  ph: 'Before the battle',
+  h: 'Approved Ops 2024: Goremongers against Angels of Death',
+  fn: () => S.ops.forEach(o => o.s === 1 && gt(o.id, 1)),
+  b: () =>
+    P(
+      'This example is played with the <b>Approved Ops 2024</b> mission pack, the tournament format before 2025. The <b>Goremongers</b> (red), cultists of Khorne with blood-filled tanks on their backs, fight the <b>Angels of Death</b> (blue) on the 2024 <b>Volkus map 1</b>.',
+    ) +
+    UL([
+      'What is different in 2024: a <b>Scouting</b> step after setting up decides the initiative in TP 1, and there are no initiative cards. The Crit Op comes from the 2024 list.',
+      'The Goremongers bring their own rules: <b>Gore Tanks</b> (the dots next to their names), <b>Sanguavitae</b> and <b>Runes of Khorne</b>.',
+      'Dice results are made up, but resolved by the rules. TP 1 and TP 2 are shown action by action, TP 3 and TP 4 in short. The official rules are binding.',
+    ]),
+  f: { all: 1, d: 38, yaw: 0, p: 1.0 },
+});
+st({
+  h: 'Mission: Crit Op Loot',
+  fn: () => S.mk.forEach(k => ring(k.x, k.y, 2.0, null, '#e9d77a')),
+  b: () =>
+    P("Volkus map 1 of 2024: stronghold B with the Angels of Death's marker on the left, stronghold A with the Goremongers' marker on the right, the centre marker at the north-east corner of ruin C.") +
+    R('Crit Op Loot:', 'Loot (1AP) on a marker the operative controls, from TP 2, not within control range of an enemy, each marker once per Turning Point: 1VP each time, at most 2VP per Turning Point.') +
+    R('Kill Op:', 'the kill grade rises with incapacitated enemies; each new grade scores 1VP, and the higher grade at the end 1VP more. Against 8 Goremongers the Angels of Death need 2, 3, 5, 6 and 8 kills; against 6 Angels of Death the Goremongers need 1, 2, 4, 5 and 6.') +
+    R('Tac Ops (secret):', 'the Goremongers choose <b>Champion</b> (Seek & Destroy): the Skullclaimer is their champion, 1VP for each enemy it incapacitates (at most 2). The Angels of Death choose <b>Contain</b> (Security): from TP 2, 1VP if no enemy is within 6" of their drop zone, 1VP more if none is in their territory.'),
+  f: { all: 1, d: 38, yaw: 0, p: 1.15 },
+});
+st({
+  h: 'The two kill teams',
+  b: () =>
+    P(
+      `<b style="color:${SIDE[1].c}">Goremongers (8):</b> ${G24('gher', 'Blood Herald')}, two ${G24('gas1', 'Aspirants')}, ${G24('gbt', 'Bloodtaker')}, ${G24('gimp', 'Impaler')}, ${G24('ginc', 'Inciter')}, ${G24('gskc', 'Skullclaimer')} and ${G24('gstk', 'Stalker')}. APL 2, Move 7", Save 5+, 10-11 wounds: fast and fragile, deadly in melee.`,
+    ) +
+    P(`<b style="color:${SIDE[0].c}">Angels of Death (6):</b> the same team as in the 2025 example: Sergeant, Heavy Intercessor, Sniper, Gunner, Warrior and Grenadier. APL 3, Save 3+, Chapter Tactics Aggressive and Sharpshooter.`) +
+    R('Gore Tanks:', 'every Goremonger starts half full (●○). Incapacitating an enemy close by fills it up by one level; each <b>Sanguavitae</b> rule (Rejuvenate, Mania, Fury, Rake, Surge, Rage) empties it by one.') +
+    R('Runes of Khorne:', 'a Goremonger never loses more than 8 wounds in one Shoot action.'),
+  f: { all: 1, d: 38 },
+});
+st({
+  h: 'Equipment',
+  fn: () => {
+    eqAdd({ id: 'totem', t: 'mkr', k: 'totem', c: '#8a2a22', l: 'Gory Totem', x: 18.2, y: 9.6 });
+    eqAdd({ id: 'cad', t: 'mkr', k: 'cadaver', c: '#6e3b2a', l: 'Bloody Cadaver', x: 26.9, y: 8.4, h: 0.4 });
+    note('eq:totem', 'Wholly within Goremonger territory, more than 2" from the objective markers. Angels of Death within 3" cannot re-roll attack dice.');
+    note('eq:cad', 'Wholly within Goremonger territory, at the drop zone: a Goremonger can pick it up and carry it.');
+  },
+  b: () =>
+    P(
+      `<b style="color:${SIDE[1].c}">Goremongers:</b> ${LK('eq:totem', 'Gory Totem')}, ${LK('eq:cad', 'Bloody Cadaver')}, Chaos Sigil and Wrist Chains. <b style="color:${SIDE[0].c}">Angels of Death:</b> Purity Seals, Tilting Shields, Frag Grenade and Krak Grenade.`,
+    ) +
+    R('Set up before the battle:', 'the Totem and the Cadaver, each wholly within Goremonger territory and more than 2" from other markers (the two may stand near each other). The Totem guards the way to the centre.'),
+  f: () => fo([21, 10], 22, { yaw: 0.3, p: 0.8 }),
+});
+st({
+  h: 'Setting up and Scouting',
+  fn: () => {
+    S.ops.forEach(o => put(o.id, o.x, o.y));
+    mv('gstk', [[22.4, 8.9]], { max: 7, l: 'Scout 2.4"' });
+    note('op:gstk', 'Moved by the Scouting option Reposition: a free Reposition, ending wholly within 3" of the Goremonger drop zone.');
+  },
+  b: () =>
+    P('Both teams set up a third of their operatives at a time, wholly within their own drop zone, all with a Conceal order. Then comes the 2024 <b>Scouting</b> step: each player picks an option in secret, both reveal.') +
+    UL([
+      '<b>Equip</b>: one more equipment option. <b>Ploy</b>: one Strategy Ploy for 0CP in TP 1. <b>Reposition</b>: one operative wholly within the drop zone makes a free Reposition and ends wholly within 3" of it.',
+      'Equip beats Ploy, Ploy beats Reposition, Reposition beats Equip. The winner decides who has the initiative in TP 1.',
+    ]) +
+    P(`The Angels of Death pick <b>Equip</b> and add a Smoke Grenade. The Goremongers pick <b>Reposition</b>: Reposition beats Equip, so they win the Scouting. Their ${G24('gstk', 'Stalker')} moves 2.4" forward towards ruin D.`),
+  f: { all: 1, d: 38, yaw: 0, p: 1.0 },
+});
+/* ---- TP 1 ---- */
+chap('TP 1');
+st({
+  ph: PH(1, SP),
+  h: 'The Goremongers take the initiative',
+  fn: () => {
+    S.ini = 1;
+    cp(0, 1);
+    cp(1, 1);
+    cp(0, -1);
+    ply(0, 'S', 'Combat Doctrine: Devastator', 'cd');
+  },
+  b: () =>
+    UL([
+      'There is no roll-off in TP 1: the Goremongers won the Scouting and choose to have the <b>initiative</b>.',
+      'Ready: each player gains 1CP (3CP each).',
+      'Gambits: both pick their <b>Primary Op</b> in secret (revealed at the end). The Angels of Death play <b>Combat Doctrine: Devastator</b> (1CP, 2CP left): ranged weapons have Balanced against targets more than 6" away. The Goremongers pass.',
+    ]),
+  f: { all: 1, d: 36 },
+});
+st({
+  ph: PH(1, FP),
+  who: 1,
+  h: 'An Aspirant rushes forward',
+  fn: () => {
+    act('gas1', 'C');
+    mv('gas1', [[24.3, 9.9], [19.9, 10.1]], { max: 7 });
+    ex('gas1');
+  },
+  b: () =>
+    P(
+      `The ${G24('gas1')} makes a <b>Reposition</b> of 5.5" (counted 2" + 5" = 7") past the south wall of stronghold A towards the centre and keeps its <b>Conceal</b> order. It stands in the open: no terrain within 1" of it (its control range) lies between it and the Angels of Death, so it is not in cover, and even with Conceal it is a valid target.`,
+    ) + R('Why so bold?', 'Goremongers want to fight, and with Runes of Khorne no single Shoot action can take more than 8 of its 10 wounds.'),
+  f: () => fo('gas1', 22, { yaw: 0.3, p: 0.8 }),
+});
+st({
+  ph: PH(1, FP),
+  who: 0,
+  h: 'Heavy bolter against Runes of Khorne',
+  fn: () => {
+    act('hvy', 'E');
+    shot('hvy', 'gas1', 'Heavy bolter (focused)');
+    dmg('gas1', 8);
+    ex('hvy');
+    note('op:gas1', '2/10: Runes of Khorne capped the damage at 8.');
+  },
+  b: () =>
+    P(`The ${N('hvy')} gets an <b>Engage</b> order and shoots the Aspirant with the focused heavy bolter, 16" away. He has not moved: Sharpshooter gives Accurate 1 and Severe; Devastator gives Balanced.`) +
+    DI(
+      [
+        ['Heavy Intercessor · heavy bolter: 5 dice, hits on 3+, damage 4 (critical 5), Piercing Crits 1. Accurate 1 keeps one normal success without rolling; Balanced re-rolls the miss, which hits', 'a c6 n5 n3 r2>n4'],
+        ['Aspirant · saves on 5+: a critical hit was kept, so Piercing Crits 1 takes one of his defence dice away', 'c6 f1', 1],
+      ],
+      'The critical save blocks the critical hit. Four normal hits remain: 4 × 4 = 16 damage. <b>Runes of Khorne</b>: no more than 8 in one Shoot action. The Aspirant survives with 2 wounds.',
+    ),
+  f: () => fo([12, 10], 30, { yaw: 0.2, p: 0.85 }),
+});
+st({
+  ph: PH(1, FP),
+  who: 1,
+  h: 'The Inciter slips into ruin D',
+  fn: () => {
+    act('ginc', 'C');
+    mv('ginc', [[24.6, 3.6], [22.6, 3.6]], { max: 7, door: 1 });
+    ex('ginc');
+  },
+  b: () =>
+    P(`The ${G24('ginc')} goes through the door of ruin D and waits under its upper floor with a <b>Conceal</b> order: 2" + 2" + 1" for the door, 5" of 7".`) +
+    R('Doors:', 'a door of a Volkus ruin is Accessible terrain: moving through it counts 1" extra.'),
+  f: () => fo('ginc', 20, { yaw: 0.4, p: 0.8 }),
+});
+st({
+  ph: PH(1, FP),
+  who: 0,
+  h: 'The Sergeant finishes the Aspirant',
+  fn: () => {
+    act('sgt', 'E');
+    mv('sgt', [[11.1, 8.2]], { max: 6 });
+    shot('sgt', 'gas1', 'Bolt rifle');
+    dmg('gas1', 2);
+    mv('sgt', [[13.6, 7.0]], { max: 3, l: 'Dash 3"' });
+    ex('sgt');
+  },
+  b: () =>
+    P(`The ${N('sgt')} uses all three AP: <b>Reposition</b> 5.9" (counted 6") into the gap south of stronghold B, <b>Shoot</b> at the wounded Aspirant 9" away, then a <b>Dash</b> of 2.8" (3") to the heavy rubble H, next to the centre marker.`) +
+    DI(
+      [
+        ['Sergeant · bolt rifle: 4 dice, hits on 3+, damage 3 (critical 4). He moved, so no Sharpshooter; Balanced (Devastator doctrine) re-rolls one miss, which hits', 'n5 n4 r1>n3 f1'],
+        ['Aspirant · saves on 5+', 'n5 f3 f1', 1],
+      ],
+      'One hit blocked, two get through: 6 damage against 2 wounds. <b>Incapacitated</b>: the first kill for the Angels of Death (kill grade 1 needs 2 kills).',
+    ),
+  f: () => fo([15, 9], 22, { yaw: 0.2, p: 0.8 }),
+});
+st({
+  ph: PH(1, FP),
+  who: 1,
+  h: 'The Blood Herald answers',
+  fn: () => {
+    act('gher', 'E');
+    mv('gher', [[19.8, 9.6]], { max: 7 });
+    shot('gher', 'sgt', 'Icon of Khorne');
+    dmg('sgt', 4);
+    ex('gher');
+  },
+  b: () =>
+    P(`The ${G24('gher', 'Blood Herald')} (<b>Engage</b>) makes a <b>Reposition</b> of 6.2" (7") next to the Gory Totem and shoots the Sergeant with the Icon of Khorne (Range 8", Saturate), 6.7" away.`) +
+    R('Saturate:', 'the heavy rubble H right beside the Sergeant would give him cover, but Saturate means the defender cannot keep cover saves.') +
+    DI(
+      [
+        ['Blood Herald · Icon of Khorne: 4 dice, hits on 2+, damage 4 (critical 4), Saturate', 'c6 n4 n3 f1'],
+        ['Sergeant · saves on 3+; Hardy makes a 5 a critical save', 'c5 n3 f2', 1],
+      ],
+      'The critical save blocks the critical hit, the 3 a normal one. 4 damage: Sergeant 11/15.',
+    ),
+  f: () => fo([17, 8.5], 18, { yaw: 0.3, p: 0.8 }),
+});
+st({
+  ph: PH(1, FP),
+  who: 0,
+  h: 'The Sniper and the Chaos Sigil',
+  fn: () => {
+    act('snp', 'E');
+    shot('snp', 'gher', 'Bolt sniper rifle (mortis)');
+    dmg('gher', 6);
+    ex('snp');
+    note('op:gher', '5/11. Impending Apotheosis used (once per battle). Chaos Sigil used in TP 1.');
+  },
+  b: () =>
+    P(`The ${N('snp')} does not move (Sharpshooter: Accurate 1 and Severe) and shoots the Herald with the mortis profile, 17" away: Atk 4, Hit 2+, damage 3/3, Devastating 3, Piercing 1.`) +
+    R('Chaos Sigil (Goremonger equipment):', 'once per Turning Point, at the start of the Roll Defence Dice step: the Piercing of the weapon gets 1 worse. Piercing 1 is gone: the Herald rolls all three defence dice.') +
+    DI(
+      [
+        ['Sniper · bolt sniper rifle (mortis): 4 dice, hits on 2+, damage 3 (critical 3), Devastating 3, Piercing 1. Accurate 1 keeps one success without rolling; Balanced re-rolls the miss, still a miss', 'a c6 n3 r1>f1'],
+        ['Blood Herald · saves on 5+, all three dice (Chaos Sigil)', 'n5 f3 f2', 1],
+      ],
+      'Devastating 3: the critical success inflicts 3 damage at once. The 5 blocks one normal hit. Left: the critical (3) and one normal (3). <b>Impending Apotheosis</b> (once per battle): the Herald ignores the Normal Dmg. 6 damage in total: Herald 5/11.',
+    ),
+  f: () => fo([11, 10], 30, { yaw: 0.1, p: 0.85 }),
+});
+st({
+  ph: PH(1, FP),
+  h: 'Both teams move up',
+  fn: () => {
+    act('gimp', 'C');
+    mv('gimp', [[24.6, 9.9], [22.8, 10.3]], { max: 7 });
+    ex('gimp');
+    act('war', 'C');
+    mv('war', [[9.25, 10.0]], { max: 6, l: '5"' });
+    mv('war', [[9.25, 11.9]], { max: 3, door: 1, l: 'Dash 2" + door 1"' });
+    ex('war');
+    act('gbt', 'C');
+    mv('gbt', [[24.9, 10.0], [26.3, 9.1]], { max: 7 });
+    eqDel('cad');
+    tok('gbt', 'cad');
+    ex('gbt');
+    act('gun', 'C');
+    mv('gun', [[5.1, 1.2], [7.1, 1.1]], { max: 6 });
+    mv('gun', [[10.1, 1.1]], { max: 3, l: 'Dash 3"' });
+    ex('gun');
+    act('gskc', 'C');
+    mv('gskc', [[21.4, 21.1], [18.6, 21.1]], { max: 7 });
+    ex('gskc');
+    act('grn', 'C');
+    mv('grn', [[9.8, 19.6]], { max: 6 });
+    ex('grn');
+    act('gas2', 'C');
+    mv('gas2', [[23.0, 18.1]], { max: 7 });
+    ex('gas2');
+    note('op:gbt', 'Carries the Bloody Cadaver (Pick Up Marker, 1AP).');
+  },
+  b: () =>
+    P('The players keep alternating. In short:') +
+    UL([
+      `Goremongers: the ${G24('gimp', 'Impaler')} waits south of stronghold A. The ${G24('gbt', 'Bloodtaker')} moves to the Bloody Cadaver and picks it up (<b>Pick Up Marker</b>, 1AP): from now on he controls it wherever he goes. The ${G24('gskc', 'Skullclaimer')} goes north of the light rubble I, the second ${G24('gas2', 'Aspirant')} stays in reserve. All Conceal.`,
+      `Angels of Death: the ${N('war')} moves 5" and dashes through the door into stronghold B (2" + 1" for the door), under its upper floor. The ${N('gun')} runs along the south edge behind ruin C, the ${N('grn')} goes north. All Conceal.`,
+    ]),
+  f: { all: 1, d: 36 },
+});
+st({
+  ph: PH(1, FP),
+  who: 1,
+  h: 'Last activation: the Stalker climbs',
+  fn: () => {
+    act('gstk', 'C');
+    mv('gstk', [[22.3, 7.9], [22.1, 7.0, 3.55], [20.9, 4.6, 3.55]], { max: 7, climb: 2, nochk: 1, l: '1" + 1" + climb 2" + 3"' });
+    ex('gstk');
+    note('op:gstk', 'On the upper floor of ruin D, 3.55" up: Vantage terrain.');
+  },
+  b: () =>
+    P(
+      `All Angels of Death are expended. They could counteract now (Astartes may do so with any order), but nothing is in reach. The ${G24('gstk')} is the last operative of the Turning Point: <b>Reposition</b> up the north edge of ruin D and across its upper floor to the west side, 3.55" up.`,
+    ) +
+    R('Climbing Picks:', 'whenever the Stalker climbs up, the vertical distance counts as 2", however high. So: 1" + 1" + climb 2" + 3" on the floor = 7" of his 7".') +
+    P('From up there he looks down on the Sergeant by the centre marker. The Goremongers gamble that they win the next roll-off.'),
+  f: () => fo([20, 6], 18, { yaw: 0.5, p: 0.7 }),
+});
+/* ---- TP 2 ---- */
+chap('TP 2');
+st({
+  ph: PH(2, SP),
+  h: 'The gamble works',
+  fn: () => {
+    readyAll();
+    S.ini = 1;
+    cp(1, 1);
+    cp(0, 2);
+    gt('gbt', 2);
+    cp(1, -2);
+    ply(1, 'S', 'Enhanced Violence', 'enhv');
+    ply(1, 'S', 'Gory Tenacity', 'gten');
+    ply(0, 'S', 'Combat Doctrine: Assault', 'cd');
+    note('op:gbt', 'Gore Tank full: the Bloody Cadaver he carries fed it in the Ready step.');
+  },
+  b: () =>
+    P('From TP 2 there is a roll-off for the initiative: Goremongers 5, Angels of Death 3. The Goremongers choose to keep it.') +
+    DI([
+      ['Goremongers', 'n5'],
+      ['Angels of Death', 'f3'],
+    ]) +
+    UL([
+      'Ready: Goremongers +1CP (4CP), Angels of Death +2CP (4CP).',
+      `<b>Bloody Cadaver</b>: the ${G24('gbt', 'Bloodtaker')} controls it and no enemy is near: his Gore Tank goes up to full (●●).`,
+      '<b>Enhanced Violence</b> (1CP): Goremongers with a half tank have Balanced on their melee weapons, with a full tank Relentless. <b>Gory Tenacity</b> (1CP): the first strike against a fighting Goremonger is halved. 2CP left.',
+      "<b>Combat Doctrine: Assault</b> for the Angels of Death, free through the Sergeant's Doctrine Warfare: Balanced in melee.",
+    ]),
+  f: { all: 1, d: 36 },
+});
+st({
+  ph: PH(2, FP),
+  who: 1,
+  h: 'The Stalker drops onto the Sergeant',
+  fn: () => {
+    act('gstk', 'E');
+    mv('gstk', [[19.4, 4.1], [15.9, 6.9]], { max: 9, charge: 1, drop: 3.55, nochk: 1, l: 'Charge 2" + drop 2" + 5"' });
+    gt('gstk', 0);
+    dmg('sgt', 2);
+    cp(1, -1);
+    ply(1, 'F', 'Unbridled Aggression', 'unag');
+    dmg('sgt', 9);
+    dmg('gstk', 3);
+    gt('gstk', 1);
+    ex('gstk');
+    note('op:gstk', '7/10. Gore Tank: half → empty (Rake) → half again (kill within control range).');
+  },
+  b: () =>
+    P(
+      `The ${G24('gstk')} gets an <b>Engage</b> order and <b>charges</b> (Move 7" + 2"): 1.6" off the edge of the floor (2"), a drop of 3.55" (2" are ignored, 1.55" count 2"), then 4.5" to the Sergeant (5"): 9".`,
+    ) +
+    R('Rake (Sanguavitae):', 'after the charge move, D3 damage to an enemy within control range: 2. Gore Tank half → empty. Sergeant 9/15. With an empty tank, Enhanced Violence gives him nothing.') +
+    R('Rooftop Stalker:', 'he dropped from Vantage at least 2" up in this activation: his pickrippers have Relentless.') +
+    R('Unbridled Aggression (1CP):', 'he charged this activation: at the end of the Roll Attack Dice step his weapons gain Severe.') +
+    DI(
+      [
+        ['Stalker · pickrippers: 4 dice, hits on 3+, damage 4 (critical 5), Rending. Relentless lets him re-roll the two misses, both hit. He has no critical, so Severe turns one normal success into a critical (Rending then does nothing): 1 critical and 3 normal successes', 'n4 n4 r2>n5 r1>n3'],
+        ['Sergeant · chainsword: 4 dice, hits on 3+, damage 4 (critical 5), Rending (Aggressive). Balanced (Assault doctrine) re-rolls the 1, still a miss. Rending turns one normal success into a critical: 2 critical and 1 normal success', 'c6 n5 n3 r1>f2'],
+      ],
+    ) +
+    FI(
+      ['gstk', 10],
+      ['sgt', 9],
+      [
+        ['gstk', 'c', 5],
+        ['sgt', 'c', 3, 'Critical damage 5, but <b>Gory Tenacity</b> halves the first strike against a Goremonger in this fight: 3.'],
+        ['gstk', 'n', 4, 'The fight ends at once.'],
+      ],
+    ) +
+    P("The kill happened within the Stalker's control range: his Gore Tank fills up again to half.") +
+    P(KD('1 Angel of Death', 1, 1)),
+  f: () => fo([16, 6], 18, { yaw: 0.3, p: 0.75 }),
+});
+st({
+  ph: PH(2, FP),
+  who: 0,
+  h: 'Revenge from the Gunner',
+  fn: () => {
+    vp(1, 1);
+    act('gun', 'E');
+    mv('gun', [[16.0, 1.0]], { max: 6 });
+    shot('gun', 'gstk', 'Krak grenade launcher');
+    dmg('gstk', 7);
+    ex('gun');
+  },
+  b: () =>
+    P(`The ${N('gun')} makes a <b>Reposition</b> of 5.9" (6") along the south edge past ruin C and shoots the Stalker with the krak profile of his auxiliary grenade launcher: 4 dice, 3+, damage 4/5, Piercing 1.`) +
+    UL([
+      '<b>Chaos Sigil</b> (once per Turning Point, a new Turning Point): Piercing 1 is ignored, the Stalker keeps all three defence dice.',
+      'The east wall of ruin C is within 1" of the Stalker (his control range) and between them: he is in cover and keeps one normal save without rolling.',
+    ]) +
+    DI(
+      [
+        ['Gunner · krak grenade launcher: 4 dice, hits on 3+, damage 4 (critical 5), Piercing 1 (ignored: Chaos Sigil). He moved, so no Sharpshooter', 'c6 n5 n4 n3'],
+        ['Stalker · saves on 5+: one normal save kept for cover, both rolled dice miss', 'cv f2 f1', 1],
+      ],
+      'The cover save blocks one normal hit. 5 + 4 + 4 = 13 damage, Runes of Khorne caps it at 8: more than his 7 wounds. The Stalker is <b>incapacitated</b>.',
+    ) +
+    P(KD('2 Goremongers', 1, 1)),
+  f: () => fo([16, 4], 18, { yaw: 0.2, p: 0.75 }),
+});
+st({
+  ph: PH(2, FP),
+  who: 1,
+  h: 'Dash and Spray',
+  fn: () => {
+    vp(0, 1);
+    act('ginc', 'E');
+    mv('ginc', [[19.8, 3.3]], { max: 3, l: 'Dash 3"' });
+    shot('ginc', 'gun', 'Dual autopistols (focused)');
+    dmg('gun', 8);
+    tok('gun', 'bleed');
+    ex('ginc');
+  },
+  b: () =>
+    P(`The ${G24('ginc')} changes to <b>Engage</b> and uses <b>Dash and Spray</b> (1AP): a free Dash of 2.8" (3") out of the open west side of ruin D, then a free Shoot with the focused dual autopistols at the Gunner, 4.4" away.`) +
+    DI(
+      [
+        ['Inciter · focused autopistols: 4 dice, hits on 3+, damage 2 (critical 2), Ceaseless, Devastating 1, Rending. Ceaseless re-rolls both 2s, both hit; Rending turns one normal success into a critical', 'c6 n4 r2>n5 r2>n3'],
+        ['Gunner · saves on 3+', 'n3 f2 f1', 1],
+      ],
+      'Devastating 1: each of the two critical successes inflicts 1 damage at once (2). The 3 blocks one normal hit. Left: 2 + 2 + 2 = 6. In total 8: Gunner 6/14, now injured (Move −2", Hit 1 worse). He gets a <b>Bleeding</b> token (♦).',
+    ) +
+    R('Bleeding:', 'a Goremonger within 8" of the Gunner can remove the token in its activation to fill its own Gore Tank by one level.'),
+  f: () => fo([18, 2.5], 18, { yaw: 0.3, p: 0.75 }),
+});
+st({
+  ph: PH(2, FP),
+  who: 0,
+  h: 'Loot in stronghold B',
+  fn: () => {
+    act('war', 'C');
+    mv('war', [[10.5, 14.0]], { max: 6 });
+    loot('m1', 0);
+    ex('war');
+  },
+  b: () =>
+    P(`The ${N('war')} keeps <b>Conceal</b>, moves 2.4" (3") to the marker inside stronghold B and controls it. <b>Loot</b> (1AP): <b>1VP</b>.`) + R('Loot:', 'each marker can be looted once per Turning Point, and a player scores at most 2VP from Loot per Turning Point.'),
+  f: () => fo('war', 18, { yaw: -0.3, p: 0.75 }),
+});
+st({
+  ph: PH(2, FP),
+  who: 1,
+  h: 'The Herald takes the centre',
+  fn: () => {
+    act('gher', 'C');
+    mv('gher', [[16.5, 7.0]], { max: 7 });
+    gt('gher', 0);
+    heal('gher', 3);
+    gt('gher', 1);
+    untok('gun', 'bleed');
+    gt('gher', 2);
+    loot('m2', 1);
+    ex('gher');
+    note('op:gher', '8/11, Gore Tank full: Rejuvenate (half → empty), Khorne\'s Favour (→ half), Bleeding token of the Gunner (→ full).');
+  },
+  b: () =>
+    P(`The ${G24('gher', 'Blood Herald')} (5/11) changes to <b>Conceal</b> and makes a <b>Reposition</b> of 4.2" (5") to the centre marker. Nobody contests it: he controls it. Before and after his actions he refuels:`) +
+    UL([
+      '<b>Rejuvenate</b> (Sanguavitae): D3+1 wounds back, the D3 shows 2: +3, Herald 8/11. Gore Tank half → empty.',
+      "<b>Khorne's Favour</b>: once per activation, if his tank is empty, it goes up: empty → half.",
+      'The Gunner 6" away carries a <b>Bleeding</b> token: the Herald removes it, half → full.',
+    ]) +
+    P('<b>Loot</b> (1AP) on the centre marker: <b>1VP</b> for the Goremongers.'),
+  f: () => fo([16, 6.5], 18, { yaw: 0.2, p: 0.75 }),
+});
+st({
+  ph: PH(2, FP),
+  who: 0,
+  h: 'Severe saves the shot',
+  fn: () => {
+    act('hvy', 'E');
+    shot('hvy', 'gher', 'Heavy bolter (focused)');
+    dmg('gher', 4);
+    ex('hvy');
+  },
+  b: () =>
+    P(`The ${N('hvy')} stays put (Sharpshooter) and shoots the Herald on the centre marker, 13" away. Conceal does not protect him: the heavy rubble H is within 1" of him, but not between them, so he is not in cover.`) +
+    DI(
+      [
+        ['Heavy Intercessor · heavy bolter: Accurate 1 keeps one success without rolling. He has no critical, so Severe turns the 5 into one', 'a c5 n3 f2 f1'],
+        ['Blood Herald · saves on 5+: Piercing Crits 1 takes one dice away (the Chaos Sigil was already used this Turning Point)', 'c6 n5', 1],
+      ],
+      'The critical save blocks the critical hit, the 5 one normal hit. 4 damage: Herald 4/11. He keeps the marker.',
+    ) +
+    R('Severe:', 'if you keep no critical success, one normal success becomes critical. Piercing Crits and Devastating then work; Rending does not.'),
+  f: () => fo([10, 8], 28, { yaw: 0.1, p: 0.85 }),
+});
+st({
+  ph: PH(2, FP),
+  who: 1,
+  h: 'The Impaler drags the Gunner',
+  fn: () => {
+    act('gimp', 'E');
+    gt('gimp', 0);
+    mv('gimp', [[19.0, 8.9], [19.0, 6.0]], { max: 8, l: '5" + 3" (Surge)' });
+    shot('gimp', 'gun', 'Fleshskewer');
+    mv('gun', [[17.0, 2.7]], { nochk: 1, l: 'Drag 2"' });
+    dmg('gun', 5);
+    tok('gun', 'stun');
+    ex('gimp');
+  },
+  b: () =>
+    P(`The ${G24('gimp')} wants the wounded Gunner. <b>Surge</b> (Sanguavitae, tank half → empty): +1" for this <b>Reposition</b>, 8" around the heavy rubble G. Then <b>Shoot</b> with the fleshskewer (Range 8", Piercing Crits 1, Stun, Drag), 5.8" away.`) +
+    DI(
+      [
+        ['Impaler · fleshskewer: 4 dice, hits on 3+, damage 4 (critical 5), Piercing Crits 1, Drag, Stun', 'c6 n4 f2 f1'],
+        ['Gunner · saves on 3+: Piercing Crits 1 leaves him two dice', 'n3 f1', 1],
+      ],
+      'One critical success gets through. <b>Drag</b>: before damage, the Gunner is pulled up to 2" per unblocked success towards the Impaler: 2". Then 5 damage: Gunner 1/14. <b>Stun</b>: a critical success was kept, so he has −1 APL until the end of his next activation (✷).',
+    ),
+  f: () => fo([18, 3.5], 16, { yaw: 0.3, p: 0.75 }),
+});
+st({
+  ph: PH(2, FP),
+  h: 'The rest of TP 2',
+  fn: () => {
+    act('snp', 'C');
+    ex('snp');
+    act('gbt', 'C');
+    mv('gbt', [[22.0, 8.9]], { max: 7 });
+    gt('gbt', 1);
+    gt('gimp', 1);
+    ex('gbt');
+    act('gun', 'E');
+    shot('gun', 'gimp', 'Bolt rifle');
+    dmg('gimp', 3);
+    untok('gun', 'stun');
+    ex('gun');
+    act('gskc', 'C');
+    mv('gskc', [[17.0, 20.5], [15.9, 18.9]], { max: 7 });
+    ex('gskc');
+    act('grn', 'C');
+    mv('grn', [[12.6, 19.6]], { max: 6 });
+    ex('grn');
+    act('gas2', 'C');
+    ex('gas2');
+  },
+  b: () =>
+    UL([
+      `The ${N('snp')} sees no good target and changes to <b>Conceal</b>.`,
+      `The ${G24('gbt', 'Bloodtaker')} carries the Cadaver 4.3" forward and uses <b>Transfusion Ritual</b> (1AP): his tank full → half, the Impaler's (4.2" away) empty → half.`,
+      `The ${N('gun')} (1 wound, stunned: APL 2) is caught in the open, too slow to escape (injured: Move 4"). He shoots back at the Impaler with his bolt rifle (injured: Hit 4+): 3 damage, Impaler 7/10. The stun ends with this activation.`,
+      `The ${G24('gskc', 'Skullclaimer')} creeps along the north of the killzone to the light rubble J, 3.4" from the ${N('grn')}, who moves to the north-east corner of stronghold B. The second Aspirant stays in reserve.`,
+    ]),
+  f: { all: 1, d: 36 },
+});
+st({
+  ph: 'TP 2 · End',
+  h: 'Score after TP 2',
+  fn: () => {
+    unloot();
+    vp(0, 2);
+  },
+  b: () =>
+    UL([
+      'Loot: 1VP each (already counted).',
+      'Kill Op: 1VP each for kill grade 1 (already counted).',
+      '<b>Contain</b> (Angels of Death Tac Op, revealed with its first VP): no Goremonger within 6" of their drop zone (1VP) and none in their territory (1VP): <b>2VP</b>.',
+      'Champion: the Skullclaimer has not incapacitated anybody yet.',
+    ]) + P('Angels of Death 4VP, Goremongers 2VP.'),
+  f: { all: 1, d: 38 },
+});
+/* ---- TP 3 ---- */
+chap('TP 3');
+st({
+  ph: PH(3, SP),
+  h: 'Hunt for Blood',
+  fn: () => {
+    readyAll();
+    S.ini = 1;
+    cp(1, 1);
+    cp(0, 2);
+    gt('gbt', 2);
+    cp(1, -2);
+    ply(1, 'S', 'Hunt for Blood', 'hfb');
+    ply(1, 'S', 'Gory Tenacity', 'gten');
+    act('gskc', 'E');
+    mv('gskc', [[14.2, 18.9]], { max: 3, charge: 1, l: 'Charge 2"' });
+    O('gskc').act = false;
+    cp(0, -1);
+    ply(0, 'S', 'Combat Doctrine: Tactical', 'cd');
+  },
+  b: () =>
+    P('Roll-off: Goremongers 4, Angels of Death 2. The Goremongers keep the initiative (+1CP, 3CP); the Angels of Death gain 2CP (6CP). The Cadaver fills the Bloodtaker\'s tank again.') +
+    R('Hunt for Blood (1CP):', 'one Goremonger with a Conceal order changes to Engage and makes a free Charge of no more than 3". The Skullclaimer charges the Grenadier: 1.7" (2"). He is not activated by this.') +
+    R('Gory Tenacity (1CP)', 'again for this Turning Point; 1CP left.') +
+    P('The Angels of Death play <b>Combat Doctrine: Tactical</b> for 1CP (the Sergeant who made it free is gone): Balanced for ranged weapons within 6".'),
+  f: () => fo([13, 19], 22, { yaw: 2.8, p: 0.95 }),
+});
+st({
+  ph: PH(3, FP),
+  who: 1,
+  h: 'Fury: two fights',
+  fn: () => {
+    act('gskc', 'E');
+    gt('gskc', 0);
+    dmg('grn', 11);
+    dmg('gskc', 6);
+    dmg('grn', 3);
+    gt('gskc', 1);
+    vp(1, 2);
+    cp(1, 1);
+    ex('gskc');
+    note('op:gskc', '4/10, injured. Champion: 1 enemy incapacitated.');
+  },
+  b: () =>
+    P(`The ${G24('gskc')} uses <b>Fury</b> (Sanguavitae, tank half → empty): two Fight actions in this activation, the second one free. Great chainaxe: 4 dice, 3+, damage 5/6, <b>Brutal</b> (the Grenadier can only block with critical successes).`) +
+    DI(
+      [
+        ['Fight 1 · Skullclaimer · great chainaxe: 4 dice, hits on 3+, damage 5 (critical 6), Brutal: 1 critical and 1 normal success', 'c6 n4 f2 f1'],
+        ['Grenadier · chainsword: 5 dice, hits on 3+, damage 4 (critical 5), Rending: 2 normal successes, which Brutal does not let him use to block', 'n5 n4 f2 f2 f1'],
+      ],
+    ) +
+    FI(
+      ['gskc', 10],
+      ['grn', 14],
+      [
+        ['gskc', 'c', 6],
+        ['grn', 'n', 2, 'Damage 4, halved by <b>Gory Tenacity</b> to 2 (first strike against him in this fight).'],
+        ['gskc', 'n', 5],
+        ['grn', 'n', 4, 'The Skullclaimer is now injured: Hit 1 worse.'],
+      ],
+    ) +
+    DI([
+      ['Fight 2 (free) · Skullclaimer, injured: hits on 4+ now: 1 critical success', 'c6 f3 f3 f2'],
+      ['Grenadier: 1 normal success, useless for blocking (Brutal)', 'n3 f2 f1 f1 f1'],
+    ]) +
+    FI(['gskc', 4], ['grn', 3], [['gskc', 'c', 6, 'The Grenadier falls before he can strike back.']]) +
+    UL([
+      '<b>Claim Skull</b>: he incapacitated an enemy with the great chainaxe: +1CP. Gore Tank empty → half (kill within control range).',
+      `<b>Champion</b> (Goremonger Tac Op, revealed now): 1VP. Kill Op: 2 Angels of Death incapacitated, kill grade 2: 1VP.`,
+    ]),
+  f: () => fo([13.4, 19.2], 20, { yaw: 2.8, p: 0.95 }),
+});
+st({
+  ph: PH(3, FP),
+  h: 'TP 3 in short',
+  fn: () => {
+    act('snp', 'E');
+    shot('snp', 'gher', 'Mortis');
+    dmg('gher', 4);
+    ex('snp');
+    vp(0, 1);
+    act('ginc', 'E');
+    shot('ginc', 'gun', 'Dual autopistols (focused)');
+    dmg('gun', 1);
+    gt('ginc', 2);
+    ex('ginc');
+    act('war', 'C');
+    loot('m1', 0);
+    ex('war');
+    act('gimp', 'C');
+    mv('gimp', [[16.4, 6.5]], { max: 7 });
+    loot('m2', 1);
+    ex('gimp');
+    act('hvy', 'C');
+    ex('hvy');
+    act('gbt', 'C');
+    mv('gbt', [[18.6, 8.8]], { max: 7 });
+    ex('gbt');
+    act('gas2', 'C');
+    ex('gas2');
+    vp(0, 1);
+  },
+  b: () =>
+    UL([
+      `The ${N('snp')} shoots the Herald on the centre marker (4 wounds left): the Devastating 3 of one critical success and a normal hit are enough. <b>Incapacitated</b>. 3 Goremongers down: kill grade 2, 1VP.`,
+      `The ${G24('ginc')} shoots the Gunner (1 wound), 1.4" away. His first critical success inflicts Devastating 1 at once: <b>incapacitated</b> before any defence dice. The Gunner was visible and within 2": the Inciter's tank fills up (half → full). (<b>Incite the Hunt</b> would only work from more than 2" away.) 3 kills: still kill grade 2.`,
+      `The ${N('war')} loots stronghold B again: 1VP.`,
+      `The ${G24('gimp')} (7/10) takes over the centre marker (Reposition 2.6", counted 3") and loots it: 1VP.`,
+      'The Heavy Intercessor changes to Conceal: the Goremongers are now hidden behind terrain. The Bloodtaker and the Aspirant close up behind the Impaler.',
+      '<b>End of TP 3</b>: Contain: the Skullclaimer stands in Angels of Death territory, but more than 6" from their drop zone: 1VP.',
+    ]),
+  fn2: null,
+  f: { all: 1, d: 36 },
+});
+/* ---- TP 4 ---- */
+chap('TP 4');
+st({
+  ph: PH(4, SP),
+  h: 'TP 4 in short',
+  fn: () => {
+    readyAll();
+    unloot();
+    S.ini = 0;
+    cp(0, 1);
+    cp(1, 2);
+    act('snp', 'E');
+    shot('snp', 'gimp', 'Mortis');
+    dmg('gimp', 7);
+    ex('snp');
+    act('gbt', 'C');
+    mv('gbt', [[16.4, 6.5]], { max: 7 });
+    loot('m2', 1);
+    ex('gbt');
+    act('war', 'C');
+    loot('m1', 0);
+    ex('war');
+    act('gskc', 'E');
+    ex('gskc');
+  },
+  b: () =>
+    UL([
+      'The Angels of Death win the roll-off and take the initiative.',
+      `Their ${N('snp')} shoots the Impaler on the centre marker. 10 damage, but Runes of Khorne stop it at 8 and the Impaler had 7: <b>incapacitated</b>. 4 Goremongers down: still kill grade 2.`,
+      `The ${G24('gbt', 'Bloodtaker')} steps onto the free centre marker and loots it (1VP).`,
+      `The ${N('war')} loots stronghold B a third time (1VP).`,
+      `The ${G24('gskc')} has no target in reach of his 2 remaining wounds; he waits behind stronghold B.`,
+      'Nobody else can reach an enemy: the remaining operatives hold their positions with Conceal.',
+      'Roll-off: Angels of Death +1CP, Goremongers +2CP.',
+    ]),
+  f: { all: 1, d: 36 },
+});
+st({
+  ph: 'End of the battle',
+  h: 'Primary Ops and result',
+  fn: () => {
+    vp(0, 1);
+    vp(0, 2);
+    vp(1, 2);
+  },
+  b: () =>
+    UL([
+      'Contain scores 1VP for TP 4. Kill Op at the end: both have kill grade 2 (4 and 3 kills), so nobody gets the extra 1VP.',
+      'The secret <b>Primary Ops</b> are revealed: the Angels of Death chose their Tac Op (Contain scored 4VP): half of it, rounded up, is <b>+2VP</b>. The Goremongers chose the Crit Op (Loot scored 3VP): <b>+2VP</b>.',
+    ]) +
+    P('<b>Result: Angels of Death 11VP, Goremongers 8VP.</b> The Angels of Death win.') +
+    R('What made the difference:', 'the Goremongers won fights where they reached them (Stalker, Skullclaimer), but lost four operatives to long shots on the way. Runes of Khorne kept many alive, yet the Angels of Death scored Contain every Turning Point.'),
+  f: { all: 1, d: 38 },
+});
+/* example/60-ao26: Example 5, Approved Ops 2026: Sanctifiers vs Plague Marines, Crit Op Sacred Ground, Volkus map 1 of 2026 */
+/* ---------- Sanctifier datacards (own summaries of the official team rules) ---------- */
+const SNX = { r: 0.49 };
+const SNHF = WP('Hand flamer', 4, 3, '3/3', 'Range 6", Saturate, Torrent 1", Blaze');
+const SN = (n, w, wp, ab, x) => Object.assign({ n: 'Sanctifier ' + n, apl: 2, mv: 6, sv: 5, w, base: '25 mm', wp, ab, op: SNX }, x || {});
+DC.sconf = SN('Confessor', 10, [WP('Mace of Censure', 4, 3, '5/5', 'Brutal, Shock')], [
+  ['Commanding Declamation', 'Once per battle, when an enemy visible to and within 6" would perform an action: roll a D6; if it is higher than its APL, it cannot perform that action this activation.'],
+  ['Lead the Procession', 'From TP 2, as ORATOR: after its Charge, Fall Back or Reposition, Sanctifiers that benefit from the SERMON and see it can make a free move of up to 3".'],
+], { base: '32 mm', op: { r: 0.63 } });
+DC.scher = SN('Cherub', 5, [WP('Incentiviser', 3, 5, '1/3', 'Shock')], [
+  ['Cherub', 'Counts 1 APL less for controlling markers. With a Conceal order and in cover it cannot be a valid target (except within 2").'],
+  ['Fly', 'Instead of moving for Charge, Fall Back or Reposition, remove it and set it up wholly within 7" horizontally (no extra 2" for a Charge); not within control range of an enemy unless it charges.'],
+  ['Incentivise (1AP)', 'Another Sanctifier (not Confessor, Death Cult Assassin, Miraculist or ORATOR) visible and within 2" gets +1 APL until the end of its next activation.'],
+], { mv: 7 });
+DC.scfl = SN('Conflagrator', 7, [WP('Twin hand flamers (focused)', 4, 2, '3/3', 'Range 6", Saturate, Torrent 2", Blaze'), WP('Gun butts', 4, 4, '2/3')], [['Sanctification Rack', 'Can throw a Sanctification Orb even without the equipment, in addition to the once per Turning Point.']]);
+DC.sdca = SN('Death Cult Assassin', 8, [WP('Throwing knives', 4, 3, '2/5', 'Range 6", Silent'), WP('Ritual blades', 4, 2, '4/6')], [['Bladed Stance', 'When fighting or retaliating, one success can be resolved first, to block.']], { apl: 3 });
+DC.sdrill = SN('Drill Abbot', 7, [WP('Great hammer', 4, 4, '4/4', 'Brutal, Shock')], [['Null Skull', 'Enemies within 4" cannot have their APL increased.']]);
+DC.smira = SN('Miraculist', 7, [WP('Holy light', 4, 2, '4/3', 'Range 8", Devastating 3, Limited 1, Piercing 1, Saturate, Blaze'), WP('Fists', 2, 5, '1/2')], [
+  ['Miracle', 'The first time she would be incapacitated, she is not: 1 wound left, cannot be incapacitated for the rest of the action, all remaining attack dice are discarded, then a free Dash or Fall Back (max. 3").'],
+], { sv: 4 });
+DC.smiss = SN('Missionary', 8, [WP('Ministorum flamer', 4, 2, '4/4', 'Range 8", Saturate, Torrent 2", Blaze'), WP('Brazier of holy fire', 4, 2, '4/4', 'Range 4", Saturate, Torrent 1", Blaze')], [['Spread the Word', 'More than 6" from other friendly operatives: its weapons have Severe.']]);
+DC.spers = SN('Persecutor', 7, [SNHF, WP('Eviscerator', 4, 4, '5/6', 'Brutal')], [
+  ['Merciless Castigation', 'The first Fight action in each activation: if neither it nor the enemy is incapacitated, it can fight again at once for free, against the same enemy.'],
+  ['Fanatical Retribution', 'If it is incapacitated in a Fight action, it can strike once more with an unresolved success first.'],
+]);
+DC.sprea1 = SN('Preacher', 7, [WP('Hand flamer', 4, 2, '3/3', 'Range 6", Saturate, Torrent 1", Blaze'), WP('Chainsword', 4, 4, '4/5')], [['Defend the Faith', 'While it controls an objective marker, it benefits from the SERMON.']]);
+DC.sprea2 = DC.sprea1;
+DC.ssalv = SN('Salvationist', 7, [WP('Soulstave', 3, 5, '2/3')], [
+  ['Medikit (1AP)', 'A friendly Sanctifier within its control range regains up to 2D3 wounds. Not within control range of an enemy.'],
+  ['Conversion Field', 'A shooter more than 6" away shooting a Sanctifier within 6" of it: Save 1 better.'],
+]);
+const SNW = [
+  ['Ministorum Sermon', 'sermon', 'Faction rule · Sanctifiers', 'STRATEGIC GAMBIT: one Sanctifier becomes the ORATOR (the Confessor, while he lives). Sanctifiers within 3" of the ORATOR (6" if it is the Confessor), or activated there, benefit from the SERMON: Normal and Critical Dmg of 4 or more inflicts 1 less damage on them.'],
+  ['SERMON', 'sermk', 'Faction rule · Sanctifiers', 'Sanctifiers within 3" of the ORATOR (6" for the Confessor): Normal and Critical Dmg of 4 or more inflicts 1 less damage on them.'],
+  ['Blaze', 'blaze', 'Weapon rule · Sanctifiers', 'If the weapon inflicts damage with a critical success, the target gains a Blaze token. When an operative with a Blaze token is activated, it suffers D3 damage; then its player either rolls a D6 (token removed on 3+) or takes −1 APL for that activation to remove it.'],
+  ['Fly', 'fly', 'Ability · Cherub', 'Instead of moving for Charge, Fall Back or Reposition, the Cherub is removed and set up wholly within 7" horizontally of where it was: walls and terrain do not matter.'],
+  ['Miracle', 'mirac', 'Ability · Miraculist', 'The first time she would be incapacitated, she is not: 1 wound left, all remaining attack dice are discarded, then a free Dash or Fall Back (max. 3").'],
+  ['Zealous Persecution', 'zealp', 'Strategy Ploy · Sanctifiers · 1CP', 'Until the end of the Turning Point: a Sanctifier that fights in an activation in which it charged has Lethal 5+ on its melee weapons.'],
+  ['Merciless Castigation', 'mercc', 'Ability · Persecutor', 'The first Fight action in each activation: if neither side is incapacitated, it fights again at once for free, against the same enemy.'],
+  ['Redeemed Through Fire', 'redft', 'Firefight Ploy · Sanctifiers · 1CP', 'When a Sanctifier with a Blaze weapon is incapacitated: each enemy visible to and within 2" of it gains a Blaze token.'],
+  ['Ecclesiarchy Texts', 'eccl', 'Faction equipment · Sanctifiers', "In the Ready step of each Strategy phase, roll 3D6: if the result is less than the ORATOR's remaining wounds, gain 1CP. The ORATOR is chosen later, in the Gambit step, so this does nothing in TP 1."],
+  ['Medikit', 'medik', 'Unique action · Salvationist · 1AP', 'A friendly Sanctifier within its control range regains up to 2D3 lost wounds.'],
+  ['Defend the Faith', 'deff', 'Ability · Preacher', 'While it controls an objective marker, it benefits from the SERMON.'],
+  ['Targeted for Elimination', 'tfe', 'Tac Op · Seek & Destroy · Approved Ops 2026', 'STRATEGIC GAMBIT in each Turning Point after the first: pick three enemy operatives; your opponent picks two of them as your targets. 1VP whenever you incapacitate a target. Revealed the first time you use the gambit.'],
+  ['Seekers', 'seek', 'Tac Op · Security · Approved Ops 2026', 'STRATEGIC GAMBIT in each Turning Point after the first: pick three friendly operatives; your opponent picks two of them as your seekers. At the end of each Turning Point, 1VP for each objective marker contested by a seeker that is not within control range of an enemy.'],
+  ['Desecrate', 'desec', 'Mission action · Sacred Ground · 1AP', 'A marker the operative controls that the enemy consecrated is no longer consecrated: 1VP. Not in TP 1, not if an enemy contests the marker, not within control range of an enemy.'],
+  ['initiative card', 'inic', 'Approved Ops 2026', 'Re-roll, ±1, ±2, ±3. After the roll-off, starting with the player who is losing, players alternate playing a card or passing until both pass. ±x changes your result up or down by x. A tie goes to the player who does not currently have the initiative. The loser of the roll-off gains the card with the number of the Turning Point (not in TP 4).'],
+];
+const SNFAC = [
+  ['Ministorum Sermon', 'Strategic gambit: the Confessor is the ORATOR. Sanctifiers within 6" of him benefit from the SERMON: damage of 4 or more against them is 1 less.'],
+  ['Blaze', 'A critical success with a Blaze weapon gives a Blaze token: D3 damage whenever the operative is activated, until removed (D6 3+, or −1 APL).'],
+  ['Kill team', '1 Confessor, 1 Cherub and 9 more: Conflagrator, Death Cult Assassin, Drill Abbot, Miraculist, Missionary, Persecutor, 2 Preachers, Salvationist. 11 operatives, so the Plague Marines need 2, 4, 7, 9 and 11 kills.'],
+];
+const SACRED = '<b>Crit Op Sacred Ground:</b> at the end of each Turning Point after the first, each marker your operatives control that is not consecrated becomes consecrated by you. Then 1VP for each marker you control that you consecrated. <b>Desecrate</b> (1AP, not in TP 1) removes the enemy\'s consecration from a marker you control: 1VP.';
+scenario('ao26', {
+  n: 'Approved Ops 2026: Sanctifiers vs Plague Marines (Crit Op Sacred Ground)',
+  mode: 'pvp',
+  pack: 'ao26',
+  teams: ['sanctifiers', 'plague-marines'],
+  lay: {
+    p: [
+      ['A', 6.0, 6.0, 180],
+      ['B', 24.0, 12.0, 90],
+      ['C', 6.75, 14.25, 0],
+      ['D', 15.375, 17.125, 90],
+      ['E', 14.75, 7.5, 180],
+      ['F', 17.375, 3.75, 0],
+      ['G', 14.5, 13.5, 0],
+      ['H', 5.375, 18.5, 0],
+      ['I', 26.0, 11.0, 0],
+      ['J', 25.75, 3.375, 0],
+      ['K', 26.0, 18.625, 0],
+      ['L', 26.0, 14.75, 0],
+      ['M', 2.875, 4.5, 90],
+      ['N', 26.5, 8.875, 0],
+    ],
+    zn: [
+      [0, 0, 30, 11, 0, 't'],
+      [0, 11, 30, 22, 1, 't'],
+      [0, 0, 30, 3, 0, 'd'],
+      [0, 19, 30, 22, 1, 'd'],
+    ],
+    cl: [0, 11, 30, 11],
+  },
+  side: [
+    { c: '#d8b45a', cd: 'rgba(216,180,90,.3)', n: 'Sanctifiers', s: 'SAN', m: 's1' },
+    { c: '#7fb03f', cd: 'rgba(127,176,63,.375)', n: 'Plague Marines', s: 'PM' },
+  ],
+  ops: [
+    ['sconf', 0, 'CNF', 14.0, 1.6],
+    ['scher', 0, 'CHR', 17.4, 1.6],
+    ['scfl', 0, 'CFL', 20.5, 2.0],
+    ['sdca', 0, 'DCA', 22.0, 1.4],
+    ['sdrill', 0, 'DRL', 10.6, 1.6],
+    ['smira', 0, 'MIR', 9.0, 1.5],
+    ['smiss', 0, 'MIS', 19.0, 1.5],
+    ['spers', 0, 'PER', 11.6, 1.6],
+    ['sprea1', 0, 'PR1', 16.0, 1.6],
+    ['sprea2', 0, 'PR2', 7.4, 1.5],
+    ['ssalv', 0, 'SLV', 12.6, 1.4],
+    ['hg', 1, 'HG', 19.5, 20.4],
+    ['icn', 1, 'ICN', 12.0, 20.5],
+    ['mpc', 1, 'MPC', 10.4, 20.6],
+    ['cha', 1, 'CHA', 23.5, 20.5],
+    ['bom', 1, 'BOM', 8.2, 20.6],
+    ['ftr', 1, 'FTR', 21.5, 20.4],
+  ],
+  mk: [
+    { id: 'n', c: 'or', x: 13.13, y: 14.82, lb: 'North' },
+    { id: 'e', c: 'or', x: 23.98, y: 10.99, lb: 'East' },
+    { id: 's', c: 'or', x: 12.26, y: 7.15, lb: 'South' },
+  ],
+  fac: [SNFAC, SCN.pvp.fac[1]],
+  mkd: { or: ['Objective marker', 'One of the three markers of the 2026 map 1: South in Sanctifier territory, North in Plague Marine territory, East on the centreline inside stronghold B. ' + SACRED] },
+  ctl: o => DC[o.id].apl + (o.id === 'icn' ? 1 : 0) - (o.id === 'scher' ? 1 : 0),
+  mkInfo: (m, s) => `<p>${s.con ? '<b>Consecrated by ' + esc(SIDE[s.con - 1].n) + '.</b> ' : 'Not consecrated. '}${SACRED}</p>`,
+  legend: '✠ ORATOR · ♨ Blaze · ☣ Poison',
+  cp: [2, 2],
+});
+exw(...SNW);
+const G26 = (id, t) => LK('op:' + id, t || (O(id) || { sh: id }).sh);
+const SB = s => `<b style="color:${SIDE[s].c}">${SIDE[s].n}</b>`;
+/* a fight, strike by strike: one plain sentence per strike */
+const con = (m, s) => mkf(m, 'con', s + 1);
+/* ---- Setup ---- */
+chap('Setup');
+st({
+  ph: 'Before the battle',
+  h: 'Approved Ops 2026: Sanctifiers against Plague Marines',
+  b: () =>
+    P(`This example uses the <b>Approved Ops 2026</b> mission pack. The ${SB(0)} (gold), zealots of the Ecclesiarchy with flamers and a fiery preacher, fight the ${SB(1)} (green) on the 2026 <b>Volkus map 1</b>. The drop zones lie along the long edges: Sanctifiers in the south, Plague Marines in the north.`) +
+    UL([
+      'What is new in 2026: a roll-off for the initiative in <b>every</b> Turning Point, changed by <b>initiative cards</b>; the Primary Op as a required secret gambit in TP 1; equipment and operatives are set up alternately.',
+      'The Sanctifiers bring the <b>Ministorum Sermon</b> and <b>Blaze</b>; the Plague Marines <b>Poison</b> and Disgustingly Resilient (as in the 2025 example).',
+      'Dice results are made up, but resolved by the rules. TP 1 and TP 2 are shown action by action, TP 3 and TP 4 in short. The official rules are binding.',
+    ]),
+  f: { all: 1, d: 38, yaw: 0, p: 1.0 },
+});
+st({
+  h: 'Mission: Crit Op Sacred Ground',
+  fn: () => S.mk.forEach(k => ring(k.x, k.y, 2.0, null, '#e9d77a')),
+  b: () =>
+    P('Three markers: <b>South</b> by the small ruin E (Sanctifier territory), <b>North</b> by the heavy rubble G (Plague Marine territory) and <b>East</b> on the centreline, inside stronghold B. Its only door faces west.') +
+    R('Sacred Ground:', 'at the end of each Turning Point after the first, every marker your operatives control that nobody has consecrated becomes consecrated by you. Then 1VP for each marker you control that you consecrated. <b>Desecrate</b> (1AP, from TP 2, not within control range of an enemy, not if an enemy contests the marker) removes the enemy\'s consecration from a marker you control: 1VP.') +
+    R('Kill Op:', 'against 11 Sanctifiers the Plague Marines need 2, 4, 7, 9 and 11 kills; against 6 Plague Marines the Sanctifiers need 1, 2, 3, 5 and 6 (2026 table).') +
+    R('Tac Ops (secret):', 'Sanctifiers <b>Targeted for Elimination</b> (Seek & Destroy), Plague Marines <b>Seekers</b> (Security). Both work by a gambit from TP 2.'),
+  f: { all: 1, d: 38, yaw: 0, p: 1.15 },
+});
+st({
+  h: 'The two kill teams',
+  b: () =>
+    P(`${SB(0)} (11): ${G26('sconf', 'Confessor')}, ${G26('scher', 'Cherub')}, ${G26('scfl', 'Conflagrator')}, ${G26('sdca', 'Death Cult Assassin')}, ${G26('sdrill', 'Drill Abbot')}, ${G26('smira', 'Miraculist')}, ${G26('smiss', 'Missionary')}, ${G26('spers', 'Persecutor')}, two ${G26('sprea1', 'Preachers')} and ${G26('ssalv', 'Salvationist')}. APL 2, Save 5+, 5-10 wounds: many, cheap and fragile.`) +
+    P(`${SB(1)} (6): the team of the 2025 example: Champion, Icon Bearer, Plaguecaster, Heavy Gunner, Bombardier and Fighter. APL 3, Save 3+, 14-15 wounds.`) +
+    R('Ministorum Sermon:', 'as a gambit the Confessor becomes the <b>ORATOR</b> (✠). Sanctifiers within 6" of him benefit from the <b>SERMON</b>: Normal and Critical Dmg of 4 or more inflicts 1 less damage on them.') +
+    R('Blaze:', 'a critical success with a Blaze weapon gives the target a Blaze token (♨): D3 damage each time it is activated, until its player removes it (D6 3+, or −1 APL for that activation).'),
+  f: { all: 1, d: 38 },
+});
+st({
+  h: 'Initiative at setup, equipment, setting up',
+  fn: () => {
+    S.ops.forEach(o => put(o.id, o.x, o.y));
+    note('op:sconf', 'Sanctifiers hold the Re-roll initiative card.');
+  },
+  b: () =>
+    UL([
+      'Roll-off before the battle: the Plague Marines win and take the <b>initiative</b>. They pick the northern drop zone. The Sanctifiers get the south and the <b>Re-roll</b> initiative card.',
+      `Equipment, chosen in secret: ${SB(0)} Sanctification Orbs, Purity Seals, Ecclesiarchy Texts and Imperial Cult Symbols; ${SB(1)} Blight Grenades, Plague Rounds, Frag Grenade and Krak Grenade. In 2026 equipment that is set up before the battle is placed <b>item by item</b>, alternately; here nobody has any.`,
+      'The Tac Ops are chosen in secret too. Then the players set up <b>a third of their kill team at a time</b> (rounded up: 4 Sanctifiers, 2 Plague Marines), alternately, starting with the player who has the initiative. All wholly within their drop zone, all with a Conceal order.',
+    ]),
+  f: { all: 1, d: 38, yaw: 0, p: 1.0 },
+});
+/* ---- TP 1 ---- */
+chap('TP 1');
+st({
+  ph: PH(1, SP),
+  h: 'Roll-off with initiative cards',
+  fn: () => {
+    S.ini = 0;
+    cp(0, 1);
+    cp(1, 1);
+    tok('sconf', 'orator');
+    note('op:sconf', 'ORATOR (✠): Sanctifiers within 6" benefit from the SERMON.');
+  },
+  b: () =>
+    P('In 2026 there is a roll-off in TP 1 too, and ties are not re-rolled. Plague Marines 4, Sanctifiers 2.') +
+    DI([
+      ['Plague Marines', 'n4'],
+      ['Sanctifiers: Re-roll card, 2 → 5', 'r2>n5'],
+    ]) +
+    UL([
+      'The player who is losing plays first: the Sanctifiers use their <b>Re-roll</b> card and roll a 5. The Plague Marines have no card and pass, the Sanctifiers pass: <b>Sanctifiers win</b> and take the initiative.',
+      'The loser of the roll-off gains the initiative card with the number of the Turning Point: the Plague Marines get the <b>±1</b> card.',
+      'Ready: 1CP each (3CP each). Ecclesiarchy Texts does nothing yet: it is rolled in the Ready step, but the ORATOR is only chosen in the Gambit step.',
+      'Gambits: both choose their <b>Primary Op</b> in secret (required in TP 1). The Sanctifiers use <b>Ministorum Sermon</b>: the Confessor is the ORATOR (✠).',
+    ]),
+  f: { all: 1, d: 38 },
+});
+st({
+  ph: PH(1, FP),
+  who: 0,
+  h: 'A Preacher takes the South marker',
+  fn: () => {
+    act('sprea1', 'C');
+    mv('sprea1', [[14.6, 2.6], [13.0, 6.2]], { max: 6 });
+    ex('sprea1');
+  },
+  b: () =>
+    P(`The ${G26('sprea1', 'Preacher')} makes a <b>Reposition</b> of 2" + 4" past the west end of ruin F to the South marker and keeps <b>Conceal</b>.`) +
+    R('Defend the Faith:', 'while a Preacher controls an objective marker, it benefits from the SERMON wherever the ORATOR is.'),
+  f: () => fo('sprea1', 18, { yaw: 0.2, p: 0.8 }),
+});
+st({
+  ph: PH(1, FP),
+  who: 1,
+  h: 'The Icon Bearer takes the North marker',
+  fn: () => {
+    act('icn', 'C');
+    mv('icn', [[11.8, 18.4], [12.1, 16.6]], { max: 5 });
+    ex('icn');
+  },
+  b: () =>
+    P(`The ${G26('icn', 'Icon Bearer')} goes past the west corner of ruin D (3" + 2" = 5", his Move) and stands by the North marker. With the Icon he counts 1 APL more for control: 4.`),
+  f: () => fo('icn', 18, { yaw: 2.9, p: 0.85 }),
+});
+st({
+  ph: PH(1, FP),
+  who: 0,
+  h: 'The Cherub flies',
+  fn: () => {
+    act('scher', 'C');
+    mv('scher', [[20.0, 6.6]], { nochk: 1, l: 'Fly 5.6"' });
+    ex('scher');
+  },
+  b: () =>
+    P(`The ${G26('scher', 'Cherub')} makes a <b>Reposition</b> and uses <b>Fly</b>: instead of moving, it is removed and set up again wholly within 7" horizontally. The wall of ruin F in between does not matter.`) +
+    R('Why there?', 'from behind ruin F the Cherub can fly into stronghold B next Turning Point, over its south wall, without using the door on the far side.'),
+  f: () => fo([19, 5], 18, { yaw: 0.3, p: 0.8 }),
+});
+st({
+  ph: PH(1, FP),
+  h: 'Both teams move up',
+  fn: () => {
+    act('ftr', 'C');
+    mv('ftr', [[19.2, 16.9]], { max: 5 });
+    ex('ftr');
+    act('sconf', 'C');
+    mv('sconf', [[15.2, 7.2]], { max: 6 });
+    ex('sconf');
+    act('cha', 'C');
+    mv('cha', [[22.6, 17.0]], { max: 5 });
+    ex('cha');
+    act('spers', 'C');
+    mv('spers', [[11.2, 7.4]], { max: 6 });
+    ex('spers');
+    act('hg', 'C');
+    mv('hg', [[14.6, 19.9]], { max: 5 });
+    ex('hg');
+    act('sdca', 'C');
+    mv('sdca', [[22.0, 7.4]], { max: 6 });
+    ex('sdca');
+    act('mpc', 'C');
+    mv('mpc', [[10.6, 18.0]], { max: 5 });
+    ex('mpc');
+    act('scfl', 'C');
+    mv('scfl', [[20.3, 3.6], [18.6, 6.8]], { max: 6 });
+    ex('scfl');
+    act('bom', 'C');
+    mv('bom', [[8.8, 17.6]], { max: 5 });
+    ex('bom');
+    act('sdrill', 'C');
+    mv('sdrill', [[14.0, 4.8]], { max: 6 });
+    ex('sdrill');
+    act('smira', 'C');
+    mv('smira', [[11.2, 4.2]], { max: 6 });
+    ex('smira');
+    act('ssalv', 'C');
+    mv('ssalv', [[12.6, 4.6]], { max: 6 });
+    ex('ssalv');
+    ['smiss', 'sprea2'].forEach(id => {
+      act(id, 'C');
+      ex(id);
+    });
+  },
+  b: () =>
+    P('The players keep alternating; all with Conceal. In short:') +
+    UL([
+      `${SB(1)}: the ${G26('ftr', 'Fighter')} and the ${G26('cha', 'Champion')} head for stronghold B, the ${G26('hg', 'Heavy Gunner')} waits behind ruin D, the ${G26('mpc', 'Plaguecaster')} and the ${G26('bom', 'Bombardier')} cover the North marker from the west.`,
+      `${SB(0)}: the ${G26('sconf', 'Confessor')} moves up behind ruin E, so that his 6" SERMON covers the middle. The ${G26('spers', 'Persecutor')} waits west of E, the ${G26('sdca', 'Death Cult Assassin')} and the ${G26('scfl', 'Conflagrator')} go east towards B, the ${G26('sdrill', 'Drill Abbot')}, ${G26('smira', 'Miraculist')} and ${G26('ssalv', 'Salvationist')} follow. Missionary and the second Preacher stay in the drop zone.`,
+      'Since the Sanctifiers have five more operatives, their last five activate one after another once all Plague Marines are expended.',
+    ]),
+  f: { all: 1, d: 36 },
+});
+/* ---- TP 2 ---- */
+chap('TP 2');
+st({
+  ph: PH(2, SP),
+  h: 'A tie, and a card for the Sanctifiers',
+  fn: () => {
+    readyAll();
+    S.ini = 1;
+    cp(1, 1);
+    cp(0, 2);
+    cp(0, 1);
+    cp(0, -1);
+    ply(0, 'S', 'Zealous Persecution', 'zealp');
+    note('op:cha', 'Target of the Sanctifiers this Turning Point (Targeted for Elimination).');
+    note('op:hg', 'Target of the Sanctifiers this Turning Point (Targeted for Elimination).');
+    note('op:bom', 'Seeker this Turning Point (Plague Marine Tac Op).');
+    note('op:ftr', 'Seeker this Turning Point (Plague Marine Tac Op).');
+  },
+  b: () =>
+    P('Roll-off: Sanctifiers 4, Plague Marines 3.') +
+    DI([
+      ['Sanctifiers', 'n4'],
+      ['Plague Marines: ±1 card, 3 → 4', 'n4'],
+    ]) +
+    UL([
+      'The Plague Marines are losing and play their <b>±1</b> card: 3 becomes 4. A tie! In 2026 a tie goes to the player who does <b>not</b> currently have the initiative: the <b>Plague Marines</b> win and take it. The Sanctifiers lost the roll-off and gain the <b>±2</b> card.',
+      'Ready: Plague Marines +1CP (4CP), Sanctifiers +2CP (5CP). <b>Ecclesiarchy Texts</b>: 3D6 = 9, less than the 10 wounds of the ORATOR: +1CP (6CP).',
+      '<b>Targeted for Elimination</b> (Sanctifier Tac Op, revealed now): they name Icon Bearer, Heavy Gunner and Champion; the Plague Marines choose the two targets: Heavy Gunner and Champion, keeping their Icon Bearer out of it.',
+      '<b>Seekers</b> (Plague Marine Tac Op, revealed now): they name Bombardier, Fighter and Champion; the Sanctifiers choose the two seekers: Bombardier and Fighter.',
+      '<b>Zealous Persecution</b> (Sanctifiers, 1CP, 5CP left): melee weapons have Lethal 5+ in an activation in which the operative charged.',
+    ]),
+  f: { all: 1, d: 36 },
+});
+st({
+  ph: PH(2, FP),
+  who: 1,
+  h: 'The Fighter enters stronghold B',
+  fn: () => {
+    act('ftr', 'E');
+    mv('ftr', [[19.3, 12.0]], { max: 5 });
+    mv('ftr', [[21.0, 12.0]], { max: 3, door: 1, l: 'Dash 2" + door 1"' });
+    ex('ftr');
+  },
+  b: () =>
+    P(`The ${G26('ftr', 'Fighter')} gets an <b>Engage</b> order: <b>Reposition</b> 4.9" (5") down the west side of stronghold B, then a <b>Dash</b> through its door: 1.7" (2") + 1" for the door = 3". The East marker is 1.6" beyond his control range: he will claim it next.`),
+  f: () => fo([21, 11.5], 16, { yaw: 0.6, p: 0.8 }),
+});
+st({
+  ph: PH(2, FP),
+  who: 0,
+  h: 'The Persecutor charges the Icon Bearer',
+  fn: () => {
+    act('spers', 'E');
+    mv('spers', [[11.7, 15.3]], { max: 8, charge: 1 });
+    dmg('icn', 6);
+    dmg('spers', 3);
+    tok('spers', 'poison');
+    dmg('icn', 8);
+    ex('spers');
+    vp(0, 1);
+    note('op:spers', '4/7 and a Poison token.');
+  },
+  b: () =>
+    P(`The ${G26('spers', 'Persecutor')} starts within 6" of the Confessor, so he benefits from the SERMON for this whole activation. He gets an <b>Engage</b> order and <b>charges</b> 7.9" (8") between ruin C and the heavy rubble G into the Icon Bearer. Eviscerator: 4 dice, hits on 4+, damage 5 (critical 6), Brutal: the Icon Bearer can only block with critical successes. <b>Zealous Persecution</b> gives Lethal 5+: 5s count as critical successes.`) +
+    DI([
+      ['Fight 1 · Persecutor · eviscerator: 4 dice, hits on 4+, damage 5 (critical 6), Brutal. Lethal 5+ makes the 5 a critical too: 2 critical and 1 normal success', 'c6 c5 n4 f2'],
+      ['Icon Bearer · plague knife: 5 dice, hits on 3+, damage 3 (critical 4), Severe, Poison: 1 critical and 1 normal success', 'c6 n3 f2 f1 f1'],
+    ]) +
+    FI(
+      ['spers', 7],
+      ['icn', 14],
+      [
+        ['spers', 'c', 6, 'Disgustingly Resilient: the Icon Bearer rolls a D6 against damage of 3 or more, a 2: no effect.'],
+        ['icn', 'bc', 0, 'Brutal: only a critical success can block.'],
+        ['spers', 'n', 5, 'Disgustingly Resilient rolls a 3: no effect.'],
+        ['icn', 'n', 3, 'Under 4, so the SERMON does not reduce it. The Persecutor gains a <b>Poison</b> token.'],
+      ],
+    ) +
+    P('<b>Merciless Castigation</b>: nobody was incapacitated, so the Persecutor fights again at once, for free.') +
+    DI([
+      ['Fight 2 (free) · Persecutor: 2 normal successes', 'n4 n4 f3 f1'],
+      ['Icon Bearer: 1 normal success, useless for blocking (Brutal)', 'n5 f2 f2 f1 f1'],
+    ]) +
+    FI(['spers', 4], ['icn', 3], [['spers', 'n', 5, 'Disgustingly Resilient rolls a 1. The Icon Bearer falls before he can strike back.']]) +
+    P('Kill Op: 1 Plague Marine down, kill grade 1 for the Sanctifiers (+1VP). He was not one of their two targets.'),
+  f: () => fo([12, 15.5], 16, { yaw: 2.9, p: 0.85 }),
+});
+st({
+  ph: PH(2, FP),
+  who: 1,
+  h: 'Entropy, and fire in return',
+  fn: () => {
+    act('mpc', 'E');
+    shot('mpc', 'spers', 'Entropy');
+    dmg('spers', 4);
+    cp(0, -1);
+    ply(0, 'F', 'Redeemed Through Fire', 'redft');
+    tok('mpc', 'blaze');
+    ex('mpc');
+  },
+  b: () =>
+    P(`The ${G26('mpc', 'Plaguecaster')} gets an <b>Engage</b> order and, without moving, casts <b>Entropy</b> at the Persecutor, 2.9" away: 4 dice, hits on 3+, damage 3 (critical 7), Saturate, Severe, Poison. The Persecutor is 8.8" from the Confessor now: no SERMON.`) +
+    DI(
+      [
+        ['Plaguecaster · Entropy: 4 dice, hits on 3+, damage 3 (critical 7), Saturate, Severe, Poison. He has no critical, so Severe turns the 5 into one', 'c5 n4 f2 f1'],
+        ['Persecutor · saves on 5+', 'n5 f3 f1', 1],
+      ],
+      'The 5 blocks the normal hit; the critical hit inflicts 7 on his 4 wounds: <b>incapacitated</b>.',
+    ) +
+    R('Redeemed Through Fire (1CP, 4CP left):', 'a Sanctifier with a Blaze weapon (his hand flamer) is incapacitated: each enemy visible to and within 2" of him gains a Blaze token. The Plaguecaster, 1.6" away, gets one (♨).'),
+  f: () => fo([11.3, 16.5], 14, { yaw: 2.9, p: 0.85 }),
+});
+st({
+  ph: PH(2, FP),
+  who: 0,
+  h: 'Holy light',
+  fn: () => {
+    act('smira', 'E');
+    mv('smira', [[11.0, 10.2]], { max: 6 });
+    shot('smira', 'mpc', 'Holy light');
+    dmg('mpc', 9);
+    ex('smira');
+    note('op:smira', 'Holy light used (Limited 1).');
+  },
+  b: () =>
+    P(`The ${G26('smira', 'Miraculist')} makes a <b>Reposition</b> of 6" west of ruin E and shoots <b>Holy light</b> at the Plaguecaster, 7.8" away: 4 dice, hits on 2+, damage 4 (critical 3), Devastating 3, Piercing 1, Saturate, Blaze, Limited 1 (once per battle).`) +
+    DI(
+      [
+        ['Miraculist · Holy light: 4 dice, hits on 2+, damage 4 (critical 3), Devastating 3, Piercing 1, Saturate', 'c6 n4 n3 f1'],
+        ['Plaguecaster · saves on 3+: Piercing 1 leaves him two dice', 'n4 f2', 1],
+      ],
+      'Devastating 3: the critical success inflicts 3 damage at once. The 4 blocks one normal hit. Then the critical hit (3) and a normal one (4): Disgustingly Resilient rolls 5 for the critical (3 → 2) and 2 for the normal. 3 + 2 + 4 = 9: Plaguecaster 5/14. He already has a Blaze token.',
+    ),
+  f: () => fo([11, 13.5], 18, { yaw: 3.0, p: 0.85 }),
+});
+st({
+  ph: PH(2, FP),
+  who: 1,
+  h: 'A miracle',
+  fn: () => {
+    act('bom', 'E');
+    mv('bom', [[11.85, 16.2]], { max: 5 });
+    shot('bom', 'smira', 'Boltgun');
+    dmg('smira', 6);
+    tok('smira', 'poison');
+    mv('smira', [[11.3, 7.6]], { max: 3, l: 'Dash 3" (Miracle)' });
+    ex('bom');
+    note('op:smira', '1/7 and Poison. Miracle used.');
+  },
+  b: () =>
+    P(`The ${G26('bom', 'Bombardier')} (a seeker) moves 3.4" (4") to the North marker, where the Icon Bearer fell, and shoots the Miraculist with his boltgun: 4 dice, hits on 3+, damage 3 (critical 4), Poison, Severe.`) +
+    DI(
+      [
+        ['Bombardier · boltgun: 4 dice, hits on 3+, damage 3 (critical 4), Poison, Severe', 'c6 n5 n3 f2'],
+        ['Miraculist · saves on 4+', 'f3 f2 f1', 1],
+      ],
+      'Nothing blocked. She is 5.2" from the Confessor, so the SERMON makes the critical hit 3 instead of 4; with the two normal hits that is 9 damage against her 7 wounds.',
+    ) +
+    R('Miracle:', 'the first time she would be incapacitated, she is not: 1 wound left, all remaining attack dice are discarded, then a free <b>Dash</b>. She runs back behind ruin E. The Poison token stays: it will cost her 1 wound when she is next activated.'),
+  f: () => fo([11.5, 12], 20, { yaw: 3.0, p: 0.85 }),
+});
+st({
+  ph: PH(2, FP),
+  who: 0,
+  h: 'The Cherub flies into stronghold B',
+  fn: () => {
+    act('scher', 'C');
+    mv('scher', [[22.6, 9.9]], { nochk: 1, l: 'Fly 4.2"' });
+    ex('scher');
+  },
+  b: () =>
+    P(`The ${G26('scher', 'Cherub')} flies 4.2" over the south wall of stronghold B and lands next to the East marker, more than 1" from the Fighter (it may not be set up within an enemy's control range). It keeps <b>Conceal</b>.`) +
+    R('Control:', 'the Cherub counts 1 APL less: 1. The Fighter (APL 3) is not within 1" of the marker. So the Sanctifiers control it, for now.'),
+  f: () => fo([22, 10.5], 14, { yaw: 0.4, p: 0.8 }),
+});
+st({
+  ph: PH(2, FP),
+  h: 'The rest of TP 2',
+  fn: () => {
+    ['cha', 'hg'].forEach(id => {
+      act(id, 'C');
+      ex(id);
+    });
+    ['sconf', 'sdca', 'scfl', 'sdrill', 'ssalv', 'smiss', 'sprea1', 'sprea2'].forEach(id => {
+      act(id, 'C');
+      ex(id);
+    });
+  },
+  b: () =>
+    UL([
+      'The Champion and the Heavy Gunner (the Sanctifiers\' targets) stay out of sight with Conceal; their turn comes when the Sanctifiers are closer.',
+      'The remaining Sanctifiers hold their positions with Conceal: the Preacher keeps the South marker, the Confessor stays out of the Plague Marines\' line of sight.',
+    ]),
+  f: { all: 1, d: 36 },
+});
+st({
+  ph: 'TP 2 · End',
+  h: 'Consecration and score after TP 2',
+  fn: () => {
+    con('s', 0);
+    con('e', 0);
+    con('n', 1);
+    vp(0, 2);
+    vp(1, 2);
+  },
+  b: () =>
+    UL([
+      '<b>Consecrate</b>: South (Preacher) and East (Cherub) are controlled by the Sanctifiers and become consecrated by them; North (Bombardier) by the Plague Marines.',
+      'Sacred Ground: Sanctifiers 2VP, Plague Marines 1VP.',
+      '<b>Seekers</b>: the Bombardier contests the North marker and no enemy is within his control range: 1VP. The Fighter contests no marker.',
+      'Kill Op: Sanctifiers kill grade 1 (already counted); Plague Marines 1 kill, they need 2 for kill grade 1.',
+    ]) + P('Sanctifiers 3VP, Plague Marines 2VP.'),
+  f: { all: 1, d: 38 },
+});
+/* ---- TP 3 and 4 ---- */
+chap('TP 3');
+st({
+  ph: PH(3, SP),
+  h: 'TP 3 in short',
+  fn: () => {
+    readyAll();
+    S.ini = 0;
+    cp(0, 1);
+    cp(1, 2);
+    heal('smira', 4);
+    dmg('smira', 1);
+    dmg('mpc', 2);
+    untok('mpc', 'blaze');
+    dmg('scher', 5);
+    vp(1, 1);
+    tok('ftr', 'blaze');
+    dmg('ftr', 7);
+    vp(1, 2);
+    vp(0, 1);
+  },
+  b: () =>
+    UL([
+      'Roll-off: Sanctifiers 1, Plague Marines 3. The Sanctifiers are losing and play the <b>±2</b> card: 3. A tie, and this time the Sanctifiers do not have the initiative: they win. The Plague Marines gain the <b>±3</b> card.',
+      'The Salvationist reaches the Miraculist and uses its <b>Medikit</b>: 2D3 = 4 wounds back (5/7). When she is activated, her Poison token costs her 1 wound (4/7); she stays behind ruin E.',
+      'The Plaguecaster is activated: Blaze inflicts D3 = 2 (3/14). The Plague Marine player removes the token by taking −1 APL for this activation; he retreats.',
+      'The Fighter charges the Cherub on the East marker and kills it. 2 kills: kill grade 1 for the Plague Marines (+1VP). He now controls the marker.',
+      'The Missionary comes up to the door of stronghold B and burns the Fighter with his Ministorum flamer (Torrent): a critical success gives him a Blaze token, 7 damage in total (7/14).',
+      'End of TP 3: South still Sanctifier (1VP). East is controlled by the Plague Marines but was consecrated by the Sanctifiers: nobody scores it. North: Plague Marines (1VP). Seekers: the Bombardier on North (1VP).',
+    ]),
+  f: { all: 1, d: 36 },
+});
+chap('TP 4');
+st({
+  ph: PH(4, SP),
+  h: 'TP 4 in short',
+  fn: () => {
+    readyAll();
+    S.ini = 1;
+    dmg('ftr', 3);
+    untok('ftr', 'blaze');
+    mkf('e', 'con', 0);
+    vp(1, 1);
+    dmg('bom', 14);
+    vp(0, 2);
+    mkf('n', 'con', 0);
+    vp(0, 1);
+    con('n', 0);
+    con('e', 1);
+    vp(0, 2);
+    vp(1, 2);
+  },
+  b: () =>
+    UL([
+      'Roll-off: Plague Marines 2, Sanctifiers 4. The Plague Marines play the <b>±3</b> card: 5. They win and take the initiative (no new cards in TP 4).',
+      'The Fighter is activated: Blaze inflicts 3 (4/14), the D6 roll of 5 removes the token. He uses <b>Desecrate</b> on the East marker: the Sanctifiers\' consecration is gone, 1VP for the Plague Marines.',
+      'Targets for TP 4: the Plague Marines leave the Bombardier and the Heavy Gunner as targets. The Conflagrator burns the Bombardier on the North marker (twin hand flamers, 8 damage), then the Death Cult Assassin finishes him with her ritual blades: 2 Plague Marines down, kill grade 2 (+1VP), and a target (+1VP, Targeted for Elimination).',
+      'The Drill Abbot now controls the North marker with nobody contesting it: <b>Desecrate</b>, 1VP.',
+      'End of TP 4: North and East are not consecrated, so they become consecrated by whoever controls them: North by the Sanctifiers, East by the Plague Marines. Sacred Ground: Sanctifiers 2VP (South, North), Plague Marines 1VP (East). Seekers: the Fighter on the East marker, no enemy within his control range: 1VP.',
+    ]),
+  f: { all: 1, d: 36 },
+});
+st({
+  ph: 'End of the battle',
+  h: 'Primary Ops and result',
+  fn: () => {
+    vp(0, 1);
+    vp(0, 3);
+    vp(1, 2);
+  },
+  b: () =>
+    UL([
+      'Kill Op at the end: Sanctifiers kill grade 2, Plague Marines kill grade 1: +1VP for the Sanctifiers.',
+      'Primary Ops revealed: the Sanctifiers chose the Crit Op (Sacred Ground scored 6VP, the most one op can give): +3VP. The Plague Marines chose their Tac Op (Seekers scored 3VP): +2VP.',
+    ]) +
+    P('<b>Result: Sanctifiers 13VP, Plague Marines 10VP.</b>') +
+    R('What made the difference:', 'the Sanctifiers spread over all three markers, traded their cheap operatives for the Plague Marines\' tough ones, and each consecration counted again every Turning Point.'),
+  f: { all: 1, d: 38 },
+});
 /* example/20-compile: Builds the states from the steps; pop-ups */
 useScn(SCNL[0]);
 /* ---------- compile all steps into states ---------- */
@@ -24922,6 +26494,7 @@ KX.compile = function () {
   });
   if (WARN.length && window.console) console.warn('KTEX: ' + WARN.join('\n'));
   KX.warn = WARN;
+  KX.ground = ground;
   return out;
 };
 KX.chapters = () => CH.map(([i, n]) => [i, i + 1 + '. ' + n]);
@@ -24932,6 +26505,7 @@ function wtable(dc) {
 KX.info = function (sel, S, i) {
   const nt = S.notes[sel.k + ':' + sel.id];
   if (sel.k === 'xw') {
+    exwIndex();
     const e = EXWI[sel.id];
     if (!e) return '';
     const own = [0, 1].map(s => ((S.ply && S.ply[s]) || []).filter(p => p.k === sel.id).map(p => `${SIDE[s].n}: ${esc(p.n)}`)).flat();
@@ -24949,9 +26523,9 @@ KX.info = function (sel, S, i) {
     const inj = o.w * 2 < o.mw;
     const stt = o.inc
       ? 'Incapacitated: in the rules it is removed at once; shown greyed until the end of the Turning Point, with no effect on the game'
-      : `${o.w}/${o.mw} wounds${inj ? ' · ' + 'injured' : ''} · <span class="ord${o.ord}">${o.ord === 'E' ? 'Engage' : 'Conceal'}</span> · ${o.exp ? 'activated' : 'ready'}${o.tok.includes('poison') ? ' · ☣ ' + 'Poison' : ''}`;
+      : `${o.w}/${o.mw} wounds${inj ? ' · ' + 'injured' : ''} · <span class="ord${o.ord}">${o.ord === 'E' ? 'Engage' : 'Conceal'}</span> · ${o.exp ? 'activated' : 'ready'}`;
     const now = [];
-    if (o.tok.includes('poison')) now.push('☣ Poison token: suffers 1 damage at the start of each of its activations.');
+    o.tok.forEach(t => TOKS[t] && TOKS[t][1] && now.push(TOKS[t][0] + ' ' + TOKS[t][1]));
     if (inj) now.push('Injured (below half wounds): −2" Move and its weapons hit 1 worse.');
     if (!o.inc)
       now.push(
@@ -24988,7 +26562,7 @@ KX.info = function (sel, S, i) {
   if (sel.k === 'eq') {
     const e = S.eq.find(x => x.id === sel.id);
     if (!e) return '';
-    const d = EQD[e.t];
+    const d = EQD[e.k || e.t];
     return `<h4>${d[0]}</h4><div class="st">${d[1]}</div>${nt ? `<div class="now">${nt}</div>` : ''}<p>${d[2]}</p>`;
   }
   return '';

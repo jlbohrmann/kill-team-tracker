@@ -335,7 +335,7 @@ function DI(rows, res) {
 }
 /* a fight, one success at a time: FI([attacker, wounds], [defender, wounds], [[who, kind, damage, sentence, wounds regained], ...]), kinds see shared/fight.js */
 function FI(a, b, l) {
-  const sd = [a, b].map(([id, w]) => ({ n: LK('op:' + id, O(id).n.replace(/^(Plague Marine|(Assault |Heavy )?Intercessor) | Dreadnought| ".*| \(|\)/g, x => (x === ' (' ? ' ' : ''))), c: SIDE[O(id).s].c, w, m: O(id).mw }));
+  const sd = [a, b].map(([id, w]) => ({ n: LK('op:' + id, O(id).n.replace(/^(Plague Marine|Goremonger|Sanctifier|(Assault |Heavy )?Intercessor) | Dreadnought| ".*| \(|\)/g, x => (x === ' (' ? ' ' : ''))), c: SIDE[O(id).s].c, w, m: O(id).mw }));
   return `<h3 class="kx-fh">The fight, one success at a time</h3>` + fightList(sd, l.map(x => (typeof x === 'string' ? x : { s: x[0] === a[0] ? 0 : 1, k: x[1], d: x[2] || 0, t: x[3], h: x[4] })));
 }
 const UL = a => `<ul>${a.map(x => `<li>${x}</li>`).join('')}</ul>`;

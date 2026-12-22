@@ -121,7 +121,6 @@ exw(...SNW);
 const G26 = (id, t) => LK('op:' + id, t || (O(id) || { sh: id }).sh);
 const SB = s => `<b style="color:${SIDE[s].c}">${SIDE[s].n}</b>`;
 /* a fight, strike by strike: one plain sentence per strike */
-const FS26 = (intro, a) => P(intro) + `<ol>${a.map(x => `<li>${x}</li>`).join('')}</ol>`;
 const con = (m, s) => mkf(m, 'con', s + 1);
 /* ---- Setup ---- */
 chap('Setup');
@@ -356,16 +355,25 @@ st({
   b: () =>
     P(`The ${G26('spers', 'Persecutor')} starts within 6" of the Confessor, so he benefits from the SERMON for this whole activation. He gets an <b>Engage</b> order and <b>charges</b> 7.9" (8") between ruin C and the heavy rubble G into the Icon Bearer. Eviscerator: 4 dice, hits on 4+, damage 5 (critical 6), Brutal: the Icon Bearer can only block with critical successes. <b>Zealous Persecution</b> gives Lethal 5+: 5s count as critical successes.`) +
     DI([
-      ['Fight 1 · Persecutor: 6, 5, 4, 2. Lethal 5+: two critical successes, one normal', 'c6 c5 n4 f2'],
-      ['Icon Bearer · plague knife: 5 dice, hits on 3+, damage 3 (critical 4), Severe, Poison: 6, 3, 2, 1, 1', 'c6 n3 f2 f1 f1', 1],
+      ['Fight 1 · Persecutor · eviscerator: 4 dice, hits on 4+, damage 5 (critical 6), Brutal. Lethal 5+ makes the 5 a critical too: 2 critical and 1 normal success', 'c6 c5 n4 f2'],
+      ['Icon Bearer · plague knife: 5 dice, hits on 3+, damage 3 (critical 4), Severe, Poison: 1 critical and 1 normal success', 'c6 n3 f2 f1 f1'],
     ]) +
-    FS26('The attacker resolves first, then they take turns:', [
-      'The Persecutor strikes with a critical success: 6 damage. Disgustingly Resilient (D6 for damage of 3 or more): 2, no reduction. The Icon Bearer has 8 wounds left.',
-      'The Icon Bearer blocks the other critical success with his own critical.',
-      'The Persecutor strikes with his normal success: 5 damage, Disgustingly Resilient rolls 3: no reduction. 3 wounds left.',
-      'The Icon Bearer strikes with his normal success: 3 damage (under 4, so the SERMON does not reduce it). The Persecutor has 4 wounds left and gains a <b>Poison</b> token.',
+    FI(
+      ['spers', 7],
+      ['icn', 14],
+      [
+        ['spers', 'c', 6, 'Disgustingly Resilient: the Icon Bearer rolls a D6 against damage of 3 or more, a 2: no effect.'],
+        ['icn', 'bc', 0, 'Brutal: only a critical success can block.'],
+        ['spers', 'n', 5, 'Disgustingly Resilient rolls a 3: no effect.'],
+        ['icn', 'n', 3, 'Under 4, so the SERMON does not reduce it. The Persecutor gains a <b>Poison</b> token.'],
+      ],
+    ) +
+    P('<b>Merciless Castigation</b>: nobody was incapacitated, so the Persecutor fights again at once, for free.') +
+    DI([
+      ['Fight 2 (free) · Persecutor: 2 normal successes', 'n4 n4 f3 f1'],
+      ['Icon Bearer: 1 normal success, useless for blocking (Brutal)', 'n5 f2 f2 f1 f1'],
     ]) +
-    P('<b>Merciless Castigation</b>: nobody is incapacitated, so the Persecutor fights again at once, for free. He rolls 4, 4, 3, 1: two normal successes. The Icon Bearer rolls one success, but cannot block with a normal one. The Persecutor strikes 5: the Icon Bearer is <b>incapacitated</b>.') +
+    FI(['spers', 4], ['icn', 3], [['spers', 'n', 5, 'Disgustingly Resilient rolls a 1. The Icon Bearer falls before he can strike back.']]) +
     P('Kill Op: 1 Plague Marine down, kill grade 1 for the Sanctifiers (+1VP). He was not one of their two targets.'),
   f: () => fo([12, 15.5], 16, { yaw: 2.9, p: 0.85 }),
 });
@@ -386,8 +394,8 @@ st({
     P(`The ${G26('mpc', 'Plaguecaster')} gets an <b>Engage</b> order and, without moving, casts <b>Entropy</b> at the Persecutor, 2.9" away: 4 dice, hits on 3+, damage 3 (critical 7), Saturate, Severe, Poison. The Persecutor is 8.8" from the Confessor now: no SERMON.`) +
     DI(
       [
-        ['Entropy: 5, 4, 2, 1. No critical: Severe turns the 5 into a critical success', 'c5 n4 f2 f1'],
-        ['Persecutor (Save 5+): 5, 3, 1', 'n5 f3 f1', 1],
+        ['Plaguecaster · Entropy: 4 dice, hits on 3+, damage 3 (critical 7), Saturate, Severe, Poison. He has no critical, so Severe turns the 5 into one', 'c5 n4 f2 f1'],
+        ['Persecutor · saves on 5+', 'n5 f3 f1', 1],
       ],
       'The 5 blocks the normal hit; the critical hit inflicts 7 on his 4 wounds: <b>incapacitated</b>.',
     ) +
@@ -410,8 +418,8 @@ st({
     P(`The ${G26('smira', 'Miraculist')} makes a <b>Reposition</b> of 6" west of ruin E and shoots <b>Holy light</b> at the Plaguecaster, 7.8" away: 4 dice, hits on 2+, damage 4 (critical 3), Devastating 3, Piercing 1, Saturate, Blaze, Limited 1 (once per battle).`) +
     DI(
       [
-        ['Holy light: 6, 4, 3, 1', 'c6 n4 n3 f1'],
-        ['Plaguecaster (Save 3+, Piercing 1: two dice): 4, 2', 'n4 f2', 1],
+        ['Miraculist · Holy light: 4 dice, hits on 2+, damage 4 (critical 3), Devastating 3, Piercing 1, Saturate', 'c6 n4 n3 f1'],
+        ['Plaguecaster · saves on 3+: Piercing 1 leaves him two dice', 'n4 f2', 1],
       ],
       'Devastating 3: the critical success inflicts 3 damage at once. The 4 blocks one normal hit. Then the critical hit (3) and a normal one (4): Disgustingly Resilient rolls 5 for the critical (3 → 2) and 2 for the normal. 3 + 2 + 4 = 9: Plaguecaster 5/14. He already has a Blaze token.',
     ),
@@ -435,8 +443,8 @@ st({
     P(`The ${G26('bom', 'Bombardier')} (a seeker) moves 3.4" (4") to the North marker, where the Icon Bearer fell, and shoots the Miraculist with his boltgun: 4 dice, hits on 3+, damage 3 (critical 4), Poison, Severe.`) +
     DI(
       [
-        ['Boltgun: 6, 5, 3, 2', 'c6 n5 n3 f2'],
-        ['Miraculist (Save 4+): 3, 2, 1', 'f3 f2 f1', 1],
+        ['Bombardier · boltgun: 4 dice, hits on 3+, damage 3 (critical 4), Poison, Severe', 'c6 n5 n3 f2'],
+        ['Miraculist · saves on 4+', 'f3 f2 f1', 1],
       ],
       'Nothing blocked. She is 5.2" from the Confessor, so the SERMON makes the critical hit 3 instead of 4; with the two normal hits that is 9 damage against her 7 wounds.',
     ) +

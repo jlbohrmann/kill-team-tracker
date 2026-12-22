@@ -219,7 +219,6 @@ function loot(m, s) {
 const unloot = () => Object.values(S.mks).forEach(m => delete m.loot);
 exw(...GMW);
 /* a fight, strike by strike: one plain sentence per strike */
-const FS = (intro, a) => P(intro) + `<ol>${a.map(x => `<li>${x}</li>`).join('')}</ol>`;
 const KD = (a, b, c, d) => `${a} incapacitated so far: kill grade ${b}${c ? ' (+1VP)' : ''}${d ? '. ' + d : ''}`;
 /* ---- Setup ---- */
 chap('Setup');
@@ -340,8 +339,8 @@ st({
     P(`The ${N('hvy')} gets an <b>Engage</b> order and shoots the Aspirant with the focused heavy bolter, 16" away. He has not moved: Sharpshooter gives Accurate 1 and Severe; Devastator gives Balanced.`) +
     DI(
       [
-        ['Heavy bolter (5 dice, 3+, damage 4/5, Piercing Crits 1): Accurate 1 keeps one success without rolling; 6, 5, 3, 2. Balanced: re-roll the 2 → 4', 'a c6 n5 n3 r2>n4'],
-        ['Aspirant (Save 5+): a critical success was kept, so Piercing Crits 1 takes one defence dice away: 6, 1', 'c6 f1', 1],
+        ['Heavy Intercessor · heavy bolter: 5 dice, hits on 3+, damage 4 (critical 5), Piercing Crits 1. Accurate 1 keeps one normal success without rolling; Balanced re-rolls the miss, which hits', 'a c6 n5 n3 r2>n4'],
+        ['Aspirant · saves on 5+: a critical hit was kept, so Piercing Crits 1 takes one of his defence dice away', 'c6 f1', 1],
       ],
       'The critical save blocks the critical hit. Four normal hits remain: 4 × 4 = 16 damage. <b>Runes of Khorne</b>: no more than 8 in one Shoot action. The Aspirant survives with 2 wounds.',
     ),
@@ -377,8 +376,8 @@ st({
     P(`The ${N('sgt')} uses all three AP: <b>Reposition</b> 5.9" (counted 6") into the gap south of stronghold B, <b>Shoot</b> at the wounded Aspirant 9" away, then a <b>Dash</b> of 2.8" (3") to the heavy rubble H, next to the centre marker.`) +
     DI(
       [
-        ['Bolt rifle (4 dice, 3+, damage 3/4): he moved, so no Sharpshooter; Devastator gives Balanced. 5, 4, 1, 1: re-roll a 1 → 3', 'n5 n4 r1>n3 f1'],
-        ['Aspirant: 5, 3, 1', 'n5 f3 f1', 1],
+        ['Sergeant · bolt rifle: 4 dice, hits on 3+, damage 3 (critical 4). He moved, so no Sharpshooter; Balanced (Devastator doctrine) re-rolls one miss, which hits', 'n5 n4 r1>n3 f1'],
+        ['Aspirant · saves on 5+', 'n5 f3 f1', 1],
       ],
       'One hit blocked, two get through: 6 damage against 2 wounds. <b>Incapacitated</b>: the first kill for the Angels of Death (kill grade 1 needs 2 kills).',
     ),
@@ -400,8 +399,8 @@ st({
     R('Saturate:', 'the heavy rubble H right beside the Sergeant would give him cover, but Saturate means the defender cannot keep cover saves.') +
     DI(
       [
-        ['Icon of Khorne (4 dice, 2+, damage 4/4): 6, 4, 3, 1', 'c6 n4 n3 f1'],
-        ['Sergeant (Save 3+, Hardy: 5+ is a critical save): 5, 3, 2', 'c5 n3 f2', 1],
+        ['Blood Herald · Icon of Khorne: 4 dice, hits on 2+, damage 4 (critical 4), Saturate', 'c6 n4 n3 f1'],
+        ['Sergeant · saves on 3+; Hardy makes a 5 a critical save', 'c5 n3 f2', 1],
       ],
       'The critical save blocks the critical hit, the 3 a normal one. 4 damage: Sergeant 11/15.',
     ),
@@ -423,8 +422,8 @@ st({
     R('Chaos Sigil (Goremonger equipment):', 'once per Turning Point, at the start of the Roll Defence Dice step: the Piercing of the weapon gets 1 worse. Piercing 1 is gone: the Herald rolls all three defence dice.') +
     DI(
       [
-        ['Mortis (Accurate 1): 6, 3, 1. Balanced (Devastator): re-roll the 1 → 1', 'a c6 n3 r1>f1'],
-        ['Herald (Save 5+): 5, 3, 2', 'n5 f3 f2', 1],
+        ['Sniper · bolt sniper rifle (mortis): 4 dice, hits on 2+, damage 3 (critical 3), Devastating 3, Piercing 1. Accurate 1 keeps one success without rolling; Balanced re-rolls the miss, still a miss', 'a c6 n3 r1>f1'],
+        ['Blood Herald · saves on 5+, all three dice (Chaos Sigil)', 'n5 f3 f2', 1],
       ],
       'Devastating 3: the critical success inflicts 3 damage at once. The 5 blocks one normal hit. Left: the critical (3) and one normal (3). <b>Impending Apotheosis</b> (once per battle): the Herald ignores the Normal Dmg. 6 damage in total: Herald 5/11.',
     ),
@@ -544,16 +543,19 @@ st({
     R('Unbridled Aggression (1CP):', 'he charged this activation: at the end of the Roll Attack Dice step his weapons gain Severe.') +
     DI(
       [
-        ['Stalker (pickrippers, 4 dice, 3+, damage 4/5, Rending): 4, 4, 2, 1. Relentless: re-roll 2 and 1 → 5, 3. No critical: Severe turns one normal success into a critical (Rending then does not apply)', 'n4 n4 r2>n5 r1>n3'],
-        ['Sergeant (chainsword, 4 dice, 3+, damage 4/5; Aggressive: Rending; Assault: Balanced): 6, 5, 3, 1. Re-roll the 1 → 2. Rending: one normal becomes critical', 'c6 n5 n3 r1>f2'],
+        ['Stalker · pickrippers: 4 dice, hits on 3+, damage 4 (critical 5), Rending. Relentless lets him re-roll the two misses, both hit. He has no critical, so Severe turns one normal success into a critical (Rending then does nothing): 1 critical and 3 normal successes', 'n4 n4 r2>n5 r1>n3'],
+        ['Sergeant · chainsword: 4 dice, hits on 3+, damage 4 (critical 5), Rending (Aggressive). Balanced (Assault doctrine) re-rolls the 1, still a miss. Rending turns one normal success into a critical: 2 critical and 1 normal success', 'c6 n5 n3 r1>f2'],
       ],
-      'Stalker: 1 critical and 3 normal successes. Sergeant: 2 critical and 1 normal success.',
     ) +
-    FS('The attacker strikes first, then the players take turns, one success at a time:', [
-      'The Stalker strikes with his critical success: 5 damage. The Sergeant has 4 wounds left.',
-      'The Sergeant strikes with a critical success: 5 damage, but <b>Gory Tenacity</b> halves the first strike against a Goremonger: 3. The Stalker has 7 wounds left.',
-      'The Stalker strikes with a normal success: 4 damage. The Sergeant is <b>incapacitated</b>; the fight ends.',
-    ]) +
+    FI(
+      ['gstk', 10],
+      ['sgt', 9],
+      [
+        ['gstk', 'c', 5],
+        ['sgt', 'c', 3, 'Critical damage 5, but <b>Gory Tenacity</b> halves the first strike against a Goremonger in this fight: 3.'],
+        ['gstk', 'n', 4, 'The fight ends at once.'],
+      ],
+    ) +
     P("The kill happened within the Stalker's control range: his Gore Tank fills up again to half.") +
     P(KD('1 Angel of Death', 1, 1)),
   f: () => fo([16, 6], 18, { yaw: 0.3, p: 0.75 }),
@@ -578,8 +580,8 @@ st({
     ]) +
     DI(
       [
-        ['Krak (he moved: no Sharpshooter): 6, 5, 4, 3', 'c6 n5 n4 n3'],
-        ['Stalker: cover save, then 2, 1', 'cv f2 f1', 1],
+        ['Gunner · krak grenade launcher: 4 dice, hits on 3+, damage 4 (critical 5), Piercing 1 (ignored: Chaos Sigil). He moved, so no Sharpshooter', 'c6 n5 n4 n3'],
+        ['Stalker · saves on 5+: one normal save kept for cover, both rolled dice miss', 'cv f2 f1', 1],
       ],
       'The cover save blocks one normal hit. 5 + 4 + 4 = 13 damage, Runes of Khorne caps it at 8: more than his 7 wounds. The Stalker is <b>incapacitated</b>.',
     ) +
@@ -603,8 +605,8 @@ st({
     P(`The ${G24('ginc')} changes to <b>Engage</b> and uses <b>Dash and Spray</b> (1AP): a free Dash of 2.8" (3") out of the open west side of ruin D, then a free Shoot with the focused dual autopistols at the Gunner, 4.4" away.`) +
     DI(
       [
-        ['Focused autopistols (4 dice, 3+, damage 2/2, Ceaseless, Devastating 1, Rending): 6, 4, 2, 2. Ceaseless: re-roll all 2s → 5, 3. Rending: one normal becomes critical', 'c6 n4 r2>n5 r2>n3'],
-        ['Gunner (Save 3+): 3, 2, 1', 'n3 f2 f1', 1],
+        ['Inciter · focused autopistols: 4 dice, hits on 3+, damage 2 (critical 2), Ceaseless, Devastating 1, Rending. Ceaseless re-rolls both 2s, both hit; Rending turns one normal success into a critical', 'c6 n4 r2>n5 r2>n3'],
+        ['Gunner · saves on 3+', 'n3 f2 f1', 1],
       ],
       'Devastating 1: each of the two critical successes inflicts 1 damage at once (2). The 3 blocks one normal hit. Left: 2 + 2 + 2 = 6. In total 8: Gunner 6/14, now injured (Move −2", Hit 1 worse). He gets a <b>Bleeding</b> token (♦).',
     ) +
@@ -665,8 +667,8 @@ st({
     P(`The ${N('hvy')} stays put (Sharpshooter) and shoots the Herald on the centre marker, 13" away. Conceal does not protect him: the heavy rubble H is within 1" of him, but not between them, so he is not in cover.`) +
     DI(
       [
-        ['Heavy bolter (Accurate 1): 5, 3, 2, 1. No critical: Severe turns the 5 into a critical success', 'a c5 n3 f2 f1'],
-        ['Herald: Piercing Crits 1 takes one dice away (the Chaos Sigil was used this Turning Point): 6, 5', 'c6 n5', 1],
+        ['Heavy Intercessor · heavy bolter: Accurate 1 keeps one success without rolling. He has no critical, so Severe turns the 5 into one', 'a c5 n3 f2 f1'],
+        ['Blood Herald · saves on 5+: Piercing Crits 1 takes one dice away (the Chaos Sigil was already used this Turning Point)', 'c6 n5', 1],
       ],
       'The critical save blocks the critical hit, the 5 one normal hit. 4 damage: Herald 4/11. He keeps the marker.',
     ) +
@@ -691,8 +693,8 @@ st({
     P(`The ${G24('gimp')} wants the wounded Gunner. <b>Surge</b> (Sanguavitae, tank half → empty): +1" for this <b>Reposition</b>, 8" around the heavy rubble G. Then <b>Shoot</b> with the fleshskewer (Range 8", Piercing Crits 1, Stun, Drag), 5.8" away.`) +
     DI(
       [
-        ['Fleshskewer (4 dice, 3+, damage 4/5): 6, 4, 2, 1', 'c6 n4 f2 f1'],
-        ['Gunner: Piercing Crits 1 → two dice: 3, 1', 'n3 f1', 1],
+        ['Impaler · fleshskewer: 4 dice, hits on 3+, damage 4 (critical 5), Piercing Crits 1, Drag, Stun', 'c6 n4 f2 f1'],
+        ['Gunner · saves on 3+: Piercing Crits 1 leaves him two dice', 'n3 f1', 1],
       ],
       'One critical success gets through. <b>Drag</b>: before damage, the Gunner is pulled up to 2" per unblocked success towards the Impaler: 2". Then 5 damage: Gunner 1/14. <b>Stun</b>: a critical success was kept, so he has −1 APL until the end of his next activation (✷).',
     ),
@@ -795,24 +797,25 @@ st({
     P(`The ${G24('gskc')} uses <b>Fury</b> (Sanguavitae, tank half → empty): two Fight actions in this activation, the second one free. Great chainaxe: 4 dice, 3+, damage 5/6, <b>Brutal</b> (the Grenadier can only block with critical successes).`) +
     DI(
       [
-        ['Fight 1, Skullclaimer: 6, 4, 2, 1', 'c6 n4 f2 f1'],
-        ['Grenadier (chainsword, 5 dice, 3+, damage 4/5, Rending): 5, 4, 2, 2, 1', 'n5 n4 f2 f2 f1'],
+        ['Fight 1 · Skullclaimer · great chainaxe: 4 dice, hits on 3+, damage 5 (critical 6), Brutal: 1 critical and 1 normal success', 'c6 n4 f2 f1'],
+        ['Grenadier · chainsword: 5 dice, hits on 3+, damage 4 (critical 5), Rending: 2 normal successes, which Brutal does not let him use to block', 'n5 n4 f2 f2 f1'],
       ],
-      'Skullclaimer: 1 critical and 1 normal success. Grenadier: 2 normal successes; Brutal means he cannot use them to block.',
     ) +
-    FS('Fight 1, strike by strike:', [
-      'The Skullclaimer strikes with his critical success: 6 damage. The Grenadier has 8 wounds left.',
-      'The Grenadier strikes: 4 damage, halved by <b>Gory Tenacity</b> to 2. The Skullclaimer has 8 wounds left.',
-      'The Skullclaimer strikes with his normal success: 5 damage. The Grenadier has 3 wounds left.',
-      'The Grenadier strikes again: 4 damage. The Skullclaimer has 4 wounds left and is now injured.',
-    ]) +
-    DI(
+    FI(
+      ['gskc', 10],
+      ['grn', 14],
       [
-        ['Fight 2 (free), Skullclaimer, now injured (Hit 4+): 6, 3, 3, 2', 'c6 f3 f3 f2'],
-        ['Grenadier: 3, 2, 1, 1, 1', 'n3 f2 f1 f1 f1'],
+        ['gskc', 'c', 6],
+        ['grn', 'n', 2, 'Damage 4, halved by <b>Gory Tenacity</b> to 2 (first strike against him in this fight).'],
+        ['gskc', 'n', 5],
+        ['grn', 'n', 4, 'The Skullclaimer is now injured: Hit 1 worse.'],
       ],
-      'The Skullclaimer strikes first with his critical success: 6 damage against 3 wounds. The Grenadier is <b>incapacitated</b> before he can strike back.',
     ) +
+    DI([
+      ['Fight 2 (free) · Skullclaimer, injured: hits on 4+ now: 1 critical success', 'c6 f3 f3 f2'],
+      ['Grenadier: 1 normal success, useless for blocking (Brutal)', 'n3 f2 f1 f1 f1'],
+    ]) +
+    FI(['gskc', 4], ['grn', 3], [['gskc', 'c', 6, 'The Grenadier falls before he can strike back.']]) +
     UL([
       '<b>Claim Skull</b>: he incapacitated an enemy with the great chainaxe: +1CP. Gore Tank empty → half (kill within control range).',
       `<b>Champion</b> (Goremonger Tac Op, revealed now): 1VP. Kill Op: 2 Angels of Death incapacitated, kill grade 2: 1VP.`,

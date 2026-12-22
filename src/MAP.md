@@ -69,6 +69,6 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | example/14-tp4.js | 268 | Steps: Turning Point 4 and result |
 | example/30-coop.js | 752 | Example 2, Core Book Joint Ops (co-op/solo against NPOs): mission Breach, Angels of Death vs NPOs |
 | example/40-nemesis.js | 957 | Example 3, Nemesis Dossier Joint Ops: mission 01 Erosion of Power on Volkus, |
-| example/50-ao24.js | 917 | Example 4, Approved Ops 2024: Goremongers vs Angels of Death, Crit Op Loot, Volkus map 1 of 2024 |
-| example/60-ao26.js | 577 | Example 5, Approved Ops 2026: Sanctifiers vs Plague Marines, Crit Op Sacred Ground, Volkus map 1 of 2026 |
+| example/50-ao24.js | 920 | Example 4, Approved Ops 2024: Goremongers vs Angels of Death, Crit Op Loot, Volkus map 1 of 2024 |
+| example/60-ao26.js | 585 | Example 5, Approved Ops 2026: Sanctifiers vs Plague Marines, Crit Op Sacred Ground, Volkus map 1 of 2026 |
 | example/20-compile.js | 96 | Builds the states from the steps; pop-ups |

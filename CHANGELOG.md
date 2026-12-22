@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v30 (2026-12-22)
+- Artifact version: `1797977039-eeb1`
+- Artifact SHA-256: `a2dc2a862a333186…`
+- Example missions for Approved Ops 2024 (Goremongers vs Angels of Death, Loot) and 2026 (Sanctifiers vs Plague Marines, Sacred Ground); Example button opens the mission of the chosen pack; fights shown one success at a time; door and drop costs; team tokens in the examples
+
 ## v29 (2026-12-22)
 - Artifact version: `1797976573-293e`
 - Artifact SHA-256: `06b2366c10974665…`
