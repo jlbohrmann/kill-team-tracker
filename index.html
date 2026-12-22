@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Kill Team">
-<meta name="kt-app-version" content="v28 · 1797974115-fc52 · 2026-12-22">
+<meta name="kt-app-version" content="v29 · 1797976573-293e · 2026-12-22">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -28,7 +28,7 @@ button:disabled{opacity:.4;cursor:default}
 button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 select,input{background:#151714;border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px;font-size:16px;width:100%}
 .mut{color:var(--mut)}.sm{font-size:14px}
-.pri{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+.pri{background:#cf3a30;border-color:#cf3a30;color:#fff;font-weight:600}
 .pri:hover:not(:disabled){filter:brightness(1.1);border-color:var(--red)}
 .chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:99px;padding:2px 10px;font-size:13px;white-space:nowrap}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -36,8 +36,9 @@ select,input{background:#151714;border:1px solid var(--line);border-radius:8px;p
 .ncard{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0;background:#1d201b}.ncard b{font-family:var(--hd);font-size:44px;line-height:1;min-width:64px;padding:6px 0;text-align:center;border:2px solid var(--ink);border-radius:8px}.ncard span{font-size:15px}.nembox{margin-top:10px}.nrot .chip{margin:2px}.nwp{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
 
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+details.box>summary,details.sm>summary{padding:5px 0}
 .ctds{margin:6px 0}.ctd{border:1px solid var(--line,#3d4239);border-radius:8px;padding:3px 10px;margin:4px 0;background:rgba(255,255,255,.03)}
-.ctd summary{cursor:pointer;font-weight:700;min-height:28px;display:flex;align-items:center;gap:6px}.ctd summary::marker{color:#e9d77a}.ctd p{margin:2px 0 6px;font-size:14px;line-height:1.4}
+.ctd summary{cursor:pointer;font-weight:700;min-height:34px;display:flex;align-items:center;gap:6px}.ctd summary::marker{color:#e9d77a}.ctd p{margin:2px 0 6px;font-size:14px;line-height:1.4}
 .chip.ordE{border-color:#e0712c;color:#ffb27c;background:rgba(224,113,44,.14)}.chip.ordC{border-color:#2f86b8;color:#8fd0f5;background:rgba(47,134,184,.16)}
 .kw.kwE{color:#ffb27c;text-decoration-color:#e0712c}.kw.kwC{color:#8fd0f5;text-decoration-color:#2f86b8}
 .mksr select{min-height:36px}
@@ -55,7 +56,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media(max-width:520px){#top .in{gap:8px;padding:8px 12px}#top button{padding:6px 9px}#top .in>*{order:3}#top .in>h1{order:0}#top #tps{order:1}#top #lang{order:2;margin-left:auto;min-height:34px;padding:2px 4px;font-size:14px}}
 @media(max-width:700px){#top{position:static}#top h1{font-size:22px}#tps i{width:20px}}
 #score{max-width:1400px;margin:auto;padding:14px 16px 0;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:stretch}
-.pl{background:var(--pan);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:10px;padding:10px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 16px;align-items:center}
+.pl{background:var(--pan);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:10px;padding:10px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 16px;align-items:center;align-content:start}
 .pl .nm{font-family:var(--hd);font-size:22px;font-weight:700;line-height:1.1}
 .pl .tm{font-size:14px;color:var(--mut);grid-column:1}
 .pl .nm{grid-column:1;grid-row:1}.pl .tm{grid-row:2}.pl .cpb{grid-column:1;grid-row:3}
@@ -93,7 +94,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .acts{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}
 .acts button{text-align:left;display:flex;justify-content:space-between;gap:8px}
 .acts button i{font-style:normal;color:var(--mut);font-size:14px}
-.acts button.done{background:#3a3f36;text-decoration:line-through}
+.acts button.done{background:#3a3f36}.acts button.done i{color:var(--ok)}
 .apbar{display:flex;gap:4px;margin:8px 0}
 .apbar span{flex:1;height:10px;border-radius:3px;background:var(--line)}
 .apbar span.u{background:var(--c,var(--red))}
@@ -104,10 +105,10 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .log{font-size:13px;color:var(--mut);max-height:160px;overflow:auto;margin:0;padding-left:18px}
 .wtag{font-size:12px;font-weight:600;border-radius:4px;padding:1px 6px;background:#5b2a24;color:#ffd7d2}
 #side{position:sticky;top:70px;max-height:calc(100vh - 80px);max-height:calc(100dvh - 80px);overflow:auto;overscroll-behavior:contain} @media(max-width:980px){#side{position:static;max-height:none;overflow:visible;overscroll-behavior:auto}}
-.tabs{display:flex;gap:4px;overflow-x:auto;margin-bottom:8px}
-.tabs button{flex:none;border-radius:8px 8px 0 0;border-bottom:0;background:transparent;font-family:var(--hd);font-size:18px;font-weight:600;padding:6px 14px}
-.tabs button.on{background:var(--pan);border-color:var(--line);color:var(--ink)}
-.panel{background:var(--pan);border:1px solid var(--line);border-radius:0 12px 12px 12px;padding:14px}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+.tabs button{flex:1 1 auto;background:transparent;font-family:var(--hd);font-size:17px;font-weight:600;padding:6px 8px;white-space:nowrap}
+.tabs button.on{background:#3b4036;border-color:var(--ink);color:var(--ink)}
+.panel{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:14px}
 #kzwrap{position:relative;border-radius:10px;overflow:hidden;background:radial-gradient(120% 90% at 50% 20%,#3a352b 0%,#161712 75%);touch-action:none}
 #kz{display:block;width:100%;height:420px;cursor:grab}
 #kz:active{cursor:grabbing}
@@ -123,7 +124,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .op{border:1px solid var(--line);border-left:4px solid var(--c);border-radius:8px;padding:8px 10px;margin-bottom:6px;background:#1d201b}
 .op.x{opacity:.65}.op.dead{opacity:.35}
 .op .h{display:flex;justify-content:space-between;gap:6px;align-items:baseline}
-.op .h b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.op .h b{font-weight:600;overflow-wrap:anywhere}
 .wb{height:8px;background:var(--line);border-radius:3px;margin:6px 0;overflow:hidden}
 .wb i{display:block;height:100%;background:var(--c)}
 .op .ctl{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
@@ -132,6 +133,8 @@ table.vp{width:100%;border-collapse:collapse;font-size:15px}
 table.vp th,table.vp td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:center}
 table.vp th:first-child,table.vp td:first-child{text-align:left}
 table.vp td button{min-height:30px;min-width:30px;padding:0 6px;font-size:13px}
+table.vp td:first-child{overflow-wrap:anywhere}
+@media(max-width:520px){table.vp{font-size:14px}table.vp th,table.vp td{padding:6px 2px}.vpe tr{display:grid;grid-template-columns:1fr 1fr 72px;align-items:center;border-bottom:1px solid var(--line)}.vpe th:first-child{display:none}.vpe td:first-child{grid-column:1/-1}table.vpe th,table.vpe td{border:0}table.dct{font-size:12.5px}}
 table.vp .tot{font-family:var(--hd);font-size:22px;font-weight:700}
 .rules h3{font-size:22px;margin:14px 0 4px}
 .rules p,.rules li{max-width:68ch}
@@ -141,11 +144,11 @@ table.vp .tot{font-family:var(--hd);font-size:22px;font-weight:700}
 .tlg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:6px}.tlr{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;text-align:left;width:100%}.tlx{font-size:14px;color:var(--mut);white-space:nowrap}.tlr.on{border-color:var(--ok);background:rgba(156,194,91,.14)}.tlr.on .tln{font-weight:600}
 .acts.opl{grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}.acts.opl .pm>button:first-child{flex-wrap:nowrap;align-items:center}
 .tdbadge{display:inline-block;background:rgba(156,194,91,.15);border:1px solid var(--npo);color:#cfe6a8;border-radius:8px;padding:4px 10px;font-size:14px;margin:4px 0}.tdbox{border:1px dashed var(--npo);border-radius:10px;padding:10px;margin:8px 0}.acts button.lead{border-color:var(--ink)}
-.tk{min-height:30px!important;padding:0 10px!important;font-size:13px!important;border-radius:99px}.tk.on{background:#5b2a24;border-color:#e0483e;color:#ffd7d2}
-table.wt{width:100%;border-collapse:collapse;margin:6px 0;font-size:13px}table.wt td{border-bottom:1px solid var(--line);padding:3px 4px}
+.tk{display:inline-flex;align-items:center;text-align:left;line-height:1.25;min-height:30px!important;padding:0 10px!important;font-size:13px!important;border-radius:99px}.tk.on{background:#5b2a24;border-color:#e0483e;color:#ffd7d2}
+table.wt{width:100%;border-collapse:collapse;margin:6px 0;font-size:13px}table.wt td{border-bottom:1px solid var(--line);padding:3px 4px}table.wt td:first-child,table.wt td:last-child{overflow-wrap:anywhere}
 .wpick{margin:8px 0}.wpick .acts{margin-top:4px}.wpick button.on{background:var(--ink);color:#1a1c19}.wpick button.on i{color:#1a1c19}
-.fg4{display:grid;grid-template-columns:minmax(0,2fr) repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
-@media(max-width:560px){.fg4{grid-template-columns:repeat(2,minmax(0,1fr))}.fg4 label:first-child{grid-column:1/-1}}
+.fg4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}.fg4 label:first-child{grid-column:1/-1}
+@media(max-width:560px){.fg4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .wr{display:flex;flex-wrap:wrap;gap:4px}.wr button{min-height:34px;padding:2px 10px;font-size:14px;border-radius:99px}.wr button.on{background:var(--ink);color:#1a1c19;font-weight:600}
 .rl{margin:6px 0;padding-left:18px}.ckl{display:inline-flex;gap:6px;align-items:center;font-size:14px}.ckl input[type=checkbox]{width:20px;height:20px;min-height:0}
 .pv{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chip.warn{border-color:var(--red);color:#ffb4ad}button.big{font-size:20px;padding:10px 22px}
@@ -158,7 +161,8 @@ table.wt{width:100%;border-collapse:collapse;margin:6px 0;font-size:13px}table.w
 @keyframes roll{0%{transform:rotate(-200deg) scale(.4);opacity:0}100%{transform:none;opacity:1}}
 .tally{margin:4px 0;font-size:15px}b.c{color:#ff8f86}.eff{margin:4px 0;padding-left:18px;font-size:14px}
 .dmg{font-family:var(--hd);font-size:20px;color:var(--mut)}.dmg b{font-size:44px;color:var(--red)}
-.fstat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:8px}.fstat div{border-left:4px solid var(--c);padding:4px 8px;background:#151714;border-radius:6px;display:flex;justify-content:space-between}
+.fstat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:8px}.fstat div{border-left:4px solid var(--c);padding:4px 8px;background:#151714;border-radius:6px;display:flex;flex-direction:column;line-height:1.35}
+.fuse button{min-width:88px}.fuse .c{border-color:var(--red);color:#ffb4ad;font-weight:600}.fuse .sel{outline:2px solid var(--ink)}.fch2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin:8px 0}.fch2 button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;line-height:1.3}.fch2 span{font-size:14px;font-weight:400}
 .sec{margin-bottom:22px}
 .sec>h2{font-size:30px;margin-bottom:10px}
 .sec h3{font-size:22px;margin:10px 0 6px}
@@ -197,7 +201,7 @@ button.ib::after{content:"";position:absolute;inset:-10px}
 button.ib:hover,button.ib:focus-visible{border-color:var(--ink);background:#2c3028}
 .pw{position:relative;display:block;min-width:0}.pw>button:first-child{width:100%;height:100%;padding-right:36px}.pw>.ib{position:absolute;right:8px;bottom:8px;margin:0}
 .pin,.selib{display:flex;gap:6px;align-items:center;min-width:0}.pin input,.selib select{flex:1;min-width:0}
-@media(max-width:640px){.ros .r.p{grid-template-columns:minmax(0,1fr) 64px 44px}.ros .r.p .pin{grid-column:1/-1}.ros .r.p+.r.p{margin-top:8px}}
+@media(max-width:640px){.ros .r{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px}.ros .r>input:first-child{grid-column:1/-1}.ros .r+.r{margin-top:8px}.ros .r.p{grid-template-columns:minmax(0,1fr) 44px 44px}}
 #info{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:16px}
 #info[hidden]{display:none}
 #info .ibk{position:absolute;inset:0;background:rgba(0,0,0,.62)}
@@ -230,7 +234,7 @@ button.fd-b.fd-hl{border-color:#e3b55b;box-shadow:inset 0 0 0 1px #e3b55b}
 .fd-ar{text-align:center;color:var(--mut);font-size:17px;line-height:1;margin:3px 0}
 .fd-loop{margin-top:8px;font-size:13px;color:#ffb4ab;text-align:center;border-top:1px dashed var(--line);padding-top:6px}
 .kw{color:#f0cf86;text-decoration:underline dotted 1.5px;text-underline-offset:3px;cursor:pointer;border-radius:3px}
-.ph .kw,h2 .kw,h3 .kw,h4 .kw,.chip .kw,#score .kw{color:inherit}
+.ph .kw,.fch .kw,.op .h .kw,h2 .kw,h3 .kw,h4 .kw,.chip .kw,#score .kw{color:inherit}
 .kw:hover,.kw:focus-visible{color:#ffe3a6;text-decoration-style:solid;outline:none;background:rgba(240,207,134,.12)}
 #info .iback{margin:0 0 8px;min-height:0;padding:4px 10px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:50;background:var(--ink);color:#1a1c19;padding:10px 16px;border-radius:10px;font-weight:600;max-width:calc(100% - 32px);box-shadow:0 8px 30px rgba(0,0,0,.5)}
@@ -257,7 +261,7 @@ button.fd-b.fd-hl{border-color:#e3b55b;box-shadow:inset 0 0 0 1px #e3b55b}
 .fc{border:1px solid var(--line);border-left:5px solid var(--c);border-radius:10px;padding:10px 12px;background:#1d201b;display:grid;gap:8px;align-content:start}.fc.x{opacity:.72}.fc.dead{opacity:.4}.opgrid .fc{margin-bottom:8px}
 .fch{display:flex;align-items:center;gap:8px}.fch b{font-family:var(--hd);font-size:21px;line-height:1.1;flex:1;overflow-wrap:anywhere}
 .fcs{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}.fcs .bad{color:#ffb4ab}
-.fca{display:flex;flex-wrap:wrap;gap:6px}.fca button{min-width:44px;padding:6px 10px}.fca .pri{flex:1 1 110px}
+.fca{display:flex;flex-wrap:wrap;gap:6px}.fca button{flex:1 1 auto;min-width:44px;padding:6px 8px}.fca [data-a=w]{flex:none}.fca .pri{flex:1 0 100%}
 .hp{position:relative;height:24px;border-radius:6px;background:#0f110e;border:1px solid var(--line);overflow:hidden}.hp i{display:block;height:100%;background:#4f7f35}.hp.inj i{background:#b3372d}.hp::after{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:1px dashed rgba(236,230,214,.55)}.hp b{position:absolute;inset:0;display:grid;place-items:center;font-size:14px;line-height:1;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000}
 .op .hp{margin:6px 0}.op .h{align-items:center}.op .h b{flex:1}
 .osym{width:26px;height:26px;flex:none;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}.osym.oE{stroke:#ff9550}.osym.oC{stroke:#8fd0f5;fill:rgba(47,134,184,.35)}.seg .osym{width:20px;height:20px}.seg button.on .osym.oE{stroke:#b04a0c}.seg button.on .osym.oC{stroke:#1d5f86}
@@ -271,11 +275,12 @@ button.fd-b.fd-hl{border-color:#e3b55b;box-shadow:inset 0 0 0 1px #e3b55b}
 #ban .bp{display:flex;gap:8px;align-items:center;min-width:0;flex:1;max-width:420px}#ban .bp:last-child{justify-content:flex-end}#ban .bp b{color:var(--c);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ban .bp span{font-weight:600;white-space:nowrap}#ban .bt{font-family:var(--hd);font-size:18px;font-weight:700;white-space:nowrap}
 @media(min-width:981px){.ban-on #side{top:106px;max-height:calc(100dvh - 116px)}}
 @media(max-width:520px){#b-undo span,#b-redo span{display:none}#b-undo,#b-redo{min-width:44px;justify-content:center;font-size:19px;line-height:1}}
-.acts button,.pw>button:first-child{flex-wrap:wrap;column-gap:8px;row-gap:0;overflow-wrap:anywhere}.acts button.done i{display:inline-block;text-decoration:none}
+.acts button,.pw>button:first-child{flex-wrap:wrap;column-gap:8px;row-gap:0;overflow-wrap:anywhere}
 .box>.row+.fc{margin-top:8px}
 .box .wr{align-items:center;gap:6px}.box .wr .ib{margin:0 8px 0 0}
-.pw>button:first-child{padding-right:12px;overflow-wrap:break-word}.pw>button:first-child>i{margin-right:26px}
-@media(max-width:520px){#top #tps{display:none}#top #phase{order:1;margin-left:auto;font-size:15px}#top .sp{display:none}#top #b-tut,#top #b-setup{flex:1}}
+.pw>button:first-child{flex-flow:column nowrap;align-items:flex-start;padding-right:12px;overflow-wrap:break-word}.pw>button:first-child>i{margin-right:26px}
+/* phone: title and phase in the first line, all buttons in the second (.sp is the line break) */
+@media(max-width:520px){#top #tps{display:none}#top #phase{order:1;margin-left:auto;font-size:15px}#top .sp{order:2;flex:0 0 100%;margin-top:-8px}#top #b-tut,#top #b-setup{flex:1;white-space:nowrap}}
 .acts.wide{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
 .nadds,.nsel{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:8px;margin:8px 0}
 .nadd{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px}.nadd.on{border-color:var(--ok);background:rgba(156,194,91,.1)}
@@ -291,9 +296,11 @@ button.fxc{min-height:36px}.fxr{display:flex;flex-wrap:wrap;gap:6px}
 .fxa{margin-top:8px}.fxa .mini.on{border-color:var(--ok);color:var(--ok)}
 .srcl dt{margin-top:8px;font-weight:600}.srcl dd{margin:0 0 0 22px}
 .eff{list-style:none;padding-left:0}.eff li{display:flex;gap:2px;margin:2px 0}
-.ckl input{flex:none}
+.ckl input{flex:none;margin:0}
+.row>h3{margin:0}.pbox>h3+*{margin-top:8px}
+.nw{display:inline-flex;align-items:center;white-space:nowrap}
 .box.prim{border-color:#e9d77a;background:rgba(233,215,122,.08)}.primb{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}.primb button{padding:9px 6px;font-weight:600;border-color:#e9d77a}
-.opl .pm{align-items:center}.opl .pm .ib{margin:0 6px}
+.opl .pm .ib{align-self:center;margin:0 6px}
 table.wt th{text-align:left;font-weight:600;color:var(--mut);padding:3px 4px}table.wt abbr{text-decoration:none}
 
 /* tokens beside the health bar (rules/tokens.js), colour --t = the token's own colour */
@@ -303,6 +310,13 @@ table.wt th{text-align:left;font-weight:600;color:var(--mut);padding:3px 4px}tab
 .tkr{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}.tkr .tkc,.op .tkr .tkc{display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:2px 10px 2px 6px;font-size:13px;color:var(--mut)}.tkr .tkc .tsym{width:20px;height:20px}.tkr .tkc.on{border-color:var(--t);color:var(--ink);background:color-mix(in srgb,var(--t) 18%,transparent)}.tkr .tkc.on .tsym,.tkr .tkc.on .tltr{color:var(--t)}
 .tkbig{color:var(--t)}.tkbig .tsym{width:64px;height:64px}.tkbig .tltr{font-size:40px}
 .tmkb .row{margin-top:8px}.tkbn{color:var(--t);display:inline-flex}
+/* very narrow phones (320 px): everything but the map a little smaller, so that the layout for 360 px fits */
+@media(max-width:350px){#top .in,#score,#step,#setup,#tut,#side>:not(#p-kz){zoom:.86}}
+/* a fight, one success at a time (shared/fight.js) */
+.fl{list-style:none;counter-reset:fl;margin:8px 0;padding:0;font-size:14.5px;line-height:1.35}.fl li{counter-increment:fl;position:relative;margin:6px 0;padding:7px 10px 8px 38px;border-left:4px solid var(--c);border-radius:6px;background:#1b1d19}.fl li::before{content:counter(fl);position:absolute;left:9px;top:6px;width:20px;height:20px;border-radius:50%;background:var(--pan2);font:700 13px/20px var(--hd);text-align:center}
+.fl li.fl-t{counter-increment:none;padding-left:10px;border-left-color:var(--line);color:var(--mut)}.fl li.fl-t::before{content:none}
+.fl-h{display:flex;justify-content:space-between;gap:10px}.fl-d{flex:none;white-space:nowrap}.fl-c{color:#ffb4ad}.fl-n{margin-top:3px;font-size:13.5px;color:var(--mut)}
+.fl-w{display:grid;grid-template-columns:auto minmax(30px,1fr) auto;gap:8px;align-items:center;margin-top:4px;font-size:13.5px}.fl-w i{height:7px;border-radius:4px;background:#0f110e;overflow:hidden}.fl-w u{display:block;height:100%}
 /* only in the standalone app: ⋯ menu, safe areas */
 #top{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
 body{padding-bottom:env(safe-area-inset-bottom)}
@@ -327,8 +341,8 @@ body{padding-bottom:env(safe-area-inset-bottom)}
     <input type="file" id="x-file" accept="application/json,.json" hidden>
     <button data-ex="open" id="x-ex">▶ Example game</button>
     <p id="x-msg">Saves the current game, setup, rosters, ploys and saved weapons as a file.</p>
-    <p class="vv">Version v28</p>
-    <p>Claude 1797974115-fc52 · Build 2026-12-22</p>
+    <p class="vv">Version v29</p>
+    <p>Claude 1797976573-293e · Build 2026-12-22</p>
     <p id="x-ver"></p>
   </div></details>
 </div></header>
@@ -1036,6 +1050,14 @@ function vpFaces(b, e, cb) {
 /* colours of the pieces seen from above: light walls, darker floors (the top floor lighter), rubble, fire steps and doors in their own colours */
 const VPMAP = { metal: '#a9b1bb', gate: '#e08a3c', rust: '#a5613f', rub: '#94765a', lrub: '#8f8a66', fire: '#b08650' };
 const vpMapCol = (m, z1) => (m === 'slab' ? (z1 > 5 ? '#a19a82' : '#7f7a68') : VPMAP[m] || '#ddd5bd');
+/* what the rules say about a door of a Volkus stronghold or large ruin; shown when a door on a map is tapped */
+const VDOOR = [
+  ['Accessible', 'operatives can move through the door, but it counts as an additional 1". Only the centre of the base has to fit through, so the base size does not matter. Because of the extra 1", an operative normally cannot move through a door while counteracting.'],
+  ['Heavy', 'the door is Heavy terrain, like the walls around it: more than 1" from both shooter and target, it obscures the target.'],
+  ['Control range', 'ignore the door when determining visibility for control range, so operatives on both sides within 1" of each other are within control range.'],
+  ['Door Fight (1AP)', 'the active operative touches the door and fights an enemy on the killzone floor within 2" on the other side. For that action both count as within each other\'s control range. It counts as a Fight action and is not possible while within control range of an enemy operative.'],
+];
+const vdoorHtml = () => `<ul class="rl">${VDOOR.map(([n, t]) => `<li><b>${n}:</b> ${t}</li>`).join('')}</ul>`;
 /* shared/volkus-detail: Surface detail of the 14 Volkus pieces: seams, rivets, pipes, hatches, door wheels, floor plates, loose stones */
 /* Only drawing: nothing here changes the outline, height or gaps of a piece, so cover, movement and lines of sight stay as in volkus-pieces.js.
    Placed by hand after Herbert's reference models. Coordinates in inches of the piece: walls [u, z] (u along the wall), floors [x, y],
@@ -2044,11 +2066,12 @@ function vpPaint(cx, D, proj, F, col) {
 /* shared/map-view: zoom, turn and move for the top-down map, used by the killzone tab and the example game.
    mapView(size, board, pad): functions that return [width, height] of the canvas, [width, height] of the board in inches and
    the space kept free beside the board in pixels [left/right, top/bottom]. The start view shows the whole board, edge A at the bottom.
-   z = zoom (1 = whole board), a = clockwise turn in radians, x and y = shift of the view's centre in inches. */
+   z = zoom (1 = whole board, smaller = space around it, so that buttons and labels at the edge cover nothing), a = clockwise turn in radians, x and y = shift of the view's centre in inches. */
 /* share of the way to the goal covered in dt milliseconds: k per 1/60 s, so slow devices do not lag behind the finger */
 const ease = (k, dt) => 1 - Math.pow(1 - k, Math.max(8, dt) / 16.7);
 function mapView(size, board, pad) {
-  const ZMAX = 6,
+  const ZMIN = 0.5,
+    ZMAX = 6,
     HALF = Math.PI / 2,
     now = { z: 1, a: 0, x: 0, y: 0 },
     goal = { z: 1, a: 0, x: 0, y: 0 },
@@ -2091,7 +2114,7 @@ function mapView(size, board, pad) {
       x = px == null ? w / 2 : px,
       y = py == null ? h / 2 : py,
       q = from(calc(goal), x, y);
-    goal.z = lim(goal.z * f, 1, ZMAX);
+    goal.z = lim(goal.z * f, ZMIN, ZMAX);
     hold(q, x, y);
   };
   const move = (dx, dy) => {
@@ -2117,7 +2140,7 @@ function mapView(size, board, pad) {
         const o = calc(goal),
           q = from(o, two.x, two.y);
         if (n.on) goal.a += da;
-        goal.z = lim((o.sc * n.d) / two.d / fit(goal.a), 1, ZMAX);
+        goal.z = lim((o.sc * n.d) / two.d / fit(goal.a), ZMIN, ZMAX);
         hold(q, n.x, n.y);
       } else {
         n.tw = 0;
@@ -2150,6 +2173,17 @@ function mapView(size, board, pad) {
       return on;
     },
   };
+}
+/* labels on the maps do not cover each other: labNew() at the start of a drawing, then labY(x, y, w, h) for each label.
+   Returns the top edge: y, or the nearest free place above or below it (at most two rows away, otherwise y) */
+let labs = [];
+const labNew = () => (labs = []);
+const labFree = (x, y, w, h) => labs.every(b => x + w <= b[0] || b[0] + b[2] <= x || y + h <= b[1] || b[1] + b[3] <= y);
+function labY(x, y, w, h) {
+  const s = h + 1,
+    v = [0, -0.5, 0.5, -1, 1, -1.5, 1.5, -2, 2].map(k => y + k * s).find(v => labFree(x, v, w, h)) ?? y;
+  labs.push([x, v, w, h]);
+  return v;
 }
 /* shared/fingers: keeps the list of fingers on a map correct, so that zoom and move never get stuck; used by the killzone tab and the example game.
    pts = Map(pointer id -> [x, y]) of the caller, lost() = the caller forgets the gesture in progress.
@@ -2187,6 +2221,46 @@ function fingerGuard(cv, pts, lost) {
   ['touchmove', 'gesturestart', 'gesturechange'].forEach(t => cv.addEventListener(t, stay, { passive: false }));
   window.addEventListener('blur', clear);
   document.addEventListener('visibilitychange', () => document.hidden && clear());
+}
+/* the door meant by a tap: l = [[x, y, id], ...] in pixels, label and opening of each door; a finger needs about 44 pixels */
+function doorNear(l, x, y) {
+  let r = null,
+    m = 1;
+  l.forEach(([a, b, id]) => {
+    const d = Math.max(Math.abs(x - a) / 24, Math.abs(y - b) / 20);
+    if (d <= m) {
+      m = d;
+      r = id;
+    }
+  });
+  return r;
+}
+/* shared/fight: shows a fight one success at a time, used by the example games (FI in example/06-commands.js) and the dice helper (dice/roller.js).
+   sides = [attacker, defender], each { n: name, c: colour, w: wounds at the start, m: maximum }
+   steps = { s: 0 | 1 (who acts), k: kind, d: damage suffered, t: sentence below, h: wounds the striker regains }
+   kinds: 'n' normal strike, 'c' critical strike, 'bn' / 'bc' blocks a normal / critical success, 'dev' Devastating; a string = a remark.
+   The wounds left are calculated here. Names and sentences are HTML. */
+function fightList(sides, steps) {
+  const w = sides.map(x => x.w),
+    TX = {
+      n: 'strikes with a normal success',
+      c: 'strikes with a <b class="fl-c">critical</b> success',
+      dev: 'hits with Devastating before the first strike',
+    };
+  return `<ol class="fl">${steps
+    .map(x => {
+      if (typeof x === 'string') return `<li class="fl-t">${x}</li>`;
+      const a = sides[x.s],
+        o = 1 - x.s,
+        b = sides[o],
+        note = x.t ? `<div class="fl-n">${x.t}</div>` : '';
+      if (x.k[0] === 'b')
+        return `<li style="--c:${a.c}"><div class="fl-h"><span><b>${a.n}</b> blocks</span></div><div class="fl-n">${b.n} loses one ${x.k === 'bc' ? 'critical' : 'normal'} success, nobody suffers damage.</div>${note}</li>`;
+      w[o] = Math.max(0, w[o] - x.d);
+      if (x.h) w[x.s] = Math.min(a.m, w[x.s] + x.h);
+      return `<li style="--c:${a.c}"><div class="fl-h"><span><b>${a.n}</b> ${TX[x.k]}</span><b class="fl-d">${x.d} damage</b></div><div class="fl-w"><span>${b.n}</span><i><u style="width:${(w[o] / b.m) * 100}%;background:${b.c}"></u></i><span>${w[o] ? `${w[o]} of ${b.m} wounds left` : '<b>incapacitated</b>'}</span></div>${note}</li>`;
+    })
+    .join('')}</ol>`;
 }
 </script>
 <script>
@@ -4256,7 +4330,9 @@ function renderTop() {
         ? 'End of the battle'
         : G.step.startsWith('pre')
           ? 'Preparation'
-          : 'TP ' + G.tp + ' · ' + PHN[G.step];
+          : G.step === 'endtp'
+            ? 'End of TP ' + G.tp
+            : 'TP ' + G.tp + ' · ' + PHN[G.step];
   $('b-undo').disabled = !S.hist.length || S.view !== 'game';
   $('b-redo').disabled = !(S.redo || []).length || S.view !== 'game';
   $('b-setup').textContent = S.view === 'game' ? 'Setup' : 'Go to game';
@@ -4277,7 +4353,7 @@ function renderScore() {
     return `<div class="pl" style="--c:${col(s)}"><div class="nm">${esc(pname(s))}</div>
   <div class="big vpb">${total(s)}<small>VP</small></div>
   ${npo ? `<div class="big cpv">${alive(1).length}<small>NPOs</small></div>` : `<div class="big cpv">${G.cp[s]}<small>CP</small></div>`}
-  <div class="tm">${esc(tname(s))} ${G.init === s ? '<span class="ini">· Initiative</span>' : ''}</div>
+  <div class="tm">${esc(tname(s))} ${G.init === s ? '<span class="ini">Initiative</span>' : ''}</div>
   ${npo ? '' : `<div class="cpb"><button data-a="cp" data-s="${s}" data-d="-1" aria-label="CP minus">−</button><button data-a="cp" data-s="${s}" data-d="1" aria-label="CP plus">+</button><span class="sm mut">CP</span></div>`}
   ${cardBtns}</div>`;
   };
@@ -5168,24 +5244,23 @@ function ffCard(s, o, btn, note) {
     o.beh ? esc(behOf(o.beh).n) : '',
   ].filter(Boolean);
   const tk = [fxChips(s, o)];
-  return `<div class="fc ${o.inc ? 'dead' : o.st === 'X' ? 'x' : ''}" style="--c:${col(s)}"><div class="fch">${o.inc ? '' : ordSym(o.order)}<b>${esc(o.name)}</b><span class="sm mut">${opState(o)}</span></div>${hpRow(s, o)}<div class="fcs sm">${st.map(x => `<span>${x}</span>`).join('')}${tk.join('')}</div>${note ? `<p class="hint">${note}</p>` : ''}<div class="fca"><button data-a="w" ${d} data-d="-1" aria-label="1 damage to ${esc(o.name)}">−1</button><button data-a="w" ${d} data-d="1" aria-label="${esc(o.name)} regains 1 wound">+1</button>${t ? `<button data-a="info" data-k="xdc|${s}|${esc(o.id)}">📇 Datacard</button>` : ''}${btn === '' || o.inc ? '' : `<button data-a="info" data-k="fx|${s}|${esc(o.id)}">Effects</button>`}${btn || ''}</div></div>`;
+  return `<div class="fc ${o.inc ? 'dead' : o.st === 'X' ? 'x' : ''}" style="--c:${col(s)}"><div class="fch">${o.inc ? '' : ordSym(o.order)}<b>${esc(o.name)}</b><span class="sm mut">${opState(o)}</span></div>${hpRow(s, o)}<div class="fcs sm">${st.map(x => `<span>${x}</span>`).join('')}${tk.join('')}</div>${note ? `<p class="hint">${note}</p>` : ''}<div class="fca"><button data-a="w" ${d} data-d="-1" aria-label="1 damage to ${esc(o.name)}">−1</button><button data-a="w" ${d} data-d="1" aria-label="${esc(o.name)} regains 1 wound">+1</button>${t ? `<button data-a="info" data-k="xdc|${s}|${esc(o.id)}">Datacard</button>` : ''}${btn === '' || o.inc ? '' : `<button data-a="info" data-k="fx|${s}|${esc(o.id)}">Effects</button>`}${btn || ''}</div></div>`;
 }
 const actBtn = (s, o, a, lab, x) => `<button class="pri" data-a="${a}" data-s="${s}" data-id="${o.id}" ${x || ''}>${lab}</button>`;
 /* all operatives that are not shown above, wounds can be changed here at any time */
 function hpQuick() {
   const G = g();
   const sides = (G.ops[2] && G.ops[2].length ? [0, 1, 2] : [0, 1]).map(s => [s, G.ops[s].filter(o => !FC_SHOWN.has(o.id))]);
-  if (!sides.some(x => x[1].length)) return '';
-  return `<div class="box"><h3>${FC_SHOWN.size ? 'Other operatives' : 'Operatives'}</h3><div class="opgrid">${sides
+  const shown = sides.filter(x => x[1].length);
+  if (!shown.length) return '';
+  return `<div class="box"><h3>${FC_SHOWN.size ? 'Other operatives' : 'Operatives'}</h3><div class="${shown.length > 1 ? 'opgrid' : ''}">${shown
     .map(
       ([s, l]) =>
-        `<div><p class="sm" style="color:${col(s)};font-weight:600;margin:0 0 4px">${esc(pname(s))}</p>${
-          l
+        `<div><p class="sm" style="color:${col(s)};font-weight:600;margin:0 0 4px">${esc(pname(s))}</p><div class="${shown.length > 1 ? '' : 'fcg'}">${l
             .slice()
             .sort((a, b) => !!a.inc - !!b.inc)
             .map(o => ffCard(s, o))
-            .join('') || '<p class="hint">none</p>'
-        }</div>`,
+            .join('')}</div></div>`,
     )
     .join('')}</div></div>`;
 }
@@ -6182,7 +6257,7 @@ function ctSel(i) {
       .map(x => `<option ${v === x ? 'selected' : ''}>${esc(x)}</option>`)
       .join('')}`;
   const vet = abOn() && p.roster.some(r => /^(asg|isg)$/.test(r.tpl));
-  return `<div class="fg" style="margin-top:8px"><label class="f">Primary Chapter Tactic<span class="selib"><select data-fr="ct1" data-i="${i}">${o(p.ct1)}</select>${ib('cts|' + i, 'Explain Chapter Tactics')}</span></label><label class="f">Secondary Chapter Tactic<select data-fr="ct2" data-i="${i}">${o(p.ct2)}</select></label>${vet ? `<label class="f">Chapter Veteran (Sergeant only)<select data-fr="ctv" data-i="${i}">${o(p.ctv)}</select></label>` : ''}</div>${p.ct1 && p.ct1 === p.ct2 ? '<p class="hint">Primary and secondary should differ; multiple instances of the same Chapter Tactic aren\'t cumulative.</p>' : ''}`;
+  return `<div class="fg" style="margin-top:8px"><label class="f">Primary Chapter Tactic<span class="selib"><select data-fr="ct1" data-i="${i}">${o(p.ct1)}</select>${ib('cts|' + i, 'Explain Chapter Tactics')}</span></label><label class="f">Secondary Chapter Tactic<span class="selib"><select data-fr="ct2" data-i="${i}">${o(p.ct2)}</select>${ib('cts|' + i, 'Explain Chapter Tactics')}</span></label>${vet ? `<label class="f">Chapter Veteran (Sergeant only)<span class="selib"><select data-fr="ctv" data-i="${i}">${o(p.ctv)}</select>${ib('cts|' + i, 'Explain Chapter Tactics')}</span></label>` : ''}</div>${p.ct1 && p.ct1 === p.ct2 ? '<p class="hint">Primary and secondary should differ; multiple instances of the same Chapter Tactic aren\'t cumulative.</p>' : ''}`;
 }
 function frProblem() {
   if (!frOn()) return '';
@@ -7079,6 +7154,7 @@ function infoContent(k) {
   }
   const r = String(k).split('|');
   const ty = r[0];
+  if (ty === 'vdr') return K.door(r[1]);
   if (ty === 'rr') return rrInfo(r[1], +r[2]);
   if (ty === 'nm' || ty === 'nd' || ty === 'nr') return nInfo(r);
   if (ty === 'tok') return tokInfo(r);
@@ -7527,7 +7603,7 @@ function fxPanel(s, o) {
   if (t && t.sv) tot.push(`<span>Save <b>${t.sv}+</b></span>`);
   if (isInj(o) && !o.nem && !injIgn(s)) tot.push(`<span>Hit <span class="fxt" style="--s:${SRC.C[1]}">1 worse, Injured</span></span>`);
   const inf = { stun: 'kw|stun', sgr: 'eq|stun', nurg: 'tp|plague-marines|Nurglings' };
-  const b = (k, n) => `<button class="mini${o.ape && o.ape[k] ? ' on' : ''}" data-a="f:ape" data-s="${s}" data-id="${esc(o.id)}" data-k="${k}">${srcB(APE[k][1])} ${n}</button>${ib(inf[k], n + ' reveal')}`;
+  const b = (k, n) => `<span class="nw"><button class="mini${o.ape && o.ape[k] ? ' on' : ''}" data-a="f:ape" data-s="${s}" data-id="${esc(o.id)}" data-k="${k}">${srcB(APE[k][1])} ${n}</button>${ib(inf[k], n + ' reveal')}</span>`;
   const nur = [0, 1].some(x => x !== s && !(x === 1 && pve()) && isT(x, 'plague-marines'));
   return `<div class="fxp"><div class="fxtot">${tot.join('')}</div>${
     own.length || pl.length ? `<ul class="fxu">${own.concat(pl).map(fxRow).join('')}</ul>` : '<p class="hint">No temporary effects.</p>'
@@ -11958,7 +12034,7 @@ function nEndHtml() {
   const t0 = nTotal(0),
     t1 = nTotal(1),
     w = t0 === t1 ? 'Draw' : esc(pname(t0 > t1 ? 0 : 1)) + ' wins';
-  let tb = `<table class="vp"><thead><tr><th></th>${G.nvp[0].map((_, i) => (i < Math.max(4, G.tp) ? `<th>TP${i + 1}</th>` : '')).join('')}<th>Bonuses</th><th>Total</th></tr></thead><tbody>${[0, 1].map(s => `<tr><td><b style="color:${col(s)}">${esc(pname(s))}</b></td>${G.nvp[s].map((v, i) => (i < Math.max(4, G.tp) ? `<td>${v}</td>` : '')).join('')}<td>${(G.nve[s] || 0) + nBonus(s)}</td><td><b>${nTotal(s)}</b></td></tr>`).join('')}</tbody></table>`;
+  let tb = `<table class="vp"><thead><tr><th></th>${G.nvp[0].map((_, i) => (i < Math.max(4, G.tp) ? `<th>TP${i + 1}</th>` : '')).join('')}<th>Bonus</th><th>Total</th></tr></thead><tbody>${[0, 1].map(s => `<tr><td><b style="color:${col(s)}">${esc(pname(s))}</b></td>${G.nvp[s].map((v, i) => (i < Math.max(4, G.tp) ? `<td>${v}</td>` : '')).join('')}<td>${(G.nve[s] || 0) + nBonus(s)}</td><td><b>${nTotal(s)}</b></td></tr>`).join('')}</tbody></table>`;
   if (M.set === 'no')
     tb += `<p class="hint">Bonuses include the enemy Nemesis: 2VP if it is incapacitated, 1VP if it is injured${id === 'no4' ? ', plus 2VP per objective marker' : ''}.</p>`;
   h =
@@ -12017,7 +12093,7 @@ function nOpExtra(s, o) {
 }
 /* ---------- Ploys- und Regeln-Tab ---------- */
 function nDCTable(keys) {
-  return `<table class="vp"><thead><tr><th>NPO</th><th>APL</th><th>Move</th><th>Save</th><th>W</th><th>Points</th><th>Behaviour</th></tr></thead><tbody>${keys
+  return `<table class="vp dct"><thead><tr><th>NPO</th><th>APL</th><th>Move</th><th>Save</th><th>W</th><th>Pts</th><th>Behaviour</th></tr></thead><tbody>${keys
     .map(k => {
       const d = NPOD[k];
       return `<tr><td>${esc(d[1])}${ib('nd|' + k, d[1] + ' reveal')}</td><td>${d[2]}</td><td>${d[3]}"</td><td>${d[4]}+</td><td>${d[5]}</td><td>${fpt(d[6])}</td><td>${esc(behOf(d[7]).n)}${d[8] ? ' / ' + esc(behOf(d[8][0]).n) : ''}</td></tr>`;
@@ -12165,7 +12241,7 @@ function nemBox(s, npo) {
     `<select data-nf="${f}" data-s="${s}" ${dis ? 'disabled' : ''}>${opts.map(([k, n]) => `<option value="${k}" ${cur === k ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>`;
   const rsel = c.wp.filter(x => NWPI[x] && NWPI[x][2] === 'R' && x !== 'twinned'),
     msel = c.wp.filter(x => NWPI[x] && NWPI[x][2] === 'M' && x !== 'paired');
-  return `<h3>${npo ? 'NEMESIS-NPO' : 'Your Nemesis'}${ib('nr|nemesis', 'Explain Nemesis operatives')}</h3>
+  return `<h3>${npo ? 'NEMESIS NPO' : 'Your Nemesis'}${ib('nr|nemesis', 'Explain Nemesis operatives')}</h3>
  <div class="fg"><label class="f">Template${sel('pre', [['', 'Custom Nemesis']].concat(Object.entries(NPRE).map(([k, p]) => [k, p.name + ' ‘' + p.nick + '’'])), c.pre)}</label>
  <label class="f">Name<input data-nf="name" data-s="${s}" value="${esc(c.name)}" placeholder="e.g. Redemptor Dreadnought"></label><label class="f">Epithet<input data-nf="nick" data-s="${s}" value="${esc(c.nick)}" placeholder="optional"></label>
  <label class="f">Faction${sel(
@@ -12326,7 +12402,7 @@ function nSetupProblem() {
     if (nPts() > nBudget() + 1e-9) return 'Too many NPO points: ' + fpt(nPts()) + ' of ' + fpt(nBudget()) + '.';
     for (const s of [0, 1])
       if (nemOn(s)) {
-        const e = nemErr(nemGet(s), s ? 'NEMESIS-NPO' : 'Your Nemesis');
+        const e = nemErr(nemGet(s), s ? 'NEMESIS NPO' : 'Your Nemesis');
         if (e) return e;
       }
     return '';
@@ -13664,7 +13740,19 @@ const TUT = [
   {
     s: 'A Turning Point',
     h: 'Melee',
-    b: '<ol class="flow"><li>Select an enemy operative within control range. It retaliates.</li><li>Both select a melee weapon and roll simultaneously. Each assisting operative improves the Hit stat by 1.</li><li>Alternating, starting with the attacker, each resolves one success: <b>strike</b> inflicts damage immediately, <b>block</b> cancels one of the enemy\'s unresolved successes.</li><li>A normal success blocks a normal one, a critical success blocks any.</li><li>The fight ends when an operative is incapacitated or all successes are resolved.</li></ol><p>An <b>assisting</b> operative is a friendly operative within the enemy operative\'s control range that doesn\'t have another enemy operative within its own control range.</p><p class="tt-tip">In the Dice tab, melee takes you through strike and block dice by dice.</p>',
+    b: '<ol class="flow"><li>Select an enemy operative within control range. It retaliates.</li><li>Both select a melee weapon and roll simultaneously. Each assisting operative improves the Hit stat by 1.</li><li>Then they take turns, the attacker first. Each turn uses up one success, to <b>strike</b> or to <b>block</b>.</li><li>The fight ends when an operative is incapacitated or all successes are used up. If one side has none left, the other goes on alone.</li></ol><p><b>Strike</b>: the enemy suffers the damage at once, the normal value for a normal success, the critical value for a critical one.</p><p><b>Block</b>: the enemy loses one success that it has not used yet. A normal success only blocks a normal one, a critical success blocks any.</p><p><b>Example.</b> The attacker (damage 4, critical 5) rolled 1 critical and 1 normal success, the defender (damage 3) 2 normal ones. Both have 10 wounds.</p>' +
+      fightList(
+        [
+          { n: 'Attacker', c: '#e0483e', w: 10, m: 10 },
+          { n: 'Defender', c: '#41a9c9', w: 10, m: 10 },
+        ],
+        [
+          { s: 0, k: 'c', d: 5 },
+          { s: 1, k: 'bn', t: 'The attacker has nothing left, so the last success of the defender cannot be stopped.' },
+          { s: 1, k: 'n', d: 3 },
+        ],
+      ) +
+      '<p>An <b>assisting</b> operative is a friendly operative within the enemy operative\'s control range that doesn\'t have another enemy operative within its own control range.</p><p class="tt-tip">In the Dice tab, melee takes you through the fight in the same way, one success at a time.</p>',
     a: [['Example: roll a fight', 'demo', 'fight']],
   },
   {
@@ -14015,7 +14103,7 @@ function scoreEntry() {
   const row = s => `<tr><td><b style="color:${col(s)}">${esc(pname(s))}</b></td>
   <td>${vpCell(s, 'c', tp)}</td>${P.tac ? `<td>${vpCell(s, 't', tp)}${(G.tacRev[s] || G.over) && tacName(s) && findTac(tacName(s)) ? `<div>${ib(opKey(tacName(s)), tacName(s) + ' reveal')}</div>` : ''}</td>` : ''}<td>${grade(s)}<br><span class="sm mut">${kills(s)} Kills</span></td></tr>`;
   const cr = P.crit.find(c => c[0] === S.cfg.crit);
-  return `<div class="box"><h3>VP in TP ${G.tp}</h3><table class="vp"><thead><tr><th></th><th>Crit Op${cr ? ib(opKey(cr[0]), cr[0] + ' reveal') : ''}</th>${P.tac ? '<th>Tac Op</th>' : ''}<th>Kill grade${ib('g|kill', 'Explain Kill Op')}</th></tr></thead><tbody>${row(0)}${row(1)}</tbody></table>
+  return `<div class="box"><h3>VP in TP ${G.tp}</h3><table class="vp vpe"><thead><tr><th></th><th>Crit Op${cr ? ib(opKey(cr[0]), cr[0] + ' reveal') : ''}</th>${P.tac ? '<th>Tac Op</th>' : ''}<th>Kill grade${ib('g|kill', 'Explain Kill Op')}</th></tr></thead><tbody>${row(0)}${row(1)}</tbody></table>
  ${cr ? `<p class="hint"><b>${esc(cr[0])}</b>${ib(opKey(cr[0]), cr[0] + ' reveal')} ${esc(cr[1])}</p>` : ''}<p class="hint">The Kill Op counts automatically via incapacitated operatives.${P.prim ? ' Each op scores no more than 6VP.' : ' At the end of TP 4 there is 1VP for the higher kill grade.'}</p></div>`;
 }
 function vpCell(s, k, tp) {
@@ -14050,7 +14138,7 @@ function vpTable() {
  <tr><td>Crit Op</td>${[0, 1, 2, 3].map(i => `<td>${G.vp.c[s][i]}</td>`).join('')}<td class="tot">${v.c}</td></tr>
  ${P.tac ? `<tr><td>Tac Op</td>${[0, 1, 2, 3].map(i => `<td>${G.vp.t[s][i]}</td>`).join('')}<td class="tot">${v.t}</td></tr>` : ''}
  <tr><td>Kill Op</td><td colspan="4" class="sm mut">Grade ${grade(s)} · ${kills(s)} of ${G.start[1 - s]} enemy operatives</td><td class="tot">${v.k}</td></tr>
- ${G.over && P.prim && G.prim[s] ? `<tr><td>Primary-Bonus</td><td colspan="4"></td><td class="tot">+${Math.ceil(v[G.prim[s]] / 2)}</td></tr>` : ''}
+ ${G.over && P.prim && G.prim[s] ? `<tr><td>Primary bonus</td><td colspan="4"></td><td class="tot">+${Math.ceil(v[G.prim[s]] / 2)}</td></tr>` : ''}
  <tr><td><b>Total</b></td><td colspan="4"></td><td class="tot" style="color:${col(s)}">${total(s)}</td></tr>`;
   };
   return `<table class="vp"><thead><tr><th>Op</th><th>TP1</th><th>TP2</th><th>TP3</th><th>TP4</th><th>Σ</th></tr></thead><tbody>${rows(0)}${rows(1)}</tbody></table>`;
@@ -15524,7 +15612,7 @@ function renderDice() {
     .filter(Boolean)
     .map(x => `<span class="chip${x.startsWith('⚠') ? ' warn' : ''}">${esc(x)}</span>`)
     .join('')}</div>`;
-  h += `<div class="row" style="margin:10px 0"><button class="pri big" data-a="d-roll">🎲 Roll</button>${d.res ? '<button data-a="d-clear">Reset</button>' : ''}</div>`;
+  h += `<div class="row" style="margin:10px 0"><button class="pri big" data-a="d-roll">🎲 Roll</button>${d.res ? '<button class="big" data-a="d-clear">Reset</button>' : ''}</div>`;
   if (d.res) h += shoot ? shotRes() : fightRes();
   h += abPendHtml();
   h += `<div class="row" style="margin-top:12px"><span class="sm mut">Quick roll:</span>${['D3', '2D3', 'D6', '2D6', 'D3+3'].map(x => rollBtn(x)).join('')}${d.q ? `<b class="sm">${esc(d.q)}</b>` : ''}</div>`;
@@ -15598,32 +15686,55 @@ function fightRes() {
       `<div class="row"><button class="pri" data-a="d-fstart">Resolve fight →</button></div><p class="hint">Handle re-rolls first. The dice are then locked in.</p>`
     );
   const F = R.f,
-    W = [+d.aW, +d.dW];
-  const lw = s => W[s] - F.dmg[s];
-  const nm = ['Attacker', 'Defender'];
-  const ws = [d.aw, d.dw];
-  h += `<div class="res out"><h4>Resolution</h4><div class="fstat">${[0, 1].map(s => `<div style="--c:${col(s ? d.ds : d.as)}"><b>${nm[s]}</b><span>${Math.max(0, lw(s))}/${W[s]} W</span></div>`).join('')}</div>`;
+    W = [+d.aW, +d.dW],
+    lw = s => Math.max(0, W[s] - F.dmg[s]),
+    nm = fNames().map(esc),
+    ws = [d.aw, d.dw],
+    un = s => F.tok[s].filter(t => !t.u),
+    kn = k => (k === 'c' ? 'critical' : 'normal'),
+    cl = s => col(s ? d.ds : d.as);
+  /* what is left: wounds and unused successes of both sides */
+  const left = s => {
+    const c = un(s).filter(t => t.k === 'c').length,
+      n = un(s).length - c;
+    return c + n ? [c && c + ' critical', n && n + ' normal'].filter(Boolean).join(', ') : 'none';
+  };
+  h += `<div class="res out"><h4>The fight, one success at a time</h4>${F.done ? '' : `<div class="fstat">${[0, 1].map(s => `<div style="--c:${cl(s)}"><b>${nm[s]}</b><span>${lw(s)} of ${W[s]} wounds</span><span class="sm mut">Successes left: ${left(s)}</span></div>`).join('')}</div>`}`;
+  if (F.log.length)
+    h += fightList(
+      [0, 1].map(s => ({ n: nm[s], c: cl(s), w: W[s], m: W[s] })),
+      F.log.map(x => (typeof x === 'string' ? esc(x) : { ...x, t: x.t && esc(x.t) })),
+    );
   if (F.done)
-    h += `<div class="dmg"><b>${F.dmg[1]}</b> : <b>${F.dmg[0]}</b> <span>damage (defender : attacker)${lw(1) <= 0 ? ' · defender incapacitated' : lw(0) <= 0 ? ' · attacker incapacitated' : ''}</span></div>`;
+    h += `<p><b>The fight is over.</b> ${[0, 1].map(s => `${nm[s]}: ${lw(s) ? `${lw(s)} of ${W[s]} wounds left` : '<b>incapacitated</b>'}.`).join(' ')}</p>`;
   else {
     const s = F.turn,
       o = 1 - s;
     const mine = F.tok[s],
       opp = F.tok[o];
     h += abFightHint(F, s);
-    h += `<p><b style="color:${col(s ? d.ds : d.as)}">${nm[s]}</b> is up: select one of your successes, then strike or block.</p><div class="dice">${mine.map((t, i) => (t.u ? '' : `<button class="die ${t.k}${F.pick === i ? ' sel' : ''}" data-a="d-fpick" data-i="${i}">${t.k === 'c' ? 'K' : 'N'}</button>`)).join('')}</div>`;
+    h += `<p><b style="color:${cl(s)}">${nm[s]}</b> is up${un(o).length ? '' : ` (${nm[o]} has no successes left)`}. Use one success:</p><div class="row fuse">${mine.map((t, i) => (t.u ? '' : `<button class="${t.k === 'c' ? 'c' : ''}${F.pick === i ? ' sel' : ''}" data-a="d-fpick" data-i="${i}" aria-pressed="${F.pick === i}">${t.k === 'c' ? 'Critical' : 'Normal'}</button>`)).join('')}</div>`;
     if (F.pick != null && mine[F.pick] && !mine[F.pick].u) {
       const t = mine[F.pick];
-      const dm = t.k === 'c' ? +ws[s].cd : +ws[s].nd;
+      const E = effDmg(s ? 'dw' : 'aw', o),
+        dm = t.k === 'c' ? E.cd : E.nd;
       const bru = rl(ws[o], 'bru');
+      /* the same kind of success is offered only once */
       const can = opp
         .map((x, j) => ({ x, j }))
-        .filter(({ x }) => !x.u && (t.k === 'c' || x.k === 'n' || frDuel(s)) && !(bru && t.k !== 'c') && F.fanat !== s);
-      h += `<div class="row" style="margin-top:6px"><button class="pri" data-a="d-strike">Strike: ${dm} damage</button>${can.map(({ x, j }) => `<button data-a="d-block" data-j="${j}">Block: ${x.k === 'c' ? 'Critical' : 'normal'} success</button>`).join('')}</div>${bru && t.k !== 'c' ? '<p class="hint">Brutal: you cannot block with normal successes.</p>' : ''}`;
-    }
+        .filter(({ x }) => !x.u && (t.k === 'c' || x.k === 'n' || frDuel(s)) && !(bru && t.k !== 'c') && F.fanat !== s)
+        .filter(({ x }, i, l) => l.findIndex(y => y.x.k === x.k) === i);
+      h += `<div class="fch2"><button class="pri" data-a="d-strike"><b>Strike</b><span>${dm} damage: ${nm[o]} ${lw(o)} → ${Math.max(0, lw(o) - dm) || 'incapacitated'}</span></button>${can.map(({ x, j }) => `<button data-a="d-block" data-j="${j}"><b>Block</b><span>${nm[o]} loses a ${kn(x.k)} success</span></button>`).join('')}</div>${bru && t.k !== 'c' ? '<p class="hint">Brutal: you cannot block with normal successes.</p>' : ''}`;
+    } else h += '<p class="hint">Strike inflicts damage at once. Block cancels one success of the enemy; a normal success cannot block a critical one.</p>';
   }
-  h += `<ol class="log" style="margin-top:8px">${F.log.map(x => `<li>${esc(x)}</li>`).join('')}</ol>${F.done && (G_op('a') || G_op('d')) ? `<button class="pri" data-a="d-fapply">Apply damage to the game</button>` : ''}${!F.done ? '<button data-a="d-fend" style="margin-top:6px">End resolution</button>' : ''}</div>`;
+  h += `${F.done && (G_op('a') || G_op('d')) ? `<button class="pri" data-a="d-fapply">Apply damage to the game</button>` : ''}${!F.done ? '<button data-a="d-fend" style="margin-top:6px">End the fight here</button>' : ''}</div>`;
   return h;
+}
+/* names of both sides in a fight: the operatives, or attacker and defender when none are selected */
+function fNames() {
+  const a = G_op('a'),
+    b = G_op('d');
+  return [a ? a.name + (b && b.name === a.name ? ' (attacker)' : '') : 'Attacker', b ? b.name + (a && b.name === a.name ? ' (defender)' : '') : 'Defender'];
 }
 function fNext() {
   const F = D().res.f,
@@ -15826,8 +15937,8 @@ function onDiceClick(a, t) {
         B = evalAtk(1, R.b);
       const tok = X => [...Array(X.C)].map(() => ({ k: 'c' })).concat([...Array(X.N)].map(() => ({ k: 'n' })));
       R.f = { tok: [tok(A), tok(B)], turn: 0, dmg: [B.dev, A.dev], shock: [0, 0], log: [], pick: null, done: false };
-      if (A.dev) R.f.log.push('Devastating: defender suffers ' + A.dev + ' damage');
-      if (B.dev) R.f.log.push('Devastating: attacker suffers ' + B.dev + ' damage');
+      if (A.dev) R.f.log.push({ s: 0, k: 'dev', d: A.dev });
+      if (B.dev) R.f.log.push({ s: 1, k: 'dev', d: B.dev });
       const F = R.f;
       if (!F.tok[0].length) F.turn = 1;
       if ((!F.tok[0].length && !F.tok[1].length) || +d.aW - F.dmg[0] <= 0 || +d.dW - F.dmg[1] <= 0) F.done = true;
@@ -15846,19 +15957,19 @@ function onDiceClick(a, t) {
         w = s ? d.dw : d.aw;
       const E = effDmg(s ? 'dw' : 'aw', o);
       let dm = t0.k === 'c' ? E.cd : E.nd;
+      const rem = [];
       t0.u = 1;
       if (t0.k === 'n' && dm > 0 && dOptE(o).ih && !(dOp(o) || {}).ihU && !(F.ihs && F.ihs[o])) {
         F.ihs = F.ihs || [0, 0];
         F.ihs[o] = 1;
-        F.log.push('Iron Halo / Impending Apotheosis: damage ignored');
+        rem.push('Iron Halo / Impending Apotheosis: the damage is ignored.');
         dm = 0;
       }
-      const nm = ['Attacker', 'Defender'];
-      let drs = '';
+      const nm = fNames();
       const dr = drRule(o);
       if (dr && dm >= dr[1]) {
         const r = d6();
-        drs = ' (' + dr[0] + ' D6 ' + r + (r >= dr[2] ? ' → −1' : '') + ')';
+        rem.push(`${dr[0]}: ${nm[o]} rolls a ${r}, ${r >= dr[2] ? '1 damage less' : 'no effect'}.`);
         if (r >= dr[2]) dm--;
       }
       F.dmg[o] += dm;
@@ -15868,10 +15979,11 @@ function onDiceClick(a, t) {
         F.hit[s] = 1;
         if (t0.k === 'c') F.cr[s] = 1;
       }
-      F.log.push(nm[s] + ': strike with ' + (t0.k === 'c' ? 'Critical' : 'normal') + ' → ' + dm + ' damage' + drs);
+      const L = { s, k: t0.k, d: dm };
+      F.log.push(L);
       if (t0.k === 'c' && rl(w, 'sho') && !F.shock[s] && frResol(o)) {
         F.shock[s] = 1;
-        F.log.push('Resolute: not affected by Shock');
+        rem.push('Resolute: not affected by Shock.');
       }
       if (t0.k === 'c' && rl(w, 'sho') && !F.shock[s]) {
         F.shock[s] = 1;
@@ -15880,14 +15992,15 @@ function onDiceClick(a, t) {
         const j2 = j >= 0 ? j : op.findIndex(x => !x.u);
         if (j2 >= 0) {
           op[j2].u = 1;
-          F.log.push('Shock: ' + nm[o] + ' loses a ' + (op[j2].k === 'c' ? 'Critical' : 'normal success'));
+          rem.push(`Shock: ${nm[o]} also loses a ${op[j2].k === 'c' ? 'critical' : 'normal'} success.`);
         }
       }
       if (F.fanat != null) {
         F.fanatUsed = 1;
         F.fanat = null;
-        F.log.push('Fanatical Retribution');
+        rem.push('Fanatical Retribution: struck before being removed.');
       }
+      if (rem.length) L.t = rem.join(' ');
       fNext();
       break;
     }
@@ -15898,7 +16011,7 @@ function onDiceClick(a, t) {
       F.bsUsed = 1;
       F.turn = 1;
       F.pick = null;
-      F.log.push('Bladed Stance');
+      F.log.push('Bladed Stance: the defender acts first and blocks.');
       break;
     }
     case 'd-block': {
@@ -15910,7 +16023,7 @@ function onDiceClick(a, t) {
       F.tok[s][F.pick].u = 1;
       const x = F.tok[o][+t.dataset.j];
       x.u = 1;
-      F.log.push(['Attacker', 'Defender'][s] + ': block against ' + (x.k === 'c' ? 'Critical' : 'normal success'));
+      F.log.push({ s, k: x.k === 'c' ? 'bc' : 'bn' });
       fNext();
       break;
     }
@@ -16316,7 +16429,7 @@ function teamRulesHtml() {
     const t = tdOf(s);
     if (!t) return;
     const p = S.cfg.p[s];
-    h += `<h3>${esc(TEAM[p.team])}</h3><ul>${t.fac.map(f => `<li><b>${esc(f[0])}</b>${f[0] === 'Chapter Tactics' ? ib('cts|' + s, 'Explain Chapter Tactics') : ''}: ${esc(f[1])}${f[0] === 'Chapter Tactics' ? esc(frCtTxt(s)) + ctDet(ctAct(s)) : ''}</li>`).join('')}</ul><p class="sm">${GWPDF[p.team] ? xlnk(GWPDF[p.team], 'Official team rules (PDF)') + ' · ' : ''}${lnk('kill-teams/' + p.team, 'Full text on Wahapedia')} · Stand ${esc(t.upd)}</p>`;
+    h += `<h3>${esc(TEAM[p.team])}</h3><ul>${t.fac.map(f => `<li><b>${esc(f[0])}</b>${f[0] === 'Chapter Tactics' ? ib('cts|' + s, 'Explain Chapter Tactics') : ''}: ${esc(f[1])}${f[0] === 'Chapter Tactics' ? esc(frCtTxt(s)) + ctDet(ctAct(s)) : ''}</li>`).join('')}</ul><p class="sm">${GWPDF[p.team] ? xlnk(GWPDF[p.team], 'Official team rules (PDF)') + ' · ' : ''}${lnk('kill-teams/' + p.team, 'Full text on Wahapedia')} · as of ${esc(t.upd)}</p>`;
   });
   return h;
 }
@@ -16684,7 +16797,8 @@ const K = (() => {
     panM = false,
     pm = null,
     dTags = [],
-    mTags = [];
+    mTags = [],
+    dHit = [];
   let dims = true,
     meas = false,
     put = null /* team marker to be placed with the next tap: 'player|key' */,
@@ -16731,7 +16845,7 @@ const K = (() => {
     gantry: [108, 128, 116],
     haz: [112, 128, 170],
   };
-  const BIG = new Set(['stronghold', 'strongholdB', 'large', 'bunker', 'aruinL', 'mruin', 'cond', 'sarc']);
+  const BIG = new Set(['stronghold', 'strongholdB', 'large', 'small', 'bunker', 'aruinL', 'aruinS', 'mruin', 'cond', 'sarc']);
   const KZB = { gallowdark: [27.7, 23.85], tombworld: [27.7, 23.85] };
   const DESC = {
     stronghold: [
@@ -17262,8 +17376,9 @@ const K = (() => {
     cx.font = '600 12px Barlow,sans-serif';
     cx.textAlign = 'center';
     const w = cx.measureText(s).width + 8;
-    // a coloured label that is cut by the picture's edge moves inside (3D view on a phone)
-    if (bg && q[0] > -w && q[0] < W + w) q[0] = Math.max(w / 2 + 2, Math.min(W - w / 2 - 2, q[0]));
+    // a label that is cut by the picture's edge moves inside (3D view on a phone)
+    if (q[0] > -w && q[0] < W + w) q[0] = Math.max(w / 2 + 2, Math.min(W - w / 2 - 2, q[0]));
+    labs.push([q[0] - w / 2, q[1] - 9, w, 17]);
     cx.fillStyle = bg || 'rgba(18,20,17,.82)';
     cx.fillRect(q[0] - w / 2, q[1] - 9, w, 17);
     cx.fillStyle = c || '#ece6d6';
@@ -17353,7 +17468,8 @@ const K = (() => {
       my = BH() / 2;
     return cline() === 'x' ? (x1 < mx ? mx - x1 : x0 > mx ? x0 - mx : 0) : y1 < my ? my - y1 : y0 > my ? y0 - my : 0;
   }
-  function overlay() {
+  /* edge names and scale: drawn before all other labels, which then keep clear of them */
+  function edges() {
     const bw = BW(),
       bh = BH();
     if (dims) {
@@ -17405,7 +17521,11 @@ const K = (() => {
         if (el.r) vtag([bw + (dims ? 24 : 17) / o.sc, bh / 2, 0], el.r, o.a + Math.PI / 2, elFg(el, 'r'), elBg(el, 'r'));
       }
     }
-    const p = pieces.find(x => x.id === sel);
+  }
+  function overlay() {
+    const bw = BW(),
+      bh = BH(),
+      p = pieces.find(x => x.id === sel);
     if (p && dims) {
       const [x0, y0, x1, y1] = p.bb,
         hc = '#ff8f86';
@@ -17659,6 +17779,7 @@ const K = (() => {
     OMc = ortho ? OM() : null;
     cx.setTransform(dpr, 0, 0, dpr, 0, 0);
     cx.clearRect(0, 0, W, H);
+    labNew();
     const L = lay(),
       bw = BW(),
       bh = BH(),
@@ -17867,6 +17988,8 @@ const K = (() => {
     if (L.ov) ovTop(L.ov);
     dTags = [];
     mTags = [];
+    edges();
+    dHit = [];
     if (lbl && !ED) {
       pieces.forEach(p =>
         (p.doors || []).forEach((d, i) => {
@@ -17875,18 +17998,27 @@ const K = (() => {
           cx.font = '600 11px Barlow,sans-serif';
           cx.textAlign = 'center';
           const w = cx.measureText(s).width + 8,
-            on = sel === 'door:' + p.id + ':' + i;
+            on = sel === 'door:' + p.id + ':' + i,
+            y = labY(q[0] - w / 2, q[1] - 8, w, 15);
           cx.fillStyle = on ? 'rgba(150,40,34,.95)' : 'rgba(70,58,46,.92)';
-          cx.fillRect(q[0] - w / 2, q[1] - 8, w, 15);
+          cx.fillRect(q[0] - w / 2, y, w, 15);
           cx.strokeStyle = '#d9b77a';
           cx.lineWidth = 1;
-          cx.strokeRect(q[0] - w / 2 + 0.5, q[1] - 7.5, w - 1, 14);
+          cx.strokeRect(q[0] - w / 2 + 0.5, y + 0.5, w - 1, 14);
           cx.fillStyle = '#f3e6c8';
-          cx.fillText(s, q[0], q[1] + 3);
-          dTags.push([q[0] - w / 2, q[1] - 8, w, 15, 'door:' + p.id + ':' + i]);
+          cx.fillText(s, q[0], y + 11);
+          dTags.push([q[0] - w / 2, y, w, 15, 'door:' + p.id + ':' + i]);
+          dHit.push([q[0], y + 8, 'door:' + p.id + ':' + i]);
         }),
       );
     }
+    if (!ED)
+      pieces.forEach(p =>
+        (p.doors || []).forEach((d, i) => {
+          const id = 'door:' + p.id + ':' + i;
+          dHit.push([...proj([d.x, d.y, ortho ? 0 : 1]).slice(0, 2), id]);
+        }),
+      );
     if ((lbl || sel) && !ED && (mk || ED))
       L.mk.forEach((m, i) => {
         if (nMkGone(i)) return;
@@ -17897,7 +18029,8 @@ const K = (() => {
         cx.textAlign = 'center';
         const w = cx.measureText(s).width + 10,
           ms = mksGet(i),
-          on = sel === 'mk:' + i;
+          on = sel === 'mk:' + i,
+          y = labY(q[0] - w / 2, q[1] - 9, w, 17);
         cx.fillStyle =
           ms && ms.o != null
             ? ms.o
@@ -17906,14 +18039,18 @@ const K = (() => {
             : on
               ? 'rgba(150,40,34,.95)'
               : 'rgba(233,215,122,.95)';
-        cx.fillRect(q[0] - w / 2, q[1] - 9, w, 17);
+        cx.fillRect(q[0] - w / 2, y, w, 17);
         cx.fillStyle = (ms && ms.o != null) || on ? '#fff' : '#1a1c19';
-        cx.fillText(s, q[0], q[1] + 4);
-        mTags.push([q[0] - w / 2, q[1] - 9, w, 17, 'mk:' + i]);
+        cx.fillText(s, q[0], y + 13);
+        mTags.push([q[0] - w / 2, y, w, 17, 'mk:' + i]);
       });
     if (lbl) {
       cx.font = '600 13px Barlow,sans-serif';
       cx.textAlign = 'center';
+      /* top-down view: names only while they fit beside each other (zoom in on a phone), otherwise the letters */
+      const o0 = proj([0, 0, 0]),
+        o1 = proj([1, 0, 0]),
+        room = !ortho || Math.hypot(o1[0] - o0[0], o1[1] - o0[1]) >= 12;
       pieces.forEach(p => {
         const isSel = sel === p.id;
         let n;
@@ -17923,14 +18060,17 @@ const K = (() => {
         } else {
           const big = BIG.has(p.type);
           if (!p.lb && !isSel) return;
-          n = (big && !ortho) || isSel ? (p.lb ? p.lb + ' · ' : '') + (DESC[p.type] || ['?'])[0] : p.lb;
+          n = (big && room) || isSel ? (p.lb ? p.lb + ' · ' : '') + (DESC[p.type] || ['?'])[0].replace(/ B$/, '') : p.lb;
         }
         const q = proj([p.cx, p.cy, p.top + 0.6]);
-        const w = cx.measureText(n).width + 10;
+        let w = cx.measureText(n).width + 10;
+        /* no room for the name: the letter alone */
+        if (p.lb && n !== p.lb && !isSel && !labFree(q[0] - w / 2, q[1] - 15, w, 19)) w = cx.measureText((n = p.lb)).width + 10;
+        const y = labY(q[0] - w / 2, q[1] - 15, w, 19);
         cx.fillStyle = 'rgba(18,20,17,.78)';
-        cx.fillRect(q[0] - w / 2, q[1] - 15, w, 19);
+        cx.fillRect(q[0] - w / 2, y, w, 19);
         cx.fillStyle = isSel ? '#ff8f86' : '#ece6d6';
-        cx.fillText(n, q[0], q[1] - 1);
+        cx.fillText(n, q[0], y + 14);
       });
     }
     if (!ED)
@@ -17938,12 +18078,13 @@ const K = (() => {
         const q = proj([m.x, m.y, 0.3]);
         cx.font = '700 11.5px Barlow,sans-serif';
         cx.textAlign = 'center';
-        const w = cx.measureText(M.n).width + 10;
+        const w = cx.measureText(M.n).width + 10,
+          y = labY(q[0] - w / 2, q[1] - 26, w, 17);
         cx.fillStyle = m.s ? 'rgba(40,130,165,.95)' : 'rgba(190,56,46,.95)';
-        cx.fillRect(q[0] - w / 2, q[1] - 26, w, 17);
+        cx.fillRect(q[0] - w / 2, y, w, 17);
         cx.fillStyle = '#fff';
-        cx.fillText(M.n, q[0], q[1] - 13);
-        mTags.push([q[0] - w / 2, q[1] - 26, w, 17, 'tmk:' + m.s + '|' + m.k]);
+        cx.fillText(M.n, q[0], y + 13);
+        mTags.push([q[0] - w / 2, y, w, 17, 'tmk:' + m.s + '|' + m.k]);
       });
     overlay();
     if (L.empty) {
@@ -17996,6 +18137,8 @@ const K = (() => {
   }
   function pick(x, y) {
     for (const t of dTags.concat(mTags)) if (x >= t[0] && x <= t[0] + t[2] && y >= t[1] && y <= t[1] + t[3]) return t[4];
+    const near = doorNear(dHit, x, y);
+    if (near) return near;
     for (let i = faces.length - 1; i >= 0; i--) {
       if (faces[i].pid !== 'm' && inPoly(x, y, faces[i].P)) return faces[i].pid;
     }
@@ -18193,6 +18336,17 @@ const K = (() => {
     idle = 0;
   }
   cv.addEventListener('contextmenu', e => e.preventDefault());
+  /* the rule box of a door. It opens with the click that follows the tap: opened earlier, that click would land on the box and close it */
+  function popDoor(id) {
+    let t = 0;
+    const go = () => {
+      clearTimeout(t);
+      cv.removeEventListener('click', go);
+      showInfo('vdr|' + id);
+    };
+    cv.addEventListener('click', go);
+    t = setTimeout(go, 400);
+  }
   const up = e => {
     const was = dragE;
     dragE = null;
@@ -18240,9 +18394,11 @@ const K = (() => {
     if (drag && drag.mv < 6 && pts.size === 1) {
       const [sx, sy] = rel(e);
       const id = pick(sx, sy);
-      sel = id === sel && !ED ? null : id;
+      const door = /^door:/.test(id || '');
+      sel = id === sel && !ED && !door ? null : id;
       dirty = true;
       info();
+      if (door) popDoor(id);
     }
     pts.delete(e.pointerId);
     if (!pts.size) {
@@ -18336,14 +18492,24 @@ const K = (() => {
       const MKN = { or: 'orange', g: 'grey', k: 'black', wh: 'white' };
       return `<h3>Objective marker ${i + 1}${m.o && MKN[m.o] ? ' (' + MKN[m.o] + ')' : ''}</h3><p class="sm">X ${f1(m.x)} · Y ${f1(m.y)} · 40 mm marker (radius about 0.8")${st ? ' · <b>' + esc(st) + '</b>' : ''}</p><ul class="sm"><li>An operative contests a marker if the marker is within its control range (1").</li><li>A player controls it if the total APL of their operatives contesting it is greater than the opponent's.</li><li>Crit Op: ${esc(S.cfg.crit || '—')}${S.cfg.crit ? ' – ' + 'see the scoring tab for its rules.' : ''}</li></ul>${G ? mksRow(i) + `<p class="hint">Change who holds it and its state; the map shows the player's colour.</p>` : `<p class="hint">During a game you can set here who holds the marker and its state (secured, looted …).</p>`}${back}`;
     }
-    const p = pieces.find(x => x.id === a[1]),
+    const D = doorInfo(id);
+    return D ? `<h3>${esc(D.t)}</h3><p class="sm">${D.s}</p>${D.h}${back}` : back;
+  }
+  /* rules of a door, hatchway or breach point; id = door:<piece>:<number> */
+  function doorInfo(id) {
+    const a = id.split(':'),
+      p = pieces.find(x => x.id === a[1]),
       d = p && p.doors && p.doors[+a[2]];
-    if (!d) return back;
+    if (!d) return null;
     if (d.k === 'h' || d.k === 'b') {
       const D = DESC[d.k === 'h' ? 'ghatch' : 'gbreach'];
-      return `<h3>${esc(D[0])}</h3><ul class="sm">${D[1].map(x => `<li>${esc(x)}</li>`).join('')}</ul>${back}`;
+      return { t: D[0], s: 'Terrain', h: `<ul class="rl">${D[1].map(x => `<li>${esc(x)}</li>`).join('')}</ul>` };
     }
-    return `<h3>Door · ${esc(p.lb ? p.lb + ' · ' : '')}${esc((DESC[p.type] || ['?'])[0])}</h3><p class="sm">Opening about ${f1(d.w || 1.75)} wide in the model, so 32 mm and 40 mm bases fit through.</p><ul class="sm"><li>Doors in Volkus ruins and strongholds are Accessible: operatives move through them normally.</li><li>The door frame itself is Heavy terrain.</li>${S.cfg.kz === 'volkus' ? `<li>Door Fight (Volkus, 1AP): fight an enemy on the other side of the door within 2" as if it were in control range.</li>` : ''}</ul>${back}`;
+    return {
+      t: 'Door',
+      s: esc((p.lb ? p.lb + ' · ' : '') + (DESC[p.type] || ['?'])[0].replace(/ B$/, '') + ' · Terrain'),
+      h: `${S.cfg.kz === 'volkus' ? vdoorHtml() : '<ul class="rl"><li>Accessible and Heavy terrain.</li></ul>'}<p class="hint isrc">${lnk('the-rules/killzones/', 'Full text on Wahapedia')}</p>`,
+    };
   }
   function info() {
     const el = $('kzinfo');
@@ -18630,6 +18796,8 @@ const K = (() => {
     },
     doors: () => pieces.map(p => [p.id, p.type, (p.doors || []).map(d => d.k + (d.w ? d.w : '')).join(' ')]),
     cmd: c => cmd(c),
+    /* labels of the doors on the canvas (tools/test-map.cjs) */
+    doorPx: () => dHit.filter((q, i) => i === dHit.findIndex(z => z[2] === q[2])),
     /* top-down view: board inches to canvas pixels (used by tools/test-map.cjs) */
     at: (x, y) => (ortho ? MV.to(OM(), x, y) : proj([x, y, 0])),
   };
@@ -18644,6 +18812,7 @@ const K = (() => {
       dirty = true;
     },
     btn,
+    door: doorInfo,
     desc: DESC,
   };
 })();
@@ -18824,7 +18993,7 @@ function ssApply() {
   if (md.secret) {
     const d = document.createElement('div');
     d.className = 'box';
-    d.innerHTML = `<label class="ckl"><input type="checkbox" data-ssk="secret" ${sec ? 'checked' : ''}> <b>${SSL.secret}</b></label><p class="hint">${sec ? SSL.secOn(md.secretItems || []) : SSL.secOff}</p>${sec ? `<p class="sm">${[0, 1].map(i => `<span class="chip" style="border-color:${col(i)}">${esc(pname(i))}: ${ssOk(i) ? SSL.stOk : SSL.stOpen}</span>`).join(' ')}</p>` : ''}`;
+    d.innerHTML = `<label class="ckl"><input type="checkbox" data-ssk="secret" ${sec ? 'checked' : ''}> <b>${SSL.secret}</b></label><p class="hint">${sec ? SSL.secOn(md.secretItems || []) : SSL.secOff}</p>${sec ? `<p class="row">${[0, 1].map(i => `<span class="chip" style="border-color:${col(i)}">${esc(pname(i))}: ${ssOk(i) ? SSL.stOk : SSL.stOpen}</span>`).join(' ')}</p>` : ''}`;
     gsec.appendChild(d);
   }
   const nb = (k, t, c) => `<button type="button" class="${c || ''}" data-a="ss-tab" data-v="${k}">${t}</button>`;
@@ -19059,7 +19228,7 @@ document.addEventListener(
 /* the datacard itself: stats, weapons, options, abilities (t = operative of the stored team data) */
 function dcBody(t) {
   const ab = t.ab || [];
-  return `<p class="sm">APL ${t.apl} · ${SSL.mv} ${t.mv}" · ${SSL.sv} ${t.sv}+ · ${t.w} W</p>${t.wp && t.wp.length ? wpTable(t) : ''}${t.opt ? `<p class="hint">${esc(t.opt)}</p>` : ''}<h3 style="font-size:20px;margin-top:10px">${SSL.abil}</h3>${ab.length ? `<ul class="rl">${ab.map(x => `<li><b>${esc(x[0])}:</b> ${esc(x[1])}</li>`).join('')}</ul>` : `<p class="sm mut">${SSL.noAb}</p>`}`;
+  return `<p class="sm">${/^–/.test(t.apl) ? String(t.apl).replace(/^– · /, '') : 'APL ' + t.apl} · ${SSL.mv} ${t.mv}" · ${SSL.sv} ${t.sv}+${t.w ? ` · ${t.w} W` : ''}</p>${t.wp && t.wp.length ? wpTable(t) : ''}${t.opt ? `<p class="hint">${esc(t.opt)}</p>` : ''}<h3 style="font-size:20px;margin-top:10px">${SSL.abil}</h3>${ab.length ? `<ul class="rl">${ab.map(x => `<li><b>${esc(x[0])}:</b> ${esc(x[1])}</li>`).join('')}</ul>` : `<p class="sm mut">${SSL.noAb}</p>`}`;
 }
 /* datacards in the selection, before there is a game: dct|team|operative, dcn|NPO card (Core Book), dcm|side (Nemesis) */
 function dcInfo(a) {
@@ -19201,7 +19370,7 @@ function ssActApply() {
     const b = e.target.closest('[data-x]');
     if (!b) return;
     if (b.dataset.x === 'export') {
-      const data = { app: 'kt-tracker', v: 1, appVersion: 'v28', at: new Date().toISOString(), state: S, lib: LIB };
+      const data = { app: 'kt-tracker', v: 1, appVersion: 'v29', at: new Date().toISOString(), state: S, lib: LIB };
       const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -19786,12 +19955,13 @@ function label(p, s, fg, bg, font) {
   const q = proj(p);
   cx.font = font || '600 12px Barlow,sans-serif';
   cx.textAlign = 'center';
-  const w = cx.measureText(s).width + 10;
+  const w = cx.measureText(s).width + 10,
+    y = labY(q[0] - w / 2, q[1] - 9, w, 18);
   cx.fillStyle = bg || 'rgba(18,20,17,.82)';
-  cx.fillRect(q[0] - w / 2, q[1] - 9, w, 18);
+  cx.fillRect(q[0] - w / 2, y, w, 18);
   cx.fillStyle = fg || '#ece6d6';
-  cx.fillText(s, q[0], q[1] + 4);
-  return [q[0] - w / 2, q[1] - 9, w, 18];
+  cx.fillText(s, q[0], y + 13);
+  return [q[0] - w / 2, y, w, 18];
 }
 function arrowHead(a, b, c, z) {
   const A = proj([a[0], a[1], z]),
@@ -19827,6 +19997,7 @@ function draw() {
   OMc = ortho ? MV.calc() : null;
   cx.setTransform(dpr, 0, 0, dpr, 0, 0);
   cx.clearRect(0, 0, W, H);
+  labNew();
   /* board, drop zones, centreline, grid */
   poly(
     [
@@ -20041,21 +20212,24 @@ function draw() {
   });
   /* doors and the Cloud of Flies */
   dtags = [];
+  dhit = [];
   DOORS.forEach((d, i) => {
     const s = d.k === 'd' ? 'Door' : '?';
     const q = proj([d.x, d.y, ortho ? 0.5 : 2.3]);
     cx.font = '600 11px Barlow,sans-serif';
     cx.textAlign = 'center';
     const w = cx.measureText(s).width + 8,
-      on = sel && sel.k === 'door' && sel.id == i;
+      on = sel && sel.k === 'door' && sel.id == i,
+      y = labY(q[0] - w / 2, q[1] - 8, w, 15);
     cx.fillStyle = on ? 'rgba(150,40,34,.95)' : 'rgba(70,58,46,.92)';
-    cx.fillRect(q[0] - w / 2, q[1] - 8, w, 15);
+    cx.fillRect(q[0] - w / 2, y, w, 15);
     cx.strokeStyle = '#d9b77a';
     cx.lineWidth = 1;
-    cx.strokeRect(q[0] - w / 2 + 0.5, q[1] - 7.5, w - 1, 14);
+    cx.strokeRect(q[0] - w / 2 + 0.5, y + 0.5, w - 1, 14);
     cx.fillStyle = '#f3e6c8';
-    cx.fillText(s, q[0], q[1] + 3);
-    dtags.push([q[0] - w / 2, q[1] - 8, w, 15, i]);
+    cx.fillText(s, q[0], y + 11);
+    dtags.push([q[0] - w / 2, y, w, 15, i]);
+    dhit.push([q[0], y + 8, i], [...proj([d.x, d.y, ortho ? 0 : 1]).slice(0, 2), i]);
   });
   (S.eq || []).forEach(e => {
     if (e.t === 'flies' && !e.gone)
@@ -20068,7 +20242,7 @@ function draw() {
   /* terrain letters */
   cx.font = '600 12px Barlow,sans-serif';
   PIECES.forEach(p => {
-    const big = /^(stronghold|strongholdB|large)$/.test(p.t);
+    const big = /^(stronghold|strongholdB|large|small)$/.test(p.t);
     if (!big && !ortho && !(hiT === p.id)) return;
     label([p.x, p.y, p.top + 0.5], p.id, hiT === p.id ? '#ffd27a' : '#ece6d6');
   });
@@ -20225,17 +20399,19 @@ function inPoly(x, y, P) {
   }
   return c;
 }
-let dtags = [];
+let dtags = [],
+  dhit = [];
 function pickAt(x, y) {
   for (const t of dtags) if (x >= t[0] && x <= t[0] + t[2] && y >= t[1] && y <= t[1] + t[3]) return { k: 'door', id: String(t[4]) };
   for (const o of tags) {
     const t = o._tag;
     if (t && x >= t[0] && x <= t[0] + t[2] && y >= t[1] && y <= t[1] + t[3]) return { k: 'op', id: o.id };
   }
-  for (let i = faces.length - 1; i >= 0; i--) {
-    if (faces[i].pick && inPoly(x, y, faces[i].P)) return faces[i].pick;
-  }
-  return null;
+  let r = null;
+  for (let i = faces.length - 1; i >= 0 && !r; i--) if (faces[i].pick && inPoly(x, y, faces[i].P)) r = faces[i].pick;
+  /* close to a door: the door rather than the building or the floor, but never instead of an operative or marker */
+  const near = !r || r.k === 'tr' ? doorNear(dhit, x, y) : null;
+  return near == null ? r : { k: 'door', id: String(near) };
 }
 /* example/04-ui: Example game window: CSS, buttons, score cards */
 /* ---------- camera focus ---------- */
@@ -20272,14 +20448,14 @@ const CSS = `#kx{position:fixed;inset:0;z-index:9999;background:#141613;color:va
 #kx .kx-side{flex:1;max-width:560px;min-width:330px;display:flex;flex-direction:column;border-left:1px solid var(--line,#3d4239);background:var(--pan,#232620);min-height:0}
 #kx .kx-sb{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px 10px;border-bottom:1px solid var(--line,#3d4239)}
 #kx .kx-pl{border:1px solid var(--line,#3d4239);border-top:4px solid var(--c);border-radius:8px;padding:5px 8px;background:var(--pan2,#2c302a)}
-#kx .kx-pl .nm{font-family:var(--hd);font-weight:700;font-size:17px;line-height:1.1;display:flex;justify-content:space-between;gap:6px}
+#kx .kx-pl .nm{font-family:var(--hd);font-weight:700;font-size:17px;line-height:1.1;display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 6px}
 #kx .kx-pl .nm small{font-weight:600;color:var(--mut,#a7a493);font-size:13px;white-space:nowrap}
 #kx .kx-pl .vc{font-family:var(--hd);font-size:15px;margin:2px 0 3px}
 #kx .kx-pl .vc b{font-size:22px}
 #kx .kx-op{display:flex;align-items:center;gap:5px;font-size:12.5px;line-height:1.25;cursor:pointer;padding:1px 2px;border-radius:4px}
 #kx .kx-op:hover{background:rgba(255,255,255,.06)}
 #kx .kx-op .o{width:14px;height:14px;border-radius:3px;font-size:10px;font-weight:800;color:#fff;text-align:center;line-height:14px;flex:none}
-#kx .kx-op .n{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#kx .kx-op .n{flex:1}
 #kx .kx-op .bar{width:44px;height:6px;background:#3a3a34;border-radius:3px;overflow:hidden;flex:none}
 #kx .kx-op .bar i{display:block;height:100%}
 #kx .kx-op .wv{width:36px;text-align:right;flex:none;font-variant-numeric:tabular-nums}
@@ -20293,7 +20469,7 @@ const CSS = `#kx{position:fixed;inset:0;z-index:9999;background:#141613;color:va
 #kx .kx-rule{border-left:3px solid #e9d77a;background:rgba(233,215,122,.07);padding:5px 9px;margin:8px 0;border-radius:0 6px 6px 0;font-size:14px;line-height:1.4}
 #kx .kx-rule b:first-child{color:#e9d77a}
 #kx .kx-dice{margin:8px 0;padding:6px 8px;background:#1b1d19;border:1px solid var(--line,#3d4239);border-radius:8px}
-#kx .kx-dice .dl{font-size:13px;color:var(--mut,#a7a493);margin:4px 0 3px}
+#kx .kx-fh{font-size:17px;margin:12px 0 4px}#kx .kx-dice .dl{font-size:13px;color:var(--mut,#a7a493);margin:4px 0 3px}
 #kx .kx-dice .dr{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
 #kx .d{width:28px;height:28px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;border:2px solid #777;background:#e9e5d8;color:#222;position:relative}
 #kx .d.c{background:#f2c94c;border-color:#b8860b}
@@ -20322,15 +20498,15 @@ const CSS = `#kx{position:fixed;inset:0;z-index:9999;background:#141613;color:va
 #kx .kx-hint{max-width:44%;text-align:right}
 #kx .kx-camb{position:absolute;right:10px;top:10px;z-index:2;display:flex;gap:6px}#kx .kx-camb button{min-height:34px;padding:2px 10px;font-size:13px;background:rgba(28,30,26,.9)}#kx .kx-camb button.on{background:#e9d77a;color:#1a1c19;border-color:#e9d77a}
 #kx .kx-ply{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 5px;align-items:center}#kx .kx-plyl{font-size:11px;color:var(--mut,#a7a493);text-transform:uppercase;letter-spacing:.03em;width:100%}
-#kx button.kx-pc{min-height:26px;padding:2px 8px 2px 3px;font-size:12.5px;font-weight:700;border-radius:13px;display:inline-flex;align-items:center;gap:5px;line-height:1.15;text-align:left}#kx .kx-pc i{font-style:normal;font-size:11px;font-weight:800;width:18px;height:18px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+#kx button.kx-pc{height:auto;max-width:100%;white-space:normal;min-height:26px;padding:2px 8px 2px 3px;font-size:12.5px;font-weight:700;border-radius:13px;display:inline-flex;align-items:center;gap:5px;line-height:1.15;text-align:left}#kx .kx-pc i{font-style:normal;font-size:11px;font-weight:800;width:18px;height:18px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;flex:none}
 #kx .kx-pc.S{background:rgba(233,215,122,.16);border:1.5px solid #e9d77a;color:#f3e7b0}#kx .kx-pc.S i{background:#e9d77a;color:#1a1c19}#kx .kx-pc.F{background:rgba(255,143,107,.16);border:1.5px solid #ff8f6b;color:#ffd0bf}#kx .kx-pc.F i{background:#ff8f6b;color:#1a1c19}
 #kx .kx-pc.nw{animation:kxglow 1.2s ease-in-out 3;box-shadow:0 0 0 2px rgba(255,255,255,.55)}@keyframes kxglow{50%{box-shadow:0 0 12px 4px rgba(255,230,150,.75)}}
 #kx a.kx-plyb{display:block;text-decoration:none;margin:6px 0 8px;padding:7px 10px;border-radius:8px;border:2px solid #e9d77a;border-left:6px solid var(--c);background:rgba(233,215,122,.12);color:#ece6d6;font-weight:700;font-size:15px}#kx a.kx-plyb.F{border-color:#ff8f6b;border-left-color:var(--c);background:rgba(255,143,107,.12)}#kx a.kx-plyb i{font-style:normal;display:inline-block;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;padding:1px 6px;border-radius:4px;background:#e9d77a;color:#1a1c19;margin-right:4px;vertical-align:1px}#kx a.kx-plyb.F i{background:#ff8f6b}#kx a.kx-plyb small{display:block;font-weight:500;font-size:12.5px;color:var(--mut,#a7a493);margin-top:2px}
 #kx a.xw{color:#ffd27a;text-decoration:underline dotted;text-underline-offset:3px}
 #kx .ordE{color:#ff9d5c;font-weight:700}#kx .ordC{color:#6cc0f0;font-weight:700}
 #kx .kx-legend i{display:inline-block;width:11px;height:11px;border-radius:2px;vertical-align:-1px;margin-right:4px}
-@media(max-width:480px){#kx .kx-bt{display:none}#kx .kx-nav .cnt{font-size:11.5px}}
-@media(max-width:900px){#kx .kx-main{flex-direction:column;overflow-y:auto;overscroll-behavior:contain}#kx .kx-stage{flex:none;height:46vh}#kx .kx-side{max-width:none;min-width:0;border-left:0;border-top:1px solid var(--line,#3d4239);flex:none;min-height:100%}#kx .kx-step{flex:1 0 auto;overflow:visible}#kx .kx-nav{position:sticky;bottom:0;z-index:2;background:var(--pan,#232620)}#kx .kx-mapbtn{display:inline-flex;align-items:center;padding:4px 9px}#kx .kx-top h2{flex-shrink:0}#kx .kx-top .ph{flex:1 1 0}#kx .kx-pop{position:fixed;left:8px;right:8px;top:auto;bottom:64px;max-width:none;max-height:55vh;z-index:5}#kx .kx-top h2{font-size:18px}#kx .kx-hint{display:none}#kx .kx-top{flex-wrap:nowrap;gap:6px;padding:6px 8px}#kx .kx-top .ph{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}#kx .kx-top button{padding:4px 8px;font-size:13px;white-space:nowrap;flex-shrink:0}#kx .kx-top h2{white-space:nowrap}#kx .kx-legend{font-size:10.5px}#kx-cnt{white-space:nowrap;font-size:12px}#kx .kx-nav{gap:6px;padding:8px}#kx .kx-nav select{max-width:40%;flex:1 1 0}}
+@media(max-width:350px){#kx .kx-top{padding-left:6px;padding-right:6px;gap:5px}#kx .kx-top button{padding:8px;font-size:12px}#kx .kx-nav{gap:5px;padding-left:6px;padding-right:6px}#kx .kx-nav button{padding:8px 10px}}@media(max-width:480px){#kx .kx-bt,#kx .kx-top h2{display:none}#kx .kx-top #kx-scn{flex:1;max-width:none}#kx .kx-nav .cnt{font-size:11.5px}}
+@media(max-width:900px){#kx .kx-ln,#kx .kx-top .ph{display:none}#kx .kx-op .bar{flex:2}#kx .kx-nav button{min-height:44px}#kx .kx-main{flex-direction:column;overflow-y:auto;overscroll-behavior:contain}#kx .kx-stage{flex:none;height:46vh}#kx .kx-side{max-width:none;min-width:0;border-left:0;border-top:1px solid var(--line,#3d4239);flex:none;min-height:100%}#kx .kx-step{flex:1 0 auto;overflow:visible}#kx .kx-nav{position:sticky;bottom:0;z-index:2;background:var(--pan,#232620)}#kx .kx-mapbtn{display:inline-flex;align-items:center;padding:4px 9px}#kx .kx-top h2{flex-shrink:0}#kx .kx-top .ph{flex:1 1 0}#kx .kx-pop{position:fixed;left:8px;right:8px;top:auto;bottom:64px;max-width:none;max-height:55vh;z-index:5}#kx .kx-top h2{font-size:18px}#kx .kx-hint{display:none}#kx .kx-top{flex-wrap:nowrap;gap:6px;padding:6px 8px}#kx .kx-top .ph{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}#kx .kx-top button{padding:4px 8px;font-size:13px;white-space:nowrap;flex-shrink:0}#kx .kx-top h2{white-space:nowrap}#kx .kx-legend{font-size:10.5px}#kx-cnt{white-space:nowrap;font-size:12px}#kx .kx-nav{gap:6px;padding:8px}#kx .kx-nav select{max-width:40%;flex:1 1 0}}
 `;
 function build() {
   if ($x('kx')) return;
@@ -20635,7 +20811,7 @@ function go(i, force) {
 function opRow(o) {
   const f = Math.max(0, o.w / o.mw),
     inj = o.w * 2 < o.mw;
-  return `<div class="kx-op${o.inc ? ' x' : ''}${o.exp && !o.inc ? ' e' : ''}" data-op="${o.id}" title="${esc(o.n)}"><span class="o" style="background:${o.inc ? '#555' : o.ord === 'E' ? '#e0712c' : '#2f86b8'}">${o.inc ? '✕' : o.ord}</span><span class="n">${esc(o.sh)} · ${esc(o.n)}${o.tok && o.tok.includes('poison') ? ' ☣' : ''}</span><span class="bar"><i style="width:${f * 100}%;background:${inj ? '#ff6a5a' : SIDE[o.s].c}"></i></span><span class="wv">${o.w}/${o.mw}</span></div>`;
+  return `<div class="kx-op${o.inc ? ' x' : ''}${o.exp && !o.inc ? ' e' : ''}" data-op="${o.id}" title="${esc(o.n)}"><span class="o" style="background:${o.inc ? '#555' : o.ord === 'E' ? '#e0712c' : '#2f86b8'}">${o.inc ? '✕' : o.ord}</span><span class="n">${esc(o.sh)}<span class="kx-ln"> · ${esc(o.n)}</span>${o.tok && o.tok.includes('poison') ? ' ☣' : ''}</span><span class="bar"><i style="width:${f * 100}%;background:${inj ? '#ff6a5a' : SIDE[o.s].c}"></i></span><span class="wv">${o.w}/${o.mw}</span></div>`;
 }
 function renderSide() {
   const S = ST[cur];
@@ -20707,6 +20883,7 @@ window.KTEX = {
   open,
   close,
   _KX: KX,
+  doorPx: () => dhit.filter((q, i) => i === dhit.findIndex(z => z[2] === q[2])),
   _go: go,
   _state: () => ST[cur],
   at: (x, y, z) => proj([x, y, z || 0]),
@@ -21277,6 +21454,11 @@ function dspec(s, def) {
 }
 function DI(rows, res) {
   return `<div class="kx-dice">${rows.map(([l, s, def]) => `<div class="dl">${l}</div><div class="dr">${dspec(s, def)}</div>`).join('')}${res ? `<div class="rs">${res}</div>` : ''}</div>`;
+}
+/* a fight, one success at a time: FI([attacker, wounds], [defender, wounds], [[who, kind, damage, sentence, wounds regained], ...]), kinds see shared/fight.js */
+function FI(a, b, l) {
+  const sd = [a, b].map(([id, w]) => ({ n: LK('op:' + id, O(id).n.replace(/^(Plague Marine|(Assault |Heavy )?Intercessor) | Dreadnought| ".*| \(|\)/g, x => (x === ' (' ? ' ' : ''))), c: SIDE[O(id).s].c, w, m: O(id).mw }));
+  return `<h3 class="kx-fh">The fight, one success at a time</h3>` + fightList(sd, l.map(x => (typeof x === 'string' ? x : { s: x[0] === a[0] ? 0 : 1, k: x[1], d: x[2] || 0, t: x[3], h: x[4] })));
 }
 const UL = a => `<ul>${a.map(x => `<li>${x}</li>`).join('')}</ul>`;
 const NAME = {};
@@ -22028,22 +22210,26 @@ st({
     DI(
       [
         [
-          'Warrior, chainsword (Atk 5, Hit 3+, Dmg 4/5). Aggressive gives Rending: with a crit, one normal hit becomes a crit too',
+          'Warrior · chainsword: 5 dice, hits on 3+, damage 4 (critical 5). Rending (from Aggressive): because he rolled a critical success, one normal success becomes critical too',
           'c6 c5 n4 f2 f1',
         ],
         [
-          'Icon Bearer strikes back, plague knife (Atk 5, Hit 3+, Dmg 3/4, Severe, Poison). The Angels of Death use <b>Tilting Shields</b>: in this fight the enemy may only keep unmodified 6s as crits, so Severe does nothing',
+          'Icon Bearer · plague knife: 5 dice, hits on 3+, damage 3 (critical 4), Severe, Poison. The Angels of Death use <b>Tilting Shields</b>: in this fight only a rolled 6 is critical for the enemy, so Severe does nothing',
           'n5 n3 n3 f2 f1',
         ],
       ],
-      'Warrior: 2 crits + 1 normal. Icon Bearer: 3 normal. Normally the attacker starts, but <b>Garrisoned Stronghold</b>: the Icon Bearer is wholly inside the stronghold and the Warrior outside, so the Icon Bearer resolves first.',
     ) +
-    UL([
-      'Icon Bearer strikes (3): Warrior 9 → 6, and he gains a <b>Poison</b> token.',
-      'Warrior strikes with a crit (5). Disgustingly Resilient 4: −1. Icon Bearer 7 → 3.',
-      "Icon Bearer blocks the Warrior's normal hit with a normal success. A normal success cannot block a crit.",
-      'Warrior strikes with his second crit (5). Disgustingly Resilient 2: no effect. The Icon Bearer is <b>incapacitated</b>.',
-    ]) +
+    R('Who starts?', 'Normally the attacker. Here it is the Icon Bearer, because of <b>Garrisoned Stronghold</b>: he is wholly inside the stronghold and the Warrior is outside.') +
+    FI(
+      ['war', 9],
+      ['icn', 7],
+      [
+        ['icn', 'n', 3, 'The Warrior also gains a <b>Poison</b> token.'],
+        ['war', 'c', 4, 'The critical damage is 5. Disgustingly Resilient: the Icon Bearer rolls a 4 and suffers 1 less.'],
+        ['icn', 'bn', 0, "He would rather block the Warrior's last critical success, but a normal success can only block a normal one."],
+        ['war', 'c', 5, 'Disgustingly Resilient: the Icon Bearer rolls a 2, so he suffers the full 5.'],
+      ],
+    ) +
     R(
       'Poisonous Demise (1CP):',
       'as the Icon Bearer falls, the Plague Marines use this Firefight Ploy: each enemy within 3" gains Poison, or suffers 1 damage if it already has it. The Warrior is already poisoned: 6 → 5.',
@@ -22398,17 +22584,23 @@ st({
     ) +
     DI(
       [
-        ['Fighter, Flail of Corruption (Atk 5, Hit 3+, Dmg 4/5, Brutal, Severe, Shock, Poison)', 'c6 n5 n3 n3 f2'],
-        ['Gunner strikes back with his fists (Atk 4, Hit 3+, Dmg 3/4). Assault doctrine: Balanced, re-roll a 1 → 6', 'n5 n4 r1>c6 f1'],
+        ['Fighter · Flail of Corruption: 5 dice, hits on 3+, damage 4 (critical 5), Brutal, Severe, Shock, Poison', 'c6 n5 n3 n3 f2'],
+        ['Gunner · fists: 4 dice, hits on 3+, damage 3 (critical 4). Balanced (Assault doctrine): he re-rolls the 1 and gets a 6', 'n5 n4 r1>c6 f1'],
       ],
-      "<b>Brutal:</b> the Gunner may only block with crits. <b>Shock:</b> the first time the Fighter strikes with a crit, one of the Gunner's normal successes is discarded as well.",
     ) +
-    UL([
-      "Fighter crit (5): Gunner 14 → 9, Poison token. Shock discards one of the Gunner's normal successes.",
-      'Gunner crit (4), Disgustingly Resilient 5 → 3: Fighter 14 → 11.',
-      'Fighter normal (4): Gunner 9 → 5. Gunner normal (3), roll 2: Fighter 11 → 8.',
-      'Fighter normal (4): 5 → 1, and normal (4): the Gunner is <b>incapacitated</b>. He could not block anything: his only crit was used to strike.',
-    ]),
+    FI(
+      ['ftr', 14],
+      ['gun', 14],
+      [
+        ['ftr', 'c', 5, 'The Gunner gains a <b>Poison</b> token. <b>Shock</b>: he also loses one of his normal successes.'],
+        ['gun', 'c', 3, 'The critical damage is 4. Disgustingly Resilient: the Fighter rolls a 5 and suffers 1 less.'],
+        ['ftr', 'n', 4],
+        ['gun', 'n', 3, 'Disgustingly Resilient: the Fighter rolls a 2, no effect. The Gunner has no successes left.'],
+        ['ftr', 'n', 4, 'The Gunner can no longer answer, so the Fighter goes on.'],
+        ['ftr', 'n', 4],
+      ],
+    ) +
+    R('Brutal:', 'the Gunner could only have blocked with his critical success. He used it to strike.'),
   f: () => fo('ftr', 14, { yaw: -0.3, p: 0.85 }),
 });
 st({
@@ -22523,24 +22715,33 @@ st({
     note('eq:banner', 'The Grenadier is gone and the Champion contests the banner: the Angels of Death do not control it right now.');
   },
   b: () =>
-    P('<b>Fight</b> (1AP) with the plague sword (Atk 5, Hit 3+, Dmg 4/5, Severe, Poison, Toxic).') +
+    P('<b>Fight</b> (1AP) with the plague sword: Severe, Poison, Toxic.') +
     DI(
       [
-        ['Champion: 6, 5, 4, 3, 1', 'c6 n5 n4 n3 f1'],
+        ['Champion · plague sword: 5 dice, hits on 3+, damage 4 (critical 5)', 'c6 n5 n4 n3 f1'],
         [
-          'Grenadier strikes back, chainsword (Atk 5, Hit 3+, Dmg 4/5): Balanced re-rolls the 1 → 4; Aggressive (Rending) turns a normal success into a crit',
+          'Grenadier · chainsword: 5 dice, hits on 3+, damage 4 (critical 5). Balanced: he re-rolls the 1 and gets a 4. Rending (from Aggressive): one normal success becomes critical, so he has 3 critical and 1 normal',
           'c6 c6 n3 r1>n4 f2',
         ],
       ],
-      'Champion 1 crit + 3 normal, Grenadier 3 crits + 1 normal (after Rending).',
     ) +
-    UL([
-      'Champion crit (5): Grenadier 14 → 9 and Poison token.',
-      'Grenadier crit (5), Disgustingly Resilient 6 → 4: Champion 15 → 11.',
-      'Champion normal hit, now with <b>Toxic</b> (+1, the Grenadier is poisoned): 5. Grenadier 9 → 4. <b>Grandfather\'s Blessing</b>: a poisoned enemy within 7" lost wounds, so the Champion regains 3 (the maximum per TP): 11 → 14.',
-      'Grenadier crit (5), roll 5 → 4: Champion 14 → 10.',
-      'Champion normal (5): the Grenadier is <b>incapacitated</b>.',
-    ]),
+    FI(
+      ['cha', 15],
+      ['grn', 14],
+      [
+        ['cha', 'c', 5, 'The Grenadier also gains a <b>Poison</b> token.'],
+        ['grn', 'c', 4, 'The critical damage is 5. Disgustingly Resilient: the Champion rolls a 6 and suffers 1 less.'],
+        [
+          'cha',
+          'n',
+          5,
+          '<b>Toxic</b>: 1 extra damage, because the Grenadier is poisoned. <b>Grandfather\'s Blessing</b>: a poisoned enemy within 7" lost wounds, so the Champion regains 3 and has 14 again.',
+          3,
+        ],
+        ['grn', 'c', 4, 'Disgustingly Resilient: the Champion rolls a 5 and again suffers 1 less.'],
+        ['cha', 'n', 5, 'Toxic adds 1 damage again.'],
+      ],
+    ),
   f: () => fo('cha', 14, { yaw: 0.3, p: 0.8 }),
 });
 st({
@@ -23563,12 +23764,21 @@ st({
     ) +
     DI(
       [
-        ['Trooper Brawler (blades: 4 dice, 4+, damage 3/4, Ceaseless): 4, 4, 3, 1. Ceaseless: re-roll all 1s → 5', 'n4 n4 f3 r1>n5'],
-        ['Grenadier (chainsword: 5 dice, 3+, damage 4/5): 6, 5, 3, 2, 1. Balanced (Assault): the 1 → 3', 'c6 n5 n3 f2 r1>n3'],
+        ['Trooper Brawler · blades: 4 dice, hits on 4+, damage 3 (critical 4). Ceaseless: it re-rolls the 1 and gets a 5', 'n4 n4 f3 r1>n5'],
+        ['Grenadier · chainsword: 5 dice, hits on 3+, damage 4 (critical 5). Balanced (Assault doctrine): he re-rolls the 1 and gets a 3', 'c6 n5 n3 f2 r1>n3'],
       ],
-      'The attacker resolves first, then they alternate: TB strikes 3 (GRN 11) · GRN strikes critical 5 (TB 2) · TB strikes 3 (GRN 8) · GRN strikes 4: the Trooper Brawler is incapacitated.',
     ) +
-    R('Fight:', 'both roll at once. Each success can strike (deal its damage) or block one enemy success (a critical blocks either, a normal only a normal). The attacker resolves the first dice.'),
+    R('How a fight works:', 'both roll at the same time. Then they take turns, the attacker first, and each turn uses up one success: to <b>strike</b> (inflict its damage) or to <b>block</b> (cancel one enemy success; a normal one cannot cancel a critical one).') +
+    FI(
+      ['tb', 7],
+      ['grn', 14],
+      [
+        ['tb', 'n', 3],
+        ['grn', 'c', 5],
+        ['tb', 'n', 3],
+        ['grn', 'n', 4, 'The fight ends at once. Successes that are left over are lost.'],
+      ],
+    ),
   f: () => fo('grn', 16, { yaw: 0.2, p: 0.8 }),
 });
 st({
@@ -23607,18 +23817,27 @@ st({
     ) +
     DI(
       [
-        ['1st Fight · HB (5 dice, 3+, damage 4/5, Ceaseless): 6, 4, 2, 1, 1. Ceaseless: the 1s → 5, 2', 'c6 n4 f2 r1>n5 r1>f2'],
-        ['WAR (chainsword 5 dice, 3+): 5, 3, 2, 2, 1. Balanced: the 1 → 2', 'n5 n3 f2 f2 r1>f2'],
+        ['<b>First fight.</b> Heavy Brawler: 5 dice, hits on 3+, damage 4 (critical 5). Ceaseless: it re-rolls both 1s and gets a 5 and a 2', 'c6 n4 f2 r1>n5 r1>f2'],
+        ['Warrior · chainsword: 5 dice, hits on 3+, damage 4 (critical 5). Balanced: he re-rolls the 1 and gets a 2', 'n5 n3 f2 f2 r1>f2'],
       ],
-      'HB strikes critical 5 (WAR 5) · WAR strikes 4 (HB 10) · HB strikes 4 (WAR 1) · WAR blocks the last hit.',
+    ) +
+    FI(
+      ['hb', 14],
+      ['war', 10],
+      [
+        ['hb', 'c', 5],
+        ['war', 'n', 4],
+        ['hb', 'n', 4],
+        ['war', 'bn', 0, 'With 1 wound left, the Warrior stops the last strike instead of striking himself.'],
+      ],
     ) +
     DI(
       [
-        ['2nd Fight · HB: 6, 3, 2, 2, 1. Ceaseless: the 2s → 4, 1', 'c6 n3 r2>n4 r2>f1 f1'],
-        ['WAR, injured (hits on 4+ now): 4, 3, 1, 1, 1. Balanced: one 1 → 2', 'n4 f3 f1 f1 r1>f2'],
+        ['<b>Second fight.</b> Heavy Brawler, same weapon. Ceaseless: it re-rolls both 2s and gets a 4 and a 1', 'c6 n3 r2>n4 r2>f1 f1'],
+        ['Warrior, now injured: he hits on 4+. Balanced: he re-rolls one 1 and gets a 2', 'n4 f3 f1 f1 r1>f2'],
       ],
-      'HB strikes the critical first: 5 damage. The Warrior is incapacitated.',
     ) +
+    FI(['hb', 10], ['war', 1], [['hb', 'c', 5, 'The attacker starts, so the Warrior never gets to use his success.']]) +
     R('Injured:', 'below half its wounds an operative has −2" Move and its weapons hit 1 worse.'),
   f: () => fo('hb', 16, { yaw: 0.4, p: 0.8 }),
 });
@@ -23643,10 +23862,18 @@ st({
     ) +
     DI(
       [
-        ['SGT (chainsword 4 dice, 3+, damage 4/5): 6, 5, 2, 1. Balanced (Assault): the 1 → 4', 'c6 n5 f2 r1>n4'],
-        ['HB: 6, 4, 3, 2, 2. Ceaseless: the 2s → 5, 1', 'c6 n4 n3 r2>n5 r2>f1'],
+        ['Sergeant · chainsword: 4 dice, hits on 3+, damage 4 (critical 5). Balanced (Assault doctrine): he re-rolls the 1 and gets a 4', 'c6 n5 f2 r1>n4'],
+        ['Heavy Brawler: 5 dice, hits on 3+, damage 4 (critical 5). Ceaseless: it re-rolls both 2s and gets a 5 and a 1', 'c6 n4 n3 r2>n5 r2>f1'],
       ],
-      'SGT strikes the critical: 5 + 1 (Shock Assault) = 6, and Shock discards one of the Brawler\'s normal successes (HB 4) · HB strikes critical 5 (SGT 10) · SGT strikes 4: the Heavy Brawler is incapacitated.',
+    ) +
+    FI(
+      ['sgt2', 15],
+      ['hb', 10],
+      [
+        ['sgt2', 'c', 6, '5 critical damage and 1 extra from Shock Assault. <b>Shock</b>: the Heavy Brawler also loses one normal success.'],
+        ['hb', 'c', 5],
+        ['sgt2', 'n', 4],
+      ],
     ) +
     R('Dueller:', 'his normal successes could also block the Brawler\'s critical successes. Here striking first was better: the Brawler was nearly finished.'),
   f: () => fo('sgt2', 16, { yaw: 0.3, p: 0.8 }),
@@ -24174,12 +24401,20 @@ st({
     ) +
     DI(
       [
-        ['Hormagaunt (scything talons: 4 dice, 3+, damage 3/4): 5, 4, 2, 1', 'n5 n4 f2 f1'],
-        ['Grenadier (chainsword: 5 dice, 3+, damage 4/5): 6, 5, 3, 1, 1', 'c6 n5 n3 f1 f1'],
+        ['Hormagaunt · scything talons: 4 dice, hits on 3+, damage 3 (critical 4)', 'n5 n4 f2 f1'],
+        ['Grenadier · chainsword: 5 dice, hits on 3+, damage 4 (critical 5)', 'c6 n5 n3 f1 f1'],
       ],
-      'HB strikes 3 (GRN 5) · GRN blocks the second hit with a normal success · GRN strikes the critical 5 (H1 2) · GRN strikes 4: the Hormagaunt is incapacitated.',
     ) +
-    R('Block first:', 'the Grenadier could have struck at once, but blocking the Hormagaunt\'s last hit first means it can no longer hurt him.'),
+    FI(
+      ['h1', 7],
+      ['grn', 8],
+      [
+        ['h1', 'n', 3],
+        ['grn', 'bn', 0, 'He could have struck at once. By blocking its last success first, he makes sure that it can no longer hurt him.'],
+        ['grn', 'c', 5, 'The Hormagaunt has no successes left, so the Grenadier goes on.'],
+        ['grn', 'n', 4],
+      ],
+    ),
   f: () => fo('grn', 16, { yaw: 0.3, p: 0.8 }),
 });
 st({
@@ -24224,11 +24459,24 @@ st({
     ) +
     DI(
       [
-        ['Screamer-Killer (6 dice, 3+, damage 4/6, Relentless: re-roll any dice): 6, 5, 4, 2, 1, 1. Re-rolls the 2, 1, 1 → 6, 3, 1', 'c6 n5 n4 r2>c6 r1>n3 r1>f1'],
-        ['Redemptor (power fist: 4 dice, 3+, damage 6/8, Brutal, Shock): 6, 4, 3, 1', 'c6 n4 n3 f1'],
+        ['Screamer-Killer · scything talons: 6 dice, hits on 3+, damage 4 (critical 6). Relentless: it re-rolls its three misses and gets a 6, a 3 and a 1', 'c6 n5 n4 r2>c6 r1>n3 r1>f1'],
+        ['Redemptor · power fist: 4 dice, hits on 3+, damage 6 (critical 8), Brutal, Shock', 'c6 n4 n3 f1'],
       ],
-      'Brutal: the Screamer-Killer may only block with critical successes. SK strikes 6 (DRD 69) · DRD strikes the critical 8 and Shock discards one of its normal successes (SK 41) · SK 6 (DRD 63) · DRD 6 (SK 35) · SK 4 (DRD 59) · DRD 6 (SK 29) · SK 4 (DRD 55).',
     ) +
+    FI(
+      ['sk', 49],
+      ['drd', 75],
+      [
+        ['sk', 'c', 6],
+        ['drd', 'c', 8, '<b>Shock</b>: the Screamer-Killer also loses one normal success.'],
+        ['sk', 'c', 6],
+        ['drd', 'n', 6],
+        ['sk', 'n', 4],
+        ['drd', 'n', 6],
+        ['sk', 'n', 4, 'All successes are used up: the fight ends and both are still standing.'],
+      ],
+    ) +
+    R('Brutal:', 'the Screamer-Killer could only have blocked with its critical successes. It used them to strike.') +
     R('Will of the Hive Mind / Implacable:', 'neither giant gets worse when injured: the Screamer-Killer ignores all injury changes, the Redemptor those to its weapons.'),
   f: () => fo([12.2, 9.6], 18, { yaw: 0.2, p: 0.75 }),
 });
@@ -24379,13 +24627,20 @@ st({
   },
   b: () =>
     NCARD(7, 'activate one ready NPO that is not the NEMESIS.') +
-    P(`The ${NJ('h2')} can fight: <b>Charge</b> 1.4" (2") at the injured Grenadier, <b>Fight</b>. The Grenadier is injured, so his chainsword hits on 4+; Assault doctrine gives Balanced.`) +
+    P(`The ${NJ('h2')} can fight: <b>Charge</b> 1.4" (2") at the injured Grenadier, <b>Fight</b>. The Grenadier is injured, so he hits 1 worse.`) +
     DI(
       [
-        ['Hormagaunt: 4, 2, 1, 1', 'n4 f2 f1 f1'],
-        ['Grenadier (4+): 6, 5, 4, 1, 1. Balanced: one 1 → 4', 'c6 n5 n4 r1>n4 f1'],
+        ['Hormagaunt · scything talons: 4 dice, hits on 3+. No success at all', 'f2 f2 f1 f1'],
+        ['Grenadier · chainsword: 5 dice, hits on 4+, damage 4 (critical 5). Balanced (Assault doctrine): he re-rolls one 1 and gets a 4', 'c6 n5 n4 r1>n4 f1'],
       ],
-      'H2 strikes... no: the Grenadier blocks its only success first. Then he strikes the critical 5 and a normal 4: the Hormagaunt is incapacitated.',
+    ) +
+    FI(
+      ['h2', 7],
+      ['grn', 5],
+      [
+        ['grn', 'c', 5, 'The attacker would start, but the Hormagaunt has no success to use.'],
+        ['grn', 'n', 4],
+      ],
     ),
   f: () => fo('grn', 16, { yaw: 0.3, p: 0.8 }),
 });
@@ -24433,10 +24688,18 @@ st({
     P(`Both player operatives are expended, so the ${N('drd')} activates: <b>Fight</b> against the Screamer-Killer (13 wounds left).`) +
     DI(
       [
-        ['Redemptor: 6, 5, 3, 2', 'c6 n5 n3 f2'],
-        ['Screamer-Killer: 6, 6, 4, 3, 2, 1. Relentless: re-roll the 2, 1 → 1, 1', 'c6 c6 n4 n3 r2>f1 r1>f1'],
+        ['Redemptor · power fist: 4 dice, hits on 3+, damage 6 (critical 8), Brutal, Shock', 'c6 n5 n3 f2'],
+        ['Screamer-Killer · scything talons: 6 dice, hits on 3+, damage 4 (critical 6). Relentless: it re-rolls its two misses and gets two 1s', 'c6 c6 n4 n3 r2>f1 r1>f1'],
       ],
-      'DRD strikes the critical 8, Shock discards a normal success (SK 5) · SK strikes 6 (DRD 29) · DRD strikes 6: the Screamer-Killer is incapacitated.',
+    ) +
+    FI(
+      ['drd', 35],
+      ['sk', 13],
+      [
+        ['drd', 'c', 8, '<b>Shock</b>: the Screamer-Killer also loses one normal success.'],
+        ['sk', 'c', 6],
+        ['drd', 'n', 6],
+      ],
     ),
   f: () => fo([12.2, 9.6], 18, { yaw: 0.2, p: 0.75 }),
 });
@@ -24513,7 +24776,7 @@ st({
   },
   b: () =>
     UL([
-      '<b>Card 5</b>: Hormagaunt R1 can reach the Redemptor, the closest player operative, past the end of wall F: <b>Charge</b> 5.8" (6"), <b>Fight</b>. It strikes a critical 4 and a normal 3 (Redemptor 22/75). The power fist (Brutal: the Hormagaunt could only block with critical successes) answers with two normal hits, 6 + 6: incapacitated.',
+      '<b>Card 5</b>: Hormagaunt R1 can reach the Redemptor, the closest player operative, past the end of wall F: <b>Charge</b> 5.8" (6"), <b>Fight</b>. It strikes twice, with a critical success for 4 damage and a normal one for 3: the Redemptor has 22 wounds left. In between, the Redemptor strikes twice with its power fist for 6 damage each, and the Hormagaunt is incapacitated.',
       '<b>Card 10</b>: 1 point, a Termagant (R6) arrives.',
       '<b>Card 1</b>: Termagant T3 shoots the Grenadier, who is obscured in the smoke: one success discarded, the rest saved.',
       '<b>Cards 4, 6, 8</b>: Hormagaunts R4 and R5 and Termagant R3 move up towards the players, staying in cover where they can (Conceal).',
@@ -24677,7 +24940,7 @@ KX.info = function (sel, S, i) {
   if (sel.k === 'door') {
     const d = DOORS[+sel.id];
     if (!d) return '';
-    return `<h4>Door · ${d.p}</h4><div class="st">Opening about ${fmt(d.w || 1.75)} wide: 32 mm and 40 mm bases fit through</div><p>The door is Accessible: operatives move through it normally. The frame around it is Heavy.</p><p><b>Door Fight</b> (Volkus, 1AP): fight an enemy on the other side of the door within 2" as if it were within control range.</p>`;
+    return `<h4>Door</h4><div class="st">${d.p} · ${esc(TRD[PIECES.find(p => p.id === d.p).t][0].replace(/ B$/, ''))}</div>${vdoorHtml()}`;
   }
   if (sel.k === 'op') {
     const o = S.ops.find(x => x.id === sel.id);

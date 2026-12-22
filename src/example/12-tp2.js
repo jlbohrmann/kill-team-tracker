@@ -124,22 +124,26 @@ st({
     DI(
       [
         [
-          'Warrior, chainsword (Atk 5, Hit 3+, Dmg 4/5). Aggressive gives Rending: with a crit, one normal hit becomes a crit too',
+          'Warrior · chainsword: 5 dice, hits on 3+, damage 4 (critical 5). Rending (from Aggressive): because he rolled a critical success, one normal success becomes critical too',
           'c6 c5 n4 f2 f1',
         ],
         [
-          'Icon Bearer strikes back, plague knife (Atk 5, Hit 3+, Dmg 3/4, Severe, Poison). The Angels of Death use <b>Tilting Shields</b>: in this fight the enemy may only keep unmodified 6s as crits, so Severe does nothing',
+          'Icon Bearer · plague knife: 5 dice, hits on 3+, damage 3 (critical 4), Severe, Poison. The Angels of Death use <b>Tilting Shields</b>: in this fight only a rolled 6 is critical for the enemy, so Severe does nothing',
           'n5 n3 n3 f2 f1',
         ],
       ],
-      'Warrior: 2 crits + 1 normal. Icon Bearer: 3 normal. Normally the attacker starts, but <b>Garrisoned Stronghold</b>: the Icon Bearer is wholly inside the stronghold and the Warrior outside, so the Icon Bearer resolves first.',
     ) +
-    UL([
-      'Icon Bearer strikes (3): Warrior 9 → 6, and he gains a <b>Poison</b> token.',
-      'Warrior strikes with a crit (5). Disgustingly Resilient 4: −1. Icon Bearer 7 → 3.',
-      "Icon Bearer blocks the Warrior's normal hit with a normal success. A normal success cannot block a crit.",
-      'Warrior strikes with his second crit (5). Disgustingly Resilient 2: no effect. The Icon Bearer is <b>incapacitated</b>.',
-    ]) +
+    R('Who starts?', 'Normally the attacker. Here it is the Icon Bearer, because of <b>Garrisoned Stronghold</b>: he is wholly inside the stronghold and the Warrior is outside.') +
+    FI(
+      ['war', 9],
+      ['icn', 7],
+      [
+        ['icn', 'n', 3, 'The Warrior also gains a <b>Poison</b> token.'],
+        ['war', 'c', 4, 'The critical damage is 5. Disgustingly Resilient: the Icon Bearer rolls a 4 and suffers 1 less.'],
+        ['icn', 'bn', 0, "He would rather block the Warrior's last critical success, but a normal success can only block a normal one."],
+        ['war', 'c', 5, 'Disgustingly Resilient: the Icon Bearer rolls a 2, so he suffers the full 5.'],
+      ],
+    ) +
     R(
       'Poisonous Demise (1CP):',
       'as the Icon Bearer falls, the Plague Marines use this Firefight Ploy: each enemy within 3" gains Poison, or suffers 1 damage if it already has it. The Warrior is already poisoned: 6 → 5.',

@@ -6,10 +6,11 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 |---|---|---|
 | core/ktx.js | 3 | add new kill teams, mission packs, killzones, equipment or game modes here without touching the engine. |
 | shared/geometry.js | 211 | door openings in ruin walls widened to 1.75" (a 40mm base fits), 1-2 cell slits in wall lines closed, |
-| shared/volkus-pieces.js | 442 | The 14 Volkus terrain pieces A-N: one fixed shape each, used on every Volkus map and in the example games |
+| shared/volkus-pieces.js | 450 | The 14 Volkus terrain pieces A-N: one fixed shape each, used on every Volkus map and in the example games |
 | shared/volkus-detail.js | 1005 | Surface detail of the 14 Volkus pieces: seams, rivets, pipes, hatches, door wheels, floor plates, loose stones |
-| shared/map-view.js | 110 | zoom, turn and move for the top-down map, used by the killzone tab and the example game. |
-| shared/fingers.js | 37 | keeps the list of fingers on a map correct, so that zoom and move never get stuck; used by the killzone tab and the example game. |
+| shared/map-view.js | 122 | zoom, turn and move for the top-down map, used by the killzone tab and the example game. |
+| shared/fingers.js | 50 | keeps the list of fingers on a map correct, so that zoom and move never get stuck; used by the killzone tab and the example game. |
+| shared/fight.js | 27 | shows a fight one success at a time, used by the example games (FI in example/06-commands.js) and the dice helper (dice/roller.js). |
 | core/registries.js | 90 | Lists of game modes and mission packs, kill team list, Wahapedia links |
 | data/teams.js | 765 | Stored team data TD (operatives, weapons, ploys, equipment) and the weapon rule parser |
 | data/packs.js | 389 | Approved Ops packs (Crit/Tac/Kill Ops), Core Book missions, NPO cards, universal equipment, basic actions |
@@ -18,15 +19,15 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | core/history.js | 141 | Undo (every step of the game) and redo (last 15 steps) |
 | core/engine.js | 320 | Game sequence: steps, activations, scoring helpers |
 | core/rolls.js | 175 | Roll-offs (roll in the app or tap the winner), D3 rolls and quick rolls |
-| ui/score.js | 67 | Header and score cards |
+| ui/score.js | 69 | Header and score cards |
 | ui/steps.js | 629 | What each step of the game shows (strategy, firefight, scoring steps) |
 | ui/gambit.js | 210 | Gambit step: whose turn it is, use a gambit or pass, until both pass in succession |
-| ui/datacards.js | 83 | Order symbols and the large operative cards of the Firefight phase (health bar, wounds, Activate) |
+| ui/datacards.js | 82 | Order symbols and the large operative cards of the Firefight phase (health bar, wounds, Activate) |
 | rules/action-limits.js | 119 | Which actions, orders and weapons are possible right now, with the reason if not |
 | rules/rule-info.js | 501 | Texts of the info pop-ups (own summaries) |
 | rules/faction-rules.js | 376 | Chapter Tactics and other faction rules that change the game |
 | rules/operative-abilities.js | 664 | Abilities of single operatives |
-| rules/equipment-info.js | 302 | Long equipment explanations |
+| rules/equipment-info.js | 303 | Long equipment explanations |
 | rules/tokens.js | 200 | One table of all operative tokens and team markers (Gore Tank, Poison, Totem ...) and their symbols beside the health bar. New team = new entry, see EXTENDING.md |
 | rules/effects.js | 177 | Active effects of an operative, colour-coded by the kind of rule they come from; totals of APL and Move |
 | rules/keywords.js | 1007 | Tappable keywords and their explanations |
@@ -41,33 +42,33 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | nemesis/ui.js | 154 | Nemesis operative card, ploys/rules tab, info pop-ups |
 | nemesis/setup.js | 192 | Nemesis setup screen |
 | nemesis/events.js | 533 | Clicks and inputs of the Nemesis modes |
-| tutorial/chapters.js | 861 | Tutorial chapters (TUT) including co-op and Nemesis |
+| tutorial/chapters.js | 873 | Tutorial chapters (TUT) including co-op and Nemesis |
 | tutorial/pack-chapters.js | 321 | Tutorial chapters that depend on the mission pack, sequence chart |
 | ui/side-panels.js | 187 | Operatives, scoring, ploys and rules tabs; objective marker states |
 | ui/setup.js | 217 | Setup screen and master render |
 | core/events.js | 640 | Click and input handling |
-| dice/roller.js | 943 | Dice roller: attack, defence, damage |
+| dice/roller.js | 968 | Dice roller: attack, defence, damage |
 | dice/reroll.js | 167 | Re-rolls only through a rule that allows them: finds the available rules and the pop-up to choose one |
 | dice/team-helpers.js | 233 | Team data in setup and dice roller |
 | map/layouts.js | 233 | Layout registry: official maps, custom layouts, saving |
-| map/killzone3d.js | 1972 | 3D and top-down map: drawing, input, measuring, layout editor |
+| map/killzone3d.js | 2028 | 3D and top-down map: drawing, input, measuring, layout editor |
 | ui/setup-split.js | 300 | Setup tabs General / Player 1 / Player 2, secret selection |
 | ui/late-selection.js | 244 | Operative selection after the drop zones; faction rules pop-up, datacards |
 | core/boot.js | 36 | Start-up |
 | killzones/volkus.js | 57 | name, rules and actions, then every official map (one line per map). |
 | example/01-reference.js | 145 | Helpers, Chapter Tactics, tappable ploys and equipment of the example game |
-| example/02-map.js | 383 | Killzone data, terrain geometry, camera, drawing helpers |
-| example/03-draw.js | 437 | Drawing of the example map, operatives, markers |
-| example/04-ui.js | 494 | Example game window: CSS, buttons, score cards |
+| example/02-map.js | 384 | Killzone data, terrain geometry, camera, drawing helpers |
+| example/03-draw.js | 443 | Drawing of the example map, operatives, markers |
+| example/04-ui.js | 495 | Example game window: CSS, buttons, score cards |
 | example/05-data.js | 255 | Datacards, faction rules, equipment, terrain and marker texts |
-| example/06-commands.js | 342 | Commands used by the steps: mv, shot, dmg, vp, cp, ply, st ... |
+| example/06-commands.js | 347 | Commands used by the steps: mv, shot, dmg, vp, cp, ply, st ... |
 | example/10-setup.js | 306 | Steps: setup |
 | example/11-tp1.js | 311 | Steps: Turning Point 1 |
-| example/12-tp2.js | 420 | Steps: Turning Point 2 |
-| example/13-tp3.js | 399 | Steps: Turning Point 3 |
+| example/12-tp2.js | 424 | Steps: Turning Point 2 |
+| example/13-tp3.js | 414 | Steps: Turning Point 3 |
 | example/14-tp4.js | 268 | Steps: Turning Point 4 and result |
-| example/30-coop.js | 726 | Example 2, Core Book Joint Ops (co-op/solo against NPOs): mission Breach, Angels of Death vs NPOs |
-| example/40-nemesis.js | 921 | Example 3, Nemesis Dossier Joint Ops: mission 01 Erosion of Power on Volkus, |
+| example/30-coop.js | 752 | Example 2, Core Book Joint Ops (co-op/solo against NPOs): mission Breach, Angels of Death vs NPOs |
+| example/40-nemesis.js | 957 | Example 3, Nemesis Dossier Joint Ops: mission 01 Erosion of Power on Volkus, |
 | example/50-ao24.js | 917 | Example 4, Approved Ops 2024: Goremongers vs Angels of Death, Crit Op Loot, Volkus map 1 of 2024 |
 | example/60-ao26.js | 577 | Example 5, Approved Ops 2026: Sanctifiers vs Plague Marines, Crit Op Sacred Ground, Volkus map 1 of 2026 |
 | example/20-compile.js | 96 | Builds the states from the steps; pop-ups |

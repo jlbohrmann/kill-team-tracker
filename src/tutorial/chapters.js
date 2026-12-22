@@ -789,7 +789,19 @@ const TUT = [
   {
     s: 'A Turning Point',
     h: 'Melee',
-    b: '<ol class="flow"><li>Select an enemy operative within control range. It retaliates.</li><li>Both select a melee weapon and roll simultaneously. Each assisting operative improves the Hit stat by 1.</li><li>Alternating, starting with the attacker, each resolves one success: <b>strike</b> inflicts damage immediately, <b>block</b> cancels one of the enemy\'s unresolved successes.</li><li>A normal success blocks a normal one, a critical success blocks any.</li><li>The fight ends when an operative is incapacitated or all successes are resolved.</li></ol><p>An <b>assisting</b> operative is a friendly operative within the enemy operative\'s control range that doesn\'t have another enemy operative within its own control range.</p><p class="tt-tip">In the Dice tab, melee takes you through strike and block dice by dice.</p>',
+    b: '<ol class="flow"><li>Select an enemy operative within control range. It retaliates.</li><li>Both select a melee weapon and roll simultaneously. Each assisting operative improves the Hit stat by 1.</li><li>Then they take turns, the attacker first. Each turn uses up one success, to <b>strike</b> or to <b>block</b>.</li><li>The fight ends when an operative is incapacitated or all successes are used up. If one side has none left, the other goes on alone.</li></ol><p><b>Strike</b>: the enemy suffers the damage at once, the normal value for a normal success, the critical value for a critical one.</p><p><b>Block</b>: the enemy loses one success that it has not used yet. A normal success only blocks a normal one, a critical success blocks any.</p><p><b>Example.</b> The attacker (damage 4, critical 5) rolled 1 critical and 1 normal success, the defender (damage 3) 2 normal ones. Both have 10 wounds.</p>' +
+      fightList(
+        [
+          { n: 'Attacker', c: '#e0483e', w: 10, m: 10 },
+          { n: 'Defender', c: '#41a9c9', w: 10, m: 10 },
+        ],
+        [
+          { s: 0, k: 'c', d: 5 },
+          { s: 1, k: 'bn', t: 'The attacker has nothing left, so the last success of the defender cannot be stopped.' },
+          { s: 1, k: 'n', d: 3 },
+        ],
+      ) +
+      '<p>An <b>assisting</b> operative is a friendly operative within the enemy operative\'s control range that doesn\'t have another enemy operative within its own control range.</p><p class="tt-tip">In the Dice tab, melee takes you through the fight in the same way, one success at a time.</p>',
     a: [['Example: roll a fight', 'demo', 'fight']],
   },
   {

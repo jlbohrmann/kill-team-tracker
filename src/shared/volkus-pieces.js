@@ -440,3 +440,11 @@ function vpFaces(b, e, cb) {
 /* colours of the pieces seen from above: light walls, darker floors (the top floor lighter), rubble, fire steps and doors in their own colours */
 const VPMAP = { metal: '#a9b1bb', gate: '#e08a3c', rust: '#a5613f', rub: '#94765a', lrub: '#8f8a66', fire: '#b08650' };
 const vpMapCol = (m, z1) => (m === 'slab' ? (z1 > 5 ? '#a19a82' : '#7f7a68') : VPMAP[m] || '#ddd5bd');
+/* what the rules say about a door of a Volkus stronghold or large ruin; shown when a door on a map is tapped */
+const VDOOR = [
+  ['Accessible', 'operatives can move through the door, but it counts as an additional 1". Only the centre of the base has to fit through, so the base size does not matter. Because of the extra 1", an operative normally cannot move through a door while counteracting.'],
+  ['Heavy', 'the door is Heavy terrain, like the walls around it: more than 1" from both shooter and target, it obscures the target.'],
+  ['Control range', 'ignore the door when determining visibility for control range, so operatives on both sides within 1" of each other are within control range.'],
+  ['Door Fight (1AP)', 'the active operative touches the door and fights an enemy on the killzone floor within 2" on the other side. For that action both count as within each other\'s control range. It counts as a Fight action and is not possible while within control range of an enemy operative.'],
+];
+const vdoorHtml = () => `<ul class="rl">${VDOOR.map(([n, t]) => `<li><b>${n}:</b> ${t}</li>`).join('')}</ul>`;

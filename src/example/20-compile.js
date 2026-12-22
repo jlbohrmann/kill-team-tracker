@@ -41,7 +41,7 @@ KX.info = function (sel, S, i) {
   if (sel.k === 'door') {
     const d = DOORS[+sel.id];
     if (!d) return '';
-    return `<h4>Door · ${d.p}</h4><div class="st">Opening about ${fmt(d.w || 1.75)} wide: 32 mm and 40 mm bases fit through</div><p>The door is Accessible: operatives move through it normally. The frame around it is Heavy.</p><p><b>Door Fight</b> (Volkus, 1AP): fight an enemy on the other side of the door within 2" as if it were within control range.</p>`;
+    return `<h4>Door</h4><div class="st">${d.p} · ${esc(TRD[PIECES.find(p => p.id === d.p).t][0].replace(/ B$/, ''))}</div>${vdoorHtml()}`;
   }
   if (sel.k === 'op') {
     const o = S.ops.find(x => x.id === sel.id);

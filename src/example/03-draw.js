@@ -19,6 +19,7 @@ function draw() {
   OMc = ortho ? MV.calc() : null;
   cx.setTransform(dpr, 0, 0, dpr, 0, 0);
   cx.clearRect(0, 0, W, H);
+  labNew();
   /* board, drop zones, centreline, grid */
   poly(
     [
@@ -238,21 +239,24 @@ function draw() {
   });
   /* doors and the Cloud of Flies */
   dtags = [];
+  dhit = [];
   DOORS.forEach((d, i) => {
     const s = d.k === 'd' ? 'Door' : '?';
     const q = proj([d.x, d.y, ortho ? 0.5 : 2.3]);
     cx.font = '600 11px Barlow,sans-serif';
     cx.textAlign = 'center';
     const w = cx.measureText(s).width + 8,
-      on = sel && sel.k === 'door' && sel.id == i;
+      on = sel && sel.k === 'door' && sel.id == i,
+      y = labY(q[0] - w / 2, q[1] - 8, w, 15);
     cx.fillStyle = on ? 'rgba(150,40,34,.95)' : 'rgba(70,58,46,.92)';
-    cx.fillRect(q[0] - w / 2, q[1] - 8, w, 15);
+    cx.fillRect(q[0] - w / 2, y, w, 15);
     cx.strokeStyle = '#d9b77a';
     cx.lineWidth = 1;
-    cx.strokeRect(q[0] - w / 2 + 0.5, q[1] - 7.5, w - 1, 14);
+    cx.strokeRect(q[0] - w / 2 + 0.5, y + 0.5, w - 1, 14);
     cx.fillStyle = '#f3e6c8';
-    cx.fillText(s, q[0], q[1] + 3);
-    dtags.push([q[0] - w / 2, q[1] - 8, w, 15, i]);
+    cx.fillText(s, q[0], y + 11);
+    dtags.push([q[0] - w / 2, y, w, 15, i]);
+    dhit.push([q[0], y + 8, i], [...proj([d.x, d.y, ortho ? 0 : 1]).slice(0, 2), i]);
   });
   (S.eq || []).forEach(e => {
     if (e.t === 'flies' && !e.gone)
@@ -266,7 +270,7 @@ function draw() {
   /* terrain letters */
   cx.font = '600 12px Barlow,sans-serif';
   PIECES.forEach(p => {
-    const big = /^(stronghold|strongholdB|large)$/.test(p.t);
+    const big = /^(stronghold|strongholdB|large|small)$/.test(p.t);
     if (!big && !ortho && !(hiT === p.id)) return;
     label([p.x, p.y, p.top + 0.5], p.id, hiT === p.id ? '#ffd27a' : '#ece6d6');
   });
@@ -423,15 +427,17 @@ function inPoly(x, y, P) {
   }
   return c;
 }
-let dtags = [];
+let dtags = [],
+  dhit = [];
 function pickAt(x, y) {
   for (const t of dtags) if (x >= t[0] && x <= t[0] + t[2] && y >= t[1] && y <= t[1] + t[3]) return { k: 'door', id: String(t[4]) };
   for (const o of tags) {
     const t = o._tag;
     if (t && x >= t[0] && x <= t[0] + t[2] && y >= t[1] && y <= t[1] + t[3]) return { k: 'op', id: o.id };
   }
-  for (let i = faces.length - 1; i >= 0; i--) {
-    if (faces[i].pick && inPoly(x, y, faces[i].P)) return faces[i].pick;
-  }
-  return null;
+  let r = null;
+  for (let i = faces.length - 1; i >= 0 && !r; i--) if (faces[i].pick && inPoly(x, y, faces[i].P)) r = faces[i].pick;
+  /* close to a door: the door rather than the building or the floor, but never instead of an operative or marker */
+  const near = !r || r.k === 'tr' ? doorNear(dhit, x, y) : null;
+  return near == null ? r : { k: 'door', id: String(near) };
 }

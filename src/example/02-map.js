@@ -361,12 +361,13 @@ function label(p, s, fg, bg, font) {
   const q = proj(p);
   cx.font = font || '600 12px Barlow,sans-serif';
   cx.textAlign = 'center';
-  const w = cx.measureText(s).width + 10;
+  const w = cx.measureText(s).width + 10,
+    y = labY(q[0] - w / 2, q[1] - 9, w, 18);
   cx.fillStyle = bg || 'rgba(18,20,17,.82)';
-  cx.fillRect(q[0] - w / 2, q[1] - 9, w, 18);
+  cx.fillRect(q[0] - w / 2, y, w, 18);
   cx.fillStyle = fg || '#ece6d6';
-  cx.fillText(s, q[0], q[1] + 4);
-  return [q[0] - w / 2, q[1] - 9, w, 18];
+  cx.fillText(s, q[0], y + 13);
+  return [q[0] - w / 2, y, w, 18];
 }
 function arrowHead(a, b, c, z) {
   const A = proj([a[0], a[1], z]),

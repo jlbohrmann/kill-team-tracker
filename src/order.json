@@ -5,7 +5,8 @@
     "shared/volkus-pieces",
     "shared/volkus-detail",
     "shared/map-view",
-    "shared/fingers"
+    "shared/fingers",
+    "shared/fight"
   ],
   "main": [
     "core/registries",

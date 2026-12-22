@@ -202,6 +202,7 @@ function infoContent(k) {
   }
   const r = String(k).split('|');
   const ty = r[0];
+  if (ty === 'vdr') return K.door(r[1]);
   if (ty === 'rr') return rrInfo(r[1], +r[2]);
   if (ty === 'nm' || ty === 'nd' || ty === 'nr') return nInfo(r);
   if (ty === 'tok') return tokInfo(r);
