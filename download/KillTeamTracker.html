@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Kill Team">
-<meta name="kt-app-version" content="v24 · 1797964069-b5f4 · 2026-12-22">
+<meta name="kt-app-version" content="v24 · 1797964845-52e1 · 2026-12-22">
 <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAABr0lEQVR4nGMUEhFkoCVgIlXDORPdcya6NLSAVMBIZBBhutrozGUqWEBMaOC3CV8QIZtudOYyBGEait8RLPiNxuM6uBQ82rEqxhJExJhOvBacQUS86fgVo1uAx7PE2IEZHygWkG06HjtontEIWJCSEHXr0lE9HS13F4dbl44mxkXMntpz69JROHJzsSfWAqzhw8zMzMDAwMTEmJ4c+/HT51VrNx0+dnLjlp0MDAyPHj9dvW7LkyfPkdVjhhL2fIAGLM1NdLQ1psyY//Xrt0VLV/Px8vj7uJ89f6m6oZ2gXqLiID4m7Pv3H4uWrSZGMRpgYUD1EdaAEhIU+P79x+/fv/GbhdUconzw9NlzTk4OH09Xot2NAEwMsIIMwkdmw0FNY+fnL1/Cgnzxm4XVHCZkaQYcRePXr9+27dirq6OprqaC3w7MECYQRP/+/WNgYPj37//aDVsZGBhCAr0ZGBj+/f8PlyIIUEpTCosKrCag+ABPKJFnOroFlNiBy/c444AkO/AoxmIBcl2I1Sw0cfw1IPayCB5QeDSjNQmwmsNAh2bLQDe8cNlEfF4ZNG1TsgEAfkHhoELCWFkAAAAASUVORK5CYII=">
 <style>@font-face {
   font-family: 'Barlow';
@@ -358,7 +358,7 @@ body{padding-bottom:env(safe-area-inset-bottom)}
     <button data-ex="open" id="x-ex">▶ Example game</button>
     <p id="x-msg">Saves the current game, setup, rosters, ploys and saved weapons as a file.</p>
     <p class="vv">Version v24</p>
-    <p>Claude 1797964069-b5f4 · Build 2026-12-22</p>
+    <p>Claude 1797964845-52e1 · Build 2026-12-22</p>
     <p id="x-ver"></p>
   </div></details>
 </div></header>
@@ -21754,9 +21754,9 @@ const TYB = ['Brawler', 'Engage if it will Fight or Charge in this activation, o
 const TYM = ['Marksman', 'Engage if it will Shoot in this activation, otherwise Conceal. 1. Fall Back, ideally to a spot with an unobscured valid target. 2. Shoot. 3. Reposition, ideally to such a spot, otherwise to a spot that helps the NPOs win the mission. 4. Dash, as for Reposition.'];
 const TGX = { r: 0.55, m: 't1', hd: 'bone' };
 DC.tg = { n: 'Termagant', apl: 2, mv: 6, sv: 5, w: 7, base: '28 mm', beh: TYM, wp: [WP('Fleshborer', 4, 4, '3/4'), WP('Claws & teeth', 3, 4, '2/3')], ab: [['Points 1', 'Costs 1 point of the NPO budget.']], op: TGX };
-DC.hg = { n: 'Hormagaunt', apl: 2, mv: 6, sv: 5, w: 7, base: '28 mm', beh: TYB, wp: [WP('Scything talons', 4, 3, '3/4')], ab: [['Points 1', 'Costs 1 point of the NPO budget.']], op: TGX };
+DC.hm = { n: 'Hormagaunt', apl: 2, mv: 6, sv: 5, w: 7, base: '28 mm', beh: TYB, wp: [WP('Scything talons', 4, 3, '3/4')], ab: [['Points 1', 'Costs 1 point of the NPO budget.']], op: TGX };
 ['t1', 't2', 't3', 'r2', 'r3', 'r6', 'r8'].forEach(k => (DC[k] = DC.tg));
-['h1', 'h2', 'r1', 'r4', 'r5', 'r7', 'r9'].forEach(k => (DC[k] = DC.hg));
+['h1', 'h2', 'r1', 'r4', 'r5', 'r7', 'r9'].forEach(k => (DC[k] = DC.hm));
 EXW.push(
   [
     'Wrath of Vengeance',

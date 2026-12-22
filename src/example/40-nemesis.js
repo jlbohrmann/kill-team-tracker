@@ -50,9 +50,9 @@ const TYB = ['Brawler', 'Engage if it will Fight or Charge in this activation, o
 const TYM = ['Marksman', 'Engage if it will Shoot in this activation, otherwise Conceal. 1. Fall Back, ideally to a spot with an unobscured valid target. 2. Shoot. 3. Reposition, ideally to such a spot, otherwise to a spot that helps the NPOs win the mission. 4. Dash, as for Reposition.'];
 const TGX = { r: 0.55, m: 't1', hd: 'bone' };
 DC.tg = { n: 'Termagant', apl: 2, mv: 6, sv: 5, w: 7, base: '28 mm', beh: TYM, wp: [WP('Fleshborer', 4, 4, '3/4'), WP('Claws & teeth', 3, 4, '2/3')], ab: [['Points 1', 'Costs 1 point of the NPO budget.']], op: TGX };
-DC.hg = { n: 'Hormagaunt', apl: 2, mv: 6, sv: 5, w: 7, base: '28 mm', beh: TYB, wp: [WP('Scything talons', 4, 3, '3/4')], ab: [['Points 1', 'Costs 1 point of the NPO budget.']], op: TGX };
+DC.hm = { n: 'Hormagaunt', apl: 2, mv: 6, sv: 5, w: 7, base: '28 mm', beh: TYB, wp: [WP('Scything talons', 4, 3, '3/4')], ab: [['Points 1', 'Costs 1 point of the NPO budget.']], op: TGX };
 ['t1', 't2', 't3', 'r2', 'r3', 'r6', 'r8'].forEach(k => (DC[k] = DC.tg));
-['h1', 'h2', 'r1', 'r4', 'r5', 'r7', 'r9'].forEach(k => (DC[k] = DC.hg));
+['h1', 'h2', 'r1', 'r4', 'r5', 'r7', 'r9'].forEach(k => (DC[k] = DC.hm));
 EXW.push(
   [
     'Wrath of Vengeance',
