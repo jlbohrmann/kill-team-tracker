@@ -62,7 +62,7 @@ function nStep(st) {
           ),
         );
         if (id !== 'no4')
-          b += `<div class="box"><h3>Roll-off: who has the initiative?</h3>${sideBtns('setupwin', G.setupWin)}<p class="hint">Both roll a D6, re-roll ties. The winner decides.</p></div>`;
+          b += `<div class="box"><h3>Roll-off: who has the initiative?</h3>${rollOffHtml()}${sideBtns('setupwin', G.setupWin)}<p class="hint">Both roll a D6, re-roll ties. The winner decides.</p></div>`;
       }
       return { h: 'Set up the battle', b: b + rulesBox() + `<p class="sm">${lnkM}</p>` };
     }
@@ -141,7 +141,7 @@ function nStep(st) {
         const cur = G.mv.order ? G.mv.order.join('') : '';
         return {
           h: 'Activation order',
-          b: `<p>Instead of the initiative, each side rolls a D6: you, the sentries and the Ambull side. The highest activates first, then the second and so on. Ties are re-rolled.</p><div class="row"><button data-a="n:ord3r">Roll for everyone</button></div><div class="box"><h3>Enter the order</h3><div class="acts">${perms.map(p => `<button data-a="n:ord3" data-v="${p.join('')}" class="${cur === p.join('') ? 'on' : ''}">${p.map(x => esc(pname(x))).join(' → ')}</button>`).join('')}</div></div><p class="hint">Whoever activates first has the initiative for CP purposes: otherwise you gain 2CP from TP 2.</p>`,
+          b: `<p>Instead of the initiative, each side rolls a D6: you, the sentries and the Ambull side. The highest activates first, then the second and so on. Ties are re-rolled.</p><div class="row"><button class="pri" data-a="n:ord3r">🎲 Roll for everyone</button></div><div class="box"><h3>Enter the order</h3><div class="acts">${perms.map(p => `<button data-a="n:ord3" data-v="${p.join('')}" class="${cur === p.join('') ? 'on' : ''}">${p.map(x => esc(pname(x))).join(' → ')}</button>`).join('')}</div></div><p class="hint">Whoever activates first has the initiative for CP purposes: otherwise you gain 2CP from TP 2.</p>`,
         };
       }
       if (G.tp === 1)
@@ -151,24 +151,30 @@ function nStep(st) {
         };
       return {
         h: 'Initiative',
-        b: `<p>Roll-off: one D6 for you, one for the NPOs. If the NPOs win, they always take the initiative.</p><div class="box"><h3>Who won?</h3>${sideBtns('rollwin', G.rollWin)}</div><p class="hint">The side with the initiative activates first. Without the initiative you gain 2CP instead of 1CP from TP 2.</p>`,
+        b: `<p>Roll-off: one D6 for you, one for the NPOs. If the NPOs win, they always take the initiative.</p><div class="box"><h3>Who won?</h3>${rollOffHtml()}${sideBtns('rollwin', G.rollWin)}</div><p class="hint">The side with the initiative activates first. Without the initiative you gain 2CP instead of 1CP from TP 2.</p>`,
       };
     }
     case 'gambit': {
       if (!P) return null;
       const gm = M.gam;
-      let b = `<p>Starting with <b>${esc(pname(G.init != null ? G.init : 0))}</b>: alternate STRATEGIC GAMBITS or passing until both pass in succession. NPOs only use their mission's gambits and then pass.</p>`;
+      let n = '';
       if (gm && G.tp >= 2) {
-        const done = G.mv.gamTP === G.tp;
-        const lab = gm[0] === 'd3p2' ? 'Roll D3+2' : gm[0] === 'amb3' ? (G.mv.extr ? 'Roll D3' : '+1 point') : 'Roll D3';
-        b +=
-          `<div class="box" style="border-color:var(--npo)"><h3 style="color:var(--npo)">NPO gambit: reinforcements</h3><p class="sm">${esc(gm[1])}</p><div class="row"><button data-a="n:gam" ${done ? 'disabled' : ''}>${lab}</button>${done ? '<span class="sm mut">done this TP</span>' : ''}</div></div>` +
-          nReinHtml();
-      } else if (gm) b += `<p class="hint">In TP 1 the NPOs have no gambit. From TP 2 they bring reinforcements.</p>`;
+        const done = G.mv.gamTP === G.tp,
+          p = gm[0] === 'd3p2' ? 'D3+2' : 'D3';
+        n = `<p class="sm"><b>Reinforcements.</b> ${esc(gm[1])}</p>${
+          done
+            ? '<p class="hint">Done this TP.</p>'
+            : gm[0] === 'amb3' && !G.mv.extr
+              ? '<div class="row"><button class="pri" data-a="n:gam">+1 point</button></div>'
+              : d3Html(p + ' points into the pool', 'gam')
+        }`;
+      }
+      let b = gambitHtml(n);
+      if (gm && G.tp >= 2) b += nReinHtml();
+      else if (gm) b += `<p class="hint">In TP 1 the NPOs have no gambit. From TP 2 they bring reinforcements.</p>`;
       if (id === 'jo2' && G.tp === 2)
-        b += `<div class="box"><h3>Your gambit: Outflank</h3>${ck(['Select a neutral killzone edge as the flank edge', 'Remove the objective marker in your territory closest to it', 'Outflanking operatives enter wholly within your territory at the flank edge when activated'])}</div>`;
-      b += `<div class="box"><h3>Strategy Ploys</h3>${ployBtns(0, 'S')}${stratRules(0, 'g')}</div>`;
-      return { h: 'Gambits', b: b + frGambit() };
+        b += `<div class="box"><h3>Your gambit: Outflank</h3>${ck(['Select a neutral killzone edge as the flank edge', 'Remove the objective marker in your territory closest to it', 'Outflanking operatives enter wholly within your territory at the flank edge when activated'])}<p class="hint">Counts as a gambit: tap "Other gambit used".</p></div>`;
+      return { h: 'Gambits', b };
     }
     case 'endtp': {
       let b = '';
@@ -230,7 +236,7 @@ function nExtra(st) {
       h += `<p class="hint">The Archivist has now been set up at the centre of a random neutral killzone edge (ready, Conceal).</p>`;
     const nec = G.ops.flat().filter(o => o.nem && o.nem.alg === 'NECRON' && !o.inc);
     nec.forEach(o => {
-      h += `<div class="row"><span class="sm">${esc(o.name)}: Living Metal</span><button data-a="n:heal" data-id="${o.id}">Regain D3+1 wounds</button></div>`;
+      h += `${o.lm && o.lm[0] === G.tp ? `<p class="sm">${esc(o.name)}: Living Metal, ${o.lm[1]} wounds regained</p>` : d3Html(esc(o.name) + ': Living Metal, regain D3+1 wounds', 'heal|' + o.id)}`;
     });
   }
   return h;
@@ -336,6 +342,7 @@ function nEndHtml() {
     if (id === 'amb1')
       h += `<div class="row">${nStep3(0, 'objN', 0, 'Objective markers on the map', V.objN)}</div><p class="sm">You: ${nTotal(0)}VP (removed markers) · NPOs: ${nTotal(1)}VP (remaining markers and per third of incapacitated operatives)</p>`;
     const R = nResult();
+    if (V.res != null) h += `<button class="mini" data-a="n:res" data-v="-1">Change the answer</button>`;
     h =
       `<h2 style="font-size:46px;color:${/Sieg|[Vv]ictory/.test(R.lab) ? 'var(--ok)' : /Niederlage|[Dd]efeat/.test(R.lab) ? 'var(--red)' : 'var(--ink)'}">${esc(R.lab)}</h2><p class="sm">${esc(R.why)}</p>` +
       h;

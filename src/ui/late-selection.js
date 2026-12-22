@@ -85,13 +85,13 @@ document.addEventListener(
     if (!t) return;
     const a = t.dataset.a,
       G = g();
-    if (a === 'setupwin' && G) delete G.dzo;
     if (a === 'ss-dz' && G) {
       e.stopPropagation();
       push();
       const w = G.setupWin;
-      G.dzo = t.dataset.v === 'o' ? w : 1 - w;
-      log(SSL.dzLog(pname(w), t.dataset.v === 'o' ? SSL.dzO : SSL.dzG));
+      const z = t.dataset.v === 'o' ? w : 1 - w;
+      G.dzo = G.dzo === z ? null : z;
+      if (G.dzo != null) log(SSL.dzLog(pname(w), t.dataset.v === 'o' ? SSL.dzO : SSL.dzG));
       render();
     }
     if (a === 'ss-go') {

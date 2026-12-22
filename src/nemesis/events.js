@@ -124,9 +124,11 @@ document.addEventListener('change', e => {
       C.nnorm[s] = Math.max(5, Math.min(14, +v || 10));
       break;
     case 'carry':
+      push();
       if (G) G.mv.carry = t.checked;
       break;
     case 'bm1':
+      push();
       if (G) G.mv.bm1 = t.checked;
       break;
     default:
@@ -141,6 +143,11 @@ function onNemClick(a, t) {
     op = () => G.ops[s].find(x => x.id == t.dataset.id);
   switch (a) {
     case 'npadd':
+      if (t.dataset.d) {
+        const j = C.nnpo.map(n => n.k).lastIndexOf(t.dataset.k);
+        if (j >= 0) C.nnpo.splice(j, 1);
+        return true;
+      }
       C.nnpo.push({ id: uid(), k: t.dataset.k, b: false, name: '' });
       return true;
     case 'npdel':
@@ -148,7 +155,7 @@ function onNemClick(a, t) {
       return true;
     case 'amb1pts':
       C.amb1 = d6() + 10;
-      toast('W6+10 = ' + C.amb1 + ' points for the sentries');
+      toast('D6+10 = ' + C.amb1 + ' points for the sentries');
       return true;
     case 'camp0':
       C.ncamp[ML(C.mode) === 'njo' ? 'jo' : 'no'] = [];
@@ -206,6 +213,7 @@ function onNemClick(a, t) {
       if (o && o.fix === 'ambull') {
         const hl = Math.min(o.mw - o.w, apl + 1);
         o.w += hl;
+        G.act.bk.heal = hl;
         log('Rad-Maggot Symbiosis: ' + o.name + ' gains ' + hl + ' wounds regained');
         if (apl === 3) {
           G.act.fx = 'Enraged: can perform two Fight actions.';
@@ -216,20 +224,26 @@ function onNemClick(a, t) {
       return true;
     }
     case 'bidn':
+      push();
       G.cur.bid = Math.max(1, G.cur.bid + +t.dataset.d);
       return true;
     case 'bid': {
       const o = G.ops[2].find(x => x.fix === 'archivist' && !x.inc && !x.res);
       if (!o) return true;
-      const apl = G.cur.v;
+      const apl = G.cur.v,
+        bid = G.cur ? Math.min(G.cur.bid, G.mv.neg[s] || 0) : 0;
       if (s >= 0) {
         push();
         G.mv.neg[s] = Math.max(0, G.mv.neg[s] - G.cur.bid);
         log(pname(s) + ' bids ' + G.cur.bid + ' negotiation points and controls the Archivist');
       }
       startAct(2, o.id, false);
+      if (!G.act) return true;
       G.act.apl = apl;
-      if (s >= 0) G.act.ctrl = s;
+      if (s >= 0) {
+        G.act.ctrl = s;
+        G.act.bk.bid = [s, bid];
+      }
       return true;
     }
     case 'rein': {
@@ -249,18 +263,10 @@ function onNemClick(a, t) {
       push();
       G.pool = Math.max(0, G.pool + +t.dataset.d);
       return true;
-    case 'gam': {
-      const M = NMIS[G.nm],
-        gm = M.gam[0];
+    case 'gam':
       push();
-      let n;
-      if (gm === 'amb3' && !G.mv.extr) n = 1;
-      else n = Math.ceil(d6() / 2) + (gm === 'd3p2' ? 2 : 0);
-      G.pool += n;
-      G.mv.gamTP = G.tp;
-      log('NPO gambit: +' + n + ' points into the reinforcement pool (now ' + fpt(G.pool) + ')');
+      nGam(0);
       return true;
-    }
     case 'betr': {
       push();
       const md = (G.mv.bm1 ? 1 : 0) + (G.tp === 3 || G.tp === 4 ? 1 : 0) + (G.mv.carry ? 2 : 0),
@@ -295,6 +301,11 @@ function onNemClick(a, t) {
     case 'dep': {
       push();
       const o = op();
+      if (!o.res) {
+        o.res = 1;
+        log(o.name + ' is back in reserve');
+        return true;
+      }
       o.res = 0;
       o.st = 'R';
       o.order = 'C';
@@ -302,6 +313,7 @@ function onNemClick(a, t) {
       return true;
     }
     case 'mv': {
+      push();
       const o = G.ops[G.act.s].find(x => x.id == G.act.id);
       o.mv = Math.max(0, (o.mv || 0) + +t.dataset.d);
       return true;
@@ -415,6 +427,11 @@ function onNemClick(a, t) {
       return true;
     case 'ord3':
       push();
+      if (G.mv.order && G.mv.order.join('') === t.dataset.v) {
+        G.mv.order = null;
+        G.init = null;
+        return true;
+      }
       G.mv.order = t.dataset.v.split('').map(Number);
       G.init = G.mv.order[0];
       log('Order: ' + G.mv.order.map(x => pname(x)).join(' → '));
@@ -430,18 +447,8 @@ function onNemClick(a, t) {
     }
     case 'res':
       push();
-      G.mv.res = +t.dataset.v;
+      G.mv.res = +t.dataset.v < 0 ? null : +t.dataset.v;
       return true;
-    case 'heal': {
-      push();
-      const o = G.ops.flat().find(x => x.id == t.dataset.id);
-      if (o) {
-        const h = Math.min(o.mw - o.w, Math.ceil(d6() / 2) + 1);
-        o.w += h;
-        log('Living Metal: ' + o.name + ' +' + h + ' wounds');
-      }
-      return true;
-    }
     case 'camp': {
       const R = nResult();
       C.ncamp.jo.push({ m: G.nm, r: R ? R.lab : '' });
@@ -450,7 +457,7 @@ function onNemClick(a, t) {
       if (q[1]) C.nrole = q[1];
       C.kz = NMIS[q[0]].kz || 'volkus';
       S.g = null;
-      S.hist = [];
+      histClear();
       S.view = 'setup';
       toTop();
       return true;
@@ -462,13 +469,33 @@ function onNemClick(a, t) {
       C.nst = [0, 0];
       C.nv = 'strat';
       S.g = null;
-      S.hist = [];
+      histClear();
       S.view = 'setup';
       toTop();
       return true;
     }
   }
   return false;
+}
+/* NPO gambit: r = result of the D3 (not needed for the fixed +1 point) */
+function nGam(r) {
+  const G = g(),
+    gm = NMIS[G.nm].gam[0],
+    n = gm === 'amb3' && !G.mv.extr ? 1 : r + (gm === 'd3p2' ? 2 : 0);
+  if (G.mv.gamTP === G.tp) return;
+  G.pool += n;
+  G.mv.gamTP = G.tp;
+  log('NPO gambit: +' + n + ' points into the reinforcement pool (now ' + fpt(G.pool) + ')');
+  gbUsed(1);
+}
+function nHeal(id, r) {
+  const G = g(),
+    o = G.ops.flat().find(x => x.id == id);
+  if (!o) return;
+  const h = Math.min(o.mw - o.w, r + 1);
+  o.w += h;
+  o.lm = [G.tp, h];
+  log('Living Metal: ' + o.name + ' +' + h + ' wounds');
 }
 function nDots() {
   const G = g(),

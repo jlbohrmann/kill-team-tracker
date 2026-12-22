@@ -94,7 +94,7 @@ function effHit(side) {
     c = d.cond;
   let h = +w.hit || 4;
   const L = [];
-  if ((side ? c.injD : c.injA) && abNoInj(side)) L.push(['Schola Progenium Disciplinarian', 'Injury ignored']);
+  if ((side ? c.injD : c.injA) && noInj(side)) L.push([noInj(side), 'Injury ignored']);
   else if (side ? c.injD : c.injA) {
     h++;
     L.push(['Injured', 'Hit ' + +w.hit + '+ → ' + Math.min(6, h) + '+']);
@@ -357,8 +357,9 @@ function activeRules(p) {
   return a.length ? `<ul class="sm rl">${a.map(k => `<li><b>${esc(rname(k, w.r[k]))}:</b> ${esc(WRK[k][4])}</li>`).join('')}</ul>` : '';
 }
 function dieHtml(x, k, grp, i) {
-  const lab = x.auto ? 'A' : x.v;
-  return `<button class="die ${k}${x.auto ? ' auto' : ''}${x.rr ? ' rr' : ''}${x.fresh ? ' roll' : ''}" data-a="d-die" data-g="${grp}" data-i="${i}" aria-label="Dice ${lab}" ${x.auto ? 'disabled' : ''}>${lab}</button>`;
+  const lab = x.auto ? 'A' : x.v,
+    can = !x.auto && (D().tap === 'set' ? !(D().res.f && grp !== 'd') : rrOpen(grp, x) && rrRules(grp).length > 0);
+  return `<button class="die ${k}${can ? '' : ' norr'}${x.auto ? ' auto' : ''}${x.rr ? ' rr' : ''}${x.fresh ? ' roll' : ''}" data-a="d-die" data-g="${grp}" data-i="${i}" aria-label="Dice ${lab}" title="${can ? (D().tap === 'set' ? 'Change value' : 'Re-roll: choose a rule') : x.rr ? 'Already re-rolled' : 'No re-roll available'}" ${can ? '' : 'disabled'}>${lab}</button>`;
 }
 function effList(L) {
   return L.length
@@ -367,16 +368,17 @@ function effList(L) {
 }
 function renderDice() {
   const el = $('p-dice');
+  syncDice();
   const d = D(),
     c = d.cond,
     G = g();
   const shoot = d.mode === 'shoot';
   let h = `<div class="row" style="justify-content:space-between"><div class="seg"><button data-a="d-mode" data-v="shoot" class="${shoot ? 'on' : ''}">Shooting</button><button data-a="d-mode" data-v="fight" class="${!shoot ? 'on' : ''}">Melee</button></div><span class="hint">${G ? 'Operatives from the current game can be selected' : 'Roll freely, even without a game in progress'}</span></div>`;
   h += `<div class="pbox" style="--c:${col(d.as)};margin-top:10px"><h3>Attacker</h3><div class="fg">${sideOpt('as', d.as)}${G ? opsOpt('a', d.aop) : ''}</div>${wpPick(0)}${weapHtml('aw', 0)}${activeRules('aw')}${xRules(d.aw)}${!shoot ? optHtml(0) : frOptHtml(0)}
-  <div class="row" style="margin-top:6px"><label class="ckl"><input type="checkbox" data-df="cond.injA" ${c.injA ? 'checked' : ''}> Injured (Hit worsened by 1)</label>${!shoot ? `<label class="ckl">Assisting <input type="number" min="0" max="3" data-df="cond.assA" value="${c.assA}" style="width:64px"></label><label class="ckl">Wounds <input type="number" min="1" max="40" data-df="aW" value="${d.aW}" style="width:70px"></label>` : ''}</div></div>`;
+  <div class="row" style="margin-top:6px">${injHtml(0)}${!shoot ? `<label class="ckl">Assisting <input type="number" min="0" max="3" data-df="cond.assA" value="${c.assA}" style="width:64px"></label><label class="ckl">Wounds <input type="number" min="1" max="40" data-df="aW" value="${d.aW}" ${dOp(0) ? 'disabled' : ''} style="width:70px"></label>` : ''}</div></div>`;
   h += `<div class="pbox" style="--c:${col(d.ds)}"><h3>${shoot ? 'Target' : 'Defender'}</h3><div class="fg">${sideOpt('ds', d.ds)}${G ? opsOpt('d', d.dop) : ''}</div>
-  <div class="fg" style="margin-top:8px">${shoot ? `<label class="f">Save<select data-df="sv" data-num="1">${[2, 3, 4, 5, 6].map(v => `<option value="${v}" ${d.sv == v ? 'selected' : ''}>${v}+</option>`).join('')}</select></label>` : ''}<label class="f">Wounds<input type="number" min="1" max="40" data-df="dW" value="${d.dW}"></label>${shoot ? `<label class="f">Order<select data-df="cond.tord"><option value="E" ${c.tord === 'E' ? 'selected' : ''}>Engage</option><option value="C" ${c.tord === 'C' ? 'selected' : ''}>Conceal</option></select></label>` : ''}</div>
-  ${optHtml(1)}${!shoot ? wpPick(1) + weapHtml('dw', 1) + activeRules('dw') + xRules(d.dw) + `<div class="row" style="margin-top:6px"><label class="ckl"><input type="checkbox" data-df="cond.injD" ${c.injD ? 'checked' : ''}> Injured</label><label class="ckl">Assisting <input type="number" min="0" max="3" data-df="cond.assD" value="${c.assD}" style="width:64px"></label></div>` : ''}</div>`;
+  <div class="fg" style="margin-top:8px">${shoot ? `<label class="f">Save<select data-df="sv" data-num="1">${[2, 3, 4, 5, 6].map(v => `<option value="${v}" ${d.sv == v ? 'selected' : ''}>${v}+</option>`).join('')}</select></label>` : ''}<label class="f">Wounds<input type="number" min="1" max="40" data-df="dW" value="${d.dW}" ${dOp(1) ? 'disabled' : ''}></label>${shoot ? `<label class="f">Order<select data-df="cond.tord" ${dOp(1) ? 'disabled title="Order of the selected operative"' : ''}><option value="E" ${c.tord === 'E' ? 'selected' : ''}>Engage</option><option value="C" ${c.tord === 'C' ? 'selected' : ''}>Conceal</option></select></label>` : ''}</div>
+  ${optHtml(1)}${!shoot ? wpPick(1) + weapHtml('dw', 1) + activeRules('dw') + xRules(d.dw) + `<div class="row" style="margin-top:6px">${injHtml(1)}<label class="ckl">Assisting <input type="number" min="0" max="3" data-df="cond.assD" value="${c.assD}" style="width:64px"></label></div>` : ''}</div>`;
   if (shoot)
     h += `<div class="pbox" style="--c:var(--mut)"><h3>Conditions</h3><div class="fg"><label class="f">Target's cover<select data-df="cond.cover"><option value="none" ${c.cover === 'none' ? 'selected' : ''}>None</option><option value="light" ${c.cover === 'light' ? 'selected' : ''}>Light terrain</option><option value="heavy" ${c.cover === 'heavy' ? 'selected' : ''}>Heavy terrain</option></select></label>
   <label class="f">Shooter on Vantage<select data-df="cond.van" data-num="1"><option value="0" ${!c.van ? 'selected' : ''}>No</option><option value="1" ${c.van == 1 ? 'selected' : ''}>≥2" higher than target</option><option value="2" ${c.van == 2 ? 'selected' : ''}>≥4" higher than target</option></select></label></div>
@@ -413,21 +415,27 @@ function renderDice() {
   h += `<div class="row" style="margin:10px 0"><button class="pri big" data-a="d-roll">🎲 Roll</button>${d.res ? '<button data-a="d-clear">Reset</button>' : ''}</div>`;
   if (d.res) h += shoot ? shotRes() : fightRes();
   h += abPendHtml();
+  h += `<div class="row" style="margin-top:12px"><span class="sm mut">Quick roll:</span>${['D3', '2D3', 'D6', '2D6', 'D3+3'].map(x => rollBtn(x)).join('')}${d.q ? `<b class="sm">${esc(d.q)}</b>` : ''}</div>`;
   el.innerHTML = h;
   d.res && ['a', 'd', 'b'].forEach(k => (d.res[k] || []).forEach(x => delete x.fresh));
 }
 function tapBar() {
   const d = D();
-  return `<div class="row sm" style="margin:6px 0"><span class="mut">Tap dice:</span><div class="seg"><button data-a="d-tap" data-v="rr" class="${d.tap === 'rr' ? 'on' : ''}">re-roll</button><button data-a="d-tap" data-v="set" class="${d.tap === 'set' ? 'on' : ''}">change value</button></div><span class="hint">"Change value" for real dice.</span></div>`;
+  return `<div class="row sm" style="margin:6px 0"><span class="mut">Tap dice:</span><div class="seg"><button data-a="d-tap" data-v="rr" class="${d.tap === 'rr' ? 'on' : ''}">re-roll</button><button data-a="d-tap" data-v="set" class="${d.tap === 'set' ? 'on' : ''}">change value</button></div><span class="hint">Re-rolls need a rule that allows them: tap a dice and choose it. "Change value" is for real dice.</span></div>`;
 }
 function rrBtn(p, grp) {
   const d = D(),
     w = d[p],
     r = d.res;
-  const has = rl(w, 'rel') || rl(w, 'cea') || rl(w, 'bal');
-  if (!has || r['rr_' + grp]) return '';
-  const lab = rl(w, 'rel') ? 'Relentless' : rl(w, 'cea') ? 'Ceaseless' : 'Balanced';
+  const k = autoRR(w, grp, r);
+  if (!k || !r[grp].some(x => rrOpen(grp, x) && cls(x.v, effHit(rrSide(grp)).h, rl(w, 'leth')) === 'f')) return '';
+  const lab = WRK[k][1];
   return `<button data-a="d-auto" data-g="${grp}" data-w="${p}" style="min-height:36px;padding:2px 10px;font-size:14px">${lab}: re-roll fails</button>`;
+}
+/* strongest re-roll weapon rule that is still unused in this roll */
+function autoRR(w, grp, r) {
+  if (rrBlocked(grp)) return '';
+  return ['rel', 'cea', 'bal'].find(k => rl(w, k) && (k === 'rel' || !(r.ru || {})[grp + ':' + k])) || '';
 }
 function shotRes() {
   const d = D(),
@@ -533,7 +541,10 @@ function diceRoll() {
     const A = Math.min(atkOf(p), accOf(side).A);
     return [...Array(A)].map(() => ({ auto: 1, v: 0 })).concat([...Array(Math.max(0, atkOf(p) - A))].map(() => ({ v: d6(), fresh: 1 })));
   };
+  const act = frActOf();
+  if (act && d.mode === 'shoot' && d.aw.r.heavy) act.hv = d.aw.hx || 'none';
   d.res = {
+    ru: {},
     a: mk('aw', 0),
     d: [...Array(3)].map(() => ({ v: d6(), fresh: 1 })),
     b: d.mode === 'fight' ? mk('dw', 1) : [],
@@ -560,9 +571,11 @@ function onDiceClick(a, t) {
       break;
     }
     case 'd-roll':
+      push();
       diceRoll();
       break;
     case 'd-clear':
+      push();
       d.res = null;
       break;
     case 'd-tap':
@@ -571,7 +584,8 @@ function onDiceClick(a, t) {
     case 'd-srule': {
       const w = d[t.dataset.w];
       if (w) {
-        w.r[t.dataset.k] = +t.dataset.v || 1;
+        if (w.r[t.dataset.k]) delete w.r[t.dataset.k];
+        else w.r[t.dataset.k] = +t.dataset.v || 1;
         d.res = null;
       }
       break;
@@ -593,25 +607,30 @@ function onDiceClick(a, t) {
       const x = R[t.dataset.g][+t.dataset.i];
       if (!x || x.auto) return;
       if (R.f && t.dataset.g !== 'd') return;
-      if (d.tap === 'set') {
-        x.v = (x.v % 6) + 1;
-      } else {
-        if (x.rr) return;
-        x.v = d6();
-        x.rr = 1;
-        x.fresh = 1;
+      if (d.tap !== 'set') {
+        showInfo('rr|' + t.dataset.g + '|' + t.dataset.i);
+        return false;
       }
+      push();
+      x.v = (x.v % 6) + 1;
       break;
     }
+    case 'd-rr':
+      hideInfo();
+      rrDo(t.dataset.g, +t.dataset.i, t.dataset.k);
+      break;
     case 'd-auto': {
       const w = d[t.dataset.w],
         arr = R[t.dataset.g],
         side = t.dataset.g === 'b' ? 1 : 0;
       const h = effHit(side).h;
       const fail = arr.map((x, i) => ({ x, i })).filter(({ x }) => !x.auto && !x.rr && cls(x.v, h, rl(w, 'leth')) === 'f');
+      const k = autoRR(w, t.dataset.g, R);
+      if (!k || !fail.length || R.f) return false;
+      push();
       let pick = [];
-      if (rl(w, 'rel')) pick = fail;
-      else if (rl(w, 'cea')) {
+      if (k === 'rel') pick = fail;
+      else if (k === 'cea') {
         const cnt = {};
         fail.forEach(({ x }) => (cnt[x.v] = (cnt[x.v] || 0) + 1));
         const best = Object.keys(cnt).sort((p, q) => cnt[q] - cnt[p] || p - q)[0];
@@ -622,7 +641,8 @@ function onDiceClick(a, t) {
         x.rr = 1;
         x.fresh = 1;
       });
-      R['rr_' + t.dataset.g] = 1;
+      R.ru = R.ru || {};
+      R.ru[t.dataset.g + ':' + k] = 1;
       break;
     }
     case 'd-save': {
@@ -639,6 +659,7 @@ function onDiceClick(a, t) {
       break;
     }
     case 'd-hot':
+      push();
       R.hot = d6();
       break;
     case 'd-apply': {
@@ -683,6 +704,7 @@ function onDiceClick(a, t) {
       break;
     }
     case 'd-fstart': {
+      push();
       const A = evalAtk(0, R.a),
         B = evalAtk(1, R.b);
       const tok = X => [...Array(X.C)].map(() => ({ k: 'c' })).concat([...Array(X.N)].map(() => ({ k: 'n' })));
@@ -695,10 +717,11 @@ function onDiceClick(a, t) {
       break;
     }
     case 'd-fpick':
-      R.f.pick = +t.dataset.i;
+      R.f.pick = R.f.pick === +t.dataset.i ? null : +t.dataset.i;
       break;
     case 'd-strike': {
       if (R.f && R.f.bs === R.f.turn) return false;
+      push();
       const F = R.f,
         s = F.turn,
         o = 1 - s,
@@ -751,6 +774,7 @@ function onDiceClick(a, t) {
       break;
     }
     case 'd-bs': {
+      push();
       const F = R.f;
       F.bs = 1;
       F.bsUsed = 1;
@@ -760,6 +784,7 @@ function onDiceClick(a, t) {
       break;
     }
     case 'd-block': {
+      push();
       const F = R.f,
         s = F.turn,
         o = 1 - s;
@@ -772,6 +797,7 @@ function onDiceClick(a, t) {
       break;
     }
     case 'd-fend':
+      push();
       R.f.done = true;
       break;
     case 'd-fapply': {
@@ -856,11 +882,11 @@ function onDiceField(t) {
     const op = G_op(path[0]);
     if (op) {
       if (path === 'aop') {
-        d.cond.injA = op.w < op.mw / 2;
+        d.cond.injA = isInj(op);
         d.aW = op.w;
       } else {
         d.dW = op.w;
-        d.cond.injD = op.w < op.mw / 2;
+        d.cond.injD = isInj(op);
         d.cond.tord = op.order;
       }
     }
@@ -886,7 +912,7 @@ function diceFromAct(k) {
   d.aop = a.id;
   d.ds = 1 - a.s;
   d.dop = '';
-  d.cond.injA = o.w < o.mw / 2;
+  d.cond.injA = isInj(o);
   d.aW = o.w;
   d.res = null;
   autoOpt(0);

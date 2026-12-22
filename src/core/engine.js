@@ -1,17 +1,19 @@
 /* core/engine: Game sequence: steps, activations, scoring helpers */
 /* ================= GAME ENGINE ================= */
 const g = () => S.g;
+/* call push() before every change of the game; core/history keeps the steps */
 function push() {
-  S.hist.push(JSON.stringify(S.g));
-  if (S.hist.length > 80) S.hist.shift();
+  if (!S.g) return;
+  histAdd();
+  S.redo = [];
 }
 function log(t) {
   g().log.unshift(`TP${g().tp}: ${t}`);
-  if (g().log.length > 60) g().log.pop();
+  if (g().log.length > 400) g().log.pop();
 }
 const alive = s => g().ops[s].filter(o => !o.inc);
 const ready = s => g().ops[s].filter(o => !o.inc && o.st === 'R');
-const caOK = s => g().ops[s].filter(o => !o.inc && o.st === 'X' && (o.order === 'E' || astartes(s)) && !o.ca);
+const caOK = s => g().ops[s].filter(o => !o.inc && o.st === 'X' && (o.order === 'E' || astartes(s) || gorethirst(s)) && !o.ca);
 const kills = s => g().ops[1 - s].filter(o => o.inc).length;
 function grade(s) {
   const n = Math.max(5, Math.min(14, g().start[1 - s]));
@@ -87,10 +89,7 @@ function startGame() {
       q = C.p[s].equip;
     Object.keys(q).forEach(k => {
       if (q[k]) {
-        const e = EQUIP.find(x => x[0] == k);
-        let n = e && e[2] ? e[2] : /Grenades/.test(k) ? 2 : 0;
-        if ((k == 'smoke' && q.stun) || (k == 'stun' && q.smoke) || (k == 'frag' && q.krak) || (k == 'krak' && q.frag)) n = 1;
-        o[k] = n;
+        o[k] = eqUses(k, q);
       }
     });
     return o;
@@ -128,7 +127,7 @@ function startGame() {
     over: false,
     result: null,
   };
-  S.hist = [];
+  histClear();
   S.view = 'game';
   log('Game started: ' + tname(0) + ' vs ' + tname(1));
 }
@@ -165,6 +164,7 @@ function enter(st) {
     G.init = null;
     G.rollWin = null;
     G.rollTie = false;
+    G.ro = null;
     if (G.tp === 1 && PK().scout && !pve() && G.scoutWin != null) {
       G.rollWin = G.scoutWin;
       G.init = G.scoutWin;
@@ -186,12 +186,15 @@ function enter(st) {
       }),
     );
     G.used = [{}, {}];
+    G.paid = [{}, {}];
     G.pch = [{}, {}];
+    G.dwU = null;
     if (G.eq)
       G.eq.forEach(e => {
         if ('ammo' in e) e.ammo = 1;
       });
   }
+  if (st === 'gambit') G.gb = null;
   if (st === 'fire') {
     G.turn = G.init;
     G.act = null;
@@ -221,6 +224,7 @@ function canAdvance0() {
     if (G.act) return 'First finish the current activation.';
     if (ready(0).length || ready(1).length) return 'There are still ready operatives.';
   }
+  if (G.step === 'gambit' && gbWhy()) return gbWhy();
   if (G.step === 'gambit' && G.tp === 1 && PK().prim && (!G.prim[0] || !G.prim[1])) return 'Both players must select their Primary Op.';
   return '';
 }
@@ -248,7 +252,13 @@ function startAct(s, id, ca) {
   push();
   const G = g();
   const o = G.ops[s].find(x => x.id == id);
-  G.act = { s, id, acts: [], ca: !!ca };
+  G.act = { s, id, acts: [], ca: !!ca, bk: { order: o.order, mania: o.mania, optics: o.optics, incv: o.incv } };
+  if (o.nem && o.nem.tower) o.order = 'E';
+  if (ca && o.order === 'C' && gorethirst(s) && !astartes(s)) {
+    o.order = 'E';
+    G.act.gth = 1;
+    G.gth = null;
+  }
   if (!ca) {
     delete o.mania;
     delete o.optics;
@@ -256,6 +266,7 @@ function startAct(s, id, ca) {
   }
   if (!ca && frOn() && o.tok && o.tok.poison) {
     o._pois = 1;
+    G.act.bk.hurt = 1;
     o.w = abMir(o, o.w - 1);
     abAfter(null, o, 1 - s, s, { n: '' }, 1, 0);
     log(o.name + ' suffers 1 damage from Poison');

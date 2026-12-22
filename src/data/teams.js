@@ -761,5 +761,5 @@ function parseWR(str) {
 }
 function wpObj(w) {
   const p = parseWR(w[6]);
-  return { n: w[0], atk: w[2], hit: w[3], nd: w[4], cd: w[5], r: p.r, x: p.x };
+  return { n: w[0], atk: w[2], hit: w[3], nd: w[4], cd: w[5], r: p.r, x: p.x, hx: heavyOf(w[6]) };
 }

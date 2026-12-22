@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v19 (2026-12-22)
+- Artifact version: `1797959047-f412`
+- Artifact SHA-256: `00e1dab394bc9cf4…`
+- Game flow and dice: guided gambit order, excluded actions greyed out, larger datacards with health bar and order symbol, reactions shown separately, status line on scrolling, re-rolls only through a rule, automatic injured and critical save, roll-off and D3 buttons, everything can be taken back, 15 redo steps
+
 ## v18 (2026-12-22)
 - Artifact version: `1797957782-0909`
 - Artifact SHA-256: `66822d634b5640a0…`

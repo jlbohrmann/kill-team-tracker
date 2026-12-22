@@ -30,6 +30,7 @@ function renderTop() {
           ? 'Preparation'
           : 'TP ' + G.tp + ' · ' + PHN[G.step];
   $('b-undo').disabled = !S.hist.length || S.view !== 'game';
+  $('b-redo').disabled = !(S.redo || []).length || S.view !== 'game';
   $('b-setup').textContent = S.view === 'game' ? 'Setup' : 'Go to game';
   $('b-setup').disabled = S.view === 'setup' && !G;
 }

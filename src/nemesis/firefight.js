@@ -23,16 +23,16 @@ function nfireHtml() {
     h +=
       `<p><b style="color:${col(1)}">Sentries</b> are up: activate a ready sentry NPO. They don't counteract.</p>` +
       nThreatBox() +
-      `<div class="olist">${ready(1)
+      `<div class="fcg">${ready(1)
         .map(o => nOpBtn(1, o, 'act'))
         .join('')}</div>`;
   } else if (ty === 'pick') {
     const L = G.ops[t].filter(o => !gone(o) && (o.nem ? (o.na || 0) < 2 : o.st === 'R'));
     const oth = G.ops[t].some(o => !gone(o) && !o.nem && o.st === 'R');
-    h += `<p><b style="color:${col(t)}">${esc(pname(t))}</b> is up: activate an operative.</p><div class="olist">${L.map(o => {
+    h += `<p><b style="color:${col(t)}">${esc(pname(t))}</b> ${pname(t) === 'NPOs' ? 'are' : 'is'} up: activate an operative.</p><div class="fcg">${L.map(o => {
       const lock = o.nem && (o.na || 0) >= 1 && oth;
       return lock
-        ? `<button style="--c:${col(t)}" disabled><span>${esc(o.name)}</span><span class="sm mut">2nd activation only once all others are expended</span></button>`
+        ? ffCard(t, o, '<button disabled>Activate</button>', '2nd activation only once all others are expended')
         : nOpBtn(t, o, 'act');
     }).join('')}</div>`;
     if (L.some(o => o.nem))
@@ -40,7 +40,7 @@ function nfireHtml() {
     if (L.some(o => o.res)) h += `<p class="hint">Operatives in reserve activate as normal; ${esc(nResTxt())}</p>`;
   } else if (ty === 'ca') {
     const ok = caOK(t);
-    h += `<p><b style="color:${col(t)}">${esc(pname(t))}</b> has no ready operatives left, but the other side does. <b>Counteract:</b> an expended operative with an Engage order performs a 1AP action for free (not Guard, max. 2" of movement, once per TP).${njo() ? " NPOs don't counteract." : ''}</p><div class="olist">${ok.map(o => `<button style="--c:${col(t)}" data-a="ca" data-s="${t}" data-id="${o.id}"><span>${esc(o.name)}</span><span class="sm mut">Counteract</span></button>`).join('')}</div><div class="row" style="margin-top:8px"><button data-a="passca">Pass</button></div>`;
+    h += `<p><b style="color:${col(t)}">${esc(pname(t))}</b> has no ready operatives left, but the other side does. <b>Counteract:</b> an expended operative with an Engage order performs a 1AP action for free (not Guard, max. 2" of movement, once per TP).${njo() ? " NPOs don't counteract." : ''}</p><div class="fcg">${ok.map(o => ffCard(t, o, actBtn(t, o, 'ca', 'Counteract'))).join('')}</div><div class="row" style="margin-top:8px"><button data-a="passca">Pass</button></div>`;
   }
   h += `<details class="sm" style="margin-top:8px"><summary>Special case</summary><p class="hint">If the sequence gets stuck, you can end the Firefight phase. All remaining operatives then count as expended.</p><button class="warn" data-a="n:fend">End Firefight phase</button></details>`;
   return h + nMisBox() + hpQuick();
@@ -74,10 +74,10 @@ function nActBox() {
   const N = o.nem,
     npo = !!o.beh && a.ctrl == null && !(N && N.player),
     ap = actAP();
-  const apl = a.ca ? 1 : a.apl != null ? a.apl : N && N.player ? Math.max(0, 5 - (o.apu || 0)) : o.beh || o.dc ? o.apl : frApl(a, o);
+  const apl = a.ca ? caAP(a) : a.apl != null ? a.apl : N && N.player ? Math.max(0, 5 - (o.apu || 0)) : o.beh || o.dc ? o.apl : frApl(a, o);
   const inj = o.w < o.mw / 2;
   const t = tplOf(a.s, o);
-  let h = `<div class="box" style="border-color:${col(a.s)}"><div class="row" style="justify-content:space-between"><h3 style="color:${col(a.s)}">${esc(o.name)}${a.ca ? ' · Counteract' : ''}</h3><span class="chip">${o.w}/${o.mw} W${inj ? ' · injured' : ''}</span></div>`;
+  let h = `<div class="box" style="border-color:${col(a.s)}"><div class="row" style="justify-content:space-between"><h3 style="color:${col(a.s)}">${a.ca ? 'Counteraction' : 'Activation'}</h3>${cancelBtn(a)}</div>${ffCard(a.s, o, '')}`;
   if (a.ctrl != null)
     h += `<p class="sm"><b style="color:${col(a.ctrl)}">${esc(pname(a.ctrl))}</b> controls him during this activation as their own operative.</p>`;
   if (N)
@@ -96,10 +96,7 @@ function nActBox() {
     h += `<p class="hint"><span class="wtag">Ambush Advantage</span> Set up this TP: Accurate 1 when shooting and fighting.</p>`;
   if (o.arc && N && N.player)
     h += `<p class="hint">The Archivist must move along the Archivist's path towards the vault; you decide everything else.</p>`;
-  if (!a.ca) {
-    const noC = N && N.tower;
-    h += `<p class="sm" style="margin:8px 0 4px">1. Select order</p><div class="seg"><button data-a="order" data-v="E" class="${o.order === 'E' ? 'on' : ''}">Engage</button><button data-a="order" data-v="C" class="${o.order === 'C' ? 'on' : ''}" ${noC ? 'disabled' : ''}>Conceal</button></div>${noC ? '<p class="hint">Towering Size: no Conceal order.</p>' : ''}`;
-  }
+  if (!a.ca) h += orderHtml(a, o, N && N.tower);
   if (npo && !a.ca) {
     const B = behOf(o.beh);
     h +=
@@ -109,28 +106,21 @@ function nActBox() {
   if (t && ((t.ab && t.ab.length) || t.wp))
     h += `<details class="sm"><summary>Weapons and rules</summary>${wpTable(t)}${t.ab && t.ab.length ? `<ul class="rl">${t.ab.map(x => `<li><b>${esc(x[0])}:</b> ${esc(x[1])}</li>`).join('')}</ul>` : ''}</details>`;
   h += `<p class="sm" style="margin:10px 0 0">${a.ca ? 'Free action (1AP)' : '2. Actions (' + (N && N.player ? '' + apl + 'AP left this TP' : 'APL ' + apl) + ')'}</p><div class="apbar">${Array.from({ length: Math.max(1, apl) }, (_, i) => `<span class="${i < ap ? 'u' : ''}"></span>`).join('')}</div>`;
-  h += `<div class="acts">${actList()
-    .map(([k, n, c0]) => {
-      const pl = !o.dc && !o.beh && !N,
-        c = pl ? frCost(a, o, k, c0) : c0;
-      const done =
-        a.acts.some(x => x[0] === k) &&
-        !(/^(sht|fgt)$/.test(k) && a.acts.filter(x => x[0] === k).length < nTwice(o, k)) &&
-        !(pl && frTwice(a, k));
-      const blocked = (o.order === 'C' && (k === 'sht' || k === 'chg')) || (a.ca && (k === 'guard' || c > 1)) || (k === 'mis' && N);
-      const dis = done || blocked || ap + c > apl;
-      return `<button data-a="do" data-k="${k}" data-c="${c}" class="${done ? 'done' : ''}" ${dis ? 'disabled' : ''}>${esc(n)}<i>${c}AP</i></button>`;
-    })
-    .join('')}<button data-a="do" data-k="free" data-c="0">Free action<i>0AP</i></button></div>`;
+  const pl = !o.dc && !o.beh && !N;
+  h += actsHtml(
+    a,
+    o,
+    apl,
+    (k, c) => (pl ? frCost(a, o, k, c) : c),
+    k => !a.ca && (a.acts.filter(x => x[0] === k).length < nTwice(o, k) || (pl && frTwice(a, k))),
+    k => (k === 'mis' && N ? 'not for a Nemesis' : ''),
+  );
   const M = NMIS[G.nm];
   if (M.act && !N)
     h += `<p class="hint">Mission action: ${M.act.map(x => `<b>${esc(x[0])}</b> (${x[1]})${ib('nm|' + G.nm, x[0] + ' reveal')}`).join(', ')}</p>`;
   h += `<p class="hint">No action twice per activation${o.dc && nTwice(o, 'sht') + nTwice(o, 'fgt') > 2 ? ' (exception as per datacard)' : ''}. Reposition, Charge, Shoot and Pick Up aren't possible within enemy control range.</p>`;
   if (!o.dc && !o.beh && !N) h += frActHtml(a, o);
-  if (a.acts.length)
-    h += `<p class="sm">Performed: ${a.acts.map(x => esc(x[2])).join(' → ')} <button data-a="undoact" style="min-height:32px;padding:0 8px;font-size:13px">remove last</button></p>`;
-  const ps = [0, 1].filter(s => !(s === 1 && njo()));
-  h += `<div class="box" style="margin-bottom:0"><h3>Firefight Ploys</h3>${ps.map(s => ployBtns(s, 'F') + stratRules(s, 'f', 'F')).join('')}<p class="hint">Command Re-roll (1CP): re-roll one of your attack or defence dice.</p></div>`;
+  h += doneHtml(a) + d3Act(a) + ffPloys();
   return (
     h +
     `<div class="row" style="margin-top:10px"><button class="pri" data-a="endact">${a.ca ? 'End counteraction' : 'End activation'}</button></div></div>`
