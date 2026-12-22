@@ -60,8 +60,8 @@ function npoBox() {
     .join('')}</select></label></div>
  <p class="sm">${esc(MISSIONS[C.mission][2])}</p><h3>NPOs <span class="sm" style="color:${tot > cap ? 'var(--red)' : 'var(--mut)'}">${tot}/${cap} wounds</span></h3>
  <div class="ros">${C.npo.map((n, j) => `<div class="r p"><input data-f="nn" data-j="${j}" value="${esc(n.name)}" placeholder="${esc(NPOC[n.card][0])}" aria-label="Name"><span class="sm mut" style="align-self:center">${esc(NPOC[n.card][0])}</span><span class="sm" style="align-self:center">${NPOC[n.card][4]} W</span><button data-a="ndel" data-j="${j}" aria-label="Remove">✕</button></div>`).join('')}</div>
- <div class="acts">${Object.entries(NPOC)
-   .map(([k, c]) => `<span class="pm"><button data-a="nadd" data-k="${k}">+ ${esc(c[0])}<i>${c[4]}W</i></button>${minusBtn(C.npo.filter(n => n.card === k).length, `data-a="nadd" data-k="${k}"`, c[0])}</span>`)
+ <div class="acts opl">${Object.entries(NPOC)
+   .map(([k, c]) => `<span class="pm"><button data-a="nadd" data-k="${k}">+ ${esc(c[0])}<i>${c[4]}W</i></button>${minusBtn(C.npo.filter(n => n.card === k).length, `data-a="nadd" data-k="${k}"`, c[0])}${ib('dcn|' + k, 'Datacard of ' + c[0])}</span>`)
    .join('')}</div>
  <p class="hint">The total wounds of all NPOs cannot exceed the mission's cap. Brawlers rush into melee, Marksmen shoot from cover.</p></div>`;
 }

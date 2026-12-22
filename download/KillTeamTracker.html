@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Kill Team">
-<meta name="kt-app-version" content="v26 · 1797970374-b835 · 2026-12-22">
+<meta name="kt-app-version" content="v27 · 1797973292-5dad · 2026-12-22">
 <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAABr0lEQVR4nGMUEhFkoCVgIlXDORPdcya6NLSAVMBIZBBhutrozGUqWEBMaOC3CV8QIZtudOYyBGEait8RLPiNxuM6uBQ82rEqxhJExJhOvBacQUS86fgVo1uAx7PE2IEZHygWkG06HjtontEIWJCSEHXr0lE9HS13F4dbl44mxkXMntpz69JROHJzsSfWAqzhw8zMzMDAwMTEmJ4c+/HT51VrNx0+dnLjlp0MDAyPHj9dvW7LkyfPkdVjhhL2fIAGLM1NdLQ1psyY//Xrt0VLV/Px8vj7uJ89f6m6oZ2gXqLiID4m7Pv3H4uWrSZGMRpgYUD1EdaAEhIU+P79x+/fv/GbhdUconzw9NlzTk4OH09Xot2NAEwMsIIMwkdmw0FNY+fnL1/Cgnzxm4XVHCZkaQYcRePXr9+27dirq6OprqaC3w7MECYQRP/+/WNgYPj37//aDVsZGBhCAr0ZGBj+/f8PlyIIUEpTCosKrCag+ABPKJFnOroFlNiBy/c444AkO/AoxmIBcl2I1Sw0cfw1IPayCB5QeDSjNQmwmsNAh2bLQDe8cNlEfF4ZNG1TsgEAfkHhoELCWFkAAAAASUVORK5CYII=">
 <style>@font-face {
   font-family: 'Barlow';
@@ -182,7 +182,10 @@ table.vp .tot{font-family:var(--hd);font-size:22px;font-weight:700}
 .rules h3{font-size:22px;margin:14px 0 4px}
 .rules p,.rules li{max-width:68ch}
 .rules ul{padding-left:20px;margin:4px 0}
-.tdchip{border-color:var(--npo);color:var(--npo);min-height:36px;padding:2px 12px;border-radius:99px;font-size:14px}.tdchip.on{background:var(--npo);color:#1a1c19;font-weight:600}.tdrow{margin:8px 0}
+.tl{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0}.tl h4{font:600 13px/1.2 inherit;font-family:inherit;color:var(--mut);margin:12px 0 6px}.tlh{font-size:14px;color:var(--mut)}.tl>.f{margin-top:14px}
+.tl summary{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;min-height:32px;cursor:pointer;list-style:none}.tl summary::-webkit-details-marker{display:none}.tl summary .tlx{color:var(--p1);text-decoration:underline}
+.tlg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:6px}.tlr{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;text-align:left;width:100%}.tlx{font-size:14px;color:var(--mut);white-space:nowrap}.tlr.on{border-color:var(--ok);background:rgba(156,194,91,.14)}.tlr.on .tln{font-weight:600}
+.acts.opl{grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}.acts.opl .pm>button:first-child{flex-wrap:nowrap;align-items:center}
 .tdbadge{display:inline-block;background:rgba(156,194,91,.15);border:1px solid var(--npo);color:#cfe6a8;border-radius:8px;padding:4px 10px;font-size:14px;margin:4px 0}.tdbox{border:1px dashed var(--npo);border-radius:10px;padding:10px;margin:8px 0}.acts button.lead{border-color:var(--ink)}
 .tk{min-height:30px!important;padding:0 10px!important;font-size:13px!important;border-radius:99px}.tk.on{background:#5b2a24;border-color:#e0483e;color:#ffd7d2}
 table.wt{width:100%;border-collapse:collapse;margin:6px 0;font-size:13px}table.wt td{border-bottom:1px solid var(--line);padding:3px 4px}
@@ -294,7 +297,7 @@ button.fd-b.fd-hl{border-color:#e3b55b;box-shadow:inset 0 0 0 1px #e3b55b}
 .pl .ssx{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:4px}
 .ssdc{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
 
-.ro{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:4px 0 8px}.rod{display:grid;gap:2px;font-size:13px;color:var(--c);font-weight:600}.rod select{width:84px;color:var(--ink);border-color:var(--c)}
+.ro{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:4px 0 8px}
 .d3b{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;padding:8px 10px;border:1px solid #e3b55b;border-radius:8px}.d3b .mini{min-width:36px}
 .fcg{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));margin:8px 0}
 .fc{border:1px solid var(--line);border-left:5px solid var(--c);border-radius:10px;padding:10px 12px;background:#1d201b;display:grid;gap:8px;align-content:start}.fc.x{opacity:.72}.fc.dead{opacity:.4}.opgrid .fc{margin-bottom:8px}
@@ -335,6 +338,9 @@ button.fxc{min-height:36px}.fxr{display:flex;flex-wrap:wrap;gap:6px}
 .srcl dt{margin-top:8px;font-weight:600}.srcl dd{margin:0 0 0 22px}
 .eff{list-style:none;padding-left:0}.eff li{display:flex;gap:2px;margin:2px 0}
 .ckl input{flex:none}
+.box.prim{border-color:#e9d77a;background:rgba(233,215,122,.08)}.primb{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}.primb button{padding:9px 6px;font-weight:600;border-color:#e9d77a}
+.opl .pm{align-items:center}.opl .pm .ib{margin:0 6px}
+table.wt th{text-align:left;font-weight:600;color:var(--mut);padding:3px 4px}table.wt abbr{text-decoration:none}
 /* only in the standalone app: ⋯ menu, safe areas */
 #top{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
 body{padding-bottom:env(safe-area-inset-bottom)}
@@ -359,8 +365,8 @@ body{padding-bottom:env(safe-area-inset-bottom)}
     <input type="file" id="x-file" accept="application/json,.json" hidden>
     <button data-ex="open" id="x-ex">▶ Example game</button>
     <p id="x-msg">Saves the current game, setup, rosters, ploys and saved weapons as a file.</p>
-    <p class="vv">Version v26</p>
-    <p>Claude 1797970374-b835 · Build 2026-12-22</p>
+    <p class="vv">Version v27</p>
+    <p>Claude 1797973292-5dad · Build 2026-12-22</p>
     <p id="x-ver"></p>
   </div></details>
 </div></header>
@@ -3359,6 +3365,33 @@ const NPOC = {
   hb: ['Heavy, Brawler', 3, 6, '3+', 14, 'B'],
   hm: ['Heavy, Marksman', 3, 6, '3+', 14, 'M'],
 };
+/* their weapons and rules (Core Book, Joint Ops): {wp: as in TD, x: note} */
+const NPOW = {
+  tb: { wp: [['Blades', 'M', 4, 4, 3, 4, 'Ceaseless']] },
+  tm: {
+    wp: [
+      ['Firearm', 'R', 4, 4, 2, 3, ''],
+      ['Special weapon', 'R', 4, 4, 4, 5, 'Piercing 1'],
+      ['Knife', 'M', 3, 4, 2, 3, ''],
+    ],
+    x: 'Only 1 in 3 Troopers (Marksman) can have the Special weapon.',
+  },
+  ub: { wp: [['Blades', 'M', 4, 4, 4, 5, 'Ceaseless']] },
+  wm: {
+    wp: [
+      ['Firearm', 'R', 4, 4, 3, 4, ''],
+      ['Knife', 'M', 3, 4, 2, 3, ''],
+    ],
+  },
+  hb: { wp: [['Blades', 'M', 5, 3, 4, 5, 'Ceaseless']], x: 'Can perform two Fight actions during its activation.' },
+  hm: {
+    wp: [
+      ['Firearm', 'R', 4, 3, 3, 4, ''],
+      ['Knife', 'M', 4, 3, 3, 4, ''],
+    ],
+    x: 'Can perform two Shoot actions during its activation.',
+  },
+};
 const BEH = {
   B: {
     n: 'Brawler',
@@ -4054,7 +4087,7 @@ function actList() {
   const kz = KZ[S.cfg.kz];
   return BASEACT.concat(kz.act);
 }
-/* core/rolls: Roll-offs, D3 rolls and quick rolls: roll in the app or enter the result of real dice */
+/* core/rolls: Roll-offs (roll in the app or tap the winner), D3 rolls and quick rolls */
 /* ---------- roll-off between the two sides: G.ro = {d: [value, value], n: number of ties rolled again} ---------- */
 const roCards = s => {
   const G = g();
@@ -4071,16 +4104,9 @@ function rollOffHtml() {
   const G = g(),
     d = (G.ro && G.ro.d) || [null, null],
     done = d[0] != null && d[1] != null;
-  const sel = s =>
-    `<label class="rod" style="--c:${col(s)}"><span>${esc(pname(s))}</span><select data-g="ro" data-s="${s}" aria-label="Roll of ${esc(pname(s))}"><option value="">–</option>${[
-      ...new Set([1, 2, 3, 4, 5, 6].concat(d[s] != null ? [d[s]] : [])),
-    ]
-      .sort((a, b) => a - b)
-      .map(v => `<option value="${v}" ${d[s] === v ? 'selected' : ''}>${v}</option>`)
-      .join('')}</select></label>`;
-  let h = `<div class="ro"><button class="pri" data-a="ro-roll">🎲 Roll off</button>${sel(0)}${sel(1)}</div>`;
-  if (done && d[0] === d[1]) h += `<p class="sm"><b>Tie.</b> ${roTie() == null ? 'Roll again.' : esc(pname(roTie())) + ' wins the tie.'}</p>`;
-  else if (done) h += `<p class="sm"><b style="color:${col(d[0] > d[1] ? 0 : 1)}">${esc(pname(d[0] > d[1] ? 0 : 1))}</b> wins the roll-off.${G.ro.n ? ' Ties rolled again: ' + G.ro.n + '.' : ''}</p>`;
+  let h = `<div class="ro"><button class="pri" data-a="ro-roll">🎲 Roll off</button></div>`;
+  if (done && d[0] === d[1]) h += `<p class="sm"><b>Tie, ${d[0]} to ${d[1]}.</b> ${roTie() == null ? 'Roll again.' : esc(pname(roTie())) + ' wins the tie.'}</p>`;
+  else if (done) h += `<p class="sm"><b style="color:${col(d[0] > d[1] ? 0 : 1)}">${esc(pname(d[0] > d[1] ? 0 : 1))}</b> wins the roll-off, ${Math.max(...d)} to ${Math.min(...d)}.${G.ro.n ? ' Ties rolled again: ' + G.ro.n + '.' : ''}</p>`;
   if (done && PK().cards && G.step === 'init') {
     const lose = d[0] === d[1] ? 1 - roTie() : d[0] < d[1] ? 0 : 1;
     const cards = [lose, 1 - lose].filter(s => roCards(s).length);
@@ -4100,7 +4126,7 @@ function rollOffHtml() {
         )
         .join('')}`;
   }
-  return h + '<p class="hint">With real dice: enter both results, or tap the winner below.</p>';
+  return h + `<p class="hint">With real dice: tap the winner below.${PK().cards && G.step === 'init' && !done ? ' Mark initiative cards you used in the score area at the top.' : ''}</p>`;
 }
 function setSetupWin(w) {
   const G = g();
@@ -4555,17 +4581,18 @@ function reinfHtml() {
   const half = dead >= Math.ceil(G.start[1] / 2) && dead > 0;
   return `<div class="box"><h3>NPO reinforcements</h3><p>${half ? 'At least half of the NPOs are incapacitated: the NPOs call reinforcements (Strategic Gambit). Two random incapacitated NPOs (not Heavy) or one Heavy return.' : 'Not yet triggered: ' + dead + ' of ' + G.start[1] + ' NPOs incapacitated.'}</p>${half && G.reinfTP !== G.tp ? '<button data-a="reinf">Bring back at random</button>' : ''}</div>`;
 }
+const PRIMS = [
+  ['c', 'Crit Op'],
+  ['t', 'Tac Op'],
+  ['k', 'Kill Op'],
+];
 function primPick(s) {
   const G = g();
   if (s == 1 && pve()) return '';
   const cur = G.prim[s];
   return `<div class="row" style="margin:6px 0"><b style="color:${col(s)};min-width:110px">${esc(pname(s))}</b>${
     G.peek[s]
-      ? `<div class="seg">${[
-          ['c', 'Crit Op'],
-          ['t', 'Tac Op'],
-          ['k', 'Kill Op'],
-        ]
+      ? `<div class="seg">${PRIMS
           .map(([k, l]) => `<button data-a="prim" data-s="${s}" data-k="${k}" class="${cur === k ? 'on' : ''}">${l}</button>`)
           .join('')}</div><button data-a="peek" data-s="${s}">Hide</button>`
       : `<span class="chip">${cur ? 'selected (hidden)' : 'not yet decided'}</span><button data-a="peek" data-s="${s}">Select / view</button>`
@@ -4981,10 +5008,16 @@ function gbBack(s) {
   g().gb = { t: s, p: 0, end: false, w: null };
 }
 const primMissing = s => g().tp === 1 && !!PK().prim && !gbNpo(s) && !g().prim[s];
+/* the choice itself, open in the box of the player whose turn it is; it is hidden as soon as it is made */
+const primAsk = s =>
+  `<div class="box prim"><h3>Choose your Primary Op${ib('g|prim', 'Explain Primary Op')}</h3><p class="sm">Required once in the first Turning Point, before you can pass. Choose in secret: ${esc(pname(1 - s))} should not look at the screen now.</p><div class="primb">${PRIMS.map(
+    ([k, l]) => `<button data-a="prim" data-s="${s}" data-k="${k}">${l}</button>`,
+  ).join('')}</div><p class="hint">Your choice is hidden right away and it is ${esc(pname(1 - s))}'s turn.</p></div>`;
 /* reason why the step can't be left yet */
 function gbWhy() {
   const b = gbG();
   if (b.w) return 'First make the selection for ' + b.w.n + '.';
+  if (!b.end && primMissing(b.t)) return pname(b.t) + ' must still choose a Primary Op: tap Crit Op, Tac Op or Kill Op above.';
   return b.end ? '' : 'Alternate using gambits until both players pass in succession.';
 }
 /* reason why a ploy can't be used right now, '' = possible */
@@ -5095,7 +5128,7 @@ function gambitHtml(npoHtml) {
     h += `<div class="box gbx" style="border-color:${col(t)}"><h3 style="color:${col(t)}">${esc(pname(t))}: use one gambit or pass</h3>${b.p ? `<p class="sm">${esc(pname(1 - t))} has passed. If ${esc(pname(t))} passes too, the step ends.</p>` : ''}`;
     if (b.w) h += `<p class="sm">Make the selection for <b>${esc(b.w.n)}</b> below, then it is ${esc(pname(1 - t))}'s turn.</p>`;
     else
-      h += `${pm ? `<p class="sm"><b>Primary Op</b>${ib('g|prim', 'Explain Primary Op')}: required gambit in the first TP, selected in secret.</p>${primPick(t)}` : ''}${ployBtns(t, 'S')}${frGambit(t)}<div class="row" style="margin-top:8px"><button class="pri" data-a="gb-pass" ${pm ? 'disabled' : ''}>Pass</button><button data-a="gb-other" title="A gambit the tracker doesn't list, for example from a Tac Op, equipment or a team rule">Other gambit used</button></div>${pm ? '<p class="hint">Pass is possible once the Primary Op is selected.</p>' : ''}`;
+      h += `${pm ? primAsk(t) : ''}${ployBtns(t, 'S')}${frGambit(t)}<div class="row" style="margin-top:8px"><button class="pri" data-a="gb-pass" ${pm ? 'disabled' : ''}>Pass</button><button data-a="gb-other" title="A gambit the tracker doesn't list, for example from a Tac Op, equipment or a team rule">Other gambit used</button></div>${pm ? `<p class="hint">${esc(pname(t))} can pass after choosing a Primary Op at the top of this box.</p>` : ''}`;
     h += '</div>';
   }
   h += [0, 1].map(s => ployChoices(s, 'S') + frDw(s)).join('');
@@ -11991,7 +12024,7 @@ function nemBox(s, npo) {
  <h3 style="font-size:18px">Nemesis traits <span class="sm" style="color:${c.tr.length > m ? 'var(--red)' : 'var(--mut)'}">(${c.tr.length}/${m})</span></h3>
  <div class="eq">${NTR.map(t => `<label title="${esc(t[2])}"><input type="checkbox" data-nf="tr" data-s="${s}" data-k="${t[0]}" ${c.tr.includes(t[0]) ? 'checked' : ''}><span class="eqn">${esc(t[1])}</span>${ib('nr|' + t[0], t[1] + ' reveal')}</label>`).join('')}</div>
  <p class="hint">One trait is mandatory; each unused weapon selection grants another.</p>
- ${P.wp.length ? `<details class="box"><summary><b>Datacard</b></summary>${wpTable({ wp: P.wp })}<p class="hint">Traits that permanently change weapons (Fury, Waaagh!, Twinned, Paired) are included.</p></details>` : ''}${err ? `<p class="hint" style="color:var(--red)">${esc(err)}</p>` : ''}`;
+ ${P.wp.length ? `<details class="box"><summary><b>Datacard</b>${ib('dcm|' + s, 'Full datacard of the Nemesis')}</summary>${wpTable({ wp: P.wp })}<p class="hint">Traits that permanently change weapons (Fury, Waaagh!, Twinned, Paired) are included.</p></details>` : ''}${err ? `<p class="hint" style="color:var(--red)">${esc(err)}</p>` : ''}`;
 }
 function nemCount(s) {
   const C = nC(),
@@ -14041,9 +14074,21 @@ function renderRules() {
 }
 /* ui/setup: Setup screen and master render */
 /* ================= SETUP ================= */
+/* Kill team list, built from the registry: teams with stored data as rows under their faction, all others in one drop-down.
+   Once a team is chosen the list folds up to one row. New teams (also from KTX) appear by themselves. */
 function teamSel(i) {
-  const p = S.cfg.p[i];
-  return `<select data-f="team" data-i="${i}" aria-label="Team ${i + 1}"><option value="">Select team…</option>${TEAMS.map(([g, l]) => `<optgroup label="${g}">${l.map(([n, s]) => `<option value="${s}" ${p.team === s ? 'selected' : ''}${TD[s] ? ' style="color:#9cc25b;font-weight:600"' : ''}>${TD[s] ? '★ ' : ''}${esc(n)}${TD[s] ? ' (stats stored)' : ''}</option>`).join('')}</optgroup>`).join('')}<option value="custom" ${p.team === 'custom' ? 'selected' : ''}>Other / custom team</option></select>`;
+  const p = S.cfg.p[i],
+    key = 'tl-' + i,
+    by = has => TEAMS.map(([g, l]) => [g, l.filter(x => !!TD[x[1]] === has)]).filter(x => x[1].length);
+  const row = ([n, k]) =>
+    `<button class="tlr${p.team === k ? ' on' : ''}" data-a="pickteam" data-i="${i}" data-k="${k}" aria-pressed="${p.team === k}"><span class="tln">${esc(n)}</span>${TD[k].size ? `<span class="tlx">${TD[k].size} operatives</span>` : ''}</button>`;
+  const list = `${by(true)
+    .map(([g, l]) => `<h4>${esc(g)}</h4><div class="tlg">${l.map(row).join('')}</div>`)
+    .join('')}<label class="f">Team not in the list (you enter its operatives yourself)<select data-f="team" data-i="${i}"><option value="">Select…</option>${by(false)
+    .map(([g, l]) => `<optgroup label="${esc(g)}">${l.map(([n, k]) => `<option value="${k}" ${p.team === k ? 'selected' : ''}>${esc(n)}</option>`).join('')}</optgroup>`)
+    .join('')}<option value="custom" ${p.team === 'custom' ? 'selected' : ''}>Other / custom team</option></select></label>`;
+  if (!p.team) return `<div class="tl"><div class="tlh">Kill Team</div>${list}</div>`;
+  return `<details class="tl" data-k="${key}" ${OPEN.has(key) ? 'open' : ''}><summary><span class="tlh">Kill Team</span><b>${esc(TEAM[p.team] || 'Other / custom team')}</b><span class="tlx">Change</span></summary>${list}</details>`;
 }
 function tacSel(i) {
   const p = S.cfg.p[i],
@@ -14073,8 +14118,8 @@ function equipHtml(i) {
 /* mid = html between the team and its operatives (the Nemesis) */
 function playerBox(i, mid) {
   const p = S.cfg.p[i];
-  return `<div class="pbox" style="--c:${col(i)}"><div class="fg"><label class="f">Name<input data-f="name" data-i="${i}" value="${esc(p.name)}"></label><label class="f">Kill Team${teamSel(i)}</label>${p.team === 'custom' ? `<label class="f">Team name<input data-f="custom" data-i="${i}" value="${esc(p.custom)}"></label>` : ''}${pve() ? '' : tacSel(i)}</div>${ctSel(i)}
- ${tdChips(i)}${tdBadge(i)}${p.team && p.team !== 'custom' ? `<p class="sm">${GWPDF[p.team] ? xlnk(GWPDF[p.team], 'Official team rules (PDF)') + ' · ' : ''}${lnk('kill-teams/' + p.team, 'Rules for ' + TEAM[p.team] + ' on Wahapedia')}</p>` : ''}${mid || ''}${rosterHtml(i)}${equipHtml(i)}${tdEquip(i)}</div>`;
+  return `<div class="pbox" style="--c:${col(i)}"><div class="fg"><label class="f">Name<input data-f="name" data-i="${i}" value="${esc(p.name)}"></label>${pve() ? '' : tacSel(i)}</div>${teamSel(i)}${p.team === 'custom' ? `<label class="f">Team name<input data-f="custom" data-i="${i}" value="${esc(p.custom)}"></label>` : ''}${ctSel(i)}
+ ${tdBadge(i)}${p.team && p.team !== 'custom' ? `<p class="sm">${GWPDF[p.team] ? xlnk(GWPDF[p.team], 'Official team rules (PDF)') + ' · ' : ''}${lnk('kill-teams/' + p.team, 'Rules for ' + TEAM[p.team] + ' on Wahapedia')}</p>` : ''}${mid || ''}${rosterHtml(i)}${equipHtml(i)}${tdEquip(i)}</div>`;
 }
 /* takes back one of the n selected operatives of a kind */
 const minusBtn = (n, d, nm) => (n ? `<button class="mns" ${d} data-d="1" aria-label="Remove one ${esc(nm)}">− ${n}</button>` : '');
@@ -14089,8 +14134,8 @@ function npoBox() {
     .join('')}</select></label></div>
  <p class="sm">${esc(MISSIONS[C.mission][2])}</p><h3>NPOs <span class="sm" style="color:${tot > cap ? 'var(--red)' : 'var(--mut)'}">${tot}/${cap} wounds</span></h3>
  <div class="ros">${C.npo.map((n, j) => `<div class="r p"><input data-f="nn" data-j="${j}" value="${esc(n.name)}" placeholder="${esc(NPOC[n.card][0])}" aria-label="Name"><span class="sm mut" style="align-self:center">${esc(NPOC[n.card][0])}</span><span class="sm" style="align-self:center">${NPOC[n.card][4]} W</span><button data-a="ndel" data-j="${j}" aria-label="Remove">✕</button></div>`).join('')}</div>
- <div class="acts">${Object.entries(NPOC)
-   .map(([k, c]) => `<span class="pm"><button data-a="nadd" data-k="${k}">+ ${esc(c[0])}<i>${c[4]}W</i></button>${minusBtn(C.npo.filter(n => n.card === k).length, `data-a="nadd" data-k="${k}"`, c[0])}</span>`)
+ <div class="acts opl">${Object.entries(NPOC)
+   .map(([k, c]) => `<span class="pm"><button data-a="nadd" data-k="${k}">+ ${esc(c[0])}<i>${c[4]}W</i></button>${minusBtn(C.npo.filter(n => n.card === k).length, `data-a="nadd" data-k="${k}"`, c[0])}${ib('dcn|' + k, 'Datacard of ' + c[0])}</span>`)
    .join('')}</div>
  <p class="hint">The total wounds of all NPOs cannot exceed the mission's cap. Brawlers rush into melee, Marksmen shoot from cover.</p></div>`;
 }
@@ -14811,15 +14856,6 @@ document.addEventListener('change', e => {
   }
   if (t.dataset.fr) {
     onFrField(t);
-    return;
-  }
-  if (t.dataset.g === 'ro' && g()) {
-    const G = g();
-    push();
-    G.ro = { d: (G.ro && G.ro.d) || [null, null], n: 0 };
-    G.ro.d[+t.dataset.s] = t.value === '' ? null : +t.value;
-    roApply();
-    render();
     return;
   }
   if (t.dataset.g === 'xeq' && t.value) {
@@ -16050,6 +16086,7 @@ function ployEdit(i) {
 function setTeam(i, v) {
   const p = S.cfg.p[i];
   p.team = v;
+  OPEN.delete('tl-' + i);
   const td = TD[v];
   if (LIB[v] && ((LIB[v].roster || []).length || (LIB[v].ploys || []).length)) {
     p.roster = JSON.parse(JSON.stringify(LIB[v].roster || []));
@@ -16077,27 +16114,21 @@ function tdRoster(i) {
     full = nFull(i),
     nm = nem() && nemOn(i);
   return `<div class="tdbox"><p class="sm"><b>Selection:</b> ${esc(td.sel)}</p><p class="sm">Selected: <b style="color:${n === (cap || td.size) ? 'var(--ok)' : 'var(--ink)'}">${n}/${cap || td.size}</b>${nm ? ` alongside a ${NSZN[nemGet(i).sz]} Nemesis. The other selection rules still apply, but you choose who is left out (even the leader).` : ''}${lead > 1 ? ' · <span style="color:#ffb4ad">more than one leader</span>' : ''}${lead === 0 && n && !nm ? ' · <span style="color:#ffb4ad">no leader</span>' : ''}</p>
- <div class="acts">${td.ops
+ <div class="acts opl">${td.ops
    .map(o => {
      const c = p.roster.filter(r => r.tpl === o.k).length;
      const max = o.multi ? (o.multi > 1 ? o.multi : 99) : o.slots || 1;
      const one = max === 1 && c;
-     return `<span class="pm"><button data-a="radt" data-i="${i}" data-k="${o.k}" ${one ? 'data-d="1"' : ''} class="${o.lead ? 'lead' : ''}${c ? ' sel' : ''}" ${(c >= max || full) && !one ? 'disabled' : ''} title="APL ${o.apl} · Move ${o.mv}&quot; · Save ${o.sv}+ · ${o.w} W">${esc(o.n)}${o.lead ? ' ★' : ''}<i>${o.w}W${one ? ' ✓' : ''}</i></button>${one ? '' : minusBtn(c, `data-a="radt" data-i="${i}" data-k="${o.k}"`, o.n)}</span>`;
+     return `<span class="pm"><button data-a="radt" data-i="${i}" data-k="${o.k}" ${one ? 'data-d="1"' : ''} class="${o.lead ? 'lead' : ''}${c ? ' sel' : ''}" ${(c >= max || full) && !one ? 'disabled' : ''} title="APL ${o.apl} · Move ${o.mv}&quot; · Save ${o.sv}+ · ${o.w} W">${esc(o.n)}${o.lead ? '\u00a0★' : ''}<i>${o.w}W${one ? ' ✓' : ''}</i></button>${one ? '' : minusBtn(c, `data-a="radt" data-i="${i}" data-k="${o.k}"`, o.n)}${ib('dct|' + p.team + '|' + o.k, 'Datacard of ' + o.n)}</span>`;
    })
    .join('')}</div>
- <p class="hint">★ = leader. Tapping adds the operative with its stats, tapping a selected one again (or −) removes it. You select weapon options later in the dice helper.</p></div>`;
+ <p class="hint">★ = leader. Tapping adds the operative with its stats, tapping a selected one again (or −) removes it. The i shows its datacard. You select weapon options later in the dice helper.</p></div>`;
 }
 function tdBadge(i) {
   const p = S.cfg.p[i],
     td = TD[p.team];
   if (!td) return '';
   return `<p class="tdbadge">✓ Stats stored · checked against the official team rules (${esc(td.upd)}) · archetypes: ${esc(td.arch.join(', '))}</p>`;
-}
-function tdChips(i) {
-  const p = S.cfg.p[i];
-  return `<div class="row tdrow"><span class="sm mut">Teams with stored stats:</span>${Object.keys(TD)
-    .map(k => `<button class="tdchip ${p.team === k ? 'on' : ''}" data-a="pickteam" data-i="${i}" data-k="${k}">${esc(TEAM[k])}</button>`)
-    .join('')}</div>`;
 }
 function tdEquip(i) {
   const p = S.cfg.p[i],
@@ -16106,7 +16137,7 @@ function tdEquip(i) {
   return `<h3>Faction equipment</h3><div class="eq">${td.eq.map(e => `<label title="${esc(e[1])}"><input type="checkbox" data-f="eq" data-i="${i}" data-k="f:${esc(e[0])}" ${p.equip['f:' + e[0]] ? 'checked' : ''}><span class="eqn">${esc(e[0])}</span>${ib('fe|' + p.team + '|' + e[0], e[0] + ' reveal')}</label>`).join('')}</div>`;
 }
 function wpTable(t) {
-  return `<table class="wt"><tbody>${t.wp.map(w => `<tr><td>${esc(w[0])}</td><td>${w[1] === 'R' ? 'F' : 'N'}</td><td>${w[2]}</td><td>${w[3]}+</td><td>${w[4]}/${w[5]}</td><td class="mut">${esc(w[6])}</td></tr>`).join('')}</tbody></table>`;
+  return `<table class="wt"><thead><tr><th>Weapon</th><th></th><th>Atk</th><th>Hit</th><th>Dmg</th><th>Rules</th></tr></thead><tbody>${t.wp.map(w => `<tr><td>${esc(w[0])}</td><td><abbr title="${w[1] === 'R' ? 'Ranged' : 'Melee'}">${w[1]}</abbr></td><td>${w[2]}</td><td>${w[3]}+</td><td>${w[4]}/${w[5]}</td><td class="mut">${esc(w[6])}</td></tr>`).join('')}</tbody></table>`;
 }
 function opExtra(s, o) {
   const t = tplOf(s, o);
@@ -18416,7 +18447,7 @@ const SSL = {
   critLab: 'Crit Op',
   critSel: 'Select…',
   needTac: n =>
-    'Tac Op missing for ' + n + '. Each player selects it privately: Setup → their own section → Tac Op (the game in progress is kept).',
+    'Tac Op missing for ' + n + ': tap “' + (ssSecret() ? SSL.selBtn : SSL.selEd) + '” next to the name in this step and choose it there. The game in progress is kept.',
   legR: 'red',
   legB: 'blue',
   legG: 'green',
@@ -18787,9 +18818,46 @@ document.addEventListener(
   true,
 );
 /* ===== In-game reference: faction rules pop-up, datacards with abilities, ploys used this Turning Point ===== */
+/* the datacard itself: stats, weapons, options, abilities (t = operative of the stored team data) */
+function dcBody(t) {
+  const ab = t.ab || [];
+  return `<p class="sm">APL ${t.apl} · ${SSL.mv} ${t.mv}" · ${SSL.sv} ${t.sv}+ · ${t.w} W</p>${t.wp && t.wp.length ? wpTable(t) : ''}${t.opt ? `<p class="hint">${esc(t.opt)}</p>` : ''}<h3 style="font-size:20px;margin-top:10px">${SSL.abil}</h3>${ab.length ? `<ul class="rl">${ab.map(x => `<li><b>${esc(x[0])}:</b> ${esc(x[1])}</li>`).join('')}</ul>` : `<p class="sm mut">${SSL.noAb}</p>`}`;
+}
+/* datacards in the selection, before there is a game: dct|team|operative, dcn|NPO card (Core Book), dcm|side (Nemesis) */
+function dcInfo(a) {
+  if (a[0] === 'dct') {
+    const t = TD[a[1]] && TD[a[1]].ops.find(x => x.k === a[2]);
+    return t ? { t: t.n, s: esc(TEAM[a[1]]) + ' · ' + SSL.dc, h: dcBody(t) + srcLinks(a[1]) } : null;
+  }
+  if (a[0] === 'dcn') {
+    const c = NPOC[a[1]],
+      B = c && BEH[c[5]];
+    if (!c) return null;
+    return {
+      t: c[0],
+      s: 'NPO · ' + SSL.dc,
+      h: `<p class="sm">APL ${c[1]} · ${SSL.mv} ${c[2]}" · ${SSL.sv} ${c[3]} · ${c[4]} W</p>${wpTable(NPOW[a[1]])}${NPOW[a[1]].x ? `<p>${esc(NPOW[a[1]].x)}</p>` : ''}<h3 style="font-size:20px;margin-top:10px">Behaviour: ${esc(B.n)}</h3><p><b>Order:</b> ${esc(B.ord)}</p><p>It performs the first action that is possible:</p><ol>${B.acts.map(x => `<li>${esc(x)}</li>`).join('')}</ol><p>${esc(B.tgt)}</p><p class="hint isrc">${lnk(PACKS.joint.url, 'Full text on Wahapedia')}</p>`,
+    };
+  }
+  const c = nemGet(+a[1]);
+  if (!c) return null;
+  const Z = NSZ[c.sz],
+    P = nemProf(c),
+    al = NALG[c.alg],
+    tr = c.tr.map(x => NTRI[x]).filter(Boolean);
+  return {
+    t: c.name || 'Nemesis',
+    s: 'NEMESIS · ' + SSL.dc,
+    h: `<p class="sm">Control ${Z.ctl} · ${SSL.mv} ${Z.mv}" · ${SSL.sv} ${Z.sv}+ · ${Z.w} W</p>${P.wp.length ? wpTable({ wp: P.wp }) : '<p class="sm mut">No weapons selected yet.</p>'}<h3 style="font-size:20px;margin-top:10px">Traits</h3><ul class="rl">${[[al[1], al[2]]]
+      .concat(tr.map(x => [x[1], x[2]]))
+      .map(x => `<li><b>${esc(x[0])}:</b> ${esc(x[1])}</li>`)
+      .join('')}</ul>${tr.length ? '' : '<p class="sm mut">No Nemesis trait selected yet.</p>'}`,
+  };
+}
 function ssInfo(k) {
   const a = String(k).split('|');
   const ty = a[0];
+  if (/^dc[tnm]$/.test(ty)) return dcInfo(a);
   if (ty === 'xdc' || ty === 'xab') {
     const G = g();
     if (!G) return null;
@@ -18806,9 +18874,8 @@ function ssInfo(k) {
         h: `<p>${esc(ab[1])}</p><p><button type="button" data-a="info" data-k="xdc|${s}|${esc(o.id)}">📇 ${SSL.dcFull}</button></p>`,
       };
     }
-    const ab = (t && t.ab) || [];
     const h = t
-      ? `<p class="sm">APL ${t.apl} · ${SSL.mv} ${t.mv}" · ${SSL.sv} ${t.sv}+ · ${t.w} W</p>${t.wp && t.wp.length ? wpTable(t) : ''}${t.opt ? `<p class="hint">${esc(t.opt)}</p>` : ''}<h3 style="font-size:20px;margin-top:10px">${SSL.abil}</h3>${ab.length ? `<ul class="rl">${ab.map(x => `<li><b>${esc(x[0])}:</b> ${esc(x[1])}</li>`).join('')}</ul>` : `<p class="sm mut">${SSL.noAb}</p>`}<p class="hint">${abOn() ? SSL.abOnT : SSL.abOffT}</p>`
+      ? `${dcBody(t)}<p class="hint">${abOn() ? SSL.abOnT : SSL.abOffT}</p>`
       : `<p class="sm">APL ${o.apl} · ${o.mw} W</p><p class="hint">${SSL.noTpl}</p>`;
     return { t: o.name, s: esc(tname(s)) + ' · ' + SSL.dc + ' · ' + o.w + '/' + o.mw + ' W', h };
   }
@@ -18896,7 +18963,7 @@ function ssActApply() {
     const b = e.target.closest('[data-x]');
     if (!b) return;
     if (b.dataset.x === 'export') {
-      const data = { app: 'kt-tracker', v: 1, appVersion: 'v26', at: new Date().toISOString(), state: S, lib: LIB };
+      const data = { app: 'kt-tracker', v: 1, appVersion: 'v27', at: new Date().toISOString(), state: S, lib: LIB };
       const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);

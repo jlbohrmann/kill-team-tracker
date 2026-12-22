@@ -250,17 +250,18 @@ function reinfHtml() {
   const half = dead >= Math.ceil(G.start[1] / 2) && dead > 0;
   return `<div class="box"><h3>NPO reinforcements</h3><p>${half ? 'At least half of the NPOs are incapacitated: the NPOs call reinforcements (Strategic Gambit). Two random incapacitated NPOs (not Heavy) or one Heavy return.' : 'Not yet triggered: ' + dead + ' of ' + G.start[1] + ' NPOs incapacitated.'}</p>${half && G.reinfTP !== G.tp ? '<button data-a="reinf">Bring back at random</button>' : ''}</div>`;
 }
+const PRIMS = [
+  ['c', 'Crit Op'],
+  ['t', 'Tac Op'],
+  ['k', 'Kill Op'],
+];
 function primPick(s) {
   const G = g();
   if (s == 1 && pve()) return '';
   const cur = G.prim[s];
   return `<div class="row" style="margin:6px 0"><b style="color:${col(s)};min-width:110px">${esc(pname(s))}</b>${
     G.peek[s]
-      ? `<div class="seg">${[
-          ['c', 'Crit Op'],
-          ['t', 'Tac Op'],
-          ['k', 'Kill Op'],
-        ]
+      ? `<div class="seg">${PRIMS
           .map(([k, l]) => `<button data-a="prim" data-s="${s}" data-k="${k}" class="${cur === k ? 'on' : ''}">${l}</button>`)
           .join('')}</div><button data-a="peek" data-s="${s}">Hide</button>`
       : `<span class="chip">${cur ? 'selected (hidden)' : 'not yet decided'}</span><button data-a="peek" data-s="${s}">Select / view</button>`

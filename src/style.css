@@ -274,3 +274,6 @@ button.fxc{min-height:36px}.fxr{display:flex;flex-wrap:wrap;gap:6px}
 .srcl dt{margin-top:8px;font-weight:600}.srcl dd{margin:0 0 0 22px}
 .eff{list-style:none;padding-left:0}.eff li{display:flex;gap:2px;margin:2px 0}
 .ckl input{flex:none}
+.box.prim{border-color:#e9d77a;background:rgba(233,215,122,.08)}.primb{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}.primb button{padding:9px 6px;font-weight:600;border-color:#e9d77a}
+.opl .pm{align-items:center}.opl .pm .ib{margin:0 6px}
+table.wt th{text-align:left;font-weight:600;color:var(--mut);padding:3px 4px}table.wt abbr{text-decoration:none}

@@ -12,15 +12,15 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | shared/fingers.js | 37 | keeps the list of fingers on a map correct, so that zoom and move never get stuck; used by the killzone tab and the example game. |
 | core/registries.js | 90 | Lists of game modes and mission packs, kill team list, Wahapedia links |
 | data/teams.js | 765 | Stored team data TD (operatives, weapons, ploys, equipment) and the weapon rule parser |
-| data/packs.js | 356 | Approved Ops packs (Crit/Tac/Kill Ops), Core Book missions, NPO cards, universal equipment, basic actions |
+| data/packs.js | 383 | Approved Ops packs (Crit/Tac/Kill Ops), Core Book missions, NPO cards, universal equipment, basic actions |
 | data/terrain-traits.js | 24 | KZ registry (filled by src/killzones/*) and terrain traits |
 | core/state.js | 80 | State S, save/load, undo history, helpers |
 | core/history.js | 140 | Undo (every step of the game) and redo (last 15 steps) |
 | core/engine.js | 319 | Game sequence: steps, activations, scoring helpers |
 | core/rolls.js | 175 | Roll-offs (roll in the app or tap the winner), D3 rolls and quick rolls |
 | ui/score.js | 67 | Header and score cards |
-| ui/steps.js | 628 | What each step of the game shows (strategy, firefight, scoring steps) |
-| ui/gambit.js | 204 | Gambit step: whose turn it is, use a gambit or pass, until both pass in succession |
+| ui/steps.js | 629 | What each step of the game shows (strategy, firefight, scoring steps) |
+| ui/gambit.js | 210 | Gambit step: whose turn it is, use a gambit or pass, until both pass in succession |
 | ui/datacards.js | 84 | Order symbols and the large operative cards of the Firefight phase (health bar, wounds, Activate) |
 | rules/action-limits.js | 119 | Which actions, orders and weapons are possible right now, with the reason if not |
 | rules/rule-info.js | 501 | Texts of the info pop-ups (own summaries) |
@@ -51,7 +51,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | map/layouts.js | 233 | Layout registry: official maps, custom layouts, saving |
 | map/killzone3d.js | 1894 | 3D and top-down map: drawing, input, measuring, layout editor |
 | ui/setup-split.js | 300 | Setup tabs General / Player 1 / Player 2, secret selection |
-| ui/late-selection.js | 208 | Operative selection after the drop zones; faction rules pop-up, datacards |
+| ui/late-selection.js | 244 | Operative selection after the drop zones; faction rules pop-up, datacards |
 | core/boot.js | 36 | Start-up |
 | killzones/volkus.js | 57 | name, rules and actions, then every official map (one line per map). |
 | example/01-reference.js | 135 | Helpers, Chapter Tactics, tappable ploys and equipment of the example game |

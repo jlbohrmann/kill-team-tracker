@@ -45,6 +45,13 @@ const cfg = (mode, x) => ({
     await p.k('[data-a=start]'); await p.k('[data-a=setupwin][data-s="0"]'); await p.k('[data-a=ss-dz]'); await p.k('[data-a=next]'); await p.k('[data-a=next]'); await p.k('[data-a=next]');
     await p.k('[data-a=rollwin][data-s="0"]'); await p.k('[data-a=next]'); await p.k('[data-a=next]');
   };
+  /* ---------- datacards in the operative selection ---------- */
+  {
+    const q = await open(cfg('pvp')), miss = await q.ev(() => Object.keys(TD).flatMap(k => TD[k].ops.map(o => 'dct|' + k + '|' + o.k)).concat(Object.keys(NPOC).map(k => 'dcn|' + k)).filter(k => { const c = infoContent(k); return !c || !/table class="wt"/.test(c.h) || /undefined/.test(c.h); }));
+    ok(!miss.length, 'datacards missing or incomplete: ' + miss.join());
+    const no = await q.ev(() => { S.stab = 'p0'; render(); return [...document.querySelectorAll('[data-ss=p0] [data-a=radt]')].filter(b => !b.parentNode.querySelector('.ib')).length; });
+    ok(no === 0, 'each operative in the selection has the i'); await q.close();
+  }
   /* ---------- player vs player ---------- */
   let p = await open(cfg('pvp'));
   await p.k('[data-a=start]');
@@ -70,9 +77,10 @@ const cfg = (mode, x) => ({
   ok(await p.dis('[data-a=next]'), 'Gambit step cannot be skipped');
   ok(await p.dis('[data-a=gb-pass]'), 'no pass before the Primary Op');
   ok(!(await p.has('#step details.ply')), 'no expandable rule boxes in the Gambit step');
-  await p.k('#step [data-a=peek]'); await p.k('#step [data-a=prim][data-k=c]');
+  ok((await p.locator('#step .prim [data-a=prim]').count()) === 3 && /Primary Op/.test(await p.locator('#step .nx').innerText()), 'the Primary Op can be chosen at once, and Next says what is missing');
+  await p.shot('primary', '#step'); await p.k('#step [data-a=prim][data-k=c]');
   G = await p.g(); ok(G.gb.t === 1 && G.prim[0] === 'c', 'Primary Op counts as a gambit, turn passes');
-  await p.k('#step [data-a=peek][data-s="1"]'); await p.k('#step [data-a=prim][data-s="1"][data-k=k]');
+  await p.k('#step [data-a=prim][data-s="1"][data-k=k]');
   await p.shot('gambit', '#step');
   const cp0 = (await p.g()).cp[0];
   await p.k('#step [data-a=ploy][data-id=a0]'); G = await p.g();

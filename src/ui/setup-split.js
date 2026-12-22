@@ -36,7 +36,7 @@ const SSL = {
   critLab: 'Crit Op',
   critSel: 'Select…',
   needTac: n =>
-    'Tac Op missing for ' + n + '. Each player selects it privately: Setup → their own section → Tac Op (the game in progress is kept).',
+    'Tac Op missing for ' + n + ': tap “' + (ssSecret() ? SSL.selBtn : SSL.selEd) + '” next to the name in this step and choose it there. The game in progress is kept.',
   legR: 'red',
   legB: 'blue',
   legG: 'green',

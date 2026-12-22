@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v27 (2026-12-22)
+- Artifact version: `1797973292-5dad`
+- Artifact SHA-256: `e9466955e87ea726…`
+- Primary Op is chosen openly in the Gambits step; datacards behind the i in the operative selection; roll-off by button or tapping the winner; kill teams and operatives as aligned lists
+
 ## v26 (2026-12-22)
 - Artifact version: `1797970374-b835`
 - Artifact SHA-256: `f72e40fad5a66d36…`
