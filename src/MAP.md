@@ -20,13 +20,14 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | ui/steps.js | 628 | What each step of the game shows (strategy, firefight, scoring steps) |
 | ui/gambit.js | 204 | Gambit step: whose turn it is, use a gambit or pass, until both pass in succession |
 | ui/datacards.js | 84 | Order symbols and the large operative cards of the Firefight phase (health bar, wounds, Activate) |
-| rules/action-limits.js | 113 | Which actions, orders and weapons are possible right now, with the reason if not |
+| rules/action-limits.js | 119 | Which actions, orders and weapons are possible right now, with the reason if not |
 | rules/rule-info.js | 501 | Texts of the info pop-ups (own summaries) |
 | rules/faction-rules.js | 369 | Chapter Tactics and other faction rules that change the game |
-| rules/operative-abilities.js | 663 | Abilities of single operatives |
-| rules/equipment-info.js | 300 | Long equipment explanations |
-| rules/effects.js | 179 | Active effects of an operative, colour-coded by the kind of rule they come from; totals of APL and Move |
-| rules/keywords.js | 687 | Tappable keywords and their explanations |
+| rules/operative-abilities.js | 664 | Abilities of single operatives |
+| rules/equipment-info.js | 301 | Long equipment explanations |
+| rules/effects.js | 180 | Active effects of an operative, colour-coded by the kind of rule they come from; totals of APL and Move |
+| rules/keywords.js | 1007 | Tappable keywords and their explanations |
+| rules/glossary.js | 199 | Names of ploys, faction rules, abilities, equipment, ops, missions and traits as tappable keywords; which rule a name means in its context |
 | nemesis/data.js | 1380 | Nemesis Dossier data: weapons, traits, NPO datacards, activation cards, missions NMIS |
 | core/extensions.js | 86 | Reads window.KTX (EXTENDING.md) and repairs old saves (ktMigrate) |
 | nemesis/operatives.js | 204 | Nemesis and NPO operatives, budgets, roles |
@@ -51,15 +52,17 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | ui/late-selection.js | 208 | Operative selection after the drop zones; faction rules pop-up, datacards |
 | core/boot.js | 36 | Start-up |
 | killzones/volkus.js | 57 | name, rules and actions, then every official map (one line per map). |
-| example/01-reference.js | 121 | Helpers, Chapter Tactics, tappable ploys and equipment of the example game |
-| example/02-map.js | 357 | Killzone data, terrain geometry, camera, drawing helpers |
-| example/03-draw.js | 430 | Drawing of the example map, operatives, markers |
-| example/04-ui.js | 458 | Example game window: CSS, buttons, score cards |
+| example/01-reference.js | 135 | Helpers, Chapter Tactics, tappable ploys and equipment of the example game |
+| example/02-map.js | 371 | Killzone data, terrain geometry, camera, drawing helpers |
+| example/03-draw.js | 422 | Drawing of the example map, operatives, markers |
+| example/04-ui.js | 473 | Example game window: CSS, buttons, score cards |
 | example/05-data.js | 240 | Datacards, faction rules, equipment, terrain and marker texts |
-| example/06-commands.js | 298 | Commands used by the steps: mv, shot, dmg, vp, cp, ply, st ... |
-| example/10-setup.js | 275 | Steps: setup |
+| example/06-commands.js | 314 | Commands used by the steps: mv, shot, dmg, vp, cp, ply, st ... |
+| example/10-setup.js | 306 | Steps: setup |
 | example/11-tp1.js | 311 | Steps: Turning Point 1 |
 | example/12-tp2.js | 433 | Steps: Turning Point 2 |
-| example/13-tp3.js | 400 | Steps: Turning Point 3 |
-| example/14-tp4.js | 267 | Steps: Turning Point 4 and result |
-| example/20-compile.js | 92 | Builds the states from the steps; pop-ups |
+| example/13-tp3.js | 399 | Steps: Turning Point 3 |
+| example/14-tp4.js | 268 | Steps: Turning Point 4 and result |
+| example/30-coop.js | 726 | Example 2, Core Book Joint Ops (co-op/solo against NPOs): mission Breach, Angels of Death vs NPOs |
+| example/40-nemesis.js | 921 | Example 3, Nemesis Dossier Joint Ops: mission 01 Erosion of Power on Volkus, |
+| example/20-compile.js | 94 | Builds the states from the steps; pop-ups |

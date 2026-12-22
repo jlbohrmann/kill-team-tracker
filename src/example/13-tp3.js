@@ -10,7 +10,6 @@ st({
     cp(0, 2);
     readyAll();
     cp(1, -1);
-    cp(0, -1);
     ply(1, 'S', 'Lumbering Death', 'lum');
     ply(0, 'S', 'Combat Doctrine: Assault', 'cd');
   },
@@ -25,7 +24,7 @@ st({
     UL([
       'Ready: Plague Marines +1CP (2), Angels of Death +2CP (6).',
       '<b>Plague Marines: Lumbering Death (1CP).</b> Their weapons gain <b>Ceaseless</b> (re-roll all dice showing one chosen result) when the operative has moved no more than 3" in its activation, and always when striking back.',
-      '<b>Angels of Death: Combat Doctrine, Assault (1CP).</b> Balanced in melee. CP: Angels of Death 5, Plague Marines 1.',
+      '<b>Angels of Death: Combat Doctrine, Assault (0CP).</b> Balanced in melee. The Sergeant\'s Doctrine Warfare makes Assault free once per battle, just as it did Tactical in TP 2. CP: Angels of Death 6, Plague Marines 1.',
     ]),
   f: { all: 1, d: 36 },
 });

@@ -63,7 +63,7 @@ function orderHtml(a, o, noC) {
   const lk = orderLocked(a);
   const b = (v, n, dis) =>
     `<button data-a="order" data-v="${v}" class="${o.order === v ? 'on' : ''}" ${dis || (lk && o.order !== v) ? 'disabled' : ''}>${ordSym(v)} ${n}</button>`;
-  return `<p class="sm" style="margin:8px 0 4px">1. Select order (applies until the next activation)</p><div class="seg">${b('E', 'Engage')}${b('C', 'Conceal', noC)}</div><p class="hint">${
+  return `<p class="sm" style="margin:8px 0 4px">1. Select order: Engage or Conceal (applies until the next activation)</p><div class="seg">${b('E', 'Engage')}${b('C', 'Conceal', noC)}</div><p class="hint">${
     noC
       ? 'Towering Size: no Conceal order.'
       : lk
@@ -73,6 +73,8 @@ function orderHtml(a, o, noC) {
           : 'Conceal: no Shoot (except Silent weapons), no Charge, no counteract. Not a valid target while in cover.'
   }</p>`;
 }
+/* a button with an info button in its corner */
+const withInfo = (b, k, n) => (k ? `<span class="pw">${b}${ib(k, n + ' reveal')}</span>` : b);
 /* the action buttons of an activation. costOf(k, c) and twiceOf(k) carry team rules */
 function actsHtml(a, o, apl, costOf, twiceOf, extra) {
   const gone = [];
@@ -84,15 +86,19 @@ function actsHtml(a, o, apl, costOf, twiceOf, extra) {
         did = a.acts.some(x => x[0] === k),
         why = (extra && extra(k)) || actWhy(a, o, k, c, apl, twiceOf(k));
       if (why && !did) gone.push([n, why]);
-      return did && why
-        ? `<button data-a="undoact" data-k="${k}" class="done" title="Performed. Tap to take it back.">${esc(n)}<i>✓</i></button>`
-        : `<button data-a="do" data-k="${k}" data-c="${c}" title="${esc(why)}" ${why ? 'disabled' : ''}>${esc(n)}<i>${c}AP</i></button>`;
+      return withInfo(
+        did && why
+          ? `<button data-a="undoact" data-k="${k}" class="done" title="Performed. Tap to take it back.">${esc(n)}<i>✓</i></button>`
+          : `<button data-a="do" data-k="${k}" data-c="${c}" title="${esc(why)}" ${why ? 'disabled' : ''}>${esc(n)}<i>${c}AP</i></button>`,
+        actKey(k),
+        n,
+      );
     })
     .join('');
   const by = {};
   gone.forEach(([n, w]) => (by[w] = (by[w] || []).concat(n)));
   const l = Object.entries(by).filter(([w]) => w !== 'not enough AP');
-  return `<div class="acts">${h}<button data-a="do" data-k="free" data-c="0">Free action<i>0AP</i></button></div>${
+  return `<div class="acts">${h}${withInfo('<button data-a="do" data-k="free" data-c="0">Free action<i>0AP</i></button>', 'kw|free', 'Free action')}</div>${
     l.length ? `<p class="hint">Not possible now: ${l.map(([w, n]) => `${esc(n.join(', '))} (${esc(w)})`).join(' · ')}.</p>` : ''
   }`;
 }

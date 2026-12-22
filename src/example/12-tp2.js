@@ -153,17 +153,17 @@ st({
   h: 'Plaguecaster climbs the ladder',
   fn: () => {
     act('mpc', 'E');
-    mv('mpc', [[22.8, 14.1, 3.55]], { max: 5, climb: 1, nochk: 1 });
+    mv('mpc', [[22.8, 14.1, 3.55]], { max: 5, ladder: 1, nochk: 1 });
     note('op:mpc', 'On the upper floor of ruin C: Vantage, 3.55" high.');
-    note('eq:lad2', 'Used just now: the 3.55" climb counted as 1", raised to the 2" minimum for a climb.');
+    note('eq:lad2', 'Used just now: the whole 3.55" climb counted as 1".');
   },
   b: () =>
     P(
-      `The ${N('mpc')} (Malignant Plaguecaster) makes a <b>Reposition</b> to the ${LK('eq:lad2', 'ladder')} and climbs onto the upper floor of ruin C. Move used: 2.3" across, rounded up to 3", plus the climb. The ladder makes the 3.55" climb count as 1", but every climb counts at least 2": 3" + 2" = 5", his full Move. Without the ladder it would be 3" + 4" = 7", too far.`,
+      `The ${N('mpc')} (Malignant Plaguecaster) makes a <b>Reposition</b> to the ${LK('eq:lad2', 'ladder')} and climbs onto the upper floor of ruin C. Move used: 2.3" across, rounded up to 3", plus the climb. With the ladder the whole 3.55" climb counts as 1": 3" + 1" = 4", within his Move of 5". Without the ladder it would be 3" + 4" = 7", too far.`,
     ) +
     R(
       'Climb, drop, jump:',
-      'climbing needs terrain within 1" horizontally and 3" vertically, and its height is added to the move (at least 2"). Dropping down costs nothing for the first 2" in an action. Jumping is only allowed from Vantage terrain more than 2" high, up to 4" across in one straight line. Dash may drop and jump, but never climb.',
+      'climbing needs terrain within 1" horizontally and 3" vertically, and its height is added to the move (at least 2"; with a ladder the whole climb counts 1" in this example). Dropping down costs nothing for the first 2" in an action. Jumping is only allowed from Vantage terrain more than 2" high, up to 4" across in one straight line. Dash may drop and jump, but never climb.',
     ),
   f: () => fo('mpc', 18, { yaw: 0.6, p: 0.8 }),
 });

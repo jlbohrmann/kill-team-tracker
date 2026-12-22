@@ -595,9 +595,10 @@ function chText(pl, v, d) {
   if (pl === 'Adaptive Tactics' && CTX[v]) return CTX[v];
   return d || '';
 }
-function ployInfo(s, n) {
-  const p = S.cfg.p[s] || {};
-  const X = plx(s, n);
+/* s = player, or -1 with a team key: the ploy as written, without the state of a game */
+function ployInfo(s, n, team) {
+  const p = team ? { team } : S.cfg.p[s] || {};
+  const X = team ? (PLOYX[team] || {})[n] : plx(s, n);
   const x = (p.ploys || []).find(y => y.n === n) || {};
   const td = TD[p.team];
   const tp = x.t || (td && (td.ploys.find(y => y[0] === n) || [])[1]) || 'S';
@@ -611,7 +612,7 @@ function ployInfo(s, n) {
     if (X.x && !(n === 'Adaptive Tactics')) h += `<p class="hint">${esc(X.x)}</p>`;
     if (X.dn) h += `<p><b>When rolling:</b> ${esc(X.dn)}</p>`;
     if (X.dnc) {
-      const c = pch(s, n);
+      const c = team ? '' : pch(s, n);
       h += `<p class="ih">When rolling</p><dl class="idl">${Object.entries(X.dnc)
         .filter(([v]) => !c || v === c)
         .map(([v, l]) => `<dt>${esc(v)}</dt><dd>${esc(l[1])}</dd>`)

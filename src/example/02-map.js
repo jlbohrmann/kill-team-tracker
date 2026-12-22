@@ -1,6 +1,6 @@
 /* example/02-map: Killzone data, terrain geometry, camera, drawing helpers */
 /* ---------- killzone: AO 2025 Volkus map 1: [piece, centre x, y, rotation] as in src/killzones/volkus.js ---------- */
-const LAY = {
+let LAY = {
   p: [
     ['A', 13.0, 17.0, 0],
     ['B', 7.0, 7.0, 180],
@@ -23,6 +23,13 @@ const LAY = {
     [11.77, 10.21, 'g'],
   ],
   dz: ['x', 6, 1],
+  zn: [
+    [0, 0, 15, 22, 0, 't'],
+    [15, 0, 30, 22, 1, 't'],
+    [0, 0, 6, 22, 0, 'd'],
+    [24, 0, 30, 22, 1, 'd'],
+  ],
+  cl: [15, 0, 15, 22],
 };
 const BW = 30,
   BH = 22;
@@ -61,6 +68,13 @@ const MAT = {
   b0d: [30, 70, 120],
   b1: [96, 138, 58],
   b1d: [60, 86, 36],
+  r1: [150, 62, 70],
+  r1d: [96, 38, 46],
+  t1: [132, 84, 160],
+  t1d: [82, 50, 104],
+  bone: [214, 204, 178],
+  dread: [70, 116, 176],
+  dreadd: [44, 76, 120],
   skin: [200, 184, 150],
   base: [40, 40, 38],
   shield: [150, 156, 164],
@@ -68,11 +82,11 @@ const MAT = {
   flag0: [52, 120, 196],
   gold: [214, 180, 90],
 };
-const SIDE = [
+let SIDE = [
   { c: '#3d8fe0', cd: 'rgba(61,143,224,.375)', n: 'Angels of Death', s: 'AoD' },
   { c: '#7fb03f', cd: 'rgba(127,176,63,.375)', n: 'Plague Marines', s: 'PM' },
 ];
-const MKC = { g: [163, 168, 174], k: [52, 52, 52], or: [232, 137, 79] };
+const MKC = { g: [163, 168, 174], k: [52, 52, 52], or: [232, 137, 79], sab: [120, 60, 50] };
 /* ---------- terrain: the shared shapes of volkus-pieces.js ---------- */
 function terrain() {
   DOORS = [];
