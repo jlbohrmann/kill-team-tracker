@@ -35,3 +35,16 @@ function fingerGuard(cv, pts, lost) {
   window.addEventListener('blur', clear);
   document.addEventListener('visibilitychange', () => document.hidden && clear());
 }
+/* the door meant by a tap: l = [[x, y, id], ...] in pixels, label and opening of each door; a finger needs about 44 pixels */
+function doorNear(l, x, y) {
+  let r = null,
+    m = 1;
+  l.forEach(([a, b, id]) => {
+    const d = Math.max(Math.abs(x - a) / 24, Math.abs(y - b) / 20);
+    if (d <= m) {
+      m = d;
+      r = id;
+    }
+  });
+  return r;
+}

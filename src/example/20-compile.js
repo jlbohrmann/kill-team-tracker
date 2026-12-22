@@ -21,6 +21,7 @@ KX.compile = function () {
   });
   if (WARN.length && window.console) console.warn('KTEX: ' + WARN.join('\n'));
   KX.warn = WARN;
+  KX.ground = ground;
   return out;
 };
 KX.chapters = () => CH.map(([i, n]) => [i, i + 1 + '. ' + n]);
@@ -31,6 +32,7 @@ function wtable(dc) {
 KX.info = function (sel, S, i) {
   const nt = S.notes[sel.k + ':' + sel.id];
   if (sel.k === 'xw') {
+    exwIndex();
     const e = EXWI[sel.id];
     if (!e) return '';
     const own = [0, 1].map(s => ((S.ply && S.ply[s]) || []).filter(p => p.k === sel.id).map(p => `${SIDE[s].n}: ${esc(p.n)}`)).flat();
@@ -39,7 +41,7 @@ KX.info = function (sel, S, i) {
   if (sel.k === 'door') {
     const d = DOORS[+sel.id];
     if (!d) return '';
-    return `<h4>Door · ${d.p}</h4><div class="st">Opening about ${fmt(d.w || 1.75)} wide: 32 mm and 40 mm bases fit through</div><p>The door is Accessible: operatives move through it normally. The frame around it is Heavy.</p><p><b>Door Fight</b> (Volkus, 1AP): fight an enemy on the other side of the door within 2" as if it were within control range.</p>`;
+    return `<h4>Door</h4><div class="st">${d.p} · ${esc(TRD[PIECES.find(p => p.id === d.p).t][0].replace(/ B$/, ''))}</div>${vdoorHtml()}`;
   }
   if (sel.k === 'op') {
     const o = S.ops.find(x => x.id === sel.id);
@@ -48,9 +50,9 @@ KX.info = function (sel, S, i) {
     const inj = o.w * 2 < o.mw;
     const stt = o.inc
       ? 'Incapacitated: in the rules it is removed at once; shown greyed until the end of the Turning Point, with no effect on the game'
-      : `${o.w}/${o.mw} wounds${inj ? ' · ' + 'injured' : ''} · <span class="ord${o.ord}">${o.ord === 'E' ? 'Engage' : 'Conceal'}</span> · ${o.exp ? 'activated' : 'ready'}${o.tok.includes('poison') ? ' · ☣ ' + 'Poison' : ''}`;
+      : `${o.w}/${o.mw} wounds${inj ? ' · ' + 'injured' : ''} · <span class="ord${o.ord}">${o.ord === 'E' ? 'Engage' : 'Conceal'}</span> · ${o.exp ? 'activated' : 'ready'}`;
     const now = [];
-    if (o.tok.includes('poison')) now.push('☣ Poison token: suffers 1 damage at the start of each of its activations.');
+    o.tok.forEach(t => TOKS[t] && TOKS[t][1] && now.push(TOKS[t][0] + ' ' + TOKS[t][1]));
     if (inj) now.push('Injured (below half wounds): −2" Move and its weapons hit 1 worse.');
     if (!o.inc)
       now.push(
@@ -87,7 +89,7 @@ KX.info = function (sel, S, i) {
   if (sel.k === 'eq') {
     const e = S.eq.find(x => x.id === sel.id);
     if (!e) return '';
-    const d = EQD[e.t];
+    const d = EQD[e.k || e.t];
     return `<h4>${d[0]}</h4><div class="st">${d[1]}</div>${nt ? `<div class="now">${nt}</div>` : ''}<p>${d[2]}</p>`;
   }
   return '';

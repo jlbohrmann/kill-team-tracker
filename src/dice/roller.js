@@ -423,7 +423,7 @@ function renderDice() {
     .filter(Boolean)
     .map(x => `<span class="chip${x.startsWith('⚠') ? ' warn' : ''}">${esc(x)}</span>`)
     .join('')}</div>`;
-  h += `<div class="row" style="margin:10px 0"><button class="pri big" data-a="d-roll">🎲 Roll</button>${d.res ? '<button data-a="d-clear">Reset</button>' : ''}</div>`;
+  h += `<div class="row" style="margin:10px 0"><button class="pri big" data-a="d-roll">🎲 Roll</button>${d.res ? '<button class="big" data-a="d-clear">Reset</button>' : ''}</div>`;
   if (d.res) h += shoot ? shotRes() : fightRes();
   h += abPendHtml();
   h += `<div class="row" style="margin-top:12px"><span class="sm mut">Quick roll:</span>${['D3', '2D3', 'D6', '2D6', 'D3+3'].map(x => rollBtn(x)).join('')}${d.q ? `<b class="sm">${esc(d.q)}</b>` : ''}</div>`;
@@ -497,32 +497,55 @@ function fightRes() {
       `<div class="row"><button class="pri" data-a="d-fstart">Resolve fight →</button></div><p class="hint">Handle re-rolls first. The dice are then locked in.</p>`
     );
   const F = R.f,
-    W = [+d.aW, +d.dW];
-  const lw = s => W[s] - F.dmg[s];
-  const nm = ['Attacker', 'Defender'];
-  const ws = [d.aw, d.dw];
-  h += `<div class="res out"><h4>Resolution</h4><div class="fstat">${[0, 1].map(s => `<div style="--c:${col(s ? d.ds : d.as)}"><b>${nm[s]}</b><span>${Math.max(0, lw(s))}/${W[s]} W</span></div>`).join('')}</div>`;
+    W = [+d.aW, +d.dW],
+    lw = s => Math.max(0, W[s] - F.dmg[s]),
+    nm = fNames().map(esc),
+    ws = [d.aw, d.dw],
+    un = s => F.tok[s].filter(t => !t.u),
+    kn = k => (k === 'c' ? 'critical' : 'normal'),
+    cl = s => col(s ? d.ds : d.as);
+  /* what is left: wounds and unused successes of both sides */
+  const left = s => {
+    const c = un(s).filter(t => t.k === 'c').length,
+      n = un(s).length - c;
+    return c + n ? [c && c + ' critical', n && n + ' normal'].filter(Boolean).join(', ') : 'none';
+  };
+  h += `<div class="res out"><h4>The fight, one success at a time</h4>${F.done ? '' : `<div class="fstat">${[0, 1].map(s => `<div style="--c:${cl(s)}"><b>${nm[s]}</b><span>${lw(s)} of ${W[s]} wounds</span><span class="sm mut">Successes left: ${left(s)}</span></div>`).join('')}</div>`}`;
+  if (F.log.length)
+    h += fightList(
+      [0, 1].map(s => ({ n: nm[s], c: cl(s), w: W[s], m: W[s] })),
+      F.log.map(x => (typeof x === 'string' ? esc(x) : { ...x, t: x.t && esc(x.t) })),
+    );
   if (F.done)
-    h += `<div class="dmg"><b>${F.dmg[1]}</b> : <b>${F.dmg[0]}</b> <span>damage (defender : attacker)${lw(1) <= 0 ? ' · defender incapacitated' : lw(0) <= 0 ? ' · attacker incapacitated' : ''}</span></div>`;
+    h += `<p><b>The fight is over.</b> ${[0, 1].map(s => `${nm[s]}: ${lw(s) ? `${lw(s)} of ${W[s]} wounds left` : '<b>incapacitated</b>'}.`).join(' ')}</p>`;
   else {
     const s = F.turn,
       o = 1 - s;
     const mine = F.tok[s],
       opp = F.tok[o];
     h += abFightHint(F, s);
-    h += `<p><b style="color:${col(s ? d.ds : d.as)}">${nm[s]}</b> is up: select one of your successes, then strike or block.</p><div class="dice">${mine.map((t, i) => (t.u ? '' : `<button class="die ${t.k}${F.pick === i ? ' sel' : ''}" data-a="d-fpick" data-i="${i}">${t.k === 'c' ? 'K' : 'N'}</button>`)).join('')}</div>`;
+    h += `<p><b style="color:${cl(s)}">${nm[s]}</b> is up${un(o).length ? '' : ` (${nm[o]} has no successes left)`}. Use one success:</p><div class="row fuse">${mine.map((t, i) => (t.u ? '' : `<button class="${t.k === 'c' ? 'c' : ''}${F.pick === i ? ' sel' : ''}" data-a="d-fpick" data-i="${i}" aria-pressed="${F.pick === i}">${t.k === 'c' ? 'Critical' : 'Normal'}</button>`)).join('')}</div>`;
     if (F.pick != null && mine[F.pick] && !mine[F.pick].u) {
       const t = mine[F.pick];
-      const dm = t.k === 'c' ? +ws[s].cd : +ws[s].nd;
+      const E = effDmg(s ? 'dw' : 'aw', o),
+        dm = t.k === 'c' ? E.cd : E.nd;
       const bru = rl(ws[o], 'bru');
+      /* the same kind of success is offered only once */
       const can = opp
         .map((x, j) => ({ x, j }))
-        .filter(({ x }) => !x.u && (t.k === 'c' || x.k === 'n' || frDuel(s)) && !(bru && t.k !== 'c') && F.fanat !== s);
-      h += `<div class="row" style="margin-top:6px"><button class="pri" data-a="d-strike">Strike: ${dm} damage</button>${can.map(({ x, j }) => `<button data-a="d-block" data-j="${j}">Block: ${x.k === 'c' ? 'Critical' : 'normal'} success</button>`).join('')}</div>${bru && t.k !== 'c' ? '<p class="hint">Brutal: you cannot block with normal successes.</p>' : ''}`;
-    }
+        .filter(({ x }) => !x.u && (t.k === 'c' || x.k === 'n' || frDuel(s)) && !(bru && t.k !== 'c') && F.fanat !== s)
+        .filter(({ x }, i, l) => l.findIndex(y => y.x.k === x.k) === i);
+      h += `<div class="fch2"><button class="pri" data-a="d-strike"><b>Strike</b><span>${dm} damage: ${nm[o]} ${lw(o)} → ${Math.max(0, lw(o) - dm) || 'incapacitated'}</span></button>${can.map(({ x, j }) => `<button data-a="d-block" data-j="${j}"><b>Block</b><span>${nm[o]} loses a ${kn(x.k)} success</span></button>`).join('')}</div>${bru && t.k !== 'c' ? '<p class="hint">Brutal: you cannot block with normal successes.</p>' : ''}`;
+    } else h += '<p class="hint">Strike inflicts damage at once. Block cancels one success of the enemy; a normal success cannot block a critical one.</p>';
   }
-  h += `<ol class="log" style="margin-top:8px">${F.log.map(x => `<li>${esc(x)}</li>`).join('')}</ol>${F.done && (G_op('a') || G_op('d')) ? `<button class="pri" data-a="d-fapply">Apply damage to the game</button>` : ''}${!F.done ? '<button data-a="d-fend" style="margin-top:6px">End resolution</button>' : ''}</div>`;
+  h += `${F.done && (G_op('a') || G_op('d')) ? `<button class="pri" data-a="d-fapply">Apply damage to the game</button>` : ''}${!F.done ? '<button data-a="d-fend" style="margin-top:6px">End the fight here</button>' : ''}</div>`;
   return h;
+}
+/* names of both sides in a fight: the operatives, or attacker and defender when none are selected */
+function fNames() {
+  const a = G_op('a'),
+    b = G_op('d');
+  return [a ? a.name + (b && b.name === a.name ? ' (attacker)' : '') : 'Attacker', b ? b.name + (a && b.name === a.name ? ' (defender)' : '') : 'Defender'];
 }
 function fNext() {
   const F = D().res.f,
@@ -725,8 +748,8 @@ function onDiceClick(a, t) {
         B = evalAtk(1, R.b);
       const tok = X => [...Array(X.C)].map(() => ({ k: 'c' })).concat([...Array(X.N)].map(() => ({ k: 'n' })));
       R.f = { tok: [tok(A), tok(B)], turn: 0, dmg: [B.dev, A.dev], shock: [0, 0], log: [], pick: null, done: false };
-      if (A.dev) R.f.log.push('Devastating: defender suffers ' + A.dev + ' damage');
-      if (B.dev) R.f.log.push('Devastating: attacker suffers ' + B.dev + ' damage');
+      if (A.dev) R.f.log.push({ s: 0, k: 'dev', d: A.dev });
+      if (B.dev) R.f.log.push({ s: 1, k: 'dev', d: B.dev });
       const F = R.f;
       if (!F.tok[0].length) F.turn = 1;
       if ((!F.tok[0].length && !F.tok[1].length) || +d.aW - F.dmg[0] <= 0 || +d.dW - F.dmg[1] <= 0) F.done = true;
@@ -745,19 +768,19 @@ function onDiceClick(a, t) {
         w = s ? d.dw : d.aw;
       const E = effDmg(s ? 'dw' : 'aw', o);
       let dm = t0.k === 'c' ? E.cd : E.nd;
+      const rem = [];
       t0.u = 1;
       if (t0.k === 'n' && dm > 0 && dOptE(o).ih && !(dOp(o) || {}).ihU && !(F.ihs && F.ihs[o])) {
         F.ihs = F.ihs || [0, 0];
         F.ihs[o] = 1;
-        F.log.push('Iron Halo / Impending Apotheosis: damage ignored');
+        rem.push('Iron Halo / Impending Apotheosis: the damage is ignored.');
         dm = 0;
       }
-      const nm = ['Attacker', 'Defender'];
-      let drs = '';
+      const nm = fNames();
       const dr = drRule(o);
       if (dr && dm >= dr[1]) {
         const r = d6();
-        drs = ' (' + dr[0] + ' D6 ' + r + (r >= dr[2] ? ' → −1' : '') + ')';
+        rem.push(`${dr[0]}: ${nm[o]} rolls a ${r}, ${r >= dr[2] ? '1 damage less' : 'no effect'}.`);
         if (r >= dr[2]) dm--;
       }
       F.dmg[o] += dm;
@@ -767,10 +790,11 @@ function onDiceClick(a, t) {
         F.hit[s] = 1;
         if (t0.k === 'c') F.cr[s] = 1;
       }
-      F.log.push(nm[s] + ': strike with ' + (t0.k === 'c' ? 'Critical' : 'normal') + ' → ' + dm + ' damage' + drs);
+      const L = { s, k: t0.k, d: dm };
+      F.log.push(L);
       if (t0.k === 'c' && rl(w, 'sho') && !F.shock[s] && frResol(o)) {
         F.shock[s] = 1;
-        F.log.push('Resolute: not affected by Shock');
+        rem.push('Resolute: not affected by Shock.');
       }
       if (t0.k === 'c' && rl(w, 'sho') && !F.shock[s]) {
         F.shock[s] = 1;
@@ -779,14 +803,15 @@ function onDiceClick(a, t) {
         const j2 = j >= 0 ? j : op.findIndex(x => !x.u);
         if (j2 >= 0) {
           op[j2].u = 1;
-          F.log.push('Shock: ' + nm[o] + ' loses a ' + (op[j2].k === 'c' ? 'Critical' : 'normal success'));
+          rem.push(`Shock: ${nm[o]} also loses a ${op[j2].k === 'c' ? 'critical' : 'normal'} success.`);
         }
       }
       if (F.fanat != null) {
         F.fanatUsed = 1;
         F.fanat = null;
-        F.log.push('Fanatical Retribution');
+        rem.push('Fanatical Retribution: struck before being removed.');
       }
+      if (rem.length) L.t = rem.join(' ');
       fNext();
       break;
     }
@@ -797,7 +822,7 @@ function onDiceClick(a, t) {
       F.bsUsed = 1;
       F.turn = 1;
       F.pick = null;
-      F.log.push('Bladed Stance');
+      F.log.push('Bladed Stance: the defender acts first and blocks.');
       break;
     }
     case 'd-block': {
@@ -809,7 +834,7 @@ function onDiceClick(a, t) {
       F.tok[s][F.pick].u = 1;
       const x = F.tok[o][+t.dataset.j];
       x.u = 1;
-      F.log.push(['Attacker', 'Defender'][s] + ': block against ' + (x.k === 'c' ? 'Critical' : 'normal success'));
+      F.log.push({ s, k: x.k === 'c' ? 'bc' : 'bn' });
       fNext();
       break;
     }

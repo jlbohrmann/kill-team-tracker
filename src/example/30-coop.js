@@ -244,7 +244,7 @@ st({
     P(
       `The NPOs are set up first, all with a <b>Conceal</b> order, wholly within their drop zone, spread out and in cover. Following the threat principle the players pick the spots that are worst for themselves: right behind the east walls of ruins ${LK('tr:C', 'C')} and ${LK('tr:E', 'E')}, where shots from the west cannot reach them.`,
     ) +
-    R('Conceal:', 'an operative with a Conceal order is not a valid target while it is in cover. It cannot Shoot or Charge and cannot counteract.'),
+    R('Conceal:', 'an operative with a Conceal order is not a valid target while it is in cover. It cannot Shoot or Charge, and normally cannot counteract (Angels of Death can, whatever their order).'),
   f: { x: 23, y: 11, d: 26, yaw: -0.5, p: 0.95 },
 });
 st({
@@ -572,12 +572,21 @@ st({
     ) +
     DI(
       [
-        ['Trooper Brawler (blades: 4 dice, 4+, damage 3/4, Ceaseless): 4, 4, 3, 1. Ceaseless: re-roll all 1s → 5', 'n4 n4 f3 r1>n5'],
-        ['Grenadier (chainsword: 5 dice, 3+, damage 4/5): 6, 5, 3, 2, 1. Balanced (Assault): the 1 → 3', 'c6 n5 n3 f2 r1>n3'],
+        ['Trooper Brawler · blades: 4 dice, hits on 4+, damage 3 (critical 4). Ceaseless: it re-rolls the 1 and gets a 5', 'n4 n4 f3 r1>n5'],
+        ['Grenadier · chainsword: 5 dice, hits on 3+, damage 4 (critical 5). Balanced (Assault doctrine): he re-rolls the 1 and gets a 3', 'c6 n5 n3 f2 r1>n3'],
       ],
-      'The attacker resolves first, then they alternate: TB strikes 3 (GRN 11) · GRN strikes critical 5 (TB 2) · TB strikes 3 (GRN 8) · GRN strikes 4: the Trooper Brawler is incapacitated.',
     ) +
-    R('Fight:', 'both roll at once. Each success can strike (deal its damage) or block one enemy success (a critical blocks either, a normal only a normal). The attacker resolves the first dice.'),
+    R('How a fight works:', 'both roll at the same time. Then they take turns, the attacker first, and each turn uses up one success: to <b>strike</b> (inflict its damage) or to <b>block</b> (cancel one enemy success; a normal one cannot cancel a critical one).') +
+    FI(
+      ['tb', 7],
+      ['grn', 14],
+      [
+        ['tb', 'n', 3],
+        ['grn', 'c', 5],
+        ['tb', 'n', 3],
+        ['grn', 'n', 4, 'The fight ends at once. Successes that are left over are lost.'],
+      ],
+    ),
   f: () => fo('grn', 16, { yaw: 0.2, p: 0.8 }),
 });
 st({
@@ -616,18 +625,27 @@ st({
     ) +
     DI(
       [
-        ['1st Fight · HB (5 dice, 3+, damage 4/5, Ceaseless): 6, 4, 2, 1, 1. Ceaseless: the 1s → 5, 2', 'c6 n4 f2 r1>n5 r1>f2'],
-        ['WAR (chainsword 5 dice, 3+): 5, 3, 2, 2, 1. Balanced: the 1 → 2', 'n5 n3 f2 f2 r1>f2'],
+        ['<b>First fight.</b> Heavy Brawler: 5 dice, hits on 3+, damage 4 (critical 5). Ceaseless: it re-rolls both 1s and gets a 5 and a 2', 'c6 n4 f2 r1>n5 r1>f2'],
+        ['Warrior · chainsword: 5 dice, hits on 3+, damage 4 (critical 5). Balanced: he re-rolls the 1 and gets a 2', 'n5 n3 f2 f2 r1>f2'],
       ],
-      'HB strikes critical 5 (WAR 5) · WAR strikes 4 (HB 10) · HB strikes 4 (WAR 1) · WAR blocks the last hit.',
+    ) +
+    FI(
+      ['hb', 14],
+      ['war', 10],
+      [
+        ['hb', 'c', 5],
+        ['war', 'n', 4],
+        ['hb', 'n', 4],
+        ['war', 'bn', 0, 'With 1 wound left, the Warrior stops the last strike instead of striking himself.'],
+      ],
     ) +
     DI(
       [
-        ['2nd Fight · HB: 6, 3, 2, 2, 1. Ceaseless: the 2s → 4, 1', 'c6 n3 r2>n4 r2>f1 f1'],
-        ['WAR, injured (hits on 4+ now): 4, 3, 1, 1, 1. Balanced: one 1 → 2', 'n4 f3 f1 f1 r1>f2'],
+        ['<b>Second fight.</b> Heavy Brawler, same weapon. Ceaseless: it re-rolls both 2s and gets a 4 and a 1', 'c6 n3 r2>n4 r2>f1 f1'],
+        ['Warrior, now injured: he hits on 4+. Balanced: he re-rolls one 1 and gets a 2', 'n4 f3 f1 f1 r1>f2'],
       ],
-      'HB strikes the critical first: 5 damage. The Warrior is incapacitated.',
     ) +
+    FI(['hb', 10], ['war', 1], [['hb', 'c', 5, 'The attacker starts, so the Warrior never gets to use his success.']]) +
     R('Injured:', 'below half its wounds an operative has −2" Move and its weapons hit 1 worse.'),
   f: () => fo('hb', 16, { yaw: 0.4, p: 0.8 }),
 });
@@ -652,10 +670,18 @@ st({
     ) +
     DI(
       [
-        ['SGT (chainsword 4 dice, 3+, damage 4/5): 6, 5, 2, 1. Balanced (Assault): the 1 → 4', 'c6 n5 f2 r1>n4'],
-        ['HB: 6, 4, 3, 2, 2. Ceaseless: the 2s → 5, 1', 'c6 n4 n3 r2>n5 r2>f1'],
+        ['Sergeant · chainsword: 4 dice, hits on 3+, damage 4 (critical 5). Balanced (Assault doctrine): he re-rolls the 1 and gets a 4', 'c6 n5 f2 r1>n4'],
+        ['Heavy Brawler: 5 dice, hits on 3+, damage 4 (critical 5). Ceaseless: it re-rolls both 2s and gets a 5 and a 1', 'c6 n4 n3 r2>n5 r2>f1'],
       ],
-      'SGT strikes the critical: 5 + 1 (Shock Assault) = 6, and Shock discards one of the Brawler\'s normal successes (HB 4) · HB strikes critical 5 (SGT 10) · SGT strikes 4: the Heavy Brawler is incapacitated.',
+    ) +
+    FI(
+      ['sgt2', 15],
+      ['hb', 10],
+      [
+        ['sgt2', 'c', 6, '5 critical damage and 1 extra from Shock Assault. <b>Shock</b>: the Heavy Brawler also loses one normal success.'],
+        ['hb', 'c', 5],
+        ['sgt2', 'n', 4],
+      ],
     ) +
     R('Dueller:', 'his normal successes could also block the Brawler\'s critical successes. Here striking first was better: the Brawler was nearly finished.'),
   f: () => fo('sgt2', 16, { yaw: 0.3, p: 0.8 }),

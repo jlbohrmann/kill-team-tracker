@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 /* Test of the top-down map view: zoom, move, turn and recenter with mouse, two fingers and buttons, in the killzone tab and the example game.
-   node tools/test-map.cjs [--shots DIR] */
+   node tools/test-map.cjs [--shots DIR] [--phone=killzone|example] */
 const { chromium, devices } = require('playwright');
 const path = require('path');
+const ONLY = (process.argv.find(a => a.startsWith('--phone=')) || '').slice(8); /* only the phone views of the killzone tab or the example: two runs side by side take half the time */
 const i = process.argv.indexOf('--shots'), SHOTS = i < 0 ? '' : process.argv[i + 1];
 const FILE = path.join(__dirname, '..', 'source', 'artifact.html');
 let bad = 0;
@@ -57,6 +58,7 @@ const near = (a, b, t = 1.5) => Math.hypot(a[0] - b[0], a[1] - b[1]) < t;
   /* buttons */
   await btn('zin'); ok((await w()) > w0 * 1.3, 'zoom in button');
   await btn('zout'); await isHome('zoom out button returns to the whole board');
+  await btn('zout'); await btn('zout'); await btn('zout'); await btn('zout'); await btn('zout'); { const q = await w(); ok(q < w0 * 0.55 && q > w0 * 0.45, 'zooms out to half the size and no further'); } await btn('ctr'); await isHome('recenter after zooming out');
   await btn('turn');
   { const a = await at(0, 0), c = await at(30, 0); ok(Math.abs(a[0] - c[0]) < 1 && a[1] < c[1], 'quarter turn clockwise'); ok([a, c, await at(0, 22), await at(30, 22)].every(z => z[0] > 0 && z[1] > 0 && z[0] < b.width && z[1] < b.height), 'the turned board fits'); }
   await shot('3-turned');
@@ -94,14 +96,14 @@ const near = (a, b, t = 1.5) => Math.hypot(a[0] - b[0], a[1] - b[1]) < t;
   m.on('pageerror', e => ok(false, 'iPhone: page error ' + e.message));
   await m.goto('file://' + FILE);
   const T = (type, q) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: q.map((a, i) => ({ x: a[0], y: a[1], id: i + 1 })) });
-  const touch = async (A, B) => {
+  const touch = async (A, B, rest = 800) => {
     const F = [A, B].filter(Boolean);
     await T('touchStart', [A[0]]);
     if (B) await T('touchStart', F.map(q => q[0]));
     for (let k = 1; k <= 10; k++) { await T('touchMove', F.map(q => q[0].map((v, j) => v + ((q[1][j] - v) * k) / 10))); await m.waitForTimeout(16); }
     if (B) await T('touchEnd', [A[1]]);
     await T('touchEnd', []);
-    await m.waitForTimeout(800);
+    await m.waitForTimeout(rest);
   };
   const views = [
     ['killzone 3D', '#kz', () => m.evaluate(() => document.querySelector('#kzbar [data-kz="iso"]').click()), '#kzctr'],
@@ -110,7 +112,8 @@ const near = (a, b, t = 1.5) => Math.hypot(a[0] - b[0], a[1] - b[1]) < t;
     ['example map', '#kx-cv', () => m.click('#kx-view'), '#kx-ctr'],
   ];
   await m.click('[data-tab="kz"]').catch(() => {});
-  for (const [n, sel, go, ctr] of views) {
+  const doorBox = ex => m.evaluate(ex => { const e = document.querySelector(ex ? '#kx-pop' : '#info'); return e && !e.hidden ? e.innerText : ''; }, ex);
+  for (const [n, sel, go, ctr] of views.filter(v => !ONLY || v[0].startsWith(ONLY))) {
     await go();
     await m.waitForTimeout(900);
     await m.locator(sel).scrollIntoViewIfNeeded();
@@ -133,6 +136,50 @@ const near = (a, b, t = 1.5) => Math.hypot(a[0] - b[0], a[1] - b[1]) < t;
       ok((await m.evaluate(() => scrollY)) === top && (await m.evaluate(() => visualViewport.scale)) === 1, `${n}${t}: the page stays where it is`);
     };
     await round('');
+    /* doors: a tap beside the label opens the rule box and it stays open; dragging from a door does not */
+    {
+      const ex = sel === '#kx-cv', hide = () => m.evaluate(ex => (ex ? document.querySelector('#kx-pop .x') : document.querySelector('#info .ix')).click(), ex);
+      await center();
+      /* where the doors are now, once the camera has come to rest (it glides, slower on a busy computer) */
+      const doors = async () => {
+        let a = '', d;
+        for (let i = 0; i < 40; i++) {
+          d = await m.evaluate(([ex, s]) => { const r = document.querySelector(s).getBoundingClientRect(); return (ex ? KTEX : KTK).doorPx().map(q => [q[0] + r.x, q[1] + r.y, q[2]]); }, [ex, sel]);
+          const b = d.map(q => q.slice(0, 2).map(Math.round)).join();
+          if (b === a) break;
+          a = b;
+          await m.waitForTimeout(150);
+        }
+        return d;
+      };
+      const D = await doors();
+      ok(D.length === 4, `${n}: four doors on the map, got ${D.length}`);
+      const tapped = [];
+      let beside = 0;
+      const free = q => m.evaluate(([s, a, b]) => document.elementFromPoint(a, b) === document.querySelector(s), [sel, ...q]);
+      for (const [, , id] of D) {
+        /* on the label: always the door; beside it: the door unless another label or an operative lies there */
+        for (const [dx, dy] of [[0, 0], [14, 11]]) {
+          const [x, y] = (await doors()).find(z => z[2] === id), q = [x + dx, y + dy];
+          if (!(await free(q))) continue; /* outside the picture or under a button */
+          await touch([q, q], null, 450);
+          const t = await doorBox(ex), good = /Door Fight/.test(t) && /additional 1/.test(t);
+          if (dx) beside += good;
+          else {
+            tapped.push(id);
+            ok(good, `${n}: tap on door ${id} opens the door rules, got "${t.slice(0, 40)}"`);
+            if (SHOTS && tapped.length === 1) await m.screenshot({ path: path.join(SHOTS, 'door-' + n.replace(' ', '-') + '.png') });
+          }
+          if (t) await hide();
+        }
+      }
+      ok(beside > 1, `${n}: a tap beside the label is enough, worked for ${beside}`);
+      ok(tapped.length > 1, `${n}: doors can be tapped, got ${tapped.length}`);
+      const q = (await doors()).find(z => z[2] === tapped[0]).slice(0, 2);
+      await touch([q, [q[0] + 40, q[1] + 20]]);
+      ok(!(await doorBox(ex)), `${n}: dragging from a door opens nothing`);
+      await center();
+    }
     /* a finger that never says goodbye */
     await m.evaluate(([s, x, y]) => document.querySelector(s).dispatchEvent(new PointerEvent('pointerdown', { pointerId: 99, pointerType: 'touch', clientX: x, clientY: y, bubbles: true })), [sel, c[0] - 90, c[1] - 60]);
     await round(' after a lost finger');
@@ -141,7 +188,9 @@ const near = (a, b, t = 1.5) => Math.hypot(a[0] - b[0], a[1] - b[1]) < t;
   }
 
   /* after moving, the picture must come back in full resolution */
-  await m.click('#kx-view'); await m.waitForTimeout(500);
+  if (ONLY === 'killzone') await m.evaluate(() => KTEX.open(5));
+  else await m.click('#kx-view');
+  await m.waitForTimeout(500);
   await m.evaluate(() => KTEX._set({ yaw: 1 }));
   await m.waitForTimeout(3500);
   ok(await m.evaluate(() => { const c = document.querySelector('#kx-cv'); return c.width >= c.getBoundingClientRect().width * 1.9; }), 'example game: full resolution at rest');

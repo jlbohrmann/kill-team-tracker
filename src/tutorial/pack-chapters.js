@@ -149,7 +149,7 @@ function renderTut() {
  <div class="row tt-nav"><button data-a="tut-go" data-v="${i - 1}" ${i ? '' : 'disabled'}>← Back</button>${i < L.length - 1 ? `<button class="pri" data-a="tut-go" data-v="${i + 1}">Next →</button>` : `<button class="pri" data-a="tut-setup">Go to setup</button>`}<span class="sp"></span>
  <label class="f" style="min-width:220px">Chapter<select data-tut="ch">${secs.map(sx => `<optgroup label="${esc(sx)}">${L.map((x, j) => (x.s === sx ? `<option value="${j}" ${j === i ? 'selected' : ''}>${j + 1}. ${esc(tH(x))}</option>` : '')).join('')}</optgroup>`).join('')}</select></label></div>
  <p class="hint">Rules in our own words, based on Kill Team 2024 with the updates up to December 2026. The official Games Workshop rules are binding: ${xlnk(GWDL, 'Downloads on Warhammer Community')}. Quick full text: ${lnk('the-rules/core-rules', 'Core Rules on Wahapedia')}${md === 'pve' ? ' · ' + lnk('the-rules/the-missions', 'Joint Ops in the Core Book') : ''}${md === 'njo' || md === 'nvs' ? ' · ' + nLink('', 'Nemesis Operatives on Wahapedia') + ' · ' + xlnk(NAMBPDF, 'Ambull pack (PDF)') + ' · ' + xlnk(NARCPDF, 'Archivist pack (PDF)') : ''}. In case of differences, the official version applies.</p>
- <div class="row"><button data-a="tut-close">Close tutorial</button>${ML(S.cfg.mode) === 'nvs' ? '' : `<button data-ex="open" data-scn="${ML(S.cfg.mode)}" class="pri">▶ Play example game</button>`}</div>`;
+ <div class="row"><button data-a="tut-close">Close tutorial</button>${ML(S.cfg.mode) === 'nvs' ? '' : `<button data-ex="open" data-scn="${exScn(S.cfg.mode, S.cfg.pack)}" class="pri">▶ Play example game</button>`}</div>`;
 }
 function tutBox(step) {
   const T = tutS();
@@ -279,7 +279,7 @@ function scoreEntry() {
   const row = s => `<tr><td><b style="color:${col(s)}">${esc(pname(s))}</b></td>
   <td>${vpCell(s, 'c', tp)}</td>${P.tac ? `<td>${vpCell(s, 't', tp)}${(G.tacRev[s] || G.over) && tacName(s) && findTac(tacName(s)) ? `<div>${ib(opKey(tacName(s)), tacName(s) + ' reveal')}</div>` : ''}</td>` : ''}<td>${grade(s)}<br><span class="sm mut">${kills(s)} Kills</span></td></tr>`;
   const cr = P.crit.find(c => c[0] === S.cfg.crit);
-  return `<div class="box"><h3>VP in TP ${G.tp}</h3><table class="vp"><thead><tr><th></th><th>Crit Op${cr ? ib(opKey(cr[0]), cr[0] + ' reveal') : ''}</th>${P.tac ? '<th>Tac Op</th>' : ''}<th>Kill grade${ib('g|kill', 'Explain Kill Op')}</th></tr></thead><tbody>${row(0)}${row(1)}</tbody></table>
+  return `<div class="box"><h3>VP in TP ${G.tp}</h3><table class="vp vpe"><thead><tr><th></th><th>Crit Op${cr ? ib(opKey(cr[0]), cr[0] + ' reveal') : ''}</th>${P.tac ? '<th>Tac Op</th>' : ''}<th>Kill grade${ib('g|kill', 'Explain Kill Op')}</th></tr></thead><tbody>${row(0)}${row(1)}</tbody></table>
  ${cr ? `<p class="hint"><b>${esc(cr[0])}</b>${ib(opKey(cr[0]), cr[0] + ' reveal')} ${esc(cr[1])}</p>` : ''}<p class="hint">The Kill Op counts automatically via incapacitated operatives.${P.prim ? ' Each op scores no more than 6VP.' : ' At the end of TP 4 there is 1VP for the higher kill grade.'}</p></div>`;
 }
 function vpCell(s, k, tp) {
@@ -314,7 +314,7 @@ function vpTable() {
  <tr><td>Crit Op</td>${[0, 1, 2, 3].map(i => `<td>${G.vp.c[s][i]}</td>`).join('')}<td class="tot">${v.c}</td></tr>
  ${P.tac ? `<tr><td>Tac Op</td>${[0, 1, 2, 3].map(i => `<td>${G.vp.t[s][i]}</td>`).join('')}<td class="tot">${v.t}</td></tr>` : ''}
  <tr><td>Kill Op</td><td colspan="4" class="sm mut">Grade ${grade(s)} · ${kills(s)} of ${G.start[1 - s]} enemy operatives</td><td class="tot">${v.k}</td></tr>
- ${G.over && P.prim && G.prim[s] ? `<tr><td>Primary-Bonus</td><td colspan="4"></td><td class="tot">+${Math.ceil(v[G.prim[s]] / 2)}</td></tr>` : ''}
+ ${G.over && P.prim && G.prim[s] ? `<tr><td>Primary bonus</td><td colspan="4"></td><td class="tot">+${Math.ceil(v[G.prim[s]] / 2)}</td></tr>` : ''}
  <tr><td><b>Total</b></td><td colspan="4"></td><td class="tot" style="color:${col(s)}">${total(s)}</td></tr>`;
   };
   return `<table class="vp"><thead><tr><th>Op</th><th>TP1</th><th>TP2</th><th>TP3</th><th>TP4</th><th>Σ</th></tr></thead><tbody>${rows(0)}${rows(1)}</tbody></table>`;
