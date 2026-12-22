@@ -1,0 +1,680 @@
+/* Adapter of the stress test: the ONLY file that knows how the tracker works inside. After a change of the tracker's code
+   (renamed functions, other fields) only this file has to follow; the checks and the reference rules stay as they are.
+
+   Node side:  const app = await open(browser, file, { cfg, viewport })
+               app.run(name, ...args)   calls a function of the library below inside the page
+               app.errors               page errors and warnings since the start
+   Page side:  LIB is run once in the scope of the tracker and offers window.KTS. Everything that a player does goes through real
+               buttons (press), only the bulk checks of the dice rules call the dice functions directly. */
+const fs = require('fs'),
+  os = require('os'),
+  path = require('path');
+
+const HOOK = 'function save() {'; // this place must exist once in the page; the test puts its entrance in front of it
+const copies = {};
+function hooked(file) {
+  if (copies[file]) return copies[file];
+  const page = fs.readFileSync(file, 'utf8');
+  if (page.split(HOOK).length !== 2) throw Error(`stress test: "${HOOK}" not found once in ${file}; adapt HOOK in tools/stress/app.cjs`);
+  const tmp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'ktstress-')), 'page.html');
+  fs.writeFileSync(tmp, page.replace(HOOK, () => 'window.__ev = s => eval(s);\n' + HOOK));
+  return (copies[file] = tmp);
+}
+/* parts of the tracker that the library needs; a missing one is reported by name instead of failing somewhere */
+const NEEDS = [
+  'S', 'g', 'render', 'defS', 'D', 'defD', 'evalAtk', 'defPlan', 'resolveShot', 'atkOf', 'accOf', 'effDmg', 'onDiceClick', 'onDiceField', 'renderDice', 'wpObj', 'tplOf', 'tdOf',
+  'TD', 'TEAM', 'MODES', 'PACKS', 'PACKLIST', 'MISSIONS', 'NMIS', 'NPOD', 'NPOC', 'NPOW', 'NWP', 'NTR', 'NALG', 'NSZ', 'NTAB', 'EQUIP', 'KZ', 'UACT', 'CTX', 'TOKT', 'TMKT', 'BASEACT', 'WR', 'PLOYX',
+  'setupProblem', 'canAdvance', 'startGame', 'ploySync', 'undo', 'redo', 'infoContent', 'frApl', 'moveNow', 'isInj', 'total', 'opVP', 'grade', 'pve', 'nem', 'ktMigrate', 'fxOwn', 'fxPloys', 'fxAlways', 'nemProf', 'nemErr', 'ployWhy',
+];
+
+/* ================= library inside the page ================= */
+/* eslint-disable no-undef */
+function LIB() {
+  const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
+  const T = {};
+  /* ---------- deterministic dice: queued values first, then a seeded sequence ---------- */
+  let queue = [],
+    seed = 1;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  Math.random = rnd;
+  crypto.getRandomValues = a => {
+    for (let i = 0; i < a.length; i++) a[i] = a.length === 1 && queue.length ? queue.shift() - 1 : a.length === 1 ? Math.floor(rnd() * 6) : Math.floor(rnd() * 4294967296);
+    return a;
+  };
+  window.confirm = () => true;
+  window.open = () => null;
+  T.seed = n => void ((seed = (n * 7919) % 2147483646 || 1), (queue = []));
+  T.dice = l => void (queue = l.slice());
+  T.left = () => queue.length;
+
+  /* ---------- what the tracker stores ---------- */
+  const row = w => w.slice(0, 7);
+  T.data = () => ({
+    teams: Object.keys(TD).map(k => {
+      const t = TD[k];
+      return {
+        key: k, name: TEAM[k], size: t.size, arch: t.arch, fac: (t.fac || []).map(x => x[0]), ploys: t.ploys.map(x => [x[0], x[1]]), eq: t.eq.map(x => x[0]), xw: (t.xw || []).map(row),
+        ops: t.ops.map(o => ({ k: o.k, n: o.n, apl: o.apl, mv: o.mv, sv: o.sv, w: o.w, lead: !!o.lead, multi: o.multi || o.slots || 1, wp: o.wp.map(row), ab: o.ab.map(x => x[0]), act: (UACT[o.k] || []).map(x => x[1]) })),
+        tokens: (TOKT[k] || []).map(x => ({ k: x.k, n: x.n, on: x.on, lv: x.lv ? x.lv.length : 0, derived: !!x.get })), markers: (TMKT[k] || []).map(x => x.n),
+      };
+    }),
+    otherTeams: Object.keys(TEAM).filter(k => !TD[k]),
+    npo: Object.keys(NPOD).map(k => ({ k, n: NPOD[k][1], apl: NPOD[k][2], mv: NPOD[k][3], sv: NPOD[k][4], w: NPOD[k][5], pts: NPOD[k][6], wp: NPOD[k][9].map(row), ab: (NPOD[k][11] || []).map(x => x[0]) })),
+    core: Object.keys(NPOC).map(k => ({ k, n: NPOC[k][0], apl: NPOC[k][1], mv: NPOC[k][2], sv: NPOC[k][3], w: NPOC[k][4], wp: ((NPOW[k] || {}).wp || []).map(row) })),
+    nemWeapons: NWP.flatMap(w => (w[10] ? w[10].map(p => [w[1] + ' (' + p[0] + ')', w[2], ...p.slice(1, 6), w[8]]) : [[...w.slice(1, 8), w[8]]])),
+    nemTraits: NTR.map(x => x[1]), allegiances: Object.keys(NALG).map(k => [k, NALG[k][1]]), nemSizes: NSZ, nemTable: NTAB,
+    modes: Object.keys(MODES), packs: PACKLIST.slice(), missions: Object.keys(MISSIONS), nemMissions: Object.keys(NMIS).map(k => ({ k, n: NMIS[k].n, set: NMIS[k].set })),
+    packData: Object.fromEntries(PACKLIST.map(k => [k, { n: PACKS[k].n, kill: PACKS[k].kill, crit: (PACKS[k].crit || []).map(x => x[0]), tac: PACKS[k].tac ? Object.fromEntries(Object.entries(PACKS[k].tac).map(([a, l]) => [a, l.map(x => x[0])])) : null, prim: !!PACKS[k].prim, cards: !!PACKS[k].cards }])),
+    equip: EQUIP.map(e => ({ k: e[0], n: e[1], uses: e[2] })), actions: BASEACT.map(x => x.slice(0, 3)), rules: WR.map(r => r[1]), tactics: Object.keys(CTX), killzones: Object.keys(KZ),
+  });
+
+  /* ---------- dice rules in bulk, without a game ---------- */
+  const pure = f => {
+    const keep = [S.g, S.dice];
+    S.g = null;
+    try {
+      return f();
+    } finally {
+      [S.g, S.dice] = keep;
+    }
+  };
+  const auto = n => Array.from({ length: n }, () => ({ auto: 1, v: 0 })),
+    vals = l => l.map(v => ({ v }));
+  function showShot(d) {
+    const A = evalAtk(0, d.res.a),
+      P = defPlan(A),
+      X = resolveShot(A, d.res.d.slice(0, P.roll), P);
+    return { valid: P.valid, hit: A.h, atk: d.res.a.length, auto: d.res.a.filter(x => x.auto).length, C: A.C, N: A.N, dev: A.dev, dice: P.n, coverN: P.cs, coverC: P.cc, roll: P.roll, CS: X.CS, NS: X.NS, remC: X.best.remC, remN: X.best.remN, dmg: X.dmg };
+  }
+  const setCond = (d, c) => Object.assign(d.cond, { cover: c.cover, obs: !!c.obscured, near2: !!c.near, van: c.vantage || 0, vimp: c.improved || 'extra', stl: c.stealthy || 'extra' });
+  /* puts the given dice into the dice helper as if they had been rolled */
+  function putDice(d, s) {
+    const a = Math.min(atkOf('aw'), accOf(0).A);
+    d.res = { ru: {}, a: auto(a).concat(vals(s.a.slice(0, Math.max(0, atkOf('aw') - a)))), d: vals(s.d.slice(0, defPlanDice())), b: [], f: null, hot: null, dr: Array(30).fill(s.resist || 1) };
+    if (d.mode === 'fight') {
+      const b = Math.min(atkOf('dw'), accOf(1).A);
+      d.res.b = auto(b).concat(vals(s.b.slice(0, Math.max(0, atkOf('dw') - b))));
+    }
+    return d.res;
+  }
+  /* the tracker rolls 3 dice plus those of Extra Defence and leaves away what is not needed; more dice than that never happen */
+  const defPlanDice = () => 3 + (typeof nXdef === 'function' ? nXdef() : 0);
+  T.shots = list => pure(() => list.map(s => {
+    S.dice = null;
+    const d = D();
+    d.mode = 'shoot';
+    d.aw = wpObj(s.w);
+    d.sv = s.save;
+    d.dW = 99;
+    setCond(d, s.c);
+    d.cond.tord = s.c.conceal ? 'C' : 'E';
+    d.cond.injA = !!s.injured;
+    d.opt = [{}, {}];
+    putDice(d, s);
+    return showShot(d);
+  }));
+  /* plays a fight with the buttons of the dice helper; r = random numbers that choose the buttons */
+  T.fights = list => pure(() => list.map(s => {
+    S.dice = null;
+    const d = D();
+    d.mode = 'fight';
+    d.aw = wpObj(s.wa);
+    d.dw = wpObj(s.wb);
+    d.aW = s.wounds[0];
+    d.dW = s.wounds[1];
+    Object.assign(d.cond, { injA: !!s.injured[0], injD: !!s.injured[1], assA: s.assist[0], assD: s.assist[1] });
+    d.opt = [{}, {}];
+    putDice(d, s);
+    return playFight(d, s.r, s.wounds);
+  }));
+  const press = (sel, root) => {
+    const e = typeof sel === 'string' ? (root || document).querySelector(sel) : sel;
+    if (!e) throw Error('no control: ' + sel);
+    if (e.disabled) throw Error('control is disabled: ' + sel + ' ' + e.textContent.trim().slice(0, 60) + (e.title ? ' (' + e.title + ')' : ''));
+    e.click();
+    return e;
+  };
+  T.press = (sel, i) => {
+    const l = $$(sel);
+    press(l[i || 0] || sel);
+    return l.length;
+  };
+  function fightState(d, W) {
+    const F = d.res.f,
+      n = (i, k) => F.tok[i].filter(t => !t.u && t.k === k).length;
+    return { turn: F.turn, done: F.done, left: [W[0] - F.dmg[0], W[1] - F.dmg[1]], tok: [[n(0, 'c'), n(0, 'n')], [n(1, 'c'), n(1, 'n')]] };
+  }
+  /* buttons offered for each kind of success of the player to act; click = really click (in a game), otherwise call the handler */
+  function fightButtons(d) {
+    const F = d.res.f,
+      L = [];
+    ['c', 'n'].forEach(k => {
+      const i = F.tok[F.turn].findIndex(t => !t.u && t.k === k);
+      if (i < 0) return;
+      F.pick = i;
+      renderDice();
+      const p = document.getElementById('p-dice');
+      $$('[data-a=d-strike]', p).forEach(b => !b.disabled && L.push([k, 'strike', i]));
+      $$('[data-a=d-block]', p).forEach(b => {
+        const w = F.tok[1 - F.turn][+b.dataset.j].k;
+        if (!b.disabled && !L.some(x => x[0] === k && x[1] === w)) L.push([k, w, i, +b.dataset.j]);
+      });
+      F.pick = null;
+    });
+    return L;
+  }
+  function playFight(d, r, W) {
+    onDiceClick('d-fstart', { dataset: {} });
+    const log = [];
+    let n = 0;
+    const out = { start: fightState(d, W), log };
+    while (!d.res.f.done && n < 40) {
+      const L = fightButtons(d);
+      if (!L.length) {
+        out.stuck = 1;
+        break;
+      }
+      const m = L[Math.floor(r[n % r.length] * L.length)];
+      const by = d.res.f.turn;
+      d.res.f.pick = m[2];
+      onDiceClick(m[1] === 'strike' ? 'd-strike' : 'd-block', { dataset: { j: m[3] } });
+      log.push({ by, can: L.map(x => x.slice(0, 2)), did: m.slice(0, 2), after: fightState(d, W) });
+      n++;
+    }
+    return out;
+  }
+
+  /* ================= a real game ================= */
+  /* a complete setup. x: {mode, pack, mission, nm, nst, teams: [a, b], rosters: [[template, ...], ...], equip, tactics, rules, abilities, crit, tac} */
+  T.config = x => {
+    const c = defS().cfg,
+      mode = x.mode || 'pvp',
+      like = MODES[mode].like || mode;
+    Object.assign(c, { mode, pack: x.pack || 'ao26', kz: 'volkus', layout: '', crit: x.crit || '', mission: x.mission || 'breach', fr: x.rules !== false, abl: x.abilities !== false, secret: false, ok: [true, true], nst: x.nst || [1, 1], nv: x.nv || 'strat', nm: x.nm || 'jo1', amb1: 12 });
+    c.nnpo = x.nnpo || [{ k: 'guardian' }, { k: 'guardian' }];
+    c.nem = [0, 1].map(i => (x.nem && x.nem[i] ? Object.assign({ on: true, pre: '', name: '', nick: '', alg: 'IMPERIUM', sz: 'M', beh: 'nG', wp: ['autocannon', 'pfist'], mod: {}, tr: ['armoured'] }, x.nem[i]) : like === 'nvs' ? { on: true, pre: '', name: '', nick: '', alg: 'IMPERIUM', sz: 'M', beh: 'nG', wp: ['autocannon', 'pfist'], mod: {}, tr: ['armoured'] } : null));
+    c.npo = x.npo || [{ id: 'n1', card: 'tb', name: 'Brawler' }, { id: 'n2', card: 'tm', name: 'Marksman' }];
+    const P = PACKS[c.pack];
+    if (P && P.crit && P.crit.length && !c.crit) c.crit = P.crit[0][0];
+    c.p = [0, 1].map(i => {
+      const team = x.teams[i],
+        td = TD[team],
+        tpl = (x.rosters && x.rosters[i]) || (td ? td.ops.slice(0, td.size || 6).map(o => o.k) : []),
+        tac = x.tac && x.tac[i];
+      return Object.assign(defS().cfg.p[i], {
+        name: i ? 'Ben' : 'Anna', team, tac: tac || '__c', tacCustom: tac ? '' : 'Own op', equip: Object.assign({}, (x.equip || [])[i]),
+        ct1: ((x.tactics || [])[i] || ['Hardy', 'Aggressive'])[0], ct2: ((x.tactics || [])[i] || ['Hardy', 'Aggressive'])[1], ctv: ((x.tactics || [])[i] || [])[2] || '',
+        roster: tpl.map((k, j) => {
+          const o = td && td.ops.find(y => y.k === k);
+          return o ? { id: 'p' + i + j, name: o.n + ' ' + (j + 1), tpl: k, w: o.w, apl: o.apl } : { id: 'p' + i + j, name: 'Operative ' + (j + 1), w: 8, apl: 2 };
+        }),
+      });
+    });
+    return c;
+  };
+  T.setup = x => {
+    const c = T.config(x);
+    S.g = null;
+    S.dice = null;
+    S.hist = [];
+    S.redo = [];
+    S.view = 'setup';
+    S.tab = 'ops';
+    S.cfg = c;
+    [0, 1].forEach(i => ploySync(i));
+    render();
+    return setupProblem() || '';
+  };
+  const G = () => S.g;
+  const vis = e => !!(e && !e.disabled && e.offsetParent);
+  /* one step forward with the controls of the step; opt.ploys = [[names], [names]] to use in the Gambit step */
+  function forward(opt) {
+    const st = document.getElementById('step'),
+      inf = document.getElementById('info');
+    if (inf && !inf.hidden) return void inf.querySelector('.ix').click();
+    const setup = !document.getElementById('setup').hidden;
+    if (setup) {
+      const b = $$('#setup [data-a=back],#setup [data-a=ss-done]').find(vis);
+      if (b) return void b.click();
+      throw Error('stuck in the setup: ' + (setupProblem() || canAdvance()));
+    }
+    const s0 = opt.winner || 0;
+    if (G().step === 'gambit') {
+      const b = G().gb;
+      const want = opt.ploys && b && !b.end && opt.ploys[b.t];
+      if (b && b.w) {
+        const c = (opt.choice || {})[b.w.n],
+          l = $$('#step [data-a=pch]').filter(vis);
+        return void press(l.find(e => e.dataset.v === c) || l[0]);
+      }
+      if (want && want.length) {
+        const n = want[0];
+        if (n === 'ORATOR') {
+          want.shift();
+          return void press($$('#step [data-a="f:ora"]').find(vis));
+        }
+        const x = S.cfg.p[b.t].ploys.find(y => y.n === n),
+          e = x && $$('#step [data-a=ploy]').find(e => e.dataset.id === x.id && +e.dataset.s === b.t);
+        if (vis(e)) {
+          want.shift();
+          return void press(e);
+        }
+        if (!vis($$('#step [data-a=prim]')[0])) throw Error('ploy cannot be used: ' + n + ' ' + (e ? e.title : '(no button)'));
+      }
+    }
+    const next = $$('[data-a=next]', st).find(vis);
+    if (next) return void next.click();
+    const by = [
+      `[data-a=setupwin][data-s="${s0}"]`, '[data-a=ss-dz]', '[data-a=ss-go]', `[data-a=rollwin][data-s="${s0}"]`, `[data-a=setinit][data-s="${s0}"]`, '[data-a=scout][data-k=e]', '[data-a=scout][data-s="1"][data-k=p]',
+      '#step [data-a=prim]', '[data-a=gb-pass]',
+    ];
+    for (const q of by) {
+      const e = $$(q, st).find(e => vis(e) && !e.classList.contains('on'));
+      if (e) return void e.click();
+    }
+    const l = $$('button,select', st).filter(e => vis(e) && !/^(info|undoact|unact|tut-open|resetall|newgame|ck|ro-roll|uneq|unploy)$/.test(e.dataset.a || ''));
+    if (!l.length) throw Error('stuck in step ' + G().step + ': ' + canAdvance());
+    const e = l[Math.floor(rnd() * l.length)];
+    if (e.tagName === 'SELECT') {
+      e.selectedIndex = Math.min(1, e.options.length - 1);
+      e.dispatchEvent(new Event('change', { bubbles: true }));
+    } else e.click();
+  }
+  /* starts the game and goes on to a step of a Turning Point */
+  T.start = (x, to, opt) => {
+    const why = T.setup(x);
+    if (why) throw Error('setup: ' + why);
+    press('[data-a=start]');
+    T.go(to || 'fire', 1, opt);
+    return T.state();
+  };
+  T.go = (step, tp, opt) => {
+    opt = Object.assign({}, opt);
+    if (opt.ploys) opt.ploys = opt.ploys.map(l => (l || []).slice());
+    let n = 0;
+    while (!(G().step === step && G().tp >= (tp || 1))) {
+      if (G().over || ++n > 900) throw Error(`cannot reach ${step} of TP ${tp}: at ${G().step} TP ${G().tp}, ${canAdvance()}`);
+      if (G().step === 'fire') {
+        if (G().act) press('#step [data-a=endact]');
+        else {
+          const e = $$('#step [data-a=act]').find(vis) || $$('#step [data-a=passca]').find(vis) || $$('#step [data-a=next]').find(vis);
+          if (e) e.click();
+          else forward(opt);
+        }
+      } else forward(opt);
+    }
+    return T.state();
+  };
+  const op = id => G().ops.flatMap((l, s) => l.map(o => [s, o])).find(([, o]) => o.id === id || o.tpl === id || o.name === id);
+  const need = id => {
+    const r = op(id);
+    if (!r) throw Error('no operative ' + id);
+    return r;
+  };
+  const ape = o => Object.keys(o.ape || {});
+  /* the game in neutral words; nothing here depends on how the tracker stores it */
+  T.op = id => {
+    const [s, o] = need(id),
+      t = tplOf(s, o),
+      a = G().act && G().act.id === o.id ? G().act : null;
+    return {
+      side: s, id: o.id, name: o.name, tpl: o.tpl || o.dc || o.card || '', w: o.w, mw: o.mw, apl: o.apl, aplNow: o.nem ? null : frApl(a || { s, acts: [] }, o), move: t && t.mv ? moveNow(s, o, t.mv) : null,
+      order: o.order === 'E' ? 'Engage' : 'Conceal', ready: o.st === 'R', dead: !!o.inc, countered: !!o.ca, injured: isInj(o), minus: ape(o), tok: Object.fromEntries(Object.entries(o.tok || {}).filter(x => x[1])), gore: o.gore,
+      optics: !!o.optics, goreFuel: !!o.gf, haloUsed: !!o.ihU, miracleUsed: !!o.mir,
+    };
+  };
+  T.state = () => {
+    const g0 = G();
+    return {
+      tp: g0.tp, step: g0.step, init: g0.init, turn: g0.turn, over: !!g0.over, cp: g0.cp.slice(), vp: [0, 1].map(s => (pve() && !nem() ? 0 : total(s))),
+      ops: g0.ops.map(l => l.map(o => T.op(o.id))), act: g0.act ? { side: g0.act.s, id: g0.act.id, counter: !!g0.act.ca, done: g0.act.acts.map(x => x[0]), ap: g0.act.acts.reduce((n, x) => n + x[1], 0) } : null,
+      pend: (g0.pend || []).map(p => p.txt), log: g0.log.slice(0, 12),
+    };
+  };
+  /* changes a value for the test (a situation that would take many clicks): {w, order, ready, tok: {poison: 1}, gore, minus: ['stun']} */
+  T.put = (id, x) => {
+    const [, o] = need(id);
+    if (x.w != null) {
+      o.w = x.w;
+      o.inc = !x.w;
+    }
+    if (x.order) o.order = x.order === 'Engage' ? 'E' : 'C';
+    if (x.ready != null) o.st = x.ready ? 'R' : 'X';
+    if (x.tok) o.tok = Object.assign(o.tok || {}, x.tok);
+    if (x.gore != null) o.gore = x.gore;
+    if (x.cp) G().cp = x.cp;
+    render();
+  };
+  T.cp = l => void ((G().cp = l), render());
+  T.turn = s => void ((G().turn = s), render());
+  T.newTP = () => void 0;
+  /* activation */
+  T.activate = (id, order) => {
+    const [s, o] = need(id);
+    if (G().act) press('#step [data-a=endact]');
+    if (G().turn !== s) {
+      G().turn = s;
+      render();
+    }
+    if (o.st !== 'R') {
+      o.st = 'R';
+      render();
+    }
+    press(`#step [data-a=act][data-id="${o.id}"]`);
+    if (order && G().act) {
+      const v = order === 'Engage' ? 'E' : 'C';
+      if (need(o.id)[1].order !== v) press(`#step [data-a=order][data-v=${v}]`);
+    }
+    return T.state();
+  };
+  /* counteraction: all others of its side expended, one enemy operative ready */
+  T.counter = id => {
+    const [s, o] = need(id);
+    if (G().act) press('#step [data-a=endact]');
+    G().ops[s].forEach(x => (x.st = 'X'));
+    const e = G().ops[1 - s].find(x => !x.inc);
+    e.st = 'R';
+    G().turn = s;
+    render();
+    const b = document.querySelector(`#step [data-a=ca][data-id="${o.id}"]`);
+    if (!b) return null;
+    press(b);
+    return T.state();
+  };
+  T.end = () => (press('#step [data-a=endact]'), T.state());
+  T.undo = () => void press('[data-a=undo]');
+  /* the action buttons: {key: [label, AP, reason why not]} */
+  T.actions = () => Object.fromEntries($$('#step .acts [data-a=do]').map(b => [b.dataset.k, [b.childNodes[0].textContent.trim(), +b.dataset.c, b.disabled ? b.title || 'not possible' : '']])
+    .concat($$('#step .acts [data-a=undoact]').map(b => [b.dataset.k, [b.childNodes[0].textContent.trim(), 0, 'performed']]))
+    .concat($$('#step [data-a="f:ua"]').map(b => ['unique:' + b.childNodes[0].textContent.trim(), [b.childNodes[0].textContent.trim(), 1, b.disabled ? b.title || 'not possible' : '']])));
+  T.act = k => {
+    const u = /^unique:(.*)$/.exec(k);
+    if (u) press($$('#step [data-a="f:ua"]').find(b => b.childNodes[0].textContent.trim() === u[1]) || 'unique action ' + u[1]);
+    else press(`#step .acts [data-a=do][data-k=${k}]`);
+    return T.state();
+  };
+  /* target buttons of a unique action */
+  T.target = id => {
+    const [, o] = need(id);
+    press(`#step [data-a="f:tg"][data-id="${o.id}"]`);
+    return T.state();
+  };
+  T.d3 = v => {
+    press($$('#step [data-a=d3]').find(b => +b.dataset.v === v && vis(b)) || 'D3 button ' + v);
+    return T.state();
+  };
+  /* ploys: reason why not, or '' after it was used */
+  T.ploy = (s, name) => {
+    const x = name === 'Command Re-roll' ? { id: 'cr', n: name, c: 1, t: 'F' } : S.cfg.p[s].ploys.find(y => y.n === name);
+    if (!x) return 'unknown ploy';
+    const b = $$('#step [data-a=ploy]').find(e => e.dataset.id === x.id && +e.dataset.s === s);
+    if (!b) return ployWhy(s, x) || 'no button';
+    if (b.disabled) return b.title || 'not possible';
+    b.click();
+    return '';
+  };
+  T.ployState = (s, name) => {
+    const x = S.cfg.p[s].ploys.find(y => y.n === name);
+    return { used: !!(x && G().used[s][x.id]), why: x ? ployWhy(s, x) : 'unknown ploy' };
+  };
+  /* ---------- dice helper with operatives of the game ---------- */
+  const field = (name, v) => {
+    const e = document.querySelector(`#p-dice [data-df="${name}"]`);
+    if (!e) return false;
+    if (e.disabled) throw Error('field is fixed: ' + name);
+    if (e.type === 'checkbox') e.checked = !!v;
+    else e.value = v;
+    e.dispatchEvent(new Event('input', { bubbles: true }));
+    e.dispatchEvent(new Event('change', { bubbles: true }));
+    return true;
+  };
+  T.field = field;
+  /* x: {mode, att, def, weapon, defWeapon, c: conditions, opt: [{}, {}]}; att and def are operatives of the game */
+  T.aim = x => {
+    S.tab = 'dice';
+    render();
+    const [as, a] = need(x.att),
+      [ds, b] = need(x.def);
+    press(`#p-dice [data-a=d-mode][data-v=${x.mode === 'fight' ? 'fight' : 'shoot'}]`);
+    field('as', as);
+    field('ds', ds);
+    field('aop', a.id);
+    field('dop', b.id);
+    if (x.weapon) T.arm(0, x.weapon);
+    if (x.defWeapon) T.arm(1, x.defWeapon);
+    if (x.c) T.cond(x.c);
+    return T.weapons(0);
+  };
+  T.weapons = side => $$(`#p-dice [data-a=d-wp][data-w=${side ? 'dw' : 'aw'}]`).map(b => [b.dataset.n, b.disabled]);
+  T.arm = (side, name) => {
+    const b = $$(`#p-dice [data-a=d-wp][data-w=${side ? 'dw' : 'aw'}]`).find(e => e.dataset.n === name);
+    if (!b) throw Error('weapon is not offered: ' + name);
+    press(b);
+  };
+  T.cond = c => {
+    const d = D();
+    if (d.mode === 'shoot') {
+      field('cond.cover', c.cover || 'none');
+      field('cond.van', c.vantage || 0);
+      field('cond.obs', !!c.obscured);
+      field('cond.near2', !!c.near);
+      field('cond.vimp', c.improved || 'extra');
+      field('cond.stl', c.stealthy || 'extra');
+    } else {
+      field('cond.assA', (c.assist || [0, 0])[0]);
+      field('cond.assD', (c.assist || [0, 0])[1]);
+    }
+  };
+  /* every control of the dice helper that mentions this text: checkboxes, buttons, selections */
+  T.controls = (text, where) => {
+    const re = new RegExp(text, 'i'),
+      root = document.querySelector(where || '#p-dice');
+    return $$('label,button,select', root)
+      .filter(e => !/^(info|ploy)$/.test(e.dataset.a || '') && !e.closest('.log'))
+      .filter(e => re.test(e.tagName === 'SELECT' ? (e.getAttribute('aria-label') || '') + [...e.options].map(o => o.text).join(' ') : e.textContent + ' ' + (e.title || '')))
+      .map(e => ({ tag: e.tagName, text: e.textContent.trim().replace(/\s+/g, ' ').slice(0, 120), field: (e.querySelector('[data-df]') || e).dataset.df || '', act: e.dataset.a || '', off: !!e.disabled }));
+  };
+  T.text = where => {
+    const e = document.querySelector(where || '#step');
+    return e ? e.innerText.replace(/\s+/g, ' ') : '';
+  };
+  T.show = tab => {
+    S.tab = tab;
+    render();
+    return T.text('#side');
+  };
+  T.shotNow = s => {
+    putDice(D(), s);
+    render();
+    return showShot(D());
+  };
+  T.rollNow = () => {
+    press('#p-dice [data-a=d-roll]');
+    const r = D().res;
+    return { a: r.a.map(x => x.v), d: r.d.map(x => x.v), b: r.b.map(x => x.v) };
+  };
+  T.apply = () => {
+    press(D().mode === 'fight' ? '#p-dice [data-a=d-fapply]' : '#p-dice [data-a=d-apply]');
+    return T.state();
+  };
+  T.hot = () => (press('#p-dice [data-a=d-hot]'), D().res.hot);
+  /* the fight of the selected operatives with the given dice, played with random buttons */
+  T.fightNow = s => {
+    const d = D();
+    putDice(d, s);
+    if (s.resistRoll) queue = Array(200).fill(s.resistRoll);
+    const r = playFight(d, s.r, [+d.aW, +d.dW]);
+    queue = [];
+    render();
+    return r;
+  };
+  /* names of the re-roll rules offered for the dice of a group ('a' attacker, 'd' defence dice, 'b' defender in a fight) */
+  T.rerolls = (grp, i) => {
+    const b = document.querySelector(`#p-dice [data-a=d-die][data-g=${grp}][data-i="${i || 0}"]`);
+    if (!b || b.disabled) return [];
+    b.click();
+    const inf = document.getElementById('info'),
+      l = $$('#info [data-a=d-rr]').map(e => [e.querySelector('b').textContent, /any|further/.test(e.textContent) ? 'any' : /all dice showing/.test(e.textContent) ? 'value' : 'one', e.dataset.k]);
+    if (inf && !inf.hidden) inf.querySelector('.ix').click();
+    return l;
+  };
+  T.reroll = (grp, i, k) => {
+    press(`#p-dice [data-a=d-die][data-g=${grp}][data-i="${i}"]`);
+    press(`#info [data-a=d-rr][data-k="${k}"]`);
+    const r = D().res[grp];
+    return r.map(x => [x.v, !!x.rr]);
+  };
+  T.atk = () => [atkOf('aw'), atkOf('dw')];
+  /* effects the tracker lists for an operative */
+  T.effects = id => {
+    const [s, o] = need(id);
+    return { now: fxOwn(s, o).map(e => e.n), ploys: fxPloys(s, o).map(e => e.n), always: fxAlways(s, o).map(e => e.n) };
+  };
+  T.info = k => {
+    const c = infoContent(k);
+    return c ? { t: c.t, h: c.h } : null;
+  };
+  /* ---------- whole games with random taps on everything that is visible ---------- */
+  const bad = /undefined|\bNaN\b|\[object Object\]|\bnull\b/;
+  T.vis = vis;
+  T.errs = [];
+  /* checks that must hold after every tap; returns the broken ones */
+  T.rules = last => {
+    const g0 = G(),
+      L = [];
+    if (!g0) return L;
+    const n = nem();
+    g0.ops.forEach((l, s) => l.forEach(o => {
+      if (!(o.w >= 0 && o.w <= o.mw)) L.push(`wounds outside 0 to ${o.mw}: ${o.w}`);
+      if (!!o.inc !== (o.w === 0) && !o.esc) L.push(`incapacitated does not match the wounds (${o.w})`);
+      if (!n && !o.nem) {
+        const a = g0.act && g0.act.id === o.id ? g0.act : { s, acts: [] },
+          v = frApl(a, o);
+        if (Math.abs(v - o.apl) > 1) L.push(`APL changed by more than 1: ${o.apl} to ${v}`);
+      }
+      const t = tplOf(s, o);
+      if (t && t.mv && moveNow(s, o, t.mv) < Math.min(4, t.mv)) L.push('Move below 4"');
+      if (o.gore != null && (o.gore < 0 || o.gore > 2)) L.push('Gore Tank level ' + o.gore);
+    }));
+    g0.cp.forEach((v, s) => (v < 0 || !Number.isInteger(v)) && L.push(`CP of player ${s + 1}: ${v}`));
+    if (g0.act) {
+      const o = g0.ops[g0.act.s].find(x => x.id === g0.act.id),
+        ap = g0.act.acts.reduce((x, y) => x + y[1], 0);
+      if (!o) L.push('active operative does not exist');
+      else {
+        if (o.inc) L.push('the active operative is incapacitated but its activation goes on');
+        if (!n && !g0.act.ca && ap > frApl(g0.act, o) + 1) L.push(`${ap}AP spent with APL ${frApl(g0.act, o)}`);
+      }
+    }
+    if (!pve() || n) [0, 1].forEach(s => {
+      const v = total(s);
+      if (!(v >= 0 && v <= 40)) L.push('VP of player ' + (s + 1) + ': ' + v);
+      if (!n) Object.values(opVP(s)).forEach(x => (x > 6 || x < 0) && L.push('more than 6VP from one op: ' + x));
+    });
+    ['step', 'score', 'side'].forEach(id => {
+      const e = document.getElementById(id),
+        m = e && bad.exec(e.textContent);
+      if (m) L.push(`"${m[0]}" is visible in ${id}: …${e.textContent.slice(Math.max(0, m.index - 40), m.index + 40).replace(/\s+/g, ' ')}`);
+    });
+    return L;
+  };
+  const same = () => JSON.stringify([S.g, 0]);
+  /* n random taps; every taps/undo pair must give back the same state; saves and loads now and then */
+  T.play = async (n, opt) => {
+    opt = opt || {};
+    const out = { taps: 0, found: [], seen: {}, undo: 0, trail: [] },
+      hit = (what, how) => {
+        const k = what.replace(/\d+/g, '#');
+        if (!out.found.some(f => f.k === k)) out.found.push({ k, what, how: how.slice(-6), tp: G() && G().tp, step: G() && G().step });
+      };
+    for (let i = 0; i < n; i++) {
+      const g0 = G();
+      if (!g0 || g0.over) break;
+      out.seen[g0.tp + ' ' + g0.step] = 1;
+      const inf = document.getElementById('info');
+      let e;
+      if (inf && !inf.hidden && rnd() < 0.5) e = inf.querySelector('.ix');
+      else {
+        const setup = !document.getElementById('setup').hidden,
+          root = setup ? [document.getElementById('setup')] : inf && !inf.hidden ? [inf] : [document.getElementById('step'), document.getElementById('side'), document.getElementById('score')],
+          l = root.flatMap(r => (r ? $$('button,select,input', r) : [])).filter(e => vis(e) && e.type !== 'file' && !/^(start|resetall|resetall-go|newgame|rematch|tosetup|tut|tut-open|tut-demo|tut-setup|pickteam|rdel|radd|radt|nadd|ndel|pveend|info|undo|redo|vp|cp|w|kill|st|gore|ord|d-save|d-mode)$/.test(e.dataset.a || '') && !e.dataset.ex && !e.dataset.kz && !e.dataset.ssk && !/^(team|mode|pack|kz|layout|crit|mission)$/.test(e.dataset.f || '')),
+          go = l.filter(e => /^(next|back|ss-done|ss-go|act|do|endact|d-roll|d-apply|d-fstart|d-fpick|d-strike|d-block|d-fapply|ploy|order|gb-pass|prim|setupwin|rollwin|setinit|ss-dz|passca|ca|f:ua|f:tg|f:sv|d3|n:.*)$/.test(e.dataset.a || ''));
+        /* sometimes the controls that change things by hand */
+        const hand = rnd() < 0.08 ? $$('#side [data-a=w],#side [data-a=tok],#side [data-a=st],#side [data-a=ord],#step [data-a=w],#score [data-a=cp],#score [data-a=vp]').filter(vis) : [];
+        const from = hand.length ? hand : go.length && rnd() < 0.75 ? go : l;
+        e = from[Math.floor(rnd() * from.length)];
+      }
+      if (!e) {
+        hit('no control is left: ' + canAdvance(), out.trail);
+        break;
+      }
+      const label = (e.tagName === 'SELECT' || e.tagName === 'INPUT' ? (e.dataset.df || e.dataset.f || e.dataset.g || e.type) + ' = ' : '') + (e.textContent || e.value || '').trim().replace(/\s+/g, ' ').slice(0, 40),
+        before = same(),
+        hist = S.hist.length,
+        errs = window.__errs ? window.__errs.length : 0;
+      try {
+        if (e.tagName === 'SELECT') {
+          e.selectedIndex = Math.floor(rnd() * e.options.length);
+          e.dispatchEvent(new Event('input', { bubbles: true }));
+          e.dispatchEvent(new Event('change', { bubbles: true }));
+        } else if (e.tagName === 'INPUT' && !/checkbox|radio/.test(e.type)) {
+          e.value = e.type === 'number' ? String(1 + Math.floor(rnd() * 5)) : 'x';
+          e.dispatchEvent(new Event('input', { bubbles: true }));
+          e.dispatchEvent(new Event('change', { bubbles: true }));
+        } else e.click();
+      } catch (er) {
+        hit('error: ' + er.message, out.trail.concat(label));
+      }
+      out.taps++;
+      out.trail.push(label);
+      if (out.trail.length > 40) out.trail.shift();
+      if (window.__errs && window.__errs.length > errs) hit('page error: ' + window.__errs[window.__errs.length - 1], out.trail);
+      T.rules(label).forEach(x => hit(x, out.trail));
+      /* undo gives back exactly the state before the tap */
+      if (G() && !G().over && S.hist.length === hist + 1 && rnd() < 0.15) {
+        const after = same();
+        undo();
+        if (same() !== before) hit('undo does not give back the state before "' + label + '"', out.trail);
+        redo();
+        if (same() !== after) hit('redo does not give back the state after "' + label + '"', out.trail);
+        render();
+        out.undo++;
+      }
+      if (S.hist.length > 60) S.hist.splice(0, S.hist.length); // keeps long games fast
+      if (i % 40 === 39) await new Promise(r => setTimeout(r));
+    }
+    out.end = G() ? { tp: G().tp, step: G().step, over: !!G().over } : null;
+    out.trail = [];
+    return out;
+  };
+  window.KTS = T;
+  return Object.keys(T);
+}
+/* eslint-enable no-undef */
+
+async function open(browser, file, o) {
+  o = o || {};
+  const page = await browser.newPage({ viewport: o.viewport || { width: 1200, height: 900 }, deviceScaleFactor: o.scale || 1, isMobile: !!o.mobile, hasTouch: !!o.mobile }),
+    errors = [];
+  await page.route(/^https?:/, r => r.abort());
+  page.on('pageerror', e => errors.push(e.message));
+  page.on('console', m => m.type() === 'warning' && errors.push('console: ' + m.text()));
+  await page.addInitScript(() => {
+    window.__errs = [];
+    window.addEventListener('error', e => window.__errs.push(e.message));
+  });
+  await page.goto('file://' + hooked(path.resolve(file)));
+  const missing = await page.evaluate(l => l.filter(n => {
+    try {
+      return window.__ev('typeof ' + n) === 'undefined';
+    } catch (e) {
+      return true;
+    }
+  }), NEEDS);
+  if (missing.length) throw Error('stress test: the tracker no longer has ' + missing.join(', ') + '. Adapt tools/stress/app.cjs to the new names.');
+  await page.evaluate(s => window.__ev(s), '(' + LIB + ')()');
+  const run = (name, ...a) => page.evaluate(([n, l]) => window.KTS[n](...l), [name, a]);
+  return { page, errors, run, close: () => page.close() };
+}
+
+module.exports = { open, NEEDS };

@@ -1,0 +1,104 @@
+{
+ "team": "plague-marines",
+ "source": "https://wahapedia.ru/kill-team3/kill-teams/plague-marines/",
+ "updated": "October 2026",
+ "size": 6,
+ "arch": ["Security", "Seek & Destroy"],
+ "fac": [["Astartes", ["counteract", "limit"]], ["Poison", ["damage", "dice", "token", "weaponrule"]], ["Disgustingly Resilient", ["damage", "dice"]]],
+ "ploys": [
+  ["Contagion", "S", ["stat", "token"]],
+  ["Lumbering Death", "S", ["weaponrule"]],
+  ["Cloud of Flies", "S", ["dice", "marker"]],
+  ["Nurglings", "S", ["apl", "token", "until"]],
+  ["Virulent Poison", "F", ["counteract", "token"]],
+  ["Sickening Resilience", "F", ["counteract", "damage", "dice", "until"]],
+  ["Poisonous Demise", "F", ["damage", "token"]],
+  ["Curse of Rot", "F", ["damage", "dice", "limit", "reroll", "token"]]
+ ],
+ "eq": [["Plague Bells", ["ignore"]], ["Plague Rounds", ["weaponrule"]], ["Blight Grenades", ["limit"]], ["Poison Vents", ["damage", "token"]]],
+ "xw": [["Blight grenade", "R", 4, 4, 2, 4, "Range 6\", Blast 2\", Saturate, Severe, Poison"]],
+ "ops": [
+  {
+   "n": "Plague Marine Champion",
+   "apl": 3,
+   "mv": 5,
+   "sv": 3,
+   "w": 15,
+   "wp": [
+    ["Plasma pistol (standard)", "R", 4, 3, 3, 5, "Range 8\", Piercing 1"],
+    ["Plasma pistol (supercharge)", "R", 4, 3, 4, 5, "Range 8\", Hot, Lethal 5+, Piercing 1"],
+    ["Plague sword", "M", 5, 3, 4, 5, "Severe, Poison, Toxic"]
+   ],
+   "ab": [["Grandfather's Blessing", ["heal", "token"]], ["Toxic", ["stat", "token"]]],
+   "act": []
+  },
+  {
+   "n": "Plague Marine Bombardier",
+   "apl": 3,
+   "mv": 5,
+   "sv": 3,
+   "w": 14,
+   "wp": [["Boltgun", "R", 4, 3, 3, 4, ""], ["Fists", "M", 4, 3, 3, 4, ""]],
+   "ab": [["Grenadier", ["stat", "weaponrule"]], ["Toxic", ["stat", "token"]]],
+   "act": []
+  },
+  {
+   "n": "Plague Marine Fighter",
+   "apl": 3,
+   "mv": 5,
+   "sv": 3,
+   "w": 14,
+   "wp": [["Bolt pistol", "R", 4, 3, 3, 4, "Range 8\""], ["Flail of Corruption", "M", 5, 3, 4, 5, "Brutal, Severe, Shock, Poison"]],
+   "ab": [],
+   "act": [["Flail", "1AP", ["action", "damage", "limit", "token"]]]
+  },
+  {
+   "n": "Plague Marine Heavy Gunner",
+   "apl": 3,
+   "mv": 5,
+   "sv": 3,
+   "w": 14,
+   "wp": [
+    ["Bolt pistol", "R", 4, 3, 3, 4, "Range 8\""],
+    ["Plague spewer", "R", 5, 2, 3, 3, "Range 7\", Saturate, Severe, Torrent 2\", Poison"],
+    ["Fists", "M", 4, 3, 3, 4, ""]
+   ],
+   "ab": [],
+   "act": []
+  },
+  {
+   "n": "Plague Marine Icon Bearer",
+   "apl": 3,
+   "mv": 5,
+   "sv": 3,
+   "w": 14,
+   "wp": [["Bolt pistol", "R", 4, 3, 3, 4, "Range 8\""], ["Plague knife", "M", 5, 3, 3, 4, "Severe, Poison"]],
+   "ab": [["Icon Bearer", ["apl", "marker"]], ["Icon of Contagion", ["zero_cp"]]],
+   "act": []
+  },
+  {
+   "n": "Malignant Plaguecaster",
+   "apl": 3,
+   "mv": 5,
+   "sv": 3,
+   "w": 14,
+   "wp": [
+    ["Entropy", "R", 4, 3, 3, 7, "PSYCHIC, Range 7\", Saturate, Severe, Poison"],
+    ["Plague wind", "R", 6, 3, 2, 3, "PSYCHIC, Saturate, Severe, Torrent 1\", Poison"],
+    ["Corrupted staff", "M", 4, 3, 3, 4, "PSYCHIC, Severe, Shock, Stun, Poison"]
+   ],
+   "ab": [],
+   "act": [["Poisonous Miasma", "1AP", ["action", "damage", "limit", "token"]], ["Putrescent Vitality", "1AP", ["action", "heal", "limit", "once_tp"]]]
+  },
+  {
+   "n": "Plague Marine Warrior",
+   "apl": 3,
+   "mv": 5,
+   "sv": 3,
+   "w": 14,
+   "wp": [["Boltgun", "R", 4, 3, 3, 4, "Toxic"], ["Plague knife", "M", 4, 3, 3, 4, "Severe, Poison"]],
+   "ab": [["Repulsive Fortitude", ["dice"]], ["Toxic", ["stat", "token"]]],
+   "act": []
+  }
+ ]
+}
