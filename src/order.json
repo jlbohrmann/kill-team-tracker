@@ -25,6 +25,7 @@
     "rules/faction-rules",
     "rules/operative-abilities",
     "rules/equipment-info",
+    "rules/tokens",
     "rules/effects",
     "rules/keywords",
     "rules/glossary",

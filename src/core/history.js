@@ -129,6 +129,7 @@ function unDo(i) {
     const f = a.acts.filter(y => y[0] === 'fgt');
     if (f.length === 1) f[0][1] = Math.max(1, f[0][1]);
   }
+  if (x[0] === 'pick' || x[0] === 'place') tokCarry(a.s, o, x[0] === 'pick' ? 0 : 1);
   if (x[0] === 'mis' && nNemG()) nMisUndo();
   if (x[0] === 'sht' && !a.acts.some(y => y[0] === 'sht')) delete a.hv;
 }

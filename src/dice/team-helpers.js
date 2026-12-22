@@ -1,6 +1,5 @@
 /* dice/team-helpers: Team data in setup and dice roller */
 /* ================= TEAM INTEGRATION ================= */
-const TOKN = { poison: 'Poison', blaze: 'Blaze', bleed: 'Bleeding' };
 const XR = {
   Poison: 'If you inflict damage with any successes, the target gains a Poison token (1 damage whenever it is activated).',
   Toxic: '+1 to both Dmg stats against an enemy operative that had one of your Poison tokens at the start of the action.',
@@ -9,13 +8,6 @@ const XR = {
   Ritual: 'The first time you inflict damage in the sequence, you can increase this operative\'s Gore Tank.',
   Drag: 'Before damage, move the target up to 2" per unblocked success towards this operative, as close as possible.',
 };
-function tokTypes(side) {
-  if (!frOn()) return [];
-  const t = tdOf(1 - side);
-  const r = t && t.tok ? t.tok.slice() : [];
-  if (abOn() && isT(1 - side, 'goremonger')) r.push('bleed');
-  return r;
-}
 function inPlay(k) {
   const a = S.cfg.p.map((p, i) => (i == 1 && pve() ? '' : p.team)).filter(x => TD[x]);
   return !a.length || a.includes(k);
@@ -102,10 +94,7 @@ function wpTable(t) {
 function opExtra(s, o) {
   const t = tplOf(s, o);
   let h = nem() ? nOpExtra(s, o) : '';
-  const gt = frOn() && o.gore != null;
-  const toks = tokTypes(s);
-  if (toks.length || gt)
-    h += `<div class="ctl" style="margin-top:4px">${toks.map(k => `<button data-a="tok" data-s="${s}" data-id="${o.id}" data-k="${k}" class="tk ${o.tok && o.tok[k] ? 'on' : ''}">${TOKN[k]}</button>`).join('')}${gt ? `<button data-a="gore" data-s="${s}" data-id="${o.id}" class="tk on">Gore Tank: ${['empty', 'half', 'full'][o.gore]}</button>` : ''}</div>`;
+  h += tokCtl(s, o);
   if (t)
     h += `<div class="sm mut" style="margin-top:4px">APL ${t.apl} · Move ${t.mv}" · Save ${t.sv}+</div><details class="sm"><summary>Weapons and abilities</summary>${wpTable(t)}${t.opt ? `<p class="hint">Options: ${esc(t.opt)}</p>` : ''}${t.ab.length ? `<ul class="rl">${t.ab.map(a => `<li><b>${esc(a[0])}:</b> ${esc(a[1])}</li>`).join('')}</ul>` : ''}</details>`;
   return h + ssDcRow(s, o, t);

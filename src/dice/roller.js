@@ -189,6 +189,7 @@ function defPlan(A) {
   const d = D(),
     c = d.cond,
     r = d.aw.r,
+    seek = r.seek || frDoused(),
     L = [];
   const n0 = 3 + nXdef();
   let n = n0;
@@ -211,15 +212,15 @@ function defPlan(A) {
     covRaw = false;
     L.push(['No cover', 'Shooter is within 2"']);
   }
-  const vimp = c.van && c.tord === 'C' && c.cover === 'light' && !(r.seek || r.seekl);
+  const vimp = c.van && c.tord === 'C' && c.cover === 'light' && !(seek || r.seekl);
   if (c.tord === 'C' && covRaw) {
-    const ok = r.seek || (r.seekl && c.cover === 'light') || (c.van && c.cover === 'light');
+    const ok = seek || (r.seekl && c.cover === 'light') || (c.van && c.cover === 'light');
     if (!ok) {
       valid = false;
       L.push(['Not a valid target', 'Conceal order in cover cannot be shot']);
     } else
       L.push([
-        r.seek ? 'Seek' : r.seekl && c.cover === 'light' ? 'Seek Light' : 'Vantage',
+        seek ? (r.seek ? 'Seek' : 'Seek (Doused token)') : r.seekl && c.cover === 'light' ? 'Seek Light' : 'Vantage',
         'Conceal target can be selected despite cover, but keeps its cover save',
       ]);
   }
@@ -687,6 +688,10 @@ function onDiceClick(a, t) {
       o.w = abMir(o, o.w - X.dmg);
       o.tok = o.tok || {};
       const xs = d.aw.x || [];
+      if (frDoused()) {
+        o.tok.doused = 0;
+        log(o.name + ' loses Doused');
+      }
       if (frOn() && X.dmg > 0 && xs.includes('Poison') && !o.tok.poison && !isT(d.ds, 'plague-marines')) {
         o.tok.poison = 1;
         log(o.name + ' gains a Poison token');

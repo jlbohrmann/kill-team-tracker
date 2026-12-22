@@ -307,6 +307,7 @@ document.addEventListener('click', e => {
       const o = G.ops[G.act.s].find(x => x.id == G.act.id),
         n = k === 'free' ? 'Free action' : actName(G.act, o, k, (actList().find(x => x[0] === k) || [0, k])[1]);
       G.act.acts.push([k, c, n]);
+      if (k === 'pick' || k === 'place') tokCarry(G.act.s, o, k === 'pick' ? 1 : 0);
       if (k === 'mis' && nNemG()) nMisDo();
       if ((k === 'sht' || k === 'fgt') && G.act.s !== 2) {
         diceFromAct(k);
@@ -360,17 +361,12 @@ document.addEventListener('click', e => {
       break;
     }
     case 'tok': {
+      const o = op(),
+        D = o && tokDef(s, o, t.dataset.k);
+      if (!D) return;
       push();
-      const o = op();
-      o.tok = o.tok || {};
-      o.tok[t.dataset.k] = !o.tok[t.dataset.k];
-      log(o.name + (o.tok[t.dataset.k] ? ' gains ' : ' loses ') + TOKN[t.dataset.k] + '-Token');
-      break;
-    }
-    case 'gore': {
-      push();
-      const o = op();
-      o.gore = (o.gore + 1) % 3;
+      tokSet(s, o, D, +t.dataset.v);
+      if (/^(fx|tok)\|/.test(INFO_CUR || '')) showInfo(INFO_CUR, true);
       break;
     }
     case 'kill': {
