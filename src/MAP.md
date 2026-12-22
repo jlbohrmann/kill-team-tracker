@@ -35,12 +35,13 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | core/events.js | 597 | Click and input handling |
 | dice/roller.js | 897 | Dice roller: attack, defence, damage |
 | dice/team-helpers.js | 216 | Team data in setup and dice roller |
-| map/layouts.js | 218 | Layout registry: official maps, custom layouts, saving |
-| map/killzone3d.js | 1765 | 3D and top-down map: drawing, input, measuring, layout editor |
+| map/volkus-pieces.js | 388 | The 14 Volkus terrain pieces A-N: one fixed shape each, used on every Volkus map |
+| map/layouts.js | 233 | Layout registry: official maps, custom layouts, saving |
+| map/killzone3d.js | 1839 | 3D and top-down map: drawing, input, measuring, layout editor |
 | ui/setup-split.js | 300 | Setup tabs General / Player 1 / Player 2, secret selection |
 | ui/late-selection.js | 208 | Operative selection after the drop zones; faction rules pop-up, datacards |
 | core/boot.js | 36 | Start-up |
-| killzones/volkus.js | 55 | name, rules and actions, then every official map (one line per map). |
+| killzones/volkus.js | 57 | name, rules and actions, then every official map (one line per map). |
 | example/01-reference.js | 121 | Helpers, Chapter Tactics, tappable ploys and equipment of the example game |
 | example/02-map.js | 415 | Killzone data, terrain geometry, camera, drawing helpers |
 | example/03-draw.js | 429 | Drawing of the example map, operatives, markers |

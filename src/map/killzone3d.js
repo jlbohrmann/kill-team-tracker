@@ -41,6 +41,7 @@ const K = (() => {
     rub: [110, 104, 90],
     lrub: [124, 118, 98],
     door: [70, 58, 46],
+    gate: [172, 106, 52],
     fire: [150, 110, 70],
     metal: [104, 110, 118],
     hatch: [176, 150, 82],
@@ -88,10 +89,12 @@ const K = (() => {
     heavy: ['Heavy Rubble', ['Heavy']],
     light: ['Light Rubble', ['Light']],
     sterr: [
-      'Stronghold terrain',
+      'Fire step',
       [
-        'Listed in the map key as stronghold terrain: a single piece from the stronghold kit set up on its own',
-        'Which traits apply depends on the piece. See the Volkus rules on Wahapedia',
+        'Low platform inside a stronghold (L and N in stronghold B, M in stronghold A)',
+        'Vantage, Insignificant and Exposed',
+        'Climbing on and off costs nothing, and it never gives cover or obscures',
+        'It is part of the stronghold: Condensed and Garrisoned Stronghold also apply on it',
       ],
     ],
     gwall: [
@@ -407,9 +410,57 @@ const K = (() => {
       ],
     };
   }
+  /* piece with a fixed shape (volkus-pieces.js), placed by centre and rotation */
+  function pinst(q) {
+    const V = VPC[q.id],
+      dz = q.z || 0;
+    if (!V) return null;
+    const bb = (a, b) => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])];
+    const boxes = V.box.map(([x0, y0, z0, x1, y1, z1, m]) => {
+      const [a, b, c, d] = bb(vpAt(q, x0, y0), vpAt(q, x1, y1));
+      return {
+        C: [
+          [a, b],
+          [c, b],
+          [c, d],
+          [a, d],
+        ],
+        z0: z0 + dz,
+        z1: z1 + dz,
+        m,
+        c: 1,
+        s: 0,
+        fix: 1,
+        ns: m === 'slab',
+      };
+    });
+    return {
+      id: q.id,
+      type: q.t,
+      lb: q.id,
+      cx: q.x,
+      cy: q.y,
+      r: q.r || 0,
+      ras: 1,
+      fix: 1,
+      floors: (V.floors || []).map(z => z + dz),
+      boxes,
+      doors: (V.doors || []).map(([x, y, w]) => {
+        const [a, b] = vpAt(q, x, y);
+        return { x: a, y: b, k: 'd', w };
+      }),
+      top: Math.max(...boxes.map(b => b.z1)),
+      bb: bb(vpAt(q, 0, 0), vpAt(q, V.sz[0], V.sz[1])),
+    };
+  }
   function build() {
     const L = lay();
-    pieces = L.g
+    pieces = L.placed
+      ? L.p
+          .filter(q => !q.h)
+          .map(pinst)
+          .filter(Boolean)
+      : L.g
       ? L.p
           .filter(q => !q.h)
           .map(q => rinst(q, L.g))
@@ -445,6 +496,10 @@ const K = (() => {
       return;
     }
     if (deg % 90) return;
+    if (L.placed) {
+      q.r = ((((q.r || 0) + deg) % 360) + 360) % 360;
+      return;
+    }
     const k = (((deg / 90) % 4) + 4) % 4,
       cx0 = snap(q.x),
       cy0 = snap(q.y);
@@ -675,6 +730,18 @@ const K = (() => {
     }
   }
   const LV = norm([-0.45, -0.7, 0.85]);
+  /* map view of the fixed pieces: light walls, darker floors (the higher, the lighter), rubble and fire steps in their own colours */
+  const MAPC = {
+    stone: '#ddd5bd',
+    dark: '#ddd5bd',
+    metal: '#a9b1bb',
+    gate: '#e08a3c',
+    rust: '#a5613f',
+    rub: '#94765a',
+    lrub: '#8f8a66',
+    fire: '#b08650',
+  };
+  const mapCol = (b, hi) => (hi ? '#e07a68' : b.m === 'slab' ? (b.z1 > 5 ? '#a19a82' : '#7f7a68') : MAPC[b.m] || '#ddd5bd');
   function shade(m, n, hi, zt) {
     const c = MAT[m] || MAT.stone;
     let k = ortho ? 0.74 + 0.07 * Math.min(4.6, zt || 0) : 0.5 + 0.5 * Math.max(0, dot(n, LV));
@@ -694,7 +761,7 @@ const K = (() => {
     const nr = (nx, ny) => [nx * c - ny * s, nx * s + ny * c, 0];
     if (ortho) {
       const P = [0, 1, 2, 3].map(i => proj(P3(i, z1)));
-      faces.push({ P, d: 1000 - z1, col: shade(m, [0, 0, 1], hi, z1), pid, ns: b.ras, sc: b.ras ? 0 : 'rgba(20,18,14,.6)' });
+      faces.push({ P, d: 1000 - z1, col: b.fix ? mapCol(b, hi) : shade(m, [0, 0, 1], hi, z1), pid, ns: b.ras || b.ns, sc: b.ras || b.ns ? 0 : 'rgba(20,18,14,.6)' });
       return;
     }
     const list = [
@@ -713,7 +780,7 @@ const K = (() => {
       if (dot(n, sub(C0.e, ce)) <= 0) return;
       const P = pts.map(proj);
       if (P.some(p => p[2] <= 0.1)) return;
-      faces.push({ P, d: Math.hypot(...sub(ce, C0.e)), col: shade(m, n, hi), pid, ns: b.ras && !k });
+      faces.push({ P, d: Math.hypot(...sub(ce, C0.e)), col: shade(m, n, hi), pid, ns: (b.ras || b.ns) && !k });
     });
   }
 
@@ -1083,6 +1150,13 @@ const K = (() => {
         });
         for (let k = n0; k < faces.length; k++) faces[k].pid = 'mk:' + mi;
         obTag(faces, n0, [x - r, y - r, 0, x + r, y + r, 0.3]);
+      });
+    if (ortho)
+      pieces.forEach(p => {
+        if (!p.fix) return;
+        p.boxes.forEach(b => {
+          if (b.m === 'gate') faces.push({ P: b.C.map(c => proj([c[0], c[1], 9])), d: -0.5, col: mapCol(b), pid: p.id, sc: 'rgba(20,18,14,.8)' });
+        });
       });
     faces = dSort(faces, ortho ? [BW() / 2, BH() / 2, 1e6] : C0.e);
     faces.forEach(f => poly(f.P, f.col, f.sc || (f.ns ? f.col : 'rgba(20,18,14,.55)')));
@@ -1545,14 +1619,14 @@ const K = (() => {
     const d = DESC[p.type] || ['Terrain', []],
       base = p.type === 'strongholdB' ? DESC.stronghold[1].concat(d[1].slice(1)) : d[1];
     const [x0, y0, x1, y1] = p.bb;
-    el.innerHTML = `<h3>${p.ras && p.lb ? esc(p.lb) + ' · ' : ''}${esc(d[0])}</h3>${p.ras ? '<p class="hint">Footprint and position from the official map, height estimated.</p>' : ''}<p class="sm"><b>Dimensions in the model (approximate):</b> ${f1(x1 - x0)} × ${f1(y1 - y0)}, height ${f1(p.top)}${p.r % 90 ? ' (rotated, outer dimensions)' : ''}</p><p class="sm"><b>Distance to the edges:</b> left ${f1(x0)} · right ${f1(bw - x1)} · edge A ${f1(y0)} · edge B ${f1(bh - y1)} · centreline ${f1(clDist(p.bb))}</p><ul class="sm">${base.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="sm">${lnk(kz.url, 'Full text on Wahapedia')} · <button data-kz="desel" style="min-height:34px;padding:2px 10px">Deselect</button></p>`;
+    el.innerHTML = `<h3>${p.ras && p.lb ? esc(p.lb) + ' · ' : ''}${esc(d[0])}</h3>${p.fix ? '<p class="hint">The same piece on every Volkus map, only its place and rotation change. Simplified shape, sizes measured from a model of the terrain set.</p>' : p.ras ? '<p class="hint">Footprint and position from the official map, height estimated.</p>' : ''}<p class="sm"><b>Dimensions in the model (approximate):</b> ${f1(x1 - x0)} × ${f1(y1 - y0)}, height ${f1(p.top)}${p.r % 90 ? ' (rotated, outer dimensions)' : ''}${p.floors && p.floors.length ? ` · ${/^sterr$/.test(p.type) ? 'top' : 'upper floor' + (p.floors.length > 1 ? 's' : '')} at ${p.floors.map(f1).join(' and ')}` : ''}</p><p class="sm"><b>Distance to the edges:</b> left ${f1(x0)} · right ${f1(bw - x1)} · edge A ${f1(y0)} · edge B ${f1(bh - y1)} · centreline ${f1(clDist(p.bb))}</p><ul class="sm">${base.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="sm">${lnk(kz.url, 'Full text on Wahapedia')} · <button data-kz="desel" style="min-height:34px;padding:2px 10px">Deselect</button></p>`;
   }
   function layHint() {
     const id = S.cfg.layout;
     const L = curLay();
     const col = L.mk.some(m => m.o === 'g' || m.o === 'k');
     const free = !L.empty && !(L.p || []).length;
-    return `<p class="hint"><b>Layout:</b> ${esc(layName(id))}${id && !hasLay(id) ? ' – not built yet. Use “Edit layout” to recreate the map once.' : id && LAYS[id] ? layTag(id) : id ? (free ? ' ✓ from the map image: drop zones and objective markers. You set up the terrain yourselves.' : ' ✓ built from the map image on Wahapedia. Footprints, walls, doors, drop zones and markers follow the map; the heights are estimated. The letters match the map key.') : S.cfg.kz === 'volkus' ? ' – for orientation. Select official maps in the setup.' : ' – select a map in the setup.'}</p>${col ? '<p class="hint">The objective markers have the map\'s colours: the orange one is on the side of the orange drop zone (red in the model), the grey one on the side of the grey drop zone (blue in the model), the black one in the centre.</p>' : ''}`;
+    return `<p class="hint"><b>Layout:</b> ${esc(layName(id))}${id && !hasLay(id) ? ' – not built yet. Use “Edit layout” to recreate the map once.' : id && LAYS[id] ? layTag(id) : id ? (free ? ' ✓ from the map image: drop zones and objective markers. You set up the terrain yourselves.' : ' ✓ built from the map image on Wahapedia. The terrain pieces A–N have the same shape on every map, only their place and rotation change. The letters match the map key.') : S.cfg.kz === 'volkus' ? ' – for orientation. Select official maps in the setup.' : ' – select a map in the setup.'}</p>${col ? '<p class="hint">The objective markers have the map\'s colours: the orange one is on the side of the orange drop zone (red in the model), the grey one on the side of the grey drop zone (blue in the model), the black one in the centre.</p>' : ''}`;
   }
   function edField(t) {
     if (!ED) return;

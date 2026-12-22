@@ -33,6 +33,7 @@
     "core/events",
     "dice/roller",
     "dice/team-helpers",
+    "map/volkus-pieces",
     "map/layouts",
     "map/killzone3d",
     "ui/setup-split",
