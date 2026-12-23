@@ -6,6 +6,7 @@
                                                also build the standalone app as the next version vN:
                                                index.html, sw.js, version.json, download/, CHANGELOG.md, versions/vN/
   --keep-version  rebuild the app without raising the version number
+  --app --out FILE  test build of the app page (with the ⋯ menu), writes only FILE
   --all-killzones / --killzones a,b  test build with archived killzones (writes only the file given with --out)
 """
 import argparse, base64, datetime, hashlib, json, os, re, shutil, sys
@@ -19,6 +20,7 @@ ap.add_argument('--note', default='')
 ap.add_argument('--keep-version', action='store_true')
 ap.add_argument('--all-killzones', action='store_true')
 ap.add_argument('--killzones')
+ap.add_argument('--app', action='store_true')
 ap.add_argument('--out')
 args = ap.parse_args()
 if args.cmd == 'release' and not args.artifact_version:
@@ -57,7 +59,7 @@ def page(app=None):
     main = []
     for m in ORDER['main']:
         if app and m == 'core/boot':
-            main.append(sub(read('src', 'app', 'app.js')))
+            main += [sub(read('src', 'app', 'app.js')), read('src', 'app', 'testing.js')]
         main.append(read('src', m + '.js'))
         if m == 'data/terrain-traits':
             main += [read(*kz_file(k)) for k in KZS]
@@ -81,7 +83,7 @@ def page(app=None):
 
 art = page()
 if args.out:
-    write(args.out, art)
+    write(args.out, page({'__APPVER__': 'test', '__ARTVER__': '-', '__DATE__': '-'}) if args.app else art)
     sys.exit(0)
 os.makedirs(P('source'), exist_ok=True)
 write(P('source', 'artifact.html'), art)

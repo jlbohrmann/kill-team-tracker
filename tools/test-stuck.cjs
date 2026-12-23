@@ -1,11 +1,14 @@
 #!/usr/bin/env node
 /* Can every game be played to its end with the controls shown on the page? Plays each mode, mission pack and mission with random taps
    on what the current step (or the setup it sends you to) shows, starting without Crit Op, Tac Op, or confirmed selections.
-   Fails when a step cannot be left.   node tools/test-stuck.cjs [--file F] [--seeds N] (default 1) [--only pvp|pve|njo|nvs] [--list] [--max N] (taps allowed in one step, default 1500: random taps need up to about 620) */
+   Fails when a step cannot be left.   node tools/test-stuck.cjs [--file F] [--seeds N] (default 1) [--only pvp|pve|njo|nvs] [--list] [--max N] (taps allowed in one step, default 1500: random taps need up to about 620)
+   --testing  the same games in the testing mode of the app (⋯ menu): one operative that is no leader per team, must end after Turning Point 2 */
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs'), os = require('os');
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i < 0 ? d : process.argv[i + 1]; };
-const FILE = path.resolve(arg('file', path.join(__dirname, '..', 'source', 'artifact.html'))), SEEDS = +arg('seeds', 1), MAX = +arg('max', 1500);
+const TEST = process.argv.includes('--testing'), APP = path.join(os.tmpdir(), 'kt-app-test.html');
+if (TEST) require('child_process').execFileSync('python3', [path.join(__dirname, 'build.py'), '--app', '--out', APP]);
+const FILE = path.resolve(arg('file', TEST ? APP : path.join(__dirname, '..', 'source', 'artifact.html'))), SEEDS = +arg('seeds', 1), MAX = +arg('max', 1500);
 const HOOK = 'function save() {', page0 = fs.readFileSync(FILE, 'utf8');
 if (page0.split(HOOK).length !== 2) throw Error('hook place not found');
 const TMP = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'ktstuck-')), 'page.html');
@@ -15,7 +18,7 @@ const cfg = (mode, x) => ({
   mode, pack: 'ao26', kz: 'volkus', layout: '', crit: '', mission: 'breach', fr: true, abl: true, secret: false, ok: [false, false], nst: [1, 1], nv: 'strat', nm: 'jo1', amb1: 12, nnpo: [{ k: 'guardian' }, { k: 'guardian' }],
   nem: [0, 1].map(() => (mode === 'nvs' ? { on: true, pre: '', name: '', nick: '', alg: 'IMPERIUM', sz: 'M', beh: 'nG', wp: ['autocannon'], mod: {}, tr: ['armoured'] } : null)),
   npo: [{ id: 'n1', card: 'tb', name: 'Brawler' }, { id: 'n2', card: 'tm', name: 'Marksman' }],
-  p: [['Anna', 'angel-of-death', 'cap'], ['Ben', 'plague-marines', 'champ']].map(([name, team, t], i) => ({ name, team, custom: '', tacArch: '', tac: '', tacCustom: '', ct1: 'Hardy', ct2: 'Aggressive', equip: {}, ploys: [], roster: [op(i + 'a', 'Leader', t)] })), ...x,
+  p: [['Anna', 'angel-of-death', TEST ? 'iw' : 'cap'], ['Ben', 'plague-marines', TEST ? 'war' : 'champ']].map(([name, team, t], i) => ({ name, team, custom: '', tacArch: '', tac: '', tacCustom: '', ct1: 'Hardy', ct2: 'Aggressive', equip: {}, ploys: [], roster: [op(i + 'a', 'Leader', t)] })), ...x,
 });
 (async () => {
   const br = await chromium.launch(), p0 = await br.newPage();
@@ -34,14 +37,14 @@ const cfg = (mode, x) => ({
     const p = await br.newPage({ viewport: { width: 1000, height: 800 } }), errs = [];
     await p.route(/^https?:/, r => r.abort());
     p.on('pageerror', e => errs.push(e.message));
-    await p.addInitScript(([s, seed]) => {
+    await p.addInitScript(([s, seed, key]) => {
       let x = seed * 7919; Math.random = () => { x = (x * 16807) % 2147483647; return x / 2147483647; };
       crypto.getRandomValues = a => { for (let i = 0; i < a.length; i++) a[i] = Math.floor(Math.random() * 4294967296); return a; };
       window.confirm = () => true; window.open = () => null;
-      localStorage.setItem('kt-tracker-v1', JSON.stringify(s));
-    }, [{ v: 1, view: 'setup', tab: 'rules', cfg: c, g: null, hist: [], tut: { on: false, i: 0, ex: false } }, seed]);
+      localStorage.setItem(key, JSON.stringify(s));
+    }, [{ v: 1, view: 'setup', tab: 'rules', cfg: c, g: null, hist: [], tut: { on: false, i: 0, ex: false }, ...(TEST && { test: 1 }) }, seed, TEST ? 'kt-test-v1' : 'kt-tracker-v1']);
     await p.goto('file://' + TMP);
-    const r = await p.evaluate(async MAX => {
+    const r = await p.evaluate(async ([MAX, TEST]) => {
       const ev = window.__ev, seen = new Set(), R = () => Math.random();
       const sb = document.querySelector('[data-a=start]');
       if (!sb || sb.disabled) return { skip: ev('setupProblem()') };
@@ -50,6 +53,7 @@ const cfg = (mode, x) => ({
       for (;;) {
         const G = ev('S.g'), key = G.tp + ' ' + G.step;
         /* Joint Ops of the Core Book go on until the players enter the result */
+        if (TEST && (G.tp > 2 || (G.over && G.tp !== 2 && !(G.mv && G.mv.end)))) return { stuck: key, why: 'testing mode must end after Turning Point 2', all };
         if (G.over || G.step === 'end' || G.tp > 4) return { ok: 1, all, max, wh, seen: seen.size };
         if (key !== last) { last = key; n = 0; seen.add(key); }
         if (n > max) { max = n; wh = key; }
@@ -62,12 +66,15 @@ const cfg = (mode, x) => ({
         const pick = f => { const x = l.filter(f); return x[Math.floor(R() * x.length)]; };
         const tac = setup && l.find(e => e.dataset.f === 'tac' && !e.value);
         if (tac) { tac.selectedIndex = 1 + Math.floor(R() * (tac.options.length - 2)); tac.dispatchEvent(new Event('change', { bubbles: true })); continue; }
+        /* more than 4 equipment options: a player reads the hint and unticks one (random ticking hardly ever gets back to 4) */
+        const eq = setup && /^Too much equipment/.test(ev('ssEqProblem()')) && pick(e => e.dataset.f === 'eq' && e.checked);
+        if (eq) { eq.click(); continue; }
         const e = (R() < 0.5 && pick(e => /^(next|back|ss-done|ss-open|endact)$/.test(e.dataset.a || ''))) || pick(() => true);
         if (!e) return { stuck: key, why: 'no control: ' + ev('canAdvance()'), all };
         if (e.tagName === 'SELECT') { e.selectedIndex = Math.floor(R() * e.options.length); e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }
         else e.click();
       }
-    }, MAX);
+    }, [MAX, TEST]);
     res.push([name, seed, r, errs]);
     if (process.argv.includes('--list')) console.log(JSON.stringify([name, seed, r, errs]));
     await p.close();

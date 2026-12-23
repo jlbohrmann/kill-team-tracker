@@ -15,7 +15,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | data/teams.js | 765 | Stored team data TD (operatives, weapons, ploys, equipment) and the weapon rule parser |
 | data/packs.js | 389 | Approved Ops packs (Crit/Tac/Kill Ops), Core Book missions, NPO cards, universal equipment, basic actions |
 | data/terrain-traits.js | 24 | KZ registry (filled by src/killzones/*) and terrain traits |
-| core/state.js | 80 | State S, save/load, undo history, helpers |
+| core/state.js | 86 | State S, save/load, undo history, helpers |
 | core/history.js | 141 | Undo (every step of the game) and redo (last 15 steps) |
 | core/engine.js | 320 | Game sequence: steps, activations, scoring helpers |
 | core/rolls.js | 175 | Roll-offs (roll in the app or tap the winner), D3 rolls and quick rolls |
@@ -41,20 +41,20 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | nemesis/steps.js | 407 | Nemesis step texts and results |
 | nemesis/ui.js | 154 | Nemesis operative card, ploys/rules tab, info pop-ups |
 | nemesis/setup.js | 189 | Nemesis setup screen |
-| nemesis/events.js | 530 | Clicks and inputs of the Nemesis modes |
-| tutorial/chapters.js | 840 | Tutorial chapters (TUT) including co-op and Nemesis |
+| nemesis/events.js | 531 | Clicks and inputs of the Nemesis modes |
+| tutorial/chapters.js | 841 | Tutorial chapters (TUT) including co-op and Nemesis |
 | tutorial/pack-chapters.js | 315 | Tutorial chapters that depend on the mission pack, sequence chart |
 | ui/side-panels.js | 228 | Operatives, scoring, ploys and rules tabs; objective marker states |
 | ui/setup.js | 253 | Setup screen and master render |
 | core/events.js | 637 | Click and input handling |
 | dice/roller.js | 977 | Dice roller: attack, defence, damage |
 | dice/reroll.js | 167 | Re-rolls only through a rule that allows them: finds the available rules and the pop-up to choose one |
-| dice/team-helpers.js | 220 | Team data in setup and dice roller |
+| dice/team-helpers.js | 223 | Team data in setup and dice roller |
 | map/layouts.js | 233 | Layout registry: official maps, custom layouts, saving |
 | map/killzone3d.js | 2028 | 3D and top-down map: drawing, input, measuring, layout editor |
-| ui/setup-split.js | 300 | Setup tabs General / Player 1 / Player 2, secret selection |
+| ui/setup-split.js | 301 | Setup tabs General / Player 1 / Player 2, secret selection |
 | ui/late-selection.js | 239 | Operative selection after the drop zones; faction rules pop-up, datacards |
-| core/boot.js | 36 | Start-up |
+| core/boot.js | 37 | Start-up |
 | killzones/volkus.js | 57 | name, rules and actions, then every official map (one line per map). |
 | example/01-reference.js | 145 | Helpers, Chapter Tactics, tappable ploys and equipment of the example game |
 | example/02-map.js | 386 | Killzone data, terrain geometry, camera, drawing helpers |

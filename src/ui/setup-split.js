@@ -110,6 +110,7 @@ function ssWarn(i) {
     td = TD[p.team],
     w = [];
   if (!pve() && !nem() && PK().tac && !p.tac) w.push(SSL.noTac);
+  if (S.test) return w.join(' ');
   if (td && td.size && p.roster.length && p.roster.length !== td.size && !nem()) w.push(SSL.size(p.roster.length, td.size));
   if (td && p.roster.length && !nem()) {
     const ld = p.roster.filter(r => {

@@ -218,7 +218,7 @@ function renderStep() {
   const why = canAdvance();
   const nx = nem()
     ? nNext()
-    : G.step === 'endtp' && G.tp >= 4 && !cpve()
+    : G.step === 'endtp' && G.tp >= lastTP()
       ? ['End of the battle', P.prim ? 'Reveal Primary Ops, result' : 'Result']
       : G.step === 'endtp'
         ? ['TP ' + (G.tp + 1) + ' · Initiative', P.cards ? 'Roll-off with initiative cards' : 'Roll off for the initiative']

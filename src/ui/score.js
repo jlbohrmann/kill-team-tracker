@@ -14,13 +14,13 @@ const PHN = {
 };
 function renderTop() {
   const G = g();
-  $('tps').innerHTML = (G && (nem() || cpve()) ? nDots() : [1, 2, 3, 4])
+  $('tps').innerHTML = (G && (nem() || cpve() || S.test) ? nDots() : [1, 2, 3, 4])
     .map(
       i =>
         `<i class="${G && G.step !== 'pre-setup' && G.step !== 'pre-select' && G.step !== 'pre-deploy' ? (i < G.tp || G.over ? 'done' : i == G.tp ? 'on' : '') : ''}"></i>`,
     )
     .join('');
-  $('tps').title = G && (nem() || cpve()) ? 'Turning Points: ' + nMaxTxt() : 'Turning Points: of 4';
+  $('tps').title = G && (nem() || cpve() || S.test) ? 'Turning Points: ' + nMaxTxt() : 'Turning Points: of 4';
   $('phase').textContent = tutS().on
     ? 'Tutorial'
     : !G || S.view === 'setup'
