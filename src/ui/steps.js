@@ -549,14 +549,14 @@ const PLOYX = {
   },
   sanctifiers: {
     'The Emperor Protects': {
-      k: 'Sermon operatives: re-roll all defence dice of one result.',
+      k: 'Sermon operatives: re-roll any defence dice of one result.',
       e: [
-        'Until the end of the TP: when one of your Sanctifiers benefiting from the SERMON is shot at, you can re-roll all defence dice with one particular result, for example all 2s.',
+        'Until the end of the TP: when one of your Sanctifiers benefiting from the SERMON is shot at, you can re-roll any of your defence dice results of one result (e.g. results of 2).',
       ],
       x: 'Your Sanctifiers within 3" of the ORATOR benefit from the SERMON (within 6" if the ORATOR is a Confessor).',
       m: 's',
       r: 'd',
-      dn: 'Target benefits from the SERMON: re-roll all defence dice with one chosen result.',
+      dn: 'Target benefits from the SERMON: re-roll any defence dice of one chosen result.',
     },
     'Fervent Brawl': {
       k: 'Sermon operatives: melee weapons Ceaseless.',
