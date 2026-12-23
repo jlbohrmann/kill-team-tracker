@@ -335,7 +335,7 @@ function frOptF(w) {
 }
 /* setup */
 function frSetup() {
-  return `<div class="box" style="margin-top:10px"><label class="ckl"><input type="checkbox" data-fr="on" ${frOn() ? 'checked' : ''}> <b>Include faction rules</b></label><p class="hint">${frOn() ? "On: the tracker applies each team's faction rules in the game sequence and in the dice section, e.g. Chapter Tactics, Astartes, Poison, Gore Tanks, Sermon and Blaze." : 'Off: quick game without faction rules. Team rules can still be read but are not applied.'}</p><label class="ckl"><input type="checkbox" data-fr="ab" ${abOn() ? 'checked' : ''}> <b>Include operative abilities</b></label><p class="hint" style="margin-bottom:0">${abOn() ? 'On: abilities and unique actions on the datacards are applied, e.g. Iron Halo, Camo Cloak, Brutish, Miracle or Medikit.' : 'Off: abilities stay on the datacards for reference only.'}</p></div>`;
+  return `<div class="box" style="margin-top:10px"><div class="row"><label class="ckl"><input type="checkbox" data-fr="on" ${frOn() ? 'checked' : ''}> <b>Include faction rules</b></label>${ib('su|fr', 'Explain faction rules')}</div><div class="row"><label class="ckl"><input type="checkbox" data-fr="ab" ${abOn() ? 'checked' : ''}> <b>Include operative abilities</b></label>${ib('su|ab', 'Explain operative abilities')}</div></div>`;
 }
 function ctSel(i) {
   const p = S.cfg.p[i];

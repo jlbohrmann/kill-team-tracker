@@ -139,7 +139,7 @@ function nextStep() {
   const O = ord();
   let i = O.indexOf(G.step);
   if (G.step === 'endtp') {
-    if (nem() ? nWillEnd() : G.tp >= 4 && !cpve()) {
+    if (nem() ? nWillEnd() : G.tp >= lastTP()) {
       enter('end');
       return;
     }

@@ -89,6 +89,8 @@ let SIDE = [
   { c: '#3d8fe0', cd: 'rgba(61,143,224,.375)', n: 'Angels of Death', s: 'AoD' },
   { c: '#7fb03f', cd: 'rgba(127,176,63,.375)', n: 'Plague Marines', s: 'PM' },
 ];
+/* the colour of a side as text: lighter, so that it is easy to read on the dark background */
+const SIDET = s => `color-mix(in srgb,${SIDE[s].c} 68%,#fff)`;
 const MKC = { g: [163, 168, 174], k: [52, 52, 52], or: [232, 137, 79], sab: [120, 60, 50] };
 /* ---------- terrain: the shared shapes of volkus-pieces.js ---------- */
 function terrain() {

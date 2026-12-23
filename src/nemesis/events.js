@@ -151,9 +151,6 @@ function onNemClick(a, t) {
       if (nPts() + NPOD[t.dataset.k][6] > nBudget() + 1e-9) return true;
       C.nnpo.push({ id: uid(), k: t.dataset.k, b: false, name: '' });
       return true;
-    case 'npdel':
-      C.nnpo.splice(+t.dataset.j, 1);
-      return true;
     case 'amb1pts':
       C.amb1 = d6() + 10;
       toast('D6+10 = ' + C.amb1 + ' points for the sentries');
@@ -521,11 +518,12 @@ function nHeal(id, r) {
 function nDots() {
   const G = g(),
     M = nem() && G.nm ? NMIS[G.nm] : {};
-  const n = Math.max(4, M.tp || 0, G.tp);
+  const n = S.test ? lastTP() : Math.max(4, M.tp || 0, G.tp);
   return Array.from({ length: n }, (_, i) => i + 1);
 }
 function nMaxTxt() {
   const G = g();
+  if (S.test) return 'of ' + lastTP();
   if (cpve()) return 'until victory';
   const M = NMIS[G.nm] || {};
   if (M.tp) return M.ext ? 'of 4+' : 'of ' + M.tp;

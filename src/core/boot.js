@@ -6,7 +6,7 @@ function start(data) {
   } catch (e) {
     console.warn(e);
   }
-  const saved = data && data.cfg ? data : ls.get(SK);
+  const saved = data && data.cfg ? data : ls.get(TSK) || ls.get(SK);
   LIB = ls.get(LK) || {};
   LAYS = ls.get('kt-layouts-v1') || {};
   if (saved && saved.cfg && saved.v === 1) {
@@ -27,6 +27,7 @@ function start(data) {
     });
   } catch (e) {}
   if (!S.g && S.view === 'game') S.view = 'setup';
+  if (S.test) testOn();
   K.build(true);
   render();
   K.btn();

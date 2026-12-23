@@ -451,9 +451,6 @@ document.addEventListener('click', e => {
       }
       C.npo.push({ id: uid(), card: t.dataset.k, name: '' });
       break;
-    case 'ndel':
-      C.npo.splice(+t.dataset.j, 1);
-      break;
     default:
       return;
   }
