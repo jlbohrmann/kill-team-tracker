@@ -16,8 +16,8 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | data/packs.js | 389 | Approved Ops packs (Crit/Tac/Kill Ops), Core Book missions, NPO cards, universal equipment, basic actions |
 | data/terrain-traits.js | 24 | KZ registry (filled by src/killzones/*) and terrain traits |
 | core/state.js | 86 | State S, save/load, undo history, helpers |
-| core/history.js | 142 | Undo (every step of the game) and redo (last 15 steps) |
-| core/engine.js | 325 | Game sequence: steps, activations, scoring helpers |
+| core/history.js | 143 | Undo (every step of the game) and redo (last 15 steps) |
+| core/engine.js | 327 | Game sequence: steps, activations, scoring helpers |
 | core/rolls.js | 185 | Roll-offs (roll in the app or tap the winner), D3 rolls and quick rolls |
 | ui/score.js | 66 | Header and score cards |
 | ui/steps.js | 629 | What each step of the game shows (strategy, firefight, scoring steps) |

@@ -120,8 +120,10 @@ const cfg = (mode, x) => ({
   const pairs = { rep: ['fb', 'chg'], dash: ['chg'], fb: ['rep', 'chg'], chg: ['rep', 'dash', 'fb'], pick: ['place'] };
   for (const [k, x] of Object.entries(pairs)) {
     await p.cr(k === 'fb' ? 1 : 0);
-    await p.k(p.act(k)); await p.cr(0);
-    const off = await p.$$eval('#step li[data-why^="not after"]', l => l.map(e => e.dataset.k).sort().join());
+    await p.k(p.act(k));
+    const no = new Set();
+    for (const v of [1, 0]) { await p.cr(v); (await p.$$eval('#step li[data-why^="not after"]', l => l.map(e => e.dataset.k))).forEach(e => no.add(e)); }
+    const off = [...no].sort().join();
     ok(off === [...x].sort().join(), `${k} excludes ${x}, got ${off}`);
     if (k === 'fb') await p.shot('actions', '#step');
     ok(!(await p.has('#step [data-a=at-ord]')), 'order fixed after an action');
@@ -324,9 +326,8 @@ const cfg = (mode, x) => ({
   ok(!(await p.has('.fxb .fxtot')) && (await p.locator('.fxb .fxl').count()) >= 5, 'overview is shown in the activation'); await p.shot('fx-act', '#step');
   await p.k('#step .fc [data-k^="fx|"]'); ok(await p.has('#info .fxtot'), 'totals are behind the Effects button'); await p.k('#info [data-a="f:ape"][data-k=stun]'); ok(!(await p.g()).ops[0][0].ape.stun, 'APL button removes the effect'); await p.k('#info [data-a="f:ape"][data-k=stun]');
   ok((await p.g()).ops[0][0].ape.stun.a === 1, 'and sets it again'); await p.k('#info .ix');
-  await p.k('#step [data-a=order][data-v=E]').catch(() => {});
-  await p.k('#step [data-a=unact]'); ok((await p.g()).ops[0][0].ape.sgr.a === undefined, 'cancelled activation keeps the APL change');
-  await p.k('#step [data-a=act][data-id=a1]'); await p.ord('E'); await p.k('#step [data-a=endact]'); await p.k('#step [data-a=endact]');
+  await p.k('#step [data-a=unact]'); ok(!((await p.g()).pend || []).length, 'cancelled activation takes its question back'); ok((await p.g()).ops[0][0].ape.sgr.a === undefined, 'cancelled activation keeps the APL change');
+  await p.k('#step [data-a=act][data-id=a1]'); await p.k('#step [data-a="f:pendx"]'); ok(!(await p.has('#step [data-a=unact]')), 'an answered question cannot be asked again by cancelling'); await p.ord('E'); await p.cr(0); await p.k('#step [data-a=endact]'); await p.k('#step [data-a=endact]');
   ok(!(await p.g()).ops[0][0].ape, 'APL −1 ends with the activation');
   ok(await p.ev(() => { const a = { s: 0, acts: [['fgt', 1]] }; return didAct(a, 'door') && didAct({ s: 0, acts: [['door', 1]] }, 'fgt') && !didAct(a, 'sht'); }), 'Door Fight counts as a Fight action');
   ok((await p.ev(() => ['Severe', 'Injured', 'Cover (Light)', 'Rosarius', 'Plague Bells', 'Null Skull', 'Siege Specialist (Chapter Tactic)', 'Ambush Advantage', 'Contagion'].map(srcOf).join(''))) === 'WCCFEARMS', 'names are matched to the kind of source: ' + (await p.ev(() => ['Severe', 'Injured', 'Cover (Light)', 'Rosarius', 'Plague Bells', 'Null Skull', 'Siege Specialist (Chapter Tactic)', 'Ambush Advantage', 'Contagion'].map(srcOf).join(''))));
@@ -353,4 +354,4 @@ const cfg = (mode, x) => ({
   if (errs.length) bad.push('page errors: ' + [...new Set(errs)].join('; '));
   console.log(bad.length ? 'FAILED\n- ' + bad.join('\n- ') : `OK: ${n} checks, ${steps} steps undone (${size} characters of history)`);
   process.exitCode = bad.length ? 1 : 0;
-})().catch(e => { console.log('FAILED ' + e.message.split('\n').slice(0, 3).join(' ') + (bad.length ? '\n- ' + bad.join('\n- ') : '')); process.exit(1); });
+})().catch(e => { console.log('FAILED ' + e.message.split('\n').slice(0, 3).join(' ') + (/test-flow.cjs:\d+/g[Symbol.match](e.stack || '') || []).slice(0, 3).join(' < ') + (bad.length ? '\n- ' + bad.join('\n- ') : '')); process.exit(1); });

@@ -91,10 +91,10 @@ function unPloy(s, id) {
   if (x.t === 'F') ployFx(s, x.n, 1);
   log(pname(s) + ' takes back ' + x.n + (pd.c ? ' (' + pd.c + 'CP refunded)' : ''));
 }
-/* an activation without any action yet can be cancelled */
+/* an activation without any action yet can be cancelled, unless a question that came with its start (Grandfather's Blessing) is answered */
 function canUnact() {
   const a = g() && g().act;
-  return !!(a && !a.acts.length && !a.blz && !a.sgv && !a.lac);
+  return !!(a && !a.acts.length && !a.blz && !a.sgv && !a.lac && ((a.bk && a.bk.pend) || []).every(id => (g().pend || []).some(p => p.id === id)));
 }
 function unAct() {
   const G = g(),
@@ -105,6 +105,7 @@ function unAct() {
   delete o.incvA;
   if (b.res) o.res = 1;
   if (b.hurt) o.w = Math.min(o.mw, o.w + 1);
+  if (b.pend) G.pend = (G.pend || []).filter(p => !b.pend.includes(p.id));
   if (b.heal) o.w = Math.max(1, o.w - b.heal);
   if (b.bid) G.mv.neg[b.bid[0]] += b.bid[1];
   if (a.gth) G.gth = { s: a.s, tp: G.tp };

@@ -275,7 +275,9 @@ function startAct(s, id, ca) {
     o._pois = 1;
     G.act.bk.hurt = 1;
     o.w = abMir(o, o.w - 1);
+    const was = (G.pend || []).length;
     abAfter(null, o, 1 - s, s, { n: '' }, 1, 0);
+    G.act.bk.pend = (G.pend || []).slice(was).map(p => p.id);
     log(o.name + ' suffers 1 damage from Poison');
     if (!o.w) {
       o.inc = true;
