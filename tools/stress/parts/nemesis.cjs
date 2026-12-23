@@ -543,6 +543,24 @@ const STORIES = [
     s.ok(await set({ ops: few(d, AoD).concat('es', 'hig') }), 'too many other operatives are accepted');
   }],
 
+  ['weapons', 'Twinned weapon: one other ranged weapon has Ceaseless, a burst cannon 1 more Atk instead; Paired weapon: one other melee weapon has 1 more Atk; the third weapon stays as it is', async s => {
+    const d = s.t.data,
+      key = n => d.nemWeaponKeys[n],
+      show = w => [w[0].replace(/^(Twinned|Paired) /, ''), ...w.slice(2, 6), String(w[6]).split(', ').filter(Boolean).sort().join(', ')].join(' ');
+    for (const [list, mod, on, change] of [
+      [[GUN, 'Burst cannon', 'Twinned weapon'], 'twinned', GUN, w => (w[6] = (w[6] ? w[6] + ', ' : '') + 'Ceaseless')],
+      [[GUN, 'Burst cannon', 'Twinned weapon'], 'twinned', 'Burst cannon', w => w[2]++],
+      [[FIST, 'Chain weapon', 'Paired weapon'], 'paired', FIST, w => w[2]++],
+      [[FIST, 'Chain weapon', 'Paired weapon'], 'paired', 'Chain weapon', w => w[2]++],
+    ]) {
+      const nem = Object.assign(nemesis(d, 'IMPERIUM', ['Violent Demise'], list), { sz: 'L', mod: { [mod]: key(on) } }),
+        want = list.slice(0, 2).map(n => s.t.official.npo.weapons.find(w => w[0] === n).slice(0, 7));
+      change(want.find(w => w[0] === on));
+      await s.run('start', { mode: 'nvs', nv: 'no1', teams: [AoD, PM], rosters: [few(d, AoD).slice(0, 2), few(d, PM)], nem: [nem, nemesis(d, 'CHAOS', ['Violent Demise'])] }, 'fire', {});
+      s.is((await s.run('weaponsOf', await s.run('nem', 0))).map(show).sort(), want.map(show).sort(), `${list[2]} for the ${on}`);
+    }
+  }],
+
   /* ---------- NPOs, activation cards ---------- */
   ['cards', 'NPO activation cards of every mission: each card once, what it does, reshuffled when the deck is empty', async s => {
     for (const m of s.t.data.nemMissions) {
@@ -613,6 +631,8 @@ const STORIES = [
     s.ok(!(await s.run('text', '#step')).includes('Counteraction'), 'NPOs counteract');
   }],
   ['npo.initiative', 'Joint Ops: the players have the initiative in TP 1; later NPOs that win the roll-off take it; NPOs have no CP', async s => {
+    await against(s, { to: 'init' });
+    s.is([(await s.run('state')).init, await s.run('why')], [0, ''], 'TP 1: initiative, reason why the step cannot be left');
     await against(s, { to: 'gambit' });
     let x = await s.run('state');
     s.is([x.init, x.cp], [0, [3, 0]], 'TP 1: initiative and CP');
@@ -771,6 +791,56 @@ const STORIES = [
     await s.run('activate', (await s.run('state')).ops[0].find(o => o.tpl).id);
     await s.run('act', 'mis');
     s.is((await s.run('state')).vp[0], 1, 'VP after the first objective marker was removed in Turning Point 10');
+  }],
+  ['mission.first', 'Fracture Defences: the Advancing player has the initiative before the battle', async s => {
+    for (const nra of [0, 1]) {
+      await versus(s, { nm: 'no4', nra, to: 'pre-deploy' });
+      s.is((await s.run('state')).first, nra, `player ${nra + 1} advances: initiative in the setup`);
+    }
+  }],
+  ['mission.besieged', 'Besieged: from Turning Point 4 the Advancing player rolls a D6, on a 3+ another Turning Point follows', async s => {
+    for (const v of [2, 3]) {
+      await versus(s, { nm: 'no4', to: 'endtp', opt: { skip: 1 } });
+      s.is(await s.run('can', 'Roll D6'), null, 'button in Turning Point 1');
+      await s.run('go', 'endtp', 4, { skip: 1 });
+      await s.run('dice', [v]);
+      await s.run('tap', 'Roll D6');
+      await s.run('press', '#step [data-a=next]');
+      const x = await s.run('state');
+      s.is([x.tp, x.step === 'end'], v < 3 ? [4, true] : [5, false], `after a ${v}: Turning Point, battle over`);
+    }
+  }],
+  ['mission.sickening', 'Sickening Emissions: no re-rolls for an operative with an objective marker within its control range, only in Decaying Generatorium', async s => {
+    const box = 'objective marker within its control range';
+    for (const nm of ['amb1', 'amb2']) {
+      if (nm === 'amb1') await against(s, { nm, npo: ['cadian'] });
+      else await s.run('start', { mode: 'nvs', nv: nm, teams: [AoD, PM] }, 'fire', {});
+      const [a, b] = (await s.run('state')).ops.map(l => l[0].id);
+      await s.run('aim', { mode: 'shoot', att: a, def: b, c: { cover: 'none' } });
+      s.is(!!(await s.run('controls', box)).length, nm === 'amb2', `${nm}: a control for it`);
+      if (nm === 'amb1') continue;
+      await s.run('cp', [3, 3]);
+      const dice = { a: [1, 1, 1, 1, 1, 1], d: [1, 1, 1] },
+        n = async () => [(await s.run('rerolls', 'a')).length > 0, (await s.run('rerolls', 'd')).length > 0];
+      await s.run('shotNow', dice);
+      s.is(await n(), [true, true], 'Command Re-roll offered for both players');
+      await s.run('field', 'cond.sickA', true);
+      await s.run('shotNow', dice);
+      s.is(await n(), [false, true], 'offered when the attacker is near a marker');
+      await s.run('field', 'cond.sickA', false);
+      await s.run('field', 'cond.sickD', true);
+      await s.run('shotNow', dice);
+      s.is(await n(), [true, false], 'offered when the target is near a marker');
+    }
+  }],
+  ['mission.place', 'Strongpoint Assault: NPO reinforcements arrive in the Base area when they defend, in the Offence drop zone when they attack', async s => {
+    for (const [role, re] of [['off', /are the Defence.*Base area/], ['def', /are the Offence.*Offence drop zone/]]) {
+      await against(s, { nm: 'jo4', role });
+      await s.run('go', 'gambit', 2, { skip: 1 });
+      if ((await s.run('gambit')).turn === 0) await s.run('tap', 'Pass');
+      await s.run('d3', 3).catch(() => {});
+      s.ok(re.test(await s.run('text', '#step', 1)), `role of the player "${role}": the text says something else`);
+    }
   }],
   ['mission.sabotage', 'A Sabotage point discards a card: the NPO activation is skipped', async s => {
     await against(s, { nm: 'jo1' });

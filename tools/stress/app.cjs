@@ -158,7 +158,12 @@ function LIB(o) {
       n = (i, k) => F.tok[i].filter(t => !t.u && t.k === k).length;
     return { turn: F.turn, done: F.done, left: [W[0] - F.dmg[0], W[1] - F.dmg[1]], tok: [[n(0, 'c'), n(0, 'n')], [n(1, 'c'), n(1, 'n')]] };
   }
-  /* buttons offered for each kind of success of the player to act; click = really click (in a game), otherwise call the handler */
+  /* what the button of a fight announces: the wounds that the enemy operative keeps after a strike, the kind of success that a block cancels */
+  const said = m => {
+    const x = m[1] === 'strike' ? /→ (\d+|incapacitated)/.exec(m[4]) : /(critical|normal) success/.exec(m[4]);
+    return x ? (x[1] === 'incapacitated' ? 0 : /\d/.test(x[1]) ? +x[1] : x[1][0]) : null;
+  };
+  /* buttons offered for each kind of success of the player to act: [kind, strike or what is blocked, index of both dice, text] */
   function fightButtons(d) {
     const F = d.res.f,
       L = [];
@@ -168,10 +173,10 @@ function LIB(o) {
       F.pick = i;
       renderDice();
       const p = document.getElementById('p-dice');
-      $$('[data-a=d-strike]', p).forEach(b => !b.disabled && L.push([k, 'strike', i]));
+      $$('[data-a=d-strike]', p).forEach(b => !b.disabled && L.push([k, 'strike', i, -1, b.textContent]));
       $$('[data-a=d-block]', p).forEach(b => {
         const w = F.tok[1 - F.turn][+b.dataset.j].k;
-        if (!b.disabled && !L.some(x => x[0] === k && x[1] === w)) L.push([k, w, i, +b.dataset.j]);
+        if (!b.disabled && !L.some(x => x[0] === k && x[1] === w)) L.push([k, w, i, +b.dataset.j, b.textContent]);
       });
       F.pick = null;
     });
@@ -192,7 +197,7 @@ function LIB(o) {
       const by = d.res.f.turn;
       d.res.f.pick = m[2];
       onDiceClick(m[1] === 'strike' ? 'd-strike' : 'd-block', { dataset: { j: m[3] } });
-      log.push({ by, can: L.map(x => x.slice(0, 2)), did: m.slice(0, 2), after: fightState(d, W) });
+      log.push({ by, can: L.map(x => x.slice(0, 2)), did: m.slice(0, 2), after: fightState(d, W), said: said(m) });
       n++;
     }
     return out;
@@ -242,15 +247,37 @@ function LIB(o) {
   /* selects operatives in the setup by tapping them one after the other: {n: the kill team that results, hint: the warnings shown with it} */
   T.pickTeam = (x, i, l) => {
     T.setup(Object.assign({}, x, { rosters: [[], []] }));
-    S.stab = 'p' + i;
     S.cfg.secret = false;
+    T.tapTeam(i, l);
+    return { n: S.cfg.p[i].roster.map(r => r.tpl), hint: $$('#setup .hint').filter(e => e.style.color && seen(e)).map(e => e.textContent.trim()).join(' ') };
+  };
+  /* the operatives of a player, tapped one after the other; in the setup or, player against player, after the drop zones */
+  T.tapTeam = (i, l) => {
+    const go = $$('#step [data-a=ss-go]').find(e => e.dataset.v === String(i));
+    if (go) press(go);
+    S.stab = 'p' + i;
     S.cfg.p[i].roster = [];
     render();
     l.forEach(k => {
       const b = document.querySelector(`#setup [data-a=radt][data-i="${i}"][data-k="${k}"]`);
       if (vis(b)) b.click();
     });
-    return { n: S.cfg.p[i].roster.map(r => r.tpl), hint: $$('#setup .hint').filter(e => e.style.color && seen(e)).map(e => e.textContent.trim()).join(' ') };
+  };
+  /* Gambit step: whose turn it is, is it over, can the game go on */
+  T.gambit = () => ({ turn: gbG().t, over: !!gbG().end, next: !canAdvance() });
+  T.unploy = (s, name) => void press(`#step [data-a=unploy][data-s="${s}"][data-id="${S.cfg.p[s].ploys.find(y => y.n === name).id}"]`);
+  /* scouting options of both players ('e', 'p', 'r'); returns who wins the scouting */
+  T.scout = (...l) => {
+    l.forEach((k, s) => {
+      const b = document.querySelector(`#step [data-a=scout][data-s="${s}"][data-k=${k}]`);
+      if (!b.classList.contains('on')) press(b);
+    });
+    return G().scoutWin;
+  };
+  /* "New game" on the last page */
+  T.newGame = () => {
+    press('[data-a=newgame]');
+    return { game: !!S.g, undo: S.hist.length, redo: S.redo.length };
   };
   /* scoring: n VP from the Crit Op (c) or Tac Op (t) in this Turning Point; the initiative cards of both players; the result */
   T.score = (s, k, n) => {
@@ -460,7 +487,7 @@ function LIB(o) {
   T.state = () => {
     const g0 = G();
     return {
-      tp: g0.tp, step: g0.step, init: g0.init, turn: g0.turn, over: !!g0.over, cp: g0.cp.slice(), vp: [0, 1].map(s => (pve() && !nem() ? 0 : total(s))),
+      tp: g0.tp, step: g0.step, init: g0.init, first: g0.setupWin, turn: g0.turn, over: !!g0.over, cp: g0.cp.slice(), vp: [0, 1].map(s => (pve() && !nem() ? 0 : total(s))),
       ops: g0.ops.map(l => l.map(o => T.op(o.id))), act: g0.act ? { side: g0.act.s, id: g0.act.id, counter: !!g0.act.ca, done: g0.act.acts.map(x => x[0]), ap: g0.act.acts.reduce((n, x) => n + x[1], 0) } : null,
       pend: (g0.pend || []).map(p => p.txt), log: g0.log.slice(0, 12),
     };
@@ -598,7 +625,7 @@ function LIB(o) {
       T.act(k);
       const l = T.targets();
       if (l.length) T.target(l[0]);
-      r[k] = { ap: v[1], actions: T.actions(), apl: T.op(id).aplNow };
+      r[k] = { ap: v[1], actions: T.actions(), apl: T.op(id).aplNow, more: T.targets().length };
     });
     T.end();
     return r;
@@ -672,6 +699,10 @@ function LIB(o) {
   };
   T.field = field;
   /* does the dice helper know the side of this operative at all? */
+  T.weaponsOf = id => {
+    const [s, o] = need(id);
+    return tplOf(s, o).wp.map(row);
+  };
   T.canAim = id => {
     S.tab = 'dice';
     render();
@@ -763,6 +794,7 @@ function LIB(o) {
   /* many shots with the selected operatives and conditions; the page is drawn only once */
   T.shotsNow = l => {
     const r = l.map(s => {
+      if (s.c) T.cond(s.c);
       putDice(D(), s);
       return showShot(D());
     });
@@ -774,6 +806,8 @@ function LIB(o) {
     const r = l.map(s => {
       const keep = JSON.stringify(D()),
         d = D();
+      if (s.c) [d.cond.assA, d.cond.assD] = s.c.assist;
+      if (s.w) [d.aW, d.dW] = s.w;
       putDice(d, s);
       if (s.resist) queue = Array(60).fill(s.resist);
       const x = playFight(d, s.r, [+d.aW, +d.dW]);
@@ -808,6 +842,18 @@ function LIB(o) {
     return done;
   };
   T.clear = () => void ((D().res = null), render());
+  /* names of the rules that the dice helper lists as effects or reminders right now */
+  T.named = () => [...new Set($$('#p-dice .eff b,#p-dice .hint b').map(e => e.textContent.replace(/ \((Chapter Tactic|Sanguavitae)\)|:$/g, '').trim()))];
+  /* the dice helper as it is after an action has opened it */
+  T.helper = () => {
+    const d = D(),
+      c = d.cond;
+    return {
+      tab: S.tab, mode: d.mode, att: d.aop, def: d.dop, sides: [d.as, d.ds], wounds: d.aW, injured: !!c.injA, rolled: !!d.res,
+      boxes: $$('#p-dice [data-df^="opt."]').filter(e => e.checked && !e.disabled).map(e => e.closest('label').textContent.trim()),
+      cover: c.cover, vantage: +c.van || 0, obscured: !!c.obs, near: !!c.near2, assist: [+c.assA || 0, +c.assD || 0],
+    };
+  };
   /* does the dice helper mention the rule at all? */
   T.says = name => new RegExp(name, 'i').test(T.text('#p-dice'));
   T.rollNow = () => {
@@ -842,9 +888,11 @@ function LIB(o) {
       res = playFight(d, x.r || [0], [+d.aW, +d.dW]);
       queue = [];
       render();
+      Object.assign(res, { named: T.named(), text: T.text('#p-dice') });
       press('#p-dice [data-a=d-fapply]');
     } else {
       res = T.shotNow(x);
+      Object.assign(res, { named: T.named(), text: T.text('#p-dice') });
       press('#p-dice [data-a=d-apply]');
     }
     return { res, att: T.op(x.att), def: T.op(x.def), step: G().step, act: G().act ? G().act.id : null, turn: G().turn };
@@ -971,9 +1019,31 @@ function LIB(o) {
     const [s, o] = need(id);
     return { now: fxOwn(s, o).map(e => e.n), ploys: fxPloys(s, o).map(e => e.n), always: fxAlways(s, o).map(e => e.n) };
   };
+  /* the equipment in the setup: every piece is ticked and unticked again; [name, did both work?] */
+  T.equipTicks = i => {
+    const p = S.cfg.p[i],
+      box = k => $$('[data-f=eq]').find(e => e.dataset.k === k && +e.dataset.i === i),
+      tick = k => {
+        const e = box(k);
+        if (e) e.click();
+        return !!e && !!S.cfg.p[i].equip[k];
+      };
+    if (S.stab !== 'p' + i) {
+      S.stab = 'p' + i;
+      render();
+    }
+    return EQUIP.map(e => [e[0], e[1]])
+      .concat(((TD[p.team] || {}).eq || []).map(e => ['f:' + e[0], e[0]]))
+      .map(([k, n]) => {
+        const was = !!p.equip[k],
+          a = tick(k),
+          b = tick(k);
+        return [n, a === !was && b === was];
+      });
+  };
   T.info = k => {
     const c = infoContent(k);
-    return c ? { t: c.t, h: c.h } : null;
+    return c ? { t: c.t, s: c.s, h: c.h } : null;
   };
   /* opens one info box: what is wrong with it is added to L; returns its content as an element */
   const around = (x, m) => x.slice(Math.max(0, m.index - 60), m.index + 40).replace(/\s+/g, ' '),
@@ -1202,6 +1272,8 @@ function LIB(o) {
       if (!g1) break;
       out.seen[g1.tp + ' ' + g1.step] = 1;
       if (a) out.seen[a + (/^(do|f:ua|order)$/.test(a) ? ' ' + (key || e.dataset.v || '') : a === 'ploy' ? ' ' + label.replace(/\d.*/, '').trim() : '')] = 1;
+      /* every tap that changes the game can be taken back */
+      if (!g1.over && S.hist.length === hist && same(1) !== quiet) hit('noundo', `"${label}" changes the game, but undo does not take it back: ${differ(quiet, same(1))}`, [a || e.tagName, key, fields(quiet, same(1))].filter(Boolean).join(' '));
       /* nobody is activated twice in a Turning Point (NEMESIS operatives twice, Borewyrms any number of times) */
       if (last !== g1.tp) {
         last = g1.tp;

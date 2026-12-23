@@ -172,6 +172,10 @@ const TOKENS = [
     s.ok(a.rep[2], 'actions are possible although the D3 damage has not been rolled');
     s.ok((await s.run('can', 'End activation')) !== '', 'the activation can be ended without rolling the D3 damage');
   }],
+  ['blaze.none', 'Blaze: an operative without the token is asked for nothing', async s => {
+    await s.meet([SA, 'conf'], [AoD, 'iw'], { active: 1 });
+    s.is([(await s.run('asks')).length, await s.run('can', 'D6, on a 3+'), await s.run('can', '−1 APL')], [0, null, null], 'D3 asked for, buttons to remove the token');
+  }],
   ['blaze.both', 'Blaze and Poison on the same operative both act', async s => {
     await s.meet([SA, 'conf'], [PM, 'icon'], { put: [{ tok: { poison: 1, blaze: 0 } }, { tok: { blaze: 1 } }], active: 0 });
     s.is((await s.op(s.a)).w, 9, 'wounds of the Sanctifier with Poison');
@@ -352,6 +356,48 @@ const STATS = [
       }
     }
   }],
+  ['helper', 'A Shoot or Fight action opens the dice helper with the active operative; nothing is left over from the attack before', async s => {
+    await s.meet([SA, 'miss'], [PM, 'champ'], { put: [{ w: 3 }], active: 0 });
+    await s.run('act', 'sht');
+    s.is((await s.run('helper')).injured, true, 'first attacker: injured');
+    await s.run('aim', { mode: 'shoot', att: s.a, def: s.b, c: { cover: 'heavy', obscured: 1, vantage: 2, near: 1 } });
+    await s.run('help', 'Spread the Word', 0);
+    await s.run('rollNow');
+    const id = await s.run('idOf', 0, 'prea');
+    await s.run('activate', id, 'Engage');
+    for (const [k, mode] of [['sht', 'shoot'], ['fgt', 'fight']]) {
+      await s.run('act', k);
+      const h = await s.run('helper');
+      s.is([h.tab, h.mode, h.att, h.sides, h.wounds], ['dice', mode, id, [0, 1], (await s.op(id)).w], `${mode}: page, kind of attack, attacker, sides, wounds`);
+      s.is([h.injured, h.rolled, h.boxes], [false, false, []], `${mode}: injured, dice, options that are ticked`);
+      if (mode === 'shoot') s.is([h.cover, h.vantage, h.obscured, h.near], ['none', 0, false, false], 'cover, Vantage, obscured, within 2" at the start of the next attack', 'status.helper.conditions');
+    }
+  }],
+  ['helper.poison', 'A fight opened by the action: Toxic weapons of the enemy take the Poison token of the attacker into account', async s => {
+    const w = s.t.data.teams.find(x => x.key === PM).ops.find(o => o.k === 'champ').wp.find(x => /Toxic/.test(x[6]) && x[1] === 'M');
+    await s.meet([AoD, 'cap'], [PM, 'champ'], { put: [{ tok: { poison: 1 } }], active: 0 });
+    await s.run('act', 'fgt');
+    await s.run('field', 'dop', s.b);
+    await s.run('arm', 1, w[0]);
+    const x = await s.run('openFight', { a: [1, 1, 1, 1, 1, 1], b: [6, 1, 1, 1, 1, 1] }),
+      y = await s.run('fightDo', 'c', 'strike');
+    s.is(x.left[0] - y.left[0], w[5] + 1, `damage of a critical success with the ${w[0]}`);
+  }],
+  ['camo', 'Stealthy and Camo Cloak: a second cover save or a critical one, the Eliminator Sniper with both options both at once; never more cover saves than defence dice', async s => {
+    const d = s.t.data,
+      guns = [0, 1, 2].map(p => d.teams.flatMap(x => (x.key === AoD ? [] : x.ops.flatMap(o => o.wp.filter(w => w[1] === 'R' && (p ? new RegExp('Piercing ' + p) : /^((?!Piercing|Saturate).)*$/).test(w[6])).map(w => [x.key, o.k, w[0]])))).find(Boolean));
+    for (const [p, [team, k, w]] of guns.entries())
+      for (const [op, tactics, both] of [['iw', ['Mobile', 'Stealthy'], 0], ['es', ['Mobile', 'Hardy'], 0], ['es', ['Mobile', 'Stealthy'], 1]]) {
+        await s.meet([team, k], [AoD, op], { tactics: [[], tactics], active: 0 });
+        for (const opt of ['extra', 'crit']) {
+          await s.run('aim', { mode: 'shoot', att: s.a, def: s.b, weapon: w, c: { cover: 'heavy', stealthy: opt } });
+          const x = await s.run('shotNow', { a: [4, 4, 4, 4, 4, 4], d: [1, 1, 1] }),
+            n = 3 - p; // defence dice
+          s.is([x.coverN, x.coverC], both ? (n > 1 ? [1, 1] : [0, 1]) : opt === 'crit' ? [0, 1] : [Math.min(2, n), 0], `${op} with ${tactics[1]}, ${n} defence dice, option ${opt}: normal and critical cover saves`);
+        }
+        await s.run('clear');
+      }
+  }],
   ['resilient.devastating', 'Disgustingly Resilient lowers the damage of a dice of 3 or more on a 4+, but never the damage of Devastating', async s => {
     await s.meet([AoD, 'es'], [PM, 'war'], { active: 0 });
     await s.run('hit', { mode: 'shoot', att: s.a, def: s.b, weapon: 'Bolt sniper rifle (mortis)', a: [6, 1, 1, 1], d: [1, 1, 1], resist: 6 });
@@ -511,6 +557,23 @@ const LIMITS = [
     await s.run('aim', { mode: 'fight', att: s.a, def: s.b });
     await s.run('openFight', { a: [4, 4, 4, 1, 1, 1], b: [4, 4, 4, 1, 1, 1] });
     s.ok((await s.run('controls', 'Bladed')).some(b => !b.off), 'the fight offers nothing for it');
+    if (!def) return;
+    await s.run('fightDo', 'n', 'strike');
+    s.is((await s.run('controls', 'Bladed')).length, 0, 'buttons for it after the first success was resolved');
+  }]),
+  ...[0, 1].map(def => ['retribution.' + (def ? 'defender' : 'attacker'), `Fanatical Retribution: incapacitated while ${def ? 'retaliating' : 'fighting'}, the Persecutor strikes with one of its unresolved successes`, async s => {
+    const x = [[SA, 'pers'], [AoD, 'aiw']],
+      put = [{ w: 1 }, null];
+    await s.meet(x[def], x[1 - def], { active: 0, put: def ? put.reverse() : put });
+    await s.run('act', 'fgt');
+    await s.run('aim', { mode: 'fight', att: s.a, def: s.b });
+    await s.run('openFight', { a: [5, 5, 5, 1, 1, 1], b: [5, 5, 5, 1, 1, 1] });
+    if (!def) await s.run('fightDo', 'n', 'strike');
+    const y = await s.run('fightDo', 'n', 'strike'); // the enemy operative incapacitates the Persecutor
+    s.is([y.left[def], y.done, y.turn], [y.left[def] > 0 ? 'incapacitated' : y.left[def], false, def], 'wounds of the Persecutor, fight over, player to act');
+    s.is([...new Set((await s.run('fightCan')).map(m => m[1]))], ['strike'], 'what the Persecutor can do');
+    const z = await s.run('fightDo', 'n', 'strike');
+    s.is([z.left[1 - def] < y.left[1 - def], z.done], [true, true], 'the strike inflicts damage, fight over');
   }]),
   /* ---------- universal equipment ---------- */
   ...['Frag', 'Krak'].map(n => ['equipment.grenade', `${n} Grenade: a ranged weapon for every operative, as often as selected`, async s => {

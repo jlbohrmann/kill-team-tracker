@@ -27,6 +27,7 @@ module.exports = {
       for (const l of L) {
         await app.run('setup', { teams: [f.key, f.key], rosters: [l, l] });
         await look('setup, ' + f.name);
+        if (l === L[0]) for (const i of [0, 1]) (await app.run('equipTicks', i)).forEach(([n, ok]) => t.check(ok, 'setup.equipment', `setup, player ${i + 1}, ${f.name}: "${n}" cannot be ticked or unticked`));
         await app.run('start', { teams: [f.key, f.key], rosters: [l, l], equip: [0, 1].map(() => Object.fromEntries(f.eq.map(n => ['f:' + n, 1]))) }, 'fire', {});
         await look('game, ' + f.name);
         /* the dice helper after a shot from a Vantage point; Hot shows its own roll */

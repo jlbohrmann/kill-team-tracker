@@ -42,6 +42,54 @@ const STORIES = [
       s.is((await names(s, grp, 2)).filter(n => /Command/.test(n)), [], `${who}: offered without CP`);
     }
   }],
+  ['only', 'Only rules that these operatives really have are offered; without any of them just the Command Re-roll', async s => {
+    for (const [who, mode, grp, , a, b, w, dice] of ROLLS) {
+      await roll(s, mode, a, b, w, dice);
+      await s.run('cp', [2, 2]);
+      s.is((await names(s, grp, 0)).filter(n => !/^Command Re-roll/.test(n)), [], `${who}: other rules offered`);
+    }
+  }],
+  ['ammo', 'Ammo Cache: one attack dice of a Shoot action, once per Turning Point, again in the next one', async s => {
+    const go = async () => {
+        await s.run('activate', s.a, 'Engage');
+        await s.run('act', 'sht');
+        await s.run('aim', { mode: 'shoot', att: s.a, def: s.b, c: { cover: 'none' }, weapon: 'Bolt rifle' });
+        await s.run('shotNow', { a: [1, 2, 4, 5], d: [1, 2, 4] });
+      },
+      offered = async (grp, i) => (await names(s, grp, i)).some(n => /Ammo/.test(n));
+    await s.meet([AoD, 'iw'], [PM, 'icon'], { equip: [['ammo']], tactics: [['Mobile', 'Hardy'], []] });
+    await go();
+    s.is(await offered('d', 0), false, 'offered for a defence dice');
+    s.is(await s.run('rerollSet', 'a', [0], 'Ammo Cache'), '', 'first dice');
+    s.is(await offered('a', 1), false, 'offered again in the same Turning Point');
+    await s.nextTP();
+    await go();
+    s.is(await offered('a', 0), true, 'offered in the next Turning Point');
+  }],
+  ['fails', 'The button "re-roll fails": Balanced one failed dice, Ceaseless all dice of the most frequent failed result, Relentless all failed dice', async s => {
+    const own = { balanced: [2, 4, 1, 1], ceaseless: [2, 2, 1, 5], relentless: [1, 2, 4, 5] },
+      want = { balanced: 1, ceaseless: 2, relentless: 2 };
+    for (const rule of Object.keys(own)) {
+      /* a weapon that has the rule itself */
+      const all = s.t.data.teams.flatMap(x => x.ops.flatMap(o => o.wp.filter(w => new RegExp('\\b' + rule, 'i').test(w[6]) && w[2] >= 4 && !/Accurate/.test(w[6])).map(w => ({ team: x.key, o, w }))));
+      for (const { team, o, w } of all.slice(0, 2)) {
+        const shoot = w[1] === 'R',
+          foe = team === AoD ? [PM, 'icon'] : [AoD, 'iw'],
+          hit = +w[3];
+        await roll(s, shoot ? 'shoot' : 'fight', [team, o.k], foe, [w[0], shoot ? '' : foe[0] === PM ? 'Plague knife' : 'Fists'], { a: own[rule].concat(6, 6, 6), d: [1, 2, 4], b: [1, 2, 4, 5] });
+        const bad = own[rule].slice(0, 4).map(v => v < hit);
+        if (!(await s.run('controls', 're-roll fails')).length) {
+          s.no(`${w[0]} (${w[6]}): no such button`);
+          continue;
+        }
+        await s.run('tapDice', 're-roll fails');
+        const l = await s.run('rolled', 'a'),
+          again = l.map(x => x[1]);
+        s.is([again.filter(Boolean).length, again.every((x, i) => !x || bad[i])], [want[rule], true], `${w[0]} (${w[6]}, Hit ${hit}+) with ${own[rule].join(' ')}: number of dice re-rolled, only failed ones`);
+        s.is((await s.run('controls', 're-roll fails')).length, 0, `${w[0]}: the button is there a second time`);
+      }
+    }
+  }],
   ['twice', 'No dice is re-rolled twice, whatever the rule', async s => {
     for (const [who, mode, grp, , a, b, w, dice] of ROLLS) {
       await roll(s, mode, a, b, w, dice);

@@ -46,6 +46,17 @@
    "one of two dice with a 4: [\"\",\"1100\"] instead of [\"\",\"1000\"]"
   ]
  },
+ "status.helper.conditions": {
+  "sev": "important",
+  "area": "Dice helper",
+  "title": "A new Shoot or Fight action starts with the settings of the attack before: cover, obscured, Vantage and \"within 2 inches\" stay switched on. A new target easily counts as in cover although it is not.",
+  "fix": "Start every new action with neutral settings (no cover, no Vantage, not obscured). Keep them only for the further targets of the same attack (Blast, Torrent).",
+  "code": "src/dice/roller.js: diceFromAct",
+  "part": "status stats",
+  "on": [
+   "cover, Vantage, obscured, within 2\" at the start of the next attack: [\"heavy\",2,true,true] instead of [\"none\",0,false,false]"
+  ]
+ },
  "tokens.missing": {
   "sev": "critical",
   "area": "Statuses and tokens",

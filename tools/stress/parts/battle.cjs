@@ -19,6 +19,7 @@ const KIND = {
   twice: 'no operative is activated twice in a Turning Point',
   cancel: 'a cancelled activation leaves nothing behind',
   undo: 'undo gives back the state before',
+  noundo: 'every tap that changes the game can be taken back',
   back: 'taking back many taps leads to the state before them',
   undolog: 'undo also takes back the entry in the log',
   redo: 'redo gives back the state after',

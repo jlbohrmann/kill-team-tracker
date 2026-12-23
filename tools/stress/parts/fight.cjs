@@ -1,5 +1,6 @@
 /* Fights with every melee weapon against every other kind of melee weapon, played to the end with random choices of the buttons that the
-   tracker offers. After every step: whose turn it is, which strikes and blocks are possible, and the wounds, against the reference. */
+   tracker offers. After every step: whose turn it is, which strikes and blocks are possible, and the wounds, against the reference; and
+   whether the button that was tapped did what it announced. */
 const R = require('../rules.cjs');
 const QUIRKS = ['severeOff', 'rendAuto', 'noIdleBlock'];
 
@@ -10,11 +11,13 @@ module.exports = {
     const app = await t.app(),
       weapons = t.weapons('M'),
       jobs = [],
-      n = t.quick ? 3 : 12;
+      n = t.quick ? 3 : 12,
+      wounds = () => (t.rnd() < 0.2 ? t.int(1, 2) : t.int(3, 16)); // some fights are over after the first strike
+    let said = 0;
     weapons.forEach(({ row, from }) => {
       for (let i = 0; i < n; i++) {
         const foe = weapons[Math.floor(t.rnd() * weapons.length)];
-        jobs.push({ from, wa: row, wb: foe.row, wounds: [t.int(3, 16), t.int(3, 16)], injured: [t.rnd() < 0.3, t.rnd() < 0.3], assist: [t.int(0, 2), t.int(0, 2)], a: t.roll(8), b: t.roll(8), r: Array.from({ length: 12 }, t.rnd), resist: 1 });
+        jobs.push({ from, wa: row, wb: foe.row, wounds: [wounds(), wounds()], injured: [t.rnd() < 0.3, t.rnd() < 0.3], assist: [t.int(0, 2), t.int(0, 2)], a: t.roll(8), b: t.roll(8), r: Array.from({ length: 12 }, t.rnd), resist: 1 });
       }
     });
     for (let i = 0; i < jobs.length; i += 250) {
@@ -30,11 +33,13 @@ module.exports = {
         t.log(got[j].log.map(x => x.after.left.join('/')).join(' '));
         const bad = compare(spec, got[j], {});
         t.count(1 + got[j].log.length);
+        said += got[j].log.filter(m => m.said !== null).length;
         if (!bad) return;
         const q = R.explain(q => compare(spec, got[j], q), x => !x, QUIRKS);
         (q ? q.map(k => 'dice.' + k) : ['dice.fight.' + bad.k]).forEach(id => t.find(id, `${s.wa[0]} (${s.wa[6] || 'no rules'}) against ${s.wb[0]} (${s.wb[6] || 'no rules'}), dice ${s.a.join(' ')} against ${s.b.join(' ')}: ${bad.t}`));
       });
     }
+    if (!said) t.find('suite.said', 'the test cannot read the buttons of a fight any more: adapt "said" in app.cjs to the new words');
   },
 };
 /* replays the fight in the reference; returns the first difference */
@@ -59,6 +64,12 @@ function compare(spec, got, q) {
     R.fightDo(f, m.did);
     bad = same(m.after, `step ${i + 1} (${m.did.join(' ')})`);
     if (bad) return bad;
+    /* rules such as Disgustingly Resilient are rolled after the tap and can lower the damage */
+    const foe = 1 - m.by,
+      left = Math.max(0, m.after.left[foe]),
+      less = ([spec.att, spec.def][foe].mods || []).some(x => x.resist || x.resistAlways);
+    if (m.said !== null && (m.did[1] !== 'strike' ? m.said !== m.did[1] : less ? left < m.said : left !== m.said))
+      return { k: 'said', t: `step ${i + 1}: the button for "${m.did.join(' ')}" announces "${m.said}", the result is ${m.did[1] === 'strike' ? left + ' wounds left' : 'another one'}` };
   }
   return got.stuck ? { k: 'stuck', t: 'no button although the fight goes on' } : null;
 }

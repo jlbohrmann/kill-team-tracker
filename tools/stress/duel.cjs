@@ -1,7 +1,12 @@
 /* A complete attack of one operative against another one in a real game: the two sides for the reference rules, and what must have
    changed afterwards (wounds, tokens, statuses, Gore Tank, CP), written from the official texts. */
 const R = require('./rules.cjs'),
-  { always } = require('./effects.cjs');
+  { ALWAYS } = require('./effects.cjs');
+/* the rules that are always on for an operative: rules = [[name, modifier], ...] */
+const alwaysOn = x => {
+  const rules = Object.entries(ALWAYS[x.team] || {}).map(([n, f]) => [n, f(x)]).filter(r => r[1]);
+  return { rules, mods: rules.map(r => r[1]) };
+};
 
 /* a complete kill team that contains these operatives: one leader, everybody else once, then those that may be taken more often */
 function roster(team, ops) {
@@ -43,7 +48,7 @@ function spec(x, dice) {
         w = row ? R.weapon(row) : { n: '', x: [], r: {} };
       return {
         w, injured: me.state.injured, save: +me.op.sv || parseInt(me.op.sv, 10), wounds: me.state.w, assist: ((x.c && x.c.assist) || [0, 0])[isAtt ? 0 : 1],
-        mods: always({ team: me.team, op: me.op.k, att: isAtt, def: !isAtt, shoot, fight: !shoot, w, tactics: me.tactics || [], moved: isAtt && (x.acts || []).some(a => /^(chg|fb|rep)$/.test(a)), foeTok: foe.state.tok || {} }),
+        ...alwaysOn({ team: me.team, op: me.op.k, att: isAtt, def: !isAtt, shoot, fight: !shoot, w, tactics: me.tactics || [], moved: isAtt && (x.acts || []).some(a => /^(chg|fb|rep)$/.test(a)), foeTok: foe.state.tok || {} }),
       };
     };
   return { att: side(x.att, x.def, true), def: side(x.def, x.att, false), c: x.c, dice };

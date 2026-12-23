@@ -43,6 +43,10 @@ module.exports = {
       same('stats.team', x.name + ', number of operatives', x.size, f.size);
       names('stats.team', x.name + ', archetypes', x.arch, f.arch);
       names('stats.ploy', x.name + ', ploys', x.ploys.map(p => p.join(' ')), f.ploys.map(p => p.slice(0, 2).join(' ')));
+      for (const [n, ty] of x.ploys) {
+        const box = await app.run('info', ['tp', x.key, n].join('|'));
+        same('stats.ploy.box', `${x.name}, first word in the info box of ${n}`, String((box || {}).s).split(' ')[0], ty === 'F' ? 'Firefight' : 'Strategy');
+      }
       names('stats.equipment', x.name + ', equipment', x.eq, f.eq.map(e => e[0]));
       weapons('stats.team', x.name + ', equipment', x.xw, f.xw);
       f.ops.forEach(o => {

@@ -86,6 +86,7 @@ const sequences = {
               did(x, w, first, y.ap);
               x.apl = y.apl;
               compare(t, w, x, y.actions);
+              t.check(!y.more, 'actions.targets', () => `${situation(w, x)}: the target is chosen, but another one can be tapped`);
             }
           for (let n = t.quick ? 1 : 0; n < (t.long ? 10 : 3); n++) await walk(t, app, Object.assign({ counter: n % 3 === 2 }, w));
         }
@@ -392,7 +393,7 @@ const RULES = [
     await s.meet([GM, 'inc'], [AoD, 'iw'], { active: 0 });
     await s.run('act', 'unique:Dash and Spray');
     const a = await s.run('actions');
-    s.is([!!a.dash[2], !!a.sht[2]], [true, true], 'Dash and Shoot blocked afterwards');
+    s.is([!!a.dash[2], !!a.sht[2], !!a.fgt[2]], [true, true, false], 'Dash, Shoot and Fight blocked afterwards');
   }],
   ['equipment.grenades', 'Utility Grenades and Explosive Grenades: one option each, two grenades in any mix', async s => {
     for (const [a, b] of [['smoke', 'stun'], ['frag', 'krak']]) for (const l of [[a], [b], [a, b]]) {
@@ -469,6 +470,77 @@ const RULES = [
   }],
   ['tactics.veteran', 'Chapter Veteran: the setup asks for the additional Chapter Tactic of a Sergeant', async s => {
     s.ok(await s.run('setup', { teams: [AoD, PM], rosters: [['asg', 'aig', 'aiw', 'hig', 'ig', 'iw']], tactics: [['Hardy', 'Dueller']] }), 'the game can start without it and nothing points it out');
+  }],
+  ['select', 'Player against player: operatives are selected after the drop zones; the battle is played with them and nothing resets them later', async s => {
+    const [a, b] = [AoD, PM].map(k => D.rosters(s.t.data.teams.find(x => x.key === k))),
+      want = [a[a.length - 1], b[0]];
+    await s.run('start', { teams: [AoD, PM], rosters: [a[0], b[0]] }, 'pre-select', {});
+    await s.run('tapTeam', 0, want[0]);
+    await s.run('go', 'init', 1, {});
+    const { ops } = await s.run('state'),
+      id = ops[0][0].id;
+    s.is(ops.map(l => l.map(o => o.tpl).sort()), want.map(l => l.slice().sort()), 'operatives in the battle');
+    s.is(ops.flat().filter(o => o.w !== o.mw || !o.w).length, 0, 'operatives that do not start with all wounds');
+    await s.run('go', 'fire', 1, {});
+    await s.run('put', id, { w: 2, tok: { poison: 1 } });
+    await s.run('go', 'gambit', 2, { skip: 1 });
+    const x = await s.run('op', id);
+    s.is([x.w, x.tok.poison], [2, 1], 'wounds and token in the next Turning Point');
+  }],
+  ['gambits', 'Strategic gambits: the player with the initiative begins, then they alternate; two passes in a row end the step; the same in every Turning Point', async s => {
+    for (const w of [0, 1]) {
+      const mine = [['Indomitus', 'And They Shall Know No Fear'], ['Cloud of Flies', 'Lumbering Death']][w],
+        turn = async (want, text) => {
+          const x = await s.run('gambit');
+          s.is([x.over ? 'over' : x.turn === w ? 'first' : 'second', x.next], [want, want === 'over'], `initiative of player ${w + 1}, ${text}: player to act, can the step be left`);
+        };
+      await s.run('start', { teams: [AoD, PM] }, 'fire', { winner: w });
+      for (const tp of [2, 3]) {
+        await s.run('go', 'gambit', tp, { winner: w, skip: 1 });
+        await s.run('cp', [5, 5]);
+        const at = `Turning Point ${tp}, `;
+        await turn('first', at + 'start');
+        await s.run('ploy', w, mine[0]);
+        await turn('second', at + 'after a ploy');
+        await s.run('tap', 'Pass');
+        await turn('first', at + 'after one pass');
+        await s.run('ploy', w, mine[1]);
+        await turn('second', at + 'after a pass and a ploy');
+        await s.run('tap', 'Pass');
+        await s.run('tap', 'Pass');
+        await turn('over', at + 'after two passes');
+        await s.run('unploy', w, mine[1]);
+        await turn('first', at + 'after a ploy was taken back');
+        await s.run('tap', 'Pass');
+        await s.run('tap', 'Pass');
+      }
+    }
+  }],
+  ['scouting', 'Scouting: Equip beats Ploy, Ploy beats Reposition, Reposition beats Equip, a tie goes to the player without the initiative; Ploy: one Strategy Ploy for 0CP in Turning Point 1', async s => {
+    const beats = { e: 'p', p: 'r', r: 'e' };
+    for (const w of [0, 1]) {
+      await s.run('start', { teams: [AoD, PM], pack: 'ao24' }, 'pre-scout', { winner: w });
+      for (const a of 'epr') for (const b of 'epr') s.is(await s.run('scout', a, b), a === b ? 1 - w : beats[a] === b ? 0 : 1, `${a} against ${b}, initiative of player ${w + 1}: winner`);
+    }
+    await s.run('scout', 'e', 'p');
+    await s.run('go', 'gambit', 1, {});
+    await s.run('cp', [3, 3]);
+    const l = [];
+    for (const [i, n] of [[0, 'Indomitus'], [1, 'Cloud of Flies'], [0, 'And They Shall Know No Fear'], [1, 'Lumbering Death']]) {
+      if ((await s.run('gambit')).turn !== i) await s.run('tap', 'Pass');
+      await s.run('ploy', i, n);
+      l.push((await s.run('state')).cp[i]);
+    }
+    s.is(l, [2, 3, 1, 2], 'CP after two ploys of each player, the second player has the option Ploy');
+  }],
+  ['newgame', 'New game: nothing of the old battle is left', async s => {
+    await s.run('start', { teams: [AoD, PM] }, 'fire', {});
+    await s.run('put', 'p00', { w: 1 });
+    await s.run('go', 'end', 4, { skip: 1 });
+    s.is(await s.run('newGame'), { game: false, undo: 0, redo: 0 }, 'game running, steps for undo and redo');
+    await s.run('start', { teams: [AoD, PM] }, 'fire', {});
+    const x = await s.run('state');
+    s.is([x.tp, x.ops[0][0].w === x.ops[0][0].mw], [1, true], 'Turning Point, all wounds');
   }],
   ['cp', 'CP: 1 each in the first Ready step, later 2 for the player without initiative', async s => {
     await s.run('start', { teams: [AoD, PM], tactics: [] }, 'fire', { winner: 0 });
