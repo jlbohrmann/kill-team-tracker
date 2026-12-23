@@ -294,3 +294,11 @@ details.fold{margin:8px 0}.fold .tlx{color:var(--p1);text-decoration:underline;m
 .row>.ckl{min-height:34px}
 @media(max-width:520px){table.wt{font-size:12.5px}table.wt td,table.wt th{padding:3px 2px}.nembox,.nembox .box{padding:8px}#tut table.vp{font-size:12.5px}#tut table.vp th,#tut table.vp td{padding:6px 1px}}
 .olf{flex:1 0 100%;display:flex;flex-wrap:wrap;gap:4px;padding-bottom:2px}
+/* steps of an activation and of a guided attack */
+.asum{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px;margin:8px 0}
+h4.ask{font-size:17px;margin:12px 0 4px}
+.why ul{margin:2px 0 6px}
+.stg{display:flex;gap:4px;list-style:none;margin:4px 0 10px;padding:0}
+.stg li{flex:1;min-width:0;padding-top:4px;border-top:3px solid var(--line);font-size:13px;color:var(--mut)}
+.stg li.was{border-color:var(--ok)}.stg li.on{border-color:var(--ink);color:var(--ink);font-weight:600}
+.atk{scroll-margin-top:70px}.atk .res{margin-top:8px}

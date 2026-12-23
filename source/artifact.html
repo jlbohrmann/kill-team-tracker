@@ -304,6 +304,14 @@ details.fold{margin:8px 0}.fold .tlx{color:var(--p1);text-decoration:underline;m
 .row>.ckl{min-height:34px}
 @media(max-width:520px){table.wt{font-size:12.5px}table.wt td,table.wt th{padding:3px 2px}.nembox,.nembox .box{padding:8px}#tut table.vp{font-size:12.5px}#tut table.vp th,#tut table.vp td{padding:6px 1px}}
 .olf{flex:1 0 100%;display:flex;flex-wrap:wrap;gap:4px;padding-bottom:2px}
+/* steps of an activation and of a guided attack */
+.asum{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px;margin:8px 0}
+h4.ask{font-size:17px;margin:12px 0 4px}
+.why ul{margin:2px 0 6px}
+.stg{display:flex;gap:4px;list-style:none;margin:4px 0 10px;padding:0}
+.stg li{flex:1;min-width:0;padding-top:4px;border-top:3px solid var(--line);font-size:13px;color:var(--mut)}
+.stg li.was{border-color:var(--ok)}.stg li.on{border-color:var(--ink);color:var(--ink);font-weight:600}
+.atk{scroll-margin-top:70px}.atk .res{margin-top:8px}
 </style>
 </head>
 <body>
@@ -3739,12 +3747,13 @@ function unPloy(s, id) {
     G.dwU = null;
   }
   if (G.step === 'gambit' && x.t === 'S') gbBack(s);
+  if (x.t === 'F') ployFx(s, x.n, 1);
   log(pname(s) + ' takes back ' + x.n + (pd.c ? ' (' + pd.c + 'CP refunded)' : ''));
 }
 /* an activation without any action yet can be cancelled */
 function canUnact() {
   const a = g() && g().act;
-  return !!(a && !a.acts.length && !a.blz && !a.sgv);
+  return !!(a && !a.acts.length && !a.blz && !a.sgv && !a.lac);
 }
 function unAct() {
   const G = g(),
@@ -3769,7 +3778,7 @@ function unDo(i) {
     x = a.acts[i],
     o = g().ops[a.s].find(y => y.id == a.id);
   if (!x || !undoable(x)) return;
-  a.acts.splice(i, 1);
+  actDrop(i);
   if (x[0] === 'ua:opt') delete o.optics;
   if (x[0] === 'ua:gfu') {
     o.gore++;
@@ -4006,6 +4015,7 @@ function canAdvance() {
 }
 function canAdvance0() {
   const G = g();
+  if (G.step === 'fire' && G.pend && G.pend.length) return 'First answer the open question.';
   if (nem()) {
     const w = nCanAdv();
     if (w !== null) return w;
@@ -4046,7 +4056,11 @@ function startAct(s, id, ca) {
   const G = g();
   const o = G.ops[s].find(x => x.id == id);
   G.act = { s, id, acts: [], ca: !!ca, bk: { order: o.order, mania: o.mania, optics: o.optics, incv: o.incv, ape: o.ape && JSON.parse(JSON.stringify(o.ape)) } };
-  if (o.nem && o.nem.tower) o.order = 'E';
+  G.skip = null;
+  if (o.nem && o.nem.tower) {
+    o.order = 'E';
+    G.act.ok = 1;
+  }
   if (ca && o.order === 'C' && gorethirst(s) && !astartes(s)) {
     o.order = 'E';
     G.act.gth = 1;
@@ -4075,9 +4089,9 @@ function startAct(s, id, ca) {
   }
   log(pname(s) + ': ' + (ca ? 'Counteract with ' : 'activated ') + o.name);
 }
+/* the caller has already called push() */
 function endAct() {
   if (nem()) return nEndAct();
-  push();
   const G = g();
   const a = G.act;
   const o = G.ops[a.s].find(x => x.id == a.id);
@@ -4237,8 +4251,11 @@ function onD3(k, v) {
     if (!o.w) {
       o.inc = true;
       log(o.name + ' incapacitated');
-      actGone();
     }
+  } else if (p[0] === 'pend' && G.pend[+p[1]]) {
+    const q0 = G.pend.splice(+p[1], 1)[0],
+      x = G.ops[1 - q0.s].find(y => y.id == q0.d3.id);
+    if (x) hurt(x, r + (q0.lv || 0), q0.n);
   } else if (q) {
     const o = G.ops[a.s].find(x => x.id == a.id);
     if (q.k !== 'fla') a.d3s.splice(+p[1], 1);
@@ -4253,6 +4270,12 @@ function onD3(k, v) {
     } else if (q.k === 'rak') {
       a.sgvl = 'Rake: D3 = ' + r + ' damage to one enemy operative within control range';
       log(o.name + ': ' + a.sgvl);
+    } else if (q.k === 'lac') {
+      hurt(o, r, 'Lacerate Flesh');
+      if (!o.inc) {
+        log(o.name + ': ' + (a.acts.map(y => y[2]).join(', ') || 'no action'));
+        endAct();
+      }
     } else if (q.k === 'med') {
       const x = G.ops[q.s].find(y => y.id == q.id),
         w0 = x.w;
@@ -4266,6 +4289,7 @@ function onD3(k, v) {
 function actGone() {
   const G = g(),
     s = G.act.s;
+  if (G.act.atk) atkEnd();
   G.act = null;
   if (nem()) nAdvance();
   else G.turn = 1 - s;
@@ -5059,25 +5083,6 @@ function ployWhy(s, x) {
   }
   return G.cp[s] < (freeP(s, x) ? 0 : +x.c) ? 'Not enough CP' : '';
 }
-/* When a Firefight Ploy can be used (official ploy texts): own = own activation or counteraction, opp = reaction to an enemy operative,
-   ca = when you would counteract. Not listed = both. */
-const PLOYT = {
-  'angel-of-death': { 'Adjust Doctrine': 'own', 'Transhuman Physiology': 'opp', 'Shock Assault': 'own', 'Wrath of Vengeance': 'cact' },
-  'plague-marines': { 'Virulent Poison': 'own', 'Curse of Rot': 'own' },
-  goremonger: { 'Unbridled Aggression': 'own', Gorethirst: 'ca', 'Lacerate Flesh': 'own' },
-  sanctifiers: { 'Ardent Eradication': 'own', 'Unwavering Devotion': 'opp' },
-};
-function ployWhen(s, x) {
-  const G = g(),
-    a = G.act,
-    w = (PLOYT[(S.cfg.p[s] || {}).team] || {})[x.n];
-  if (!w) return '';
-  const own = a && a.s === s;
-  if (w === 'ca') return !a && G.turn === s && !ready(s).length ? '' : 'When you would counteract';
-  if (w === 'cact') return own && a.ca ? '' : 'When your operative counteracts';
-  if (w === 'own') return own ? '' : 'During the activation of your own operative';
-  return a && !own ? '' : 'When an enemy operative attacks yours';
-}
 const spent = (s, x) => !!g().used[s][x.id] && x.id !== 'cr';
 function ployBtns(s, type, only, head) {
   const G = g();
@@ -5101,11 +5106,11 @@ function ployBtns(s, type, only, head) {
     .join('')}</div></div>`;
 }
 /* used ploys that still need or allow a selection, such as the doctrine of Combat Doctrine */
-function ployChoices(s, type) {
+function ployChoices(s, type, name) {
   const G = g();
   if (gbNpo(s)) return '';
   return S.cfg.p[s].ploys
-    .filter(x => x.t === type && G.used[s][x.id])
+    .filter(x => x.t === type && G.used[s][x.id] && (!name || x.n === name))
     .map(x => {
       const X = plx(s, x.n) || {};
       let h = '';
@@ -5117,19 +5122,10 @@ function ployChoices(s, type) {
               `<button data-a="pch" data-s="${s}" data-n="${esc(x.n)}" data-v="${esc(v)}" class="${pch(s, x.n) === v ? 'on' : ''}" title="${esc(d)}">${esc(v)}</button>${ib('ch|' + s + '|' + x.n + '|' + v, v + ' reveal')}`,
           )
           .join('')}</div>`;
-      if (PLOYD[x.n]) h += `<div class="row">${PLOYD[x.n].map(([d, l]) => `<span class="sm">${l}</span>${rollBtn(d, x.n)}`).join(' ')}</div>`;
-      return h ? `<div class="box" style="border-color:${col(s)}"><p class="sm" style="margin:0 0 6px"><b>${esc(x.n)}</b>: ${X.ch ? 'select' : 'roll'}</p>${h}</div>` : '';
+      return h ? `<div class="box" style="border-color:${col(s)}"><p class="sm" style="margin:0 0 6px"><b>${esc(x.n)}</b>: select</p>${h}</div>` : '';
     })
     .join('');
 }
-const PLOYD = {
-  'Destructive Demise': [
-    ['D3', 'Tank empty'],
-    ['D3+1', 'half'],
-    ['D3+2', 'full'],
-  ],
-  'Lacerate Flesh': [['D3', 'If the tank cannot be decreased']],
-};
 /* the whole step; npoHtml = box with the gambits of the NPOs */
 function gambitHtml(npoHtml) {
   const G = g(),
@@ -5172,22 +5168,6 @@ function gambitHtml(npoHtml) {
     const l = [0, 1].filter(s => !gbNpo(s) && G.prim[s]);
     if (l.length) h += `<div class="box"><h3>Primary Op selected (in secret)</h3>${l.map(s => primPick(s)).join('')}</div>`;
   }
-  return h;
-}
-/* ---------- Firefight Ploys during an activation: own ploys, and separately the reactions of the other side ---------- */
-function ffPloys() {
-  const G = g(),
-    a = G.act,
-    own = a.ctrl != null ? a.ctrl : a.s;
-  const fits = s => x => spent(s, x) || !ployWhen(s, x);
-  let h = '';
-  if (own < 2 && !gbNpo(own))
-    h += `<div class="box"><h3>Firefight Ploys</h3>${ployBtns(own, 'F', fits(own))}${ployChoices(own, 'F')}</div>`;
-  [0, 1]
-    .filter(s => s !== own && !gbNpo(s))
-    .forEach(s => {
-      h += `<div class="box react" style="--c:${col(s)}"><h3>↩ Reaction of ${esc(pname(s))}</h3><p class="hint">Only in response to what ${esc(pname(a.s))} ${pname(a.s) === 'NPOs' ? 'do' : 'does'} now, for example when your operative is shot at, fought or incapacitated.</p>${ployBtns(s, 'F', fits(s))}${ployChoices(s, 'F')}</div>`;
-    });
   return h;
 }
 /* ui/datacards: Order symbols, operative cards (Activate, active operative) and one-line operatives that open when tapped */
@@ -5290,6 +5270,432 @@ function banShow() {
 }
 addEventListener('scroll', banShow, { passive: true });
 addEventListener('resize', banShow);
+/* ui/activation: The fixed steps of an activation (start effects, order, control range, action, end), the moment of each Firefight Ploy, and what happens after every tap */
+/* G.act = {s, id, acts: [[key, AP, name, came with a rule, control range before]], ca: counteraction,
+   ok: order given, cr: enemy within control range (null = not asked yet, 0, 1), atk: attack being resolved (dice/attack.js), endQ: "end with unused AP?" is open} */
+/* ---------- costs and limits of the active operative, the same for normal and Nemesis games ---------- */
+function actCtx(a, o) {
+  const G = g(),
+    nm = nem(),
+    N = o.nem,
+    pl = nm ? !o.dc && !o.beh && !N : !o.beh;
+  return {
+    pl,
+    apl: a.ca ? caAP(a) : nm && a.apl != null ? a.apl : nm && N && N.player ? Math.max(0, 5 - (o.apu || 0)) : frApl(a, o),
+    cost: (k, c) => (nm && k === 'mis' && G.nm === 'no4' ? a.dem || 1 : pl ? frCost(a, o, k, c) : c),
+    twice: k => !a.ca && ((nm && a.acts.filter(x => sameAct(x[0], k)).length < nTwice(o, k === 'door' ? 'fgt' : k)) || (pl && frTwice(a, k))),
+    extra: k => (nm && k === 'mis' ? nMisWhy(a) : ''),
+  };
+}
+/* unique actions that are not possible within control range of an enemy operative */
+const UANCR = ['opt', 'mia', 'vit', 'tra', 'das', 'ince', 'med'];
+/* control range (1"): the players answer once, moves and fights update the answer */
+function crWhy(a, o, k) {
+  if (a.cr === 1) {
+    if (/^(rep|dash|sht|pick)$/.test(k) || (k === 'chg' && !ctO(a.s, o, 'Mobile'))) return 'an enemy operative is within control range';
+  } else if (a.cr === 0 && /^(fb|fgt)$/.test(k)) return 'no enemy operative is within control range';
+  return '';
+}
+const CRAFTER = { rep: 0, dash: 0, fb: 0, 'ua:das': 0, chg: 1, free: null };
+const crAsk = o =>
+  `<div class="crq"><h4 class="ask">Is an enemy operative within control range (1") of ${esc(o.name)}?</h4><div class="fch2"><button data-a="at-cr" data-v="0"><b>No</b><span>It can move and shoot.</span></button><button data-a="at-cr" data-v="1"><b>Yes</b><span>It can fight or fall back.</span></button></div></div>`;
+/* what an operative still has to do before its next action: '' = nothing */
+function actOpen(a, o) {
+  const G = g();
+  if (G.pend && G.pend.length) return 'First answer the question above.';
+  if (a.wait) return 'First choose what happens with the operative in reserve.';
+  if (blazeDue(a, o)) return 'First roll the Blaze damage.';
+  if (!a.ca && !a.ok) return 'First choose the order.';
+  if (a.atk) return 'First finish the attack.';
+  if (a.d3s && a.d3s.some(x => x.k !== 'fla' || !(a.fla || []).length)) return 'First roll the dice above.';
+  if (a.uaPick) return 'First select the target above.';
+  if (a.adj) return 'First select the new doctrine.';
+  return '';
+}
+const blazeDue = (a, o) => !a.ca && frOn() && !!(o.tok && o.tok.blaze) && !a.blz;
+const actOp = () => {
+  const a = g() && g().act;
+  return a && g().ops[a.s].find(x => x.id == a.id);
+};
+/* everything below the card of the active operative; mid = Nemesis texts shown with the actions */
+function actBody(a, o, npoTxt, mid) {
+  const G = g(),
+    X = actCtx(a, o),
+    ap = actAP();
+  if (G.pend && G.pend.length) return abPendHtml();
+  let h = '';
+  if (blazeDue(a, o)) return `<h4 class="ask">Blaze token: roll the damage first</h4>${d3Html('Blaze damage', 'blaze')}`;
+  if (a.blz) h += `<p class="sm"><span class="wtag">Blaze</span> D3 = ${a.blz} damage deducted.</p>`;
+  if (!a.ca && frOn() && o.tok && o.tok.poison && a.bk && a.bk.hurt) h += '<p class="hint"><span class="wtag">Poison</span> 1 damage on activation was deducted automatically.</p>';
+  if (X.pl && !a.acts.length) h += frBlazeHtml(a, o);
+  if (!a.ca) {
+    if (npoTxt) h += npoTxt;
+    h += orderHtml(a, o);
+    if (!a.ok) return h;
+  } else h += `<p class="sm">One free action for 1AP${a.wr ? ', and a second, different one (Wrath of Vengeance)' : ''}. It moves no more than <b>2"</b> in total. No Guard action.${a.gth ? ' Gorethirst: only Charge, Shoot or Fight.' : ''}</p>`;
+  h += `<p class="sm asum"><span>${a.ca ? 'Counteraction' : X.apl === 1 ? 'Action point' : 'Action points'}: <b>${Math.max(0, X.apl - ap)}</b> of ${X.apl} left</span></p><div class="apbar">${Array.from({ length: Math.max(1, X.apl) }, (_, i) => `<span class="${i < ap ? 'u' : ''}"></span>`).join('')}</div>`;
+  if (a.atk) return h + atkHtml(a, o);
+  h += doneHtml(a);
+  if (a.d3s && a.d3s.length) {
+    h += d3Act(a);
+    if (a.fla) h += `<p class="sm">Flail, one roll for each other operative within 2": ${a.fla.map((r, i) => `${i + 1}. ${r + 2} damage${r === 3 ? ' + Poison (enemy)' : ''}`).join(' · ') || 'none yet'}</p>${a.fla.length ? '<div class="row"><button class="pri" data-a="at-fla">All operatives done</button></div>' : ''}<p class="hint">Subtract the damage on the cards of the operatives.</p>`;
+    return h;
+  }
+  if (a.uaPick) return h + uaPickHtml(a, o);
+  if (a.adj) return h + `<div class="box"><h3>Adjust Doctrine</h3><p class="sm">Select the new doctrine. It applies to your whole team at once.</p>${ployChoices(a.s, 'S', 'Combat Doctrine')}</div>`;
+  if (a.uaM || a.sgvl || a.abM) h += [a.uaM, a.sgvl, a.abM].filter(Boolean).map(x => `<p class="sm"><b>${esc(x)}</b></p>`).join('');
+  if (a.endQ) return h + endAsk(a, o, X.apl - ap);
+  if (a.cr == null) h += crAsk(o);
+  else {
+    h += `<p class="sm asum"><span>Enemy within control range (1"): <b>${a.cr ? 'yes' : 'no'}</b></span><button class="mini" data-a="at-cr">Change</button></p><h4 class="ask">${a.acts.length ? 'Next action' : 'First action'} of ${esc(o.name)}</h4>`;
+    h += actsHtml(a, o) + (mid || '');
+    if (X.pl) h += frActHtml(a, o);
+    h += ffPloys(a);
+  }
+  const none = a.ca && !a.acts.length;
+  return h + `<div class="row" style="margin-top:10px"><button ${actCan(a, o) ? '' : 'class="pri"'} data-a="endact">${none ? 'Pass, no counteraction' : a.ca ? 'End counteraction' : 'End activation'}</button></div>`;
+}
+/* is any action left that costs nothing or can be paid? */
+const actCan = (a, o) => actsNow(a, o).some(x => !x.w);
+const endAsk = (a, o, n) =>
+  `<div class="box" style="border-color:var(--tp)"><h4 class="ask">${esc(o.name)} still has ${n}AP. End the activation anyway?</h4><div class="row"><button class="pri" data-a="endact">End activation</button><button data-a="at-endx">Back to the actions</button></div></div>`;
+/* target of a unique action or a ploy */
+function uaPickHtml(a, o) {
+  const G = g(),
+    k = a.uaPick,
+    L = uaTargets(a, o, k),
+    n = k === 'vir' ? 'Virulent Poison' : ((UACT[o.tpl] || []).find(x => x[0] === k) || [0, ''])[1];
+  return `<div class="box"><h3>${esc(n)}</h3><p class="sm">${esc(k === 'vir' ? 'One enemy operative within 3" of it, or visible within 7" of it, gains a Poison token.' : UTX[k] || '')}</p><h4 class="ask">Which operative?</h4><div class="acts">${
+    L.map(x => `<button data-a="f:tg" data-s="${G.ops[0].includes(x) ? 0 : 1}" data-id="${x.id}">${esc(x.name)} <i>${x.w}/${x.mw} W</i></button>`).join('') || '<span class="hint">No suitable operative.</span>'
+  }</div><div class="row"><button data-a="at-uax">${k === 'vir' ? 'No operative in range' : 'Cancel this action'}</button></div></div>`;
+}
+/* ---------- moment of each Firefight Ploy (own short versions of the official conditions) ----------
+   at  moment: act = before or after an own action, start = before the first one, ca = when the player would counteract, inc = own operative incapacitated;
+       in an attack (dice/attack.js): target, atk, def, res (damage of a shot), roll, roll2 (all dice final), strike (damage of a fight)
+   by  a = the attacker uses it, d = the player whose operative is attacked; without by: both
+   m   s = only when shooting, f = only when fighting;   if(a, o) = reason against it, '' = possible
+   A ploy that is not listed (teams entered by hand) can be used at any time in the Ploys tab.
+   A reaction of a killzone, such as Guard after an enemy action in close quarters, would be one more moment here. */
+const MOM = {
+  'angel-of-death': {
+    'Adjust Doctrine': { at: 'act', if: a => (S.cfg.p[a.s].ploys.some(x => x.n === 'Combat Doctrine' && g().used[a.s][x.id]) ? '' : 'Combat Doctrine was not used in this Turning Point') },
+    'Transhuman Physiology': { at: 'def', by: 'd', m: 's', if: () => (atkNum('dn') ? '' : 'No normal success to change') },
+    'Shock Assault': { at: 'roll2', by: 'a', m: 'f', if: a => (didAct(a, 'chg') ? '' : 'Only after a Charge in this activation') },
+    'Wrath of Vengeance': { at: 'act', ca: 1, if: a => (a.acts.length > 1 ? 'Already two actions' : '') },
+  },
+  'plague-marines': {
+    'Virulent Poison': { at: 'act' },
+    'Sickening Resilience': { at: 'res strike', if: a => (a.sick ? 'Already in use' : atkNum('hurt3') ? '' : 'Only against damage of 3 or more') },
+    'Poisonous Demise': { at: 'inc' },
+    'Curse of Rot': { at: 'def roll', by: 'a', if: () => (atkNum('threes') ? '' : 'The enemy rolled no 3') },
+  },
+  goremonger: {
+    'Unbridled Aggression': { at: 'roll2', by: 'a', m: 'f', if: a => (didAct(a, 'chg') ? '' : 'Only after a Charge in this activation') },
+    Gorethirst: { at: 'ca' },
+    'Destructive Demise': { at: 'inc', op: o => o.gore != null },
+    'Lacerate Flesh': { at: 'start', if: (a, o) => (o.gore ? 'The Gore Tank is not empty' : '') },
+  },
+  sanctifiers: {
+    Rosarius: { at: 'res strike', if: () => (atkNum('normal') ? '' : 'Only against Normal Dmg') },
+    'Ardent Eradication': { at: 'atk roll', by: 'a', bar: 1 },
+    'Redeemed Through Fire': { at: 'inc', op: (o, s) => ((tplOf(s, o) || {}).wp || []).some(w => /\bBlaze\b/.test(w[6] || '')) },
+    'Unwavering Devotion': { at: 'target', by: 'd', if: () => atkDevotion() },
+  },
+};
+const momOf = (s, n) => (MOM[(S.cfg.p[s] || {}).team] || {})[n];
+const caPloy = (s, x) => (momOf(s, x.n) || {}).at === 'ca';
+/* reason why a Firefight Ploy does not fit this moment, '' = it does */
+function ployWhen(s, x) {
+  const G = g(),
+    a = G.act,
+    M = momOf(s, x.n);
+  if (!M) return '';
+  const w = (plx(s, x.n) || {}).w || '';
+  if (M.at === 'ca') return !a && G.turn === s && !ready(s).length ? '' : 'When you would counteract';
+  if (M.at === 'inc') return (G.pend || []).some(p => p.k === 'ploy' && p.s === s && p.n === x.n) ? '' : w || 'When one of your operatives is incapacitated';
+  if (!a) return w || 'During an activation';
+  const o = actOp(),
+    own = (a.ctrl != null ? a.ctrl : a.s) === s;
+  if (M.at === 'act' || M.at === 'start') {
+    if (!own || !isTeamOp(o)) return 'During the activation of your own operative';
+    if (M.ca && !a.ca) return 'When your operative counteracts';
+    if (M.at === 'start' && a.acts.length) return 'Only before its first action';
+    if (a.atk && !a.atk.hand) return 'Before or after an action';
+    return M.if ? M.if(a, o) : '';
+  }
+  const t = a.atk;
+  if (!t || (M.by === 'a' && !own) || (M.by === 'd' && own) || (M.m && M.m !== (t.k === 'fgt' ? 'f' : 's'))) return w || 'During an attack';
+  /* resolved by hand in the Dice tab: the stage is not known */
+  if (t.hand) return /^roll2$/.test(M.at) ? M.if(a, o) : '';
+  if (!M.at.split(' ').includes(t.st)) return w || 'At another moment of the attack';
+  return M.if ? M.if(a, o) : '';
+}
+/* ---------- question "use it or pass?" at the right moment of an attack; one at a time ---------- */
+function rxList() {
+  const G = g(),
+    t = G.act && G.act.atk;
+  if (!t || t.hand) return [];
+  const own = G.act.s;
+  return [1 - own, own]
+    .filter(s => s < 2 && S.cfg.p[s] && !gbNpo(s))
+    .flatMap(s =>
+      S.cfg.p[s].ploys
+        .filter(x => x.t === 'F' && momOf(s, x.n) && !momOf(s, x.n).bar && !G.used[s][x.id] && !(t.rx || {})[s + x.n] && !(t.rx1 || {})[s + x.n] && !ployWhy(s, x) && rxFits(s, x.n))
+        .map(x => ({ s, x })),
+    );
+}
+/* the damage prompts only make sense for the side that suffers it */
+const rxFits = (s, n) => (/res|strike/.test(momOf(s, n).at) ? s === atkVictim() && isTeamOp(dOp(atkVictimSide()) || {}) : true);
+function rxHtml() {
+  const q = rxList()[0];
+  if (!q) return '';
+  const { s, x } = q,
+    X = plx(s, x.n) || {},
+    G = g(),
+    more = G.act.atk.st === 'strike';
+  return `<div class="box react" style="--c:${col(s)}"><h3>${esc(pname(s))}: use ${esc(x.n)}?${ib('p|' + s + '|' + x.n, x.n + ' reveal')}</h3><p class="sm">${esc(X.k || x.d || '')}</p>${X.w ? `<p class="hint">Only allowed: ${esc(X.w)}</p>` : ''}<div class="row"><button class="pri" data-a="ploy" data-s="${s}" data-id="${esc(x.id)}">Use for ${freeP(s, x) ? 0 : +x.c}CP</button><button data-a="at-pass" data-s="${s}" data-n="${esc(x.n)}">${more ? 'Not now' : 'Pass'}</button>${more ? `<button data-a="at-pass" data-s="${s}" data-n="${esc(x.n)}" data-v="1">Not in this fight</button>` : ''}</div><p class="hint">${esc(pname(s))} has ${G.cp[s]}CP.</p></div>`;
+}
+/* ---------- own ploys between two actions; ploys without a stored moment stay available for both players ---------- */
+function ffPloys(a) {
+  const own = a.ctrl != null ? a.ctrl : a.s;
+  let h = '';
+  if (own < 2 && !gbNpo(own)) {
+    const f = x => x.id !== 'cr' && momOf(own, x.n) && !spent(own, x) && !ployWhy(own, x);
+    if (S.cfg.p[own].ploys.some(x => x.t === 'F' && f(x))) h += `<div class="box"><h3>Firefight Ploys possible now</h3>${ployBtns(own, 'F', f)}</div>`;
+  }
+  return h + fpFree(a);
+}
+/* ploys the players entered themselves: their moment is not known */
+function fpFree(a) {
+  const own = a.ctrl != null ? a.ctrl : a.s,
+    free = s => x => x.id !== 'cr' && !momOf(s, x.n) && !spent(s, x);
+  let h = '';
+  [own, 1 - own]
+    .filter(s => (s === 0 || s === 1) && !gbNpo(s) && S.cfg.p[s] && S.cfg.p[s].ploys.some(x => x.t === 'F' && x.n && free(s)(x)))
+    .forEach(s => (h += `<details class="sm fold" data-k="fp-${s}" ${OPEN.has('fp-' + s) ? 'open' : ''}><summary>Firefight Ploys of ${esc(pname(s))}</summary>${ployBtns(s, 'F', free(s))}</details>`));
+  return h;
+}
+/* what a ploy does as soon as it is used; back = it is taken back */
+function ployFx(s, n, back) {
+  const G = g(),
+    a = G.act,
+    d = D(),
+    fx = (d.fx = d.fx || {}),
+    put = (k, v) => (back ? delete fx[k] : (fx[k] = v)),
+    side = a && a.s === s ? 0 : 1;
+  if (a && a.atk) {
+    if (n === 'Transhuman Physiology') put('trans', 1);
+    if (n === 'Curse of Rot') put('curse', 1);
+    if (n === 'Unbridled Aggression') put('sev', 1);
+    if (n === 'Shock Assault') put('sho', 1);
+    if (n === 'Rosarius') {
+      if (back) delete fx.ros;
+      else fx.ros = side;
+    }
+    if (n === 'Sickening Resilience') {
+      if (back) delete a.sick;
+      else a.sick = { s, id: (dOp(side) || {}).id };
+    }
+    if (n === 'Unwavering Devotion' && !a.atk.hand) a.atk.st = back ? 'target' : 'swap';
+  }
+  const o = actOp();
+  if (o && n === 'Virulent Poison') a.uaPick = back ? null : 'vir';
+  if (o && n === 'Adjust Doctrine') a.adj = back ? 0 : 1;
+  if (o && n === 'Lacerate Flesh') {
+    o.gore = back ? 0 : 1;
+    a.lac = back ? 0 : 1;
+    if (!back) log(o.name + ': Lacerate Flesh, Gore Tank half');
+  }
+  const p = (G.pend || []).find(q => q.k === 'ploy' && q.s === s && q.n === n);
+  if (p && !back) Object.assign(p, { k: 'demise', did: [] });
+}
+/* ---------- an operative was incapacitated: questions before it is removed ---------- */
+function incScan() {
+  const G = g(),
+    q = [];
+  G.ops.forEach((l, s) =>
+    l.forEach(o => {
+      if (!o.inc) return void delete o.iq;
+      if (o.iq) return;
+      o.iq = 1;
+      if (G.iqv) q.push([s, o]);
+    }),
+  );
+  G.iqv = 1; // games saved before this version: nobody is asked about earlier losses
+  if (G.step !== 'fire') return;
+  q.forEach(([s, o]) => {
+    if (o.tok && o.tok.carry) abPend('carry', s, o.id, `${o.name} is incapacitated and carried a marker. ${pname(s)} places the marker within its control range before the operative is removed.`);
+    if (s > 1 || gbNpo(s) || !isTeamOp(o)) return;
+    S.cfg.p[s].ploys.forEach(x => {
+      const M = momOf(s, x.n);
+      if (!M || M.at !== 'inc' || x.t !== 'F' || G.used[s][x.id] || G.cp[s] < (freeP(s, x) ? 0 : +x.c) || (M.op && !M.op(o, s)) || (G.pend || []).some(p => p.n === x.n)) return;
+      abPend('ploy', s, x.n, `${o.name} is incapacitated.`, { op: o.id, lv: o.gore || 0 });
+    });
+  });
+  const a = G.act;
+  if (a && q.some(([s, o]) => s === a.s && o.id == a.id)) {
+    log(actOp().name + ': the activation ends');
+    actGone();
+  }
+}
+/* enemy operatives as buttons for the three "Demise" ploys */
+function demiseHtml(p, i) {
+  const x = plx(p.s, p.n) || {},
+    L = g().ops[1 - p.s].filter(o => !o.inc && !o.res && !o.esc),
+    one = p.n === 'Destructive Demise';
+  if (p.d3) return `<p class="sm">${esc(p.txt)}</p>${d3Html(`Damage to ${esc(p.d3.n)}: D3${p.lv ? ' + ' + p.lv : ''}`, 'pend|' + i)}`;
+  return `<h3>${esc(p.n)}</h3><p class="sm">${esc(p.txt)} ${esc(x.k || '')}</p><h4 class="ask">${one ? 'Which enemy operative?' : 'Which enemy operatives? Tap each one.'}</h4><div class="acts">${L.map(
+    o => `<button data-a="f:pend" data-i="${i}" data-id="${o.id}" ${p.did.includes(o.id) ? 'disabled' : ''}>${esc(o.name)}<i>${p.did.includes(o.id) ? '✓' : `${o.w}/${o.mw} W`}</i></button>`,
+  ).join('')}</div><div class="row" style="margin-top:8px"><button ${p.did.length ? 'class="pri"' : ''} data-a="f:pendx" data-i="${i}">${p.did.length ? 'Done' : 'Nobody in range'}</button></div>`;
+}
+function demiseDo(p, i, o) {
+  const G = g(),
+    s = 1 - p.s;
+  o.tok = o.tok || {};
+  if (p.n === 'Destructive Demise') {
+    p.d3 = { id: o.id, n: o.name };
+    return;
+  }
+  p.did.push(o.id);
+  if (p.n === 'Redeemed Through Fire') {
+    if (!o.tok.blaze) log(o.name + ' gains a Blaze token');
+    o.tok.blaze = 1;
+  } else if (!o.tok.poison) {
+    o.tok.poison = 1;
+    log(o.name + ' gains a Poison token');
+  } else {
+    o._pois = 1;
+    hurt(o, 1, p.n);
+    abAfter(null, o, p.s, s, { n: '' }, 1, 0);
+  }
+}
+/* damage outside of an attack */
+function hurt(o, n, why) {
+  o.w = abMir(o, o.w - n);
+  log(o.name + ' suffers ' + n + ' damage from ' + why);
+  if (o.w <= 0) {
+    o.w = 0;
+    o.inc = true;
+    log(o.name + ' incapacitated');
+  }
+}
+/* ---------- counteracting is skipped when nobody can do it ---------- */
+const caCan = s =>
+  caOK(s).length > 0 ||
+  (!gbNpo(s) && S.cfg.p[s].ploys.some(x => caPloy(s, x) && !g().used[s][x.id] && !ployWhy(s, x)) && g().ops[s].some(o => !o.inc && o.st === 'X' && !o.ca));
+function caSkip() {
+  const G = g();
+  if (nem() || G.step !== 'fire' || G.act || (G.pend && G.pend.length) || fireMode() !== 'ca') return;
+  const t = curSide();
+  if (caCan(t)) return;
+  log(pname(t) + ': nobody can counteract');
+  G.turn = 1 - t;
+  G.skip = t;
+}
+/* why the same side is up again */
+const skipHtml = t =>
+  g().skip === 1 - t ? `<p class="hint">${esc(pname(1 - t))} has no operative that can counteract, so ${esc(pname(t))} continue${pname(t) === 'NPOs' ? '' : 's'}.</p>` : '';
+/* the end of an activation or counteraction, called by the button */
+function actEnd() {
+  const G = g(),
+    a = G.act,
+    o = actOp(),
+    X = actCtx(a, o);
+  if (actOpen(a, o)) return;
+  if (a.ca && !a.acts.length) {
+    push();
+    log(o.name + ' does not counteract');
+    if (a.gth) o.order = 'C';
+    G.act = null;
+    if (nem()) nAdvance();
+    else G.turn = 1 - a.s;
+    return;
+  }
+  if (!a.ca && !a.endQ && actAP() < X.apl && (a.cr == null || actCan(a, o))) {
+    push();
+    a.endQ = 1;
+    return;
+  }
+  /* Lacerate Flesh: empty the tank again, or suffer D3 damage */
+  if (a.lac === 1) {
+    push();
+    a.lac = 2;
+    if (o.gore) {
+      o.gore--;
+      log(o.name + ': Lacerate Flesh, Gore Tank decreases');
+    } else {
+      a.endQ = 0;
+      return d3Add(a, { k: 'lac', lab: 'Lacerate Flesh: the tank is empty, D3 damage' });
+    }
+  }
+  else push();
+  log(o.name + ': ' + (a.acts.map(x => x[2]).join(', ') || 'no action'));
+  endAct();
+}
+/* runs after every tap, before the page is drawn again */
+function flowTick() {
+  const G = g();
+  if (!G || G.over || S.view !== 'game') return;
+  atkFlow();
+  incScan();
+  caSkip();
+}
+/* buttons of the activation and of the guided attack; true = something changed */
+function onActClick(k, t) {
+  const G = g(),
+    a = G && G.act,
+    v = t.dataset.v;
+  if (!a) return false;
+  const o = actOp();
+  switch (k) {
+    case 'ord':
+      push();
+      a.ok = 0;
+      return true;
+    case 'cr':
+      push();
+      a.cr = v == null ? null : +v;
+      return true;
+    case 'endx':
+      push();
+      a.endQ = 0;
+      return true;
+    case 'fla':
+      push();
+      a.d3s = a.d3s.filter(x => x.k !== 'fla');
+      a.uaM = 'Flail: ' + a.fla.map(r => r + 2).join(', ') + ' damage';
+      delete a.fla;
+      return true;
+    case 'uax':
+      push();
+      if (a.uaPick !== 'vir') actDrop(a.acts.length - 1);
+      a.uaPick = null;
+      return true;
+    case 'pass': {
+      push();
+      const q = a.atk && (a.atk[v ? 'rx' : 'rx1'] = a.atk[v ? 'rx' : 'rx1'] || {});
+      if (q) q[t.dataset.s + t.dataset.n] = 1;
+      return true;
+    }
+  }
+  return a.atk ? onAtkClick(k, t, a, o) : false;
+}
+/* removes an action together with what it changed about the control range */
+function actDrop(i) {
+  const a = g().act,
+    x = a.acts[i];
+  if (!x) return;
+  a.cr = i === a.acts.length - 1 && x[4] !== undefined ? x[4] : null;
+  a.acts.splice(i, 1);
+}
+/* a new action is entered: what it does to the control range */
+function actAdd(k, c, n) {
+  const a = g().act;
+  a.acts.push([k, c, n, 0, a.cr]);
+  if (k in CRAFTER) a.cr = CRAFTER[k];
+  a.endQ = 0;
+  a.uaM = a.sgvl = '';
+}
 /* rules/action-limits: Which actions, orders and weapons are possible right now, with the reason if not */
 /* Core rules: actions that exclude each other within one activation (first action -> actions that are then impossible, both ways) */
 const EXCL = {
@@ -5331,6 +5737,10 @@ function shootWhy(a, o) {
 /* reason why action k (cost c) is impossible, '' = possible. twice = a rule allows it a second time */
 function actWhy(a, o, k, c, apl, twice) {
   if (didAct(a, k) && !twice) return 'already performed';
+  const cr = crWhy(a, o, k);
+  if (cr) return cr;
+  if (k === 'pick' && (o.tok || {}).carry) return 'already carries a marker';
+  if (k === 'place' && tokDef(a.s, o, 'carry') && !(o.tok || {}).carry) return 'carries no marker';
   if (a.ca && k === 'guard') return 'not when counteracting';
   if (a.gth && !/^(chg|sht|fgt)$/.test(k)) return 'Gorethirst: only Charge, Shoot or Fight';
   if (k === 'chg' && o.order === 'C') return 'Conceal order';
@@ -5351,55 +5761,49 @@ function actWhy(a, o, k, c, apl, twice) {
 const caAP = a => (a.wr ? 2 : 1);
 /* the order is chosen before the first action */
 const orderLocked = a => a.acts.some(x => !x[3]);
-function orderHtml(a, o, noC) {
-  const lk = orderLocked(a);
-  const b = (v, n, dis) =>
-    `<button data-a="order" data-v="${v}" class="${o.order === v ? 'on' : ''}" ${dis || (lk && o.order !== v) ? 'disabled' : ''}>${ordSym(v)} ${n}</button>`;
-  return `<p class="sm" style="margin:8px 0 4px">1. Select order: Engage or Conceal (applies until the next activation)</p><div class="seg">${b('E', 'Engage')}${b('C', 'Conceal', noC)}</div><p class="hint">${
-    noC
-      ? 'Towering Size: no Conceal order.'
-      : lk
-        ? 'The order is fixed once an action has been performed.'
-        : o.order === 'E'
-          ? 'Engage: all actions allowed, can counteract.'
-          : 'Conceal: no Shoot (except Silent weapons), no Charge, no counteract. Not a valid target while in cover.'
-  }</p>`;
+/* step "order" of an activation; afterwards one line, changeable until the first action */
+function orderHtml(a, o) {
+  if (a.ok)
+    return `<p class="sm asum"><span>Order: ${ordSym(o.order)} <b>${ORDN[o.order]}</b></span>${orderLocked(a) || (o.nem && o.nem.tower) ? '' : '<button class="mini" data-a="at-ord">Change</button>'}</p>`;
+  const b = (v, t) => `<button data-a="order" data-v="${v}" class="${o.order === v ? 'on' : ''}"><b>${ordSym(v)} ${ORDN[v]}</b><span>${t}</span></button>`;
+  return `<h4 class="ask">Which order does ${esc(o.name)} get?</h4><div class="fch2">${b('E', 'All actions allowed, can counteract later.')}${b('C', 'No Charge, no Shoot (except Silent weapons), no counteraction. Not a valid target while in cover.')}</div><p class="hint">It applies until the next activation. Now: ${ORDN[o.order]}.</p>`;
 }
 /* a button with an info button in its corner */
 const withInfo = (b, k, n) => (k ? `<span class="pw">${b}${ib(k, n + ' reveal')}</span>` : b);
-/* the action buttons of an activation. costOf(k, c) and twiceOf(k) carry team rules */
-function actsHtml(a, o, apl, costOf, twiceOf, extra) {
-  const gone = [];
-  const h = actList()
+/* every action with its reason why it is impossible now ('' = possible): {k, n, c, w, u: unique action} */
+function actsNow(a, o) {
+  const X = actCtx(a, o),
+    ap = actAP();
+  return actList()
     .filter(([k]) => actShown(a, o, k))
-    .map(([k, n0, c0]) => {
-      const c = costOf(k, c0),
-        n = actName(a, o, k, n0),
-        did = a.acts.some(x => x[0] === k),
-        why = (extra && extra(k)) || actWhy(a, o, k, c, apl, twiceOf(k));
-      if (why && !did) gone.push([n, why]);
-      return withInfo(
-        did && why
-          ? `<button data-a="undoact" data-k="${k}" class="done" title="Performed. Tap to take it back.">${esc(n)}<i>✓</i></button>`
-          : `<button data-a="do" data-k="${k}" data-c="${c}" title="${esc(why)}" ${why ? 'disabled' : ''}>${esc(n)}<i>${c}AP</i></button>`,
-        actKey(k),
-        n,
-      );
+    .map(([k, n, c0]) => {
+      const c = X.cost(k, c0);
+      return { k, n: actName(a, o, k, n), c, w: X.extra(k) || actWhy(a, o, k, c, X.apl, X.twice(k)) };
     })
-    .join('');
-  const by = {};
-  gone.forEach(([n, w]) => (by[w] = (by[w] || []).concat(n)));
-  const l = Object.entries(by).filter(([w]) => w !== 'not enough AP');
-  return `<div class="acts">${h}${withInfo('<button data-a="do" data-k="free" data-c="0">Free action<i>0AP</i></button>', 'kw|free', 'Free action')}</div>${
-    l.length ? `<p class="hint">Not possible now: ${l.map(([w, n]) => `${esc(n.join(', '))} (${esc(w)})`).join(' · ')}.</p>` : ''
-  }`;
+    .concat((abOn() && UACT[o.tpl] ? UACT[o.tpl] : []).map(([k, n]) => ({ k, n, c: 1, u: 1, w: uaWhy(a, o, k) || (ap + 1 > X.apl ? 'not enough AP' : '') })));
 }
+/* only what is possible now; everything else is named under "Why not?" */
+function actsHtml(a, o) {
+  const L = actsNow(a, o),
+    b = x =>
+      x.u
+        ? withInfo(`<button data-a="f:ua" data-k="${x.k}" title="${esc(UTX[x.k])}">${esc(x.n)}<i>1AP</i></button>`, 'ua|' + x.k, x.n)
+        : withInfo(`<button data-a="do" data-k="${x.k}" data-c="${x.c}">${esc(x.n)}<i>${x.c}AP</i></button>`, actKey(x.k), x.n);
+  return `<div class="acts">${L.filter(x => !x.w).map(b).join('')}${withInfo('<button data-a="do" data-k="free" data-c="0">Free action<i>0AP</i></button>', 'kw|free', 'Free action')}</div>${whyHtml(
+    L.filter(x => x.w).concat(frWhy(a, o)),
+    L.some(x => !x.w),
+  )}`;
+}
+const whyHtml = (l, any) =>
+  l.length
+    ? `<details class="sm fold why" data-k="why" ${OPEN.has('why') ? 'open' : ''}><summary>${any ? 'Why not something else?' : 'No other action is possible. Why?'}</summary><ul class="rl">${l.map(x => `<li data-k="${x.p || (x.u ? 'ua:' : '')}${x.k}" data-c="${x.c}" data-why="${esc(x.w)}"><b>${esc(x.n)}:</b> ${esc(x.w)}</li>`).join('')}</ul></details>`
+    : '';
 const doneHtml = a =>
   a.acts.length
     ? `<div class="row sm" style="margin:6px 0"><span>Performed:</span>${a.acts
         .map(
           (x, i) =>
-            `<span class="chip">${esc(x[2])}${undoable(x) ? ` <button class="chx" data-a="undoact" data-i="${i}" aria-label="Take back ${esc(x[2])}">✕</button>` : ''}</span>`,
+            `<span class="chip">${esc(x[2])}${undoable(x) ? ` <button class="chx" data-a="undoact" data-i="${i}" data-act="${x[0]}" aria-label="Take back ${esc(x[2])}">✕</button>` : ''}</span>`,
         )
         .join('')}</div>`
     : '';
@@ -6161,17 +6565,17 @@ function frActF(a, o) {
     const G = g(),
       bl = abOn() ? G.ops[1 - s].filter(x => !x.inc && x.tok && x.tok.bleed) : [];
     const kf = abOn() && o.tpl === 'her';
-    h += `<div class="box" style="margin-bottom:8px"><h3>Gore Tank: ${['empty', 'half', 'full'][o.gore]}</h3><p class="sm" style="margin:0 0 4px">Sanguavitae (decreases the tank by one level):</p><div class="acts">${SGV.map(
-      ([k, nm, tx]) => {
-        const w = sgvWhy(a, o, k);
-        return `<button data-a="f:sv" data-k="${k}" title="${esc(w || tx)}" ${w ? 'disabled' : ''}>${nm}</button>`;
-      },
-    ).join(
-      '',
-    )}<button data-a="f:gore" data-s="${s}" data-id="${o.id}" ${o.gore >= 2 ? 'disabled' : ''}>Gore Tank +1</button>${kf ? `<button data-a="f:kf" ${o.gore || a.kf ? 'disabled' : ''} title="Once per activation, if its Gore Tank is empty">Khorne’s Favour</button>` : ''}${bl.map(x => `<button data-a="f:bleed" data-id="${x.id}" ${o.gore >= 2 ? 'disabled' : ''} title="Enemy operative within 8&quot; with a Bleeding token">Bleeding: ${esc(x.name)}</button>`).join('')}</div>${a.sgvl ? `<p class="sm"><b>${esc(a.sgvl)}</b></p>` : ''}<details class="sm"><summary>Effects</summary><ul class="rl">${SGV.map(x => `<li><b>${x[1]}:</b> ${esc(x[2])}</li>`).join('')}</ul></details><p class="hint">Each rule once per activation or counteraction, max. two, not Mania and Fury together. The tank increases when the operative incapacitates an operative within its control range, or visible to and within 2" of it. In melee the tracker counts this automatically.</p></div>`;
+    h += `<div class="box" style="margin-bottom:8px"><h3>Gore Tank: ${['empty', 'half', 'full'][o.gore]}</h3><p class="sm" style="margin:0 0 4px">Sanguavitae (decreases the tank by one level):</p><div class="acts">${SGV.filter(x => !sgvWhy(a, o, x[0]))
+      .map(([k, nm, tx]) => `<button data-a="f:sv" data-k="${k}" title="${esc(tx)}">${nm}</button>`)
+      .join('')}${o.gore < 2 ? `<button data-a="f:gore" data-s="${s}" data-id="${o.id}">Gore Tank +1</button>` : ''}${kf && !o.gore && !a.kf ? '<button data-a="f:kf" title="Once per activation, if its Gore Tank is empty">Khorne’s Favour</button>' : ''}${o.gore < 2 ? bl.map(x => `<button data-a="f:bleed" data-id="${x.id}" title="Enemy operative within 8&quot; with a Bleeding token">Bleeding: ${esc(x.name)}</button>`).join('') : ''}</div><details class="sm"><summary>Effects</summary><ul class="rl">${SGV.map(x => `<li><b>${x[1]}:</b> ${esc(x[2])}</li>`).join('')}</ul></details><p class="hint">Each rule once per activation or counteraction, max. two, not Mania and Fury together. The tank increases when the operative incapacitates an operative within its control range, or visible to and within 2" of it. In melee the tracker counts this automatically.</p></div>`;
   }
   return h;
 }
+/* Sanguavitae rules that are impossible now, for the "Why not?" list */
+const frWhy = (a, o) =>
+  !frOn() || !isT(a.s, 'goremonger') || o.gore == null || !isTeamOp(o)
+    ? []
+    : SGV.map(([k, n]) => ({ k, n, c: 0, p: 'sv:', w: sgvWhy(a, o, k) })).filter(x => x.w);
 function frBlazeHtml(a, o) {
   if (!frOn() || a.ca) return '';
   if (a.blzM) return `<p class="sm">${esc(a.blzM)}</p>`;
@@ -6314,10 +6718,15 @@ const UTX = {
   tas: 'Change the order of this operative.',
   med: 'One friendly Sanctifier within its control range regains up to 2D3 lost wounds. Not within enemy control range.',
 };
+function uaInfo(k) {
+  const n = Object.values(UACT).flat().find(x => x[0] === k);
+  return n ? { t: n[1], s: 'Unique action · 1AP', h: `<p>${esc(UTX[k])}</p>` } : null;
+}
 function uaWhy(a, o, k) {
   if (a.acts.some(x => x[0] === 'ua:' + k || (k === 'fla' && x[2] === 'Flail'))) return 'Already used this activation';
   if ((k === 'fla' || k === 'das') && o.order === 'C') return 'Not with a Conceal order';
   if (k === 'fla' && a.acts.filter(x => x[0] === 'fgt').length && !frTwice(a, 'fgt')) return 'Already fought';
+  if (a.cr === 1 && UANCR.includes(k)) return 'an enemy operative is within control range';
   if (k === 'vit' && o.pvTP === g().tp) return 'Once per turning point';
   if ((k === 'tra' || k === 'gfu') && (!frOn() || !o.gore)) return frOn() ? 'Gore Tank empty' : 'Only with faction rules';
   return '';
@@ -6325,7 +6734,7 @@ function uaWhy(a, o, k) {
 function uaTargets(a, o, k) {
   const G = g(),
     s = a.s;
-  if (k === 'mia') return alive(1 - s);
+  if (k === 'mia' || k === 'vir') return alive(1 - s);
   if (k === 'vit') return alive(s);
   if (k === 'tra') return alive(s).filter(x => x.id != o.id && x.gore != null && x.gore < 2);
   if (k === 'ince') {
@@ -6341,40 +6750,18 @@ function abActHtml(a, o) {
   let h = '';
   const s = a.s,
     G = g();
-  const U = UACT[o.tpl] || [],
-    ap = actAP(),
-    apl = a.ca ? caAP(a) : frApl(a, o);
-  if (U.length)
-    h += `<div class="box" style="margin-bottom:8px"><h3>Unique actions</h3><div class="acts">${U.map(([k, n]) => {
-      const w = uaWhy(a, o, k) || (ap + 1 > apl ? 'Not enough AP' : '');
-      return `<button data-a="f:ua" data-k="${k}" title="${esc(w || UTX[k])}" ${w ? 'disabled' : ''}>${esc(n)}<i>1AP</i></button>`;
-    }).join('')}</div>${
-      a.uaPick
-        ? `<p class="sm" style="margin:6px 0 2px">Select target:</p><div class="acts">${
-            uaTargets(a, o, a.uaPick)
-              .map(
-                x =>
-                  `<button data-a="f:tg" data-s="${G.ops[0].includes(x) ? 0 : 1}" data-id="${x.id}">${esc(x.name)} <i>${x.w}/${x.mw} W</i></button>`,
-              )
-              .join('') || '<span class="hint">No suitable target.</span>'
-          }</div>`
-        : ''
-    }${a.fla ? `<p class="sm">Flail: ${a.fla.map((r, i) => `${i + 1}. D3 = ${r} → ${r + 2} damage${r === 3 ? ' + Poison (enemy)' : ''}`).join(' · ') || 'roll once per operative'}</p><p class="hint">Subtract the damage on the cards of the operatives.</p>` : ''}${a.uaM ? `<p class="sm"><b>${esc(a.uaM)}</b></p>` : ''}<ul class="sm rl">${U.map(([k, n]) => `<li><b>${esc(n)}:</b> ${esc(UTX[k])}</li>`).join('')}</ul></div>`;
   const B = [];
   if (o.tpl === 'cap' && !a.ca) {
-    const used = G.hlTP && G.hlTP[s] === G.tp;
-    B.push(`<button data-a="f:hl" ${used ? 'disabled' : ''}>Heroic Leader: next firefight ploy 0CP</button>`);
+    if (!(G.hlTP && G.hlTP[s] === G.tp)) B.push(`<button data-a="f:hl">Heroic Leader: next firefight ploy 0CP</button>`);
   }
   if (o.tpl === 'asp' && a.acts.some(x => x[0] === 'fgt')) {
-    const used = o.obTP === G.tp;
-    B.push(`<button data-a="f:ob" ${used ? 'disabled' : ''}>Obsessive Bloodlust: free Charge (max. 2")</button>`);
+    if (o.obTP !== G.tp) B.push(`<button data-a="f:ob">Obsessive Bloodlust: free Charge (max. 2")</button>`);
   }
   const opp = 1 - s,
     cf = isT(opp, 'sanctifiers') && alive(opp).find(x => x.tpl === 'conf');
   if (cf && !(G.cdUsed && G.cdUsed[opp]))
     B.push(`<button data-a="f:cd" data-s="${opp}">Roll Commanding Declamation (${esc(pname(opp))})</button>`);
-  if (B.length || a.abM)
-    h += `<div class="row" style="margin:0 0 8px">${B.join('')}</div>${a.abM ? `<p class="sm"><b>${esc(a.abM)}</b></p>` : ''}`;
+  if (B.length) h += `<div class="row" style="margin:0 0 8px">${B.join('')}</div>`;
   const nt = [];
   if (isT(opp, 'sanctifiers') && alive(opp).some(x => x.tpl === 'drill') && frApl(a, o) > o.apl)
     nt.push('<b>Null Skull:</b> within 4" of the Drill Abbot its APL cannot be added to.');
@@ -6443,26 +6830,35 @@ function abHL(s, x) {
   const G = g();
   return abOn() && !!(G && x && x.t === 'F' && x.id !== 'cr' && G.hlFree && G.hlFree[s]);
 }
-function abPend(k, s, n, txt) {
+function abPend(k, s, n, txt, x) {
   const G = g();
   G.pend = G.pend || [];
-  G.pend.push({ k, s, n, txt, id: uid() });
+  G.pend.push(Object.assign({ k, s, n, txt, id: uid() }, x));
 }
 function abPendHtml() {
   const G = g();
   if (!G || !G.pend || !G.pend.length) return '';
-  return G.pend
-    .map((p, i) => {
-      let b = '';
-      if (p.k === 'ith')
-        b = alive(p.s)
+  /* one question at a time */
+  const i = 0,
+    p = G.pend[0],
+    box = h => `<div class="box" style="border-color:${col(p.s)}">${h}</div>`,
+    no = l => `<button data-a="f:pendx" data-i="${i}">${l}</button>`;
+  if (p.k === 'carry') return box(`<p class="sm">${esc(p.txt)}</p><div class="row"><button class="pri" data-a="f:pendx" data-i="${i}">Marker placed</button></div>`);
+  if (p.k === 'demise') return box(demiseHtml(p, i));
+  if (p.k === 'ploy') {
+    const x = S.cfg.p[p.s].ploys.find(y => y.n === p.n);
+    return box(
+      `<h3 style="color:${col(p.s)}">${esc(pname(p.s))}: use ${esc(p.n)}?${ib('p|' + p.s + '|' + p.n, p.n + ' reveal')}</h3><p class="sm">${esc(p.txt)} ${esc((plx(p.s, p.n) || {}).k || '')}</p><div class="row"><button class="pri" data-a="ploy" data-s="${p.s}" data-id="${esc(x.id)}">Use for ${freeP(p.s, x) ? 0 : +x.c}CP</button>${no('Pass')}</div>`,
+    );
+  }
+  const b =
+    p.k === 'ith'
+      ? alive(p.s)
           .filter(x => x.gore != null && x.gore < 2)
           .map(x => `<button data-a="f:pend" data-i="${i}" data-id="${x.id}">${esc(x.name)}: Tank +1</button>`)
-          .join('');
-      else b = `<button class="pri" data-a="f:pend" data-i="${i}">Apply</button>`;
-      return `<div class="box" style="border-color:${col(p.s)}"><p class="sm" style="margin:0 0 6px">${esc(p.txt)}</p><div class="row">${b}<button data-a="f:pendx" data-i="${i}">Dismiss</button></div></div>`;
-    })
-    .join('');
+          .join('')
+      : `<button class="pri" data-a="f:pend" data-i="${i}">Apply</button>`;
+  return box(`<p class="sm" style="margin:0 0 6px">${esc(p.txt)}</p><div class="row">${b}${no('Dismiss')}</div>`);
 }
 /* after damage was applied in the dice section */
 function abAfter(att, def, as, ds, wa, dmg, crit) {
@@ -6672,8 +7068,7 @@ function onFrClick(k, t) {
       if (!o || uaWhy(a, o, kk)) return false;
       const n = (UACT[o.tpl].find(x => x[0] === kk) || [0, kk])[1];
       push();
-      a.acts.push([kk === 'fla' ? 'fgt' : 'ua:' + kk, 1, n]);
-      a.uaM = '';
+      actAdd(kk === 'fla' ? 'fgt' : 'ua:' + kk, 1, n);
       a.uaPick = null;
       log(o.name + ': ' + n);
       if (kk === 'opt') {
@@ -6690,8 +7085,8 @@ function onFrClick(k, t) {
         o.order = o.order === 'E' ? 'C' : 'E';
         a.uaM = 'Order changed: ' + (o.order === 'E' ? 'Engage' : 'Conceal');
       } else if (kk === 'das') {
-        a.uaM = 'Free Dash and free Shoot (dual autopistols, focused)';
-        diceFromAct('sht');
+        a.uaM = 'The free Dash can be before or after the shot';
+        atkStart('sht', 'Dual autopistols (focused)');
       } else a.uaPick = kk;
       return true;
     }
@@ -6704,7 +7099,11 @@ function onFrClick(k, t) {
       push();
       a.uaPick = null;
       let m = '';
-      if (kk === 'mia') {
+      if (kk === 'vir') {
+        x.tok = x.tok || {};
+        x.tok.poison = 1;
+        m = 'Virulent Poison: ' + x.name + ' gains a Poison token';
+      } else if (kk === 'mia') {
         if (!frOn()) m = x.name + ' gains a Poison token (only tracked with faction rules)';
         else if (x.tok && x.tok.poison) {
           x._pois = 1;
@@ -6786,6 +7185,10 @@ function onFrClick(k, t) {
       const p = (G.pend || [])[+t.dataset.i];
       if (!p) return false;
       push();
+      if (p.k === 'demise') {
+        demiseDo(p, +t.dataset.i, fo(1 - p.s, t.dataset.id));
+        return true;
+      }
       G.pend.splice(+t.dataset.i, 1);
       if (p.k === 'gfb') {
         const ch = alive(p.s).find(x => x.tpl === 'champ');
@@ -6812,7 +7215,10 @@ function onFrClick(k, t) {
     }
     case 'pendx': {
       push();
-      (G.pend || []).splice(+t.dataset.i, 1);
+      {
+        const p = (G.pend || []).splice(+t.dataset.i, 1)[0];
+        if (p && p.k === 'carry') tokCarry(p.s, fo(p.s, p.n), 0);
+      }
       return true;
     }
   }
@@ -7160,6 +7566,7 @@ function infoContent(k) {
   if (ty === 'tok') return tokInfo(r);
   if (ty === 'su') return suInfo(r);
   if (ty === 'eq') return eqInfo(r[1]);
+  if (ty === 'ua') return uaInfo(r[1]);
   if (ty === 'fe') return feInfo(r[1], r.slice(2).join('|'));
   if (ty === 'p') return ployInfo(+r[1], r.slice(2).join('|'));
   if (ty === 'o') return opInfo(r[1], r.slice(2).join('|'));
@@ -11243,7 +11650,6 @@ function nAdvance(first) {
   G.turn = null;
 }
 function nEndAct() {
-  push();
   const G = g(),
     a = G.act,
     o = G.ops[a.s].find(x => x.id == a.id),
@@ -11468,6 +11874,7 @@ function nReinWhere() {
 function nfireHtml() {
   const G = g();
   let h = nRotHtml();
+  if (!G.act && abPendHtml()) return h + abPendHtml() + nMisBox() + hpQuick();
   if (nAllGone())
     h += `<div class="box" style="border-color:var(--red)"><p><b>None of your operatives are left in the killzone.</b> The battle ends.</p><div class="row"><button class="pri" data-a="n:end">End battle</button></div></div>`;
   if (G.act) return h + nActBox() + nMisBox() + hpQuick();
@@ -11524,11 +11931,9 @@ function nActBox() {
     o = G.ops[a.s].find(x => x.id == a.id);
   if (!o) return '';
   const N = o.nem,
-    npo = !!o.beh && a.ctrl == null && !(N && N.player),
-    ap = actAP();
-  const apl = a.ca ? caAP(a) : a.apl != null ? a.apl : N && N.player ? Math.max(0, 5 - (o.apu || 0)) : frApl(a, o);
+    npo = !!o.beh && a.ctrl == null && !(N && N.player);
   const t = tplOf(a.s, o);
-  let h = `<div class="box" style="border-color:${col(a.s)}"><div class="row" style="justify-content:space-between"><h3 style="color:${col(a.s)}">${a.ca ? 'Counteraction' : 'Activation'}</h3>${cancelBtn(a)}</div>${ffCard(a.s, o, '')}${fxBox(a.s, o)}`;
+  let h = `<div class="box" style="border-color:${col(a.s)}"><div class="row" style="justify-content:space-between"><h3 style="color:${col(a.s)}">${a.ca ? 'Counteraction' : 'Activation'}</h3>${cancelBtn(a)}</div>${ffCard(a.s, o, '')}${a.atk ? '' : fxBox(a.s, o)}`;
   if (a.ctrl != null)
     h += `<p class="sm"><b style="color:${col(a.ctrl)}">${esc(pname(a.ctrl))}</b> controls him during this activation as their own operative.</p>`;
   if (N)
@@ -11545,33 +11950,16 @@ function nActBox() {
     h += `<p class="hint">The Archivist must move along the Archivist's path towards the vault; you decide everything else.</p>`;
   h += nResAct(a, o);
   if (a.wait) return h + '</div>';
-  if (!a.ca) h += orderHtml(a, o, N && N.tower);
+  let beh = '';
   if (npo && !a.ca) {
     const B = behOf(o.beh);
-    h +=
+    beh =
       `<p class="sm"><b>${esc(B.n)}${ib('nr|beh-' + o.beh, B.n + ' reveal')}:</b> ${esc(B.ord)}</p><p class="sm" style="margin:4px 0">Perform the first action that is possible:</p><ol class="flow">${B.acts.map(x => `<li>${esc(x)}</li>`).join('')}</ol><p class="hint">${esc(B.tgt)} If it can't do anything, it is expended.${G.nm === 'jo4' ? " Mission: contesting an objective marker the NPOs don't control has high priority." : G.nm === 'arc1' && o.fix === 'archivist' ? ' Mission: getting closer to the objective marker has high priority.' : ''}</p>` +
       nMTP();
   }
   if (t && ((t.ab && t.ab.length) || t.wp))
     h += `<details class="sm"><summary>Weapons and rules</summary>${wpTable(t)}${t.ab && t.ab.length ? `<ul class="rl">${t.ab.map(x => `<li><b>${esc(x[0])}:</b> ${esc(x[1])}</li>`).join('')}</ul>` : ''}</details>`;
-  h += `<p class="sm" style="margin:10px 0 0">${a.ca ? 'Free action (1AP)' : '2. Actions (' + (N && N.player ? '' + apl + 'AP left this TP' : 'APL ' + apl) + ')'}</p><div class="apbar">${Array.from({ length: Math.max(1, apl) }, (_, i) => `<span class="${i < ap ? 'u' : ''}"></span>`).join('')}</div>`;
-  const pl = !o.dc && !o.beh && !N;
-  h += actsHtml(
-    a,
-    o,
-    apl,
-    (k, c) => (k === 'mis' && G.nm === 'no4' ? a.dem || 1 : pl ? frCost(a, o, k, c) : c),
-    k => !a.ca && (a.acts.filter(x => sameAct(x[0], k)).length < nTwice(o, k === 'door' ? 'fgt' : k) || (pl && frTwice(a, k))),
-    k => (k === 'mis' ? nMisWhy(a) : ''),
-  );
-  h += nMisHtml(a, o);
-  h += `<p class="hint">No action twice per activation${o.dc && nTwice(o, 'sht') + nTwice(o, 'fgt') > 2 ? ' (exception as per datacard)' : ''}. Reposition, Charge, Shoot and Pick Up aren't possible within enemy control range.</p>`;
-  if (!o.dc && !o.beh && !N) h += frActHtml(a, o);
-  h += doneHtml(a) + d3Act(a) + ffPloys();
-  return (
-    h +
-    `<div class="row" style="margin-top:10px"><button class="pri" data-a="endact">${a.ca ? 'End counteraction' : 'End activation'}</button></div></div>`
-  );
+  return h + actBody(a, o, beh, nMisHtml(a, o)) + '</div>';
 }
 function nTwice(o, k) {
   if (!o.dc) {
@@ -13582,11 +13970,12 @@ function stratDice(d, shoot) {
         const w = role === 'a' ? 'aw' : shoot ? null : 'dw';
         const ap = w ? (X.ap || []).filter(a => a[0].includes(m) && a[1].includes(role)) : [];
         fr.push(
-          `<li>${srcB('F')}<b style="color:${col(s)}">${esc(x.n)}</b>${ib('p|' + s + '|' + x.n, x.n + ' reveal')} <span class="mut">${+x.c}CP · ${role === 'a' ? 'Attacker' : shoot ? 'Target' : 'Defender'}</span>: ${esc(X.dn)} <button class="mini" data-a="ploy" data-s="${s}" data-id="${esc(x.id)}" ${G.cp[s] < +x.c ? 'disabled' : ''}>Use</button>${ap.map(a => ` <button class="mini" data-a="d-srule" data-w="${w}" data-k="${a[2]}" data-v="${a[3] || 1}">Set ${esc(WRK[a[2]][1])}</button>`).join('')}</li>`,
+          `<li>${srcB('F')}<b style="color:${col(s)}">${esc(x.n)}</b>${ib('p|' + s + '|' + x.n, x.n + ' reveal')} <span class="mut">${+x.c}CP · ${role === 'a' ? 'Attacker' : shoot ? 'Target' : 'Defender'}</span>: ${esc(X.dn)} <button class="mini" data-a="ploy" data-s="${s}" data-id="${esc(x.id)}" title="${esc(ployWhy(s, x))}" ${ployWhy(s, x) ? 'disabled' : ''}>Use</button>${ap.map(a => ` <button class="mini" data-a="d-srule" data-w="${w}" data-k="${a[2]}" data-v="${a[3] || 1}">Set ${esc(WRK[a[2]][1])}</button>`).join('')}</li>`,
         );
       });
   });
-  const fbox = fr.length
+  /* in the guided attack the tracker asks for them at the right moment */
+  const fbox = fr.length && !atkNow()
     ? `<div class="pbox" style="--c:var(--mut)"><h3>Matching Firefight Ploys</h3><ul class="sm rl">${fr.join('')}</ul><p class="hint">"Use" deducts the CP and ticks off the ploy for this TP.</p></div>`
     : '';
   return (
@@ -13993,12 +14382,13 @@ function freeP(s, x) {
   const G = g();
   return abHL(s, x) || !!(G && x && x.t === 'S' && G.tp === 1 && G.step === 'gambit' && G.freeP && G.freeP[s]);
 }
-const caPloy = (s, x) => (PLOYT[S.cfg.p[s].team] || {})[x.n] === 'ca';
 function fireHtml() {
   const G = g();
   const m = fireMode();
   const t = curSide();
   let h = abPendHtml();
+  if (h && !G.act) return h + hpQuick();
+  h = '';
   if (m === 'done')
     return (
       `<p><b>All operatives are activated.</b> The Firefight phase is over.</p>` +
@@ -14007,7 +14397,7 @@ function fireHtml() {
     );
   if (m === 'pick') {
     const npo = t == 1 && pve();
-    h += `<p><b style="color:${col(t)}">${esc(pname(t))}</b> ${pname(t) === 'NPOs' ? 'are' : 'is'} up: activate a ready operative.</p>`;
+    h += skipHtml(t) + `<p><b style="color:${col(t)}">${esc(pname(t))}</b> ${pname(t) === 'NPOs' ? 'are' : 'is'} up: activate a ready operative.</p>`;
     if (npo)
       h += `<div class="box"><h3>Which NPO?</h3><ol class="flow"><li>One that can fight or shoot according to its behaviour and is the most threatening</li><li>One that is not in cover from a player operative</li><li>One that is closer to a player operative</li></ol><p class="hint">If in doubt: whatever is worst for the players, otherwise random.</p></div>`;
     h += `<div class="fcg">${ready(t)
@@ -14032,32 +14422,16 @@ function fireHtml() {
   // active
   const a = G.act,
     o = G.ops[a.s].find(x => x.id == a.id),
-    npo = !!o.beh,
-    ap = actAP(),
-    apl = a.ca ? caAP(a) : frApl(a, o);
-  h += `<div class="box" style="border-color:${col(a.s)}"><div class="row" style="justify-content:space-between"><h3 style="color:${col(a.s)}">${a.ca ? 'Counteraction' : 'Activation'}</h3>${cancelBtn(a)}</div>${ffCard(a.s, o, '')}${fxBox(a.s, o)}`;
-  if (!a.ca && frOn() && o.tok && o.tok.poison)
-    h += `<p class="hint"><span class="wtag">Poison</span> 1 damage on activation was deducted automatically.</p>`;
-  if (!a.ca && frOn() && o.tok && o.tok.blaze)
-    h += `<div class="row" style="margin:6px 0"><span class="wtag">Blaze</span>${a.blz ? `<span class="sm">D3 = ${a.blz} damage deducted</span>` : `<span class="sm">D3 damage on activation</span>`}</div>${a.blz ? '' : d3Html('Blaze damage', 'blaze')}`;
-  if (!npo) h += frBlazeHtml(a, o);
-  if (!a.ca) h += orderHtml(a, o);
-  if (npo && !a.ca) {
-    const B = behOf(o.beh);
-    h += `<p class="sm"><b>${B.n}:</b> ${esc(B.ord)}</p><p class="sm" style="margin:4px 0">Perform the first action that is possible:</p><ol class="flow">${B.acts.map(x => `<li>${esc(x)}</li>`).join('')}</ol><p class="hint">${esc(B.tgt)} If it can't do anything, it is expended.</p>`;
-  }
-  h += `<p class="sm" style="margin:10px 0 0">${a.ca ? 'Free action (1AP)' : '2. Actions (APL ' + apl + ')'}</p><div class="apbar">${Array.from({ length: apl }, (_, i) => `<span class="${i < ap ? 'u' : ''}"></span>`).join('')}</div>`;
-  h += actsHtml(
+    B = o.beh && behOf(o.beh);
+  h += `<div class="box step" style="border-color:${col(a.s)}"><div class="row" style="justify-content:space-between"><h3 style="color:${col(a.s)}">${a.ca ? 'Counteraction' : 'Activation'}</h3>${cancelBtn(a)}</div>${ffCard(a.s, o, '')}${a.atk ? '' : fxBox(a.s, o)}`;
+  h += actBody(
     a,
     o,
-    apl,
-    (k, c) => (npo ? c : frCost(a, o, k, c)),
-    k => !npo && !a.ca && frTwice(a, k),
+    B
+      ? `<p class="sm"><b>${B.n}:</b> ${esc(B.ord)}</p><p class="sm" style="margin:4px 0">Perform the first action that is possible:</p><ol class="flow">${B.acts.map(x => `<li>${esc(x)}</li>`).join('')}</ol><p class="hint">${esc(B.tgt)} If it can't do anything, it is expended.</p>`
+      : '',
   );
-  h += `<p class="hint">No action twice per activation. Reposition, Charge, Shoot and Pick Up aren't possible within enemy control range (1"). Fall Back only if an enemy operative is there.</p>`;
-  if (!npo) h += frActHtml(a, o);
-  h += doneHtml(a) + d3Act(a) + ffPloys();
-  h += `<div class="row" style="margin-top:10px"><button class="pri" data-a="endact">${a.ca ? 'End counteraction' : 'End activation'}</button></div></div>`;
+  h += '</div>';
   return h + hpQuick();
 }
 function scoreEntry() {
@@ -14623,15 +14997,19 @@ document.addEventListener('click', e => {
     G = g(),
     C = S.cfg;
   if (a.startsWith('d-')) {
-    if (onDiceClick(a, t)) render();
+    if (onDiceClick(a, t)) flowRender();
     return;
   }
   if (a.startsWith('n:')) {
-    if (onNemClick(a.slice(2), t)) render();
+    if (onNemClick(a.slice(2), t)) flowRender();
     return;
   }
   if (a.startsWith('f:')) {
-    if (onFrClick(a.slice(2), t)) render();
+    if (onFrClick(a.slice(2), t)) flowRender();
+    return;
+  }
+  if (a.startsWith('at-')) {
+    if (onActClick(a.slice(3), t)) flowRender();
     return;
   }
   const op = () => G.ops[s].find(x => x.id == t.dataset.id);
@@ -14836,7 +15214,9 @@ document.addEventListener('click', e => {
       push();
       G.pch = G.pch || [{}, {}];
       const nm = t.dataset.n,
-        v = G.pch[s][nm] === t.dataset.v ? '' : t.dataset.v;
+        adj = G.act && G.act.adj,
+        v = G.pch[s][nm] === t.dataset.v && !adj ? '' : t.dataset.v;
+      if (adj) G.act.adj = 0;
       G.pch[s][nm] = v;
       if (nm === 'Adaptive Tactics') {
         G.ctTmp = G.ctTmp || {};
@@ -14889,6 +15269,7 @@ document.addEventListener('click', e => {
       push();
       const o = G.ops[G.act.s].find(x => x.id == G.act.id);
       o.order = t.dataset.v;
+      G.act.ok = 1;
       break;
     }
     case 'do': {
@@ -14897,12 +15278,12 @@ document.addEventListener('click', e => {
         c = +t.dataset.c;
       const o = G.ops[G.act.s].find(x => x.id == G.act.id),
         n = k === 'free' ? 'Free action' : actName(G.act, o, k, (actList().find(x => x[0] === k) || [0, k])[1]);
-      G.act.acts.push([k, c, n]);
+      actAdd(k, c, n);
       if (k === 'pick' || k === 'place') tokCarry(G.act.s, o, k === 'pick' ? 1 : 0);
       if (k === 'mis' && nNemG()) nMisDo();
       if ((k === 'sht' || k === 'fgt') && G.act.s !== 2) {
-        diceFromAct(k);
-        if (innerWidth < 980) setTimeout(() => $('side').scrollIntoView({ behavior: 'smooth' }), 60);
+        atkStart(k);
+        atkShow();
       }
       break;
     }
@@ -14912,24 +15293,16 @@ document.addEventListener('click', e => {
       unDo(t.dataset.k ? l.map(x => x[0]).lastIndexOf(t.dataset.k) : +t.dataset.i);
       break;
     }
-    case 'endact': {
-      const o = G.ops[G.act.s].find(x => x.id == G.act.id);
-      log(o.name + ': ' + (G.act.acts.map(x => x[2]).join(', ') || 'no action'));
-      endAct();
+    case 'endact':
+      actEnd();
       break;
-    }
     case 'w': {
       push();
       const o = op();
       o.w = Math.max(0, Math.min(o.mw, o.w + +t.dataset.d));
       const was = o.inc;
       o.inc = o.w === 0;
-      if (o.inc && !was) {
-        log(o.name + ' incapacitated');
-        if (G.act && G.act.s === s && G.act.id == o.id) {
-          actGone();
-        }
-      }
+      if (o.inc && !was) log(o.name + ' incapacitated');
       break;
     }
     case 'pickteam':
@@ -15045,8 +15418,14 @@ document.addEventListener('click', e => {
     default:
       return;
   }
-  render();
+  flowRender();
 });
+/* after every tap: what follows by itself, then draw */
+function flowRender() {
+  flowTick();
+  render();
+  diceSeen();
+}
 /* use a ploy: pay the CP and remember what was paid, so it can be taken back */
 function usePloy(s, id) {
   const G = g(),
@@ -15071,7 +15450,7 @@ function usePloy(s, id) {
         ? pname(s) + ' uses the scouting ploy: ' + pl.n + ' for 0CP'
         : pname(s) + ' uses ' + pl.n + ' (' + pl.c + 'CP)',
   );
-  if (pl.t !== 'S') return;
+  if (pl.t !== 'S') return ployFx(s, pl.n);
   if ((plx(s, pl.n) || {}).ch) gbG().w = { s, n: pl.n };
   else gbUsed(s);
 }
@@ -15606,7 +15985,7 @@ function activeRules(p) {
 function dieHtml(x, k, grp, i) {
   const lab = x.auto ? 'A' : x.v,
     q = D().tap !== 'set' && rrSel(grp),
-    can = !x.auto && (D().tap === 'set' ? !(D().res.f && grp !== 'd') : rrRules(grp).some(r => rrFits(grp, r, x)));
+    can = !x.auto && (D().tap === 'set' ? atkOpenGrp(grp) && !(D().res.f && grp !== 'd') : rrRules(grp).some(r => rrFits(grp, r, x)));
   return `<button class="die ${k}${can ? '' : ' norr'}${x.auto ? ' auto' : ''}${x.rr ? ' rr' : ''}${q && q.i.includes(i) ? ' sel' : ''}${x.fresh ? ' roll' : ''}" data-a="d-die" data-g="${grp}" data-i="${i}" aria-label="Dice ${lab}" title="${can ? (D().tap === 'set' ? 'Change value' : 'Re-roll: choose a rule') : x.rr ? 'Already re-rolled' : 'No re-roll available'}" ${can ? '' : 'disabled'}>${lab}</button>`;
 }
 function effList(L) {
@@ -15614,28 +15993,22 @@ function effList(L) {
     ? `<ul class="eff">${L.map(([a, b]) => `<li>${srcB(srcOf(a))}<span><b>${esc(a)}</b> ${esc(b)}</span></li>`).join('')}</ul>`
     : '<p class="hint">No modifiers.</p>';
 }
-function renderDice() {
-  const el = $('p-dice');
-  syncDice();
+/* cover, Vantage, obscured: what the tracker cannot see on the table */
+function condHtml() {
   const d = D(),
-    c = d.cond,
-    G = g();
-  const shoot = d.mode === 'shoot';
-  let h = `<div class="row" style="justify-content:space-between"><div class="seg"><button data-a="d-mode" data-v="shoot" class="${shoot ? 'on' : ''}">Shooting</button><button data-a="d-mode" data-v="fight" class="${!shoot ? 'on' : ''}">Melee</button></div><span class="hint">${G ? 'Operatives from the current game can be selected' : 'Roll freely, even without a game in progress'}</span></div>`;
-  h += `<div class="pbox" style="--c:${col(d.as)};margin-top:10px"><h3>Attacker</h3><div class="fg">${sideOpt('as', d.as)}${G ? opsOpt('a', d.aop) : ''}</div>${wpPick(0)}${weapFold('aw', 0)}${activeRules('aw')}${xRules(d.aw)}${!shoot ? optHtml(0) : frOptHtml(0)}
-  <div class="row" style="margin-top:6px">${injHtml(0)}${!shoot ? `<label class="ckl">Assisting <input type="number" min="0" max="3" data-df="cond.assA" value="${c.assA}" style="width:64px"></label><label class="ckl">Wounds <input type="number" min="1" max="40" data-df="aW" value="${d.aW}" ${dOp(0) ? 'disabled' : ''} style="width:70px"></label>` : ''}</div></div>`;
-  h += `<div class="pbox" style="--c:${col(d.ds)}"><h3>${shoot ? 'Target' : 'Defender'}</h3><div class="fg">${sideOpt('ds', d.ds)}${G ? opsOpt('d', d.dop) : ''}</div>
-  <div class="fg" style="margin-top:8px">${shoot ? `<label class="f">Save<select data-df="sv" data-num="1">${[2, 3, 4, 5, 6].map(v => `<option value="${v}" ${d.sv == v ? 'selected' : ''}>${v}+</option>`).join('')}</select></label>` : ''}<label class="f">Wounds<input type="number" min="1" max="40" data-df="dW" value="${d.dW}" ${dOp(1) ? 'disabled' : ''}></label>${shoot ? `<label class="f">Order<select data-df="cond.tord" ${dOp(1) ? 'disabled title="Order of the selected operative"' : ''}><option value="E" ${c.tord === 'E' ? 'selected' : ''}>Engage</option><option value="C" ${c.tord === 'C' ? 'selected' : ''}>Conceal</option></select></label>` : ''}</div>
-  ${optHtml(1)}${!shoot ? wpPick(1) + weapFold('dw', 1) + activeRules('dw') + xRules(d.dw) + `<div class="row" style="margin-top:6px">${injHtml(1)}<label class="ckl">Assisting <input type="number" min="0" max="3" data-df="cond.assD" value="${c.assD}" style="width:64px"></label></div>` : ''}</div>`;
-  if (shoot)
-    h += `<div class="pbox" style="--c:var(--mut)"><h3>Conditions</h3><div class="fg"><label class="f">Target's cover<select data-df="cond.cover"><option value="none" ${c.cover === 'none' ? 'selected' : ''}>None</option><option value="light" ${c.cover === 'light' ? 'selected' : ''}>Light terrain</option><option value="heavy" ${c.cover === 'heavy' ? 'selected' : ''}>Heavy terrain</option></select></label>
+    c = d.cond;
+  return `<div class="pbox" style="--c:var(--mut)"><h3>Conditions</h3><div class="fg"><label class="f">Target's cover<select data-df="cond.cover"><option value="none" ${c.cover === 'none' ? 'selected' : ''}>None</option><option value="light" ${c.cover === 'light' ? 'selected' : ''}>Light terrain</option><option value="heavy" ${c.cover === 'heavy' ? 'selected' : ''}>Heavy terrain</option></select></label>
   <label class="f">Shooter on Vantage<select data-df="cond.van" data-num="1"><option value="0" ${!c.van ? 'selected' : ''}>No</option><option value="1" ${c.van == 1 ? 'selected' : ''}>≥2" higher than target</option><option value="2" ${c.van == 2 ? 'selected' : ''}>≥4" higher than target</option></select></label></div>
   <div class="row" style="margin-top:8px"><label class="ckl"><input type="checkbox" data-df="cond.obs" ${c.obs ? 'checked' : ''}> Target obscured (intervening Heavy terrain more than 1" from both)</label><label class="ckl"><input type="checkbox" data-df="cond.near2" ${c.near2 ? 'checked' : ''}> Shooter within 2" of the target (no cover)</label></div>
   ${c.obs && c.cover && c.cover !== 'none' ? '<p class="hint">Cover and obscuring from <b>the same</b> terrain feature don\'t combine: the defender chooses one of the two when the target is determined. If they come from different terrain features, both apply.</p>' : ''}
   ${c.van && c.tord === 'C' && c.cover === 'light' && !(d.aw.r.seek || d.aw.r.seekl) ? `<label class="f" style="margin-top:8px">Defender's Vantage bonus<select data-df="cond.vimp"><option value="extra" ${c.vimp === 'extra' ? 'selected' : ''}>1 additional cover save</option><option value="crit" ${c.vimp === 'crit' ? 'selected' : ''}>Cover save as critical</option></select></label>` : ''}</div>`;
-  h += stratDice(d, shoot);
-  h += nDiceHtml();
-  // preview
+}
+const assHtml = (k, n) =>
+  `<label class="ckl">Assisting ${n ? esc(n) + ' ' : ''}<input type="number" min="0" max="3" data-df="cond.ass${k}" value="${D().cond['ass' + k]}" style="width:64px"></label>`;
+/* the numbers of the next roll in one line */
+function pvHtml() {
+  const d = D(),
+    shoot = d.mode === 'shoot';
   const pa = effHit(0),
     acA = accOf(0);
   let pv = [
@@ -15657,22 +16030,52 @@ function renderDice() {
     const pd = effHit(1);
     pv.push(`Defender Hit ${pd.h}+`, `${d.dw.atk} dice`);
   }
-  h += `<div class="pv">${pv
+  return `<div class="pv">${pv
     .filter(Boolean)
     .map(x => `<span class="chip${x.startsWith('⚠') ? ' warn' : ''}">${esc(x)}</span>`)
     .join('')}</div>`;
+}
+function renderDice() {
+  const el = $('p-dice'),
+    qk = () =>
+      `<div class="row" style="margin-top:12px"><span class="sm mut">Quick roll:</span>${['D3', '2D3', 'D6', '2D6', 'D3+3'].map(x => rollBtn(x)).join('')}${D().q ? `<b class="sm">${esc(D().q)}</b>` : ''}</div>`;
+  if (atkNow()) {
+    el.innerHTML = `<div class="box"><p>An attack is being resolved in the activation, step by step.</p><p class="hint">To roll freely here instead, tap "Resolve by hand" there.</p></div>${qk()}`;
+    return;
+  }
+  syncDice();
+  const d = D(),
+    c = d.cond,
+    G = g();
+  const shoot = d.mode === 'shoot';
+  let h = `<div class="row" style="justify-content:space-between"><div class="seg"><button data-a="d-mode" data-v="shoot" class="${shoot ? 'on' : ''}">Shooting</button><button data-a="d-mode" data-v="fight" class="${!shoot ? 'on' : ''}">Melee</button></div><span class="hint">${G ? 'Operatives from the current game can be selected' : 'Roll freely, even without a game in progress'}</span></div>`;
+  h += `<div class="pbox" style="--c:${col(d.as)};margin-top:10px"><h3>Attacker</h3><div class="fg">${sideOpt('as', d.as)}${G ? opsOpt('a', d.aop) : ''}</div>${wpPick(0)}${weapFold('aw', 0)}${activeRules('aw')}${xRules(d.aw)}${!shoot ? optHtml(0) : frOptHtml(0)}
+  <div class="row" style="margin-top:6px">${injHtml(0)}${!shoot ? `${assHtml('A')}<label class="ckl">Wounds <input type="number" min="1" max="40" data-df="aW" value="${d.aW}" ${dOp(0) ? 'disabled' : ''} style="width:70px"></label>` : ''}</div></div>`;
+  h += `<div class="pbox" style="--c:${col(d.ds)}"><h3>${shoot ? 'Target' : 'Defender'}</h3><div class="fg">${sideOpt('ds', d.ds)}${G ? opsOpt('d', d.dop) : ''}</div>
+  <div class="fg" style="margin-top:8px">${shoot ? `<label class="f">Save<select data-df="sv" data-num="1">${[2, 3, 4, 5, 6].map(v => `<option value="${v}" ${d.sv == v ? 'selected' : ''}>${v}+</option>`).join('')}</select></label>` : ''}<label class="f">Wounds<input type="number" min="1" max="40" data-df="dW" value="${d.dW}" ${dOp(1) ? 'disabled' : ''}></label>${shoot ? `<label class="f">Order<select data-df="cond.tord" ${dOp(1) ? 'disabled title="Order of the selected operative"' : ''}><option value="E" ${c.tord === 'E' ? 'selected' : ''}>Engage</option><option value="C" ${c.tord === 'C' ? 'selected' : ''}>Conceal</option></select></label>` : ''}</div>
+  ${optHtml(1)}${!shoot ? wpPick(1) + weapFold('dw', 1) + activeRules('dw') + xRules(d.dw) + `<div class="row" style="margin-top:6px">${injHtml(1)}${assHtml('D')}</div>` : ''}</div>`;
+  if (shoot) h += condHtml();
+  h += stratDice(d, shoot);
+  h += nDiceHtml();
+  h += pvHtml();
   h += `<div class="row" style="margin:10px 0"><button class="pri big" data-a="d-roll">🎲 Roll</button>${d.res ? '<button class="big" data-a="d-clear">Reset</button>' : ''}</div>`;
   if (d.res) h += shoot ? shotRes() : fightRes();
-  h += abPendHtml();
-  h += `<div class="row" style="margin-top:12px"><span class="sm mut">Quick roll:</span>${['D3', '2D3', 'D6', '2D6', 'D3+3'].map(x => rollBtn(x)).join('')}${d.q ? `<b class="sm">${esc(d.q)}</b>` : ''}</div>`;
+  if (G && G.step !== 'fire') h += abPendHtml();
+  h += qk();
   el.innerHTML = h;
-  d.res && ['a', 'd', 'b'].forEach(k => (d.res[k] || []).forEach(x => delete x.fresh));
+  diceSeen();
+}
+/* dice roll in only once */
+function diceSeen() {
+  const R = D().res;
+  R && ['a', 'd', 'b'].forEach(k => (R[k] || []).forEach(x => delete x.fresh));
 }
 function tapBar() {
   const d = D();
   return `<div class="row sm" style="margin:6px 0"><span class="mut">Tap dice:</span><div class="seg"><button data-a="d-tap" data-v="rr" class="${d.tap === 'rr' ? 'on' : ''}">re-roll</button><button data-a="d-tap" data-v="set" class="${d.tap === 'set' ? 'on' : ''}">change value</button></div><span class="hint">Re-rolls need a rule: choose it below the dice. Each dice can be re-rolled once. "Change value" is for real dice.</span></div>`;
 }
-function shotRes() {
+/* the parts of a shot: attack dice, defence dice, result without buttons, damage */
+function shotParts() {
   const d = D(),
     R = d.res;
   const A = evalAtk(0, R.a);
@@ -15681,22 +16084,26 @@ function shotRes() {
   const X = resolveShot(A, ds, P);
   const auto = [...Array(P.cs)].map(() => ({ auto: 1, v: 0 })).concat([...Array(P.cc)].map(() => ({ auto: 1, v: 0, c: 1 })));
   const after = +d.dW - X.dmg;
-  let h =
-    tapBar() +
+  const a =
     `<div class="res"><h4>Attack <span class="mut sm">Hit ${A.h}+</span></h4><div class="dice">${R.a.map((x, i) => dieHtml(x, A.k[i], 'a', i)).join('')}</div>${rrBar('a')}
  <p class="tally"><b class="c">${A.C}</b> critical · <b>${A.N}</b> normal · <span class="mut">${A.F} fail</span>${A.dev ? ` · <b class="c">${A.dev}</b> Devastating damage immediately` : ''}</p>${effList(A.L)}</div>`;
-  h += `<div class="res"><h4>Defence <span class="mut sm">Save ${d.sv}+ · ${P.n} dice</span></h4><div class="dice">${auto.map(x => `<span class="die ${x.c ? 'c' : 'n'} auto" title="Cover-Save">D</span>`).join('')}${ds.map((x, i) => dieHtml(x, X.k[i], 'd', i)).join('')}${P.n ? '' : '<span class="hint">No defence dice.</span>'}</div>${rrBar('d')}
+  const dd = `<div class="res"><h4>Defence <span class="mut sm">Save ${d.sv}+ · ${P.n} dice</span></h4><div class="dice">${auto.map(x => `<span class="die ${x.c ? 'c' : 'n'} auto" title="Cover-Save">D</span>`).join('')}${ds.map((x, i) => dieHtml(x, X.k[i], 'd', i)).join('')}${P.n ? '' : '<span class="hint">No defence dice.</span>'}</div>${rrBar('d')}
  <p class="tally"><b class="c">${X.CS}</b> critical save · <b>${X.NS}</b> normal</p>${effList(P.L)}</div>`;
-  h += `<div class="res out"><h4>Result</h4>${X.L.length ? `<ul class="sm" style="margin:0 0 6px;padding-left:18px">${X.L.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+  const out = `<div class="res out"><h4>Result</h4>${X.L.length ? `<ul class="sm" style="margin:0 0 6px;padding-left:18px">${X.L.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
  ${X.E.L.length ? effList(X.E.L) : ''}<p class="tally">Through: <b class="c">${X.best.remC}</b> critical × ${X.E.cd} + <b>${X.best.remN}</b> normal × ${X.E.nd}${A.dev ? ` + ${A.dev} Devastating` : ''}</p>
  ${X.DR.length ? `<p class="sm">${X.dr[0]}: ${X.DR.map(([v, r]) => `${v} damage, D6 ${r}${r >= X.dr[2] ? ' → −1' : ''}`).join(' · ')}</p>` : ''}${X.cap ? `<p class="sm">Runes of Khorne: ${X.raw} capped at 8 damage.</p>` : ''}
  ${abShotNotes(A, X)}<div class="dmg"><b>${X.dmg}</b> damage <span>${after <= 0 ? '· target incapacitated' : `· target has ${after} W left`}</span></div>
  ${A.crit && rl(d.aw, 'stun') ? '<p class="hint"><b>Stun:</b> the target\'s APL −1 until the end of its next activation.</p>' : ''}
- ${rl(d.aw, 'blast') || rl(d.aw, 'tor') ? '<p class="hint">Blast/Torrent: roll again for each additional target.</p>' : ''}
- <p class="hint">The saves are allocated so that as little damage as possible gets through.</p>
- <div class="row">${G_op('d') ? `<button class="pri" data-a="d-apply">Apply damage to ${esc(G_op('d').name)}</button>` : ''}${rl(d.aw, 'hot') ? `<button data-a="d-hot">Roll Hot test</button>` : ''}</div>
- ${R.hot ? `<p class="sm">Hot-Test: <b>${R.hot}</b> ${R.hot < A.h ? `below Hit ${A.h}+ → shooter suffers <b>${R.hot * 2}</b> damage` : '– no damage'}</p>` : ''}</div>`;
-  return h;
+ <p class="hint">The saves are allocated so that as little damage as possible gets through.</p></div>`;
+  return { a, d: dd, out, dmg: X.dmg };
+}
+function shotRes() {
+  const d = D(),
+    R = d.res,
+    A = evalAtk(0, R.a),
+    P = shotParts();
+  return `${tapBar()}${P.a}${P.d}${P.out}${rl(d.aw, 'blast') || rl(d.aw, 'tor') ? '<p class="hint">Blast/Torrent: roll again for each additional target.</p>' : ''}<div class="row">${G_op('d') ? `<button class="pri" data-a="d-apply">Apply damage to ${esc(G_op('d').name)}</button>` : ''}${rl(d.aw, 'hot') ? `<button data-a="d-hot">Roll Hot test</button>` : ''}</div>
+ ${R.hot ? `<p class="sm">Hot-Test: <b>${R.hot}</b> ${R.hot < A.h ? `below Hit ${A.h}+ → shooter suffers <b>${R.hot * 2}</b> damage` : '– no damage'}</p>` : ''}`;
 }
 function G_op(w) {
   const d = D(),
@@ -15707,19 +16114,20 @@ function G_op(w) {
   return id ? G.ops[s].find(o => o.id == id && !o.inc) : null;
 }
 function fightRes() {
+  const P = fightParts();
+  return `${tapBar()}${P.a}${P.b}${P.f || '<div class="row"><button class="pri" data-a="d-fstart">Resolve fight →</button></div><p class="hint">Handle re-rolls first. The dice are then locked in.</p>'}`;
+}
+/* the parts of a fight: dice of both sides, state of the fight, the fight with its buttons */
+function fightParts() {
   const d = D(),
     R = d.res;
   const A = evalAtk(0, R.a),
     B = evalAtk(1, R.b);
-  let h = tapBar();
   const blk = (X, grp, dice, lab) =>
     `<div class="res"><h4>${lab} <span class="mut sm">Hit ${X.h}+</span></h4><div class="dice">${dice.map((x, i) => dieHtml(x, X.k[i], grp, i)).join('')}</div>${rrBar(grp)}<p class="tally"><b class="c">${X.C}</b> critical · <b>${X.N}</b> normal${X.dev ? ` · <b class="c">${X.dev}</b> Devastating immediately` : ''}</p>${effList(X.L)}</div>`;
-  h += blk(A, 'a', R.a, 'Attacker') + blk(B, 'b', R.b, 'Defender');
-  if (!R.f)
-    return (
-      h +
-      `<div class="row"><button class="pri" data-a="d-fstart">Resolve fight →</button></div><p class="hint">Handle re-rolls first. The dice are then locked in.</p>`
-    );
+  const a = blk(A, 'a', R.a, 'Attacker'),
+    b = blk(B, 'b', R.b, 'Defender');
+  if (!R.f) return { a, b, stat: '', f: '' };
   const F = R.f,
     W = [+d.aW, +d.dW],
     lw = s => Math.max(0, W[s] - F.dmg[s]),
@@ -15734,7 +16142,8 @@ function fightRes() {
       n = un(s).length - c;
     return c + n ? [c && c + ' critical', n && n + ' normal'].filter(Boolean).join(', ') : 'none';
   };
-  h += `<div class="res out"><h4>The fight, one success at a time</h4>${F.done ? '' : `<div class="fstat">${[0, 1].map(s => `<div style="--c:${cl(s)}"><b>${nm[s]}</b><span>${lw(s)} of ${W[s]} wounds</span><span class="sm mut">Successes left: ${left(s)}</span></div>`).join('')}</div>`}`;
+  const stat = `<div class="fstat">${[0, 1].map(s => `<div style="--c:${cl(s)}"><b>${nm[s]}</b><span>${lw(s)} of ${W[s]} wounds</span><span class="sm mut">Successes left: ${left(s)}</span></div>`).join('')}</div>`;
+  let h = `<div class="res out"><h4>The fight, one success at a time</h4>${F.done ? '' : stat}`;
   if (F.log.length)
     h += fightList(
       [0, 1].map(s => ({ n: nm[s], c: cl(s), w: W[s], m: W[s] })),
@@ -15763,7 +16172,7 @@ function fightRes() {
     } else h += '<p class="hint">Strike inflicts damage at once. Block cancels one success of the enemy; a normal success cannot block a critical one.</p>';
   }
   h += `${F.done && (G_op('a') || G_op('d')) ? `<button class="pri" data-a="d-fapply">Apply damage to the game</button>` : ''}${!F.done ? '<button data-a="d-fend" style="margin-top:6px">End the fight here</button>' : ''}</div>`;
-  return h;
+  return { a, b, stat, f: h };
 }
 /* names of both sides in a fight: the operatives, or attacker and defender when none are selected */
 function fNames() {
@@ -15813,7 +16222,9 @@ function diceRoll() {
 }
 function onDiceClick(a, t) {
   const d = D(),
-    R = d.res;
+    R = d.res,
+    /* a step of the guided attack has already called push() */
+    save1 = () => t.quiet || push();
   switch (a) {
     case 'd-mode':
       d.mode = t.dataset.v;
@@ -15865,7 +16276,7 @@ function onDiceClick(a, t) {
       if (!R) return;
       const x = R[t.dataset.g][+t.dataset.i];
       if (!x || x.auto) return;
-      if (R.f && t.dataset.g !== 'd') return;
+      if ((R.f && t.dataset.g !== 'd') || !atkOpenGrp(t.dataset.g)) return;
       if (d.tap !== 'set') {
         if (rrSel(t.dataset.g)) {
           rrTap(t.dataset.g, +t.dataset.i);
@@ -15922,7 +16333,7 @@ function onDiceClick(a, t) {
       const A = evalAtk(0, R.a),
         P = defPlan(A),
         X = resolveShot(A, R.d.slice(0, P.roll), P);
-      push();
+      save1();
       const att = G_op('a');
       o._pois = !!(o.tok && o.tok.poison);
       if (X.ih) o.ihU = 1;
@@ -15960,11 +16371,12 @@ function onDiceClick(a, t) {
       d.dW = o.w;
       d.res = null;
       if (o.inc) d.dop = '';
+      atkApplied(o.inc);
       break;
     }
     case 'd-fstart': {
       delete R.rs;
-      push();
+      save1();
       const A = evalAtk(0, R.a),
         B = evalAtk(1, R.b);
       const tok = X => [...Array(X.C)].map(() => ({ k: 'c' })).concat([...Array(X.N)].map(() => ({ k: 'n' })));
@@ -15981,7 +16393,12 @@ function onDiceClick(a, t) {
       break;
     case 'd-strike': {
       if (R.f && R.f.bs === R.f.turn) return false;
-      push();
+      save1();
+      /* guided: first ask for the ploys of the side that suffers the damage, then atkFlow strikes */
+      if (atkNow() && !t.quiet) {
+        atkNow().st = 'strike';
+        break;
+      }
       const F = R.f,
         s = F.turn,
         o = 1 - s,
@@ -16112,6 +16529,7 @@ function onDiceClick(a, t) {
       d.aW = ao ? ao.w : d.aW;
       d.dW = dop ? dop.w : d.dW;
       d.res = null;
+      atkApplied((D0 && D0.inc) || (A0 && A0.inc));
       break;
     }
     default:
@@ -16185,7 +16603,6 @@ function diceFromAct(k) {
   dOpt(1);
   d.opt[1] = {};
   loadTplWeapon(0);
-  S.tab = 'dice';
 }
 /* dice/reroll: Re-rolls only through a rule that allows them: finds the available rules and the pop-up to choose one */
 /* R.ru = rules used in this roll: 'a:bal' = Balanced used for the attacker's dice. how: one = one dice, val = any dice of one result, any = any dice.
@@ -16271,7 +16688,7 @@ function rrRules(grp) {
   }
   return L;
 }
-const rrOpen = (grp, x) => !!x && !x.auto && !x.rr && !(D().res.f && grp !== 'd');
+const rrOpen = (grp, x) => !!x && atkOpenGrp(grp) && !x.auto && !x.rr && !(D().res.f && grp !== 'd');
 /* can this rule re-roll this dice? */
 const rrFits = (grp, r, x) => rrOpen(grp, x) && (!r.v || x.v === r.v);
 /* dice that count in this roll: cover saves can reduce the number of defence dice */
@@ -16422,6 +16839,341 @@ function autoCrit5() {
   if (abOn() && t && t.def && t.def.dcrit5) return 'Repulsive Fortitude';
   return '';
 }
+/* dice/attack: The guided attack inside an activation: target, attack dice, defence dice, damage (or a fight, one success at a time), one stage after the other */
+/* G.act.atk = {k: 'sht' | 'fgt', st: stage, i: index of the action, hand: resolved by hand in the Dice tab, rx / rx1: ploys declined for the attack / for this moment,
+   hit: operatives already shot (Blast, Torrent), only: weapon that must be used, hh: Hit stat for Hot, sh: stage last scrolled into view}
+   Stages of a shot: aim, target, atk, def, res, more, hot. Of a fight: aim, target, roll, roll2, fight, strike. swap = new target (Unwavering Devotion).
+   The dice themselves are the state D() of the dice helper. */
+const atkNow = () => {
+  const G = g(),
+    t = G && G.act && G.act.atk;
+  return t && !t.hand ? t : null;
+};
+/* dice that may be changed or re-rolled in this stage; the free dice helper always allows all */
+const atkOpenGrp = grp => {
+  const t = atkNow();
+  return !t || { atk: 'a', def: 'd', roll: 'ab' }[t.st] === grp || (t.st === 'roll' && grp !== 'd');
+};
+/* starts neutral: nothing is left over from the attack before */
+function atkStart(k, only) {
+  const G = g(),
+    a = G.act;
+  diceFromAct(k);
+  const d = D();
+  Object.assign(d.cond, { cover: 'none', obs: false, van: 0, near2: false, vimp: 'extra', stl: 'extra', assA: 0, assD: 0, injD: false });
+  d.fx = {};
+  d.tap = 'rr';
+  a.atk = { k, st: 'aim', i: a.acts.length - 1, hit: [], only: only || '' };
+  if (only) {
+    const x = findWp('aw', only);
+    if (x) d.aw = wpObj(x);
+  }
+  const L = atkTargets();
+  if (L.length === 1) atkAim(L[0]);
+}
+const atkField = (df, value) => onDiceField({ dataset: { df }, type: 'x', value });
+/* selects an operative as the target, [side, operative] */
+function atkAim([s, o]) {
+  const d = D();
+  if (d.ds !== s) atkField('ds', s);
+  d.ds = s;
+  atkField('dop', o.id);
+}
+/* possible targets: enemy operatives in the killzone; Blast also hits friendly ones */
+function atkTargets() {
+  const G = g(),
+    a = G.act,
+    t = a.atk,
+    d = D(),
+    en = [1 - a.s],
+    sides = t && t.st === 'more' && rl(d.aw, 'blast') ? [1 - a.s, a.s] : en;
+  return sides.flatMap(s => (G.ops[s] || []).filter(o => !o.inc && !o.res && !o.esc && !(s === a.s && o.id == a.id) && !(t && t.hit.includes(o.id))).map(o => [s, o]));
+}
+/* numbers of the current dice for the conditions of the ploys */
+function atkNum(k) {
+  const d = D(),
+    R = d.res,
+    t = g().act.atk;
+  if (!R) return 0;
+  if (k === 'threes') return (d.mode === 'fight' ? R.b : R.d).filter(x => !x.auto && !x.rr && x.v === 3).length;
+  const A = evalAtk(0, R.a);
+  if (d.mode === 'fight') {
+    if (t.st !== 'strike') return 0;
+    const F = R.f,
+      x = F.tok[F.turn][F.pick],
+      E = effDmg(F.turn ? 'dw' : 'aw', 1 - F.turn);
+    if (k === 'normal') return x.k === 'n' && E.nd > 0 ? 1 : 0;
+    return (x.k === 'c' ? E.cd : E.nd) >= 3 && drRule(1 - F.turn) ? 1 : 0;
+  }
+  const P = defPlan(A),
+    X = resolveShot(A, R.d.slice(0, P.roll), P);
+  if (k === 'dn') return X.k.filter(x => x === 'n').length;
+  if (k === 'normal') return X.best.remN && X.E.nd ? 1 : 0;
+  return drRule(1) && ((X.best.remN && X.E.nd >= 3) || (X.best.remC && X.E.cd >= 3)) ? 1 : 0;
+}
+/* side that suffers the damage right now: player, and 0 = attacker or 1 = defender */
+const atkVictimSide = () => {
+  const F = (D().res || {}).f;
+  return F ? 1 - F.turn : 1;
+};
+const atkVictim = () => (atkVictimSide() ? D().ds : D().as);
+function atkDevotion() {
+  const d = D(),
+    o = dOp(1),
+    r = frOrator(d.ds);
+  if (!o) return 'No target selected';
+  if (!(o.tpl === 'mira' || (r && r.id == o.id))) return 'Only for the ORATOR or the Miraculist';
+  if (d.mode === 'shoot' && (rl(d.aw, 'blast') || rl(d.aw, 'tor'))) return 'Not against Blast or Torrent';
+  return atkSwap().length ? '' : 'No other Sanctifier left';
+}
+const atkSwap = () => {
+  const d = D(),
+    r = frOrator(d.ds);
+  return alive(d.ds).filter(o => !o.res && !/^(conf|mira)$/.test(o.tpl) && !(r && r.id == o.id) && o.id != d.dop);
+};
+/* reason why the attack can't begin yet */
+function atkWhy() {
+  const d = D();
+  if (!dOp(1)) return d.mode === 'fight' ? 'Select the enemy operative.' : 'Select the target.';
+  const x = findWp('aw', d.aw.n),
+    w = x && wpWhy(g().act, dOp(0), x);
+  if (w) return d.aw.n + ': ' + w + '.';
+  if (d.mode === 'shoot' && !g().act.atk.swap && !(g().act.atk.more && rl(d.aw, 'blast'))) {
+    const P = defPlan({ crit: false });
+    if (!P.valid) return 'Not a valid target: it has a Conceal order and is in cover.';
+  }
+  return '';
+}
+/* moves on by itself where nothing has to be decided */
+function atkFlow() {
+  const G = g(),
+    a = G && G.act,
+    t = atkNow();
+  if (!t) return;
+  for (let n = 0; n < 6; n++) {
+    if (rxList().length) break;
+    if (t.st === 'target') {
+      atkRoll();
+      continue;
+    }
+    if (t.st === 'roll2') {
+      onDiceClick('d-fstart', { dataset: {}, quiet: 1 });
+      t.st = 'fight';
+      t.rx1 = {};
+      continue;
+    }
+    if (t.st === 'strike') {
+      onDiceClick('d-strike', { dataset: {}, quiet: 1 });
+      t.st = 'fight';
+      t.rx1 = {};
+      continue;
+    }
+    if (t.st === 'more' && !atkTargets().length) {
+      atkHot();
+      continue;
+    }
+    break;
+  }
+  if (a.atk && t.st !== t.sh) {
+    t.sh = t.st;
+    if (D().res) delete D().res.rs;
+    atkShow();
+  }
+}
+/* the attack dice of a shot, or the dice of both sides in a fight */
+function atkRoll() {
+  const d = D(),
+    t = g().act.atk;
+  diceRoll();
+  if (d.mode === 'shoot') d.res.d = [];
+  t.st = d.mode === 'shoot' ? 'atk' : 'roll';
+}
+function atkDefRoll() {
+  const d = D(),
+    P = defPlan(evalAtk(0, d.res.a));
+  d.res.d = Array.from({ length: P.roll }, () => ({ v: d6(), fresh: 1 }));
+}
+/* damage was applied: next target, Hot, or the end of the action. Also called from the free dice helper */
+function atkApplied(dead) {
+  const a = g() && g().act,
+    t = a && a.atk;
+  if (!t) return;
+  if (t.hand) return atkEnd();
+  const d = D();
+  if (t.k === 'fgt') {
+    if (dead) a.cr = null;
+    return atkEnd();
+  }
+  if (rl(d.aw, 'blast') || rl(d.aw, 'tor')) t.st = 'more';
+  else atkHot();
+}
+function atkHot() {
+  const t = g().act.atk;
+  if (rl(D().aw, 'hot')) t.st = 'hot';
+  else atkEnd();
+}
+function atkEnd() {
+  const a = g().act,
+    d = D();
+  if (a) a.atk = null;
+  d.res = null;
+  d.fx = {};
+  d.dop = '';
+}
+/* on a phone the next stage may be out of view */
+function atkShow() {
+  setTimeout(() => {
+    const e = $('atk'),
+      r = e && e.getBoundingClientRect();
+    if (r && (r.top < 60 || r.top > innerHeight * 0.6)) e.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 60);
+}
+function onAtkClick(k, t, a) {
+  const d = D(),
+    A = a.atk,
+    dv = t.dataset;
+  switch (k) {
+    case 'hand':
+      push();
+      A.hand = 1;
+      S.tab = 'dice';
+      if (innerWidth <= 980) setTimeout(() => $('side').scrollIntoView({ behavior: 'smooth' }), 60);
+      return true;
+    case 'done':
+      push();
+      atkEnd();
+      return true;
+    case 'cancel':
+      push();
+      actDrop(A.i);
+      delete a.uaM;
+      atkEnd();
+      return true;
+    case 'tg': {
+      push();
+      const s = +dv.s,
+        o = g().ops[s].find(x => x.id == dv.id),
+        keep = JSON.stringify(d.cond);
+      if (!o) return false;
+      if (A.st === 'more') {
+        A.st = 'aim';
+        A.more = 1;
+        A.rx = A.rx1 = null;
+      }
+      atkAim([s, o]);
+      if (A.st === 'swap') {
+        const c = JSON.parse(keep);
+        Object.assign(d.cond, { cover: c.cover, obs: c.obs, van: c.van, near2: c.near2 });
+        A.swap = 1;
+        A.st = 'target';
+        log(o.name + ' takes the attack instead');
+      }
+      return true;
+    }
+    case 'next':
+      if (rxList().length || (A.st === 'aim' && atkWhy())) return false;
+      push();
+      if (d.res) delete d.res.rs;
+      A.rx1 = {};
+      if (A.st === 'aim') {
+        A.st = 'target';
+        A.hh = effHit(0).h;
+      } else if (A.st === 'atk') {
+        const E = evalAtk(0, d.res.a);
+        if (E.C + E.N) atkDefRoll();
+        A.st = E.C + E.N && d.res.d.length ? 'def' : 'res';
+      } else if (A.st === 'def') A.st = 'res';
+      else if (A.st === 'res') {
+        A.hit.push(d.dop);
+        onDiceClick('d-apply', { dataset: {}, quiet: 1 });
+      } else if (A.st === 'roll') A.st = 'roll2';
+      else if (A.st === 'more') atkHot();
+      return true;
+    case 'hot': {
+      push();
+      const r = +dv.v || d6(),
+        o = dOp(0);
+      if (r < A.hh) hurt(o, r * 2, 'Hot (D6 = ' + r + ')');
+      else log(o.name + ': Hot, D6 = ' + r + ', no damage');
+      a.uaM = 'Hot: D6 = ' + r + (r < A.hh ? ', ' + r * 2 + ' damage' : ', no damage');
+      atkEnd();
+      return true;
+    }
+  }
+  return false;
+}
+/* ---------- display ---------- */
+const ATKST = { aim: 0, target: 0, swap: 0, atk: 1, def: 2, res: 3, more: 3, hot: 3, roll: 1, roll2: 1, fight: 2, strike: 2 };
+function atkHtml(a, o) {
+  const t = a.atk,
+    d = D(),
+    fight = t.k === 'fgt';
+  if (t.hand)
+    return `<div class="box" id="atk"><h3>${fight ? 'Fight' : 'Shoot'}: resolved by hand</h3><p class="sm">Use the Dice tab, or real dice and the wounds on the cards.</p><div class="row"><button class="pri" data-a="at-done">Attack finished</button><button data-tab="dice">Go to the Dice tab</button></div></div>`;
+  syncDice();
+  const L = fight ? ['Target', 'Roll', 'Resolve'] : ['Target', 'Attack', 'Defence', 'Damage'],
+    x = dOp(1);
+  let h = `<div class="box atk" id="atk"><div class="row" style="justify-content:space-between"><h3>${fight ? 'Fight' : 'Shoot'}</h3>${t.st === 'aim' && !t.more ? '<button class="mini" data-a="at-cancel">Cancel action</button>' : ''}</div><ol class="stg">${L.map((n, i) => `<li class="${i < ATKST[t.st] ? 'was' : i === ATKST[t.st] ? 'on' : ''}">${n}</li>`).join('')}</ol>`;
+  if (t.st !== 'aim' && t.st !== 'more' && x) h += `<p class="sm"><b style="color:${col(d.as)}">${esc(o.name)}</b>, ${esc(d.aw.n || 'own weapon')}, against <b style="color:${col(d.ds)}">${esc(x.name)}</b>${fight && d.dw.n ? ', ' + esc(d.dw.n) : ''}</p>`;
+  h += atkFxHtml() + atkStage(t, d, fight) + fpFree(a);
+  return h + (/^(aim|atk|def|res|roll)$/.test(t.st) ? '<p class="hint atkh">Something special that is not covered here? <button class="mini" data-a="at-hand">Resolve by hand</button></p>' : '') + '</div>';
+}
+/* ploys used in this attack, with what they do */
+function atkFxHtml() {
+  const G = g(),
+    f = D().fx || {},
+    L = [];
+  const add = (n, s) => L.push(`<li><b style="color:${col(s)}">${esc(n)}</b> ${esc((plx(s, n) || {}).dn || '')}</li>`);
+  if (f.trans) add('Transhuman Physiology', D().ds);
+  if (f.curse) add('Curse of Rot', D().as);
+  if (f.sev) add('Unbridled Aggression', D().as);
+  if (f.sho) add('Shock Assault', D().as);
+  if (f.ros != null) add('Rosarius', f.ros ? D().ds : D().as);
+  if (G.act.sick) add('Sickening Resilience', G.act.sick.s);
+  return L.length ? `<ul class="sm rl">${L.join('')}</ul>` : '';
+}
+/* the button to the next stage; open questions about ploys come first */
+const atkBtn = (lab, why) => rxHtml() || `<div class="row" style="margin-top:10px"><button class="pri big" data-a="at-next" ${why ? 'disabled' : ''}>${lab}</button></div>${why ? `<p class="hint">${esc(why)}</p>` : ''}`;
+const atkTgHtml = l =>
+  `<div class="acts wide">${l.map(([s, o]) => `<button data-a="at-tg" data-s="${s}" data-id="${esc(o.id)}" class="${o.id == D().dop && s === D().ds ? 'sel' : ''}" aria-pressed="${o.id == D().dop}"><span>${ordSym(o.order)} ${esc(o.name)}</span><i>${o.w}/${o.mw} W</i></button>`).join('')}</div>`;
+function atkStage(t, d, fight) {
+  const x = dOp(1),
+    nm = x ? esc(x.name) : '';
+  if (t.st === 'aim') {
+    const L = atkTargets(),
+      why = atkWhy();
+    let h = `<h4 class="ask">${t.more ? 'Next target' : fight ? 'Which enemy operative within control range?' : 'Which target?'}</h4>${t.more ? `<p class="sm"><b>${nm}</b></p>` : L.length ? atkTgHtml(L) : '<p class="hint">No enemy operative is left. Resolve this action by hand or cancel it.</p>'}`;
+    if (!t.more) h += `<h4 class="ask">Weapon</h4>${wpPick(0)}${weapFold('aw', 0)}`;
+    h += activeRules('aw') + xRules(d.aw);
+    if (!x) return h + atkBtn(fight ? 'Roll the dice' : 'Roll attack dice', why);
+    h += fight ? optHtml(0) : frOptHtml(0);
+    if (fight) h += `<h4 class="ask">${nm} fights back with</h4>${wpPick(1)}${weapFold('dw', 1)}${activeRules('dw')}${xRules(d.dw)}${optHtml(1)}${assHtml('A', dOp(0).name)}${assHtml('D', x.name)}`;
+    else h += condHtml() + optHtml(1);
+    return h + stratDice(d, !fight) + nDiceHtml() + pvHtml() + atkBtn(fight ? 'Roll the dice of both sides' : 'Roll attack dice', why);
+  }
+  if (t.st === 'swap') return `<h4 class="ask">Unwavering Devotion: who takes the attack?</h4><p class="sm">Another Sanctifier visible to and within 3" of ${nm}.</p>${atkTgHtml(atkSwap().map(o => [d.ds, o]))}`;
+  if (t.st === 'more')
+    return `<h4 class="ask">${rl(d.aw, 'blast') ? 'Blast' : 'Torrent'}: another operative hit?</h4><p class="sm">${esc(WRK[rl(d.aw, 'blast') ? 'blast' : 'tor'][4])}</p>${atkTgHtml(atkTargets())}<div class="row" style="margin-top:10px"><button class="pri" data-a="at-next">No other target</button></div>`;
+  if (t.st === 'hot')
+    return `<h4 class="ask">Hot: roll a D6 for ${esc(dOp(0).name)}</h4><p class="sm">Below ${t.hh}: it suffers twice the result as damage.</p><div class="d3b"><button class="pri" data-a="at-hot">🎲 Roll D6</button><span class="sm mut">or real dice:</span>${[1, 2, 3, 4, 5, 6].map(v => `<button class="mini" data-a="at-hot" data-v="${v}">${v}</button>`).join('')}</div>`;
+  if (fight) {
+    if (t.st === 'target') return rxHtml();
+    const P = fightParts();
+    if (t.st === 'roll2') return P.a + P.b + rxHtml();
+    if (t.st === 'strike') return P.stat + rxHtml();
+    if (t.st === 'roll') return tapBar() + P.a + P.b + (rrRules('a').length && rrRules('b').length ? `<p class="hint">If both players want to re-roll, they alternate, starting with ${esc(pname(g().init || 0))}.</p>` : '') + atkBtn('Dice final: resolve the fight');
+    return P.f;
+  }
+  if (t.st === 'target') return rxHtml();
+  const P = shotParts();
+  if (t.st === 'atk') {
+    const E = evalAtk(0, d.res.a),
+      n = E.C + E.N ? defPlan(E).roll : 0;
+    return tapBar() + P.a + atkBtn(n ? `Attack dice final: ${nm} rolls ${n} defence dice` : 'Attack dice final: show the result');
+  }
+  if (t.st === 'def') return P.a + tapBar() + P.d + atkBtn('Defence dice final: show the result');
+  return P.a + P.d + P.out + atkBtn(P.dmg ? `Apply ${P.dmg} damage to ${nm}` : 'No damage: continue');
+}
 /* dice/team-helpers: Team data in setup and dice roller */
 /* ================= TEAM INTEGRATION ================= */
 const XR = {
@@ -16566,7 +17318,7 @@ function wpPick(w) {
   const td = tdOf(s);
   const list = t.wp
     .concat(ty === 'R' && td && td.xw && (S.cfg.p[s].equip['f:Blight Grenades'] || t.k === 'bomb') ? td.xw : [])
-    .filter(x => x[1] === ty);
+    .filter(x => x[1] === ty && (w || !(atkNow() || {}).only || x[0] === atkNow().only));
   const cur = d[w ? 'dw' : 'aw'].n,
     act = w ? null : frActOf(),
     no = list.map(x => [x[0], wpWhy(act, o, x)]).filter(x => x[1]);

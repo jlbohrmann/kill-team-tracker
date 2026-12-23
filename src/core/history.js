@@ -88,12 +88,13 @@ function unPloy(s, id) {
     G.dwU = null;
   }
   if (G.step === 'gambit' && x.t === 'S') gbBack(s);
+  if (x.t === 'F') ployFx(s, x.n, 1);
   log(pname(s) + ' takes back ' + x.n + (pd.c ? ' (' + pd.c + 'CP refunded)' : ''));
 }
 /* an activation without any action yet can be cancelled */
 function canUnact() {
   const a = g() && g().act;
-  return !!(a && !a.acts.length && !a.blz && !a.sgv);
+  return !!(a && !a.acts.length && !a.blz && !a.sgv && !a.lac);
 }
 function unAct() {
   const G = g(),
@@ -118,7 +119,7 @@ function unDo(i) {
     x = a.acts[i],
     o = g().ops[a.s].find(y => y.id == a.id);
   if (!x || !undoable(x)) return;
-  a.acts.splice(i, 1);
+  actDrop(i);
   if (x[0] === 'ua:opt') delete o.optics;
   if (x[0] === 'ua:gfu') {
     o.gore++;

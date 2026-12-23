@@ -249,17 +249,17 @@ function frActF(a, o) {
     const G = g(),
       bl = abOn() ? G.ops[1 - s].filter(x => !x.inc && x.tok && x.tok.bleed) : [];
     const kf = abOn() && o.tpl === 'her';
-    h += `<div class="box" style="margin-bottom:8px"><h3>Gore Tank: ${['empty', 'half', 'full'][o.gore]}</h3><p class="sm" style="margin:0 0 4px">Sanguavitae (decreases the tank by one level):</p><div class="acts">${SGV.map(
-      ([k, nm, tx]) => {
-        const w = sgvWhy(a, o, k);
-        return `<button data-a="f:sv" data-k="${k}" title="${esc(w || tx)}" ${w ? 'disabled' : ''}>${nm}</button>`;
-      },
-    ).join(
-      '',
-    )}<button data-a="f:gore" data-s="${s}" data-id="${o.id}" ${o.gore >= 2 ? 'disabled' : ''}>Gore Tank +1</button>${kf ? `<button data-a="f:kf" ${o.gore || a.kf ? 'disabled' : ''} title="Once per activation, if its Gore Tank is empty">Khorne’s Favour</button>` : ''}${bl.map(x => `<button data-a="f:bleed" data-id="${x.id}" ${o.gore >= 2 ? 'disabled' : ''} title="Enemy operative within 8&quot; with a Bleeding token">Bleeding: ${esc(x.name)}</button>`).join('')}</div>${a.sgvl ? `<p class="sm"><b>${esc(a.sgvl)}</b></p>` : ''}<details class="sm"><summary>Effects</summary><ul class="rl">${SGV.map(x => `<li><b>${x[1]}:</b> ${esc(x[2])}</li>`).join('')}</ul></details><p class="hint">Each rule once per activation or counteraction, max. two, not Mania and Fury together. The tank increases when the operative incapacitates an operative within its control range, or visible to and within 2" of it. In melee the tracker counts this automatically.</p></div>`;
+    h += `<div class="box" style="margin-bottom:8px"><h3>Gore Tank: ${['empty', 'half', 'full'][o.gore]}</h3><p class="sm" style="margin:0 0 4px">Sanguavitae (decreases the tank by one level):</p><div class="acts">${SGV.filter(x => !sgvWhy(a, o, x[0]))
+      .map(([k, nm, tx]) => `<button data-a="f:sv" data-k="${k}" title="${esc(tx)}">${nm}</button>`)
+      .join('')}${o.gore < 2 ? `<button data-a="f:gore" data-s="${s}" data-id="${o.id}">Gore Tank +1</button>` : ''}${kf && !o.gore && !a.kf ? '<button data-a="f:kf" title="Once per activation, if its Gore Tank is empty">Khorne’s Favour</button>' : ''}${o.gore < 2 ? bl.map(x => `<button data-a="f:bleed" data-id="${x.id}" title="Enemy operative within 8&quot; with a Bleeding token">Bleeding: ${esc(x.name)}</button>`).join('') : ''}</div><details class="sm"><summary>Effects</summary><ul class="rl">${SGV.map(x => `<li><b>${x[1]}:</b> ${esc(x[2])}</li>`).join('')}</ul></details><p class="hint">Each rule once per activation or counteraction, max. two, not Mania and Fury together. The tank increases when the operative incapacitates an operative within its control range, or visible to and within 2" of it. In melee the tracker counts this automatically.</p></div>`;
   }
   return h;
 }
+/* Sanguavitae rules that are impossible now, for the "Why not?" list */
+const frWhy = (a, o) =>
+  !frOn() || !isT(a.s, 'goremonger') || o.gore == null || !isTeamOp(o)
+    ? []
+    : SGV.map(([k, n]) => ({ k, n, c: 0, p: 'sv:', w: sgvWhy(a, o, k) })).filter(x => x.w);
 function frBlazeHtml(a, o) {
   if (!frOn() || a.ca) return '';
   if (a.blzM) return `<p class="sm">${esc(a.blzM)}</p>`;

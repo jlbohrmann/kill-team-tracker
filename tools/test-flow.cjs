@@ -39,6 +39,10 @@ const cfg = (mode, x) => ({
     p.has = async s => (await p.locator(s).count()) > 0;
     p.shot = async (name, sel) => { if (!SHOTS) return; const f = path.join(SHOTS, name + '.png'); if (sel) await p.locator(sel).first().screenshot({ path: f }); else await p.screenshot({ path: f }); };
     p.act = k => `#step [data-a=do][data-k=${k}]`;
+    p.why = k => p.has(`#step li[data-why][data-k="${k}"]`); // hidden, with the reason in the "Why not?" list
+    p.ord = v => p.k(`#step [data-a=order][data-v=${v}]`);
+    p.cr = async v => { if (await p.has('#step [data-a=at-cr]:not([data-v])')) await p.k('#step [data-a=at-cr]:not([data-v])'); await p.k(`#step .crq [data-v="${v}"]`); };
+    p.off = k => p.k(`#step [data-a=undoact][data-act=${k}]`);
     return p;
   };
   const toFire = async p => {
@@ -104,24 +108,30 @@ const cfg = (mode, x) => ({
   await p.k('#step [data-a=act][data-id=a1]'); await p.k('#step [data-a=unact]');
   ok((await p.g()).act === null && (await p.g()).ops[0][0].st === 'R', 'activation can be cancelled');
   await p.k('#step [data-a=act][data-id=a1]');
-  ok(await p.dis(p.act('chg')) && await p.dis(p.act('sht')), 'Conceal: no Charge, no Shoot');
-  await p.k('#step [data-a=order][data-v=E]');
-  ok(!(await p.dis(p.act('chg'))), 'Engage: Charge possible');
+  ok((await p.has('#step [data-a=order]')) && !(await p.has('#step [data-a=do]')) && !(await p.has('#step [data-a=endact]')), 'the order comes first, without it nothing else is possible');
+  await p.ord('C'); ok((await p.has('#step .crq')) && !(await p.has('#step [data-a=do]')), 'then the question about control range');
+  await p.cr(0);
+  ok(await p.why('chg') && await p.why('sht') && !(await p.has(p.act('chg'))) && !(await p.has(p.act('sht'))), 'Conceal: no Charge, no Shoot');
+  ok(await p.why('fgt') && await p.why('fb') && await p.has(p.act('rep')), 'nobody within control range: no Fight, no Fall Back');
+  await p.cr(1);
+  ok(await p.why('rep') && await p.why('dash') && await p.why('pick') && await p.has(p.act('fgt')) && await p.has(p.act('fb')), 'enemy within control range: only Fight and Fall Back');
+  await p.k('#step [data-a=at-ord]'); await p.ord('E'); await p.cr(0);
+  ok(await p.has(p.act('chg')), 'Engage: Charge possible');
   const pairs = { rep: ['fb', 'chg'], dash: ['chg'], fb: ['rep', 'chg'], chg: ['rep', 'dash', 'fb'], pick: ['place'] };
   for (const [k, x] of Object.entries(pairs)) {
-    await p.k(p.act(k));
-    const off = await p.$$eval('#step [data-a=do]:disabled', l => l.map(e => [e.dataset.k, e.title]).filter(e => !/AP$/.test(e[1])).map(e => e[0]).sort().join());
+    await p.cr(k === 'fb' ? 1 : 0);
+    await p.k(p.act(k)); await p.cr(0);
+    const off = await p.$$eval('#step li[data-why^="not after"]', l => l.map(e => e.dataset.k).sort().join());
     ok(off === [...x].sort().join(), `${k} excludes ${x}, got ${off}`);
     if (k === 'fb') await p.shot('actions', '#step');
-    ok(await p.dis('#step [data-a=order][data-v=C]'), 'order fixed after an action');
-    await p.k(`#step .acts [data-a=undoact][data-k=${k}]`);
+    ok(!(await p.has('#step [data-a=at-ord]')), 'order fixed after an action');
+    await p.off(k);
   }
   ok((await p.g()).act.acts.length === 0, 'performed actions can be tapped off');
   /* reactions */
-  ok(await p.has('#step .react [data-id=b2]') && !(await p.has('#step .react [data-id=b1]')), 'reaction box: only ploys that fit');
-  ok(await p.has('#step [data-a=ploy][data-id=a3]') && !(await p.has('#step [data-a=ploy][data-id=a2]')), 'own ploys: only ploys that fit');
+  ok(!(await p.has('#step .react')) && !(await p.has('#step [data-a=ploy][data-id=a3]')) && !(await p.has('#step [data-a=ploy][data-id=b2]')), 'no ploys of an attack before there is one');
   /* dice */
-  await p.k(p.act('sht'));
+  await p.cr(0); await p.k(p.act('sht')); await p.k('[data-a=at-hand]');
   await p.locator('[data-df=dop]').selectOption('b1');
   await p.k('[data-a=d-roll]');
   ok(!(await p.has('#p-dice .die:not(.norr):not(.auto)[title="Change value"]')), 're-roll mode is on');
@@ -206,10 +216,10 @@ const cfg = (mode, x) => ({
   /* sniper: Silent and Heavy */
   p = await open(cfg('pvp')); await toFire(p).catch(e => bad.push('toFire ' + e.message));
   await p.ev(() => { const G = g(); if (G.step === 'gambit') { G.prim = ['c', 'c']; G.gb = { t: 0, p: 2, end: true }; render(); } }); await p.k('[data-a=next]');
-  await p.k('#step [data-a=act][data-id=a2]'); ok(!(await p.dis(p.act('sht'))), 'Silent weapon: Shoot with a Conceal order');
-  await p.k(p.act('rep')); ok(await p.dis(p.act('sht')), 'Heavy (Dash only): no Shoot after Reposition');
-  await p.k('#step .acts [data-a=undoact][data-k=rep]'); await p.k(p.act('dash')); ok(!(await p.dis(p.act('sht'))), 'but after Dash');
-  await p.k(p.act('sht')); await p.k('[data-a=d-roll]'); ok(await p.dis(p.act('rep')), 'and no Reposition after shooting it');
+  await p.k('#step [data-a=act][data-id=a2]'); await p.ord('C'); await p.cr(0); ok(await p.has(p.act('sht')), 'Silent weapon: Shoot with a Conceal order');
+  await p.k(p.act('rep')); ok(await p.why('sht'), 'Heavy (Dash only): no Shoot after Reposition');
+  await p.off('rep'); await p.cr(0); await p.k(p.act('dash')); ok(await p.has(p.act('sht')), 'but after Dash');
+  await p.k(p.act('sht')); await p.k('[data-a=at-hand]'); await p.k('[data-a=d-roll]'); await p.k('[data-a=at-done]'); ok(await p.why('rep'), 'and no Reposition after shooting it');
   /* long game: storage stays small */
   const big = await p.ev(() => { for (let i = 0; i < 1500; i++) { push(); const o = g().ops[i % 2][i % 2]; o.w = 1 + (i % 9); log(o.name + ' step ' + i); } save(); return JSON.stringify(JSON.parse(localStorage.getItem('kt-tracker-v1')).hist).length; });
   ok(big < 1500000, 'history of 1500 steps: ' + big + ' characters');
@@ -221,8 +231,10 @@ const cfg = (mode, x) => ({
   ok((await p.g()).gb.t === 0, 'NPOs pass by themselves'); await p.k('[data-a=gb-pass]'); ok((await p.g()).gb.end, 'pass ends the step against NPOs');
   await p.k('[data-a=next]'); await p.shot('m-pick');
   await p.k('#step [data-a=act]');
-  ok(await p.has('#step .react [data-id=a2]') && !(await p.has('#step .react [data-id=a3]')), 'NPO active: only reactions of the player');
-  await p.evaluate(() => document.querySelector('.react').scrollIntoView({ block: 'center' })); await p.waitForTimeout(150);
+  await p.ord('E'); await p.cr(0); ok(!(await p.has('#step .react')), 'NPO active: no reaction before it does something');
+  if (await p.has(p.act('sht'))) { await p.k(p.act('sht')); await p.k('#step [data-a=at-tg]'); await p.k('#step [data-a=at-next]'); } else { await p.cr(1); await p.k(p.act('fgt')); await p.k('#step [data-a=at-tg]'); await p.k('#step [data-a=at-next]'); }
+  ok(await p.has('#step #atk .die'), 'the attack of the NPO is resolved in the step');
+  await p.evaluate(() => document.querySelector('#atk').scrollIntoView({ block: 'center' })); await p.waitForTimeout(150);
   ok(!(await p.locator('#ban').evaluate(e => e.hidden)), 'status line visible after scrolling');
   await p.shot('m-react');
   ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no sideways scrolling on a phone');
@@ -255,13 +267,14 @@ const cfg = (mode, x) => ({
   G = await el(); ok(G.l === 'YOUR SIDE' && G.r === 'NPO SIDE', 'map names both sides');
   await p.ev(() => { const G = g(); enter('fire'); G.tp = 2; G.init = 0; G.ops[1][0].setTP = 2; enter('fire'); render(); });
   await p.shot('jo3-pick', '#step');
-  await p.k('#step [data-a=act][data-id=a1]');
+  await p.k('#step [data-a=act][data-id=a1]'); await p.ord('E'); await p.cr(0);
   ok(/Coordinate Extraction/.test(await p.locator(p.act('mis')).innerText()), 'mission action has its own name');
   await p.k(p.act('mis')); G = await p.g(); ok(G.mv.extr && G.mv.edge, 'mission action determines the escape edge'); await p.shot('jo3-mis', '#step');
   ok(Object.values(await el()).some(x => /ESCAPE EDGE/.test(x)), 'escape edge on the map'); await p.waitForTimeout(200); await p.shot('map-jo3-escape', '#p-kz');
-  await p.k('#step .acts [data-a=undoact][data-k=mis]'); ok(!(await p.g()).mv.extr, 'taking the action back clears the edge');
+  await p.off('mis'); ok(!(await p.g()).mv.extr, 'taking the action back clears the edge');
   await p.ev(() => { const G = g(); G.act = null; G.turn = 1; G.cur = { w: 'main', c: 1, ty: 'npo', ap: false, obj: null, bid: 1, bw: null }; startAct(1, G.ops[1][0].id, false); render(); });
-  let ks = await p.$$eval('#step .acts [data-a=do]', l => l.map(e => e.dataset.k).sort().join());
+  await p.ord('E'); await p.cr(0);
+  let ks = await p.$$eval('#step .acts [data-a=do],#step li[data-why]', l => l.map(e => e.dataset.k).sort().join());
   ok(ks === (await p.ev(() => behKeys(g().ops[1][0].beh).concat('free').sort().join())) && !/mis|pick|place|door/.test(ks), 'NPO: only the actions of its behaviour, got ' + ks);
   await p.shot('jo3-npo', '#step');
   const acc = f => p.ev('() => { const d = D(), o = g().ops[1]; Object.assign(d, { mode: "' + f[0] + '", as: ' + f[1] + ', ds: ' + (1 - f[1]) + ', res: null }); d.aop = g().ops[' + f[1] + '][0].id; d.dop = g().ops[' + (1 - f[1]) + '][0].id; d.aw.r = {}; d.dw.r = {}; d.cond.van = 0; return [accOf(0).A, accOf(1).A]; }');
@@ -286,16 +299,16 @@ const cfg = (mode, x) => ({
   await p.k('[data-a=start]'); G = await el(); ok(G.l === 'BEN · HOLDING' && G.r === 'ANNA · ADVANCING', 'roles decide the side: ' + JSON.stringify(G));
   await p.k('[data-tab=kz]'); await p.k('#kzmap'); await p.waitForTimeout(300); await p.shot('map-no4', '#p-kz');
   await p.ev(() => { const G = g(); G.ops[0][0].res = 1; G.tp = 2; G.init = 0; enter('fire'); render(); });
-  await p.k('#step [data-a=act][data-id=a1]'); ok((await p.g()).act.wait === 1 && !(await p.has(p.act('rep'))), 'reserve: choice first'); await p.shot('no4-choice', '#step');
-  await p.k('[data-a="n:resup"]'); G = await p.g(); ok(G.act.acts[0][0] === 'dash' && !G.ops[0][0].res && (await p.dis(p.act('chg'))), 'set-up counts as a Dash');
-  ok(!(await p.dis('#step [data-a=order][data-v=E]')), 'order still free'); await p.k('[data-a="n:dem"][data-v="2"]'); await p.k(p.act('mis')); G = await p.g();
+  await p.k('#step [data-a=act][data-id=a1]'); ok((await p.g()).act.wait === 1 && !(await p.has(p.act('rep'))) && !(await p.has('#step [data-a=order]')), 'reserve: choice first'); await p.shot('no4-choice', '#step');
+  await p.k('[data-a="n:resup"]'); G = await p.g(); ok(G.act.acts[0][0] === 'dash' && !G.ops[0][0].res && (await p.has('#step [data-a=order][data-v=E]')), 'set-up counts as a Dash, order still free');
+  await p.ord('E'); await p.cr(0); ok(await p.why('chg'), 'no Charge after it'); await p.k('[data-a="n:dem"][data-v="2"]'); await p.k(p.act('mis')); G = await p.g();
   ok(G.act.demR.length === 2 && G.mv.left === (G.act.demR.some(x => x > 2) ? 2 : 3), 'Demolish for 2AP rolls two dice'); await p.shot('no4-act', '#step');
   p = await open(cfg('nvs', { nv: 'no1', nem: [NM('M'), NM('S', { alg: 'CHAOS' })] })); await p.k('[data-a=start]'); await p.k('[data-a=setupwin]'); await p.k('[data-a="n:dz"][data-v="1"]'); ok((await el()).b === 'BEN', 'sides can be assigned');
-  await p.ev(() => { g().tp = 2; g().init = 0; enter('fire'); render(); }); await p.k('#step [data-a=act][data-id=a1]'); await p.k(p.act('mis')); await p.k('[data-a="n:sec"][data-i="1"]'); ok((await p.g()).mks[1].o === 0, 'Secure marks the objective marker');
-  await p.k('#step [data-a=endact]'); await p.ev(() => { enter('endtp'); render(); }); await p.k('[data-a="n:secvp"]'); ok((await p.g()).nvp[0][1] === 1, 'VP from secured markers'); await p.shot('no1-end', '#step');
+  await p.ev(() => { g().tp = 2; g().init = 0; enter('fire'); render(); }); await p.k('#step [data-a=act][data-id=a1]'); await p.ord('E'); await p.cr(0); await p.k(p.act('mis')); await p.k('[data-a="n:sec"][data-i="1"]'); ok((await p.g()).mks[1].o === 0, 'Secure marks the objective marker');
+  await p.k('#step [data-a=endact]'); await p.k('#step [data-a=endact]'); ok(!(await p.g()).act, 'unused AP: ending is confirmed once'); await p.ev(() => { enter('endtp'); render(); }); await p.k('[data-a="n:secvp"]'); ok((await p.g()).nvp[0][1] === 1, 'VP from secured markers'); await p.shot('no1-end', '#step');
   p = await open(cfg('nvs', { nv: 'amb2' })); await p.k('[data-a=start]'); await p.k('[data-a=setupwin]'); ok(await p.dis('[data-a=next]'), 'drop zone must be selected'); await p.k('[data-a="n:dz"]'); ok(!(await p.dis('[data-a=next]')), 'drop zone selected');
-  await p.ev(() => { g().tp = 2; g().init = 0; enter('fire'); render(); }); await p.k('#step [data-a=act][data-id=a1]'); await p.k(p.act('mis')); G = await p.g(); ok(G.nvp[0][1] === 1 && G.dk.intr.pile.length === 4, 'Siphon Power scores and draws an Intruder card');
-  await p.k('#step .acts [data-a=undoact][data-k=mis]'); G = await p.g(); ok(G.nvp[0][1] === 0 && G.dk.intr.pile.length === 5 && G.mv.siph[0] === 0, 'taken back completely');
+  await p.ev(() => { g().tp = 2; g().init = 0; enter('fire'); render(); }); await p.k('#step [data-a=act][data-id=a1]'); await p.ord('E'); await p.cr(0); await p.k(p.act('mis')); G = await p.g(); ok(G.nvp[0][1] === 1 && G.dk.intr.pile.length === 4, 'Siphon Power scores and draws an Intruder card');
+  await p.off('mis'); G = await p.g(); ok(G.nvp[0][1] === 0 && G.dk.intr.pile.length === 5 && G.mv.siph[0] === 0, 'taken back completely');
   ok(await p.ev(() => { const d = D(); d.as = 0; d.ds = 1; d.aop = 'a1'; d.mode = 'shoot'; diceRoll(); const a = rrRules('a').length; d.cond.sickA = true; return a > 0 && !rrRules('a').length; }), 'Sickening Emissions stops re-rolls');
   p = await open(cfg('njo', { nm: 'jo1', nnpo: [{ k: 'guardian', id: 1 }, { k: 'wych', id: 2 }], nalg: 'AELDARI' }), { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   await p.k('[data-a=ss-tab][data-v=p1]'); await p.shot('m-npo', '[data-ss=p1]'); ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && ![...document.querySelectorAll('.nadd b,.nr b')].some(e => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline')), 'NPO selection fits a phone');
@@ -313,7 +326,7 @@ const cfg = (mode, x) => ({
   ok((await p.g()).ops[0][0].ape.stun.a === 1, 'and sets it again'); await p.k('#info .ix');
   await p.k('#step [data-a=order][data-v=E]').catch(() => {});
   await p.k('#step [data-a=unact]'); ok((await p.g()).ops[0][0].ape.sgr.a === undefined, 'cancelled activation keeps the APL change');
-  await p.k('#step [data-a=act][data-id=a1]'); await p.ev(() => { const G = g(); G.act.acts.push(['repo', 1]); render(); }); await p.k('#step [data-a=order][data-v=E]').catch(() => {}); await p.k('#step [data-a=endact]');
+  await p.k('#step [data-a=act][data-id=a1]'); await p.ord('E'); await p.k('#step [data-a=endact]'); await p.k('#step [data-a=endact]');
   ok(!(await p.g()).ops[0][0].ape, 'APL −1 ends with the activation');
   ok(await p.ev(() => { const a = { s: 0, acts: [['fgt', 1]] }; return didAct(a, 'door') && didAct({ s: 0, acts: [['door', 1]] }, 'fgt') && !didAct(a, 'sht'); }), 'Door Fight counts as a Fight action');
   ok((await p.ev(() => ['Severe', 'Injured', 'Cover (Light)', 'Rosarius', 'Plague Bells', 'Null Skull', 'Siege Specialist (Chapter Tactic)', 'Ambush Advantage', 'Contagion'].map(srcOf).join(''))) === 'WCCFEARMS', 'names are matched to the kind of source: ' + (await p.ev(() => ['Severe', 'Injured', 'Cover (Light)', 'Rosarius', 'Plague Bells', 'Null Skull', 'Siege Specialist (Chapter Tactic)', 'Ambush Advantage', 'Contagion'].map(srcOf).join(''))));

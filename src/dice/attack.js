@@ -1,6 +1,6 @@
 /* dice/attack: The guided attack inside an activation: target, attack dice, defence dice, damage (or a fight, one success at a time), one stage after the other */
 /* G.act.atk = {k: 'sht' | 'fgt', st: stage, i: index of the action, hand: resolved by hand in the Dice tab, rx / rx1: ploys declined for the attack / for this moment,
-   hit: operatives already shot (Blast, Torrent), only: weapon that must be used, hh: Hit stat for Hot, go: a strike whose questions are answered}
+   hit: operatives already shot (Blast, Torrent), only: weapon that must be used, hh: Hit stat for Hot, sh: stage last scrolled into view}
    Stages of a shot: aim, target, atk, def, res, more, hot. Of a fight: aim, target, roll, roll2, fight, strike. swap = new target (Unwavering Devotion).
    The dice themselves are the state D() of the dice helper. */
 const atkNow = () => {
@@ -16,10 +16,8 @@ const atkOpenGrp = grp => {
 /* starts neutral: nothing is left over from the attack before */
 function atkStart(k, only) {
   const G = g(),
-    a = G.act,
-    tab = S.tab;
+    a = G.act;
   diceFromAct(k);
-  S.tab = tab;
   const d = D();
   Object.assign(d.cond, { cover: 'none', obs: false, van: 0, near2: false, vimp: 'extra', stl: 'extra', assA: 0, assD: 0, injD: false });
   d.fx = {};
@@ -99,7 +97,7 @@ function atkWhy() {
   const x = findWp('aw', d.aw.n),
     w = x && wpWhy(g().act, dOp(0), x);
   if (w) return d.aw.n + ': ' + w + '.';
-  if (d.mode === 'shoot' && !g().act.atk.swap) {
+  if (d.mode === 'shoot' && !g().act.atk.swap && !(g().act.atk.more && rl(d.aw, 'blast'))) {
     const P = defPlan({ crit: false });
     if (!P.valid) return 'Not a valid target: it has a Conceal order and is in cover.';
   }
@@ -111,9 +109,6 @@ function atkFlow() {
     a = G && G.act,
     t = atkNow();
   if (!t) return;
-  const d = D(),
-    st0 = t.st,
-    R = () => d.res;
   for (let n = 0; n < 6; n++) {
     if (rxList().length) break;
     if (t.st === 'target') {
@@ -123,13 +118,12 @@ function atkFlow() {
     if (t.st === 'roll2') {
       onDiceClick('d-fstart', { dataset: {}, quiet: 1 });
       t.st = 'fight';
+      t.rx1 = {};
       continue;
     }
     if (t.st === 'strike') {
-      t.go = 1;
+      onDiceClick('d-strike', { dataset: {}, quiet: 1 });
       t.st = 'fight';
-      onDiceClick('d-strike', { dataset: {} });
-      t.go = 0;
       t.rx1 = {};
       continue;
     }
@@ -139,9 +133,9 @@ function atkFlow() {
     }
     break;
   }
-  if (a.atk && t.st !== st0) {
-    if (R()) delete R().rs;
-    d.tap = 'rr';
+  if (a.atk && t.st !== t.sh) {
+    t.sh = t.st;
+    if (D().res) delete D().res.rs;
     atkShow();
   }
 }
@@ -236,12 +230,11 @@ function onAtkClick(k, t, a) {
       return true;
     }
     case 'next':
-      if (rxList().length) return false;
+      if (rxList().length || (A.st === 'aim' && atkWhy())) return false;
       push();
       if (d.res) delete d.res.rs;
       A.rx1 = {};
       if (A.st === 'aim') {
-        if (atkWhy()) return false;
         A.st = 'target';
         A.hh = effHit(0).h;
       } else if (A.st === 'atk') {
@@ -281,8 +274,7 @@ function atkHtml(a, o) {
     x = dOp(1);
   let h = `<div class="box atk" id="atk"><div class="row" style="justify-content:space-between"><h3>${fight ? 'Fight' : 'Shoot'}</h3>${t.st === 'aim' && !t.more ? '<button class="mini" data-a="at-cancel">Cancel action</button>' : ''}</div><ol class="stg">${L.map((n, i) => `<li class="${i < ATKST[t.st] ? 'was' : i === ATKST[t.st] ? 'on' : ''}">${n}</li>`).join('')}</ol>`;
   if (t.st !== 'aim' && t.st !== 'more' && x) h += `<p class="sm"><b style="color:${col(d.as)}">${esc(o.name)}</b>, ${esc(d.aw.n || 'own weapon')}, against <b style="color:${col(d.ds)}">${esc(x.name)}</b>${fight && d.dw.n ? ', ' + esc(d.dw.n) : ''}</p>`;
-  h += atkFxHtml();
-  h += rxHtml() || atkStage(t, d, fight);
+  h += atkFxHtml() + atkStage(t, d, fight) + fpFree(a);
   return h + (/^(aim|atk|def|res|roll)$/.test(t.st) ? '<p class="hint atkh">Something special that is not covered here? <button class="mini" data-a="at-hand">Resolve by hand</button></p>' : '') + '</div>';
 }
 /* ploys used in this attack, with what they do */
@@ -299,7 +291,8 @@ function atkFxHtml() {
   if (G.act.sick) add('Sickening Resilience', G.act.sick.s);
   return L.length ? `<ul class="sm rl">${L.join('')}</ul>` : '';
 }
-const atkBtn = (lab, why) => `<div class="row" style="margin-top:10px"><button class="pri big" data-a="at-next" ${why ? 'disabled' : ''}>${lab}</button></div>${why ? `<p class="hint">${esc(why)}</p>` : ''}`;
+/* the button to the next stage; open questions about ploys come first */
+const atkBtn = (lab, why) => rxHtml() || `<div class="row" style="margin-top:10px"><button class="pri big" data-a="at-next" ${why ? 'disabled' : ''}>${lab}</button></div>${why ? `<p class="hint">${esc(why)}</p>` : ''}`;
 const atkTgHtml = l =>
   `<div class="acts wide">${l.map(([s, o]) => `<button data-a="at-tg" data-s="${s}" data-id="${esc(o.id)}" class="${o.id == D().dop && s === D().ds ? 'sel' : ''}" aria-pressed="${o.id == D().dop}"><span>${ordSym(o.order)} ${esc(o.name)}</span><i>${o.w}/${o.mw} W</i></button>`).join('')}</div>`;
 function atkStage(t, d, fight) {
@@ -313,7 +306,7 @@ function atkStage(t, d, fight) {
     h += activeRules('aw') + xRules(d.aw);
     if (!x) return h + atkBtn(fight ? 'Roll the dice' : 'Roll attack dice', why);
     h += fight ? optHtml(0) : frOptHtml(0);
-    if (fight) h += `<h4 class="ask">${nm} fights back with</h4>${wpPick(1)}${weapFold('dw', 1)}${activeRules('dw')}${xRules(d.dw)}${optHtml(1)}${assHtml('A')}${assHtml('D')}`;
+    if (fight) h += `<h4 class="ask">${nm} fights back with</h4>${wpPick(1)}${weapFold('dw', 1)}${activeRules('dw')}${xRules(d.dw)}${optHtml(1)}${assHtml('A', dOp(0).name)}${assHtml('D', x.name)}`;
     else h += condHtml() + optHtml(1);
     return h + stratDice(d, !fight) + nDiceHtml() + pvHtml() + atkBtn(fight ? 'Roll the dice of both sides' : 'Roll attack dice', why);
   }
@@ -323,10 +316,14 @@ function atkStage(t, d, fight) {
   if (t.st === 'hot')
     return `<h4 class="ask">Hot: roll a D6 for ${esc(dOp(0).name)}</h4><p class="sm">Below ${t.hh}: it suffers twice the result as damage.</p><div class="d3b"><button class="pri" data-a="at-hot">🎲 Roll D6</button><span class="sm mut">or real dice:</span>${[1, 2, 3, 4, 5, 6].map(v => `<button class="mini" data-a="at-hot" data-v="${v}">${v}</button>`).join('')}</div>`;
   if (fight) {
+    if (t.st === 'target') return rxHtml();
     const P = fightParts();
+    if (t.st === 'roll2') return P.a + P.b + rxHtml();
+    if (t.st === 'strike') return P.stat + rxHtml();
     if (t.st === 'roll') return tapBar() + P.a + P.b + (rrRules('a').length && rrRules('b').length ? `<p class="hint">If both players want to re-roll, they alternate, starting with ${esc(pname(g().init || 0))}.</p>` : '') + atkBtn('Dice final: resolve the fight');
     return P.f;
   }
+  if (t.st === 'target') return rxHtml();
   const P = shotParts();
   if (t.st === 'atk') {
     const E = evalAtk(0, d.res.a),

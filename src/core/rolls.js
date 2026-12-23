@@ -125,8 +125,11 @@ function onD3(k, v) {
     if (!o.w) {
       o.inc = true;
       log(o.name + ' incapacitated');
-      actGone();
     }
+  } else if (p[0] === 'pend' && G.pend[+p[1]]) {
+    const q0 = G.pend.splice(+p[1], 1)[0],
+      x = G.ops[1 - q0.s].find(y => y.id == q0.d3.id);
+    if (x) hurt(x, r + (q0.lv || 0), q0.n);
   } else if (q) {
     const o = G.ops[a.s].find(x => x.id == a.id);
     if (q.k !== 'fla') a.d3s.splice(+p[1], 1);
@@ -141,6 +144,12 @@ function onD3(k, v) {
     } else if (q.k === 'rak') {
       a.sgvl = 'Rake: D3 = ' + r + ' damage to one enemy operative within control range';
       log(o.name + ': ' + a.sgvl);
+    } else if (q.k === 'lac') {
+      hurt(o, r, 'Lacerate Flesh');
+      if (!o.inc) {
+        log(o.name + ': ' + (a.acts.map(y => y[2]).join(', ') || 'no action'));
+        endAct();
+      }
     } else if (q.k === 'med') {
       const x = G.ops[q.s].find(y => y.id == q.id),
         w0 = x.w;
@@ -154,6 +163,7 @@ function onD3(k, v) {
 function actGone() {
   const G = g(),
     s = G.act.s;
+  if (G.act.atk) atkEnd();
   G.act = null;
   if (nem()) nAdvance();
   else G.turn = 1 - s;

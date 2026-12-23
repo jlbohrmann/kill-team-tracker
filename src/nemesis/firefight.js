@@ -3,6 +3,7 @@
 function nfireHtml() {
   const G = g();
   let h = nRotHtml();
+  if (!G.act && abPendHtml()) return h + abPendHtml() + nMisBox() + hpQuick();
   if (nAllGone())
     h += `<div class="box" style="border-color:var(--red)"><p><b>None of your operatives are left in the killzone.</b> The battle ends.</p><div class="row"><button class="pri" data-a="n:end">End battle</button></div></div>`;
   if (G.act) return h + nActBox() + nMisBox() + hpQuick();
@@ -59,11 +60,9 @@ function nActBox() {
     o = G.ops[a.s].find(x => x.id == a.id);
   if (!o) return '';
   const N = o.nem,
-    npo = !!o.beh && a.ctrl == null && !(N && N.player),
-    ap = actAP();
-  const apl = a.ca ? caAP(a) : a.apl != null ? a.apl : N && N.player ? Math.max(0, 5 - (o.apu || 0)) : frApl(a, o);
+    npo = !!o.beh && a.ctrl == null && !(N && N.player);
   const t = tplOf(a.s, o);
-  let h = `<div class="box" style="border-color:${col(a.s)}"><div class="row" style="justify-content:space-between"><h3 style="color:${col(a.s)}">${a.ca ? 'Counteraction' : 'Activation'}</h3>${cancelBtn(a)}</div>${ffCard(a.s, o, '')}${fxBox(a.s, o)}`;
+  let h = `<div class="box" style="border-color:${col(a.s)}"><div class="row" style="justify-content:space-between"><h3 style="color:${col(a.s)}">${a.ca ? 'Counteraction' : 'Activation'}</h3>${cancelBtn(a)}</div>${ffCard(a.s, o, '')}${a.atk ? '' : fxBox(a.s, o)}`;
   if (a.ctrl != null)
     h += `<p class="sm"><b style="color:${col(a.ctrl)}">${esc(pname(a.ctrl))}</b> controls him during this activation as their own operative.</p>`;
   if (N)
@@ -80,33 +79,16 @@ function nActBox() {
     h += `<p class="hint">The Archivist must move along the Archivist's path towards the vault; you decide everything else.</p>`;
   h += nResAct(a, o);
   if (a.wait) return h + '</div>';
-  if (!a.ca) h += orderHtml(a, o, N && N.tower);
+  let beh = '';
   if (npo && !a.ca) {
     const B = behOf(o.beh);
-    h +=
+    beh =
       `<p class="sm"><b>${esc(B.n)}${ib('nr|beh-' + o.beh, B.n + ' reveal')}:</b> ${esc(B.ord)}</p><p class="sm" style="margin:4px 0">Perform the first action that is possible:</p><ol class="flow">${B.acts.map(x => `<li>${esc(x)}</li>`).join('')}</ol><p class="hint">${esc(B.tgt)} If it can't do anything, it is expended.${G.nm === 'jo4' ? " Mission: contesting an objective marker the NPOs don't control has high priority." : G.nm === 'arc1' && o.fix === 'archivist' ? ' Mission: getting closer to the objective marker has high priority.' : ''}</p>` +
       nMTP();
   }
   if (t && ((t.ab && t.ab.length) || t.wp))
     h += `<details class="sm"><summary>Weapons and rules</summary>${wpTable(t)}${t.ab && t.ab.length ? `<ul class="rl">${t.ab.map(x => `<li><b>${esc(x[0])}:</b> ${esc(x[1])}</li>`).join('')}</ul>` : ''}</details>`;
-  h += `<p class="sm" style="margin:10px 0 0">${a.ca ? 'Free action (1AP)' : '2. Actions (' + (N && N.player ? '' + apl + 'AP left this TP' : 'APL ' + apl) + ')'}</p><div class="apbar">${Array.from({ length: Math.max(1, apl) }, (_, i) => `<span class="${i < ap ? 'u' : ''}"></span>`).join('')}</div>`;
-  const pl = !o.dc && !o.beh && !N;
-  h += actsHtml(
-    a,
-    o,
-    apl,
-    (k, c) => (k === 'mis' && G.nm === 'no4' ? a.dem || 1 : pl ? frCost(a, o, k, c) : c),
-    k => !a.ca && (a.acts.filter(x => sameAct(x[0], k)).length < nTwice(o, k === 'door' ? 'fgt' : k) || (pl && frTwice(a, k))),
-    k => (k === 'mis' ? nMisWhy(a) : ''),
-  );
-  h += nMisHtml(a, o);
-  h += `<p class="hint">No action twice per activation${o.dc && nTwice(o, 'sht') + nTwice(o, 'fgt') > 2 ? ' (exception as per datacard)' : ''}. Reposition, Charge, Shoot and Pick Up aren't possible within enemy control range.</p>`;
-  if (!o.dc && !o.beh && !N) h += frActHtml(a, o);
-  h += doneHtml(a) + d3Act(a) + ffPloys();
-  return (
-    h +
-    `<div class="row" style="margin-top:10px"><button class="pri" data-a="endact">${a.ca ? 'End counteraction' : 'End activation'}</button></div></div>`
-  );
+  return h + actBody(a, o, beh, nMisHtml(a, o)) + '</div>';
 }
 function nTwice(o, k) {
   if (!o.dc) {

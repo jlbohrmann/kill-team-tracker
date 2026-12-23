@@ -92,13 +92,13 @@ function actsHtml(a, o) {
         ? withInfo(`<button data-a="f:ua" data-k="${x.k}" title="${esc(UTX[x.k])}">${esc(x.n)}<i>1AP</i></button>`, 'ua|' + x.k, x.n)
         : withInfo(`<button data-a="do" data-k="${x.k}" data-c="${x.c}">${esc(x.n)}<i>${x.c}AP</i></button>`, actKey(x.k), x.n);
   return `<div class="acts">${L.filter(x => !x.w).map(b).join('')}${withInfo('<button data-a="do" data-k="free" data-c="0">Free action<i>0AP</i></button>', 'kw|free', 'Free action')}</div>${whyHtml(
-    L.filter(x => x.w),
+    L.filter(x => x.w).concat(frWhy(a, o)),
     L.some(x => !x.w),
   )}`;
 }
 const whyHtml = (l, any) =>
   l.length
-    ? `<details class="sm fold why" data-k="why" ${OPEN.has('why') ? 'open' : ''}><summary>${any ? 'Why not something else?' : 'No other action is possible. Why?'}</summary><ul class="rl">${l.map(x => `<li data-k="${x.u ? 'ua:' : ''}${x.k}" data-c="${x.c}" data-why="${esc(x.w)}"><b>${esc(x.n)}:</b> ${esc(x.w)}</li>`).join('')}</ul></details>`
+    ? `<details class="sm fold why" data-k="why" ${OPEN.has('why') ? 'open' : ''}><summary>${any ? 'Why not something else?' : 'No other action is possible. Why?'}</summary><ul class="rl">${l.map(x => `<li data-k="${x.p || (x.u ? 'ua:' : '')}${x.k}" data-c="${x.c}" data-why="${esc(x.w)}"><b>${esc(x.n)}:</b> ${esc(x.w)}</li>`).join('')}</ul></details>`
     : '';
 const doneHtml = a =>
   a.acts.length

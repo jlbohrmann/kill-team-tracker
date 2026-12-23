@@ -334,7 +334,9 @@ const RULES = [
         ready = x.ops.map(l => l.filter(o => o.ready && !o.dead).length);
       if (!ready[0] && !ready[1]) break;
       if (++n > 60) return s.no('the phase does not end');
-      if (last !== null) s.is(x.turn, 1 - last, `side to act after step ${n - 1}`);
+      /* the tracker skips a side that cannot counteract */
+      const alone = !ready[1 - x.turn] && !(await s.run('canCounter', 1 - x.turn));
+      if (last !== null && !alone) s.is(x.turn, 1 - last, `side to act after step ${n - 1}`);
       last = x.turn;
       if (ready[x.turn]) {
         await s.run('activate', x.ops[x.turn].find(o => o.ready).id);
@@ -378,7 +380,7 @@ const RULES = [
       await s.run('act', 'fgt');
       const c = await s.run('can', 'Obsessive Bloodlust');
       if (i === 1) await s.run('tap', 'Obsessive Bloodlust');
-      else s.ok(c, 'a second Aspirant can use it in the same Turning Point');
+      else s.ok(c !== '', 'a second Aspirant can use it in the same Turning Point');
     }
   }],
   ['flail', 'Flail is treated as a Fight action', async s => {

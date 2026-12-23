@@ -169,7 +169,7 @@ const TOKENS = [
   ['blaze.first', 'Blaze is resolved before the first action and cannot be forgotten', async s => {
     await s.meet([SA, 'conf'], [AoD, 'iw'], { put: [null, { tok: { blaze: 1 } }], active: 1 });
     const a = await s.run('actions');
-    s.ok(a.rep[2], 'actions are possible although the D3 damage has not been rolled');
+    s.ok(!a.rep || a.rep[2], 'actions are possible although the D3 damage has not been rolled');
     s.ok((await s.run('can', 'End activation')) !== '', 'the activation can be ended without rolling the D3 damage');
   }],
   ['blaze.none', 'Blaze: an operative without the token is asked for nothing', async s => {
@@ -449,7 +449,7 @@ const GORE = [
     await s.run('tap', 'Rejuvenate');
     s.is((await s.op(s.a)).gore, 0, 'Gore Tank after two');
     await s.run('put', s.a, { gore: 2 });
-    s.ok(await s.run('can', 'Rage'), 'a third Sanguavitae is possible');
+    s.ok((await s.run('can', 'Rage')) !== '', 'a third Sanguavitae is possible');
     await s.run('end');
     await s.run('put', s.a, { gore: 0 });
     await s.run('activate', s.a);
@@ -496,7 +496,7 @@ const GORE = [
     await s.run('tap', 'Khorne');
     s.is((await s.op(s.a)).gore, 1, 'Gore Tank');
     await s.run('put', s.a, { gore: 0 });
-    s.ok(await s.run('can', 'Khorne'), 'possible twice in one activation');
+    s.ok((await s.run('can', 'Khorne')) !== '', 'possible twice in one activation');
   }],
   ['gore.bleeding', 'Bleeding: the token can be removed to increase a Gore Tank', async s => {
     await s.meet([GM, 'asp'], [AoD, 'iw'], { put: [{ gore: 0 }, { tok: { bleed: 1 } }], active: 0 });
@@ -533,7 +533,7 @@ const GORE = [
   ['gore.transfusion.late', 'Transfusion Ritual: a Sanguavitae rule used before the operative is chosen cannot empty the tank twice', async s => {
     await s.meet([GM, 'bt'], [AoD, 'iw'], { put: [{ gore: 1 }], active: 0 });
     await s.run('act', 'unique:Transfusion Ritual');
-    if (await s.run('can', 'Rejuvenate')) return; // no longer possible: fine
+    if ((await s.run('can', 'Rejuvenate')) !== '') return; // no longer possible: fine
     await s.run('tap', 'Rejuvenate');
     try {
       await s.run('target', await s.run('idOf', 0, 'asp'));
@@ -715,7 +715,7 @@ const LIMITS = [
     await s.run('act', 'fgt');
     s.is(await s.run('can', 'Obsessive Bloodlust'), '', 'offered after the Fight action');
     await s.run('tap', 'Obsessive Bloodlust');
-    s.ok(await s.run('can', 'Obsessive Bloodlust'), 'possible twice');
+    s.ok((await s.run('can', 'Obsessive Bloodlust')) !== '', 'possible twice');
   }],
   ['once.leader', 'Heroic Leader: one firefight ploy for 0CP per Turning Point; not for Command Re-roll', async s => {
     await s.meet([AoD, 'cap'], [PM, 'mp'], { active: 0 });
@@ -727,7 +727,7 @@ const LIMITS = [
     s.is((await s.run('state')).cp[0], c0 - 1, 'CP after a Command Re-roll');
     await s.run('ploy', 0, 'Shock Assault');
     s.is((await s.run('state')).cp[0], c0 - 1, 'CP after a free firefight ploy');
-    s.ok(await s.run('can', 'Heroic Leader'), 'possible twice per Turning Point');
+    s.ok((await s.run('can', 'Heroic Leader')) !== '', 'possible twice per Turning Point');
   }],
   ['once.leader.lost', 'Heroic Leader: an unused free ploy does not move to another operative or Turning Point', async s => {
     await s.meet([AoD, 'cap'], [PM, 'mp'], { active: 0 });

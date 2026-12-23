@@ -185,13 +185,19 @@ function rxHtml() {
 }
 /* ---------- own ploys between two actions; ploys without a stored moment stay available for both players ---------- */
 function ffPloys(a) {
-  const own = a.ctrl != null ? a.ctrl : a.s,
-    free = s => x => x.id !== 'cr' && !momOf(s, x.n) && !spent(s, x);
+  const own = a.ctrl != null ? a.ctrl : a.s;
   let h = '';
   if (own < 2 && !gbNpo(own)) {
     const f = x => x.id !== 'cr' && momOf(own, x.n) && !spent(own, x) && !ployWhy(own, x);
     if (S.cfg.p[own].ploys.some(x => x.t === 'F' && f(x))) h += `<div class="box"><h3>Firefight Ploys possible now</h3>${ployBtns(own, 'F', f)}</div>`;
   }
+  return h + fpFree(a);
+}
+/* ploys the players entered themselves: their moment is not known */
+function fpFree(a) {
+  const own = a.ctrl != null ? a.ctrl : a.s,
+    free = s => x => x.id !== 'cr' && !momOf(s, x.n) && !spent(s, x);
+  let h = '';
   [own, 1 - own]
     .filter(s => (s === 0 || s === 1) && !gbNpo(s) && S.cfg.p[s] && S.cfg.p[s].ploys.some(x => x.t === 'F' && x.n && free(s)(x)))
     .forEach(s => (h += `<details class="sm fold" data-k="fp-${s}" ${OPEN.has('fp-' + s) ? 'open' : ''}><summary>Firefight Ploys of ${esc(pname(s))}</summary>${ployBtns(s, 'F', free(s))}</details>`));
@@ -250,7 +256,7 @@ function incScan() {
     if (s > 1 || gbNpo(s) || !isTeamOp(o)) return;
     S.cfg.p[s].ploys.forEach(x => {
       const M = momOf(s, x.n);
-      if (!M || M.at !== 'inc' || x.t !== 'F' || G.used[s][x.id] || G.cp[s] < (freeP(s, x) ? 0 : +x.c) || (M.op && !M.op(o, s)) || G.pend.some(p => p.n === x.n)) return;
+      if (!M || M.at !== 'inc' || x.t !== 'F' || G.used[s][x.id] || G.cp[s] < (freeP(s, x) ? 0 : +x.c) || (M.op && !M.op(o, s)) || (G.pend || []).some(p => p.n === x.n)) return;
       abPend('ploy', s, x.n, `${o.name} is incapacitated.`, { op: o.id, lv: o.gore || 0 });
     });
   });
@@ -314,6 +320,9 @@ function caSkip() {
   G.turn = 1 - t;
   G.skip = t;
 }
+/* why the same side is up again */
+const skipHtml = t =>
+  g().skip === 1 - t ? `<p class="hint">${esc(pname(1 - t))} has no operative that can counteract, so ${esc(pname(t))} continue${pname(t) === 'NPOs' ? '' : 's'}.</p>` : '';
 /* the end of an activation or counteraction, called by the button */
 function actEnd() {
   const G = g(),
@@ -347,6 +356,7 @@ function actEnd() {
       return d3Add(a, { k: 'lac', lab: 'Lacerate Flesh: the tank is empty, D3 damage' });
     }
   }
+  else push();
   log(o.name + ': ' + (a.acts.map(x => x[2]).join(', ') || 'no action'));
   endAct();
 }
