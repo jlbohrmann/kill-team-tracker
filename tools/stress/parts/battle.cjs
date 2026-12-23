@@ -18,6 +18,7 @@ const KIND = {
   twice: 'no operative is activated twice in a Turning Point',
   cancel: 'a cancelled activation leaves nothing behind',
   undo: 'undo gives back the state before',
+  back: 'taking back many taps leads to the state before them',
   undolog: 'undo also takes back the entry in the log',
   redo: 'redo gives back the state after',
   text: 'no broken text on the screen',
@@ -103,8 +104,9 @@ const part = i => ({
         fights += r.attacks;
         /* everything back at once */
         if (!over && t.rnd() < 0.4) {
-          const why = await app.run('back');
-          t.check(!why, 'battle.back', `${who}: taking back the last ${r.taps} taps does not lead to the state before them: ${why}`);
+          const [kind, why] = await app.run('back');
+          t.count();
+          if (kind) find(kind, `${who}: after taking back the last ${r.taps} taps: ${why}`);
           await app.run('play', 60);
         }
         /* the browser has stored the whole game; the tracker shows the same after it was closed and opened */

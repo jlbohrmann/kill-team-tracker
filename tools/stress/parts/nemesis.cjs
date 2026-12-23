@@ -30,7 +30,7 @@ const ON = {
 async function check(t, app, x) {
   const { card, id, foe, row, foeRow, mode, att } = x,
     shoot = mode === 'shoot',
-    c = shoot ? { cover: t.pick(['none', 'light', 'heavy']), near: 0, obscured: t.int(0, 3) ? 0 : 1, conceal: t.int(0, 3) ? 0 : 1, vantage: t.pick([0, 0, 1, 2]), improved: 'extra', stealthy: 'extra' } : { assist: [t.int(0, 1), t.int(0, 1)] },
+    c = shoot ? Object.assign({ cover: t.pick(['none', 'light', 'heavy']), near: 0, obscured: t.int(0, 3) ? 0 : 1, conceal: t.int(0, 3) ? 0 : 1, vantage: t.pick([0, 0, 1, 2]), improved: 'extra', stealthy: 'extra' }, x.c) : { assist: [t.int(0, 1), t.int(0, 1)] },
     said = `${card.n}${att ? '' : ' as the target'}, ${shoot ? 'shooting' : 'fighting'}${row ? ', ' + row[0] : ''}${foeRow ? ' against ' + foeRow[0] : ''} (${foe.op.n})`,
     list = Array.from({ length: t.quick ? 8 : 25 }, () => (shoot ? { a: t.roll(9), d: t.roll(6), resist: t.int(1, 6) } : { a: t.roll(9), b: t.roll(9), r: Array.from({ length: 12 }, t.rnd), resist: t.int(1, 6) }));
   t.seen(card.n + (row ? row[0] : ''));
@@ -99,11 +99,13 @@ const npo = {
               guns = f.op.wp.filter(y => y[1] === 'R');
             if (n) await app.run('put', ids[i], { w: t.int(1, card.w) });
             await check(t, app, { set, card, id: ids[i], foe: f, row: null, foeRow: t.pick(guns), mode: 'shoot', att: false });
-            /* a weapon that the ability is about */
-            if (card.ab.some(y => y[0] === 'Shield')) {
+            /* the situation that the ability is about */
+            const has = k => card.ab.some(y => y[0] === k);
+            if (has('Shield')) {
               const g = mine.map(o => [o, team.ops.find(y => y.k === o.tpl)]).flatMap(([o, op]) => op.wp.filter(w => /Piercing 1/.test(w[6])).map(w => [o, op, w]))[0];
               if (g) await check(t, app, { set, card, id: ids[i], foe: { id: g[0].id, team: AoD, op: g[1], tactics }, row: null, foeRow: g[2], mode: 'shoot', att: false });
             }
+            if (has('Small')) await check(t, app, { set, card, id: ids[i], foe: f, row: null, foeRow: t.pick(guns), mode: 'shoot', att: false, c: { conceal: 1, cover: 'light', vantage: 1 } });
             if (melee.length) await check(t, app, { set, card, id: ids[i], foe: f, row: t.pick(melee), foeRow: t.pick(f.op.wp.filter(y => y[1] === 'M')), mode: 'fight', att: false });
           }
         }

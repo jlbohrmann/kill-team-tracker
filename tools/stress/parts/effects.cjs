@@ -256,7 +256,8 @@ async function situation(t, app, e, foe, Kind) {
     await s2.aim();
     const h2 = await app.run('help', name, e.role === 'att' ? 0 : 1);
     if (h2.length) {
-      const m4 = await s2.measure(n);
+      let m4 = await s2.measure(n);
+      for (let i = 0; i < 24 && m4.w < n && m4.o === n; i++) m4 = await s2.measure(n); // the same answer with every enemy
       if (m4.w === n) return { level: 'tap', ex: `only before the ploy is used: ${h2.join(', ')}` };
       if (m4.o < n) return { level: 'wrong', ex: `with "${h2.join(', ')}" (only offered before the ploy is used): ${m4.ex}` };
     }

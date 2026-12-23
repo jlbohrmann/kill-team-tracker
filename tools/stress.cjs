@@ -3,10 +3,10 @@
    reference of the official rules and shows where the tracker differs. New teams, NPOs, missions and modes are picked up by themselves.
    How it works and how to add a team: tools/stress/README.md
 
-   node tools/stress.cjs                  everything (about 1-2 min); fails when something new is wrong
-     --quick                              fewer dice combinations and shorter random games
+   node tools/stress.cjs                  everything (about 5 min); fails when something new is wrong
+     --quick                              fewer dice combinations and shorter random games (about 3 min)
      --only shoot,fight                   only these parts (--list shows them)
-     --report DIR                         writes report.md, findings.json and pictures
+     --report DIR                         writes report.md (to read) and findings.json
      --long                               many more dice combinations and random games (for a night)
      --seed N                             other random numbers
      --save FILE / --compare FILE         stores all results / fails when any result differs from a stored run or from another page (.html);
@@ -59,12 +59,13 @@ async function main() {
   }));
   const fresh = Object.values(finds).filter(f => !known[f.id]),
     old = Object.values(finds).filter(f => known[f.id]),
-    fixed = Object.keys(known).filter(id => !finds[id] && known[id].part && parts.some(p => p.name === known[id].part) && !O.quick);
+    /* chance = random games find it only now and then */
+    fixed = O.quick ? [] : Object.keys(known).filter(id => !finds[id] && !known[id].chance && parts.some(p => p.name === known[id].part));
   if (!has('silent')) {
     res.forEach(r => console.log(`${r.crash ? 'BROKEN ' : ''}${r.name.padEnd(24)} ${String(r.checks).padStart(7)} checks, ${String(r.seen).padStart(4)} different things, ${Object.keys(r.finds).length} findings, ${r.sec.toFixed(0)} s${r.crash ? ': ' + r.crash : ''}`));
     old.forEach(f => console.log(`known (${known[f.id].sev}) ${f.id}: ${known[f.id].title}`));
   }
-  if (O.report) require('./stress/report.cjs').write(O.report, { res, finds, known, fixed, file: O.file });
+  if (O.report) require('./stress/report.cjs').write(O.report, { res, finds, known, fixed, file: O.file, options: O });
   fixed.forEach(id => console.log(`no longer happens: ${id} (${known[id].title}). Remove it from tools/stress/known.json.`));
   fresh.forEach(f => console.log(`NEW ${f.id} (${f.n}x)\n${f.ex.slice(0, has('verbose') ? 5 : 2).map(e => '    ' + e).join('\n')}`));
   let diff = '';

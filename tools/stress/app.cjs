@@ -882,7 +882,8 @@ function LIB(o) {
     if (!b || b.disabled) return [];
     b.click();
     const inf = document.getElementById('info'),
-      l = $$('#info [data-a=d-rr]').map(e => [e.querySelector('b').textContent, /any|further/.test(e.textContent) ? 'any' : /all dice showing/.test(e.textContent) ? 'value' : 'one', e.dataset.k]);
+      kind = t => (/dice showing \d/.test(t) ? 'value' : /any|further/.test(t) ? 'any' : 'one'),
+      l = $$('#info [data-a=d-rr]').map(e => [e.querySelector('b').textContent, kind(e.querySelector('.sm').textContent.split('.')[0]), e.dataset.k]);
     if (inf && !inf.hidden) inf.querySelector('.ix').click();
     return l;
   };
@@ -1190,15 +1191,16 @@ function LIB(o) {
     render();
     return ['step', 'score'].concat(S.tab === 'kz' ? [] : ['side']).map(i => document.getElementById(i).innerText.replace(/\s+/g, ' ')).join('\n');
   };
-  /* takes back everything since mark(); true = the state of then */
+  /* takes back everything since mark(); returns [] = the state of then, or [kind of difference, difference] */
   let marked = null;
   T.mark = () => {
-    marked = [same(), S.hist.length];
+    marked = [same(), same(1), S.hist.length];
   };
   T.back = () => {
-    while (S.hist.length > marked[1]) undo();
+    while (S.hist.length > marked[2]) undo();
     render();
-    return same() === marked[0] ? '' : differ(marked[0], same());
+    if (same() === marked[0]) return [];
+    return same(1) === marked[1] ? ['undolog', differ(marked[0], same())] : ['back', differ(marked[1], same(1))];
   };
   window.KTS = T;
   return Object.keys(T);
