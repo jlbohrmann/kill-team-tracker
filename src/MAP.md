@@ -12,31 +12,32 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | shared/fingers.js | 50 | keeps the list of fingers on a map correct, so that zoom and move never get stuck; used by the killzone tab and the example game. |
 | shared/fight.js | 27 | shows a fight one success at a time, used by the example games (FI in example/06-commands.js) and the dice helper (dice/roller.js). |
 | core/registries.js | 90 | Lists of game modes and mission packs, kill team list, Wahapedia links |
-| data/teams.js | 772 | Stored team data TD (operatives, weapons, ploys, equipment) and the weapon rule parser |
+| data/teams.js | 775 | Stored team data TD (operatives, weapons, ploys, equipment) and the weapon rule parser |
 | data/packs.js | 399 | Approved Ops packs (Crit/Tac/Kill Ops), Core Book missions, NPO cards, universal equipment, basic actions |
 | data/terrain-traits.js | 24 | KZ registry (filled by src/killzones/*) and terrain traits |
 | core/state.js | 86 | State S, save/load, undo history, helpers |
-| core/history.js | 145 | Undo (every step of the game) and redo (last 15 steps) |
-| core/engine.js | 329 | Game sequence: steps, activations, scoring helpers |
-| core/rolls.js | 237 | Roll-offs (roll in the app or tap the winner), D3 rolls and quick rolls |
+| core/history.js | 150 | Undo (every step of the game) and redo (last 15 steps) |
+| core/engine.js | 322 | Game sequence: steps, activations, scoring helpers |
+| core/rolls.js | 230 | Roll-offs (roll in the app or tap the winner), D3 rolls and quick rolls |
 | ui/score.js | 66 | Header and score cards |
-| ui/steps.js | 610 | What each step of the game shows (strategy, firefight, scoring steps) |
-| ui/gambit.js | 179 | Gambit step: whose turn it is, use a gambit or pass, until both pass in succession |
+| ui/steps.js | 611 | What each step of the game shows (strategy, firefight, scoring steps) |
+| ui/gambit.js | 198 | Gambit step: whose turn it is, use a gambit or pass, until both pass in succession |
 | ui/scouting.js | 89 | Scouting step of Approved Ops 2024: secret choice of each player, joint reveal, then each effect is resolved |
 | ui/datacards.js | 75 | Order symbols, operative cards (Activate, active operative) and one-line operatives that open when tapped |
-| ui/activation.js | 471 | The fixed steps of an activation (start effects, order, control range, action, end), the moment of each Firefight Ploy, and what happens after every tap |
+| ui/activation.js | 433 | The fixed steps of an activation (start effects, order, control range, action, end), the moment of each Firefight Ploy, and what happens after every tap |
 | ui/ops.js | 604 | The screens of the Crit Ops and Tac Ops (rules/ops): mission action, gambit, Ready step, scoring by question; confirmation of the setup |
-| rules/action-limits.js | 120 | Which actions, orders and weapons are possible right now, with the reason if not |
+| rules/action-limits.js | 150 | Which actions, orders and weapons are possible right now, with the reason if not |
 | rules/joint.js | 149 | Games against NPOs: guided turn of an NPO, end of the battle, mission actions and escape of the Joint Ops |
 | rules/rule-info.js | 501 | Texts of the info pop-ups (own summaries) |
-| rules/faction-rules.js | 381 | Chapter Tactics and other faction rules that change the game |
-| rules/operative-abilities.js | 651 | Abilities of single operatives |
+| rules/faction-rules.js | 382 | Chapter Tactics and other faction rules that change the game |
+| rules/operative-abilities.js | 666 | Abilities of single operatives |
 | rules/ops.js | 888 | Crit Ops and Tac Ops as data: mission actions, gambits, required choices, questions at the end of the Turning Point, VP |
+| rules/harm.js | 175 | What a rule does to operatives outside of an attack (Crushing Impact, Violent Demise, Flail, Poison Vents, Mines, the "Demise" ploys ...): one question for all of them |
 | rules/ploy-price.js | 78 | What a ploy costs, and the abilities that make it free or allow it at another moment |
 | rules/stronghold.js | 29 | Condensed and Garrisoned Stronghold (Volkus) in the dice helper: the players tick who stands in a stronghold |
 | rules/ploy-dice.js | 61 | Strategy Ploys that the dice helper applies by itself, and boxes for what depends on distances |
 | rules/equipment-dice.js | 120 | Faction equipment in the dice helper: what can be used once per Turning Point and is used up, buttons below the dice, boxes |
-| rules/used-up.js | 68 | What is used up: weapons with Limited x, grenades, equipment once per Turning Point. Counts each use and gives it back when its action is taken back |
+| rules/used-up.js | 75 | What is used up: weapons with Limited x, grenades, equipment once per Turning Point. Counts each use and gives it back when its action is taken back |
 | rules/equipment-actions.js | 231 | Actions that come with equipment (Stun and Smoke Grenade, Sanctification Orb, Ammo Resupply, Move with Barricade), D6 tests for several operatives, standing smoke |
 | rules/equipment-info.js | 305 | Long equipment explanations |
 | rules/tokens.js | 227 | One table of all operative tokens and team markers (Gore Tank, Poison, Totem ...) and their symbols beside the health bar. New team = new entry, see EXTENDING.md |
@@ -49,7 +50,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | nemesis/mission.js | 384 | Mission rules that act on the game: map sides, team size limit, reserve, mission actions, dice |
 | nemesis/dice.js | 138 | Rules of Nemesis operatives, NPOs and their missions that change the dice: boxes for what the tracker cannot see, and the hooks of the dice helper |
 | nemesis/flow.js | 566 | Nemesis game start, sequence, activation cards, reinforcements |
-| nemesis/firefight.js | 182 | Nemesis firefight steps and mission box |
+| nemesis/firefight.js | 187 | Nemesis firefight steps and mission box |
 | nemesis/steps.js | 442 | Nemesis step texts and results |
 | nemesis/ui.js | 154 | Nemesis operative card, ploys/rules tab, info pop-ups |
 | nemesis/setup.js | 189 | Nemesis setup screen |
@@ -58,11 +59,11 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | tutorial/pack-chapters.js | 293 | Tutorial chapters that depend on the mission pack, sequence chart |
 | ui/side-panels.js | 237 | Operatives, scoring, ploys and rules tabs; objective marker states |
 | ui/setup.js | 253 | Setup screen and master render |
-| core/events.js | 634 | Click and input handling |
-| dice/roller.js | 1129 | Dice roller: attack, defence, damage |
-| dice/reroll.js | 241 | Re-rolls only through a rule that allows them: finds the available rules and the pop-up to choose one |
-| dice/attack.js | 344 | The guided attack inside an activation: target, attack dice, defence dice, damage (or a fight, one success at a time), one stage after the other |
-| dice/team-helpers.js | 263 | Team data in setup and dice roller |
+| core/events.js | 638 | Click and input handling |
+| dice/roller.js | 1140 | Dice roller: attack, defence, damage |
+| dice/reroll.js | 248 | Re-rolls only through a rule that allows them: finds the available rules and the pop-up to choose one |
+| dice/attack.js | 343 | The guided attack inside an activation: target, attack dice, defence dice, damage (or a fight, one success at a time), one stage after the other |
+| dice/team-helpers.js | 264 | Team data in setup and dice roller |
 | map/layouts.js | 233 | Layout registry: official maps, custom layouts, saving |
 | map/killzone3d.js | 2030 | 3D and top-down map: drawing, input, measuring, layout editor |
 | ui/setup-split.js | 301 | Setup tabs General / Player 1 / Player 2, secret selection |

@@ -81,6 +81,11 @@ function nActBox() {
     h += `<details class="sm"><summary>Weapons and rules</summary>${wpTable(t)}${t.ab && t.ab.length ? `<ul class="rl">${t.ab.map(x => `<li><b>${esc(x[0])}:</b> ${esc(x[1])}</li>`).join('')}</ul>` : ''}</details>`;
   return h + actBody(a, o, beh, nMisHtml(a, o)) + '</div>';
 }
+/* NPOs with conditions for two Shoot actions, fields as in shot2 (rules/action-limits) */
+const NSHOT2 = {
+  legionary: { both: '^(bolt pistol|boltgun)$', t: 'a bolt pistol or boltgun' },
+  thunderkyn: { plus: 1 },
+};
 function nTwice(o, k) {
   if (o.card) return NPOW[o.card].two === k ? 2 : 1;
   if (!o.dc) {

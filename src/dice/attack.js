@@ -38,15 +38,14 @@ function atkAim([s, o]) {
   d.ds = s;
   atkField('dop', o.id);
 }
-/* possible targets: enemy operatives in the killzone; Blast also hits friendly ones */
+/* possible targets: enemy operatives in the killzone, also those of a third side; Blast also hits friendly ones */
 function atkTargets() {
   const G = g(),
     a = G.act,
     t = a.atk,
-    d = D(),
-    en = [1 - a.s],
-    sides = t && t.st === 'more' && rl(d.aw, 'blast') ? [1 - a.s, a.s] : en;
-  return sides.flatMap(s => (G.ops[s] || []).filter(o => !o.inc && !o.res && !o.esc && !(s === a.s && o.id == a.id) && !(t && t.hit.includes(o.id))).map(o => [s, o]));
+    en = foeSides(a.s, a.ctrl),
+    sides = t && t.st === 'more' && rl(D().aw, 'blast') ? en.concat([0, 1, 2].filter(s => !en.includes(s))) : en;
+  return sides.flatMap(s => (G.ops[s] || []).filter(o => inKz(o) && !(s === a.s && o.id == a.id) && !(t && t.hit.includes(o.id))).map(o => [s, o]));
 }
 /* numbers of the current dice for the conditions of the ploys */
 function atkNum(k) {
@@ -303,7 +302,7 @@ function atkFxHtml() {
 /* the button to the next stage; open questions about ploys come first */
 const atkBtn = (lab, why) => rxHtml() || `<div class="row" style="margin-top:10px"><button class="pri big" data-a="at-next" ${why ? 'disabled' : ''}>${lab}</button></div>${why ? `<p class="hint">${esc(why)}</p>` : ''}`;
 const atkTgHtml = l =>
-  `<div class="acts wide">${l.map(([s, o]) => `<button data-a="at-tg" data-s="${s}" data-id="${esc(o.id)}" class="${o.id == D().dop && s === D().ds ? 'sel' : ''}" aria-pressed="${o.id == D().dop}"><span>${ordSym(o.order)} ${esc(o.name)}</span><i>${o.w}/${o.mw} W</i></button>`).join('')}</div>`;
+  `<div class="acts wide">${l.map(([s, o]) => `<button data-a="at-tg" data-s="${s}" data-id="${esc(o.id)}" class="${o.id == D().dop && s === D().ds ? 'sel' : ''}" aria-pressed="${o.id == D().dop}"><span ${l.some(x => x[0] !== s) ? `style="color:${col(s)}"` : ''}>${ordSym(o.order)} ${esc(o.name)}</span><i>${o.w}/${o.mw} W</i></button>`).join('')}</div>`;
 function atkStage(t, d, fight) {
   const x = dOp(1),
     nm = x ? esc(x.name) : '';

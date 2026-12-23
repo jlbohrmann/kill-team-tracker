@@ -511,14 +511,25 @@ const STORIES = [
       s.is((await s.op(s.n)).move, want, `Move of an injured Nemesis (${alg}, ${tr})`);
     }
   }],
-  ['crushing', 'Crushing Impact: the tracker points out D3+3 damage after a Charge', async s => {
+  ['crushing', 'Crushing Impact: D3+3 damage to one enemy operative after a Charge', async s => {
     await versus(s, { tr: ['Crushing Impact'] });
+    const foe = (await s.run('state')).ops[1].find(o => o.tpl);
     await s.run('activate', s.n);
-    const before = /Crushing Impact/.test(await s.run('text', '#step'));
+    await s.run('act', 'rep');
+    s.ok(!(await s.run('asksTarget', 'Crushing Impact')), 'asked after a Reposition');
+    await s.run('end');
+    await s.run('expend', 0, s.n);
+    await s.run('activate', s.n);
     await s.run('act', 'chg');
-    s.ok(/Crushing Impact/.test(await s.run('text', '#step')) && !before, 'nothing is said about it after the Charge action');
+    if (!(await s.run('asksTarget', 'Crushing Impact'))) return s.no('nothing is said about it after the Charge action');
+    const own = (await s.run('state')).ops[0].map(o => o.id);
+    s.is((await s.run('controls', '.', '#step')).filter(x => x.act === 'f:pend' && own.includes(x.id)).map(x => x.text), [], 'friendly operatives that can be chosen');
+    await s.run('tapFor', 'f:pend', foe.id);
+    await s.run('d3', 2);
+    s.is((await s.op(foe.id)).w, foe.w - 5, 'wounds after a D3 of 2');
+    s.is([await s.run('asksTarget', 'Crushing Impact'), await s.run('takeBack', 'Charge')], [false, false], 'asked again, Charge can be taken back');
   }],
-  ['demise', 'Violent Demise: the tracker points out D6+1 damage within 3" when the Nemesis is incapacitated', async s => {
+  ['demise', 'Violent Demise: D6+1 damage to the other operatives within 3" when the Nemesis is incapacitated', async s => {
     await versus(s);
     await s.run('put', s.n, { w: 1 });
     const foe = (await s.run('state')).ops[1].find(o => o.tpl),
@@ -527,7 +538,16 @@ const STORIES = [
     await s.run('act', 'sht');
     const r = await s.run('hit', { mode: 'shoot', att: foe.id, def: s.n, weapon: gun, a: [6, 6, 6, 6, 6, 6], d: [1, 1, 1, 1, 1, 1], c: { cover: 'none' } });
     s.ok(r.def.dead, 'not incapacitated');
-    s.ok(/Violent Demise/.test((await s.run('text', '#step')) + (await s.run('state')).pend.join(' ')), 'nothing is said about it');
+    if (!/Violent Demise/.test((await s.run('text', '#step')) + (await s.run('state')).pend.join(' '))) return s.no('nothing is said about it');
+    const mate = (await s.run('state')).ops[0].find(o => o.id !== s.n);
+    for (const [o, v] of [[await s.op(foe.id), 6], [mate, 1]]) {
+      await s.run('tapFor', 'f:pend', o.id);
+      await s.run('d3', v);
+      s.is((await s.op(o.id)).w, Math.max(0, o.w - v - 1), `wounds of ${o.name} after a D6 of ${v}`);
+    }
+    s.ok(!(await s.run('controls', '.', '#step')).some(x => x.act === 'f:pend' && x.id === s.n), 'the Nemesis itself can be chosen');
+    await s.run('tap', 'Done');
+    s.ok((await s.run('state')).pend.every(p => !/Violent/.test(p)), 'asked again');
   }],
   ['grenades', 'A Nemesis cannot use grenades from universal equipment, nor actions of equipment or faction rules', async s => {
     const d = s.t.data;
@@ -728,6 +748,19 @@ const STORIES = [
     await s.run('act', 'sht');
     const l = await s.run('aim', { mode: 'shoot', att: id, def: (await s.run('state')).ops[0][0].id });
     s.is(l.filter(w => !w[1]).map(w => w[0]).filter(n => !/bolt ?(pistol|gun)/i.test(n)), [], 'weapons offered for the second Shoot action beside bolt weapons');
+    /* after another weapon there is no second Shoot action */
+    await against(s, { npo: ['legionary'] });
+    await s.run('stack', 1, [1]);
+    const other = (await s.run('draw', 1)).offers[0][0];
+    await s.run('byCard', other, 'Engage');
+    await s.run('act', 'sht');
+    await s.run('aim', { mode: 'shoot', att: other, def: (await s.run('state')).ops[0][0].id, weapon: 'Meltagun*' });
+    s.ok((await s.run('actions')).sht[2], 'a second Shoot action after one with the meltagun');
+    await against(s, { npo: ['intercessor'] });
+    await s.run('stack', 1, [1]);
+    await s.run('byCard', (await s.run('draw', 1)).offers[0][0], 'Engage');
+    await s.run('act', 'sht');
+    s.is(cost(await s.run('actions'), 'sht'), 1, 'AP of the second Shoot action of an Intercessor');
   }],
   ['smoke', 'Smoke Grenade in games against NPOs: their activations count for its end, counteracting does not', async s => {
     await against(s, { equip: [{ smoke: 1 }] });

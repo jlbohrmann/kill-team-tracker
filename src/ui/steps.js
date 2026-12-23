@@ -413,6 +413,7 @@ const PLOYX = {
       dn: 'Target wholly within 1" of the marker and the shooter is more than 3" away: tick “Target obscured”.',
     },
     Nurglings: {
+      pick: 'nurg',
       k: "An enemy operative's APL −1 until the end of its next activation.",
       du: "Until the end of the selected enemy operative's next activation.",
       e: [

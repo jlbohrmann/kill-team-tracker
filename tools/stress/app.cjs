@@ -438,9 +438,9 @@ function LIB(o) {
       const b = G().gb;
       const want = opt.ploys && b && !b.end && opt.ploys[b.t];
       if (b && b.w) {
-        const c = (opt.choice || {})[b.w.n],
+        const c = (opt.choice || {})[b.w.n], // a doctrine, or an enemy operative
           l = $$('#step [data-a=pch]').filter(vis);
-        return void press(l.find(e => e.dataset.v === c) || l[0]);
+        return void press(l.find(e => e.dataset.v === c || (c && (op(e.dataset.v) || [0, {}])[1].tpl === c)) || l[0]);
       }
       if (want && want.length) {
         const n = want[0];
@@ -538,12 +538,13 @@ function LIB(o) {
       optics: !!o.optics, goreFuel: !!o.gf, haloUsed: !!o.ihU, miracleUsed: !!o.mir, reserve: !!o.res,
     };
   };
+  const asked = p => (p.h ? p.n + ': ' : '') + p.txt; // an open question
   T.state = () => {
     const g0 = G();
     return {
       tp: g0.tp, step: g0.step, init: g0.init, first: g0.setupWin, turn: g0.turn, over: !!g0.over, cp: g0.cp.slice(), vp: [0, 1].map(s => (pve() && !nem() ? 0 : total(s))),
       ops: g0.ops.map(l => l.map(o => T.op(o.id))), act: g0.act ? { side: g0.act.s, id: g0.act.id, counter: !!g0.act.ca, done: g0.act.acts.map(x => x[0]), ap: g0.act.acts.reduce((n, x) => n + x[1], 0) } : null,
-      pend: (g0.pend || []).map(p => p.txt), log: g0.log.slice(0, 12),
+      pend: (g0.pend || []).map(asked), log: g0.log.slice(0, 12),
       mission: g0.nm, roles: (g0.mv || {}).roles, // Nemesis missions
       smoke: (g0.smk || []).map(x => ({ side: x.s, left: x.left })), // standing Smoke Grenades; left = activations until they go away
       marks: Object.entries(g0.mks || {}).filter(([, m]) => m).map(([i, m]) => [+i, m.st, m.o]), // objective markers: [number, state, player]
@@ -554,7 +555,7 @@ function LIB(o) {
   const set = (id, x) => {
     const [, o] = need(id);
     if (x.fresh) {
-      ['ape', 'tok', 'optics', 'gf', 'mania', 'incv', 'incvA', 'ihU', 'mir', '_pois', 'pvTP', 'ammoTP', 'lim'].forEach(k => delete o[k]);
+      ['ape', 'tok', 'optics', 'gf', 'mania', 'incv', 'incvA', 'ihU', 'mir', '_pois', 'pvTP', 'ammoTP', 'lim', 'shdU', 'nbx'].forEach(k => delete o[k]);
       o.w = o.mw;
       o.inc = false;
       if (o.gore != null) o.gore = 1;
@@ -675,11 +676,11 @@ function LIB(o) {
     if (b) b.click();
     return !!b;
   };
-  /* answers what an action needs: dice of Flail or Medikit, a D6 test, a target */
+  /* answers what an action needs: the question of a rule, dice of a Medikit, a D6 test, a target */
   const settle = keep => {
     if (!keep) handDone();
     for (let n = 0; n < 30; n++) {
-      const b = ['[data-a="f:pendx"]', '[data-a=at-fla]', '[data-a=d3][data-k^="act|"][data-v]', '[data-a="f:tst"][data-v]', '[data-a="f:tsx"]', '[data-a="f:tg"]'].map(q => document.querySelector('#step ' + q)).find(vis);
+      const b = ['[data-a="f:pendx"]', '[data-a=d3][data-k^="act|"][data-v]', '[data-a=d3][data-k^="harm|"][data-v]', '[data-a="f:tst"][data-v]', '[data-a="f:tsx"]', '[data-a="f:tg"]'].map(q => document.querySelector('#step ' + q)).find(vis);
       if (!b || !G().act) break;
       b.click();
     }
@@ -702,7 +703,7 @@ function LIB(o) {
   function endNow() {
     want = null;
     for (let n = 0; n < 60 && (G().act || (G().pend || []).length); n++) {
-      const b = ['[data-a="f:pendx"]', '[data-a=d3][data-v]', '[data-a="n:resup"]', '[data-a=order]', '[data-a=at-done]', '[data-a=at-cancel]', '[data-a=at-fla]', '[data-a="f:tst"][data-v]', '[data-a="f:tsx"]', '[data-a=at-uax]', '[data-a=pch]', '[data-a=endact]'].map(q => document.querySelector('#step ' + q)).find(vis);
+      const b = ['[data-a="f:pendx"]', '[data-a=d3][data-v]', '[data-a="n:resup"]', '[data-a=order]', '[data-a=at-done]', '[data-a=at-cancel]', '[data-a="f:tst"][data-v]', '[data-a="f:tsx"]', '[data-a=at-uax]', '[data-a=pch]', '[data-a=endact]'].map(q => document.querySelector('#step ' + q)).find(vis);
       if (!b) throw Error('the activation cannot be ended: ' + T.text('#step').slice(0, 300));
       b.click();
     }
@@ -891,6 +892,8 @@ function LIB(o) {
     }
     if (!b) return (!way && ployWhy(s, x)) || 'no button';
     b.click();
+    /* questions that were there before the one of this ploy */
+    for (let n = 0; n < 9 && (G().pend || []).slice(1).some(p => p.h && p.n === name && p.s === s); n++) press('#step [data-a="f:pendx"]');
     return '';
   };
   T.ployState = (s, name) => {
@@ -971,7 +974,7 @@ function LIB(o) {
     return $$('label,button,select', root)
       .filter(e => !/^(info|ploy)$/.test(e.dataset.a || '') && !e.closest('.log'))
       .filter(e => re.test(e.tagName === 'SELECT' ? (e.getAttribute('aria-label') || '') + [...e.options].map(o => o.text).join(' ') : e.textContent + ' ' + (e.title || '')))
-      .map(e => ({ tag: e.tagName, text: e.textContent.trim().replace(/\s+/g, ' ').slice(0, 120), field: (e.querySelector('[data-df]') || e).dataset.df || '', act: e.dataset.a || '', off: !!e.disabled }));
+      .map(e => ({ tag: e.tagName, text: e.textContent.trim().replace(/\s+/g, ' ').slice(0, 120), field: (e.querySelector('[data-df]') || e).dataset.df || '', act: e.dataset.a || '', id: e.dataset.id || '', off: !!e.disabled }));
   };
   /* the visible text of a part of the page; all = also what is folded away or on another page of the setup */
   T.text = (where, all) => {
@@ -1154,7 +1157,7 @@ function LIB(o) {
       bulk.push(...(x.mode === 'fight' ? T.fightsNow(x.bulk) : T.shotsNow(x.bulk)));
     }
     if (x.hit) hit = T.hit(Object.assign({}, x, x.hit));
-    return { before, cp: [cp, G().cp.slice()], bulk, hit, pend: (G().pend || []).map(p => p.txt) };
+    return { before, cp: [cp, G().cp.slice()], bulk, hit, pend: (G().pend || []).map(asked) };
   };
   /* everything that the tracker shows about the state of one operative: overview of its effects, tokens and marks on its card */
   T.shown = id => {

@@ -185,11 +185,11 @@ const OWN = [
     s.is((await s.op(id)).w, 5, 'wounds after a Medikit with 5 and 1 on the D6');
   }],
   ['sum', 'D3+3', async s => {
-    await s.meet([PM, 'icon'], [AoD, 'iw'], { equip: [['mines']], active: 1 });
-    await s.run('show', 'ploy');
+    await s.meet([PM, 'icon'], [AoD, 'iw'], { active: 1 });
+    await s.run('show', 'dice');
     for (const [v, r] of [[1, 4], [4, 5], [6, 6]]) {
       await s.run('dice', [v]);
-      s.ok((await s.run('quickRoll', 'D3+3')).includes('= ' + r), `damage of the Mines is not ${r} with a D6 of ${v}`);
+      s.ok((await s.run('quickRoll', 'D3+3')).includes('= ' + r), `quick roll: not ${r} with a D6 of ${v}`);
     }
   }],
 ];

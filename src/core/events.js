@@ -247,12 +247,14 @@ document.addEventListener('click', e => {
         adj = G.act && G.act.adj,
         v = G.pch[s][nm] === t.dataset.v && !adj ? '' : t.dataset.v;
       if (adj) G.act.adj = 0;
+      pickFx(s, nm, G.pch[s][nm], 1);
       G.pch[s][nm] = v;
+      pickFx(s, nm, v);
       if (nm === 'Adaptive Tactics') {
         G.ctTmp = G.ctTmp || {};
         G.ctTmp[s] = { tp: G.tp, v };
       }
-      if (v) log(pname(s) + ': ' + nm + ' → ' + v);
+      if (v) log(pname(s) + ': ' + nm + ' → ' + pchTx(s, nm));
       if (v && G.step === 'gambit' && G.gb && G.gb.w && G.gb.w.n === nm) gbUsed(s);
       break;
     }
@@ -314,9 +316,10 @@ document.addEventListener('click', e => {
         n = k === 'free' ? 'Free action' : actName(G.act, o, k, (actList().find(x => x[0] === k) || [0, k])[1]);
       actAdd(k, c, n);
       if (k === 'pick' || k === 'place') tokCarry(G.act.s, o, k === 'pick' ? 1 : 0);
+      if (k === 'chg' && nemHas(o, 'crushing')) harmAsk('crush', G.act.s, o, { txt: `When ${o.name} has finished its Charge move:` });
       if (k === 'mis' && nNemG()) nMisDo();
       else if (k === 'mis' && jmOn()) G.act.jq = 1;
-      if ((k === 'sht' || k === 'fgt') && G.act.s !== 2) {
+      if (k === 'sht' || k === 'fgt') {
         atkStart(k);
         atkShow();
       }
@@ -477,7 +480,8 @@ function usePloy(s, id, wid) {
   log(pname(s) + (fr === 'sc' ? ' uses the scouting ploy: ' : ' uses ') + (w && w.v ? pl.n + ', ' : '') + (w ? w.n : pl.n) + ' (' + cost + 'CP)');
   if (pl.t !== 'S') return ployFx(s, pl.n);
   if (G.step !== 'gambit') return;
-  if ((plx(s, pl.n) || {}).ch && !(w && w.v)) gbG().w = { s, n: pl.n };
+  const X = plx(s, pl.n) || {};
+  if ((X.ch || X.pick) && !(w && w.v)) gbG().w = { s, n: pl.n };
   else gbUsed(s);
 }
 function giveCard(s) {

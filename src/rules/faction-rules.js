@@ -29,8 +29,9 @@ function ctO(s, o, k) {
   if (o.tpl === 'es' && k === 'Stealthy') return true;
   return frOn() && /^(asg|isg)$/.test(o.tpl) && S.cfg.p[s].ctv === k;
 }
+/* the kill team has the Astartes rule: two Shoot or two Fight actions, counteracts regardless of its order */
 function astartes(s) {
-  return frOn() && (isT(s, 'angel-of-death') || isT(s, 'plague-marines'));
+  return frOn() && !!(tdOf(s) || {}).ast;
 }
 function dOp(side) {
   return G_op(side ? 'd' : 'a');
@@ -253,7 +254,7 @@ function frActF(a, o) {
   let h = '';
   const s = a.s,
     n = [];
-  if (astartes(s)) n.push('<b>Astartes:</b> can perform two Shoot or two Fight actions.');
+  if (astartes(s)) n.push(`<b>Astartes:</b> can perform two Shoot or two Fight actions. One of two Shoot actions needs ${esc(tdOf(s).ast.t)}.`);
   if (ctO(s, o, 'Mobile')) n.push('<b>Mobile:</b> Fall Back costs 1 less AP; can Charge while within control range of an enemy operative.');
   if (ctO(s, o, 'Resolute')) n.push('<b>Resolute:</b> changes to its APL stat are ignored.');
   if (isT(s, 'sanctifiers')) {
@@ -266,7 +267,7 @@ function frActF(a, o) {
   if (n.length) h += `<p class="hint">${n.join(' ')}</p>`;
   if (isT(s, 'goremonger') && o.gore != null) {
     const G = g(),
-      bl = abOn() ? G.ops[1 - s].filter(x => !x.inc && x.tok && x.tok.bleed) : [];
+      bl = abOn() ? foeSides(s).flatMap(f => G.ops[f].filter(x => inKz(x) && x.tok && x.tok.bleed)) : [];
     const kf = abOn() && o.tpl === 'her';
     h += `<div class="box" style="margin-bottom:8px"><h3>Gore Tank: ${['empty', 'half', 'full'][o.gore]}</h3><p class="sm" style="margin:0 0 4px">Sanguavitae (decreases the tank by one level):</p><div class="acts">${SGV.filter(x => !sgvWhy(a, o, x[0]))
       .map(([k, nm, tx]) => `<button data-a="f:sv" data-k="${k}" title="${esc(tx)}">${nm}</button>`)

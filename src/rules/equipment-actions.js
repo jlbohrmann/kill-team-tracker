@@ -102,8 +102,8 @@ function eaBack(a, o, k) {
 function tstOps(a) {
   const G = g(),
     T = a.tst,
-    sides = EQACT[T.k].test.who === 'foe' ? [1 - a.s] : [1 - a.s, a.s];
-  return sides.flatMap(s => G.ops[s].filter(o => !gone(o) && !o.res && !(s === a.s && o.id == a.id) && !T.l.some(x => x[0] === s && x[1] == o.id)).map(o => [s, o]));
+    sides = foeSides(a.s).concat(EQACT[T.k].test.who === 'foe' ? [] : a.s);
+  return sides.flatMap(s => G.ops[s].filter(o => inKz(o) && !(s === a.s && o.id == a.id) && !T.l.some(x => x[0] === s && x[1] == o.id)).map(o => [s, o]));
 }
 const tstNeed = T => (T.vt ? EQACT[T.k].test.valid : EQACT[T.k].test.on);
 const tstSay = (T, x) => `${x[2]}: D6 = ${x[3]}, ${x[4] ? EQACT[T.k].test.ok : 'no effect'}`;

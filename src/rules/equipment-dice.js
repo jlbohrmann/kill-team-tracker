@@ -76,7 +76,7 @@ function eqBack(grp) {
 }
 /* ---------- Auspex ---------- */
 /* G.used[player]['q:Auspex'] = 1 the box is ticked, 2 a shot was made with it: now the use is spent, and it lasts until the end of that activation (G.act.ausp) */
-const auspUse = s => (g() && g().used[s]['q:Auspex']) || 0;
+const auspUse = s => ((g() && g().used[s]) || {})['q:Auspex'] || 0;
 /* can the player who shoots use it for this target? */
 const auspOk = () => {
   const a = frActOf(),

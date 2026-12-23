@@ -65,7 +65,7 @@ const escN = () => g().ops[0].filter(o => o.esc).length;
 /* offered to the active operative once it has moved */
 const escHtml = (a, o) =>
   a.s === 0 && escEdge() && a.acts.some(x => /^(rep|dash|fb|chg|free|ua:)/.test(x[0]))
-    ? `<div class="row" style="margin-top:8px"><button data-a="o:esc">${esc(o.name)} has escaped over the ${esc(escEdge())}</button></div>`
+    ? `<div class="row" style="margin:8px 0"><button data-a="o:esc">${esc(o.name)} has escaped over the ${esc(escEdge())}</button></div>`
     : '';
 /* ---------- how the mission stands ---------- */
 function jmHtml() {

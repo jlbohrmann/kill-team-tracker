@@ -28,6 +28,7 @@
     "rules/rule-info",
     "rules/faction-rules",
     "rules/operative-abilities", "rules/ops",
+    "rules/harm",
     "rules/ploy-price",
     "rules/stronghold",
     "rules/ploy-dice",

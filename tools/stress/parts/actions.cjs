@@ -352,14 +352,14 @@ const RULES = [
         s.is(await s.run('ploy', 0, 'Wrath of Vengeance'), '', 'ploy');
       };
       await start();
-      await shot(s, w, 0);
+      await shot(s, w);
       s.is(s.stop, '', w);
       const a = await s.run('actions');
       s.is([!a.dash[2], !a.rep[2]], [dash, rep], `${w}: Dash and Reposition possible after the shot`);
       for (const [k, can] of [['dash', dash], ['rep', rep]]) {
         await start();
         await s.run('act', k);
-        await shot(s, w, 0);
+        await shot(s, w);
         s.is(!s.stop, can, `${w} can be used after ${NAME[k]}`);
       }
     }
@@ -406,23 +406,57 @@ const RULES = [
   }],
   ['astartes.bolt', 'Astartes: two Shoot actions only if one of them is with a bolt weapon (Plague Marines: bolt pistol, boltgun, PSYCHIC)', async s => {
     await s.meet([AoD, 'cap'], [PM, 'icon'], { active: 0 });
-    for (let i = 0; i < 2; i++) await shot(s, 'Plasma pistol (standard)', i);
+    for (let i = 0; i < 2; i++) await shot(s, 'Plasma pistol (standard)');
     s.ok(s.stop, 'the Captain shoots twice with the plasma pistol, no bolt weapon');
     await s.meet([PM, 'hg'], [AoD, 'iw'], { active: 0 });
-    for (let i = 0; i < 2; i++) await shot(s, 'Plague spewer', i);
+    for (let i = 0; i < 2; i++) await shot(s, 'Plague spewer');
     s.ok(s.stop, 'the Heavy Gunner shoots twice with the plague spewer');
+    /* one such weapon is enough, in any order; two profiles are one weapon */
+    for (const [team, op, first, then, can] of [
+      [AoD, 'ig', 'Aux. grenade launcher (frag)', 'Bolt rifle', 1],
+      [AoD, 'ig', 'Auto bolt rifle', 'Aux. grenade launcher (krak)', 1],
+      [AoD, 'ig', 'Aux. grenade launcher (frag)', 'Aux. grenade launcher (krak)', 0],
+      [PM, 'hg', 'Plague spewer', 'Bolt pistol', 1],
+      [PM, 'mp', 'Entropy', 'Plague wind', 1],
+    ]) {
+      await s.meet([team, op], team === PM ? [AoD, 'iw'] : [PM, 'icon'], { active: 0 });
+      await shot(s, first);
+      await shot(s, then);
+      s.is(!s.stop, !!can, `${then} after ${first}`);
+    }
   }],
   ['astartes.heavy', 'Astartes: the second Shoot action with the same heavy bolter or bolt sniper rifle costs 1 additional AP', async s => {
     for (const [op, w] of [['hig', 'Heavy bolter (focused)'], ['es', 'Bolt sniper rifle (executioner)']]) {
       await s.meet([AoD, op], [PM, 'icon'], { active: 0 });
-      await shot(s, w, 0);
+      await shot(s, w);
       const a = (await s.run('actions')).sht;
       s.ok(a[1] === 2 || /additional AP|\+1 ?AP/.test((await s.run('text', '#step')) + (await s.run('text', '#p-dice'))), `${w}: the second Shoot action costs ${a[1]}AP and nothing points to the additional AP`);
+      /* AP used after two shots, also with the other profile; then what is possible with the last AP */
+      const ap = async () => (await s.run('actions'), (await s.run('state')).act.ap),
+        other = op === 'hig' ? 'Heavy bolter (sweeping)' : 'Bolt sniper rifle (mortis)';
+      for (const [second, n] of [[w, 3], [other, 3], ['Bolt pistol', 2]]) {
+        await s.meet([AoD, op], [PM, 'icon'], { active: 0 });
+        await shot(s, w);
+        await shot(s, second);
+        s.is([s.stop, await ap()], ['', n], `AP used after ${w} and ${second}`);
+        await s.run('takeBack', 'Shoot');
+        s.is(await ap(), 1, `AP used after ${w} and ${second}, one of them taken back`);
+      }
+      await s.meet([AoD, op], [PM, 'icon'], { active: 0 });
+      await s.run('act', 'dash');
+      await shot(s, w);
+      await shot(s, w);
+      s.ok(s.stop, `Dash and twice ${w} with APL 3`);
+      await s.meet([AoD, op], [PM, 'icon'], { active: 0 });
+      await s.run('act', 'dash');
+      await shot(s, w);
+      await shot(s, 'Bolt pistol');
+      s.is([s.stop, await ap()], ['', 3], `Dash, ${w} and the bolt pistol with APL 3`);
     }
   }],
   ['astartes.psychic', 'Plague Marines: the same PSYCHIC ranged weapon only once per activation', async s => {
     await s.meet([PM, 'mp'], [AoD, 'iw'], { active: 0 });
-    for (let i = 0; i < 2; i++) await shot(s, 'Entropy', i);
+    for (let i = 0; i < 2; i++) await shot(s, 'Entropy');
     s.ok(s.stop, 'the Plaguecaster shoots twice with Entropy');
   }],
   ['bloodlust.team', 'Obsessive Bloodlust: once per Turning Point for the team, not for every Aspirant', async s => {
@@ -666,7 +700,7 @@ const RULES = [
   }],
 ];
 /* a Shoot action with this weapon; s.stop = the tracker does not allow it any more */
-async function shot(s, w, i) {
+async function shot(s, w) {
   s.stop = '';
   const a = (await s.run('actions')).sht;
   if (a[2]) return void (s.stop = a[2]);
@@ -675,7 +709,6 @@ async function shot(s, w, i) {
   const y = (await s.run('weapons', 0)).find(z => z[0] === w);
   if (!y || y[1]) return void (s.stop = 'weapon');
   await s.run('arm', 0, w);
-  if (i && (await s.run('says', 'bolt weapon|PSYCHIC weapon|only once'))) s.stop = 'told';
   await s.run('rollNow');
   await s.run('clear');
 }

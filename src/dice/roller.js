@@ -361,6 +361,11 @@ function resolveShot(A, ds, P) {
         less = best ? best.dm - dm : 1;
       if (less > 1e-9 || (less > -1e-9 && remC < best.remC)) best = { a, b, remC, remN, dm };
     }
+  /* Drag: thr = successes that got through [critical, normal], out = the ones the attacker discards */
+  const thr = [best.remC, best.remN],
+    out = dragOn() && d.res && d.res.dc ? d.res.dc.map((n, i) => Math.min(n, thr[i])) : [0, 0];
+  best.remC -= out[0];
+  best.remN -= out[1];
   const L = [];
   if (tr >= 0) L.push('Transhuman Physiology: one normal save counts as critical');
   if (rot) L.push(curseL(rot).join(': '));
@@ -369,6 +374,7 @@ function resolveShot(A, ds, P) {
   if (best.b) L.push(2 * best.b + ' normal saves block ' + best.b + ' crit');
   const nn = Math.min(NS - 2 * best.b, Math.max(0, A.N - (CS - best.a)));
   if (nn > 0) L.push(nn > 1 ? nn + ' normal saves block ' + nn + ' normal successes' : '1 normal save blocks 1 normal success');
+  if (out[0] + out[1]) L.push(`Drag: ${[[out[0], 'critical'], [out[1], 'normal']].filter(x => x[0]).map(([n, k]) => n + ' ' + k).join(' and ')} success${out[0] + out[1] > 1 ? 'es' : ''} discarded`);
   const gone = Math.min(ig, best.remN),
     ih = gone && igs[0] !== 'Rosarius' ? 1 : 0;
   igs.slice(0, gone).forEach(n => L.push(n + ': one Normal Dmg attack dice ignored'));
@@ -396,7 +402,7 @@ function resolveShot(A, ds, P) {
   if (O.dcrit5) L.unshift('Defence: critical save on 5+');
   else if (c5) L.unshift('Hardy (Chapter Tactic): critical save on 5+');
   if (sv < (+d.sv || 4)) L.unshift((nArm() ? 'Armoured' : 'Conversion Field') + ': Save ' + sv + '+');
-  return { k, CS, NS, best, L, dmg, rot, E, DR, dr, raw: raw + rot, ih, sh: noC + noN, hitC: best.remC - noC, cap: O.cap8 && raw + rot > 8 };
+  return { k, CS, NS, best, thr, L, dmg, rot, E, DR, dr, raw: raw + rot, ih, sh: noC + noN, hitC: best.remC - noC, cap: O.cap8 && raw + rot > 8 };
 }
 function opsOpt(s, cur) {
   const G = g();
@@ -409,7 +415,7 @@ function opsOpt(s, cur) {
     .join('')}</select>`;
 }
 function sideOpt(key, cur) {
-  return `<select data-df="${key}" data-num="1" aria-label="Side">${[0, 1].map(s => `<option value="${s}" ${cur == s ? 'selected' : ''}>${esc(pname(s))}</option>`).join('')}</select>`;
+  return `<select data-df="${key}" data-num="1" aria-label="Side">${[0, 1, 2].filter(s => s < 2 || (g() && (g().ops[2] || []).length)).map(s => `<option value="${s}" ${cur == s ? 'selected' : ''}>${esc(pname(s))}</option>`).join('')}</select>`;
 }
 function weapHtml(p, side) {
   const d = D(),
@@ -555,7 +561,7 @@ function shotParts() {
   const out = `<div class="res out"><h4>Result</h4>${X.L.length ? `<ul class="sm" style="margin:0 0 6px;padding-left:18px">${X.L.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
  ${X.E.L.length ? effList(X.E.L) : ''}<p class="tally">Through: <b class="c">${X.best.remC}</b> critical × ${X.E.cd} + <b>${X.best.remN}</b> normal × ${X.E.nd}${A.dev ? ` + ${A.dev} Devastating` : ''}</p>
  ${X.DR.length ? `<p class="sm">${X.dr[0]}: ${X.DR.map(([v, r]) => `${v} damage${X.dr[2] > 1 ? ', D6 ' + r : ''}${r >= X.dr[2] ? ' → −1' : ''}`).join(' · ')}</p>` : ''}${X.cap ? `<p class="sm">Runes of Khorne: ${X.raw} capped at 8 damage.</p>` : ''}
- ${abShotNotes(A, X)}<div class="dmg"><b>${X.dmg}</b> damage <span>${after <= 0 ? '· target incapacitated' : `· target has ${after} W left`}</span></div>
+ ${dragHtml(X)}<div class="dmg"><b>${X.dmg}</b> damage <span>${after <= 0 ? '· target incapacitated' : `· target has ${after} W left`}</span></div>
  ${A.crit && rl(d.aw, 'stun') ? '<p class="hint"><b>Stun:</b> the target\'s APL −1 until the end of its next activation.</p>' : ''}
  <p class="hint">The saves are allocated so that as little damage as possible gets through.</p></div>`;
   return { a, d: dd, out, dmg: X.dmg };
@@ -818,6 +824,11 @@ function onDiceClick(a, t) {
       ls.set(LK, LIB);
       break;
     }
+    case 'd-dc':
+      push();
+      if (t.dataset.i) (R.dc = R.dc || [0, 0])[+t.dataset.i]++;
+      else delete R.dc;
+      break;
     case 'd-hot':
       push();
       R.hot = d6();
@@ -1114,7 +1125,7 @@ function diceFromAct(k) {
   d.mode = k === 'fgt' ? 'fight' : 'shoot';
   d.as = a.s;
   d.aop = a.id;
-  d.ds = 1 - a.s;
+  d.ds = foeSides(a.s, a.ctrl)[0];
   d.dop = '';
   d.cond.injA = isInj(o);
   auspClear();

@@ -137,13 +137,14 @@ function roRoll() {
   log('Roll-off: ' + pname(0) + ' ' + a + ', ' + pname(1) + ' ' + b + (n ? ' (ties rolled again: ' + n + ')' : ''));
   roApply();
 }
-/* ---------- D3: a button instead of an automatic roll; the result of a real dice can be tapped as well ---------- */
+/* ---------- D3: a button instead of an automatic roll; the result of a real dice can be tapped as well. o.n = number of dice, o.d = 6 for a D6 ---------- */
 const d3 = () => Math.ceil(d6() / 2);
 function d3Html(lab, k, o) {
   o = o || {};
-  const n = o.n || 1;
-  return `<div class="d3b"><span class="sm">${lab}</span><button class="pri" data-a="d3" data-k="${esc(k)}" ${o.dis ? 'disabled' : ''}>🎲 Roll ${n > 1 ? n : ''}D3</button><span class="sm mut">or real dice:</span>${Array.from(
-    { length: 2 * n + 1 },
+  const n = o.n || 1,
+    d = o.d || 3;
+  return `<div class="d3b"><span class="sm">${lab}</span><button class="pri" data-a="d3" data-k="${esc(k)}" ${o.dis ? 'disabled' : ''}>🎲 Roll ${n > 1 ? n : ''}D${d}</button><span class="sm mut">or real dice:</span>${Array.from(
+    { length: (d - 1) * n + 1 },
     (_, i) => i + n,
   )
     .map(v => `<button class="mini" data-a="d3" data-k="${esc(k)}" data-v="${v}" ${o.dis ? 'disabled' : ''}>${v}</button>`)
@@ -159,9 +160,10 @@ function onD3(k, v) {
     p = k.split('|'),
     a = G.act,
     q = p[0] === 'act' && a && a.d3s ? a.d3s[+p[1]] : null,
+    hp = p[0] === 'harm' ? (G.pend || [])[+p[1]] : null,
     n = (q && q.n) || 1;
   let r = +v || 0;
-  if (!r) for (let i = 0; i < n; i++) r += d3();
+  if (!r) for (let i = 0; i < n; i++) r += hp && HARM[hp.h].d === 6 ? d6() : d3();
   push();
   if (p[0] === 'crit') {
     S.cfg.crit = PK().crit[r - 1][0];
@@ -177,23 +179,14 @@ function onD3(k, v) {
       o.inc = true;
       log(o.name + ' incapacitated');
     }
-  } else if (p[0] === 'pend' && G.pend[+p[1]]) {
-    const q0 = G.pend.splice(+p[1], 1)[0],
-      x = G.ops[1 - q0.s].find(y => y.id == q0.d3.id);
-    if (x) hurt(x, r + (q0.lv || 0), q0.n);
-  } else if (q) {
+  } else if (hp && hp.c) harmHit(hp, +p[1], r);
+  else if (q) {
     const o = G.ops[a.s].find(x => x.id == a.id);
-    if (q.k !== 'fla') a.d3s.splice(+p[1], 1);
-    if (q.k === 'fla') {
-      a.fla = (a.fla || []).concat(r);
-      log(o.name + ': Flail, D3+2 = ' + (r + 2) + ' damage');
-    } else if (q.k === 'rej') {
+    a.d3s.splice(+p[1], 1);
+    if (q.k === 'rej') {
       const w0 = o.w;
       o.w = Math.min(o.mw, o.w + r + 1);
       a.sgvl = 'Rejuvenate: D3+1 = ' + (r + 1) + ', ' + (o.w - w0) + ' wounds regained';
-      log(o.name + ': ' + a.sgvl);
-    } else if (q.k === 'rak') {
-      a.sgvl = 'Rake: D3 = ' + r + ' damage to one enemy operative within control range';
       log(o.name + ': ' + a.sgvl);
     } else if (q.k === 'lac') {
       hurt(o, r, 'Lacerate Flesh');

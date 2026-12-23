@@ -4,6 +4,12 @@
    the other dice of the same result (R.ru holds that result, the rule carries it as v). */
 /* R.rs = re-roll being chosen: { g: group of dice, k: rule, i: [marked dice] }. Works the same for attack dice (a), the defender's dice in a fight (b) and defence dice (d) */
 const rrSide = grp => (grp === 'a' ? 0 : 1);
+/* the player who rolls these dice and pays the CP: a third side is controlled by a player for single activations (G.act.ctrl), otherwise nobody pays */
+function rrPl(grp) {
+  const s = rrSide(grp) ? D().ds : D().as,
+    a = g() && g().act;
+  return s === 2 && a && a.s === 2 && a.ctrl != null ? a.ctrl : s;
+}
 /* the rule that forbids re-rolls of these dice: its name, or '' */
 function rrBlocked(grp) {
   const d = D(),
@@ -24,7 +30,8 @@ function rrRules(grp) {
     w = grp === 'a' ? d.aw : grp === 'b' ? d.dw : null,
     o = dOp(side),
     ru = (R && R.ru) || {},
-    npo = s === 1 && pve(),
+    pl = rrPl(grp),
+    npo = gbNpo(pl),
     L = [];
   if (!R || rrBlocked(grp)) return L;
   const HOW = { bal: 'one', cea: 'val', rel: 'any' },
@@ -78,7 +85,7 @@ function rrRules(grp) {
   }
   if (!npo) {
     if (!G) add('cr', 'Command Re-roll', 'one', 'Firefight Ploy, 1CP (no game is running, CP are not counted).');
-    else if (G.step === 'fire' && G.cp[s] >= 1) add('cr', 'Command Re-roll', 'one', 'Firefight Ploy, any number of times per TP.', { cp: 1 });
+    else if (G.step === 'fire' && G.cp[pl] >= 1) add('cr', 'Command Re-roll', 'one', 'Firefight Ploy, any number of times per TP.', { cp: 1 });
   }
   return L;
 }
@@ -138,7 +145,7 @@ function rrTap(grp, i) {
 /* below the dice of each side: its re-roll rules, or the dice being chosen */
 function rrBar(grp) {
   const d = D(),
-    s = rrSide(grp) ? d.ds : d.as,
+    s = rrPl(grp),
     L = d.tap === 'set' || (d.res.f && grp !== 'd') ? null : rrRules(grp),
     q = L && rrSel(grp),
     n = q && q.i.length;
@@ -147,7 +154,7 @@ function rrBar(grp) {
     return `<div class="rrb"><p class="sm"><b>${esc(q.r.n)}</b>: ${{ one: 'tap the dice to re-roll.', val: q.r.v ? `only dice showing ${q.r.v}.` : 'any dice of one result. Tap a marked dice to keep it.', any: 'tap all dice to re-roll.' }[q.r.how]}</p><button class="pri" data-a="d-rrgo" data-g="${grp}" ${n ? '' : 'disabled'}>Re-roll ${n || ''} dice${q.r.cp ? ` · ${q.r.cp}CP` : ''}</button><button data-a="d-rrx">Cancel</button></div>`;
   if (L.length)
     return `<div class="rrb"><span class="sm mut">Re-roll:</span>${L.map(r => `<button data-a="d-rrs" data-g="${grp}" data-k="${r.k}">${esc(r.n)}${r.cp != null ? ` · ${r.cp}CP` : ''}</button>`).join('')}</div>`;
-  if (s === 1 && pve()) return '';
+  if (gbNpo(s)) return '';
   const G = g();
   return `<p class="hint">${rrBlocked(grp) ? rrBlocked(grp) + ': these dice cannot be re-rolled.' : `No re-roll available${G && G.step === 'fire' && G.cp[s] < 1 ? `: ${esc(pname(s))} has no CP left for Command Re-roll` : ''}.`}</p>`;
 }
@@ -155,7 +162,7 @@ function rrInfo(grp, i) {
   const R = D().res,
     x = R && R[grp] && R[grp][i];
   if (!rrOpen(grp, x)) return null;
-  const s = rrSide(grp) ? D().ds : D().as,
+  const s = rrPl(grp),
     L = rrRules(grp).filter(r => rrFits(grp, r, x));
   const eff = { one: 'Re-rolls this dice', val: 'Re-rolls any dice showing ' + x.v, any: 'Re-rolls this dice and any others you mark next' };
   return {
@@ -173,7 +180,7 @@ function rrDo(grp, m, k) {
     G = g(),
     l = R ? m.map(i => rrDice(grp)[i]).filter(x => rrOpen(grp, x)) : [],
     r = l.length && rrRules(grp).find(y => y.k === k),
-    s = rrSide(grp) ? d.ds : d.as;
+    s = rrPl(grp);
   if (!r || (r.how === 'one' && l.length > 1) || (r.how === 'val' && l.some(x => x.v !== (r.v || l[0].v)))) return;
   delete R.rs;
   push();

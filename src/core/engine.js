@@ -12,6 +12,10 @@ function log(t) {
   if (g().log.length > 400) g().log.pop();
 }
 const alive = s => g().ops[s].filter(o => !o.inc && !o.esc);
+/* in the killzone: not incapacitated, in reserve or escaped */
+const inKz = o => !o.inc && !o.res && !o.esc;
+/* the sides that are enemies of s: the opponent, and a third side (nemesis missions); not the player ctrl who controls it right now */
+const foeSides = (s, ctrl) => [0, 1, 2].filter(x => x !== s && x !== ctrl && (g().ops[x] || []).length);
 const ready = s => g().ops[s].filter(o => !o.inc && !o.esc && o.st === 'R');
 const caOK = s => g().ops[s].filter(o => !o.inc && !o.esc && o.st === 'X' && (o.order === 'E' || astartes(s) || gorethirst(s)) && !o.ca);
 const kills = s => g().ops[1 - s].filter(o => o.inc).length;
@@ -270,26 +274,15 @@ function startAct(s, id, ca) {
     if (o.incv) o.incvA = 1;
     Object.values(o.ape || {}).forEach(x => (x.a = 1));
   }
-  if (!ca && frOn() && o.tok && o.tok.poison) {
-    const w0 = o.w;
-    o._pois = 1;
-    o.w = abMir(o, o.w - 1);
-    G.act.bk.hurt = w0 - o.w;
-    const was = (G.pend || []).length;
-    abAfter(null, o, 1 - s, s, { n: '' }, w0 - o.w, 0);
-    G.act.bk.pend = (G.pend || []).slice(was).map(p => p.id);
-    log(o.name + ' suffers 1 damage from Poison');
-    if (!o.w) {
-      o.inc = true;
-      log(o.name + ' incapacitated');
-      G.act = null;
-      smkTick();
-      if (nem()) nAdvance();
-      else G.turn = 1 - s;
-      return;
-    }
-  }
   log(pname(s) + ': ' + (ca ? 'Counteract with ' : 'activated ') + o.name);
+  if (!ca && frOn()) {
+    const was = (G.pend || []).length,
+      v = foeSides(s).find(x => isT(x, 'plague-marines') && eqHas(x, 'Poison Vents') && G.ops[x].some(y => inKz(y) && isTeamOp(y)));
+    if (v != null && inKz(o)) harmAsk('vents', v, null, { txt: o.name + ' is activated.', c: [s, o.id], fix: 1 });
+    else poisonHit(s, id);
+    G.act.bk.pend = (G.pend || []).slice(was).map(p => p.id);
+    if (o.inc) actGone();
+  }
 }
 /* the caller has already called push() */
 function endAct() {

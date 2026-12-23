@@ -181,7 +181,7 @@ function ssInfo(k) {
         ? l
             .map(x => {
               const X = plx(s, x.n) || {},
-                ch = pch(s, x.n);
+                ch = pchTx(s, x.n);
               return `<div class="fxl" style="--s:${SRC[x.t][1]};margin:8px 0">${srcB(x.t)}<span><b>${esc(x.n)}${ch ? ': ' + esc(ch) : ''}</b>${ib('p|' + s + '|' + x.n, x.n + ' explain')}<br>${(X.e || [x.d || 'No rule entered.']).map(esc).join('<br>')}</span></div>`;
             })
             .join('')

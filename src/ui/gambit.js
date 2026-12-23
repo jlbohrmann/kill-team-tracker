@@ -1,6 +1,6 @@
 /* ui/gambit: Gambit step: whose turn it is, use a gambit or pass, until both pass in succession */
 /* G.gb = {t: side to act, p: passes in succession, end, w: ploy whose selection is still open} */
-const gbNpo = s => s === 1 && pve();
+const gbNpo = s => s === 2 || (s === 1 && pve());
 function gbG() {
   const G = g();
   if (!G.gb) {
@@ -109,6 +109,20 @@ function ployBtns(s, type, only, head) {
     })
     .join('')}</div></div>`;
 }
+/* what was selected with a ploy, as text: a doctrine, or the name of an enemy operative (pick in PLOYX) */
+const pchTx = (s, n) => {
+  const v = pch(s, n);
+  return v && (plx(s, n) || {}).pick ? (g().ops.flat().find(o => o.id == v) || {}).name || '' : v || '';
+};
+/* ploys such as Nurglings: the selected enemy operative v has APL −1, or no longer (off) */
+function pickFx(s, n, v, off) {
+  const k = (plx(s, n) || {}).pick,
+    o = k && v && g().ops.flat().find(x => x.id == v);
+  if (!o) return;
+  if (!off) return apeAdd(o, k);
+  if (o.ape) delete o.ape[k];
+  if (o.ape && !Object.keys(o.ape).length) delete o.ape;
+}
 /* used ploys that still need or allow a selection, such as the doctrine of Combat Doctrine */
 function ployChoices(s, type, name) {
   const G = g();
@@ -125,6 +139,11 @@ function ployChoices(s, type, name) {
             ([v, d]) =>
               `<button data-a="pch" data-s="${s}" data-n="${esc(x.n)}" data-v="${esc(v)}" class="${pch(s, x.n) === v ? 'on' : ''}" title="${esc(d)}">${esc(v)}</button>${ib('ch|' + s + '|' + x.n + '|' + v, v + ' reveal')}`,
           )
+          .join('')}</div>`;
+      if (X.pick && G.step === 'gambit')
+        h += `<p class="sm">${esc(X.e[0])}</p><div class="acts">${foeSides(s)
+          .flatMap(f => G.ops[f].filter(o => inKz(o) && !o.nem))
+          .map(o => `<button data-a="pch" data-s="${s}" data-n="${esc(x.n)}" data-v="${esc(o.id)}" class="${pch(s, x.n) == o.id ? 'on' : ''}">${esc(o.name)}<i>${o.w}/${o.mw} W</i></button>`)
           .join('')}</div>`;
       return h ? `<div class="box" style="border-color:${col(s)}"><p class="sm" style="margin:0 0 6px"><b>${esc(x.n)}</b>: select</p>${h}</div>` : '';
     })
@@ -166,7 +185,7 @@ function gambitHtml(npoHtml) {
             .filter(x => x.t === 'S' && G.used[s][x.id])
             .map(
               x =>
-                `<span class="chip on">${esc(x.n)}${pch(s, x.n) ? ': ' + esc(pch(s, x.n)) : ''}${ib('p|' + s + '|' + x.n, x.n + ' reveal')}<button class="chx" data-a="unploy" data-s="${s}" data-id="${esc(x.id)}" aria-label="Take back ${esc(x.n)}">✕</button></span>`,
+                `<span class="chip on">${esc(x.n)}${pchTx(s, x.n) ? ': ' + esc(pchTx(s, x.n)) : ''}${ib('p|' + s + '|' + x.n, x.n + ' reveal')}<button class="chx" data-a="unploy" data-s="${s}" data-id="${esc(x.id)}" aria-label="Take back ${esc(x.n)}">✕</button></span>`,
             )
             .join('')}${opGamUsed(s)}</div>`,
       )

@@ -38,6 +38,7 @@ function useBook(i, L) {
   x[5] = L.map(({ k, s, n, id }) => ({ k, s, n, id }));
 }
 /* The attack on the table was made, so its weapons have been used: once per action, however many targets it has (Core Rules, Limited x).
+   The weapon of a Shoot action is noted for the second one (shot2 in rules/action-limits).
    In the free dice helper every "Apply damage" counts, but not another target of the same Blast or Torrent weapon */
 function useAtk() {
   const d = D(),
@@ -54,7 +55,13 @@ function useAtk() {
       .filter(Boolean);
   if (!g()) return;
   if (t) {
-    if (!a.acts[t.i][5]) useBook(t.i, L);
+    const e = a.acts[t.i],
+      x = t.k === 'sht' && !e[6] && findWp('aw', d.aw.n);
+    if (!e[5]) useBook(t.i, L);
+    if (x) {
+      e[1] += shotMore(a, dOp(0), x);
+      e[6] = x[0];
+    }
     return;
   }
   const same = u => a.acts.some(x => (x[5] || []).some(y => y.k === u.k && y.n === u.n));
