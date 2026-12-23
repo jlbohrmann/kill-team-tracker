@@ -11,33 +11,75 @@ function roTie() {
   if (G.step !== 'init' || (pve() && G.tp === 1)) return null;
   return 1 - (G.prevInit != null ? G.prevInit : G.setupWin || 0);
 }
+/* initiative cards after the roll: G.ro.c = {t: player to act, p: passes in succession}; null = no roll or everybody has passed */
+const roTurn = () => {
+  const G = g();
+  return (G.step === 'init' && G.ro && G.ro.c) || null;
+};
+/* who is ahead: {w: player, tie} */
+function roLead() {
+  const [a, b] = g().ro.d;
+  return a === b ? { w: roTie(), tie: true } : { w: a > b ? 0 : 1, tie: false };
+}
+/* players without a card pass by themselves; after two passes in succession the result is final */
+function roCardsGo() {
+  const G = g(),
+    c = G.ro.c;
+  while (c.p < 2 && !roCards(c.t).length) {
+    c.p++;
+    c.t = 1 - c.t;
+  }
+  if (c.p < 2) return;
+  G.ro.c = null;
+  const L = roLead();
+  setRollWin(L.w, L.tie);
+}
+function roPass() {
+  const c = roTurn();
+  if (!c) return;
+  log(pname(c.t) + ' plays no initiative card');
+  c.p++;
+  c.t = 1 - c.t;
+  roCardsGo();
+}
 function rollOffHtml() {
   const G = g(),
     d = (G.ro && G.ro.d) || [null, null],
-    done = d[0] != null && d[1] != null;
-  let h = `<div class="ro"><button class="pri" data-a="ro-roll">🎲 Roll off</button></div>`;
-  if (done && d[0] === d[1]) h += `<p class="sm"><b>Tie, ${d[0]} to ${d[1]}.</b> ${roTie() == null ? 'Roll again.' : esc(pname(roTie())) + ' wins the tie.'}</p>`;
-  else if (done) h += `<p class="sm"><b style="color:${col(d[0] > d[1] ? 0 : 1)}">${esc(pname(d[0] > d[1] ? 0 : 1))}</b> wins the roll-off, ${Math.max(...d)} to ${Math.min(...d)}.${G.ro.n ? ' Ties rolled again: ' + G.ro.n + '.' : ''}</p>`;
-  if (done && PK().cards && G.step === 'init') {
-    const lose = d[0] === d[1] ? 1 - roTie() : d[0] < d[1] ? 0 : 1;
-    const cards = [lose, 1 - lose].filter(s => roCards(s).length);
-    if (cards.length)
-      h += `<p class="hint">Initiative cards: alternate playing one or passing, starting with ${esc(pname(lose))}, until both pass in succession.</p>${cards
+    done = d[0] != null && d[1] != null,
+    c = roTurn(),
+    init = G.step === 'init';
+  let h = c ? '' : `<div class="ro"><button class="pri" data-a="ro-roll">🎲 Roll off</button></div>`;
+  if (done && d[0] === d[1]) h += `<p class="sm"><b>Tie, ${d[0]} to ${d[1]}.</b> ${roTie() == null ? 'Roll again.' : esc(pname(roTie())) + (c ? ' would win the tie.' : ' wins the tie.')}</p>`;
+  else if (done) h += `<p class="sm"><b style="color:${col(d[0] > d[1] ? 0 : 1)}">${esc(pname(d[0] > d[1] ? 0 : 1))}</b> ${c ? 'is ahead' : 'wins the roll-off'}, ${Math.max(...d)} to ${Math.min(...d)}.${G.ro.n ? ' Ties rolled again: ' + G.ro.n + '.' : ''}</p>`;
+  if (c)
+    return (
+      h +
+      `<h4 class="ask">${askBy(c.t)}: play an initiative card or pass?</h4><div class="acts">${roCards(c.t)
+        .map(k =>
+          k === 'rr'
+            ? `<button data-a="ro-card" data-s="${c.t}" data-k="rr">Re-roll</button>`
+            : [1, -1].map(q => `<button data-a="ro-card" data-s="${c.t}" data-k="${k}" data-v="${q * +k[1]}">${q > 0 ? '+' : '−'}${k[1]}</button>`).join(''),
+        )
+        .join('')}<button class="pri" data-a="ro-pass">Pass</button></div><p class="hint">You alternate until both pass in succession. Team rules for the roll-off come before the cards.</p>`
+    );
+  return h + (done ? '' : `<p class="hint">With real dice: ${PK().cards && init ? 'roll, play your initiative cards in turn, then ' : ''}tap the winner below.</p>`);
+}
+/* roll-off with real dice: the cards that were played are ticked afterwards */
+function roUsedHtml() {
+  const G = g();
+  if (G.ro || G.rollWin == null) return '';
+  const l = [0, 1].filter(s => PK().cards && !(s === 1 && pve()) && Object.keys(G.cards[s]).some(k => k !== 'c' + G.tp));
+  return l.length
+    ? `<p class="sm">Initiative cards you played: tap them.</p>${l
         .map(
           s =>
-            `<div class="row" style="margin:4px 0"><b class="sm" style="color:${col(s)}">${esc(pname(s))}</b>${roCards(s)
-              .map(k =>
-                k === 'rr'
-                  ? `<button class="mini" data-a="ro-card" data-s="${s}" data-k="rr">Re-roll</button>`
-                  : [1, -1]
-                      .map(q => `<button class="mini" data-a="ro-card" data-s="${s}" data-k="${k}" data-v="${q * +k[1]}">${q > 0 ? '+' : '−'}${k[1]}</button>`)
-                      .join(''),
-              )
+            `<div class="row" style="margin:4px 0"><b class="sm" style="color:${col(s)}">${esc(pname(s))}</b>${Object.keys(G.cards[s])
+              .filter(k => k !== 'c' + G.tp)
+              .map(k => `<button class="mini ${G.cards[s][k] ? 'on' : ''}" data-a="card" data-s="${s}" data-k="${k}">${k === 'rr' ? 'Re-roll' : '±' + k[1]}${G.cards[s][k] ? ' used' : ''}</button>`)
               .join('')}</div>`,
         )
-        .join('')}`;
-  }
-  return h + `<p class="hint">With real dice: tap the winner below.${PK().cards && G.step === 'init' && !done ? ' Mark initiative cards you used in the score area at the top.' : ''}</p>`;
+        .join('')}`
+    : '';
 }
 function setSetupWin(w) {
   const G = g();
@@ -57,7 +99,7 @@ function setRollWin(w, tie) {
   if (w === G.rollWin && !!tie === !!G.rollTie) return;
   if (c && G.rollWin != null) delete G.cards[1 - G.rollWin]['c' + G.tp];
   G.rollWin = w;
-  G.init = w;
+  G.init = pve() || nem() ? w : null; // two players: the winner decides
   G.rollTie = !!tie;
   if (w == null) return;
   if (c) giveCard(1 - w);
@@ -67,11 +109,20 @@ function setRollWin(w, tie) {
 }
 function roApply() {
   const G = g(),
-    [a, b] = G.ro.d,
-    set = (w, t) => (G.step === 'pre-setup' ? setSetupWin(w) : setRollWin(w, t));
+    [a, b] = G.ro.d;
   if (a == null || b == null) return;
-  if (a !== b) set(a > b ? 0 : 1);
-  else set(roTie(), roTie() != null);
+  const L = roLead();
+  /* battle setup: the winner still has to decide */
+  if (G.step === 'pre-setup') {
+    setSetupWin(null);
+    G.ro.w = L.w;
+    return;
+  }
+  if (L.w == null) return;
+  if (!PK().cards || pve()) return setRollWin(L.w, L.tie);
+  if (G.rollWin != null) setRollWin(null);
+  G.ro.c = { t: 1 - L.w, p: 0 };
+  roCardsGo();
 }
 function roRoll() {
   const G = g();

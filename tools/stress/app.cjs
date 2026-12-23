@@ -148,6 +148,16 @@ function LIB(o) {
     e.click();
     return e;
   };
+  /* after the roll-off: nobody plays an initiative card, the winner takes the initiative */
+  T.settle = () => {
+    let b;
+    while ((b = $$('#step [data-a=ro-pass]').find(vis))) b.click();
+    const g0 = G(),
+      w = g0.step === 'pre-setup' ? (g0.ro || {}).w : g0.rollWin,
+      e = w != null && $$(`#step [data-a=${g0.step === 'pre-setup' ? 'setupwin' : 'setinit'}][data-s="${w}"]`).find(vis);
+    if (e && !e.classList.contains('on')) e.click();
+    return T.state();
+  };
   T.press = (sel, i) => {
     const l = $$(sel);
     press(l[i || 0] || sel);
@@ -420,6 +430,9 @@ function LIB(o) {
       const e = $$('#step [data-a=prim]').find(e => vis(e) && !G().prim[+e.dataset.s] && e.dataset.k === opt.prim[+e.dataset.s]);
       if (e) return void e.click();
     }
+    /* questions of the Crit Op, Tac Op and Ready step: the first possible answer; everything is confirmed */
+    const q = ['[data-a="o:dep"].pri', '[data-a="o:rd"][data-v="no"]', '[data-a="o:rd"]', '[data-a="o:claim"]', '[data-a="o:inert"]:not(.on)', '[data-a="o:q"]', '[data-a="o:ok"]', '[data-a=ro-pass]'].map(s => $$(s, st).find(vis)).find(Boolean);
+    if (q) return void q.click();
     const next = $$('[data-a=next]', st).find(vis);
     if (next) return void next.click();
     const by = [

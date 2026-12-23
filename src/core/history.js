@@ -117,6 +117,7 @@ function unDo(i) {
     o = g().ops[a.s].find(y => y.id == a.id);
   if (!x || !undoable(x)) return;
   actDrop(i);
+  opUndo(x, a.s, o);
   if (x[0] === 'ua:opt') delete o.optics;
   if (x[0] === 'ua:gfu') {
     o.gore++;

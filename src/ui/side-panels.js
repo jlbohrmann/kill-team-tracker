@@ -33,11 +33,13 @@ function mksList() {
 }
 function mksGet(i) {
   const G = g();
+  if (G && opCrit()) return opMk(i);
   return (G && G.mks && G.mks[i]) || null;
 }
 function mksTxt(i) {
   const m = mksGet(i);
   if (!m || (!m.st && m.o == null)) return '';
+  if (m.t) return m.t;
   return (m.st ? MKSL[m.st] || m.st : '') + (m.o != null ? (m.st ? ' · ' : '') + pname(m.o) : '');
 }
 function mksRow(i) {
@@ -58,6 +60,7 @@ function mksBox() {
   if (!G) return '';
   const L = curLay();
   if (!L || !L.mk || !L.mk.length) return '';
+  if (opCrit()) return `<div class="box"><h3>Objective markers</h3>${L.mk.map((m, i) => `<p class="sm"><b>${esc(opMkName(i))}:</b> ${esc(mksTxt(i) || 'nothing yet')}</p>`).join('')}<p class="hint">Set by the mission actions. The map shows the same.</p></div>`;
   return `<div class="box"><h3>Objective markers</h3><p class="hint">Set who holds each marker and its Crit Op state (secured, looted …). The 3D map colours the marker in that player's colour and labels it.</p>${L.mk.map((m, i) => mksRow(i)).join('')}</div>`;
 }
 document.addEventListener('change', e => {
@@ -103,7 +106,7 @@ function renderVP() {
           const tc = findTac(t);
           return `<p class="sm"><b style="color:${col(s)}">${esc(pname(s))}:</b> ${G.tacRev[s] || G.over ? esc(t || '—') + (t && tc ? ib(opKey(t), t + ' reveal') : '') + (tc ? ` <span class="mut">(${esc(tc[0])}) · reveal: ${esc(tc[2])} · ${esc(tc[3])}</span>` : '') : 'hidden'}</p>`;
         })
-        .join('')}</div>`;
+        .join('')}${opNow()}</div>`;
   }
   h += mksBox();
   h += killTable();

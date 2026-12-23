@@ -139,6 +139,7 @@ function nextStep() {
   const O = ord();
   let i = O.indexOf(G.step);
   if (G.step === 'endtp') {
+    opLeave();
     if (nem() ? nWillEnd() : G.tp >= lastTP()) {
       enter('end');
       return;
@@ -167,7 +168,6 @@ function enter(st) {
     G.ro = null;
     if (G.tp === 1 && PK().scout && !pve() && G.scoutWin != null) {
       G.rollWin = G.scoutWin;
-      G.init = G.scoutWin;
     }
   }
   if (st === 'ready') {
@@ -205,6 +205,7 @@ function enter(st) {
     log('Battle over');
   }
   if (nem()) nEnter(st);
+  opEnter(st);
 }
 function canAdvance() {
   const w0 = ssAdv();
@@ -216,16 +217,21 @@ function canAdvance0() {
   if (G.step === 'fire' && G.pend && G.pend.length) return 'First answer the open question.';
   if (nem()) {
     const w = nCanAdv();
-    if (w !== null) return w;
+    if (w || (w !== null && G.step !== 'pre-deploy')) return w;
   }
-  if (G.step === 'pre-setup' && !pve() && G.setupWin == null) return 'Enter who has the initiative during the battle setup.';
+  if (G.step === 'pre-setup' && !pve() && G.setupWin == null)
+    return G.ro && G.ro.w != null ? pname(G.ro.w) + ' won the roll-off and decides who has the initiative.' : 'Enter who has the initiative during the battle setup.';
   if (G.step === 'pre-scout' && !pve() && (!G.scout || !G.scout[0] || !G.scout[1])) return "Enter both players' scouting choices.";
-  if (G.step === 'init' && G.init == null) return 'First determine who has the initiative.';
+  if (G.step === 'pre-deploy') return depWhy();
+  if (G.step === 'init' && roTurn()) return pname(roTurn().t) + ' has to play an initiative card or pass.';
+  if (G.step === 'init' && G.init == null) return G.rollWin != null ? pname(G.rollWin) + ' has to decide who takes the initiative.' : 'First determine who has the initiative.';
+  if (G.step === 'ready' && rdWhy()) return rdWhy();
   if (G.step === 'fire') {
     if (G.act) return 'First finish the current activation.';
     if (ready(0).length || ready(1).length) return 'There are still ready operatives.';
   }
   if (G.step === 'gambit' && gbWhy()) return gbWhy();
+  if (G.step === 'endtp') return opScoreWhy();
   if (G.step === 'gambit' && G.tp === 1 && PK().prim && (!G.prim[0] || !G.prim[1])) return 'Both players must select their Primary Op.';
   return '';
 }

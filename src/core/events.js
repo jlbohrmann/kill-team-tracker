@@ -43,6 +43,10 @@ document.addEventListener('click', e => {
     if (onFrClick(a.slice(2), t)) flowRender();
     return;
   }
+  if (a.startsWith('o:')) {
+    if (onOpClick(a.slice(2), t)) flowRender();
+    return;
+  }
   if (a.startsWith('at-')) {
     if (onActClick(a.slice(3), t)) flowRender();
     return;
@@ -142,7 +146,7 @@ document.addEventListener('click', e => {
       break;
     case 'setupwin':
       push();
-      G.ro = null;
+      if (G.setupWin === s) G.ro = null;
       setSetupWin(G.setupWin === s ? null : s);
       break;
     case 'rolltie': {
@@ -156,14 +160,19 @@ document.addEventListener('click', e => {
       push();
       roRoll();
       break;
+    case 'ro-pass':
+      push();
+      roPass();
+      break;
     case 'ro-card': {
-      if (!G.ro || G.ro.d[s] == null) return;
+      if (!roTurn() || roTurn().t !== s) return;
       push();
       const k = t.dataset.k;
       G.cards[s][k] = true;
       G.ro.d[s] = k === 'rr' ? d6() : G.ro.d[s] + +t.dataset.v;
       log(pname(s) + ': initiative card ' + (k === 'rr' ? 'Re-roll' : '±' + k[1]) + ' → ' + G.ro.d[s]);
-      roApply();
+      G.ro.c = { t: 1 - s, p: 0 };
+      roCardsGo();
       break;
     }
     case 'd3':
@@ -394,6 +403,7 @@ document.addEventListener('click', e => {
       const k = t.dataset.k,
         tp = +t.dataset.tp;
       G.vp[k][s][tp] = Math.max(0, G.vp[k][s][tp] + +t.dataset.d);
+      if (G.step === 'endtp' && (G.oq || {})[G.tp]) G.oq[G.tp].ok = [0, 0];
       break;
     }
     case 'reinf': {

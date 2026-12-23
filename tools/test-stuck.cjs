@@ -62,7 +62,7 @@ const cfg = (mode, x) => ({
         /* what the player sees: the step, or the setup section the step sent them to */
         const inf = document.querySelector('#info'), setup = !document.querySelector('#setup').hidden, root = document.querySelector(setup ? '#setup' : '#step');
         if (inf && !inf.hidden) { inf.querySelector('.ix').click(); continue; }
-        const l = [...root.querySelectorAll('button,select,input[type=checkbox]')].filter(e => !e.disabled && e.offsetParent && !/^(start|resetall|newgame|tut-open|pickteam|info|tosetup|unact|undoact|rdel|radd|pveend)$/.test(e.dataset.a || '') && !e.dataset.ex && !/^(team|mode|pack|kz|layout)$/.test(e.dataset.f || '') && !e.dataset.ssk);
+        const l = [...root.querySelectorAll('button,select,input[type=checkbox]')].filter(e => !e.disabled && e.offsetParent && !/^(start|resetall|newgame|tut-open|pickteam|info|tosetup|unact|undoact|rdel|radd|pveend|o:qx|o:startx|o:gamdel|o:claimx)$/.test(e.dataset.a || '') && !e.dataset.ex && !/^(team|mode|pack|kz|layout)$/.test(e.dataset.f || '') && !e.dataset.ssk);
         const pick = f => { const x = l.filter(f); return x[Math.floor(R() * x.length)]; };
         const tac = setup && l.find(e => e.dataset.f === 'tac' && !e.value);
         if (tac) { tac.selectedIndex = 1 + Math.floor(R() * (tac.options.length - 2)); tac.dispatchEvent(new Event('change', { bubbles: true })); continue; }

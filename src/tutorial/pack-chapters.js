@@ -215,6 +215,7 @@ function fireHtml() {
     h += `<div class="fcg">${ready(t)
       .map(o => ffCard(t, o, actBtn(t, o, 'act', 'Activate')))
       .join('')}</div>`;
+    h += opNow();
     h += `<p class="hint">Still ready: ${esc(pname(0))} ${ready(0).length}, ${esc(pname(1))} ${ready(1).length}.</p>`;
     return h + hpQuick();
   }

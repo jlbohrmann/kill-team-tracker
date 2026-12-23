@@ -54,6 +54,7 @@ const ok = (c, t) => { n++; if (!c) throw Error(t); };
     await p.reload();
     ok((await ev('S.test')) === 1 && (await ev('S.g.step')) === 'pre-setup' && (await p.isVisible('#testbar')), 'testing mode lost after a reload');
     await ev(`g().tp = 2; enter('endtp'); render()`);
+    for (const s of [0, 1]) { ok(await p.isDisabled('[data-a=next]'), 'both players must confirm the VP'); await p.click('#step [data-a="o:ok"][data-s="' + s + '"]'); }
     await p.click('[data-a=next]');
     ok(await ev('S.g.over'), 'the battle must end after Turning Point 2');
     await shot('end');

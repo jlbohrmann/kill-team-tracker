@@ -154,6 +154,7 @@ function abPendHtml() {
     no = l => `<button data-a="f:pendx" data-i="${i}">${l}</button>`;
   if (p.k === 'carry') return box(`<p class="sm">${esc(p.txt)}</p><div class="row"><button class="pri" data-a="f:pendx" data-i="${i}">Marker placed</button></div>`);
   if (p.k === 'demise') return box(demiseHtml(p, i));
+  if (p.k === 'op' || p.k === 'opr') return box(opPendHtml(p));
   if (p.k === 'ploy') {
     const x = S.cfg.p[p.s].ploys.find(y => y.n === p.n);
     return box(

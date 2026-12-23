@@ -38,6 +38,7 @@ const cfg = (mode, x) => ({
     p.dis = s => p.locator(s).first().evaluate(e => e.disabled);
     p.has = async s => (await p.locator(s).count()) > 0;
     p.shot = async (name, sel) => { if (!SHOTS) return; const f = path.join(SHOTS, name + '.png'); if (sel) await p.locator(sel).first().screenshot({ path: f }); else await p.screenshot({ path: f }); };
+    p.dep = async () => { for (let i = 0; i < 3; i++) if (await p.has('#step [data-a="o:dep"].pri')) await p.k('#step [data-a="o:dep"].pri'); }; // everything is placed
     p.act = k => `#step [data-a=do][data-k=${k}]`;
     p.why = k => p.has(`#step li[data-why][data-k="${k}"]`); // hidden, with the reason in the "Why not?" list
     p.ord = v => p.k(`#step [data-a=order][data-v=${v}]`);
@@ -46,8 +47,8 @@ const cfg = (mode, x) => ({
     return p;
   };
   const toFire = async p => {
-    await p.k('[data-a=start]'); await p.k('[data-a=setupwin][data-s="0"]'); await p.k('[data-a=ss-dz]'); await p.k('[data-a=next]'); await p.k('[data-a=next]'); await p.k('[data-a=next]');
-    await p.k('[data-a=rollwin][data-s="0"]'); await p.k('[data-a=next]'); await p.k('[data-a=next]');
+    await p.k('[data-a=start]'); await p.k('[data-a=setupwin][data-s="0"]'); await p.k('[data-a=ss-dz]'); await p.k('[data-a=next]'); await p.k('[data-a=next]'); await p.dep(); await p.k('[data-a=next]');
+    await p.k('[data-a=rollwin][data-s="0"]'); await p.k('[data-a=setinit][data-s="0"]'); await p.k('[data-a=next]'); await p.k('[data-a=next]');
   };
   /* ---------- datacards in the operative selection ---------- */
   {
@@ -63,19 +64,21 @@ const cfg = (mode, x) => ({
   ok((await p.g()).setupWin === null, 'tapping the winner again clears the setup roll-off');
   await p.k('[data-a=ro-roll]');
   let G = await p.g();
-  ok(G.ro.d[0] !== G.ro.d[1] && G.setupWin === (G.ro.d[0] > G.ro.d[1] ? 0 : 1), 'setup roll-off sets the winner, no ties');
+  ok(G.ro.d[0] !== G.ro.d[1] && G.ro.w === (G.ro.d[0] > G.ro.d[1] ? 0 : 1) && G.setupWin === null, 'setup roll-off: no ties, the winner has to decide');
+  await p.k('[data-a=setupwin][data-s="1"]'); G = await p.g();
   ok(G.cards[1 - G.setupWin].rr === false, 'loser gains the Re-roll card');
   ok(!(await p.has('[data-g=ro]')), 'no fields for single dice in the roll-off');
   await p.k('[data-a=setupwin][data-s="0"]'); if ((await p.g()).setupWin !== 0) await p.k('[data-a=setupwin][data-s="0"]');
-  G = await p.g(); ok(G.setupWin === 0 && !G.ro, 'the winner can be tapped instead of rolling');
+  G = await p.g(); ok(G.setupWin === 0, 'the winner can be tapped instead of rolling');
   await p.shot('rolloff', '#step');
-  await p.k('[data-a=ss-dz]'); await p.k('[data-a=next]'); await p.k('[data-a=next]'); await p.k('[data-a=next]');
+  await p.k('[data-a=ss-dz]'); await p.k('[data-a=next]'); await p.k('[data-a=next]'); await p.dep(); await p.k('[data-a=next]');
   ok((await p.g()).step === 'init', 'reached the Initiative step');
   await p.ev(() => { g().ro = { d: [4, 4], n: 0 }; roApply(); render(); });
-  G = await p.g(); ok(G.rollWin === 1 && G.rollTie, 'tie: the player without the initiative wins');
-  await p.k('[data-a=ro-card][data-s="1"][data-k=rr]'); G = await p.g(); ok(G.cards[1].rr === true && G.ro.d[1] >= 1, 'Re-roll card is used');
+  G = await p.g(); ok(G.rollWin === null && G.ro.c.t === 1, 'tie: the only player with a card is asked first');
+  await p.k('[data-a=ro-card][data-s="1"][data-k=rr]'); G = await p.g(); ok(G.cards[1].rr === true && G.ro.d[1] >= 1 && !G.ro.c && G.rollWin != null, 'Re-roll card is used, then the result is final');
   await p.shot('initiative', '#step');
   await p.k('[data-a=rollwin][data-s="0"]'); if ((await p.g()).rollWin !== 0) await p.k('[data-a=rollwin][data-s="0"]');
+  ok(await p.dis('[data-a=next]'), 'the winner has to decide'); await p.k('[data-a=setinit][data-s="0"]');
   await p.k('[data-a=next]'); await p.k('[data-a=next]');
   /* gambits */
   ok(await p.dis('[data-a=next]'), 'Gambit step cannot be skipped');
@@ -227,7 +230,7 @@ const cfg = (mode, x) => ({
   ok(big < 1500000, 'history of 1500 steps: ' + big + ' characters');
   /* ---------- joint ops ---------- */
   p = await open(cfg('pve'), { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
-  await p.k('[data-a=start]'); await p.k('[data-a=next]'); await p.k('[data-a=next]'); await p.k('[data-a=next]');
+  await p.k('[data-a=start]'); await p.k('[data-a=next]'); await p.k('[data-a=next]'); await p.dep(); await p.k('[data-a=next]');
   await p.k('[data-a=ro-roll]'); if ((await p.g()).init !== 1) await p.k('[data-a=rollwin][data-s="1"]');
   await p.k('[data-a=next]'); await p.k('[data-a=next]');
   ok((await p.g()).gb.t === 0, 'NPOs pass by themselves'); await p.k('[data-a=gb-pass]'); ok((await p.g()).gb.end, 'pass ends the step against NPOs');

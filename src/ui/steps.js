@@ -50,7 +50,7 @@ function renderStep() {
           break;
         }
         {
-          const iniBox = `<div class="box"><h3>Roll-off: who has the initiative?</h3>${rollOffHtml()}${sideBtns('setupwin', G.setupWin)}<p class="hint">Both roll a D6, re-roll ties. The winner decides who has the initiative. ${P.cards ? 'The player without the initiative gains the “Re-roll” initiative card.' : P.scout ? 'The player with it selects the drop zone, sets up first and resolves scouting first.' : 'The player with it rolls for the map and Crit Op and selects the drop zone first.'}</p></div>`;
+          const iniBox = `<div class="box"><h3>Roll-off: who has the initiative?</h3>${rollOffHtml()}<h4 class="ask">${G.ro && G.ro.w != null ? askBy(G.ro.w) + ' decides: who has the initiative?' : 'Who has the initiative? The winner decides.'}</h4>${sideBtns('setupwin', G.setupWin)}<p class="hint">Both roll a D6, re-roll ties. ${P.cards ? 'The player without the initiative gains the “Re-roll” initiative card.' : P.scout ? 'The player with it selects the drop zone, sets up first and resolves scouting first.' : 'The player with it rolls for the map and Crit Op and selects the drop zone first.'}</p></div>`;
           if (C.pack === 'prelim') {
             const cr = C.crit;
             b =
@@ -171,9 +171,9 @@ function renderStep() {
                 ? `In a tie, the player who did not have the initiative during the battle setup decides: <b>${esc(pname(1 - pv))}</b>.`
                 : `In a tie, the player who did not have the initiative in the previous TP decides: <b>${esc(pname(1 - pv))}</b>.`;
             b = P.cards
-              ? `<p>Roll off for the initiative in every TP, without re-rolling ties. Then both players alternate playing initiative cards or passing, starting with whoever is currently losing, until both pass in succession. Team rules for the roll-off come before the cards.</p><p>${tie}</p>`
+              ? `<p>Roll off, without re-rolling ties. ${tie}</p>`
               : `<p>Roll off for the initiative. The winner decides who takes it. ${tie}</p>`;
-            b += `<div class="box"><h3>Who won the roll-off?</h3>${rollOffHtml()}<div class="row">${sideBtns('rollwin', G.rollWin)}<button data-a="rolltie" class="${G.rollTie ? 'on' : ''}">Tie</button></div>${P.cards ? '<p class="hint">Only tap the winner here after all initiative cards.</p>' : ''}</div>`;
+            b += `<div class="box"><h3>Who won the roll-off?</h3>${rollOffHtml()}${roTurn() ? '' : `<div class="row">${sideBtns('rollwin', G.rollWin)}<button data-a="rolltie" class="${G.rollTie ? 'on' : ''}">Tie</button></div>${roUsedHtml()}`}</div>`;
           }
           if (!pve() && G.rollWin != null)
             b += `<div class="box"><h3>${esc(pname(G.rollWin))} decides: who takes the initiative?</h3>${sideBtns('setinit', G.init)}${P.cards && G.tp < 4 && !sc1 ? `<p class="hint">${esc(pname(1 - G.rollWin))} lost the roll-off and gains the ±${G.tp} card.</p>` : ''}</div>`;
@@ -187,12 +187,13 @@ function renderStep() {
             .filter(s => !(s == 1 && pve()))
             .map(s => `<li>${esc(pname(s))}: +${G.tp === 1 ? 1 : s === ini ? 1 : 2}CP (now ${G.cp[s]}CP)</li>`)
             .join('')}<li>All surviving operatives are ready again</li><li>Ploy uses and counteracts are reset</li></ul>` +
-          ck(['Guard ends for all operatives (if used)', 'Remove “activated” markers on the table']);
+          rdHtml() +
+          ck(['Remove “activated” markers on the table'].concat(KZ[C.kz].act.some(x => x[0] === 'guard') ? ['Guard ends for all operatives'] : []));
         break;
       case 'gambit':
         h = 'Gambits';
         b = gambitHtml(pve() ? reinfHtml() : '');
-        b += tacRevealHtml();
+        if (opHand()) b += tacRevealHtml();
         break;
       case 'fire':
         h = 'Firefight';
@@ -201,9 +202,9 @@ function renderStep() {
       case 'endtp':
         h = 'End of TP ' + G.tp;
         b =
-          `<p>Check the scoring now. Many ops only score VP at the end of a TP after the first.</p>` +
-          scoreEntry() +
-          tacRevealHtml() +
+          (opHand() ? `<p>Not every op of this game is stored in the tracker: enter its VP with − and +, then both players confirm.</p>` : '') +
+          (opOn() ? opScoreHtml() : scoreEntry()) +
+          (opHand() ? tacRevealHtml() : '') +
           (pve()
             ? `<div class="box"><h3>Mission ${esc(MISSIONS[C.mission][0])}</h3><p>${esc(MISSIONS[C.mission][2])}</p><div class="row"><button data-a="pveend" data-r="win">Mission won</button><button data-a="pveend" data-r="lose">Mission lost</button></div></div>`
             : '');
@@ -214,6 +215,7 @@ function renderStep() {
         b = endHtml();
         break;
     }
+  if (G.step === 'pre-deploy') b += depHtml();
   if (nem() && !NS) b += nExtra(G.step);
   const why = canAdvance();
   const nx = nem()

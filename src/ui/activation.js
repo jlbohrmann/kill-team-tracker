@@ -37,6 +37,7 @@ function actOpen(a, o) {
   if (a.atk) return 'First finish the attack.';
   if (a.d3s && a.d3s.some(x => x.k !== 'fla' || !(a.fla || []).length)) return 'First roll the dice above.';
   if (a.uaPick) return 'First select the target above.';
+  if (a.opp || a.opt) return 'First finish the mission action above.';
   if (a.adj) return 'First select the new doctrine.';
   return '';
 }
@@ -70,6 +71,7 @@ function actBody(a, o, npoTxt, mid) {
     return h;
   }
   if (a.uaPick) return h + uaPickHtml(a, o);
+  if (a.opp || a.opt) return h + opActHtml(a, o);
   if (a.adj) return h + `<div class="box"><h3>Adjust Doctrine</h3><p class="sm">Select the new doctrine. It applies to your whole team at once.</p>${ployChoices(a.s, 'S', 'Combat Doctrine')}</div>`;
   if (a.uaM || a.sgvl || a.abM) h += [a.uaM, a.sgvl, a.abM].filter(Boolean).map(x => `<p class="sm"><b>${esc(x)}</b></p>`).join('');
   if (a.endQ) return h + endAsk(a, o, X.apl - ap);
@@ -243,7 +245,10 @@ function incScan() {
     q = [];
   G.ops.forEach((l, s) =>
     l.forEach(o => {
-      if (!o.inc) return void delete o.iq;
+      if (!o.inc) {
+        if (o.iq) opUninc(o);
+        return void delete o.iq;
+      }
       if (o.iq) return;
       o.iq = 1;
       if (G.iqv) q.push([s, o]);
@@ -260,6 +265,7 @@ function incScan() {
       abPend('ploy', s, x.n, `${o.name} is incapacitated.`, { op: o.id, lv: o.gore || 0 });
     });
   });
+  q.forEach(([s, o]) => opIncAsk(s, o));
   const a = G.act;
   if (a && q.some(([s, o]) => s === a.s && o.id == a.id)) {
     log(actOp().name + ': the activation ends');
@@ -367,6 +373,7 @@ function flowTick() {
   atkFlow();
   incScan();
   caSkip();
+  opSync();
 }
 /* buttons of the activation and of the guided attack; true = something changed */
 function onActClick(k, t) {
