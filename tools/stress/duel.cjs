@@ -1,0 +1,115 @@
+/* A complete attack of one operative against another one in a real game: the two sides for the reference rules, and what must have
+   changed afterwards (wounds, tokens, statuses, Gore Tank, CP), written from the official texts. */
+const R = require('./rules.cjs'),
+  { ALWAYS } = require('./effects.cjs');
+/* the rules that are always on for an operative: rules = [[name, modifier], ...] */
+const alwaysOn = x => {
+  const rules = Object.entries(ALWAYS[x.team] || {}).map(([n, f]) => [n, f(x)]).filter(r => r[1]);
+  return { rules, mods: rules.map(r => r[1]) };
+};
+
+/* a complete kill team that contains these operatives: one leader, everybody else once, then those that may be taken more often */
+function roster(team, ops) {
+  const size = team.size || 6,
+    lead = team.ops.filter(o => o.lead).map(o => o.k),
+    rest = team.ops.filter(o => !o.lead),
+    l = ops.slice();
+  if (lead.length && !l.some(k => lead.includes(k))) l.push(lead[0]);
+  rest.forEach(o => l.length < size && !l.includes(o.k) && l.push(o.k));
+  for (let more = true; l.length < size && more; ) {
+    more = false;
+    rest.forEach(o => {
+      if (l.length < size && l.filter(k => k === o.k).length < (o.most || 1)) {
+        l.push(o.k);
+        more = true;
+      }
+    });
+  }
+  return l;
+}
+/* complete kill teams that together contain every operative */
+function rosters(team) {
+  const lead = team.ops.filter(o => o.lead).map(o => [o.k]),
+    heads = lead.length ? lead : [[]],
+    out = [];
+  let todo = team.ops.filter(o => !o.lead).map(o => o.k);
+  for (let i = 0; i < heads.length || todo.length; i++) {
+    const l = roster(team, heads[i % heads.length].concat(todo.slice(0, (team.size || 6) - heads[0].length)));
+    todo = todo.filter(k => !l.includes(k));
+    out.push(l);
+  }
+  return out;
+}
+/* x: {mode, att: {team, op, tactics, state}, def: {...}, w, dw (weapon rows), c, acts}; state = values of the operative in the game */
+function spec(x, dice) {
+  const shoot = x.mode === 'shoot',
+    side = (me, foe, isAtt) => {
+      const row = isAtt ? x.w : x.dw,
+        w = row ? R.weapon(row) : { n: '', x: [], r: {} };
+      return {
+        w, injured: me.state.injured, save: +me.op.sv || parseInt(me.op.sv, 10), wounds: me.state.w, assist: ((x.c && x.c.assist) || [0, 0])[isAtt ? 0 : 1],
+        ...alwaysOn({ team: me.team, op: me.op.k, att: isAtt, def: !isAtt, shoot, fight: !shoot, w, tactics: me.tactics || [], moved: isAtt && (x.acts || []).some(a => /^(chg|fb|rep)$/.test(a)), foeTok: foe.state.tok || {} }),
+      };
+    };
+  return { att: side(x.att, x.def, true), def: side(x.def, x.att, false), c: x.c, dice };
+}
+/* What one side's weapon did to the operative it was used against.
+   e: {me, it, w, dmg (all damage), hurt (damage from attack dice), crit (damage from critical successes), kept (critical successes retained), fight, dead} */
+const EFFECTS = [
+  { k: 'poison', n: 'Poison token', on: e => e.w.x.includes('Poison') && e.hurt },
+  { k: 'blaze', n: 'Blaze token', on: e => e.w.x.includes('Blaze') && e.crit },
+  { k: 'stun', n: 'Stun (APL −1)', on: e => e.w.r.stun && e.kept, minus: 1 },
+  { k: 'bleed', n: 'Bleeding token', on: e => e.me.team === 'goremonger' && e.me.op.k === 'inc' && /dual autopistols/i.test(e.w.n) && e.dmg > 0 },
+];
+/* the state of both operatives and the CP afterwards. fin = the fight in the reference after its last step */
+function after(x, sp, q, fin) {
+  const shoot = x.mode === 'shoot',
+    r = shoot ? R.shoot(sp, q) : null,
+    A = x.att,
+    B = x.def,
+    lost = shoot ? [0, r.dmg] : [A.state.w - fin.left[0], B.state.w - fin.left[1]],
+    out = [A, B].map((o, i) => {
+      let w = Math.max(0, o.state.w - lost[i]),
+        miracle = false;
+      if (!w && o.op.k === 'mira' && lost[i]) {
+        w = 1;
+        miracle = true;
+      }
+      return { w, dead: !w, tok: Object.assign({}, o.state.tok), minus: [], gore: o.state.gore, miracle };
+    }),
+    cp = [0, 0];
+  [0, 1].forEach(i => {
+    if (shoot && i) return;
+    const me = i ? B : A,
+      it = i ? A : B,
+      o = out[1 - i],
+      sd = i ? sp.def : sp.att,
+      w = sd.w,
+      e = { me, it, w: Object.assign({}, w, { r: R.rulesOf(sd) }), fight: !shoot, dmg: lost[1 - i], dead: o.dead, hurt: shoot ? r.remC + r.remN > 0 : fin.inflicted[i], crit: shoot ? r.remC > 0 : fin.crit[i], kept: (shoot ? r.C : fin.A[i].C) > 0 };
+    if (!o.dead)
+      EFFECTS.forEach(f => {
+        if (!f.on(e)) return;
+        if (f.minus) o.minus.push(f.k);
+        else o.tok[f.k] = 1;
+      });
+    /* a weapon with Blaze removes the Doused token, whatever kind of attack it is */
+    if (me.team === 'sanctifiers' && w.x.includes('Blaze')) delete o.tok.doused;
+    if (me.team === 'goremonger') {
+      let up = 0;
+      if (!shoot && o.dead) up++; // within its control range
+      if (me.op.k === 'bt' && /ritual blade/i.test(w.n) && lost[1 - i] > 0) up++;
+      const m = out[i];
+      m.gore = Math.min(2, m.gore + up);
+      if (me.op.k === 'sk' && /chainaxe/i.test(w.n) && o.dead) cp[i]++;
+    }
+  });
+  return { r, out, cp };
+}
+/* names without capitals and signs */
+const norm = s => String(s).toLowerCase().replace(/’/g, "'").replace(/\baux\./g, 'auxiliary').replace(/[^a-z0-9+]+/g, ' ').trim();
+/* the operative of team x (tracker) with this official name; the tracker leaves out the name of the team: "Preacher", not "Sanctifier Preacher" */
+function card(x, name) {
+  const short = n => norm(n).split(' ').filter(w => !norm(x.name + ' ' + x.key).split(' ').some(k => k.replace(/s$/, '') === w.replace(/s$/, ''))).join(' ');
+  return x.ops.find(y => short(y.n) === short(name)) || x.ops.find(y => short(name).endsWith(short(y.n)) || short(y.n).endsWith(short(name)));
+}
+module.exports = { norm, card, roster, rosters, spec, after, EFFECTS };

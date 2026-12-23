@@ -1,0 +1,609 @@
+/* What an operative may do: actions, costs, orders, weapons, counteracting, ploys at the right moment, legal kill teams, equipment, CP.
+   sequences = every operative performs random actions; after each one the buttons are compared with the core rules.
+   rules     = scripted cases in the style of status.cjs. */
+const D = require('../duel.cjs'),
+  { tell } = require('./status.cjs');
+const AoD = 'angel-of-death',
+  PM = 'plague-marines',
+  GM = 'goremonger',
+  SA = 'sanctifiers';
+const NAME = { rep: 'Reposition', dash: 'Dash', fb: 'Fall Back', chg: 'Charge', sht: 'Shoot', fgt: 'Fight', pick: 'Pick Up Marker', place: 'Place Marker' };
+/* actions that cannot follow each other in one activation (core rules) */
+const NOT = { rep: ['fb', 'chg'], dash: ['chg'], fb: ['rep', 'chg'], chg: ['rep', 'dash', 'fb'], pick: ['place'] };
+
+/* May this operative perform action k now? '' = yes, otherwise the reason. x: {team, op, tactics, order, apl, counter, done: [k, ...],
+   carry, heavy (move action that is still allowed after a Heavy weapon was used: 'dash', 'rep' or 'none')} */
+function may(x, k, cost) {
+  const n = a => x.done.filter(y => y === a).length,
+    astartes = /^(angel-of-death|plague-marines)$/.test(x.team),
+    twice = astartes && !x.counter && ((k === 'sht' && n('fgt') < 2) || (k === 'fgt' && n('sht') < 2)),
+    c = k === 'fb' && x.team === AoD && x.tactics.includes('Mobile') ? cost.fb - 1 : k === 'fgt' && x.op.k === 'pers' && n('fgt') === 1 ? 0 : cost[k];
+  if (x.counter) {
+    if (x.n) return 'one action per counteraction';
+    if (c > 1) return 'costs more than 1AP';
+  } else {
+    if (n(k) >= (twice || (k === 'fgt' && x.op.k === 'pers') ? 2 : 1)) return 'action restrictions';
+    if (x.spent + c > x.apl) return 'not enough AP';
+    const bad = x.done.find(a => (NOT[a] || []).includes(k));
+    if (bad) return 'not after ' + NAME[bad];
+    if (x.heavy && /^(rep|dash|fb|chg)$/.test(k) && k !== x.heavy) return 'no move after a Heavy weapon';
+  }
+  if (k === 'chg' && x.order === 'Conceal') return 'Conceal order';
+  if (k === 'pick' && x.carry) return 'already carries a marker';
+  if (k === 'place' && !x.carry) return 'carries no marker';
+  if (k === 'sht' && !weapons(x).length) return 'no weapon can be used';
+  return '';
+}
+/* the same for a unique action u: [name, AP] */
+const AS = { Flail: ['fgt'], 'Dash and Spray': ['dash', 'sht'] }; // counts as / contains these actions
+function mayUnique(x, u, cost) {
+  if (x.used.includes(u[0])) return 'action restrictions';
+  if (!x.counter && x.spent + u[1] > x.apl) return 'not enough AP';
+  if (x.counter && x.n) return 'one action per counteraction';
+  if (AS[u[0]] && x.order === 'Conceal') return 'Conceal order';
+  for (const k of AS[u[0]] || []) {
+    const why = may(Object.assign({}, x, { spent: 0 }), k, cost);
+    if (why) return `${NAME[k]}: ${why}`;
+  }
+  return '';
+}
+/* ranged weapons that can be selected now */
+function weapons(x) {
+  return x.op.wp.filter(w => {
+    if (w[1] !== 'R') return false;
+    if (x.order === 'Conceal' && !/Silent/.test(w[6])) return false;
+    const h = /Heavy(?: \((Dash|Reposition) only\))?/.exec(w[6]);
+    if (h && !x.counter) {
+      const ok = h[1] === 'Dash' ? 'dash' : h[1] ? 'rep' : '';
+      if (x.done.some(a => /^(rep|dash|fb|chg)$/.test(a) && a !== ok)) return false;
+    }
+    return true;
+  });
+}
+
+const sequences = {
+  name: 'actions sequences',
+  what: 'every operative with every first action and with random actions: which actions and weapons are possible, what they cost',
+  async run(t) {
+    const app = await t.app(),
+      cost = {};
+    Object.entries(NAME).forEach(([k, n]) => (cost[k] = t.official.core.actions[n]));
+    for (const team of t.data.teams) {
+      const foe = t.data.teams.find(x => x.key !== team.key);
+      for (const ros of D.rosters(team)) {
+        const tactics = [t.pick(['Mobile', 'Hardy']), t.pick(['Resolute', 'Dueller'])];
+        await app.run('start', { teams: [team.key, foe.key], rosters: [ros, D.rosters(foe)[0]], tactics: [tactics] }, 'fire');
+        const target = (await app.run('state')).ops[1][0].id;
+        for (const [i, k] of ros.entries()) {
+          if (ros.indexOf(k) !== i) continue;
+          const op = team.ops.find(o => o.k === k),
+            card = ((t.official.teams[team.key] || {}).ops || []).find(o => (D.card(team, o.n) || {}).k === k);
+          const w = { team: team.key, op, unique: card ? card.act : [], tactics, id: 'p0' + i, target, cost };
+          /* every action as the first one: what is possible after it */
+          for (const order of ['Engage', 'Conceal'])
+            for (const [first, y] of Object.entries(await app.run('pairs', w.id, order, Object.keys(NAME)))) {
+              const x = begin(w, order);
+              did(x, w, first, y.ap);
+              x.apl = y.apl;
+              compare(t, w, x, y.actions);
+              t.check(!y.more, 'actions.targets', () => `${situation(w, x)}: the target is chosen, but another one can be tapped`);
+            }
+          for (let n = t.quick ? 1 : 0; n < (t.long ? 10 : 3); n++) await walk(t, app, Object.assign({ counter: n % 3 === 2 }, w));
+        }
+      }
+    }
+  },
+};
+/* what an operative has done so far; order = its order now */
+const begin = (w, order) => ({ team: w.team, op: w.op, tactics: w.tactics, order, given: order, done: [], used: [], said: [], n: 0, spent: 0, carry: false, counter: w.counter });
+/* it performs action k (the key of its button) for this many AP */
+function did(x, w, k, ap) {
+  x.n++;
+  x.spent += ap;
+  x.said.push(NAME[k] || k.slice(7));
+  if (NAME[k]) {
+    x.done.push(k);
+    if (k === 'pick') x.carry = true;
+    if (k === 'place') x.carry = false;
+    return;
+  }
+  const u = w.unique.find(y => D.norm(y[0]) === D.norm(k.slice(7)))[0];
+  x.used.push(u);
+  x.done.push(...(AS[u] || []));
+  if (u === 'Trained Assassin') x.order = x.order === 'Engage' ? 'Conceal' : 'Engage';
+}
+/* compares the action buttons with the rules; returns the actions that are possible */
+function compare(t, w, x, got) {
+  const said = situation(w, x),
+    open = [];
+  for (const u of w.unique) {
+    const key = Object.keys(got).find(k => /^unique:/.test(k) && D.norm(k.slice(7)) === D.norm(u[0])),
+      ap = parseInt(u[1], 10),
+      why = mayUnique(x, [u[0], ap], w.cost);
+    if (!t.check(key, 'actions.missing.unique', () => `${said}: no button for ${u[0]}`)) continue;
+    const [, c, off] = got[key];
+    t.check(c === ap, 'actions.cost.unique', () => `${said}: ${u[0]} costs ${c}AP instead of ${ap}AP`);
+    if (!why && off) t.find('actions.blocked.' + u[0], `${said}: ${u[0]} is not possible (${off}), but the rules allow it`, off);
+    else if (why && !off) t.find('actions.allowed.' + u[0], `${said}: ${u[0]} is offered, but the rules forbid it (${why})`, why);
+    else if (!why) open.push(key);
+  }
+  Object.keys(NAME).forEach(k => {
+    if (!got[k]) return void t.check(false, 'actions.missing.' + k, said + ': no button for ' + NAME[k]);
+    const why = may(x, k, w.cost),
+      [, c, off] = got[k];
+    t.count();
+    if (!why && off) t.find('actions.blocked.' + k, `${said}: ${NAME[k]} is not possible (${off}), but the rules allow it`, off);
+    else if (why && !off) t.find('actions.allowed.' + k, `${said}: ${NAME[k]} is offered, but the rules forbid it (${why})`, why);
+    else if (!why) {
+      open.push(k);
+      const want = x.counter ? null : k === 'fb' && w.team === AoD && w.tactics.includes('Mobile') ? w.cost.fb - 1 : k === 'fgt' && w.op.k === 'pers' && x.done.includes('fgt') ? 0 : w.cost[k];
+      if (want !== null) t.check(c === want, 'actions.cost.' + k, () => `${said}: ${NAME[k]} costs ${c}AP instead of ${want}AP`);
+    }
+  });
+  t.log(Object.entries(got).map(([k, v]) => k + v[1] + (v[2] ? '-' : '+')).join());
+  return open;
+}
+const situation = (w, x) => `${w.op.n} (${w.team}${w.team === AoD ? ', ' + w.tactics.join(' + ') : ''}), ${x.given} order${x.counter ? ', counteracting' : ''}, ${x.n ? 'after ' + x.said.join(', ') : 'before the first action'}`;
+async function walk(t, app, w) {
+  const order = t.pick(['Engage', 'Engage', 'Conceal']),
+    astartes = /^(angel-of-death|plague-marines)$/.test(w.team),
+    x = begin(w, order);
+  t.seen(w.team + w.op.k);
+  await app.run('put', w.id, { fresh: 1, order });
+  if (w.counter) {
+    const can = await app.run('counter', w.id),
+      want = astartes || order === 'Engage';
+    t.check(!!can === want, 'actions.counteract', () => `${w.op.n} with ${order} order ${can ? 'can' : 'cannot'} counteract`);
+    if (!can) return;
+  } else await app.run('activate', w.id, order);
+  for (let step = 0; step < 5; step++) {
+    const st = await app.run('op', w.id),
+      got = await app.run('actions');
+    x.apl = st.aplNow;
+    const said = situation(w, x),
+      open = compare(t, w, x, got);
+    if (!open.length) break;
+    const k = t.pick(open),
+      before = Object.assign({}, x, { done: x.done.slice() }); // the weapons are chosen in the situation before the action
+    await app.run('act', k);
+    did(x, w, k, got[k][1]);
+    if (!NAME[k]) {
+      const l = await app.run('targets');
+      if (l.length) await app.run('target', l[0]);
+      continue;
+    }
+    if (k === 'sht') {
+      /* the weapons that are offered, then a shot with one of them */
+      await app.run('aim', { mode: 'shoot', att: w.id, def: w.target });
+      const offer = await app.run('weapons', 0),
+        ok = weapons(before).map(y => y[0]);
+      w.op.wp.filter(y => y[1] === 'R').forEach(y => {
+        const o = offer.find(z => z[0] === y[0]),
+          can = !!o && !o[1];
+        t.check(can === ok.includes(y[0]), can ? 'actions.weapon.allowed' : 'actions.weapon.blocked', () => `${said}: ${y[0]} (${y[6]}) ${can ? 'can be selected although it must not' : 'cannot be selected although it may'}`);
+      });
+      const l = ok.filter(n => (offer.find(z => z[0] === n) || [0, 1])[1] === false);
+      if (l.length) {
+        const n = t.pick(l),
+          row = w.op.wp.find(y => y[0] === n && y[1] === 'R');
+        await app.run('arm', 0, n);
+        await app.run('rollNow');
+        await app.run('clear');
+        const h = /Heavy(?: \((Dash|Reposition) only\))?/.exec(row[6]);
+        if (h && !w.counter) x.heavy = h[1] === 'Dash' ? 'dash' : h[1] ? 'rep' : 'none';
+      }
+    }
+  }
+  await app.run('end');
+}
+
+/* ---------- scripted cases ---------- */
+/* Situations for firefight ploys of player 1. Each one starts a game and stops at the right moment. */
+const AT = {
+  start: ['own activation, before the first action', async (s, a, b) => s.meet(a, b, Object.assign({ active: 0 }, s.o))],
+  fight: ['own Fight action without a Charge', async (s, a, b) => (await s.meet(a, b, Object.assign({ active: 0 }, s.o)), s.run('act', 'fgt'))],
+  charge: ['own Fight action after a Charge', async (s, a, b) => (await s.meet(a, b, Object.assign({ active: 0 }, s.o)), await s.run('act', 'chg'), s.run('act', 'fgt'))],
+  shoot: ['own Shoot action', async (s, a, b) => (await s.meet(a, b, Object.assign({ active: 0 }, s.o)), s.run('act', 'sht'))],
+  foe: ['activation of the opponent, before the first action', async (s, a, b) => s.meet(a, b, Object.assign({ active: 1 }, s.o))],
+  foeShoot: ['Shoot action of the opponent', async (s, a, b) => (await s.meet(a, b, Object.assign({ active: 1 }, s.o)), s.run('act', 'sht'))],
+  foeFight: ['Fight action of the opponent', async (s, a, b) => (await s.meet(a, b, Object.assign({ active: 1 }, s.o)), s.run('act', 'fgt'))],
+  counter: ['own counteraction', async (s, a, b) => (await s.meet(a, b, s.o), s.run('counter', s.a))],
+};
+/* ploy: [operative, situations in which it must be possible, situations in which it must not] */
+const TIMING = {
+  [AoD]: {
+    'Adjust Doctrine': ['iw', ['start'], ['foe', 'foeShoot'], { ploys: [['Combat Doctrine'], []], choice: { 'Combat Doctrine': 'Assault' } }],
+    'Transhuman Physiology': ['iw', ['foeShoot'], ['start', 'foe', 'foeFight']],
+    'Shock Assault': ['aiw', ['charge'], ['start', 'fight', 'foeFight']],
+    'Wrath of Vengeance': ['iw', ['counter'], ['start', 'foe']],
+  },
+  [PM]: {
+    'Virulent Poison': ['icon', ['start', 'counter'], ['foe']],
+    'Sickening Resilience': ['icon', ['foeShoot', 'foeFight', 'fight'], []],
+    'Poisonous Demise': ['icon', [], ['start', 'foe']],
+    'Curse of Rot': ['icon', ['shoot', 'fight'], ['start', 'foeShoot']],
+  },
+  [GM]: {
+    'Unbridled Aggression': ['sk', ['charge'], ['start', 'fight', 'foeFight']],
+    'Destructive Demise': ['sk', [], ['start', 'foe']],
+    'Lacerate Flesh': ['sk', ['start'], ['foe'], { put: [{ gore: 0 }] }],
+  },
+  [SA]: {
+    Rosarius: ['prea', ['foeShoot', 'foeFight', 'fight'], []],
+    'Ardent Eradication': ['prea', ['shoot', 'fight'], ['start', 'foeShoot']],
+    'Redeemed Through Fire': ['prea', [], ['start', 'foe']],
+    'Unwavering Devotion': ['conf', ['foeShoot', 'foeFight'], ['start']],
+  },
+};
+const RULES = [
+  ['ploy.timing', 'Firefight ploys can be used when their text allows it', async s => {
+    for (const [team, l] of Object.entries(TIMING)) for (const [n, [op, yes, , o]] of Object.entries(l)) for (const at of yes) {
+      s.o = o;
+      await AT[at][1](s, [team, op], team === PM ? [AoD, 'iw'] : [PM, 'icon']);
+      const why = await s.run('ploy', 0, n);
+      s.ok(!why, `${n} (${team}), ${AT[at][0]}: not possible (${why})`);
+    }
+  }],
+  ['ploy.early', 'Firefight ploys are not offered when nothing in the game allows them', async s => {
+    for (const [team, l] of Object.entries(TIMING)) for (const [n, [op, , no, o]] of Object.entries(l)) for (const at of no) {
+      s.o = o;
+      await AT[at][1](s, [team, op], team === PM ? [AoD, 'iw'] : [PM, 'icon']);
+      s.ok(await s.run('ploy', 0, n), `${n} is offered too early (${AT[at][0]})`);
+    }
+  }],
+  ['ploy.cost', 'Every ploy costs 1CP and can be used once per Turning Point; Command Re-roll again and again', async s => {
+    for (const x of s.t.data.teams) for (const [n, ty] of x.ploys.filter(p => p[1] === 'S')) {
+      if (n === 'Rally the Flock') continue; // not in the first Turning Point
+      await s.meet([x.key, x.ops[0].k], [x.key === PM ? AoD : PM, x.key === PM ? 'iw' : 'icon'], { ploys: [[n], []] });
+      const st = await s.run('state');
+      s.is([st.cp[0], st.cp[1]], [2, 3], `CP after ${n} (${ty})`);
+      s.ok((await s.run('ployState', 0, n)).used, n + ' is not marked as used');
+    }
+    await s.meet([AoD, 'iw'], [PM, 'icon'], { active: 0 });
+    for (const c of [2, 1, 0]) {
+      s.is(await s.run('ploy', 0, 'Command Re-roll'), '', 'Command Re-roll');
+      s.is((await s.run('state')).cp[0], c, 'CP after a Command Re-roll');
+    }
+    s.ok(await s.run('ploy', 0, 'Command Re-roll'), 'Command Re-roll without CP');
+  }],
+  ['ploy.first', 'Rally the Flock is not possible in the first Turning Point', async s => {
+    await s.run('start', { teams: [SA, PM], rosters: [], tactics: [] }, 'gambit', {});
+    s.ok((await s.run('ployState', 0, 'Rally the Flock')).why, 'offered in Turning Point 1');
+  }],
+  ['ploy.reliquaries', 'Chapter Reliquaries: Wrath of Vengeance for 0CP with an Engage order', async s => {
+    await s.meet([AoD, 'iw'], [PM, 'icon'], { equip: [['Chapter Reliquaries']] });
+    await s.run('put', s.a, { order: 'Engage' });
+    await s.run('counter', s.a);
+    const c = (await s.run('state')).cp[0];
+    s.is(await s.run('ploy', 0, 'Wrath of Vengeance'), '', 'ploy');
+    s.is((await s.run('state')).cp[0], c, 'CP');
+  }],
+  ['ploy.icon', 'Icon of Contagion: Contagion for 0CP while the Icon Bearer is in enemy territory', async s => {
+    await s.run('start', { teams: [PM, AoD], rosters: [['champ', 'bomb', 'fight', 'hg', 'icon', 'mp']], tactics: [] }, 'gambit', {});
+    s.ok(/0CP/.test(await s.run('text', '#step')) || (await s.run('controls', 'Icon of Contagion', '#step')).some(c => c.act !== 'info'), 'no way to use Contagion for 0CP (the CP has to be corrected by hand)');
+  }],
+  ['ploy.doctrine0', 'Doctrine Warfare: Combat Doctrine for 0CP is possible without any CP', async s => {
+    await s.run('start', { teams: [AoD, PM], rosters: [['asg', 'aig', 'aiw', 'hig', 'ig', 'iw']], tactics: [] }, 'gambit', {});
+    await s.run('cp', [0, 0]);
+    const w = (await s.run('ployState', 0, 'Combat Doctrine')).why;
+    s.ok(!w, `not possible with 0CP (${w}); the CP is only given back after it was paid`);
+  }],
+  ['wrath', 'Wrath of Vengeance: a second, different action in the same counteraction', async s => {
+    await s.meet([AoD, 'iw'], [PM, 'icon'], { tactics: [['Hardy', 'Sharpshooter'], ['Hardy', 'Sharpshooter']] }); // Mobile: Fall Back for 1AP
+    await s.run('put', s.a, { order: 'Engage' });
+    await s.run('counter', s.a);
+    s.is(await s.run('ploy', 0, 'Wrath of Vengeance'), '', 'ploy');
+    s.ok((await s.run('actions')).fb[2], 'an action for 2AP (Fall Back) is possible');
+    await s.run('act', 'sht');
+    const a = await s.run('actions');
+    s.is([!!a.sht[2], !!a.dash[2], !!a.fb[2]], [true, false, true], 'after Shoot: Shoot blocked, Dash blocked, Fall Back blocked');
+    await s.run('act', 'dash');
+    s.ok((await s.run('actions')).fgt[2], 'a third action is possible');
+  }],
+  ['wrath.heavy', 'Heavy weapons also limit the moves in a counteraction with two actions (Wrath of Vengeance)', async s => {
+    for (const [op, w, bad] of [['hig', 'Heavy bolter (focused)', 'dash'], ['es', 'Bolt sniper rifle (executioner)', 'rep']]) {
+      await s.meet([AoD, op], [PM, 'icon']);
+      await s.run('put', s.a, { order: 'Engage' });
+      await s.run('counter', s.a);
+      s.is(await s.run('ploy', 0, 'Wrath of Vengeance'), '', 'ploy');
+      await shot(s, w, 0);
+      s.is(s.stop, '', w);
+      s.ok((await s.run('actions'))[bad][2], `${w}: ${NAME[bad]} is possible after the shot`);
+    }
+  }],
+  ['adjust', 'Adjust Doctrine only if Combat Doctrine was used in this Turning Point', async s => {
+    await s.meet([AoD, 'iw'], [PM, 'icon'], { active: 0 });
+    s.ok(await s.run('ploy', 0, 'Adjust Doctrine'), 'possible without Combat Doctrine');
+  }],
+  ['counter.once', 'Counteract: at most 2" of movement, once per Turning Point per operative, again in the next one', async s => {
+    await s.meet([AoD, 'iw'], [PM, 'icon']);
+    s.ok(await s.run('counter', s.a), 'not possible');
+    s.ok(/2"/.test(await s.run('text', '#step')), 'the limit of 2" is not mentioned');
+    await s.run('end');
+    s.is(await s.run('counter', s.a), null, 'a second time');
+    await s.nextTP();
+    s.ok(await s.run('counter', s.a), 'not possible in the next Turning Point');
+  }],
+  ['turn.order', 'Activations alternate; the side without ready operatives counteracts or passes; the phase ends when all are expended', async s => {
+    await s.meet([AoD, 'iw'], [SA, 'prea']);
+    let n = 0,
+      last = null;
+    const log = [];
+    for (;;) {
+      const x = await s.run('state'),
+        ready = x.ops.map(l => l.filter(o => o.ready && !o.dead).length);
+      if (!ready[0] && !ready[1]) break;
+      if (++n > 60) return s.no('the phase does not end');
+      if (last !== null) s.is(x.turn, 1 - last, `side to act after step ${n - 1}`);
+      last = x.turn;
+      if (ready[x.turn]) {
+        await s.run('activate', x.ops[x.turn].find(o => o.ready).id);
+        await s.run('end');
+        log.push(x.turn);
+      } else await s.run('press', '#step [data-a=passca]');
+    }
+    s.is([log.filter(x => !x).length, log.filter(x => x).length], [6, 11], 'activations of both sides');
+  }],
+  ['order.fixed', 'The order is chosen before the first action and then stays', async s => {
+    await s.meet([AoD, 'iw'], [PM, 'icon'], { active: 0 });
+    await s.run('act', 'rep');
+    s.ok(await s.run('orderLocked'), 'the order can still be changed after an action');
+  }],
+  ['astartes.bolt', 'Astartes: two Shoot actions only if one of them is with a bolt weapon (Plague Marines: bolt pistol, boltgun, PSYCHIC)', async s => {
+    await s.meet([AoD, 'cap'], [PM, 'icon'], { active: 0 });
+    for (let i = 0; i < 2; i++) await shot(s, 'Plasma pistol (standard)', i);
+    s.ok(s.stop, 'the Captain shoots twice with the plasma pistol, no bolt weapon');
+    await s.meet([PM, 'hg'], [AoD, 'iw'], { active: 0 });
+    for (let i = 0; i < 2; i++) await shot(s, 'Plague spewer', i);
+    s.ok(s.stop, 'the Heavy Gunner shoots twice with the plague spewer');
+  }],
+  ['astartes.heavy', 'Astartes: the second Shoot action with the same heavy bolter or bolt sniper rifle costs 1 additional AP', async s => {
+    for (const [op, w] of [['hig', 'Heavy bolter (focused)'], ['es', 'Bolt sniper rifle (executioner)']]) {
+      await s.meet([AoD, op], [PM, 'icon'], { active: 0 });
+      await shot(s, w, 0);
+      const a = (await s.run('actions')).sht;
+      s.ok(a[1] === 2 || /additional AP|\+1 ?AP/.test((await s.run('text', '#step')) + (await s.run('text', '#p-dice'))), `${w}: the second Shoot action costs ${a[1]}AP and nothing points to the additional AP`);
+    }
+  }],
+  ['astartes.psychic', 'Plague Marines: the same PSYCHIC ranged weapon only once per activation', async s => {
+    await s.meet([PM, 'mp'], [AoD, 'iw'], { active: 0 });
+    for (let i = 0; i < 2; i++) await shot(s, 'Entropy', i);
+    s.ok(s.stop, 'the Plaguecaster shoots twice with Entropy');
+  }],
+  ['bloodlust.team', 'Obsessive Bloodlust: once per Turning Point for the team, not for every Aspirant', async s => {
+    const two = ['her', 'asp', 'asp', 'bt', 'imp', 'inc', 'sk', 'st'];
+    await s.run('start', { teams: [GM, AoD], rosters: [two], tactics: [] }, 'fire');
+    for (const i of [1, 2]) {
+      await s.run('activate', 'p0' + i, 'Engage');
+      await s.run('act', 'fgt');
+      const c = await s.run('can', 'Obsessive Bloodlust');
+      if (i === 1) await s.run('tap', 'Obsessive Bloodlust');
+      else s.ok(c, 'a second Aspirant can use it in the same Turning Point');
+    }
+  }],
+  ['flail', 'Flail is treated as a Fight action', async s => {
+    await s.meet([PM, 'fight'], [AoD, 'iw'], { active: 0 });
+    await s.run('act', 'unique:Flail');
+    await s.run('act', 'fgt');
+    s.ok((await s.run('actions')).fgt[2], 'a third Fight action is possible');
+    await s.meet([PM, 'fight'], [AoD, 'iw'], { active: 0, order: 'Conceal' });
+    s.ok((await s.run('actions'))['unique:Flail'][2], 'possible with a Conceal order');
+  }],
+  ['dashspray', 'Dash and Spray contains a Dash and a Shoot action', async s => {
+    await s.meet([GM, 'inc'], [AoD, 'iw'], { active: 0 });
+    await s.run('act', 'unique:Dash and Spray');
+    const a = await s.run('actions');
+    s.is([!!a.dash[2], !!a.sht[2], !!a.fgt[2]], [true, true, false], 'Dash, Shoot and Fight blocked afterwards');
+  }],
+  ['equipment.grenades', 'Utility Grenades and Explosive Grenades: one option each, two grenades in any mix', async s => {
+    for (const [a, b] of [['smoke', 'stun'], ['frag', 'krak']]) for (const l of [[a], [b], [a, b]]) {
+      await s.run('start', { teams: [AoD, PM], equip: [Object.fromEntries(l.map(k => [k, 1]))] }, 'fire', {});
+      const e = await s.run('eq', 0);
+      s.is(l.reduce((n, k) => n + e[k], 0), 2, `grenades with ${l.join(' + ')}`);
+    }
+  }],
+  ['equipment.max', 'At most four equipment options; both kinds of a grenade count as one', async s => {
+    const four = { smoke: 1, stun: 1, frag: 1, krak: 1, ammo: 1, razor: 1 };
+    s.ok(!(await s.run('setup', { teams: [AoD, PM], equip: [four] })), 'four options are not accepted');
+    s.ok(await s.run('setup', { teams: [AoD, PM], equip: [Object.assign({ mines: 1 }, four)] }), 'five options are accepted');
+  }],
+  ['equipment.scout', 'Scouting option Equip: only an option that was not selected yet', async s => {
+    await s.run('start', { teams: [AoD, PM], pack: 'ao24', equip: [{ smoke: 1 }] }, 'pre-scout', {});
+    const l = await s.run('scoutEquip', 0);
+    s.ok(l.length, 'no selection offered');
+    s.ok(!l.some(n => /Stun/.test(n)), 'the second kind of Utility Grenades is offered although the option was selected already (three grenades instead of two)');
+  }],
+  ['team.legal', 'The setup points out kill teams that are not legal: number of operatives, leader, operatives that must be there', async s => {
+    for (const x of s.t.data.teams) {
+      const f = s.t.official.teams[x.key];
+      if (!f) continue;
+      const game = { teams: [x.key, x.key === PM ? AoD : PM] },
+        key = n => (D.card(x, n) || {}).k,
+        most = Object.fromEntries(Object.entries(f.most).map(([n, v]) => [key(n), v])),
+        good = D.rosters(x)[0],
+        leaders = f.pick[0][1].map(key),
+        pick = l => s.run('pickTeam', game, 0, l),
+        ok = await pick(good),
+        bare = ok.hint; // hints that have nothing to do with the operatives
+      s.is(ok.n.slice().sort(), good.slice().sort(), x.name + ': a legal kill team');
+      s.ok(!/leader|normally fields/i.test(bare), `${x.name}, a legal kill team: ${bare}`);
+      s.ok((await pick(good.slice(0, -1))).hint !== bare, `${x.name}, one operative too few: no hint`);
+      s.ok(/leader/i.test((await pick(good.filter(k => !leaders.includes(k)))).hint), `${x.name}, no leader: no hint`);
+      if (leaders.length > 1) s.ok(/leader/i.test((await pick(leaders.concat(good.filter(k => !leaders.includes(k))).slice(0, good.length))).hint), `${x.name}, ${leaders.length} leaders: no hint`);
+      for (const [n, l] of f.pick.slice(1)) {
+        const must = l.map(key);
+        if (l.length !== n || must.some(k => most[k] > 1)) continue; // otherwise these operatives must all be there
+        const rest = x.ops.filter(o => !must.includes(o.k) && !leaders.includes(o.k)),
+          many = rest.find(o => most[o.k] > good.filter(k => k === o.k).length) || rest.find(o => !good.includes(o.k)),
+          y = await pick(good.filter(k => !must.includes(k)).concat(many.k));
+        s.is(y.n.length, good.length, `${x.name} without ${l.join(', ')}: number of operatives`);
+        s.ok(y.hint !== bare, `${x.name} without ${l.join(', ')}: no hint`);
+      }
+      /* Nemesis missions: the same rules, but beside a Nemesis fewer operatives are taken and the leader may be left out */
+      for (const nem of [[], [{}]]) {
+        const what = `${x.name}, Nemesis mission ${nem.length ? 'with' : 'without'} a Nemesis`,
+          hint = async l => (await s.run('pickTeam', Object.assign({ mode: 'njo', nem }, game), 0, l)).hint,
+          fine = await hint(good);
+        if (leaders.length > 1) s.ok((await hint(leaders.slice(0, 2))) !== fine, `${what}, 2 leaders: no hint`);
+        if (nem.length) continue;
+        s.ok((await hint(good.slice(0, -1))) !== fine, `${what}, one operative too few: no hint`);
+        s.ok((await hint(good.filter(k => !leaders.includes(k)))) !== fine, `${what}, no leader: no hint`);
+      }
+    }
+  }],
+  ['team.most', 'Every operative can be selected as often as the rules allow, not more often', async s => {
+    for (const x of s.t.data.teams) {
+      const f = s.t.official.teams[x.key];
+      if (!f) continue;
+      const game = { teams: [x.key, x.key === PM ? AoD : PM] },
+        lead = x.ops.find(o => o.lead).k,
+        free = f.pick[f.pick.length - 1][0],
+        often = Object.fromEntries(Object.entries(f.most).map(([n, v]) => [(D.card(x, n) || {}).k, v]));
+      for (const o of x.ops.filter(y => !y.lead)) {
+        const most = Math.min(often[o.k] || 1, free),
+          n = async k => (await s.run('pickTeam', game, 0, [lead].concat(Array(k).fill(o.k)))).n.filter(z => z === o.k).length;
+        s.is(await n(most), most, `${o.n} (${x.name}), ${most} times`);
+        if (most > 1 && often[o.k] < 99) s.is(await n(most + 1), most, `${o.n} (${x.name}), one more than allowed`);
+        if (most === 1) s.ok((await n(2)) < 2, `${o.n} (${x.name}) can be selected twice`);
+      }
+    }
+  }],
+  ['tactics.veteran', 'Chapter Veteran: the setup asks for the additional Chapter Tactic of a Sergeant', async s => {
+    s.ok(await s.run('setup', { teams: [AoD, PM], rosters: [['asg', 'aig', 'aiw', 'hig', 'ig', 'iw']], tactics: [['Hardy', 'Dueller']] }), 'the game can start without it and nothing points it out');
+  }],
+  ['select', 'Player against player: operatives are selected after the drop zones; the battle is played with them and nothing resets them later', async s => {
+    const [a, b] = [AoD, PM].map(k => D.rosters(s.t.data.teams.find(x => x.key === k))),
+      want = [a[a.length - 1], b[0]];
+    await s.run('start', { teams: [AoD, PM], rosters: [a[0], b[0]] }, 'pre-select', {});
+    await s.run('tapTeam', 0, want[0]);
+    await s.run('go', 'init', 1, {});
+    const { ops } = await s.run('state'),
+      id = ops[0][0].id;
+    s.is(ops.map(l => l.map(o => o.tpl).sort()), want.map(l => l.slice().sort()), 'operatives in the battle');
+    s.is(ops.flat().filter(o => o.w !== o.mw || !o.w).length, 0, 'operatives that do not start with all wounds');
+    await s.run('go', 'fire', 1, {});
+    await s.run('put', id, { w: 2, tok: { poison: 1 } });
+    await s.run('go', 'gambit', 2, { skip: 1 });
+    const x = await s.run('op', id);
+    s.is([x.w, x.tok.poison], [2, 1], 'wounds and token in the next Turning Point');
+  }],
+  ['rolloff', 'Roll-off in the tracker: the higher dice wins; a tie before the battle is rolled again, later it goes to the player without the initiative; a winner tapped by hand replaces the roll', async s => {
+    const says = async () => ((await s.run('text', '#step')).match(/\w+ wins the roll-off, \d to \d|Tie, \d to \d/) || ['nothing'])[0],
+      roll = async (dice, who, want, text) => {
+        await s.run('dice', dice);
+        await s.run('press', '#step [data-a=ro-roll]');
+        s.is([(await s.run('state'))[who], await says()], want, `${text}, dice ${dice.join(' ')}: winner, text`);
+      };
+    for (const pack of s.t.data.packs.filter(p => p !== 'joint')) {
+      await s.run('start', { pack, teams: [AoD, PM] }, 'pre-setup', {});
+      await roll([2, 5], 'first', [1, 'Ben wins the roll-off, 5 to 2'], `${pack}, before the battle`);
+      await roll([4, 4, 6, 1], 'first', [0, 'Anna wins the roll-off, 6 to 1'], `${pack}, before the battle`);
+      await s.run('press', '#step [data-a=setupwin][data-s="1"]');
+      s.is([(await s.run('state')).first, await says()], [1, 'nothing'], `${pack}, before the battle, Ben tapped by hand: winner, text`);
+      const had = (await s.run('go', 'fire', 1, { winner: 0 })).init;
+      await s.run('go', 'init', 2, { winner: 0, skip: 1 });
+      await roll([3, 6], 'init', [1, 'Ben wins the roll-off, 6 to 3'], `${pack}, Turning Point 2`);
+      await roll([4, 4], 'init', [1 - had, 'Tie, 4 to 4'], `${pack}, Turning Point 2, player ${had + 1} had the initiative`);
+      await s.run('press', `#step [data-a=rollwin][data-s="${had}"]`);
+      s.is([(await s.run('state')).init, await says()], [had, 'nothing'], `${pack}, Turning Point 2, the other player tapped by hand: winner, text`);
+    }
+  }],
+  ['critop', 'Preliminary Ops: a D3 decides the Crit Op, 1 Secure, 2 Loot, 3 Transmission', async s => {
+    await s.run('start', { pack: 'prelim', teams: [AoD, PM] }, 'pre-setup', {});
+    for (const [i, n] of ['Secure', 'Loot', 'Transmission'].entries()) {
+      await s.run('d3', i + 1);
+      s.ok((await s.run('text', '#step')).includes('Selected: ' + n), `a ${i + 1} does not select ${n}`);
+    }
+  }],
+  ['gambits', 'Strategic gambits: the player with the initiative begins, then they alternate; two passes in a row end the step; the same in every Turning Point', async s => {
+    for (const w of [0, 1]) {
+      const mine = [['Indomitus', 'And They Shall Know No Fear'], ['Cloud of Flies', 'Lumbering Death']][w],
+        turn = async (want, text) => {
+          const x = await s.run('gambit');
+          s.is([x.over ? 'over' : x.turn === w ? 'first' : 'second', x.next], [want, want === 'over'], `initiative of player ${w + 1}, ${text}: player to act, can the step be left`);
+        };
+      await s.run('start', { teams: [AoD, PM] }, 'fire', { winner: w });
+      for (const tp of [2, 3]) {
+        await s.run('go', 'gambit', tp, { winner: w, skip: 1 });
+        await s.run('cp', [5, 5]);
+        const at = `Turning Point ${tp}, `;
+        await turn('first', at + 'start');
+        await s.run('ploy', w, mine[0]);
+        await turn('second', at + 'after a ploy');
+        await s.run('tap', 'Pass');
+        await turn('first', at + 'after one pass');
+        await s.run('ploy', w, mine[1]);
+        await turn('second', at + 'after a pass and a ploy');
+        await s.run('tap', 'Pass');
+        await s.run('tap', 'Pass');
+        await turn('over', at + 'after two passes');
+        s.ok(await s.run('ploy', 1 - w, w ? 'Indomitus' : 'Cloud of Flies'), at + 'after two passes: a ploy is still possible');
+        await s.run('unploy', w, mine[1]);
+        await turn('first', at + 'after a ploy was taken back');
+        await s.run('tap', 'Pass');
+        await s.run('tap', 'Pass');
+      }
+    }
+  }],
+  ['scouting', 'Scouting: Equip beats Ploy, Ploy beats Reposition, Reposition beats Equip, a tie goes to the player without the initiative; Ploy: one Strategy Ploy for 0CP in Turning Point 1', async s => {
+    const beats = { e: 'p', p: 'r', r: 'e' };
+    for (const w of [0, 1]) {
+      await s.run('start', { teams: [AoD, PM], pack: 'ao24' }, 'pre-scout', { winner: w });
+      for (const a of 'epr') for (const b of 'epr') s.is(await s.run('scout', a, b), a === b ? 1 - w : beats[a] === b ? 0 : 1, `${a} against ${b}, initiative of player ${w + 1}: winner`);
+    }
+    await s.run('scout', 'e', 'p');
+    await s.run('go', 'gambit', 1, {});
+    await s.run('cp', [3, 3]);
+    const l = [];
+    for (const [i, n] of [[0, 'Indomitus'], [1, 'Cloud of Flies'], [0, 'And They Shall Know No Fear'], [1, 'Lumbering Death']]) {
+      if ((await s.run('gambit')).turn !== i) await s.run('tap', 'Pass');
+      await s.run('ploy', i, n);
+      l.push((await s.run('state')).cp[i]);
+    }
+    s.is(l, [2, 3, 1, 2], 'CP after two ploys of each player, the second player has the option Ploy');
+  }],
+  ['newgame', 'New game: nothing of the old battle is left', async s => {
+    await s.run('start', { teams: [AoD, PM] }, 'fire', {});
+    await s.run('put', 'p00', { w: 1 });
+    await s.run('go', 'end', 4, { skip: 1 });
+    s.is(await s.run('newGame'), { game: false, undo: 0, redo: 0 }, 'game running, steps for undo and redo');
+    await s.run('start', { teams: [AoD, PM] }, 'fire', {});
+    const x = await s.run('state');
+    s.is([x.tp, x.ops[0][0].w === x.ops[0][0].mw], [1, true], 'Turning Point, all wounds');
+  }],
+  ['cp', 'CP: 1 each in the first Ready step, later 2 for the player without initiative', async s => {
+    await s.run('start', { teams: [AoD, PM], tactics: [] }, 'fire', { winner: 0 });
+    let c = (await s.run('state')).cp;
+    s.is(c, [3, 3], 'CP in Turning Point 1');
+    for (const w of [0, 1]) {
+      const tp = (await s.run('state')).tp;
+      await s.run('go', 'fire', tp + 1, { winner: w });
+      const x = await s.run('state');
+      s.is([x.init, x.cp[0] - c[0], x.cp[1] - c[1]], [w, w ? 2 : 1, w ? 1 : 2], `initiative and CP gained in Turning Point ${tp + 1}`);
+      c = x.cp;
+    }
+  }],
+];
+/* a Shoot action with this weapon; s.stop = the tracker does not allow it any more */
+async function shot(s, w, i) {
+  s.stop = '';
+  const a = (await s.run('actions')).sht;
+  if (a[2]) return void (s.stop = a[2]);
+  await s.run('act', 'sht');
+  await s.run('aim', { mode: 'shoot', att: s.a, def: s.b });
+  const y = (await s.run('weapons', 0)).find(z => z[0] === w);
+  if (!y || y[1]) return void (s.stop = 'weapon');
+  await s.run('arm', 0, w);
+  if (i && (await s.run('says', 'bolt weapon|PSYCHIC weapon|only once'))) s.stop = 'told';
+  await s.run('rollNow');
+  await s.run('clear');
+}
+const rules = {
+  name: 'actions rules',
+  what: 'ploys at the right moment, CP, counteracting, order of activations, Astartes limits, equipment, legal kill teams',
+  async run(t) {
+    const app = await t.app();
+    await tell(t, app, RULES, 'actions');
+  },
+};
+module.exports = { parts: [sequences, rules], stories: RULES, names: Object.values(NAME).concat(Object.keys(AS), Object.values(TIMING).flatMap(Object.keys)) };

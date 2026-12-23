@@ -1,0 +1,188 @@
+{
+ "team": "sanctifiers",
+ "source": "https://wahapedia.ru/kill-team3/kill-teams/sanctifiers/",
+ "updated": "February 2026",
+ "size": 11,
+ "pick": [
+  [1, ["Sanctifier Confessor"]],
+  [1, ["Sanctifier Cherub"]],
+  [
+   9,
+   [
+    "Sanctifier Conflagrator",
+    "Sanctifier Death Cult Assassin",
+    "Sanctifier Drill Abbot",
+    "Sanctifier Persecutor",
+    "Sanctifier Miraculist",
+    "Sanctifier Missionary",
+    "Sanctifier Preacher",
+    "Sanctifier Reliquant",
+    "Sanctifier Salvationist"
+   ]
+  ]
+ ],
+ "most": {"Sanctifier Preacher": 4, "Sanctifier Missionary": 2},
+ "tokens": [
+  "Blaze token",
+  "Commanding Declamation token",
+  "Burning Hands token",
+  "Orator token",
+  "Holy Light token",
+  "Miracle token",
+  "Doused token",
+  "Wreathe in Fire token",
+  "Imperial Cult Devotion token",
+  "Purity Seals",
+  "Imperial Cult Symbols token",
+  "Sanctification Orbs token"
+ ],
+ "arch": ["Security", "Seek & Destroy"],
+ "fac": [["Blaze", ["apl", "damage", "dice", "token", "until", "weaponrule"]], ["Ministorum Sermon", ["damage", "gambit", "until"]]],
+ "ploys": [
+  ["The Emperor Protects", "S", ["dice", "reroll"]],
+  ["Fervent Brawl", "S", ["weaponrule"]],
+  ["Zealous Persecution", "S", ["weaponrule"]],
+  ["Rally the Flock", "S", ["limit"]],
+  ["Rosarius", "F", ["damage", "dice", "ignore"]],
+  ["Ardent Eradication", "F", ["dice", "reroll"]],
+  ["Redeemed Through Fire", "F", ["token"]],
+  ["Unwavering Devotion", "F", ["dice", "weaponrule"]]
+ ],
+ "eq": [
+  ["Sanctification Orbs", ["action", "limit", "once_tp", "token", "weaponrule"]],
+  ["Purity Seals", ["dice", "once_tp"]],
+  ["Ecclesiarchy Texts", ["cp", "limit"]],
+  ["Imperial Cult Symbols", ["dice", "once_tp"]]
+ ],
+ "xw": [],
+ "ops": [
+  {
+   "n": "Sanctifier Confessor",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 10,
+   "wp": [["Mace of Censure", "M", 4, 3, 5, 5, "Brutal, Shock"]],
+   "ab": [["Lead the Procession", ["limit"]], ["Commanding Declamation", ["apl", "counteract", "limit"]]],
+   "act": []
+  },
+  {
+   "n": "Sanctifier Cherub",
+   "apl": 2,
+   "mv": 7,
+   "sv": 5,
+   "w": 5,
+   "wp": [["Incentiviser", "M", 3, 5, 1, 3, "Shock"]],
+   "ab": [["Cherub", ["apl", "limit", "marker", "order"]], ["Fly", ["limit"]]],
+   "act": [["Incentivise", "1AP", ["action", "apl", "limit", "until"]]]
+  },
+  {
+   "n": "Sanctifier Conflagrator",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 7,
+   "wp": [
+    ["Twin hand flamers (focused)", "R", 4, 2, 3, 3, "Range 6\", Saturate, Torrent 2\", Blaze"],
+    ["Twin hand flamers (twin torrent)", "R", 4, 2, 3, 3, "Range 6\", Saturate, Torrent 0\", Twin Torrent, Blaze"],
+    ["Gun butts", "M", 4, 4, 2, 3, ""]
+   ],
+   "ab": [["Twin Torrent", ["limit", "weaponrule"]], ["Sanctification Rack", ["once_tp"]]],
+   "act": []
+  },
+  {
+   "n": "Sanctifier Death Cult Assassin",
+   "apl": 3,
+   "mv": 6,
+   "sv": 5,
+   "w": 8,
+   "wp": [["Throwing knives", "R", 4, 3, 2, 5, "Range 6\", Silent"], ["Ritual blades", "M", 4, 2, 4, 6, ""]],
+   "ab": [["Bladed Stance", ["dice", "limit"]]],
+   "act": [["Trained Assassin", "1AP", ["action", "limit", "order"]]]
+  },
+  {
+   "n": "Sanctifier Drill Abbot",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 7,
+   "wp": [["Great hammer", "M", 4, 4, 4, 4, "Brutal, Shock"]],
+   "ab": [["Schola Progenium Disciplinarian", ["ignore"]], ["Null Skull", ["apl", "limit"]]],
+   "act": []
+  },
+  {
+   "n": "Sanctifier Persecutor",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 7,
+   "wp": [["Hand flamer", "R", 4, 3, 3, 3, "Range 6\", Saturate, Torrent 1\", Blaze"], ["Eviscerator", "M", 4, 4, 5, 6, "Brutal"]],
+   "ab": [["Merciless Castigation", ["free", "limit"]], ["Fanatical Retribution", ["dice"]]],
+   "act": []
+  },
+  {
+   "n": "Sanctifier Miraculist",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 7,
+   "wp": [
+    ["Holy light", "R", 4, 2, 4, 3, "Range 8\", Devastating 3, Limited 1, Piercing 1, Saturate, Blaze"],
+    ["Wreathe in fire", "R", 4, 2, 4, 4, "Blast 1\", Limited 1, Wreathed, Blaze"],
+    ["Burning hands", "M", 1, 2, 7, 8, "Brutal, Limited 1, Blaze"],
+    ["Fists", "M", 2, 5, 1, 2, ""]
+   ],
+   "ab": [["Wreathed", ["dice", "limit"]], ["Miracle", ["dice", "limit"]]],
+   "act": []
+  },
+  {
+   "n": "Sanctifier Missionary",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 8,
+   "wp": [
+    ["Brazier of holy fire", "R", 4, 2, 4, 4, "Range 4\", Saturate, Torrent 1\", Blaze"],
+    ["Meltagun", "R", 4, 4, 6, 3, "Range 6\", Devastating 4, Piercing 2"],
+    ["Ministorum flamer", "R", 4, 2, 4, 4, "Range 8\", Saturate, Torrent 2\", Blaze"],
+    ["Plasma gun (standard)", "R", 4, 4, 4, 6, "Piercing 1"],
+    ["Plasma gun (supercharge)", "R", 4, 4, 5, 6, "Hot, Lethal 5+, Piercing 1"],
+    ["Brazier of holy fire", "M", 4, 4, 4, 4, "Shock, Blaze"],
+    ["Chainsword", "M", 4, 4, 4, 5, ""],
+    ["Gun butt", "M", 3, 4, 2, 3, ""]
+   ],
+   "ab": [["Holy Relic", []], ["Spread the Word of the God-Emperor", ["weaponrule"]]],
+   "act": []
+  },
+  {
+   "n": "Sanctifier Preacher",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 7,
+   "wp": [["Hand flamer", "R", 4, 2, 3, 3, "Range 6\", Saturate, Torrent 1\", Blaze"], ["Chainsword", "M", 4, 4, 4, 5, ""]],
+   "ab": [["Defend the Faith", ["marker"]]],
+   "act": []
+  },
+  {
+   "n": "Sanctifier Reliquant",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 7,
+   "wp": [["Hand flamer", "R", 4, 2, 3, 3, "Range 6\", Saturate, Torrent 1\", Blaze"], ["Gun butt", "M", 3, 4, 2, 3, ""]],
+   "ab": [["Cult Icon", ["apl", "marker"]], ["Imperial Cult Devotion", ["once_tp", "order"]]],
+   "act": []
+  },
+  {
+   "n": "Sanctifier Salvationist",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 7,
+   "wp": [["Soulstave", "M", 3, 5, 2, 3, ""]],
+   "ab": [["Conversion Field", ["stat"]]],
+   "act": [["Medikit", "1AP", ["action", "heal", "limit"]]]
+  }
+ ]
+}

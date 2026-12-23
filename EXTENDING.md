@@ -6,6 +6,8 @@ built-in data at start-up, so new kill teams, mission packs, killzones, equipmen
 not need changes to the game engine.
 
 Edit `src/core/ktx.js`, then build, test and release as described in CLAUDE.md.
+`node tools/stress.cjs` plays new teams, packs, modes and equipment by itself and lists every official rule of a
+new team that no check looks at yet; what to add then is explained in `tools/stress/README.md`.
 
 ## Rules for every entry
 

@@ -1,0 +1,278 @@
+/* Every ploy, ability, faction rule and piece of equipment that changes dice, in a real game: the rule is switched on with the buttons of
+   the tracker, then many dice are compared with the reference with and without the rule. Result per rule:
+     auto      applied by itself                 tap    applied after one more tap in the dice helper (checkbox or "Set ..." button)
+     reminder  only a text, the players change the dice themselves
+     none      not even mentioned in the dice helper
+     wrong     something is applied, but not what the official text says */
+const R = require('../rules.cjs'),
+  { always, EFFECTS } = require('../effects.cjs'),
+  D = require('../duel.cjs'),
+  { compare } = require('./fight.cjs');
+const QUIRKS = ['severeOff', 'rendAuto', 'tieCrit', 'resistDev'],
+  FQUIRKS = ['severeOff', 'rendAuto', 'noIdleBlock'],
+  KEYS = ['valid', 'hit', 'atk', 'auto', 'C', 'N', 'dev', 'dice', 'coverN', 'coverC', 'CS', 'NS', 'dmg'];
+const LEVEL = { auto: 'applied by itself', tap: 'applied after one more tap', reminder: 'only a text, not applied', none: 'neither applied nor mentioned in the dice helper', wrong: 'applied in a wrong way' };
+
+/* a kill team that contains this operative */
+const roster = (d, team, op) => D.roster(d.teams.find(y => y.key === team), [op]);
+/* one situation in the tracker; returns what the dice helper computes for the given dice, before and after help */
+class Situation {
+  constructor(t, app, e, foe) {
+    Object.assign(this, { t, app, e, foe });
+    this.ownAtt = e.role === 'att';
+    this.shoot = e.mode === 'shoot';
+    const d = t.data,
+      op = (team, k) => d.teams.find(x => x.key === team).ops.find(o => o.k === k);
+    this.op = op(e.team, e.op);
+    this.fop = op(foe.team, foe.op);
+    this.tactics = e.tactics || (e.team === 'angel-of-death' ? ['Mobile', 'Resolute'] : []);
+    this.ftactics = foe.tactics || ['Mobile', 'Resolute'];
+  }
+  /* weapon rows of the attacker and (in a fight) the defender */
+  rows() {
+    const { e, t } = this,
+      own = e.grenade !== undefined ? t.official.core.grenades[e.grenade] : this.op.wp.concat(t.data.teams.find(x => x.key === e.team).xw).find(w => w[0] === e.w);
+    let mine = own && own.slice(0, 7);
+    if (mine && e.wAs === 'R') mine = [mine[0], 'R', mine[2], mine[3], mine[4], mine[5], ['Range 2"'].concat(String(mine[6]).split(', ').filter(x => x && x !== 'Brutal')).join(', ')];
+    return this.ownAtt ? [mine, this.shoot ? null : this.foe.w] : [this.foe.w, this.shoot ? null : mine];
+  }
+  async start() {
+    const { app, e, foe, t } = this,
+      eq = e.equip ? { ['f:' + e.equip]: 1 } : {};
+    this.ids = await app.run('scene', {
+      game: { teams: [e.team, foe.team], rosters: [roster(t.data, e.team, e.op), roster(t.data, foe.team, foe.op)], equip: [eq, {}], tactics: [this.tactics, this.ftactics] },
+      opt: { ploys: e.strat ? [[e.strat[0]], []] : [[], []], choice: e.strat && e.strat[1] ? { [e.strat[0]]: e.strat[1] } : {} },
+      ops: [e.op, foe.op],
+      put: [{ w: e.wounds, tok: e.tok, gore: e.gore }, { tok: e.foeTok, w: e.foeInjured ? Math.max(1, Math.ceil(this.fop.w / 2) - 1) : undefined }],
+      active: this.ownAtt ? 0 : 1,
+      acts: (e.act || []).concat(e.unique ? ['unique:' + e.unique] : []),
+    });
+  }
+  /* firefight ploys and buttons; returns a reason if the tracker does not allow it */
+  async use() {
+    const { app, e } = this;
+    if (e.fire) {
+      const why = await app.run('ploy', 0, e.fire[0]);
+      if (why) return why;
+      if (e.fire[1]) await app.run('choose', 0, 'Combat Doctrine', e.fire[1]);
+    }
+    if (e.button) await app.run('tap', e.button);
+    return '';
+  }
+  async aim() {
+    const { app, e, foe, t } = this,
+      [me, it] = this.ids,
+      [wa, wb] = this.rows();
+    this.c = Object.assign(this.shoot ? { cover: t.pick(['none', 'light', 'heavy']), near: 0, obscured: 0, conceal: 0, vantage: t.pick([0, 0, 1, 2]), improved: 'extra', stealthy: t.pick(['extra', 'crit']) } : { assist: [t.int(0, 1), t.int(0, 1)] }, e.c, foe.c);
+    const att = this.ownAtt ? me : it,
+      def = this.ownAtt ? it : me;
+    if (this.shoot) await app.run('put', def, { order: this.c.conceal ? 'Conceal' : 'Engage' });
+    await app.run('aim', { mode: e.mode, att, def, weapon: wa && wa[0], defWeapon: wb && wb[0], c: this.c });
+    this.info = [await app.run('op', me), await app.run('op', it)];
+  }
+  /* modifiers of one side: what is always on, and the rule (effect). x = what always() has to know */
+  mods(own, x, effect) {
+    const { e } = this;
+    if (e.extra === 'ALWAYS') return always(own && !effect ? Object.assign(x, { op: '', w: { n: '', x: [], r: {} }, tactics: [], foeTok: {} }) : x);
+    return always(x).concat((effect && (own ? e.own : e.foe)) || []);
+  }
+  /* the two sides for the reference; effect = with the modifiers of the rule */
+  spec(dice, effect) {
+    const { e, foe } = this,
+      [wa, wb] = this.rows(),
+      att = this.ownAtt ? 0 : 1,
+      side = i => {
+        const own = i === 0,
+          isAtt = i === att,
+          row = isAtt ? wa : wb,
+          w = row ? R.weapon(row) : { n: '', x: [], r: {} };
+        const mods = this.mods(own, { team: own ? e.team : foe.team, op: own ? e.op : foe.op, att: isAtt, def: !isAtt, shoot: this.shoot, fight: !this.shoot, w, tactics: own ? this.tactics : this.ftactics, moved: isAtt && (e.act || []).some(a => /^(chg|fb|rep)$/.test(a)), foeTok: (own ? e.foeTok : e.tok) || {} }, effect);
+        return { w, injured: this.info[i].injured, save: +(own ? this.op : this.fop).sv || parseInt((own ? this.op : this.fop).sv, 10), wounds: this.info[i].w, mods, assist: (this.c.assist || [0, 0])[isAtt ? 0 : 1] };
+      };
+    return { att: side(att), def: side(1 - att), c: this.c, dice };
+  }
+  dice(n) {
+    const { t } = this;
+    return Array.from({ length: n }, () => (this.shoot ? { a: t.roll(9), d: t.roll(6), resist: t.int(1, 6) } : { a: t.roll(9), b: t.roll(9), r: Array.from({ length: 12 }, t.rnd), resist: t.int(1, 6) }));
+  }
+  /* compares with the reference: with = like the rule says, without = as if the rule did not exist */
+  async measure(n) {
+    const { app, t } = this,
+      list = this.dice(n),
+      got = await app.run(this.shoot ? 'shotsNow' : 'fightsNow', list);
+    let w = 0,
+      o = 0,
+      dif = 0,
+      ex = '';
+    list.forEach((s, i) => {
+      t.count();
+      const fits = eff => {
+        const spec = this.spec(s, eff);
+        if (!this.shoot) {
+          let x = null;
+          return R.explain(q => (x = compare(spec, got[i], q)), () => !x || x.k === 'said', FQUIRKS) && { said: x };
+        }
+        const poison = spec.att.w.x.includes('Poison') || (eff && (this.e.own || []).some(m => m.x));
+        return !!R.explain(q => R.shoot(spec, q), x => KEYS.every(k => x[k] === got[i][k]) && (!poison || !this.e.own || !this.e.own.some(m => m.x) || got[i].poison === undefined || got[i].poison === x.poison), QUIRKS);
+      };
+      const a = fits(true),
+        b = fits(false);
+      a && w++;
+      b && o++;
+      if (this.shoot) JSON.stringify(R.shoot(this.spec(s, true))) !== JSON.stringify(R.shoot(this.spec(s, false))) && dif++;
+      else dif++;
+      if (!a && !ex) ex = this.show(s, got[i]);
+      if (a && a.said) t.find('fight.announced', `${this.show(s, got[i])} (${this.name || this.e.rule})`, a.said.ignored ? 'damage that is ignored' : this.name || this.e.rule);
+    });
+    return { n, w, o, dif, ex, log: this.shoot ? got.map(x => [x.C, x.N, x.dice, x.CS, x.NS, x.dmg, +x.valid]) : got.map(x => x.log.map(y => y.after.left.join('/')).join(' ')) };
+  }
+  show(s, g) {
+    const spec = this.spec(s, true),
+      [wa, wb] = this.rows();
+    if (this.shoot) {
+      const x = R.shoot(spec);
+      return `${wa[0]} at ${this.ownAtt ? this.fop.n : this.op.n}, dice ${s.a.slice(0, x.atk - x.auto).join(' ')} against ${s.d.slice(0, x.roll).join(' ') || 'none'}: ${KEYS.filter(k => x[k] !== g[k]).map(k => `${k} ${g[k]} instead of ${x[k]}`).join(', ') || 'same numbers, other allocation'}`;
+    }
+    const b = compare(spec, g, { noIdleBlock: 1 });
+    return `${wa[0]} against ${wb[0]}, dice ${s.a.slice(0, wa[2]).join(' ')} against ${s.b.slice(0, wb[2]).join(' ')}: ${b ? b.t : ''}`;
+  }
+  /* re-rolls that the tracker offers for the dice of the group */
+  async offered(grp) {
+    const { app } = this;
+    await app.run('shotNow', { a: [2, 2, 3, 1, 2, 2, 3, 1, 2], d: [1, 1, 2, 1, 1, 1], b: [2, 2, 3, 1, 2, 2, 3, 1, 2] });
+    const l = await app.run('rerolls', grp);
+    await app.run('clear');
+    return l;
+  }
+}
+
+/* enemies that can show the effect: [{team, op, w: weapon row or null}] */
+function enemies(t, e) {
+  const need = e.mode === 'fight' ? 'M' : e.role === 'att' ? null : 'R',
+    L = [];
+  t.data.teams.forEach(x => x.ops.forEach(o => (need ? o.wp.filter(w => w[1] === need) : [null]).forEach(w => {
+    if (w && e.foeRule && !e.foeRule.some(k => R.weapon(w).r[k])) return;
+    if (w && e.foeDmg && w[5] < e.foeDmg) return;
+    if (w && /Heavy/.test(w[6]) && e.act) return;
+    if (o.k === 'cher' && e.mode === 'shoot' && e.role === 'att') return; // can hardly be selected as a target
+    L.push({ team: x.key, op: o.k, w });
+  })));
+  return L;
+}
+/* one part per team, so that they run side by side */
+module.exports.parts = [...new Set(EFFECTS.map(e => e.team))].map(team => ({
+  name: 'effects ' + team,
+  what: 'every ploy, ability, faction rule and equipment of this team that changes dice, switched on in a real game',
+  async run(t) {
+    const app = await t.app(),
+      all = t.data.teams;
+    t.results = [];
+    for (const e of EFFECTS.filter(x => x.team === team)) {
+      const id = [e.team, e.rule, e.note, e.mode, e.role].filter(Boolean).join(', ');
+      t.seen(e.team + e.rule);
+      const L = enemies(t, e),
+        /* one enemy operative of every team, all of them in the long run */
+        list = t.long ? L : (t.quick ? [t.pick(L)] : all.map(x => L.filter(y => y.team === x.key)).filter(l => l.length).map(l => t.pick(l)));
+      let level = '',
+        ex = '',
+        rank = ['auto', 'tap', 'reminder', 'none', 'wrong'];
+      /* the dice of some enemies never show a difference: then another one is taken */
+      for (let i = 0; i < list.length || (!level && i < 6); i++) {
+        const foe = list[i] || t.pick(L);
+        let r;
+        try {
+          r = await situation(t, app, e, foe);
+        } catch (err) {
+          r = { level: 'none', ex: String(err.message).split('\n')[0].replace(/^page.evaluate: Error: /, '') };
+        }
+        if (!r) continue;
+        if (rank.indexOf(r.level) > rank.indexOf(level)) {
+          level = r.level;
+          ex = r.ex;
+        }
+      }
+      t.log(id + ': ' + level);
+      t.results.push(Object.assign({ level, ex }, e));
+      if (!level) t.find('suite.effect', `${id}: no dice showed a difference; the entry in effects.cjs needs other weapons or conditions`);
+      const fine = e.noChange || e.reroll === 'none' ? level === 'auto' : level === 'auto' || (level === 'tap' && e.choice);
+      if (level && !fine) t.find(`effect.${level}.${e.team}.${e.rule}`, `${e.note ? e.note + ', ' : ''}${e.mode === 'shoot' ? (e.role === 'att' ? 'shooting' : 'being shot at') : e.role === 'att' ? 'fighting' : 'retaliating'}: ${LEVEL[level]}${ex ? '. ' + ex : ''}`);
+    }
+  },
+}));
+async function situation(t, app, e, foe, Kind) {
+  const s = new (Kind || Situation)(t, app, e, foe),
+    n = t.long ? 80 : e.mode === 'shoot' ? 50 : 25,
+    name = (e.control || e.rule).replace(/[()]/g, '.');
+  await s.start();
+  const before = async () => {
+    await s.aim();
+    return app.run('says', name);
+  };
+  /* re-rolls */
+  if (e.reroll || e.foeReroll) {
+    const why = await s.use();
+    if (why) return { level: 'none', ex: 'the tracker does not allow it: ' + why };
+    await s.aim();
+    const grp = e.dice || (e.role === 'att' ? 'a' : 'b'),
+      g = e.foeReroll ? (e.role === 'att' ? 'b' : 'a') : grp,
+      want = e.reroll || e.foeReroll,
+      l = await s.offered(g),
+      mine = l.filter(x => new RegExp(e.as || (e.rule === 'Adjust Doctrine' ? 'Combat Doctrine' : e.rule), 'i').test(x[0]));
+    t.count();
+    if (e.foeReroll) return l.length ? { level: (await app.run('says', name)) ? 'reminder' : 'none', ex: 're-rolls are still offered: ' + l.map(x => x[0]).join(', ') } : { level: 'auto' };
+    if (want === 'none') return mine.length ? { level: 'wrong', ex: 're-roll offered although the rule gives none: ' + mine.map(x => x[0]).join(', ') } : { level: 'auto' };
+    if (mine.some(x => x[1] === want) && mine.every(x => x[1] === want)) return { level: 'auto' };
+    if (mine.length) return { level: 'wrong', ex: 'offered re-roll: ' + mine.map(x => x[0] + ' (' + x[1] + ')').join(', ') + ', official: ' + want };
+    const h = await app.run('help', name, e.role === 'att' ? 0 : 1),
+      l2 = await s.offered(g);
+    if (h.length && l2.some(x => x[1] === want)) return { level: 'tap' };
+    return { level: (await app.run('says', name)) ? 'reminder' : 'none', ex: 'no such re-roll is offered' };
+  }
+  /* what the dice helper says and offers before the firefight ploy is used */
+  let pre = false;
+  if (e.fire) pre = await before();
+  const why = await s.use();
+  if (why) return { level: 'none', ex: 'the tracker does not allow it: ' + why };
+  await s.aim();
+  let m = await s.measure(n);
+  /* rare dice: try again before giving up */
+  for (let i = 0; i < 24 && !m.dif && !e.noChange && !e.weapon; i++) m = await s.measure(n);
+  t.log(m.log);
+  /* a rule that gives a weapon: it is enough that the weapon is offered and right */
+  if (e.weapon) return m.w === n ? { level: 'auto' } : { level: 'wrong', ex: m.ex };
+  if (!m.dif && !e.noChange) return null;
+  if (e.noChange) return m.w === n ? { level: 'auto' } : { level: 'wrong', ex: m.ex };
+  if (m.w === n) return m.o === n ? null : { level: 'auto' };
+  if (m.o < n) return { level: 'wrong', ex: m.ex };
+  /* not applied by itself: use what the dice helper offers */
+  const says = await app.run('says', name),
+    h = await app.run('help', name, e.role === 'att' ? 0 : 1);
+  let how = h.length ? 'after' : '';
+  if (h.length) {
+    const m2 = await s.measure(n);
+    if (m2.w === n) return { level: 'tap', ex: h.join(', ') };
+    if (m2.o < n) return { level: 'wrong', ex: `with "${h.join(', ')}": ${m2.ex}` };
+  }
+  if (e.field && says) {
+    await app.run('field', e.field[0], e.field[1]);
+    const m3 = await s.measure(n);
+    if (m3.w === n) return { level: 'tap', by: 'field', ex: 'by the setting that the text asks for' };
+  }
+  /* a firefight ploy: perhaps the button is only there before the ploy is used */
+  if (e.fire && pre && !how) {
+    const s2 = new (Kind || Situation)(t, app, e, foe);
+    await s2.start();
+    await s2.aim();
+    const h2 = await app.run('help', name, e.role === 'att' ? 0 : 1);
+    if (h2.length) {
+      let m4 = await s2.measure(n);
+      for (let i = 0; i < 24 && m4.w < n && m4.o === n; i++) m4 = await s2.measure(n); // the same answer with every enemy
+      if (m4.w === n) return { level: 'tap', by: 'before', ex: `only before the ploy is used: ${h2.join(', ')}` };
+      if (m4.o < n) return { level: 'wrong', ex: `with "${h2.join(', ')}" (only offered before the ploy is used): ${m4.ex}` };
+    }
+    return { level: says ? 'reminder' : 'reminder', ex: says ? m.ex : 'the text disappears from the dice helper as soon as the ploy is used. ' + m.ex };
+  }
+  return { level: says ? 'reminder' : 'none', ex: m.ex };
+}
+Object.assign(module.exports, { Situation, situation, enemies, LEVEL });
+module.exports.roster = roster;

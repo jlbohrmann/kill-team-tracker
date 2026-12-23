@@ -1,0 +1,130 @@
+{
+ "team": "goremonger",
+ "source": "https://wahapedia.ru/kill-team3/kill-teams/goremonger/",
+ "updated": "October 2026",
+ "size": 8,
+ "pick": [
+  [1, ["Goremonger Blood Herald"]],
+  [7, ["Goremonger Aspirant", "Goremonger Bloodtaker", "Goremonger Impaler", "Goremonger Inciter", "Goremonger Skullclaimer", "Goremonger Stalker"]]
+ ],
+ "most": {"Goremonger Aspirant": 99},
+ "tokens": [
+  "Gore Tank token (full)",
+  "Bleeding token",
+  "Gory Totem marker",
+  "Gore Tank token (half)",
+  "Claim Skull token",
+  "Chaos Sigil token",
+  "Impending Apotheosis token",
+  "Bloody Cadaver marker",
+  "Wrist Chains token"
+ ],
+ "arch": ["Recon", "Seek & Destroy"],
+ "fac": [
+  ["Runes of Khorne", ["limit"]],
+  ["Gore Tanks", ["limit"]],
+  ["Sanguavitae", ["counteract", "limit"]],
+  ["Rejuvenate", ["counteract", "heal"]],
+  ["Mania", ["apl", "until"]],
+  ["Fury", []],
+  ["Rake", ["damage"]],
+  ["Surge", ["stat", "until"]],
+  ["Rage", ["stat", "until"]]
+ ],
+ "ploys": [
+  ["Enhanced Violence", "S", ["weaponrule"]],
+  ["Augmented Endurance", "S", ["dice", "reroll"]],
+  ["Gory Tenacity", "S", []],
+  ["Hunt for Blood", "S", ["free", "limit"]],
+  ["Unbridled Aggression", "F", ["dice", "until", "weaponrule"]],
+  ["Gorethirst", "F", ["counteract", "limit", "order"]],
+  ["Destructive Demise", "F", ["damage"]],
+  ["Lacerate Flesh", "F", ["counteract", "damage", "limit"]]
+ ],
+ "eq": [
+  ["Gory Totem", ["dice", "limit", "marker", "reroll"]],
+  ["Bloody Cadaver", ["marker"]],
+  ["Chaos Sigil", ["dice", "once_tp", "until"]],
+  ["Wrist Chains", ["ignore", "once_tp", "until", "weaponrule"]]
+ ],
+ "xw": [],
+ "ops": [
+  {
+   "n": "Goremonger Blood Herald",
+   "apl": 2,
+   "mv": 7,
+   "sv": 5,
+   "w": 11,
+   "wp": [["Icon of Khorne", "R", 4, 2, 4, 4, "Range 8\", Saturate"], ["Chainblade", "M", 4, 3, 4, 5, "Rending"]],
+   "ab": [["Khorne's Favour", ["limit"]], ["Impending Apotheosis", ["damage", "dice", "ignore", "once_battle"]]],
+   "act": []
+  },
+  {
+   "n": "Goremonger Aspirant",
+   "apl": 2,
+   "mv": 7,
+   "sv": 5,
+   "w": 10,
+   "wp": [["Autopistol", "R", 4, 4, 2, 3, "Range 8\""], ["Chainglaive", "M", 4, 3, 4, 5, "Rending"]],
+   "ab": [["Obsessive Bloodlust", ["free", "limit", "once_tp"]]],
+   "act": []
+  },
+  {
+   "n": "Goremonger Bloodtaker",
+   "apl": 2,
+   "mv": 7,
+   "sv": 5,
+   "w": 10,
+   "wp": [["Autopistol", "R", 4, 4, 2, 3, "Range 8\""], ["Ritual blade", "M", 4, 3, 3, 5, "Ritual"]],
+   "ab": [["Ritual", ["damage"]]],
+   "act": [["Transfusion Ritual", "1AP", ["action", "limit"]]]
+  },
+  {
+   "n": "Goremonger Impaler",
+   "apl": 2,
+   "mv": 7,
+   "sv": 5,
+   "w": 10,
+   "wp": [
+    ["Autopistol", "R", 4, 4, 2, 3, "Range 8\""],
+    ["Fleshskewer (ranged)", "R", 4, 3, 4, 5, "Range 8\", Piercing Crits 1, Stun, Drag"],
+    ["Fleshskewer (stab)", "M", 4, 3, 3, 4, ""]
+   ],
+   "ab": [["Drag", ["damage", "dice", "ignore", "limit"]]],
+   "act": [["Gore-fuel", "1AP", ["action", "limit", "weaponrule"]]]
+  },
+  {
+   "n": "Goremonger Inciter",
+   "apl": 2,
+   "mv": 7,
+   "sv": 5,
+   "w": 10,
+   "wp": [
+    ["Dual autopistols (focused)", "R", 4, 3, 2, 2, "Range 8\", Ceaseless, Devastating 1, Rending"],
+    ["Dual autopistols (point-blank)", "M", 4, 3, 3, 4, "Ceaseless, Rending"]
+   ],
+   "ab": [["Incite the Hunt", ["counteract", "damage", "token"]]],
+   "act": [["Dash and Spray", "1AP", ["action", "free", "limit"]]]
+  },
+  {
+   "n": "Goremonger Skullclaimer",
+   "apl": 2,
+   "mv": 7,
+   "sv": 5,
+   "w": 10,
+   "wp": [["Autopistol", "R", 4, 4, 2, 3, "Range 8\""], ["Great chainaxe", "M", 4, 3, 5, 6, "Brutal"]],
+   "ab": [["Brutish", ["dice"]], ["Claim Skull", ["cp", "once_tp"]]],
+   "act": []
+  },
+  {
+   "n": "Goremonger Stalker",
+   "apl": 2,
+   "mv": 7,
+   "sv": 5,
+   "w": 10,
+   "wp": [["Autopistol", "R", 4, 4, 2, 3, "Range 8\""], ["Pickrippers", "M", 4, 3, 4, 5, "Rending"]],
+   "ab": [["Climbing Picks", []], ["Rooftop Stalker", ["weaponrule"]]],
+   "act": []
+  }
+ ]
+}
