@@ -77,6 +77,12 @@ function frDoused() {
     o = dOp(1);
   return !!(frOn() && d.mode === 'shoot' && isT(d.as, 'sanctifiers') && (d.aw.x || []).includes('Blaze') && o && o.tok && o.tok.doused);
 }
+/* using a weapon with Blaze against an operative removes its Doused token, whether it hit or not */
+function frDry(o, s, w) {
+  if (!frOn() || !isT(s, 'sanctifiers') || !(w.x || []).includes('Blaze') || !o.tok.doused) return;
+  o.tok.doused = 0;
+  log(o.name + ' loses Doused');
+}
 function frWSide(w) {
   const d = D();
   return w === d.aw ? d.as : w === d.dw ? d.ds : null;

@@ -25,8 +25,8 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | ui/datacards.js | 100 | Order symbols, operative cards (Activate, active operative) and one-line operatives that open when tapped |
 | rules/action-limits.js | 119 | Which actions, orders and weapons are possible right now, with the reason if not |
 | rules/rule-info.js | 501 | Texts of the info pop-ups (own summaries) |
-| rules/faction-rules.js | 376 | Chapter Tactics and other faction rules that change the game |
-| rules/operative-abilities.js | 664 | Abilities of single operatives |
+| rules/faction-rules.js | 382 | Chapter Tactics and other faction rules that change the game |
+| rules/operative-abilities.js | 668 | Abilities of single operatives |
 | rules/equipment-info.js | 304 | Long equipment explanations |
 | rules/tokens.js | 200 | One table of all operative tokens and team markers (Gore Tank, Poison, Totem ...) and their symbols beside the health bar. New team = new entry, see EXTENDING.md |
 | rules/effects.js | 184 | Active effects of an operative, colour-coded by the kind of rule they come from; totals of APL and Move |
@@ -47,7 +47,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | ui/side-panels.js | 228 | Operatives, scoring, ploys and rules tabs; objective marker states |
 | ui/setup.js | 253 | Setup screen and master render |
 | core/events.js | 637 | Click and input handling |
-| dice/roller.js | 961 | Dice roller: attack, defence, damage |
+| dice/roller.js | 969 | Dice roller: attack, defence, damage |
 | dice/reroll.js | 235 | Re-rolls only through a rule that allows them: finds the available rules and the pop-up to choose one |
 | dice/team-helpers.js | 223 | Team data in setup and dice roller |
 | map/layouts.js | 233 | Layout registry: official maps, custom layouts, saving |

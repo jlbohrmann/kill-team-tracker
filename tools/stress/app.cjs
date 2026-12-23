@@ -175,7 +175,7 @@ function LIB(o) {
       const p = document.getElementById('p-dice');
       $$('[data-a=d-strike]', p).forEach(b => !b.disabled && L.push([k, 'strike', i, -1, b.textContent]));
       $$('[data-a=d-block]', p).forEach(b => {
-        const w = F.tok[1 - F.turn][+b.dataset.j].k;
+        const w = +b.dataset.j < 0 ? 'idle' : F.tok[1 - F.turn][+b.dataset.j].k;
         if (!b.disabled && !L.some(x => x[0] === k && x[1] === w)) L.push([k, w, i, +b.dataset.j, b.textContent]);
       });
       F.pick = null;

@@ -142,6 +142,8 @@ function abShotNotes(A, X) {
     h += `<p class="hint"><b>Drag:</b> move the target up to ${2 * (X.best.remC + X.best.remN)}" towards the Impaler (2 × unblocked successes, as close as possible). Then you can discard any unblocked successes.</p>`;
   return h;
 }
+/* the ability that ignores one Normal Dmg attack dice, by its operative */
+const abIh = side => ((dOp(side) || {}).tpl === 'her' ? 'Impending Apotheosis' : 'Iron Halo');
 function abMir(o, nw) {
   if (nw > 0) return nw;
   if (abOn() && o.tpl === 'mira' && !o.mir) {
@@ -544,8 +546,10 @@ function abFightHint(F, s) {
     h +=
       '<p class="hint"><b>Fanatical Retribution:</b> before it\'s removed, the Persecutor strikes with one of its unresolved successes.</p>';
   if (F.bs === s) h += '<p class="hint"><b>Bladed Stance:</b> use this success to block.</p>';
-  if (!F.log.length && !F.bsUsed && F.turn === 0 && abO(1, 'dca') && F.tok[1].some(t => !t.u))
-    h += '<div class="row" style="margin:4px 0"><button data-a="d-bs">Bladed Stance: defender blocks first</button></div>';
+  /* before the normal order begins, and only if there is something to block */
+  const B = F.go || F.bs != null ? [] : [0, 1].filter(i => abO(i, 'dca') && !(F.bsd || []).includes(i) && F.tok[i].some(t => !t.u && fBlocks(F, i, t).length));
+  if (B.length)
+    h += `<div class="row" style="margin:4px 0">${B.map(i => `<button data-a="d-bs" data-s="${i}">Bladed Stance: ${esc(fNames()[i])} blocks before the normal order</button>`).join('')}</div>`;
   return h;
 }
 function abEndAct(o) {
@@ -646,7 +650,7 @@ function opInfo(pk, n) {
     if (X.add) h += `<p class="ih">Additional rules</p>${ul(X.add)}`;
     if (X.act)
       h +=
-        `<p class="ih">Mission action${X.act.length > 1 ? 'en' : ''}</p>` +
+        `<p class="ih">Mission action${X.act.length > 1 ? 's' : ''}</p>` +
         X.act
           .map(
             ([an, ap, ef, re]) =>
