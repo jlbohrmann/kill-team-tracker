@@ -116,7 +116,7 @@ function frNotes(side) {
     if (o.gf && /fleshskewer/i.test(w.n || '') && !w.r.sev) L.push(['Gore-Fuel', 'Fleshskewer has Severe']);
     if (o.tpl === 'miss' && dOpt(side).stw && !w.r.sev) L.push(['Spread the Word of the God-Emperor', 'Weapons have Severe']);
     if (o.tpl === 'st' && d.mode === 'fight' && dOpt(side).rts && !w.r.rel) L.push(['Rooftop Stalker', 'Melee weapons have Relentless']);
-    if (!side && d.mode === 'shoot' && o.optics && d.cond.obs) L.push(['Optics', 'Target cannot be obscured']);
+    if (!side && d.mode === 'shoot' && o.optics && obsNow()) L.push(['Optics', 'Target cannot be obscured']);
   }
   return L;
 }

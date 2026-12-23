@@ -39,12 +39,13 @@ const part = size => ({
         list = all.filter(s => s.team === own.key || (!s.team && own === d.teams[0])).concat(own === d.teams[0] ? BASIC : []);
       for (const [when, moment] of WHEN)
         for (const s of list) {
-          await app.run('start', { teams: [own.key, foe.key], rosters: [D.roster(own, []), D.roster(foe, [])] }, 'fire', {});
+          await app.run('start', { teams: [own.key, foe.key], rosters: [D.roster(own, s.op || []), D.roster(foe, [])] }, 'fire', {});
           await app.run('show', 'ops');
           const ops = (await app.run('state')).ops,
             side = s.on === 'foe' ? 1 : 0,
             on = ops[side],
-            id = on[1].id;
+            op = s.op ? on.find(o => s.op.includes(o.tpl)) : on[1], // some statuses belong to one operative
+            id = op.id;
           if (when === 'active') {
             if (s.put && s.n !== 'Wounds') continue; // order, ready and incapacitated change with the activation itself
             await app.run('activate', id, 'Engage');
@@ -63,7 +64,7 @@ const part = size => ({
           t.check(
             seen.some(x => word.test(x)),
             `screen.${when}.${s.apl ? 'APL −1' : s.n}`,
-            `${s.n} on ${on[1].name} ${moment}, ${size}: ${seen.length ? 'only this changes on the screen: ' + seen.join(', ').slice(0, 160) : 'nothing changes on the screen, only after tapping'}`,
+            `${s.n} on ${op.name} ${moment}, ${size}: ${seen.length ? 'only this changes on the screen: ' + seen.join(', ').slice(0, 160) : 'nothing changes on the screen, only after tapping'}`,
           );
         }
       /* strategy ploys that are in use: both players must be able to see them, whoever is active */

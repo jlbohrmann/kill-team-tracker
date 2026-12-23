@@ -28,12 +28,10 @@ function wpWhy(a, o, x) {
   return '';
 }
 function shootWhy(a, o) {
-  const t = tplOf(a.s, o),
-    L = t && t.wp ? t.wp.filter(x => x[1] === 'R') : null;
-  if (!L) return o.order === 'C' ? 'Conceal order' : '';
-  if (o.order !== 'C' && ['frag', 'krak'].some(k => (g().eq[a.s] || {})[k] > 0)) return '';
+  if (!tplOf(a.s, o)) return o.order === 'C' ? 'Conceal order' : '';
+  const L = wpsOf(a.s, o).filter(x => x[1] === 'R');
   if (!L.length) return 'no ranged weapon';
-  const w = L.map(x => wpWhy(a, o, x));
+  const w = L.map(x => wpNo(a, a.s, o, x));
   return w.every(Boolean) ? w[0] : '';
 }
 /* reason why action k (cost c) is impossible, '' = possible. twice = a rule allows it a second time */
@@ -82,7 +80,8 @@ function actsNow(a, o) {
       const c = X.cost(k, c0);
       return { k, n: actName(a, o, k, n), c, w: X.extra(k) || actWhy(a, o, k, c, X.apl, X.twice(k)) };
     })
-    .concat((abOn() && UACT[o.tpl] ? UACT[o.tpl] : []).map(([k, n]) => ({ k, n, c: 1, u: 1, w: uaWhy(a, o, k) || (ap + 1 > X.apl ? 'not enough AP' : '') })))
+    .concat((abOn() && UACT[o.tpl] ? UACT[o.tpl] : []).map(([k, n]) => ({ k, n, c: 1, u: 1, t: UTX[k], i: 'ua|' + k, w: uaWhy(a, o, k) || (ap + 1 > X.apl ? 'not enough AP' : '') })))
+    .concat(eaList(a, o, X.apl))
     .concat(opActsNow(a, o));
 }
 /* only what is possible now; everything else is named under "Why not?" */
@@ -92,8 +91,8 @@ function actsHtml(a, o) {
       x.op
         ? withInfo(`<button data-a="o:act" data-k="${esc(x.n)}">${esc(x.n)}<i>${x.c}AP</i></button>`, opKey(x.op), x.n)
         : x.u
-        ? withInfo(`<button data-a="f:ua" data-k="${x.k}" title="${esc(UTX[x.k])}">${esc(x.n)}<i>1AP</i></button>`, 'ua|' + x.k, x.n)
-        : withInfo(`<button data-a="do" data-k="${x.k}" data-c="${x.c}">${esc(x.n)}<i>${x.c}AP</i></button>`, actKey(x.k), x.n);
+          ? withInfo(`<button data-a="f:ua" data-k="${x.k}" title="${esc(x.t)}">${esc(x.n)}<i>${x.c}AP</i></button>`, x.i, x.n)
+          : withInfo(`<button data-a="do" data-k="${x.k}" data-c="${x.c}">${esc(x.n)}<i>${x.c}AP</i></button>`, actKey(x.k), x.n);
   return `<div class="acts">${L.filter(x => !x.w).map(b).join('')}${opTacBtn(a)}${withInfo('<button data-a="do" data-k="free" data-c="0">Free action<i>0AP</i></button>', 'kw|free', 'Free action')}</div>${whyHtml(
     L.filter(x => x.w).concat(frWhy(a, o)),
     L.some(x => !x.w),

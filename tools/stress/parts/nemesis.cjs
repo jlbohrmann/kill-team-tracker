@@ -388,7 +388,7 @@ async function versus(s, x) {
 async function against(s, x) {
   const d = s.t.data,
     npoKeys = x.npo || ['cadian', 'cadian', 'cadian'];
-  await s.run('start', { mode: 'njo', nm: x.nm || 'jo1', nalg: x.side || d.npoSide[npoKeys[0]], nrole: x.role, teams: [AoD, ''], rosters: x.mine ? [few(d, AoD)] : undefined, nnpo: npoKeys.map((k, i) => ({ k, name: (x.names || [])[i] })), nem: [x.mine ? nemesis(d, 'IMPERIUM', ['Violent Demise']) : null, x.nem ? nemesis(d, d.npoSide[npoKeys[0]], ['Violent Demise']) : null] }, x.to || 'fire', x.opt || {});
+  await s.run('start', { mode: 'njo', nm: x.nm || 'jo1', nalg: x.side || d.npoSide[npoKeys[0]], nrole: x.role, teams: [AoD, ''], rosters: x.mine ? [few(d, AoD)] : undefined, nnpo: npoKeys.map((k, i) => ({ k, name: (x.names || [])[i] })), nem: [x.mine ? nemesis(d, 'IMPERIUM', ['Violent Demise']) : null, x.nem ? nemesis(d, d.npoSide[npoKeys[0]], ['Violent Demise']) : null], equip: x.equip }, x.to || 'fire', x.opt || {});
   s.n = await s.run('nem', 0);
   s.e = await s.run('nem', 1);
 }
@@ -716,6 +716,35 @@ const STORIES = [
     await s.run('act', 'sht');
     const l = await s.run('aim', { mode: 'shoot', att: id, def: (await s.run('state')).ops[0][0].id });
     s.is(l.filter(w => !w[1]).map(w => w[0]).filter(n => !/bolt ?(pistol|gun)/i.test(n)), [], 'weapons offered for the second Shoot action beside bolt weapons');
+  }],
+  ['smoke', 'Smoke Grenade in games against NPOs: their activations count for its end, counteracting does not', async s => {
+    await against(s, { equip: [{ smoke: 1 }] });
+    const id = (await s.run('state')).ops[0][0].id,
+      left = async () => (await s.run('state')).smoke.map(x => x.left);
+    await s.run('activate', id, 'Engage');
+    await s.run('act', 'unique:Smoke Grenade');
+    await s.run('end');
+    await s.nextTP();
+    await s.run('press', '#step [data-a=smk][data-v="3"]');
+    await s.run('stack', 1, [1]);
+    await s.run('byCard', (await s.run('draw', 1)).offers[0][0], 'Engage');
+    await s.run('end');
+    s.is(await left(), [2], 'activations left after one of an NPO');
+    await s.run('put', id, { order: 'Engage' });
+    s.ok(await s.run('counter', id), 'the operative cannot counteract');
+    await s.run('end');
+    s.is(await left(), [2], 'activations left after counteracting');
+  }],
+  ['npo.limited', 'Limited x of an NPO: the uses of its weapon are counted', async s => {
+    await against(s, { npo: ['acolyte'] });
+    await s.run('stack', 1, [1]);
+    const id = (await s.run('draw', 1)).offers[0][0],
+      def = (await s.run('state')).ops[0][0].id,
+      free = async () => (await s.run('aim', { mode: 'shoot', att: id, def })).filter(w => /Demolition/.test(w[0]) && !w[1]).length;
+    await s.run('byCard', id, 'Engage');
+    s.is(await free(), 1, 'offered at first');
+    await s.run('hit', { mode: 'shoot', att: id, def, weapon: 'Demolition charge', a: [1, 1, 1, 1], d: [1, 1, 1], c: { cover: 'none' } });
+    s.is(await free(), 0, 'offered after its only use');
   }],
   ['npo.shield', 'Shield of the Lychguard: one block can block two successes', async s => {
     await against(s, { npo: ['lychguard'] });

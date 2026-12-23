@@ -48,7 +48,7 @@ function rrRules(grp) {
         if (w)
           (X.ap || [])
             .concat((X.apc && X.apc[ch]) || [])
-            .filter(a => a[0].includes(m) && a[1].includes(role) && HOW[a[2]])
+            .filter(a => (a[0].includes(m) || (w.thr && x.n === 'Enhanced Violence')) && a[1].includes(role) && HOW[a[2]])
             .forEach(a => {
               if (x.n === 'Enhanced Violence' && gore != null && gore !== { bal: 1, rel: 2 }[a[2]]) return;
               add(a[2], x.n + ': ' + WRK[a[2]][1], HOW[a[2]], 'Strategy Ploy. ' + (dn || ''));
@@ -66,10 +66,7 @@ function rrRules(grp) {
           if (ru['a:ard']) add('ard', x.n, 'any', 'Firefight Ploy, already used for this roll.');
           else if (!ployWhy(s, x)) add('ard', x.n, 'any', 'Firefight Ploy. ' + plx(s, x.n).dn, { cp: freeP(s, x) ? 0 : +x.c, id: x.id });
         });
-    if (grp === 'a' && m === 's' && G.eq && G.eq[s]) {
-      if (o && o.ammoTP === G.tp) add('ammo', 'Ammo Cache', 'one', 'Ammo Resupply performed this Turning Point.');
-      else if (G.eq[s].ammo > 0) add('ammo', 'Ammo Cache', 'one', 'Only if this operative performed Ammo Resupply (0AP) at the marker. Uses the cache for this TP.');
-    }
+    if (grp === 'a' && m === 's' && o && o.ammoTP === G.tp && ammoWp(s, o, w)) add('ammo', 'Ammo Cache', 'one', 'It performed Ammo Resupply in this Turning Point.');
     if (tm && !TD[tm]) add('team', 'Rule of ' + tname(s), 'any', "This team's rules are not stored in the tracker. Check that the rule allows a re-roll.");
   }
   if (w && o && o.nem) {
@@ -84,6 +81,11 @@ function rrRules(grp) {
   }
   return L;
 }
+/* Ammo Resupply only helps with weapons of the datacard */
+const ammoWp = (s, o, w) => {
+  const t = tplOf(s, o);
+  return !t || t.wp.some(x => x[0] === w.n);
+};
 const rrOpen = (grp, x) => !!x && atkOpenGrp(grp) && !x.auto && !x.rr && !cursed(grp, x) && !(D().res.f && grp !== 'd');
 /* can this rule re-roll this dice? */
 const rrFits = (grp, r, x) => rrOpen(grp, x) && (!r.v || x.v === r.v);
@@ -181,11 +183,6 @@ function rrDo(grp, m, k) {
     G.used[s].cr = (G.used[s].cr || 0) + 1;
   }
   if (k === 'ard' && r.id) usePloy(s, r.id);
-  if (k === 'ammo') {
-    const o = dOp(rrSide(grp));
-    if (!(o && o.ammoTP === G.tp)) G.eq[s].ammo--;
-    if (o) o.ammoTP = G.tp;
-  }
   R.ru[grp + ':' + k] = r.how === 'val' ? l[0].v : 1;
   const old = l.map(y => y.v);
   l.forEach(y => {

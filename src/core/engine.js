@@ -175,6 +175,8 @@ function enter(st) {
       }),
     );
     tmkReady();
+    tokReady();
+    smkReady();
     G.used = [{}, {}];
     G.paid = [{}, {}];
     G.pch = [{}, {}];
@@ -188,6 +190,7 @@ function enter(st) {
     G.turn = G.init;
     G.act = null;
   }
+  if (st === 'endtp') smkTick(1);
   if (st === 'end') {
     G.over = true;
     [0, 1].forEach(s => (G.peek[s] = true));
@@ -279,6 +282,7 @@ function startAct(s, id, ca) {
       o.inc = true;
       log(o.name + ' incapacitated');
       G.act = null;
+      smkTick();
       if (nem()) nAdvance();
       else G.turn = 1 - s;
       return;
@@ -296,6 +300,7 @@ function endAct() {
   else {
     o.st = 'X';
     abEndAct(o);
+    smkTick();
   }
   G.act = null;
   const nxt = 1 - a.s;

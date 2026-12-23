@@ -119,8 +119,8 @@ function renderStep() {
             const p = C.p[s],
               td = TD[p.team];
             const have = Object.keys(G.eq[s] || {});
-            const opts = EQUIP.filter(e => !have.includes(e[0]))
-              .map(e => [e[0], e[1]])
+            const opts = EQUIP.filter(e => !have.includes(e[0]) && !have.includes(GRPAIR[e[0]]))
+              .flatMap(e => [[e[0], e[1] + (GRPAIR[e[0]] ? ' (2x)' : '')]].concat(/^(stun|krak)$/.test(e[0]) ? [[GRPAIR[e[0]] + '+' + e[0], 'one of each: ' + eqName(GRPAIR[e[0]] + '+' + e[0])]] : []))
               .concat(td ? td.eq.filter(e => !have.includes('f:' + e[0])).map(e => ['f:' + e[0], e[0]]) : []);
             b += `<div class="box"><h3>${esc(pname(s))}: Equip</h3>${G.xeq && G.xeq[s] ? `<p class="sm">Additionally selected: <b>${esc(eqName(G.xeq[s]))}</b> <button class="mini" data-a="unxeq" data-s="${s}">Change</button></p>` : `<label class="f">Additional equipment<select data-g="xeq" data-s="${s}"><option value="">Select option…</option>${opts.map(o => `<option value="${esc(o[0])}">${esc(o[1])}</option>`).join('')}</select></label>`}<p class="hint">If it must be set up before the battle, set it up now.</p></div>`;
           }
@@ -196,7 +196,7 @@ function renderStep() {
         break;
       case 'fire':
         h = 'Firefight';
-        b = nem() ? nfireHtml() : fireHtml();
+        b = smkHtml() + (nem() ? nfireHtml() : fireHtml());
         break;
       case 'endtp':
         h = 'End of TP ' + G.tp;

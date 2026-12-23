@@ -15,6 +15,7 @@ function inPlay(k) {
 }
 function eqName(k) {
   if (k.startsWith('f:')) return k.slice(2);
+  if (k.includes('+')) return k.split('+').map(eqName).join(' and ');
   const e = EQUIP.find(x => x[0] == k);
   return e ? e[1] : k;
 }
@@ -122,16 +123,39 @@ function autoOpt(w) {
   d.opt[w] = Object.assign({}, (frOn() && td && td.def) || {}, (abOn() && t && t.def) || {});
   if (o && frOn()) d.opt[w].pois = !!(o.tok && o.tok.poison);
 }
-/* the weapons of an operative right now, rows as in the team data: its datacard, changed or extended by equipment */
+/* the weapons of an operative right now, rows as in the team data: its datacard, changed by equipment, and what gearWps adds */
 function wpsOf(s, o) {
-  const t = tplOf(s, o),
-    td = tdOf(s),
-    has = n => isTeamOp(o) && eqHas(s, n);
-  if (!t) return [];
-  let L = t.wp;
-  if (isT(s, 'plague-marines') && has('Plague Rounds'))
+  const t = tplOf(s, o);
+  let L = t ? t.wp : [];
+  if (!o || !isTeamOp(o)) return L;
+  if (isT(s, 'plague-marines') && eqHas(s, 'Plague Rounds'))
     L = L.map(x => (/^bolt(gun| pistol)$/i.test(x[0]) ? x.slice(0, 6).concat([...new Set((x[6] || '').split(', ').concat('Severe', 'Poison'))].filter(Boolean).join(', ')) : x));
-  return L.concat(td && td.xw && (has('Blight Grenades') || t.k === 'bomb') ? td.xw : []);
+  return t && t.solo ? L : L.concat(gearWps(s, t));
+}
+/* Weapons that come from equipment, only while uses are left. The 8th field of a row = what it uses up (rules/used-up), {} = nothing.
+   Grenades: the fifth field in EQUIP, xw of the team. Own ones that are never counted (Grenadier): gren of the operative.
+   thr of faction equipment: melee weapons that can be thrown once per Turning Point (Wrist Chains) */
+function gearWps(s, t) {
+  const td = tdOf(s),
+    G = g(),
+    own = (t && t.gren) || [],
+    L = [];
+  EQUIP.filter(e => e[4])
+    .map(e => [e[0], e[4]])
+    .concat(Object.entries((td && td.xw) || {}))
+    .forEach(([k, w]) => {
+      if (own.includes(k)) L.push(w.concat({}));
+      else if (G && G.eq && G.eq[s] && G.eq[s][k] > 0) L.push(w.concat({ k: 'eq', n: k }));
+    });
+  if (t && td)
+    td.eq
+      .filter(e => (e[2] || {}).thr && onceLeft(s, e[0]))
+      .forEach(e =>
+        t.wp
+          .filter(w => e[2].thr.includes(w[0]))
+          .forEach(w => L.push([w[0], 'R', ...w.slice(2, 6), ['Range 2"'].concat((w[6] || '').split(', ').filter(x => x && x !== 'Brutal')).join(', '), { k: 'tp', n: e[0], thr: 1 }])),
+      );
+  return L;
 }
 function loadTplWeapon(w) {
   const d = D(),
@@ -142,29 +166,32 @@ function loadTplWeapon(w) {
   const ty = w ? 'M' : d.mode === 'shoot' ? 'R' : 'M';
   const a = w ? null : frActOf();
   const L = wpsOf(s, o),
-    x = L.find(q => q[1] === ty && !wpWhy(a, o, q)) || L.find(q => q[1] === ty);
+    x = L.find(q => q[1] === ty && !wpNo(a, s, o, q)) || L.find(q => q[1] === ty);
   if (x) d[w ? 'dw' : 'aw'] = wpObj(x);
 }
 function wpPick(w) {
   const d = D(),
     s = w ? d.ds : d.as,
     o = G_op(w ? 'd' : 'a'),
-    t = tplOf(s, o);
-  if (!t) return '';
+    t = tplOf(s, o),
+    n = (t && t.n) || (o && o.name) || 'this operative';
   const ty = w ? 'M' : d.mode === 'shoot' ? 'R' : 'M';
   const list = wpsOf(s, o).filter(x => x[1] === ty && (w || !(atkNow() || {}).only || x[0] === atkNow().only));
   const cur = d[w ? 'dw' : 'aw'].n,
     act = w ? null : frActOf(),
-    no = list.map(x => [x[0], wpWhy(act, o, x)]).filter(x => x[1]);
+    no = list.map(x => [x[0], wpNo(act, s, o, x)]).filter(x => x[1]),
+    left = x => (useOf(s, o, x) || {}).left;
+  if (!t && !list.length) return '';
   return list.length
-    ? `<div class="wpick"><span class="sm mut">Weapons of ${esc(t.n || (o && o.n) || 'this operative')}:</span><div class="acts">${list.map(x => `<button data-a="d-wp" data-w="${w ? 'dw' : 'aw'}" data-n="${esc(x[0])}" class="${cur === x[0] ? 'on' : ''}" ${no.some(y => y[0] === x[0]) ? 'disabled' : ''}>${esc(x[0])}<i>${x[2]}× ${x[3]}+ ${x[4]}/${x[5]}</i></button>`).join('')}</div>${no.length ? `<p class="hint">Not possible now: ${no.map(y => esc(y[0] + ' (' + y[1] + ')')).join(' · ')}.</p>` : ''}</div>`
-    : `<p class="hint">${esc(t.n)} has no ${ty === 'R' ? 'ranged' : 'Melee'} weapon.</p>`;
+    ? `<div class="wpick"><span class="sm mut">Weapons of ${esc(n)}:</span><div class="acts">${list.map(x => `<button data-a="d-wp" data-w="${w ? 'dw' : 'aw'}" data-n="${esc(x[0])}" class="${cur === x[0] ? 'on' : ''}" ${no.some(y => y[0] === x[0]) ? 'disabled' : ''}>${esc(x[0])}<i>${x[2]}× ${x[3]}+ ${x[4]}/${x[5]}${left(x) ? ` · ${left(x)} left` : ''}</i></button>`).join('')}</div>${no.length ? `<p class="hint">Not possible now: ${no.map(y => esc(y[0] + ' (' + y[1] + ')')).join(' · ')}.</p>` : ''}</div>`
+    : `<p class="hint">${esc(n)} has no ${ty === 'R' ? 'ranged' : 'Melee'} weapon.</p>`;
 }
+/* a thrown melee weapon has the same name as the weapon itself: the type decides */
 function findWp(w, name) {
   const d = D(),
-    s = w === 'dw' ? d.ds : d.as,
-    o = G_op(w === 'dw' ? 'd' : 'a');
-  return wpsOf(s, o).find(x => x[0] === name) || null;
+    df = w === 'dw',
+    L = wpsOf(df ? d.ds : d.as, G_op(df ? 'd' : 'a')).filter(x => x[0] === name);
+  return L.find(x => x[1] === (!df && d.mode === 'shoot' ? 'R' : 'M')) || L[0] || null;
 }
 function effDmg(p, tw) {
   const d = D(),

@@ -110,7 +110,7 @@ function unAct() {
 }
 /* which performed actions can be removed again; rolled results (Flail, Medikit ..) only with Undo */
 /* x[3] = the action came with a rule (set up from reserve) */
-const undoable = x => x[3] ? false : !/^ua:/.test(x[0]) && x[2] !== 'Flail' ? true : /^ua:(opt|gfu|tas)$/.test(x[0]);
+const undoable = x => x[3] ? false : !/^ua:/.test(x[0]) && x[2] !== 'Flail' ? true : /^ua:(opt|gfu|tas|ammo|smoke)$/.test(x[0]);
 function unDo(i) {
   const a = g().act,
     x = a.acts[i],
@@ -118,6 +118,7 @@ function unDo(i) {
   if (!x || !undoable(x)) return;
   actDrop(i);
   opUndo(x, a.s, o);
+  if (EQACT[x[0].slice(3)]) eaBack(a, o, x[0].slice(3));
   if (x[0] === 'ua:opt') delete o.optics;
   if (x[0] === 'ua:gfu') {
     o.gore++;
@@ -133,9 +134,11 @@ function unDo(i) {
   if (x[0] === 'mis' && nNemG()) nMisUndo();
   if (x[0] === 'sht' && !a.acts.some(y => y[0] === 'sht')) delete a.hv;
 }
-/* number of uses of an equipment option per battle or Turning Point; q = everything the player selected */
+/* number of uses of an equipment option per battle or Turning Point; q = everything the player selected.
+   Both grenades of a pair are one option with two uses in total */
+const GRPAIR = { smoke: 'stun', stun: 'smoke', frag: 'krak', krak: 'frag' };
 function eqUses(k, q) {
-  if ((k == 'smoke' && q.stun) || (k == 'stun' && q.smoke) || (k == 'frag' && q.krak) || (k == 'krak' && q.frag)) return 1;
+  if (q[GRPAIR[k]]) return 1;
   const e = EQUIP.find(x => x[0] == k);
   return e && e[2] ? e[2] : /Grenades/.test(k) ? 2 : 0;
 }

@@ -150,7 +150,11 @@ function renderPloy() {
             const fe = k.startsWith('f:') && td ? td.eq.find(x => x[0] === k.slice(2)) : null;
             const e = EQUIP.find(x => x[0] == k) || [k, k.slice(2), eqUses(k, p.equip || {}), fe ? fe[1] : ''];
             const n = G.eq[s][k];
+            const once = fe && onceEq(s, fe[0]),
+              used = once && onceUsed(s, fe[0]);
             const ik = k.startsWith('f:') ? 'fe|' + S.cfg.p[s].team + '|' + k.slice(2) : 'eq|' + k;
+            if (once)
+              return `<span class="pw"><button data-a="eqo" data-s="${s}" data-k="${esc(fe[0])}" class="${used ? 'done' : ''}" aria-pressed="${used}" title="${used ? 'Used in this Turning Point. Tap to take it back.' : esc(fe[1])}">${esc(fe[0])}<i>${used ? 'used this TP ✓' : '1× per TP'}</i></button>${ib(ik, fe[0] + ' reveal')}</span>`;
             return `<span class="pw">${e[2] ? `<button data-a="eq" data-s="${s}" data-k="${k}" ${n <= 0 ? 'disabled' : ''} title="${esc(e[3])}">${esc(e[1])}<i>${n}× left</i></button>` : `<button disabled title="${esc(e[3])}">${esc(e[1])}<i>${k.startsWith('f:') ? 'selected' : 'placed'}</i></button>`}${ib(ik, e[1] + ' reveal')}</span>${e[2] && n < eqUses(k, p.equip || {}) ? `<button data-a="uneq" data-s="${s}" data-k="${k}">${esc(e[1])}<i>take back 1</i></button>` : ''}${k === 'mines' ? `<span class="row sm">Mine damage ${rollBtn('D3+3', 'Mines')}</span>` : ''}`;
           })
           .join('')}</div>`

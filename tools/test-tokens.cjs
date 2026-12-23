@@ -35,7 +35,7 @@ const NEW = {
         setTeam(i, t);
         const p = S.cfg.p[i], T = TD[t];
         p.tac = '__c'; p.tacCustom = 'T'; p.name = ['Anna', 'Ben'][i];
-        p.roster = T ? T.ops.slice(0, 6).map((o, j) => ({ id: 'p' + i + j, name: o.n, w: o.w, apl: o.apl, tpl: o.k })) : [{ id: 'p' + i + '0', name: 'Trooper', w: 10, apl: 2 }];
+        p.roster = T ? T.ops.map((o, j) => ({ id: 'p' + i + j, name: o.n, w: o.w, apl: o.apl, tpl: o.k })) : [{ id: 'p' + i + '0', name: 'Trooper', w: 10, apl: 2 }];
         if (T) T.eq.slice(0, 4).forEach(e => (p.equip['f:' + e[0]] = 1));
       });
       startGame();
@@ -55,7 +55,9 @@ const NEW = {
       let n = 0;
       (TOKT[t] || []).concat(TOKT['*']).forEach(D => {
         n++;
-        const s = D.on === 'foe' ? 1 : 0, o = S.g.ops[s][0];
+        const s = D.on === 'foe' ? 1 : 0, at = D.op ? S.g.ops[s].findIndex(x => D.op.includes(x.tpl)) : 0, o = S.g.ops[s][at], now = () => S.g.ops[s][at];
+        if (!o) return bad(0, D.k + ': no operative can have it');
+        bad(!D.op || !tokDef(s, S.g.ops[s].find(x => !D.op.includes(x.tpl)), D.k), D.k + ': offered to the wrong operative');
         bad(/^#[0-9a-f]{6}$/i.test(D.col) && D.t && SRC[D.c || 'R'], D.k + ': colour, text or source missing');
         bad(tokDef(s, o, D.k) === D, D.k + ': not offered to the operative');
         bad(D.on === 'foe' ? !tokDef(0, S.g.ops[0][0], D.k) : D.core || !tokDef(1, S.g.ops[1][0], D.k), D.k + ': offered to the wrong side');
@@ -69,12 +71,18 @@ const NEW = {
           const b = document.querySelector(`#info-b [data-a=tok][data-v="${v}"]`);
           if (!b) return bad(0, D.k + ': no button for ' + v);
           b.click();
-          bad(tokVal(s, o === S.g.ops[s][0] ? o : S.g.ops[s][0], D) === v, D.k + ': value ' + v + ' not set');
+          bad(tokVal(s, now(), D) === v, D.k + ': value ' + v + ' not set');
           bad(vis(s, o, D.k) === !!(D.lv || v), D.k + ': symbol wrong at ' + v);
-          bad(D.lv || !v || fxOwn(s, S.g.ops[s][0]).some(e => e.tk && e.n.startsWith(D.n)), D.k + ': not in the active effects');
+          bad(D.lv || !v || fxOwn(s, now()).some(e => e.tk && e.n.startsWith(D.n)), D.k + ': not in the active effects');
+          bad(!D.used || !v || document.querySelector(`#step .tkb.usd[data-k="tok|${s}|${o.id}|${D.k}"]`), D.k + ': not crossed out');
           hideInfo();
         });
-        const o2 = S.g.ops[s][0], i0 = o2.inc;
+        if (D.tp) {
+          tokUse(now(), D.k);
+          tokReady();
+          bad(!tokVal(s, now(), D), D.k + ': still there after the Ready step');
+        }
+        const o2 = now(), i0 = o2.inc;
         o2.inc = true; bad(tokBar(s, o2) === '', D.k + ': shown on an incapacitated operative'); o2.inc = i0;
       });
       (TMKT[t] || []).forEach(M => {
@@ -95,8 +103,8 @@ const NEW = {
         bad(!!tmkGet(0, M.k) === !M.tp, M.k + ': wrong after the Ready step');
         tmkDel(0, M.k); KTK.setSel(null); bad(!tmkGet(0, M.k), M.k + ': not removed');
       });
-      S.cfg.fr = false; render();
-      bad(![...document.querySelectorAll('.tkb')].some(b => !/\|carry$/.test(b.dataset.k)), 'tokens shown although faction rules are off');
+      S.cfg.fr = false; S.tab = 'ops'; render();
+      bad(![...document.querySelectorAll('.tkb')].some(b => !/\|carry$/.test(b.dataset.k)), 'tokens shown although faction rules are off: ' + [...document.querySelectorAll('.tkb')].map(b => b.dataset.k));
       return { out, n };
     }, t);
     n += r.n; bad.push(...r.out);

@@ -52,10 +52,22 @@ Add `tokens` and `markers` next to `data` (both also work for a team without `da
   markers: [ {k: 'beacon', n: 'Beacon', t: 'What it does.', sym: 'star', col: '#ffd34d', r: 3} ],   // placed on the map; r = distance circle
 ```
 
-`sym` is a symbol from `TSYM` in `src/rules/tokens.js` (tank, drop, poison, flame, splash, voice, flag, skull, shield, star, dot)
+`sym` is a symbol from `TSYM` in `src/rules/tokens.js` (tank, drop, poison, flame, splash, voice, flag, skull, shield, star, cloud, dot)
 or one or two letters. `col` must be a six-digit hex colour. All fields: comments in that file. The tokens are then drawn beside the
 health bars, can be set by hand (Effects, or the Operatives tab), and are listed in the active effects. Effects that should happen
 automatically still need engine code. Built-in teams have their entries in the same file; `node tools/test-tokens.cjs` checks all of them.
+
+### What is used up
+
+- A weapon with `Limited x` in its rules is counted by itself, once per action, and cannot be selected any more after x uses.
+- Faction equipment once per Turning Point: `['Name', 'Text', {tp: 1}]` in `eq`. It can be marked as used and is ready again in the next Ready step.
+- Faction equipment that is a weapon: `xw: {'f:Name': ['Weapon', 'R', 4, 3, 2, 4, 'Range 6"']}` next to `eq`. If the name contains "Grenades", the team
+  has two uses per battle.
+- `gren: ['frag', 'krak']` on an operative: it has these grenades without the equipment and without counting them.
+  `solo: 1`: it uses only the weapons and unique actions of its own datacard.
+- An ability once per battle or Turning Point: a token with `on: 'own', op: ['leader'], used: 1` (plus `tp: 1` for once per Turning Point).
+  Its symbol is crossed out while the ability is used up; a tap changes it.
+- Equipment with an action of its own (Stun Grenade, Ammo Resupply ...): one entry in `EQACT` in `src/rules/equipment-actions.js`.
 
 Without `data` the team appears in the team list and players enter operatives by hand.
 Team-specific faction rule automation (like Chapter Tactics) still needs engine code.

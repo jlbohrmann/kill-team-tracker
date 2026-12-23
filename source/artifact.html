@@ -278,6 +278,7 @@ table.wt th{text-align:left;font-weight:600;color:var(--mut);padding:3px 4px}tab
 /* tokens beside the health bar (rules/tokens.js), colour --t = the token's own colour */
 .hpr{display:flex;align-items:center;gap:6px}.hpr .hp{flex:1;min-width:90px}
 .tkb{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:2px;min-width:34px;min-height:34px;padding:3px;border:1px solid var(--t);border-radius:8px;background:color-mix(in srgb,var(--t) 14%,#14160f);color:var(--t)}
+.tkb.usd{position:relative;opacity:.8}.tkb.usd::after{content:"";position:absolute;left:4px;right:4px;top:50%;height:2px;margin-top:-1px;background:var(--ink);transform:rotate(-45deg)}
 .tsym{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.tltr{font:700 15px/1 var(--hd)}.tpip{font-size:12px;font-weight:700}
 .tkr{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}.tkr .tkc{display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:2px 10px 2px 6px;font-size:13px;color:var(--mut)}.tkr .tkc .tsym{width:20px;height:20px}.tkr .tkc.on{border-color:var(--t);color:var(--ink);background:color-mix(in srgb,var(--t) 18%,transparent)}.tkr .tkc.on .tsym,.tkr .tkc.on .tltr{color:var(--t)}
 .tkbig{color:var(--t)}.tkbig .tsym{width:64px;height:64px}.tkbig .tltr{font-size:40px}
@@ -2436,6 +2437,7 @@ const TD = {
         mv: 6,
         sv: 3,
         w: 14,
+        gren: ['frag', 'krak'],
         wp: [HBP, ['Chainsword', 'M', 5, 3, 4, 5, '']],
         ab: [['Grenadier', "This operative can use frag and krak grenades, even if you did not select them as equipment. Doing so doesn't count towards their limited uses. When it does, improve the Hit stat of that weapon by 1."]],
       },
@@ -2577,6 +2579,7 @@ const TD = {
         mv: 5,
         sv: 3,
         w: 14,
+        gren: ['krak', 'f:Blight Grenades'],
         wp: [['Boltgun', 'R', 4, 3, 3, 4, ''], FI],
         ab: [['Grenadier', "This operative can use blight and krak grenades, even if you did not select them as equipment. Doing so doesn't count towards their limited uses. When it does, improve the Hit stat of that weapon by 1, and blight grenades have the Toxic weapon rule."]],
       },
@@ -2676,7 +2679,7 @@ const TD = {
       ['Blight Grenades', 'Twice per battle: Atk 4, Hit 4+, Dmg 2/4, Range 6", Blast 2", Saturate, Severe, Poison.'],
       ['Poison Vents', 'Enemy operatives activated within 3" gain Poison on a 3 on a D3 (or suffer D3 damage).'],
     ],
-    xw: [['Blight grenade', 'R', 4, 4, 2, 4, 'Range 6", Blast 2", Saturate, Severe, Poison, Limited 2']],
+    xw: { 'f:Blight Grenades': ['Blight grenade', 'R', 4, 4, 2, 4, 'Range 6", Blast 2", Saturate, Severe, Poison'] },
   },
   goremonger: {
     upd: 'Oct. 2026',
@@ -2827,7 +2830,7 @@ const TD = {
         'Before the battle, place a Cadaver marker wholly within your territory; Goremongers can pick it up. In the Ready step of each Strategy phase, the Gore Tank of the Goremonger controlling it increases (not while within control range of an enemy operative).',
       ],
       ['Chaos Sigil', "Once per Turning Point: a shooter's Piercing against Goremongers is worsened by 1.", { tp: 1 }],
-      ['Wrist Chains', 'Once per Turning Point: use certain melee weapons to shoot at a range of 2".', { tp: 1 }],
+      ['Wrist Chains', 'Once per Turning Point: use certain melee weapons to shoot at a range of 2".', { tp: 1, thr: ['Chainblade', 'Chainglaive', 'Great chainaxe', 'Pickrippers'] }],
     ],
   },
   sanctifiers: {
@@ -2862,6 +2865,7 @@ const TD = {
         mv: 7,
         sv: 5,
         w: 5,
+        solo: 1,
         wp: [['Incentiviser', 'M', 3, 5, 1, 3, 'Shock']],
         ab: [
           ['Cherub', 'When determining control of an objective marker, treat this operative\'s APL stat as 1 lower (this is not a change to its APL stat). While it has a Conceal order and is in cover, it cannot be selected as a valid target, whatever other rules say (e.g. Seek, Vantage), unless the shooter is within 2". It can only use the weapons on its datacard, and Incentivise is its only unique action.'],
@@ -3103,7 +3107,7 @@ function parseWR(str) {
 }
 function wpObj(w) {
   const p = parseWR(w[6]);
-  return { n: w[0], atk: w[2], hit: w[3], nd: w[4], cd: w[5], r: p.r, x: p.x, hx: heavyOf(w[6]) };
+  return { n: w[0], atk: w[2], hit: w[3], nd: w[4], cd: w[5], r: p.r, x: p.x, hx: heavyOf(w[6]), thr: (w[7] || {}).thr };
 }
 /* data/packs: Approved Ops packs (Crit/Tac/Kill Ops), Core Book missions, NPO cards, universal equipment, basic actions */
 const KT_A = [
@@ -3481,8 +3485,9 @@ const EQUIP = [
     2,
     '1AP action: enemy operatives within 6" and all within 1" of them take a stun test; on a 3+ (2+ against valid targets) APL −1.',
   ],
-  ['frag', 'Explosive: Frag Grenade', 2, 'Ranged 6", Blast 2", Saturate, 4 dice 4+, damage 2/4.'],
-  ['krak', 'Explosive: Krak Grenade', 2, 'Ranged 6", Piercing 1, Saturate, 4 dice 4+, damage 4/5.'],
+  /* the fifth field is the weapon that every operative of the team can use while uses are left */
+  ['frag', 'Explosive: Frag Grenade', 2, 'Ranged 6", Blast 2", Saturate, 4 dice 4+, damage 2/4.', ['Frag grenade', 'R', 4, 4, 2, 4, 'Range 6", Blast 2", Saturate']],
+  ['krak', 'Explosive: Krak Grenade', 2, 'Ranged 6", Piercing 1, Saturate, 4 dice 4+, damage 4/5.', ['Krak grenade', 'R', 4, 4, 4, 5, 'Range 6", Piercing 1, Saturate']],
   [
     'breach',
     'Breaching Charge',
@@ -3780,7 +3785,7 @@ function unAct() {
 }
 /* which performed actions can be removed again; rolled results (Flail, Medikit ..) only with Undo */
 /* x[3] = the action came with a rule (set up from reserve) */
-const undoable = x => x[3] ? false : !/^ua:/.test(x[0]) && x[2] !== 'Flail' ? true : /^ua:(opt|gfu|tas)$/.test(x[0]);
+const undoable = x => x[3] ? false : !/^ua:/.test(x[0]) && x[2] !== 'Flail' ? true : /^ua:(opt|gfu|tas|ammo|smoke)$/.test(x[0]);
 function unDo(i) {
   const a = g().act,
     x = a.acts[i],
@@ -3788,6 +3793,7 @@ function unDo(i) {
   if (!x || !undoable(x)) return;
   actDrop(i);
   opUndo(x, a.s, o);
+  if (EQACT[x[0].slice(3)]) eaBack(a, o, x[0].slice(3));
   if (x[0] === 'ua:opt') delete o.optics;
   if (x[0] === 'ua:gfu') {
     o.gore++;
@@ -3803,9 +3809,11 @@ function unDo(i) {
   if (x[0] === 'mis' && nNemG()) nMisUndo();
   if (x[0] === 'sht' && !a.acts.some(y => y[0] === 'sht')) delete a.hv;
 }
-/* number of uses of an equipment option per battle or Turning Point; q = everything the player selected */
+/* number of uses of an equipment option per battle or Turning Point; q = everything the player selected.
+   Both grenades of a pair are one option with two uses in total */
+const GRPAIR = { smoke: 'stun', stun: 'smoke', frag: 'krak', krak: 'frag' };
 function eqUses(k, q) {
-  if ((k == 'smoke' && q.stun) || (k == 'stun' && q.smoke) || (k == 'frag' && q.krak) || (k == 'krak' && q.frag)) return 1;
+  if (q[GRPAIR[k]]) return 1;
   const e = EQUIP.find(x => x[0] == k);
   return e && e[2] ? e[2] : /Grenades/.test(k) ? 2 : 0;
 }
@@ -3986,6 +3994,8 @@ function enter(st) {
       }),
     );
     tmkReady();
+    tokReady();
+    smkReady();
     G.used = [{}, {}];
     G.paid = [{}, {}];
     G.pch = [{}, {}];
@@ -3999,6 +4009,7 @@ function enter(st) {
     G.turn = G.init;
     G.act = null;
   }
+  if (st === 'endtp') smkTick(1);
   if (st === 'end') {
     G.over = true;
     [0, 1].forEach(s => (G.peek[s] = true));
@@ -4090,6 +4101,7 @@ function startAct(s, id, ca) {
       o.inc = true;
       log(o.name + ' incapacitated');
       G.act = null;
+      smkTick();
       if (nem()) nAdvance();
       else G.turn = 1 - s;
       return;
@@ -4107,6 +4119,7 @@ function endAct() {
   else {
     o.st = 'X';
     abEndAct(o);
+    smkTick();
   }
   G.act = null;
   const nxt = 1 - a.s;
@@ -4349,6 +4362,7 @@ function actGone() {
   const G = g(),
     s = G.act.s;
   if (G.act.atk) atkEnd();
+  if (!G.act.ca) smkTick();
   G.act = null;
   if (nem()) nAdvance();
   else G.turn = 1 - s;
@@ -4555,8 +4569,8 @@ function renderStep() {
             const p = C.p[s],
               td = TD[p.team];
             const have = Object.keys(G.eq[s] || {});
-            const opts = EQUIP.filter(e => !have.includes(e[0]))
-              .map(e => [e[0], e[1]])
+            const opts = EQUIP.filter(e => !have.includes(e[0]) && !have.includes(GRPAIR[e[0]]))
+              .flatMap(e => [[e[0], e[1] + (GRPAIR[e[0]] ? ' (2x)' : '')]].concat(/^(stun|krak)$/.test(e[0]) ? [[GRPAIR[e[0]] + '+' + e[0], 'one of each: ' + eqName(GRPAIR[e[0]] + '+' + e[0])]] : []))
               .concat(td ? td.eq.filter(e => !have.includes('f:' + e[0])).map(e => ['f:' + e[0], e[0]]) : []);
             b += `<div class="box"><h3>${esc(pname(s))}: Equip</h3>${G.xeq && G.xeq[s] ? `<p class="sm">Additionally selected: <b>${esc(eqName(G.xeq[s]))}</b> <button class="mini" data-a="unxeq" data-s="${s}">Change</button></p>` : `<label class="f">Additional equipment<select data-g="xeq" data-s="${s}"><option value="">Select option…</option>${opts.map(o => `<option value="${esc(o[0])}">${esc(o[1])}</option>`).join('')}</select></label>`}<p class="hint">If it must be set up before the battle, set it up now.</p></div>`;
           }
@@ -4632,7 +4646,7 @@ function renderStep() {
         break;
       case 'fire':
         h = 'Firefight';
-        b = nem() ? nfireHtml() : fireHtml();
+        b = smkHtml() + (nem() ? nfireHtml() : fireHtml());
         break;
       case 'endtp':
         h = 'End of TP ' + G.tp;
@@ -5354,6 +5368,7 @@ function actOpen(a, o) {
   if (a.d3s && a.d3s.some(x => x.k !== 'fla' || !(a.fla || []).length)) return 'First roll the dice above.';
   if (a.uaPick) return 'First select the target above.';
   if (a.opp || a.opt) return 'First finish the mission action above.';
+  if (a.tst) return 'First finish the tests above.';
   if (a.adj) return 'First select the new doctrine.';
   return '';
 }
@@ -5388,6 +5403,7 @@ function actBody(a, o, npoTxt, mid) {
   }
   if (a.uaPick) return h + uaPickHtml(a, o);
   if (a.opp || a.opt) return h + opActHtml(a, o);
+  if (a.tst) return h + tstHtml(a);
   if (a.adj) return h + `<div class="box"><h3>Adjust Doctrine</h3><p class="sm">Select the new doctrine. It applies to your whole team at once.</p>${ployChoices(a.s, 'S', 'Combat Doctrine')}</div>`;
   if (a.uaM || a.sgvl || a.abM) h += [a.uaM, a.sgvl, a.abM].filter(Boolean).map(x => `<p class="sm"><b>${esc(x)}</b></p>`).join('');
   if (a.endQ) return h + endAsk(a, o, X.apl - ap);
@@ -5720,7 +5736,7 @@ function onActClick(k, t) {
     case 'uax':
       push();
       if (a.uaPick !== 'vir') actDrop(a.acts.length - 1);
-      a.uaPick = null;
+      a.uaPick = a.tst = null;
       return true;
     case 'pass': {
       push();
@@ -5737,6 +5753,7 @@ function actDrop(i) {
     x = a.acts[i];
   if (!x) return;
   a.cr = i === a.acts.length - 1 && x[4] !== undefined ? x[4] : null;
+  (x[5] || []).forEach(u => useSet(u, 1));
   a.acts.splice(i, 1);
 }
 /* a new action is entered: what it does to the control range */
@@ -5806,20 +5823,20 @@ function opCommit(a, o, v) {
   if (v != null) e.v = /^\d+$/.test(v) && !g().ops.flat().some(x => x.id === v) ? +v : v;
   if (d.k === 'Send Data') e.n = opData(e.m);
   actAdd(opActKey(d.k), opActAP(d), d.k);
-  a.acts[a.acts.length - 1][5] = opAdd(e);
+  a.acts[a.acts.length - 1][7] = opAdd(e);
   if (d.car && !(o.tok || {}).carry) {
     tokCarry(s, o, 1);
-    a.acts[a.acts.length - 1][6] = 1;
+    a.acts[a.acts.length - 1][8] = 1;
   }
   a.opp = null;
   a.opt = 0;
   if (tac) opReveal(s);
   log(`${o.name}: ${d.k}${e.m != null ? ', ' + opMkName(e.m) : ''}`);
 }
-/* an action was taken back */
+/* an action was taken back: fields 7 (event) and 8 (marker picked up) of its entry */
 function opUndo(x, s, o) {
-  if (x[5]) opDel(e => e.e === x[5]);
-  if (x[6]) tokCarry(s, o, 0);
+  if (x[7]) opDel(e => e.e === x[7]);
+  if (x[8]) tokCarry(s, o, 0);
 }
 /* ---------- an operative was incapacitated ---------- */
 function opIncAsk(s, o) {
@@ -6379,12 +6396,10 @@ function wpWhy(a, o, x) {
   return '';
 }
 function shootWhy(a, o) {
-  const t = tplOf(a.s, o),
-    L = t && t.wp ? t.wp.filter(x => x[1] === 'R') : null;
-  if (!L) return o.order === 'C' ? 'Conceal order' : '';
-  if (o.order !== 'C' && ['frag', 'krak'].some(k => (g().eq[a.s] || {})[k] > 0)) return '';
+  if (!tplOf(a.s, o)) return o.order === 'C' ? 'Conceal order' : '';
+  const L = wpsOf(a.s, o).filter(x => x[1] === 'R');
   if (!L.length) return 'no ranged weapon';
-  const w = L.map(x => wpWhy(a, o, x));
+  const w = L.map(x => wpNo(a, a.s, o, x));
   return w.every(Boolean) ? w[0] : '';
 }
 /* reason why action k (cost c) is impossible, '' = possible. twice = a rule allows it a second time */
@@ -6433,7 +6448,8 @@ function actsNow(a, o) {
       const c = X.cost(k, c0);
       return { k, n: actName(a, o, k, n), c, w: X.extra(k) || actWhy(a, o, k, c, X.apl, X.twice(k)) };
     })
-    .concat((abOn() && UACT[o.tpl] ? UACT[o.tpl] : []).map(([k, n]) => ({ k, n, c: 1, u: 1, w: uaWhy(a, o, k) || (ap + 1 > X.apl ? 'not enough AP' : '') })))
+    .concat((abOn() && UACT[o.tpl] ? UACT[o.tpl] : []).map(([k, n]) => ({ k, n, c: 1, u: 1, t: UTX[k], i: 'ua|' + k, w: uaWhy(a, o, k) || (ap + 1 > X.apl ? 'not enough AP' : '') })))
+    .concat(eaList(a, o, X.apl))
     .concat(opActsNow(a, o));
 }
 /* only what is possible now; everything else is named under "Why not?" */
@@ -6443,8 +6459,8 @@ function actsHtml(a, o) {
       x.op
         ? withInfo(`<button data-a="o:act" data-k="${esc(x.n)}">${esc(x.n)}<i>${x.c}AP</i></button>`, opKey(x.op), x.n)
         : x.u
-        ? withInfo(`<button data-a="f:ua" data-k="${x.k}" title="${esc(UTX[x.k])}">${esc(x.n)}<i>1AP</i></button>`, 'ua|' + x.k, x.n)
-        : withInfo(`<button data-a="do" data-k="${x.k}" data-c="${x.c}">${esc(x.n)}<i>${x.c}AP</i></button>`, actKey(x.k), x.n);
+          ? withInfo(`<button data-a="f:ua" data-k="${x.k}" title="${esc(x.t)}">${esc(x.n)}<i>${x.c}AP</i></button>`, x.i, x.n)
+          : withInfo(`<button data-a="do" data-k="${x.k}" data-c="${x.c}">${esc(x.n)}<i>${x.c}AP</i></button>`, actKey(x.k), x.n);
   return `<div class="acts">${L.filter(x => !x.w).map(b).join('')}${opTacBtn(a)}${withInfo('<button data-a="do" data-k="free" data-c="0">Free action<i>0AP</i></button>', 'kw|free', 'Free action')}</div>${whyHtml(
     L.filter(x => x.w).concat(frWhy(a, o)),
     L.some(x => !x.w),
@@ -7088,7 +7104,7 @@ function frNotes(side) {
     if (o.gf && /fleshskewer/i.test(w.n || '') && !w.r.sev) L.push(['Gore-Fuel', 'Fleshskewer has Severe']);
     if (o.tpl === 'miss' && dOpt(side).stw && !w.r.sev) L.push(['Spread the Word of the God-Emperor', 'Weapons have Severe']);
     if (o.tpl === 'st' && d.mode === 'fight' && dOpt(side).rts && !w.r.rel) L.push(['Rooftop Stalker', 'Melee weapons have Relentless']);
-    if (!side && d.mode === 'shoot' && o.optics && d.cond.obs) L.push(['Optics', 'Target cannot be obscured']);
+    if (!side && d.mode === 'shoot' && o.optics && obsNow()) L.push(['Optics', 'Target cannot be obscured']);
   }
   return L;
 }
@@ -7416,7 +7432,7 @@ function abActHtml(a, o) {
   }
   const opp = 1 - s,
     cf = isT(opp, 'sanctifiers') && alive(opp).find(x => x.tpl === 'conf');
-  if (cf && !(G.cdUsed && G.cdUsed[opp]))
+  if (cf && !tokUsed(cf, 'decl'))
     B.push(`<button data-a="f:cd" data-s="${opp}">Roll Commanding Declamation (${esc(pname(opp))})</button>`);
   if (B.length) h += `<div class="row" style="margin:0 0 8px">${B.join('')}</div>`;
   const nt = [];
@@ -7543,8 +7559,8 @@ function abAfter(att, def, as, ds, wa, dmg, crit) {
       );
   }
   if (!att) return;
-  if (def.inc && att.tpl === 'sk' && /chainaxe/i.test(wa.n || '') && att.csTP !== G.tp) {
-    att.csTP = G.tp;
+  if (def.inc && att.tpl === 'sk' && /chainaxe/i.test(wa.n || '') && !tokUsed(att, 'skull')) {
+    tokUse(att, 'skull');
     G.cp[as]++;
     log(att.name + ': Claim Skull, +1CP');
   }
@@ -7573,7 +7589,7 @@ function abAfter(att, def, as, ds, wa, dmg, crit) {
   if (att.gf && /fleshskewer/i.test(wa.n || '')) delete att.gf;
   if (def.inc && def.st === 'R' && isT(ds, 'sanctifiers')) {
     const r = alive(ds).find(x => x.tpl === 'reli');
-    if (r && r.icdTP !== G.tp)
+    if (r && !tokUsed(r, 'icd'))
       abPend(
         'icd',
         ds,
@@ -7704,6 +7720,7 @@ function onFrClick(k, t) {
       const a = G.act,
         o = ao(),
         kk = t.dataset.k;
+      if (o && EQACT[kk]) return eaDo(a, o, kk);
       if (!o || uaWhy(a, o, kk)) return false;
       const n = (UACT[o.tpl].find(x => x[0] === kk) || [0, kk])[1];
       push();
@@ -7734,6 +7751,7 @@ function onFrClick(k, t) {
         o = ao(),
         kk = a && a.uaPick,
         x = fo(s, t.dataset.id);
+      if (a && a.tst) return onTst(k, t, a);
       if (!o || !kk || !x) return false;
       push();
       a.uaPick = null;
@@ -7779,6 +7797,11 @@ function onFrClick(k, t) {
       log(m);
       return true;
     }
+    case 'tst':
+    case 'tsv':
+    case 'tsb':
+    case 'tsx':
+      return !!G.act && onTst(k, t, G.act);
     case 'ob': {
       const o = ao();
       if (!o) return false;
@@ -7804,10 +7827,8 @@ function onFrClick(k, t) {
             ap +
             ": it cannot perform that action (the AP spent isn't refunded; a counteraction ends). The rule cannot be used again this battle."
           : ' ≤ APL ' + ap + ': no effect');
-      if (ok) {
-        G.cdUsed = G.cdUsed || {};
-        G.cdUsed[s] = 1;
-      }
+      const cf = alive(s).find(x => x.tpl === 'conf');
+      if (ok && cf) tokUse(cf, 'decl');
       log(G.act.abM);
       return true;
     }
@@ -7838,7 +7859,7 @@ function onFrClick(k, t) {
         }
       } else if (p.k === 'icd') {
         const r = alive(p.s).find(x => x.tpl === 'reli');
-        if (r) r.icdTP = G.tp;
+        if (r) tokUse(r, 'icd');
         log('Imperial Cult Devotion used');
       }
       return true;
@@ -9128,7 +9149,7 @@ const auspOk = () => {
   return !!g() && (!o || isTeamOp(o)) && onceEq(D().as, 'Auspex') && (!onceUsed(D().as, 'Auspex') || !!D().cond.ausp || !!(a && a.ausp));
 };
 const auspHtml = () =>
-  D().cond.obs && !abOptics() && auspOk()
+  obsNow() && !abOptics() && auspOk()
     ? `<div class="row"><label class="ckl"><input type="checkbox" data-df="cond.ausp" ${D().cond.ausp ? 'checked' : ''}> ${srcB('E')} Auspex: the target is within 8", so it cannot be obscured</label></div>`
     : '';
 /* the box was ticked (on) or taken back; after the first attack with it, it belongs to the whole activation */
@@ -9147,6 +9168,305 @@ const totemAsk = side => {
   return s !== e && !(side && d.mode === 'shoot') && !!g() && !!teamOf(e) && isT(e, 'goremonger') && eqHas(e, 'Gory Totem');
 };
 const totemOn = side => !!dOpt(side).totem && totemAsk(side);
+/* rules/used-up: What is used up: weapons with Limited x, grenades, equipment once per Turning Point. Counts each use and gives it back when its action is taken back */
+/* A use = {k, s: player, n: name, id}
+   k = lim  weapon n of the operative id with Limited x, counted in o.lim[n] for the battle
+       eq   equipment n with a number of uses: G.eq[s][n] = uses left
+       tp   faction equipment once per Turning Point: onceUsed() in rules/equipment-dice
+   The uses of an action are the 6th field of its entry in G.act.acts. */
+const limOf = x => +(/\bLimited (\d+)/.exec((x && x[6]) || '') || [0, 0])[1];
+function useSet(u, back) {
+  const G = g(),
+    q = back ? -1 : 1;
+  if (u.k === 'eq') G.eq[u.s][u.n] -= q;
+  else if (u.k === 'tp') onceSet(u.s, u.n, !back);
+  else {
+    const o = G.ops[u.s].find(x => x.id == u.id);
+    if (o) o.lim = Object.assign({}, o.lim, { [u.n]: Math.max(0, ((o.lim || {})[u.n] || 0) + q) });
+  }
+}
+/* what one action with the weapon row x uses, with left = uses left; null = nothing is counted.
+   The 8th field of a row says which equipment the weapon comes from, {} = a rule that is not counted (rules in dice/team-helpers: wpsOf) */
+function useOf(s, o, x) {
+  const q = x[7],
+    G = g();
+  if (!G) return null;
+  if (q) return !q.k ? null : { k: q.k, s, n: q.n, left: q.k === 'eq' ? (G.eq[s] || {})[q.n] || 0 : onceLeft(s, q.n) ? 1 : 0 };
+  const n = limOf(x);
+  return n && o ? { k: 'lim', s, n: x[0], id: o.id, left: Math.max(0, n - ((o.lim || {})[x[0]] || 0)) } : null;
+}
+/* reason why an operative cannot use this weapon now, '' = possible */
+function wpNo(a, s, o, x) {
+  const u = useOf(s, o, x);
+  return u && !u.left ? 'no uses left' : wpWhy(a, o, x);
+}
+/* notes uses with the action number i of the active operative */
+function useBook(i, L) {
+  const x = g().act.acts[i];
+  L = L.filter(Boolean);
+  L.forEach(u => useSet(u));
+  x[5] = L.map(({ k, s, n, id }) => ({ k, s, n, id }));
+}
+/* The attack on the table was made, so its weapons have been used: once per action, however many targets it has (Core Rules, Limited x).
+   In the free dice helper every "Apply damage" counts, but not another target of the same Blast or Torrent weapon */
+function useAtk() {
+  const d = D(),
+    a = frActOf(),
+    t = a && a.atk,
+    L = [0, 1]
+      .filter(w => !w || d.mode === 'fight')
+      .map(w => {
+        const s = w ? d.ds : d.as,
+          o = dOp(w),
+          x = o && findWp(w ? 'dw' : 'aw', d[w ? 'dw' : 'aw'].n);
+        return x && useOf(s, o, x);
+      })
+      .filter(Boolean);
+  if (!g()) return;
+  if (t) {
+    if (!a.acts[t.i][5]) useBook(t.i, L);
+    return;
+  }
+  const same = u => a.acts.some(x => (x[5] || []).some(y => y.k === u.k && y.n === u.n));
+  if (a && (rl(d.aw, 'blast') || rl(d.aw, 'tor')) && L.length && L.every(same)) return;
+  L.forEach(u => useSet(u));
+}
+/* uses left of a weapon on the datacard, for its token */
+const limLeft = (s, o, n) => {
+  const x = ((tplOf(s, o) || {}).wp || []).find(y => y[0] === n);
+  return x ? limOf(x) - ((o.lim || {})[n] || 0) : 1;
+};
+/* rules/equipment-actions: Actions that come with equipment (Stun and Smoke Grenade, Sanctification Orb, Ammo Resupply, Move with Barricade), D6 tests for several operatives, standing smoke */
+/* key: n name, c AP, t what it does, i info key of the full rule
+   eq   universal equipment that allows it; its uses are counted in G.eq
+   tp   faction equipment that allows it once per Turning Point;  own = operatives that can do it without the equipment and without counting
+   not  operatives that can never perform it;  uni = unique action (not for operatives with solo in their data)
+   test the operatives that are chosen take a test with a D6: { who: 'foe' | 'all', on: a success, set(s, o) = what happens, ok = its name } */
+const EQACT = {
+  stun: {
+    n: 'Stun Grenade',
+    c: 1,
+    eq: 'stun',
+    uni: 1,
+    i: 'eq|stun',
+    t: 'One enemy operative visible to and within 6" of it, and each other operative within 1" of that one (friendly ones too), takes a stun test: D6, on a 3+ its APL is 1 lower until the end of its next activation. On a 2+ if it is a valid target.',
+    test: { n: 'Stun test', who: 'all', on: 3, valid: 2, set: (s, o) => apeAdd(o, 'sgr'), ok: 'APL −1' },
+  },
+  orb: {
+    n: 'Sanctification Orb',
+    c: 1,
+    tp: 'Sanctification Orbs',
+    own: ['cfl'],
+    not: ['dca', 'mira'],
+    uni: 1,
+    i: 'fe|sanctifiers|Sanctification Orbs',
+    t: 'One enemy operative visible to and within 6" of it, and each other enemy operative within 1" of that one, takes a test: D6, on a 3+ it gains a Doused token.',
+    test: { n: 'Doused test', who: 'foe', on: 3, set: (s, o) => tokSet(s, o, tokDef(s, o, 'doused'), 1), ok: 'Doused' },
+  },
+  smoke: {
+    n: 'Smoke Grenade',
+    c: 1,
+    eq: 'smoke',
+    uni: 1,
+    i: 'eq|smoke',
+    t: 'Place a Smoke Grenade marker within 6" of it, where it can see it. Smoke covers 1" around the marker and everything above it.',
+  },
+  ammo: {
+    n: 'Ammo Resupply',
+    c: 0,
+    eq: 'ammo',
+    i: 'eq|ammo',
+    t: 'Only while it controls your own Ammo Cache marker. Until the next Turning Point it can re-roll one attack dice whenever it shoots with a weapon of its datacard.',
+  },
+  pbar: {
+    n: 'Move with Barricade',
+    c: 1,
+    eq: 'pbar',
+    uni: 1,
+    i: 'eq|pbar',
+    t: 'Only while it is connected to the portable barricade. Counts as a Reposition with 2" less, without climbing, dropping or jumping. Then the barricade is set up again so that it is connected.',
+  },
+};
+const eaOwn = (o, X) => (X.own || []).includes(o.tpl);
+/* does this operative have the action at all? */
+function eaHas(s, o, X) {
+  if (!isTeamOp(o) || (X.not || []).includes(o.tpl) || (X.uni && (tplOf(s, o) || {}).solo)) return false;
+  return X.eq ? X.eq in ((g().eq || [])[s] || {}) : frOn() && (eaOwn(o, X) || onceEq(s, X.tp));
+}
+/* reason why it is impossible now, '' = possible */
+function eaWhy(a, o, k, apl) {
+  const X = EQACT[k];
+  if (k === 'pbar') return actWhy(a, o, 'rep', X.c, apl);
+  if (a.acts.some(x => x[0] === 'ua:' + k)) return 'already performed';
+  if (a.cr === 1) return 'an enemy operative is within control range';
+  if (a.gth) return 'Gorethirst: only Charge, Shoot or Fight';
+  if (a.ca && !X.c) return 'only a 1AP action';
+  if (X.eq ? !(g().eq[a.s][X.eq] > 0) : !eaOwn(o, X) && onceUsed(a.s, X.tp)) return X.eq && k !== 'ammo' ? 'no uses left' : 'already used in this Turning Point';
+  return actAP() + X.c > apl ? 'not enough AP' : '';
+}
+const eaList = (a, o, apl) =>
+  Object.entries(EQACT)
+    .filter(([, X]) => eaHas(a.s, o, X))
+    .map(([k, X]) => ({ k, n: X.n, c: X.c, u: 1, t: X.t, i: X.i, w: eaWhy(a, o, k, apl) }));
+function eaDo(a, o, k) {
+  const X = EQACT[k],
+    G = g(),
+    s = a.s;
+  if (!X || !eaHas(s, o, X) || eaWhy(a, o, k, actCtx(a, o).apl)) return false;
+  push();
+  actAdd(k === 'pbar' ? 'rep' : 'ua:' + k, X.c, X.n);
+  if (k !== 'pbar' && !eaOwn(o, X)) useBook(a.acts.length - 1, [X.eq ? { k: 'eq', s, n: X.eq } : { k: 'tp', s, n: X.tp }]);
+  log(o.name + ': ' + X.n);
+  if (k === 'pbar') {
+    const mv = (tplOf(s, o) || {}).mv;
+    a.uaM = `Move with Barricade: ${mv ? `no more than ${moveNow(s, o, mv) - 2}"` : '2" less than its Move stat'}, without climbing, dropping or jumping`;
+  } else if (k === 'ammo') {
+    o.ammoTP = G.tp; // shown as an active effect of the operative
+    a.uaM = '';
+  } else if (k === 'smoke') {
+    const id = uid();
+    (G.smk = G.smk || []).push({ id, s, left: null });
+    a.smk = id;
+    a.uaM = 'Smoke Grenade: place the marker on the table. You can also show it on the map (Killzone 3D, Team markers)';
+  } else a.tst = { k, l: [], cur: null };
+  return true;
+}
+/* the action is taken back */
+function eaBack(a, o, k) {
+  if (k === 'ammo') delete o.ammoTP;
+  if (k === 'smoke') smkDel(a.smk);
+}
+/* ---------- tests with a D6, one operative after the other: G.act.tst = {k, l: [[side, id, name, D6, success]], cur: [side, id], vt: valid target} ---------- */
+function tstOps(a) {
+  const G = g(),
+    T = a.tst,
+    sides = EQACT[T.k].test.who === 'foe' ? [1 - a.s] : [1 - a.s, a.s];
+  return sides.flatMap(s => G.ops[s].filter(o => !gone(o) && !o.res && !(s === a.s && o.id == a.id) && !T.l.some(x => x[0] === s && x[1] == o.id)).map(o => [s, o]));
+}
+const tstNeed = T => (T.vt ? EQACT[T.k].test.valid : EQACT[T.k].test.on);
+const tstSay = (T, x) => `${x[2]}: D6 = ${x[3]}, ${x[4] ? EQACT[T.k].test.ok : 'no effect'}`;
+function tstHtml(a) {
+  const T = a.tst,
+    X = EQACT[T.k],
+    q = T.cur && g().ops[T.cur[0]].find(o => o.id == T.cur[1]);
+  let h = `<div class="box"><h3>${esc(X.n)}${ib(X.i, X.n + ' reveal')}</h3><p class="sm">${esc(X.t)}</p>${T.l.length ? `<ul class="sm rl">${T.l.map(x => `<li>${esc(tstSay(T, x))}</li>`).join('')}</ul>` : ''}`;
+  if (q)
+    return `${h}<h4 class="ask">${esc(X.test.n)} of ${esc(q.name)}: success on a ${tstNeed(T)}+</h4>${
+      X.test.valid && T.cur[0] !== a.s
+        ? `<div class="seg">${[1, 0].map(v => `<button data-a="f:tsv" data-v="${v}" class="${T.vt === v ? 'on' : ''}">${v ? 'Valid target' : 'Not a valid target'}: ${v ? X.test.valid : X.test.on}+</button>`).join('')}</div>`
+        : ''
+    }<div class="d3b"><span class="sm">D6</span><button class="pri" data-a="f:tst">🎲 Roll D6</button><span class="sm mut">or real dice:</span>${[1, 2, 3, 4, 5, 6].map(v => `<button class="mini" data-a="f:tst" data-v="${v}">${v}</button>`).join('')}</div><div class="row"><button data-a="f:tsb">Another operative</button></div></div>`;
+  const L = tstOps(a);
+  return `${h}<h4 class="ask">${T.l.length ? 'Who else is within 1" of the first one?' : 'Which enemy operative?'}</h4><div class="acts">${
+    (T.l.length ? L : L.filter(([s]) => s !== a.s)).map(([s, o]) => `<button data-a="f:tg" data-s="${s}" data-id="${esc(o.id)}"><span style="color:${col(s)}">${esc(o.name)}</span><i>${o.w}/${o.mw} W</i></button>`).join('') || '<span class="hint">Nobody left.</span>'
+  }</div><div class="row" style="margin-top:8px">${T.l.length ? '<button class="pri" data-a="f:tsx">Nobody else: done</button>' : '<button data-a="at-uax">Cancel this action</button>'}</div></div>`;
+}
+/* clicks: tg = operative chosen, tsv = valid target or not, tsb = another operative, tst = the dice, tsx = done */
+function onTst(k, t, a) {
+  const T = a.tst;
+  if (!T) return false;
+  if (k === 'tg') {
+    const s = +t.dataset.s,
+      o = g().ops[s].find(x => x.id == t.dataset.id);
+    if (!o) return false;
+    push();
+    T.cur = [s, o.id];
+    /* the first one is visible, so with an Engage order it is a valid target */
+    T.vt = EQACT[T.k].test.valid && s !== a.s && o.order === 'E' ? 1 : 0;
+    return true;
+  }
+  if (k === 'tsx') {
+    push();
+    a.uaM = EQACT[T.k].n + '. ' + T.l.map(x => tstSay(T, x)).join('. ');
+    a.tst = null;
+    return true;
+  }
+  if (!T.cur) return false;
+  push();
+  if (k === 'tsv') T.vt = +t.dataset.v;
+  else if (k === 'tsb') T.cur = null;
+  else {
+    const [s, id] = T.cur,
+      X = EQACT[T.k].test,
+      o = g().ops[s].find(x => x.id == id),
+      r = +t.dataset.v || d6(),
+      x = [s, id, o.name, r, r >= tstNeed(T) ? 1 : 0];
+    T.l.push(x);
+    T.cur = null;
+    log(X.n + ', ' + tstSay(T, x));
+    if (x[4]) X.set(s, o);
+  }
+  return true;
+}
+/* ---------- standing smoke: G.smk = [{id, s: player, left: activations until it goes away, null = the D3 is rolled in the next Ready step}] ---------- */
+const smkAll = () => (g() && g().smk) || [];
+function smkDel(id) {
+  const G = g();
+  G.smk = smkAll().filter(x => x.id !== id);
+  if (G.tmk) G.tmk = G.tmk.filter(m => m.k !== 'smk' + id);
+}
+function smkReady() {
+  smkAll().forEach(x => {
+    if (x.left != null) return;
+    x.left = d3();
+    log(`Smoke Grenade of ${pname(x.s)}: D3 = ${x.left}, the smoke is removed after that many activations`);
+  });
+}
+/* an activation is completed (all = the Turning Point ends) */
+function smkTick(all) {
+  smkAll()
+    .filter(x => x.left != null)
+    .forEach(x => {
+      x.left--;
+      if (x.left > 0 && !all) return;
+      smkDel(x.id);
+      log(`Smoke Grenade of ${pname(x.s)}: the smoke is gone, remove the marker`);
+      toast('The smoke is gone: remove the Smoke Grenade marker.');
+    });
+}
+const smkHtml = () =>
+  smkAll()
+    .map(
+      x =>
+        `<div class="box smk"><p class="sm"><b style="color:${col(x.s)}">Smoke of ${esc(pname(x.s))}${ib('eq|smoke', 'Smoke Grenade reveal')}</b> ${
+          x.left == null
+            ? 'It stays until the next Turning Point. In the Ready step a D3 decides how long after that.'
+            : `It is removed after <b>${x.left}</b> more activation${x.left > 1 ? 's' : ''}, at the latest at the end of this Turning Point.`
+        }</p><div class="row">${x.left == null ? '' : `<span class="sm mut">Real dice:</span>${[1, 2, 3].map(v => `<button class="mini${x.left === v ? ' on' : ''}" data-a="smk" data-id="${esc(x.id)}" data-v="${v}">${v}</button>`).join('')}`}<button class="mini" data-a="smk" data-id="${esc(x.id)}">Remove</button></div></div>`,
+    )
+    .join('');
+function smkSet(id, v) {
+  const x = smkAll().find(y => y.id === id);
+  if (!x) return;
+  push();
+  if (v) x.left = v;
+  else smkDel(id);
+  log(`Smoke Grenade of ${pname(x.s)}: ${v ? `removed after ${v} more activation${v > 1 ? 's' : ''}` : 'removed'}`);
+}
+/* the markers on the map, one for each standing smoke */
+const smkMarks = s =>
+  smkAll()
+    .filter(x => x.s === s)
+    .map((x, i) => ({ k: 'smk' + x.id, n: 'Smoke' + (i ? ' ' + (i + 1) : ''), t: 'Operatives wholly within 1" of it are obscured to operatives more than 2" away, and the other way round.', sym: 'cloud', col: '#c9d3d9', r: 1, info: 'eq|smoke' }));
+/* Smoke in the conditions of a shot: D().cond.smk = 't' the target is wholly within smoke, 's' only the shooter. No effect within 2" */
+const smkOn = () => {
+  const c = D().cond;
+  return D().mode === 'shoot' && !c.near2 ? c.smk || '' : '';
+};
+const smkCond = () => {
+  const v = D().cond.smk || '';
+  return v || smkAll().length
+    ? `<label class="f" style="margin-top:8px">Smoke (wholly within 1" of the marker)<select data-df="cond.smk">${[
+        ['', 'Nobody in smoke'],
+        ['t', 'Target in smoke'],
+        ['s', 'Only shooter in smoke'],
+      ]
+        .map(([k, l]) => `<option value="${k}" ${v === k ? 'selected' : ''}>${l}</option>`)
+        .join('')}</select></label>`
+    : '';
+};
+/* is the target obscured, by terrain or by smoke? */
+const obsNow = () => !!(D().cond.obs || smkOn());
 /* rules/equipment-info: Long equipment explanations */
 /* ===== Ausrüstung: ausführliche Erklärungen (eigene Worte, nach den offiziellen Regeln) ===== */
 const EQ_SET =
@@ -9472,6 +9792,7 @@ const TSYM = {
   shield: () => '<path d="M12 2l8.5 3v6.500c0 5-3.5 8.5-8.5 10.5-5-2-8.5-5.5-8.5-10.500V5z" fill="currentColor"/>',
   star: () => '<path d="M12 2l3 6.7 7.2.800-5.4 4.9 1.5 7.200L12 18l-6.3 3.6 1.5-7.200L1.8 9.5 9 8.700z" fill="currentColor"/>',
   dot: () => '<circle cx="12" cy="12" r="8" fill="currentColor"/>',
+  cloud: () => '<path d="M7 19a4.8 4.8 0 0 1-.6-9.5A6 6 0 0 1 17.7 8.5 5.3 5.3 0 0 1 17 19z" fill="currentColor"/>',
 };
 /* Tokens on operatives. Key = team slug, '*' = every team. Fields of an entry:
    k   key (unique), stored in o.tok[k]; f = own field of the operative instead (o.gore)
@@ -9480,14 +9801,23 @@ const TSYM = {
    lv  names of the levels, start = level at the start of the battle; without lv the token is either there or not
    c   kind of source for the colour coding (SRC in rules/effects.js);  bad = to the operative's disadvantage
    ab  belongs to an operative ability, not to a faction rule;  kw = info key of the full rule
-   get(s, o) = worked out from another rule, not set by hand */
+   op  only operatives with these keys can have it;  tp = removed in the next Ready step
+   used = the token means "used up": the tracker puts it there by itself, the symbol is crossed out
+   wp  name of a weapon with Limited x: there when no uses are left (rules/used-up)
+   get(s, o) = worked out from another rule, not set by hand
+   Faction equipment once per Turning Point needs no entry: { tp: 1 } in the data of the team, shown in the Ploys & Equipment tab */
 const TOKT = {
   '*': [
     { k: 'carry', n: 'Carried marker', t: 'It carries, contests and controls a marker. It cannot pick up another one and must place the marker when it is incapacitated.', sym: 'flag', col: '#e9d77a', on: 'own', c: 'C', core: 1 },
   ],
+  'angel-of-death': [
+    { k: 'halo', f: 'ihU', n: 'Iron Halo', t: 'No more damage can be ignored with it in this battle.', sym: 'shield', col: '#ffd34d', on: 'own', op: ['cap'], used: 1, c: 'A', ab: 1 },
+  ],
   goremonger: [
     { k: 'gore', f: 'gore', n: 'Gore Tank', t: 'Sanguavitae rules decrease it by one level; incapacitating an operative close by can increase it.', sym: 'tank', col: '#ff5a4d', on: 'own', lv: ['empty', 'half', 'full'], start: 1, c: 'R', kw: 'kw|gore' },
     { k: 'bleed', n: 'Bleeding', t: 'a Goremonger within 8" can remove it to increase its Gore Tank', sym: 'drop', col: '#ff7d72', on: 'foe', c: 'A', bad: 1, ab: 1, kw: 'kw|bleed' },
+    { k: 'skull', n: 'Claim Skull', t: 'It has gained 1CP. Not again before the next Turning Point.', sym: 'skull', col: '#ffb36b', on: 'own', op: ['sk'], used: 1, tp: 1, c: 'A', ab: 1 },
+    { k: 'apo', f: 'ihU', n: 'Impending Apotheosis', t: 'No more damage can be ignored with it in this battle.', sym: 'shield', col: '#ffb36b', on: 'own', op: ['her'], used: 1, c: 'A', ab: 1 },
   ],
   'plague-marines': [
     { k: 'poison', n: 'Poison', t: '1 damage whenever it is activated', sym: 'poison', col: '#a5d64c', on: 'foe', c: 'R', bad: 1, kw: 'kw|pois' },
@@ -9496,6 +9826,12 @@ const TOKT = {
     { k: 'blaze', n: 'Blaze', t: 'D3 damage whenever it is activated, then remove the token on a 3+ or for APL −1', sym: 'flame', col: '#ff9a3d', on: 'foe', c: 'R', bad: 1, kw: 'kw|blaze' },
     { k: 'doused', n: 'Doused', t: 'weapons with Blaze have Seek when a Sanctifier shoots it; the token is removed after that', sym: 'splash', col: '#6fc3ff', on: 'foe', c: 'E', bad: 1, kw: 'kw|dous' },
     { k: 'orator', n: 'ORATOR', t: 'friendly Sanctifiers within 3" (6" if it is the Confessor) benefit from the SERMON', sym: 'voice', col: '#ffd34d', on: 'own', c: 'R', kw: 'kw|orat', get: (s, o) => (frOrator(s) || {}).id == o.id },
+    { k: 'decl', n: 'Commanding Declamation', t: 'It stopped an action, so it cannot be used again in this battle.', sym: 'CD', col: '#ffd34d', on: 'own', op: ['conf'], used: 1, c: 'A', ab: 1 },
+    { k: 'icd', n: 'Imperial Cult Devotion', t: 'Not again before the next Turning Point.', sym: 'ID', col: '#ffd34d', on: 'own', op: ['reli'], used: 1, tp: 1, c: 'A', ab: 1 },
+    { k: 'mir', f: 'mir', n: 'Miracle', t: 'It has survived with 1 wound. That works once per battle.', sym: 'star', col: '#ffd34d', on: 'own', op: ['mira'], used: 1, c: 'A', ab: 1 },
+    { k: 'hol', wp: 'Holy light', n: 'Holy Light', t: 'Limited 1: this weapon cannot be used again in this battle.', sym: 'HL', col: '#ffd34d', on: 'own', op: ['mira'], used: 1, c: 'W', ab: 1 },
+    { k: 'wre', wp: 'Wreathe in fire', n: 'Wreathe in Fire', t: 'Limited 1: this weapon cannot be used again in this battle.', sym: 'WF', col: '#ff9a3d', on: 'own', op: ['mira'], used: 1, c: 'W', ab: 1 },
+    { k: 'bur', wp: 'Burning hands', n: 'Burning Hands', t: 'Limited 1: this weapon cannot be used again in this battle.', sym: 'BH', col: '#ff9a3d', on: 'own', op: ['mira'], used: 1, c: 'W', ab: 1 },
   ],
 };
 /* Markers a team places in the killzone. eq = faction equipment that brings it, ploy = Strategy Ploy that brings it;
@@ -9512,12 +9848,12 @@ const TMKT = {
 };
 /* ---------- which tokens an operative can have ---------- */
 const teamOf = s => (S.cfg && S.cfg.p[s] && !(s == 1 && pve()) ? S.cfg.p[s].team : '');
-const tokOn = D => D.core || (D.ab ? frOn() && abOn() : frOn());
+const tokOn = D => D.core || (D.used ? abOn() : D.ab ? frOn() && abOn() : frOn());
 /* an operative selected from its kill team's list; NPOs and Nemeses have no faction rules */
 const isTeamOp = o => !(o.nem || o.beh || o.dc);
 function tokDefs(s, o) {
   const L = [],
-    add = (t, on) => (TOKT[t] || []).forEach(D => D.on === on && tokOn(D) && !L.includes(D) && L.push(D));
+    add = (t, on) => (TOKT[t] || []).forEach(D => D.on === on && tokOn(D) && (!D.op || D.op.includes(o.tpl)) && !L.includes(D) && L.push(D));
   if (isTeamOp(o)) add(teamOf(s), 'own');
   [0, 1].forEach(x => x !== s && teamOf(x) && add(teamOf(x), 'foe'));
   if (!o.beh && !o.dc) add('*', 'own');
@@ -9527,6 +9863,7 @@ const tokDef = (s, o, k) => tokDefs(s, o).find(D => D.k === k);
 /* level, or 1/0 */
 function tokVal(s, o, D) {
   if (D.get) return D.get(s, o) ? 1 : 0;
+  if (D.wp) return limLeft(s, o, D.wp) > 0 ? 0 : 1;
   const v = D.f ? o[D.f] : (o.tok || {})[D.k];
   return v == null ? (D.lv ? D.start || 0 : 0) : +v;
 }
@@ -9534,12 +9871,17 @@ function tokSet(s, o, D, v) {
   v = Math.max(0, Math.min(D.lv ? D.lv.length - 1 : 1, v));
   if (D.get || v === tokVal(s, o, D)) return false;
   if (D.f) o[D.f] = v;
+  else if (D.wp) o.lim = Object.assign({}, o.lim, { [D.wp]: v ? limOf(tplOf(s, o).wp.find(x => x[0] === D.wp)) : 0 });
   else (o.tok = o.tok || {})[D.k] = v;
-  log(o.name + (D.lv ? ': ' + D.n + ' ' + D.lv[v] : (v ? ' gains ' : ' loses ') + D.n));
+  log(o.name + (D.lv ? ': ' + D.n + ' ' + D.lv[v] : D.used ? ': ' + D.n + (v ? ' is used up' : ' can be used again') : (v ? ' gains ' : ' loses ') + D.n));
   return true;
 }
+/* Ready step: tokens for one Turning Point disappear */
+const tokReady = () => g().ops.forEach((l, s) => l.forEach(o => o.tok && tokDefs(s, o).forEach(D => D.tp && delete o.tok[D.k])));
+/* an ability with a "used" token: used up already? / it is used now */
+const tokUsed = (o, k) => !!(o.tok || {})[k];
+const tokUse = (o, k) => void ((o.tok = o.tok || {})[k] = 1);
 /* ---------- drawing ---------- */
-const tokState = (D, v) => (D.lv ? D.lv[v] : v ? 'yes' : 'no');
 function tokSvg(D, v) {
   const f = TSYM[D.sym],
     m = D.lv ? D.lv.length - 1 : 1;
@@ -9547,6 +9889,7 @@ function tokSvg(D, v) {
   const pips = D.lv && D.sym !== 'tank' ? `<span class="tpip">${v}/${m}</span>` : '';
   return `${f ? `<svg class="tsym" viewBox="0 0 24 24" aria-hidden="true">${f(v, m)}</svg>` : `<span class="tltr" aria-hidden="true">${esc(String(D.sym || D.n).slice(0, 2))}</span>`}${pips}`;
 }
+const tokName = (D, v) => D.n + (D.lv ? ': ' + D.lv[v] : D.used ? ' used' : '');
 /* the symbols beside the health bar: levels always, other tokens while the operative has them. Tapping one explains it. */
 function tokBar(s, o) {
   if (o.inc) return '';
@@ -9554,8 +9897,8 @@ function tokBar(s, o) {
     .map(D => [D, tokVal(s, o, D)])
     .filter(([D, v]) => D.lv || v)
     .map(([D, v]) => {
-      const n = D.n + (D.lv ? ': ' + D.lv[v] : '');
-      return `<button type="button" class="tkb" style="--t:${esc(D.col || '#ddd')}" data-a="info" data-k="tok|${s}|${esc(o.id)}|${esc(D.k)}" title="${esc(n)}" aria-label="${esc(n)}">${tokSvg(D, v)}</button>`;
+      const n = tokName(D, v);
+      return `<button type="button" class="tkb${D.used ? ' usd' : ''}" style="--t:${esc(D.col || '#ddd')}" data-a="info" data-k="tok|${s}|${esc(o.id)}|${esc(D.k)}" title="${esc(n)}" aria-label="${esc(n)}">${tokSvg(D, v)}</button>`;
     })
     .join('');
 }
@@ -9565,7 +9908,7 @@ function tokBtn(s, o, D) {
   const v = tokVal(s, o, D),
     b = (x, lab, on) =>
       `<button type="button" class="tkc${on ? ' on' : ''}" style="--t:${esc(D.col || '#ddd')}" data-a="tok" data-s="${s}" data-id="${esc(o.id)}" data-k="${esc(D.k)}" data-v="${x}" aria-pressed="${!!on}">${lab}</button>`;
-  return D.lv ? D.lv.map((n, i) => b(i, tokSvg(D, i) + esc(D.n) + ' ' + esc(n), i === v)).join('') : b(v ? 0 : 1, tokSvg(D, v) + esc(D.n), v);
+  return D.lv ? D.lv.map((n, i) => b(i, tokSvg(D, i) + esc(D.n) + ' ' + esc(n), i === v)).join('') : b(v ? 0 : 1, tokSvg(D, v) + esc(tokName(D, v)), v);
 }
 function tokCtl(s, o) {
   const L = o.inc ? [] : tokDefs(s, o).filter(D => !D.get);
@@ -9576,7 +9919,7 @@ const tokFx = (s, o) =>
   tokDefs(s, o)
     .map(D => [D, tokVal(s, o, D)])
     .filter(([D, v]) => D.lv || v)
-    .map(([D, v]) => ({ c: D.c || 'R', n: D.n + (D.lv ? ': ' + D.lv[v] : D.on === 'foe' ? ' token' : ''), t: D.t || '', sh: '', bad: D.bad, k: D.kw || '', tk: 1 }));
+    .map(([D, v]) => ({ c: D.c || 'R', n: tokName(D, v) + (!D.lv && D.on === 'foe' ? ' token' : ''), t: D.t || '', sh: '', bad: D.bad, k: D.kw || '', tk: 1 }));
 function tokInfo(r) {
   const G = g(),
     s = +r[1],
@@ -9584,11 +9927,12 @@ function tokInfo(r) {
     D = o && tokDef(s, o, r[3]);
   if (!D) return null;
   const v = tokVal(s, o, D),
-    full = D.kw && infoContent(D.kw);
+    full = D.kw && infoContent(D.kw),
+    ab = ((tplOf(s, o) || {}).ab || []).find(x => x[0] === D.n);
   return {
-    t: D.n + (D.lv ? ': ' + D.lv[v] : ''),
+    t: tokName(D, v),
     s: 'Token · ' + esc(o.name),
-    h: `<div class="tkbig" style="--t:${esc(D.col || '#ddd')}">${tokSvg(D, v)}</div>${full ? full.h : `<p>${esc(D.t || '')}</p>`}${D.get ? '' : `<div class="tkr">${tokBtn(s, o, D)}</div>`}`,
+    h: `<div class="tkbig" style="--t:${esc(D.col || '#ddd')}">${tokSvg(D, v)}</div>${full ? full.h : `<p>${esc(D.t || '')}</p>${ab ? `<p class="hint">${esc(ab[1])}</p>` : ''}`}${D.get ? '' : `<div class="tkr">${tokBtn(s, o, D)}</div>`}`,
   };
 }
 /* Pick Up Marker / Place Marker */
@@ -9600,12 +9944,14 @@ function tokCarry(s, o, v) {
 function tmkDefs(s) {
   const G = g(),
     p = S.cfg.p[s];
-  if (!G || !frOn() || !teamOf(s)) return [];
-  return (TMKT[teamOf(s)] || []).filter(M => {
-    if (M.eq) return !!(G.eq && G.eq[s] && 'f:' + M.eq in G.eq[s]);
-    if (M.ploy) return (p.ploys || []).some(x => x.n === M.ploy && G.used[s][x.id]);
-    return true;
-  });
+  if (!G) return [];
+  return (frOn() && TMKT[teamOf(s)] ? TMKT[teamOf(s)] : [])
+    .filter(M => {
+      if (M.eq) return !!(G.eq && G.eq[s] && 'f:' + M.eq in G.eq[s]);
+      if (M.ploy) return (p.ploys || []).some(x => x.n === M.ploy && G.used[s][x.id]);
+      return true;
+    })
+    .concat(smkMarks(s));
 }
 /* all markers standing in the killzone */
 function tmkOn() {
@@ -9646,6 +9992,7 @@ function tmkReady() {
   const G = g();
   if (!G.tmk) return;
   G.tmk = G.tmk.filter(m => {
+    if (/^smk/.test(m.k)) return true; // smoke: rules/equipment-actions
     const M = (TMKT[teamOf(m.s)] || []).find(x => x.k === m.k);
     if (M && M.tp) log(pname(m.s) + ': ' + M.n + ' removed');
     return M && !M.tp;
@@ -9726,6 +10073,7 @@ function fxOwn(s, o) {
   L.push(...tokFx(s, o));
   if (abOn() && o.optics) L.push({ c: 'A', n: 'Optics', t: 'when it shoots, enemy operatives cannot be obscured, until the start of its next activation', sh: '' });
   if (abOn() && o.gf) L.push({ c: 'A', n: 'Gore-Fuel', t: 'its fleshskewer has Severe until it is used', sh: '' });
+  if (o.ammoTP === G.tp) L.push({ c: 'E', n: 'Ammo Resupply', t: 'one attack dice can be re-rolled whenever it shoots with a weapon of its datacard, until the next Turning Point', sh: '', k: 'eq|ammo' });
   if (nAmb(s, o)) L.push({ c: 'M', n: 'Ambush Advantage', t: 'set up this Turning Point: its weapons have Accurate 1', sh: 'Accurate 1' });
   if (a && a.fury) L.push({ c: 'R', n: 'Fury', t: 'two Fight actions this activation, the second one is free', sh: '' });
   if (a && a.rage) L.push({ c: 'R', n: 'Rage', t: '+1 Atk for its melee weapons for this Fight action', sh: '+1 Atk' });
@@ -9767,7 +10115,7 @@ function fxAlways(s, o) {
     td.fac.filter(x => x[0] !== 'Chapter Tactics').forEach(x => L.push({ c: 'R', n: x[0], k: 'xfr|' + s }));
   }
   if (abOn()) (t.ab || []).forEach((x, i) => L.push({ c: 'A', n: x[0], k: 'xab|' + s + '|' + o.id + '|' + i }));
-  td.eq.filter(e => p.equip['f:' + e[0]]).forEach(e => L.push({ c: 'E', n: e[0], k: 'fe|' + p.team + '|' + e[0] }));
+  td.eq.filter(e => eqHas(s, e[0])).forEach(e => L.push({ c: 'E', n: e[0] + (onceUsed(s, e[0]) ? ' (used)' : ''), k: 'fe|' + p.team + '|' + e[0] }));
   return L;
 }
 /* short chips on an operative card; tokens are drawn beside the health bar instead */
@@ -13452,7 +13800,10 @@ function nEndAct() {
     a = G.act,
     o = G.ops[a.s].find(x => x.id == a.id),
     ap = actAP();
-  if (!a.ca) abEndAct(o);
+  if (!a.ca) {
+    abEndAct(o);
+    smkTick();
+  }
   if (a.ca) o.ca = true;
   else if (o.nem) {
     o.na = (o.na || 0) + 1;
@@ -16077,7 +16428,7 @@ const TUTF = {
       li =
         "<li>In every TP there is a roll-off. The winner decides who takes the initiative.</li><li>A tie in TP 1: the player who didn't have the initiative during the battle setup decides.</li><li>A tie from TP 2: the player who did <b>not</b> have the initiative in the previous TP decides.</li>";
     return {
-      b: `<p>The player with the initiative activates first and decides the order in which simultaneous rules are resolved. This is how it works in ${esc(P.n)}:</p><ul>${li}</ul><p class="tt-tip">In the “Initiative” step, tap who won, or “Tie”. The tracker calculates the rest.</p>`,
+      b: `<p>The player with the initiative activates first and decides the order in which simultaneous rules are resolved. This is how it works in ${esc(P.n)}:</p><ul>${li}</ul><p class="tt-tip">In the “Initiative” step, roll, or tap who won. The tracker asks one player at a time and then lets the winner decide.</p>`,
     };
   },
   gambit: pk => ({
@@ -16430,7 +16781,11 @@ function renderPloy() {
             const fe = k.startsWith('f:') && td ? td.eq.find(x => x[0] === k.slice(2)) : null;
             const e = EQUIP.find(x => x[0] == k) || [k, k.slice(2), eqUses(k, p.equip || {}), fe ? fe[1] : ''];
             const n = G.eq[s][k];
+            const once = fe && onceEq(s, fe[0]),
+              used = once && onceUsed(s, fe[0]);
             const ik = k.startsWith('f:') ? 'fe|' + S.cfg.p[s].team + '|' + k.slice(2) : 'eq|' + k;
+            if (once)
+              return `<span class="pw"><button data-a="eqo" data-s="${s}" data-k="${esc(fe[0])}" class="${used ? 'done' : ''}" aria-pressed="${used}" title="${used ? 'Used in this Turning Point. Tap to take it back.' : esc(fe[1])}">${esc(fe[0])}<i>${used ? 'used this TP ✓' : '1× per TP'}</i></button>${ib(ik, fe[0] + ' reveal')}</span>`;
             return `<span class="pw">${e[2] ? `<button data-a="eq" data-s="${s}" data-k="${k}" ${n <= 0 ? 'disabled' : ''} title="${esc(e[3])}">${esc(e[1])}<i>${n}× left</i></button>` : `<button disabled title="${esc(e[3])}">${esc(e[1])}<i>${k.startsWith('f:') ? 'selected' : 'placed'}</i></button>`}${ib(ik, e[1] + ' reveal')}</span>${e[2] && n < eqUses(k, p.equip || {}) ? `<button data-a="uneq" data-s="${s}" data-k="${k}">${esc(e[1])}<i>take back 1</i></button>` : ''}${k === 'mines' ? `<span class="row sm">Mine damage ${rollBtn('D3+3', 'Mines')}</span>` : ''}`;
           })
           .join('')}</div>`
@@ -17052,10 +17407,17 @@ document.addEventListener('click', e => {
       G.eq[s][t.dataset.k]++;
       log(pname(s) + ' takes back ' + eqName(t.dataset.k));
       break;
+    case 'smk':
+      smkSet(t.dataset.id, +t.dataset.v || 0);
+      break;
+    case 'eqo':
+      push();
+      onceSet(s, t.dataset.k, !onceUsed(s, t.dataset.k));
+      break;
     case 'unxeq':
       push();
       if (G.xeq && G.xeq[s]) {
-        delete G.eq[s][G.xeq[s]];
+        G.xeq[s].split('+').forEach(k => delete G.eq[s][k]);
         G.xeq[s] = null;
       }
       break;
@@ -17336,7 +17698,8 @@ document.addEventListener('change', e => {
     const sd = +t.dataset.s,
       k = t.value;
     const C0 = S.cfg.p[sd];
-    G.eq[sd][k] = eqUses(k, Object.assign({}, C0.equip, { [k]: 1 }));
+    const l = k.split('+');
+    l.forEach(x => (G.eq[sd][x] = eqUses(x, Object.assign({}, C0.equip, ...l.map(y => ({ [y]: 1 }))))));
     G.xeq = G.xeq || [null, null];
     G.xeq[sd] = k;
     log(pname(sd) + ' additionally selects via Equip: ' + eqName(k));
@@ -17457,6 +17820,8 @@ const WR = [
 ];
 const WRK = {};
 WR.forEach(r => (WRK[r[0]] = r));
+/* the text of a weapon rule with its value instead of the x */
+const wrSay = (k, v) => WRK[k][4].replace(/\bx\b/, v);
 const defW = h => ({ n: '', atk: 4, hit: h || 3, nd: 3, cd: 4, r: {} });
 const defD = () => ({
   mode: 'shoot',
@@ -17469,7 +17834,7 @@ const defD = () => ({
   sv: 3,
   dW: 10,
   aW: 10,
-  cond: { cover: 'none', obs: false, van: 0, tord: 'E', near2: false, vimp: 'extra', assA: 0, assD: 0, injA: false, injD: false, strg: false, ausp: false },
+  cond: { cover: 'none', obs: false, van: 0, tord: 'E', near2: false, vimp: 'extra', assA: 0, assD: 0, injA: false, injD: false, strg: false, ausp: false, smk: '' },
   res: null,
   tap: 'rr',
 });
@@ -17575,7 +17940,7 @@ function evalAtk(side, dice) {
   let au = dice.filter(x => x.auto).length; // already retained as normal successes: Rending cannot retain them again
   if (tilt) L.push(['Tilting Shields', 'Only results of 6 are critical successes']);
   if (lt) L.push(lw ? [lw, 'Lethal ' + lt + '+: successes of ' + lt + '+ are critical'] : ['Lethal ' + lt + '+', 'Successes of ' + lt + '+ are critical']);
-  if (c.obs && !side && noObs() === 'Auspex') L.push(['Auspex', 'Target cannot be obscured']);
+  if (d.mode === 'shoot' && !side && obsNow() && noObs() === 'Auspex') L.push(['Auspex', 'Target cannot be obscured']);
   if (side && d.mode === 'fight' && strgOn()) L.push([strgOn(), 'Resolves first']);
   const k = dice.map(x => (x.auto ? 'n' : side && cursed('b', x) ? 'f' : cls(x.v, h, lt)));
   if (rot) L.push(curseL(rot));
@@ -17591,10 +17956,10 @@ function evalAtk(side, dice) {
     au++;
     L.push(['Purity Seals', '1 fail discarded, another one is a normal success']);
   }
-  if (d.mode === 'shoot' && !side && c.obs && !noObs()) {
+  if (d.mode === 'shoot' && !side && obsNow() && !noObs()) {
     const t = C + N;
     if (t) {
-      L.push(['Obscured', (C ? C + ' crit' + (C > 1 ? 's' : '') + ' → normal, ' : '') + '1 success discarded']);
+      L.push([c.obs ? 'Obscured' : 'Obscured by smoke', (C ? C + ' crit' + (C > 1 ? 's' : '') + ' → normal, ' : '') + '1 success discarded']);
     }
     C = 0;
     N = Math.max(0, t - 1);
@@ -17634,10 +17999,14 @@ function defPlan(A) {
     L = [];
   const n0 = 3 + nXdef();
   let n = n0;
-  const pr0 = rl(d.aw, 'prc') + (A.crit ? rl(d.aw, 'prcc') : 0),
+  /* smoke: Piercing 2 and Piercing Crits 2 count as 1 */
+  const thin = v => (smkOn() === 't' && v === 2 ? 1 : v),
+    pr1 = rl(d.aw, 'prc') + (A.crit ? rl(d.aw, 'prcc') : 0),
+    pr0 = thin(rl(d.aw, 'prc')) + (A.crit ? thin(rl(d.aw, 'prcc')) : 0),
     sig = pr0 && eqDice('sig', 1) ? 1 : 0,
     pr = nXeno() ? 0 : pr0 - sig;
   if (n0 > 3) L.push(['Extra Defence', 'Defender collects 1 additional dice']);
+  if (pr0 < pr1) L.push(['Smoke Grenade', 'Piercing 2 counts as Piercing 1']);
   if (pr0 && nXeno()) L.push(['Xenotech Shielding', 'Piercing is ignored']);
   if (sig) L.push(['Chaos Sigil', pr ? 'Piercing 1 lower' : 'Piercing 1 lower: no effect any more']);
   if (pr) {
@@ -17814,7 +18183,7 @@ function weapFold(p, side) {
   const w = p === 'dw' ? 'dw' : 'aw',
     k = 'dv-' + p;
   const n = D()[p].n;
-  return (n ? findWp(w, n) : wpPick(side).includes('d-wp'))
+  return (n ? findWp(w, n) : tplOf(side ? D().ds : D().as, dOp(side)) && wpPick(side).includes('d-wp'))
     ? `<details class="sm fold" data-k="${k}" ${OPEN.has(k) ? 'open' : ''}><summary>Change weapon values</summary>${weapHtml(p, side)}</details>`
     : weapHtml(p, side);
 }
@@ -17824,7 +18193,7 @@ function activeRules(p) {
     w = d[p],
     m = d.mode === 'shoot' ? 's' : 'f';
   const a = Object.keys(w.r).filter(k => w.r[k] && WRK[k] && WRK[k][3].includes(m));
-  return a.length ? `<ul class="sm rl">${a.map(k => `<li><b>${esc(rname(k, w.r[k]))}:</b> ${esc(torZero(w) && k === 'tor' ? 'No secondary targets. It still counts as a Torrent weapon for other rules.' : WRK[k][4])}</li>`).join('')}</ul>` : '';
+  return a.length ? `<ul class="sm rl">${a.map(k => `<li><b>${esc(rname(k, w.r[k]))}:</b> ${esc(torZero(w) && k === 'tor' ? 'No secondary targets. It still counts as a Torrent weapon for other rules.' : wrSay(k, w.r[k]))}</li>`).join('')}</ul>` : '';
 }
 function dieHtml(x, k, grp, i) {
   const lab = x.auto ? 'A' : x.v,
@@ -17843,7 +18212,7 @@ function condHtml() {
     c = d.cond;
   return `<div class="pbox" style="--c:var(--mut)"><h3>Conditions</h3><div class="fg"><label class="f">Target's cover<select data-df="cond.cover"><option value="none" ${c.cover === 'none' ? 'selected' : ''}>None</option><option value="light" ${c.cover === 'light' ? 'selected' : ''}>Light terrain</option><option value="heavy" ${c.cover === 'heavy' ? 'selected' : ''}>Heavy terrain</option></select></label>
   <label class="f">Shooter on Vantage<select data-df="cond.van" data-num="1"><option value="0" ${!c.van ? 'selected' : ''}>No</option><option value="1" ${c.van == 1 ? 'selected' : ''}>≥2" higher than target</option><option value="2" ${c.van == 2 ? 'selected' : ''}>≥4" higher than target</option></select></label></div>
-  <div class="row" style="margin-top:8px"><label class="ckl"><input type="checkbox" data-df="cond.obs" ${c.obs ? 'checked' : ''}> Target obscured (intervening Heavy terrain more than 1" from both)</label><label class="ckl"><input type="checkbox" data-df="cond.near2" ${c.near2 ? 'checked' : ''}> Shooter within 2" of the target (no cover)</label></div>${auspHtml()}
+  <div class="row" style="margin-top:8px"><label class="ckl"><input type="checkbox" data-df="cond.obs" ${c.obs ? 'checked' : ''}> Target obscured (intervening Heavy terrain more than 1" from both)</label><label class="ckl"><input type="checkbox" data-df="cond.near2" ${c.near2 ? 'checked' : ''}> Shooter within 2" of the target (no cover)</label></div>${smkCond()}${auspHtml()}
   ${c.obs && c.cover && c.cover !== 'none' ? '<p class="hint">Cover and obscuring from <b>the same</b> terrain feature don\'t combine: the defender chooses one of the two when the target is determined. If they come from different terrain features, both apply.</p>' : ''}
   ${c.van && c.tord === 'C' && c.cover === 'light' && !(d.aw.r.seek || d.aw.r.seekl) ? `<label class="f" style="margin-top:8px">Defender's Vantage bonus<select data-df="cond.vimp"><option value="extra" ${c.vimp === 'extra' ? 'selected' : ''}>1 additional cover save</option><option value="crit" ${c.vimp === 'crit' ? 'selected' : ''}>Cover save as critical</option></select></label>` : ''}${strgHtml()}</div>`;
 }
@@ -18073,7 +18442,7 @@ function diceRoll() {
   };
   const act = frActOf();
   if (act && d.mode === 'shoot' && d.aw.r.heavy) act.hv = d.aw.hx || 'none';
-  if (act && d.cond.obs && noObs() === 'Auspex') act.ausp = 1;
+  if (act && obsNow() && noObs() === 'Auspex') act.ausp = 1;
   d.res = {
     ru: {},
     a: mk('aw', 0),
@@ -18201,6 +18570,7 @@ function onDiceClick(a, t) {
         P = defPlan(A),
         X = resolveShot(A, R.d.slice(0, P.roll), P);
       save1();
+      useAtk();
       const att = G_op('a');
       o._pois = !!(o.tok && o.tok.poison);
       if (X.ih) o.ihU = 1;
@@ -18221,7 +18591,8 @@ function onDiceClick(a, t) {
       if (o.w === 0) {
         o.inc = true;
         log(o.name + ' incapacitated (' + X.dmg + ' damage)');
-        if (frOn() && isT(d.as, 'goremonger')) toast('Gore Tank: if the target was visible and within 2", increase the shooter\'s tank.');
+        if (d.aw.thr) frGoreKill(att, o, d.as);
+        else if (frOn() && isT(d.as, 'goremonger')) toast('Gore Tank: if the target was visible and within 2", increase the shooter\'s tank.');
       } else log(o.name + ' suffers ' + X.dmg + ' damage');
       abAfter(att, o, d.as, d.ds, d.aw, w0 - o.w, X.best.remC > 0);
       if (R.hot && R.hot < A.h) {
@@ -18352,6 +18723,7 @@ function onDiceClick(a, t) {
     case 'd-fapply': {
       const F = R.f;
       push();
+      useAtk();
       const GG = g(),
         A0 = GG && GG.ops[d.as] && GG.ops[d.as].find(x => x.id == d.aop),
         D0 = GG && GG.ops[d.ds] && GG.ops[d.ds].find(x => x.id == d.dop);
@@ -18431,12 +18803,13 @@ function onDiceField(t) {
     push();
     auspSet(v);
   }
-  if (path === 'cond.obs' && !v && d.cond.ausp) {
-    push();
+  const obs = d.cond.ausp && /^cond\.(obs|smk|near2)$/.test(path);
+  if (obs) push();
+  o[k] = v;
+  if (obs && !obsNow()) {
     auspSet(false);
     d.cond.ausp = false;
   }
-  o[k] = v;
   if (path === 'as' || path === 'ds') {
     if (path === 'as') d.aop = '';
     else d.dop = '';
@@ -18478,6 +18851,7 @@ function diceFromAct(k) {
   d.dop = '';
   d.cond.injA = isInj(o);
   d.cond.sickA = d.cond.sickD = d.cond.strg = d.cond.ausp = false;
+  d.cond.smk = '';
   d.aW = o.w;
   d.res = null;
   autoOpt(0);
@@ -18535,7 +18909,7 @@ function rrRules(grp) {
         if (w)
           (X.ap || [])
             .concat((X.apc && X.apc[ch]) || [])
-            .filter(a => a[0].includes(m) && a[1].includes(role) && HOW[a[2]])
+            .filter(a => (a[0].includes(m) || (w.thr && x.n === 'Enhanced Violence')) && a[1].includes(role) && HOW[a[2]])
             .forEach(a => {
               if (x.n === 'Enhanced Violence' && gore != null && gore !== { bal: 1, rel: 2 }[a[2]]) return;
               add(a[2], x.n + ': ' + WRK[a[2]][1], HOW[a[2]], 'Strategy Ploy. ' + (dn || ''));
@@ -18553,10 +18927,7 @@ function rrRules(grp) {
           if (ru['a:ard']) add('ard', x.n, 'any', 'Firefight Ploy, already used for this roll.');
           else if (!ployWhy(s, x)) add('ard', x.n, 'any', 'Firefight Ploy. ' + plx(s, x.n).dn, { cp: freeP(s, x) ? 0 : +x.c, id: x.id });
         });
-    if (grp === 'a' && m === 's' && G.eq && G.eq[s]) {
-      if (o && o.ammoTP === G.tp) add('ammo', 'Ammo Cache', 'one', 'Ammo Resupply performed this Turning Point.');
-      else if (G.eq[s].ammo > 0) add('ammo', 'Ammo Cache', 'one', 'Only if this operative performed Ammo Resupply (0AP) at the marker. Uses the cache for this TP.');
-    }
+    if (grp === 'a' && m === 's' && o && o.ammoTP === G.tp && ammoWp(s, o, w)) add('ammo', 'Ammo Cache', 'one', 'It performed Ammo Resupply in this Turning Point.');
     if (tm && !TD[tm]) add('team', 'Rule of ' + tname(s), 'any', "This team's rules are not stored in the tracker. Check that the rule allows a re-roll.");
   }
   if (w && o && o.nem) {
@@ -18571,6 +18942,11 @@ function rrRules(grp) {
   }
   return L;
 }
+/* Ammo Resupply only helps with weapons of the datacard */
+const ammoWp = (s, o, w) => {
+  const t = tplOf(s, o);
+  return !t || t.wp.some(x => x[0] === w.n);
+};
 const rrOpen = (grp, x) => !!x && atkOpenGrp(grp) && !x.auto && !x.rr && !cursed(grp, x) && !(D().res.f && grp !== 'd');
 /* can this rule re-roll this dice? */
 const rrFits = (grp, r, x) => rrOpen(grp, x) && (!r.v || x.v === r.v);
@@ -18668,11 +19044,6 @@ function rrDo(grp, m, k) {
     G.used[s].cr = (G.used[s].cr || 0) + 1;
   }
   if (k === 'ard' && r.id) usePloy(s, r.id);
-  if (k === 'ammo') {
-    const o = dOp(rrSide(grp));
-    if (!(o && o.ammoTP === G.tp)) G.eq[s].ammo--;
-    if (o) o.ammoTP = G.tp;
-  }
   R.ru[grp + ':' + k] = r.how === 'val' ? l[0].v : 1;
   const old = l.map(y => y.v);
   l.forEach(y => {
@@ -18744,7 +19115,7 @@ function atkStart(k, only) {
     a = G.act;
   diceFromAct(k);
   const d = D();
-  Object.assign(d.cond, { cover: 'none', obs: false, van: 0, near2: false, vimp: 'extra', stl: 'extra', assA: 0, assD: 0, injD: false, strg: false, ausp: false });
+  Object.assign(d.cond, { cover: 'none', obs: false, van: 0, near2: false, vimp: 'extra', stl: 'extra', assA: 0, assD: 0, injD: false, strg: false, ausp: false, smk: '' });
   d.fx = {};
   d.tap = 'rr';
   a.atk = { k, st: 'aim', i: a.acts.length - 1, hit: [], only: only || '' };
@@ -18820,7 +19191,7 @@ function atkWhy() {
   const d = D();
   if (!dOp(1)) return d.mode === 'fight' ? 'Select the enemy operative.' : 'Select the target.';
   const x = findWp('aw', d.aw.n),
-    w = x && wpWhy(g().act, dOp(0), x);
+    w = x && wpNo(g().act, d.as, dOp(0), x);
   if (w) return d.aw.n + ': ' + w + '.';
   if (d.mode === 'shoot' && !g().act.atk.swap && !(g().act.atk.more && rl(d.aw, 'blast'))) {
     const P = defPlan({ crit: false });
@@ -18927,6 +19298,7 @@ function onAtkClick(k, t, a) {
       return true;
     case 'done':
       push();
+      useAtk(); // resolved with real dice
       atkEnd();
       return true;
     case 'cancel':
@@ -18946,13 +19318,13 @@ function onAtkClick(k, t, a) {
         A.st = 'aim';
         A.more = 1;
         d.cond.strg = false; // Condensed Stronghold depends on where each target stands
-        if (!rl(d.aw, 'blast')) d.cond.ausp = false; // Auspex too; with Blast the conditions of the primary target apply
+        if (!rl(d.aw, 'blast')) Object.assign(d.cond, { ausp: false, smk: '' }); // Auspex and smoke too; with Blast the conditions of the primary target apply
         A.rx = A.rx1 = null;
       }
       atkAim([s, o]);
       if (A.st === 'swap') {
         const c = JSON.parse(keep);
-        Object.assign(d.cond, { cover: c.cover, obs: c.obs, van: c.van, near2: c.near2 });
+        Object.assign(d.cond, { cover: c.cover, obs: c.obs, smk: c.smk, van: c.van, near2: c.near2 });
         A.swap = 1;
         A.st = 'target';
         log(o.name + ' takes the attack instead');
@@ -19042,7 +19414,7 @@ function atkStage(t, d, fight) {
   }
   if (t.st === 'swap') return `<h4 class="ask">Unwavering Devotion: who takes the attack?</h4><p class="sm">Another Sanctifier visible to and within 3" of ${nm}.</p>${atkTgHtml(atkSwap().map(o => [d.ds, o]))}`;
   if (t.st === 'more')
-    return `<h4 class="ask">${atkTwin() ? 'Twin Torrent: shoot a second target?' : (rl(d.aw, 'blast') ? 'Blast' : 'Torrent') + ': another operative hit?'}</h4><p class="sm">${esc(atkTwin() ? XR.Twin : WRK[rl(d.aw, 'blast') ? 'blast' : 'tor'][4])}</p>${atkTgHtml(atkTargets())}<div class="row" style="margin-top:10px"><button class="pri" data-a="at-next">No other target</button></div>`;
+    return `<h4 class="ask">${atkTwin() ? 'Twin Torrent: shoot a second target?' : (rl(d.aw, 'blast') ? 'Blast' : 'Torrent') + ': another operative hit?'}</h4><p class="sm">${esc(atkTwin() ? XR.Twin : rl(d.aw, 'blast') ? wrSay('blast', rl(d.aw, 'blast')) : wrSay('tor', rl(d.aw, 'tor')))}</p>${atkTgHtml(atkTargets())}<div class="row" style="margin-top:10px"><button class="pri" data-a="at-next">No other target</button></div>`;
   if (t.st === 'hot')
     return `<h4 class="ask">Hot: roll a D6 for ${esc(dOp(0).name)}</h4><p class="sm">Below ${t.hh}: it suffers twice the result as damage.</p><div class="d3b"><button class="pri" data-a="at-hot">🎲 Roll D6</button><span class="sm mut">or real dice:</span>${[1, 2, 3, 4, 5, 6].map(v => `<button class="mini" data-a="at-hot" data-v="${v}">${v}</button>`).join('')}</div>`;
   if (fight) {
@@ -19080,6 +19452,7 @@ function inPlay(k) {
 }
 function eqName(k) {
   if (k.startsWith('f:')) return k.slice(2);
+  if (k.includes('+')) return k.split('+').map(eqName).join(' and ');
   const e = EQUIP.find(x => x[0] == k);
   return e ? e[1] : k;
 }
@@ -19187,16 +19560,39 @@ function autoOpt(w) {
   d.opt[w] = Object.assign({}, (frOn() && td && td.def) || {}, (abOn() && t && t.def) || {});
   if (o && frOn()) d.opt[w].pois = !!(o.tok && o.tok.poison);
 }
-/* the weapons of an operative right now, rows as in the team data: its datacard, changed or extended by equipment */
+/* the weapons of an operative right now, rows as in the team data: its datacard, changed by equipment, and what gearWps adds */
 function wpsOf(s, o) {
-  const t = tplOf(s, o),
-    td = tdOf(s),
-    has = n => isTeamOp(o) && eqHas(s, n);
-  if (!t) return [];
-  let L = t.wp;
-  if (isT(s, 'plague-marines') && has('Plague Rounds'))
+  const t = tplOf(s, o);
+  let L = t ? t.wp : [];
+  if (!o || !isTeamOp(o)) return L;
+  if (isT(s, 'plague-marines') && eqHas(s, 'Plague Rounds'))
     L = L.map(x => (/^bolt(gun| pistol)$/i.test(x[0]) ? x.slice(0, 6).concat([...new Set((x[6] || '').split(', ').concat('Severe', 'Poison'))].filter(Boolean).join(', ')) : x));
-  return L.concat(td && td.xw && (has('Blight Grenades') || t.k === 'bomb') ? td.xw : []);
+  return t && t.solo ? L : L.concat(gearWps(s, t));
+}
+/* Weapons that come from equipment, only while uses are left. The 8th field of a row = what it uses up (rules/used-up), {} = nothing.
+   Grenades: the fifth field in EQUIP, xw of the team. Own ones that are never counted (Grenadier): gren of the operative.
+   thr of faction equipment: melee weapons that can be thrown once per Turning Point (Wrist Chains) */
+function gearWps(s, t) {
+  const td = tdOf(s),
+    G = g(),
+    own = (t && t.gren) || [],
+    L = [];
+  EQUIP.filter(e => e[4])
+    .map(e => [e[0], e[4]])
+    .concat(Object.entries((td && td.xw) || {}))
+    .forEach(([k, w]) => {
+      if (own.includes(k)) L.push(w.concat({}));
+      else if (G && G.eq && G.eq[s] && G.eq[s][k] > 0) L.push(w.concat({ k: 'eq', n: k }));
+    });
+  if (t && td)
+    td.eq
+      .filter(e => (e[2] || {}).thr && onceLeft(s, e[0]))
+      .forEach(e =>
+        t.wp
+          .filter(w => e[2].thr.includes(w[0]))
+          .forEach(w => L.push([w[0], 'R', ...w.slice(2, 6), ['Range 2"'].concat((w[6] || '').split(', ').filter(x => x && x !== 'Brutal')).join(', '), { k: 'tp', n: e[0], thr: 1 }])),
+      );
+  return L;
 }
 function loadTplWeapon(w) {
   const d = D(),
@@ -19207,29 +19603,32 @@ function loadTplWeapon(w) {
   const ty = w ? 'M' : d.mode === 'shoot' ? 'R' : 'M';
   const a = w ? null : frActOf();
   const L = wpsOf(s, o),
-    x = L.find(q => q[1] === ty && !wpWhy(a, o, q)) || L.find(q => q[1] === ty);
+    x = L.find(q => q[1] === ty && !wpNo(a, s, o, q)) || L.find(q => q[1] === ty);
   if (x) d[w ? 'dw' : 'aw'] = wpObj(x);
 }
 function wpPick(w) {
   const d = D(),
     s = w ? d.ds : d.as,
     o = G_op(w ? 'd' : 'a'),
-    t = tplOf(s, o);
-  if (!t) return '';
+    t = tplOf(s, o),
+    n = (t && t.n) || (o && o.name) || 'this operative';
   const ty = w ? 'M' : d.mode === 'shoot' ? 'R' : 'M';
   const list = wpsOf(s, o).filter(x => x[1] === ty && (w || !(atkNow() || {}).only || x[0] === atkNow().only));
   const cur = d[w ? 'dw' : 'aw'].n,
     act = w ? null : frActOf(),
-    no = list.map(x => [x[0], wpWhy(act, o, x)]).filter(x => x[1]);
+    no = list.map(x => [x[0], wpNo(act, s, o, x)]).filter(x => x[1]),
+    left = x => (useOf(s, o, x) || {}).left;
+  if (!t && !list.length) return '';
   return list.length
-    ? `<div class="wpick"><span class="sm mut">Weapons of ${esc(t.n || (o && o.n) || 'this operative')}:</span><div class="acts">${list.map(x => `<button data-a="d-wp" data-w="${w ? 'dw' : 'aw'}" data-n="${esc(x[0])}" class="${cur === x[0] ? 'on' : ''}" ${no.some(y => y[0] === x[0]) ? 'disabled' : ''}>${esc(x[0])}<i>${x[2]}× ${x[3]}+ ${x[4]}/${x[5]}</i></button>`).join('')}</div>${no.length ? `<p class="hint">Not possible now: ${no.map(y => esc(y[0] + ' (' + y[1] + ')')).join(' · ')}.</p>` : ''}</div>`
-    : `<p class="hint">${esc(t.n)} has no ${ty === 'R' ? 'ranged' : 'Melee'} weapon.</p>`;
+    ? `<div class="wpick"><span class="sm mut">Weapons of ${esc(n)}:</span><div class="acts">${list.map(x => `<button data-a="d-wp" data-w="${w ? 'dw' : 'aw'}" data-n="${esc(x[0])}" class="${cur === x[0] ? 'on' : ''}" ${no.some(y => y[0] === x[0]) ? 'disabled' : ''}>${esc(x[0])}<i>${x[2]}× ${x[3]}+ ${x[4]}/${x[5]}${left(x) ? ` · ${left(x)} left` : ''}</i></button>`).join('')}</div>${no.length ? `<p class="hint">Not possible now: ${no.map(y => esc(y[0] + ' (' + y[1] + ')')).join(' · ')}.</p>` : ''}</div>`
+    : `<p class="hint">${esc(n)} has no ${ty === 'R' ? 'ranged' : 'Melee'} weapon.</p>`;
 }
+/* a thrown melee weapon has the same name as the weapon itself: the type decides */
 function findWp(w, name) {
   const d = D(),
-    s = w === 'dw' ? d.ds : d.as,
-    o = G_op(w === 'dw' ? 'd' : 'a');
-  return wpsOf(s, o).find(x => x[0] === name) || null;
+    df = w === 'dw',
+    L = wpsOf(df ? d.ds : d.as, G_op(df ? 'd' : 'a')).filter(x => x[0] === name);
+  return L.find(x => x[1] === (!df && d.mode === 'shoot' ? 'R' : 'M')) || L[0] || null;
 }
 function effDmg(p, tw) {
   const d = D(),

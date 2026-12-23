@@ -57,20 +57,20 @@ function opCommit(a, o, v) {
   if (v != null) e.v = /^\d+$/.test(v) && !g().ops.flat().some(x => x.id === v) ? +v : v;
   if (d.k === 'Send Data') e.n = opData(e.m);
   actAdd(opActKey(d.k), opActAP(d), d.k);
-  a.acts[a.acts.length - 1][5] = opAdd(e);
+  a.acts[a.acts.length - 1][7] = opAdd(e);
   if (d.car && !(o.tok || {}).carry) {
     tokCarry(s, o, 1);
-    a.acts[a.acts.length - 1][6] = 1;
+    a.acts[a.acts.length - 1][8] = 1;
   }
   a.opp = null;
   a.opt = 0;
   if (tac) opReveal(s);
   log(`${o.name}: ${d.k}${e.m != null ? ', ' + opMkName(e.m) : ''}`);
 }
-/* an action was taken back */
+/* an action was taken back: fields 7 (event) and 8 (marker picked up) of its entry */
 function opUndo(x, s, o) {
-  if (x[5]) opDel(e => e.e === x[5]);
-  if (x[6]) tokCarry(s, o, 0);
+  if (x[7]) opDel(e => e.e === x[7]);
+  if (x[8]) tokCarry(s, o, 0);
 }
 /* ---------- an operative was incapacitated ---------- */
 function opIncAsk(s, o) {

@@ -185,7 +185,10 @@ function shoot(s, q) {
     accurate = c.vantage && !c.conceal ? c.vantage : 0,
     /* Condensed Stronghold: the target is in a stronghold */
     lethal5 = c.stronghold && !!(att.w.r.blast || att.w.r.torrent || att.w.r.devDistance),
-    A = attackDice(att, { accurate, lethal5, obscured: (c.obscured || has(def, 'obscured')) && !has(att, 'noObscured') }, s.dice.a, q),
+    /* Smoke Grenade: c.smoke = 't' the target, 's' only the shooter is wholly within smoke; no effect within 2" */
+    smoke = c.near ? '' : c.smoke || '',
+    thin = v => (smoke === 't' && v === 2 ? 1 : v || 0), // Piercing 2 and Piercing Crits 2 count as 1
+    A = attackDice(att, { accurate, lethal5, obscured: (c.obscured || smoke || has(def, 'obscured')) && !has(att, 'noObscured') }, s.dice.a, q),
     r = A.r;
   const crits = A.C; // critical successes retained at first (also one from Severe): what follows from them is already settled
   if (has(def, 'lessCrit') && A.C > 0) {
@@ -193,7 +196,7 @@ function shoot(s, q) {
     A.N++;
   }
   /* defence dice */
-  let pierce = (r.piercing || 0) + (crits ? r.piercingCrits || 0 : 0);
+  let pierce = thin(r.piercing) + (crits ? thin(r.piercingCrits) : 0);
   pierce = has(def, 'noPiercing') ? 0 : Math.max(0, pierce + total(def, 'piercing'));
   const dice = Math.max(0, 3 + total(def, 'dice') - pierce),
     cov = coverOf(def, c, r, dice);
