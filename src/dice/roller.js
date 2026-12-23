@@ -604,6 +604,7 @@ function fightParts() {
   const F = R.f,
     W = [+d.aW, +d.dW],
     lw = s => Math.max(0, W[s] - F.dmg[s]),
+    M = W.map((x, s) => Math.max(x, (dOp(s) || {}).mw || 0)), // all wounds of an operative that begins the fight wounded
     nm = fNames().map(esc),
     ws = [d.aw, d.dw],
     un = s => F.tok[s].filter(t => !t.u),
@@ -615,15 +616,15 @@ function fightParts() {
       n = un(s).length - c;
     return c + n ? [c && c + ' critical', n && n + ' normal'].filter(Boolean).join(', ') : 'none';
   };
-  const stat = `<div class="fstat">${[0, 1].map(s => `<div style="--c:${cl(s)}"><b>${nm[s]}</b><span>${lw(s)} of ${W[s]} wounds</span><span class="sm mut">Successes left: ${left(s)}</span></div>`).join('')}</div>`;
+  const stat = `<div class="fstat">${[0, 1].map(s => `<div style="--c:${cl(s)}"><b>${nm[s]}</b><span>${lw(s)} of ${M[s]} wounds</span><span class="sm mut">Successes left: ${left(s)}</span></div>`).join('')}</div>`;
   let h = `<div class="res out"><h4>The fight, one success at a time</h4>${F.done ? '' : stat}`;
   if (F.log.length)
     h += fightList(
-      [0, 1].map(s => ({ n: nm[s], c: cl(s), w: W[s], m: W[s] })),
+      [0, 1].map(s => ({ n: nm[s], c: cl(s), w: W[s], m: M[s] })),
       F.log.map(x => (typeof x === 'string' ? esc(x) : { ...x, t: x.t && esc(x.t) })),
     );
   if (F.done)
-    h += `<p><b>The fight is over.</b> ${[0, 1].map(s => `${nm[s]}: ${lw(s) ? `${lw(s)} of ${W[s]} wounds left` : '<b>incapacitated</b>'}.`).join(' ')}</p>`;
+    h += `<p><b>The fight is over.</b> ${[0, 1].map(s => `${nm[s]}: ${lw(s) ? `${lw(s)} of ${M[s]} wounds left` : '<b>incapacitated</b>'}.`).join(' ')}</p>`;
   else {
     const s = F.turn,
       o = 1 - s;
@@ -633,10 +634,12 @@ function fightParts() {
     if (F.pick != null && mine[F.pick] && !mine[F.pick].u) {
       const t = mine[F.pick];
       const { dm, ih, hf } = strikeDm(F, s, t);
+      const dr = drRule(o),
+        less = dr && dm >= dr[1] ? (dr[2] > 1 ? `. ${dr[0]}: 1 less on a ${dr[2]}+` : '. Sickening Resilience: 1 less') : '';
       const bru = rl(ws[o], 'bru'),
         two = j => (y => (y ? ' and a ' + kn(y.x.k) + ' one' : ''))(fSecond(F, s, t, j)),
         can = fBlocks(F, s, t);
-      h += `<div class="fch2">${F.bs === s ? '' : `<button class="pri" data-a="d-strike"><b>Strike</b><span>${dm} damage${ih ? ' (' + ih + ')' : hf ? ' (Gory Tenacity)' : ''}: ${nm[o]} ${lw(o)} → ${Math.max(0, lw(o) - dm) || 'incapacitated'}</span></button>`}${can.map(({ x, j }) => `<button data-a="d-block" data-j="${j}"><b>Block</b><span>${nm[o]} loses a ${kn(x.k)} success${two(j)}</span></button>`).join('')}${un(o).length || (bru && t.k !== 'c') || F.fanat === s ? '' : '<button data-a="d-block" data-j="-1"><b>Block nothing</b><span>Use it up without damage</span></button>'}</div>${bru && t.k !== 'c' ? '<p class="hint">Brutal: you cannot block with normal successes.</p>' : ''}`;
+      h += `<div class="fch2">${F.bs === s ? '' : `<button class="pri" data-a="d-strike"><b>Strike</b><span>${dm} damage${ih ? ' (' + ih + ')' : hf ? ' (Gory Tenacity)' : ''}: ${nm[o]} ${lw(o)} → ${Math.max(0, lw(o) - dm) || 'incapacitated'}${less}</span></button>`}${can.map(({ x, j }) => `<button data-a="d-block" data-j="${j}"><b>Block</b><span>${nm[o]} loses a ${kn(x.k)} success${two(j)}</span></button>`).join('')}${un(o).length || (bru && t.k !== 'c') || F.fanat === s ? '' : '<button data-a="d-block" data-j="-1"><b>Block nothing</b><span>Use it up without damage</span></button>'}</div>${bru && t.k !== 'c' ? '<p class="hint">Brutal: you cannot block with normal successes.</p>' : ''}`;
     } else h += '<p class="hint">Strike inflicts damage at once. Block cancels one success of the enemy; a normal success cannot block a critical one.</p>';
   }
   h += `${F.done && (G_op('a') || G_op('d')) ? `<button class="pri" data-a="d-fapply">Apply damage to the game</button>` : ''}${!F.done ? '<button data-a="d-fend" style="margin-top:6px">End the fight here</button>' : ''}</div>`;

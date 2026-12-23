@@ -183,10 +183,10 @@ function wpPick(w) {
     act = w ? null : frActOf(),
     no = list.map(x => [x[0], wpNo(act, s, o, x)]).filter(x => x[1]),
     left = x => (useOf(s, o, x) || {}).left,
-    note = x => (left(x) ? ` · ${left(x)} left` : '') + (act && ty === 'R' && shotMore(act, o, x) ? ' · +1AP' : '');
+    note = x => (l => (l.length ? `<i>${l.join(' · ')}</i>` : ''))([left(x) && left(x) + ' left', act && ty === 'R' && shotMore(act, o, x) && '+1AP'].filter(Boolean));
   if (!t && !list.length) return '';
   return list.length
-    ? `<div class="wpick"><span class="sm mut">Weapons of ${esc(n)}:</span><div class="acts">${list.map(x => `<button data-a="d-wp" data-w="${w ? 'dw' : 'aw'}" data-n="${esc(x[0])}" class="${cur === x[0] ? 'on' : ''}" ${no.some(y => y[0] === x[0]) ? 'disabled' : ''}>${esc(x[0])}<i>${x[2]}× ${x[3]}+ ${x[4]}/${x[5]}${note(x)}</i></button>`).join('')}</div>${no.length ? `<p class="hint">Not possible now: ${no.map(y => esc(y[0] + ' (' + y[1] + ')')).join(' · ')}.</p>` : ''}</div>`
+    ? `<div class="wpick"><span class="sm mut">Weapons of ${esc(n)}:</span><div class="acts">${list.map(x => `<button data-a="d-wp" data-w="${w ? 'dw' : 'aw'}" data-n="${esc(x[0])}" class="${cur === x[0] ? 'on' : ''}" ${no.some(y => y[0] === x[0]) ? 'disabled' : ''}>${esc(x[0])}<i>${x[2]}× ${x[3]}+ ${x[4]}/${x[5]}</i>${note(x)}</button>`).join('')}</div>${no.length ? `<p class="hint">Not possible now: ${no.map(y => esc(y[0] + ' (' + y[1] + ')')).join(' · ')}.</p>` : ''}</div>`
     : `<p class="hint">${esc(n)} has no ${ty === 'R' ? 'ranged' : 'Melee'} weapon.</p>`;
 }
 /* a thrown melee weapon has the same name as the weapon itself: the type decides */

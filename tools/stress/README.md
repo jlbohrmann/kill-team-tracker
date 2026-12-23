@@ -27,6 +27,8 @@ forbidden is allowed; small = rare, ambiguous or a matter of convenience), `area
 `chance: true` if only random games find it, `on` (what exactly is wrong; copy it from `findings.json`). An entry with `on` covers nothing
 else: when something else breaks at the same place, it is reported as `NEW <id>: <what>`.
 
+At the moment `known.json` is empty: all weaknesses found so far are fixed.
+
 ## New content
 
 New teams, NPOs, packs, missions, modes, tokens and equipment are found by themselves: they are played in all random games, their weapons
@@ -36,12 +38,14 @@ are compared with the reference, their tokens are switched on and looked for on 
 **New kill team**
 
 1. `python3 -I tools/stress/official.py <slug>` stores the official facts of the team in `official/` (numbers, names, kinds of effects; no
-   texts). From then on `stats` compares every number of the tracker with them.
+   texts). From then on `stats` compares every number of the tracker with them, and the story `actions.range` the conditions of its actions
+   (`near` = not within control range of an enemy operative, `hidden` = not with a Conceal order).
 2. `node tools/stress.cjs --only coverage` lists its rules without a check. For each of them:
    - it changes dice: one line in `effects.cjs` (`ALWAYS` = always on; `EFFECTS` = ploys, abilities and equipment that are switched on).
      Once the tracker applies it, the parts `pairs` also play it together with every other rule;
    - it gives an action with equipment: one line in `GEAR` in `parts/actions.cjs`;
    - it changes wounds, tokens, AP, actions or limits: a story in `parts/status.cjs` or `parts/actions.cjs` (ten lines, copy a similar one);
+   - it works "during its activation": check that a counteraction does not get it (story `counter.activation`);
    - it is about positions or what the players do on the table: one line with the reason in `TEXT` of `parts/coverage.cjs`.
 3. A weapon rule that only this team has: one line in `TEAM_WEAPON_RULES` of `rules.cjs`.
 4. Tokens that its attacks give or remove: `EFFECTS` in `duel.cjs`.
@@ -72,7 +76,7 @@ function gets another name, the test says which one is missing; adapt it there a
 | File | What it does |
 |---|---|
 | `../stress.cjs` | starts the parts, four at a time, each in its own browser; prints the result |
-| `app.cjs` | the only connection to the tracker: starts games, taps buttons, reads the screen |
+| `app.cjs` | the only connection to the tracker: starts games, taps buttons, reads the screen. Its functions `T.…` are called with `s.run('name', …)`, for example `near` (is an enemy within control range?), `tapOrder`, `next` (one tap further in an attack), `refuse` (no to all questions) |
 | `rules.cjs` | the reference for shooting and fighting with all weapon rules |
 | `effects.cjs` | the reference for ploys, faction rules, abilities and equipment that change dice |
 | `duel.cjs` | a complete attack in a game and what must have changed afterwards |

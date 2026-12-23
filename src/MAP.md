@@ -20,7 +20,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | core/engine.js | 323 | Game sequence: steps, activations, scoring helpers |
 | core/rolls.js | 230 | Roll-offs (roll in the app or tap the winner), D3 rolls and quick rolls |
 | ui/score.js | 66 | Header and score cards |
-| ui/steps.js | 613 | What each step of the game shows (strategy, firefight, scoring steps) |
+| ui/steps.js | 620 | What each step of the game shows (strategy, firefight, scoring steps) |
 | ui/gambit.js | 214 | Gambit step: whose turn it is, use a gambit or pass, until both pass in succession |
 | ui/scouting.js | 89 | Scouting step of Approved Ops 2024: secret choice of each player, joint reveal, then each effect is resolved |
 | ui/datacards.js | 76 | Order symbols, operative cards (Activate, active operative) and one-line operatives that open when tapped |
@@ -61,7 +61,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | ui/side-panels.js | 237 | Operatives, scoring, ploys and rules tabs; objective marker states |
 | ui/setup.js | 254 | Setup screen and master render |
 | core/events.js | 638 | Click and input handling |
-| dice/roller.js | 1144 | Dice roller: attack, defence, damage |
+| dice/roller.js | 1147 | Dice roller: attack, defence, damage |
 | dice/reroll.js | 248 | Re-rolls only through a rule that allows them: finds the available rules and the pop-up to choose one |
 | dice/attack.js | 343 | The guided attack inside an activation: target, attack dice, defence dice, damage (or a fight, one success at a time), one stage after the other |
 | dice/team-helpers.js | 264 | Team data in setup and dice roller |

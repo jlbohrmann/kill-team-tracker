@@ -269,6 +269,13 @@ function findTac(n) {
   for (const a of ARCH) for (const t of T[a] || []) if (t[0] === n) return [a].concat(t);
   return null;
 }
+/* What the app needs to know about the ploys of a team, on top of name, kind and text in data/teams:
+   k    one short sentence for buttons and lists;   e = what it does, as a list;   x = an addition below it
+   w    when it is allowed;   du = how long it lasts, if not until the end of the Turning Point;   no1 = not in Turning Point 1
+   ch   choices [[value, text]];   pick = an operative is selected (key of PICK, ui/gambit)
+   In the dice helper:   m = s shooting, f fighting;   r = a attacker, d defender;   dn = the hint
+   ap   weapon rules that it gives [[m, r, rule, value]];   dnc, apc = hint and weapon rules for each choice
+   act  helps the attacker only during an activation, not while counteracting (rules/ploy-dice) */
 const PLOYX = {
   'angel-of-death': {
     'Combat Doctrine': {
