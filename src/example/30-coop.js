@@ -133,7 +133,7 @@ scenario('pve', {
     ['wm1', 1, 'WM1', 24.7, 12.6],
     ['wm2', 1, 'WM2', 24.7, 7.1],
     ['tm', 1, 'TM', 24.7, 15.4],
-    ['tb', 1, 'TB', 24.7, 17.8],
+    ['tb', 1, 'TB', 24.75, 17.77],
   ],
   mk: [],
   fac: [
@@ -306,14 +306,14 @@ st({
   h: 'Which NPO activates? The Trooper Brawler',
   fn: () => {
     act('tb', 'C');
-    mv('tb', [[24.8, 20.0], [21.9, 20.5]], { max: 6 });
+    mv('tb', [[24.82, 20.0], [21.9, 20.5]], { max: 6 });
     mv('tb', [[18.95, 20.75]], { max: 3, a: 'Dash' });
     ex('tb');
     note('op:tb', 'Out in the open north of ruin C: there was no cover within reach on the way to the Grenadier.');
   },
   b: () =>
     P(
-      `The players now pick the NPO activation by the <b>activation priority</b>: no NPO can shoot or fight, none is out of cover, so the NPO <b>closest</b> to a marine activates: the ${NP('tb')}, 11.6" from the Grenadier.`,
+      `The players now pick the NPO activation by the <b>activation priority</b>: no NPO can shoot or fight, none is out of cover, so the NPO <b>closest</b> to a marine activates: the ${NP('tb')}, 12" from the Grenadier.`,
     ) +
     P(
       'Its behaviour is <b>Brawler</b>. Fight? No enemy in reach. Charge? The Grenadier is too far. So 3rd priority: <b>Reposition</b> towards the closest enemy, then <b>Dash</b>: around the north-east corner of ruin C, 6" + 3". It cannot fight or charge in this activation, so it gets a <b>Conceal</b> order.',

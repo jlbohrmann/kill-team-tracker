@@ -82,7 +82,7 @@ st({
   fn: () => {
     act('snp', 'C');
     ex('snp');
-    S.ov.push({ k: 'sh', a: [4.4, 4.6, 4.35], b: [19.9, 9.4, 1.3], l: 'blocked by ruin D' });
+    S.ov.push({ k: 'sh', a: [4.4, 4.6, 4.35], b: [20.04, 9.42, 1.3], l: 'blocked by ruin D' });
   },
   b: () =>
     P(
@@ -100,13 +100,13 @@ st({
   h: 'Bombardier takes cover',
   fn: () => {
     act('bom', 'E');
-    mv('bom', [[20.7, 10.8]], { max: 5 });
+    mv('bom', [[20.41, 10.44]], { max: 5 });
     ex('bom');
     note('op:bom', 'In cover behind heavy rubble H. He keeps Engage so that he can still shoot when he counteracts.');
   },
   b: () =>
     P(
-      `The ${N('bom')} moves 1.6" (counted 2") and stands right behind the south end of the heavy rubble H. He thinks about <b>Conceal</b>: with Conceal an operative in cover is <b>not a valid target</b> at all. But then he could not shoot. He keeps <b>Engage</b> and only relies on the cover save, because he wants to throw a grenade later.`,
+      `The ${N('bom')} moves 1.1" (counted 2") and stands right behind the south end of the heavy rubble H. He thinks about <b>Conceal</b>: with Conceal an operative in cover is <b>not a valid target</b> at all. But then he could not shoot. He keeps <b>Engage</b> and only relies on the cover save, because he wants to throw a grenade later.`,
     ),
   f: () => fo('bom', 18, { yaw: -0.6, p: 0.8 }),
 });
@@ -162,7 +162,7 @@ st({
   },
   b: () =>
     P(
-      `All Plague Marines are expended, the Heavy Intercessor is still ready: the Plague Marines <b>counteract</b> with the ${N('bom')}. Without moving he throws a <b>blight grenade</b> (free 1AP action) at the Sergeant, 5.2" away. His Grenadier ability means it does not use up the team's two blight grenades, he hits on 3+, and it gains Toxic.`,
+      `All Plague Marines are expended, the Heavy Intercessor is still ready: the Plague Marines <b>counteract</b> with the ${N('bom')}. Without moving he throws a <b>blight grenade</b> (free 1AP action) at the Sergeant, 5.1" away. His Grenadier ability means it does not use up the team's two blight grenades, he hits on 3+, and it gains Toxic.`,
     ) +
     R('Blast 2":', 'every other operative within 2" of the target would be hit too, friend or foe. Nobody else is there.') +
     DI(

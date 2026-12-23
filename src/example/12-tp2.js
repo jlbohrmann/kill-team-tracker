@@ -163,7 +163,7 @@ st({
   },
   b: () =>
     P(
-      `The ${N('mpc')} (Malignant Plaguecaster) makes a <b>Reposition</b> to the ${LK('eq:lad2', 'ladder')} and climbs onto the upper floor of ruin C. Move used: 2.3" across, rounded up to 3", plus the climb. With the ladder the whole 3.55" climb counts as 1": 3" + 1" = 4", within his Move of 5". Without the ladder it would be 3" + 4" = 7", too far.`,
+      `The ${N('mpc')} (Malignant Plaguecaster) makes a <b>Reposition</b> to the ${LK('eq:lad2', 'ladder')} and climbs onto the upper floor of ruin C. Move used: 2.4" across, rounded up to 3", plus the climb. With the ladder the whole 3.55" climb counts as 1": 3" + 1" = 4", within his Move of 5". Without the ladder it would be 3" + 4" = 7", too far.`,
     ) +
     R(
       'Climb, drop, jump:',
@@ -308,7 +308,7 @@ st({
       'sgt',
       [
         [11.75, 11.8],
-        [11.7, 8.81],
+        [11.73, 8.82],
       ],
       { max: 6 },
     );
