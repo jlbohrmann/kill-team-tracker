@@ -66,7 +66,7 @@ function weapon(row) {
      rules {rule: value}   its weapon gains weapon rules          hit +1 / -1      Hit stat worse / better
      x ['Poison']          its weapon gains team weapon rules     minusThree       Curse of Rot: results of 3 of the opponent are discarded, 1 damage each
      atk +1                more attack dice                       noInjury         ignores the changes from being injured
-     asInjured             Hit 1 worse, not cumulative with being injured (Contagion)
+     asInjured             Hit 1 worse, not cumulative with being injured, but no change "from being injured" (Contagion)
      noObscured            its target cannot be obscured          dmg +1           both Dmg stats
      firstStrike +1        damage of the first strike in a fight (max. 7)
      normalBlocksCrit      Dueller                                noShock          Resolute
@@ -107,7 +107,7 @@ function rulesOf(side, extraAccurate) {
 }
 function hitOf(side, assist) {
   let h = side.w.hit + total(side, 'hit') - (assist || 0);
-  if ((side.injured && !has(side, 'noInjury')) || (has(side, 'asInjured') && !has(side, 'noInjury'))) h++;
+  if ((side.injured && !has(side, 'noInjury')) || has(side, 'asInjured')) h++;
   return Math.max(2, Math.min(6, h)); // a 6 is always a success, a 1 always a fail
 }
 
@@ -185,12 +185,12 @@ function shoot(s, q) {
     lethal5 = c.stronghold && !!(att.w.r.blast || att.w.r.torrent || att.w.r.devDistance),
     A = attackDice(att, { accurate, lethal5, obscured: (c.obscured || has(def, 'obscured')) && !has(att, 'noObscured') }, s.dice.a, q),
     r = A.r;
+  const crits = A.C; // critical successes retained at first (also one from Severe): what follows from them is already settled
   if (has(def, 'lessCrit') && A.C > 0) {
     A.C--;
     A.N++;
   }
   /* defence dice */
-  const crits = A.C + (has(def, 'lessCrit') && A.natural.C ? 1 : 0); // critical successes retained at first
   let pierce = (r.piercing || 0) + (crits ? r.piercingCrits || 0 : 0);
   pierce = has(def, 'noPiercing') ? 0 : Math.max(0, pierce + total(def, 'piercing'));
   const dice = Math.max(0, 3 + total(def, 'dice') - pierce),
@@ -241,7 +241,7 @@ function shoot(s, q) {
   return {
     valid: cov.valid, hit: A.hit, atk: A.atk, auto: A.auto, C: A.C, N: A.N, dev: A.dev,
     dice, coverN: cov.n, coverC: cov.k, roll: rollN, CS, NS, remC: best.remC, remN: best.remN, dmg,
-    poison: x.includes('Poison') && best.remC + best.remN > 0, blaze: x.includes('Blaze') && best.remC > 0, stun: !!r.stun && A.C > 0,
+    poison: x.includes('Poison') && best.remC + best.remN > 0, blaze: x.includes('Blaze') && best.remC > 0, stun: !!r.stun && crits > 0,
     hot: !!r.hot,
   };
 }

@@ -197,13 +197,15 @@ const TD = {
       [
         'Purity Seals',
         'Once per Turning Point when shooting, fighting or retaliating: with two or more fails, discard one and retain another as a normal success.',
+        { tp: 1 },
       ],
       ['Chapter Reliquaries', 'Wrath of Vengeance costs 0CP with an Engage order.'],
       [
         'Tilting Shields',
         'Once per Turning Point, when he fights or retaliates, after the enemy rolls their attack dice (before re-rolls): the enemy can only retain unmodified 6s as critical successes in this sequence (no Lethal, Rending or Severe).',
+        { tp: 1 },
       ],
-      ['Auspex', 'Once per Turning Point when shooting: enemy operatives within 8" are not obscured.'],
+      ['Auspex', 'Once per Turning Point when shooting: enemy operatives within 8" are not obscured.', { tp: 1 }],
     ],
   },
   'plague-marines': {
@@ -486,8 +488,8 @@ const TD = {
         'Bloody Cadaver',
         'Before the battle, place a Cadaver marker wholly within your territory; Goremongers can pick it up. In the Ready step of each Strategy phase, the Gore Tank of the Goremonger controlling it increases (not while within control range of an enemy operative).',
       ],
-      ['Chaos Sigil', "Once per Turning Point: a shooter's Piercing against Goremongers is worsened by 1."],
-      ['Wrist Chains', 'Once per Turning Point: use certain melee weapons to shoot at a range of 2".'],
+      ['Chaos Sigil', "Once per Turning Point: a shooter's Piercing against Goremongers is worsened by 1.", { tp: 1 }],
+      ['Wrist Chains', 'Once per Turning Point: use certain melee weapons to shoot at a range of 2".', { tp: 1 }],
     ],
   },
   sanctifiers: {
@@ -698,12 +700,13 @@ const TD = {
       ['Unwavering Devotion', 'F', 'Another Sanctifier takes the attack for the ORATOR or Miraculist.'],
     ],
     eq: [
-      ['Sanctification Orbs', 'Once per Turning Point: throw an orb; nearby enemy operatives test for Doused tokens.'],
-      ['Purity Seals', 'Once per Turning Point, when a friendly Sanctifier is shooting or fighting (not retaliating) and you roll two or more fails: discard one of them to retain another as a normal success.'],
+      ['Sanctification Orbs', 'Once per Turning Point: throw an orb; nearby enemy operatives test for Doused tokens.', { tp: 1 }],
+      ['Purity Seals', 'Once per Turning Point, when a friendly Sanctifier is shooting or fighting (not retaliating) and you roll two or more fails: discard one of them to retain another as a normal success.', { tp: 1 }],
       ['Ecclesiarchy Texts', "In each Strategy phase roll 3D6: if lower than the ORATOR's wounds, gain 1CP."],
       [
         'Imperial Cult Symbols',
         "Once per Turning Point: change one of a shooter's critical successes against a Sermon Sanctifier to a normal success.",
+        { tp: 1 },
       ],
     ],
   },

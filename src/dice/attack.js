@@ -19,7 +19,7 @@ function atkStart(k, only) {
     a = G.act;
   diceFromAct(k);
   const d = D();
-  Object.assign(d.cond, { cover: 'none', obs: false, van: 0, near2: false, vimp: 'extra', stl: 'extra', assA: 0, assD: 0, injD: false, strg: false });
+  Object.assign(d.cond, { cover: 'none', obs: false, van: 0, near2: false, vimp: 'extra', stl: 'extra', assA: 0, assD: 0, injD: false, strg: false, ausp: false });
   d.fx = {};
   d.tap = 'rr';
   a.atk = { k, st: 'aim', i: a.acts.length - 1, hit: [], only: only || '' };
@@ -206,6 +206,7 @@ function onAtkClick(k, t, a) {
       return true;
     case 'cancel':
       push();
+      if (d.cond.ausp) auspSet(false);
       actDrop(A.i);
       delete a.uaM;
       atkEnd();
@@ -220,6 +221,7 @@ function onAtkClick(k, t, a) {
         A.st = 'aim';
         A.more = 1;
         d.cond.strg = false; // Condensed Stronghold depends on where each target stands
+        if (!rl(d.aw, 'blast')) d.cond.ausp = false; // Auspex too; with Blast the conditions of the primary target apply
         A.rx = A.rx1 = null;
       }
       atkAim([s, o]);
@@ -331,7 +333,7 @@ function atkStage(t, d, fight) {
   if (t.st === 'atk') {
     const E = evalAtk(0, d.res.a),
       n = E.C + E.N ? defPlan(E).roll : 0;
-    return tapBar() + P.a + atkBtn(n ? `Attack dice final: ${nm} rolls ${n} defence dice` : 'Attack dice final: show the result');
+    return tapBar() + P.a + eqBar('d') + atkBtn(n ? `Attack dice final: ${nm} rolls ${n} defence dice` : 'Attack dice final: show the result');
   }
   if (t.st === 'def') return P.a + tapBar() + P.d + atkBtn('Defence dice final: show the result');
   return P.a + P.d + P.out + atkBtn(P.dmg ? `Apply ${P.dmg} damage to ${nm}` : 'No damage: continue');

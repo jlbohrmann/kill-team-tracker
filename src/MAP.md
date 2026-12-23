@@ -12,7 +12,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | shared/fingers.js | 50 | keeps the list of fingers on a map correct, so that zoom and move never get stuck; used by the killzone tab and the example game. |
 | shared/fight.js | 27 | shows a fight one success at a time, used by the example games (FI in example/06-commands.js) and the dice helper (dice/roller.js). |
 | core/registries.js | 90 | Lists of game modes and mission packs, kill team list, Wahapedia links |
-| data/teams.js | 766 | Stored team data TD (operatives, weapons, ploys, equipment) and the weapon rule parser |
+| data/teams.js | 769 | Stored team data TD (operatives, weapons, ploys, equipment) and the weapon rule parser |
 | data/packs.js | 396 | Approved Ops packs (Crit/Tac/Kill Ops), Core Book missions, NPO cards, universal equipment, basic actions |
 | data/terrain-traits.js | 24 | KZ registry (filled by src/killzones/*) and terrain traits |
 | core/state.js | 86 | State S, save/load, undo history, helpers |
@@ -22,14 +22,16 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | ui/score.js | 66 | Header and score cards |
 | ui/steps.js | 629 | What each step of the game shows (strategy, firefight, scoring steps) |
 | ui/gambit.js | 168 | Gambit step: whose turn it is, use a gambit or pass, until both pass in succession |
-| ui/datacards.js | 100 | Order symbols, operative cards (Activate, active operative) and one-line operatives that open when tapped |
+| ui/datacards.js | 99 | Order symbols, operative cards (Activate, active operative) and one-line operatives that open when tapped |
 | ui/activation.js | 426 | The fixed steps of an activation (start effects, order, control range, action, end), the moment of each Firefight Ploy, and what happens after every tap |
 | rules/action-limits.js | 116 | Which actions, orders and weapons are possible right now, with the reason if not |
 | rules/rule-info.js | 501 | Texts of the info pop-ups (own summaries) |
-| rules/faction-rules.js | 372 | Chapter Tactics and other faction rules that change the game |
+| rules/faction-rules.js | 373 | Chapter Tactics and other faction rules that change the game |
 | rules/operative-abilities.js | 643 | Abilities of single operatives |
 | rules/ploy-price.js | 78 | What a ploy costs, and the abilities that make it free or allow it at another moment |
 | rules/stronghold.js | 29 | Condensed and Garrisoned Stronghold (Volkus) in the dice helper: the players tick who stands in a stronghold |
+| rules/ploy-dice.js | 61 | Strategy Ploys that the dice helper applies by itself, and boxes for what depends on distances |
+| rules/equipment-dice.js | 102 | Faction equipment in the dice helper: what can be used once per Turning Point and is used up, buttons below the dice, boxes |
 | rules/equipment-info.js | 305 | Long equipment explanations |
 | rules/tokens.js | 200 | One table of all operative tokens and team markers (Gore Tank, Poison, Totem ...) and their symbols beside the health bar. New team = new entry, see EXTENDING.md |
 | rules/effects.js | 184 | Active effects of an operative, colour-coded by the kind of rule they come from; totals of APL and Move |
@@ -45,15 +47,15 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | nemesis/ui.js | 154 | Nemesis operative card, ploys/rules tab, info pop-ups |
 | nemesis/setup.js | 189 | Nemesis setup screen |
 | nemesis/events.js | 531 | Clicks and inputs of the Nemesis modes |
-| tutorial/chapters.js | 842 | Tutorial chapters (TUT) including co-op and Nemesis |
+| tutorial/chapters.js | 844 | Tutorial chapters (TUT) including co-op and Nemesis |
 | tutorial/pack-chapters.js | 296 | Tutorial chapters that depend on the mission pack, sequence chart |
 | ui/side-panels.js | 228 | Operatives, scoring, ploys and rules tabs; objective marker states |
 | ui/setup.js | 253 | Setup screen and master render |
 | core/events.js | 632 | Click and input handling |
-| dice/roller.js | 1013 | Dice roller: attack, defence, damage |
-| dice/reroll.js | 235 | Re-rolls only through a rule that allows them: finds the available rules and the pop-up to choose one |
-| dice/attack.js | 338 | The guided attack inside an activation: target, attack dice, defence dice, damage (or a fight, one success at a time), one stage after the other |
-| dice/team-helpers.js | 224 | Team data in setup and dice roller |
+| dice/roller.js | 1054 | Dice roller: attack, defence, damage |
+| dice/reroll.js | 238 | Re-rolls only through a rule that allows them: finds the available rules and the pop-up to choose one |
+| dice/attack.js | 340 | The guided attack inside an activation: target, attack dice, defence dice, damage (or a fight, one success at a time), one stage after the other |
+| dice/team-helpers.js | 230 | Team data in setup and dice roller |
 | map/layouts.js | 233 | Layout registry: official maps, custom layouts, saving |
 | map/killzone3d.js | 2030 | 3D and top-down map: drawing, input, measuring, layout editor |
 | ui/setup-split.js | 301 | Setup tabs General / Player 1 / Player 2, secret selection |

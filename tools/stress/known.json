@@ -187,44 +187,12 @@
    "the second kind of Utility Grenades is offered although the option was selected already (three grenades instead of two)"
   ]
  },
- "effect.none.angel-of-death.Purity Seals": {
-  "sev": "critical",
-  "area": "Angels of Death",
-  "title": "Purity Seals (with two failed dice one of them becomes a normal success) are neither applied nor mentioned.",
-  "fix": "A button in the dice helper when the equipment was selected and was not used in this Turning Point.",
-  "code": "src/dice/team-helpers.js: dOpt",
-  "part": "effects angel-of-death"
- },
- "effect.none.angel-of-death.Tilting Shields": {
-  "sev": "critical",
-  "area": "Angels of Death",
-  "title": "Tilting Shields (the enemy retains critical successes only with a 6) are neither applied nor mentioned.",
-  "fix": "A button in the dice helper when the equipment was selected and was not used in this Turning Point.",
-  "code": "src/dice/team-helpers.js: dOpt",
-  "part": "effects angel-of-death"
- },
- "effect.none.angel-of-death.Auspex": {
-  "sev": "critical",
-  "area": "Angels of Death",
-  "title": "Auspex (enemy operatives within 8\" cannot be obscured) is neither applied nor mentioned.",
-  "fix": "A button in the dice helper when the equipment was selected and was not used in this Turning Point.",
-  "code": "src/dice/team-helpers.js: dOpt",
-  "part": "effects angel-of-death"
- },
  "effect.none.angel-of-death.Grenadier": {
   "sev": "critical",
   "area": "Angels of Death",
   "title": "Grenadier (Assault Intercessor Grenadier): frag and krak grenades with a better Hit are not offered as weapons.",
   "fix": "Together with the grenades of the universal equipment.",
   "code": "src/dice/team-helpers.js: wpPick",
-  "part": "effects angel-of-death"
- },
- "effect.reminder.angel-of-death.Indomitus": {
-  "sev": "important",
-  "area": "Angels of Death",
-  "title": "Indomitus is only a text in the dice helper.",
-  "fix": "Apply it while the ploy is active: with two failed defence dice one of them becomes a normal success.",
-  "code": "src/dice/roller.js: defPlan",
   "part": "effects angel-of-death"
  },
  "effect.reminder.angel-of-death.Transhuman Physiology": {
@@ -254,28 +222,12 @@
    "the card of the Captain does not show that Iron Halo has been used"
   ]
  },
- "effect.none.plague-marines.Plague Rounds": {
-  "sev": "critical",
-  "area": "Plague Marines",
-  "title": "Plague Rounds (Poison and Severe for bolt pistols and boltguns) are neither applied nor mentioned.",
-  "fix": "Add the weapon rules when the equipment was selected.",
-  "code": "src/dice/team-helpers.js: dOpt",
-  "part": "effects plague-marines"
- },
  "effect.none.plague-marines.Grenadier": {
   "sev": "critical",
   "area": "Plague Marines",
   "title": "Grenadier (Plague Marine Bombardier): frag and krak grenades with a better Hit are not offered as weapons.",
   "fix": "Together with the grenades of the universal equipment.",
   "code": "src/dice/team-helpers.js: wpPick",
-  "part": "effects plague-marines"
- },
- "effect.reminder.plague-marines.Contagion": {
-  "sev": "important",
-  "area": "Plague Marines",
-  "title": "Contagion (Move −2\", Hit 1 worse) is only a text in the dice helper, and it cannot be shown on the enemy operative.",
-  "fix": "A checkbox \"Contagion applies\" beside the enemy operative that changes the Hit.",
-  "code": "src/dice/roller.js: evalAtk",
   "part": "effects plague-marines"
  },
  "effect.reminder.plague-marines.Sickening Resilience": {
@@ -361,36 +313,12 @@
    "can be used a third time"
   ]
  },
- "effect.none.goremonger.Gory Totem": {
-  "sev": "critical",
-  "area": "Goremongers",
-  "title": "Gory Totem: enemies within 3\" of the marker cannot re-roll their attack dice. The tracker still offers re-rolls and does not mention it.",
-  "fix": "A checkbox \"within 3 inches of the Gory Totem\" that hides the re-rolls.",
-  "code": "src/dice/reroll.js: rrRules",
-  "part": "effects goremonger"
- },
- "effect.none.goremonger.Chaos Sigil": {
-  "sev": "critical",
-  "area": "Goremongers",
-  "title": "Chaos Sigil (Piercing is 1 lower for one shot) is neither applied nor mentioned.",
-  "fix": "A button in the dice helper when the equipment was selected and was not used in this Turning Point.",
-  "code": "src/dice/roller.js: defPlan",
-  "part": "effects goremonger"
- },
  "effect.none.goremonger.Wrist Chains": {
   "sev": "critical",
   "area": "Goremongers",
   "title": "Wrist Chains: the melee weapons that can be thrown (Range 2\") are not offered for shooting.",
   "fix": "Add them as ranged weapons when the equipment was selected.",
   "code": "src/dice/team-helpers.js: wpPick",
-  "part": "effects goremonger"
- },
- "effect.reminder.goremonger.Gory Tenacity": {
-  "sev": "important",
-  "area": "Goremongers",
-  "title": "Gory Tenacity (the damage of the first strike against a Goremonger is halved) is only a text.",
-  "fix": "Apply it while the ploy is active.",
-  "code": "src/dice/roller.js",
   "part": "effects goremonger"
  },
  "effect.tap.goremonger.Unbridled Aggression": {
@@ -457,36 +385,12 @@
    "not mentioned in the Ready step of Turning Point 2 (only a short message when a marker was placed on the map)"
   ]
  },
- "effect.none.sanctifiers.Purity Seals": {
-  "sev": "critical",
-  "area": "Sanctifiers",
-  "title": "Purity Seals (with two failed dice one of them becomes a normal success) are neither applied nor mentioned.",
-  "fix": "A button in the dice helper when the equipment was selected and was not used in this Turning Point.",
-  "code": "src/dice/team-helpers.js: dOpt",
-  "part": "effects sanctifiers"
- },
- "effect.none.sanctifiers.Imperial Cult Symbols": {
-  "sev": "critical",
-  "area": "Sanctifiers",
-  "title": "Imperial Cult Symbols (a critical success of the shooter becomes a normal one) are neither applied nor mentioned.",
-  "fix": "A button in the dice helper when the equipment was selected and was not used in this Turning Point.",
-  "code": "src/dice/team-helpers.js: dOpt",
-  "part": "effects sanctifiers"
- },
  "effect.reminder.sanctifiers.Rosarius": {
   "sev": "important",
   "area": "Sanctifiers",
   "title": "Rosarius (the damage of one normal success is ignored) is only a text, and the text disappears as soon as the ploy is used.",
   "fix": "Take one normal success out of the damage while the ploy is used.",
   "code": "src/dice/roller.js",
-  "part": "effects sanctifiers"
- },
- "effect.tap.sanctifiers.Zealous Persecution": {
-  "sev": "small",
-  "area": "Sanctifiers",
-  "title": "Zealous Persecution needs one more tap (\"Set Lethal 5+\").",
-  "fix": "Switch it on while the ploy is active.",
-  "code": "src/dice/team-helpers.js: autoOpt",
   "part": "effects sanctifiers"
  },
  "status.blaze.first": {

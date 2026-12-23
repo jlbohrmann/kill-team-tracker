@@ -28,6 +28,8 @@
     "rules/operative-abilities",
     "rules/ploy-price",
     "rules/stronghold",
+    "rules/ploy-dice",
+    "rules/equipment-dice",
     "rules/equipment-info",
     "rules/tokens",
     "rules/effects",

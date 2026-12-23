@@ -111,6 +111,18 @@ function LIB(o) {
     }
     return d.res;
   }
+  /* Equipment that is used on the dice on the table (Purity Seals ..): T.help has found its button below the dice; armed = [name, side of the
+     user]. It is used for every following set of dice where the button is there, and given back afterwards */
+  let armed = [];
+  const EQG = ['a', 'b', 'd'],
+    offers = () => (typeof eqOffers === 'function' ? EQG.flatMap(k => eqOffers(k).map(x => Object.assign({ g: k }, x))) : []);
+  function useArmed() {
+    armed.forEach(([n, u]) => {
+      const x = offers().find(y => y.n === n && y.u === u && !y.on);
+      if (x) eqTap(x.g, x.k);
+    });
+  }
+  const freeArmed = d => armed.forEach(([n, u]) => onceSet(u ? d.ds : d.as, n, 0));
   /* the tracker rolls 3 dice plus those of Extra Defence and leaves away what is not needed; more dice than that never happen */
   const defPlanDice = () => 3 + (typeof nXdef === 'function' ? nXdef() : 0);
   T.shots = list => pure(() => list.map(s => {
@@ -792,6 +804,7 @@ function LIB(o) {
     const ids = x.ops.map((k, s) => T.idOf(s, k));
     x.put.forEach((p, s) => T.put(ids[s], p));
     T.activate(ids[x.active], 'Engage');
+    settle(1); // questions that came with the activation, such as Grandfather's Blessing after Poison
     (x.acts || []).forEach(a => T.act(a));
     return ids;
   };
@@ -841,6 +854,7 @@ function LIB(o) {
   /* x: {mode, att, def, weapon, defWeapon, c: conditions, opt: [{}, {}]}; att and def are operatives of the game */
   T.aim = x => {
     settle(1);
+    armed = [];
     if (G().act && G().act.atk) G().act.atk.hand = 1;
     S.tab = 'dice';
     render();
@@ -938,7 +952,10 @@ function LIB(o) {
     const r = l.map(s => {
       if (s.c) T.cond(s.c);
       putDice(D(), s);
-      return showShot(D());
+      useArmed();
+      const x = showShot(D());
+      freeArmed(D());
+      return x;
     });
     D().res = null;
     render();
@@ -951,9 +968,11 @@ function LIB(o) {
       if (s.c) [d.cond.assA, d.cond.assD] = s.c.assist;
       if (s.w) [d.aW, d.dW] = s.w;
       putDice(d, s);
+      useArmed();
       if (s.resist) queue = Array(60).fill(s.resist);
       const x = playFight(d, s.r, [+d.aW, +d.dW]);
       queue = [];
+      freeArmed(d);
       S.dice = JSON.parse(keep);
       if (S.hist.length > 50) S.hist = S.hist.slice(-20);
       return x;
@@ -961,8 +980,8 @@ function LIB(o) {
     render();
     return r;
   };
-  /* What the dice helper offers for a rule by name (a checkbox, a "Set ..." button) is switched on. side = 0 attacker, 1 defender:
-     only boxes of this side. Returns what was found. */
+  /* What the dice helper offers for a rule by name (a checkbox, a "Set ..." button, a button below the dice) is switched on.
+     side = 0 attacker, 1 defender: only boxes of this side. Returns what was found. */
   T.help = (name, side) => {
     const re = new RegExp(name, 'i'),
       done = [];
@@ -981,6 +1000,21 @@ function LIB(o) {
       done.push(set ? e.textContent + e.dataset.w : e.dataset.df);
       e.click();
     }
+    if (typeof eqOffers !== 'function') return done;
+    /* only fails, then with a critical success: everything that can help is offered at one of them */
+    [1, 6].forEach(v => {
+      putDice(D(), { a: [v].concat(Array(8).fill(1)), b: [v].concat(Array(8).fill(1)), d: Array(6).fill(1) });
+      render();
+      $$('#p-dice [data-a=d-eq]')
+        .filter(e => vis(e) && re.test(e.textContent))
+        .forEach(e => {
+          const x = offers().find(y => y.g === e.dataset.g && y.k === e.dataset.k);
+          if ((side != null && x.u !== side) || armed.some(y => y[0] === x.n && y[1] === x.u)) return;
+          armed.push([x.n, x.u]);
+          done.push(e.textContent.trim());
+        });
+    });
+    T.clear();
     return done;
   };
   T.clear = () => void ((D().res = null), render());
