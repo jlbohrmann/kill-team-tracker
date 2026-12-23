@@ -50,7 +50,6 @@ function LIB(o) {
   window.open = () => null;
   T.seed = n => void ((seed = (n * 7919) % 2147483646 || 1), (queue = []));
   T.dice = l => void (queue = l.slice());
-  T.left = () => queue.length;
 
   /* ---------- what the tracker stores ---------- */
   const row = w => w.slice(0, 7);
@@ -788,7 +787,16 @@ function LIB(o) {
     render();
     return T.fightLook();
   };
-  T.tapDice = text => void press($$('#p-dice button').find(b => vis(b) && b.dataset.a !== 'info' && b.textContent.includes(text)) || 'button ' + text);
+  /* the shortcut that re-rolls the failed attack dice with a weapon rule (bal, cea, rel): one button, or since version 33 the button of the
+     rule, which marks these dice, and a second one to roll. Says which of both it was */
+  T.rerollFails = rule => {
+    const own = $$('#p-dice [data-a=d-auto][data-g=a]').find(vis),
+      start = own || document.querySelector(`#p-dice [data-a=d-rrs][data-g=a][data-k=${rule}]`);
+    if (!start) return '';
+    start.click();
+    if (!own) press('#p-dice [data-a=d-rrgo]');
+    return own ? 'button' : 'rule';
+  };
   T.shotNow = s => {
     putDice(D(), s);
     render();
@@ -864,21 +872,6 @@ function LIB(o) {
     press('#p-dice [data-a=d-roll]');
     const r = D().res;
     return { a: r.a.map(x => x.v), d: r.d.map(x => x.v), b: r.b.map(x => x.v) };
-  };
-  T.apply = () => {
-    press(D().mode === 'fight' ? '#p-dice [data-a=d-fapply]' : '#p-dice [data-a=d-apply]');
-    return T.state();
-  };
-  T.hot = () => (press('#p-dice [data-a=d-hot]'), D().res.hot);
-  /* the fight of the selected operatives with the given dice, played with random buttons */
-  T.fightNow = s => {
-    const d = D();
-    putDice(d, s);
-    if (s.resistRoll) queue = Array(200).fill(s.resistRoll);
-    const r = playFight(d, s.r, [+d.aW, +d.dW]);
-    queue = [];
-    render();
-    return r;
   };
   /* One complete attack in the game with given dice: select, roll, apply. In a fight every success strikes if x.r is left out.
      x: {mode, att, def, weapon, defWeapon, a, d | b, c, resist, r}. Returns both operatives afterwards. */
@@ -1149,7 +1142,6 @@ function LIB(o) {
   /* the fields that the stored data of every built-in team has */
   T.teamFields = () => Object.values(TD).map(t => Object.keys(t)).reduce((a, b) => a.filter(k => b.includes(k)));
   /* ---------- whole games with random taps on everything that is visible ---------- */
-  T.vis = vis;
   /* checks that must hold after every tap; returns the broken ones as [kind, what] */
   T.rules = () => {
     const g0 = G(),

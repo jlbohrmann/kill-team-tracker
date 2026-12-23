@@ -67,29 +67,30 @@ const STORIES = [
     await go();
     s.is(await offered('a', 0), true, 'offered in the next Turning Point');
   }],
-  ['fails', 'The button "re-roll fails": Balanced one failed dice, Ceaseless all dice of the most frequent failed result, Relentless all failed dice', async s => {
+  ['fails', 'The shortcut that re-rolls the failed dice: Balanced one failed dice, Ceaseless all dice of the most frequent failed result, Relentless all failed dice', async s => {
     const own = { balanced: [2, 4, 1, 1], ceaseless: [2, 2, 1, 5], relentless: [1, 2, 4, 5] },
+      key = { balanced: 'bal', ceaseless: 'cea', relentless: 'rel' },
       want = { balanced: 1, ceaseless: 2, relentless: 2 };
     for (const rule of Object.keys(own)) {
       /* a weapon that has the rule itself */
       const all = s.t.data.teams.flatMap(x => x.ops.flatMap(o => o.wp.filter(w => new RegExp('\\b' + rule, 'i').test(w[6]) && w[2] >= 4 && !/Accurate/.test(w[6])).map(w => ({ team: x.key, o, w }))));
       const list = all.slice(0, 2);
-      if (!list.length) list.push({ team: AoD, o: { k: 'iw' }, w: ['Bolt rifle', 'R', 4, 3, 3, 4, rule], hand: { balanced: 'bal', ceaseless: 'cea', relentless: 'rel' }[rule] });
+      if (!list.length) list.push({ team: AoD, o: { k: 'iw' }, w: ['Bolt rifle', 'R', 4, 3, 3, 4, rule], hand: key[rule] });
       for (const { team, o, w, hand } of list) {
         const shoot = w[1] === 'R',
           foe = team === AoD ? [PM, 'icon'] : [AoD, 'iw'],
           hit = +w[3];
         await roll(s, shoot ? 'shoot' : 'fight', [team, o.k], foe, [w[0], shoot ? '' : foe[0] === PM ? 'Plague knife' : 'Fists'], { a: own[rule].concat(6, 6, 6), d: [1, 2, 4], b: [1, 2, 4, 5] }, hand && { rule: hand });
-        const bad = own[rule].slice(0, 4).map(v => v < hit);
-        if (!(await s.run('controls', 're-roll fails')).length) {
+        const bad = own[rule].slice(0, 4).map(v => v < hit),
+          how = await s.run('rerollFails', key[rule]);
+        if (!how) {
           s.no(`${w[0]} (${w[6]}): no such button`);
           continue;
         }
-        await s.run('tapDice', 're-roll fails');
         const l = await s.run('rolled', 'a'),
           again = l.map(x => x[1]);
         s.is([again.filter(Boolean).length, again.every((x, i) => !x || bad[i])], [want[rule], true], `${w[0]} (${w[6]}, Hit ${hit}+) with ${own[rule].join(' ')}: number of dice re-rolled, only failed ones`);
-        s.is((await s.run('controls', 're-roll fails')).length, 0, `${w[0]}: the button is there a second time`);
+        if (how === 'button') s.is(await s.run('rerollFails', key[rule]), '', `${w[0]}: the button is there a second time`);
       }
     }
   }],
