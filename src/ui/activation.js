@@ -113,7 +113,7 @@ const MOM = {
   },
   'plague-marines': {
     'Virulent Poison': { at: 'act' },
-    'Sickening Resilience': { at: 'res strike', if: a => (a.sick ? 'Already in use' : atkNum('hurt3') ? '' : 'Only against damage of 3 or more') },
+    'Sickening Resilience': { at: 'res strike', if: a => ((a.sick || []).some(k => k.s === atkVictim()) ? 'Already in use' : atkNum('hurt3') ? '' : 'Only against damage of 3 or more') },
     'Poisonous Demise': { at: 'inc' },
     'Curse of Rot': { at: 'def roll', by: 'a', if: () => (atkNum('threes') ? '' : 'The enemy rolled no 3') },
   },
@@ -217,12 +217,12 @@ function ployFx(s, n, back) {
     if (n === 'Unbridled Aggression') put('sev', 1);
     if (n === 'Shock Assault') put('sho', 1);
     if (n === 'Rosarius') {
-      if (back) delete fx.ros;
-      else fx.ros = side;
+      fx.ros = fx.ros || [0, 0];
+      fx.ros[side] = back ? 0 : 1;
     }
     if (n === 'Sickening Resilience') {
-      if (back) delete a.sick;
-      else a.sick = { s, id: (dOp(side) || {}).id };
+      a.sick = (a.sick || []).filter(k => k.s !== s);
+      if (!back) a.sick.push({ s, id: (dOp(side) || {}).id });
     }
     if (n === 'Unwavering Devotion' && !a.atk.hand) a.atk.st = back ? 'target' : 'swap';
   }
@@ -271,7 +271,7 @@ function demiseHtml(p, i) {
   const x = plx(p.s, p.n) || {},
     L = g().ops[1 - p.s].filter(o => !o.inc && !o.res && !o.esc),
     one = p.n === 'Destructive Demise';
-  if (p.d3) return `<p class="sm">${esc(p.txt)}</p>${d3Html(`Damage to ${esc(p.d3.n)}: D3${p.lv ? ' + ' + p.lv : ''}`, 'pend|' + i)}`;
+  if (p.d3) return `<h3>${esc(p.n)}</h3><p class="sm">${esc(p.txt)}</p>${d3Html(`Damage to ${esc(p.d3.n)}: D3${p.lv ? ' + ' + p.lv : ''}`, 'pend|' + i)}`;
   return `<h3>${esc(p.n)}</h3><p class="sm">${esc(p.txt)} ${esc(x.k || '')}</p><h4 class="ask">${one ? 'Which enemy operative?' : 'Which enemy operatives? Tap each one.'}</h4><div class="acts">${L.map(
     o => `<button data-a="f:pend" data-i="${i}" data-id="${o.id}" ${p.did.includes(o.id) ? 'disabled' : ''}>${esc(o.name)}<i>${p.did.includes(o.id) ? '✓' : `${o.w}/${o.mw} W`}</i></button>`,
   ).join('')}</div><div class="row" style="margin-top:8px"><button ${p.did.length ? 'class="pri"' : ''} data-a="f:pendx" data-i="${i}">${p.did.length ? 'Done' : 'Nobody in range'}</button></div>`;

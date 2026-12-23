@@ -12,8 +12,8 @@ const ployDice = (side, team, n) => {
 };
 /* the target: two or more fails, one of them becomes a normal success */
 const indomOn = () => ployDice(1, 'angel-of-death', 'Indomitus');
-/* the first strike of side s in this fight is halved */
-const goryOn = (F, s) => ployDice(1 - s, 'goremonger', 'Gory Tenacity') && !F.log.some(x => x.s === s && /^[cn]$/.test(x.k));
+/* the first strike against this side in a fight is halved */
+const goryOn = side => ployDice(side, 'goremonger', 'Gory Tenacity');
 /* fighting after a Charge in this activation */
 const zealOn = () => {
   const a = frActOf();

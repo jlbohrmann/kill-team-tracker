@@ -729,7 +729,7 @@ function LIB(o) {
     const u = /^unique:(.*)$/.exec(k),
       find = () => (u ? $$('#step [data-a="f:ua"]').find(b => lab(b) === u[1]) : document.querySelector(`#step .acts [data-a=do][data-k=${k}]`));
     const b = withCr(0, find) || withCr(1, find);
-    if (!b) throw Error('action is not possible: ' + k + ' (' + ((T.actions()[k] || [])[2] || 'no button') + ')');
+    if (!b) throw Error('action is not possible: ' + k + ' (' + ((T.actions()[k] || [])[2] || 'no button: ' + T.text('#step').slice(0, 400)) + ')');
     b.click();
     const h = document.querySelector('#step [data-a=at-hand]');
     if (h && !guided) h.click();
@@ -1070,6 +1070,7 @@ function LIB(o) {
     if (tok) need(x.att)[1].tok = {}; // tokens that act on activation are put on afterwards
     T.activate(x.att, 'Engage');
     if (tok) set(x.att, { tok });
+    G().act.blz = 1; // the damage of a Blaze token is not part of the duel
     (x.acts || []).forEach(a => T.act(a));
     if (x.mode === 'shoot') set(x.def, { order: x.c.conceal ? 'Conceal' : 'Engage' });
     const before = [T.op(x.att), T.op(x.def)],

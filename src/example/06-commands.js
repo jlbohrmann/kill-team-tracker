@@ -108,41 +108,73 @@ function seen(ax, ay, bx, by) {
   }
   return true;
 }
+function throughDoor(q, a, b) {
+  const wall = ground().filter(w => w[4] === q.p),
+    /* a door in a wall that runs along x has wall parts left and right of it */
+    alongX = wall.some(w => w[1] < q.y && w[3] > q.y && (Math.abs(w[0] - q.x - q.w / 2) < 0.2 || Math.abs(w[2] - q.x + q.w / 2) < 0.2)),
+    k = alongX ? 1 : 0,
+    c = [q.x, q.y],
+    t = (c[k] - a[k]) / (b[k] - a[k] || 1e-9);
+  return t > 0 && t < 1 && Math.abs(a[1 - k] + (b[1 - k] - a[1 - k]) * t - c[1 - k]) < q.w / 2;
+}
+/* true if the whole path could be one straight line past walls and rubble, without entering enemy control range, for no more inches */
+function straight(op, p) {
+  const a = p[0],
+    b = p[p.length - 1],
+    n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.1);
+  if (p.length < 3) return false;
+  for (let k = 0; k <= n; k++) {
+    const x = a[0] + ((b[0] - a[0]) * k) / n,
+      y = a[1] + ((b[1] - a[1]) * k) / n;
+    if (hitsWall(x, y, RR(op)) || hitsLow(x, y, RR(op))) return false;
+    if (S.ops.some(q => q.s !== op.s && !q.inc && !q.off && Math.hypot(q.x - x, q.y - y) - RR(op) - RR(q) <= 1)) return false;
+  }
+  return true;
+}
 /* move along a path. Rules: each straight increment is rounded up to the next inch; a climb counts its total vertical distance
    rounded up once, minimum 2" (o.climb = vertical inches); a ladder climb (o.ladder) counts 1" in total (Herbert's item 27);
-   o.door = doors passed (Accessible terrain: +1" each); o.drop = height dropped (2" ignored per action, the rest rounded up). Checks Move, walls, rubble, enemy control range. */
+   o.a = word before the distance on the map ("Dash"); the distance itself is always worked out here, never typed in;
+   o.fly = 1: the operative is removed and set up again within the distance; o.door = doors passed (Accessible terrain: +1" each); o.drop = height dropped (2" ignored per action, the rest rounded up). Checks Move, walls, rubble, enemy control range. */
 function mv(id, pts, o) {
   o = o || {};
   const op = O(id);
   const p = [[op.x, op.y, op.z]].concat(pts);
   let d = 0;
-  const inc = [];
+  const inc = [],
+    n = []; /* the straight parts only: one label each on the map */
   for (let i = 1; i < p.length; i++) {
     const h = Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]);
     if (h < 0.01) continue;
-    inc.push(CEIL(h));
+    inc.push(CEIL(h) + '"');
+    n.push(CEIL(h) + '"');
     d += CEIL(h);
   }
   if (o.ladder) {
-    inc.push('ladder 1');
+    inc.push('ladder 1"');
     d += 1;
   } else if (o.climb) {
     const c = Math.max(2, CEIL(o.climb));
-    inc.push('climb ' + c);
+    inc.push('climb ' + c + '"');
     d += c;
   }
   if (o.door) {
-    inc.push('door ' + o.door);
+    inc.push('door ' + o.door + '"');
     d += o.door;
   }
   if (o.drop) {
     const c = CEIL(Math.max(0, o.drop - 2));
     if (c) {
-      inc.push('drop ' + c);
+      inc.push('drop ' + c + '"');
       d += c;
     }
   }
+  if (o.fly) d = pathLen(p); /* removed and set up again: one straight measurement, no increments */
   if (o.max != null && d > o.max) WARN.push(`step ${SI} ${id}: move counts ${d}" (${inc.join('+')}) > ${o.max}`);
+  if (o.max == null) WARN.push(`step ${SI} ${id}: move without a limit`);
+  if (inc.length > 1 && !o.nochk && !o.ladder && !o.climb && !o.drop && straight(op, p)) WARN.push(`step ${SI} ${id}: bend without a reason, the straight line is free`);
+  /* doors on the way; the path leads through a door if it changes the side within its width */
+  const dr = o.fly ? [] : DOORS.filter(q => p.some((b, i) => i && (b[2] || 0) < 2 && ((p[i - 1][2] || 0) < 2) && throughDoor(q, p[i - 1], b)));
+  if (dr.length !== (o.door || 0)) WARN.push(`step ${SI} ${id}: ${dr.length} doors on the way, ${o.door || 0} counted`);
   const foes = S.ops.filter(q => q.s !== op.s && !q.inc && !q.off);
   for (let i = 1; i < p.length; i++) {
     const a = p[i - 1],
@@ -155,19 +187,21 @@ function mv(id, pts, o) {
       const x = a[0] + ((b[0] - a[0]) * k) / n,
         y = a[1] + ((b[1] - a[1]) * k) / n,
         z = (a[2] || 0) + (((b[2] || 0) - (a[2] || 0)) * k) / n;
-      if (!o.nochk && !wall && z < 2 && hitsWall(x, y, RR(op) * 0.8)) {
+      /* at a door only the centre of the base has to fit (Accessible terrain) */
+      const near = dr.some(q => Math.hypot(q.x - x, q.y - y) < 1.4);
+      if (!o.nochk && !o.fly && !wall && z < 2 && hitsWall(x, y, near ? 0.1 : RR(op))) {
         WARN.push(`step ${SI} ${id}: path hits wall near ${x.toFixed(1)},${y.toFixed(1)}`);
         wall = true;
       }
       if (!low && z < 0.4) {
-        const pc = o.over ? null : hitsLow(x, y, RR(op));
+        const pc = o.over || o.fly ? null : hitsLow(x, y, RR(op));
         if (pc) {
           WARN.push(`step ${SI} ${id}: base crosses terrain ${pc} near ${x.toFixed(1)},${y.toFixed(1)}`);
           low = true;
         }
       }
       const last = i === p.length - 1 && k === n;
-      if (!cr && !o.charge)
+      if (!cr && !o.charge && (!o.fly || last))
         foes.forEach(q => {
           if (!cr && Math.hypot(q.x - x, q.y - y) - RR(op) - RR(q) <= 1 && Math.abs((q.z || 0) - z) < 2 && seen(x, y, q.x, q.y)) {
             WARN.push(`step ${SI} ${id}: within control range of ${q.id} near ${x.toFixed(1)},${y.toFixed(1)}`);
@@ -189,8 +223,7 @@ function mv(id, pts, o) {
     if (q !== op && !q.inc && !q.off && Math.hypot(q.x - op.x, q.y - op.y) < RR(q) + RR(op) - 0.02 && Math.abs((q.z || 0) - op.z) < 1)
       WARN.push(`step ${SI} ${id} overlaps ${q.id} (${Math.hypot(q.x - op.x, q.y - op.y).toFixed(2)})`);
   });
-  if (window.KT_MVLOG) window.KT_MVLOG.push([SI, id, d, inc.join('+')]);
-  S.ov.push({ k: 'mv', p: p.map(q => [q[0], q[1], (q[2] || 0) + 0.06]), c: op.s, l: o.l || fmt(d) });
+  S.ov.push({ k: 'mv', p: p.map(q => [q[0], q[1], (q[2] || 0) + 0.06]), c: op.s, n, l: o.fly ? 'Fly ' + fmt(d) : (o.a ? o.a + ' ' : '') + (inc.length > 1 ? inc.join(' + ') + ' = ' : '') + d + '"' });
   return d;
 }
 function put(id, x, y, z) {

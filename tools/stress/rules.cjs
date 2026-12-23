@@ -126,11 +126,13 @@ function attackDice(side, o, dice, q) {
   if (six) ['lethal', 'rending', 'severe'].forEach(k => delete r[k]);
   let C = rolled.filter(v => crit(v) && !lost(v)).length,
     N = rolled.filter(v => success(v) && !crit(v) && !lost(v)).length,
-    F = rolled.length - C - N - rolled.filter(lost).length,
+    gone = rolled.filter(lost).length,
+    F = rolled.length - C - N - gone,
     A = auto; // normal successes retained without rolling
   const natural = { C, N: N + A, F };
-  if (has(side, 'oneMore') && F >= 2) {
-    F -= 2;
+  if (has(side, 'oneMore') && F + gone >= 2 && F) {
+    gone ? gone-- : F--; // discarded: a result that counts for nothing is a fail, too
+    F--;
     A++; // retained as a normal success: it cannot be retained once more as a critical one
   }
   if (o.obscured) {
@@ -208,7 +210,8 @@ function shoot(s, q) {
     NS--;
     CS++;
   }
-  if (has(def, 'oneMore') && rolled.length - rolled.filter(v => sc(v) || sn(v)).length >= 2) NS++;
+  const fails = rolled.filter(v => !sc(v) && !sn(v));
+  if (has(def, 'oneMore') && fails.length >= 2 && !fails.every(rot)) NS++;
   /* damage of one attack dice against this target */
   const D = damageOf(att, def);
   /* the defender blocks so that it can expect as little damage as possible (rolls such as Disgustingly Resilient lower large damage);

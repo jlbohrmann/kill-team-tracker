@@ -243,7 +243,8 @@ function startAct(s, id, ca) {
   const G = g();
   const o = G.ops[s].find(x => x.id == id);
   G.act = { s, id, acts: [], ca: !!ca, bk: { order: o.order, mania: o.mania, optics: o.optics, incv: o.incv, ape: o.ape && JSON.parse(JSON.stringify(o.ape)), mir: o.mir } };
-  G.skip = null;
+  G.act.bk.skip = G.skip;
+  delete G.skip;
   if (o.nem && o.nem.tower) {
     o.order = 'E';
     G.act.ok = 1;

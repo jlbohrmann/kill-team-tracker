@@ -16,8 +16,8 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | data/packs.js | 396 | Approved Ops packs (Crit/Tac/Kill Ops), Core Book missions, NPO cards, universal equipment, basic actions |
 | data/terrain-traits.js | 24 | KZ registry (filled by src/killzones/*) and terrain traits |
 | core/state.js | 86 | State S, save/load, undo history, helpers |
-| core/history.js | 139 | Undo (every step of the game) and redo (last 15 steps) |
-| core/engine.js | 316 | Game sequence: steps, activations, scoring helpers |
+| core/history.js | 140 | Undo (every step of the game) and redo (last 15 steps) |
+| core/engine.js | 317 | Game sequence: steps, activations, scoring helpers |
 | core/rolls.js | 185 | Roll-offs (roll in the app or tap the winner), D3 rolls and quick rolls |
 | ui/score.js | 66 | Header and score cards |
 | ui/steps.js | 629 | What each step of the game shows (strategy, firefight, scoring steps) |
@@ -26,12 +26,12 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | ui/activation.js | 426 | The fixed steps of an activation (start effects, order, control range, action, end), the moment of each Firefight Ploy, and what happens after every tap |
 | rules/action-limits.js | 116 | Which actions, orders and weapons are possible right now, with the reason if not |
 | rules/rule-info.js | 501 | Texts of the info pop-ups (own summaries) |
-| rules/faction-rules.js | 373 | Chapter Tactics and other faction rules that change the game |
+| rules/faction-rules.js | 374 | Chapter Tactics and other faction rules that change the game |
 | rules/operative-abilities.js | 643 | Abilities of single operatives |
 | rules/ploy-price.js | 78 | What a ploy costs, and the abilities that make it free or allow it at another moment |
 | rules/stronghold.js | 29 | Condensed and Garrisoned Stronghold (Volkus) in the dice helper: the players tick who stands in a stronghold |
 | rules/ploy-dice.js | 61 | Strategy Ploys that the dice helper applies by itself, and boxes for what depends on distances |
-| rules/equipment-dice.js | 102 | Faction equipment in the dice helper: what can be used once per Turning Point and is used up, buttons below the dice, boxes |
+| rules/equipment-dice.js | 103 | Faction equipment in the dice helper: what can be used once per Turning Point and is used up, buttons below the dice, boxes |
 | rules/equipment-info.js | 305 | Long equipment explanations |
 | rules/tokens.js | 200 | One table of all operative tokens and team markers (Gore Tank, Poison, Totem ...) and their symbols beside the health bar. New team = new entry, see EXTENDING.md |
 | rules/effects.js | 184 | Active effects of an operative, colour-coded by the kind of rule they come from; totals of APL and Move |
@@ -40,7 +40,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | nemesis/data.js | 1380 | Nemesis Dossier data: weapons, traits, NPO datacards, activation cards, missions NMIS |
 | core/extensions.js | 89 | Reads window.KTX (EXTENDING.md) and repairs old saves (ktMigrate) |
 | nemesis/operatives.js | 204 | Nemesis and NPO operatives, budgets, roles |
-| nemesis/mission.js | 419 | Mission rules that act on the game: map sides, team size limit, reserve, mission actions, dice |
+| nemesis/mission.js | 424 | Mission rules that act on the game: map sides, team size limit, reserve, mission actions, dice |
 | nemesis/flow.js | 528 | Nemesis game start, sequence, activation cards, reinforcements |
 | nemesis/firefight.js | 191 | Nemesis firefight steps and mission box |
 | nemesis/steps.js | 407 | Nemesis step texts and results |
@@ -52,7 +52,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | ui/side-panels.js | 228 | Operatives, scoring, ploys and rules tabs; objective marker states |
 | ui/setup.js | 253 | Setup screen and master render |
 | core/events.js | 632 | Click and input handling |
-| dice/roller.js | 1054 | Dice roller: attack, defence, damage |
+| dice/roller.js | 1081 | Dice roller: attack, defence, damage |
 | dice/reroll.js | 238 | Re-rolls only through a rule that allows them: finds the available rules and the pop-up to choose one |
 | dice/attack.js | 340 | The guided attack inside an activation: target, attack dice, defence dice, damage (or a fight, one success at a time), one stage after the other |
 | dice/team-helpers.js | 230 | Team data in setup and dice roller |
@@ -64,10 +64,10 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | killzones/volkus.js | 57 | name, rules and actions, then every official map (one line per map). |
 | example/01-reference.js | 145 | Helpers, Chapter Tactics, tappable ploys and equipment of the example game |
 | example/02-map.js | 386 | Killzone data, terrain geometry, camera, drawing helpers |
-| example/03-draw.js | 443 | Drawing of the example map, operatives, markers |
+| example/03-draw.js | 463 | Drawing of the example map, operatives, markers |
 | example/04-ui.js | 495 | Example game window: CSS, buttons, score cards |
 | example/05-data.js | 255 | Datacards, faction rules, equipment, terrain and marker texts |
-| example/06-commands.js | 347 | Commands used by the steps: mv, shot, dmg, vp, cp, ply, st ... |
+| example/06-commands.js | 380 | Commands used by the steps: mv, shot, dmg, vp, cp, ply, st ... |
 | example/10-setup.js | 306 | Steps: setup |
 | example/11-tp1.js | 311 | Steps: Turning Point 1 |
 | example/12-tp2.js | 424 | Steps: Turning Point 2 |

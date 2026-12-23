@@ -290,7 +290,7 @@ table.wt th{text-align:left;font-weight:600;color:var(--mut);padding:3px 4px}tab
 .fl-h{display:flex;justify-content:space-between;gap:10px}.fl-d{flex:none;white-space:nowrap}.fl-c{color:#ffb4ad}.fl-n{margin-top:3px;font-size:13.5px;color:var(--mut)}
 .fl-w{display:grid;grid-template-columns:auto minmax(30px,1fr) auto;gap:8px;align-items:center;margin-top:4px;font-size:13.5px}.fl-w i{height:7px;border-radius:4px;background:#0f110e;overflow:hidden}.fl-w u{display:block;height:100%}
 /* one line per operative (opLine in ui/datacards.js); tapping opens stats and buttons */
-.ol{border:1px solid var(--line);border-left:4px solid var(--c);border-radius:8px;background:#1d201b;margin-bottom:6px}.ol.x>summary{opacity:.75}.ol.dead>summary{opacity:.5}
+.ol{border:1px solid var(--line);border-left:4px solid var(--c);border-radius:8px;background:#1d201b;margin-bottom:6px}.ol.x>summary{opacity:.75}.ol.dead>summary{opacity:.75;filter:grayscale(1)}
 .ol>summary{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-height:44px;padding:4px 10px;cursor:pointer;list-style:none}.ol>summary::-webkit-details-marker{display:none}
 .ol>summary>b{flex:1 1 92px;min-width:92px;font-weight:600;line-height:1.2;overflow-wrap:anywhere}.ol .hpr{flex:0 0 auto;margin-left:auto}.ol .hpr .hp{flex:none;width:74px;min-width:0}
 .olb{display:grid;gap:8px;padding:4px 10px 10px}.ol .fca button{min-height:38px;font-size:14px}
@@ -356,7 +356,7 @@ h4.ask{font-size:17px;margin:12px 0 4px}
       <details id="kzdisp"><summary>Display</summary><div>
         <button data-kz="lbl" id="kzlbl">Labels: on</button>
         <button data-kz="mk" id="kzmk">Markers: on</button>
-        <button data-kz="dims" id="kzdim">Dimensions: on</button>
+        <button data-kz="dims" id="kzdim">Dimensions: off</button>
         <button data-kz="unit" id="kzunit" title="Show distances and dimensions in the killzone model in inches or centimetres">Unit: inches</button>
         <button data-kz="spin" id="kzspin">Rotation: off</button>
         <button data-kz="edit" id="kzedit">Edit layout</button>
@@ -3734,18 +3734,13 @@ function unPloy(s, id) {
     if (G.paid) delete G.paid[s][id];
   }
   G.cp[s] += pd.c;
-  if (pd.hl) G.hlFree[s] = 1;
+  if (pd.w) wayMark(s, x, pd.w, 0);
   if (pd.sc) G.freeP[s] = true;
   if (G.act && G.act.fp) G.act.fp = G.act.fp.filter(y => !(y[0] === s && y[1] === x.n));
   if (G.pch) delete G.pch[s][x.n];
   if (x.n === 'Adaptive Tactics' && G.ctTmp) delete G.ctTmp[s];
   if (x.n === 'Gorethirst') G.gth = null;
   if (x.n === 'Wrath of Vengeance' && G.act) delete G.act.wr;
-  if (x.n === 'Combat Doctrine' && G.dwU && G.dwU.s === s) {
-    G.cp[s] = Math.max(0, G.cp[s] - 1);
-    delete G.dw[s][G.dwU.v];
-    G.dwU = null;
-  }
   if (G.step === 'gambit' && x.t === 'S') gbBack(s);
   if (x.t === 'F') ployFx(s, x.n, 1);
   log(pname(s) + ' takes back ' + x.n + (pd.c ? ' (' + pd.c + 'CP refunded)' : ''));
@@ -3760,10 +3755,11 @@ function unAct() {
     a = G.act,
     o = G.ops[a.s].find(x => x.id == a.id),
     b = a.bk || {};
-  ['order', 'mania', 'optics', 'incv', 'ape'].forEach(k => (b[k] === undefined ? delete o[k] : (o[k] = b[k])));
+  ['order', 'mania', 'optics', 'incv', 'ape', 'mir'].forEach(k => (b[k] === undefined ? delete o[k] : (o[k] = b[k])));
   delete o.incvA;
   if (b.res) o.res = 1;
-  if (b.hurt) o.w = Math.min(o.mw, o.w + 1);
+  if (b.hurt) o.w = Math.min(o.mw, o.w + b.hurt);
+  if (b.skip != null) G.skip = b.skip;
   if (b.pend) G.pend = (G.pend || []).filter(p => !b.pend.includes(p.id));
   if (b.heal) o.w = Math.max(1, o.w - b.heal);
   if (b.bid) G.mv.neg[b.bid[0]] += b.bid[1];
@@ -3789,6 +3785,7 @@ function unDo(i) {
   if (x[0] === 'fgt') {
     const f = a.acts.filter(y => y[0] === 'fgt');
     if (f.length === 1) f[0][1] = Math.max(1, f[0][1]);
+    delete a.fgx;
   }
   if (x[0] === 'pick' || x[0] === 'place') tokCarry(a.s, o, x[0] === 'pick' ? 0 : 1);
   if (x[0] === 'mis' && nNemG()) nMisUndo();
@@ -3991,7 +3988,6 @@ function enter(st) {
     G.used = [{}, {}];
     G.paid = [{}, {}];
     G.pch = [{}, {}];
-    G.dwU = null;
     if (G.eq)
       G.eq.forEach(e => {
         if ('ammo' in e) e.ammo = 1;
@@ -4056,8 +4052,9 @@ function startAct(s, id, ca) {
   push();
   const G = g();
   const o = G.ops[s].find(x => x.id == id);
-  G.act = { s, id, acts: [], ca: !!ca, bk: { order: o.order, mania: o.mania, optics: o.optics, incv: o.incv, ape: o.ape && JSON.parse(JSON.stringify(o.ape)) } };
-  G.skip = null;
+  G.act = { s, id, acts: [], ca: !!ca, bk: { order: o.order, mania: o.mania, optics: o.optics, incv: o.incv, ape: o.ape && JSON.parse(JSON.stringify(o.ape)), mir: o.mir } };
+  G.act.bk.skip = G.skip;
+  delete G.skip;
   if (o.nem && o.nem.tower) {
     o.order = 'E';
     G.act.ok = 1;
@@ -4074,11 +4071,12 @@ function startAct(s, id, ca) {
     Object.values(o.ape || {}).forEach(x => (x.a = 1));
   }
   if (!ca && frOn() && o.tok && o.tok.poison) {
+    const w0 = o.w;
     o._pois = 1;
-    G.act.bk.hurt = 1;
     o.w = abMir(o, o.w - 1);
+    G.act.bk.hurt = w0 - o.w;
     const was = (G.pend || []).length;
-    abAfter(null, o, 1 - s, s, { n: '' }, 1, 0);
+    abAfter(null, o, 1 - s, s, { n: '' }, w0 - o.w, 0);
     G.act.bk.pend = (G.pend || []).slice(was).map(p => p.id);
     log(o.name + ' suffers 1 damage from Poison');
     if (!o.w) {
@@ -5069,10 +5067,12 @@ function gbWhy() {
   if (!b.end && primMissing(b.t)) return pname(b.t) + ' must still choose a Primary Op: tap Crit Op, Tac Op or Kill Op above.';
   return b.end ? '' : 'Alternate using gambits until both players pass in succession.';
 }
-/* reason why a ploy can't be used right now, '' = possible */
-function ployWhy(s, x) {
+/* reason why a ploy can't be used right now, '' = possible; w = a way to use it that comes from an ability (rules/ploy-price) */
+function ployWhy(s, x, w) {
   const G = g();
-  if (x.t === 'S') {
+  if (x.t === 'S' && w && w.k === 'hl') {
+    if (G.step !== 'fire') return 'When an operative is activated';
+  } else if (x.t === 'S') {
     if (G.step !== 'gambit') return 'Strategy Ploys are used in the Gambit step';
     if (G.tp === 1 && (plx(s, x.n) || {}).no1) return 'Cannot be used in TP 1';
     const b = gbG();
@@ -5084,7 +5084,7 @@ function ployWhy(s, x) {
     const r = ployWhen(s, x);
     if (r) return r;
   }
-  return G.cp[s] < (freeP(s, x) ? 0 : +x.c) ? 'Not enough CP' : '';
+  return G.cp[s] < (w ? w.c : freeP(s, x) ? 0 : +x.c) ? 'Not enough CP' : '';
 }
 const spent = (s, x) => !!g().used[s][x.id] && x.id !== 'cr';
 function ployBtns(s, type, only, head) {
@@ -5102,7 +5102,7 @@ function ployBtns(s, type, only, head) {
         info = ib(cr ? 'cr' : 'p|' + s + '|' + x.n, x.n + ' reveal');
       if (spent(s, x))
         return `<span class="pw"><button data-a="unploy" data-s="${s}" data-id="${esc(x.id)}" class="done" title="Used. Tap to take it back.">${esc(x.n)}<i>✓</i></button>${info}</span>`;
-      return `<span class="pw"><button data-a="ploy" data-s="${s}" data-id="${esc(x.id)}" title="${esc(why || (cr ? 'Re-roll one attack or defence dice' : plk(s, x)))}" ${why ? 'disabled' : ''}>${esc(x.n)}<i>${freeP(s, x) ? '0CP' : +x.c + 'CP'}</i></button>${info}</span>${
+      return `<span class="pw"><button data-a="ploy" data-s="${s}" data-id="${esc(x.id)}" title="${esc(why || (cr ? 'Re-roll one attack or defence dice' : plk(s, x)))}" ${why ? 'disabled' : ''}>${esc(x.n)}<i>${freeP(s, x) ? '0CP' : +x.c + 'CP'}</i></button>${info}</span>${wayBtns(s, x)}${
         cr && n ? `<button data-a="unploy" data-s="${s}" data-id="cr">Command Re-roll used ${n}×<i>take back 1</i></button>` : ''
       }`;
     })
@@ -5113,7 +5113,7 @@ function ployChoices(s, type, name) {
   const G = g();
   if (gbNpo(s)) return '';
   return S.cfg.p[s].ploys
-    .filter(x => x.t === type && G.used[s][x.id] && (!name || x.n === name))
+    .filter(x => x.t === type && G.used[s][x.id] && (name ? x.n === name : !wayFixed(s, x)))
     .map(x => {
       const X = plx(s, x.n) || {};
       let h = '';
@@ -5152,7 +5152,7 @@ function gambitHtml(npoHtml) {
       h += `${pm ? primAsk(t) : ''}${ployBtns(t, 'S')}${frGambit(t)}<div class="row" style="margin-top:8px"><button class="pri" data-a="gb-pass" ${pm ? 'disabled' : ''}>Pass</button><button data-a="gb-other" title="A gambit the tracker doesn't list, for example from a Tac Op, equipment or a team rule">Other gambit used</button></div>${pm ? `<p class="hint">${esc(pname(t))} can pass after choosing a Primary Op at the top of this box.</p>` : ''}`;
     h += '</div>';
   }
-  h += [0, 1].map(s => ployChoices(s, 'S') + frDw(s)).join('');
+  h += [0, 1].map(s => ployChoices(s, 'S')).join('');
   const used = [0, 1].filter(s => !gbNpo(s) && S.cfg.p[s].ploys.some(x => x.t === 'S' && G.used[s][x.id]));
   if (used.length)
     h += `<div class="box"><h3>Used this Turning Point</h3>${used
@@ -5381,14 +5381,14 @@ function uaPickHtml(a, o) {
    A reaction of a killzone, such as Guard after an enemy action in close quarters, would be one more moment here. */
 const MOM = {
   'angel-of-death': {
-    'Adjust Doctrine': { at: 'act', if: a => (S.cfg.p[a.s].ploys.some(x => x.n === 'Combat Doctrine' && g().used[a.s][x.id]) ? '' : 'Combat Doctrine was not used in this Turning Point') },
+    'Adjust Doctrine': { at: 'act', if: a => (a.ca ? 'Only during an activation, not when counteracting' : S.cfg.p[a.s].ploys.some(x => x.n === 'Combat Doctrine' && g().used[a.s][x.id]) ? '' : 'Combat Doctrine was not used in this Turning Point') },
     'Transhuman Physiology': { at: 'def', by: 'd', m: 's', if: () => (atkNum('dn') ? '' : 'No normal success to change') },
     'Shock Assault': { at: 'roll2', by: 'a', m: 'f', if: a => (didAct(a, 'chg') ? '' : 'Only after a Charge in this activation') },
     'Wrath of Vengeance': { at: 'act', ca: 1, if: a => (a.acts.length > 1 ? 'Already two actions' : '') },
   },
   'plague-marines': {
     'Virulent Poison': { at: 'act' },
-    'Sickening Resilience': { at: 'res strike', if: a => (a.sick ? 'Already in use' : atkNum('hurt3') ? '' : 'Only against damage of 3 or more') },
+    'Sickening Resilience': { at: 'res strike', if: a => ((a.sick || []).some(k => k.s === atkVictim()) ? 'Already in use' : atkNum('hurt3') ? '' : 'Only against damage of 3 or more') },
     'Poisonous Demise': { at: 'inc' },
     'Curse of Rot': { at: 'def roll', by: 'a', if: () => (atkNum('threes') ? '' : 'The enemy rolled no 3') },
   },
@@ -5443,7 +5443,7 @@ function rxList() {
     .filter(s => s < 2 && S.cfg.p[s] && !gbNpo(s))
     .flatMap(s =>
       S.cfg.p[s].ploys
-        .filter(x => x.t === 'F' && momOf(s, x.n) && !momOf(s, x.n).bar && !G.used[s][x.id] && !(t.rx || {})[s + x.n] && !(t.rx1 || {})[s + x.n] && !ployWhy(s, x) && rxFits(s, x.n))
+        .filter(x => x.t === 'F' && momOf(s, x.n) && !momOf(s, x.n).bar && !G.used[s][x.id] && !(t.rx || {})[s + x.n] && !(t.rx1 || {})[s + x.n] && ployOpen(s, x) && rxFits(s, x.n))
         .map(x => ({ s, x })),
     );
 }
@@ -5456,14 +5456,14 @@ function rxHtml() {
     X = plx(s, x.n) || {},
     G = g(),
     more = G.act.atk.st === 'strike';
-  return `<div class="box react" style="--c:${col(s)}"><h3>${esc(pname(s))}: use ${esc(x.n)}?${ib('p|' + s + '|' + x.n, x.n + ' reveal')}</h3><p class="sm">${esc(X.k || x.d || '')}</p>${X.w ? `<p class="hint">Only allowed: ${esc(X.w)}</p>` : ''}<div class="row"><button class="pri" data-a="ploy" data-s="${s}" data-id="${esc(x.id)}">Use for ${freeP(s, x) ? 0 : +x.c}CP</button><button data-a="at-pass" data-s="${s}" data-n="${esc(x.n)}">${more ? 'Not now' : 'Pass'}</button>${more ? `<button data-a="at-pass" data-s="${s}" data-n="${esc(x.n)}" data-v="1">Not in this fight</button>` : ''}</div><p class="hint">${esc(pname(s))} has ${G.cp[s]}CP.</p></div>`;
+  return `<div class="box react" style="--c:${col(s)}"><h3>${esc(pname(s))}: use ${esc(x.n)}?${ib('p|' + s + '|' + x.n, x.n + ' reveal')}</h3><p class="sm">${esc(X.k || x.d || '')}</p>${X.w ? `<p class="hint">Only allowed: ${esc(X.w)}</p>` : ''}<div class="row"><button class="pri" data-a="ploy" data-s="${s}" data-id="${esc(x.id)}" ${ployWhy(s, x) ? 'disabled' : ''}>Use for ${freeP(s, x) ? 0 : +x.c}CP</button>${wayBtns(s, x)}<button data-a="at-pass" data-s="${s}" data-n="${esc(x.n)}">${more ? 'Not now' : 'Pass'}</button>${more ? `<button data-a="at-pass" data-s="${s}" data-n="${esc(x.n)}" data-v="1">Not in this fight</button>` : ''}</div><p class="hint">${esc(pname(s))} has ${G.cp[s]}CP.</p></div>`;
 }
 /* ---------- own ploys between two actions; ploys without a stored moment stay available for both players ---------- */
 function ffPloys(a) {
   const own = a.ctrl != null ? a.ctrl : a.s;
   let h = '';
   if (own < 2 && !gbNpo(own)) {
-    const f = x => x.id !== 'cr' && momOf(own, x.n) && !spent(own, x) && !ployWhy(own, x);
+    const f = x => x.id !== 'cr' && momOf(own, x.n) && !spent(own, x) && ployOpen(own, x);
     if (S.cfg.p[own].ploys.some(x => x.t === 'F' && f(x))) h += `<div class="box"><h3>Firefight Ploys possible now</h3>${ployBtns(own, 'F', f)}</div>`;
   }
   return h + fpFree(a);
@@ -5492,12 +5492,12 @@ function ployFx(s, n, back) {
     if (n === 'Unbridled Aggression') put('sev', 1);
     if (n === 'Shock Assault') put('sho', 1);
     if (n === 'Rosarius') {
-      if (back) delete fx.ros;
-      else fx.ros = side;
+      fx.ros = fx.ros || [0, 0];
+      fx.ros[side] = back ? 0 : 1;
     }
     if (n === 'Sickening Resilience') {
-      if (back) delete a.sick;
-      else a.sick = { s, id: (dOp(side) || {}).id };
+      a.sick = (a.sick || []).filter(k => k.s !== s);
+      if (!back) a.sick.push({ s, id: (dOp(side) || {}).id });
     }
     if (n === 'Unwavering Devotion' && !a.atk.hand) a.atk.st = back ? 'target' : 'swap';
   }
@@ -5546,7 +5546,7 @@ function demiseHtml(p, i) {
   const x = plx(p.s, p.n) || {},
     L = g().ops[1 - p.s].filter(o => !o.inc && !o.res && !o.esc),
     one = p.n === 'Destructive Demise';
-  if (p.d3) return `<p class="sm">${esc(p.txt)}</p>${d3Html(`Damage to ${esc(p.d3.n)}: D3${p.lv ? ' + ' + p.lv : ''}`, 'pend|' + i)}`;
+  if (p.d3) return `<h3>${esc(p.n)}</h3><p class="sm">${esc(p.txt)}</p>${d3Html(`Damage to ${esc(p.d3.n)}: D3${p.lv ? ' + ' + p.lv : ''}`, 'pend|' + i)}`;
   return `<h3>${esc(p.n)}</h3><p class="sm">${esc(p.txt)} ${esc(x.k || '')}</p><h4 class="ask">${one ? 'Which enemy operative?' : 'Which enemy operatives? Tap each one.'}</h4><div class="acts">${L.map(
     o => `<button data-a="f:pend" data-i="${i}" data-id="${o.id}" ${p.did.includes(o.id) ? 'disabled' : ''}>${esc(o.name)}<i>${p.did.includes(o.id) ? '✓' : `${o.w}/${o.mw} W`}</i></button>`,
   ).join('')}</div><div class="row" style="margin-top:8px"><button ${p.did.length ? 'class="pri"' : ''} data-a="f:pendx" data-i="${i}">${p.did.length ? 'Done' : 'Nobody in range'}</button></div>`;
@@ -5722,7 +5722,7 @@ function wpWhy(a, o, x) {
   if (!a || x[1] !== 'R') return '';
   if (o.order === 'C' && !/\bSilent\b/.test(x[6] || '')) return 'Conceal order: only Silent weapons';
   const hv = heavyOf(x[6]);
-  if (hv && !a.ca) {
+  if (hv) {
     const m = ['rep', 'dash', 'fb', 'chg'].find(k => k !== hv && didAct(a, k));
     if (m) return 'Heavy: not after ' + ACTN[m];
   }
@@ -5747,11 +5747,10 @@ function actWhy(a, o, k, c, apl, twice) {
   if (a.ca && k === 'guard') return 'not when counteracting';
   if (a.gth && !/^(chg|sht|fgt)$/.test(k)) return 'Gorethirst: only Charge, Shoot or Fight';
   if (k === 'chg' && o.order === 'C') return 'Conceal order';
-  if (!a.ca) {
-    const p = Object.keys(EXCL).find(x => didAct(a, x) && EXCL[x].includes(k));
-    if (p) return 'not after ' + ACTN[p];
-    if (a.hv && /^(rep|dash|fb|chg)$/.test(k) && k !== a.hv) return 'not after shooting a Heavy weapon';
-  }
+  /* a counteraction is no activation: these restrictions do not apply there, the ones of Heavy weapons do */
+  const p = !a.ca && Object.keys(EXCL).find(x => didAct(a, x) && EXCL[x].includes(k));
+  if (p) return 'not after ' + ACTN[p];
+  if (a.hv && /^(rep|dash|fb|chg)$/.test(k) && k !== a.hv) return 'not after shooting a Heavy weapon';
   if (k === 'sht') {
     const w = shootWhy(a, o);
     if (w) return w;
@@ -6379,6 +6378,7 @@ function frRl(w, k) {
   const side = w === d.aw ? 0 : 1,
     o = dOp(side);
   if (d.mode === 'fight') {
+    if (!side && (k === 'sev' || k === 'sho') && dFx(k)) return 1;
     if (k === 'ren' && ctO(s, o, 'Aggressive')) return 1;
   } else if (!side) {
     if (k === 'sat' && ctO(s, o, 'Siege Specialist')) return 1;
@@ -6513,11 +6513,15 @@ function frApl(a, o) {
   const v = sum(aplFx(a, o).map(x => x[2]));
   return Math.max(0, o.apl + Math.max(-1, Math.min(1, v)));
 }
+/* the second Fight action is free: Fury, or Merciless Castigation right after the first one if nobody was incapacitated in it */
+function frFgt2(a, o) {
+  const l = a.acts.filter(x => sameAct(x[0], 'fgt'));
+  if (l.length !== 1) return false;
+  return (frOn() && !!a.fury) || (abOn() && !!o && o.tpl === 'pers' && !a.ca && !a.fgx && a.acts[a.acts.length - 1] === l[0]);
+}
 function frCost(a, o, k, c) {
-  const nf = a.acts.filter(x => sameAct(x[0], 'fgt')).length;
   if (k === 'fb' && ctO(a.s, o, 'Mobile')) return Math.max(0, c - 1);
-  if (k === 'fgt' && nf === 1 && ((frOn() && a.fury) || (abOn() && o.tpl === 'pers'))) return 0;
-  return c;
+  return k === 'fgt' && frFgt2(a, o) ? 0 : c;
 }
 function frTwice(a, k) {
   if (k === 'door') k = 'fgt';
@@ -6525,7 +6529,7 @@ function frTwice(a, k) {
   const n = x => a.acts.filter(y => sameAct(y[0], x)).length;
   if (n(k) !== 1) return false;
   const o = g().ops[a.s].find(x => x.id == a.id);
-  if (k === 'fgt' && ((frOn() && a.fury) || (abOn() && o && o.tpl === 'pers'))) return true;
+  if (k === 'fgt' && frFgt2(a, o)) return true;
   return astartes(a.s) && n(k === 'sht' ? 'fgt' : 'sht') < 2;
 }
 const SGV = [
@@ -6544,7 +6548,8 @@ function sgvWhy(a, o, k) {
   if (a.ca && !SGV.find(x => x[0] === k)[3]) return 'Not during a counteraction';
   if ((k === 'man' && u.includes('fur')) || (k === 'fur' && u.includes('man')))
     return 'Mania and Fury cannot be used in the same activation';
-  if (k === 'rak' && !a.acts.some(x => x[0] === 'chg')) return 'Perform the Charge action first';
+  if (k === 'rak' && !didAct(a, 'chg') && !a.obl) return 'Perform the Charge action first';
+  if (k === 'sur' && !didAct(a, 'chg') && !didAct(a, 'rep')) return 'With the Charge or Reposition action';
   return '';
 }
 function frOrator(s) {
@@ -6592,21 +6597,6 @@ function frBlazeHtml(a, o) {
   return `<div class="row" style="margin:0 0 8px"><span class="sm">Remove Blaze token:</span><button data-a="f:blz6" style="min-height:34px;padding:2px 10px">D6, on a 3+</button><button data-a="f:blzapl" style="min-height:34px;padding:2px 10px">−1 APL until the end of the activation</button></div>`;
 }
 /* strategy phase */
-/* Doctrine Warfare: CP back for Combat Doctrine. Selectable while Combat Doctrine is in use, tapping again takes it back */
-function frDw(s) {
-  const G = g();
-  if (!isT(s, 'angel-of-death') || !abOn()) return '';
-  const cdp = (S.cfg.p[s].ploys || []).find(x => x.n === 'Combat Doctrine');
-  if (!cdp || !G.used[s][cdp.id]) return '';
-  const u = G.dwU && G.dwU.s === s ? G.dwU.v : null,
-    dw = (G.dw && G.dw[s]) || {},
-    ch = pch(s, 'Combat Doctrine'),
-    sg = alive(s).filter(o => /^(asg|isg)$/.test(o.tpl)),
-    l = u ? [u] : [...new Set(sg.flatMap(o => (o.tpl === 'asg' ? ['Assault', 'Tactical'] : ['Devastator', 'Tactical'])))].filter(x => !dw[x] && x === ch);
-  return l.length
-    ? `<div class="box" style="border-color:${col(s)}"><p class="sm" style="margin:0 0 6px"><b>Doctrine Warfare:</b> Combat Doctrine with this doctrine costs 0CP (once per battle each, Sergeant in the killzone)</p><div class="wr">${l.map(x => `<button data-a="f:dw" data-s="${s}" data-v="${x}" class="${u ? 'on' : ''}">${x}: 1CP refunded</button>`).join('')}</div></div>`
-    : '';
-}
 /* gambits and Chapter Tactics of one player in the Gambit step */
 function frGambit(only) {
   const G = g();
@@ -6738,6 +6728,12 @@ function uaWhy(a, o, k) {
   if (a.cr === 1 && UANCR.includes(k)) return 'an enemy operative is within control range';
   if (k === 'vit' && o.pvTP === g().tp) return 'Once per turning point';
   if ((k === 'tra' || k === 'gfu') && (!frOn() || !o.gore)) return frOn() ? 'Gore Tank empty' : 'Only with faction rules';
+  if (k === 'tra' && !uaTargets(a, o, k).length) return 'All other Gore Tanks are full';
+  if (k === 'das') {
+    /* contains a Dash and a Shoot action, so their limits apply */
+    const w = ['dash', 'sht'].map(x => [x, actWhy(a, o, x, 0, frApl(a, o))]).find(x => x[1]);
+    if (w) return ACTN[w[0]] + ': ' + w[1];
+  }
   return '';
 }
 function uaTargets(a, o, k) {
@@ -6756,15 +6752,12 @@ function uaTargets(a, o, k) {
 function abActHtml(a, o) {
   if (!abOn()) return '';
   const t = tplOf(a.s, o);
-  let h = '';
+  let h = heroHtml(a.s);
   const s = a.s,
     G = g();
   const B = [];
-  if (o.tpl === 'cap' && !a.ca) {
-    if (!(G.hlTP && G.hlTP[s] === G.tp)) B.push(`<button data-a="f:hl">Heroic Leader: next firefight ploy 0CP</button>`);
-  }
   if (o.tpl === 'asp' && a.acts.some(x => x[0] === 'fgt')) {
-    if (o.obTP !== G.tp) B.push(`<button data-a="f:ob">Obsessive Bloodlust: free Charge (max. 2")</button>`);
+    if ((G.obTP || {})[s] !== G.tp) B.push(`<button data-a="f:ob">Obsessive Bloodlust: free Charge (max. 2")</button>`);
   }
   const opp = 1 - s,
     cf = isT(opp, 'sanctifiers') && alive(opp).find(x => x.tpl === 'conf');
@@ -6836,10 +6829,6 @@ function abMir(o, nw) {
     return 1;
   }
   return 0;
-}
-function abHL(s, x) {
-  const G = g();
-  return abOn() && !!(G && x && x.t === 'F' && x.id !== 'cr' && G.hlFree && G.hlFree[s]);
 }
 function abPend(k, s, n, txt, x) {
   const G = g();
@@ -6978,23 +6967,6 @@ function onFrClick(k, t) {
       log(pname(s) + ': ORATOR is ' + (o ? o.name : ''));
       G.oraTP = G.tp;
       gbUsed(s);
-      return true;
-    }
-    case 'dw': {
-      push();
-      G.dw = G.dw || {};
-      G.dw[s] = G.dw[s] || {};
-      if (G.dwU && G.dwU.s === s) {
-        delete G.dw[s][G.dwU.v];
-        G.dwU = null;
-        G.cp[s] = Math.max(0, G.cp[s] - 1);
-        log(pname(s) + ': Doctrine Warfare taken back');
-        return true;
-      }
-      G.dw[s][t.dataset.v] = 1;
-      G.dwU = { s, v: t.dataset.v };
-      G.cp[s]++;
-      log(pname(s) + ': Doctrine Warfare (' + t.dataset.v + '), 1CP refunded');
       return true;
     }
     case 'gore': {
@@ -7151,21 +7123,12 @@ function onFrClick(k, t) {
       log(m);
       return true;
     }
-    case 'hl': {
-      push();
-      G.hlTP = G.hlTP || {};
-      G.hlFree = G.hlFree || {};
-      G.hlTP[G.act.s] = G.tp;
-      G.hlFree[G.act.s] = 1;
-      G.act.abM = 'Heroic Leader: the next firefight ploy costs 0CP (excluding Command Re-roll) if the Captain is the specified operative.';
-      log(G.act.abM);
-      return true;
-    }
     case 'ob': {
       const o = ao();
       if (!o) return false;
       push();
-      o.obTP = G.tp;
+      (G.obTP = G.obTP || {})[G.act.s] = G.tp;
+      G.act.obl = 1;
       G.act.abM = 'Obsessive Bloodlust: free Charge, max. 2" (only if no longer within control range of enemy operatives)';
       log(o.name + ': ' + G.act.abM);
       return true;
@@ -7368,6 +7331,84 @@ function opInfo(pk, n) {
   }
   h += `<p class="hint">Each player scores no more than 6VP from one op.</p><p class="hint isrc">${lnk(P.url, P.n + ' on Wahapedia')} · ${xlnk(GWDL, 'Official downloads and update logs')}</p>`;
   return { t: n, s: c ? `Crit Op · ${esc(P.n)}` : `Tac Op · ${esc(tc[0])} · ${esc(P.n)}`, h };
+}
+/* rules/ploy-price: What a ploy costs, and the abilities that make it free or allow it at another moment */
+/* has this player selected this faction equipment, in the setup or with the scouting option Equip? */
+const eqHas = (s, n) => {
+  const G = g(),
+    p = S.cfg.p[s] || {};
+  return G && G.eq && G.eq[s] ? 'f:' + n in G.eq[s] : !!(p.equip && p.equip['f:' + n]);
+};
+const ployBy = (s, n) => ((S.cfg.p[s] || {}).ploys || []).find(x => x.n === n);
+/* why this ploy costs 0CP right now: a rule that the tracker can check by itself ('fr') or the scouting ploy ('sc'); '' = normal price */
+function freeP(s, x) {
+  const G = g(),
+    a = G && G.act;
+  if (!G || !x) return '';
+  if (x.n === 'Wrath of Vengeance' && a && a.s === s && a.ca && eqHas(s, 'Chapter Reliquaries') && G.ops[s].find(o => o.id == a.id).order === 'E') return 'fr';
+  return x.t === 'S' && G.tp === 1 && G.step === 'gambit' && G.freeP && G.freeP[s] ? 'sc' : '';
+}
+/* Abilities that let a player use a ploy in another way than for its price at its normal moment. Each way gets a button of its own:
+   {k: ability, v: selection that comes with it, n: text of the button, c: CP}. What the tracker cannot see (positions) is part of the text. */
+function ployWays(s, x) {
+  const G = g(),
+    a = G && G.act,
+    L = [];
+  if (!G || !abOn() || !x || x.id === 'cr' || gbNpo(s) || G.used[s][x.id]) return L;
+  const has = k => alive(s).some(o => o.tpl === k),
+    own = !!a && a.s === s;
+  if (x.n === 'Contagion' && isT(s, 'plague-marines') && has('icon')) L.push({ k: 'icon', n: x.n + ': Icon Bearer in enemy territory', c: 0 });
+  if (!isT(s, 'angel-of-death')) return L;
+  const hero = has('cap') && (G.hlTP || {})[s] !== G.tp;
+  if (x.n === 'Combat Doctrine') {
+    /* Doctrine Warfare: each of these doctrines once per battle for 0CP */
+    const free = [...new Set((has('asg') ? ['Assault', 'Tactical'] : []).concat(has('isg') ? ['Devastator', 'Tactical'] : []))].filter(v => !((G.dw || [])[s] || {})[v]);
+    if (G.step === 'gambit') free.forEach(v => L.push({ k: 'dw', v, n: 'Doctrine Warfare: ' + v, c: 0 }));
+    /* Heroic Leader: when an operative is activated */
+    if (G.step === 'fire' && hero && own && !a.ca && !a.acts.length)
+      ['Devastator', 'Tactical', 'Assault'].forEach(v => L.push({ k: 'hl', v, n: v, c: free.includes(v) ? 0 : +x.c }));
+  } else if (x.t === 'F' && hero && a && !freeP(s, x)) {
+    const n = x.n + ': Heroic Leader';
+    if (x.n === 'Adjust Doctrine') L.push({ k: 'hl', n: n + ' (Captain not within enemy control range)', c: 0 });
+    else if (own ? G.ops[s].find(o => o.id == a.id).tpl === 'cap' : a.atk && !a.atk.hand && (dOp(1) || {}).tpl === 'cap') L.push({ k: 'hl', n, c: 0 });
+    else if (!own && a.atk && a.atk.hand) L.push({ k: 'hl', n: n + ' (for the Captain)', c: 0 });
+  }
+  return L;
+}
+/* can this ploy be used now, for its price or in one of these ways? */
+const ployOpen = (s, x) => [null, ...ployWays(s, x)].some(w => !ployWhy(s, x, w));
+const wayId = w => w.k + ':' + (w.v || '');
+const wayBtns = (s, x) =>
+  ployWays(s, x)
+    .map(w => {
+      const why = ployWhy(s, x, w);
+      return `<button data-a="ploy" data-s="${s}" data-id="${esc(x.id)}" data-w="${wayId(w)}" title="${esc(why || plk(s, x))}" ${why ? 'disabled' : ''}>${esc(w.n)}<i>${w.c}CP</i></button>`;
+    })
+    .join('');
+/* the ploy was used in this way (on) or is taken back */
+function wayMark(s, x, w, on) {
+  const G = g();
+  if (w.k === 'hl') (G.hlTP = G.hlTP || {})[s] = on ? G.tp : 0;
+  if (!w.v) return;
+  if (on) G.pch[s][x.n] = w.v;
+  if (w.c) return;
+  G.dw = G.dw || {};
+  G.dw[s] = Object.assign({}, G.dw[s], { [w.v]: on ? 1 : 0 });
+}
+/* a doctrine that Doctrine Warfare made free cannot be exchanged for another one, except with Adjust Doctrine */
+function wayFixed(s, x) {
+  const G = g(),
+    p = ((G.paid || [])[s] || {})[x.id],
+    ad = ployBy(s, 'Adjust Doctrine');
+  return !!(p && p.w && p.w.v && !p.c && !(ad && G.used[s][ad.id]));
+}
+/* Heroic Leader in the Firefight phase: Combat Doctrine when an operative is activated */
+function heroHtml(s) {
+  const x = ployBy(s, 'Combat Doctrine'),
+    h = x && g().step === 'fire' ? wayBtns(s, x) : '';
+  return h
+    ? `<div class="box" style="margin-bottom:8px"><p class="sm" style="margin:0 0 6px"><b>Heroic Leader:</b> once per Turning Point you can use Combat Doctrine now, before the first action (Captain in the killzone, not within enemy control range).</p><div class="acts">${h}</div></div>`
+    : '';
 }
 /* rules/equipment-info: Long equipment explanations */
 /* ===== Ausrüstung: ausführliche Erklärungen (eigene Worte, nach den offiziellen Regeln) ===== */
@@ -11333,7 +11374,12 @@ function nXdef() {
 }
 const nArm = () => D().mode === 'shoot' && nemHas(dOp(1), 'armoured') && +D().aw.nd <= 3;
 /* damage reduced by a D6 per attack dice: [name, from this damage, on this roll] */
-const drRule = side => (dOptE(side).dr ? ['Disgustingly Resilient', 3, 4] : nemHas(dOp(side), 'tough') ? ['Tough', 4, 5] : null);
+const drRule = side => (dOptE(side).dr ? ['Disgustingly Resilient', 3, drSick(side) ? 1 : 4] : nemHas(dOp(side), 'tough') ? ['Tough', 4, 5] : null);
+/* Sickening Resilience: 1 damage less without a roll, until the end of this activation */
+const drSick = side => {
+  const o = dOp(side);
+  return !!o && ((g() && g().act && g().act.sick) || []).some(k => k.id == o.id && k.s === (side ? D().ds : D().as));
+};
 /* Sickening Emissions (Ambull 02) */
 const nSick = side => nNemG() && g().nm === 'amb2' && (side ? D().ds : D().as) < 2 && !!D().cond[side ? 'sickD' : 'sickA'];
 function nDiceHtml() {
@@ -11513,6 +11559,8 @@ function nEnter(st) {
     M = NMIS[G.nm];
   if (st === 'pre-deploy' && G.nm === 'no3') G.ops[nResSide()].forEach(o => (o.res = 1));
   if (st === 'init') {
+    /* some missions have no last Turning Point: the list of VP grows with them */
+    G.nvp.forEach(l => l.length < G.tp && l.push(0));
     if (njo() && G.nm !== 'amb1' && G.tp === 1) {
       G.init = 0;
       G.rollWin = 0;
@@ -14391,10 +14439,6 @@ function tutDemo(k) {
   diceRoll();
   S.tab = 'dice';
 }
-function freeP(s, x) {
-  const G = g();
-  return abHL(s, x) || !!(G && x && x.t === 'S' && G.tp === 1 && G.step === 'gambit' && G.freeP && G.freeP[s]);
-}
 function fireHtml() {
   const G = g();
   const m = fireMode();
@@ -15241,7 +15285,7 @@ document.addEventListener('click', e => {
     }
     case 'ploy':
       push();
-      usePloy(s, t.dataset.id);
+      usePloy(s, t.dataset.id, t.dataset.w);
       break;
     case 'unploy':
       push();
@@ -15439,32 +15483,27 @@ function flowRender() {
   render();
   diceSeen();
 }
-/* use a ploy: pay the CP and remember what was paid, so it can be taken back */
-function usePloy(s, id) {
+/* use a ploy: pay the CP and remember what was paid, so it can be taken back; wid = way that comes from an ability (rules/ploy-price) */
+function usePloy(s, id, wid) {
   const G = g(),
-    pl = id === 'cr' ? { id, n: 'Command Re-roll', c: 1, t: 'F' } : S.cfg.p[s].ploys.find(x => x.id == id);
-  if (!pl || ployWhy(s, pl) || (id !== 'cr' && G.used[s][id])) return;
-  const fr = freeP(s, pl),
-    cost = fr ? 0 : +pl.c || 0,
-    hl = fr && abHL(s, pl);
+    pl = id === 'cr' ? { id, n: 'Command Re-roll', c: 1, t: 'F' } : S.cfg.p[s].ploys.find(x => x.id == id),
+    w = wid ? ployWays(s, pl).find(x => wayId(x) === wid) : null;
+  if (!pl || (wid && !w) || ployWhy(s, pl, w) || (id !== 'cr' && G.used[s][id])) return;
+  const fr = w ? '' : freeP(s, pl),
+    cost = w ? w.c : fr ? 0 : +pl.c || 0;
   G.cp[s] -= cost;
-  if (hl) G.hlFree[s] = 0;
-  else if (fr) G.freeP[s] = false;
+  if (fr === 'sc') G.freeP[s] = false;
   G.used[s][id] = (G.used[s][id] || 0) + 1;
   G.paid = G.paid || [{}, {}];
-  G.paid[s][id] = { c: cost, hl: hl ? 1 : 0, sc: fr && !hl ? 1 : 0 };
+  G.paid[s][id] = { c: cost, sc: fr === 'sc' ? 1 : 0, w };
+  if (w) wayMark(s, pl, w, 1);
   if (pl.n === 'Wrath of Vengeance' && G.act) G.act.wr = 1;
   if (pl.t === 'F' && G.act && FPLAST.includes(pl.n)) (G.act.fp = G.act.fp || []).push([s, pl.n]);
   if (pl.n === 'Gorethirst') G.gth = { s, tp: G.tp };
-  log(
-    hl
-      ? pname(s) + ': Heroic Leader, ' + pl.n + ' for 0CP'
-      : fr
-        ? pname(s) + ' uses the scouting ploy: ' + pl.n + ' for 0CP'
-        : pname(s) + ' uses ' + pl.n + ' (' + pl.c + 'CP)',
-  );
+  log(pname(s) + (fr === 'sc' ? ' uses the scouting ploy: ' : ' uses ') + (w && w.v ? pl.n + ', ' : '') + (w ? w.n : pl.n) + ' (' + cost + 'CP)');
   if (pl.t !== 'S') return ployFx(s, pl.n);
-  if ((plx(s, pl.n) || {}).ch) gbG().w = { s, n: pl.n };
+  if (G.step !== 'gambit') return;
+  if ((plx(s, pl.n) || {}).ch && !(w && w.v)) gbG().w = { s, n: pl.n };
   else gbUsed(s);
 }
 function giveCard(s) {
@@ -15749,6 +15788,11 @@ function cls(v, h, leth) {
   if (v >= h) return leth && v >= leth ? 'c' : 'n';
   return 'f';
 }
+/* Firefight Ploys used in this attack (set by ployFx): trans, curse, sev, sho = 1, ros = [attacker, defender] ignores one Normal Dmg */
+const dFx = k => (D().fx || {})[k];
+/* Curse of Rot: this 3 of the enemy is no success and cannot be re-rolled */
+const cursed = (grp, x) => !!dFx('curse') && grp === (D().mode === 'fight' ? 'b' : 'd') && !x.auto && x.v === 3;
+const curseL = n => ['Curse of Rot', n + ' dice with a 3: discarded, ' + n + ' damage'];
 function evalAtk(side, dice) {
   const d = D(),
     w = side ? d.dw : d.aw,
@@ -15774,7 +15818,9 @@ function evalAtk(side, dice) {
   const lt = rl(w, 'leth'),
     au = dice.filter(x => x.auto).length; // already retained as normal successes: Rending cannot retain them again
   if (lt) L.push(['Lethal ' + lt + '+', 'Successes of ' + lt + '+ are critical']);
-  const k = dice.map(x => (x.auto ? 'n' : cls(x.v, h, lt)));
+  const rot = side ? dice.filter(x => cursed('b', x)).length : 0;
+  const k = dice.map(x => (x.auto ? 'n' : side && cursed('b', x) ? 'f' : cls(x.v, h, lt)));
+  if (rot) L.push(curseL(rot));
   let C = k.filter(x => x === 'c').length,
     N = k.filter(x => x === 'n').length,
     F = k.filter(x => x === 'f').length;
@@ -15797,14 +15843,14 @@ function evalAtk(side, dice) {
         C++;
         L.push(['Rending', '1 normal success → critical']);
       }
-      if (rl(w, 'pun') && C > 0 && F > 0) {
+      if (rl(w, 'pun') && C > 0 && F > rot) {
         F--;
         N++;
         L.push(['Punishing', '1 fail → normal success']);
       }
     }
   }
-  return { h, k, C, N, F, raw, L, crit: C > 0, dev: C * rl(w, 'dev') };
+  return { h, k, C, N, F, raw, L, crit: C > 0, dev: C * rl(w, 'dev'), rot };
 }
 function defPlan(A) {
   const d = D(),
@@ -15901,14 +15947,18 @@ function resolveShot(A, ds, P) {
     cd = E.cd;
   const c5 = O.dcrit5 || frHardy();
   const sv = abSv();
-  const k = ds.map(x => clsSave(x.v, sv, c5));
+  const rot = ds.filter(x => cursed('d', x)).length,
+    k = ds.map(x => (cursed('d', x) ? 'f' : clsSave(x.v, sv, c5))),
+    tr = dFx('trans') ? k.indexOf('n') : -1;
+  if (tr >= 0) k[tr] = 'c';
   let CS = k.filter(x => x === 'c').length + P.cc,
     NS = k.filter(x => x === 'n').length + P.cs;
   /* the defender blocks so that it can expect as little damage as possible: dr = damage lowered by a D6 later, ig = one normal dice is ignored.
      With the same damage it blocks the critical successes, because some of them do more than damage (Blaze) */
   const dr = drRule(1),
     avg = v => (dr && v >= dr[1] ? v - (7 - dr[2]) / 6 : v),
-    ig = O.ih && !(dOp(1) || {}).ihU ? 1 : 0;
+    igs = [O.ih && !(dOp(1) || {}).ihU && abIh(1), (dFx('ros') || [])[1] && 'Rosarius'].filter(Boolean),
+    ig = igs.length;
   let best = null;
   for (let a = 0; a <= Math.min(CS, A.C); a++)
     for (let b = 0; b <= Math.floor(NS / 2) && a + b <= A.C; b++) {
@@ -15920,14 +15970,17 @@ function resolveShot(A, ds, P) {
       if (less > 1e-9 || (less > -1e-9 && remC < best.remC)) best = { a, b, remC, remN, dm };
     }
   const L = [];
+  if (tr >= 0) L.push('Transhuman Physiology: one normal save counts as critical');
+  if (rot) L.push(curseL(rot).join(': '));
   if (best.a) L.push(best.a + ' critical save' + (best.a > 1 ? 's' : '') + ' blocks ' + best.a + ' crit');
   if (CS - best.a > 0 && A.N) L.push(Math.min(CS - best.a, A.N) + ' critical save blocks normal successes');
   if (best.b) L.push(2 * best.b + ' normal saves block ' + best.b + ' crit');
   const nn = Math.min(NS - 2 * best.b, Math.max(0, A.N - (CS - best.a)));
   if (nn > 0) L.push(nn > 1 ? nn + ' normal saves block ' + nn + ' normal successes' : '1 normal save blocks 1 normal success');
-  const ih = ig && best.remN > 0 ? 1 : 0;
-  if (ih) L.push(abIh(1) + ': one Normal Dmg attack dice ignored');
-  let inst = [...Array(best.remC)].map(() => cd).concat([...Array(best.remN - ih)].map(() => nd));
+  const gone = Math.min(ig, best.remN),
+    ih = gone && igs[0] !== 'Rosarius' ? 1 : 0;
+  igs.slice(0, gone).forEach(n => L.push(n + ': one Normal Dmg attack dice ignored'));
+  let inst = [...Array(best.remC)].map(() => cd).concat([...Array(best.remN - gone)].map(() => nd));
   const DR = [];
   if (dr) {
     const rr = (d.res && d.res.dr) || [];
@@ -15941,11 +15994,12 @@ function resolveShot(A, ds, P) {
   /* the damage of Devastating cannot be reduced (official FAQ) */
   let dmg = A.dev + sum(inst);
   const raw = dmg;
+  dmg += rot;
   if (O.cap8 && dmg > 8) dmg = 8;
   if (O.dcrit5) L.unshift('Defence: critical save on 5+');
   else if (c5) L.unshift('Hardy (Chapter Tactic): critical save on 5+');
   if (sv < (+d.sv || 4)) L.unshift((nArm() ? 'Armoured' : 'Conversion Field') + ': Save ' + sv + '+');
-  return { k, CS, NS, best, L, dmg, E, DR, dr, raw, ih, cap: O.cap8 && raw > 8 };
+  return { k, CS, NS, best, L, dmg, rot, E, DR, dr, raw: raw + rot, ih, cap: O.cap8 && raw + rot > 8 };
 }
 function opsOpt(s, cur) {
   const G = g();
@@ -16102,7 +16156,7 @@ function shotParts() {
  <p class="tally"><b class="c">${X.CS}</b> critical save · <b>${X.NS}</b> normal</p>${effList(P.L)}</div>`;
   const out = `<div class="res out"><h4>Result</h4>${X.L.length ? `<ul class="sm" style="margin:0 0 6px;padding-left:18px">${X.L.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
  ${X.E.L.length ? effList(X.E.L) : ''}<p class="tally">Through: <b class="c">${X.best.remC}</b> critical × ${X.E.cd} + <b>${X.best.remN}</b> normal × ${X.E.nd}${A.dev ? ` + ${A.dev} Devastating` : ''}</p>
- ${X.DR.length ? `<p class="sm">${X.dr[0]}: ${X.DR.map(([v, r]) => `${v} damage, D6 ${r}${r >= X.dr[2] ? ' → −1' : ''}`).join(' · ')}</p>` : ''}${X.cap ? `<p class="sm">Runes of Khorne: ${X.raw} capped at 8 damage.</p>` : ''}
+ ${X.DR.length ? `<p class="sm">${X.dr[0]}: ${X.DR.map(([v, r]) => `${v} damage${X.dr[2] > 1 ? ', D6 ' + r : ''}${r >= X.dr[2] ? ' → −1' : ''}`).join(' · ')}</p>` : ''}${X.cap ? `<p class="sm">Runes of Khorne: ${X.raw} capped at 8 damage.</p>` : ''}
  ${abShotNotes(A, X)}<div class="dmg"><b>${X.dmg}</b> damage <span>${after <= 0 ? '· target incapacitated' : `· target has ${after} W left`}</span></div>
  ${A.crit && rl(d.aw, 'stun') ? '<p class="hint"><b>Stun:</b> the target\'s APL −1 until the end of its next activation.</p>' : ''}
  <p class="hint">The saves are allocated so that as little damage as possible gets through.</p></div>`;
@@ -16189,7 +16243,10 @@ function fNames() {
 function strikeDm(F, s, t) {
   const o = 1 - s,
     E = effDmg(s ? 'dw' : 'aw', o),
-    dm = t.k === 'c' ? E.cd : E.nd;
+    d0 = t.k === 'c' ? E.cd : E.nd,
+    /* Shock Assault: the first strike of the attacker inflicts 1 more, up to 7 */
+    dm = !s && dFx('sho') && !(F.log || []).some(x => x.s === 0 && x.d != null) ? Math.max(d0, Math.min(7, d0 + 1)) : d0;
+  if (t.k === 'n' && dm > 0 && (dFx('ros') || [])[o] && !(F.ros && F.ros[o])) return { dm: 0, ih: 'Rosarius' };
   return t.k === 'n' && dm > 0 && dOptE(o).ih && !(dOp(o) || {}).ihU && !(F.ihs && F.ihs[o]) ? { dm: 0, ih: abIh(o) } : { dm };
 }
 /* the enemy successes that side s can block with its success t, each kind once: [{ x: success, j: its index }] */
@@ -16366,7 +16423,7 @@ function onDiceClick(a, t) {
       o.tok = o.tok || {};
       const xs = d.aw.x || [];
       frDry(o, d.as, d.aw);
-      if (frOn() && X.dmg > 0 && xs.includes('Poison') && !o.tok.poison && d.ds !== d.as) {
+      if (frOn() && X.dmg > X.rot && xs.includes('Poison') && !o.tok.poison && d.ds !== d.as) {
         o.tok.poison = 1;
         log(o.name + ' gains a Poison token');
       }
@@ -16400,7 +16457,7 @@ function onDiceClick(a, t) {
       const A = evalAtk(0, R.a),
         B = evalAtk(1, R.b);
       const tok = X => [...Array(X.C)].map(() => ({ k: 'c' })).concat([...Array(X.N)].map(() => ({ k: 'n' })));
-      R.f = { tok: [tok(A), tok(B)], turn: 0, dmg: [B.dev, A.dev], shock: [0, 0], log: [], pick: null, done: false };
+      R.f = { tok: [tok(A), tok(B)], turn: 0, dmg: [B.dev, A.dev + B.rot], shock: [0, 0], log: [], pick: null, done: false };
       if (A.dev) R.f.log.push({ s: 0, k: 'dev', d: A.dev });
       if (B.dev) R.f.log.push({ s: 1, k: 'dev', d: B.dev });
       const F = R.f;
@@ -16428,15 +16485,18 @@ function onDiceClick(a, t) {
       const rem = [];
       t0.u = 1;
       if (ih) {
-        F.ihs = F.ihs || [0, 0];
-        F.ihs[o] = 1;
+        if (ih === 'Rosarius') (F.ros = F.ros || [0, 0])[o] = 1;
+        else {
+          F.ihs = F.ihs || [0, 0];
+          F.ihs[o] = 1;
+        }
         rem.push(ih + ': the damage is ignored.');
       }
       const nm = fNames();
       const dr = drRule(o);
       if (dr && dm >= dr[1]) {
         const r = d6();
-        rem.push(`${dr[0]}: ${nm[o]} rolls a ${r}, ${r >= dr[2] ? '1 damage less' : 'no effect'}.`);
+        rem.push(dr[2] > 1 ? `${dr[0]}: ${nm[o]} rolls a ${r}, ${r >= dr[2] ? '1 damage less' : 'no effect'}.` : `${dr[0]} (Sickening Resilience): 1 damage less.`);
         if (r >= dr[2]) dm--;
       }
       F.dmg[o] += dm;
@@ -16544,6 +16604,8 @@ function onDiceClick(a, t) {
       {
         const ga = frActOf();
         if (ga) ga.rage = 0;
+        /* somebody was incapacitated in this Fight action */
+        if (ga && ((A0 && A0.inc) || (D0 && D0.inc))) ga.fgx = 1;
       }
       const ao = G_op('a'),
         dop = G_op('d');
@@ -16709,7 +16771,7 @@ function rrRules(grp) {
   }
   return L;
 }
-const rrOpen = (grp, x) => !!x && atkOpenGrp(grp) && !x.auto && !x.rr && !(D().res.f && grp !== 'd');
+const rrOpen = (grp, x) => !!x && atkOpenGrp(grp) && !x.auto && !x.rr && !cursed(grp, x) && !(D().res.f && grp !== 'd');
 /* can this rule re-roll this dice? */
 const rrFits = (grp, r, x) => rrOpen(grp, x) && (!r.v || x.v === r.v);
 /* dice that count in this roll: cover saves can reduce the number of defence dice */
@@ -16916,20 +16978,20 @@ function atkNum(k) {
     R = d.res,
     t = g().act.atk;
   if (!R) return 0;
-  if (k === 'threes') return (d.mode === 'fight' ? R.b : R.d).filter(x => !x.auto && !x.rr && x.v === 3).length;
+  if (k === 'threes') return (d.mode === 'fight' ? R.b : R.d).filter(x => !x.auto && x.v === 3).length;
   const A = evalAtk(0, R.a);
   if (d.mode === 'fight') {
     if (t.st !== 'strike') return 0;
     const F = R.f,
       x = F.tok[F.turn][F.pick],
-      E = effDmg(F.turn ? 'dw' : 'aw', 1 - F.turn);
-    if (k === 'normal') return x.k === 'n' && E.nd > 0 ? 1 : 0;
-    return (x.k === 'c' ? E.cd : E.nd) >= 3 && drRule(1 - F.turn) ? 1 : 0;
+      { dm } = strikeDm(F, F.turn, x);
+    if (k === 'normal') return x.k === 'n' && dm > 0 ? 1 : 0;
+    return dm >= 3 && drRule(1 - F.turn) ? 1 : 0;
   }
   const P = defPlan(A),
     X = resolveShot(A, R.d.slice(0, P.roll), P);
   if (k === 'dn') return X.k.filter(x => x === 'n').length;
-  if (k === 'normal') return X.best.remN && X.E.nd ? 1 : 0;
+  if (k === 'normal') return X.best.remN > X.ih && X.E.nd ? 1 : 0;
   return drRule(1) && ((X.best.remN && X.E.nd >= 3) || (X.best.remC && X.E.cd >= 3)) ? 1 : 0;
 }
 /* side that suffers the damage right now: player, and 0 = attacker or 1 = defender */
@@ -17149,8 +17211,8 @@ function atkFxHtml() {
   if (f.curse) add('Curse of Rot', D().as);
   if (f.sev) add('Unbridled Aggression', D().as);
   if (f.sho) add('Shock Assault', D().as);
-  if (f.ros != null) add('Rosarius', f.ros ? D().ds : D().as);
-  if (G.act.sick) add('Sickening Resilience', G.act.sick.s);
+  (f.ros || []).forEach((x, i) => x && add('Rosarius', i ? D().ds : D().as));
+  (G.act.sick || []).forEach(k => add('Sickening Resilience', k.s));
   return L.length ? `<ul class="sm rl">${L.join('')}</ul>` : '';
 }
 /* the button to the next stage; open questions about ploys come first */
@@ -17662,7 +17724,7 @@ const K = (() => {
     dTags = [],
     mTags = [],
     dHit = [];
-  let dims = true,
+  let dims = false,
     meas = false,
     put = null /* team marker to be placed with the next tap: 'player|key' */,
     mA = null,
@@ -19621,7 +19683,9 @@ const K = (() => {
       }
     }
     if (c === 'ed-cancel' || c === 'ed-save') {
+      if (ED.busy) return; // the map is being saved
       if (c === 'ed-save') {
+        ED.busy = 1;
         const o = offLay(ED.id),
           same = o && JSON.stringify(o) === JSON.stringify(ED.lay);
         const where = same ? await dropLay(ED.id) : await saveLay(ED.id, ED.lay);
@@ -20767,12 +20831,12 @@ function ring3(x, y, r, c, w, dash, z, fill) {
   poly(P, fill || null, c, w || 1.5);
   cx.setLineDash([]);
 }
-function label(p, s, fg, bg, font) {
+function label(p, s, fg, bg, font, dy) {
   const q = proj(p);
   cx.font = font || '600 12px Barlow,sans-serif';
   cx.textAlign = 'center';
   const w = cx.measureText(s).width + 10,
-    y = labY(q[0] - w / 2, q[1] - 9, w, 18);
+    y = labY(q[0] - w / 2, q[1] - 9 + (dy || 0), w, 18);
   cx.fillStyle = bg || 'rgba(18,20,17,.82)';
   cx.fillRect(q[0] - w / 2, y, w, 18);
   cx.fillStyle = fg || '#ece6d6';
@@ -21078,6 +21142,7 @@ function draw() {
     label([m.x, m.y, 0.9], s, '#1a1c19', st.sec != null ? SIDE[st.sec].c : 'rgba(233,215,122,.95)');
   });
   /* overlays on top: moves, shots */
+  const mvL = []; /* distances of the moves: written last, beside the operative tags */
   ov.forEach(o => {
     if (o.k === 'mv') {
       const c = o.c != null ? SIDE[o.c].c : '#e9d77a',
@@ -21092,14 +21157,25 @@ function draw() {
       const a = o.p[o.p.length - 2],
         b = o.p[o.p.length - 1];
       arrowHead(a, b, c, b[2] != null ? b[2] : z);
-      const mid = o.p[Math.floor(o.p.length / 2) - (o.p.length % 2 ? 0 : 1)],
-        nx = o.p[Math.floor(o.p.length / 2) - (o.p.length % 2 ? 0 : 1) + 1] || mid;
-      label(
-        [(mid[0] + nx[0]) / 2, (mid[1] + nx[1]) / 2, 0.2],
-        o.l || fmt(o.d != null ? o.d : d),
-        '#fff',
-        o.c != null ? (o.c ? 'rgba(70,110,30,.95)' : 'rgba(30,90,160,.95)') : 'rgba(120,100,30,.95)',
-      );
+      /* a dot where the direction changes; each straight part has its own label, the last one also the total */
+      const bg = o.c != null ? (o.c ? 'rgba(70,110,30,.95)' : 'rgba(30,90,160,.95)') : 'rgba(120,100,30,.95)',
+        last = o.p.length - 2;
+      for (let i = 0; i <= last; i++) {
+        const p = o.p[i],
+          q = o.p[i + 1];
+        if (i) {
+          const u = proj([p[0], p[1], p[2] != null ? p[2] : z]);
+          cx.beginPath();
+          cx.arc(u[0], u[1], 5, 0, 7);
+          cx.fillStyle = c;
+          cx.fill();
+          cx.strokeStyle = '#fff';
+          cx.lineWidth = 1.5;
+          cx.stroke();
+        }
+        if (i < last && !o.n) continue;
+        mvL.push([[(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, Math.max(0.2, ((p[2] || 0) + (q[2] || 0)) / 2)], i < last ? o.n[i] : o.l || fmt(o.d != null ? o.d : d), bg]);
+      }
     }
     if (o.k === 'sh') {
       const A = o.a,
@@ -21166,7 +21242,15 @@ function draw() {
     cx.globalAlpha = 1;
     o._tag = [x0, y0, w, 26];
   });
-  /* hit regions for tags */
+  const used = tags.map(o => o._tag);
+  cx.font = '600 12px Barlow,sans-serif';
+  mvL.forEach(([p, s, bg]) => {
+    const [x, y] = proj(p),
+      w = cx.measureText(s).width + 10,
+      free = dy => !used.some(t => x - w / 2 < t[0] + t[2] && x + w / 2 > t[0] && y - 9 + dy < t[1] + t[3] && y + 9 + dy > t[1]),
+      dy = [0, 12, -12, 22, -22, 34, -34, 46].find(free) || 0;
+    used.push(label([p[0], p[1], p[2]], s, '#fff', bg, null, dy));
+  });
 }
 function resize() {
   if (!cv) return;
@@ -22095,41 +22179,73 @@ function seen(ax, ay, bx, by) {
   }
   return true;
 }
+function throughDoor(q, a, b) {
+  const wall = ground().filter(w => w[4] === q.p),
+    /* a door in a wall that runs along x has wall parts left and right of it */
+    alongX = wall.some(w => w[1] < q.y && w[3] > q.y && (Math.abs(w[0] - q.x - q.w / 2) < 0.2 || Math.abs(w[2] - q.x + q.w / 2) < 0.2)),
+    k = alongX ? 1 : 0,
+    c = [q.x, q.y],
+    t = (c[k] - a[k]) / (b[k] - a[k] || 1e-9);
+  return t > 0 && t < 1 && Math.abs(a[1 - k] + (b[1 - k] - a[1 - k]) * t - c[1 - k]) < q.w / 2;
+}
+/* true if the whole path could be one straight line past walls and rubble, without entering enemy control range, for no more inches */
+function straight(op, p) {
+  const a = p[0],
+    b = p[p.length - 1],
+    n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.1);
+  if (p.length < 3) return false;
+  for (let k = 0; k <= n; k++) {
+    const x = a[0] + ((b[0] - a[0]) * k) / n,
+      y = a[1] + ((b[1] - a[1]) * k) / n;
+    if (hitsWall(x, y, RR(op)) || hitsLow(x, y, RR(op))) return false;
+    if (S.ops.some(q => q.s !== op.s && !q.inc && !q.off && Math.hypot(q.x - x, q.y - y) - RR(op) - RR(q) <= 1)) return false;
+  }
+  return true;
+}
 /* move along a path. Rules: each straight increment is rounded up to the next inch; a climb counts its total vertical distance
    rounded up once, minimum 2" (o.climb = vertical inches); a ladder climb (o.ladder) counts 1" in total (Herbert's item 27);
-   o.door = doors passed (Accessible terrain: +1" each); o.drop = height dropped (2" ignored per action, the rest rounded up). Checks Move, walls, rubble, enemy control range. */
+   o.a = word before the distance on the map ("Dash"); the distance itself is always worked out here, never typed in;
+   o.fly = 1: the operative is removed and set up again within the distance; o.door = doors passed (Accessible terrain: +1" each); o.drop = height dropped (2" ignored per action, the rest rounded up). Checks Move, walls, rubble, enemy control range. */
 function mv(id, pts, o) {
   o = o || {};
   const op = O(id);
   const p = [[op.x, op.y, op.z]].concat(pts);
   let d = 0;
-  const inc = [];
+  const inc = [],
+    n = []; /* the straight parts only: one label each on the map */
   for (let i = 1; i < p.length; i++) {
     const h = Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]);
     if (h < 0.01) continue;
-    inc.push(CEIL(h));
+    inc.push(CEIL(h) + '"');
+    n.push(CEIL(h) + '"');
     d += CEIL(h);
   }
   if (o.ladder) {
-    inc.push('ladder 1');
+    inc.push('ladder 1"');
     d += 1;
   } else if (o.climb) {
     const c = Math.max(2, CEIL(o.climb));
-    inc.push('climb ' + c);
+    inc.push('climb ' + c + '"');
     d += c;
   }
   if (o.door) {
-    inc.push('door ' + o.door);
+    inc.push('door ' + o.door + '"');
     d += o.door;
   }
   if (o.drop) {
     const c = CEIL(Math.max(0, o.drop - 2));
     if (c) {
-      inc.push('drop ' + c);
+      inc.push('drop ' + c + '"');
       d += c;
     }
   }
+  if (o.fly) d = pathLen(p); /* removed and set up again: one straight measurement, no increments */
   if (o.max != null && d > o.max) WARN.push(`step ${SI} ${id}: move counts ${d}" (${inc.join('+')}) > ${o.max}`);
+  if (o.max == null) WARN.push(`step ${SI} ${id}: move without a limit`);
+  if (inc.length > 1 && !o.nochk && !o.ladder && !o.climb && !o.drop && straight(op, p)) WARN.push(`step ${SI} ${id}: bend without a reason, the straight line is free`);
+  /* doors on the way; the path leads through a door if it changes the side within its width */
+  const dr = o.fly ? [] : DOORS.filter(q => p.some((b, i) => i && (b[2] || 0) < 2 && ((p[i - 1][2] || 0) < 2) && throughDoor(q, p[i - 1], b)));
+  if (dr.length !== (o.door || 0)) WARN.push(`step ${SI} ${id}: ${dr.length} doors on the way, ${o.door || 0} counted`);
   const foes = S.ops.filter(q => q.s !== op.s && !q.inc && !q.off);
   for (let i = 1; i < p.length; i++) {
     const a = p[i - 1],
@@ -22142,19 +22258,21 @@ function mv(id, pts, o) {
       const x = a[0] + ((b[0] - a[0]) * k) / n,
         y = a[1] + ((b[1] - a[1]) * k) / n,
         z = (a[2] || 0) + (((b[2] || 0) - (a[2] || 0)) * k) / n;
-      if (!o.nochk && !wall && z < 2 && hitsWall(x, y, RR(op) * 0.8)) {
+      /* at a door only the centre of the base has to fit (Accessible terrain) */
+      const near = dr.some(q => Math.hypot(q.x - x, q.y - y) < 1.4);
+      if (!o.nochk && !o.fly && !wall && z < 2 && hitsWall(x, y, near ? 0.1 : RR(op))) {
         WARN.push(`step ${SI} ${id}: path hits wall near ${x.toFixed(1)},${y.toFixed(1)}`);
         wall = true;
       }
       if (!low && z < 0.4) {
-        const pc = o.over ? null : hitsLow(x, y, RR(op));
+        const pc = o.over || o.fly ? null : hitsLow(x, y, RR(op));
         if (pc) {
           WARN.push(`step ${SI} ${id}: base crosses terrain ${pc} near ${x.toFixed(1)},${y.toFixed(1)}`);
           low = true;
         }
       }
       const last = i === p.length - 1 && k === n;
-      if (!cr && !o.charge)
+      if (!cr && !o.charge && (!o.fly || last))
         foes.forEach(q => {
           if (!cr && Math.hypot(q.x - x, q.y - y) - RR(op) - RR(q) <= 1 && Math.abs((q.z || 0) - z) < 2 && seen(x, y, q.x, q.y)) {
             WARN.push(`step ${SI} ${id}: within control range of ${q.id} near ${x.toFixed(1)},${y.toFixed(1)}`);
@@ -22176,8 +22294,7 @@ function mv(id, pts, o) {
     if (q !== op && !q.inc && !q.off && Math.hypot(q.x - op.x, q.y - op.y) < RR(q) + RR(op) - 0.02 && Math.abs((q.z || 0) - op.z) < 1)
       WARN.push(`step ${SI} ${id} overlaps ${q.id} (${Math.hypot(q.x - op.x, q.y - op.y).toFixed(2)})`);
   });
-  if (window.KT_MVLOG) window.KT_MVLOG.push([SI, id, d, inc.join('+')]);
-  S.ov.push({ k: 'mv', p: p.map(q => [q[0], q[1], (q[2] || 0) + 0.06]), c: op.s, l: o.l || fmt(d) });
+  S.ov.push({ k: 'mv', p: p.map(q => [q[0], q[1], (q[2] || 0) + 0.06]), c: op.s, n, l: o.fly ? 'Fly ' + fmt(d) : (o.a ? o.a + ' ' : '') + (inc.length > 1 ? inc.join(' + ') + ' = ' : '') + d + '"' });
   return d;
 }
 function put(id, x, y, z) {
@@ -22350,7 +22467,7 @@ scenario('pvp', {
     ['grn', 0, 'GRN', 4.6, 20.4],
     ['hg', 1, 'HG', 26.0, 10.4],
     ['icn', 1, 'ICN', 24.9, 11.6],
-    ['mpc', 1, 'MPC', 26.8, 12.2],
+    ['mpc', 1, 'MPC', 26.8, 11.8],
     ['cha', 1, 'CHA', 26.6, 20.2],
     ['bom', 1, 'BOM', 25.4, 3.0],
     ['ftr', 1, 'FTR', 25.0, 20.0],
@@ -22564,7 +22681,7 @@ st({
   h: 'Deployment 1: Angels of Death',
   fn: () => {
     put('snp', 4.4, 4.6, 3.1);
-    put('hvy', 2.0, 11.5);
+    put('hvy', 2.0, 11.8);
   },
   b: () =>
     P(
@@ -22603,7 +22720,7 @@ st({
   who: PM,
   h: 'Deployment 4: Plague Marines',
   fn: () => {
-    put('mpc', 26.8, 12.2);
+    put('mpc', 26.8, 11.8);
     put('cha', 26.6, 20.2);
   },
   b: () =>
@@ -22858,7 +22975,7 @@ st({
   h: 'Plaguecaster to the ladder',
   fn: () => {
     act('mpc', 'E');
-    mv('mpc', [[22.9, 11.8]], { max: 5 });
+    mv('mpc', [[22.9, 11.7]], { max: 5 });
     ex('mpc');
   },
   b: () =>
@@ -22924,7 +23041,7 @@ st({
   h: 'Sergeant heads for the grey marker',
   fn: () => {
     act('sgt', 'E');
-    mv('sgt', [[9.0, 11.7]], { max: 6 });
+    mv('sgt', [[9.03, 11.77]], { max: 6 });
     ex('sgt');
   },
   b: () =>
@@ -23114,7 +23231,7 @@ st({
   },
   b: () =>
     P(
-      `The ${N('mpc')} (Malignant Plaguecaster) makes a <b>Reposition</b> to the ${LK('eq:lad2', 'ladder')} and climbs onto the upper floor of ruin C. Move used: 2.3" across, rounded up to 3", plus the climb. With the ladder the whole 3.55" climb counts as 1": 3" + 1" = 4", within his Move of 5". Without the ladder it would be 3" + 4" = 7", too far.`,
+      `The ${N('mpc')} (Malignant Plaguecaster) makes a <b>Reposition</b> to the ${LK('eq:lad2', 'ladder')} and climbs onto the upper floor of ruin C. Move used: 2.4" across, rounded up to 3", plus the climb. With the ladder the whole 3.55" climb counts as 1": 3" + 1" = 4", within his Move of 5". Without the ladder it would be 3" + 4" = 7", too far.`,
     ) +
     R(
       'Climb, drop, jump:',
@@ -23259,7 +23376,7 @@ st({
       'sgt',
       [
         [11.75, 11.8],
-        [11.7, 8.81],
+        [11.73, 8.82],
       ],
       { max: 6 },
     );
@@ -23657,11 +23774,11 @@ st({
   h: 'Bombardier leaves his marker',
   fn: () => {
     act('bom', 'E');
-    mv('bom', [[19.9, 9.4]], { max: 5 });
+    mv('bom', [[20.04, 9.42]], { max: 5 });
   },
   b: () =>
     P(
-      `The ${N('bom')} leaves the orange marker (it stays secured) and makes a <b>Reposition</b> of 4.7" (counted 5") past ruin D until he can see the Sergeant.`,
+      `The ${N('bom')} leaves the orange marker (it stays secured) and makes a <b>Reposition</b> of 4.8" (counted 5") past ruin D until he can see the Sergeant.`,
     ),
   f: () => fo('bom', 18, { yaw: 0.2, p: 0.85 }),
 });
@@ -23871,7 +23988,7 @@ st({
   fn: () => {
     act('snp', 'C');
     ex('snp');
-    S.ov.push({ k: 'sh', a: [4.4, 4.6, 4.35], b: [19.9, 9.4, 1.3], l: 'blocked by ruin D' });
+    S.ov.push({ k: 'sh', a: [4.4, 4.6, 4.35], b: [20.04, 9.42, 1.3], l: 'blocked by ruin D' });
   },
   b: () =>
     P(
@@ -23889,13 +24006,13 @@ st({
   h: 'Bombardier takes cover',
   fn: () => {
     act('bom', 'E');
-    mv('bom', [[20.7, 10.8]], { max: 5 });
+    mv('bom', [[20.41, 10.44]], { max: 5 });
     ex('bom');
     note('op:bom', 'In cover behind heavy rubble H. He keeps Engage so that he can still shoot when he counteracts.');
   },
   b: () =>
     P(
-      `The ${N('bom')} moves 1.6" (counted 2") and stands right behind the south end of the heavy rubble H. He thinks about <b>Conceal</b>: with Conceal an operative in cover is <b>not a valid target</b> at all. But then he could not shoot. He keeps <b>Engage</b> and only relies on the cover save, because he wants to throw a grenade later.`,
+      `The ${N('bom')} moves 1.1" (counted 2") and stands right behind the south end of the heavy rubble H. He thinks about <b>Conceal</b>: with Conceal an operative in cover is <b>not a valid target</b> at all. But then he could not shoot. He keeps <b>Engage</b> and only relies on the cover save, because he wants to throw a grenade later.`,
     ),
   f: () => fo('bom', 18, { yaw: -0.6, p: 0.8 }),
 });
@@ -23951,7 +24068,7 @@ st({
   },
   b: () =>
     P(
-      `All Plague Marines are expended, the Heavy Intercessor is still ready: the Plague Marines <b>counteract</b> with the ${N('bom')}. Without moving he throws a <b>blight grenade</b> (free 1AP action) at the Sergeant, 5.2" away. His Grenadier ability means it does not use up the team's two blight grenades, he hits on 3+, and it gains Toxic.`,
+      `All Plague Marines are expended, the Heavy Intercessor is still ready: the Plague Marines <b>counteract</b> with the ${N('bom')}. Without moving he throws a <b>blight grenade</b> (free 1AP action) at the Sergeant, 5.1" away. His Grenadier ability means it does not use up the team's two blight grenades, he hits on 3+, and it gains Toxic.`,
     ) +
     R('Blast 2":', 'every other operative within 2" of the target would be hit too, friend or foe. Nobody else is there.') +
     DI(
@@ -24190,7 +24307,7 @@ scenario('pve', {
     ['wm1', 1, 'WM1', 24.7, 12.6],
     ['wm2', 1, 'WM2', 24.7, 7.1],
     ['tm', 1, 'TM', 24.7, 15.4],
-    ['tb', 1, 'TB', 24.7, 17.8],
+    ['tb', 1, 'TB', 24.75, 17.77],
   ],
   mk: [],
   fac: [
@@ -24346,15 +24463,15 @@ st({
   h: 'Grenadier along the north edge',
   fn: () => {
     act('grn', 'C');
-    mv('grn', [[6.2, 21.1], [10.2, 21.1]], { max: 6 });
-    mv('grn', [[13.2, 21.1]], { max: 3, l: 'Dash 3"' });
+    mv('grn', [[10.2, 21.1]], { max: 6 });
+    mv('grn', [[13.2, 21.1]], { max: 3, a: 'Dash' });
     ex('grn');
     note('op:grn', 'Behind the north wall of stronghold A. From behind ruin C no NPO can see him.');
   },
   b: () =>
     P(
-      `The ${N('grn')} keeps his <b>Conceal</b> order. <b>Reposition</b> (1AP): 1.8" and 4" past the end of ruin ${LK('tr:F', 'F')}, counted 2" + 4" = 6". Then <b>Dash</b> (1AP): 3" further east. He stays out of sight of every NPO.`,
-    ) + R('Moving:', 'each straight increment is rounded up to the next inch. Reposition goes up to the Move stat (6"), Dash up to 3". Neither may end within control range (1") of an enemy, and Dash cannot climb.'),
+      `The ${N('grn')} keeps his <b>Conceal</b> order. <b>Reposition</b> (1AP): one straight line of 5.6" past the end of ruin ${LK('tr:F', 'F')}, counted 6". Then <b>Dash</b> (1AP): 3" further east. He stays out of sight of every NPO.`,
+    ) + R('Moving:', 'a move is made of straight lines only, never curves. Each straight increment is rounded up to the next inch. Reposition goes up to the Move stat (6"), Dash up to 3". Neither may end within control range (1") of an enemy, and Dash cannot climb.'),
   f: () => fo('grn', 20, { yaw: -0.2, p: 0.85 }),
 });
 st({
@@ -24363,14 +24480,14 @@ st({
   h: 'Which NPO activates? The Trooper Brawler',
   fn: () => {
     act('tb', 'C');
-    mv('tb', [[24.8, 20.0], [21.9, 20.5]], { max: 6 });
-    mv('tb', [[18.95, 20.75]], { max: 3, l: 'Dash 3"' });
+    mv('tb', [[24.82, 20.0], [21.9, 20.5]], { max: 6 });
+    mv('tb', [[18.95, 20.75]], { max: 3, a: 'Dash' });
     ex('tb');
     note('op:tb', 'Out in the open north of ruin C: there was no cover within reach on the way to the Grenadier.');
   },
   b: () =>
     P(
-      `The players now pick the NPO activation by the <b>activation priority</b>: no NPO can shoot or fight, none is out of cover, so the NPO <b>closest</b> to a marine activates: the ${NP('tb')}, 11.6" from the Grenadier.`,
+      `The players now pick the NPO activation by the <b>activation priority</b>: no NPO can shoot or fight, none is out of cover, so the NPO <b>closest</b> to a marine activates: the ${NP('tb')}, 12" from the Grenadier.`,
     ) +
     P(
       'Its behaviour is <b>Brawler</b>. Fight? No enemy in reach. Charge? The Grenadier is too far. So 3rd priority: <b>Reposition</b> towards the closest enemy, then <b>Dash</b>: around the north-east corner of ruin C, 6" + 3". It cannot fight or charge in this activation, so it gets a <b>Conceal</b> order.',
@@ -24385,7 +24502,7 @@ st({
   fn: () => {
     act('war', 'C');
     mv('war', [[10.7, 13.1]], { max: 6 });
-    mv('war', [[13.65, 12.9]], { max: 3, l: 'Dash 3"' });
+    mv('war', [[13.65, 12.9]], { max: 3, a: 'Dash' });
     ex('war');
   },
   b: () =>
@@ -24511,7 +24628,7 @@ st({
   fn: () => {
     act('hb', 'C');
     mv('hb', [[24.8, 11.2], [21.9, 11.3]], { max: 6 });
-    mv('hb', [[20.8, 11.4]], { max: 3, l: 'Dash 2"' });
+    mv('hb', [[20.8, 11.4]], { max: 3, a: 'Dash' });
     ex('hb');
     note('op:hb', 'Right behind the heavy rubble H: in cover against the marines in the west.');
   },
@@ -24528,7 +24645,7 @@ st({
   fn: () => {
     act('sgt2', 'C');
     mv('sgt2', [[9.7, 12.3]], { max: 6 });
-    mv('sgt2', [[12.0, 12.3]], { max: 3, l: 'Dash 3"' });
+    mv('sgt2', [[12.0, 12.3]], { max: 3, a: 'Dash' });
     ex('sgt2');
   },
   b: () =>
@@ -24617,7 +24734,7 @@ st({
   h: 'Trooper Brawler charges the Grenadier',
   fn: () => {
     act('tb', 'E');
-    mv('tb', [[15.0, 21.0]], { max: 6, charge: 1, l: 'Charge 4"' });
+    mv('tb', [[15.0, 21.0]], { max: 6, charge: 1, a: 'Charge' });
     dmg('grn', 6);
     dmg('tb', 9);
     ex('tb');
@@ -24668,7 +24785,7 @@ st({
   h: 'Heavy Brawler: Charge and two Fight actions',
   fn: () => {
     act('hb', 'E');
-    mv('hb', [[18.15, 11.2]], { max: 6, charge: 1, climb: 1.8, over: 1, l: 'Charge 5"' });
+    mv('hb', [[18.15, 11.2]], { max: 6, charge: 1, climb: 1.8, over: 1, a: 'Charge' });
     dmg('war', 9);
     dmg('hb', 4);
     dmg('war', 5);
@@ -24712,7 +24829,7 @@ st({
   h: 'Sergeant: Charge with Shock Assault',
   fn: () => {
     act('sgt2', 'E');
-    mv('sgt2', [[12.6, 12.9], [16.9, 12.9]], { max: 6, charge: 1, l: 'Charge 6"' });
+    mv('sgt2', [[12.6, 12.9], [16.9, 12.9]], { max: 6, charge: 1, a: 'Charge' });
     cp(0, -1);
     ply(0, 'F', 'Shock Assault', 'sha');
     dmg('hb', 6);
@@ -24931,8 +25048,8 @@ scenario('njo', {
   ],
   ops: [
     ['drd', 0, 'DRD', 11.75, 1.77],
-    ['sgt2', 0, 'SGT', 9.2, 2.2],
-    ['grn', 0, 'GRN', 14.3, 2.2],
+    ['sgt2', 0, 'SGT', 9.5, 2.2],
+    ['grn', 0, 'GRN', 14.2, 2.2],
     ['sk', 1, 'SK', 12.0, 20.23],
     ['t1', 1, 'T1', 24.2, 14.1],
     ['t2', 1, 'T2', 7.6, 12.4],
@@ -25100,14 +25217,14 @@ st({
   h: 'Sergeant climbs the ladder',
   fn: () => {
     act('sgt2', 'E');
-    mv('sgt2', [[9.2, 3.65], [6.5, 4.6, 3.55]], { max: 6, ladder: 1, nochk: 1, l: '6"' });
-    mv('sgt2', [[5.6, 6.6, 3.55]], { max: 3, nochk: 1, l: 'Dash 3"' });
+    mv('sgt2', [[9.55, 3.65], [6.75, 4.6, 3.55]], { max: 6, ladder: 1, nochk: 1 });
+    mv('sgt2', [[6.0, 6.7, 3.55]], { max: 3, nochk: 1, a: 'Dash' });
     ex('sgt2');
     note('op:sgt2', 'Upper floor of ruin D, 3.55" high: Vantage.');
   },
   b: () =>
     P(
-      `The ${N('sgt2')} gets an <b>Engage</b> order: up there he wants to be able to shoot. <b>Reposition</b>: 1.5" north to the ${LK('eq:lad', 'ladder')} (2"), up the ladder (counts 1"), then 2.9" in a straight line across the floor (3"): 6" of his 6". Then <b>Dash</b> 2.2" (3") across the upper floor to its north edge.`,
+      `The ${N('sgt2')} gets an <b>Engage</b> order: up there he wants to be able to shoot. <b>Reposition</b>: 1.5" north to the ${LK('eq:lad', 'ladder')} (2"), up the ladder (counts 1"), then 3" in a straight line across the floor (3"): 6" of his 6". Then <b>Dash</b> 2.2" (3") across the upper floor to its north edge.`,
     ) +
     R('Climbing:', 'an operative within 1" horizontally and 3" vertically of terrain can climb it; the height is added to the move, at least 2" per climb. With a ladder in control range during the whole climb it counts 1" here. Dash cannot climb, but it can move across the same level.'),
   f: () => fo([7, 5], 16, { yaw: -0.4, p: 0.8 }),
@@ -25119,7 +25236,7 @@ st({
   fn: () => {
     card(6, 'NPO');
     act('t2', 'E');
-    mv('t2', [[5.8, 12.3], [5.8, 10.7]], { max: 6 });
+    mv('t2', [[5.8, 12.3], [5.8, 10.7]], { max: 6, door: 1 });
     shot('t2', 'sgt2', 'Fleshborer');
     ex('t2');
     note('op:t2', 'Just outside the door of stronghold A.');
@@ -25127,7 +25244,7 @@ st({
   b: () =>
     NCARD(6, 'activate one ready NPO that is not the NEMESIS.') +
     P(
-      `Which one? No NPO can shoot or fight yet, none is out of cover, so the closest to a player operative: the ${NJ('t2')} in stronghold A, 6" from the Sergeant. Marksman: Fall Back is not needed, and it cannot Shoot through the walls of A. So <b>Reposition</b> to a spot with a valid target that is not obscured: 1.8" to the door (2") and 1.6" out through it (2"). From there it sees the Sergeant at the open north edge of ruin D, and he has an Engage order. <b>Engage</b>, <b>Shoot</b>.`,
+      `Which one? No NPO can shoot or fight yet, none is out of cover, so the closest to a player operative: the ${NJ('t2')} in stronghold A, 6" from the Sergeant. Marksman: Fall Back is not needed, and it cannot Shoot through the walls of A. So <b>Reposition</b> to a spot with a valid target that is not obscured: 1.8" to the door (2") 1.6" out through it (2") and 1" extra for the door. From there it sees the Sergeant at the open north edge of ruin D, and he has an Engage order. <b>Engage</b>, <b>Shoot</b>.`,
     ) +
     DI(
       [
@@ -25253,7 +25370,7 @@ st({
   fn: () => {
     card(4, 'NPO');
     act('h1', 'E');
-    mv('h1', [[14.7, 9.5]], { max: 6, charge: 1, l: 'Charge 5"' });
+    mv('h1', [[14.7, 9.5]], { max: 6, charge: 1, a: 'Charge' });
     dmg('grn', 3);
     dmg('h1', 9);
     ex('h1');
@@ -25311,7 +25428,7 @@ st({
   h: 'Card 11: the Screamer-Killer charges the Redemptor',
   fn: () => {
     card(11, 'NEMESIS');
-    mv('sk', [[11.5, 10.6]], { max: 6, charge: 1, l: 'Charge 4"' });
+    mv('sk', [[11.7, 10.6]], { max: 6, charge: 1, a: 'Charge' });
     dmg('drd', 20);
     dmg('sk', 20);
     note('op:sk', 'Both activations used this TP; 10" of 12" moved.');
@@ -25379,11 +25496,11 @@ st({
     put('r2', 24.0, 21.45);
     act('h2', 'C');
     mv('h2', [[17.6, 11.0]], { max: 6 });
-    mv('h2', [[16.9, 9.4]], { max: 3, l: 'Dash 2"' });
+    mv('h2', [[16.9, 9.4]], { max: 3, a: 'Dash' });
     ex('h2');
     act('r1', 'C');
     mv('r1', [[20.4, 15.45]], { max: 6 });
-    mv('r1', [[18.6, 14.0]], { max: 3, l: 'Dash 3"' });
+    mv('r1', [[18.6, 14.0]], { max: 3, a: 'Dash' });
     ex('r1');
     act('t3', 'E');
     mv('t3', [[17.6, 10.4]], { max: 6 });
@@ -25465,17 +25582,17 @@ st({
   h: 'Sergeant jumps and sabotages marker A',
   fn: () => {
     act('sgt2', 'C');
-    mv('sgt2', [[5.8, 9.6], [5.8, 10.6]], { max: 6, nochk: 1, l: 'Jump, drop: 6"' });
-    mv('sgt2', [[5.8, 12.2], [6.7, 12.6]], { max: 3, l: 'Dash 3"' });
+    mv('sgt2', [[6.0, 10.65]], { max: 6, drop: 3.55, nochk: 1, a: 'Jump' });
+    mv('sgt2', [[6.68, 12.53]], { max: 3, door: 1, a: 'Dash' });
     sab('m1');
     ex('sgt2');
     note('op:sgt2', 'In stronghold A, controlling marker A: sabotaged.');
   },
   b: () =>
     P(
-      `The ${N('sgt2')} uses his height. He has a <b>Conceal</b> order this time. <b>Reposition</b>: 1" across the upper floor of ruin D and a <b>jump</b> of 2" off its north edge, in one straight line (3"). Then he <b>drops</b> 3.55" to the killzone floor: the first 2" of dropping in an action are ignored, the other 1.55" count as 2". Then 1" on towards the door (1"): 6" in total.`,
+      `The ${N('sgt2')} uses his height. He has a <b>Conceal</b> order this time. <b>Reposition</b>: across the upper floor of ruin D and with a <b>jump</b> off its north edge, in one straight line of 4". Then he <b>drops</b> 3.55" to the killzone floor: the first 2" of dropping in an action are ignored, the other 1.55" count as 2": 6" in total.`,
     ) +
-    P(`<b>Dash</b> through the door into stronghold A (1.6" and 1", counted 2" + 1"), next to marker A. No enemy within control range, he controls the marker (APL 3 against 0): <b>Sabotage Nexus</b> (1AP). <b>1VP</b>.`) +
+    P(`<b>Dash</b> through the door into stronghold A (2" + 1" for the door = 3"), next to marker A. No enemy within control range, he controls the marker (APL 3 against 0): <b>Sabotage Nexus</b> (1AP). <b>1VP</b>.`) +
     R('Jumping:', 'only from Vantage terrain more than 2" high, up to 4" horizontally in one straight increment, then the operative must drop or climb.'),
   f: () => fo([6.5, 9], 16, { yaw: 0.2, p: 0.8 }),
 });
@@ -25486,13 +25603,13 @@ st({
   fn: () => {
     card(7, 'NPO');
     act('h2', 'E');
-    mv('h2', [[15.0, 8.9]], { max: 6, charge: 1, l: 'Charge 2"' });
+    mv('h2', [[15.0, 8.9]], { max: 6, charge: 1, a: 'Charge' });
     dmg('h2', 9);
     ex('h2');
   },
   b: () =>
     NCARD(7, 'activate one ready NPO that is not the NEMESIS.') +
-    P(`The ${NJ('h2')} can fight: <b>Charge</b> 1.4" (2") at the injured Grenadier, <b>Fight</b>. The Grenadier is injured, so he hits 1 worse.`) +
+    P(`The ${NJ('h2')} can fight: <b>Charge</b> 2" at the injured Grenadier, <b>Fight</b>. The Grenadier is injured, so he hits 1 worse.`) +
     DI(
       [
         ['Hormagaunt · scything talons: 4 dice, hits on 3+. No success at all', 'f2 f2 f1 f1'],
@@ -25613,7 +25730,7 @@ st({
   fn: () => {
     card(5, 'NPO');
     act('r1', 'E');
-    mv('r1', [[15.3, 9.25]], { max: 6, charge: 1, l: 'Charge 6"' });
+    mv('r1', [[15.39, 9.2]], { max: 6, charge: 1, a: 'Charge' });
     dmg('drd', 7);
     dmg('r1', 12);
     ex('r1');
@@ -25697,7 +25814,7 @@ st({
     dmg('drd', 4);
     shot('grn', 't3', 'Bolt pistol');
     dmg('t3', 7);
-    mv('grn', [[13.0, 7.0]], { max: 2, l: '1.2"' });
+    mv('grn', [[13.0, 7.0]], { max: 2 });
     cp(0, -1);
     ply(0, 'F', 'Wrath of Vengeance', 'wov');
     S.np.disc.push(4, 9, 12, 1);
@@ -25712,7 +25829,7 @@ st({
       'The Grenadier gets an <b>Engage</b> order and sabotages the centre marker again: <b>4VP</b>.',
       'Card 12: no Screamer-Killer any more, skipped. The Redemptor shoots Termagant R3 in the corridor next to stronghold A: incapacitated.',
       'Card 1: Termagant T1 shoots the Redemptor: 4 damage (18/75).',
-      'All player operatives are expended, the NPOs still have ready ones: the Grenadier <b>counteracts</b>. With <b>Wrath of Vengeance</b> (1CP, 4CP left) he gets a second, different action: <b>Shoot</b> Termagant T3 with his bolt pistol (incapacitated), then <b>Reposition</b> 1.2" back towards the rubble (a counteraction allows no more than 2" of movement).',
+      'All player operatives are expended, the NPOs still have ready ones: the Grenadier <b>counteracts</b>. With <b>Wrath of Vengeance</b> (1CP, 4CP left) he gets a second, different action: <b>Shoot</b> Termagant T3 with his bolt pistol (incapacitated), then <b>Reposition</b> 1.2" (2") back towards the rubble (a counteraction allows no more than 2" of movement).',
       'Marker C under ruin C stays out of reach: T1, R2 and R6 guard it. So only two sabotages this Turning Point and no Sabotage point: that would need three.',
     ]),
   f: { all: 1, d: 36 },
@@ -25951,7 +26068,7 @@ scenario('ao24', {
     ['snp', 0, 'SNP', 2.5, 10.6],
     ['hvy', 0, 'HVY', 3.6, 9.3],
     ['sgt', 0, 'SGT', 5.2, 8.5],
-    ['war', 0, 'WAR', 5.1, 10.1],
+    ['war', 0, 'WAR', 5.1, 10.0],
     ['gun', 0, 'GUN', 4.3, 4.8],
     ['grn', 0, 'GRN', 3.8, 19.6],
     ['gher', 1, 'HER', 26.0, 9.4],
@@ -26043,7 +26160,7 @@ st({
   h: 'Setting up and Scouting',
   fn: () => {
     S.ops.forEach(o => put(o.id, o.x, o.y));
-    mv('gstk', [[22.4, 8.9]], { max: 7, l: 'Scout 2.4"' });
+    mv('gstk', [[22.4, 8.9]], { max: 7, a: 'Scout' });
     note('op:gstk', 'Moved by the Scouting option Reposition: a free Reposition, ending wholly within 3" of the Goremonger drop zone.');
   },
   b: () =>
@@ -26052,7 +26169,7 @@ st({
       '<b>Equip</b>: one more equipment option. <b>Ploy</b>: one Strategy Ploy for 0CP in TP 1. <b>Reposition</b>: one operative wholly within the drop zone makes a free Reposition and ends wholly within 3" of it.',
       'Equip beats Ploy, Ploy beats Reposition, Reposition beats Equip. The winner decides who has the initiative in TP 1.',
     ]) +
-    P(`The Angels of Death pick <b>Equip</b> and add a Smoke Grenade. The Goremongers pick <b>Reposition</b>: Reposition beats Equip, so they win the Scouting. Their ${G24('gstk', 'Stalker')} moves 2.4" forward towards ruin D.`),
+    P(`The Angels of Death pick <b>Equip</b> and add a Smoke Grenade. The Goremongers pick <b>Reposition</b>: Reposition beats Equip, so they win the Scouting. Their ${G24('gstk', 'Stalker')} moves 2.4" (counted 3") forward towards ruin D.`),
   f: { all: 1, d: 38, yaw: 0, p: 1.0 },
 });
 /* ---- TP 1 ---- */
@@ -26135,7 +26252,7 @@ st({
     mv('sgt', [[11.1, 8.2]], { max: 6 });
     shot('sgt', 'gas1', 'Bolt rifle');
     dmg('gas1', 2);
-    mv('sgt', [[13.6, 7.0]], { max: 3, l: 'Dash 3"' });
+    mv('sgt', [[13.6, 7.0]], { max: 3, a: 'Dash' });
     ex('sgt');
   },
   b: () =>
@@ -26200,20 +26317,20 @@ st({
   h: 'Both teams move up',
   fn: () => {
     act('gimp', 'C');
-    mv('gimp', [[24.6, 9.9], [22.8, 10.3]], { max: 7 });
+    mv('gimp', [[24.61, 9.89], [22.85, 10.1]], { max: 7 });
     ex('gimp');
     act('war', 'C');
-    mv('war', [[9.25, 10.0]], { max: 6, l: '5"' });
-    mv('war', [[9.25, 11.9]], { max: 3, door: 1, l: 'Dash 2" + door 1"' });
+    mv('war', [[9.25, 10.0]], { max: 6 });
+    mv('war', [[9.25, 11.9]], { max: 3, door: 1, a: 'Dash' });
     ex('war');
     act('gbt', 'C');
-    mv('gbt', [[24.9, 10.0], [26.3, 9.1]], { max: 7 });
+    mv('gbt', [[26.3, 9.1]], { max: 7 });
     eqDel('cad');
     tok('gbt', 'cad');
     ex('gbt');
     act('gun', 'C');
-    mv('gun', [[5.1, 1.2], [7.1, 1.1]], { max: 6 });
-    mv('gun', [[10.1, 1.1]], { max: 3, l: 'Dash 3"' });
+    mv('gun', [[4.95, 1.1], [6.95, 1.0]], { max: 6 });
+    mv('gun', [[9.9, 0.95]], { max: 3, a: 'Dash' });
     ex('gun');
     act('gskc', 'C');
     mv('gskc', [[21.4, 21.1], [18.6, 21.1]], { max: 7 });
@@ -26240,7 +26357,7 @@ st({
   h: 'Last activation: the Stalker climbs',
   fn: () => {
     act('gstk', 'C');
-    mv('gstk', [[22.3, 7.9], [22.1, 7.0, 3.55], [20.9, 4.6, 3.55]], { max: 7, climb: 2, nochk: 1, l: '1" + 1" + climb 2" + 3"' });
+    mv('gstk', [[22.3, 7.9], [22.1, 7.0, 3.55], [20.9, 4.6, 3.55]], { max: 7, climb: 2, nochk: 1 });
     ex('gstk');
     note('op:gstk', 'On the upper floor of ruin D, 3.55" up: Vantage terrain.');
   },
@@ -26289,7 +26406,7 @@ st({
   h: 'The Stalker drops onto the Sergeant',
   fn: () => {
     act('gstk', 'E');
-    mv('gstk', [[19.4, 4.1], [15.9, 6.9]], { max: 9, charge: 1, drop: 3.55, nochk: 1, l: 'Charge 2" + drop 2" + 5"' });
+    mv('gstk', [[19.4, 4.1], [15.92, 6.94]], { max: 9, charge: 1, drop: 3.55, nochk: 1, a: 'Charge' });
     gt('gstk', 0);
     dmg('sgt', 2);
     cp(1, -1);
@@ -26333,13 +26450,13 @@ st({
   fn: () => {
     vp(1, 1);
     act('gun', 'E');
-    mv('gun', [[16.0, 1.0]], { max: 6 });
+    mv('gun', [[15.9, 0.85]], { max: 6 });
     shot('gun', 'gstk', 'Krak grenade launcher');
     dmg('gstk', 7);
     ex('gun');
   },
   b: () =>
-    P(`The ${N('gun')} makes a <b>Reposition</b> of 5.9" (6") along the south edge past ruin C and shoots the Stalker with the krak profile of his auxiliary grenade launcher: 4 dice, 3+, damage 4/5, Piercing 1.`) +
+    P(`The ${N('gun')} makes a <b>Reposition</b> of 6" along the south edge past ruin C and shoots the Stalker with the krak profile of his auxiliary grenade launcher: 4 dice, 3+, damage 4/5, Piercing 1.`) +
     UL([
       '<b>Chaos Sigil</b> (once per Turning Point, a new Turning Point): Piercing 1 is ignored, the Stalker keeps all three defence dice.',
       'The east wall of ruin C is within 1" of the Stalker (his control range) and between them: he is in cover and keeps one normal save without rolling.',
@@ -26361,14 +26478,14 @@ st({
   fn: () => {
     vp(0, 1);
     act('ginc', 'E');
-    mv('ginc', [[19.8, 3.3]], { max: 3, l: 'Dash 3"' });
+    mv('ginc', [[19.8, 3.3]], { max: 3, a: 'Dash' });
     shot('ginc', 'gun', 'Dual autopistols (focused)');
     dmg('gun', 8);
     tok('gun', 'bleed');
     ex('ginc');
   },
   b: () =>
-    P(`The ${G24('ginc')} changes to <b>Engage</b> and uses <b>Dash and Spray</b> (1AP): a free Dash of 2.8" (3") out of the open west side of ruin D, then a free Shoot with the focused dual autopistols at the Gunner, 4.4" away.`) +
+    P(`The ${G24('ginc')} changes to <b>Engage</b> and uses <b>Dash and Spray</b> (1AP): a free Dash of 2.8" (3") out of the open west side of ruin D, then a free Shoot with the focused dual autopistols at the Gunner, 4.6" away.`) +
     DI(
       [
         ['Inciter · focused autopistols: 4 dice, hits on 3+, damage 2 (critical 2), Ceaseless, Devastating 1, Rending. Ceaseless re-rolls both 2s, both hit; Rending turns one normal success into a critical', 'c6 n4 r2>n5 r2>n3'],
@@ -26448,21 +26565,21 @@ st({
   fn: () => {
     act('gimp', 'E');
     gt('gimp', 0);
-    mv('gimp', [[19.0, 8.9], [19.0, 6.0]], { max: 8, l: '5" + 3" (Surge)' });
+    mv('gimp', [[18.79, 8.94], [18.97, 6.03]], { max: 8, a: 'Surge' });
     shot('gimp', 'gun', 'Fleshskewer');
-    mv('gun', [[17.0, 2.7]], { nochk: 1, l: 'Drag 2"' });
+    mv('gun', [[17.2, 1.45]], { max: 2, nochk: 1, a: 'Drag' });
     dmg('gun', 5);
     tok('gun', 'stun');
     ex('gimp');
   },
   b: () =>
-    P(`The ${G24('gimp')} wants the wounded Gunner. <b>Surge</b> (Sanguavitae, tank half → empty): +1" for this <b>Reposition</b>, 8" around the heavy rubble G. Then <b>Shoot</b> with the fleshskewer (Range 8", Piercing Crits 1, Stun, Drag), 5.8" away.`) +
+    P(`The ${G24('gimp')} wants the wounded Gunner. <b>Surge</b> (Sanguavitae, tank half → empty): +1" for this <b>Reposition</b>, 8" around the heavy rubble G. Then <b>Shoot</b> with the fleshskewer (Range 8", Piercing Crits 1, Stun, Drag), 6" away.`) +
     DI(
       [
         ['Impaler · fleshskewer: 4 dice, hits on 3+, damage 4 (critical 5), Piercing Crits 1, Drag, Stun', 'c6 n4 f2 f1'],
         ['Gunner · saves on 3+: Piercing Crits 1 leaves him two dice', 'n3 f1', 1],
       ],
-      'One critical success gets through. <b>Drag</b>: before damage, the Gunner is pulled up to 2" per unblocked success towards the Impaler: 2". Then 5 damage: Gunner 1/14. <b>Stun</b>: a critical success was kept, so he has −1 APL until the end of his next activation (✷).',
+      'One critical success gets through. <b>Drag</b>: before damage, the Gunner is pulled up to 2" per unblocked success towards the Impaler: here 1.4" (2"), until ruin C and the rubble leave no room to go on. Then 5 damage: Gunner 1/14. <b>Stun</b>: a critical success was kept, so he has −1 APL until the end of his next activation (✷).',
     ),
   f: () => fo([18, 3.5], 16, { yaw: 0.3, p: 0.75 }),
 });
@@ -26494,7 +26611,7 @@ st({
   b: () =>
     UL([
       `The ${N('snp')} sees no good target and changes to <b>Conceal</b>.`,
-      `The ${G24('gbt', 'Bloodtaker')} carries the Cadaver 4.3" forward and uses <b>Transfusion Ritual</b> (1AP): his tank full → half, the Impaler's (4.2" away) empty → half.`,
+      `The ${G24('gbt', 'Bloodtaker')} carries the Cadaver 4.3" (5") forward and uses <b>Transfusion Ritual</b> (1AP): his tank full → half, the Impaler's (4.2" away) empty → half.`,
       `The ${N('gun')} (1 wound, stunned: APL 2) is caught in the open, too slow to escape (injured: Move 4"). He shoots back at the Impaler with his bolt rifle (injured: Hit 4+): 3 damage, Impaler 7/10. The stun ends with this activation.`,
       `The ${G24('gskc', 'Skullclaimer')} creeps along the north of the killzone to the light rubble J, 3.4" from the ${N('grn')}, who moves to the north-east corner of stronghold B. The second Aspirant stays in reserve.`,
     ]),
@@ -26531,7 +26648,7 @@ st({
     ply(1, 'S', 'Hunt for Blood', 'hfb');
     ply(1, 'S', 'Gory Tenacity', 'gten');
     act('gskc', 'E');
-    mv('gskc', [[14.2, 18.9]], { max: 3, charge: 1, l: 'Charge 2"' });
+    mv('gskc', [[14.2, 18.9]], { max: 3, charge: 1, a: 'Charge' });
     O('gskc').act = false;
     cp(0, -1);
     ply(0, 'S', 'Combat Doctrine: Tactical', 'cd');
@@ -26606,7 +26723,7 @@ st({
     loot('m1', 0);
     ex('war');
     act('gimp', 'C');
-    mv('gimp', [[16.4, 6.5]], { max: 7 });
+    mv('gimp', [[16.47, 6.71]], { max: 7 });
     loot('m2', 1);
     ex('gimp');
     act('hvy', 'C');
@@ -26621,7 +26738,7 @@ st({
   b: () =>
     UL([
       `The ${N('snp')} shoots the Herald on the centre marker (4 wounds left): the Devastating 3 of one critical success and a normal hit are enough. <b>Incapacitated</b>. 3 Goremongers down: kill grade 2, 1VP.`,
-      `The ${G24('ginc')} shoots the Gunner (1 wound), 1.4" away. His first critical success inflicts Devastating 1 at once: <b>incapacitated</b> before any defence dice. The Gunner was visible and within 2": the Inciter's tank fills up (half → full). (<b>Incite the Hunt</b> would only work from more than 2" away.) 3 kills: still kill grade 2.`,
+      `The ${G24('ginc')} shoots the Gunner (1 wound), 1.8" away. His first critical success inflicts Devastating 1 at once: <b>incapacitated</b> before any defence dice. The Gunner was visible and within 2": the Inciter's tank fills up (half → full). (<b>Incite the Hunt</b> would only work from more than 2" away.) 3 kills: still kill grade 2.`,
       `The ${N('war')} loots stronghold B again: 1VP.`,
       `The ${G24('gimp')} (7/10) takes over the centre marker (Reposition 2.6", counted 3") and loots it: 1VP.`,
       'The Heavy Intercessor changes to Conceal: the Goremongers are now hidden behind terrain. The Bloodtaker and the Aspirant close up behind the Impaler.',
@@ -26778,17 +26895,17 @@ scenario('ao26', {
     ['scfl', 0, 'CFL', 20.5, 2.0],
     ['sdca', 0, 'DCA', 22.0, 1.4],
     ['sdrill', 0, 'DRL', 10.6, 1.6],
-    ['smira', 0, 'MIR', 9.0, 1.5],
+    ['smira', 0, 'MIR', 9.36, 1.74],
     ['smiss', 0, 'MIS', 19.0, 1.5],
     ['spers', 0, 'PER', 11.6, 1.6],
     ['sprea1', 0, 'PR1', 16.0, 1.6],
     ['sprea2', 0, 'PR2', 7.4, 1.5],
     ['ssalv', 0, 'SLV', 12.6, 1.4],
     ['hg', 1, 'HG', 19.5, 20.4],
-    ['icn', 1, 'ICN', 12.0, 20.5],
+    ['icn', 1, 'ICN', 11.97, 20.45],
     ['mpc', 1, 'MPC', 10.4, 20.6],
     ['cha', 1, 'CHA', 23.5, 20.5],
-    ['bom', 1, 'BOM', 8.2, 20.6],
+    ['bom', 1, 'BOM', 8.19, 20.64],
     ['ftr', 1, 'FTR', 21.5, 20.4],
   ],
   mk: [
@@ -26901,7 +27018,7 @@ st({
   h: 'The Icon Bearer takes the North marker',
   fn: () => {
     act('icn', 'C');
-    mv('icn', [[11.8, 18.4], [12.1, 16.6]], { max: 5 });
+    mv('icn', [[11.64, 18.4], [12.09, 16.57]], { max: 5 });
     ex('icn');
   },
   b: () =>
@@ -26914,7 +27031,7 @@ st({
   h: 'The Cherub flies',
   fn: () => {
     act('scher', 'C');
-    mv('scher', [[20.0, 6.6]], { nochk: 1, l: 'Fly 5.6"' });
+    mv('scher', [[20.0, 6.6]], { max: 7, fly: 1 });
     ex('scher');
   },
   b: () =>
@@ -26951,13 +27068,13 @@ st({
     mv('scfl', [[20.3, 3.6], [18.6, 6.8]], { max: 6 });
     ex('scfl');
     act('bom', 'C');
-    mv('bom', [[8.8, 17.6]], { max: 5 });
+    mv('bom', [[9.03, 17.78]], { max: 5 });
     ex('bom');
     act('sdrill', 'C');
     mv('sdrill', [[14.0, 4.8]], { max: 6 });
     ex('sdrill');
     act('smira', 'C');
-    mv('smira', [[11.2, 4.2]], { max: 6 });
+    mv('smira', [[11.46, 4.26]], { max: 6 });
     ex('smira');
     act('ssalv', 'C');
     mv('ssalv', [[12.6, 4.6]], { max: 6 });
@@ -27015,12 +27132,12 @@ st({
   h: 'The Fighter enters stronghold B',
   fn: () => {
     act('ftr', 'E');
-    mv('ftr', [[19.3, 12.0]], { max: 5 });
-    mv('ftr', [[21.0, 12.0]], { max: 3, door: 1, l: 'Dash 2" + door 1"' });
+    mv('ftr', [[19.25, 12.0]], { max: 5 });
+    mv('ftr', [[21.0, 12.0]], { max: 3, door: 1, a: 'Dash' });
     ex('ftr');
   },
   b: () =>
-    P(`The ${G26('ftr', 'Fighter')} gets an <b>Engage</b> order: <b>Reposition</b> 4.9" (5") down the west side of stronghold B, then a <b>Dash</b> through its door: 1.7" (2") + 1" for the door = 3". The East marker is 1.6" beyond his control range: he will claim it next.`),
+    P(`The ${G26('ftr', 'Fighter')} gets an <b>Engage</b> order: <b>Reposition</b> 4.9" (5") down the west side of stronghold B, then a <b>Dash</b> through its door: 1.8" (2") + 1" for the door = 3". The East marker is 1.6" beyond his control range: he will claim it next.`),
   f: () => fo([21, 11.5], 16, { yaw: 0.6, p: 0.8 }),
 });
 st({
@@ -27094,14 +27211,14 @@ st({
   h: 'Holy light',
   fn: () => {
     act('smira', 'E');
-    mv('smira', [[11.0, 10.2]], { max: 6 });
+    mv('smira', [[10.75, 10.12]], { max: 6 });
     shot('smira', 'mpc', 'Holy light');
     dmg('mpc', 9);
     ex('smira');
     note('op:smira', 'Holy light used (Limited 1).');
   },
   b: () =>
-    P(`The ${G26('smira', 'Miraculist')} makes a <b>Reposition</b> of 6" west of ruin E and shoots <b>Holy light</b> at the Plaguecaster, 7.8" away: 4 dice, hits on 2+, damage 4 (critical 3), Devastating 3, Piercing 1, Saturate, Blaze, Limited 1 (once per battle).`) +
+    P(`The ${G26('smira', 'Miraculist')} makes a <b>Reposition</b> of 6" west of ruin E and shoots <b>Holy light</b> at the Plaguecaster, 7.9" away: 4 dice, hits on 2+, damage 4 (critical 3), Devastating 3, Piercing 1, Saturate, Blaze, Limited 1 (once per battle).`) +
     DI(
       [
         ['Miraculist · Holy light: 4 dice, hits on 2+, damage 4 (critical 3), Devastating 3, Piercing 1, Saturate', 'c6 n4 n3 f1'],
@@ -27117,22 +27234,22 @@ st({
   h: 'A miracle',
   fn: () => {
     act('bom', 'E');
-    mv('bom', [[11.85, 16.2]], { max: 5 });
+    mv('bom', [[11.83, 16.31]], { max: 5 });
     shot('bom', 'smira', 'Boltgun');
     dmg('smira', 6);
     tok('smira', 'poison');
-    mv('smira', [[11.3, 7.6]], { max: 3, l: 'Dash 3" (Miracle)' });
+    mv('smira', [[11.16, 7.35]], { max: 3, a: 'Miracle: Dash' });
     ex('bom');
     note('op:smira', '1/7 and Poison. Miracle used.');
   },
   b: () =>
-    P(`The ${G26('bom', 'Bombardier')} (a seeker) moves 3.4" (4") to the North marker, where the Icon Bearer fell, and shoots the Miraculist with his boltgun: 4 dice, hits on 3+, damage 3 (critical 4), Poison, Severe.`) +
+    P(`The ${G26('bom', 'Bombardier')} (a seeker) moves 3.2" (4") to the North marker, where the Icon Bearer fell, and shoots the Miraculist with his boltgun: 4 dice, hits on 3+, damage 3 (critical 4), Poison, Severe.`) +
     DI(
       [
         ['Bombardier · boltgun: 4 dice, hits on 3+, damage 3 (critical 4), Poison, Severe', 'c6 n5 n3 f2'],
         ['Miraculist · saves on 4+', 'f3 f2 f1', 1],
       ],
-      'Nothing blocked. She is 5.2" from the Confessor, so the SERMON makes the critical hit 3 instead of 4; with the two normal hits that is 9 damage against her 7 wounds.',
+      'Nothing blocked. She is 5.3" from the Confessor, so the SERMON makes the critical hit 3 instead of 4; with the two normal hits that is 9 damage against her 7 wounds.',
     ) +
     R('Miracle:', 'the first time she would be incapacitated, she is not: 1 wound left, all remaining attack dice are discarded, then a free <b>Dash</b>. She runs back behind ruin E. The Poison token stays: it will cost her 1 wound when she is next activated.'),
   f: () => fo([11.5, 12], 20, { yaw: 3.0, p: 0.85 }),
@@ -27143,7 +27260,7 @@ st({
   h: 'The Cherub flies into stronghold B',
   fn: () => {
     act('scher', 'C');
-    mv('scher', [[22.6, 9.9]], { nochk: 1, l: 'Fly 4.2"' });
+    mv('scher', [[22.6, 9.9]], { max: 7, fly: 1 });
     ex('scher');
   },
   b: () =>

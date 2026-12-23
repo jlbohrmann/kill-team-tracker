@@ -92,17 +92,17 @@ scenario('ao26', {
     ['scfl', 0, 'CFL', 20.5, 2.0],
     ['sdca', 0, 'DCA', 22.0, 1.4],
     ['sdrill', 0, 'DRL', 10.6, 1.6],
-    ['smira', 0, 'MIR', 9.0, 1.5],
+    ['smira', 0, 'MIR', 9.36, 1.74],
     ['smiss', 0, 'MIS', 19.0, 1.5],
     ['spers', 0, 'PER', 11.6, 1.6],
     ['sprea1', 0, 'PR1', 16.0, 1.6],
     ['sprea2', 0, 'PR2', 7.4, 1.5],
     ['ssalv', 0, 'SLV', 12.6, 1.4],
     ['hg', 1, 'HG', 19.5, 20.4],
-    ['icn', 1, 'ICN', 12.0, 20.5],
+    ['icn', 1, 'ICN', 11.97, 20.45],
     ['mpc', 1, 'MPC', 10.4, 20.6],
     ['cha', 1, 'CHA', 23.5, 20.5],
-    ['bom', 1, 'BOM', 8.2, 20.6],
+    ['bom', 1, 'BOM', 8.19, 20.64],
     ['ftr', 1, 'FTR', 21.5, 20.4],
   ],
   mk: [
@@ -215,7 +215,7 @@ st({
   h: 'The Icon Bearer takes the North marker',
   fn: () => {
     act('icn', 'C');
-    mv('icn', [[11.8, 18.4], [12.1, 16.6]], { max: 5 });
+    mv('icn', [[11.64, 18.4], [12.09, 16.57]], { max: 5 });
     ex('icn');
   },
   b: () =>
@@ -228,7 +228,7 @@ st({
   h: 'The Cherub flies',
   fn: () => {
     act('scher', 'C');
-    mv('scher', [[20.0, 6.6]], { nochk: 1, l: 'Fly 5.6"' });
+    mv('scher', [[20.0, 6.6]], { max: 7, fly: 1 });
     ex('scher');
   },
   b: () =>
@@ -265,13 +265,13 @@ st({
     mv('scfl', [[20.3, 3.6], [18.6, 6.8]], { max: 6 });
     ex('scfl');
     act('bom', 'C');
-    mv('bom', [[8.8, 17.6]], { max: 5 });
+    mv('bom', [[9.03, 17.78]], { max: 5 });
     ex('bom');
     act('sdrill', 'C');
     mv('sdrill', [[14.0, 4.8]], { max: 6 });
     ex('sdrill');
     act('smira', 'C');
-    mv('smira', [[11.2, 4.2]], { max: 6 });
+    mv('smira', [[11.46, 4.26]], { max: 6 });
     ex('smira');
     act('ssalv', 'C');
     mv('ssalv', [[12.6, 4.6]], { max: 6 });
@@ -329,12 +329,12 @@ st({
   h: 'The Fighter enters stronghold B',
   fn: () => {
     act('ftr', 'E');
-    mv('ftr', [[19.3, 12.0]], { max: 5 });
-    mv('ftr', [[21.0, 12.0]], { max: 3, door: 1, l: 'Dash 2" + door 1"' });
+    mv('ftr', [[19.25, 12.0]], { max: 5 });
+    mv('ftr', [[21.0, 12.0]], { max: 3, door: 1, a: 'Dash' });
     ex('ftr');
   },
   b: () =>
-    P(`The ${G26('ftr', 'Fighter')} gets an <b>Engage</b> order: <b>Reposition</b> 4.9" (5") down the west side of stronghold B, then a <b>Dash</b> through its door: 1.7" (2") + 1" for the door = 3". The East marker is 1.6" beyond his control range: he will claim it next.`),
+    P(`The ${G26('ftr', 'Fighter')} gets an <b>Engage</b> order: <b>Reposition</b> 4.9" (5") down the west side of stronghold B, then a <b>Dash</b> through its door: 1.8" (2") + 1" for the door = 3". The East marker is 1.6" beyond his control range: he will claim it next.`),
   f: () => fo([21, 11.5], 16, { yaw: 0.6, p: 0.8 }),
 });
 st({
@@ -408,14 +408,14 @@ st({
   h: 'Holy light',
   fn: () => {
     act('smira', 'E');
-    mv('smira', [[11.0, 10.2]], { max: 6 });
+    mv('smira', [[10.75, 10.12]], { max: 6 });
     shot('smira', 'mpc', 'Holy light');
     dmg('mpc', 9);
     ex('smira');
     note('op:smira', 'Holy light used (Limited 1).');
   },
   b: () =>
-    P(`The ${G26('smira', 'Miraculist')} makes a <b>Reposition</b> of 6" west of ruin E and shoots <b>Holy light</b> at the Plaguecaster, 7.8" away: 4 dice, hits on 2+, damage 4 (critical 3), Devastating 3, Piercing 1, Saturate, Blaze, Limited 1 (once per battle).`) +
+    P(`The ${G26('smira', 'Miraculist')} makes a <b>Reposition</b> of 6" west of ruin E and shoots <b>Holy light</b> at the Plaguecaster, 7.9" away: 4 dice, hits on 2+, damage 4 (critical 3), Devastating 3, Piercing 1, Saturate, Blaze, Limited 1 (once per battle).`) +
     DI(
       [
         ['Miraculist · Holy light: 4 dice, hits on 2+, damage 4 (critical 3), Devastating 3, Piercing 1, Saturate', 'c6 n4 n3 f1'],
@@ -431,22 +431,22 @@ st({
   h: 'A miracle',
   fn: () => {
     act('bom', 'E');
-    mv('bom', [[11.85, 16.2]], { max: 5 });
+    mv('bom', [[11.83, 16.31]], { max: 5 });
     shot('bom', 'smira', 'Boltgun');
     dmg('smira', 6);
     tok('smira', 'poison');
-    mv('smira', [[11.3, 7.6]], { max: 3, l: 'Dash 3" (Miracle)' });
+    mv('smira', [[11.16, 7.35]], { max: 3, a: 'Miracle: Dash' });
     ex('bom');
     note('op:smira', '1/7 and Poison. Miracle used.');
   },
   b: () =>
-    P(`The ${G26('bom', 'Bombardier')} (a seeker) moves 3.4" (4") to the North marker, where the Icon Bearer fell, and shoots the Miraculist with his boltgun: 4 dice, hits on 3+, damage 3 (critical 4), Poison, Severe.`) +
+    P(`The ${G26('bom', 'Bombardier')} (a seeker) moves 3.2" (4") to the North marker, where the Icon Bearer fell, and shoots the Miraculist with his boltgun: 4 dice, hits on 3+, damage 3 (critical 4), Poison, Severe.`) +
     DI(
       [
         ['Bombardier · boltgun: 4 dice, hits on 3+, damage 3 (critical 4), Poison, Severe', 'c6 n5 n3 f2'],
         ['Miraculist · saves on 4+', 'f3 f2 f1', 1],
       ],
-      'Nothing blocked. She is 5.2" from the Confessor, so the SERMON makes the critical hit 3 instead of 4; with the two normal hits that is 9 damage against her 7 wounds.',
+      'Nothing blocked. She is 5.3" from the Confessor, so the SERMON makes the critical hit 3 instead of 4; with the two normal hits that is 9 damage against her 7 wounds.',
     ) +
     R('Miracle:', 'the first time she would be incapacitated, she is not: 1 wound left, all remaining attack dice are discarded, then a free <b>Dash</b>. She runs back behind ruin E. The Poison token stays: it will cost her 1 wound when she is next activated.'),
   f: () => fo([11.5, 12], 20, { yaw: 3.0, p: 0.85 }),
@@ -457,7 +457,7 @@ st({
   h: 'The Cherub flies into stronghold B',
   fn: () => {
     act('scher', 'C');
-    mv('scher', [[22.6, 9.9]], { nochk: 1, l: 'Fly 4.2"' });
+    mv('scher', [[22.6, 9.9]], { max: 7, fly: 1 });
     ex('scher');
   },
   b: () =>

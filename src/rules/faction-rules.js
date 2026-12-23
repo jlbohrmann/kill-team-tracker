@@ -60,6 +60,7 @@ function frRl(w, k) {
   const side = w === d.aw ? 0 : 1,
     o = dOp(side);
   if (d.mode === 'fight') {
+    if (!side && (k === 'sev' || k === 'sho') && dFx(k)) return 1;
     if (k === 'ren' && ctO(s, o, 'Aggressive')) return 1;
     if (k === 'leth' && !side && zealOn()) return 5;
   } else if (!side) {

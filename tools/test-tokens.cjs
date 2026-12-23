@@ -104,10 +104,10 @@ const NEW = {
   /* carried marker: set by Pick Up Marker, gone when the action is taken back */
   let p = await open(['goremonger', 'sanctifiers']);
   const c = await p.ev(() => {
-    const o = S.g.ops[0][0]; S.g.act = { s: 0, id: o.id, acts: [], ca: false, bk: {} }; o.order = 'E'; render();
+    const o = S.g.ops[0][0]; S.g.act = { s: 0, id: o.id, acts: [], ca: false, bk: {}, ok: 1, cr: 0 }; o.order = 'E'; render();
     const v = () => tokVal(0, S.g.ops[0][0], TOKT['*'][0]), L = [];
     document.querySelector('#step [data-a=do][data-k=pick]').click(); L.push(v());
-    document.querySelector('#step [data-a=undoact][data-k=pick], #step [data-a=undoact]').click(); L.push(v());
+    document.querySelector('#step [data-a=undoact][data-act=pick]').click(); L.push(v());
     return L.join();
   });
   ok(c === '1,0', 'Pick Up Marker sets the carried marker, taking it back removes it: ' + c);

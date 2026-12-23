@@ -1,15 +1,4 @@
 {
- "status.helper.conditions": {
-  "sev": "important",
-  "area": "Dice helper",
-  "title": "A new Shoot or Fight action starts with the settings of the attack before: cover, obscured, Vantage and \"within 2 inches\" stay switched on. A new target easily counts as in cover although it is not.",
-  "fix": "Start every new action with neutral settings (no cover, no Vantage, not obscured). Keep them only for the further targets of the same attack (Blast, Torrent).",
-  "code": "src/dice/roller.js: diceFromAct",
-  "part": "status stats",
-  "on": [
-   "cover, Vantage, obscured, within 2\" at the start of the next attack: [\"heavy\",2,true,true] instead of [\"none\",0,false,false]"
-  ]
- },
  "tokens.missing": {
   "sev": "critical",
   "area": "Statuses and tokens",
@@ -33,17 +22,6 @@
    "Sanctification Orbs token"
   ]
  },
- "state.activeDead": {
-  "sev": "important",
-  "area": "Statuses and tokens",
-  "title": "An operative that is incapacitated in its own activation (in a fight or through Hot) stays active: it can still act and even regain wounds.",
-  "fix": "End the activation after \"Apply damage\", as the tracker already does when the wounds are changed by hand.",
-  "code": "src/core/rolls.js: actGone, src/dice/roller.js: d-apply, d-fapply",
-  "part": "battle 1",
-  "on": [
-   "active operative: {\"side\":0,\"id\":\"p00\",\"counter\":false,\"done\":[],\"ap\":0} instead of null"
-  ]
- },
  "status.limited": {
   "sev": "critical",
   "area": "Statuses and tokens",
@@ -55,40 +33,6 @@
    "Holy light (Miraculist, Limited 1) can be used again after 1 use",
    "Wreathe in fire (Miraculist, Limited 1) can be used again after 1 use",
    "Burning hands (Miraculist, Limited 1) can be used again after 1 use"
-  ]
- },
- "status.carry": {
-  "sev": "small",
-  "area": "Statuses and tokens",
-  "title": "An operative that carries a marker can pick up a second one.",
-  "fix": "Switch the action off with the reason \"already carries a marker\".",
-  "code": "src/rules/action-limits.js: actWhy",
-  "part": "status limits",
-  "on": [
-   "a second marker can be picked up",
-   "Place Marker is possible without a carried marker"
-  ]
- },
- "status.carry.dead": {
-  "sev": "important",
-  "area": "Statuses and tokens",
-  "title": "Nothing reminds the players to place the marker of an operative that was incapacitated.",
-  "fix": "A question with a button after the attack, as for Incite the Hunt.",
-  "code": "src/rules/operative-abilities.js: abAfter",
-  "part": "status limits",
-  "on": [
-   "nothing reminds the players to place the marker of the incapacitated operative"
-  ]
- },
- "actions.allowed.place": {
-  "sev": "small",
-  "area": "Statuses and tokens",
-  "title": "Place Marker is offered to operatives that carry no marker.",
-  "fix": "Switch the action off without the token \"carries a marker\".",
-  "code": "src/rules/action-limits.js: actWhy",
-  "part": "actions sequences",
-  "on": [
-   "carries no marker"
   ]
  },
  "status.equipment.grenade": {
@@ -195,22 +139,6 @@
   "code": "src/dice/team-helpers.js: wpPick",
   "part": "effects angel-of-death"
  },
- "effect.reminder.angel-of-death.Transhuman Physiology": {
-  "sev": "important",
-  "area": "Angels of Death",
-  "title": "Transhuman Physiology is only a text, and the text disappears from the dice helper as soon as the ploy is used.",
-  "fix": "Change one normal success of the defence into a critical one while the ploy is used.",
-  "code": "src/dice/roller.js: defPlan",
-  "part": "effects angel-of-death"
- },
- "effect.wrong.angel-of-death.Shock Assault": {
-  "sev": "important",
-  "area": "Angels of Death",
-  "title": "Shock Assault: the button for Shock disappears as soon as the ploy is used, and the 1 additional damage of the first strike is never added.",
-  "fix": "Apply both to this fight while the ploy is used.",
-  "code": "src/dice/roller.js",
-  "part": "effects angel-of-death"
- },
  "status.once.halo": {
   "sev": "important",
   "area": "Angels of Death",
@@ -230,22 +158,6 @@
   "code": "src/dice/team-helpers.js: wpPick",
   "part": "effects plague-marines"
  },
- "effect.reminder.plague-marines.Sickening Resilience": {
-  "sev": "important",
-  "area": "Plague Marines",
-  "title": "Sickening Resilience is only a text, and the text disappears as soon as the ploy is used.",
-  "fix": "Subtract 1 from every damage until the end of the activation, without a roll.",
-  "code": "src/dice/roller.js: resolveShot",
-  "part": "effects plague-marines"
- },
- "effect.reminder.plague-marines.Curse of Rot": {
-  "sev": "important",
-  "area": "Plague Marines",
-  "title": "Curse of Rot (each 3 of the enemy is lost and inflicts 1 damage) is only a text, and the text disappears as soon as the ploy is used.",
-  "fix": "Remove the dice with a 3 and take off the wounds while the ploy is used.",
-  "code": "src/dice/roller.js",
-  "part": "effects plague-marines"
- },
  "status.poison.vents": {
   "sev": "critical",
   "area": "Plague Marines",
@@ -258,17 +170,6 @@
    "neither applied nor mentioned when an operative without a token is activated"
   ]
  },
- "status.poison.virulent": {
-  "sev": "important",
-  "area": "Plague Marines",
-  "title": "Virulent Poison: the tracker does not ask which operative gets the token.",
-  "fix": "A question with the enemy operatives as buttons, as for Incite the Hunt.",
-  "code": "src/rules/faction-rules.js",
-  "part": "status tokens",
-  "on": [
-   "the ploy does not ask for the operative that gains the token; it has to be set by hand on its card"
-  ]
- },
  "status.poison.flail": {
   "sev": "important",
   "area": "Plague Marines",
@@ -278,17 +179,6 @@
   "part": "status tokens",
   "on": [
    "the damage and the Poison token are only written as a text; the players have to change the wounds and the token by hand"
-  ]
- },
- "status.poison.demise": {
-  "sev": "important",
-  "area": "Plague Marines",
-  "title": "Poisonous Demise: tokens and damage have to be set by hand.",
-  "fix": "Ask for the operatives within 3\".",
-  "code": "src/rules/faction-rules.js",
-  "part": "status tokens",
-  "on": [
-   "the ploy does not ask for the operatives within 3\"; tokens and damage have to be set by hand"
   ]
  },
  "status.nurglings": {
@@ -321,14 +211,6 @@
   "code": "src/dice/team-helpers.js: wpPick",
   "part": "effects goremonger"
  },
- "effect.tap.goremonger.Unbridled Aggression": {
-  "sev": "small",
-  "area": "Goremongers",
-  "title": "Unbridled Aggression needs one more tap (\"Set Severe\") and is only offered before the ploy is used.",
-  "fix": "Switch it on when the ploy is used.",
-  "code": "src/dice/team-helpers.js: autoOpt",
-  "part": "effects goremonger"
- },
  "status.gore.rake": {
   "sev": "important",
   "area": "Goremongers",
@@ -351,29 +233,6 @@
    "the dice helper explains the rule, but has nothing to tap for a discarded success; the full damage is applied and has to be corrected by hand"
   ]
  },
- "status.gore.demise": {
-  "sev": "important",
-  "area": "Goremongers",
-  "title": "Destructive Demise: the damage is not rolled and not applied.",
-  "fix": "Ask for the operatives within 2\" and roll D3, D3+1 or D3+2 by the level of the tank.",
-  "code": "src/rules/faction-rules.js",
-  "part": "status gore",
-  "on": [
-   "the damage is not rolled and not applied; the players have to do it by hand"
-  ]
- },
- "status.gore.lacerate": {
-  "sev": "important",
-  "area": "Goremongers",
-  "title": "Lacerate Flesh can be used although the Gore Tank is not empty, and the tank does not go up.",
-  "fix": "Switch it off with a tank that is not empty; +1 now, −1 or D3 damage at the end of the activation.",
-  "code": "src/rules/faction-rules.js",
-  "part": "status gore",
-  "on": [
-   "the ploy can be used although the Gore Tank is not empty",
-   "Gore Tank after the ploy: 0 instead of 1"
-  ]
- },
  "status.cadaver": {
   "sev": "small",
   "area": "Goremongers",
@@ -383,26 +242,6 @@
   "part": "status limits",
   "on": [
    "not mentioned in the Ready step of Turning Point 2 (only a short message when a marker was placed on the map)"
-  ]
- },
- "effect.reminder.sanctifiers.Rosarius": {
-  "sev": "important",
-  "area": "Sanctifiers",
-  "title": "Rosarius (the damage of one normal success is ignored) is only a text, and the text disappears as soon as the ploy is used.",
-  "fix": "Take one normal success out of the damage while the ploy is used.",
-  "code": "src/dice/roller.js",
-  "part": "effects sanctifiers"
- },
- "status.blaze.first": {
-  "sev": "important",
-  "area": "Sanctifiers",
-  "title": "Blaze: actions are possible although the damage of the token has not been rolled yet, so it can be forgotten.",
-  "fix": "Block the actions until the D3 is rolled.",
-  "code": "src/rules/action-limits.js: actWhy",
-  "part": "status tokens",
-  "on": [
-   "actions are possible although the D3 damage has not been rolled",
-   "the activation can be ended without rolling the D3 damage"
   ]
  },
  "status.blaze.redeemed": {
@@ -471,30 +310,6 @@
    "Wreathed"
   ]
  },
- "actions.ploy.early": {
-  "sev": "important",
-  "area": "Actions, ploys and turn order",
-  "title": "Eight firefight ploys are offered when their text does not allow them yet, for example Transhuman Physiology without a shot or Poisonous Demise while everybody lives.",
-  "fix": "Give every ploy an entry in the table of times (own activation, enemy activation, after a Charge, after an incapacitation …).",
-  "code": "src/ui/gambit.js: PLOYT",
-  "part": "actions rules",
-  "on": [
-   "Transhuman Physiology is offered too early (activation of the opponent, before the first action)",
-   "Transhuman Physiology is offered too early (Fight action of the opponent)",
-   "Shock Assault is offered too early (own activation, before the first action)",
-   "Shock Assault is offered too early (own Fight action without a Charge)",
-   "Poisonous Demise is offered too early (own activation, before the first action)",
-   "Poisonous Demise is offered too early (activation of the opponent, before the first action)",
-   "Curse of Rot is offered too early (own activation, before the first action)",
-   "Unbridled Aggression is offered too early (own activation, before the first action)",
-   "Unbridled Aggression is offered too early (own Fight action without a Charge)",
-   "Destructive Demise is offered too early (own activation, before the first action)",
-   "Destructive Demise is offered too early (activation of the opponent, before the first action)",
-   "Ardent Eradication is offered too early (own activation, before the first action)",
-   "Redeemed Through Fire is offered too early (own activation, before the first action)",
-   "Redeemed Through Fire is offered too early (activation of the opponent, before the first action)"
-  ]
- },
  "actions.astartes.bolt": {
   "sev": "important",
   "area": "Actions, ploys and turn order",
@@ -517,17 +332,6 @@
   "on": [
    "Heavy bolter (focused): the second Shoot action costs 1AP and nothing points to the additional AP",
    "Bolt sniper rifle (executioner): the second Shoot action costs 1AP and nothing points to the additional AP"
-  ]
- },
- "actions.counter.once": {
-  "sev": "small",
-  "area": "Actions, ploys and turn order",
-  "title": "Counteract: the limit of 2\" of movement is not mentioned.",
-  "fix": "One line in the box of the counteraction.",
-  "code": "src/ui/steps.js",
-  "part": "actions rules",
-  "on": [
-   "the limit of 2\" is not mentioned"
   ]
  },
  "setup.choice": {

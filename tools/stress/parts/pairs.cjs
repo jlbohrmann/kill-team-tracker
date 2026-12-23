@@ -31,6 +31,9 @@ class Pair extends Situation {
     });
     this.moved = acts.some(a => /^(chg|fb|rep)$/.test(a));
   }
+  first() {
+    return super.aim();
+  }
   async use() {
     for (const [i, l] of this.on.entries())
       for (const x of l) {
@@ -96,6 +99,7 @@ module.exports.parts = ['shoot', 'fight'].map(mode => ({
         bad = ex => t.find(`effect.pair.${name}`, `${e.note ? e.note + ', ' : ''}${mode === 'shoot' ? (e.role === 'att' ? 'shooting' : 'being shot at') : e.role === 'att' ? 'fighting' : 'retaliating'}: ${ex}`);
       try {
         await s.start();
+        await s.first(); // most Firefight Ploys can only be used in an attack
         const why = await s.use();
         if (why) {
           bad('the tracker does not allow both: ' + why);

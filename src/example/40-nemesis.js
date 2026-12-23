@@ -122,8 +122,8 @@ scenario('njo', {
   ],
   ops: [
     ['drd', 0, 'DRD', 11.75, 1.77],
-    ['sgt2', 0, 'SGT', 9.2, 2.2],
-    ['grn', 0, 'GRN', 14.3, 2.2],
+    ['sgt2', 0, 'SGT', 9.5, 2.2],
+    ['grn', 0, 'GRN', 14.2, 2.2],
     ['sk', 1, 'SK', 12.0, 20.23],
     ['t1', 1, 'T1', 24.2, 14.1],
     ['t2', 1, 'T2', 7.6, 12.4],
@@ -291,14 +291,14 @@ st({
   h: 'Sergeant climbs the ladder',
   fn: () => {
     act('sgt2', 'E');
-    mv('sgt2', [[9.2, 3.65], [6.5, 4.6, 3.55]], { max: 6, ladder: 1, nochk: 1, l: '6"' });
-    mv('sgt2', [[5.6, 6.6, 3.55]], { max: 3, nochk: 1, l: 'Dash 3"' });
+    mv('sgt2', [[9.55, 3.65], [6.75, 4.6, 3.55]], { max: 6, ladder: 1, nochk: 1 });
+    mv('sgt2', [[6.0, 6.7, 3.55]], { max: 3, nochk: 1, a: 'Dash' });
     ex('sgt2');
     note('op:sgt2', 'Upper floor of ruin D, 3.55" high: Vantage.');
   },
   b: () =>
     P(
-      `The ${N('sgt2')} gets an <b>Engage</b> order: up there he wants to be able to shoot. <b>Reposition</b>: 1.5" north to the ${LK('eq:lad', 'ladder')} (2"), up the ladder (counts 1"), then 2.9" in a straight line across the floor (3"): 6" of his 6". Then <b>Dash</b> 2.2" (3") across the upper floor to its north edge.`,
+      `The ${N('sgt2')} gets an <b>Engage</b> order: up there he wants to be able to shoot. <b>Reposition</b>: 1.5" north to the ${LK('eq:lad', 'ladder')} (2"), up the ladder (counts 1"), then 3" in a straight line across the floor (3"): 6" of his 6". Then <b>Dash</b> 2.2" (3") across the upper floor to its north edge.`,
     ) +
     R('Climbing:', 'an operative within 1" horizontally and 3" vertically of terrain can climb it; the height is added to the move, at least 2" per climb. With a ladder in control range during the whole climb it counts 1" here. Dash cannot climb, but it can move across the same level.'),
   f: () => fo([7, 5], 16, { yaw: -0.4, p: 0.8 }),
@@ -310,7 +310,7 @@ st({
   fn: () => {
     card(6, 'NPO');
     act('t2', 'E');
-    mv('t2', [[5.8, 12.3], [5.8, 10.7]], { max: 6 });
+    mv('t2', [[5.8, 12.3], [5.8, 10.7]], { max: 6, door: 1 });
     shot('t2', 'sgt2', 'Fleshborer');
     ex('t2');
     note('op:t2', 'Just outside the door of stronghold A.');
@@ -318,7 +318,7 @@ st({
   b: () =>
     NCARD(6, 'activate one ready NPO that is not the NEMESIS.') +
     P(
-      `Which one? No NPO can shoot or fight yet, none is out of cover, so the closest to a player operative: the ${NJ('t2')} in stronghold A, 6" from the Sergeant. Marksman: Fall Back is not needed, and it cannot Shoot through the walls of A. So <b>Reposition</b> to a spot with a valid target that is not obscured: 1.8" to the door (2") and 1.6" out through it (2"). From there it sees the Sergeant at the open north edge of ruin D, and he has an Engage order. <b>Engage</b>, <b>Shoot</b>.`,
+      `Which one? No NPO can shoot or fight yet, none is out of cover, so the closest to a player operative: the ${NJ('t2')} in stronghold A, 6" from the Sergeant. Marksman: Fall Back is not needed, and it cannot Shoot through the walls of A. So <b>Reposition</b> to a spot with a valid target that is not obscured: 1.8" to the door (2") 1.6" out through it (2") and 1" extra for the door. From there it sees the Sergeant at the open north edge of ruin D, and he has an Engage order. <b>Engage</b>, <b>Shoot</b>.`,
     ) +
     DI(
       [
@@ -444,7 +444,7 @@ st({
   fn: () => {
     card(4, 'NPO');
     act('h1', 'E');
-    mv('h1', [[14.7, 9.5]], { max: 6, charge: 1, l: 'Charge 5"' });
+    mv('h1', [[14.7, 9.5]], { max: 6, charge: 1, a: 'Charge' });
     dmg('grn', 3);
     dmg('h1', 9);
     ex('h1');
@@ -502,7 +502,7 @@ st({
   h: 'Card 11: the Screamer-Killer charges the Redemptor',
   fn: () => {
     card(11, 'NEMESIS');
-    mv('sk', [[11.5, 10.6]], { max: 6, charge: 1, l: 'Charge 4"' });
+    mv('sk', [[11.7, 10.6]], { max: 6, charge: 1, a: 'Charge' });
     dmg('drd', 20);
     dmg('sk', 20);
     note('op:sk', 'Both activations used this TP; 10" of 12" moved.');
@@ -570,11 +570,11 @@ st({
     put('r2', 24.0, 21.45);
     act('h2', 'C');
     mv('h2', [[17.6, 11.0]], { max: 6 });
-    mv('h2', [[16.9, 9.4]], { max: 3, l: 'Dash 2"' });
+    mv('h2', [[16.9, 9.4]], { max: 3, a: 'Dash' });
     ex('h2');
     act('r1', 'C');
     mv('r1', [[20.4, 15.45]], { max: 6 });
-    mv('r1', [[18.6, 14.0]], { max: 3, l: 'Dash 3"' });
+    mv('r1', [[18.6, 14.0]], { max: 3, a: 'Dash' });
     ex('r1');
     act('t3', 'E');
     mv('t3', [[17.6, 10.4]], { max: 6 });
@@ -656,17 +656,17 @@ st({
   h: 'Sergeant jumps and sabotages marker A',
   fn: () => {
     act('sgt2', 'C');
-    mv('sgt2', [[5.8, 9.6], [5.8, 10.6]], { max: 6, nochk: 1, l: 'Jump, drop: 6"' });
-    mv('sgt2', [[5.8, 12.2], [6.7, 12.6]], { max: 3, l: 'Dash 3"' });
+    mv('sgt2', [[6.0, 10.65]], { max: 6, drop: 3.55, nochk: 1, a: 'Jump' });
+    mv('sgt2', [[6.68, 12.53]], { max: 3, door: 1, a: 'Dash' });
     sab('m1');
     ex('sgt2');
     note('op:sgt2', 'In stronghold A, controlling marker A: sabotaged.');
   },
   b: () =>
     P(
-      `The ${N('sgt2')} uses his height. He has a <b>Conceal</b> order this time. <b>Reposition</b>: 1" across the upper floor of ruin D and a <b>jump</b> of 2" off its north edge, in one straight line (3"). Then he <b>drops</b> 3.55" to the killzone floor: the first 2" of dropping in an action are ignored, the other 1.55" count as 2". Then 1" on towards the door (1"): 6" in total.`,
+      `The ${N('sgt2')} uses his height. He has a <b>Conceal</b> order this time. <b>Reposition</b>: across the upper floor of ruin D and with a <b>jump</b> off its north edge, in one straight line of 4". Then he <b>drops</b> 3.55" to the killzone floor: the first 2" of dropping in an action are ignored, the other 1.55" count as 2": 6" in total.`,
     ) +
-    P(`<b>Dash</b> through the door into stronghold A (1.6" and 1", counted 2" + 1"), next to marker A. No enemy within control range, he controls the marker (APL 3 against 0): <b>Sabotage Nexus</b> (1AP). <b>1VP</b>.`) +
+    P(`<b>Dash</b> through the door into stronghold A (2" + 1" for the door = 3"), next to marker A. No enemy within control range, he controls the marker (APL 3 against 0): <b>Sabotage Nexus</b> (1AP). <b>1VP</b>.`) +
     R('Jumping:', 'only from Vantage terrain more than 2" high, up to 4" horizontally in one straight increment, then the operative must drop or climb.'),
   f: () => fo([6.5, 9], 16, { yaw: 0.2, p: 0.8 }),
 });
@@ -677,13 +677,13 @@ st({
   fn: () => {
     card(7, 'NPO');
     act('h2', 'E');
-    mv('h2', [[15.0, 8.9]], { max: 6, charge: 1, l: 'Charge 2"' });
+    mv('h2', [[15.0, 8.9]], { max: 6, charge: 1, a: 'Charge' });
     dmg('h2', 9);
     ex('h2');
   },
   b: () =>
     NCARD(7, 'activate one ready NPO that is not the NEMESIS.') +
-    P(`The ${NJ('h2')} can fight: <b>Charge</b> 1.4" (2") at the injured Grenadier, <b>Fight</b>. The Grenadier is injured, so he hits 1 worse.`) +
+    P(`The ${NJ('h2')} can fight: <b>Charge</b> 2" at the injured Grenadier, <b>Fight</b>. The Grenadier is injured, so he hits 1 worse.`) +
     DI(
       [
         ['Hormagaunt · scything talons: 4 dice, hits on 3+. No success at all', 'f2 f2 f1 f1'],
@@ -804,7 +804,7 @@ st({
   fn: () => {
     card(5, 'NPO');
     act('r1', 'E');
-    mv('r1', [[15.3, 9.25]], { max: 6, charge: 1, l: 'Charge 6"' });
+    mv('r1', [[15.39, 9.2]], { max: 6, charge: 1, a: 'Charge' });
     dmg('drd', 7);
     dmg('r1', 12);
     ex('r1');
@@ -888,7 +888,7 @@ st({
     dmg('drd', 4);
     shot('grn', 't3', 'Bolt pistol');
     dmg('t3', 7);
-    mv('grn', [[13.0, 7.0]], { max: 2, l: '1.2"' });
+    mv('grn', [[13.0, 7.0]], { max: 2 });
     cp(0, -1);
     ply(0, 'F', 'Wrath of Vengeance', 'wov');
     S.np.disc.push(4, 9, 12, 1);
@@ -903,7 +903,7 @@ st({
       'The Grenadier gets an <b>Engage</b> order and sabotages the centre marker again: <b>4VP</b>.',
       'Card 12: no Screamer-Killer any more, skipped. The Redemptor shoots Termagant R3 in the corridor next to stronghold A: incapacitated.',
       'Card 1: Termagant T1 shoots the Redemptor: 4 damage (18/75).',
-      'All player operatives are expended, the NPOs still have ready ones: the Grenadier <b>counteracts</b>. With <b>Wrath of Vengeance</b> (1CP, 4CP left) he gets a second, different action: <b>Shoot</b> Termagant T3 with his bolt pistol (incapacitated), then <b>Reposition</b> 1.2" back towards the rubble (a counteraction allows no more than 2" of movement).',
+      'All player operatives are expended, the NPOs still have ready ones: the Grenadier <b>counteracts</b>. With <b>Wrath of Vengeance</b> (1CP, 4CP left) he gets a second, different action: <b>Shoot</b> Termagant T3 with his bolt pistol (incapacitated), then <b>Reposition</b> 1.2" (2") back towards the rubble (a counteraction allows no more than 2" of movement).',
       'Marker C under ruin C stays out of reach: T1, R2 and R6 guard it. So only two sabotages this Turning Point and no Sabotage point: that would need three.',
     ]),
   f: { all: 1, d: 36 },

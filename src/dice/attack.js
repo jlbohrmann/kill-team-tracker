@@ -54,20 +54,20 @@ function atkNum(k) {
     R = d.res,
     t = g().act.atk;
   if (!R) return 0;
-  if (k === 'threes') return (d.mode === 'fight' ? R.b : R.d).filter(x => !x.auto && !x.rr && x.v === 3).length;
+  if (k === 'threes') return (d.mode === 'fight' ? R.b : R.d).filter(x => !x.auto && x.v === 3).length;
   const A = evalAtk(0, R.a);
   if (d.mode === 'fight') {
     if (t.st !== 'strike') return 0;
     const F = R.f,
       x = F.tok[F.turn][F.pick],
-      E = effDmg(F.turn ? 'dw' : 'aw', 1 - F.turn);
-    if (k === 'normal') return x.k === 'n' && E.nd > 0 ? 1 : 0;
-    return (x.k === 'c' ? E.cd : E.nd) >= 3 && drRule(1 - F.turn) ? 1 : 0;
+      { dm } = strikeDm(F, F.turn, x);
+    if (k === 'normal') return x.k === 'n' && dm > 0 ? 1 : 0;
+    return dm >= 3 && drRule(1 - F.turn) ? 1 : 0;
   }
   const P = defPlan(A),
     X = resolveShot(A, R.d.slice(0, P.roll), P);
   if (k === 'dn') return X.k.filter(x => x === 'n').length;
-  if (k === 'normal') return X.best.remN && X.E.nd ? 1 : 0;
+  if (k === 'normal') return X.best.remN > X.ih && X.E.nd ? 1 : 0;
   return drRule(1) && ((X.best.remN && X.E.nd >= 3) || (X.best.remC && X.E.cd >= 3)) ? 1 : 0;
 }
 /* side that suffers the damage right now: player, and 0 = attacker or 1 = defender */
@@ -292,8 +292,8 @@ function atkFxHtml() {
   if (f.curse) add('Curse of Rot', D().as);
   if (f.sev) add('Unbridled Aggression', D().as);
   if (f.sho) add('Shock Assault', D().as);
-  if (f.ros != null) add('Rosarius', f.ros ? D().ds : D().as);
-  if (G.act.sick) add('Sickening Resilience', G.act.sick.s);
+  (f.ros || []).forEach((x, i) => x && add('Rosarius', i ? D().ds : D().as));
+  (G.act.sick || []).forEach(k => add('Sickening Resilience', k.s));
   return L.length ? `<ul class="sm rl">${L.join('')}</ul>` : '';
 }
 /* the button to the next stage; open questions about ploys come first */

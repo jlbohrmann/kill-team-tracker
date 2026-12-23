@@ -36,9 +36,10 @@ function eqOffers(grp) {
     add('sym', 1, shoot && A.C > 0 && dOptE(1).red4, 'one critical success becomes normal');
   } else {
     const me = grp === 'b' ? 1 : 0,
-      w = me ? d.dw : d.aw;
+      w = me ? d.dw : d.aw,
+      A = evalAtk(me, R[grp]);
     /* Sanctifiers: not when retaliating */
-    add('seal', me, evalAtk(me, R[grp]).F > 1 && !(me && isT(d.ds, 'sanctifiers')), 'discard one fail, another becomes a normal success');
+    add('seal', me, sealFits(A.F, A.rot) && !(me && isT(d.ds, 'sanctifiers')), 'discard one fail, another becomes a normal success');
     /* after the opponent has rolled, before any re-roll */
     add('tilt', 1 - me, !shoot && ['leth', 'ren', 'sev'].some(k => rl(w, k)) && !R[grp].some(x => x.rr), 'only results of 6 are critical');
   }
