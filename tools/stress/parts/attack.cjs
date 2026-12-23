@@ -59,7 +59,7 @@ function conditions(t, x) {
     c = x.w[1] === 'R'
       ? { cover: t.pick(['none', 'light', 'heavy']), near: odd(0.15), obscured: odd(0.3), conceal: odd(0.3), vantage: t.pick([0, 0, 0, 1, 2]), improved: t.pick(['extra', 'crit']), stealthy: t.pick(['extra', 'crit']) }
       : { assist: [t.int(0, 2), t.int(0, 2)] };
-  if (/Wreathed/.test(x.w[6])) Object.assign(c, { cover: 'none', obscured: 0, conceal: 0 }); // hits the operatives around it, never in cover or obscured
+  if (/Wreathed/.test(x.w[6])) Object.assign(c, { cover: 'none', obscured: 0, conceal: 0, vantage: 0 }); // hits the operatives around it, never in cover or obscured; nobody within 1" stands 2" lower
   return c;
 }
 function situation(t, x) {

@@ -109,19 +109,35 @@ function ployBtns(s, type, only, head) {
     })
     .join('')}</div></div>`;
 }
-/* what was selected with a ploy, as text: a doctrine, or the name of an enemy operative (pick in PLOYX) */
+/* what was selected with a ploy, as text: a doctrine, or the name of an operative (pick in PLOYX) */
 const pchTx = (s, n) => {
   const v = pch(s, n);
   return v && (plx(s, n) || {}).pick ? (g().ops.flat().find(o => o.id == v) || {}).name || '' : v || '';
 };
-/* ploys such as Nurglings: the selected enemy operative v has APL −1, or no longer (off) */
+/* Strategy Ploys with a selected operative (pick in PLOYX: its key here): foe = an enemy operative, otherwise an own one;
+   fx = what happens to it, or no longer when another one is selected or the ploy is taken back (off) */
+const PICK = {
+  nurg: {
+    foe: 1,
+    fx: (o, off) => {
+      if (!off) return apeAdd(o, 'nurg');
+      if (o.ape) delete o.ape.nurg;
+      if (o.ape && !Object.keys(o.ape).length) delete o.ape;
+    },
+  },
+  /* o.hfb = the Turning Point in which Hunt for Blood changed the order */
+  hunt: {
+    fx: (o, off) => {
+      if (off && o.hfb === g().tp) o.order = 'C';
+      delete o.hfb;
+      if (!off && o.order === 'C') Object.assign(o, { order: 'E', hfb: g().tp });
+    },
+  },
+};
 function pickFx(s, n, v, off) {
   const k = (plx(s, n) || {}).pick,
     o = k && v && g().ops.flat().find(x => x.id == v);
-  if (!o) return;
-  if (!off) return apeAdd(o, k);
-  if (o.ape) delete o.ape[k];
-  if (o.ape && !Object.keys(o.ape).length) delete o.ape;
+  if (o) PICK[k].fx(o, off);
 }
 /* used ploys that still need or allow a selection, such as the doctrine of Combat Doctrine */
 function ployChoices(s, type, name) {
@@ -141,7 +157,7 @@ function ployChoices(s, type, name) {
           )
           .join('')}</div>`;
       if (X.pick && G.step === 'gambit')
-        h += `<p class="sm">${esc(X.e[0])}</p><div class="acts">${foeSides(s)
+        h += `<p class="sm">${esc(X.e[0])}</p><div class="acts">${(PICK[X.pick].foe ? foeSides(s) : [s])
           .flatMap(f => G.ops[f].filter(o => inKz(o) && !o.nem))
           .map(o => `<button data-a="pch" data-s="${s}" data-n="${esc(x.n)}" data-v="${esc(o.id)}" class="${pch(s, x.n) == o.id ? 'on' : ''}">${esc(o.name)}<i>${o.w}/${o.mw} W</i></button>`)
           .join('')}</div>`;

@@ -49,7 +49,7 @@
   ["Unwavering Devotion", "F", ["dice", "weaponrule"]]
  ],
  "eq": [
-  ["Sanctification Orbs", ["action", "limit", "once_tp", "token", "weaponrule"]],
+  ["Sanctification Orbs", ["action", "limit", "near", "once_tp", "token", "weaponrule"]],
   ["Purity Seals", ["dice", "once_tp"]],
   ["Ecclesiarchy Texts", ["cp", "limit"]],
   ["Imperial Cult Symbols", ["dice", "once_tp"]]
@@ -74,7 +74,7 @@
    "w": 5,
    "wp": [["Incentiviser", "M", 3, 5, 1, 3, "Shock"]],
    "ab": [["Cherub", ["apl", "limit", "marker", "order"]], ["Fly", ["limit"]]],
-   "act": [["Incentivise", "1AP", ["action", "apl", "limit", "until"]]]
+   "act": [["Incentivise", "1AP", ["action", "apl", "limit", "near", "until"]]]
   },
   {
    "n": "Sanctifier Conflagrator",
@@ -98,7 +98,7 @@
    "w": 8,
    "wp": [["Throwing knives", "R", 4, 3, 2, 5, "Range 6\", Silent"], ["Ritual blades", "M", 4, 2, 4, 6, ""]],
    "ab": [["Bladed Stance", ["dice", "limit"]]],
-   "act": [["Trained Assassin", "1AP", ["action", "limit", "order"]]]
+   "act": [["Trained Assassin", "1AP", ["action", "limit", "near", "order"]]]
   },
   {
    "n": "Sanctifier Drill Abbot",
@@ -182,7 +182,7 @@
    "w": 7,
    "wp": [["Soulstave", "M", 3, 5, 2, 3, ""]],
    "ab": [["Conversion Field", ["stat"]]],
-   "act": [["Medikit", "1AP", ["action", "heal", "limit"]]]
+   "act": [["Medikit", "1AP", ["action", "heal", "limit", "near"]]]
   }
  ]
 }

@@ -393,6 +393,43 @@ const RULES = [
     await s.nextTP();
     s.ok(await s.run('counter', s.a), 'not possible in the next Turning Point');
   }],
+  ['counter.activation', 'Counteracting is no activation: Sharpshooter, Lumbering Death, Shock Assault and Khorne’s Favour do not help there', async s => {
+    for (const on of [true, false]) {
+      const what = on ? 'in its activation' : 'counteracting',
+        go = async () => (await s.run('put', s.a, { order: 'Engage' }), s.run(on ? 'activate' : 'counter', s.a, 'Engage')),
+        roll = async (mode, weapon) => {
+          await s.run('act', mode === 'shoot' ? 'sht' : 'fgt');
+          await s.run('aim', { mode, att: s.a, def: s.b, weapon, c: mode === 'shoot' ? { cover: 'none' } : {} });
+        },
+        ceaseless = async grp => (await s.run('rerolls', grp, 2)).some(x => /Lumbering/.test(x[0]));
+      await s.meet([AoD, 'iw'], [PM, 'icon'], { tactics: [['Sharpshooter', 'Hardy']] });
+      await go();
+      await roll('shoot', 'Bolt rifle');
+      const x = await s.run('shotNow', { a: [5, 4, 2, 2], d: [1, 1, 1] });
+      s.is([x.auto, x.C, x.N], on ? [1, 1, 2] : [0, 0, 2], `Sharpshooter ${what}: automatic, critical and normal successes`);
+      await s.meet([PM, 'war'], [AoD, 'iw'], { ploys: [['Lumbering Death'], []] });
+      await go();
+      await roll('shoot', 'Boltgun');
+      await s.run('shotNow', { a: [5, 4, 2, 2], d: [1, 1, 1] });
+      s.is([await ceaseless('a'), (await s.run('controls', 'Set Ceaseless')).length > 0], [on, on], `Lumbering Death ${what}: re-roll and "Set Ceaseless" offered`);
+      /* the operative that retaliates against it still has the weapon rule */
+      await s.meet([AoD, 'aiw'], [PM, 'war'], { ploys: [[], ['Lumbering Death']] });
+      await go();
+      await roll('fight', 'Chainsword');
+      await s.run('shotNow', { a: [1, 1, 1, 1, 1], b: [5, 4, 2] });
+      s.ok(await ceaseless('b'), `Lumbering Death does not help a Plague Marine that retaliates against an operative ${what}`);
+      /* Wrath of Vengeance allows a Charge and a Fight in one counteraction */
+      await s.meet([AoD, 'aiw'], [PM, 'icon']);
+      await go();
+      if (!on) s.is(await s.run('ploy', 0, 'Wrath of Vengeance'), '', 'Wrath of Vengeance');
+      await s.run('act', 'chg');
+      await roll('fight', 'Chainsword');
+      s.is(!(await s.run('ploy', 0, 'Shock Assault')), on, `Shock Assault ${what}, after a Charge`);
+      await s.meet([GM, 'her'], [AoD, 'iw'], { put: [{ gore: 0 }] });
+      await go();
+      s.is((await s.run('can', 'Khorne’s Favour')) === '', on, `Khorne’s Favour ${what}`);
+    }
+  }],
   ['turn.order', 'Activations alternate; the side without ready operatives counteracts or passes; the phase ends when all are expended', async s => {
     await s.meet([AoD, 'iw'], [SA, 'prea']);
     let n = 0,
@@ -481,6 +518,7 @@ const RULES = [
     for (const i of [1, 2]) {
       await s.run('activate', 'p0' + i, 'Engage');
       await s.run('act', 'fgt');
+      await s.run('near', 0);
       const c = await s.run('can', 'Obsessive Bloodlust');
       if (i === 1) await s.run('tap', 'Obsessive Bloodlust');
       else s.ok(c !== '', 'a second Aspirant can use it in the same Turning Point');
@@ -617,18 +655,33 @@ const RULES = [
       s.is(asks(await s.run('why')), !!want, 'player against player, asked with the operatives: ' + what);
     }
   }],
-  ['range', 'Control range: an operative with an enemy within 1" can only fight, fall back and place a marker; Mobile allows a Charge, Wreathed a shot', async s => {
+  ['range', 'Control range: an operative with an enemy within 1" can only fight, fall back and place a marker; Mobile allows a Charge, Wreathed a shot; Door Fight, unique actions and equipment as printed', async s => {
     const cost = Object.keys(NAME);
-    for (const x of s.t.data.teams)
+    for (const x of s.t.data.teams) {
+      const cards = (s.t.official.teams[x.key] || {}).ops || [],
+        gear = GEAR.filter(g => !g[4] || g[4] === x.key);
       for (const o of x.ops) {
         const mobile = x.key === AoD;
-        await s.meet([x.key, o.k], [x.key === PM ? AoD : PM, x.key === PM ? 'iw' : 'war'], { active: 0, tactics: [[mobile ? 'Mobile' : 'Hardy', 'Dueller']] });
+        await s.meet([x.key, o.k], [x.key === PM ? AoD : PM, x.key === PM ? 'iw' : 'war'], { active: 0, tactics: [[mobile ? 'Mobile' : 'Hardy', 'Dueller']], equip: [gear.map(g => g[2].replace('f:', ''))] });
         const r = await s.run('range'),
           free = l => cost.filter(k => l[k] === ''),
           shoots = o.wp.some(w => w[1] === 'R');
         s.is(free(r.near), cost.filter(k => /^(fb|fgt)$/.test(k) || (k === 'chg' && mobile) || (k === 'sht' && o.wp.some(w => /Wreathed/.test(w[6])))), `${o.n}: possible with an enemy within control range`);
         s.is(free(r.far), cost.filter(k => /^(rep|dash|chg|pick)$/.test(k) || (k === 'sht' && shoots)), `${o.n}: possible without one`);
+        /* actions of the killzone, the datacard and the equipment: the conditions "not within control range" and "not with a Conceal order" */
+        s.is([r.near.door === '', r.far.door], [false, ''], `${o.n}: Door Fight, possible with an enemy within control range and without one`);
+        const card = cards.find(c => (D.card(x, c.n) || {}).k === o.k),
+          own = (card ? card.act : []).concat(gear.filter(g => !g[3].includes(o.k)).map(g => [g[0], g[1], ['near']])),
+          say = (l, n) => l[Object.keys(l).find(k => /^unique:/.test(k) && D.norm(k.slice(7)) === D.norm(n))];
+        await s.run('put', s.a, { order: 'Conceal' });
+        const hid = (await s.run('range')).far;
+        for (const [n, , f] of own) {
+          s.is(say(r.near, n) === '', !f.includes('near'), `${o.n}: ${n}, possible with an enemy within control range`);
+          s.is(say(r.far, n), '', `${o.n}: ${n} without one`);
+          s.is(say(hid, n) === '', !f.includes('hidden'), `${o.n}: ${n}, possible with a Conceal order`);
+        }
       }
+    }
   }],
   ['wreathed', 'Wreathe in fire: also within control range, no target is selected, it hits friend and foe within 1", nobody is in cover or obscured', async s => {
     const list = async () => (await s.run('weapons', 0)).filter(w => !w[1]).map(w => w[0]);

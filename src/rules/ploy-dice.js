@@ -17,7 +17,7 @@ const goryOn = side => ployDice(side, 'goremonger', 'Gory Tenacity');
 /* fighting after a Charge in this activation */
 const zealOn = () => {
   const a = frActOf();
-  return !!a && D().mode === 'fight' && didAct(a, 'chg') && ployDice(0, 'sanctifiers', 'Zealous Persecution');
+  return !!a && !a.ca && D().mode === 'fight' && didAct(a, 'chg') && ployDice(0, 'sanctifiers', 'Zealous Persecution');
 };
 /* Contagion against the operative that rolls: '' = no, 'fight' = certainly, because it is within control range, otherwise the condition */
 function contAsk(side) {
@@ -36,10 +36,13 @@ const contOn = side => {
   const q = contAsk(side);
   return q === 'fight' || !!(q && dOpt(side).cont);
 };
+/* a ploy that only helps the attacker during an activation (act in PLOYX), and the operative counteracts */
+const ployNoCa = (side, n) => !side && caNow() && !!(plx(D().as, n) || {}).act;
 /* What the list of active Strategy Ploys says about a ploy that needs no "Set" button, '' = the players apply it themselves.
    side = the one that has the ploy */
 function ployAuto(n, side) {
   const q = n === 'Contagion' ? contAsk(1 - side) : '';
+  if (ployNoCa(side, n)) return 'It does not apply now: counteracting is no activation.';
   return (
     {
       Indomitus: 'With two or more fails one is discarded and another becomes a normal success. The tracker does this.',

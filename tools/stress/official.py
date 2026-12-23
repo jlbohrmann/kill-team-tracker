@@ -43,6 +43,9 @@ FLAGS = {
     'gambit': r'STRATEGIC GAMBIT',
     'action': r'^\s*$a',  # set for unique actions
     'limit': r'cannot|must be|once during',
+    # conditions of an action: not within control range of an enemy operative, not with a Conceal order
+    'near': r'cannot perform this action[^.]*within control range of an enemy operative',
+    'hidden': r'cannot perform this action[^.]*has a Conceal order',
 }
 
 

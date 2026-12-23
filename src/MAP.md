@@ -20,25 +20,25 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | core/engine.js | 322 | Game sequence: steps, activations, scoring helpers |
 | core/rolls.js | 230 | Roll-offs (roll in the app or tap the winner), D3 rolls and quick rolls |
 | ui/score.js | 66 | Header and score cards |
-| ui/steps.js | 611 | What each step of the game shows (strategy, firefight, scoring steps) |
-| ui/gambit.js | 198 | Gambit step: whose turn it is, use a gambit or pass, until both pass in succession |
+| ui/steps.js | 613 | What each step of the game shows (strategy, firefight, scoring steps) |
+| ui/gambit.js | 214 | Gambit step: whose turn it is, use a gambit or pass, until both pass in succession |
 | ui/scouting.js | 89 | Scouting step of Approved Ops 2024: secret choice of each player, joint reveal, then each effect is resolved |
 | ui/datacards.js | 75 | Order symbols, operative cards (Activate, active operative) and one-line operatives that open when tapped |
-| ui/activation.js | 435 | The fixed steps of an activation (start effects, order, control range, action, end), the moment of each Firefight Ploy, and what happens after every tap |
+| ui/activation.js | 437 | The fixed steps of an activation (start effects, order, control range, action, end), the moment of each Firefight Ploy, and what happens after every tap |
 | ui/ops.js | 604 | The screens of the Crit Ops and Tac Ops (rules/ops): mission action, gambit, Ready step, scoring by question; confirmation of the setup |
-| rules/action-limits.js | 154 | Which actions, orders and weapons are possible right now, with the reason if not |
+| rules/action-limits.js | 169 | Which actions, orders and weapons are possible right now, with the reason if not |
 | rules/joint.js | 149 | Games against NPOs: guided turn of an NPO, end of the battle, mission actions and escape of the Joint Ops |
 | rules/rule-info.js | 501 | Texts of the info pop-ups (own summaries) |
-| rules/faction-rules.js | 387 | Chapter Tactics and other faction rules that change the game |
-| rules/operative-abilities.js | 666 | Abilities of single operatives |
+| rules/faction-rules.js | 396 | Chapter Tactics and other faction rules that change the game |
+| rules/operative-abilities.js | 677 | Abilities of single operatives |
 | rules/ops.js | 888 | Crit Ops and Tac Ops as data: mission actions, gambits, required choices, questions at the end of the Turning Point, VP |
 | rules/harm.js | 175 | What a rule does to operatives outside of an attack (Crushing Impact, Violent Demise, Flail, Poison Vents, Mines, the "Demise" ploys ...): one question for all of them |
 | rules/ploy-price.js | 78 | What a ploy costs, and the abilities that make it free or allow it at another moment |
 | rules/stronghold.js | 29 | Condensed and Garrisoned Stronghold (Volkus) in the dice helper: the players tick who stands in a stronghold |
-| rules/ploy-dice.js | 61 | Strategy Ploys that the dice helper applies by itself, and boxes for what depends on distances |
+| rules/ploy-dice.js | 64 | Strategy Ploys that the dice helper applies by itself, and boxes for what depends on distances |
 | rules/equipment-dice.js | 120 | Faction equipment in the dice helper: what can be used once per Turning Point and is used up, buttons below the dice, boxes |
 | rules/used-up.js | 75 | What is used up: weapons with Limited x, grenades, equipment once per Turning Point. Counts each use and gives it back when its action is taken back |
-| rules/equipment-actions.js | 231 | Actions that come with equipment (Stun and Smoke Grenade, Sanctification Orb, Ammo Resupply, Move with Barricade), D6 tests for several operatives, standing smoke |
+| rules/equipment-actions.js | 232 | Actions that come with equipment (Stun and Smoke Grenade, Sanctification Orb, Ammo Resupply, Move with Barricade), D6 tests for several operatives, standing smoke |
 | rules/equipment-info.js | 305 | Long equipment explanations |
 | rules/tokens.js | 229 | One table of all operative tokens and team markers (Gore Tank, Poison, Totem ...) and their symbols beside the health bar. New team = new entry, see EXTENDING.md |
 | rules/effects.js | 185 | Active effects of an operative, colour-coded by the kind of rule they come from; totals of APL and Move |

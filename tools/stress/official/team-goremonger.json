@@ -77,7 +77,7 @@
    "w": 10,
    "wp": [["Autopistol", "R", 4, 4, 2, 3, "Range 8\""], ["Ritual blade", "M", 4, 3, 3, 5, "Ritual"]],
    "ab": [["Ritual", ["damage"]]],
-   "act": [["Transfusion Ritual", "1AP", ["action", "limit"]]]
+   "act": [["Transfusion Ritual", "1AP", ["action", "limit", "near"]]]
   },
   {
    "n": "Goremonger Impaler",
@@ -91,7 +91,7 @@
     ["Fleshskewer (stab)", "M", 4, 3, 3, 4, ""]
    ],
    "ab": [["Drag", ["damage", "dice", "ignore", "limit"]]],
-   "act": [["Gore-fuel", "1AP", ["action", "limit", "weaponrule"]]]
+   "act": [["Gore-fuel", "1AP", ["action", "limit", "near", "weaponrule"]]]
   },
   {
    "n": "Goremonger Inciter",
@@ -104,7 +104,7 @@
     ["Dual autopistols (point-blank)", "M", 4, 3, 3, 4, "Ceaseless, Rending"]
    ],
    "ab": [["Incite the Hunt", ["counteract", "damage", "token"]]],
-   "act": [["Dash and Spray", "1AP", ["action", "free", "limit"]]]
+   "act": [["Dash and Spray", "1AP", ["action", "free", "hidden", "limit", "near"]]]
   },
   {
    "n": "Goremonger Skullclaimer",

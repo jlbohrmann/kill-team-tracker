@@ -20,10 +20,10 @@ const UTX = {
   mia: 'One enemy operative visible to and within 7", or a valid target, gains a Poison token; if it already has one, inflict 3 damage on it instead. Not within enemy control range.',
   vit: 'One friendly operative visible to and within 3": roll 2D6. If the total is 7, it regains 7 lost wounds, otherwise lost wounds equal to the highest D6. Once per Turning Point, not within enemy control range.',
   tra: 'Decrease its own Gore Tank to increase the Gore Tank of one other friendly Goremonger within 8". Not within enemy control range.',
-  gfu: 'Decrease its Gore Tank: all fleshskewer profiles have Severe until it uses the fleshskewer.',
+  gfu: 'Decrease its Gore Tank: all fleshskewer profiles have Severe until it uses the fleshskewer. Not within enemy control range.',
   das: 'A free Dash and a free Shoot action with dual autopistols (focused), in any order. Not with a Conceal order, not within enemy control range.',
   ince: 'SUPPORT. One other friendly Sanctifier visible to and within 2" (excluding Confessor, Death Cult Assassin, Miraculist and ORATOR) adds 1 to its APL stat until the end of its next activation. Not within enemy control range.',
-  tas: 'Change the order of this operative.',
+  tas: 'Change the order of this operative. Not within enemy control range.',
   med: 'One friendly Sanctifier within its control range regains up to 2D3 lost wounds. Not within enemy control range.',
 };
 function uaInfo(k) {
@@ -31,10 +31,11 @@ function uaInfo(k) {
   return n ? { t: n[1], s: 'Unique action · 1AP', h: `<p>${esc(UTX[k])}</p>` } : null;
 }
 function uaWhy(a, o, k) {
+  if (stopped(a, 'ua:' + k)) return STOP;
   if (a.acts.some(x => x[0] === 'ua:' + k || (k === 'fla' && x[2] === 'Flail'))) return 'Already used this activation';
   if ((k === 'fla' || k === 'das') && o.order === 'C') return 'Not with a Conceal order';
   if (k === 'fla' && a.acts.filter(x => x[0] === 'fgt').length && !frTwice(a, 'fgt')) return 'Already fought';
-  if (a.cr === 1 && UANCR.includes(k)) return 'an enemy operative is within control range';
+  if (a.cr === 1 && !UACR.includes(k)) return CRWHY;
   if (k === 'vit' && o.pvTP === g().tp) return 'Once per turning point';
   if ((k === 'tra' || k === 'gfu') && (!frOn() || !o.gore)) return frOn() ? 'Gore Tank empty' : 'Only with faction rules';
   if (k === 'tra' && !uaTargets(a, o, k).length) return 'All other Gore Tanks are full';
@@ -65,9 +66,9 @@ function abActHtml(a, o) {
   const s = a.s,
     G = g();
   const B = [];
-  if (o.tpl === 'asp' && a.acts.some(x => x[0] === 'fgt')) {
-    if ((G.obTP || {})[s] !== G.tp) B.push(`<button data-a="f:ob">Obsessive Bloodlust: free Charge (max. 2")</button>`);
-  }
+  /* right after a Fight action, if no enemy operative is within control range any more */
+  if (o.tpl === 'asp' && !a.cr && a.acts.length && sameAct(a.acts[a.acts.length - 1][0], 'fgt') && (G.obTP || {})[s] !== G.tp)
+    B.push(`<button data-a="f:ob">Obsessive Bloodlust: free Charge (max. 2")</button>`);
   if (B.length) h += `<div class="row" style="margin:0 0 8px">${B.join('')}</div>`;
   if (t && t.ab && t.ab.length)
     h += `<details class="sm" style="margin-bottom:8px"><summary>Abilities: ${t.ab.map(x => esc(x[0])).join(', ')}</summary><ul class="rl">${t.ab.map(x => `<li><b>${esc(x[0])}:</b> ${esc(x[1])}</li>`).join('')}</ul></details>`;
@@ -297,7 +298,7 @@ function onFrClick(k, t) {
     case 'kf': {
       const a = G.act,
         o = ao();
-      if (!o || o.gore || a.kf) return false;
+      if (!o || o.gore || a.kf || a.ca) return false;
       push();
       a.kf = 1;
       o.gore = 1;
@@ -450,8 +451,9 @@ function onFrClick(k, t) {
       if (!o) return false;
       push();
       (G.obTP = G.obTP || {})[G.act.s] = G.tp;
-      G.act.obl = 1;
-      G.act.abM = 'Obsessive Bloodlust: free Charge, max. 2" (only if no longer within control range of enemy operatives)';
+      G.act.obl = G.act.acts.length;
+      G.act.cr = 1; // a Charge ends within control range
+      G.act.abM = 'Obsessive Bloodlust: free Charge, max. 2". It does not count as its Charge, Dash or Reposition of this activation.';
       log(o.name + ': ' + G.act.abM);
       return true;
     }
@@ -463,17 +465,26 @@ function onFrClick(k, t) {
       const r = d6(),
         ap = o.nem ? o.nem.ctl : frApl(G.act, o);
       const ok = r > ap;
-      G.act.abM =
-        'Commanding Declamation: D6 = ' +
-        r +
-        (ok
-          ? ' > APL ' +
-            ap +
-            ": it cannot perform that action (the AP spent isn't refunded; a counteraction ends). The rule cannot be used again this battle."
-          : ' ≤ APL ' + ap + ': no effect');
+      G.act.abM = `Commanding Declamation: D6 = ${r} ${ok ? '>' : '≤'} ${o.nem ? 'Control' : 'APL'} ${ap}: ${
+        ok ? `it cannot perform that action, the AP are spent${G.act.ca ? ' and the counteraction ends' : ''}. Used up for this battle.` : 'no effect'
+      }`;
       const cf = alive(s).find(x => x.tpl === 'conf');
       if (ok && cf) tokUse(cf, 'decl');
+      G.act.dcl = ok ? 1 : 0;
       log(G.act.abM);
+      return true;
+    }
+    case 'stp': {
+      const a = G.act,
+        o = ao(),
+        x = o && a.dcl && stopList(a, o).find(y => stopKey(y) === t.dataset.k);
+      if (!x) return false;
+      push();
+      a.dcl = 0;
+      actAdd('no:' + stopKey(x), x.c, x.n + ' (stopped)');
+      a.abM = `Commanding Declamation: ${x.n} is not performed, ${x.c}AP are spent.`;
+      log(o.name + ': ' + a.abM);
+      if (a.ca) actEnd();
       return true;
     }
     case 'pend': {

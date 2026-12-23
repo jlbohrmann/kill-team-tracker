@@ -863,7 +863,7 @@ function opActWhy(d, a, o) {
   const G = g();
   const f = d.tp || 2;
   if (G.tp < f) return f === 2 ? 'not during the first Turning Point' : 'from Turning Point ' + f;
-  if (a.cr === 1) return 'an enemy operative is within control range';
+  if (a.cr === 1 && d.cr !== 0) return CRWHY;
   const w = d.no && d.no(a.s, a, o);
   if (w) return w;
   if (d.mk) {

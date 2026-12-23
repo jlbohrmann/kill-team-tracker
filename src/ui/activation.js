@@ -16,14 +16,14 @@ function actCtx(a, o) {
     extra: k => (k !== 'mis' ? '' : nm ? nMisWhy(a) : jmOn() ? jmWhy(a) : ''),
   };
 }
-/* unique actions that are not possible within control range of an enemy operative */
-const UANCR = ['opt', 'mia', 'vit', 'tra', 'das', 'ince', 'med'];
+/* unique actions that are possible within control range of an enemy operative; all others are not */
+const UACR = ['fla'];
 /* control range (1"): the players answer once, moves and fights update the answer */
 const CRWHY = 'an enemy operative is within control range';
 function crWhy(a, o, k) {
   if (a.cr === 1) {
     if (k === 'sht' && wpsOf(a.s, o).some(isWrth)) return ''; // only with this weapon, see wpWhy
-    if (/^(rep|dash|sht|pick)$/.test(k) || (k === 'chg' && !ctO(a.s, o, 'Mobile'))) return CRWHY;
+    if (/^(rep|dash|sht|pick|door)$/.test(k) || (k === 'chg' && !ctO(a.s, o, 'Mobile'))) return CRWHY;
   } else if (a.cr === 0 && /^(fb|fgt)$/.test(k)) return 'no enemy operative is within control range';
   return '';
 }
@@ -44,6 +44,7 @@ function actOpen(a, o) {
   if (a.jq) return 'First select the objective marker above.';
   if (a.tst) return 'First finish the tests above.';
   if (a.adj) return 'First select the new doctrine.';
+  if (a.dcl) return 'First select the action that was stopped.';
   return '';
 }
 const blazeDue = (a, o) => !a.ca && frOn() && !!(o.tok && o.tok.blaze) && !a.blz;
@@ -76,6 +77,7 @@ function actBody(a, o, npoTxt, mid) {
   if (a.jq) return h + jmAsk(o);
   if (a.tst) return h + tstHtml(a);
   if (a.adj) return h + `<div class="box"><h3>Adjust Doctrine</h3><p class="sm">Select the new doctrine. It applies to your whole team at once.</p>${ployChoices(a.s, 'S', 'Combat Doctrine')}</div>`;
+  if (a.dcl) return h + stopHtml(a, o);
   if (a.uaM || a.sgvl || a.abM) h += [a.uaM, a.sgvl, a.abM].filter(Boolean).map(x => `<p class="sm"><b>${esc(x)}</b></p>`).join('');
   if (a.endQ) return h + endAsk(a, o, X.apl - ap);
   if (a.cr == null) h += crAsk(o);
@@ -113,9 +115,9 @@ function uaPickHtml(a, o) {
    A reaction of a killzone, such as Guard after an enemy action in close quarters, would be one more moment here. */
 const MOM = {
   'angel-of-death': {
-    'Adjust Doctrine': { at: 'act', if: a => (a.ca ? 'Only during an activation, not when counteracting' : S.cfg.p[a.s].ploys.some(x => x.n === 'Combat Doctrine' && g().used[a.s][x.id]) ? '' : 'Combat Doctrine was not used in this Turning Point') },
+    'Adjust Doctrine': { at: 'act', if: a => (a.ca ? NOCA : S.cfg.p[a.s].ploys.some(x => x.n === 'Combat Doctrine' && g().used[a.s][x.id]) ? '' : 'Combat Doctrine was not used in this Turning Point') },
     'Transhuman Physiology': { at: 'def', by: 'd', m: 's', if: () => (atkNum('dn') ? '' : 'No normal success to change') },
-    'Shock Assault': { at: 'roll2', by: 'a', m: 'f', if: a => (didAct(a, 'chg') ? '' : 'Only after a Charge in this activation') },
+    'Shock Assault': { at: 'roll2', by: 'a', m: 'f', if: a => (a.ca ? NOCA : didAct(a, 'chg') ? '' : 'Only after a Charge in this activation') },
     'Wrath of Vengeance': { at: 'act', ca: 1, if: a => (a.acts.length > 1 ? 'Already two actions' : '') },
   },
   'plague-marines': {

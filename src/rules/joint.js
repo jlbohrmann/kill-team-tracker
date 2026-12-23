@@ -41,7 +41,7 @@ const jmL = () => g().jm || [];
 /* reason why the Sabotage action is impossible, '' = possible */
 function jmWhy(a) {
   if (g().tp === 1) return 'not during the first Turning Point';
-  if (a.cr === 1) return 'an enemy operative is within control range';
+  if (a.cr === 1) return CRWHY;
   return jmL().length >= jmN() ? 'all markers are already sabotaged' : '';
 }
 const jmAsk = o =>

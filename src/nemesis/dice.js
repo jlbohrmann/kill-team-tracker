@@ -56,7 +56,7 @@ function nBlitz(side) {
 }
 function nFocus(side) {
   const a = frActOf();
-  return !side && D().mode === 'shoot' && nemHas(dOp(0), 'focused') && (a ? !a.ca && a.acts.every(x => x[0] === 'sht') : !dOpt(0).foc);
+  return !side && D().mode === 'shoot' && nemHas(dOp(0), 'focused') && (a ? !a.ca && a.acts.every(x => /^(sht|no:.*)$/.test(x[0])) : !dOpt(0).foc);
 }
 /* weapon rules that the weapon w gains */
 function nRl(w, k) {

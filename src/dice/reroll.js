@@ -49,7 +49,7 @@ function rrRules(grp) {
       .filter(x => x.t === 'S' && G.used[s][x.id])
       .forEach(x => {
         const X = plx(s, x.n);
-        if (!X) return;
+        if (!X || ployNoCa(side, x.n)) return;
         const ch = pch(s, x.n),
           dn = X.dnc ? (X.dnc[ch] || [])[1] : X.dn;
         if (w)

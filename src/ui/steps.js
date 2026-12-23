@@ -323,7 +323,7 @@ const PLOYX = {
         Dueller: ['f', 'Normal successes can block unresolved critical successes (not against Brutal).', 'ad'],
         Stealthy: ['s', 'With a cover save: retain one additional cover save or one as a critical success.', 'd'],
         Hardy: ['s', 'Defence dice results of 5+ are critical successes: tick “Critical save on 5+”.', 'd'],
-        Sharpshooter: ['s', 'Bolt weapon, no Charge, Fall Back or Reposition this activation: Accurate 1 and Severe.', 'a'],
+        Sharpshooter: ['s', 'Bolt weapon, no Charge, Fall Back or Reposition this activation, not when counteracting: Accurate 1 and Severe.', 'a'],
         'Siege Specialist': ['sf', 'Shooting: Saturate. Melee: enemy operatives cannot assist.', 'ad'],
       },
       apc: {
@@ -389,11 +389,12 @@ const PLOYX = {
       k: 'Weapons have Ceaseless when shooting or fighting in an activation in which the operative hasn\'t moved more than 3", and whenever it retaliates.',
       e: [
         "Until the end of the TP, your Plague Marines' weapons have Ceaseless:",
-        'when shooting or fighting during an activation in which they have moved no more than 3",',
+        'when shooting or fighting during an activation in which they have moved no more than 3" (not when counteracting),',
         'always when retaliating.',
       ],
       m: 'sf',
       r: 'ad',
+      act: 1,
       dn: 'Moved no more than 3" or retaliating: Ceaseless.',
       ap: [
         ['sf', 'a', 'cea'],
@@ -490,6 +491,7 @@ const PLOYX = {
       dn: 'Halve the damage of the first enemy strike (rounding up, minimum 2). Runes of Khorne additionally only apply when being shot at.',
     },
     'Hunt for Blood': {
+      pick: 'hunt',
       k: 'A Goremonger changes to Engage and performs a free Charge (max. 3").',
       du: 'Immediately.',
       e: [

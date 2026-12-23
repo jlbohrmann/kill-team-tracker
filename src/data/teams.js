@@ -416,7 +416,7 @@ const TD = {
             'Drag',
             'Weapon rule of the ranged fleshskewer. At the start of the Resolve Attack Dice step, before inflicting damage, you can move the target up to x", where x is your number of unblocked successes multiplied by 2. It must end as close as possible to this operative for the distance you choose. Move in straight-line increments, each rounded up to the nearest inch; ignore vertical distance when it drops. Then you can discard any of your unblocked successes.',
           ],
-          ['Gore-Fuel (1AP)', 'Decrease this operative\'s Gore Tank. Until it uses any profile of its fleshskewer, all profiles of it have the Severe weapon rule.'],
+          ['Gore-Fuel (1AP)', 'Decrease this operative\'s Gore Tank. Until it uses any profile of its fleshskewer, all profiles of it have the Severe weapon rule. Not while within control range of an enemy operative, and not if its Gore Tank is empty.'],
         ],
       },
       {
@@ -574,7 +574,7 @@ const TD = {
         ],
         ab: [
           ['Bladed Stance', 'Whenever this operative is fighting or retaliating, you can resolve one of your successes before the normal order. That success must be used to block.'],
-          ['Trained Assassin (1AP)', 'Changes its order.'],
+          ['Trained Assassin (1AP)', 'Changes its order. Not while within control range of an enemy operative.'],
         ],
       },
       {

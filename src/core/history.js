@@ -111,7 +111,7 @@ function unAct() {
 }
 /* which performed actions can be removed again; rolled results (Flail, Medikit ..) only with Undo */
 /* fields 3 and 9 of an entry of G.act.acts: it came with a rule (set up from reserve), a rule has inflicted damage after it */
-const undoable = x => !x[3] && !x[9] && (!/^ua:/.test(x[0]) || /^ua:(opt|gfu|tas|ammo|smoke)$/.test(x[0]));
+const undoable = x => !x[3] && !x[9] && !x[0].startsWith('no:') && (!/^ua:/.test(x[0]) || /^ua:(opt|gfu|tas|ammo|smoke)$/.test(x[0]));
 function unDo(i) {
   const a = g().act,
     x = a.acts[i],

@@ -704,6 +704,13 @@ function LIB(o) {
     const b = document.querySelector('#step .crq [data-v="0"]');
     if (b) b.click();
   };
+  /* the players answer the question about control range, or change the answer: 1 = an enemy operative is within it, 0 = none */
+  T.near = v => {
+    handDone();
+    const q = () => document.querySelector(`#step .crq [data-v="${v}"]`);
+    if (!q()) press('#step [data-a=at-cr]');
+    press(q());
+  };
   /* the attack of the dice helper belongs to the activation, as after Shoot or Fight and "Resolve by hand" */
   const handOpen = () => {
     const a = G() && G().act,
@@ -835,7 +842,7 @@ function LIB(o) {
     if (id) press(`#step [data-a=at-tg][data-id="${need(id)[1].id}"]`);
     for (let n = 0; n < 12; n++) {
       const b = $$('#step [data-a=at-pass],#step [data-a="f:pendx"],#step [data-a=at-hot],#step [data-a=at-next]').find(e => vis(e) && !e.disabled);
-      if (!b || !G().act || !G().act.atk || G().act.atk.st === 'more') break;
+      if (!b || !G().act || !G().act.atk || (G().act.atk.st === 'more' && b.dataset.a !== 'f:pendx')) break;
       b.click();
     }
     return T.text('#step');

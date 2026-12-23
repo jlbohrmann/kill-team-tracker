@@ -12,6 +12,20 @@ const ACTN = { rep: 'Reposition', dash: 'Dash', fb: 'Fall Back', chg: 'Charge', 
 /* Door Fight is treated as a Fight action */
 const sameAct = (x, k) => x === k || (/^(fgt|door)$/.test(x) && /^(fgt|door)$/.test(k));
 const didAct = (a, k) => a.acts.some(x => sameAct(x[0], k) || (x[0] === 'ua:das' && (k === 'dash' || k === 'sht')));
+/* An action that was stopped before it was performed (Commanding Declamation) is an entry 'no:' + key in G.act.acts:
+   its AP are spent, and it is impossible for the rest of the activation */
+const stopKey = x => (x.k === 'pbar' ? 'rep' : (x.u ? 'ua:' : '') + x.k);
+const stopped = (a, k) => a.acts.some(x => x[0].startsWith('no:') && sameAct(x[0].slice(3), k));
+const STOP = 'stopped by Commanding Declamation';
+/* the actions it can have wanted to perform: an NPO the next one of its behaviour, otherwise everything that is possible now */
+function stopList(a, o) {
+  const q = npoSelf(a, o) && npoNext(a, o);
+  return q ? [q.x] : actsNow(a, o).filter(x => !x.w).concat({ k: 'free', n: 'Free action', c: 0 });
+}
+const stopHtml = (a, o) =>
+  `<div class="box"><h3>Commanding Declamation</h3><p class="sm">${esc(a.abM)}</p><h4 class="ask">Which action did ${esc(o.name)} want to perform?</h4><div class="acts">${stopList(a, o)
+    .map(x => `<button data-a="f:stp" data-k="${esc(stopKey(x))}">${esc(x.n)}<i>${x.c}AP</i></button>`)
+    .join('')}</div></div>`;
 const heavyOf = str => {
   const m = /Heavy(?: \((Dash|Reposition) only\))?(?=,|$)/.exec(str || '');
   return m ? (m[1] === 'Dash' ? 'dash' : m[1] ? 'rep' : 'none') : '';
@@ -70,6 +84,7 @@ function shootWhy(a, o) {
 }
 /* reason why action k (cost c) is impossible, '' = possible. twice = a rule allows it a second time */
 function actWhy(a, o, k, c, apl, twice) {
+  if (stopped(a, k)) return STOP;
   if (didAct(a, k) && !twice) return 'already performed';
   const cr = crWhy(a, o, k);
   if (cr) return cr;

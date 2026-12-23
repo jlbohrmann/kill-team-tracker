@@ -469,6 +469,25 @@ const STATS = [
     await s.run('unploy', 0, 'Nurglings');
     s.is(await minus(), [0, 0], 'after the ploy was taken back');
   }],
+  ['hunt', 'Hunt for Blood: the selected Goremonger gets an Engage order; another selection or taking the ploy back restores the old one', async s => {
+    await s.meet([GM, 'asp'], [AoD, 'iw']);
+    const l = (await s.run('state')).ops[0].filter(o => o.id !== s.a),
+      orders = async () => (await s.run('state')).ops[0].filter(o => [s.a, l[0].id, l[1].id].includes(o.id)).map(o => o.id + ' ' + o.order);
+    await s.run('go', 'gambit', 2, { skip: 1 });
+    for (const [id, order] of [[s.a, 'Conceal'], [l[0].id, 'Conceal'], [l[1].id, 'Engage']]) await s.run('put', id, { order });
+    const before = await orders(),
+      now = id => before.map(x => (x.startsWith(id + ' ') ? id + ' Engage' : x));
+    if ((await s.run('gambit')).turn !== 0) await s.run('press', '#step [data-a=gb-pass]');
+    s.is(await s.run('ploy', 0, 'Hunt for Blood'), '', 'ploy');
+    await s.run('choose', 0, 'Hunt for Blood', s.a);
+    s.is(await orders(), now(s.a), 'orders after the selection');
+    await s.run('choose', 0, 'Hunt for Blood', l[0].id);
+    s.is(await orders(), now(l[0].id), 'after another selection');
+    await s.run('choose', 0, 'Hunt for Blood', l[1].id);
+    s.is(await orders(), before, 'after the selection of an operative that has an Engage order');
+    await s.run('unploy', 0, 'Hunt for Blood');
+    s.is(await orders(), before, 'after the ploy was taken back');
+  }],
   /* ---------- APL +1 ---------- */
   ['mania', 'Mania: APL +1 until the start of the next activation', async s => {
     await s.meet([GM, 'asp'], [PM, 'mp'], { put: [{ gore: 2 }], active: 0 });
@@ -963,13 +982,25 @@ const LIMITS = [
     await s.run('target', id);
     s.is((await s.op(id)).w, 8, 'wounds after 2 + 6 in the next Turning Point');
   }],
-  ['once.bloodlust', 'Obsessive Bloodlust: after a Fight action, once per Turning Point', async s => {
+  ['once.bloodlust', 'Obsessive Bloodlust: right after a Fight action, not within control range of an enemy, once per Turning Point; afterwards it is within control range', async s => {
+    const can = () => s.run('can', 'Obsessive Bloodlust');
     await s.meet([GM, 'asp'], [AoD, 'iw'], { active: 0 });
-    s.is(await s.run('can', 'Obsessive Bloodlust'), null, 'offered before the Fight action');
+    s.is(await can(), null, 'offered before the Fight action');
     await s.run('act', 'fgt');
-    s.is(await s.run('can', 'Obsessive Bloodlust'), '', 'offered after the Fight action');
+    await s.run('near', 1);
+    s.is(await can(), null, 'offered within control range of an enemy operative');
+    await s.run('near', 0);
+    s.is(await can(), '', 'offered after the Fight action');
     await s.run('tap', 'Obsessive Bloodlust');
-    s.ok((await s.run('can', 'Obsessive Bloodlust')) !== '', 'possible twice');
+    s.ok((await can()) !== '', 'possible twice');
+    s.ok(/within control range[^:]*: yes/.test(await s.run('text', '#step')), 'an enemy operative is within its control range after the Charge');
+    s.is(await s.run('can', 'Rake'), '', 'Rake with this Charge');
+    /* the moment is over with the next action */
+    await s.meet([GM, 'asp'], [AoD, 'iw'], { active: 0 });
+    await s.run('act', 'fgt');
+    await s.run('near', 0);
+    await s.run('act', 'dash');
+    s.is(await can(), null, 'offered after another action');
   }],
   ['once.leader', 'Heroic Leader: one firefight ploy for 0CP per Turning Point; not for Command Re-roll', async s => {
     const cp = async () => (await s.run('state')).cp[0],
@@ -1027,14 +1058,30 @@ const LIMITS = [
     s.is((await s.run('state')).cp[0], c, 'CP');
   }],
   ['once.declamation', 'Commanding Declamation: D6 higher than the APL; only once it worked it is used up', async s => {
-    await s.meet([SA, 'conf'], [AoD, 'iw'], { active: 1 });
+    await s.meet([SA, 'conf'], [AoD, 'iw'], { active: 1, equip: [[], ['stun']] });
     await s.run('dice', [3]);
     await s.run('tap', 'Roll Commanding Declamation');
     s.ok(/no effect/.test(await s.run('text', '#step')), 'a 3 against APL 3 works');
     await s.run('dice', [4]);
     await s.run('tap', 'Roll Commanding Declamation');
     s.ok(/cannot perform/.test(await s.run('text', '#step')), 'a 4 against APL 3 does not work');
+    /* the action is not performed, its AP are spent, and it is impossible for the rest of the activation; other actions are not */
+    const left = async () => +(/(\d) of \d left/.exec(await s.run('text', '#step')) || [])[1];
+    await s.run('tap', 'Shoot');
     s.is(await s.run('can', 'Roll Commanding Declamation'), null, 'still offered after it worked');
+    s.is(await left(), 2, 'AP left of 3 after a stopped Shoot action');
+    const l = await s.run('actions');
+    s.is(['sht', 'chg', 'rep', 'unique:Stun Grenade'].map(k => !(l[k] || [0, 0, 'missing'])[2]), [false, true, true, true], 'Shoot, Charge, Reposition, Stun Grenade possible afterwards');
+    await s.run('act', 'rep');
+    s.is([await left(), (await s.run('actions')).sht[2]], [1, l.sht[2]], 'AP left and reason against Shoot after a Reposition');
+  }],
+  ['once.declamation.counter', 'Commanding Declamation: a counteraction ends', async s => {
+    await s.meet([SA, 'conf'], [AoD, 'iw'], { put: [null, { order: 'Engage' }] });
+    await s.run('counter', s.b);
+    await s.run('dice', [4]);
+    await s.run('tap', 'Roll Commanding Declamation');
+    await s.run('tap', 'Shoot');
+    s.is((await s.run('state')).act, null, 'operative that is still counteracting');
   }],
   ['once.devotion', 'Imperial Cult Devotion: once per Turning Point', async s => {
     await s.meet([SA, 'reli'], [AoD, 'cap'], { active: 1 });

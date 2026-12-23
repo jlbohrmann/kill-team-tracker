@@ -254,7 +254,7 @@ function nMisWhy(a) {
     id = G.nm;
   if (a.acts.some(x => x[0] === 'mis')) return '';
   if (G.tp === 1) return 'not during the first Turning Point';
-  if (a.cr === 1) return 'an enemy operative is within control range';
+  if (a.cr === 1) return CRWHY;
   if (id === 'jo3' && V.extr) return 'already performed during the battle';
   if (id === 'jo1' && V.sabTP >= nMkN()) return 'all markers already sabotaged this Turning Point';
   if (id === 'amb2' && V.siph[0] + V.siph[1] >= nMkN()) return 'all markers already siphoned this Turning Point';

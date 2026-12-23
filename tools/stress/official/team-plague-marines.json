@@ -66,7 +66,7 @@
    "w": 14,
    "wp": [["Bolt pistol", "R", 4, 3, 3, 4, "Range 8\""], ["Flail of Corruption", "M", 5, 3, 4, 5, "Brutal, Severe, Shock, Poison"]],
    "ab": [],
-   "act": [["Flail", "1AP", ["action", "damage", "limit", "token"]]]
+   "act": [["Flail", "1AP", ["action", "damage", "hidden", "limit", "token"]]]
   },
   {
    "n": "Plague Marine Heavy Gunner",
@@ -104,7 +104,10 @@
     ["Corrupted staff", "M", 4, 3, 3, 4, "PSYCHIC, Severe, Shock, Stun, Poison"]
    ],
    "ab": [],
-   "act": [["Poisonous Miasma", "1AP", ["action", "damage", "limit", "token"]], ["Putrescent Vitality", "1AP", ["action", "heal", "limit", "once_tp"]]]
+   "act": [
+    ["Poisonous Miasma", "1AP", ["action", "damage", "limit", "near", "token"]],
+    ["Putrescent Vitality", "1AP", ["action", "heal", "limit", "near", "once_tp"]]
+   ]
   },
   {
    "n": "Plague Marine Warrior",

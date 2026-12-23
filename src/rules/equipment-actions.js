@@ -59,8 +59,9 @@ function eaHas(s, o, X) {
 function eaWhy(a, o, k, apl) {
   const X = EQACT[k];
   if (k === 'pbar') return actWhy(a, o, 'rep', X.c, apl);
+  if (stopped(a, 'ua:' + k)) return STOP;
   if (a.acts.some(x => x[0] === 'ua:' + k)) return 'already performed';
-  if (a.cr === 1) return 'an enemy operative is within control range';
+  if (a.cr === 1) return CRWHY;
   if (a.gth) return 'Gorethirst: only Charge, Shoot or Fight';
   if (a.ca && !X.c) return 'only a 1AP action';
   if (X.eq ? !(g().eq[a.s][X.eq] > 0) : !eaOwn(o, X) && onceUsed(a.s, X.tp)) return X.eq && k !== 'ammo' ? 'no uses left' : 'already used in this Turning Point';

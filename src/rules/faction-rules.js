@@ -51,10 +51,17 @@ function frActOf() {
     a = G && G.act;
   return a && a.s === d.as && a.id == d.aop ? a : null;
 }
+/* The operative that attacks counteracts. Counteracting is no activation (Core Rules): what only counts "during an activation" does not help it */
+const caNow = () => {
+  const a = frActOf();
+  return !!(a && a.ca);
+};
+const NOCA = 'Only during an activation, not when counteracting';
+/* why Sharpshooter does not apply to this shot, '' = it does */
 function frMoved() {
   const a = frActOf();
-  if (a) return a.acts.some(x => /^(chg|fb|rep)$/.test(x[0]));
-  return !!D().cond.mvd;
+  if (caNow()) return 'counteracting is no activation';
+  return (a ? a.acts.some(x => /^(chg|fb|rep)$/.test(x[0])) : D().cond.mvd) ? 'Charge, Fall Back or Reposition performed' : '';
 }
 function frSharp() {
   const d = D();
@@ -238,8 +245,10 @@ function sgvWhy(a, o, k) {
   if (a.ca && !SGV.find(x => x[0] === k)[3]) return 'Not during a counteraction';
   if ((k === 'man' && u.includes('fur')) || (k === 'fur' && u.includes('man')))
     return 'Mania and Fury cannot be used in the same activation';
-  if (k === 'rak' && !didAct(a, 'chg') && !a.obl) return 'Perform the Charge action first';
-  if (k === 'sur' && !didAct(a, 'chg') && !didAct(a, 'rep')) return 'With the Charge or Reposition action';
+  /* they belong to the move that was just made; a.obl = number of actions when Obsessive Bloodlust allowed a free Charge */
+  const last = (a.acts[a.acts.length - 1] || [])[0];
+  if (k === 'rak' && last !== 'chg' && !(a.obl && a.obl === a.acts.length)) return 'Right after the Charge action';
+  if (k === 'sur' && !/^(chg|rep)$/.test(last)) return 'With the Charge or Reposition action';
   return '';
 }
 function frOrator(s) {
@@ -268,7 +277,7 @@ function frActF(a, o) {
   if (isT(s, 'goremonger') && o.gore != null) {
     const G = g(),
       bl = abOn() ? foeSides(s).flatMap(f => G.ops[f].filter(x => inKz(x) && x.tok && x.tok.bleed)) : [];
-    const kf = abOn() && o.tpl === 'her';
+    const kf = abOn() && o.tpl === 'her' && !a.ca;
     h += `<div class="box" style="margin-bottom:8px"><h3>Gore Tank: ${['empty', 'half', 'full'][o.gore]}</h3><p class="sm" style="margin:0 0 4px">Sanguavitae (decreases the tank by one level):</p><div class="acts">${SGV.filter(x => !sgvWhy(a, o, x[0]))
       .map(([k, nm, tx]) => `<button data-a="f:sv" data-k="${k}" title="${esc(tx)}">${nm}</button>`)
       .join('')}${o.gore < 2 ? `<button data-a="f:gore" data-s="${s}" data-id="${o.id}">Gore Tank +1</button>` : ''}${kf && !o.gore && !a.kf ? '<button data-a="f:kf" title="Once per activation, if its Gore Tank is empty">Khorne’s Favour</button>' : ''}${o.gore < 2 ? bl.map(x => `<button data-a="f:bleed" data-id="${x.id}" title="Enemy operative within 8&quot; with a Bleeding token">Bleeding: ${esc(x.name)}</button>`).join('') : ''}</div><details class="sm"><summary>Effects</summary><ul class="rl">${SGV.map(x => `<li><b>${x[1]}:</b> ${esc(x[2])}</li>`).join('')}</ul></details><p class="hint">Each rule once per activation or counteraction, max. two, not Mania and Fury together. The tank increases when the operative incapacitates an operative within its control range, or visible to and within 2" of it. In melee the tracker counts this automatically.</p></div>`;
@@ -318,9 +327,9 @@ function frOptF(w) {
   if (ct.length) h += `<p class="hint">Chapter Tactics: ${ct.map(esc).join(', ')}</p>`;
   if (!w && shoot && ctO(s, dOp(0), 'Sharpshooter') && /bolt/i.test(d.aw.n || '')) {
     if (frActOf())
-      h += `<p class="hint">Sharpshooter: ${frMoved() ? 'not active (Charge, Fall Back or Reposition performed)' : 'active'}</p>`;
+      h += `<p class="hint">Sharpshooter: ${frMoved() ? `not active (${frMoved()})` : 'active'}</p>`;
     else
-      h += `<label class="ckl"><input type="checkbox" data-df="cond.mvd" ${d.cond.mvd ? 'checked' : ''}> Charge, Fall Back or Reposition performed this activation (Sharpshooter)</label>`;
+      h += `<label class="ckl"><input type="checkbox" data-df="cond.mvd" ${d.cond.mvd ? 'checked' : ''}> Charge, Fall Back or Reposition performed this activation, or it counteracts (Sharpshooter)</label>`;
   }
   if (w && shoot && ctO(s, dOp(1), 'Stealthy') && !(abCamo() && ctHas(s, 'Stealthy')))
     h += `<label class="f" style="margin-top:6px">Stealthy (Chapter Tactic)<select data-df="cond.stl"><option value="extra" ${d.cond.stl !== 'crit' ? 'selected' : ''}>1 additional cover save</option><option value="crit" ${d.cond.stl === 'crit' ? 'selected' : ''}>Cover save as a critical success</option></select></label>`;
