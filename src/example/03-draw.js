@@ -284,6 +284,7 @@ function draw() {
     label([m.x, m.y, 0.9], s, '#1a1c19', st.sec != null ? SIDE[st.sec].c : 'rgba(233,215,122,.95)');
   });
   /* overlays on top: moves, shots */
+  const mvL = []; /* distances of the moves: written last, beside the operative tags */
   ov.forEach(o => {
     if (o.k === 'mv') {
       const c = o.c != null ? SIDE[o.c].c : '#e9d77a',
@@ -298,14 +299,25 @@ function draw() {
       const a = o.p[o.p.length - 2],
         b = o.p[o.p.length - 1];
       arrowHead(a, b, c, b[2] != null ? b[2] : z);
-      const mid = o.p[Math.floor(o.p.length / 2) - (o.p.length % 2 ? 0 : 1)],
-        nx = o.p[Math.floor(o.p.length / 2) - (o.p.length % 2 ? 0 : 1) + 1] || mid;
-      label(
-        [(mid[0] + nx[0]) / 2, (mid[1] + nx[1]) / 2, 0.2],
-        o.l || fmt(o.d != null ? o.d : d),
-        '#fff',
-        o.c != null ? (o.c ? 'rgba(70,110,30,.95)' : 'rgba(30,90,160,.95)') : 'rgba(120,100,30,.95)',
-      );
+      /* a dot where the direction changes; each straight part has its own label, the last one also the total */
+      const bg = o.c != null ? (o.c ? 'rgba(70,110,30,.95)' : 'rgba(30,90,160,.95)') : 'rgba(120,100,30,.95)',
+        last = o.p.length - 2;
+      for (let i = 0; i <= last; i++) {
+        const p = o.p[i],
+          q = o.p[i + 1];
+        if (i) {
+          const u = proj([p[0], p[1], p[2] != null ? p[2] : z]);
+          cx.beginPath();
+          cx.arc(u[0], u[1], 5, 0, 7);
+          cx.fillStyle = c;
+          cx.fill();
+          cx.strokeStyle = '#fff';
+          cx.lineWidth = 1.5;
+          cx.stroke();
+        }
+        if (i < last && !o.n) continue;
+        mvL.push([[(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, Math.max(0.2, ((p[2] || 0) + (q[2] || 0)) / 2)], i < last ? o.n[i] : o.l || fmt(o.d != null ? o.d : d), bg]);
+      }
     }
     if (o.k === 'sh') {
       const A = o.a,
@@ -372,7 +384,15 @@ function draw() {
     cx.globalAlpha = 1;
     o._tag = [x0, y0, w, 26];
   });
-  /* hit regions for tags */
+  const used = tags.map(o => o._tag);
+  cx.font = '600 12px Barlow,sans-serif';
+  mvL.forEach(([p, s, bg]) => {
+    const [x, y] = proj(p),
+      w = cx.measureText(s).width + 10,
+      free = dy => !used.some(t => x - w / 2 < t[0] + t[2] && x + w / 2 > t[0] && y - 9 + dy < t[1] + t[3] && y + 9 + dy > t[1]),
+      dy = [0, 12, -12, 22, -22, 34, -34, 46].find(free) || 0;
+    used.push(label([p[0], p[1], p[2]], s, '#fff', bg, null, dy));
+  });
 }
 function resize() {
   if (!cv) return;

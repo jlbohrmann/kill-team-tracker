@@ -289,15 +289,15 @@ st({
   h: 'Grenadier along the north edge',
   fn: () => {
     act('grn', 'C');
-    mv('grn', [[6.2, 21.1], [10.2, 21.1]], { max: 6 });
-    mv('grn', [[13.2, 21.1]], { max: 3, l: 'Dash 3"' });
+    mv('grn', [[10.2, 21.1]], { max: 6 });
+    mv('grn', [[13.2, 21.1]], { max: 3, a: 'Dash' });
     ex('grn');
     note('op:grn', 'Behind the north wall of stronghold A. From behind ruin C no NPO can see him.');
   },
   b: () =>
     P(
-      `The ${N('grn')} keeps his <b>Conceal</b> order. <b>Reposition</b> (1AP): 1.8" and 4" past the end of ruin ${LK('tr:F', 'F')}, counted 2" + 4" = 6". Then <b>Dash</b> (1AP): 3" further east. He stays out of sight of every NPO.`,
-    ) + R('Moving:', 'each straight increment is rounded up to the next inch. Reposition goes up to the Move stat (6"), Dash up to 3". Neither may end within control range (1") of an enemy, and Dash cannot climb.'),
+      `The ${N('grn')} keeps his <b>Conceal</b> order. <b>Reposition</b> (1AP): one straight line of 5.6" past the end of ruin ${LK('tr:F', 'F')}, counted 6". Then <b>Dash</b> (1AP): 3" further east. He stays out of sight of every NPO.`,
+    ) + R('Moving:', 'a move is made of straight lines only, never curves. Each straight increment is rounded up to the next inch. Reposition goes up to the Move stat (6"), Dash up to 3". Neither may end within control range (1") of an enemy, and Dash cannot climb.'),
   f: () => fo('grn', 20, { yaw: -0.2, p: 0.85 }),
 });
 st({
@@ -307,7 +307,7 @@ st({
   fn: () => {
     act('tb', 'C');
     mv('tb', [[24.8, 20.0], [21.9, 20.5]], { max: 6 });
-    mv('tb', [[18.95, 20.75]], { max: 3, l: 'Dash 3"' });
+    mv('tb', [[18.95, 20.75]], { max: 3, a: 'Dash' });
     ex('tb');
     note('op:tb', 'Out in the open north of ruin C: there was no cover within reach on the way to the Grenadier.');
   },
@@ -328,7 +328,7 @@ st({
   fn: () => {
     act('war', 'C');
     mv('war', [[10.7, 13.1]], { max: 6 });
-    mv('war', [[13.65, 12.9]], { max: 3, l: 'Dash 3"' });
+    mv('war', [[13.65, 12.9]], { max: 3, a: 'Dash' });
     ex('war');
   },
   b: () =>
@@ -454,7 +454,7 @@ st({
   fn: () => {
     act('hb', 'C');
     mv('hb', [[24.8, 11.2], [21.9, 11.3]], { max: 6 });
-    mv('hb', [[20.8, 11.4]], { max: 3, l: 'Dash 2"' });
+    mv('hb', [[20.8, 11.4]], { max: 3, a: 'Dash' });
     ex('hb');
     note('op:hb', 'Right behind the heavy rubble H: in cover against the marines in the west.');
   },
@@ -471,7 +471,7 @@ st({
   fn: () => {
     act('sgt2', 'C');
     mv('sgt2', [[9.7, 12.3]], { max: 6 });
-    mv('sgt2', [[12.0, 12.3]], { max: 3, l: 'Dash 3"' });
+    mv('sgt2', [[12.0, 12.3]], { max: 3, a: 'Dash' });
     ex('sgt2');
   },
   b: () =>
@@ -560,7 +560,7 @@ st({
   h: 'Trooper Brawler charges the Grenadier',
   fn: () => {
     act('tb', 'E');
-    mv('tb', [[15.0, 21.0]], { max: 6, charge: 1, l: 'Charge 4"' });
+    mv('tb', [[15.0, 21.0]], { max: 6, charge: 1, a: 'Charge' });
     dmg('grn', 6);
     dmg('tb', 9);
     ex('tb');
@@ -611,7 +611,7 @@ st({
   h: 'Heavy Brawler: Charge and two Fight actions',
   fn: () => {
     act('hb', 'E');
-    mv('hb', [[18.15, 11.2]], { max: 6, charge: 1, climb: 1.8, over: 1, l: 'Charge 5"' });
+    mv('hb', [[18.15, 11.2]], { max: 6, charge: 1, climb: 1.8, over: 1, a: 'Charge' });
     dmg('war', 9);
     dmg('hb', 4);
     dmg('war', 5);
@@ -655,7 +655,7 @@ st({
   h: 'Sergeant: Charge with Shock Assault',
   fn: () => {
     act('sgt2', 'E');
-    mv('sgt2', [[12.6, 12.9], [16.9, 12.9]], { max: 6, charge: 1, l: 'Charge 6"' });
+    mv('sgt2', [[12.6, 12.9], [16.9, 12.9]], { max: 6, charge: 1, a: 'Charge' });
     cp(0, -1);
     ply(0, 'F', 'Shock Assault', 'sha');
     dmg('hb', 6);

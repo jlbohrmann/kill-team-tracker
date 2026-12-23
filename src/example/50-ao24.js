@@ -277,7 +277,7 @@ st({
   h: 'Setting up and Scouting',
   fn: () => {
     S.ops.forEach(o => put(o.id, o.x, o.y));
-    mv('gstk', [[22.4, 8.9]], { max: 7, l: 'Scout 2.4"' });
+    mv('gstk', [[22.4, 8.9]], { max: 7, a: 'Scout' });
     note('op:gstk', 'Moved by the Scouting option Reposition: a free Reposition, ending wholly within 3" of the Goremonger drop zone.');
   },
   b: () =>
@@ -286,7 +286,7 @@ st({
       '<b>Equip</b>: one more equipment option. <b>Ploy</b>: one Strategy Ploy for 0CP in TP 1. <b>Reposition</b>: one operative wholly within the drop zone makes a free Reposition and ends wholly within 3" of it.',
       'Equip beats Ploy, Ploy beats Reposition, Reposition beats Equip. The winner decides who has the initiative in TP 1.',
     ]) +
-    P(`The Angels of Death pick <b>Equip</b> and add a Smoke Grenade. The Goremongers pick <b>Reposition</b>: Reposition beats Equip, so they win the Scouting. Their ${G24('gstk', 'Stalker')} moves 2.4" forward towards ruin D.`),
+    P(`The Angels of Death pick <b>Equip</b> and add a Smoke Grenade. The Goremongers pick <b>Reposition</b>: Reposition beats Equip, so they win the Scouting. Their ${G24('gstk', 'Stalker')} moves 2.4" (counted 3") forward towards ruin D.`),
   f: { all: 1, d: 38, yaw: 0, p: 1.0 },
 });
 /* ---- TP 1 ---- */
@@ -369,7 +369,7 @@ st({
     mv('sgt', [[11.1, 8.2]], { max: 6 });
     shot('sgt', 'gas1', 'Bolt rifle');
     dmg('gas1', 2);
-    mv('sgt', [[13.6, 7.0]], { max: 3, l: 'Dash 3"' });
+    mv('sgt', [[13.6, 7.0]], { max: 3, a: 'Dash' });
     ex('sgt');
   },
   b: () =>
@@ -437,17 +437,17 @@ st({
     mv('gimp', [[24.6, 9.9], [22.8, 10.3]], { max: 7 });
     ex('gimp');
     act('war', 'C');
-    mv('war', [[9.25, 10.0]], { max: 6, l: '5"' });
-    mv('war', [[9.25, 11.9]], { max: 3, door: 1, l: 'Dash 2" + door 1"' });
+    mv('war', [[9.25, 10.0]], { max: 6 });
+    mv('war', [[9.25, 11.9]], { max: 3, door: 1, a: 'Dash' });
     ex('war');
     act('gbt', 'C');
-    mv('gbt', [[24.9, 10.0], [26.3, 9.1]], { max: 7 });
+    mv('gbt', [[26.3, 9.1]], { max: 7 });
     eqDel('cad');
     tok('gbt', 'cad');
     ex('gbt');
     act('gun', 'C');
     mv('gun', [[5.1, 1.2], [7.1, 1.1]], { max: 6 });
-    mv('gun', [[10.1, 1.1]], { max: 3, l: 'Dash 3"' });
+    mv('gun', [[10.1, 1.1]], { max: 3, a: 'Dash' });
     ex('gun');
     act('gskc', 'C');
     mv('gskc', [[21.4, 21.1], [18.6, 21.1]], { max: 7 });
@@ -474,7 +474,7 @@ st({
   h: 'Last activation: the Stalker climbs',
   fn: () => {
     act('gstk', 'C');
-    mv('gstk', [[22.3, 7.9], [22.1, 7.0, 3.55], [20.9, 4.6, 3.55]], { max: 7, climb: 2, nochk: 1, l: '1" + 1" + climb 2" + 3"' });
+    mv('gstk', [[22.3, 7.9], [22.1, 7.0, 3.55], [20.9, 4.6, 3.55]], { max: 7, climb: 2, nochk: 1 });
     ex('gstk');
     note('op:gstk', 'On the upper floor of ruin D, 3.55" up: Vantage terrain.');
   },
@@ -523,7 +523,7 @@ st({
   h: 'The Stalker drops onto the Sergeant',
   fn: () => {
     act('gstk', 'E');
-    mv('gstk', [[19.4, 4.1], [15.9, 6.9]], { max: 9, charge: 1, drop: 3.55, nochk: 1, l: 'Charge 2" + drop 2" + 5"' });
+    mv('gstk', [[19.4, 4.1], [15.9, 6.9]], { max: 9, charge: 1, drop: 3.55, nochk: 1, a: 'Charge' });
     gt('gstk', 0);
     dmg('sgt', 2);
     cp(1, -1);
@@ -595,7 +595,7 @@ st({
   fn: () => {
     vp(0, 1);
     act('ginc', 'E');
-    mv('ginc', [[19.8, 3.3]], { max: 3, l: 'Dash 3"' });
+    mv('ginc', [[19.8, 3.3]], { max: 3, a: 'Dash' });
     shot('ginc', 'gun', 'Dual autopistols (focused)');
     dmg('gun', 8);
     tok('gun', 'bleed');
@@ -682,9 +682,9 @@ st({
   fn: () => {
     act('gimp', 'E');
     gt('gimp', 0);
-    mv('gimp', [[19.0, 8.9], [19.0, 6.0]], { max: 8, l: '5" + 3" (Surge)' });
+    mv('gimp', [[19.0, 8.9], [19.0, 6.0]], { max: 8, a: 'Surge' });
     shot('gimp', 'gun', 'Fleshskewer');
-    mv('gun', [[17.0, 2.7]], { nochk: 1, l: 'Drag 2"' });
+    mv('gun', [[17.0, 2.7]], { max: 2, nochk: 1, a: 'Drag' });
     dmg('gun', 5);
     tok('gun', 'stun');
     ex('gimp');
@@ -728,7 +728,7 @@ st({
   b: () =>
     UL([
       `The ${N('snp')} sees no good target and changes to <b>Conceal</b>.`,
-      `The ${G24('gbt', 'Bloodtaker')} carries the Cadaver 4.3" forward and uses <b>Transfusion Ritual</b> (1AP): his tank full → half, the Impaler's (4.2" away) empty → half.`,
+      `The ${G24('gbt', 'Bloodtaker')} carries the Cadaver 4.3" (5") forward and uses <b>Transfusion Ritual</b> (1AP): his tank full → half, the Impaler's (4.2" away) empty → half.`,
       `The ${N('gun')} (1 wound, stunned: APL 2) is caught in the open, too slow to escape (injured: Move 4"). He shoots back at the Impaler with his bolt rifle (injured: Hit 4+): 3 damage, Impaler 7/10. The stun ends with this activation.`,
       `The ${G24('gskc', 'Skullclaimer')} creeps along the north of the killzone to the light rubble J, 3.4" from the ${N('grn')}, who moves to the north-east corner of stronghold B. The second Aspirant stays in reserve.`,
     ]),
@@ -765,7 +765,7 @@ st({
     ply(1, 'S', 'Hunt for Blood', 'hfb');
     ply(1, 'S', 'Gory Tenacity', 'gten');
     act('gskc', 'E');
-    mv('gskc', [[14.2, 18.9]], { max: 3, charge: 1, l: 'Charge 2"' });
+    mv('gskc', [[14.2, 18.9]], { max: 3, charge: 1, a: 'Charge' });
     O('gskc').act = false;
     cp(0, -1);
     ply(0, 'S', 'Combat Doctrine: Tactical', 'cd');

@@ -58,10 +58,10 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | killzones/volkus.js | 57 | name, rules and actions, then every official map (one line per map). |
 | example/01-reference.js | 145 | Helpers, Chapter Tactics, tappable ploys and equipment of the example game |
 | example/02-map.js | 386 | Killzone data, terrain geometry, camera, drawing helpers |
-| example/03-draw.js | 443 | Drawing of the example map, operatives, markers |
+| example/03-draw.js | 463 | Drawing of the example map, operatives, markers |
 | example/04-ui.js | 495 | Example game window: CSS, buttons, score cards |
 | example/05-data.js | 255 | Datacards, faction rules, equipment, terrain and marker texts |
-| example/06-commands.js | 347 | Commands used by the steps: mv, shot, dmg, vp, cp, ply, st ... |
+| example/06-commands.js | 366 | Commands used by the steps: mv, shot, dmg, vp, cp, ply, st ... |
 | example/10-setup.js | 306 | Steps: setup |
 | example/11-tp1.js | 311 | Steps: Turning Point 1 |
 | example/12-tp2.js | 424 | Steps: Turning Point 2 |
