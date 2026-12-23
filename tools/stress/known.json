@@ -1,51 +1,4 @@
 {
- "dice.tieCrit": {
-  "sev": "critical",
-  "area": "Dice helper",
-  "title": "A critical success gets through although the defender could have blocked it: when a normal and a critical success do the same damage, the tracker blocks the normal one. Blaze tokens are therefore given too often.",
-  "fix": "Block the critical success first when the damage is the same.",
-  "code": "src/dice/roller.js: resolveShot",
-  "note": "With Disgustingly Resilient compare the average damage after its rolls: one hit of 4 can lose 1 damage, two hits of 2 cannot.",
-  "part": "attack sanctifiers"
- },
- "dice.resistDev": {
-  "sev": "critical",
-  "area": "Dice helper",
-  "title": "Disgustingly Resilient also reduces the damage of Devastating. The official FAQ says that this damage cannot be reduced.",
-  "fix": "Leave the damage of Devastating out of the 4+ rolls.",
-  "code": "src/dice/roller.js: resolveShot",
-  "part": "status stats",
-  "on": [
-   "wounds left of 14 after 3 damage of Devastating and 3 of the critical success, all rolls 6: 8 instead of 9"
-  ]
- },
- "dice.rendAuto": {
-  "sev": "important",
-  "area": "Dice helper",
-  "title": "Rending turns a dice into a critical success that Accurate retained without a roll. The official FAQ says that a dice can be retained only once.",
-  "fix": "Rending only counts normal successes that were rolled.",
-  "code": "src/dice/roller.js: evalAtk",
-  "part": "attack goremonger"
- },
- "dice.noIdleBlock": {
-  "sev": "small",
-  "area": "Dice helper",
-  "title": "In a fight a success has to strike when there is nothing to block. The rules also allow a block without effect, for example to keep an enemy alive.",
-  "fix": "Offer \"Block nothing\" as a small second button.",
-  "code": "src/dice/roller.js",
-  "part": "attack angel-of-death"
- },
- "fight.announced": {
-  "sev": "small",
-  "area": "Dice helper",
-  "title": "Fight with Iron Halo or Impending Apotheosis switched on: the button of the first normal strike still announces the full damage, sometimes even \"incapacitated\". The damage is then ignored.",
-  "fix": "Write \"0 damage\" and the name of the rule on the button.",
-  "code": "src/dice/roller.js: button d-strike",
-  "part": "pairs fight",
-  "on": [
-   "damage that is ignored"
-  ]
- },
  "status.helper.conditions": {
   "sev": "important",
   "area": "Dice helper",
@@ -89,28 +42,6 @@
   "part": "battle 1",
   "on": [
    "active operative: {\"side\":0,\"id\":\"p00\",\"counter\":false,\"done\":[],\"ap\":0} instead of null"
-  ]
- },
- "state.poison.mirror": {
-  "sev": "important",
-  "area": "Statuses and tokens",
-  "title": "Plague Marines against Plague Marines: nobody ever gets a Poison token. The rule only excludes friendly Plague Marines.",
-  "fix": "Ask for the side instead of the team.",
-  "code": "src/dice/roller.js: d-apply, d-fapply",
-  "part": "status tokens",
-  "on": [
-   "token after a wound from a Poison weapon: undefined instead of 1"
-  ]
- },
- "state.doused": {
-  "sev": "critical",
-  "area": "Statuses and tokens",
-  "title": "The Doused token stays on an operative after a fight with a Blaze weapon. It has to be removed after any use of a Blaze weapon against it.",
-  "fix": "Remove the token after a fight as well. After shooting the tracker already does it.",
-  "code": "src/dice/roller.js: d-fapply",
-  "part": "status tokens",
-  "on": [
-   "token after a fight: 1 instead of undefined"
   ]
  },
  "status.limited": {
@@ -727,17 +658,6 @@
    "the action is not offered"
   ]
  },
- "status.bladed.attacker": {
-  "sev": "critical",
-  "area": "Sanctifiers",
-  "title": "Bladed Stance (Death Cult Assassin) works only when retaliating. When the Assassin fights, nothing is offered.",
-  "fix": "Show the same button for the attacker.",
-  "code": "src/rules/operative-abilities.js: d-bs",
-  "part": "status limits",
-  "on": [
-   "the fight offers nothing for it"
-  ]
- },
  "status.persecutor": {
   "sev": "important",
   "area": "Sanctifiers",
@@ -1197,19 +1117,6 @@
   "part": "killzone",
   "on": [
    "errors of the program: [\"Cannot read properties of null (reading 'id')\"] instead of []"
-  ]
- },
- "text.german": {
-  "sev": "small",
-  "area": "Texts",
-  "title": "Three texts are still partly German: \"Vantage-Bonus\", \"Hot-Test\" and \"Mission actionen\".",
-  "fix": "Vantage bonus, Hot test, Mission actions.",
-  "code": "src/dice/roller.js: defPlan and the result of a shot; src/rules/operative-abilities.js: box of an op",
-  "part": "texts",
-  "on": [
-   "Hot-Test",
-   "Vantage-Bonus",
-   "actionen"
   ]
  },
  "battle.undolog": {

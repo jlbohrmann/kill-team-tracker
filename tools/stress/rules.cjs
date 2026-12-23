@@ -212,13 +212,15 @@ function shoot(s, q) {
      when that is equal it blocks the critical successes, because some of them do more than damage */
   const roll = pick(def, 'resist'),
     sure = pick(def, 'resistAlways') ? resistance(def, 0) : null,
-    expect = d => (q.tieCrit ? d : sure ? sure(d) : roll && d >= roll.min ? d - (7 - roll.on) / 6 : d);
+    expect = d => (q.tieCrit ? d : sure ? sure(d) : roll && d >= roll.min ? d - (7 - roll.on) / 6 : d),
+    /* a rule such as Iron Halo ignores one attack dice of those that get through */
+    spare = (c, n) => (has(def, 'ignoreAny') ? Math.max(c && expect(D.c), n && expect(D.n)) : has(def, 'ignoreNormal') && n ? expect(D.n) : 0);
   let best = null;
   for (let cc = 0; cc <= Math.min(CS, A.C); cc++) // critical saves on critical successes
     for (let nc = 0; nc <= Math.min(Math.floor(NS / 2), A.C - cc); nc++) {
       const remC = A.C - cc - nc,
         remN = Math.max(0, A.N - (CS - cc) - (NS - 2 * nc)),
-        dm = remC * expect(D.c) + remN * expect(D.n),
+        dm = remC * expect(D.c) + remN * expect(D.n) - spare(remC, remN),
         less = best ? best.dm - dm : 1;
       if (less > 1e-9 || (less > -1e-9 && (q.tieCrit ? remC > best.remC : remC < best.remC))) best = { dm, remC, remN };
     }

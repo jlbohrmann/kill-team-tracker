@@ -26,8 +26,8 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | ui/activation.js | 426 | The fixed steps of an activation (start effects, order, control range, action, end), the moment of each Firefight Ploy, and what happens after every tap |
 | rules/action-limits.js | 117 | Which actions, orders and weapons are possible right now, with the reason if not |
 | rules/rule-info.js | 501 | Texts of the info pop-ups (own summaries) |
-| rules/faction-rules.js | 376 | Chapter Tactics and other faction rules that change the game |
-| rules/operative-abilities.js | 666 | Abilities of single operatives |
+| rules/faction-rules.js | 382 | Chapter Tactics and other faction rules that change the game |
+| rules/operative-abilities.js | 670 | Abilities of single operatives |
 | rules/equipment-info.js | 305 | Long equipment explanations |
 | rules/tokens.js | 200 | One table of all operative tokens and team markers (Gore Tank, Poison, Totem ...) and their symbols beside the health bar. New team = new entry, see EXTENDING.md |
 | rules/effects.js | 184 | Active effects of an operative, colour-coded by the kind of rule they come from; totals of APL and Move |
@@ -48,7 +48,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | ui/side-panels.js | 228 | Operatives, scoring, ploys and rules tabs; objective marker states |
 | ui/setup.js | 253 | Setup screen and master render |
 | core/events.js | 642 | Click and input handling |
-| dice/roller.js | 999 | Dice roller: attack, defence, damage |
+| dice/roller.js | 1007 | Dice roller: attack, defence, damage |
 | dice/reroll.js | 235 | Re-rolls only through a rule that allows them: finds the available rules and the pop-up to choose one |
 | dice/attack.js | 335 | The guided attack inside an activation: target, attack dice, defence dice, damage (or a fight, one success at a time), one stage after the other |
 | dice/team-helpers.js | 223 | Team data in setup and dice roller |

@@ -425,7 +425,7 @@ const STATS = [
       }
   }],
   ['resilient.devastating', 'Disgustingly Resilient lowers the damage of a dice of 3 or more on a 4+, but never the damage of Devastating', async s => {
-    await s.meet([AoD, 'es'], [PM, 'war'], { active: 0 });
+    await s.meet([AoD, 'es'], [PM, 'war'], { tactics: [['Mobile', 'Hardy']], active: 0 });
     await s.run('hit', { mode: 'shoot', att: s.a, def: s.b, weapon: 'Bolt sniper rifle (mortis)', a: [6, 1, 1, 1], d: [1, 1, 1], resist: 6 });
     s.is((await s.op(s.b)).w, 9, 'wounds left of 14 after 3 damage of Devastating and 3 of the critical success, all rolls 6', 'dice.resistDev');
   }],
@@ -595,12 +595,22 @@ const LIMITS = [
     await s.run('aim', { mode: 'fight', att: s.a, def: s.b });
     s.ok(await s.run('says', 'Bladed Stance'), 'not mentioned before the roll', 'status.bladed.hint');
     await s.run('openFight', { a: [4, 4, 4, 1, 1, 1], b: [4, 4, 4, 1, 1, 1] });
-    s.ok((await s.run('controls', 'Bladed')).some(b => !b.off), 'the fight offers nothing for it');
-    if (!def) return;
+    const there = (await s.run('controls', 'Bladed')).some(b => !b.off);
+    s.ok(there, 'the fight offers nothing for it');
+    if (!there) return;
     for (const who of ['the attacker', 'both']) {
       await s.run('fightDo', 'n', 'strike');
       s.is((await s.run('controls', 'Bladed')).length, 0, `buttons for it after ${who} resolved a success`);
     }
+    await s.run('openFight', { a: [4, 4, 4, 1, 1, 1], b: [4, 4, 4, 1, 1, 1] });
+    await s.run('press', '#p-dice [data-a=d-bs]');
+    s.is([(await s.run('fightLook')).turn, await s.run('fightCan')], [def, [['n', 'n']]], 'who acts and what is possible after the tap (1 = the defender)');
+    const x2 = await s.run('fightDo', 'n', 'n');
+    s.is([x2.turn, x2.tok], [0, [[0, 2], [0, 2]]], 'after the block the normal order begins with the attacker; successes left');
+    s.is((await s.run('controls', 'Bladed')).length, 0, 'buttons for a second use');
+    /* nothing to block: only a critical success of the enemy, only normal ones of the Assassin */
+    await s.run('openFight', def ? { a: [6, 1, 1, 1, 1, 1], b: [4, 4, 1, 1, 1, 1] } : { a: [4, 4, 1, 1, 1, 1], b: [6, 1, 1, 1, 1, 1] });
+    s.is((await s.run('controls', 'Bladed')).length, 0, 'buttons for it although nothing can be blocked');
   }]),
   ...[0, 1].map(def => ['retribution.' + (def ? 'defender' : 'attacker'), `Fanatical Retribution: incapacitated while ${def ? 'retaliating' : 'fighting'}, the Persecutor strikes with one of its unresolved successes`, async s => {
     const x = [[SA, 'pers'], [AoD, 'aiw']],
