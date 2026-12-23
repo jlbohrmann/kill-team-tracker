@@ -179,7 +179,7 @@ const nap = p => p.evaluate(() => window.__ev('kwRun()'));
     const [width, height] = SIZES[size], ctx = await br.newContext({ viewport: { width, height }, hasTouch: width < 900, isMobile: width < 900 }), p = await ctx.newPage();
     await p.route(/^https?:/, r => r.abort());
     p.on('pageerror', e => errs.push(size + ': ' + e.message));
-    await p.addInitScript(() => { window.confirm = () => true; window.open = () => null; });
+    await p.addInitScript(() => { window.confirm = () => true; window.open = () => null; Element.prototype.scrollIntoView = () => {}; /* smooth scrolling would go on during the next screen */ });
     /* the maps are not checked here: leave out the drawing, it costs most of the time */
     if (!SCREENS && !SHOTS) await p.addInitScript(() => { for (const k of ['fill', 'stroke', 'fillRect', 'strokeRect', 'clearRect', 'fillText', 'strokeText', 'drawImage', 'putImageData']) CanvasRenderingContext2D.prototype[k] = () => {}; });
     await p.addInitScript(lib);
