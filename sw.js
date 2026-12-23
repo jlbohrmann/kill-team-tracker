@@ -1,5 +1,5 @@
 /* Kill Team Tracker – offline cache. Bump VERSION when files change. */
-const VERSION = 'kt-v32';
+const VERSION = 'kt-v33';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png',
   'icon-maskable-512.png', 'favicon-32.png', 'fonts/fonts.css', 'fonts/Barlow-400.woff2', 'fonts/Barlow-500.woff2',
   'fonts/Barlow-600.woff2', 'fonts/BarlowCondensed-500.woff2', 'fonts/BarlowCondensed-600.woff2', 'fonts/BarlowCondensed-700.woff2'];

@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Kill Team">
-<meta name="kt-app-version" content="v32 · 1797992087-0550 · 2026-12-23">
+<meta name="kt-app-version" content="v33 · 1797993983-c024 · 2026-12-23">
 <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAABr0lEQVR4nGMUEhFkoCVgIlXDORPdcya6NLSAVMBIZBBhutrozGUqWEBMaOC3CV8QIZtudOYyBGEait8RLPiNxuM6uBQ82rEqxhJExJhOvBacQUS86fgVo1uAx7PE2IEZHygWkG06HjtontEIWJCSEHXr0lE9HS13F4dbl44mxkXMntpz69JROHJzsSfWAqzhw8zMzMDAwMTEmJ4c+/HT51VrNx0+dnLjlp0MDAyPHj9dvW7LkyfPkdVjhhL2fIAGLM1NdLQ1psyY//Xrt0VLV/Px8vj7uJ89f6m6oZ2gXqLiID4m7Pv3H4uWrSZGMRpgYUD1EdaAEhIU+P79x+/fv/GbhdUconzw9NlzTk4OH09Xot2NAEwMsIIMwkdmw0FNY+fnL1/Cgnzxm4XVHCZkaQYcRePXr9+27dirq6OprqaC3w7MECYQRP/+/WNgYPj37//aDVsZGBhCAr0ZGBj+/f8PlyIIUEpTCosKrCag+ABPKJFnOroFlNiBy/c444AkO/AoxmIBcl2I1Sw0cfw1IPayCB5QeDSjNQmwmsNAh2bLQDe8cNlEfF4ZNG1TsgEAfkHhoELCWFkAAAAASUVORK5CYII=">
 <style>@font-face {
   font-family: 'Barlow';
@@ -169,7 +169,7 @@ table.vp{width:100%;border-collapse:collapse;font-size:15px}
 table.vp th,table.vp td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:center}
 table.vp th:first-child,table.vp td:first-child{text-align:left}
 table.vp td button{min-height:34px;min-width:34px;padding:0 6px;font-size:13px}
-table.vp td:first-child{overflow-wrap:anywhere}
+table.vp td:first-child{overflow-wrap:break-word}
 @media(max-width:520px){table.vp{font-size:14px}table.vp th,table.vp td{padding:6px 2px}.vpe tr{display:grid;grid-template-columns:1fr 1fr 72px;align-items:center;border-bottom:1px solid var(--line)}.vpe th:first-child{display:none}.vpe td:first-child{grid-column:1/-1}table.vpe th,table.vpe td{border:0}table.dct{font-size:12.5px}}
 table.vp .tot{font-family:var(--hd);font-size:22px;font-weight:700}
 .rules h3{font-size:22px;margin:14px 0 4px}
@@ -181,7 +181,7 @@ table.vp .tot{font-family:var(--hd);font-size:22px;font-weight:700}
 .acts.opl{grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}.acts.opl .pm>button:first-child{flex-wrap:nowrap;align-items:center}
 .tdbox{border:1px dashed var(--npo);border-radius:10px;padding:10px;margin:8px 0}.acts button.lead{border-color:var(--ink)}
 .tk{display:inline-flex;align-items:center;text-align:left;line-height:1.25;min-height:34px!important;padding:0 10px!important;font-size:13px!important;border-radius:99px}.tk.on{background:#5b2a24;border-color:#e0483e;color:#ffd7d2}
-table.wt{width:100%;border-collapse:collapse;margin:6px 0;font-size:13px}table.wt td{border-bottom:1px solid var(--line);padding:3px 4px}table.wt td:first-child,table.wt td:last-child{overflow-wrap:anywhere}
+table.wt{width:100%;border-collapse:collapse;margin:6px 0;font-size:13px}table.wt td{border-bottom:1px solid var(--line);padding:3px 4px}table.wt td{overflow-wrap:break-word}
 .wpick{margin:8px 0}.wpick .acts{margin-top:4px}.wpick button.on{background:var(--ink);color:#1a1c19}.wpick button.on i{color:#1a1c19}
 .fg4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}.fg4 label:first-child{grid-column:1/-1}
 @media(max-width:560px){.fg4{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -345,8 +345,8 @@ table.wt th{text-align:left;font-weight:600;color:var(--mut);padding:3px 4px}tab
 .fl-w{display:grid;grid-template-columns:auto minmax(30px,1fr) auto;gap:8px;align-items:center;margin-top:4px;font-size:13.5px}.fl-w i{height:7px;border-radius:4px;background:#0f110e;overflow:hidden}.fl-w u{display:block;height:100%}
 /* one line per operative (opLine in ui/datacards.js); tapping opens stats and buttons */
 .ol{border:1px solid var(--line);border-left:4px solid var(--c);border-radius:8px;background:#1d201b;margin-bottom:6px}.ol.x>summary{opacity:.75}.ol.dead>summary{opacity:.5}
-.ol>summary{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 10px;cursor:pointer;list-style:none}.ol>summary::-webkit-details-marker{display:none}
-.ol>summary>b{flex:1;font-weight:600;line-height:1.2;overflow-wrap:anywhere}.ol .hpr{flex:0 0 auto}.ol .hpr .hp{flex:none;width:74px;min-width:0}
+.ol>summary{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-height:44px;padding:4px 10px;cursor:pointer;list-style:none}.ol>summary::-webkit-details-marker{display:none}
+.ol>summary>b{flex:1 1 92px;min-width:92px;font-weight:600;line-height:1.2;overflow-wrap:anywhere}.ol .hpr{flex:0 0 auto;margin-left:auto}.ol .hpr .hp{flex:none;width:74px;min-width:0}
 .olb{display:grid;gap:8px;padding:4px 10px 10px}.ol .fca button{min-height:38px;font-size:14px}
 .fxd{font-size:14px;margin-top:6px}.fxb{margin-top:10px}.fxb h4{margin:0 0 6px;font-size:15px}
 details.fold{margin:8px 0}.fold .tlx{color:var(--p1);text-decoration:underline;margin-left:8px}.fold>summary .fxr{display:inline-flex;vertical-align:middle}
@@ -356,6 +356,8 @@ details.fold{margin:8px 0}.fold .tlx{color:var(--p1);text-decoration:underline;m
 @media(max-width:700px){.pl .nm,.pl .tm{grid-column:1/-1}.pl .vpb,.pl .cpv{grid-row:3}.pl .vpb{grid-column:1;text-align:left}.pl .cpv{grid-column:3}.pl .cpv button{min-width:36px;min-height:36px}}
 .tk>.srcb{margin-right:3px}.tk>b{margin-right:6px;font-size:13px}
 .row>.ckl{min-height:34px}
+@media(max-width:520px){table.wt{font-size:12.5px}table.wt td,table.wt th{padding:3px 2px}.nembox,.nembox .box{padding:8px}#tut table.vp{font-size:12.5px}#tut table.vp th,#tut table.vp td{padding:6px 1px}}
+.olf{flex:1 0 100%;display:flex;flex-wrap:wrap;gap:4px;padding-bottom:2px}
 /* only in the standalone app: ⋯ menu, safe areas */
 #top{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
 body{padding-bottom:env(safe-area-inset-bottom)}
@@ -384,8 +386,8 @@ body.testing [data-a=resetall],body.testing [data-x=export],body.testing [data-x
     <button data-ex="open" id="x-ex">▶ Example game</button>
     <button data-x="testing" id="x-test">Start testing mode</button>
     <p id="x-msg">Saves the current game, setup, rosters, ploys and saved weapons as a file.</p>
-    <p class="vv">Version v32</p>
-    <p>Claude 1797992087-0550 · Build 2026-12-23</p>
+    <p class="vv">Version v33</p>
+    <p>Claude 1797993983-c024 · Build 2026-12-23</p>
     <p id="x-ver"></p>
   </div></details>
 </div></header>
@@ -3090,7 +3092,7 @@ const TD = {
       ],
     ],
     ploys: [
-      ['The Emperor Protects', 'S', 'Sermon operatives: re-roll all defence dice of one result.'],
+      ['The Emperor Protects', 'S', 'Sermon operatives: re-roll any defence dice of one result.'],
       ['Fervent Brawl', 'S', 'Melee weapons gain Ceaseless for Sermon operatives.'],
       ['Zealous Persecution', 'S', 'Melee weapons gain Lethal 5+ after a Charge.'],
       ['Rally the Flock', 'S', 'Sermon operatives perform a free Dash or short Fall Back towards the ORATOR (not in TP1).'],
@@ -4974,14 +4976,14 @@ const PLOYX = {
   },
   sanctifiers: {
     'The Emperor Protects': {
-      k: 'Sermon operatives: re-roll all defence dice of one result.',
+      k: 'Sermon operatives: re-roll any defence dice of one result.',
       e: [
-        'Until the end of the TP: when one of your Sanctifiers benefiting from the SERMON is shot at, you can re-roll all defence dice with one particular result, for example all 2s.',
+        'Until the end of the TP: when one of your Sanctifiers benefiting from the SERMON is shot at, you can re-roll any of your defence dice results of one result (e.g. results of 2).',
       ],
       x: 'Your Sanctifiers within 3" of the ORATOR benefit from the SERMON (within 6" if the ORATOR is a Confessor).',
       m: 's',
       r: 'd',
-      dn: 'Target benefits from the SERMON: re-roll all defence dice with one chosen result.',
+      dn: 'Target benefits from the SERMON: re-roll any defence dice of one chosen result.',
     },
     'Fervent Brawl': {
       k: 'Sermon operatives: melee weapons Ceaseless.',
@@ -5309,8 +5311,10 @@ function ffCard(s, o, btn, note) {
 function opLine(s, o, full) {
   const k = (full ? 'ol-' : 'oq-') + s + '-' + o.id,
     d = `data-s="${s}" data-id="${o.id}"`,
-    st = opState(o);
-  return `<details class="ol${o.inc ? ' dead' : o.st === 'X' ? ' x' : ''}" style="--c:${col(s)}" data-k="${esc(k)}" ${OPEN.has(k) ? 'open' : ''}><summary>${o.inc ? '' : ordSym(o.order)}<b>${esc(o.name)}</b>${st === 'ready' ? '' : `<span class="sm mut">${st}</span>`}${hpRow(s, o)}</summary><div class="olb"><div class="fcs sm">${opStats(s, o)}${fxChips(s, o)}</div><div class="fca">${full ? wBtn(s, o, -3) : ''}${wBtn(s, o, -1)}${wBtn(s, o, 1)}${
+    st = opState(o),
+    /* effects stay visible on the closed line; being injured is already shown by the red bar */
+    fx = fxChips(s, o, e => !e.inj);
+  return `<details class="ol${o.inc ? ' dead' : o.st === 'X' ? ' x' : ''}" style="--c:${col(s)}" data-k="${esc(k)}" ${OPEN.has(k) ? 'open' : ''}><summary>${o.inc ? '' : ordSym(o.order)}<b>${esc(o.name)}</b>${st === 'ready' ? '' : `<span class="sm mut">${st}</span>`}${hpRow(s, o)}${fx ? `<span class="olf">${fx}</span>` : ''}</summary><div class="olb"><div class="fcs sm">${opStats(s, o)}${fxChips(s, o, e => e.inj)}</div><div class="fca">${full ? wBtn(s, o, -3) : ''}${wBtn(s, o, -1)}${wBtn(s, o, 1)}${
     full
       ? `<button data-a="ord" ${d}>Order ↔</button><button data-a="st" ${d}>${o.st === 'R' ? '→ expended' : '→ ready'}</button><button data-a="kill" ${d}>${o.inc ? 'Back' : 'Incapacitate'}</button>`
       : ''
@@ -7588,8 +7592,8 @@ function fxOwn(s, o) {
   if (o.inc) return L;
   if (isInj(o)) {
     const ig = o.nem ? '' : injIgn(s);
-    if (ig) L.push({ c: srcOf(ig), n: ig, t: 'injured, but the changes to its stats are ignored', sh: 'injury ignored' });
-    else L.push({ c: 'C', n: 'Injured', t: 'Move −2" (minimum 4"), Hit of its weapons worsened by 1' + (o.nem ? ' (note exceptions from traits)' : ''), sh: '', bad: 1, k: 'kw|inj' });
+    if (ig) L.push({ c: srcOf(ig), n: ig, t: 'injured, but the changes to its stats are ignored', sh: 'injury ignored', inj: 1 });
+    else L.push({ c: 'C', n: 'Injured', t: 'Move −2" (minimum 4"), Hit of its weapons worsened by 1' + (o.nem ? ' (note exceptions from traits)' : ''), sh: '', bad: 1, k: 'kw|inj', inj: 1 });
   }
   const ap = o.nem ? [] : aplFx(a, o),
     res = ap.length && ctO(s, o, 'Resolute');
@@ -7643,9 +7647,9 @@ function fxAlways(s, o) {
   return L;
 }
 /* short chips on an operative card; tokens are drawn beside the health bar instead */
-const fxChips = (s, o) =>
+const fxChips = (s, o, f) =>
   fxOwn(s, o)
-    .filter(e => !e.tk)
+    .filter(e => !e.tk && (!f || f(e)))
     .map(e => `<span class="fxc${e.bad ? ' bad' : ''}" style="--s:${SRC[e.c][1]}" title="${esc(SRC[e.c][0] + ': ' + e.n + ', ' + e.t)}">${srcB(e.c)}<span>${esc(e.n)}${e.sh ? ' <b>' + esc(e.sh) + '</b>' : ''}</span></span>`)
     .join('');
 const fxRow = e =>
@@ -15676,7 +15680,7 @@ function activeRules(p) {
 function dieHtml(x, k, grp, i) {
   const lab = x.auto ? 'A' : x.v,
     q = D().tap !== 'set' && rrSel(grp),
-    can = !x.auto && (D().tap === 'set' ? !(D().res.f && grp !== 'd') : rrOpen(grp, x) && rrRules(grp).length > 0);
+    can = !x.auto && (D().tap === 'set' ? !(D().res.f && grp !== 'd') : rrRules(grp).some(r => rrFits(grp, r, x)));
   return `<button class="die ${k}${can ? '' : ' norr'}${x.auto ? ' auto' : ''}${x.rr ? ' rr' : ''}${q && q.i.includes(i) ? ' sel' : ''}${x.fresh ? ' roll' : ''}" data-a="d-die" data-g="${grp}" data-i="${i}" aria-label="Dice ${lab}" title="${can ? (D().tap === 'set' ? 'Change value' : 'Re-roll: choose a rule') : x.rr ? 'Already re-rolled' : 'No re-roll available'}" ${can ? '' : 'disabled'}>${lab}</button>`;
 }
 function effList(L) {
@@ -15953,11 +15957,9 @@ function onDiceClick(a, t) {
         r = R && rrRules(q).find(y => y.k === k);
       hideInfo();
       if (!r) break;
-      if (r.how === 'any') rrStart(q, k, +i);
-      else {
-        const L = rrDice(q);
-        rrDo(q, r.how === 'one' ? [+i] : L.map((x, j) => j).filter(j => rrOpen(q, L[j]) && L[j].v === L[+i].v), k);
-      }
+      /* with several possible dice the player first marks them */
+      if (r.how !== 'one') rrStart(q, k, +i);
+      if (r.how === 'one' || (r.how === 'val' && rrSel(q).i.length === 1)) rrDo(q, [+i], k);
       break;
     }
     case 'd-rrs':
@@ -16260,7 +16262,9 @@ function diceFromAct(k) {
   S.tab = 'dice';
 }
 /* dice/reroll: Re-rolls only through a rule that allows them: finds the available rules and the pop-up to choose one */
-/* R.ru = rules used in this roll: 'a:bal' = Balanced used for the attacker's dice. how: one = one dice, val = all dice with the tapped result, any = any dice */
+/* R.ru = rules used in this roll: 'a:bal' = Balanced used for the attacker's dice. how: one = one dice, val = any dice of one result, any = any dice.
+   Several dice can be re-rolled one after the other, seeing each result first (Core Rules, Dice): 'any' stays available for the other dice, 'val' for
+   the other dice of the same result (R.ru holds that result, the rule carries it as v). */
 /* R.rs = re-roll being chosen: { g: group of dice, k: rule, i: [marked dice] }. Works the same for attack dice (a), the defender's dice in a fight (b) and defence dice (d) */
 const rrSide = grp => (grp === 'a' ? 0 : 1);
 function rrBlocked(grp) {
@@ -16286,8 +16290,10 @@ function rrRules(grp) {
   if (!R || rrBlocked(grp)) return L;
   const HOW = { bal: 'one', cea: 'val', rel: 'any' },
     add = (k, n, how, note, x) => {
-      if (L.some(y => y.k === k) || (k !== 'team' && k !== 'cr' && ru[grp + ':' + k])) return;
-      L.push(Object.assign({ k, n, how, note }, x));
+      if (L.some(y => y.k === k) || (how === 'one' && k !== 'cr' && ru[grp + ':' + k])) return;
+      const v = how === 'val' ? ru[grp + ':' + k] : 0;
+      if (v && !rrDice(grp).some(y => rrOpen(grp, y) && y.v === v)) return;
+      L.push(Object.assign({ k, n, how, note }, v && { v }, x));
     };
   if (w) ['bal', 'cea', 'rel'].forEach(k => rl(w, k) && add(k, WRK[k][1], HOW[k], 'Weapon rule of ' + (w.n || 'the weapon')));
   if (G && !npo && S.cfg.p[s]) {
@@ -16318,7 +16324,8 @@ function rrRules(grp) {
       S.cfg.p[s].ploys
         .filter(x => x.n === 'Ardent Eradication' && tm === 'sanctifiers')
         .forEach(x => {
-          if (!ployWhy(s, x)) add('ard', x.n, 'any', 'Firefight Ploy. ' + plx(s, x.n).dn, { cp: freeP(s, x) ? 0 : +x.c, id: x.id });
+          if (ru['a:ard']) add('ard', x.n, 'any', 'Firefight Ploy, already used for this roll.');
+          else if (!ployWhy(s, x)) add('ard', x.n, 'any', 'Firefight Ploy. ' + plx(s, x.n).dn, { cp: freeP(s, x) ? 0 : +x.c, id: x.id });
         });
     if (grp === 'a' && m === 's' && G.eq && G.eq[s]) {
       if (o && o.ammoTP === G.tp) add('ammo', 'Ammo Cache', 'one', 'Ammo Resupply performed this Turning Point.');
@@ -16339,6 +16346,8 @@ function rrRules(grp) {
   return L;
 }
 const rrOpen = (grp, x) => !!x && !x.auto && !x.rr && !(D().res.f && grp !== 'd');
+/* can this rule re-roll this dice? */
+const rrFits = (grp, r, x) => rrOpen(grp, x) && (!r.v || x.v === r.v);
 /* dice that count in this roll: cover saves can reduce the number of defence dice */
 const rrDice = grp => (grp === 'd' ? D().res.d.slice(0, defPlan(evalAtk(0, D().res.a)).roll) : D().res[grp]);
 const rrCls = (grp, x) => {
@@ -16351,7 +16360,7 @@ function rrSel(grp) {
     q = R && R.rs;
   if (!q || q.g !== grp || (R.f && grp !== 'd')) return null;
   const r = rrRules(grp).find(y => y.k === q.k);
-  return r ? { r, i: q.i.filter(i => rrOpen(grp, rrDice(grp)[i])) } : null;
+  return r ? { r, i: q.i.filter(i => rrFits(grp, r, rrDice(grp)[i])) } : null;
 }
 /* choose a rule; without a tapped dice the fails are marked in advance */
 function rrStart(grp, k, i) {
@@ -16360,11 +16369,12 @@ function rrStart(grp, k, i) {
   if (!r) return;
   const l = rrDice(grp)
       .map((x, j) => ({ x, i: j }))
-      .filter(({ x }) => rrOpen(grp, x)),
+      .filter(({ x }) => rrFits(grp, r, x)),
     fail = l.filter(({ x }) => rrCls(grp, x) === 'f').sort((p, q) => p.x.v - q.x.v);
-  let m = i != null ? [i] : fail.map(y => y.i);
+  let m = i != null ? (r.how === 'val' ? l.filter(y => y.x.v === rrDice(grp)[i].v).map(y => y.i) : [i]) : fail.map(y => y.i);
   if (i == null && r.how === 'one') m = m.slice(0, 1);
-  if (i == null && r.how === 'val' && fail.length) {
+  if (i == null && r.how === 'val' && r.v) m = l.map(y => y.i);
+  else if (i == null && r.how === 'val' && fail.length) {
     const n = v => fail.filter(y => y.x.v === v).length,
       v = fail.map(y => y.x.v).sort((p, q) => n(q) - n(p) || p - q)[0];
     m = l.filter(y => y.x.v === v).map(y => y.i);
@@ -16377,9 +16387,11 @@ function rrTap(grp, i) {
     { r, i: m } = rrSel(grp),
     L = rrDice(grp),
     on = m.includes(i);
-  if (r.how === 'any') q.i = on ? m.filter(j => j !== i) : m.concat(i);
-  else if (on) q.i = [];
-  else q.i = r.how === 'one' ? [i] : L.map((x, j) => j).filter(j => rrOpen(grp, L[j]) && L[j].v === L[i].v);
+  if (!rrFits(grp, r, L[i])) return;
+  if (on) q.i = m.filter(j => j !== i);
+  else if (r.how === 'one') q.i = [i];
+  else if (r.how === 'any' || (m.length && L[m[0]].v === L[i].v)) q.i = m.concat(i);
+  else q.i = L.map((x, j) => j).filter(j => rrFits(grp, r, L[j]) && L[j].v === L[i].v);
 }
 /* below the dice of each side: its re-roll rules, or the dice being chosen */
 function rrBar(grp) {
@@ -16390,7 +16402,7 @@ function rrBar(grp) {
     n = q && q.i.length;
   if (!L || !rrDice(grp).some(x => rrOpen(grp, x))) return '';
   if (q)
-    return `<div class="rrb"><p class="sm"><b>${esc(q.r.n)}</b>: ${{ one: 'tap the dice to re-roll.', val: 'tap a dice, all with the same result are marked.', any: 'tap all dice to re-roll.' }[q.r.how]}</p><button class="pri" data-a="d-rrgo" data-g="${grp}" ${n ? '' : 'disabled'}>Re-roll ${n || ''} dice${q.r.cp ? ` · ${q.r.cp}CP` : ''}</button><button data-a="d-rrx">Cancel</button></div>`;
+    return `<div class="rrb"><p class="sm"><b>${esc(q.r.n)}</b>: ${{ one: 'tap the dice to re-roll.', val: q.r.v ? `only dice showing ${q.r.v}.` : 'any dice of one result. Tap a marked dice to keep it.', any: 'tap all dice to re-roll.' }[q.r.how]}</p><button class="pri" data-a="d-rrgo" data-g="${grp}" ${n ? '' : 'disabled'}>Re-roll ${n || ''} dice${q.r.cp ? ` · ${q.r.cp}CP` : ''}</button><button data-a="d-rrx">Cancel</button></div>`;
   if (L.length)
     return `<div class="rrb"><span class="sm mut">Re-roll:</span>${L.map(r => `<button data-a="d-rrs" data-g="${grp}" data-k="${r.k}">${esc(r.n)}${r.cp != null ? ` · ${r.cp}CP` : ''}</button>`).join('')}</div>`;
   if (s === 1 && pve()) return '';
@@ -16402,8 +16414,8 @@ function rrInfo(grp, i) {
     x = R && R[grp] && R[grp][i];
   if (!rrOpen(grp, x)) return null;
   const s = rrSide(grp) ? D().ds : D().as,
-    L = rrRules(grp);
-  const eff = { one: 'Re-rolls this dice', val: 'Re-rolls all dice showing ' + x.v, any: 'Re-rolls this dice and any others you mark next' };
+    L = rrRules(grp).filter(r => rrFits(grp, r, x));
+  const eff = { one: 'Re-rolls this dice', val: 'Re-rolls any dice showing ' + x.v, any: 'Re-rolls this dice and any others you mark next' };
   return {
     t: 'Re-roll the ' + x.v + ': which rule?',
     s: esc(pname(s)) + ' · ' + (grp === 'd' ? 'defence dice' : 'attack dice'),
@@ -16420,7 +16432,7 @@ function rrDo(grp, m, k) {
     l = R ? m.map(i => rrDice(grp)[i]).filter(x => rrOpen(grp, x)) : [],
     r = l.length && rrRules(grp).find(y => y.k === k),
     s = rrSide(grp) ? d.ds : d.as;
-  if (!r || (r.how === 'one' && l.length > 1) || (r.how === 'val' && l.some(x => x.v !== l[0].v))) return;
+  if (!r || (r.how === 'one' && l.length > 1) || (r.how === 'val' && l.some(x => x.v !== (r.v || l[0].v)))) return;
   delete R.rs;
   push();
   R.ru = R.ru || {};
@@ -16434,7 +16446,7 @@ function rrDo(grp, m, k) {
     if (!(o && o.ammoTP === G.tp)) G.eq[s].ammo--;
     if (o) o.ammoTP = G.tp;
   }
-  R.ru[grp + ':' + k] = 1;
+  R.ru[grp + ':' + k] = r.how === 'val' ? l[0].v : 1;
   const old = l.map(y => y.v);
   l.forEach(y => {
     y.v = d6();
@@ -19518,7 +19530,7 @@ function ssScoreApply() {
     const b = e.target.closest('[data-x]');
     if (!b) return;
     if (b.dataset.x === 'export') {
-      const data = { app: 'kt-tracker', v: 1, appVersion: 'v32', at: new Date().toISOString(), state: S, lib: LIB };
+      const data = { app: 'kt-tracker', v: 1, appVersion: 'v33', at: new Date().toISOString(), state: S, lib: LIB };
       const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -19718,7 +19730,7 @@ const EXW = [
     'Lumbering Death',
     'lum',
     'Strategy Ploy · Plague Marines · 1CP',
-    'Until the end of the Turning Point, Plague Marine weapons have Ceaseless (re-roll all dice showing one chosen result) if the operative moved no more than 3" in its activation, and always when retaliating.',
+    'Until the end of the Turning Point, Plague Marine weapons have Ceaseless (re-roll any dice showing one chosen result) if the operative moved no more than 3" in its activation, and always when retaliating.',
   ],
   [
     'Poisonous Demise',
@@ -22814,7 +22826,7 @@ st({
     ]) +
     UL([
       'Ready: Plague Marines +1CP (2), Angels of Death +2CP (6).',
-      '<b>Plague Marines: Lumbering Death (1CP).</b> Their weapons gain <b>Ceaseless</b> (re-roll all dice showing one chosen result) when the operative has moved no more than 3" in its activation, and always when striking back.',
+      '<b>Plague Marines: Lumbering Death (1CP).</b> Their weapons gain <b>Ceaseless</b> (re-roll any dice showing one chosen result) when the operative has moved no more than 3" in its activation, and always when striking back.',
       '<b>Angels of Death: Combat Doctrine, Assault (0CP).</b> Balanced in melee. The Sergeant\'s Doctrine Warfare makes Assault free once per battle, just as it did Tactical in TP 2. CP: Angels of Death 6, Plague Marines 1.',
     ]),
   f: { all: 1, d: 36 },

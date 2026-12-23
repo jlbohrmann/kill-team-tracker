@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v33 (2026-12-23)
+- Artifact version: `1797993983-c024`
+- Artifact SHA-256: `25e14f761270f1ae…`
+- Operative lines: effects such as APL −1, Mania or Gore-Fuel are visible without opening the line, long names keep their space beside tokens. Re-rolls of several dice can be done one after the other again; Ceaseless and The Emperor Protects can leave out single dice.
+
 ## v32 (2026-12-23)
 - Artifact version: `1797992087-0550`
 - Artifact SHA-256: `57f3afe7982f2d1e…`
