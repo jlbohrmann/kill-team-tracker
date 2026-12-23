@@ -880,6 +880,35 @@ function LIB() {
     const r = D().res[grp];
     return r.map(x => [x.v, !!x.rr]);
   };
+  /* the dice of a group now: [result, already re-rolled, automatically retained] */
+  T.rolled = grp => (D().res && D().res[grp] ? D().res[grp].map(x => [x.v, !!x.rr, !!x.auto]) : []);
+  /* re-rolls these dice with a rule. The choice of several dice at once came with v32; before, one tap = one re-roll.
+     Returns '' or why it is not possible */
+  T.rerollSet = (grp, idx, name) => {
+    const rule = T.rerolls(grp, idx[0]).find(x => x[0].toLowerCase().includes(name.toLowerCase()));
+    if (!rule) return 'not offered';
+    const start = document.querySelector(`#p-dice [data-a=d-rrs][data-g=${grp}][data-k="${rule[2]}"]`);
+    if (!start) {
+      for (const i of idx) {
+        if (T.rolled(grp)[i][1]) continue; // re-rolled together with another one
+        if (!T.rerolls(grp, i).some(x => x[2] === rule[2])) return 'not offered for the next dice';
+        T.reroll(grp, i, rule[2]);
+      }
+      return '';
+    }
+    start.click();
+    const marked = () => $$(`#p-dice .die.sel[data-g=${grp}]`).map(e => +e.dataset.i),
+      die = i => press(`#p-dice [data-a=d-die][data-g=${grp}][data-i="${i}"]`);
+    for (const i of marked()) if (!idx.includes(i) && marked().includes(i)) die(i);
+    for (const i of idx) if (!marked().includes(i)) die(i);
+    if (marked().sort().join() !== idx.slice().sort().join()) {
+      const l = marked().join();
+      press('#p-dice [data-a=d-rrx]');
+      return 'other dice are marked: ' + l;
+    }
+    press('#p-dice [data-a=d-rrgo]');
+    return '';
+  };
   T.atk = () => [atkOf('aw'), atkOf('dw')];
   /* effects the tracker lists for an operative */
   T.effects = id => {

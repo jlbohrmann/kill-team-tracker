@@ -1,0 +1,109 @@
+/* Re-rolls, for the player who attacks and for the one who defends. Official rules (Core Rules, Dice; Command Re-roll; Weapon Rules):
+   a dice is never re-rolled twice, automatically retained dice cannot be re-rolled, a rule for several dice can be used dice by dice
+   (the result of one re-roll is seen before the next one is decided), Command Re-roll is the only ploy without a limit per Turning Point. */
+const { tell } = require('./status.cjs');
+const AoD = 'angel-of-death',
+  PM = 'plague-marines',
+  GM = 'goremonger',
+  SA = 'sanctifiers';
+/* a roll of the active operative a against b: s.a, s.b as in the stories of status.cjs. dice: {a, d} or {a, b} */
+async function roll(s, mode, a, b, w, dice, o) {
+  await s.meet(a, b, Object.assign({ active: 0, tactics: [['Mobile', 'Hardy'], ['Mobile', 'Hardy']] }, o));
+  await s.run('act', mode === 'shoot' ? 'sht' : 'fgt');
+  await s.run('aim', { mode, att: s.a, def: s.b, c: mode === 'shoot' ? { cover: 'none' } : {} });
+  await s.run('arm', 0, w[0]);
+  if (w[1]) await s.run('arm', 1, w[1]);
+  await s.run('shotNow', dice);
+}
+const done = async (s, grp) => (await s.run('rolled', grp)).map(x => (x[1] ? 1 : 0)).join('');
+const names = async (s, grp, i) => (await s.run('rerolls', grp, i)).map(x => x[0]);
+/* the four rolls: [who, mode, dice of the group, side of the player] */
+const ROLLS = [
+  ['attacker, shooting', 'shoot', 'a', 0, [AoD, 'iw'], [PM, 'icon'], ['Bolt rifle'], { a: [1, 2, 4, 5], d: [1, 2, 4] }],
+  ['defender, being shot at', 'shoot', 'd', 1, [AoD, 'iw'], [PM, 'icon'], ['Bolt rifle'], { a: [1, 2, 4, 5], d: [1, 2, 4] }],
+  ['attacker, fighting', 'fight', 'a', 0, [AoD, 'cap'], [PM, 'icon'], ['Power fist', 'Plague knife'], { a: [1, 2, 4, 5, 5], b: [1, 2, 4, 5, 5] }],
+  ['defender, retaliating', 'fight', 'b', 1, [AoD, 'cap'], [PM, 'icon'], ['Power fist', 'Plague knife'], { a: [1, 2, 4, 5, 5], b: [1, 2, 4, 5, 5] }],
+];
+const STORIES = [
+  ['command', 'Command Re-roll: one dice for 1CP, as often as there are CP, for both players', async s => {
+    for (const [who, mode, grp, side, a, b, w, dice] of ROLLS) {
+      await roll(s, mode, a, b, w, dice);
+      await s.run('cp', [2, 2]);
+      for (const [i, cp] of [[0, 1], [1, 0]]) {
+        const why = await s.run('rerollSet', grp, [i], 'Command Re-roll');
+        if (why) {
+          s.no(`${who}: Command Re-roll for dice ${i + 1}: ${why}`);
+          break;
+        }
+        const c = (await s.run('state')).cp;
+        s.is([c[side], c[1 - side]], [cp, 2], `${who}: CP of both players after ${i + 1} re-roll${i ? 's' : ''}`);
+        s.is((await s.run('rolled', grp))[i][1], true, `${who}: dice ${i + 1} is re-rolled`);
+      }
+      s.is((await names(s, grp, 2)).filter(n => /Command/.test(n)), [], `${who}: offered without CP`);
+    }
+  }],
+  ['twice', 'No dice is re-rolled twice, whatever the rule', async s => {
+    for (const [who, mode, grp, , a, b, w, dice] of ROLLS) {
+      await roll(s, mode, a, b, w, dice);
+      await s.run('cp', [3, 3]);
+      if (!(await s.run('rerollSet', grp, [0], 'Command Re-roll'))) s.is(await names(s, grp, 0), [], `${who}: rules offered for a dice that was re-rolled`);
+    }
+  }],
+  ['balanced', 'Balanced: one dice; afterwards a Command Re-roll for another one is possible', async s => {
+    await roll(s, 'shoot', [AoD, 'iw'], [PM, 'icon'], ['Bolt rifle'], { a: [1, 2, 4, 5], d: [1, 2, 4] }, { ploys: [['Combat Doctrine'], []], choice: { 'Combat Doctrine': 'Devastator' } });
+    s.is(await s.run('rerollSet', 'a', [0], 'Combat Doctrine'), '', 'first dice');
+    const l = await names(s, 'a', 1);
+    s.is([l.some(n => /Combat Doctrine/.test(n)), l.some(n => /Command/.test(n))], [false, true], 'Combat Doctrine and Command Re-roll offered for the second dice');
+  }],
+  ['ceaseless', 'Ceaseless: any dice of one result, not a second result', async s => {
+    const go = () => roll(s, 'shoot', [PM, 'war'], [AoD, 'iw'], ['Boltgun'], { a: [2, 2, 1, 5], d: [1, 2, 4] }, { ploys: [['Lumbering Death'], []] });
+    await go();
+    s.is(await s.run('rerollSet', 'a', [0, 1], 'Lumbering Death'), '', 'both dice with a 2');
+    s.is(await done(s, 'a'), '1100', 'dice that were re-rolled');
+    s.is((await names(s, 'a', 2)).filter(n => /Lumbering/.test(n)), [], 'offered again for another result');
+  }],
+  ['ceaseless.some', 'Ceaseless: the player may re-roll only some of the dice with that result', async s => {
+    await roll(s, 'shoot', [PM, 'war'], [AoD, 'iw'], ['Boltgun'], { a: [4, 4, 1, 5], d: [1, 2, 4] }, { ploys: [['Lumbering Death'], []] });
+    const why = await s.run('rerollSet', 'a', [0], 'Lumbering Death');
+    s.is([why, await done(s, 'a')], ['', '1000'], 'one of two dice with a 4');
+  }],
+  ['relentless', 'Relentless: several dice, one after the other: the result of one re-roll is seen before the next is decided', async s => {
+    await roll(s, 'fight', [GM, 'sk'], [AoD, 'iw'], ['Great chainaxe', 'Fists'], { a: [1, 2, 4, 5], b: [1, 2, 4, 5] }, { ploys: [['Enhanced Violence'], []], put: [{ gore: 2 }] });
+    s.is(await s.run('rerollSet', 'a', [0], 'Relentless'), '', 'first dice');
+    s.is(await s.run('rerollSet', 'a', [1], 'Relentless'), '', 'second dice after the result of the first one is known');
+    s.is(await done(s, 'a'), '1100', 'dice that were re-rolled');
+  }],
+  ['relentless.defender', 'Several defence dice, one after the other (Augmented Endurance with a full Gore Tank)', async s => {
+    await roll(s, 'shoot', [AoD, 'iw'], [GM, 'sk'], ['Bolt rifle'], { a: [4, 4, 4, 5], d: [1, 2, 3] }, { ploys: [[], ['Augmented Endurance']], put: [null, { gore: 2 }] });
+    s.is(await s.run('rerollSet', 'd', [0], 'Augmented Endurance'), '', 'first dice');
+    s.is(await s.run('rerollSet', 'd', [1], 'Augmented Endurance'), '', 'second dice after the result of the first one is known');
+    s.is(await done(s, 'd'), '110', 'dice that were re-rolled');
+  }],
+  ['defender.value', 'The Emperor Protects: all defence dice of one result', async s => {
+    await roll(s, 'shoot', [AoD, 'iw'], [SA, 'prea'], ['Bolt rifle'], { a: [4, 4, 4, 5], d: [2, 2, 3] }, { ploys: [[], ['The Emperor Protects']] });
+    s.is(await s.run('rerollSet', 'd', [0, 1], 'Emperor Protects'), '', 'both dice with a 2');
+    s.is(await done(s, 'd'), '110', 'dice that were re-rolled');
+  }],
+  ['auto', 'Accurate: an automatically retained dice cannot be re-rolled', async s => {
+    await roll(s, 'shoot', [AoD, 'iw'], [PM, 'icon'], ['Bolt rifle'], { a: [1, 2, 4, 5], d: [1, 2, 4] }, { tactics: [['Mobile', 'Sharpshooter'], ['Mobile', 'Hardy']] });
+    const l = await s.run('rolled', 'a'),
+      i = l.findIndex(x => x[2]);
+    if (i < 0) return s.no('Sharpshooter gives Accurate 1, but no dice is retained automatically');
+    s.is(await names(s, 'a', i), [], 'rules offered for the retained dice');
+  }],
+  ['late', 'Attack dice cannot be re-rolled once the fight is being resolved', async s => {
+    const [, mode, , , a, b, w, dice] = ROLLS[2];
+    await roll(s, mode, a, b, w, dice);
+    await s.run('cp', [3, 3]);
+    await s.run('openFight', { a: [5, 5, 5, 1, 1], b: [5, 5, 1, 1] });
+    s.is([await names(s, 'a', 3), await names(s, 'b', 2)], [[], []], 'rules offered during the fight');
+  }],
+];
+module.exports = {
+  stories: STORIES,
+  name: 'rerolls',
+  what: 're-rolls of the attacker and the defender: who, how often, which dice',
+  async run(t) {
+    await tell(t, await t.app(), STORIES, 'reroll');
+  },
+};
