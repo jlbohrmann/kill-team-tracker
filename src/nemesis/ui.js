@@ -5,7 +5,7 @@ function nOpExtra(s, o) {
   if (!G || !G.nm) return '';
   let h = '';
   if (o.nem)
-    h += `<div class="sm mut" style="margin-top:4px">Nemesis · Control ${o.nem.ctl} · activations ${o.na || 0}/2${o.nem.player ? ' · ' + (o.apu || 0) + '/5AP' : ''}</div>`;
+    h += `<div class="sm mut" style="margin-top:4px">Nemesis activations ${o.na || 0}/2${o.nem.player ? ' · ' + (o.apu || 0) + '/5AP' : ''}</div>`;
   const b = [];
   if (s === 0 && (o.esc || G.nm === 'amb1' || (G.nm === 'jo3' && G.mv.extr)) && !o.inc)
     b.push(
@@ -16,7 +16,7 @@ function nOpExtra(s, o) {
       `<button data-a="n:res2" data-s="${s}" data-id="${o.id}" class="tk ${o.res ? 'on' : ''}">${o.res ? 'Reserve ✓' : 'Reserve'}</button>`,
     );
   if (s === 2 && !o.inc) b.push(`<button data-a="n:dep" data-s="2" data-id="${o.id}" class="tk">${o.res ? 'Set up' : 'Back to reserve'}</button>`);
-  if (b.length) h += `<div class="ctl" style="margin-top:4px">${b.join('')}</div>`;
+  if (b.length) h += `<div class="fca">${b.join('')}</div>`;
   return h;
 }
 /* ---------- Ploys- und Regeln-Tab ---------- */

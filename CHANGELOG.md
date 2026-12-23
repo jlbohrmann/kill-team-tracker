@@ -2,6 +2,21 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v33 (2026-12-23)
+- Artifact version: `1797993983-c024`
+- Artifact SHA-256: `25e14f761270f1ae…`
+- Operative lines: effects such as APL −1, Mania or Gore-Fuel are visible without opening the line, long names keep their space beside tokens. Re-rolls of several dice can be done one after the other again; Ceaseless and The Emperor Protects can leave out single dice.
+
+## v32 (2026-12-23)
+- Artifact version: `1797992087-0550`
+- Artifact SHA-256: `57f3afe7982f2d1e…`
+- Testing mode in the ⋯ menu: a real game with two Turning Points and any operatives; the current game is kept and continues afterwards. Re-rolls: attacker and defender now have the same buttons below their dice. Choose the rule, mark the dice, re-roll. Rules such as Relentless or Augmented Endurance re-roll several dice at once. Each dice can be re-rolled once.
+
+## v31 (2026-12-22)
+- Artifact version: `1797978653-0890`
+- Artifact SHA-256: `14fffe9993763c30…`
+- Leaner interface: one line per operative, values shown once, folded setup, dice, map and rules sections, lighter player red, larger tap areas
+
 ## v30 (2026-12-22)
 - Artifact version: `1797977039-eeb1`
 - Artifact SHA-256: `a2dc2a862a333186…`

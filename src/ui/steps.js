@@ -210,7 +210,7 @@ function renderStep() {
         break;
       case 'end':
         h = 'End of the battle';
-        ph = 'Result';
+        ph = '';
         b = endHtml();
         break;
     }
@@ -218,7 +218,7 @@ function renderStep() {
   const why = canAdvance();
   const nx = nem()
     ? nNext()
-    : G.step === 'endtp' && G.tp >= 4 && !cpve()
+    : G.step === 'endtp' && G.tp >= lastTP()
       ? ['End of the battle', P.prim ? 'Reveal Primary Ops, result' : 'Result']
       : G.step === 'endtp'
         ? ['TP ' + (G.tp + 1) + ' · Initiative', P.cards ? 'Roll-off with initiative cards' : 'Roll off for the initiative']
@@ -231,8 +231,8 @@ function renderStep() {
               : G.step === 'pre-setup' && !P.tac
                 ? ['Select operatives', 'Hidden selection and equipment']
                 : NEXTTXT[G.step];
-  el.style.setProperty('--c', G.step === 'fire' && curSide() != null ? col(curSide()) : 'var(--red)');
-  el.innerHTML = `<div class="ph">${esc(ph)}${G.step.startsWith('pre') || G.over ? '' : ' · TP ' + G.tp}</div><h2>${esc(h)}</h2>${tutBox(G.step)}<div class="txt">${b}</div>${extra}
+  el.style.setProperty('--c', G.step === 'fire' && curSide() != null ? col(curSide()) : 'var(--redt)');
+  el.innerHTML = `${ph ? `<div class="ph">${esc(ph)}${G.step.startsWith('pre') || G.over ? '' : ' · TP ' + G.tp}</div>` : ''}<h2>${esc(h)}</h2>${tutBox(G.step)}<div class="txt">${b}</div>${extra}
  ${G.step === 'end' ? '' : `<div class="nav"><div class="nx">${why ? `<span>${esc(why)}</span>` : `Next up: <b>${esc(nx[0])}</b> · ${esc(nx[1])}`}</div><button class="pri" data-a="next" ${why ? 'disabled' : ''}>Next →</button></div>`}
  <details class="box"><summary>Log (${G.log.length})</summary><ol class="log">${G.log.map(l => `<li>${esc(l)}</li>`).join('')}</ol></details>`;
 }
@@ -549,14 +549,14 @@ const PLOYX = {
   },
   sanctifiers: {
     'The Emperor Protects': {
-      k: 'Sermon operatives: re-roll all defence dice of one result.',
+      k: 'Sermon operatives: re-roll any defence dice of one result.',
       e: [
-        'Until the end of the TP: when one of your Sanctifiers benefiting from the SERMON is shot at, you can re-roll all defence dice with one particular result, for example all 2s.',
+        'Until the end of the TP: when one of your Sanctifiers benefiting from the SERMON is shot at, you can re-roll any of your defence dice results of one result (e.g. results of 2).',
       ],
       x: 'Your Sanctifiers within 3" of the ORATOR benefit from the SERMON (within 6" if the ORATOR is a Confessor).',
       m: 's',
       r: 'd',
-      dn: 'Target benefits from the SERMON: re-roll all defence dice with one chosen result.',
+      dn: 'Target benefits from the SERMON: re-roll any defence dice of one chosen result.',
     },
     'Fervent Brawl': {
       k: 'Sermon operatives: melee weapons Ceaseless.',

@@ -251,9 +251,9 @@ st({
   h: 'The two kill teams',
   b: () =>
     P(
-      `<b style="color:${SIDE[1].c}">Goremongers (8):</b> ${G24('gher', 'Blood Herald')}, two ${G24('gas1', 'Aspirants')}, ${G24('gbt', 'Bloodtaker')}, ${G24('gimp', 'Impaler')}, ${G24('ginc', 'Inciter')}, ${G24('gskc', 'Skullclaimer')} and ${G24('gstk', 'Stalker')}. APL 2, Move 7", Save 5+, 10-11 wounds: fast and fragile, deadly in melee.`,
+      `<b style="color:${SIDET(1)}">Goremongers (8):</b> ${G24('gher', 'Blood Herald')}, two ${G24('gas1', 'Aspirants')}, ${G24('gbt', 'Bloodtaker')}, ${G24('gimp', 'Impaler')}, ${G24('ginc', 'Inciter')}, ${G24('gskc', 'Skullclaimer')} and ${G24('gstk', 'Stalker')}. APL 2, Move 7", Save 5+, 10-11 wounds: fast and fragile, deadly in melee.`,
     ) +
-    P(`<b style="color:${SIDE[0].c}">Angels of Death (6):</b> the same team as in the 2025 example: Sergeant, Heavy Intercessor, Sniper, Gunner, Warrior and Grenadier. APL 3, Save 3+, Chapter Tactics Aggressive and Sharpshooter.`) +
+    P(`<b style="color:${SIDET(0)}">Angels of Death (6):</b> the same team as in the 2025 example: Sergeant, Heavy Intercessor, Sniper, Gunner, Warrior and Grenadier. APL 3, Save 3+, Chapter Tactics Aggressive and Sharpshooter.`) +
     R('Gore Tanks:', 'every Goremonger starts half full (●○). Incapacitating an enemy close by fills it up by one level; each <b>Sanguavitae</b> rule (Rejuvenate, Mania, Fury, Rake, Surge, Rage) empties it by one.') +
     R('Runes of Khorne:', 'a Goremonger never loses more than 8 wounds in one Shoot action.'),
   f: { all: 1, d: 38 },
@@ -268,7 +268,7 @@ st({
   },
   b: () =>
     P(
-      `<b style="color:${SIDE[1].c}">Goremongers:</b> ${LK('eq:totem', 'Gory Totem')}, ${LK('eq:cad', 'Bloody Cadaver')}, Chaos Sigil and Wrist Chains. <b style="color:${SIDE[0].c}">Angels of Death:</b> Purity Seals, Tilting Shields, Frag Grenade and Krak Grenade.`,
+      `<b style="color:${SIDET(1)}">Goremongers:</b> ${LK('eq:totem', 'Gory Totem')}, ${LK('eq:cad', 'Bloody Cadaver')}, Chaos Sigil and Wrist Chains. <b style="color:${SIDET(0)}">Angels of Death:</b> Purity Seals, Tilting Shields, Frag Grenade and Krak Grenade.`,
     ) +
     R('Set up before the battle:', 'the Totem and the Cadaver, each wholly within Goremonger territory and more than 2" from other markers (the two may stand near each other). The Totem guards the way to the centre.'),
   f: () => fo([21, 10], 22, { yaw: 0.3, p: 0.8 }),

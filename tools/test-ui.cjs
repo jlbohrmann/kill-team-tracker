@@ -10,7 +10,7 @@
      --json FILE                          everything found, for a report
      --file F                             page under test, default source/artifact.html
    Fault = page scrolls sideways, text cut off, text outside its box, text or controls on top of each other, fields of one row not in line,
-   unreadable contrast, "undefined"/"NaN" on the screen. Accepted exceptions: KNOWN below, each with its reason. */
+   weak contrast (under 4.5:1), tap areas under 32 px on phones, "undefined"/"NaN" on the screen. Accepted exceptions: KNOWN below, each with its reason. */
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs'), os = require('os');
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i < 0 ? d : process.argv[i + 1]; };
@@ -52,6 +52,7 @@ function lib() {
         if (n.nodeType !== 3 || !n.data.trim()) continue;
         if (/\bundefined\b|\bNaN\b|\[object |\bnull\b/.test(n.data)) add('broken text', e, n.data);
         const r = document.createRange(); r.selectNodeContents(n);
+        const ln = new Set([...r.getClientRects()].filter(q => q.width > 1).map(q => Math.round(q.top))).size; if (ln > n.data.trim().split(/[\s\-–/·]+/).length && !e.closest('a')) add('word broken into pieces', e, ln + ' lines: ' + n.data);
         for (const q of r.getClientRects()) if (q.width > 1 && q.height > 1) T.push({ e, n, l: q.left, r: q.right, t: q.top, b: q.bottom, fs: parseFloat(cs(e).fontSize) });
       }
     }
@@ -59,11 +60,11 @@ function lib() {
       let hidden = false;
       /* from the inside out: what a scroll area hides is not cut off further out */
       for (const [c, s] of clips(x.e).slice().reverse()) {
-        const q = R(c), L = q.left + c.clientLeft, W = L + c.clientWidth, Y = q.top + c.clientTop, H = Y + c.clientHeight, sx = /auto|scroll/.test(s.overflowX), sy = /auto|scroll/.test(s.overflowY), cx = s.overflowX !== 'visible', cy = s.overflowY !== 'visible';
+        const q = R(c), z = c.currentCSSZoom || 1, L = q.left + c.clientLeft * z, W = L + c.clientWidth * z, Y = q.top + c.clientTop * z, H = Y + c.clientHeight * z, sx = /auto|scroll/.test(s.overflowX), sy = /auto|scroll/.test(s.overflowY), cx = s.overflowX !== 'visible', cy = s.overflowY !== 'visible';
         if (cx && !sx && (x.r > W + 1.5 || x.l < L - 1.5)) add(s.textOverflow === 'ellipsis' ? 'text shortened with …' : 'text cut off', c, c.textContent);
         if (cy && !sy && (x.b - x.fs * 0.2 > H + 1 || x.t + x.fs * 0.2 < Y - 1)) add('text cut off', c, c.textContent);
         if (cx) { x.l = Math.max(x.l, L); x.r = Math.min(x.r, W); }
-        if (cy) { x.t = Math.max(x.t, Y); x.b = Math.min(x.b, H); }
+        if (cy) { if (x.t < Y - 1 || x.b > H + 1) x.cut = 1; x.t = Math.max(x.t, Y); x.b = Math.min(x.b, H); }
         if (x.r - x.l < 2 || x.b - x.t < 2) { hidden = true; break; }
       }
       x.hid = hidden;
@@ -78,7 +79,8 @@ function lib() {
     /* text on text, text under a control, control on control */
     const V = T.filter(x => !x.hid && !x.e.closest('.hp,[hidden]')), C = all.filter(e => isCtl(e) && cs(e).opacity !== '0' && !clips(e.parentElement).some(([c, s]) => /auto|scroll/.test(s.overflow) && (R(e).left >= R(c).right - 2 || R(e).top >= R(c).bottom - 2 || R(e).bottom <= R(c).top + 2)));
     const sticky = e => { for (let x = e; x && x !== root; x = x.parentElement) if (/sticky|fixed/.test(cs(x).position)) return x; return null; };
-    const S = [...V].sort((a, b) => a.t - b.t);
+    /* half scrolled out of view: sizes are not comparable */
+    const S = V.filter(x => !x.cut).sort((a, b) => a.t - b.t);
     S.forEach((a, i) => { for (let j = i + 1; j < S.length && S[j].t < a.b; j++) { const b = S[j]; if (a.e === b.e || a.e.contains(b.e) && cs(b.e).display === 'inline' || b.e.contains(a.e) && cs(a.e).display === 'inline') continue; const w = Math.min(a.r, b.r) - Math.max(a.l, b.l), h = Math.min(a.b, b.b) - Math.max(a.t, b.t); if (w > 2 && h > Math.min(a.b - a.t, b.b - b.t) * 0.45 && sticky(a.e) === sticky(b.e)) add('text on top of text', b.e, a.n.data.trim().slice(0, 40) + ' / ' + b.n.data.trim().slice(0, 40)); } });
     const CR = C.concat(all.filter(e => e.matches('.ib'))).map(e => ({ e, r: R(e) })).sort((a, b) => a.r.top - b.r.top);
     CR.forEach((a, i) => { for (let j = i + 1; j < CR.length && CR[j].r.top < a.r.bottom - 2; j++) { const b = CR[j]; if (a.e.contains(b.e) || b.e.contains(a.e)) continue; const w = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left); if (w > 2 && Math.min(a.r.bottom, b.r.bottom) - b.r.top > 2 && sticky(a.e) === sticky(b.e)) { const small = a.e.matches('.ib') ? a : b.e.matches('.ib') ? b : null, big = small === a ? b : a; if (!small) add('controls on top of each other', b.e, a.e.textContent + ' / ' + b.e.textContent); else if (V.some(x => big.e.contains(x.e) && x.r > small.r.left + 1 && x.l < small.r.right - 1 && x.b - 4 > small.r.top && x.t + 4 < small.r.bottom)) add('text on top of text', small.e, 'info button over: ' + big.e.textContent); } } });
@@ -101,10 +103,10 @@ function lib() {
     }
     /* contrast */
     const seen = new Set();
-    for (const x of V) { if (seen.has(x.e)) continue; seen.add(x.e); if (x.e.closest('canvas,.legend,.hp') || x.e.closest(':disabled')) continue; let bg = [0, 0, 0, 0], st = [], op = 1; for (let e = x.e; e; e = e.parentElement) { const s = cs(e); op *= +s.opacity; const c = rgb(s.backgroundColor); if (c[3]) st.push(c); if (c[3] === 1) break; if (s.backgroundImage !== 'none') { st = null; break; } } if (!st) continue; bg = [26, 28, 25, 1]; st.reverse().forEach(c => (bg = over(c, bg))); const fgc = rgb(cs(x.e).color); fgc[3] *= op; const a = lum(over(fgc, bg)), b = lum(bg), q = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05), big = x.fs >= 24 || (x.fs >= 18.6 && +cs(x.e).fontWeight >= 700); if (q < (big ? 2 : 3)) add('unreadable contrast', x.e, q.toFixed(1) + ':1 ' + x.n.data); else if (q < (big ? 3 : 4.5)) add('~weak contrast', x.e, q.toFixed(1) + ':1 ' + x.n.data); }
+    for (const x of V) { if (seen.has(x.e)) continue; seen.add(x.e); if (x.e.closest('canvas,.legend,.hp') || x.e.closest(':disabled')) continue; let bg = [0, 0, 0, 0], st = [], op = 1; for (let e = x.e; e; e = e.parentElement) { const s = cs(e); op *= +s.opacity; const c = rgb(s.backgroundColor); if (c[3]) st.push(c); if (c[3] === 1) break; if (s.backgroundImage !== 'none') { st = null; break; } } if (!st) continue; bg = [26, 28, 25, 1]; st.reverse().forEach(c => (bg = over(c, bg))); const fgc = rgb(cs(x.e).color); fgc[3] *= op; const a = lum(over(fgc, bg)), b = lum(bg), q = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05), big = x.fs >= 24 || (x.fs >= 18.6 && +cs(x.e).fontWeight >= 700); if (q < (big ? 2 : 3)) add('unreadable contrast', x.e, q.toFixed(1) + ':1 ' + x.n.data); else if (q < (big ? 3 : 4.5)) add(op < 1 ? '~weak contrast (dimmed on purpose)' : 'weak contrast (under 4.5:1)', x.e, q.toFixed(1) + ':1 ' + x.n.data); }
     /* hints: duplicates, targets, sideways scrolling, empty boxes */
     for (const e of all) { const s = cs(e); if (/auto|scroll/.test(s.overflowX) && e.scrollWidth > e.clientWidth + 2 && !e.matches('pre,input,select')) add('~hidden sideways', e, [...e.children].filter(c => R(c).right > R(e).right + 2).map(c => c.textContent.trim()).join(', ')); }
-    if (innerWidth < 900) for (const e of C) { const r = R(e); if (!e.matches('[type=checkbox]') && (r.height < 30 || r.width < 30)) add('~small target (under 30 px)', e, Math.round(r.width) + '×' + Math.round(r.height) + ' ' + (e.textContent || e.getAttribute('aria-label') || '')); }
+    if (innerWidth < 900) for (const e of C) { const r = R(e); if (!e.matches('[type=checkbox]') && (Math.min(r.height, r.width) < (innerWidth <= 350 ? 28 : 32))) add("small target (under 32 px)", e, Math.round(r.width) + '×' + Math.round(r.height) + ' ' + (e.textContent || e.getAttribute('aria-label') || '')); }
     for (const sec of [...document.querySelectorAll('#step,#setup,#side,#kx-side,#info,#score')].filter(e => root.contains(e) && vis(e))) {
       const by = {}; for (const e of sec.querySelectorAll('button[data-a],select[data-f],input[data-f],select[data-g]')) if (vis(e)) { const k = JSON.stringify(e.dataset); (by[k] = by[k] || []).push(e); }
       for (const [k, l] of Object.entries(by)) if (l.length > 1 && !/"a":"(vp|w)"/.test(k)) add('~same control twice on one screen', l[1], l.length + '× ' + (l[0].textContent || l[0].getAttribute('aria-label')).trim().slice(0, 40) + ' ' + k.slice(0, 60));
@@ -142,12 +144,17 @@ function screens(mode, variant) {
   const mis = mode === 'njo' ? Object.keys(all.NMIS).filter(k => ev('NJOM').includes(k)).map(nm => [nm, { nm }]) : mode === 'nvs' ? Object.keys(all.NMIS).filter(k => !ev('NJOM').includes(k)).map(nv => [nv, { nv }]) : mode === 'pve' ? Object.keys(all.MISSIONS).map(mission => [mission, { mission }]) : all.PACKLIST.map(pack => [pack, { pack }]);
   if (!variant) for (const [mn, mx] of mis) for (const st of (() => { base(mx); return ev('ord()'); })()) { if (st === 'fire') continue; for (const tp of st.startsWith('pre') || st === 'end' ? [1] : st === 'gambit' ? [1, 2] : [2]) add(`${mode} ${mn} ${st}${tp > 1 ? ' TP ' + tp : ''}`, () => game(st, tp, mx)); }
   if (!variant) for (const [mn, mx] of mis) add(`${mode} ${mn} fire pick`, () => game('fire', 2, mx));
-  const busy = G => { G.ops[0].forEach((o, i) => { o.tok = { poison: 1, blaze: 1 }; ev('apeAdd')(o, 'stun'); if (i % 2) o.w = Math.ceil(o.mw / 3); if (i % 3 === 0) o.order = 'E'; }); S.cfg.p.forEach((p, s) => p.ploys.forEach(x => { if (G.used[s]) G.used[s][x.id] = 1; })); if (G.eq) G.vp.c[0][0] = 2; };
+  const busy = G => { G.ops[0].forEach((o, i) => { o.tok = { poison: 1, blaze: 1 }; ev('apeAdd')(o, 'stun'); if (i % 2) o.w = Math.ceil(o.mw / 3); if (i % 3 === 0) o.order = 'E'; }); [0, 1].forEach(s => { const o = G.ops[s][1] || G.ops[s][0]; o.tok = o.tok || {}; ev('tokDefs')(s, o).forEach(D => { if (!D.get && !D.f) o.tok[D.k] = 1; }); }); /* one operative per side with every token it can have */ S.cfg.p.forEach((p, s) => p.ploys.forEach(x => { if (G.used[s]) G.used[s][x.id] = 1; })); if (G.eq) G.vp.c[0][0] = 2; };
   add(`${mode} fire pick, all effects`, () => { busy(game('fire')); render(); });
   add(`${mode} fire counteract`, () => { const G = game('fire'); G.ops[0].forEach(o => { o.st = 'X'; o.order = 'E'; }); render(); });
   const click = (s, i = 0) => { const e = document.querySelectorAll(s)[i]; if (!e) throw Error('no ' + s); if (e.disabled) throw Error('disabled ' + s); e.click(); };
   for (const s of [0, 1]) { base(); ev('startGame()'); J(S.g.ops[s]).forEach((o, i) => add(`${mode} fire act ${o.name}`, () => { const G = game('fire'); if (i % 2) busy(G); G.turn = s; G.act = null; if (s && (mode === 'njo' || mode === 'nvs')) G.cur = { w: 'main', c: 1, ty: 'npo', ap: false, obj: null, bid: 1, bw: null }; ev('startAct')(s, G.ops[s][i].id, false); render(); if (!G.act) return false; if (i % 2 === 0) { const b = [...document.querySelectorAll('#step [data-a=order][data-v=E]')][0]; if (b && !b.disabled) b.click(); } const act = document.querySelector('#step .acts [data-a=do]:not(:disabled)'); if (act && i % 3 === 0) act.click(); })); }
   tabs(`${mode} game, tab`, ['kz', 'ops', 'vp', 'ploy', 'rules'], () => { busy(game('fire')); });
+  /* everything that is folded, unfolded */
+  const unfold = s => document.querySelectorAll(s + ' details').forEach(d => (d.open = true));
+  ['kz', 'ops', 'vp', 'ploy', 'rules', 'dice'].forEach(k => add(`${mode} game, tab ${k} unfolded`, () => { busy(game('fire')); S.tab = k; if (k === 'dice') { const d = ev('D()'); d.aop = S.g.ops[0][0].id; d.dop = S.g.ops[1][0].id; } render(); unfold('#side'); }, { side: 1 }));
+  add(`${mode} fire pick unfolded`, () => { busy(game('fire')); render(); unfold('#step'); });
+  ['p0', 'p1'].forEach(t => add(`${mode} setup ${t} unfolded`, () => { setup(); S.stab = t; render(); unfold('#setup'); }));
   for (const s of [0, 1]) { base(); ev('startGame()'); J(S.g.ops[s]).forEach((o, i) => ['shoot', 'fight'].forEach(m => add(`${mode} dice ${m} ${o.name}`, () => { const G = game('fire'); if (i % 2) busy(G); S.tab = 'dice'; const d = ev('D()'); Object.assign(d, { mode: m, as: s, ds: 1 - s, aop: G.ops[s][i].id, dop: G.ops[1 - s][0].id }); render(); const sel = [...document.querySelectorAll('#p-dice .wpick button')][0]; if (sel) sel.click(); if (i % 2 === 0) { const go = a => { const b = $(`#p-dice [data-a=${a}]`); if (b && !b.disabled) { b.click(); return true; } }; go('d-roll'); /* a fight goes on: two successes used, the third one chosen */ if (m === 'fight' && i % 4 === 0 && go('d-fstart')) { go('d-fpick'); go('d-strike'); go('d-fpick'); go('d-block') || go('d-strike'); go('d-fpick'); } } }, { side: 1 }))); }
   add(`${mode} with tips for beginners`, () => { game('gambit', 1); S.tut.ex = true; render(); });
   /* pop-ups: every info button found on the screens above */
