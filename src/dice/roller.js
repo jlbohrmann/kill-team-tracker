@@ -692,6 +692,10 @@ function onDiceClick(a, t) {
   switch (a) {
     case 'd-mode':
       d.mode = t.dataset.v;
+      if (d.cond.ausp) {
+        push();
+        auspSet(false); // the box is cleared, so the use is given back
+      }
       d.cond.strg = d.cond.ausp = false;
       d.res = null;
       loadTplWeapon(0);
@@ -1081,6 +1085,7 @@ function diceFromAct(k) {
   d.ds = 1 - a.s;
   d.dop = '';
   d.cond.injA = isInj(o);
+  if (d.cond.ausp) auspSet(false);
   d.cond.sickA = d.cond.sickD = d.cond.strg = d.cond.ausp = false;
   d.cond.smk = '';
   d.aW = o.w;

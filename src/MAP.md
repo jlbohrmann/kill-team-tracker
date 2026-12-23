@@ -56,7 +56,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | ui/side-panels.js | 235 | Operatives, scoring, ploys and rules tabs; objective marker states |
 | ui/setup.js | 253 | Setup screen and master render |
 | core/events.js | 650 | Click and input handling |
-| dice/roller.js | 1092 | Dice roller: attack, defence, damage |
+| dice/roller.js | 1097 | Dice roller: attack, defence, damage |
 | dice/reroll.js | 235 | Re-rolls only through a rule that allows them: finds the available rules and the pop-up to choose one |
 | dice/attack.js | 341 | The guided attack inside an activation: target, attack dice, defence dice, damage (or a fight, one success at a time), one stage after the other |
 | dice/team-helpers.js | 257 | Team data in setup and dice roller |

@@ -467,7 +467,7 @@ function LIB(o) {
       const e = $$(q, st).find(e => vis(e) && !e.classList.contains('on'));
       if (e) return void e.click();
     }
-    const l = $$('button,select', st).filter(e => vis(e) && !/^(info|undoact|unact|tut-open|resetall|newgame|ck|ro-roll|uneq|unploy)$/.test(e.dataset.a || ''));
+    const l = $$('button,select', st).filter(e => vis(e) && !/^(info|undoact|unact|tut-open|resetall|newgame|ck|ro-roll|uneq|unploy|smk)$/.test(e.dataset.a || ''));
     if (!l.length) throw Error('stuck in step ' + G().step + ': ' + canAdvance());
     const e = l[Math.floor(rnd() * l.length)];
     if (e.tagName === 'SELECT') {
@@ -1054,7 +1054,7 @@ function LIB(o) {
         box = $$('label', root)
           .filter(e => re.test(e.textContent))
           .map(e => e.querySelector('input[type=checkbox]'))
-          .find(e => e && !e.disabled && !e.checked && !done.includes(e.dataset.df) && !(side != null && e.dataset.df.startsWith('opt.' + (1 - side) + '.')));
+          .find(e => e && !e.disabled && !e.checked && !done.includes(e.dataset.df) && (e.dataset.df !== 'cond.strg' || /stronghold/i.test(name)) /* its text names the target, which can be called like a rule */ && !(side != null && e.dataset.df.startsWith('opt.' + (1 - side) + '.')));
       const e = set || box;
       if (!e) break;
       done.push(set ? e.textContent + e.dataset.w : e.dataset.df);
