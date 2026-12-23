@@ -233,15 +233,12 @@ function fireHtml() {
   }
   // active
   const a = G.act,
-    o = G.ops[a.s].find(x => x.id == a.id),
-    B = o.beh && behOf(o.beh);
+    o = G.ops[a.s].find(x => x.id == a.id);
   h += `<div class="box step" style="border-color:${col(a.s)}"><div class="row" style="justify-content:space-between"><h3 style="color:${col(a.s)}">${a.ca ? 'Counteraction' : 'Activation'}</h3>${cancelBtn(a)}</div>${ffCard(a.s, o, '')}${a.atk ? '' : fxBox(a.s, o)}`;
   h += actBody(
     a,
     o,
-    B
-      ? `<p class="sm"><b>${B.n}:</b> ${esc(B.ord)}</p><p class="sm" style="margin:4px 0">Perform the first action that is possible:</p><ol class="flow">${B.acts.map(x => `<li>${esc(x)}</li>`).join('')}</ol><p class="hint">${esc(B.tgt)} If it can't do anything, it is expended.</p>`
-      : '',
+    '',
   );
   h += '</div>';
   return h;
@@ -265,7 +262,7 @@ function endHtml() {
   const G = g();
   if (pve()) {
     const r = G.result;
-    return `<p>${r === 'win' ? '<b>Mission accomplished.</b>' : r === 'lose' ? '<b>Mission failed.</b>' : 'Mission over.'} ${esc(MISSIONS[S.cfg.mission][2])}</p><p>Incapacitated NPOs: ${kills(0)} of ${G.start[1]} · own losses: ${kills(1)} of ${G.start[0]}</p>${vpTable()}<div class="row"><button data-a="newgame">New game</button><button class="warn" data-a="resetall">Reset everything</button></div>`;
+    return `<p>${r === 'win' ? '<b>Mission accomplished.</b>' : r === 'lose' ? '<b>Mission failed.</b>' : 'Mission over.'} ${esc(MISSIONS[S.cfg.mission][2])}</p><p>Incapacitated NPOs: ${kills(0)} of ${G.start[1]} · own losses: ${kills(1)} of ${G.start[0]}${S.cfg.mission === 'escape' ? ` · escaped: ${escN()}` : ''}</p>${vpTable()}<div class="row"><button data-a="newgame">New game</button><button class="warn" data-a="resetall">Reset everything</button></div>`;
   }
   const t0 = total(0),
     t1 = total(1);

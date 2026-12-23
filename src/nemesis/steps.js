@@ -155,7 +155,7 @@ function nStep(st) {
         };
       return {
         h: 'Initiative',
-        b: `<p>Roll-off: one D6 for you, one for the NPOs. If the NPOs win, they always take the initiative.</p><div class="box"><h3>Who won?</h3>${rollOffHtml()}${sideBtns('rollwin', G.rollWin)}</div><p class="hint">The side with the initiative activates first. Without the initiative you gain 2CP instead of 1CP from TP 2.</p>`,
+        b: `<p>Roll-off: one D6 for you, one for the NPOs. If the NPOs win, they always take the initiative. If you win, you decide.</p><div class="box"><h3>Who won?</h3>${rollOffHtml()}${sideBtns('rollwin', G.rollWin)}</div>${pveInit()}<p class="hint">The side with the initiative activates first. Without the initiative you gain 2CP instead of 1CP from TP 2.</p>`,
       };
     }
     case 'gambit': {
@@ -167,15 +167,16 @@ function nStep(st) {
           p = gm[0] === 'd3p2' ? 'D3+2' : 'D3';
         n = `<p class="sm"><b>Reinforcements.</b> ${esc(gm[1])}</p>${
           done
-            ? '<p class="hint">Done this TP.</p>'
+            ? G.mv.rein
+              ? `<p class="sm">Set up NPOs from the pool: tap each one.</p>${nReinHtml()}<div class="row"><button class="pri" data-a="n:reinok">Reinforcements are set up</button></div>`
+              : '<p class="hint">Done this TP.</p>'
             : gm[0] === 'amb3' && !G.mv.extr
               ? '<div class="row"><button class="pri" data-a="n:gam">+1 point</button></div>'
               : d3Html(p + ' points into the pool', 'gam')
         }`;
       }
       let b = gambitHtml(n);
-      if (gm && G.tp >= 2) b += nReinHtml();
-      else if (gm) b += `<p class="hint">In TP 1 the NPOs have no gambit. From TP 2 they bring reinforcements.</p>`;
+      if (gm && G.tp < 2) b += `<p class="hint">In TP 1 the NPOs have no gambit. From TP 2 they bring reinforcements.</p>`;
       b += nFlankHtml();
       return { h: 'Gambits', b };
     }
@@ -183,12 +184,12 @@ function nStep(st) {
       let b = '';
       if (P) {
         if (id === 'jo4')
-          b += `<p><b>End of TP ${G.tp}.</b> ${esc(M.rules.find(x => x[0] === 'Safeguard Munition Routes')[1])}</p>`;
+          b += nMqHtml();
         else if (id === 'amb1' && G.tp >= 2)
-          b += `<div class="box"><h3>Intruder deck</h3><p class="sm">Draw a card at the end of each TP after the first.</p><div class="row"><button data-a="n:intr" data-v="end" ${G.mv.intrTP === G.tp || !G.dk.intr.pile.length ? 'disabled' : ''}>Draw intruder card</button></div>${G.mv.intr ? `<p class="sm">Card ${G.mv.intr.c}: ${esc(G.mv.intr.t)}</p>` : ''}</div>`;
+          b += nIntrEnd();
         else b += `<p>End of TP ${G.tp}. ${esc(M.vic)}</p>`;
-        if ((id === 'jo2' && G.tp >= 4) || ['jo3', 'amb1'].includes(id))
-          b += `<div class="box"><h3>End the battle?</h3><p class="sm">${id === 'jo2' ? 'From the end of TP 4 you can end the battle.' : 'The battle ends when all your operatives have escaped or are incapacitated.'}</p><div class="row"><button data-a="n:end">End the battle now</button></div></div>`;
+        if (id === 'jo2' && G.tp >= 4)
+          b += `<div class="box"><h3>End the battle?</h3><p class="sm">From the end of TP 4 you can end the battle. With Next, another Turning Point follows.</p><div class="row"><button data-a="n:end">End the battle now</button></div></div>`;
       } else {
         const sc = nScoreNow();
         b +=
@@ -196,14 +197,24 @@ function nStep(st) {
           (sc
             ? `<div class="box"><h3>VP in TP ${G.tp}</h3><div class="row">${[0, 1].map(s => `<span class="row" style="gap:4px"><b style="color:${col(s)}">${esc(pname(s))}</b><button data-a="n:vp" data-s="${s}" data-d="-1" aria-label="minus">−</button><b style="min-width:20px;text-align:center">${G.nvp[s][G.tp - 1]}</b><button data-a="n:vp" data-s="${s}" data-d="1" aria-label="plus">+</button></span>`).join('')}</div><p class="hint">${esc(sc)}</p>${
                 M.act && M.act[0][0] === 'Secure'
-                  ? `<p class="sm">Secured markers: ${[0, 1].map(s => esc(pname(s)) + ' <b>' + nSecN(s) + '</b>').join(', ')}. <button class="mini" data-a="n:secvp">Enter their VP</button>${id === 'no3' ? ' Then add the VP for killzone quarters.' : ''}</p>`
+                  ? `<p class="sm">Secured markers: ${[0, 1].map(s => esc(pname(s)) + ' <b>' + nSecN(s) + '</b>').join(', ')}. Their VP are already entered.${id === 'no3' ? ' <b>Add the VP for killzone quarters.</b>' : ''}</p>`
                   : ''
-              }</div>`
+              }<div class="row"><button data-a="n:vpok" class="${G.mv.vpok === G.tp ? 'on' : 'pri'}">${G.mv.vpok === G.tp ? '✓ VP are correct' : 'VP are correct'}</button></div></div>`
             : '');
+        if (id === 'amb2' && G.tp >= 2) b += nIntrEnd();
         if (id === 'arc2')
-          b += `<div class="box"><h3>Negotiation points</h3><p class="sm">Each player gains points equal to the number of infocores enemy operatives control.</p><div class="row">${[0, 1].map(s => nStep3(s, 'neg', 0, esc(pname(s)), G.mv.neg[s])).join('')}</div></div>`;
+          b += `<div class="box"><h3>Negotiation points</h3><p class="sm">Each player gains points equal to the number of infocores enemy operatives control.</p>${[0, 1]
+            .map(
+              s =>
+                `<h4 class="ask">How many infocores do operatives of ${esc(pname(1 - s))} control?</h4><div class="row">${Array.from({ length: nMkN() + 1 }, (_, i) => `<button data-a="n:nq" data-s="${s}" data-v="${i}" class="${nNq()[s] === i ? 'on' : ''}">${i}</button>`).join('')}</div><p class="hint">${esc(pname(s))} gains as many points, now ${G.mv.neg[s]}.</p>`,
+            )
+            .join('')}</div>`;
         if (M.ext && G.tp >= 4)
-          b += `<div class="box"><h3>Besieged</h3><p class="sm">If the Advancing player has operatives in the Holding player's territory, they can roll a D6: on a 3+ another TP follows.</p><div class="row"><button data-a="n:ext">Roll D6</button>${G.mv.extR ? `<span class="sm">Roll ${G.mv.extR}: ${G.mv.ext ? '<b>the battle continues</b>' : 'the battle ends'}</span>` : ''}</div></div>`;
+          b += `<div class="box"><h3>Besieged</h3><p class="sm">If the Advancing player has operatives in the Holding player's territory, they can roll a D6: on a 3+ another TP follows.</p>${
+            nExtDue()
+              ? `<div class="row"><button class="pri" data-a="n:ext">Roll D6</button><button data-a="n:ext" data-v="no">No roll: the battle ends</button></div><div class="row" style="margin-top:8px"><span class="sm mut">or real dice:</span>${[1, 2, 3, 4, 5, 6].map(v => `<button class="mini" data-a="n:ext" data-v="${v}">${v}</button>`).join('')}</div>`
+              : `<p class="sm">${G.mv.extR ? 'Roll ' + G.mv.extR : 'No roll'}: ${G.mv.ext ? '<b>another Turning Point follows.</b>' : '<b>the battle ends.</b>'}</p>`
+          }</div>`;
       }
       return { h: 'End of TP ' + G.tp, b: b + nMisBox() };
     }
@@ -211,6 +222,30 @@ function nStep(st) {
       return { h: 'End of the battle', b: nEndHtml() };
   }
   return null;
+}
+/* end of a Turning Point: the intruder card; the two markers of Strongpoint Assault */
+const nIntrEnd = () => {
+  const G = g(),
+    i = G.mv.intr;
+  return `<div class="box"><h3>Intruder deck</h3><p class="sm">Draw a card at the end of each TP after the first.</p>${nIntrDue() ? '<div class="row"><button class="pri" data-a="n:intr" data-v="end">Draw intruder card</button></div>' : `<p class="sm">${G.mv.intrTP === G.tp && i ? `Card ${i.c}: ${esc(i.t)}` : 'The deck is empty.'}</p>`}</div>`;
+};
+function nMqHtml() {
+  const G = g(),
+    q = nMq(),
+    me = G.mv.role === 'off' ? 0 : 1;
+  return `<div class="box"><h3>Safeguard Munition Routes</h3><p class="sm">The side that controls a marker can move it: ${esc(pname(me))} (Offence) forwards, ${esc(pname(1 - me))} (Defence) backwards.</p>${[0, 1]
+    .map(i => {
+      const p = G.mv.mk[i] - (q[i] || 0);
+      return `<h4 class="ask">Marker ${'AB'[i]} was on position ${p}. Who controls it?</h4><div class="seg">${[
+        [1, 'Offence: to ' + (p + 1)],
+        [-1, 'Defence: back to ' + (p - 1)],
+        [0, 'It stays on ' + p],
+      ]
+        .filter(([v]) => p + v >= 1 && p + v <= 3)
+        .map(([v, l]) => `<button data-a="n:mq" data-i="${i}" data-v="${v}" class="${q[i] === v ? 'on' : ''}">${l}</button>`)
+        .join('')}</div>`;
+    })
+    .join('')}</div>`;
 }
 const nPtsG = () =>
   sum(

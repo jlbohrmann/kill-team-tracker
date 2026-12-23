@@ -250,7 +250,8 @@ const cfg = (mode, x) => ({
   await p.ev(() => { const G = g(); G.tp = 2; G.init = 0; enter('gambit'); render(); });
   await p.k('[data-a=gb-pass]'); G = await p.g(); ok(G.gb.t === 1, 'NPO gambit is due in TP 2');
   const pool = G.pool; await p.shot('npo-gambit', '#step'); await p.k('[data-a=d3][data-k=gam][data-v="3"]'); G = await p.g();
-  ok(G.pool === pool + 3 && G.gb.t === 0, 'entered D3 goes into the pool');
+  ok(G.pool === pool + 3 && G.gb.t === 1 && G.mv.rein === 1, 'entered D3 goes into the pool, then the NPOs that can be paid are set up');
+  await p.k('[data-a="n:rein"]:not([disabled])'); await p.k('[data-a="n:reinok"]'); G = await p.g(); ok(G.pool < pool + 3 && G.gb.t === 0 && !G.mv.rein, 'then it is the turn of the player');
   /* ---------- nemesis: limits in the setup ---------- */
   const NM = (sz, x) => ({ on: true, pre: '', name: '', nick: '', alg: 'IMPERIUM', sz, beh: 'nG', wp: ['autocannon'], mod: {}, tr: ['armoured'], ...x });
   p = await open(cfg('njo', { nm: 'jo3', nem: [NM('M'), NM('S')], nalg: 'IMPERIUM', nnpo: [] }));
@@ -310,7 +311,7 @@ const cfg = (mode, x) => ({
   ok(G.act.demR.length === 2 && G.mv.left === (G.act.demR.some(x => x > 2) ? 2 : 3), 'Demolish for 2AP rolls two dice'); await p.shot('no4-act', '#step');
   p = await open(cfg('nvs', { nv: 'no1', nem: [NM('M'), NM('S', { alg: 'CHAOS' })] })); await p.k('[data-a=start]'); await p.k('[data-a=setupwin]'); await p.k('[data-a="n:dz"][data-v="1"]'); ok((await el()).b === 'BEN', 'sides can be assigned');
   await p.ev(() => { g().tp = 2; g().init = 0; enter('fire'); render(); }); await p.k('#step [data-a=act][data-id=a1]'); await p.ord('E'); await p.cr(0); await p.k(p.act('mis')); await p.k('[data-a="n:sec"][data-i="1"]'); ok((await p.g()).mks[1].o === 0, 'Secure marks the objective marker');
-  await p.k('#step [data-a=endact]'); await p.k('#step [data-a=endact]'); ok(!(await p.g()).act, 'unused AP: ending is confirmed once'); await p.ev(() => { enter('endtp'); render(); }); await p.k('[data-a="n:secvp"]'); ok((await p.g()).nvp[0][1] === 1, 'VP from secured markers'); await p.shot('no1-end', '#step');
+  await p.k('#step [data-a=endact]'); await p.k('#step [data-a=endact]'); ok(!(await p.g()).act, 'unused AP: ending is confirmed once'); await p.ev(() => { enter('endtp'); render(); }); ok((await p.g()).nvp[0][1] === 1 && (await p.dis('[data-a=next]')), 'VP from secured markers are entered and have to be confirmed'); await p.k('[data-a="n:vpok"]'); ok(!(await p.dis('[data-a=next]')), 'VP confirmed'); await p.shot('no1-end', '#step');
   p = await open(cfg('nvs', { nv: 'amb2' })); await p.k('[data-a=start]'); await p.k('[data-a=setupwin]'); ok(await p.dis('[data-a=next]'), 'drop zone must be selected'); await p.k('[data-a="n:dz"]'); ok(!(await p.dis('[data-a=next]')), 'drop zone selected');
   await p.ev(() => { g().tp = 2; g().init = 0; enter('fire'); render(); }); await p.k('#step [data-a=act][data-id=a1]'); await p.ord('E'); await p.cr(0); await p.k(p.act('mis')); G = await p.g(); ok(G.nvp[0][1] === 1 && G.dk.intr.pile.length === 4, 'Siphon Power scores and draws an Intruder card');
   await p.off('mis'); G = await p.g(); ok(G.nvp[0][1] === 0 && G.dk.intr.pile.length === 5 && G.mv.siph[0] === 0, 'taken back completely');

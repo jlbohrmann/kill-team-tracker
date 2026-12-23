@@ -183,6 +183,21 @@ function screens(mode, variant) {
     add(`${mode} set-up roll-off`, () => roll('pre-setup', 0));
     add(`${mode} one player has placed everything`, () => { game('pre-deploy', 1); tap('[data-a="o:dep"]'); });
   }
+  /* steps of single modes: guided NPO turn, end of the battle, answers at the end of a Turning Point, Scouting */
+  if (!variant) {
+    const press = s => { const e = [...document.querySelectorAll('#step ' + s)].find(e => !e.disabled); if (e) e.click(); return !!e; };
+    if (/^(pve|njo)$/.test(mode)) {
+      const npo = l => { const G = game('fire'); G.turn = 1; if (mode === 'njo') G.cur = { w: 'main', c: 1, ty: 'npo', ap: false, obj: null, bid: 1, bw: null }; ev('startAct')(1, G.ops[1].find(o => !o.nem).id, false); render(); l.forEach(press); };
+      const asked = ['[data-a=order][data-v=E]', '.crq [data-v="0"]'], no = '[data-a=at-no]';
+      [['order', []], ['first question', asked], ['second question', asked.concat(no)], ['after a move', asked.concat('.fch2 [data-k=chg],.fch2 [data-k=rep]')], ['nothing possible', asked.concat(Array(8).fill(no))]].forEach(([n, l]) => add(`${mode} NPO turn ${n}`, () => npo(l)));
+      add(`${mode} won roll-off`, () => { const G = game('init'); G.init = null; G.rollWin = null; render(); press('[data-a=rollwin]'); });
+      for (const [mn, mx] of mis) add(`${mode} ${mn} no operatives left`, () => { const G = game('fire', 2, mx); G.ops[0].forEach(o => { o.w = 0; o.inc = true; }); render(); });
+      for (const [mn, mx] of mis) add(`${mode} ${mn} reinforcements`, () => { const G = game('gambit', 2, mx); G.init = 1; G.gb = null; G.pool = 9; G.ops[1].forEach((o, i) => { if (i) { o.w = 0; o.inc = true; } }); render(); press('[data-a=d3]') || press('[data-a="n:gam"]') || press('[data-a=reinf]'); });
+    }
+    if (mode === 'pve') for (const mission of ['sabotage', 'escape']) add(`${mode} ${mission} action`, () => { const G = game('fire', 2, { mission }); ev('startAct')(0, G.ops[0][0].id, false); render(); ['[data-a=order][data-v=E]', '.crq [data-v="0"]', mission === 'escape' ? '[data-a=do][data-k=dash]' : '[data-a=do][data-k=mis]'].forEach(press); });
+    if (/^n/.test(mode)) for (const [mn, mx] of mis) add(`${mode} ${mn} answers at the end`, () => { game('endtp', 4, mx); ['[data-a="n:mq"]', '[data-a="n:nq"]', '[data-a="n:intr"]', '[data-a="n:vpok"]', '[data-a="n:ext"]'].forEach(press); });
+    if (mode === 'pvp') { const pk = all.PACKLIST.find(k => all.PACKS[k].scout); if (pk) for (const l of ['e', 'ee', 'rr', 'pp', 'er']) add(`${mode} scouting ${l}`, () => { game('pre-scout', 1, { pack: pk }); [...l].forEach(k => press(`[data-a=scout][data-k=${k}]`)); }); }
+  }
   tabs(`${mode} game, tab`, ['kz', 'ops', 'vp', 'ploy', 'rules'], () => { busy(game('fire')); });
   /* everything that is folded, unfolded */
   const unfold = s => document.querySelectorAll(s + ' details').forEach(d => (d.open = true));

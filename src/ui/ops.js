@@ -419,6 +419,8 @@ function onOpClick(k, t) {
     v = t.dataset.v,
     s = +t.dataset.s;
   if (!G) return false;
+  const j = onJointClick(k, t);
+  if (j != null) return j;
   const o = a && actOp();
   const reset = () => {
     const q = G.oq[G.tp];

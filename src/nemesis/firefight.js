@@ -4,8 +4,6 @@ function nfireHtml() {
   const G = g();
   let h = nRotHtml();
   if (!G.act && abPendHtml()) return h + abPendHtml() + nMisBox();
-  if (nAllGone())
-    h += `<div class="box" style="border-color:var(--red)"><p><b>None of your operatives are left in the killzone.</b> The battle ends.</p><div class="row"><button class="pri" data-a="n:end">End battle</button></div></div>`;
   if (G.act) return h + nActBox() + nMisBox();
   if (G.cur && G.cur.w) return h + nDeckHtml(G.cur.w) + nMisBox();
   const t = G.turn;
@@ -49,10 +47,6 @@ function nRotHtml() {
   if (!G.rot || G.step !== 'fire') return '';
   return `<p class="sm nrot">Order: ${G.rot.map((sl, i) => `<span class="chip" style="${i === G.ri ? 'border-color:' + col(sl) + ';color:' + col(sl) + ';font-weight:600' : ''}">${esc(pname(sl))}</span>`).join(' → ')}</p>`;
 }
-const nAllGone = () => {
-  const G = g();
-  return ['jo3', 'amb1'].includes(G.nm) && G.ops[0].length && G.ops[0].every(gone);
-};
 function nActBox() {
   const G = g(),
     a = G.act,
@@ -80,10 +74,8 @@ function nActBox() {
   if (a.wait) return h + '</div>';
   let beh = '';
   if (npo && !a.ca) {
-    const B = behOf(o.beh);
-    beh =
-      `<p class="sm"><b>${esc(B.n)}${ib('nr|beh-' + o.beh, B.n + ' reveal')}:</b> ${esc(B.ord)}</p><p class="sm" style="margin:4px 0">Perform the first action that is possible:</p><ol class="flow">${B.acts.map(x => `<li>${esc(x)}</li>`).join('')}</ol><p class="hint">${esc(B.tgt)} If it can't do anything, it is expended.${G.nm === 'jo4' ? " Mission: contesting an objective marker the NPOs don't control has high priority." : G.nm === 'arc1' && o.fix === 'archivist' ? ' Mission: getting closer to the objective marker has high priority.' : ''}</p>` +
-      nMTP();
+    const x = G.nm === 'jo4' ? "contesting an objective marker the NPOs don't control has high priority when it moves." : G.nm === 'arc1' && o.fix === 'archivist' ? 'getting closer to the objective marker has high priority.' : '';
+    beh = (x ? `<p class="hint"><b>Mission:</b> ${x}</p>` : '') + nMTP();
   }
   if (t && ((t.ab && t.ab.length) || t.wp))
     h += `<details class="sm"><summary>Weapons and rules</summary>${wpTable(t)}${t.ab && t.ab.length ? `<ul class="rl">${t.ab.map(x => `<li><b>${esc(x[0])}:</b> ${esc(x[1])}</li>`).join('')}</ul>` : ''}</details>`;
@@ -122,11 +114,11 @@ function nMisBox() {
       break;
     case 'jo3': {
       const e = G.ops[0].filter(o => o.esc).length;
-      h += `<p class="sm">Escape edge: <b>${esc(V.edge || 'not yet determined')}</b> · escaped: <b>${e}</b> of ${G.start[0]}</p><p class="hint">${V.extr ? 'Mark escaped operatives in the Operatives tab.' : 'The escape edge is rolled when an operative performs Coordinate Extraction. It is then marked on the map.'}</p>${V.extr ? '' : fix(`<button data-a="n:extr" ${G.tp === 1 ? 'disabled' : ''}>Roll for the escape edge</button>`)}`;
+      h += `<p class="sm">Escape edge: <b>${esc(V.edge || 'not yet determined')}</b> · escaped: <b>${e}</b> of ${G.start[0]}</p><p class="hint">${V.extr ? 'After a move, the active operative has a button for it. Corrections: Operatives tab.' : 'The escape edge is rolled when an operative performs Coordinate Extraction. It is then marked on the map.'}</p>${V.extr ? '' : fix(`<button data-a="n:extr" ${G.tp === 1 ? 'disabled' : ''}>Roll for the escape edge</button>`)}`;
       break;
     }
     case 'jo4':
-      h += `<p class="sm">You are <b>${V.role === 'off' ? 'Offence' : 'Defence'}</b>.</p><div class="row">${nStep3(0, 'mk0', 0, 'Marker A on position', V.mk[0])}${nStep3(0, 'mk1', 0, 'Marker B on position', V.mk[1])}</div><p class="hint">At the end of each Turning Point, the Offence can move each marker it controls to the next location, the Defence each marker it controls to the previous one.</p>`;
+      h += `<p class="sm">You are <b>${V.role === 'off' ? 'Offence' : 'Defence'}</b>. Marker A is on position <b>${V.mk[0]}</b>, marker B on position <b>${V.mk[1]}</b>.</p>${G.step === 'endtp' ? '' : '<p class="hint">At the end of each Turning Point, the app asks who controls them and moves them.</p>'}${fix(nStep3(0, 'mk0', 0, 'Marker A', V.mk[0]) + nStep3(0, 'mk1', 0, 'Marker B', V.mk[1]))}`;
       break;
     case 'amb1': {
       const e = G.ops[0].filter(o => o.esc).length;
@@ -144,7 +136,7 @@ function nMisBox() {
         nIntrHtml();
       break;
     case 'arc2':
-      h += `<div class="row">${nStep3(0, 'neg', 0, esc(pname(0)) + ': negotiation points', V.neg[0])}${nStep3(1, 'neg', 0, esc(pname(1)) + ': negotiation points', V.neg[1])}</div><div class="row">${[0, 1].map(s => `<button data-a="n:kill3" data-s="${s}" data-v="1">${esc(pname(s))} incapacitates the Archivist (+1VP)</button>`).join('')}</div>`;
+      h += `<p class="sm">Negotiation points: ${esc(pname(0))} <b>${V.neg[0]}</b>, ${esc(pname(1))} <b>${V.neg[1]}</b>.</p>${fix(nStep3(0, 'neg', 0, esc(pname(0)), V.neg[0]) + nStep3(1, 'neg', 0, esc(pname(1)), V.neg[1]))}<div class="row" style="margin-top:8px">${[0, 1].map(s => `<button data-a="n:kill3" data-s="${s}" data-v="1">${esc(pname(s))} incapacitates the Archivist (+1VP)</button>`).join('')}</div>`;
       break;
     default:
       h += `<p class="sm">${esc(M.vic)}</p>`;

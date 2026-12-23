@@ -234,6 +234,7 @@ const NCORE = [
 const BEHN = {
   nB: {
     n: 'Brawler',
+    can: 'fight or charge',
     ord: 'Engage if it is a NEMESIS NPO or fights or charges during this activation, otherwise Conceal.',
     acts: [
       'Fight',
@@ -245,6 +246,7 @@ const BEHN = {
   },
   nM: {
     n: 'Marksman',
+    can: 'shoot',
     ord: 'Engage if it is a NEMESIS NPO or shoots during this activation, otherwise Conceal.',
     acts: [
       "Fall Back, ideally to where there is a valid target that isn't obscured, otherwise wherever it benefits the mission most",
@@ -256,6 +258,7 @@ const BEHN = {
   },
   nBT: {
     n: 'Battler',
+    can: 'fight, charge or shoot',
     ord: 'Engage if it is a NEMESIS NPO or fights, charges or shoots during this activation, otherwise Conceal.',
     acts: [
       'Fight',
@@ -268,6 +271,7 @@ const BEHN = {
   },
   nG: {
     n: 'Guardian',
+    can: 'fight, charge or shoot',
     ord: 'Engage if it is a NEMESIS NPO or fights, charges or shoots during this activation, otherwise Conceal.',
     acts: [
       'Fight',
@@ -280,6 +284,7 @@ const BEHN = {
   },
   ARC: {
     n: 'Archivist',
+    can: 'fight or shoot',
     ord: 'Engage if it fights or shoots during this activation, otherwise Conceal.',
     acts: [
       'Fight',

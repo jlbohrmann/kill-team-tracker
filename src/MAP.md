@@ -13,19 +13,21 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | shared/fight.js | 27 | shows a fight one success at a time, used by the example games (FI in example/06-commands.js) and the dice helper (dice/roller.js). |
 | core/registries.js | 90 | Lists of game modes and mission packs, kill team list, Wahapedia links |
 | data/teams.js | 772 | Stored team data TD (operatives, weapons, ploys, equipment) and the weapon rule parser |
-| data/packs.js | 397 | Approved Ops packs (Crit/Tac/Kill Ops), Core Book missions, NPO cards, universal equipment, basic actions |
+| data/packs.js | 399 | Approved Ops packs (Crit/Tac/Kill Ops), Core Book missions, NPO cards, universal equipment, basic actions |
 | data/terrain-traits.js | 24 | KZ registry (filled by src/killzones/*) and terrain traits |
 | core/state.js | 86 | State S, save/load, undo history, helpers |
-| core/history.js | 144 | Undo (every step of the game) and redo (last 15 steps) |
-| core/engine.js | 328 | Game sequence: steps, activations, scoring helpers |
+| core/history.js | 145 | Undo (every step of the game) and redo (last 15 steps) |
+| core/engine.js | 329 | Game sequence: steps, activations, scoring helpers |
 | core/rolls.js | 237 | Roll-offs (roll in the app or tap the winner), D3 rolls and quick rolls |
 | ui/score.js | 66 | Header and score cards |
-| ui/steps.js | 630 | What each step of the game shows (strategy, firefight, scoring steps) |
-| ui/gambit.js | 175 | Gambit step: whose turn it is, use a gambit or pass, until both pass in succession |
+| ui/steps.js | 610 | What each step of the game shows (strategy, firefight, scoring steps) |
+| ui/gambit.js | 179 | Gambit step: whose turn it is, use a gambit or pass, until both pass in succession |
+| ui/scouting.js | 89 | Scouting step of Approved Ops 2024: secret choice of each player, joint reveal, then each effect is resolved |
 | ui/datacards.js | 75 | Order symbols, operative cards (Activate, active operative) and one-line operatives that open when tapped |
-| ui/activation.js | 436 | The fixed steps of an activation (start effects, order, control range, action, end), the moment of each Firefight Ploy, and what happens after every tap |
-| ui/ops.js | 602 | The screens of the Crit Ops and Tac Ops (rules/ops): mission action, gambit, Ready step, scoring by question; confirmation of the setup |
-| rules/action-limits.js | 119 | Which actions, orders and weapons are possible right now, with the reason if not |
+| ui/activation.js | 443 | The fixed steps of an activation (start effects, order, control range, action, end), the moment of each Firefight Ploy, and what happens after every tap |
+| ui/ops.js | 604 | The screens of the Crit Ops and Tac Ops (rules/ops): mission action, gambit, Ready step, scoring by question; confirmation of the setup |
+| rules/action-limits.js | 120 | Which actions, orders and weapons are possible right now, with the reason if not |
+| rules/joint.js | 149 | Games against NPOs: guided turn of an NPO, end of the battle, mission actions and escape of the Joint Ops |
 | rules/rule-info.js | 501 | Texts of the info pop-ups (own summaries) |
 | rules/faction-rules.js | 374 | Chapter Tactics and other faction rules that change the game |
 | rules/operative-abilities.js | 649 | Abilities of single operatives |
@@ -41,21 +43,21 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | rules/effects.js | 185 | Active effects of an operative, colour-coded by the kind of rule they come from; totals of APL and Move |
 | rules/keywords.js | 1007 | Tappable keywords and their explanations |
 | rules/glossary.js | 199 | Names of ploys, faction rules, abilities, equipment, ops, missions and traits as tappable keywords; which rule a name means in its context |
-| nemesis/data.js | 1380 | Nemesis Dossier data: weapons, traits, NPO datacards, activation cards, missions NMIS |
+| nemesis/data.js | 1385 | Nemesis Dossier data: weapons, traits, NPO datacards, activation cards, missions NMIS |
 | core/extensions.js | 89 | Reads window.KTX (EXTENDING.md) and repairs old saves (ktMigrate) |
 | nemesis/operatives.js | 204 | Nemesis and NPO operatives, budgets, roles |
-| nemesis/mission.js | 424 | Mission rules that act on the game: map sides, team size limit, reserve, mission actions, dice |
-| nemesis/flow.js | 531 | Nemesis game start, sequence, activation cards, reinforcements |
-| nemesis/firefight.js | 190 | Nemesis firefight steps and mission box |
-| nemesis/steps.js | 407 | Nemesis step texts and results |
+| nemesis/mission.js | 425 | Mission rules that act on the game: map sides, team size limit, reserve, mission actions, dice |
+| nemesis/flow.js | 566 | Nemesis game start, sequence, activation cards, reinforcements |
+| nemesis/firefight.js | 182 | Nemesis firefight steps and mission box |
+| nemesis/steps.js | 442 | Nemesis step texts and results |
 | nemesis/ui.js | 154 | Nemesis operative card, ploys/rules tab, info pop-ups |
 | nemesis/setup.js | 189 | Nemesis setup screen |
-| nemesis/events.js | 531 | Clicks and inputs of the Nemesis modes |
+| nemesis/events.js | 562 | Clicks and inputs of the Nemesis modes |
 | tutorial/chapters.js | 844 | Tutorial chapters (TUT) including co-op and Nemesis |
-| tutorial/pack-chapters.js | 296 | Tutorial chapters that depend on the mission pack, sequence chart |
-| ui/side-panels.js | 235 | Operatives, scoring, ploys and rules tabs; objective marker states |
+| tutorial/pack-chapters.js | 293 | Tutorial chapters that depend on the mission pack, sequence chart |
+| ui/side-panels.js | 237 | Operatives, scoring, ploys and rules tabs; objective marker states |
 | ui/setup.js | 253 | Setup screen and master render |
-| core/events.js | 650 | Click and input handling |
+| core/events.js | 634 | Click and input handling |
 | dice/roller.js | 1095 | Dice roller: attack, defence, damage |
 | dice/reroll.js | 235 | Re-rolls only through a rule that allows them: finds the available rules and the pop-up to choose one |
 | dice/attack.js | 342 | The guided attack inside an activation: target, attack dice, defence dice, damage (or a fight, one success at a time), one stage after the other |

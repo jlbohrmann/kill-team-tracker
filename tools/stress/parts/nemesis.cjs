@@ -420,7 +420,10 @@ const DOES = { Brawler: [1, 0], Marksman: [0, 1], Battler: [1, 1], Guardian: [1,
 const actions = (n, beh) => DOES[beh].map((x, i) => x * (TWICE[n] || [1, 1])[i]);
 /* the player passes, now it is the turn of the NPOs in the Gambit step */
 const pass = async s => {
-  if ((await s.run('state')).init === 0) await s.run('press', '#step [data-a=gb-pass]');
+  const x = await s.run('state');
+  if (x.init !== 0) return;
+  /* Outmanoeuvre: the gambit of the player in Turning Point 2 is required */
+  await s.run('press', x.mission === 'jo2' && x.tp === 2 ? '#step [data-a="n:flank"]' : '#step [data-a=gb-pass]');
 };
 const STORIES = [
   /* ---------- the Nemesis of a player ---------- */
@@ -1017,7 +1020,7 @@ const STORIES = [
       const last = { jo1: 4, jo2: 4, jo3: 2, jo4: 5 }[nm];
       await s.run('go', 'endtp', last, { skip: 1 });
       await s.run('outcome', x);
-      if (nm === 'jo2' || nm === 'jo3') await s.run('tap', 'End the battle now');
+      if (nm === 'jo2' || nm === 'jo3') await s.run('tap', 'End the battle');
       else await s.run('go', 'end', last, { skip: 1 });
       if (x.answer) await s.run('tap', x.answer);
       return (await s.run('result')).text;

@@ -52,8 +52,8 @@ const cfg = (mode, x) => ({
       let last = '', n = 0, all = 0, max = 0, wh = '';
       for (;;) {
         const G = ev('S.g'), key = G.tp + ' ' + G.step;
-        /* Joint Ops of the Core Book go on until the players enter the result */
-        if (TEST && (G.tp > 2 || (G.over && G.tp !== 2 && !(G.mv && G.mv.end)))) return { stuck: key, why: 'testing mode must end after Turning Point 2', all };
+        /* a mission against NPOs may be decided earlier (G.result, G.mv.end) */
+        if (TEST && (G.tp > 2 || (G.over && G.tp !== 2 && !G.result && !(G.mv && G.mv.end)))) return { stuck: key, why: 'testing mode must end after Turning Point 2', all };
         if (G.over || G.step === 'end' || G.tp > 4) return { ok: 1, all, max, wh, seen: seen.size };
         if (key !== last) { last = key; n = 0; seen.add(key); }
         if (n > max) { max = n; wh = key; }

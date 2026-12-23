@@ -98,36 +98,10 @@ function renderStep() {
           );
         if (!pve() && P.scout) b += `<p class="hint">In ${esc(P.n)}, the Scouting step follows after setting up.</p>`;
         break;
-      case 'pre-scout': {
+      case 'pre-scout':
         h = 'Scouting';
-        const SC = [
-          ['e', 'Equip'],
-          ['p', 'Ploy'],
-          ['r', 'Reposition'],
-        ];
-        const sc = G.scout || [null, null];
-        const fs = G.setupWin != null ? G.setupWin : 0;
-        b = `<p>Each player selects a scouting option in secret, then you reveal simultaneously. <b>${esc(pname(fs))}</b> has the initiative from the battle setup and resolves first.</p><ul><li><b>Equip:</b> one additional equipment option you haven't selected yet.</li><li><b>Ploy:</b> use a Strategy Ploy for 0CP in the first Strategy phase.</li><li><b>Reposition:</b> a free Reposition action for one operative wholly within your drop zone. It must end wholly within 3" of the drop zone.</li></ul><p class="hint">The choice also decides who determines the initiative in TP 1: Equip beats Ploy, Ploy beats Reposition, Reposition beats Equip. With the same choice, the player who did <b>not</b> have the initiative during the battle setup decides.</p>`;
-        b += `<div class="box"><h3>Revealed</h3>${[0, 1].map(s => `<div class="row" style="margin:6px 0"><b style="color:${col(s)};min-width:110px">${esc(pname(s))}</b><div class="seg">${SC.map(([k, l]) => `<button data-a="scout" data-s="${s}" data-k="${k}" class="${sc[s] === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>`).join('')}`;
-        if (sc[0] && sc[1]) {
-          const w = G.scoutWin;
-          b += `<p><b style="color:${col(w)}">${esc(pname(w))}</b> wins the scouting${sc[0] === sc[1] ? ' (same choice)' : ''} and decides who has the initiative in TP 1.</p>`;
-        }
-        b += `</div>`;
-        [fs, 1 - fs].forEach(s => {
-          if (sc[s] === 'e') {
-            const p = C.p[s],
-              td = TD[p.team];
-            const have = Object.keys(G.eq[s] || {});
-            const opts = EQUIP.filter(e => !have.includes(e[0]) && !have.includes(GRPAIR[e[0]]))
-              .flatMap(e => [[e[0], e[1] + (GRPAIR[e[0]] ? ' (2x)' : '')]].concat(/^(stun|krak)$/.test(e[0]) ? [[GRPAIR[e[0]] + '+' + e[0], 'one of each: ' + eqName(GRPAIR[e[0]] + '+' + e[0])]] : []))
-              .concat(td ? td.eq.filter(e => !have.includes('f:' + e[0])).map(e => ['f:' + e[0], e[0]]) : []);
-            b += `<div class="box"><h3>${esc(pname(s))}: Equip</h3>${G.xeq && G.xeq[s] ? `<p class="sm">Additionally selected: <b>${esc(eqName(G.xeq[s]))}</b> <button class="mini" data-a="unxeq" data-s="${s}">Change</button></p>` : `<label class="f">Additional equipment<select data-g="xeq" data-s="${s}"><option value="">Select option…</option>${opts.map(o => `<option value="${esc(o[0])}">${esc(o[1])}</option>`).join('')}</select></label>`}<p class="hint">If it must be set up before the battle, set it up now.</p></div>`;
-          }
-        });
-        b += ck(['Resolve effects, ' + esc(pname(fs)) + ' first']);
+        b = scHtml();
         break;
-      }
       case 'pre-deploy':
         h = 'Set up';
         b =
@@ -156,7 +130,7 @@ function renderStep() {
           const pv = G.prevInit != null ? G.prevInit : G.setupWin != null ? G.setupWin : 0;
           const sc1 = G.tp === 1 && P.scout && !pve();
           if (pve()) {
-            b = `<p>Both sides roll a D6. If the NPOs win, they always take the initiative.</p><div class="box"><h3>Who has the initiative?</h3>${rollOffHtml()}${sideBtns('rollwin', G.rollWin)}</div>`;
+            b = `<p>Both sides roll a D6. If the NPOs win, they always take the initiative. If you win, you decide.</p><div class="box"><h3>Who won the roll-off?</h3>${rollOffHtml()}${sideBtns('rollwin', G.rollWin)}</div>` + pveInit();
           } else if (sc1) {
             b =
               `<p>In ${esc(P.n)} there is no roll-off in TP 1: the player who won the scouting decides the initiative.</p>` +
@@ -196,7 +170,7 @@ function renderStep() {
         break;
       case 'fire':
         h = 'Firefight';
-        b = smkHtml() + (nem() ? nfireHtml() : fireHtml());
+        b = smkHtml() + (nem() ? nfireHtml() : fireHtml()) + jmHtml();
         break;
       case 'endtp':
         h = 'End of TP ' + G.tp;
@@ -204,9 +178,7 @@ function renderStep() {
           (opHand() ? `<p>Not every op of this game is stored in the tracker: enter its VP with − and +, then both players confirm.</p>` : '') +
           (opOn() ? opScoreHtml() : scoreEntry()) +
           (opHand() ? tacRevealHtml() : '') +
-          (pve()
-            ? `<div class="box"><h3>Mission ${esc(MISSIONS[C.mission][0])}</h3><p>${esc(MISSIONS[C.mission][2])}</p><div class="row"><button data-a="pveend" data-r="win">Mission won</button><button data-a="pveend" data-r="lose">Mission lost</button></div></div>`
-            : '');
+          (pve() ? `<p>${esc(MISSIONS[C.mission][2])} Neither has happened yet, so another Turning Point follows.</p>` + jmHtml() : '');
         break;
       case 'end':
         h = 'End of the battle';
@@ -216,7 +188,12 @@ function renderStep() {
     }
   if (G.step === 'pre-deploy') b += depHtml();
   if (nem() && !NS) b += nExtra(G.step);
-  const why = canAdvance();
+  const why = canAdvance(),
+    due = battleDue();
+  if (due) {
+    h = dueName(due);
+    b = dueHtml(due);
+  }
   const nx = nem()
     ? nNext()
     : G.step === 'endtp' && G.tp >= lastTP()
@@ -238,6 +215,9 @@ function renderStep() {
  <details class="box"><summary>Log (${G.log.length})</summary><ol class="log">${G.log.map(l => `<li>${esc(l)}</li>`).join('')}</ol></details>`;
 }
 
+/* games against NPOs: the players won the roll-off and decide */
+const pveInit = () =>
+  g().rollWin === 0 ? `<div class="box"><h3>${esc(pname(0))} won and decides: who takes the initiative?</h3>${sideBtns('setinit', g().init)}</div>` : '';
 const reinfDue = () => {
   const G = g(),
     dead = G.ops[1].filter(o => o.inc).length;

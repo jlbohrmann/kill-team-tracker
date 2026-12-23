@@ -292,10 +292,11 @@ function LIB(o) {
   T.unploy = (s, name) => void press(`#step [data-a=unploy][data-s="${s}"][data-id="${S.cfg.p[s].ploys.find(y => y.n === name).id}"]`);
   /* scouting options of both players ('e', 'p', 'r'); returns who wins the scouting */
   T.scout = (...l) => {
-    l.forEach((k, s) => {
-      const b = document.querySelector(`#step [data-a=scout][data-s="${s}"][data-k=${k}]`);
-      if (!b.classList.contains('on')) press(b);
-    });
+    if (vis($$('#step [data-a=sc-again]')[0])) press('#step [data-a=sc-again]');
+    for (let i = 0; i < 2; i++) {
+      const s = +$$('#step [data-a=scout]').find(vis).dataset.s;
+      press(`#step [data-a=scout][data-s="${s}"][data-k=${l[s]}]`);
+    }
     return G().scoutWin;
   };
   /* "New game" on the last page */
@@ -335,7 +336,15 @@ function LIB(o) {
     const m = G().mv;
     return { pool: G().pool, markers: m.left, sabotage: m.sabPts, edge: m.edge, escaped: G().ops[0].filter(o => o.esc).length, vp: G().nvp.map(l => l.slice(0, G().tp)), deck: Object.fromEntries(Object.entries(G().dk).map(([k, d]) => [k, [d.pile.length, d.disc.length]])) };
   };
-  T.pool = n => void ((G().pool = n), render());
+  /* in the Gambit step the NPOs can then set up reinforcements, as after the D3 */
+  T.pool = n => {
+    G().pool = n;
+    if (G().step === 'gambit') {
+      Object.assign(G().mv, { gamTP: G().tp, rein: 1 });
+      G().gb = { t: 1, p: 0, end: false, w: null };
+    }
+    render();
+  };
   /* puts these cards on top of the deck of the NPOs (1) or of the third side (2) */
   const deck = who => G().dk[who === 2 ? 'third' : 'main'];
   T.stack = (who, l) => {
@@ -392,9 +401,7 @@ function LIB(o) {
   T.eq = s => Object.assign({}, G().eq[s]);
   /* what the scouting option Equip offers */
   T.scoutEquip = s => {
-    const b = $$('#step [data-a=scout]').find(e => e.dataset.s === String(s) && e.dataset.k === 'e');
-    if (!vis(b)) return [];
-    b.click();
+    T.scout(...(s ? ['p', 'e'] : ['e', 'p']));
     return $$(`#step select[data-g=xeq][data-s="${s}"] option`).filter(o => o.value).map(o => o.textContent);
   };
   /* selects the option whose text fits, or takes the choice back (''); returns the uses of all equipment of this side */
@@ -455,25 +462,30 @@ function LIB(o) {
       if (e) return void e.click();
     }
     /* questions of the Crit Op, Tac Op and Ready step: the first possible answer; everything is confirmed */
-    const q = ['[data-a="o:dep"].pri', '[data-a="o:rd"][data-v="no"]', '[data-a="o:rd"]', '[data-a="o:claim"]', '[data-a="o:inert"]:not(.on)', '[data-a="o:q"]', '[data-a="o:ok"]', '[data-a=ro-pass]'].map(s => $$(s, st).find(vis)).find(Boolean);
+    const q = ['[data-a="o:dep"].pri', '[data-a="o:rd"][data-v="no"]', '[data-a="o:rd"]', '[data-a="o:claim"]', '[data-a="o:inert"]:not(.on)', '[data-a="o:q"]', '[data-a="o:ok"]', '[data-a=ro-pass]'].concat(modeSteps()).map(s => $$(s, st).find(vis)).find(Boolean);
     if (q) return void q.click();
     const next = $$('[data-a=next]', st).find(vis);
     if (next) return void next.click();
     const by = [
-      `[data-a=setupwin][data-s="${s0}"]`, '[data-a=ss-dz]', '[data-a=ss-go]', `[data-a=rollwin][data-s="${s0}"]`, `[data-a=setinit][data-s="${s0}"]`, '[data-a=scout][data-k=e]', '[data-a=scout][data-s="1"][data-k=p]',
+      `[data-a=setupwin][data-s="${s0}"]`, '[data-a=ss-dz]', '[data-a=ss-go]', `[data-a=rollwin][data-s="${s0}"]`, `[data-a=setinit][data-s="${s0}"]`, '[data-a=scout][data-k=p]',
       '#step [data-a=prim]', '[data-a=gb-pass]',
     ];
     for (const q of by) {
       const e = $$(q, st).find(e => vis(e) && !e.classList.contains('on'));
       if (e) return void e.click();
     }
-    const l = $$('button,select', st).filter(e => vis(e) && !/^(info|undoact|unact|tut-open|resetall|newgame|ck|ro-roll|uneq|unploy|smk)$/.test(e.dataset.a || ''));
+    const l = $$('button,select', st).filter(e => vis(e) && !/^(info|undoact|unact|tut-open|resetall|newgame|ck|ro-roll|uneq|unploy|smk|sc-again|n:nq|pveend|o:jmt|o:over)$/.test(e.dataset.a || ''));
     if (!l.length) throw Error('stuck in step ' + G().step + ': ' + canAdvance());
     const e = l[Math.floor(rnd() * l.length)];
     if (e.tagName === 'SELECT') {
       e.selectedIndex = Math.min(1, e.options.length - 1);
       e.dispatchEvent(new Event('change', { bubbles: true }));
     } else e.click();
+  }
+  /* required steps of single modes: the shortest answer */
+  function modeSteps() {
+    const open = (a, d) => [0, 1].filter(i => !$$(`#step [data-a="${a}"][data-${d}="${i}"].on`).length).map(i => `[data-a="${a}"][data-${d}="${i}"][data-v="0"]`);
+    return ['[data-a=sc-ok]:not([data-id])', '[data-a=reinf]', G().mv && G().mv.flank ? 'x-none' : '[data-a="n:flank"]', '[data-a="n:reinok"]', '[data-a="n:gam"]', '[data-a="n:intr"][data-v=end]', '[data-a="n:vpok"]:not(.on)', '[data-a="n:ext"][data-v=no]'].concat(open('n:mq', 'i'), open('n:nq', 's'));
   }
   /* starts the game and goes on to a step of a Turning Point */
   let eq0 = '[{},{}]'; // the uses of all equipment at the start of the battle

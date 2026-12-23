@@ -190,32 +190,18 @@ document.addEventListener('click', e => {
       log(pname(gbG().t) + ' uses another gambit');
       gbUsed(gbG().t);
       break;
-    case 'scout': {
+    case 'scout':
       push();
-      G.scout = G.scout || [null, null];
-      G.scout[s] = G.scout[s] === t.dataset.k ? null : t.dataset.k;
-      const a = G.scout[0],
-        b2 = G.scout[1];
-      G.freeP = [a === 'p', b2 === 'p'];
-      if (a && b2) {
-        const BT = { e: 'p', p: 'r', r: 'e' };
-        G.scoutWin = a === b2 ? 1 - (G.setupWin || 0) : BT[a] === b2 ? 0 : 1;
-        log(
-          'Scouting: ' +
-            pname(0) +
-            ' ' +
-            a.toUpperCase() +
-            ', ' +
-            pname(1) +
-            ' ' +
-            b2.toUpperCase() +
-            ' → ' +
-            pname(G.scoutWin) +
-            ' decides the initiative',
-        );
-      } else G.scoutWin = null;
+      scPick(s, t.dataset.k);
       break;
-    }
+    case 'sc-again':
+      push();
+      scAgain();
+      break;
+    case 'sc-ok':
+      push();
+      scDone(s, t.dataset.id);
+      break;
     case 'rollwin':
       push();
       G.ro = null;
@@ -297,10 +283,7 @@ document.addEventListener('click', e => {
       break;
     case 'unxeq':
       push();
-      if (G.xeq && G.xeq[s]) {
-        G.xeq[s].split('+').forEach(k => delete G.eq[s][k]);
-        G.xeq[s] = null;
-      }
+      xeqDrop(s);
       break;
     case 'unact':
       push();
@@ -332,6 +315,7 @@ document.addEventListener('click', e => {
       actAdd(k, c, n);
       if (k === 'pick' || k === 'place') tokCarry(G.act.s, o, k === 'pick' ? 1 : 0);
       if (k === 'mis' && nNemG()) nMisDo();
+      else if (k === 'mis' && jmOn()) G.act.jq = 1;
       if ((k === 'sht' || k === 'fgt') && G.act.s !== 2) {
         atkStart(k);
         atkShow();

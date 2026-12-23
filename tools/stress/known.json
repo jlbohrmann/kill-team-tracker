@@ -374,18 +374,6 @@
    "weapons offered for the second Shoot action beside bolt weapons: [\"Flamer*\",\"Heavy bolter (focused)*\",\"Heavy bolter (sweeping)*\",\"Meltagun*\",\"Missile launcher (frag)*\",\"Missile launcher (krak)*\",\"Plasma gun (standard)*\",\"Plasma gun (supercharge)*\",\"Reaper chaincannon (focused)*\",\"Reaper chaincannon (sweeping)*\"] instead of []"
   ]
  },
- "joint.end": {
-  "sev": "important",
-  "area": "Joint Ops (co-op)",
-  "title": "The tracker does not say that the battle is over when all NPOs (Breach) or all operatives of the players are incapacitated.",
-  "fix": "Show the result at once, not only at the end of the Turning Point.",
-  "code": "src/ui/steps.js: pveend",
-  "part": "joint rules",
-  "on": [
-   "Breach: all NPOs are incapacitated, but nothing says that the battle ends with a victory",
-   "all operatives of the player are incapacitated, but nothing says that the battle ends with a defeat"
-  ]
- },
  "extension.guide.fields": {
   "sev": "important",
   "area": "Adding new content",

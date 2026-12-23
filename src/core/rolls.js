@@ -99,12 +99,12 @@ function setRollWin(w, tie) {
   if (w === G.rollWin && !!tie === !!G.rollTie) return;
   if (c && G.rollWin != null) delete G.cards[1 - G.rollWin]['c' + G.tp];
   G.rollWin = w;
-  G.init = pve() || nem() ? w : null; // two players: the winner decides
+  G.init = pve() && w === 1 ? 1 : null; // the winner decides, NPOs always take it
   G.rollTie = !!tie;
   if (w == null) return;
   if (c) giveCard(1 - w);
   log(
-    pve() ? pname(w) + ' has the initiative' : tie ? 'Roll-off tie: ' + pname(w) + (PK().cards ? ' wins' : ' decides') : pname(w) + ' wins the roll-off',
+    pve() && w === 1 ? pname(w) + ' has the initiative' : tie ? 'Roll-off tie: ' + pname(w) + (PK().cards ? ' wins' : ' decides') : pname(w) + ' wins the roll-off',
   );
 }
 function roApply() {

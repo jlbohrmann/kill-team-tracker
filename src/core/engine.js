@@ -11,9 +11,9 @@ function log(t) {
   g().log.unshift(`TP${g().tp}: ${t}`);
   if (g().log.length > 400) g().log.pop();
 }
-const alive = s => g().ops[s].filter(o => !o.inc);
-const ready = s => g().ops[s].filter(o => !o.inc && o.st === 'R');
-const caOK = s => g().ops[s].filter(o => !o.inc && o.st === 'X' && (o.order === 'E' || astartes(s) || gorethirst(s)) && !o.ca);
+const alive = s => g().ops[s].filter(o => !o.inc && !o.esc);
+const ready = s => g().ops[s].filter(o => !o.inc && !o.esc && o.st === 'R');
+const caOK = s => g().ops[s].filter(o => !o.inc && !o.esc && o.st === 'X' && (o.order === 'E' || astartes(s) || gorethirst(s)) && !o.ca);
 const kills = s => g().ops[1 - s].filter(o => o.inc).length;
 function grade(s) {
   const n = Math.max(5, Math.min(14, g().start[1 - s]));
@@ -169,7 +169,7 @@ function enter(st) {
     [0, 1].forEach(s =>
       G.ops[s].forEach(o => {
         if (!o.inc) {
-          o.st = 'R';
+          o.st = o.esc ? 'X' : 'R';
         }
         o.ca = false;
       }),
@@ -200,6 +200,7 @@ function enter(st) {
   opEnter(st);
 }
 function canAdvance() {
+  if (battleDue()) return 'The battle is over.';
   const w0 = ssAdv();
   if (w0) return w0;
   return canAdvance0();
@@ -213,7 +214,7 @@ function canAdvance0() {
   }
   if (G.step === 'pre-setup' && !pve() && G.setupWin == null)
     return G.ro && G.ro.w != null ? pname(G.ro.w) + ' won the roll-off and decides who has the initiative.' : 'Enter who has the initiative during the battle setup.';
-  if (G.step === 'pre-scout' && !pve() && (!G.scout || !G.scout[0] || !G.scout[1])) return "Enter both players' scouting choices.";
+  if (G.step === 'pre-scout' && !pve()) return scWhy();
   if (G.step === 'pre-deploy') return depWhy();
   if (G.step === 'init' && roTurn()) return pname(roTurn().t) + ' has to play an initiative card or pass.';
   if (G.step === 'init' && G.init == null) return G.rollWin != null ? pname(G.rollWin) + ' has to decide who takes the initiative.' : 'First determine who has the initiative.';

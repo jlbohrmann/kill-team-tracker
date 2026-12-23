@@ -15,6 +15,8 @@ Never read or edit `index.html`, `source/`, `download/`, `versions/` (generated,
    Crit Ops and Tac Ops (mission actions, gambits, questions at the end of the Turning Point, VP): tables in `src/rules/ops.js`, screens in `src/ui/ops.js`;
    `node tools/test-ops.cjs` plays every one of 2025 and 2026 and checks the VP (30 s, `--only NAME`, `--shots DIR`). An op without an entry falls back to the
    general “Mission action”, VP entered by hand and confirmed (all of Approved Ops 2024).
+   Games against NPOs (guided NPO turn, end of the battle, Sabotage, Escape): `src/rules/joint.js`; Nemesis missions: `src/nemesis/`;
+   Scouting of Approved Ops 2024: `src/ui/scouting.js`. `node tools/test-modes.cjs` plays these steps (2 min, `--only npo|end|must|scout`, `--shots DIR`).
    After changing steps or what they require: `node tools/test-stuck.cjs` plays every mode, pack and mission to the end with random taps and fails when a step cannot be left (about 1 min; `--only pvp|pve|njo|nvs`).
    Testing mode (⋯ menu of the app: a real game with 2 Turning Points, `src/app/testing.js`, how to remove it is written there): `node tools/test-testing.cjs`
    and `node tools/test-stuck.cjs --testing`. It uses the steps and checks of the real game, so changes there need nothing extra.

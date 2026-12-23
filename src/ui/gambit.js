@@ -13,7 +13,7 @@ function gbG() {
 /* the NPOs only have the gambits of their mission; otherwise they pass by themselves */
 function gbNpoHas() {
   const G = g();
-  if (njo()) return !!(NMIS[G.nm].gam && G.tp >= 2 && G.mv.gamTP !== G.tp);
+  if (njo()) return !!(NMIS[G.nm].gam && G.tp >= 2 && (G.mv.gamTP !== G.tp || G.mv.rein));
   return reinfDue() && G.reinfTP !== G.tp;
 }
 function gbAuto() {
@@ -49,6 +49,8 @@ function gbBack(s) {
 }
 /* gambits that the tracker does not know: teams entered by hand, ops without stored rules */
 const gbOther = s => !TD[S.cfg.p[s].team] || (opOn() && (!opCrit() || (!!PK().tac && !opTac(s))));
+/* Outmanoeuvre, Turning Point 2: without an edge the outflanking operatives could not be set up */
+const flankDue = s => s === 0 && nem() && g().nm === 'jo2' && g().tp === 2 && !g().mv.flank && g().ops[0].some(o => o.res && !o.inc);
 const primMissing = s => g().tp === 1 && !!PK().prim && !gbNpo(s) && !g().prim[s];
 /* the choice itself, open in the box of the player whose turn it is; it is hidden as soon as it is made */
 const primAsk = s =>
@@ -58,6 +60,8 @@ const primAsk = s =>
 /* reason why the step can't be left yet */
 function gbWhy() {
   const b = gbG();
+  if (!b.end && gbNpo(b.t)) return 'The NPOs have to bring their reinforcements first.';
+  if (!b.end && flankDue(b.t)) return pname(0) + ' has to select the outflank edge.';
   if (opStart()) return S.cfg.crit + ': both players have to make their choice first.';
   if (b.w) return 'First make the selection for ' + b.w.n + '.';
   if (!b.end && primMissing(b.t)) return pname(b.t) + ' must still choose a Primary Op: tap Crit Op, Tac Op or Kill Op above.';
@@ -142,14 +146,14 @@ function gambitHtml(npoHtml) {
   h += opStartInfo();
   if (b.end) h += `<div class="box gbx" style="border-color:var(--ok)"><h3>Both passed: Gambit step complete</h3><p class="sm">Continue with the Firefight phase.</p></div>`;
   else if (gbNpo(t))
-    h += `<div class="box gbx" style="border-color:${col(1)}"><h3 style="color:${col(1)}">${esc(pname(1))}: gambit</h3>${npoHtml || ''}<div class="row"><button data-a="gb-pass">Skip: NPOs pass</button></div></div>`;
+    h += `<div class="box gbx" style="border-color:${col(1)}"><h3 style="color:${col(1)}">${esc(pname(1))}: gambit</h3>${npoHtml || ''}</div>`;
   else {
     const pm = primMissing(t);
     h += `<div class="box gbx" style="border-color:${col(t)}"><h3 style="color:${col(t)}">${esc(pname(t))}: use one gambit or pass</h3>${b.p ? `<p class="sm">${esc(pname(1 - t))} has passed. If ${esc(pname(t))} passes too, the step ends.</p>` : ''}`;
     if (b.op) h += opGamHtml();
     else if (b.w) h += `<p class="sm">Make the selection for <b>${esc(b.w.n)}</b> below, then it is ${esc(pname(1 - t))}'s turn.</p>`;
     else
-      h += `${pm ? primAsk(t) : ''}${ployBtns(t, 'S')}${opGamBtn(t)}${frGambit(t)}<div class="row" style="margin-top:8px"><button class="pri" data-a="gb-pass" ${pm ? 'disabled' : ''}>Pass</button>${gbOther(t) ? `<button data-a="gb-other" title="A gambit the tracker doesn't list, for example from a Tac Op or a team rule">Other gambit used</button>` : ''}</div>${pm ? `<p class="hint">${esc(pname(t))} can pass after choosing a Primary Op at the top of this box.</p>` : ''}`;
+      h += `${pm ? primAsk(t) : ''}${ployBtns(t, 'S')}${opGamBtn(t)}${frGambit(t)}<div class="row" style="margin-top:8px"><button class="pri" data-a="gb-pass" ${pm || flankDue(t) ? 'disabled' : ''}>Pass</button>${flankDue(t) ? '<span class="hint">First select the outflank edge below.</span>' : ''}${gbOther(t) ? `<button data-a="gb-other" title="A gambit the tracker doesn't list, for example from a Tac Op or a team rule">Other gambit used</button>` : ''}</div>${pm ? `<p class="hint">${esc(pname(t))} can pass after choosing a Primary Op at the top of this box.</p>` : ''}`;
     h += '</div>';
   }
   h += [0, 1].map(s => ployChoices(s, 'S')).join('');

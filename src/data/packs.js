@@ -316,6 +316,7 @@ const npoTpl = k => {
 const BEH = {
   B: {
     n: 'Brawler',
+    can: 'fight or charge',
     ord: 'Engage if it can fight or charge during this activation, otherwise Conceal.',
     acts: [
       'Fight',
@@ -327,6 +328,7 @@ const BEH = {
   },
   M: {
     n: 'Marksman',
+    can: 'shoot',
     ord: 'Engage if it can shoot, otherwise Conceal.',
     acts: [
       'Fall Back into cover, ideally with a valid target or line of sight to an objective',

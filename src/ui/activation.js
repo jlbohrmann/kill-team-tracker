@@ -12,7 +12,7 @@ function actCtx(a, o) {
     apl: a.ca ? caAP(a) : nm && a.apl != null ? a.apl : nm && N && N.player ? Math.max(0, 5 - (o.apu || 0)) : frApl(a, o),
     cost: (k, c) => (nm && k === 'mis' && G.nm === 'no4' ? a.dem || 1 : pl ? frCost(a, o, k, c) : c),
     twice: k => !a.ca && (((nm || o.card) && a.acts.filter(x => sameAct(x[0], k)).length < nTwice(o, k === 'door' ? 'fgt' : k)) || (pl && frTwice(a, k))),
-    extra: k => (nm && k === 'mis' ? nMisWhy(a) : ''),
+    extra: k => (k !== 'mis' ? '' : nm ? nMisWhy(a) : jmOn() ? jmWhy(a) : ''),
   };
 }
 /* unique actions that are not possible within control range of an enemy operative */
@@ -38,6 +38,7 @@ function actOpen(a, o) {
   if (a.d3s && a.d3s.some(x => x.k !== 'fla' || !(a.fla || []).length)) return 'First roll the dice above.';
   if (a.uaPick) return 'First select the target above.';
   if (a.opp || a.opt) return 'First finish the mission action above.';
+  if (a.jq) return 'First select the objective marker above.';
   if (a.tst) return 'First finish the tests above.';
   if (a.adj) return 'First select the new doctrine.';
   return '';
@@ -73,22 +74,24 @@ function actBody(a, o, npoTxt, mid) {
   }
   if (a.uaPick) return h + uaPickHtml(a, o);
   if (a.opp || a.opt) return h + opActHtml(a, o);
+  if (a.jq) return h + jmAsk(o);
   if (a.tst) return h + tstHtml(a);
   if (a.adj) return h + `<div class="box"><h3>Adjust Doctrine</h3><p class="sm">Select the new doctrine. It applies to your whole team at once.</p>${ployChoices(a.s, 'S', 'Combat Doctrine')}</div>`;
   if (a.uaM || a.sgvl || a.abM) h += [a.uaM, a.sgvl, a.abM].filter(Boolean).map(x => `<p class="sm"><b>${esc(x)}</b></p>`).join('');
   if (a.endQ) return h + endAsk(a, o, X.apl - ap);
   if (a.cr == null) h += crAsk(o);
   else {
-    h += `<p class="sm asum"><span>Enemy within control range (1"): <b>${a.cr ? 'yes' : 'no'}</b></span><button class="mini" data-a="at-cr">Change</button></p><h4 class="ask">${a.acts.length ? 'Next action' : 'First action'} of ${esc(o.name)}</h4>`;
-    h += actsHtml(a, o) + (mid || '');
+    h += `<p class="sm asum"><span>Enemy within control range (1"): <b>${a.cr ? 'yes' : 'no'}</b></span><button class="mini" data-a="at-cr">Change</button></p>${npoSelf(a, o) ? '' : `<h4 class="ask">${a.acts.length ? 'Next action' : 'First action'} of ${esc(o.name)}</h4>`}`;
+    h += (npoSelf(a, o) ? npoHtml(a, o) : actsHtml(a, o)) + escHtml(a, o) + (mid || '');
     if (X.pl) h += frActHtml(a, o);
     h += ffPloys(a);
   }
+  if (a.cr != null && npoSelf(a, o) && npoNext(a, o)) return h;
   const none = a.ca && !a.acts.length;
   return h + `<div class="row" style="margin-top:10px"><button ${actCan(a, o) ? '' : 'class="pri"'} data-a="endact">${none ? 'Pass, no counteraction' : a.ca ? 'End counteraction' : 'End activation'}</button></div>`;
 }
 /* is any action left that costs nothing or can be paid? */
-const actCan = (a, o) => actsNow(a, o).some(x => !x.w);
+const actCan = (a, o) => (npoSelf(a, o) ? a.cr != null && !!npoNext(a, o) : actsNow(a, o).some(x => !x.w));
 const endAsk = (a, o, n) =>
   `<div class="box" style="border-color:var(--tp)"><h4 class="ask">${esc(o.name)} still has ${n}AP. End the activation anyway?</h4><div class="row"><button class="pri" data-a="endact">End activation</button><button data-a="at-endx">Back to the actions</button></div></div>`;
 /* target of a unique action or a ploy */
@@ -392,6 +395,10 @@ function onActClick(k, t) {
     case 'cr':
       push();
       a.cr = v == null ? null : +v;
+      return true;
+    case 'no':
+      push();
+      a.no = { n: a.acts.length, l: (a.no && a.no.n === a.acts.length ? a.no.l : []).concat(+t.dataset.i) };
       return true;
     case 'endx':
       push();

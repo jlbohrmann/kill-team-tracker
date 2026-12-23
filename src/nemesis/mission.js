@@ -254,6 +254,7 @@ function nMisWhy(a) {
     id = G.nm;
   if (a.acts.some(x => x[0] === 'mis')) return '';
   if (G.tp === 1) return 'not during the first Turning Point';
+  if (a.cr === 1) return 'an enemy operative is within control range';
   if (id === 'jo3' && V.extr) return 'already performed during the battle';
   if (id === 'jo1' && V.sabTP >= nMkN()) return 'all markers already sabotaged this Turning Point';
   if (id === 'amb2' && V.siph[0] + V.siph[1] >= nMkN()) return 'all markers already siphoned this Turning Point';
@@ -376,11 +377,11 @@ const behKeys = k => behOf(k).acts.map(x => Object.keys(ACTN).find(y => x.starts
 function actShown(a, o, k) {
   const player = a.ctrl != null || (o.nem && o.nem.player);
   if (o.beh && !player) return behKeys(o.beh).includes(k);
-  if (!nNemG()) return true;
+  if (!nNemG()) return k !== 'mis' || !cpve() || (jmOn() && a.s === 0);
   if (k === 'mis') return !!nMisAct(a.s, o);
   return !(o.fix === 'archivist' && g().nm === 'arc2' && /^(pick|place)$/.test(k));
 }
-const actName = (a, o, k, n) => (k === 'mis' && nNemG() && nMisAct(a.s, o) ? nMisAct(a.s, o)[0] : n);
+const actName = (a, o, k, n) => (k !== 'mis' ? n : nNemG() && nMisAct(a.s, o) ? nMisAct(a.s, o)[0] : jmOn() ? 'Sabotage' : n);
 /* ---------- dice ---------- */
 /* Ambush Advantage (Joint Ops 03): NPO set up this Turning Point */
 const nAmb = (s, o) => nNemG() && g().nm === 'jo3' && s === 1 && !!o && o.setTP === g().tp;
