@@ -32,6 +32,7 @@ const NEEDS = [
 function LIB() {
   const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
   const T = {};
+  const bad = /undefined|\bNaN\b|\[object Object\]|\bnull\b/; // never part of a text for players
   /* ---------- deterministic dice: queued values first, then a seeded sequence ---------- */
   let queue = [],
     seed = 1;
@@ -860,8 +861,11 @@ function LIB() {
     const [, o] = need(id);
     if (x.apl) return T.minus(id, x.apl);
     if (x.flag) o[FLAG[x.n][1]] = 1;
-    else if (x.lv) o[TOKT[x.team || '*'].find(y => y.k === x.tok).f || x.tok] = x.lv;
-    else o.tok = Object.assign(o.tok || {}, { [x.tok]: 1 });
+    else {
+      const f = TOKT[x.team || '*'].find(y => y.k === x.tok).f; // some tokens have a field of their own
+      if (f) o[f] = x.lv || 1;
+      else o.tok = Object.assign(o.tok || {}, { [x.tok]: x.lv || 1 });
+    }
     render();
   };
   /* names of the re-roll rules offered for the dice of a group ('a' attacker, 'd' defence dice, 'b' defender in a fight) */
@@ -899,8 +903,11 @@ function LIB() {
     start.click();
     const marked = () => $$(`#p-dice .die.sel[data-g=${grp}]`).map(e => +e.dataset.i),
       die = i => press(`#p-dice [data-a=d-die][data-g=${grp}][data-i="${i}"]`);
-    for (const i of marked()) if (!idx.includes(i) && marked().includes(i)) die(i);
+    /* one tap can mark several dice (all of one result): take the others off again */
+    const less = () => marked().forEach(i => !idx.includes(i) && marked().includes(i) && die(i));
+    less();
     for (const i of idx) if (!marked().includes(i)) die(i);
+    less();
     if (marked().sort().join() !== idx.slice().sort().join()) {
       const l = marked().join();
       press('#p-dice [data-a=d-rrx]');
@@ -919,8 +926,50 @@ function LIB() {
     const c = infoContent(k);
     return c ? { t: c.t, h: c.h } : null;
   };
+  /* opens every info box that can be reached now, on all tabs (during the setup: on all pages of the setup), and the boxes inside them.
+     Returns the number of boxes and those that do not open or show broken text */
+  T.infos = () => {
+    const tab = S.tab,
+      page = S.stab,
+      setup = S.view === 'setup',
+      seen = {},
+      L = [],
+      look = (root, from) =>
+        $$('[data-a=info]', root).forEach(b => {
+          const k = b.dataset.k;
+          if (seen[k]) return;
+          seen[k] = 1;
+          const name = `"${(b.getAttribute('aria-label') || b.textContent).trim().slice(0, 60)}" (${from})`;
+          let c = null;
+          try {
+            c = infoContent(k);
+          } catch (e) {
+            return void L.push(`${name}: ${e.message}`);
+          }
+          if (!c || !c.t || !c.h) return void L.push(`${name}: no text behind this button`);
+          const e = document.createElement('div');
+          e.innerHTML = c.h;
+          const m = bad.exec(c.t + ' ' + e.textContent);
+          if (m) L.push(`${name}: the text contains "${m[0]}"`);
+          look(e, 'box ' + c.t);
+        });
+    (setup ? ['gen', 'p0', 'p1'] : $$('[data-tab]').map(b => b.dataset.tab)).forEach(v => {
+      if (setup) S.stab = v;
+      else S.tab = v;
+      render();
+      const e = document.getElementById(setup ? 'setup' : 'side'),
+        m = bad.exec(e.textContent);
+      if (m) L.push(`the page "${v}" contains "${m[0]}": ${e.textContent.slice(Math.max(0, m.index - 60), m.index + 40).replace(/\s+/g, ' ')}`);
+      look(document.body, v);
+    });
+    S.tab = tab;
+    S.stab = page;
+    render();
+    return { n: Object.keys(seen).length, bad: L };
+  };
+  /* the fields that the stored data of every built-in team has */
+  T.teamFields = () => Object.values(TD).map(t => Object.keys(t)).reduce((a, b) => a.filter(k => b.includes(k)));
   /* ---------- whole games with random taps on everything that is visible ---------- */
-  const bad = /undefined|\bNaN\b|\[object Object\]|\bnull\b/;
   T.vis = vis;
   /* checks that must hold after every tap; returns the broken ones as [kind, what] */
   T.rules = () => {
@@ -1148,6 +1197,7 @@ function LIB() {
 }
 /* eslint-enable no-undef */
 
+/* o: {viewport, scale, mobile, ktx: extra content in the format of EXTENDING.md, as if it stood in src/core/ktx.js} */
 async function open(browser, file, o) {
   o = o || {};
   const page = await browser.newPage({ viewport: o.viewport || { width: 1200, height: 900 }, deviceScaleFactor: o.scale || 1, isMobile: !!o.mobile, hasTouch: !!o.mobile }),
@@ -1155,11 +1205,13 @@ async function open(browser, file, o) {
   await page.route(/^https?:/, r => r.abort());
   page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => m.type() === 'warning' && errors.push('console: ' + m.text()));
-  await page.addInitScript(() => {
+  await page.addInitScript(ktx => {
     window.__errs = [];
     window.addEventListener('error', e => window.__errs.push(e.message));
-  });
-  await page.goto('file://' + hooked(path.resolve(file)));
+    if (ktx && location.search !== '?plain') window.KTX = ktx;
+  }, o.ktx || null);
+  const url = 'file://' + hooked(path.resolve(file));
+  await page.goto(url);
   const missing = await page.evaluate(l => l.filter(n => {
     try {
       return window.__ev('typeof ' + n) === 'undefined';
@@ -1171,10 +1223,12 @@ async function open(browser, file, o) {
   const lib = () => page.evaluate(s => window.__ev(s), '(' + LIB + ')()');
   await lib();
   const run = (name, ...a) => page.evaluate(([n, l]) => window.KTS[n](...l), [name, a]);
-  /* closes and opens the tracker again, like a phone that needed the memory */
-  const reload = async () => {
-    await page.reload();
+  let loads = 0;
+  /* closes and opens the tracker again, like a phone that needed the memory; plain = without the extra content (o.ktx) */
+  const reload = async plain => {
+    await page.goto(url + (plain ? '?plain' : ''));
     await lib();
+    await run('seed', 1000 + ++loads); // not the same random numbers again: they are also the ids of new operatives
   };
   return { page, errors, run, reload, close: () => page.close() };
 }

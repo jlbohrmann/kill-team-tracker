@@ -23,6 +23,7 @@ module.exports.parts = teams.concat('').map(team => ({
   },
 }));
 
+module.exports.attacks = attacks;
 async function attacks(t, app, me, all) {
   const done = new Set(),
     used = {};

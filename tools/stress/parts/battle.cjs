@@ -34,11 +34,11 @@ function games(t) {
   });
   return L;
 }
-/* random kill teams with random equipment and Chapter Tactics */
-function setup(t, x) {
+/* random kill teams with random equipment and Chapter Tactics; own = [side, team]: this team has to take part */
+function setup(t, x, own) {
   const d = t.data,
     keys = d.teams.map(k => k.key),
-    teams = [t.pick(keys), x.mode === 'pve' || x.mode === 'njo' ? '' : t.pick(keys)],
+    teams = [t.pick(keys), x.mode === 'pve' || x.mode === 'njo' ? '' : t.pick(keys)].map((k, i) => (own && own[0] === i ? own[1] : k)),
     small = x.mode === 'nvs',
     side = t.pick([...new Set(Object.values(d.npoSide))]),
     npos = Object.keys(d.npoSide).filter(k => d.npoSide[k] === side && !(d.npo.find(o => o.k === k) || {}).fixed),
@@ -53,7 +53,7 @@ function setup(t, x) {
     teams,
     rosters: teams.map(k => {
       const f = d.teams.find(y => y.key === k);
-      if (!f) return undefined;
+      if (!f) return k ? ['a', 'b', 'c', 'd', 'e'] : undefined; // a team whose operatives the players enter themselves
       const l = t.pick(rosters(f));
       return small ? l.slice(0, 3) : l;
     }),
@@ -127,4 +127,4 @@ const dif = (a, b) => {
   return `"…${a.slice(Math.max(0, i - 40), i + 60)}…" and "…${b.slice(Math.max(0, i - 40), i + 60)}…"`;
 };
 const PARTS = 4;
-module.exports = { parts: Array.from({ length: PARTS }, (_, i) => part(i)) };
+module.exports = { parts: Array.from({ length: PARTS }, (_, i) => part(i)), games, setup };

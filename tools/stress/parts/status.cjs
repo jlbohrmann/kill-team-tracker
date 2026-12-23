@@ -428,6 +428,28 @@ const GORE = [
     await s.run('target', id);
     s.is([(await s.op(s.a)).gore, (await s.op(id)).gore], [0, 2], 'Gore Tanks');
   }],
+  ['gore.transfusion.late', 'Transfusion Ritual: a Sanguavitae rule used before the operative is chosen cannot empty the tank twice', async s => {
+    await s.meet([GM, 'bt'], [AoD, 'iw'], { put: [{ gore: 1 }], active: 0 });
+    await s.run('act', 'unique:Transfusion Ritual');
+    if (await s.run('can', 'Rejuvenate')) return; // no longer possible: fine
+    await s.run('tap', 'Rejuvenate');
+    try {
+      await s.run('target', await s.run('idOf', 0, 'asp'));
+    } catch (e) {
+      return; // no operative can be chosen any more: fine
+    }
+    const g = (await s.op(s.a)).gore;
+    s.ok(g >= 0, `the Gore Tank of the Bloodtaker has the level ${g}; the screen shows "${(/Gore Tank: \w+/.exec(await s.run('text', '#step')) || [''])[0]}"`);
+  }],
+  ['gore.drag', 'Drag: the target is moved 2" for each unblocked success, then any of them can be discarded', async s => {
+    await s.meet([GM, 'imp'], [AoD, 'iw'], { active: 0 });
+    await s.run('act', 'sht');
+    const w = (await s.run('aim', { mode: 'shoot', att: s.a, def: s.b, c: { cover: 'none' } })).map(x => x[0]).find(n => /fleshskewer/i.test(n));
+    await s.run('arm', 0, w);
+    await s.run('shotNow', { a: [6, 5, 5, 1, 1], d: [1, 1, 1] });
+    s.ok(await s.run('says', 'Drag'), 'the dice helper does not mention the rule');
+    s.ok((await s.run('controls', 'discard|without damage|no damage')).length, 'the dice helper explains the rule, but has nothing to tap for a discarded success; the full damage is applied and has to be corrected by hand');
+  }],
   ['gore.lacerate', 'Lacerate Flesh: tank +1; at the end of the activation −1, or D3 damage if it is empty', async s => {
     await s.meet([GM, 'asp'], [AoD, 'iw'], { put: [{ gore: 1 }], active: 0 });
     s.ok(await s.run('ploy', 0, 'Lacerate Flesh'), 'the ploy can be used although the Gore Tank is not empty');
