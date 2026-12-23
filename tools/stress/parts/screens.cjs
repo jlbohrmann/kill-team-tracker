@@ -31,7 +31,7 @@ const part = size => ({
   name: 'screens ' + size,
   what: `are all statuses of an operative visible without tapping, screen of a ${size}?`,
   async run(t) {
-    const app = await t.app(SIZES[size]),
+    const app = await t.app(Object.assign({ layout: 1 }, SIZES[size])),
       d = t.data,
       all = await app.run('statuses');
     for (const own of d.teams) {

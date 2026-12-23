@@ -29,7 +29,9 @@ const NEEDS = [
 
 /* ================= library inside the page ================= */
 /* eslint-disable no-undef */
-function LIB() {
+function LIB(o) {
+  /* the banner measures the page after every tap, which takes half of the time; only tests of the layout need it */
+  if (!o.layout && typeof banShow === 'function') banShow = () => {};
   const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
   const T = {};
   const bad = /undefined|\bNaN\b|\[object Object\]|\bnull\b/; // never part of a text for players
@@ -247,7 +249,7 @@ function LIB() {
       const b = document.querySelector(`#setup [data-a=radt][data-i="${i}"][data-k="${k}"]`);
       if (vis(b)) b.click();
     });
-    return { n: S.cfg.p[i].roster.map(r => r.tpl), hint: $$('#setup .hint').filter(e => e.offsetParent && e.style.color).map(e => e.textContent.trim()).join(' ') };
+    return { n: S.cfg.p[i].roster.map(r => r.tpl), hint: $$('#setup .hint').filter(e => e.style.color && seen(e)).map(e => e.textContent.trim()).join(' ') };
   };
   /* scoring: n VP from the Crit Op (c) or Tac Op (t) in this Turning Point; the initiative cards of both players; the result */
   T.score = (s, k, n) => {
@@ -343,7 +345,13 @@ function LIB() {
     return $$(`#step select[data-g=xeq][data-s="${s}"] option`).filter(o => o.value).map(o => o.textContent);
   };
   const G = () => S.g;
-  const vis = e => !!(e && !e.disabled && e.offsetParent);
+  /* is it on the page? What is folded away counts too, because one tap opens it. checkVisibility does not need the layout of the page (offsetParent does) */
+  const seen = e => {
+    if (e.checkVisibility()) return true;
+    const d = !e.closest('[hidden]') && (e.tagName === 'DETAILS' ? e.parentElement : e).closest('details:not([open])');
+    return !!d && seen(d);
+  };
+  const vis = e => !!(e && !e.disabled && seen(e));
   /* one step forward with the controls of the step; opt.ploys = [[names], [names]] to use in the Gambit step, opt.prim = the Primary Ops (c, t, k) */
   function forward(opt) {
     const st = document.getElementById('step'),
@@ -489,7 +497,7 @@ function LIB() {
   };
   /* is there a button of the current step whose text starts like this? null = no, '' = yes, otherwise the reason why it is off */
   T.can = text => {
-    const b = $$('#step button').find(e => e.offsetParent && e.dataset.a !== 'info' && e.textContent.trim().startsWith(text));
+    const b = $$('#step button').find(e => e.dataset.a !== 'info' && e.textContent.trim().startsWith(text) && seen(e));
     return b ? (b.disabled ? b.title || 'off' : '') : null;
   };
   /* a button of the current step by its text */
@@ -842,7 +850,7 @@ function LIB() {
     for (let i = 0; i < 3; i++) await new Promise(r => requestAnimationFrame(() => setTimeout(r, 15)));
     return $$('#score *,#step *,#side *')
       .filter(e => {
-        if (e.checkVisibility ? !e.checkVisibility() : !e.offsetParent) return false;
+        if (!e.checkVisibility()) return false;
         const r = e.getBoundingClientRect();
         return r.width > 0 && r.height > 0 && r.right > 1 && r.left < innerWidth - 1;
       })
@@ -1197,7 +1205,7 @@ function LIB() {
 }
 /* eslint-enable no-undef */
 
-/* o: {viewport, scale, mobile, ktx: extra content in the format of EXTENDING.md, as if it stood in src/core/ktx.js} */
+/* o: {viewport, scale, mobile, layout: 1 = the test looks at sizes and positions, ktx: extra content in the format of EXTENDING.md, as if it stood in src/core/ktx.js} */
 async function open(browser, file, o) {
   o = o || {};
   const page = await browser.newPage({ viewport: o.viewport || { width: 1200, height: 900 }, deviceScaleFactor: o.scale || 1, isMobile: !!o.mobile, hasTouch: !!o.mobile }),
@@ -1220,7 +1228,7 @@ async function open(browser, file, o) {
     }
   }), NEEDS);
   if (missing.length) throw Error('stress test: the tracker no longer has ' + missing.join(', ') + '. Adapt tools/stress/app.cjs to the new names.');
-  const lib = () => page.evaluate(s => window.__ev(s), '(' + LIB + ')()');
+  const lib = () => page.evaluate(s => window.__ev(s), `(${LIB})(${JSON.stringify({ layout: !!o.layout })})`);
   await lib();
   const run = (name, ...a) => page.evaluate(([n, l]) => window.KTS[n](...l), [name, a]);
   let loads = 0;
