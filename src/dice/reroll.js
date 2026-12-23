@@ -7,11 +7,11 @@ const rrSide = grp => (grp === 'a' ? 0 : 1);
 /* the rule that forbids re-rolls of these dice: its name, or '' */
 function rrBlocked(grp) {
   const d = D(),
-    e = dOp(1 - rrSide(grp)),
-    t = e && e.tpx;
+    e = dOp(1 - rrSide(grp));
   if (nSick(rrSide(grp))) return 'Sickening Emissions';
   if (grp !== 'd' && totemOn(rrSide(grp))) return 'Gory Totem';
-  return grp !== 'd' && d.mode === 'fight' && !!t && (t.ab || []).some(x => /^Murderous Dexterity/.test(x[0])) ? 'Murderous Dexterity' : '';
+  if (grp === 'a' && nOn(1, 'shr')) return 'Shrouded';
+  return grp !== 'd' && d.mode === 'fight' && nAb(e, 'Murderous Dexterity') ? 'Murderous Dexterity' : '';
 }
 function rrRules(grp) {
   const d = D(),
@@ -35,7 +35,7 @@ function rrRules(grp) {
       L.push(Object.assign({ k, n, how, note }, v && { v }, x));
     };
   if (w) ['bal', 'cea', 'rel'].forEach(k => rl(w, k) && add(k, WRK[k][1], HOW[k], 'Weapon rule of ' + (w.n || 'the weapon')));
-  if (G && !npo && S.cfg.p[s]) {
+  if (G && !npo && S.cfg.p[s] && !noFac(side)) {
     const tm = S.cfg.p[s].team,
       gore = frOn() && o && o.gore != null ? o.gore : null;
     S.cfg.p[s].ploys
@@ -72,8 +72,9 @@ function rrRules(grp) {
   if (w && o && o.nem) {
     const al = o.nem.alg,
       f = NALG[al];
-    if (al === 'AELDARI') add('aeld', f[1], 'one', f[2]);
-    if (al === 'CHAOS' || al === 'VOTANN' || (al === 'ORK' && m === 'f')) add('bal', f[1] + ': Balanced', 'one', f[2]);
+    /* fighting = not when it retaliates */
+    if (al === 'AELDARI' && !side && (dOp(1) || {}).st === 'R' && R.a.filter(x => !x.auto && rrCls('a', x) === 'f').length > 1) add('aeld', f[1], 'one', f[2], { fail: 1 });
+    if (al === 'CHAOS' || (!side && (al === 'VOTANN' || (al === 'ORK' && m === 'f')))) add('bal', f[1] + ': Balanced', 'one', f[2]);
   }
   if (!npo) {
     if (!G) add('cr', 'Command Re-roll', 'one', 'Firefight Ploy, 1CP (no game is running, CP are not counted).');
@@ -86,9 +87,9 @@ const ammoWp = (s, o, w) => {
   const t = tplOf(s, o);
   return !t || t.wp.some(x => x[0] === w.n);
 };
-const rrOpen = (grp, x) => !!x && atkOpenGrp(grp) && !x.auto && !x.rr && !cursed(grp, x) && !(D().res.f && grp !== 'd');
-/* can this rule re-roll this dice? */
-const rrFits = (grp, r, x) => rrOpen(grp, x) && (!r.v || x.v === r.v);
+const rrOpen = (grp, x) => !!x && atkOpenGrp(grp) && !x.auto && !x.rr && !x.off && !cursed(grp, x) && !(D().res.f && grp !== 'd');
+/* can this rule re-roll this dice? fail = only fails */
+const rrFits = (grp, r, x) => rrOpen(grp, x) && (!r.v || x.v === r.v) && (!r.fail || rrCls(grp, x) === 'f');
 /* dice that count in this roll: cover saves can reduce the number of defence dice */
 const rrDice = grp => (grp === 'd' ? D().res.d.slice(0, defPlan(evalAtk(0, D().res.a)).roll) : D().res[grp]);
 const rrCls = (grp, x) => {
@@ -185,6 +186,11 @@ function rrDo(grp, m, k) {
   if (k === 'ard' && r.id) usePloy(s, r.id);
   R.ru[grp + ':' + k] = r.how === 'val' ? l[0].v : 1;
   const old = l.map(y => y.v);
+  /* Arrogant Superiority: another fail is discarded for it, rather one that cannot be re-rolled any more */
+  if (r.fail) {
+    const q = R[grp].filter(y => !l.includes(y) && !y.auto && !y.off && rrCls(grp, y) === 'f');
+    (q.find(y => y.rr) || q[0]).off = 1;
+  }
   l.forEach(y => {
     y.v = d6();
     y.rr = 1;
@@ -216,7 +222,7 @@ function noInj(side) {
     if ((o.nem.tr || []).includes('implacable')) return 'Implacable';
     if (o.nem.alg === 'TYRANID') return NALG.TYRANID[1];
   }
-  if (G && injIgn(s)) return injIgn(s);
+  if (G && !noFac(side) && injIgn(s)) return injIgn(s);
   return '';
 }
 const injHtml = w => {

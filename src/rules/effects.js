@@ -18,7 +18,7 @@ function srcOf(label) {
     SRCN = {};
     const put = (n, c) => (SRCN[n.replace(/ \(\d?AP\)$/, '')] = c);
     WR.forEach(r => put(r[1], 'W'));
-    ['Extra Defence', 'Armoured', 'Tough', 'Xenotech Shielding', 'Ambush Advantage', 'Implacable', NALG.TYRANID[1]].forEach(n => put(n, 'M'));
+    ['Extra Defence', 'Xenotech Shielding', 'Ambush Advantage', 'Lightning Reflexes', 'Small'].concat(NTR.map(x => x[1]), Object.values(NALG).map(x => x[1]), NBOX.map(b => b.n)).forEach(n => put(n, 'M'));
     Object.values(TD).forEach(t => {
       t.ops.forEach(o => o.ab.forEach(x => put(x[0], 'A')));
       t.fac.forEach(x => put(x[0], 'R'));

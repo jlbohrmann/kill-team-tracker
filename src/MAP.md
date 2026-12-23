@@ -24,13 +24,13 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | ui/gambit.js | 179 | Gambit step: whose turn it is, use a gambit or pass, until both pass in succession |
 | ui/scouting.js | 89 | Scouting step of Approved Ops 2024: secret choice of each player, joint reveal, then each effect is resolved |
 | ui/datacards.js | 75 | Order symbols, operative cards (Activate, active operative) and one-line operatives that open when tapped |
-| ui/activation.js | 443 | The fixed steps of an activation (start effects, order, control range, action, end), the moment of each Firefight Ploy, and what happens after every tap |
+| ui/activation.js | 471 | The fixed steps of an activation (start effects, order, control range, action, end), the moment of each Firefight Ploy, and what happens after every tap |
 | ui/ops.js | 604 | The screens of the Crit Ops and Tac Ops (rules/ops): mission action, gambit, Ready step, scoring by question; confirmation of the setup |
 | rules/action-limits.js | 120 | Which actions, orders and weapons are possible right now, with the reason if not |
 | rules/joint.js | 149 | Games against NPOs: guided turn of an NPO, end of the battle, mission actions and escape of the Joint Ops |
 | rules/rule-info.js | 501 | Texts of the info pop-ups (own summaries) |
-| rules/faction-rules.js | 374 | Chapter Tactics and other faction rules that change the game |
-| rules/operative-abilities.js | 649 | Abilities of single operatives |
+| rules/faction-rules.js | 381 | Chapter Tactics and other faction rules that change the game |
+| rules/operative-abilities.js | 651 | Abilities of single operatives |
 | rules/ops.js | 888 | Crit Ops and Tac Ops as data: mission actions, gambits, required choices, questions at the end of the Turning Point, VP |
 | rules/ploy-price.js | 78 | What a ploy costs, and the abilities that make it free or allow it at another moment |
 | rules/stronghold.js | 29 | Condensed and Garrisoned Stronghold (Volkus) in the dice helper: the players tick who stands in a stronghold |
@@ -46,7 +46,8 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | nemesis/data.js | 1385 | Nemesis Dossier data: weapons, traits, NPO datacards, activation cards, missions NMIS |
 | core/extensions.js | 89 | Reads window.KTX (EXTENDING.md) and repairs old saves (ktMigrate) |
 | nemesis/operatives.js | 204 | Nemesis and NPO operatives, budgets, roles |
-| nemesis/mission.js | 425 | Mission rules that act on the game: map sides, team size limit, reserve, mission actions, dice |
+| nemesis/mission.js | 384 | Mission rules that act on the game: map sides, team size limit, reserve, mission actions, dice |
+| nemesis/dice.js | 138 | Rules of Nemesis operatives, NPOs and their missions that change the dice: boxes for what the tracker cannot see, and the hooks of the dice helper |
 | nemesis/flow.js | 566 | Nemesis game start, sequence, activation cards, reinforcements |
 | nemesis/firefight.js | 182 | Nemesis firefight steps and mission box |
 | nemesis/steps.js | 442 | Nemesis step texts and results |
@@ -58,10 +59,10 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | ui/side-panels.js | 237 | Operatives, scoring, ploys and rules tabs; objective marker states |
 | ui/setup.js | 253 | Setup screen and master render |
 | core/events.js | 634 | Click and input handling |
-| dice/roller.js | 1095 | Dice roller: attack, defence, damage |
-| dice/reroll.js | 235 | Re-rolls only through a rule that allows them: finds the available rules and the pop-up to choose one |
-| dice/attack.js | 342 | The guided attack inside an activation: target, attack dice, defence dice, damage (or a fight, one success at a time), one stage after the other |
-| dice/team-helpers.js | 257 | Team data in setup and dice roller |
+| dice/roller.js | 1129 | Dice roller: attack, defence, damage |
+| dice/reroll.js | 241 | Re-rolls only through a rule that allows them: finds the available rules and the pop-up to choose one |
+| dice/attack.js | 344 | The guided attack inside an activation: target, attack dice, defence dice, damage (or a fight, one success at a time), one stage after the other |
+| dice/team-helpers.js | 263 | Team data in setup and dice roller |
 | map/layouts.js | 233 | Layout registry: official maps, custom layouts, saving |
 | map/killzone3d.js | 2030 | 3D and top-down map: drawing, input, measuring, layout editor |
 | ui/setup-split.js | 301 | Setup tabs General / Player 1 / Player 2, secret selection |

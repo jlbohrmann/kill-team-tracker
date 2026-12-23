@@ -138,6 +138,11 @@ const MOM = {
   },
 };
 const momOf = (s, n) => (MOM[(S.cfg.p[s] || {}).team] || {})[n];
+/* A ploy for an attack names the faction keyword: the operative it is for must belong to the kill team (no Nemesis, no NPO) */
+const momFor = M => {
+  const o = dOp(M.by === 'a' ? 0 : M.by === 'd' ? 1 : atkVictimSide());
+  return !o || isTeamOp(o);
+};
 const caPloy = (s, x) => (momOf(s, x.n) || {}).at === 'ca';
 /* reason why a Firefight Ploy does not fit this moment, '' = it does */
 function ployWhen(s, x) {
@@ -159,20 +164,36 @@ function ployWhen(s, x) {
     return M.if ? M.if(a, o) : '';
   }
   const t = a.atk;
-  if (!t || (M.by === 'a' && !own) || (M.by === 'd' && own) || (M.m && M.m !== (t.k === 'fgt' ? 'f' : 's'))) return w || 'During an attack';
+  if (!t || (M.by === 'a' && !own) || (M.by === 'd' && (own || D().ds !== s)) || (M.m && M.m !== (t.k === 'fgt' ? 'f' : 's'))) return w || 'During an attack';
+  if (!momFor(M)) return 'Not for a Nemesis';
   /* resolved by hand in the Dice tab: the stage is not known */
   if (t.hand) return /^roll2$/.test(M.at) ? M.if(a, o) : '';
   if (!M.at.split(' ').includes(t.st)) return w || 'At another moment of the attack';
   return M.if ? M.if(a, o) : '';
 }
 /* ---------- question "use it or pass?" at the right moment of an attack; one at a time ---------- */
+/* abilities that ignore the damage of one attack dice, once per battle: k = their box in the free dice helper (D().opt[side]),
+   if = does the operative still have it, num = damage it can ignore (atkNum), f = where a fight notes that it was used */
+const ABRX = [
+  { k: 'ih', n: side => abIh(side), if: o => abOn() && /^(cap|her)$/.test(o.tpl) && !o.ihU, num: 'normal', f: 'ihs' },
+  { k: 'shd', n: () => 'Shielded', if: o => nemHas(o, 'shielded') && !o.shdU, num: 'any', f: 'shd' },
+];
+function abRx(t) {
+  const F = (D().res || {}).f,
+    i = /^(res|strike)$/.test(t.st) ? atkVictimSide() : -1,
+    o = i >= 0 && dOp(i),
+    s = i >= 0 && atkVictim();
+  return o ? ABRX.filter(b => b.if(o) && !dOpt(i)[b.k] && !(F && F[b.f] && F[b.f][i]) && !(t.rx || {})[s + b.n(i)] && !(t.rx1 || {})[s + b.n(i)] && atkNum(b.num)).map(b => ({ s, ab: b.k, n: b.n(i), i, o })) : [];
+}
 function rxList() {
   const G = g(),
     t = G.act && G.act.atk;
   if (!t || t.hand) return [];
-  const own = G.act.s;
-  return [1 - own, own]
-    .filter(s => s < 2 && S.cfg.p[s] && !gbNpo(s))
+  return abRx(t).concat(rxPloys(G, t));
+}
+function rxPloys(G, t) {
+  return (G.act.s ? [0, 1] : [1, 0])
+    .filter(s => S.cfg.p[s] && !gbNpo(s))
     .flatMap(s =>
       S.cfg.p[s].ploys
         .filter(x => x.t === 'F' && momOf(s, x.n) && !momOf(s, x.n).bar && !G.used[s][x.id] && !(t.rx || {})[s + x.n] && !(t.rx1 || {})[s + x.n] && ployOpen(s, x) && rxFits(s, x.n))
@@ -180,15 +201,18 @@ function rxList() {
     );
 }
 /* the damage prompts only make sense for the side that suffers it */
-const rxFits = (s, n) => (/res|strike/.test(momOf(s, n).at) ? s === atkVictim() && isTeamOp(dOp(atkVictimSide()) || {}) : true);
+const rxFits = (s, n) => momFor(momOf(s, n)) && (!/res|strike/.test(momOf(s, n).at) || s === atkVictim());
 function rxHtml() {
   const q = rxList()[0];
   if (!q) return '';
   const { s, x } = q,
-    X = plx(s, x.n) || {},
     G = g(),
-    more = G.act.atk.st === 'strike';
-  return `<div class="box react" style="--c:${col(s)}"><h3>${esc(pname(s))}: use ${esc(x.n)}?${ib('p|' + s + '|' + x.n, x.n + ' reveal')}</h3><p class="sm">${esc(X.k || x.d || '')}</p>${X.w ? `<p class="hint">Only allowed: ${esc(X.w)}</p>` : ''}<div class="row"><button class="pri" data-a="ploy" data-s="${s}" data-id="${esc(x.id)}" ${ployWhy(s, x) ? 'disabled' : ''}>Use for ${freeP(s, x) ? 0 : +x.c}CP</button>${wayBtns(s, x)}<button data-a="at-pass" data-s="${s}" data-n="${esc(x.n)}">${more ? 'Not now' : 'Pass'}</button>${more ? `<button data-a="at-pass" data-s="${s}" data-n="${esc(x.n)}" data-v="1">Not in this fight</button>` : ''}</div><p class="hint">${esc(pname(s))} has ${G.cp[s]}CP.</p></div>`;
+    more = G.act.atk.st === 'strike',
+    no = n => `<button data-a="at-pass" data-s="${s}" data-n="${esc(n)}">${more ? 'Not now' : 'Pass'}</button>${more ? `<button data-a="at-pass" data-s="${s}" data-n="${esc(n)}" data-v="1">Not in this fight</button>` : ''}`;
+  if (q.ab)
+    return `<div class="box react" style="--c:${col(s)}"><h3>${esc(pname(s))}: use ${esc(q.n)}?</h3><p class="sm">${esc(q.o.name)} ignores the damage of ${more ? 'this strike' : q.ab === 'ih' ? 'one Normal Dmg attack dice' : 'one attack dice'}, once per battle.</p><div class="row"><button class="pri" data-a="at-ab" data-k="${q.ab}" data-i="${q.i}">Use ${esc(q.n)}</button>${no(q.n)}</div></div>`;
+  const X = plx(s, x.n) || {};
+  return `<div class="box react" style="--c:${col(s)}"><h3>${esc(pname(s))}: use ${esc(x.n)}?${ib('p|' + s + '|' + x.n, x.n + ' reveal')}</h3><p class="sm">${esc(X.k || x.d || '')}</p>${X.w ? `<p class="hint">Only allowed: ${esc(X.w)}</p>` : ''}<div class="row"><button class="pri" data-a="ploy" data-s="${s}" data-id="${esc(x.id)}" ${ployWhy(s, x) ? 'disabled' : ''}>Use for ${freeP(s, x) ? 0 : +x.c}CP</button>${wayBtns(s, x)}${no(x.n)}</div><p class="hint">${esc(pname(s))} has ${G.cp[s]}CP.</p></div>`;
 }
 /* ---------- own ploys between two actions; ploys without a stored moment stay available for both players ---------- */
 function ffPloys(a) {
@@ -414,6 +438,10 @@ function onActClick(k, t) {
       push();
       if (a.uaPick !== 'vir') actDrop(a.acts.length - 1);
       a.uaPick = a.tst = null;
+      return true;
+    case 'ab':
+      push();
+      dOpt(+t.dataset.i)[t.dataset.k] = 1;
       return true;
     case 'pass': {
       push();

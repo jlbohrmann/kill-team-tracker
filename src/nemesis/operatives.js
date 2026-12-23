@@ -91,7 +91,7 @@ function nemProf(c) {
         atk++;
         n = 'Paired ' + n;
       }
-      if (ty === 'R' && (fury || ork)) hit = Math.min(6, hit + 1);
+      if (ty === 'R') hit = Math.min(6, hit + (fury ? 1 : 0) + (ork ? 1 : 0));
       if (ty === 'M' && fury) {
         if (rr.includes('Ceaseless')) rr = rr.map(x => (x === 'Ceaseless' ? 'Relentless' : x));
         else if (!rr.includes('Relentless')) rr.push('Ceaseless');

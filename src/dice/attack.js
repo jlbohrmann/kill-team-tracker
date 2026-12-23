@@ -62,12 +62,14 @@ function atkNum(k) {
       x = F.tok[F.turn][F.pick],
       { dm } = strikeDm(F, F.turn, x);
     if (k === 'normal') return x.k === 'n' && dm > 0 ? 1 : 0;
+    if (k === 'any') return dm > 0 ? 1 : 0;
     return dm >= 3 && drRule(1 - F.turn) ? 1 : 0;
   }
   const P = defPlan(A),
     X = resolveShot(A, R.d.slice(0, P.roll), P);
   if (k === 'dn') return X.k.filter(x => x === 'n').length;
   if (k === 'normal') return X.best.remN > X.ih && X.E.nd ? 1 : 0;
+  if (k === 'any') return X.best.remC + X.best.remN > X.ih + X.sh ? 1 : 0;
   return drRule(1) && ((X.best.remN && X.E.nd >= 3) || (X.best.remC && X.E.cd >= 3)) ? 1 : 0;
 }
 /* side that suffers the damage right now: player, and 0 = attacker or 1 = defender */
@@ -99,7 +101,7 @@ function atkWhy() {
   if (w) return d.aw.n + ': ' + w + '.';
   if (d.mode === 'shoot' && !g().act.atk.swap && !(g().act.atk.more && rl(d.aw, 'blast'))) {
     const P = defPlan({ crit: false });
-    if (!P.valid) return 'Not a valid target: it has a Conceal order and is in cover.';
+    if (!P.valid) return 'Not a valid target: ' + P.why + '.';
   }
   return '';
 }

@@ -118,10 +118,11 @@ function autoOpt(w) {
   dOpt(w);
   const s = w ? d.ds : d.as,
     o = G_op(w ? 'd' : 'a'),
-    td = tdOf(s),
+    td = noFac(w) ? null : tdOf(s),
     t = tplOf(s, o);
   d.opt[w] = Object.assign({}, (frOn() && td && td.def) || {}, (abOn() && t && t.def) || {});
   if (o && frOn()) d.opt[w].pois = !!(o.tok && o.tok.poison);
+  if (o) Object.assign(d.opt[w], o.nbx);
 }
 /* the weapons of an operative right now, rows as in the team data: its datacard, changed by equipment, and what gearWps adds */
 function wpsOf(s, o) {
@@ -200,6 +201,11 @@ function effDmg(p, tw) {
     cd = +w.cd || 0;
   const L = [];
   const O = dOptE(tw);
+  if (nOn(1 - tw, 'mob')) {
+    nd++;
+    cd++;
+    L.push(['Mob', 'Dmg +1 → ' + nd + '/' + cd]);
+  }
   if (((w.x || []).includes('Toxic') || abBlight(p)) && O.pois) {
     nd++;
     cd++;
@@ -228,12 +234,12 @@ function effDmg(p, tw) {
 function optHtml(w) {
   const O = dOpt(w),
     shoot = D().mode === 'shoot';
-  const F = frOn(),
+  const F = frOn() && !noFac(w),
     sw = w ? D().ds : D().as,
     so = w ? D().as : D().ds;
   const c5 = w && shoot ? autoCrit5() : '';
   const it = [
-    F && isT(so, 'plague-marines') ? ['pois', 'Has a Poison token (for Toxic)'] : null,
+    frOn() && !noFac(1 - w) && isT(so, 'plague-marines') ? ['pois', 'Has a Poison token (for Toxic)'] : null,
     shoot && w ? ['dcrit5', 'Critical save on 5+' + (c5 ? ` <span class="mut">· set automatically: ${esc(c5)}</span>` : ''), c5] : null,
     F && isT(sw, 'sanctifiers') ? ['red4', 'Sermon active: Dmg of 4+ reduced by 1'] : null,
     F && isT(sw, 'plague-marines') ? ['dr', 'Disgustingly Resilient (D6 per attack dice with 3+ damage)'] : null,

@@ -49,13 +49,13 @@ function uaTargets(a, o, k) {
   const G = g(),
     s = a.s;
   if (k === 'mia' || k === 'vir') return alive(1 - s);
-  if (k === 'vit') return alive(s);
+  if (k === 'vit') return alive(s).filter(isTeamOp);
   if (k === 'tra') return alive(s).filter(x => x.id != o.id && x.gore != null && x.gore < 2);
   if (k === 'ince') {
     const r = frOrator(s);
-    return alive(s).filter(x => x.id != o.id && !/^(conf|dca|mira)$/.test(x.tpl) && !(r && r.id == x.id));
+    return alive(s).filter(x => x.id != o.id && isTeamOp(x) && !/^(conf|dca|mira)$/.test(x.tpl) && !(r && r.id == x.id));
   }
-  if (k === 'med') return alive(s);
+  if (k === 'med') return alive(s).filter(isTeamOp);
   return [];
 }
 function abActHtml(a, o) {
@@ -88,9 +88,10 @@ function abOptHtml(w) {
     o = dOp(w),
     s = w ? d.ds : d.as,
     O = dOpt(w);
-  if (!o && !isT(s, 'sanctifiers')) return '';
+  if (noFac(w) || (!o && !isT(s, 'sanctifiers'))) return '';
   const it = [];
-  if (o && /^(cap|her)$/.test(o.tpl) && !o.ihU)
+  /* the guided attack asks for it when the damage is known (ABRX in ui/activation) */
+  if (o && /^(cap|her)$/.test(o.tpl) && !o.ihU && !atkNow())
     it.push([
       'ih',
       (o.tpl === 'cap' ? 'Iron Halo' : 'Impending Apotheosis') + ': ignore the damage of one Normal Dmg attack dice (once per battle)',
@@ -520,17 +521,18 @@ function abFanat(F, W, un) {
   }
   return null;
 }
+/* the rule that lets this side block with one success before the normal order: its name, or '' */
+const bsName = side => (abOn() && abO(side, 'dca') ? 'Bladed Stance' : nemHas(dOp(side), 'duellist') ? 'Duellist' : '');
 function abFightHint(F, s) {
-  if (!abOn()) return '';
   let h = '';
-  if (F.fanat === s)
+  if (abOn() && F.fanat === s)
     h +=
       '<p class="hint"><b>Fanatical Retribution:</b> before it\'s removed, the Persecutor strikes with one of its unresolved successes.</p>';
-  if (F.bs === s) h += '<p class="hint"><b>Bladed Stance:</b> use this success to block.</p>';
+  if (F.bs === s) h += `<p class="hint"><b>${bsName(s)}:</b> use this success to block.</p>`;
   /* before the normal order begins, and only if there is something to block */
-  const B = F.go || F.bs != null ? [] : [0, 1].filter(i => abO(i, 'dca') && !(F.bsd || []).includes(i) && F.tok[i].some(t => !t.u && fBlocks(F, i, t).length));
+  const B = F.go || F.bs != null ? [] : [0, 1].filter(i => bsName(i) && !(F.bsd || []).includes(i) && F.tok[i].some(t => !t.u && fBlocks(F, i, t).length));
   if (B.length)
-    h += `<div class="row" style="margin:4px 0">${B.map(i => `<button data-a="d-bs" data-s="${i}">Bladed Stance: ${esc(fNames()[i])} blocks before the normal order</button>`).join('')}</div>`;
+    h += `<div class="row" style="margin:4px 0">${B.map(i => `<button data-a="d-bs" data-s="${i}">${bsName(i)}: ${esc(fNames()[i])} blocks before the normal order</button>`).join('')}</div>`;
   return h;
 }
 function abEndAct(o) {

@@ -29,7 +29,7 @@ function contAsk(side) {
   if (s === e || (side && d.mode === 'shoot') || !isT(e, 'plague-marines') || !ployOn(e, 'Contagion')) return '';
   const pois = !!(o && o.tok && o.tok.poison),
     icon = alive(e).some(y => y.tpl === 'icon');
-  if (d.mode === 'fight' && x && (pois || x.tpl === 'icon')) return 'fight';
+  if (d.mode === 'fight' && x && isTeamOp(x) && (pois || x.tpl === 'icon')) return 'fight';
   return pois ? 'has a Poison token and is within 3" of a Plague Marine' : icon ? 'is within 3" of the Icon Bearer' : '';
 }
 const contOn = side => {

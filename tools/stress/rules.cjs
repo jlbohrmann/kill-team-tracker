@@ -70,6 +70,7 @@ function weapon(row) {
      noObscured            its target cannot be obscured          dmg +1           both Dmg stats
      firstStrike +1        damage of the first strike in a fight (max. 7)
      normalBlocksCrit      Dueller                                noShock          Resolute
+     blockTwo              each of its blocks cancels two successes (Shield of the Lychguard)
      blockFirst            may resolve one success before the normal order, to block
      lastStrike            may strike with one unresolved success when incapacitated
      oneMore               two or more fails: discard one, another one is a normal success
@@ -82,6 +83,7 @@ function weapon(row) {
      noSaturate            keeps its cover save against Saturate  cover 'one'      Stealthy: one more cover save or one as critical
      cover 'both'          Stealthy with both options             obscured         counts as obscured
      hide                  cannot be selected while it has a Conceal order and is in cover
+     unseen                is not visible while it has a Conceal order (Stealth Field, from further away than 3")
      dmg4 -1               Dmg stats of 4 or more inflict 1 less  critAsNormal     Critical Dmg counts as Normal Dmg
      resist {min, on}      D6 per attack dice with that much damage, 1 less on that roll
      resistAlways {min, floor}  1 less without a roll             cap 8            most damage of one Shoot action
@@ -166,6 +168,7 @@ function coverOf(def, c, r, noDice) {
     high = c.vantage > 0 && light; // the shooter is on Vantage terrain at least 2" higher: Light terrain gives no protection from being selected
   let valid = !(c.conceal && inCover && !seek && !high);
   if (has(def, 'hide') && c.conceal && inCover) valid = false;
+  if (has(def, 'unseen') && c.conceal && !c.near) valid = false;
   let n = 0,
     k = 0; // cover saves: normal, critical
   if (inCover && (!r.saturate || has(def, 'noSaturate'))) {
@@ -343,7 +346,14 @@ function fightDo(f, [k, what]) {
       f.shock[i] = false;
       if (!has(foe, 'noShock')) f.tok[j].n ? f.tok[j].n-- : f.tok[j].c && f.tok[j].c--;
     }
-  } else if (what !== 'idle') f.tok[j][what]--;
+  } else if (what !== 'idle') {
+    f.tok[j][what]--;
+    /* a second success with the same dice: of the same kind, otherwise another one that this dice can block */
+    if (has(me, 'blockTwo')) {
+      const more = [what, k === 'c' ? 'c' : 'n', 'n'].find(x => f.tok[j][x]);
+      if (more) f.tok[j][more]--;
+    }
+  }
   if (f.last) {
     f.last = false;
     f.done = true;

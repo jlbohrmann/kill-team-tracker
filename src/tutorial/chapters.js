@@ -582,7 +582,7 @@ function stratDice(d, shoot) {
     [d.as, 'a'],
     [d.ds, 'd'],
   ].forEach(([s, role]) => {
-    if (s == null || !S.cfg.p[s] || (s == 1 && pve())) return;
+    if (s == null || !S.cfg.p[s] || (s == 1 && pve()) || noFac(role === 'd' ? 1 : 0)) return;
     S.cfg.p[s].ploys
       .filter(x => x.t === 'S' && G.used[s][x.id])
       .forEach(x => {
@@ -618,7 +618,7 @@ function stratDice(d, shoot) {
     [d.as, 'a'],
     [d.ds, 'd'],
   ].forEach(([s, role]) => {
-    if (s == null || !S.cfg.p[s] || (s == 1 && pve())) return;
+    if (s == null || !S.cfg.p[s] || (s == 1 && pve()) || noFac(role === 'd' ? 1 : 0)) return;
     S.cfg.p[s].ploys
       .filter(x => x.t === 'F' && !G.used[s][x.id])
       .forEach(x => {

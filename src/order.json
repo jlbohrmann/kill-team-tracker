@@ -43,6 +43,7 @@
     "core/extensions",
     "nemesis/operatives",
     "nemesis/mission",
+    "nemesis/dice",
     "nemesis/flow",
     "nemesis/firefight",
     "nemesis/steps",

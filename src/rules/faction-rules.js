@@ -21,8 +21,9 @@ function ctAct(s) {
 function ctHas(s, k) {
   return ctAct(s).includes(k);
 }
-/* chapter tactic of one operative: team tactics, Camo Cloak (Stealthy), Chapter Veteran */
+/* chapter tactic of one operative: team tactics, Camo Cloak (Stealthy), Chapter Veteran. A Nemesis has no faction keyword */
 function ctO(s, o, k) {
+  if (o && !isTeamOp(o)) return false;
   if (ctHas(s, k)) return true;
   if (!abOn() || !o || !isT(s, 'angel-of-death')) return false;
   if (o.tpl === 'es' && k === 'Stealthy') return true;
@@ -34,6 +35,11 @@ function astartes(s) {
 function dOp(side) {
   return G_op(side ? 'd' : 'a');
 }
+/* the operative on this side of the attack is a Nemesis or an NPO: rules, ploys and equipment of the kill team are not for it */
+const noFac = side => {
+  const o = dOp(side);
+  return !!o && !isTeamOp(o);
+};
 function abO(side, k) {
   const o = dOp(side);
   return abOn() && !!o && o.tpl === k;
@@ -287,7 +293,7 @@ function frGambit(only) {
   if (frOn())
     [only].forEach(s => {
       if (!isT(s, 'sanctifiers')) return;
-      const al = alive(s),
+      const al = alive(s).filter(isTeamOp),
         conf = al.find(o => o.tpl === 'conf'),
         r = frOrator(s);
       const opts = conf ? [conf] : al;
@@ -299,13 +305,14 @@ function frGambit(only) {
 }
 /* dice section */
 function frOptHtml(w) {
-  return (frOn() ? frOptF(w) : '') + rangeHtml(w) + abOptHtml(w);
+  return (frOn() ? frOptF(w) : '') + rangeHtml(w) + abOptHtml(w) + nOptHtml(w);
 }
 function frOptF(w) {
   const d = D(),
     shoot = d.mode === 'shoot',
     s = w ? d.ds : d.as;
   let h = '';
+  if (noFac(w)) return h;
   const ct = ctAct(s);
   if (ct.length) h += `<p class="hint">Chapter Tactics: ${ct.map(esc).join(', ')}</p>`;
   if (!w && shoot && ctO(s, dOp(0), 'Sharpshooter') && /bolt/i.test(d.aw.n || '')) {

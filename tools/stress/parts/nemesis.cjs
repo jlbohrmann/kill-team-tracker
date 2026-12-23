@@ -17,13 +17,21 @@ const QUIRKS = ['severeOff', 'rendAuto', 'tieCrit', 'resistDev'],
 const same = (a, b) => D.norm(a.replace(/\*/g, '')) === D.norm(b.replace(/\*/g, ''));
 
 /* ---------- the dice of NPOs ---------- */
-/* abilities that are always on: name -> modifiers, or null when they do not matter here. x: {foe, mode, att, injured} seen from the NPO;
-   own, foe = modifiers of the two sides; w = changes the weapon rules of the enemy */
+/* abilities that are always on: name -> modifiers, or null when they do not matter here. x: {foe, mine, mode, att, injured} seen from the NPO
+   (foe, mine = weapons); own, foe = modifiers of the two sides; w = changes the weapon rules of the enemy */
 const ON = {
   'Core Nemesis Rules': x => (x.mode === 'shoot' && !x.att && !x.injured ? { own: { dice: 1 } } : null), // Extra Defence
   'Xenotech Shielding': x => (x.mode === 'shoot' && !x.att ? { own: { noPiercing: 1, dmg4: -1, ...(x.injured ? { dice: 1 } : {}) } } : null),
   'Lightning Reflexes': x => (x.mode === 'fight' && x.att && x.foe && x.foe.hit < 5 ? { foe: { hit: 1 } } : null),
-  Shield: x => (x.mode === 'shoot' && !x.att && x.foe.r.piercing === 1 ? { w: w => Object.assign({}, w, { r: Object.assign({}, w.r, { piercing: 0, piercingCrits: 1 }) }) } : null),
+  Shield: x =>
+    x.mode === 'shoot'
+      ? !x.att && x.foe.r.piercing === 1
+        ? { w: w => Object.assign({}, w, { r: Object.assign({}, w.r, { piercing: 0, piercingCrits: 1 }) }) }
+        : null
+      : /shield/i.test((x.mine || {}).n)
+        ? { own: { blockTwo: 1 } }
+        : null,
+  'Stealth Field': x => (x.mode === 'shoot' && !x.att ? { own: { unseen: 1 } } : null),
   Small: x => (x.mode === 'shoot' && !x.att ? { own: { hide: 1 } } : null),
 };
 /* one attack with an NPO: many dice against the reference */
@@ -46,7 +54,7 @@ async function check(t, app, x) {
   if (b) await app.run('arm', 1, find(await app.run('weapons', 1), b));
   const inj = st[att ? 0 : 1].injured,
     fw = foeRow ? R.weapon(foeRow) : null,
-    ab = card.ab.map(y => y[0]).filter(n => ON[n]).map(n => [n, ON[n]({ mode, att, injured: inj, foe: fw })]).filter(y => y[1]),
+    ab = card.ab.map(y => y[0]).filter(n => ON[n]).map(n => [n, ON[n]({ mode, att, injured: inj, foe: fw, mine: row ? R.weapon(row) : null })]).filter(y => y[1]),
     side = (own, on) => {
       const r = own ? row : foeRow,
         isAtt = own === att;
@@ -186,7 +194,8 @@ const TRAITS = [
   A('Let the Galaxy Burn', 'CHAOS', { w: GUN, mode: 'shoot', role: 'att', reroll: 'one', choice: 1 }),
   A('Defenders of the Imperium', 'IMPERIUM', { mode: 'shoot', role: 'def', own: [{ autoSave: 1 }], choice: 1 }),
   A('Acquisition at All Costs', 'VOTANN', { w: GUN, mode: 'shoot', role: 'att', reroll: 'one', choice: 1 }),
-  ...both(A('Waaagh!', 'ORK', { w: FIST, reroll: 'one' })),
+  A('Waaagh!', 'ORK', { w: FIST, mode: 'fight', role: 'att', reroll: 'one' }),
+  A('Waaagh!', 'ORK', { w: FIST, mode: 'fight', role: 'def', reroll: 'none' }),
   ...both(A('Waaagh!', 'ORK', { note: 'melee weapons', w: FIST, own: [{ rules: { severe: 1 } }] })),
   A('Waaagh!', 'ORK', { note: 'ranged weapons', w: GUN, mode: 'shoot', role: 'att', own: [{ hit: 1 }], built: 1 }),
   A('Waaagh!', 'ORK', { note: 'ranged weapons, together with Fury', nem: { alg: 'ORK', tr: ['Fury'] }, w: GUN, mode: 'shoot', role: 'att', own: [{ hit: 2 }], built: 1 }),
