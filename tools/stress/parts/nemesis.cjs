@@ -651,7 +651,7 @@ const STORIES = [
       s.is([o.ready, o.order, (await s.run('mission')).pool], [true, 'Conceal', 0], 'Battle Sister: ready, order, points left');
     }
   }],
-  ['npo.twice', 'NPOs: two Fight or two Shoot actions only for those that have the rule, all other actions once', async s => {
+  ['npo.twice', 'NPOs: two Fight or two Shoot actions only for those that have the rule (Aberrant, Astartes, Lychguard, Nobz), all other actions once', async s => {
     const d = s.t.data;
     for (const c of d.npo.filter(c => !c.fixed)) {
       const want = actions(c.n, s.t.official.npo.cards.find(o => D.norm(o.n) === D.norm(c.n)).beh),
@@ -709,7 +709,7 @@ const STORIES = [
       after = (await s.run('fightDo', 'n', 'n')).tok[1];
     s.is(before[1] - after[1], 2, 'successes blocked with one dice');
   }],
-  ['ambull', 'Ambull: APL+1 wounds regained on activation; card 8: two Fight actions', async s => {
+  ['ambull', 'Ambull (Rad-Maggot Symbiosis): APL+1 wounds regained on activation; card 8: two Fight actions', async s => {
     await s.run('start', { mode: 'nvs', nv: 'amb2', teams: [AoD, PM] }, 'fire', {});
     const id = await s.run('arrive', 'ambull');
     await s.run('put', id, { w: 10 });
@@ -929,4 +929,4 @@ const rules = {
     await tell(t, app, STORIES, 'nemesis');
   },
 };
-module.exports.parts = [npo, traits, faction, rules];
+module.exports = { parts: [npo, traits, faction, rules], stories: STORIES, names: Object.keys(ON).concat(TRAITS.map(e => e.rule)) };

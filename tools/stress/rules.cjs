@@ -367,4 +367,6 @@ function explain(run, same, names) {
   return null;
 }
 
-module.exports = { weapon, WEAPON_RULES, TEAM_WEAPON_RULES, shoot, fightStart, fightMoves, fightDo, blockFirst, explain, attackDice, rulesOf, hitOf, damageOf, has, total, pick };
+/* does the reference know a weapon rule of this name (with or without its number)? */
+const knows = n => [n, n + ' 1', n + ' 1"', n + ' 5+'].some(x => WEAPON_RULES.some(r => r[0].test(x))) || Object.keys(TEAM_WEAPON_RULES).includes(n);
+module.exports = { knows, weapon, WEAPON_RULES, TEAM_WEAPON_RULES, shoot, fightStart, fightMoves, fightDo, blockFirst, explain, attackDice, rulesOf, hitOf, damageOf, has, total, pick };

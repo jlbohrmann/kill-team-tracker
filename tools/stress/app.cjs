@@ -68,6 +68,7 @@ function LIB() {
     modes: Object.keys(MODES), packs: PACKLIST.slice(), missions: Object.keys(MISSIONS), nemMissions: Object.keys(NMIS).filter(k => NJOM.concat(NVSM).includes(k)).map(k => ({ k, n: NMIS[k].n, set: NMIS[k].set, mode: NJOM.includes(k) ? 'njo' : 'nvs' })),
     packData: Object.fromEntries(PACKLIST.map(k => [k, { n: PACKS[k].n, kill: PACKS[k].kill, crit: (PACKS[k].crit || []).map(x => x[0]), tac: PACKS[k].tac ? Object.fromEntries(Object.entries(PACKS[k].tac).map(([a, l]) => [a, l.map(x => x[0])])) : null, prim: !!PACKS[k].prim, cards: !!PACKS[k].cards }])),
     equip: EQUIP.map(e => ({ k: e[0], n: e[1], uses: e[2] })), actions: BASEACT.map(x => x.slice(0, 3)), rules: WR.map(r => r[1]), tactics: Object.keys(CTX), killzones: Object.keys(KZ),
+    killzoneRules: Object.values(KZ).flatMap(z => (z.rules || []).map(r => r[0]).filter(n => !/^Errata/.test(n)).concat((z.act || []).map(x => x[1]))).map(n => n.replace(/ \(\d ?AP\)$/, '')),
   });
 
   /* every rule text that the tracker stores, as one long text; used to find out whether a rule is explained at all */
@@ -862,81 +863,141 @@ function LIB() {
   /* ---------- whole games with random taps on everything that is visible ---------- */
   const bad = /undefined|\bNaN\b|\[object Object\]|\bnull\b/;
   T.vis = vis;
-  T.errs = [];
-  /* checks that must hold after every tap; returns the broken ones */
-  T.rules = last => {
+  /* checks that must hold after every tap; returns the broken ones as [kind, what] */
+  T.rules = () => {
     const g0 = G(),
       L = [];
     if (!g0) return L;
     const n = nem();
     g0.ops.forEach((l, s) => l.forEach(o => {
-      if (!(o.w >= 0 && o.w <= o.mw)) L.push(`wounds outside 0 to ${o.mw}: ${o.w}`);
-      if (!!o.inc !== (o.w === 0) && !o.esc) L.push(`incapacitated does not match the wounds (${o.w})`);
+      if (!(o.w >= 0 && o.w <= o.mw)) L.push(['wounds', `wounds outside 0 to ${o.mw}: ${o.w}`]);
+      if (!!o.inc !== (o.w === 0) && !o.esc) L.push(['wounds', `${o.name} has ${o.w} wounds and is ${o.inc ? '' : 'not '}incapacitated; log: ${g0.log.slice(0, 3).join(' | ')}`]);
       if (!n && !o.nem) {
         const a = g0.act && g0.act.id === o.id ? g0.act : { s, acts: [] },
           v = frApl(a, o);
-        if (Math.abs(v - o.apl) > 1) L.push(`APL changed by more than 1: ${o.apl} to ${v}`);
+        if (Math.abs(v - o.apl) > 1) L.push(['apl', `APL changed by more than 1: ${o.apl} to ${v}`]);
       }
       const t = tplOf(s, o);
-      if (t && t.mv && moveNow(s, o, t.mv) < Math.min(4, t.mv)) L.push('Move below 4"');
-      if (o.gore != null && (o.gore < 0 || o.gore > 2)) L.push('Gore Tank level ' + o.gore);
+      if (t && t.mv && moveNow(s, o, t.mv) < Math.min(4, t.mv)) L.push(['move', 'Move below 4"']);
+      if (o.gore != null && (o.gore < 0 || o.gore > 2)) L.push(['gore', 'Gore Tank level ' + o.gore]);
     }));
-    g0.cp.forEach((v, s) => (v < 0 || !Number.isInteger(v)) && L.push(`CP of player ${s + 1}: ${v}`));
+    g0.cp.forEach((v, s) => (v < 0 || !Number.isInteger(v)) && L.push(['cp', `CP of player ${s + 1}: ${v}`]));
     if (g0.act) {
       const o = g0.ops[g0.act.s].find(x => x.id === g0.act.id),
         ap = g0.act.acts.reduce((x, y) => x + y[1], 0);
-      if (!o) L.push('active operative does not exist');
+      if (!o) L.push(['active', 'the active operative does not exist']);
       else {
-        if (o.inc) L.push('the active operative is incapacitated but its activation goes on');
-        if (!n && !g0.act.ca && ap > frApl(g0.act, o) + 1) L.push(`${ap}AP spent with APL ${frApl(g0.act, o)}`);
+        if (o.inc) L.push(['dead', 'the active operative is incapacitated, but its activation goes on']);
+        if (!n && !g0.act.ca && ap > frApl(g0.act, o) + 1) L.push(['ap', `${ap}AP spent with APL ${frApl(g0.act, o)}`]);
       }
     }
-    if (!pve() || n) [0, 1].forEach(s => {
+    if (!pve() && !n) [0, 1].forEach(s => {
       const v = total(s);
-      if (!(v >= 0 && v <= 40)) L.push('VP of player ' + (s + 1) + ': ' + v);
-      if (!n) Object.values(opVP(s)).forEach(x => (x > 6 || x < 0) && L.push('more than 6VP from one op: ' + x));
+      if (!(v >= 0 && v <= 40)) L.push(['vp', 'VP of player ' + (s + 1) + ': ' + v]);
+      Object.values(opVP(s)).forEach(x => (x > 6 || x < 0) && L.push(['vp', 'more than 6VP from one op: ' + x]));
     });
     ['step', 'score', 'side'].forEach(id => {
       const e = document.getElementById(id),
         m = e && bad.exec(e.textContent);
-      if (m) L.push(`"${m[0]}" is visible in ${id}: …${e.textContent.slice(Math.max(0, m.index - 40), m.index + 40).replace(/\s+/g, ' ')}`);
+      if (m) L.push(['text', `"${m[0]}" is visible in ${id}: …${e.textContent.slice(Math.max(0, m.index - 40), m.index + 40).replace(/\s+/g, ' ')}`]);
     });
+    g0.ops.forEach(l => l.forEach(o => o.inc && $$(`#step [data-a=act][data-id="${o.id}"],#step [data-a=ca][data-id="${o.id}"]`).some(vis) && L.push(['deadready', `${o.name} is incapacitated and can still be activated`])));
     return L;
   };
-  const same = () => JSON.stringify([S.g, 0]);
-  /* n random taps; every taps/undo pair must give back the same state; saves and loads now and then */
-  T.play = async (n, opt) => {
-    opt = opt || {};
-    const out = { taps: 0, found: [], seen: {}, undo: 0, trail: [] },
-      hit = (what, how) => {
-        const k = what.replace(/\d+/g, '#');
-        if (!out.found.some(f => f.k === k)) out.found.push({ k, what, how: how.slice(-6), tp: G() && G().tp, step: G() && G().step });
+  /* the state of the game as text; without = leaves the log out */
+  const same = without => JSON.stringify(S.g, without ? (k, v) => (k === 'log' ? undefined : v) : undefined);
+  /* never tapped: what leaves the game, only opens a text or belongs to the setup */
+  const NEVER = /^(start|resetall|resetall-go|newgame|rematch|tosetup|tut|tut-open|tut-demo|tut-setup|pickteam|rdel|radd|radt|padd|pdel|nadd|ndel|pveend|info|undo|redo|d-save|ck|ro-card)$/,
+    /* corrections by hand: rarely */
+    HAND = /^(vp|cp|w|kill|st|gore|ord|tok|f:ape|f:gore|unxeq|uneq|unploy|undoact|unact|n:mvp|n:vp|n:mv|n:pool|n:obj)$/,
+    GO = /^(next|back|ss-done|ss-go|act|do|endact|ploy|pch|order|gb-pass|prim|setupwin|rollwin|setinit|ss-dz|passca|ca|f:ua|f:tg|f:sv|f:pend|f:blz.*|f:hl|f:ora|d3|scout|n:.*)$/;
+  const one = l => l[Math.floor(rnd() * l.length)],
+    dice = a => one($$(`#p-dice [data-a=${a}]`).filter(vis));
+  /* the taps of an attack of the active operative on an enemy: functions that return the next control (or null) */
+  function attack(mode) {
+    const shoot = mode === 'shoot',
+      steps = [() => {
+        const act = G().act,
+          foes = act && act.s < 2 ? G().ops[1 - act.s].filter(o => !o.inc && !o.res && !o.esc) : [];
+        if (!foes.length) return null;
+        T.aim({ mode, att: act.id, def: one(foes).id });
+        for (const side of shoot ? [0] : [0, 1]) {
+          const w = T.weapons(side).filter(x => !x[1]);
+          if (w.length) T.arm(side, one(w)[0]);
+        }
+        try {
+          T.cond(shoot ? { cover: one(['none', 'light', 'heavy']), vantage: one([0, 0, 1, 2]), obscured: rnd() < 0.2 } : { assist: [one([0, 0, 1]), one([0, 0, 1])] });
+        } catch (e) {
+          if (!/field is fixed/.test(e.message)) throw e; // set by the tracker itself
+        }
+        return null;
+      }, () => dice('d-roll')];
+    const reroll = [() => (rnd() < 0.4 ? dice('d-die') : null), () => one($$('#info [data-a=d-rr]').filter(vis)) || document.querySelector('#info:not([hidden]) .ix')];
+    steps.push(...reroll, ...reroll);
+    if (shoot) steps.push(() => dice('d-hot'), () => (rnd() < 0.95 ? dice('d-apply') : null));
+    else {
+      const blow = () => {
+        const b = dice('d-strike') && rnd() < 0.6 ? dice('d-strike') : dice('d-block') || dice('d-strike') || dice('d-fpick');
+        if (b) steps.push(blow);
+        return b || dice('d-fapply');
       };
+      steps.push(() => dice('d-fstart'), () => dice('d-fpick'), blow);
+    }
+    return steps;
+  }
+  /* n random taps like players who try everything. After every tap: the rules above; now and then undo + redo and a cancelled activation */
+  T.play = async n => {
+    const out = { taps: 0, found: [], seen: {}, undo: 0, cancel: 0, attacks: 0 },
+      trail = [],
+      hit = (id, what) => {
+        const k = id + what.replace(/\d+/g, '#');
+        if (!out.found.some(f => f.k === k)) out.found.push({ k, id, what, how: trail.slice(-6), tp: G() && G().tp, step: G() && G().step });
+      };
+    let plan = [],
+      count = {}, // activations of each operative in this Turning Point
+      last = null;
     for (let i = 0; i < n; i++) {
       const g0 = G();
       if (!g0 || g0.over) break;
-      out.seen[g0.tp + ' ' + g0.step] = 1;
-      const inf = document.getElementById('info');
-      let e;
-      if (inf && !inf.hidden && rnd() < 0.5) e = inf.querySelector('.ix');
+      const inf = document.getElementById('info'),
+        open = inf && !inf.hidden;
+      let e = null;
+      if (plan.length) {
+        try {
+          e = plan.shift()();
+        } catch (er) {
+          hit('error', 'attack: ' + er.message);
+          plan = [];
+        }
+        if (!e) continue;
+      } else if (open) e = inf.querySelector('.ix');
+      /* the tracker lets a dead operative go on (a finding of its own): end it, so that only new causes are found after it */
+      else if (g0.act && (g0.ops[g0.act.s].find(o => o.id === g0.act.id) || {}).inc) e = document.querySelector('#step [data-a=endact]');
       else {
         const setup = !document.getElementById('setup').hidden,
-          root = setup ? [document.getElementById('setup')] : inf && !inf.hidden ? [inf] : [document.getElementById('step'), document.getElementById('side'), document.getElementById('score')],
-          l = root.flatMap(r => (r ? $$('button,select,input', r) : [])).filter(e => vis(e) && e.type !== 'file' && !/^(start|resetall|resetall-go|newgame|rematch|tosetup|tut|tut-open|tut-demo|tut-setup|pickteam|rdel|radd|radt|nadd|ndel|pveend|info|undo|redo|vp|cp|w|kill|st|gore|ord|d-save|d-mode)$/.test(e.dataset.a || '') && !e.dataset.ex && !e.dataset.kz && !e.dataset.ssk && !/^(team|mode|pack|kz|layout|crit|mission)$/.test(e.dataset.f || '')),
-          go = l.filter(e => /^(next|back|ss-done|ss-go|act|do|endact|d-roll|d-apply|d-fstart|d-fpick|d-strike|d-block|d-fapply|ploy|order|gb-pass|prim|setupwin|rollwin|setinit|ss-dz|passca|ca|f:ua|f:tg|f:sv|d3|n:.*)$/.test(e.dataset.a || ''));
-        /* sometimes the controls that change things by hand */
-        const hand = rnd() < 0.08 ? $$('#side [data-a=w],#side [data-a=tok],#side [data-a=st],#side [data-a=ord],#step [data-a=w],#score [data-a=cp],#score [data-a=vp]').filter(vis) : [];
-        const from = hand.length ? hand : go.length && rnd() < 0.75 ? go : l;
-        e = from[Math.floor(rnd() * from.length)];
+          l = (setup ? ['setup'] : ['step', 'side', 'score']).flatMap(r => $$('button,select,input', document.getElementById(r))).filter(x => vis(x) && x.type !== 'file' && !NEVER.test(x.dataset.a || '') && !(x.dataset.a === 'n:end' && g0.tp < 4) && !x.dataset.ex && !/^(team|mode|pack|kz|layout|nm|nv|mission)$/.test(x.dataset.f || '') && !x.dataset.ssk),
+          hand = l.filter(x => HAND.test(x.dataset.a || '')),
+          rest = l.filter(x => !HAND.test(x.dataset.a || '')),
+          go = rest.filter(x => GO.test(x.dataset.a || '')),
+          on = go.filter(x => /^(next|back|ss-done|ss-go|act|endact|gb-pass|passca|n:draw|n:skip|n:apply)$/.test(x.dataset.a)),
+          blow = go.filter(x => x.dataset.a === 'do' && /^(sht|fgt)$/.test(x.dataset.k)),
+          r = rnd();
+        e = one(blow.length && rnd() < 0.3 ? blow : r < 0.04 && hand.length ? hand : r < 0.25 && on.length ? on : r < 0.8 && go.length ? go : rest.length ? rest : l);
       }
       if (!e) {
-        hit('no control is left: ' + canAdvance(), out.trail);
+        hit('stuck', 'no control is left: ' + canAdvance());
         break;
       }
-      const label = (e.tagName === 'SELECT' || e.tagName === 'INPUT' ? (e.dataset.df || e.dataset.f || e.dataset.g || e.type) + ' = ' : '') + (e.textContent || e.value || '').trim().replace(/\s+/g, ' ').slice(0, 40),
+      const a = e.dataset.a || '',
+        label = (e.tagName === 'SELECT' || e.tagName === 'INPUT' ? (e.dataset.df || e.dataset.f || e.dataset.g || e.type) + ' = ' : '') + (e.textContent || e.value || '').trim().replace(/\s+/g, ' ').slice(0, 40),
         before = same(),
+        quiet = same(1),
         hist = S.hist.length,
-        errs = window.__errs ? window.__errs.length : 0;
+        errs = window.__errs.length,
+        key = e.dataset.k,
+        id = e.dataset.id;
+      trail.push(label);
+      if (trail.length > 12) trail.shift();
       try {
         if (e.tagName === 'SELECT') {
           e.selectedIndex = Math.floor(rnd() * e.options.length);
@@ -948,29 +1009,80 @@ function LIB() {
           e.dispatchEvent(new Event('change', { bubbles: true }));
         } else e.click();
       } catch (er) {
-        hit('error: ' + er.message, out.trail.concat(label));
+        hit('error', er.message);
       }
       out.taps++;
-      out.trail.push(label);
-      if (out.trail.length > 40) out.trail.shift();
-      if (window.__errs && window.__errs.length > errs) hit('page error: ' + window.__errs[window.__errs.length - 1], out.trail);
-      T.rules(label).forEach(x => hit(x, out.trail));
-      /* undo gives back exactly the state before the tap */
-      if (G() && !G().over && S.hist.length === hist + 1 && rnd() < 0.15) {
+      if (window.__errs.length > errs) hit('error', window.__errs[window.__errs.length - 1]);
+      T.rules().forEach(x => hit(...x));
+      const g1 = G();
+      if (!g1) break;
+      out.seen[g1.tp + ' ' + g1.step] = 1;
+      if (a) out.seen[a + (/^(do|f:ua|order)$/.test(a) ? ' ' + (key || e.dataset.v || '') : a === 'ploy' ? ' ' + label.replace(/\d.*/, '').trim() : '')] = 1;
+      /* nobody is activated twice in a Turning Point (NEMESIS operatives twice, Borewyrms any number of times) */
+      if (last !== g1.tp) {
+        last = g1.tp;
+        count = {};
+      }
+      if (a === 'act' && g1.act && g1.act.id === id) {
+        const o = g1.ops[g1.act.s].find(x => x.id === id);
+        count[id] = (count[id] || 0) + 1;
+        if (count[id] > (o.nem ? 2 : 1) && !o.fix) hit('twice', `${o.name} is activated ${count[id]} times in one Turning Point`);
+        /* a cancelled activation leaves nothing behind */
+        const c = document.querySelector('#step [data-a=unact]');
+        if (vis(c) && rnd() < 0.25) {
+          c.click();
+          out.cancel++;
+          count[id]--;
+          if (same(1) !== quiet) hit('cancel', `after "Cancel activation" of ${o.name} the game is not what it was before: ${differ(quiet, same(1))}`);
+        }
+      } else if (a === 'st' || a === 'unact') count = {};
+      /* undo gives back exactly the state before the tap, redo the state after it */
+      else if (!g1.over && S.hist.length === hist + 1 && rnd() < 0.15) {
         const after = same();
         undo();
-        if (same() !== before) hit('undo does not give back the state before "' + label + '"', out.trail);
+        if (same() !== before) hit(same(1) === quiet ? 'undolog' : 'undo', `after undo of "${label}": ${differ(before, same())}`);
         redo();
-        if (same() !== after) hit('redo does not give back the state after "' + label + '"', out.trail);
+        if (same() !== after) hit('redo', `after undo and redo of "${label}": ${differ(after, same())}`);
         render();
         out.undo++;
       }
-      if (S.hist.length > 60) S.hist.splice(0, S.hist.length); // keeps long games fast
+      if (a === 'do' && /^(sht|fgt)$/.test(key) && g1.act && rnd() < 0.85) {
+        plan = attack(key === 'sht' ? 'shoot' : 'fight');
+        out.attacks++;
+      }
       if (i % 40 === 39) await new Promise(r => setTimeout(r));
     }
-    out.end = G() ? { tp: G().tp, step: G().step, over: !!G().over } : null;
-    out.trail = [];
+    const g2 = G();
+    out.end = g2 ? { tp: g2.tp, step: g2.step, over: !!g2.over } : null;
     return out;
+  };
+  /* where two states differ */
+  const differ = (a, b) => {
+    let i = 0;
+    while (i < a.length && a[i] === b[i]) i++;
+    return `…${a.slice(Math.max(0, i - 50), i + 40)}… instead of …${b.slice(Math.max(0, i - 50), i + 40)}…`;
+  };
+  /* what is stored in the browser: is it the current game, and how large is it */
+  T.stored = () => {
+    const t = localStorage.getItem(SK) || '';
+    return { same: t === JSON.stringify(S), size: t.length, undo: S.hist.length };
+  };
+  /* the page as text, to compare it before and after it is loaded again */
+  T.screen = () => {
+    const inf = document.getElementById('info');
+    if (inf && !inf.hidden) inf.querySelector('.ix').click();
+    render();
+    return ['step', 'score'].concat(S.tab === 'kz' ? [] : ['side']).map(i => document.getElementById(i).innerText.replace(/\s+/g, ' ')).join('\n');
+  };
+  /* takes back everything since mark(); true = the state of then */
+  let marked = null;
+  T.mark = () => {
+    marked = [same(), S.hist.length];
+  };
+  T.back = () => {
+    while (S.hist.length > marked[1]) undo();
+    render();
+    return same() === marked[0] ? '' : differ(marked[0], same());
   };
   window.KTS = T;
   return Object.keys(T);
@@ -997,9 +1109,15 @@ async function open(browser, file, o) {
     }
   }), NEEDS);
   if (missing.length) throw Error('stress test: the tracker no longer has ' + missing.join(', ') + '. Adapt tools/stress/app.cjs to the new names.');
-  await page.evaluate(s => window.__ev(s), '(' + LIB + ')()');
+  const lib = () => page.evaluate(s => window.__ev(s), '(' + LIB + ')()');
+  await lib();
   const run = (name, ...a) => page.evaluate(([n, l]) => window.KTS[n](...l), [name, a]);
-  return { page, errors, run, close: () => page.close() };
+  /* closes and opens the tracker again, like a phone that needed the memory */
+  const reload = async () => {
+    await page.reload();
+    await lib();
+  };
+  return { page, errors, run, reload, close: () => page.close() };
 }
 
 module.exports = { open, NEEDS };

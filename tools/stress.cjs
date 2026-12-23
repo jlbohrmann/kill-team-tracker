@@ -18,7 +18,7 @@ const path = require('path'),
 const DIR = path.join(__dirname, 'stress'),
   has = n => process.argv.includes('--' + n),
   arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i < 0 ? d : process.argv[i + 1]; };
-const O = { file: path.resolve(arg('file', path.join(__dirname, '..', 'source', 'artifact.html'))), quick: has('quick'), long: has('long'), seed: +arg('seed', 1), report: arg('report') && path.resolve(arg('report')) };
+const O = { file: path.resolve(arg('file', path.join(__dirname, '..', 'source', 'artifact.html'))), quick: has('quick'), long: has('long'), verbose: has('verbose'), seed: +arg('seed', 1), report: arg('report') && path.resolve(arg('report')) };
 const PARTS = fs.readdirSync(path.join(DIR, 'parts')).filter(f => f.endsWith('.cjs')).flatMap(f => { const m = require(path.join(DIR, 'parts', f)); return m.parts || [m]; }).sort((a, b) => (a.order || 5) - (b.order || 5));
 
 if (process.argv[2] === '--worker') require('./stress/worker.cjs').work(PARTS.find(p => p.name === process.argv[3]), JSON.parse(process.argv[4]));

@@ -85,6 +85,7 @@ const STORIES = [
   }],
 ];
 module.exports = {
+  stories: STORIES,
   name: 'joint rules',
   what: 'Joint Ops of the Core Book: initiative, counteraction of NPOs, reinforcements, end of the battle',
   async run(t) {

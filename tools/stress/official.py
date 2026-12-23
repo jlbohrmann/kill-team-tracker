@@ -108,7 +108,7 @@ def num(s):
     return int(v) if v == int(v) else v
 
 
-def datacards(page):
+def datacards(page, bold=False):
     cards = []
     for part in page.split('class="dsOuterFrame')[1:]:
         part = part.split('tooltip_templates')[0]  # texts of the pop-ups at the end of the page
@@ -120,8 +120,11 @@ def datacards(page):
             c[{'APL': 'apl', 'CONTROL': 'control', 'MOVE': 'mv', 'SAVE': 'sv', 'WOUNDS': 'w', 'POINTS': 'pts'}[k]] = num(v)
         c['wp'] = weapons(part)
         ab, act = [], []
-        # abilities: name in the "redfont" style, text until the next block
-        for a in re.finditer(r'<span class="redfont">(?:<span class="ast">[^<]*</span>)?(.*?)</span>(.*?)(?=<span class="redfont">|<h3 |<table class="keyw|class="dsKeywords|$)', part, re.S):
+        # abilities: name in the "redfont" style (some pages of kill teams: in bold type), text until the next block
+        found = list(re.finditer(r'<span class="redfont">(?:<span class="ast">[^<]*</span>)?(.*?)</span>(.*?)(?=<span class="redfont">|<h3 |<table class="keyw|class="dsKeywords|$)', part, re.S))
+        if bold and not found:
+            found = re.finditer(r'<b>([^<]{2,60}):</b>(.*?)(?=<b>[^<]{2,60}:</b>|<h3 |<table class="keyw|class="dsKeywords|$)', part, re.S)
+        for a in found:
             n = re.sub(r'^\d+(?=[A-Z])', '', text(a.group(1)).rstrip(':'))
             if n == 'Behaviour':
                 c['beh'] = re.match(r'\W*([\w ]*)', text(a.group(2))).group(1).strip()
@@ -162,7 +165,7 @@ def team(slug, src):
     st, ff = wrapped(sec['Strategy-Ploys'], 'stratStrategicPloy'), wrapped(sec['Firefight-Ploys'], 'stratTacticalPloy')
     eq = wrapped(sec['Faction-Equipment'], 'stratEquipment')
     arch = re.search(r'Archetypes?:\s*(.*?)(?:Kill Team|Below|$)', text(re.sub(r'<br', ' ¦ <br', page[page.find('Archetype'):][:600])))
-    ops = datacards(sec['Datacards'])
+    ops = datacards(sec['Datacards'], True)
     pick, most = composition(page, ops)
     upd = re.findall(r'((?:January|February|March|April|May|June|July|August|September|October|November|December) 20\d\d)', text(page[page.find('Last update'):][:3000]))
     return {

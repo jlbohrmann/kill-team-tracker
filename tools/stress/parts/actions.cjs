@@ -2,7 +2,7 @@
    sequences = every operative performs random actions; after each one the buttons are compared with the core rules.
    rules     = scripted cases in the style of status.cjs. */
 const D = require('../duel.cjs'),
-  { Story, tell } = require('./status.cjs');
+  { tell } = require('./status.cjs');
 const AoD = 'angel-of-death',
   PM = 'plague-marines',
   GM = 'goremonger',
@@ -473,5 +473,4 @@ const rules = {
     await tell(t, app, RULES, 'actions');
   },
 };
-module.exports.parts = [sequences, rules];
-void Story;
+module.exports = { parts: [sequences, rules], stories: RULES, names: Object.values(NAME).concat(Object.keys(AS), Object.values(TIMING).flatMap(Object.keys)) };

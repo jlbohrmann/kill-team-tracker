@@ -245,7 +245,7 @@ const STATS = [
     const a = Object.keys(await s.run('actions'));
     s.ok(a.some(x => /Smoke/i.test(x)), 'the action is not in the list of actions, and the tracker keeps no note of standing smoke and when it goes away');
   }],
-  ['ammo', 'Ammo Cache: 0AP action, once per Turning Point, one re-roll for this operative', async s => {
+  ['ammo', 'Ammo Cache: Ammo Resupply is a 0AP action, once per Turning Point, one re-roll for this operative', async s => {
     await s.meet([AoD, 'iw'], [PM, 'mp'], { equip: [['ammo']], active: 0 });
     const a = Object.keys(await s.run('actions'));
     s.ok(a.some(x => /Ammo|Resupply/i.test(x)), 'the action is not in the list of actions, and the re-roll is not tied to the operative that used it');
@@ -412,6 +412,14 @@ const GORE = [
     await s.run('tapFor', 'f:bleed', s.b);
     s.is([(await s.op(s.a)).gore, (await s.op(s.b)).tok.bleed], [1, undefined], 'Gore Tank and token');
   }],
+  ['gore.incite', 'Incite the Hunt: a kill from more than 2" away increases the Gore Tank of one Goremonger within 8"', async s => {
+    await s.meet([GM, 'inc'], [AoD, 'iw'], { put: [{ gore: 0 }, { w: 2 }], active: 0 });
+    await s.run('act', 'sht');
+    await s.run('hit', { mode: 'shoot', att: s.a, def: s.b, weapon: 'Dual autopistols (focused)', a: [6, 6, 6, 6, 6], d: [1, 1, 1], c: { cover: 'none' } });
+    if (!(await s.op(s.b)).dead) return s.no('the target is not incapacitated');
+    const up = (await s.run('state')).ops[0].some(o => o.gore > 1);
+    s.ok(up || (await s.run('controls', 'Incite|Gore Tank', '#step')).some(b => !b.off && !/Gore Tank \+1/.test(b.text)) || (await s.run('asks')).some(q => /Incite|Gore/.test(q)), 'the tracker only shows a short message; the tank has to be increased by hand afterwards');
+  }],
   ['gore.transfusion', 'Transfusion Ritual: own tank down, another one up', async s => {
     await s.meet([GM, 'bt'], [AoD, 'iw'], { active: 0 });
     const id = await s.run('idOf', 0, 'asp');
@@ -447,6 +455,40 @@ const GORE = [
 ];
 const LIMITS = [
   /* ---------- carried markers ---------- */
+  ['assassin', 'Trained Assassin: 1AP, the order changes', async s => {
+    await s.meet([SA, 'dca'], [AoD, 'iw'], { active: 0 });
+    const x = (await s.run('actions'))['unique:Trained Assassin'];
+    if (!x) return s.no('the action is not in the list of actions');
+    s.is(x[1], 1, 'AP');
+    await s.run('act', 'unique:Trained Assassin');
+    s.is((await s.op(s.a)).order, 'Conceal', 'order afterwards');
+  }],
+  ...[0, 1].map(def => ['bladed.' + (def ? 'defender' : 'attacker'), `Bladed Stance: ${def ? 'retaliating' : 'fighting'}, one success can block before the normal order`, async s => {
+    const x = [[SA, 'dca'], [AoD, 'aiw']];
+    await s.meet(x[def], x[1 - def], { active: 0 });
+    await s.run('act', 'fgt');
+    await s.run('aim', { mode: 'fight', att: s.a, def: s.b });
+    await s.run('openFight', { a: [4, 4, 4, 1, 1, 1], b: [4, 4, 4, 1, 1, 1] });
+    s.ok((await s.run('controls', 'Bladed')).some(b => !b.off), 'the fight offers nothing for it');
+  }]),
+  /* ---------- universal equipment ---------- */
+  ...['Frag', 'Krak'].map(n => ['equipment.grenade', `${n} Grenade: a ranged weapon for every operative, as often as selected`, async s => {
+    await s.meet([PM, 'icon'], [AoD, 'iw'], { equip: [[n.toLowerCase()]], active: 0 });
+    s.is((await s.run('actions')).sht[2], '', 'Shoot action');
+    await s.run('act', 'sht');
+    await s.run('aim', { mode: 'shoot', att: s.a, def: s.b });
+    s.ok((await s.run('weapons', 0)).some(w => new RegExp(n + ' grenade', 'i').test(w[0])), `the Shoot action is possible, but the ${n.toLowerCase()} grenade is not in the list of weapons: all values by hand, the number of uses is not counted`);
+  }]),
+  ['equipment.mines', 'Mines: D3+3 damage to the first operative within reach, once per battle', async s => {
+    await s.meet([PM, 'icon'], [AoD, 'iw'], { equip: [['mines']], active: 1 });
+    await s.run('show', 'ploy');
+    s.ok((await s.run('controls', 'D3\\+3', '#side')).length, 'nothing rolls the damage');
+    s.ok((await s.run('controls', 'Mine', '#step')).length, 'the damage can be rolled, but the tracker does not ask which operative suffers it; wounds by hand');
+  }],
+  ['equipment.barricade', 'Portable Barricade: Move with Barricade is a 1AP action, treated as Reposition', async s => {
+    await s.meet([PM, 'icon'], [AoD, 'iw'], { equip: [['pbar']], active: 0 });
+    s.ok(Object.keys(await s.run('actions')).some(x => /Barricade/i.test(x)), 'the action is not in the list of actions (Reposition can be used instead, the shorter distance is not shown)');
+  }],
   ['carry', 'Carrying a marker: shown, only one at a time, placed when incapacitated', async s => {
     await s.meet([AoD, 'iw'], [PM, 'mp'], { active: 0 });
     await s.run('act', 'pick');
@@ -735,5 +777,6 @@ async function tell(t, app, stories, prefix) {
     s.bad.forEach(b => t.find(prefix + '.' + id, `${what}. ${b}`));
   }
 }
+module.exports.stories = Object.values(GROUPS).flatMap(g => g[0]);
 module.exports.Story = Story;
 module.exports.tell = tell;

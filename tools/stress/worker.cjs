@@ -19,9 +19,9 @@ function official() {
 async function work(part, o) {
   const br = await chromium.launch(),
     apps = [],
-    out = { name: part.name, checks: 0, seen: 0, finds: {}, log: [] },
+    out = { name: part.name, checks: 0, seen: 0, finds: {}, log: [], rows: [] },
     seen = new Set();
-  let s = (o.seed * 7919) | 0;
+  let s = (o.seed * 7919 + parseInt(crypto.createHash('md5').update(part.name).digest('hex').slice(0, 7), 16)) | 0; // every part has its own dice
   const rnd = () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   let chunk = [];
   const flush = () => { if (chunk.length) out.log.push(crypto.createHash('md5').update(chunk.join('\n')).digest('hex').slice(0, 12)); chunk = []; };
@@ -32,6 +32,7 @@ async function work(part, o) {
     pick: l => l[Math.floor(rnd() * l.length)],
     count: n => void (out.checks += n === undefined ? 1 : n),
     seen: x => void seen.add(x),
+    row: x => void out.rows.push(x), // a line for a table of the report
     /* results for --compare: long lists of numbers as check sums, sentences as they are */
     log: x => { if (typeof x === 'string' && x.length < 400) { flush(); out.log.push(x); } else { chunk.push(JSON.stringify(x)); if (chunk.length >= 500) flush(); } },
     /* a difference to the official rules. id names the cause, so that the same cause is reported once */

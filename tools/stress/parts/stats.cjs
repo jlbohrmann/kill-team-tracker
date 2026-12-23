@@ -59,6 +59,8 @@ module.exports = {
           const onWeapon = o.wp.some(w => list(w[6]).includes(a[0]));
           t.check(shown(a[0]) || d.teamRules.includes(a[0]), onWeapon ? 'stats.weaponrule.team' : 'stats.ability.missing', `${o.n}: "${a[0]}" is not explained on the datacard`);
         });
+        const all = o.ab.concat(o.act).map(a => norm(a[0])).concat(x.tokens.map(y => norm(y.n)));
+        own.forEach(n => t.check(all.some(y => y === n || y.startsWith(n) || n.startsWith(y)), 'stats.ability.extra', `${o.n}: "${n}" is not in the official facts (new rule, wrong name, or official.py does not find it)`));
         o.act.forEach(a => t.check(own.some(n => n.includes(norm(a[0]))), 'stats.action.missing', `${o.n}: unique action "${a[0]}" is not on the datacard`));
         o.act.forEach(a => t.check(g.act.map(norm).some(n => n === norm(a[0])), 'stats.action.nobutton', `${o.n}: unique action "${a[0]}" has no action button`));
       });

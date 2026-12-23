@@ -97,7 +97,7 @@
    "sv": 5,
    "w": 8,
    "wp": [["Throwing knives", "R", 4, 3, 2, 5, "Range 6\", Silent"], ["Ritual blades", "M", 4, 2, 4, 6, ""]],
-   "ab": [],
+   "ab": [["Bladed Stance", ["dice", "limit"]]],
    "act": [["Trained Assassin", "1AP", ["action", "limit", "order"]]]
   },
   {
@@ -181,7 +181,7 @@
    "sv": 5,
    "w": 7,
    "wp": [["Soulstave", "M", 3, 5, 2, 3, ""]],
-   "ab": [],
+   "ab": [["Conversion Field", ["stat"]]],
    "act": [["Medikit", "1AP", ["action", "heal", "limit"]]]
   }
  ]
