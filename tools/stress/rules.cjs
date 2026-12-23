@@ -208,14 +208,19 @@ function shoot(s, q) {
   if (has(def, 'oneMore') && rolled.length - rolled.filter(v => sc(v) || sn(v)).length >= 2) NS++;
   /* damage of one attack dice against this target */
   const D = damageOf(att, def);
-  /* the defender blocks so that as little damage as possible gets through; with equal damage it blocks the critical successes */
+  /* the defender blocks so that it can expect as little damage as possible (rolls such as Disgustingly Resilient lower large damage);
+     when that is equal it blocks the critical successes, because some of them do more than damage */
+  const roll = pick(def, 'resist'),
+    sure = pick(def, 'resistAlways') ? resistance(def, 0) : null,
+    expect = d => (q.tieCrit ? d : sure ? sure(d) : roll && d >= roll.min ? d - (7 - roll.on) / 6 : d);
   let best = null;
   for (let cc = 0; cc <= Math.min(CS, A.C); cc++) // critical saves on critical successes
     for (let nc = 0; nc <= Math.min(Math.floor(NS / 2), A.C - cc); nc++) {
       const remC = A.C - cc - nc,
         remN = Math.max(0, A.N - (CS - cc) - (NS - 2 * nc)),
-        dm = remC * D.c + remN * D.n;
-      if (!best || dm < best.dm || (dm === best.dm && (q.tieCrit ? remC > best.remC : remC < best.remC))) best = { dm, remC, remN };
+        dm = remC * expect(D.c) + remN * expect(D.n),
+        less = best ? best.dm - dm : 1;
+      if (less > 1e-9 || (less > -1e-9 && (q.tieCrit ? remC > best.remC : remC < best.remC))) best = { dm, remC, remN };
     }
   /* damage */
   let hits = [].concat(Array(best.remC).fill(['c', D.c]), Array(best.remN).fill(['n', D.n]));

@@ -5,6 +5,7 @@
   "title": "A critical success gets through although the defender could have blocked it: when a normal and a critical success do the same damage, the tracker blocks the normal one. Blaze tokens are therefore given too often.",
   "fix": "Block the critical success first when the damage is the same.",
   "code": "src/dice/roller.js: resolveShot",
+  "note": "With Disgustingly Resilient compare the average damage after its rolls: one hit of 4 can lose 1 damage, two hits of 2 cannot.",
   "part": "attack angel-of-death"
  },
  "dice.resistDev": {
@@ -13,7 +14,7 @@
   "title": "Disgustingly Resilient also reduces the damage of Devastating. The official FAQ says that this damage cannot be reduced.",
   "fix": "Leave the damage of Devastating out of the 4+ rolls.",
   "code": "src/dice/roller.js: resolveShot",
-  "part": "attack angel-of-death"
+  "part": "status stats"
  },
  "dice.rendAuto": {
   "sev": "important",
@@ -61,7 +62,7 @@
   "title": "Plague Marines against Plague Marines: nobody ever gets a Poison token. The rule only excludes friendly Plague Marines.",
   "fix": "Ask for the side instead of the team.",
   "code": "src/dice/roller.js: d-apply, d-fapply",
-  "part": "attack plague-marines"
+  "part": "status tokens"
  },
  "state.doused": {
   "sev": "critical",
@@ -69,7 +70,7 @@
   "title": "The Doused token stays on an operative after a fight with a Blaze weapon. It has to be removed after any use of a Blaze weapon against it.",
   "fix": "Remove the token after a fight as well. After shooting the tracker already does it.",
   "code": "src/dice/roller.js: d-fapply",
-  "part": "attack sanctifiers"
+  "part": "status tokens"
  },
  "status.limited": {
   "sev": "critical",

@@ -62,6 +62,11 @@ const TOKENS = [
     o = await s.op(s.b);
     s.is([o.w, o.tok.poison], [12, 1], 'wounds and token after the second activation');
   }],
+  ['poison.mirror', 'Poison: an enemy Plague Marine gets the token like everybody else; only friendly ones are immune', async s => {
+    await s.meet([PM, 'champ'], [PM, 'war'], { active: 0 });
+    await s.run('hit', { mode: 'fight', att: s.a, def: s.b, weapon: 'Plague sword', defWeapon: 'Plague knife', a: [3, 1, 1, 1, 1], b: [1, 1, 1, 1] });
+    s.is((await s.op(s.b)).tok.poison, 1, 'token after a wound from a Poison weapon', 'state.poison.mirror');
+  }],
   ['poison.counteract', 'Poison: no damage when counteracting (that is no activation)', async s => {
     await s.meet([PM, 'champ'], [AoD, 'iw'], { put: [null, { tok: { poison: 1 } }] });
     await s.run('counter', s.b);
@@ -181,6 +186,14 @@ const TOKENS = [
     s.ok(await s.run('asksTarget', 'Redeemed Through Fire'), 'the ploy does not ask for the operatives within 2"; the tokens have to be set by hand');
   }],
   /* ---------- Doused ---------- */
+  ['doused.used', 'Doused: removed as soon as a Blaze weapon was used against the operative, whether it hit or not', async s => {
+    await s.meet([SA, 'prea'], [AoD, 'iw'], { put: [null, { tok: { doused: 1 } }], active: 0 });
+    await s.run('hit', { mode: 'shoot', att: s.a, def: s.b, weapon: 'Hand flamer', a: [1, 1, 1, 1], d: [6, 6, 6] });
+    s.is((await s.op(s.b)).tok.doused, undefined, 'token after shooting');
+    await s.meet([SA, 'miss'], [AoD, 'iw'], { put: [null, { tok: { doused: 1 } }], active: 0 });
+    await s.run('hit', { mode: 'fight', att: s.a, def: s.b, weapon: 'Brazier of holy fire (melee)', defWeapon: 'Fists', a: [1, 1, 1, 1], b: [1, 1, 1, 1] });
+    s.is((await s.op(s.b)).tok.doused, undefined, 'token after a fight', 'state.doused');
+  }],
   ['doused.orb', 'Sanctification Orb: 1AP, once per Turning Point, D6 per enemy operative, Doused on a 3+', async s => {
     await s.meet([SA, 'prea'], [AoD, 'iw'], { equip: [['Sanctification Orbs']], active: 0 });
     const a = Object.keys(await s.run('actions'));
@@ -338,6 +351,11 @@ const STATS = [
         }
       }
     }
+  }],
+  ['resilient.devastating', 'Disgustingly Resilient lowers the damage of a dice of 3 or more on a 4+, but never the damage of Devastating', async s => {
+    await s.meet([AoD, 'es'], [PM, 'war'], { active: 0 });
+    await s.run('hit', { mode: 'shoot', att: s.a, def: s.b, weapon: 'Bolt sniper rifle (mortis)', a: [6, 1, 1, 1], d: [1, 1, 1], resist: 6 });
+    s.is((await s.op(s.b)).w, 9, 'wounds left of 14 after 3 damage of Devastating and 3 of the critical success, all rolls 6', 'dice.resistDev');
   }],
   ['injured.ignored', 'And They Shall Know No Fear, Plague Bells: Move does not change either', async s => {
     await s.meet([AoD, 'iw'], [PM, 'mp'], { ploys: [['And They Shall Know No Fear'], []], equip: [[], ['Plague Bells']], put: [{ w: 2 }, { w: 2 }] });

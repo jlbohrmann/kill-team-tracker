@@ -27,11 +27,11 @@ else main().catch(e => { console.log('FAILED ' + e.stack); process.exit(1); });
 /* every part runs in its own process with its own browser */
 function runPart(p, o) {
   return new Promise(done => {
-  const t0 = Date.now(),
-    c = fork(__filename, ['--worker', p.name, JSON.stringify(o)], { stdio: ['ignore', 'inherit', 'inherit', 'ipc'] });
-  let r = null;
-  c.on('message', m => (r = m));
-  c.on('exit', code => done(Object.assign(r || { name: p.name, checks: 0, seen: 0, finds: {}, log: [], crash: 'stopped with code ' + code }, { sec: (Date.now() - t0) / 1000 })));
+    const t0 = Date.now(),
+      c = fork(__filename, ['--worker', p.name, JSON.stringify(o)], { stdio: ['ignore', 'inherit', 'inherit', 'ipc'] });
+    let r = null;
+    c.on('message', m => (r = m));
+    c.on('exit', code => done(Object.assign(r || { name: p.name, checks: 0, seen: 0, finds: {}, log: [], crash: 'stopped with code ' + code }, { sec: (Date.now() - t0) / 1000 })));
   });
 }
 async function runAll(parts, o) {
