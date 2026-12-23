@@ -52,6 +52,7 @@ function lib() {
         if (n.nodeType !== 3 || !n.data.trim()) continue;
         if (/\bundefined\b|\bNaN\b|\[object |\bnull\b/.test(n.data)) add('broken text', e, n.data);
         const r = document.createRange(); r.selectNodeContents(n);
+        const ln = new Set([...r.getClientRects()].filter(q => q.width > 1).map(q => Math.round(q.top))).size; if (ln > n.data.trim().split(/[\s\-–/·]+/).length && !e.closest('a')) add('word broken into pieces', e, ln + ' lines: ' + n.data);
         for (const q of r.getClientRects()) if (q.width > 1 && q.height > 1) T.push({ e, n, l: q.left, r: q.right, t: q.top, b: q.bottom, fs: parseFloat(cs(e).fontSize) });
       }
     }
@@ -63,7 +64,7 @@ function lib() {
         if (cx && !sx && (x.r > W + 1.5 || x.l < L - 1.5)) add(s.textOverflow === 'ellipsis' ? 'text shortened with …' : 'text cut off', c, c.textContent);
         if (cy && !sy && (x.b - x.fs * 0.2 > H + 1 || x.t + x.fs * 0.2 < Y - 1)) add('text cut off', c, c.textContent);
         if (cx) { x.l = Math.max(x.l, L); x.r = Math.min(x.r, W); }
-        if (cy) { x.t = Math.max(x.t, Y); x.b = Math.min(x.b, H); }
+        if (cy) { if (x.t < Y - 1 || x.b > H + 1) x.cut = 1; x.t = Math.max(x.t, Y); x.b = Math.min(x.b, H); }
         if (x.r - x.l < 2 || x.b - x.t < 2) { hidden = true; break; }
       }
       x.hid = hidden;
@@ -78,7 +79,8 @@ function lib() {
     /* text on text, text under a control, control on control */
     const V = T.filter(x => !x.hid && !x.e.closest('.hp,[hidden]')), C = all.filter(e => isCtl(e) && cs(e).opacity !== '0' && !clips(e.parentElement).some(([c, s]) => /auto|scroll/.test(s.overflow) && (R(e).left >= R(c).right - 2 || R(e).top >= R(c).bottom - 2 || R(e).bottom <= R(c).top + 2)));
     const sticky = e => { for (let x = e; x && x !== root; x = x.parentElement) if (/sticky|fixed/.test(cs(x).position)) return x; return null; };
-    const S = [...V].sort((a, b) => a.t - b.t);
+    /* half scrolled out of view: sizes are not comparable */
+    const S = V.filter(x => !x.cut).sort((a, b) => a.t - b.t);
     S.forEach((a, i) => { for (let j = i + 1; j < S.length && S[j].t < a.b; j++) { const b = S[j]; if (a.e === b.e || a.e.contains(b.e) && cs(b.e).display === 'inline' || b.e.contains(a.e) && cs(a.e).display === 'inline') continue; const w = Math.min(a.r, b.r) - Math.max(a.l, b.l), h = Math.min(a.b, b.b) - Math.max(a.t, b.t); if (w > 2 && h > Math.min(a.b - a.t, b.b - b.t) * 0.45 && sticky(a.e) === sticky(b.e)) add('text on top of text', b.e, a.n.data.trim().slice(0, 40) + ' / ' + b.n.data.trim().slice(0, 40)); } });
     const CR = C.concat(all.filter(e => e.matches('.ib'))).map(e => ({ e, r: R(e) })).sort((a, b) => a.r.top - b.r.top);
     CR.forEach((a, i) => { for (let j = i + 1; j < CR.length && CR[j].r.top < a.r.bottom - 2; j++) { const b = CR[j]; if (a.e.contains(b.e) || b.e.contains(a.e)) continue; const w = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left); if (w > 2 && Math.min(a.r.bottom, b.r.bottom) - b.r.top > 2 && sticky(a.e) === sticky(b.e)) { const small = a.e.matches('.ib') ? a : b.e.matches('.ib') ? b : null, big = small === a ? b : a; if (!small) add('controls on top of each other', b.e, a.e.textContent + ' / ' + b.e.textContent); else if (V.some(x => big.e.contains(x.e) && x.r > small.r.left + 1 && x.l < small.r.right - 1 && x.b - 4 > small.r.top && x.t + 4 < small.r.bottom)) add('text on top of text', small.e, 'info button over: ' + big.e.textContent); } } });
@@ -142,7 +144,7 @@ function screens(mode, variant) {
   const mis = mode === 'njo' ? Object.keys(all.NMIS).filter(k => ev('NJOM').includes(k)).map(nm => [nm, { nm }]) : mode === 'nvs' ? Object.keys(all.NMIS).filter(k => !ev('NJOM').includes(k)).map(nv => [nv, { nv }]) : mode === 'pve' ? Object.keys(all.MISSIONS).map(mission => [mission, { mission }]) : all.PACKLIST.map(pack => [pack, { pack }]);
   if (!variant) for (const [mn, mx] of mis) for (const st of (() => { base(mx); return ev('ord()'); })()) { if (st === 'fire') continue; for (const tp of st.startsWith('pre') || st === 'end' ? [1] : st === 'gambit' ? [1, 2] : [2]) add(`${mode} ${mn} ${st}${tp > 1 ? ' TP ' + tp : ''}`, () => game(st, tp, mx)); }
   if (!variant) for (const [mn, mx] of mis) add(`${mode} ${mn} fire pick`, () => game('fire', 2, mx));
-  const busy = G => { G.ops[0].forEach((o, i) => { o.tok = { poison: 1, blaze: 1 }; ev('apeAdd')(o, 'stun'); if (i % 2) o.w = Math.ceil(o.mw / 3); if (i % 3 === 0) o.order = 'E'; }); S.cfg.p.forEach((p, s) => p.ploys.forEach(x => { if (G.used[s]) G.used[s][x.id] = 1; })); if (G.eq) G.vp.c[0][0] = 2; };
+  const busy = G => { G.ops[0].forEach((o, i) => { o.tok = { poison: 1, blaze: 1 }; ev('apeAdd')(o, 'stun'); if (i % 2) o.w = Math.ceil(o.mw / 3); if (i % 3 === 0) o.order = 'E'; }); [0, 1].forEach(s => { const o = G.ops[s][1] || G.ops[s][0]; o.tok = o.tok || {}; ev('tokDefs')(s, o).forEach(D => { if (!D.get && !D.f) o.tok[D.k] = 1; }); }); /* one operative per side with every token it can have */ S.cfg.p.forEach((p, s) => p.ploys.forEach(x => { if (G.used[s]) G.used[s][x.id] = 1; })); if (G.eq) G.vp.c[0][0] = 2; };
   add(`${mode} fire pick, all effects`, () => { busy(game('fire')); render(); });
   add(`${mode} fire counteract`, () => { const G = game('fire'); G.ops[0].forEach(o => { o.st = 'X'; o.order = 'E'; }); render(); });
   const click = (s, i = 0) => { const e = document.querySelectorAll(s)[i]; if (!e) throw Error('no ' + s); if (e.disabled) throw Error('disabled ' + s); e.click(); };

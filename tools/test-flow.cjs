@@ -295,6 +295,7 @@ const cfg = (mode, x) => ({
   p = await open(cfg('pvp')); await toFire(p);
   await p.ev(() => { const G = g(), o = G.ops[0][0]; G.tp = 2; G.used[0].a0 = 1; G.used[1].b0 = 1; G.pch = [{ 'Combat Doctrine': 'Devastator' }, {}]; o.w = 5; o.tok = { poison: 1 }; apeAdd(o, 'stun'); apeAdd(o, 'sgr'); G.init = 0; G.turn = 0; enter('fire'); render(); });
   await p.shot('fx-cards', '#step');
+  ok(await p.ev(() => { const G = g(), t = G.turn, L = []; G.turn = 1; G.act = { s: 1, id: G.ops[1][0].id, acts: [], ca: false, bk: {} }; S.tab = 'ops'; render(); for (const q of ['#step', '#p-ops']) L.push([...document.querySelectorAll(q + ' .ol:not([open])>summary')].some(e => /APL .1/.test(e.innerText))); G.act = null; G.turn = t; render(); return L.every(x => x); }), 'APL change is visible on the closed line of an operative');
   ok(await p.ev(() => { const o = g().ops[0][0]; return frApl({ s: 0, acts: [] }, o) === 2; }), 'APL is never changed by more than 1');
   ok(await p.ev(() => { const o = g().ops[0][0], n = fxOwn(0, o).concat(fxPloys(0, o)).map(x => x.c + x.n).join('|'); return /CInjured/.test(n) && /RPoison/.test(n) && /WStun\|EStun Grenade/.test(n) && /SCombat Doctrine/.test(n) && /SContagion/.test(n) && !/Nurglings/.test(n); }), 'active effects name their kind of source');
   ok(await p.ev(() => { const o = g().ops[0][0], a = moveNow(0, o, 5), b = moveNow(0, o, 7); return a === 4 && b === 5; }), 'injured Move is never below 4"');

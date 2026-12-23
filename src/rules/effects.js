@@ -62,8 +62,8 @@ function fxOwn(s, o) {
   if (o.inc) return L;
   if (isInj(o)) {
     const ig = o.nem ? '' : injIgn(s);
-    if (ig) L.push({ c: srcOf(ig), n: ig, t: 'injured, but the changes to its stats are ignored', sh: 'injury ignored' });
-    else L.push({ c: 'C', n: 'Injured', t: 'Move −2" (minimum 4"), Hit of its weapons worsened by 1' + (o.nem ? ' (note exceptions from traits)' : ''), sh: '', bad: 1, k: 'kw|inj' });
+    if (ig) L.push({ c: srcOf(ig), n: ig, t: 'injured, but the changes to its stats are ignored', sh: 'injury ignored', inj: 1 });
+    else L.push({ c: 'C', n: 'Injured', t: 'Move −2" (minimum 4"), Hit of its weapons worsened by 1' + (o.nem ? ' (note exceptions from traits)' : ''), sh: '', bad: 1, k: 'kw|inj', inj: 1 });
   }
   const ap = o.nem ? [] : aplFx(a, o),
     res = ap.length && ctO(s, o, 'Resolute');
@@ -117,9 +117,9 @@ function fxAlways(s, o) {
   return L;
 }
 /* short chips on an operative card; tokens are drawn beside the health bar instead */
-const fxChips = (s, o) =>
+const fxChips = (s, o, f) =>
   fxOwn(s, o)
-    .filter(e => !e.tk)
+    .filter(e => !e.tk && (!f || f(e)))
     .map(e => `<span class="fxc${e.bad ? ' bad' : ''}" style="--s:${SRC[e.c][1]}" title="${esc(SRC[e.c][0] + ': ' + e.n + ', ' + e.t)}">${srcB(e.c)}<span>${esc(e.n)}${e.sh ? ' <b>' + esc(e.sh) + '</b>' : ''}</span></span>`)
     .join('');
 const fxRow = e =>

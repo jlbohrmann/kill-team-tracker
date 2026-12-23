@@ -22,7 +22,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | ui/score.js | 66 | Header and score cards |
 | ui/steps.js | 629 | What each step of the game shows (strategy, firefight, scoring steps) |
 | ui/gambit.js | 210 | Gambit step: whose turn it is, use a gambit or pass, until both pass in succession |
-| ui/datacards.js | 98 | Order symbols, operative cards (Activate, active operative) and one-line operatives that open when tapped |
+| ui/datacards.js | 100 | Order symbols, operative cards (Activate, active operative) and one-line operatives that open when tapped |
 | rules/action-limits.js | 119 | Which actions, orders and weapons are possible right now, with the reason if not |
 | rules/rule-info.js | 501 | Texts of the info pop-ups (own summaries) |
 | rules/faction-rules.js | 376 | Chapter Tactics and other faction rules that change the game |

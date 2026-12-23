@@ -45,8 +45,10 @@ function ffCard(s, o, btn, note) {
 function opLine(s, o, full) {
   const k = (full ? 'ol-' : 'oq-') + s + '-' + o.id,
     d = `data-s="${s}" data-id="${o.id}"`,
-    st = opState(o);
-  return `<details class="ol${o.inc ? ' dead' : o.st === 'X' ? ' x' : ''}" style="--c:${col(s)}" data-k="${esc(k)}" ${OPEN.has(k) ? 'open' : ''}><summary>${o.inc ? '' : ordSym(o.order)}<b>${esc(o.name)}</b>${st === 'ready' ? '' : `<span class="sm mut">${st}</span>`}${hpRow(s, o)}</summary><div class="olb"><div class="fcs sm">${opStats(s, o)}${fxChips(s, o)}</div><div class="fca">${full ? wBtn(s, o, -3) : ''}${wBtn(s, o, -1)}${wBtn(s, o, 1)}${
+    st = opState(o),
+    /* effects stay visible on the closed line; being injured is already shown by the red bar */
+    fx = fxChips(s, o, e => !e.inj);
+  return `<details class="ol${o.inc ? ' dead' : o.st === 'X' ? ' x' : ''}" style="--c:${col(s)}" data-k="${esc(k)}" ${OPEN.has(k) ? 'open' : ''}><summary>${o.inc ? '' : ordSym(o.order)}<b>${esc(o.name)}</b>${st === 'ready' ? '' : `<span class="sm mut">${st}</span>`}${hpRow(s, o)}${fx ? `<span class="olf">${fx}</span>` : ''}</summary><div class="olb"><div class="fcs sm">${opStats(s, o)}${fxChips(s, o, e => e.inj)}</div><div class="fca">${full ? wBtn(s, o, -3) : ''}${wBtn(s, o, -1)}${wBtn(s, o, 1)}${
     full
       ? `<button data-a="ord" ${d}>Order ↔</button><button data-a="st" ${d}>${o.st === 'R' ? '→ expended' : '→ ready'}</button><button data-a="kill" ${d}>${o.inc ? 'Back' : 'Incapacitate'}</button>`
       : ''
