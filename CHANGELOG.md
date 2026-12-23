@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v32 (2026-12-23)
+- Artifact version: `1797992087-0550`
+- Artifact SHA-256: `57f3afe7982f2d1e…`
+- Testing mode in the ⋯ menu: a real game with two Turning Points and any operatives; the current game is kept and continues afterwards. Re-rolls: attacker and defender now have the same buttons below their dice. Choose the rule, mark the dice, re-roll. Rules such as Relentless or Augmented Endurance re-roll several dice at once. Each dice can be re-rolled once.
+
 ## v31 (2026-12-22)
 - Artifact version: `1797978653-0890`
 - Artifact SHA-256: `14fffe9993763c30…`

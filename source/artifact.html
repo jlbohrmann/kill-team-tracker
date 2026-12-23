@@ -241,6 +241,7 @@ button.fd-b.fd-hl{border-color:#e3b55b;box-shadow:inset 0 0 0 1px #e3b55b}
 .pm{display:flex;gap:4px}.pm>button:first-child{flex:1}.pm .mns,.pw .mns{flex:none;justify-content:center;min-width:52px}.pw .mns{width:100%;margin-top:4px}.pw:has(.mns)>button:first-child{height:auto}.pw:has(.mns)>.ib{bottom:auto;top:11px}
 .acts button.sel{border-color:var(--ok);background:rgba(156,194,91,.14)}
 .die.norr{cursor:default}button.die.norr:not(.auto):disabled{opacity:.85}button.die:not(.norr):not(.sel):not(:disabled){box-shadow:0 0 0 2px #e3b55b}
+.rrb{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0}.rrb p{flex-basis:100%;margin:0}
 .rrl{display:grid;gap:8px;margin:8px 0}.rrl button{text-align:left;display:grid;gap:2px}
 #ban{position:fixed;left:0;right:0;top:0;z-index:19;display:flex;justify-content:center;align-items:center;gap:10px;height:36px;padding:0 10px;background:#121411;border-bottom:1px solid var(--line);font-size:14px;cursor:pointer}#ban[hidden]{display:none}
 #ban .bp{display:flex;gap:8px;align-items:center;min-width:0;flex:1;max-width:420px}#ban .bp:last-child{justify-content:flex-end}#ban .bp b{color:var(--c);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ban .bp span{font-weight:600;white-space:nowrap}#ban .bt{font-family:var(--hd);font-size:18px;font-weight:700;white-space:nowrap}
@@ -3563,6 +3564,7 @@ OFFL2['nem-volkus-arc2'] = {"p":[["A",5.0,15.0,270],["B",15.0,11.0,270],["C",23.
 /* core/state: State S, save/load, undo history, helpers */
 /* ================= STATE ================= */
 const SK = 'kt-tracker-v1',
+  TSK = 'kt-test-v1' /* game of the testing mode, see app/testing.js */,
   LK = 'kt-lib-v1';
 const uid = () => Math.random().toString(36).slice(2, 9);
 const defP = i => ({
@@ -3597,6 +3599,9 @@ const ls = {
     }
   },
   set(k, v) {
+    /* testing mode (S.test): the real game and the remembered rosters stay untouched */
+    if (S.test && k === LK) return;
+    if (S.test && k === SK) k = TSK;
     try {
       localStorage.setItem(k, JSON.stringify(v));
     } catch (e) {}
@@ -3614,6 +3619,8 @@ function saveLib(i) {
 
 const $ = i => document.getElementById(i);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+/* the battle ends after this Turning Point (Joint Ops of the Core Book: when the mission is won or lost) */
+const lastTP = () => (S.test ? 2 : cpve() ? Infinity : 4);
 const pve = () => ML(S.cfg.mode) === 'pve' || ML(S.cfg.mode) === 'njo';
 const PK = () => PACKS[(MODES[S.cfg.mode] || {}).pack || (pve() ? 'joint' : ML(S.cfg.mode) === 'nvs' ? 'nemo' : S.cfg.pack)] || PACKS.ao26;
 const col = s => (s === 2 ? 'var(--tp)' : s == 1 && pve() ? 'var(--npo)' : s ? 'var(--p1)' : 'var(--p0)');
@@ -3922,7 +3929,7 @@ function nextStep() {
   const O = ord();
   let i = O.indexOf(G.step);
   if (G.step === 'endtp') {
-    if (nem() ? nWillEnd() : G.tp >= 4 && !cpve()) {
+    if (nem() ? nWillEnd() : G.tp >= lastTP()) {
       enter('end');
       return;
     }
@@ -4292,13 +4299,13 @@ const PHN = {
 };
 function renderTop() {
   const G = g();
-  $('tps').innerHTML = (G && (nem() || cpve()) ? nDots() : [1, 2, 3, 4])
+  $('tps').innerHTML = (G && (nem() || cpve() || S.test) ? nDots() : [1, 2, 3, 4])
     .map(
       i =>
         `<i class="${G && G.step !== 'pre-setup' && G.step !== 'pre-select' && G.step !== 'pre-deploy' ? (i < G.tp || G.over ? 'done' : i == G.tp ? 'on' : '') : ''}"></i>`,
     )
     .join('');
-  $('tps').title = G && (nem() || cpve()) ? 'Turning Points: ' + nMaxTxt() : 'Turning Points: of 4';
+  $('tps').title = G && (nem() || cpve() || S.test) ? 'Turning Points: ' + nMaxTxt() : 'Turning Points: of 4';
   $('phase').textContent = tutS().on
     ? 'Tutorial'
     : !G || S.view === 'setup'
@@ -4562,7 +4569,7 @@ function renderStep() {
   const why = canAdvance();
   const nx = nem()
     ? nNext()
-    : G.step === 'endtp' && G.tp >= 4 && !cpve()
+    : G.step === 'endtp' && G.tp >= lastTP()
       ? ['End of the battle', P.prim ? 'Reveal Primary Ops, result' : 'Result']
       : G.step === 'endtp'
         ? ['TP ' + (G.tp + 1) + ' · Initiative', P.cards ? 'Roll-off with initiative cards' : 'Roll off for the initiative']
@@ -11151,7 +11158,7 @@ function nEnter(st) {
 function nWillEnd() {
   const G = g(),
     M = NMIS[G.nm];
-  if (G.mv.end) return true;
+  if (G.mv.end || (S.test && G.tp >= lastTP())) return true;
   if (M.tp) {
     if (G.tp < M.tp) return false;
     return !(M.ext && G.mv.ext);
@@ -12930,11 +12937,12 @@ function nHeal(id, r) {
 function nDots() {
   const G = g(),
     M = nem() && G.nm ? NMIS[G.nm] : {};
-  const n = Math.max(4, M.tp || 0, G.tp);
+  const n = S.test ? lastTP() : Math.max(4, M.tp || 0, G.tp);
   return Array.from({ length: n }, (_, i) => i + 1);
 }
 function nMaxTxt() {
   const G = g();
+  if (S.test) return 'of ' + lastTP();
   if (cpve()) return 'until victory';
   const M = NMIS[G.nm] || {};
   if (M.tp) return M.ext ? 'of 4+' : 'of ' + M.tp;
@@ -13439,6 +13447,7 @@ const TUTSEL = [
 ];
 
 function resetAll() {
+  if (S.test) return;
   S = defS();
   LIB = {};
   try {
@@ -15592,8 +15601,9 @@ function activeRules(p) {
 }
 function dieHtml(x, k, grp, i) {
   const lab = x.auto ? 'A' : x.v,
+    q = D().tap !== 'set' && rrSel(grp),
     can = !x.auto && (D().tap === 'set' ? !(D().res.f && grp !== 'd') : rrOpen(grp, x) && rrRules(grp).length > 0);
-  return `<button class="die ${k}${can ? '' : ' norr'}${x.auto ? ' auto' : ''}${x.rr ? ' rr' : ''}${x.fresh ? ' roll' : ''}" data-a="d-die" data-g="${grp}" data-i="${i}" aria-label="Dice ${lab}" title="${can ? (D().tap === 'set' ? 'Change value' : 'Re-roll: choose a rule') : x.rr ? 'Already re-rolled' : 'No re-roll available'}" ${can ? '' : 'disabled'}>${lab}</button>`;
+  return `<button class="die ${k}${can ? '' : ' norr'}${x.auto ? ' auto' : ''}${x.rr ? ' rr' : ''}${q && q.i.includes(i) ? ' sel' : ''}${x.fresh ? ' roll' : ''}" data-a="d-die" data-g="${grp}" data-i="${i}" aria-label="Dice ${lab}" title="${can ? (D().tap === 'set' ? 'Change value' : 'Re-roll: choose a rule') : x.rr ? 'Already re-rolled' : 'No re-roll available'}" ${can ? '' : 'disabled'}>${lab}</button>`;
 }
 function effList(L) {
   return L.length
@@ -15656,21 +15666,7 @@ function renderDice() {
 }
 function tapBar() {
   const d = D();
-  return `<div class="row sm" style="margin:6px 0"><span class="mut">Tap dice:</span><div class="seg"><button data-a="d-tap" data-v="rr" class="${d.tap === 'rr' ? 'on' : ''}">re-roll</button><button data-a="d-tap" data-v="set" class="${d.tap === 'set' ? 'on' : ''}">change value</button></div><span class="hint">Re-rolls need a rule that allows them: tap a dice and choose it. "Change value" is for real dice.</span></div>`;
-}
-function rrBtn(p, grp) {
-  const d = D(),
-    w = d[p],
-    r = d.res;
-  const k = autoRR(w, grp, r);
-  if (!k || !r[grp].some(x => rrOpen(grp, x) && cls(x.v, effHit(rrSide(grp)).h, rl(w, 'leth')) === 'f')) return '';
-  const lab = WRK[k][1];
-  return `<button data-a="d-auto" data-g="${grp}" data-w="${p}" style="min-height:36px;padding:2px 10px;font-size:14px">${lab}: re-roll fails</button>`;
-}
-/* strongest re-roll weapon rule that is still unused in this roll */
-function autoRR(w, grp, r) {
-  if (rrBlocked(grp)) return '';
-  return ['rel', 'cea', 'bal'].find(k => rl(w, k) && (k === 'rel' || !(r.ru || {})[grp + ':' + k])) || '';
+  return `<div class="row sm" style="margin:6px 0"><span class="mut">Tap dice:</span><div class="seg"><button data-a="d-tap" data-v="rr" class="${d.tap === 'rr' ? 'on' : ''}">re-roll</button><button data-a="d-tap" data-v="set" class="${d.tap === 'set' ? 'on' : ''}">change value</button></div><span class="hint">Re-rolls need a rule: choose it below the dice. Each dice can be re-rolled once. "Change value" is for real dice.</span></div>`;
 }
 function shotRes() {
   const d = D(),
@@ -15683,9 +15679,9 @@ function shotRes() {
   const after = +d.dW - X.dmg;
   let h =
     tapBar() +
-    `<div class="res"><h4>Attack <span class="mut sm">Hit ${A.h}+</span></h4><div class="dice">${R.a.map((x, i) => dieHtml(x, A.k[i], 'a', i)).join('')}</div><div class="row">${rrBtn('aw', 'a')}</div>
+    `<div class="res"><h4>Attack <span class="mut sm">Hit ${A.h}+</span></h4><div class="dice">${R.a.map((x, i) => dieHtml(x, A.k[i], 'a', i)).join('')}</div>${rrBar('a')}
  <p class="tally"><b class="c">${A.C}</b> critical · <b>${A.N}</b> normal · <span class="mut">${A.F} fail</span>${A.dev ? ` · <b class="c">${A.dev}</b> Devastating damage immediately` : ''}</p>${effList(A.L)}</div>`;
-  h += `<div class="res"><h4>Defence <span class="mut sm">Save ${d.sv}+ · ${P.n} dice</span></h4><div class="dice">${auto.map(x => `<span class="die ${x.c ? 'c' : 'n'} auto" title="Cover-Save">D</span>`).join('')}${ds.map((x, i) => dieHtml(x, X.k[i], 'd', i)).join('')}${P.n ? '' : '<span class="hint">No defence dice.</span>'}</div>
+  h += `<div class="res"><h4>Defence <span class="mut sm">Save ${d.sv}+ · ${P.n} dice</span></h4><div class="dice">${auto.map(x => `<span class="die ${x.c ? 'c' : 'n'} auto" title="Cover-Save">D</span>`).join('')}${ds.map((x, i) => dieHtml(x, X.k[i], 'd', i)).join('')}${P.n ? '' : '<span class="hint">No defence dice.</span>'}</div>${rrBar('d')}
  <p class="tally"><b class="c">${X.CS}</b> critical save · <b>${X.NS}</b> normal</p>${effList(P.L)}</div>`;
   h += `<div class="res out"><h4>Result</h4>${X.L.length ? `<ul class="sm" style="margin:0 0 6px;padding-left:18px">${X.L.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
  ${X.E.L.length ? effList(X.E.L) : ''}<p class="tally">Through: <b class="c">${X.best.remC}</b> critical × ${X.E.cd} + <b>${X.best.remN}</b> normal × ${X.E.nd}${A.dev ? ` + ${A.dev} Devastating` : ''}</p>
@@ -15712,9 +15708,9 @@ function fightRes() {
   const A = evalAtk(0, R.a),
     B = evalAtk(1, R.b);
   let h = tapBar();
-  const blk = (p, X, grp, dice, lab) =>
-    `<div class="res"><h4>${lab} <span class="mut sm">Hit ${X.h}+</span></h4><div class="dice">${dice.map((x, i) => dieHtml(x, X.k[i], grp, i)).join('')}</div><div class="row">${R.f ? '' : rrBtn(p, grp)}</div><p class="tally"><b class="c">${X.C}</b> critical · <b>${X.N}</b> normal${X.dev ? ` · <b class="c">${X.dev}</b> Devastating immediately` : ''}</p>${effList(X.L)}</div>`;
-  h += blk('aw', A, 'a', R.a, 'Attacker') + blk('dw', B, 'b', R.b, 'Defender');
+  const blk = (X, grp, dice, lab) =>
+    `<div class="res"><h4>${lab} <span class="mut sm">Hit ${X.h}+</span></h4><div class="dice">${dice.map((x, i) => dieHtml(x, X.k[i], grp, i)).join('')}</div>${rrBar(grp)}<p class="tally"><b class="c">${X.C}</b> critical · <b>${X.N}</b> normal${X.dev ? ` · <b class="c">${X.dev}</b> Devastating immediately` : ''}</p>${effList(X.L)}</div>`;
+  h += blk(A, 'a', R.a, 'Attacker') + blk(B, 'b', R.b, 'Defender');
   if (!R.f)
     return (
       h +
@@ -15837,6 +15833,7 @@ function onDiceClick(a, t) {
       d.res = null;
       break;
     case 'd-tap':
+      if (R) delete R.rs;
       d.tap = t.dataset.v;
       break;
     case 'd-srule': {
@@ -15866,6 +15863,10 @@ function onDiceClick(a, t) {
       if (!x || x.auto) return;
       if (R.f && t.dataset.g !== 'd') return;
       if (d.tap !== 'set') {
+        if (rrSel(t.dataset.g)) {
+          rrTap(t.dataset.g, +t.dataset.i);
+          break;
+        }
         showInfo('rr|' + t.dataset.g + '|' + t.dataset.i);
         return false;
       }
@@ -15873,34 +15874,27 @@ function onDiceClick(a, t) {
       x.v = (x.v % 6) + 1;
       break;
     }
-    case 'd-rr':
+    case 'd-rr': {
+      const { g: q, k, i } = t.dataset,
+        r = R && rrRules(q).find(y => y.k === k);
       hideInfo();
-      rrDo(t.dataset.g, +t.dataset.i, t.dataset.k);
+      if (!r) break;
+      if (r.how === 'any') rrStart(q, k, +i);
+      else {
+        const L = rrDice(q);
+        rrDo(q, r.how === 'one' ? [+i] : L.map((x, j) => j).filter(j => rrOpen(q, L[j]) && L[j].v === L[+i].v), k);
+      }
       break;
-    case 'd-auto': {
-      const w = d[t.dataset.w],
-        arr = R[t.dataset.g],
-        side = t.dataset.g === 'b' ? 1 : 0;
-      const h = effHit(side).h;
-      const fail = arr.map((x, i) => ({ x, i })).filter(({ x }) => !x.auto && !x.rr && cls(x.v, h, rl(w, 'leth')) === 'f');
-      const k = autoRR(w, t.dataset.g, R);
-      if (!k || !fail.length || R.f) return false;
-      push();
-      let pick = [];
-      if (k === 'rel') pick = fail;
-      else if (k === 'cea') {
-        const cnt = {};
-        fail.forEach(({ x }) => (cnt[x.v] = (cnt[x.v] || 0) + 1));
-        const best = Object.keys(cnt).sort((p, q) => cnt[q] - cnt[p] || p - q)[0];
-        pick = fail.filter(({ x }) => x.v == best);
-      } else pick = fail.slice(0, 1).sort((p, q) => p.x.v - q.x.v);
-      pick.forEach(({ x }) => {
-        x.v = d6();
-        x.rr = 1;
-        x.fresh = 1;
-      });
-      R.ru = R.ru || {};
-      R.ru[t.dataset.g + ':' + k] = 1;
+    }
+    case 'd-rrs':
+      rrStart(t.dataset.g, t.dataset.k);
+      break;
+    case 'd-rrx':
+      delete R.rs;
+      break;
+    case 'd-rrgo': {
+      const q = rrSel(t.dataset.g);
+      if (q) rrDo(t.dataset.g, q.i, q.r.k);
       break;
     }
     case 'd-save': {
@@ -15967,6 +15961,7 @@ function onDiceClick(a, t) {
       break;
     }
     case 'd-fstart': {
+      delete R.rs;
       push();
       const A = evalAtk(0, R.a),
         B = evalAtk(1, R.b);
@@ -16192,6 +16187,7 @@ function diceFromAct(k) {
 }
 /* dice/reroll: Re-rolls only through a rule that allows them: finds the available rules and the pop-up to choose one */
 /* R.ru = rules used in this roll: 'a:bal' = Balanced used for the attacker's dice. how: one = one dice, val = all dice with the tapped result, any = any dice */
+/* R.rs = re-roll being chosen: { g: group of dice, k: rule, i: [marked dice] }. Works the same for attack dice (a), the defender's dice in a fight (b) and defence dice (d) */
 const rrSide = grp => (grp === 'a' ? 0 : 1);
 function rrBlocked(grp) {
   const d = D(),
@@ -16216,7 +16212,7 @@ function rrRules(grp) {
   if (!R || rrBlocked(grp)) return L;
   const HOW = { bal: 'one', cea: 'val', rel: 'any' },
     add = (k, n, how, note, x) => {
-      if (L.some(y => y.k === k) || (how !== 'any' && k !== 'cr' && ru[grp + ':' + k])) return;
+      if (L.some(y => y.k === k) || (k !== 'team' && k !== 'cr' && ru[grp + ':' + k])) return;
       L.push(Object.assign({ k, n, how, note }, x));
     };
   if (w) ['bal', 'cea', 'rel'].forEach(k => rl(w, k) && add(k, WRK[k][1], HOW[k], 'Weapon rule of ' + (w.n || 'the weapon')));
@@ -16248,8 +16244,7 @@ function rrRules(grp) {
       S.cfg.p[s].ploys
         .filter(x => x.n === 'Ardent Eradication' && tm === 'sanctifiers')
         .forEach(x => {
-          if (ru['a:ard']) add('ard', x.n, 'any', 'Firefight Ploy, already paid for this roll.');
-          else if (!ployWhy(s, x)) add('ard', x.n, 'any', 'Firefight Ploy. ' + plx(s, x.n).dn, { cp: freeP(s, x) ? 0 : +x.c, id: x.id });
+          if (!ployWhy(s, x)) add('ard', x.n, 'any', 'Firefight Ploy. ' + plx(s, x.n).dn, { cp: freeP(s, x) ? 0 : +x.c, id: x.id });
         });
     if (grp === 'a' && m === 's' && G.eq && G.eq[s]) {
       if (o && o.ammoTP === G.tp) add('ammo', 'Ammo Cache', 'one', 'Ammo Resupply performed this Turning Point.');
@@ -16270,30 +16265,89 @@ function rrRules(grp) {
   return L;
 }
 const rrOpen = (grp, x) => !!x && !x.auto && !x.rr && !(D().res.f && grp !== 'd');
+/* dice that count in this roll: cover saves can reduce the number of defence dice */
+const rrDice = grp => (grp === 'd' ? D().res.d.slice(0, defPlan(evalAtk(0, D().res.a)).roll) : D().res[grp]);
+const rrCls = (grp, x) => {
+  const w = grp === 'b' ? D().dw : D().aw;
+  return grp === 'd' ? clsSave(x.v, abSv(), false) : cls(x.v, effHit(rrSide(grp)).h, rl(w, 'leth'));
+};
+/* the running choice of dice, null if there is none or its rule is no longer available */
+function rrSel(grp) {
+  const R = D().res,
+    q = R && R.rs;
+  if (!q || q.g !== grp || (R.f && grp !== 'd')) return null;
+  const r = rrRules(grp).find(y => y.k === q.k);
+  return r ? { r, i: q.i.filter(i => rrOpen(grp, rrDice(grp)[i])) } : null;
+}
+/* choose a rule; without a tapped dice the fails are marked in advance */
+function rrStart(grp, k, i) {
+  const R = D().res,
+    r = R && rrRules(grp).find(y => y.k === k);
+  if (!r) return;
+  const l = rrDice(grp)
+      .map((x, j) => ({ x, i: j }))
+      .filter(({ x }) => rrOpen(grp, x)),
+    fail = l.filter(({ x }) => rrCls(grp, x) === 'f').sort((p, q) => p.x.v - q.x.v);
+  let m = i != null ? [i] : fail.map(y => y.i);
+  if (i == null && r.how === 'one') m = m.slice(0, 1);
+  if (i == null && r.how === 'val' && fail.length) {
+    const n = v => fail.filter(y => y.x.v === v).length,
+      v = fail.map(y => y.x.v).sort((p, q) => n(q) - n(p) || p - q)[0];
+    m = l.filter(y => y.x.v === v).map(y => y.i);
+  }
+  R.rs = { g: grp, k, i: m };
+}
+/* tap on a dice while a rule is chosen */
+function rrTap(grp, i) {
+  const q = D().res.rs,
+    { r, i: m } = rrSel(grp),
+    L = rrDice(grp),
+    on = m.includes(i);
+  if (r.how === 'any') q.i = on ? m.filter(j => j !== i) : m.concat(i);
+  else if (on) q.i = [];
+  else q.i = r.how === 'one' ? [i] : L.map((x, j) => j).filter(j => rrOpen(grp, L[j]) && L[j].v === L[i].v);
+}
+/* below the dice of each side: its re-roll rules, or the dice being chosen */
+function rrBar(grp) {
+  const d = D(),
+    s = rrSide(grp) ? d.ds : d.as,
+    L = d.tap === 'set' || (d.res.f && grp !== 'd') ? null : rrRules(grp),
+    q = L && rrSel(grp),
+    n = q && q.i.length;
+  if (!L || !rrDice(grp).some(x => rrOpen(grp, x))) return '';
+  if (q)
+    return `<div class="rrb"><p class="sm"><b>${esc(q.r.n)}</b>: ${{ one: 'tap the dice to re-roll.', val: 'tap a dice, all with the same result are marked.', any: 'tap all dice to re-roll.' }[q.r.how]}</p><button class="pri" data-a="d-rrgo" data-g="${grp}" ${n ? '' : 'disabled'}>Re-roll ${n || ''} dice${q.r.cp ? ` · ${q.r.cp}CP` : ''}</button><button data-a="d-rrx">Cancel</button></div>`;
+  if (L.length)
+    return `<div class="rrb"><span class="sm mut">Re-roll:</span>${L.map(r => `<button data-a="d-rrs" data-g="${grp}" data-k="${r.k}">${esc(r.n)}${r.cp != null ? ` · ${r.cp}CP` : ''}</button>`).join('')}</div>`;
+  if (s === 1 && pve()) return '';
+  const G = g();
+  return `<p class="hint">${rrBlocked(grp) ? 'A rule of the enemy forbids re-rolls here.' : `No re-roll available${G && G.step === 'fire' && G.cp[s] < 1 ? `: ${esc(pname(s))} has no CP left for Command Re-roll` : ''}.`}</p>`;
+}
 function rrInfo(grp, i) {
   const R = D().res,
     x = R && R[grp] && R[grp][i];
   if (!rrOpen(grp, x)) return null;
   const s = rrSide(grp) ? D().ds : D().as,
     L = rrRules(grp);
-  const eff = { one: 'this dice', val: 'all dice showing ' + x.v, any: 'this dice, further dice are possible' };
+  const eff = { one: 'Re-rolls this dice', val: 'Re-rolls all dice showing ' + x.v, any: 'Re-rolls this dice and any others you mark next' };
   return {
     t: 'Re-roll the ' + x.v + ': which rule?',
     s: esc(pname(s)) + ' · ' + (grp === 'd' ? 'defence dice' : 'attack dice'),
     h: L.length
-      ? `<div class="rrl">${L.map(r => `<button data-a="d-rr" data-g="${grp}" data-i="${i}" data-k="${r.k}"><b>${esc(r.n)}${r.cp != null ? ` · ${r.cp}CP` : ''}</b><span class="sm">Re-rolls ${eff[r.how]}. ${esc(r.note)}</span></button>`).join('')}</div><p class="hint">A dice can never be re-rolled more than once, and the new result counts even if it is worse.</p>`
+      ? `<div class="rrl">${L.map(r => `<button data-a="d-rr" data-g="${grp}" data-i="${i}" data-k="${r.k}"><b>${esc(r.n)}${r.cp != null ? ` · ${r.cp}CP` : ''}</b><span class="sm">${eff[r.how]}. ${esc(r.note)}</span></button>`).join('')}</div><p class="hint">A dice can never be re-rolled more than once, and the new result counts even if it is worse.</p>`
       : '<p>No rule currently allows a re-roll of this dice.</p>',
   };
 }
-function rrDo(grp, i, k) {
+/* re-roll the dice m (indexes) with rule k */
+function rrDo(grp, m, k) {
   const d = D(),
     R = d.res,
     G = g(),
-    x = R && R[grp] && R[grp][i];
-  if (!rrOpen(grp, x)) return;
-  const r = rrRules(grp).find(y => y.k === k),
+    l = R ? m.map(i => rrDice(grp)[i]).filter(x => rrOpen(grp, x)) : [],
+    r = l.length && rrRules(grp).find(y => y.k === k),
     s = rrSide(grp) ? d.ds : d.as;
-  if (!r) return;
+  if (!r || (r.how === 'one' && l.length > 1) || (r.how === 'val' && l.some(x => x.v !== l[0].v))) return;
+  delete R.rs;
   push();
   R.ru = R.ru || {};
   if (k === 'cr' && G) {
@@ -16307,14 +16361,13 @@ function rrDo(grp, i, k) {
     if (o) o.ammoTP = G.tp;
   }
   R.ru[grp + ':' + k] = 1;
-  const v = x.v,
-    l = r.how === 'val' ? R[grp].filter(y => rrOpen(grp, y) && y.v === v) : [x];
+  const old = l.map(y => y.v);
   l.forEach(y => {
     y.v = d6();
     y.rr = 1;
     y.fresh = 1;
   });
-  if (G) log(pname(s) + ': ' + r.n + ', ' + l.length + ' × ' + v + ' re-rolled → ' + l.map(y => y.v).join(', '));
+  if (G) log(pname(s) + ': ' + r.n + ', re-rolled ' + old.join(', ') + ' → ' + l.map(y => y.v).join(', '));
 }
 /* ---------- automatic conditions: whatever follows from the state of the selected operatives ---------- */
 function syncDice() {
@@ -16424,7 +16477,10 @@ function tdRoster(i) {
     cap = nCap(i),
     full = nFull(i),
     nm = nem() && nemOn(i);
-  return `<div class="tdbox"><p class="sm">Selected: <b style="color:${n === (cap || td.size) ? 'var(--ok)' : 'var(--ink)'}">${n}/${cap || td.size}</b>${nm ? ` alongside a ${NSZN[nemGet(i).sz]} Nemesis. The other selection rules still apply, but you choose who is left out (even the leader).` : ''}${lead > 1 ? ' · <span style="color:#ffb4ad">more than one leader</span>' : ''}${lead === 0 && n && !nm ? ' · <span style="color:#ffb4ad">no leader</span>' : ''}</p>
+  const info = S.test
+    ? `Selected: <b>${n}</b> · testing mode: any number, any operatives${cap ? ' (up to ' + cap + ')' : ''}`
+    : `Selected: <b style="color:${n === (cap || td.size) ? 'var(--ok)' : 'var(--ink)'}">${n}/${cap || td.size}</b>${nm ? ` alongside a ${NSZN[nemGet(i).sz]} Nemesis. The other selection rules still apply, but you choose who is left out (even the leader).` : ''}${lead > 1 ? ' · <span style="color:#ffb4ad">more than one leader</span>' : ''}${lead === 0 && n && !nm ? ' · <span style="color:#ffb4ad">no leader</span>' : ''}`;
+  return `<div class="tdbox"><p class="sm">${info}</p>
  <div class="acts opl">${td.ops
    .map(o => {
      const c = p.roster.filter(r => r.tpl === o.k).length;
@@ -18950,6 +19006,7 @@ function ssWarn(i) {
     td = TD[p.team],
     w = [];
   if (!pve() && !nem() && PK().tac && !p.tac) w.push(SSL.noTac);
+  if (S.test) return w.join(' ');
   if (td && td.size && p.roster.length && p.roster.length !== td.size && !nem()) w.push(SSL.size(p.roster.length, td.size));
   if (td && p.roster.length && !nem()) {
     const ld = p.roster.filter(r => {
@@ -19385,7 +19442,7 @@ function start(data) {
   } catch (e) {
     console.warn(e);
   }
-  const saved = data && data.cfg ? data : ls.get(SK);
+  const saved = data && data.cfg ? data : ls.get(TSK) || ls.get(SK);
   LIB = ls.get(LK) || {};
   LAYS = ls.get('kt-layouts-v1') || {};
   if (saved && saved.cfg && saved.v === 1) {
@@ -19406,6 +19463,7 @@ function start(data) {
     });
   } catch (e) {}
   if (!S.g && S.view === 'game') S.view = 'setup';
+  if (S.test) testOn();
   K.build(true);
   render();
   K.btn();
