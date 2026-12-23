@@ -14,14 +14,6 @@ function freeP(s, x) {
   if (x.n === 'Wrath of Vengeance' && a && a.s === s && a.ca && eqHas(s, 'Chapter Reliquaries') && G.ops[s].find(o => o.id == a.id).order === 'E') return 'fr';
   return x.t === 'S' && G.tp === 1 && G.step === 'gambit' && G.freeP && G.freeP[s] ? 'sc' : '';
 }
-/* reason in the text of a ploy why it cannot be used, beside its moment and its price */
-function ployNot(s, x) {
-  const G = g();
-  if (x.n !== 'Adjust Doctrine' || !isT(s, 'angel-of-death')) return '';
-  const cd = ployBy(s, 'Combat Doctrine');
-  if (cd && !G.used[s][cd.id]) return 'Combat Doctrine was not used this Turning Point';
-  return G.act && G.act.ca ? 'Only during an activation, not when counteracting' : '';
-}
 /* Abilities that let a player use a ploy in another way than for its price at its normal moment. Each way gets a button of its own:
    {k: ability, v: selection that comes with it, n: text of the button, c: CP}. What the tracker cannot see (positions) is part of the text. */
 function ployWays(s, x) {
@@ -44,11 +36,13 @@ function ployWays(s, x) {
   } else if (x.t === 'F' && hero && a && !freeP(s, x)) {
     const n = x.n + ': Heroic Leader';
     if (x.n === 'Adjust Doctrine') L.push({ k: 'hl', n: n + ' (Captain not within enemy control range)', c: 0 });
-    else if (!own) L.push({ k: 'hl', n: n + ' (for the Captain)', c: 0 });
-    else if (G.ops[s].find(o => o.id == a.id).tpl === 'cap') L.push({ k: 'hl', n, c: 0 });
+    else if (own ? G.ops[s].find(o => o.id == a.id).tpl === 'cap' : a.atk && !a.atk.hand && (dOp(1) || {}).tpl === 'cap') L.push({ k: 'hl', n, c: 0 });
+    else if (!own && a.atk && a.atk.hand) L.push({ k: 'hl', n: n + ' (for the Captain)', c: 0 });
   }
   return L;
 }
+/* can this ploy be used now, for its price or in one of these ways? */
+const ployOpen = (s, x) => [null, ...ployWays(s, x)].some(w => !ployWhy(s, x, w));
 const wayId = w => w.k + ':' + (w.v || '');
 const wayBtns = (s, x) =>
   ployWays(s, x)

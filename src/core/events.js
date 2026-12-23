@@ -32,15 +32,19 @@ document.addEventListener('click', e => {
     G = g(),
     C = S.cfg;
   if (a.startsWith('d-')) {
-    if (onDiceClick(a, t)) render();
+    if (onDiceClick(a, t)) flowRender();
     return;
   }
   if (a.startsWith('n:')) {
-    if (onNemClick(a.slice(2), t)) render();
+    if (onNemClick(a.slice(2), t)) flowRender();
     return;
   }
   if (a.startsWith('f:')) {
-    if (onFrClick(a.slice(2), t)) render();
+    if (onFrClick(a.slice(2), t)) flowRender();
+    return;
+  }
+  if (a.startsWith('at-')) {
+    if (onActClick(a.slice(3), t)) flowRender();
     return;
   }
   const op = () => G.ops[s].find(x => x.id == t.dataset.id);
@@ -245,7 +249,9 @@ document.addEventListener('click', e => {
       push();
       G.pch = G.pch || [{}, {}];
       const nm = t.dataset.n,
-        v = G.pch[s][nm] === t.dataset.v ? '' : t.dataset.v;
+        adj = G.act && G.act.adj,
+        v = G.pch[s][nm] === t.dataset.v && !adj ? '' : t.dataset.v;
+      if (adj) G.act.adj = 0;
       G.pch[s][nm] = v;
       if (nm === 'Adaptive Tactics') {
         G.ctTmp = G.ctTmp || {};
@@ -298,6 +304,7 @@ document.addEventListener('click', e => {
       push();
       const o = G.ops[G.act.s].find(x => x.id == G.act.id);
       o.order = t.dataset.v;
+      G.act.ok = 1;
       break;
     }
     case 'do': {
@@ -306,12 +313,12 @@ document.addEventListener('click', e => {
         c = +t.dataset.c;
       const o = G.ops[G.act.s].find(x => x.id == G.act.id),
         n = k === 'free' ? 'Free action' : actName(G.act, o, k, (actList().find(x => x[0] === k) || [0, k])[1]);
-      G.act.acts.push([k, c, n]);
+      actAdd(k, c, n);
       if (k === 'pick' || k === 'place') tokCarry(G.act.s, o, k === 'pick' ? 1 : 0);
       if (k === 'mis' && nNemG()) nMisDo();
       if ((k === 'sht' || k === 'fgt') && G.act.s !== 2) {
-        diceFromAct(k);
-        if (innerWidth < 980) setTimeout(() => $('side').scrollIntoView({ behavior: 'smooth' }), 60);
+        atkStart(k);
+        atkShow();
       }
       break;
     }
@@ -322,7 +329,7 @@ document.addEventListener('click', e => {
       break;
     }
     case 'endact':
-      endAct();
+      actEnd();
       break;
     case 'w': {
       push();
@@ -330,12 +337,7 @@ document.addEventListener('click', e => {
       o.w = Math.max(0, Math.min(o.mw, o.w + +t.dataset.d));
       const was = o.inc;
       o.inc = o.w === 0;
-      if (o.inc && !was) {
-        log(o.name + ' incapacitated');
-        if (G.act && G.act.s === s && G.act.id == o.id) {
-          actGone();
-        }
-      }
+      if (o.inc && !was) log(o.name + ' incapacitated');
       break;
     }
     case 'pickteam':
@@ -451,8 +453,14 @@ document.addEventListener('click', e => {
     default:
       return;
   }
-  render();
+  flowRender();
 });
+/* after every tap: what follows by itself, then draw */
+function flowRender() {
+  flowTick();
+  render();
+  diceSeen();
+}
 /* use a ploy: pay the CP and remember what was paid, so it can be taken back; wid = way that comes from an ability (rules/ploy-price) */
 function usePloy(s, id, wid) {
   const G = g(),
@@ -471,7 +479,8 @@ function usePloy(s, id, wid) {
   if (pl.t === 'F' && G.act && FPLAST.includes(pl.n)) (G.act.fp = G.act.fp || []).push([s, pl.n]);
   if (pl.n === 'Gorethirst') G.gth = { s, tp: G.tp };
   log(pname(s) + (fr === 'sc' ? ' uses the scouting ploy: ' : ' uses ') + (w && w.v ? pl.n + ', ' : '') + (w ? w.n : pl.n) + ' (' + cost + 'CP)');
-  if (pl.t !== 'S' || G.step !== 'gambit') return;
+  if (pl.t !== 'S') return ployFx(s, pl.n);
+  if (G.step !== 'gambit') return;
   if ((plx(s, pl.n) || {}).ch && !(w && w.v)) gbG().w = { s, n: pl.n };
   else gbUsed(s);
 }

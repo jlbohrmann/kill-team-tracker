@@ -376,7 +376,7 @@ function activeRules(p) {
 function dieHtml(x, k, grp, i) {
   const lab = x.auto ? 'A' : x.v,
     q = D().tap !== 'set' && rrSel(grp),
-    can = !x.auto && (D().tap === 'set' ? !(D().res.f && grp !== 'd') : rrRules(grp).some(r => rrFits(grp, r, x)));
+    can = !x.auto && (D().tap === 'set' ? atkOpenGrp(grp) && !(D().res.f && grp !== 'd') : rrRules(grp).some(r => rrFits(grp, r, x)));
   return `<button class="die ${k}${can ? '' : ' norr'}${x.auto ? ' auto' : ''}${x.rr ? ' rr' : ''}${q && q.i.includes(i) ? ' sel' : ''}${x.fresh ? ' roll' : ''}" data-a="d-die" data-g="${grp}" data-i="${i}" aria-label="Dice ${lab}" title="${can ? (D().tap === 'set' ? 'Change value' : 'Re-roll: choose a rule') : x.rr ? 'Already re-rolled' : 'No re-roll available'}" ${can ? '' : 'disabled'}>${lab}</button>`;
 }
 function effList(L) {
@@ -384,28 +384,22 @@ function effList(L) {
     ? `<ul class="eff">${L.map(([a, b]) => `<li>${srcB(srcOf(a))}<span><b>${esc(a)}</b> ${esc(b)}</span></li>`).join('')}</ul>`
     : '<p class="hint">No modifiers.</p>';
 }
-function renderDice() {
-  const el = $('p-dice');
-  syncDice();
+/* cover, Vantage, obscured: what the tracker cannot see on the table */
+function condHtml() {
   const d = D(),
-    c = d.cond,
-    G = g();
-  const shoot = d.mode === 'shoot';
-  let h = `<div class="row" style="justify-content:space-between"><div class="seg"><button data-a="d-mode" data-v="shoot" class="${shoot ? 'on' : ''}">Shooting</button><button data-a="d-mode" data-v="fight" class="${!shoot ? 'on' : ''}">Melee</button></div><span class="hint">${G ? 'Operatives from the current game can be selected' : 'Roll freely, even without a game in progress'}</span></div>`;
-  h += `<div class="pbox" style="--c:${col(d.as)};margin-top:10px"><h3>Attacker</h3><div class="fg">${sideOpt('as', d.as)}${G ? opsOpt('a', d.aop) : ''}</div>${wpPick(0)}${weapFold('aw', 0)}${activeRules('aw')}${xRules(d.aw)}${!shoot ? optHtml(0) : frOptHtml(0)}
-  <div class="row" style="margin-top:6px">${injHtml(0)}${!shoot ? `<label class="ckl">Assisting <input type="number" min="0" max="3" data-df="cond.assA" value="${c.assA}" style="width:64px"></label><label class="ckl">Wounds <input type="number" min="1" max="40" data-df="aW" value="${d.aW}" ${dOp(0) ? 'disabled' : ''} style="width:70px"></label>` : ''}</div></div>`;
-  h += `<div class="pbox" style="--c:${col(d.ds)}"><h3>${shoot ? 'Target' : 'Defender'}</h3><div class="fg">${sideOpt('ds', d.ds)}${G ? opsOpt('d', d.dop) : ''}</div>
-  <div class="fg" style="margin-top:8px">${shoot ? `<label class="f">Save<select data-df="sv" data-num="1">${[2, 3, 4, 5, 6].map(v => `<option value="${v}" ${d.sv == v ? 'selected' : ''}>${v}+</option>`).join('')}</select></label>` : ''}<label class="f">Wounds<input type="number" min="1" max="40" data-df="dW" value="${d.dW}" ${dOp(1) ? 'disabled' : ''}></label>${shoot ? `<label class="f">Order<select data-df="cond.tord" ${dOp(1) ? 'disabled title="Order of the selected operative"' : ''}><option value="E" ${c.tord === 'E' ? 'selected' : ''}>Engage</option><option value="C" ${c.tord === 'C' ? 'selected' : ''}>Conceal</option></select></label>` : ''}</div>
-  ${optHtml(1)}${!shoot ? wpPick(1) + weapFold('dw', 1) + activeRules('dw') + xRules(d.dw) + `<div class="row" style="margin-top:6px">${injHtml(1)}<label class="ckl">Assisting <input type="number" min="0" max="3" data-df="cond.assD" value="${c.assD}" style="width:64px"></label></div>` : ''}</div>`;
-  if (shoot)
-    h += `<div class="pbox" style="--c:var(--mut)"><h3>Conditions</h3><div class="fg"><label class="f">Target's cover<select data-df="cond.cover"><option value="none" ${c.cover === 'none' ? 'selected' : ''}>None</option><option value="light" ${c.cover === 'light' ? 'selected' : ''}>Light terrain</option><option value="heavy" ${c.cover === 'heavy' ? 'selected' : ''}>Heavy terrain</option></select></label>
+    c = d.cond;
+  return `<div class="pbox" style="--c:var(--mut)"><h3>Conditions</h3><div class="fg"><label class="f">Target's cover<select data-df="cond.cover"><option value="none" ${c.cover === 'none' ? 'selected' : ''}>None</option><option value="light" ${c.cover === 'light' ? 'selected' : ''}>Light terrain</option><option value="heavy" ${c.cover === 'heavy' ? 'selected' : ''}>Heavy terrain</option></select></label>
   <label class="f">Shooter on Vantage<select data-df="cond.van" data-num="1"><option value="0" ${!c.van ? 'selected' : ''}>No</option><option value="1" ${c.van == 1 ? 'selected' : ''}>≥2" higher than target</option><option value="2" ${c.van == 2 ? 'selected' : ''}>≥4" higher than target</option></select></label></div>
   <div class="row" style="margin-top:8px"><label class="ckl"><input type="checkbox" data-df="cond.obs" ${c.obs ? 'checked' : ''}> Target obscured (intervening Heavy terrain more than 1" from both)</label><label class="ckl"><input type="checkbox" data-df="cond.near2" ${c.near2 ? 'checked' : ''}> Shooter within 2" of the target (no cover)</label></div>
   ${c.obs && c.cover && c.cover !== 'none' ? '<p class="hint">Cover and obscuring from <b>the same</b> terrain feature don\'t combine: the defender chooses one of the two when the target is determined. If they come from different terrain features, both apply.</p>' : ''}
   ${c.van && c.tord === 'C' && c.cover === 'light' && !(d.aw.r.seek || d.aw.r.seekl) ? `<label class="f" style="margin-top:8px">Defender's Vantage bonus<select data-df="cond.vimp"><option value="extra" ${c.vimp === 'extra' ? 'selected' : ''}>1 additional cover save</option><option value="crit" ${c.vimp === 'crit' ? 'selected' : ''}>Cover save as critical</option></select></label>` : ''}</div>`;
-  h += stratDice(d, shoot);
-  h += nDiceHtml();
-  // preview
+}
+const assHtml = (k, n) =>
+  `<label class="ckl">Assisting ${n ? esc(n) + ' ' : ''}<input type="number" min="0" max="3" data-df="cond.ass${k}" value="${D().cond['ass' + k]}" style="width:64px"></label>`;
+/* the numbers of the next roll in one line */
+function pvHtml() {
+  const d = D(),
+    shoot = d.mode === 'shoot';
   const pa = effHit(0),
     acA = accOf(0);
   let pv = [
@@ -427,22 +421,52 @@ function renderDice() {
     const pd = effHit(1);
     pv.push(`Defender Hit ${pd.h}+`, `${d.dw.atk} dice`);
   }
-  h += `<div class="pv">${pv
+  return `<div class="pv">${pv
     .filter(Boolean)
     .map(x => `<span class="chip${x.startsWith('⚠') ? ' warn' : ''}">${esc(x)}</span>`)
     .join('')}</div>`;
+}
+function renderDice() {
+  const el = $('p-dice'),
+    qk = () =>
+      `<div class="row" style="margin-top:12px"><span class="sm mut">Quick roll:</span>${['D3', '2D3', 'D6', '2D6', 'D3+3'].map(x => rollBtn(x)).join('')}${D().q ? `<b class="sm">${esc(D().q)}</b>` : ''}</div>`;
+  if (atkNow()) {
+    el.innerHTML = `<div class="box"><p>An attack is being resolved in the activation, step by step.</p><p class="hint">To roll freely here instead, tap "Resolve by hand" there.</p></div>${qk()}`;
+    return;
+  }
+  syncDice();
+  const d = D(),
+    c = d.cond,
+    G = g();
+  const shoot = d.mode === 'shoot';
+  let h = `<div class="row" style="justify-content:space-between"><div class="seg"><button data-a="d-mode" data-v="shoot" class="${shoot ? 'on' : ''}">Shooting</button><button data-a="d-mode" data-v="fight" class="${!shoot ? 'on' : ''}">Melee</button></div><span class="hint">${G ? 'Operatives from the current game can be selected' : 'Roll freely, even without a game in progress'}</span></div>`;
+  h += `<div class="pbox" style="--c:${col(d.as)};margin-top:10px"><h3>Attacker</h3><div class="fg">${sideOpt('as', d.as)}${G ? opsOpt('a', d.aop) : ''}</div>${wpPick(0)}${weapFold('aw', 0)}${activeRules('aw')}${xRules(d.aw)}${!shoot ? optHtml(0) : frOptHtml(0)}
+  <div class="row" style="margin-top:6px">${injHtml(0)}${!shoot ? `${assHtml('A')}<label class="ckl">Wounds <input type="number" min="1" max="40" data-df="aW" value="${d.aW}" ${dOp(0) ? 'disabled' : ''} style="width:70px"></label>` : ''}</div></div>`;
+  h += `<div class="pbox" style="--c:${col(d.ds)}"><h3>${shoot ? 'Target' : 'Defender'}</h3><div class="fg">${sideOpt('ds', d.ds)}${G ? opsOpt('d', d.dop) : ''}</div>
+  <div class="fg" style="margin-top:8px">${shoot ? `<label class="f">Save<select data-df="sv" data-num="1">${[2, 3, 4, 5, 6].map(v => `<option value="${v}" ${d.sv == v ? 'selected' : ''}>${v}+</option>`).join('')}</select></label>` : ''}<label class="f">Wounds<input type="number" min="1" max="40" data-df="dW" value="${d.dW}" ${dOp(1) ? 'disabled' : ''}></label>${shoot ? `<label class="f">Order<select data-df="cond.tord" ${dOp(1) ? 'disabled title="Order of the selected operative"' : ''}><option value="E" ${c.tord === 'E' ? 'selected' : ''}>Engage</option><option value="C" ${c.tord === 'C' ? 'selected' : ''}>Conceal</option></select></label>` : ''}</div>
+  ${optHtml(1)}${!shoot ? wpPick(1) + weapFold('dw', 1) + activeRules('dw') + xRules(d.dw) + `<div class="row" style="margin-top:6px">${injHtml(1)}${assHtml('D')}</div>` : ''}</div>`;
+  if (shoot) h += condHtml();
+  h += stratDice(d, shoot);
+  h += nDiceHtml();
+  h += pvHtml();
   h += `<div class="row" style="margin:10px 0"><button class="pri big" data-a="d-roll">🎲 Roll</button>${d.res ? '<button class="big" data-a="d-clear">Reset</button>' : ''}</div>`;
   if (d.res) h += shoot ? shotRes() : fightRes();
-  h += abPendHtml();
-  h += `<div class="row" style="margin-top:12px"><span class="sm mut">Quick roll:</span>${['D3', '2D3', 'D6', '2D6', 'D3+3'].map(x => rollBtn(x)).join('')}${d.q ? `<b class="sm">${esc(d.q)}</b>` : ''}</div>`;
+  if (G && G.step !== 'fire') h += abPendHtml();
+  h += qk();
   el.innerHTML = h;
-  d.res && ['a', 'd', 'b'].forEach(k => (d.res[k] || []).forEach(x => delete x.fresh));
+  diceSeen();
+}
+/* dice roll in only once */
+function diceSeen() {
+  const R = D().res;
+  R && ['a', 'd', 'b'].forEach(k => (R[k] || []).forEach(x => delete x.fresh));
 }
 function tapBar() {
   const d = D();
   return `<div class="row sm" style="margin:6px 0"><span class="mut">Tap dice:</span><div class="seg"><button data-a="d-tap" data-v="rr" class="${d.tap === 'rr' ? 'on' : ''}">re-roll</button><button data-a="d-tap" data-v="set" class="${d.tap === 'set' ? 'on' : ''}">change value</button></div><span class="hint">Re-rolls need a rule: choose it below the dice. Each dice can be re-rolled once. "Change value" is for real dice.</span></div>`;
 }
-function shotRes() {
+/* the parts of a shot: attack dice, defence dice, result without buttons, damage */
+function shotParts() {
   const d = D(),
     R = d.res;
   const A = evalAtk(0, R.a);
@@ -451,22 +475,26 @@ function shotRes() {
   const X = resolveShot(A, ds, P);
   const auto = [...Array(P.cs)].map(() => ({ auto: 1, v: 0 })).concat([...Array(P.cc)].map(() => ({ auto: 1, v: 0, c: 1 })));
   const after = +d.dW - X.dmg;
-  let h =
-    tapBar() +
+  const a =
     `<div class="res"><h4>Attack <span class="mut sm">Hit ${A.h}+</span></h4><div class="dice">${R.a.map((x, i) => dieHtml(x, A.k[i], 'a', i)).join('')}</div>${rrBar('a')}
  <p class="tally"><b class="c">${A.C}</b> critical · <b>${A.N}</b> normal · <span class="mut">${A.F} fail</span>${A.dev ? ` · <b class="c">${A.dev}</b> Devastating damage immediately` : ''}</p>${effList(A.L)}</div>`;
-  h += `<div class="res"><h4>Defence <span class="mut sm">Save ${d.sv}+ · ${P.n} dice</span></h4><div class="dice">${auto.map(x => `<span class="die ${x.c ? 'c' : 'n'} auto" title="Cover save">D</span>`).join('')}${ds.map((x, i) => dieHtml(x, X.k[i], 'd', i)).join('')}${P.n ? '' : '<span class="hint">No defence dice.</span>'}</div>${rrBar('d')}
+  const dd = `<div class="res"><h4>Defence <span class="mut sm">Save ${d.sv}+ · ${P.n} dice</span></h4><div class="dice">${auto.map(x => `<span class="die ${x.c ? 'c' : 'n'} auto" title="Cover save">D</span>`).join('')}${ds.map((x, i) => dieHtml(x, X.k[i], 'd', i)).join('')}${P.n ? '' : '<span class="hint">No defence dice.</span>'}</div>${rrBar('d')}
  <p class="tally"><b class="c">${X.CS}</b> critical save · <b>${X.NS}</b> normal</p>${effList(P.L)}</div>`;
-  h += `<div class="res out"><h4>Result</h4>${X.L.length ? `<ul class="sm" style="margin:0 0 6px;padding-left:18px">${X.L.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+  const out = `<div class="res out"><h4>Result</h4>${X.L.length ? `<ul class="sm" style="margin:0 0 6px;padding-left:18px">${X.L.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
  ${X.E.L.length ? effList(X.E.L) : ''}<p class="tally">Through: <b class="c">${X.best.remC}</b> critical × ${X.E.cd} + <b>${X.best.remN}</b> normal × ${X.E.nd}${A.dev ? ` + ${A.dev} Devastating` : ''}</p>
  ${X.DR.length ? `<p class="sm">${X.dr[0]}: ${X.DR.map(([v, r]) => `${v} damage, D6 ${r}${r >= X.dr[2] ? ' → −1' : ''}`).join(' · ')}</p>` : ''}${X.cap ? `<p class="sm">Runes of Khorne: ${X.raw} capped at 8 damage.</p>` : ''}
  ${abShotNotes(A, X)}<div class="dmg"><b>${X.dmg}</b> damage <span>${after <= 0 ? '· target incapacitated' : `· target has ${after} W left`}</span></div>
  ${A.crit && rl(d.aw, 'stun') ? '<p class="hint"><b>Stun:</b> the target\'s APL −1 until the end of its next activation.</p>' : ''}
- ${rl(d.aw, 'blast') || rl(d.aw, 'tor') ? '<p class="hint">Blast/Torrent: roll again for each additional target.</p>' : ''}
- <p class="hint">The saves are allocated so that as little damage as possible gets through.</p>
- <div class="row">${G_op('d') ? `<button class="pri" data-a="d-apply">Apply damage to ${esc(G_op('d').name)}</button>` : ''}${rl(d.aw, 'hot') ? `<button data-a="d-hot">Roll Hot test</button>` : ''}</div>
- ${R.hot ? `<p class="sm">Hot test: <b>${R.hot}</b> ${R.hot < A.h ? `below Hit ${A.h}+ → shooter suffers <b>${R.hot * 2}</b> damage` : '– no damage'}</p>` : ''}</div>`;
-  return h;
+ <p class="hint">The saves are allocated so that as little damage as possible gets through.</p></div>`;
+  return { a, d: dd, out, dmg: X.dmg };
+}
+function shotRes() {
+  const d = D(),
+    R = d.res,
+    A = evalAtk(0, R.a),
+    P = shotParts();
+  return `${tapBar()}${P.a}${P.d}${P.out}${rl(d.aw, 'blast') || rl(d.aw, 'tor') ? '<p class="hint">Blast/Torrent: roll again for each additional target.</p>' : ''}<div class="row">${G_op('d') ? `<button class="pri" data-a="d-apply">Apply damage to ${esc(G_op('d').name)}</button>` : ''}${rl(d.aw, 'hot') ? `<button data-a="d-hot">Roll Hot test</button>` : ''}</div>
+ ${R.hot ? `<p class="sm">Hot test: <b>${R.hot}</b> ${R.hot < A.h ? `below Hit ${A.h}+ → shooter suffers <b>${R.hot * 2}</b> damage` : '– no damage'}</p>` : ''}`;
 }
 function G_op(w) {
   const d = D(),
@@ -477,19 +505,20 @@ function G_op(w) {
   return id ? G.ops[s].find(o => o.id == id && !o.inc) : null;
 }
 function fightRes() {
+  const P = fightParts();
+  return `${tapBar()}${P.a}${P.b}${P.f || '<div class="row"><button class="pri" data-a="d-fstart">Resolve fight →</button></div><p class="hint">Handle re-rolls first. The dice are then locked in.</p>'}`;
+}
+/* the parts of a fight: dice of both sides, state of the fight, the fight with its buttons */
+function fightParts() {
   const d = D(),
     R = d.res;
   const A = evalAtk(0, R.a),
     B = evalAtk(1, R.b);
-  let h = tapBar();
   const blk = (X, grp, dice, lab) =>
     `<div class="res"><h4>${lab} <span class="mut sm">Hit ${X.h}+</span></h4><div class="dice">${dice.map((x, i) => dieHtml(x, X.k[i], grp, i)).join('')}</div>${rrBar(grp)}<p class="tally"><b class="c">${X.C}</b> critical · <b>${X.N}</b> normal${X.dev ? ` · <b class="c">${X.dev}</b> Devastating immediately` : ''}</p>${effList(X.L)}</div>`;
-  h += blk(A, 'a', R.a, 'Attacker') + blk(B, 'b', R.b, 'Defender');
-  if (!R.f)
-    return (
-      h +
-      `<div class="row"><button class="pri" data-a="d-fstart">Resolve fight →</button></div><p class="hint">Handle re-rolls first. The dice are then locked in.</p>`
-    );
+  const a = blk(A, 'a', R.a, 'Attacker'),
+    b = blk(B, 'b', R.b, 'Defender');
+  if (!R.f) return { a, b, stat: '', f: '' };
   const F = R.f,
     W = [+d.aW, +d.dW],
     lw = s => Math.max(0, W[s] - F.dmg[s]),
@@ -504,7 +533,8 @@ function fightRes() {
       n = un(s).length - c;
     return c + n ? [c && c + ' critical', n && n + ' normal'].filter(Boolean).join(', ') : 'none';
   };
-  h += `<div class="res out"><h4>The fight, one success at a time</h4>${F.done ? '' : `<div class="fstat">${[0, 1].map(s => `<div style="--c:${cl(s)}"><b>${nm[s]}</b><span>${lw(s)} of ${W[s]} wounds</span><span class="sm mut">Successes left: ${left(s)}</span></div>`).join('')}</div>`}`;
+  const stat = `<div class="fstat">${[0, 1].map(s => `<div style="--c:${cl(s)}"><b>${nm[s]}</b><span>${lw(s)} of ${W[s]} wounds</span><span class="sm mut">Successes left: ${left(s)}</span></div>`).join('')}</div>`;
+  let h = `<div class="res out"><h4>The fight, one success at a time</h4>${F.done ? '' : stat}`;
   if (F.log.length)
     h += fightList(
       [0, 1].map(s => ({ n: nm[s], c: cl(s), w: W[s], m: W[s] })),
@@ -527,7 +557,7 @@ function fightRes() {
     } else h += '<p class="hint">Strike inflicts damage at once. Block cancels one success of the enemy; a normal success cannot block a critical one.</p>';
   }
   h += `${F.done && (G_op('a') || G_op('d')) ? `<button class="pri" data-a="d-fapply">Apply damage to the game</button>` : ''}${!F.done ? '<button data-a="d-fend" style="margin-top:6px">End the fight here</button>' : ''}</div>`;
-  return h;
+  return { a, b, stat, f: h };
 }
 /* names of both sides in a fight: the operatives, or attacker and defender when none are selected */
 function fNames() {
@@ -595,7 +625,9 @@ function diceRoll() {
 }
 function onDiceClick(a, t) {
   const d = D(),
-    R = d.res;
+    R = d.res,
+    /* a step of the guided attack has already called push() */
+    save1 = () => t.quiet || push();
   switch (a) {
     case 'd-mode':
       d.mode = t.dataset.v;
@@ -647,7 +679,7 @@ function onDiceClick(a, t) {
       if (!R) return;
       const x = R[t.dataset.g][+t.dataset.i];
       if (!x || x.auto) return;
-      if (R.f && t.dataset.g !== 'd') return;
+      if ((R.f && t.dataset.g !== 'd') || !atkOpenGrp(t.dataset.g)) return;
       if (d.tap !== 'set') {
         if (rrSel(t.dataset.g)) {
           rrTap(t.dataset.g, +t.dataset.i);
@@ -704,7 +736,7 @@ function onDiceClick(a, t) {
       const A = evalAtk(0, R.a),
         P = defPlan(A),
         X = resolveShot(A, R.d.slice(0, P.roll), P);
-      push();
+      save1();
       const att = G_op('a');
       o._pois = !!(o.tok && o.tok.poison);
       if (X.ih) o.ihU = 1;
@@ -739,11 +771,12 @@ function onDiceClick(a, t) {
       d.dW = o.w;
       d.res = null;
       if (o.inc) d.dop = '';
+      atkApplied(o.inc);
       break;
     }
     case 'd-fstart': {
       delete R.rs;
-      push();
+      save1();
       const A = evalAtk(0, R.a),
         B = evalAtk(1, R.b);
       const tok = X => [...Array(X.C)].map(() => ({ k: 'c' })).concat([...Array(X.N)].map(() => ({ k: 'n' })));
@@ -760,7 +793,12 @@ function onDiceClick(a, t) {
       break;
     case 'd-strike': {
       if (R.f && R.f.bs === R.f.turn) return false;
-      push();
+      save1();
+      /* guided: first ask for the ploys of the side that suffers the damage, then atkFlow strikes */
+      if (atkNow() && !t.quiet) {
+        atkNow().st = 'strike';
+        break;
+      }
       const F = R.f,
         s = F.turn,
         o = 1 - s,
@@ -894,6 +932,7 @@ function onDiceClick(a, t) {
       d.aW = ao ? ao.w : d.aW;
       d.dW = dop ? dop.w : d.dW;
       d.res = null;
+      atkApplied((D0 && D0.inc) || (A0 && A0.inc));
       break;
     }
     default:
@@ -967,5 +1006,4 @@ function diceFromAct(k) {
   dOpt(1);
   d.opt[1] = {};
   loadTplWeapon(0);
-  S.tab = 'dice';
 }

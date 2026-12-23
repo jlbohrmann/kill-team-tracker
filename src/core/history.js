@@ -83,12 +83,13 @@ function unPloy(s, id) {
   if (x.n === 'Gorethirst') G.gth = null;
   if (x.n === 'Wrath of Vengeance' && G.act) delete G.act.wr;
   if (G.step === 'gambit' && x.t === 'S') gbBack(s);
+  if (x.t === 'F') ployFx(s, x.n, 1);
   log(pname(s) + ' takes back ' + x.n + (pd.c ? ' (' + pd.c + 'CP refunded)' : ''));
 }
-/* an activation without any action yet can be cancelled */
+/* an activation without any action yet can be cancelled, unless a question that came with its start (Grandfather's Blessing) is answered */
 function canUnact() {
   const a = g() && g().act;
-  return !!(a && !a.acts.length && !a.blz && !a.sgv && !a.ans);
+  return !!(a && !a.acts.length && !a.blz && !a.sgv && !a.lac && ((a.bk && a.bk.pend) || []).every(id => (g().pend || []).some(p => p.id === id)));
 }
 function unAct() {
   const G = g(),
@@ -97,11 +98,9 @@ function unAct() {
     b = a.bk || {};
   ['order', 'mania', 'optics', 'incv', 'ape', 'mir'].forEach(k => (b[k] === undefined ? delete o[k] : (o[k] = b[k])));
   delete o.incvA;
-  /* without the questions that came up when it was activated */
-  if (b.pend) G.pend = b.pend;
-  else delete G.pend;
   if (b.res) o.res = 1;
   if (b.hurt) o.w = Math.min(o.mw, o.w + b.hurt);
+  if (b.pend) G.pend = (G.pend || []).filter(p => !b.pend.includes(p.id));
   if (b.heal) o.w = Math.max(1, o.w - b.heal);
   if (b.bid) G.mv.neg[b.bid[0]] += b.bid[1];
   if (a.gth) G.gth = { s: a.s, tp: G.tp };
@@ -116,7 +115,7 @@ function unDo(i) {
     x = a.acts[i],
     o = g().ops[a.s].find(y => y.id == a.id);
   if (!x || !undoable(x)) return;
-  a.acts.splice(i, 1);
+  actDrop(i);
   if (x[0] === 'ua:opt') delete o.optics;
   if (x[0] === 'ua:gfu') {
     o.gore++;

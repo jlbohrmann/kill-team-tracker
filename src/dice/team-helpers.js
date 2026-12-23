@@ -142,7 +142,7 @@ function wpPick(w) {
   const td = tdOf(s);
   const list = t.wp
     .concat(ty === 'R' && td && td.xw && (S.cfg.p[s].equip['f:Blight Grenades'] || t.k === 'bomb') ? td.xw : [])
-    .filter(x => x[1] === ty);
+    .filter(x => x[1] === ty && (w || !(atkNow() || {}).only || x[0] === atkNow().only));
   const cur = d[w ? 'dw' : 'aw'].n,
     act = w ? null : frActOf(),
     no = list.map(x => [x[0], wpWhy(act, o, x)]).filter(x => x[1]);

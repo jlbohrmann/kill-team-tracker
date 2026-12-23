@@ -39,6 +39,10 @@ function shootWhy(a, o) {
 /* reason why action k (cost c) is impossible, '' = possible. twice = a rule allows it a second time */
 function actWhy(a, o, k, c, apl, twice) {
   if (didAct(a, k) && !twice) return 'already performed';
+  const cr = crWhy(a, o, k);
+  if (cr) return cr;
+  if (k === 'pick' && (o.tok || {}).carry) return 'already carries a marker';
+  if (k === 'place' && tokDef(a.s, o, 'carry') && !(o.tok || {}).carry) return 'carries no marker';
   if (a.ca && k === 'guard') return 'not when counteracting';
   if (a.gth && !/^(chg|sht|fgt)$/.test(k)) return 'Gorethirst: only Charge, Shoot or Fight';
   if (k === 'chg' && o.order === 'C') return 'Conceal order';
@@ -58,55 +62,49 @@ function actWhy(a, o, k, c, apl, twice) {
 const caAP = a => (a.wr ? 2 : 1);
 /* the order is chosen before the first action */
 const orderLocked = a => a.acts.some(x => !x[3]);
-function orderHtml(a, o, noC) {
-  const lk = orderLocked(a);
-  const b = (v, n, dis) =>
-    `<button data-a="order" data-v="${v}" class="${o.order === v ? 'on' : ''}" ${dis || (lk && o.order !== v) ? 'disabled' : ''}>${ordSym(v)} ${n}</button>`;
-  return `<p class="sm" style="margin:8px 0 4px">1. Select order: Engage or Conceal (applies until the next activation)</p><div class="seg">${b('E', 'Engage')}${b('C', 'Conceal', noC)}</div><p class="hint">${
-    noC
-      ? 'Towering Size: no Conceal order.'
-      : lk
-        ? 'The order is fixed once an action has been performed.'
-        : o.order === 'E'
-          ? 'Engage: all actions allowed, can counteract.'
-          : 'Conceal: no Shoot (except Silent weapons), no Charge, no counteract. Not a valid target while in cover.'
-  }</p>`;
+/* step "order" of an activation; afterwards one line, changeable until the first action */
+function orderHtml(a, o) {
+  if (a.ok)
+    return `<p class="sm asum"><span>Order: ${ordSym(o.order)} <b>${ORDN[o.order]}</b></span>${orderLocked(a) || (o.nem && o.nem.tower) ? '' : '<button class="mini" data-a="at-ord">Change</button>'}</p>`;
+  const b = (v, t) => `<button data-a="order" data-v="${v}" class="${o.order === v ? 'on' : ''}"><b>${ordSym(v)} ${ORDN[v]}</b><span>${t}</span></button>`;
+  return `<h4 class="ask">Which order does ${esc(o.name)} get?</h4><div class="fch2">${b('E', 'All actions allowed, can counteract later.')}${b('C', 'No Charge, no Shoot (except Silent weapons), no counteraction. Not a valid target while in cover.')}</div><p class="hint">It applies until the next activation. Now: ${ORDN[o.order]}.</p>`;
 }
 /* a button with an info button in its corner */
 const withInfo = (b, k, n) => (k ? `<span class="pw">${b}${ib(k, n + ' reveal')}</span>` : b);
-/* the action buttons of an activation. costOf(k, c) and twiceOf(k) carry team rules */
-function actsHtml(a, o, apl, costOf, twiceOf, extra) {
-  const gone = [];
-  const h = actList()
+/* every action with its reason why it is impossible now ('' = possible): {k, n, c, w, u: unique action} */
+function actsNow(a, o) {
+  const X = actCtx(a, o),
+    ap = actAP();
+  return actList()
     .filter(([k]) => actShown(a, o, k))
-    .map(([k, n0, c0]) => {
-      const c = costOf(k, c0),
-        n = actName(a, o, k, n0),
-        did = a.acts.some(x => x[0] === k),
-        why = (extra && extra(k)) || actWhy(a, o, k, c, apl, twiceOf(k));
-      if (why && !did) gone.push([n, why]);
-      return withInfo(
-        did && why
-          ? `<button data-a="undoact" data-k="${k}" class="done" title="Performed. Tap to take it back.">${esc(n)}<i>✓</i></button>`
-          : `<button data-a="do" data-k="${k}" data-c="${c}" title="${esc(why)}" ${why ? 'disabled' : ''}>${esc(n)}<i>${c}AP</i></button>`,
-        actKey(k),
-        n,
-      );
+    .map(([k, n, c0]) => {
+      const c = X.cost(k, c0);
+      return { k, n: actName(a, o, k, n), c, w: X.extra(k) || actWhy(a, o, k, c, X.apl, X.twice(k)) };
     })
-    .join('');
-  const by = {};
-  gone.forEach(([n, w]) => (by[w] = (by[w] || []).concat(n)));
-  const l = Object.entries(by).filter(([w]) => w !== 'not enough AP');
-  return `<div class="acts">${h}${withInfo('<button data-a="do" data-k="free" data-c="0">Free action<i>0AP</i></button>', 'kw|free', 'Free action')}</div>${
-    l.length ? `<p class="hint">Not possible now: ${l.map(([w, n]) => `${esc(n.join(', '))} (${esc(w)})`).join(' · ')}.</p>` : ''
-  }`;
+    .concat((abOn() && UACT[o.tpl] ? UACT[o.tpl] : []).map(([k, n]) => ({ k, n, c: 1, u: 1, w: uaWhy(a, o, k) || (ap + 1 > X.apl ? 'not enough AP' : '') })));
 }
+/* only what is possible now; everything else is named under "Why not?" */
+function actsHtml(a, o) {
+  const L = actsNow(a, o),
+    b = x =>
+      x.u
+        ? withInfo(`<button data-a="f:ua" data-k="${x.k}" title="${esc(UTX[x.k])}">${esc(x.n)}<i>1AP</i></button>`, 'ua|' + x.k, x.n)
+        : withInfo(`<button data-a="do" data-k="${x.k}" data-c="${x.c}">${esc(x.n)}<i>${x.c}AP</i></button>`, actKey(x.k), x.n);
+  return `<div class="acts">${L.filter(x => !x.w).map(b).join('')}${withInfo('<button data-a="do" data-k="free" data-c="0">Free action<i>0AP</i></button>', 'kw|free', 'Free action')}</div>${whyHtml(
+    L.filter(x => x.w).concat(frWhy(a, o)),
+    L.some(x => !x.w),
+  )}`;
+}
+const whyHtml = (l, any) =>
+  l.length
+    ? `<details class="sm fold why" data-k="why" ${OPEN.has('why') ? 'open' : ''}><summary>${any ? 'Why not something else?' : 'No other action is possible. Why?'}</summary><ul class="rl">${l.map(x => `<li data-k="${x.p || (x.u ? 'ua:' : '')}${x.k}" data-c="${x.c}" data-why="${esc(x.w)}"><b>${esc(x.n)}:</b> ${esc(x.w)}</li>`).join('')}</ul></details>`
+    : '';
 const doneHtml = a =>
   a.acts.length
     ? `<div class="row sm" style="margin:6px 0"><span>Performed:</span>${a.acts
         .map(
           (x, i) =>
-            `<span class="chip">${esc(x[2])}${undoable(x) ? ` <button class="chx" data-a="undoact" data-i="${i}" aria-label="Take back ${esc(x[2])}">✕</button>` : ''}</span>`,
+            `<span class="chip">${esc(x[2])}${undoable(x) ? ` <button class="chx" data-a="undoact" data-i="${i}" data-act="${x[0]}" aria-label="Take back ${esc(x[2])}">✕</button>` : ''}</span>`,
         )
         .join('')}</div>`
     : '';

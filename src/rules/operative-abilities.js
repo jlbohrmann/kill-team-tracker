@@ -26,10 +26,15 @@ const UTX = {
   tas: 'Change the order of this operative.',
   med: 'One friendly Sanctifier within its control range regains up to 2D3 lost wounds. Not within enemy control range.',
 };
+function uaInfo(k) {
+  const n = Object.values(UACT).flat().find(x => x[0] === k);
+  return n ? { t: n[1], s: 'Unique action · 1AP', h: `<p>${esc(UTX[k])}</p>` } : null;
+}
 function uaWhy(a, o, k) {
   if (a.acts.some(x => x[0] === 'ua:' + k || (k === 'fla' && x[2] === 'Flail'))) return 'Already used this activation';
   if ((k === 'fla' || k === 'das') && o.order === 'C') return 'Not with a Conceal order';
   if (k === 'fla' && a.acts.filter(x => x[0] === 'fgt').length && !frTwice(a, 'fgt')) return 'Already fought';
+  if (a.cr === 1 && UANCR.includes(k)) return 'an enemy operative is within control range';
   if (k === 'vit' && o.pvTP === g().tp) return 'Once per turning point';
   if ((k === 'tra' || k === 'gfu') && (!frOn() || !o.gore)) return frOn() ? 'Gore Tank empty' : 'Only with faction rules';
   if (k === 'tra' && !uaTargets(a, o, k).length) return 'All other Gore Tanks are full';
@@ -43,7 +48,7 @@ function uaWhy(a, o, k) {
 function uaTargets(a, o, k) {
   const G = g(),
     s = a.s;
-  if (k === 'mia') return alive(1 - s);
+  if (k === 'mia' || k === 'vir') return alive(1 - s);
   if (k === 'vit') return alive(s);
   if (k === 'tra') return alive(s).filter(x => x.id != o.id && x.gore != null && x.gore < 2);
   if (k === 'ince') {
@@ -59,36 +64,15 @@ function abActHtml(a, o) {
   let h = heroHtml(a.s);
   const s = a.s,
     G = g();
-  const U = UACT[o.tpl] || [],
-    ap = actAP(),
-    apl = a.ca ? caAP(a) : frApl(a, o);
-  if (U.length)
-    h += `<div class="box" style="margin-bottom:8px"><h3>Unique actions</h3><div class="acts">${U.map(([k, n]) => {
-      const w = uaWhy(a, o, k) || (ap + 1 > apl ? 'Not enough AP' : '');
-      return `<button data-a="f:ua" data-k="${k}" title="${esc(w || UTX[k])}" ${w ? 'disabled' : ''}>${esc(n)}<i>1AP</i></button>`;
-    }).join('')}</div>${
-      a.uaPick
-        ? `<p class="sm" style="margin:6px 0 2px">Select target:</p><div class="acts">${
-            uaTargets(a, o, a.uaPick)
-              .map(
-                x =>
-                  `<button data-a="f:tg" data-s="${G.ops[0].includes(x) ? 0 : 1}" data-id="${x.id}">${esc(x.name)} <i>${x.w}/${x.mw} W</i></button>`,
-              )
-              .join('') || '<span class="hint">No suitable target.</span>'
-          }</div>`
-        : ''
-    }${a.fla ? `<p class="sm">Flail: ${a.fla.map((r, i) => `${i + 1}. D3 = ${r} → ${r + 2} damage${r === 3 ? ' + Poison (enemy)' : ''}`).join(' · ') || 'roll once per operative'}</p><p class="hint">Subtract the damage on the cards of the operatives.</p>` : ''}${a.uaM ? `<p class="sm"><b>${esc(a.uaM)}</b></p>` : ''}<ul class="sm rl">${U.map(([k, n]) => `<li><b>${esc(n)}:</b> ${esc(UTX[k])}</li>`).join('')}</ul></div>`;
   const B = [];
   if (o.tpl === 'asp' && a.acts.some(x => x[0] === 'fgt')) {
-    const used = (G.obTP || {})[s] === G.tp;
-    B.push(`<button data-a="f:ob" ${used ? 'disabled' : ''}>Obsessive Bloodlust: free Charge (max. 2")</button>`);
+    if ((G.obTP || {})[s] !== G.tp) B.push(`<button data-a="f:ob">Obsessive Bloodlust: free Charge (max. 2")</button>`);
   }
   const opp = 1 - s,
     cf = isT(opp, 'sanctifiers') && alive(opp).find(x => x.tpl === 'conf');
   if (cf && !(G.cdUsed && G.cdUsed[opp]))
     B.push(`<button data-a="f:cd" data-s="${opp}">Roll Commanding Declamation (${esc(pname(opp))})</button>`);
-  if (B.length || a.abM)
-    h += `<div class="row" style="margin:0 0 8px">${B.join('')}</div>${a.abM ? `<p class="sm"><b>${esc(a.abM)}</b></p>` : ''}`;
+  if (B.length) h += `<div class="row" style="margin:0 0 8px">${B.join('')}</div>`;
   const nt = [];
   if (isT(opp, 'sanctifiers') && alive(opp).some(x => x.tpl === 'drill') && frApl(a, o) > o.apl)
     nt.push('<b>Null Skull:</b> within 4" of the Drill Abbot its APL cannot be added to.');
@@ -155,26 +139,35 @@ function abMir(o, nw) {
   }
   return 0;
 }
-function abPend(k, s, n, txt) {
+function abPend(k, s, n, txt, x) {
   const G = g();
   G.pend = G.pend || [];
-  G.pend.push({ k, s, n, txt, id: uid() });
+  G.pend.push(Object.assign({ k, s, n, txt, id: uid() }, x));
 }
 function abPendHtml() {
   const G = g();
   if (!G || !G.pend || !G.pend.length) return '';
-  return G.pend
-    .map((p, i) => {
-      let b = '';
-      if (p.k === 'ith')
-        b = alive(p.s)
+  /* one question at a time */
+  const i = 0,
+    p = G.pend[0],
+    box = h => `<div class="box" style="border-color:${col(p.s)}">${h}</div>`,
+    no = l => `<button data-a="f:pendx" data-i="${i}">${l}</button>`;
+  if (p.k === 'carry') return box(`<p class="sm">${esc(p.txt)}</p><div class="row"><button class="pri" data-a="f:pendx" data-i="${i}">Marker placed</button></div>`);
+  if (p.k === 'demise') return box(demiseHtml(p, i));
+  if (p.k === 'ploy') {
+    const x = S.cfg.p[p.s].ploys.find(y => y.n === p.n);
+    return box(
+      `<h3 style="color:${col(p.s)}">${esc(pname(p.s))}: use ${esc(p.n)}?${ib('p|' + p.s + '|' + p.n, p.n + ' reveal')}</h3><p class="sm">${esc(p.txt)} ${esc((plx(p.s, p.n) || {}).k || '')}</p><div class="row"><button class="pri" data-a="ploy" data-s="${p.s}" data-id="${esc(x.id)}">Use for ${freeP(p.s, x) ? 0 : +x.c}CP</button>${no('Pass')}</div>`,
+    );
+  }
+  const b =
+    p.k === 'ith'
+      ? alive(p.s)
           .filter(x => x.gore != null && x.gore < 2)
           .map(x => `<button data-a="f:pend" data-i="${i}" data-id="${x.id}">${esc(x.name)}: Tank +1</button>`)
-          .join('');
-      else b = `<button class="pri" data-a="f:pend" data-i="${i}">Apply</button>`;
-      return `<div class="box" style="border-color:${col(p.s)}"><p class="sm" style="margin:0 0 6px">${esc(p.txt)}</p><div class="row">${b}<button data-a="f:pendx" data-i="${i}">Dismiss</button></div></div>`;
-    })
-    .join('');
+          .join('')
+      : `<button class="pri" data-a="f:pend" data-i="${i}">Apply</button>`;
+  return box(`<p class="sm" style="margin:0 0 6px">${esc(p.txt)}</p><div class="row">${b}${no('Dismiss')}</div>`);
 }
 /* after damage was applied in the dice section */
 function abAfter(att, def, as, ds, wa, dmg, crit) {
@@ -367,8 +360,7 @@ function onFrClick(k, t) {
       if (!o || uaWhy(a, o, kk)) return false;
       const n = (UACT[o.tpl].find(x => x[0] === kk) || [0, kk])[1];
       push();
-      a.acts.push([kk === 'fla' ? 'fgt' : 'ua:' + kk, 1, n]);
-      a.uaM = '';
+      actAdd(kk === 'fla' ? 'fgt' : 'ua:' + kk, 1, n);
       a.uaPick = null;
       log(o.name + ': ' + n);
       if (kk === 'opt') {
@@ -381,15 +373,12 @@ function onFrClick(k, t) {
         o.gore--;
         o.gf = 1;
         a.uaM = 'Gore Tank decreases, fleshskewer has Severe';
-      } else if (kk === 'tra') {
-        o.gore--;
-        a.uaPick = kk;
       } else if (kk === 'tas') {
         o.order = o.order === 'E' ? 'C' : 'E';
         a.uaM = 'Order changed: ' + (o.order === 'E' ? 'Engage' : 'Conceal');
       } else if (kk === 'das') {
-        a.uaM = 'Free Dash and free Shoot (dual autopistols, focused)';
-        diceFromAct('sht');
+        a.uaM = 'The free Dash can be before or after the shot';
+        atkStart('sht', 'Dual autopistols (focused)');
       } else a.uaPick = kk;
       return true;
     }
@@ -402,7 +391,11 @@ function onFrClick(k, t) {
       push();
       a.uaPick = null;
       let m = '';
-      if (kk === 'mia') {
+      if (kk === 'vir') {
+        x.tok = x.tok || {};
+        x.tok.poison = 1;
+        m = 'Virulent Poison: ' + x.name + ' gains a Poison token';
+      } else if (kk === 'mia') {
         if (!frOn()) m = x.name + ' gains a Poison token (only tracked with faction rules)';
         else if (x.tok && x.tok.poison) {
           x._pois = 1;
@@ -425,6 +418,7 @@ function onFrClick(k, t) {
         o.pvTP = G.tp;
         m = `2D6 = ${r1} + ${r2}: ${x.name} regains ${x.w - w0} lost wounds`;
       } else if (kk === 'tra') {
+        o.gore--;
         x.gore++;
         m = x.name + ': Gore Tank increases, ' + o.name + ': Gore Tank decreases';
       } else if (kk === 'ince') {
@@ -474,8 +468,11 @@ function onFrClick(k, t) {
       const p = (G.pend || [])[+t.dataset.i];
       if (!p) return false;
       push();
+      if (p.k === 'demise') {
+        demiseDo(p, +t.dataset.i, fo(1 - p.s, t.dataset.id));
+        return true;
+      }
       G.pend.splice(+t.dataset.i, 1);
-      if (G.act) G.act.ans = 1;
       if (p.k === 'gfb') {
         const ch = alive(p.s).find(x => x.tpl === 'champ');
         if (ch) {
@@ -501,7 +498,10 @@ function onFrClick(k, t) {
     }
     case 'pendx': {
       push();
-      (G.pend || []).splice(+t.dataset.i, 1);
+      {
+        const p = (G.pend || []).splice(+t.dataset.i, 1)[0];
+        if (p && p.k === 'carry') tokCarry(p.s, fo(p.s, p.n), 0);
+      }
       return true;
     }
   }

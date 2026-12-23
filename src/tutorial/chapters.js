@@ -628,11 +628,12 @@ function stratDice(d, shoot) {
         const w = role === 'a' ? 'aw' : shoot ? null : 'dw';
         const ap = w ? (X.ap || []).filter(a => a[0].includes(m) && a[1].includes(role)) : [];
         fr.push(
-          `<li>${srcB('F')}<b style="color:${col(s)}">${esc(x.n)}</b>${ib('p|' + s + '|' + x.n, x.n + ' reveal')} <span class="mut">${+x.c}CP · ${role === 'a' ? 'Attacker' : shoot ? 'Target' : 'Defender'}</span>: ${esc(X.dn)} <button class="mini" data-a="ploy" data-s="${s}" data-id="${esc(x.id)}" ${G.cp[s] < +x.c ? 'disabled' : ''}>Use</button>${ap.map(a => ` <button class="mini" data-a="d-srule" data-w="${w}" data-k="${a[2]}" data-v="${a[3] || 1}">Set ${esc(WRK[a[2]][1])}</button>`).join('')}</li>`,
+          `<li>${srcB('F')}<b style="color:${col(s)}">${esc(x.n)}</b>${ib('p|' + s + '|' + x.n, x.n + ' reveal')} <span class="mut">${+x.c}CP · ${role === 'a' ? 'Attacker' : shoot ? 'Target' : 'Defender'}</span>: ${esc(X.dn)} <button class="mini" data-a="ploy" data-s="${s}" data-id="${esc(x.id)}" title="${esc(ployWhy(s, x))}" ${ployWhy(s, x) ? 'disabled' : ''}>Use</button>${ap.map(a => ` <button class="mini" data-a="d-srule" data-w="${w}" data-k="${a[2]}" data-v="${a[3] || 1}">Set ${esc(WRK[a[2]][1])}</button>`).join('')}</li>`,
         );
       });
   });
-  const fbox = fr.length
+  /* in the guided attack the tracker asks for them at the right moment */
+  const fbox = fr.length && !atkNow()
     ? `<div class="pbox" style="--c:var(--mut)"><h3>Matching Firefight Ploys</h3><ul class="sm rl">${fr.join('')}</ul><p class="hint">"Use" deducts the CP and ticks off the ploy for this TP.</p></div>`
     : '';
   return (

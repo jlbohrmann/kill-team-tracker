@@ -208,6 +208,7 @@ function infoContent(k) {
   if (ty === 'tok') return tokInfo(r);
   if (ty === 'su') return suInfo(r);
   if (ty === 'eq') return eqInfo(r[1]);
+  if (ty === 'ua') return uaInfo(r[1]);
   if (ty === 'fe') return feInfo(r[1], r.slice(2).join('|'));
   if (ty === 'p') return ployInfo(+r[1], r.slice(2).join('|'));
   if (ty === 'o') return opInfo(r[1], r.slice(2).join('|'));

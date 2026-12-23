@@ -194,12 +194,13 @@ function tutDemo(k) {
   diceRoll();
   S.tab = 'dice';
 }
-const caPloy = (s, x) => (PLOYT[S.cfg.p[s].team] || {})[x.n] === 'ca';
 function fireHtml() {
   const G = g();
   const m = fireMode();
   const t = curSide();
   let h = abPendHtml();
+  if (h && !G.act) return h + hpQuick();
+  h = '';
   if (m === 'done')
     return (
       `<p><b>All operatives are activated.</b> The Firefight phase is over.</p>` +
@@ -208,7 +209,7 @@ function fireHtml() {
     );
   if (m === 'pick') {
     const npo = t == 1 && pve();
-    h += `<p><b style="color:${col(t)}">${esc(pname(t))}</b> ${pname(t) === 'NPOs' ? 'are' : 'is'} up: activate a ready operative.</p>`;
+    h += skipHtml(t) + `<p><b style="color:${col(t)}">${esc(pname(t))}</b> ${pname(t) === 'NPOs' ? 'are' : 'is'} up: activate a ready operative.</p>`;
     if (npo)
       h += `<div class="box"><h3>Which NPO?</h3><ol class="flow"><li>One that can fight or shoot according to its behaviour and is the most threatening</li><li>One that is not in cover from a player operative</li><li>One that is closer to a player operative</li></ol><p class="hint">If in doubt: whatever is worst for the players, otherwise random.</p></div>`;
     h += `<div class="fcg">${ready(t)
@@ -233,32 +234,16 @@ function fireHtml() {
   // active
   const a = G.act,
     o = G.ops[a.s].find(x => x.id == a.id),
-    npo = !!o.beh,
-    ap = actAP(),
-    apl = a.ca ? caAP(a) : frApl(a, o);
-  h += `<div class="box" style="border-color:${col(a.s)}"><div class="row" style="justify-content:space-between"><h3 style="color:${col(a.s)}">${a.ca ? 'Counteraction' : 'Activation'}</h3>${cancelBtn(a)}</div>${ffCard(a.s, o, '')}${fxBox(a.s, o)}`;
-  if (!a.ca && frOn() && o.tok && o.tok.poison)
-    h += `<p class="hint"><span class="wtag">Poison</span> 1 damage on activation was deducted automatically.</p>`;
-  if (!a.ca && frOn() && o.tok && o.tok.blaze)
-    h += `<div class="row" style="margin:6px 0"><span class="wtag">Blaze</span>${a.blz ? `<span class="sm">D3 = ${a.blz} damage deducted</span>` : `<span class="sm">D3 damage on activation</span>`}</div>${a.blz ? '' : d3Html('Blaze damage', 'blaze')}`;
-  if (!npo) h += frBlazeHtml(a, o);
-  if (!a.ca) h += orderHtml(a, o);
-  if (npo && !a.ca) {
-    const B = behOf(o.beh);
-    h += `<p class="sm"><b>${B.n}:</b> ${esc(B.ord)}</p><p class="sm" style="margin:4px 0">Perform the first action that is possible:</p><ol class="flow">${B.acts.map(x => `<li>${esc(x)}</li>`).join('')}</ol><p class="hint">${esc(B.tgt)} If it can't do anything, it is expended.</p>`;
-  }
-  h += `<p class="sm" style="margin:10px 0 0">${a.ca ? 'Free action (1AP)' : '2. Actions (APL ' + apl + ')'}</p><div class="apbar">${Array.from({ length: apl }, (_, i) => `<span class="${i < ap ? 'u' : ''}"></span>`).join('')}</div>`;
-  h += actsHtml(
+    B = o.beh && behOf(o.beh);
+  h += `<div class="box step" style="border-color:${col(a.s)}"><div class="row" style="justify-content:space-between"><h3 style="color:${col(a.s)}">${a.ca ? 'Counteraction' : 'Activation'}</h3>${cancelBtn(a)}</div>${ffCard(a.s, o, '')}${a.atk ? '' : fxBox(a.s, o)}`;
+  h += actBody(
     a,
     o,
-    apl,
-    (k, c) => (npo ? c : frCost(a, o, k, c)),
-    k => !npo && !a.ca && frTwice(a, k),
+    B
+      ? `<p class="sm"><b>${B.n}:</b> ${esc(B.ord)}</p><p class="sm" style="margin:4px 0">Perform the first action that is possible:</p><ol class="flow">${B.acts.map(x => `<li>${esc(x)}</li>`).join('')}</ol><p class="hint">${esc(B.tgt)} If it can't do anything, it is expended.</p>`
+      : '',
   );
-  h += `<p class="hint">No action twice per activation. Reposition, Charge, Shoot and Pick Up aren't possible within enemy control range (1"). Fall Back only if an enemy operative is there.</p>`;
-  if (!npo) h += frActHtml(a, o);
-  h += doneHtml(a) + d3Act(a) + ffPloys();
-  h += `<div class="row" style="margin-top:10px"><button class="pri" data-a="endact">${a.ca ? 'End counteraction' : 'End activation'}</button></div></div>`;
+  h += '</div>';
   return h + hpQuick();
 }
 function scoreEntry() {

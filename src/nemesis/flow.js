@@ -307,12 +307,10 @@ function nAdvance(first) {
   G.turn = null;
 }
 function nEndAct() {
-  push();
   const G = g(),
     a = G.act,
     o = G.ops[a.s].find(x => x.id == a.id),
     ap = actAP();
-  actLog(o, a);
   if (!a.ca) abEndAct(o);
   if (a.ca) o.ca = true;
   else if (o.nem) {
