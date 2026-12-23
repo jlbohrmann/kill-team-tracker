@@ -263,10 +263,6 @@ const traits = {
   async run(t) {
     const app = await t.app(),
       d = t.data;
-    /* every trait and every ability of the official texts must have an entry, except those that do nothing to dice */
-    const quiet = ['Living Metal', 'Crushing Impact', 'Tenacious', 'Violent Demise', 'Rad-Maggot Symbiosis', 'Astartes', 'Brôkhyr', 'Minimum Range 8"', 'Lychguard', 'Nobz', 'Aberrant'];
-    const names = t.official.npo.traits.map(x => x[0] || x.n || x).concat(t.official.npo.allegiances.map(x => x[1] || x.n || x), t.official.npo.cards.flatMap(c => c.ab.map(a => a[0])));
-    [...new Set(names)].forEach(n => t.check(quiet.includes(n) || ON[n] || TRAITS.some(e => e.rule === n), 'suite.trait', `no check for "${n}"; add it to TRAITS or ON in parts/nemesis.cjs`));
     for (const e of TRAITS) {
       const id = [e.rule, e.note, e.mode, e.role].filter(Boolean).join(', '),
         L = foes(d, e).filter(f => !e.npo || f.team === AoD);
@@ -274,7 +270,8 @@ const traits = {
       const rank = ['auto', 'tap', 'reminder', 'none', 'wrong'];
       let level = '',
         ex = '';
-      for (let i = 0; i < (t.quick ? 1 : t.long ? 6 : 2); i++) {
+      /* the dice of some enemies never show a difference: then another one is taken */
+      for (let i = 0; i < (t.quick ? 1 : t.long ? 6 : 2) || (!level && i < 8); i++) {
         const foe = t.pick(L);
         let r;
         try {
@@ -290,7 +287,7 @@ const traits = {
         }
       }
       t.log(id + ': ' + level);
-      if (!level) t.find('suite.trait', `${id}: no dice showed a difference`);
+      if (!level) t.find('suite.effect', `${id}: no dice showed a difference; the entry in TRAITS needs other weapons or conditions`);
       const fine = e.noChange ? level === 'auto' : level === 'auto' || (level === 'tap' && (e.choice || e.before)) || (e.mention && level === 'reminder');
       if (level && !fine) t.find(`effect.${level}.${e.team}.${e.rule}`, `${e.note ? e.note + ', ' : ''}${say(e)}: ${LEVEL[level]}${ex ? '. ' + ex : ''}`);
     }

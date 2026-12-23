@@ -17,16 +17,17 @@ class Story {
   run(...a) {
     return this.app.run(...a);
   }
-  no(text) {
-    this.bad.push(text);
+  /* id = the cause, when another part of the test finds the same one */
+  no(text, id) {
+    this.bad.push([text, id]);
   }
-  is(got, want, text) {
+  is(got, want, text, id) {
     this.t.count();
-    if (JSON.stringify(got) !== JSON.stringify(want)) this.no(`${text}: ${JSON.stringify(got)} instead of ${JSON.stringify(want)}`);
+    if (JSON.stringify(got) !== JSON.stringify(want)) this.no(`${text}: ${JSON.stringify(got)} instead of ${JSON.stringify(want)}`, id);
   }
-  ok(x, text) {
+  ok(x, text, id) {
     this.t.count();
-    if (!x) this.no(text);
+    if (!x) this.no(text, id);
   }
   /* two operatives of two teams in the first Firefight phase; o: {equip: [name, name], ploys, choice, put, tactics, active: side or none, order} */
   async meet(a, b, o) {
@@ -687,7 +688,7 @@ const LIMITS = [
     await s.run('press', '#p-dice [data-a=d-apply]');
     const o = await s.op(s.a);
     s.is(o.dead, true, 'incapacitated');
-    s.is((await s.run('state')).act, null, 'active operative');
+    s.is((await s.run('state')).act, null, 'active operative', 'state.activeDead');
   }],
   ['persecutor', 'Merciless Castigation: free second Fight only if nobody was incapacitated', async s => {
     await s.meet([SA, 'pers'], [AoD, 'iw'], { active: 0 });
@@ -773,8 +774,8 @@ async function tell(t, app, stories, prefix) {
     } catch (e) {
       s.no('the story breaks off: ' + String(e.message).split('\n')[0].replace(/^page.evaluate: (Error: )?/, ''));
     }
-    t.log(id + ': ' + s.bad.join('; '));
-    s.bad.forEach(b => t.find(prefix + '.' + id, `${what}. ${b}`));
+    t.log(id + ': ' + s.bad.map(b => b[0]).join('; '));
+    s.bad.forEach(([b, cause]) => t.find(cause || prefix + '.' + id, `${what}. ${b}`));
   }
 }
 module.exports.stories = Object.values(GROUPS).flatMap(g => g[0]);

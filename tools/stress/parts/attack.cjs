@@ -126,7 +126,8 @@ async function duel(t, app, x) {
         if (o.miracle) L.push(['miracle', '']);
         if (a.dead !== o.dead) L.push(['incapacitated', `${n} is ${a.dead ? '' : 'not '}incapacitated with ${a.w} wounds`]);
         if (o.dead) return;
-        if (keys(a.tok) !== keys(o.tok)) L.push([[...new Set(Object.keys(a.tok).concat(Object.keys(o.tok)))].find(k => !a.tok[k] !== !o.tok[k]), `tokens of ${n}: ${keys(a.tok)} instead of ${keys(o.tok)}`]);
+        const dif = [...new Set(Object.keys(a.tok).concat(Object.keys(o.tok)))].find(k => !a.tok[k] !== !o.tok[k]);
+        if (dif) L.push([dif + (me.key === foe.key && o.tok[dif] ? '.mirror' : ''), `tokens of ${n}: ${keys(a.tok)} instead of ${keys(o.tok)}`]);
         if (a.minus.slice().sort().join() !== o.minus.slice().sort().join()) L.push(['stun', `APL −1 of ${n}: ${a.minus.join() || 'none'} instead of ${o.minus.join() || 'none'}`]);
         if (a.gore != null && a.gore !== o.gore) L.push(['gore', `Gore Tank of ${n}: level ${a.gore} instead of ${o.gore}`]);
       });
@@ -141,7 +142,7 @@ async function duel(t, app, x) {
   if (b.L.length) {
     const q = R.explain(result, r => !r.L.length, shoot ? QUIRKS : FQUIRKS);
     if (q) q.forEach(k => t.find('dice.' + k, `${show}: ${b.L[0][1]}`));
-    else b.L.forEach(l => t.find(`state.${l[0]}.${me.key === foe.key ? 'mirror.' : ''}${shoot ? 'shoot' : 'fight'}`, `${show}: ${l[1]}`));
+    else b.L.forEach(l => t.find(`state.${l[0]}`, `${show}: ${l[1]}`));
     return;
   }
   /* 3. reminders that belong to it */
@@ -160,6 +161,6 @@ async function duel(t, app, x) {
     void its;
   });
   /* 4. an operative that is incapacitated in its own activation ends it */
-  if (!shoot && dead[0]) t.check(!g.hit.act, 'state.activeDead.fight', () => show + ': the active operative is incapacitated, but its activation goes on');
+  if (!shoot && dead[0]) t.check(!g.hit.act, 'state.activeDead', () => show + ': the active operative is incapacitated, but its activation goes on');
 }
 const words = c => [c.conceal ? 'target with Conceal order' : 'target with Engage order', c.cover === 'none' ? 'no cover' : c.cover + ' cover', c.near ? 'within 2"' : '', c.obscured ? 'obscured' : '', c.vantage ? `shooter ${c.vantage * 2}" higher` : ''].filter(Boolean).join(', ');
