@@ -1091,7 +1091,10 @@ const LIMITS = [
     };
     await kill('prea');
     s.is((await s.run('state')).pend.filter(p => /Devotion/.test(p)).length, 1, 'offered after the first kill');
-    await s.run('tap', 'Apply');
+    await s.run('tap', 'Perform the free action');
+    await s.run('tapOrder', 'Conceal');
+    await s.run('act', 'dash');
+    await s.run('tap', 'Remove ');
     await kill('miss');
     s.is((await s.run('state')).pend.filter(p => /Devotion/.test(p)).length, 0, 'offered after the second kill');
   }],

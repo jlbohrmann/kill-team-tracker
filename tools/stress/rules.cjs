@@ -184,6 +184,8 @@ function coverOf(def, c, r, noDice) {
 }
 function shoot(s, q) {
   q = q || {};
+  /* Wreathed hits everybody around the operative: nobody is in cover or obscured, and nobody within 1" stands 2" lower */
+  if ((s.att.w.x || []).includes('Wreathed')) s = Object.assign({}, s, { c: Object.assign({}, s.c, { cover: 'none', near: 0, obscured: 0, smoke: '', vantage: 0 }) });
   const { att, def, c } = s,
     accurate = c.vantage && !c.conceal ? c.vantage : 0,
     /* Condensed Stronghold: the target is in a stronghold */
