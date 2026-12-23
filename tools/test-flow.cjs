@@ -159,14 +159,22 @@ const cfg = (mode, x) => ({
     await setD('fight', x, 0); await rule('cea');
     await p.k(`[data-a=d-rrs][data-g=${k}][data-k=cea]`); ok((await marked()) === `${k}2,${k}3`, 'Ceaseless marks all dice of one result');
     await p.k(`#p-dice .die[data-g=${k}][data-i="1"]`); ok((await marked()) === k + '1', 'Ceaseless: another result can be chosen');
+    /* any dice of one result, one after the other (Core Rules, Dice) */
+    await p.k(`#p-dice .die[data-g=${k}][data-i="2"]`); await p.k(`#p-dice .die[data-g=${k}][data-i="3"]`); ok((await marked()) === k + '2', 'Ceaseless: a dice of the result can be kept');
+    await p.k('[data-a=d-rrgo]'); ok((await vals(k)).map(v => v[1]).join() === '0,0,1,0', 'Ceaseless re-rolls only the marked dice');
+    ok((await p.ev(`() => { const r = rrRules('${k}').find(y => y.k === 'cea'); return rrDice('${k}').map(x => +rrFits('${k}', r, x)).join(); }`)) === '0,0,0,1', 'Ceaseless stays with the chosen result');
+    await p.k(`[data-a=d-rrs][data-g=${k}][data-k=cea]`); ok((await marked()) === k + '3', 'Ceaseless: the other dice of this result can follow');
+    await p.k('[data-a=d-rrgo]'); ok((await vals(k)).map(v => v[1]).join() === '0,0,1,1' && !(await p.has(`[data-a=d-rrs][data-g=${k}][data-k=cea]`)), 'Ceaseless ends with the last dice of this result');
+    await p.k('#b-undo'); await p.k('#b-undo'); await p.k(`[data-a=d-rrs][data-g=${k}][data-k=cea]`);
     await p.k('[data-a=d-rrx]'); ok(!(await marked()) && (await vals(k)).every(v => !v[1]), 'cancel re-rolls nothing');
     await rule('rel');
     await p.k(`[data-a=d-rrs][data-g=${k}][data-k=rel]`); ok((await marked()) === `${k}1,${k}2,${k}3`, 'Relentless marks all fails');
     await p.k(`#p-dice .die[data-g=${k}][data-i="1"]`); await p.k(`#p-dice .die[data-g=${k}][data-i="0"]`);
     await p.shot('relentless-' + k);
     await p.k('[data-a=d-rrgo]'); ok((await vals(k)).map(v => v[1]).join() === '1,0,1,1', 'Relentless re-rolls exactly the marked dice at once');
-    ok(!(await p.has(`[data-a=d-rrs][data-g=${k}][data-k=rel]`)), 'Relentless is used once per roll');
-    await p.k('#b-undo'); ok((await vals(k)).every(v => !v[1]), 'undo takes back all dice of the re-roll');
+    await p.k(`[data-a=d-rrs][data-g=${k}][data-k=rel]`); await p.k('[data-a=d-rrgo]');
+    ok((await vals(k)).every(v => v[1]) && !(await p.has(`[data-a=d-rrs][data-g=${k}][data-k=rel]`)), 'Relentless stays available for the dice not re-rolled yet');
+    await p.k('#b-undo'); await p.k('#b-undo'); ok((await vals(k)).every(v => !v[1]), 'undo takes back all dice of the re-roll');
     await p.ev(`() => { delete D().${w}.r.rel; render(); }`);
   }
   /* defence dice: Goremongers with a full Gore Tank re-roll several, Sanctifiers all of one result */

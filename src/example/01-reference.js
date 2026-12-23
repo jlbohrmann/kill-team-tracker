@@ -39,7 +39,7 @@ const EXW = [
     'Lumbering Death',
     'lum',
     'Strategy Ploy · Plague Marines · 1CP',
-    'Until the end of the Turning Point, Plague Marine weapons have Ceaseless (re-roll all dice showing one chosen result) if the operative moved no more than 3" in its activation, and always when retaliating.',
+    'Until the end of the Turning Point, Plague Marine weapons have Ceaseless (re-roll any dice showing one chosen result) if the operative moved no more than 3" in its activation, and always when retaliating.',
   ],
   [
     'Poisonous Demise',

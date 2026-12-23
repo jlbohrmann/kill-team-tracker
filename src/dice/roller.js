@@ -378,7 +378,7 @@ function activeRules(p) {
 function dieHtml(x, k, grp, i) {
   const lab = x.auto ? 'A' : x.v,
     q = D().tap !== 'set' && rrSel(grp),
-    can = !x.auto && (D().tap === 'set' ? !(D().res.f && grp !== 'd') : rrOpen(grp, x) && rrRules(grp).length > 0);
+    can = !x.auto && (D().tap === 'set' ? !(D().res.f && grp !== 'd') : rrRules(grp).some(r => rrFits(grp, r, x)));
   return `<button class="die ${k}${can ? '' : ' norr'}${x.auto ? ' auto' : ''}${x.rr ? ' rr' : ''}${q && q.i.includes(i) ? ' sel' : ''}${x.fresh ? ' roll' : ''}" data-a="d-die" data-g="${grp}" data-i="${i}" aria-label="Dice ${lab}" title="${can ? (D().tap === 'set' ? 'Change value' : 'Re-roll: choose a rule') : x.rr ? 'Already re-rolled' : 'No re-roll available'}" ${can ? '' : 'disabled'}>${lab}</button>`;
 }
 function effList(L) {
@@ -655,11 +655,9 @@ function onDiceClick(a, t) {
         r = R && rrRules(q).find(y => y.k === k);
       hideInfo();
       if (!r) break;
-      if (r.how === 'any') rrStart(q, k, +i);
-      else {
-        const L = rrDice(q);
-        rrDo(q, r.how === 'one' ? [+i] : L.map((x, j) => j).filter(j => rrOpen(q, L[j]) && L[j].v === L[+i].v), k);
-      }
+      /* with several possible dice the player first marks them */
+      if (r.how !== 'one') rrStart(q, k, +i);
+      if (r.how === 'one' || (r.how === 'val' && rrSel(q).i.length === 1)) rrDo(q, [+i], k);
       break;
     }
     case 'd-rrs':
