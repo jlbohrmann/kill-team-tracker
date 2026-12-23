@@ -23,7 +23,7 @@ function hooked(file) {
 /* parts of the tracker that the library needs; a missing one is reported by name instead of failing somewhere */
 const NEEDS = [
   'S', 'g', 'render', 'defS', 'D', 'defD', 'evalAtk', 'defPlan', 'resolveShot', 'atkOf', 'accOf', 'effDmg', 'onDiceClick', 'onDiceField', 'renderDice', 'wpObj', 'tplOf', 'tdOf',
-  'TD', 'TEAM', 'MODES', 'PACKS', 'PACKLIST', 'MISSIONS', 'NMIS', 'NPOD', 'NPOC', 'NPOW', 'NWP', 'NTR', 'NALG', 'NSZ', 'NTAB', 'NFIX', 'XR', 'EQUIP', 'KZ', 'UACT', 'CTX', 'TOKT', 'TMKT', 'BASEACT', 'WR', 'PLOYX', 'OPX', 'UTX',
+  'TD', 'TEAM', 'MODES', 'PACKS', 'PACKLIST', 'MISSIONS', 'NMIS', 'NPOD', 'NPOC', 'NPOW', 'NWP', 'NTR', 'NALG', 'NSZ', 'NTAB', 'NFIX', 'XR', 'EQUIP', 'KZ', 'UACT', 'CTX', 'APE', 'TOKT', 'TMKT', 'BASEACT', 'WR', 'PLOYX', 'OPX', 'UTX',
   'setupProblem', 'canAdvance', 'startGame', 'ploySync', 'undo', 'redo', 'infoContent', 'frApl', 'moveNow', 'isInj', 'total', 'opVP', 'grade', 'pve', 'nem', 'ktMigrate', 'fxOwn', 'fxPloys', 'fxAlways', 'nemProf', 'nemErr', 'ployWhy', 'tokBar',
 ];
 
@@ -833,6 +833,36 @@ function LIB() {
     /* what is on, not the buttons to switch something on */
     $$('.fxa button:not(.on),.tkr button:not(.on)', e).forEach(b => b.remove());
     return (e.textContent + ' ' + tokBar(s, o).replace(/<svg.*?<\/svg>/g, '')).replace(/\s+/g, ' ');
+  };
+  /* ---------- what a player sees without tapping ---------- */
+  /* every text, tooltip and label on the visible page, one entry per element */
+  T.glance = async () => {
+    /* the tracker makes keywords tappable a moment after drawing */
+    for (let i = 0; i < 3; i++) await new Promise(r => requestAnimationFrame(() => setTimeout(r, 15)));
+    return $$('#score *,#step *,#side *')
+      .filter(e => {
+        if (e.checkVisibility ? !e.checkVisibility() : !e.offsetParent) return false;
+        const r = e.getBoundingClientRect();
+        return r.width > 0 && r.height > 0 && r.right > 1 && r.left < innerWidth - 1;
+      })
+      .map(e => [...e.childNodes].filter(n => n.nodeType === 3).map(n => n.data.trim()).concat(e.getAttribute('title') || '', e.getAttribute('aria-label') || '').filter(Boolean).join(' | '))
+      .filter(Boolean);
+  };
+  /* every status that the tracker can store for an operative. on: 'own' = operatives of the team, 'foe' = enemy operatives of this team.
+     New tokens and new reasons for APL −1 appear by themselves; single marks of an operative are listed in FLAG */
+  const FLAG = { Mania: ['goremonger', 'mania'], Incentivise: ['sanctifiers', 'incv'], Optics: ['angel-of-death', 'optics'], 'Gore-Fuel': ['goremonger', 'gf'] };
+  T.statuses = () =>
+    Object.entries(TOKT)
+      .flatMap(([team, l]) => l.filter(x => !x.get).map(x => ({ n: x.n, team: team === '*' ? '' : team, on: x.on, tok: x.k, lv: x.lv ? x.lv.length - 1 : 0 })))
+      .concat(Object.keys(APE).map(k => ({ n: APE[k][0], team: '', on: 'own', apl: k })))
+      .concat(Object.keys(FLAG).map(n => ({ n, team: FLAG[n][0], on: 'own', flag: 1 })));
+  T.give = (id, x) => {
+    const [, o] = need(id);
+    if (x.apl) return T.minus(id, x.apl);
+    if (x.flag) o[FLAG[x.n][1]] = 1;
+    else if (x.lv) o[TOKT[x.team || '*'].find(y => y.k === x.tok).f || x.tok] = x.lv;
+    else o.tok = Object.assign(o.tok || {}, { [x.tok]: 1 });
+    render();
   };
   /* names of the re-roll rules offered for the dice of a group ('a' attacker, 'd' defence dice, 'b' defender in a fight) */
   T.rerolls = (grp, i) => {
