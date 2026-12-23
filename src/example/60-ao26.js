@@ -228,7 +228,7 @@ st({
   h: 'The Cherub flies',
   fn: () => {
     act('scher', 'C');
-    mv('scher', [[20.0, 6.6]], { nochk: 1, l: 'Fly 5.6"' });
+    mv('scher', [[20.0, 6.6]], { max: 7, fly: 1 });
     ex('scher');
   },
   b: () =>
@@ -330,7 +330,7 @@ st({
   fn: () => {
     act('ftr', 'E');
     mv('ftr', [[19.3, 12.0]], { max: 5 });
-    mv('ftr', [[21.0, 12.0]], { max: 3, door: 1, l: 'Dash 2" + door 1"' });
+    mv('ftr', [[21.0, 12.0]], { max: 3, door: 1, a: 'Dash' });
     ex('ftr');
   },
   b: () =>
@@ -435,7 +435,7 @@ st({
     shot('bom', 'smira', 'Boltgun');
     dmg('smira', 6);
     tok('smira', 'poison');
-    mv('smira', [[11.3, 7.6]], { max: 3, l: 'Dash 3" (Miracle)' });
+    mv('smira', [[11.3, 7.6]], { max: 3, a: 'Miracle: Dash' });
     ex('bom');
     note('op:smira', '1/7 and Poison. Miracle used.');
   },
@@ -457,7 +457,7 @@ st({
   h: 'The Cherub flies into stronghold B',
   fn: () => {
     act('scher', 'C');
-    mv('scher', [[22.6, 9.9]], { nochk: 1, l: 'Fly 4.2"' });
+    mv('scher', [[22.6, 9.9]], { max: 7, fly: 1 });
     ex('scher');
   },
   b: () =>

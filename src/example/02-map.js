@@ -359,12 +359,12 @@ function ring3(x, y, r, c, w, dash, z, fill) {
   poly(P, fill || null, c, w || 1.5);
   cx.setLineDash([]);
 }
-function label(p, s, fg, bg, font) {
+function label(p, s, fg, bg, font, dy) {
   const q = proj(p);
   cx.font = font || '600 12px Barlow,sans-serif';
   cx.textAlign = 'center';
   const w = cx.measureText(s).width + 10,
-    y = labY(q[0] - w / 2, q[1] - 9, w, 18);
+    y = labY(q[0] - w / 2, q[1] - 9 + (dy || 0), w, 18);
   cx.fillStyle = bg || 'rgba(18,20,17,.82)';
   cx.fillRect(q[0] - w / 2, y, w, 18);
   cx.fillStyle = fg || '#ece6d6';

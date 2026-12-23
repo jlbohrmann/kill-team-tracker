@@ -9,7 +9,7 @@ const K = (() => {
     dTags = [],
     mTags = [],
     dHit = [];
-  let dims = true,
+  let dims = false,
     meas = false,
     put = null /* team marker to be placed with the next tap: 'player|key' */,
     mA = null,

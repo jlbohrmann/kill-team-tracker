@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v34 (2026-12-23)
+- Artifact version: `1798018945-eba5`
+- Artifact SHA-256: `d9c0bbefdd58835f…`
+- Map: dimensions are off by default. Example games: moves are straight lines only, each straight part is rounded up and has its own label, the last label shows the total; bends that were not needed are straight now.
+
 ## v33 (2026-12-23)
 - Artifact version: `1797993983-c024`
 - Artifact SHA-256: `25e14f761270f1ae…`

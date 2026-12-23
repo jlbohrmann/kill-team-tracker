@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Kill Team">
-<meta name="kt-app-version" content="v33 · 1797993983-c024 · 2026-12-23">
+<meta name="kt-app-version" content="v34 · 1798018945-eba5 · 2026-12-23">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -340,8 +340,8 @@ body.testing [data-a=resetall],body.testing [data-x=export],body.testing [data-x
     <button data-ex="open" id="x-ex">▶ Example game</button>
     <button data-x="testing" id="x-test">Start testing mode</button>
     <p id="x-msg">Saves the current game, setup, rosters, ploys and saved weapons as a file.</p>
-    <p class="vv">Version v33</p>
-    <p>Claude 1797993983-c024 · Build 2026-12-23</p>
+    <p class="vv">Version v34</p>
+    <p>Claude 1798018945-eba5 · Build 2026-12-23</p>
     <p id="x-ver"></p>
   </div></details>
 </div></header>
@@ -376,7 +376,7 @@ body.testing [data-a=resetall],body.testing [data-x=export],body.testing [data-x
       <details id="kzdisp"><summary>Display</summary><div>
         <button data-kz="lbl" id="kzlbl">Labels: on</button>
         <button data-kz="mk" id="kzmk">Markers: on</button>
-        <button data-kz="dims" id="kzdim">Dimensions: on</button>
+        <button data-kz="dims" id="kzdim">Dimensions: off</button>
         <button data-kz="unit" id="kzunit" title="Show distances and dimensions in the killzone model in inches or centimetres">Unit: inches</button>
         <button data-kz="spin" id="kzspin">Rotation: off</button>
         <button data-kz="edit" id="kzedit">Edit layout</button>
@@ -16917,7 +16917,7 @@ const K = (() => {
     dTags = [],
     mTags = [],
     dHit = [];
-  let dims = true,
+  let dims = false,
     meas = false,
     put = null /* team marker to be placed with the next tap: 'player|key' */,
     mA = null,
@@ -19484,7 +19484,7 @@ function ssScoreApply() {
     const b = e.target.closest('[data-x]');
     if (!b) return;
     if (b.dataset.x === 'export') {
-      const data = { app: 'kt-tracker', v: 1, appVersion: 'v33', at: new Date().toISOString(), state: S, lib: LIB };
+      const data = { app: 'kt-tracker', v: 1, appVersion: 'v34', at: new Date().toISOString(), state: S, lib: LIB };
       const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -20149,12 +20149,12 @@ function ring3(x, y, r, c, w, dash, z, fill) {
   poly(P, fill || null, c, w || 1.5);
   cx.setLineDash([]);
 }
-function label(p, s, fg, bg, font) {
+function label(p, s, fg, bg, font, dy) {
   const q = proj(p);
   cx.font = font || '600 12px Barlow,sans-serif';
   cx.textAlign = 'center';
   const w = cx.measureText(s).width + 10,
-    y = labY(q[0] - w / 2, q[1] - 9, w, 18);
+    y = labY(q[0] - w / 2, q[1] - 9 + (dy || 0), w, 18);
   cx.fillStyle = bg || 'rgba(18,20,17,.82)';
   cx.fillRect(q[0] - w / 2, y, w, 18);
   cx.fillStyle = fg || '#ece6d6';
@@ -20460,6 +20460,7 @@ function draw() {
     label([m.x, m.y, 0.9], s, '#1a1c19', st.sec != null ? SIDE[st.sec].c : 'rgba(233,215,122,.95)');
   });
   /* overlays on top: moves, shots */
+  const mvL = []; /* distances of the moves: written last, beside the operative tags */
   ov.forEach(o => {
     if (o.k === 'mv') {
       const c = o.c != null ? SIDE[o.c].c : '#e9d77a',
@@ -20474,14 +20475,25 @@ function draw() {
       const a = o.p[o.p.length - 2],
         b = o.p[o.p.length - 1];
       arrowHead(a, b, c, b[2] != null ? b[2] : z);
-      const mid = o.p[Math.floor(o.p.length / 2) - (o.p.length % 2 ? 0 : 1)],
-        nx = o.p[Math.floor(o.p.length / 2) - (o.p.length % 2 ? 0 : 1) + 1] || mid;
-      label(
-        [(mid[0] + nx[0]) / 2, (mid[1] + nx[1]) / 2, 0.2],
-        o.l || fmt(o.d != null ? o.d : d),
-        '#fff',
-        o.c != null ? (o.c ? 'rgba(70,110,30,.95)' : 'rgba(30,90,160,.95)') : 'rgba(120,100,30,.95)',
-      );
+      /* a dot where the direction changes; each straight part has its own label, the last one also the total */
+      const bg = o.c != null ? (o.c ? 'rgba(70,110,30,.95)' : 'rgba(30,90,160,.95)') : 'rgba(120,100,30,.95)',
+        last = o.p.length - 2;
+      for (let i = 0; i <= last; i++) {
+        const p = o.p[i],
+          q = o.p[i + 1];
+        if (i) {
+          const u = proj([p[0], p[1], p[2] != null ? p[2] : z]);
+          cx.beginPath();
+          cx.arc(u[0], u[1], 5, 0, 7);
+          cx.fillStyle = c;
+          cx.fill();
+          cx.strokeStyle = '#fff';
+          cx.lineWidth = 1.5;
+          cx.stroke();
+        }
+        if (i < last && !o.n) continue;
+        mvL.push([[(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, Math.max(0.2, ((p[2] || 0) + (q[2] || 0)) / 2)], i < last ? o.n[i] : o.l || fmt(o.d != null ? o.d : d), bg]);
+      }
     }
     if (o.k === 'sh') {
       const A = o.a,
@@ -20548,7 +20560,15 @@ function draw() {
     cx.globalAlpha = 1;
     o._tag = [x0, y0, w, 26];
   });
-  /* hit regions for tags */
+  const used = tags.map(o => o._tag);
+  cx.font = '600 12px Barlow,sans-serif';
+  mvL.forEach(([p, s, bg]) => {
+    const [x, y] = proj(p),
+      w = cx.measureText(s).width + 10,
+      free = dy => !used.some(t => x - w / 2 < t[0] + t[2] && x + w / 2 > t[0] && y - 9 + dy < t[1] + t[3] && y + 9 + dy > t[1]),
+      dy = [0, 12, -12, 22, -22, 34, -34, 46].find(free) || 0;
+    used.push(label([p[0], p[1], p[2]], s, '#fff', bg, null, dy));
+  });
 }
 function resize() {
   if (!cv) return;
@@ -21477,41 +21497,61 @@ function seen(ax, ay, bx, by) {
   }
   return true;
 }
+/* true if the whole path could be one straight line past walls and rubble, without entering enemy control range, for no more inches */
+function straight(op, p) {
+  const a = p[0],
+    b = p[p.length - 1],
+    n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.1);
+  if (p.length < 3) return false;
+  for (let k = 0; k <= n; k++) {
+    const x = a[0] + ((b[0] - a[0]) * k) / n,
+      y = a[1] + ((b[1] - a[1]) * k) / n;
+    if (hitsWall(x, y, RR(op) * 0.8) || hitsLow(x, y, RR(op))) return false;
+    if (S.ops.some(q => q.s !== op.s && !q.inc && !q.off && Math.hypot(q.x - x, q.y - y) - RR(op) - RR(q) <= 1)) return false;
+  }
+  return true;
+}
 /* move along a path. Rules: each straight increment is rounded up to the next inch; a climb counts its total vertical distance
    rounded up once, minimum 2" (o.climb = vertical inches); a ladder climb (o.ladder) counts 1" in total (Herbert's item 27);
-   o.door = doors passed (Accessible terrain: +1" each); o.drop = height dropped (2" ignored per action, the rest rounded up). Checks Move, walls, rubble, enemy control range. */
+   o.a = word before the distance on the map ("Dash"); the distance itself is always worked out here, never typed in;
+   o.fly = 1: the operative is removed and set up again within the distance; o.door = doors passed (Accessible terrain: +1" each); o.drop = height dropped (2" ignored per action, the rest rounded up). Checks Move, walls, rubble, enemy control range. */
 function mv(id, pts, o) {
   o = o || {};
   const op = O(id);
   const p = [[op.x, op.y, op.z]].concat(pts);
   let d = 0;
-  const inc = [];
+  const inc = [],
+    n = []; /* the straight parts only: one label each on the map */
   for (let i = 1; i < p.length; i++) {
     const h = Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]);
     if (h < 0.01) continue;
-    inc.push(CEIL(h));
+    inc.push(CEIL(h) + '"');
+    n.push(CEIL(h) + '"');
     d += CEIL(h);
   }
   if (o.ladder) {
-    inc.push('ladder 1');
+    inc.push('ladder 1"');
     d += 1;
   } else if (o.climb) {
     const c = Math.max(2, CEIL(o.climb));
-    inc.push('climb ' + c);
+    inc.push('climb ' + c + '"');
     d += c;
   }
   if (o.door) {
-    inc.push('door ' + o.door);
+    inc.push('door ' + o.door + '"');
     d += o.door;
   }
   if (o.drop) {
     const c = CEIL(Math.max(0, o.drop - 2));
     if (c) {
-      inc.push('drop ' + c);
+      inc.push('drop ' + c + '"');
       d += c;
     }
   }
+  if (o.fly) d = pathLen(p); /* removed and set up again: one straight measurement, no increments */
   if (o.max != null && d > o.max) WARN.push(`step ${SI} ${id}: move counts ${d}" (${inc.join('+')}) > ${o.max}`);
+  if (o.max == null) WARN.push(`step ${SI} ${id}: move without a limit`);
+  if (inc.length > 1 && !o.nochk && !o.ladder && !o.climb && !o.drop && straight(op, p)) WARN.push(`step ${SI} ${id}: bend without a reason, the straight line is free`);
   const foes = S.ops.filter(q => q.s !== op.s && !q.inc && !q.off);
   for (let i = 1; i < p.length; i++) {
     const a = p[i - 1],
@@ -21524,19 +21564,19 @@ function mv(id, pts, o) {
       const x = a[0] + ((b[0] - a[0]) * k) / n,
         y = a[1] + ((b[1] - a[1]) * k) / n,
         z = (a[2] || 0) + (((b[2] || 0) - (a[2] || 0)) * k) / n;
-      if (!o.nochk && !wall && z < 2 && hitsWall(x, y, RR(op) * 0.8)) {
+      if (!o.nochk && !o.fly && !wall && z < 2 && hitsWall(x, y, RR(op) * 0.8)) {
         WARN.push(`step ${SI} ${id}: path hits wall near ${x.toFixed(1)},${y.toFixed(1)}`);
         wall = true;
       }
       if (!low && z < 0.4) {
-        const pc = o.over ? null : hitsLow(x, y, RR(op));
+        const pc = o.over || o.fly ? null : hitsLow(x, y, RR(op));
         if (pc) {
           WARN.push(`step ${SI} ${id}: base crosses terrain ${pc} near ${x.toFixed(1)},${y.toFixed(1)}`);
           low = true;
         }
       }
       const last = i === p.length - 1 && k === n;
-      if (!cr && !o.charge)
+      if (!cr && !o.charge && (!o.fly || last))
         foes.forEach(q => {
           if (!cr && Math.hypot(q.x - x, q.y - y) - RR(op) - RR(q) <= 1 && Math.abs((q.z || 0) - z) < 2 && seen(x, y, q.x, q.y)) {
             WARN.push(`step ${SI} ${id}: within control range of ${q.id} near ${x.toFixed(1)},${y.toFixed(1)}`);
@@ -21558,8 +21598,7 @@ function mv(id, pts, o) {
     if (q !== op && !q.inc && !q.off && Math.hypot(q.x - op.x, q.y - op.y) < RR(q) + RR(op) - 0.02 && Math.abs((q.z || 0) - op.z) < 1)
       WARN.push(`step ${SI} ${id} overlaps ${q.id} (${Math.hypot(q.x - op.x, q.y - op.y).toFixed(2)})`);
   });
-  if (window.KT_MVLOG) window.KT_MVLOG.push([SI, id, d, inc.join('+')]);
-  S.ov.push({ k: 'mv', p: p.map(q => [q[0], q[1], (q[2] || 0) + 0.06]), c: op.s, l: o.l || fmt(d) });
+  S.ov.push({ k: 'mv', p: p.map(q => [q[0], q[1], (q[2] || 0) + 0.06]), c: op.s, n, l: o.fly ? 'Fly ' + fmt(d) : (o.a ? o.a + ' ' : '') + (inc.length > 1 ? inc.join(' + ') + ' = ' : '') + d + '"' });
   return d;
 }
 function put(id, x, y, z) {
@@ -23728,15 +23767,15 @@ st({
   h: 'Grenadier along the north edge',
   fn: () => {
     act('grn', 'C');
-    mv('grn', [[6.2, 21.1], [10.2, 21.1]], { max: 6 });
-    mv('grn', [[13.2, 21.1]], { max: 3, l: 'Dash 3"' });
+    mv('grn', [[10.2, 21.1]], { max: 6 });
+    mv('grn', [[13.2, 21.1]], { max: 3, a: 'Dash' });
     ex('grn');
     note('op:grn', 'Behind the north wall of stronghold A. From behind ruin C no NPO can see him.');
   },
   b: () =>
     P(
-      `The ${N('grn')} keeps his <b>Conceal</b> order. <b>Reposition</b> (1AP): 1.8" and 4" past the end of ruin ${LK('tr:F', 'F')}, counted 2" + 4" = 6". Then <b>Dash</b> (1AP): 3" further east. He stays out of sight of every NPO.`,
-    ) + R('Moving:', 'each straight increment is rounded up to the next inch. Reposition goes up to the Move stat (6"), Dash up to 3". Neither may end within control range (1") of an enemy, and Dash cannot climb.'),
+      `The ${N('grn')} keeps his <b>Conceal</b> order. <b>Reposition</b> (1AP): one straight line of 5.6" past the end of ruin ${LK('tr:F', 'F')}, counted 6". Then <b>Dash</b> (1AP): 3" further east. He stays out of sight of every NPO.`,
+    ) + R('Moving:', 'a move is made of straight lines only, never curves. Each straight increment is rounded up to the next inch. Reposition goes up to the Move stat (6"), Dash up to 3". Neither may end within control range (1") of an enemy, and Dash cannot climb.'),
   f: () => fo('grn', 20, { yaw: -0.2, p: 0.85 }),
 });
 st({
@@ -23746,7 +23785,7 @@ st({
   fn: () => {
     act('tb', 'C');
     mv('tb', [[24.8, 20.0], [21.9, 20.5]], { max: 6 });
-    mv('tb', [[18.95, 20.75]], { max: 3, l: 'Dash 3"' });
+    mv('tb', [[18.95, 20.75]], { max: 3, a: 'Dash' });
     ex('tb');
     note('op:tb', 'Out in the open north of ruin C: there was no cover within reach on the way to the Grenadier.');
   },
@@ -23767,7 +23806,7 @@ st({
   fn: () => {
     act('war', 'C');
     mv('war', [[10.7, 13.1]], { max: 6 });
-    mv('war', [[13.65, 12.9]], { max: 3, l: 'Dash 3"' });
+    mv('war', [[13.65, 12.9]], { max: 3, a: 'Dash' });
     ex('war');
   },
   b: () =>
@@ -23893,7 +23932,7 @@ st({
   fn: () => {
     act('hb', 'C');
     mv('hb', [[24.8, 11.2], [21.9, 11.3]], { max: 6 });
-    mv('hb', [[20.8, 11.4]], { max: 3, l: 'Dash 2"' });
+    mv('hb', [[20.8, 11.4]], { max: 3, a: 'Dash' });
     ex('hb');
     note('op:hb', 'Right behind the heavy rubble H: in cover against the marines in the west.');
   },
@@ -23910,7 +23949,7 @@ st({
   fn: () => {
     act('sgt2', 'C');
     mv('sgt2', [[9.7, 12.3]], { max: 6 });
-    mv('sgt2', [[12.0, 12.3]], { max: 3, l: 'Dash 3"' });
+    mv('sgt2', [[12.0, 12.3]], { max: 3, a: 'Dash' });
     ex('sgt2');
   },
   b: () =>
@@ -23999,7 +24038,7 @@ st({
   h: 'Trooper Brawler charges the Grenadier',
   fn: () => {
     act('tb', 'E');
-    mv('tb', [[15.0, 21.0]], { max: 6, charge: 1, l: 'Charge 4"' });
+    mv('tb', [[15.0, 21.0]], { max: 6, charge: 1, a: 'Charge' });
     dmg('grn', 6);
     dmg('tb', 9);
     ex('tb');
@@ -24050,7 +24089,7 @@ st({
   h: 'Heavy Brawler: Charge and two Fight actions',
   fn: () => {
     act('hb', 'E');
-    mv('hb', [[18.15, 11.2]], { max: 6, charge: 1, climb: 1.8, over: 1, l: 'Charge 5"' });
+    mv('hb', [[18.15, 11.2]], { max: 6, charge: 1, climb: 1.8, over: 1, a: 'Charge' });
     dmg('war', 9);
     dmg('hb', 4);
     dmg('war', 5);
@@ -24094,7 +24133,7 @@ st({
   h: 'Sergeant: Charge with Shock Assault',
   fn: () => {
     act('sgt2', 'E');
-    mv('sgt2', [[12.6, 12.9], [16.9, 12.9]], { max: 6, charge: 1, l: 'Charge 6"' });
+    mv('sgt2', [[12.6, 12.9], [16.9, 12.9]], { max: 6, charge: 1, a: 'Charge' });
     cp(0, -1);
     ply(0, 'F', 'Shock Assault', 'sha');
     dmg('hb', 6);
@@ -24482,8 +24521,8 @@ st({
   h: 'Sergeant climbs the ladder',
   fn: () => {
     act('sgt2', 'E');
-    mv('sgt2', [[9.2, 3.65], [6.5, 4.6, 3.55]], { max: 6, ladder: 1, nochk: 1, l: '6"' });
-    mv('sgt2', [[5.6, 6.6, 3.55]], { max: 3, nochk: 1, l: 'Dash 3"' });
+    mv('sgt2', [[9.2, 3.65], [6.5, 4.6, 3.55]], { max: 6, ladder: 1, nochk: 1 });
+    mv('sgt2', [[5.6, 6.6, 3.55]], { max: 3, nochk: 1, a: 'Dash' });
     ex('sgt2');
     note('op:sgt2', 'Upper floor of ruin D, 3.55" high: Vantage.');
   },
@@ -24635,7 +24674,7 @@ st({
   fn: () => {
     card(4, 'NPO');
     act('h1', 'E');
-    mv('h1', [[14.7, 9.5]], { max: 6, charge: 1, l: 'Charge 5"' });
+    mv('h1', [[14.7, 9.5]], { max: 6, charge: 1, a: 'Charge' });
     dmg('grn', 3);
     dmg('h1', 9);
     ex('h1');
@@ -24693,7 +24732,7 @@ st({
   h: 'Card 11: the Screamer-Killer charges the Redemptor',
   fn: () => {
     card(11, 'NEMESIS');
-    mv('sk', [[11.5, 10.6]], { max: 6, charge: 1, l: 'Charge 4"' });
+    mv('sk', [[11.5, 10.6]], { max: 6, charge: 1, a: 'Charge' });
     dmg('drd', 20);
     dmg('sk', 20);
     note('op:sk', 'Both activations used this TP; 10" of 12" moved.');
@@ -24761,11 +24800,11 @@ st({
     put('r2', 24.0, 21.45);
     act('h2', 'C');
     mv('h2', [[17.6, 11.0]], { max: 6 });
-    mv('h2', [[16.9, 9.4]], { max: 3, l: 'Dash 2"' });
+    mv('h2', [[16.9, 9.4]], { max: 3, a: 'Dash' });
     ex('h2');
     act('r1', 'C');
     mv('r1', [[20.4, 15.45]], { max: 6 });
-    mv('r1', [[18.6, 14.0]], { max: 3, l: 'Dash 3"' });
+    mv('r1', [[18.6, 14.0]], { max: 3, a: 'Dash' });
     ex('r1');
     act('t3', 'E');
     mv('t3', [[17.6, 10.4]], { max: 6 });
@@ -24847,8 +24886,8 @@ st({
   h: 'Sergeant jumps and sabotages marker A',
   fn: () => {
     act('sgt2', 'C');
-    mv('sgt2', [[5.8, 9.6], [5.8, 10.6]], { max: 6, nochk: 1, l: 'Jump, drop: 6"' });
-    mv('sgt2', [[5.8, 12.2], [6.7, 12.6]], { max: 3, l: 'Dash 3"' });
+    mv('sgt2', [[5.8, 9.59], [5.8, 10.59]], { max: 6, drop: 3.55, nochk: 1, a: 'Jump' });
+    mv('sgt2', [[5.8, 12.2], [6.7, 12.6]], { max: 3, a: 'Dash' });
     sab('m1');
     ex('sgt2');
     note('op:sgt2', 'In stronghold A, controlling marker A: sabotaged.');
@@ -24868,13 +24907,13 @@ st({
   fn: () => {
     card(7, 'NPO');
     act('h2', 'E');
-    mv('h2', [[15.0, 8.9]], { max: 6, charge: 1, l: 'Charge 2"' });
+    mv('h2', [[15.0, 8.9]], { max: 6, charge: 1, a: 'Charge' });
     dmg('h2', 9);
     ex('h2');
   },
   b: () =>
     NCARD(7, 'activate one ready NPO that is not the NEMESIS.') +
-    P(`The ${NJ('h2')} can fight: <b>Charge</b> 1.4" (2") at the injured Grenadier, <b>Fight</b>. The Grenadier is injured, so he hits 1 worse.`) +
+    P(`The ${NJ('h2')} can fight: <b>Charge</b> 2" at the injured Grenadier, <b>Fight</b>. The Grenadier is injured, so he hits 1 worse.`) +
     DI(
       [
         ['Hormagaunt · scything talons: 4 dice, hits on 3+. No success at all', 'f2 f2 f1 f1'],
@@ -24995,7 +25034,7 @@ st({
   fn: () => {
     card(5, 'NPO');
     act('r1', 'E');
-    mv('r1', [[15.3, 9.25]], { max: 6, charge: 1, l: 'Charge 6"' });
+    mv('r1', [[15.3, 9.25]], { max: 6, charge: 1, a: 'Charge' });
     dmg('drd', 7);
     dmg('r1', 12);
     ex('r1');
@@ -25079,7 +25118,7 @@ st({
     dmg('drd', 4);
     shot('grn', 't3', 'Bolt pistol');
     dmg('t3', 7);
-    mv('grn', [[13.0, 7.0]], { max: 2, l: '1.2"' });
+    mv('grn', [[13.0, 7.0]], { max: 2 });
     cp(0, -1);
     ply(0, 'F', 'Wrath of Vengeance', 'wov');
     S.np.disc.push(4, 9, 12, 1);
@@ -25094,7 +25133,7 @@ st({
       'The Grenadier gets an <b>Engage</b> order and sabotages the centre marker again: <b>4VP</b>.',
       'Card 12: no Screamer-Killer any more, skipped. The Redemptor shoots Termagant R3 in the corridor next to stronghold A: incapacitated.',
       'Card 1: Termagant T1 shoots the Redemptor: 4 damage (18/75).',
-      'All player operatives are expended, the NPOs still have ready ones: the Grenadier <b>counteracts</b>. With <b>Wrath of Vengeance</b> (1CP, 4CP left) he gets a second, different action: <b>Shoot</b> Termagant T3 with his bolt pistol (incapacitated), then <b>Reposition</b> 1.2" back towards the rubble (a counteraction allows no more than 2" of movement).',
+      'All player operatives are expended, the NPOs still have ready ones: the Grenadier <b>counteracts</b>. With <b>Wrath of Vengeance</b> (1CP, 4CP left) he gets a second, different action: <b>Shoot</b> Termagant T3 with his bolt pistol (incapacitated), then <b>Reposition</b> 1.2" (2") back towards the rubble (a counteraction allows no more than 2" of movement).',
       'Marker C under ruin C stays out of reach: T1, R2 and R6 guard it. So only two sabotages this Turning Point and no Sabotage point: that would need three.',
     ]),
   f: { all: 1, d: 36 },
@@ -25425,7 +25464,7 @@ st({
   h: 'Setting up and Scouting',
   fn: () => {
     S.ops.forEach(o => put(o.id, o.x, o.y));
-    mv('gstk', [[22.4, 8.9]], { max: 7, l: 'Scout 2.4"' });
+    mv('gstk', [[22.4, 8.9]], { max: 7, a: 'Scout' });
     note('op:gstk', 'Moved by the Scouting option Reposition: a free Reposition, ending wholly within 3" of the Goremonger drop zone.');
   },
   b: () =>
@@ -25434,7 +25473,7 @@ st({
       '<b>Equip</b>: one more equipment option. <b>Ploy</b>: one Strategy Ploy for 0CP in TP 1. <b>Reposition</b>: one operative wholly within the drop zone makes a free Reposition and ends wholly within 3" of it.',
       'Equip beats Ploy, Ploy beats Reposition, Reposition beats Equip. The winner decides who has the initiative in TP 1.',
     ]) +
-    P(`The Angels of Death pick <b>Equip</b> and add a Smoke Grenade. The Goremongers pick <b>Reposition</b>: Reposition beats Equip, so they win the Scouting. Their ${G24('gstk', 'Stalker')} moves 2.4" forward towards ruin D.`),
+    P(`The Angels of Death pick <b>Equip</b> and add a Smoke Grenade. The Goremongers pick <b>Reposition</b>: Reposition beats Equip, so they win the Scouting. Their ${G24('gstk', 'Stalker')} moves 2.4" (counted 3") forward towards ruin D.`),
   f: { all: 1, d: 38, yaw: 0, p: 1.0 },
 });
 /* ---- TP 1 ---- */
@@ -25517,7 +25556,7 @@ st({
     mv('sgt', [[11.1, 8.2]], { max: 6 });
     shot('sgt', 'gas1', 'Bolt rifle');
     dmg('gas1', 2);
-    mv('sgt', [[13.6, 7.0]], { max: 3, l: 'Dash 3"' });
+    mv('sgt', [[13.6, 7.0]], { max: 3, a: 'Dash' });
     ex('sgt');
   },
   b: () =>
@@ -25585,17 +25624,17 @@ st({
     mv('gimp', [[24.6, 9.9], [22.8, 10.3]], { max: 7 });
     ex('gimp');
     act('war', 'C');
-    mv('war', [[9.25, 10.0]], { max: 6, l: '5"' });
-    mv('war', [[9.25, 11.9]], { max: 3, door: 1, l: 'Dash 2" + door 1"' });
+    mv('war', [[9.25, 10.0]], { max: 6 });
+    mv('war', [[9.25, 11.9]], { max: 3, door: 1, a: 'Dash' });
     ex('war');
     act('gbt', 'C');
-    mv('gbt', [[24.9, 10.0], [26.3, 9.1]], { max: 7 });
+    mv('gbt', [[26.3, 9.1]], { max: 7 });
     eqDel('cad');
     tok('gbt', 'cad');
     ex('gbt');
     act('gun', 'C');
     mv('gun', [[5.1, 1.2], [7.1, 1.1]], { max: 6 });
-    mv('gun', [[10.1, 1.1]], { max: 3, l: 'Dash 3"' });
+    mv('gun', [[10.1, 1.1]], { max: 3, a: 'Dash' });
     ex('gun');
     act('gskc', 'C');
     mv('gskc', [[21.4, 21.1], [18.6, 21.1]], { max: 7 });
@@ -25622,7 +25661,7 @@ st({
   h: 'Last activation: the Stalker climbs',
   fn: () => {
     act('gstk', 'C');
-    mv('gstk', [[22.3, 7.9], [22.1, 7.0, 3.55], [20.9, 4.6, 3.55]], { max: 7, climb: 2, nochk: 1, l: '1" + 1" + climb 2" + 3"' });
+    mv('gstk', [[22.3, 7.9], [22.1, 7.0, 3.55], [20.9, 4.6, 3.55]], { max: 7, climb: 2, nochk: 1 });
     ex('gstk');
     note('op:gstk', 'On the upper floor of ruin D, 3.55" up: Vantage terrain.');
   },
@@ -25671,7 +25710,7 @@ st({
   h: 'The Stalker drops onto the Sergeant',
   fn: () => {
     act('gstk', 'E');
-    mv('gstk', [[19.4, 4.1], [15.9, 6.9]], { max: 9, charge: 1, drop: 3.55, nochk: 1, l: 'Charge 2" + drop 2" + 5"' });
+    mv('gstk', [[19.4, 4.1], [15.9, 6.9]], { max: 9, charge: 1, drop: 3.55, nochk: 1, a: 'Charge' });
     gt('gstk', 0);
     dmg('sgt', 2);
     cp(1, -1);
@@ -25743,7 +25782,7 @@ st({
   fn: () => {
     vp(0, 1);
     act('ginc', 'E');
-    mv('ginc', [[19.8, 3.3]], { max: 3, l: 'Dash 3"' });
+    mv('ginc', [[19.8, 3.3]], { max: 3, a: 'Dash' });
     shot('ginc', 'gun', 'Dual autopistols (focused)');
     dmg('gun', 8);
     tok('gun', 'bleed');
@@ -25830,9 +25869,9 @@ st({
   fn: () => {
     act('gimp', 'E');
     gt('gimp', 0);
-    mv('gimp', [[19.0, 8.9], [19.0, 6.0]], { max: 8, l: '5" + 3" (Surge)' });
+    mv('gimp', [[19.0, 8.9], [19.0, 6.0]], { max: 8, a: 'Surge' });
     shot('gimp', 'gun', 'Fleshskewer');
-    mv('gun', [[17.0, 2.7]], { nochk: 1, l: 'Drag 2"' });
+    mv('gun', [[17.0, 2.7]], { max: 2, nochk: 1, a: 'Drag' });
     dmg('gun', 5);
     tok('gun', 'stun');
     ex('gimp');
@@ -25876,7 +25915,7 @@ st({
   b: () =>
     UL([
       `The ${N('snp')} sees no good target and changes to <b>Conceal</b>.`,
-      `The ${G24('gbt', 'Bloodtaker')} carries the Cadaver 4.3" forward and uses <b>Transfusion Ritual</b> (1AP): his tank full → half, the Impaler's (4.2" away) empty → half.`,
+      `The ${G24('gbt', 'Bloodtaker')} carries the Cadaver 4.3" (5") forward and uses <b>Transfusion Ritual</b> (1AP): his tank full → half, the Impaler's (4.2" away) empty → half.`,
       `The ${N('gun')} (1 wound, stunned: APL 2) is caught in the open, too slow to escape (injured: Move 4"). He shoots back at the Impaler with his bolt rifle (injured: Hit 4+): 3 damage, Impaler 7/10. The stun ends with this activation.`,
       `The ${G24('gskc', 'Skullclaimer')} creeps along the north of the killzone to the light rubble J, 3.4" from the ${N('grn')}, who moves to the north-east corner of stronghold B. The second Aspirant stays in reserve.`,
     ]),
@@ -25913,7 +25952,7 @@ st({
     ply(1, 'S', 'Hunt for Blood', 'hfb');
     ply(1, 'S', 'Gory Tenacity', 'gten');
     act('gskc', 'E');
-    mv('gskc', [[14.2, 18.9]], { max: 3, charge: 1, l: 'Charge 2"' });
+    mv('gskc', [[14.2, 18.9]], { max: 3, charge: 1, a: 'Charge' });
     O('gskc').act = false;
     cp(0, -1);
     ply(0, 'S', 'Combat Doctrine: Tactical', 'cd');
@@ -26296,7 +26335,7 @@ st({
   h: 'The Cherub flies',
   fn: () => {
     act('scher', 'C');
-    mv('scher', [[20.0, 6.6]], { nochk: 1, l: 'Fly 5.6"' });
+    mv('scher', [[20.0, 6.6]], { max: 7, fly: 1 });
     ex('scher');
   },
   b: () =>
@@ -26398,7 +26437,7 @@ st({
   fn: () => {
     act('ftr', 'E');
     mv('ftr', [[19.3, 12.0]], { max: 5 });
-    mv('ftr', [[21.0, 12.0]], { max: 3, door: 1, l: 'Dash 2" + door 1"' });
+    mv('ftr', [[21.0, 12.0]], { max: 3, door: 1, a: 'Dash' });
     ex('ftr');
   },
   b: () =>
@@ -26503,7 +26542,7 @@ st({
     shot('bom', 'smira', 'Boltgun');
     dmg('smira', 6);
     tok('smira', 'poison');
-    mv('smira', [[11.3, 7.6]], { max: 3, l: 'Dash 3" (Miracle)' });
+    mv('smira', [[11.3, 7.6]], { max: 3, a: 'Miracle: Dash' });
     ex('bom');
     note('op:smira', '1/7 and Poison. Miracle used.');
   },
@@ -26525,7 +26564,7 @@ st({
   h: 'The Cherub flies into stronghold B',
   fn: () => {
     act('scher', 'C');
-    mv('scher', [[22.6, 9.9]], { nochk: 1, l: 'Fly 4.2"' });
+    mv('scher', [[22.6, 9.9]], { max: 7, fly: 1 });
     ex('scher');
   },
   b: () =>

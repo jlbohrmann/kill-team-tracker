@@ -291,8 +291,8 @@ st({
   h: 'Sergeant climbs the ladder',
   fn: () => {
     act('sgt2', 'E');
-    mv('sgt2', [[9.2, 3.65], [6.5, 4.6, 3.55]], { max: 6, ladder: 1, nochk: 1, l: '6"' });
-    mv('sgt2', [[5.6, 6.6, 3.55]], { max: 3, nochk: 1, l: 'Dash 3"' });
+    mv('sgt2', [[9.2, 3.65], [6.5, 4.6, 3.55]], { max: 6, ladder: 1, nochk: 1 });
+    mv('sgt2', [[5.6, 6.6, 3.55]], { max: 3, nochk: 1, a: 'Dash' });
     ex('sgt2');
     note('op:sgt2', 'Upper floor of ruin D, 3.55" high: Vantage.');
   },
@@ -444,7 +444,7 @@ st({
   fn: () => {
     card(4, 'NPO');
     act('h1', 'E');
-    mv('h1', [[14.7, 9.5]], { max: 6, charge: 1, l: 'Charge 5"' });
+    mv('h1', [[14.7, 9.5]], { max: 6, charge: 1, a: 'Charge' });
     dmg('grn', 3);
     dmg('h1', 9);
     ex('h1');
@@ -502,7 +502,7 @@ st({
   h: 'Card 11: the Screamer-Killer charges the Redemptor',
   fn: () => {
     card(11, 'NEMESIS');
-    mv('sk', [[11.5, 10.6]], { max: 6, charge: 1, l: 'Charge 4"' });
+    mv('sk', [[11.5, 10.6]], { max: 6, charge: 1, a: 'Charge' });
     dmg('drd', 20);
     dmg('sk', 20);
     note('op:sk', 'Both activations used this TP; 10" of 12" moved.');
@@ -570,11 +570,11 @@ st({
     put('r2', 24.0, 21.45);
     act('h2', 'C');
     mv('h2', [[17.6, 11.0]], { max: 6 });
-    mv('h2', [[16.9, 9.4]], { max: 3, l: 'Dash 2"' });
+    mv('h2', [[16.9, 9.4]], { max: 3, a: 'Dash' });
     ex('h2');
     act('r1', 'C');
     mv('r1', [[20.4, 15.45]], { max: 6 });
-    mv('r1', [[18.6, 14.0]], { max: 3, l: 'Dash 3"' });
+    mv('r1', [[18.6, 14.0]], { max: 3, a: 'Dash' });
     ex('r1');
     act('t3', 'E');
     mv('t3', [[17.6, 10.4]], { max: 6 });
@@ -656,8 +656,8 @@ st({
   h: 'Sergeant jumps and sabotages marker A',
   fn: () => {
     act('sgt2', 'C');
-    mv('sgt2', [[5.8, 9.6], [5.8, 10.6]], { max: 6, nochk: 1, l: 'Jump, drop: 6"' });
-    mv('sgt2', [[5.8, 12.2], [6.7, 12.6]], { max: 3, l: 'Dash 3"' });
+    mv('sgt2', [[5.8, 9.59], [5.8, 10.59]], { max: 6, drop: 3.55, nochk: 1, a: 'Jump' });
+    mv('sgt2', [[5.8, 12.2], [6.7, 12.6]], { max: 3, a: 'Dash' });
     sab('m1');
     ex('sgt2');
     note('op:sgt2', 'In stronghold A, controlling marker A: sabotaged.');
@@ -677,13 +677,13 @@ st({
   fn: () => {
     card(7, 'NPO');
     act('h2', 'E');
-    mv('h2', [[15.0, 8.9]], { max: 6, charge: 1, l: 'Charge 2"' });
+    mv('h2', [[15.0, 8.9]], { max: 6, charge: 1, a: 'Charge' });
     dmg('h2', 9);
     ex('h2');
   },
   b: () =>
     NCARD(7, 'activate one ready NPO that is not the NEMESIS.') +
-    P(`The ${NJ('h2')} can fight: <b>Charge</b> 1.4" (2") at the injured Grenadier, <b>Fight</b>. The Grenadier is injured, so he hits 1 worse.`) +
+    P(`The ${NJ('h2')} can fight: <b>Charge</b> 2" at the injured Grenadier, <b>Fight</b>. The Grenadier is injured, so he hits 1 worse.`) +
     DI(
       [
         ['Hormagaunt · scything talons: 4 dice, hits on 3+. No success at all', 'f2 f2 f1 f1'],
@@ -804,7 +804,7 @@ st({
   fn: () => {
     card(5, 'NPO');
     act('r1', 'E');
-    mv('r1', [[15.3, 9.25]], { max: 6, charge: 1, l: 'Charge 6"' });
+    mv('r1', [[15.3, 9.25]], { max: 6, charge: 1, a: 'Charge' });
     dmg('drd', 7);
     dmg('r1', 12);
     ex('r1');
@@ -888,7 +888,7 @@ st({
     dmg('drd', 4);
     shot('grn', 't3', 'Bolt pistol');
     dmg('t3', 7);
-    mv('grn', [[13.0, 7.0]], { max: 2, l: '1.2"' });
+    mv('grn', [[13.0, 7.0]], { max: 2 });
     cp(0, -1);
     ply(0, 'F', 'Wrath of Vengeance', 'wov');
     S.np.disc.push(4, 9, 12, 1);
@@ -903,7 +903,7 @@ st({
       'The Grenadier gets an <b>Engage</b> order and sabotages the centre marker again: <b>4VP</b>.',
       'Card 12: no Screamer-Killer any more, skipped. The Redemptor shoots Termagant R3 in the corridor next to stronghold A: incapacitated.',
       'Card 1: Termagant T1 shoots the Redemptor: 4 damage (18/75).',
-      'All player operatives are expended, the NPOs still have ready ones: the Grenadier <b>counteracts</b>. With <b>Wrath of Vengeance</b> (1CP, 4CP left) he gets a second, different action: <b>Shoot</b> Termagant T3 with his bolt pistol (incapacitated), then <b>Reposition</b> 1.2" back towards the rubble (a counteraction allows no more than 2" of movement).',
+      'All player operatives are expended, the NPOs still have ready ones: the Grenadier <b>counteracts</b>. With <b>Wrath of Vengeance</b> (1CP, 4CP left) he gets a second, different action: <b>Shoot</b> Termagant T3 with his bolt pistol (incapacitated), then <b>Reposition</b> 1.2" (2") back towards the rubble (a counteraction allows no more than 2" of movement).',
       'Marker C under ruin C stays out of reach: T1, R2 and R6 guard it. So only two sabotages this Turning Point and no Sabotage point: that would need three.',
     ]),
   f: { all: 1, d: 36 },
