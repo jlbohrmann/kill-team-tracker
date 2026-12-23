@@ -301,7 +301,9 @@ const STATS = [
     s.is((await s.run('state')).act.ap, 1, 'AP');
     s.is((await s.run('targets')).filter(id => ids[0].includes(id)), [], 'friendly operatives that can be the first one');
     await s.run('test', s.b, 2, true);
+    s.ok(!(await s.run('targets')).includes(s.b), 'the same operative can take the test twice');
     await s.run('test', e1, 2, false);
+    s.ok(!(await s.run('targets')).includes(s.b), 'the first operative can take the test again after the second one');
     await s.run('test', e2, 3, false);
     await s.run('test', m1, 2);
     await s.run('testEnd');
@@ -353,6 +355,9 @@ const STATS = [
     s.is(await left(), [2], 'during the first activation');
     await s.run('end');
     s.is(await left(), [1], 'after one activation');
+    await s.run('counter', ids[0][2]);
+    await s.run('end');
+    s.is(await left(), [1], 'after counteracting');
     await s.run('activate', ids[0][1]);
     await s.run('end');
     s.is(await left(), [], 'after two activations');
@@ -986,6 +991,16 @@ const LIMITS = [
     await s.run('end');
     await s.run('activate', s.a, 'Engage');
     s.is(await left(), 1, 'uses after one action with two targets');
+  }],
+  ['limited.own', 'Grenadier: its own grenades are not counted, those of the kill team stay for the others', async s => {
+    for (const [team, op, foe] of [[AoD, 'aig', [PM, 'mp']], [PM, 'bomb', [AoD, 'iw']]]) {
+      await s.meet([team, op], foe, { equip: [['krak']], active: 0 });
+      const x = { mode: 'shoot', att: s.a, def: s.b, weapon: 'Krak grenade', a: [1, 1, 1, 1], d: [1, 1, 1], c: { cover: 'none' } };
+      for (let i = 0; i < 3; i++) await s.run('hit', x);
+      await s.run('aim', { mode: 'shoot', att: s.a, def: s.b });
+      s.is((await s.run('weapons', 0)).filter(w => w[0] === 'Krak grenade').map(w => w[1]), [false], `${op}: a fourth krak grenade`);
+      s.is((await s.run('eq', 0)).krak, 2, `${op}: krak grenades left for the others`);
+    }
   }],
   ['limited.blight', 'Blight Grenades: at most twice per battle', async s => {
     await s.meet([PM, 'icon'], [AoD, 'iw'], { equip: [['Blight Grenades']], active: 0 });
