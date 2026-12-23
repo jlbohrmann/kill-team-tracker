@@ -93,7 +93,7 @@ const TUTF = {
       li =
         "<li>In every TP there is a roll-off. The winner decides who takes the initiative.</li><li>A tie in TP 1: the player who didn't have the initiative during the battle setup decides.</li><li>A tie from TP 2: the player who did <b>not</b> have the initiative in the previous TP decides.</li>";
     return {
-      b: `<p>The player with the initiative activates first and decides the order in which simultaneous rules are resolved. This is how it works in ${esc(P.n)}:</p><ul>${li}</ul><p class="tt-tip">In the “Initiative” step, tap who won, or “Tie”. The tracker calculates the rest.</p>`,
+      b: `<p>The player with the initiative activates first and decides the order in which simultaneous rules are resolved. This is how it works in ${esc(P.n)}:</p><ul>${li}</ul><p class="tt-tip">In the “Initiative” step, roll, or tap who won. The tracker asks one player at a time and then lets the winner decide.</p>`,
     };
   },
   gambit: pk => ({

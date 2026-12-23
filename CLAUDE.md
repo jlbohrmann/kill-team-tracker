@@ -12,6 +12,9 @@ Never read or edit `index.html`, `source/`, `download/`, `versions/` (generated,
 3. `python3 tools/build.py && node tools/test.cjs && node tools/test-flow.cjs` (about 40 s: random clicks in all modes, all example steps, movement rules; then the scripted game flow: undo, gambits, action limits, re-rolls, D3).
    Activation: fixed steps and the moment of every Firefight Ploy (table `MOM`) in `src/ui/activation.js`, guided attacks in `src/dice/attack.js`;
    `node tools/test-attack.cjs` plays every kind of attack, every ploy and every interruption (20 s, `--only shot|fight|...`, `--shots DIR`).
+   Crit Ops and Tac Ops (mission actions, gambits, questions at the end of the Turning Point, VP): tables in `src/rules/ops.js`, screens in `src/ui/ops.js`;
+   `node tools/test-ops.cjs` plays every one of 2025 and 2026 and checks the VP (30 s, `--only NAME`, `--shots DIR`). An op without an entry falls back to the
+   general “Mission action”, VP entered by hand and confirmed (all of Approved Ops 2024).
    After changing steps or what they require: `node tools/test-stuck.cjs` plays every mode, pack and mission to the end with random taps and fails when a step cannot be left (about 1 min; `--only pvp|pve|njo|nvs`).
    Testing mode (⋯ menu of the app: a real game with 2 Turning Points, `src/app/testing.js`, how to remove it is written there): `node tools/test-testing.cjs`
    and `node tools/test-stuck.cjs --testing`. It uses the steps and checks of the real game, so changes there need nothing extra.

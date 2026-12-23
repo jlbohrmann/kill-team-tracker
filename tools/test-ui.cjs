@@ -178,7 +178,7 @@ function screens(mode, variant) {
       }
     }
     add(`${mode} incapacitated question`, () => { const G = game('fire', 2, { pack: 'ao26' }); ev('push()'); const o = G.ops[1][1]; o.w = 0; o.inc = true; ev('flowRender()'); });
-    const roll = (st, s) => { const G = game(st, 2, { pack: 'ao26' }); G.init = null; G.rollWin = null; G.setupWin = null; G.cards = [{ rr: false, m2: false }, { rr: false, m2: false }]; render(); tap('[data-a=ro-roll]'); for (let i = 0; i < s; i++) tap('[data-a=ro-pass]'); };
+    const roll = (st, s) => { const G = game(st, 2, { pack: 'ao26' }); G.init = null; G.rollWin = null; G.setupWin = null; G.cards = [{ rr: false, c2: false }, { rr: false, c2: false }]; render(); tap('[data-a=ro-roll]'); for (let i = 0; i < s; i++) tap('[data-a=ro-pass]'); };
     for (const s of [0, 1, 2]) add(`${mode} initiative card question ${s}`, () => roll('init', s));
     add(`${mode} set-up roll-off`, () => roll('pre-setup', 0));
     add(`${mode} one player has placed everything`, () => { game('pre-deploy', 1); tap('[data-a="o:dep"]'); });

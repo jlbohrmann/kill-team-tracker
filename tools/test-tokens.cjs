@@ -50,7 +50,8 @@ const NEW = {
   await Promise.all(teams.map(async t => {
     const foe = t === 'angel-of-death' ? 'plague-marines' : 'angel-of-death', p = await open([t, foe]);
     const r = await p.ev(t => {
-      const out = [], bad = (c, m) => { if (!c) out.push(t + ' ' + m); }, vis = (s, o, k) => [...document.querySelectorAll('#step .tkb')].some(b => b.dataset.k === `tok|${s}|${o.id}|${k}`);
+      const out = [], bad = (c, m) => { if (!c) out.push(t + ' ' + m); }, vis = (s, o, k) => [...document.querySelectorAll('#p-ops .tkb')].some(b => b.dataset.k === `tok|${s}|${o.id}|${k}`);
+      S.tab = 'ops'; render(); // both teams are listed in the Operatives tab
       let n = 0;
       (TOKT[t] || []).concat(TOKT['*']).forEach(D => {
         n++;
