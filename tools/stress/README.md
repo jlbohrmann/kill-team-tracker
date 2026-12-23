@@ -53,7 +53,9 @@ are compared with the reference, their tokens are switched on and looked for on 
     cp -r src tools version.json /tmp/try/ && cd /tmp/try       then change one rule in /tmp/try/src
     python3 tools/build.py && node tools/stress.cjs --quick --only "status tokens" --file /tmp/try/source/artifact.html
 
-It has to print `NEW`. When the suite was built, this was done with more than 200 mistakes.
+It has to print `NEW`. When the suite was built, this was done with 148 mistakes: 36 typical ones chosen by hand (all are noticed) and 112
+at random places of the code (a number, a comparison, a missing line). Of the 98 random ones that change anything, 95 are noticed here and
+two by `test-flow.cjs`; the last one only writes a line into the log twice.
 
 ## Before and after a clean-up of the code
 
@@ -78,8 +80,9 @@ function gets another name, the test says which one is missing; adapt it there a
 | `known.json` | weaknesses that are known and not fixed yet |
 | `worker.cjs`, `report.cjs` | runs one part; writes the report |
 
-A part is `{ name, what, run(t) }`. `t.app()` opens the tracker, `app.run('start', …)` starts a game, `t.check(ok, id, example)` counts a check
-and reports a difference, `t.log(x)` remembers a result for `--compare`.
+A part is `{ name, what, run(t) }`; the longest ones have `order: 1` or `2` and start first. `t.app()` opens the tracker,
+`app.run('start', …)` starts a game, `t.check(ok, id, example)` counts a check and reports a difference, `t.log(x)` remembers a result for
+`--compare`. In every part each tap is watched: one that changes the game without an undo step is reported as `battle.noundo`.
 
 ## What it cannot see
 

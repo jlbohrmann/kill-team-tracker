@@ -25,6 +25,7 @@ const NEEDS = [
   'S', 'g', 'render', 'defS', 'D', 'defD', 'evalAtk', 'defPlan', 'resolveShot', 'atkOf', 'accOf', 'effDmg', 'onDiceClick', 'onDiceField', 'renderDice', 'wpObj', 'tplOf', 'tdOf',
   'TD', 'TEAM', 'MODES', 'PACKS', 'PACKLIST', 'MISSIONS', 'NMIS', 'NPOD', 'NPOC', 'NPOW', 'NWP', 'NTR', 'NALG', 'NSZ', 'NTAB', 'NFIX', 'XR', 'EQUIP', 'KZ', 'UACT', 'CTX', 'APE', 'TOKT', 'TMKT', 'BASEACT', 'WR', 'PLOYX', 'OPX', 'UTX',
   'setupProblem', 'canAdvance', 'startGame', 'ploySync', 'undo', 'redo', 'infoContent', 'frApl', 'moveNow', 'isInj', 'total', 'opVP', 'grade', 'pve', 'nem', 'ktMigrate', 'fxOwn', 'fxPloys', 'fxAlways', 'nemProf', 'nemErr', 'ployWhy', 'tokBar',
+  'd6', 'tmkDefs', 'K', 'KW', 'kwKey', 'GLN', 'SK',
 ];
 
 /* ================= library inside the page ================= */
@@ -490,6 +491,8 @@ function LIB(o) {
       tp: g0.tp, step: g0.step, init: g0.init, first: g0.setupWin, turn: g0.turn, over: !!g0.over, cp: g0.cp.slice(), vp: [0, 1].map(s => (pve() && !nem() ? 0 : total(s))),
       ops: g0.ops.map(l => l.map(o => T.op(o.id))), act: g0.act ? { side: g0.act.s, id: g0.act.id, counter: !!g0.act.ca, done: g0.act.acts.map(x => x[0]), ap: g0.act.acts.reduce((n, x) => n + x[1], 0) } : null,
       pend: (g0.pend || []).map(p => p.txt), log: g0.log.slice(0, 12),
+      mission: g0.nm, roles: (g0.mv || {}).roles, // Nemesis missions
+      marks: Object.entries(g0.mks || {}).filter(([, m]) => m).map(([i, m]) => [+i, m.st, m.o]), // objective markers: [number, state, player]
     };
   };
   /* changes a value for the test (a situation that would take many clicks): {w, order, ready, tok: {poison: 1}, gore, cp};
@@ -851,6 +854,7 @@ function LIB(o) {
     return {
       tab: S.tab, mode: d.mode, att: d.aop, def: d.dop, sides: [d.as, d.ds], wounds: d.aW, injured: !!c.injA, rolled: !!d.res,
       boxes: $$('#p-dice [data-df^="opt."]').filter(e => e.checked && !e.disabled).map(e => e.closest('label').textContent.trim()),
+      own: $$('#p-dice [data-df^="opt.0."]').filter(e => e.checked).map(e => e.dataset.df.slice(6)).sort(), // options of the attacker
       cover: c.cover, vantage: +c.van || 0, obscured: !!c.obs, near: !!c.near2, assist: [+c.assA || 0, +c.assD || 0],
     };
   };
@@ -1014,6 +1018,8 @@ function LIB(o) {
     return '';
   };
   T.atk = () => [atkOf('aw'), atkOf('dw')];
+  /* the team markers that a player can place in the killzone now */
+  T.markers = s => tmkDefs(s).map(m => m.n);
   /* effects the tracker lists for an operative */
   T.effects = id => {
     const [s, o] = need(id);
@@ -1040,6 +1046,38 @@ function LIB(o) {
           b = tick(k);
         return [n, a === !was && b === was];
       });
+  };
+  /* every choice of every selection on the pages of the setup, or max of each; [what, does the setup show it?] */
+  T.choices = (x, max) => {
+    const L = [],
+      all = () => $$('#setup select'),
+      same = e => all().find(y => JSON.stringify(y.dataset) === JSON.stringify(e.dataset));
+    for (const page of ['gen', 'p0', 'p1']) {
+      const show = () => {
+        T.setup(x);
+        S.stab = page;
+        render();
+      };
+      show();
+      for (const e of all())
+        for (const [i, o] of [...e.options].entries()) {
+          if (i && e.options.length > max && rnd() * e.options.length > max) continue; // the first one is usually "nothing"
+          show();
+          const now = same(e);
+          if (!now) continue;
+          now.value = o.value;
+          now.dispatchEvent(new Event('change', { bubbles: true }));
+          const after = same(e); // a choice can lead to a setup without this selection, or without this choice
+          if (/^(kz|layout|nm|nv|mode|pack|mission)$/.test(e.dataset.f || e.dataset.nf || ''))
+            try {
+              K.build(true); // the tracker itself says nothing when the map cannot be built
+            } catch (er) {
+              L.push([`map of ${o.text}`, false, er.message]);
+            }
+          L.push([`${e.getAttribute('aria-label') || (e.closest('label') || e).firstChild.textContent.trim() || Object.values(e.dataset).join(' ')}: ${o.text}`, !after || after.value === o.value || ![...after.options].some(y => y.value === o.value)]);
+        }
+    }
+    return L;
   };
   T.info = k => {
     const c = infoContent(k);
@@ -1272,8 +1310,6 @@ function LIB(o) {
       if (!g1) break;
       out.seen[g1.tp + ' ' + g1.step] = 1;
       if (a) out.seen[a + (/^(do|f:ua|order)$/.test(a) ? ' ' + (key || e.dataset.v || '') : a === 'ploy' ? ' ' + label.replace(/\d.*/, '').trim() : '')] = 1;
-      /* every tap that changes the game can be taken back */
-      if (!g1.over && S.hist.length === hist && same(1) !== quiet) hit('noundo', `"${label}" changes the game, but undo does not take it back: ${differ(quiet, same(1))}`, [a || e.tagName, key, fields(quiet, same(1))].filter(Boolean).join(' '));
       /* nobody is activated twice in a Turning Point (NEMESIS operatives twice, Borewyrms any number of times) */
       if (last !== g1.tp) {
         last = g1.tp;
@@ -1357,6 +1393,30 @@ function LIB(o) {
     render();
     return ['step', 'score'].concat(S.tab === 'kz' ? [] : ['side']).map(i => document.getElementById(i).innerText.replace(/\s+/g, ' ')).join('\n');
   };
+  /* every tap that changes the game has to leave an undo step. Watched in all parts of the test, reported at the end of each part (worker.cjs) */
+  const undoless = new Map(),
+    before = new WeakMap(),
+    FREE = /^(start|resetall|newgame|rematch|tosetup|tut|undo|redo|unact|ck$)/, // begin or leave a game, are an undo themselves, or only a list to tick off
+    withoutLog = () => {
+      const l = S.g.log;
+      S.g.log = 0;
+      const s = JSON.stringify(S.g);
+      S.g.log = l;
+      return s;
+    };
+  for (const ty of ['click', 'input', 'change']) {
+    document.addEventListener(ty, ev => void (S.g && S.view === 'game' && before.set(ev, [S.hist.length, withoutLog()])), true);
+    window.addEventListener(ty, ev => {
+      const [steps, old] = before.get(ev) || [],
+        e = ev.target.closest('[data-a],[data-f],[data-df],[data-nf],[data-g]') || ev.target,
+        name = e.dataset.a || e.dataset.f || e.dataset.df || e.dataset.nf || e.tagName;
+      if (!old || !S.g || S.hist.length !== steps || FREE.test(name)) return;
+      const now = withoutLog(),
+        key = now !== old && [name, e.dataset.k, fields(old, now)].filter(Boolean).join(' ');
+      if (key && !undoless.has(key)) undoless.set(key, `"${(e.textContent || e.value || name).trim().replace(/\s+/g, ' ').slice(0, 40)}" (${S.g.step}) changes the game, but undo does not take it back: ${differ(old, now)}`);
+    });
+  }
+  T.undoless = () => [...undoless];
   /* takes back everything since mark(); returns [] = the state of then, or [kind of difference, difference] */
   let marked = null;
   T.mark = () => {
@@ -1400,13 +1460,15 @@ async function open(browser, file, o) {
   await lib();
   const run = (name, ...a) => page.evaluate(([n, l]) => window.KTS[n](...l), [name, a]);
   let loads = 0;
+  const kept = []; // what the pages before a reload had collected
   /* closes and opens the tracker again, like a phone that needed the memory; plain = without the extra content (o.ktx) */
   const reload = async plain => {
+    kept.push(...(await run('undoless')));
     await page.goto(url + (plain ? '?plain' : ''));
     await lib();
     await run('seed', 1000 + ++loads); // not the same random numbers again: they are also the ids of new operatives
   };
-  return { page, errors, run, reload, close: () => page.close() };
+  return { page, errors, run, reload, close: () => page.close(), undoless: async () => kept.concat(await run('undoless')) };
 }
 
 module.exports = { open, NEEDS };

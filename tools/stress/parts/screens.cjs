@@ -79,7 +79,12 @@ const part = size => ({
         }
         await app.run('show', 'ops');
         const ops = (await app.run('state')).ops;
-        if (!(await app.run('effects', ops[0][1].id)).ploys.concat((await app.run('effects', ops[1][1].id)).ploys).some(n => n.startsWith(ploy))) continue; // nothing that lasts
+        if (!(await app.run('effects', ops[0][1].id)).ploys.concat((await app.run('effects', ops[1][1].id)).ploys).some(n => n.startsWith(ploy))) {
+          const { ploys } = t.official.teams[own.key] || { ploys: [] },
+            lasts = ((ploys.find(p => p[0] === ploy) || [])[2] || []).some(x => /^(dice|weaponrule|ignore|stat)$/.test(x));
+          t.check(!lasts, 'screen.ploy.missing', `${ploy} is in use and changes attacks or values until the end of the Turning Point, but it is not in the overview of any operative`);
+          continue;
+        }
         for (const side of [0, 1]) {
           if (side) await app.run('end');
           await app.run('activate', ops[side][1].id, 'Engage');

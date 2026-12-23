@@ -350,7 +350,9 @@ const STATS = [
             const y = await s.op(id),
               inj = w * 2 < o.w;
             s.is([y.injured, y.move], [inj, inj ? Math.max(4, o.mv - 2) : o.mv], `${o.n} with ${w} of ${o.w} wounds: injured, Move`);
-            if (inj) s.ok(/Injured/.test(await s.run('shown', id)), `${o.n}: injured is not shown`);
+            const text = await s.run('shown', id);
+            if (inj) s.ok(/Injured/.test(text), `${o.n}: injured is not shown`);
+            s.ok(text.includes(`Move ${y.move}"`), `${o.n} with ${w} wounds: the Move that counts now is not shown`);
           }
         }
       }
@@ -371,6 +373,30 @@ const STATS = [
       s.is([h.tab, h.mode, h.att, h.sides, h.wounds], ['dice', mode, id, [0, 1], (await s.op(id)).w], `${mode}: page, kind of attack, attacker, sides, wounds`);
       s.is([h.injured, h.rolled, h.boxes], [false, false, []], `${mode}: injured, dice, options that are ticked`);
       if (mode === 'shoot') s.is([h.cover, h.vantage, h.obscured, h.near], ['none', 0, false, false], 'cover, Vantage, obscured, within 2" at the start of the next attack', 'status.helper.conditions');
+    }
+  }],
+  ['helper.same', 'A Shoot or Fight action opens the dice helper exactly as if the operative were selected there by hand', async s => {
+    for (const x of s.t.data.teams) {
+      await s.run('start', { teams: [x.key, x.key === AoD ? PM : AoD] }, 'fire', {});
+      const { ops } = await s.run('state');
+      for (const o of ops[0]) {
+        await s.run('activate', o.id, 'Engage');
+        for (const [k, mode] of [['sht', 'shoot'], ['fgt', 'fight']]) {
+          const a = (await s.run('actions'))[k];
+          if (!a || a[2]) continue;
+          const mine = async () => {
+            const h = await s.run('helper');
+            return [h.mode, h.att, h.wounds, h.injured, h.own];
+          };
+          const other = () => s.run('aim', { mode, att: ops[1][0].id, def: o.id }); // somebody else is the attacker
+          await other();
+          await s.run('act', k);
+          const first = await mine();
+          await other();
+          await s.run('aim', { mode, att: o.id, def: ops[1][0].id });
+          s.is(first, await mine(), `${o.name}, ${mode}: attacker, wounds, injured and ticked options`);
+        }
+      }
     }
   }],
   ['helper.poison', 'A fight opened by the action: Toxic weapons of the enemy take the Poison token of the attacker into account', async s => {
@@ -477,6 +503,18 @@ const GORE = [
     await s.run('tapFor', 'f:bleed', s.b);
     s.is([(await s.op(s.a)).gore, (await s.op(s.b)).tok.bleed], [1, undefined], 'Gore Tank and token');
   }],
+  ['gore.bleeding.gained', 'Bleeding: an enemy operative gains the token when the dual autopistols of the Inciter inflict damage but do not incapacitate it', async s => {
+    const inc = s.t.data.teams.find(x => x.key === GM).ops.find(o => o.k === 'inc'),
+      hit = [6, 6, 6, 6, 6, 6],
+      miss = [1, 1, 1, 1, 1, 1];
+    for (const w of inc.wp.filter(w => w[1] === 'R'))
+      for (const [a, wounds, want] of [[hit, 14, true], [miss, 14, false], [hit, 1, false]]) {
+        await s.meet([GM, 'inc'], [AoD, 'iw'], { put: [null, { w: wounds }], active: 0 });
+        await s.run('act', 'sht');
+        await s.run('hit', { mode: 'shoot', att: s.a, def: s.b, weapon: w[0], a, d: [1, 1, 1], c: { cover: 'none' } });
+        s.is(!!(await s.op(s.b)).tok.bleed, want, `${w[0]}, ${a === hit ? 'hits' : 'no hit'}, ${wounds} wounds: Bleeding token`);
+      }
+  }],
   ['gore.incite', 'Incite the Hunt: a kill from more than 2" away increases the Gore Tank of one Goremonger within 8"', async s => {
     await s.meet([GM, 'inc'], [AoD, 'iw'], { put: [{ gore: 0 }, { w: 2 }], active: 0 });
     await s.run('act', 'sht');
@@ -555,11 +593,14 @@ const LIMITS = [
     await s.meet(x[def], x[1 - def], { active: 0 });
     await s.run('act', 'fgt');
     await s.run('aim', { mode: 'fight', att: s.a, def: s.b });
+    s.ok(await s.run('says', 'Bladed Stance'), 'not mentioned before the roll', 'status.bladed.hint');
     await s.run('openFight', { a: [4, 4, 4, 1, 1, 1], b: [4, 4, 4, 1, 1, 1] });
     s.ok((await s.run('controls', 'Bladed')).some(b => !b.off), 'the fight offers nothing for it');
     if (!def) return;
-    await s.run('fightDo', 'n', 'strike');
-    s.is((await s.run('controls', 'Bladed')).length, 0, 'buttons for it after the first success was resolved');
+    for (const who of ['the attacker', 'both']) {
+      await s.run('fightDo', 'n', 'strike');
+      s.is((await s.run('controls', 'Bladed')).length, 0, `buttons for it after ${who} resolved a success`);
+    }
   }]),
   ...[0, 1].map(def => ['retribution.' + (def ? 'defender' : 'attacker'), `Fanatical Retribution: incapacitated while ${def ? 'retaliating' : 'fighting'}, the Persecutor strikes with one of its unresolved successes`, async s => {
     const x = [[SA, 'pers'], [AoD, 'aiw']],
@@ -825,6 +866,17 @@ const LIMITS = [
     await s.meet([GM, 'asp'], [AoD, 'iw'], { equip: [['Bloody Cadaver']] });
     await s.run('go', 'ready', 2, {});
     s.ok(/Cadaver/.test(await s.run('text', '#step')), 'not mentioned in the Ready step of Turning Point 2 (only a short message when a marker was placed on the map)');
+  }],
+  ['markers', 'Markers of equipment and ploys can be placed only when the equipment was selected or the ploy is in use', async s => {
+    for (const x of s.t.data.teams.filter(x => x.markers.length))
+      for (const m of x.markers) {
+        const eq = x.eq.includes(m),
+          ploy = x.ploys.some(p => p[0] === m);
+        for (const on of [0, 1]) {
+          await s.run('start', { teams: [x.key, x.key === AoD ? PM : AoD], equip: [eq && on ? { ['f:' + m]: 1 } : {}] }, 'fire', { ploys: [ploy && on ? [m] : [], []] });
+          s.is((await s.run('markers', 0)).includes(m), !!on || !(eq || ploy), `${m} ${on ? 'selected' : 'not selected'}: the marker is offered`);
+        }
+      }
   }],
   ['npo', 'Statuses on NPOs: Poison, Blaze and Stun work in the games against NPOs', async s => {
     for (const [team, op, tok] of [[PM, 'mp', 'poison'], [SA, 'prea', 'blaze']]) {

@@ -5,6 +5,7 @@ const { games, setup } = require('./battle.cjs'),
 
 module.exports = {
   name: 'texts',
+  order: 1,
   what: 'all pages, tabs and info boxes of every team, mode, pack and mission: they open, nothing is broken, nothing is left in German',
   async run(t) {
     const app = await t.app(),
@@ -47,9 +48,15 @@ module.exports = {
       }
     }
     boxes.clear();
+    const modes = new Set();
     for (const g of games(t)) {
       t.seen(g.name);
       const x = setup(t, g.x);
+      if (!modes.has(g.x.mode)) {
+        modes.add(g.x.mode);
+        (await app.run('choices', x, t.quick ? 5 : 1000)).forEach(([what, ok, why]) => t.check(ok, why ? 'setup.map' : 'setup.choice', `setup, ${g.name}: ${why ? `${what}: ${why}` : `"${what}" cannot be chosen`}`, why || what.split(':')[0]));
+        app.errors.splice(0).forEach(e => t.find('text.error', `setup, ${g.name}, one choice after the other: ${e}`));
+      }
       await app.run('setup', x);
       await look('setup, ' + g.name);
       for (const step of ['gambit', 'fire']) {

@@ -487,6 +487,34 @@ const RULES = [
     const x = await s.run('op', id);
     s.is([x.w, x.tok.poison], [2, 1], 'wounds and token in the next Turning Point');
   }],
+  ['rolloff', 'Roll-off in the tracker: the higher dice wins; a tie before the battle is rolled again, later it goes to the player without the initiative; a winner tapped by hand replaces the roll', async s => {
+    const says = async () => ((await s.run('text', '#step')).match(/\w+ wins the roll-off, \d to \d|Tie, \d to \d/) || ['nothing'])[0],
+      roll = async (dice, who, want, text) => {
+        await s.run('dice', dice);
+        await s.run('press', '#step [data-a=ro-roll]');
+        s.is([(await s.run('state'))[who], await says()], want, `${text}, dice ${dice.join(' ')}: winner, text`);
+      };
+    for (const pack of s.t.data.packs.filter(p => p !== 'joint')) {
+      await s.run('start', { pack, teams: [AoD, PM] }, 'pre-setup', {});
+      await roll([2, 5], 'first', [1, 'Ben wins the roll-off, 5 to 2'], `${pack}, before the battle`);
+      await roll([4, 4, 6, 1], 'first', [0, 'Anna wins the roll-off, 6 to 1'], `${pack}, before the battle`);
+      await s.run('press', '#step [data-a=setupwin][data-s="1"]');
+      s.is([(await s.run('state')).first, await says()], [1, 'nothing'], `${pack}, before the battle, Ben tapped by hand: winner, text`);
+      const had = (await s.run('go', 'fire', 1, { winner: 0 })).init;
+      await s.run('go', 'init', 2, { winner: 0, skip: 1 });
+      await roll([3, 6], 'init', [1, 'Ben wins the roll-off, 6 to 3'], `${pack}, Turning Point 2`);
+      await roll([4, 4], 'init', [1 - had, 'Tie, 4 to 4'], `${pack}, Turning Point 2, player ${had + 1} had the initiative`);
+      await s.run('press', `#step [data-a=rollwin][data-s="${had}"]`);
+      s.is([(await s.run('state')).init, await says()], [had, 'nothing'], `${pack}, Turning Point 2, the other player tapped by hand: winner, text`);
+    }
+  }],
+  ['critop', 'Preliminary Ops: a D3 decides the Crit Op, 1 Secure, 2 Loot, 3 Transmission', async s => {
+    await s.run('start', { pack: 'prelim', teams: [AoD, PM] }, 'pre-setup', {});
+    for (const [i, n] of ['Secure', 'Loot', 'Transmission'].entries()) {
+      await s.run('d3', i + 1);
+      s.ok((await s.run('text', '#step')).includes('Selected: ' + n), `a ${i + 1} does not select ${n}`);
+    }
+  }],
   ['gambits', 'Strategic gambits: the player with the initiative begins, then they alternate; two passes in a row end the step; the same in every Turning Point', async s => {
     for (const w of [0, 1]) {
       const mine = [['Indomitus', 'And They Shall Know No Fear'], ['Cloud of Flies', 'Lumbering Death']][w],
@@ -509,6 +537,7 @@ const RULES = [
         await s.run('tap', 'Pass');
         await s.run('tap', 'Pass');
         await turn('over', at + 'after two passes');
+        s.ok(await s.run('ploy', 1 - w, w ? 'Indomitus' : 'Cloud of Flies'), at + 'after two passes: a ploy is still possible');
         await s.run('unploy', w, mine[1]);
         await turn('first', at + 'after a ploy was taken back');
         await s.run('tap', 'Pass');

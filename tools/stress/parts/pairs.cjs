@@ -12,6 +12,7 @@ class Pair extends Situation {
   constructor(t, app, on, foe) {
     super(t, app, on[0][0], foe);
     this.on = on;
+    this.name = on.flat().map(x => x.rule).join(' + ');
     this.tactics = first(on[0], 'tactics') || this.tactics;
     this.tok = [0, 1].map(i => Object.assign({}, ...on[i].map(x => x.tok), ...on[1 - i].map(x => x.foeTok)));
     this.foe = Object.assign({}, foe, { c: Object.assign({}, ...on.flat().map(x => x.c), foe.c) });
@@ -63,6 +64,7 @@ class Pair extends Situation {
 
 module.exports.parts = ['shoot', 'fight'].map(mode => ({
   name: 'pairs ' + mode,
+  order: 1,
   what: `two rules at once when ${mode === 'shoot' ? 'shooting' : 'fighting'}: every rule of the attacker with every rule of the target, and two rules on one operative`,
   async run(t) {
     const app = await t.app(),

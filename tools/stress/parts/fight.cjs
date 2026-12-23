@@ -42,7 +42,8 @@ module.exports = {
     if (!said) t.find('suite.said', 'the test cannot read the buttons of a fight any more: adapt "said" in app.cjs to the new words');
   },
 };
-/* replays the fight in the reference; returns the first difference */
+/* replays the fight in the reference; returns the first difference. k 'said' = everything is right except what a button announced
+   (ignored: it announced damage that a rule such as Iron Halo then ignores) */
 function compare(spec, got, q) {
   const f = R.fightStart(spec, q),
     same = (a, what) => {
@@ -55,7 +56,9 @@ function compare(spec, got, q) {
       if (!f.done && JSON.stringify(tk) !== JSON.stringify(a.tok)) return { k: 'dice', t: `${what}: successes left (critical, normal) ${JSON.stringify(a.tok)} instead of ${JSON.stringify(tk)}` };
       return null;
     };
-  let bad = same(got.start, 'start');
+  let bad = same(got.start, 'start'),
+    said = null,
+    was = got.start.left;
   if (bad) return bad;
   for (const [i, m] of got.log.entries()) {
     const key = l => l.map(x => x.join(' ')).sort().join(', '),
@@ -67,10 +70,13 @@ function compare(spec, got, q) {
     /* rules such as Disgustingly Resilient are rolled after the tap and can lower the damage */
     const foe = 1 - m.by,
       left = Math.max(0, m.after.left[foe]),
-      less = ([spec.att, spec.def][foe].mods || []).some(x => x.resist || x.resistAlways);
-    if (m.said !== null && (m.did[1] !== 'strike' ? m.said !== m.did[1] : less ? left < m.said : left !== m.said))
-      return { k: 'said', t: `step ${i + 1}: the button for "${m.did.join(' ')}" announces "${m.said}", the result is ${m.did[1] === 'strike' ? left + ' wounds left' : 'another one'}` };
+      mods = [spec.att, spec.def][foe].mods || [],
+      less = mods.some(x => x.resist || x.resistAlways),
+      ignored = mods.some(x => x.ignoreNormal) && m.did.join(' ') === 'n strike' && left === Math.max(0, was[foe]);
+    if (!said && m.said !== null && (m.did[1] !== 'strike' ? m.said !== m.did[1] : less ? left < m.said : left !== m.said))
+      said = { k: 'said', ignored, t: `step ${i + 1}: the button for "${m.did.join(' ')}" announces "${m.said}", the result is ${m.did[1] === 'strike' ? left + ' wounds left' : 'another one'}` };
+    was = m.after.left;
   }
-  return got.stuck ? { k: 'stuck', t: 'no button although the fight goes on' } : null;
+  return got.stuck ? { k: 'stuck', t: 'no button although the fight goes on' } : said;
 }
 module.exports.compare = compare;

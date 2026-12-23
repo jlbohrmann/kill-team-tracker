@@ -379,7 +379,7 @@ async function versus(s, x) {
   const d = s.t.data,
     alg = x.alg || 'IMPERIUM',
     own = teamOf(alg, PM);
-  await s.run('start', { mode: 'nvs', nv: x.nm || 'no1', nra: x.nra || 0, teams: [own, PM], rosters: [few(d, own), few(d, PM)], nem: [nemesis(d, alg, x.tr || ['Violent Demise']), nemesis(d, 'CHAOS', ['Violent Demise'])] }, x.to || 'fire', x.opt || {});
+  await s.run('start', { mode: 'nvs', nv: x.nst ? 'strat' : x.nm || 'no1', nst: x.nst, nra: x.nra || 0, teams: [own, PM], rosters: [few(d, own), few(d, PM)], nem: [nemesis(d, alg, x.tr || ['Violent Demise']), nemesis(d, 'CHAOS', ['Violent Demise'])] }, x.to || 'fire', x.opt || {});
   s.n = await s.run('nem', 0);
   s.e = await s.run('nem', 1);
   if (x.wounds) await s.run('put', s.n, { w: x.wounds });
@@ -388,7 +388,7 @@ async function versus(s, x) {
 async function against(s, x) {
   const d = s.t.data,
     npoKeys = x.npo || ['cadian', 'cadian', 'cadian'];
-  await s.run('start', { mode: 'njo', nm: x.nm || 'jo1', nalg: x.side || d.npoSide[npoKeys[0]], nrole: x.role, teams: [AoD, ''], rosters: x.mine ? [few(d, AoD)] : undefined, nnpo: npoKeys.map(k => ({ k })), nem: [x.mine ? nemesis(d, 'IMPERIUM', ['Violent Demise']) : null, x.nem ? nemesis(d, d.npoSide[npoKeys[0]], ['Violent Demise']) : null] }, x.to || 'fire', x.opt || {});
+  await s.run('start', { mode: 'njo', nm: x.nm || 'jo1', nalg: x.side || d.npoSide[npoKeys[0]], nrole: x.role, teams: [AoD, ''], rosters: x.mine ? [few(d, AoD)] : undefined, nnpo: npoKeys.map((k, i) => ({ k, name: (x.names || [])[i] })), nem: [x.mine ? nemesis(d, 'IMPERIUM', ['Violent Demise']) : null, x.nem ? nemesis(d, d.npoSide[npoKeys[0]], ['Violent Demise']) : null] }, x.to || 'fire', x.opt || {});
   s.n = await s.run('nem', 0);
   s.e = await s.run('nem', 1);
 }
@@ -619,6 +619,11 @@ const STORIES = [
     c = await s.run('draw', 1);
     s.is([c.offers, (await s.run('mission')).pool - pool], [[], 1], 'third activation with card 11: none, no point');
   }],
+  ['npo.names', 'NPOs of one kind can be told apart, and a name of your own is kept', async s => {
+    await against(s, { names: ['', '', 'Old Rex'] });
+    const l = (await s.run('state')).ops[1].map(o => o.name);
+    s.is([new Set(l).size, l[2]], [l.length, 'Old Rex'], 'different names, name of the third one');
+  }],
   ['npo.phase', 'NPOs do not counteract; when they are all expended, cards are still drawn until the players are done', async s => {
     await against(s, {});
     await s.run('expend', 1);
@@ -792,10 +797,38 @@ const STORIES = [
     await s.run('act', 'mis');
     s.is((await s.run('state')).vp[0], 1, 'VP after the first objective marker was removed in Turning Point 10');
   }],
+  ['mission.strategies', 'Nemesis Ops: the strategies of both players decide the mission and who is the Advancing, Holding or Manoeuvring player', async s => {
+    const name = ['', 'Advancing', 'Holding', 'Manoeuvring'],
+      mission = { 12: 'no4', 13: 'no3', 23: 'no2' }; // two equal strategies: Territorial Gains, without roles
+    for (const a of [1, 2, 3])
+      for (const b of [1, 2, 3]) {
+        await versus(s, { nst: [a, b], to: 'pre-setup' });
+        const x = await s.run('state');
+        s.is([x.mission, x.roles || null], a === b ? ['no1', null] : [mission[[a, b].sort().join('')], [name[a], name[b]]], `strategies ${name[a]} and ${name[b]}: mission, roles`);
+      }
+    /* the mission selected directly: one player is the first of its two roles */
+    for (const [nm, roles] of [['no2', ['Holding', 'Manoeuvring']], ['no3', ['Advancing', 'Manoeuvring']], ['no4', ['Advancing', 'Holding']]])
+      for (const nra of [0, 1]) {
+        await versus(s, { nm, nra, to: 'pre-setup' });
+        s.is((await s.run('state')).roles, nra ? roles.slice().reverse() : roles, `${nm} selected directly, player ${nra + 1} is the ${roles[0]} player: roles`);
+      }
+  }],
   ['mission.first', 'Fracture Defences: the Advancing player has the initiative before the battle', async s => {
     for (const nra of [0, 1]) {
       await versus(s, { nm: 'no4', nra, to: 'pre-deploy' });
       s.is((await s.run('state')).first, nra, `player ${nra + 1} advances: initiative in the setup`);
+    }
+  }],
+  ['mission.secure', 'Territorial Gains, Counterassault: Secure marks one objective marker; another choice moves it, a second tap takes it back', async s => {
+    for (const nm of ['no1', 'no3']) {
+      await versus(s, { nm });
+      await s.nextTP();
+      await s.run('activate', (await s.run('state')).ops[0].find(o => o.tpl).id);
+      await s.run('act', 'mis');
+      for (const [i, want] of [[0, [[0, 'sec', 0]]], [1, [[1, 'sec', 0]]], [1, []]]) {
+        await s.run('press', `#step [data-a="n:sec"][data-i="${i}"]`);
+        s.is((await s.run('state')).marks, want, `${nm}, after a tap on objective ${i + 1}: markers that are secured`);
+      }
     }
   }],
   ['mission.besieged', 'Besieged: from Turning Point 4 the Advancing player rolls a D6, on a 3+ another Turning Point follows', async s => {
@@ -805,6 +838,7 @@ const STORIES = [
       await s.run('go', 'endtp', 4, { skip: 1 });
       await s.run('dice', [v]);
       await s.run('tap', 'Roll D6');
+      s.ok((v < 3 ? /the battle ends/ : /another TP/).test(JSON.stringify((await s.run('state')).log[0])), `after a ${v}: the log says something else`);
       await s.run('press', '#step [data-a=next]');
       const x = await s.run('state');
       s.is([x.tp, x.step === 'end'], v < 3 ? [4, true] : [5, false], `after a ${v}: Turning Point, battle over`);
@@ -910,6 +944,7 @@ const STORIES = [
       const id = l[l.length - 1];
       await s.run('go', 'fire', 1, {});
       s.is((await s.run('op', id)).reserve, true, name + 'in reserve at the start of the Firefight phase');
+      if (side === 0) s.is(/activated in the first Turning Point, it is expended/.test(await s.run('text', '#step', 1)), kind === 'half', name + 'the step says that outflanking operatives are expended in TP 1');
       let x = await s.run('activate', id);
       if (kind === 'half') {
         s.is([(await s.run('op', id)).ready, x.act], [false, null], name + 'activated in TP 1: ready, active operative');
@@ -999,6 +1034,7 @@ const STORIES = [
 ];
 const rules = {
   name: 'nemesis rules',
+  order: 1,
   what: 'Nemesis and NPO rules as short stories: activations, action points, activation cards, mission actions, victory points',
   async run(t) {
     const app = await t.app();

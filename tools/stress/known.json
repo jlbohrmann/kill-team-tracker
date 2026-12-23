@@ -35,6 +35,17 @@
   "code": "src/dice/roller.js",
   "part": "attack angel-of-death"
  },
+ "fight.announced": {
+  "sev": "small",
+  "area": "Dice helper",
+  "title": "Fight with Iron Halo or Impending Apotheosis switched on: the button of the first normal strike still announces the full damage, sometimes even \"incapacitated\". The damage is then ignored.",
+  "fix": "Write \"0 damage\" and the name of the rule on the button.",
+  "code": "src/dice/roller.js: button d-strike",
+  "part": "pairs fight",
+  "on": [
+   "damage that is ignored"
+  ]
+ },
  "reroll.ceaseless.some": {
   "sev": "small",
   "area": "Dice helper",
@@ -839,6 +850,17 @@
   "part": "actions rules",
   "on": [
    "the limit of 2\" is not mentioned"
+  ]
+ },
+ "setup.choice": {
+  "sev": "small",
+  "area": "Setup",
+  "title": "Missions of the Nemesis Dossier: the list of layouts also offers the maps of the other missions. Choosing one has no effect, the map of the mission comes back at once.",
+  "fix": "Offer only the map of the mission and your own maps.",
+  "code": "src/ui/setup.js: layoutSel; src/map/layouts.js: nSyncLay",
+  "part": "texts",
+  "on": [
+   "Layout"
   ]
  },
  "actions.team.legal": {

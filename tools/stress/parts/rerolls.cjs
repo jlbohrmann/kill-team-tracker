@@ -13,6 +13,7 @@ async function roll(s, mode, a, b, w, dice, o) {
   await s.run('aim', { mode, att: s.a, def: s.b, c: mode === 'shoot' ? { cover: 'none' } : {} });
   await s.run('arm', 0, w[0]);
   if (w[1]) await s.run('arm', 1, w[1]);
+  if (o && o.rule) await s.run('press', `#p-dice [data-a=d-rule][data-w=aw][data-k=${o.rule}]`); // a weapon rule switched on by hand
   await s.run('shotNow', dice);
 }
 const done = async (s, grp) => (await s.run('rolled', grp)).map(x => (x[1] ? 1 : 0)).join('');
@@ -72,11 +73,13 @@ const STORIES = [
     for (const rule of Object.keys(own)) {
       /* a weapon that has the rule itself */
       const all = s.t.data.teams.flatMap(x => x.ops.flatMap(o => o.wp.filter(w => new RegExp('\\b' + rule, 'i').test(w[6]) && w[2] >= 4 && !/Accurate/.test(w[6])).map(w => ({ team: x.key, o, w }))));
-      for (const { team, o, w } of all.slice(0, 2)) {
+      const list = all.slice(0, 2);
+      if (!list.length) list.push({ team: AoD, o: { k: 'iw' }, w: ['Bolt rifle', 'R', 4, 3, 3, 4, rule], hand: { balanced: 'bal', ceaseless: 'cea', relentless: 'rel' }[rule] });
+      for (const { team, o, w, hand } of list) {
         const shoot = w[1] === 'R',
           foe = team === AoD ? [PM, 'icon'] : [AoD, 'iw'],
           hit = +w[3];
-        await roll(s, shoot ? 'shoot' : 'fight', [team, o.k], foe, [w[0], shoot ? '' : foe[0] === PM ? 'Plague knife' : 'Fists'], { a: own[rule].concat(6, 6, 6), d: [1, 2, 4], b: [1, 2, 4, 5] });
+        await roll(s, shoot ? 'shoot' : 'fight', [team, o.k], foe, [w[0], shoot ? '' : foe[0] === PM ? 'Plague knife' : 'Fists'], { a: own[rule].concat(6, 6, 6), d: [1, 2, 4], b: [1, 2, 4, 5] }, hand && { rule: hand });
         const bad = own[rule].slice(0, 4).map(v => v < hit);
         if (!(await s.run('controls', 're-roll fails')).length) {
           s.no(`${w[0]} (${w[6]}): no such button`);

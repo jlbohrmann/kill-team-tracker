@@ -108,7 +108,10 @@ class Situation {
       t.count();
       const fits = eff => {
         const spec = this.spec(s, eff);
-        if (!this.shoot) return !!R.explain(q => compare(spec, got[i], q), x => !x, FQUIRKS);
+        if (!this.shoot) {
+          let x = null;
+          return R.explain(q => (x = compare(spec, got[i], q)), () => !x || x.k === 'said', FQUIRKS) && { said: x };
+        }
         const poison = spec.att.w.x.includes('Poison') || (eff && (this.e.own || []).some(m => m.x));
         return !!R.explain(q => R.shoot(spec, q), x => KEYS.every(k => x[k] === got[i][k]) && (!poison || !this.e.own || !this.e.own.some(m => m.x) || got[i].poison === undefined || got[i].poison === x.poison), QUIRKS);
       };
@@ -119,6 +122,7 @@ class Situation {
       if (this.shoot) JSON.stringify(R.shoot(this.spec(s, true))) !== JSON.stringify(R.shoot(this.spec(s, false))) && dif++;
       else dif++;
       if (!a && !ex) ex = this.show(s, got[i]);
+      if (a && a.said) t.find('fight.announced', `${this.show(s, got[i])} (${this.name || this.e.rule})`, a.said.ignored ? 'damage that is ignored' : this.name || this.e.rule);
     });
     return { n, w, o, dif, ex, log: this.shoot ? got.map(x => [x.C, x.N, x.dice, x.CS, x.NS, x.dmg, +x.valid]) : got.map(x => x.log.map(y => y.after.left.join('/')).join(' ')) };
   }

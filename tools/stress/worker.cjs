@@ -66,7 +66,10 @@ async function work(part, o) {
     out.crash = String(e.stack || e).split('\n').slice(0, 6).join('\n');
   }
   flush();
-  apps.forEach(a => a.errors.forEach(e => t.find('page.error', e)));
+  for (const a of apps) {
+    a.errors.forEach(e => t.find('page.error', e));
+    for (const [on, text] of await a.undoless().catch(() => [])) t.find('battle.noundo', 'every tap that changes the game can be taken back: ' + text, on);
+  }
   out.seen = seen.size;
   await br.close();
   process.send(out, () => process.exit(0));
