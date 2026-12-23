@@ -1,62 +1,4 @@
 {
- "dice.tieCrit": {
-  "sev": "critical",
-  "area": "Dice helper",
-  "title": "A critical success gets through although the defender could have blocked it: when a normal and a critical success do the same damage, the tracker blocks the normal one. Blaze tokens are therefore given too often.",
-  "fix": "Block the critical success first when the damage is the same.",
-  "code": "src/dice/roller.js: resolveShot",
-  "note": "With Disgustingly Resilient compare the average damage after its rolls: one hit of 4 can lose 1 damage, two hits of 2 cannot.",
-  "part": "attack sanctifiers"
- },
- "dice.resistDev": {
-  "sev": "critical",
-  "area": "Dice helper",
-  "title": "Disgustingly Resilient also reduces the damage of Devastating. The official FAQ says that this damage cannot be reduced.",
-  "fix": "Leave the damage of Devastating out of the 4+ rolls.",
-  "code": "src/dice/roller.js: resolveShot",
-  "part": "status stats",
-  "on": [
-   "wounds left of 14 after 3 damage of Devastating and 3 of the critical success, all rolls 6: 8 instead of 9"
-  ]
- },
- "dice.rendAuto": {
-  "sev": "important",
-  "area": "Dice helper",
-  "title": "Rending turns a dice into a critical success that Accurate retained without a roll. The official FAQ says that a dice can be retained only once.",
-  "fix": "Rending only counts normal successes that were rolled.",
-  "code": "src/dice/roller.js: evalAtk",
-  "part": "attack goremonger"
- },
- "dice.noIdleBlock": {
-  "sev": "small",
-  "area": "Dice helper",
-  "title": "In a fight a success has to strike when there is nothing to block. The rules also allow a block without effect, for example to keep an enemy alive.",
-  "fix": "Offer \"Block nothing\" as a small second button.",
-  "code": "src/dice/roller.js",
-  "part": "attack angel-of-death"
- },
- "fight.announced": {
-  "sev": "small",
-  "area": "Dice helper",
-  "title": "Fight with Iron Halo or Impending Apotheosis switched on: the button of the first normal strike still announces the full damage, sometimes even \"incapacitated\". The damage is then ignored.",
-  "fix": "Write \"0 damage\" and the name of the rule on the button.",
-  "code": "src/dice/roller.js: button d-strike",
-  "part": "pairs fight",
-  "on": [
-   "damage that is ignored"
-  ]
- },
- "status.helper.conditions": {
-  "sev": "important",
-  "area": "Dice helper",
-  "title": "A new Shoot or Fight action starts with the settings of the attack before: cover, obscured, Vantage and \"within 2 inches\" stay switched on. A new target easily counts as in cover although it is not.",
-  "fix": "Start every new action with neutral settings (no cover, no Vantage, not obscured). Keep them only for the further targets of the same attack (Blast, Torrent).",
-  "code": "src/dice/roller.js: diceFromAct",
-  "part": "status stats",
-  "on": [
-   "cover, Vantage, obscured, within 2\" at the start of the next attack: [\"heavy\",2,true,true] instead of [\"none\",0,false,false]"
-  ]
- },
  "tokens.missing": {
   "sev": "critical",
   "area": "Statuses and tokens",
@@ -80,39 +22,6 @@
    "Sanctification Orbs token"
   ]
  },
- "state.activeDead": {
-  "sev": "important",
-  "area": "Statuses and tokens",
-  "title": "An operative that is incapacitated in its own activation (in a fight or through Hot) stays active: it can still act and even regain wounds.",
-  "fix": "End the activation after \"Apply damage\", as the tracker already does when the wounds are changed by hand.",
-  "code": "src/core/rolls.js: actGone, src/dice/roller.js: d-apply, d-fapply",
-  "part": "battle 1",
-  "on": [
-   "active operative: {\"side\":0,\"id\":\"p00\",\"counter\":false,\"done\":[],\"ap\":0} instead of null"
-  ]
- },
- "state.poison.mirror": {
-  "sev": "important",
-  "area": "Statuses and tokens",
-  "title": "Plague Marines against Plague Marines: nobody ever gets a Poison token. The rule only excludes friendly Plague Marines.",
-  "fix": "Ask for the side instead of the team.",
-  "code": "src/dice/roller.js: d-apply, d-fapply",
-  "part": "status tokens",
-  "on": [
-   "token after a wound from a Poison weapon: undefined instead of 1"
-  ]
- },
- "state.doused": {
-  "sev": "critical",
-  "area": "Statuses and tokens",
-  "title": "The Doused token stays on an operative after a fight with a Blaze weapon. It has to be removed after any use of a Blaze weapon against it.",
-  "fix": "Remove the token after a fight as well. After shooting the tracker already does it.",
-  "code": "src/dice/roller.js: d-fapply",
-  "part": "status tokens",
-  "on": [
-   "token after a fight: 1 instead of undefined"
-  ]
- },
  "status.limited": {
   "sev": "critical",
   "area": "Statuses and tokens",
@@ -124,40 +33,6 @@
    "Holy light (Miraculist, Limited 1) can be used again after 1 use",
    "Wreathe in fire (Miraculist, Limited 1) can be used again after 1 use",
    "Burning hands (Miraculist, Limited 1) can be used again after 1 use"
-  ]
- },
- "status.carry": {
-  "sev": "small",
-  "area": "Statuses and tokens",
-  "title": "An operative that carries a marker can pick up a second one.",
-  "fix": "Switch the action off with the reason \"already carries a marker\".",
-  "code": "src/rules/action-limits.js: actWhy",
-  "part": "status limits",
-  "on": [
-   "a second marker can be picked up",
-   "Place Marker is possible without a carried marker"
-  ]
- },
- "status.carry.dead": {
-  "sev": "important",
-  "area": "Statuses and tokens",
-  "title": "Nothing reminds the players to place the marker of an operative that was incapacitated.",
-  "fix": "A question with a button after the attack, as for Incite the Hunt.",
-  "code": "src/rules/operative-abilities.js: abAfter",
-  "part": "status limits",
-  "on": [
-   "nothing reminds the players to place the marker of the incapacitated operative"
-  ]
- },
- "actions.allowed.place": {
-  "sev": "small",
-  "area": "Statuses and tokens",
-  "title": "Place Marker is offered to operatives that carry no marker.",
-  "fix": "Switch the action off without the token \"carries a marker\".",
-  "code": "src/rules/action-limits.js: actWhy",
-  "part": "actions sequences",
-  "on": [
-   "carries no marker"
   ]
  },
  "status.equipment.grenade": {
@@ -296,22 +171,6 @@
   "code": "src/dice/roller.js: defPlan",
   "part": "effects angel-of-death"
  },
- "effect.reminder.angel-of-death.Transhuman Physiology": {
-  "sev": "important",
-  "area": "Angels of Death",
-  "title": "Transhuman Physiology is only a text, and the text disappears from the dice helper as soon as the ploy is used.",
-  "fix": "Change one normal success of the defence into a critical one while the ploy is used.",
-  "code": "src/dice/roller.js: defPlan",
-  "part": "effects angel-of-death"
- },
- "effect.wrong.angel-of-death.Shock Assault": {
-  "sev": "important",
-  "area": "Angels of Death",
-  "title": "Shock Assault: the button for Shock disappears as soon as the ploy is used, and the 1 additional damage of the first strike is never added.",
-  "fix": "Apply both to this fight while the ploy is used.",
-  "code": "src/dice/roller.js",
-  "part": "effects angel-of-death"
- },
  "status.once.halo": {
   "sev": "important",
   "area": "Angels of Death",
@@ -321,73 +180,6 @@
   "part": "status limits",
   "on": [
    "the card of the Captain does not show that Iron Halo has been used"
-  ]
- },
- "status.once.leader.lost": {
-  "sev": "small",
-  "area": "Angels of Death",
-  "title": "Heroic Leader: the free ploy that was not used stays, also for other operatives and later Turning Points.",
-  "fix": "Forget it at the end of the activation.",
-  "code": "src/rules/operative-abilities.js: f:hl",
-  "part": "status limits",
-  "on": [
-   "CP after a ploy for another operative in the next Turning Point: 4 instead of 3"
-  ]
- },
- "status.once.leader.doctrine": {
-  "sev": "important",
-  "area": "Angels of Death",
-  "title": "Heroic Leader: the third option (Combat Doctrine at the start of an activation) is missing.",
-  "fix": "Offer Combat Doctrine in the first step of the activation.",
-  "code": "src/rules/operative-abilities.js: f:hl",
-  "part": "status limits",
-  "on": [
-   "Combat Doctrine is not offered in the Firefight phase"
-  ]
- },
- "actions.ploy.reliquaries": {
-  "sev": "important",
-  "area": "Angels of Death",
-  "title": "Chapter Reliquaries: Wrath of Vengeance still costs 1CP with an Engage order.",
-  "fix": "0CP when the equipment was selected and the operative has an Engage order.",
-  "code": "src/rules/faction-rules.js: frCost",
-  "part": "actions rules",
-  "on": [
-   "CP: 2 instead of 3"
-  ]
- },
- "actions.ploy.doctrine0": {
-  "sev": "small",
-  "area": "Angels of Death",
-  "title": "Doctrine Warfare: Combat Doctrine for 0CP is not possible without any CP, because the CP is only given back after it was paid.",
-  "fix": "Ask for the price after the choice of the doctrine, or show it as possible with 0CP.",
-  "code": "src/ui/gambit.js: ployWhy",
-  "part": "actions rules",
-  "on": [
-   "not possible with 0CP (Not enough CP); the CP is only given back after it was paid"
-  ]
- },
- "actions.adjust": {
-  "sev": "important",
-  "area": "Angels of Death",
-  "title": "Adjust Doctrine can be used although Combat Doctrine was not used in this Turning Point.",
-  "fix": "Switch it off with this reason.",
-  "code": "src/ui/gambit.js: PLOYT",
-  "part": "actions rules",
-  "on": [
-   "possible without Combat Doctrine"
-  ]
- },
- "actions.wrath.heavy": {
-  "sev": "small",
-  "area": "Angels of Death",
-  "title": "Wrath of Vengeance: after a shot with a Heavy weapon a move is still possible in the same counteraction.",
-  "fix": "Use the same limits as in an activation.",
-  "code": "src/rules/action-limits.js: actWhy",
-  "part": "actions rules",
-  "on": [
-   "Heavy bolter (focused): Dash is possible after the shot",
-   "Bolt sniper rifle (executioner): Reposition is possible after the shot"
   ]
  },
  "effect.none.plague-marines.Plague Rounds": {
@@ -414,22 +206,6 @@
   "code": "src/dice/roller.js: evalAtk",
   "part": "effects plague-marines"
  },
- "effect.reminder.plague-marines.Sickening Resilience": {
-  "sev": "important",
-  "area": "Plague Marines",
-  "title": "Sickening Resilience is only a text, and the text disappears as soon as the ploy is used.",
-  "fix": "Subtract 1 from every damage until the end of the activation, without a roll.",
-  "code": "src/dice/roller.js: resolveShot",
-  "part": "effects plague-marines"
- },
- "effect.reminder.plague-marines.Curse of Rot": {
-  "sev": "important",
-  "area": "Plague Marines",
-  "title": "Curse of Rot (each 3 of the enemy is lost and inflicts 1 damage) is only a text, and the text disappears as soon as the ploy is used.",
-  "fix": "Remove the dice with a 3 and take off the wounds while the ploy is used.",
-  "code": "src/dice/roller.js",
-  "part": "effects plague-marines"
- },
  "status.poison.vents": {
   "sev": "critical",
   "area": "Plague Marines",
@@ -440,17 +216,6 @@
   "on": [
    "neither applied nor mentioned when an operative with a Poison token is activated",
    "neither applied nor mentioned when an operative without a token is activated"
-  ]
- },
- "status.poison.virulent": {
-  "sev": "important",
-  "area": "Plague Marines",
-  "title": "Virulent Poison: the tracker does not ask which operative gets the token.",
-  "fix": "A question with the enemy operatives as buttons, as for Incite the Hunt.",
-  "code": "src/rules/faction-rules.js",
-  "part": "status tokens",
-  "on": [
-   "the ploy does not ask for the operative that gains the token; it has to be set by hand on its card"
   ]
  },
  "status.poison.flail": {
@@ -464,17 +229,6 @@
    "the damage and the Poison token are only written as a text; the players have to change the wounds and the token by hand"
   ]
  },
- "status.poison.demise": {
-  "sev": "important",
-  "area": "Plague Marines",
-  "title": "Poisonous Demise: tokens and damage have to be set by hand.",
-  "fix": "Ask for the operatives within 3\".",
-  "code": "src/rules/faction-rules.js",
-  "part": "status tokens",
-  "on": [
-   "the ploy does not ask for the operatives within 3\"; tokens and damage have to be set by hand"
-  ]
- },
  "status.nurglings": {
   "sev": "important",
   "area": "Plague Marines",
@@ -484,17 +238,6 @@
   "part": "status stats",
   "on": [
    "the ploy does not ask for the operative; its APL has to be set by hand on its card"
-  ]
- },
- "actions.ploy.icon": {
-  "sev": "important",
-  "area": "Plague Marines",
-  "title": "Icon of Contagion: there is no way to use Contagion for 0CP while the Icon Bearer is in enemy territory.",
-  "fix": "A second button \"0CP (Icon Bearer in enemy territory)\".",
-  "code": "src/rules/faction-rules.js: frCost",
-  "part": "actions rules",
-  "on": [
-   "no way to use Contagion for 0CP (the CP has to be corrected by hand)"
   ]
  },
  "status.limited.blight": {
@@ -540,25 +283,6 @@
   "code": "src/dice/roller.js",
   "part": "effects goremonger"
  },
- "effect.tap.goremonger.Unbridled Aggression": {
-  "sev": "small",
-  "area": "Goremongers",
-  "title": "Unbridled Aggression needs one more tap (\"Set Severe\") and is only offered before the ploy is used.",
-  "fix": "Switch it on when the ploy is used.",
-  "code": "src/dice/team-helpers.js: autoOpt",
-  "part": "effects goremonger"
- },
- "status.gore.transfusion.late": {
-  "sev": "important",
-  "area": "Goremongers",
-  "title": "Transfusion Ritual: when a Sanguavitae rule is used before the other operative is chosen, the Gore Tank drops below empty and the screen shows \"Gore Tank: undefined\".",
-  "fix": "Check the tank again when the operative is chosen, or pay when the action starts.",
-  "code": "src/rules/operative-abilities.js: f:tg",
-  "part": "status gore",
-  "on": [
-   "the Gore Tank of the Bloodtaker has the level -1; the screen shows \"Gore Tank: undefinedi\""
-  ]
- },
  "status.gore.rake": {
   "sev": "important",
   "area": "Goremongers",
@@ -579,64 +303,6 @@
   "part": "status gore",
   "on": [
    "the dice helper explains the rule, but has nothing to tap for a discarded success; the full damage is applied and has to be corrected by hand"
-  ]
- },
- "status.gore.demise": {
-  "sev": "important",
-  "area": "Goremongers",
-  "title": "Destructive Demise: the damage is not rolled and not applied.",
-  "fix": "Ask for the operatives within 2\" and roll D3, D3+1 or D3+2 by the level of the tank.",
-  "code": "src/rules/faction-rules.js",
-  "part": "status gore",
-  "on": [
-   "the damage is not rolled and not applied; the players have to do it by hand"
-  ]
- },
- "status.gore.lacerate": {
-  "sev": "important",
-  "area": "Goremongers",
-  "title": "Lacerate Flesh can be used although the Gore Tank is not empty, and the tank does not go up.",
-  "fix": "Switch it off with a tank that is not empty; +1 now, −1 or D3 damage at the end of the activation.",
-  "code": "src/rules/faction-rules.js",
-  "part": "status gore",
-  "on": [
-   "the ploy can be used although the Gore Tank is not empty",
-   "Gore Tank after the ploy: 0 instead of 1"
-  ]
- },
- "status.gore.surge": {
-  "sev": "small",
-  "area": "Goremongers",
-  "title": "Surge can be used without a Charge or Reposition action.",
-  "fix": "Switch it off without one of these actions.",
-  "code": "src/rules/faction-rules.js: sgvWhy",
-  "part": "status gore",
-  "on": [
-   "Surge can be used without a Charge or Reposition action"
-  ]
- },
- "actions.allowed.Dash and Spray": {
-  "sev": "important",
-  "area": "Goremongers",
-  "title": "Dash and Spray (Inciter) is possible after a Dash, Charge or Shoot action of the same activation. It contains a Dash and a Shoot action: neither can be performed twice, and no Dash is allowed after a Charge.",
-  "fix": "Check the limits of Dash and Shoot for this action as well.",
-  "code": "src/rules/operative-abilities.js: uaWhy",
-  "part": "actions sequences",
-  "on": [
-   "Dash: action restrictions",
-   "Dash: not after Charge",
-   "Shoot: action restrictions"
-  ]
- },
- "actions.bloodlust.team": {
-  "sev": "important",
-  "area": "Goremongers",
-  "title": "Obsessive Bloodlust can be used by several Aspirants in the same Turning Point. It is once per Turning Point for the team.",
-  "fix": "Store it for the team, not for the operative.",
-  "code": "src/rules/operative-abilities.js: f:ob",
-  "part": "actions rules",
-  "on": [
-   "a second Aspirant can use it in the same Turning Point"
   ]
  },
  "status.cadaver": {
@@ -666,14 +332,6 @@
   "code": "src/dice/team-helpers.js: dOpt",
   "part": "effects sanctifiers"
  },
- "effect.reminder.sanctifiers.Rosarius": {
-  "sev": "important",
-  "area": "Sanctifiers",
-  "title": "Rosarius (the damage of one normal success is ignored) is only a text, and the text disappears as soon as the ploy is used.",
-  "fix": "Take one normal success out of the damage while the ploy is used.",
-  "code": "src/dice/roller.js",
-  "part": "effects sanctifiers"
- },
  "effect.tap.sanctifiers.Zealous Persecution": {
   "sev": "small",
   "area": "Sanctifiers",
@@ -681,18 +339,6 @@
   "fix": "Switch it on while the ploy is active.",
   "code": "src/dice/team-helpers.js: autoOpt",
   "part": "effects sanctifiers"
- },
- "status.blaze.first": {
-  "sev": "important",
-  "area": "Sanctifiers",
-  "title": "Blaze: actions are possible although the damage of the token has not been rolled yet, so it can be forgotten.",
-  "fix": "Block the actions until the D3 is rolled.",
-  "code": "src/rules/action-limits.js: actWhy",
-  "part": "status tokens",
-  "on": [
-   "actions are possible although the D3 damage has not been rolled",
-   "the activation can be ended without rolling the D3 damage"
-  ]
  },
  "status.blaze.redeemed": {
   "sev": "important",
@@ -725,28 +371,6 @@
   "part": "status tokens",
   "on": [
    "the action is not offered"
-  ]
- },
- "status.bladed.attacker": {
-  "sev": "critical",
-  "area": "Sanctifiers",
-  "title": "Bladed Stance (Death Cult Assassin) works only when retaliating. When the Assassin fights, nothing is offered.",
-  "fix": "Show the same button for the attacker.",
-  "code": "src/rules/operative-abilities.js: d-bs",
-  "part": "status limits",
-  "on": [
-   "the fight offers nothing for it"
-  ]
- },
- "status.persecutor": {
-  "sev": "important",
-  "area": "Sanctifiers",
-  "title": "Merciless Castigation: the free second Fight is offered although the enemy operative was incapacitated.",
-  "fix": "Offer it only when nobody was incapacitated in the first Fight.",
-  "code": "src/rules/operative-abilities.js: uaWhy",
-  "part": "status limits",
-  "on": [
-   "the free second Fight is offered although the enemy operative was incapacitated"
   ]
  },
  "status.once.miracle": {
@@ -782,30 +406,6 @@
    "Wreathed"
   ]
  },
- "actions.ploy.early": {
-  "sev": "important",
-  "area": "Actions, ploys and turn order",
-  "title": "Eight firefight ploys are offered when their text does not allow them yet, for example Transhuman Physiology without a shot or Poisonous Demise while everybody lives.",
-  "fix": "Give every ploy an entry in the table of times (own activation, enemy activation, after a Charge, after an incapacitation …).",
-  "code": "src/ui/gambit.js: PLOYT",
-  "part": "actions rules",
-  "on": [
-   "Transhuman Physiology is offered too early (activation of the opponent, before the first action)",
-   "Transhuman Physiology is offered too early (Fight action of the opponent)",
-   "Shock Assault is offered too early (own activation, before the first action)",
-   "Shock Assault is offered too early (own Fight action without a Charge)",
-   "Poisonous Demise is offered too early (own activation, before the first action)",
-   "Poisonous Demise is offered too early (activation of the opponent, before the first action)",
-   "Curse of Rot is offered too early (own activation, before the first action)",
-   "Unbridled Aggression is offered too early (own activation, before the first action)",
-   "Unbridled Aggression is offered too early (own Fight action without a Charge)",
-   "Destructive Demise is offered too early (own activation, before the first action)",
-   "Destructive Demise is offered too early (activation of the opponent, before the first action)",
-   "Ardent Eradication is offered too early (own activation, before the first action)",
-   "Redeemed Through Fire is offered too early (own activation, before the first action)",
-   "Redeemed Through Fire is offered too early (activation of the opponent, before the first action)"
-  ]
- },
  "actions.astartes.bolt": {
   "sev": "important",
   "area": "Actions, ploys and turn order",
@@ -828,17 +428,6 @@
   "on": [
    "Heavy bolter (focused): the second Shoot action costs 1AP and nothing points to the additional AP",
    "Bolt sniper rifle (executioner): the second Shoot action costs 1AP and nothing points to the additional AP"
-  ]
- },
- "actions.counter.once": {
-  "sev": "small",
-  "area": "Actions, ploys and turn order",
-  "title": "Counteract: the limit of 2\" of movement is not mentioned.",
-  "fix": "One line in the box of the counteraction.",
-  "code": "src/ui/steps.js",
-  "part": "actions rules",
-  "on": [
-   "the limit of 2\" is not mentioned"
   ]
  },
  "setup.choice": {
@@ -1001,17 +590,6 @@
   "part": "nemesis rules",
   "on": [
    "nothing is said about it"
-  ]
- },
- "nemesis.mission.long": {
-  "sev": "small",
-  "area": "Nemesis operatives",
-  "title": "The Hidden Enemy has no limit of Turning Points, but VP that are scored after the ninth one are lost: the screen shows \"NaN\".",
-  "fix": "Let the list of VP grow with the Turning Points.",
-  "code": "src/nemesis/flow.js: nvp",
-  "part": "nemesis rules",
-  "on": [
-   "VP after the first objective marker was removed in Turning Point 10: null instead of 1"
   ]
  },
  "nemesis.allegiance": {
@@ -1186,55 +764,6 @@
   "part": "killzone",
   "on": [
    "the dice helper neither asks nor reminds who is in a stronghold; the attacker always begins"
-  ]
- },
- "killzone.save.twice": {
-  "sev": "small",
-  "area": "Killzone Volkus",
-  "title": "Map editor: a second tap on Save while the map is still being saved causes an error in the program. The map is saved nevertheless.",
-  "fix": "Switch the button off while the map is being saved.",
-  "code": "src/map/killzone3d.js: cmd, ed-save",
-  "part": "killzone",
-  "on": [
-   "errors of the program: [\"Cannot read properties of null (reading 'id')\"] instead of []"
-  ]
- },
- "text.german": {
-  "sev": "small",
-  "area": "Texts",
-  "title": "Three texts are still partly German: \"Vantage-Bonus\", \"Hot-Test\" and \"Mission actionen\".",
-  "fix": "Vantage bonus, Hot test, Mission actions.",
-  "code": "src/dice/roller.js: defPlan and the result of a shot; src/rules/operative-abilities.js: box of an op",
-  "part": "texts",
-  "on": [
-   "Hot-Test",
-   "Vantage-Bonus",
-   "actionen"
-  ]
- },
- "battle.undolog": {
-  "sev": "small",
-  "area": "Log and undo",
-  "title": "After undo of \"End activation\" one line too many stays in the log.",
-  "fix": "Store the undo step before the line is written.",
-  "code": "src/core/events.js: endact",
-  "part": "battle 1",
-  "chance": true,
-  "on": [
-   "End activation",
-   "End counteraction"
-  ]
- },
- "battle.cancel": {
-  "sev": "small",
-  "area": "Log and undo",
-  "title": "After \"Cancel activation\" the question about Grandfather’s Blessing stays.",
-  "fix": "Remove the open questions of this activation.",
-  "code": "src/core/history.js: unAct",
-  "part": "battle 1",
-  "chance": true,
-  "on": [
-   "question gfb"
   ]
  },
  "extension.guide.fields": {

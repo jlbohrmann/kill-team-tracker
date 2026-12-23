@@ -82,7 +82,7 @@ function rrRules(grp) {
   }
   return L;
 }
-const rrOpen = (grp, x) => !!x && !x.auto && !x.rr && !(D().res.f && grp !== 'd');
+const rrOpen = (grp, x) => !!x && atkOpenGrp(grp) && !x.auto && !x.rr && !cursed(grp, x) && !(D().res.f && grp !== 'd');
 /* can this rule re-roll this dice? */
 const rrFits = (grp, r, x) => rrOpen(grp, x) && (!r.v || x.v === r.v);
 /* dice that count in this roll: cover saves can reduce the number of defence dice */

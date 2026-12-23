@@ -1,0 +1,335 @@
+/* dice/attack: The guided attack inside an activation: target, attack dice, defence dice, damage (or a fight, one success at a time), one stage after the other */
+/* G.act.atk = {k: 'sht' | 'fgt', st: stage, i: index of the action, hand: resolved by hand in the Dice tab, rx / rx1: ploys declined for the attack / for this moment,
+   hit: operatives already shot (Blast, Torrent), only: weapon that must be used, hh: Hit stat for Hot, sh: stage last scrolled into view}
+   Stages of a shot: aim, target, atk, def, res, more, hot. Of a fight: aim, target, roll, roll2, fight, strike. swap = new target (Unwavering Devotion).
+   The dice themselves are the state D() of the dice helper. */
+const atkNow = () => {
+  const G = g(),
+    t = G && G.act && G.act.atk;
+  return t && !t.hand ? t : null;
+};
+/* dice that may be changed or re-rolled in this stage; the free dice helper always allows all */
+const atkOpenGrp = grp => {
+  const t = atkNow();
+  return !t || { atk: 'a', def: 'd', roll: 'ab' }[t.st] === grp || (t.st === 'roll' && grp !== 'd');
+};
+/* starts neutral: nothing is left over from the attack before */
+function atkStart(k, only) {
+  const G = g(),
+    a = G.act;
+  diceFromAct(k);
+  const d = D();
+  Object.assign(d.cond, { cover: 'none', obs: false, van: 0, near2: false, vimp: 'extra', stl: 'extra', assA: 0, assD: 0, injD: false });
+  d.fx = {};
+  d.tap = 'rr';
+  a.atk = { k, st: 'aim', i: a.acts.length - 1, hit: [], only: only || '' };
+  if (only) {
+    const x = findWp('aw', only);
+    if (x) d.aw = wpObj(x);
+  }
+  const L = atkTargets();
+  if (L.length === 1) atkAim(L[0]);
+}
+const atkField = (df, value) => onDiceField({ dataset: { df }, type: 'x', value });
+/* selects an operative as the target, [side, operative] */
+function atkAim([s, o]) {
+  const d = D();
+  if (d.ds !== s) atkField('ds', s);
+  d.ds = s;
+  atkField('dop', o.id);
+}
+/* possible targets: enemy operatives in the killzone; Blast also hits friendly ones */
+function atkTargets() {
+  const G = g(),
+    a = G.act,
+    t = a.atk,
+    d = D(),
+    en = [1 - a.s],
+    sides = t && t.st === 'more' && rl(d.aw, 'blast') ? [1 - a.s, a.s] : en;
+  return sides.flatMap(s => (G.ops[s] || []).filter(o => !o.inc && !o.res && !o.esc && !(s === a.s && o.id == a.id) && !(t && t.hit.includes(o.id))).map(o => [s, o]));
+}
+/* numbers of the current dice for the conditions of the ploys */
+function atkNum(k) {
+  const d = D(),
+    R = d.res,
+    t = g().act.atk;
+  if (!R) return 0;
+  if (k === 'threes') return (d.mode === 'fight' ? R.b : R.d).filter(x => !x.auto && x.v === 3).length;
+  const A = evalAtk(0, R.a);
+  if (d.mode === 'fight') {
+    if (t.st !== 'strike') return 0;
+    const F = R.f,
+      x = F.tok[F.turn][F.pick],
+      { dm } = strikeDm(F, F.turn, x);
+    if (k === 'normal') return x.k === 'n' && dm > 0 ? 1 : 0;
+    return dm >= 3 && drRule(1 - F.turn) ? 1 : 0;
+  }
+  const P = defPlan(A),
+    X = resolveShot(A, R.d.slice(0, P.roll), P);
+  if (k === 'dn') return X.k.filter(x => x === 'n').length;
+  if (k === 'normal') return X.best.remN > X.ih && X.E.nd ? 1 : 0;
+  return drRule(1) && ((X.best.remN && X.E.nd >= 3) || (X.best.remC && X.E.cd >= 3)) ? 1 : 0;
+}
+/* side that suffers the damage right now: player, and 0 = attacker or 1 = defender */
+const atkVictimSide = () => {
+  const F = (D().res || {}).f;
+  return F ? 1 - F.turn : 1;
+};
+const atkVictim = () => (atkVictimSide() ? D().ds : D().as);
+function atkDevotion() {
+  const d = D(),
+    o = dOp(1),
+    r = frOrator(d.ds);
+  if (!o) return 'No target selected';
+  if (!(o.tpl === 'mira' || (r && r.id == o.id))) return 'Only for the ORATOR or the Miraculist';
+  if (d.mode === 'shoot' && (rl(d.aw, 'blast') || rl(d.aw, 'tor'))) return 'Not against Blast or Torrent';
+  return atkSwap().length ? '' : 'No other Sanctifier left';
+}
+const atkSwap = () => {
+  const d = D(),
+    r = frOrator(d.ds);
+  return alive(d.ds).filter(o => !o.res && !/^(conf|mira)$/.test(o.tpl) && !(r && r.id == o.id) && o.id != d.dop);
+};
+/* reason why the attack can't begin yet */
+function atkWhy() {
+  const d = D();
+  if (!dOp(1)) return d.mode === 'fight' ? 'Select the enemy operative.' : 'Select the target.';
+  const x = findWp('aw', d.aw.n),
+    w = x && wpWhy(g().act, dOp(0), x);
+  if (w) return d.aw.n + ': ' + w + '.';
+  if (d.mode === 'shoot' && !g().act.atk.swap && !(g().act.atk.more && rl(d.aw, 'blast'))) {
+    const P = defPlan({ crit: false });
+    if (!P.valid) return 'Not a valid target: it has a Conceal order and is in cover.';
+  }
+  return '';
+}
+/* moves on by itself where nothing has to be decided */
+function atkFlow() {
+  const G = g(),
+    a = G && G.act,
+    t = atkNow();
+  if (!t) return;
+  for (let n = 0; n < 6; n++) {
+    if (rxList().length) break;
+    if (t.st === 'target') {
+      atkRoll();
+      continue;
+    }
+    if (t.st === 'roll2') {
+      onDiceClick('d-fstart', { dataset: {}, quiet: 1 });
+      t.st = 'fight';
+      t.rx1 = {};
+      continue;
+    }
+    if (t.st === 'strike') {
+      onDiceClick('d-strike', { dataset: {}, quiet: 1 });
+      t.st = 'fight';
+      t.rx1 = {};
+      continue;
+    }
+    if (t.st === 'more' && !atkTargets().length) {
+      atkHot();
+      continue;
+    }
+    break;
+  }
+  if (a.atk && t.st !== t.sh) {
+    t.sh = t.st;
+    if (D().res) delete D().res.rs;
+    atkShow();
+  }
+}
+/* the attack dice of a shot, or the dice of both sides in a fight */
+function atkRoll() {
+  const d = D(),
+    t = g().act.atk;
+  diceRoll();
+  if (d.mode === 'shoot') d.res.d = [];
+  t.st = d.mode === 'shoot' ? 'atk' : 'roll';
+}
+function atkDefRoll() {
+  const d = D(),
+    P = defPlan(evalAtk(0, d.res.a));
+  d.res.d = Array.from({ length: P.roll }, () => ({ v: d6(), fresh: 1 }));
+}
+/* damage was applied: next target, Hot, or the end of the action. Also called from the free dice helper */
+function atkApplied(dead) {
+  const a = g() && g().act,
+    t = a && a.atk;
+  if (!t) return;
+  if (t.hand) return atkEnd();
+  const d = D();
+  if (t.k === 'fgt') {
+    if (dead) a.cr = null;
+    return atkEnd();
+  }
+  if (rl(d.aw, 'blast') || rl(d.aw, 'tor')) t.st = 'more';
+  else atkHot();
+}
+function atkHot() {
+  const t = g().act.atk;
+  if (rl(D().aw, 'hot')) t.st = 'hot';
+  else atkEnd();
+}
+function atkEnd() {
+  const a = g().act,
+    d = D();
+  if (a) a.atk = null;
+  d.res = null;
+  d.fx = {};
+  d.dop = '';
+}
+/* on a phone the next stage may be out of view */
+function atkShow() {
+  setTimeout(() => {
+    const e = $('atk'),
+      r = e && e.getBoundingClientRect();
+    if (r && (r.top < 60 || r.top > innerHeight * 0.6)) e.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 60);
+}
+function onAtkClick(k, t, a) {
+  const d = D(),
+    A = a.atk,
+    dv = t.dataset;
+  switch (k) {
+    case 'hand':
+      push();
+      A.hand = 1;
+      S.tab = 'dice';
+      if (innerWidth <= 980) setTimeout(() => $('side').scrollIntoView({ behavior: 'smooth' }), 60);
+      return true;
+    case 'done':
+      push();
+      atkEnd();
+      return true;
+    case 'cancel':
+      push();
+      actDrop(A.i);
+      delete a.uaM;
+      atkEnd();
+      return true;
+    case 'tg': {
+      push();
+      const s = +dv.s,
+        o = g().ops[s].find(x => x.id == dv.id),
+        keep = JSON.stringify(d.cond);
+      if (!o) return false;
+      if (A.st === 'more') {
+        A.st = 'aim';
+        A.more = 1;
+        A.rx = A.rx1 = null;
+      }
+      atkAim([s, o]);
+      if (A.st === 'swap') {
+        const c = JSON.parse(keep);
+        Object.assign(d.cond, { cover: c.cover, obs: c.obs, van: c.van, near2: c.near2 });
+        A.swap = 1;
+        A.st = 'target';
+        log(o.name + ' takes the attack instead');
+      }
+      return true;
+    }
+    case 'next':
+      if (rxList().length || (A.st === 'aim' && atkWhy())) return false;
+      push();
+      if (d.res) delete d.res.rs;
+      A.rx1 = {};
+      if (A.st === 'aim') {
+        A.st = 'target';
+        A.hh = effHit(0).h;
+      } else if (A.st === 'atk') {
+        const E = evalAtk(0, d.res.a);
+        if (E.C + E.N) atkDefRoll();
+        A.st = E.C + E.N && d.res.d.length ? 'def' : 'res';
+      } else if (A.st === 'def') A.st = 'res';
+      else if (A.st === 'res') {
+        A.hit.push(d.dop);
+        onDiceClick('d-apply', { dataset: {}, quiet: 1 });
+      } else if (A.st === 'roll') A.st = 'roll2';
+      else if (A.st === 'more') atkHot();
+      return true;
+    case 'hot': {
+      push();
+      const r = +dv.v || d6(),
+        o = dOp(0);
+      if (r < A.hh) hurt(o, r * 2, 'Hot (D6 = ' + r + ')');
+      else log(o.name + ': Hot, D6 = ' + r + ', no damage');
+      a.uaM = 'Hot: D6 = ' + r + (r < A.hh ? ', ' + r * 2 + ' damage' : ', no damage');
+      atkEnd();
+      return true;
+    }
+  }
+  return false;
+}
+/* ---------- display ---------- */
+const ATKST = { aim: 0, target: 0, swap: 0, atk: 1, def: 2, res: 3, more: 3, hot: 3, roll: 1, roll2: 1, fight: 2, strike: 2 };
+function atkHtml(a, o) {
+  const t = a.atk,
+    d = D(),
+    fight = t.k === 'fgt';
+  if (t.hand)
+    return `<div class="box" id="atk"><h3>${fight ? 'Fight' : 'Shoot'}: resolved by hand</h3><p class="sm">Use the Dice tab, or real dice and the wounds on the cards.</p><div class="row"><button class="pri" data-a="at-done">Attack finished</button><button data-tab="dice">Go to the Dice tab</button></div></div>`;
+  syncDice();
+  const L = fight ? ['Target', 'Roll', 'Resolve'] : ['Target', 'Attack', 'Defence', 'Damage'],
+    x = dOp(1);
+  let h = `<div class="box atk" id="atk"><div class="row" style="justify-content:space-between"><h3>${fight ? 'Fight' : 'Shoot'}</h3>${t.st === 'aim' && !t.more ? '<button class="mini" data-a="at-cancel">Cancel action</button>' : ''}</div><ol class="stg">${L.map((n, i) => `<li class="${i < ATKST[t.st] ? 'was' : i === ATKST[t.st] ? 'on' : ''}">${n}</li>`).join('')}</ol>`;
+  if (t.st !== 'aim' && t.st !== 'more' && x) h += `<p class="sm"><b style="color:${col(d.as)}">${esc(o.name)}</b>, ${esc(d.aw.n || 'own weapon')}, against <b style="color:${col(d.ds)}">${esc(x.name)}</b>${fight && d.dw.n ? ', ' + esc(d.dw.n) : ''}</p>`;
+  h += atkFxHtml() + atkStage(t, d, fight) + fpFree(a);
+  return h + (/^(aim|atk|def|res|roll)$/.test(t.st) ? '<p class="hint atkh">Something special that is not covered here? <button class="mini" data-a="at-hand">Resolve by hand</button></p>' : '') + '</div>';
+}
+/* ploys used in this attack, with what they do */
+function atkFxHtml() {
+  const G = g(),
+    f = D().fx || {},
+    L = [];
+  const add = (n, s) => L.push(`<li><b style="color:${col(s)}">${esc(n)}</b> ${esc((plx(s, n) || {}).dn || '')}</li>`);
+  if (f.trans) add('Transhuman Physiology', D().ds);
+  if (f.curse) add('Curse of Rot', D().as);
+  if (f.sev) add('Unbridled Aggression', D().as);
+  if (f.sho) add('Shock Assault', D().as);
+  (f.ros || []).forEach((x, i) => x && add('Rosarius', i ? D().ds : D().as));
+  (G.act.sick || []).forEach(k => add('Sickening Resilience', k.s));
+  return L.length ? `<ul class="sm rl">${L.join('')}</ul>` : '';
+}
+/* the button to the next stage; open questions about ploys come first */
+const atkBtn = (lab, why) => rxHtml() || `<div class="row" style="margin-top:10px"><button class="pri big" data-a="at-next" ${why ? 'disabled' : ''}>${lab}</button></div>${why ? `<p class="hint">${esc(why)}</p>` : ''}`;
+const atkTgHtml = l =>
+  `<div class="acts wide">${l.map(([s, o]) => `<button data-a="at-tg" data-s="${s}" data-id="${esc(o.id)}" class="${o.id == D().dop && s === D().ds ? 'sel' : ''}" aria-pressed="${o.id == D().dop}"><span>${ordSym(o.order)} ${esc(o.name)}</span><i>${o.w}/${o.mw} W</i></button>`).join('')}</div>`;
+function atkStage(t, d, fight) {
+  const x = dOp(1),
+    nm = x ? esc(x.name) : '';
+  if (t.st === 'aim') {
+    const L = atkTargets(),
+      why = atkWhy();
+    let h = `<h4 class="ask">${t.more ? 'Next target' : fight ? 'Which enemy operative within control range?' : 'Which target?'}</h4>${t.more ? `<p class="sm"><b>${nm}</b></p>` : L.length ? atkTgHtml(L) : '<p class="hint">No enemy operative is left. Resolve this action by hand or cancel it.</p>'}`;
+    if (!t.more) h += `<h4 class="ask">Weapon</h4>${wpPick(0)}${weapFold('aw', 0)}`;
+    h += activeRules('aw') + xRules(d.aw);
+    if (!x) return h + atkBtn(fight ? 'Roll the dice' : 'Roll attack dice', why);
+    h += fight ? optHtml(0) : frOptHtml(0);
+    if (fight) h += `<h4 class="ask">${nm} fights back with</h4>${wpPick(1)}${weapFold('dw', 1)}${activeRules('dw')}${xRules(d.dw)}${optHtml(1)}${assHtml('A', dOp(0).name)}${assHtml('D', x.name)}`;
+    else h += condHtml() + optHtml(1);
+    return h + stratDice(d, !fight) + nDiceHtml() + pvHtml() + atkBtn(fight ? 'Roll the dice of both sides' : 'Roll attack dice', why);
+  }
+  if (t.st === 'swap') return `<h4 class="ask">Unwavering Devotion: who takes the attack?</h4><p class="sm">Another Sanctifier visible to and within 3" of ${nm}.</p>${atkTgHtml(atkSwap().map(o => [d.ds, o]))}`;
+  if (t.st === 'more')
+    return `<h4 class="ask">${rl(d.aw, 'blast') ? 'Blast' : 'Torrent'}: another operative hit?</h4><p class="sm">${esc(WRK[rl(d.aw, 'blast') ? 'blast' : 'tor'][4])}</p>${atkTgHtml(atkTargets())}<div class="row" style="margin-top:10px"><button class="pri" data-a="at-next">No other target</button></div>`;
+  if (t.st === 'hot')
+    return `<h4 class="ask">Hot: roll a D6 for ${esc(dOp(0).name)}</h4><p class="sm">Below ${t.hh}: it suffers twice the result as damage.</p><div class="d3b"><button class="pri" data-a="at-hot">🎲 Roll D6</button><span class="sm mut">or real dice:</span>${[1, 2, 3, 4, 5, 6].map(v => `<button class="mini" data-a="at-hot" data-v="${v}">${v}</button>`).join('')}</div>`;
+  if (fight) {
+    if (t.st === 'target') return rxHtml();
+    const P = fightParts();
+    if (t.st === 'roll2') return P.a + P.b + rxHtml();
+    if (t.st === 'strike') return P.stat + rxHtml();
+    if (t.st === 'roll') return tapBar() + P.a + P.b + (rrRules('a').length && rrRules('b').length ? `<p class="hint">If both players want to re-roll, they alternate, starting with ${esc(pname(g().init || 0))}.</p>` : '') + atkBtn('Dice final: resolve the fight');
+    return P.f;
+  }
+  if (t.st === 'target') return rxHtml();
+  const P = shotParts();
+  if (t.st === 'atk') {
+    const E = evalAtk(0, d.res.a),
+      n = E.C + E.N ? defPlan(E).roll : 0;
+    return tapBar() + P.a + atkBtn(n ? `Attack dice final: ${nm} rolls ${n} defence dice` : 'Attack dice final: show the result');
+  }
+  if (t.st === 'def') return P.a + tapBar() + P.d + atkBtn('Defence dice final: show the result');
+  return P.a + P.d + P.out + atkBtn(P.dmg ? `Apply ${P.dmg} damage to ${nm}` : 'No damage: continue');
+}

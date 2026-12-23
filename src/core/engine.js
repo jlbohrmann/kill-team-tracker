@@ -189,7 +189,6 @@ function enter(st) {
     G.used = [{}, {}];
     G.paid = [{}, {}];
     G.pch = [{}, {}];
-    G.dwU = null;
     if (G.eq)
       G.eq.forEach(e => {
         if ('ammo' in e) e.ammo = 1;
@@ -214,6 +213,7 @@ function canAdvance() {
 }
 function canAdvance0() {
   const G = g();
+  if (G.step === 'fire' && G.pend && G.pend.length) return 'First answer the open question.';
   if (nem()) {
     const w = nCanAdv();
     if (w !== null) return w;
@@ -253,8 +253,13 @@ function startAct(s, id, ca) {
   push();
   const G = g();
   const o = G.ops[s].find(x => x.id == id);
-  G.act = { s, id, acts: [], ca: !!ca, bk: { order: o.order, mania: o.mania, optics: o.optics, incv: o.incv, ape: o.ape && JSON.parse(JSON.stringify(o.ape)) } };
-  if (o.nem && o.nem.tower) o.order = 'E';
+  G.act = { s, id, acts: [], ca: !!ca, bk: { order: o.order, mania: o.mania, optics: o.optics, incv: o.incv, ape: o.ape && JSON.parse(JSON.stringify(o.ape)), mir: o.mir } };
+  G.act.bk.skip = G.skip;
+  delete G.skip;
+  if (o.nem && o.nem.tower) {
+    o.order = 'E';
+    G.act.ok = 1;
+  }
   if (ca && o.order === 'C' && gorethirst(s) && !astartes(s)) {
     o.order = 'E';
     G.act.gth = 1;
@@ -267,10 +272,13 @@ function startAct(s, id, ca) {
     Object.values(o.ape || {}).forEach(x => (x.a = 1));
   }
   if (!ca && frOn() && o.tok && o.tok.poison) {
+    const w0 = o.w;
     o._pois = 1;
-    G.act.bk.hurt = 1;
     o.w = abMir(o, o.w - 1);
-    abAfter(null, o, 1 - s, s, { n: '' }, 1, 0);
+    G.act.bk.hurt = w0 - o.w;
+    const was = (G.pend || []).length;
+    abAfter(null, o, 1 - s, s, { n: '' }, w0 - o.w, 0);
+    G.act.bk.pend = (G.pend || []).slice(was).map(p => p.id);
     log(o.name + ' suffers 1 damage from Poison');
     if (!o.w) {
       o.inc = true;
@@ -283,9 +291,9 @@ function startAct(s, id, ca) {
   }
   log(pname(s) + ': ' + (ca ? 'Counteract with ' : 'activated ') + o.name);
 }
+/* the caller has already called push() */
 function endAct() {
   if (nem()) return nEndAct();
-  push();
   const G = g();
   const a = G.act;
   const o = G.ops[a.s].find(x => x.id == a.id);

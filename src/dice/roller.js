@@ -129,10 +129,14 @@ function cls(v, h, leth) {
   if (v >= h) return leth && v >= leth ? 'c' : 'n';
   return 'f';
 }
+/* Firefight Ploys used in this attack (set by ployFx): trans, curse, sev, sho = 1, ros = [attacker, defender] ignores one Normal Dmg */
+const dFx = k => (D().fx || {})[k];
+/* Curse of Rot: this 3 of the enemy is no success and cannot be re-rolled */
+const cursed = (grp, x) => !!dFx('curse') && grp === (D().mode === 'fight' ? 'b' : 'd') && !x.auto && x.v === 3;
+const curseL = n => ['Curse of Rot', n + ' dice with a 3: discarded, ' + n + ' damage'];
 function evalAtk(side, dice) {
   const d = D(),
     w = side ? d.dw : d.aw,
-    r = w.r,
     c = d.cond;
   const E = effHit(side),
     h = E.h,
@@ -152,8 +156,12 @@ function evalAtk(side, dice) {
         ac.A +
         ' dice automatically a normal success',
     ]);
-  if (rl(w, 'leth')) L.push(['Lethal ' + r.leth + '+', 'Successes of ' + r.leth + ' are critical']);
-  const k = dice.map(x => (x.auto ? 'n' : cls(x.v, h, rl(w, 'leth'))));
+  const lt = rl(w, 'leth'),
+    au = dice.filter(x => x.auto).length; // already retained as normal successes: Rending cannot retain them again
+  if (lt) L.push(['Lethal ' + lt + '+', 'Successes of ' + lt + '+ are critical']);
+  const rot = side ? dice.filter(x => cursed('b', x)).length : 0;
+  const k = dice.map(x => (x.auto ? 'n' : side && cursed('b', x) ? 'f' : cls(x.v, h, lt)));
+  if (rot) L.push(curseL(rot));
   let C = k.filter(x => x === 'c').length,
     N = k.filter(x => x === 'n').length,
     F = k.filter(x => x === 'f').length;
@@ -171,19 +179,19 @@ function evalAtk(side, dice) {
       C++;
       L.push(['Severe', '1 normal success → critical']);
     } else if (!rl(w, 'sev')) {
-      if (rl(w, 'ren') && C > 0 && N > 0) {
+      if (rl(w, 'ren') && C > 0 && N > au) {
         N--;
         C++;
         L.push(['Rending', '1 normal success → critical']);
       }
-      if (rl(w, 'pun') && C > 0 && F > 0) {
+      if (rl(w, 'pun') && C > 0 && F > rot) {
         F--;
         N++;
         L.push(['Punishing', '1 fail → normal success']);
       }
     }
   }
-  return { h, k, C, N, F, raw, L, crit: C > 0, dev: C * rl(w, 'dev') };
+  return { h, k, C, N, F, raw, L, crit: C > 0, dev: C * rl(w, 'dev'), rot };
 }
 function defPlan(A) {
   const d = D(),
@@ -233,10 +241,10 @@ function defPlan(A) {
         if (c.vimp === 'crit') {
           cs = 0;
           cc = 1;
-          L.push(['Vantage-Bonus', 'Cover save counts as critical']);
+          L.push(['Vantage bonus', 'Cover save counts as critical']);
         } else {
           cs = 2;
-          L.push(['Vantage-Bonus', '1 additional cover save']);
+          L.push(['Vantage bonus', '1 additional cover save']);
         }
       }
       const t = Math.min(n, cs + cc);
@@ -280,32 +288,41 @@ function resolveShot(A, ds, P) {
     cd = E.cd;
   const c5 = O.dcrit5 || frHardy();
   const sv = abSv();
-  const k = ds.map(x => clsSave(x.v, sv, c5));
+  const rot = ds.filter(x => cursed('d', x)).length,
+    k = ds.map(x => (cursed('d', x) ? 'f' : clsSave(x.v, sv, c5))),
+    tr = dFx('trans') ? k.indexOf('n') : -1;
+  if (tr >= 0) k[tr] = 'c';
   let CS = k.filter(x => x === 'c').length + P.cc,
     NS = k.filter(x => x === 'n').length + P.cs;
+  /* the defender blocks so that it can expect as little damage as possible: dr = damage lowered by a D6 later, ig = one normal dice is ignored.
+     With the same damage it blocks the critical successes, because some of them do more than damage (Blaze) */
+  const dr = drRule(1),
+    avg = v => (dr && v >= dr[1] ? v - (7 - dr[2]) / 6 : v),
+    igs = [O.ih && !(dOp(1) || {}).ihU && abIh(1), (dFx('ros') || [])[1] && 'Rosarius'].filter(Boolean),
+    ig = igs.length;
   let best = null;
   for (let a = 0; a <= Math.min(CS, A.C); a++)
     for (let b = 0; b <= Math.floor(NS / 2) && a + b <= A.C; b++) {
       const remC = A.C - a - b;
       const blkN = CS - a + (NS - 2 * b);
       const remN = Math.max(0, A.N - blkN);
-      const dm = remC * cd + remN * nd;
-      if (!best || dm < best.dm) best = { a, b, remC, remN, dm };
+      const dm = remC * avg(cd) + Math.max(0, remN - ig) * avg(nd),
+        less = best ? best.dm - dm : 1;
+      if (less > 1e-9 || (less > -1e-9 && remC < best.remC)) best = { a, b, remC, remN, dm };
     }
   const L = [];
+  if (tr >= 0) L.push('Transhuman Physiology: one normal save counts as critical');
+  if (rot) L.push(curseL(rot).join(': '));
   if (best.a) L.push(best.a + ' critical save' + (best.a > 1 ? 's' : '') + ' blocks ' + best.a + ' crit');
   if (CS - best.a > 0 && A.N) L.push(Math.min(CS - best.a, A.N) + ' critical save blocks normal successes');
   if (best.b) L.push(2 * best.b + ' normal saves block ' + best.b + ' crit');
   const nn = Math.min(NS - 2 * best.b, Math.max(0, A.N - (CS - best.a)));
   if (nn > 0) L.push(nn > 1 ? nn + ' normal saves block ' + nn + ' normal successes' : '1 normal save blocks 1 normal success');
-  let inst = [...Array(A.dev ? A.C : 0)]
-    .map(() => rl(d.aw, 'dev'))
-    .concat(
-      [...Array(best.remC)].map(() => cd),
-      [...Array(best.remN)].map(() => nd),
-    );
-  const DR = [],
-    dr = drRule(1);
+  const gone = Math.min(ig, best.remN),
+    ih = gone && igs[0] !== 'Rosarius' ? 1 : 0;
+  igs.slice(0, gone).forEach(n => L.push(n + ': one Normal Dmg attack dice ignored'));
+  let inst = [...Array(best.remC)].map(() => cd).concat([...Array(best.remN - gone)].map(() => nd));
+  const DR = [];
   if (dr) {
     const rr = (d.res && d.res.dr) || [];
     inst = inst.map((v, i) => {
@@ -315,19 +332,15 @@ function resolveShot(A, ds, P) {
       return r >= dr[2] ? v - 1 : v;
     });
   }
-  let ih = 0;
-  if (O.ih && !(dOp(1) || {}).ihU && best.remN > 0) {
-    inst.pop();
-    ih = 1;
-    L.push('Iron Halo / Impending Apotheosis: one Normal Dmg attack dice ignored');
-  }
-  let dmg = sum(inst);
+  /* the damage of Devastating cannot be reduced (official FAQ) */
+  let dmg = A.dev + sum(inst);
   const raw = dmg;
+  dmg += rot;
   if (O.cap8 && dmg > 8) dmg = 8;
   if (O.dcrit5) L.unshift('Defence: critical save on 5+');
   else if (c5) L.unshift('Hardy (Chapter Tactic): critical save on 5+');
   if (sv < (+d.sv || 4)) L.unshift((nArm() ? 'Armoured' : 'Conversion Field') + ': Save ' + sv + '+');
-  return { k, CS, NS, best, L, dmg, E, DR, dr, raw, ih, cap: O.cap8 && raw > 8 };
+  return { k, CS, NS, best, L, dmg, rot, E, DR, dr, raw: raw + rot, ih, cap: O.cap8 && raw + rot > 8 };
 }
 function opsOpt(s, cur) {
   const G = g();
@@ -378,7 +391,7 @@ function activeRules(p) {
 function dieHtml(x, k, grp, i) {
   const lab = x.auto ? 'A' : x.v,
     q = D().tap !== 'set' && rrSel(grp),
-    can = !x.auto && (D().tap === 'set' ? !(D().res.f && grp !== 'd') : rrRules(grp).some(r => rrFits(grp, r, x)));
+    can = !x.auto && (D().tap === 'set' ? atkOpenGrp(grp) && !(D().res.f && grp !== 'd') : rrRules(grp).some(r => rrFits(grp, r, x)));
   return `<button class="die ${k}${can ? '' : ' norr'}${x.auto ? ' auto' : ''}${x.rr ? ' rr' : ''}${q && q.i.includes(i) ? ' sel' : ''}${x.fresh ? ' roll' : ''}" data-a="d-die" data-g="${grp}" data-i="${i}" aria-label="Dice ${lab}" title="${can ? (D().tap === 'set' ? 'Change value' : 'Re-roll: choose a rule') : x.rr ? 'Already re-rolled' : 'No re-roll available'}" ${can ? '' : 'disabled'}>${lab}</button>`;
 }
 function effList(L) {
@@ -386,35 +399,29 @@ function effList(L) {
     ? `<ul class="eff">${L.map(([a, b]) => `<li>${srcB(srcOf(a))}<span><b>${esc(a)}</b> ${esc(b)}</span></li>`).join('')}</ul>`
     : '<p class="hint">No modifiers.</p>';
 }
-function renderDice() {
-  const el = $('p-dice');
-  syncDice();
+/* cover, Vantage, obscured: what the tracker cannot see on the table */
+function condHtml() {
   const d = D(),
-    c = d.cond,
-    G = g();
-  const shoot = d.mode === 'shoot';
-  let h = `<div class="row" style="justify-content:space-between"><div class="seg"><button data-a="d-mode" data-v="shoot" class="${shoot ? 'on' : ''}">Shooting</button><button data-a="d-mode" data-v="fight" class="${!shoot ? 'on' : ''}">Melee</button></div><span class="hint">${G ? 'Operatives from the current game can be selected' : 'Roll freely, even without a game in progress'}</span></div>`;
-  h += `<div class="pbox" style="--c:${col(d.as)};margin-top:10px"><h3>Attacker</h3><div class="fg">${sideOpt('as', d.as)}${G ? opsOpt('a', d.aop) : ''}</div>${wpPick(0)}${weapFold('aw', 0)}${activeRules('aw')}${xRules(d.aw)}${!shoot ? optHtml(0) : frOptHtml(0)}
-  <div class="row" style="margin-top:6px">${injHtml(0)}${!shoot ? `<label class="ckl">Assisting <input type="number" min="0" max="3" data-df="cond.assA" value="${c.assA}" style="width:64px"></label><label class="ckl">Wounds <input type="number" min="1" max="40" data-df="aW" value="${d.aW}" ${dOp(0) ? 'disabled' : ''} style="width:70px"></label>` : ''}</div></div>`;
-  h += `<div class="pbox" style="--c:${col(d.ds)}"><h3>${shoot ? 'Target' : 'Defender'}</h3><div class="fg">${sideOpt('ds', d.ds)}${G ? opsOpt('d', d.dop) : ''}</div>
-  <div class="fg" style="margin-top:8px">${shoot ? `<label class="f">Save<select data-df="sv" data-num="1">${[2, 3, 4, 5, 6].map(v => `<option value="${v}" ${d.sv == v ? 'selected' : ''}>${v}+</option>`).join('')}</select></label>` : ''}<label class="f">Wounds<input type="number" min="1" max="40" data-df="dW" value="${d.dW}" ${dOp(1) ? 'disabled' : ''}></label>${shoot ? `<label class="f">Order<select data-df="cond.tord" ${dOp(1) ? 'disabled title="Order of the selected operative"' : ''}><option value="E" ${c.tord === 'E' ? 'selected' : ''}>Engage</option><option value="C" ${c.tord === 'C' ? 'selected' : ''}>Conceal</option></select></label>` : ''}</div>
-  ${optHtml(1)}${!shoot ? wpPick(1) + weapFold('dw', 1) + activeRules('dw') + xRules(d.dw) + `<div class="row" style="margin-top:6px">${injHtml(1)}<label class="ckl">Assisting <input type="number" min="0" max="3" data-df="cond.assD" value="${c.assD}" style="width:64px"></label></div>` : ''}</div>`;
-  if (shoot)
-    h += `<div class="pbox" style="--c:var(--mut)"><h3>Conditions</h3><div class="fg"><label class="f">Target's cover<select data-df="cond.cover"><option value="none" ${c.cover === 'none' ? 'selected' : ''}>None</option><option value="light" ${c.cover === 'light' ? 'selected' : ''}>Light terrain</option><option value="heavy" ${c.cover === 'heavy' ? 'selected' : ''}>Heavy terrain</option></select></label>
+    c = d.cond;
+  return `<div class="pbox" style="--c:var(--mut)"><h3>Conditions</h3><div class="fg"><label class="f">Target's cover<select data-df="cond.cover"><option value="none" ${c.cover === 'none' ? 'selected' : ''}>None</option><option value="light" ${c.cover === 'light' ? 'selected' : ''}>Light terrain</option><option value="heavy" ${c.cover === 'heavy' ? 'selected' : ''}>Heavy terrain</option></select></label>
   <label class="f">Shooter on Vantage<select data-df="cond.van" data-num="1"><option value="0" ${!c.van ? 'selected' : ''}>No</option><option value="1" ${c.van == 1 ? 'selected' : ''}>≥2" higher than target</option><option value="2" ${c.van == 2 ? 'selected' : ''}>≥4" higher than target</option></select></label></div>
   <div class="row" style="margin-top:8px"><label class="ckl"><input type="checkbox" data-df="cond.obs" ${c.obs ? 'checked' : ''}> Target obscured (intervening Heavy terrain more than 1" from both)</label><label class="ckl"><input type="checkbox" data-df="cond.near2" ${c.near2 ? 'checked' : ''}> Shooter within 2" of the target (no cover)</label></div>
   ${c.obs && c.cover && c.cover !== 'none' ? '<p class="hint">Cover and obscuring from <b>the same</b> terrain feature don\'t combine: the defender chooses one of the two when the target is determined. If they come from different terrain features, both apply.</p>' : ''}
   ${c.van && c.tord === 'C' && c.cover === 'light' && !(d.aw.r.seek || d.aw.r.seekl) ? `<label class="f" style="margin-top:8px">Defender's Vantage bonus<select data-df="cond.vimp"><option value="extra" ${c.vimp === 'extra' ? 'selected' : ''}>1 additional cover save</option><option value="crit" ${c.vimp === 'crit' ? 'selected' : ''}>Cover save as critical</option></select></label>` : ''}</div>`;
-  h += stratDice(d, shoot);
-  h += nDiceHtml();
-  // preview
+}
+const assHtml = (k, n) =>
+  `<label class="ckl">Assisting ${n ? esc(n) + ' ' : ''}<input type="number" min="0" max="3" data-df="cond.ass${k}" value="${D().cond['ass' + k]}" style="width:64px"></label>`;
+/* the numbers of the next roll in one line */
+function pvHtml() {
+  const d = D(),
+    shoot = d.mode === 'shoot';
   const pa = effHit(0),
     acA = accOf(0);
   let pv = [
     `Hit ${pa.h}+`,
     acA.A ? `${acA.A} auto` : '',
     `${Math.max(0, atkOf('aw') - acA.A)} dice`,
-    rl(d.aw, 'leth') ? `Critical on ${d.aw.r.leth}+` : 'Critical on 6',
+    rl(d.aw, 'leth') ? `Critical on ${rl(d.aw, 'leth')}+` : 'Critical on 6',
   ];
   if (shoot) {
     const P = defPlan({ crit: true });
@@ -429,22 +436,52 @@ function renderDice() {
     const pd = effHit(1);
     pv.push(`Defender Hit ${pd.h}+`, `${d.dw.atk} dice`);
   }
-  h += `<div class="pv">${pv
+  return `<div class="pv">${pv
     .filter(Boolean)
     .map(x => `<span class="chip${x.startsWith('⚠') ? ' warn' : ''}">${esc(x)}</span>`)
     .join('')}</div>`;
+}
+function renderDice() {
+  const el = $('p-dice'),
+    qk = () =>
+      `<div class="row" style="margin-top:12px"><span class="sm mut">Quick roll:</span>${['D3', '2D3', 'D6', '2D6', 'D3+3'].map(x => rollBtn(x)).join('')}${D().q ? `<b class="sm">${esc(D().q)}</b>` : ''}</div>`;
+  if (atkNow()) {
+    el.innerHTML = `<div class="box"><p>An attack is being resolved in the activation, step by step.</p><p class="hint">To roll freely here instead, tap "Resolve by hand" there.</p></div>${qk()}`;
+    return;
+  }
+  syncDice();
+  const d = D(),
+    c = d.cond,
+    G = g();
+  const shoot = d.mode === 'shoot';
+  let h = `<div class="row" style="justify-content:space-between"><div class="seg"><button data-a="d-mode" data-v="shoot" class="${shoot ? 'on' : ''}">Shooting</button><button data-a="d-mode" data-v="fight" class="${!shoot ? 'on' : ''}">Melee</button></div><span class="hint">${G ? 'Operatives from the current game can be selected' : 'Roll freely, even without a game in progress'}</span></div>`;
+  h += `<div class="pbox" style="--c:${col(d.as)};margin-top:10px"><h3>Attacker</h3><div class="fg">${sideOpt('as', d.as)}${G ? opsOpt('a', d.aop) : ''}</div>${wpPick(0)}${weapFold('aw', 0)}${activeRules('aw')}${xRules(d.aw)}${!shoot ? optHtml(0) : frOptHtml(0)}
+  <div class="row" style="margin-top:6px">${injHtml(0)}${!shoot ? `${assHtml('A')}<label class="ckl">Wounds <input type="number" min="1" max="40" data-df="aW" value="${d.aW}" ${dOp(0) ? 'disabled' : ''} style="width:70px"></label>` : ''}</div></div>`;
+  h += `<div class="pbox" style="--c:${col(d.ds)}"><h3>${shoot ? 'Target' : 'Defender'}</h3><div class="fg">${sideOpt('ds', d.ds)}${G ? opsOpt('d', d.dop) : ''}</div>
+  <div class="fg" style="margin-top:8px">${shoot ? `<label class="f">Save<select data-df="sv" data-num="1">${[2, 3, 4, 5, 6].map(v => `<option value="${v}" ${d.sv == v ? 'selected' : ''}>${v}+</option>`).join('')}</select></label>` : ''}<label class="f">Wounds<input type="number" min="1" max="40" data-df="dW" value="${d.dW}" ${dOp(1) ? 'disabled' : ''}></label>${shoot ? `<label class="f">Order<select data-df="cond.tord" ${dOp(1) ? 'disabled title="Order of the selected operative"' : ''}><option value="E" ${c.tord === 'E' ? 'selected' : ''}>Engage</option><option value="C" ${c.tord === 'C' ? 'selected' : ''}>Conceal</option></select></label>` : ''}</div>
+  ${optHtml(1)}${!shoot ? wpPick(1) + weapFold('dw', 1) + activeRules('dw') + xRules(d.dw) + `<div class="row" style="margin-top:6px">${injHtml(1)}${assHtml('D')}</div>` : ''}</div>`;
+  if (shoot) h += condHtml();
+  h += stratDice(d, shoot);
+  h += nDiceHtml();
+  h += pvHtml();
   h += `<div class="row" style="margin:10px 0"><button class="pri big" data-a="d-roll">🎲 Roll</button>${d.res ? '<button class="big" data-a="d-clear">Reset</button>' : ''}</div>`;
   if (d.res) h += shoot ? shotRes() : fightRes();
-  h += abPendHtml();
-  h += `<div class="row" style="margin-top:12px"><span class="sm mut">Quick roll:</span>${['D3', '2D3', 'D6', '2D6', 'D3+3'].map(x => rollBtn(x)).join('')}${d.q ? `<b class="sm">${esc(d.q)}</b>` : ''}</div>`;
+  if (G && G.step !== 'fire') h += abPendHtml();
+  h += qk();
   el.innerHTML = h;
-  d.res && ['a', 'd', 'b'].forEach(k => (d.res[k] || []).forEach(x => delete x.fresh));
+  diceSeen();
+}
+/* dice roll in only once */
+function diceSeen() {
+  const R = D().res;
+  R && ['a', 'd', 'b'].forEach(k => (R[k] || []).forEach(x => delete x.fresh));
 }
 function tapBar() {
   const d = D();
   return `<div class="row sm" style="margin:6px 0"><span class="mut">Tap dice:</span><div class="seg"><button data-a="d-tap" data-v="rr" class="${d.tap === 'rr' ? 'on' : ''}">re-roll</button><button data-a="d-tap" data-v="set" class="${d.tap === 'set' ? 'on' : ''}">change value</button></div><span class="hint">Re-rolls need a rule: choose it below the dice. Each dice can be re-rolled once. "Change value" is for real dice.</span></div>`;
 }
-function shotRes() {
+/* the parts of a shot: attack dice, defence dice, result without buttons, damage */
+function shotParts() {
   const d = D(),
     R = d.res;
   const A = evalAtk(0, R.a);
@@ -453,22 +490,26 @@ function shotRes() {
   const X = resolveShot(A, ds, P);
   const auto = [...Array(P.cs)].map(() => ({ auto: 1, v: 0 })).concat([...Array(P.cc)].map(() => ({ auto: 1, v: 0, c: 1 })));
   const after = +d.dW - X.dmg;
-  let h =
-    tapBar() +
+  const a =
     `<div class="res"><h4>Attack <span class="mut sm">Hit ${A.h}+</span></h4><div class="dice">${R.a.map((x, i) => dieHtml(x, A.k[i], 'a', i)).join('')}</div>${rrBar('a')}
  <p class="tally"><b class="c">${A.C}</b> critical · <b>${A.N}</b> normal · <span class="mut">${A.F} fail</span>${A.dev ? ` · <b class="c">${A.dev}</b> Devastating damage immediately` : ''}</p>${effList(A.L)}</div>`;
-  h += `<div class="res"><h4>Defence <span class="mut sm">Save ${d.sv}+ · ${P.n} dice</span></h4><div class="dice">${auto.map(x => `<span class="die ${x.c ? 'c' : 'n'} auto" title="Cover-Save">D</span>`).join('')}${ds.map((x, i) => dieHtml(x, X.k[i], 'd', i)).join('')}${P.n ? '' : '<span class="hint">No defence dice.</span>'}</div>${rrBar('d')}
+  const dd = `<div class="res"><h4>Defence <span class="mut sm">Save ${d.sv}+ · ${P.n} dice</span></h4><div class="dice">${auto.map(x => `<span class="die ${x.c ? 'c' : 'n'} auto" title="Cover save">D</span>`).join('')}${ds.map((x, i) => dieHtml(x, X.k[i], 'd', i)).join('')}${P.n ? '' : '<span class="hint">No defence dice.</span>'}</div>${rrBar('d')}
  <p class="tally"><b class="c">${X.CS}</b> critical save · <b>${X.NS}</b> normal</p>${effList(P.L)}</div>`;
-  h += `<div class="res out"><h4>Result</h4>${X.L.length ? `<ul class="sm" style="margin:0 0 6px;padding-left:18px">${X.L.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+  const out = `<div class="res out"><h4>Result</h4>${X.L.length ? `<ul class="sm" style="margin:0 0 6px;padding-left:18px">${X.L.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
  ${X.E.L.length ? effList(X.E.L) : ''}<p class="tally">Through: <b class="c">${X.best.remC}</b> critical × ${X.E.cd} + <b>${X.best.remN}</b> normal × ${X.E.nd}${A.dev ? ` + ${A.dev} Devastating` : ''}</p>
- ${X.DR.length ? `<p class="sm">${X.dr[0]}: ${X.DR.map(([v, r]) => `${v} damage, D6 ${r}${r >= X.dr[2] ? ' → −1' : ''}`).join(' · ')}</p>` : ''}${X.cap ? `<p class="sm">Runes of Khorne: ${X.raw} capped at 8 damage.</p>` : ''}
+ ${X.DR.length ? `<p class="sm">${X.dr[0]}: ${X.DR.map(([v, r]) => `${v} damage${X.dr[2] > 1 ? ', D6 ' + r : ''}${r >= X.dr[2] ? ' → −1' : ''}`).join(' · ')}</p>` : ''}${X.cap ? `<p class="sm">Runes of Khorne: ${X.raw} capped at 8 damage.</p>` : ''}
  ${abShotNotes(A, X)}<div class="dmg"><b>${X.dmg}</b> damage <span>${after <= 0 ? '· target incapacitated' : `· target has ${after} W left`}</span></div>
  ${A.crit && rl(d.aw, 'stun') ? '<p class="hint"><b>Stun:</b> the target\'s APL −1 until the end of its next activation.</p>' : ''}
- ${rl(d.aw, 'blast') || rl(d.aw, 'tor') ? '<p class="hint">Blast/Torrent: roll again for each additional target.</p>' : ''}
- <p class="hint">The saves are allocated so that as little damage as possible gets through.</p>
- <div class="row">${G_op('d') ? `<button class="pri" data-a="d-apply">Apply damage to ${esc(G_op('d').name)}</button>` : ''}${rl(d.aw, 'hot') ? `<button data-a="d-hot">Roll Hot test</button>` : ''}</div>
- ${R.hot ? `<p class="sm">Hot-Test: <b>${R.hot}</b> ${R.hot < A.h ? `below Hit ${A.h}+ → shooter suffers <b>${R.hot * 2}</b> damage` : '– no damage'}</p>` : ''}</div>`;
-  return h;
+ <p class="hint">The saves are allocated so that as little damage as possible gets through.</p></div>`;
+  return { a, d: dd, out, dmg: X.dmg };
+}
+function shotRes() {
+  const d = D(),
+    R = d.res,
+    A = evalAtk(0, R.a),
+    P = shotParts();
+  return `${tapBar()}${P.a}${P.d}${P.out}${rl(d.aw, 'blast') || rl(d.aw, 'tor') ? '<p class="hint">Blast/Torrent: roll again for each additional target.</p>' : ''}<div class="row">${G_op('d') ? `<button class="pri" data-a="d-apply">Apply damage to ${esc(G_op('d').name)}</button>` : ''}${rl(d.aw, 'hot') ? `<button data-a="d-hot">Roll Hot test</button>` : ''}</div>
+ ${R.hot ? `<p class="sm">Hot test: <b>${R.hot}</b> ${R.hot < A.h ? `below Hit ${A.h}+ → shooter suffers <b>${R.hot * 2}</b> damage` : '– no damage'}</p>` : ''}`;
 }
 function G_op(w) {
   const d = D(),
@@ -479,19 +520,20 @@ function G_op(w) {
   return id ? G.ops[s].find(o => o.id == id && !o.inc) : null;
 }
 function fightRes() {
+  const P = fightParts();
+  return `${tapBar()}${P.a}${P.b}${P.f || '<div class="row"><button class="pri" data-a="d-fstart">Resolve fight →</button></div><p class="hint">Handle re-rolls first. The dice are then locked in.</p>'}`;
+}
+/* the parts of a fight: dice of both sides, state of the fight, the fight with its buttons */
+function fightParts() {
   const d = D(),
     R = d.res;
   const A = evalAtk(0, R.a),
     B = evalAtk(1, R.b);
-  let h = tapBar();
   const blk = (X, grp, dice, lab) =>
     `<div class="res"><h4>${lab} <span class="mut sm">Hit ${X.h}+</span></h4><div class="dice">${dice.map((x, i) => dieHtml(x, X.k[i], grp, i)).join('')}</div>${rrBar(grp)}<p class="tally"><b class="c">${X.C}</b> critical · <b>${X.N}</b> normal${X.dev ? ` · <b class="c">${X.dev}</b> Devastating immediately` : ''}</p>${effList(X.L)}</div>`;
-  h += blk(A, 'a', R.a, 'Attacker') + blk(B, 'b', R.b, 'Defender');
-  if (!R.f)
-    return (
-      h +
-      `<div class="row"><button class="pri" data-a="d-fstart">Resolve fight →</button></div><p class="hint">Handle re-rolls first. The dice are then locked in.</p>`
-    );
+  const a = blk(A, 'a', R.a, 'Attacker'),
+    b = blk(B, 'b', R.b, 'Defender');
+  if (!R.f) return { a, b, stat: '', f: '' };
   const F = R.f,
     W = [+d.aW, +d.dW],
     lw = s => Math.max(0, W[s] - F.dmg[s]),
@@ -506,7 +548,8 @@ function fightRes() {
       n = un(s).length - c;
     return c + n ? [c && c + ' critical', n && n + ' normal'].filter(Boolean).join(', ') : 'none';
   };
-  h += `<div class="res out"><h4>The fight, one success at a time</h4>${F.done ? '' : `<div class="fstat">${[0, 1].map(s => `<div style="--c:${cl(s)}"><b>${nm[s]}</b><span>${lw(s)} of ${W[s]} wounds</span><span class="sm mut">Successes left: ${left(s)}</span></div>`).join('')}</div>`}`;
+  const stat = `<div class="fstat">${[0, 1].map(s => `<div style="--c:${cl(s)}"><b>${nm[s]}</b><span>${lw(s)} of ${W[s]} wounds</span><span class="sm mut">Successes left: ${left(s)}</span></div>`).join('')}</div>`;
+  let h = `<div class="res out"><h4>The fight, one success at a time</h4>${F.done ? '' : stat}`;
   if (F.log.length)
     h += fightList(
       [0, 1].map(s => ({ n: nm[s], c: cl(s), w: W[s], m: W[s] })),
@@ -517,25 +560,19 @@ function fightRes() {
   else {
     const s = F.turn,
       o = 1 - s;
-    const mine = F.tok[s],
-      opp = F.tok[o];
+    const mine = F.tok[s];
     h += abFightHint(F, s);
     h += `<p><b style="color:${cl(s)}">${nm[s]}</b> is up${un(o).length ? '' : ` (${nm[o]} has no successes left)`}. Use one success:</p><div class="row fuse">${mine.map((t, i) => (t.u ? '' : `<button class="${t.k === 'c' ? 'c' : ''}${F.pick === i ? ' sel' : ''}" data-a="d-fpick" data-i="${i}" aria-pressed="${F.pick === i}">${t.k === 'c' ? 'Critical' : 'Normal'}</button>`)).join('')}</div>`;
     if (F.pick != null && mine[F.pick] && !mine[F.pick].u) {
       const t = mine[F.pick];
-      const E = effDmg(s ? 'dw' : 'aw', o),
-        dm = t.k === 'c' ? E.cd : E.nd;
-      const bru = rl(ws[o], 'bru');
-      /* the same kind of success is offered only once */
-      const can = opp
-        .map((x, j) => ({ x, j }))
-        .filter(({ x }) => !x.u && (t.k === 'c' || x.k === 'n' || frDuel(s)) && !(bru && t.k !== 'c') && F.fanat !== s)
-        .filter(({ x }, i, l) => l.findIndex(y => y.x.k === x.k) === i);
-      h += `<div class="fch2"><button class="pri" data-a="d-strike"><b>Strike</b><span>${dm} damage: ${nm[o]} ${lw(o)} → ${Math.max(0, lw(o) - dm) || 'incapacitated'}</span></button>${can.map(({ x, j }) => `<button data-a="d-block" data-j="${j}"><b>Block</b><span>${nm[o]} loses a ${kn(x.k)} success</span></button>`).join('')}</div>${bru && t.k !== 'c' ? '<p class="hint">Brutal: you cannot block with normal successes.</p>' : ''}`;
+      const { dm, ih } = strikeDm(F, s, t);
+      const bru = rl(ws[o], 'bru'),
+        can = fBlocks(F, s, t);
+      h += `<div class="fch2">${F.bs === s ? '' : `<button class="pri" data-a="d-strike"><b>Strike</b><span>${dm} damage${ih ? ' (' + ih + ')' : ''}: ${nm[o]} ${lw(o)} → ${Math.max(0, lw(o) - dm) || 'incapacitated'}</span></button>`}${can.map(({ x, j }) => `<button data-a="d-block" data-j="${j}"><b>Block</b><span>${nm[o]} loses a ${kn(x.k)} success</span></button>`).join('')}${un(o).length || (bru && t.k !== 'c') || F.fanat === s ? '' : '<button data-a="d-block" data-j="-1"><b>Block nothing</b><span>Use it up without damage</span></button>'}</div>${bru && t.k !== 'c' ? '<p class="hint">Brutal: you cannot block with normal successes.</p>' : ''}`;
     } else h += '<p class="hint">Strike inflicts damage at once. Block cancels one success of the enemy; a normal success cannot block a critical one.</p>';
   }
   h += `${F.done && (G_op('a') || G_op('d')) ? `<button class="pri" data-a="d-fapply">Apply damage to the game</button>` : ''}${!F.done ? '<button data-a="d-fend" style="margin-top:6px">End the fight here</button>' : ''}</div>`;
-  return h;
+  return { a, b, stat, f: h };
 }
 /* names of both sides in a fight: the operatives, or attacker and defender when none are selected */
 function fNames() {
@@ -543,11 +580,33 @@ function fNames() {
     b = G_op('d');
   return [a ? a.name + (b && b.name === a.name ? ' (attacker)' : '') : 'Attacker', b ? b.name + (a && b.name === a.name ? ' (defender)' : '') : 'Defender'];
 }
-function fNext() {
+/* a strike of side s with the success t: its damage before a D6 such as Disgustingly Resilient lowers it; ih = the rule that ignores it */
+function strikeDm(F, s, t) {
+  const o = 1 - s,
+    E = effDmg(s ? 'dw' : 'aw', o),
+    d0 = t.k === 'c' ? E.cd : E.nd,
+    /* Shock Assault: the first strike of the attacker inflicts 1 more, up to 7 */
+    dm = !s && dFx('sho') && !(F.log || []).some(x => x.s === 0 && x.d != null) ? Math.max(d0, Math.min(7, d0 + 1)) : d0;
+  if (t.k === 'n' && dm > 0 && (dFx('ros') || [])[o] && !(F.ros && F.ros[o])) return { dm: 0, ih: 'Rosarius' };
+  return t.k === 'n' && dm > 0 && dOptE(o).ih && !(dOp(o) || {}).ihU && !(F.ihs && F.ihs[o]) ? { dm: 0, ih: abIh(o) } : { dm };
+}
+/* the enemy successes that side s can block with its success t, each kind once: [{ x: success, j: its index }] */
+function fBlocks(F, s, t) {
+  const d = D(),
+    o = 1 - s;
+  if (F.fanat === s || (rl(o ? d.dw : d.aw, 'bru') && t.k !== 'c')) return [];
+  return F.tok[o]
+    .map((x, j) => ({ x, j }))
+    .filter(({ x }) => !x.u && (t.k === 'c' || x.k === 'n' || frDuel(s)))
+    .filter(({ x }, i, l) => l.findIndex(y => y.x.k === x.k) === i);
+}
+/* whose turn is it? bs = the success was used before the normal order (Bladed Stance), which begins now */
+function fNext(bs) {
   const F = D().res.f,
     W = [+D().aW, +D().dW];
   const un = s => F.tok[s].filter(t => !t.u).length;
   F.pick = null;
+  if (!bs) F.go = 1;
   {
     const fx = abFanat(F, W, un);
     if (fx != null) {
@@ -560,9 +619,8 @@ function fNext() {
     F.done = true;
     return;
   }
-  let nx = 1 - F.turn;
-  if (!un(nx)) nx = F.turn;
-  F.turn = nx;
+  const nx = bs ? F.start || 0 : 1 - F.turn;
+  F.turn = un(nx) ? nx : 1 - nx;
 }
 function diceRoll() {
   const d = D();
@@ -585,7 +643,9 @@ function diceRoll() {
 }
 function onDiceClick(a, t) {
   const d = D(),
-    R = d.res;
+    R = d.res,
+    /* a step of the guided attack has already called push() */
+    save1 = () => t.quiet || push();
   switch (a) {
     case 'd-mode':
       d.mode = t.dataset.v;
@@ -637,7 +697,7 @@ function onDiceClick(a, t) {
       if (!R) return;
       const x = R[t.dataset.g][+t.dataset.i];
       if (!x || x.auto) return;
-      if (R.f && t.dataset.g !== 'd') return;
+      if ((R.f && t.dataset.g !== 'd') || !atkOpenGrp(t.dataset.g)) return;
       if (d.tap !== 'set') {
         if (rrSel(t.dataset.g)) {
           rrTap(t.dataset.g, +t.dataset.i);
@@ -694,7 +754,7 @@ function onDiceClick(a, t) {
       const A = evalAtk(0, R.a),
         P = defPlan(A),
         X = resolveShot(A, R.d.slice(0, P.roll), P);
-      push();
+      save1();
       const att = G_op('a');
       o._pois = !!(o.tok && o.tok.poison);
       if (X.ih) o.ihU = 1;
@@ -703,11 +763,8 @@ function onDiceClick(a, t) {
       o.w = abMir(o, o.w - X.dmg);
       o.tok = o.tok || {};
       const xs = d.aw.x || [];
-      if (frDoused()) {
-        o.tok.doused = 0;
-        log(o.name + ' loses Doused');
-      }
-      if (frOn() && X.dmg > 0 && xs.includes('Poison') && !o.tok.poison && !isT(d.ds, 'plague-marines')) {
+      frDry(o, d.as, d.aw);
+      if (frOn() && X.dmg > X.rot && xs.includes('Poison') && !o.tok.poison && d.ds !== d.as) {
         o.tok.poison = 1;
         log(o.name + ' gains a Poison token');
       }
@@ -732,15 +789,16 @@ function onDiceClick(a, t) {
       d.dW = o.w;
       d.res = null;
       if (o.inc) d.dop = '';
+      atkApplied(o.inc);
       break;
     }
     case 'd-fstart': {
       delete R.rs;
-      push();
+      save1();
       const A = evalAtk(0, R.a),
         B = evalAtk(1, R.b);
       const tok = X => [...Array(X.C)].map(() => ({ k: 'c' })).concat([...Array(X.N)].map(() => ({ k: 'n' })));
-      R.f = { tok: [tok(A), tok(B)], turn: 0, dmg: [B.dev, A.dev], shock: [0, 0], log: [], pick: null, done: false };
+      R.f = { tok: [tok(A), tok(B)], turn: 0, dmg: [B.dev, A.dev + B.rot], shock: [0, 0], log: [], pick: null, done: false };
       if (A.dev) R.f.log.push({ s: 0, k: 'dev', d: A.dev });
       if (B.dev) R.f.log.push({ s: 1, k: 'dev', d: B.dev });
       const F = R.f;
@@ -753,27 +811,33 @@ function onDiceClick(a, t) {
       break;
     case 'd-strike': {
       if (R.f && R.f.bs === R.f.turn) return false;
-      push();
+      save1();
+      /* guided: first ask for the ploys of the side that suffers the damage, then atkFlow strikes */
+      if (atkNow() && !t.quiet) {
+        atkNow().st = 'strike';
+        break;
+      }
       const F = R.f,
         s = F.turn,
         o = 1 - s,
         t0 = F.tok[s][F.pick],
         w = s ? d.dw : d.aw;
-      const E = effDmg(s ? 'dw' : 'aw', o);
-      let dm = t0.k === 'c' ? E.cd : E.nd;
+      let { dm, ih } = strikeDm(F, s, t0);
       const rem = [];
       t0.u = 1;
-      if (t0.k === 'n' && dm > 0 && dOptE(o).ih && !(dOp(o) || {}).ihU && !(F.ihs && F.ihs[o])) {
-        F.ihs = F.ihs || [0, 0];
-        F.ihs[o] = 1;
-        rem.push('Iron Halo / Impending Apotheosis: the damage is ignored.');
-        dm = 0;
+      if (ih) {
+        if (ih === 'Rosarius') (F.ros = F.ros || [0, 0])[o] = 1;
+        else {
+          F.ihs = F.ihs || [0, 0];
+          F.ihs[o] = 1;
+        }
+        rem.push(ih + ': the damage is ignored.');
       }
       const nm = fNames();
       const dr = drRule(o);
       if (dr && dm >= dr[1]) {
         const r = d6();
-        rem.push(`${dr[0]}: ${nm[o]} rolls a ${r}, ${r >= dr[2] ? '1 damage less' : 'no effect'}.`);
+        rem.push(dr[2] > 1 ? `${dr[0]}: ${nm[o]} rolls a ${r}, ${r >= dr[2] ? '1 damage less' : 'no effect'}.` : `${dr[0]} (Sickening Resilience): 1 damage less.`);
         if (r >= dr[2]) dm--;
       }
       F.dmg[o] += dm;
@@ -810,25 +874,27 @@ function onDiceClick(a, t) {
     }
     case 'd-bs': {
       push();
-      const F = R.f;
-      F.bs = 1;
-      F.bsUsed = 1;
-      F.turn = 1;
+      const F = R.f,
+        s = +t.dataset.s;
+      F.bs = s;
+      F.bsd = (F.bsd || []).concat(s);
+      F.turn = s;
       F.pick = null;
-      F.log.push('Bladed Stance: the defender acts first and blocks.');
+      F.log.push('Bladed Stance: ' + fNames()[s] + ' blocks with one success before the normal order.');
       break;
     }
     case 'd-block': {
       push();
       const F = R.f,
         s = F.turn,
-        o = 1 - s;
+        o = 1 - s,
+        bs = F.bs === s;
       F.bs = null;
       F.tok[s][F.pick].u = 1;
-      const x = F.tok[o][+t.dataset.j];
-      x.u = 1;
-      F.log.push({ s, k: x.k === 'c' ? 'bc' : 'bn' });
-      fNext();
+      const x = F.tok[o][+t.dataset.j]; // -1: nothing is left to block
+      if (x) x.u = 1;
+      F.log.push(x ? { s, k: x.k === 'c' ? 'bc' : 'bn' } : fNames()[s] + ' uses a success to block nothing.');
+      fNext(bs);
       break;
     }
     case 'd-fend':
@@ -852,7 +918,8 @@ function onDiceClick(a, t) {
         const xs = (s ? d.aw : d.dw).x || [];
         if (rl(s ? d.aw : d.dw, 'stun') && evalAtk(1 - s, s ? R.a : R.b).crit) apeAdd(o, 'stun');
         const st = 1 - s;
-        if (frOn() && F.hit && F.hit[st] && xs.includes('Poison') && !o.tok.poison && !isT(s ? d.ds : d.as, 'plague-marines')) {
+        frDry(o, s ? d.as : d.ds, s ? d.aw : d.dw);
+        if (frOn() && F.hit && F.hit[st] && xs.includes('Poison') && !o.tok.poison && d.ds !== d.as) {
           o.tok.poison = 1;
           log(o.name + ' gains a Poison token');
         }
@@ -878,12 +945,15 @@ function onDiceClick(a, t) {
       {
         const ga = frActOf();
         if (ga) ga.rage = 0;
+        /* somebody was incapacitated in this Fight action */
+        if (ga && ((A0 && A0.inc) || (D0 && D0.inc))) ga.fgx = 1;
       }
       const ao = G_op('a'),
         dop = G_op('d');
       d.aW = ao ? ao.w : d.aW;
       d.dW = dop ? dop.w : d.dW;
       d.res = null;
+      atkApplied((D0 && D0.inc) || (A0 && A0.inc));
       break;
     }
     default:
@@ -957,5 +1027,4 @@ function diceFromAct(k) {
   dOpt(1);
   d.opt[1] = {};
   loadTplWeapon(0);
-  S.tab = 'dice';
 }

@@ -169,7 +169,7 @@ const TOKENS = [
   ['blaze.first', 'Blaze is resolved before the first action and cannot be forgotten', async s => {
     await s.meet([SA, 'conf'], [AoD, 'iw'], { put: [null, { tok: { blaze: 1 } }], active: 1 });
     const a = await s.run('actions');
-    s.ok(a.rep[2], 'actions are possible although the D3 damage has not been rolled');
+    s.ok(!a.rep || a.rep[2], 'actions are possible although the D3 damage has not been rolled');
     s.ok((await s.run('can', 'End activation')) !== '', 'the activation can be ended without rolling the D3 damage');
   }],
   ['blaze.none', 'Blaze: an operative without the token is asked for nothing', async s => {
@@ -425,7 +425,7 @@ const STATS = [
       }
   }],
   ['resilient.devastating', 'Disgustingly Resilient lowers the damage of a dice of 3 or more on a 4+, but never the damage of Devastating', async s => {
-    await s.meet([AoD, 'es'], [PM, 'war'], { active: 0 });
+    await s.meet([AoD, 'es'], [PM, 'war'], { tactics: [['Mobile', 'Hardy']], active: 0 });
     await s.run('hit', { mode: 'shoot', att: s.a, def: s.b, weapon: 'Bolt sniper rifle (mortis)', a: [6, 1, 1, 1], d: [1, 1, 1], resist: 6 });
     s.is((await s.op(s.b)).w, 9, 'wounds left of 14 after 3 damage of Devastating and 3 of the critical success, all rolls 6', 'dice.resistDev');
   }],
@@ -449,7 +449,7 @@ const GORE = [
     await s.run('tap', 'Rejuvenate');
     s.is((await s.op(s.a)).gore, 0, 'Gore Tank after two');
     await s.run('put', s.a, { gore: 2 });
-    s.ok(await s.run('can', 'Rage'), 'a third Sanguavitae is possible');
+    s.ok((await s.run('can', 'Rage')) !== '', 'a third Sanguavitae is possible');
     await s.run('end');
     await s.run('put', s.a, { gore: 0 });
     await s.run('activate', s.a);
@@ -496,7 +496,7 @@ const GORE = [
     await s.run('tap', 'Khorne');
     s.is((await s.op(s.a)).gore, 1, 'Gore Tank');
     await s.run('put', s.a, { gore: 0 });
-    s.ok(await s.run('can', 'Khorne'), 'possible twice in one activation');
+    s.ok((await s.run('can', 'Khorne')) !== '', 'possible twice in one activation');
   }],
   ['gore.bleeding', 'Bleeding: the token can be removed to increase a Gore Tank', async s => {
     await s.meet([GM, 'asp'], [AoD, 'iw'], { put: [{ gore: 0 }, { tok: { bleed: 1 } }], active: 0 });
@@ -533,7 +533,7 @@ const GORE = [
   ['gore.transfusion.late', 'Transfusion Ritual: a Sanguavitae rule used before the operative is chosen cannot empty the tank twice', async s => {
     await s.meet([GM, 'bt'], [AoD, 'iw'], { put: [{ gore: 1 }], active: 0 });
     await s.run('act', 'unique:Transfusion Ritual');
-    if (await s.run('can', 'Rejuvenate')) return; // no longer possible: fine
+    if ((await s.run('can', 'Rejuvenate')) !== '') return; // no longer possible: fine
     await s.run('tap', 'Rejuvenate');
     try {
       await s.run('target', await s.run('idOf', 0, 'asp'));
@@ -595,12 +595,22 @@ const LIMITS = [
     await s.run('aim', { mode: 'fight', att: s.a, def: s.b });
     s.ok(await s.run('says', 'Bladed Stance'), 'not mentioned before the roll', 'status.bladed.hint');
     await s.run('openFight', { a: [4, 4, 4, 1, 1, 1], b: [4, 4, 4, 1, 1, 1] });
-    s.ok((await s.run('controls', 'Bladed')).some(b => !b.off), 'the fight offers nothing for it');
-    if (!def) return;
+    const there = (await s.run('controls', 'Bladed')).some(b => !b.off);
+    s.ok(there, 'the fight offers nothing for it');
+    if (!there) return;
     for (const who of ['the attacker', 'both']) {
       await s.run('fightDo', 'n', 'strike');
       s.is((await s.run('controls', 'Bladed')).length, 0, `buttons for it after ${who} resolved a success`);
     }
+    await s.run('openFight', { a: [4, 4, 4, 1, 1, 1], b: [4, 4, 4, 1, 1, 1] });
+    await s.run('press', '#p-dice [data-a=d-bs]');
+    s.is([(await s.run('fightLook')).turn, await s.run('fightCan')], [def, [['n', 'n']]], 'who acts and what is possible after the tap (1 = the defender)');
+    const x2 = await s.run('fightDo', 'n', 'n');
+    s.is([x2.turn, x2.tok], [0, [[0, 2], [0, 2]]], 'after the block the normal order begins with the attacker; successes left');
+    s.is((await s.run('controls', 'Bladed')).length, 0, 'buttons for a second use');
+    /* nothing to block: only a critical success of the enemy, only normal ones of the Assassin */
+    await s.run('openFight', def ? { a: [6, 1, 1, 1, 1, 1], b: [4, 4, 1, 1, 1, 1] } : { a: [4, 4, 1, 1, 1, 1], b: [6, 1, 1, 1, 1, 1] });
+    s.is((await s.run('controls', 'Bladed')).length, 0, 'buttons for it although nothing can be blocked');
   }]),
   ...[0, 1].map(def => ['retribution.' + (def ? 'defender' : 'attacker'), `Fanatical Retribution: incapacitated while ${def ? 'retaliating' : 'fighting'}, the Persecutor strikes with one of its unresolved successes`, async s => {
     const x = [[SA, 'pers'], [AoD, 'aiw']],
@@ -715,36 +725,62 @@ const LIMITS = [
     await s.run('act', 'fgt');
     s.is(await s.run('can', 'Obsessive Bloodlust'), '', 'offered after the Fight action');
     await s.run('tap', 'Obsessive Bloodlust');
-    s.ok(await s.run('can', 'Obsessive Bloodlust'), 'possible twice');
+    s.ok((await s.run('can', 'Obsessive Bloodlust')) !== '', 'possible twice');
   }],
   ['once.leader', 'Heroic Leader: one firefight ploy for 0CP per Turning Point; not for Command Re-roll', async s => {
+    const cp = async () => (await s.run('state')).cp[0],
+      free = n => s.run('ploy', 0, n, 'Heroic Leader');
     await s.meet([AoD, 'cap'], [PM, 'mp'], { active: 0 });
-    const c0 = (await s.run('state')).cp[0];
-    await s.run('tap', 'Heroic Leader');
+    const c0 = await cp();
     await s.run('act', 'chg');
     await s.run('act', 'fgt');
-    await s.run('ploy', 0, 'Command Re-roll');
-    s.is((await s.run('state')).cp[0], c0 - 1, 'CP after a Command Re-roll');
-    await s.run('ploy', 0, 'Shock Assault');
-    s.is((await s.run('state')).cp[0], c0 - 1, 'CP after a free firefight ploy');
-    s.ok(await s.run('can', 'Heroic Leader'), 'possible twice per Turning Point');
-  }],
-  ['once.leader.lost', 'Heroic Leader: an unused free ploy does not move to another operative or Turning Point', async s => {
-    await s.meet([AoD, 'cap'], [PM, 'mp'], { active: 0 });
-    await s.run('tap', 'Heroic Leader');
+    s.ok(await free('Command Re-roll'), 'a Command Re-roll is offered for 0CP');
+    s.is(await free('Shock Assault'), '', 'Shock Assault for the Captain');
+    s.is(await cp(), c0, 'CP after the free firefight ploy');
+    await s.run('end');
+    await s.run('activate', s.b, 'Engage');
+    await s.run('act', 'sht');
+    s.ok(await free('Transhuman Physiology'), 'a second free ploy in the same Turning Point');
     await s.run('end');
     await s.nextTP();
-    const id = await s.run('idOf', 0, 'aiw');
-    await s.run('activate', id, 'Engage');
+    await s.run('activate', s.b, 'Engage');
+    await s.run('act', 'sht');
+    const c1 = await cp();
+    s.is(await free('Transhuman Physiology'), '', 'a free ploy in the next Turning Point, when the Captain is shot at');
+    s.is(await cp(), c1, 'CP after it');
+    await s.run('undo');
+    s.is(await free('Transhuman Physiology'), '', 'the same after undo');
+  }],
+  ['once.leader.lost', 'Heroic Leader: the free ploy is only for the Captain', async s => {
+    await s.meet([AoD, 'cap'], [PM, 'mp']);
+    await s.run('activate', await s.run('idOf', 0, 'aiw'), 'Engage');
     await s.run('act', 'chg');
     await s.run('act', 'fgt');
+    s.ok(await s.run('ploy', 0, 'Shock Assault', 'Heroic Leader'), 'offered for 0CP in the activation of another operative');
     const c = (await s.run('state')).cp[0];
     s.is(await s.run('ploy', 0, 'Shock Assault'), '', 'ploy');
-    s.is((await s.run('state')).cp[0], c - 1, 'CP after a ploy for another operative in the next Turning Point');
+    s.is((await s.run('state')).cp[0], c - 1, 'CP after a ploy for another operative');
   }],
-  ['once.leader.doctrine', 'Heroic Leader: Combat Doctrine can be used when activating an operative', async s => {
+  ['once.leader.doctrine', 'Heroic Leader: Combat Doctrine can be used when activating an operative, for its normal price', async s => {
     await s.meet([AoD, 'cap'], [PM, 'mp'], { active: 0 });
     s.ok(await s.run('hasPloy', 0, 'Combat Doctrine'), 'Combat Doctrine is not offered in the Firefight phase');
+    const c = (await s.run('state')).cp[0];
+    s.is(await s.run('ploy', 0, 'Combat Doctrine', 'Assault'), '', 'Combat Doctrine, Assault');
+    s.is((await s.run('state')).cp[0], c - 1, 'CP');
+    s.ok(/Combat Doctrine/.test(await s.run('shown', s.a)), 'the doctrine is not among the effects of the operative');
+    s.ok(await s.run('ploy', 0, 'Combat Doctrine', 'Tactical'), 'possible twice');
+    await s.run('end');
+    await s.nextTP();
+    await s.run('activate', s.a, 'Engage');
+    await s.run('act', 'rep');
+    s.ok(await s.run('ploy', 0, 'Combat Doctrine', 'Assault'), 'possible after the first action');
+  }],
+  ['once.leader.adjust', 'Heroic Leader: Adjust Doctrine for 0CP in the activation of any operative, if Combat Doctrine was used', async s => {
+    await s.meet([AoD, 'cap'], [PM, 'mp'], { ploys: [['Combat Doctrine'], []], choice: { 'Combat Doctrine': 'Assault' } });
+    await s.run('activate', await s.run('idOf', 0, 'aiw'), 'Engage');
+    const c = (await s.run('state')).cp[0];
+    s.is(await s.run('ploy', 0, 'Adjust Doctrine', 'Heroic Leader'), '', 'Adjust Doctrine');
+    s.is((await s.run('state')).cp[0], c, 'CP');
   }],
   ['once.declamation', 'Commanding Declamation: D6 higher than the APL; only once it worked it is used up', async s => {
     await s.meet([SA, 'conf'], [AoD, 'iw'], { active: 1 });

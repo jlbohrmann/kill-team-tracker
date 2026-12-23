@@ -11,18 +11,22 @@ const NAME = { rep: 'Reposition', dash: 'Dash', fb: 'Fall Back', chg: 'Charge', 
 /* actions that cannot follow each other in one activation (core rules) */
 const NOT = { rep: ['fb', 'chg'], dash: ['chg'], fb: ['rep', 'chg'], chg: ['rep', 'dash', 'fb'], pick: ['place'] };
 
+/* Merciless Castigation: right after the first Fight of an activation a second one for free (nobody is incapacitated in these sequences) */
+const castigates = x => x.op.k === 'pers' && !x.counter && x.done.filter(y => y === 'fgt').length === 1 && x.last === 'fgt';
+
 /* May this operative perform action k now? '' = yes, otherwise the reason. x: {team, op, tactics, order, apl, counter, done: [k, ...],
    carry, heavy (move action that is still allowed after a Heavy weapon was used: 'dash', 'rep' or 'none')} */
 function may(x, k, cost) {
   const n = a => x.done.filter(y => y === a).length,
     astartes = /^(angel-of-death|plague-marines)$/.test(x.team),
     twice = astartes && !x.counter && ((k === 'sht' && n('fgt') < 2) || (k === 'fgt' && n('sht') < 2)),
-    c = k === 'fb' && x.team === AoD && x.tactics.includes('Mobile') ? cost.fb - 1 : k === 'fgt' && x.op.k === 'pers' && n('fgt') === 1 ? 0 : cost[k];
+    again = k === 'fgt' && castigates(x),
+    c = k === 'fb' && x.team === AoD && x.tactics.includes('Mobile') ? cost.fb - 1 : again ? 0 : cost[k];
   if (x.counter) {
     if (x.n) return 'one action per counteraction';
     if (c > 1) return 'costs more than 1AP';
   } else {
-    if (n(k) >= (twice || (k === 'fgt' && x.op.k === 'pers') ? 2 : 1)) return 'action restrictions';
+    if (n(k) >= (twice || again ? 2 : 1)) return 'action restrictions';
     if (x.spent + c > x.apl) return 'not enough AP';
     const bad = x.done.find(a => (NOT[a] || []).includes(k));
     if (bad) return 'not after ' + NAME[bad];
@@ -99,6 +103,7 @@ const begin = (w, order) => ({ team: w.team, op: w.op, tactics: w.tactics, order
 /* it performs action k (the key of its button) for this many AP */
 function did(x, w, k, ap) {
   x.n++;
+  x.last = k;
   x.spent += ap;
   x.said.push(NAME[k] || k.slice(7));
   if (NAME[k]) {
@@ -136,7 +141,7 @@ function compare(t, w, x, got) {
     else if (why && !off) t.find('actions.allowed.' + k, `${said}: ${NAME[k]} is offered, but the rules forbid it (${why})`, why);
     else if (!why) {
       open.push(k);
-      const want = x.counter ? null : k === 'fb' && w.team === AoD && w.tactics.includes('Mobile') ? w.cost.fb - 1 : k === 'fgt' && w.op.k === 'pers' && x.done.includes('fgt') ? 0 : w.cost[k];
+      const want = x.counter ? null : k === 'fb' && w.team === AoD && w.tactics.includes('Mobile') ? w.cost.fb - 1 : k === 'fgt' && castigates(x) ? 0 : w.cost[k];
       if (want !== null) t.check(c === want, 'actions.cost.' + k, () => `${said}: ${NAME[k]} costs ${c}AP instead of ${want}AP`);
     }
   });
@@ -212,7 +217,7 @@ const AT = {
 /* ploy: [operative, situations in which it must be possible, situations in which it must not] */
 const TIMING = {
   [AoD]: {
-    'Adjust Doctrine': ['iw', ['start'], ['foe', 'foeShoot'], { ploys: [['Combat Doctrine'], []], choice: { 'Combat Doctrine': 'Assault' } }],
+    'Adjust Doctrine': ['iw', ['start'], ['foe', 'foeShoot', 'counter'], { ploys: [['Combat Doctrine'], []], choice: { 'Combat Doctrine': 'Assault' } }],
     'Transhuman Physiology': ['iw', ['foeShoot'], ['start', 'foe', 'foeFight']],
     'Shock Assault': ['aiw', ['charge'], ['start', 'fight', 'foeFight']],
     'Wrath of Vengeance': ['iw', ['counter'], ['start', 'foe']],
@@ -277,16 +282,41 @@ const RULES = [
     const c = (await s.run('state')).cp[0];
     s.is(await s.run('ploy', 0, 'Wrath of Vengeance'), '', 'ploy');
     s.is((await s.run('state')).cp[0], c, 'CP');
+    await s.meet([AoD, 'iw'], [PM, 'icon'], { equip: [['Chapter Reliquaries']] });
+    await s.run('put', s.a, { order: 'Conceal' });
+    await s.run('counter', s.a);
+    s.is(await s.run('ploy', 0, 'Wrath of Vengeance'), '', 'ploy with a Conceal order');
+    s.is((await s.run('state')).cp[0], c - 1, 'CP with a Conceal order');
   }],
   ['ploy.icon', 'Icon of Contagion: Contagion for 0CP while the Icon Bearer is in enemy territory', async s => {
     await s.run('start', { teams: [PM, AoD], rosters: [['champ', 'bomb', 'fight', 'hg', 'icon', 'mp']], tactics: [] }, 'gambit', {});
-    s.ok(/0CP/.test(await s.run('text', '#step')) || (await s.run('controls', 'Icon of Contagion', '#step')).some(c => c.act !== 'info'), 'no way to use Contagion for 0CP (the CP has to be corrected by hand)');
+    const c = (await s.run('state')).cp[0];
+    if (await s.run('ploy', 0, 'Contagion', 'Icon Bearer')) return s.no('no way to use Contagion for 0CP (the CP has to be corrected by hand)');
+    s.is((await s.run('state')).cp[0], c, 'CP');
+    s.ok((await s.run('ployState', 0, 'Contagion')).used, 'not marked as used');
+    await s.run('start', { teams: [PM, AoD], rosters: [['champ', 'bomb', 'fight', 'hg', 'war', 'mp']], tactics: [] }, 'gambit', {});
+    s.ok(await s.run('ploy', 0, 'Contagion', 'Icon Bearer'), 'offered for 0CP without an Icon Bearer');
   }],
   ['ploy.doctrine0', 'Doctrine Warfare: Combat Doctrine for 0CP is possible without any CP', async s => {
     await s.run('start', { teams: [AoD, PM], rosters: [['asg', 'aig', 'aiw', 'hig', 'ig', 'iw']], tactics: [] }, 'gambit', {});
     await s.run('cp', [0, 0]);
     const w = (await s.run('ployState', 0, 'Combat Doctrine')).why;
     s.ok(!w, `not possible with 0CP (${w}); the CP is only given back after it was paid`);
+  }],
+  ['ploy.doctrine', 'Doctrine Warfare: every doctrine of the Sergeant once per battle for 0CP; taking it back gives it back', async s => {
+    const use = v => s.run('ploy', 0, 'Combat Doctrine', 'Doctrine Warfare: ' + v);
+    for (const [k, l] of [['asg', ['Assault', 'Tactical', 'Devastator']], ['isg', ['Devastator', 'Tactical', 'Assault']]]) {
+      await s.run('start', { teams: [AoD, PM], rosters: [[k, 'aig', 'aiw', 'hig', 'ig', 'iw']], tactics: [] }, 'gambit', {});
+      s.ok(await use(l[2]), `${k}: ${l[2]} is offered for 0CP`);
+      const c = (await s.run('state')).cp[0];
+      s.is(await use(l[0]), '', `${k}: ${l[0]}`);
+      s.is((await s.run('state')).cp[0], c, 'CP');
+      await s.run('press', '#step [data-a=unploy][data-s="0"]');
+      s.is([(await s.run('state')).cp[0], await use(l[0])], [c, ''], `${k}: ${l[0]} again after it was taken back`);
+      await s.run('go', 'gambit', 2, {});
+      s.ok(await use(l[0]), `${k}: ${l[0]} a second time in the battle`);
+      s.is(await use(l[1]), '', `${k}: ${l[1]} in the second Turning Point`);
+    }
   }],
   ['wrath', 'Wrath of Vengeance: a second, different action in the same counteraction', async s => {
     await s.meet([AoD, 'iw'], [PM, 'icon'], { tactics: [['Hardy', 'Sharpshooter'], ['Hardy', 'Sharpshooter']] }); // Mobile: Fall Back for 1AP
@@ -301,14 +331,24 @@ const RULES = [
     s.ok((await s.run('actions')).fgt[2], 'a third action is possible');
   }],
   ['wrath.heavy', 'Heavy weapons also limit the moves in a counteraction with two actions (Wrath of Vengeance)', async s => {
-    for (const [op, w, bad] of [['hig', 'Heavy bolter (focused)', 'dash'], ['es', 'Bolt sniper rifle (executioner)', 'rep']]) {
-      await s.meet([AoD, op], [PM, 'icon']);
-      await s.run('put', s.a, { order: 'Engage' });
-      await s.run('counter', s.a);
-      s.is(await s.run('ploy', 0, 'Wrath of Vengeance'), '', 'ploy');
+    for (const [op, w, dash, rep] of [['iw', 'Stalker bolt rifle (heavy)', true, false], ['es', 'Bolt sniper rifle (executioner)', true, false], ['hig', 'Heavy bolter (focused)', true, true]]) {
+      const start = async () => {
+        await s.meet([AoD, op], [PM, 'icon']);
+        await s.run('put', s.a, { order: 'Engage' });
+        await s.run('counter', s.a);
+        s.is(await s.run('ploy', 0, 'Wrath of Vengeance'), '', 'ploy');
+      };
+      await start();
       await shot(s, w, 0);
       s.is(s.stop, '', w);
-      s.ok((await s.run('actions'))[bad][2], `${w}: ${NAME[bad]} is possible after the shot`);
+      const a = await s.run('actions');
+      s.is([!a.dash[2], !a.rep[2]], [dash, rep], `${w}: Dash and Reposition possible after the shot`);
+      for (const [k, can] of [['dash', dash], ['rep', rep]]) {
+        await start();
+        await s.run('act', k);
+        await shot(s, w, 0);
+        s.is(!s.stop, can, `${w} can be used after ${NAME[k]}`);
+      }
     }
   }],
   ['adjust', 'Adjust Doctrine only if Combat Doctrine was used in this Turning Point', async s => {
@@ -334,7 +374,9 @@ const RULES = [
         ready = x.ops.map(l => l.filter(o => o.ready && !o.dead).length);
       if (!ready[0] && !ready[1]) break;
       if (++n > 60) return s.no('the phase does not end');
-      if (last !== null) s.is(x.turn, 1 - last, `side to act after step ${n - 1}`);
+      /* the tracker skips a side that cannot counteract */
+      const alone = !ready[1 - x.turn] && !(await s.run('canCounter', 1 - x.turn));
+      if (last !== null && !alone) s.is(x.turn, 1 - last, `side to act after step ${n - 1}`);
       last = x.turn;
       if (ready[x.turn]) {
         await s.run('activate', x.ops[x.turn].find(o => o.ready).id);
@@ -378,7 +420,20 @@ const RULES = [
       await s.run('act', 'fgt');
       const c = await s.run('can', 'Obsessive Bloodlust');
       if (i === 1) await s.run('tap', 'Obsessive Bloodlust');
-      else s.ok(c, 'a second Aspirant can use it in the same Turning Point');
+      else s.ok(c !== '', 'a second Aspirant can use it in the same Turning Point');
+    }
+  }],
+  ['cancel.pending', 'A cancelled activation leaves nothing behind: Poison, Miracle and the question about Grandfather’s Blessing', async s => {
+    for (const [op, w] of [['iw', 9], ['mira', 1]]) {
+      const t = op === 'mira' ? SA : AoD;
+      await s.meet([PM, 'champ'], [t, op], { put: [{ w: 5 }, { w, tok: { poison: 1 } }] });
+      await s.run('activate', s.b);
+      s.ok((await s.run('controls', 'Apply|Dismiss', '#step')).length === (op === 'iw' ? 2 : 0), `${op}: question about Grandfather’s Blessing`);
+      await s.run('press', '#step [data-a=unact]');
+      const o = await s.op(s.b);
+      s.is([o.w, o.dead, o.tok.poison], [w, false, 1], `${op} after the activation was cancelled: wounds, incapacitated, Poison`);
+      s.is((await s.run('controls', 'Apply|Dismiss', '#step')).length, 0, `${op}: open questions after the activation was cancelled`);
+      if (op === 'mira') s.ok(!/Miracle.*used/.test(await s.run('shown', s.b)), 'Miracle stays used up');
     }
   }],
   ['flail', 'Flail is treated as a Fight action', async s => {
@@ -388,6 +443,12 @@ const RULES = [
     s.ok((await s.run('actions')).fgt[2], 'a third Fight action is possible');
     await s.meet([PM, 'fight'], [AoD, 'iw'], { active: 0, order: 'Conceal' });
     s.ok((await s.run('actions'))['unique:Flail'][2], 'possible with a Conceal order');
+  }],
+  ['castigation', 'Merciless Castigation: the free Fight only right after the first one', async s => {
+    await s.meet([SA, 'pers'], [AoD, 'iw'], { active: 0 });
+    await s.run('act', 'fgt');
+    await s.run('act', 'dash');
+    s.ok((await s.run('actions')).fgt[2], 'still possible after another action');
   }],
   ['dashspray', 'Dash and Spray contains a Dash and a Shoot action', async s => {
     await s.meet([GM, 'inc'], [AoD, 'iw'], { active: 0 });

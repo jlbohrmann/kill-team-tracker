@@ -60,6 +60,7 @@ function frRl(w, k) {
   const side = w === d.aw ? 0 : 1,
     o = dOp(side);
   if (d.mode === 'fight') {
+    if (!side && (k === 'sev' || k === 'sho') && dFx(k)) return 1;
     if (k === 'ren' && ctO(s, o, 'Aggressive')) return 1;
   } else if (!side) {
     if (k === 'sat' && ctO(s, o, 'Siege Specialist')) return 1;
@@ -76,6 +77,12 @@ function frDoused() {
   const d = D(),
     o = dOp(1);
   return !!(frOn() && d.mode === 'shoot' && isT(d.as, 'sanctifiers') && (d.aw.x || []).includes('Blaze') && o && o.tok && o.tok.doused);
+}
+/* using a weapon with Blaze against an operative removes its Doused token, whether it hit or not */
+function frDry(o, s, w) {
+  if (!frOn() || !isT(s, 'sanctifiers') || !(w.x || []).includes('Blaze') || !o.tok.doused) return;
+  o.tok.doused = 0;
+  log(o.name + ' loses Doused');
 }
 function frWSide(w) {
   const d = D();
@@ -188,11 +195,15 @@ function frApl(a, o) {
   const v = sum(aplFx(a, o).map(x => x[2]));
   return Math.max(0, o.apl + Math.max(-1, Math.min(1, v)));
 }
+/* the second Fight action is free: Fury, or Merciless Castigation right after the first one if nobody was incapacitated in it */
+function frFgt2(a, o) {
+  const l = a.acts.filter(x => sameAct(x[0], 'fgt'));
+  if (l.length !== 1) return false;
+  return (frOn() && !!a.fury) || (abOn() && !!o && o.tpl === 'pers' && !a.ca && !a.fgx && a.acts[a.acts.length - 1] === l[0]);
+}
 function frCost(a, o, k, c) {
-  const nf = a.acts.filter(x => sameAct(x[0], 'fgt')).length;
   if (k === 'fb' && ctO(a.s, o, 'Mobile')) return Math.max(0, c - 1);
-  if (k === 'fgt' && nf === 1 && ((frOn() && a.fury) || (abOn() && o.tpl === 'pers'))) return 0;
-  return c;
+  return k === 'fgt' && frFgt2(a, o) ? 0 : c;
 }
 function frTwice(a, k) {
   if (k === 'door') k = 'fgt';
@@ -200,7 +211,7 @@ function frTwice(a, k) {
   const n = x => a.acts.filter(y => sameAct(y[0], x)).length;
   if (n(k) !== 1) return false;
   const o = g().ops[a.s].find(x => x.id == a.id);
-  if (k === 'fgt' && ((frOn() && a.fury) || (abOn() && o && o.tpl === 'pers'))) return true;
+  if (k === 'fgt' && frFgt2(a, o)) return true;
   return astartes(a.s) && n(k === 'sht' ? 'fgt' : 'sht') < 2;
 }
 const SGV = [
@@ -219,7 +230,8 @@ function sgvWhy(a, o, k) {
   if (a.ca && !SGV.find(x => x[0] === k)[3]) return 'Not during a counteraction';
   if ((k === 'man' && u.includes('fur')) || (k === 'fur' && u.includes('man')))
     return 'Mania and Fury cannot be used in the same activation';
-  if (k === 'rak' && !a.acts.some(x => x[0] === 'chg')) return 'Perform the Charge action first';
+  if (k === 'rak' && !didAct(a, 'chg') && !a.obl) return 'Perform the Charge action first';
+  if (k === 'sur' && !didAct(a, 'chg') && !didAct(a, 'rep')) return 'With the Charge or Reposition action';
   return '';
 }
 function frOrator(s) {
@@ -249,17 +261,17 @@ function frActF(a, o) {
     const G = g(),
       bl = abOn() ? G.ops[1 - s].filter(x => !x.inc && x.tok && x.tok.bleed) : [];
     const kf = abOn() && o.tpl === 'her';
-    h += `<div class="box" style="margin-bottom:8px"><h3>Gore Tank: ${['empty', 'half', 'full'][o.gore]}</h3><p class="sm" style="margin:0 0 4px">Sanguavitae (decreases the tank by one level):</p><div class="acts">${SGV.map(
-      ([k, nm, tx]) => {
-        const w = sgvWhy(a, o, k);
-        return `<button data-a="f:sv" data-k="${k}" title="${esc(w || tx)}" ${w ? 'disabled' : ''}>${nm}</button>`;
-      },
-    ).join(
-      '',
-    )}<button data-a="f:gore" data-s="${s}" data-id="${o.id}" ${o.gore >= 2 ? 'disabled' : ''}>Gore Tank +1</button>${kf ? `<button data-a="f:kf" ${o.gore || a.kf ? 'disabled' : ''} title="Once per activation, if its Gore Tank is empty">Khorne’s Favour</button>` : ''}${bl.map(x => `<button data-a="f:bleed" data-id="${x.id}" ${o.gore >= 2 ? 'disabled' : ''} title="Enemy operative within 8&quot; with a Bleeding token">Bleeding: ${esc(x.name)}</button>`).join('')}</div>${a.sgvl ? `<p class="sm"><b>${esc(a.sgvl)}</b></p>` : ''}<details class="sm"><summary>Effects</summary><ul class="rl">${SGV.map(x => `<li><b>${x[1]}:</b> ${esc(x[2])}</li>`).join('')}</ul></details><p class="hint">Each rule once per activation or counteraction, max. two, not Mania and Fury together. The tank increases when the operative incapacitates an operative within its control range, or visible to and within 2" of it. In melee the tracker counts this automatically.</p></div>`;
+    h += `<div class="box" style="margin-bottom:8px"><h3>Gore Tank: ${['empty', 'half', 'full'][o.gore]}</h3><p class="sm" style="margin:0 0 4px">Sanguavitae (decreases the tank by one level):</p><div class="acts">${SGV.filter(x => !sgvWhy(a, o, x[0]))
+      .map(([k, nm, tx]) => `<button data-a="f:sv" data-k="${k}" title="${esc(tx)}">${nm}</button>`)
+      .join('')}${o.gore < 2 ? `<button data-a="f:gore" data-s="${s}" data-id="${o.id}">Gore Tank +1</button>` : ''}${kf && !o.gore && !a.kf ? '<button data-a="f:kf" title="Once per activation, if its Gore Tank is empty">Khorne’s Favour</button>' : ''}${o.gore < 2 ? bl.map(x => `<button data-a="f:bleed" data-id="${x.id}" title="Enemy operative within 8&quot; with a Bleeding token">Bleeding: ${esc(x.name)}</button>`).join('') : ''}</div><details class="sm"><summary>Effects</summary><ul class="rl">${SGV.map(x => `<li><b>${x[1]}:</b> ${esc(x[2])}</li>`).join('')}</ul></details><p class="hint">Each rule once per activation or counteraction, max. two, not Mania and Fury together. The tank increases when the operative incapacitates an operative within its control range, or visible to and within 2" of it. In melee the tracker counts this automatically.</p></div>`;
   }
   return h;
 }
+/* Sanguavitae rules that are impossible now, for the "Why not?" list */
+const frWhy = (a, o) =>
+  !frOn() || !isT(a.s, 'goremonger') || o.gore == null || !isTeamOp(o)
+    ? []
+    : SGV.map(([k, n]) => ({ k, n, c: 0, p: 'sv:', w: sgvWhy(a, o, k) })).filter(x => x.w);
 function frBlazeHtml(a, o) {
   if (!frOn() || a.ca) return '';
   if (a.blzM) return `<p class="sm">${esc(a.blzM)}</p>`;
@@ -267,21 +279,6 @@ function frBlazeHtml(a, o) {
   return `<div class="row" style="margin:0 0 8px"><span class="sm">Remove Blaze token:</span><button data-a="f:blz6" style="min-height:34px;padding:2px 10px">D6, on a 3+</button><button data-a="f:blzapl" style="min-height:34px;padding:2px 10px">−1 APL until the end of the activation</button></div>`;
 }
 /* strategy phase */
-/* Doctrine Warfare: CP back for Combat Doctrine. Selectable while Combat Doctrine is in use, tapping again takes it back */
-function frDw(s) {
-  const G = g();
-  if (!isT(s, 'angel-of-death') || !abOn()) return '';
-  const cdp = (S.cfg.p[s].ploys || []).find(x => x.n === 'Combat Doctrine');
-  if (!cdp || !G.used[s][cdp.id]) return '';
-  const u = G.dwU && G.dwU.s === s ? G.dwU.v : null,
-    dw = (G.dw && G.dw[s]) || {},
-    ch = pch(s, 'Combat Doctrine'),
-    sg = alive(s).filter(o => /^(asg|isg)$/.test(o.tpl)),
-    l = u ? [u] : [...new Set(sg.flatMap(o => (o.tpl === 'asg' ? ['Assault', 'Tactical'] : ['Devastator', 'Tactical'])))].filter(x => !dw[x] && x === ch);
-  return l.length
-    ? `<div class="box" style="border-color:${col(s)}"><p class="sm" style="margin:0 0 6px"><b>Doctrine Warfare:</b> Combat Doctrine with this doctrine costs 0CP (once per battle each, Sergeant in the killzone)</p><div class="wr">${l.map(x => `<button data-a="f:dw" data-s="${s}" data-v="${x}" class="${u ? 'on' : ''}">${x}: 1CP refunded</button>`).join('')}</div></div>`
-    : '';
-}
 /* gambits and Chapter Tactics of one player in the Gambit step */
 function frGambit(only) {
   const G = g();

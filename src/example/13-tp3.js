@@ -282,11 +282,11 @@ st({
   h: 'Bombardier leaves his marker',
   fn: () => {
     act('bom', 'E');
-    mv('bom', [[19.9, 9.4]], { max: 5 });
+    mv('bom', [[20.04, 9.42]], { max: 5 });
   },
   b: () =>
     P(
-      `The ${N('bom')} leaves the orange marker (it stays secured) and makes a <b>Reposition</b> of 4.7" (counted 5") past ruin D until he can see the Sergeant.`,
+      `The ${N('bom')} leaves the orange marker (it stays secured) and makes a <b>Reposition</b> of 4.8" (counted 5") past ruin D until he can see the Sergeant.`,
     ),
   f: () => fo('bom', 18, { yaw: 0.2, p: 0.85 }),
 });

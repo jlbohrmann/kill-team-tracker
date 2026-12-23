@@ -26,18 +26,29 @@ const UTX = {
   tas: 'Change the order of this operative.',
   med: 'One friendly Sanctifier within its control range regains up to 2D3 lost wounds. Not within enemy control range.',
 };
+function uaInfo(k) {
+  const n = Object.values(UACT).flat().find(x => x[0] === k);
+  return n ? { t: n[1], s: 'Unique action · 1AP', h: `<p>${esc(UTX[k])}</p>` } : null;
+}
 function uaWhy(a, o, k) {
   if (a.acts.some(x => x[0] === 'ua:' + k || (k === 'fla' && x[2] === 'Flail'))) return 'Already used this activation';
   if ((k === 'fla' || k === 'das') && o.order === 'C') return 'Not with a Conceal order';
   if (k === 'fla' && a.acts.filter(x => x[0] === 'fgt').length && !frTwice(a, 'fgt')) return 'Already fought';
+  if (a.cr === 1 && UANCR.includes(k)) return 'an enemy operative is within control range';
   if (k === 'vit' && o.pvTP === g().tp) return 'Once per turning point';
   if ((k === 'tra' || k === 'gfu') && (!frOn() || !o.gore)) return frOn() ? 'Gore Tank empty' : 'Only with faction rules';
+  if (k === 'tra' && !uaTargets(a, o, k).length) return 'All other Gore Tanks are full';
+  if (k === 'das') {
+    /* contains a Dash and a Shoot action, so their limits apply */
+    const w = ['dash', 'sht'].map(x => [x, actWhy(a, o, x, 0, frApl(a, o))]).find(x => x[1]);
+    if (w) return ACTN[w[0]] + ': ' + w[1];
+  }
   return '';
 }
 function uaTargets(a, o, k) {
   const G = g(),
     s = a.s;
-  if (k === 'mia') return alive(1 - s);
+  if (k === 'mia' || k === 'vir') return alive(1 - s);
   if (k === 'vit') return alive(s);
   if (k === 'tra') return alive(s).filter(x => x.id != o.id && x.gore != null && x.gore < 2);
   if (k === 'ince') {
@@ -50,43 +61,18 @@ function uaTargets(a, o, k) {
 function abActHtml(a, o) {
   if (!abOn()) return '';
   const t = tplOf(a.s, o);
-  let h = '';
+  let h = heroHtml(a.s);
   const s = a.s,
     G = g();
-  const U = UACT[o.tpl] || [],
-    ap = actAP(),
-    apl = a.ca ? caAP(a) : frApl(a, o);
-  if (U.length)
-    h += `<div class="box" style="margin-bottom:8px"><h3>Unique actions</h3><div class="acts">${U.map(([k, n]) => {
-      const w = uaWhy(a, o, k) || (ap + 1 > apl ? 'Not enough AP' : '');
-      return `<button data-a="f:ua" data-k="${k}" title="${esc(w || UTX[k])}" ${w ? 'disabled' : ''}>${esc(n)}<i>1AP</i></button>`;
-    }).join('')}</div>${
-      a.uaPick
-        ? `<p class="sm" style="margin:6px 0 2px">Select target:</p><div class="acts">${
-            uaTargets(a, o, a.uaPick)
-              .map(
-                x =>
-                  `<button data-a="f:tg" data-s="${G.ops[0].includes(x) ? 0 : 1}" data-id="${x.id}">${esc(x.name)} <i>${x.w}/${x.mw} W</i></button>`,
-              )
-              .join('') || '<span class="hint">No suitable target.</span>'
-          }</div>`
-        : ''
-    }${a.fla ? `<p class="sm">Flail: ${a.fla.map((r, i) => `${i + 1}. D3 = ${r} → ${r + 2} damage${r === 3 ? ' + Poison (enemy)' : ''}`).join(' · ') || 'roll once per operative'}</p><p class="hint">Subtract the damage on the cards of the operatives.</p>` : ''}${a.uaM ? `<p class="sm"><b>${esc(a.uaM)}</b></p>` : ''}<ul class="sm rl">${U.map(([k, n]) => `<li><b>${esc(n)}:</b> ${esc(UTX[k])}</li>`).join('')}</ul></div>`;
   const B = [];
-  if (o.tpl === 'cap' && !a.ca) {
-    const used = G.hlTP && G.hlTP[s] === G.tp;
-    B.push(`<button data-a="f:hl" ${used ? 'disabled' : ''}>Heroic Leader: next firefight ploy 0CP</button>`);
-  }
   if (o.tpl === 'asp' && a.acts.some(x => x[0] === 'fgt')) {
-    const used = o.obTP === G.tp;
-    B.push(`<button data-a="f:ob" ${used ? 'disabled' : ''}>Obsessive Bloodlust: free Charge (max. 2")</button>`);
+    if ((G.obTP || {})[s] !== G.tp) B.push(`<button data-a="f:ob">Obsessive Bloodlust: free Charge (max. 2")</button>`);
   }
   const opp = 1 - s,
     cf = isT(opp, 'sanctifiers') && alive(opp).find(x => x.tpl === 'conf');
   if (cf && !(G.cdUsed && G.cdUsed[opp]))
     B.push(`<button data-a="f:cd" data-s="${opp}">Roll Commanding Declamation (${esc(pname(opp))})</button>`);
-  if (B.length || a.abM)
-    h += `<div class="row" style="margin:0 0 8px">${B.join('')}</div>${a.abM ? `<p class="sm"><b>${esc(a.abM)}</b></p>` : ''}`;
+  if (B.length) h += `<div class="row" style="margin:0 0 8px">${B.join('')}</div>`;
   const nt = [];
   if (isT(opp, 'sanctifiers') && alive(opp).some(x => x.tpl === 'drill') && frApl(a, o) > o.apl)
     nt.push('<b>Null Skull:</b> within 4" of the Drill Abbot its APL cannot be added to.');
@@ -142,6 +128,8 @@ function abShotNotes(A, X) {
     h += `<p class="hint"><b>Drag:</b> move the target up to ${2 * (X.best.remC + X.best.remN)}" towards the Impaler (2 × unblocked successes, as close as possible). Then you can discard any unblocked successes.</p>`;
   return h;
 }
+/* the ability that ignores one Normal Dmg attack dice, by its operative */
+const abIh = side => ((dOp(side) || {}).tpl === 'her' ? 'Impending Apotheosis' : 'Iron Halo');
 function abMir(o, nw) {
   if (nw > 0) return nw;
   if (abOn() && o.tpl === 'mira' && !o.mir) {
@@ -151,30 +139,35 @@ function abMir(o, nw) {
   }
   return 0;
 }
-function abHL(s, x) {
-  const G = g();
-  return abOn() && !!(G && x && x.t === 'F' && x.id !== 'cr' && G.hlFree && G.hlFree[s]);
-}
-function abPend(k, s, n, txt) {
+function abPend(k, s, n, txt, x) {
   const G = g();
   G.pend = G.pend || [];
-  G.pend.push({ k, s, n, txt, id: uid() });
+  G.pend.push(Object.assign({ k, s, n, txt, id: uid() }, x));
 }
 function abPendHtml() {
   const G = g();
   if (!G || !G.pend || !G.pend.length) return '';
-  return G.pend
-    .map((p, i) => {
-      let b = '';
-      if (p.k === 'ith')
-        b = alive(p.s)
+  /* one question at a time */
+  const i = 0,
+    p = G.pend[0],
+    box = h => `<div class="box" style="border-color:${col(p.s)}">${h}</div>`,
+    no = l => `<button data-a="f:pendx" data-i="${i}">${l}</button>`;
+  if (p.k === 'carry') return box(`<p class="sm">${esc(p.txt)}</p><div class="row"><button class="pri" data-a="f:pendx" data-i="${i}">Marker placed</button></div>`);
+  if (p.k === 'demise') return box(demiseHtml(p, i));
+  if (p.k === 'ploy') {
+    const x = S.cfg.p[p.s].ploys.find(y => y.n === p.n);
+    return box(
+      `<h3 style="color:${col(p.s)}">${esc(pname(p.s))}: use ${esc(p.n)}?${ib('p|' + p.s + '|' + p.n, p.n + ' reveal')}</h3><p class="sm">${esc(p.txt)} ${esc((plx(p.s, p.n) || {}).k || '')}</p><div class="row"><button class="pri" data-a="ploy" data-s="${p.s}" data-id="${esc(x.id)}">Use for ${freeP(p.s, x) ? 0 : +x.c}CP</button>${no('Pass')}</div>`,
+    );
+  }
+  const b =
+    p.k === 'ith'
+      ? alive(p.s)
           .filter(x => x.gore != null && x.gore < 2)
           .map(x => `<button data-a="f:pend" data-i="${i}" data-id="${x.id}">${esc(x.name)}: Tank +1</button>`)
-          .join('');
-      else b = `<button class="pri" data-a="f:pend" data-i="${i}">Apply</button>`;
-      return `<div class="box" style="border-color:${col(p.s)}"><p class="sm" style="margin:0 0 6px">${esc(p.txt)}</p><div class="row">${b}<button data-a="f:pendx" data-i="${i}">Dismiss</button></div></div>`;
-    })
-    .join('');
+          .join('')
+      : `<button class="pri" data-a="f:pend" data-i="${i}">Apply</button>`;
+  return box(`<p class="sm" style="margin:0 0 6px">${esc(p.txt)}</p><div class="row">${b}${no('Dismiss')}</div>`);
 }
 /* after damage was applied in the dice section */
 function abAfter(att, def, as, ds, wa, dmg, crit) {
@@ -285,23 +278,6 @@ function onFrClick(k, t) {
       gbUsed(s);
       return true;
     }
-    case 'dw': {
-      push();
-      G.dw = G.dw || {};
-      G.dw[s] = G.dw[s] || {};
-      if (G.dwU && G.dwU.s === s) {
-        delete G.dw[s][G.dwU.v];
-        G.dwU = null;
-        G.cp[s] = Math.max(0, G.cp[s] - 1);
-        log(pname(s) + ': Doctrine Warfare taken back');
-        return true;
-      }
-      G.dw[s][t.dataset.v] = 1;
-      G.dwU = { s, v: t.dataset.v };
-      G.cp[s]++;
-      log(pname(s) + ': Doctrine Warfare (' + t.dataset.v + '), 1CP refunded');
-      return true;
-    }
     case 'gore': {
       const o = fo(s, t.dataset.id);
       if (!o || o.gore >= 2) return false;
@@ -384,8 +360,7 @@ function onFrClick(k, t) {
       if (!o || uaWhy(a, o, kk)) return false;
       const n = (UACT[o.tpl].find(x => x[0] === kk) || [0, kk])[1];
       push();
-      a.acts.push([kk === 'fla' ? 'fgt' : 'ua:' + kk, 1, n]);
-      a.uaM = '';
+      actAdd(kk === 'fla' ? 'fgt' : 'ua:' + kk, 1, n);
       a.uaPick = null;
       log(o.name + ': ' + n);
       if (kk === 'opt') {
@@ -402,8 +377,8 @@ function onFrClick(k, t) {
         o.order = o.order === 'E' ? 'C' : 'E';
         a.uaM = 'Order changed: ' + (o.order === 'E' ? 'Engage' : 'Conceal');
       } else if (kk === 'das') {
-        a.uaM = 'Free Dash and free Shoot (dual autopistols, focused)';
-        diceFromAct('sht');
+        a.uaM = 'The free Dash can be before or after the shot';
+        atkStart('sht', 'Dual autopistols (focused)');
       } else a.uaPick = kk;
       return true;
     }
@@ -416,7 +391,11 @@ function onFrClick(k, t) {
       push();
       a.uaPick = null;
       let m = '';
-      if (kk === 'mia') {
+      if (kk === 'vir') {
+        x.tok = x.tok || {};
+        x.tok.poison = 1;
+        m = 'Virulent Poison: ' + x.name + ' gains a Poison token';
+      } else if (kk === 'mia') {
         if (!frOn()) m = x.name + ' gains a Poison token (only tracked with faction rules)';
         else if (x.tok && x.tok.poison) {
           x._pois = 1;
@@ -453,21 +432,12 @@ function onFrClick(k, t) {
       log(m);
       return true;
     }
-    case 'hl': {
-      push();
-      G.hlTP = G.hlTP || {};
-      G.hlFree = G.hlFree || {};
-      G.hlTP[G.act.s] = G.tp;
-      G.hlFree[G.act.s] = 1;
-      G.act.abM = 'Heroic Leader: the next firefight ploy costs 0CP (excluding Command Re-roll) if the Captain is the specified operative.';
-      log(G.act.abM);
-      return true;
-    }
     case 'ob': {
       const o = ao();
       if (!o) return false;
       push();
-      o.obTP = G.tp;
+      (G.obTP = G.obTP || {})[G.act.s] = G.tp;
+      G.act.obl = 1;
       G.act.abM = 'Obsessive Bloodlust: free Charge, max. 2" (only if no longer within control range of enemy operatives)';
       log(o.name + ': ' + G.act.abM);
       return true;
@@ -498,6 +468,10 @@ function onFrClick(k, t) {
       const p = (G.pend || [])[+t.dataset.i];
       if (!p) return false;
       push();
+      if (p.k === 'demise') {
+        demiseDo(p, +t.dataset.i, fo(1 - p.s, t.dataset.id));
+        return true;
+      }
       G.pend.splice(+t.dataset.i, 1);
       if (p.k === 'gfb') {
         const ch = alive(p.s).find(x => x.tpl === 'champ');
@@ -524,7 +498,10 @@ function onFrClick(k, t) {
     }
     case 'pendx': {
       push();
-      (G.pend || []).splice(+t.dataset.i, 1);
+      {
+        const p = (G.pend || []).splice(+t.dataset.i, 1)[0];
+        if (p && p.k === 'carry') tokCarry(p.s, fo(p.s, p.n), 0);
+      }
       return true;
     }
   }
@@ -544,8 +521,10 @@ function abFightHint(F, s) {
     h +=
       '<p class="hint"><b>Fanatical Retribution:</b> before it\'s removed, the Persecutor strikes with one of its unresolved successes.</p>';
   if (F.bs === s) h += '<p class="hint"><b>Bladed Stance:</b> use this success to block.</p>';
-  if (!F.log.length && !F.bsUsed && F.turn === 0 && abO(1, 'dca') && F.tok[1].some(t => !t.u))
-    h += '<div class="row" style="margin:4px 0"><button data-a="d-bs">Bladed Stance: defender blocks first</button></div>';
+  /* before the normal order begins, and only if there is something to block */
+  const B = F.go || F.bs != null ? [] : [0, 1].filter(i => abO(i, 'dca') && !(F.bsd || []).includes(i) && F.tok[i].some(t => !t.u && fBlocks(F, i, t).length));
+  if (B.length)
+    h += `<div class="row" style="margin:4px 0">${B.map(i => `<button data-a="d-bs" data-s="${i}">Bladed Stance: ${esc(fNames()[i])} blocks before the normal order</button>`).join('')}</div>`;
   return h;
 }
 function abEndAct(o) {
@@ -646,7 +625,7 @@ function opInfo(pk, n) {
     if (X.add) h += `<p class="ih">Additional rules</p>${ul(X.add)}`;
     if (X.act)
       h +=
-        `<p class="ih">Mission action${X.act.length > 1 ? 'en' : ''}</p>` +
+        `<p class="ih">Mission action${X.act.length > 1 ? 's' : ''}</p>` +
         X.act
           .map(
             ([an, ap, ef, re]) =>
