@@ -21,7 +21,7 @@ function nOpExtra(s, o) {
 }
 /* ---------- Ploys- und Regeln-Tab ---------- */
 function nDCTable(keys) {
-  return `<table class="vp"><thead><tr><th>NPO</th><th>APL</th><th>Move</th><th>Save</th><th>W</th><th>Points</th><th>Behaviour</th></tr></thead><tbody>${keys
+  return `<table class="vp dct"><thead><tr><th>NPO</th><th>APL</th><th>Move</th><th>Save</th><th>W</th><th>Pts</th><th>Behaviour</th></tr></thead><tbody>${keys
     .map(k => {
       const d = NPOD[k];
       return `<tr><td>${esc(d[1])}${ib('nd|' + k, d[1] + ' reveal')}</td><td>${d[2]}</td><td>${d[3]}"</td><td>${d[4]}+</td><td>${d[5]}</td><td>${fpt(d[6])}</td><td>${esc(behOf(d[7]).n)}${d[8] ? ' / ' + esc(behOf(d[8][0]).n) : ''}</td></tr>`;

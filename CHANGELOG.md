@@ -2,6 +2,16 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v30 (2026-12-22)
+- Artifact version: `1797977039-eeb1`
+- Artifact SHA-256: `a2dc2a862a333186…`
+- Example missions for Approved Ops 2024 (Goremongers vs Angels of Death, Loot) and 2026 (Sanctifiers vs Plague Marines, Sacred Ground); Example button opens the mission of the chosen pack; fights shown one success at a time; door and drop costs; team tokens in the examples
+
+## v29 (2026-12-22)
+- Artifact version: `1797976573-293e`
+- Artifact SHA-256: `06b2366c10974665…`
+- Interface clean-up on phone, tablet and PC (aligned cards, tabs, tables and buttons, nothing cut off, map labels keep clear of each other). Fights are shown one success at a time in the tutorial, the example games and the dice helper. Small ruins are named on the map; building names also show in the top-down view when there is room. Doors on every map open their rule box when tapped, with the extra 1" for Accessible terrain and Door Fight. The top-down view zooms out to half size.
+
 ## v28 (2026-12-22)
 - Artifact version: `1797974115-fc52`
 - Artifact SHA-256: `b7165dba696bb0c7…`

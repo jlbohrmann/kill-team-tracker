@@ -7,7 +7,8 @@ const K = (() => {
     panM = false,
     pm = null,
     dTags = [],
-    mTags = [];
+    mTags = [],
+    dHit = [];
   let dims = true,
     meas = false,
     put = null /* team marker to be placed with the next tap: 'player|key' */,
@@ -54,7 +55,7 @@ const K = (() => {
     gantry: [108, 128, 116],
     haz: [112, 128, 170],
   };
-  const BIG = new Set(['stronghold', 'strongholdB', 'large', 'bunker', 'aruinL', 'mruin', 'cond', 'sarc']);
+  const BIG = new Set(['stronghold', 'strongholdB', 'large', 'small', 'bunker', 'aruinL', 'aruinS', 'mruin', 'cond', 'sarc']);
   const KZB = { gallowdark: [27.7, 23.85], tombworld: [27.7, 23.85] };
   const DESC = {
     stronghold: [
@@ -585,8 +586,9 @@ const K = (() => {
     cx.font = '600 12px Barlow,sans-serif';
     cx.textAlign = 'center';
     const w = cx.measureText(s).width + 8;
-    // a coloured label that is cut by the picture's edge moves inside (3D view on a phone)
-    if (bg && q[0] > -w && q[0] < W + w) q[0] = Math.max(w / 2 + 2, Math.min(W - w / 2 - 2, q[0]));
+    // a label that is cut by the picture's edge moves inside (3D view on a phone)
+    if (q[0] > -w && q[0] < W + w) q[0] = Math.max(w / 2 + 2, Math.min(W - w / 2 - 2, q[0]));
+    labs.push([q[0] - w / 2, q[1] - 9, w, 17]);
     cx.fillStyle = bg || 'rgba(18,20,17,.82)';
     cx.fillRect(q[0] - w / 2, q[1] - 9, w, 17);
     cx.fillStyle = c || '#ece6d6';
@@ -676,7 +678,8 @@ const K = (() => {
       my = BH() / 2;
     return cline() === 'x' ? (x1 < mx ? mx - x1 : x0 > mx ? x0 - mx : 0) : y1 < my ? my - y1 : y0 > my ? y0 - my : 0;
   }
-  function overlay() {
+  /* edge names and scale: drawn before all other labels, which then keep clear of them */
+  function edges() {
     const bw = BW(),
       bh = BH();
     if (dims) {
@@ -728,7 +731,11 @@ const K = (() => {
         if (el.r) vtag([bw + (dims ? 24 : 17) / o.sc, bh / 2, 0], el.r, o.a + Math.PI / 2, elFg(el, 'r'), elBg(el, 'r'));
       }
     }
-    const p = pieces.find(x => x.id === sel);
+  }
+  function overlay() {
+    const bw = BW(),
+      bh = BH(),
+      p = pieces.find(x => x.id === sel);
     if (p && dims) {
       const [x0, y0, x1, y1] = p.bb,
         hc = '#ff8f86';
@@ -982,6 +989,7 @@ const K = (() => {
     OMc = ortho ? OM() : null;
     cx.setTransform(dpr, 0, 0, dpr, 0, 0);
     cx.clearRect(0, 0, W, H);
+    labNew();
     const L = lay(),
       bw = BW(),
       bh = BH(),
@@ -1190,6 +1198,8 @@ const K = (() => {
     if (L.ov) ovTop(L.ov);
     dTags = [];
     mTags = [];
+    edges();
+    dHit = [];
     if (lbl && !ED) {
       pieces.forEach(p =>
         (p.doors || []).forEach((d, i) => {
@@ -1198,18 +1208,27 @@ const K = (() => {
           cx.font = '600 11px Barlow,sans-serif';
           cx.textAlign = 'center';
           const w = cx.measureText(s).width + 8,
-            on = sel === 'door:' + p.id + ':' + i;
+            on = sel === 'door:' + p.id + ':' + i,
+            y = labY(q[0] - w / 2, q[1] - 8, w, 15);
           cx.fillStyle = on ? 'rgba(150,40,34,.95)' : 'rgba(70,58,46,.92)';
-          cx.fillRect(q[0] - w / 2, q[1] - 8, w, 15);
+          cx.fillRect(q[0] - w / 2, y, w, 15);
           cx.strokeStyle = '#d9b77a';
           cx.lineWidth = 1;
-          cx.strokeRect(q[0] - w / 2 + 0.5, q[1] - 7.5, w - 1, 14);
+          cx.strokeRect(q[0] - w / 2 + 0.5, y + 0.5, w - 1, 14);
           cx.fillStyle = '#f3e6c8';
-          cx.fillText(s, q[0], q[1] + 3);
-          dTags.push([q[0] - w / 2, q[1] - 8, w, 15, 'door:' + p.id + ':' + i]);
+          cx.fillText(s, q[0], y + 11);
+          dTags.push([q[0] - w / 2, y, w, 15, 'door:' + p.id + ':' + i]);
+          dHit.push([q[0], y + 8, 'door:' + p.id + ':' + i]);
         }),
       );
     }
+    if (!ED)
+      pieces.forEach(p =>
+        (p.doors || []).forEach((d, i) => {
+          const id = 'door:' + p.id + ':' + i;
+          dHit.push([...proj([d.x, d.y, ortho ? 0 : 1]).slice(0, 2), id]);
+        }),
+      );
     if ((lbl || sel) && !ED && (mk || ED))
       L.mk.forEach((m, i) => {
         if (nMkGone(i)) return;
@@ -1220,7 +1239,8 @@ const K = (() => {
         cx.textAlign = 'center';
         const w = cx.measureText(s).width + 10,
           ms = mksGet(i),
-          on = sel === 'mk:' + i;
+          on = sel === 'mk:' + i,
+          y = labY(q[0] - w / 2, q[1] - 9, w, 17);
         cx.fillStyle =
           ms && ms.o != null
             ? ms.o
@@ -1229,14 +1249,18 @@ const K = (() => {
             : on
               ? 'rgba(150,40,34,.95)'
               : 'rgba(233,215,122,.95)';
-        cx.fillRect(q[0] - w / 2, q[1] - 9, w, 17);
+        cx.fillRect(q[0] - w / 2, y, w, 17);
         cx.fillStyle = (ms && ms.o != null) || on ? '#fff' : '#1a1c19';
-        cx.fillText(s, q[0], q[1] + 4);
-        mTags.push([q[0] - w / 2, q[1] - 9, w, 17, 'mk:' + i]);
+        cx.fillText(s, q[0], y + 13);
+        mTags.push([q[0] - w / 2, y, w, 17, 'mk:' + i]);
       });
     if (lbl) {
       cx.font = '600 13px Barlow,sans-serif';
       cx.textAlign = 'center';
+      /* top-down view: names only while they fit beside each other (zoom in on a phone), otherwise the letters */
+      const o0 = proj([0, 0, 0]),
+        o1 = proj([1, 0, 0]),
+        room = !ortho || Math.hypot(o1[0] - o0[0], o1[1] - o0[1]) >= 12;
       pieces.forEach(p => {
         const isSel = sel === p.id;
         let n;
@@ -1246,14 +1270,17 @@ const K = (() => {
         } else {
           const big = BIG.has(p.type);
           if (!p.lb && !isSel) return;
-          n = (big && !ortho) || isSel ? (p.lb ? p.lb + ' · ' : '') + (DESC[p.type] || ['?'])[0] : p.lb;
+          n = (big && room) || isSel ? (p.lb ? p.lb + ' · ' : '') + (DESC[p.type] || ['?'])[0].replace(/ B$/, '') : p.lb;
         }
         const q = proj([p.cx, p.cy, p.top + 0.6]);
-        const w = cx.measureText(n).width + 10;
+        let w = cx.measureText(n).width + 10;
+        /* no room for the name: the letter alone */
+        if (p.lb && n !== p.lb && !isSel && !labFree(q[0] - w / 2, q[1] - 15, w, 19)) w = cx.measureText((n = p.lb)).width + 10;
+        const y = labY(q[0] - w / 2, q[1] - 15, w, 19);
         cx.fillStyle = 'rgba(18,20,17,.78)';
-        cx.fillRect(q[0] - w / 2, q[1] - 15, w, 19);
+        cx.fillRect(q[0] - w / 2, y, w, 19);
         cx.fillStyle = isSel ? '#ff8f86' : '#ece6d6';
-        cx.fillText(n, q[0], q[1] - 1);
+        cx.fillText(n, q[0], y + 14);
       });
     }
     if (!ED)
@@ -1261,12 +1288,13 @@ const K = (() => {
         const q = proj([m.x, m.y, 0.3]);
         cx.font = '700 11.5px Barlow,sans-serif';
         cx.textAlign = 'center';
-        const w = cx.measureText(M.n).width + 10;
+        const w = cx.measureText(M.n).width + 10,
+          y = labY(q[0] - w / 2, q[1] - 26, w, 17);
         cx.fillStyle = m.s ? 'rgba(40,130,165,.95)' : 'rgba(190,56,46,.95)';
-        cx.fillRect(q[0] - w / 2, q[1] - 26, w, 17);
+        cx.fillRect(q[0] - w / 2, y, w, 17);
         cx.fillStyle = '#fff';
-        cx.fillText(M.n, q[0], q[1] - 13);
-        mTags.push([q[0] - w / 2, q[1] - 26, w, 17, 'tmk:' + m.s + '|' + m.k]);
+        cx.fillText(M.n, q[0], y + 13);
+        mTags.push([q[0] - w / 2, y, w, 17, 'tmk:' + m.s + '|' + m.k]);
       });
     overlay();
     if (L.empty) {
@@ -1319,6 +1347,8 @@ const K = (() => {
   }
   function pick(x, y) {
     for (const t of dTags.concat(mTags)) if (x >= t[0] && x <= t[0] + t[2] && y >= t[1] && y <= t[1] + t[3]) return t[4];
+    const near = doorNear(dHit, x, y);
+    if (near) return near;
     for (let i = faces.length - 1; i >= 0; i--) {
       if (faces[i].pid !== 'm' && inPoly(x, y, faces[i].P)) return faces[i].pid;
     }
@@ -1516,6 +1546,17 @@ const K = (() => {
     idle = 0;
   }
   cv.addEventListener('contextmenu', e => e.preventDefault());
+  /* the rule box of a door. It opens with the click that follows the tap: opened earlier, that click would land on the box and close it */
+  function popDoor(id) {
+    let t = 0;
+    const go = () => {
+      clearTimeout(t);
+      cv.removeEventListener('click', go);
+      showInfo('vdr|' + id);
+    };
+    cv.addEventListener('click', go);
+    t = setTimeout(go, 400);
+  }
   const up = e => {
     const was = dragE;
     dragE = null;
@@ -1563,9 +1604,11 @@ const K = (() => {
     if (drag && drag.mv < 6 && pts.size === 1) {
       const [sx, sy] = rel(e);
       const id = pick(sx, sy);
-      sel = id === sel && !ED ? null : id;
+      const door = /^door:/.test(id || '');
+      sel = id === sel && !ED && !door ? null : id;
       dirty = true;
       info();
+      if (door) popDoor(id);
     }
     pts.delete(e.pointerId);
     if (!pts.size) {
@@ -1659,14 +1702,24 @@ const K = (() => {
       const MKN = { or: 'orange', g: 'grey', k: 'black', wh: 'white' };
       return `<h3>Objective marker ${i + 1}${m.o && MKN[m.o] ? ' (' + MKN[m.o] + ')' : ''}</h3><p class="sm">X ${f1(m.x)} · Y ${f1(m.y)} · 40 mm marker (radius about 0.8")${st ? ' · <b>' + esc(st) + '</b>' : ''}</p><ul class="sm"><li>An operative contests a marker if the marker is within its control range (1").</li><li>A player controls it if the total APL of their operatives contesting it is greater than the opponent's.</li><li>Crit Op: ${esc(S.cfg.crit || '—')}${S.cfg.crit ? ' – ' + 'see the scoring tab for its rules.' : ''}</li></ul>${G ? mksRow(i) + `<p class="hint">Change who holds it and its state; the map shows the player's colour.</p>` : `<p class="hint">During a game you can set here who holds the marker and its state (secured, looted …).</p>`}${back}`;
     }
-    const p = pieces.find(x => x.id === a[1]),
+    const D = doorInfo(id);
+    return D ? `<h3>${esc(D.t)}</h3><p class="sm">${D.s}</p>${D.h}${back}` : back;
+  }
+  /* rules of a door, hatchway or breach point; id = door:<piece>:<number> */
+  function doorInfo(id) {
+    const a = id.split(':'),
+      p = pieces.find(x => x.id === a[1]),
       d = p && p.doors && p.doors[+a[2]];
-    if (!d) return back;
+    if (!d) return null;
     if (d.k === 'h' || d.k === 'b') {
       const D = DESC[d.k === 'h' ? 'ghatch' : 'gbreach'];
-      return `<h3>${esc(D[0])}</h3><ul class="sm">${D[1].map(x => `<li>${esc(x)}</li>`).join('')}</ul>${back}`;
+      return { t: D[0], s: 'Terrain', h: `<ul class="rl">${D[1].map(x => `<li>${esc(x)}</li>`).join('')}</ul>` };
     }
-    return `<h3>Door · ${esc(p.lb ? p.lb + ' · ' : '')}${esc((DESC[p.type] || ['?'])[0])}</h3><p class="sm">Opening about ${f1(d.w || 1.75)} wide in the model, so 32 mm and 40 mm bases fit through.</p><ul class="sm"><li>Doors in Volkus ruins and strongholds are Accessible: operatives move through them normally.</li><li>The door frame itself is Heavy terrain.</li>${S.cfg.kz === 'volkus' ? `<li>Door Fight (Volkus, 1AP): fight an enemy on the other side of the door within 2" as if it were in control range.</li>` : ''}</ul>${back}`;
+    return {
+      t: 'Door',
+      s: esc((p.lb ? p.lb + ' · ' : '') + (DESC[p.type] || ['?'])[0].replace(/ B$/, '') + ' · Terrain'),
+      h: `${S.cfg.kz === 'volkus' ? vdoorHtml() : '<ul class="rl"><li>Accessible and Heavy terrain.</li></ul>'}<p class="hint isrc">${lnk('the-rules/killzones/', 'Full text on Wahapedia')}</p>`,
+    };
   }
   function info() {
     const el = $('kzinfo');
@@ -1953,6 +2006,8 @@ const K = (() => {
     },
     doors: () => pieces.map(p => [p.id, p.type, (p.doors || []).map(d => d.k + (d.w ? d.w : '')).join(' ')]),
     cmd: c => cmd(c),
+    /* labels of the doors on the canvas (tools/test-map.cjs) */
+    doorPx: () => dHit.filter((q, i) => i === dHit.findIndex(z => z[2] === q[2])),
     /* top-down view: board inches to canvas pixels (used by tools/test-map.cjs) */
     at: (x, y) => (ortho ? MV.to(OM(), x, y) : proj([x, y, 0])),
   };
@@ -1967,6 +2022,7 @@ const K = (() => {
       dirty = true;
     },
     btn,
+    door: doorInfo,
     desc: DESC,
   };
 })();

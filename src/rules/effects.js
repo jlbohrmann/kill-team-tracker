@@ -148,7 +148,7 @@ function fxPanel(s, o) {
   if (t && t.sv) tot.push(`<span>Save <b>${t.sv}+</b></span>`);
   if (isInj(o) && !o.nem && !injIgn(s)) tot.push(`<span>Hit <span class="fxt" style="--s:${SRC.C[1]}">1 worse, Injured</span></span>`);
   const inf = { stun: 'kw|stun', sgr: 'eq|stun', nurg: 'tp|plague-marines|Nurglings' };
-  const b = (k, n) => `<button class="mini${o.ape && o.ape[k] ? ' on' : ''}" data-a="f:ape" data-s="${s}" data-id="${esc(o.id)}" data-k="${k}">${srcB(APE[k][1])} ${n}</button>${ib(inf[k], n + ' reveal')}`;
+  const b = (k, n) => `<span class="nw"><button class="mini${o.ape && o.ape[k] ? ' on' : ''}" data-a="f:ape" data-s="${s}" data-id="${esc(o.id)}" data-k="${k}">${srcB(APE[k][1])} ${n}</button>${ib(inf[k], n + ' reveal')}</span>`;
   const nur = [0, 1].some(x => x !== s && !(x === 1 && pve()) && isT(x, 'plague-marines'));
   return `<div class="fxp"><div class="fxtot">${tot.join('')}</div>${
     own.length || pl.length ? `<ul class="fxu">${own.concat(pl).map(fxRow).join('')}</ul>` : '<p class="hint">No temporary effects.</p>'

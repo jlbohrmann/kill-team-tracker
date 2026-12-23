@@ -369,7 +369,7 @@ function nEndHtml() {
   const t0 = nTotal(0),
     t1 = nTotal(1),
     w = t0 === t1 ? 'Draw' : esc(pname(t0 > t1 ? 0 : 1)) + ' wins';
-  let tb = `<table class="vp"><thead><tr><th></th>${G.nvp[0].map((_, i) => (i < Math.max(4, G.tp) ? `<th>TP${i + 1}</th>` : '')).join('')}<th>Bonuses</th><th>Total</th></tr></thead><tbody>${[0, 1].map(s => `<tr><td><b style="color:${col(s)}">${esc(pname(s))}</b></td>${G.nvp[s].map((v, i) => (i < Math.max(4, G.tp) ? `<td>${v}</td>` : '')).join('')}<td>${(G.nve[s] || 0) + nBonus(s)}</td><td><b>${nTotal(s)}</b></td></tr>`).join('')}</tbody></table>`;
+  let tb = `<table class="vp"><thead><tr><th></th>${G.nvp[0].map((_, i) => (i < Math.max(4, G.tp) ? `<th>TP${i + 1}</th>` : '')).join('')}<th>Bonus</th><th>Total</th></tr></thead><tbody>${[0, 1].map(s => `<tr><td><b style="color:${col(s)}">${esc(pname(s))}</b></td>${G.nvp[s].map((v, i) => (i < Math.max(4, G.tp) ? `<td>${v}</td>` : '')).join('')}<td>${(G.nve[s] || 0) + nBonus(s)}</td><td><b>${nTotal(s)}</b></td></tr>`).join('')}</tbody></table>`;
   if (M.set === 'no')
     tb += `<p class="hint">Bonuses include the enemy Nemesis: 2VP if it is incapacitated, 1VP if it is injured${id === 'no4' ? ', plus 2VP per objective marker' : ''}.</p>`;
   h =
