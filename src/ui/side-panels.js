@@ -7,7 +7,7 @@ function renderOps() {
     el.innerHTML = '<p class="mut">The operatives appear here once the game is running. Enter them in the setup.</p>';
     return;
   }
-  el.innerHTML = `<div class="opgrid">${(G.ops[2] && G.ops[2].length ? [0, 1, 2] : [0, 1]).map(s => `<div><h3 style="color:${col(s)};font-size:22px;margin-bottom:6px">${esc(pname(s))} <span class="sm mut">${alive(s).length}/${G.start[s]}</span></h3>${G.ops[s].map(o => opCard(s, o, false)).join('')}</div>`).join('')}</div>`;
+  el.innerHTML = `<div class="opgrid">${(G.ops[2] && G.ops[2].length ? [0, 1, 2] : [0, 1]).map(s => `<div><h3 style="color:${col(s)};font-size:22px;margin-bottom:6px">${esc(pname(s))} <span class="sm mut">${alive(s).length}/${G.start[s]}</span></h3>${G.ops[s].map(o => opLine(s, o, true)).join('')}</div>`).join('')}</div>`;
 }
 
 /* v17: objective marker states during a real game (secured, looted …), owned by a player; stored in the game */
@@ -123,12 +123,13 @@ function renderPloy() {
       '<p class="mut">During the game, ploys and equipment are used and ticked off here. A kill team always has all of its ploys.</p>' +
       [0, 1]
         .map(s => {
-          const r = stratRules(s, 't'),
-            f = stratRules(s, 'tf', 'F');
-          const e = ployEdit(s);
-          return r || f || e
-            ? `<div class="pbox" style="--c:${col(s)}"><h3 style="font-size:22px">${esc(pname(s))}</h3>${r ? '<h3 style="font-size:18px">Strategy Ploys</h3>' + r : ''}${f ? '<h3 style="font-size:18px;margin-top:10px">Firefight Ploys</h3>' + f : ''}${e}</div>`
-            : '';
+          const e = ployEdit(s),
+            l = pve() && s === 1 ? [] : S.cfg.p[s].ploys.filter(x => x.n);
+          const L = (t, h) => {
+            const a = l.filter(x => x.t === t);
+            return a.length ? `<p class="sm mut" style="margin:8px 0 4px">${h}</p><div class="fxr">${a.map(x => `<button type="button" class="tk" data-a="info" data-k="p|${s}|${esc(x.n)}">${srcB(t)} ${esc(x.n)}</button>`).join('')}</div>` : '';
+          };
+          return l.length || e ? `<div class="pbox" style="--c:${col(s)}"><h3 style="font-size:22px">${esc(pname(s))}</h3>${L('S', 'Strategy Ploys')}${L('F', 'Firefight Ploys')}${e}</div>` : '';
         })
         .join('');
     return;
@@ -137,7 +138,7 @@ function renderPloy() {
   [0, 1].forEach(s => {
     if (s == 1 && pve()) return;
     const p = S.cfg.p[s];
-    h += `<div class="pbox" style="--c:${col(s)}"><h3 style="font-size:24px">${esc(pname(s))} · ${G.cp[s]}CP</h3>${ployBtns(s, 'S')}${stratRules(s, 't')}${ployBtns(s, 'F')}${stratRules(s, 'tf', 'F')}${ployEdit(s)}<h3 style="font-size:20px;margin-top:10px">Equipment${ib('eq|gen', 'Explain equipment')}</h3>`;
+    h += `<div class="pbox" style="--c:${col(s)}"><h3 style="font-size:24px">${esc(pname(s))} · ${G.cp[s]}CP</h3>${ployBtns(s, 'S', null, 'Strategy Ploys')}${ployChoices(s, 'S')}${ployBtns(s, 'F', null, 'Firefight Ploys')}${ployChoices(s, 'F')}${ployEdit(s)}<h3 style="font-size:20px;margin-top:10px">Equipment${ib('eq|gen', 'Explain equipment')}</h3>`;
     const keys = Object.keys(G.eq[s]);
     h += keys.length
       ? `<div class="acts">${keys
@@ -151,9 +152,6 @@ function renderPloy() {
           })
           .join('')}</div>`
       : '<p class="hint">No universal equipment selected.</p>';
-    const td = tdOf(s);
-    if (td)
-      h += `<details class="box"><summary><b>Ploys and faction equipment at a glance</b></summary><ul class="rl sm">${p.ploys.map(x => `<li><b>${esc(x.n)}</b> (${x.t === 'S' ? 'Strategy' : 'Firefight'}, ${x.c}CP)${plk(s, x) ? ': ' + esc(plk(s, x)) : ''}</li>`).join('')}</ul><ul class="rl sm">${td.eq.map(e => `<li><b>${esc(e[0])}</b>${ib('fe|' + p.team + '|' + e[0], e[0] + ' reveal')}: ${esc(e[1])}</li>`).join('')}</ul></details>`;
     h += `<p class="hint">Full text: ${lnk('kill-teams/' + (p.team && p.team !== 'custom' ? p.team : ''), 'team page')}</p></div>`;
   });
   if (cpve())
@@ -168,8 +166,9 @@ function renderPloy() {
 function renderRules() {
   const kz = KZ[S.cfg.kz],
     P = PK();
-  $('p-rules').innerHTML =
-    `<p class="hint">Our own summaries. The official Games Workshop rules are binding (${xlnk(GWDL, 'Downloads on Warhammer Community')}); in case of differences, the official version applies. Full text on Wahapedia: ${lnk('the-rules/core-rules', 'Core Rules')} · ${lnk(kz.url, 'Killzones')} · ${lnk(P.url, P.n)} · ${lnk('the-rules/universal-equipment', 'Universal Equipment')}. As of: Core Book update Dec. 2026, ${esc(P.n)}.</p>
+  const el = $('p-rules');
+  el.innerHTML =
+    `<input type="search" id="rq" placeholder="Search the rules" aria-label="Search the rules" value="${esc(RQ)}"><p class="hint" id="rq0" hidden>Nothing found. Many terms are explained when you tap them in the game steps.</p><p class="hint">Our own summaries. The official Games Workshop rules are binding (${xlnk(GWDL, 'Downloads on Warhammer Community')}); in case of differences, the official version applies. Full text on Wahapedia: ${lnk('the-rules/core-rules', 'Core Rules')} · ${lnk(kz.url, 'Killzones')} · ${lnk(P.url, P.n)} · ${lnk('the-rules/universal-equipment', 'Universal Equipment')}. As of: Core Book update Dec. 2026, ${esc(P.n)}.</p>
  <h3>Sequence of a battle</h3><p>Four Turning Points (TP). Each TP has a Strategy phase and a Firefight phase, both in full and in this order.</p>
  <h3>Strategy phase</h3><ul><li><b>Initiative:</b> roll-off, the winner decides. Tie: the player who didn't have it in the previous TP. The player with the initiative activates first.</li><li><b>Ready:</b> TP1 +1CP each. Then +1CP with the initiative, +2CP without. Ready all operatives.</li><li><b>Gambits:</b> alternating from the initiative until both pass in succession. Each gambit once per TP.</li></ul>
  <h3>Firefight phase</h3><ul><li>Alternate activating one ready operative, starting with the initiative.</li><li><b>Order:</b> Engage (everything allowed, can counteract) or Conceal (no Shoot, no Charge, not a valid target while in cover).</li><li><b>Actions:</b> AP up to the APL, no action twice per activation. Then expended.</li><li><b>Counteract:</b> if one side has no ready operatives left, each turn it can have one expended operative with an Engage order perform a 1AP action for free (not Guard, max. 2" of movement, once per TP).</li></ul>
@@ -184,4 +183,46 @@ function renderRules() {
  <h3>Killzone ${esc(kz.n)}</h3><p>${esc(kz.d)}</p><ul>${kz.rules.map(r => `<li><b>${esc(r[0])}:</b> ${esc(r[1])}</li>`).join('')}</ul>
  <h3>Terrain traits</h3><ul>${TRAITS.map(t => `<li><b>${t[0]}:</b> ${esc(t[1])}</li>`).join('')}</ul>
  ${nem() ? nRulesHtml() : ''}${cpve() ? `<h3>NPO rules (Joint Ops)</h3><ul><li>NPOs always pass during gambits.</li><li>NPOs counteract according to their behaviour; if no action fits, they pass.</li><li>The battle ends as soon as the mission is won or lost, not after four TPs.</li><li>They always choose the option that is worst for the players, otherwise random.</li><li>Brawler: ${esc(BEH.B.ord)} ${esc(BEH.B.acts.join(' → '))}</li><li>Marksman: ${esc(BEH.M.ord)} ${esc(BEH.M.acts.join(' → '))}</li></ul>` : ''}`;
+  /* one closed heading per topic */
+  [...el.querySelectorAll(':scope > h3')].forEach(h => {
+    const d = document.createElement('details'),
+      sm = document.createElement('summary'),
+      k = 'ru-' + h.textContent;
+    d.className = 'rt';
+    d.dataset.k = k;
+    d.open = OPEN.has(k);
+    let n = h.nextSibling;
+    h.before(d);
+    sm.append(h);
+    d.append(sm);
+    while (n && n.nodeName !== 'H3') {
+      const x = n.nextSibling;
+      d.append(n);
+      n = x;
+    }
+  });
+  ruleSearch();
 }
+let RQ = '';
+/* shows only the topics and entries that contain the words, opened */
+function ruleSearch() {
+  const q = RQ.trim().toLowerCase(),
+    has = x => x.textContent.toLowerCase().includes(q),
+    on = q.length > 1;
+  let n = 0;
+  document.querySelectorAll('#p-rules details.rt').forEach(d => {
+    const all = !on || has(d.querySelector('summary'));
+    d.hidden = on && !has(d);
+    n += !d.hidden;
+    d.querySelectorAll('li').forEach(l => (l.hidden = !all && !has(l)));
+    if (on) d.open = true;
+    else if (d.dataset.q) d.open = OPEN.has(d.dataset.k);
+    d.dataset.q = on ? 1 : '';
+  });
+  $('rq0').hidden = !on || !!n;
+}
+document.addEventListener('input', e => {
+  if (e.target.id !== 'rq') return;
+  RQ = e.target.value;
+  ruleSearch();
+});

@@ -99,7 +99,7 @@ const cfg = (mode, x) => ({
   await p.k('#info .ix'); await p.k('[data-a=next]');
   /* firefight */
   ok(!/Enter wounds/.test(await p.locator('#step').innerText()), 'no Enter wounds field');
-  ok((await p.locator('#step .fc .hp').count()) === 5 && (await p.locator('#step .fc .osym').count()) === 5, 'five cards with health bar and order symbol');
+  ok((await p.locator('#step .hp').count()) === 5 && (await p.locator('#step .osym').count()) === 5 && (await p.locator('#step .ol').count()) > 0, 'five operatives, cards and lines, with health bar and order symbol');
   await p.shot('pick', '#step');
   await p.k('#step [data-a=act][data-id=a1]'); await p.k('#step [data-a=unact]');
   ok((await p.g()).act === null && (await p.g()).ops[0][0].st === 'R', 'activation can be cancelled');
@@ -138,6 +138,55 @@ const cfg = (mode, x) => ({
   await p.k('#b-redo'); ok((await p.g()).cp[0] === c1 - 1 && (await p.has('#p-dice .die.rr')), 'redo repeats it');
   await p.ev(() => { const G = g(); G.cp = [0, 0]; G.eq[0].ammo = 0; delete G.used[0].a0; render(); });
   ok(await p.dis('#p-dice .die[data-g=a]:not(.rr):not(.auto)'), 'no rule available: dice cannot be selected');
+  /* re-rolls of the defending player: same choice, same limits */
+  const setD = (mode, x, cp) => p.ev(`() => { const d = D(), G = g(), x = ${JSON.stringify(x)}; d.mode = '${mode}'; G.cp = [3, ${cp}]; d.cond.cover = 'none'; d.aw.r = {}; diceRoll(); for (const k in x) d.res[k] = x[k].map(v => ({ v })); render(); }`);
+  const vals = k => p.ev(`() => D().res.${k}.map(x => [x.v, x.rr || 0])`), marked = () => p.locator('#p-dice .die.sel').evaluateAll(l => l.map(e => e.dataset.g + e.dataset.i).join());
+  for (const [mode, k, x] of [['shoot', 'd', { a: [4, 4, 4, 4], d: [5, 1, 2] }], ['fight', 'b', { a: [4, 4, 4, 4], b: [5, 1, 2, 6] }]]) {
+    await setD(mode, x, 2);
+    await p.k(`[data-a=d-rrs][data-g=${k}][data-k=cr]`); ok((await marked()) === k + '1', `${mode}: Command Re-roll marks the defender's worst dice`);
+    await p.k(`#p-dice .die[data-g=${k}][data-i="2"]`); ok((await marked()) === k + '2', `${mode}: only one dice with Command Re-roll`);
+    await p.shot('defender-' + mode);
+    await p.k('[data-a=d-rrgo]'); G = await p.g();
+    ok(G.cp.join() === '3,1' && (await vals(k)).map(v => v[1]).join() === x[k].map((_, i) => (i === 2 ? 1 : 0)).join(), `${mode}: the defender pays 1CP and one dice is re-rolled`);
+    ok(await p.dis(`#p-dice .die[data-g=${k}][data-i="2"]`), `${mode}: this dice cannot be re-rolled again`);
+    await p.k(`#p-dice .die[data-g=${k}][data-i="1"]`); await p.k('[data-a=d-rr][data-k=cr]');
+    ok((await p.g()).cp[1] === 0 && !(await p.has(`[data-a=d-rrs][data-g=${k}]`)) && (await p.dis(`#p-dice .die[data-g=${k}][data-i="0"]`)), `${mode}: without CP nothing is left to re-roll`);
+    ok(/Ben has no CP left/.test(await p.locator('#p-dice').innerText()), `${mode}: the reason is shown`);
+  }
+  /* one rule, several dice (attacker, defender in a fight) */
+  for (const [k, w, x] of [['b', 'dw', { a: [4, 4, 4, 4], b: [5, 1, 2, 2] }], ['a', 'aw', { a: [5, 1, 2, 2], b: [4, 4, 4, 4] }]]) {
+    const rule = r => p.ev(`() => { ['bal', 'cea', 'rel'].forEach(y => delete D().${w}.r[y]); D().${w}.r.${r} = 1; render(); }`);
+    await setD('fight', x, 0); await rule('cea');
+    await p.k(`[data-a=d-rrs][data-g=${k}][data-k=cea]`); ok((await marked()) === `${k}2,${k}3`, 'Ceaseless marks all dice of one result');
+    await p.k(`#p-dice .die[data-g=${k}][data-i="1"]`); ok((await marked()) === k + '1', 'Ceaseless: another result can be chosen');
+    /* any dice of one result, one after the other (Core Rules, Dice) */
+    await p.k(`#p-dice .die[data-g=${k}][data-i="2"]`); await p.k(`#p-dice .die[data-g=${k}][data-i="3"]`); ok((await marked()) === k + '2', 'Ceaseless: a dice of the result can be kept');
+    await p.k('[data-a=d-rrgo]'); ok((await vals(k)).map(v => v[1]).join() === '0,0,1,0', 'Ceaseless re-rolls only the marked dice');
+    ok((await p.ev(`() => { const r = rrRules('${k}').find(y => y.k === 'cea'); return rrDice('${k}').map(x => +rrFits('${k}', r, x)).join(); }`)) === '0,0,0,1', 'Ceaseless stays with the chosen result');
+    await p.k(`[data-a=d-rrs][data-g=${k}][data-k=cea]`); ok((await marked()) === k + '3', 'Ceaseless: the other dice of this result can follow');
+    await p.k('[data-a=d-rrgo]'); ok((await vals(k)).map(v => v[1]).join() === '0,0,1,1' && !(await p.has(`[data-a=d-rrs][data-g=${k}][data-k=cea]`)), 'Ceaseless ends with the last dice of this result');
+    await p.k('#b-undo'); await p.k('#b-undo'); await p.k(`[data-a=d-rrs][data-g=${k}][data-k=cea]`);
+    await p.k('[data-a=d-rrx]'); ok(!(await marked()) && (await vals(k)).every(v => !v[1]), 'cancel re-rolls nothing');
+    await rule('rel');
+    await p.k(`[data-a=d-rrs][data-g=${k}][data-k=rel]`); ok((await marked()) === `${k}1,${k}2,${k}3`, 'Relentless marks all fails');
+    await p.k(`#p-dice .die[data-g=${k}][data-i="1"]`); await p.k(`#p-dice .die[data-g=${k}][data-i="0"]`);
+    await p.shot('relentless-' + k);
+    await p.k('[data-a=d-rrgo]'); ok((await vals(k)).map(v => v[1]).join() === '1,0,1,1', 'Relentless re-rolls exactly the marked dice at once');
+    await p.k(`[data-a=d-rrs][data-g=${k}][data-k=rel]`); await p.k('[data-a=d-rrgo]');
+    ok((await vals(k)).every(v => v[1]) && !(await p.has(`[data-a=d-rrs][data-g=${k}][data-k=rel]`)), 'Relentless stays available for the dice not re-rolled yet');
+    await p.k('#b-undo'); await p.k('#b-undo'); ok((await vals(k)).every(v => !v[1]), 'undo takes back all dice of the re-roll');
+    await p.ev(`() => { delete D().${w}.r.rel; render(); }`);
+  }
+  /* defence dice: Goremongers with a full Gore Tank re-roll several, Sanctifiers all of one result */
+  const own = await p.ev(() => JSON.stringify([S.cfg.p[1], g().used[1]]));
+  for (const [team, ploy, key, want] of [['goremonger', 'Augmented Endurance', 'aef', 'd1,d2'], ['sanctifiers', 'The Emperor Protects', 'emp', 'd1']]) {
+    await p.ev(`() => { S.cfg.p[1].team = '${team}'; S.cfg.p[1].ploys = [{ id: 'zz', n: '${ploy}', t: 'S', c: 1 }]; g().used[1].zz = 1; const o = dOp(1); if (o) o.gore = 2; }`);
+    await setD('shoot', { a: [4, 4, 4, 4], d: [5, 1, 2] }, 0);
+    await p.k(`[data-a=d-rrs][data-g=d][data-k=${key}]`); ok((await marked()) === want, ploy + ' marks ' + want + ', got ' + (await marked()));
+    await p.k('[data-a=d-rrgo]'); ok((await vals('d')).filter(v => v[1]).length === want.split(',').length, ploy + ' re-rolls the marked defence dice');
+  }
+  await p.ev(`() => { const [c, u] = JSON.parse(${JSON.stringify(own)}); S.cfg.p[1] = c; g().used[1] = u; const o = dOp(1); if (o) delete o.gore; }`);
+  await p.ev(() => { D().mode = 'shoot'; g().cp = [0, 0]; render(); });
   await p.k('[data-a=d-clear]');
   /* automatic conditions */
   for (let i = 0; i < 8; i++) await p.k('#step [data-a=w][data-id=b1][data-d="-1"]');
@@ -254,13 +303,14 @@ const cfg = (mode, x) => ({
   p = await open(cfg('pvp')); await toFire(p);
   await p.ev(() => { const G = g(), o = G.ops[0][0]; G.tp = 2; G.used[0].a0 = 1; G.used[1].b0 = 1; G.pch = [{ 'Combat Doctrine': 'Devastator' }, {}]; o.w = 5; o.tok = { poison: 1 }; apeAdd(o, 'stun'); apeAdd(o, 'sgr'); G.init = 0; G.turn = 0; enter('fire'); render(); });
   await p.shot('fx-cards', '#step');
+  ok(await p.ev(() => { const G = g(), t = G.turn, L = []; G.turn = 1; G.act = { s: 1, id: G.ops[1][0].id, acts: [], ca: false, bk: {} }; S.tab = 'ops'; render(); for (const q of ['#step', '#p-ops']) L.push([...document.querySelectorAll(q + ' .ol:not([open])>summary')].some(e => /APL .1/.test(e.innerText))); G.act = null; G.turn = t; render(); return L.every(x => x); }), 'APL change is visible on the closed line of an operative');
   ok(await p.ev(() => { const o = g().ops[0][0]; return frApl({ s: 0, acts: [] }, o) === 2; }), 'APL is never changed by more than 1');
   ok(await p.ev(() => { const o = g().ops[0][0], n = fxOwn(0, o).concat(fxPloys(0, o)).map(x => x.c + x.n).join('|'); return /CInjured/.test(n) && /RPoison/.test(n) && /WStun\|EStun Grenade/.test(n) && /SCombat Doctrine/.test(n) && /SContagion/.test(n) && !/Nurglings/.test(n); }), 'active effects name their kind of source');
   ok(await p.ev(() => { const o = g().ops[0][0], a = moveNow(0, o, 5), b = moveNow(0, o, 7); return a === 4 && b === 5; }), 'injured Move is never below 4"');
   await p.k('#step [data-a=act][data-id=a1]');
-  ok(await p.has('.fxb .fxtot') && (await p.locator('.fxb .fxl').count()) >= 5, 'overview is shown in the activation'); await p.shot('fx-act', '#step');
-  await p.k('.fxb [data-a="f:ape"][data-k=stun]'); ok(!(await p.g()).ops[0][0].ape.stun, 'APL button removes the effect'); await p.k('.fxb [data-a="f:ape"][data-k=stun]');
-  ok((await p.g()).ops[0][0].ape.stun.a === 1, 'and sets it again');
+  ok(!(await p.has('.fxb .fxtot')) && (await p.locator('.fxb .fxl').count()) >= 5, 'overview is shown in the activation'); await p.shot('fx-act', '#step');
+  await p.k('#step .fc [data-k^="fx|"]'); ok(await p.has('#info .fxtot'), 'totals are behind the Effects button'); await p.k('#info [data-a="f:ape"][data-k=stun]'); ok(!(await p.g()).ops[0][0].ape.stun, 'APL button removes the effect'); await p.k('#info [data-a="f:ape"][data-k=stun]');
+  ok((await p.g()).ops[0][0].ape.stun.a === 1, 'and sets it again'); await p.k('#info .ix');
   await p.k('#step [data-a=order][data-v=E]').catch(() => {});
   await p.k('#step [data-a=unact]'); ok((await p.g()).ops[0][0].ape.sgr.a === undefined, 'cancelled activation keeps the APL change');
   await p.k('#step [data-a=act][data-id=a1]'); await p.ev(() => { const G = g(); G.act.acts.push(['repo', 1]); render(); }); await p.k('#step [data-a=order][data-v=E]').catch(() => {}); await p.k('#step [data-a=endact]');

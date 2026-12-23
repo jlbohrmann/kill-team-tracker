@@ -688,7 +688,7 @@ const TD = {
       ],
     ],
     ploys: [
-      ['The Emperor Protects', 'S', 'Sermon operatives: re-roll all defence dice of one result.'],
+      ['The Emperor Protects', 'S', 'Sermon operatives: re-roll any defence dice of one result.'],
       ['Fervent Brawl', 'S', 'Melee weapons gain Ceaseless for Sermon operatives.'],
       ['Zealous Persecution', 'S', 'Melee weapons gain Lethal 5+ after a Charge.'],
       ['Rally the Flock', 'S', 'Sermon operatives perform a free Dash or short Fall Back towards the ORATOR (not in TP1).'],

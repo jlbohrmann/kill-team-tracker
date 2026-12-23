@@ -55,11 +55,11 @@ const CSS = `#kx{position:fixed;inset:0;z-index:9999;background:#141613;color:va
 #kx .kx-rule b:first-child{color:#e9d77a}
 #kx .kx-dice{margin:8px 0;padding:6px 8px;background:#1b1d19;border:1px solid var(--line,#3d4239);border-radius:8px}
 #kx .kx-fh{font-size:17px;margin:12px 0 4px}#kx .kx-dice .dl{font-size:13px;color:var(--mut,#a7a493);margin:4px 0 3px}
-#kx .kx-dice .dr{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+#kx .kx-dice .dr{display:flex;gap:11px 9px;flex-wrap:wrap;align-items:center}
 #kx .d{width:28px;height:28px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;border:2px solid #777;background:#e9e5d8;color:#222;position:relative}
 #kx .d.c{background:#f2c94c;border-color:#b8860b}
 #kx .d.n{background:#f4f1e8;border-color:#a9a28c}
-#kx .d.f{background:#5a5a54;border-color:#45453f;color:#bbb;text-decoration:line-through}
+#kx .d.f{background:#5a5a54;border-color:#45453f;color:#e0e0da;text-decoration:line-through}
 #kx .d.a{background:transparent;border-style:dashed;border-color:#e9d77a;color:#e9d77a;font-size:11px}
 #kx .d.def.n{background:#cfe6f5;border-color:#5f8fb0}
 #kx .d.def.c{background:#7cc4f2;border-color:#2f7fb8}
@@ -78,12 +78,12 @@ const CSS = `#kx{position:fixed;inset:0;z-index:9999;background:#141613;color:va
 #kx .kx-pop td,#kx .kx-pop th{border-bottom:1px solid #3d4239;padding:2px 4px;text-align:left}
 #kx .kx-pop ul{margin:4px 0;padding-left:18px}
 #kx .kx-hint{position:absolute;right:10px;bottom:10px;font-size:12px;color:var(--mut,#a7a493);background:rgba(18,20,17,.75);padding:3px 8px;border-radius:6px;pointer-events:none}
-#kx .kx-legend{position:absolute;left:10px;bottom:10px;font-size:12px;background:rgba(18,20,17,.8);padding:4px 8px;border-radius:6px;pointer-events:none;line-height:1.5}
+#kx .kx-legend{position:absolute;left:8px;bottom:8px;font-size:12px;line-height:1.5;display:flex;flex-direction:column-reverse;align-items:flex-start;gap:4px;max-width:calc(100% - 16px);pointer-events:none}#kx .kx-legend summary{pointer-events:auto;cursor:pointer;list-style:none;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;border:1.5px solid var(--mut,#a7a493);background:rgba(18,20,17,.85);font:italic 700 16px/1 Georgia,serif}#kx .kx-legend summary::-webkit-details-marker{display:none}#kx .kx-legend>div{background:rgba(18,20,17,.9);padding:4px 8px;border-radius:6px}
 #kx .kx-mapbtn{display:none}
 #kx .kx-hint{max-width:44%;text-align:right}
-#kx .kx-camb{position:absolute;right:10px;top:10px;z-index:2;display:flex;gap:6px}#kx .kx-camb button{min-height:34px;padding:2px 10px;font-size:13px;background:rgba(28,30,26,.9)}#kx .kx-camb button.on{background:#e9d77a;color:#1a1c19;border-color:#e9d77a}
+#kx .kx-camb{position:absolute;right:10px;top:10px;z-index:2;display:flex;gap:6px}#kx .kx-camb button{min-height:34px;min-width:34px;padding:2px 10px;font-size:13px;background:rgba(28,30,26,.9)}#kx .kx-camb button.on{background:#e9d77a;color:#1a1c19;border-color:#e9d77a}
 #kx .kx-ply{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 5px;align-items:center}#kx .kx-plyl{font-size:11px;color:var(--mut,#a7a493);text-transform:uppercase;letter-spacing:.03em;width:100%}
-#kx button.kx-pc{height:auto;max-width:100%;white-space:normal;min-height:26px;padding:2px 8px 2px 3px;font-size:12.5px;font-weight:700;border-radius:13px;display:inline-flex;align-items:center;gap:5px;line-height:1.15;text-align:left}#kx .kx-pc i{font-style:normal;font-size:11px;font-weight:800;width:18px;height:18px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+#kx button.kx-pc{height:auto;max-width:100%;white-space:normal;min-height:34px;padding:4px 10px 4px 7px;font-size:12.5px;font-weight:700;border-radius:17px;display:inline-flex;align-items:center;gap:5px;line-height:1.15;text-align:left}#kx .kx-pc i{font-style:normal;font-size:11px;font-weight:800;width:18px;height:18px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;flex:none}
 #kx .kx-pc.S{background:rgba(233,215,122,.16);border:1.5px solid #e9d77a;color:#f3e7b0}#kx .kx-pc.S i{background:#e9d77a;color:#1a1c19}#kx .kx-pc.F{background:rgba(255,143,107,.16);border:1.5px solid #ff8f6b;color:#ffd0bf}#kx .kx-pc.F i{background:#ff8f6b;color:#1a1c19}
 #kx .kx-pc.nw{animation:kxglow 1.2s ease-in-out 3;box-shadow:0 0 0 2px rgba(255,255,255,.55)}@keyframes kxglow{50%{box-shadow:0 0 12px 4px rgba(255,230,150,.75)}}
 #kx a.kx-plyb{display:block;text-decoration:none;margin:6px 0 8px;padding:7px 10px;border-radius:8px;border:2px solid #e9d77a;border-left:6px solid var(--c);background:rgba(233,215,122,.12);color:#ece6d6;font-weight:700;font-size:15px}#kx a.kx-plyb.F{border-color:#ff8f6b;border-left-color:var(--c);background:rgba(255,143,107,.12)}#kx a.kx-plyb i{font-style:normal;display:inline-block;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;padding:1px 6px;border-radius:4px;background:#e9d77a;color:#1a1c19;margin-right:4px;vertical-align:1px}#kx a.kx-plyb.F i{background:#ff8f6b}#kx a.kx-plyb small{display:block;font-weight:500;font-size:12.5px;color:var(--mut,#a7a493);margin-top:2px}
@@ -109,7 +109,7 @@ function build() {
   d.setAttribute('aria-label', 'Example game');
   d.innerHTML = `<div class="kx-top"><h2>Example game</h2><select id="kx-scn" aria-label="Choose the example mission">${SCNL.map(k => `<option value="${k}">${esc(SCN[k].n)}</option>`).join('')}</select><span class="ph" id="kx-ph"></span><span class="sp"></span><button id="kx-view">Map view</button><button id="kx-close">✕ Close</button></div>
  <div class="kx-main"><div class="kx-stage"><canvas id="kx-cv" aria-label="3D killzone of the example game"></canvas><div class="kx-pop" id="kx-pop" hidden></div>
- <div class="kx-legend" id="kx-legend"></div>
+ <details class="kx-legend"><summary aria-label="Explain the colours" title="Explain the colours">i</summary><div id="kx-legend"></div></details>
  <div class="kx-camb"><button id="kx-zout" aria-label="Zoom out" title="Zoom out">−</button><button id="kx-zin" aria-label="Zoom in" title="Zoom in">＋</button><button id="kx-pan" aria-pressed="false" title="One finger moves the view instead of rotating it">✋ Move</button><button id="kx-turn" title="Turn the view by a quarter">↻ 90°</button><button id="kx-ctr" title="Back to the camera of this step">⌖ Recenter</button></div>
  <div class="kx-hint">${HINT[0]}</div></div>
  <div class="kx-side"><div class="kx-sb" id="kx-sb"></div><div class="kx-step" id="kx-step" aria-live="polite"></div>
@@ -396,7 +396,7 @@ function go(i, force) {
 function opRow(o) {
   const f = Math.max(0, o.w / o.mw),
     inj = o.w * 2 < o.mw;
-  return `<div class="kx-op${o.inc ? ' x' : ''}${o.exp && !o.inc ? ' e' : ''}" data-op="${o.id}" title="${esc(o.n)}"><span class="o" style="background:${o.inc ? '#555' : o.ord === 'E' ? '#e0712c' : '#2f86b8'}">${o.inc ? '✕' : o.ord}</span><span class="n">${esc(o.sh)}<span class="kx-ln"> · ${esc(o.n)}</span>${tokStr(o) ? ' ' + tokStr(o) : ''}</span><span class="bar"><i style="width:${f * 100}%;background:${inj ? '#ff6a5a' : SIDE[o.s].c}"></i></span><span class="wv">${o.w}/${o.mw}</span></div>`;
+  return `<div class="kx-op${o.inc ? ' x' : ''}${o.exp && !o.inc ? ' e' : ''}" data-op="${o.id}" title="${esc(o.n)}"><span class="o" style="background:${o.inc ? '#555' : o.ord === 'E' ? '#b85016' : '#2877a5'}">${o.inc ? '✕' : o.ord}</span><span class="n">${esc(o.sh)}<span class="kx-ln"> · ${esc(o.n)}</span>${tokStr(o) ? ' ' + tokStr(o) : ''}</span><span class="bar"><i style="width:${f * 100}%;background:${inj ? '#ff6a5a' : SIDE[o.s].c}"></i></span><span class="wv">${o.w}/${o.mw}</span></div>`;
 }
 function renderSide() {
   const S = ST[cur];
@@ -422,7 +422,7 @@ function renderSide() {
     )
     .join('');
   $x('kx-step').innerHTML =
-    `${st.who != null ? `<div class="who" style="color:${SIDE[st.who].c}">${SIDE[st.who].n}</div>` : ''}<h3>${esc(st.h)}</h3>${nwp}${st.b}`;
+    `${st.who != null ? `<div class="who" style="color:${SIDET(st.who)}">${SIDE[st.who].n}</div>` : ''}<h3>${esc(st.h)}</h3>${nwp}${st.b}`;
   exWrap($x('kx-step'));
   window.KT_KW && KT_KW($x('kx-step'), exCtx());
   $x('kx-step').scrollTop = 0;

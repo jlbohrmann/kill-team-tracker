@@ -107,7 +107,7 @@ st({
   b: () =>
     P('Both players field six operatives, shown here next to the board. Tap one to see its datacard.') +
     P(
-      `<b style="color:${SIDE[0].c}">Angels of Death:</b> ` +
+      `<b style="color:${SIDET(0)}">Angels of Death:</b> ` +
         ['sgt', 'grn', 'snp', 'hvy', 'gun', 'war'].map(id => LK('op:' + id, DC[id].n)).join(', ') +
         '.',
     ) +
@@ -121,7 +121,7 @@ st({
       'primary <b>Aggressive</b> (melee weapons gain Rending), secondary <b>Sharpshooter</b> (bolt weapons gain Accurate 1 and Severe when the operative has not moved). The Sergeant is a Chapter Veteran and also has <b>Hardy</b>.',
     ) +
     P(
-      `<b style="color:${SIDE[1].c}">Plague Marines:</b> ` +
+      `<b style="color:${SIDET(1)}">Plague Marines:</b> ` +
         ['cha', 'bom', 'ftr', 'hg', 'icn', 'mpc'].map(id => LK('op:' + id, DC[id].n)).join(', ') +
         '.',
     ) +
@@ -154,10 +154,10 @@ st({
   b: () =>
     P('Both players now choose in secret and reveal together. Each starts with <b>2CP</b>.') +
     P(
-      `<b style="color:${SIDE[0].c}">Angels of Death equipment:</b> Purity Seals and Tilting Shields (faction), Explosive Grenades (1 frag, 1 krak) and a Portable Barricade (universal).`,
+      `<b style="color:${SIDET(0)}">Angels of Death equipment:</b> Purity Seals and Tilting Shields (faction), Explosive Grenades (1 frag, 1 krak) and a Portable Barricade (universal).`,
     ) +
     P(
-      `<b style="color:${SIDE[1].c}">Plague Marines equipment:</b> Blight Grenades and Plague Rounds (faction), Mines and Ladders (universal).`,
+      `<b style="color:${SIDET(1)}">Plague Marines equipment:</b> Blight Grenades and Plague Rounds (faction), Mines and Ladders (universal).`,
     ) +
     R(
       'Tac Ops (hidden):',

@@ -119,7 +119,7 @@ scenario('ao26', {
 });
 exw(...SNW);
 const G26 = (id, t) => LK('op:' + id, t || (O(id) || { sh: id }).sh);
-const SB = s => `<b style="color:${SIDE[s].c}">${SIDE[s].n}</b>`;
+const SB = s => `<b style="color:${SIDET(s)}">${SIDE[s].n}</b>`;
 /* a fight, strike by strike: one plain sentence per strike */
 const con = (m, s) => mkf(m, 'con', s + 1);
 /* ---- Setup ---- */

@@ -224,7 +224,7 @@ function nEnter(st) {
 function nWillEnd() {
   const G = g(),
     M = NMIS[G.nm];
-  if (G.mv.end) return true;
+  if (G.mv.end || (S.test && G.tp >= lastTP())) return true;
   if (M.tp) {
     if (G.tp < M.tp) return false;
     return !(M.ext && G.mv.ext);
