@@ -188,8 +188,8 @@ module.exports.parts = [...new Set(EFFECTS.map(e => e.team))].map(team => ({
     }
   },
 }));
-async function situation(t, app, e, foe) {
-  const s = new Situation(t, app, e, foe),
+async function situation(t, app, e, foe, Kind) {
+  const s = new (Kind || Situation)(t, app, e, foe),
     n = t.long ? 80 : e.mode === 'shoot' ? 50 : 25,
     name = (e.control || e.rule).replace(/[()]/g, '.');
   await s.start();
@@ -206,7 +206,7 @@ async function situation(t, app, e, foe) {
       g = e.foeReroll ? (e.role === 'att' ? 'b' : 'a') : grp,
       want = e.reroll || e.foeReroll,
       l = await s.offered(g),
-      mine = l.filter(x => new RegExp(e.rule === 'Adjust Doctrine' ? 'Combat Doctrine' : e.rule, 'i').test(x[0]));
+      mine = l.filter(x => new RegExp(e.as || (e.rule === 'Adjust Doctrine' ? 'Combat Doctrine' : e.rule), 'i').test(x[0]));
     t.count();
     if (e.foeReroll) return l.length ? { level: (await app.run('says', name)) ? 'reminder' : 'none', ex: 're-rolls are still offered: ' + l.map(x => x[0]).join(', ') } : { level: 'auto' };
     if (want === 'none') return mine.length ? { level: 'wrong', ex: 're-roll offered although the rule gives none: ' + mine.map(x => x[0]).join(', ') } : { level: 'auto' };
@@ -249,7 +249,7 @@ async function situation(t, app, e, foe) {
   }
   /* a firefight ploy: perhaps the button is only there before the ploy is used */
   if (e.fire && pre && !how) {
-    const s2 = new Situation(t, app, e, foe);
+    const s2 = new (Kind || Situation)(t, app, e, foe);
     await s2.start();
     await s2.aim();
     const h2 = await app.run('help', name, e.role === 'att' ? 0 : 1);
@@ -262,5 +262,5 @@ async function situation(t, app, e, foe) {
   }
   return { level: says ? 'reminder' : 'none', ex: m.ex };
 }
-module.exports.Situation = Situation;
+Object.assign(module.exports, { Situation, situation, LEVEL });
 module.exports.roster = roster;

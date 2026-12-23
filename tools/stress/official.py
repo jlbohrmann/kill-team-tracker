@@ -123,7 +123,9 @@ def datacards(page):
         # abilities: name in the "redfont" style, text until the next block
         for a in re.finditer(r'<span class="redfont">(?:<span class="ast">[^<]*</span>)?(.*?)</span>(.*?)(?=<span class="redfont">|<h3 |<table class="keyw|class="dsKeywords|$)', part, re.S):
             n = re.sub(r'^\d+(?=[A-Z])', '', text(a.group(1)).rstrip(':'))
-            if n and not re.match(r'(Behaviour|Weapon Options)$', n):
+            if n == 'Behaviour':
+                c['beh'] = re.match(r'\W*([\w ]*)', text(a.group(2))).group(1).strip()
+            elif n and n != 'Weapon Options':
                 ab.append([n, flags(a.group(2))])
         for a in re.finditer(r'<h3[^>]*class="h_actions_ds">(.*?)<span>\s*(\S+?)\s*</span></h3>(.*?)(?=<h3 |<span class="redfont">|$)', part, re.S):
             act.append([title(a.group(1)), text(a.group(2)), flags(a.group(3), ['action'])])

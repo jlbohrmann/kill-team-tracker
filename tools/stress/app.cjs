@@ -64,8 +64,8 @@ function LIB() {
     teamRules: Object.keys(XR),
     core: Object.keys(NPOC).map(k => ({ k, n: NPOC[k][0], apl: NPOC[k][1], mv: NPOC[k][2], sv: NPOC[k][3], w: NPOC[k][4], wp: ((NPOW[k] || {}).wp || []).map(row) })),
     nemWeapons: NWP.flatMap(w => (w[10] ? w[10].map(p => [w[1] + ' (' + p[0] + ')', w[2], ...p.slice(1, 6), w[8]]) : [[...w.slice(1, 8), w[8]]])),
-    nemTraits: NTR.map(x => x[1]), allegiances: Object.keys(NALG).map(k => [k, NALG[k][1]]), nemSizes: NSZ, nemTable: NTAB,
-    modes: Object.keys(MODES), packs: PACKLIST.slice(), missions: Object.keys(MISSIONS), nemMissions: Object.keys(NMIS).map(k => ({ k, n: NMIS[k].n, set: NMIS[k].set })),
+    nemTraits: NTR.map(x => x[1]), nemTraitKeys: Object.fromEntries(NTR.map(x => [x[1], x[0]])), nemWeaponKeys: Object.fromEntries(NWP.map(w => [w[1], w[0]])), npoSide: Object.fromEntries(Object.keys(NPOD).map(k => [k, NPOD[k][0]])), allegiances: Object.keys(NALG).map(k => [k, NALG[k][1]]), nemSizes: NSZ, nemTable: NTAB,
+    modes: Object.keys(MODES), packs: PACKLIST.slice(), missions: Object.keys(MISSIONS), nemMissions: Object.keys(NMIS).filter(k => NJOM.concat(NVSM).includes(k)).map(k => ({ k, n: NMIS[k].n, set: NMIS[k].set, mode: NJOM.includes(k) ? 'njo' : 'nvs' })),
     packData: Object.fromEntries(PACKLIST.map(k => [k, { n: PACKS[k].n, kill: PACKS[k].kill, crit: (PACKS[k].crit || []).map(x => x[0]), tac: PACKS[k].tac ? Object.fromEntries(Object.entries(PACKS[k].tac).map(([a, l]) => [a, l.map(x => x[0])])) : null, prim: !!PACKS[k].prim, cards: !!PACKS[k].cards }])),
     equip: EQUIP.map(e => ({ k: e[0], n: e[1], uses: e[2] })), actions: BASEACT.map(x => x.slice(0, 3)), rules: WR.map(r => r[1]), tactics: Object.keys(CTX), killzones: Object.keys(KZ),
   });
@@ -199,7 +199,7 @@ function LIB() {
     const c = defS().cfg,
       mode = x.mode || 'pvp',
       like = MODES[mode].like || mode;
-    Object.assign(c, { mode, pack: x.pack || 'ao26', kz: 'volkus', layout: '', crit: x.crit || '', mission: x.mission || 'breach', fr: x.rules !== false, abl: x.abilities !== false, secret: false, ok: [true, true], nst: x.nst || [1, 1], nv: x.nv || 'strat', nm: x.nm || 'jo1', amb1: 12 });
+    Object.assign(c, { mode, pack: x.pack || 'ao26', kz: 'volkus', layout: '', crit: x.crit || '', mission: x.mission || 'breach', fr: x.rules !== false, abl: x.abilities !== false, secret: false, ok: [true, true], nst: x.nst || [1, 1], nv: x.nv || 'strat', nm: x.nm || 'jo1', nalg: x.nalg || 'IMPERIUM', nrole: x.nrole || 'off', nra: x.nra || 0, amb1: 12 });
     c.nnpo = x.nnpo || [{ k: 'guardian' }, { k: 'guardian' }];
     c.nem = [0, 1].map(i => (x.nem && x.nem[i] ? Object.assign({ on: true, pre: '', name: '', nick: '', alg: 'IMPERIUM', sz: 'M', beh: 'nG', wp: ['autocannon', 'pfist'], mod: {}, tr: ['armoured'] }, x.nem[i]) : like === 'nvs' ? { on: true, pre: '', name: '', nick: '', alg: 'IMPERIUM', sz: 'M', beh: 'nG', wp: ['autocannon', 'pfist'], mod: {}, tr: ['armoured'] } : null));
     c.npo = x.npo || [{ id: 'n1', card: 'tb', name: 'Brawler' }, { id: 'n2', card: 'tm', name: 'Marksman' }];
@@ -263,6 +263,66 @@ function LIB() {
       o.w = 0;
       o.inc = true;
     });
+    render();
+  };
+  /* ---------- Nemesis games ---------- */
+  /* the Nemesis of a side; can this operative be activated now; no other operative of a side is ready any more */
+  T.nem = s => (G().ops[s].find(o => o.nem) || {}).id;
+  T.offers = id => $$('#step [data-a=act],#step [data-a="n:nact"]').some(b => b.dataset.id === String(id) && vis(b));
+  T.expend = (s, but) => {
+    G().ops[s].forEach(o => o.id === but || (o.st = 'X'));
+    render();
+  };
+  /* the state of the mission in neutral words */
+  T.mission = () => {
+    const m = G().mv;
+    return { pool: G().pool, markers: m.left, sabotage: m.sabPts, edge: m.edge, escaped: G().ops[0].filter(o => o.esc).length, vp: G().nvp.map(l => l.slice(0, G().tp)), deck: Object.fromEntries(Object.entries(G().dk).map(([k, d]) => [k, [d.pile.length, d.disc.length]])) };
+  };
+  T.pool = n => void ((G().pool = n), render());
+  /* puts these cards on top of the deck of the NPOs (1) or of the third side (2) */
+  const deck = who => G().dk[who === 2 ? 'third' : 'main'];
+  T.stack = (who, l) => {
+    const d = deck(who),
+      all = d.pile.concat(d.disc);
+    d.pile = l.concat(all.filter(c => !l.includes(c)));
+    d.disc = [];
+    render();
+  };
+  /* the next activation card: {card, text, offers: [[operative, APL of the card], ...]} */
+  T.draw = who => {
+    Object.assign(G(), { cur: null, act: null, turn: who, ri: G().rot.indexOf(who) });
+    render();
+    press('#step [data-a="n:draw"]');
+    return { card: G().cur.c, text: document.querySelector('#step .ncard span').textContent, offers: $$('#step [data-a=act],#step [data-a="n:nact"]').filter(vis).map(b => [b.dataset.id, +b.dataset.v || 0]) };
+  };
+  /* activates an operative that the card offers */
+  T.byCard = (id, order) => {
+    press(`#step [data-a=act][data-id="${id}"],#step [data-a="n:nact"][data-id="${id}"]`);
+    if (order && T.op(id).order !== order) press(`#step [data-a=order][data-v=${order[0]}]`);
+    return T.state();
+  };
+  /* an NPO of the pool enters the killzone */
+  T.reinforce = k => {
+    press(`#step [data-a="n:rein"][data-k="${k}"]`);
+    const l = G().ops[1];
+    return l[l.length - 1].id;
+  };
+  /* operatives of the third side: into the killzone or back to the reserve */
+  T.arrive = k => {
+    const o = G().ops[2].find(x => x.fix === k);
+    S.tab = 'ops';
+    render();
+    if (o.res) press(`#side [data-a="n:dep"][data-id="${o.id}"]`);
+    return o.id;
+  };
+  /* VP of a mission in a Turning Point; other results of a mission: {edge, left, markers: [a, b], escaped: n} */
+  T.outcome = x => {
+    const m = G().mv;
+    if (x.vp) x.vp.forEach((v, s) => (G().nvp[s][0] = v));
+    if (x.markers) m.mk = x.markers.slice();
+    if (x.left != null) m.left = x.left;
+    if (x.escaped != null) G().ops[0].forEach((o, i) => Object.assign(o, i < x.escaped ? { esc: true, st: 'X' } : { w: 0, inc: true }));
+    if (x.nem) x.nem.forEach((w, s) => w != null && T.nem(s) && set(T.nem(s), { w }));
     render();
   };
   T.cards = () => G().cards.map(c => Object.keys(c).filter(k => !c[k]).sort());
@@ -428,7 +488,11 @@ function LIB() {
   };
   /* a button of the current step by its text */
   T.tap = text => void press($$('#step button').find(b => vis(b) && b.dataset.a !== 'info' && b.textContent.trim().startsWith(text)) || 'button ' + text);
-  T.turn = s => void ((G().turn = s), render());
+  T.turn = s => {
+    G().turn = s;
+    if (G().rot) G().ri = G().rot.indexOf(s);
+    render();
+  };
   /* APL −1 with the button on the card of an operative: 'stun', 'sgr' (Stun Grenade), 'nurg' (Nurglings) */
   T.minus = (id, k) => {
     const [s, o] = need(id),
@@ -607,6 +671,28 @@ function LIB() {
     render();
     return T.text('#side');
   };
+  /* a fight up to the first success to resolve; T.fightCan = strikes and blocks that are possible now, T.fightDo = resolves one */
+  T.openFight = s => {
+    putDice(D(), s);
+    render();
+    press('#p-dice [data-a=d-fstart]');
+    return T.fightLook();
+  };
+  T.fightLook = () => fightState(D(), [+D().aW, +D().dW]);
+  T.fightCan = () => {
+    const l = fightButtons(D());
+    render();
+    return l.map(x => x.slice(0, 2));
+  };
+  T.fightDo = (k, what) => {
+    const m = fightButtons(D()).find(x => x[0] === k && x[1] === what);
+    if (!m) throw Error(`not possible in the fight: ${k} ${what}`);
+    D().res.f.pick = m[2];
+    onDiceClick(what === 'strike' ? 'd-strike' : 'd-block', { dataset: { j: m[3] } });
+    render();
+    return T.fightLook();
+  };
+  T.tapDice = text => void press($$('#p-dice button').find(b => vis(b) && b.dataset.a !== 'info' && b.textContent.includes(text)) || 'button ' + text);
   T.shotNow = s => {
     putDice(D(), s);
     render();
