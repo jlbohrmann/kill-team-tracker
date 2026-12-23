@@ -46,17 +46,6 @@
    "damage that is ignored"
   ]
  },
- "reroll.ceaseless.some": {
-  "sev": "small",
-  "area": "Dice helper",
-  "title": "Ceaseless always re-rolls all dice with the chosen result; the rules allow only some of them.",
-  "fix": "Already corrected in version 33.",
-  "code": "src/dice/reroll.js: rrDo",
-  "part": "rerolls",
-  "on": [
-   "one of two dice with a 4: [\"\",\"1100\"] instead of [\"\",\"1000\"]"
-  ]
- },
  "status.helper.conditions": {
   "sev": "important",
   "area": "Dice helper",
