@@ -100,7 +100,7 @@ function LIB(o) {
       X = resolveShot(A, d.res.d.slice(0, P.roll), P);
     return { valid: P.valid, hit: A.h, atk: d.res.a.length, auto: d.res.a.filter(x => x.auto).length, C: A.C, N: A.N, dev: A.dev, dice: P.n, coverN: P.cs, coverC: P.cc, roll: P.roll, CS: X.CS, NS: X.NS, remC: X.best.remC, remN: X.best.remN, dmg: X.dmg };
   }
-  const setCond = (d, c) => Object.assign(d.cond, { cover: c.cover, obs: !!c.obscured, near2: !!c.near, van: c.vantage || 0, vimp: c.improved || 'extra', stl: c.stealthy || 'extra' });
+  const setCond = (d, c) => Object.assign(d.cond, { cover: c.cover, obs: !!c.obscured, near2: !!c.near, van: c.vantage || 0, vimp: c.improved || 'extra', stl: c.stealthy || 'extra', strg: !!c.stronghold });
   /* puts the given dice into the dice helper as if they had been rolled */
   function putDice(d, s) {
     const a = Math.min(atkOf('aw'), accOf(0).A);
@@ -136,7 +136,7 @@ function LIB(o) {
     d.dw = wpObj(s.wb);
     d.aW = s.wounds[0];
     d.dW = s.wounds[1];
-    Object.assign(d.cond, { injA: !!s.injured[0], injD: !!s.injured[1], assA: s.assist[0], assD: s.assist[1] });
+    Object.assign(d.cond, { injA: !!s.injured[0], injD: !!s.injured[1], assA: s.assist[0], assD: s.assist[1], strg: !!s.garrisoned });
     d.opt = [{}, {}];
     putDice(d, s);
     return playFight(d, s.r, s.wounds);
@@ -711,7 +711,8 @@ function LIB(o) {
     withCr(old, () => 0);
     return r;
   };
-  T.act = k => {
+  /* guided = stay in the guided attack (stages with buttons at-..), otherwise it is resolved by hand in the dice helper */
+  T.act = (k, guided) => {
     settle();
     const u = /^unique:(.*)$/.exec(k),
       find = () => (u ? $$('#step [data-a="f:ua"]').find(b => lab(b) === u[1]) : document.querySelector(`#step .acts [data-a=do][data-k=${k}]`));
@@ -719,8 +720,18 @@ function LIB(o) {
     if (!b) throw Error('action is not possible: ' + k + ' (' + ((T.actions()[k] || [])[2] || 'no button') + ')');
     b.click();
     const h = document.querySelector('#step [data-a=at-hand]');
-    if (h) h.click();
+    if (h && !guided) h.click();
     return T.state();
+  };
+  /* one shot of the guided attack at this operative, up to the question about the next one or the end; returns what the step says then */
+  T.guidedShot = id => {
+    if (id) press(`#step [data-a=at-tg][data-id="${need(id)[1].id}"]`);
+    for (let n = 0; n < 12; n++) {
+      const b = $$('#step [data-a=at-pass],#step [data-a="f:pendx"],#step [data-a=at-hot],#step [data-a=at-next]').find(e => vis(e) && !e.disabled);
+      if (!b || !G().act || !G().act.atk || G().act.atk.st === 'more') break;
+      b.click();
+    }
+    return T.text('#step');
   };
   /* every unique action and every action of this list that the operative can perform first:
      {action: {ap: what it cost, actions: the buttons after it, apl}} */
@@ -860,9 +871,11 @@ function LIB(o) {
       field('cond.near2', !!c.near);
       field('cond.vimp', c.improved || 'extra');
       field('cond.stl', c.stealthy || 'extra');
+      field('cond.strg', !!c.stronghold);
     } else {
       field('cond.assA', (c.assist || [0, 0])[0]);
       field('cond.assD', (c.assist || [0, 0])[1]);
+      field('cond.strg', !!c.garrisoned);
     }
   };
   /* every control of the dice helper that mentions this text: checkboxes, buttons, selections */

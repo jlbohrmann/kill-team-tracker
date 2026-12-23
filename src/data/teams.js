@@ -715,6 +715,7 @@ const tdOf = s => {
 };
 const tplOf = (s, o) => {
   if (o && o.tpx) return o.tpx;
+  if (o && o.card) return npoTpl(o.card);
   const t = tdOf(s);
   return t && o && o.tpl ? t.ops.find(x => x.k === o.tpl) : null;
 };
@@ -733,7 +734,7 @@ function parseWR(str) {
       else if ((m = t.match(/^Piercing Crits (\d)/))) r.prcc = +m[1];
       else if ((m = t.match(/^Piercing (\d)/))) r.prc = +m[1];
       else if ((m = t.match(/^Limited (\d)/))) r.lim = +m[1];
-      else if ((m = t.match(/^Torrent ([123])"/))) r.tor = m[1] + '"';
+      else if ((m = t.match(/^Torrent ([0-3])"/))) r.tor = m[1] + '"';
       else if ((m = t.match(/^Blast ([123])"/))) r.blast = m[1] + '"';
       else if (/^Heavy/.test(t)) r.heavy = 1;
       else {

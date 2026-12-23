@@ -888,46 +888,6 @@
    "weapons offered for the second Shoot action beside bolt weapons: [\"Flamer*\",\"Heavy bolter (focused)*\",\"Heavy bolter (sweeping)*\",\"Meltagun*\",\"Missile launcher (frag)*\",\"Missile launcher (krak)*\",\"Plasma gun (standard)*\",\"Plasma gun (supercharge)*\",\"Reaper chaincannon (focused)*\",\"Reaper chaincannon (sweeping)*\"] instead of []"
   ]
  },
- "npo.weapons.joint": {
-  "sev": "critical",
-  "area": "Joint Ops (co-op)",
-  "title": "The NPOs of the Core Book have no weapons in the dice helper. Every attack of an NPO has to be entered by hand, although the values are stored in the tracker.",
-  "fix": "Offer the stored weapons as for the NPOs of the Nemesis Dossier.",
-  "code": "src/dice/team-helpers.js: wpPick, src/data/packs.js: NPOW",
-  "part": "nemesis npo"
- },
- "npo.save.joint": {
-  "sev": "critical",
-  "area": "Joint Ops (co-op)",
-  "title": "The dice helper does not use the Save of these NPOs. It keeps another value without a hint.",
-  "fix": "Take the Save from the stored datacard.",
-  "code": "src/dice/roller.js",
-  "part": "nemesis npo"
- },
- "nemesis.core.twice": {
-  "sev": "important",
-  "area": "Joint Ops (co-op)",
-  "title": "The Heavy Brawler may fight twice and the Heavy Marksman may shoot twice. The tracker does not allow the second action.",
-  "fix": "Two actions for these two datacards.",
-  "code": "src/rules/action-limits.js: actWhy",
-  "part": "nemesis rules",
-  "on": [
-   "Heavy, Brawler: Fight, Shoot actions: [1,\"-\"] instead of [2,\"-\"]",
-   "Heavy, Marksman: Fight, Shoot actions: [0,1] instead of [0,2]"
-  ]
- },
- "joint.reinforce": {
-  "sev": "important",
-  "area": "Joint Ops (co-op)",
-  "title": "Sabotage and Escape: NPOs that come back keep their old tokens (for example Poison).",
-  "fix": "Clear tokens and temporary effects.",
-  "code": "src/core/events.js: reinf",
-  "part": "joint rules",
-  "on": [
-   "sabotage: an NPO comes back with the tokens it had before (poison, poison)",
-   "escape: an NPO comes back with the tokens it had before (poison, poison)"
-  ]
- },
  "joint.end": {
   "sev": "important",
   "area": "Joint Ops (co-op)",
@@ -938,28 +898,6 @@
   "on": [
    "Breach: all NPOs are incapacitated, but nothing says that the battle ends with a victory",
    "all operatives of the player are incapacitated, but nothing says that the battle ends with a defeat"
-  ]
- },
- "killzone.condensed": {
-  "sev": "critical",
-  "area": "Killzone Volkus",
-  "title": "Condensed Stronghold: Blast, Torrent and x\" Devastating weapons have Lethal 5+ against a target in a stronghold. The dice helper neither asks nor mentions it.",
-  "fix": "A checkbox \"target in a stronghold\" for these weapons.",
-  "code": "src/dice/roller.js: evalAtk",
-  "part": "killzone",
-  "on": [
-   "the dice helper neither asks nor reminds that the target may be in a stronghold"
-  ]
- },
- "killzone.garrisoned": {
-  "sev": "critical",
-  "area": "Killzone Volkus",
-  "title": "Garrisoned Stronghold: an operative in a stronghold that retaliates against one outside resolves the first success. In the dice helper the attacker always begins.",
-  "fix": "A checkbox \"only the defender is in a stronghold\".",
-  "code": "src/dice/roller.js",
-  "part": "killzone",
-  "on": [
-   "the dice helper neither asks nor reminds who is in a stronghold; the attacker always begins"
   ]
  },
  "extension.guide.fields": {

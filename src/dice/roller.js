@@ -63,7 +63,7 @@ const defD = () => ({
   sv: 3,
   dW: 10,
   aW: 10,
-  cond: { cover: 'none', obs: false, van: 0, tord: 'E', near2: false, vimp: 'extra', assA: 0, assD: 0, injA: false, injD: false },
+  cond: { cover: 'none', obs: false, van: 0, tord: 'E', near2: false, vimp: 'extra', assA: 0, assD: 0, injA: false, injD: false, strg: false },
   res: null,
   tap: 'rr',
 });
@@ -83,7 +83,7 @@ const d6 = () => {
   }
 };
 const tk = s => (s == 1 && pve() ? '_npo' : (S.cfg.p[s] || {}).team || '_');
-const rl = (w, k) => w.r[k] || frRl(w, k);
+const rl = (w, k) => w.r[k] || frRl(w, k) || (k === 'leth' && strgLethal(w) ? 5 : 0);
 const rname = (k, v) => {
   const r = WRK[k];
   return r[1] + (Array.isArray(r[2]) ? ' ' + (k === 'leth' ? v + '+' : typeof r[2][0] === 'string' ? v : v) : '');
@@ -153,7 +153,8 @@ function evalAtk(side, dice) {
     ]);
   const lt = rl(w, 'leth'),
     au = dice.filter(x => x.auto).length; // already retained as normal successes: Rending cannot retain them again
-  if (lt) L.push(['Lethal ' + lt + '+', 'Successes of ' + lt + '+ are critical']);
+  if (lt) L.push(!w.r.leth && strgLethal(w) ? [strgOn(), 'Lethal 5+: successes of 5+ are critical'] : ['Lethal ' + lt + '+', 'Successes of ' + lt + '+ are critical']);
+  if (side && d.mode === 'fight' && strgOn()) L.push([strgOn(), 'Resolves first']);
   const k = dice.map(x => (x.auto ? 'n' : cls(x.v, h, lt)));
   let C = k.filter(x => x === 'c').length,
     N = k.filter(x => x === 'n').length,
@@ -366,12 +367,13 @@ function weapFold(p, side) {
     ? `<details class="sm fold" data-k="${k}" ${OPEN.has(k) ? 'open' : ''}><summary>Change weapon values</summary>${weapHtml(p, side)}</details>`
     : weapHtml(p, side);
 }
+const torZero = w => w.r.tor === '0"';
 function activeRules(p) {
   const d = D(),
     w = d[p],
     m = d.mode === 'shoot' ? 's' : 'f';
   const a = Object.keys(w.r).filter(k => w.r[k] && WRK[k] && WRK[k][3].includes(m));
-  return a.length ? `<ul class="sm rl">${a.map(k => `<li><b>${esc(rname(k, w.r[k]))}:</b> ${esc(WRK[k][4])}</li>`).join('')}</ul>` : '';
+  return a.length ? `<ul class="sm rl">${a.map(k => `<li><b>${esc(rname(k, w.r[k]))}:</b> ${esc(torZero(w) && k === 'tor' ? 'No secondary targets. It still counts as a Torrent weapon for other rules.' : WRK[k][4])}</li>`).join('')}</ul>` : '';
 }
 function dieHtml(x, k, grp, i) {
   const lab = x.auto ? 'A' : x.v,
@@ -392,7 +394,7 @@ function condHtml() {
   <label class="f">Shooter on Vantage<select data-df="cond.van" data-num="1"><option value="0" ${!c.van ? 'selected' : ''}>No</option><option value="1" ${c.van == 1 ? 'selected' : ''}>≥2" higher than target</option><option value="2" ${c.van == 2 ? 'selected' : ''}>≥4" higher than target</option></select></label></div>
   <div class="row" style="margin-top:8px"><label class="ckl"><input type="checkbox" data-df="cond.obs" ${c.obs ? 'checked' : ''}> Target obscured (intervening Heavy terrain more than 1" from both)</label><label class="ckl"><input type="checkbox" data-df="cond.near2" ${c.near2 ? 'checked' : ''}> Shooter within 2" of the target (no cover)</label></div>
   ${c.obs && c.cover && c.cover !== 'none' ? '<p class="hint">Cover and obscuring from <b>the same</b> terrain feature don\'t combine: the defender chooses one of the two when the target is determined. If they come from different terrain features, both apply.</p>' : ''}
-  ${c.van && c.tord === 'C' && c.cover === 'light' && !(d.aw.r.seek || d.aw.r.seekl) ? `<label class="f" style="margin-top:8px">Defender's Vantage bonus<select data-df="cond.vimp"><option value="extra" ${c.vimp === 'extra' ? 'selected' : ''}>1 additional cover save</option><option value="crit" ${c.vimp === 'crit' ? 'selected' : ''}>Cover save as critical</option></select></label>` : ''}</div>`;
+  ${c.van && c.tord === 'C' && c.cover === 'light' && !(d.aw.r.seek || d.aw.r.seekl) ? `<label class="f" style="margin-top:8px">Defender's Vantage bonus<select data-df="cond.vimp"><option value="extra" ${c.vimp === 'extra' ? 'selected' : ''}>1 additional cover save</option><option value="crit" ${c.vimp === 'crit' ? 'selected' : ''}>Cover save as critical</option></select></label>` : ''}${strgHtml()}</div>`;
 }
 const assHtml = (k, n) =>
   `<label class="ckl">Assisting ${n ? esc(n) + ' ' : ''}<input type="number" min="0" max="3" data-df="cond.ass${k}" value="${D().cond['ass' + k]}" style="width:64px"></label>`;
@@ -444,7 +446,7 @@ function renderDice() {
   <div class="row" style="margin-top:6px">${injHtml(0)}${!shoot ? `${assHtml('A')}<label class="ckl">Wounds <input type="number" min="1" max="40" data-df="aW" value="${d.aW}" ${dOp(0) ? 'disabled' : ''} style="width:70px"></label>` : ''}</div></div>`;
   h += `<div class="pbox" style="--c:${col(d.ds)}"><h3>${shoot ? 'Target' : 'Defender'}</h3><div class="fg">${sideOpt('ds', d.ds)}${G ? opsOpt('d', d.dop) : ''}</div>
   <div class="fg" style="margin-top:8px">${shoot ? `<label class="f">Save<select data-df="sv" data-num="1">${[2, 3, 4, 5, 6].map(v => `<option value="${v}" ${d.sv == v ? 'selected' : ''}>${v}+</option>`).join('')}</select></label>` : ''}<label class="f">Wounds<input type="number" min="1" max="40" data-df="dW" value="${d.dW}" ${dOp(1) ? 'disabled' : ''}></label>${shoot ? `<label class="f">Order<select data-df="cond.tord" ${dOp(1) ? 'disabled title="Order of the selected operative"' : ''}><option value="E" ${c.tord === 'E' ? 'selected' : ''}>Engage</option><option value="C" ${c.tord === 'C' ? 'selected' : ''}>Conceal</option></select></label>` : ''}</div>
-  ${optHtml(1)}${!shoot ? wpPick(1) + weapFold('dw', 1) + activeRules('dw') + xRules(d.dw) + `<div class="row" style="margin-top:6px">${injHtml(1)}${assHtml('D')}</div>` : ''}</div>`;
+  ${optHtml(1)}${!shoot ? wpPick(1) + weapFold('dw', 1) + activeRules('dw') + xRules(d.dw) + `<div class="row" style="margin-top:6px">${injHtml(1)}${assHtml('D')}</div>` + strgHtml() : ''}</div>`;
   if (shoot) h += condHtml();
   h += stratDice(d, shoot);
   h += nDiceHtml();
@@ -631,6 +633,7 @@ function onDiceClick(a, t) {
   switch (a) {
     case 'd-mode':
       d.mode = t.dataset.v;
+      d.cond.strg = false;
       d.res = null;
       loadTplWeapon(0);
       break;
@@ -780,11 +783,12 @@ function onDiceClick(a, t) {
       const A = evalAtk(0, R.a),
         B = evalAtk(1, R.b);
       const tok = X => [...Array(X.C)].map(() => ({ k: 'c' })).concat([...Array(X.N)].map(() => ({ k: 'n' })));
-      R.f = { tok: [tok(A), tok(B)], turn: 0, dmg: [B.dev, A.dev], shock: [0, 0], log: [], pick: null, done: false };
+      const first = strgOn() ? 1 : 0;
+      R.f = { tok: [tok(A), tok(B)], turn: first, start: first, dmg: [B.dev, A.dev], shock: [0, 0], log: [], pick: null, done: false };
       if (A.dev) R.f.log.push({ s: 0, k: 'dev', d: A.dev });
       if (B.dev) R.f.log.push({ s: 1, k: 'dev', d: B.dev });
       const F = R.f;
-      if (!F.tok[0].length) F.turn = 1;
+      if (!F.tok[first].length) F.turn = 1 - first;
       if ((!F.tok[0].length && !F.tok[1].length) || +d.aW - F.dmg[0] <= 0 || +d.dW - F.dmg[1] <= 0) F.done = true;
       break;
     }
@@ -999,7 +1003,7 @@ function diceFromAct(k) {
   d.ds = 1 - a.s;
   d.dop = '';
   d.cond.injA = isInj(o);
-  d.cond.sickA = d.cond.sickD = false;
+  d.cond.sickA = d.cond.sickD = d.cond.strg = false;
   d.aW = o.w;
   d.res = null;
   autoOpt(0);

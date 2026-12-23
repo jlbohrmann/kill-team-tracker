@@ -46,27 +46,16 @@ function total(s) {
   return tot;
 }
 
+/* an NPO of the Joint Ops as it enters the battle; reinforcements come back the same way, without tokens or effects */
+const npoNew = n => {
+  const c = NPOC[n.card];
+  return { id: n.id, name: n.name || c[0], w: c[4], mw: c[4], apl: c[1], beh: c[5], card: n.card, order: 'C', st: 'R', ca: false, inc: false };
+};
 function startGame() {
   if (nem()) return nStartGame();
   const C = S.cfg;
   const mk = s => {
-    if (s == 1 && pve())
-      return C.npo.map(n => {
-        const c = NPOC[n.card];
-        return {
-          id: n.id,
-          name: n.name || c[0],
-          w: c[4],
-          mw: c[4],
-          apl: c[1],
-          beh: c[5],
-          card: n.card,
-          order: 'C',
-          st: 'R',
-          ca: false,
-          inc: false,
-        };
-      });
+    if (s == 1 && pve()) return C.npo.map(npoNew);
     const td = TD[C.p[s].team];
     return C.p[s].roster.map(r => ({
       id: r.id,
