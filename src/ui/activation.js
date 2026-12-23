@@ -113,7 +113,7 @@ const MOM = {
   },
   'plague-marines': {
     'Virulent Poison': { at: 'act' },
-    'Sickening Resilience': { at: 'res strike', if: a => (a.sick ? 'Already in use' : atkNum('hurt3') ? '' : 'Only against damage of 3 or more') },
+    'Sickening Resilience': { at: 'res strike', if: a => ((a.sick || []).some(k => k.s === atkVictim()) ? 'Already in use' : atkNum('hurt3') ? '' : 'Only against damage of 3 or more') },
     'Poisonous Demise': { at: 'inc' },
     'Curse of Rot': { at: 'def roll', by: 'a', if: () => (atkNum('threes') ? '' : 'The enemy rolled no 3') },
   },
@@ -217,12 +217,12 @@ function ployFx(s, n, back) {
     if (n === 'Unbridled Aggression') put('sev', 1);
     if (n === 'Shock Assault') put('sho', 1);
     if (n === 'Rosarius') {
-      if (back) delete fx.ros;
-      else fx.ros = side;
+      fx.ros = fx.ros || [0, 0];
+      fx.ros[side] = back ? 0 : 1;
     }
     if (n === 'Sickening Resilience') {
-      if (back) delete a.sick;
-      else a.sick = { s, id: (dOp(side) || {}).id };
+      a.sick = (a.sick || []).filter(k => k.s !== s);
+      if (!back) a.sick.push({ s, id: (dOp(side) || {}).id });
     }
     if (n === 'Unwavering Devotion' && !a.atk.hand) a.atk.st = back ? 'target' : 'swap';
   }

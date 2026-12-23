@@ -16,8 +16,8 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | data/packs.js | 389 | Approved Ops packs (Crit/Tac/Kill Ops), Core Book missions, NPO cards, universal equipment, basic actions |
 | data/terrain-traits.js | 24 | KZ registry (filled by src/killzones/*) and terrain traits |
 | core/state.js | 86 | State S, save/load, undo history, helpers |
-| core/history.js | 139 | Undo (every step of the game) and redo (last 15 steps) |
-| core/engine.js | 327 | Game sequence: steps, activations, scoring helpers |
+| core/history.js | 140 | Undo (every step of the game) and redo (last 15 steps) |
+| core/engine.js | 328 | Game sequence: steps, activations, scoring helpers |
 | core/rolls.js | 185 | Roll-offs (roll in the app or tap the winner), D3 rolls and quick rolls |
 | ui/score.js | 66 | Header and score cards |
 | ui/steps.js | 629 | What each step of the game shows (strategy, firefight, scoring steps) |
@@ -37,7 +37,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | nemesis/data.js | 1380 | Nemesis Dossier data: weapons, traits, NPO datacards, activation cards, missions NMIS |
 | core/extensions.js | 89 | Reads window.KTX (EXTENDING.md) and repairs old saves (ktMigrate) |
 | nemesis/operatives.js | 204 | Nemesis and NPO operatives, budgets, roles |
-| nemesis/mission.js | 425 | Mission rules that act on the game: map sides, team size limit, reserve, mission actions, dice |
+| nemesis/mission.js | 424 | Mission rules that act on the game: map sides, team size limit, reserve, mission actions, dice |
 | nemesis/flow.js | 528 | Nemesis game start, sequence, activation cards, reinforcements |
 | nemesis/firefight.js | 190 | Nemesis firefight steps and mission box |
 | nemesis/steps.js | 407 | Nemesis step texts and results |

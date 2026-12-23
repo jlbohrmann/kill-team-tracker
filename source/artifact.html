@@ -290,7 +290,7 @@ table.wt th{text-align:left;font-weight:600;color:var(--mut);padding:3px 4px}tab
 .fl-h{display:flex;justify-content:space-between;gap:10px}.fl-d{flex:none;white-space:nowrap}.fl-c{color:#ffb4ad}.fl-n{margin-top:3px;font-size:13.5px;color:var(--mut)}
 .fl-w{display:grid;grid-template-columns:auto minmax(30px,1fr) auto;gap:8px;align-items:center;margin-top:4px;font-size:13.5px}.fl-w i{height:7px;border-radius:4px;background:#0f110e;overflow:hidden}.fl-w u{display:block;height:100%}
 /* one line per operative (opLine in ui/datacards.js); tapping opens stats and buttons */
-.ol{border:1px solid var(--line);border-left:4px solid var(--c);border-radius:8px;background:#1d201b;margin-bottom:6px}.ol.x>summary{opacity:.75}.ol.dead>summary{opacity:.5}
+.ol{border:1px solid var(--line);border-left:4px solid var(--c);border-radius:8px;background:#1d201b;margin-bottom:6px}.ol.x>summary{opacity:.75}.ol.dead>summary{opacity:.75;filter:grayscale(1)}
 .ol>summary{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-height:44px;padding:4px 10px;cursor:pointer;list-style:none}.ol>summary::-webkit-details-marker{display:none}
 .ol>summary>b{flex:1 1 92px;min-width:92px;font-weight:600;line-height:1.2;overflow-wrap:anywhere}.ol .hpr{flex:0 0 auto;margin-left:auto}.ol .hpr .hp{flex:none;width:74px;min-width:0}
 .olb{display:grid;gap:8px;padding:4px 10px 10px}.ol .fca button{min-height:38px;font-size:14px}
@@ -3759,6 +3759,7 @@ function unAct() {
   delete o.incvA;
   if (b.res) o.res = 1;
   if (b.hurt) o.w = Math.min(o.mw, o.w + b.hurt);
+  if (b.skip != null) G.skip = b.skip;
   if (b.pend) G.pend = (G.pend || []).filter(p => !b.pend.includes(p.id));
   if (b.heal) o.w = Math.max(1, o.w - b.heal);
   if (b.bid) G.mv.neg[b.bid[0]] += b.bid[1];
@@ -4052,7 +4053,8 @@ function startAct(s, id, ca) {
   const G = g();
   const o = G.ops[s].find(x => x.id == id);
   G.act = { s, id, acts: [], ca: !!ca, bk: { order: o.order, mania: o.mania, optics: o.optics, incv: o.incv, ape: o.ape && JSON.parse(JSON.stringify(o.ape)), mir: o.mir } };
-  G.skip = null;
+  G.act.bk.skip = G.skip;
+  delete G.skip;
   if (o.nem && o.nem.tower) {
     o.order = 'E';
     G.act.ok = 1;
@@ -5386,7 +5388,7 @@ const MOM = {
   },
   'plague-marines': {
     'Virulent Poison': { at: 'act' },
-    'Sickening Resilience': { at: 'res strike', if: a => (a.sick ? 'Already in use' : atkNum('hurt3') ? '' : 'Only against damage of 3 or more') },
+    'Sickening Resilience': { at: 'res strike', if: a => ((a.sick || []).some(k => k.s === atkVictim()) ? 'Already in use' : atkNum('hurt3') ? '' : 'Only against damage of 3 or more') },
     'Poisonous Demise': { at: 'inc' },
     'Curse of Rot': { at: 'def roll', by: 'a', if: () => (atkNum('threes') ? '' : 'The enemy rolled no 3') },
   },
@@ -5490,12 +5492,12 @@ function ployFx(s, n, back) {
     if (n === 'Unbridled Aggression') put('sev', 1);
     if (n === 'Shock Assault') put('sho', 1);
     if (n === 'Rosarius') {
-      if (back) delete fx.ros;
-      else fx.ros = side;
+      fx.ros = fx.ros || [0, 0];
+      fx.ros[side] = back ? 0 : 1;
     }
     if (n === 'Sickening Resilience') {
-      if (back) delete a.sick;
-      else a.sick = { s, id: (dOp(side) || {}).id };
+      a.sick = (a.sick || []).filter(k => k.s !== s);
+      if (!back) a.sick.push({ s, id: (dOp(side) || {}).id });
     }
     if (n === 'Unwavering Devotion' && !a.atk.hand) a.atk.st = back ? 'target' : 'swap';
   }
@@ -11375,9 +11377,8 @@ const nArm = () => D().mode === 'shoot' && nemHas(dOp(1), 'armoured') && +D().aw
 const drRule = side => (dOptE(side).dr ? ['Disgustingly Resilient', 3, drSick(side) ? 1 : 4] : nemHas(dOp(side), 'tough') ? ['Tough', 4, 5] : null);
 /* Sickening Resilience: 1 damage less without a roll, until the end of this activation */
 const drSick = side => {
-  const k = g() && g().act && g().act.sick,
-    o = dOp(side);
-  return !!(k && o && k.id == o.id && k.s === (side ? D().ds : D().as));
+  const o = dOp(side);
+  return !!o && ((g() && g().act && g().act.sick) || []).some(k => k.id == o.id && k.s === (side ? D().ds : D().as));
 };
 /* Sickening Emissions (Ambull 02) */
 const nSick = side => nNemG() && g().nm === 'amb2' && (side ? D().ds : D().as) < 2 && !!D().cond[side ? 'sickD' : 'sickA'];
@@ -15787,7 +15788,7 @@ function cls(v, h, leth) {
   if (v >= h) return leth && v >= leth ? 'c' : 'n';
   return 'f';
 }
-/* Firefight Ploys used in this attack (set by ployFx): trans, curse, sev, sho = 1, ros = side that ignores one Normal Dmg */
+/* Firefight Ploys used in this attack (set by ployFx): trans, curse, sev, sho = 1, ros = [attacker, defender] ignores one Normal Dmg */
 const dFx = k => (D().fx || {})[k];
 /* Curse of Rot: this 3 of the enemy is no success and cannot be re-rolled */
 const cursed = (grp, x) => !!dFx('curse') && grp === (D().mode === 'fight' ? 'b' : 'd') && !x.auto && x.v === 3;
@@ -15956,7 +15957,7 @@ function resolveShot(A, ds, P) {
      With the same damage it blocks the critical successes, because some of them do more than damage (Blaze) */
   const dr = drRule(1),
     avg = v => (dr && v >= dr[1] ? v - (7 - dr[2]) / 6 : v),
-    igs = [O.ih && !(dOp(1) || {}).ihU && abIh(1), dFx('ros') === 1 && 'Rosarius'].filter(Boolean),
+    igs = [O.ih && !(dOp(1) || {}).ihU && abIh(1), (dFx('ros') || [])[1] && 'Rosarius'].filter(Boolean),
     ig = igs.length;
   let best = null;
   for (let a = 0; a <= Math.min(CS, A.C); a++)
@@ -15993,12 +15994,12 @@ function resolveShot(A, ds, P) {
   /* the damage of Devastating cannot be reduced (official FAQ) */
   let dmg = A.dev + sum(inst);
   const raw = dmg;
-  if (O.cap8 && dmg > 8) dmg = 8;
   dmg += rot;
+  if (O.cap8 && dmg > 8) dmg = 8;
   if (O.dcrit5) L.unshift('Defence: critical save on 5+');
   else if (c5) L.unshift('Hardy (Chapter Tactic): critical save on 5+');
   if (sv < (+d.sv || 4)) L.unshift((nArm() ? 'Armoured' : 'Conversion Field') + ': Save ' + sv + '+');
-  return { k, CS, NS, best, L, dmg, rot, E, DR, dr, raw, ih, cap: O.cap8 && raw > 8 };
+  return { k, CS, NS, best, L, dmg, rot, E, DR, dr, raw: raw + rot, ih, cap: O.cap8 && raw + rot > 8 };
 }
 function opsOpt(s, cur) {
   const G = g();
@@ -16245,7 +16246,7 @@ function strikeDm(F, s, t) {
     d0 = t.k === 'c' ? E.cd : E.nd,
     /* Shock Assault: the first strike of the attacker inflicts 1 more, up to 7 */
     dm = !s && dFx('sho') && !(F.log || []).some(x => x.s === 0 && x.d != null) ? Math.max(d0, Math.min(7, d0 + 1)) : d0;
-  if (t.k === 'n' && dm > 0 && dFx('ros') === o && !F.ros) return { dm: 0, ih: 'Rosarius' };
+  if (t.k === 'n' && dm > 0 && (dFx('ros') || [])[o] && !(F.ros && F.ros[o])) return { dm: 0, ih: 'Rosarius' };
   return t.k === 'n' && dm > 0 && dOptE(o).ih && !(dOp(o) || {}).ihU && !(F.ihs && F.ihs[o]) ? { dm: 0, ih: abIh(o) } : { dm };
 }
 /* the enemy successes that side s can block with its success t, each kind once: [{ x: success, j: its index }] */
@@ -16484,7 +16485,7 @@ function onDiceClick(a, t) {
       const rem = [];
       t0.u = 1;
       if (ih) {
-        if (ih === 'Rosarius') F.ros = 1;
+        if (ih === 'Rosarius') (F.ros = F.ros || [0, 0])[o] = 1;
         else {
           F.ihs = F.ihs || [0, 0];
           F.ihs[o] = 1;
@@ -17210,8 +17211,8 @@ function atkFxHtml() {
   if (f.curse) add('Curse of Rot', D().as);
   if (f.sev) add('Unbridled Aggression', D().as);
   if (f.sho) add('Shock Assault', D().as);
-  if (f.ros != null) add('Rosarius', f.ros ? D().ds : D().as);
-  if (G.act.sick) add('Sickening Resilience', G.act.sick.s);
+  (f.ros || []).forEach((x, i) => x && add('Rosarius', i ? D().ds : D().as));
+  (G.act.sick || []).forEach(k => add('Sickening Resilience', k.s));
   return L.length ? `<ul class="sm rl">${L.join('')}</ul>` : '';
 }
 /* the button to the next stage; open questions about ploys come first */
@@ -22178,6 +22179,15 @@ function seen(ax, ay, bx, by) {
   }
   return true;
 }
+function throughDoor(q, a, b) {
+  const wall = ground().filter(w => w[4] === q.p),
+    /* a door in a wall that runs along x has wall parts left and right of it */
+    alongX = wall.some(w => w[1] < q.y && w[3] > q.y && (Math.abs(w[0] - q.x - q.w / 2) < 0.2 || Math.abs(w[2] - q.x + q.w / 2) < 0.2)),
+    k = alongX ? 1 : 0,
+    c = [q.x, q.y],
+    t = (c[k] - a[k]) / (b[k] - a[k] || 1e-9);
+  return t > 0 && t < 1 && Math.abs(a[1 - k] + (b[1 - k] - a[1 - k]) * t - c[1 - k]) < q.w / 2;
+}
 /* true if the whole path could be one straight line past walls and rubble, without entering enemy control range, for no more inches */
 function straight(op, p) {
   const a = p[0],
@@ -22187,7 +22197,7 @@ function straight(op, p) {
   for (let k = 0; k <= n; k++) {
     const x = a[0] + ((b[0] - a[0]) * k) / n,
       y = a[1] + ((b[1] - a[1]) * k) / n;
-    if (hitsWall(x, y, RR(op) * 0.8) || hitsLow(x, y, RR(op))) return false;
+    if (hitsWall(x, y, RR(op)) || hitsLow(x, y, RR(op))) return false;
     if (S.ops.some(q => q.s !== op.s && !q.inc && !q.off && Math.hypot(q.x - x, q.y - y) - RR(op) - RR(q) <= 1)) return false;
   }
   return true;
@@ -22233,6 +22243,9 @@ function mv(id, pts, o) {
   if (o.max != null && d > o.max) WARN.push(`step ${SI} ${id}: move counts ${d}" (${inc.join('+')}) > ${o.max}`);
   if (o.max == null) WARN.push(`step ${SI} ${id}: move without a limit`);
   if (inc.length > 1 && !o.nochk && !o.ladder && !o.climb && !o.drop && straight(op, p)) WARN.push(`step ${SI} ${id}: bend without a reason, the straight line is free`);
+  /* doors on the way; the path leads through a door if it changes the side within its width */
+  const dr = o.fly ? [] : DOORS.filter(q => p.some((b, i) => i && (b[2] || 0) < 2 && ((p[i - 1][2] || 0) < 2) && throughDoor(q, p[i - 1], b)));
+  if (dr.length !== (o.door || 0)) WARN.push(`step ${SI} ${id}: ${dr.length} doors on the way, ${o.door || 0} counted`);
   const foes = S.ops.filter(q => q.s !== op.s && !q.inc && !q.off);
   for (let i = 1; i < p.length; i++) {
     const a = p[i - 1],
@@ -22245,7 +22258,9 @@ function mv(id, pts, o) {
       const x = a[0] + ((b[0] - a[0]) * k) / n,
         y = a[1] + ((b[1] - a[1]) * k) / n,
         z = (a[2] || 0) + (((b[2] || 0) - (a[2] || 0)) * k) / n;
-      if (!o.nochk && !o.fly && !wall && z < 2 && hitsWall(x, y, RR(op) * 0.8)) {
+      /* at a door only the centre of the base has to fit (Accessible terrain) */
+      const near = dr.some(q => Math.hypot(q.x - x, q.y - y) < 1.4);
+      if (!o.nochk && !o.fly && !wall && z < 2 && hitsWall(x, y, near ? 0.1 : RR(op))) {
         WARN.push(`step ${SI} ${id}: path hits wall near ${x.toFixed(1)},${y.toFixed(1)}`);
         wall = true;
       }
@@ -22452,7 +22467,7 @@ scenario('pvp', {
     ['grn', 0, 'GRN', 4.6, 20.4],
     ['hg', 1, 'HG', 26.0, 10.4],
     ['icn', 1, 'ICN', 24.9, 11.6],
-    ['mpc', 1, 'MPC', 26.8, 12.2],
+    ['mpc', 1, 'MPC', 26.8, 11.8],
     ['cha', 1, 'CHA', 26.6, 20.2],
     ['bom', 1, 'BOM', 25.4, 3.0],
     ['ftr', 1, 'FTR', 25.0, 20.0],
@@ -22666,7 +22681,7 @@ st({
   h: 'Deployment 1: Angels of Death',
   fn: () => {
     put('snp', 4.4, 4.6, 3.1);
-    put('hvy', 2.0, 11.5);
+    put('hvy', 2.0, 11.8);
   },
   b: () =>
     P(
@@ -22705,7 +22720,7 @@ st({
   who: PM,
   h: 'Deployment 4: Plague Marines',
   fn: () => {
-    put('mpc', 26.8, 12.2);
+    put('mpc', 26.8, 11.8);
     put('cha', 26.6, 20.2);
   },
   b: () =>
@@ -22960,7 +22975,7 @@ st({
   h: 'Plaguecaster to the ladder',
   fn: () => {
     act('mpc', 'E');
-    mv('mpc', [[22.9, 11.8]], { max: 5 });
+    mv('mpc', [[22.9, 11.7]], { max: 5 });
     ex('mpc');
   },
   b: () =>
@@ -23026,7 +23041,7 @@ st({
   h: 'Sergeant heads for the grey marker',
   fn: () => {
     act('sgt', 'E');
-    mv('sgt', [[9.0, 11.7]], { max: 6 });
+    mv('sgt', [[9.03, 11.77]], { max: 6 });
     ex('sgt');
   },
   b: () =>
@@ -23216,7 +23231,7 @@ st({
   },
   b: () =>
     P(
-      `The ${N('mpc')} (Malignant Plaguecaster) makes a <b>Reposition</b> to the ${LK('eq:lad2', 'ladder')} and climbs onto the upper floor of ruin C. Move used: 2.3" across, rounded up to 3", plus the climb. With the ladder the whole 3.55" climb counts as 1": 3" + 1" = 4", within his Move of 5". Without the ladder it would be 3" + 4" = 7", too far.`,
+      `The ${N('mpc')} (Malignant Plaguecaster) makes a <b>Reposition</b> to the ${LK('eq:lad2', 'ladder')} and climbs onto the upper floor of ruin C. Move used: 2.4" across, rounded up to 3", plus the climb. With the ladder the whole 3.55" climb counts as 1": 3" + 1" = 4", within his Move of 5". Without the ladder it would be 3" + 4" = 7", too far.`,
     ) +
     R(
       'Climb, drop, jump:',
@@ -23361,7 +23376,7 @@ st({
       'sgt',
       [
         [11.75, 11.8],
-        [11.7, 8.81],
+        [11.73, 8.82],
       ],
       { max: 6 },
     );
@@ -23759,11 +23774,11 @@ st({
   h: 'Bombardier leaves his marker',
   fn: () => {
     act('bom', 'E');
-    mv('bom', [[19.9, 9.4]], { max: 5 });
+    mv('bom', [[20.04, 9.42]], { max: 5 });
   },
   b: () =>
     P(
-      `The ${N('bom')} leaves the orange marker (it stays secured) and makes a <b>Reposition</b> of 4.7" (counted 5") past ruin D until he can see the Sergeant.`,
+      `The ${N('bom')} leaves the orange marker (it stays secured) and makes a <b>Reposition</b> of 4.8" (counted 5") past ruin D until he can see the Sergeant.`,
     ),
   f: () => fo('bom', 18, { yaw: 0.2, p: 0.85 }),
 });
@@ -23973,7 +23988,7 @@ st({
   fn: () => {
     act('snp', 'C');
     ex('snp');
-    S.ov.push({ k: 'sh', a: [4.4, 4.6, 4.35], b: [19.9, 9.4, 1.3], l: 'blocked by ruin D' });
+    S.ov.push({ k: 'sh', a: [4.4, 4.6, 4.35], b: [20.04, 9.42, 1.3], l: 'blocked by ruin D' });
   },
   b: () =>
     P(
@@ -23991,13 +24006,13 @@ st({
   h: 'Bombardier takes cover',
   fn: () => {
     act('bom', 'E');
-    mv('bom', [[20.7, 10.8]], { max: 5 });
+    mv('bom', [[20.41, 10.44]], { max: 5 });
     ex('bom');
     note('op:bom', 'In cover behind heavy rubble H. He keeps Engage so that he can still shoot when he counteracts.');
   },
   b: () =>
     P(
-      `The ${N('bom')} moves 1.6" (counted 2") and stands right behind the south end of the heavy rubble H. He thinks about <b>Conceal</b>: with Conceal an operative in cover is <b>not a valid target</b> at all. But then he could not shoot. He keeps <b>Engage</b> and only relies on the cover save, because he wants to throw a grenade later.`,
+      `The ${N('bom')} moves 1.1" (counted 2") and stands right behind the south end of the heavy rubble H. He thinks about <b>Conceal</b>: with Conceal an operative in cover is <b>not a valid target</b> at all. But then he could not shoot. He keeps <b>Engage</b> and only relies on the cover save, because he wants to throw a grenade later.`,
     ),
   f: () => fo('bom', 18, { yaw: -0.6, p: 0.8 }),
 });
@@ -24053,7 +24068,7 @@ st({
   },
   b: () =>
     P(
-      `All Plague Marines are expended, the Heavy Intercessor is still ready: the Plague Marines <b>counteract</b> with the ${N('bom')}. Without moving he throws a <b>blight grenade</b> (free 1AP action) at the Sergeant, 5.2" away. His Grenadier ability means it does not use up the team's two blight grenades, he hits on 3+, and it gains Toxic.`,
+      `All Plague Marines are expended, the Heavy Intercessor is still ready: the Plague Marines <b>counteract</b> with the ${N('bom')}. Without moving he throws a <b>blight grenade</b> (free 1AP action) at the Sergeant, 5.1" away. His Grenadier ability means it does not use up the team's two blight grenades, he hits on 3+, and it gains Toxic.`,
     ) +
     R('Blast 2":', 'every other operative within 2" of the target would be hit too, friend or foe. Nobody else is there.') +
     DI(
@@ -24292,7 +24307,7 @@ scenario('pve', {
     ['wm1', 1, 'WM1', 24.7, 12.6],
     ['wm2', 1, 'WM2', 24.7, 7.1],
     ['tm', 1, 'TM', 24.7, 15.4],
-    ['tb', 1, 'TB', 24.7, 17.8],
+    ['tb', 1, 'TB', 24.75, 17.77],
   ],
   mk: [],
   fac: [
@@ -24465,14 +24480,14 @@ st({
   h: 'Which NPO activates? The Trooper Brawler',
   fn: () => {
     act('tb', 'C');
-    mv('tb', [[24.8, 20.0], [21.9, 20.5]], { max: 6 });
+    mv('tb', [[24.82, 20.0], [21.9, 20.5]], { max: 6 });
     mv('tb', [[18.95, 20.75]], { max: 3, a: 'Dash' });
     ex('tb');
     note('op:tb', 'Out in the open north of ruin C: there was no cover within reach on the way to the Grenadier.');
   },
   b: () =>
     P(
-      `The players now pick the NPO activation by the <b>activation priority</b>: no NPO can shoot or fight, none is out of cover, so the NPO <b>closest</b> to a marine activates: the ${NP('tb')}, 11.6" from the Grenadier.`,
+      `The players now pick the NPO activation by the <b>activation priority</b>: no NPO can shoot or fight, none is out of cover, so the NPO <b>closest</b> to a marine activates: the ${NP('tb')}, 12" from the Grenadier.`,
     ) +
     P(
       'Its behaviour is <b>Brawler</b>. Fight? No enemy in reach. Charge? The Grenadier is too far. So 3rd priority: <b>Reposition</b> towards the closest enemy, then <b>Dash</b>: around the north-east corner of ruin C, 6" + 3". It cannot fight or charge in this activation, so it gets a <b>Conceal</b> order.',
@@ -25033,8 +25048,8 @@ scenario('njo', {
   ],
   ops: [
     ['drd', 0, 'DRD', 11.75, 1.77],
-    ['sgt2', 0, 'SGT', 9.2, 2.2],
-    ['grn', 0, 'GRN', 14.3, 2.2],
+    ['sgt2', 0, 'SGT', 9.5, 2.2],
+    ['grn', 0, 'GRN', 14.2, 2.2],
     ['sk', 1, 'SK', 12.0, 20.23],
     ['t1', 1, 'T1', 24.2, 14.1],
     ['t2', 1, 'T2', 7.6, 12.4],
@@ -25202,14 +25217,14 @@ st({
   h: 'Sergeant climbs the ladder',
   fn: () => {
     act('sgt2', 'E');
-    mv('sgt2', [[9.2, 3.65], [6.5, 4.6, 3.55]], { max: 6, ladder: 1, nochk: 1 });
-    mv('sgt2', [[5.6, 6.6, 3.55]], { max: 3, nochk: 1, a: 'Dash' });
+    mv('sgt2', [[9.55, 3.65], [6.75, 4.6, 3.55]], { max: 6, ladder: 1, nochk: 1 });
+    mv('sgt2', [[6.0, 6.7, 3.55]], { max: 3, nochk: 1, a: 'Dash' });
     ex('sgt2');
     note('op:sgt2', 'Upper floor of ruin D, 3.55" high: Vantage.');
   },
   b: () =>
     P(
-      `The ${N('sgt2')} gets an <b>Engage</b> order: up there he wants to be able to shoot. <b>Reposition</b>: 1.5" north to the ${LK('eq:lad', 'ladder')} (2"), up the ladder (counts 1"), then 2.9" in a straight line across the floor (3"): 6" of his 6". Then <b>Dash</b> 2.2" (3") across the upper floor to its north edge.`,
+      `The ${N('sgt2')} gets an <b>Engage</b> order: up there he wants to be able to shoot. <b>Reposition</b>: 1.5" north to the ${LK('eq:lad', 'ladder')} (2"), up the ladder (counts 1"), then 3" in a straight line across the floor (3"): 6" of his 6". Then <b>Dash</b> 2.2" (3") across the upper floor to its north edge.`,
     ) +
     R('Climbing:', 'an operative within 1" horizontally and 3" vertically of terrain can climb it; the height is added to the move, at least 2" per climb. With a ladder in control range during the whole climb it counts 1" here. Dash cannot climb, but it can move across the same level.'),
   f: () => fo([7, 5], 16, { yaw: -0.4, p: 0.8 }),
@@ -25221,7 +25236,7 @@ st({
   fn: () => {
     card(6, 'NPO');
     act('t2', 'E');
-    mv('t2', [[5.8, 12.3], [5.8, 10.7]], { max: 6 });
+    mv('t2', [[5.8, 12.3], [5.8, 10.7]], { max: 6, door: 1 });
     shot('t2', 'sgt2', 'Fleshborer');
     ex('t2');
     note('op:t2', 'Just outside the door of stronghold A.');
@@ -25229,7 +25244,7 @@ st({
   b: () =>
     NCARD(6, 'activate one ready NPO that is not the NEMESIS.') +
     P(
-      `Which one? No NPO can shoot or fight yet, none is out of cover, so the closest to a player operative: the ${NJ('t2')} in stronghold A, 6" from the Sergeant. Marksman: Fall Back is not needed, and it cannot Shoot through the walls of A. So <b>Reposition</b> to a spot with a valid target that is not obscured: 1.8" to the door (2") and 1.6" out through it (2"). From there it sees the Sergeant at the open north edge of ruin D, and he has an Engage order. <b>Engage</b>, <b>Shoot</b>.`,
+      `Which one? No NPO can shoot or fight yet, none is out of cover, so the closest to a player operative: the ${NJ('t2')} in stronghold A, 6" from the Sergeant. Marksman: Fall Back is not needed, and it cannot Shoot through the walls of A. So <b>Reposition</b> to a spot with a valid target that is not obscured: 1.8" to the door (2") 1.6" out through it (2") and 1" extra for the door. From there it sees the Sergeant at the open north edge of ruin D, and he has an Engage order. <b>Engage</b>, <b>Shoot</b>.`,
     ) +
     DI(
       [
@@ -25413,7 +25428,7 @@ st({
   h: 'Card 11: the Screamer-Killer charges the Redemptor',
   fn: () => {
     card(11, 'NEMESIS');
-    mv('sk', [[11.5, 10.6]], { max: 6, charge: 1, a: 'Charge' });
+    mv('sk', [[11.7, 10.6]], { max: 6, charge: 1, a: 'Charge' });
     dmg('drd', 20);
     dmg('sk', 20);
     note('op:sk', 'Both activations used this TP; 10" of 12" moved.');
@@ -25567,17 +25582,17 @@ st({
   h: 'Sergeant jumps and sabotages marker A',
   fn: () => {
     act('sgt2', 'C');
-    mv('sgt2', [[5.8, 9.59], [5.8, 10.59]], { max: 6, drop: 3.55, nochk: 1, a: 'Jump' });
-    mv('sgt2', [[5.8, 12.2], [6.7, 12.6]], { max: 3, a: 'Dash' });
+    mv('sgt2', [[6.0, 10.65]], { max: 6, drop: 3.55, nochk: 1, a: 'Jump' });
+    mv('sgt2', [[6.68, 12.53]], { max: 3, door: 1, a: 'Dash' });
     sab('m1');
     ex('sgt2');
     note('op:sgt2', 'In stronghold A, controlling marker A: sabotaged.');
   },
   b: () =>
     P(
-      `The ${N('sgt2')} uses his height. He has a <b>Conceal</b> order this time. <b>Reposition</b>: 1" across the upper floor of ruin D and a <b>jump</b> of 2" off its north edge, in one straight line (3"). Then he <b>drops</b> 3.55" to the killzone floor: the first 2" of dropping in an action are ignored, the other 1.55" count as 2". Then 1" on towards the door (1"): 6" in total.`,
+      `The ${N('sgt2')} uses his height. He has a <b>Conceal</b> order this time. <b>Reposition</b>: across the upper floor of ruin D and with a <b>jump</b> off its north edge, in one straight line of 4". Then he <b>drops</b> 3.55" to the killzone floor: the first 2" of dropping in an action are ignored, the other 1.55" count as 2": 6" in total.`,
     ) +
-    P(`<b>Dash</b> through the door into stronghold A (1.6" and 1", counted 2" + 1"), next to marker A. No enemy within control range, he controls the marker (APL 3 against 0): <b>Sabotage Nexus</b> (1AP). <b>1VP</b>.`) +
+    P(`<b>Dash</b> through the door into stronghold A (2" + 1" for the door = 3"), next to marker A. No enemy within control range, he controls the marker (APL 3 against 0): <b>Sabotage Nexus</b> (1AP). <b>1VP</b>.`) +
     R('Jumping:', 'only from Vantage terrain more than 2" high, up to 4" horizontally in one straight increment, then the operative must drop or climb.'),
   f: () => fo([6.5, 9], 16, { yaw: 0.2, p: 0.8 }),
 });
@@ -25715,7 +25730,7 @@ st({
   fn: () => {
     card(5, 'NPO');
     act('r1', 'E');
-    mv('r1', [[15.3, 9.25]], { max: 6, charge: 1, a: 'Charge' });
+    mv('r1', [[15.39, 9.2]], { max: 6, charge: 1, a: 'Charge' });
     dmg('drd', 7);
     dmg('r1', 12);
     ex('r1');
@@ -26053,7 +26068,7 @@ scenario('ao24', {
     ['snp', 0, 'SNP', 2.5, 10.6],
     ['hvy', 0, 'HVY', 3.6, 9.3],
     ['sgt', 0, 'SGT', 5.2, 8.5],
-    ['war', 0, 'WAR', 5.1, 10.1],
+    ['war', 0, 'WAR', 5.1, 10.0],
     ['gun', 0, 'GUN', 4.3, 4.8],
     ['grn', 0, 'GRN', 3.8, 19.6],
     ['gher', 1, 'HER', 26.0, 9.4],
@@ -26302,7 +26317,7 @@ st({
   h: 'Both teams move up',
   fn: () => {
     act('gimp', 'C');
-    mv('gimp', [[24.6, 9.9], [22.8, 10.3]], { max: 7 });
+    mv('gimp', [[24.61, 9.89], [22.85, 10.1]], { max: 7 });
     ex('gimp');
     act('war', 'C');
     mv('war', [[9.25, 10.0]], { max: 6 });
@@ -26314,8 +26329,8 @@ st({
     tok('gbt', 'cad');
     ex('gbt');
     act('gun', 'C');
-    mv('gun', [[5.1, 1.2], [7.1, 1.1]], { max: 6 });
-    mv('gun', [[10.1, 1.1]], { max: 3, a: 'Dash' });
+    mv('gun', [[4.95, 1.1], [6.95, 1.0]], { max: 6 });
+    mv('gun', [[9.9, 0.95]], { max: 3, a: 'Dash' });
     ex('gun');
     act('gskc', 'C');
     mv('gskc', [[21.4, 21.1], [18.6, 21.1]], { max: 7 });
@@ -26391,7 +26406,7 @@ st({
   h: 'The Stalker drops onto the Sergeant',
   fn: () => {
     act('gstk', 'E');
-    mv('gstk', [[19.4, 4.1], [15.9, 6.9]], { max: 9, charge: 1, drop: 3.55, nochk: 1, a: 'Charge' });
+    mv('gstk', [[19.4, 4.1], [15.92, 6.94]], { max: 9, charge: 1, drop: 3.55, nochk: 1, a: 'Charge' });
     gt('gstk', 0);
     dmg('sgt', 2);
     cp(1, -1);
@@ -26435,13 +26450,13 @@ st({
   fn: () => {
     vp(1, 1);
     act('gun', 'E');
-    mv('gun', [[16.0, 1.0]], { max: 6 });
+    mv('gun', [[15.9, 0.85]], { max: 6 });
     shot('gun', 'gstk', 'Krak grenade launcher');
     dmg('gstk', 7);
     ex('gun');
   },
   b: () =>
-    P(`The ${N('gun')} makes a <b>Reposition</b> of 5.9" (6") along the south edge past ruin C and shoots the Stalker with the krak profile of his auxiliary grenade launcher: 4 dice, 3+, damage 4/5, Piercing 1.`) +
+    P(`The ${N('gun')} makes a <b>Reposition</b> of 6" along the south edge past ruin C and shoots the Stalker with the krak profile of his auxiliary grenade launcher: 4 dice, 3+, damage 4/5, Piercing 1.`) +
     UL([
       '<b>Chaos Sigil</b> (once per Turning Point, a new Turning Point): Piercing 1 is ignored, the Stalker keeps all three defence dice.',
       'The east wall of ruin C is within 1" of the Stalker (his control range) and between them: he is in cover and keeps one normal save without rolling.',
@@ -26470,7 +26485,7 @@ st({
     ex('ginc');
   },
   b: () =>
-    P(`The ${G24('ginc')} changes to <b>Engage</b> and uses <b>Dash and Spray</b> (1AP): a free Dash of 2.8" (3") out of the open west side of ruin D, then a free Shoot with the focused dual autopistols at the Gunner, 4.4" away.`) +
+    P(`The ${G24('ginc')} changes to <b>Engage</b> and uses <b>Dash and Spray</b> (1AP): a free Dash of 2.8" (3") out of the open west side of ruin D, then a free Shoot with the focused dual autopistols at the Gunner, 4.6" away.`) +
     DI(
       [
         ['Inciter · focused autopistols: 4 dice, hits on 3+, damage 2 (critical 2), Ceaseless, Devastating 1, Rending. Ceaseless re-rolls both 2s, both hit; Rending turns one normal success into a critical', 'c6 n4 r2>n5 r2>n3'],
@@ -26550,21 +26565,21 @@ st({
   fn: () => {
     act('gimp', 'E');
     gt('gimp', 0);
-    mv('gimp', [[19.0, 8.9], [19.0, 6.0]], { max: 8, a: 'Surge' });
+    mv('gimp', [[18.79, 8.94], [18.97, 6.03]], { max: 8, a: 'Surge' });
     shot('gimp', 'gun', 'Fleshskewer');
-    mv('gun', [[17.0, 2.7]], { max: 2, nochk: 1, a: 'Drag' });
+    mv('gun', [[17.2, 1.45]], { max: 2, nochk: 1, a: 'Drag' });
     dmg('gun', 5);
     tok('gun', 'stun');
     ex('gimp');
   },
   b: () =>
-    P(`The ${G24('gimp')} wants the wounded Gunner. <b>Surge</b> (Sanguavitae, tank half → empty): +1" for this <b>Reposition</b>, 8" around the heavy rubble G. Then <b>Shoot</b> with the fleshskewer (Range 8", Piercing Crits 1, Stun, Drag), 5.8" away.`) +
+    P(`The ${G24('gimp')} wants the wounded Gunner. <b>Surge</b> (Sanguavitae, tank half → empty): +1" for this <b>Reposition</b>, 8" around the heavy rubble G. Then <b>Shoot</b> with the fleshskewer (Range 8", Piercing Crits 1, Stun, Drag), 6" away.`) +
     DI(
       [
         ['Impaler · fleshskewer: 4 dice, hits on 3+, damage 4 (critical 5), Piercing Crits 1, Drag, Stun', 'c6 n4 f2 f1'],
         ['Gunner · saves on 3+: Piercing Crits 1 leaves him two dice', 'n3 f1', 1],
       ],
-      'One critical success gets through. <b>Drag</b>: before damage, the Gunner is pulled up to 2" per unblocked success towards the Impaler: 2". Then 5 damage: Gunner 1/14. <b>Stun</b>: a critical success was kept, so he has −1 APL until the end of his next activation (✷).',
+      'One critical success gets through. <b>Drag</b>: before damage, the Gunner is pulled up to 2" per unblocked success towards the Impaler: here 1.4" (2"), until ruin C and the rubble leave no room to go on. Then 5 damage: Gunner 1/14. <b>Stun</b>: a critical success was kept, so he has −1 APL until the end of his next activation (✷).',
     ),
   f: () => fo([18, 3.5], 16, { yaw: 0.3, p: 0.75 }),
 });
@@ -26708,7 +26723,7 @@ st({
     loot('m1', 0);
     ex('war');
     act('gimp', 'C');
-    mv('gimp', [[16.4, 6.5]], { max: 7 });
+    mv('gimp', [[16.47, 6.71]], { max: 7 });
     loot('m2', 1);
     ex('gimp');
     act('hvy', 'C');
@@ -26723,7 +26738,7 @@ st({
   b: () =>
     UL([
       `The ${N('snp')} shoots the Herald on the centre marker (4 wounds left): the Devastating 3 of one critical success and a normal hit are enough. <b>Incapacitated</b>. 3 Goremongers down: kill grade 2, 1VP.`,
-      `The ${G24('ginc')} shoots the Gunner (1 wound), 1.4" away. His first critical success inflicts Devastating 1 at once: <b>incapacitated</b> before any defence dice. The Gunner was visible and within 2": the Inciter's tank fills up (half → full). (<b>Incite the Hunt</b> would only work from more than 2" away.) 3 kills: still kill grade 2.`,
+      `The ${G24('ginc')} shoots the Gunner (1 wound), 1.8" away. His first critical success inflicts Devastating 1 at once: <b>incapacitated</b> before any defence dice. The Gunner was visible and within 2": the Inciter's tank fills up (half → full). (<b>Incite the Hunt</b> would only work from more than 2" away.) 3 kills: still kill grade 2.`,
       `The ${N('war')} loots stronghold B again: 1VP.`,
       `The ${G24('gimp')} (7/10) takes over the centre marker (Reposition 2.6", counted 3") and loots it: 1VP.`,
       'The Heavy Intercessor changes to Conceal: the Goremongers are now hidden behind terrain. The Bloodtaker and the Aspirant close up behind the Impaler.',
@@ -26880,17 +26895,17 @@ scenario('ao26', {
     ['scfl', 0, 'CFL', 20.5, 2.0],
     ['sdca', 0, 'DCA', 22.0, 1.4],
     ['sdrill', 0, 'DRL', 10.6, 1.6],
-    ['smira', 0, 'MIR', 9.0, 1.5],
+    ['smira', 0, 'MIR', 9.36, 1.74],
     ['smiss', 0, 'MIS', 19.0, 1.5],
     ['spers', 0, 'PER', 11.6, 1.6],
     ['sprea1', 0, 'PR1', 16.0, 1.6],
     ['sprea2', 0, 'PR2', 7.4, 1.5],
     ['ssalv', 0, 'SLV', 12.6, 1.4],
     ['hg', 1, 'HG', 19.5, 20.4],
-    ['icn', 1, 'ICN', 12.0, 20.5],
+    ['icn', 1, 'ICN', 11.97, 20.45],
     ['mpc', 1, 'MPC', 10.4, 20.6],
     ['cha', 1, 'CHA', 23.5, 20.5],
-    ['bom', 1, 'BOM', 8.2, 20.6],
+    ['bom', 1, 'BOM', 8.19, 20.64],
     ['ftr', 1, 'FTR', 21.5, 20.4],
   ],
   mk: [
@@ -27003,7 +27018,7 @@ st({
   h: 'The Icon Bearer takes the North marker',
   fn: () => {
     act('icn', 'C');
-    mv('icn', [[11.8, 18.4], [12.1, 16.6]], { max: 5 });
+    mv('icn', [[11.64, 18.4], [12.09, 16.57]], { max: 5 });
     ex('icn');
   },
   b: () =>
@@ -27053,13 +27068,13 @@ st({
     mv('scfl', [[20.3, 3.6], [18.6, 6.8]], { max: 6 });
     ex('scfl');
     act('bom', 'C');
-    mv('bom', [[8.8, 17.6]], { max: 5 });
+    mv('bom', [[9.03, 17.78]], { max: 5 });
     ex('bom');
     act('sdrill', 'C');
     mv('sdrill', [[14.0, 4.8]], { max: 6 });
     ex('sdrill');
     act('smira', 'C');
-    mv('smira', [[11.2, 4.2]], { max: 6 });
+    mv('smira', [[11.46, 4.26]], { max: 6 });
     ex('smira');
     act('ssalv', 'C');
     mv('ssalv', [[12.6, 4.6]], { max: 6 });
@@ -27117,12 +27132,12 @@ st({
   h: 'The Fighter enters stronghold B',
   fn: () => {
     act('ftr', 'E');
-    mv('ftr', [[19.3, 12.0]], { max: 5 });
+    mv('ftr', [[19.25, 12.0]], { max: 5 });
     mv('ftr', [[21.0, 12.0]], { max: 3, door: 1, a: 'Dash' });
     ex('ftr');
   },
   b: () =>
-    P(`The ${G26('ftr', 'Fighter')} gets an <b>Engage</b> order: <b>Reposition</b> 4.9" (5") down the west side of stronghold B, then a <b>Dash</b> through its door: 1.7" (2") + 1" for the door = 3". The East marker is 1.6" beyond his control range: he will claim it next.`),
+    P(`The ${G26('ftr', 'Fighter')} gets an <b>Engage</b> order: <b>Reposition</b> 4.9" (5") down the west side of stronghold B, then a <b>Dash</b> through its door: 1.8" (2") + 1" for the door = 3". The East marker is 1.6" beyond his control range: he will claim it next.`),
   f: () => fo([21, 11.5], 16, { yaw: 0.6, p: 0.8 }),
 });
 st({
@@ -27196,14 +27211,14 @@ st({
   h: 'Holy light',
   fn: () => {
     act('smira', 'E');
-    mv('smira', [[11.0, 10.2]], { max: 6 });
+    mv('smira', [[10.75, 10.12]], { max: 6 });
     shot('smira', 'mpc', 'Holy light');
     dmg('mpc', 9);
     ex('smira');
     note('op:smira', 'Holy light used (Limited 1).');
   },
   b: () =>
-    P(`The ${G26('smira', 'Miraculist')} makes a <b>Reposition</b> of 6" west of ruin E and shoots <b>Holy light</b> at the Plaguecaster, 7.8" away: 4 dice, hits on 2+, damage 4 (critical 3), Devastating 3, Piercing 1, Saturate, Blaze, Limited 1 (once per battle).`) +
+    P(`The ${G26('smira', 'Miraculist')} makes a <b>Reposition</b> of 6" west of ruin E and shoots <b>Holy light</b> at the Plaguecaster, 7.9" away: 4 dice, hits on 2+, damage 4 (critical 3), Devastating 3, Piercing 1, Saturate, Blaze, Limited 1 (once per battle).`) +
     DI(
       [
         ['Miraculist · Holy light: 4 dice, hits on 2+, damage 4 (critical 3), Devastating 3, Piercing 1, Saturate', 'c6 n4 n3 f1'],
@@ -27219,22 +27234,22 @@ st({
   h: 'A miracle',
   fn: () => {
     act('bom', 'E');
-    mv('bom', [[11.85, 16.2]], { max: 5 });
+    mv('bom', [[11.83, 16.31]], { max: 5 });
     shot('bom', 'smira', 'Boltgun');
     dmg('smira', 6);
     tok('smira', 'poison');
-    mv('smira', [[11.3, 7.6]], { max: 3, a: 'Miracle: Dash' });
+    mv('smira', [[11.16, 7.35]], { max: 3, a: 'Miracle: Dash' });
     ex('bom');
     note('op:smira', '1/7 and Poison. Miracle used.');
   },
   b: () =>
-    P(`The ${G26('bom', 'Bombardier')} (a seeker) moves 3.4" (4") to the North marker, where the Icon Bearer fell, and shoots the Miraculist with his boltgun: 4 dice, hits on 3+, damage 3 (critical 4), Poison, Severe.`) +
+    P(`The ${G26('bom', 'Bombardier')} (a seeker) moves 3.2" (4") to the North marker, where the Icon Bearer fell, and shoots the Miraculist with his boltgun: 4 dice, hits on 3+, damage 3 (critical 4), Poison, Severe.`) +
     DI(
       [
         ['Bombardier · boltgun: 4 dice, hits on 3+, damage 3 (critical 4), Poison, Severe', 'c6 n5 n3 f2'],
         ['Miraculist · saves on 4+', 'f3 f2 f1', 1],
       ],
-      'Nothing blocked. She is 5.2" from the Confessor, so the SERMON makes the critical hit 3 instead of 4; with the two normal hits that is 9 damage against her 7 wounds.',
+      'Nothing blocked. She is 5.3" from the Confessor, so the SERMON makes the critical hit 3 instead of 4; with the two normal hits that is 9 damage against her 7 wounds.',
     ) +
     R('Miracle:', 'the first time she would be incapacitated, she is not: 1 wound left, all remaining attack dice are discarded, then a free <b>Dash</b>. She runs back behind ruin E. The Poison token stays: it will cost her 1 wound when she is next activated.'),
   f: () => fo([11.5, 12], 20, { yaw: 3.0, p: 0.85 }),

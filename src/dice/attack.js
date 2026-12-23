@@ -287,8 +287,8 @@ function atkFxHtml() {
   if (f.curse) add('Curse of Rot', D().as);
   if (f.sev) add('Unbridled Aggression', D().as);
   if (f.sho) add('Shock Assault', D().as);
-  if (f.ros != null) add('Rosarius', f.ros ? D().ds : D().as);
-  if (G.act.sick) add('Sickening Resilience', G.act.sick.s);
+  (f.ros || []).forEach((x, i) => x && add('Rosarius', i ? D().ds : D().as));
+  (G.act.sick || []).forEach(k => add('Sickening Resilience', k.s));
   return L.length ? `<ul class="sm rl">${L.join('')}</ul>` : '';
 }
 /* the button to the next stage; open questions about ploys come first */

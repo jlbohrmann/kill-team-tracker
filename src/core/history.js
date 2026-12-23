@@ -100,6 +100,7 @@ function unAct() {
   delete o.incvA;
   if (b.res) o.res = 1;
   if (b.hurt) o.w = Math.min(o.mw, o.w + b.hurt);
+  if (b.skip != null) G.skip = b.skip;
   if (b.pend) G.pend = (G.pend || []).filter(p => !b.pend.includes(p.id));
   if (b.heal) o.w = Math.max(1, o.w - b.heal);
   if (b.bid) G.mv.neg[b.bid[0]] += b.bid[1];

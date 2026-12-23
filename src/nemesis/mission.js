@@ -397,9 +397,8 @@ const nArm = () => D().mode === 'shoot' && nemHas(dOp(1), 'armoured') && +D().aw
 const drRule = side => (dOptE(side).dr ? ['Disgustingly Resilient', 3, drSick(side) ? 1 : 4] : nemHas(dOp(side), 'tough') ? ['Tough', 4, 5] : null);
 /* Sickening Resilience: 1 damage less without a roll, until the end of this activation */
 const drSick = side => {
-  const k = g() && g().act && g().act.sick,
-    o = dOp(side);
-  return !!(k && o && k.id == o.id && k.s === (side ? D().ds : D().as));
+  const o = dOp(side);
+  return !!o && ((g() && g().act && g().act.sick) || []).some(k => k.id == o.id && k.s === (side ? D().ds : D().as));
 };
 /* Sickening Emissions (Ambull 02) */
 const nSick = side => nNemG() && g().nm === 'amb2' && (side ? D().ds : D().as) < 2 && !!D().cond[side ? 'sickD' : 'sickA'];

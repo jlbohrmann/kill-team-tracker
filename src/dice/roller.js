@@ -129,7 +129,7 @@ function cls(v, h, leth) {
   if (v >= h) return leth && v >= leth ? 'c' : 'n';
   return 'f';
 }
-/* Firefight Ploys used in this attack (set by ployFx): trans, curse, sev, sho = 1, ros = side that ignores one Normal Dmg */
+/* Firefight Ploys used in this attack (set by ployFx): trans, curse, sev, sho = 1, ros = [attacker, defender] ignores one Normal Dmg */
 const dFx = k => (D().fx || {})[k];
 /* Curse of Rot: this 3 of the enemy is no success and cannot be re-rolled */
 const cursed = (grp, x) => !!dFx('curse') && grp === (D().mode === 'fight' ? 'b' : 'd') && !x.auto && x.v === 3;
@@ -298,7 +298,7 @@ function resolveShot(A, ds, P) {
      With the same damage it blocks the critical successes, because some of them do more than damage (Blaze) */
   const dr = drRule(1),
     avg = v => (dr && v >= dr[1] ? v - (7 - dr[2]) / 6 : v),
-    igs = [O.ih && !(dOp(1) || {}).ihU && abIh(1), dFx('ros') === 1 && 'Rosarius'].filter(Boolean),
+    igs = [O.ih && !(dOp(1) || {}).ihU && abIh(1), (dFx('ros') || [])[1] && 'Rosarius'].filter(Boolean),
     ig = igs.length;
   let best = null;
   for (let a = 0; a <= Math.min(CS, A.C); a++)
@@ -335,12 +335,12 @@ function resolveShot(A, ds, P) {
   /* the damage of Devastating cannot be reduced (official FAQ) */
   let dmg = A.dev + sum(inst);
   const raw = dmg;
-  if (O.cap8 && dmg > 8) dmg = 8;
   dmg += rot;
+  if (O.cap8 && dmg > 8) dmg = 8;
   if (O.dcrit5) L.unshift('Defence: critical save on 5+');
   else if (c5) L.unshift('Hardy (Chapter Tactic): critical save on 5+');
   if (sv < (+d.sv || 4)) L.unshift((nArm() ? 'Armoured' : 'Conversion Field') + ': Save ' + sv + '+');
-  return { k, CS, NS, best, L, dmg, rot, E, DR, dr, raw, ih, cap: O.cap8 && raw > 8 };
+  return { k, CS, NS, best, L, dmg, rot, E, DR, dr, raw: raw + rot, ih, cap: O.cap8 && raw + rot > 8 };
 }
 function opsOpt(s, cur) {
   const G = g();
@@ -587,7 +587,7 @@ function strikeDm(F, s, t) {
     d0 = t.k === 'c' ? E.cd : E.nd,
     /* Shock Assault: the first strike of the attacker inflicts 1 more, up to 7 */
     dm = !s && dFx('sho') && !(F.log || []).some(x => x.s === 0 && x.d != null) ? Math.max(d0, Math.min(7, d0 + 1)) : d0;
-  if (t.k === 'n' && dm > 0 && dFx('ros') === o && !F.ros) return { dm: 0, ih: 'Rosarius' };
+  if (t.k === 'n' && dm > 0 && (dFx('ros') || [])[o] && !(F.ros && F.ros[o])) return { dm: 0, ih: 'Rosarius' };
   return t.k === 'n' && dm > 0 && dOptE(o).ih && !(dOp(o) || {}).ihU && !(F.ihs && F.ihs[o]) ? { dm: 0, ih: abIh(o) } : { dm };
 }
 /* the enemy successes that side s can block with its success t, each kind once: [{ x: success, j: its index }] */
@@ -826,7 +826,7 @@ function onDiceClick(a, t) {
       const rem = [];
       t0.u = 1;
       if (ih) {
-        if (ih === 'Rosarius') F.ros = 1;
+        if (ih === 'Rosarius') (F.ros = F.ros || [0, 0])[o] = 1;
         else {
           F.ihs = F.ihs || [0, 0];
           F.ihs[o] = 1;
