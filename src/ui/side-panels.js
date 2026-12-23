@@ -7,7 +7,7 @@ function renderOps() {
     el.innerHTML = '<p class="mut">The operatives appear here once the game is running. Enter them in the setup.</p>';
     return;
   }
-  el.innerHTML = `<div class="opgrid">${(G.ops[2] && G.ops[2].length ? [0, 1, 2] : [0, 1]).map(s => `<div><h3 style="color:${col(s)};font-size:22px;margin-bottom:6px">${esc(pname(s))} <span class="sm mut">${alive(s).length}/${G.start[s]}</span></h3>${G.ops[s].map(o => opLine(s, o, true)).join('')}</div>`).join('')}</div>`;
+  el.innerHTML = `<div class="opgrid">${(G.ops[2] && G.ops[2].length ? [0, 1, 2] : [0, 1]).map(s => `<div><h3 style="color:${col(s)};font-size:22px;margin-bottom:6px">${esc(pname(s))} <span class="sm mut">${alive(s).length}/${G.start[s]}</span></h3>${G.ops[s].map(o => opLine(s, o)).join('')}</div>`).join('')}</div>`;
 }
 
 /* v17: objective marker states during a real game (secured, looted …), owned by a player; stored in the game */

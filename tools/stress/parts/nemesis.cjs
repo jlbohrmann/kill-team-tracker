@@ -938,8 +938,10 @@ const STORIES = [
         n = kind === 'half' ? Math.floor(all / 2) : kind === 'all' ? all : 1;
       l.sort((a, b) => (b === s.n || b === s.e) - (a === s.n || a === s.e)); // the last one is no Nemesis
       s.is(l.length, all, name + 'operatives that can be selected');
+      await s.run('settle');
       s.is(!!(await s.run('why')), kind !== 'any' && !(await s.run('op', l[0])).reserve, name + 'going on without a selection is refused');
       for (const id of l.slice(-n)) if (!(await s.run('op', id)).reserve) await s.run('reserve', id);
+      await s.run('settle');
       s.is(await s.run('why'), '', name + `the right number (${n}) is accepted`);
       const id = l[l.length - 1];
       await s.run('go', 'fire', 1, {});

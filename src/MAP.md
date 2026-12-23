@@ -20,11 +20,11 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | core/engine.js | 334 | Game sequence: steps, activations, scoring helpers |
 | core/rolls.js | 236 | Roll-offs (roll in the app or tap the winner), D3 rolls and quick rolls |
 | ui/score.js | 66 | Header and score cards |
-| ui/steps.js | 631 | What each step of the game shows (strategy, firefight, scoring steps) |
+| ui/steps.js | 630 | What each step of the game shows (strategy, firefight, scoring steps) |
 | ui/gambit.js | 175 | Gambit step: whose turn it is, use a gambit or pass, until both pass in succession |
-| ui/datacards.js | 100 | Order symbols, operative cards (Activate, active operative) and one-line operatives that open when tapped |
+| ui/datacards.js | 76 | Order symbols, operative cards (Activate, active operative) and one-line operatives that open when tapped |
 | ui/activation.js | 433 | The fixed steps of an activation (start effects, order, control range, action, end), the moment of each Firefight Ploy, and what happens after every tap |
-| ui/ops.js | 601 | The screens of the Crit Ops and Tac Ops (rules/ops): mission action, gambit, Ready step, scoring by question; confirmation of the setup |
+| ui/ops.js | 602 | The screens of the Crit Ops and Tac Ops (rules/ops): mission action, gambit, Ready step, scoring by question; confirmation of the setup |
 | rules/action-limits.js | 120 | Which actions, orders and weapons are possible right now, with the reason if not |
 | rules/rule-info.js | 501 | Texts of the info pop-ups (own summaries) |
 | rules/faction-rules.js | 373 | Chapter Tactics and other faction rules that change the game |
@@ -41,13 +41,13 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | nemesis/operatives.js | 204 | Nemesis and NPO operatives, budgets, roles |
 | nemesis/mission.js | 424 | Mission rules that act on the game: map sides, team size limit, reserve, mission actions, dice |
 | nemesis/flow.js | 528 | Nemesis game start, sequence, activation cards, reinforcements |
-| nemesis/firefight.js | 190 | Nemesis firefight steps and mission box |
+| nemesis/firefight.js | 189 | Nemesis firefight steps and mission box |
 | nemesis/steps.js | 407 | Nemesis step texts and results |
 | nemesis/ui.js | 154 | Nemesis operative card, ploys/rules tab, info pop-ups |
 | nemesis/setup.js | 189 | Nemesis setup screen |
 | nemesis/events.js | 531 | Clicks and inputs of the Nemesis modes |
 | tutorial/chapters.js | 842 | Tutorial chapters (TUT) including co-op and Nemesis |
-| tutorial/pack-chapters.js | 297 | Tutorial chapters that depend on the mission pack, sequence chart |
+| tutorial/pack-chapters.js | 296 | Tutorial chapters that depend on the mission pack, sequence chart |
 | ui/side-panels.js | 231 | Operatives, scoring, ploys and rules tabs; objective marker states |
 | ui/setup.js | 253 | Setup screen and master render |
 | core/events.js | 647 | Click and input handling |

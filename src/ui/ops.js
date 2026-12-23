@@ -514,6 +514,7 @@ function onOpClick(k, t) {
       const b = gbG(),
         p = b.t;
       if (v === '?') {
+        push();
         b.op = { s: p, st: 'look', ids: [] };
         b.w = { s: p, n: 'the Tac Op' };
         return true;

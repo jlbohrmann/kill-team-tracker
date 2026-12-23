@@ -3,19 +3,18 @@
 function nfireHtml() {
   const G = g();
   let h = nRotHtml();
-  if (!G.act && abPendHtml()) return h + abPendHtml() + nMisBox() + hpQuick();
+  if (!G.act && abPendHtml()) return h + abPendHtml() + nMisBox();
   if (nAllGone())
     h += `<div class="box" style="border-color:var(--red)"><p><b>None of your operatives are left in the killzone.</b> The battle ends.</p><div class="row"><button class="pri" data-a="n:end">End battle</button></div></div>`;
-  if (G.act) return h + nActBox() + nMisBox() + hpQuick();
-  if (G.cur && G.cur.w) return h + nDeckHtml(G.cur.w) + nMisBox() + hpQuick();
+  if (G.act) return h + nActBox() + nMisBox();
+  if (G.cur && G.cur.w) return h + nDeckHtml(G.cur.w) + nMisBox();
   const t = G.turn;
   if (t == null || nDone())
     return (
       h +
       `<p><b>All operatives are activated.</b> The Firefight phase is over.</p>` +
       ck(['Check ongoing Guard effects', 'Continue to the end of the TP and score']) +
-      nMisBox() +
-      hpQuick()
+      nMisBox()
     );
   const ty = nSlot(t);
   if (ty === 'deck') h += nDeckHtml('main');
@@ -43,7 +42,7 @@ function nfireHtml() {
     h += `<p><b style="color:${col(t)}">${esc(pname(t))}</b> has no ready operatives left, but the other side does. <b>Counteract:</b> an expended operative with an Engage order performs a 1AP action for free (not Guard, max. 2" of movement, once per TP).${njo() ? " NPOs don't counteract." : ''}</p><div class="fcg">${ok.map(o => ffCard(t, o, actBtn(t, o, 'ca', 'Counteract'))).join('')}</div><div class="row" style="margin-top:8px"><button data-a="passca">Pass</button></div>`;
   }
   h += `<details class="sm" style="margin-top:8px"><summary>Special case</summary><p class="hint">If the sequence gets stuck, you can end the Firefight phase. All remaining operatives then count as expended.</p><button class="warn" data-a="n:fend">End Firefight phase</button></details>`;
-  return h + nMisBox() + hpQuick();
+  return h + nMisBox();
 }
 function nRotHtml() {
   const G = g();

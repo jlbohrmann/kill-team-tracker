@@ -305,17 +305,6 @@
    "the dice helper explains the rule, but has nothing to tap for a discarded success; the full damage is applied and has to be corrected by hand"
   ]
  },
- "status.cadaver": {
-  "sev": "small",
-  "area": "Goremongers",
-  "title": "Bloody Cadaver: in the Ready step nothing reminds the player of the Gore Tank +1.",
-  "fix": "A line in the Ready step while the marker is on the map.",
-  "code": "src/ui/steps.js",
-  "part": "status limits",
-  "on": [
-   "not mentioned in the Ready step of Turning Point 2 (only a short message when a marker was placed on the map)"
-  ]
- },
  "effect.none.sanctifiers.Purity Seals": {
   "sev": "critical",
   "area": "Sanctifiers",
@@ -382,17 +371,6 @@
   "part": "status limits",
   "on": [
    "the card of the Miraculist does not show that Miracle has been used"
-  ]
- },
- "status.texts": {
-  "sev": "important",
-  "area": "Sanctifiers",
-  "title": "Ecclesiarchy Texts: nothing reminds the player of the roll in the Ready step (3D6 below the wounds of the ORATOR gives 1CP).",
-  "fix": "A roll button in the Ready step.",
-  "code": "src/ui/steps.js",
-  "part": "status limits",
-  "on": [
-   "not mentioned in the Ready step of Turning Point 2"
   ]
  },
  "stats.weaponrule.team": {

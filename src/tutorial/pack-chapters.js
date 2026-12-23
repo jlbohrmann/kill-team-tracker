@@ -199,13 +199,12 @@ function fireHtml() {
   const m = fireMode();
   const t = curSide();
   let h = abPendHtml();
-  if (h && !G.act) return h + hpQuick();
+  if (h && !G.act) return h;
   h = '';
   if (m === 'done')
     return (
       `<p><b>All operatives are activated.</b> The Firefight phase is over.</p>` +
-      ck(['Check ongoing Guard effects', 'Continue to the end of the TP and score']) +
-      hpQuick()
+      ck(['Check ongoing Guard effects', 'Continue to the end of the TP and score'])
     );
   if (m === 'pick') {
     const npo = t == 1 && pve();
@@ -217,7 +216,7 @@ function fireHtml() {
       .join('')}</div>`;
     h += opNow();
     h += `<p class="hint">Still ready: ${esc(pname(0))} ${ready(0).length}, ${esc(pname(1))} ${ready(1).length}.</p>`;
-    return h + hpQuick();
+    return h;
   }
   if (m === 'ca' && !G.act) {
     const ok = caOK(t);
@@ -230,7 +229,7 @@ function fireHtml() {
       : `<p class="hint">No operative can counteract.</p>`;
     if (astartes(t)) h += `<p class="hint"><b>Astartes:</b> your operatives can counteract regardless of their order.</p>`;
     if (!gbNpo(t) && S.cfg.p[t].ploys.some(x => caPloy(t, x))) h += `<div class="box"><h3>Firefight Ploys</h3>${ployBtns(t, 'F', x => caPloy(t, x))}</div>`;
-    return h + `<div class="row" style="margin-top:8px"><button data-a="passca">Pass</button></div>` + hpQuick();
+    return h + `<div class="row" style="margin-top:8px"><button data-a="passca">Pass</button></div>`;
   }
   // active
   const a = G.act,
@@ -245,7 +244,7 @@ function fireHtml() {
       : '',
   );
   h += '</div>';
-  return h + hpQuick();
+  return h;
 }
 function scoreEntry() {
   const G = g();

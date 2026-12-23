@@ -156,6 +156,33 @@ function screens(mode, variant) {
     ev('atkStart')(k); render(); const t = $('#step [data-a=at-tg]'); if (t) t.click(); if (i % 4 === 1) { Object.assign(ev('D()').cond, { cover: 'light', obs: true, van: 1 }); render(); }
     for (let n = (i + s) % 6; n > 0; n--) { const b = $('#step .react [data-a=at-pass]') && n > 1 ? $('#step .react [data-a=at-pass]') : $('#step [data-a=at-next]') || $('#step [data-a=d-strike]') || $('#step [data-a=d-fpick]'); if (!b || b.disabled) break; b.click(); }
   }))); }
+  /* Crit Ops and Tac Ops: Ready step, Gambit step, mission action, questions of the scoring, confirmation; Tac Ops with an operative list from the first team */
+  if (!variant && mode === 'pvp') {
+    const tap = s => { const e = [...document.querySelectorAll('#step ' + s)].find(e => !e.disabled); if (e) e.click(); return !!e; };
+    const events = G => { G.ops[0].slice(1, 3).concat(G.ops[1].slice(1, 3)).forEach(o => { ev('push()'); o.w = 0; o.inc = true; ev('flowRender()'); }); for (let i = 0; i < 12 && (tap('[data-a="o:inc"]') || tap('[data-a="o:incr"]')); i++); };
+    for (const pack of all.PACKLIST) {
+      const P = all.PACKS[pack], jobs = (P.crit || []).map(c => ['crit ' + c[0], { crit: c[0] }]).concat(Object.values(P.tac || {}).flat().map(c => ['tac ' + c[0], {}, c[0]]));
+      for (const [nm, x, tac] of jobs) {
+        const go = (st, tp, sec) => { const G = game(st, tp, { pack, ...x, secret: !!sec }); if (tac) { S.cfg.p[0].tac = tac; G.tacRev = [!sec, true]; } ev('enter')(st); G.init = 0; render(); return G; };
+        const act = sec => { const G = go('fire', 2, sec); ev('startAct')(0, G.ops[0][0].id, false); render(); tap('[data-a=order][data-v=E]'); tap('.crq [data-v="0"]'); if (tac && sec) tap('[data-a="o:tac"]'); const b = [...document.querySelectorAll('#step [data-a="o:act"]:not(:disabled)')], e = tac ? b[b.length - 1] : b[0]; if (e) e.click(); return !!e; };
+        add(`${mode} ${pack} ${nm} action`, () => act(false) && undefined);
+        if (tac) add(`${mode} ${pack} ${nm} secret action`, () => act(true) && undefined);
+        add(`${mode} ${pack} ${nm} action done`, () => { if (!act(false)) return false; for (let i = 0; i < 3 && (tap('[data-a="o:mk"]') || tap('[data-a="o:v"]')); i++); });
+        if (!tac) add(`${mode} ${pack} ${nm} ready`, () => { go('ready', 2); });
+        add(`${mode} ${pack} ${nm} gambit`, () => { go('gambit', 2, !!tac); if (tac) { tap('[data-a="o:gam"]'); } });
+        if (tac) add(`${mode} ${pack} ${nm} gambit selection`, () => { go('gambit', 2); return tap('[data-a="o:gam"]') && undefined; });
+        for (const k of [0, 1, 3, 99]) add(`${mode} ${pack} ${nm} scoring ${k}`, () => {
+          const G = go('fire', 2); events(G); if (act(false)) for (let i = 0; i < 3 && (tap('[data-a="o:mk"]') || tap('[data-a="o:v"]')); i++); G.act = null; ev('enter')('endtp'); render();
+          for (let i = 0; i < Math.min(k, 40); i++) if (!(tap('[data-a="o:q"][data-v]:not([data-m])') || tap('[data-a="o:q"]'))) { if (k < 99) return false; break; }
+        });
+      }
+    }
+    add(`${mode} incapacitated question`, () => { const G = game('fire', 2, { pack: 'ao26' }); ev('push()'); const o = G.ops[1][1]; o.w = 0; o.inc = true; ev('flowRender()'); });
+    const roll = (st, s) => { const G = game(st, 2, { pack: 'ao26' }); G.init = null; G.rollWin = null; G.setupWin = null; G.cards = [{ rr: false, m2: false }, { rr: false, m2: false }]; render(); tap('[data-a=ro-roll]'); for (let i = 0; i < s; i++) tap('[data-a=ro-pass]'); };
+    for (const s of [0, 1, 2]) add(`${mode} initiative card question ${s}`, () => roll('init', s));
+    add(`${mode} set-up roll-off`, () => roll('pre-setup', 0));
+    add(`${mode} one player has placed everything`, () => { game('pre-deploy', 1); tap('[data-a="o:dep"]'); });
+  }
   tabs(`${mode} game, tab`, ['kz', 'ops', 'vp', 'ploy', 'rules'], () => { busy(game('fire')); });
   /* everything that is folded, unfolded */
   const unfold = s => document.querySelectorAll(s + ' details').forEach(d => (d.open = true));

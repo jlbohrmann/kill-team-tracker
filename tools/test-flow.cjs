@@ -106,7 +106,7 @@ const cfg = (mode, x) => ({
   await p.k('#info .ix'); await p.k('[data-a=next]');
   /* firefight */
   ok(!/Enter wounds/.test(await p.locator('#step').innerText()), 'no Enter wounds field');
-  ok((await p.locator('#step .hp').count()) === 5 && (await p.locator('#step .osym').count()) === 5 && (await p.locator('#step .ol').count()) > 0, 'five operatives, cards and lines, with health bar and order symbol');
+  ok((await p.locator('#step .hp').count()) === (await p.locator('#step .fc').count()) && (await p.locator('#step .fc').count()) === (await p.g()).ops[0].filter(o => o.st === 'R').length && !(await p.has('#step .ol')), 'ready operatives as cards with health bar, no list of the others below');
   await p.shot('pick', '#step');
   await p.k('#step [data-a=act][data-id=a1]'); await p.k('#step [data-a=unact]');
   ok((await p.g()).act === null && (await p.g()).ops[0][0].st === 'R', 'activation can be cancelled');
@@ -204,10 +204,10 @@ const cfg = (mode, x) => ({
   await p.ev(() => { D().mode = 'shoot'; g().cp = [0, 0]; render(); });
   await p.k('[data-a=d-clear]');
   /* automatic conditions */
-  for (let i = 0; i < 8; i++) await p.k('#step [data-a=w][data-id=b1][data-d="-1"]');
+  await p.k('[data-tab=ops]'); for (let i = 0; i < 8; i++) await p.k('#p-ops [data-a=w][data-id=b1][data-d="-1"]'); await p.k('[data-tab=dice]');
   await p.k('[data-a=d-mode][data-v=fight]'); await p.locator('[data-df=dop]').selectOption('b1');
   ok(await p.locator('[data-df="cond.injD"]').evaluate(e => e.checked && e.disabled), 'injured is ticked automatically');
-  for (let i = 0; i < 2; i++) await p.k('#step [data-a=w][data-id=b1][data-d="1"]');
+  await p.k('[data-tab=ops]'); for (let i = 0; i < 2; i++) await p.k('#p-ops [data-a=w][data-id=b1][data-d="1"]'); await p.k('[data-tab=dice]');
   ok(await p.locator('[data-df="cond.injD"]').evaluate(e => !e.checked), 'and unticked when healed');
   await p.k('[data-a=d-mode][data-v=shoot]'); await p.locator('[data-df=as]').selectOption('1'); await p.locator('[data-df=ds]').selectOption('0'); await p.locator('[data-df=dop]').selectOption('a1');
   ok(await p.locator('[data-df="opt.1.dcrit5"]').evaluate(e => e.checked && e.disabled), 'critical save on 5+ is ticked automatically (Hardy)');
@@ -290,7 +290,7 @@ const cfg = (mode, x) => ({
   /* ---------- outflanking (Joint Ops 02) ---------- */
   p = await open(cfg('njo', { nm: 'jo2' }));
   await p.k('[data-a=start]'); await p.k('[data-a=next]'); await p.k('[data-a=next]');
-  ok(await p.dis('[data-a=next]'), 'half must be outflanking'); await p.k('#step [data-a="n:res2"][data-id=a2]'); ok(!(await p.dis('[data-a=next]')), 'half selected');
+  ok(await p.dis('[data-a=next]'), 'half must be outflanking'); await p.k('#step [data-a="n:res2"][data-id=a2]'); await p.dep(); ok(!(await p.dis('[data-a=next]')), 'half selected');
   await p.shot('jo2-reserve', '#step');
   await p.ev(() => { g().init = 0; enter('fire'); render(); }); await p.k('#step [data-a=act][data-id=a2]');
   G = await p.g(); ok(!G.act && G.ops[0][1].st === 'X' && G.ops[0][1].res && G.turn === 1, 'outflanking operative is expended in TP 1');
@@ -321,7 +321,7 @@ const cfg = (mode, x) => ({
   p = await open(cfg('pvp')); await toFire(p);
   await p.ev(() => { const G = g(), o = G.ops[0][0]; G.tp = 2; G.used[0].a0 = 1; G.used[1].b0 = 1; G.pch = [{ 'Combat Doctrine': 'Devastator' }, {}]; o.w = 5; o.tok = { poison: 1 }; apeAdd(o, 'stun'); apeAdd(o, 'sgr'); G.init = 0; G.turn = 0; enter('fire'); render(); });
   await p.shot('fx-cards', '#step');
-  ok(await p.ev(() => { const G = g(), t = G.turn, L = []; G.turn = 1; G.act = { s: 1, id: G.ops[1][0].id, acts: [], ca: false, bk: {} }; S.tab = 'ops'; render(); for (const q of ['#step', '#p-ops']) L.push([...document.querySelectorAll(q + ' .ol:not([open])>summary')].some(e => /APL .1/.test(e.innerText))); G.act = null; G.turn = t; render(); return L.every(x => x); }), 'APL change is visible on the closed line of an operative');
+  ok(await p.ev(() => { const G = g(), t = G.turn, L = []; G.turn = 1; G.act = { s: 1, id: G.ops[1][0].id, acts: [], ca: false, bk: {} }; S.tab = 'ops'; render(); for (const q of ['#p-ops']) L.push([...document.querySelectorAll(q + ' .ol:not([open])>summary')].some(e => /APL .1/.test(e.innerText))); G.act = null; G.turn = t; render(); return L.every(x => x); }), 'APL change is visible on the closed line of an operative');
   ok(await p.ev(() => { const o = g().ops[0][0]; return frApl({ s: 0, acts: [] }, o) === 2; }), 'APL is never changed by more than 1');
   ok(await p.ev(() => { const o = g().ops[0][0], n = fxOwn(0, o).concat(fxPloys(0, o)).map(x => x.c + x.n).join('|'); return /CInjured/.test(n) && /RPoison/.test(n) && /WStun\|EStun Grenade/.test(n) && /SCombat Doctrine/.test(n) && /SContagion/.test(n) && !/Nurglings/.test(n); }), 'active effects name their kind of source');
   ok(await p.ev(() => { const o = g().ops[0][0], a = moveNow(0, o, 5), b = moveNow(0, o, 7); return a === 4 && b === 5; }), 'injured Move is never below 4"');

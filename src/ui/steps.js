@@ -25,7 +25,6 @@ function renderStep() {
     P = PK(),
     C = S.cfg;
   const el = $('step');
-  FC_SHOWN = new Set();
   let ph = PHN[G.step],
     h = '',
     b = '',

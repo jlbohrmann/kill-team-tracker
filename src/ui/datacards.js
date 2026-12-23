@@ -15,8 +15,6 @@ const injIgn = s =>
   noFear(s) ? 'And They Shall Know No Fear' : isT(s, 'plague-marines') && S.cfg.p[s].equip['f:Plague Bells'] ? 'Plague Bells' : '';
 const hpBar = o =>
   `<div class="hp${isInj(o) ? ' inj' : ''}" role="img" aria-label="${o.w} of ${o.mw} wounds"><i style="width:${Math.max(0, (o.w / o.mw) * 100)}%"></i><b>${o.w}/${o.mw}</b></div>`;
-/* operatives already shown as a card in this step; the overview below leaves them out */
-let FC_SHOWN = new Set();
 function opState(o) {
   return o.inc ? 'incapacitated' : o.esc ? 'escaped' : o.res ? 'in reserve' : o.st === 'X' ? 'expended' : 'ready';
 }
@@ -37,41 +35,19 @@ const cardBtns = (s, o) =>
   (o.inc ? '' : `<button data-a="info" data-k="fx|${s}|${esc(o.id)}">Effects</button>`);
 /* large card. btn = html of the main button (Activate ..), '' for the active operative: its effects are listed below the card */
 function ffCard(s, o, btn, note) {
-  FC_SHOWN.add(o.id);
   return `<div class="fc ${o.inc ? 'dead' : o.st === 'X' ? 'x' : ''}" style="--c:${col(s)}"><div class="fch">${o.inc ? '' : ordSym(o.order)}<b>${esc(o.name)}</b><span class="sm mut">${opState(o)}</span></div>${hpRow(s, o)}<div class="fcs sm">${opStats(s, o)}${btn === '' ? '' : fxChips(s, o)}</div>${note ? `<p class="hint">${note}</p>` : ''}<div class="fca">${wBtn(s, o, -1)}${wBtn(s, o, 1)}${cardBtns(s, o)}${btn || ''}</div></div>`;
 }
-/* one line per operative: order, name, state, tokens, health bar. Tapping opens stats and buttons.
-   full = Operatives tab, where order and state can be changed by hand */
-function opLine(s, o, full) {
-  const k = (full ? 'ol-' : 'oq-') + s + '-' + o.id,
+/* one line per operative: order, name, state, tokens, health bar. Tapping opens stats and buttons,
+   order, state and wounds can be changed by hand (Operatives tab) */
+function opLine(s, o) {
+  const k = 'ol-' + s + '-' + o.id,
     d = `data-s="${s}" data-id="${o.id}"`,
     st = opState(o),
     /* effects stay visible on the closed line; being injured is already shown by the red bar */
     fx = fxChips(s, o, e => !e.inj);
-  return `<details class="ol${o.inc ? ' dead' : o.st === 'X' ? ' x' : ''}" style="--c:${col(s)}" data-k="${esc(k)}" ${OPEN.has(k) ? 'open' : ''}><summary>${o.inc ? '' : ordSym(o.order)}<b>${esc(o.name)}</b>${st === 'ready' ? '' : `<span class="sm mut">${st}</span>`}${hpRow(s, o)}${fx ? `<span class="olf">${fx}</span>` : ''}</summary><div class="olb"><div class="fcs sm">${opStats(s, o)}${fxChips(s, o, e => e.inj)}</div><div class="fca">${full ? wBtn(s, o, -3) : ''}${wBtn(s, o, -1)}${wBtn(s, o, 1)}${
-    full
-      ? `<button data-a="ord" ${d}>Order ↔</button><button data-a="st" ${d}>${o.st === 'R' ? '→ expended' : '→ ready'}</button><button data-a="kill" ${d}>${o.inc ? 'Back' : 'Incapacitate'}</button>`
-      : ''
-  }${cardBtns(s, o)}</div>${full && nem() ? nOpExtra(s, o) : ''}</div></details>`;
+  return `<details class="ol${o.inc ? ' dead' : o.st === 'X' ? ' x' : ''}" style="--c:${col(s)}" data-k="${esc(k)}" ${OPEN.has(k) ? 'open' : ''}><summary>${o.inc ? '' : ordSym(o.order)}<b>${esc(o.name)}</b>${st === 'ready' ? '' : `<span class="sm mut">${st}</span>`}${hpRow(s, o)}${fx ? `<span class="olf">${fx}</span>` : ''}</summary><div class="olb"><div class="fcs sm">${opStats(s, o)}${fxChips(s, o, e => e.inj)}</div><div class="fca">${wBtn(s, o, -3)}${wBtn(s, o, -1)}${wBtn(s, o, 1)}<button data-a="ord" ${d}>Order ↔</button><button data-a="st" ${d}>${o.st === 'R' ? '→ expended' : '→ ready'}</button><button data-a="kill" ${d}>${o.inc ? 'Back' : 'Incapacitate'}</button>${cardBtns(s, o)}</div>${nem() ? nOpExtra(s, o) : ''}</div></details>`;
 }
 const actBtn = (s, o, a, lab, x) => `<button class="pri" data-a="${a}" data-s="${s}" data-id="${o.id}" ${x || ''}>${lab}</button>`;
-/* all operatives that are not shown above, wounds can be changed here at any time */
-function hpQuick() {
-  const G = g();
-  const sides = (G.ops[2] && G.ops[2].length ? [0, 1, 2] : [0, 1]).map(s => [s, G.ops[s].filter(o => !FC_SHOWN.has(o.id))]);
-  const shown = sides.filter(x => x[1].length);
-  if (!shown.length) return '';
-  return `<div class="box"><h3>${FC_SHOWN.size ? 'Other operatives' : 'Operatives'}</h3><div class="${shown.length > 1 ? 'opgrid' : ''}">${shown
-    .map(
-      ([s, l]) =>
-        `<div><p class="sm" style="color:${col(s)};font-weight:600;margin:0 0 4px">${esc(pname(s))}</p><div>${l
-            .slice()
-            .sort((a, b) => !!a.inc - !!b.inc)
-            .map(o => opLine(s, o))
-            .join('')}</div></div>`,
-    )
-    .join('')}</div></div>`;
-}
 /* ---------- condensed status line, visible as soon as the score cards are scrolled out of view ---------- */
 function renderBan() {
   const G = g(),
