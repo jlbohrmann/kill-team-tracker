@@ -138,6 +138,47 @@ const cfg = (mode, x) => ({
   await p.k('#b-redo'); ok((await p.g()).cp[0] === c1 - 1 && (await p.has('#p-dice .die.rr')), 'redo repeats it');
   await p.ev(() => { const G = g(); G.cp = [0, 0]; G.eq[0].ammo = 0; delete G.used[0].a0; render(); });
   ok(await p.dis('#p-dice .die[data-g=a]:not(.rr):not(.auto)'), 'no rule available: dice cannot be selected');
+  /* re-rolls of the defending player: same choice, same limits */
+  const setD = (mode, x, cp) => p.ev(`() => { const d = D(), G = g(), x = ${JSON.stringify(x)}; d.mode = '${mode}'; G.cp = [3, ${cp}]; d.cond.cover = 'none'; d.aw.r = {}; diceRoll(); for (const k in x) d.res[k] = x[k].map(v => ({ v })); render(); }`);
+  const vals = k => p.ev(`() => D().res.${k}.map(x => [x.v, x.rr || 0])`), marked = () => p.locator('#p-dice .die.sel').evaluateAll(l => l.map(e => e.dataset.g + e.dataset.i).join());
+  for (const [mode, k, x] of [['shoot', 'd', { a: [4, 4, 4, 4], d: [5, 1, 2] }], ['fight', 'b', { a: [4, 4, 4, 4], b: [5, 1, 2, 6] }]]) {
+    await setD(mode, x, 2);
+    await p.k(`[data-a=d-rrs][data-g=${k}][data-k=cr]`); ok((await marked()) === k + '1', `${mode}: Command Re-roll marks the defender's worst dice`);
+    await p.k(`#p-dice .die[data-g=${k}][data-i="2"]`); ok((await marked()) === k + '2', `${mode}: only one dice with Command Re-roll`);
+    await p.shot('defender-' + mode);
+    await p.k('[data-a=d-rrgo]'); G = await p.g();
+    ok(G.cp.join() === '3,1' && (await vals(k)).map(v => v[1]).join() === x[k].map((_, i) => (i === 2 ? 1 : 0)).join(), `${mode}: the defender pays 1CP and one dice is re-rolled`);
+    ok(await p.dis(`#p-dice .die[data-g=${k}][data-i="2"]`), `${mode}: this dice cannot be re-rolled again`);
+    await p.k(`#p-dice .die[data-g=${k}][data-i="1"]`); await p.k('[data-a=d-rr][data-k=cr]');
+    ok((await p.g()).cp[1] === 0 && !(await p.has(`[data-a=d-rrs][data-g=${k}]`)) && (await p.dis(`#p-dice .die[data-g=${k}][data-i="0"]`)), `${mode}: without CP nothing is left to re-roll`);
+    ok(/Ben has no CP left/.test(await p.locator('#p-dice').innerText()), `${mode}: the reason is shown`);
+  }
+  /* one rule, several dice (attacker, defender in a fight) */
+  for (const [k, w, x] of [['b', 'dw', { a: [4, 4, 4, 4], b: [5, 1, 2, 2] }], ['a', 'aw', { a: [5, 1, 2, 2], b: [4, 4, 4, 4] }]]) {
+    const rule = r => p.ev(`() => { ['bal', 'cea', 'rel'].forEach(y => delete D().${w}.r[y]); D().${w}.r.${r} = 1; render(); }`);
+    await setD('fight', x, 0); await rule('cea');
+    await p.k(`[data-a=d-rrs][data-g=${k}][data-k=cea]`); ok((await marked()) === `${k}2,${k}3`, 'Ceaseless marks all dice of one result');
+    await p.k(`#p-dice .die[data-g=${k}][data-i="1"]`); ok((await marked()) === k + '1', 'Ceaseless: another result can be chosen');
+    await p.k('[data-a=d-rrx]'); ok(!(await marked()) && (await vals(k)).every(v => !v[1]), 'cancel re-rolls nothing');
+    await rule('rel');
+    await p.k(`[data-a=d-rrs][data-g=${k}][data-k=rel]`); ok((await marked()) === `${k}1,${k}2,${k}3`, 'Relentless marks all fails');
+    await p.k(`#p-dice .die[data-g=${k}][data-i="1"]`); await p.k(`#p-dice .die[data-g=${k}][data-i="0"]`);
+    await p.shot('relentless-' + k);
+    await p.k('[data-a=d-rrgo]'); ok((await vals(k)).map(v => v[1]).join() === '1,0,1,1', 'Relentless re-rolls exactly the marked dice at once');
+    ok(!(await p.has(`[data-a=d-rrs][data-g=${k}][data-k=rel]`)), 'Relentless is used once per roll');
+    await p.k('#b-undo'); ok((await vals(k)).every(v => !v[1]), 'undo takes back all dice of the re-roll');
+    await p.ev(`() => { delete D().${w}.r.rel; render(); }`);
+  }
+  /* defence dice: Goremongers with a full Gore Tank re-roll several, Sanctifiers all of one result */
+  const own = await p.ev(() => JSON.stringify([S.cfg.p[1], g().used[1]]));
+  for (const [team, ploy, key, want] of [['goremonger', 'Augmented Endurance', 'aef', 'd1,d2'], ['sanctifiers', 'The Emperor Protects', 'emp', 'd1']]) {
+    await p.ev(`() => { S.cfg.p[1].team = '${team}'; S.cfg.p[1].ploys = [{ id: 'zz', n: '${ploy}', t: 'S', c: 1 }]; g().used[1].zz = 1; const o = dOp(1); if (o) o.gore = 2; }`);
+    await setD('shoot', { a: [4, 4, 4, 4], d: [5, 1, 2] }, 0);
+    await p.k(`[data-a=d-rrs][data-g=d][data-k=${key}]`); ok((await marked()) === want, ploy + ' marks ' + want + ', got ' + (await marked()));
+    await p.k('[data-a=d-rrgo]'); ok((await vals('d')).filter(v => v[1]).length === want.split(',').length, ploy + ' re-rolls the marked defence dice');
+  }
+  await p.ev(`() => { const [c, u] = JSON.parse(${JSON.stringify(own)}); S.cfg.p[1] = c; g().used[1] = u; const o = dOp(1); if (o) delete o.gore; }`);
+  await p.ev(() => { D().mode = 'shoot'; g().cp = [0, 0]; render(); });
   await p.k('[data-a=d-clear]');
   /* automatic conditions */
   for (let i = 0; i < 8; i++) await p.k('#step [data-a=w][data-id=b1][data-d="-1"]');
