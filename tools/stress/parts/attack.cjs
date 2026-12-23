@@ -31,7 +31,7 @@ async function attacks(t, app, me, all) {
     const ops = [...new Set(ros)].filter(k => !done.has(k)).map(k => me.ops.find(o => o.k === k));
     ops.forEach(o => done.add(o.k));
     if (!ops.length) continue;
-    const foes = t.quick ? [t.pick(all)] : all;
+    const foes = t.quick ? [t.pick(all.filter(x => x !== me))] : all;
     for (const foe of foes) {
       const fr = t.pick(D.rosters(foe)),
         two = () => { const a = t.pick(TACTICS); let b; do b = t.pick(TACTICS); while (b === a); let c; do c = t.pick(TACTICS); while (c === a || c === b); return [a, b, c]; },
@@ -42,7 +42,9 @@ async function attacks(t, app, me, all) {
         const k = [...new Set(fr)].sort((a, b) => (used[foe.key + a] || 0) - (used[foe.key + b] || 0))[0],
           fop = foe.ops.find(o => o.k === k);
         used[foe.key + k] = (used[foe.key + k] || 0) + 1;
-        await duel(t, app, { me, op, w, foe, fop, tactics, ids: [ros.indexOf(op.k), fr.indexOf(k)] });
+        const x = { me, op, w, foe, fop, tactics, ids: [ros.indexOf(op.k), fr.indexOf(k)] };
+        await duel(t, app, x);
+        for (const extreme of ['miss', 'best']) await duel(t, app, Object.assign({ extreme }, x));
       }
     }
   }
@@ -52,7 +54,7 @@ function situation(t, x) {
     shoot = w[1] === 'R',
     melee = fop.wp.filter(y => y[1] === 'M'),
     dw = shoot ? null : t.pick(melee),
-    odd = p => t.rnd() < p,
+    odd = p => t.rnd() < p && !x.extreme, // an extreme attack meets operatives without wounds and tokens, so that everything it does can be seen
     tok = (team, on) => {
       const r = {};
       if (team === 'plague-marines' && odd(0.4)) r.poison = 1;
@@ -69,7 +71,7 @@ function situation(t, x) {
   if (/Wreathed/.test(w[6])) Object.assign(c, { cover: 'none', obscured: 0, conceal: 0 }); // hits the operatives around it, never in cover or obscured
   return {
     mode: shoot ? 'shoot' : 'fight', att: 'p0' + x.ids[0], def: 'p1' + x.ids[1], weapon: w[0], defWeapon: dw && dw[0], dw, c, acts,
-    put: [{ w: odd(0.5) ? op.w : t.int(1, op.w), tok: tok(foe.key), gore: t.int(0, 2) }, { w: odd(0.5) ? fop.w : t.int(1, fop.w), tok: tok(me.key, 1), gore: t.int(0, 2) }],
+    put: [[op, foe.key], [fop, me.key, 1]].map(([o, enemy, on]) => ({ w: odd(0.5) || x.extreme ? o.w : t.int(1, o.w), tok: tok(enemy, on), gore: t.int(0, 2) })),
   };
 }
 async function duel(t, app, x) {
@@ -77,8 +79,11 @@ async function duel(t, app, x) {
     s = situation(t, x),
     shoot = s.mode === 'shoot',
     dice = () => (shoot ? { a: t.roll(9), d: t.roll(6), resist: t.int(1, 6) } : { a: t.roll(9), b: t.roll(9), r: Array.from({ length: 12 }, t.rnd), resist: t.int(1, 6) }),
-    bulk = Array.from({ length: shoot ? (t.long ? 80 : 20) : t.long ? 12 : 4 }, dice),
+    bulk = Array.from({ length: x.extreme ? 0 : shoot ? (t.long ? 80 : 20) : t.long ? 12 : 4 }, dice),
     hit = dice();
+  /* the attack without any success, and with nothing but critical successes against nothing at all */
+  if (x.extreme) hit.a.fill(x.extreme === 'miss' ? 1 : 6);
+  if (x.extreme) (shoot ? hit.d : hit.b).fill(x.extreme === 'miss' ? 6 : 1);
   t.seen(me.key + op.k + w[0]);
   const base = { mode: s.mode, w, dw: s.dw, c: s.c, acts: s.acts },
     sides = st => Object.assign({ att: { team: me.key, op, tactics: tactics[0], state: st[0] }, def: { team: foe.key, op: fop, tactics: tactics[1], state: st[1] } }, base);

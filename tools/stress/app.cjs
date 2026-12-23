@@ -611,9 +611,28 @@ function LIB(o) {
   };
   /* is the tracker waiting for a D3? */
   T.asks = () => $$('#step .d3b').map(e => e.querySelector('span').textContent.trim());
+  /* the result of a real dice, or without a value: the tracker rolls */
   T.d3 = v => {
-    press($$('#step [data-a=d3]').find(b => +b.dataset.v === v && vis(b)) || 'D3 button ' + v);
+    press($$('#step [data-a=d3]').find(b => (v ? +b.dataset.v === v : !b.dataset.v) && vis(b)) || 'D3 button ' + (v || ''));
     return T.state();
+  };
+  /* a quick roll such as D3+3; returns what the tracker says about it */
+  T.quickRoll = x => {
+    press($$('#side [data-a=qr]').find(b => b.dataset.x === x) || 'button ' + x);
+    return G().log[0];
+  };
+  /* how often a D6 shows each value when the random source of the browser gives every possible byte once */
+  T.spread = () => {
+    const old = crypto.getRandomValues,
+      n = [0, 0, 0, 0, 0, 0];
+    let b = 0;
+    crypto.getRandomValues = a => {
+      a[0] = b++;
+      return a;
+    };
+    while (b < 252) n[d6() - 1]++;
+    crypto.getRandomValues = old;
+    return n;
   };
   /* A whole situation in one go: game: setup, opt: ploys, ops: [operative of player 1, of player 2], put: [values, values],
      active: 0 or 1, acts: actions of the active operative before. Returns the ids. */
@@ -973,7 +992,7 @@ function LIB(o) {
         m = bad.exec(x),
         w = german.exec(x);
       if (m) L.push(`${name}: the text contains "${m[0]}"`);
-      if (w) L.push(`${name}: "${w[0]}" is German: ${around(x, w)}`);
+      if (w) L.push([`${name}: "${w[0]}" is German: ${around(x, w)}`, w[0]]);
       return e;
     };
   /* the info boxes of all names and terms that the tracker can link: ploys, abilities, equipment, ops of all packs, missions ... */
@@ -1011,7 +1030,7 @@ function LIB(o) {
         m = bad.exec(x),
         w = german.exec(x);
       if (m) L.push(`the page "${v}" contains "${m[0]}": ${around(x, m)}`);
-      if (w) L.push(`the page "${v}" contains the German "${w[0]}": ${around(x, w)}`);
+      if (w) L.push([`the page "${v}" contains the German "${w[0]}": ${around(x, w)}`, w[0]]);
       look(setup ? e : document.body, v);
     });
     S.tab = tab;
@@ -1062,7 +1081,7 @@ function LIB(o) {
       const e = document.getElementById(id),
         m = e && bad.exec(e.textContent),
         w = e && german.exec(e.textContent);
-      if (w) L.push(['german', `"${w[0]}" is visible in ${id}`]);
+      if (w) L.push(['german', `"${w[0]}" is visible in ${id}`, w[0]]);
       if (m && !L.some(x => /^(gore|late)$/.test(x[0]))) L.push(['text', `"${m[0]}" is visible in ${id}: …${e.textContent.slice(Math.max(0, m.index - 40), m.index + 40).replace(/\s+/g, ' ')}`]);
     });
     g0.ops.forEach(l => l.forEach(o => o.inc && $$(`#step [data-a=act][data-id="${o.id}"],#step [data-a=ca][data-id="${o.id}"]`).some(vis) && L.push(['deadready', `${o.name} is incapacitated and can still be activated`])));
@@ -1113,9 +1132,9 @@ function LIB(o) {
   T.play = async n => {
     const out = { taps: 0, found: [], seen: {}, undo: 0, cancel: 0, attacks: 0 },
       trail = [],
-      hit = (id, what) => {
+      hit = (id, what, on) => {
         const k = id + what.replace(/\d+/g, '#');
-        if (!out.found.some(f => f.k === k)) out.found.push({ k, id, what, how: trail.slice(-6), tp: G() && G().tp, step: G() && G().step });
+        if (!out.found.some(f => f.k === k)) out.found.push({ k, id, what, on, how: trail.slice(-6), tp: G() && G().tp, step: G() && G().step });
       };
     let plan = [],
       count = {}, // activations of each operative in this Turning Point
@@ -1176,6 +1195,7 @@ function LIB(o) {
         hit('error', er.message);
       }
       out.taps++;
+      if (e.dataset.kz === 'ed-save') await new Promise(r => setTimeout(r)); // nobody taps again before the map is saved; see saveTwice
       if (window.__errs.length > errs) hit('error', window.__errs[window.__errs.length - 1]);
       T.rules().forEach(x => hit(...x));
       const g1 = G();
@@ -1197,14 +1217,14 @@ function LIB(o) {
           c.click();
           out.cancel++;
           count[id]--;
-          if (same(1) !== quiet) hit('cancel', `after "Cancel activation" of ${o.name} the game is not what it was before: ${differ(quiet, same(1))}`);
+          if (same(1) !== quiet) hit('cancel', `after "Cancel activation" of ${o.name} the game is not what it was before: ${differ(quiet, same(1))}`, fields(quiet, same(1)));
         }
       } else if (a === 'st' || a === 'unact') count = {};
       /* undo gives back exactly the state before the tap, redo the state after it */
       else if (!g1.over && S.hist.length === hist + 1 && rnd() < 0.15) {
         const after = same();
         undo();
-        if (same() !== before) hit(same(1) === quiet ? 'undolog' : 'undo', `after undo of "${label}": ${differ(before, same())}`);
+        if (same() !== before) hit(same(1) === quiet ? 'undolog' : 'undo', `after undo of "${label}": ${differ(before, same())}`, label);
         redo();
         if (same() !== after) hit('redo', `after undo and redo of "${label}": ${differ(after, same())}`);
         render();
@@ -1220,11 +1240,38 @@ function LIB(o) {
     out.end = g2 ? { tp: g2.tp, step: g2.step, over: !!g2.over } : null;
     return out;
   };
+  /* the parts of the game in which two states differ; open questions with their kind */
+  const fields = (a, b) => {
+    const [x, y] = [a, b].map(v => JSON.parse(v)),
+      kinds = (l, but) => (l || []).filter(q => !(but || []).some(z => JSON.stringify(z) === JSON.stringify(q))).map(q => q.k);
+    return [...new Set(Object.keys(x).concat(Object.keys(y)))]
+      .filter(k => JSON.stringify(x[k]) !== JSON.stringify(y[k]))
+      .map(k => (k === 'pend' ? 'question ' + [...new Set(kinds(y[k], x[k]).concat(kinds(x[k], y[k])))].join(', ') : k))
+      .join(', ');
+  };
   /* where two states differ */
   const differ = (a, b) => {
     let i = 0;
     while (i < a.length && a[i] === b[i]) i++;
     return `…${a.slice(Math.max(0, i - 50), i + 40)}… instead of …${b.slice(Math.max(0, i - 50), i + 40)}…`;
+  };
+  /* "Save" in the map editor, tapped a second time before the first one is finished; returns the errors of the program */
+  T.saveTwice = async () => {
+    const L = [],
+      on = e => {
+        L.push(e.reason ? e.reason.message : String(e));
+        e.preventDefault();
+      };
+    addEventListener('unhandledrejection', on);
+    S.tab = 'kz';
+    render();
+    document.querySelector('[data-kz=edit]').click();
+    const b = document.querySelector('[data-kz=ed-save]');
+    b.click();
+    b.click();
+    await new Promise(r => setTimeout(r, 100));
+    removeEventListener('unhandledrejection', on);
+    return L;
   };
   /* what is stored in the browser: is it the current game, and how large is it */
   T.stored = () => {

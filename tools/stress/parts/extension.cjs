@@ -73,7 +73,7 @@ async function problems(t, x) {
     await app.run('setup', { teams: [x.key, 'angel-of-death'] });
     const i = await app.run('infos');
     t.count(i.n);
-    i.bad.forEach(e => say('setup', e));
+    i.bad.forEach(e => say('setup', [].concat(e)[0]));
     errors('setup');
   }
   for (const g of games({ data: d }).filter((o, i) => !x.kinds || x.kinds(o, i))) {
@@ -83,7 +83,7 @@ async function problems(t, x) {
       await app.run('start', c, 'fire', {});
       const i = await app.run('infos');
       t.count(i.n);
-      i.bad.forEach(e => say(g.name, e));
+      i.bad.forEach(e => say(g.name, [].concat(e)[0]));
       const r = await app.run('play', t.quick ? 40 : t.long ? 600 : 120);
       t.count(r.taps);
       r.found.filter(f => /^(error|stuck|text)$/.test(f.id)).forEach(f => say(g.name, `${f.what} (last taps: ${f.how.join(' > ')})`));

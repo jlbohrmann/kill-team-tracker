@@ -87,7 +87,7 @@ const sequences = {
               x.apl = y.apl;
               compare(t, w, x, y.actions);
             }
-          for (let n = 0; n < (t.quick ? 1 : t.long ? 10 : 3); n++) await walk(t, app, Object.assign({ counter: n % 3 === 2 }, w));
+          for (let n = t.quick ? 1 : 0; n < (t.long ? 10 : 3); n++) await walk(t, app, Object.assign({ counter: n % 3 === 2 }, w));
         }
       }
     }
@@ -122,8 +122,8 @@ function compare(t, w, x, got) {
     if (!t.check(key, 'actions.missing.unique', () => `${said}: no button for ${u[0]}`)) continue;
     const [, c, off] = got[key];
     t.check(c === ap, 'actions.cost.unique', () => `${said}: ${u[0]} costs ${c}AP instead of ${ap}AP`);
-    if (!why && off) t.find('actions.blocked.' + u[0], `${said}: ${u[0]} is not possible (${off}), but the rules allow it`);
-    else if (why && !off) t.find('actions.allowed.' + u[0], `${said}: ${u[0]} is offered, but the rules forbid it (${why})`);
+    if (!why && off) t.find('actions.blocked.' + u[0], `${said}: ${u[0]} is not possible (${off}), but the rules allow it`, off);
+    else if (why && !off) t.find('actions.allowed.' + u[0], `${said}: ${u[0]} is offered, but the rules forbid it (${why})`, why);
     else if (!why) open.push(key);
   }
   Object.keys(NAME).forEach(k => {
@@ -131,8 +131,8 @@ function compare(t, w, x, got) {
     const why = may(x, k, w.cost),
       [, c, off] = got[k];
     t.count();
-    if (!why && off) t.find('actions.blocked.' + k, `${said}: ${NAME[k]} is not possible (${off}), but the rules allow it`);
-    else if (why && !off) t.find('actions.allowed.' + k, `${said}: ${NAME[k]} is offered, but the rules forbid it (${why})`);
+    if (!why && off) t.find('actions.blocked.' + k, `${said}: ${NAME[k]} is not possible (${off}), but the rules allow it`, off);
+    else if (why && !off) t.find('actions.allowed.' + k, `${said}: ${NAME[k]} is offered, but the rules forbid it (${why})`, why);
     else if (!why) {
       open.push(k);
       const want = x.counter ? null : k === 'fb' && w.team === AoD && w.tactics.includes('Mobile') ? w.cost.fb - 1 : k === 'fgt' && w.op.k === 'pers' && x.done.includes('fgt') ? 0 : w.cost[k];
@@ -244,14 +244,11 @@ const RULES = [
     }
   }],
   ['ploy.early', 'Firefight ploys are not offered when nothing in the game allows them', async s => {
-    const bad = [];
     for (const [team, l] of Object.entries(TIMING)) for (const [n, [op, , no, o]] of Object.entries(l)) for (const at of no) {
       s.o = o;
       await AT[at][1](s, [team, op], team === PM ? [AoD, 'iw'] : [PM, 'icon']);
-      s.t.count();
-      if (!(await s.run('ploy', 0, n))) bad.push(`${n} (${AT[at][0]})`);
+      s.ok(await s.run('ploy', 0, n), `${n} is offered too early (${AT[at][0]})`);
     }
-    s.ok(!bad.length, 'offered too early: ' + bad.join('; '));
   }],
   ['ploy.cost', 'Every ploy costs 1CP and can be used once per Turning Point; Command Re-roll again and again', async s => {
     for (const x of s.t.data.teams) for (const [n, ty] of x.ploys.filter(p => p[1] === 'S')) {
@@ -291,13 +288,14 @@ const RULES = [
     s.ok(!w, `not possible with 0CP (${w}); the CP is only given back after it was paid`);
   }],
   ['wrath', 'Wrath of Vengeance: a second, different action in the same counteraction', async s => {
-    await s.meet([AoD, 'iw'], [PM, 'icon']);
+    await s.meet([AoD, 'iw'], [PM, 'icon'], { tactics: [['Hardy', 'Sharpshooter'], ['Hardy', 'Sharpshooter']] }); // Mobile: Fall Back for 1AP
     await s.run('put', s.a, { order: 'Engage' });
     await s.run('counter', s.a);
     s.is(await s.run('ploy', 0, 'Wrath of Vengeance'), '', 'ploy');
+    s.ok((await s.run('actions')).fb[2], 'an action for 2AP (Fall Back) is possible');
     await s.run('act', 'sht');
     const a = await s.run('actions');
-    s.is([!!a.sht[2], !!a.dash[2]], [true, false], 'after Shoot: Shoot blocked, Dash blocked');
+    s.is([!!a.sht[2], !!a.dash[2], !!a.fb[2]], [true, false, true], 'after Shoot: Shoot blocked, Dash blocked, Fall Back blocked');
     await s.run('act', 'dash');
     s.ok((await s.run('actions')).fgt[2], 'a third action is possible');
   }],

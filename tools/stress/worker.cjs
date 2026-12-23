@@ -3,7 +3,8 @@ const fs = require('fs'),
   path = require('path'),
   crypto = require('crypto');
 const { chromium } = require('playwright'),
-  A = require('./app.cjs');
+  A = require('./app.cjs'),
+  KNOWN = JSON.parse(fs.readFileSync(path.join(__dirname, 'known.json'), 'utf8'));
 
 /* official facts: stress/official/*.json, made with official.py; core.json is written by hand from the core rules */
 function official() {
@@ -35,13 +36,17 @@ async function work(part, o) {
     row: x => void out.rows.push(x), // a line for a table of the report
     /* results for --compare: long lists of numbers as check sums, sentences as they are */
     log: x => { if (typeof x === 'string' && x.length < 400) { flush(); out.log.push(x); } else { chunk.push(JSON.stringify(x)); if (chunk.length >= 500) flush(); } },
-    /* a difference to the official rules. id names the cause, so that the same cause is reported once */
-    find: (id, example) => {
-      const f = (out.finds[id] = out.finds[id] || { n: 0, ex: [] });
+    /* a difference to the official rules. id names the cause, so that the same cause is reported once. on = what exactly is wrong: a known
+       weakness covers only what is listed with it ("on" in known.json), anything else that goes wrong at the same place is new */
+    find: (id, example, on) => {
+      const k = KNOWN[id];
+      if (on && k && k.on && !k.on.includes(on)) id += ': ' + on;
+      const f = (out.finds[id] = out.finds[id] || { n: 0, ex: [], on: [] });
       f.n++;
+      if (on && !f.on.includes(on)) f.on.push(on);
       if (f.ex.length < 5 && !f.ex.includes(example)) f.ex.push(example);
     },
-    check: (ok, id, example) => { t.count(); if (!ok) t.find(id, typeof example === 'function' ? example() : example); return ok; },
+    check: (ok, id, example, on) => { t.count(); if (!ok) t.find(id, typeof example === 'function' ? example() : example, on); return ok; },
     app: async x => { const a = await A.open(br, o.file, x); apps.push(a); if (!t.data) t.data = await a.run('data'); return a; },
     /* all weapons of one type, as printed on the official datacards; teams without a file of official facts with the data of the tracker */
     weapons: ty => {

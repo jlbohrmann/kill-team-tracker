@@ -14,7 +14,8 @@ module.exports = {
       const i = who ? await app.run('infos', [...boxes], tab) : await app.run('linked');
       i.keys.forEach(k => boxes.add(k));
       t.count(i.n);
-      i.bad.forEach(e => t.find(/German/.test(e) ? 'text.german' : 'text.broken', (who ? who + ': ' : '') + e));
+      /* a German word is a list: the sentence about it, the word */
+      i.bad.forEach(e => t.find(Array.isArray(e) ? 'text.german' : 'text.broken', (who ? who + ': ' : '') + [].concat(e)[0], [].concat(e)[1]));
       app.errors.splice(0).forEach(e => t.find('text.error', (who ? who + ': ' : '') + e));
     };
     await look(''); // all names and terms that can be linked

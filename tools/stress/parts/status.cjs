@@ -665,15 +665,10 @@ const LIMITS = [
     s.is((await s.run('state')).pend.filter(p => /Devotion/.test(p)).length, 0, 'offered after the second kill');
   }],
   ['once.equipment', 'Equipment that works once per Turning Point: used state is kept and reset', async s => {
-    const miss = [];
     for (const [team, op, l] of [[AoD, 'iw', ['Purity Seals', 'Tilting Shields', 'Auspex']], [GM, 'asp', ['Chaos Sigil', 'Wrist Chains']], [SA, 'prea', ['Sanctification Orbs', 'Purity Seals', 'Imperial Cult Symbols']]]) {
       await s.meet([team, op], [team === AoD ? PM : AoD, team === AoD ? 'mp' : 'iw'], { equip: [l], active: 0 });
-      for (const n of l) {
-        s.t.count();
-        if (!(await s.run('usable', 0, n))) miss.push(`${n} (${team})`);
-      }
+      for (const n of l) s.ok(await s.run('usable', 0, n), `no button marks ${n} (${team}) as used in this Turning Point`);
     }
-    s.ok(!miss.length, `no button marks them as used in this Turning Point: ${miss.join(', ')}`);
   }],
   ['limited', 'Limited x: the uses of a weapon are counted', async s => {
     const l = [];
@@ -815,7 +810,7 @@ async function tell(t, app, stories, prefix) {
       s.no('the story breaks off: ' + String(e.message).split('\n')[0].replace(/^page.evaluate: (Error: )?/, ''));
     }
     t.log(id + ': ' + s.bad.map(b => b[0]).join('; '));
-    s.bad.forEach(([b, cause]) => t.find(cause || prefix + '.' + id, `${what}. ${b}`));
+    s.bad.forEach(([b, cause]) => t.find(cause || prefix + '.' + id, `${what}. ${b}`, b));
   }
 }
 module.exports.stories = Object.values(GROUPS).flatMap(g => g[0]);

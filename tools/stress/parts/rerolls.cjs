@@ -99,11 +99,43 @@ const STORIES = [
     s.is([await names(s, 'a', 3), await names(s, 'b', 2)], [[], []], 'rules offered during the fight');
   }],
 ];
+/* the dice that the tracker rolls itself; everywhere else the test sets the results */
+const OWN = [
+  ['fair', 'Every value of a D6 is equally likely', async s => {
+    s.is(await s.run('spread'), [42, 42, 42, 42, 42, 42], 'how often each value comes up in 252 rolls that cover every case once');
+  }],
+  ['d3', 'D3: a D6 halved and rounded up', async s => {
+    for (let v = 1; v <= 6; v++) {
+      await s.meet([SA, 'conf'], [AoD, 'iw'], { put: [null, { tok: { blaze: 1 } }], active: 1 });
+      await s.run('dice', [v]);
+      await s.run('d3');
+      s.is((await s.op(s.b)).w, 14 - Math.ceil(v / 2), `wounds after Blaze with a D6 of ${v}`);
+    }
+  }],
+  ['2d3', '2D3: the sum of two D3', async s => {
+    await s.meet([SA, 'salv'], [AoD, 'iw'], { active: 0 });
+    const id = await s.run('idOf', 0, 'prea');
+    await s.run('put', id, { w: 1 });
+    await s.run('act', 'unique:Medikit');
+    await s.run('target', id);
+    await s.run('dice', [5, 1]);
+    await s.run('d3');
+    s.is((await s.op(id)).w, 5, 'wounds after a Medikit with 5 and 1 on the D6');
+  }],
+  ['sum', 'D3+3', async s => {
+    await s.meet([PM, 'icon'], [AoD, 'iw'], { equip: [['mines']], active: 1 });
+    await s.run('show', 'ploy');
+    for (const [v, r] of [[1, 4], [4, 5], [6, 6]]) {
+      await s.run('dice', [v]);
+      s.ok((await s.run('quickRoll', 'D3+3')).includes('= ' + r), `damage of the Mines is not ${r} with a D6 of ${v}`);
+    }
+  }],
+];
+const part = (name, what, stories, prefix) => ({ name, what, run: async t => tell(t, await t.app(), stories, prefix) });
 module.exports = {
-  stories: STORIES,
-  name: 'rerolls',
-  what: 're-rolls of the attacker and the defender: who, how often, which dice',
-  async run(t) {
-    await tell(t, await t.app(), STORIES, 'reroll');
-  },
+  stories: STORIES.concat(OWN),
+  parts: [
+    part('rerolls', 're-rolls of the attacker and the defender: who, how often, which dice', STORIES, 'reroll'),
+    part('dice', 'the dice that the tracker rolls itself: every value equally often, D3, sums', OWN, 'roll'),
+  ],
 };

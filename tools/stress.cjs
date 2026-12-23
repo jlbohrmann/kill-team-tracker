@@ -53,8 +53,9 @@ async function main() {
   /* one list of findings, each with its first examples */
   const finds = {};
   res.forEach(r => Object.entries(r.finds).forEach(([id, f]) => {
-    const x = (finds[id] = finds[id] || { id, part: r.name, n: 0, ex: [] });
+    const x = (finds[id] = finds[id] || { id, part: r.name, n: 0, ex: [], on: [] });
     x.n += f.n;
+    x.on = [...new Set(x.on.concat(f.on))];
     x.ex = x.ex.concat(f.ex).slice(0, 5);
   }));
   const fresh = Object.values(finds).filter(f => !known[f.id]),

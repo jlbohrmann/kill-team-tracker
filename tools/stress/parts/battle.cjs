@@ -77,16 +77,16 @@ const part = i => ({
     const app = await t.app(),
       L = games(t).filter((g, j) => j % PARTS === i),
       n = t.quick ? 120 : t.long ? 4000 : 450;
-    for (const g of L) {
+    for (const g of L) for (let left = n; left > 0; ) {
       const x = setup(t, g.x),
         who = `${g.name}, ${x.teams.map(k => k || 'NPOs').join(' against ')}`,
-        find = (kind, text) => t.find(CAUSE[kind] || 'battle.' + kind, `${KIND[kind] ? KIND[kind] + ': ' : ''}${text}`);
+        find = (kind, text, on) => t.find(CAUSE[kind] || 'battle.' + kind, `${KIND[kind] ? KIND[kind] + ': ' : ''}${text}`, on);
       t.seen(g.name);
       try {
         await app.run('start', x, 'gambit', {});
       } catch (e) {
         find('start', `${who}: the game does not start: ${String(e.message).split('\n')[0]}`);
-        continue;
+        break;
       }
       let over = false,
         late = false, // VP that are no number (a finding of its own) get another value when the game is stored
@@ -98,20 +98,21 @@ const part = i => ({
         const r = await app.run('play', max);
         t.count(r.taps);
         taps += Math.max(1, r.taps);
+        left -= Math.max(1, r.taps);
         Object.keys(r.seen).forEach(k => {
           t.seen(k);
           seen.add(k);
         });
-        r.found.forEach(f => find(f.id, `${f.what} (${who}, TP ${f.tp}, ${f.step}; last taps: ${f.how.join(' > ')})`));
-        over = !r.end || r.end.over;
+        r.found.forEach(f => find(f.id, `${f.what} (${who}, TP ${f.tp}, ${f.step}; last taps: ${f.how.join(' > ')})`, f.on));
+        over = !r.end || r.end.over || r.end.tp > LAST; // Joint Ops do not end by themselves
         late = late || r.found.some(f => f.id === 'late');
         last = r.end || last;
         fights += r.attacks;
         return r;
       };
-      while (taps < n && !over) {
+      while (left > 0 && !over) {
         await app.run('mark');
-        const r = await play(Math.min(150, n));
+        const r = await play(Math.min(150, left));
         /* everything back at once */
         if (!over && t.rnd() < 0.4) {
           const [kind, why] = await app.run('back');
@@ -122,7 +123,7 @@ const part = i => ({
         /* the browser has stored the whole game; the tracker shows the same after it was closed and opened */
         const st = await app.run('stored');
         t.check(st.same, 'battle.stored', `${who}: the stored game is not the current one (${Math.round(st.size / 1000)} kB, ${st.undo} steps of undo)`);
-        t.check(st.size < 3e6, 'battle.size', `${who}: the stored game has ${Math.round(st.size / 1000)} kB after ${st.undo} steps; phones allow about 5000 kB`);
+        t.check(st.size < 1e6, 'battle.size', `${who}: the stored game has ${st.size} characters after ${st.undo} steps in Turning Point ${last.tp}; an iPhone stores about 2,500,000`);
         const a = await app.run('screen');
         await app.reload();
         const b = await app.run('screen');
@@ -139,5 +140,6 @@ const dif = (a, b) => {
   while (i < a.length && a[i] === b[i]) i++;
   return `"…${a.slice(Math.max(0, i - 40), i + 60)}…" and "…${b.slice(Math.max(0, i - 40), i + 60)}…"`;
 };
-const PARTS = 4;
+const PARTS = 4,
+  LAST = 6; // no game takes more Turning Points
 module.exports = { parts: Array.from({ length: PARTS }, (_, i) => part(i)), games, setup };

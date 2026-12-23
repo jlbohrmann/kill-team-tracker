@@ -34,7 +34,7 @@ function table(head, rows) {
 /* x: {res: results of the parts, finds: findings by id, known, fixed: ids that no longer happen, file, options} */
 function write(dir, x) {
   fs.mkdirSync(dir, { recursive: true });
-  const list = Object.values(x.finds).map(f => Object.assign({ new: !x.known[f.id] }, f, x.known[f.id])),
+  const list = Object.values(x.finds).map(f => Object.assign({ new: !x.known[f.id] }, x.known[f.id], f)),
     fresh = list.filter(f => f.new),
     rows = x.res.flatMap(r => r.rows || []),
     sum = k => x.res.reduce((n, r) => n + r[k], 0),

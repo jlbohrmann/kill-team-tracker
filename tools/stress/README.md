@@ -24,7 +24,8 @@ or when `--compare` finds a difference.
 First ask who is wrong. Look up the rule; if the tracker is right, correct the reference. If the tracker is wrong, fix it, or add the id to
 `known.json`: `sev` (critical = wrong without any hint, or not there at all; important = the players have to do it by hand, or something
 forbidden is allowed; small = rare, ambiguous or a matter of convenience), `area`, `title`, `fix`, `code` (where), `part` (which part finds it),
-`chance: true` if only random games find it.
+`chance: true` if only random games find it, `on` (what exactly is wrong; copy it from `findings.json`). An entry with `on` covers nothing
+else: when something else breaks at the same place, it is reported as `NEW <id>: <what>`.
 
 ## New content
 
@@ -37,7 +38,8 @@ are compared with the reference, their tokens are switched on and looked for on 
 1. `python3 -I tools/stress/official.py <slug>` stores the official facts of the team in `official/` (numbers, names, kinds of effects; no
    texts). From then on `stats` compares every number of the tracker with them.
 2. `node tools/stress.cjs --only coverage` lists its rules without a check. For each of them:
-   - it changes dice: one line in `effects.cjs` (`ALWAYS` = always on; `EFFECTS` = ploys, abilities and equipment that are switched on);
+   - it changes dice: one line in `effects.cjs` (`ALWAYS` = always on; `EFFECTS` = ploys, abilities and equipment that are switched on).
+     Once the tracker applies it, the parts `pairs` also play it together with every other rule;
    - it changes wounds, tokens, AP, actions or limits: a story in `parts/status.cjs` or `parts/actions.cjs` (ten lines, copy a similar one);
    - it is about positions or what the players do on the table: one line with the reason in `TEXT` of `parts/coverage.cjs`.
 3. A weapon rule that only this team has: one line in `TEAM_WEAPON_RULES` of `rules.cjs`.
@@ -45,6 +47,13 @@ are compared with the reference, their tokens are switched on and looked for on 
 
 **New Nemesis mission or NPO card**: `official.py --npo`, then `CARDS`, `ON` or a story in `parts/nemesis.cjs`.
 **New killzone rule**: a story in `parts/killzone.cjs`. **Changed official rules**: run `official.py --known` and `--npo` again; `stats` shows what is different.
+
+**Does a new check work?** A check that cannot fail is worth nothing. Build the mistake into a copy of the tracker and run that part:
+
+    cp -r src tools version.json /tmp/try/ && cd /tmp/try       then change one rule in /tmp/try/src
+    python3 tools/build.py && node tools/stress.cjs --quick --only "status tokens" --file /tmp/try/source/artifact.html
+
+It has to print `NEW`. When the suite was built, this was done with more than 200 mistakes.
 
 ## Before and after a clean-up of the code
 

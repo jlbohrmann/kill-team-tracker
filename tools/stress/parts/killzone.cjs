@@ -31,6 +31,10 @@ const STORIES = [
     await s.run('act', 'fgt');
     s.ok((await s.run('actions')).door[2], 'after a Fight action a Door Fight is possible');
   }],
+  ['save.twice', 'Map editor: a second tap on Save while the map is being saved', async s => {
+    await s.meet([SA, 'prea'], [PM, 'icon']);
+    s.is(await s.run('saveTwice'), [], 'errors of the program');
+  }],
 ];
 module.exports = {
   stories: STORIES,

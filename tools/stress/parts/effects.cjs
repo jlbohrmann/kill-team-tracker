@@ -70,6 +70,12 @@ class Situation {
     await app.run('aim', { mode: e.mode, att, def, weapon: wa && wa[0], defWeapon: wb && wb[0], c: this.c });
     this.info = [await app.run('op', me), await app.run('op', it)];
   }
+  /* modifiers of one side: what is always on, and the rule (effect). x = what always() has to know */
+  mods(own, x, effect) {
+    const { e } = this;
+    if (e.extra === 'ALWAYS') return always(own && !effect ? Object.assign(x, { op: '', w: { n: '', x: [], r: {} }, tactics: [], foeTok: {} }) : x);
+    return always(x).concat((effect && (own ? e.own : e.foe)) || []);
+  }
   /* the two sides for the reference; effect = with the modifiers of the rule */
   spec(dice, effect) {
     const { e, foe } = this,
@@ -80,9 +86,7 @@ class Situation {
           isAtt = i === att,
           row = isAtt ? wa : wb,
           w = row ? R.weapon(row) : { n: '', x: [], r: {} };
-        let mods = always({ team: own ? e.team : foe.team, op: own ? e.op : foe.op, att: isAtt, def: !isAtt, shoot: this.shoot, fight: !this.shoot, w, tactics: own ? this.tactics : this.ftactics, moved: isAtt && (e.act || []).some(a => /^(chg|fb|rep)$/.test(a)), foeTok: (own ? e.foeTok : e.tok) || {} });
-        if (e.extra === 'ALWAYS' && own && !effect) mods = always({ team: e.team, op: '', att: isAtt, def: !isAtt, shoot: this.shoot, fight: !this.shoot, w: { n: '', x: [], r: {} }, tactics: [], foeTok: {} });
-        else if (effect && e.extra !== 'ALWAYS') mods = mods.concat((own ? e.own : e.foe) || []);
+        const mods = this.mods(own, { team: own ? e.team : foe.team, op: own ? e.op : foe.op, att: isAtt, def: !isAtt, shoot: this.shoot, fight: !this.shoot, w, tactics: own ? this.tactics : this.ftactics, moved: isAtt && (e.act || []).some(a => /^(chg|fb|rep)$/.test(a)), foeTok: (own ? e.foeTok : e.tok) || {} }, effect);
         return { w, injured: this.info[i].injured, save: +(own ? this.op : this.fop).sv || parseInt((own ? this.op : this.fop).sv, 10), wounds: this.info[i].w, mods, assist: (this.c.assist || [0, 0])[isAtt ? 0 : 1] };
       };
     return { att: side(att), def: side(1 - att), c: this.c, dice };
@@ -138,6 +142,19 @@ class Situation {
   }
 }
 
+/* enemies that can show the effect: [{team, op, w: weapon row or null}] */
+function enemies(t, e) {
+  const need = e.mode === 'fight' ? 'M' : e.role === 'att' ? null : 'R',
+    L = [];
+  t.data.teams.forEach(x => x.ops.forEach(o => (need ? o.wp.filter(w => w[1] === need) : [null]).forEach(w => {
+    if (w && e.foeRule && !e.foeRule.some(k => R.weapon(w).r[k])) return;
+    if (w && e.foeDmg && w[5] < e.foeDmg) return;
+    if (w && /Heavy/.test(w[6]) && e.act) return;
+    if (o.k === 'cher' && e.mode === 'shoot' && e.role === 'att') return; // can hardly be selected as a target
+    L.push({ team: x.key, op: o.k, w });
+  })));
+  return L;
+}
 /* one part per team, so that they run side by side */
 module.exports.parts = [...new Set(EFFECTS.map(e => e.team))].map(team => ({
   name: 'effects ' + team,
@@ -145,23 +162,11 @@ module.exports.parts = [...new Set(EFFECTS.map(e => e.team))].map(team => ({
   async run(t) {
     const app = await t.app(),
       all = t.data.teams;
-    const foes = e => {
-      const need = e.mode === 'fight' ? 'M' : e.role === 'att' ? null : 'R',
-        L = [];
-      all.forEach(x => x.ops.forEach(o => (need ? o.wp.filter(w => w[1] === need) : [null]).forEach(w => {
-        if (w && e.foeRule && !e.foeRule.some(k => R.weapon(w).r[k])) return;
-        if (w && e.foeDmg && w[5] < e.foeDmg) return;
-        if (w && /Heavy/.test(w[6]) && e.act) return;
-        if (o.k === 'cher' && e.mode === 'shoot' && e.role === 'att') return; // can hardly be selected as a target
-        L.push({ team: x.key, op: o.k, w });
-      })));
-      return L;
-    };
     t.results = [];
     for (const e of EFFECTS.filter(x => x.team === team)) {
       const id = [e.team, e.rule, e.note, e.mode, e.role].filter(Boolean).join(', ');
       t.seen(e.team + e.rule);
-      const L = foes(e),
+      const L = enemies(t, e),
         /* one enemy operative of every team, all of them in the long run */
         list = t.long ? L : (t.quick ? [t.pick(L)] : all.map(x => L.filter(y => y.team === x.key)).filter(l => l.length).map(l => t.pick(l)));
       let level = '',
@@ -247,7 +252,7 @@ async function situation(t, app, e, foe, Kind) {
   if (e.field && says) {
     await app.run('field', e.field[0], e.field[1]);
     const m3 = await s.measure(n);
-    if (m3.w === n) return { level: 'tap', ex: 'by the setting that the text asks for' };
+    if (m3.w === n) return { level: 'tap', by: 'field', ex: 'by the setting that the text asks for' };
   }
   /* a firefight ploy: perhaps the button is only there before the ploy is used */
   if (e.fire && pre && !how) {
@@ -258,12 +263,12 @@ async function situation(t, app, e, foe, Kind) {
     if (h2.length) {
       let m4 = await s2.measure(n);
       for (let i = 0; i < 24 && m4.w < n && m4.o === n; i++) m4 = await s2.measure(n); // the same answer with every enemy
-      if (m4.w === n) return { level: 'tap', ex: `only before the ploy is used: ${h2.join(', ')}` };
+      if (m4.w === n) return { level: 'tap', by: 'before', ex: `only before the ploy is used: ${h2.join(', ')}` };
       if (m4.o < n) return { level: 'wrong', ex: `with "${h2.join(', ')}" (only offered before the ploy is used): ${m4.ex}` };
     }
     return { level: says ? 'reminder' : 'reminder', ex: says ? m.ex : 'the text disappears from the dice helper as soon as the ploy is used. ' + m.ex };
   }
   return { level: says ? 'reminder' : 'none', ex: m.ex };
 }
-Object.assign(module.exports, { Situation, situation, LEVEL });
+Object.assign(module.exports, { Situation, situation, enemies, LEVEL });
 module.exports.roster = roster;

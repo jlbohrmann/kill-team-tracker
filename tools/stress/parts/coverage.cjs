@@ -93,7 +93,7 @@ module.exports = {
       const have = x.tokens.map(y => y.n).concat(x.markers);
       f.tokens.forEach(n => {
         const alias = (TOKENS[x.key] || {})[n];
-        t.check(have.some(y => same(y, alias || n)), 'tokens.missing', `${x.name}: the official ${/marker/i.test(n) ? 'marker' : 'token'} "${n}" cannot be shown`);
+        t.check(have.some(y => same(y, alias || n)), 'tokens.missing', `${x.name}: the official ${/marker/i.test(n) ? 'marker' : 'token'} "${n}" cannot be shown`, n);
       });
     });
     /* the tracker explains some weapons as if they were abilities: only NPOs without official facts count with the names of the tracker */
