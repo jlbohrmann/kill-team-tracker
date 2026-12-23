@@ -271,7 +271,7 @@ function demiseHtml(p, i) {
   const x = plx(p.s, p.n) || {},
     L = g().ops[1 - p.s].filter(o => !o.inc && !o.res && !o.esc),
     one = p.n === 'Destructive Demise';
-  if (p.d3) return `<p class="sm">${esc(p.txt)}</p>${d3Html(`Damage to ${esc(p.d3.n)}: D3${p.lv ? ' + ' + p.lv : ''}`, 'pend|' + i)}`;
+  if (p.d3) return `<h3>${esc(p.n)}</h3><p class="sm">${esc(p.txt)}</p>${d3Html(`Damage to ${esc(p.d3.n)}: D3${p.lv ? ' + ' + p.lv : ''}`, 'pend|' + i)}`;
   return `<h3>${esc(p.n)}</h3><p class="sm">${esc(p.txt)} ${esc(x.k || '')}</p><h4 class="ask">${one ? 'Which enemy operative?' : 'Which enemy operatives? Tap each one.'}</h4><div class="acts">${L.map(
     o => `<button data-a="f:pend" data-i="${i}" data-id="${o.id}" ${p.did.includes(o.id) ? 'disabled' : ''}>${esc(o.name)}<i>${p.did.includes(o.id) ? '✓' : `${o.w}/${o.mw} W`}</i></button>`,
   ).join('')}</div><div class="row" style="margin-top:8px"><button ${p.did.length ? 'class="pri"' : ''} data-a="f:pendx" data-i="${i}">${p.did.length ? 'Done' : 'Nobody in range'}</button></div>`;

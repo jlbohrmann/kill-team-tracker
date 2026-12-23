@@ -149,6 +149,13 @@ function screens(mode, variant) {
   add(`${mode} fire counteract`, () => { const G = game('fire'); G.ops[0].forEach(o => { o.st = 'X'; o.order = 'E'; }); render(); });
   const click = (s, i = 0) => { const e = document.querySelectorAll(s)[i]; if (!e) throw Error('no ' + s); if (e.disabled) throw Error('disabled ' + s); e.click(); };
   for (const s of [0, 1]) { base(); ev('startGame()'); J(S.g.ops[s]).forEach((o, i) => add(`${mode} fire act ${o.name}`, () => { const G = game('fire'); if (i % 2) busy(G); G.turn = s; G.act = null; if (s && (mode === 'njo' || mode === 'nvs')) G.cur = { w: 'main', c: 1, ty: 'npo', ap: false, obj: null, bid: 1, bw: null }; ev('startAct')(s, G.ops[s][i].id, false); render(); if (!G.act) return false; if (i % 2 === 0) { const b = [...document.querySelectorAll('#step [data-a=order][data-v=E]')][0]; if (b && !b.disabled) b.click(); } const act = document.querySelector('#step .acts [data-a=do]:not(:disabled)'); if (act && i % 3 === 0) act.click(); })); }
+  /* guided attacks: n taps on the way through the stages, with the questions about ploys (cond = all conditions of the shot are set) */
+  for (const s of [0, 1]) { base(); ev('startGame()'); J(S.g.ops[s]).forEach((o, i) => ['sht', 'fgt'].forEach((k, m) => add(`${mode} attack ${k} ${o.name}`, () => {
+    const G = game('fire'); if (i % 2) busy(G); G.turn = s; G.act = null; if (s && /^n/.test(mode)) G.cur = { w: 'main', c: 1, ty: 'npo', ap: false, obj: null, bid: 1, bw: null };
+    ev('startAct')(s, G.ops[s][i].id, false); if (!G.act) return false; if (G.ops[s][i].tok) G.ops[s][i].tok = {}; G.ops[s][i].order = 'E'; Object.assign(G.act, { ok: 1, cr: m, blz: 1 }); G.act.acts.push([k, 1, m ? 'Fight' : 'Shoot']); G.pend = []; if (i % 2 === 0) G.used = [{}, {}];
+    ev('atkStart')(k); render(); const t = $('#step [data-a=at-tg]'); if (t) t.click(); if (i % 4 === 1) { Object.assign(ev('D()').cond, { cover: 'light', obs: true, van: 1 }); render(); }
+    for (let n = (i + s) % 6; n > 0; n--) { const b = $('#step .react [data-a=at-pass]') && n > 1 ? $('#step .react [data-a=at-pass]') : $('#step [data-a=at-next]') || $('#step [data-a=d-strike]') || $('#step [data-a=d-fpick]'); if (!b || b.disabled) break; b.click(); }
+  }))); }
   tabs(`${mode} game, tab`, ['kz', 'ops', 'vp', 'ploy', 'rules'], () => { busy(game('fire')); });
   /* everything that is folded, unfolded */
   const unfold = s => document.querySelectorAll(s + ' details').forEach(d => (d.open = true));
