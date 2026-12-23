@@ -22,6 +22,7 @@ const KIND = {
   undolog: 'undo also takes back the entry in the log',
   redo: 'redo gives back the state after',
   text: 'no broken text on the screen',
+  german: 'no German word on the screen',
 };
 /* all kinds of games that the tracker knows; a new mode, pack or mission is played without any change here */
 function games(t) {
@@ -76,7 +77,7 @@ const part = i => ({
     for (const g of L) {
       const x = setup(t, g.x),
         who = `${g.name}, ${x.teams.map(k => k || 'NPOs').join(' against ')}`,
-        find = (kind, text) => t.find(kind === 'dead' ? 'state.activeDead' : 'battle.' + kind, `${KIND[kind] ? KIND[kind] + ': ' : ''}${text}`);
+        find = (kind, text) => t.find({ dead: 'state.activeDead', german: 'text.german' }[kind] || 'battle.' + kind, `${KIND[kind] ? KIND[kind] + ': ' : ''}${text}`);
       t.seen(g.name);
       try {
         await app.run('start', x, 'gambit', {});

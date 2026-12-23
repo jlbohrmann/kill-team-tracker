@@ -34,7 +34,8 @@ function LIB(o) {
   if (!o.layout && typeof banShow === 'function') banShow = () => {};
   const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
   const T = {};
-  const bad = /undefined|\bNaN\b|\[object Object\]|\bnull\b/; // never part of a text for players
+  const bad = /undefined|\bNaN\b|\[object Object\]|\bnull\b/, // never part of a text for players
+    german = /\b(und|oder|nicht|wird|sind|Karten|Schaden|Bewegung|Angreifer|Verteidiger)\b|W\u00fcrfel|Verst\u00e4rkung|[A-Z][a-z]+-(Bonus|Test|Karte|Wurf|Phase)|actionen/; // the tracker is English only
   /* ---------- deterministic dice: queued values first, then a seeded sequence ---------- */
   let queue = [],
     seed = 1;
@@ -501,7 +502,7 @@ function LIB(o) {
     return b ? (b.disabled ? b.title || 'off' : '') : null;
   };
   /* a button of the current step by its text */
-  T.tap = text => void press($$('#step button').find(b => vis(b) && b.dataset.a !== 'info' && b.textContent.trim().startsWith(text)) || 'button ' + text);
+  T.tap = (text, where) => void press($$((where || '#step') + ' button').find(b => (where || vis(b)) && b.dataset.a !== 'info' && b.textContent.trim().startsWith(text)) || 'button ' + text);
   T.turn = s => {
     G().turn = s;
     if (G().rot) G().ri = G().rot.indexOf(s);
@@ -935,46 +936,68 @@ function LIB(o) {
     const c = infoContent(k);
     return c ? { t: c.t, h: c.h } : null;
   };
+  /* opens one info box: what is wrong with it is added to L; returns its content as an element */
+  const around = (x, m) => x.slice(Math.max(0, m.index - 60), m.index + 40).replace(/\s+/g, ' '),
+    openBox = (k, name, L) => {
+      let c = null;
+      try {
+        c = infoContent(k);
+      } catch (e) {
+        return void L.push(`${name}: ${e.message}`);
+      }
+      if (!c || !c.t || !c.h) return void L.push(`${name}: no text behind this button`);
+      const e = document.createElement('div');
+      e.innerHTML = c.h;
+      e.title = c.t;
+      const x = c.t + ' ' + e.textContent,
+        m = bad.exec(x),
+        w = german.exec(x);
+      if (m) L.push(`${name}: the text contains "${m[0]}"`);
+      if (w) L.push(`${name}: "${w[0]}" is German: ${around(x, w)}`);
+      return e;
+    };
+  /* the info boxes of all names and terms that the tracker can link: ploys, abilities, equipment, ops of all packs, missions ... */
+  T.linked = () => {
+    glBuild();
+    const L = [],
+      k = [...new Set(Object.values(GLN).flat().map(x => x.k).concat(KW.map(kwKey)))];
+    k.forEach(x => openBox(x, `box "${x}"`, L));
+    return { n: k.length, keys: k, bad: L };
+  };
   /* opens every info box that can be reached now, on all tabs (during the setup: on all pages of the setup), and the boxes inside them.
-     Returns the number of boxes and those that do not open or show broken text */
-  T.infos = () => {
+     known = boxes that were looked at before, only = look only at this tab.
+     Returns the number of boxes, their keys, and those that do not open or show broken text */
+  T.infos = (known, only) => {
     const tab = S.tab,
       page = S.stab,
       setup = S.view === 'setup',
+      old = new Set(known || []),
       seen = {},
       L = [],
       look = (root, from) =>
         $$('[data-a=info]', root).forEach(b => {
           const k = b.dataset.k;
-          if (seen[k]) return;
+          if (seen[k] || old.has(k)) return;
           seen[k] = 1;
-          const name = `"${(b.getAttribute('aria-label') || b.textContent).trim().slice(0, 60)}" (${from})`;
-          let c = null;
-          try {
-            c = infoContent(k);
-          } catch (e) {
-            return void L.push(`${name}: ${e.message}`);
-          }
-          if (!c || !c.t || !c.h) return void L.push(`${name}: no text behind this button`);
-          const e = document.createElement('div');
-          e.innerHTML = c.h;
-          const m = bad.exec(c.t + ' ' + e.textContent);
-          if (m) L.push(`${name}: the text contains "${m[0]}"`);
-          look(e, 'box ' + c.t);
+          const e = openBox(k, `"${(b.getAttribute('aria-label') || b.textContent).trim().slice(0, 60)}" (${from})`, L);
+          if (e) look(e, 'box ' + e.title);
         });
-    (setup ? ['gen', 'p0', 'p1'] : $$('[data-tab]').map(b => b.dataset.tab)).forEach(v => {
+    (only ? [only] : setup ? ['gen', 'p0', 'p1'] : $$('[data-tab]').map(b => b.dataset.tab)).forEach(v => {
       if (setup) S.stab = v;
       else S.tab = v;
       render();
       const e = document.getElementById(setup ? 'setup' : 'side'),
-        m = bad.exec(e.textContent);
-      if (m) L.push(`the page "${v}" contains "${m[0]}": ${e.textContent.slice(Math.max(0, m.index - 60), m.index + 40).replace(/\s+/g, ' ')}`);
-      look(document.body, v);
+        x = e.textContent,
+        m = bad.exec(x),
+        w = german.exec(x);
+      if (m) L.push(`the page "${v}" contains "${m[0]}": ${around(x, m)}`);
+      if (w) L.push(`the page "${v}" contains the German "${w[0]}": ${around(x, w)}`);
+      look(setup ? e : document.body, v);
     });
     S.tab = tab;
     S.stab = page;
     render();
-    return { n: Object.keys(seen).length, bad: L };
+    return { n: Object.keys(seen).length, keys: Object.keys(seen), bad: L };
   };
   /* the fields that the stored data of every built-in team has */
   T.teamFields = () => Object.values(TD).map(t => Object.keys(t)).reduce((a, b) => a.filter(k => b.includes(k)));
@@ -1015,7 +1038,9 @@ function LIB(o) {
     });
     ['step', 'score', 'side'].forEach(id => {
       const e = document.getElementById(id),
-        m = e && bad.exec(e.textContent);
+        m = e && bad.exec(e.textContent),
+        w = e && german.exec(e.textContent);
+      if (w) L.push(['german', `"${w[0]}" is visible in ${id}`]);
       if (m) L.push(['text', `"${m[0]}" is visible in ${id}: …${e.textContent.slice(Math.max(0, m.index - 40), m.index + 40).replace(/\s+/g, ' ')}`]);
     });
     g0.ops.forEach(l => l.forEach(o => o.inc && $$(`#step [data-a=act][data-id="${o.id}"],#step [data-a=ca][data-id="${o.id}"]`).some(vis) && L.push(['deadready', `${o.name} is incapacitated and can still be activated`])));

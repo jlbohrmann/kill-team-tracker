@@ -1,1 +1,957 @@
-{}
+{
+ "dice.tieCrit": {
+  "sev": "critical",
+  "area": "Dice helper",
+  "title": "A critical success gets through although the defender could have blocked it: when a normal and a critical success do the same damage, the tracker blocks the normal one. Blaze tokens are therefore given too often.",
+  "fix": "Block the critical success first when the damage is the same.",
+  "code": "src/dice/roller.js: resolveShot",
+  "part": "attack angel-of-death"
+ },
+ "dice.resistDev": {
+  "sev": "critical",
+  "area": "Dice helper",
+  "title": "Disgustingly Resilient also reduces the damage of Devastating. The official FAQ says that this damage cannot be reduced.",
+  "fix": "Leave the damage of Devastating out of the 4+ rolls.",
+  "code": "src/dice/roller.js: resolveShot",
+  "part": "attack angel-of-death"
+ },
+ "dice.rendAuto": {
+  "sev": "important",
+  "area": "Dice helper",
+  "title": "Rending turns a dice into a critical success that Accurate retained without a roll. The official FAQ says that a dice can be retained only once.",
+  "fix": "Rending only counts normal successes that were rolled.",
+  "code": "src/dice/roller.js: evalAtk",
+  "part": "shoot"
+ },
+ "dice.noIdleBlock": {
+  "sev": "small",
+  "area": "Dice helper",
+  "title": "In a fight a success has to strike when there is nothing to block. The rules also allow a block without effect, for example to keep an enemy alive.",
+  "fix": "Offer \"Block nothing\" as a small second button.",
+  "code": "src/dice/roller.js",
+  "part": "attack angel-of-death"
+ },
+ "reroll.ceaseless.some": {
+  "sev": "small",
+  "area": "Dice helper",
+  "title": "Ceaseless always re-rolls all dice with the chosen result; the rules allow only some of them.",
+  "fix": "Already corrected in version 33.",
+  "code": "src/dice/reroll.js: rrDo",
+  "part": "rerolls"
+ },
+ "tokens.missing": {
+  "sev": "critical",
+  "area": "Statuses and tokens",
+  "title": "13 tokens of the official token guides cannot be shown: 4 of the Goremongers and 9 of the Sanctifiers, most of them mean \"used in this Turning Point\" or \"used in this battle\".",
+  "fix": "Add them to the token table. \"Used\" tokens could be set by the tracker itself when the rule is used, and be removed in the Ready step.",
+  "code": "src/rules/tokens.js: TOKT",
+  "part": "coverage"
+ },
+ "state.activeDead": {
+  "sev": "important",
+  "area": "Statuses and tokens",
+  "title": "An operative that is incapacitated in its own activation (in a fight or through Hot) stays active: it can still act and even regain wounds.",
+  "fix": "End the activation after \"Apply damage\", as the tracker already does when the wounds are changed by hand.",
+  "code": "src/core/rolls.js: actGone, src/dice/roller.js: d-apply, d-fapply",
+  "part": "battle 1"
+ },
+ "state.poison.mirror": {
+  "sev": "important",
+  "area": "Statuses and tokens",
+  "title": "Plague Marines against Plague Marines: nobody ever gets a Poison token. The rule only excludes friendly Plague Marines.",
+  "fix": "Ask for the side instead of the team.",
+  "code": "src/dice/roller.js: d-apply, d-fapply",
+  "part": "attack plague-marines"
+ },
+ "state.doused": {
+  "sev": "critical",
+  "area": "Statuses and tokens",
+  "title": "The Doused token stays on an operative after a fight with a Blaze weapon. It has to be removed after any use of a Blaze weapon against it.",
+  "fix": "The same line as after shooting.",
+  "code": "src/dice/roller.js: d-fapply",
+  "part": "attack sanctifiers"
+ },
+ "status.limited": {
+  "sev": "critical",
+  "area": "Statuses and tokens",
+  "title": "The uses of weapons with Limited x are not counted. The weapons of the Miraculist and all others with this rule can be used again and again.",
+  "fix": "A counter on the weapon button, for example \"1 of 1 used\"; the button is off when none is left.",
+  "code": "src/dice/team-helpers.js: wpPick",
+  "part": "status limits"
+ },
+ "status.carry": {
+  "sev": "small",
+  "area": "Statuses and tokens",
+  "title": "An operative that carries a marker can pick up a second one.",
+  "fix": "Switch the action off with the reason \"already carries a marker\".",
+  "code": "src/rules/action-limits.js: actWhy",
+  "part": "status limits"
+ },
+ "status.carry.dead": {
+  "sev": "important",
+  "area": "Statuses and tokens",
+  "title": "Nothing reminds the players to place the marker of an operative that was incapacitated.",
+  "fix": "A question with a button after the attack, as for Incite the Hunt.",
+  "code": "src/rules/operative-abilities.js: abAfter",
+  "part": "status limits"
+ },
+ "actions.allowed.place": {
+  "sev": "small",
+  "area": "Statuses and tokens",
+  "title": "Place Marker is offered to operatives that carry no marker.",
+  "fix": "Switch the action off without the token \"carries a marker\".",
+  "code": "src/rules/action-limits.js: actWhy",
+  "part": "actions sequences"
+ },
+ "status.equipment.grenade": {
+  "sev": "critical",
+  "area": "Universal equipment",
+  "title": "Frag and krak grenades: the Shoot action becomes possible, but the grenades are not in the list of weapons, and their uses are not counted.",
+  "fix": "Add both as weapons for every operative while the player still has uses, and count them.",
+  "code": "src/dice/team-helpers.js: wpPick",
+  "part": "status limits"
+ },
+ "status.smoke.grenade": {
+  "sev": "critical",
+  "area": "Universal equipment",
+  "title": "Smoke Grenade: no action, no note of standing smoke, no reminder when it disappears (after D3 activations of the next Turning Point).",
+  "fix": "An action for 1AP that puts a smoke marker on the map and counts down the activations.",
+  "code": "src/rules/action-limits.js",
+  "part": "status stats"
+ },
+ "status.stun.grenade": {
+  "sev": "important",
+  "area": "Universal equipment",
+  "title": "Stun Grenade: APL −1 can be set by hand, but there is no action for it. No AP is spent, no D6 is rolled.",
+  "fix": "An action for 1AP that asks for the enemy operatives and rolls the D6.",
+  "code": "src/rules/operative-abilities.js: UACT",
+  "part": "status stats"
+ },
+ "status.ammo": {
+  "sev": "important",
+  "area": "Universal equipment",
+  "title": "Ammo Resupply is not in the list of actions, and its re-roll is offered to every operative instead of the one that used it.",
+  "fix": "An action for 0AP, once per Turning Point, that gives the re-roll to this operative.",
+  "code": "src/dice/reroll.js: rrRules",
+  "part": "status stats"
+ },
+ "status.once.equipment": {
+  "sev": "important",
+  "area": "Universal equipment",
+  "title": "Equipment that works once per Turning Point cannot be marked as used (Purity Seals, Tilting Shields, Auspex, Chaos Sigil, Wrist Chains, Sanctification Orbs, Imperial Cult Symbols).",
+  "fix": "A \"Used\" button in the Ploys & Equipment tab that is reset in the Ready step; the same state could draw the missing tokens.",
+  "code": "src/ui/side-panels.js",
+  "part": "status limits"
+ },
+ "status.equipment.mines": {
+  "sev": "small",
+  "area": "Universal equipment",
+  "title": "Mines: the damage can be rolled, but the tracker does not ask which operative suffers it.",
+  "fix": "Ask for the operative and take off the wounds.",
+  "code": "src/ui/side-panels.js",
+  "part": "status limits"
+ },
+ "status.equipment.barricade": {
+  "sev": "small",
+  "area": "Universal equipment",
+  "title": "Portable Barricade: the action Move with Barricade is missing. Reposition can be used instead, but the shorter distance is not shown.",
+  "fix": "Add the action, or a note at Reposition.",
+  "code": "src/rules/action-limits.js",
+  "part": "status limits"
+ },
+ "actions.equipment.scout": {
+  "sev": "small",
+  "area": "Universal equipment",
+  "title": "Scouting option Equip: a third Utility or Explosive Grenade can be taken by choosing the other kind.",
+  "fix": "Count both kinds of a group together.",
+  "code": "src/core/history.js: eqUses",
+  "part": "actions rules"
+ },
+ "effect.none.angel-of-death.Purity Seals": {
+  "sev": "critical",
+  "area": "Angels of Death",
+  "title": "Purity Seals (with two failed dice one of them becomes a normal success) are neither applied nor mentioned.",
+  "fix": "A button in the dice helper when the equipment was selected and was not used in this Turning Point.",
+  "code": "src/dice/team-helpers.js: dOpt",
+  "part": "effects angel-of-death"
+ },
+ "effect.none.angel-of-death.Tilting Shields": {
+  "sev": "critical",
+  "area": "Angels of Death",
+  "title": "Tilting Shields (the enemy retains critical successes only with a 6) are neither applied nor mentioned.",
+  "fix": "A button in the dice helper when the equipment was selected and was not used in this Turning Point.",
+  "code": "src/dice/team-helpers.js: dOpt",
+  "part": "effects angel-of-death"
+ },
+ "effect.none.angel-of-death.Auspex": {
+  "sev": "critical",
+  "area": "Angels of Death",
+  "title": "Auspex (enemy operatives within 8\" cannot be obscured) is neither applied nor mentioned.",
+  "fix": "A button in the dice helper when the equipment was selected and was not used in this Turning Point.",
+  "code": "src/dice/team-helpers.js: dOpt",
+  "part": "effects angel-of-death"
+ },
+ "effect.none.angel-of-death.Grenadier": {
+  "sev": "critical",
+  "area": "Angels of Death",
+  "title": "Grenadier (Assault Intercessor Grenadier): frag and krak grenades with a better Hit are not offered as weapons.",
+  "fix": "Together with the grenades of the universal equipment.",
+  "code": "src/dice/team-helpers.js: wpPick",
+  "part": "effects angel-of-death"
+ },
+ "effect.reminder.angel-of-death.Indomitus": {
+  "sev": "important",
+  "area": "Angels of Death",
+  "title": "Indomitus is only a text in the dice helper.",
+  "fix": "Apply it while the ploy is active: with two failed defence dice one of them becomes a normal success.",
+  "code": "src/dice/roller.js: defPlan",
+  "part": "effects angel-of-death"
+ },
+ "effect.reminder.angel-of-death.Transhuman Physiology": {
+  "sev": "important",
+  "area": "Angels of Death",
+  "title": "Transhuman Physiology is only a text, and the text disappears from the dice helper as soon as the ploy is used.",
+  "fix": "Change one normal success of the defence into a critical one while the ploy is used.",
+  "code": "src/dice/roller.js: defPlan",
+  "part": "effects angel-of-death"
+ },
+ "effect.wrong.angel-of-death.Shock Assault": {
+  "sev": "important",
+  "area": "Angels of Death",
+  "title": "Shock Assault: the button for Shock disappears as soon as the ploy is used, and the 1 additional damage of the first strike is never added.",
+  "fix": "Apply both to this fight while the ploy is used.",
+  "code": "src/dice/roller.js",
+  "part": "effects angel-of-death"
+ },
+ "status.once.halo": {
+  "sev": "important",
+  "area": "Angels of Death",
+  "title": "The card of the Captain does not show that Iron Halo has been used (once per battle).",
+  "fix": "A token \"Iron Halo used\".",
+  "code": "src/rules/tokens.js: TOKT",
+  "part": "status limits"
+ },
+ "status.once.leader.lost": {
+  "sev": "small",
+  "area": "Angels of Death",
+  "title": "Heroic Leader: the free ploy that was not used stays, also for other operatives and later Turning Points.",
+  "fix": "Forget it at the end of the activation.",
+  "code": "src/rules/operative-abilities.js: f:hl",
+  "part": "status limits"
+ },
+ "status.once.leader.doctrine": {
+  "sev": "important",
+  "area": "Angels of Death",
+  "title": "Heroic Leader: the third option (Combat Doctrine at the start of an activation) is missing.",
+  "fix": "Offer Combat Doctrine in the first step of the activation.",
+  "code": "src/rules/operative-abilities.js: f:hl",
+  "part": "status limits"
+ },
+ "actions.ploy.reliquaries": {
+  "sev": "important",
+  "area": "Angels of Death",
+  "title": "Chapter Reliquaries: Wrath of Vengeance still costs 1CP with an Engage order.",
+  "fix": "0CP when the equipment was selected and the operative has an Engage order.",
+  "code": "src/rules/faction-rules.js: frCost",
+  "part": "actions rules"
+ },
+ "actions.ploy.doctrine0": {
+  "sev": "small",
+  "area": "Angels of Death",
+  "title": "Doctrine Warfare: Combat Doctrine for 0CP is not possible without any CP, because the CP is only given back after it was paid.",
+  "fix": "Ask for the price after the choice of the doctrine, or show it as possible with 0CP.",
+  "code": "src/ui/gambit.js: ployWhy",
+  "part": "actions rules"
+ },
+ "actions.adjust": {
+  "sev": "important",
+  "area": "Angels of Death",
+  "title": "Adjust Doctrine can be used although Combat Doctrine was not used in this Turning Point.",
+  "fix": "Switch it off with this reason.",
+  "code": "src/ui/gambit.js: PLOYT",
+  "part": "actions rules"
+ },
+ "actions.wrath.heavy": {
+  "sev": "small",
+  "area": "Angels of Death",
+  "title": "Wrath of Vengeance: after a shot with a Heavy weapon a move is still possible in the same counteraction.",
+  "fix": "Use the same limits as in an activation.",
+  "code": "src/rules/action-limits.js: actWhy",
+  "part": "actions rules"
+ },
+ "effect.none.plague-marines.Plague Rounds": {
+  "sev": "critical",
+  "area": "Plague Marines",
+  "title": "Plague Rounds (Poison and Severe for bolt pistols and boltguns) are neither applied nor mentioned.",
+  "fix": "Add the weapon rules when the equipment was selected.",
+  "code": "src/dice/team-helpers.js: dOpt",
+  "part": "effects plague-marines"
+ },
+ "effect.none.plague-marines.Grenadier": {
+  "sev": "critical",
+  "area": "Plague Marines",
+  "title": "Grenadier (Plague Marine Bombardier): frag and krak grenades with a better Hit are not offered as weapons.",
+  "fix": "Together with the grenades of the universal equipment.",
+  "code": "src/dice/team-helpers.js: wpPick",
+  "part": "effects plague-marines"
+ },
+ "effect.reminder.plague-marines.Contagion": {
+  "sev": "important",
+  "area": "Plague Marines",
+  "title": "Contagion (Move −2\", Hit 1 worse) is only a text in the dice helper, and it cannot be shown on the enemy operative.",
+  "fix": "A checkbox \"Contagion applies\" beside the enemy operative that changes the Hit.",
+  "code": "src/dice/roller.js: evalAtk",
+  "part": "effects plague-marines"
+ },
+ "effect.reminder.plague-marines.Sickening Resilience": {
+  "sev": "important",
+  "area": "Plague Marines",
+  "title": "Sickening Resilience is only a text, and the text disappears as soon as the ploy is used.",
+  "fix": "Subtract 1 from every damage until the end of the activation, without a roll.",
+  "code": "src/dice/roller.js: resolveShot",
+  "part": "effects plague-marines"
+ },
+ "effect.reminder.plague-marines.Curse of Rot": {
+  "sev": "important",
+  "area": "Plague Marines",
+  "title": "Curse of Rot (each 3 of the enemy is lost and inflicts 1 damage) is only a text, and the text disappears as soon as the ploy is used.",
+  "fix": "Remove the dice with a 3 and take off the wounds while the ploy is used.",
+  "code": "src/dice/roller.js",
+  "part": "effects plague-marines"
+ },
+ "status.poison.vents": {
+  "sev": "critical",
+  "area": "Plague Marines",
+  "title": "Poison Vents: D3 damage instead of 1, or a token on a 3, is neither applied nor mentioned when an operative is activated.",
+  "fix": "Ask at the activation of an enemy operative when the equipment was selected.",
+  "code": "src/core/events.js: act",
+  "part": "status tokens"
+ },
+ "status.poison.virulent": {
+  "sev": "important",
+  "area": "Plague Marines",
+  "title": "Virulent Poison: the tracker does not ask which operative gets the token.",
+  "fix": "A question with the enemy operatives as buttons, as for Incite the Hunt.",
+  "code": "src/rules/faction-rules.js",
+  "part": "status tokens"
+ },
+ "status.poison.flail": {
+  "sev": "important",
+  "area": "Plague Marines",
+  "title": "Flail of Corruption (Flail action): damage and Poison tokens have to be set by hand.",
+  "fix": "Ask for the operatives within 2\" and apply D3+2 damage to each.",
+  "code": "src/rules/operative-abilities.js: f:ua",
+  "part": "status tokens"
+ },
+ "status.poison.demise": {
+  "sev": "important",
+  "area": "Plague Marines",
+  "title": "Poisonous Demise: tokens and damage have to be set by hand.",
+  "fix": "Ask for the operatives within 3\".",
+  "code": "src/rules/faction-rules.js",
+  "part": "status tokens"
+ },
+ "status.nurglings": {
+  "sev": "important",
+  "area": "Plague Marines",
+  "title": "Nurglings: the tracker does not ask which operative gets APL −1.",
+  "fix": "A question with the enemy operatives as buttons.",
+  "code": "src/rules/faction-rules.js",
+  "part": "status stats"
+ },
+ "actions.ploy.icon": {
+  "sev": "important",
+  "area": "Plague Marines",
+  "title": "Icon of Contagion: there is no way to use Contagion for 0CP while the Icon Bearer is in enemy territory.",
+  "fix": "A second button \"0CP (Icon Bearer in enemy territory)\".",
+  "code": "src/rules/faction-rules.js: frCost",
+  "part": "actions rules"
+ },
+ "status.limited.blight": {
+  "sev": "important",
+  "area": "Plague Marines",
+  "title": "Blight Grenades can be used more than twice per battle.",
+  "fix": "Count the uses.",
+  "code": "src/dice/team-helpers.js: wpPick",
+  "part": "status limits"
+ },
+ "effect.none.goremonger.Gory Totem": {
+  "sev": "critical",
+  "area": "Goremongers",
+  "title": "Gory Totem: enemies within 3\" of the marker cannot re-roll their attack dice. The tracker still offers re-rolls and does not mention it.",
+  "fix": "A checkbox \"within 3 inches of the Gory Totem\" that hides the re-rolls.",
+  "code": "src/dice/reroll.js: rrRules",
+  "part": "effects goremonger"
+ },
+ "effect.none.goremonger.Chaos Sigil": {
+  "sev": "critical",
+  "area": "Goremongers",
+  "title": "Chaos Sigil (Piercing is 1 lower for one shot) is neither applied nor mentioned.",
+  "fix": "A button in the dice helper when the equipment was selected and was not used in this Turning Point.",
+  "code": "src/dice/roller.js: defPlan",
+  "part": "effects goremonger"
+ },
+ "effect.none.goremonger.Wrist Chains": {
+  "sev": "critical",
+  "area": "Goremongers",
+  "title": "Wrist Chains: the melee weapons that can be thrown (Range 2\") are not offered for shooting.",
+  "fix": "Add them as ranged weapons when the equipment was selected.",
+  "code": "src/dice/team-helpers.js: wpPick",
+  "part": "effects goremonger"
+ },
+ "effect.reminder.goremonger.Gory Tenacity": {
+  "sev": "important",
+  "area": "Goremongers",
+  "title": "Gory Tenacity (the damage of the first strike against a Goremonger is halved) is only a text.",
+  "fix": "Apply it while the ploy is active.",
+  "code": "src/dice/roller.js",
+  "part": "effects goremonger"
+ },
+ "effect.tap.goremonger.Unbridled Aggression": {
+  "sev": "small",
+  "area": "Goremongers",
+  "title": "Unbridled Aggression needs one more tap (\"Set Severe\") and is only offered before the ploy is used.",
+  "fix": "Switch it on when the ploy is used.",
+  "code": "src/dice/team-helpers.js: autoOpt",
+  "part": "effects goremonger"
+ },
+ "status.gore.transfusion.late": {
+  "sev": "important",
+  "area": "Goremongers",
+  "title": "Transfusion Ritual: when a Sanguavitae rule is used before the other operative is chosen, the Gore Tank drops below empty and the screen shows \"Gore Tank: undefined\".",
+  "fix": "Check the tank again when the operative is chosen, or pay when the action starts.",
+  "code": "src/rules/operative-abilities.js: f:tg",
+  "part": "status gore"
+ },
+ "status.gore.rake": {
+  "sev": "important",
+  "area": "Goremongers",
+  "title": "Rake: the D3 is rolled, but the wounds have to be taken off by hand.",
+  "fix": "Ask for the enemy operative.",
+  "code": "src/rules/operative-abilities.js: f:sv",
+  "part": "status gore"
+ },
+ "status.gore.drag": {
+  "sev": "important",
+  "area": "Goremongers",
+  "title": "Drag: the player may discard successes after moving the target, but there is nothing to tap; the full damage is applied.",
+  "fix": "A \"discard\" button beside each unblocked success.",
+  "code": "src/rules/operative-abilities.js: abShotNotes",
+  "part": "status gore"
+ },
+ "status.gore.demise": {
+  "sev": "important",
+  "area": "Goremongers",
+  "title": "Destructive Demise: the damage is not rolled and not applied.",
+  "fix": "Ask for the operatives within 2\" and roll D3, D3+1 or D3+2 by the level of the tank.",
+  "code": "src/rules/faction-rules.js",
+  "part": "status gore"
+ },
+ "status.gore.lacerate": {
+  "sev": "important",
+  "area": "Goremongers",
+  "title": "Lacerate Flesh can be used although the Gore Tank is not empty, and the tank does not go up.",
+  "fix": "Switch it off with a tank that is not empty; +1 now, −1 or D3 damage at the end of the activation.",
+  "code": "src/rules/faction-rules.js",
+  "part": "status gore"
+ },
+ "status.gore.surge": {
+  "sev": "small",
+  "area": "Goremongers",
+  "title": "Surge can be used without a Charge or Reposition action.",
+  "fix": "Switch it off without one of these actions.",
+  "code": "src/rules/faction-rules.js: sgvWhy",
+  "part": "status gore"
+ },
+ "actions.bloodlust.team": {
+  "sev": "important",
+  "area": "Goremongers",
+  "title": "Obsessive Bloodlust can be used by several Aspirants in the same Turning Point. It is once per Turning Point for the team.",
+  "fix": "Store it for the team, not for the operative.",
+  "code": "src/rules/operative-abilities.js: f:ob",
+  "part": "actions rules"
+ },
+ "status.cadaver": {
+  "sev": "small",
+  "area": "Goremongers",
+  "title": "Bloody Cadaver: in the Ready step nothing reminds the player of the Gore Tank +1.",
+  "fix": "A line in the Ready step while the marker is on the map.",
+  "code": "src/ui/steps.js",
+  "part": "status limits"
+ },
+ "effect.none.sanctifiers.Purity Seals": {
+  "sev": "critical",
+  "area": "Sanctifiers",
+  "title": "Purity Seals (with two failed dice one of them becomes a normal success) are neither applied nor mentioned.",
+  "fix": "A button in the dice helper when the equipment was selected and was not used in this Turning Point.",
+  "code": "src/dice/team-helpers.js: dOpt",
+  "part": "effects sanctifiers"
+ },
+ "effect.none.sanctifiers.Imperial Cult Symbols": {
+  "sev": "critical",
+  "area": "Sanctifiers",
+  "title": "Imperial Cult Symbols (a critical success of the shooter becomes a normal one) are neither applied nor mentioned.",
+  "fix": "A button in the dice helper when the equipment was selected and was not used in this Turning Point.",
+  "code": "src/dice/team-helpers.js: dOpt",
+  "part": "effects sanctifiers"
+ },
+ "effect.reminder.sanctifiers.Rosarius": {
+  "sev": "important",
+  "area": "Sanctifiers",
+  "title": "Rosarius (the damage of one normal success is ignored) is only a text, and the text disappears as soon as the ploy is used.",
+  "fix": "Take one normal success out of the damage while the ploy is used.",
+  "code": "src/dice/roller.js",
+  "part": "effects sanctifiers"
+ },
+ "effect.tap.sanctifiers.Zealous Persecution": {
+  "sev": "small",
+  "area": "Sanctifiers",
+  "title": "Zealous Persecution needs one more tap (\"Set Lethal 5+\").",
+  "fix": "Switch it on while the ploy is active.",
+  "code": "src/dice/team-helpers.js: autoOpt",
+  "part": "effects sanctifiers"
+ },
+ "status.blaze.first": {
+  "sev": "important",
+  "area": "Sanctifiers",
+  "title": "Blaze: actions are possible although the damage of the token has not been rolled yet, so it can be forgotten.",
+  "fix": "Block the actions until the D3 is rolled.",
+  "code": "src/rules/action-limits.js: actWhy",
+  "part": "status tokens"
+ },
+ "status.blaze.redeemed": {
+  "sev": "important",
+  "area": "Sanctifiers",
+  "title": "Redeemed Through Fire: the tracker does not ask which operatives within 2\" get a Blaze token.",
+  "fix": "A question with all operatives as buttons.",
+  "code": "src/rules/faction-rules.js",
+  "part": "status tokens"
+ },
+ "status.doused.orb": {
+  "sev": "critical",
+  "area": "Sanctifiers",
+  "title": "Sanctification Orb: the action is missing. No AP is spent, no D6 is rolled, the limit of once per Turning Point is not checked; Doused has to be set by hand.",
+  "fix": "An action for 1AP that asks for the enemy operatives and rolls a D6 for each.",
+  "code": "src/rules/operative-abilities.js: UACT",
+  "part": "status tokens"
+ },
+ "status.doused.rack": {
+  "sev": "critical",
+  "area": "Sanctifiers",
+  "title": "Sanctification Rack (Conflagrator): the same action is missing here as well.",
+  "fix": "The same action, also without the equipment.",
+  "code": "src/rules/operative-abilities.js: UACT",
+  "part": "status tokens"
+ },
+ "status.bladed.attacker": {
+  "sev": "critical",
+  "area": "Sanctifiers",
+  "title": "Bladed Stance (Death Cult Assassin) works only when retaliating. When the Assassin fights, nothing is offered.",
+  "fix": "Show the same button for the attacker.",
+  "code": "src/rules/operative-abilities.js: d-bs",
+  "part": "status limits"
+ },
+ "status.persecutor": {
+  "sev": "important",
+  "area": "Sanctifiers",
+  "title": "Merciless Castigation: the free second Fight is offered although the enemy operative was incapacitated.",
+  "fix": "Offer it only when nobody was incapacitated in the first Fight.",
+  "code": "src/rules/operative-abilities.js: uaWhy",
+  "part": "status limits"
+ },
+ "status.once.miracle": {
+  "sev": "important",
+  "area": "Sanctifiers",
+  "title": "The card of the Miraculist does not show that Miracle has been used (once per battle).",
+  "fix": "The official Miracle token.",
+  "code": "src/rules/tokens.js: TOKT",
+  "part": "status limits"
+ },
+ "status.texts": {
+  "sev": "important",
+  "area": "Sanctifiers",
+  "title": "Ecclesiarchy Texts: nothing reminds the player of the roll in the Ready step (3D6 below the wounds of the ORATOR gives 1CP).",
+  "fix": "A roll button in the Ready step.",
+  "code": "src/ui/steps.js",
+  "part": "status limits"
+ },
+ "stats.weaponrule.team": {
+  "sev": "small",
+  "area": "Sanctifiers",
+  "title": "The weapon rules Wreathed and Twin Torrent (Miraculist, Conflagrator) are not explained on the datacard.",
+  "fix": "Add two short texts.",
+  "code": "src/rules",
+  "part": "stats"
+ },
+ "actions.ploy.early": {
+  "sev": "important",
+  "area": "Actions, ploys and turn order",
+  "title": "Eight firefight ploys are offered when their text does not allow them yet, for example Transhuman Physiology without a shot or Poisonous Demise while everybody lives.",
+  "fix": "Give every ploy an entry in the table of times (own activation, enemy activation, after a Charge, after an incapacitation …).",
+  "code": "src/ui/gambit.js: PLOYT",
+  "part": "actions rules"
+ },
+ "actions.astartes.bolt": {
+  "sev": "important",
+  "area": "Actions, ploys and turn order",
+  "title": "Astartes: two Shoot actions are possible without a bolt weapon. One of them has to use one (Plague Marines: bolt pistol, boltgun or PSYCHIC).",
+  "fix": "Offer only bolt weapons for the second shot when the first one was something else.",
+  "code": "src/dice/team-helpers.js: wpPick",
+  "part": "actions rules"
+ },
+ "actions.astartes.heavy": {
+  "sev": "important",
+  "area": "Actions, ploys and turn order",
+  "title": "Astartes: the second Shoot action with the same heavy bolter or bolt sniper rifle costs 1 additional AP. The tracker takes only 1AP and does not mention it.",
+  "fix": "Raise the cost of the second Shoot action, or remind the player.",
+  "code": "src/rules/faction-rules.js: frCost",
+  "part": "actions rules"
+ },
+ "actions.counter.once": {
+  "sev": "small",
+  "area": "Actions, ploys and turn order",
+  "title": "Counteract: the limit of 2\" of movement is not mentioned.",
+  "fix": "One line in the box of the counteraction.",
+  "code": "src/ui/steps.js",
+  "part": "actions rules"
+ },
+ "actions.team.legal": {
+  "sev": "important",
+  "area": "Setup",
+  "title": "Some kill teams that are not legal are accepted without a hint: a Champion as a sixth man too many, missing leader, Sanctifiers without the Cherub.",
+  "fix": "Check the selection rule of each team and show a yellow line.",
+  "code": "src/ui/setup-split.js: ssWarn",
+  "part": "actions rules"
+ },
+ "actions.tactics.veteran": {
+  "sev": "important",
+  "area": "Setup",
+  "title": "Chapter Veteran: the game starts without the additional Chapter Tactic of the Sergeant, and nothing points it out.",
+  "fix": "Ask for it, or show a yellow line.",
+  "code": "src/ui/setup-split.js: ssWarn",
+  "part": "actions rules"
+ },
+ "effect.none.nemesis.Blitz": {
+  "sev": "critical",
+  "area": "Nemesis operatives",
+  "title": "Blitz (Severe and Shock for melee weapons after a Charge) is neither applied nor mentioned in the dice helper.",
+  "fix": "Switch it on after a Charge.",
+  "code": "src/nemesis/operatives.js: nemProf",
+  "part": "nemesis traits"
+ },
+ "effect.none.nemesis.Duellist": {
+  "sev": "critical",
+  "area": "Nemesis operatives",
+  "title": "Duellist (one success is resolved before the fight, only to block) is neither applied nor mentioned in the dice helper.",
+  "fix": "The button that Bladed Stance already has.",
+  "code": "src/nemesis/operatives.js: nemProf",
+  "part": "nemesis traits"
+ },
+ "effect.none.nemesis.Focused Targeting": {
+  "sev": "critical",
+  "area": "Nemesis operatives",
+  "title": "Focused Targeting (Punishing without another action in this activation) is neither applied nor mentioned in the dice helper.",
+  "fix": "Switch it on when no other action was performed.",
+  "code": "src/nemesis/operatives.js: nemProf",
+  "part": "nemesis traits"
+ },
+ "effect.none.nemesis.Close-range Lethality": {
+  "sev": "critical",
+  "area": "Nemesis operatives",
+  "title": "Close-range Lethality (Lethal 5+ or Severe against the closest target within 8\") is neither applied nor mentioned in the dice helper.",
+  "fix": "A checkbox in the dice helper.",
+  "code": "src/nemesis/operatives.js: nemProf",
+  "part": "nemesis traits"
+ },
+ "effect.none.nemesis.Shielded": {
+  "sev": "critical",
+  "area": "Nemesis operatives",
+  "title": "Shielded (once per battle the damage of one attack dice is ignored) is neither applied nor mentioned in the dice helper.",
+  "fix": "Let the player tap the dice, and mark it as used.",
+  "code": "src/nemesis/operatives.js: nemProf",
+  "part": "nemesis traits"
+ },
+ "effect.none.nemesis.Shrouded": {
+  "sev": "critical",
+  "area": "Nemesis operatives",
+  "title": "Shrouded (from more than 8\" away the attack dice cannot be re-rolled) is neither applied nor mentioned in the dice helper.",
+  "fix": "A checkbox that hides the re-rolls.",
+  "code": "src/nemesis/operatives.js: nemProf",
+  "part": "nemesis traits"
+ },
+ "effect.none.nemesis.Defenders of the Imperium": {
+  "sev": "critical",
+  "area": "Nemesis operatives",
+  "title": "Defenders of the Imperium (one defence dice is a normal success in the own territory) is neither applied nor mentioned in the dice helper.",
+  "fix": "A checkbox in the dice helper.",
+  "code": "src/nemesis/operatives.js: nemProf",
+  "part": "nemesis traits"
+ },
+ "effect.none.nemesis.Supporting Fire": {
+  "sev": "critical",
+  "area": "Nemesis operatives",
+  "title": "Supporting Fire (Accurate 1 within 3\" of another friendly operative) is neither applied nor mentioned in the dice helper.",
+  "fix": "A checkbox in the dice helper.",
+  "code": "src/nemesis/operatives.js: nemProf",
+  "part": "nemesis traits"
+ },
+ "effect.wrong.nemesis.Waaagh!": {
+  "sev": "small",
+  "area": "Nemesis operatives",
+  "title": "Waaagh! together with Fury: the Hit of ranged weapons is only 1 worse instead of 2.",
+  "fix": "Add both changes.",
+  "code": "src/nemesis/operatives.js: nemProf",
+  "note": "The rules do not say it clearly; changes to a stat normally add up.",
+  "part": "nemesis traits"
+ },
+ "nemesis.faction.tactics": {
+  "sev": "critical",
+  "area": "Nemesis operatives",
+  "title": "The Nemesis of a player gets the Chapter Tactics of the kill team. A Nemesis has no faction rules.",
+  "fix": "Leave Nemesis operatives out of all faction rules.",
+  "code": "src/dice/team-helpers.js: autoOpt",
+  "part": "nemesis faction"
+ },
+ "nemesis.faction.ploys": {
+  "sev": "critical",
+  "area": "Nemesis operatives",
+  "title": "The Nemesis of a player gets strategy ploys of the kill team (Combat Doctrine, Lumbering Death …).",
+  "fix": "Leave Nemesis operatives out of all faction rules.",
+  "code": "src/dice/team-helpers.js: autoOpt, src/dice/reroll.js: rrRules",
+  "part": "nemesis faction"
+ },
+ "nemesis.faction.rules": {
+  "sev": "critical",
+  "area": "Nemesis operatives",
+  "title": "The Nemesis of a player gets faction rules of the kill team, for example Disgustingly Resilient.",
+  "fix": "Leave Nemesis operatives out of all faction rules.",
+  "code": "src/dice/team-helpers.js: autoOpt",
+  "part": "nemesis faction"
+ },
+ "nemesis.crushing": {
+  "sev": "critical",
+  "area": "Nemesis operatives",
+  "title": "Crushing Impact (D3+3 damage after a Charge) is not mentioned.",
+  "fix": "A question with the enemy operatives after the Charge.",
+  "code": "src/nemesis/firefight.js",
+  "part": "nemesis rules"
+ },
+ "nemesis.demise": {
+  "sev": "critical",
+  "area": "Nemesis operatives",
+  "title": "Violent Demise (D6+1 damage within 3\") is not mentioned when the Nemesis is incapacitated.",
+  "fix": "A question with all operatives.",
+  "code": "src/nemesis/firefight.js",
+  "part": "nemesis rules"
+ },
+ "nemesis.allegiance": {
+  "sev": "small",
+  "area": "Nemesis operatives",
+  "title": "A Nemesis whose allegiance does not match the kill team is accepted without a hint.",
+  "fix": "A yellow line in the setup.",
+  "code": "src/ui/setup.js: setupProblem",
+  "part": "nemesis rules"
+ },
+ "npo.ability.Shield": {
+  "sev": "critical",
+  "area": "NPOs of the Nemesis Dossier",
+  "title": "Lychguard, Shield: Piercing 1 always takes a defence dice. Against this NPO it does so only with a critical success.",
+  "fix": "Change Piercing 1 into Piercing Crits 1 for this target.",
+  "code": "src/dice/roller.js: defPlan",
+  "part": "nemesis npo"
+ },
+ "nemesis.npo.shield": {
+  "sev": "critical",
+  "area": "NPOs of the Nemesis Dossier",
+  "title": "Lychguard, Shield: in a fight one block can block two successes. The tracker allows only one.",
+  "fix": "Let the block take two successes.",
+  "code": "src/dice/roller.js",
+  "part": "nemesis rules"
+ },
+ "npo.ability.Lightning Reflexes": {
+  "sev": "critical",
+  "area": "NPOs of the Nemesis Dossier",
+  "title": "Genestealer, Lightning Reflexes: when it fights, the Hit of the enemy weapon has to be 1 worse. The tracker does not apply it.",
+  "fix": "Hit 1 worse, at most 5+.",
+  "code": "src/dice/roller.js: evalAtk",
+  "part": "nemesis npo"
+ },
+ "npo.ability.Small": {
+  "sev": "critical",
+  "area": "NPOs of the Nemesis Dossier",
+  "title": "Small (with a Conceal order and in cover it is never a valid target): the tracker still allows the shot from a Vantage point or with Seek.",
+  "fix": "Mark the target as not valid.",
+  "code": "src/dice/roller.js: defPlan",
+  "part": "nemesis npo"
+ },
+ "effect.none.npo.Unrelenting": {
+  "sev": "critical",
+  "area": "NPOs of the Nemesis Dossier",
+  "title": "Unrelenting (Accurate 1 against the closest target) is neither applied nor mentioned.",
+  "fix": "A checkbox \"closest target\".",
+  "code": "src/dice/roller.js: evalAtk",
+  "part": "nemesis traits"
+ },
+ "effect.none.npo.Stealth Field": {
+  "sev": "critical",
+  "area": "NPOs of the Nemesis Dossier",
+  "title": "Stealth Field (with a Conceal order not visible from more than 3\") is neither applied nor mentioned.",
+  "fix": "A line at the target, as for other operatives that are not valid.",
+  "code": "src/dice/roller.js: evalAtk",
+  "part": "nemesis traits"
+ },
+ "effect.reminder.npo.Mob": {
+  "sev": "important",
+  "area": "NPOs of the Nemesis Dossier",
+  "title": "Mob (+1 damage and Accurate 1 near another cultist) is only a text.",
+  "fix": "A checkbox in the dice helper.",
+  "code": "src/dice/roller.js: evalAtk",
+  "part": "nemesis traits"
+ },
+ "npo.third": {
+  "sev": "critical",
+  "area": "NPOs of the Nemesis Dossier",
+  "title": "The operatives of the third side (Ambull, Borewyrm Infestation, Archivist) cannot be selected in the dice helper. All values and all damage have to be entered by hand.",
+  "fix": "Add the third side to the two selections of the dice helper.",
+  "code": "src/dice/roller.js",
+  "part": "nemesis npo"
+ },
+ "nemesis.npo.brokhyr": {
+  "sev": "important",
+  "area": "NPOs of the Nemesis Dossier",
+  "title": "Brôkhyr Thunderkyn: the second Shoot action costs only 1AP instead of 2AP.",
+  "fix": "Raise the cost.",
+  "code": "src/nemesis/firefight.js",
+  "part": "nemesis rules"
+ },
+ "nemesis.npo.legionary": {
+  "sev": "important",
+  "area": "NPOs of the Nemesis Dossier",
+  "title": "Legionary: two Shoot actions are possible with any weapon. The rule wants a bolt pistol or a boltgun for both.",
+  "fix": "Offer only these two for the second shot, and none after another weapon.",
+  "code": "src/nemesis/firefight.js",
+  "part": "nemesis rules"
+ },
+ "npo.weapons.joint": {
+  "sev": "critical",
+  "area": "Joint Ops (co-op)",
+  "title": "The NPOs of the Core Book have no weapons in the dice helper. Every attack of an NPO has to be entered by hand, although the values are stored in the tracker.",
+  "fix": "Offer the stored weapons as for the NPOs of the Nemesis Dossier.",
+  "code": "src/dice/team-helpers.js: wpPick, src/data/packs.js: NPOW",
+  "part": "nemesis npo"
+ },
+ "npo.save.joint": {
+  "sev": "critical",
+  "area": "Joint Ops (co-op)",
+  "title": "The dice helper does not use the Save of these NPOs. It keeps another value without a hint.",
+  "fix": "Take the Save from the stored datacard.",
+  "code": "src/dice/roller.js",
+  "part": "nemesis npo"
+ },
+ "nemesis.core.twice": {
+  "sev": "important",
+  "area": "Joint Ops (co-op)",
+  "title": "The Heavy Brawler may fight twice and the Heavy Marksman may shoot twice. The tracker does not allow the second action.",
+  "fix": "Two actions for these two datacards.",
+  "code": "src/rules/action-limits.js: actWhy",
+  "part": "nemesis rules"
+ },
+ "joint.reinforce": {
+  "sev": "important",
+  "area": "Joint Ops (co-op)",
+  "title": "Sabotage and Escape: NPOs that come back keep their old tokens (for example Poison).",
+  "fix": "Clear tokens and temporary effects.",
+  "code": "src/core/events.js: reinf",
+  "part": "joint rules"
+ },
+ "joint.end": {
+  "sev": "important",
+  "area": "Joint Ops (co-op)",
+  "title": "The tracker does not say that the battle is over when all NPOs (Breach) or all operatives of the players are incapacitated.",
+  "fix": "Show the result at once, not only at the end of the Turning Point.",
+  "code": "src/ui/steps.js: pveend",
+  "part": "joint rules"
+ },
+ "killzone.condensed": {
+  "sev": "critical",
+  "area": "Killzone Volkus",
+  "title": "Condensed Stronghold: Blast, Torrent and x\" Devastating weapons have Lethal 5+ against a target in a stronghold. The dice helper neither asks nor mentions it.",
+  "fix": "A checkbox \"target in a stronghold\" for these weapons.",
+  "code": "src/dice/roller.js: evalAtk",
+  "part": "killzone"
+ },
+ "killzone.garrisoned": {
+  "sev": "critical",
+  "area": "Killzone Volkus",
+  "title": "Garrisoned Stronghold: an operative in a stronghold that retaliates against one outside resolves the first success. In the dice helper the attacker always begins.",
+  "fix": "A checkbox \"only the defender is in a stronghold\".",
+  "code": "src/dice/roller.js",
+  "part": "killzone"
+ },
+ "text.german": {
+  "sev": "small",
+  "area": "Texts",
+  "title": "Three texts are still partly German: \"Vantage-Bonus\", \"Hot-Test\" and \"Mission actionen\".",
+  "fix": "Vantage bonus, Hot test, Mission actions.",
+  "code": "src/dice/roller.js: defPlan and the result of a shot; src/rules/operative-abilities.js: box of an op",
+  "part": "texts"
+ },
+ "battle.undolog": {
+  "sev": "small",
+  "area": "Log and undo",
+  "title": "After undo of \"End activation\" one line too many stays in the log.",
+  "fix": "Store the undo step before the line is written.",
+  "code": "src/core/events.js: endact",
+  "part": "battle 1",
+  "chance": true
+ },
+ "battle.cancel": {
+  "sev": "small",
+  "area": "Log and undo",
+  "title": "After \"Cancel activation\" the question about Grandfather’s Blessing stays.",
+  "fix": "Remove the open questions of this activation.",
+  "code": "src/core/history.js: unAct",
+  "part": "battle 3",
+  "chance": true
+ },
+ "battle.gore": {
+  "sev": "important",
+  "area": "Log and undo",
+  "title": "Gore Tank below empty in a random game: the same cause as Transfusion Ritual.",
+  "fix": "See there.",
+  "part": "battle 1",
+  "chance": true
+ },
+ "battle.text": {
+  "sev": "important",
+  "area": "Log and undo",
+  "title": "\"undefined\" on the screen in a random game: the same cause as Transfusion Ritual.",
+  "fix": "See there.",
+  "part": "battle 1",
+  "chance": true
+ },
+ "extension.guide.fields": {
+  "sev": "important",
+  "area": "Adding new content",
+  "title": "A new kill team that is written exactly like the example in our guide (EXTENDING.md) breaks the tracker, because the example has no faction rules (\"fac\").",
+  "fix": "Fill in missing fields when the tracker starts, and add \"fac\" to the example.",
+  "code": "src/core/extensions.js: applyExt",
+  "part": "extension guide"
+ },
+ "extension.guide.pairs": {
+  "sev": "small",
+  "area": "Adding new content",
+  "title": "Texts as a pair of German and English, as the guide shows them, appear as \"[object Object]\" for the name of a mode and the selection rule of a team.",
+  "fix": "Convert pairs on every level, not only on the first one.",
+  "code": "src/core/extensions.js: xL",
+  "part": "extension guide"
+ },
+ "extension.broken": {
+  "sev": "small",
+  "area": "Adding new content",
+  "title": "One faulty entry in the list of new teams also removes the correct teams after it.",
+  "fix": "Catch the error for each entry.",
+  "code": "src/core/extensions.js: applyExt",
+  "part": "extension guide"
+ }
+}

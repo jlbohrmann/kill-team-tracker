@@ -1,0 +1,59 @@
+/* Everything there is to read: the pages of the setup, all tabs of a running game in every mode, pack and mission, and every info box behind an
+   "i" or a keyword. Each box has to open, nothing broken ("undefined") may be visible, and no word may be left in German. */
+const { games, setup } = require('./battle.cjs'),
+  { rosters } = require('../duel.cjs');
+
+module.exports = {
+  name: 'texts',
+  what: 'all pages, tabs and info boxes of every team, mode, pack and mission: they open, nothing is broken, nothing is left in German',
+  async run(t) {
+    const app = await t.app(),
+      d = t.data,
+      boxes = new Set();
+    const look = async (who, tab) => {
+      const i = who ? await app.run('infos', [...boxes], tab) : await app.run('linked');
+      i.keys.forEach(k => boxes.add(k));
+      t.count(i.n);
+      i.bad.forEach(e => t.find(/German/.test(e) ? 'text.german' : 'text.broken', (who ? who + ': ' : '') + e));
+      app.errors.splice(0).forEach(e => t.find('text.error', (who ? who + ': ' : '') + e));
+    };
+    await look(''); // all names and terms that can be linked
+    /* the boxes of each team: all operatives selected one after the other */
+    for (const f of d.teams) {
+      t.seen(f.name);
+      boxes.clear(); // the same box can say something else for another team
+      const L = rosters(f);
+      for (const l of L) {
+        await app.run('setup', { teams: [f.key, f.key], rosters: [l, l] });
+        await look('setup, ' + f.name);
+        await app.run('start', { teams: [f.key, f.key], rosters: [l, l], equip: [0, 1].map(() => Object.fromEntries(f.eq.map(n => ['f:' + n, 1]))) }, 'fire', {});
+        await look('game, ' + f.name);
+        /* the dice helper after a shot from a Vantage point; Hot shows its own roll */
+        const st = await app.run('state'),
+          w = o => f.ops.find(y => y.k === o.tpl).wp.some(y => y[1] === 'R'),
+          shooters = st.ops[0].filter(w);
+        for (const o of shooters) {
+          const guns = await app.run('aim', { mode: 'shoot', att: o.id, def: st.ops[1][0].id, c: { cover: 'light', vantage: 2, conceal: 1 } });
+          for (const [n] of guns) {
+            await app.run('arm', 0, n);
+            await app.run('shotNow', { a: [6, 5, 1, 1, 1, 1], d: [6, 5, 1] });
+            if ((await app.run('controls', 'Hot test')).length) await app.run('tap', 'Roll Hot test', '#p-dice');
+            await look(`dice helper, ${o.name}, ${n}`, 'dice');
+            await app.run('clear');
+          }
+        }
+      }
+    }
+    boxes.clear();
+    for (const g of games(t)) {
+      t.seen(g.name);
+      const x = setup(t, g.x);
+      await app.run('setup', x);
+      await look('setup, ' + g.name);
+      for (const step of ['gambit', 'fire']) {
+        await app.run('start', x, step, {});
+        await look(`${g.name}, ${step === 'fire' ? 'Firefight phase' : 'Strategy phase'}`);
+      }
+    }
+  },
+};
