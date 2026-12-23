@@ -4,12 +4,14 @@
    the other dice of the same result (R.ru holds that result, the rule carries it as v). */
 /* R.rs = re-roll being chosen: { g: group of dice, k: rule, i: [marked dice] }. Works the same for attack dice (a), the defender's dice in a fight (b) and defence dice (d) */
 const rrSide = grp => (grp === 'a' ? 0 : 1);
+/* the rule that forbids re-rolls of these dice: its name, or '' */
 function rrBlocked(grp) {
   const d = D(),
     e = dOp(1 - rrSide(grp)),
     t = e && e.tpx;
-  if (nSick(rrSide(grp))) return true;
-  return grp !== 'd' && d.mode === 'fight' && !!t && (t.ab || []).some(x => /^Murderous Dexterity/.test(x[0]));
+  if (nSick(rrSide(grp))) return 'Sickening Emissions';
+  if (grp !== 'd' && totemOn(rrSide(grp))) return 'Gory Totem';
+  return grp !== 'd' && d.mode === 'fight' && !!t && (t.ab || []).some(x => /^Murderous Dexterity/.test(x[0])) ? 'Murderous Dexterity' : '';
 }
 function rrRules(grp) {
   const d = D(),
@@ -144,7 +146,7 @@ function rrBar(grp) {
     return `<div class="rrb"><span class="sm mut">Re-roll:</span>${L.map(r => `<button data-a="d-rrs" data-g="${grp}" data-k="${r.k}">${esc(r.n)}${r.cp != null ? ` · ${r.cp}CP` : ''}</button>`).join('')}</div>`;
   if (s === 1 && pve()) return '';
   const G = g();
-  return `<p class="hint">${rrBlocked(grp) ? 'A rule of the enemy forbids re-rolls here.' : `No re-roll available${G && G.step === 'fire' && G.cp[s] < 1 ? `: ${esc(pname(s))} has no CP left for Command Re-roll` : ''}.`}</p>`;
+  return `<p class="hint">${rrBlocked(grp) ? rrBlocked(grp) + ': these dice cannot be re-rolled.' : `No re-roll available${G && G.step === 'fire' && G.cp[s] < 1 ? `: ${esc(pname(s))} has no CP left for Command Re-roll` : ''}.`}</p>`;
 }
 function rrInfo(grp, i) {
   const R = D().res,
@@ -172,6 +174,7 @@ function rrDo(grp, m, k) {
   if (!r || (r.how === 'one' && l.length > 1) || (r.how === 'val' && l.some(x => x.v !== (r.v || l[0].v)))) return;
   delete R.rs;
   push();
+  eqBack(grp);
   R.ru = R.ru || {};
   if (k === 'cr' && G) {
     G.cp[s]--;

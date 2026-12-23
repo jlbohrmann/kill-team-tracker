@@ -5,6 +5,7 @@ const XR = {
   Toxic: '+1 to both Dmg stats against an enemy operative that had one of your Poison tokens at the start of the action.',
   Blaze: 'If you inflict damage with any critical successes, the target gains a Blaze token (D3 damage whenever it is activated).',
   Psychic: 'Psychic weapon.',
+  Twin: 'Shoot at up to two different valid targets, one after the other. Roll separately for each.',
   Ritual: 'The first time you inflict damage in the sequence, you can increase this operative\'s Gore Tank.',
   Drag: 'Before damage, move the target up to 2" per unblocked success towards this operative, as close as possible.',
 };
@@ -121,6 +122,17 @@ function autoOpt(w) {
   d.opt[w] = Object.assign({}, (frOn() && td && td.def) || {}, (abOn() && t && t.def) || {});
   if (o && frOn()) d.opt[w].pois = !!(o.tok && o.tok.poison);
 }
+/* the weapons of an operative right now, rows as in the team data: its datacard, changed or extended by equipment */
+function wpsOf(s, o) {
+  const t = tplOf(s, o),
+    td = tdOf(s),
+    has = n => isTeamOp(o) && eqHas(s, n);
+  if (!t) return [];
+  let L = t.wp;
+  if (isT(s, 'plague-marines') && has('Plague Rounds'))
+    L = L.map(x => (/^bolt(gun| pistol)$/i.test(x[0]) ? x.slice(0, 6).concat([...new Set((x[6] || '').split(', ').concat('Severe', 'Poison'))].filter(Boolean).join(', ')) : x));
+  return L.concat(td && td.xw && (has('Blight Grenades') || t.k === 'bomb') ? td.xw : []);
+}
 function loadTplWeapon(w) {
   const d = D(),
     s = w ? d.ds : d.as,
@@ -129,7 +141,8 @@ function loadTplWeapon(w) {
   if (!t) return;
   const ty = w ? 'M' : d.mode === 'shoot' ? 'R' : 'M';
   const a = w ? null : frActOf();
-  const x = t.wp.find(q => q[1] === ty && !wpWhy(a, o, q)) || t.wp.find(q => q[1] === ty);
+  const L = wpsOf(s, o),
+    x = L.find(q => q[1] === ty && !wpWhy(a, o, q)) || L.find(q => q[1] === ty);
   if (x) d[w ? 'dw' : 'aw'] = wpObj(x);
 }
 function wpPick(w) {
@@ -139,10 +152,7 @@ function wpPick(w) {
     t = tplOf(s, o);
   if (!t) return '';
   const ty = w ? 'M' : d.mode === 'shoot' ? 'R' : 'M';
-  const td = tdOf(s);
-  const list = t.wp
-    .concat(ty === 'R' && td && td.xw && (S.cfg.p[s].equip['f:Blight Grenades'] || t.k === 'bomb') ? td.xw : [])
-    .filter(x => x[1] === ty && (w || !(atkNow() || {}).only || x[0] === atkNow().only));
+  const list = wpsOf(s, o).filter(x => x[1] === ty && (w || !(atkNow() || {}).only || x[0] === atkNow().only));
   const cur = d[w ? 'dw' : 'aw'].n,
     act = w ? null : frActOf(),
     no = list.map(x => [x[0], wpWhy(act, o, x)]).filter(x => x[1]);
@@ -153,11 +163,8 @@ function wpPick(w) {
 function findWp(w, name) {
   const d = D(),
     s = w === 'dw' ? d.ds : d.as,
-    o = G_op(w === 'dw' ? 'd' : 'a'),
-    t = tplOf(s, o),
-    td = tdOf(s);
-  if (!t) return null;
-  return t.wp.concat((td && td.xw) || []).find(x => x[0] === name);
+    o = G_op(w === 'dw' ? 'd' : 'a');
+  return wpsOf(s, o).find(x => x[0] === name) || null;
 }
 function effDmg(p, tw) {
   const d = D(),

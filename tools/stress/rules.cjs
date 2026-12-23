@@ -66,7 +66,7 @@ function weapon(row) {
      rules {rule: value}   its weapon gains weapon rules          hit +1 / -1      Hit stat worse / better
      x ['Poison']          its weapon gains team weapon rules     minusThree       Curse of Rot: results of 3 of the opponent are discarded, 1 damage each
      atk +1                more attack dice                       noInjury         ignores the changes from being injured
-     asInjured             Hit 1 worse, not cumulative with being injured (Contagion)
+     asInjured             Hit 1 worse, not cumulative with being injured, but no change "from being injured" (Contagion)
      noObscured            its target cannot be obscured          dmg +1           both Dmg stats
      firstStrike +1        damage of the first strike in a fight (max. 7)
      normalBlocksCrit      Dueller                                noShock          Resolute
@@ -107,7 +107,7 @@ function rulesOf(side, extraAccurate) {
 }
 function hitOf(side, assist) {
   let h = side.w.hit + total(side, 'hit') - (assist || 0);
-  if ((side.injured && !has(side, 'noInjury')) || (has(side, 'asInjured') && !has(side, 'noInjury'))) h++;
+  if ((side.injured && !has(side, 'noInjury')) || has(side, 'asInjured')) h++;
   return Math.max(2, Math.min(6, h)); // a 6 is always a success, a 1 always a fail
 }
 
@@ -120,16 +120,19 @@ function attackDice(side, o, dice, q) {
     rolled = dice.slice(0, atk - auto);
   const crit = v => v === 6 || (v !== 1 && v >= hit && r.lethal && v >= r.lethal),
     success = v => v !== 1 && (v === 6 || v >= hit);
+  if (o.lethal5) r.lethal = Math.min(r.lethal || 5, 5);
   const six = has(side, 'onlySix'),
     lost = side.lost || (() => false); // results that count for nothing (Curse of Rot)
   if (six) ['lethal', 'rending', 'severe'].forEach(k => delete r[k]);
   let C = rolled.filter(v => crit(v) && !lost(v)).length,
     N = rolled.filter(v => success(v) && !crit(v) && !lost(v)).length,
-    F = rolled.length - C - N - rolled.filter(lost).length,
+    gone = rolled.filter(lost).length,
+    F = rolled.length - C - N - gone,
     A = auto; // normal successes retained without rolling
   const natural = { C, N: N + A, F };
-  if (has(side, 'oneMore') && F >= 2) {
-    F -= 2;
+  if (has(side, 'oneMore') && F + gone >= 2 && F) {
+    gone ? gone-- : F--; // discarded: a result that counts for nothing is a fail, too
+    F--;
     A++; // retained as a normal success: it cannot be retained once more as a critical one
   }
   if (o.obscured) {
@@ -180,14 +183,16 @@ function shoot(s, q) {
   q = q || {};
   const { att, def, c } = s,
     accurate = c.vantage && !c.conceal ? c.vantage : 0,
-    A = attackDice(att, { accurate, obscured: (c.obscured || has(def, 'obscured')) && !has(att, 'noObscured') }, s.dice.a, q),
+    /* Condensed Stronghold: the target is in a stronghold */
+    lethal5 = c.stronghold && !!(att.w.r.blast || att.w.r.torrent || att.w.r.devDistance),
+    A = attackDice(att, { accurate, lethal5, obscured: (c.obscured || has(def, 'obscured')) && !has(att, 'noObscured') }, s.dice.a, q),
     r = A.r;
+  const crits = A.C; // critical successes retained at first (also one from Severe): what follows from them is already settled
   if (has(def, 'lessCrit') && A.C > 0) {
     A.C--;
     A.N++;
   }
   /* defence dice */
-  const crits = A.C + (has(def, 'lessCrit') && A.natural.C ? 1 : 0); // critical successes retained at first
   let pierce = (r.piercing || 0) + (crits ? r.piercingCrits || 0 : 0);
   pierce = has(def, 'noPiercing') ? 0 : Math.max(0, pierce + total(def, 'piercing'));
   const dice = Math.max(0, 3 + total(def, 'dice') - pierce),
@@ -205,7 +210,8 @@ function shoot(s, q) {
     NS--;
     CS++;
   }
-  if (has(def, 'oneMore') && rolled.length - rolled.filter(v => sc(v) || sn(v)).length >= 2) NS++;
+  const fails = rolled.filter(v => !sc(v) && !sn(v));
+  if (has(def, 'oneMore') && fails.length >= 2 && !fails.every(rot)) NS++;
   /* damage of one attack dice against this target */
   const D = damageOf(att, def);
   /* the defender blocks so that it can expect as little damage as possible (rolls such as Disgustingly Resilient lower large damage);
@@ -238,7 +244,7 @@ function shoot(s, q) {
   return {
     valid: cov.valid, hit: A.hit, atk: A.atk, auto: A.auto, C: A.C, N: A.N, dev: A.dev,
     dice, coverN: cov.n, coverC: cov.k, roll: rollN, CS, NS, remC: best.remC, remN: best.remN, dmg,
-    poison: x.includes('Poison') && best.remC + best.remN > 0, blaze: x.includes('Blaze') && best.remC > 0, stun: !!r.stun && A.C > 0,
+    poison: x.includes('Poison') && best.remC + best.remN > 0, blaze: x.includes('Blaze') && best.remC > 0, stun: !!r.stun && crits > 0,
     hot: !!r.hot,
   };
 }
@@ -272,13 +278,14 @@ function fightStart(s, q) {
   };
   const A = [side(0), side(1)],
     threes = i => (rot(i) ? (i ? s.dice.b : s.dice.a).slice(0, A[i].atk - A[i].auto).filter(v => v === 3).length : 0);
+  const begin = s.garrisoned ? 1 : 0; // Garrisoned Stronghold: only the defender is in a stronghold, it resolves first
   const f = {
     s, q, A,
     tok: A.map(x => ({ c: x.C, n: x.N })),
     left: [s.att.wounds - A[1].dev - threes(0), s.def.wounds - A[0].dev - threes(1)],
-    turn: 0, first: [true, true], shock: [true, true], ignored: [false, false], inflicted: [false, false], crit: [false, false], bs: false, done: false, start: true,
+    turn: begin, first: [true, true], shock: [true, true], ignored: [false, false], inflicted: [false, false], crit: [false, false], bs: false, done: false, start: true,
   };
-  if (!open(f, 0)) f.turn = 1;
+  if (!open(f, begin)) f.turn = 1 - begin;
   f.done = f.left[0] <= 0 || f.left[1] <= 0 || (!open(f, 0) && !open(f, 1));
   return f;
 }

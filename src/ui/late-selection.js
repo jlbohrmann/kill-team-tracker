@@ -153,6 +153,7 @@ function ssInfo(k) {
     const s = +a[1],
       o = (G.ops[s] || []).find(x => String(x.id) === a[2]);
     if (!o) return null;
+    if (o.card) return Object.assign(dcInfo(['dcn', o.card]), { t: o.name, s: NPOC[o.card][0] + ' · ' + o.w + '/' + o.mw + ' W' });
     const t = tplOf(s, o);
     if (ty === 'xab') {
       const ab = t && t.ab && t.ab[+a[3]];

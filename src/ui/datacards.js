@@ -8,11 +8,10 @@ const ordSym = v =>
 const isInj = o => !o.inc && o.w < o.mw / 2;
 /* an injured operative moves 2" less unless a rule ignores that */
 const moveIgnored = (s, o) => !!(o.nem && ((o.nem.tr || []).includes('tenacious') || o.nem.alg === 'TYRANID')) || !!injIgn(s);
-const noFear = s =>
-  isT(s, 'angel-of-death') && S.cfg.p[s].ploys.some(x => x.n === 'And They Shall Know No Fear' && g().used[s][x.id]);
+const noFear = s => isT(s, 'angel-of-death') && ployOn(s, 'And They Shall Know No Fear');
 /* rule of this team that ignores the changes from being injured, '' if none */
 const injIgn = s =>
-  noFear(s) ? 'And They Shall Know No Fear' : isT(s, 'plague-marines') && S.cfg.p[s].equip['f:Plague Bells'] ? 'Plague Bells' : '';
+  noFear(s) ? 'And They Shall Know No Fear' : isT(s, 'plague-marines') && eqHas(s, 'Plague Bells') ? 'Plague Bells' : '';
 const hpBar = o =>
   `<div class="hp${isInj(o) ? ' inj' : ''}" role="img" aria-label="${o.w} of ${o.mw} wounds"><i style="width:${Math.max(0, (o.w / o.mw) * 100)}%"></i><b>${o.w}/${o.mw}</b></div>`;
 function opState(o) {

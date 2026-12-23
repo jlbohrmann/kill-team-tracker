@@ -62,6 +62,7 @@ function frRl(w, k) {
   if (d.mode === 'fight') {
     if (!side && (k === 'sev' || k === 'sho') && dFx(k)) return 1;
     if (k === 'ren' && ctO(s, o, 'Aggressive')) return 1;
+    if (k === 'leth' && !side && zealOn()) return 5;
   } else if (!side) {
     if (k === 'sat' && ctO(s, o, 'Siege Specialist')) return 1;
     if ((k === 'acc' || k === 'sev') && frSharp()) return 1;
@@ -298,7 +299,7 @@ function frGambit(only) {
 }
 /* dice section */
 function frOptHtml(w) {
-  return (frOn() ? frOptF(w) : '') + abOptHtml(w);
+  return (frOn() ? frOptF(w) : '') + rangeHtml(w) + abOptHtml(w);
 }
 function frOptF(w) {
   const d = D(),

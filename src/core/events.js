@@ -416,12 +416,7 @@ document.addEventListener('click', e => {
       if (nh.length >= 2 || !hv.length) {
         back = [pick(nh), pick(nh)].filter(Boolean);
       } else back = [pick(hv)];
-      back.forEach(o => {
-        o.inc = false;
-        o.w = o.mw;
-        o.st = 'R';
-        o.order = 'C';
-      });
+      G.ops[1] = G.ops[1].map(o => (back.includes(o) ? npoNew(o) : o));
       G.reinfTP = G.tp;
       gbUsed(1);
       log('Reinforcements: ' + back.map(o => o.name).join(', ') + ' return');

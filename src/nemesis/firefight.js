@@ -90,6 +90,7 @@ function nActBox() {
   return h + actBody(a, o, beh, nMisHtml(a, o)) + '</div>';
 }
 function nTwice(o, k) {
+  if (o.card) return NPOW[o.card].two === k ? 2 : 1;
   if (!o.dc) {
     if (o.fix === 'ambull' && g().act && g().act.v3 && k === 'fgt') return 2;
     return 1;

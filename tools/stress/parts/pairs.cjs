@@ -52,15 +52,18 @@ class Pair extends Situation {
       if (again && !first(l, 'wounds')) await this.app.run('put', this.ids[i], { w: this.t.rnd() < 0.5 ? w : Math.max(1, Math.ceil(w / 2) - 1) });
     }
     await super.aim();
-    for (const [i, l] of this.on.entries())
-      for (const x of l.filter(y => y.level === 'tap')) {
-        if (x.by === 'field') await this.app.run('field', ...x.field);
-        else await this.app.run('help', word(x), (i === 0) === this.ownAtt ? 0 : 1);
-      }
+    /* a rule against the dice of the enemy comes last: it can depend on what the enemy has switched on */
+    const taps = this.on.flatMap((l, i) => l.filter(y => y.level === 'tap' || y.on).map(x => [x, (i === 0) === this.ownAtt ? 0 : 1])).sort((a, b) => !!a[0].foe - !!b[0].foe);
+    for (const [x, side] of taps) {
+      if (x.on) await this.app.run('help', x.on, side);
+      if (x.level !== 'tap') continue;
+      if (x.by === 'field') await this.app.run('field', ...x.field);
+      else await this.app.run('help', word(x), x.foe ? null : side);
+    }
   }
   mods(own, x, effect) {
     const i = own ? 0 : 1,
-      base = always(Object.assign(x, { foeTok: this.tok[1 - i], moved: x.att && this.moved }));
+      base = always(Object.assign(x, { foeTok: this.tok[1 - i], moved: x.att && this.moved })).concat(...this.on[i].map(y => y.base || []));
     return effect ? base.concat(...this.on[i].filter(y => y.extra !== 'ALWAYS').map(y => y.own || []), ...this.on[1 - i].map(y => y.foe || [])) : base;
   }
 }

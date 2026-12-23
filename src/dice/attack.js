@@ -19,7 +19,7 @@ function atkStart(k, only) {
     a = G.act;
   diceFromAct(k);
   const d = D();
-  Object.assign(d.cond, { cover: 'none', obs: false, van: 0, near2: false, vimp: 'extra', stl: 'extra', assA: 0, assD: 0, injD: false });
+  Object.assign(d.cond, { cover: 'none', obs: false, van: 0, near2: false, vimp: 'extra', stl: 'extra', assA: 0, assD: 0, injD: false, strg: false, ausp: false });
   d.fx = {};
   d.tap = 'rr';
   a.atk = { k, st: 'aim', i: a.acts.length - 1, hit: [], only: only || '' };
@@ -152,6 +152,8 @@ function atkDefRoll() {
     P = defPlan(evalAtk(0, d.res.a));
   d.res.d = Array.from({ length: P.roll }, () => ({ v: d6(), fresh: 1 }));
 }
+/* Twin Torrent: one more target of the player's choice, no secondary targets */
+const atkTwin = () => (D().aw.x || []).includes('Twin Torrent');
 /* damage was applied: next target, Hot, or the end of the action. Also called from the free dice helper */
 function atkApplied(dead) {
   const a = g() && g().act,
@@ -163,7 +165,7 @@ function atkApplied(dead) {
     if (dead) a.cr = null;
     return atkEnd();
   }
-  if (rl(d.aw, 'blast') || rl(d.aw, 'tor')) t.st = 'more';
+  if (atkTwin() ? t.hit.length < 2 : rl(d.aw, 'blast') || (rl(d.aw, 'tor') && !torZero(d.aw))) t.st = 'more';
   else atkHot();
 }
 function atkHot() {
@@ -204,6 +206,7 @@ function onAtkClick(k, t, a) {
       return true;
     case 'cancel':
       push();
+      if (d.cond.ausp) auspSet(false);
       actDrop(A.i);
       delete a.uaM;
       atkEnd();
@@ -217,6 +220,8 @@ function onAtkClick(k, t, a) {
       if (A.st === 'more') {
         A.st = 'aim';
         A.more = 1;
+        d.cond.strg = false; // Condensed Stronghold depends on where each target stands
+        if (!rl(d.aw, 'blast')) d.cond.ausp = false; // Auspex too; with Blast the conditions of the primary target apply
         A.rx = A.rx1 = null;
       }
       atkAim([s, o]);
@@ -306,13 +311,13 @@ function atkStage(t, d, fight) {
     h += activeRules('aw') + xRules(d.aw);
     if (!x) return h + atkBtn(fight ? 'Roll the dice' : 'Roll attack dice', why);
     h += fight ? optHtml(0) : frOptHtml(0);
-    if (fight) h += `<h4 class="ask">${nm} fights back with</h4>${wpPick(1)}${weapFold('dw', 1)}${activeRules('dw')}${xRules(d.dw)}${optHtml(1)}${assHtml('A', dOp(0).name)}${assHtml('D', x.name)}`;
+    if (fight) h += `<h4 class="ask">${nm} fights back with</h4>${wpPick(1)}${weapFold('dw', 1)}${activeRules('dw')}${xRules(d.dw)}${optHtml(1)}${assHtml('A', dOp(0).name)}${assHtml('D', x.name)}${strgHtml()}`;
     else h += condHtml() + optHtml(1);
     return h + stratDice(d, !fight) + nDiceHtml() + pvHtml() + atkBtn(fight ? 'Roll the dice of both sides' : 'Roll attack dice', why);
   }
   if (t.st === 'swap') return `<h4 class="ask">Unwavering Devotion: who takes the attack?</h4><p class="sm">Another Sanctifier visible to and within 3" of ${nm}.</p>${atkTgHtml(atkSwap().map(o => [d.ds, o]))}`;
   if (t.st === 'more')
-    return `<h4 class="ask">${rl(d.aw, 'blast') ? 'Blast' : 'Torrent'}: another operative hit?</h4><p class="sm">${esc(WRK[rl(d.aw, 'blast') ? 'blast' : 'tor'][4])}</p>${atkTgHtml(atkTargets())}<div class="row" style="margin-top:10px"><button class="pri" data-a="at-next">No other target</button></div>`;
+    return `<h4 class="ask">${atkTwin() ? 'Twin Torrent: shoot a second target?' : (rl(d.aw, 'blast') ? 'Blast' : 'Torrent') + ': another operative hit?'}</h4><p class="sm">${esc(atkTwin() ? XR.Twin : WRK[rl(d.aw, 'blast') ? 'blast' : 'tor'][4])}</p>${atkTgHtml(atkTargets())}<div class="row" style="margin-top:10px"><button class="pri" data-a="at-next">No other target</button></div>`;
   if (t.st === 'hot')
     return `<h4 class="ask">Hot: roll a D6 for ${esc(dOp(0).name)}</h4><p class="sm">Below ${t.hh}: it suffers twice the result as damage.</p><div class="d3b"><button class="pri" data-a="at-hot">🎲 Roll D6</button><span class="sm mut">or real dice:</span>${[1, 2, 3, 4, 5, 6].map(v => `<button class="mini" data-a="at-hot" data-v="${v}">${v}</button>`).join('')}</div>`;
   if (fight) {
@@ -328,7 +333,7 @@ function atkStage(t, d, fight) {
   if (t.st === 'atk') {
     const E = evalAtk(0, d.res.a),
       n = E.C + E.N ? defPlan(E).roll : 0;
-    return tapBar() + P.a + atkBtn(n ? `Attack dice final: ${nm} rolls ${n} defence dice` : 'Attack dice final: show the result');
+    return tapBar() + P.a + eqBar('d') + atkBtn(n ? `Attack dice final: ${nm} rolls ${n} defence dice` : 'Attack dice final: show the result');
   }
   if (t.st === 'def') return P.a + tapBar() + P.d + atkBtn('Defence dice final: show the result');
   return P.a + P.d + P.out + atkBtn(P.dmg ? `Apply ${P.dmg} damage to ${nm}` : 'No damage: continue');

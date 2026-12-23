@@ -604,8 +604,10 @@ function stratDice(d, shoot) {
           }
         }
         if (!dn || !md.includes(m) || !rr.includes(role)) return;
+        const auto = ployAuto(x.n, role === 'a' ? 0 : 1);
+        dn = auto || dn;
         const w = role === 'a' ? 'aw' : shoot ? null : 'dw';
-        const ap = w ? (X.ap || []).concat((X.apc && X.apc[ch]) || []).filter(a => a[0].includes(m) && a[1].includes(role)) : [];
+        const ap = w && !auto ? (X.ap || []).concat((X.apc && X.apc[ch]) || []).filter(a => a[0].includes(m) && a[1].includes(role)) : [];
         rows.push(
           `<li>${srcB('S')}<b style="color:${col(s)}">${esc(x.n)}${ch ? ' (' + esc(ch) + ')' : ''}</b>${ib('p|' + s + '|' + x.n, x.n + ' reveal')} <span class="mut">${role === 'a' ? 'Attacker' : shoot ? 'Target' : 'Defender'}</span>: ${esc(dn)} ${ap.map(a => `<button class="mini" data-a="d-srule" data-w="${w}" data-k="${a[2]}" data-v="${a[3] || 1}">Set ${esc(WRK[a[2]][1])}${a[3] ? ' ' + a[3] + (a[2] === 'leth' ? '+' : '') : ''}</button>`).join(' ')}</li>`,
         );
