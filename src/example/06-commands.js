@@ -108,6 +108,15 @@ function seen(ax, ay, bx, by) {
   }
   return true;
 }
+function throughDoor(q, a, b) {
+  const wall = ground().filter(w => w[4] === q.p),
+    /* a door in a wall that runs along x has wall parts left and right of it */
+    alongX = wall.some(w => w[1] < q.y && w[3] > q.y && (Math.abs(w[0] - q.x - q.w / 2) < 0.2 || Math.abs(w[2] - q.x + q.w / 2) < 0.2)),
+    k = alongX ? 1 : 0,
+    c = [q.x, q.y],
+    t = (c[k] - a[k]) / (b[k] - a[k] || 1e-9);
+  return t > 0 && t < 1 && Math.abs(a[1 - k] + (b[1 - k] - a[1 - k]) * t - c[1 - k]) < q.w / 2;
+}
 /* true if the whole path could be one straight line past walls and rubble, without entering enemy control range, for no more inches */
 function straight(op, p) {
   const a = p[0],
@@ -117,7 +126,7 @@ function straight(op, p) {
   for (let k = 0; k <= n; k++) {
     const x = a[0] + ((b[0] - a[0]) * k) / n,
       y = a[1] + ((b[1] - a[1]) * k) / n;
-    if (hitsWall(x, y, RR(op) * 0.8) || hitsLow(x, y, RR(op))) return false;
+    if (hitsWall(x, y, RR(op)) || hitsLow(x, y, RR(op))) return false;
     if (S.ops.some(q => q.s !== op.s && !q.inc && !q.off && Math.hypot(q.x - x, q.y - y) - RR(op) - RR(q) <= 1)) return false;
   }
   return true;
@@ -163,6 +172,9 @@ function mv(id, pts, o) {
   if (o.max != null && d > o.max) WARN.push(`step ${SI} ${id}: move counts ${d}" (${inc.join('+')}) > ${o.max}`);
   if (o.max == null) WARN.push(`step ${SI} ${id}: move without a limit`);
   if (inc.length > 1 && !o.nochk && !o.ladder && !o.climb && !o.drop && straight(op, p)) WARN.push(`step ${SI} ${id}: bend without a reason, the straight line is free`);
+  /* doors on the way; the path leads through a door if it changes the side within its width */
+  const dr = o.fly ? [] : DOORS.filter(q => p.some((b, i) => i && (b[2] || 0) < 2 && ((p[i - 1][2] || 0) < 2) && throughDoor(q, p[i - 1], b)));
+  if (dr.length !== (o.door || 0)) WARN.push(`step ${SI} ${id}: ${dr.length} doors on the way, ${o.door || 0} counted`);
   const foes = S.ops.filter(q => q.s !== op.s && !q.inc && !q.off);
   for (let i = 1; i < p.length; i++) {
     const a = p[i - 1],
@@ -175,7 +187,9 @@ function mv(id, pts, o) {
       const x = a[0] + ((b[0] - a[0]) * k) / n,
         y = a[1] + ((b[1] - a[1]) * k) / n,
         z = (a[2] || 0) + (((b[2] || 0) - (a[2] || 0)) * k) / n;
-      if (!o.nochk && !o.fly && !wall && z < 2 && hitsWall(x, y, RR(op) * 0.8)) {
+      /* at a door only the centre of the base has to fit (Accessible terrain) */
+      const near = dr.some(q => Math.hypot(q.x - x, q.y - y) < 1.4);
+      if (!o.nochk && !o.fly && !wall && z < 2 && hitsWall(x, y, near ? 0.1 : RR(op))) {
         WARN.push(`step ${SI} ${id}: path hits wall near ${x.toFixed(1)},${y.toFixed(1)}`);
         wall = true;
       }

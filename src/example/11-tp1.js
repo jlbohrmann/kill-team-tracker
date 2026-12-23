@@ -218,7 +218,7 @@ st({
   h: 'Plaguecaster to the ladder',
   fn: () => {
     act('mpc', 'E');
-    mv('mpc', [[22.9, 11.8]], { max: 5 });
+    mv('mpc', [[22.9, 11.7]], { max: 5 });
     ex('mpc');
   },
   b: () =>
@@ -284,7 +284,7 @@ st({
   h: 'Sergeant heads for the grey marker',
   fn: () => {
     act('sgt', 'E');
-    mv('sgt', [[9.0, 11.7]], { max: 6 });
+    mv('sgt', [[9.03, 11.77]], { max: 6 });
     ex('sgt');
   },
   b: () =>

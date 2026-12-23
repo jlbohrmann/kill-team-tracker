@@ -185,7 +185,7 @@ scenario('ao24', {
     ['snp', 0, 'SNP', 2.5, 10.6],
     ['hvy', 0, 'HVY', 3.6, 9.3],
     ['sgt', 0, 'SGT', 5.2, 8.5],
-    ['war', 0, 'WAR', 5.1, 10.1],
+    ['war', 0, 'WAR', 5.1, 10.0],
     ['gun', 0, 'GUN', 4.3, 4.8],
     ['grn', 0, 'GRN', 3.8, 19.6],
     ['gher', 1, 'HER', 26.0, 9.4],
@@ -434,7 +434,7 @@ st({
   h: 'Both teams move up',
   fn: () => {
     act('gimp', 'C');
-    mv('gimp', [[24.6, 9.9], [22.8, 10.3]], { max: 7 });
+    mv('gimp', [[24.61, 9.89], [22.85, 10.1]], { max: 7 });
     ex('gimp');
     act('war', 'C');
     mv('war', [[9.25, 10.0]], { max: 6 });
@@ -446,8 +446,8 @@ st({
     tok('gbt', 'cad');
     ex('gbt');
     act('gun', 'C');
-    mv('gun', [[5.1, 1.2], [7.1, 1.1]], { max: 6 });
-    mv('gun', [[10.1, 1.1]], { max: 3, a: 'Dash' });
+    mv('gun', [[4.95, 1.1], [6.95, 1.0]], { max: 6 });
+    mv('gun', [[9.9, 0.95]], { max: 3, a: 'Dash' });
     ex('gun');
     act('gskc', 'C');
     mv('gskc', [[21.4, 21.1], [18.6, 21.1]], { max: 7 });
@@ -523,7 +523,7 @@ st({
   h: 'The Stalker drops onto the Sergeant',
   fn: () => {
     act('gstk', 'E');
-    mv('gstk', [[19.4, 4.1], [15.9, 6.9]], { max: 9, charge: 1, drop: 3.55, nochk: 1, a: 'Charge' });
+    mv('gstk', [[19.4, 4.1], [15.92, 6.94]], { max: 9, charge: 1, drop: 3.55, nochk: 1, a: 'Charge' });
     gt('gstk', 0);
     dmg('sgt', 2);
     cp(1, -1);
@@ -567,13 +567,13 @@ st({
   fn: () => {
     vp(1, 1);
     act('gun', 'E');
-    mv('gun', [[16.0, 1.0]], { max: 6 });
+    mv('gun', [[15.9, 0.85]], { max: 6 });
     shot('gun', 'gstk', 'Krak grenade launcher');
     dmg('gstk', 7);
     ex('gun');
   },
   b: () =>
-    P(`The ${N('gun')} makes a <b>Reposition</b> of 5.9" (6") along the south edge past ruin C and shoots the Stalker with the krak profile of his auxiliary grenade launcher: 4 dice, 3+, damage 4/5, Piercing 1.`) +
+    P(`The ${N('gun')} makes a <b>Reposition</b> of 6" along the south edge past ruin C and shoots the Stalker with the krak profile of his auxiliary grenade launcher: 4 dice, 3+, damage 4/5, Piercing 1.`) +
     UL([
       '<b>Chaos Sigil</b> (once per Turning Point, a new Turning Point): Piercing 1 is ignored, the Stalker keeps all three defence dice.',
       'The east wall of ruin C is within 1" of the Stalker (his control range) and between them: he is in cover and keeps one normal save without rolling.',
@@ -602,7 +602,7 @@ st({
     ex('ginc');
   },
   b: () =>
-    P(`The ${G24('ginc')} changes to <b>Engage</b> and uses <b>Dash and Spray</b> (1AP): a free Dash of 2.8" (3") out of the open west side of ruin D, then a free Shoot with the focused dual autopistols at the Gunner, 4.4" away.`) +
+    P(`The ${G24('ginc')} changes to <b>Engage</b> and uses <b>Dash and Spray</b> (1AP): a free Dash of 2.8" (3") out of the open west side of ruin D, then a free Shoot with the focused dual autopistols at the Gunner, 4.6" away.`) +
     DI(
       [
         ['Inciter · focused autopistols: 4 dice, hits on 3+, damage 2 (critical 2), Ceaseless, Devastating 1, Rending. Ceaseless re-rolls both 2s, both hit; Rending turns one normal success into a critical', 'c6 n4 r2>n5 r2>n3'],
@@ -682,21 +682,21 @@ st({
   fn: () => {
     act('gimp', 'E');
     gt('gimp', 0);
-    mv('gimp', [[19.0, 8.9], [19.0, 6.0]], { max: 8, a: 'Surge' });
+    mv('gimp', [[18.79, 8.94], [18.97, 6.03]], { max: 8, a: 'Surge' });
     shot('gimp', 'gun', 'Fleshskewer');
-    mv('gun', [[17.0, 2.7]], { max: 2, nochk: 1, a: 'Drag' });
+    mv('gun', [[17.2, 1.45]], { max: 2, nochk: 1, a: 'Drag' });
     dmg('gun', 5);
     tok('gun', 'stun');
     ex('gimp');
   },
   b: () =>
-    P(`The ${G24('gimp')} wants the wounded Gunner. <b>Surge</b> (Sanguavitae, tank half → empty): +1" for this <b>Reposition</b>, 8" around the heavy rubble G. Then <b>Shoot</b> with the fleshskewer (Range 8", Piercing Crits 1, Stun, Drag), 5.8" away.`) +
+    P(`The ${G24('gimp')} wants the wounded Gunner. <b>Surge</b> (Sanguavitae, tank half → empty): +1" for this <b>Reposition</b>, 8" around the heavy rubble G. Then <b>Shoot</b> with the fleshskewer (Range 8", Piercing Crits 1, Stun, Drag), 6" away.`) +
     DI(
       [
         ['Impaler · fleshskewer: 4 dice, hits on 3+, damage 4 (critical 5), Piercing Crits 1, Drag, Stun', 'c6 n4 f2 f1'],
         ['Gunner · saves on 3+: Piercing Crits 1 leaves him two dice', 'n3 f1', 1],
       ],
-      'One critical success gets through. <b>Drag</b>: before damage, the Gunner is pulled up to 2" per unblocked success towards the Impaler: 2". Then 5 damage: Gunner 1/14. <b>Stun</b>: a critical success was kept, so he has −1 APL until the end of his next activation (✷).',
+      'One critical success gets through. <b>Drag</b>: before damage, the Gunner is pulled up to 2" per unblocked success towards the Impaler: here 1.4" (2"), until ruin C and the rubble leave no room to go on. Then 5 damage: Gunner 1/14. <b>Stun</b>: a critical success was kept, so he has −1 APL until the end of his next activation (✷).',
     ),
   f: () => fo([18, 3.5], 16, { yaw: 0.3, p: 0.75 }),
 });
@@ -840,7 +840,7 @@ st({
     loot('m1', 0);
     ex('war');
     act('gimp', 'C');
-    mv('gimp', [[16.4, 6.5]], { max: 7 });
+    mv('gimp', [[16.47, 6.71]], { max: 7 });
     loot('m2', 1);
     ex('gimp');
     act('hvy', 'C');
@@ -855,7 +855,7 @@ st({
   b: () =>
     UL([
       `The ${N('snp')} shoots the Herald on the centre marker (4 wounds left): the Devastating 3 of one critical success and a normal hit are enough. <b>Incapacitated</b>. 3 Goremongers down: kill grade 2, 1VP.`,
-      `The ${G24('ginc')} shoots the Gunner (1 wound), 1.4" away. His first critical success inflicts Devastating 1 at once: <b>incapacitated</b> before any defence dice. The Gunner was visible and within 2": the Inciter's tank fills up (half → full). (<b>Incite the Hunt</b> would only work from more than 2" away.) 3 kills: still kill grade 2.`,
+      `The ${G24('ginc')} shoots the Gunner (1 wound), 1.8" away. His first critical success inflicts Devastating 1 at once: <b>incapacitated</b> before any defence dice. The Gunner was visible and within 2": the Inciter's tank fills up (half → full). (<b>Incite the Hunt</b> would only work from more than 2" away.) 3 kills: still kill grade 2.`,
       `The ${N('war')} loots stronghold B again: 1VP.`,
       `The ${G24('gimp')} (7/10) takes over the centre marker (Reposition 2.6", counted 3") and loots it: 1VP.`,
       'The Heavy Intercessor changes to Conceal: the Goremongers are now hidden behind terrain. The Bloodtaker and the Aspirant close up behind the Impaler.',

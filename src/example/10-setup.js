@@ -16,7 +16,7 @@ scenario('pvp', {
     ['grn', 0, 'GRN', 4.6, 20.4],
     ['hg', 1, 'HG', 26.0, 10.4],
     ['icn', 1, 'ICN', 24.9, 11.6],
-    ['mpc', 1, 'MPC', 26.8, 12.2],
+    ['mpc', 1, 'MPC', 26.8, 11.8],
     ['cha', 1, 'CHA', 26.6, 20.2],
     ['bom', 1, 'BOM', 25.4, 3.0],
     ['ftr', 1, 'FTR', 25.0, 20.0],
@@ -230,7 +230,7 @@ st({
   h: 'Deployment 1: Angels of Death',
   fn: () => {
     put('snp', 4.4, 4.6, 3.1);
-    put('hvy', 2.0, 11.5);
+    put('hvy', 2.0, 11.8);
   },
   b: () =>
     P(
@@ -269,7 +269,7 @@ st({
   who: PM,
   h: 'Deployment 4: Plague Marines',
   fn: () => {
-    put('mpc', 26.8, 12.2);
+    put('mpc', 26.8, 11.8);
     put('cha', 26.6, 20.2);
   },
   b: () =>
