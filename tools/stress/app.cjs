@@ -57,7 +57,7 @@ function LIB(o) {
     teams: Object.keys(TD).map(k => {
       const t = TD[k];
       return {
-        key: k, name: TEAM[k], size: t.size, arch: t.arch, fac: (t.fac || []).map(x => x[0]), ploys: t.ploys.map(x => [x[0], x[1]]), eq: t.eq.map(x => x[0]), xw: (t.xw || []).map(row),
+        key: k, name: TEAM[k], size: t.size, arch: t.arch, fac: (t.fac || []).map(x => x[0]), ploys: t.ploys.map(x => [x[0], x[1]]), eq: t.eq.map(x => x[0]), xw: Object.values(t.xw || {}).map(row), once: t.eq.filter(x => (x[2] || {}).tp).map(x => x[0]),
         ops: t.ops.map(o => ({ k: o.k, n: o.n, apl: o.apl, mv: o.mv, sv: o.sv, w: o.w, lead: !!o.lead, most: o.multi ? (o.multi > 1 ? o.multi : 99) : o.slots || 1, wp: o.wp.map(row), ab: o.ab.map(x => x[0]), act: (UACT[o.k] || []).map(x => x[1]) })),
         tokens: (TOKT[k] || []).map(x => ({ k: x.k, n: x.n, on: x.on, lv: x.lv ? x.lv.length : 0, derived: !!x.get })), markers: (TMKT[k] || []).map(x => x.n),
       };
@@ -100,7 +100,7 @@ function LIB(o) {
       X = resolveShot(A, d.res.d.slice(0, P.roll), P);
     return { valid: P.valid, hit: A.h, atk: d.res.a.length, auto: d.res.a.filter(x => x.auto).length, C: A.C, N: A.N, dev: A.dev, dice: P.n, coverN: P.cs, coverC: P.cc, roll: P.roll, CS: X.CS, NS: X.NS, remC: X.best.remC, remN: X.best.remN, dmg: X.dmg };
   }
-  const setCond = (d, c) => Object.assign(d.cond, { cover: c.cover, obs: !!c.obscured, near2: !!c.near, van: c.vantage || 0, vimp: c.improved || 'extra', stl: c.stealthy || 'extra', strg: !!c.stronghold });
+  const setCond = (d, c) => Object.assign(d.cond, { cover: c.cover, obs: !!c.obscured, smk: c.smoke || '', near2: !!c.near, van: c.vantage || 0, vimp: c.improved || 'extra', stl: c.stealthy || 'extra', strg: !!c.stronghold });
   /* puts the given dice into the dice helper as if they had been rolled */
   function putDice(d, s) {
     const a = Math.min(atkOf('aw'), accOf(0).A);
@@ -385,6 +385,16 @@ function LIB(o) {
     b.click();
     return $$(`#step select[data-g=xeq][data-s="${s}"] option`).filter(o => o.value).map(o => o.textContent);
   };
+  /* selects the option whose text fits, or takes the choice back (''); returns the uses of all equipment of this side */
+  T.scoutTake = (s, re) => {
+    if (!re) press(`#step [data-a=unxeq][data-s="${s}"]`);
+    else {
+      const e = document.querySelector(`#step select[data-g=xeq][data-s="${s}"]`);
+      e.value = [...e.options].find(o => new RegExp(re).test(o.textContent)).value;
+      e.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    return T.eq(s);
+  };
   const G = () => S.g;
   /* is it on the page? What is folded away counts too, because one tap opens it. checkVisibility does not need the layout of the page (offsetParent does) */
   const seen = e => {
@@ -451,10 +461,12 @@ function LIB(o) {
     } else e.click();
   }
   /* starts the game and goes on to a step of a Turning Point */
+  let eq0 = '[{},{}]'; // the uses of all equipment at the start of the battle
   T.start = (x, to, opt) => {
     const why = T.setup(x);
     if (why) throw Error('setup: ' + why);
     press('[data-a=start]');
+    eq0 = JSON.stringify(G().eq);
     T.go(to || 'fire', 1, opt);
     return T.state();
   };
@@ -486,6 +498,8 @@ function LIB(o) {
     return r;
   };
   const ape = o => Object.keys(o.ape || {});
+  /* tokens that only say "used up"; the parts that check a rule look at T.shown for them */
+  const spent = (s, o) => tokDefs(s, o).filter(D => D.used);
   /* the game in neutral words; nothing here depends on how the tracker stores it */
   T.op = id => {
     const [s, o] = need(id),
@@ -493,7 +507,7 @@ function LIB(o) {
       a = G().act && G().act.id === o.id ? G().act : null;
     return {
       side: s, id: o.id, name: o.name, tpl: o.tpl || o.dc || o.card || '', w: o.w, mw: o.mw, apl: o.apl, aplNow: o.nem ? null : frApl(a || { s, acts: [] }, o), move: t && t.mv ? moveNow(s, o, t.mv) : null,
-      order: o.order === 'E' ? 'Engage' : 'Conceal', ready: o.st === 'R', dead: !!o.inc, countered: !!o.ca, injured: isInj(o), minus: ape(o), tok: Object.fromEntries(Object.entries(o.tok || {}).filter(x => x[1])), gore: o.gore,
+      order: o.order === 'E' ? 'Engage' : 'Conceal', ready: o.st === 'R', dead: !!o.inc, countered: !!o.ca, injured: isInj(o), minus: ape(o), tok: Object.fromEntries(Object.entries(o.tok || {}).filter(x => x[1] && !spent(s, o).some(D => D.k === x[0]))), gore: o.gore,
       optics: !!o.optics, goreFuel: !!o.gf, haloUsed: !!o.ihU, miracleUsed: !!o.mir, reserve: !!o.res,
     };
   };
@@ -504,6 +518,7 @@ function LIB(o) {
       ops: g0.ops.map(l => l.map(o => T.op(o.id))), act: g0.act ? { side: g0.act.s, id: g0.act.id, counter: !!g0.act.ca, done: g0.act.acts.map(x => x[0]), ap: g0.act.acts.reduce((n, x) => n + x[1], 0) } : null,
       pend: (g0.pend || []).map(p => p.txt), log: g0.log.slice(0, 12),
       mission: g0.nm, roles: (g0.mv || {}).roles, // Nemesis missions
+      smoke: (g0.smk || []).map(x => ({ side: x.s, left: x.left })), // standing Smoke Grenades; left = activations until they go away
       marks: Object.entries(g0.mks || {}).filter(([, m]) => m).map(([i, m]) => [+i, m.st, m.o]), // objective markers: [number, state, player]
     };
   };
@@ -512,12 +527,15 @@ function LIB(o) {
   const set = (id, x) => {
     const [, o] = need(id);
     if (x.fresh) {
-      ['ape', 'tok', 'optics', 'gf', 'mania', 'incv', 'incvA', 'ihU', 'mir', '_pois', 'csTP', 'pvTP', 'icdTP', 'ammoTP'].forEach(k => delete o[k]);
+      ['ape', 'tok', 'optics', 'gf', 'mania', 'incv', 'incvA', 'ihU', 'mir', '_pois', 'pvTP', 'ammoTP', 'lim'].forEach(k => delete o[k]);
       o.w = o.mw;
       o.inc = false;
       if (o.gore != null) o.gore = 1;
       o.order = 'E';
       G().pend = [];
+      G().smk = [];
+      G().eq = JSON.parse(eq0);
+      G().used.forEach(u => Object.keys(u).forEach(k => /^q:/.test(k) && delete u[k])); // equipment once per Turning Point
     }
     if (x.w != null) {
       o.w = x.w;
@@ -588,6 +606,14 @@ function LIB(o) {
     const re = new RegExp(name.replace(/s$/, ''), 'i');
     return $$('#side button,#step button,#side input').some(b => !b.disabled && !/^info$/.test(b.dataset.a || '') && re.test(b.textContent + ' ' + (b.title || '')));
   };
+  /* taps the button of this equipment in the Ploys & Equipment tab and returns what it says then */
+  T.useEquipment = (s, name) => {
+    const find = () => $$('#side [data-a=eqo]').find(b => +b.dataset.s === s && b.dataset.k === name);
+    S.tab = 'ploy';
+    render();
+    press(find() || 'button of ' + name);
+    return find().textContent;
+  };
   /* activation */
   /* the steps of an activation: the tracker asks for the order, then for enemies within control range, then for the next action.
      An attack is resolved step by step; the checks of the dice rules use "Resolve by hand" instead, which opens the dice helper */
@@ -604,11 +630,29 @@ function LIB(o) {
     const b = document.querySelector('#step [data-a=at-done]');
     if (b) b.click();
   };
-  /* answers what an action needs: dice of Flail or Medikit, a target */
+  /* the D6 test of one operative, asked for by the action before (Stun Grenade, Sanctification Orb): v = the dice, valid = it is a valid target.
+     Returns what the step says then. T.testEnd() = nobody else has to take the test */
+  T.test = (id, v, valid) => {
+    press(`#step [data-a="f:tg"][data-id="${need(id)[1].id}"]`);
+    if (valid !== undefined) press(`#step [data-a="f:tsv"][data-v="${valid ? 1 : 0}"]`);
+    press(`#step [data-a="f:tst"][data-v="${v}"]`);
+    return T.text('#step');
+  };
+  T.testEnd = () => {
+    press('#step [data-a="f:tsx"]');
+    return T.text('#step');
+  };
+  /* takes back the last action with this name (the ✕ in the list of performed actions); false = it has none */
+  T.takeBack = name => {
+    const b = $$('#step [data-a=undoact]').filter(e => e.parentNode.textContent.includes(name)).pop();
+    if (b) b.click();
+    return !!b;
+  };
+  /* answers what an action needs: dice of Flail or Medikit, a D6 test, a target */
   const settle = keep => {
     if (!keep) handDone();
     for (let n = 0; n < 30; n++) {
-      const b = ['[data-a="f:pendx"]', '[data-a=at-fla]', '[data-a=d3][data-k^="act|"][data-v]', '[data-a="f:tg"]'].map(q => document.querySelector('#step ' + q)).find(vis);
+      const b = ['[data-a="f:pendx"]', '[data-a=at-fla]', '[data-a=d3][data-k^="act|"][data-v]', '[data-a="f:tst"][data-v]', '[data-a="f:tsx"]', '[data-a="f:tg"]'].map(q => document.querySelector('#step ' + q)).find(vis);
       if (!b || !G().act) break;
       b.click();
     }
@@ -631,7 +675,7 @@ function LIB(o) {
   function endNow() {
     want = null;
     for (let n = 0; n < 60 && (G().act || (G().pend || []).length); n++) {
-      const b = ['[data-a="f:pendx"]', '[data-a=d3][data-v]', '[data-a="n:resup"]', '[data-a=order]', '[data-a=at-done]', '[data-a=at-cancel]', '[data-a=at-fla]', '[data-a=at-uax]', '[data-a=pch]', '[data-a=endact]'].map(q => document.querySelector('#step ' + q)).find(vis);
+      const b = ['[data-a="f:pendx"]', '[data-a=d3][data-v]', '[data-a="n:resup"]', '[data-a=order]', '[data-a=at-done]', '[data-a=at-cancel]', '[data-a=at-fla]', '[data-a="f:tst"][data-v]', '[data-a="f:tsx"]', '[data-a=at-uax]', '[data-a=pch]', '[data-a=endact]'].map(q => document.querySelector('#step ' + q)).find(vis);
       if (!b) throw Error('the activation cannot be ended: ' + T.text('#step').slice(0, 300));
       b.click();
     }
@@ -882,6 +926,7 @@ function LIB(o) {
       field('cond.cover', c.cover || 'none');
       field('cond.van', c.vantage || 0);
       field('cond.obs', !!c.obscured);
+      field('cond.smk', c.smoke || '');
       field('cond.near2', !!c.near);
       field('cond.vimp', c.improved || 'extra');
       field('cond.stl', c.stealthy || 'extra');
@@ -1113,16 +1158,18 @@ function LIB(o) {
   const FLAG = { Mania: ['goremonger', 'mania'], Incentivise: ['sanctifiers', 'incv'], Optics: ['angel-of-death', 'optics'], 'Gore-Fuel': ['goremonger', 'gf'] };
   T.statuses = () =>
     Object.entries(TOKT)
-      .flatMap(([team, l]) => l.filter(x => !x.get).map(x => ({ n: x.n, team: team === '*' ? '' : team, on: x.on, tok: x.k, lv: x.lv ? x.lv.length - 1 : 0 })))
+      .flatMap(([team, l]) => l.filter(x => !x.get).map(x => ({ n: x.n, team: team === '*' ? '' : team, on: x.on, tok: x.k, op: x.op, lv: x.lv ? x.lv.length - 1 : 0 })))
       .concat(Object.keys(APE).map(k => ({ n: APE[k][0], team: '', on: 'own', apl: k })))
       .concat(Object.keys(FLAG).map(n => ({ n, team: FLAG[n][0], on: 'own', flag: 1 })));
   T.give = (id, x) => {
-    const [, o] = need(id);
+    const [s, o] = need(id);
     if (x.apl) return T.minus(id, x.apl);
     if (x.flag) o[FLAG[x.n][1]] = 1;
     else {
-      const f = TOKT[x.team || '*'].find(y => y.k === x.tok).f; // some tokens have a field of their own
-      if (f) o[f] = x.lv || 1;
+      const y = TOKT[x.team || '*'].find(z => z.k === x.tok),
+        f = y.f; // some tokens have a field of their own
+      if (y.wp) tokSet(s, o, y, 1); // counted with the uses of a weapon
+      else if (f) o[f] = x.lv || 1;
       else o.tok = Object.assign(o.tok || {}, { [x.tok]: x.lv || 1 });
     }
     render();

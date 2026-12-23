@@ -279,10 +279,17 @@ document.addEventListener('click', e => {
       G.eq[s][t.dataset.k]++;
       log(pname(s) + ' takes back ' + eqName(t.dataset.k));
       break;
+    case 'smk':
+      smkSet(t.dataset.id, +t.dataset.v || 0);
+      break;
+    case 'eqo':
+      push();
+      onceSet(s, t.dataset.k, !onceUsed(s, t.dataset.k));
+      break;
     case 'unxeq':
       push();
       if (G.xeq && G.xeq[s]) {
-        delete G.eq[s][G.xeq[s]];
+        G.xeq[s].split('+').forEach(k => delete G.eq[s][k]);
         G.xeq[s] = null;
       }
       break;
@@ -562,7 +569,8 @@ document.addEventListener('change', e => {
     const sd = +t.dataset.s,
       k = t.value;
     const C0 = S.cfg.p[sd];
-    G.eq[sd][k] = eqUses(k, Object.assign({}, C0.equip, { [k]: 1 }));
+    const l = k.split('+');
+    l.forEach(x => (G.eq[sd][x] = eqUses(x, Object.assign({}, C0.equip, ...l.map(y => ({ [y]: 1 }))))));
     G.xeq = G.xeq || [null, null];
     G.xeq[sd] = k;
     log(pname(sd) + ' additionally selects via Equip: ' + eqName(k));

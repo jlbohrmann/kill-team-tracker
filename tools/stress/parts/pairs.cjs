@@ -87,7 +87,7 @@ module.exports.parts = ['shoot', 'fight'].map(mode => ({
       team = x => x.strat || x.fire || x.equip, // for every operative of the kill team
       jobs = att.flatMap(e => L.filter(f => f.role === 'def' && !(e.strat && f.strat && e.strat[0] === f.strat[0] && e.strat[1] !== f.strat[1])).map(f => [[e], [f]]));
     L.forEach((e, i) => L.forEach((g, j) => {
-      if (e === g || g.team !== e.team || g.role !== e.role || e.rule === g.rule || !team(g) || (team(e) && j < i) || (e.tactics && g.tactics)) return;
+      if (e === g || g.team !== e.team || g.role !== e.role || e.rule === g.rule || !team(g) || (g.only && !g.only.test(e.w)) || (team(e) && j < i) || (e.tactics && g.tactics)) return;
       jobs.push([[e, g], []]);
     }));
     for (const on of jobs) {

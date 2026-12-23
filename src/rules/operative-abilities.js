@@ -70,7 +70,7 @@ function abActHtml(a, o) {
   }
   const opp = 1 - s,
     cf = isT(opp, 'sanctifiers') && alive(opp).find(x => x.tpl === 'conf');
-  if (cf && !(G.cdUsed && G.cdUsed[opp]))
+  if (cf && !tokUsed(cf, 'decl'))
     B.push(`<button data-a="f:cd" data-s="${opp}">Roll Commanding Declamation (${esc(pname(opp))})</button>`);
   if (B.length) h += `<div class="row" style="margin:0 0 8px">${B.join('')}</div>`;
   const nt = [];
@@ -196,8 +196,8 @@ function abAfter(att, def, as, ds, wa, dmg, crit) {
       );
   }
   if (!att) return;
-  if (def.inc && att.tpl === 'sk' && /chainaxe/i.test(wa.n || '') && att.csTP !== G.tp) {
-    att.csTP = G.tp;
+  if (def.inc && att.tpl === 'sk' && /chainaxe/i.test(wa.n || '') && !tokUsed(att, 'skull')) {
+    tokUse(att, 'skull');
     G.cp[as]++;
     log(att.name + ': Claim Skull, +1CP');
   }
@@ -226,7 +226,7 @@ function abAfter(att, def, as, ds, wa, dmg, crit) {
   if (att.gf && /fleshskewer/i.test(wa.n || '')) delete att.gf;
   if (def.inc && def.st === 'R' && isT(ds, 'sanctifiers')) {
     const r = alive(ds).find(x => x.tpl === 'reli');
-    if (r && r.icdTP !== G.tp)
+    if (r && !tokUsed(r, 'icd'))
       abPend(
         'icd',
         ds,
@@ -357,6 +357,7 @@ function onFrClick(k, t) {
       const a = G.act,
         o = ao(),
         kk = t.dataset.k;
+      if (o && EQACT[kk]) return eaDo(a, o, kk);
       if (!o || uaWhy(a, o, kk)) return false;
       const n = (UACT[o.tpl].find(x => x[0] === kk) || [0, kk])[1];
       push();
@@ -387,6 +388,7 @@ function onFrClick(k, t) {
         o = ao(),
         kk = a && a.uaPick,
         x = fo(s, t.dataset.id);
+      if (a && a.tst) return onTst(k, t, a);
       if (!o || !kk || !x) return false;
       push();
       a.uaPick = null;
@@ -432,6 +434,11 @@ function onFrClick(k, t) {
       log(m);
       return true;
     }
+    case 'tst':
+    case 'tsv':
+    case 'tsb':
+    case 'tsx':
+      return !!G.act && onTst(k, t, G.act);
     case 'ob': {
       const o = ao();
       if (!o) return false;
@@ -457,10 +464,8 @@ function onFrClick(k, t) {
             ap +
             ": it cannot perform that action (the AP spent isn't refunded; a counteraction ends). The rule cannot be used again this battle."
           : ' ≤ APL ' + ap + ': no effect');
-      if (ok) {
-        G.cdUsed = G.cdUsed || {};
-        G.cdUsed[s] = 1;
-      }
+      const cf = alive(s).find(x => x.tpl === 'conf');
+      if (ok && cf) tokUse(cf, 'decl');
       log(G.act.abM);
       return true;
     }
@@ -491,7 +496,7 @@ function onFrClick(k, t) {
         }
       } else if (p.k === 'icd') {
         const r = alive(p.s).find(x => x.tpl === 'reli');
-        if (r) r.icdTP = G.tp;
+        if (r) tokUse(r, 'icd');
         log('Imperial Cult Devotion used');
       }
       return true;

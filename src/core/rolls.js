@@ -164,6 +164,7 @@ function actGone() {
   const G = g(),
     s = G.act.s;
   if (G.act.atk) atkEnd();
+  if (!G.act.ca) smkTick();
   G.act = null;
   if (nem()) nAdvance();
   else G.turn = 1 - s;

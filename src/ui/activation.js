@@ -37,6 +37,7 @@ function actOpen(a, o) {
   if (a.atk) return 'First finish the attack.';
   if (a.d3s && a.d3s.some(x => x.k !== 'fla' || !(a.fla || []).length)) return 'First roll the dice above.';
   if (a.uaPick) return 'First select the target above.';
+  if (a.tst) return 'First finish the tests above.';
   if (a.adj) return 'First select the new doctrine.';
   return '';
 }
@@ -70,6 +71,7 @@ function actBody(a, o, npoTxt, mid) {
     return h;
   }
   if (a.uaPick) return h + uaPickHtml(a, o);
+  if (a.tst) return h + tstHtml(a);
   if (a.adj) return h + `<div class="box"><h3>Adjust Doctrine</h3><p class="sm">Select the new doctrine. It applies to your whole team at once.</p>${ployChoices(a.s, 'S', 'Combat Doctrine')}</div>`;
   if (a.uaM || a.sgvl || a.abM) h += [a.uaM, a.sgvl, a.abM].filter(Boolean).map(x => `<p class="sm"><b>${esc(x)}</b></p>`).join('');
   if (a.endQ) return h + endAsk(a, o, X.apl - ap);
@@ -397,7 +399,7 @@ function onActClick(k, t) {
     case 'uax':
       push();
       if (a.uaPick !== 'vir') actDrop(a.acts.length - 1);
-      a.uaPick = null;
+      a.uaPick = a.tst = null;
       return true;
     case 'pass': {
       push();
@@ -414,6 +416,7 @@ function actDrop(i) {
     x = a.acts[i];
   if (!x) return;
   a.cr = i === a.acts.length - 1 && x[4] !== undefined ? x[4] : null;
+  (x[5] || []).forEach(u => useSet(u, 1));
   a.acts.splice(i, 1);
 }
 /* a new action is entered: what it does to the control range */

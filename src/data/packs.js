@@ -374,8 +374,9 @@ const EQUIP = [
     2,
     '1AP action: enemy operatives within 6" and all within 1" of them take a stun test; on a 3+ (2+ against valid targets) APL −1.',
   ],
-  ['frag', 'Explosive: Frag Grenade', 2, 'Ranged 6", Blast 2", Saturate, 4 dice 4+, damage 2/4.'],
-  ['krak', 'Explosive: Krak Grenade', 2, 'Ranged 6", Piercing 1, Saturate, 4 dice 4+, damage 4/5.'],
+  /* the fifth field is the weapon that every operative of the team can use while uses are left */
+  ['frag', 'Explosive: Frag Grenade', 2, 'Ranged 6", Blast 2", Saturate, 4 dice 4+, damage 2/4.', ['Frag grenade', 'R', 4, 4, 2, 4, 'Range 6", Blast 2", Saturate']],
+  ['krak', 'Explosive: Krak Grenade', 2, 'Ranged 6", Piercing 1, Saturate, 4 dice 4+, damage 4/5.', ['Krak grenade', 'R', 4, 4, 4, 5, 'Range 6", Piercing 1, Saturate']],
   [
     'breach',
     'Breaching Charge',

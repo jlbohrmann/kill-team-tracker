@@ -98,6 +98,7 @@ const TD = {
         mv: 6,
         sv: 3,
         w: 14,
+        gren: ['frag', 'krak'],
         wp: [HBP, ['Chainsword', 'M', 5, 3, 4, 5, '']],
         ab: [['Grenadier', "This operative can use frag and krak grenades, even if you did not select them as equipment. Doing so doesn't count towards their limited uses. When it does, improve the Hit stat of that weapon by 1."]],
       },
@@ -239,6 +240,7 @@ const TD = {
         mv: 5,
         sv: 3,
         w: 14,
+        gren: ['krak', 'f:Blight Grenades'],
         wp: [['Boltgun', 'R', 4, 3, 3, 4, ''], FI],
         ab: [['Grenadier', "This operative can use blight and krak grenades, even if you did not select them as equipment. Doing so doesn't count towards their limited uses. When it does, improve the Hit stat of that weapon by 1, and blight grenades have the Toxic weapon rule."]],
       },
@@ -338,7 +340,7 @@ const TD = {
       ['Blight Grenades', 'Twice per battle: Atk 4, Hit 4+, Dmg 2/4, Range 6", Blast 2", Saturate, Severe, Poison.'],
       ['Poison Vents', 'Enemy operatives activated within 3" gain Poison on a 3 on a D3 (or suffer D3 damage).'],
     ],
-    xw: [['Blight grenade', 'R', 4, 4, 2, 4, 'Range 6", Blast 2", Saturate, Severe, Poison, Limited 2']],
+    xw: { 'f:Blight Grenades': ['Blight grenade', 'R', 4, 4, 2, 4, 'Range 6", Blast 2", Saturate, Severe, Poison'] },
   },
   goremonger: {
     upd: 'Oct. 2026',
@@ -489,7 +491,7 @@ const TD = {
         'Before the battle, place a Cadaver marker wholly within your territory; Goremongers can pick it up. In the Ready step of each Strategy phase, the Gore Tank of the Goremonger controlling it increases (not while within control range of an enemy operative).',
       ],
       ['Chaos Sigil', "Once per Turning Point: a shooter's Piercing against Goremongers is worsened by 1.", { tp: 1 }],
-      ['Wrist Chains', 'Once per Turning Point: use certain melee weapons to shoot at a range of 2".', { tp: 1 }],
+      ['Wrist Chains', 'Once per Turning Point: use certain melee weapons to shoot at a range of 2".', { tp: 1, thr: ['Chainblade', 'Chainglaive', 'Great chainaxe', 'Pickrippers'] }],
     ],
   },
   sanctifiers: {
@@ -524,6 +526,7 @@ const TD = {
         mv: 7,
         sv: 5,
         w: 5,
+        solo: 1,
         wp: [['Incentiviser', 'M', 3, 5, 1, 3, 'Shock']],
         ab: [
           ['Cherub', 'When determining control of an objective marker, treat this operative\'s APL stat as 1 lower (this is not a change to its APL stat). While it has a Conceal order and is in cover, it cannot be selected as a valid target, whatever other rules say (e.g. Seek, Vantage), unless the shooter is within 2". It can only use the weapons on its datacard, and Incentivise is its only unique action.'],
@@ -765,5 +768,5 @@ function parseWR(str) {
 }
 function wpObj(w) {
   const p = parseWR(w[6]);
-  return { n: w[0], atk: w[2], hit: w[3], nd: w[4], cd: w[5], r: p.r, x: p.x, hx: heavyOf(w[6]) };
+  return { n: w[0], atk: w[2], hit: w[3], nd: w[4], cd: w[5], r: p.r, x: p.x, hx: heavyOf(w[6]), thr: (w[7] || {}).thr };
 }

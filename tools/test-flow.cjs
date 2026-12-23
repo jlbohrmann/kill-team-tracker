@@ -133,7 +133,7 @@ const cfg = (mode, x) => ({
   /* reactions */
   ok(!(await p.has('#step .react')) && !(await p.has('#step [data-a=ploy][data-id=a3]')) && !(await p.has('#step [data-a=ploy][data-id=b2]')), 'no ploys of an attack before there is one');
   /* dice */
-  await p.cr(0); await p.k(p.act('sht')); await p.k('[data-a=at-hand]');
+  await p.cr(0); await p.k('#step [data-a="f:ua"][data-k=ammo]'); await p.k(p.act('sht')); await p.k('[data-a=at-hand]');
   await p.locator('[data-df=dop]').selectOption('b1');
   await p.k('[data-a=d-roll]');
   ok(!(await p.has('#p-dice .die:not(.norr):not(.auto)[title="Change value"]')), 're-roll mode is on');
@@ -148,7 +148,7 @@ const cfg = (mode, x) => ({
   ok((await p.locator('#p-dice .die.rr').count()) === 1 && (await p.locator('#p-dice .die.rr').first().evaluate(e => e.disabled)), 'a dice is only re-rolled once');
   await p.k('#b-undo'); ok((await p.g()).cp[0] === c1 && !(await p.has('#p-dice .die.rr')), 'undo reverts the re-roll and its CP');
   await p.k('#b-redo'); ok((await p.g()).cp[0] === c1 - 1 && (await p.has('#p-dice .die.rr')), 'redo repeats it');
-  await p.ev(() => { const G = g(); G.cp = [0, 0]; G.eq[0].ammo = 0; delete G.used[0].a0; render(); });
+  await p.ev(() => { const G = g(); G.cp = [0, 0]; delete G.ops[0].find(o => o.id === G.act.id).ammoTP; delete G.used[0].a0; render(); });
   ok(await p.dis('#p-dice .die[data-g=a]:not(.rr):not(.auto)'), 'no rule available: dice cannot be selected');
   /* re-rolls of the defending player: same choice, same limits */
   const setD = (mode, x, cp) => p.ev(`() => { const d = D(), G = g(), x = ${JSON.stringify(x)}; d.mode = '${mode}'; G.cp = [3, ${cp}]; d.cond.cover = 'none'; d.aw.r = {}; diceRoll(); for (const k in x) d.res[k] = x[k].map(v => ({ v })); render(); }`);
@@ -311,7 +311,7 @@ const cfg = (mode, x) => ({
   p = await open(cfg('nvs', { nv: 'amb2' })); await p.k('[data-a=start]'); await p.k('[data-a=setupwin]'); ok(await p.dis('[data-a=next]'), 'drop zone must be selected'); await p.k('[data-a="n:dz"]'); ok(!(await p.dis('[data-a=next]')), 'drop zone selected');
   await p.ev(() => { g().tp = 2; g().init = 0; enter('fire'); render(); }); await p.k('#step [data-a=act][data-id=a1]'); await p.ord('E'); await p.cr(0); await p.k(p.act('mis')); G = await p.g(); ok(G.nvp[0][1] === 1 && G.dk.intr.pile.length === 4, 'Siphon Power scores and draws an Intruder card');
   await p.off('mis'); G = await p.g(); ok(G.nvp[0][1] === 0 && G.dk.intr.pile.length === 5 && G.mv.siph[0] === 0, 'taken back completely');
-  ok(await p.ev(() => { const d = D(); d.as = 0; d.ds = 1; d.aop = 'a1'; d.mode = 'shoot'; diceRoll(); const a = rrRules('a').length; d.cond.sickA = true; return a > 0 && !rrRules('a').length; }), 'Sickening Emissions stops re-rolls');
+  ok(await p.ev(() => { const d = D(), o = g().ops[0].find(x => x.id === 'a1'); o.ammoTP = g().tp; d.as = 0; d.ds = 1; d.aop = 'a1'; d.mode = 'shoot'; d.aw = wpObj(tplOf(0, o).wp.find(w => w[1] === 'R')); diceRoll(); const a = rrRules('a').length; d.cond.sickA = true; return a > 0 && !rrRules('a').length; }), 'Sickening Emissions stops re-rolls');
   p = await open(cfg('njo', { nm: 'jo1', nnpo: [{ k: 'guardian', id: 1 }, { k: 'wych', id: 2 }], nalg: 'AELDARI' }), { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   await p.k('[data-a=ss-tab][data-v=p1]'); await p.shot('m-npo', '[data-ss=p1]'); ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && ![...document.querySelectorAll('.nadd b,.nr b')].some(e => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline')), 'NPO selection fits a phone');
   /* ---------- active effects: colours, totals, APL limits ---------- */

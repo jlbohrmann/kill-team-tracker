@@ -200,13 +200,48 @@ const TOKENS = [
   }],
   ['doused.orb', 'Sanctification Orb: 1AP, once per Turning Point, D6 per enemy operative, Doused on a 3+', async s => {
     await s.meet([SA, 'prea'], [AoD, 'iw'], { equip: [['Sanctification Orbs']], active: 0 });
-    const a = Object.keys(await s.run('actions'));
-    s.ok(a.some(x => /Sanctification Orb/i.test(x)), 'the action does not exist: no AP is spent, no D6 rolled and the limit of once per Turning Point not checked');
+    const orb = 'unique:Sanctification Orb',
+      ops = (await s.run('state')).ops,
+      own = ops[0].map(o => o.id),
+      other = ops[1].find(o => o.id !== s.b).id,
+      mate = ops[0].find(o => o.id !== s.a && !['dca', 'mira', 'cher', 'cfl'].includes(o.tpl)).id,
+      wet = async id => (await s.op(id)).tok.doused || 0;
+    if (!(await s.run('actions'))[orb]) return s.no('the action does not exist: no AP is spent, no D6 rolled and the limit of once per Turning Point not checked');
+    await s.run('act', orb);
+    s.is((await s.run('state')).act.ap, 1, 'AP');
+    s.is((await s.run('targets')).filter(id => own.includes(id)), [], 'friendly operatives that can be chosen');
+    await s.run('test', s.b, 3);
+    s.is((await s.run('targets')).filter(id => own.includes(id)), [], 'friendly operatives that take the test');
+    await s.run('test', other, 2);
+    await s.run('testEnd');
+    s.is([await wet(s.b), await wet(other)], [1, 0], 'Doused tokens after a 3 and a 2');
+    await s.run('end');
+    await s.run('activate', mate, 'Engage');
+    s.ok((await s.run('actions'))[orb][2], 'possible a second time in the same Turning Point');
+    await s.nextTP();
+    await s.run('activate', mate, 'Engage');
+    s.is((await s.run('actions'))[orb][2], '', 'possible in the next Turning Point');
+    for (const k of ['dca', 'mira', 'cher']) {
+      await s.meet([SA, k], [AoD, 'iw'], { equip: [['Sanctification Orbs']], active: 0 });
+      s.is(!!(await s.run('actions'))[orb], false, `${k} can perform it`);
+    }
   }],
   ['doused.rack', 'Sanctification Rack: the Conflagrator can perform the Sanctification Orb action without the equipment', async s => {
     await s.meet([SA, 'cfl'], [AoD, 'iw'], { active: 0 });
-    const a = Object.keys(await s.run('actions'));
-    s.ok(a.some(x => /Sanctification Orb/i.test(x)), 'the action is not offered');
+    const orb = 'unique:Sanctification Orb',
+      mate = await s.run('idOf', 0, 'prea');
+    if (!(await s.run('actions'))[orb]) return s.no('the action is not offered');
+    await s.run('end');
+    await s.run('activate', mate, 'Engage');
+    s.is(!!(await s.run('actions'))[orb], false, 'offered to the others without the equipment');
+    /* with the equipment it does not count for the team */
+    await s.meet([SA, 'cfl'], [AoD, 'iw'], { equip: [['Sanctification Orbs']], active: 0 });
+    await s.run('act', orb);
+    await s.run('test', s.b, 6);
+    await s.run('testEnd');
+    await s.run('end');
+    await s.run('activate', await s.run('idOf', 0, 'prea'), 'Engage');
+    s.is((await s.run('actions'))[orb][2], '', 'the others after the Conflagrator');
   }],
 ];
 const STATS = [
@@ -255,18 +290,103 @@ const STATS = [
   }],
   ['stun.grenade', 'Stun Grenade: 1AP action, D6 per enemy operative, APL −1 on a 3+', async s => {
     await s.meet([AoD, 'iw'], [PM, 'mp'], { equip: [['stun']], active: 0 });
-    const a = Object.keys(await s.run('actions'));
-    s.ok(a.some(x => /Stun/i.test(x)), 'the action is not in the list of actions, so no AP is spent and it can be used after any other action');
+    const stun = 'unique:Stun Grenade',
+      ids = (await s.run('state')).ops.map(l => l.map(o => o.id)),
+      [m1, m2] = ids[0].filter(id => id !== s.a),
+      [e1, e2] = ids[1].filter(id => id !== s.b),
+      apl = async id => (await s.op(id)).aplNow;
+    if (!(await s.run('actions'))[stun]) return s.no('the action is not in the list of actions, so no AP is spent and it can be used after any other action');
+    const before = [await apl(s.b), await apl(e1), await apl(e2), await apl(m1)];
+    await s.run('act', stun);
+    s.is((await s.run('state')).act.ap, 1, 'AP');
+    s.is((await s.run('targets')).filter(id => ids[0].includes(id)), [], 'friendly operatives that can be the first one');
+    await s.run('test', s.b, 2, true);
+    await s.run('test', e1, 2, false);
+    await s.run('test', e2, 3, false);
+    await s.run('test', m1, 2);
+    await s.run('testEnd');
+    s.is([await apl(s.b), await apl(e1), await apl(e2), await apl(m1)], [before[0] - 1, before[1], before[2] - 1, before[3]], 'APL after 2 (valid target), 2 and 3 (no valid targets) and 2 (a friendly operative)');
+    s.ok(/Stun/.test(await s.run('shown', s.b)), 'the effect is not shown');
+    s.ok((await s.run('actions'))[stun][2], 'possible twice in one activation');
+    await s.run('end');
+    await s.run('activate', s.b);
+    s.is(await apl(s.b), before[0] - 1, 'APL during its next activation');
+    await s.run('end');
+    s.is(await apl(s.b), before[0], 'APL after its next activation');
+    await s.run('activate', m1, 'Engage');
+    await s.run('act', stun);
+    await s.run('test', s.b, 1, true);
+    await s.run('testEnd');
+    await s.run('end');
+    await s.run('activate', m2, 'Engage');
+    s.ok((await s.run('actions'))[stun][2], 'possible a third time in the battle');
   }],
   ['smoke.grenade', 'Smoke Grenade: 1AP action, the smoke is removed after D3 activations of the next Turning Point', async s => {
     await s.meet([AoD, 'iw'], [PM, 'mp'], { equip: [['smoke']], active: 0 });
-    const a = Object.keys(await s.run('actions'));
-    s.ok(a.some(x => /Smoke/i.test(x)), 'the action is not in the list of actions, and the tracker keeps no note of standing smoke and when it goes away');
+    const act = 'unique:Smoke Grenade',
+      left = async () => (await s.run('state')).smoke.map(x => x.left),
+      ids = (await s.run('state')).ops.map(l => l.map(o => o.id));
+    if (!(await s.run('actions'))[act]) return s.no('the action is not in the list of actions, and the tracker keeps no note of standing smoke and when it goes away');
+    await s.run('act', act);
+    s.is((await s.run('state')).act.ap, 1, 'AP');
+    s.is(await left(), [null], 'standing smoke');
+    s.is([await s.run('takeBack', 'Smoke Grenade'), await left()], [true, []], 'the action is taken back, standing smoke');
+    await s.run('act', act);
+    /* a shot at a target in smoke; within 2" of each other it has no effect */
+    await s.run('act', 'sht');
+    await s.run('aim', { mode: 'shoot', att: s.a, def: s.b, weapon: 'Bolt rifle', c: { cover: 'none', smoke: 't' } });
+    const x = { a: [6, 6, 5, 5], d: [1, 1, 1] },
+      shot = async c => (await s.run('cond', c), await s.run('shotNow', x));
+    let r = await shot({ cover: 'none', smoke: 't' });
+    s.is([r.C, r.N], [0, 3], 'critical and normal successes of 6 6 5 5 at a target in smoke');
+    r = await shot({ cover: 'none', smoke: 's' });
+    s.is([r.C, r.N], [0, 3], 'the same with the shooter in smoke');
+    r = await shot({ cover: 'none', smoke: 't', near: 1 });
+    s.is([r.C, r.N], [2, 2], 'the same within 2" of each other');
+    await s.run('end');
+    s.ok(/smoke/i.test(await s.run('text', '#step')), 'the standing smoke is not shown in the Firefight phase');
+    await s.nextTP();
+    s.ok((await left()).every(n => n >= 1 && n <= 3), 'no D3 in the Ready step: ' + JSON.stringify(await left()));
+    await s.run('press', '#step [data-a=smk][data-v="2"]');
+    s.is(await left(), [2], 'the result of a real D3');
+    await s.run('activate', ids[1][1]);
+    s.is(await left(), [2], 'during the first activation');
+    await s.run('end');
+    s.is(await left(), [1], 'after one activation');
+    await s.run('activate', ids[0][1]);
+    await s.run('end');
+    s.is(await left(), [], 'after two activations');
+    /* one that is placed later stays until the end of the next Turning Point at the latest */
+    await s.run('activate', ids[0][2], 'Engage');
+    await s.run('act', act);
+    await s.run('end');
+    s.is(await left(), [null], 'a second Smoke Grenade');
+    await s.run('go', 'endtp', 2, {});
+    s.is(await left(), [null], 'at the end of the Turning Point in which it was placed');
+    await s.run('go', 'endtp', 3, { skip: 1 });
+    s.is(await left(), [], 'at the end of the next Turning Point');
+    await s.run('go', 'fire', 4, {});
+    await s.run('activate', ids[0][1], 'Engage');
+    s.ok((await s.run('actions'))[act][2], 'possible a third time in the battle');
   }],
   ['ammo', 'Ammo Cache: Ammo Resupply is a 0AP action, once per Turning Point, one re-roll for this operative', async s => {
     await s.meet([AoD, 'iw'], [PM, 'mp'], { equip: [['ammo']], active: 0 });
-    const a = Object.keys(await s.run('actions'));
-    s.ok(a.some(x => /Ammo|Resupply/i.test(x)), 'the action is not in the list of actions, and the re-roll is not tied to the operative that used it');
+    const act = 'unique:Ammo Resupply',
+      mate = (await s.run('state')).ops[0].map(o => o.id).find(id => id !== s.a);
+    if (!(await s.run('actions'))[act]) return s.no('the action is not in the list of actions, and the re-roll is not tied to the operative that used it');
+    await s.run('act', act);
+    s.is((await s.run('state')).act.ap, 0, 'AP');
+    s.ok(/Ammo Resupply/.test(await s.run('shown', s.a)), 'the operative does not show it');
+    await s.run('end');
+    await s.run('activate', mate, 'Engage');
+    s.ok((await s.run('actions'))[act][2], 'possible a second time in the same Turning Point');
+    await s.nextTP();
+    s.ok(!/Ammo Resupply/.test(await s.run('shown', s.a)), 'still shown in the next Turning Point');
+    await s.run('activate', mate, 'Engage');
+    s.is((await s.run('actions'))[act][2], '', 'possible in the next Turning Point');
+    await s.run('act', act);
+    s.is(await s.run('takeBack', 'Ammo Resupply'), true, 'the action can be taken back');
+    s.is((await s.run('actions'))[act][2], '', 'possible again after that');
   }],
   ['nurglings', 'Nurglings: APL −1 until the end of the next activation of the selected operative', async s => {
     await s.meet([PM, 'icon'], [AoD, 'iw'], { ploys: [['Nurglings'], []] });
@@ -642,7 +762,17 @@ const LIMITS = [
   }],
   ['equipment.barricade', 'Portable Barricade: Move with Barricade is a 1AP action, treated as Reposition', async s => {
     await s.meet([PM, 'icon'], [AoD, 'iw'], { equip: [['pbar']], active: 0 });
-    s.ok(Object.keys(await s.run('actions')).some(x => /Barricade/i.test(x)), 'the action is not in the list of actions (Reposition can be used instead, the shorter distance is not shown)');
+    const act = 'unique:Move with Barricade';
+    if (!(await s.run('actions'))[act]) return s.no('the action is not in the list of actions (Reposition can be used instead, the shorter distance is not shown)');
+    await s.run('act', act);
+    s.is((await s.run('state')).act.ap, 1, 'AP');
+    s.ok(/3"/.test(await s.run('text', '#step')), 'the distance (Move 5" less 2") is not shown');
+    const x = await s.run('actions');
+    s.is(['chg', 'fb'].filter(k => !x[k][2]).concat([x.rep, x[act]].filter(y => y && !y[2]).map(y => y[0])), [], 'possible after it although it counts as a Reposition');
+    await s.run('end');
+    await s.run('activate', s.a, 'Engage');
+    await s.run('act', 'chg');
+    s.ok((await s.run('actions'))[act][2], 'possible after a Charge');
   }],
   ['carry', 'Carrying a marker: shown, only one at a time, placed when incapacitated', async s => {
     await s.meet([AoD, 'iw'], [PM, 'mp'], { active: 0 });
@@ -808,6 +938,10 @@ const LIMITS = [
     for (const [team, op, l] of [[AoD, 'iw', ['Purity Seals', 'Tilting Shields', 'Auspex']], [GM, 'asp', ['Chaos Sigil', 'Wrist Chains']], [SA, 'prea', ['Sanctification Orbs', 'Purity Seals', 'Imperial Cult Symbols']]]) {
       await s.meet([team, op], [team === AoD ? PM : AoD, team === AoD ? 'mp' : 'iw'], { equip: [l], active: 0 });
       for (const n of l) s.ok(await s.run('usable', 0, n), `no button marks ${n} (${team}) as used in this Turning Point`);
+      const tap = async () => /used/.test(await s.run('useEquipment', 0, l[0]));
+      s.is([await tap(), await tap(), await tap()], [true, false, true], `${l[0]} is used after one, two and three taps`);
+      await s.nextTP();
+      s.ok(await tap(), `${l[0]} is not ready again in the next Turning Point`);
     }
   }],
   ['limited', 'Limited x: the uses of a weapon are counted', async s => {
@@ -823,6 +957,35 @@ const LIMITS = [
       const y = (await s.run('weapons', 0)).find(z => z[0] === w[0]);
       s.ok(!y || y[1], `${w[0]} (${o.n}, ${w[6].match(/Limited \d/)[0]}) can be used again after ${n} use${n > 1 ? 's' : ''}`);
     }
+  }],
+  ['limited.action', 'Limited x: one use per action, however many targets it has; an action that is taken back is no use', async s => {
+    await s.meet([PM, 'icon'], [AoD, 'iw'], { equip: [['frag']], active: 0 });
+    const l = (await s.run('state')).ops[1].map(o => o.id).filter(id => id !== s.b),
+      aim = async () => {
+        await s.run('act', 'sht', 1);
+        await s.run('press', `#step [data-a=at-tg][data-id="${s.b}"]`);
+      },
+      left = async () => {
+        await aim();
+        const t = /Frag grenade[^A-Z]*?(\d) left/.exec(await s.run('text', '#step'));
+        await s.run('press', '#step [data-a=at-cancel]');
+        return t ? +t[1] : 0;
+      },
+      two = async () => {
+        await aim();
+        await s.run('press', '#step [data-a=d-wp][data-n="Frag grenade"]');
+        await s.run('guidedShot');
+        await s.run('guidedShot', l[0]);
+        await s.run('press', '#step [data-a=at-next]');
+      };
+    s.is(await left(), 2, 'uses at the start');
+    await two();
+    s.is(await s.run('takeBack', 'Shoot'), true, 'the action can be taken back');
+    s.is(await left(), 2, 'uses after the action was taken back');
+    await two();
+    await s.run('end');
+    await s.run('activate', s.a, 'Engage');
+    s.is(await left(), 1, 'uses after one action with two targets');
   }],
   ['limited.blight', 'Blight Grenades: at most twice per battle', async s => {
     await s.meet([PM, 'icon'], [AoD, 'iw'], { equip: [['Blight Grenades']], active: 0 });

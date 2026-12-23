@@ -82,7 +82,7 @@ const auspOk = () => {
   return !!g() && (!o || isTeamOp(o)) && onceEq(D().as, 'Auspex') && (!onceUsed(D().as, 'Auspex') || !!D().cond.ausp || !!(a && a.ausp));
 };
 const auspHtml = () =>
-  D().cond.obs && !abOptics() && auspOk()
+  obsNow() && !abOptics() && auspOk()
     ? `<div class="row"><label class="ckl"><input type="checkbox" data-df="cond.ausp" ${D().cond.ausp ? 'checked' : ''}> ${srcB('E')} Auspex: the target is within 8", so it cannot be obscured</label></div>`
     : '';
 /* the box was ticked (on) or taken back; after the first attack with it, it belongs to the whole activation */

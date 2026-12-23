@@ -18,6 +18,7 @@ const TSYM = {
   shield: () => '<path d="M12 2l8.5 3v6.500c0 5-3.5 8.5-8.5 10.5-5-2-8.5-5.5-8.5-10.500V5z" fill="currentColor"/>',
   star: () => '<path d="M12 2l3 6.7 7.2.800-5.4 4.9 1.5 7.200L12 18l-6.3 3.6 1.5-7.200L1.8 9.5 9 8.700z" fill="currentColor"/>',
   dot: () => '<circle cx="12" cy="12" r="8" fill="currentColor"/>',
+  cloud: () => '<path d="M7 19a4.8 4.8 0 0 1-.6-9.5A6 6 0 0 1 17.7 8.5 5.3 5.3 0 0 1 17 19z" fill="currentColor"/>',
 };
 /* Tokens on operatives. Key = team slug, '*' = every team. Fields of an entry:
    k   key (unique), stored in o.tok[k]; f = own field of the operative instead (o.gore)
@@ -26,14 +27,23 @@ const TSYM = {
    lv  names of the levels, start = level at the start of the battle; without lv the token is either there or not
    c   kind of source for the colour coding (SRC in rules/effects.js);  bad = to the operative's disadvantage
    ab  belongs to an operative ability, not to a faction rule;  kw = info key of the full rule
-   get(s, o) = worked out from another rule, not set by hand */
+   op  only operatives with these keys can have it;  tp = removed in the next Ready step
+   used = the token means "used up": the tracker puts it there by itself, the symbol is crossed out
+   wp  name of a weapon with Limited x: there when no uses are left (rules/used-up)
+   get(s, o) = worked out from another rule, not set by hand
+   Faction equipment once per Turning Point needs no entry: { tp: 1 } in the data of the team, shown in the Ploys & Equipment tab */
 const TOKT = {
   '*': [
     { k: 'carry', n: 'Carried marker', t: 'It carries, contests and controls a marker. It cannot pick up another one and must place the marker when it is incapacitated.', sym: 'flag', col: '#e9d77a', on: 'own', c: 'C', core: 1 },
   ],
+  'angel-of-death': [
+    { k: 'halo', f: 'ihU', n: 'Iron Halo', t: 'No more damage can be ignored with it in this battle.', sym: 'shield', col: '#ffd34d', on: 'own', op: ['cap'], used: 1, c: 'A', ab: 1 },
+  ],
   goremonger: [
     { k: 'gore', f: 'gore', n: 'Gore Tank', t: 'Sanguavitae rules decrease it by one level; incapacitating an operative close by can increase it.', sym: 'tank', col: '#ff5a4d', on: 'own', lv: ['empty', 'half', 'full'], start: 1, c: 'R', kw: 'kw|gore' },
     { k: 'bleed', n: 'Bleeding', t: 'a Goremonger within 8" can remove it to increase its Gore Tank', sym: 'drop', col: '#ff7d72', on: 'foe', c: 'A', bad: 1, ab: 1, kw: 'kw|bleed' },
+    { k: 'skull', n: 'Claim Skull', t: 'It has gained 1CP. Not again before the next Turning Point.', sym: 'skull', col: '#ffb36b', on: 'own', op: ['sk'], used: 1, tp: 1, c: 'A', ab: 1 },
+    { k: 'apo', f: 'ihU', n: 'Impending Apotheosis', t: 'No more damage can be ignored with it in this battle.', sym: 'shield', col: '#ffb36b', on: 'own', op: ['her'], used: 1, c: 'A', ab: 1 },
   ],
   'plague-marines': [
     { k: 'poison', n: 'Poison', t: '1 damage whenever it is activated', sym: 'poison', col: '#a5d64c', on: 'foe', c: 'R', bad: 1, kw: 'kw|pois' },
@@ -42,6 +52,12 @@ const TOKT = {
     { k: 'blaze', n: 'Blaze', t: 'D3 damage whenever it is activated, then remove the token on a 3+ or for APL −1', sym: 'flame', col: '#ff9a3d', on: 'foe', c: 'R', bad: 1, kw: 'kw|blaze' },
     { k: 'doused', n: 'Doused', t: 'weapons with Blaze have Seek when a Sanctifier shoots it; the token is removed after that', sym: 'splash', col: '#6fc3ff', on: 'foe', c: 'E', bad: 1, kw: 'kw|dous' },
     { k: 'orator', n: 'ORATOR', t: 'friendly Sanctifiers within 3" (6" if it is the Confessor) benefit from the SERMON', sym: 'voice', col: '#ffd34d', on: 'own', c: 'R', kw: 'kw|orat', get: (s, o) => (frOrator(s) || {}).id == o.id },
+    { k: 'decl', n: 'Commanding Declamation', t: 'It stopped an action, so it cannot be used again in this battle.', sym: 'CD', col: '#ffd34d', on: 'own', op: ['conf'], used: 1, c: 'A', ab: 1 },
+    { k: 'icd', n: 'Imperial Cult Devotion', t: 'Not again before the next Turning Point.', sym: 'ID', col: '#ffd34d', on: 'own', op: ['reli'], used: 1, tp: 1, c: 'A', ab: 1 },
+    { k: 'mir', f: 'mir', n: 'Miracle', t: 'It has survived with 1 wound. That works once per battle.', sym: 'star', col: '#ffd34d', on: 'own', op: ['mira'], used: 1, c: 'A', ab: 1 },
+    { k: 'hol', wp: 'Holy light', n: 'Holy Light', t: 'Limited 1: this weapon cannot be used again in this battle.', sym: 'HL', col: '#ffd34d', on: 'own', op: ['mira'], used: 1, c: 'W', ab: 1 },
+    { k: 'wre', wp: 'Wreathe in fire', n: 'Wreathe in Fire', t: 'Limited 1: this weapon cannot be used again in this battle.', sym: 'WF', col: '#ff9a3d', on: 'own', op: ['mira'], used: 1, c: 'W', ab: 1 },
+    { k: 'bur', wp: 'Burning hands', n: 'Burning Hands', t: 'Limited 1: this weapon cannot be used again in this battle.', sym: 'BH', col: '#ff9a3d', on: 'own', op: ['mira'], used: 1, c: 'W', ab: 1 },
   ],
 };
 /* Markers a team places in the killzone. eq = faction equipment that brings it, ploy = Strategy Ploy that brings it;
@@ -58,12 +74,12 @@ const TMKT = {
 };
 /* ---------- which tokens an operative can have ---------- */
 const teamOf = s => (S.cfg && S.cfg.p[s] && !(s == 1 && pve()) ? S.cfg.p[s].team : '');
-const tokOn = D => D.core || (D.ab ? frOn() && abOn() : frOn());
+const tokOn = D => D.core || (D.used ? abOn() : D.ab ? frOn() && abOn() : frOn());
 /* an operative selected from its kill team's list; NPOs and Nemeses have no faction rules */
 const isTeamOp = o => !(o.nem || o.beh || o.dc);
 function tokDefs(s, o) {
   const L = [],
-    add = (t, on) => (TOKT[t] || []).forEach(D => D.on === on && tokOn(D) && !L.includes(D) && L.push(D));
+    add = (t, on) => (TOKT[t] || []).forEach(D => D.on === on && tokOn(D) && (!D.op || D.op.includes(o.tpl)) && !L.includes(D) && L.push(D));
   if (isTeamOp(o)) add(teamOf(s), 'own');
   [0, 1].forEach(x => x !== s && teamOf(x) && add(teamOf(x), 'foe'));
   if (!o.beh && !o.dc) add('*', 'own');
@@ -73,6 +89,7 @@ const tokDef = (s, o, k) => tokDefs(s, o).find(D => D.k === k);
 /* level, or 1/0 */
 function tokVal(s, o, D) {
   if (D.get) return D.get(s, o) ? 1 : 0;
+  if (D.wp) return limLeft(s, o, D.wp) > 0 ? 0 : 1;
   const v = D.f ? o[D.f] : (o.tok || {})[D.k];
   return v == null ? (D.lv ? D.start || 0 : 0) : +v;
 }
@@ -80,12 +97,17 @@ function tokSet(s, o, D, v) {
   v = Math.max(0, Math.min(D.lv ? D.lv.length - 1 : 1, v));
   if (D.get || v === tokVal(s, o, D)) return false;
   if (D.f) o[D.f] = v;
+  else if (D.wp) o.lim = Object.assign({}, o.lim, { [D.wp]: v ? limOf(tplOf(s, o).wp.find(x => x[0] === D.wp)) : 0 });
   else (o.tok = o.tok || {})[D.k] = v;
-  log(o.name + (D.lv ? ': ' + D.n + ' ' + D.lv[v] : (v ? ' gains ' : ' loses ') + D.n));
+  log(o.name + (D.lv ? ': ' + D.n + ' ' + D.lv[v] : D.used ? ': ' + D.n + (v ? ' is used up' : ' can be used again') : (v ? ' gains ' : ' loses ') + D.n));
   return true;
 }
+/* Ready step: tokens for one Turning Point disappear */
+const tokReady = () => g().ops.forEach((l, s) => l.forEach(o => o.tok && tokDefs(s, o).forEach(D => D.tp && delete o.tok[D.k])));
+/* an ability with a "used" token: used up already? / it is used now */
+const tokUsed = (o, k) => !!(o.tok || {})[k];
+const tokUse = (o, k) => void ((o.tok = o.tok || {})[k] = 1);
 /* ---------- drawing ---------- */
-const tokState = (D, v) => (D.lv ? D.lv[v] : v ? 'yes' : 'no');
 function tokSvg(D, v) {
   const f = TSYM[D.sym],
     m = D.lv ? D.lv.length - 1 : 1;
@@ -93,6 +115,7 @@ function tokSvg(D, v) {
   const pips = D.lv && D.sym !== 'tank' ? `<span class="tpip">${v}/${m}</span>` : '';
   return `${f ? `<svg class="tsym" viewBox="0 0 24 24" aria-hidden="true">${f(v, m)}</svg>` : `<span class="tltr" aria-hidden="true">${esc(String(D.sym || D.n).slice(0, 2))}</span>`}${pips}`;
 }
+const tokName = (D, v) => D.n + (D.lv ? ': ' + D.lv[v] : D.used ? ' used' : '');
 /* the symbols beside the health bar: levels always, other tokens while the operative has them. Tapping one explains it. */
 function tokBar(s, o) {
   if (o.inc) return '';
@@ -100,8 +123,8 @@ function tokBar(s, o) {
     .map(D => [D, tokVal(s, o, D)])
     .filter(([D, v]) => D.lv || v)
     .map(([D, v]) => {
-      const n = D.n + (D.lv ? ': ' + D.lv[v] : '');
-      return `<button type="button" class="tkb" style="--t:${esc(D.col || '#ddd')}" data-a="info" data-k="tok|${s}|${esc(o.id)}|${esc(D.k)}" title="${esc(n)}" aria-label="${esc(n)}">${tokSvg(D, v)}</button>`;
+      const n = tokName(D, v);
+      return `<button type="button" class="tkb${D.used ? ' usd' : ''}" style="--t:${esc(D.col || '#ddd')}" data-a="info" data-k="tok|${s}|${esc(o.id)}|${esc(D.k)}" title="${esc(n)}" aria-label="${esc(n)}">${tokSvg(D, v)}</button>`;
     })
     .join('');
 }
@@ -111,7 +134,7 @@ function tokBtn(s, o, D) {
   const v = tokVal(s, o, D),
     b = (x, lab, on) =>
       `<button type="button" class="tkc${on ? ' on' : ''}" style="--t:${esc(D.col || '#ddd')}" data-a="tok" data-s="${s}" data-id="${esc(o.id)}" data-k="${esc(D.k)}" data-v="${x}" aria-pressed="${!!on}">${lab}</button>`;
-  return D.lv ? D.lv.map((n, i) => b(i, tokSvg(D, i) + esc(D.n) + ' ' + esc(n), i === v)).join('') : b(v ? 0 : 1, tokSvg(D, v) + esc(D.n), v);
+  return D.lv ? D.lv.map((n, i) => b(i, tokSvg(D, i) + esc(D.n) + ' ' + esc(n), i === v)).join('') : b(v ? 0 : 1, tokSvg(D, v) + esc(tokName(D, v)), v);
 }
 function tokCtl(s, o) {
   const L = o.inc ? [] : tokDefs(s, o).filter(D => !D.get);
@@ -122,7 +145,7 @@ const tokFx = (s, o) =>
   tokDefs(s, o)
     .map(D => [D, tokVal(s, o, D)])
     .filter(([D, v]) => D.lv || v)
-    .map(([D, v]) => ({ c: D.c || 'R', n: D.n + (D.lv ? ': ' + D.lv[v] : D.on === 'foe' ? ' token' : ''), t: D.t || '', sh: '', bad: D.bad, k: D.kw || '', tk: 1 }));
+    .map(([D, v]) => ({ c: D.c || 'R', n: tokName(D, v) + (!D.lv && D.on === 'foe' ? ' token' : ''), t: D.t || '', sh: '', bad: D.bad, k: D.kw || '', tk: 1 }));
 function tokInfo(r) {
   const G = g(),
     s = +r[1],
@@ -130,11 +153,12 @@ function tokInfo(r) {
     D = o && tokDef(s, o, r[3]);
   if (!D) return null;
   const v = tokVal(s, o, D),
-    full = D.kw && infoContent(D.kw);
+    full = D.kw && infoContent(D.kw),
+    ab = ((tplOf(s, o) || {}).ab || []).find(x => x[0] === D.n);
   return {
-    t: D.n + (D.lv ? ': ' + D.lv[v] : ''),
+    t: tokName(D, v),
     s: 'Token · ' + esc(o.name),
-    h: `<div class="tkbig" style="--t:${esc(D.col || '#ddd')}">${tokSvg(D, v)}</div>${full ? full.h : `<p>${esc(D.t || '')}</p>`}${D.get ? '' : `<div class="tkr">${tokBtn(s, o, D)}</div>`}`,
+    h: `<div class="tkbig" style="--t:${esc(D.col || '#ddd')}">${tokSvg(D, v)}</div>${full ? full.h : `<p>${esc(D.t || '')}</p>${ab ? `<p class="hint">${esc(ab[1])}</p>` : ''}`}${D.get ? '' : `<div class="tkr">${tokBtn(s, o, D)}</div>`}`,
   };
 }
 /* Pick Up Marker / Place Marker */
@@ -146,12 +170,14 @@ function tokCarry(s, o, v) {
 function tmkDefs(s) {
   const G = g(),
     p = S.cfg.p[s];
-  if (!G || !frOn() || !teamOf(s)) return [];
-  return (TMKT[teamOf(s)] || []).filter(M => {
-    if (M.eq) return !!(G.eq && G.eq[s] && 'f:' + M.eq in G.eq[s]);
-    if (M.ploy) return (p.ploys || []).some(x => x.n === M.ploy && G.used[s][x.id]);
-    return true;
-  });
+  if (!G) return [];
+  return (frOn() && TMKT[teamOf(s)] ? TMKT[teamOf(s)] : [])
+    .filter(M => {
+      if (M.eq) return !!(G.eq && G.eq[s] && 'f:' + M.eq in G.eq[s]);
+      if (M.ploy) return (p.ploys || []).some(x => x.n === M.ploy && G.used[s][x.id]);
+      return true;
+    })
+    .concat(smkMarks(s));
 }
 /* all markers standing in the killzone */
 function tmkOn() {
@@ -192,6 +218,7 @@ function tmkReady() {
   const G = g();
   if (!G.tmk) return;
   G.tmk = G.tmk.filter(m => {
+    if (/^smk/.test(m.k)) return true; // smoke: rules/equipment-actions
     const M = (TMKT[teamOf(m.s)] || []).find(x => x.k === m.k);
     if (M && M.tp) log(pname(m.s) + ': ' + M.n + ' removed');
     return M && !M.tp;

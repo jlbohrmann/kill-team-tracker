@@ -45,6 +45,7 @@ const always = x => Object.values(ALWAYS[x.team] || {}).map(f => f(x)).filter(Bo
      on, base        control that must be on for the rule to matter, and what that control does by itself
      field           setting by hand that the rule text asks for: [field, value]
      weapon          the rule gives a weapon: it must be offered with the right numbers (no other change)
+     only            the rule only helps weapons with this name (for combinations with other rules)
      foeRule, foeDmg only enemy weapons with one of these rules / with at least this Critical Dmg can show the effect
      choice          depends on distances that the tracker cannot know, or the player may choose freely: a control to tap is the right answer */
 const AoD = 'angel-of-death',
@@ -89,8 +90,8 @@ const EFFECTS = [
   { team: PM, rule: 'Curse of Rot', note: 'fighting', op: 'icon', w: 'Plague knife', mode: 'fight', role: 'att', fire: ['Curse of Rot'], own: [{ minusThree: 1 }] },
   { team: PM, rule: 'Plague Bells', op: 'bomb', w: 'Boltgun', mode: 'shoot', role: 'att', equip: 'Plague Bells', wounds: 3, own: [{ noInjury: 1 }] },
   ...both({ team: PM, rule: 'Plague Bells', op: 'icon', w: 'Plague knife', equip: 'Plague Bells', wounds: 3, own: [{ noInjury: 1 }] }),
-  { team: PM, rule: 'Plague Rounds', note: 'boltgun', op: 'bomb', w: 'Boltgun', mode: 'shoot', role: 'att', equip: 'Plague Rounds', own: [{ rules: { severe: 1 }, x: ['Poison'] }] },
-  { team: PM, rule: 'Plague Rounds', note: 'bolt pistol', op: 'fight', w: 'Bolt pistol', mode: 'shoot', role: 'att', equip: 'Plague Rounds', own: [{ rules: { severe: 1 }, x: ['Poison'] }] },
+  { team: PM, rule: 'Plague Rounds', note: 'boltgun', op: 'bomb', w: 'Boltgun', mode: 'shoot', role: 'att', equip: 'Plague Rounds', only: /^Bolt/, own: [{ rules: { severe: 1 }, x: ['Poison'] }] },
+  { team: PM, rule: 'Plague Rounds', note: 'bolt pistol', op: 'fight', w: 'Bolt pistol', mode: 'shoot', role: 'att', equip: 'Plague Rounds', only: /^Bolt/, own: [{ rules: { severe: 1 }, x: ['Poison'] }] },
   { team: PM, rule: 'Blight Grenades', op: 'icon', w: 'Blight grenade', mode: 'shoot', role: 'att', equip: 'Blight Grenades', weapon: 1 },
   { team: PM, rule: 'Toxic', op: 'champ', w: 'Plague sword', mode: 'fight', role: 'att', foeTok: { poison: 1 }, own: [{ dmg: 1 }], extra: 'ALWAYS' },
   { team: PM, rule: 'Toxic', op: 'war', w: 'Boltgun', mode: 'shoot', role: 'att', foeTok: { poison: 1 }, own: [{ dmg: 1 }], extra: 'ALWAYS' },
@@ -109,6 +110,8 @@ const EFFECTS = [
   { team: GM, rule: 'Unbridled Aggression', op: 'sk', w: 'Great chainaxe', mode: 'fight', role: 'att', act: ['chg'], fire: ['Unbridled Aggression'], own: [{ rules: { severe: 1 } }] },
   { team: GM, rule: 'Gory Totem', op: 'sk', mode: 'shoot', role: 'def', equip: 'Gory Totem', foeReroll: 'none', choice: 1 },
   { team: GM, rule: 'Chaos Sigil', op: 'asp', mode: 'shoot', role: 'def', equip: 'Chaos Sigil', foeRule: ['piercing'], own: [{ piercing: -1 }], choice: 1 },
+  { team: GM, rule: 'Enhanced Violence', note: 'half, weapon thrown with Wrist Chains', op: 'sk', w: 'Great chainaxe', wAs: 'R', mode: 'shoot', role: 'att', strat: ['Enhanced Violence'], equip: 'Wrist Chains', gore: 1, reroll: 'one' },
+  { team: GM, rule: 'Enhanced Violence', note: 'nothing for a ranged weapon', op: 'sk', w: 'Autopistol', mode: 'shoot', role: 'att', strat: ['Enhanced Violence'], gore: 1, reroll: 'none' },
   { team: GM, rule: 'Wrist Chains', op: 'asp', w: 'Chainglaive', wAs: 'R', mode: 'shoot', role: 'att', equip: 'Wrist Chains', weapon: 1 },
   { team: GM, rule: 'Impending Apotheosis', choice: 1, op: 'her', mode: 'shoot', role: 'def', own: [{ ignoreNormal: 1 }] },
   ...both({ team: GM, rule: 'Impending Apotheosis', choice: 1, op: 'her', w: 'Chainblade', own: [{ ignoreNormal: 1 }] }),

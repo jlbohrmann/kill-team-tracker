@@ -30,6 +30,8 @@
     "rules/stronghold",
     "rules/ploy-dice",
     "rules/equipment-dice",
+    "rules/used-up",
+    "rules/equipment-actions",
     "rules/equipment-info",
     "rules/tokens",
     "rules/effects",

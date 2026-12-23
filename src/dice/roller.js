@@ -51,6 +51,8 @@ const WR = [
 ];
 const WRK = {};
 WR.forEach(r => (WRK[r[0]] = r));
+/* the text of a weapon rule with its value instead of the x */
+const wrSay = (k, v) => WRK[k][4].replace(/\bx\b/, v);
 const defW = h => ({ n: '', atk: 4, hit: h || 3, nd: 3, cd: 4, r: {} });
 const defD = () => ({
   mode: 'shoot',
@@ -63,7 +65,7 @@ const defD = () => ({
   sv: 3,
   dW: 10,
   aW: 10,
-  cond: { cover: 'none', obs: false, van: 0, tord: 'E', near2: false, vimp: 'extra', assA: 0, assD: 0, injA: false, injD: false, strg: false, ausp: false },
+  cond: { cover: 'none', obs: false, van: 0, tord: 'E', near2: false, vimp: 'extra', assA: 0, assD: 0, injA: false, injD: false, strg: false, ausp: false, smk: '' },
   res: null,
   tap: 'rr',
 });
@@ -169,7 +171,7 @@ function evalAtk(side, dice) {
   let au = dice.filter(x => x.auto).length; // already retained as normal successes: Rending cannot retain them again
   if (tilt) L.push(['Tilting Shields', 'Only results of 6 are critical successes']);
   if (lt) L.push(lw ? [lw, 'Lethal ' + lt + '+: successes of ' + lt + '+ are critical'] : ['Lethal ' + lt + '+', 'Successes of ' + lt + '+ are critical']);
-  if (c.obs && !side && noObs() === 'Auspex') L.push(['Auspex', 'Target cannot be obscured']);
+  if (d.mode === 'shoot' && !side && obsNow() && noObs() === 'Auspex') L.push(['Auspex', 'Target cannot be obscured']);
   if (side && d.mode === 'fight' && strgOn()) L.push([strgOn(), 'Resolves first']);
   const k = dice.map(x => (x.auto ? 'n' : side && cursed('b', x) ? 'f' : cls(x.v, h, lt)));
   if (rot) L.push(curseL(rot));
@@ -185,10 +187,10 @@ function evalAtk(side, dice) {
     au++;
     L.push(['Purity Seals', '1 fail discarded, another one is a normal success']);
   }
-  if (d.mode === 'shoot' && !side && c.obs && !noObs()) {
+  if (d.mode === 'shoot' && !side && obsNow() && !noObs()) {
     const t = C + N;
     if (t) {
-      L.push(['Obscured', (C ? C + ' crit' + (C > 1 ? 's' : '') + ' → normal, ' : '') + '1 success discarded']);
+      L.push([c.obs ? 'Obscured' : 'Obscured by smoke', (C ? C + ' crit' + (C > 1 ? 's' : '') + ' → normal, ' : '') + '1 success discarded']);
     }
     C = 0;
     N = Math.max(0, t - 1);
@@ -228,10 +230,14 @@ function defPlan(A) {
     L = [];
   const n0 = 3 + nXdef();
   let n = n0;
-  const pr0 = rl(d.aw, 'prc') + (A.crit ? rl(d.aw, 'prcc') : 0),
+  /* smoke: Piercing 2 and Piercing Crits 2 count as 1 */
+  const thin = v => (smkOn() === 't' && v === 2 ? 1 : v),
+    pr1 = rl(d.aw, 'prc') + (A.crit ? rl(d.aw, 'prcc') : 0),
+    pr0 = thin(rl(d.aw, 'prc')) + (A.crit ? thin(rl(d.aw, 'prcc')) : 0),
     sig = pr0 && eqDice('sig', 1) ? 1 : 0,
     pr = nXeno() ? 0 : pr0 - sig;
   if (n0 > 3) L.push(['Extra Defence', 'Defender collects 1 additional dice']);
+  if (pr0 < pr1) L.push(['Smoke Grenade', 'Piercing 2 counts as Piercing 1']);
   if (pr0 && nXeno()) L.push(['Xenotech Shielding', 'Piercing is ignored']);
   if (sig) L.push(['Chaos Sigil', pr ? 'Piercing 1 lower' : 'Piercing 1 lower: no effect any more']);
   if (pr) {
@@ -408,7 +414,7 @@ function weapFold(p, side) {
   const w = p === 'dw' ? 'dw' : 'aw',
     k = 'dv-' + p;
   const n = D()[p].n;
-  return (n ? findWp(w, n) : wpPick(side).includes('d-wp'))
+  return (n ? findWp(w, n) : tplOf(side ? D().ds : D().as, dOp(side)) && wpPick(side).includes('d-wp'))
     ? `<details class="sm fold" data-k="${k}" ${OPEN.has(k) ? 'open' : ''}><summary>Change weapon values</summary>${weapHtml(p, side)}</details>`
     : weapHtml(p, side);
 }
@@ -418,7 +424,7 @@ function activeRules(p) {
     w = d[p],
     m = d.mode === 'shoot' ? 's' : 'f';
   const a = Object.keys(w.r).filter(k => w.r[k] && WRK[k] && WRK[k][3].includes(m));
-  return a.length ? `<ul class="sm rl">${a.map(k => `<li><b>${esc(rname(k, w.r[k]))}:</b> ${esc(torZero(w) && k === 'tor' ? 'No secondary targets. It still counts as a Torrent weapon for other rules.' : WRK[k][4])}</li>`).join('')}</ul>` : '';
+  return a.length ? `<ul class="sm rl">${a.map(k => `<li><b>${esc(rname(k, w.r[k]))}:</b> ${esc(torZero(w) && k === 'tor' ? 'No secondary targets. It still counts as a Torrent weapon for other rules.' : wrSay(k, w.r[k]))}</li>`).join('')}</ul>` : '';
 }
 function dieHtml(x, k, grp, i) {
   const lab = x.auto ? 'A' : x.v,
@@ -437,7 +443,7 @@ function condHtml() {
     c = d.cond;
   return `<div class="pbox" style="--c:var(--mut)"><h3>Conditions</h3><div class="fg"><label class="f">Target's cover<select data-df="cond.cover"><option value="none" ${c.cover === 'none' ? 'selected' : ''}>None</option><option value="light" ${c.cover === 'light' ? 'selected' : ''}>Light terrain</option><option value="heavy" ${c.cover === 'heavy' ? 'selected' : ''}>Heavy terrain</option></select></label>
   <label class="f">Shooter on Vantage<select data-df="cond.van" data-num="1"><option value="0" ${!c.van ? 'selected' : ''}>No</option><option value="1" ${c.van == 1 ? 'selected' : ''}>≥2" higher than target</option><option value="2" ${c.van == 2 ? 'selected' : ''}>≥4" higher than target</option></select></label></div>
-  <div class="row" style="margin-top:8px"><label class="ckl"><input type="checkbox" data-df="cond.obs" ${c.obs ? 'checked' : ''}> Target obscured (intervening Heavy terrain more than 1" from both)</label><label class="ckl"><input type="checkbox" data-df="cond.near2" ${c.near2 ? 'checked' : ''}> Shooter within 2" of the target (no cover)</label></div>${auspHtml()}
+  <div class="row" style="margin-top:8px"><label class="ckl"><input type="checkbox" data-df="cond.obs" ${c.obs ? 'checked' : ''}> Target obscured (intervening Heavy terrain more than 1" from both)</label><label class="ckl"><input type="checkbox" data-df="cond.near2" ${c.near2 ? 'checked' : ''}> Shooter within 2" of the target (no cover)</label></div>${smkCond()}${auspHtml()}
   ${c.obs && c.cover && c.cover !== 'none' ? '<p class="hint">Cover and obscuring from <b>the same</b> terrain feature don\'t combine: the defender chooses one of the two when the target is determined. If they come from different terrain features, both apply.</p>' : ''}
   ${c.van && c.tord === 'C' && c.cover === 'light' && !(d.aw.r.seek || d.aw.r.seekl) ? `<label class="f" style="margin-top:8px">Defender's Vantage bonus<select data-df="cond.vimp"><option value="extra" ${c.vimp === 'extra' ? 'selected' : ''}>1 additional cover save</option><option value="crit" ${c.vimp === 'crit' ? 'selected' : ''}>Cover save as critical</option></select></label>` : ''}${strgHtml()}</div>`;
 }
@@ -667,7 +673,7 @@ function diceRoll() {
   };
   const act = frActOf();
   if (act && d.mode === 'shoot' && d.aw.r.heavy) act.hv = d.aw.hx || 'none';
-  if (act && d.cond.obs && noObs() === 'Auspex') act.ausp = 1;
+  if (act && obsNow() && noObs() === 'Auspex') act.ausp = 1;
   d.res = {
     ru: {},
     a: mk('aw', 0),
@@ -795,6 +801,7 @@ function onDiceClick(a, t) {
         P = defPlan(A),
         X = resolveShot(A, R.d.slice(0, P.roll), P);
       save1();
+      useAtk();
       const att = G_op('a');
       o._pois = !!(o.tok && o.tok.poison);
       if (X.ih) o.ihU = 1;
@@ -815,7 +822,8 @@ function onDiceClick(a, t) {
       if (o.w === 0) {
         o.inc = true;
         log(o.name + ' incapacitated (' + X.dmg + ' damage)');
-        if (frOn() && isT(d.as, 'goremonger')) toast('Gore Tank: if the target was visible and within 2", increase the shooter\'s tank.');
+        if (d.aw.thr) frGoreKill(att, o, d.as);
+        else if (frOn() && isT(d.as, 'goremonger')) toast('Gore Tank: if the target was visible and within 2", increase the shooter\'s tank.');
       } else log(o.name + ' suffers ' + X.dmg + ' damage');
       abAfter(att, o, d.as, d.ds, d.aw, w0 - o.w, X.best.remC > 0);
       if (R.hot && R.hot < A.h) {
@@ -946,6 +954,7 @@ function onDiceClick(a, t) {
     case 'd-fapply': {
       const F = R.f;
       push();
+      useAtk();
       const GG = g(),
         A0 = GG && GG.ops[d.as] && GG.ops[d.as].find(x => x.id == d.aop),
         D0 = GG && GG.ops[d.ds] && GG.ops[d.ds].find(x => x.id == d.dop);
@@ -1025,12 +1034,13 @@ function onDiceField(t) {
     push();
     auspSet(v);
   }
-  if (path === 'cond.obs' && !v && d.cond.ausp) {
-    push();
+  const obs = d.cond.ausp && /^cond\.(obs|smk|near2)$/.test(path);
+  if (obs) push();
+  o[k] = v;
+  if (obs && !obsNow()) {
     auspSet(false);
     d.cond.ausp = false;
   }
-  o[k] = v;
   if (path === 'as' || path === 'ds') {
     if (path === 'as') d.aop = '';
     else d.dop = '';
@@ -1072,6 +1082,7 @@ function diceFromAct(k) {
   d.dop = '';
   d.cond.injA = isInj(o);
   d.cond.sickA = d.cond.sickD = d.cond.strg = d.cond.ausp = false;
+  d.cond.smk = '';
   d.aW = o.w;
   d.res = null;
   autoOpt(0);
