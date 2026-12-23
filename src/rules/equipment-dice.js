@@ -1,7 +1,7 @@
 /* rules/equipment-dice: Faction equipment in the dice helper: what can be used once per Turning Point and is used up, buttons below the dice, boxes */
 /* Once per Turning Point = marked with { tp: 1 } in the data of the team. Used up = G.used[player]['q:' + name]; the Ready step empties G.used.
    On for the dice on the table = D().res.eq[key + side of the user] (0 attacker, 1 defender).
-   Auspex is a box in the conditions of a shot (D().cond.ausp); G.act.ausp = used for an attack, it lasts until the end of the activation. */
+   Auspex is a box in the conditions of a shot (D().cond.ausp), see below. */
 const EQK = { seal: 'Purity Seals', tilt: 'Tilting Shields', sig: 'Chaos Sigil', sym: 'Imperial Cult Symbols' };
 const onceEq = (s, n) => !!teamOf(s) && eqHas(s, n) && tdOf(s).eq.some(e => e[0] === n && (e[2] || {}).tp);
 const onceUsed = (s, n) => !!(g() && g().used[s]['q:' + n]);
@@ -75,20 +75,37 @@ function eqBack(grp) {
   });
 }
 /* ---------- Auspex ---------- */
+/* G.used[player]['q:Auspex'] = 1 the box is ticked, 2 a shot was made with it: now the use is spent, and it lasts until the end of that activation (G.act.ausp) */
+const auspUse = s => (g() && g().used[s]['q:Auspex']) || 0;
 /* can the player who shoots use it for this target? */
 const auspOk = () => {
   const a = frActOf(),
-    o = dOp(0);
-  return !!g() && (!o || isTeamOp(o)) && onceEq(D().as, 'Auspex') && (!onceUsed(D().as, 'Auspex') || !!D().cond.ausp || !!(a && a.ausp));
+    o = dOp(0),
+    u = auspUse(D().as);
+  return !!g() && (!o || isTeamOp(o)) && onceEq(D().as, 'Auspex') && (!u || !!(a && a.ausp) || (D().cond.ausp && (u === 1 || !a)));
 };
 const auspHtml = () =>
   obsNow() && !abOptics() && auspOk()
     ? `<div class="row"><label class="ckl"><input type="checkbox" data-df="cond.ausp" ${D().cond.ausp ? 'checked' : ''}> ${srcB('E')} Auspex: the target is within 8", so it cannot be obscured</label></div>`
     : '';
-/* the box was ticked (on) or taken back; after the first attack with it, it belongs to the whole activation */
+/* the player ticked the box (on) or took it back; a use that is spent stays spent */
 function auspSet(on) {
+  if (auspUse(D().as) !== 2) onceSet(D().as, 'Auspex', on);
+}
+/* the tracker clears the box: a use that no shot needed is given back, whoever ticked it (step = as an undo step of its own) */
+function auspClear(step) {
+  const d = D(),
+    L = d.cond.ausp ? [0, 1].filter(s => auspUse(s) === 1) : [];
+  if (L.length && step) push();
+  L.forEach(s => onceSet(s, 'Auspex', 0));
+  d.cond.ausp = false;
+}
+/* a shot is made: with a ticked box the use is spent */
+function auspShot() {
   const a = frActOf();
-  if (!(a && a.ausp)) onceSet(D().as, 'Auspex', on);
+  if (!obsNow() || noObs() !== 'Auspex') return;
+  g().used[D().as]['q:Auspex'] = 2;
+  if (a) a.ausp = 1;
 }
 /* the rule that keeps the target from being obscured: its name, or '' */
 const noObs = () => (abOptics() ? 'Optics' : D().mode === 'shoot' && D().cond.ausp && auspOk() ? 'Auspex' : '');

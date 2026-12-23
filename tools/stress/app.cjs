@@ -1416,8 +1416,8 @@ function LIB(o) {
     g0.ops.forEach(l => l.forEach(o => o.inc && $$(`#step [data-a=act][data-id="${o.id}"],#step [data-a=ca][data-id="${o.id}"]`).some(vis) && L.push(['deadready', `${o.name} is incapacitated and can still be activated`])));
     return L;
   };
-  /* the state of the game as text; without = leaves the log out */
-  const same = without => JSON.stringify(S.g, without ? (k, v) => (k === 'log' ? undefined : v) : undefined);
+  /* the state of the game as text; without = leaves the log out, and an empty list of open questions is the same as none */
+  const same = without => JSON.stringify(S.g, without ? (k, v) => (k === 'log' || (k === 'pend' && v && !v.length) ? undefined : v) : undefined);
   /* never tapped: what leaves the game, only opens a text or belongs to the setup */
   const NEVER = /^(start|resetall|resetall-go|newgame|rematch|tosetup|tut|tut-open|tut-demo|tut-setup|pickteam|rdel|radd|radt|padd|pdel|nadd|ndel|pveend|info|undo|redo|d-save|ck|ro-card)$/,
     /* corrections by hand: rarely */

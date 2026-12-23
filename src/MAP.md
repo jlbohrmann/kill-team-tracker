@@ -33,7 +33,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | rules/ploy-price.js | 78 | What a ploy costs, and the abilities that make it free or allow it at another moment |
 | rules/stronghold.js | 29 | Condensed and Garrisoned Stronghold (Volkus) in the dice helper: the players tick who stands in a stronghold |
 | rules/ploy-dice.js | 61 | Strategy Ploys that the dice helper applies by itself, and boxes for what depends on distances |
-| rules/equipment-dice.js | 103 | Faction equipment in the dice helper: what can be used once per Turning Point and is used up, buttons below the dice, boxes |
+| rules/equipment-dice.js | 120 | Faction equipment in the dice helper: what can be used once per Turning Point and is used up, buttons below the dice, boxes |
 | rules/used-up.js | 68 | What is used up: weapons with Limited x, grenades, equipment once per Turning Point. Counts each use and gives it back when its action is taken back |
 | rules/equipment-actions.js | 231 | Actions that come with equipment (Stun and Smoke Grenade, Sanctification Orb, Ammo Resupply, Move with Barricade), D6 tests for several operatives, standing smoke |
 | rules/equipment-info.js | 305 | Long equipment explanations |
@@ -56,9 +56,9 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | ui/side-panels.js | 235 | Operatives, scoring, ploys and rules tabs; objective marker states |
 | ui/setup.js | 253 | Setup screen and master render |
 | core/events.js | 650 | Click and input handling |
-| dice/roller.js | 1097 | Dice roller: attack, defence, damage |
+| dice/roller.js | 1095 | Dice roller: attack, defence, damage |
 | dice/reroll.js | 235 | Re-rolls only through a rule that allows them: finds the available rules and the pop-up to choose one |
-| dice/attack.js | 341 | The guided attack inside an activation: target, attack dice, defence dice, damage (or a fight, one success at a time), one stage after the other |
+| dice/attack.js | 342 | The guided attack inside an activation: target, attack dice, defence dice, damage (or a fight, one success at a time), one stage after the other |
 | dice/team-helpers.js | 257 | Team data in setup and dice roller |
 | map/layouts.js | 233 | Layout registry: official maps, custom layouts, saving |
 | map/killzone3d.js | 2030 | 3D and top-down map: drawing, input, measuring, layout editor |

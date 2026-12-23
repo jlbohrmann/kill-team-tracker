@@ -203,11 +203,12 @@ function onAtkClick(k, t, a) {
     case 'done':
       push();
       useAtk(); // resolved with real dice
+      auspShot();
       atkEnd();
       return true;
     case 'cancel':
       push();
-      if (d.cond.ausp) auspSet(false);
+      auspClear();
       actDrop(A.i);
       delete a.uaM;
       atkEnd();

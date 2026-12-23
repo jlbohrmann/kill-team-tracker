@@ -949,6 +949,48 @@ const LIMITS = [
       s.ok(await tap(), `${l[0]} is not ready again in the next Turning Point`);
     }
   }],
+  ['once.auspex', 'Auspex: a tick without a shot is no use; after a shot it lasts until the end of the activation', async s => {
+    await s.meet([AoD, 'iw'], [PM, 'mp'], { equip: [['Auspex']], active: 0 });
+    const aim = (mode, att) => s.run('aim', { mode, att, def: s.b, c: mode === 'shoot' ? { cover: 'none', obscured: 1 } : {} }),
+      boxes = async (att = s.a) => {
+        await aim('shoot', att);
+        return (await s.run('help', 'Auspex')).length;
+      };
+    s.is(await boxes(), 1, 'boxes for an obscured target');
+    await aim('fight', s.a);
+    s.is(await boxes(), 1, 'boxes after a change to Fight and back without a shot');
+    await s.run('press', '#p-dice [data-a=d-roll]');
+    await s.run('press', '#p-dice [data-a=d-apply]');
+    await aim('fight', s.a);
+    s.is(await boxes(), 1, 'boxes for another shot in the same activation');
+    await s.run('end');
+    const x = (await s.run('state')).ops[0].map(o => o.id).find(id => id !== s.a);
+    await s.run('activate', x, 'Engage');
+    s.is(await boxes(x), 0, 'boxes for the next operative in the same Turning Point');
+    await s.nextTP();
+    await s.run('activate', x, 'Engage');
+    s.is(await boxes(x), 1, 'boxes in the next Turning Point');
+  }],
+  ['once.auspex.guided', 'Auspex in the guided Shoot action: given back when it is cancelled, used when it is resolved by hand', async s => {
+    await s.meet([AoD, 'iw'], [PM, 'mp'], { equip: [['Auspex']], active: 0 });
+    const press = q => s.run('press', '#step ' + q),
+      offered = async () => {
+        await s.run('act', 'sht', 1);
+        await press(`[data-a=at-tg][data-id="${s.b}"]`);
+        await press('[data-df="cond.obs"]');
+        return /Auspex: the target/.test(await s.run('text', '#step'));
+      };
+    s.ok(await offered(), 'not offered for an obscured target');
+    await press('[data-df="cond.ausp"]');
+    await press('[data-a=at-cancel]');
+    s.ok(await offered(), 'not offered again after a cancelled action');
+    await press('[data-df="cond.ausp"]');
+    await press('[data-a=at-hand]');
+    await press('[data-a=at-done]');
+    await s.run('end');
+    await s.run('activate', (await s.run('state')).ops[0].map(o => o.id).find(id => id !== s.a), 'Engage');
+    s.ok(!(await offered()), 'offered again in the next activation of the same Turning Point');
+  }],
   ['limited', 'Limited x: the uses of a weapon are counted', async s => {
     const l = [];
     s.t.data.teams.forEach(x => x.ops.forEach(o => o.wp.forEach(w => /Limited (\d)/.test(w[6]) && l.push([x.key, o, w]))));

@@ -673,7 +673,7 @@ function diceRoll() {
   };
   const act = frActOf();
   if (act && d.mode === 'shoot' && d.aw.r.heavy) act.hv = d.aw.hx || 'none';
-  if (act && obsNow() && noObs() === 'Auspex') act.ausp = 1;
+  auspShot();
   d.res = {
     ru: {},
     a: mk('aw', 0),
@@ -691,12 +691,9 @@ function onDiceClick(a, t) {
     save1 = () => t.quiet || push();
   switch (a) {
     case 'd-mode':
+      auspClear(1);
       d.mode = t.dataset.v;
-      if (d.cond.ausp) {
-        push();
-        auspSet(false); // the box is cleared, so the use is given back
-      }
-      d.cond.strg = d.cond.ausp = false;
+      d.cond.strg = false;
       d.res = null;
       loadTplWeapon(0);
       break;
@@ -1049,6 +1046,7 @@ function onDiceField(t) {
     if (path === 'as') d.aop = '';
     else d.dop = '';
   }
+  if (path === 'as' || path === 'aop') auspClear(1); // it belongs to the operative that shoots
   if (path === 'aop' || path === 'dop') {
     d.cond[path === 'aop' ? 'sickA' : 'sickD'] = false;
     const op = G_op(path[0]);
@@ -1085,8 +1083,8 @@ function diceFromAct(k) {
   d.ds = 1 - a.s;
   d.dop = '';
   d.cond.injA = isInj(o);
-  if (d.cond.ausp) auspSet(false);
-  d.cond.sickA = d.cond.sickD = d.cond.strg = d.cond.ausp = false;
+  auspClear();
+  d.cond.sickA = d.cond.sickD = d.cond.strg = false;
   d.cond.smk = '';
   d.aW = o.w;
   d.res = null;
