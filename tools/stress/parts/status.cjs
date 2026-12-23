@@ -463,7 +463,9 @@ const LIMITS = [
   ['carry.dead', 'An incapacitated operative must place its marker', async s => {
     await s.meet([AoD, 'iw'], [PM, 'mp'], { put: [{ w: 1, tok: { carry: 1 } }], active: 1 });
     await s.run('hit', { mode: 'fight', att: s.b, def: s.a, weapon: 'Corrupted staff', defWeapon: 'Fists', a: [6, 6, 6, 6], b: [1, 1, 1, 1] });
-    s.ok(/marker/i.test((await s.run('text', '#step')).replace(/Pick Up Marker|Place Marker|1AP/g, '')) || (await s.run('state')).pend.some(p => /marker/i.test(p)), 'nothing reminds the players to place the marker of the incapacitated operative');
+    /* a hint in the step or the log, a question, or the token on the card of the incapacitated operative */
+    const says = [(await s.run('text', '#step')).replace(/Pick Up Marker|Place Marker|Carried marker/g, ''), await s.run('shown', s.a)].concat((await s.run('state')).pend, (await s.run('state')).log);
+    s.ok(says.some(x => /marker/i.test(x)), 'nothing reminds the players to place the marker of the incapacitated operative');
   }],
   /* ---------- once per Turning Point / once per battle ---------- */
   ['once.halo', 'Iron Halo: once per battle', async s => {

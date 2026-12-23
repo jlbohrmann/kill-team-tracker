@@ -133,7 +133,9 @@ const npo = {
       const s = await app.run('state'),
         l = (s.ops[2] || []).filter((o, i, a) => a.findIndex(y => y.name.replace(/ \d+$/, '') === o.name.replace(/ \d+$/, '')) === i);
       for (const o of l) await app.run('arrive', t.data.npo.find(c => D.norm(o.name).includes(D.norm(c.n.replace(/^The /, '').split(' ')[0]))).k);
-      await meet('third', l.map(o => t.official.npo.cards.find(c => D.norm(o.name).includes(D.norm(c.n.replace(/^The /, '').split(' ')[0])))), l.map(o => o.id));
+      t.count();
+      if (l.length && !(await app.run('canAim', l[0].id))) t.find('npo.third', `${m.n}: ${l.map(o => o.name).join(', ')} cannot be selected in the dice helper, neither as attacker nor as target; all values and the damage have to be entered by hand`);
+      else await meet('third', l.map(o => t.official.npo.cards.find(c => D.norm(o.name).includes(D.norm(c.n.replace(/^The /, '').split(' ')[0])))), l.map(o => o.id));
     }
   },
 };
@@ -812,9 +814,51 @@ const STORIES = [
     s.is([x.act.ap, dice.length], [3, 3], 'AP and dice');
     s.is((await s.run('mission')).markers, dice.some(v => v >= 3) ? 2 : 3, `markers left after ${dice.join(' ')}`);
   }],
-  ['mission.reserve', 'Reserves: outflanking operatives are expended in TP 1; Fracture Defences: set up as a Dash (1AP); in reserve at the end = incapacitated', async s => {
-    await versus(s, { nm: 'no2', nra: 1 });
-    s.ok(/outflank/i.test(JSON.stringify((await s.run('state')).log)) || (await s.run('text', '#step')).length, 'game does not start');
+  ['mission.reserve', 'Reserves: how many operatives, outflanking ones are expended in TP 1, set up with any order when activated; Fracture Defences: a Dash (1AP) or expended, in reserve at the end = incapacitated', async s => {
+    const go = async nm => {
+      if (nm[0] === 'j') await against(s, { nm, role: 'off', to: 'pre-deploy' });
+      else await versus(s, { nm, to: 'pre-deploy' });
+      return s.run('reserves');
+    };
+    for (const [nm, kind] of [['jo2', 'half'], ['no2', 'half'], ['no3', 'all'], ['no4', 'any'], ['jo4', 'any']]) {
+      const l = await go(nm),
+        side = l.length ? (await s.run('op', l[0])).side : 0,
+        all = (await s.run('state')).ops[side].length,
+        name = `${nm}: `,
+        n = kind === 'half' ? Math.floor(all / 2) : kind === 'all' ? all : 1;
+      l.sort((a, b) => (b === s.n || b === s.e) - (a === s.n || a === s.e)); // the last one is no Nemesis
+      s.is(l.length, all, name + 'operatives that can be selected');
+      s.is(!!(await s.run('why')), kind !== 'any' && !(await s.run('op', l[0])).reserve, name + 'going on without a selection is refused');
+      for (const id of l.slice(-n)) if (!(await s.run('op', id)).reserve) await s.run('reserve', id);
+      s.is(await s.run('why'), '', name + `the right number (${n}) is accepted`);
+      const id = l[l.length - 1];
+      await s.run('go', 'fire', 1, {});
+      s.is((await s.run('op', id)).reserve, true, name + 'in reserve at the start of the Firefight phase');
+      let x = await s.run('activate', id);
+      if (kind === 'half') {
+        s.is([(await s.run('op', id)).ready, x.act], [false, null], name + 'activated in TP 1: ready, active operative');
+        await s.run('go', 'gambit', 2, { skip: 1 });
+        if (nm === 'jo2') await s.run('tap', 'Left edge');
+        await s.run('go', 'fire', 2, {});
+        x = await s.run('activate', id);
+      }
+      if (nm === 'no4') {
+        s.is(Object.keys(await s.run('actions')).length, 0, name + 'actions before the choice');
+        await s.run('tap', 'Set up');
+        x = await s.run('state');
+        s.is([x.act.ap, cost(await s.run('actions'), 'dash')], [1, 'no'], name + 'AP spent for the setup, Dash afterwards');
+      } else s.is(x.act && x.act.ap, 0, name + 'AP spent for the setup');
+      s.is([(await s.run('op', id)).reserve, await s.run('orderLocked')], [false, false], name + 'after the setup: in reserve, order fixed');
+    }
+    const l = await go('no4');
+    await s.run('reserve', l[1]);
+    await s.run('go', 'fire', 1, {});
+    let x = await s.run('activate', l[1]);
+    await s.run('tap', 'Expend');
+    x = await s.run('op', l[1]);
+    s.is([x.reserve, x.ready], [true, false], 'no4, expended instead: in reserve, ready');
+    await s.run('go', 'end', 4, { skip: 1 });
+    s.is((await s.run('op', l[1])).dead, true, 'no4: in reserve at the end of the battle counts as incapacitated');
   }],
   ['mission.end', 'Nemesis Ops: 2VP for an incapacitated, 1VP for an injured enemy Nemesis; Fracture Defences: 2VP per marker', async s => {
     for (const [nm, w, left, want] of [['no1', [50, 0], 3, [2, 0]], ['no1', [24, 50], 3, [0, 1]], ['no1', [25, 25], 3, [0, 0]], ['no4', [50, 50], 1, [4, 2]], ['no4', [0, 24], 3, [1, 8]]]) {
@@ -839,6 +883,10 @@ const STORIES = [
     for (const [vp, res, next] of [[9, 'Major victory', 'Strongpoint Assault (Offence)'], [7, 'Major victory', 'Strongpoint Assault (Offence)'], [6, 'Minor victory', 'Outmanoeuvre'], [5, 'Minor victory', 'Outmanoeuvre'], [4, 'Minor defeat', 'Ambush'], [3, 'Minor defeat', 'Ambush'], [2, 'Major defeat', 'Strongpoint Assault (Defence)'], [0, 'Major defeat', 'Strongpoint Assault (Defence)']]) {
       const x = await go('jo1', { vp: [vp] });
       s.ok(x.includes(res) && x.includes(next), `Erosion of Power with ${vp}VP: ${res}, then ${next}; shown: ${x.slice(0, 160)}`);
+    }
+    for (const [answer, res, next] of [['Two markers controlled, the third contested', 'Victory', 'Strongpoint Assault (Offence)'], ['Two markers controlled, the third not contested', 'Minor defeat', 'Erosion of Power'], ['No more than one marker controlled', 'Major defeat', 'Ambush']]) {
+      const x = await go('jo2', { answer });
+      s.ok(x.includes(res) && x.includes(next), `Outmanoeuvre, ${answer}: ${res}, then ${next}; shown: ${x.slice(0, 200)}`);
     }
     for (const [n, res, next] of [[6, 'Major victory', 'Outmanoeuvre'], [5, 'Major victory', 'Outmanoeuvre'], [4, 'Minor victory', 'Erosion of Power'], [3, 'Minor victory', 'Erosion of Power'], [2, 'Major defeat', 'Strongpoint Assault (Defence)']]) {
       const x = await go('jo3', { escaped: n });

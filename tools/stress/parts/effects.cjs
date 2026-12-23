@@ -167,7 +167,9 @@ module.exports.parts = [...new Set(EFFECTS.map(e => e.team))].map(team => ({
       let level = '',
         ex = '',
         rank = ['auto', 'tap', 'reminder', 'none', 'wrong'];
-      for (const foe of list) {
+      /* the dice of some enemies never show a difference: then another one is taken */
+      for (let i = 0; i < list.length || (!level && i < 6); i++) {
+        const foe = list[i] || t.pick(L);
         let r;
         try {
           r = await situation(t, app, e, foe);
@@ -225,7 +227,7 @@ async function situation(t, app, e, foe, Kind) {
   await s.aim();
   let m = await s.measure(n);
   /* rare dice: try again before giving up */
-  for (let i = 0; i < 4 && !m.dif && !e.noChange && !e.weapon; i++) m = await s.measure(n);
+  for (let i = 0; i < 24 && !m.dif && !e.noChange && !e.weapon; i++) m = await s.measure(n);
   t.log(m.log);
   /* a rule that gives a weapon: it is enough that the weapon is offered and right */
   if (e.weapon) return m.w === n ? { level: 'auto' } : { level: 'wrong', ex: m.ex };

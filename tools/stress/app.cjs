@@ -301,6 +301,10 @@ function LIB() {
     if (order && T.op(id).order !== order) press(`#step [data-a=order][data-v=${order[0]}]`);
     return T.state();
   };
+  /* operatives that can be set up in reserve (or outflanking); reserve(id) selects one. why = what stops the players from going on */
+  T.reserves = () => $$('#step [data-a="n:res2"]').map(b => b.dataset.id);
+  T.reserve = id => press(`#step [data-a="n:res2"][data-id="${id}"]`);
+  T.why = () => canAdvance();
   /* an NPO of the pool enters the killzone */
   T.reinforce = k => {
     press(`#step [data-a="n:rein"][data-k="${k}"]`);
@@ -439,7 +443,7 @@ function LIB() {
     return {
       side: s, id: o.id, name: o.name, tpl: o.tpl || o.dc || o.card || '', w: o.w, mw: o.mw, apl: o.apl, aplNow: o.nem ? null : frApl(a || { s, acts: [] }, o), move: t && t.mv ? moveNow(s, o, t.mv) : null,
       order: o.order === 'E' ? 'Engage' : 'Conceal', ready: o.st === 'R', dead: !!o.inc, countered: !!o.ca, injured: isInj(o), minus: ape(o), tok: Object.fromEntries(Object.entries(o.tok || {}).filter(x => x[1])), gore: o.gore,
-      optics: !!o.optics, goreFuel: !!o.gf, haloUsed: !!o.ihU, miracleUsed: !!o.mir,
+      optics: !!o.optics, goreFuel: !!o.gf, haloUsed: !!o.ihU, miracleUsed: !!o.mir, reserve: !!o.res,
     };
   };
   T.state = () => {
@@ -617,6 +621,13 @@ function LIB() {
     return true;
   };
   T.field = field;
+  /* does the dice helper know the side of this operative at all? */
+  T.canAim = id => {
+    S.tab = 'dice';
+    render();
+    const e = document.querySelector('#p-dice [data-df=as]');
+    return !!e && [...e.options].some(o => +o.value === need(id)[0]);
+  };
   /* x: {mode, att, def, weapon, defWeapon, c: conditions, opt: [{}, {}]}; att and def are operatives of the game */
   T.aim = x => {
     S.tab = 'dice';
@@ -662,9 +673,10 @@ function LIB() {
       .filter(e => re.test(e.tagName === 'SELECT' ? (e.getAttribute('aria-label') || '') + [...e.options].map(o => o.text).join(' ') : e.textContent + ' ' + (e.title || '')))
       .map(e => ({ tag: e.tagName, text: e.textContent.trim().replace(/\s+/g, ' ').slice(0, 120), field: (e.querySelector('[data-df]') || e).dataset.df || '', act: e.dataset.a || '', off: !!e.disabled }));
   };
-  T.text = where => {
+  /* the visible text of a part of the page; all = also what is folded away or on another page of the setup */
+  T.text = (where, all) => {
     const e = document.querySelector(where || '#step');
-    return e ? e.innerText.replace(/\s+/g, ' ') : '';
+    return e ? (all ? e.textContent : e.innerText).replace(/\s+/g, ' ') : '';
   };
   T.show = tab => {
     S.tab = tab;
