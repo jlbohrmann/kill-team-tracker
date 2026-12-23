@@ -13,6 +13,7 @@ const KIND = {
   gore: 'the Gore Tank has three levels',
   cp: 'CP never go below 0',
   vp: 'no more than 6VP from one op',
+  late: 'VP are counted in every Turning Point',
   active: 'the active operative is in the game',
   deadready: 'an incapacitated operative is not ready any more',
   twice: 'no operative is activated twice in a Turning Point',
@@ -66,6 +67,8 @@ function setup(t, x, own) {
     npo: d.core.concat(d.core.slice(0, 2)).map((c, i) => ({ id: 'n' + i, card: c.k, name: c.n + ' ' + (i + 1) })),
   }, x);
 }
+/* causes that also have a check of their own keep its id */
+const CAUSE = { dead: 'state.activeDead', german: 'text.german', gore: 'status.gore.transfusion.late', late: 'nemesis.mission.long' };
 const part = i => ({
   name: `battle ${i + 1}`,
   what: 'whole games with random taps in every mode, pack and mission; undo, saving and opening again',
@@ -77,7 +80,7 @@ const part = i => ({
     for (const g of L) {
       const x = setup(t, g.x),
         who = `${g.name}, ${x.teams.map(k => k || 'NPOs').join(' against ')}`,
-        find = (kind, text) => t.find({ dead: 'state.activeDead', german: 'text.german' }[kind] || 'battle.' + kind, `${KIND[kind] ? KIND[kind] + ': ' : ''}${text}`);
+        find = (kind, text) => t.find(CAUSE[kind] || 'battle.' + kind, `${KIND[kind] ? KIND[kind] + ': ' : ''}${text}`);
       t.seen(g.name);
       try {
         await app.run('start', x, 'gambit', {});
@@ -86,13 +89,13 @@ const part = i => ({
         continue;
       }
       let over = false,
+        late = false, // VP that are no number (a finding of its own) get another value when the game is stored
         taps = 0,
         fights = 0,
         last = {};
       const seen = new Set();
-      while (taps < n && !over) {
-        await app.run('mark');
-        const r = await app.run('play', Math.min(150, n));
+      const play = async max => {
+        const r = await app.run('play', max);
         t.count(r.taps);
         taps += Math.max(1, r.taps);
         Object.keys(r.seen).forEach(k => {
@@ -101,14 +104,20 @@ const part = i => ({
         });
         r.found.forEach(f => find(f.id, `${f.what} (${who}, TP ${f.tp}, ${f.step}; last taps: ${f.how.join(' > ')})`));
         over = !r.end || r.end.over;
+        late = late || r.found.some(f => f.id === 'late');
         last = r.end || last;
         fights += r.attacks;
+        return r;
+      };
+      while (taps < n && !over) {
+        await app.run('mark');
+        const r = await play(Math.min(150, n));
         /* everything back at once */
         if (!over && t.rnd() < 0.4) {
           const [kind, why] = await app.run('back');
           t.count();
           if (kind) find(kind, `${who}: after taking back the last ${r.taps} taps: ${why}`);
-          await app.run('play', 60);
+          await play(60);
         }
         /* the browser has stored the whole game; the tracker shows the same after it was closed and opened */
         const st = await app.run('stored');
@@ -117,7 +126,8 @@ const part = i => ({
         const a = await app.run('screen');
         await app.reload();
         const b = await app.run('screen');
-        t.check(a === b, 'battle.reload', () => `${who}: the screen is different after the tracker was closed and opened again: ${dif(a, b)}`);
+        t.check(a === b || late, 'battle.reload', () => `${who}: the screen is different after the tracker was closed and opened again: ${dif(a, b)}`);
+        late = false;
       }
       t.log(`${g.name}: ${[...seen].sort().join(', ')}`);
       if (t.o.verbose) console.log(`${who}: ${taps} taps, ${fights} attacks, up to TP ${last.tp} ${last.step}`);

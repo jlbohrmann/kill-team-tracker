@@ -63,7 +63,7 @@ function weapons(x) {
 
 const sequences = {
   name: 'actions sequences',
-  what: 'every operative with random orders and random actions: which actions and weapons are possible, what they cost',
+  what: 'every operative with every first action and with random actions: which actions and weapons are possible, what they cost',
   async run(t) {
     const app = await t.app(),
       cost = {};
@@ -78,16 +78,75 @@ const sequences = {
           if (ros.indexOf(k) !== i) continue;
           const op = team.ops.find(o => o.k === k),
             card = ((t.official.teams[team.key] || {}).ops || []).find(o => (D.card(team, o.n) || {}).k === k);
-          for (let n = 0; n < (t.quick ? 1 : t.long ? 10 : 3); n++) await walk(t, app, { team: team.key, op, unique: card ? card.act : [], tactics, id: 'p0' + i, target, cost, counter: n % 3 === 2 });
+          const w = { team: team.key, op, unique: card ? card.act : [], tactics, id: 'p0' + i, target, cost };
+          /* every action as the first one: what is possible after it */
+          for (const order of ['Engage', 'Conceal'])
+            for (const [first, y] of Object.entries(await app.run('pairs', w.id, order, Object.keys(NAME)))) {
+              const x = begin(w, order);
+              did(x, w, first, y.ap);
+              x.apl = y.apl;
+              compare(t, w, x, y.actions);
+            }
+          for (let n = 0; n < (t.quick ? 1 : t.long ? 10 : 3); n++) await walk(t, app, Object.assign({ counter: n % 3 === 2 }, w));
         }
       }
     }
   },
 };
+/* what an operative has done so far; order = its order now */
+const begin = (w, order) => ({ team: w.team, op: w.op, tactics: w.tactics, order, given: order, done: [], used: [], said: [], n: 0, spent: 0, carry: false, counter: w.counter });
+/* it performs action k (the key of its button) for this many AP */
+function did(x, w, k, ap) {
+  x.n++;
+  x.spent += ap;
+  x.said.push(NAME[k] || k.slice(7));
+  if (NAME[k]) {
+    x.done.push(k);
+    if (k === 'pick') x.carry = true;
+    if (k === 'place') x.carry = false;
+    return;
+  }
+  const u = w.unique.find(y => D.norm(y[0]) === D.norm(k.slice(7)))[0];
+  x.used.push(u);
+  x.done.push(...(AS[u] || []));
+  if (u === 'Trained Assassin') x.order = x.order === 'Engage' ? 'Conceal' : 'Engage';
+}
+/* compares the action buttons with the rules; returns the actions that are possible */
+function compare(t, w, x, got) {
+  const said = situation(w, x),
+    open = [];
+  for (const u of w.unique) {
+    const key = Object.keys(got).find(k => /^unique:/.test(k) && D.norm(k.slice(7)) === D.norm(u[0])),
+      ap = parseInt(u[1], 10),
+      why = mayUnique(x, [u[0], ap], w.cost);
+    if (!t.check(key, 'actions.missing.unique', () => `${said}: no button for ${u[0]}`)) continue;
+    const [, c, off] = got[key];
+    t.check(c === ap, 'actions.cost.unique', () => `${said}: ${u[0]} costs ${c}AP instead of ${ap}AP`);
+    if (!why && off) t.find('actions.blocked.' + u[0], `${said}: ${u[0]} is not possible (${off}), but the rules allow it`);
+    else if (why && !off) t.find('actions.allowed.' + u[0], `${said}: ${u[0]} is offered, but the rules forbid it (${why})`);
+    else if (!why) open.push(key);
+  }
+  Object.keys(NAME).forEach(k => {
+    if (!got[k]) return void t.check(false, 'actions.missing.' + k, said + ': no button for ' + NAME[k]);
+    const why = may(x, k, w.cost),
+      [, c, off] = got[k];
+    t.count();
+    if (!why && off) t.find('actions.blocked.' + k, `${said}: ${NAME[k]} is not possible (${off}), but the rules allow it`);
+    else if (why && !off) t.find('actions.allowed.' + k, `${said}: ${NAME[k]} is offered, but the rules forbid it (${why})`);
+    else if (!why) {
+      open.push(k);
+      const want = x.counter ? null : k === 'fb' && w.team === AoD && w.tactics.includes('Mobile') ? w.cost.fb - 1 : k === 'fgt' && w.op.k === 'pers' && x.done.includes('fgt') ? 0 : w.cost[k];
+      if (want !== null) t.check(c === want, 'actions.cost.' + k, () => `${said}: ${NAME[k]} costs ${c}AP instead of ${want}AP`);
+    }
+  });
+  t.log(Object.entries(got).map(([k, v]) => k + v[1] + (v[2] ? '-' : '+')).join());
+  return open;
+}
+const situation = (w, x) => `${w.op.n} (${w.team}${w.team === AoD ? ', ' + w.tactics.join(' + ') : ''}), ${x.given} order${x.counter ? ', counteracting' : ''}, ${x.n ? 'after ' + x.said.join(', ') : 'before the first action'}`;
 async function walk(t, app, w) {
   const order = t.pick(['Engage', 'Engage', 'Conceal']),
     astartes = /^(angel-of-death|plague-marines)$/.test(w.team),
-    x = { team: w.team, op: w.op, tactics: w.tactics, order, done: [], used: [], said: [], n: 0, spent: 0, carry: false, counter: w.counter };
+    x = begin(w, order);
   t.seen(w.team + w.op.k);
   await app.run('put', w.id, { fresh: 1, order });
   if (w.counter) {
@@ -100,55 +159,20 @@ async function walk(t, app, w) {
     const st = await app.run('op', w.id),
       got = await app.run('actions');
     x.apl = st.aplNow;
-    const said = `${w.op.n} (${w.team}${w.team === AoD ? ', ' + w.tactics.join(' + ') : ''}), ${order} order${w.counter ? ', counteracting' : ''}, ${x.n ? 'after ' + x.said.join(', ') : 'before the first action'}`,
-      open = [];
-    for (const u of w.unique) {
-      const key = Object.keys(got).find(k => /^unique:/.test(k) && D.norm(k.slice(7)) === D.norm(u[0])),
-        ap = parseInt(u[1], 10),
-        why = mayUnique(x, [u[0], ap], w.cost);
-      if (!t.check(key, 'actions.missing.unique', () => `${said}: no button for ${u[0]}`)) continue;
-      const [, c, off] = got[key];
-      t.check(c === ap, 'actions.cost.unique', () => `${said}: ${u[0]} costs ${c}AP instead of ${ap}AP`);
-      if (!why && off) t.find('actions.blocked.' + u[0], `${said}: ${u[0]} is not possible (${off}), but the rules allow it`);
-      else if (why && !off) t.find('actions.allowed.' + u[0], `${said}: ${u[0]} is offered, but the rules forbid it (${why})`);
-      else if (!why) open.push(key);
-    }
-    Object.keys(NAME).forEach(k => {
-      if (!got[k]) return void t.check(false, 'actions.missing.' + k, said + ': no button for ' + NAME[k]);
-      const why = may(x, k, w.cost),
-        [, c, off] = got[k];
-      t.count();
-      if (!why && off) t.find('actions.blocked.' + k, `${said}: ${NAME[k]} is not possible (${off}), but the rules allow it`);
-      else if (why && !off) t.find('actions.allowed.' + k, `${said}: ${NAME[k]} is offered, but the rules forbid it (${why})`);
-      else if (!why) {
-        open.push(k);
-        const want = w.counter ? null : k === 'fb' && w.team === AoD && w.tactics.includes('Mobile') ? w.cost.fb - 1 : k === 'fgt' && w.op.k === 'pers' && x.done.includes('fgt') ? 0 : w.cost[k];
-        if (want !== null) t.check(c === want, 'actions.cost.' + k, () => `${said}: ${NAME[k]} costs ${c}AP instead of ${want}AP`);
-      }
-    });
-    t.log(Object.entries(got).map(([k, v]) => k + v[1] + (v[2] ? '-' : '+')).join());
+    const said = situation(w, x),
+      open = compare(t, w, x, got);
     if (!open.length) break;
     const k = t.pick(open),
-      c = got[k][1];
+      before = Object.assign({}, x, { done: x.done.slice() }); // the weapons are chosen in the situation before the action
     await app.run('act', k);
-    x.n++;
-    x.spent += c;
-    x.said.push(NAME[k] || k.slice(7));
+    did(x, w, k, got[k][1]);
     if (!NAME[k]) {
-      const u = w.unique.find(y => D.norm(y[0]) === D.norm(k.slice(7)))[0],
-        l = await app.run('targets');
+      const l = await app.run('targets');
       if (l.length) await app.run('target', l[0]);
-      x.used.push(u);
-      x.done.push(...(AS[u] || []));
-      if (u === 'Trained Assassin') x.order = x.order === 'Engage' ? 'Conceal' : 'Engage';
       continue;
     }
-    x.done.push(k);
-    if (k === 'pick') x.carry = true;
-    if (k === 'place') x.carry = false;
     if (k === 'sht') {
       /* the weapons that are offered, then a shot with one of them */
-      const before = Object.assign({}, x, { done: x.done.slice(0, -1) });
       await app.run('aim', { mode: 'shoot', att: w.id, def: w.target });
       const offer = await app.run('weapons', 0),
         ok = weapons(before).map(y => y[0]);
@@ -415,6 +439,16 @@ const RULES = [
           y = await pick(good.filter(k => !must.includes(k)).concat(many.k));
         s.is(y.n.length, good.length, `${x.name} without ${l.join(', ')}: number of operatives`);
         s.ok(y.hint !== bare, `${x.name} without ${l.join(', ')}: no hint`);
+      }
+      /* Nemesis missions: the same rules, but beside a Nemesis fewer operatives are taken and the leader may be left out */
+      for (const nem of [[], [{}]]) {
+        const what = `${x.name}, Nemesis mission ${nem.length ? 'with' : 'without'} a Nemesis`,
+          hint = async l => (await s.run('pickTeam', Object.assign({ mode: 'njo', nem }, game), 0, l)).hint,
+          fine = await hint(good);
+        if (leaders.length > 1) s.ok((await hint(leaders.slice(0, 2))) !== fine, `${what}, 2 leaders: no hint`);
+        if (nem.length) continue;
+        s.ok((await hint(good.slice(0, -1))) !== fine, `${what}, one operative too few: no hint`);
+        s.ok((await hint(good.filter(k => !leaders.includes(k)))) !== fine, `${what}, no leader: no hint`);
       }
     }
   }],

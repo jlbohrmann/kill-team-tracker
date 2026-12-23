@@ -67,7 +67,7 @@
   "sev": "critical",
   "area": "Statuses and tokens",
   "title": "The Doused token stays on an operative after a fight with a Blaze weapon. It has to be removed after any use of a Blaze weapon against it.",
-  "fix": "The same line as after shooting.",
+  "fix": "Remove the token after a fight as well. After shooting the tracker already does it.",
   "code": "src/dice/roller.js: d-fapply",
   "part": "attack sanctifiers"
  },
@@ -463,6 +463,14 @@
   "code": "src/rules/faction-rules.js: sgvWhy",
   "part": "status gore"
  },
+ "actions.allowed.Dash and Spray": {
+  "sev": "important",
+  "area": "Goremongers",
+  "title": "Dash and Spray (Inciter) is possible after a Dash, Charge or Shoot action of the same activation. It contains a Dash and a Shoot action: neither can be performed twice, and no Dash is allowed after a Charge.",
+  "fix": "Check the limits of Dash and Shoot for this action as well.",
+  "code": "src/rules/operative-abilities.js: uaWhy",
+  "part": "actions sequences"
+ },
  "actions.bloodlust.team": {
   "sev": "important",
   "area": "Goremongers",
@@ -563,7 +571,7 @@
   "sev": "important",
   "area": "Sanctifiers",
   "title": "The card of the Miraculist does not show that Miracle has been used (once per battle).",
-  "fix": "The official Miracle token.",
+  "fix": "Show the official Miracle token.",
   "code": "src/rules/tokens.js: TOKT",
   "part": "status limits"
  },
@@ -618,8 +626,8 @@
  "actions.team.legal": {
   "sev": "important",
   "area": "Setup",
-  "title": "Some kill teams that are not legal are accepted without a hint: a Champion as a sixth man too many, missing leader, Sanctifiers without the Cherub.",
-  "fix": "Check the selection rule of each team and show a yellow line.",
+  "title": "Some kill teams that are not legal are accepted without a hint: Sanctifiers without the Cherub, and in Nemesis games a second leader or, without a Nemesis of your own, a missing leader or a wrong number of operatives.",
+  "fix": "Check the selection rule of each team in every mode, and show the yellow line that already exists for the other modes.",
   "code": "src/ui/setup-split.js: ssWarn",
   "part": "actions rules"
  },
@@ -643,7 +651,7 @@
   "sev": "critical",
   "area": "Nemesis operatives",
   "title": "Duellist (one success is resolved before the fight, only to block) is neither applied nor mentioned in the dice helper.",
-  "fix": "The button that Bladed Stance already has.",
+  "fix": "A button like the one of Bladed Stance.",
   "code": "src/nemesis/operatives.js: nemProf",
   "part": "nemesis traits"
  },
@@ -744,6 +752,14 @@
   "code": "src/nemesis/firefight.js",
   "part": "nemesis rules"
  },
+ "nemesis.mission.long": {
+  "sev": "small",
+  "area": "Nemesis operatives",
+  "title": "The Hidden Enemy has no limit of Turning Points, but VP that are scored after the ninth one are lost: the screen shows \"NaN\".",
+  "fix": "Let the list of VP grow with the Turning Points.",
+  "code": "src/nemesis/flow.js: nvp",
+  "part": "nemesis rules"
+ },
  "nemesis.allegiance": {
   "sev": "small",
   "area": "Nemesis operatives",
@@ -772,7 +788,7 @@
   "sev": "critical",
   "area": "NPOs of the Nemesis Dossier",
   "title": "Genestealer, Lightning Reflexes: when it fights, the Hit of the enemy weapon has to be 1 worse. The tracker does not apply it.",
-  "fix": "Hit 1 worse, at most 5+.",
+  "fix": "Make the Hit 1 worse, but not worse than 5+.",
   "code": "src/dice/roller.js: evalAtk",
   "part": "nemesis npo"
  },
@@ -912,22 +928,6 @@
   "fix": "Remove the open questions of this activation.",
   "code": "src/core/history.js: unAct",
   "part": "battle 3",
-  "chance": true
- },
- "battle.gore": {
-  "sev": "important",
-  "area": "Log and undo",
-  "title": "Gore Tank below empty in a random game: the same cause as Transfusion Ritual.",
-  "fix": "See there.",
-  "part": "battle 1",
-  "chance": true
- },
- "battle.text": {
-  "sev": "important",
-  "area": "Log and undo",
-  "title": "\"undefined\" on the screen in a random game: the same cause as Transfusion Ritual.",
-  "fix": "See there.",
-  "part": "battle 1",
   "chance": true
  },
  "extension.guide.fields": {

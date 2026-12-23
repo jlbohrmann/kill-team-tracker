@@ -34,7 +34,7 @@ function LIB(o) {
   if (!o.layout && typeof banShow === 'function') banShow = () => {};
   const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
   const T = {};
-  const bad = /undefined|\bNaN\b|\[object Object\]|\bnull\b/, // never part of a text for players
+  const bad = /undefined|NaN|\[object Object\]|\bnull\b/, // never part of a text for players
     german = /\b(und|oder|nicht|wird|sind|Karten|Schaden|Bewegung|Angreifer|Verteidiger)\b|W\u00fcrfel|Verst\u00e4rkung|[A-Z][a-z]+-(Bonus|Test|Karte|Wurf|Phase)|actionen/; // the tracker is English only
   /* ---------- deterministic dice: queued values first, then a seeded sequence ---------- */
   let queue = [],
@@ -583,6 +583,26 @@ function LIB(o) {
     else press(`#step .acts [data-a=do][data-k=${k}]`);
     return T.state();
   };
+  /* every unique action and every action of this list that the operative can perform first:
+     {action: {ap: what it cost, actions: the buttons after it, apl}} */
+  T.pairs = (id, order, keys) => {
+    if (G().act) T.end();
+    T.put(id, { fresh: 1, order });
+    T.activate(id, order);
+    const start = JSON.stringify(G()),
+      r = {};
+    Object.entries(T.actions()).filter(([k, v]) => !v[2] && (keys.includes(k) || /^unique:/.test(k))).forEach(([k, v]) => {
+      S.g = JSON.parse(start);
+      S.dice = null;
+      render();
+      T.act(k);
+      const l = T.targets();
+      if (l.length) T.target(l[0]);
+      r[k] = { ap: v[1], actions: T.actions(), apl: T.op(id).aplNow };
+    });
+    T.end();
+    return r;
+  };
   /* target buttons of a unique action */
   T.target = id => {
     const [, o] = need(id);
@@ -1036,12 +1056,14 @@ function LIB(o) {
       if (!(v >= 0 && v <= 40)) L.push(['vp', 'VP of player ' + (s + 1) + ': ' + v]);
       Object.values(opVP(s)).forEach(x => (x > 6 || x < 0) && L.push(['vp', 'more than 6VP from one op: ' + x]));
     });
+    if (n) [0, 1].forEach(s => Number.isFinite(total(s)) || L.push(['late', `VP of player ${s + 1} in Turning Point ${g0.tp}: ${total(s)}`]));
+    /* a broken word on the screen that comes from one of these two values: one cause, one finding */
     ['step', 'score', 'side'].forEach(id => {
       const e = document.getElementById(id),
         m = e && bad.exec(e.textContent),
         w = e && german.exec(e.textContent);
       if (w) L.push(['german', `"${w[0]}" is visible in ${id}`]);
-      if (m) L.push(['text', `"${m[0]}" is visible in ${id}: …${e.textContent.slice(Math.max(0, m.index - 40), m.index + 40).replace(/\s+/g, ' ')}`]);
+      if (m && !L.some(x => /^(gore|late)$/.test(x[0]))) L.push(['text', `"${m[0]}" is visible in ${id}: …${e.textContent.slice(Math.max(0, m.index - 40), m.index + 40).replace(/\s+/g, ' ')}`]);
     });
     g0.ops.forEach(l => l.forEach(o => o.inc && $$(`#step [data-a=act][data-id="${o.id}"],#step [data-a=ca][data-id="${o.id}"]`).some(vis) && L.push(['deadready', `${o.name} is incapacitated and can still be activated`])));
     return L;

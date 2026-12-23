@@ -765,6 +765,13 @@ const STORIES = [
     m = await go('amb1', 2);
     s.is(m.vp[0][1], 2, 'The Hidden Enemy, twice: VP');
   }],
+  ['mission.long', 'The Hidden Enemy ends when nobody is left, not after a certain Turning Point: VP are counted in every one', async s => {
+    await against(s, { nm: 'amb1' });
+    await s.run('go', 'fire', 10, { skip: 1 });
+    await s.run('activate', (await s.run('state')).ops[0].find(o => o.tpl).id);
+    await s.run('act', 'mis');
+    s.is((await s.run('state')).vp[0], 1, 'VP after the first objective marker was removed in Turning Point 10');
+  }],
   ['mission.sabotage', 'A Sabotage point discards a card: the NPO activation is skipped', async s => {
     await against(s, { nm: 'jo1' });
     await s.nextTP();
