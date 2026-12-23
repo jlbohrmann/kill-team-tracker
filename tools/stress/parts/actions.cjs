@@ -38,13 +38,23 @@ function may(x, k, cost) {
   if (k === 'sht' && !weapons(x).length) return 'no weapon can be used';
   return '';
 }
+/* actions of equipment: [name, AP, what has to be selected in the setup, operatives that cannot perform it]. How often a kill team can perform
+   them in a battle or Turning Point: status.cjs. The Cherub has no unique action but its own; Ammo Resupply is a mission action */
+const GEAR = [
+  ['Stun Grenade', '1AP', 'stun', ['cher']],
+  ['Smoke Grenade', '1AP', 'smoke', ['cher']],
+  ['Ammo Resupply', '0AP', 'ammo', []],
+  ['Move with Barricade', '1AP', 'pbar', ['cher']],
+  ['Sanctification Orb', '1AP', 'f:Sanctification Orbs', ['cher', 'dca', 'mira'], SA],
+];
 /* the same for a unique action u: [name, AP] */
-const AS = { Flail: ['fgt'], 'Dash and Spray': ['dash', 'sht'] }; // counts as / contains these actions
+const AS = { Flail: ['fgt'], 'Dash and Spray': ['dash', 'sht'], 'Move with Barricade': ['rep'] }; // counts as / contains these actions
 function mayUnique(x, u, cost) {
   if (x.used.includes(u[0])) return 'action restrictions';
   if (!x.counter && x.spent + u[1] > x.apl) return 'not enough AP';
   if (x.counter && x.n) return 'one action per counteraction';
-  if (AS[u[0]] && x.order === 'Conceal') return 'Conceal order';
+  if (x.counter && u[1] !== 1) return 'not a 1AP action';
+  if (/Flail|Spray/.test(u[0]) && x.order === 'Conceal') return 'Conceal order';
   for (const k of AS[u[0]] || []) {
     const why = may(Object.assign({}, x, { spent: 0 }), k, cost);
     if (why) return `${NAME[k]}: ${why}`;
@@ -76,13 +86,14 @@ const sequences = {
       const foe = t.data.teams.find(x => x.key !== team.key);
       for (const ros of D.rosters(team)) {
         const tactics = [t.pick(['Mobile', 'Hardy']), t.pick(['Resolute', 'Dueller'])];
-        await app.run('start', { teams: [team.key, foe.key], rosters: [ros, D.rosters(foe)[0]], tactics: [tactics] }, 'fire');
+        const gear = GEAR.filter(g => !g[4] || g[4] === team.key);
+        await app.run('start', { teams: [team.key, foe.key], rosters: [ros, D.rosters(foe)[0]], tactics: [tactics], equip: [Object.fromEntries(gear.map(g => [g[2], 1]))] }, 'fire');
         const target = (await app.run('state')).ops[1][0].id;
         for (const [i, k] of ros.entries()) {
           if (ros.indexOf(k) !== i) continue;
           const op = team.ops.find(o => o.k === k),
             card = ((t.official.teams[team.key] || {}).ops || []).find(o => (D.card(team, o.n) || {}).k === k);
-          const w = { team: team.key, op, unique: card ? card.act : [], tactics, id: 'p0' + i, target, cost };
+          const w = { team: team.key, op, unique: (card ? card.act : []).concat(gear.filter(g => !g[3].includes(k))), tactics, id: 'p0' + i, target, cost };
           /* every action as the first one: what is possible after it */
           for (const order of ['Engage', 'Conceal'])
             for (const [first, y] of Object.entries(await app.run('pairs', w.id, order, Object.keys(NAME)))) {
@@ -112,7 +123,7 @@ function did(x, w, k, ap) {
     if (k === 'place') x.carry = false;
     return;
   }
-  const u = w.unique.find(y => D.norm(y[0]) === D.norm(k.slice(7)))[0];
+  const u = (w.unique.find(y => D.norm(y[0]) === D.norm(k.slice(7))) || [k.slice(7)])[0]; // one that it should not have is reported by compare
   x.used.push(u);
   x.done.push(...(AS[u] || []));
   if (u === 'Trained Assassin') x.order = x.order === 'Engage' ? 'Conceal' : 'Engage';
@@ -132,7 +143,9 @@ function compare(t, w, x, got) {
     else if (why && !off) t.find('actions.allowed.' + u[0], `${said}: ${u[0]} is offered, but the rules forbid it (${why})`, why);
     else if (!why) open.push(key);
   }
+  Object.keys(got).forEach(k => /^unique:/.test(k) && t.check(w.unique.some(u => D.norm(u[0]) === D.norm(k.slice(7))), 'actions.unknown.unique', () => `${said}: ${k.slice(7)} is offered, but it does not have this action`));
   Object.keys(NAME).forEach(k => {
+    if (!got[k] && k === 'rep' && x.used.includes('Move with Barricade')) return; // counts as the Reposition of this activation
     if (!got[k]) return void t.check(false, 'actions.missing.' + k, said + ': no button for ' + NAME[k]);
     const why = may(x, k, w.cost),
       [, c, off] = got[k];
@@ -473,6 +486,11 @@ const RULES = [
     const l = await s.run('scoutEquip', 0);
     s.ok(l.length, 'no selection offered');
     s.ok(!l.some(n => /Stun/.test(n)), 'the second kind of Utility Grenades is offered although the option was selected already (three grenades instead of two)');
+    /* two explosive grenades: two of a kind or one of each */
+    for (const [re, want] of [['^Explosive: Frag', { smoke: 2, frag: 2 }], ['^one of each.*Krak', { smoke: 2, frag: 1, krak: 1 }]]) {
+      s.is(await s.run('scoutTake', 0, re), want, `uses after selecting ${re}`);
+      s.is(await s.run('scoutTake', 0, ''), { smoke: 2 }, 'uses after taking the choice back');
+    }
   }],
   ['team.legal', 'The setup points out kill teams that are not legal: number of operatives, leader, operatives that must be there', async s => {
     for (const x of s.t.data.teams) {
@@ -553,6 +571,7 @@ const RULES = [
       roll = async (dice, who, want, text) => {
         await s.run('dice', dice);
         await s.run('press', '#step [data-a=ro-roll]');
+        await s.run('settle');
         s.is([(await s.run('state'))[who], await says()], want, `${text}, dice ${dice.join(' ')}: winner, text`);
       };
     for (const pack of s.t.data.packs.filter(p => p !== 'joint')) {
@@ -560,12 +579,13 @@ const RULES = [
       await roll([2, 5], 'first', [1, 'Ben wins the roll-off, 5 to 2'], `${pack}, before the battle`);
       await roll([4, 4, 6, 1], 'first', [0, 'Anna wins the roll-off, 6 to 1'], `${pack}, before the battle`);
       await s.run('press', '#step [data-a=setupwin][data-s="1"]');
-      s.is([(await s.run('state')).first, await says()], [1, 'nothing'], `${pack}, before the battle, Ben tapped by hand: winner, text`);
+      s.is([(await s.run('state')).first, await says()], [1, 'Anna wins the roll-off, 6 to 1'], `${pack}, before the battle, Anna won and gives the initiative to Ben: who has it, text`);
       const had = (await s.run('go', 'fire', 1, { winner: 0 })).init;
       await s.run('go', 'init', 2, { winner: 0, skip: 1 });
       await roll([3, 6], 'init', [1, 'Ben wins the roll-off, 6 to 3'], `${pack}, Turning Point 2`);
       await roll([4, 4], 'init', [1 - had, 'Tie, 4 to 4'], `${pack}, Turning Point 2, player ${had + 1} had the initiative`);
       await s.run('press', `#step [data-a=rollwin][data-s="${had}"]`);
+      await s.run('settle');
       s.is([(await s.run('state')).init, await says()], [had, 'nothing'], `${pack}, Turning Point 2, the other player tapped by hand: winner, text`);
     }
   }],

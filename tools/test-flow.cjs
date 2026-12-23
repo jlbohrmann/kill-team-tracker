@@ -38,6 +38,7 @@ const cfg = (mode, x) => ({
     p.dis = s => p.locator(s).first().evaluate(e => e.disabled);
     p.has = async s => (await p.locator(s).count()) > 0;
     p.shot = async (name, sel) => { if (!SHOTS) return; const f = path.join(SHOTS, name + '.png'); if (sel) await p.locator(sel).first().screenshot({ path: f }); else await p.screenshot({ path: f }); };
+    p.dep = async () => { for (let i = 0; i < 3; i++) if (await p.has('#step [data-a="o:dep"].pri')) await p.k('#step [data-a="o:dep"].pri'); }; // everything is placed
     p.act = k => `#step [data-a=do][data-k=${k}]`;
     p.why = k => p.has(`#step li[data-why][data-k="${k}"]`); // hidden, with the reason in the "Why not?" list
     p.ord = v => p.k(`#step [data-a=order][data-v=${v}]`);
@@ -46,8 +47,8 @@ const cfg = (mode, x) => ({
     return p;
   };
   const toFire = async p => {
-    await p.k('[data-a=start]'); await p.k('[data-a=setupwin][data-s="0"]'); await p.k('[data-a=ss-dz]'); await p.k('[data-a=next]'); await p.k('[data-a=next]'); await p.k('[data-a=next]');
-    await p.k('[data-a=rollwin][data-s="0"]'); await p.k('[data-a=next]'); await p.k('[data-a=next]');
+    await p.k('[data-a=start]'); await p.k('[data-a=setupwin][data-s="0"]'); await p.k('[data-a=ss-dz]'); await p.k('[data-a=next]'); await p.k('[data-a=next]'); await p.dep(); await p.k('[data-a=next]');
+    await p.k('[data-a=rollwin][data-s="0"]'); await p.k('[data-a=setinit][data-s="0"]'); await p.k('[data-a=next]'); await p.k('[data-a=next]');
   };
   /* ---------- datacards in the operative selection ---------- */
   {
@@ -63,19 +64,21 @@ const cfg = (mode, x) => ({
   ok((await p.g()).setupWin === null, 'tapping the winner again clears the setup roll-off');
   await p.k('[data-a=ro-roll]');
   let G = await p.g();
-  ok(G.ro.d[0] !== G.ro.d[1] && G.setupWin === (G.ro.d[0] > G.ro.d[1] ? 0 : 1), 'setup roll-off sets the winner, no ties');
+  ok(G.ro.d[0] !== G.ro.d[1] && G.ro.w === (G.ro.d[0] > G.ro.d[1] ? 0 : 1) && G.setupWin === null, 'setup roll-off: no ties, the winner has to decide');
+  await p.k('[data-a=setupwin][data-s="1"]'); G = await p.g();
   ok(G.cards[1 - G.setupWin].rr === false, 'loser gains the Re-roll card');
   ok(!(await p.has('[data-g=ro]')), 'no fields for single dice in the roll-off');
   await p.k('[data-a=setupwin][data-s="0"]'); if ((await p.g()).setupWin !== 0) await p.k('[data-a=setupwin][data-s="0"]');
-  G = await p.g(); ok(G.setupWin === 0 && !G.ro, 'the winner can be tapped instead of rolling');
+  G = await p.g(); ok(G.setupWin === 0, 'the winner can be tapped instead of rolling');
   await p.shot('rolloff', '#step');
-  await p.k('[data-a=ss-dz]'); await p.k('[data-a=next]'); await p.k('[data-a=next]'); await p.k('[data-a=next]');
+  await p.k('[data-a=ss-dz]'); await p.k('[data-a=next]'); await p.k('[data-a=next]'); await p.dep(); await p.k('[data-a=next]');
   ok((await p.g()).step === 'init', 'reached the Initiative step');
   await p.ev(() => { g().ro = { d: [4, 4], n: 0 }; roApply(); render(); });
-  G = await p.g(); ok(G.rollWin === 1 && G.rollTie, 'tie: the player without the initiative wins');
-  await p.k('[data-a=ro-card][data-s="1"][data-k=rr]'); G = await p.g(); ok(G.cards[1].rr === true && G.ro.d[1] >= 1, 'Re-roll card is used');
+  G = await p.g(); ok(G.rollWin === null && G.ro.c.t === 1, 'tie: the only player with a card is asked first');
+  await p.k('[data-a=ro-card][data-s="1"][data-k=rr]'); G = await p.g(); ok(G.cards[1].rr === true && G.ro.d[1] >= 1 && !G.ro.c && G.rollWin != null, 'Re-roll card is used, then the result is final');
   await p.shot('initiative', '#step');
   await p.k('[data-a=rollwin][data-s="0"]'); if ((await p.g()).rollWin !== 0) await p.k('[data-a=rollwin][data-s="0"]');
+  ok(await p.dis('[data-a=next]'), 'the winner has to decide'); await p.k('[data-a=setinit][data-s="0"]');
   await p.k('[data-a=next]'); await p.k('[data-a=next]');
   /* gambits */
   ok(await p.dis('[data-a=next]'), 'Gambit step cannot be skipped');
@@ -103,7 +106,7 @@ const cfg = (mode, x) => ({
   await p.k('#info .ix'); await p.k('[data-a=next]');
   /* firefight */
   ok(!/Enter wounds/.test(await p.locator('#step').innerText()), 'no Enter wounds field');
-  ok((await p.locator('#step .hp').count()) === 5 && (await p.locator('#step .osym').count()) === 5 && (await p.locator('#step .ol').count()) > 0, 'five operatives, cards and lines, with health bar and order symbol');
+  ok((await p.locator('#step .hp').count()) === (await p.locator('#step .fc').count()) && (await p.locator('#step .fc').count()) === (await p.g()).ops[0].filter(o => o.st === 'R').length && !(await p.has('#step .ol')), 'ready operatives as cards with health bar, no list of the others below');
   await p.shot('pick', '#step');
   await p.k('#step [data-a=act][data-id=a1]'); await p.k('#step [data-a=unact]');
   ok((await p.g()).act === null && (await p.g()).ops[0][0].st === 'R', 'activation can be cancelled');
@@ -133,7 +136,7 @@ const cfg = (mode, x) => ({
   /* reactions */
   ok(!(await p.has('#step .react')) && !(await p.has('#step [data-a=ploy][data-id=a3]')) && !(await p.has('#step [data-a=ploy][data-id=b2]')), 'no ploys of an attack before there is one');
   /* dice */
-  await p.cr(0); await p.k(p.act('sht')); await p.k('[data-a=at-hand]');
+  await p.cr(0); await p.k('#step [data-a="f:ua"][data-k=ammo]'); await p.k(p.act('sht')); await p.k('[data-a=at-hand]');
   await p.locator('[data-df=dop]').selectOption('b1');
   await p.k('[data-a=d-roll]');
   ok(!(await p.has('#p-dice .die:not(.norr):not(.auto)[title="Change value"]')), 're-roll mode is on');
@@ -148,7 +151,7 @@ const cfg = (mode, x) => ({
   ok((await p.locator('#p-dice .die.rr').count()) === 1 && (await p.locator('#p-dice .die.rr').first().evaluate(e => e.disabled)), 'a dice is only re-rolled once');
   await p.k('#b-undo'); ok((await p.g()).cp[0] === c1 && !(await p.has('#p-dice .die.rr')), 'undo reverts the re-roll and its CP');
   await p.k('#b-redo'); ok((await p.g()).cp[0] === c1 - 1 && (await p.has('#p-dice .die.rr')), 'redo repeats it');
-  await p.ev(() => { const G = g(); G.cp = [0, 0]; G.eq[0].ammo = 0; delete G.used[0].a0; render(); });
+  await p.ev(() => { const G = g(); G.cp = [0, 0]; delete G.ops[0].find(o => o.id === G.act.id).ammoTP; delete G.used[0].a0; render(); });
   ok(await p.dis('#p-dice .die[data-g=a]:not(.rr):not(.auto)'), 'no rule available: dice cannot be selected');
   /* re-rolls of the defending player: same choice, same limits */
   const setD = (mode, x, cp) => p.ev(`() => { const d = D(), G = g(), x = ${JSON.stringify(x)}; d.mode = '${mode}'; G.cp = [3, ${cp}]; d.cond.cover = 'none'; d.aw.r = {}; diceRoll(); for (const k in x) d.res[k] = x[k].map(v => ({ v })); render(); }`);
@@ -201,10 +204,10 @@ const cfg = (mode, x) => ({
   await p.ev(() => { D().mode = 'shoot'; g().cp = [0, 0]; render(); });
   await p.k('[data-a=d-clear]');
   /* automatic conditions */
-  for (let i = 0; i < 8; i++) await p.k('#step [data-a=w][data-id=b1][data-d="-1"]');
+  await p.k('[data-tab=ops]'); for (let i = 0; i < 8; i++) await p.k('#p-ops [data-a=w][data-id=b1][data-d="-1"]'); await p.k('[data-tab=dice]');
   await p.k('[data-a=d-mode][data-v=fight]'); await p.locator('[data-df=dop]').selectOption('b1');
   ok(await p.locator('[data-df="cond.injD"]').evaluate(e => e.checked && e.disabled), 'injured is ticked automatically');
-  for (let i = 0; i < 2; i++) await p.k('#step [data-a=w][data-id=b1][data-d="1"]');
+  await p.k('[data-tab=ops]'); for (let i = 0; i < 2; i++) await p.k('#p-ops [data-a=w][data-id=b1][data-d="1"]'); await p.k('[data-tab=dice]');
   ok(await p.locator('[data-df="cond.injD"]').evaluate(e => !e.checked), 'and unticked when healed');
   await p.k('[data-a=d-mode][data-v=shoot]'); await p.locator('[data-df=as]').selectOption('1'); await p.locator('[data-df=ds]').selectOption('0'); await p.locator('[data-df=dop]').selectOption('a1');
   ok(await p.locator('[data-df="opt.1.dcrit5"]').evaluate(e => e.checked && e.disabled), 'critical save on 5+ is ticked automatically (Hardy)');
@@ -227,7 +230,7 @@ const cfg = (mode, x) => ({
   ok(big < 1500000, 'history of 1500 steps: ' + big + ' characters');
   /* ---------- joint ops ---------- */
   p = await open(cfg('pve'), { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
-  await p.k('[data-a=start]'); await p.k('[data-a=next]'); await p.k('[data-a=next]'); await p.k('[data-a=next]');
+  await p.k('[data-a=start]'); await p.k('[data-a=next]'); await p.k('[data-a=next]'); await p.dep(); await p.k('[data-a=next]');
   await p.k('[data-a=ro-roll]'); if ((await p.g()).init !== 1) await p.k('[data-a=rollwin][data-s="1"]');
   await p.k('[data-a=next]'); await p.k('[data-a=next]');
   ok((await p.g()).gb.t === 0, 'NPOs pass by themselves'); await p.k('[data-a=gb-pass]'); ok((await p.g()).gb.end, 'pass ends the step against NPOs');
@@ -287,7 +290,7 @@ const cfg = (mode, x) => ({
   /* ---------- outflanking (Joint Ops 02) ---------- */
   p = await open(cfg('njo', { nm: 'jo2' }));
   await p.k('[data-a=start]'); await p.k('[data-a=next]'); await p.k('[data-a=next]');
-  ok(await p.dis('[data-a=next]'), 'half must be outflanking'); await p.k('#step [data-a="n:res2"][data-id=a2]'); ok(!(await p.dis('[data-a=next]')), 'half selected');
+  ok(await p.dis('[data-a=next]'), 'half must be outflanking'); await p.k('#step [data-a="n:res2"][data-id=a2]'); await p.dep(); ok(!(await p.dis('[data-a=next]')), 'half selected');
   await p.shot('jo2-reserve', '#step');
   await p.ev(() => { g().init = 0; enter('fire'); render(); }); await p.k('#step [data-a=act][data-id=a2]');
   G = await p.g(); ok(!G.act && G.ops[0][1].st === 'X' && G.ops[0][1].res && G.turn === 1, 'outflanking operative is expended in TP 1');
@@ -311,14 +314,14 @@ const cfg = (mode, x) => ({
   p = await open(cfg('nvs', { nv: 'amb2' })); await p.k('[data-a=start]'); await p.k('[data-a=setupwin]'); ok(await p.dis('[data-a=next]'), 'drop zone must be selected'); await p.k('[data-a="n:dz"]'); ok(!(await p.dis('[data-a=next]')), 'drop zone selected');
   await p.ev(() => { g().tp = 2; g().init = 0; enter('fire'); render(); }); await p.k('#step [data-a=act][data-id=a1]'); await p.ord('E'); await p.cr(0); await p.k(p.act('mis')); G = await p.g(); ok(G.nvp[0][1] === 1 && G.dk.intr.pile.length === 4, 'Siphon Power scores and draws an Intruder card');
   await p.off('mis'); G = await p.g(); ok(G.nvp[0][1] === 0 && G.dk.intr.pile.length === 5 && G.mv.siph[0] === 0, 'taken back completely');
-  ok(await p.ev(() => { const d = D(); d.as = 0; d.ds = 1; d.aop = 'a1'; d.mode = 'shoot'; diceRoll(); const a = rrRules('a').length; d.cond.sickA = true; return a > 0 && !rrRules('a').length; }), 'Sickening Emissions stops re-rolls');
+  ok(await p.ev(() => { const d = D(), o = g().ops[0].find(x => x.id === 'a1'); o.ammoTP = g().tp; d.as = 0; d.ds = 1; d.aop = 'a1'; d.mode = 'shoot'; d.aw = wpObj(tplOf(0, o).wp.find(w => w[1] === 'R')); diceRoll(); const a = rrRules('a').length; d.cond.sickA = true; return a > 0 && !rrRules('a').length; }), 'Sickening Emissions stops re-rolls');
   p = await open(cfg('njo', { nm: 'jo1', nnpo: [{ k: 'guardian', id: 1 }, { k: 'wych', id: 2 }], nalg: 'AELDARI' }), { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   await p.k('[data-a=ss-tab][data-v=p1]'); await p.shot('m-npo', '[data-ss=p1]'); ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && ![...document.querySelectorAll('.nadd b,.nr b')].some(e => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline')), 'NPO selection fits a phone');
   /* ---------- active effects: colours, totals, APL limits ---------- */
   p = await open(cfg('pvp')); await toFire(p);
   await p.ev(() => { const G = g(), o = G.ops[0][0]; G.tp = 2; G.used[0].a0 = 1; G.used[1].b0 = 1; G.pch = [{ 'Combat Doctrine': 'Devastator' }, {}]; o.w = 5; o.tok = { poison: 1 }; apeAdd(o, 'stun'); apeAdd(o, 'sgr'); G.init = 0; G.turn = 0; enter('fire'); render(); });
   await p.shot('fx-cards', '#step');
-  ok(await p.ev(() => { const G = g(), t = G.turn, L = []; G.turn = 1; G.act = { s: 1, id: G.ops[1][0].id, acts: [], ca: false, bk: {} }; S.tab = 'ops'; render(); for (const q of ['#step', '#p-ops']) L.push([...document.querySelectorAll(q + ' .ol:not([open])>summary')].some(e => /APL .1/.test(e.innerText))); G.act = null; G.turn = t; render(); return L.every(x => x); }), 'APL change is visible on the closed line of an operative');
+  ok(await p.ev(() => { const G = g(), t = G.turn, L = []; G.turn = 1; G.act = { s: 1, id: G.ops[1][0].id, acts: [], ca: false, bk: {} }; S.tab = 'ops'; render(); for (const q of ['#p-ops']) L.push([...document.querySelectorAll(q + ' .ol:not([open])>summary')].some(e => /APL .1/.test(e.innerText))); G.act = null; G.turn = t; render(); return L.every(x => x); }), 'APL change is visible on the closed line of an operative');
   ok(await p.ev(() => { const o = g().ops[0][0]; return frApl({ s: 0, acts: [] }, o) === 2; }), 'APL is never changed by more than 1');
   ok(await p.ev(() => { const o = g().ops[0][0], n = fxOwn(0, o).concat(fxPloys(0, o)).map(x => x.c + x.n).join('|'); return /CInjured/.test(n) && /RPoison/.test(n) && /WStun\|EStun Grenade/.test(n) && /SCombat Doctrine/.test(n) && /SContagion/.test(n) && !/Nurglings/.test(n); }), 'active effects name their kind of source');
   ok(await p.ev(() => { const o = g().ops[0][0], a = moveNow(0, o, 5), b = moveNow(0, o, 7); return a === 4 && b === 5; }), 'injured Move is never below 4"');

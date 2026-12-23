@@ -17,7 +17,7 @@ module.exports = {
     weapons.forEach(({ row, from }) => {
       for (let i = 0; i < n; i++) {
         const foe = weapons[Math.floor(t.rnd() * weapons.length)];
-        jobs.push({ from, wa: row, wb: foe.row, wounds: [wounds(), wounds()], injured: [t.rnd() < 0.3, t.rnd() < 0.3], assist: [t.int(0, 2), t.int(0, 2)], a: t.roll(8), b: t.roll(8), r: Array.from({ length: 12 }, t.rnd), resist: 1 });
+        jobs.push({ from, wa: row, wb: foe.row, wounds: [wounds(), wounds()], injured: [t.rnd() < 0.3, t.rnd() < 0.3], assist: [t.int(0, 2), t.int(0, 2)], garrisoned: t.rnd() < 0.2, a: t.roll(8), b: t.roll(8), r: Array.from({ length: 12 }, t.rnd), resist: 1 });
       }
     });
     for (let i = 0; i < jobs.length; i += 250) {
@@ -29,6 +29,7 @@ module.exports = {
           att: { w: R.weapon(s.wa), injured: s.injured[0], assist: s.assist[0], wounds: s.wounds[0] },
           def: { w: R.weapon(s.wb), injured: s.injured[1], assist: s.assist[1], wounds: s.wounds[1] },
           dice: s,
+          garrisoned: s.garrisoned,
         };
         t.log(got[j].log.map(x => x.after.left.join('/')).join(' '));
         const bad = compare(spec, got[j], {});
@@ -36,7 +37,7 @@ module.exports = {
         said += got[j].log.filter(m => m.said !== null).length;
         if (!bad) return;
         const q = R.explain(q => compare(spec, got[j], q), x => !x, QUIRKS);
-        (q ? q.map(k => 'dice.' + k) : ['dice.fight.' + bad.k]).forEach(id => t.find(id, `${s.wa[0]} (${s.wa[6] || 'no rules'}) against ${s.wb[0]} (${s.wb[6] || 'no rules'}), dice ${s.a.join(' ')} against ${s.b.join(' ')}: ${bad.t}`));
+        (q ? q.map(k => 'dice.' + k) : ['dice.fight.' + bad.k]).forEach(id => t.find(id, `${s.wa[0]} (${s.wa[6] || 'no rules'}) against ${s.wb[0]} (${s.wb[6] || 'no rules'})${s.garrisoned ? ', only the defender in a stronghold' : ''}, dice ${s.a.join(' ')} against ${s.b.join(' ')}: ${bad.t}`));
       });
     }
     if (!said) t.find('suite.said', 'the test cannot read the buttons of a fight any more: adapt "said" in app.cjs to the new words');

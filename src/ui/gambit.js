@@ -47,6 +47,8 @@ function gbPass() {
 function gbBack(s) {
   g().gb = { t: s, p: 0, end: false, w: null };
 }
+/* gambits that the tracker does not know: teams entered by hand, ops without stored rules */
+const gbOther = s => !TD[S.cfg.p[s].team] || (opOn() && (!opCrit() || (!!PK().tac && !opTac(s))));
 const primMissing = s => g().tp === 1 && !!PK().prim && !gbNpo(s) && !g().prim[s];
 /* the choice itself, open in the box of the player whose turn it is; it is hidden as soon as it is made */
 const primAsk = s =>
@@ -56,6 +58,7 @@ const primAsk = s =>
 /* reason why the step can't be left yet */
 function gbWhy() {
   const b = gbG();
+  if (opStart()) return S.cfg.crit + ': both players have to make their choice first.';
   if (b.w) return 'First make the selection for ' + b.w.n + '.';
   if (!b.end && primMissing(b.t)) return pname(b.t) + ' must still choose a Primary Op: tap Crit Op, Tac Op or Kill Op above.';
   return b.end ? '' : 'Alternate using gambits until both players pass in succession.';
@@ -69,6 +72,7 @@ function ployWhy(s, x, w) {
     if (G.step !== 'gambit') return 'Strategy Ploys are used in the Gambit step';
     if (G.tp === 1 && (plx(s, x.n) || {}).no1) return 'Cannot be used in TP 1';
     const b = gbG();
+    if (opStart()) return 'First the choice for ' + S.cfg.crit;
     if (b.w) return 'First make the selection for ' + b.w.n;
     if (b.end) return 'Both players have passed';
     if (b.t !== s) return 'It is ' + pname(b.t) + "'s turn";
@@ -134,19 +138,22 @@ function gambitHtml(npoHtml) {
       .filter(x => G.freeP[x])
       .map(x => esc(pname(x)))
       .join(' and ')} can use one Strategy Ploy for 0CP in this Strategy phase.</p>`;
+  if (opStart()) return h + opStartHtml();
+  h += opStartInfo();
   if (b.end) h += `<div class="box gbx" style="border-color:var(--ok)"><h3>Both passed: Gambit step complete</h3><p class="sm">Continue with the Firefight phase.</p></div>`;
   else if (gbNpo(t))
     h += `<div class="box gbx" style="border-color:${col(1)}"><h3 style="color:${col(1)}">${esc(pname(1))}: gambit</h3>${npoHtml || ''}<div class="row"><button data-a="gb-pass">Skip: NPOs pass</button></div></div>`;
   else {
     const pm = primMissing(t);
     h += `<div class="box gbx" style="border-color:${col(t)}"><h3 style="color:${col(t)}">${esc(pname(t))}: use one gambit or pass</h3>${b.p ? `<p class="sm">${esc(pname(1 - t))} has passed. If ${esc(pname(t))} passes too, the step ends.</p>` : ''}`;
-    if (b.w) h += `<p class="sm">Make the selection for <b>${esc(b.w.n)}</b> below, then it is ${esc(pname(1 - t))}'s turn.</p>`;
+    if (b.op) h += opGamHtml();
+    else if (b.w) h += `<p class="sm">Make the selection for <b>${esc(b.w.n)}</b> below, then it is ${esc(pname(1 - t))}'s turn.</p>`;
     else
-      h += `${pm ? primAsk(t) : ''}${ployBtns(t, 'S')}${frGambit(t)}<div class="row" style="margin-top:8px"><button class="pri" data-a="gb-pass" ${pm ? 'disabled' : ''}>Pass</button><button data-a="gb-other" title="A gambit the tracker doesn't list, for example from a Tac Op, equipment or a team rule">Other gambit used</button></div>${pm ? `<p class="hint">${esc(pname(t))} can pass after choosing a Primary Op at the top of this box.</p>` : ''}`;
+      h += `${pm ? primAsk(t) : ''}${ployBtns(t, 'S')}${opGamBtn(t)}${frGambit(t)}<div class="row" style="margin-top:8px"><button class="pri" data-a="gb-pass" ${pm ? 'disabled' : ''}>Pass</button>${gbOther(t) ? `<button data-a="gb-other" title="A gambit the tracker doesn't list, for example from a Tac Op or a team rule">Other gambit used</button>` : ''}</div>${pm ? `<p class="hint">${esc(pname(t))} can pass after choosing a Primary Op at the top of this box.</p>` : ''}`;
     h += '</div>';
   }
   h += [0, 1].map(s => ployChoices(s, 'S')).join('');
-  const used = [0, 1].filter(s => !gbNpo(s) && S.cfg.p[s].ploys.some(x => x.t === 'S' && G.used[s][x.id]));
+  const used = [0, 1].filter(s => !gbNpo(s) && (opGamUsed(s) || S.cfg.p[s].ploys.some(x => x.t === 'S' && G.used[s][x.id])));
   if (used.length)
     h += `<div class="box"><h3>Used this Turning Point</h3>${used
       .map(
@@ -157,7 +164,7 @@ function gambitHtml(npoHtml) {
               x =>
                 `<span class="chip on">${esc(x.n)}${pch(s, x.n) ? ': ' + esc(pch(s, x.n)) : ''}${ib('p|' + s + '|' + x.n, x.n + ' reveal')}<button class="chx" data-a="unploy" data-s="${s}" data-id="${esc(x.id)}" aria-label="Take back ${esc(x.n)}">✕</button></span>`,
             )
-            .join('')}</div>`,
+            .join('')}${opGamUsed(s)}</div>`,
       )
       .join('')}</div>`;
   if (G.tp === 1 && P.prim) {

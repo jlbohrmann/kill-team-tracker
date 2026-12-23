@@ -46,27 +46,16 @@ function total(s) {
   return tot;
 }
 
+/* an NPO of the Joint Ops as it enters the battle; reinforcements come back the same way, without tokens or effects */
+const npoNew = n => {
+  const c = NPOC[n.card];
+  return { id: n.id, name: n.name || c[0], w: c[4], mw: c[4], apl: c[1], beh: c[5], card: n.card, order: 'C', st: 'R', ca: false, inc: false };
+};
 function startGame() {
   if (nem()) return nStartGame();
   const C = S.cfg;
   const mk = s => {
-    if (s == 1 && pve())
-      return C.npo.map(n => {
-        const c = NPOC[n.card];
-        return {
-          id: n.id,
-          name: n.name || c[0],
-          w: c[4],
-          mw: c[4],
-          apl: c[1],
-          beh: c[5],
-          card: n.card,
-          order: 'C',
-          st: 'R',
-          ca: false,
-          inc: false,
-        };
-      });
+    if (s == 1 && pve()) return C.npo.map(npoNew);
     const td = TD[C.p[s].team];
     return C.p[s].roster.map(r => ({
       id: r.id,
@@ -139,6 +128,7 @@ function nextStep() {
   const O = ord();
   let i = O.indexOf(G.step);
   if (G.step === 'endtp') {
+    opLeave();
     if (nem() ? nWillEnd() : G.tp >= lastTP()) {
       enter('end');
       return;
@@ -167,7 +157,6 @@ function enter(st) {
     G.ro = null;
     if (G.tp === 1 && PK().scout && !pve() && G.scoutWin != null) {
       G.rollWin = G.scoutWin;
-      G.init = G.scoutWin;
     }
   }
   if (st === 'ready') {
@@ -186,6 +175,8 @@ function enter(st) {
       }),
     );
     tmkReady();
+    tokReady();
+    smkReady();
     G.used = [{}, {}];
     G.paid = [{}, {}];
     G.pch = [{}, {}];
@@ -199,12 +190,14 @@ function enter(st) {
     G.turn = G.init;
     G.act = null;
   }
+  if (st === 'endtp') smkTick(1);
   if (st === 'end') {
     G.over = true;
     [0, 1].forEach(s => (G.peek[s] = true));
     log('Battle over');
   }
   if (nem()) nEnter(st);
+  opEnter(st);
 }
 function canAdvance() {
   const w0 = ssAdv();
@@ -216,16 +209,21 @@ function canAdvance0() {
   if (G.step === 'fire' && G.pend && G.pend.length) return 'First answer the open question.';
   if (nem()) {
     const w = nCanAdv();
-    if (w !== null) return w;
+    if (w || (w !== null && G.step !== 'pre-deploy')) return w;
   }
-  if (G.step === 'pre-setup' && !pve() && G.setupWin == null) return 'Enter who has the initiative during the battle setup.';
+  if (G.step === 'pre-setup' && !pve() && G.setupWin == null)
+    return G.ro && G.ro.w != null ? pname(G.ro.w) + ' won the roll-off and decides who has the initiative.' : 'Enter who has the initiative during the battle setup.';
   if (G.step === 'pre-scout' && !pve() && (!G.scout || !G.scout[0] || !G.scout[1])) return "Enter both players' scouting choices.";
-  if (G.step === 'init' && G.init == null) return 'First determine who has the initiative.';
+  if (G.step === 'pre-deploy') return depWhy();
+  if (G.step === 'init' && roTurn()) return pname(roTurn().t) + ' has to play an initiative card or pass.';
+  if (G.step === 'init' && G.init == null) return G.rollWin != null ? pname(G.rollWin) + ' has to decide who takes the initiative.' : 'First determine who has the initiative.';
+  if (G.step === 'ready' && rdWhy()) return rdWhy();
   if (G.step === 'fire') {
     if (G.act) return 'First finish the current activation.';
     if (ready(0).length || ready(1).length) return 'There are still ready operatives.';
   }
   if (G.step === 'gambit' && gbWhy()) return gbWhy();
+  if (G.step === 'endtp') return opScoreWhy();
   if (G.step === 'gambit' && G.tp === 1 && PK().prim && (!G.prim[0] || !G.prim[1])) return 'Both players must select their Primary Op.';
   return '';
 }
@@ -284,6 +282,7 @@ function startAct(s, id, ca) {
       o.inc = true;
       log(o.name + ' incapacitated');
       G.act = null;
+      smkTick();
       if (nem()) nAdvance();
       else G.turn = 1 - s;
       return;
@@ -301,6 +300,7 @@ function endAct() {
   else {
     o.st = 'X';
     abEndAct(o);
+    smkTick();
   }
   G.act = null;
   const nxt = 1 - a.s;

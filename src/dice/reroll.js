@@ -4,12 +4,14 @@
    the other dice of the same result (R.ru holds that result, the rule carries it as v). */
 /* R.rs = re-roll being chosen: { g: group of dice, k: rule, i: [marked dice] }. Works the same for attack dice (a), the defender's dice in a fight (b) and defence dice (d) */
 const rrSide = grp => (grp === 'a' ? 0 : 1);
+/* the rule that forbids re-rolls of these dice: its name, or '' */
 function rrBlocked(grp) {
   const d = D(),
     e = dOp(1 - rrSide(grp)),
     t = e && e.tpx;
-  if (nSick(rrSide(grp))) return true;
-  return grp !== 'd' && d.mode === 'fight' && !!t && (t.ab || []).some(x => /^Murderous Dexterity/.test(x[0]));
+  if (nSick(rrSide(grp))) return 'Sickening Emissions';
+  if (grp !== 'd' && totemOn(rrSide(grp))) return 'Gory Totem';
+  return grp !== 'd' && d.mode === 'fight' && !!t && (t.ab || []).some(x => /^Murderous Dexterity/.test(x[0])) ? 'Murderous Dexterity' : '';
 }
 function rrRules(grp) {
   const d = D(),
@@ -46,7 +48,7 @@ function rrRules(grp) {
         if (w)
           (X.ap || [])
             .concat((X.apc && X.apc[ch]) || [])
-            .filter(a => a[0].includes(m) && a[1].includes(role) && HOW[a[2]])
+            .filter(a => (a[0].includes(m) || (w.thr && x.n === 'Enhanced Violence')) && a[1].includes(role) && HOW[a[2]])
             .forEach(a => {
               if (x.n === 'Enhanced Violence' && gore != null && gore !== { bal: 1, rel: 2 }[a[2]]) return;
               add(a[2], x.n + ': ' + WRK[a[2]][1], HOW[a[2]], 'Strategy Ploy. ' + (dn || ''));
@@ -64,10 +66,7 @@ function rrRules(grp) {
           if (ru['a:ard']) add('ard', x.n, 'any', 'Firefight Ploy, already used for this roll.');
           else if (!ployWhy(s, x)) add('ard', x.n, 'any', 'Firefight Ploy. ' + plx(s, x.n).dn, { cp: freeP(s, x) ? 0 : +x.c, id: x.id });
         });
-    if (grp === 'a' && m === 's' && G.eq && G.eq[s]) {
-      if (o && o.ammoTP === G.tp) add('ammo', 'Ammo Cache', 'one', 'Ammo Resupply performed this Turning Point.');
-      else if (G.eq[s].ammo > 0) add('ammo', 'Ammo Cache', 'one', 'Only if this operative performed Ammo Resupply (0AP) at the marker. Uses the cache for this TP.');
-    }
+    if (grp === 'a' && m === 's' && o && o.ammoTP === G.tp && ammoWp(s, o, w)) add('ammo', 'Ammo Cache', 'one', 'It performed Ammo Resupply in this Turning Point.');
     if (tm && !TD[tm]) add('team', 'Rule of ' + tname(s), 'any', "This team's rules are not stored in the tracker. Check that the rule allows a re-roll.");
   }
   if (w && o && o.nem) {
@@ -82,6 +81,11 @@ function rrRules(grp) {
   }
   return L;
 }
+/* Ammo Resupply only helps with weapons of the datacard */
+const ammoWp = (s, o, w) => {
+  const t = tplOf(s, o);
+  return !t || t.wp.some(x => x[0] === w.n);
+};
 const rrOpen = (grp, x) => !!x && atkOpenGrp(grp) && !x.auto && !x.rr && !cursed(grp, x) && !(D().res.f && grp !== 'd');
 /* can this rule re-roll this dice? */
 const rrFits = (grp, r, x) => rrOpen(grp, x) && (!r.v || x.v === r.v);
@@ -144,7 +148,7 @@ function rrBar(grp) {
     return `<div class="rrb"><span class="sm mut">Re-roll:</span>${L.map(r => `<button data-a="d-rrs" data-g="${grp}" data-k="${r.k}">${esc(r.n)}${r.cp != null ? ` · ${r.cp}CP` : ''}</button>`).join('')}</div>`;
   if (s === 1 && pve()) return '';
   const G = g();
-  return `<p class="hint">${rrBlocked(grp) ? 'A rule of the enemy forbids re-rolls here.' : `No re-roll available${G && G.step === 'fire' && G.cp[s] < 1 ? `: ${esc(pname(s))} has no CP left for Command Re-roll` : ''}.`}</p>`;
+  return `<p class="hint">${rrBlocked(grp) ? rrBlocked(grp) + ': these dice cannot be re-rolled.' : `No re-roll available${G && G.step === 'fire' && G.cp[s] < 1 ? `: ${esc(pname(s))} has no CP left for Command Re-roll` : ''}.`}</p>`;
 }
 function rrInfo(grp, i) {
   const R = D().res,
@@ -172,17 +176,13 @@ function rrDo(grp, m, k) {
   if (!r || (r.how === 'one' && l.length > 1) || (r.how === 'val' && l.some(x => x.v !== (r.v || l[0].v)))) return;
   delete R.rs;
   push();
+  eqBack(grp);
   R.ru = R.ru || {};
   if (k === 'cr' && G) {
     G.cp[s]--;
     G.used[s].cr = (G.used[s].cr || 0) + 1;
   }
   if (k === 'ard' && r.id) usePloy(s, r.id);
-  if (k === 'ammo') {
-    const o = dOp(rrSide(grp));
-    if (!(o && o.ammoTP === G.tp)) G.eq[s].ammo--;
-    if (o) o.ammoTP = G.tp;
-  }
   R.ru[grp + ':' + k] = r.how === 'val' ? l[0].v : 1;
   const old = l.map(y => y.v);
   l.forEach(y => {

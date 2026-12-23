@@ -68,13 +68,14 @@ class Situation {
       def = this.ownAtt ? it : me;
     if (this.shoot) await app.run('put', def, { order: this.c.conceal ? 'Conceal' : 'Engage' });
     await app.run('aim', { mode: e.mode, att, def, weapon: wa && wa[0], defWeapon: wb && wb[0], c: this.c });
+    if (e.on) await app.run('help', e.on, this.ownAtt ? 0 : 1);
     this.info = [await app.run('op', me), await app.run('op', it)];
   }
   /* modifiers of one side: what is always on, and the rule (effect). x = what always() has to know */
   mods(own, x, effect) {
     const { e } = this;
     if (e.extra === 'ALWAYS') return always(own && !effect ? Object.assign(x, { op: '', w: { n: '', x: [], r: {} }, tactics: [], foeTok: {} }) : x);
-    return always(x).concat((effect && (own ? e.own : e.foe)) || []);
+    return always(x).concat((own && e.base) || [], (effect && (own ? e.own : e.foe)) || []);
   }
   /* the two sides for the reference; effect = with the modifiers of the rule */
   spec(dice, effect) {
@@ -202,7 +203,8 @@ module.exports.parts = [...new Set(EFFECTS.map(e => e.team))].map(team => ({
 async function situation(t, app, e, foe, Kind) {
   const s = new (Kind || Situation)(t, app, e, foe),
     n = t.long ? 80 : e.mode === 'shoot' ? 50 : 25,
-    name = (e.control || e.rule).replace(/[()]/g, '.');
+    name = (e.control || e.rule).replace(/[()]/g, '.'),
+    at = e.foe ? null : e.role === 'att' ? 0 : 1; // a rule that acts on the enemy operative can have its box there
   await s.start();
   const before = async () => {
     await s.aim();
@@ -219,11 +221,17 @@ async function situation(t, app, e, foe, Kind) {
       l = await s.offered(g),
       mine = l.filter(x => new RegExp(e.as || (e.rule === 'Adjust Doctrine' ? 'Combat Doctrine' : e.rule), 'i').test(x[0]));
     t.count();
-    if (e.foeReroll) return l.length ? { level: (await app.run('says', name)) ? 'reminder' : 'none', ex: 're-rolls are still offered: ' + l.map(x => x[0]).join(', ') } : { level: 'auto' };
+    if (e.foeReroll) {
+      if (!l.length) return { level: 'auto' };
+      const h = await app.run('help', name),
+        rest = await s.offered(g);
+      if (h.length && !rest.length) return { level: 'tap' };
+      return { level: (await app.run('says', name)) ? 'reminder' : 'none', ex: 're-rolls are still offered: ' + rest.map(x => x[0]).join(', ') };
+    }
     if (want === 'none') return mine.length ? { level: 'wrong', ex: 're-roll offered although the rule gives none: ' + mine.map(x => x[0]).join(', ') } : { level: 'auto' };
     if (mine.some(x => x[1] === want) && mine.every(x => x[1] === want)) return { level: 'auto' };
     if (mine.length) return { level: 'wrong', ex: 'offered re-roll: ' + mine.map(x => x[0] + ' (' + x[1] + ')').join(', ') + ', official: ' + want };
-    const h = await app.run('help', name, e.role === 'att' ? 0 : 1),
+    const h = await app.run('help', name, at),
       l2 = await s.offered(g);
     if (h.length && l2.some(x => x[1] === want)) return { level: 'tap' };
     return { level: (await app.run('says', name)) ? 'reminder' : 'none', ex: 'no such re-roll is offered' };
@@ -246,7 +254,7 @@ async function situation(t, app, e, foe, Kind) {
   if (m.o < n) return { level: 'wrong', ex: m.ex };
   /* not applied by itself: use what the dice helper offers */
   const says = await app.run('says', name),
-    h = await app.run('help', name, e.role === 'att' ? 0 : 1);
+    h = await app.run('help', name, at);
   let how = h.length ? 'after' : '';
   if (h.length) {
     const m2 = await s.measure(n);
@@ -263,7 +271,7 @@ async function situation(t, app, e, foe, Kind) {
     const s2 = new (Kind || Situation)(t, app, e, foe);
     await s2.start();
     await s2.aim();
-    const h2 = await app.run('help', name, e.role === 'att' ? 0 : 1);
+    const h2 = await app.run('help', name, at);
     if (h2.length) {
       let m4 = await s2.measure(n);
       for (let i = 0; i < 24 && m4.w < n && m4.o === n; i++) m4 = await s2.measure(n); // the same answer with every enemy

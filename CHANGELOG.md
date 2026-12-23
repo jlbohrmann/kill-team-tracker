@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v36 (2026-12-23)
+- Artifact version: `1798029138-3f5b`
+- Artifact SHA-256: `b591fe0275f33acd…`
+- Steps around the activation (initiative cards, Ready and Gambit step, mission actions by name, scoring by question, both players confirm), stress test packages 4 to 6, list of other operatives removed from the firefight step
+
 ## v35 (2026-12-23)
 - Artifact version: `1798020873-13ac`
 - Artifact SHA-256: `d69315330daa4fe0…`

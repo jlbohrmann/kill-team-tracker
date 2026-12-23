@@ -43,6 +43,10 @@ document.addEventListener('click', e => {
     if (onFrClick(a.slice(2), t)) flowRender();
     return;
   }
+  if (a.startsWith('o:')) {
+    if (onOpClick(a.slice(2), t)) flowRender();
+    return;
+  }
   if (a.startsWith('at-')) {
     if (onActClick(a.slice(3), t)) flowRender();
     return;
@@ -142,7 +146,7 @@ document.addEventListener('click', e => {
       break;
     case 'setupwin':
       push();
-      G.ro = null;
+      if (G.setupWin === s) G.ro = null;
       setSetupWin(G.setupWin === s ? null : s);
       break;
     case 'rolltie': {
@@ -156,14 +160,19 @@ document.addEventListener('click', e => {
       push();
       roRoll();
       break;
+    case 'ro-pass':
+      push();
+      roPass();
+      break;
     case 'ro-card': {
-      if (!G.ro || G.ro.d[s] == null) return;
+      if (!roTurn() || roTurn().t !== s) return;
       push();
       const k = t.dataset.k;
       G.cards[s][k] = true;
       G.ro.d[s] = k === 'rr' ? d6() : G.ro.d[s] + +t.dataset.v;
       log(pname(s) + ': initiative card ' + (k === 'rr' ? 'Re-roll' : '±' + k[1]) + ' → ' + G.ro.d[s]);
-      roApply();
+      G.ro.c = { t: 1 - s, p: 0 };
+      roCardsGo();
       break;
     }
     case 'd3':
@@ -279,10 +288,17 @@ document.addEventListener('click', e => {
       G.eq[s][t.dataset.k]++;
       log(pname(s) + ' takes back ' + eqName(t.dataset.k));
       break;
+    case 'smk':
+      smkSet(t.dataset.id, +t.dataset.v || 0);
+      break;
+    case 'eqo':
+      push();
+      onceSet(s, t.dataset.k, !onceUsed(s, t.dataset.k));
+      break;
     case 'unxeq':
       push();
       if (G.xeq && G.xeq[s]) {
-        delete G.eq[s][G.xeq[s]];
+        G.xeq[s].split('+').forEach(k => delete G.eq[s][k]);
         G.xeq[s] = null;
       }
       break;
@@ -394,6 +410,7 @@ document.addEventListener('click', e => {
       const k = t.dataset.k,
         tp = +t.dataset.tp;
       G.vp[k][s][tp] = Math.max(0, G.vp[k][s][tp] + +t.dataset.d);
+      if (G.step === 'endtp' && (G.oq || {})[G.tp]) G.oq[G.tp].ok = [0, 0];
       break;
     }
     case 'reinf': {
@@ -406,12 +423,7 @@ document.addEventListener('click', e => {
       if (nh.length >= 2 || !hv.length) {
         back = [pick(nh), pick(nh)].filter(Boolean);
       } else back = [pick(hv)];
-      back.forEach(o => {
-        o.inc = false;
-        o.w = o.mw;
-        o.st = 'R';
-        o.order = 'C';
-      });
+      G.ops[1] = G.ops[1].map(o => (back.includes(o) ? npoNew(o) : o));
       G.reinfTP = G.tp;
       gbUsed(1);
       log('Reinforcements: ' + back.map(o => o.name).join(', ') + ' return');
@@ -567,7 +579,8 @@ document.addEventListener('change', e => {
     const sd = +t.dataset.s,
       k = t.value;
     const C0 = S.cfg.p[sd];
-    G.eq[sd][k] = eqUses(k, Object.assign({}, C0.equip, { [k]: 1 }));
+    const l = k.split('+');
+    l.forEach(x => (G.eq[sd][x] = eqUses(x, Object.assign({}, C0.equip, ...l.map(y => ({ [y]: 1 }))))));
     G.xeq = G.xeq || [null, null];
     G.xeq[sd] = k;
     log(pname(sd) + ' additionally selects via Equip: ' + eqName(k));

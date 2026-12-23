@@ -62,6 +62,7 @@ function frRl(w, k) {
   if (d.mode === 'fight') {
     if (!side && (k === 'sev' || k === 'sho') && dFx(k)) return 1;
     if (k === 'ren' && ctO(s, o, 'Aggressive')) return 1;
+    if (k === 'leth' && !side && zealOn()) return 5;
   } else if (!side) {
     if (k === 'sat' && ctO(s, o, 'Siege Specialist')) return 1;
     if ((k === 'acc' || k === 'sev') && frSharp()) return 1;
@@ -115,7 +116,7 @@ function frNotes(side) {
     if (o.gf && /fleshskewer/i.test(w.n || '') && !w.r.sev) L.push(['Gore-Fuel', 'Fleshskewer has Severe']);
     if (o.tpl === 'miss' && dOpt(side).stw && !w.r.sev) L.push(['Spread the Word of the God-Emperor', 'Weapons have Severe']);
     if (o.tpl === 'st' && d.mode === 'fight' && dOpt(side).rts && !w.r.rel) L.push(['Rooftop Stalker', 'Melee weapons have Relentless']);
-    if (!side && d.mode === 'shoot' && o.optics && d.cond.obs) L.push(['Optics', 'Target cannot be obscured']);
+    if (!side && d.mode === 'shoot' && o.optics && obsNow()) L.push(['Optics', 'Target cannot be obscured']);
   }
   return L;
 }
@@ -298,7 +299,7 @@ function frGambit(only) {
 }
 /* dice section */
 function frOptHtml(w) {
-  return (frOn() ? frOptF(w) : '') + abOptHtml(w);
+  return (frOn() ? frOptF(w) : '') + rangeHtml(w) + abOptHtml(w);
 }
 function frOptF(w) {
   const d = D(),

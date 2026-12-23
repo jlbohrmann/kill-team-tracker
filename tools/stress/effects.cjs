@@ -42,8 +42,10 @@ const always = x => Object.values(ALWAYS[x.team] || {}).map(f => f(x)).filter(Bo
      c               conditions that must hold (cover, obscured, conceal, vantage, near)
      own, foe        modifiers for the two sides; reroll = re-roll that must be offered: 'one', 'value' (all dice of one result), 'any', 'none'
      control         words of the control in the dice helper, if it does not carry the name of the rule
+     on, base        control that must be on for the rule to matter, and what that control does by itself
      field           setting by hand that the rule text asks for: [field, value]
      weapon          the rule gives a weapon: it must be offered with the right numbers (no other change)
+     only            the rule only helps weapons with this name (for combinations with other rules)
      foeRule, foeDmg only enemy weapons with one of these rules / with at least this Critical Dmg can show the effect
      choice          depends on distances that the tracker cannot know, or the player may choose freely: a control to tap is the right answer */
 const AoD = 'angel-of-death',
@@ -65,9 +67,9 @@ const EFFECTS = [
   { team: AoD, rule: 'Adjust Doctrine', op: 'iw', w: 'Bolt rifle', mode: 'shoot', role: 'att', strat: ['Combat Doctrine', 'Assault'], fire: ['Adjust Doctrine', 'Devastator'], reroll: 'one' },
   { team: AoD, rule: 'Transhuman Physiology', op: 'iw', mode: 'shoot', role: 'def', fire: ['Transhuman Physiology'], own: [{ saveCrit: 1 }] },
   { team: AoD, rule: 'Shock Assault', op: 'aiw', w: 'Chainsword', mode: 'fight', role: 'att', act: ['chg'], fire: ['Shock Assault'], own: [{ rules: { shock: 1 }, firstStrike: 1 }] },
-  { team: AoD, rule: 'Purity Seals', note: 'shooting', op: 'iw', w: 'Bolt rifle', mode: 'shoot', role: 'att', equip: 'Purity Seals', own: [{ oneMore: 1 }] },
-  ...both({ team: AoD, rule: 'Purity Seals', op: 'aiw', w: 'Chainsword', equip: 'Purity Seals', own: [{ oneMore: 1 }] }),
-  ...both({ team: AoD, rule: 'Tilting Shields', op: 'aiw', w: 'Chainsword', equip: 'Tilting Shields', foeRule: ['lethal', 'rending', 'severe'], foe: [{ onlySix: 1 }] }),
+  { team: AoD, rule: 'Purity Seals', note: 'shooting', op: 'iw', w: 'Bolt rifle', mode: 'shoot', role: 'att', equip: 'Purity Seals', own: [{ oneMore: 1 }], choice: 1 },
+  ...both({ team: AoD, rule: 'Purity Seals', op: 'aiw', w: 'Chainsword', equip: 'Purity Seals', own: [{ oneMore: 1 }], choice: 1 }),
+  ...both({ team: AoD, rule: 'Tilting Shields', op: 'aiw', w: 'Chainsword', equip: 'Tilting Shields', foeRule: ['lethal', 'rending', 'severe'], foe: [{ onlySix: 1 }], choice: 1 }),
   { team: AoD, rule: 'Auspex', op: 'iw', w: 'Bolt rifle', mode: 'shoot', role: 'att', equip: 'Auspex', c: { obscured: 1 }, own: [{ noObscured: 1 }], field: ['cond.obs', false], choice: 1 },
   { team: AoD, rule: 'Iron Halo', choice: 1, op: 'cap', mode: 'shoot', role: 'def', own: [{ ignoreNormal: 1 }] },
   ...both({ team: AoD, rule: 'Iron Halo', choice: 1, op: 'cap', w: 'Power fist', own: [{ ignoreNormal: 1 }] }),
@@ -88,8 +90,8 @@ const EFFECTS = [
   { team: PM, rule: 'Curse of Rot', note: 'fighting', op: 'icon', w: 'Plague knife', mode: 'fight', role: 'att', fire: ['Curse of Rot'], own: [{ minusThree: 1 }] },
   { team: PM, rule: 'Plague Bells', op: 'bomb', w: 'Boltgun', mode: 'shoot', role: 'att', equip: 'Plague Bells', wounds: 3, own: [{ noInjury: 1 }] },
   ...both({ team: PM, rule: 'Plague Bells', op: 'icon', w: 'Plague knife', equip: 'Plague Bells', wounds: 3, own: [{ noInjury: 1 }] }),
-  { team: PM, rule: 'Plague Rounds', note: 'boltgun', op: 'bomb', w: 'Boltgun', mode: 'shoot', role: 'att', equip: 'Plague Rounds', own: [{ rules: { severe: 1 }, x: ['Poison'] }] },
-  { team: PM, rule: 'Plague Rounds', note: 'bolt pistol', op: 'fight', w: 'Bolt pistol', mode: 'shoot', role: 'att', equip: 'Plague Rounds', own: [{ rules: { severe: 1 }, x: ['Poison'] }] },
+  { team: PM, rule: 'Plague Rounds', note: 'boltgun', op: 'bomb', w: 'Boltgun', mode: 'shoot', role: 'att', equip: 'Plague Rounds', only: /^Bolt/, own: [{ rules: { severe: 1 }, x: ['Poison'] }] },
+  { team: PM, rule: 'Plague Rounds', note: 'bolt pistol', op: 'fight', w: 'Bolt pistol', mode: 'shoot', role: 'att', equip: 'Plague Rounds', only: /^Bolt/, own: [{ rules: { severe: 1 }, x: ['Poison'] }] },
   { team: PM, rule: 'Blight Grenades', op: 'icon', w: 'Blight grenade', mode: 'shoot', role: 'att', equip: 'Blight Grenades', weapon: 1 },
   { team: PM, rule: 'Toxic', op: 'champ', w: 'Plague sword', mode: 'fight', role: 'att', foeTok: { poison: 1 }, own: [{ dmg: 1 }], extra: 'ALWAYS' },
   { team: PM, rule: 'Toxic', op: 'war', w: 'Boltgun', mode: 'shoot', role: 'att', foeTok: { poison: 1 }, own: [{ dmg: 1 }], extra: 'ALWAYS' },
@@ -107,7 +109,9 @@ const EFFECTS = [
   ...both({ team: GM, rule: 'Gory Tenacity', op: 'asp', w: 'Chainglaive', strat: ['Gory Tenacity'], own: [{ halfFirst: 1 }] }),
   { team: GM, rule: 'Unbridled Aggression', op: 'sk', w: 'Great chainaxe', mode: 'fight', role: 'att', act: ['chg'], fire: ['Unbridled Aggression'], own: [{ rules: { severe: 1 } }] },
   { team: GM, rule: 'Gory Totem', op: 'sk', mode: 'shoot', role: 'def', equip: 'Gory Totem', foeReroll: 'none', choice: 1 },
-  { team: GM, rule: 'Chaos Sigil', op: 'asp', mode: 'shoot', role: 'def', equip: 'Chaos Sigil', foeRule: ['piercing'], own: [{ piercing: -1 }] },
+  { team: GM, rule: 'Chaos Sigil', op: 'asp', mode: 'shoot', role: 'def', equip: 'Chaos Sigil', foeRule: ['piercing'], own: [{ piercing: -1 }], choice: 1 },
+  { team: GM, rule: 'Enhanced Violence', note: 'half, weapon thrown with Wrist Chains', op: 'sk', w: 'Great chainaxe', wAs: 'R', mode: 'shoot', role: 'att', strat: ['Enhanced Violence'], equip: 'Wrist Chains', gore: 1, reroll: 'one' },
+  { team: GM, rule: 'Enhanced Violence', note: 'nothing for a ranged weapon', op: 'sk', w: 'Autopistol', mode: 'shoot', role: 'att', strat: ['Enhanced Violence'], gore: 1, reroll: 'none' },
   { team: GM, rule: 'Wrist Chains', op: 'asp', w: 'Chainglaive', wAs: 'R', mode: 'shoot', role: 'att', equip: 'Wrist Chains', weapon: 1 },
   { team: GM, rule: 'Impending Apotheosis', choice: 1, op: 'her', mode: 'shoot', role: 'def', own: [{ ignoreNormal: 1 }] },
   ...both({ team: GM, rule: 'Impending Apotheosis', choice: 1, op: 'her', w: 'Chainblade', own: [{ ignoreNormal: 1 }] }),
@@ -124,9 +128,9 @@ const EFFECTS = [
   ...both({ team: SA, rule: 'Rosarius', op: 'conf', w: 'Mace of Censure', fire: ['Rosarius'], own: [{ ignoreNormal: 1 }] }),
   { team: SA, rule: 'Ardent Eradication', note: 'shooting', op: 'prea', w: 'Hand flamer', mode: 'shoot', role: 'att', strat: ['ORATOR'], reroll: 'any', choice: 1 },
   { team: SA, rule: 'Ardent Eradication', note: 'fighting', op: 'prea', w: 'Chainsword', mode: 'fight', role: 'att', strat: ['ORATOR'], reroll: 'any', choice: 1 },
-  { team: SA, rule: 'Purity Seals', note: 'shooting', op: 'miss', w: 'Meltagun', mode: 'shoot', role: 'att', equip: 'Purity Seals', own: [{ oneMore: 1 }] },
-  { team: SA, rule: 'Purity Seals', note: 'fighting', op: 'prea', w: 'Chainsword', mode: 'fight', role: 'att', equip: 'Purity Seals', own: [{ oneMore: 1 }] },
-  { team: SA, rule: 'Imperial Cult Symbols', op: 'prea', mode: 'shoot', role: 'def', equip: 'Imperial Cult Symbols', own: [{ lessCrit: 1 }] },
+  { team: SA, rule: 'Purity Seals', note: 'shooting', op: 'miss', w: 'Meltagun', mode: 'shoot', role: 'att', equip: 'Purity Seals', own: [{ oneMore: 1 }], choice: 1 },
+  { team: SA, rule: 'Purity Seals', note: 'fighting', op: 'prea', w: 'Chainsword', mode: 'fight', role: 'att', equip: 'Purity Seals', own: [{ oneMore: 1 }], choice: 1 },
+  { team: SA, rule: 'Imperial Cult Symbols', op: 'prea', mode: 'shoot', role: 'def', equip: 'Imperial Cult Symbols', strat: ['ORATOR'], on: 'Sermon active', base: [{ dmg4: 1 }], own: [{ lessCrit: 1 }], choice: 1 },
   { team: SA, rule: 'Sanctification Orbs', note: 'Blaze weapon against a Doused token', op: 'prea', w: 'Hand flamer', mode: 'shoot', role: 'att', foeTok: { doused: 1 }, c: { conceal: 1, cover: 'heavy', near: 0 }, own: [{ rules: { seek: 1 } }], extra: 'ALWAYS' },
   { team: SA, rule: 'Schola Progenium Disciplinarian', op: 'prea', w: 'Hand flamer', mode: 'shoot', role: 'att', wounds: 2, own: [{ noInjury: 1 }], control: 'Drill Abbot', choice: 1 },
   ...both({ team: SA, rule: 'Schola Progenium Disciplinarian', op: 'prea', w: 'Chainsword', wounds: 2, own: [{ noInjury: 1 }], control: 'Drill Abbot', choice: 1 }),

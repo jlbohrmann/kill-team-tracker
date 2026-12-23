@@ -311,7 +311,10 @@ function nEndAct() {
     a = G.act,
     o = G.ops[a.s].find(x => x.id == a.id),
     ap = actAP();
-  if (!a.ca) abEndAct(o);
+  if (!a.ca) {
+    abEndAct(o);
+    smkTick();
+  }
   if (a.ca) o.ca = true;
   else if (o.nem) {
     o.na = (o.na || 0) + 1;

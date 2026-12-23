@@ -50,22 +50,32 @@ const STORIES = [
       s.is((await names(s, grp, 0)).filter(n => !/^Command Re-roll/.test(n)), [], `${who}: other rules offered`);
     }
   }],
-  ['ammo', 'Ammo Cache: one attack dice of a Shoot action, once per Turning Point, again in the next one', async s => {
-    const go = async () => {
-        await s.run('activate', s.a, 'Engage');
+  ['ammo', 'Ammo Cache: after Ammo Resupply one attack dice whenever this operative shoots with a weapon of its datacard, until the next Turning Point', async s => {
+    const go = async (id, resupply, weapon) => {
+        await s.run('activate', id, 'Engage');
+        if (resupply) await s.run('act', 'unique:Ammo Resupply');
         await s.run('act', 'sht');
-        await s.run('aim', { mode: 'shoot', att: s.a, def: s.b, c: { cover: 'none' }, weapon: 'Bolt rifle' });
+        await s.run('aim', { mode: 'shoot', att: id, def: s.b, c: { cover: 'none' }, weapon });
         await s.run('shotNow', { a: [1, 2, 4, 5], d: [1, 2, 4] });
       },
       offered = async (grp, i) => (await names(s, grp, i)).some(n => /Ammo/.test(n));
-    await s.meet([AoD, 'iw'], [PM, 'icon'], { equip: [['ammo']], tactics: [['Mobile', 'Hardy'], []] });
-    await go();
+    await s.meet([AoD, 'iw'], [PM, 'icon'], { equip: [['ammo', 'krak']], tactics: [['Mobile', 'Hardy'], []] });
+    await go(s.a, 0, 'Bolt rifle');
+    s.is(await offered('a', 0), false, 'offered without Ammo Resupply');
+    await go(s.a, 1, 'Bolt rifle');
     s.is(await offered('d', 0), false, 'offered for a defence dice');
     s.is(await s.run('rerollSet', 'a', [0], 'Ammo Cache'), '', 'first dice');
-    s.is(await offered('a', 1), false, 'offered again in the same Turning Point');
+    s.is(await offered('a', 1), false, 'offered for a second dice of the same roll');
+    await go(s.a, 0, 'Krak grenade');
+    s.is(await offered('a', 0), false, 'offered for a weapon that is not on the datacard');
+    await s.run('counter', s.a);
+    await s.run('act', 'sht');
+    await s.run('aim', { mode: 'shoot', att: s.a, def: s.b, c: { cover: 'none' }, weapon: 'Bolt rifle' });
+    await s.run('shotNow', { a: [1, 2, 4, 5], d: [1, 2, 4] });
+    s.is(await offered('a', 0), true, 'offered in its next Shoot action of the Turning Point');
     await s.nextTP();
-    await go();
-    s.is(await offered('a', 0), true, 'offered in the next Turning Point');
+    await go(s.a, 0, 'Bolt rifle');
+    s.is(await offered('a', 0), false, 'offered in the next Turning Point without the action');
   }],
   ['fails', 'The shortcut that re-rolls the failed dice: Balanced one failed dice, Ceaseless all dice of the most frequent failed result, Relentless all failed dice', async s => {
     const own = { balanced: [2, 4, 1, 1], ceaseless: [2, 2, 1, 5], relentless: [1, 2, 4, 5] },

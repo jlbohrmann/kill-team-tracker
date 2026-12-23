@@ -11,7 +11,7 @@ function actCtx(a, o) {
     pl,
     apl: a.ca ? caAP(a) : nm && a.apl != null ? a.apl : nm && N && N.player ? Math.max(0, 5 - (o.apu || 0)) : frApl(a, o),
     cost: (k, c) => (nm && k === 'mis' && G.nm === 'no4' ? a.dem || 1 : pl ? frCost(a, o, k, c) : c),
-    twice: k => !a.ca && ((nm && a.acts.filter(x => sameAct(x[0], k)).length < nTwice(o, k === 'door' ? 'fgt' : k)) || (pl && frTwice(a, k))),
+    twice: k => !a.ca && (((nm || o.card) && a.acts.filter(x => sameAct(x[0], k)).length < nTwice(o, k === 'door' ? 'fgt' : k)) || (pl && frTwice(a, k))),
     extra: k => (nm && k === 'mis' ? nMisWhy(a) : ''),
   };
 }
@@ -37,6 +37,8 @@ function actOpen(a, o) {
   if (a.atk) return 'First finish the attack.';
   if (a.d3s && a.d3s.some(x => x.k !== 'fla' || !(a.fla || []).length)) return 'First roll the dice above.';
   if (a.uaPick) return 'First select the target above.';
+  if (a.opp || a.opt) return 'First finish the mission action above.';
+  if (a.tst) return 'First finish the tests above.';
   if (a.adj) return 'First select the new doctrine.';
   return '';
 }
@@ -70,6 +72,8 @@ function actBody(a, o, npoTxt, mid) {
     return h;
   }
   if (a.uaPick) return h + uaPickHtml(a, o);
+  if (a.opp || a.opt) return h + opActHtml(a, o);
+  if (a.tst) return h + tstHtml(a);
   if (a.adj) return h + `<div class="box"><h3>Adjust Doctrine</h3><p class="sm">Select the new doctrine. It applies to your whole team at once.</p>${ployChoices(a.s, 'S', 'Combat Doctrine')}</div>`;
   if (a.uaM || a.sgvl || a.abM) h += [a.uaM, a.sgvl, a.abM].filter(Boolean).map(x => `<p class="sm"><b>${esc(x)}</b></p>`).join('');
   if (a.endQ) return h + endAsk(a, o, X.apl - ap);
@@ -243,7 +247,10 @@ function incScan() {
     q = [];
   G.ops.forEach((l, s) =>
     l.forEach(o => {
-      if (!o.inc) return void delete o.iq;
+      if (!o.inc) {
+        if (o.iq) opUninc(o);
+        return void delete o.iq;
+      }
       if (o.iq) return;
       o.iq = 1;
       if (G.iqv) q.push([s, o]);
@@ -260,6 +267,7 @@ function incScan() {
       abPend('ploy', s, x.n, `${o.name} is incapacitated.`, { op: o.id, lv: o.gore || 0 });
     });
   });
+  q.forEach(([s, o]) => opIncAsk(s, o));
   const a = G.act;
   if (a && q.some(([s, o]) => s === a.s && o.id == a.id)) {
     log(actOp().name + ': the activation ends');
@@ -367,6 +375,7 @@ function flowTick() {
   atkFlow();
   incScan();
   caSkip();
+  opSync();
 }
 /* buttons of the activation and of the guided attack; true = something changed */
 function onActClick(k, t) {
@@ -397,7 +406,7 @@ function onActClick(k, t) {
     case 'uax':
       push();
       if (a.uaPick !== 'vir') actDrop(a.acts.length - 1);
-      a.uaPick = null;
+      a.uaPick = a.tst = null;
       return true;
     case 'pass': {
       push();
@@ -414,6 +423,7 @@ function actDrop(i) {
     x = a.acts[i];
   if (!x) return;
   a.cr = i === a.acts.length - 1 && x[4] !== undefined ? x[4] : null;
+  (x[5] || []).forEach(u => useSet(u, 1));
   a.acts.splice(i, 1);
 }
 /* a new action is entered: what it does to the control range */

@@ -16,8 +16,8 @@ module.exports = {
       for (const improved of conceal && vantage && cover === 'light' ? ['extra', 'crit'] : ['extra']) conds.push({ cover, near, obscured, conceal, vantage, improved });
     const jobs = [],
       n = t.quick ? 1 : 5;
-    weapons.forEach(({ row, from }) => conds.forEach(c => {
-      for (let i = 0; i < n; i++) jobs.push({ from, w: row, c, injured: t.rnd() < 0.3, save: 2 + Math.floor(t.rnd() * 5), a: t.roll(8), d: t.roll(6), resist: 1 });
+    weapons.forEach(({ row, from }) => conds.forEach(k => {
+      for (let i = 0; i < n; i++) jobs.push({ from, w: row, c: Object.assign({ stronghold: +(t.rnd() < 0.3), smoke: t.rnd() < 0.25 ? t.pick(['t', 's']) : '' }, k), injured: t.rnd() < 0.3, save: 2 + Math.floor(t.rnd() * 5), a: t.roll(8), d: t.roll(6), resist: 1 });
     }));
     for (let i = 0; i < jobs.length; i += 4000) {
       const part = jobs.slice(i, i + 4000),
@@ -41,4 +41,4 @@ module.exports = {
   },
 };
 const NAMES = { valid: 'valid target', hit: 'Hit', atk: 'attack dice', auto: 'automatic successes', C: 'critical successes', N: 'normal successes', dev: 'Devastating damage', dice: 'defence dice', coverN: 'normal cover saves', coverC: 'critical cover saves', CS: 'critical saves', NS: 'normal saves', dmg: 'damage' };
-const words = c => [c.conceal ? 'target with Conceal order' : 'target with Engage order', c.cover === 'none' ? 'no cover' : c.cover + ' cover', c.near ? 'within 2"' : '', c.obscured ? 'obscured' : '', c.vantage ? `shooter ${c.vantage * 2}" higher` : ''].filter(Boolean).join(', ');
+const words = c => [c.conceal ? 'target with Conceal order' : 'target with Engage order', c.cover === 'none' ? 'no cover' : c.cover + ' cover', c.near ? 'within 2"' : '', c.obscured ? 'obscured' : '', c.smoke ? (c.smoke === 't' ? 'target' : 'shooter') + ' in smoke' : '', c.vantage ? `shooter ${c.vantage * 2}" higher` : '', c.stronghold ? 'target in a stronghold' : ''].filter(Boolean).join(', ');

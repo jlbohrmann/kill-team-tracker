@@ -1,103 +1,4 @@
 {
- "tokens.missing": {
-  "sev": "critical",
-  "area": "Statuses and tokens",
-  "title": "13 tokens of the official token guides cannot be shown: 4 of the Goremongers and 9 of the Sanctifiers, most of them mean \"used in this Turning Point\" or \"used in this battle\".",
-  "fix": "Add them to the token table. \"Used\" tokens could be set by the tracker itself when the rule is used, and be removed in the Ready step.",
-  "code": "src/rules/tokens.js: TOKT",
-  "part": "coverage",
-  "on": [
-   "Claim Skull token",
-   "Chaos Sigil token",
-   "Impending Apotheosis token",
-   "Wrist Chains token",
-   "Commanding Declamation token",
-   "Burning Hands token",
-   "Holy Light token",
-   "Miracle token",
-   "Wreathe in Fire token",
-   "Imperial Cult Devotion token",
-   "Purity Seals",
-   "Imperial Cult Symbols token",
-   "Sanctification Orbs token"
-  ]
- },
- "status.limited": {
-  "sev": "critical",
-  "area": "Statuses and tokens",
-  "title": "The uses of weapons with Limited x are not counted. The weapons of the Miraculist and all others with this rule can be used again and again.",
-  "fix": "A counter on the weapon button, for example \"1 of 1 used\"; the button is off when none is left.",
-  "code": "src/dice/team-helpers.js: wpPick",
-  "part": "status limits",
-  "on": [
-   "Holy light (Miraculist, Limited 1) can be used again after 1 use",
-   "Wreathe in fire (Miraculist, Limited 1) can be used again after 1 use",
-   "Burning hands (Miraculist, Limited 1) can be used again after 1 use"
-  ]
- },
- "status.equipment.grenade": {
-  "sev": "critical",
-  "area": "Universal equipment",
-  "title": "Frag and krak grenades: the Shoot action becomes possible, but the grenades are not in the list of weapons, and their uses are not counted.",
-  "fix": "Add both as weapons for every operative while the player still has uses, and count them.",
-  "code": "src/dice/team-helpers.js: wpPick",
-  "part": "status limits",
-  "on": [
-   "the Shoot action is possible, but the frag grenade is not in the list of weapons: all values by hand, the number of uses is not counted",
-   "the Shoot action is possible, but the krak grenade is not in the list of weapons: all values by hand, the number of uses is not counted"
-  ]
- },
- "status.smoke.grenade": {
-  "sev": "critical",
-  "area": "Universal equipment",
-  "title": "Smoke Grenade: no action, no note of standing smoke, no reminder when it disappears (after D3 activations of the next Turning Point).",
-  "fix": "An action for 1AP that puts a smoke marker on the map and counts down the activations.",
-  "code": "src/rules/action-limits.js",
-  "part": "status stats",
-  "on": [
-   "the action is not in the list of actions, and the tracker keeps no note of standing smoke and when it goes away"
-  ]
- },
- "status.stun.grenade": {
-  "sev": "important",
-  "area": "Universal equipment",
-  "title": "Stun Grenade: APL −1 can be set by hand, but there is no action for it. No AP is spent, no D6 is rolled.",
-  "fix": "An action for 1AP that asks for the enemy operatives and rolls the D6.",
-  "code": "src/rules/operative-abilities.js: UACT",
-  "part": "status stats",
-  "on": [
-   "the action is not in the list of actions, so no AP is spent and it can be used after any other action"
-  ]
- },
- "status.ammo": {
-  "sev": "important",
-  "area": "Universal equipment",
-  "title": "Ammo Resupply is not in the list of actions, and its re-roll is offered to every operative instead of the one that used it.",
-  "fix": "An action for 0AP, once per Turning Point, that gives the re-roll to this operative.",
-  "code": "src/dice/reroll.js: rrRules",
-  "part": "status stats",
-  "on": [
-   "the action is not in the list of actions, and the re-roll is not tied to the operative that used it"
-  ]
- },
- "status.once.equipment": {
-  "sev": "important",
-  "area": "Universal equipment",
-  "title": "Equipment that works once per Turning Point cannot be marked as used (Purity Seals, Tilting Shields, Auspex, Chaos Sigil, Wrist Chains, Sanctification Orbs, Imperial Cult Symbols).",
-  "fix": "A \"Used\" button in the Ploys & Equipment tab that is reset in the Ready step; the same state could draw the missing tokens.",
-  "code": "src/ui/side-panels.js",
-  "part": "status limits",
-  "on": [
-   "no button marks Purity Seals (angel-of-death) as used in this Turning Point",
-   "no button marks Tilting Shields (angel-of-death) as used in this Turning Point",
-   "no button marks Auspex (angel-of-death) as used in this Turning Point",
-   "no button marks Chaos Sigil (goremonger) as used in this Turning Point",
-   "no button marks Wrist Chains (goremonger) as used in this Turning Point",
-   "no button marks Sanctification Orbs (sanctifiers) as used in this Turning Point",
-   "no button marks Purity Seals (sanctifiers) as used in this Turning Point",
-   "no button marks Imperial Cult Symbols (sanctifiers) as used in this Turning Point"
-  ]
- },
  "status.equipment.mines": {
   "sev": "small",
   "area": "Universal equipment",
@@ -108,103 +9,6 @@
   "on": [
    "the damage can be rolled, but the tracker does not ask which operative suffers it; wounds by hand"
   ]
- },
- "status.equipment.barricade": {
-  "sev": "small",
-  "area": "Universal equipment",
-  "title": "Portable Barricade: the action Move with Barricade is missing. Reposition can be used instead, but the shorter distance is not shown.",
-  "fix": "Add the action, or a note at Reposition.",
-  "code": "src/rules/action-limits.js",
-  "part": "status limits",
-  "on": [
-   "the action is not in the list of actions (Reposition can be used instead, the shorter distance is not shown)"
-  ]
- },
- "actions.equipment.scout": {
-  "sev": "small",
-  "area": "Universal equipment",
-  "title": "Scouting option Equip: a third Utility or Explosive Grenade can be taken by choosing the other kind.",
-  "fix": "Count both kinds of a group together.",
-  "code": "src/core/history.js: eqUses",
-  "part": "actions rules",
-  "on": [
-   "the second kind of Utility Grenades is offered although the option was selected already (three grenades instead of two)"
-  ]
- },
- "effect.none.angel-of-death.Purity Seals": {
-  "sev": "critical",
-  "area": "Angels of Death",
-  "title": "Purity Seals (with two failed dice one of them becomes a normal success) are neither applied nor mentioned.",
-  "fix": "A button in the dice helper when the equipment was selected and was not used in this Turning Point.",
-  "code": "src/dice/team-helpers.js: dOpt",
-  "part": "effects angel-of-death"
- },
- "effect.none.angel-of-death.Tilting Shields": {
-  "sev": "critical",
-  "area": "Angels of Death",
-  "title": "Tilting Shields (the enemy retains critical successes only with a 6) are neither applied nor mentioned.",
-  "fix": "A button in the dice helper when the equipment was selected and was not used in this Turning Point.",
-  "code": "src/dice/team-helpers.js: dOpt",
-  "part": "effects angel-of-death"
- },
- "effect.none.angel-of-death.Auspex": {
-  "sev": "critical",
-  "area": "Angels of Death",
-  "title": "Auspex (enemy operatives within 8\" cannot be obscured) is neither applied nor mentioned.",
-  "fix": "A button in the dice helper when the equipment was selected and was not used in this Turning Point.",
-  "code": "src/dice/team-helpers.js: dOpt",
-  "part": "effects angel-of-death"
- },
- "effect.none.angel-of-death.Grenadier": {
-  "sev": "critical",
-  "area": "Angels of Death",
-  "title": "Grenadier (Assault Intercessor Grenadier): frag and krak grenades with a better Hit are not offered as weapons.",
-  "fix": "Together with the grenades of the universal equipment.",
-  "code": "src/dice/team-helpers.js: wpPick",
-  "part": "effects angel-of-death"
- },
- "effect.reminder.angel-of-death.Indomitus": {
-  "sev": "important",
-  "area": "Angels of Death",
-  "title": "Indomitus is only a text in the dice helper.",
-  "fix": "Apply it while the ploy is active: with two failed defence dice one of them becomes a normal success.",
-  "code": "src/dice/roller.js: defPlan",
-  "part": "effects angel-of-death"
- },
- "status.once.halo": {
-  "sev": "important",
-  "area": "Angels of Death",
-  "title": "The card of the Captain does not show that Iron Halo has been used (once per battle).",
-  "fix": "A token \"Iron Halo used\".",
-  "code": "src/rules/tokens.js: TOKT",
-  "part": "status limits",
-  "on": [
-   "the card of the Captain does not show that Iron Halo has been used"
-  ]
- },
- "effect.none.plague-marines.Plague Rounds": {
-  "sev": "critical",
-  "area": "Plague Marines",
-  "title": "Plague Rounds (Poison and Severe for bolt pistols and boltguns) are neither applied nor mentioned.",
-  "fix": "Add the weapon rules when the equipment was selected.",
-  "code": "src/dice/team-helpers.js: dOpt",
-  "part": "effects plague-marines"
- },
- "effect.none.plague-marines.Grenadier": {
-  "sev": "critical",
-  "area": "Plague Marines",
-  "title": "Grenadier (Plague Marine Bombardier): frag and krak grenades with a better Hit are not offered as weapons.",
-  "fix": "Together with the grenades of the universal equipment.",
-  "code": "src/dice/team-helpers.js: wpPick",
-  "part": "effects plague-marines"
- },
- "effect.reminder.plague-marines.Contagion": {
-  "sev": "important",
-  "area": "Plague Marines",
-  "title": "Contagion (Move −2\", Hit 1 worse) is only a text in the dice helper, and it cannot be shown on the enemy operative.",
-  "fix": "A checkbox \"Contagion applies\" beside the enemy operative that changes the Hit.",
-  "code": "src/dice/roller.js: evalAtk",
-  "part": "effects plague-marines"
  },
  "status.poison.vents": {
   "sev": "critical",
@@ -240,49 +44,6 @@
    "the ploy does not ask for the operative; its APL has to be set by hand on its card"
   ]
  },
- "status.limited.blight": {
-  "sev": "important",
-  "area": "Plague Marines",
-  "title": "Blight Grenades can be used more than twice per battle.",
-  "fix": "Count the uses.",
-  "code": "src/dice/team-helpers.js: wpPick",
-  "part": "status limits",
-  "on": [
-   "can be used a third time"
-  ]
- },
- "effect.none.goremonger.Gory Totem": {
-  "sev": "critical",
-  "area": "Goremongers",
-  "title": "Gory Totem: enemies within 3\" of the marker cannot re-roll their attack dice. The tracker still offers re-rolls and does not mention it.",
-  "fix": "A checkbox \"within 3 inches of the Gory Totem\" that hides the re-rolls.",
-  "code": "src/dice/reroll.js: rrRules",
-  "part": "effects goremonger"
- },
- "effect.none.goremonger.Chaos Sigil": {
-  "sev": "critical",
-  "area": "Goremongers",
-  "title": "Chaos Sigil (Piercing is 1 lower for one shot) is neither applied nor mentioned.",
-  "fix": "A button in the dice helper when the equipment was selected and was not used in this Turning Point.",
-  "code": "src/dice/roller.js: defPlan",
-  "part": "effects goremonger"
- },
- "effect.none.goremonger.Wrist Chains": {
-  "sev": "critical",
-  "area": "Goremongers",
-  "title": "Wrist Chains: the melee weapons that can be thrown (Range 2\") are not offered for shooting.",
-  "fix": "Add them as ranged weapons when the equipment was selected.",
-  "code": "src/dice/team-helpers.js: wpPick",
-  "part": "effects goremonger"
- },
- "effect.reminder.goremonger.Gory Tenacity": {
-  "sev": "important",
-  "area": "Goremongers",
-  "title": "Gory Tenacity (the damage of the first strike against a Goremonger is halved) is only a text.",
-  "fix": "Apply it while the ploy is active.",
-  "code": "src/dice/roller.js",
-  "part": "effects goremonger"
- },
  "status.gore.rake": {
   "sev": "important",
   "area": "Goremongers",
@@ -305,41 +66,6 @@
    "the dice helper explains the rule, but has nothing to tap for a discarded success; the full damage is applied and has to be corrected by hand"
   ]
  },
- "status.cadaver": {
-  "sev": "small",
-  "area": "Goremongers",
-  "title": "Bloody Cadaver: in the Ready step nothing reminds the player of the Gore Tank +1.",
-  "fix": "A line in the Ready step while the marker is on the map.",
-  "code": "src/ui/steps.js",
-  "part": "status limits",
-  "on": [
-   "not mentioned in the Ready step of Turning Point 2 (only a short message when a marker was placed on the map)"
-  ]
- },
- "effect.none.sanctifiers.Purity Seals": {
-  "sev": "critical",
-  "area": "Sanctifiers",
-  "title": "Purity Seals (with two failed dice one of them becomes a normal success) are neither applied nor mentioned.",
-  "fix": "A button in the dice helper when the equipment was selected and was not used in this Turning Point.",
-  "code": "src/dice/team-helpers.js: dOpt",
-  "part": "effects sanctifiers"
- },
- "effect.none.sanctifiers.Imperial Cult Symbols": {
-  "sev": "critical",
-  "area": "Sanctifiers",
-  "title": "Imperial Cult Symbols (a critical success of the shooter becomes a normal one) are neither applied nor mentioned.",
-  "fix": "A button in the dice helper when the equipment was selected and was not used in this Turning Point.",
-  "code": "src/dice/team-helpers.js: dOpt",
-  "part": "effects sanctifiers"
- },
- "effect.tap.sanctifiers.Zealous Persecution": {
-  "sev": "small",
-  "area": "Sanctifiers",
-  "title": "Zealous Persecution needs one more tap (\"Set Lethal 5+\").",
-  "fix": "Switch it on while the ploy is active.",
-  "code": "src/dice/team-helpers.js: autoOpt",
-  "part": "effects sanctifiers"
- },
  "status.blaze.redeemed": {
   "sev": "important",
   "area": "Sanctifiers",
@@ -349,50 +75,6 @@
   "part": "status tokens",
   "on": [
    "the ploy does not ask for the operatives within 2\"; the tokens have to be set by hand"
-  ]
- },
- "status.doused.orb": {
-  "sev": "critical",
-  "area": "Sanctifiers",
-  "title": "Sanctification Orb: the action is missing. No AP is spent, no D6 is rolled, the limit of once per Turning Point is not checked; Doused has to be set by hand.",
-  "fix": "An action for 1AP that asks for the enemy operatives and rolls a D6 for each.",
-  "code": "src/rules/operative-abilities.js: UACT",
-  "part": "status tokens",
-  "on": [
-   "the action does not exist: no AP is spent, no D6 rolled and the limit of once per Turning Point not checked"
-  ]
- },
- "status.doused.rack": {
-  "sev": "critical",
-  "area": "Sanctifiers",
-  "title": "Sanctification Rack (Conflagrator): the same action is missing here as well.",
-  "fix": "The same action, also without the equipment.",
-  "code": "src/rules/operative-abilities.js: UACT",
-  "part": "status tokens",
-  "on": [
-   "the action is not offered"
-  ]
- },
- "status.once.miracle": {
-  "sev": "important",
-  "area": "Sanctifiers",
-  "title": "The card of the Miraculist does not show that Miracle has been used (once per battle).",
-  "fix": "Show the official Miracle token.",
-  "code": "src/rules/tokens.js: TOKT",
-  "part": "status limits",
-  "on": [
-   "the card of the Miraculist does not show that Miracle has been used"
-  ]
- },
- "status.texts": {
-  "sev": "important",
-  "area": "Sanctifiers",
-  "title": "Ecclesiarchy Texts: nothing reminds the player of the roll in the Ready step (3D6 below the wounds of the ORATOR gives 1CP).",
-  "fix": "A roll button in the Ready step.",
-  "code": "src/ui/steps.js",
-  "part": "status limits",
-  "on": [
-   "not mentioned in the Ready step of Turning Point 2"
   ]
  },
  "stats.weaponrule.team": {
@@ -692,46 +374,6 @@
    "weapons offered for the second Shoot action beside bolt weapons: [\"Flamer*\",\"Heavy bolter (focused)*\",\"Heavy bolter (sweeping)*\",\"Meltagun*\",\"Missile launcher (frag)*\",\"Missile launcher (krak)*\",\"Plasma gun (standard)*\",\"Plasma gun (supercharge)*\",\"Reaper chaincannon (focused)*\",\"Reaper chaincannon (sweeping)*\"] instead of []"
   ]
  },
- "npo.weapons.joint": {
-  "sev": "critical",
-  "area": "Joint Ops (co-op)",
-  "title": "The NPOs of the Core Book have no weapons in the dice helper. Every attack of an NPO has to be entered by hand, although the values are stored in the tracker.",
-  "fix": "Offer the stored weapons as for the NPOs of the Nemesis Dossier.",
-  "code": "src/dice/team-helpers.js: wpPick, src/data/packs.js: NPOW",
-  "part": "nemesis npo"
- },
- "npo.save.joint": {
-  "sev": "critical",
-  "area": "Joint Ops (co-op)",
-  "title": "The dice helper does not use the Save of these NPOs. It keeps another value without a hint.",
-  "fix": "Take the Save from the stored datacard.",
-  "code": "src/dice/roller.js",
-  "part": "nemesis npo"
- },
- "nemesis.core.twice": {
-  "sev": "important",
-  "area": "Joint Ops (co-op)",
-  "title": "The Heavy Brawler may fight twice and the Heavy Marksman may shoot twice. The tracker does not allow the second action.",
-  "fix": "Two actions for these two datacards.",
-  "code": "src/rules/action-limits.js: actWhy",
-  "part": "nemesis rules",
-  "on": [
-   "Heavy, Brawler: Fight, Shoot actions: [1,\"-\"] instead of [2,\"-\"]",
-   "Heavy, Marksman: Fight, Shoot actions: [0,1] instead of [0,2]"
-  ]
- },
- "joint.reinforce": {
-  "sev": "important",
-  "area": "Joint Ops (co-op)",
-  "title": "Sabotage and Escape: NPOs that come back keep their old tokens (for example Poison).",
-  "fix": "Clear tokens and temporary effects.",
-  "code": "src/core/events.js: reinf",
-  "part": "joint rules",
-  "on": [
-   "sabotage: an NPO comes back with the tokens it had before (poison, poison)",
-   "escape: an NPO comes back with the tokens it had before (poison, poison)"
-  ]
- },
  "joint.end": {
   "sev": "important",
   "area": "Joint Ops (co-op)",
@@ -742,28 +384,6 @@
   "on": [
    "Breach: all NPOs are incapacitated, but nothing says that the battle ends with a victory",
    "all operatives of the player are incapacitated, but nothing says that the battle ends with a defeat"
-  ]
- },
- "killzone.condensed": {
-  "sev": "critical",
-  "area": "Killzone Volkus",
-  "title": "Condensed Stronghold: Blast, Torrent and x\" Devastating weapons have Lethal 5+ against a target in a stronghold. The dice helper neither asks nor mentions it.",
-  "fix": "A checkbox \"target in a stronghold\" for these weapons.",
-  "code": "src/dice/roller.js: evalAtk",
-  "part": "killzone",
-  "on": [
-   "the dice helper neither asks nor reminds that the target may be in a stronghold"
-  ]
- },
- "killzone.garrisoned": {
-  "sev": "critical",
-  "area": "Killzone Volkus",
-  "title": "Garrisoned Stronghold: an operative in a stronghold that retaliates against one outside resolves the first success. In the dice helper the attacker always begins.",
-  "fix": "A checkbox \"only the defender is in a stronghold\".",
-  "code": "src/dice/roller.js",
-  "part": "killzone",
-  "on": [
-   "the dice helper neither asks nor reminds who is in a stronghold; the attacker always begins"
   ]
  },
  "extension.guide.fields": {

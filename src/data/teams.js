@@ -98,6 +98,7 @@ const TD = {
         mv: 6,
         sv: 3,
         w: 14,
+        gren: ['frag', 'krak'],
         wp: [HBP, ['Chainsword', 'M', 5, 3, 4, 5, '']],
         ab: [['Grenadier', "This operative can use frag and krak grenades, even if you did not select them as equipment. Doing so doesn't count towards their limited uses. When it does, improve the Hit stat of that weapon by 1."]],
       },
@@ -197,13 +198,15 @@ const TD = {
       [
         'Purity Seals',
         'Once per Turning Point when shooting, fighting or retaliating: with two or more fails, discard one and retain another as a normal success.',
+        { tp: 1 },
       ],
       ['Chapter Reliquaries', 'Wrath of Vengeance costs 0CP with an Engage order.'],
       [
         'Tilting Shields',
         'Once per Turning Point, when he fights or retaliates, after the enemy rolls their attack dice (before re-rolls): the enemy can only retain unmodified 6s as critical successes in this sequence (no Lethal, Rending or Severe).',
+        { tp: 1 },
       ],
-      ['Auspex', 'Once per Turning Point when shooting: enemy operatives within 8" are not obscured.'],
+      ['Auspex', 'Once per Turning Point when shooting: enemy operatives within 8" are not obscured.', { tp: 1 }],
     ],
   },
   'plague-marines': {
@@ -237,6 +240,7 @@ const TD = {
         mv: 5,
         sv: 3,
         w: 14,
+        gren: ['krak', 'f:Blight Grenades'],
         wp: [['Boltgun', 'R', 4, 3, 3, 4, ''], FI],
         ab: [['Grenadier', "This operative can use blight and krak grenades, even if you did not select them as equipment. Doing so doesn't count towards their limited uses. When it does, improve the Hit stat of that weapon by 1, and blight grenades have the Toxic weapon rule."]],
       },
@@ -336,7 +340,7 @@ const TD = {
       ['Blight Grenades', 'Twice per battle: Atk 4, Hit 4+, Dmg 2/4, Range 6", Blast 2", Saturate, Severe, Poison.'],
       ['Poison Vents', 'Enemy operatives activated within 3" gain Poison on a 3 on a D3 (or suffer D3 damage).'],
     ],
-    xw: [['Blight grenade', 'R', 4, 4, 2, 4, 'Range 6", Blast 2", Saturate, Severe, Poison, Limited 2']],
+    xw: { 'f:Blight Grenades': ['Blight grenade', 'R', 4, 4, 2, 4, 'Range 6", Blast 2", Saturate, Severe, Poison'] },
   },
   goremonger: {
     upd: 'Oct. 2026',
@@ -486,8 +490,8 @@ const TD = {
         'Bloody Cadaver',
         'Before the battle, place a Cadaver marker wholly within your territory; Goremongers can pick it up. In the Ready step of each Strategy phase, the Gore Tank of the Goremonger controlling it increases (not while within control range of an enemy operative).',
       ],
-      ['Chaos Sigil', "Once per Turning Point: a shooter's Piercing against Goremongers is worsened by 1."],
-      ['Wrist Chains', 'Once per Turning Point: use certain melee weapons to shoot at a range of 2".'],
+      ['Chaos Sigil', "Once per Turning Point: a shooter's Piercing against Goremongers is worsened by 1.", { tp: 1 }],
+      ['Wrist Chains', 'Once per Turning Point: use certain melee weapons to shoot at a range of 2".', { tp: 1, thr: ['Chainblade', 'Chainglaive', 'Great chainaxe', 'Pickrippers'] }],
     ],
   },
   sanctifiers: {
@@ -522,6 +526,7 @@ const TD = {
         mv: 7,
         sv: 5,
         w: 5,
+        solo: 1,
         wp: [['Incentiviser', 'M', 3, 5, 1, 3, 'Shock']],
         ab: [
           ['Cherub', 'When determining control of an objective marker, treat this operative\'s APL stat as 1 lower (this is not a change to its APL stat). While it has a Conceal order and is in cover, it cannot be selected as a valid target, whatever other rules say (e.g. Seek, Vantage), unless the shooter is within 2". It can only use the weapons on its datacard, and Incentivise is its only unique action.'],
@@ -698,12 +703,13 @@ const TD = {
       ['Unwavering Devotion', 'F', 'Another Sanctifier takes the attack for the ORATOR or Miraculist.'],
     ],
     eq: [
-      ['Sanctification Orbs', 'Once per Turning Point: throw an orb; nearby enemy operatives test for Doused tokens.'],
-      ['Purity Seals', 'Once per Turning Point, when a friendly Sanctifier is shooting or fighting (not retaliating) and you roll two or more fails: discard one of them to retain another as a normal success.'],
+      ['Sanctification Orbs', 'Once per Turning Point: throw an orb; nearby enemy operatives test for Doused tokens.', { tp: 1 }],
+      ['Purity Seals', 'Once per Turning Point, when a friendly Sanctifier is shooting or fighting (not retaliating) and you roll two or more fails: discard one of them to retain another as a normal success.', { tp: 1 }],
       ['Ecclesiarchy Texts', "In each Strategy phase roll 3D6: if lower than the ORATOR's wounds, gain 1CP."],
       [
         'Imperial Cult Symbols',
         "Once per Turning Point: change one of a shooter's critical successes against a Sermon Sanctifier to a normal success.",
+        { tp: 1 },
       ],
     ],
   },
@@ -715,6 +721,7 @@ const tdOf = s => {
 };
 const tplOf = (s, o) => {
   if (o && o.tpx) return o.tpx;
+  if (o && o.card) return npoTpl(o.card);
   const t = tdOf(s);
   return t && o && o.tpl ? t.ops.find(x => x.k === o.tpl) : null;
 };
@@ -733,7 +740,7 @@ function parseWR(str) {
       else if ((m = t.match(/^Piercing Crits (\d)/))) r.prcc = +m[1];
       else if ((m = t.match(/^Piercing (\d)/))) r.prc = +m[1];
       else if ((m = t.match(/^Limited (\d)/))) r.lim = +m[1];
-      else if ((m = t.match(/^Torrent ([123])"/))) r.tor = m[1] + '"';
+      else if ((m = t.match(/^Torrent ([0-3])"/))) r.tor = m[1] + '"';
       else if ((m = t.match(/^Blast ([123])"/))) r.blast = m[1] + '"';
       else if (/^Heavy/.test(t)) r.heavy = 1;
       else {
@@ -761,5 +768,5 @@ function parseWR(str) {
 }
 function wpObj(w) {
   const p = parseWR(w[6]);
-  return { n: w[0], atk: w[2], hit: w[3], nd: w[4], cd: w[5], r: p.r, x: p.x, hx: heavyOf(w[6]) };
+  return { n: w[0], atk: w[2], hit: w[3], nd: w[4], cd: w[5], r: p.r, x: p.x, hx: heavyOf(w[6]), thr: (w[7] || {}).thr };
 }

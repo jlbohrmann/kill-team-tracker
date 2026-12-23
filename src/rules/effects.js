@@ -72,6 +72,7 @@ function fxOwn(s, o) {
   L.push(...tokFx(s, o));
   if (abOn() && o.optics) L.push({ c: 'A', n: 'Optics', t: 'when it shoots, enemy operatives cannot be obscured, until the start of its next activation', sh: '' });
   if (abOn() && o.gf) L.push({ c: 'A', n: 'Gore-Fuel', t: 'its fleshskewer has Severe until it is used', sh: '' });
+  if (o.ammoTP === G.tp) L.push({ c: 'E', n: 'Ammo Resupply', t: 'one attack dice can be re-rolled whenever it shoots with a weapon of its datacard, until the next Turning Point', sh: '', k: 'eq|ammo' });
   if (nAmb(s, o)) L.push({ c: 'M', n: 'Ambush Advantage', t: 'set up this Turning Point: its weapons have Accurate 1', sh: 'Accurate 1' });
   if (a && a.fury) L.push({ c: 'R', n: 'Fury', t: 'two Fight actions this activation, the second one is free', sh: '' });
   if (a && a.rage) L.push({ c: 'R', n: 'Rage', t: '+1 Atk for its melee weapons for this Fight action', sh: '+1 Atk' });
@@ -113,7 +114,7 @@ function fxAlways(s, o) {
     td.fac.filter(x => x[0] !== 'Chapter Tactics').forEach(x => L.push({ c: 'R', n: x[0], k: 'xfr|' + s }));
   }
   if (abOn()) (t.ab || []).forEach((x, i) => L.push({ c: 'A', n: x[0], k: 'xab|' + s + '|' + o.id + '|' + i }));
-  td.eq.filter(e => p.equip['f:' + e[0]]).forEach(e => L.push({ c: 'E', n: e[0], k: 'fe|' + p.team + '|' + e[0] }));
+  td.eq.filter(e => eqHas(s, e[0])).forEach(e => L.push({ c: 'E', n: e[0] + (onceUsed(s, e[0]) ? ' (used)' : ''), k: 'fe|' + p.team + '|' + e[0] }));
   return L;
 }
 /* short chips on an operative card; tokens are drawn beside the health bar instead */

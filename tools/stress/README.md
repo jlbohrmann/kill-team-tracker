@@ -40,6 +40,7 @@ are compared with the reference, their tokens are switched on and looked for on 
 2. `node tools/stress.cjs --only coverage` lists its rules without a check. For each of them:
    - it changes dice: one line in `effects.cjs` (`ALWAYS` = always on; `EFFECTS` = ploys, abilities and equipment that are switched on).
      Once the tracker applies it, the parts `pairs` also play it together with every other rule;
+   - it gives an action with equipment: one line in `GEAR` in `parts/actions.cjs`;
    - it changes wounds, tokens, AP, actions or limits: a story in `parts/status.cjs` or `parts/actions.cjs` (ten lines, copy a similar one);
    - it is about positions or what the players do on the table: one line with the reason in `TEXT` of `parts/coverage.cjs`.
 3. A weapon rule that only this team has: one line in `TEAM_WEAPON_RULES` of `rules.cjs`.

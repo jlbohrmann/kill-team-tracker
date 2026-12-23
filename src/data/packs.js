@@ -279,7 +279,7 @@ const NPOC = {
   hb: ['Heavy, Brawler', 3, 6, '3+', 14, 'B'],
   hm: ['Heavy, Marksman', 3, 6, '3+', 14, 'M'],
 };
-/* their weapons and rules (Core Book, Joint Ops): {wp: as in TD, x: note} */
+/* their weapons and rules (Core Book, Joint Ops): {wp: as in TD, x: note, two: action that is possible twice per activation} */
 const NPOW = {
   tb: { wp: [['Blades', 'M', 4, 4, 3, 4, 'Ceaseless']] },
   tm: {
@@ -297,14 +297,21 @@ const NPOW = {
       ['Knife', 'M', 3, 4, 2, 3, ''],
     ],
   },
-  hb: { wp: [['Blades', 'M', 5, 3, 4, 5, 'Ceaseless']], x: 'Can perform two Fight actions during its activation.' },
+  hb: { wp: [['Blades', 'M', 5, 3, 4, 5, 'Ceaseless']], x: 'Can perform two Fight actions during its activation.', two: 'fgt' },
   hm: {
     wp: [
       ['Firearm', 'R', 4, 3, 3, 4, ''],
       ['Knife', 'M', 4, 3, 3, 4, ''],
     ],
     x: 'Can perform two Shoot actions during its activation.',
+    two: 'sht',
   },
+};
+/* the same datacard in the form of an operative of a kill team (TD), for the dice helper and the cards */
+const npoTpl = k => {
+  const c = NPOC[k],
+    w = NPOW[k];
+  return c ? { k: 'npo', n: c[0], apl: c[1], mv: c[2], sv: parseInt(c[3], 10), w: c[4], wp: w.wp, opt: w.x || '', ab: [] } : null;
 };
 const BEH = {
   B: {
@@ -367,8 +374,9 @@ const EQUIP = [
     2,
     '1AP action: enemy operatives within 6" and all within 1" of them take a stun test; on a 3+ (2+ against valid targets) APL −1.',
   ],
-  ['frag', 'Explosive: Frag Grenade', 2, 'Ranged 6", Blast 2", Saturate, 4 dice 4+, damage 2/4.'],
-  ['krak', 'Explosive: Krak Grenade', 2, 'Ranged 6", Piercing 1, Saturate, 4 dice 4+, damage 4/5.'],
+  /* the fifth field is the weapon that every operative of the team can use while uses are left */
+  ['frag', 'Explosive: Frag Grenade', 2, 'Ranged 6", Blast 2", Saturate, 4 dice 4+, damage 2/4.', ['Frag grenade', 'R', 4, 4, 2, 4, 'Range 6", Blast 2", Saturate']],
+  ['krak', 'Explosive: Krak Grenade', 2, 'Ranged 6", Piercing 1, Saturate, 4 dice 4+, damage 4/5.', ['Krak grenade', 'R', 4, 4, 4, 5, 'Range 6", Piercing 1, Saturate']],
   [
     'breach',
     'Breaching Charge',

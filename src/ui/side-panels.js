@@ -7,7 +7,7 @@ function renderOps() {
     el.innerHTML = '<p class="mut">The operatives appear here once the game is running. Enter them in the setup.</p>';
     return;
   }
-  el.innerHTML = `<div class="opgrid">${(G.ops[2] && G.ops[2].length ? [0, 1, 2] : [0, 1]).map(s => `<div><h3 style="color:${col(s)};font-size:22px;margin-bottom:6px">${esc(pname(s))} <span class="sm mut">${alive(s).length}/${G.start[s]}</span></h3>${G.ops[s].map(o => opLine(s, o, true)).join('')}</div>`).join('')}</div>`;
+  el.innerHTML = `<div class="opgrid">${(G.ops[2] && G.ops[2].length ? [0, 1, 2] : [0, 1]).map(s => `<div><h3 style="color:${col(s)};font-size:22px;margin-bottom:6px">${esc(pname(s))} <span class="sm mut">${alive(s).length}/${G.start[s]}</span></h3>${G.ops[s].map(o => opLine(s, o)).join('')}</div>`).join('')}</div>`;
 }
 
 /* v17: objective marker states during a real game (secured, looted …), owned by a player; stored in the game */
@@ -33,11 +33,13 @@ function mksList() {
 }
 function mksGet(i) {
   const G = g();
+  if (G && opCrit()) return opMk(i);
   return (G && G.mks && G.mks[i]) || null;
 }
 function mksTxt(i) {
   const m = mksGet(i);
   if (!m || (!m.st && m.o == null)) return '';
+  if (m.t) return m.t;
   return (m.st ? MKSL[m.st] || m.st : '') + (m.o != null ? (m.st ? ' · ' : '') + pname(m.o) : '');
 }
 function mksRow(i) {
@@ -58,6 +60,7 @@ function mksBox() {
   if (!G) return '';
   const L = curLay();
   if (!L || !L.mk || !L.mk.length) return '';
+  if (opCrit()) return `<div class="box"><h3>Objective markers</h3>${L.mk.map((m, i) => `<p class="sm"><b>${esc(opMkName(i))}:</b> ${esc(mksTxt(i) || 'nothing yet')}</p>`).join('')}<p class="hint">Set by the mission actions. The map shows the same.</p></div>`;
   return `<div class="box"><h3>Objective markers</h3><p class="hint">Set who holds each marker and its Crit Op state (secured, looted …). The 3D map colours the marker in that player's colour and labels it.</p>${L.mk.map((m, i) => mksRow(i)).join('')}</div>`;
 }
 document.addEventListener('change', e => {
@@ -103,7 +106,7 @@ function renderVP() {
           const tc = findTac(t);
           return `<p class="sm"><b style="color:${col(s)}">${esc(pname(s))}:</b> ${G.tacRev[s] || G.over ? esc(t || '—') + (t && tc ? ib(opKey(t), t + ' reveal') : '') + (tc ? ` <span class="mut">(${esc(tc[0])}) · reveal: ${esc(tc[2])} · ${esc(tc[3])}</span>` : '') : 'hidden'}</p>`;
         })
-        .join('')}</div>`;
+        .join('')}${opNow()}</div>`;
   }
   h += mksBox();
   h += killTable();
@@ -147,7 +150,11 @@ function renderPloy() {
             const fe = k.startsWith('f:') && td ? td.eq.find(x => x[0] === k.slice(2)) : null;
             const e = EQUIP.find(x => x[0] == k) || [k, k.slice(2), eqUses(k, p.equip || {}), fe ? fe[1] : ''];
             const n = G.eq[s][k];
+            const once = fe && onceEq(s, fe[0]),
+              used = once && onceUsed(s, fe[0]);
             const ik = k.startsWith('f:') ? 'fe|' + S.cfg.p[s].team + '|' + k.slice(2) : 'eq|' + k;
+            if (once)
+              return `<span class="pw"><button data-a="eqo" data-s="${s}" data-k="${esc(fe[0])}" class="${used ? 'done' : ''}" aria-pressed="${used}" title="${used ? 'Used in this Turning Point. Tap to take it back.' : esc(fe[1])}">${esc(fe[0])}<i>${used ? 'used this TP ✓' : '1× per TP'}</i></button>${ib(ik, fe[0] + ' reveal')}</span>`;
             return `<span class="pw">${e[2] ? `<button data-a="eq" data-s="${s}" data-k="${k}" ${n <= 0 ? 'disabled' : ''} title="${esc(e[3])}">${esc(e[1])}<i>${n}× left</i></button>` : `<button disabled title="${esc(e[3])}">${esc(e[1])}<i>${k.startsWith('f:') ? 'selected' : 'placed'}</i></button>`}${ib(ik, e[1] + ' reveal')}</span>${e[2] && n < eqUses(k, p.equip || {}) ? `<button data-a="uneq" data-s="${s}" data-k="${k}">${esc(e[1])}<i>take back 1</i></button>` : ''}${k === 'mines' ? `<span class="row sm">Mine damage ${rollBtn('D3+3', 'Mines')}</span>` : ''}`;
           })
           .join('')}</div>`

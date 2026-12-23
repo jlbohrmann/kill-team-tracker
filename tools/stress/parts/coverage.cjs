@@ -90,7 +90,7 @@ module.exports = {
       const f = F.teams[x.key];
       one(x.key, x.name, f ? f.fac.concat(f.ploys, f.eq, f.ops.flatMap(o => (o.ab || []).concat(o.act || []))).map(r => r[0]) : x.fac.concat(x.ploys.map(p => p[0]), x.eq, x.ops.flatMap(o => o.ab.concat(o.act))), HOW.team);
       if (!f) return;
-      const have = x.tokens.map(y => y.n).concat(x.markers);
+      const have = x.tokens.map(y => y.n).concat(x.markers, x.once); // equipment once per Turning Point is marked as used in its tab
       f.tokens.forEach(n => {
         const alias = (TOKENS[x.key] || {})[n];
         t.check(have.some(y => same(y, alias || n)), 'tokens.missing', `${x.name}: the official ${/marker/i.test(n) ? 'marker' : 'token'} "${n}" cannot be shown`, n);
