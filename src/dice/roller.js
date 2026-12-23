@@ -377,8 +377,9 @@ function activeRules(p) {
 }
 function dieHtml(x, k, grp, i) {
   const lab = x.auto ? 'A' : x.v,
+    q = D().tap !== 'set' && rrSel(grp),
     can = !x.auto && (D().tap === 'set' ? !(D().res.f && grp !== 'd') : rrOpen(grp, x) && rrRules(grp).length > 0);
-  return `<button class="die ${k}${can ? '' : ' norr'}${x.auto ? ' auto' : ''}${x.rr ? ' rr' : ''}${x.fresh ? ' roll' : ''}" data-a="d-die" data-g="${grp}" data-i="${i}" aria-label="Dice ${lab}" title="${can ? (D().tap === 'set' ? 'Change value' : 'Re-roll: choose a rule') : x.rr ? 'Already re-rolled' : 'No re-roll available'}" ${can ? '' : 'disabled'}>${lab}</button>`;
+  return `<button class="die ${k}${can ? '' : ' norr'}${x.auto ? ' auto' : ''}${x.rr ? ' rr' : ''}${q && q.i.includes(i) ? ' sel' : ''}${x.fresh ? ' roll' : ''}" data-a="d-die" data-g="${grp}" data-i="${i}" aria-label="Dice ${lab}" title="${can ? (D().tap === 'set' ? 'Change value' : 'Re-roll: choose a rule') : x.rr ? 'Already re-rolled' : 'No re-roll available'}" ${can ? '' : 'disabled'}>${lab}</button>`;
 }
 function effList(L) {
   return L.length
@@ -441,21 +442,7 @@ function renderDice() {
 }
 function tapBar() {
   const d = D();
-  return `<div class="row sm" style="margin:6px 0"><span class="mut">Tap dice:</span><div class="seg"><button data-a="d-tap" data-v="rr" class="${d.tap === 'rr' ? 'on' : ''}">re-roll</button><button data-a="d-tap" data-v="set" class="${d.tap === 'set' ? 'on' : ''}">change value</button></div><span class="hint">Re-rolls need a rule that allows them: tap a dice and choose it. "Change value" is for real dice.</span></div>`;
-}
-function rrBtn(p, grp) {
-  const d = D(),
-    w = d[p],
-    r = d.res;
-  const k = autoRR(w, grp, r);
-  if (!k || !r[grp].some(x => rrOpen(grp, x) && cls(x.v, effHit(rrSide(grp)).h, rl(w, 'leth')) === 'f')) return '';
-  const lab = WRK[k][1];
-  return `<button data-a="d-auto" data-g="${grp}" data-w="${p}" style="min-height:36px;padding:2px 10px;font-size:14px">${lab}: re-roll fails</button>`;
-}
-/* strongest re-roll weapon rule that is still unused in this roll */
-function autoRR(w, grp, r) {
-  if (rrBlocked(grp)) return '';
-  return ['rel', 'cea', 'bal'].find(k => rl(w, k) && (k === 'rel' || !(r.ru || {})[grp + ':' + k])) || '';
+  return `<div class="row sm" style="margin:6px 0"><span class="mut">Tap dice:</span><div class="seg"><button data-a="d-tap" data-v="rr" class="${d.tap === 'rr' ? 'on' : ''}">re-roll</button><button data-a="d-tap" data-v="set" class="${d.tap === 'set' ? 'on' : ''}">change value</button></div><span class="hint">Re-rolls need a rule: choose it below the dice. Each dice can be re-rolled once. "Change value" is for real dice.</span></div>`;
 }
 function shotRes() {
   const d = D(),
@@ -468,9 +455,9 @@ function shotRes() {
   const after = +d.dW - X.dmg;
   let h =
     tapBar() +
-    `<div class="res"><h4>Attack <span class="mut sm">Hit ${A.h}+</span></h4><div class="dice">${R.a.map((x, i) => dieHtml(x, A.k[i], 'a', i)).join('')}</div><div class="row">${rrBtn('aw', 'a')}</div>
+    `<div class="res"><h4>Attack <span class="mut sm">Hit ${A.h}+</span></h4><div class="dice">${R.a.map((x, i) => dieHtml(x, A.k[i], 'a', i)).join('')}</div>${rrBar('a')}
  <p class="tally"><b class="c">${A.C}</b> critical · <b>${A.N}</b> normal · <span class="mut">${A.F} fail</span>${A.dev ? ` · <b class="c">${A.dev}</b> Devastating damage immediately` : ''}</p>${effList(A.L)}</div>`;
-  h += `<div class="res"><h4>Defence <span class="mut sm">Save ${d.sv}+ · ${P.n} dice</span></h4><div class="dice">${auto.map(x => `<span class="die ${x.c ? 'c' : 'n'} auto" title="Cover-Save">D</span>`).join('')}${ds.map((x, i) => dieHtml(x, X.k[i], 'd', i)).join('')}${P.n ? '' : '<span class="hint">No defence dice.</span>'}</div>
+  h += `<div class="res"><h4>Defence <span class="mut sm">Save ${d.sv}+ · ${P.n} dice</span></h4><div class="dice">${auto.map(x => `<span class="die ${x.c ? 'c' : 'n'} auto" title="Cover-Save">D</span>`).join('')}${ds.map((x, i) => dieHtml(x, X.k[i], 'd', i)).join('')}${P.n ? '' : '<span class="hint">No defence dice.</span>'}</div>${rrBar('d')}
  <p class="tally"><b class="c">${X.CS}</b> critical save · <b>${X.NS}</b> normal</p>${effList(P.L)}</div>`;
   h += `<div class="res out"><h4>Result</h4>${X.L.length ? `<ul class="sm" style="margin:0 0 6px;padding-left:18px">${X.L.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
  ${X.E.L.length ? effList(X.E.L) : ''}<p class="tally">Through: <b class="c">${X.best.remC}</b> critical × ${X.E.cd} + <b>${X.best.remN}</b> normal × ${X.E.nd}${A.dev ? ` + ${A.dev} Devastating` : ''}</p>
@@ -497,9 +484,9 @@ function fightRes() {
   const A = evalAtk(0, R.a),
     B = evalAtk(1, R.b);
   let h = tapBar();
-  const blk = (p, X, grp, dice, lab) =>
-    `<div class="res"><h4>${lab} <span class="mut sm">Hit ${X.h}+</span></h4><div class="dice">${dice.map((x, i) => dieHtml(x, X.k[i], grp, i)).join('')}</div><div class="row">${R.f ? '' : rrBtn(p, grp)}</div><p class="tally"><b class="c">${X.C}</b> critical · <b>${X.N}</b> normal${X.dev ? ` · <b class="c">${X.dev}</b> Devastating immediately` : ''}</p>${effList(X.L)}</div>`;
-  h += blk('aw', A, 'a', R.a, 'Attacker') + blk('dw', B, 'b', R.b, 'Defender');
+  const blk = (X, grp, dice, lab) =>
+    `<div class="res"><h4>${lab} <span class="mut sm">Hit ${X.h}+</span></h4><div class="dice">${dice.map((x, i) => dieHtml(x, X.k[i], grp, i)).join('')}</div>${rrBar(grp)}<p class="tally"><b class="c">${X.C}</b> critical · <b>${X.N}</b> normal${X.dev ? ` · <b class="c">${X.dev}</b> Devastating immediately` : ''}</p>${effList(X.L)}</div>`;
+  h += blk(A, 'a', R.a, 'Attacker') + blk(B, 'b', R.b, 'Defender');
   if (!R.f)
     return (
       h +
@@ -622,6 +609,7 @@ function onDiceClick(a, t) {
       d.res = null;
       break;
     case 'd-tap':
+      if (R) delete R.rs;
       d.tap = t.dataset.v;
       break;
     case 'd-srule': {
@@ -651,6 +639,10 @@ function onDiceClick(a, t) {
       if (!x || x.auto) return;
       if (R.f && t.dataset.g !== 'd') return;
       if (d.tap !== 'set') {
+        if (rrSel(t.dataset.g)) {
+          rrTap(t.dataset.g, +t.dataset.i);
+          break;
+        }
         showInfo('rr|' + t.dataset.g + '|' + t.dataset.i);
         return false;
       }
@@ -658,34 +650,27 @@ function onDiceClick(a, t) {
       x.v = (x.v % 6) + 1;
       break;
     }
-    case 'd-rr':
+    case 'd-rr': {
+      const { g: q, k, i } = t.dataset,
+        r = R && rrRules(q).find(y => y.k === k);
       hideInfo();
-      rrDo(t.dataset.g, +t.dataset.i, t.dataset.k);
+      if (!r) break;
+      if (r.how === 'any') rrStart(q, k, +i);
+      else {
+        const L = rrDice(q);
+        rrDo(q, r.how === 'one' ? [+i] : L.map((x, j) => j).filter(j => rrOpen(q, L[j]) && L[j].v === L[+i].v), k);
+      }
       break;
-    case 'd-auto': {
-      const w = d[t.dataset.w],
-        arr = R[t.dataset.g],
-        side = t.dataset.g === 'b' ? 1 : 0;
-      const h = effHit(side).h;
-      const fail = arr.map((x, i) => ({ x, i })).filter(({ x }) => !x.auto && !x.rr && cls(x.v, h, rl(w, 'leth')) === 'f');
-      const k = autoRR(w, t.dataset.g, R);
-      if (!k || !fail.length || R.f) return false;
-      push();
-      let pick = [];
-      if (k === 'rel') pick = fail;
-      else if (k === 'cea') {
-        const cnt = {};
-        fail.forEach(({ x }) => (cnt[x.v] = (cnt[x.v] || 0) + 1));
-        const best = Object.keys(cnt).sort((p, q) => cnt[q] - cnt[p] || p - q)[0];
-        pick = fail.filter(({ x }) => x.v == best);
-      } else pick = fail.slice(0, 1).sort((p, q) => p.x.v - q.x.v);
-      pick.forEach(({ x }) => {
-        x.v = d6();
-        x.rr = 1;
-        x.fresh = 1;
-      });
-      R.ru = R.ru || {};
-      R.ru[t.dataset.g + ':' + k] = 1;
+    }
+    case 'd-rrs':
+      rrStart(t.dataset.g, t.dataset.k);
+      break;
+    case 'd-rrx':
+      delete R.rs;
+      break;
+    case 'd-rrgo': {
+      const q = rrSel(t.dataset.g);
+      if (q) rrDo(t.dataset.g, q.i, q.r.k);
       break;
     }
     case 'd-save': {
@@ -752,6 +737,7 @@ function onDiceClick(a, t) {
       break;
     }
     case 'd-fstart': {
+      delete R.rs;
       push();
       const A = evalAtk(0, R.a),
         B = evalAtk(1, R.b);
