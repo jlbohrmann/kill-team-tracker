@@ -1968,7 +1968,9 @@ const K = (() => {
       }
     }
     if (c === 'ed-cancel' || c === 'ed-save') {
+      if (ED.busy) return; // the map is being saved
       if (c === 'ed-save') {
+        ED.busy = 1;
         const o = offLay(ED.id),
           same = o && JSON.stringify(o) === JSON.stringify(ED.lay);
         const where = same ? await dropLay(ED.id) : await saveLay(ED.id, ED.lay);

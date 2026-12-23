@@ -194,10 +194,6 @@ function tutDemo(k) {
   diceRoll();
   S.tab = 'dice';
 }
-function freeP(s, x) {
-  const G = g();
-  return abHL(s, x) || !!(G && x && x.t === 'S' && G.tp === 1 && G.step === 'gambit' && G.freeP && G.freeP[s]);
-}
 const caPloy = (s, x) => (PLOYT[S.cfg.p[s].team] || {})[x.n] === 'ca';
 function fireHtml() {
   const G = g();

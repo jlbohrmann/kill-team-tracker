@@ -886,6 +886,8 @@ function onDiceClick(a, t) {
       {
         const ga = frActOf();
         if (ga) ga.rage = 0;
+        /* somebody was incapacitated in this Fight action */
+        if (ga && ((A0 && A0.inc) || (D0 && D0.inc))) ga.fgx = 1;
       }
       const ao = G_op('a'),
         dop = G_op('d');

@@ -194,11 +194,15 @@ function frApl(a, o) {
   const v = sum(aplFx(a, o).map(x => x[2]));
   return Math.max(0, o.apl + Math.max(-1, Math.min(1, v)));
 }
+/* the second Fight action is free: Fury, or Merciless Castigation right after the first one if nobody was incapacitated in it */
+function frFgt2(a, o) {
+  const l = a.acts.filter(x => sameAct(x[0], 'fgt'));
+  if (l.length !== 1) return false;
+  return (frOn() && !!a.fury) || (abOn() && !!o && o.tpl === 'pers' && !a.ca && !a.fgx && a.acts[a.acts.length - 1] === l[0]);
+}
 function frCost(a, o, k, c) {
-  const nf = a.acts.filter(x => sameAct(x[0], 'fgt')).length;
   if (k === 'fb' && ctO(a.s, o, 'Mobile')) return Math.max(0, c - 1);
-  if (k === 'fgt' && nf === 1 && ((frOn() && a.fury) || (abOn() && o.tpl === 'pers'))) return 0;
-  return c;
+  return k === 'fgt' && frFgt2(a, o) ? 0 : c;
 }
 function frTwice(a, k) {
   if (k === 'door') k = 'fgt';
@@ -206,7 +210,7 @@ function frTwice(a, k) {
   const n = x => a.acts.filter(y => sameAct(y[0], x)).length;
   if (n(k) !== 1) return false;
   const o = g().ops[a.s].find(x => x.id == a.id);
-  if (k === 'fgt' && ((frOn() && a.fury) || (abOn() && o && o.tpl === 'pers'))) return true;
+  if (k === 'fgt' && frFgt2(a, o)) return true;
   return astartes(a.s) && n(k === 'sht' ? 'fgt' : 'sht') < 2;
 }
 const SGV = [
@@ -225,7 +229,8 @@ function sgvWhy(a, o, k) {
   if (a.ca && !SGV.find(x => x[0] === k)[3]) return 'Not during a counteraction';
   if ((k === 'man' && u.includes('fur')) || (k === 'fur' && u.includes('man')))
     return 'Mania and Fury cannot be used in the same activation';
-  if (k === 'rak' && !a.acts.some(x => x[0] === 'chg')) return 'Perform the Charge action first';
+  if (k === 'rak' && !didAct(a, 'chg') && !a.obl) return 'Perform the Charge action first';
+  if (k === 'sur' && !didAct(a, 'chg') && !didAct(a, 'rep')) return 'With the Charge or Reposition action';
   return '';
 }
 function frOrator(s) {
@@ -273,21 +278,6 @@ function frBlazeHtml(a, o) {
   return `<div class="row" style="margin:0 0 8px"><span class="sm">Remove Blaze token:</span><button data-a="f:blz6" style="min-height:34px;padding:2px 10px">D6, on a 3+</button><button data-a="f:blzapl" style="min-height:34px;padding:2px 10px">−1 APL until the end of the activation</button></div>`;
 }
 /* strategy phase */
-/* Doctrine Warfare: CP back for Combat Doctrine. Selectable while Combat Doctrine is in use, tapping again takes it back */
-function frDw(s) {
-  const G = g();
-  if (!isT(s, 'angel-of-death') || !abOn()) return '';
-  const cdp = (S.cfg.p[s].ploys || []).find(x => x.n === 'Combat Doctrine');
-  if (!cdp || !G.used[s][cdp.id]) return '';
-  const u = G.dwU && G.dwU.s === s ? G.dwU.v : null,
-    dw = (G.dw && G.dw[s]) || {},
-    ch = pch(s, 'Combat Doctrine'),
-    sg = alive(s).filter(o => /^(asg|isg)$/.test(o.tpl)),
-    l = u ? [u] : [...new Set(sg.flatMap(o => (o.tpl === 'asg' ? ['Assault', 'Tactical'] : ['Devastator', 'Tactical'])))].filter(x => !dw[x] && x === ch);
-  return l.length
-    ? `<div class="box" style="border-color:${col(s)}"><p class="sm" style="margin:0 0 6px"><b>Doctrine Warfare:</b> Combat Doctrine with this doctrine costs 0CP (once per battle each, Sergeant in the killzone)</p><div class="wr">${l.map(x => `<button data-a="f:dw" data-s="${s}" data-v="${x}" class="${u ? 'on' : ''}">${x}: 1CP refunded</button>`).join('')}</div></div>`
-    : '';
-}
 /* gambits and Chapter Tactics of one player in the Gambit step */
 function frGambit(only) {
   const G = g();

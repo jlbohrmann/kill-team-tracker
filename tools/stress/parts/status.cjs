@@ -728,33 +728,59 @@ const LIMITS = [
     s.ok(await s.run('can', 'Obsessive Bloodlust'), 'possible twice');
   }],
   ['once.leader', 'Heroic Leader: one firefight ploy for 0CP per Turning Point; not for Command Re-roll', async s => {
+    const cp = async () => (await s.run('state')).cp[0],
+      free = n => s.run('ploy', 0, n, 'Heroic Leader');
     await s.meet([AoD, 'cap'], [PM, 'mp'], { active: 0 });
-    const c0 = (await s.run('state')).cp[0];
-    await s.run('tap', 'Heroic Leader');
+    const c0 = await cp();
     await s.run('act', 'chg');
     await s.run('act', 'fgt');
-    await s.run('ploy', 0, 'Command Re-roll');
-    s.is((await s.run('state')).cp[0], c0 - 1, 'CP after a Command Re-roll');
-    await s.run('ploy', 0, 'Shock Assault');
-    s.is((await s.run('state')).cp[0], c0 - 1, 'CP after a free firefight ploy');
-    s.ok(await s.run('can', 'Heroic Leader'), 'possible twice per Turning Point');
-  }],
-  ['once.leader.lost', 'Heroic Leader: an unused free ploy does not move to another operative or Turning Point', async s => {
-    await s.meet([AoD, 'cap'], [PM, 'mp'], { active: 0 });
-    await s.run('tap', 'Heroic Leader');
+    s.ok(await free('Command Re-roll'), 'a Command Re-roll is offered for 0CP');
+    s.is(await free('Shock Assault'), '', 'Shock Assault for the Captain');
+    s.is(await cp(), c0, 'CP after the free firefight ploy');
+    await s.run('end');
+    await s.run('activate', s.b, 'Engage');
+    await s.run('act', 'sht');
+    s.ok(await free('Transhuman Physiology'), 'a second free ploy in the same Turning Point');
     await s.run('end');
     await s.nextTP();
-    const id = await s.run('idOf', 0, 'aiw');
-    await s.run('activate', id, 'Engage');
+    await s.run('activate', s.b, 'Engage');
+    await s.run('act', 'sht');
+    const c1 = await cp();
+    s.is(await free('Transhuman Physiology'), '', 'a free ploy in the next Turning Point, when the Captain is shot at');
+    s.is(await cp(), c1, 'CP after it');
+    await s.run('undo');
+    s.is(await free('Transhuman Physiology'), '', 'the same after undo');
+  }],
+  ['once.leader.lost', 'Heroic Leader: the free ploy is only for the Captain', async s => {
+    await s.meet([AoD, 'cap'], [PM, 'mp']);
+    await s.run('activate', await s.run('idOf', 0, 'aiw'), 'Engage');
     await s.run('act', 'chg');
     await s.run('act', 'fgt');
+    s.ok(await s.run('ploy', 0, 'Shock Assault', 'Heroic Leader'), 'offered for 0CP in the activation of another operative');
     const c = (await s.run('state')).cp[0];
     s.is(await s.run('ploy', 0, 'Shock Assault'), '', 'ploy');
-    s.is((await s.run('state')).cp[0], c - 1, 'CP after a ploy for another operative in the next Turning Point');
+    s.is((await s.run('state')).cp[0], c - 1, 'CP after a ploy for another operative');
   }],
-  ['once.leader.doctrine', 'Heroic Leader: Combat Doctrine can be used when activating an operative', async s => {
+  ['once.leader.doctrine', 'Heroic Leader: Combat Doctrine can be used when activating an operative, for its normal price', async s => {
     await s.meet([AoD, 'cap'], [PM, 'mp'], { active: 0 });
     s.ok(await s.run('hasPloy', 0, 'Combat Doctrine'), 'Combat Doctrine is not offered in the Firefight phase');
+    const c = (await s.run('state')).cp[0];
+    s.is(await s.run('ploy', 0, 'Combat Doctrine', 'Assault'), '', 'Combat Doctrine, Assault');
+    s.is((await s.run('state')).cp[0], c - 1, 'CP');
+    s.ok(/Combat Doctrine/.test(await s.run('shown', s.a)), 'the doctrine is not among the effects of the operative');
+    s.ok(await s.run('ploy', 0, 'Combat Doctrine', 'Tactical'), 'possible twice');
+    await s.run('end');
+    await s.nextTP();
+    await s.run('activate', s.a, 'Engage');
+    await s.run('act', 'rep');
+    s.ok(await s.run('ploy', 0, 'Combat Doctrine', 'Assault'), 'possible after the first action');
+  }],
+  ['once.leader.adjust', 'Heroic Leader: Adjust Doctrine for 0CP in the activation of any operative, if Combat Doctrine was used', async s => {
+    await s.meet([AoD, 'cap'], [PM, 'mp'], { ploys: [['Combat Doctrine'], []], choice: { 'Combat Doctrine': 'Assault' } });
+    await s.run('activate', await s.run('idOf', 0, 'aiw'), 'Engage');
+    const c = (await s.run('state')).cp[0];
+    s.is(await s.run('ploy', 0, 'Adjust Doctrine', 'Heroic Leader'), '', 'Adjust Doctrine');
+    s.is((await s.run('state')).cp[0], c, 'CP');
   }],
   ['once.declamation', 'Commanding Declamation: D6 higher than the APL; only once it worked it is used up', async s => {
     await s.meet([SA, 'conf'], [AoD, 'iw'], { active: 1 });

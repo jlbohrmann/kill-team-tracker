@@ -32,6 +32,12 @@ function uaWhy(a, o, k) {
   if (k === 'fla' && a.acts.filter(x => x[0] === 'fgt').length && !frTwice(a, 'fgt')) return 'Already fought';
   if (k === 'vit' && o.pvTP === g().tp) return 'Once per turning point';
   if ((k === 'tra' || k === 'gfu') && (!frOn() || !o.gore)) return frOn() ? 'Gore Tank empty' : 'Only with faction rules';
+  if (k === 'tra' && !uaTargets(a, o, k).length) return 'All other Gore Tanks are full';
+  if (k === 'das') {
+    /* contains a Dash and a Shoot action, so their limits apply */
+    const w = ['dash', 'sht'].map(x => [x, actWhy(a, o, x, 0, frApl(a, o))]).find(x => x[1]);
+    if (w) return ACTN[w[0]] + ': ' + w[1];
+  }
   return '';
 }
 function uaTargets(a, o, k) {
@@ -50,7 +56,7 @@ function uaTargets(a, o, k) {
 function abActHtml(a, o) {
   if (!abOn()) return '';
   const t = tplOf(a.s, o);
-  let h = '';
+  let h = heroHtml(a.s);
   const s = a.s,
     G = g();
   const U = UACT[o.tpl] || [],
@@ -73,12 +79,8 @@ function abActHtml(a, o) {
         : ''
     }${a.fla ? `<p class="sm">Flail: ${a.fla.map((r, i) => `${i + 1}. D3 = ${r} → ${r + 2} damage${r === 3 ? ' + Poison (enemy)' : ''}`).join(' · ') || 'roll once per operative'}</p><p class="hint">Subtract the damage on the cards of the operatives.</p>` : ''}${a.uaM ? `<p class="sm"><b>${esc(a.uaM)}</b></p>` : ''}<ul class="sm rl">${U.map(([k, n]) => `<li><b>${esc(n)}:</b> ${esc(UTX[k])}</li>`).join('')}</ul></div>`;
   const B = [];
-  if (o.tpl === 'cap' && !a.ca) {
-    const used = G.hlTP && G.hlTP[s] === G.tp;
-    B.push(`<button data-a="f:hl" ${used ? 'disabled' : ''}>Heroic Leader: next firefight ploy 0CP</button>`);
-  }
   if (o.tpl === 'asp' && a.acts.some(x => x[0] === 'fgt')) {
-    const used = o.obTP === G.tp;
+    const used = (G.obTP || {})[s] === G.tp;
     B.push(`<button data-a="f:ob" ${used ? 'disabled' : ''}>Obsessive Bloodlust: free Charge (max. 2")</button>`);
   }
   const opp = 1 - s,
@@ -152,10 +154,6 @@ function abMir(o, nw) {
     return 1;
   }
   return 0;
-}
-function abHL(s, x) {
-  const G = g();
-  return abOn() && !!(G && x && x.t === 'F' && x.id !== 'cr' && G.hlFree && G.hlFree[s]);
 }
 function abPend(k, s, n, txt) {
   const G = g();
@@ -287,23 +285,6 @@ function onFrClick(k, t) {
       gbUsed(s);
       return true;
     }
-    case 'dw': {
-      push();
-      G.dw = G.dw || {};
-      G.dw[s] = G.dw[s] || {};
-      if (G.dwU && G.dwU.s === s) {
-        delete G.dw[s][G.dwU.v];
-        G.dwU = null;
-        G.cp[s] = Math.max(0, G.cp[s] - 1);
-        log(pname(s) + ': Doctrine Warfare taken back');
-        return true;
-      }
-      G.dw[s][t.dataset.v] = 1;
-      G.dwU = { s, v: t.dataset.v };
-      G.cp[s]++;
-      log(pname(s) + ': Doctrine Warfare (' + t.dataset.v + '), 1CP refunded');
-      return true;
-    }
     case 'gore': {
       const o = fo(s, t.dataset.id);
       if (!o || o.gore >= 2) return false;
@@ -400,6 +381,9 @@ function onFrClick(k, t) {
         o.gore--;
         o.gf = 1;
         a.uaM = 'Gore Tank decreases, fleshskewer has Severe';
+      } else if (kk === 'tra') {
+        o.gore--;
+        a.uaPick = kk;
       } else if (kk === 'tas') {
         o.order = o.order === 'E' ? 'C' : 'E';
         a.uaM = 'Order changed: ' + (o.order === 'E' ? 'Engage' : 'Conceal');
@@ -441,7 +425,6 @@ function onFrClick(k, t) {
         o.pvTP = G.tp;
         m = `2D6 = ${r1} + ${r2}: ${x.name} regains ${x.w - w0} lost wounds`;
       } else if (kk === 'tra') {
-        o.gore--;
         x.gore++;
         m = x.name + ': Gore Tank increases, ' + o.name + ': Gore Tank decreases';
       } else if (kk === 'ince') {
@@ -455,21 +438,12 @@ function onFrClick(k, t) {
       log(m);
       return true;
     }
-    case 'hl': {
-      push();
-      G.hlTP = G.hlTP || {};
-      G.hlFree = G.hlFree || {};
-      G.hlTP[G.act.s] = G.tp;
-      G.hlFree[G.act.s] = 1;
-      G.act.abM = 'Heroic Leader: the next firefight ploy costs 0CP (excluding Command Re-roll) if the Captain is the specified operative.';
-      log(G.act.abM);
-      return true;
-    }
     case 'ob': {
       const o = ao();
       if (!o) return false;
       push();
-      o.obTP = G.tp;
+      (G.obTP = G.obTP || {})[G.act.s] = G.tp;
+      G.act.obl = 1;
       G.act.abM = 'Obsessive Bloodlust: free Charge, max. 2" (only if no longer within control range of enemy operatives)';
       log(o.name + ': ' + G.act.abM);
       return true;
@@ -501,6 +475,7 @@ function onFrClick(k, t) {
       if (!p) return false;
       push();
       G.pend.splice(+t.dataset.i, 1);
+      if (G.act) G.act.ans = 1;
       if (p.k === 'gfb') {
         const ch = alive(p.s).find(x => x.tpl === 'champ');
         if (ch) {

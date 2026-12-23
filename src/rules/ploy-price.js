@@ -1,0 +1,84 @@
+/* rules/ploy-price: What a ploy costs, and the abilities that make it free or allow it at another moment */
+/* has this player selected this faction equipment, in the setup or with the scouting option Equip? */
+const eqHas = (s, n) => {
+  const G = g(),
+    p = S.cfg.p[s] || {};
+  return G && G.eq && G.eq[s] ? 'f:' + n in G.eq[s] : !!(p.equip && p.equip['f:' + n]);
+};
+const ployBy = (s, n) => ((S.cfg.p[s] || {}).ploys || []).find(x => x.n === n);
+/* why this ploy costs 0CP right now: a rule that the tracker can check by itself ('fr') or the scouting ploy ('sc'); '' = normal price */
+function freeP(s, x) {
+  const G = g(),
+    a = G && G.act;
+  if (!G || !x) return '';
+  if (x.n === 'Wrath of Vengeance' && a && a.s === s && a.ca && eqHas(s, 'Chapter Reliquaries') && G.ops[s].find(o => o.id == a.id).order === 'E') return 'fr';
+  return x.t === 'S' && G.tp === 1 && G.step === 'gambit' && G.freeP && G.freeP[s] ? 'sc' : '';
+}
+/* reason in the text of a ploy why it cannot be used, beside its moment and its price */
+function ployNot(s, x) {
+  const G = g();
+  if (x.n !== 'Adjust Doctrine' || !isT(s, 'angel-of-death')) return '';
+  const cd = ployBy(s, 'Combat Doctrine');
+  if (cd && !G.used[s][cd.id]) return 'Combat Doctrine was not used this Turning Point';
+  return G.act && G.act.ca ? 'Only during an activation, not when counteracting' : '';
+}
+/* Abilities that let a player use a ploy in another way than for its price at its normal moment. Each way gets a button of its own:
+   {k: ability, v: selection that comes with it, n: text of the button, c: CP}. What the tracker cannot see (positions) is part of the text. */
+function ployWays(s, x) {
+  const G = g(),
+    a = G && G.act,
+    L = [];
+  if (!G || !abOn() || !x || x.id === 'cr' || gbNpo(s) || G.used[s][x.id]) return L;
+  const has = k => alive(s).some(o => o.tpl === k),
+    own = !!a && a.s === s;
+  if (x.n === 'Contagion' && isT(s, 'plague-marines') && has('icon')) L.push({ k: 'icon', n: x.n + ': Icon Bearer in enemy territory', c: 0 });
+  if (!isT(s, 'angel-of-death')) return L;
+  const hero = has('cap') && (G.hlTP || {})[s] !== G.tp;
+  if (x.n === 'Combat Doctrine') {
+    /* Doctrine Warfare: each of these doctrines once per battle for 0CP */
+    const free = [...new Set((has('asg') ? ['Assault', 'Tactical'] : []).concat(has('isg') ? ['Devastator', 'Tactical'] : []))].filter(v => !((G.dw || [])[s] || {})[v]);
+    if (G.step === 'gambit') free.forEach(v => L.push({ k: 'dw', v, n: 'Doctrine Warfare: ' + v, c: 0 }));
+    /* Heroic Leader: when an operative is activated */
+    if (G.step === 'fire' && hero && own && !a.ca && !a.acts.length)
+      ['Devastator', 'Tactical', 'Assault'].forEach(v => L.push({ k: 'hl', v, n: v, c: free.includes(v) ? 0 : +x.c }));
+  } else if (x.t === 'F' && hero && a && !freeP(s, x)) {
+    const n = x.n + ': Heroic Leader';
+    if (x.n === 'Adjust Doctrine') L.push({ k: 'hl', n: n + ' (Captain not within enemy control range)', c: 0 });
+    else if (!own) L.push({ k: 'hl', n: n + ' (for the Captain)', c: 0 });
+    else if (G.ops[s].find(o => o.id == a.id).tpl === 'cap') L.push({ k: 'hl', n, c: 0 });
+  }
+  return L;
+}
+const wayId = w => w.k + ':' + (w.v || '');
+const wayBtns = (s, x) =>
+  ployWays(s, x)
+    .map(w => {
+      const why = ployWhy(s, x, w);
+      return `<button data-a="ploy" data-s="${s}" data-id="${esc(x.id)}" data-w="${wayId(w)}" title="${esc(why || plk(s, x))}" ${why ? 'disabled' : ''}>${esc(w.n)}<i>${w.c}CP</i></button>`;
+    })
+    .join('');
+/* the ploy was used in this way (on) or is taken back */
+function wayMark(s, x, w, on) {
+  const G = g();
+  if (w.k === 'hl') (G.hlTP = G.hlTP || {})[s] = on ? G.tp : 0;
+  if (!w.v) return;
+  if (on) G.pch[s][x.n] = w.v;
+  if (w.c) return;
+  G.dw = G.dw || {};
+  G.dw[s] = Object.assign({}, G.dw[s], { [w.v]: on ? 1 : 0 });
+}
+/* a doctrine that Doctrine Warfare made free cannot be exchanged for another one, except with Adjust Doctrine */
+function wayFixed(s, x) {
+  const G = g(),
+    p = ((G.paid || [])[s] || {})[x.id],
+    ad = ployBy(s, 'Adjust Doctrine');
+  return !!(p && p.w && p.w.v && !p.c && !(ad && G.used[s][ad.id]));
+}
+/* Heroic Leader in the Firefight phase: Combat Doctrine when an operative is activated */
+function heroHtml(s) {
+  const x = ployBy(s, 'Combat Doctrine'),
+    h = x && g().step === 'fire' ? wayBtns(s, x) : '';
+  return h
+    ? `<div class="box" style="margin-bottom:8px"><p class="sm" style="margin:0 0 6px"><b>Heroic Leader:</b> once per Turning Point you can use Combat Doctrine now, before the first action (Captain in the killzone, not within enemy control range).</p><div class="acts">${h}</div></div>`
+    : '';
+}

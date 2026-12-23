@@ -189,7 +189,6 @@ function enter(st) {
     G.used = [{}, {}];
     G.paid = [{}, {}];
     G.pch = [{}, {}];
-    G.dwU = null;
     if (G.eq)
       G.eq.forEach(e => {
         if ('ammo' in e) e.ammo = 1;
@@ -253,7 +252,7 @@ function startAct(s, id, ca) {
   push();
   const G = g();
   const o = G.ops[s].find(x => x.id == id);
-  G.act = { s, id, acts: [], ca: !!ca, bk: { order: o.order, mania: o.mania, optics: o.optics, incv: o.incv, ape: o.ape && JSON.parse(JSON.stringify(o.ape)) } };
+  G.act = { s, id, acts: [], ca: !!ca, bk: { order: o.order, mania: o.mania, optics: o.optics, incv: o.incv, ape: o.ape && JSON.parse(JSON.stringify(o.ape)), mir: o.mir, pend: G.pend && G.pend.slice() } };
   if (o.nem && o.nem.tower) o.order = 'E';
   if (ca && o.order === 'C' && gorethirst(s) && !astartes(s)) {
     o.order = 'E';
@@ -267,10 +266,11 @@ function startAct(s, id, ca) {
     Object.values(o.ape || {}).forEach(x => (x.a = 1));
   }
   if (!ca && frOn() && o.tok && o.tok.poison) {
+    const w0 = o.w;
     o._pois = 1;
-    G.act.bk.hurt = 1;
     o.w = abMir(o, o.w - 1);
-    abAfter(null, o, 1 - s, s, { n: '' }, 1, 0);
+    G.act.bk.hurt = w0 - o.w;
+    abAfter(null, o, 1 - s, s, { n: '' }, w0 - o.w, 0);
     log(o.name + ' suffers 1 damage from Poison');
     if (!o.w) {
       o.inc = true;
@@ -283,12 +283,15 @@ function startAct(s, id, ca) {
   }
   log(pname(s) + ': ' + (ca ? 'Counteract with ' : 'activated ') + o.name);
 }
+/* what the operative has done, for the log */
+const actLog = (o, a) => log(o.name + ': ' + (a.acts.map(x => x[2]).join(', ') || 'no action'));
 function endAct() {
   if (nem()) return nEndAct();
   push();
   const G = g();
   const a = G.act;
   const o = G.ops[a.s].find(x => x.id == a.id);
+  actLog(o, a);
   if (a.ca) o.ca = true;
   else {
     o.st = 'X';

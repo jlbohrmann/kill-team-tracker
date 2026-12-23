@@ -257,7 +257,7 @@ document.addEventListener('click', e => {
     }
     case 'ploy':
       push();
-      usePloy(s, t.dataset.id);
+      usePloy(s, t.dataset.id, t.dataset.w);
       break;
     case 'unploy':
       push();
@@ -321,12 +321,9 @@ document.addEventListener('click', e => {
       unDo(t.dataset.k ? l.map(x => x[0]).lastIndexOf(t.dataset.k) : +t.dataset.i);
       break;
     }
-    case 'endact': {
-      const o = G.ops[G.act.s].find(x => x.id == G.act.id);
-      log(o.name + ': ' + (G.act.acts.map(x => x[2]).join(', ') || 'no action'));
+    case 'endact':
       endAct();
       break;
-    }
     case 'w': {
       push();
       const o = op();
@@ -456,32 +453,26 @@ document.addEventListener('click', e => {
   }
   render();
 });
-/* use a ploy: pay the CP and remember what was paid, so it can be taken back */
-function usePloy(s, id) {
+/* use a ploy: pay the CP and remember what was paid, so it can be taken back; wid = way that comes from an ability (rules/ploy-price) */
+function usePloy(s, id, wid) {
   const G = g(),
-    pl = id === 'cr' ? { id, n: 'Command Re-roll', c: 1, t: 'F' } : S.cfg.p[s].ploys.find(x => x.id == id);
-  if (!pl || ployWhy(s, pl) || (id !== 'cr' && G.used[s][id])) return;
-  const fr = freeP(s, pl),
-    cost = fr ? 0 : +pl.c || 0,
-    hl = fr && abHL(s, pl);
+    pl = id === 'cr' ? { id, n: 'Command Re-roll', c: 1, t: 'F' } : S.cfg.p[s].ploys.find(x => x.id == id),
+    w = wid ? ployWays(s, pl).find(x => wayId(x) === wid) : null;
+  if (!pl || (wid && !w) || ployWhy(s, pl, w) || (id !== 'cr' && G.used[s][id])) return;
+  const fr = w ? '' : freeP(s, pl),
+    cost = w ? w.c : fr ? 0 : +pl.c || 0;
   G.cp[s] -= cost;
-  if (hl) G.hlFree[s] = 0;
-  else if (fr) G.freeP[s] = false;
+  if (fr === 'sc') G.freeP[s] = false;
   G.used[s][id] = (G.used[s][id] || 0) + 1;
   G.paid = G.paid || [{}, {}];
-  G.paid[s][id] = { c: cost, hl: hl ? 1 : 0, sc: fr && !hl ? 1 : 0 };
+  G.paid[s][id] = { c: cost, sc: fr === 'sc' ? 1 : 0, w };
+  if (w) wayMark(s, pl, w, 1);
   if (pl.n === 'Wrath of Vengeance' && G.act) G.act.wr = 1;
   if (pl.t === 'F' && G.act && FPLAST.includes(pl.n)) (G.act.fp = G.act.fp || []).push([s, pl.n]);
   if (pl.n === 'Gorethirst') G.gth = { s, tp: G.tp };
-  log(
-    hl
-      ? pname(s) + ': Heroic Leader, ' + pl.n + ' for 0CP'
-      : fr
-        ? pname(s) + ' uses the scouting ploy: ' + pl.n + ' for 0CP'
-        : pname(s) + ' uses ' + pl.n + ' (' + pl.c + 'CP)',
-  );
-  if (pl.t !== 'S') return;
-  if ((plx(s, pl.n) || {}).ch) gbG().w = { s, n: pl.n };
+  log(pname(s) + (fr === 'sc' ? ' uses the scouting ploy: ' : ' uses ') + (w && w.v ? pl.n + ', ' : '') + (w ? w.n : pl.n) + ' (' + cost + 'CP)');
+  if (pl.t !== 'S' || G.step !== 'gambit') return;
+  if ((plx(s, pl.n) || {}).ch && !(w && w.v)) gbG().w = { s, n: pl.n };
   else gbUsed(s);
 }
 function giveCard(s) {

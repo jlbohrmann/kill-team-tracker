@@ -155,6 +155,8 @@ function nEnter(st) {
     M = NMIS[G.nm];
   if (st === 'pre-deploy' && G.nm === 'no3') G.ops[nResSide()].forEach(o => (o.res = 1));
   if (st === 'init') {
+    /* some missions have no last Turning Point: the list of VP grows with them */
+    G.nvp.forEach(l => l.length < G.tp && l.push(0));
     if (njo() && G.nm !== 'amb1' && G.tp === 1) {
       G.init = 0;
       G.rollWin = 0;
@@ -310,6 +312,7 @@ function nEndAct() {
     a = G.act,
     o = G.ops[a.s].find(x => x.id == a.id),
     ap = actAP();
+  actLog(o, a);
   if (!a.ca) abEndAct(o);
   if (a.ca) o.ca = true;
   else if (o.nem) {
