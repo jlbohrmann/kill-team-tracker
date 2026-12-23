@@ -10,7 +10,8 @@ const R = require('../rules.cjs'),
   { tell } = require('./status.cjs'),
   { always, EFFECTS } = require('../effects.cjs');
 const AoD = 'angel-of-death',
-  PM = 'plague-marines';
+  PM = 'plague-marines',
+  SA = 'sanctifiers';
 const QUIRKS = ['severeOff', 'rendAuto', 'tieCrit', 'resistDev'],
   FQUIRKS = ['severeOff', 'rendAuto', 'noIdleBlock'],
   KEYS = ['valid', 'hit', 'atk', 'auto', 'C', 'N', 'dev', 'dice', 'coverN', 'coverC', 'CS', 'NS', 'dmg'];
@@ -179,8 +180,10 @@ const TRAITS = [
   T('Armoured', { mode: 'shoot', role: 'def', foeND: [1, 3], own: [{ save: -1 }] }),
   T('Armoured', { note: 'Normal Dmg 4 or more', mode: 'shoot', role: 'def', foeND: [4, 9], own: [{}], noChange: 1 }),
   T('Blitz', { w: FIST, mode: 'fight', role: 'att', act: ['chg'], own: [{ rules: { severe: 1, shock: 1 } }] }),
+  T('Blitz', { note: 'without a Charge action', w: FIST, mode: 'fight', role: 'att', own: [{}], noChange: 1 }),
   ...both(T('Duellist', { w: FIST, before: 1 })),
   T('Focused Targeting', { w: GUN, mode: 'shoot', role: 'att', own: [{ rules: { punishing: 1 } }] }),
+  T('Focused Targeting', { note: 'after another action', w: GUN, mode: 'shoot', role: 'att', act: ['rep'], own: [{}], noChange: 1 }),
   T('Close-range Lethality', { w: GUN, mode: 'shoot', role: 'att', own: [{ rules: { lethal: 5 } }], choice: 1 }),
   ...both(T('Fury', { w: FIST, reroll: 'value', as: 'Ceaseless' })),
   T('Fury', { note: 'ranged weapons', w: GUN, mode: 'shoot', role: 'att', own: [{ hit: 1 }], built: 1 }),
@@ -191,9 +194,15 @@ const TRAITS = [
   T('Tough', { mode: 'shoot', role: 'def', foeND: [4, 9], own: [{ resist: { min: 4, on: 5 } }] }),
   ...both(T('Tough', { w: FIST, foeND: [4, 9], own: [{ resist: { min: 4, on: 5 } }] })),
   A('Arrogant Superiority', 'AELDARI', { w: GUN, mode: 'shoot', role: 'att', reroll: 'one' }),
+  A('Arrogant Superiority', 'AELDARI', { w: FIST, mode: 'fight', role: 'att', c: { assist: [0, 0] }, reroll: 'one' }),
+  A('Arrogant Superiority', 'AELDARI', { note: 'only one fail (Hit 2+ with an assisting operative)', w: FIST, mode: 'fight', role: 'att', c: { assist: [1, 0] }, reroll: 'none' }),
+  A('Arrogant Superiority', 'AELDARI', { note: 'against an expended operative', w: GUN, mode: 'shoot', role: 'att', foeDone: 1, reroll: 'none' }),
+  A('Arrogant Superiority', 'AELDARI', { w: FIST, mode: 'fight', role: 'def', reroll: 'none' }),
   A('Let the Galaxy Burn', 'CHAOS', { w: GUN, mode: 'shoot', role: 'att', reroll: 'one', choice: 1 }),
+  ...both(A('Let the Galaxy Burn', 'CHAOS', { w: FIST, reroll: 'one', choice: 1 })),
   A('Defenders of the Imperium', 'IMPERIUM', { mode: 'shoot', role: 'def', own: [{ autoSave: 1 }], choice: 1 }),
   A('Acquisition at All Costs', 'VOTANN', { w: GUN, mode: 'shoot', role: 'att', reroll: 'one', choice: 1 }),
+  A('Acquisition at All Costs', 'VOTANN', { w: FIST, mode: 'fight', role: 'att', reroll: 'one', choice: 1 }),
   A('Waaagh!', 'ORK', { w: FIST, mode: 'fight', role: 'att', reroll: 'one' }),
   A('Waaagh!', 'ORK', { w: FIST, mode: 'fight', role: 'def', reroll: 'none' }),
   ...both(A('Waaagh!', 'ORK', { note: 'melee weapons', w: FIST, own: [{ rules: { severe: 1 } }] })),
@@ -204,6 +213,7 @@ const TRAITS = [
   ...both(A('Will of the Hive Mind', 'TYRANID', { w: FIST, wounds: 20, own: [{ noInjury: 1 }] })),
   P('Murderous Dexterity', 'Wych', { w: 'Hekatarii blade', mode: 'fight', role: 'att', foeReroll: 'none' }),
   P('Mob', 'Chaos Cultist', { w: 'Pistol', mode: 'shoot', role: 'att', own: [{ dmg: 1, rules: { accurate: 1 } }], choice: 1 }),
+  ...both(P('Mob', 'Chaos Cultist', { w: 'Close combat weapon', own: [{ dmg: 1, rules: { accurate: 1 } }], choice: 1 })),
   P('Unrelenting', 'Necron Warrior', { w: 'Gauss flayer', mode: 'shoot', role: 'att', own: [{ rules: { accurate: 1 } }], choice: 1 }),
   P('Ambush Advantage', 'Guardian', { nm: 'jo3', w: 'Shuriken catapult', mode: 'shoot', role: 'att', fresh: 1, own: [{ rules: { accurate: 1 } }] }),
   P('Stealth Field', 'XV26 Stealth Battlesuit', { mode: 'shoot', role: 'def', c: { conceal: 1 }, mention: 1 }),
@@ -252,6 +262,7 @@ class NemSituation extends Situation {
     }
     const own = this.ids[0];
     if (e.wounds) await app.run('put', own, { w: e.wounds });
+    if (e.foeDone) await app.run('put', this.ids[1], { ready: false });
     if (e.act) {
       await app.run('activate', own, 'Engage');
       for (const a of e.act) await app.run('act', a);
@@ -388,7 +399,7 @@ async function versus(s, x) {
   const d = s.t.data,
     alg = x.alg || 'IMPERIUM',
     own = teamOf(alg, PM);
-  await s.run('start', { mode: 'nvs', nv: x.nst ? 'strat' : x.nm || 'no1', nst: x.nst, nra: x.nra || 0, teams: [own, PM], rosters: [few(d, own), few(d, PM)], nem: [nemesis(d, alg, x.tr || ['Violent Demise']), nemesis(d, 'CHAOS', ['Violent Demise'])] }, x.to || 'fire', x.opt || {});
+  await s.run('start', { mode: 'nvs', nv: x.nst ? 'strat' : x.nm || 'no1', nst: x.nst, nra: x.nra || 0, teams: [own, PM], rosters: [few(d, own), few(d, PM, x.foes)], nem: [nemesis(d, alg, x.tr || ['Violent Demise']), nemesis(d, 'CHAOS', ['Violent Demise'])] }, x.to || 'fire', x.opt || {});
   s.n = await s.run('nem', 0);
   s.e = await s.run('nem', 1);
   if (x.wounds) await s.run('put', s.n, { w: x.wounds });
@@ -557,11 +568,79 @@ const STORIES = [
     const l = Object.entries(await s.run('actions')).filter(([k, v]) => !v[2] && /grenade|charge|unique|barricade|resupply/i.test(k + v[0]) && !/^chg$/.test(k));
     s.is(l.map(x => x[1][0]), [], 'offered to the Nemesis');
   }],
-  ['allegiance', 'The setup points out a Nemesis whose allegiance does not match the kill team', async s => {
+  ['allegiance', 'A Nemesis always has the allegiance of its kill team, a NEMESIS NPO the one of the other NPOs', async s => {
     const d = s.t.data,
-      set = alg => s.run('setup', { mode: 'nvs', nv: 'no1', teams: [AoD, PM], rosters: [few(d, AoD), few(d, PM)], nem: [nemesis(d, alg, ['Violent Demise']), nemesis(d, 'CHAOS', ['Violent Demise'])] });
-    s.is(await set('IMPERIUM'), '', 'a legal kill team');
-    s.ok(await set('ORK'), 'an ORK Nemesis beside the Angels of Death is accepted');
+      is = async side => (await s.op(await s.run('nem', side))).allegiance;
+    for (const [team, want] of Object.entries(KEYWORD).concat(Object.entries(OTHER).map(([a, k]) => [k, a]))) {
+      const foe = team === PM ? AoD : PM,
+        other = want === 'ORK' ? 'IMPERIUM' : 'ORK';
+      await s.run('start', { mode: 'nvs', nv: 'no1', teams: [team, foe], rosters: [few(d, team), few(d, foe)], nem: [nemesis(d, other, ['Violent Demise']), nemesis(d, other, ['Violent Demise'])] }, 'fire', {});
+      s.is([await is(0), await is(1)], [want, KEYWORD[foe]], `allegiance of the Nemesis of ${team}, and of ${foe}, when both were set to ${other}`);
+    }
+    await s.run('start', { mode: 'njo', nm: 'jo1', nalg: 'NECRON', teams: [AoD, ''], nnpo: [{ k: 'nwarrior' }], nem: [null, nemesis(d, 'ORK', ['Violent Demise'])] }, 'fire', {});
+    s.is(await is(1), 'NECRON', 'allegiance of a NEMESIS NPO beside Necrons, when it was set to ORK');
+  }],
+  ['shielded', 'Shielded: the damage of one attack dice is ignored, once per battle; a symbol beside the health bar shows that it is used up', async s => {
+    const d = s.t.data;
+    for (const npo of [0, 1]) {
+      if (npo) await s.run('start', { mode: 'njo', nm: 'jo1', nalg: 'CHAOS', teams: [AoD, ''], rosters: [few(d, AoD, ['iw'])], nnpo: [{ k: 'cultist' }], nem: [null, nemesis(d, 'CHAOS', ['Shielded'])] }, 'fire', {});
+      else await versus(s, { tr: ['Shielded'], foes: ['bomb'] });
+      const id = await s.run('nem', npo),
+        what = npo ? 'NEMESIS NPO' : 'Nemesis of a player',
+        foe = (await s.run('state')).ops[1 - npo].find(o => o.tpl === (npo ? 'iw' : 'bomb')).id,
+        shot = async on => {
+          await s.run('aim', { mode: 'shoot', att: foe, def: id, weapon: npo ? 'Bolt rifle' : 'Boltgun', c: { cover: 'none' } });
+          const box = (await s.run('controls', 'Shielded')).length;
+          if (on && box) await s.run('field', 'opt.1.shd', true);
+          const x = await s.run('shotNow', { a: [4, 4, 4, 4], d: [1, 1, 1, 1] });
+          await s.run('apply');
+          return [!!box, x.dmg];
+        };
+      s.is(await shot(0), [true, 12], `${what}, four hits with 3 damage each, not used: offered, damage`);
+      s.ok(!/Shielded used/.test(await s.run('bar', id)), `${what}: marked as used although it was not`);
+      s.is(await shot(1), [true, 9], `${what}, four hits, used: offered, damage`);
+      s.ok(/Shielded used/.test(await s.run('bar', id)), `${what}: nothing beside the health bar shows that it is used up`);
+      s.is(await shot(1), [false, 12], `${what}, four hits, a second time: offered, damage`);
+      await s.nextTP();
+      s.is(await shot(1), [false, 12], `${what}, four hits, in the next Turning Point: offered, damage`);
+    }
+  }],
+  ['warscythe', 'A Lychguard with a warscythe has no shield: Piercing 1 works as usual, and the tracker remembers it', async s => {
+    await against(s, { npo: ['lychguard', 'lychguard'] });
+    const [id, other] = (await s.run('state')).ops[1].map(o => o.id),
+      foe = await s.run('idOf', 0, 'cap'),
+      dice = async def => (await s.run('aim', { mode: 'shoot', att: foe, def, weapon: 'Plasma pistol (standard)', c: { cover: 'none' } }), (await s.run('shotNow', { a: [4, 4, 4, 4], d: [1, 1, 1] })).dice);
+    s.is(await dice(id), 3, 'defence dice with a shield');
+    await s.run('field', 'opt.1.wsc', true);
+    await s.run('clear');
+    s.is([await dice(other), await dice(id)], [3, 2], 'defence dice of another Lychguard, then of the one with a warscythe');
+  }],
+  ['ploys', 'Ploys of the kill team are not offered in an attack with a Nemesis, and nobody can use ploys for NPOs', async s => {
+    const d = s.t.data,
+      seen = async (n, side) => {
+        const l = [];
+        for (let i = 0; i < 12; i++) {
+          l.push(...(await s.run('reactions')).filter(x => x[0] === side).map(x => x[1]));
+          if (!(await s.run('next'))) break;
+        }
+        s.is(l, [], `${n}: ploys offered to player ${side + 1}`);
+      };
+    /* against the Nemesis and by the Nemesis of the Angels of Death (Transhuman Physiology, Shock Assault), the Plague Marines cannot use theirs either */
+    await versus(s, { foes: ['bomb'] });
+    const foe = (await s.run('state')).ops[1].find(o => o.tpl === 'bomb').id;
+    await s.run('cp', [9, 9]);
+    await s.run('activate', foe, 'Engage');
+    await s.run('act', 'sht', 1);
+    await s.run('dice', [6, 5, 4, 3, 4, 4, 1]);
+    await s.run('pickTarget', s.n);
+    await seen('the Nemesis is shot at', 0);
+    await s.run('end');
+    await s.run('activate', s.n);
+    await s.run('act', 'chg');
+    await s.run('act', 'fgt', 1);
+    await s.run('dice', [6, 5, 4, 3, 1, 1, 1, 1, 1]);
+    await s.run('pickTarget', foe);
+    await seen('the Nemesis fights', 0);
   }],
   ['selection', 'Setup: number of weapons and traits by size, number of other operatives', async s => {
     const d = s.t.data,
@@ -823,6 +902,74 @@ const STORIES = [
     s.is((await s.op(id)).w, 17, 'wounds after the activation with APL 3');
     await s.run('act', 'fgt');
     s.is(cost(await s.run('actions'), 'fgt'), 1, 'a second Fight action with card 8');
+  }],
+
+  ['third.attack', 'Ambull, Borewyrms and Archivist: both players are their enemies and can attack them; whoever controls the Archivist is not his enemy and pays for his Command Re-roll', async s => {
+    const sides = async () => {
+        const { ops } = await s.run('state');
+        return [...new Set((await s.run('aims')).map(id => ops.findIndex(l => l.some(o => o.id === id))))].sort();
+      },
+      shoot = async (id, foe) => {
+        await s.run('act', 'sht', 1);
+        const l = await sides(),
+          w = (await s.op(foe)).w;
+        await s.run('dice', [6, 6, 6, 6, 6, 6, 1, 1, 1, 1, 1, 1]);
+        await s.run('guidedShot', foe);
+        await s.run('dice', []);
+        s.ok((await s.op(foe)).w < w, `${(await s.op(id)).name} shoots at ${(await s.op(foe)).name} with four 6s: no damage`);
+        return l;
+      };
+    await s.run('start', { mode: 'nvs', nv: 'amb2', teams: [AoD, PM] }, 'fire', {});
+    const id = await s.run('arrive', 'ambull'),
+      [a, b] = (await s.run('state')).ops.map(l => l[0].id);
+    await s.run('stack', 2, [8]);
+    await s.run('draw', 2);
+    await s.run('byCard', id);
+    await s.run('act', 'fgt', 1);
+    s.is(await sides(), [0, 1], 'sides of the targets offered to the Ambull');
+    for (const [me, l] of [[a, [1, 2]], [b, [0, 2]]]) {
+      await s.run('end');
+      await s.run('activate', me, 'Engage');
+      s.is(await shoot(me, id), l, `sides of the targets offered to ${(await s.op(me)).name}`);
+    }
+    await s.run('start', { mode: 'nvs', nv: 'arc2', teams: [AoD, PM] }, 'fire', {});
+    const arc = await s.run('arrive', 'archivist');
+    for (const [who, l] of [[-1, [0, 1]], [0, [1]], [1, [0]]]) {
+      await s.run('cp', [3, 3]);
+      await s.run('outcome', { points: [1, 1] });
+      await s.run('stack', 2, [13]);
+      await s.run('draw', 2);
+      await s.run('bid', who, 'Engage');
+      const what = who < 0 ? 'the Archivist as an NPO' : `the Archivist controlled by player ${who + 1}`,
+        foe = (await s.run('state')).ops[l[0]].find(o => !o.dead).id;
+      s.is(await shoot(arc, foe), l, `sides of the targets offered to ${what}`);
+      await s.run('aim', { mode: 'shoot', att: arc, def: foe, c: { cover: 'none' } });
+      await s.run('shotNow', { a: [1, 1, 1, 1, 1, 1], d: [1, 1, 1] });
+      s.is((await s.run('rerolls', 'a')).filter(x => /Command/.test(x)).length, who < 0 ? 0 : 1, `Command Re-roll for ${what}`);
+      if (who >= 0) {
+        s.is(await s.run('rerollSet', 'a', [0], 'Command Re-roll'), '', `Command Re-roll for ${what}`);
+        s.is((await s.run('state')).cp, [0, 1].map(i => (i === who ? 2 : 3)), `CP after a Command Re-roll for ${what}`);
+      }
+      await s.run('clear');
+      await s.run('end');
+      await s.nextTP();
+    }
+  }],
+  ['foe.declamation', 'Commanding Declamation also stops NPOs and Nemeses: D6 higher than the APL of the NPO, or than the Control stat of the Nemesis', async s => {
+    const d = s.t.data;
+    await s.run('start', { mode: 'njo', nm: 'jo1', nalg: 'CHAOS', teams: [SA, ''], nnpo: [{ k: 'legionary' }], nem: [null, nemesis(d, 'CHAOS', ['Violent Demise'])] }, 'fire', {});
+    const roll = async (n, re, what) => {
+      await s.run('dice', [n]);
+      await s.run('tap', 'Roll Commanding Declamation');
+      s.ok(re.test(await s.run('text', '#step')), what);
+    };
+    await s.run('stack', 1, [1, 12]);
+    await s.run('byCard', (await s.run('draw', 1)).offers[0][0], 'Engage');
+    await roll(3, /no effect/, 'a 3 against APL 3 works');
+    await s.run('end');
+    await s.run('byCard', (await s.run('draw', 1)).offers[0][0]);
+    await roll(5, /no effect/, 'a 5 against Control 5 works');
+    await roll(6, /cannot perform/, 'a 6 against Control 5 does not work');
   }],
 
   /* ---------- missions ---------- */

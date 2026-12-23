@@ -171,7 +171,7 @@ function frStealth(cs, cc, n, vimp) {
 }
 function abCherub() {
   const d = D(),
-    c = d.cond;
+    c = condNow();
   if (!abO(1, 'cher') || d.mode !== 'shoot' || c.tord !== 'C' || c.cover === 'none' || c.near2) return null;
   return ['Cherub', 'With a Conceal order and in cover it cannot be selected as a valid target (except within 2")'];
 }
@@ -350,14 +350,19 @@ function ctSel(i) {
     `<option value="">Select …</option>${Object.keys(CTX)
       .map(x => `<option ${v === x ? 'selected' : ''}>${esc(x)}</option>`)
       .join('')}`;
-  const vet = abOn() && p.roster.some(r => /^(asg|isg)$/.test(r.tpl));
-  return `<div class="fg" style="margin-top:8px"><label class="f">Primary Chapter Tactic<span class="selib"><select data-fr="ct1" data-i="${i}">${o(p.ct1)}</select>${ib('cts|' + i, 'Explain Chapter Tactics')}</span></label><label class="f">Secondary Chapter Tactic<span class="selib"><select data-fr="ct2" data-i="${i}">${o(p.ct2)}</select>${ib('cts|' + i, 'Explain Chapter Tactics')}</span></label>${vet ? `<label class="f">Chapter Veteran (Sergeant only)<span class="selib"><select data-fr="ctv" data-i="${i}">${o(p.ctv)}</select>${ib('cts|' + i, 'Explain Chapter Tactics')}</span></label>` : ''}</div>${p.ct1 && p.ct1 === p.ct2 ? '<p class="hint">Primary and secondary should differ; multiple instances of the same Chapter Tactic aren\'t cumulative.</p>' : ''}`;
+  const vet = ctVet(i),
+    same = [p.ct1, p.ct2, vet && p.ctv].filter(Boolean);
+  return `<div class="fg" style="margin-top:8px"><label class="f">Primary Chapter Tactic<span class="selib"><select data-fr="ct1" data-i="${i}">${o(p.ct1)}</select>${ib('cts|' + i, 'Explain Chapter Tactics')}</span></label><label class="f">Secondary Chapter Tactic<span class="selib"><select data-fr="ct2" data-i="${i}">${o(p.ct2)}</select>${ib('cts|' + i, 'Explain Chapter Tactics')}</span></label>${vet ? `<label class="f">Chapter Veteran (Sergeant only)<span class="selib"><select data-fr="ctv" data-i="${i}">${o(p.ctv)}</select>${ib('cts|' + i, 'Explain Chapter Tactics')}</span></label>` : ''}</div>${new Set(same).size < same.length ? '<p class="hint">Select different Chapter Tactics: having the same one twice changes nothing.</p>' : ''}`;
 }
+/* Chapter Veteran: the kill team has a Sergeant, who gets one more Chapter Tactic */
+const ctVet = i => frOn() && abOn() && isT(i, 'angel-of-death') && S.cfg.p[i].roster.some(r => /^(asg|isg)$/.test(r.tpl));
+const ctVetWhy = i => (ctVet(i) && !S.cfg.p[i].ctv ? 'Select the additional Chapter Tactic of the Sergeant (Chapter Veteran) for ' + pname(i) + '.' : '');
 function frProblem() {
   if (!frOn()) return '';
   for (const i of [0, 1]) {
     const p = S.cfg.p[i];
     if (isT(i, 'angel-of-death') && (!p.ct1 || !p.ct2)) return 'Select the Chapter Tactics for ' + pname(i) + '.';
+    if (!lateSel() && ctVetWhy(i)) return ctVetWhy(i);
   }
   return '';
 }

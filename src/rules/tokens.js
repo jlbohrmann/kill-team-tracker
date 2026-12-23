@@ -60,6 +60,8 @@ const TOKT = {
     { k: 'bur', wp: 'Burning hands', n: 'Burning Hands', t: 'Limited 1: this weapon cannot be used again in this battle.', sym: 'BH', col: '#ff9a3d', on: 'own', op: ['mira'], used: 1, c: 'W', ab: 1 },
   ],
 };
+/* tokens of a Nemesis with this trait (nem), of a player or an NPO */
+const TOKN = [{ k: 'shd', f: 'shdU', nem: 'shielded', n: 'Shielded', t: 'No more damage can be ignored with it in this battle.', sym: 'shield', col: '#4fd6c3', on: 'own', used: 1, c: 'M', kw: 'nr|shielded' }];
 /* Markers a team places in the killzone. eq = faction equipment that brings it, ploy = Strategy Ploy that brings it;
    r = distance in inches its rule uses, drawn as a circle;  tp = removed in the next Ready step;  pick = can be picked up;
    gap = must be more than this many inches from other markers, and wholly within your territory */
@@ -83,7 +85,7 @@ function tokDefs(s, o) {
   if (isTeamOp(o)) add(teamOf(s), 'own');
   [0, 1].forEach(x => x !== s && teamOf(x) && add(teamOf(x), 'foe'));
   if (!o.beh && !o.dc) add('*', 'own');
-  return L;
+  return L.concat(TOKN.filter(D => nemHas(o, D.nem)));
 }
 const tokDef = (s, o, k) => tokDefs(s, o).find(D => D.k === k);
 /* level, or 1/0 */

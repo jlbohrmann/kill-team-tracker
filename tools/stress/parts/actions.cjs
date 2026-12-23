@@ -38,6 +38,20 @@ function may(x, k, cost) {
   if (k === 'sht' && !weapons(x).length) return 'no weapon can be used';
   return '';
 }
+/* Astartes: two Shoot actions in one activation. one = one of them has to use such a weapon; once = the same weapon of this kind only in one of
+   them; more = 1 additional AP for the second one if both use the same weapon of this kind. w, y = the weapons of the two actions */
+const PAIR = {
+  [AoD]: { one: w => /bolt/i.test(w[0]), once: () => false, more: w => /^(bolt sniper rifle|heavy bolter)/i.test(w[0]) },
+  [PM]: { one: w => /^(bolt pistol|boltgun)$/i.test(w[0]) || /PSYCHIC/i.test(w[6]), once: w => /PSYCHIC/i.test(w[6]), more: () => false },
+};
+const gun = w => w[0].split(' (')[0]; // without the profile
+function second(x, w, y) {
+  const p = PAIR[x.team];
+  if (!p || !x.done.includes('sht')) return true;
+  if (!p.one(w) && !(y ? [y] : x.op.wp.filter(v => v[1] === 'R')).some(p.one)) return false; // y is not known in the pairs of actions
+  if (!y || gun(w) !== gun(y)) return true;
+  return !p.once(w) && (!p.more(w) || x.spent + 2 <= x.apl);
+}
 /* actions of equipment: [name, AP, what has to be selected in the setup, operatives that cannot perform it]. How often a kill team can perform
    them in a battle or Turning Point: status.cjs. The Cherub has no unique action but its own; Ammo Resupply is a mission action */
 const GEAR = [
@@ -71,7 +85,7 @@ function weapons(x) {
       const ok = h[1] === 'Dash' ? 'dash' : h[1] ? 'rep' : '';
       if (x.done.some(a => /^(rep|dash|fb|chg)$/.test(a) && a !== ok)) return false;
     }
-    return true;
+    return second(x, w, x.shot);
   });
 }
 
@@ -109,7 +123,7 @@ const sequences = {
     }
   },
 };
-/* what an operative has done so far; order = its order now */
+/* what an operative has done so far; order = its order now, shot = the weapon of its first Shoot action */
 const begin = (w, order) => ({ team: w.team, op: w.op, tactics: w.tactics, order, given: order, done: [], used: [], said: [], n: 0, spent: 0, carry: false, counter: w.counter });
 /* it performs action k (the key of its button) for this many AP */
 function did(x, w, k, ap) {
@@ -207,6 +221,8 @@ async function walk(t, app, w) {
         await app.run('arm', 0, n);
         await app.run('rollNow');
         await app.run('clear');
+        if (x.shot && gun(x.shot) === gun(row) && PAIR[w.team] && PAIR[w.team].more(row)) x.spent++;
+        x.shot = x.shot || row;
         const h = /Heavy(?: \((Dash|Reposition) only\))?/.exec(row[6]);
         if (h && !w.counter) x.heavy = h[1] === 'Dash' ? 'dash' : h[1] ? 'rep' : 'none';
       }
@@ -582,7 +598,67 @@ const RULES = [
     }
   }],
   ['tactics.veteran', 'Chapter Veteran: the setup asks for the additional Chapter Tactic of a Sergeant', async s => {
-    s.ok(await s.run('setup', { teams: [AoD, PM], rosters: [['asg', 'aig', 'aiw', 'hig', 'ig', 'iw']], tactics: [['Hardy', 'Dueller']] }), 'the game can start without it and nothing points it out');
+    const kt = k => [k, 'aig', 'aiw', 'hig', 'ig', 'iw'],
+      asks = w => /Chapter Tactic/.test(w);
+    for (const [k, rest, want] of [
+      ['asg', {}, 1],
+      ['isg', {}, 1],
+      ['cap', {}, 0],
+      ['asg', { tactics: [['Hardy', 'Dueller', 'Mobile']] }, 0],
+      ['asg', { abilities: false }, 0],
+      ['asg', { rules: false }, 0],
+    ]) {
+      const what = `${k} ${JSON.stringify(rest)}`,
+        game = Object.assign({ teams: [AoD, PM], rosters: [kt(k)], tactics: [['Hardy', 'Dueller', '']] }, rest);
+      s.is(asks(await s.run('setup', Object.assign({ mode: 'pve' }, game))), !!want, 'against NPOs, asked before the game starts: ' + what);
+      /* player against player the operatives are selected after the drop zones: asked there, not before */
+      s.ok(!asks(await s.run('setup', game)), 'player against player, asked before the operatives are selected: ' + what);
+      await s.run('start', game, 'pre-select', {});
+      s.is(asks(await s.run('why')), !!want, 'player against player, asked with the operatives: ' + what);
+    }
+  }],
+  ['range', 'Control range: an operative with an enemy within 1" can only fight, fall back and place a marker; Mobile allows a Charge, Wreathed a shot', async s => {
+    const cost = Object.keys(NAME);
+    for (const x of s.t.data.teams)
+      for (const o of x.ops) {
+        const mobile = x.key === AoD;
+        await s.meet([x.key, o.k], [x.key === PM ? AoD : PM, x.key === PM ? 'iw' : 'war'], { active: 0, tactics: [[mobile ? 'Mobile' : 'Hardy', 'Dueller']] });
+        const r = await s.run('range'),
+          free = l => cost.filter(k => l[k] === ''),
+          shoots = o.wp.some(w => w[1] === 'R');
+        s.is(free(r.near), cost.filter(k => /^(fb|fgt)$/.test(k) || (k === 'chg' && mobile) || (k === 'sht' && o.wp.some(w => /Wreathed/.test(w[6])))), `${o.n}: possible with an enemy within control range`);
+        s.is(free(r.far), cost.filter(k => /^(rep|dash|chg|pick)$/.test(k) || (k === 'sht' && shoots)), `${o.n}: possible without one`);
+      }
+  }],
+  ['wreathed', 'Wreathe in fire: also within control range, no target is selected, it hits friend and foe within 1", nobody is in cover or obscured', async s => {
+    const list = async () => (await s.run('weapons', 0)).filter(w => !w[1]).map(w => w[0]);
+    await s.meet([SA, 'mira'], [PM, 'war'], { active: 0, put: [null, { order: 'Conceal' }] });
+    const all = (await s.run('state')).ops,
+      mate = all[0].find(o => o.id !== s.a).id;
+    await s.run('act', 'sht', 1, 1);
+    s.is(await list(), ['Wreathe in fire'], 'weapons that can be selected with an enemy within control range');
+    s.is((await s.run('aims')).sort(), all.flat().map(o => o.id).filter(id => id !== s.a).sort(), 'operatives that can be hit');
+    /* whatever was set before does not count: a target with a Conceal order in cover, obscured */
+    await s.run('pickTarget', s.b);
+    await s.run('aim', { mode: 'shoot', att: s.a, def: s.b, weapon: 'Wreathe in fire', c: { cover: 'heavy', near: 0, obscured: 1, conceal: 1, vantage: 2 } });
+    await s.run('put', s.b, { order: 'Conceal' });
+    const x = await s.run('shotNow', { a: [6, 3, 3, 1], d: [1, 1, 1] });
+    s.is([x.valid, x.C, x.N, x.dice, x.CS, x.NS], [true, 1, 2, 3, 0, 0], 'valid target, critical and normal successes, defence dice, saves');
+    await s.run('clear');
+    await s.run('end');
+    /* only once per battle: afterwards no shot is possible within control range */
+    await s.meet([SA, 'mira'], [PM, 'war'], { active: 0 });
+    await s.run('act', 'sht', 1, 1);
+    await s.run('guidedShot', s.b);
+    s.ok(/another operative/.test(await s.run('text', '#step')), 'no question about the next operative around it');
+    await s.run('guidedShot', mate);
+    s.ok((await s.op(mate)).w < all[0].find(o => o.id === mate).w || (await s.op(mate)).tok.blaze || /no damage/i.test((await s.run('state')).log.join()), 'the friendly operative was not shot at');
+    await s.run('press', '#step [data-a=at-next]'); // no other target
+    await s.run('end');
+    await s.nextTP();
+    await s.run('activate', s.a, 'Engage');
+    s.ok((await s.run('range')).near.sht, 'a second time in the battle within control range');
+    s.is((await s.run('range')).far.sht, '', 'Holy light without an enemy within control range');
   }],
   ['select', 'Player against player: operatives are selected after the drop zones; the battle is played with them and nothing resets them later', async s => {
     const [a, b] = [AoD, PM].map(k => D.rosters(s.t.data.teams.find(x => x.key === k))),

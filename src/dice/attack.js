@@ -38,13 +38,13 @@ function atkAim([s, o]) {
   d.ds = s;
   atkField('dop', o.id);
 }
-/* possible targets: enemy operatives in the killzone, also those of a third side; Blast also hits friendly ones */
+/* possible targets: enemy operatives in the killzone, also those of a third side; Blast also hits friendly ones, Wreathed from the start */
 function atkTargets() {
   const G = g(),
     a = G.act,
     t = a.atk,
     en = foeSides(a.s, a.ctrl),
-    sides = t && t.st === 'more' && rl(D().aw, 'blast') ? en.concat([0, 1, 2].filter(s => !en.includes(s))) : en;
+    sides = t && ((rl(D().aw, 'blast') && (t.st === 'more' || t.more)) || wrthOn()) ? en.concat([0, 1, 2].filter(s => !en.includes(s))) : en;
   return sides.flatMap(s => (G.ops[s] || []).filter(o => inKz(o) && !(s === a.s && o.id == a.id) && !(t && t.hit.includes(o.id))).map(o => [s, o]));
 }
 /* numbers of the current dice for the conditions of the ploys */
@@ -94,8 +94,8 @@ const atkSwap = () => {
 /* reason why the attack can't begin yet */
 function atkWhy() {
   const d = D();
-  if (!dOp(1)) return d.mode === 'fight' ? 'Select the enemy operative.' : 'Select the target.';
-  const x = findWp('aw', d.aw.n),
+  if (!atkTargets().some(([s, o]) => s === d.ds && o.id == d.dop)) return d.mode === 'fight' ? 'Select the enemy operative.' : 'Select the target.';
+  const x = !g().act.atk.more && findWp('aw', d.aw.n), // further targets belong to the same use of the weapon
     w = x && wpNo(g().act, d.as, dOp(0), x);
   if (w) return d.aw.n + ': ' + w + '.';
   if (d.mode === 'shoot' && !g().act.atk.swap && !(g().act.atk.more && rl(d.aw, 'blast'))) {
@@ -309,7 +309,7 @@ function atkStage(t, d, fight) {
   if (t.st === 'aim') {
     const L = atkTargets(),
       why = atkWhy();
-    let h = `<h4 class="ask">${t.more ? 'Next target' : fight ? 'Which enemy operative within control range?' : 'Which target?'}</h4>${t.more ? `<p class="sm"><b>${nm}</b></p>` : L.length ? atkTgHtml(L) : '<p class="hint">No enemy operative is left. Resolve this action by hand or cancel it.</p>'}`;
+    let h = `<h4 class="ask">${t.more ? 'Next target' : fight ? 'Which enemy operative within control range?' : wrthOn() ? `Who is visible and within ${esc(rl(d.aw, 'blast'))}, friend or foe?` : 'Which target?'}</h4>${t.more ? `<p class="sm"><b>${nm}</b></p>` : L.length ? atkTgHtml(L) : '<p class="hint">No enemy operative is left. Resolve this action by hand or cancel it.</p>'}`;
     if (!t.more) h += `<h4 class="ask">Weapon</h4>${wpPick(0)}${weapFold('aw', 0)}`;
     h += activeRules('aw') + xRules(d.aw);
     if (!x) return h + atkBtn(fight ? 'Roll the dice' : 'Roll attack dice', why);
@@ -320,7 +320,7 @@ function atkStage(t, d, fight) {
   }
   if (t.st === 'swap') return `<h4 class="ask">Unwavering Devotion: who takes the attack?</h4><p class="sm">Another Sanctifier visible to and within 3" of ${nm}.</p>${atkTgHtml(atkSwap().map(o => [d.ds, o]))}`;
   if (t.st === 'more')
-    return `<h4 class="ask">${atkTwin() ? 'Twin Torrent: shoot a second target?' : (rl(d.aw, 'blast') ? 'Blast' : 'Torrent') + ': another operative hit?'}</h4><p class="sm">${esc(atkTwin() ? XR.Twin : rl(d.aw, 'blast') ? wrSay('blast', rl(d.aw, 'blast')) : wrSay('tor', rl(d.aw, 'tor')))}</p>${atkTgHtml(atkTargets())}<div class="row" style="margin-top:10px"><button class="pri" data-a="at-next">No other target</button></div>`;
+    return `<h4 class="ask">${atkTwin() ? 'Twin Torrent: shoot a second target?' : (rl(d.aw, 'blast') ? 'Blast' : 'Torrent') + ': another operative hit?'}</h4><p class="sm">${esc(atkTwin() ? XR.Twin : wrthOn() ? xrTxt('Wreathed') : rl(d.aw, 'blast') ? wrSay('blast', rl(d.aw, 'blast')) : wrSay('tor', rl(d.aw, 'tor')))}</p>${atkTgHtml(atkTargets())}<div class="row" style="margin-top:10px"><button class="pri" data-a="at-next">No other target</button></div>`;
   if (t.st === 'hot')
     return `<h4 class="ask">Hot: roll a D6 for ${esc(dOp(0).name)}</h4><p class="sm">Below ${t.hh}: it suffers twice the result as damage.</p><div class="d3b"><button class="pri" data-a="at-hot">🎲 Roll D6</button><span class="sm mut">or real dice:</span>${[1, 2, 3, 4, 5, 6].map(v => `<button class="mini" data-a="at-hot" data-v="${v}">${v}</button>`).join('')}</div>`;
   if (fight) {

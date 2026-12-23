@@ -134,7 +134,7 @@ let LAYS = {},
   DBL = null;
 const hasLay = id => !!(id && (LAYS[id] || OFFX(id)));
 function layTag(id) {
-  return LAYS[id] ? (OFFX(id) ? ' ✓ angepasst' : ' ✓ recreated') : OFFX(id) ? ' ✓ official map' : '';
+  return LAYS[id] ? (OFFX(id) ? ' ✓ changed by you' : ' ✓ recreated') : OFFX(id) ? ' ✓ official map' : '';
 }
 const DEFLAY = {
   p: [

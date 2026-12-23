@@ -30,8 +30,9 @@ const SSL = {
   revealed: 'Both selections revealed. Tac Ops stay hidden until their reveal.',
   eqMax: (n, c) => 'Too much equipment for ' + n + ': ' + c + ' of max. 4 options.',
   noTac: 'No Tac Op selected yet: in Approved Ops it is selected secretly before the battle.',
-  size: (a, b) => a + ' operatives entered; this kill team normally fields ' + b + '. Check the team selection rules.',
+  size: (a, b, n) => a + ' operatives entered; this kill team ' + (n ? 'fields ' + b + ' alongside a ' + n + ' Nemesis' : 'normally fields ' + b) + '. Check the team selection rules.',
   lead: n => (n ? 'More than one leader selected.' : 'No leader selected.'),
+  must: n => n + ' is missing: every kill team of this kind includes it.',
   needCrit: 'Determine the Crit Op first: select it here in the step or in Setup → General.',
   critLab: 'Crit Op',
   critSel: 'Select…',
@@ -105,21 +106,26 @@ function ssEqProblem() {
   }
   return '';
 }
-function ssWarn(i) {
+/* does the kill team follow its selection rules? A hint, the game can start all the same. Alongside a Nemesis the player chooses who is left out,
+   even the leader and an operative that is always included (must) */
+function ssLegal(i) {
   const p = S.cfg.p[i],
     td = TD[p.team],
     w = [];
-  if (!pve() && !nem() && PK().tac && !p.tac) w.push(SSL.noTac);
-  if (S.test) return w.join(' ');
-  if (td && td.size && p.roster.length && p.roster.length !== td.size && !nem()) w.push(SSL.size(p.roster.length, td.size));
-  if (td && p.roster.length && !nem()) {
-    const ld = p.roster.filter(r => {
-      const o = td.ops.find(x => x.k === r.tpl);
-      return o && o.lead;
-    }).length;
-    if (ld !== 1) w.push(SSL.lead(ld));
-  }
-  return w.join(' ');
+  if (!td || !p.roster.length) return w;
+  const own = nem() && nemOn(i),
+    cap = nem() ? nCap(i) : td.size,
+    n = l => p.roster.filter(r => l.some(o => o.k === r.tpl)).length,
+    ld = n(td.ops.filter(o => o.lead));
+  if (cap && p.roster.length !== cap) w.push(SSL.size(p.roster.length, cap, own && NSZN[nemGet(i).sz]));
+  if (ld > 1 || (!ld && !own)) w.push(SSL.lead(ld));
+  if (!own) td.ops.filter(o => o.must && !n([o])).forEach(o => w.push(SSL.must(o.n)));
+  return w;
+}
+function ssWarn(i) {
+  const w = [];
+  if (!pve() && !nem() && PK().tac && !S.cfg.p[i].tac) w.push(SSL.noTac);
+  return w.concat(S.test ? [] : ssLegal(i)).join(' ');
 }
 function ssPost() {
   if (!ssSecret() || lateSel()) return '';

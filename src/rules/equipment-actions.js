@@ -212,7 +212,7 @@ const smkMarks = s =>
     .map((x, i) => ({ k: 'smk' + x.id, n: 'Smoke' + (i ? ' ' + (i + 1) : ''), t: 'Operatives wholly within 1" of it are obscured to operatives more than 2" away, and the other way round.', sym: 'cloud', col: '#c9d3d9', r: 1, info: 'eq|smoke' }));
 /* Smoke in the conditions of a shot: D().cond.smk = 't' the target is wholly within smoke, 's' only the shooter. No effect within 2" */
 const smkOn = () => {
-  const c = D().cond;
+  const c = condNow();
   return D().mode === 'shoot' && !c.near2 ? c.smk || '' : '';
 };
 const smkCond = () => {
@@ -228,4 +228,4 @@ const smkCond = () => {
     : '';
 };
 /* is the target obscured, by terrain or by smoke? */
-const obsNow = () => !!(D().cond.obs || smkOn());
+const obsNow = () => !!(condNow().obs || smkOn());

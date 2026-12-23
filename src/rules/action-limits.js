@@ -46,9 +46,13 @@ function shotWhy(a, o, x) {
   if (R.once && wpIs(R.once, x) && wpBase(x[0]) === wpBase(y[0])) return 'only once per activation';
   return shotMore(a, o, x) && !(now && now[6]) && actAP() + (now ? 1 : 2) > actCtx(a, o).apl ? 'costs 1 additional AP the second time, not enough AP' : '';
 }
+/* Wreathed: the weapon hits the operatives around the one that shoots, also within control range of an enemy operative.
+   No target is selected, and nobody is in cover or obscured (condNow in dice/roller) */
+const isWrth = x => /\bWreathed\b/.test(x[6] || '');
 /* weapon x = [name, type, atk, hit, dmg, crit, rules] */
 function wpWhy(a, o, x) {
   if (!a || x[1] !== 'R') return '';
+  if (a.cr === 1 && !isWrth(x)) return CRWHY;
   if (o.order === 'C' && !/\bSilent\b/.test(x[6] || '')) return 'Conceal order: only Silent weapons';
   const hv = heavyOf(x[6]);
   if (hv) {
@@ -62,7 +66,7 @@ function shootWhy(a, o) {
   const L = wpsOf(a.s, o).filter(x => x[1] === 'R');
   if (!L.length) return 'no ranged weapon';
   const w = L.map(x => wpNo(a, a.s, o, x));
-  return w.every(Boolean) ? w[0] : '';
+  return w.every(Boolean) ? w.find(y => !/^Conceal/.test(y)) || w[0] : '';
 }
 /* reason why action k (cost c) is impossible, '' = possible. twice = a rule allows it a second time */
 function actWhy(a, o, k, c, apl, twice) {

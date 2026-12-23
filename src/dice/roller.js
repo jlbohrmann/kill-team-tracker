@@ -127,7 +127,7 @@ function effHit(side) {
 function accOf(side) {
   const d = D(),
     w = side ? d.dw : d.aw,
-    c = d.cond;
+    c = condNow();
   const wa = rl(w, 'acc');
   const va = d.mode === 'shoot' && !side && c.van && c.tord === 'E' ? +c.van : 0,
     na = nAcc(side); // names of further rules, Accurate 1 each
@@ -226,9 +226,12 @@ function evalAtk(side, dice) {
   }
   return { h, k, C, N, F, L, crit, dev, rot };
 }
+/* Wreathed: the target is somebody around the operative that shoots, so none of the conditions of a normal shot apply */
+const wrthOn = () => D().mode === 'shoot' && (D().aw.x || []).includes('Wreathed');
+const condNow = () => (wrthOn() ? Object.assign({}, D().cond, { cover: 'none', obs: false, van: 0, near2: false, smk: '' }) : D().cond);
 function defPlan(A) {
   const d = D(),
-    c = d.cond,
+    c = condNow(),
     r = d.aw.r,
     seek = r.seek || frDoused(),
     L = [];
@@ -466,6 +469,7 @@ function effList(L) {
 function condHtml() {
   const d = D(),
     c = d.cond;
+  if (wrthOn()) return `<div class="pbox" style="--c:var(--mut)"><h3>Conditions</h3><p class="sm">Nobody is in cover or obscured, and a Conceal order does not protect.</p>${strgHtml()}</div>`;
   return `<div class="pbox" style="--c:var(--mut)"><h3>Conditions</h3><div class="fg"><label class="f">Target's cover<select data-df="cond.cover"><option value="none" ${c.cover === 'none' ? 'selected' : ''}>None</option><option value="light" ${c.cover === 'light' ? 'selected' : ''}>Light terrain</option><option value="heavy" ${c.cover === 'heavy' ? 'selected' : ''}>Heavy terrain</option></select></label>
   <label class="f">Shooter on Vantage<select data-df="cond.van" data-num="1"><option value="0" ${!c.van ? 'selected' : ''}>No</option><option value="1" ${c.van == 1 ? 'selected' : ''}>≥2" higher than target</option><option value="2" ${c.van == 2 ? 'selected' : ''}>≥4" higher than target</option></select></label></div>
   <div class="row" style="margin-top:8px"><label class="ckl"><input type="checkbox" data-df="cond.obs" ${c.obs ? 'checked' : ''}> Target obscured (intervening Heavy terrain more than 1" from both)</label><label class="ckl"><input type="checkbox" data-df="cond.near2" ${c.near2 ? 'checked' : ''}> Shooter within 2" of the target (no cover)</label></div>${smkCond()}${auspHtml()}

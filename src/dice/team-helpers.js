@@ -9,6 +9,8 @@ const XR = {
   Ritual: 'The first time you inflict damage in the sequence, you can increase this operative\'s Gore Tank.',
   Drag: 'Before damage, move the target up to 2" per unblocked success towards this operative, as close as possible.',
 };
+/* what a weapon rule of a kill team does, also from the list of keywords (rules/keywords) */
+const xrTxt = x => (/^Range/.test(x) ? 'Only targets within ' + x.slice(6) + '.' : XR[x.split(' ')[0]] || (KW.find(e => e[4] && new RegExp('^(?:' + e[1] + ')$').test(x)) || [])[4] || 'Team rule, see team page.');
 function inPlay(k) {
   const a = S.cfg.p.map((p, i) => (i == 1 && pve() ? '' : p.team)).filter(x => TD[x]);
   return !a.length || a.includes(k);
@@ -122,7 +124,6 @@ function autoOpt(w) {
     t = tplOf(s, o);
   d.opt[w] = Object.assign({}, (frOn() && td && td.def) || {}, (abOn() && t && t.def) || {});
   if (o && frOn()) d.opt[w].pois = !!(o.tok && o.tok.poison);
-  if (o) Object.assign(d.opt[w], o.nbx);
 }
 /* the weapons of an operative right now, rows as in the team data: its datacard, changed by equipment, and what gearWps adds */
 function wpsOf(s, o) {
@@ -256,8 +257,7 @@ function xRules(w) {
     ? `<ul class="sm rl">${w.x
         .map(x => {
           const k = x.split(' ')[0];
-          const r = /^Range/.test(x) ? 'Only targets within ' + x.slice(6) + '.' : XR[k] || 'Team rule, see team page.';
-          return `<li><b>${esc(x)}:</b> ${esc(r)}${!frOn() && /^(Poison|Toxic|Blaze)$/.test(k) ? ' <i class="mut">Faction rules off: not applied.</i>' : ''}</li>`;
+          return `<li><b>${esc(x)}:</b> ${esc(xrTxt(x))}${!frOn() && /^(Poison|Toxic|Blaze)$/.test(k) ? ' <i class="mut">Faction rules off: not applied.</i>' : ''}</li>`;
         })
         .join('')}</ul>`
     : '';

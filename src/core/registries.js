@@ -85,6 +85,27 @@ const TEAMS = [
     ],
   ],
 ];
+/* Allegiance: the faction keyword on every datacard of a kill team (keys of NALG in nemesis/data). By group, among the Xenos by team */
+const TALG = {
+  Imperium: 'IMPERIUM',
+  Chaos: 'CHAOS',
+  Aeldari: 'AELDARI',
+  'brood-brother': 'TYRANID',
+  'canoptek-circle': 'NECRON',
+  'farstalker-kinband': 'TAU',
+  'hearthkyn-salvager': 'VOTANN',
+  'hernkyn-yaegir': 'VOTANN',
+  'hierotek-circle': 'NECRON',
+  kommandos: 'ORK',
+  'nobz-mob': 'ORK',
+  pathfinders: 'TAU',
+  raveners: 'TYRANID',
+  'vespid-stingwings': 'TAU',
+  'wrecka-krew': 'ORK',
+  wyrmblade: 'TYRANID',
+  'xv26-stealth-battlesuits': 'TAU',
+};
+const teamAlg = s => TALG[s] || TALG[(TEAMS.find(([, l]) => l.some(t => t[1] === s)) || [])[0]] || '';
 const TEAM = {};
 TEAMS.forEach(([g, l]) => l.forEach(([n, s]) => (TEAM[s] = n)));
 const teamUrl = s => (s && TEAM[s] ? WH + 'kill-teams/' + s : WH + 'nav.html');

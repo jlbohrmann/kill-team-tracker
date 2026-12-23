@@ -19,9 +19,11 @@ function actCtx(a, o) {
 /* unique actions that are not possible within control range of an enemy operative */
 const UANCR = ['opt', 'mia', 'vit', 'tra', 'das', 'ince', 'med'];
 /* control range (1"): the players answer once, moves and fights update the answer */
+const CRWHY = 'an enemy operative is within control range';
 function crWhy(a, o, k) {
   if (a.cr === 1) {
-    if (/^(rep|dash|sht|pick)$/.test(k) || (k === 'chg' && !ctO(a.s, o, 'Mobile'))) return 'an enemy operative is within control range';
+    if (k === 'sht' && wpsOf(a.s, o).some(isWrth)) return ''; // only with this weapon, see wpWhy
+    if (/^(rep|dash|sht|pick)$/.test(k) || (k === 'chg' && !ctO(a.s, o, 'Mobile'))) return CRWHY;
   } else if (a.cr === 0 && /^(fb|fgt)$/.test(k)) return 'no enemy operative is within control range';
   return '';
 }

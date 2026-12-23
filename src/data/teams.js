@@ -524,6 +524,7 @@ const TD = {
       },
       {
         k: 'cher',
+        must: 1,
         n: 'Sanctifier Cherub',
         apl: 2,
         mv: 7,

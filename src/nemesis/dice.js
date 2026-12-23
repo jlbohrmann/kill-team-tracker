@@ -8,7 +8,7 @@ const nAlg = o => (o && o.nem && o.nem.alg) || '';
    if  does this operative have the rule?  n = its name;  t = what the box says
    tg  depends on the target: cleared when another one is selected
    ask the players are asked when they know the damage, so there is no box in the guided attack (ABRX in ui/activation)
-   keep stays ticked for this operative for the whole battle */
+   keep stays ticked for this operative for the whole battle (o.nbx) */
 const NBOX = [
   { k: 'crl', s: '0', tg: 1, if: o => nemHas(o, 'crl'), n: 'Close-range Lethality', t: 'the target is the closest valid one and within 8" (Lethal 5+, or Severe if the weapon already has that)' },
   { k: 'foc', s: '0', if: o => nemHas(o, 'focused') && !frActOf(), n: 'Focused Targeting', t: 'does not apply, it has already performed another action in this activation' },
@@ -23,24 +23,26 @@ const NBOX = [
   { k: 'wsc', s: '1', keep: 1, if: o => nAb(o, 'Shield') && rl(D().aw, 'prc') === 1, n: 'Shield', t: 'it carries a warscythe instead, so Piercing 1 works as usual' },
 ];
 const nBoxFits = (b, side, o) => ((D().mode === 'shoot' ? b.s : b.f) || '').includes(side) && b.if(o);
+const nBoxV = (b, side, o) => !!(b.keep ? o.nbx || {} : dOpt(side))[b.k];
 /* is the box ticked, and does it still apply? */
 function nOn(side, k) {
   const o = nNemG() && dOp(side),
     b = NBOX.find(x => x.k === k);
-  return !!(o && dOpt(side)[k] && nBoxFits(b, side, o));
+  return !!o && nBoxV(b, side, o) && nBoxFits(b, side, o);
 }
 function nOptHtml(side) {
   const o = nNemG() && dOp(side),
     L = o ? NBOX.filter(b => !(b.ask && atkNow()) && nBoxFits(b, side, o)) : [];
   return L.length
-    ? `<div class="row" style="margin-top:6px">${L.map(b => `<label class="ckl"><input type="checkbox" data-df="opt.${side}.${b.k}" ${dOpt(side)[b.k] ? 'checked' : ''}> ${srcB('M')} ${esc(b.n)}: ${esc(b.t)}</label>`).join('')}</div>`
+    ? `<div class="row" style="margin-top:6px">${L.map(b => `<label class="ckl"><input type="checkbox" data-df="opt.${side}.${b.k}" ${nBoxV(b, side, o) ? 'checked' : ''}> ${srcB('M')} ${esc(b.n)}: ${esc(b.t)}</label>`).join('')}</div>`
     : '';
 }
 /* a box was ticked or cleared (keep), a new target was selected (tg) */
 function nBoxSet(side, k, v) {
-  const b = NBOX.find(x => x.k === k),
-    o = dOp(side);
-  if (b && b.keep && o) o.nbx = Object.assign({}, o.nbx, { [k]: v ? 1 : 0 });
+  const o = dOp(side);
+  if (!o || !NBOX.some(b => b.k === k && b.keep)) return;
+  push();
+  o.nbx = Object.assign({}, o.nbx, { [k]: v ? 1 : 0 });
 }
 const nBoxTg = () => NBOX.forEach(b => b.tg && delete dOpt(0)[b.k]);
 /* ---------- what the rules do ---------- */
@@ -90,9 +92,9 @@ const nShield = () => D().mode === 'shoot' && nNemG() && nAb(dOp(1), 'Shield') &
 const nBlock2 = side => nNemG() && nAb(dOp(side), 'Shield') && /shield/i.test((side ? D().dw : D().aw).n || '');
 /* the target cannot be selected, whatever the weapon can do: [rule, reason], or null */
 function nHide() {
-  const c = D().cond,
+  const c = condNow(),
     o = dOp(1);
-  if (D().mode !== 'shoot' || c.tord !== 'C' || !o || c.near2 || !nNemG()) return null;
+  if (D().mode !== 'shoot' || c.tord !== 'C' || !o || c.near2 || wrthOn() || !nNemG()) return null;
   if (nAb(o, 'Stealth Field') && !nOn(1, 'sf3')) return ['Stealth Field', 'With a Conceal order it is not visible to enemy operatives more than 3" away'];
   return nAb(o, 'Small') && c.cover !== 'none' ? ['Small', 'With a Conceal order and in cover it cannot be selected as a valid target (except within 2")'] : null;
 }

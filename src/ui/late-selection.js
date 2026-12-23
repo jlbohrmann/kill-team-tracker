@@ -34,6 +34,7 @@ function ssSelAdv() {
   for (const s of [0, 1]) {
     const p = S.cfg.p[s];
     if (!p.roster.length) return SSL.needOps(pname(s));
+    if (ctVetWhy(s)) return ctVetWhy(s);
     {
       const n = eqCount(p.equip || {});
       if (n > 4) return SSL.eqMax(pname(s), n);
