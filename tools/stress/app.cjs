@@ -1388,7 +1388,8 @@ function LIB(o) {
   /* every tap that changes the game has to leave an undo step. Watched in all parts of the test, reported at the end of each part (worker.cjs) */
   const undoless = new Map(),
     before = new WeakMap(),
-    FREE = /^(start|resetall|newgame|rematch|tosetup|tut|undo|redo|unact|ck$)/, // begin or leave a game, are an undo themselves, or only a list to tick off
+    /* begin or leave a game, are an undo themselves, tick off a list, show or hide the secret Primary Op */
+    FREE = /^(start|resetall|newgame|rematch|tosetup|tut|undo|redo|unact|ck$|peek$)/,
     withoutLog = () => {
       const l = S.g.log;
       S.g.log = 0;
