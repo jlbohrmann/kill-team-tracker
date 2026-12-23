@@ -55,7 +55,7 @@ function nActBox() {
   const N = o.nem,
     npo = !!o.beh && a.ctrl == null && !(N && N.player);
   const t = tplOf(a.s, o);
-  let h = `<div class="box" style="border-color:${col(a.s)}"><div class="row" style="justify-content:space-between"><h3 style="color:${col(a.s)}">${a.ca ? 'Counteraction' : 'Activation'}</h3>${cancelBtn(a)}</div>${ffCard(a.s, o, '')}${a.atk ? '' : fxBox(a.s, o)}`;
+  let h = `<div class="box" style="border-color:${col(a.s)}"><div class="row" style="justify-content:space-between"><h3 style="color:${col(a.s)}">${actTitle(a)}</h3>${cancelBtn(a)}</div>${ffCard(a.s, o, '')}${a.atk ? '' : fxBox(a.s, o)}`;
   if (a.ctrl != null)
     h += `<p class="sm"><b style="color:${col(a.ctrl)}">${esc(pname(a.ctrl))}</b> controls him during this activation as their own operative.</p>`;
   if (N)

@@ -413,7 +413,7 @@ function opsOpt(s, cur) {
   return `<select data-df="${s === 'd' ? 'dop' : 'aop'}" aria-label="Operative"><option value="">No operative selected</option>${G.ops[
     s === 'd' ? D().ds : D().as
   ]
-    .filter(o => !o.inc)
+    .filter(o => !o.inc || isLast(o))
     .map(o => `<option value="${o.id}" ${cur == o.id ? 'selected' : ''}>${esc(o.name)} (${o.w}/${o.mw} W)</option>`)
     .join('')}</select>`;
 }
@@ -584,7 +584,7 @@ function G_op(w) {
   if (!G) return null;
   const s = w === 'd' ? d.ds : d.as,
     id = w === 'd' ? d.dop : d.aop;
-  return id ? G.ops[s].find(o => o.id == id && !o.inc) : null;
+  return id ? G.ops[s].find(o => o.id == id && (!o.inc || isLast(o))) : null;
 }
 function fightRes() {
   const P = fightParts();

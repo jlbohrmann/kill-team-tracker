@@ -182,7 +182,7 @@ async function duel(t, app, x) {
     /* i = the side whose operative did it */
     if (mine.key === 'plague-marines' && had(1 - i, 'poison') && lost(1 - i) && !(o.k === 'champ' && dead[i])) t.check(says(/Grandfather/), 'state.reminder.Grandfather’s Blessing', () => show + ': an operative with a Poison token lost wounds, but the Champion’s healing is not offered');
     if (mine.key === 'goremonger' && o.k === 'inc' && shoot && !i && dead[1]) t.check(says(/Incite the Hunt/), 'state.reminder.Incite the Hunt', () => show + ': not offered after a kill from a distance');
-    if (mine.key === 'sanctifiers' && dead[i] && o.k !== 'reli') t.check(says(/Imperial Cult Devotion/), 'state.reminder.Imperial Cult Devotion', () => show + ': a ready Sanctifier was incapacitated, but the free action is not offered');
+    if (mine.key === 'sanctifiers' && dead[i]) t.check(says(/Imperial Cult Devotion/), 'state.reminder.Imperial Cult Devotion', () => show + ': a ready Sanctifier was incapacitated, but the free action is not offered');
     void its;
   });
   /* 4. the dice helper names no rule that neither of the two operatives has */

@@ -263,10 +263,10 @@ function frActF(a, o) {
   let h = '';
   const s = a.s,
     n = [];
-  if (astartes(s)) n.push(`<b>Astartes:</b> can perform two Shoot or two Fight actions. One of two Shoot actions needs ${esc(tdOf(s).ast.t)}.`);
+  if (astartes(s) && !a.ca) n.push(`<b>Astartes:</b> can perform two Shoot or two Fight actions. One of two Shoot actions needs ${esc(tdOf(s).ast.t)}.`);
   if (ctO(s, o, 'Mobile')) n.push('<b>Mobile:</b> Fall Back costs 1 less AP; can Charge while within control range of an enemy operative.');
   if (ctO(s, o, 'Resolute')) n.push('<b>Resolute:</b> changes to its APL stat are ignored.');
-  if (isT(s, 'sanctifiers')) {
+  if (isT(s, 'sanctifiers') && !a.ca) {
     const r = frOrator(s);
     n.push(
       '<b>Sermon:</b> if activated within 3" of the ORATOR (6" if it\'s the Confessor), it benefits from the SERMON until the end of the activation.' +

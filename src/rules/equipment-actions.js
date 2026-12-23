@@ -58,26 +58,26 @@ function eaHas(s, o, X) {
 /* reason why it is impossible now, '' = possible */
 function eaWhy(a, o, k, apl) {
   const X = EQACT[k];
-  if (k === 'pbar') return actWhy(a, o, 'rep', X.c, apl);
+  if (k === 'pbar') return actWhy(a, o, 'rep', apOf(a, X.c), apl);
   if (stopped(a, 'ua:' + k)) return STOP;
   if (a.acts.some(x => x[0] === 'ua:' + k)) return 'already performed';
   if (a.cr === 1) return CRWHY;
   if (a.gth) return 'Gorethirst: only Charge, Shoot or Fight';
-  if (a.ca && !X.c) return 'only a 1AP action';
+  if (a.ca && !a.int && !X.c) return 'only a 1AP action';
   if (X.eq ? !(g().eq[a.s][X.eq] > 0) : !eaOwn(o, X) && onceUsed(a.s, X.tp)) return X.eq && k !== 'ammo' ? 'no uses left' : 'already used in this Turning Point';
-  return actAP() + X.c > apl ? 'not enough AP' : '';
+  return actAP() + apOf(a, X.c) <= apl ? '' : a.int ? 'only one free action' : 'not enough AP';
 }
 const eaList = (a, o, apl) =>
   Object.entries(EQACT)
     .filter(([, X]) => eaHas(a.s, o, X))
-    .map(([k, X]) => ({ k, n: X.n, c: X.c, u: 1, t: X.t, i: X.i, w: eaWhy(a, o, k, apl) }));
+    .map(([k, X]) => ({ k, n: X.n, c: apOf(a, X.c), u: 1, t: X.t, i: X.i, w: eaWhy(a, o, k, apl) }));
 function eaDo(a, o, k) {
   const X = EQACT[k],
     G = g(),
     s = a.s;
   if (!X || !eaHas(s, o, X) || eaWhy(a, o, k, actCtx(a, o).apl)) return false;
   push();
-  actAdd(k === 'pbar' ? 'rep' : 'ua:' + k, X.c, X.n);
+  actAdd(k === 'pbar' ? 'rep' : 'ua:' + k, apOf(a, X.c), X.n);
   if (k !== 'pbar' && !eaOwn(o, X)) useBook(a.acts.length - 1, [X.eq ? { k: 'eq', s, n: X.eq } : { k: 'tp', s, n: X.tp }]);
   log(o.name + ': ' + X.n);
   if (k === 'pbar') {

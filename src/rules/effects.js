@@ -59,7 +59,7 @@ function fxOwn(s, o) {
   const G = g(),
     a = G.act && G.act.s === s && G.act.id == o.id ? G.act : null,
     L = [];
-  if (o.inc) return L;
+  if (o.inc && !isLast(o)) return L;
   if (isInj(o)) {
     const ig = o.nem ? '' : injIgn(s);
     if (ig) L.push({ c: srcOf(ig), n: ig, t: 'injured, but the changes to its stats are ignored', sh: 'injury ignored', inj: 1 });

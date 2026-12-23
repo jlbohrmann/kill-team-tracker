@@ -286,6 +286,7 @@ function startAct(s, id, ca) {
 }
 /* the caller has already called push() */
 function endAct() {
+  if (g().act.int) return lastEnd();
   if (nem()) return nEndAct();
   const G = g();
   const a = G.act;

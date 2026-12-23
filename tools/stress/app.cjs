@@ -782,6 +782,18 @@ function LIB(o) {
     endNow();
     return T.state();
   };
+  /* "no" to every open question; how many there were */
+  T.refuse = () => {
+    let n = 0;
+    for (let b; n < 20 && (b = $$('#step [data-a="f:pendx"]').find(vis)); n++) b.click();
+    return n;
+  };
+  /* the question about the order, true = it was asked */
+  T.tapOrder = order => {
+    const b = $$(`#step [data-a=order][data-v=${order === 'Engage' ? 'E' : 'C'}]`)[0];
+    if (b) press(b);
+    return !!b;
+  };
   T.orderLocked = () => !$$('#step [data-a=order],#step [data-a=at-ord]').length;
   T.undo = () => void press('[data-a=undo]');
   /* all actions: {key: [label, AP, reason why not]}. The answer about control range is not a rule of the action, so an action counts as
@@ -986,9 +998,10 @@ function LIB(o) {
     return T.weapons(0);
   };
   /* in the guided attack or in the dice helper: [name, disabled] */
-  T.weapons = side => $$(`${G() && G().act && G().act.atk && !G().act.atk.hand ? '#step' : '#p-dice'} [data-a=d-wp][data-w=${side ? 'dw' : 'aw'}]`).map(b => [b.dataset.n, b.disabled]);
+  const attackHere = () => (G() && G().act && G().act.atk && !G().act.atk.hand ? '#step' : '#p-dice');
+  T.weapons = side => $$(`${attackHere()} [data-a=d-wp][data-w=${side ? 'dw' : 'aw'}]`).map(b => [b.dataset.n, b.disabled]);
   T.arm = (side, name) => {
-    const b = $$(`#p-dice [data-a=d-wp][data-w=${side ? 'dw' : 'aw'}]`).find(e => e.dataset.n === name);
+    const b = $$(`${attackHere()} [data-a=d-wp][data-w=${side ? 'dw' : 'aw'}]`).find(e => e.dataset.n === name);
     if (!b) throw Error('weapon is not offered: ' + name);
     press(b);
   };

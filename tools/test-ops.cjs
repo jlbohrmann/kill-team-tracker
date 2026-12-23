@@ -29,6 +29,8 @@ const HELP = () => {
   T.step = (st, tp) => { const G = g(); if (tp) G.tp = tp; G.init = 0; G.act = null; G.pend = []; if (st === 'fire') G.ops.flat().forEach(o => { if (!o.inc) { o.st = 'R'; o.ca = false; } }); enter(st); if (st !== 'init') G.init = 0; flowRender(); };
   /* one mission action; x = {m: marker, v: choice, order, cr, keep: do not end the activation} */
   T.start = (id, x = {}) => { const s = +(id[0] === 'b'); g().turn = s; T.op(id).st = 'R'; render(); T.k(`[data-a=act][data-id=${id}]`); T.k(`[data-a=order][data-v=${x.order || 'C'}]`); T.k(`.crq [data-v="${x.cr || 0}"]`); };
+  /* the same while counteracting: everybody else of the player is expended */
+  T.counter = id => { const s = +(id[0] === 'b'); g().ops[s].forEach(o => { o.st = 'X'; o.order = 'E'; o.ca = false; }); g().turn = s; render(); T.k(`[data-a=ca][data-id=${id}]`); T.k('.crq [data-v="0"]'); };
   T.why = k => { const e = $$(`li[data-why][data-k="op:${k}"]`)[0]; return e ? e.dataset.why : T.has(`[data-a="o:act"][data-k="${k}"]`) ? '' : 'not listed'; };
   T.pick = (k, x = {}) => {
     if (!T.has(`[data-a="o:act"][data-k="${k}"]`) && T.has('[data-a="o:tac"]')) T.k('[data-a="o:tac"]');
@@ -198,6 +200,9 @@ const HELP = () => {
       same(await vt({ 'sab0|0': 1, 'sab0|1': 0 }, 2), 1, 'VP');
     }),
     'Place Devices': tac('ao26', 'Place Devices', async () => { await p.T('step', 'fire', 2); await p.T('act', 'a1', 'Place Device'); same(await vt({ dev0: 1 }, 2), 1, 'VP'); }),
+    'Place Devices while counteracting': tac('ao26', 'Place Devices', async () => {
+      await p.T('step', 'fire', 2); await p.T('counter', 'a1'); await p.T('pick', 'Place Device'); ok(await rev(), 'the action reveals it'); await p.T('stop'); same(await p.ev(() => [!!g().act, T.op('a1').ca]), [false, true], 'the counteraction is over'); same(await vt({ dev0: 1 }, 2), 1, 'VP');
+    }),
     'Intercept Enemy Plans': tac('ao26', 'Intercept Enemy Plans', async () => {
       await p.T('step', 'fire', 2); await p.T('act', 'a1', 'Intercept Enemy Plans', { v: 'b1' }); await p.T('start', 'a2'); await p.T('k', '[data-a="o:act"][data-k="Intercept Enemy Plans"]'); ok(!(await p.T('has', '[data-a="o:v"][data-v=b1]')), 'not the same one twice'); await p.T('k', '[data-a="o:v"][data-v=b2]'); await p.T('stop');
       same(await vt({ plan0: 2 }, 2), 2, 'VP'); await p.T('next'); ok(await p.ev(() => !g().ops[0].some(o => o.tok.carry)), 'the markers are removed');

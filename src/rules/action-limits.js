@@ -20,11 +20,11 @@ const STOP = 'stopped by Commanding Declamation';
 /* the actions it can have wanted to perform: an NPO the next one of its behaviour, otherwise everything that is possible now */
 function stopList(a, o) {
   const q = npoSelf(a, o) && npoNext(a, o);
-  return q ? [q.x] : actsNow(a, o).filter(x => !x.w).concat({ k: 'free', n: 'Free action', c: 0 });
+  return q ? [q.x] : actsNow(a, o).filter(x => !x.w).concat(a.int ? [] : { k: 'free', n: 'Free action', c: 0 });
 }
 const stopHtml = (a, o) =>
   `<div class="box"><h3>Commanding Declamation</h3><p class="sm">${esc(a.abM)}</p><h4 class="ask">Which action did ${esc(o.name)} want to perform?</h4><div class="acts">${stopList(a, o)
-    .map(x => `<button data-a="f:stp" data-k="${esc(stopKey(x))}">${esc(x.n)}<i>${x.c}AP</i></button>`)
+    .map(x => `<button data-a="f:stp" data-k="${esc(stopKey(x))}">${esc(x.n)}<i>${apLab(a, x.c)}</i></button>`)
     .join('')}</div></div>`;
 const heavyOf = str => {
   const m = /Heavy(?: \((Dash|Reposition) only\))?(?=,|$)/.exec(str || '');
@@ -85,6 +85,7 @@ function shootWhy(a, o) {
 /* reason why action k (cost c) is impossible, '' = possible. twice = a rule allows it a second time */
 function actWhy(a, o, k, c, apl, twice) {
   if (stopped(a, k)) return STOP;
+  if (lastWhy(a, k)) return lastWhy(a, k);
   if (didAct(a, k) && !twice) return 'already performed';
   const cr = crWhy(a, o, k);
   if (cr) return cr;
@@ -95,7 +96,7 @@ function actWhy(a, o, k, c, apl, twice) {
   if (a.gth && !/^(chg|sht|fgt)$/.test(k)) return 'Gorethirst: only Charge, Shoot or Fight';
   if (k === 'chg' && o.order === 'C') return 'Conceal order';
   /* a counteraction is no activation: these restrictions do not apply there, the ones of Heavy weapons do */
-  const p = !a.ca && Object.keys(EXCL).find(x => didAct(a, x) && EXCL[x].includes(k));
+  const p = (!a.ca || a.int) && Object.keys(EXCL).find(x => didAct(a, x) && EXCL[x].includes(k));
   if (p) return 'not after ' + ACTN[p];
   if (a.hv && /^(rep|dash|fb|chg)$/.test(k) && k !== a.hv) return 'not after shooting a Heavy weapon';
   if (k === 'sht') {
@@ -103,7 +104,7 @@ function actWhy(a, o, k, c, apl, twice) {
     if (w) return w;
   }
   if (a.ca && c > 1) return 'only a 1AP action';
-  if (actAP() + c > apl) return 'not enough AP';
+  if (actAP() + c > apl) return a.int ? 'only one free action' : 'not enough AP';
   return '';
 }
 /* actions of a counteraction; Wrath of Vengeance allows a second, different one */
@@ -116,7 +117,7 @@ function orderHtml(a, o) {
     return `<p class="sm asum"><span>Order: ${ordSym(o.order)} <b>${ORDN[o.order]}</b></span>${orderLocked(a) || (o.nem && o.nem.tower) ? '' : '<button class="mini" data-a="at-ord">Change</button>'}</p>`;
   if (npoSelf(a, o)) return npoOrderHtml(a, o);
   const b = (v, t) => `<button data-a="order" data-v="${v}" class="${o.order === v ? 'on' : ''}"><b>${ordSym(v)} ${ORDN[v]}</b><span>${t}</span></button>`;
-  return `<h4 class="ask">Which order does ${esc(o.name)} get?</h4><div class="fch2">${b('E', 'All actions allowed, can counteract later.')}${b('C', 'No Charge, no Shoot (except Silent weapons), no counteraction. Not a valid target while in cover.')}</div><p class="hint">It applies until the next activation. Now: ${ORDN[o.order]}.</p>`;
+  return `<h4 class="ask">Which order does ${esc(o.name)} get?</h4><div class="fch2">${b('E', a.int ? 'All actions allowed.' : 'All actions allowed, can counteract later.')}${b('C', a.int ? 'No Charge, no Shoot (except Silent weapons).' : 'No Charge, no Shoot (except Silent weapons), no counteraction. Not a valid target while in cover.')}</div><p class="hint">${a.int ? '' : 'It applies until the next activation. '}Now: ${ORDN[o.order]}.</p>`;
 }
 /* a button with an info button in its corner */
 const withInfo = (b, k, n) => (k ? `<span class="pw">${b}${ib(k, n + ' reveal')}</span>` : b);
@@ -130,7 +131,7 @@ function actsNow(a, o) {
       const c = X.cost(k, c0);
       return { k, n: actName(a, o, k, n), c, w: X.extra(k) || actWhy(a, o, k, c, X.apl, X.twice(k)) };
     })
-    .concat((abOn() && UACT[o.tpl] ? UACT[o.tpl] : []).map(([k, n]) => ({ k, n, c: 1, u: 1, t: UTX[k], i: 'ua|' + k, w: uaWhy(a, o, k) || (ap + 1 > X.apl ? 'not enough AP' : '') })))
+    .concat((abOn() && UACT[o.tpl] ? UACT[o.tpl] : []).map(([k, n]) => ({ k, n, c: 1, u: 1, t: UTX[k], i: 'ua|' + k, w: uaWhy(a, o, k) || (ap + 1 > X.apl ? (a.int ? 'only one free action' : 'not enough AP') : '') })))
     .concat(eaList(a, o, X.apl))
     .concat(opActsNow(a, o));
 }
@@ -139,11 +140,11 @@ function actsHtml(a, o) {
   const L = actsNow(a, o),
     b = x =>
       x.op
-        ? withInfo(`<button data-a="o:act" data-k="${esc(x.n)}">${esc(x.n)}<i>${x.c}AP</i></button>`, opKey(x.op), x.n)
+        ? withInfo(`<button data-a="o:act" data-k="${esc(x.n)}">${esc(x.n)}<i>${apLab(a, x.c)}</i></button>`, opKey(x.op), x.n)
         : x.u
-          ? withInfo(`<button data-a="f:ua" data-k="${x.k}" title="${esc(x.t)}">${esc(x.n)}<i>${x.c}AP</i></button>`, x.i, x.n)
-          : withInfo(`<button data-a="do" data-k="${x.k}" data-c="${x.c}">${esc(x.n)}<i>${x.c}AP</i></button>`, actKey(x.k), x.n);
-  return `<div class="acts">${L.filter(x => !x.w).map(b).join('')}${opTacBtn(a)}${withInfo('<button data-a="do" data-k="free" data-c="0">Free action<i>0AP</i></button>', 'kw|free', 'Free action')}</div>${whyHtml(
+          ? withInfo(`<button data-a="f:ua" data-k="${x.k}" title="${esc(x.t)}">${esc(x.n)}<i>${apLab(a, x.c)}</i></button>`, x.i, x.n)
+          : withInfo(`<button data-a="do" data-k="${x.k}" data-c="${x.c}">${esc(x.n)}<i>${apLab(a, x.c)}</i></button>`, actKey(x.k), x.n);
+  return `<div class="acts">${L.filter(x => !x.w).map(b).join('')}${opTacBtn(a)}${a.int ? '' : withInfo('<button data-a="do" data-k="free" data-c="0">Free action<i>0AP</i></button>', 'kw|free', 'Free action')}</div>${whyHtml(
     L.filter(x => x.w).concat(frWhy(a, o)),
     L.some(x => !x.w),
   )}`;
@@ -161,6 +162,7 @@ const doneHtml = a =>
         )
         .join('')}</div>`
     : '';
+const actTitle = a => (a.int ? 'Free action' : a.ca ? 'Counteraction' : 'Activation');
 const cancelBtn = a => (canUnact() ? `<button data-a="unact">${a.ca ? 'Cancel counteraction' : 'Cancel activation'}</button>` : '');
 /* Gorethirst: this player may counteract with one operative with a Conceal order */
 const gorethirst = s => {

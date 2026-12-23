@@ -1,7 +1,8 @@
 /* ui/activation: The fixed steps of an activation (start effects, order, control range, action, end), the moment of each Firefight Ploy, and what happens after every tap */
 /* G.act = {s, id, acts: [[key, AP, name, came with a rule, control range before, uses (rules/used-up), weapon (rules/action-limits),
    event of the op, marker picked up (both ui/ops), a rule has inflicted damage after it (rules/harm)]], ca: counteraction,
-   ok: order given, cr: enemy within control range (null = not asked yet, 0, 1), atk: attack being resolved (dice/attack.js), endQ: "end with unused AP?" is open} */
+   ok: order given, cr: enemy within control range (null = not asked yet, 0, 1), atk: attack being resolved (dice/attack.js), endQ: "end with unused AP?" is open,
+   int: no activation, but the free action of an incapacitated operative that interrupts one (rules/last-action)} */
 /* ---------- costs and limits of the active operative, the same for normal and Nemesis games ---------- */
 function actCtx(a, o) {
   const G = g(),
@@ -10,8 +11,8 @@ function actCtx(a, o) {
     pl = nm ? !o.dc && !o.beh && !N : !o.beh;
   return {
     pl,
-    apl: a.ca ? caAP(a) : nm && a.apl != null ? a.apl : nm && N && N.player ? Math.max(0, 5 - (o.apu || 0)) : frApl(a, o),
-    cost: (k, c) => (nm && k === 'mis' && G.nm === 'no4' ? a.dem || 1 : pl ? frCost(a, o, k, c) : k === 'sht' && didAct(a, k) && (shot2(a.s, o) || {}).plus ? c + 1 : c),
+    apl: a.int ? 1 : a.ca ? caAP(a) : nm && a.apl != null ? a.apl : nm && N && N.player ? Math.max(0, 5 - (o.apu || 0)) : frApl(a, o),
+    cost: (k, c) => (a.int ? apOf(a, c) : nm && k === 'mis' && G.nm === 'no4' ? a.dem || 1 : pl ? frCost(a, o, k, c) : k === 'sht' && didAct(a, k) && (shot2(a.s, o) || {}).plus ? c + 1 : c),
     twice: k => !a.ca && (((nm || o.card) && a.acts.filter(x => sameAct(x[0], k)).length < nTwice(o, k === 'door' ? 'fgt' : k)) || (pl && frTwice(a, k))),
     extra: k => (k !== 'mis' ? '' : nm ? nMisWhy(a) : jmOn() ? jmWhy(a) : ''),
   };
@@ -36,7 +37,7 @@ function actOpen(a, o) {
   if (G.pend && G.pend.length) return 'First answer the question above.';
   if (a.wait) return 'First choose what happens with the operative in reserve.';
   if (blazeDue(a, o)) return 'First roll the Blaze damage.';
-  if (!a.ca && !a.ok) return 'First choose the order.';
+  if ((!a.ca || a.int) && !a.ok) return 'First choose the order.';
   if (a.atk) return 'First finish the attack.';
   if (a.d3s && a.d3s.length) return 'First roll the dice above.';
   if (a.uaPick) return 'First select the target above.';
@@ -63,12 +64,12 @@ function actBody(a, o, npoTxt, mid) {
   if (a.blz) h += `<p class="sm"><span class="wtag">Blaze</span> D3 = ${a.blz} damage deducted.</p>`;
   if (!a.ca && frOn() && o.tok && o.tok.poison && a.bk && a.bk.hurt) h += '<p class="hint"><span class="wtag">Poison</span> 1 damage on activation was deducted automatically.</p>';
   if (X.pl && !a.acts.length) h += frBlazeHtml(a, o);
-  if (!a.ca) {
-    if (npoTxt) h += npoTxt;
+  if (!a.ca || a.int) {
+    h += a.int ? lastHtml(a, o) : npoTxt || '';
     h += orderHtml(a, o);
     if (!a.ok) return h;
   } else h += `<p class="sm">One free action for 1AP${a.wr ? ', and a second, different one (Wrath of Vengeance)' : ''}. It moves no more than <b>2"</b> in total. No Guard action.${a.gth ? ' Gorethirst: only Charge, Shoot or Fight.' : ''}</p>`;
-  h += `<p class="sm asum"><span>${a.ca ? 'Counteraction' : X.apl === 1 ? 'Action point' : 'Action points'}: <b>${Math.max(0, X.apl - ap)}</b> of ${X.apl} left</span></p><div class="apbar">${Array.from({ length: Math.max(1, X.apl) }, (_, i) => `<span class="${i < ap ? 'u' : ''}"></span>`).join('')}</div>`;
+  h += `<p class="sm asum"><span>${a.int ? 'Free action' : a.ca ? 'Counteraction' : X.apl === 1 ? 'Action point' : 'Action points'}: <b>${Math.max(0, X.apl - ap)}</b> of ${X.apl} left</span></p><div class="apbar">${Array.from({ length: Math.max(1, X.apl) }, (_, i) => `<span class="${i < ap ? 'u' : ''}"></span>`).join('')}</div>`;
   if (a.atk) return h + atkHtml(a, o);
   h += doneHtml(a);
   if (a.d3s && a.d3s.length) return h + d3Act(a);
@@ -80,6 +81,7 @@ function actBody(a, o, npoTxt, mid) {
   if (a.dcl) return h + stopHtml(a, o);
   if (a.uaM || a.sgvl || a.abM) h += [a.uaM, a.sgvl, a.abM].filter(Boolean).map(x => `<p class="sm"><b>${esc(x)}</b></p>`).join('');
   if (a.endQ) return h + endAsk(a, o, X.apl - ap);
+  if (a.int && ap) return h + lastBtn(o, 1);
   if (a.cr == null) h += crAsk(o);
   else {
     h += `<p class="sm asum"><span>Enemy within control range (1"): <b>${a.cr ? 'yes' : 'no'}</b></span><button class="mini" data-a="at-cr">Change</button></p>${npoSelf(a, o) ? '' : `<h4 class="ask">${a.acts.length ? 'Next action' : 'First action'} of ${esc(o.name)}</h4>`}`;
@@ -89,6 +91,7 @@ function actBody(a, o, npoTxt, mid) {
     h += ffPloys(a);
   }
   if (a.cr != null && npoSelf(a, o) && npoNext(a, o)) return h;
+  if (a.int) return h + lastBtn(o);
   const none = a.ca && !a.acts.length;
   return h + `<div class="row" style="margin-top:10px"><button ${actCan(a, o) ? '' : 'class="pri"'} data-a="endact">${none ? 'Pass, no counteraction' : a.ca ? 'End counteraction' : 'End activation'}</button></div>`;
 }
@@ -160,7 +163,7 @@ function ployWhen(s, x) {
     own = (a.ctrl != null ? a.ctrl : a.s) === s;
   if (M.at === 'act' || M.at === 'start') {
     if (!own || !isTeamOp(o)) return 'During the activation of your own operative';
-    if (M.ca && !a.ca) return 'When your operative counteracts';
+    if (M.ca && (!a.ca || a.int)) return 'When your operative counteracts';
     if (M.at === 'start' && a.acts.length) return 'Only before its first action';
     if (a.atk && !a.atk.hand) return 'Before or after an action';
     return M.if ? M.if(a, o) : '';
@@ -288,6 +291,7 @@ function incScan() {
   G.iqv = 1; // games saved before this version: nobody is asked about earlier losses
   if (G.step !== 'fire') return;
   q.forEach(([s, o]) => {
+    if (s < 2 && !gbNpo(s)) lastScan(s, o);
     if (o.tok && o.tok.carry) abPend('carry', s, o.id, `${o.name} is incapacitated and carried a marker. ${pname(s)} places the marker within its control range before the operative is removed.`);
     if (nemHas(o, 'violent')) harmAsk('blow', s, o, { txt: o.name + ' is incapacitated.' });
     if (s > 1 || gbNpo(s) || !isTeamOp(o)) return;
@@ -337,6 +341,11 @@ function actEnd() {
     o = actOp(),
     X = actCtx(a, o);
   if (actOpen(a, o)) return;
+  if (a.int) {
+    push();
+    log(o.name + ': ' + (a.acts.filter(x => x[1]).map(x => x[2]).join(', ') || 'no action') + ', then it is removed');
+    return lastEnd();
+  }
   if (a.ca && !a.acts.length) {
     push();
     log(o.name + ' does not counteract');

@@ -7,6 +7,13 @@ const AoD = 'angel-of-death',
   PM = 'plague-marines',
   GM = 'goremonger',
   SA = 'sanctifiers';
+/* the rest of a guided attack: these attack dice, all other dice as low as possible, "no" to all ploys; until = stops as soon as this is true */
+const LOW = Array(12).fill(1);
+async function play(s, dice, until) {
+  await s.run('dice', dice.concat(LOW));
+  for (let n = 0; n < 12 && (await s.run('next')) && !(until && (await until())); n++) await s.run('dice', LOW);
+  await s.run('dice', []);
+}
 const NAME = { rep: 'Reposition', dash: 'Dash', fb: 'Fall Back', chg: 'Charge', sht: 'Shoot', fgt: 'Fight', pick: 'Pick Up Marker', place: 'Place Marker' };
 /* actions that cannot follow each other in one activation (core rules) */
 const NOT = { rep: ['fb', 'chg'], dash: ['chg'], fb: ['rep', 'chg'], chg: ['rep', 'dash', 'fb'], pick: ['place'] };
@@ -712,6 +719,161 @@ const RULES = [
     await s.run('activate', s.a, 'Engage');
     s.ok((await s.run('range')).near.sht, 'a second time in the battle within control range');
     s.is((await s.run('range')).far.sht, '', 'Holy light without an enemy within control range');
+  }],
+  ['last.action', 'Imperial Cult Devotion: a ready Sanctifier that is incapacitated performs one free action, not Fight, with any order; then it is removed and the enemy operative goes on', async s => {
+    await s.meet([SA, 'reli'], [AoD, 'iw'], { active: 1 });
+    const id = await s.run('idOf', 0, 'miss'),
+      act = async () => (await s.run('state')).act || {},
+      asked = async () => (await s.run('state')).pend.some(p => /Devotion/.test(p));
+    /* the target is shot in the guided attack; dice = attack dice, one save that fails */
+    await s.run('put', id, { w: 1, order: 'Conceal' });
+    await s.run('act', 'sht', 1);
+    await s.run('pickTarget', id);
+    await s.run('arm', 0, 'Bolt rifle');
+    await play(s, [6, 6, 6, 6], asked);
+    s.is([(await s.op(id)).dead, await asked()], [true, true], 'incapacitated by the shot, free action offered');
+    const was = await s.run('state');
+    await s.run('tap', 'Perform the free action');
+    s.is([(await act()).id, (await s.op(id)).dead], [id, true], 'operative that acts now, still incapacitated');
+    s.ok(await s.run('tapOrder', 'Engage'), 'its order cannot be changed');
+    const l = await s.run('actions');
+    s.is(['fgt', 'door', 'rep', 'dash', 'chg', 'sht'].map(k => !(l[k] || [0, 0, 'missing'])[2]), [false, false, true, true, true, true], 'Fight, Door Fight, Reposition, Dash, Charge, Shoot possible');
+    /* its shot: it is injured (0 wounds), so its weapons hit on 5+; every dice that is not a hit is a miss */
+    const name = (await s.run('weaponsOf', id)).find(w => /^Plasma gun \(standard/.test(w[0]))[0];
+    await s.run('act', 'sht', 1);
+    await s.run('pickTarget', s.b);
+    await s.run('arm', 0, name);
+    await play(s, [4, 4, 4, 5]);
+    const w = await s.op(s.b);
+    s.is(w.mw - w.w, 4, 'damage of 4 4 4 5 with the plasma gun (4 per normal success)');
+    const l2 = await s.run('actions');
+    s.is(Object.keys(l2).filter(k => !l2[k][2]), [], 'actions that are possible after the free one');
+    await s.run('tap', 'Remove ');
+    /* the enemy operative goes on where it was, after the other questions about the loss */
+    const now = await s.run('state');
+    s.is([now.act && now.act.id, now.act && now.act.done, now.turn, now.cp], [s.b, ['sht'], was.turn, was.cp], 'active operative, its actions, side, CP after the free action');
+    s.is([(await s.op(id)).dead, (await s.op(id)).w, (await s.op(id)).countered], [true, 0, false], 'the Sanctifier: incapacitated, wounds, has counteracted');
+    s.is(now.pend, was.pend.filter(p => !/Devotion/.test(p)), 'open questions after the free action');
+    await s.run('refuse');
+    await s.run('act', 'rep');
+    const end = await s.run('end');
+    s.is([end.act, end.turn], [null, 0], 'after the activation: active operative, next player');
+  }],
+  ['last.back', 'Imperial Cult Devotion: undo leads back step by step, "No" removes the operative at once', async s => {
+    await s.meet([SA, 'reli'], [AoD, 'iw'], { active: 1 });
+    const id = await s.run('idOf', 0, 'miss'),
+      used = async () => /Imperial Cult Devotion used/.test(JSON.stringify(await s.run('shown', s.a)));
+    await s.run('hit', { mode: 'shoot', att: s.b, def: id, weapon: 'Bolt rifle', a: [6, 6, 6, 6], d: [1, 1, 1] });
+    const q = await s.run('state');
+    s.ok(q.pend.some(p => /Devotion/.test(p)), 'not offered');
+    await s.run('tap', 'Perform the free action');
+    s.ok(await used(), 'the Reliquant does not show that the rule is used');
+    await s.run('undo');
+    const u = await s.run('state');
+    s.is([u.act && u.act.id, u.pend.length, await used()], [s.b, q.pend.length, false], 'after undo: active operative, open questions, used');
+    await s.run('tap', 'Remove ');
+    const n = await s.run('state');
+    s.is([n.act && n.act.id, n.pend.length, await used()], [s.b, q.pend.length - 1, false], 'removed without the free action: active operative, open questions, used');
+  }],
+  ['last.death', 'Imperial Cult Devotion: the enemy operative dies by the free Shoot action, its activation ends', async s => {
+    await s.meet([SA, 'reli'], [AoD, 'iw'], { active: 1 });
+    const id = await s.run('idOf', 0, 'miss');
+    await s.run('hit', { mode: 'shoot', att: s.b, def: id, weapon: 'Bolt rifle', a: [6, 6, 6, 6], d: [1, 1, 1] });
+    await s.run('put', s.b, { w: 1 });
+    await s.run('tap', 'Perform the free action');
+    await s.run('tapOrder', 'Engage');
+    await s.run('hit', { mode: 'shoot', att: id, def: s.b, weapon: 'Plasma gun (standard)', a: [6, 6, 6, 6], d: [1, 1, 1] });
+    s.is([(await s.op(s.b)).dead, (await s.run('state')).act.id], [true, id], 'enemy operative incapacitated, operative that acts');
+    await s.run('tap', 'Remove ');
+    const x = await s.run('state');
+    s.is([x.act, x.turn], [null, 0], 'active operative, next player');
+  }],
+  ['last.own', 'Imperial Cult Devotion in its own activation (still ready): a Shoot action it has already performed is not possible again', async s => {
+    await s.meet([SA, 'reli'], [AoD, 'iw']);
+    const id = await s.run('idOf', 0, 'miss');
+    await s.run('activate', id, 'Engage');
+    await s.run('act', 'sht');
+    await s.run('hit', { mode: 'shoot', att: id, def: s.b, weapon: 'Plasma gun (standard)', a: [1, 1, 1, 1], d: [6, 6, 6] });
+    await s.run('act', 'fgt', 0, 1);
+    await s.run('hit', { mode: 'fight', att: id, def: s.b, weapon: 'Gun butt', defWeapon: 'Fists', a: [1, 1, 1], b: [6, 6, 6, 6] });
+    if (!(await s.op(id)).dead) return s.no('the Missionary survived');
+    s.is((await s.run('state')).act, null, 'its activation has ended');
+    await s.run('tap', 'Perform the free action');
+    await s.run('tapOrder', 'Engage');
+    const l = await s.run('actions');
+    s.is(['sht', 'rep', 'fgt'].map(k => !(l[k] || [0, 0, 'missing'])[2]), [false, true, false], 'Shoot, Reposition, Fight possible');
+    await s.run('act', 'rep');
+    await s.run('press', '#step [data-a=w][data-d="1"]'); // a regained wound does not save it
+    await s.run('tap', 'Remove ');
+    const x = await s.run('state');
+    s.is([x.act, x.turn, (await s.op(id)).dead], [null, 1, true], 'active operative and next player afterwards, incapacitated');
+  }],
+  ['last.blast', 'Imperial Cult Devotion during a shot with Blast: the free action comes first, then the next target', async s => {
+    await s.meet([SA, 'reli'], [AoD, 'iw'], { active: 1, equip: [[], ['frag']] });
+    const [id, two] = [await s.run('idOf', 0, 'miss'), await s.run('idOf', 0, 'prea')],
+      asked = async () => (await s.run('state')).pend.some(p => /Devotion/.test(p));
+    await s.run('put', id, { w: 1 });
+    await s.run('act', 'sht', 1);
+    await s.run('pickTarget', id);
+    await s.run('arm', 0, 'Frag grenade');
+    await play(s, [6, 6, 6, 6], asked);
+    await s.run('tap', 'Perform the free action');
+    await s.run('tapOrder', 'Conceal');
+    await s.run('act', 'dash');
+    await s.run('tap', 'Remove ');
+    await s.run('refuse');
+    s.ok(/another operative hit/.test(await s.run('text', '#step')), 'the shot does not go on with the next target');
+    s.ok(!(await s.run('aims')).includes(id), 'the incapacitated operative can be hit again');
+    await s.run('pickTarget', two);
+    s.ok(/Blast 2".*Saturate/.test(await s.run('text', '#step')), 'the weapon has changed');
+  }],
+  ['last.self', 'Imperial Cult Devotion: also for the Reliquant itself, for damage outside of attacks, only for ready operatives and once per Turning Point', async s => {
+    const asked = async () => (await s.run('state')).pend.filter(p => /Devotion/.test(p)).length,
+      shot = id => s.run('hit', { mode: 'shoot', att: s.b, def: id, weapon: 'Bolt rifle', a: [6, 6, 6, 6], d: [1, 1, 1] });
+    await s.meet([SA, 'reli'], [AoD, 'iw'], { active: 1 });
+    await s.run('put', s.a, { w: 1 });
+    await shot(s.a);
+    s.is(await asked(), 1, 'the Reliquant is incapacitated: offered');
+    await s.meet([SA, 'reli'], [AoD, 'iw'], { active: 1 });
+    const l = (await s.run('state')).ops[0].filter(o => o.id !== s.a && o.tpl !== 'mira').map(o => o.id);
+    await s.run('put', l[0], { w: 1, ready: 0 });
+    await shot(l[0]);
+    s.is(await asked(), 0, 'an expended operative is incapacitated: offered');
+    await s.meet([SA, 'reli'], [PM, 'champ']);
+    const p = (await s.run('state')).ops[0].filter(o => o.id !== s.a && o.tpl !== 'mira').map(o => o.id)[0];
+    await s.run('put', p, { w: 1, tok: { poison: 1 } });
+    await s.run('activate', p, 'Engage');
+    s.is([(await s.op(p)).dead, await asked()], [true, 1], 'incapacitated by Poison when it is activated: dead, offered');
+  }],
+  ['last.npo', 'Imperial Cult Devotion against NPOs and in a Nemesis mission: the turn of the NPO goes on after the free action', async s => {
+    const d = s.t.data,
+      kt = D.rosters(d.teams.find(x => x.key === SA)).find(l => l.includes('reli') && l.includes('miss')),
+      card = d.core.find(c => c.n === 'Trooper, Marksman') || d.core[0];
+    for (const mode of ['pve', 'njo']) {
+      await s.run('start', mode === 'pve' ? { mode, mission: 'breach', teams: [SA, ''], rosters: [kt], npo: [{ id: 'n0', card: card.k, name: 'A' }, { id: 'n1', card: card.k, name: 'B' }] } : { mode, nm: 'jo1', nalg: 'CHAOS', teams: [SA, ''], rosters: [kt], nnpo: [{ k: 'legionary' }] }, 'fire', {});
+      const l = (await s.run('state')).ops,
+        id = l[0].find(o => o.tpl === 'miss').id;
+      if (mode === 'pve') await s.run('activate', l[1][0].id, 'Engage');
+      else {
+        await s.run('stack', 1, [1, 12]);
+        await s.run('byCard', (await s.run('draw', 1)).offers[0][0], 'Engage');
+      }
+      const was = (await s.run('state')).act,
+        npo = was.id;
+      await s.run('put', id, { w: 1 });
+      const w = (await s.run('weaponsOf', npo)).find(x => x[1] === 'R');
+      await s.run('hit', { mode: 'shoot', att: npo, def: id, weapon: w[0], a: [6, 6, 6, 6, 6], d: [1, 1, 1] });
+      await s.run('tap', 'Perform the free action');
+      await s.run('tapOrder', 'Conceal');
+      s.is(((await s.run('state')).act || {}).id, id, mode + ': operative that performs the free action');
+      await s.run('act', 'rep');
+      await s.run('tap', 'Remove ');
+      await s.run('refuse');
+      const x = await s.run('state');
+      s.is([x.act && x.act.id, x.act && x.act.done.length], [npo, was.done.length], mode + ': active operative afterwards, its actions');
+      const e = await s.run('end');
+      s.is(e.act, null, mode + ': the turn of the NPO can be ended');
+    }
   }],
   ['select', 'Player against player: operatives are selected after the drop zones; the battle is played with them and nothing resets them later', async s => {
     const [a, b] = [AoD, PM].map(k => D.rosters(s.t.data.teams.find(x => x.key === k))),

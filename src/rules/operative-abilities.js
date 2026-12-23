@@ -161,6 +161,7 @@ function abPendHtml() {
     no = l => `<button data-a="f:pendx" data-i="${i}">${l}</button>`;
   if (p.k === 'carry') return box(`<p class="sm">${esc(p.txt)}</p><div class="row"><button class="pri" data-a="f:pendx" data-i="${i}">Marker placed</button></div>`);
   if (p.k === 'harm') return box(harmHtml(p, i));
+  if (p.k === 'last') return box(lastAsk(p, i));
   if (p.k === 'op' || p.k === 'opr') return box(opPendHtml(p));
   if (p.k === 'ploy') {
     const x = S.cfg.p[p.s].ploys.find(y => y.n === p.n);
@@ -202,20 +203,6 @@ function abAfter(att, def, as, ds, wa, dmg, crit) {
           ' is within 7", it regains up to ' +
           Math.min(dmg, 3) +
           ' lost wounds (max. 3 per turning point).',
-      );
-  }
-  if (def.inc && def.st === 'R' && isT(ds, 'sanctifiers') && isTeamOp(def)) {
-    const r = alive(ds).find(x => x.tpl === 'reli');
-    if (r && !tokUsed(r, 'icd'))
-      abPend(
-        'icd',
-        ds,
-        0,
-        'Imperial Cult Devotion: ' +
-          def.name +
-          ' was ready. If ' +
-          r.name +
-          ' is within 6" and visible, it can perform one free action (excluding Fight) before it\'s removed, and can change its order to do so.',
       );
   }
   if (!att) return;
@@ -466,7 +453,7 @@ function onFrClick(k, t) {
         ap = o.nem ? o.nem.ctl : frApl(G.act, o);
       const ok = r > ap;
       G.act.abM = `Commanding Declamation: D6 = ${r} ${ok ? '>' : '≤'} ${o.nem ? 'Control' : 'APL'} ${ap}: ${
-        ok ? `it cannot perform that action, the AP are spent${G.act.ca ? ' and the counteraction ends' : ''}. Used up for this battle.` : 'no effect'
+        ok ? `it cannot perform that action, the AP are spent${G.act.int ? ' and it is removed' : G.act.ca ? ' and the counteraction ends' : ''}. Used up for this battle.` : 'no effect'
       }`;
       const cf = alive(s).find(x => x.tpl === 'conf');
       if (ok && cf) tokUse(cf, 'decl');
@@ -482,7 +469,7 @@ function onFrClick(k, t) {
       push();
       a.dcl = 0;
       actAdd('no:' + stopKey(x), x.c, x.n + ' (stopped)');
-      a.abM = `Commanding Declamation: ${x.n} is not performed, ${x.c}AP are spent.`;
+      a.abM = `Commanding Declamation: ${x.n} is not performed${a.int ? '' : `, ${x.c}AP are spent`}.`;
       log(o.name + ': ' + a.abM);
       if (a.ca) actEnd();
       return true;
@@ -512,11 +499,7 @@ function onFrClick(k, t) {
           x.gore++;
           log(x.name + ': Incite the Hunt, Gore Tank increases');
         }
-      } else if (p.k === 'icd') {
-        const r = alive(p.s).find(x => x.tpl === 'reli');
-        if (r) tokUse(r, 'icd');
-        log('Imperial Cult Devotion used');
-      }
+      } else if (p.k === 'last') lastStart(p);
       return true;
     }
     case 'pendx': {
