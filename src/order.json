@@ -26,6 +26,7 @@
     "rules/rule-info",
     "rules/faction-rules",
     "rules/operative-abilities",
+    "rules/ploy-price",
     "rules/equipment-info",
     "rules/tokens",
     "rules/effects",

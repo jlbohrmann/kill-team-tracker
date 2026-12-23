@@ -75,18 +75,13 @@ function unPloy(s, id) {
     if (G.paid) delete G.paid[s][id];
   }
   G.cp[s] += pd.c;
-  if (pd.hl) G.hlFree[s] = 1;
+  if (pd.w) wayMark(s, x, pd.w, 0);
   if (pd.sc) G.freeP[s] = true;
   if (G.act && G.act.fp) G.act.fp = G.act.fp.filter(y => !(y[0] === s && y[1] === x.n));
   if (G.pch) delete G.pch[s][x.n];
   if (x.n === 'Adaptive Tactics' && G.ctTmp) delete G.ctTmp[s];
   if (x.n === 'Gorethirst') G.gth = null;
   if (x.n === 'Wrath of Vengeance' && G.act) delete G.act.wr;
-  if (x.n === 'Combat Doctrine' && G.dwU && G.dwU.s === s) {
-    G.cp[s] = Math.max(0, G.cp[s] - 1);
-    delete G.dw[s][G.dwU.v];
-    G.dwU = null;
-  }
   if (G.step === 'gambit' && x.t === 'S') gbBack(s);
   if (x.t === 'F') ployFx(s, x.n, 1);
   log(pname(s) + ' takes back ' + x.n + (pd.c ? ' (' + pd.c + 'CP refunded)' : ''));
@@ -101,10 +96,10 @@ function unAct() {
     a = G.act,
     o = G.ops[a.s].find(x => x.id == a.id),
     b = a.bk || {};
-  ['order', 'mania', 'optics', 'incv', 'ape'].forEach(k => (b[k] === undefined ? delete o[k] : (o[k] = b[k])));
+  ['order', 'mania', 'optics', 'incv', 'ape', 'mir'].forEach(k => (b[k] === undefined ? delete o[k] : (o[k] = b[k])));
   delete o.incvA;
   if (b.res) o.res = 1;
-  if (b.hurt) o.w = Math.min(o.mw, o.w + 1);
+  if (b.hurt) o.w = Math.min(o.mw, o.w + b.hurt);
   if (b.pend) G.pend = (G.pend || []).filter(p => !b.pend.includes(p.id));
   if (b.heal) o.w = Math.max(1, o.w - b.heal);
   if (b.bid) G.mv.neg[b.bid[0]] += b.bid[1];
@@ -130,6 +125,7 @@ function unDo(i) {
   if (x[0] === 'fgt') {
     const f = a.acts.filter(y => y[0] === 'fgt');
     if (f.length === 1) f[0][1] = Math.max(1, f[0][1]);
+    delete a.fgx;
   }
   if (x[0] === 'pick' || x[0] === 'place') tokCarry(a.s, o, x[0] === 'pick' ? 0 : 1);
   if (x[0] === 'mis' && nNemG()) nMisUndo();

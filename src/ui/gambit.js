@@ -60,10 +60,12 @@ function gbWhy() {
   if (!b.end && primMissing(b.t)) return pname(b.t) + ' must still choose a Primary Op: tap Crit Op, Tac Op or Kill Op above.';
   return b.end ? '' : 'Alternate using gambits until both players pass in succession.';
 }
-/* reason why a ploy can't be used right now, '' = possible */
-function ployWhy(s, x) {
+/* reason why a ploy can't be used right now, '' = possible; w = a way to use it that comes from an ability (rules/ploy-price) */
+function ployWhy(s, x, w) {
   const G = g();
-  if (x.t === 'S') {
+  if (x.t === 'S' && w && w.k === 'hl') {
+    if (G.step !== 'fire') return 'When an operative is activated';
+  } else if (x.t === 'S') {
     if (G.step !== 'gambit') return 'Strategy Ploys are used in the Gambit step';
     if (G.tp === 1 && (plx(s, x.n) || {}).no1) return 'Cannot be used in TP 1';
     const b = gbG();
@@ -75,7 +77,7 @@ function ployWhy(s, x) {
     const r = ployWhen(s, x);
     if (r) return r;
   }
-  return G.cp[s] < (freeP(s, x) ? 0 : +x.c) ? 'Not enough CP' : '';
+  return G.cp[s] < (w ? w.c : freeP(s, x) ? 0 : +x.c) ? 'Not enough CP' : '';
 }
 const spent = (s, x) => !!g().used[s][x.id] && x.id !== 'cr';
 function ployBtns(s, type, only, head) {
@@ -93,7 +95,7 @@ function ployBtns(s, type, only, head) {
         info = ib(cr ? 'cr' : 'p|' + s + '|' + x.n, x.n + ' reveal');
       if (spent(s, x))
         return `<span class="pw"><button data-a="unploy" data-s="${s}" data-id="${esc(x.id)}" class="done" title="Used. Tap to take it back.">${esc(x.n)}<i>✓</i></button>${info}</span>`;
-      return `<span class="pw"><button data-a="ploy" data-s="${s}" data-id="${esc(x.id)}" title="${esc(why || (cr ? 'Re-roll one attack or defence dice' : plk(s, x)))}" ${why ? 'disabled' : ''}>${esc(x.n)}<i>${freeP(s, x) ? '0CP' : +x.c + 'CP'}</i></button>${info}</span>${
+      return `<span class="pw"><button data-a="ploy" data-s="${s}" data-id="${esc(x.id)}" title="${esc(why || (cr ? 'Re-roll one attack or defence dice' : plk(s, x)))}" ${why ? 'disabled' : ''}>${esc(x.n)}<i>${freeP(s, x) ? '0CP' : +x.c + 'CP'}</i></button>${info}</span>${wayBtns(s, x)}${
         cr && n ? `<button data-a="unploy" data-s="${s}" data-id="cr">Command Re-roll used ${n}×<i>take back 1</i></button>` : ''
       }`;
     })
@@ -104,7 +106,7 @@ function ployChoices(s, type, name) {
   const G = g();
   if (gbNpo(s)) return '';
   return S.cfg.p[s].ploys
-    .filter(x => x.t === type && G.used[s][x.id] && (!name || x.n === name))
+    .filter(x => x.t === type && G.used[s][x.id] && (name ? x.n === name : !wayFixed(s, x)))
     .map(x => {
       const X = plx(s, x.n) || {};
       let h = '';
@@ -143,7 +145,7 @@ function gambitHtml(npoHtml) {
       h += `${pm ? primAsk(t) : ''}${ployBtns(t, 'S')}${frGambit(t)}<div class="row" style="margin-top:8px"><button class="pri" data-a="gb-pass" ${pm ? 'disabled' : ''}>Pass</button><button data-a="gb-other" title="A gambit the tracker doesn't list, for example from a Tac Op, equipment or a team rule">Other gambit used</button></div>${pm ? `<p class="hint">${esc(pname(t))} can pass after choosing a Primary Op at the top of this box.</p>` : ''}`;
     h += '</div>';
   }
-  h += [0, 1].map(s => ployChoices(s, 'S') + frDw(s)).join('');
+  h += [0, 1].map(s => ployChoices(s, 'S')).join('');
   const used = [0, 1].filter(s => !gbNpo(s) && S.cfg.p[s].ploys.some(x => x.t === 'S' && G.used[s][x.id]));
   if (used.length)
     h += `<div class="box"><h3>Used this Turning Point</h3>${used

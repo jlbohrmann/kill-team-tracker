@@ -106,7 +106,7 @@ function uaPickHtml(a, o) {
    A reaction of a killzone, such as Guard after an enemy action in close quarters, would be one more moment here. */
 const MOM = {
   'angel-of-death': {
-    'Adjust Doctrine': { at: 'act', if: a => (S.cfg.p[a.s].ploys.some(x => x.n === 'Combat Doctrine' && g().used[a.s][x.id]) ? '' : 'Combat Doctrine was not used in this Turning Point') },
+    'Adjust Doctrine': { at: 'act', if: a => (a.ca ? 'Only during an activation, not when counteracting' : S.cfg.p[a.s].ploys.some(x => x.n === 'Combat Doctrine' && g().used[a.s][x.id]) ? '' : 'Combat Doctrine was not used in this Turning Point') },
     'Transhuman Physiology': { at: 'def', by: 'd', m: 's', if: () => (atkNum('dn') ? '' : 'No normal success to change') },
     'Shock Assault': { at: 'roll2', by: 'a', m: 'f', if: a => (didAct(a, 'chg') ? '' : 'Only after a Charge in this activation') },
     'Wrath of Vengeance': { at: 'act', ca: 1, if: a => (a.acts.length > 1 ? 'Already two actions' : '') },
@@ -168,7 +168,7 @@ function rxList() {
     .filter(s => s < 2 && S.cfg.p[s] && !gbNpo(s))
     .flatMap(s =>
       S.cfg.p[s].ploys
-        .filter(x => x.t === 'F' && momOf(s, x.n) && !momOf(s, x.n).bar && !G.used[s][x.id] && !(t.rx || {})[s + x.n] && !(t.rx1 || {})[s + x.n] && !ployWhy(s, x) && rxFits(s, x.n))
+        .filter(x => x.t === 'F' && momOf(s, x.n) && !momOf(s, x.n).bar && !G.used[s][x.id] && !(t.rx || {})[s + x.n] && !(t.rx1 || {})[s + x.n] && ployOpen(s, x) && rxFits(s, x.n))
         .map(x => ({ s, x })),
     );
 }
@@ -181,14 +181,14 @@ function rxHtml() {
     X = plx(s, x.n) || {},
     G = g(),
     more = G.act.atk.st === 'strike';
-  return `<div class="box react" style="--c:${col(s)}"><h3>${esc(pname(s))}: use ${esc(x.n)}?${ib('p|' + s + '|' + x.n, x.n + ' reveal')}</h3><p class="sm">${esc(X.k || x.d || '')}</p>${X.w ? `<p class="hint">Only allowed: ${esc(X.w)}</p>` : ''}<div class="row"><button class="pri" data-a="ploy" data-s="${s}" data-id="${esc(x.id)}">Use for ${freeP(s, x) ? 0 : +x.c}CP</button><button data-a="at-pass" data-s="${s}" data-n="${esc(x.n)}">${more ? 'Not now' : 'Pass'}</button>${more ? `<button data-a="at-pass" data-s="${s}" data-n="${esc(x.n)}" data-v="1">Not in this fight</button>` : ''}</div><p class="hint">${esc(pname(s))} has ${G.cp[s]}CP.</p></div>`;
+  return `<div class="box react" style="--c:${col(s)}"><h3>${esc(pname(s))}: use ${esc(x.n)}?${ib('p|' + s + '|' + x.n, x.n + ' reveal')}</h3><p class="sm">${esc(X.k || x.d || '')}</p>${X.w ? `<p class="hint">Only allowed: ${esc(X.w)}</p>` : ''}<div class="row"><button class="pri" data-a="ploy" data-s="${s}" data-id="${esc(x.id)}" ${ployWhy(s, x) ? 'disabled' : ''}>Use for ${freeP(s, x) ? 0 : +x.c}CP</button>${wayBtns(s, x)}<button data-a="at-pass" data-s="${s}" data-n="${esc(x.n)}">${more ? 'Not now' : 'Pass'}</button>${more ? `<button data-a="at-pass" data-s="${s}" data-n="${esc(x.n)}" data-v="1">Not in this fight</button>` : ''}</div><p class="hint">${esc(pname(s))} has ${G.cp[s]}CP.</p></div>`;
 }
 /* ---------- own ploys between two actions; ploys without a stored moment stay available for both players ---------- */
 function ffPloys(a) {
   const own = a.ctrl != null ? a.ctrl : a.s;
   let h = '';
   if (own < 2 && !gbNpo(own)) {
-    const f = x => x.id !== 'cr' && momOf(own, x.n) && !spent(own, x) && !ployWhy(own, x);
+    const f = x => x.id !== 'cr' && momOf(own, x.n) && !spent(own, x) && ployOpen(own, x);
     if (S.cfg.p[own].ploys.some(x => x.t === 'F' && f(x))) h += `<div class="box"><h3>Firefight Ploys possible now</h3>${ployBtns(own, 'F', f)}</div>`;
   }
   return h + fpFree(a);

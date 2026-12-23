@@ -254,73 +254,6 @@
    "the card of the Captain does not show that Iron Halo has been used"
   ]
  },
- "status.once.leader.lost": {
-  "sev": "small",
-  "area": "Angels of Death",
-  "title": "Heroic Leader: the free ploy that was not used stays, also for other operatives and later Turning Points.",
-  "fix": "Forget it at the end of the activation.",
-  "code": "src/rules/operative-abilities.js: f:hl",
-  "part": "status limits",
-  "on": [
-   "CP after a ploy for another operative in the next Turning Point: 4 instead of 3"
-  ]
- },
- "status.once.leader.doctrine": {
-  "sev": "important",
-  "area": "Angels of Death",
-  "title": "Heroic Leader: the third option (Combat Doctrine at the start of an activation) is missing.",
-  "fix": "Offer Combat Doctrine in the first step of the activation.",
-  "code": "src/rules/operative-abilities.js: f:hl",
-  "part": "status limits",
-  "on": [
-   "Combat Doctrine is not offered in the Firefight phase"
-  ]
- },
- "actions.ploy.reliquaries": {
-  "sev": "important",
-  "area": "Angels of Death",
-  "title": "Chapter Reliquaries: Wrath of Vengeance still costs 1CP with an Engage order.",
-  "fix": "0CP when the equipment was selected and the operative has an Engage order.",
-  "code": "src/rules/faction-rules.js: frCost",
-  "part": "actions rules",
-  "on": [
-   "CP: 2 instead of 3"
-  ]
- },
- "actions.ploy.doctrine0": {
-  "sev": "small",
-  "area": "Angels of Death",
-  "title": "Doctrine Warfare: Combat Doctrine for 0CP is not possible without any CP, because the CP is only given back after it was paid.",
-  "fix": "Ask for the price after the choice of the doctrine, or show it as possible with 0CP.",
-  "code": "src/ui/gambit.js: ployWhy",
-  "part": "actions rules",
-  "on": [
-   "not possible with 0CP (Not enough CP); the CP is only given back after it was paid"
-  ]
- },
- "actions.adjust": {
-  "sev": "important",
-  "area": "Angels of Death",
-  "title": "Adjust Doctrine can be used although Combat Doctrine was not used in this Turning Point.",
-  "fix": "Switch it off with this reason.",
-  "code": "src/ui/gambit.js: PLOYT",
-  "part": "actions rules",
-  "on": [
-   "possible without Combat Doctrine"
-  ]
- },
- "actions.wrath.heavy": {
-  "sev": "small",
-  "area": "Angels of Death",
-  "title": "Wrath of Vengeance: after a shot with a Heavy weapon a move is still possible in the same counteraction.",
-  "fix": "Use the same limits as in an activation.",
-  "code": "src/rules/action-limits.js: actWhy",
-  "part": "actions rules",
-  "on": [
-   "Heavy bolter (focused): Dash is possible after the shot",
-   "Bolt sniper rifle (executioner): Reposition is possible after the shot"
-  ]
- },
  "effect.none.plague-marines.Plague Rounds": {
   "sev": "critical",
   "area": "Plague Marines",
@@ -417,17 +350,6 @@
    "the ploy does not ask for the operative; its APL has to be set by hand on its card"
   ]
  },
- "actions.ploy.icon": {
-  "sev": "important",
-  "area": "Plague Marines",
-  "title": "Icon of Contagion: there is no way to use Contagion for 0CP while the Icon Bearer is in enemy territory.",
-  "fix": "A second button \"0CP (Icon Bearer in enemy territory)\".",
-  "code": "src/rules/faction-rules.js: frCost",
-  "part": "actions rules",
-  "on": [
-   "no way to use Contagion for 0CP (the CP has to be corrected by hand)"
-  ]
- },
  "status.limited.blight": {
   "sev": "important",
   "area": "Plague Marines",
@@ -479,17 +401,6 @@
   "code": "src/dice/team-helpers.js: autoOpt",
   "part": "effects goremonger"
  },
- "status.gore.transfusion.late": {
-  "sev": "important",
-  "area": "Goremongers",
-  "title": "Transfusion Ritual: when a Sanguavitae rule is used before the other operative is chosen, the Gore Tank drops below empty and the screen shows \"Gore Tank: undefined\".",
-  "fix": "Check the tank again when the operative is chosen, or pay when the action starts.",
-  "code": "src/rules/operative-abilities.js: f:tg",
-  "part": "status gore",
-  "on": [
-   "the Gore Tank of the Bloodtaker has the level -1; the screen shows \"Gore Tank: undefinedi\""
-  ]
- },
  "status.gore.rake": {
   "sev": "important",
   "area": "Goremongers",
@@ -533,41 +444,6 @@
   "on": [
    "the ploy can be used although the Gore Tank is not empty",
    "Gore Tank after the ploy: 0 instead of 1"
-  ]
- },
- "status.gore.surge": {
-  "sev": "small",
-  "area": "Goremongers",
-  "title": "Surge can be used without a Charge or Reposition action.",
-  "fix": "Switch it off without one of these actions.",
-  "code": "src/rules/faction-rules.js: sgvWhy",
-  "part": "status gore",
-  "on": [
-   "Surge can be used without a Charge or Reposition action"
-  ]
- },
- "actions.allowed.Dash and Spray": {
-  "sev": "important",
-  "area": "Goremongers",
-  "title": "Dash and Spray (Inciter) is possible after a Dash, Charge or Shoot action of the same activation. It contains a Dash and a Shoot action: neither can be performed twice, and no Dash is allowed after a Charge.",
-  "fix": "Check the limits of Dash and Shoot for this action as well.",
-  "code": "src/rules/operative-abilities.js: uaWhy",
-  "part": "actions sequences",
-  "on": [
-   "Dash: action restrictions",
-   "Dash: not after Charge",
-   "Shoot: action restrictions"
-  ]
- },
- "actions.bloodlust.team": {
-  "sev": "important",
-  "area": "Goremongers",
-  "title": "Obsessive Bloodlust can be used by several Aspirants in the same Turning Point. It is once per Turning Point for the team.",
-  "fix": "Store it for the team, not for the operative.",
-  "code": "src/rules/operative-abilities.js: f:ob",
-  "part": "actions rules",
-  "on": [
-   "a second Aspirant can use it in the same Turning Point"
   ]
  },
  "status.cadaver": {
@@ -656,17 +532,6 @@
   "part": "status tokens",
   "on": [
    "the action is not offered"
-  ]
- },
- "status.persecutor": {
-  "sev": "important",
-  "area": "Sanctifiers",
-  "title": "Merciless Castigation: the free second Fight is offered although the enemy operative was incapacitated.",
-  "fix": "Offer it only when nobody was incapacitated in the first Fight.",
-  "code": "src/rules/operative-abilities.js: uaWhy",
-  "part": "status limits",
-  "on": [
-   "the free second Fight is offered although the enemy operative was incapacitated"
   ]
  },
  "status.once.miracle": {
@@ -923,17 +788,6 @@
    "nothing is said about it"
   ]
  },
- "nemesis.mission.long": {
-  "sev": "small",
-  "area": "Nemesis operatives",
-  "title": "The Hidden Enemy has no limit of Turning Points, but VP that are scored after the ninth one are lost: the screen shows \"NaN\".",
-  "fix": "Let the list of VP grow with the Turning Points.",
-  "code": "src/nemesis/flow.js: nvp",
-  "part": "nemesis rules",
-  "on": [
-   "VP after the first objective marker was removed in Turning Point 10: null instead of 1"
-  ]
- },
  "nemesis.allegiance": {
   "sev": "small",
   "area": "Nemesis operatives",
@@ -1106,42 +960,6 @@
   "part": "killzone",
   "on": [
    "the dice helper neither asks nor reminds who is in a stronghold; the attacker always begins"
-  ]
- },
- "killzone.save.twice": {
-  "sev": "small",
-  "area": "Killzone Volkus",
-  "title": "Map editor: a second tap on Save while the map is still being saved causes an error in the program. The map is saved nevertheless.",
-  "fix": "Switch the button off while the map is being saved.",
-  "code": "src/map/killzone3d.js: cmd, ed-save",
-  "part": "killzone",
-  "on": [
-   "errors of the program: [\"Cannot read properties of null (reading 'id')\"] instead of []"
-  ]
- },
- "battle.undolog": {
-  "sev": "small",
-  "area": "Log and undo",
-  "title": "After undo of \"End activation\" one line too many stays in the log.",
-  "fix": "Store the undo step before the line is written.",
-  "code": "src/core/events.js: endact",
-  "part": "battle 1",
-  "chance": true,
-  "on": [
-   "End activation",
-   "End counteraction"
-  ]
- },
- "battle.cancel": {
-  "sev": "small",
-  "area": "Log and undo",
-  "title": "After \"Cancel activation\" the question about Grandfather’s Blessing stays.",
-  "fix": "Remove the open questions of this activation.",
-  "code": "src/core/history.js: unAct",
-  "part": "battle 1",
-  "chance": true,
-  "on": [
-   "question gfb"
   ]
  },
  "extension.guide.fields": {

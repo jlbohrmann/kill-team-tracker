@@ -3734,18 +3734,13 @@ function unPloy(s, id) {
     if (G.paid) delete G.paid[s][id];
   }
   G.cp[s] += pd.c;
-  if (pd.hl) G.hlFree[s] = 1;
+  if (pd.w) wayMark(s, x, pd.w, 0);
   if (pd.sc) G.freeP[s] = true;
   if (G.act && G.act.fp) G.act.fp = G.act.fp.filter(y => !(y[0] === s && y[1] === x.n));
   if (G.pch) delete G.pch[s][x.n];
   if (x.n === 'Adaptive Tactics' && G.ctTmp) delete G.ctTmp[s];
   if (x.n === 'Gorethirst') G.gth = null;
   if (x.n === 'Wrath of Vengeance' && G.act) delete G.act.wr;
-  if (x.n === 'Combat Doctrine' && G.dwU && G.dwU.s === s) {
-    G.cp[s] = Math.max(0, G.cp[s] - 1);
-    delete G.dw[s][G.dwU.v];
-    G.dwU = null;
-  }
   if (G.step === 'gambit' && x.t === 'S') gbBack(s);
   if (x.t === 'F') ployFx(s, x.n, 1);
   log(pname(s) + ' takes back ' + x.n + (pd.c ? ' (' + pd.c + 'CP refunded)' : ''));
@@ -3760,10 +3755,10 @@ function unAct() {
     a = G.act,
     o = G.ops[a.s].find(x => x.id == a.id),
     b = a.bk || {};
-  ['order', 'mania', 'optics', 'incv', 'ape'].forEach(k => (b[k] === undefined ? delete o[k] : (o[k] = b[k])));
+  ['order', 'mania', 'optics', 'incv', 'ape', 'mir'].forEach(k => (b[k] === undefined ? delete o[k] : (o[k] = b[k])));
   delete o.incvA;
   if (b.res) o.res = 1;
-  if (b.hurt) o.w = Math.min(o.mw, o.w + 1);
+  if (b.hurt) o.w = Math.min(o.mw, o.w + b.hurt);
   if (b.pend) G.pend = (G.pend || []).filter(p => !b.pend.includes(p.id));
   if (b.heal) o.w = Math.max(1, o.w - b.heal);
   if (b.bid) G.mv.neg[b.bid[0]] += b.bid[1];
@@ -3789,6 +3784,7 @@ function unDo(i) {
   if (x[0] === 'fgt') {
     const f = a.acts.filter(y => y[0] === 'fgt');
     if (f.length === 1) f[0][1] = Math.max(1, f[0][1]);
+    delete a.fgx;
   }
   if (x[0] === 'pick' || x[0] === 'place') tokCarry(a.s, o, x[0] === 'pick' ? 0 : 1);
   if (x[0] === 'mis' && nNemG()) nMisUndo();
@@ -3991,7 +3987,6 @@ function enter(st) {
     G.used = [{}, {}];
     G.paid = [{}, {}];
     G.pch = [{}, {}];
-    G.dwU = null;
     if (G.eq)
       G.eq.forEach(e => {
         if ('ammo' in e) e.ammo = 1;
@@ -4056,7 +4051,7 @@ function startAct(s, id, ca) {
   push();
   const G = g();
   const o = G.ops[s].find(x => x.id == id);
-  G.act = { s, id, acts: [], ca: !!ca, bk: { order: o.order, mania: o.mania, optics: o.optics, incv: o.incv, ape: o.ape && JSON.parse(JSON.stringify(o.ape)) } };
+  G.act = { s, id, acts: [], ca: !!ca, bk: { order: o.order, mania: o.mania, optics: o.optics, incv: o.incv, ape: o.ape && JSON.parse(JSON.stringify(o.ape)), mir: o.mir } };
   G.skip = null;
   if (o.nem && o.nem.tower) {
     o.order = 'E';
@@ -4074,11 +4069,12 @@ function startAct(s, id, ca) {
     Object.values(o.ape || {}).forEach(x => (x.a = 1));
   }
   if (!ca && frOn() && o.tok && o.tok.poison) {
+    const w0 = o.w;
     o._pois = 1;
-    G.act.bk.hurt = 1;
     o.w = abMir(o, o.w - 1);
+    G.act.bk.hurt = w0 - o.w;
     const was = (G.pend || []).length;
-    abAfter(null, o, 1 - s, s, { n: '' }, 1, 0);
+    abAfter(null, o, 1 - s, s, { n: '' }, w0 - o.w, 0);
     G.act.bk.pend = (G.pend || []).slice(was).map(p => p.id);
     log(o.name + ' suffers 1 damage from Poison');
     if (!o.w) {
@@ -5069,10 +5065,12 @@ function gbWhy() {
   if (!b.end && primMissing(b.t)) return pname(b.t) + ' must still choose a Primary Op: tap Crit Op, Tac Op or Kill Op above.';
   return b.end ? '' : 'Alternate using gambits until both players pass in succession.';
 }
-/* reason why a ploy can't be used right now, '' = possible */
-function ployWhy(s, x) {
+/* reason why a ploy can't be used right now, '' = possible; w = a way to use it that comes from an ability (rules/ploy-price) */
+function ployWhy(s, x, w) {
   const G = g();
-  if (x.t === 'S') {
+  if (x.t === 'S' && w && w.k === 'hl') {
+    if (G.step !== 'fire') return 'When an operative is activated';
+  } else if (x.t === 'S') {
     if (G.step !== 'gambit') return 'Strategy Ploys are used in the Gambit step';
     if (G.tp === 1 && (plx(s, x.n) || {}).no1) return 'Cannot be used in TP 1';
     const b = gbG();
@@ -5084,7 +5082,7 @@ function ployWhy(s, x) {
     const r = ployWhen(s, x);
     if (r) return r;
   }
-  return G.cp[s] < (freeP(s, x) ? 0 : +x.c) ? 'Not enough CP' : '';
+  return G.cp[s] < (w ? w.c : freeP(s, x) ? 0 : +x.c) ? 'Not enough CP' : '';
 }
 const spent = (s, x) => !!g().used[s][x.id] && x.id !== 'cr';
 function ployBtns(s, type, only, head) {
@@ -5102,7 +5100,7 @@ function ployBtns(s, type, only, head) {
         info = ib(cr ? 'cr' : 'p|' + s + '|' + x.n, x.n + ' reveal');
       if (spent(s, x))
         return `<span class="pw"><button data-a="unploy" data-s="${s}" data-id="${esc(x.id)}" class="done" title="Used. Tap to take it back.">${esc(x.n)}<i>✓</i></button>${info}</span>`;
-      return `<span class="pw"><button data-a="ploy" data-s="${s}" data-id="${esc(x.id)}" title="${esc(why || (cr ? 'Re-roll one attack or defence dice' : plk(s, x)))}" ${why ? 'disabled' : ''}>${esc(x.n)}<i>${freeP(s, x) ? '0CP' : +x.c + 'CP'}</i></button>${info}</span>${
+      return `<span class="pw"><button data-a="ploy" data-s="${s}" data-id="${esc(x.id)}" title="${esc(why || (cr ? 'Re-roll one attack or defence dice' : plk(s, x)))}" ${why ? 'disabled' : ''}>${esc(x.n)}<i>${freeP(s, x) ? '0CP' : +x.c + 'CP'}</i></button>${info}</span>${wayBtns(s, x)}${
         cr && n ? `<button data-a="unploy" data-s="${s}" data-id="cr">Command Re-roll used ${n}×<i>take back 1</i></button>` : ''
       }`;
     })
@@ -5113,7 +5111,7 @@ function ployChoices(s, type, name) {
   const G = g();
   if (gbNpo(s)) return '';
   return S.cfg.p[s].ploys
-    .filter(x => x.t === type && G.used[s][x.id] && (!name || x.n === name))
+    .filter(x => x.t === type && G.used[s][x.id] && (name ? x.n === name : !wayFixed(s, x)))
     .map(x => {
       const X = plx(s, x.n) || {};
       let h = '';
@@ -5152,7 +5150,7 @@ function gambitHtml(npoHtml) {
       h += `${pm ? primAsk(t) : ''}${ployBtns(t, 'S')}${frGambit(t)}<div class="row" style="margin-top:8px"><button class="pri" data-a="gb-pass" ${pm ? 'disabled' : ''}>Pass</button><button data-a="gb-other" title="A gambit the tracker doesn't list, for example from a Tac Op, equipment or a team rule">Other gambit used</button></div>${pm ? `<p class="hint">${esc(pname(t))} can pass after choosing a Primary Op at the top of this box.</p>` : ''}`;
     h += '</div>';
   }
-  h += [0, 1].map(s => ployChoices(s, 'S') + frDw(s)).join('');
+  h += [0, 1].map(s => ployChoices(s, 'S')).join('');
   const used = [0, 1].filter(s => !gbNpo(s) && S.cfg.p[s].ploys.some(x => x.t === 'S' && G.used[s][x.id]));
   if (used.length)
     h += `<div class="box"><h3>Used this Turning Point</h3>${used
@@ -5381,7 +5379,7 @@ function uaPickHtml(a, o) {
    A reaction of a killzone, such as Guard after an enemy action in close quarters, would be one more moment here. */
 const MOM = {
   'angel-of-death': {
-    'Adjust Doctrine': { at: 'act', if: a => (S.cfg.p[a.s].ploys.some(x => x.n === 'Combat Doctrine' && g().used[a.s][x.id]) ? '' : 'Combat Doctrine was not used in this Turning Point') },
+    'Adjust Doctrine': { at: 'act', if: a => (a.ca ? 'Only during an activation, not when counteracting' : S.cfg.p[a.s].ploys.some(x => x.n === 'Combat Doctrine' && g().used[a.s][x.id]) ? '' : 'Combat Doctrine was not used in this Turning Point') },
     'Transhuman Physiology': { at: 'def', by: 'd', m: 's', if: () => (atkNum('dn') ? '' : 'No normal success to change') },
     'Shock Assault': { at: 'roll2', by: 'a', m: 'f', if: a => (didAct(a, 'chg') ? '' : 'Only after a Charge in this activation') },
     'Wrath of Vengeance': { at: 'act', ca: 1, if: a => (a.acts.length > 1 ? 'Already two actions' : '') },
@@ -5443,7 +5441,7 @@ function rxList() {
     .filter(s => s < 2 && S.cfg.p[s] && !gbNpo(s))
     .flatMap(s =>
       S.cfg.p[s].ploys
-        .filter(x => x.t === 'F' && momOf(s, x.n) && !momOf(s, x.n).bar && !G.used[s][x.id] && !(t.rx || {})[s + x.n] && !(t.rx1 || {})[s + x.n] && !ployWhy(s, x) && rxFits(s, x.n))
+        .filter(x => x.t === 'F' && momOf(s, x.n) && !momOf(s, x.n).bar && !G.used[s][x.id] && !(t.rx || {})[s + x.n] && !(t.rx1 || {})[s + x.n] && ployOpen(s, x) && rxFits(s, x.n))
         .map(x => ({ s, x })),
     );
 }
@@ -5456,14 +5454,14 @@ function rxHtml() {
     X = plx(s, x.n) || {},
     G = g(),
     more = G.act.atk.st === 'strike';
-  return `<div class="box react" style="--c:${col(s)}"><h3>${esc(pname(s))}: use ${esc(x.n)}?${ib('p|' + s + '|' + x.n, x.n + ' reveal')}</h3><p class="sm">${esc(X.k || x.d || '')}</p>${X.w ? `<p class="hint">Only allowed: ${esc(X.w)}</p>` : ''}<div class="row"><button class="pri" data-a="ploy" data-s="${s}" data-id="${esc(x.id)}">Use for ${freeP(s, x) ? 0 : +x.c}CP</button><button data-a="at-pass" data-s="${s}" data-n="${esc(x.n)}">${more ? 'Not now' : 'Pass'}</button>${more ? `<button data-a="at-pass" data-s="${s}" data-n="${esc(x.n)}" data-v="1">Not in this fight</button>` : ''}</div><p class="hint">${esc(pname(s))} has ${G.cp[s]}CP.</p></div>`;
+  return `<div class="box react" style="--c:${col(s)}"><h3>${esc(pname(s))}: use ${esc(x.n)}?${ib('p|' + s + '|' + x.n, x.n + ' reveal')}</h3><p class="sm">${esc(X.k || x.d || '')}</p>${X.w ? `<p class="hint">Only allowed: ${esc(X.w)}</p>` : ''}<div class="row"><button class="pri" data-a="ploy" data-s="${s}" data-id="${esc(x.id)}" ${ployWhy(s, x) ? 'disabled' : ''}>Use for ${freeP(s, x) ? 0 : +x.c}CP</button>${wayBtns(s, x)}<button data-a="at-pass" data-s="${s}" data-n="${esc(x.n)}">${more ? 'Not now' : 'Pass'}</button>${more ? `<button data-a="at-pass" data-s="${s}" data-n="${esc(x.n)}" data-v="1">Not in this fight</button>` : ''}</div><p class="hint">${esc(pname(s))} has ${G.cp[s]}CP.</p></div>`;
 }
 /* ---------- own ploys between two actions; ploys without a stored moment stay available for both players ---------- */
 function ffPloys(a) {
   const own = a.ctrl != null ? a.ctrl : a.s;
   let h = '';
   if (own < 2 && !gbNpo(own)) {
-    const f = x => x.id !== 'cr' && momOf(own, x.n) && !spent(own, x) && !ployWhy(own, x);
+    const f = x => x.id !== 'cr' && momOf(own, x.n) && !spent(own, x) && ployOpen(own, x);
     if (S.cfg.p[own].ploys.some(x => x.t === 'F' && f(x))) h += `<div class="box"><h3>Firefight Ploys possible now</h3>${ployBtns(own, 'F', f)}</div>`;
   }
   return h + fpFree(a);
@@ -5546,7 +5544,7 @@ function demiseHtml(p, i) {
   const x = plx(p.s, p.n) || {},
     L = g().ops[1 - p.s].filter(o => !o.inc && !o.res && !o.esc),
     one = p.n === 'Destructive Demise';
-  if (p.d3) return `<p class="sm">${esc(p.txt)}</p>${d3Html(`Damage to ${esc(p.d3.n)}: D3${p.lv ? ' + ' + p.lv : ''}`, 'pend|' + i)}`;
+  if (p.d3) return `<h3>${esc(p.n)}</h3><p class="sm">${esc(p.txt)}</p>${d3Html(`Damage to ${esc(p.d3.n)}: D3${p.lv ? ' + ' + p.lv : ''}`, 'pend|' + i)}`;
   return `<h3>${esc(p.n)}</h3><p class="sm">${esc(p.txt)} ${esc(x.k || '')}</p><h4 class="ask">${one ? 'Which enemy operative?' : 'Which enemy operatives? Tap each one.'}</h4><div class="acts">${L.map(
     o => `<button data-a="f:pend" data-i="${i}" data-id="${o.id}" ${p.did.includes(o.id) ? 'disabled' : ''}>${esc(o.name)}<i>${p.did.includes(o.id) ? '✓' : `${o.w}/${o.mw} W`}</i></button>`,
   ).join('')}</div><div class="row" style="margin-top:8px"><button ${p.did.length ? 'class="pri"' : ''} data-a="f:pendx" data-i="${i}">${p.did.length ? 'Done' : 'Nobody in range'}</button></div>`;
@@ -5722,7 +5720,7 @@ function wpWhy(a, o, x) {
   if (!a || x[1] !== 'R') return '';
   if (o.order === 'C' && !/\bSilent\b/.test(x[6] || '')) return 'Conceal order: only Silent weapons';
   const hv = heavyOf(x[6]);
-  if (hv && !a.ca) {
+  if (hv) {
     const m = ['rep', 'dash', 'fb', 'chg'].find(k => k !== hv && didAct(a, k));
     if (m) return 'Heavy: not after ' + ACTN[m];
   }
@@ -5747,11 +5745,10 @@ function actWhy(a, o, k, c, apl, twice) {
   if (a.ca && k === 'guard') return 'not when counteracting';
   if (a.gth && !/^(chg|sht|fgt)$/.test(k)) return 'Gorethirst: only Charge, Shoot or Fight';
   if (k === 'chg' && o.order === 'C') return 'Conceal order';
-  if (!a.ca) {
-    const p = Object.keys(EXCL).find(x => didAct(a, x) && EXCL[x].includes(k));
-    if (p) return 'not after ' + ACTN[p];
-    if (a.hv && /^(rep|dash|fb|chg)$/.test(k) && k !== a.hv) return 'not after shooting a Heavy weapon';
-  }
+  /* a counteraction is no activation: these restrictions do not apply there, the ones of Heavy weapons do */
+  const p = !a.ca && Object.keys(EXCL).find(x => didAct(a, x) && EXCL[x].includes(k));
+  if (p) return 'not after ' + ACTN[p];
+  if (a.hv && /^(rep|dash|fb|chg)$/.test(k) && k !== a.hv) return 'not after shooting a Heavy weapon';
   if (k === 'sht') {
     const w = shootWhy(a, o);
     if (w) return w;
@@ -6514,11 +6511,15 @@ function frApl(a, o) {
   const v = sum(aplFx(a, o).map(x => x[2]));
   return Math.max(0, o.apl + Math.max(-1, Math.min(1, v)));
 }
+/* the second Fight action is free: Fury, or Merciless Castigation right after the first one if nobody was incapacitated in it */
+function frFgt2(a, o) {
+  const l = a.acts.filter(x => sameAct(x[0], 'fgt'));
+  if (l.length !== 1) return false;
+  return (frOn() && !!a.fury) || (abOn() && !!o && o.tpl === 'pers' && !a.ca && !a.fgx && a.acts[a.acts.length - 1] === l[0]);
+}
 function frCost(a, o, k, c) {
-  const nf = a.acts.filter(x => sameAct(x[0], 'fgt')).length;
   if (k === 'fb' && ctO(a.s, o, 'Mobile')) return Math.max(0, c - 1);
-  if (k === 'fgt' && nf === 1 && ((frOn() && a.fury) || (abOn() && o.tpl === 'pers'))) return 0;
-  return c;
+  return k === 'fgt' && frFgt2(a, o) ? 0 : c;
 }
 function frTwice(a, k) {
   if (k === 'door') k = 'fgt';
@@ -6526,7 +6527,7 @@ function frTwice(a, k) {
   const n = x => a.acts.filter(y => sameAct(y[0], x)).length;
   if (n(k) !== 1) return false;
   const o = g().ops[a.s].find(x => x.id == a.id);
-  if (k === 'fgt' && ((frOn() && a.fury) || (abOn() && o && o.tpl === 'pers'))) return true;
+  if (k === 'fgt' && frFgt2(a, o)) return true;
   return astartes(a.s) && n(k === 'sht' ? 'fgt' : 'sht') < 2;
 }
 const SGV = [
@@ -6545,7 +6546,8 @@ function sgvWhy(a, o, k) {
   if (a.ca && !SGV.find(x => x[0] === k)[3]) return 'Not during a counteraction';
   if ((k === 'man' && u.includes('fur')) || (k === 'fur' && u.includes('man')))
     return 'Mania and Fury cannot be used in the same activation';
-  if (k === 'rak' && !a.acts.some(x => x[0] === 'chg')) return 'Perform the Charge action first';
+  if (k === 'rak' && !didAct(a, 'chg') && !a.obl) return 'Perform the Charge action first';
+  if (k === 'sur' && !didAct(a, 'chg') && !didAct(a, 'rep')) return 'With the Charge or Reposition action';
   return '';
 }
 function frOrator(s) {
@@ -6593,21 +6595,6 @@ function frBlazeHtml(a, o) {
   return `<div class="row" style="margin:0 0 8px"><span class="sm">Remove Blaze token:</span><button data-a="f:blz6" style="min-height:34px;padding:2px 10px">D6, on a 3+</button><button data-a="f:blzapl" style="min-height:34px;padding:2px 10px">−1 APL until the end of the activation</button></div>`;
 }
 /* strategy phase */
-/* Doctrine Warfare: CP back for Combat Doctrine. Selectable while Combat Doctrine is in use, tapping again takes it back */
-function frDw(s) {
-  const G = g();
-  if (!isT(s, 'angel-of-death') || !abOn()) return '';
-  const cdp = (S.cfg.p[s].ploys || []).find(x => x.n === 'Combat Doctrine');
-  if (!cdp || !G.used[s][cdp.id]) return '';
-  const u = G.dwU && G.dwU.s === s ? G.dwU.v : null,
-    dw = (G.dw && G.dw[s]) || {},
-    ch = pch(s, 'Combat Doctrine'),
-    sg = alive(s).filter(o => /^(asg|isg)$/.test(o.tpl)),
-    l = u ? [u] : [...new Set(sg.flatMap(o => (o.tpl === 'asg' ? ['Assault', 'Tactical'] : ['Devastator', 'Tactical'])))].filter(x => !dw[x] && x === ch);
-  return l.length
-    ? `<div class="box" style="border-color:${col(s)}"><p class="sm" style="margin:0 0 6px"><b>Doctrine Warfare:</b> Combat Doctrine with this doctrine costs 0CP (once per battle each, Sergeant in the killzone)</p><div class="wr">${l.map(x => `<button data-a="f:dw" data-s="${s}" data-v="${x}" class="${u ? 'on' : ''}">${x}: 1CP refunded</button>`).join('')}</div></div>`
-    : '';
-}
 /* gambits and Chapter Tactics of one player in the Gambit step */
 function frGambit(only) {
   const G = g();
@@ -6739,6 +6726,12 @@ function uaWhy(a, o, k) {
   if (a.cr === 1 && UANCR.includes(k)) return 'an enemy operative is within control range';
   if (k === 'vit' && o.pvTP === g().tp) return 'Once per turning point';
   if ((k === 'tra' || k === 'gfu') && (!frOn() || !o.gore)) return frOn() ? 'Gore Tank empty' : 'Only with faction rules';
+  if (k === 'tra' && !uaTargets(a, o, k).length) return 'All other Gore Tanks are full';
+  if (k === 'das') {
+    /* contains a Dash and a Shoot action, so their limits apply */
+    const w = ['dash', 'sht'].map(x => [x, actWhy(a, o, x, 0, frApl(a, o))]).find(x => x[1]);
+    if (w) return ACTN[w[0]] + ': ' + w[1];
+  }
   return '';
 }
 function uaTargets(a, o, k) {
@@ -6757,15 +6750,12 @@ function uaTargets(a, o, k) {
 function abActHtml(a, o) {
   if (!abOn()) return '';
   const t = tplOf(a.s, o);
-  let h = '';
+  let h = heroHtml(a.s);
   const s = a.s,
     G = g();
   const B = [];
-  if (o.tpl === 'cap' && !a.ca) {
-    if (!(G.hlTP && G.hlTP[s] === G.tp)) B.push(`<button data-a="f:hl">Heroic Leader: next firefight ploy 0CP</button>`);
-  }
   if (o.tpl === 'asp' && a.acts.some(x => x[0] === 'fgt')) {
-    if (o.obTP !== G.tp) B.push(`<button data-a="f:ob">Obsessive Bloodlust: free Charge (max. 2")</button>`);
+    if ((G.obTP || {})[s] !== G.tp) B.push(`<button data-a="f:ob">Obsessive Bloodlust: free Charge (max. 2")</button>`);
   }
   const opp = 1 - s,
     cf = isT(opp, 'sanctifiers') && alive(opp).find(x => x.tpl === 'conf');
@@ -6837,10 +6827,6 @@ function abMir(o, nw) {
     return 1;
   }
   return 0;
-}
-function abHL(s, x) {
-  const G = g();
-  return abOn() && !!(G && x && x.t === 'F' && x.id !== 'cr' && G.hlFree && G.hlFree[s]);
 }
 function abPend(k, s, n, txt, x) {
   const G = g();
@@ -6979,23 +6965,6 @@ function onFrClick(k, t) {
       log(pname(s) + ': ORATOR is ' + (o ? o.name : ''));
       G.oraTP = G.tp;
       gbUsed(s);
-      return true;
-    }
-    case 'dw': {
-      push();
-      G.dw = G.dw || {};
-      G.dw[s] = G.dw[s] || {};
-      if (G.dwU && G.dwU.s === s) {
-        delete G.dw[s][G.dwU.v];
-        G.dwU = null;
-        G.cp[s] = Math.max(0, G.cp[s] - 1);
-        log(pname(s) + ': Doctrine Warfare taken back');
-        return true;
-      }
-      G.dw[s][t.dataset.v] = 1;
-      G.dwU = { s, v: t.dataset.v };
-      G.cp[s]++;
-      log(pname(s) + ': Doctrine Warfare (' + t.dataset.v + '), 1CP refunded');
       return true;
     }
     case 'gore': {
@@ -7152,21 +7121,12 @@ function onFrClick(k, t) {
       log(m);
       return true;
     }
-    case 'hl': {
-      push();
-      G.hlTP = G.hlTP || {};
-      G.hlFree = G.hlFree || {};
-      G.hlTP[G.act.s] = G.tp;
-      G.hlFree[G.act.s] = 1;
-      G.act.abM = 'Heroic Leader: the next firefight ploy costs 0CP (excluding Command Re-roll) if the Captain is the specified operative.';
-      log(G.act.abM);
-      return true;
-    }
     case 'ob': {
       const o = ao();
       if (!o) return false;
       push();
-      o.obTP = G.tp;
+      (G.obTP = G.obTP || {})[G.act.s] = G.tp;
+      G.act.obl = 1;
       G.act.abM = 'Obsessive Bloodlust: free Charge, max. 2" (only if no longer within control range of enemy operatives)';
       log(o.name + ': ' + G.act.abM);
       return true;
@@ -7369,6 +7329,84 @@ function opInfo(pk, n) {
   }
   h += `<p class="hint">Each player scores no more than 6VP from one op.</p><p class="hint isrc">${lnk(P.url, P.n + ' on Wahapedia')} · ${xlnk(GWDL, 'Official downloads and update logs')}</p>`;
   return { t: n, s: c ? `Crit Op · ${esc(P.n)}` : `Tac Op · ${esc(tc[0])} · ${esc(P.n)}`, h };
+}
+/* rules/ploy-price: What a ploy costs, and the abilities that make it free or allow it at another moment */
+/* has this player selected this faction equipment, in the setup or with the scouting option Equip? */
+const eqHas = (s, n) => {
+  const G = g(),
+    p = S.cfg.p[s] || {};
+  return G && G.eq && G.eq[s] ? 'f:' + n in G.eq[s] : !!(p.equip && p.equip['f:' + n]);
+};
+const ployBy = (s, n) => ((S.cfg.p[s] || {}).ploys || []).find(x => x.n === n);
+/* why this ploy costs 0CP right now: a rule that the tracker can check by itself ('fr') or the scouting ploy ('sc'); '' = normal price */
+function freeP(s, x) {
+  const G = g(),
+    a = G && G.act;
+  if (!G || !x) return '';
+  if (x.n === 'Wrath of Vengeance' && a && a.s === s && a.ca && eqHas(s, 'Chapter Reliquaries') && G.ops[s].find(o => o.id == a.id).order === 'E') return 'fr';
+  return x.t === 'S' && G.tp === 1 && G.step === 'gambit' && G.freeP && G.freeP[s] ? 'sc' : '';
+}
+/* Abilities that let a player use a ploy in another way than for its price at its normal moment. Each way gets a button of its own:
+   {k: ability, v: selection that comes with it, n: text of the button, c: CP}. What the tracker cannot see (positions) is part of the text. */
+function ployWays(s, x) {
+  const G = g(),
+    a = G && G.act,
+    L = [];
+  if (!G || !abOn() || !x || x.id === 'cr' || gbNpo(s) || G.used[s][x.id]) return L;
+  const has = k => alive(s).some(o => o.tpl === k),
+    own = !!a && a.s === s;
+  if (x.n === 'Contagion' && isT(s, 'plague-marines') && has('icon')) L.push({ k: 'icon', n: x.n + ': Icon Bearer in enemy territory', c: 0 });
+  if (!isT(s, 'angel-of-death')) return L;
+  const hero = has('cap') && (G.hlTP || {})[s] !== G.tp;
+  if (x.n === 'Combat Doctrine') {
+    /* Doctrine Warfare: each of these doctrines once per battle for 0CP */
+    const free = [...new Set((has('asg') ? ['Assault', 'Tactical'] : []).concat(has('isg') ? ['Devastator', 'Tactical'] : []))].filter(v => !((G.dw || [])[s] || {})[v]);
+    if (G.step === 'gambit') free.forEach(v => L.push({ k: 'dw', v, n: 'Doctrine Warfare: ' + v, c: 0 }));
+    /* Heroic Leader: when an operative is activated */
+    if (G.step === 'fire' && hero && own && !a.ca && !a.acts.length)
+      ['Devastator', 'Tactical', 'Assault'].forEach(v => L.push({ k: 'hl', v, n: v, c: free.includes(v) ? 0 : +x.c }));
+  } else if (x.t === 'F' && hero && a && !freeP(s, x)) {
+    const n = x.n + ': Heroic Leader';
+    if (x.n === 'Adjust Doctrine') L.push({ k: 'hl', n: n + ' (Captain not within enemy control range)', c: 0 });
+    else if (own ? G.ops[s].find(o => o.id == a.id).tpl === 'cap' : a.atk && !a.atk.hand && (dOp(1) || {}).tpl === 'cap') L.push({ k: 'hl', n, c: 0 });
+    else if (!own && a.atk && a.atk.hand) L.push({ k: 'hl', n: n + ' (for the Captain)', c: 0 });
+  }
+  return L;
+}
+/* can this ploy be used now, for its price or in one of these ways? */
+const ployOpen = (s, x) => [null, ...ployWays(s, x)].some(w => !ployWhy(s, x, w));
+const wayId = w => w.k + ':' + (w.v || '');
+const wayBtns = (s, x) =>
+  ployWays(s, x)
+    .map(w => {
+      const why = ployWhy(s, x, w);
+      return `<button data-a="ploy" data-s="${s}" data-id="${esc(x.id)}" data-w="${wayId(w)}" title="${esc(why || plk(s, x))}" ${why ? 'disabled' : ''}>${esc(w.n)}<i>${w.c}CP</i></button>`;
+    })
+    .join('');
+/* the ploy was used in this way (on) or is taken back */
+function wayMark(s, x, w, on) {
+  const G = g();
+  if (w.k === 'hl') (G.hlTP = G.hlTP || {})[s] = on ? G.tp : 0;
+  if (!w.v) return;
+  if (on) G.pch[s][x.n] = w.v;
+  if (w.c) return;
+  G.dw = G.dw || {};
+  G.dw[s] = Object.assign({}, G.dw[s], { [w.v]: on ? 1 : 0 });
+}
+/* a doctrine that Doctrine Warfare made free cannot be exchanged for another one, except with Adjust Doctrine */
+function wayFixed(s, x) {
+  const G = g(),
+    p = ((G.paid || [])[s] || {})[x.id],
+    ad = ployBy(s, 'Adjust Doctrine');
+  return !!(p && p.w && p.w.v && !p.c && !(ad && G.used[s][ad.id]));
+}
+/* Heroic Leader in the Firefight phase: Combat Doctrine when an operative is activated */
+function heroHtml(s) {
+  const x = ployBy(s, 'Combat Doctrine'),
+    h = x && g().step === 'fire' ? wayBtns(s, x) : '';
+  return h
+    ? `<div class="box" style="margin-bottom:8px"><p class="sm" style="margin:0 0 6px"><b>Heroic Leader:</b> once per Turning Point you can use Combat Doctrine now, before the first action (Captain in the killzone, not within enemy control range).</p><div class="acts">${h}</div></div>`
+    : '';
 }
 /* rules/equipment-info: Long equipment explanations */
 /* ===== Ausrüstung: ausführliche Erklärungen (eigene Worte, nach den offiziellen Regeln) ===== */
@@ -11520,6 +11558,8 @@ function nEnter(st) {
     M = NMIS[G.nm];
   if (st === 'pre-deploy' && G.nm === 'no3') G.ops[nResSide()].forEach(o => (o.res = 1));
   if (st === 'init') {
+    /* some missions have no last Turning Point: the list of VP grows with them */
+    G.nvp.forEach(l => l.length < G.tp && l.push(0));
     if (njo() && G.nm !== 'amb1' && G.tp === 1) {
       G.init = 0;
       G.rollWin = 0;
@@ -14398,10 +14438,6 @@ function tutDemo(k) {
   diceRoll();
   S.tab = 'dice';
 }
-function freeP(s, x) {
-  const G = g();
-  return abHL(s, x) || !!(G && x && x.t === 'S' && G.tp === 1 && G.step === 'gambit' && G.freeP && G.freeP[s]);
-}
 function fireHtml() {
   const G = g();
   const m = fireMode();
@@ -15248,7 +15284,7 @@ document.addEventListener('click', e => {
     }
     case 'ploy':
       push();
-      usePloy(s, t.dataset.id);
+      usePloy(s, t.dataset.id, t.dataset.w);
       break;
     case 'unploy':
       push();
@@ -15446,32 +15482,27 @@ function flowRender() {
   render();
   diceSeen();
 }
-/* use a ploy: pay the CP and remember what was paid, so it can be taken back */
-function usePloy(s, id) {
+/* use a ploy: pay the CP and remember what was paid, so it can be taken back; wid = way that comes from an ability (rules/ploy-price) */
+function usePloy(s, id, wid) {
   const G = g(),
-    pl = id === 'cr' ? { id, n: 'Command Re-roll', c: 1, t: 'F' } : S.cfg.p[s].ploys.find(x => x.id == id);
-  if (!pl || ployWhy(s, pl) || (id !== 'cr' && G.used[s][id])) return;
-  const fr = freeP(s, pl),
-    cost = fr ? 0 : +pl.c || 0,
-    hl = fr && abHL(s, pl);
+    pl = id === 'cr' ? { id, n: 'Command Re-roll', c: 1, t: 'F' } : S.cfg.p[s].ploys.find(x => x.id == id),
+    w = wid ? ployWays(s, pl).find(x => wayId(x) === wid) : null;
+  if (!pl || (wid && !w) || ployWhy(s, pl, w) || (id !== 'cr' && G.used[s][id])) return;
+  const fr = w ? '' : freeP(s, pl),
+    cost = w ? w.c : fr ? 0 : +pl.c || 0;
   G.cp[s] -= cost;
-  if (hl) G.hlFree[s] = 0;
-  else if (fr) G.freeP[s] = false;
+  if (fr === 'sc') G.freeP[s] = false;
   G.used[s][id] = (G.used[s][id] || 0) + 1;
   G.paid = G.paid || [{}, {}];
-  G.paid[s][id] = { c: cost, hl: hl ? 1 : 0, sc: fr && !hl ? 1 : 0 };
+  G.paid[s][id] = { c: cost, sc: fr === 'sc' ? 1 : 0, w };
+  if (w) wayMark(s, pl, w, 1);
   if (pl.n === 'Wrath of Vengeance' && G.act) G.act.wr = 1;
   if (pl.t === 'F' && G.act && FPLAST.includes(pl.n)) (G.act.fp = G.act.fp || []).push([s, pl.n]);
   if (pl.n === 'Gorethirst') G.gth = { s, tp: G.tp };
-  log(
-    hl
-      ? pname(s) + ': Heroic Leader, ' + pl.n + ' for 0CP'
-      : fr
-        ? pname(s) + ' uses the scouting ploy: ' + pl.n + ' for 0CP'
-        : pname(s) + ' uses ' + pl.n + ' (' + pl.c + 'CP)',
-  );
+  log(pname(s) + (fr === 'sc' ? ' uses the scouting ploy: ' : ' uses ') + (w && w.v ? pl.n + ', ' : '') + (w ? w.n : pl.n) + ' (' + cost + 'CP)');
   if (pl.t !== 'S') return ployFx(s, pl.n);
-  if ((plx(s, pl.n) || {}).ch) gbG().w = { s, n: pl.n };
+  if (G.step !== 'gambit') return;
+  if ((plx(s, pl.n) || {}).ch && !(w && w.v)) gbG().w = { s, n: pl.n };
   else gbUsed(s);
 }
 function giveCard(s) {
@@ -16572,6 +16603,8 @@ function onDiceClick(a, t) {
       {
         const ga = frActOf();
         if (ga) ga.rage = 0;
+        /* somebody was incapacitated in this Fight action */
+        if (ga && ((A0 && A0.inc) || (D0 && D0.inc))) ga.fgx = 1;
       }
       const ao = G_op('a'),
         dop = G_op('d');
@@ -19649,7 +19682,9 @@ const K = (() => {
       }
     }
     if (c === 'ed-cancel' || c === 'ed-save') {
+      if (ED.busy) return; // the map is being saved
       if (c === 'ed-save') {
+        ED.busy = 1;
         const o = offLay(ED.id),
           same = o && JSON.stringify(o) === JSON.stringify(ED.lay);
         const where = same ? await dropLay(ED.id) : await saveLay(ED.id, ED.lay);

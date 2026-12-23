@@ -21,7 +21,7 @@ function wpWhy(a, o, x) {
   if (!a || x[1] !== 'R') return '';
   if (o.order === 'C' && !/\bSilent\b/.test(x[6] || '')) return 'Conceal order: only Silent weapons';
   const hv = heavyOf(x[6]);
-  if (hv && !a.ca) {
+  if (hv) {
     const m = ['rep', 'dash', 'fb', 'chg'].find(k => k !== hv && didAct(a, k));
     if (m) return 'Heavy: not after ' + ACTN[m];
   }
@@ -46,11 +46,10 @@ function actWhy(a, o, k, c, apl, twice) {
   if (a.ca && k === 'guard') return 'not when counteracting';
   if (a.gth && !/^(chg|sht|fgt)$/.test(k)) return 'Gorethirst: only Charge, Shoot or Fight';
   if (k === 'chg' && o.order === 'C') return 'Conceal order';
-  if (!a.ca) {
-    const p = Object.keys(EXCL).find(x => didAct(a, x) && EXCL[x].includes(k));
-    if (p) return 'not after ' + ACTN[p];
-    if (a.hv && /^(rep|dash|fb|chg)$/.test(k) && k !== a.hv) return 'not after shooting a Heavy weapon';
-  }
+  /* a counteraction is no activation: these restrictions do not apply there, the ones of Heavy weapons do */
+  const p = !a.ca && Object.keys(EXCL).find(x => didAct(a, x) && EXCL[x].includes(k));
+  if (p) return 'not after ' + ACTN[p];
+  if (a.hv && /^(rep|dash|fb|chg)$/.test(k) && k !== a.hv) return 'not after shooting a Heavy weapon';
   if (k === 'sht') {
     const w = shootWhy(a, o);
     if (w) return w;

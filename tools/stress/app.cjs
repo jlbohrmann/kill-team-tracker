@@ -500,7 +500,7 @@ function LIB(o) {
   const set = (id, x) => {
     const [, o] = need(id);
     if (x.fresh) {
-      ['ape', 'tok', 'optics', 'gf', 'mania', 'incv', 'incvA', 'ihU', 'mir', '_pois', 'csTP', 'obTP', 'pvTP', 'icdTP', 'ammoTP'].forEach(k => delete o[k]);
+      ['ape', 'tok', 'optics', 'gf', 'mania', 'incv', 'incvA', 'ihU', 'mir', '_pois', 'csTP', 'pvTP', 'icdTP', 'ammoTP'].forEach(k => delete o[k]);
       o.w = o.mw;
       o.inc = false;
       if (o.gore != null) o.gore = 1;
@@ -567,7 +567,7 @@ function LIB(o) {
   T.hasPloy = (s, name) => {
     const x = S.cfg.p[s].ploys.find(y => y.n === name);
     answer();
-    return !!x && !!ployBtn(s, x);
+    return !!x && !!ployBtn(s, x, 0, '*');
   };
   /* is there anything to tap for this piece of faction equipment (use it, mark it as used)? */
   T.usable = (s, name) => {
@@ -624,9 +624,10 @@ function LIB(o) {
       b.click();
     }
   }
-  /* the button of a Firefight Ploy: in the step, or for an attack resolved by hand in the Ploys tab */
-  const ployBtn = (s, x, all) => {
-    const f = r => $$(r + ' [data-a=ploy]').find(e => e.dataset.id === x.id && +e.dataset.s === s && !e.disabled);
+  /* the button of a Firefight Ploy: in the step, or for an attack resolved by hand in the Ploys tab. way = the button of an ability whose
+     text contains this, '*' = any button */
+  const ployBtn = (s, x, all, way) => {
+    const f = r => $$(r + ' [data-a=ploy]').find(e => e.dataset.id === x.id && +e.dataset.s === s && !e.disabled && (way === '*' || (way ? !!e.dataset.w && e.textContent.includes(way) : !e.dataset.w)));
     if (f('#step') || !(all || (G().act && G().act.atk && G().act.atk.hand))) return f('#step');
     const tab = S.tab;
     S.tab = 'ploy';
@@ -783,23 +784,24 @@ function LIB(o) {
     (x.acts || []).forEach(a => T.act(a));
     return ids;
   };
-  /* ploys: reason why not, or '' after it was used */
-  T.ploy = (s, name) => {
+  /* ploys: reason why not, or '' after it was used. way = use it with the button of an ability whose text contains this (such as "Heroic Leader") */
+  T.ploy = (s, name, way) => {
     const x = name === 'Command Re-roll' ? { id: 'cr', n: name, c: 1, t: 'F' } : S.cfg.p[s].ploys.find(y => y.n === name);
     if (!x) return 'unknown ploy';
     answer();
-    let b = ployBtn(s, x);
+    let b = ployBtn(s, x, 0, way);
     if (!b) {
       handOpen();
-      b = ployBtn(s, x, 1);
+      b = ployBtn(s, x, 1, way);
     }
-    if (!b) return ployWhy(s, x) || 'no button';
+    if (!b) return (!way && ployWhy(s, x)) || 'no button';
     b.click();
     return '';
   };
   T.ployState = (s, name) => {
-    const x = S.cfg.p[s].ploys.find(y => y.n === name);
-    return { used: !!(x && G().used[s][x.id]), why: x ? ployWhy(s, x) : 'unknown ploy' };
+    const x = S.cfg.p[s].ploys.find(y => y.n === name),
+      any = x && [null, ...ployWays(s, x)].map(w => ployWhy(s, x, w));
+    return { used: !!(x && G().used[s][x.id]), why: x ? (any.includes('') ? '' : any[0]) : 'unknown ploy' };
   };
   /* ---------- dice helper with operatives of the game ---------- */
   const field = (name, v) => {
@@ -1310,7 +1312,7 @@ function LIB(o) {
   const NEVER = /^(start|resetall|resetall-go|newgame|rematch|tosetup|tut|tut-open|tut-demo|tut-setup|pickteam|rdel|radd|radt|padd|pdel|nadd|ndel|pveend|info|undo|redo|d-save|ck|ro-card)$/,
     /* corrections by hand: rarely */
     HAND = /^(vp|cp|w|kill|st|gore|ord|tok|f:ape|f:gore|unxeq|uneq|unploy|undoact|unact|n:mvp|n:vp|n:mv|n:pool|n:obj)$/,
-    GO = /^(next|back|ss-done|ss-go|act|do|endact|ploy|pch|order|gb-pass|prim|setupwin|rollwin|setinit|ss-dz|passca|ca|f:ua|f:tg|f:sv|f:pend|f:blz.*|f:hl|f:ora|d3|scout|n:.*)$/;
+    GO = /^(next|back|ss-done|ss-go|act|do|endact|ploy|pch|order|gb-pass|prim|setupwin|rollwin|setinit|ss-dz|passca|ca|f:ua|f:tg|f:sv|f:pend|f:blz.*|f:ora|d3|scout|n:.*)$/;
   const one = l => l[Math.floor(rnd() * l.length)],
     dice = a => one($$(`#p-dice [data-a=${a}]`).filter(vis));
   /* the taps of an attack of the active operative on an enemy: functions that return the next control (or null) */
