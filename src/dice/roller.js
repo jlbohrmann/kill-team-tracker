@@ -42,7 +42,7 @@ const WR = [
     'Blast',
     ['1"', '2"', '3"'],
     's',
-    "Then shoot each other operative (friendly ones too) visible to and within x of the primary target, one after the other. They are in cover and obscured if the primary target was.",
+    "Then shoot each other operative (friendly ones too) visible to and within x of the primary target, one after the other, whatever its order. They are in cover and obscured if the primary target was.",
   ],
   ['tor', 'Torrent', ['1"', '2"', '3"'], 's', 'Also select any number of other valid targets within x of the primary target, not within control range of friendly operatives. Shoot each separately.'],
   ['heavy', 'Heavy', 0, 's', 'Cannot be used during an activation in which the operative has moved (and vice versa).'],
@@ -266,13 +266,14 @@ function defPlan(A) {
     covRaw = false;
     L.push(['No cover', 'Shooter is within 2"']);
   }
-  const vimp = c.van && c.tord === 'C' && c.cover === 'light' && !(seek || r.seekl);
-  if (c.tord === 'C' && covRaw) {
+  const far = atkFar(),
+    vimp = far ? !!atkNow().imp : c.van && c.tord === 'C' && c.cover === 'light' && !(seek || r.seekl);
+  if (c.tord === 'C' && covRaw && !far) {
     const ok = seek || (r.seekl && c.cover === 'light') || (c.van && c.cover === 'light');
     if (!ok) {
       valid = false;
       why = 'it has a Conceal order and is in cover';
-      L.push(['Not a valid target', 'Conceal order in cover cannot be shot']);
+      L.push(['Not a valid target', 'Conceal order in cover cannot be shot' + (r.blast ? ', except as a further target of Blast' : '')]);
     } else
       L.push([
         seek ? (r.seek ? 'Seek' : 'Seek (Doused token)') : r.seekl && c.cover === 'light' ? 'Seek Light' : 'Vantage',
@@ -305,7 +306,7 @@ function defPlan(A) {
     }
   }
   {
-    const cb = abCherub() || nHide();
+    const cb = !far && (abCherub() || nHide());
     if (cb) {
       valid = false;
       why = cb[0] + '. ' + cb[1];
@@ -470,11 +471,17 @@ function condHtml() {
   const d = D(),
     c = d.cond;
   if (wrthOn()) return `<div class="pbox" style="--c:var(--mut)"><h3>Conditions</h3><p class="sm">Nobody is in cover or obscured, and a Conceal order does not protect.</p>${strgHtml()}</div>`;
+  const van = `<label class="f">Shooter on Vantage<select data-df="cond.van" data-num="1"><option value="0" ${!c.van ? 'selected' : ''}>No</option><option value="1" ${c.van == 1 ? 'selected' : ''}>≥2" higher than target</option><option value="2" ${c.van == 2 ? 'selected' : ''}>≥4" higher than target</option></select></label>`,
+    imp = `<label class="f" style="margin-top:8px">Defender's Vantage bonus<select data-df="cond.vimp"><option value="extra" ${c.vimp === 'extra' ? 'selected' : ''}>1 additional cover save</option><option value="crit" ${c.vimp === 'crit' ? 'selected' : ''}>Cover save as critical</option></select></label>`;
+  if (atkFar()) {
+    const cov = c.cover !== 'none' && !c.near2;
+    return `<div class="pbox" style="--c:var(--mut)"><h3>Conditions</h3><p class="sm">As for the primary target: <b>${cov ? 'in cover (' + (c.cover === 'light' ? 'Light' : 'Heavy') + ' terrain)' : 'not in cover'}, ${obsNow() && !noObs() ? 'obscured' : 'not obscured'}</b>.${c.tord === 'C' && cov ? ' Its Conceal order does not protect it.' : ''}</p>${c.tord === 'E' ? van : ''}${cov && atkNow().imp ? imp : ''}${strgHtml()}</div>`;
+  }
   return `<div class="pbox" style="--c:var(--mut)"><h3>Conditions</h3><div class="fg"><label class="f">Target's cover<select data-df="cond.cover"><option value="none" ${c.cover === 'none' ? 'selected' : ''}>None</option><option value="light" ${c.cover === 'light' ? 'selected' : ''}>Light terrain</option><option value="heavy" ${c.cover === 'heavy' ? 'selected' : ''}>Heavy terrain</option></select></label>
-  <label class="f">Shooter on Vantage<select data-df="cond.van" data-num="1"><option value="0" ${!c.van ? 'selected' : ''}>No</option><option value="1" ${c.van == 1 ? 'selected' : ''}>≥2" higher than target</option><option value="2" ${c.van == 2 ? 'selected' : ''}>≥4" higher than target</option></select></label></div>
+  ${van}</div>
   <div class="row" style="margin-top:8px"><label class="ckl"><input type="checkbox" data-df="cond.obs" ${c.obs ? 'checked' : ''}> Target obscured (intervening Heavy terrain more than 1" from both)</label><label class="ckl"><input type="checkbox" data-df="cond.near2" ${c.near2 ? 'checked' : ''}> Shooter within 2" of the target (no cover)</label></div>${smkCond()}${auspHtml()}
   ${c.obs && c.cover && c.cover !== 'none' ? '<p class="hint">Cover and obscuring from <b>the same</b> terrain feature don\'t combine: the defender chooses one of the two when the target is determined. If they come from different terrain features, both apply.</p>' : ''}
-  ${c.van && c.tord === 'C' && c.cover === 'light' && !(d.aw.r.seek || d.aw.r.seekl) ? `<label class="f" style="margin-top:8px">Defender's Vantage bonus<select data-df="cond.vimp"><option value="extra" ${c.vimp === 'extra' ? 'selected' : ''}>1 additional cover save</option><option value="crit" ${c.vimp === 'crit' ? 'selected' : ''}>Cover save as critical</option></select></label>` : ''}${strgHtml()}</div>`;
+  ${c.van && c.tord === 'C' && c.cover === 'light' && !(d.aw.r.seek || d.aw.r.seekl) ? imp : ''}${strgHtml()}</div>`;
 }
 const assHtml = (k, n) =>
   `<label class="ckl">Assisting ${n ? esc(n) + ' ' : ''}<input type="number" min="0" max="3" data-df="cond.ass${k}" value="${D().cond['ass' + k]}" style="width:64px"></label>`;

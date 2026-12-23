@@ -827,6 +827,53 @@ const RULES = [
     await s.run('pickTarget', two);
     s.ok(/Blast 2".*Saturate/.test(await s.run('text', '#step')), 'the weapon has changed');
   }],
+  ['blast.further', 'Further targets of Blast: valid whatever their order, in cover, obscured and with the improved cover save of Vantage terrain if the primary target was', async s => {
+    const seen = async () => {
+      const t = await s.run('text', '#step');
+      return { saves: +(/Cover saves\s*: (\d)/.exec(t) || [0, 0])[1], valid: !/not a valid target|cannot be s(hot|elected)/i.test(t) };
+    };
+    for (const [first, second, cond, who] of [
+      ['Engage', 'Conceal', { cover: 'light' }],
+      ['Engage', 'Conceal', { cover: 'heavy', obscured: true }],
+      ['Engage', 'Conceal', { cover: 'none' }],
+      ['Conceal', 'Engage', { cover: 'light', vantage: 1 }],
+      ['Conceal', 'Conceal', { cover: 'light', vantage: 2 }],
+      ['Engage', 'Conceal', { cover: 'light', vantage: 1 }],
+      ['Engage', 'Conceal', { cover: 'light' }, 'cher'],
+    ]) {
+      await s.meet([SA, who || 'prea'], [AoD, 'ig'], { active: 1 });
+      const a = await s.run('idOf', 0, 'miss'),
+        what = `primary target ${first}, further target ${who || ''} ${second}, ${JSON.stringify(cond)}`;
+      await s.run('put', a, { order: first });
+      await s.run('put', s.a, { order: second });
+      await s.run('act', 'sht', 1);
+      await s.run('pickTarget', a);
+      await s.run('arm', 0, 'Aux. grenade launcher (frag)');
+      await s.run('cond', cond);
+      const one = await seen();
+      s.is(one.saves, cond.cover === 'none' ? 0 : first === 'Conceal' ? 2 : 1, what + ': cover saves of the primary target');
+      await s.run('guidedShot');
+      await s.run('pickTarget', s.a);
+      s.is(await seen(), { saves: one.saves, valid: true }, what + ': cover saves, valid target');
+      s.is(/1 auto/.test(await s.run('text', '#step')), second === 'Engage' && cond.vantage === 1, what + ': Accurate from Vantage terrain depends on the order of each target');
+      await s.run('guidedShot');
+      s.ok(!/not a valid target/i.test(await s.run('text', '#step')), what + ': the shot stops');
+    }
+  }],
+  ['blast.torrent', 'Torrent: cover is determined for each target on its own, and a further target has to be valid', async s => {
+    await s.meet([SA, 'cfl'], ['plague-marines', 'icon'], { active: 0 });
+    const l = (await s.run('state')).ops[1].filter(o => !o.dead).map(o => o.id);
+    await s.run('put', l[1], { order: 'Conceal' });
+    await s.run('act', 'sht', 1);
+    await s.run('arm', 0, 'Twin hand flamers (focused)');
+    await s.run('pickTarget', l[0]);
+    await s.run('cond', { cover: 'light', obscured: true, vantage: 1 });
+    await s.run('guidedShot');
+    await s.run('pickTarget', l[1]);
+    s.is(await s.run('fieldsNow'), { 'cond.cover': 'none', 'cond.van': '0', 'cond.obs': false, 'cond.near2': false }, 'conditions of the second target');
+    await s.run('cond', { cover: 'light' });
+    s.ok(/Not a valid target/.test(await s.run('text', '#step')), 'a target with a Conceal order in cover can be selected');
+  }],
   ['last.self', 'Imperial Cult Devotion: also for the Reliquant itself, for damage outside of attacks, only for ready operatives and once per Turning Point', async s => {
     const asked = async () => (await s.run('state')).pend.filter(p => /Devotion/.test(p)).length,
       shot = id => s.run('hit', { mode: 'shoot', att: s.b, def: id, weapon: 'Bolt rifle', a: [6, 6, 6, 6], d: [1, 1, 1] });

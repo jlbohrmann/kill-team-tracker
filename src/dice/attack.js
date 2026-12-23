@@ -1,6 +1,7 @@
 /* dice/attack: The guided attack inside an activation: target, attack dice, defence dice, damage (or a fight, one success at a time), one stage after the other */
 /* G.act.atk = {k: 'sht' | 'fgt', st: stage, i: index of the action, hand: resolved by hand in the Dice tab, rx / rx1: ploys declined for the attack / for this moment,
-   hit: operatives already shot (Blast, Torrent), only: weapon that must be used, hh: Hit stat for Hot, sh: stage last scrolled into view}
+   hit: operatives already shot (Blast, Torrent), only: weapon that must be used, hh: Hit stat for Hot, sh: stage last scrolled into view,
+   more: a further target, imp: the primary target had the improved cover save of Vantage terrain}
    Stages of a shot: aim, target, atk, def, res, more, hot. Of a fight: aim, target, roll, roll2, fight, strike. swap = new target (Unwavering Devotion).
    The dice themselves are the state D() of the dice helper. */
 const atkNow = () => {
@@ -13,13 +14,20 @@ const atkOpenGrp = grp => {
   const t = atkNow();
   return !t || { atk: 'a', def: 'd', roll: 'ab' }[t.st] === grp || (t.st === 'roll' && grp !== 'd');
 };
+/* a further target of Blast: it is not selected as a valid target, so a Conceal order does not protect it, and it is in cover and obscured if the primary target was */
+const atkFar = () => {
+  const t = atkNow();
+  return !!(t && t.k === 'sht' && t.more && rl(D().aw, 'blast'));
+};
+/* nothing is known about the target yet */
+const CONDNEW = { cover: 'none', obs: false, van: 0, near2: false, vimp: 'extra', stl: 'extra', strg: false, ausp: false, smk: '' };
 /* starts neutral: nothing is left over from the attack before */
 function atkStart(k, only) {
   const G = g(),
     a = G.act;
   diceFromAct(k);
   const d = D();
-  Object.assign(d.cond, { cover: 'none', obs: false, van: 0, near2: false, vimp: 'extra', stl: 'extra', assA: 0, assD: 0, injD: false, strg: false, ausp: false, smk: '' });
+  Object.assign(d.cond, CONDNEW, { assA: 0, assD: 0, injD: false });
   d.fx = {};
   d.tap = 'rr';
   a.atk = { k, st: 'aim', i: a.acts.length - 1, hit: [], only: only || '' };
@@ -98,7 +106,7 @@ function atkWhy() {
   const x = !g().act.atk.more && findWp('aw', d.aw.n), // further targets belong to the same use of the weapon
     w = x && wpNo(g().act, d.as, dOp(0), x);
   if (w) return d.aw.n + ': ' + w + '.';
-  if (d.mode === 'shoot' && !g().act.atk.swap && !(g().act.atk.more && rl(d.aw, 'blast'))) {
+  if (d.mode === 'shoot' && !g().act.atk.swap && !atkFar()) {
     const P = defPlan({ crit: false });
     if (!P.valid) return 'Not a valid target: ' + P.why + '.';
   }
@@ -223,8 +231,8 @@ function onAtkClick(k, t, a) {
       if (A.st === 'more') {
         A.st = 'aim';
         A.more = 1;
-        d.cond.strg = false; // Condensed Stronghold depends on where each target stands
-        if (!rl(d.aw, 'blast')) Object.assign(d.cond, { ausp: false, smk: '' }); // Auspex and smoke too; with Blast the conditions of the primary target apply
+        if (rl(d.aw, 'blast')) d.cond.strg = false; // Condensed Stronghold depends on where each target stands; everything else as for the primary target
+        else Object.assign(d.cond, CONDNEW);
         A.rx = A.rx1 = null;
       }
       atkAim([s, o]);
@@ -245,6 +253,7 @@ function onAtkClick(k, t, a) {
       if (A.st === 'aim') {
         A.st = 'target';
         A.hh = effHit(0).h;
+        if (!A.more) A.imp = d.mode === 'shoot' && defPlan({ crit: false }).vimp ? 1 : 0;
       } else if (A.st === 'atk') {
         const E = evalAtk(0, d.res.a);
         if (E.C + E.N) atkDefRoll();

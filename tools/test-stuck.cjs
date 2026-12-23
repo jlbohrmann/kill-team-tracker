@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /* Can every game be played to its end with the controls shown on the page? Plays each mode, mission pack and mission with random taps
    on what the current step (or the setup it sends you to) shows, starting without Crit Op, Tac Op, or confirmed selections.
-   Fails when a step cannot be left.   node tools/test-stuck.cjs [--file F] [--seeds N] (default 1) [--only pvp|pve|njo|nvs] [--list] [--max N] (taps allowed in one step, default 1500: random taps need up to about 620)
+   Fails when a step cannot be left, or when a selected button looks like the others (selected.cjs).   node tools/test-stuck.cjs [--file F] [--seeds N] (default 1) [--only pvp|pve|njo|nvs] [--list] [--max N] (taps allowed in one step, default 1500: random taps need up to about 620)
    --testing  the same games in the testing mode of the app (⋯ menu): one operative that is no leader per team, must end after Turning Point 2 */
 const { chromium } = require('playwright');
-const path = require('path'), fs = require('fs'), os = require('os');
+const path = require('path'), fs = require('fs'), os = require('os'), unmarked = require('./selected.cjs');
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i < 0 ? d : process.argv[i + 1]; };
 const TEST = process.argv.includes('--testing'), APP = path.join(os.tmpdir(), 'kt-app-test.html');
 if (TEST) require('child_process').execFileSync('python3', [path.join(__dirname, 'build.py'), '--app', '--out', APP]);
@@ -44,8 +44,9 @@ const cfg = (mode, x) => ({
       localStorage.setItem(key, JSON.stringify(s));
     }, [{ v: 1, view: 'setup', tab: 'rules', cfg: c, g: null, hist: [], tut: { on: false, i: 0, ex: false }, ...(TEST && { test: 1 }) }, seed, TEST ? 'kt-test-v1' : 'kt-tracker-v1']);
     await p.goto('file://' + TMP);
+    await p.evaluate(f => { window.__unmarked = eval('(' + f + ')'); }, String(unmarked));
     const r = await p.evaluate(async ([MAX, TEST]) => {
-      const ev = window.__ev, seen = new Set(), R = () => Math.random();
+      const ev = window.__ev, seen = new Set(), R = () => Math.random(), plain = {};
       const sb = document.querySelector('[data-a=start]');
       if (!sb || sb.disabled) return { skip: ev('setupProblem()') };
       sb.click();
@@ -54,7 +55,7 @@ const cfg = (mode, x) => ({
         const G = ev('S.g'), key = G.tp + ' ' + G.step;
         /* a mission against NPOs may be decided earlier (G.result, G.mv.end) */
         if (TEST && (G.tp > 2 || (G.over && G.tp !== 2 && !G.result && !(G.mv && G.mv.end)))) return { stuck: key, why: 'testing mode must end after Turning Point 2', all };
-        if (G.over || G.step === 'end' || G.tp > 4) return { ok: 1, all, max, wh, seen: seen.size };
+        if (G.over || G.step === 'end' || G.tp > 4) return { ok: 1, all, max, wh, seen: seen.size, plain };
         if (key !== last) { last = key; n = 0; seen.add(key); }
         if (n > max) { max = n; wh = key; }
         if (++n > MAX) return { stuck: key, why: ev('canAdvance()'), all };
@@ -62,6 +63,7 @@ const cfg = (mode, x) => ({
         /* what the player sees: the step, or the setup section the step sent them to */
         const inf = document.querySelector('#info'), setup = !document.querySelector('#setup').hidden, root = document.querySelector(setup ? '#setup' : '#step');
         if (inf && !inf.hidden) { inf.querySelector('.ix').click(); continue; }
+        for (const [, t] of window.__unmarked(document.body)) { const k = t.split(':')[0]; plain[k] = plain[k] || key + ', ' + t; }
         const l = [...root.querySelectorAll('button,select,input[type=checkbox]')].filter(e => !e.disabled && e.offsetParent && !/^(start|resetall|newgame|tut-open|pickteam|info|tosetup|unact|undoact|rdel|radd|pveend|o:qx|o:startx|o:gamdel|o:claimx)$/.test(e.dataset.a || '') && !e.dataset.ex && !/^(team|mode|pack|kz|layout)$/.test(e.dataset.f || '') && !e.dataset.ssk);
         const pick = f => { const x = l.filter(f); return x[Math.floor(R() * x.length)]; };
         const tac = setup && l.find(e => e.dataset.f === 'tac' && !e.value);
@@ -83,6 +85,8 @@ const cfg = (mode, x) => ({
   await br.close();
   const bad = res.filter(([, , r, e]) => !r.ok && !r.skip || e.length), good = res.filter(x => x[2].ok), skip = [...new Set(res.filter(x => x[2].skip).map(x => x[0] + ': ' + x[2].skip))];
   if (skip.length) console.log('Not played (setup does not allow it): ' + skip.join(' | '));
+  const plain = Object.assign({}, ...good.map(x => x[2].plain));
+  if (Object.keys(plain).length) { console.log('FAILED selected buttons that look like the others:\n  ' + Object.values(plain).join('\n  ')); process.exitCode = 1; }
   if (bad.length || !good.length) { console.log('FAILED ' + bad.map(([n, s, r, e]) => `${n} seed ${s}: ${JSON.stringify(r)} ${e.slice(0, 2).join('; ')}`).join('\n')); process.exit(1); }
   console.log(`OK: ${good.length} games in ${new Set(good.map(x => x[0])).size} combinations played to the end, longest step ${Math.max(...good.map(x => x[2].max))} random taps`);
 })().catch(e => { console.log('FAILED ' + e.message); process.exit(1); });

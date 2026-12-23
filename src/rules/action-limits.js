@@ -116,7 +116,7 @@ function orderHtml(a, o) {
   if (a.ok)
     return `<p class="sm asum"><span>Order: ${ordSym(o.order)} <b>${ORDN[o.order]}</b></span>${orderLocked(a) || (o.nem && o.nem.tower) ? '' : '<button class="mini" data-a="at-ord">Change</button>'}</p>`;
   if (npoSelf(a, o)) return npoOrderHtml(a, o);
-  const b = (v, t) => `<button data-a="order" data-v="${v}" class="${o.order === v ? 'on' : ''}"><b>${ordSym(v)} ${ORDN[v]}</b><span>${t}</span></button>`;
+  const b = (v, t) => `<button data-a="order" data-v="${v}"><b>${ordSym(v)} ${ORDN[v]}</b><span>${t}</span></button>`;
   return `<h4 class="ask">Which order does ${esc(o.name)} get?</h4><div class="fch2">${b('E', a.int ? 'All actions allowed.' : 'All actions allowed, can counteract later.')}${b('C', a.int ? 'No Charge, no Shoot (except Silent weapons).' : 'No Charge, no Shoot (except Silent weapons), no counteraction. Not a valid target while in cover.')}</div><p class="hint">${a.int ? '' : 'It applies until the next activation. '}Now: ${ORDN[o.order]}.</p>`;
 }
 /* a button with an info button in its corner */

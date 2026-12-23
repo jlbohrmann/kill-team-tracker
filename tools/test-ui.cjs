@@ -10,9 +10,9 @@
      --json FILE                          everything found, for a report
      --file F                             page under test, default source/artifact.html
    Fault = page scrolls sideways, text cut off, text outside its box, text or controls on top of each other, fields of one row not in line,
-   weak contrast (under 4.5:1), tap areas under 32 px on phones, "undefined"/"NaN" on the screen. Accepted exceptions: KNOWN below, each with its reason. */
+   weak contrast (under 4.5:1), selected buttons that look like the others, tap areas under 32 px on phones, "undefined"/"NaN" on the screen. Accepted exceptions: KNOWN below, each with its reason. */
 const { chromium } = require('playwright');
-const path = require('path'), fs = require('fs'), os = require('os');
+const path = require('path'), fs = require('fs'), os = require('os'), unmarked = require('./selected.cjs');
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i < 0 ? d : process.argv[i + 1]; };
 const has = n => process.argv.includes('--' + n);
 const FILE = path.resolve(arg('file', path.join(__dirname, '..', 'source', 'artifact.html'))), ONLY = arg('only', ''), SHOTS = arg('shots'), SCREENS = arg('screens');
@@ -101,6 +101,7 @@ function lib() {
         } else if (b.r.top >= a.r.bottom - 2 && boxed(a.e) && boxed(b.e)) { const q = Math.abs(a.r.left - b.r.left); if (q > 1 && q < 8) add('left edges almost in line', b.e, q.toFixed(1) + ' px: ' + b.e.textContent.trim().slice(0, 50)); }
       }
     }
+    for (const [e, t] of window.__unmarked(root)) add('selection not visible', e, t);
     /* contrast */
     const seen = new Set();
     for (const x of V) { if (seen.has(x.e)) continue; seen.add(x.e); if (x.e.closest('canvas,.legend,.hp') || x.e.closest(':disabled')) continue; let bg = [0, 0, 0, 0], st = [], op = 1; for (let e = x.e; e; e = e.parentElement) { const s = cs(e); op *= +s.opacity; const c = rgb(s.backgroundColor); if (c[3]) st.push(c); if (c[3] === 1) break; if (s.backgroundImage !== 'none') { st = null; break; } } if (!st) continue; bg = [26, 28, 25, 1]; st.reverse().forEach(c => (bg = over(c, bg))); const fgc = rgb(cs(x.e).color); fgc[3] *= op; const a = lum(over(fgc, bg)), b = lum(bg), q = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05), big = x.fs >= 24 || (x.fs >= 18.6 && +cs(x.e).fontWeight >= 700); if (q < (big ? 2 : 3)) add('unreadable contrast', x.e, q.toFixed(1) + ':1 ' + x.n.data); else if (q < (big ? 3 : 4.5)) add(op < 1 ? '~weak contrast (dimmed on purpose)' : 'weak contrast (under 4.5:1)', x.e, q.toFixed(1) + ':1 ' + x.n.data); }
@@ -224,6 +225,7 @@ const nap = p => p.evaluate(() => window.__ev('kwRun()'));
     await p.addInitScript(() => { window.confirm = () => true; window.open = () => null; Element.prototype.scrollIntoView = () => {}; /* smooth scrolling would go on during the next screen */ });
     /* the maps are not checked here: leave out the drawing, it costs most of the time */
     if (!SCREENS && !SHOTS) await p.addInitScript(() => { for (const k of ['fill', 'stroke', 'fillRect', 'strokeRect', 'clearRect', 'fillText', 'strokeText', 'drawImage', 'putImageData']) CanvasRenderingContext2D.prototype[k] = () => {}; });
+    await p.addInitScript(`window.__unmarked = ${unmarked};`);
     await p.addInitScript(lib);
     await p.goto('file://' + TMP);
     await p.addStyleTag({ content: '*{animation:none!important;transition:none!important}' });

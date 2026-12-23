@@ -19,7 +19,7 @@ const NBOX = [
   { k: 'shr', s: '1', if: o => nemHas(o, 'shrouded'), n: 'Shrouded', t: 'the shooter is more than 8" away (attack dice cannot be re-rolled)' },
   { k: 'doi', s: '1', if: o => nAlg(o) === 'IMPERIUM', n: NALG.IMPERIUM[1], t: 'it is wholly within its own territory (one defence dice is a normal success without rolling)' },
   { k: 'shd', s: '1', f: '01', ask: 1, if: o => nemHas(o, 'shielded') && !o.shdU, n: 'Shielded', t: 'ignore the damage of one attack dice (once per battle)' },
-  { k: 'sf3', s: '1', if: o => nAb(o, 'Stealth Field') && o.order === 'C', n: 'Stealth Field', t: 'the shooter is within 3" (from further away it is not visible while it has a Conceal order)' },
+  { k: 'sf3', s: '1', if: o => nAb(o, 'Stealth Field') && o.order === 'C' && !atkFar(), n: 'Stealth Field', t: 'the shooter is within 3" (from further away it is not visible while it has a Conceal order)' },
   { k: 'wsc', s: '1', keep: 1, if: o => nAb(o, 'Shield') && rl(D().aw, 'prc') === 1, n: 'Shield', t: 'it carries a warscythe instead, so Piercing 1 works as usual' },
 ];
 const nBoxFits = (b, side, o) => ((D().mode === 'shoot' ? b.s : b.f) || '').includes(side) && b.if(o);

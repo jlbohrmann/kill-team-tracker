@@ -956,7 +956,7 @@ function LIB(o) {
   };
   /* ---------- dice helper with operatives of the game ---------- */
   const field = (name, v) => {
-    const e = document.querySelector(`#p-dice [data-df="${name}"]`);
+    const e = document.querySelector(`${attackHere()} [data-df="${name}"]`);
     if (!e) return false;
     if (e.type === 'checkbox' ? e.checked === !!v : String(e.value) === String(v)) return true;
     if (e.disabled) throw Error('field is fixed: ' + name);
@@ -967,6 +967,8 @@ function LIB(o) {
     return true;
   };
   T.field = field;
+  /* the conditions that can be changed now, {field: value} */
+  T.fieldsNow = () => Object.fromEntries($$(`${attackHere()} [data-df^="cond."]`).filter(e => /cover|van|obs|near2/.test(e.dataset.df)).map(e => [e.dataset.df, e.type === 'checkbox' ? e.checked : e.value]));
   /* does the dice helper know the side of this operative at all? */
   T.weaponsOf = id => {
     const [s, o] = need(id);
