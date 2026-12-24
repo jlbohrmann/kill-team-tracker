@@ -134,6 +134,7 @@ function onPlClick(a, t) {
     push();
     plWhichSet(t.dataset.e, v);
   }
+  if (a === 'off' || a === 'on') push();
   if (a === 'off') G.plOff = 1;
   if (a === 'on') delete G.plOff;
   render();

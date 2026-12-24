@@ -447,6 +447,18 @@ T['nothing that is placed is forgotten'] = async () => {
   await p.ev(() => { delete PLEQ.mines; delete PLOV['Plant Banner']; delete PLOV['gam:Ritual']; TMKT.goremonger = TMKT.goremonger.slice(1); });
   same(await miss(), ['equipment Mines', 'Ritual', 'Plant Banner, action Plant Banner', 'goremonger: Gory Totem'], 'a missing entry is noticed');
 };
+T['questions switched off and on again'] = async () => {
+  const p = await open({ size: 'phone', equip: [['ammo'], ['ammo']], step: 'pre-deploy' });
+  const st = () => p.ev(() => [!!document.querySelector('#step .plask'), !!S.g.plOff, S.hist.length]), a = await st();
+  await p.click('#step [data-a="pl-off"]');
+  same(await st(), [false, true, a[2] + 1], 'off');
+  await p.evaluate(() => document.querySelector('#b-undo').click());
+  same(await st(), a, 'taken back with Undo');
+  await p.click('#step [data-a="pl-off"]');
+  await p.ev(() => { S.tab = 'kz'; render(); });
+  await p.click('#side [data-a="pl-on"]');
+  same(await st(), [true, false, a[2] + 2], 'on again');
+};
 /* a team marker without eq, ploy or set (the app does not know when it is created): offered in the list, never asked for */
 T['a team marker of unknown origin'] = async () => {
   const p = await open({ step: 'fire' });
@@ -546,6 +558,7 @@ T['objective markers that the players place themselves'] = async () => {
     const p = await open({ cfg, step: 'pre-setup' });
     same((await names(p)).length, c, 'markers to place');
     if (!c) continue;
+    same(await p.ev(() => tmkDefs(-1).filter(M => !(infoContent(M.info) || {}).h).map(M => M.n + ' ' + M.info)), [], 'without a rule text');
     await p.click('#step .plask [data-v="-1|obj0"]');
     await p.waitForTimeout(80);
     ok((await p.textContent('#plhint')).length > 20, 'conditions: ' + (await p.textContent('#plhint')));

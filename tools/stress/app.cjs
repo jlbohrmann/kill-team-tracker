@@ -1448,7 +1448,8 @@ function LIB(o) {
       look = (root, from) =>
         $$('[data-a=info]', root).forEach(b => {
           const k = b.dataset.k;
-          if (seen[k] || old.has(k)) return;
+          /* a tab that is not open keeps its last content, for example a button for an operative of the game before */
+          if (seen[k] || old.has(k) || b.closest('[hidden]')) return;
           seen[k] = 1;
           const e = openBox(k, `"${(b.getAttribute('aria-label') || b.textContent).trim().slice(0, 60)}" (${from})`, L);
           if (e) look(e, 'box ' + e.title);

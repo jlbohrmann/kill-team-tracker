@@ -330,7 +330,7 @@ function plObj() {
     .map((m, i) => {
       const w = own ? plMkOwn(i) : null,
         me = nem() && g().nm === 'no4' ? nOrange() : w;
-      return { k: 'obj' + i, n: 'Objective ' + (i + 1), sh: 'M' + (i + 1), sym: 'dot', col: '#e9d77a', R: PLM, obj: i, set: own ? 1 : 0, own: me === 0 || me === 1 ? me : null, c: own ? own(i, w) : '', info: 'g|mark' };
+      return { k: 'obj' + i, n: 'Objective ' + (i + 1), sh: 'M' + (i + 1), sym: 'dot', col: '#e9d77a', R: PLM, obj: i, set: own ? 1 : 0, own: me === 0 || me === 1 ? me : null, c: own ? own(i, w) : '', info: own && nem() ? 'nm|' + g().nm : 'kw|mk' };
     })
     .filter(M => M.set || tmkGet(-1, M.k))
     .concat(plWyrm());
