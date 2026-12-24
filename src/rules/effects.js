@@ -105,6 +105,15 @@ const SPCOND = {
   'The Emperor Protects': (s, o) => fxSerm(s, o),
   'Fervent Brawl': (s, o) => fxSerm(s, o),
 };
+/* what these ploys do, without the condition that is shown before it */
+const SPTXT = {
+  Contagion: 'Move −2", Hit of its weapons worsened by 1 (not cumulative with injured)',
+  'Cloud of Flies': 'it is obscured',
+  'Lumbering Death': 'its weapons have Ceaseless',
+  'Combat Doctrine': 'its weapons have Balanced',
+  'The Emperor Protects': 're-roll any defence dice of one result',
+  'Fervent Brawl': 'its melee weapons have Ceaseless',
+};
 /* the SERMON reaches the ORATOR itself for certain, others only close to it */
 const fxSerm = (s, o) => {
   if (!frOn()) return 'benefits from the SERMON';
@@ -128,7 +137,7 @@ function fxPloys(s, o) {
         if (X.du === 'Immediately.' || foe === 0 || (foe ? ps === s : ps !== s)) return;
         const cond = X.k && SPCOND[x.n] ? SPCOND[x.n](s, o, ps, ch) : '';
         if (cond == null) return;
-        L.push({ c: 'S', n: x.n + (ch ? ': ' + ch : ''), t: x.n === 'Adaptive Tactics' && ch ? 'secondary Chapter Tactic this Turning Point' : x.n === 'Combat Doctrine' ? 'Balanced' : plk(ps, x), bad: !!foe, k: 'p|' + ps + '|' + x.n, cond });
+        L.push({ c: 'S', n: x.n + (ch ? ': ' + ch : ''), t: x.n === 'Adaptive Tactics' && ch ? 'secondary Chapter Tactic this Turning Point' : (X.k && SPTXT[x.n]) || plk(ps, x), bad: !!foe, k: 'p|' + ps + '|' + x.n, cond });
       });
   });
   return L;
