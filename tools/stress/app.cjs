@@ -1729,11 +1729,15 @@ function LIB(o) {
   T.mark = () => {
     marked = [same(), same(1), S.hist.length];
   };
+  /* a field that several undo steps bring back stands at the end of the text, so the fields are compared in alphabetical order */
+  const sorted = t => JSON.stringify(JSON.parse(t), (k, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort()) : v));
   T.back = () => {
     while (S.hist.length > marked[2]) undo();
     render();
-    if (same() === marked[0]) return [];
-    return same(1) === marked[1] ? ['undolog', differ(marked[0], same())] : ['back', differ(marked[1], same(1))];
+    const [all, quiet] = marked.map(x => typeof x === 'string' && sorted(x)),
+      now = sorted(same()),
+      still = sorted(same(1));
+    return now === all ? [] : still === quiet ? ['undolog', differ(all, now)] : ['back', differ(quiet, still)];
   };
   window.KTS = T;
   return Object.keys(T);
