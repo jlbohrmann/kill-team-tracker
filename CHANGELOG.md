@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v39 (2026-12-24)
+- Artifact version: `1798107439-880d`
+- Artifact SHA-256: `483f39dcd5f6a93f…`
+- Map: drop zones in red and blue with the players' names, equipment and markers placed by touch or arrow buttons when the rules ask for it, map 1 preselected for Approved Ops, all official maps for games against NPOs, map editor and custom layouts removed
+
 ## v38 (2026-12-24)
 - Artifact version: `1798099242-a682`
 - Artifact SHA-256: `ff3d787a0234519f…`

@@ -82,14 +82,14 @@ const HELP = () => {
   };
   const p = await mk();
   const AOD = ['cap', 'aig', 'iw', 'hig', 'es', 'ig'], PMO = ['champ', 'war', 'icon', 'hg', 'bomb', 'fight'];
-  /* map ao25-volkus-1: marker 0 = orange, 1 = centre, 2 = grey; Anna has orange, so 0 = Anna's, 2 = Ben's */
+  /* a map of the pack and sides on which marker 0 is Anna's, 1 is in the centre and 2 is Ben's */
   const game = async (pack, crit, ta, tb, x = {}) => {
     now = [pack, crit, ta, tb].filter(Boolean).join(' / ');
     [crit, ta, tb].forEach(k => k && used.add(k));
     await p.T('game', {
-      mode: 'pvp', pack, kz: 'volkus', layout: 'ao25-volkus-1', crit, mission: 'breach', fr: true, abl: true, secret: false, ok: [true, true], nst: [1, 1], nv: 'strat', nm: 'jo1', nnpo: [], nem: [null, null], npo: [],
+      mode: 'pvp', pack, kz: 'volkus', layout: pack === 'ao26' ? 'ao26-volkus-5' : 'ao25-volkus-1', crit, mission: 'breach', fr: true, abl: true, secret: false, ok: [true, true], nst: [1, 1], nv: 'strat', nm: 'jo1', nnpo: [], nem: [null, null], npo: [],
       p: [player('Anna', 'a', x.team || 'angel-of-death', x.ops || AOD, ta || '', x.equip), player('Ben', 'b', x.team2 || 'plague-marines', x.ops2 || PMO, tb || '', x.equip2)],
-    });
+    }, pack === 'ao26' ? 1 : 0);
   };
   const ctl = (...l) => Object.fromEntries(l.map((v, i) => ['ctl' + i, v]).filter(x => x[1] != null));
   const crits = {

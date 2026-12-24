@@ -12,12 +12,22 @@ const TSYM = {
   splash: () =>
     '<path d="M12 3c2.5 3.5 4 5.5 4 7.5a4 4 0 0 1-8 0c0-2 1.5-4 4-7.5z" fill="currentColor"/><path d="M3 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 21c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/>',
   voice: () => '<path d="M3 9v6h4l7 5V4L7 9z" fill="currentColor"/><path d="M17.5 8.5a5 5 0 0 1 0 7M20 5.5a9 9 0 0 1 0 13"/>',
-  flag: () => '<path d="M6 22V2.5"/><path d="M6 3.500h13l-3.5 4.5 3.5 4.500H6z" fill="currentColor"/>',
+  flag: () => '<path d="M6 22V2.5"/><path d="M6 3.5h13l-3.5 4.5 3.5 4.5H6z" fill="currentColor"/>',
   skull: () =>
-    '<path d="M12 2.500a8 8 0 0 0-5 14.200V21h10v-4.300A8 8 0 0 0 12 2.500z"/><circle cx="9" cy="11" r="1.8" fill="currentColor"/><circle cx="15" cy="11" r="1.8" fill="currentColor"/><path d="M12 17v4"/>',
-  shield: () => '<path d="M12 2l8.5 3v6.500c0 5-3.5 8.5-8.5 10.5-5-2-8.5-5.5-8.5-10.500V5z" fill="currentColor"/>',
+    '<path d="M12 2.5a8 8 0 0 0-5 14.200V21h10v-4.300A8 8 0 0 0 12 2.5z"/><circle cx="9" cy="11" r="1.8" fill="currentColor"/><circle cx="15" cy="11" r="1.8" fill="currentColor"/><path d="M12 17v4"/>',
+  shield: () => '<path d="M12 2l8.5 3v6.5c0 5-3.5 8.5-8.5 10.5-5-2-8.5-5.5-8.5-10.5V5z" fill="currentColor"/>',
   star: () => '<path d="M12 2l3 6.7 7.2.800-5.4 4.9 1.5 7.200L12 18l-6.3 3.6 1.5-7.200L1.8 9.5 9 8.700z" fill="currentColor"/>',
   dot: () => '<circle cx="12" cy="12" r="8" fill="currentColor"/>',
+  crate: () => '<path d="M3 8l9-4.5 9 4.5v8.5l-9 4.5-9-4.5z"/><path d="M3 8l9 4.5L21 8M12 12.5V21"/>',
+  radio: () => '<rect x="5" y="10" width="14" height="11.5" rx="2" fill="currentColor"/><path d="M15.5 10V2.5M4 7a5 5 0 0 1 3-4M20 7a5 5 0 0 0-1.5-3"/>',
+  mine: () => '<circle cx="12" cy="13" r="6" fill="currentColor"/><path d="M12 2.5V7M4.5 5.5L8 9M19.5 5.5L16 9M2 14h4M18 14h4M5.5 20.5L8 18M18.5 20.5L16 18"/>',
+  wire: () => '<path d="M2 18.5h20"/><circle cx="6" cy="12" r="4"/><circle cx="12" cy="12" r="4"/><circle cx="18" cy="12" r="4"/>',
+  wall: () => '<path d="M2.5 7.5h19v7h-19z" fill="currentColor"/><path d="M5.5 14.5v5.5M18.5 14.5v5.5"/>',
+  bricks: () => '<path d="M3 4h18v16.5H3zM3 9.5h18M3 15h18M9 4v5.5M15 9.5V15M9 15v5.5"/>',
+  cart: () => '<path d="M4 3.5h16v12H4z" fill="currentColor"/><circle cx="7.5" cy="19.5" r="2"/><circle cx="16.5" cy="19.5" r="2"/>',
+  ladder: () => '<path d="M7 2v20M17 2v20M7 6.5h10M7 12h10M7 17.5h10"/>',
+  key: () => '<circle cx="7" cy="12" r="4.5"/><path d="M11.5 12H22M18 12v5"/>',
+  file: () => '<path d="M5.5 2.5h9l4.5 4.5v14.5H5.5z" fill="currentColor"/>',
   cloud: () => '<path d="M7 19a4.8 4.8 0 0 1-.6-9.5A6 6 0 0 1 17.7 8.5 5.3 5.3 0 0 1 17 19z" fill="currentColor"/>',
 };
 /* Tokens on operatives. Key = team slug, '*' = every team. Fields of an entry:
@@ -62,13 +72,12 @@ const TOKT = {
 };
 /* tokens of a Nemesis with this trait (nem), of a player or an NPO */
 const TOKN = [{ k: 'shd', f: 'shdU', nem: 'shielded', n: 'Shielded', t: 'No more damage can be ignored with it in this battle.', sym: 'shield', col: '#4fd6c3', on: 'own', used: 1, c: 'M', kw: 'nr|shielded' }];
-/* Markers a team places in the killzone. eq = faction equipment that brings it, ploy = Strategy Ploy that brings it;
-   r = distance in inches its rule uses, drawn as a circle;  tp = removed in the next Ready step;  pick = can be picked up;
-   gap = must be more than this many inches from other markers, and wholly within your territory */
+/* Markers a team places in the killzone. eq = faction equipment that brings it (placed in the setup), ploy = Strategy Ploy that brings it;
+   the other fields (r, tp, pick, c = conditions of the place ...) are explained in rules/placing */
 const TMKT = {
   goremonger: [
-    { k: 'totem', n: 'Gory Totem', t: 'Enemy operatives within 3" cannot re-roll their attack dice when shooting, fighting or retaliating.', sym: 'skull', col: '#ff5a4d', eq: 'Gory Totem', r: 3, gap: 2, info: 'fe|goremonger|Gory Totem' },
-    { k: 'cadaver', n: 'Bloody Cadaver', t: 'In each Ready step, the Gore Tank of one Goremonger that controls it can increase (not within control range of an enemy operative).', sym: 'drop', col: '#ff7d72', eq: 'Bloody Cadaver', pick: 1, gap: 2, info: 'fe|goremonger|Bloody Cadaver' },
+    { k: 'totem', n: 'Gory Totem', t: 'Enemy operatives within 3" cannot re-roll their attack dice when shooting, fighting or retaliating.', sym: 'skull', col: '#ff5a4d', eq: 'Gory Totem', set: 1, r: 3, c: 'own gap2', no: ['cadaver'], info: 'fe|goremonger|Gory Totem' },
+    { k: 'cadaver', n: 'Bloody Cadaver', t: 'In each Ready step, the Gore Tank of one Goremonger that controls it can increase (not within control range of an enemy operative).', sym: 'drop', col: '#ff7d72', eq: 'Bloody Cadaver', set: 1, pick: 1, c: 'own gap2', no: ['totem'], info: 'fe|goremonger|Bloody Cadaver' },
   ],
   'plague-marines': [
     { k: 'flies', n: 'Cloud of Flies', t: 'A Plague Marine wholly within 1" of it is obscured when the shooter is more than 3" away. Removed in the next Ready step.', sym: 'poison', col: '#a5d64c', ploy: 'Cloud of Flies', r: 1, tp: 1, info: 'tp|plague-marines|Cloud of Flies' },
@@ -183,62 +192,25 @@ function tokCarry(s, o, v) {
   const D = tokDef(s, o, 'carry');
   if (D) tokSet(s, o, D, v);
 }
-/* ---------- team markers in the killzone: G.tmk = [{k, s, x, y}], x/y in inches, no x = not placed yet ---------- */
-function tmkDefs(s) {
+/* ---------- team markers that exist now (state, conditions and placing: rules/placing) ---------- */
+function plTeam(s) {
   const G = g(),
     p = S.cfg.p[s];
-  if (!G) return [];
-  return (frOn() && TMKT[teamOf(s)] ? TMKT[teamOf(s)] : [])
-    .filter(M => {
-      if (M.eq) return !!(G.eq && G.eq[s] && 'f:' + M.eq in G.eq[s]);
-      if (M.ploy) return (p.ploys || []).some(x => x.n === M.ploy && G.used[s][x.id]);
-      return true;
-    })
-    .concat(smkMarks(s));
-}
-/* all markers standing in the killzone */
-function tmkOn() {
-  const G = g();
-  return ((G && G.tmk) || []).map(m => ({ m, M: tmkDefs(m.s).find(x => x.k === m.k) })).filter(x => x.M);
-}
-const tmkGet = (s, k) => ((g() && g().tmk) || []).find(m => m.s === s && m.k === k);
-function tmkPut(s, k, x, y) {
-  const G = g(),
-    M = tmkDefs(s).find(z => z.k === k),
-    old = tmkGet(s, k);
-  if (!M) return;
-  push();
-  if (old) Object.assign(old, { x, y });
-  else (G.tmk = G.tmk || []).push({ k, s, x, y });
-  log(pname(s) + ': ' + M.n + (old ? ' moved' : ' placed'));
-}
-function tmkDel(s, k) {
-  const G = g(),
-    m = tmkGet(s, k);
-  if (!m) return;
-  push();
-  G.tmk = G.tmk.filter(x => x !== m);
-  log(pname(s) + ': ' + (tmkDefs(s).find(z => z.k === k) || { n: 'Marker' }).n + ' removed');
-}
-/* buttons for the killzone tab */
-function tmkBox(cur) {
-  const L = [0, 1].flatMap(s => tmkDefs(s).map(M => [s, M])).filter(([s, M]) => !cur || cur === s + '|' + M.k);
-  if (!L.length) return '';
-  return `<div class="box tmkb"><h3>Team markers</h3>${L.map(([s, M]) => {
-    const on = tmkGet(s, M.k),
-      v = `data-v="${s}|${esc(M.k)}"`;
-    return `<div class="row"><span class="tkbn" style="--t:${esc(M.col)}">${tokSvg(M, 1)}</span><b>${esc(M.n)}</b>${M.info ? ib(M.info, M.n + ' explain') : ''}<span class="sm" style="color:${col(s)}">${esc(pname(s))}</span><span style="flex:1"></span><button data-kz="tmk-put" ${v}>${on ? 'Move' : 'Place'}</button>${on ? `<button data-kz="tmk-del" ${v}>${M.pick ? 'Picked up' : 'Remove'}</button>` : ''}</div><p class="hint">${esc(M.t)}${M.gap ? ` Place it wholly within your territory, more than ${M.gap}" from other markers.` : ''}</p>`;
-  }).join('')}</div>`;
+  return (frOn() && TMKT[teamOf(s)] ? TMKT[teamOf(s)] : []).filter(M => {
+    if (M.eq) return plSetOn() && !!(G.eq && G.eq[s] && 'f:' + M.eq in G.eq[s]);
+    if (M.ploy) return (p.ploys || []).some(x => x.n === M.ploy && G.used[s][x.id]);
+    return true;
+  });
 }
 /* Ready step: markers that last one Turning Point disappear */
 function tmkReady() {
   const G = g();
   if (!G.tmk) return;
   G.tmk = G.tmk.filter(m => {
-    if (/^smk/.test(m.k)) return true; // smoke: rules/equipment-actions
-    const M = (TMKT[teamOf(m.s)] || []).find(x => x.k === m.k);
-    if (M && M.tp) log(pname(m.s) + ': ' + M.n + ' removed');
-    return M && !M.tp;
+    const M = m.s >= 0 && (TMKT[teamOf(m.s)] || []).find(x => x.k === m.k);
+    if (!M || !M.tp) return true;
+    if (plStands(m)) log(pname(m.s) + ': ' + M.n + ' removed');
+    return false;
   });
-  G.tmk.forEach(m => m.k === 'cadaver' && toast('Bloody Cadaver: the Gore Tank of one Goremonger that controls it can increase by one level.'));
+  G.tmk.forEach(m => m.k === 'cadaver' && (plStands(m) || plCarrier(m)) && toast('Bloody Cadaver: the Gore Tank of one Goremonger that controls it can increase by one level.'));
 }

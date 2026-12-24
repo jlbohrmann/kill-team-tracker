@@ -39,6 +39,9 @@ const bad = [], ok = (c, m) => { n++; if (!c) bad.push(m); };
   const p = await open();
   /* without a game */
   await p.click('[data-tab=dice]');
+  /* a tap on the mode that is selected already changes nothing: what the browser has stored is still the current state */
+  await p.click('[data-a="fm:on"][data-v="0"]');
+  ok(await p.ev(() => localStorage.getItem(SK) === JSON.stringify(S)), 'tap on the selected mode: the stored state is not the current one');
   /* the ordinary dice helper still works without a game */
   for (const m of ['shoot', 'fight']) {
     await p.click(`#p-dice [data-a=d-mode][data-v=${m}]`);

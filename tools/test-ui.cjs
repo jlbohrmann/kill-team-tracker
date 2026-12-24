@@ -157,12 +157,12 @@ function screens(mode, variant) {
   const pl = (t, i) => { const d = all.TD[t]; return { name: ['Alexander', 'Maximilian'][i], team: t, custom: '', tacArch: '', tac: '', tacCustom: '', equip: { ammo: 1, mines: 1, smoke: 1, ['f:' + ((d.eq || [])[0] || ['x'])[0]]: 1 }, ploys: [], roster: d.ops.map((o, k) => ({ id: 'r' + i + k, name: o.n, w: o.w, apl: o.apl, tpl: o.k })) }; };
   const nem = i => ({ on: true, pre: '', name: 'Redemptor Dreadnought', nick: 'Ironclad', alg: 'IMPERIUM', sz: 'L', beh: 'nG', wp: [all.NWP[0][0], all.NWP[1][0]], mod: {}, tr: [all.NTR[0][0]] });
   const L = [], add = (n, f, o) => L.push([n, f, o || {}]);
-  const base = x => { ev('hideInfo')(); Object.assign(S, { view: 'setup', stab: 'gen', tab: 'rules', g: null, free: null, hist: [], redo: [], dice: null, tut: { on: false, i: 0, ex: false } }); const p = pair(variant); S.cfg = Object.assign(S.cfg, { mode, pack: all.PACKLIST[variant % all.PACKLIST.length], kz: 'volkus', layout: '', crit: 'Secure', mission: Object.keys(all.MISSIONS)[variant % Object.keys(all.MISSIONS).length], fr: true, abl: true, secret: false, ok: [true, true], nst: [1, 2], nv: 'strat', nm: 'jo1', amb1: 12, nalg: 'IMPERIUM', p: p.map(pl), npo: Object.keys(all.NPOC).map((c, i) => ({ id: 'n' + i, card: c, name: all.NPOC[c][0] })), nem: /^n/.test(mode) ? [nem(0), nem(1)] : [null, null], nnpo: Object.keys(all.NPOD).filter(k => all.NPOD[k][0] === 'IMPERIUM').map((k, i) => ({ k, id: 'q' + i })), ...x }); [0, 1].forEach(i => { const t = Object.values(all.PACKS.ao26.tac || {}).flat()[i]; S.cfg.p[i].tac = t ? t[0] : ''; }); ev('[0, 1].forEach(ploySync)'); };
+  const base = x => { ev('hideInfo')(); Object.assign(S, { view: 'setup', stab: 'gen', tab: 'rules', g: null, free: null, hist: [], redo: [], dice: null, tut: { on: false, i: 0, ex: false } }); const p = pair(variant); S.cfg = Object.assign(S.cfg, { mode, pack: all.PACKLIST[variant % all.PACKLIST.length], kz: 'volkus', layout: 'ao2' + (4 + (variant % 3)) + '-volkus-' + (1 + (variant % 6)), crit: 'Secure', mission: Object.keys(all.MISSIONS)[variant % Object.keys(all.MISSIONS).length], fr: true, abl: true, secret: false, ok: [true, true], nst: [1, 2], nv: 'strat', nm: 'jo1', amb1: 12, nalg: 'IMPERIUM', p: p.map(pl), npo: Object.keys(all.NPOC).map((c, i) => ({ id: 'n' + i, card: c, name: all.NPOC[c][0] })), nem: /^n/.test(mode) ? [nem(0), nem(1)] : [null, null], nnpo: Object.keys(all.NPOD).filter(k => all.NPOD[k][0] === 'IMPERIUM').map((k, i) => ({ k, id: 'q' + i })), ...x }); [0, 1].forEach(i => { const t = Object.values(all.PACKS.ao26.tac || {}).flat()[i]; S.cfg.p[i].tac = t ? t[0] : ''; }); ev('[0, 1].forEach(ploySync)'); };
   const render = () => ev('render()');
   const tabs = (pre, t, prep) => t.forEach(k => add(`${pre} ${k}`, () => { prep(); S.tab = k; render(); }, { side: 1 }));
   /* setup */
   const setup = x => { base(x); render(); };
-  if (!variant) add(`${mode} setup empty`, () => { base({ npo: [], nnpo: [], crit: '' }); S.cfg.p = [0, 1].map(ev('defP')); S.stab = 'p0'; render(); });
+  if (!variant) add(`${mode} setup empty`, () => { base({ npo: [], nnpo: [], crit: '', layout: '' }); S.cfg.p = [0, 1].map(ev('defP')); S.stab = 'p0'; render(); });
   ['gen', 'p0', 'p1'].forEach(t => add(`${mode} setup ${t}`, () => { setup(); S.stab = t; render(); }));
   if (!variant) add(`${mode} setup team list open`, () => { setup(); S.stab = 'p0'; render(); document.querySelectorAll('#setup details').forEach(d => (d.open = true)); });
   if (!variant) ['p0', 'p1'].forEach(t => add(`${mode} setup secret ${t}`, () => { setup({ secret: true, ok: [false, false] }); S.stab = t; render(); }));
@@ -227,6 +227,19 @@ function screens(mode, variant) {
     if (mode === 'pvp') { const pk = all.PACKLIST.find(k => all.PACKS[k].scout); if (pk) for (const l of ['e', 'ee', 'rr', 'pp', 'er']) add(`${mode} scouting ${l}`, () => { game('pre-scout', 1, { pack: pk }); [...l].forEach(k => press(`[data-a=scout][data-k=${k}]`)); }); }
   }
   tabs(`${mode} game, tab`, ['kz', 'ops', 'vp', 'ploy', 'rules'], () => { busy(game('fire')); });
+  /* placing on the map: panel (conditions kept, broken), all pieces on the map, one of them tapped, questions during an activation */
+  if (!variant) {
+    const things = st => { const G = game(st, 2); G.eq = [0, 1].map(() => Object.fromEntries(ev('EQUIP').map(e => [e[0], 1]))); G.tmk = []; S.tab = 'kz'; render(); return G; };
+    const every = () => { ev(`[0, 1].forEach(s => tmkDefs(s).filter(M => M.set).forEach(M => { const P = plStart(s, M); tmkPut(s, M.k, P.x, P.y, P.z, P.r); }))`); render(); };
+    for (const k of ['ammo', 'mines', 'ladder1', 'lbar1', 'razor', 'pbar']) for (const no of [0, 1]) add(`${mode} placing ${k}${no ? ', conditions broken' : ''}`, () => { things('pre-deploy'); if (!ev('plMap')()) return false; ev('K').place('0|' + k); if (no) KTK.plTo(15, 11, 0); }, { side: 1 });
+    add(`${mode} placing, set up step`, () => { things('pre-deploy'); });
+    add(`${mode} placing, everything on the map`, () => { things('pre-deploy'); if (!ev('plMap')()) return false; every(); });
+    for (const k of ['ammo', 'hbar', 'ladder2']) add(`${mode} placing, ${k} tapped`, () => { things('pre-deploy'); if (!ev('plMap')()) return false; every(); KTK.setSel('tmk:0|' + k); }, { side: 1 });
+    add(`${mode} placing, questions in an activation`, () => {
+      const G = things('fire'), o = G.ops[0][0]; if (!ev('plMap')()) return false; every(); ev('startAct')(0, o.id); Object.assign(G.act, { ok: 1, cr: 0 });
+      ev('eaDo')(G.act, o, 'smoke'); ev('eaDo')(G.act, o, 'pbar'); if (ev('opOn')()) ev(`['Place Device', 'Plant Banner'].forEach((k, s) => opAdd({ k, s, id: S.g.ops[s][0].id }))`); G.act.pq = 'pick'; render();
+    });
+  }
   /* everything that is folded, unfolded */
   const unfold = s => document.querySelectorAll(s + ' details').forEach(d => (d.open = true));
   ['kz', 'ops', 'vp', 'ploy', 'rules', 'dice'].forEach(k => add(`${mode} game, tab ${k} unfolded`, () => { busy(game('fire')); S.tab = k; if (k === 'dice') { const d = ev('D()'); d.aop = S.g.ops[0][0].id; d.dop = S.g.ops[1][0].id; } render(); unfold('#side'); }, { side: 1 }));
@@ -300,9 +313,33 @@ const nap = p => p.evaluate(() => window.__ev('kwRun()'));
     for (const id of ids) { const c = await p.evaluate(id => { KTEX.open(0, id); return KTEX._KX.compile().length; }, id); for (let i = 0; i < c; i++) { const nm = `example ${id} ${i + 1}`; if (!skip(nm)) { await p.evaluate(([i, id]) => KTEX.open(i, id), [i, id]); await take(p, size, nm, await p.evaluate(() => window.__check(document.querySelector('#kx')))); } } }
     await p.context().close();
   };
+  /* scrolled to its end the page has to stand still at every window height (the banner that appears must not change the height of the page) */
+  const still = async () => {
+    const p = await open('pc'), at = [];
+    if (skip('scrolled to the end')) return p.context().close();
+    await p.evaluate(() => { const l = window.__mk('pvp', 0).filter(x => /fire/.test(x[0])); l[0][1](); });
+    for (const side of [0, 1]) {
+      await p.evaluate(n => { const s = document.querySelector('#side'), f = document.createElement('div'); f.id = '__h'; f.style.height = n ? '1500px' : '0'; s.append(f); document.querySelector('#left').style.cssText = 'max-height:300px;overflow:hidden'; }, side);
+      for (let h = 560; h <= 1120; h += 40) {
+        await p.setViewportSize({ width: 1366, height: h });
+        n++;
+        const l = await p.evaluate(async () => {
+          const f = () => new Promise(requestAnimationFrame), out = new Set();
+          scrollTo(0, 1e6); await f(); await f();
+          for (let i = 0; i < 6; i++) { await f(); out.add(Math.round(scrollY) + '/' + document.documentElement.scrollHeight); }
+          return [...out];
+        });
+        if (l.length > 1) at.push(h + ' px (' + l.join(', ') + ')');
+      }
+      await p.evaluate(() => document.querySelector('#__h').remove());
+    }
+    if (at.length) miss.push('pc: scrolled to the end the page keeps moving at a window height of ' + at.join('; '));
+    await p.context().close();
+  };
   const p0 = await open('pc'), M = await p0.evaluate(() => [Object.keys(window.__ev('MODES')), Math.ceil(Object.keys(window.__ev('TD')).length / 2)]); await p0.context().close();
   const jobs = [];
   for (const s of USE) { for (const m of M[0]) for (let v = 0; v < (/^pv|^njo/.test(m) || v === 0 ? M[1] : 1); v++) jobs.push(() => job(s, m, v)); jobs.push(() => example(s)); }
+  if (USE.includes('pc')) jobs.push(still);
   await Promise.all(Array.from({ length: Math.min(4, os.cpus().length) }, async () => { while (jobs.length) await jobs.shift()(); }));
   await br.close();
   const G = {}; for (const f of found) { const kn = KNOWN.find(([k, w]) => f.k.includes(k) && (f.w + ' ' + f.t).includes(w)); if (kn) continue; const k = f.k + '|' + f.w; (G[k] = G[k] || { ...f, n: 0, sizes: new Set() }).n++; G[k].sizes.add(f.size); }

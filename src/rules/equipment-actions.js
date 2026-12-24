@@ -82,6 +82,7 @@ function eaDo(a, o, k) {
   log(o.name + ': ' + X.n);
   if (k === 'pbar') {
     const mv = (tplOf(s, o) || {}).mv;
+    if (plStands(tmkGet(s, 'pbar'))) plAct(a.acts[a.acts.length - 1], s, 'pbar', m => (m.mv = 1));
     a.uaM = `Move with Barricade: ${mv ? `no more than ${moveNow(s, o, mv) - 2}"` : '2" less than its Move stat'}, without climbing, dropping or jumping`;
   } else if (k === 'ammo') {
     o.ammoTP = G.tp; // shown as an active effect of the operative
@@ -90,7 +91,7 @@ function eaDo(a, o, k) {
     const id = uid();
     (G.smk = G.smk || []).push({ id, s, left: null });
     a.smk = id;
-    a.uaM = 'Smoke Grenade: place the marker on the table. You can also show it on the map (Killzone 3D, Team markers)';
+    a.uaM = 'Smoke Grenade: place the marker within 6" of the operative';
   } else a.tst = { k, l: [], cur: null };
   return true;
 }

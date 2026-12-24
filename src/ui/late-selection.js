@@ -1,18 +1,6 @@
 /* ui/late-selection: Operative selection after the drop zones; faction rules pop-up, datacards */
 /* ===== Operatives after drop zones (Approved Ops / Core Book order): in player vs player the game starts with the battle setup; operatives, equipment and Tac Op are selected afterwards, in secret ===== */
 const lateSel = () => ML(S.cfg.mode) === 'pvp' && !nem();
-const dzOn = () => !pve() && !nem();
-function dzFl() {
-  const G = g();
-  return !!(G && dzOn() && G.dzo === 1);
-}
-function dzLeg(dz) {
-  const G = g();
-  if (G && dzOn() && G.dzo != null)
-    return ' · ' + SSL.legR + ': ' + pname(0) + ' · ' + SSL.legB + ': ' + pname(1) + ' · ' + SSL.dzOr + ': ' + pname(G.dzo);
-  if (dzOn()) return ' · ' + SSL.dzTbd;
-  return ' · ' + SSL.legR + ': ' + pname(dz.sw ? 1 : 0) + ' · ' + SSL.legG + ': ' + pname(dz.sw ? 0 : 1);
-}
 function ssLoad() {
   if (!lateSel()) return;
   const old = S.g,
@@ -50,22 +38,7 @@ function ssStepApply() {
   if (!G || !el) return;
   const nav = el.querySelector('.nav');
   if (!nav) return;
-  let h = '';
-  if (G.step === 'pre-setup' && dzOn() && G.setupWin != null) {
-    const w = G.setupWin,
-      o = G.dzo;
-    h = `<div class="box"><h3>${SSL.dzT}</h3><p class="sm">${SSL.dzP(esc(pname(w)), esc(pname(1 - w)))}</p><div class="seg">${[
-      ['o', SSL.dzO],
-      ['g', SSL.dzG],
-    ]
-      .map(
-        ([k, l]) =>
-          `<button type="button" data-a="ss-dz" data-v="${k}" class="${o != null && (k === 'o') === (o === w) ? 'on' : ''}">${l}</button>`,
-      )
-      .join(
-        '',
-      )}</div>${o != null ? `<p class="sm" style="margin-top:6px">${SSL.dzRes(esc(pname(o)), esc(pname(1 - o)))}</p>` : ''}</div>`;
-  }
+  let h = G.step === 'pre-setup' ? dzPick() : '';
   if (G.step === 'pre-select' && lateSel()) {
     const sec = ssSecret();
     h = `<div class="box"><h3>${SSL.selT}</h3><p class="sm">${sec ? SSL.selS : SSL.selO}</p>${[0, 1]
@@ -89,10 +62,11 @@ document.addEventListener(
     if (a === 'ss-dz' && G) {
       e.stopPropagation();
       push();
-      const w = G.setupWin;
-      const z = t.dataset.v === 'o' ? w : 1 - w;
-      G.dzo = G.dzo === z ? null : z;
-      if (G.dzo != null) log(SSL.dzLog(pname(w), t.dataset.v === 'o' ? SSL.dzO : SSL.dzG));
+      const o = +t.dataset.v,
+        lo = lowSide(curLay(), o),
+        k = curLay().dz.ax === 'y' ? ['below', 'above'] : ['left', 'right'];
+      G.dzo = G.dzo === o ? null : o;
+      if (G.dzo != null) log(`Drop zones: ${pname(lo)} ${k[0]}, ${pname(1 - lo)} ${k[1]} on the map`);
       render();
     }
     if (a === 'ss-go') {

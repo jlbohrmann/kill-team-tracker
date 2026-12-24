@@ -1,4 +1,4 @@
-/* map/killzone3d: 3D and top-down map: drawing, input, measuring, layout editor */
+/* map/killzone3d: 3D and top-down map: drawing, input, measuring, placing */
 const K = (() => {
   const cv = $('kz'),
     cx = cv.getContext('2d');
@@ -11,11 +11,11 @@ const K = (() => {
     dHit = [];
   let dims = false,
     meas = false,
-    put = null /* team marker to be placed with the next tap: 'player|key' */,
+    PL = null /* the thing that is being placed (rules/placing): {s, k, M, x, y, z, r, lv: chosen height, back: from the step} */,
+    PLst = 0.1 /* inches per press of an arrow button */,
+    dragP = null,
     mA = null,
     mB = null,
-    ED = null,
-    dragE = null,
     W = 600,
     H = 420,
     dpr = 1,
@@ -54,6 +54,9 @@ const K = (() => {
     pad: [44, 50, 54],
     gantry: [108, 128, 116],
     haz: [112, 128, 170],
+    bar: [142, 152, 160],
+    bar2: [104, 112, 120],
+    lad: [214, 180, 104],
   };
   const BIG = new Set(['stronghold', 'strongholdB', 'large', 'small', 'bunker', 'aruinL', 'aruinS', 'mruin', 'cond', 'sarc']);
   const KZB = { gallowdark: [27.7, 23.85], tombworld: [27.7, 23.85] };
@@ -201,85 +204,8 @@ const K = (() => {
     shock: ['Shock Array', ['Electrified and Obscuring', 'Neither Light nor Heavy, provides no cover']],
     barricade: ['Rockcrete Barricade', ['Light', 'Feet: Exposed and Insignificant']],
   };
-  const t = 0.35;
-  const SH = B => {
-    const a = [
-      [-3, -2.5, 0, 3, -2.5 + t, 2.2, 'stone'],
-      [-3, 2.5 - t, 0, 3, 2.5, 2.2, 'stone'],
-      [-3, -2.5, 0, -3 + t, 2.5, 2.2, 'stone'],
-      [3 - t, -2.5, 0, 3, -0.6, 2.2, 'stone'],
-      [3 - t, 0.6, 0, 3, 2.5, 2.2, 'stone'],
-      [2.6, -0.6, 1.9, 3, 0.6, 2.2, 'door'],
-      [-3, -2.5, 2.2, 3, 2.5, 2.45, 'slab'],
-      [-3, 2.5 - t, 2.45, 3, 2.5, 3.1, 'dark'],
-      [-3, -2.5, 2.45, -3 + t, 2.5, 3.1, 'dark'],
-      [-2.6, -2.5 + t, 0.95, 2.6, -1.7, 1.15, 'fire'],
-    ];
-    if (B) a.push([-2.6, -0.4, 2.45, 0.4, 2.1, 4.3, 'stone'], [-2.6, -0.4, 4.3, 0.4, 2.1, 4.55, 'slab']);
-    return a;
-  };
-  const GEO = {
-    stronghold: SH(false),
-    strongholdB: SH(true),
-    large: [
-      [-2.5, 1.8, 0, 2.5, 2.2, 4.6, 'stone'],
-      [-2.5, -2, 0, -2.1, 2.2, 4.6, 'stone'],
-      [-2.5, 0, 2.6, 1, 2.2, 2.85, 'slab'],
-      [1, 0, 2.6, 1.15, 2.2, 3.3, 'rust'],
-      [-2.5, -2, 0, -0.5, -1.7, 1.6, 'dark'],
-      [-0.4, 1.8, 0, 0.6, 2.2, 0.01, 'door'],
-    ],
-    small: [
-      [-2, 1.2, 0, 2, 1.55, 2.5, 'stone'],
-      [-2, -1.5, 0, -1.65, 1.55, 2.5, 'stone'],
-    ],
-    heavy: [
-      [-1.5, -0.8, 0, 0, 0.8, 1.5, 'rub'],
-      [0, -0.6, 0, 1.2, 0.7, 1.1, 'rub'],
-      [-0.6, 0.2, 1.5, 0.5, 0.8, 1.9, 'dark'],
-    ],
-    light: [
-      [-1.2, -0.6, 0, 0.2, 0.6, 0.55, 'lrub'],
-      [0.2, -0.4, 0, 1.2, 0.5, 0.4, 'lrub'],
-    ],
-  };
-  function inst(q) {
-    const g = GEO[q.t];
-    const a = ((q.r || 0) * Math.PI) / 180,
-      c = Math.cos(a),
-      s = Math.sin(a);
-    const R = (x, y) => [q.x + x * c - y * s, q.y + x * s + y * c];
-    const boxes = g.map(b => {
-      const [x0, y0, z0, x1, y1, z1, m] = b;
-      return { C: [R(x0, y0), R(x1, y0), R(x1, y1), R(x0, y1)], z0, z1, m, c, s };
-    });
-    const all = boxes.flatMap(b => b.C);
-    return {
-      id: q.id,
-      type: q.t,
-      lb: q.id,
-      cx: q.x,
-      cy: q.y,
-      r: q.r || 0,
-      boxes,
-      top: Math.max(...g.map(b => b[5])),
-      bb: [
-        Math.min(...all.map(p => p[0])),
-        Math.min(...all.map(p => p[1])),
-        Math.max(...all.map(p => p[0])),
-        Math.max(...all.map(p => p[1])),
-      ],
-    };
-  }
-  const lay = () => (ED ? ED.lay : curLay());
-  const BW = () => {
-      const L = lay();
-      return L.bw || (KZB[S.cfg.kz] || [30, 22])[0];
-    },
-    BH = () => {
-      const L = lay();
-      return L.bh || (KZB[S.cfg.kz] || [30, 22])[1];
-    };
+  const BW = () => curLay().bw || (KZB[S.cfg.kz] || [30, 22])[0],
+    BH = () => curLay().bh || (KZB[S.cfg.kz] || [30, 22])[1];
   const GANT = { G: [2.75, 3.0, 'gantry'] };
   const RZ = {
     stronghold: { T: [2.2, 2.45, 'slab'], W: [0, 3.1, 'stone'] },
@@ -440,74 +366,9 @@ const K = (() => {
     };
   }
   function build() {
-    const L = lay();
-    pieces = L.placed
-      ? L.p
-          .filter(q => !q.h)
-          .map(pinst)
-          .filter(Boolean)
-      : L.g
-      ? L.p
-          .filter(q => !q.h)
-          .map(q => rinst(q, L.g))
-          .filter(Boolean)
-      : (L.p || []).filter(q => !q.h && GEO[q.t]).map(inst);
+    const L = curLay();
+    pieces = L.p.map(q => (L.placed ? pinst(q) : rinst(q, L.g))).filter(Boolean);
     dirty = true;
-  }
-  function movePiece(q, nx, ny) {
-    const L = ED.lay;
-    if (L.g) {
-      const dx = snap(nx - q.x),
-        dy = snap(ny - q.y);
-      if (!dx && !dy) return;
-      L.g.forEach(r => {
-        if (r[5] === q.id) {
-          r[0] += dx;
-          r[2] += dx;
-          r[1] += dy;
-          r[3] += dy;
-        }
-      });
-      q.x = +(q.x + dx).toFixed(2);
-      q.y = +(q.y + dy).toFixed(2);
-    } else {
-      q.x = nx;
-      q.y = ny;
-    }
-  }
-  function rotPiece(q, deg) {
-    const L = ED.lay;
-    if (!L.g) {
-      q.r = ((((q.r || 0) + deg) % 360) + 360) % 360;
-      return;
-    }
-    if (deg % 90) return;
-    if (L.placed) {
-      q.r = ((((q.r || 0) + deg) % 360) + 360) % 360;
-      return;
-    }
-    const k = (((deg / 90) % 4) + 4) % 4,
-      cx0 = snap(q.x),
-      cy0 = snap(q.y);
-    const R = (x, y) => {
-      for (let i = 0; i < k; i++) {
-        const nx = cx0 - (y - cy0),
-          ny = cy0 + (x - cx0);
-        x = nx;
-        y = ny;
-      }
-      return [x, y];
-    };
-    L.g.forEach(r => {
-      if (r[5] !== q.id) return;
-      const a = R(r[0], r[1]),
-        b = R(r[2], r[3]);
-      r[0] = Math.min(a[0], b[0]);
-      r[2] = Math.max(a[0], b[0]);
-      r[1] = Math.min(a[1], b[1]);
-      r[3] = Math.max(a[1], b[1]);
-    });
-    q.r = ((((q.r || 0) + deg) % 360) + 360) % 360;
   }
   const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
     dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
@@ -528,7 +389,7 @@ const K = (() => {
   let C0 = cam();
   const FOC = () => Math.min(W, H * 1.45) * 1.05;
   /* names of the killzone edges: in the Nemesis missions the owners of the sides */
-  const EL = () => nemEl(lay()) || lay().el,
+  const EL = () => nemEl(curLay()) || dzEl(curLay()) || curLay().el,
     elBg = (el, k) => el.c && el.c[k] && `rgba(${el.c[k]},.95)`,
     elFg = (el, k) => (elBg(el, k) ? '#14160f' : undefined);
   const MV = mapView(
@@ -541,7 +402,8 @@ const K = (() => {
     },
   );
   const OM = MV.calc;
-  function floorAt(sx, sy) {
+  /* the point under a pixel at the height z */
+  function floorAt(sx, sy, z = 0) {
     if (ortho) return MV.from(OM(), sx, sy);
     C0 = cam();
     const F = FOC(),
@@ -549,8 +411,8 @@ const K = (() => {
       b = -(sy - H / 2) / F;
     const dr = [0, 1, 2].map(i => C0.f[i] + C0.r[i] * a + C0.u[i] * b);
     if (dr[2] >= 0) return null;
-    const t = -C0.e[2] / dr[2];
-    return [C0.e[0] + t * dr[0], C0.e[1] + t * dr[1]];
+    const t = (z - C0.e[2]) / dr[2];
+    return t < 0 ? null : [C0.e[0] + t * dr[0], C0.e[1] + t * dr[1]];
   }
   let OMc = null;
   function proj(p) {
@@ -594,10 +456,8 @@ const K = (() => {
     cx.fillStyle = c || '#ece6d6';
     cx.fillText(s, q[0], q[1] + 4);
   }
-  /* team markers (rules/tokens.js) are drawn as 20 mm markers */
-  const TMR = 0.4;
-  /* a flat round marker */
-  function mkDisc(x, y, r, bc, dark) {
+  /* a flat round marker; z = height of the ground under it */
+  function mkDisc(x, y, r, bc, dark, z = 0) {
     const pts = [];
     for (let k = 0; k < 12; k++) {
       const an = (k / 12) * Math.PI * 2;
@@ -608,15 +468,15 @@ const K = (() => {
         const p = pts[k],
           q = pts[(k + 1) % 12];
         const n = norm([(p[0] + q[0]) / 2 - x, (p[1] + q[1]) / 2 - y, 0]);
-        const c = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, 0.15];
+        const c = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, z + 0.15];
         if (dot(n, sub(C0.e, c)) <= 0) continue;
         const sh = 0.6 + 0.4 * Math.max(0, dot(n, LV));
         faces.push({
           P: [
-            [p[0], p[1], 0],
-            [q[0], q[1], 0],
-            [q[0], q[1], 0.3],
-            [p[0], p[1], 0.3],
+            [p[0], p[1], z],
+            [q[0], q[1], z],
+            [q[0], q[1], z + 0.3],
+            [p[0], p[1], z + 0.3],
           ].map(proj),
           d: Math.hypot(...sub(c, C0.e)),
           col: `rgb(${(bc[0] * 0.85 * sh) | 0},${(bc[1] * 0.85 * sh) | 0},${(bc[2] * 0.85 * sh) | 0})`,
@@ -625,18 +485,18 @@ const K = (() => {
         });
       }
     faces.push({
-      P: pts.map(p => proj([p[0], p[1], 0.3])),
-      d: ortho ? -1 : Math.hypot(...sub([x, y, 0.3], C0.e)) - 0.01,
+      P: pts.map(p => proj([p[0], p[1], z + 0.3])),
+      d: ortho ? -1 : Math.hypot(...sub([x, y, z + 0.3], C0.e)) - 0.01,
       col: `rgb(${bc[0]},${bc[1]},${bc[2]})`,
       pid: 'm',
       sc: dark ? 'rgba(230,226,214,.8)' : 'rgba(20,18,14,.6)',
     });
   }
-  function ring(x, y, r, c, w, dash) {
+  function ring(x, y, r, c, w, dash, z = 0) {
     const P = [];
     for (let k = 0; k <= 40; k++) {
       const an = (k / 40) * Math.PI * 2;
-      P.push(proj([x + Math.cos(an) * r, y + Math.sin(an) * r, 0.04]));
+      P.push(proj([x + Math.cos(an) * r, y + Math.sin(an) * r, z + 0.04]));
     }
     cx.strokeStyle = c;
     cx.lineWidth = w || 1;
@@ -661,17 +521,7 @@ const K = (() => {
   };
   const f1 = v => (CM() ? fcm(v) : fin(v));
   const ftk = v => (CM() ? String(Math.round(v * 2.54)) : fin(v));
-  const lenTxt = t =>
-    CM()
-      ? String(t).replace(/(\d+(?:,\d+)?)"\s*×\s*(\d+(?:,\d+)?)"(?:\s*\((\d+)\s*×\s*(\d+)\s*mm\))?/g, (m, a, b, ma, mb) =>
-          ma
-            ? String(ma / 10).replace('.', ',') + ' × ' + String(mb / 10).replace('.', ',') + ' cm'
-            : fcm(+a.replace(',', '.')).replace(' cm', '') + ' × ' + fcm(+b.replace(',', '.')),
-        )
-      : t;
-  const toIn = x => (CM() ? x / 2.54 : x),
-    fromIn = x => (CM() ? Math.round(x * 25.4) / 10 : x);
-  const cline = () => ((lay().dz || {}).ax === 'y' ? 'y' : 'x');
+  const cline = () => ((curLay().dz || {}).ax === 'y' ? 'y' : 'x');
   function clDist(bb) {
     const [x0, y0, x1, y1] = bb,
       mx = BW() / 2,
@@ -758,11 +608,6 @@ const K = (() => {
       seg([ey[0][0], ey[0][1], 0.05], [ey[1][0], ey[1][1], 0.05], '#e9d77a', 1.5, [5, 4]);
       tag([ey[0][0], (ey[0][1] + ey[1][1]) / 2, 0.05], f1(ey[2]), '#1a1c19', 'rgba(233,215,122,.95)');
     }
-    if (ED) {
-      lay().mk.forEach((m, i) => tag([m.x, m.y, 0.9], 'M' + (i + 1), '#1a1c19', 'rgba(233,215,122,.95)'));
-      if (p)
-        tag([p.cx, p.cy, p.top + 1.6], 'X ' + p.cx + ' · Y ' + p.cy + (p.ras ? '' : ' · ' + p.r + '°'), '#fff', 'rgba(30,110,140,.95)');
-    }
     if (meas && mA) {
       [1, 2, 3, 6].forEach(r => ring(mA[0], mA[1], r, 'rgba(65,169,201,.55)', 1, [4, 4]));
       [1, 2, 3, 6].forEach(r => tag([mA[0] + r, mA[1], 0.05], r + '"', '#cfeaf3', 'rgba(18,20,17,.7)'));
@@ -830,7 +675,286 @@ const K = (() => {
     });
   }
 
-  const ZNC = znPal('232,146,104', '104,178,204');
+  /* ---------- equipment, markers and tokens of the players (rules/placing) ---------- */
+  /* simple models of the terrain features among the equipment: boxes [x0, y0, z0, x1, y1, z1, material, opacity], y < 0 = side of their player */
+  const EQM = {
+    razor: [[-1.9, -0.25, 0, 1.9, 0.25, 0.7, 'coil', 0.16], [-2, -0.06, 0, -1.9, 0.06, 0.8, 'bar2'], [1.9, -0.06, 0, 2, 0.06, 0.8, 'bar2']],
+    lbar: [[-1.25, -0.25, 0, -0.95, 0.25, 0.12, 'bar2'], [0.95, -0.25, 0, 1.25, 0.25, 0.12, 'bar2'], [-1.5, -0.08, 0.12, 1.5, 0.08, 1.25, 'bar']],
+    hbar: [[-1.5, -0.25, 0, 1.5, 0.25, 1.9, 'bar2'], [-1.3, -0.15, 1.9, 1.3, 0.15, 2.25, 'bar']],
+    pbar: [[-1.15, -0.125, 0, -0.95, 0.125, 0.1, 'bar2'], [0.95, -0.125, 0, 1.15, 0.125, 0.1, 'bar2'], [-1.4, 0.03, 0.1, 1.4, 0.125, 1.25, 'bar'], [-0.3, -0.08, 0.55, 0.3, 0.03, 0.75, 'lad']],
+    ladder: [[-0.5, -0.07, 0, -0.38, 0.07, 3.75, 'lad'], [0.38, -0.07, 0, 0.5, 0.07, 3.75, 'lad']].concat([1, 2, 3, 4, 5, 6, 7, 8].map(i => [-0.38, -0.04, i * 0.42 - 0.04, 0.38, 0.04, i * 0.42 + 0.04, 'lad'])),
+  };
+  const thingId = (m, M) => (M.obj != null ? 'mk:' + M.obj : 'tmk:' + m.s + '|' + m.k);
+  /* outline of its footprint, k inches larger */
+  const thingOut = (m, M, k) => {
+    const F = plFoot(M, m);
+    return F.c ? Array.from({ length: 16 }, (_, i) => [m.x + Math.cos((i * Math.PI) / 8) * (F.r + k), m.y + Math.sin((i * Math.PI) / 8) * (F.r + k)]) : plFoot(Object.assign({}, M, { b: [M.b[0] + 2 * k, M.b[1] + 2 * k, 1] }), m).P;
+  };
+  function thing({ m, M, act }, late) {
+    const z = m.z || 0,
+      id = thingId(m, M),
+      hot = act || sel === id,
+      own = sideRgb(M.obj != null ? null : m.s),
+      /* map view: something under an upper floor is drawn on top of it, but pale */
+      pale = ortho && plLevels(m.x, m.y).some(l => l > z + 1),
+      add = (z0, z1, d, f) => {
+        const n0 = faces.length;
+        f();
+        const o = { a: [1e9, 1e9, z0, -1e9, -1e9, z1] };
+        for (let k = n0; k < faces.length; k++) {
+          const q = faces[k];
+          q.pid = id;
+          if (ortho) q.d = d;
+          else q.ob = o;
+        }
+        return o.a;
+      },
+      box = (a, P) => P.forEach(p => ((a[0] = Math.min(a[0], p[0])), (a[1] = Math.min(a[1], p[1])), (a[3] = Math.max(a[3], p[0])), (a[4] = Math.max(a[4], p[1])))),
+      flat = (k, h, col) => {
+        const P = thingOut(m, M, k);
+        box(
+          add(z, z + h, -0.5 - h, () => faces.push({ P: P.map(p => proj([p[0], p[1], z + h])), d: Math.hypot(...sub([m.x, m.y, z + h], C0.e)), col, ns: 1 })),
+          P,
+        );
+      };
+    /* a plate in the colour of its player */
+    if (hot) flat(0.32, 0.01, 'rgba(255,255,255,.95)');
+    flat(0.17, 0.02, `rgba(${own},${pale ? 0.55 : 1})`);
+    if (!M.b) {
+      const c = [1, 3, 5].map(i => parseInt(M.col.slice(i, i + 2), 16)),
+        R = M.R || PLR;
+      box(add(z + 0.02, z + 0.32, -1, () => mkDisc(m.x, m.y, R, c, false, z + 0.02)), thingOut(m, M, 0));
+      if (pale) faces[faces.length - 1].col = `rgba(${c},.6)`;
+    } else {
+      const a = ((m.r || 0) * Math.PI) / 180,
+        c = Math.cos(a),
+        s = Math.sin(a);
+      EQM[M.eq].forEach(([x0, y0, z0, x1, y1, z1, mat, o]) => {
+        const at = (u, v) => [m.x + u * c - v * s, m.y + u * s + v * c],
+          C = plRect(x0, y0, x1, y1).map(p => at(...p)),
+          coil = mat === 'coil',
+          n0 = faces.length;
+        box(add(z + 0.02 + z0, z + 0.02 + z1, -1 - z1 / 10, () => boxFaces({ C, z0: z + 0.02 + z0, z1: z + 0.02 + z1, m: coil ? 'bar' : mat, c, s, ras: coil }, id, false)), C);
+        if (o || pale) for (let k = n0; k < faces.length; k++) faces[k].col = faces[k].col.replace('rgb(', 'rgba(').replace(')', `,${o || 0.6})`);
+        /* razor wire: loops that lean along the wire */
+        if (coil)
+          add(z + 0.02 + z0, z + 0.02 + z1, -1.2, () => {
+            for (let u = x0 + 0.2; u < x1 - 0.1; u += 0.29) {
+              const P = Array.from({ length: 14 }, (_, i) => (i * Math.PI) / 7).map(t => [...at(u + 0.2 * Math.cos(t), y1 * Math.cos(t)), z + 0.02 + ((z0 + z1) / 2) * (1 + Math.sin(t))]);
+              faces.push({ P: P.map(proj), d: Math.hypot(...sub([...at(u, 0), z + z1 / 2], C0.e)), col: 'rgba(0,0,0,0)', sc: pale ? 'rgba(222,228,232,.6)' : 'rgba(222,228,232,.95)' });
+            }
+          });
+      });
+    }
+    /* the area its rule covers */
+    if (M.r) {
+      const f = () => ring(m.x, m.y, (M.R || PLR) + M.r, M.col, 2, [6, 5], z);
+      if (z > 0.3 || ortho) late.push(f);
+      else f();
+    }
+  }
+  /* the symbols of the tokens (TSYM) as paths: [filled, outlined] */
+  const SYP = {};
+  function symPath(k) {
+    if (SYP[k] || !TSYM[k]) return SYP[k];
+    const F = new Path2D(),
+      O = new Path2D();
+    (TSYM[k](1, 1).match(/<(path|rect|circle)[^>]*>/g) || []).forEach(t => {
+      const a = n => (t.match(new RegExp(' ' + n + '="([^"]*)"')) || [])[1],
+        p = new Path2D(a('d') || '');
+      if (/^<circle/.test(t)) p.arc(+a('cx'), +a('cy'), +a('r'), 0, 7);
+      if (/^<rect/.test(t)) p.rect(+a('x'), +a('y'), +a('width'), +a('height'));
+      O.addPath(p);
+      if (/currentColor/.test(t)) F.addPath(p);
+    });
+    return (SYP[k] = [F, O]);
+  }
+  const TGC = s => (s < 0 ? ['rgba(233,215,122,.95)', '#1a1c19'] : [s ? 'rgba(40,130,165,.95)' : 'rgba(190,56,46,.95)', '#fff']);
+  /* symbol of a thing in the colour of its player: on a marker, above a terrain feature */
+  function thingSym(o) {
+    const { m, M, act } = o,
+      id = thingId(m, M),
+      z = m.z || 0,
+      b = W < 560 ? 16 : 19,
+      q = proj([m.x, m.y, z + (M.b ? M.b[2] : 0.32)]),
+      P = symPath(M.sym);
+    let y = q[1] - b / 2;
+    if (M.b) y = labY(q[0] - b / 2, Math.min(...thingOut(m, M, 0.17).map(p => proj([p[0], p[1], z + M.b[2]])[1])) - b - 1, b, b);
+    else labs.push([q[0] - b / 2, y, b, b]);
+    const x = q[0] - b / 2;
+    [cx.fillStyle, cx.strokeStyle] = TGC(m.s);
+    cx.fillRect(x, y, b, b);
+    cx.fillStyle = cx.strokeStyle;
+    if (P) {
+      cx.save();
+      cx.translate(x + 2, y + 2);
+      cx.scale((b - 4) / 24, (b - 4) / 24);
+      cx.lineWidth = 2.2;
+      cx.lineCap = cx.lineJoin = 'round';
+      cx.fill(P[0]);
+      cx.stroke(P[1]);
+      cx.restore();
+    } else {
+      cx.font = '700 11px Barlow,sans-serif';
+      cx.textAlign = 'center';
+      cx.fillText(String(M.sym || M.n).slice(0, 2), q[0], y + b / 2 + 4);
+    }
+    o.t = [x, y, b];
+    mTags.push([x, y, b, b, id]);
+    if (!act) dHit.push([...proj([m.x, m.y, z + 0.3]).slice(0, 2), id]);
+  }
+  /* its name beside the symbol, while there is room; always when it is selected or being placed */
+  function thingName({ m, M, act, t }) {
+    const id = thingId(m, M),
+      on = act || sel === id,
+      st = plState(m.s, M),
+      s = (W < 560 && !on ? M.sh || M.n : M.n) + (st ? ' · ' + st : ''),
+      [x, y, b] = t;
+    if (!lbl && !on) return;
+    cx.font = `700 ${W < 560 && !on ? 10 : 11.5}px Barlow,sans-serif`;
+    cx.textAlign = 'center';
+    const w = cx.measureText(s).width + 8,
+      X = [x + b, x - w].find(v => v >= 0 && v + w <= W && labFree(v + 1, y, w - 2, b)) ?? (on ? (x + b + w <= W ? x + b : x - w) : null);
+    if (X == null) return;
+    labs.push([X, y, w, b]);
+    const [bg, c] = TGC(m.s);
+    cx.fillStyle = bg;
+    cx.fillRect(X - 0.5, y, w + 0.5, b);
+    cx.fillStyle = c;
+    cx.fillText(s, X + w / 2, y + b / 2 + 4);
+    if (on) {
+      cx.strokeStyle = '#fff';
+      cx.lineWidth = 1.5;
+      cx.strokeRect(Math.min(x, X), y, w + b, b);
+    }
+    mTags.push([X, y, w, b, id]);
+  }
+  /* ---------- placing: the thing follows the finger, the arrows and the height buttons ---------- */
+  const plPx = () => proj([PL.x, PL.y, PL.z + (PL.M.wall && !ortho ? 1.6 : 0.1)]);
+  /* its handle: the finger can move it without covering it */
+  const gripPx = () => {
+    const q = plPx(),
+      d = q[1] + 54 > H - 22 ? -58 : 54;
+    return [Math.max(22, Math.min(W - 22, q[0])), Math.max(22, Math.min(H - 22, q[1] + d))];
+  };
+  function drawGrip() {
+    const q = plPx(),
+      g = gripPx();
+    cx.strokeStyle = 'rgba(255,255,255,.85)';
+    cx.lineWidth = 2;
+    cx.setLineDash([3, 3]);
+    cx.beginPath();
+    cx.moveTo(q[0], q[1]);
+    cx.lineTo(g[0], g[1]);
+    cx.stroke();
+    cx.setLineDash([]);
+    cx.beginPath();
+    cx.arc(g[0], g[1], 18, 0, Math.PI * 2);
+    cx.fillStyle = 'rgba(236,230,214,.95)';
+    cx.fill();
+    cx.strokeStyle = `rgb(${sideRgb(PL.s < 0 ? null : PL.s)})`;
+    cx.lineWidth = 3;
+    cx.stroke();
+    cx.strokeStyle = '#1a1c19';
+    cx.lineWidth = 2;
+    cx.beginPath();
+    [[0, -1], [1, 0], [0, 1], [-1, 0]].forEach(([x, y]) => {
+      cx.moveTo(g[0], g[1]);
+      cx.lineTo(g[0] + x * 11, g[1] + y * 11);
+      cx.moveTo(g[0] + x * 7 - y * 4, g[1] + y * 7 - x * 4);
+      cx.lineTo(g[0] + x * 11, g[1] + y * 11);
+      cx.lineTo(g[0] + x * 7 + y * 4, g[1] + y * 7 + x * 4);
+    });
+    cx.stroke();
+  }
+  /* under pixel (px, py); tap = the surface that is seen there, otherwise the height stays as long as it can */
+  function plMoveTo(px, py, tap) {
+    C0 = cam();
+    OMc = ortho ? OM() : null;
+    const M = PL.M;
+    dirty = true;
+    if (M.wall) {
+      const P = plSnap(0, 0, ortho ? PL.lv : null, (p, R) => {
+        const q = proj([p.x, p.y, R.z + (ortho ? 0 : 1.6)]),
+          a = (p.r * Math.PI) / 180;
+        return Math.hypot(q[0] - px, q[1] - py) + (!ortho && Math.sin(a) * (C0.e[0] - p.x) - Math.cos(a) * (C0.e[1] - p.y) < 0 ? 40 : 0);
+      });
+      if (P) Object.assign(PL, { x: P.x, y: P.y, z: P.z, r: P.r });
+      return;
+    }
+    let q = null,
+      z = 0;
+    if (M.b || ortho) {
+      q = floorAt(px, py);
+      z = PL.lv == null ? 99 : PL.lv;
+    } else
+      for (const h of (tap ? [] : [PL.z]).concat([...new Set(plGeo().F.map(f => plR2(f.z1)))].sort((a, b) => b - a), 0)) {
+        const p = floorAt(px, py, h);
+        if (p && (!h || plLevels(p[0], p[1]).some(l => Math.abs(l - h) < 0.02))) {
+          q = p;
+          z = h;
+          break;
+        }
+      }
+    if (q) plXY(q[0], q[1], z);
+  }
+  /* it stays inside the killzone */
+  function plXY(x, y, z) {
+    const b = plBox(plFoot(PL.M, Object.assign({}, PL, { x: 0, y: 0 })));
+    PL.x = plR2(clamp(x, -b[0], BW() - b[2]));
+    PL.y = plR2(clamp(y, -b[1], BH() - b[3]));
+    PL.z = plLevel(PL.x, PL.y, z, PL.M);
+    dirty = true;
+  }
+  /* direction on the board, along its edges, that an arrow button means in this view */
+  function plDir(k) {
+    const a = OM().a,
+      f = ortho ? [-Math.sin(a), Math.cos(a)] : cam().f,
+      u = Math.abs(f[0]) > Math.abs(f[1]) ? [Math.sign(f[0]), 0] : [0, Math.sign(f[1])];
+    return { u, d: [-u[0], -u[1]], r: [u[1], -u[0]], l: [-u[1], u[0]] }[k];
+  }
+  function plArrow(k) {
+    const p = plStep(PL.M, PL, plDir(k), PLst);
+    if (PL.M.wall) Object.assign(PL, { x: p.x, y: p.y, z: p.z, r: p.r });
+    else plXY(p.x, p.y, PL.lv == null && ortho ? 99 : PL.z);
+  }
+  /* the heights to choose from at this place */
+  function plHeights() {
+    const M = PL.M;
+    if (M.b && !M.wall) return [];
+    const l = M.wall ? [...new Set(plRails().filter(R => R.p.some(p => Math.hypot(p.x - PL.x, p.y - PL.y) < 3)).map(R => R.z))].sort((a, b) => a - b) : plLevels(PL.x, PL.y);
+    return l.length > 1 ? l : [];
+  }
+  /* v = 'player|key'; x.map = in the map view, x.back = return to the step afterwards */
+  function place(v, x = {}) {
+    const [s, k] = v.split('|'),
+      M = plDef(+s, k);
+    if (!M || !plMap()) return;
+    if (meas) cmd('meas');
+    const m = tmkGet(+s, k),
+      P = M.obj != null && !mkNow()[M.obj].off ? mkNow()[M.obj] : m && m.x != null ? m : plStart(+s, M) || { x: BW() / 2, y: BH() / 2 };
+    PL = { s: +s, k, M, x: P.x, y: P.y, z: P.z || 0, r: P.r || 0, lv: null, back: x.back };
+    sel = null;
+    if (x.map && !ortho) {
+      ortho = true;
+      btn();
+    }
+    dirty = true;
+    info();
+    /* a view that was moved or zoomed may not show it */
+    C0 = cam();
+    OMc = ortho ? OM() : null;
+    const [px, py] = plPx();
+    if (px < 20 || px > W - 20 || py < 20 || py > H - 20) cmd('ctr');
+    /* map and panel are both on the screen */
+    if (innerWidth <= 980) {
+      /* directly below the banner */
+      $('kzwrap').style.scrollMarginTop = (getComputedStyle($('top')).position === 'sticky' ? $('top').offsetHeight : 0) + 48 + 'px';
+      $('kzwrap').scrollIntoView({ block: 'start' });
+    }
+    else $('kzplace').scrollIntoView({ block: 'nearest' });
+  }
+
   const OVS = {
     dk: ['rgba(240,234,218,.62)', 1.7, [8, 6]],
     th: ['rgba(240,234,218,.3)', 1, null],
@@ -990,15 +1114,15 @@ const K = (() => {
     cx.setTransform(dpr, 0, 0, dpr, 0, 0);
     cx.clearRect(0, 0, W, H);
     labNew();
-    const L = lay(),
+    const L = curLay(),
       bw = BW(),
       bh = BH(),
       dz = L.dz || { ax: 'x', d: 4 },
-      c0 = NSC[0][0],
-      c1 = NSC[pve() ? 2 : 1][0],
-      ca = !!dz.sw !== dzFl() ? c1 : c0,
-      cb = !!dz.sw !== dzFl() ? c0 : c1,
-      d = +dz.d || 3;
+      lo = lowSide(L, dzNow()),
+      ca = sideRgb(lo),
+      cb = sideRgb(lo == null ? null : 1 - lo),
+      d = +dz.d || 3,
+      zone = (x0, y0, x1, y1, z, c) => poly([[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]].map(proj), c);
     poly(
       [
         [0, 0, 0],
@@ -1009,106 +1133,20 @@ const K = (() => {
       '#4a4637',
       '#2b281f',
     );
-    if (!L.zn && !L.empty) {
-      const ta = `rgba(${ca},${ZNA.terr})`,
-        tb = `rgba(${cb},${ZNA.terr})`;
-      if (dz.ax === 'y') {
-        poly(
-          [
-            [0, 0, 0.005],
-            [bw, 0, 0.005],
-            [bw, bh / 2, 0.005],
-            [0, bh / 2, 0.005],
-          ].map(proj),
-          ta,
-        );
-        poly(
-          [
-            [0, bh / 2, 0.005],
-            [bw, bh / 2, 0.005],
-            [bw, bh, 0.005],
-            [0, bh, 0.005],
-          ].map(proj),
-          tb,
-        );
-      } else {
-        poly(
-          [
-            [0, 0, 0.005],
-            [bw / 2, 0, 0.005],
-            [bw / 2, bh, 0.005],
-            [0, bh, 0.005],
-          ].map(proj),
-          ta,
-        );
-        poly(
-          [
-            [bw / 2, 0, 0.005],
-            [bw, 0, 0.005],
-            [bw, bh, 0.005],
-            [bw / 2, bh, 0.005],
-          ].map(proj),
-          tb,
-        );
-      }
+    if (L.zn) {
+      const pal = nemZn();
+      L.zn.forEach(z => pal[z[4]] && zone(z[0], z[1], z[2], z[3], 0.01, pal[z[4]]));
+    } else if (!L.empty) {
+      const y = dz.ax === 'y';
+      [
+        [ca, y ? [0, 0, bw, bh / 2] : [0, 0, bw / 2, bh], y ? [0, 0, bw, d] : [0, 0, d, bh]],
+        [cb, y ? [0, bh / 2, bw, bh] : [bw / 2, 0, bw, bh], y ? [0, bh - d, bw, bh] : [bw - d, 0, bw, bh]],
+      ].forEach(([c, terr, dzo]) => {
+        zone(...terr, 0.005, `rgba(${c},${ZNA.terr})`);
+        zone(...dzo, 0.01, `rgba(${c},${ZNA.dzOn})`);
+      });
     }
-    const znc = (L.zn && nemZn()) || ZNC,
-      da = `rgba(${ca},${ZNA.dzOn})`,
-      db = `rgba(${cb},${ZNA.dzOn})`;
-    if (L.zn)
-      L.zn.forEach(z =>
-        poly(
-          [
-            [z[0], z[1], 0.01],
-            [z[2], z[1], 0.01],
-            [z[2], z[3], 0.01],
-            [z[0], z[3], 0.01],
-          ].map(proj),
-          znc[z[4]] || 'rgba(0,0,0,0)',
-        ),
-      );
-    else if (!L.empty) {
-      if (dz.ax === 'y') {
-        poly(
-          [
-            [0, 0, 0.01],
-            [bw, 0, 0.01],
-            [bw, d, 0.01],
-            [0, d, 0.01],
-          ].map(proj),
-          da,
-        );
-        poly(
-          [
-            [0, bh - d, 0.01],
-            [bw, bh - d, 0.01],
-            [bw, bh, 0.01],
-            [0, bh, 0.01],
-          ].map(proj),
-          db,
-        );
-      } else {
-        poly(
-          [
-            [0, 0, 0.01],
-            [d, 0, 0.01],
-            [d, bh, 0.01],
-            [0, bh, 0.01],
-          ].map(proj),
-          da,
-        );
-        poly(
-          [
-            [bw - d, 0, 0.01],
-            [bw, 0, 0.01],
-            [bw, bh, 0.01],
-            [bw - d, bh, 0.01],
-          ].map(proj),
-          db,
-        );
-      }
-    }
-    cx.strokeStyle = 'rgba(255,255,255,' + (ED ? 0.14 : 0.06) + ')';
+    cx.strokeStyle = 'rgba(255,255,255,.06)';
     cx.lineWidth = 1;
     cx.beginPath();
     for (let x = 2; x < bw; x += 2) {
@@ -1156,30 +1194,22 @@ const K = (() => {
         obTag(faces, n0, [Math.min(...xs), Math.min(...ys), bx.z0, Math.max(...xs), Math.max(...ys), bx.zs ? bx.zs[1] : bx.z1]);
       }),
     );
-    const MKC = { or: [232, 137, 79], g: [163, 168, 174], k: [46, 46, 46], wh: [240, 240, 234] };
-    if (mk || ED)
-      L.mk.forEach(({ x, y, o }, mi) => {
-        if (nMkGone(mi)) return;
+    const late = [],
+      act = o => PL && PL.s === o.m.s && PL.k === o.m.k,
+      things = (mk ? tmkOn().filter(o => o.M.obj == null && !act(o)) : []).concat(PL ? [{ m: PL, M: PL.M, act: 1 }] : []),
+      marks = (mk ? mkNow() : []).filter(m => !m.off && !(PL && PL.M.obj === m.i));
+    marks.forEach(({ x, y, z, i: mi }) => {
         const r = 0.79,
-          bc = MKC[o] || [233, 215, 122],
           n0 = faces.length,
-          ms = !ED && mksGet(mi);
+          ms = mksGet(mi);
         if (ms && ms.o != null)
-          ring(x, y, r + 0.28, ms.o ? 'rgba(65,169,201,.95)' : 'rgba(224,72,62,.95)', 4, ms.st === 'con' ? [6, 4] : null);
-        else ring(x, y, r + 0.22, 'rgba(255,248,220,.75)', 2);
-        mkDisc(x, y, r, bc, o === 'k');
+          ring(x, y, r + 0.28, ms.o ? 'rgba(65,169,201,.95)' : 'rgba(224,72,62,.95)', 4, ms.st === 'con' ? [6, 4] : null, z);
+        else ring(x, y, r + 0.22, 'rgba(255,248,220,.75)', 2, null, z);
+        mkDisc(x, y, r, [233, 215, 122], false, z);
         for (let k = n0; k < faces.length; k++) faces[k].pid = 'mk:' + mi;
-        obTag(faces, n0, [x - r, y - r, 0, x + r, y + r, 0.3]);
-      });
-    if (!ED)
-      tmkOn().forEach(({ m, M }) => {
-        const n0 = faces.length;
-        if (M.r) ring(m.x, m.y, TMR + M.r, M.col, 2, [6, 5]);
-        ring(m.x, m.y, TMR + 0.18, m.s ? 'rgba(65,169,201,.95)' : 'rgba(224,72,62,.95)', 3);
-        mkDisc(m.x, m.y, TMR, [1, 3, 5].map(i => parseInt(M.col.slice(i, i + 2), 16)), false);
-        for (let k = n0; k < faces.length; k++) faces[k].pid = 'tmk:' + m.s + '|' + m.k;
-        obTag(faces, n0, [m.x - TMR, m.y - TMR, 0, m.x + TMR, m.y + TMR, 0.3]);
-      });
+        obTag(faces, n0, [x - r, y - r, z, x + r, y + r, z + 0.3]);
+    });
+    things.forEach(o => thing(o, late));
     if (ortho)
       pieces.forEach(p => {
         if (!p.fix) return;
@@ -1195,12 +1225,14 @@ const K = (() => {
     poly(f.P, f.col, f.sc || (f.ns ? f.col : 'rgba(20,18,14,.55)'), f.H);
     if (f.D) vpPaint(cx, f.D, proj, FO, f.col);
   });
+    late.forEach(f => f());
     if (L.ov) ovTop(L.ov);
     dTags = [];
     mTags = [];
     edges();
     dHit = [];
-    if (lbl && !ED) {
+    things.forEach(thingSym);
+    if (lbl) {
       pieces.forEach(p =>
         (p.doors || []).forEach((d, i) => {
           const s = d.k === 'h' ? 'Hatch' : d.k === 'b' ? 'Breach' : 'Door';
@@ -1222,19 +1254,18 @@ const K = (() => {
         }),
       );
     }
-    if (!ED)
-      pieces.forEach(p =>
-        (p.doors || []).forEach((d, i) => {
-          const id = 'door:' + p.id + ':' + i;
-          dHit.push([...proj([d.x, d.y, ortho ? 0 : 1]).slice(0, 2), id]);
-        }),
-      );
-    if ((lbl || sel) && !ED && (mk || ED))
-      L.mk.forEach((m, i) => {
-        if (nMkGone(i)) return;
-        const st = mksTxt(i);
-        const s = 'Objective ' + (i + 1) + (st ? ' · ' + st : '');
-        const q = proj([m.x, m.y, 0.95]);
+    pieces.forEach(p =>
+      (p.doors || []).forEach((d, i) => {
+        const id = 'door:' + p.id + ':' + i;
+        dHit.push([...proj([d.x, d.y, ortho ? 0 : 1]).slice(0, 2), id]);
+      }),
+    );
+    if (lbl || sel)
+      marks.forEach(m => {
+        const i = m.i,
+          st = mksTxt(i);
+        const s = m.n + (st ? ' · ' + st : '');
+        const q = proj([m.x, m.y, m.z + 0.95]);
         cx.font = '700 11.5px Barlow,sans-serif';
         cx.textAlign = 'center';
         const w = cx.measureText(s).width + 10,
@@ -1265,7 +1296,7 @@ const K = (() => {
         const isSel = sel === p.id;
         let n;
         if (!p.ras) {
-          if (!BIG.has(p.type) && !isSel && !ED) return;
+          if (!BIG.has(p.type) && !isSel) return;
           n = DESC[p.type][0];
         } else {
           const big = BIG.has(p.type);
@@ -1283,45 +1314,23 @@ const K = (() => {
         cx.fillText(n, q[0], y + 14);
       });
     }
-    if (!ED)
-      tmkOn().forEach(({ m, M }) => {
-        const q = proj([m.x, m.y, 0.3]);
-        cx.font = '700 11.5px Barlow,sans-serif';
-        cx.textAlign = 'center';
-        const w = cx.measureText(M.n).width + 10,
-          y = labY(q[0] - w / 2, q[1] - 26, w, 17);
-        cx.fillStyle = m.s ? 'rgba(40,130,165,.95)' : 'rgba(190,56,46,.95)';
-        cx.fillRect(q[0] - w / 2, y, w, 17);
-        cx.fillStyle = '#fff';
-        cx.fillText(M.n, q[0], y + 13);
-        mTags.push([q[0] - w / 2, y, w, 17, 'tmk:' + m.s + '|' + m.k]);
-      });
+    things.forEach(thingName);
     overlay();
+    if (PL) drawGrip();
     if (L.empty) {
+      const msg = mapNone() ? 'No map' : 'No map selected yet';
       cx.fillStyle = 'rgba(18,20,17,.8)';
-      const msg = S.cfg.kz === 'volkus' ? '' : 'No map selected';
-      if (msg) {
-        cx.font = '600 18px Barlow,sans-serif';
-        const w = cx.measureText(msg).width + 24;
-        cx.fillRect(W / 2 - w / 2, H / 2 - 18, w, 34);
-        cx.fillStyle = '#ece6d6';
-        cx.textAlign = 'center';
-        cx.fillText(msg, W / 2, H / 2 + 5);
-      }
+      cx.font = '600 18px Barlow,sans-serif';
+      const w = cx.measureText(msg).width + 24;
+      cx.fillRect(W / 2 - w / 2, H / 2 - 18, w, 34);
+      cx.fillStyle = '#ece6d6';
+      cx.textAlign = 'center';
+      cx.fillText(msg, W / 2, H / 2 + 5);
     }
-    $('kzleg').style.fontStyle = !ED && isPre(effLay()) ? 'italic' : '';
-    $('kzleg').textContent =
-      (ED
-        ? 'Editing: ' + layName(ED.id) + ' · drag terrain and markers'
-        : put
-          ? 'Tap the place for the ' + putDef().n
-        : meas
-          ? 'Measure: tap two points on the floor'
-          : layName(effLay()) +
-            (isPre(effLay()) ? ' (preliminary map)' : '') +
-            (S.cfg.layout && !hasLay(S.cfg.layout) ? ' (not built yet)' : '')) +
-      (ortho ? ' · map view' : '') +
-      (L.empty ? '' : L.zn ? (nem() ? nemLeg() : '') : dzLeg(dz));
+    /* what a tap or a drag does now; nothing else is written on the map */
+    const lg = meas ? 'Measure: tap two points on the floor' : '';
+    $('kzleg').textContent = lg;
+    $('kzleg').hidden = !lg;
   }
   function poly(P, fill, stroke, H) {
     cx.beginPath();
@@ -1369,7 +1378,7 @@ const K = (() => {
     const dt = Math.min(100, ts - (last || ts));
     last = ts;
     idle += dt;
-    if (spin && !ortho && !meas && !ED && idle > 2500 && !drag) {
+    if (spin && !ortho && !meas && idle > 2500 && !drag) {
       tYaw += dt * 0.00012;
     }
     const k = ease(0.15, dt);
@@ -1395,8 +1404,7 @@ const K = (() => {
     }
     requestAnimationFrame(loop);
   }
-  const snap = v => Math.round(v * 4) / 4,
-    clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   let drag = null,
     pts = new Map(),
     pinch = 0;
@@ -1429,7 +1437,7 @@ const K = (() => {
   };
   fingerGuard(cv, pts, () => {
     drag = null;
-    dragE = null;
+    dragP = null;
     pm = null;
     pinch = 0;
     MV.end();
@@ -1445,34 +1453,22 @@ const K = (() => {
     pts.set(e.pointerId, [e.clientX, e.clientY]);
     drag = { x: e.clientX, y: e.clientY, mv: 0 };
     idle = 0;
-    dragE = null;
+    dragP = null;
     if (pts.size === 2) {
       const [a, b] = [...pts.values()];
       pinch = Math.hypot(a[0] - b[0], a[1] - b[1]);
       return;
     }
-    if (ED) {
+    if (PL) {
+      /* on the thing or its handle: the finger drags it and keeps its distance from it */
       const [sx, sy] = rel(e);
       C0 = cam();
       OMc = ortho ? OM() : null;
-      const mi = ED.lay.mk.findIndex(m => {
-        const q = proj([m.x, m.y, 0.3]);
-        return Math.hypot(q[0] - sx, q[1] - sy) < 16;
-      });
-      if (mi >= 0) {
-        dragE = { m: mi };
-        return;
-      }
-      const id = pick(sx, sy);
-      if (id) {
-        const f = floorAt(sx, sy);
-        const q = ED.lay.p.find(p => p.id === id);
-        if (f && q) {
-          dragE = { p: id, off: [f[0] - q.x, f[1] - q.y] };
-          sel = id;
-          dirty = true;
-        }
-      }
+      const q = plPx(),
+        g = gripPx(),
+        grip = Math.hypot(sx - g[0], sy - g[1]) < 30;
+      if (grip || Math.hypot(sx - q[0], sy - q[1]) < 24 || inPoly(sx, sy, thingOut(PL, PL.M, 0.3).map(p => proj([p[0], p[1], PL.z])))) dragP = { x: sx - q[0], y: sy - q[1], grip };
+      return;
     }
   });
   cv.addEventListener('pointermove', e => {
@@ -1490,7 +1486,6 @@ const K = (() => {
       if (pm && !ortho) panBy(mx - pm[0], my - pm[1]);
       pm = [mx, my];
       if (drag) drag.mv = 99;
-      dragE = null;
       return;
     }
     if (!drag) return;
@@ -1499,25 +1494,11 @@ const K = (() => {
     drag.mv += Math.abs(dx) + Math.abs(dy);
     drag.x = e.clientX;
     drag.y = e.clientY;
-    if (dragE) {
+    if (dragP) {
+      if (drag.mv < 4) return;
       const [sx, sy] = rel(e);
-      const f = floorAt(sx, sy);
-      if (!f) return;
-      const bw = BW(),
-        bh = BH();
-      if (dragE.m != null) {
-        const m = ED.lay.mk[dragE.m];
-        m.x = clamp(snap(f[0]), 0, bw);
-        m.y = clamp(snap(f[1]), 0, bh);
-      } else {
-        const q = ED.lay.p.find(p => p.id === dragE.p);
-        movePiece(
-          q,
-          clamp(ED.lay.g ? f[0] - dragE.off[0] : snap(f[0] - dragE.off[0]), 0, bw),
-          clamp(ED.lay.g ? f[1] - dragE.off[1] : snap(f[1] - dragE.off[1]), 0, bh),
-        );
-      }
-      build();
+      plMoveTo(sx - dragP.x, sy - dragP.y);
+      plLive();
       return;
     }
     if (ortho) {
@@ -1558,24 +1539,11 @@ const K = (() => {
     t = setTimeout(go, 400);
   }
   const up = e => {
-    const was = dragE;
-    dragE = null;
-    if (was) {
-      if (drag && drag.mv < 6 && was.p) {
-        sel = was.p;
-      }
+    if (PL && drag && (dragP || drag.mv < 6) && pts.size === 1) {
+      /* a tap: it jumps there */
+      if (drag.mv < 6 && !(dragP && dragP.grip)) plMoveTo(...rel(e), true);
+      dragP = null;
       info();
-      pts.delete(e.pointerId);
-      if (!pts.size) {
-        drag = null;
-        pinch = 0;
-      }
-      dirty = true;
-      return;
-    }
-    if (put && drag && drag.mv < 6 && pts.size === 1) {
-      const q = floorAt(...rel(e));
-      if (q) putAt(clamp(q[0], TMR, BW() - TMR), clamp(q[1], TMR, BH() - TMR));
       pts.delete(e.pointerId);
       drag = null;
       pinch = 0;
@@ -1605,7 +1573,7 @@ const K = (() => {
       const [sx, sy] = rel(e);
       const id = pick(sx, sy);
       const door = /^door:/.test(id || '');
-      sel = id === sel && !ED && !door ? null : id;
+      sel = id === sel && !door ? null : id;
       dirty = true;
       info();
       if (door) popDoor(id);
@@ -1626,7 +1594,13 @@ const K = (() => {
     if (ortho) MV.end();
     pts.delete(e.pointerId);
     drag = null;
-    dragE = null;
+    dragP = null;
+  });
+  addEventListener('keydown', e => {
+    const k = { ArrowUp: 'u', ArrowDown: 'd', ArrowLeft: 'l', ArrowRight: 'r' }[e.key];
+    if (!k || !PL || S.tab !== 'kz' || $('p-kz').hidden || !$('info').hidden || /^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName)) return;
+    e.preventDefault();
+    cmd('pl-mv', { dataset: { v: k } });
   });
   cv.addEventListener(
     'wheel',
@@ -1641,66 +1615,24 @@ const K = (() => {
     },
     { passive: false },
   );
-  const num = (ke, v, st, mn, mx, extra) =>
-    `<input type="number" data-ke="${ke}" value="${v}" step="${st}" min="${mn}" max="${mx}" style="width:84px" ${extra || ''}>`;
-  const numL = (ke, v, st, mn, mx) =>
-    CM() ? num(ke, fromIn(v), 0.1, Math.floor(mn * 2.54), Math.ceil(mx * 2.54 * 10) / 10, 'data-cm="1"') : num(ke, v, st, mn, mx);
-  const uS = () => (CM() ? ' cm' : '"');
-  const dname = q => (DESC[q.t] || ['Terrain'])[0];
-  function editHtml() {
-    const L = ED.lay,
-      q = L.p.find(p => p.id === sel),
-      slots = laySlots(S.cfg.kz),
-      bw = BW(),
-      bh = BH();
-    return `<h3>Edit layout</h3>
-  <label class="f">Save slot<select data-ke="slot">${slots.map(s => `<option value="${s[0]}" ${s[0] === ED.id ? 'selected' : ''}>${esc(s[1])}${layTag(s[0])}</option>`).join('')}</select></label>
-  ${L.g ? '<p class="hint">This map comes from the map image. You can move pieces, rotate them in 90° steps or leave them out, e.g. if your table differs slightly. “Load official map” restores the original.</p>' : ''}
-  <p class="hint">Tap and drag terrain or markers, or enter the values. X runs from 0 to ${f1(bw)} from the left edge, Y from 0 to ${f1(bh)} from edge A. ${CM() ? 'One grid square is 2" (5.08 cm); dragging uses 0.25" steps (6.35 mm). Values in cm.' : 'One grid square is 2"; dragging uses 0.25" steps.'} In the map view you work like on the map.</p>
-  <div class="box"><h3>${q ? esc(dname(q)) : 'Select terrain'}</h3>${
-    q
-      ? `<div class="row"><label class="ckl">X ${numL('px', q.x, 0.25, 0, bw)}${uS()}</label><label class="ckl">Y ${numL('py', q.y, 0.25, 0, bh)}${uS()}</label>${L.g ? '' : `<label class="ckl">Winkel ${num('pr', q.r || 0, 15, -360, 360)}°</label>`}</div>
-   <div class="row" style="margin-top:6px">${L.g ? '<button data-kz="ed-rot" data-v="-90">↺ 90°</button><button data-kz="ed-rot" data-v="90">↻ 90°</button><button data-kz="ed-rot" data-v="180">180°</button>' : '<button data-kz="ed-rot" data-v="-15">↺ 15°</button><button data-kz="ed-rot" data-v="15">↻ 15°</button><button data-kz="ed-rot" data-v="90">↻ 90°</button>'}<button data-kz="ed-hide">${q.h ? 'Reinstate' : 'Not used'}</button></div>`
-      : '<p class="hint">Tap a terrain feature in the model or in the list.</p>'
-  }
-   <div class="wr" style="margin-top:8px">${L.p
-     .map(p => {
-       const same = L.p.filter(x => x.t === p.t);
-       const nr = same.length > 1 ? ' ' + (same.indexOf(p) + 1) : '';
-       const lb = p.lb != null ? p.lb : p.id;
-       return `<button data-kz="ed-sel" data-v="${esc(p.id)}" class="${p.id === sel ? 'on' : ''}" style="${p.h ? 'opacity:.45;text-decoration:line-through' : ''}">${L.g && lb ? esc(lb) + ' · ' : ''}${esc(dname(p))}${L.g && lb ? '' : nr}</button>`;
-     })
-     .join('')}</div></div>
-  <div class="box"><h3>Drop zones</h3><div class="row"><label class="ckl">At the <select data-ke="dzax" style="width:auto"><option value="x" ${L.dz.ax === 'x' ? 'selected' : ''}>short edges (${f1(bh)})</option><option value="y" ${L.dz.ax === 'y' ? 'selected' : ''}>long edges (${f1(bw)})</option></select></label>
-   <label class="ckl">Depth ${numL('dzd', L.dz.d, 0.5, 1, 11)}${uS()}</label><label class="ckl"><input type="checkbox" data-ke="dzsw" ${L.dz.sw ? 'checked' : ''}> Swap sides</label></div></div>
-  <div class="box"><h3>Objective markers (${L.mk.length})</h3>${L.mk.map((m, i) => `<div class="row" style="margin:4px 0"><b class="sm" style="min-width:28px">M${i + 1}</b><label class="ckl">X ${numL('mx-' + i, m.x, 0.25, 0, bw)}${uS()}</label><label class="ckl">Y ${numL('my-' + i, m.y, 0.25, 0, bh)}${uS()}</label><button data-kz="ed-delm" data-v="${i}" aria-label="Remove marker" style="min-height:36px;padding:0 10px">✕</button></div>`).join('')}<button data-kz="ed-addm">+ Marker</button></div>
-  <div class="row"><button class="pri" data-kz="ed-save">Save</button><button data-kz="ed-cancel">Cancel</button>${offLay(ED.id) ? '<button data-kz="ed-off">Load official map</button>' : ''}</div>
-  ${ED.msg ? `<p class="hint">${esc(ED.msg)}</p>` : ''}`;
-  }
-  const putDef = () => tmkDefs(+put.split('|')[0]).find(M => M.k === put.split('|')[1]) || { n: 'marker' };
-  function putAt(x, y) {
-    const [s, k] = put.split('|'),
-      gap = putDef().gap,
-      near = (m, r) => Math.hypot(m.x - x, m.y - y) - r - TMR <= gap;
-    tmkPut(+s, k, x, y);
-    if (gap && (lay().mk.some((m, i) => !nMkGone(i) && near(m, 0.79)) || tmkOn().some(({ m, M }) => !(m.s === +s && M.gap) && near(m, TMR))))
-      toast(`Closer than ${gap}" to another marker: check the distance on the table.`);
-    put = null;
-    dirty = true;
-    render();
-  }
+  /* while it is dragged only the conditions are written anew */
+  const plLive = () => {
+    const e = $('plhint');
+    if (!e || !PL) return;
+    e.innerHTML = plHints(PL);
+    $('plok').textContent = plOkTxt(PL);
+  };
   function kzSelInfo(id) {
     const a = id.split(':');
     const back = `<p class="sm"><button data-kz="desel" style="min-height:36px">Close</button></p>`;
-    if (a[0] === 'tmk') return tmkBox(a[1]) + back;
+    if (a[0] === 'tmk') return plSelHtml(a[1]) + back;
     if (a[0] === 'mk') {
       const i = +a[1],
-        m = lay().mk[i];
+        m = mkNow()[i];
       if (!m) return back;
       const G = g(),
         st = mksTxt(i);
-      const MKN = { or: 'orange', g: 'grey', k: 'black', wh: 'white' };
-      return `<h3>Objective marker ${i + 1}${m.o && MKN[m.o] ? ' (' + MKN[m.o] + ')' : ''}</h3><p class="sm">X ${f1(m.x)} · Y ${f1(m.y)} · 40 mm marker (radius about 0.8")${st ? ' · <b>' + esc(st) + '</b>' : ''}</p><ul class="sm"><li>An operative contests a marker if the marker is within its control range (1").</li><li>A player controls it if the total APL of their operatives contesting it is greater than the opponent's.</li><li>Crit Op: ${esc(S.cfg.crit || '—')}${S.cfg.crit ? ' – ' + 'see the scoring tab for its rules.' : ''}</li></ul>${G ? mksRow(i) + `<p class="hint">Change who holds it and its state; the map shows the player's colour.</p>` : `<p class="hint">During a game you can set here who holds the marker and its state (secured, looted …).</p>`}${back}`;
+      return `<h3>${esc(m.n)}</h3><p class="sm">X ${f1(m.x)} · Y ${f1(m.y)} · 40 mm marker (radius about 0.8")${st ? ' · <b>' + esc(st) + '</b>' : ''}</p><ul class="sm"><li>An operative contests a marker if the marker is within its control range (1").</li><li>A player controls it if the total APL of their operatives contesting it is greater than the opponent's.</li><li>Crit Op: ${esc(S.cfg.crit || '—')}${S.cfg.crit ? ' – ' + 'see the scoring tab for its rules.' : ''}</li></ul>${G ? mksRow(i) + `<p class="hint">Change who holds it and its state; the map shows the player's colour.</p>` : `<p class="hint">During a game you can set here who holds the marker and its state (secured, looted …).</p>`}${plDef(-1, 'obj' + i) ? `<p><button data-kz="tmk-put" data-v="-1|obj${i}">Move it</button></p>` : ''}${back}`;
     }
     const D = doorInfo(id);
     return D ? `<h3>${esc(D.t)}</h3><p class="sm">${D.s}</p>${D.h}${back}` : back;
@@ -1726,12 +1658,16 @@ const K = (() => {
     const kz = KZ[S.cfg.kz];
     const bw = BW(),
       bh = BH();
-    if (ED) {
-      el.innerHTML = editHtml();
-      return;
+    /* it no longer exists (undo, new game) */
+    if (PL && (!(PL.M = plDef(PL.s, PL.k)) || !plMap())) PL = null;
+    $('kzplace').hidden = !PL;
+    el.hidden = !!PL;
+    if ($('p-kz').classList.toggle('pl-on', !!PL) !== !!info.pl) {
+      info.pl = !!PL;
+      resize();
     }
-    if (put) {
-      el.innerHTML = `<h3>Place ${esc(putDef().n)}</h3><p class="sm">Tap its place on the floor of the killzone. The map can still be moved and turned.</p><div class="row"><button data-kz="tmk-no">Cancel</button></div>`;
+    if (PL) {
+      $('kzplace').innerHTML = plPanel(PL, plHeights(), PLst);
       return;
     }
     if (meas) {
@@ -1761,7 +1697,7 @@ const K = (() => {
     }
     const p = pieces.find(x => x.id === sel);
     if (!p) {
-      el.innerHTML = tmkBox() + `<h3>Killzone ${esc(kz.n)}</h3><p class="sm">${esc(lenTxt(kz.d))} ${ortho ? 'Map view: from above like on the official map. Move the map by dragging it, mouse wheel or two fingers to zoom, twist two fingers or Shift-drag to turn. “Recenter” brings the official layout back.' : 'Drag to rotate, mouse wheel or two fingers to zoom. Two fingers, Shift-drag, right-drag or “Move” shift the view; “Recenter” brings it back.'} Tap terrain for rules and dimensions. With “Measure” you can measure any distance on the board.</p>${layHint()}<ul class="sm">${kz.rules.map(r => `<li><b>${esc(r[0])}:</b> ${esc(r[1])}</li>`).join('')}</ul><p class="sm">${lnk(kz.url, 'Killzone rules on Wahapedia')}</p>`;
+      el.innerHTML = (mapLate() ? mapPick() : '') + tmkBox() + `<h3>Killzone ${esc(kz.n)}</h3><ul class="sm">${kz.rules.map(r => `<li><b>${esc(r[0])}:</b> ${esc(r[1])}</li>`).join('')}</ul><p class="sm">${lnk(kz.url, 'Killzone rules on Wahapedia')}</p>`;
       return;
     }
     const d = DESC[p.type] || ['Terrain', []],
@@ -1769,55 +1705,7 @@ const K = (() => {
     const [x0, y0, x1, y1] = p.bb;
     el.innerHTML = `<h3>${p.ras && p.lb ? esc(p.lb) + ' · ' : ''}${esc(d[0])}</h3>${p.fix ? '<p class="hint">The same piece on every Volkus map, only its place and rotation change. Simplified shape, sizes measured from a model of the terrain set.</p>' : p.ras ? '<p class="hint">Footprint and position from the official map, height estimated.</p>' : ''}<p class="sm"><b>Dimensions in the model (approximate):</b> ${f1(x1 - x0)} × ${f1(y1 - y0)}, height ${f1(p.top)}${p.r % 90 ? ' (rotated, outer dimensions)' : ''}${p.floors && p.floors.length ? ` · ${/^sterr$/.test(p.type) ? 'top' : 'upper floor' + (p.floors.length > 1 ? 's' : '')} at ${p.floors.map(f1).join(' and ')}` : ''}</p><p class="sm"><b>Distance to the edges:</b> left ${f1(x0)} · right ${f1(bw - x1)} · edge A ${f1(y0)} · edge B ${f1(bh - y1)} · centreline ${f1(clDist(p.bb))}</p><ul class="sm">${base.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="sm">${lnk(kz.url, 'Full text on Wahapedia')} · <button data-kz="desel" style="min-height:34px;padding:2px 10px">Deselect</button></p>`;
   }
-  function layHint() {
-    const id = S.cfg.layout;
-    const L = curLay();
-    const col = L.mk.some(m => m.o === 'g' || m.o === 'k');
-    const free = !L.empty && !(L.p || []).length;
-    return `<p class="hint"><b>Layout:</b> ${esc(layName(id))}${id && !hasLay(id) ? ' – not built yet. Use “Edit layout” to recreate the map once.' : id && LAYS[id] ? layTag(id) : id ? (free ? ' ✓ from the map image: drop zones and objective markers. You set up the terrain yourselves.' : ' ✓ built from the map image on Wahapedia. The terrain pieces A–N have the same shape on every map, only their place and rotation change. The letters match the map key.') : S.cfg.kz === 'volkus' ? ' – for orientation. Select official maps in the setup.' : ' – select a map in the setup.'}</p>${col ? '<p class="hint">The objective markers have the map\'s colours: the orange one is on the side of the orange drop zone (red in the model), the grey one on the side of the grey drop zone (blue in the model), the black one in the centre.</p>' : ''}`;
-  }
-  function edField(t) {
-    if (!ED) return;
-    const L = ED.lay,
-      k = t.dataset.ke,
-      v0 = t.type === 'checkbox' ? t.checked : t.value;
-    const v = t.dataset.cm && v0 !== '' ? String(+v0 / 2.54) : v0;
-    const q = L.p.find(p => p.id === sel);
-    const bw = BW(),
-      bh = BH();
-    if (k === 'slot') {
-      ED.id = v;
-      const L0 = LAYS[v] || offLay(v);
-      ED.lay = clone(L0 || emptyLay());
-      ED.lay.dz = Object.assign({ ax: 'x', d: 4, sw: false }, ED.lay.dz);
-      delete ED.lay.empty;
-      ED.msg = '';
-      sel = null;
-      build();
-      info();
-      return;
-    }
-    if (k === 'px' && q) movePiece(q, clamp(+v || 0, 0, bw), q.y);
-    if (k === 'py' && q) movePiece(q, q.x, clamp(+v || 0, 0, bh));
-    if (k === 'pr' && q && !L.g) q.r = (((+v || 0) % 360) + 360) % 360;
-    if (k === 'dzax') L.dz.ax = v;
-    if (k === 'dzd') L.dz.d = clamp(+v || 3, 1, 11);
-    if (k === 'dzsw') L.dz.sw = v;
-    if (/^m[xy]-/.test(k)) {
-      const i = +k.split('-')[1];
-      if (L.mk[i]) L.mk[i][k[1]] = clamp(+v || 0, 0, k[1] === 'x' ? bw : bh);
-    }
-    build();
-    if (t.tagName === 'SELECT' || t.type === 'checkbox') info();
-  }
-  $('kzinfo').addEventListener('change', e => {
-    if (e.target.dataset.ke) edField(e.target);
-  });
-  $('kzinfo').addEventListener('input', e => {
-    const t = e.target;
-    if (t.dataset.ke && t.type === 'number' && t.value !== '') edField(t);
-  });
-  async function cmd(c, el) {
+  function cmd(c, el) {
     idle = 0;
     const v = el && el.dataset.v;
     if (c === 'map') {
@@ -1889,13 +1777,33 @@ const K = (() => {
       ubtn();
       info();
     }
-    if (c === 'tmk-put' || c === 'tmk-no') {
-      if (meas) cmd('meas');
-      put = c === 'tmk-put' && !ED ? v : null;
-      sel = null;
+    if (c === 'tmk-put') return place(v);
+    if (/^pl-/.test(c)) {
+      if (!PL) return;
+      if (c === 'pl-mv') plArrow(v);
+      if (c === 'pl-st') PLst = +v;
+      if (c === 'pl-rot') PL.r = (PL.r + +v + 360) % 360;
+      if (c === 'pl-lv') {
+        PL.lv = +v;
+        if (PL.M.wall) Object.assign(PL, (({ x, y, z, r }) => ({ x, y, z, r }))(plSnap(PL.x, PL.y, PL.lv)));
+        else PL.z = plLevel(PL.x, PL.y, PL.lv, PL.M);
+      }
+      dirty = true;
+      if (/^pl-(ok|no|x)$/.test(c)) {
+        const q = PL;
+        PL = null;
+        if (c === 'pl-ok') tmkPut(q.s, q.k, q.x, q.y, q.z, q.r);
+        if (c === 'pl-no') plSkip(q.s, q.k);
+        plAfter(q, c);
+        return;
+      }
+      info();
+      return;
+    }
+    if (c === 'tmk-sel') {
+      sel = sel === v ? null : v;
       dirty = true;
       info();
-      if (put) cv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       return;
     }
     if (c === 'tmk-del') {
@@ -1907,100 +1815,28 @@ const K = (() => {
       return;
     }
     if (c === 'meas') {
-      if (ED) return;
-      put = null;
+      PL = null;
       meas = !meas;
       mA = mB = null;
       $('kzmeas').textContent = meas ? 'Stop measuring' : 'Measure';
       $('kzmeas').classList.toggle('pri', meas);
       info();
     }
-    if (c === 'edit') {
-      put = null;
-      if (meas) cmd('meas');
-      const kz = S.cfg.kz,
-        sl = laySlots(kz);
-      const pk = ML(S.cfg.mode) === 'pvp' && LAYMAP[S.cfg.pack] && LAYMAP[S.cfg.pack][kz] ? S.cfg.pack : null;
-      const cur = S.cfg.layout && sl.some(s => s[0] === S.cfg.layout) ? S.cfg.layout : null;
-      const id = cur || (pk ? pk + '-' + kz + '-1' : 'eigen-' + kz + '-1');
-      ED = { id, lay: clone(LAYS[id] || offLay(id) || (kz === 'volkus' ? curLay() : emptyLay())), msg: '' };
-      delete ED.lay.empty;
-      ED.lay.dz = Object.assign({ ax: 'x', d: 4, sw: false }, ED.lay.dz);
-      sel = null;
-      ortho = true;
-      MV.reset(true);
-      btn();
-      $('kzedit').textContent = 'Editing …';
-      $('kzedit').classList.add('pri');
-      build();
-      info();
-    }
-    if (!ED) {
-      dirty = true;
-      return;
-    }
-    const L = ED.lay,
-      q = L.p.find(p => p.id === sel);
-    if (c === 'ed-sel') {
-      sel = v;
-    }
-    if (c === 'ed-rot' && q) {
-      rotPiece(q, +v);
-    }
-    if (c === 'ed-hide' && q) {
-      q.h = !q.h;
-    }
-    if (c === 'ed-addm') {
-      L.mk.push({ x: snap(BW() / 2), y: snap(BH() / 2) });
-    }
-    if (c === 'ed-delm') {
-      L.mk.splice(+v, 1);
-    }
-    if (c === 'ed-def') {
-      ED.lay = clone(DEFLAY);
-      sel = null;
-    }
-    if (c === 'ed-off') {
-      const o = offLay(ED.id);
-      if (o) {
-        ED.lay = clone(o);
-        sel = null;
-      }
-    }
-    if (c === 'ed-cancel' || c === 'ed-save') {
-      if (ED.busy) return; // the map is being saved
-      if (c === 'ed-save') {
-        ED.busy = 1;
-        const o = offLay(ED.id),
-          same = o && JSON.stringify(o) === JSON.stringify(ED.lay);
-        const where = same ? await dropLay(ED.id) : await saveLay(ED.id, ED.lay);
-        S.cfg.layout = ED.id;
-        if (typeof toast === 'function')
-          toast(
-            same
-              ? 'Official map restored.'
-              : where === 'db'
-                ? 'Layout saved, available on all your devices.'
-                : 'Layout saved (on this device only).',
-          );
-      }
-      ED = null;
-      sel = null;
-      $('kzedit').textContent = 'Edit layout';
-      $('kzedit').classList.remove('pri');
-      build();
-      info();
-      if (c === 'ed-save') render();
-      return;
-    }
-    build();
-    info();
+    dirty = true;
   }
   window.KTK = {
-    putAt: (v, x, y) => {
-      put = v;
-      putAt(x, y);
+    putAt: (v, x, y, z, r) => {
+      tmkPut(+v.split('|')[0], v.split('|')[1], x, y, z, r);
+      dirty = true;
+      render();
     },
+    pl: () => PL && { x: PL.x, y: PL.y, z: PL.z, r: PL.r, v: PL.s + '|' + PL.k },
+    plTo: (x, y, z) => {
+      plXY(x, y, z || 0);
+      info();
+    },
+    grip: () => gripPx(),
+    tags: () => mTags.slice(),
     setSel: v => {
       sel = v;
       dirty = true;
@@ -2009,9 +1845,9 @@ const K = (() => {
     doors: () => pieces.map(p => [p.id, p.type, (p.doors || []).map(d => d.k + (d.w ? d.w : '')).join(' ')]),
     cmd: c => cmd(c),
     /* labels of the doors on the canvas (tools/test-map.cjs) */
-    doorPx: () => dHit.filter((q, i) => i === dHit.findIndex(z => z[2] === q[2])),
-    /* top-down view: board inches to canvas pixels (used by tools/test-map.cjs) */
-    at: (x, y) => (ortho ? MV.to(OM(), x, y) : proj([x, y, 0])),
+    doorPx: () => dHit.filter((q, i) => /^door/.test(q[2]) && i === dHit.findIndex(z => z[2] === q[2])),
+    /* board inches to canvas pixels (used by tools/test-map.cjs and test-placing.cjs) */
+    at: (x, y, z) => (ortho ? MV.to(OM(), x, y) : proj([x, y, z || 0])),
   };
   new ResizeObserver(resize).observe(cv);
   requestAnimationFrame(loop);
@@ -2024,6 +1860,8 @@ const K = (() => {
       dirty = true;
     },
     btn,
+    place,
+    placing: () => !!PL,
     door: doorInfo,
     desc: DESC,
   };

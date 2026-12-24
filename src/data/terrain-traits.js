@@ -5,8 +5,6 @@ const KZ = {};
 const LAYMAP = { ao24: {}, ao25: {}, ao26: {} };
 const OFFL = {},
   OFFL2 = {};
-/* maps with missing information: shown as 'preliminary map' (italic) */
-const PRELIM = {};
 const TRAITS = [
   ['Heavy', 'Intervening Heavy terrain makes an operative obscured, except the parts within 1" of either operative.'],
   ['Light', 'No additional rule, but other rules treat it differently from Heavy.'],

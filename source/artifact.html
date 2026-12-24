@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kill Team Tracker</title>
-<meta name="claude:search" content="Interactive companion for Warhammer 40,000 Kill Team (2024 edition) with Approved Ops 2024, 2025 and 2026 and all Crit and Tac Ops. Guides you step by step through Turning Points, Strategy and Firefight phase, counts CP, VP, wounds, activations and ploys, rolls shooting and melee with all weapon rules, cover and obscured, and shows the killzone Volkus as a rotatable 3D model with dimensions, a measuring tool and a layout editor. Operatives, weapons and ploys are stored for Angels of Death, Plague Marines, Goremongers and Sanctifiers. Also supports co-op games against NPOs and the Nemesis Dossier. Game tracker, match companion, score keeper.">
+<meta name="claude:search" content="Interactive companion for Warhammer 40,000 Kill Team (2024 edition) with Approved Ops 2024, 2025 and 2026 and all Crit and Tac Ops. Guides you step by step through Turning Points, Strategy and Firefight phase, counts CP, VP, wounds, activations and ploys, rolls shooting and melee with all weapon rules, cover and obscured, and shows the killzone Volkus as a rotatable 3D model with dimensions and a measuring tool. Operatives, weapons and ploys are stored for Angels of Death, Plague Marines, Goremongers and Sanctifiers. Also supports co-op games against NPOs and the Nemesis Dossier. Game tracker, match companion, score keeper.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
 <style>
@@ -48,7 +48,7 @@ details.box>summary,details.sm>summary,details.fold>summary{padding:6px 0;min-he
 #top button{min-height:40px;padding:6px 12px}
 #top #lang{flex:0 0 auto;width:auto;min-height:40px;padding:4px 6px;font-weight:600}
 @media(max-width:520px){#top .in{gap:8px;padding:8px 12px}#top button{padding:6px 9px}#top .in>*{order:3}#top .in>h1{order:0}#top #tps{order:1}#top #lang{order:2;margin-left:auto;min-height:34px;padding:2px 4px;font-size:14px}}
-@media(max-width:700px){#top{position:static}#top h1{font-size:22px}#tps i{width:20px}}
+@media(max-width:700px){#top{position:static}#top h1{font-size:22px}#tps i{width:20px}}@media(max-height:500px){#top{position:static}}
 #score{max-width:1400px;margin:auto;padding:14px 16px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:stretch}
 .pl{background:var(--pan);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:10px;padding:10px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 16px;align-items:center;align-content:start}
 .pl .nm{font-family:var(--hd);font-size:22px;font-weight:700;line-height:1.1}
@@ -106,7 +106,28 @@ details.box>summary,details.sm>summary,details.fold>summary{padding:6px 0;min-he
 #kzbar{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 #kzbar button{min-height:38px;padding:4px 10px;font-size:14px}
 #kzinfo{margin-top:10px}
+/* pictures of the maps: choice of the map and of the drop zone */
+.mpg{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin:8px 0}.mpg.two{grid-template-columns:1fr 1fr;max-width:560px}.mpg.one{grid-template-columns:1fr;max-width:340px}
+.mpb{display:grid;gap:3px;align-content:start;padding:4px;font-size:14px;line-height:1.25;text-align:center}.mpb.on{border-color:var(--ink);background:var(--ink);color:#1a1c19;font-weight:600}.mpb.on b{color:inherit!important}
+.mmap{display:block;width:100%;height:auto;border-radius:5px}
 #kzinfo h3{font-size:24px}
+/* placing equipment, markers and tokens: panel under the map, chips of the pieces (dashed = not on the map yet) */
+.pl-on #kz{height:clamp(240px,calc(100vh - 350px),420px);height:clamp(240px,calc(100dvh - 350px),420px)}@media(max-width:560px){.pl-on #kz{height:clamp(240px,calc(100vh - 350px),350px);height:clamp(240px,calc(100dvh - 350px),350px)}}
+/* phone held sideways: the panel stands beside the map */
+@media(max-height:500px) and (min-width:640px){#p-kz.pl-on:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:0 14px}.pl-on #kzbar{grid-column:1/-1}.pl-on #kz{height:clamp(240px,calc(100vh - 72px),420px);height:clamp(240px,calc(100dvh - 72px),420px)}.pl-on #kzplace{margin-top:0}}
+body:has(#p-kz.pl-on:not([hidden])) #b-up{display:none}
+#kzplace{margin-top:8px;scroll-margin-bottom:12px}#kzplace .hint{margin:2px 0 4px}
+.plh{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:17px}.plh .ib{margin:0 4px 0 0}
+.plcs{display:flex;flex-wrap:wrap;gap:0 14px;font-size:14px;color:var(--mut);margin-bottom:8px}.plcs .plx{color:#ffb4ab;font-weight:600}
+.plctl{display:flex;gap:14px;align-items:flex-start}
+.plpad{display:grid;grid-template-columns:repeat(3,46px);gap:4px;flex:none}.plpad button{min-height:42px;padding:0;font-size:20px;line-height:1}.plpad [data-v=u]{grid-column:2}.plpad [data-v=l]{grid-column:1}
+.plside{display:grid;gap:6px;min-width:0}.plseg{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.plseg .sm{min-width:44px}@media(max-width:560px),(max-height:500px){.plseg .sm{display:none}}.plseg button{min-height:40px;padding:4px 10px;font-size:14px}@media(max-width:350px){.plpad{grid-template-columns:repeat(3,38px)}.plseg button{padding:4px 5px;min-width:35px;font-size:13px}}
+.plend{margin-top:10px}
+.plw{display:flex;flex-wrap:wrap;gap:6px}.plr{margin:6px 0 10px}.plr>b{display:block;margin-bottom:4px}.plsp{flex:1}
+.plq{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:3px 11px;font-size:14px;border-radius:99px;border-style:dashed;background:transparent;text-align:left}.plq.pls{border-style:solid;background:#3a3f36}
+.pw.plt{display:inline-block}.pw.plt>.plq{flex-flow:row nowrap;align-items:center;padding-right:36px}.pw.plt>.ib{bottom:7px;right:7px}
+.plask .plw{margin:8px 0}.plask .row{margin:8px 0}
+@media(min-width:981px){#kzinfo .plask{display:none}}
 #kzinfo ul{margin:6px 0;padding-left:20px}
 .legend{position:absolute;left:10px;right:10px;top:8px;font-size:12px;color:#d9d3c0;text-shadow:0 1px 2px #000;pointer-events:none}
 .opgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
@@ -252,8 +273,9 @@ button.fd-b.fd-hl{border-color:#e3b55b;box-shadow:inset 0 0 0 1px #e3b55b}
 #ban{position:fixed;left:0;right:0;top:0;z-index:19;display:flex;justify-content:center;align-items:center;gap:10px;height:40px;padding:0 6px;background:#121411;border-bottom:1px solid var(--line);font-size:14px;cursor:pointer}#ban[hidden]{display:none}
 #ban .bp{display:flex;gap:8px;align-items:center;min-width:0;flex:1;max-width:420px}#ban .bp:last-of-type{justify-content:flex-end}#ban .bp b{color:var(--c);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ban .bp span{font-weight:600;white-space:nowrap}#ban .bt{font-family:var(--hd);font-size:18px;font-weight:700;white-space:nowrap}
 /* undo and redo: only where the header scrolls away */
-#ban button{flex:none;width:40px;min-height:34px;padding:0;font-size:19px;line-height:1}@media(min-width:701px){#ban button{display:none}}
-@media(min-width:981px){.ban-on #side{top:110px;max-height:calc(100dvh - 120px)}}
+#ban button{flex:none;width:40px;min-height:34px;padding:0;font-size:19px;line-height:1}@media(min-width:701px) and (min-height:501px){#ban button{display:none}}
+/* the margin keeps the page at the same height: otherwise the banner would come and go at the end of the page */
+@media(min-width:981px){.ban-on #side{top:110px;max-height:calc(100dvh - 120px);margin-bottom:40px}}
 @media(max-width:520px){#b-undo span,#b-redo span{display:none}#b-undo,#b-redo{min-width:44px;justify-content:center;font-size:19px;line-height:1}}
 .acts button,.pw>button:first-child{flex-wrap:wrap;column-gap:8px;row-gap:0;overflow-wrap:anywhere}
 .box>.row+.fc{margin-top:8px}
@@ -356,6 +378,7 @@ h4.ask{font-size:17px;margin:12px 0 4px}
   </nav>
   <div class="panel" id="p-kz">
     <div id="kzwrap"><canvas id="kz" aria-label="Rotatable 3D model of the killzone"></canvas><div class="legend" id="kzleg"></div></div>
+    <div id="kzplace" hidden></div>
     <div id="kzbar">
       <button data-kz="map" id="kzmap">Map view</button>
       <button data-kz="iso" id="kz3d" class="on">3D view</button>
@@ -371,7 +394,6 @@ h4.ask{font-size:17px;margin:12px 0 4px}
         <button data-kz="dims" id="kzdim">Dimensions: off</button>
         <button data-kz="unit" id="kzunit" title="Show distances and dimensions in the killzone model in inches or centimetres">Unit: inches</button>
         <button data-kz="spin" id="kzspin">Rotation: off</button>
-        <button data-kz="edit" id="kzedit">Edit layout</button>
       </div></details>
     </div>
     <div id="kzinfo"></div>
@@ -3551,8 +3573,6 @@ const KZ = {};
 const LAYMAP = { ao24: {}, ao25: {}, ao26: {} };
 const OFFL = {},
   OFFL2 = {};
-/* maps with missing information: shown as 'preliminary map' (italic) */
-const PRELIM = {};
 const TRAITS = [
   ['Heavy', 'Intervening Heavy terrain makes an operative obscured, except the parts within 1" of either operative.'],
   ['Light', 'No additional rule, but other rules treat it differently from Heavy.'],
@@ -3844,7 +3864,11 @@ function unDo(i) {
     if (f.length === 1) f[0][1] = Math.max(1, f[0][1]);
     delete a.fgx;
   }
-  if (x[0] === 'pick' || x[0] === 'place') tokCarry(a.s, o, x[0] === 'pick' ? 0 : 1);
+  if (x[0] === 'pick' || x[0] === 'place') {
+    tokCarry(a.s, o, x[0] === 'pick' ? 0 : 1);
+    a.pq = 0;
+  }
+  plBack(x);
   if (x[0] === 'mis' && nNemG()) nMisUndo();
   else if (x[0] === 'mis' && jmOn()) jmUndo(a);
   if (x[0] === 'sht') {
@@ -4484,7 +4508,7 @@ function cardsHtml(s) {
 /* ================= RENDER: STEP ================= */
 function ck(items) {
   const G = g();
-  return `<ol class="ck">${items.map((t, i) => `<li data-a="ck" data-i="${i}" class="${G.ck[i] ? 'on' : ''}"><span>${t}</span></li>`).join('')}</ol>`;
+  return `<ol class="ck">${items.map((t, i) => t && `<li data-a="ck" data-i="${i}" class="${G.ck[i] ? 'on' : ''}"><span>${t}</span></li>`).join('')}</ol>`;
 }
 function sideBtns(act, cur, label) {
   return `<div class="seg" role="group">${[0, 1].map(s => `<button data-a="${act}" data-s="${s}" class="${cur === s ? 'on' : ''}">${esc(pname(s))}</button>`).join('')}</div>`;
@@ -4522,12 +4546,9 @@ function renderStep() {
         h = 'Set up the battle';
         if (pve()) {
           b =
-            `<p>Set up the killzone <b>${esc(KZ[C.kz].n)}</b>. Layout: <b>${esc(layName(C.layout))}</b>${hasLay(C.layout) ? ' (as a 3D model in the killzone tab)' : ''}.</p>` +
-            ck([
-              'Set up the killzone and terrain according to the mission map',
-              'Mission: ' + esc(MISSIONS[C.mission][0]) + ' – place objective markers',
-              'Determine the player drop zone and the NPO drop zone',
-            ]);
+            `<p>Set up the killzone <b>${esc(KZ[C.kz].n)}</b>.</p>` +
+            mapStep() +
+            ck(['Set up the terrain' + (effLay() ? ' as shown on the map' : ''), 'Mission: ' + esc(MISSIONS[C.mission][0]) + ' – place objective markers']);
           break;
         }
         {
@@ -4537,28 +4558,22 @@ function renderStep() {
             b =
               `<p>Preliminary Ops from the Core Book: set up the killzone <b>${esc(KZ[C.kz].n)}</b>. First the initiative is determined; it sets the order of the following steps.</p>` +
               iniBox +
+              mapStep() +
               ck([
-                'Map: the player with the initiative rolls a D6, 1–3 map 1, 4–6 map 2',
+                'Set up the terrain' + (effLay() ? ' as shown on the map' : ''),
                 'Crit Op: the player with the initiative rolls a D3: 1 Secure, 2 Loot, 3 Transmission. Selected: <b>' +
                   esc(cr || 'not yet decided') +
                   '</b>',
                 'Objective markers: the player without the initiative places one on the centreline, more than 2" from neutral killzone edges. Then one per player, the player with the initiative first: wholly within different territories, within 3" of the centreline, more than 5" from other markers and more than 2" from neutral killzone edges',
-                'Select drop zones, the player with the initiative first',
               ]) +
               d3Html('<b>Crit Op</b>', 'crit');
           } else
             b =
-              `<p>Set up the killzone <b>${esc(KZ[C.kz].n)}</b>. Layout: <b>${esc(layName(C.layout))}</b>${hasLay(C.layout) ? ' (as a 3D model in the killzone tab)' : ''}.</p>` +
-              ck([
-                'Set up the killzone terrain according to one of the 6 ' + esc(P.n) + ' maps, determine terrain types',
-                'Agree on the Crit Op: <b>' +
-                  esc(C.crit || 'not yet decided') +
-                  '</b>. Place objective markers on the floor',
-                'Roll-off: the winner decides who has the initiative',
-                'The player with the initiative selects a drop zone, the other player gets the other one',
-              ]) +
-              iniBox +
-              ssCritPick();
+              `<p>Set up the killzone <b>${esc(KZ[C.kz].n)}</b>.</p>` +
+              mapStep() +
+              ck(['Set up the terrain as shown on the map', 'Agree on the Crit Op: <b>' + esc(C.crit || 'not yet decided') + '</b>. Place objective markers on the floor']) +
+              ssCritPick() +
+              iniBox;
         }
         break;
       case 'pre-select':
@@ -4588,15 +4603,16 @@ function renderStep() {
         h = 'Set up';
         b =
           `<p>Alternating, starting with ${pve() ? 'the player with the initiative' : '<b>' + esc(pname(G.setupWin != null ? G.setupWin : 0)) + '</b> (initiative from the battle setup)'}.</p>` +
+          plSetup() +
           ck(
             pve()
               ? [
-                  'Place equipment in your territory',
+                  plSetup() ? '' : 'Place equipment in your territory',
                   'Set up your operatives in the drop zone, all with a Conceal order',
                   'NPOs with a Conceal order wholly within the NPO drop zone, spread out and in cover',
                 ]
               : [
-                  'Equipment set up before the battle (ladders etc.): alternate placing it piece by piece',
+                  plSetup() ? '' : 'Equipment set up before the battle (ladders etc.): alternate placing it piece by piece',
                   'Alternate setting up one third of your kill team each (rounding up: ' +
                     Math.ceil(G.start[0] / 3) +
                     ' or ' +
@@ -4668,6 +4684,7 @@ function renderStep() {
         b = endHtml();
         break;
     }
+  if (!(G.step === 'fire' && G.act)) b = plAsk() + b;
   if (G.step === 'pre-deploy') b += depHtml();
   if (nem() && !NS) b += nExtra(G.step);
   const why = canAdvance(),
@@ -5365,7 +5382,7 @@ function scEquip(s) {
     td = TD[S.cfg.p[s].team],
     have = Object.keys(G.eq[s] || {});
   if (G.xeq && G.xeq[s])
-    return `<p class="sm">Additionally selected: <b>${esc(eqName(G.xeq[s]))}</b> <button class="mini" data-a="unxeq" data-s="${s}">Change</button></p><p class="hint">If it must be set up before the battle, set it up now.</p><div class="row"><button class="pri" data-a="sc-ok" data-s="${s}">Done</button></div>`;
+    return `<p class="sm">Additionally selected: <b>${esc(eqName(G.xeq[s]))}</b> <button class="mini" data-a="unxeq" data-s="${s}">Change</button></p>${tmkDefs(s).some(M => plXeq(s, M)) && (!plMap() || G.plOff) ? '<p class="hint">Set it up now.</p>' : ''}<div class="row"><button class="pri" data-a="sc-ok" data-s="${s}">Done</button></div>`;
   const opts = EQUIP.filter(e => !have.includes(e[0]) && !have.includes(GRPAIR[e[0]]))
     .flatMap(e => [[e[0], e[1] + (GRPAIR[e[0]] ? ' (2x)' : '')]].concat(/^(stun|krak)$/.test(e[0]) ? [[GRPAIR[e[0]] + '+' + e[0], 'one of each: ' + eqName(GRPAIR[e[0]] + '+' + e[0])]] : []))
     .concat(td ? td.eq.filter(e => !have.includes('f:' + e[0])).map(e => ['f:' + e[0], e[0]]) : []);
@@ -5552,6 +5569,7 @@ function actBody(a, o, npoTxt, mid) {
   if (a.adj) return h + `<div class="box"><h3>Adjust Doctrine</h3><p class="sm">Select the new doctrine. It applies to your whole team at once.</p>${ployChoices(a.s, 'S', 'Combat Doctrine')}</div>`;
   if (a.dcl) return h + stopHtml(a, o);
   if (a.uaM || a.sgvl || a.abM) h += [a.uaM, a.sgvl, a.abM].filter(Boolean).map(x => `<p class="sm"><b>${esc(x)}</b></p>`).join('');
+  h += plAsk();
   if (a.endQ) return h + endAsk(a, o, X.apl - ap);
   if (a.int && ap) return h + lastBtn(o, 1);
   if (a.cr == null) h += crAsk(o);
@@ -5980,6 +5998,8 @@ function opCommit(a, o, v) {
     tokCarry(s, o, 1);
     a.acts[a.acts.length - 1][8] = 1;
   }
+  /* it carries the objective marker itself (Energy Cells) */
+  if (d.mkc && plMap()) plPicked(a, o, '-1|obj' + e.m);
   a.opp = null;
   a.opt = 0;
   if (tac) opReveal(s);
@@ -8505,7 +8525,7 @@ function opMkOwn(i) {
   if (!L.mk || L.mk.length !== 3 || !D || L.zn || G.dzo == null) return null;
   const side = m => {
     const d = D.ax === 'y' ? m.y - (L.bh || 22) / 2 : m.x - (L.bw || 30) / 2,
-      low = !!D.sw !== dzFl() ? 1 : 0;
+      low = lowSide(L, G.dzo);
     return Math.abs(d) < 0.6 ? 2 : d < 0 ? low : 1 - low;
   };
   const l = L.mk.map(side);
@@ -8735,8 +8755,9 @@ const OPSC = {
         k: 'Pick up objective marker',
         ap: tp => (tp === 2 ? 3 : tp === 3 ? 2 : 1),
         no: (s, a, o) => ((o.tok || {}).carry ? 'already carries a marker' : didAct(a, 'pick') ? 'Pick Up Marker already performed' : ''),
-        mk: () => '',
+        mk: i => (plMap() && mkNow()[i] && mkNow()[i].off ? mkNow()[i].off : ''),
         car: 1,
+        mkc: 1,
       },
     ],
     ctl: tp => (tp > 1 ? opAll() : []),
@@ -9321,8 +9342,10 @@ function opSync() {
 }
 function opAdd(e) {
   const G = g();
-  (G.ov = G.ov || []).push(Object.assign({ e: uid(), tp: G.tp }, e));
-  return G.ov[G.ov.length - 1].e;
+  const x = Object.assign({ e: uid(), tp: G.tp }, e);
+  (G.ov = G.ov || []).push(x);
+  plAuto(x);
+  return x.e;
 }
 const opDel = f => {
   const G = g();
@@ -9991,6 +10014,7 @@ function eaDo(a, o, k) {
   log(o.name + ': ' + X.n);
   if (k === 'pbar') {
     const mv = (tplOf(s, o) || {}).mv;
+    if (plStands(tmkGet(s, 'pbar'))) plAct(a.acts[a.acts.length - 1], s, 'pbar', m => (m.mv = 1));
     a.uaM = `Move with Barricade: ${mv ? `no more than ${moveNow(s, o, mv) - 2}"` : '2" less than its Move stat'}, without climbing, dropping or jumping`;
   } else if (k === 'ammo') {
     o.ammoTP = G.tp; // shown as an active effect of the operative
@@ -9999,7 +10023,7 @@ function eaDo(a, o, k) {
     const id = uid();
     (G.smk = G.smk || []).push({ id, s, left: null });
     a.smk = id;
-    a.uaM = 'Smoke Grenade: place the marker on the table. You can also show it on the map (Killzone 3D, Team markers)';
+    a.uaM = 'Smoke Grenade: place the marker within 6" of the operative';
   } else a.tst = { k, l: [], cur: null };
   return true;
 }
@@ -10403,7 +10427,7 @@ function infoContent(k) {
     return {
       t: 'Reset everything?',
       s: 'New game from scratch',
-      h: `<p>This deletes on this device:</p><ul class="rl"><li>the current game with its history and scoring</li><li>mode, pack, killzone, map and Crit Op</li><li>both players' names, teams, Tac Ops, operatives, ploys and equipment</li><li>the rosters and ploys remembered for each team</li><li>the tutorial progress</li></ul><p class="hint">Custom map layouts from the layout editor are kept.</p><div class="row" style="margin-top:12px"><button class="pri warn" data-a="resetall-go">Yes, reset everything</button><button data-a="info-x">Cancel</button></div>`,
+      h: `<p>This deletes on this device:</p><ul class="rl"><li>the current game with its history and scoring</li><li>mode, pack, killzone, map and Crit Op</li><li>both players' names, teams, Tac Ops, operatives, ploys and equipment</li><li>the rosters and ploys remembered for each team</li><li>the tutorial progress</li></ul><div class="row" style="margin-top:12px"><button class="pri warn" data-a="resetall-go">Yes, reset everything</button><button data-a="info-x">Cancel</button></div>`,
     };
   return null;
 }
@@ -10459,12 +10483,22 @@ const TSYM = {
   splash: () =>
     '<path d="M12 3c2.5 3.5 4 5.5 4 7.5a4 4 0 0 1-8 0c0-2 1.5-4 4-7.5z" fill="currentColor"/><path d="M3 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 21c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/>',
   voice: () => '<path d="M3 9v6h4l7 5V4L7 9z" fill="currentColor"/><path d="M17.5 8.5a5 5 0 0 1 0 7M20 5.5a9 9 0 0 1 0 13"/>',
-  flag: () => '<path d="M6 22V2.5"/><path d="M6 3.500h13l-3.5 4.5 3.5 4.500H6z" fill="currentColor"/>',
+  flag: () => '<path d="M6 22V2.5"/><path d="M6 3.5h13l-3.5 4.5 3.5 4.5H6z" fill="currentColor"/>',
   skull: () =>
-    '<path d="M12 2.500a8 8 0 0 0-5 14.200V21h10v-4.300A8 8 0 0 0 12 2.500z"/><circle cx="9" cy="11" r="1.8" fill="currentColor"/><circle cx="15" cy="11" r="1.8" fill="currentColor"/><path d="M12 17v4"/>',
-  shield: () => '<path d="M12 2l8.5 3v6.500c0 5-3.5 8.5-8.5 10.5-5-2-8.5-5.5-8.5-10.500V5z" fill="currentColor"/>',
+    '<path d="M12 2.5a8 8 0 0 0-5 14.200V21h10v-4.300A8 8 0 0 0 12 2.5z"/><circle cx="9" cy="11" r="1.8" fill="currentColor"/><circle cx="15" cy="11" r="1.8" fill="currentColor"/><path d="M12 17v4"/>',
+  shield: () => '<path d="M12 2l8.5 3v6.5c0 5-3.5 8.5-8.5 10.5-5-2-8.5-5.5-8.5-10.5V5z" fill="currentColor"/>',
   star: () => '<path d="M12 2l3 6.7 7.2.800-5.4 4.9 1.5 7.200L12 18l-6.3 3.6 1.5-7.200L1.8 9.5 9 8.700z" fill="currentColor"/>',
   dot: () => '<circle cx="12" cy="12" r="8" fill="currentColor"/>',
+  crate: () => '<path d="M3 8l9-4.5 9 4.5v8.5l-9 4.5-9-4.5z"/><path d="M3 8l9 4.5L21 8M12 12.5V21"/>',
+  radio: () => '<rect x="5" y="10" width="14" height="11.5" rx="2" fill="currentColor"/><path d="M15.5 10V2.5M4 7a5 5 0 0 1 3-4M20 7a5 5 0 0 0-1.5-3"/>',
+  mine: () => '<circle cx="12" cy="13" r="6" fill="currentColor"/><path d="M12 2.5V7M4.5 5.5L8 9M19.5 5.5L16 9M2 14h4M18 14h4M5.5 20.5L8 18M18.5 20.5L16 18"/>',
+  wire: () => '<path d="M2 18.5h20"/><circle cx="6" cy="12" r="4"/><circle cx="12" cy="12" r="4"/><circle cx="18" cy="12" r="4"/>',
+  wall: () => '<path d="M2.5 7.5h19v7h-19z" fill="currentColor"/><path d="M5.5 14.5v5.5M18.5 14.5v5.5"/>',
+  bricks: () => '<path d="M3 4h18v16.5H3zM3 9.5h18M3 15h18M9 4v5.5M15 9.5V15M9 15v5.5"/>',
+  cart: () => '<path d="M4 3.5h16v12H4z" fill="currentColor"/><circle cx="7.5" cy="19.5" r="2"/><circle cx="16.5" cy="19.5" r="2"/>',
+  ladder: () => '<path d="M7 2v20M17 2v20M7 6.5h10M7 12h10M7 17.5h10"/>',
+  key: () => '<circle cx="7" cy="12" r="4.5"/><path d="M11.5 12H22M18 12v5"/>',
+  file: () => '<path d="M5.5 2.5h9l4.5 4.5v14.5H5.5z" fill="currentColor"/>',
   cloud: () => '<path d="M7 19a4.8 4.8 0 0 1-.6-9.5A6 6 0 0 1 17.7 8.5 5.3 5.3 0 0 1 17 19z" fill="currentColor"/>',
 };
 /* Tokens on operatives. Key = team slug, '*' = every team. Fields of an entry:
@@ -10509,13 +10543,12 @@ const TOKT = {
 };
 /* tokens of a Nemesis with this trait (nem), of a player or an NPO */
 const TOKN = [{ k: 'shd', f: 'shdU', nem: 'shielded', n: 'Shielded', t: 'No more damage can be ignored with it in this battle.', sym: 'shield', col: '#4fd6c3', on: 'own', used: 1, c: 'M', kw: 'nr|shielded' }];
-/* Markers a team places in the killzone. eq = faction equipment that brings it, ploy = Strategy Ploy that brings it;
-   r = distance in inches its rule uses, drawn as a circle;  tp = removed in the next Ready step;  pick = can be picked up;
-   gap = must be more than this many inches from other markers, and wholly within your territory */
+/* Markers a team places in the killzone. eq = faction equipment that brings it (placed in the setup), ploy = Strategy Ploy that brings it;
+   the other fields (r, tp, pick, c = conditions of the place ...) are explained in rules/placing */
 const TMKT = {
   goremonger: [
-    { k: 'totem', n: 'Gory Totem', t: 'Enemy operatives within 3" cannot re-roll their attack dice when shooting, fighting or retaliating.', sym: 'skull', col: '#ff5a4d', eq: 'Gory Totem', r: 3, gap: 2, info: 'fe|goremonger|Gory Totem' },
-    { k: 'cadaver', n: 'Bloody Cadaver', t: 'In each Ready step, the Gore Tank of one Goremonger that controls it can increase (not within control range of an enemy operative).', sym: 'drop', col: '#ff7d72', eq: 'Bloody Cadaver', pick: 1, gap: 2, info: 'fe|goremonger|Bloody Cadaver' },
+    { k: 'totem', n: 'Gory Totem', t: 'Enemy operatives within 3" cannot re-roll their attack dice when shooting, fighting or retaliating.', sym: 'skull', col: '#ff5a4d', eq: 'Gory Totem', set: 1, r: 3, c: 'own gap2', no: ['cadaver'], info: 'fe|goremonger|Gory Totem' },
+    { k: 'cadaver', n: 'Bloody Cadaver', t: 'In each Ready step, the Gore Tank of one Goremonger that controls it can increase (not within control range of an enemy operative).', sym: 'drop', col: '#ff7d72', eq: 'Bloody Cadaver', set: 1, pick: 1, c: 'own gap2', no: ['totem'], info: 'fe|goremonger|Bloody Cadaver' },
   ],
   'plague-marines': [
     { k: 'flies', n: 'Cloud of Flies', t: 'A Plague Marine wholly within 1" of it is obscured when the shooter is more than 3" away. Removed in the next Ready step.', sym: 'poison', col: '#a5d64c', ploy: 'Cloud of Flies', r: 1, tp: 1, info: 'tp|plague-marines|Cloud of Flies' },
@@ -10630,64 +10663,733 @@ function tokCarry(s, o, v) {
   const D = tokDef(s, o, 'carry');
   if (D) tokSet(s, o, D, v);
 }
-/* ---------- team markers in the killzone: G.tmk = [{k, s, x, y}], x/y in inches, no x = not placed yet ---------- */
-function tmkDefs(s) {
+/* ---------- team markers that exist now (state, conditions and placing: rules/placing) ---------- */
+function plTeam(s) {
   const G = g(),
     p = S.cfg.p[s];
-  if (!G) return [];
-  return (frOn() && TMKT[teamOf(s)] ? TMKT[teamOf(s)] : [])
-    .filter(M => {
-      if (M.eq) return !!(G.eq && G.eq[s] && 'f:' + M.eq in G.eq[s]);
-      if (M.ploy) return (p.ploys || []).some(x => x.n === M.ploy && G.used[s][x.id]);
-      return true;
-    })
-    .concat(smkMarks(s));
-}
-/* all markers standing in the killzone */
-function tmkOn() {
-  const G = g();
-  return ((G && G.tmk) || []).map(m => ({ m, M: tmkDefs(m.s).find(x => x.k === m.k) })).filter(x => x.M);
-}
-const tmkGet = (s, k) => ((g() && g().tmk) || []).find(m => m.s === s && m.k === k);
-function tmkPut(s, k, x, y) {
-  const G = g(),
-    M = tmkDefs(s).find(z => z.k === k),
-    old = tmkGet(s, k);
-  if (!M) return;
-  push();
-  if (old) Object.assign(old, { x, y });
-  else (G.tmk = G.tmk || []).push({ k, s, x, y });
-  log(pname(s) + ': ' + M.n + (old ? ' moved' : ' placed'));
-}
-function tmkDel(s, k) {
-  const G = g(),
-    m = tmkGet(s, k);
-  if (!m) return;
-  push();
-  G.tmk = G.tmk.filter(x => x !== m);
-  log(pname(s) + ': ' + (tmkDefs(s).find(z => z.k === k) || { n: 'Marker' }).n + ' removed');
-}
-/* buttons for the killzone tab */
-function tmkBox(cur) {
-  const L = [0, 1].flatMap(s => tmkDefs(s).map(M => [s, M])).filter(([s, M]) => !cur || cur === s + '|' + M.k);
-  if (!L.length) return '';
-  return `<div class="box tmkb"><h3>Team markers</h3>${L.map(([s, M]) => {
-    const on = tmkGet(s, M.k),
-      v = `data-v="${s}|${esc(M.k)}"`;
-    return `<div class="row"><span class="tkbn" style="--t:${esc(M.col)}">${tokSvg(M, 1)}</span><b>${esc(M.n)}</b>${M.info ? ib(M.info, M.n + ' explain') : ''}<span class="sm" style="color:${col(s)}">${esc(pname(s))}</span><span style="flex:1"></span><button data-kz="tmk-put" ${v}>${on ? 'Move' : 'Place'}</button>${on ? `<button data-kz="tmk-del" ${v}>${M.pick ? 'Picked up' : 'Remove'}</button>` : ''}</div><p class="hint">${esc(M.t)}${M.gap ? ` Place it wholly within your territory, more than ${M.gap}" from other markers.` : ''}</p>`;
-  }).join('')}</div>`;
+  return (frOn() && TMKT[teamOf(s)] ? TMKT[teamOf(s)] : []).filter(M => {
+    if (M.eq) return plSetOn() && !!(G.eq && G.eq[s] && 'f:' + M.eq in G.eq[s]);
+    if (M.ploy) return (p.ploys || []).some(x => x.n === M.ploy && G.used[s][x.id]);
+    return true;
+  });
 }
 /* Ready step: markers that last one Turning Point disappear */
 function tmkReady() {
   const G = g();
   if (!G.tmk) return;
   G.tmk = G.tmk.filter(m => {
-    if (/^smk/.test(m.k)) return true; // smoke: rules/equipment-actions
-    const M = (TMKT[teamOf(m.s)] || []).find(x => x.k === m.k);
-    if (M && M.tp) log(pname(m.s) + ': ' + M.n + ' removed');
-    return M && !M.tp;
+    const M = m.s >= 0 && (TMKT[teamOf(m.s)] || []).find(x => x.k === m.k);
+    if (!M || !M.tp) return true;
+    if (plStands(m)) log(pname(m.s) + ': ' + M.n + ' removed');
+    return false;
   });
-  G.tmk.forEach(m => m.k === 'cadaver' && toast('Bloody Cadaver: the Gore Tank of one Goremonger that controls it can increase by one level.'));
+  G.tmk.forEach(m => m.k === 'cadaver' && (plStands(m) || plCarrier(m)) && toast('Bloody Cadaver: the Gore Tank of one Goremonger that controls it can increase by one level.'));
+}
+/* rules/placing: What stands on the map besides the terrain: equipment, markers of ploys, gambits and mission actions. What exists when, the official
+   conditions, heights of the terrain, places for ladders, a suggested place. Asking and placing: ui/placing, map/killzone3d */
+/* Fields of a thing, also for the team markers TMKT in rules/tokens (new marker = new entry, see EXTENDING.md):
+   k key, n name, sh short name for the map, t what it does, sym symbol (TSYM) or two letters, col its colour, info key of the full rule
+   b     [width, depth, height] of a terrain feature in inches; without it the thing is a round marker with the radius R (20 mm)
+   wall  stands upright against a wall;  r = distance its rule uses, drawn as a circle;  tp = removed in the next Ready step
+   pick  can be picked up: 1 by the operatives of its player, 2 by all;  lost = picking it up destroys it;  by = operative that carries it from the start
+   c     conditions of its place, words of PLCT with their distance in inches;  no = keys that do not count for them;  h = condition that is not on the map
+   set   placed before the battle */
+const PLR = 0.4,
+  PLM = 0.79;
+const PLEQ = {
+  ammo: { n: 'Ammo Cache', sym: 'crate', col: '#c9a15a', c: 'own' },
+  comms: { n: 'Comms Device', sh: 'Comms', sym: 'radio', col: '#6fc3b0', c: 'own' },
+  mines: { n: 'Mines', sym: 'mine', col: '#e08a3c', c: 'own gap2 door2', on: s => mineOn(s) },
+  razor: { n: 'Razor Wire', sh: 'Wire', sym: 'wire', b: [4, 0.5, 0.8], c: 'own floor eq2 door2' },
+  lbar: { n: 'Light Barricade', sh: 'Light bar.', x: 2, sym: 'wall', b: [3, 0.5, 1.25], c: 'own floor eq2 door2' },
+  hbar: { n: 'Heavy Barricade', sh: 'Heavy bar.', sym: 'bricks', b: [3, 0.5, 2.25], c: 'dz4 floor eq2 door2' },
+  pbar: { n: 'Portable Barricade', sh: 'Portable', sym: 'cart', b: [2.8, 0.25, 1.25], c: 'own floor eq2 door2', mv: 'floor eq2 door2' },
+  ladder: { n: 'Ladder', x: 2, sym: 'ladder', b: [1, 0.2, 3.75], wall: 1, c: 'own eq2 door1' },
+};
+/* what mission actions (key = action), gambits (gam:) and incapacitated enemies (inc:) of the ops leave behind; x = how many */
+const PLOV = {
+  Sabotage: { n: 'Sabotage Marker', sh: 'Sabotage', sym: 'flame', c: 'foe', h: 'within control range of the operative and within 1" of Heavy terrain, not the terrain feature of your other one' },
+  'Place Device': { n: 'Device Marker', sh: 'Device', sym: 'radio', pick: 2, lost: 1, h: 'within control range of the operative' },
+  'Scan Enemies': { n: 'Scanner', sym: 'voice', r: 4, c: 'same6', h: 'within control range of the operative' },
+  'Plant Banner': { n: 'Banner', sym: 'flag', pick: 2, c: 'foe side5', h: 'within control range of the operative' },
+  'Extract Key': { n: 'Key Marker', sh: 'Key', sym: 'key', pick: 1, by: 1 },
+  'Intercept Enemy Plans': { n: 'Plan Marker', sh: 'Plans', sym: 'file', by: 1 },
+  Retrieve: { n: 'Retrieval Marker', sh: 'Retrieval', sym: 'file', pick: 1, by: 1 },
+  'gam:Flare Signal': { n: 'Flare Site', sh: 'Flare', x: 2, sym: 'star', c: 'foe mid2 side2 same3' },
+  'gam:Blood Rites': { n: 'Ceremony Marker', sh: 'Ceremony', x: 3, sym: 'star', r: 3, c: 'same4' },
+  'gam:Ritual': { n: 'Ritual Site', sh: 'Ritual', sym: 'star', c: 'foe side5' },
+  'inc:Trophies': { n: 'Trophy Marker', sh: 'Trophy', sym: 'skull', h: 'within control range of the incapacitated operative' },
+  'inc:Steal Intelligence': { n: 'Intelligence Marker', sh: 'Intel', sym: 'file', pick: 1, h: 'within control range of the incapacitated operative' },
+};
+/* actions and incapacitations that concern one of several markers: l = the markers in question, st = its state afterwards ('' = it is removed) */
+const PLWH = {
+  Flare: { w: 'gam:Flare Signal', t: 'Which flare site is fired?', st: 'fired', not: ['fired'] },
+  'Claim Trophy': { w: 'inc:Trophies', t: 'Which trophy marker is claimed?', st: '' },
+  'inc:Blood Rites': { w: 'gam:Blood Rites', t: 'Which ceremony marker becomes blooded? It has to be within 3" of the incapacitated operative.', st: 'blooded', not: ['blooded', 'anointed'] },
+  'Blood Ritual': { w: 'gam:Blood Rites', t: 'Which blooded ceremony marker becomes anointed?', st: 'anointed', only: 'blooded' },
+};
+const PLCOL = '#e3c27a';
+/* ---------- which things exist now ---------- */
+const plMap = () => !!effLay() && !curLay().empty;
+/* equipment is set up in the step Set up, it exists from then on */
+const plSetOn = () => !/^pre-(setup|select)$/.test(g().step);
+const plEvKey = e => (e.k === 'gam' || e.k === 'inc' ? e.k + ':' + e.n : e.k);
+/* one entry of a table that brings x things */
+const plMany = (D, k, x) => {
+  const n = D.x || 1;
+  return Array.from({ length: n }, (_, i) => Object.assign({ col: PLCOL }, D, { k: k + (n > 1 ? i + 1 : ''), n: D.n + (n > 1 ? ' ' + (i + 1) : ''), sh: (D.sh || D.n) + (n > 1 ? ' ' + (i + 1) : '') }, x));
+};
+function plEq(s) {
+  if (s && pve()) return [];
+  const q = (g().eq || [])[s] || {};
+  return Object.keys(PLEQ)
+    .filter(k => k in q && (!PLEQ[k].on || PLEQ[k].on(s)))
+    .flatMap(k => plMany(PLEQ[k], k, { set: 1, eq: k, info: 'eq|' + k }));
+}
+function plOps(s) {
+  const G = g(),
+    out = [];
+  if (!opOn()) return out;
+  const scan = opScan(s, G.tp).map(e => e.e),
+    n = {};
+  (G.ov || []).forEach(e => {
+    const K = plEvKey(e),
+      D = e.s === s && PLOV[K];
+    if (!D || (e.k === 'inc' && !e.v)) return;
+    if (K === 'Scan Enemies' && !scan.includes(e.e)) return;
+    if (K === 'Intercept Enemy Plans' && (e.tp !== G.tp || opEnd(e.tp))) return;
+    plMany(D, 'ov' + e.e, { ev: K, info: opKey(e.k === 'gam' || e.k === 'inc' ? e.n : opOfAct(e.k, s)), by: D.by ? e.id : null }).forEach(M => {
+      n[K] = (n[K] || 0) + 1;
+      M.i = n[K];
+      out.push(M);
+    });
+  });
+  /* several of one kind are numbered */
+  out.forEach(M => {
+    if (n[M.ev] < 2) return;
+    M.n = PLOV[M.ev].n + ' ' + M.i;
+    M.sh = (PLOV[M.ev].sh || PLOV[M.ev].n) + ' ' + M.i;
+  });
+  return out.filter(M => plState(s, M) !== '');
+}
+/* name of the op an action belongs to */
+const opOfAct = (k, s) => (((opCrit() || {}).act || []).some(d => d.k === k) ? S.cfg.crit : tacName(s));
+/* own markers without a rule behind them (ops that are not stored, own teams) */
+const plFreeM = k => ({ k, n: 'Marker ' + k.slice(4), sym: 'dot', col: PLCOL, pick: 2, free: 1 });
+const plFree = s => ((g() && g().tmk) || []).filter(m => m.s === s && /^free/.test(m.k)).map(m => plFreeM(m.k));
+/* all things of a player; s = -1: objective markers that are not where the map shows them, or that the players place themselves */
+function tmkDefs(s) {
+  if (!g()) return [];
+  if (s < 0) return plObj();
+  if (!S.cfg.p[s]) return [];
+  return plTeam(s).concat(plSetOn() ? plEq(s) : [], smkMarks(s), plOps(s), plFree(s));
+}
+const plDef = (s, k) => tmkDefs(s).find(M => M.k === k) || (/^free\d+$/.test(k) && s >= 0 ? plFreeM(k) : undefined);
+const PLS = [0, 1, -1];
+const plName = (s, M) => (s < 0 ? M.n : `${M.n} (${pname(s)})`);
+/* ---------- state: G.tmk = [{k, s, x, y, z height, r turned by degrees, c operative that carries it, no = it stays off the map, mv = has to be moved now, gone}] ---------- */
+const tmkGet = (s, k) => ((g() && g().tmk) || []).find(m => m.s === s && m.k === k);
+/* entry of a thing; one that is carried from the start needs none */
+const plEnt = (s, M) => tmkGet(s, M.k) || (M.by ? { k: M.k, s, c: M.by } : null);
+/* the operative carrying it: only while it is in play and carries a marker, otherwise the thing has to be placed */
+function plCarrier(m) {
+  if (!m || m.c == null) return null;
+  const o = g().ops.flat().find(x => x.id == m.c);
+  return o && !o.inc && (o.tok || {}).carry ? o : null;
+}
+const plStands = m => !!m && m.x != null && m.c == null && !m.gone;
+/* everything standing on the map: [{m: entry, M: thing}] */
+function tmkOn() {
+  const l = ((g() && g().tmk) || []).filter(plStands);
+  if (!l.length) return [];
+  const D = {};
+  return l.map(m => ({ m, M: (D[m.s] = D[m.s] || tmkDefs(m.s)).find(x => x.k === m.k) })).filter(x => x.M);
+}
+/* a team marker without set, eq or ploy: the app does not know when it is created, so it is only offered in the Killzone tab */
+const plQuiet = (s, M) => !M.eq && !M.ploy && (TMKT[teamOf(s)] || []).includes(M);
+/* additional equipment from the Scouting step (Approved Ops 2024), it is set up in that step */
+const plXeq = (s, M) => [M.eq, 'f:' + M.eq].includes(((g().xeq || [])[s] || '').split('+')[0]);
+/* what has to be placed or moved now: [{s, M}] */
+function plDue() {
+  const G = g();
+  if (!G || G.plOff || G.over || !plMap()) return [];
+  return PLS.flatMap(s =>
+    tmkDefs(s)
+      .filter(M => {
+        const m = plEnt(s, M);
+        if (m && (m.no || m.gone)) return false;
+        if (m && m.mv) return true;
+        if (m && m.c != null) return !plCarrier(m);
+        if (m && m.x != null) return false;
+        return M.set ? s >= 0 && (G.step === 'pre-deploy' || (G.step === 'pre-scout' && plXeq(s, M))) : !plQuiet(s, M);
+      })
+      .map(M => ({ s, M })),
+  );
+}
+/* one entry is replaced: no other fields survive */
+function plSet(s, k, x) {
+  const G = g();
+  G.tmk = (G.tmk || []).filter(m => !(m.s === s && m.k === k));
+  if (x) G.tmk.push(Object.assign({ k, s }, x));
+}
+const plR2 = v => Math.round(v * 100) / 100;
+function tmkPut(s, k, x, y, z, r) {
+  const M = plDef(s, k),
+    old = tmkGet(s, k);
+  if (!M) return;
+  push();
+  const e = { x: plR2(x), y: plR2(y) };
+  if (z) e.z = plR2(z);
+  if (r) e.r = Math.round(r) % 360;
+  plSet(s, k, e);
+  log(plName(s, M) + (old && old.x != null ? ' moved' : ' placed'));
+}
+/* off the map; it can be placed again in the Killzone tab. Own markers and moved objective markers lose their entry */
+function tmkDel(s, k) {
+  const M = plDef(s, k),
+    m = tmkGet(s, k);
+  if (!m) return;
+  push();
+  plSet(s, k, M && (M.free || s < 0) ? null : { no: 1 });
+  log((M ? plName(s, M) : 'Marker') + ' taken off the map');
+}
+/* it is not asked for again: it stays off the map, or where it is if it should have been moved */
+function plSkip(s, k) {
+  const m = tmkGet(s, k);
+  if (m && m.x != null && !m.mv) return tmkDel(s, k);
+  push();
+  if (m && m.mv) delete m.mv;
+  else plSet(s, k, { no: 1 });
+}
+/* the operative picks it up (called by an action that has already saved the state) */
+function plTake(v, o) {
+  const [s, k] = v.split('|'),
+    M = plDef(+s, k);
+  plSet(+s, k, M && M.lost ? { gone: 1 } : { c: o.id });
+  if (M && M.lost) tokCarry(sideOf(o), o, 0);
+}
+const sideOf = o => g().ops.findIndex(l => l.includes(o));
+/* what operatives of player s can pick up: [{v: 's|k', n}] */
+const plPick = s =>
+  tmkOn()
+    .filter(({ m, M }) => M.pick === 2 || (M.pick && m.s === s))
+    .map(({ m, M }) => ({ v: m.s + '|' + m.k, n: plName(m.s, M) }))
+    .concat(plMkPick() ? mkNow().filter(m => !m.off).map(m => ({ v: '-1|obj' + m.i, n: opMkName(m.i) })) : []);
+/* an action of the active operative changes a thing: the old entry stands in field 10 of the action, so that it can be taken back.
+   Its new entry: {c} carried, {c: 0} has to be placed, {mv: 1} has to be moved */
+function plAct(x, s, k, f) {
+  const m = tmkGet(s, k);
+  (x[10] = x[10] || []).push([s, k, m ? { ...m } : null]);
+  f(m);
+}
+const plBack = x => (x[10] || []).forEach(([s, k, m]) => plSet(s, k, m));
+/* Pick Up Marker: the only marker in question, or the question which one (G.act.pq) */
+function plPickUp(a, o) {
+  const l = plMap() && !g().plOff ? plPick(a.s) : [];
+  a.pq = l.length > 1 ? 'pick' : 0;
+  if (l.length === 1) plPicked(a, o, l[0].v);
+}
+function plPicked(a, o, v) {
+  const [s, k] = v.split('|');
+  plAct(a.acts[a.acts.length - 1], +s, k, () => plTake(v, o));
+}
+/* Place Marker: one of two it carries (Archivist's Bargain), the other one stays with it */
+function plPutDown(a, o) {
+  const l = plHeld(o);
+  a.pq = l.length > 1 ? 'place' : 0;
+  if (l.length > 1) tokCarry(a.s, o, 1);
+  else if (l.length) plDrop(a, l[0].s + '|' + l[0].k);
+}
+function plDrop(a, v) {
+  const [s, k] = v.split('|');
+  plAct(a.acts[a.acts.length - 1], +s, k, m => plSet(+s, k, Object.assign({}, m, { c: 0 })));
+}
+/* what this operative carries, as far as it was placed on the map: [{s, k, M}] */
+const plHeld = o => PLS.flatMap(s => tmkDefs(s).filter(M => (plCarrier(plEnt(s, M)) || {}).id === o.id).map(M => ({ s, k: M.k, M })));
+/* ---------- one of several markers: e.w = 's|k' of the marker the event is about ---------- */
+function plState(s, M) {
+  const e = (g().ov || []).filter(x => x.w === s + '|' + M.k).pop();
+  return e ? PLWH[plEvKey(e)].st : null;
+}
+/* the open questions: [{e: event, or 'pick' / 'place' for an action, s, t, o: [['s|k', name]], no: other answer}] */
+function plWhich() {
+  const G = g(),
+    a = G && G.act,
+    o = a && a.pq && G.ops[a.s].find(x => x.id == a.id);
+  if (!G || G.plOff || !plMap()) return [];
+  if (o)
+    return [
+      a.pq === 'pick'
+        ? { e: 'pick', s: a.s, t: `Which marker does ${o.name} pick up?`, o: plPick(a.s).map(x => [x.v, x.n]), no: 'Another one' }
+        : { e: 'place', s: a.s, t: `Which marker does ${o.name} place?`, o: plHeld(o).map(x => [x.s + '|' + x.k, x.M.n]) },
+    ];
+  if (plGone().length < plGoneN()) {
+    const l = mkNow().filter(m => !m.off);
+    return l.length ? [{ e: 'gone', s: -1, t: 'Which objective marker is removed?', o: l.map(m => ['-1|obj' + m.i, opMkName(m.i)]) }] : [];
+  }
+  if (!opOn()) return [];
+  return (G.ov || [])
+    .filter(e => PLWH[plEvKey(e)] && !e.w && (e.k !== 'inc' || e.v))
+    .map(e => ({ e: e.e, s: e.s, t: PLWH[plEvKey(e)].t, o: plWhichOf(e) }))
+    .filter(q => q.o.length);
+}
+function plWhichOf(e) {
+  const W = PLWH[plEvKey(e)];
+  return tmkOn()
+    .filter(({ m, M }) => m.s === e.s && M.ev === W.w)
+    .filter(({ m, M }) => {
+      const st = plState(m.s, M);
+      return W.only ? st === W.only : !(W.not || []).includes(st);
+    })
+    .map(({ m, M }) => [m.s + '|' + m.k, M.n]);
+}
+/* the answer; '-' = none of them */
+function plWhichSet(e, v) {
+  const a = g().act;
+  if (e === 'gone') plSet(-1, v === '-' ? 'x' + uid() : v.split('|')[1], { gone: 1 });
+  else if (e === 'pick' || e === 'place') {
+    const o = a && g().ops[a.s].find(x => x.id == a.id);
+    if (!o) return;
+    a.pq = 0;
+    if (v === '-') return;
+    if (e === 'pick') plPicked(a, o, v);
+    else plDrop(a, v);
+  } else (g().ov.find(x => String(x.e) === e) || {}).w = v;
+}
+/* only one marker is possible: no question */
+function plAuto(e) {
+  if (!PLWH[plEvKey(e)] || (e.k === 'inc' && !e.v) || !plMap()) return;
+  const l = plWhichOf(e);
+  if (l.length === 1 && !g().plOff) e.w = l[0][0];
+}
+/* ---------- objective markers ---------- */
+/* missions whose objective markers the players place themselves; the map shows an example or, in Preliminary Ops, one of the Approved Ops maps.
+   c(i, w) = conditions of marker i; w = its owner on the map, 2 = centre, null = the map does not tell */
+const PLMK = {
+  prelim: (i, w) => (w === 2 ? 'line side2' : 'own near3 same5 side2'),
+  no1: (i, w) => (w === 2 ? 'line edge6' : 'own dzgap3 edge3 same3'),
+  no3: () => 'cross edge3 own',
+  no4: i => (i ? 'own dzgap2' : 'dz0') + ' edge2 same4',
+};
+const plMkSet = () => {
+  const G = g();
+  return !G ? null : nem() ? PLMK[G.nm] : !pve() && S.cfg.pack === 'prelim' ? PLMK.prelim : null;
+};
+/* missions whose objective markers can be picked up with the normal action (Energy Cells has its own mission action) */
+const plMkPick = () => nemOnMap('arc1') || nemOnMap('arc2');
+const nemOnMap = id => nem() && !!g() && g().nm === id;
+/* missions that take objective markers off the map one by one: how many are gone, and which ones the players have named */
+const plGoneN = () => (nemOnMap('amb1') ? g().mv.elim : nemOnMap('no4') ? 3 - g().mv.left : 0);
+const plGone = () => ((g() && g().tmk) || []).filter(m => m.s === -1 && m.gone).slice(0, plGoneN());
+/* the action was taken back */
+function plGoneTrim() {
+  const G = g(),
+    l = plGone();
+  if (G.tmk) G.tmk = G.tmk.filter(m => m.s !== -1 || !m.gone || l.includes(m));
+}
+/* Strongpoint Assault: two markers, each at the location 1, 2 or 3 of its route; the map shows the locations as numbered circles */
+const plRoute = () =>
+  [0, 1]
+    .map(i => {
+      const q = (curLay().ov || []).filter(o => o[0] === 'c' && o[3] === String(g().mv.mk[i]))[i];
+      return q && { i, x: q[1], y: q[2], z: 0, off: '', n: 'Marker ' + 'AB'[i] };
+    })
+    .filter(Boolean);
+/* a Borewyrm leaves a marker when it is incapacitated (Ambull mission 2) */
+const plWyrm = () =>
+  nemOnMap('amb2')
+    ? g()
+        .ops[2].filter(o => o.fix === 'borewyrm' && o.inc)
+        .map((o, i) => ({ k: 'bw' + o.id, n: 'Borewyrm Marker ' + (i + 1), sh: 'Wyrm ' + (i + 1), sym: 'skull', col: '#b9a4e0', pick: 2, h: 'under the centre of its base', info: 'nm|amb2' }))
+    : [];
+/* owner of an objective marker by the side of the map it stands on: 0, 1, 2 = centre */
+function plMkOwn(i) {
+  const L = curLay(),
+    m = (L.mk || [])[i];
+  if (!m) return null;
+  const d = L.dz.ax === 'y' ? m.y - (L.bh || 22) / 2 : m.x - (L.bw || 30) / 2,
+    lo = plLow();
+  return lo == null ? null : Math.abs(d) < 0.6 ? 2 : d < 0 ? lo : 1 - lo;
+}
+function plObj() {
+  const own = plMkSet();
+  return (curLay().mk || [])
+    .map((m, i) => {
+      const w = own ? plMkOwn(i) : null,
+        me = nem() && g().nm === 'no4' ? nOrange() : w;
+      return { k: 'obj' + i, n: 'Objective ' + (i + 1), sh: 'M' + (i + 1), sym: 'dot', col: '#e9d77a', R: PLM, obj: i, set: own ? 1 : 0, own: me === 0 || me === 1 ? me : null, c: own ? own(i, w) : '', info: own && nem() ? 'nm|' + g().nm : 'kw|mk' };
+    })
+    .filter(M => M.set || tmkGet(-1, M.k))
+    .concat(plWyrm());
+}
+/* the objective markers as they stand now: [{i, x, y, z, o, off: '' | 'removed' | 'carried' | 'to be placed', c: operative}] */
+function mkNow() {
+  if (nemOnMap('jo4')) return plRoute();
+  const gone = plGone().map(m => m.k);
+  return (curLay().mk || []).map((m, i) => {
+    const e = tmkGet(-1, 'obj' + i),
+      c = plCarrier(e),
+      r = { i, n: 'Objective ' + (i + 1), x: m.x, y: m.y, z: 0, o: m.o, off: nMkGone(i) || gone.includes('obj' + i) ? 'removed' : c ? 'carried' : e && e.c != null ? 'to be placed' : e && e.no ? 'not on the map' : '' };
+    if (c) r.c = c;
+    return e && e.x != null ? Object.assign(r, { x: e.x, y: e.y, z: e.z || 0, moved: 1 }) : r;
+  });
+}
+/* ---------- the terrain: walls, surfaces, doors; worked out once per map ---------- */
+let PLG = { key: '' };
+const plBB = P => [Math.min(...P.map(p => p[0])), Math.min(...P.map(p => p[1])), Math.max(...P.map(p => p[0])), Math.max(...P.map(p => p[1]))];
+const plRect = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+function plGeo() {
+  const L = curLay(),
+    key = JSON.stringify([L.p, L.bw, L.bh]);
+  if (PLG.key === key) return PLG;
+  const W = [],
+    F = [],
+    D = [];
+  L.p
+    .filter(q => !q.h && VPC[q.id])
+    .forEach(q =>
+      vpSolids(q, q.z || 0).forEach(b => {
+        const add = (l, P, z0, z1) => l.push({ P, B: plBB(P), z0, z1, id: q.id });
+        if (b.m === 'slab' || b.m === 'fire' || b.m === 'rub' || b.m === 'lrub') add(F, b.T, b.m === 'slab' ? b.z1 - 0.1 : b.z0, b.z1);
+        else
+          (b.T ? [[b.T]] : b.R.map(r => [plRect(r[0], r[1], r[2], r[3]), r[4]])).forEach(([P, m]) => (m === 'gate' ? add(D, P, 0, 2.3) : add(W, P, b.z0, b.z1)));
+      }),
+    );
+  return (PLG = { key, w: L.bw || 30, h: L.bh || 22, W, F, D });
+}
+/* heights a marker can have at a place: the floor and the surfaces above it, lowest first */
+function plLevels(x, y) {
+  const F = plGeo().F.filter(f => vpIn(x, y, f.P)),
+    z = [0].concat(F.map(f => f.z1)).filter(z => !F.some(f => f.z0 < z + 0.15 && f.z1 > z + 0.02));
+  return [...new Set(z.map(plR2))].sort((a, b) => a - b);
+}
+/* ---------- footprints and distances: a marker is {c: centre, r}, everything else {P: corners}; z0-z1 = its height ---------- */
+function plFoot(M, p) {
+  const z = p.z || 0;
+  if (!M.b) return { c: [p.x, p.y], r: M.R || PLR, z0: z, z1: z + 0.1 };
+  const a = ((p.r || 0) * Math.PI) / 180,
+    c = Math.cos(a),
+    s = Math.sin(a),
+    [w, d] = [M.b[0] / 2, M.b[1] / 2];
+  return { P: plRect(-w, -d, w, d).map(([u, v]) => [p.x + u * c - v * s, p.y + u * s + v * c]), z0: z, z1: z + M.b[2] };
+}
+function plSegD(p, a, b) {
+  const x = b[0] - a[0],
+    y = b[1] - a[1],
+    t = Math.max(0, Math.min(1, ((p[0] - a[0]) * x + (p[1] - a[1]) * y) / (x * x + y * y || 1)));
+  return Math.hypot(p[0] - a[0] - x * t, p[1] - a[1] - y * t);
+}
+const plEdges = P => P.map((a, i) => [a, P[(i + 1) % P.length]]);
+const plPolyD = (p, P) => (vpIn(p[0], p[1], P) ? 0 : Math.min(...plEdges(P).map(([a, b]) => plSegD(p, a, b))));
+const plTurnOf = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+const plCross = (a, b, c, d) => plTurnOf(a, b, c) * plTurnOf(a, b, d) < 0 && plTurnOf(c, d, a) * plTurnOf(c, d, b) < 0;
+function plGap(A, B) {
+  let d;
+  if (A.c && B.c) d = Math.hypot(A.c[0] - B.c[0], A.c[1] - B.c[1]) - A.r - B.r;
+  else if (A.c || B.c) d = A.c ? plPolyD(A.c, B.P) - A.r : plPolyD(B.c, A.P) - B.r;
+  else if (plEdges(A.P).some(([a, b]) => plEdges(B.P).some(([c, e]) => plCross(a, b, c, e)))) d = 0;
+  else d = Math.min(...A.P.map(p => plPolyD(p, B.P)), ...B.P.map(p => plPolyD(p, A.P)));
+  return Math.hypot(Math.max(0, d), Math.max(0, B.z0 - A.z1, A.z0 - B.z1));
+}
+/* a slightly smaller footprint: touching is not standing in something */
+const plShrink = (A, k = 0.04) => {
+  if (A.c) return Object.assign({}, A, { r: A.r - k });
+  const x = A.P.reduce((t, p) => t + p[0], 0) / A.P.length,
+    y = A.P.reduce((t, p) => t + p[1], 0) / A.P.length;
+  return Object.assign({}, A, { P: A.P.map(p => [p[0] - Math.sign(p[0] - x) * k, p[1] - Math.sign(p[1] - y) * k]) });
+};
+const plBox = A => (A.c ? [A.c[0] - A.r, A.c[1] - A.r, A.c[0] + A.r, A.c[1] + A.r] : plBB(A.P));
+const plNear = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+/* does it stand in one of these solids? */
+function plHits(A, l) {
+  const S1 = plShrink(A),
+    b = plBox(S1);
+  return l.some(q => q.z0 < A.z1 && q.z1 > A.z0 + 0.12 && plNear(b, q.B) && plGap(S1, { P: q.P, z0: A.z0, z1: A.z1 }) === 0);
+}
+/* points of the outline, for "wholly within" */
+const plOut = A =>
+  A.c
+    ? Array.from({ length: 16 }, (_, i) => [A.c[0] + Math.cos((i * Math.PI) / 8) * A.r, A.c[1] + Math.sin((i * Math.PI) / 8) * A.r])
+    : plEdges(A.P).flatMap(([a, b]) => [0, 0.25, 0.5, 0.75].map(t => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]));
+/* ---------- zones of a player as rectangles, null = not decided yet ---------- */
+const plLow = () => (curLay().zn ? nOrange() : lowSide(curLay(), dzNow()));
+function plZone(s, dz) {
+  const L = curLay(),
+    w = L.bw || 30,
+    h = L.bh || 22;
+  if (L.zn) {
+    const o = nOrange();
+    return o == null ? null : L.zn.filter(q => (s === o ? 'Pp' : 'Nn').indexOf(q[4]) === 0 || (!dz && 'pn'[s === o ? 0 : 1] === q[4])).map(q => q.slice(0, 4));
+  }
+  const lo = plLow();
+  if (lo == null) return null;
+  const y = L.dz.ax === 'y',
+    N = y ? h : w,
+    d = dz ? +L.dz.d || 3 : N / 2,
+    [a, b] = s === lo ? [0, d] : [N - d, N];
+  return [y ? [0, a, w, b] : [a, 0, b, h]];
+}
+const plRectD = (p, l) => Math.min(...l.map(([a, b, c, d]) => Math.hypot(Math.max(a - p[0], 0, p[0] - c), Math.max(b - p[1], 0, p[1] - d))));
+const plWithin = (A, l, n) => plOut(A).every(p => plRectD(p, l) <= n + 0.005);
+/* ---------- conditions: word => [text, check]; a check gives true, false or null (cannot be checked) and the distance it depends on ---------- */
+const plOwner = (s, M) => (s < 0 ? (M.own == null ? null : M.own) : s);
+const plWho = s => (s == null ? 'the' : poss(pname(s)));
+const PLCT = {
+  own: { t: (n, s) => `wholly within ${plWho(s)} territory`, f: (A, n, s) => plIs(plZone(s), z => plWithin(A, z, 0)) },
+  foe: { t: (n, s) => `wholly within ${plWho(1 - s)} territory`, f: (A, n, s) => plIs(plZone(1 - s), z => plWithin(A, z, 0)) },
+  dz: { t: (n, s) => (n ? `wholly within ${n}" of ` : 'wholly within ') + `${plWho(s)} drop zone`, f: (A, n, s) => plIs(plZone(s, 1), z => plWithin(A, z, n)) },
+  floor: { t: () => 'on the killzone floor', f: (A, n, s, X) => !(A.z0 > 0.05) && !plHits(A, plGeo().F.filter(f => f.z0 < 0.1)) },
+  gap: { t: n => `more than ${n}" from other markers`, l: (s, X) => plOthers(s, X).filter(o => !o.M.b) },
+  eq: { t: n => `more than ${n}" from other equipment terrain`, l: (s, X) => plOthers(s, X).filter(o => o.M.b) },
+  door: { t: n => `more than ${n}" from doors`, l: () => plGeo().D.map(A => ({ A, n: 'the door' })) },
+  same: { t: n => `more than ${n}" from the other ones`, l: (s, X) => plOthers(s, X).filter(o => o.s === X.s && (X.M.obj != null ? o.M.obj != null : o.M.ev === X.M.ev)) },
+  mid: { t: n => `more than ${n}" from the centreline`, d: A => plLineD(A, 0) },
+  side: { t: n => `more than ${n}" from the neutral killzone edges`, d: A => plEdgeD(A, 0) },
+  edge: { t: n => `more than ${n}" from the killzone edges`, d: A => plEdgeD(A, 1) },
+  near: { t: n => `within ${n}" of the centreline`, f: (A, n) => plLineD(A, 0) <= n + 0.005 },
+  line: { t: () => 'on the centreline', f: A => plLineD({ c: A.c, r: 0 }, 0) < 0.06 },
+  cross: { t: () => 'centre on the objective line', f: A => plLineD({ c: A.c, r: 0 }, 1) < 0.06 },
+  dzgap: { t: (n, s) => `more than ${n}" from ${plWho(s)} drop zone`, d: (A, s) => plIs(plZone(s, 1), z => Math.min(...plOut(A).map(p => plRectD(p, z)))) },
+};
+const plIs = (z, f) => (z ? f(z) : null);
+/* distance from the centreline (0) or the line across it (1), from the neutral (0) or all killzone edges (1) */
+const plLineD = (A, x) => {
+  const L = curLay(),
+    y = (L.dz.ax === 'y') !== !!x,
+    b = plBox(A),
+    m = y ? (L.bh || 22) / 2 : (L.bw || 30) / 2;
+  return Math.max(0, y ? b[1] - m : b[0] - m, y ? m - b[3] : m - b[2]);
+};
+const plEdgeD = (A, all) => {
+  const { w, h } = plGeo(),
+    b = plBox(A),
+    y = curLay().dz.ax === 'y';
+  return Math.min(...(all || y ? [b[0], w - b[2]] : []), ...(all || !y ? [b[1], h - b[3]] : []));
+};
+/* everything else on the map with its footprint: X = {s, k, M} the thing in question */
+const plOthers = (s, X) =>
+  tmkOn()
+    .filter(({ m, M }) => !(m.s === X.s && m.k === X.M.k) && !(m.s === X.s && (X.M.no || []).includes(m.k)) && M.obj == null)
+    .map(({ m, M }) => ({ s: m.s, M, A: plFoot(M, m), n: M.n }))
+    .concat(
+      mkNow()
+        .filter(m => !m.off && X.M.obj !== m.i)
+        .map(m => ({ s: -1, M: { obj: m.i }, A: plFoot({ R: PLM }, m), n: 'objective ' + (m.i + 1) })),
+    );
+/* the conditions of a thing at a place: [{k, ok: true | false | null, t: text, d: closest distance, n: to what}] */
+function plCheck(s, M, p) {
+  const A = plFoot(M, p),
+    w = plOwner(s, M),
+    X = { s, M },
+    m = tmkGet(s, M.k),
+    out = ((m && m.mv && M.mv) || M.c || '')
+      .split(' ')
+      .filter(Boolean)
+      .map(x => {
+        const [, k, v] = x.match(/^([a-z]+)([\d.]*)$/),
+          C = PLCT[k],
+          n = +v || 0,
+          r = { k, t: C.t(n, w) };
+        if (C.f) r.ok = C.f(A, n, w, X);
+        else if (C.d) {
+          r.d = C.d(A, w);
+          r.ok = r.d == null ? null : r.d > n;
+        } else {
+          const l = C.l(s, X).map(o => [plGap(A, o.A), o.n]).sort((a, b) => a[0] - b[0]);
+          r.ok = !l.length || l[0][0] > n;
+          if (l.length) [r.d, r.n] = l[0];
+        }
+        return r;
+      });
+  if (!M.wall) out.push({ k: 'free', t: 'not inside a wall', ok: !plHits(A, plGeo().W) });
+  return out;
+}
+/* ---------- ladders: every place along walls, pillars and floor edges that rise at least 2" above the ground in front of them.
+   A rail = one stretch: {id: piece, z: height of the ladder's foot, p: [{x, y, r}, ...] every 0.1"}; r = 0: the wall is behind it to the north */
+const PLUP = 2;
+function plRails() {
+  const G = plGeo();
+  if (G.rails) return G.rails;
+  const out = [],
+    LD = PLEQ.ladder.b;
+  const free = (x, y, z, r) => {
+    const A = plFoot({ b: [LD[0], LD[1], 3] }, { x, y, z, r }),
+      b = plBB(A.P);
+    if (b[0] < 0 || b[1] < 0 || b[2] > G.w || b[3] > G.h) return false;
+    const pts = A.P.concat([[x, y]]);
+    if (z > 0 && !pts.every(p => G.F.some(f => Math.abs(f.z1 - z) < 0.05 && plPolyD(p, f.P) < 0.03))) return false;
+    if (G.F.some(f => f.z1 > z + 1 && f.z0 < z + LD[2] && plNear(b, f.B) && pts.some(p => vpIn(p[0], p[1], f.P)))) return false;
+    return !plHits(A, G.W);
+  };
+  const run = (id, z, l) => {
+    let c = null;
+    l.forEach(p => {
+      if (!p || !free(p.x, p.y, z, p.r)) return void (c = null);
+      if (!c) out.push((c = { id, z: plR2(z), p: [] }));
+      c.p.push({ x: plR2(p.x), y: plR2(p.y), r: Math.round(p.r) % 360 });
+    });
+  };
+  const steps = (a, b, f) => (b < a ? [] : Array.from({ length: Math.floor((b - a) / 0.1 + 1.001) }, (_, i) => f(a + i * 0.1)));
+  const top = (o, u) =>
+    Math.max(
+      -1,
+      ...plEdges(o)
+        .filter(([a, b]) => a[0] !== b[0] && u >= Math.min(a[0], b[0]) && u <= Math.max(a[0], b[0]))
+        .map(([a, b]) => a[1] + ((b[1] - a[1]) * (u - a[0])) / (b[0] - a[0])),
+    );
+  curLay()
+    .p.filter(q => !q.h && VPC[q.id])
+    .forEach(q => {
+      const V = VPC[q.id],
+        dz = q.z || 0,
+        slabs = V.parts.filter(p => p.fl).map(p => p.z[1]),
+        off = LD[1] / 2 + 0.02;
+      const at = (x, y, r) => {
+        const [a, b] = vpAt(q, x, y);
+        return { x: a, y: b, r: (r + (q.r || 0) + 360) % 360 };
+      };
+      /* one side of an upright part: u along it, v = its face, s = side the ladder stands on (-1 or 1), X = u runs along x */
+      const side = (X, v, s, r, u0, u1, good) => [0].concat(slabs).forEach(z => run(q.id, z + dz, steps(u0, u1, u => (good(u, z) ? (X ? at(u, v + s * off, r) : at(v + s * off, u, r)) : null))));
+      V.parts.forEach(p => {
+        if (p.k === 'w') {
+          const us = p.o.map(a => a[0]),
+            z0 = Math.min(...p.o.map(a => a[1])),
+            u0 = Math.min(...us),
+            u1 = Math.max(...us),
+            X = p.ax === 'x',
+            good = (u, z) => z0 <= z + 0.1 && !(p.gate && z < p.gate[3] && u + 0.5 > p.gate[0] && u - 0.5 < p.gate[2]) && [-0.4, -0.2, 0, 0.2, 0.4].every(d => top(p.o, u + d) >= z + PLUP);
+          side(X, p.a[0], -1, X ? 0 : 270, u0 + 0.5, u1 - 0.5, good);
+          side(X, p.a[1], 1, X ? 180 : 90, u0 + 0.5, u1 - 0.5, good);
+        } else if (p.m === 'dark') {
+          const [x0, y0, x1, y1] = plBB(p.b),
+            good = (u, z) => p.z[0] <= z + 0.1 && p.z[1] >= z + PLUP;
+          side(true, y0, -1, 0, x0 + 0.2, x1 - 0.2, good);
+          side(true, y1, 1, 180, x0 + 0.2, x1 - 0.2, good);
+          side(false, x0, -1, 270, y0 + 0.2, y1 - 0.2, good);
+          side(false, x1, 1, 90, y0 + 0.2, y1 - 0.2, good);
+        } else if (p.fl) plEdge(p, z => run(q.id, z[0] + dz, z[1].map(a => a && at(...a))), [0].concat(slabs));
+      });
+    });
+  /* the open edge of a floor: the ladder leans against the two foremost points under its width */
+  function plEdge(p, add, zs) {
+    const P = p.t,
+      E = plEdges(P).map(([a, b]) => [a, b, Math.hypot(b[0] - a[0], b[1] - a[1])]),
+      N = E.reduce((t, e) => t + e[2], 0),
+      ccw = E.reduce((t, [a, b]) => t + a[0] * b[1] - b[0] * a[1], 0) > 0 ? 1 : -1;
+    const pt = t => {
+      t = ((t % N) + N) % N;
+      for (const [a, b, l] of E) {
+        if (t <= l) return [a[0] + ((b[0] - a[0]) * t) / l, a[1] + ((b[1] - a[1]) * t) / l];
+        t -= l;
+      }
+      return P[0];
+    };
+    const l = steps(0, N - 0.1, t => {
+      const a = pt(t - 0.45),
+        b = pt(t + 0.45),
+        d = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      if (d < 0.75) return null;
+      const n = [(ccw * (b[1] - a[1])) / d, (-ccw * (b[0] - a[0])) / d],
+        c = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2],
+        k = [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5].map(i => pt(t + i / 10)).map(q => (q[0] - c[0]) * n[0] + (q[1] - c[1]) * n[1]),
+        m = Math.max(...k);
+      if (m - Math.min(...k) > 0.4) return null;
+      const f = m + LD[1] / 2 + 0.02;
+      return [c[0] + n[0] * f, c[1] + n[1] * f, (Math.atan2(n[0], -n[1]) * 180) / Math.PI];
+    });
+    zs.filter(z => p.z[1] >= z + PLUP).forEach(z => add([z, l]));
+  }
+  return (G.rails = out);
+}
+/* a place on a rail, t = 0..1 */
+const plOnRail = (R, t) => Object.assign({ z: R.z }, R.p[Math.round(t * (R.p.length - 1))]);
+/* the nearest place for a ladder; z = height of its foot, omitted = any; cost(p) = own measure (3D view) */
+function plSnap(x, y, z, cost) {
+  let b = null,
+    d = Infinity;
+  plRails().forEach(R => {
+    if (z != null && Math.abs(R.z - z) > 0.3) return;
+    R.p.forEach((p, j) => {
+      const e = cost ? cost(p, R) : Math.hypot(p.x - x, p.y - y);
+      if (e < d) {
+        d = e;
+        b = { x: p.x, y: p.y, z: R.z, r: p.r, R, j };
+      }
+    });
+  });
+  return b;
+}
+/* one step with an arrow button: v = direction on the map (length 1), n inches. A ladder slides along its wall or jumps to the next one in this direction */
+function plStep(M, p, v, n) {
+  const { w, h } = plGeo();
+  if (!M.wall) {
+    const q = Object.assign({}, p, { x: Math.max(0, Math.min(w, p.x + v[0] * n)), y: Math.max(0, Math.min(h, p.y + v[1] * n)) });
+    return Object.assign(q, { z: plLevel(q.x, q.y, p.z, M) });
+  }
+  const c = plSnap(p.x, p.y, p.z),
+    a = (c.r * Math.PI) / 180,
+    k = Math.cos(a) * v[0] + Math.sin(a) * v[1];
+  if (Math.abs(k) > 0.5) {
+    /* which way along the rail? */
+    const l = c.R.p,
+      q = l[Math.min(l.length - 1, c.j + 1)],
+      o = l[Math.max(0, c.j - 1)],
+      s = ((q.x - o.x) * v[0] + (q.y - o.y) * v[1] >= 0 ? 1 : -1) * Math.max(1, Math.round(n * 10)),
+      j = Math.max(0, Math.min(l.length - 1, c.j + s));
+    if (j !== c.j) return { x: l[j].x, y: l[j].y, z: c.z, r: l[j].r };
+  }
+  const t = plSnap(0, 0, p.z, (q, R) => {
+    const x = q.x - p.x,
+      y = q.y - p.y,
+      f = x * v[0] + y * v[1],
+      s = Math.abs(x * v[1] - y * v[0]);
+    return R === c.R || f < 0.05 ? Infinity : f + 2 * s;
+  });
+  return t ? { x: t.x, y: t.y, z: t.z, r: t.r } : p;
+}
+/* the height of a thing at a new place: as before if possible, otherwise the closest one; things for the killzone floor stay there */
+function plLevel(x, y, z, M) {
+  if (M && M.b) return 0;
+  const l = plLevels(x, y);
+  return l.reduce((a, b) => (Math.abs(b - (z || 0)) < Math.abs(a - (z || 0)) ? b : a), l[0]);
+}
+/* ---------- a suggested place that keeps to the conditions, close to the middle of the zone in question; null = none found ---------- */
+/* a barricade is parallel to the centreline, its inner side towards its player */
+const plTurn = s => {
+  const y = curLay().dz.ax === 'y',
+    lo = plLow() === s;
+  return y ? (lo ? 0 : 180) : lo ? 270 : 90;
+};
+function plStart(s, M) {
+  const { w, h } = plGeo(),
+    o = plOwner(s, M),
+    c = M.c || '',
+    Z = /\bfoe\b/.test(c) ? plZone(1 - o) : /\bdz/.test(c) ? plZone(o, 1) : /\bown\b/.test(c) ? plZone(o) : null,
+    b = Z && Z.length ? [Math.min(...Z.map(z => z[0])), Math.min(...Z.map(z => z[1])), Math.max(...Z.map(z => z[2])), Math.max(...Z.map(z => z[3]))] : [0, 0, w, h],
+    m = [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2],
+    O = plOthers(s, { s, k: M.k, M }).map(o => o.A),
+    /* not on top of something else, even if the rules allow it */
+    room = p => O.every(A => plGap(plFoot(M, p), A) > 0.7),
+    good = p => plCheck(s, M, p).every(x => x.ok !== false) && room(p);
+  if (M.wall) {
+    const l = plRails()
+      .flatMap(R => [0, 0.25, 0.5, 0.75, 1].map(t => Object.assign(plOnRail(R, t), { d: 0 }, { f: VPC[R.id].floors ? 0 : 30 })))
+      .map(p => Object.assign(p, { d: Math.hypot(p.x - m[0], p.y - m[1]) + p.f + (p.z ? 40 : 0) }))
+      .sort((a, b) => a.d - b.d);
+    const p = l.find(good) || l[0];
+    return p ? { x: p.x, y: p.y, z: p.z, r: p.r } : null;
+  }
+  const l = [];
+  for (let x = 0.5; x < w; x += 0.5) for (let y = 0.5; y < h; y += 0.5) l.push([x, y, Math.hypot(x - m[0], y - m[1])]);
+  if (/\b(line|cross)\b/.test(c)) for (let i = 1; i < 60; i++) l.push([(i * w) / 60, h / 2, 0.01 * Math.abs(i - 30)], [w / 2, (i * h) / 60, 0.01 * Math.abs(i - 30)]);
+  l.sort((a, b) => a[2] - b[2]);
+  const r = M.b ? plTurn(o == null ? 0 : o) : 0;
+  for (const t of M.b ? [r, (r + 90) % 360] : [0])
+    for (const [x, y] of l) {
+      const p = { x, y, z: M.b ? 0 : plLevels(x, y)[0], r: t };
+      if (p.z < 0.05 && good(p)) return p;
+    }
+  return { x: m[0], y: m[1], z: 0, r };
 }
 /* rules/effects: Active effects of an operative, colour-coded by the kind of rule they come from; totals of APL and Move */
 /* kind of source: [name, colour, how long it lasts, examples]. The letter is shown with the colour, so nobody has to rely on the colour alone. */
@@ -11870,7 +12572,7 @@ function kwify(root, x) {
 }
 let KWOBS = null,
   KWPEND = false;
-const KWROOTS = ['score', 'step', 'tut', 'setup', 'kzinfo', 'p-ops', 'p-dice', 'p-vp', 'p-ploy', 'p-rules', 'info-s', 'info-b'];
+const KWROOTS = ['score', 'step', 'tut', 'setup', 'kzplace', 'kzinfo', 'p-ops', 'p-dice', 'p-vp', 'p-ploy', 'p-rules', 'info-s', 'info-b'];
 function kwRun() {
   KWPEND = false;
   if (KWOBS) KWOBS.disconnect();
@@ -14009,24 +14711,12 @@ function nOrange() {
   if (live && V.dz != null) return V.dz;
   return id === 'no1' ? 0 : null;
 }
-const NSC = [
-  ['224,72,62', 'red'],
-  ['65,169,201', 'blue'],
-  ['156,194,91', 'green'],
-];
 /* strength of the map colours: drop zone, territory (same colour, weaker), drop zone drawn on top of the territory */
 const ZNA = { dz: 0.5, terr: 0.2, dzOn: 0.375 };
 const znPal = (a, b) => ({ P: `rgba(${a},${ZNA.dz})`, p: `rgba(${a},${ZNA.terr})`, N: `rgba(${b},${ZNA.dz})`, n: `rgba(${b},${ZNA.terr})` });
-const nSideCol = s => NSC[s === 1 && njo() ? 2 : s];
-/* zone colours of the map in the colours of their owners, null = colours of the printed map */
-function nemZn() {
-  if (!nem()) return null;
-  const o = nOrange();
-  if (o == null) return null;
-  const a = nSideCol(o)[0],
-    b = nSideCol(1 - o)[0];
-  return znPal(a, b);
-}
+/* zone colours in the colours of their owners (map/mini-map); o = player with the orange side of the printed map, null = not decided yet */
+const sidePal = o => znPal(sideRgb(o), sideRgb(o == null ? null : 1 - o));
+const nemZn = () => sidePal(nem() ? nOrange() : null);
 /* names of the killzone edges (l, r, t, b) and their colours (c) */
 function nemEl(L) {
   if (!nem() || !L || !L.zn) return null;
@@ -14051,10 +14741,8 @@ function nemEl(L) {
     n2 = x ? 'b' : 'r';
   e[kA] = o == null ? 'DROP ZONE A' : nm(o);
   e[kB] = o == null ? 'DROP ZONE B' : nm(1 - o);
-  if (o != null) {
-    e.c[kA] = nSideCol(o)[0];
-    e.c[kB] = nSideCol(1 - o)[0];
-  }
+  e.c[kA] = sideRgb(o);
+  e.c[kB] = sideRgb(o == null ? null : 1 - o);
   /* neutral edges are only named when the mission uses them (left/right as seen from the player's edge) */
   const esc3 = V && id === 'jo3' && V.edge ? { left: n1, NPO: kB, right: n2 }[V.edge.split(' ')[0]] : '';
   if (esc3) {
@@ -14066,12 +14754,6 @@ function nemEl(L) {
     e.c[V.flank] = '233,215,122';
   }
   return e;
-}
-function nemLeg() {
-  const o = nOrange();
-  return o == null
-    ? ' · ' + SSL.dzTbd
-    : ' · ' + [0, 1].map(s => nSideCol(s)[1] + ': ' + (njo() ? (s ? 'NPO side' : 'your side') : pname(s))).join(' · ');
 }
 /* objective marker taken off the map by Outflank */
 const nMkGone = i => nNemG() && S.view === 'game' && g().nm === 'jo2' && g().mv.rm === i;
@@ -14085,9 +14767,11 @@ function nSideBox() {
   if (id !== 'no1' && w == null) return '';
   return `<div class="box"><h3>Who has which side of the map?</h3><p class="sm">${
     id === 'no1' ? 'Assign Player A and Player B of the mission map.' : `<b>${esc(pname(w))}</b> has initiative and selects one drop zone. The opponent has the other.`
-  }</p><div class="seg">${[0, 1]
-    .map(s => `<button data-a="n:dz" data-v="${s}" class="${o === s ? 'on' : ''}">Drop zone A: ${esc(pname(s))}</button>`)
-    .join('')}</div><p class="hint">The map in the Killzone tab then shows both sides in the players' colours.</p></div>`;
+  }</p>${dzPics(
+    'n:dz',
+    [0, 1].map(s => [s, `${sideName(s)}: ${id === 'no1' ? 'Player A' : 'drop zone A'}`]),
+    o,
+  )}</div>`;
 }
 /* ---------- reserve and outflanking ---------- */
 const NRESK = { jo2: 'half', no2: 'half', no3: 'all', jo4: 'any', no4: 'any' };
@@ -14276,6 +14960,7 @@ function nMisUndo() {
   if (!a.mb) return;
   const b = JSON.parse(a.mb);
   G.mv = b.mv;
+  plGoneTrim();
   G.nvp = b.nvp;
   G.mks = b.mks || {};
   if (b.intr) G.dk.intr = b.intr;
@@ -15325,7 +16010,7 @@ function nStep(st) {
         );
         if (id !== 'no4')
           b += `<div class="box"><h3>Roll-off: who has the initiative?</h3>${rollOffHtml()}${sideBtns('setupwin', G.setupWin)}<p class="hint">Both roll a D6, re-roll ties. The winner decides.</p></div>`;
-        b += nSideBox();
+        b += nSideBox() + plMkBox();
       }
       return { h: 'Set up the battle', b: b + rulesBox() + `<p class="sm">${lnkM}</p>` };
     }
@@ -15361,7 +16046,7 @@ function nStep(st) {
     case 'pre-deploy': {
       let L;
       if (P) {
-        L = ['Set up equipment that is set up before the battle']
+        L = [plSetup() ? '' : 'Set up equipment that is set up before the battle']
           .concat(M.setup || [])
           .concat([
             'Set up your operatives wholly within your drop zone, all with a Conceal order',
@@ -15369,7 +16054,7 @@ function nStep(st) {
           ]);
       } else {
         const n = s => Math.ceil(G.ops[s].filter(o => !o.nem).length / (M.set === 'no' ? 2 : 3));
-        L = ['Alternate setting up equipment piece by piece, initiative first']
+        L = [plSetup() ? '' : 'Alternate setting up equipment piece by piece, initiative first']
           .concat(
             M.set === 'no'
               ? [
@@ -15388,7 +16073,7 @@ function nStep(st) {
                 : [],
           );
       }
-      let b = ck(L);
+      let b = plSetup() + ck(L);
       if (P) b += `<p class="sm">NPO points: ${fpt(nPtsG())} set up, ${fpt(G.pool)} in the reinforcement pool.</p>`;
       b += nResBox();
       return { h: 'Set up', b };
@@ -15983,11 +16668,10 @@ function nMisCard() {
     h += `<p class="sm">Campaign so far: ${hist.map(x => esc((NMIS[x.m] || { nr: '?' }).nr + ' ' + (x.r || (x.w >= 0 ? pname(x.w) + ' wins' : 'Draw')))).join(' → ')} <button class="mini" data-a="n:camp0">Reset campaign</button></p>`;
   return (
     h +
-    `<p class="sm">${nLink(M.a, 'Mission and map on Wahapedia')}${M.pdf ? ' · ' + xlnk(M.pdf, 'Official mission pack (PDF)') : ''} · The mission map is built in the killzone tab as a 3D model and map view.</p></div>`
+    `<p class="sm">${nLink(M.a, 'Mission and map on Wahapedia')}${M.pdf ? ' · ' + xlnk(M.pdf, 'Official mission pack (PDF)') : ''}</p>${mapOne()}</div>`
   );
 }
 function renderNemSetup() {
-  nSyncLay();
   const C = nC(),
     id = nmId(),
     M = NMIS[id];
@@ -16005,7 +16689,7 @@ function renderNemSetup() {
   $('setup').innerHTML =
     `<div class="sec" data-ss="gen"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Setup${ib('su|gen', 'About the setup')}</h2><button class="warn" data-a="resetall" title="Delete the current game and all saved selections">Reset everything</button></div><div class="box tt-ex"><div class="row" style="justify-content:space-between"><span class="sm"><b>New to this mode?</b> The tutorial explains it step by step${ML(C.mode) === 'njo' ? ', the example game shows a whole mission' : ''}.</span><span class="row"><button data-a="tut-open" data-v="0">Start tutorial</button>${ML(C.mode) === 'njo' ? '<button data-ex="open" data-scn="njo">▶ Example game</button>' : ''}</span></div></div>
  <div class="fg"><label class="f">Game mode<select data-f="mode">${modeOpts(C.mode)}</select></label>${nMisSel()}
- ${kzSel()}${layoutSel()}</div>${nMisCard()}${frSetup()}</div>
+ ${kzSel()}</div>${nMisCard()}${frSetup()}</div>
  <div class="sec" data-ss="p0"><h2 style="color:var(--p0)">${ML(C.mode) === 'njo' ? 'Your kill team' : 'Player 1'}</h2>${playerBox(0, nemSec(0))}</div>
  <div class="sec" data-ss="p1"><h2 style="color:${col(1)}">${ML(C.mode) === 'njo' ? (id === 'amb1' ? 'Opponent: sentry NPOs' : 'Opponent: NPOs') : 'Player 2'}</h2>${ML(C.mode) === 'njo' ? npoBoxN() : playerBox(1, nemSec(1))}</div>
  <div class="nav"><div class="nx" id="setwhy"></div>${g() ? '<button data-a="back">Back to the game</button>' : ''}<button class="pri" data-a="start">${g() ? 'Start new game' : 'Start game →'}</button></div>`;
@@ -16074,15 +16758,10 @@ document.addEventListener('change', e => {
     case 'nm':
       C.nm = v;
       C.kz = NMIS[v].kz || 'volkus';
-      C.layout = '';
-      try {
-        K.build(true);
-      } catch (er) {}
       break;
     case 'nv':
       C.nv = v;
       C.kz = 'volkus';
-      C.layout = '';
       break;
     case 'nst':
       C.nst[s] = +v;
@@ -18072,52 +18751,6 @@ function kzSel() {
     .map(([k, z]) => `<option value="${k}" ${S.cfg.kz === k ? 'selected' : ''}>${z.n}${KZ3D.includes(k) ? ' (3D)' : ''}</option>`)
     .join('')}</select></label>`;
 }
-function layoutSel() {
-  const C = S.cfg;
-  const pk = ML(C.mode) === 'pvp' ? C.pack : '',
-    own = nLayId(); // a mission of the Nemesis Dossier is only played on its own map
-  const sl = laySlots(C.kz).filter(
-    x => x[2] === pk || (pk === 'prelim' && !!PKS[x[2]]) || x[2] === 'eigen' || (x[2] === 'nem' && nem() && (x[0] === own || !hasLay(own))) || C.layout === x[0],
-  );
-  return `<label class="f">Layout<span class="selib"><select data-f="layout">${hasLay(own) ? '' : `<option value="">${defLayId() ? 'Default: ' + layName(defLayId()) : 'No map'}</option>`}${sl.map(x => `<option value="${x[0]}" ${C.layout === x[0] ? 'selected' : ''}${isPre(x[0]) ? ' style="font-style:italic"' : ''}>${esc(x[1])}${isPre(x[0]) ? ' – preliminary map' : layTag(x[0])}</option>`).join('')}</select>${nem() ? '' : ib('su|map', 'About the maps')}</span></label>`;
-}
-function layoutNote() {
-  const C = S.cfg;
-  const pk = ML(C.mode) === 'pvp' ? C.pack : '';
-  const n = (LAYMAP[pk] && LAYMAP[pk][C.kz]) || 0;
-  let h = n
-    ? `<p class="hint">${esc(PACKS[pk].n)} contains ${n} maps for ${esc(KZ[C.kz].n)}.`
-    : `<p class="hint">${pk && LAYMAP[pk] ? esc(PACKS[pk].n) + ' contains no maps for ' + esc(KZ[C.kz].n) + '.' : 'This pack has no Approved Ops maps.'}`;
-  const free = C.kz === 'generic' || C.kz === 'octarius';
-  if (n && pk !== 'ao24')
-    h += free
-      ? C.kz === 'octarius'
-        ? ' Wahapedia has no map images of its own for Octarius. The general (non-specific) maps are provided here: drop zones and objective markers; you set up the terrain yourselves.'
-        : ' The general maps show drop zones and objective markers. You set up the terrain yourselves.'
-      : ' All maps are built from the map images on Wahapedia: terrain, drop zones and objective markers, in the killzone tab in 3D and as a map view.';
-  if (pk === 'ao24' && n)
-    h +=
-      C.kz === 'generic'
-        ? " The general AO 2024 maps (no set killzone) aren't built yet. If needed, set up drop zones and markers in the killzone tab with “Edit layout”."
-        : ' The AO 2024 maps are built from the printed Approved Ops 2024 map sheet: terrain, drop zones and objective markers, in the killzone tab in 3D and as a map view.';
-  if (isPre(C.layout))
-    h +=
-      '<br><i>Preliminary map:</i> ' +
-      (C.kz === 'octarius'
-        ? 'the official terrain layout is missing; only drop zones and objective markers are shown.'
-        : "this map hasn't been built yet.");
-  if (C.layout && !hasLay(C.layout) && pk !== 'ao24') h += " The selected map hasn't been built yet.";
-  if (pk === 'prelim')
-    h =
-      `<p class="hint">Preliminary Ops has no maps of its own. You can play on any official map layout from Approved Ops 2024, 2025 and 2026 for ${esc(KZ[C.kz].n)}.` +
-      (isPre(C.layout)
-        ? '<br><i>Preliminary map:</i> ' +
-          (C.kz === 'octarius'
-            ? 'the official terrain layout is missing; only drop zones and objective markers are shown.'
-            : "this map hasn't been built yet.")
-        : '');
-  return h + '</p>';
-}
 /* explanations behind the i of the setup headings */
 function suInfo(r) {
   const P = PK(),
@@ -18129,9 +18762,9 @@ function suInfo(r) {
     return {
       t: 'Setup',
       s: nem() ? 'Nemesis Dossier' : esc(P.n),
-      h: `<p>${nem() ? (ML(S.cfg.mode) === 'njo' ? 'Joint Ops against NPOs, solo or in co-op. In co-op you are one player together.' : 'Nemesis Ops and Adversary Ops, player vs player.') : 'Choose the game mode, mission pack, map layout and teams.'} The tracker then guides you through every step.</p>${P.scout && ML(S.cfg.mode) === 'pvp' ? '<p>Approved Ops 2024 still uses the Scouting step and no initiative cards.</p>' : ''}<p class="hint isrc">${nem() ? '' : lnk(P.url, P.n + ' on Wahapedia') + ' · '}${lnk(kz.url, 'Killzone ' + kz.n)}</p>`,
+      h: `<p>${nem() ? (ML(S.cfg.mode) === 'njo' ? 'Joint Ops against NPOs, solo or in co-op. In co-op you are one player together.' : 'Nemesis Ops and Adversary Ops, player vs player.') : 'Choose the game mode, mission pack, map and teams.'} The tracker then guides you through every step.</p>${P.scout && ML(S.cfg.mode) === 'pvp' ? '<p>Approved Ops 2024 still uses the Scouting step and no initiative cards.</p>' : ''}<p class="hint isrc">${nem() ? '' : lnk(P.url, P.n + ' on Wahapedia') + ' · '}${lnk(kz.url, 'Killzone ' + kz.n)}</p>`,
     };
-  if (r[1] === 'map') return { t: 'Map layouts', s: 'Killzone ' + esc(kz.n), h: layoutNote() + `<p class="hint isrc">${lnk(kz.url, 'Killzone ' + kz.n + ' on Wahapedia')}</p>` };
+  if (r[1] === 'map') return { t: 'Maps', s: 'Killzone ' + esc(kz.n), h: mapNote() + `<p class="hint isrc">${lnk(kz.url, 'Killzone ' + kz.n + ' on Wahapedia')}</p>` };
   if (r[1] === 'fr') return { t: 'Faction rules', s: 'Setup', h: "<p><b>On:</b> the tracker applies each team's faction rules in the game sequence and in the dice section, e.g. Chapter Tactics, Astartes, Poison, Gore Tanks, Sermon and Blaze.</p><p><b>Off:</b> quick game without faction rules. Team rules can still be read but are not applied.</p>" };
   if (r[1] === 'ab') return { t: 'Operative abilities', s: 'Setup', h: '<p><b>On:</b> abilities and unique actions on the datacards are applied, e.g. Iron Halo, Camo Cloak, Brutish, Miracle or Medikit.</p><p><b>Off:</b> abilities stay on the datacards for reference only.</p>' };
   if (r[1] === 'sec') return { t: SSL.secret, s: 'Setup', h: `<p>${SSL.secOn(modeDef().secretItems || [])}</p><p>${SSL.secOff}</p>` };
@@ -18171,7 +18804,7 @@ function renderSetup() {
  <label class="f">Crit Op<span class="selib"><select data-f="crit"><option value="">Decide later</option>${P.crit.map(c => `<option ${C.crit === c[0] ? 'selected' : ''}>${esc(c[0])}</option>`).join('')}</select>${C.crit ? ib(opKey(C.crit), C.crit + ' reveal') : ib('g|crit', 'Explain Crit Op')}</span></label>`
      : ''
  }
- ${kzSel()}${layoutSel()}</div>${C.layout && (isPre(C.layout) || !hasLay(C.layout)) ? layoutNote() : ''}
+ ${kzSel()}</div>${mapPick()}
  ${frSetup()}</div>
  <div class="sec" data-ss="p0"><h2 style="color:var(--p0)">${pve() ? 'Your kill team' : 'Player 1'}</h2>${playerBox(0)}</div>
  <div class="sec" data-ss="p1"><h2 style="color:${col(1)}">${pve() ? 'Opponent: NPOs' : 'Player 2'}</h2>${pve() ? npoBox() : playerBox(1)}</div>
@@ -18295,6 +18928,10 @@ document.addEventListener('click', e => {
     if (onOpClick(a.slice(2), t)) flowRender();
     return;
   }
+  if (a.startsWith('pl-')) {
+    onPlClick(a.slice(3), t);
+    return;
+  }
   if (a.startsWith('at-')) {
     if (onActClick(a.slice(3), t)) flowRender();
     return;
@@ -18317,7 +18954,7 @@ document.addEventListener('click', e => {
       hideInfo();
       resetAll();
       toTop();
-      toast('Everything reset. Custom map layouts are kept.');
+      toast('Everything reset.');
       break;
     case 'tut': {
       const T = tutS();
@@ -18387,6 +19024,12 @@ document.addEventListener('click', e => {
       push();
       nextStep();
       toTop();
+      break;
+    case 'map':
+    case 'map-tab':
+    case 'map-rnd':
+    case 'map-chg':
+      onMapClick(a, t.dataset.v);
       break;
     case 'ck':
       push();
@@ -18563,7 +19206,13 @@ document.addEventListener('click', e => {
       const o = G.ops[G.act.s].find(x => x.id == G.act.id),
         n = k === 'free' ? 'Free action' : actName(G.act, o, k, (actList().find(x => x[0] === k) || [0, k])[1]);
       actAdd(k, c, n);
-      if (k === 'pick' || k === 'place') tokCarry(G.act.s, o, k === 'pick' ? 1 : 0);
+      if (k === 'pick' || k === 'place') {
+        const l = plHeld(o).length;
+        if (k === 'pick') tokCarry(G.act.s, o, 1);
+        if (k === 'pick') plPickUp(G.act, o);
+        else if (l) plPutDown(G.act, o);
+        if (k === 'place' && l < 2) tokCarry(G.act.s, o, 0);
+      }
       if (k === 'chg' && nemHas(o, 'crushing')) harmAsk('crush', G.act.s, o, { txt: `When ${o.name} has finished its Charge move:` });
       if (k === 'mis' && nNemG()) nMisDo();
       else if (k === 'mis' && jmOn()) G.act.jq = 1;
@@ -18836,12 +19485,7 @@ document.addEventListener('change', e => {
         toast('Game mode changed: the game in progress has ended.');
       }
       C.mode = v;
-      if (!nem() && /^nem-/.test(C.layout || '')) {
-        C.layout = '';
-        try {
-          K.build(true);
-        } catch (e) {}
-      }
+      C.layout = '';
       break;
     case 'pack':
       C.pack = v;
@@ -18857,11 +19501,6 @@ document.addEventListener('change', e => {
     case 'kz':
       C.kz = v;
       C.layout = '';
-      K.build(true);
-      break;
-    case 'layout':
-      C.layout = v;
-      K.build(true);
       break;
     case 'mission':
       C.mission = v;
@@ -21199,12 +21838,12 @@ const freePloyHtml = () =>
     : '');
 /* ---------- taps ---------- */
 function onFreeClick(k, t) {
+  if (k === 'on' && freeIs() === !!+t.dataset.v) return false; // selected already
   const F = freeS(),
     s = +t.dataset.s;
   switch (k) {
     case 'on': {
       const on = +t.dataset.v;
-      if (!!F.on === !!on) return false;
       /* first time, or an attack is waiting: start with what is known */
       if (on && (atkNow() || !F.seen)) freeTake();
       F.on = on;
@@ -21262,7 +21901,7 @@ document.addEventListener('change', e => {
   else if (k === 'tg') freeS().tg = t.value;
   render();
 });
-/* map/layouts: Layout registry: official maps, custom layouts, saving */
+/* map/layouts: The official maps (Approved Ops, Nemesis) and the map of this game */
 /* ================= LAYOUTS ================= */
 const PKS = { ao24: 'AO 2024', ao25: 'AO 2025', ao26: 'AO 2026' };
 function laySlots(kz) {
@@ -21279,7 +21918,6 @@ function laySlots(kz) {
         r.push([id, 'Nemesis · ' + M.pk + ' ' + M.nr + ': ' + M.n, 'nem']);
       }
     });
-  for (let i = 1; i <= 3; i++) r.push(['eigen-' + kz + '-' + i, 'Custom layout ' + i, 'eigen']);
   return r;
 }
 function nLayId() {
@@ -21288,28 +21926,14 @@ function nLayId() {
     M = NMIS[id];
   return M ? 'nem-' + (M.kz || 'volkus') + '-' + id : '';
 }
+/* the map of this game: a Nemesis mission has its own, otherwise the chosen one. Approved Ops start with map 1 of their year; '' = not chosen yet (map/mini-map) */
 function effLay() {
-  const C = S.cfg;
-  if (C.layout) return C.layout;
-  const n = nLayId();
-  return n && n.split('-')[1] === C.kz && hasLay(n) ? n : '';
-}
-function nSyncLay() {
-  const C = S.cfg,
-    lid = nLayId();
-  if (!lid || lid.split('-')[1] !== C.kz || !hasLay(lid)) return;
-  if ((!C.layout || /^nem-/.test(C.layout)) && C.layout !== lid) {
-    C.layout = lid;
-    try {
-      K.build(true);
-    } catch (e) {}
-  }
+  const id = nem() ? nLayId() : S.cfg.layout,
+    one = S.cfg.pack + '-' + S.cfg.kz + '-1';
+  return OFFX(id) && mapFits(id) ? id : OFFX(one) && !nem() && !mapAny() ? one : '';
 }
 function layName(id) {
-  if (!id) {
-    const d = defLayId();
-    return d ? layName(d) + ' (default)' : 'No map';
-  }
+  if (!id) return 'not chosen yet';
   const kz = id.split('-')[1];
   const s = laySlots(kz).find(x => x[0] === id);
   return s ? s[1] : id;
@@ -21393,109 +22017,181 @@ function offLay(id) {
   return L;
 }
 const OFFX = id => !!(OFFL[id] || (typeof OFFL2 !== 'undefined' && OFFL2[id]));
-const isPre = id => !!id && !!PRELIM[String(id).replace(/-\d+$/, '')];
-let LAYS = {},
-  DBL = null;
-const hasLay = id => !!(id && (LAYS[id] || OFFX(id)));
-function layTag(id) {
-  return LAYS[id] ? (OFFX(id) ? ' ✓ changed by you' : ' ✓ recreated') : OFFX(id) ? ' ✓ official map' : '';
-}
-const DEFLAY = {
-  p: [
-    { id: 'sa', t: 'stronghold', x: 9.5, y: 15.5, r: 0 },
-    { id: 'sb', t: 'strongholdB', x: 20.5, y: 6.5, r: 180 },
-    { id: 'l1', t: 'large', x: 20, y: 16, r: 0 },
-    { id: 'l2', t: 'large', x: 10, y: 6, r: 180 },
-    { id: 's1', t: 'small', x: 6.5, y: 8.5, r: 0 },
-    { id: 's2', t: 'small', x: 23.5, y: 13.5, r: 180 },
-    { id: 'h1', t: 'heavy', x: 14, y: 15, r: 0 },
-    { id: 'h2', t: 'heavy', x: 16, y: 7, r: 180 },
-    { id: 'r1', t: 'light', x: 15, y: 11, r: 0 },
-    { id: 'r2', t: 'light', x: 6, y: 18, r: 0 },
-    { id: 'r3', t: 'light', x: 24, y: 4, r: 180 },
-  ],
-  dz: { ax: 'x', d: 4, sw: false },
-  mk: [
-    { x: 15, y: 3.5 },
-    { x: 15, y: 18.5 },
-    { x: 10.5, y: 11 },
-    { x: 19.5, y: 11 },
-  ],
-};
-const clone = o => JSON.parse(JSON.stringify(o));
-const emptyLay = () => ({ p: [], g: [], mk: [], dz: { ax: 'x', d: 4, sw: false }, empty: 1 });
-function defLayId() {
-  const kz = S.cfg && S.cfg.kz;
-  if (!kz) return '';
-  const pk = S.cfg.pack;
-  const c = [pk + '-' + kz + '-1', 'ao25-' + kz + '-1', 'ao26-' + kz + '-1', 'ao24-' + kz + '-1'];
-  return c.find(id => OFFX(id) && !isPre(id) && offLay(id) && offLay(id).p.length) || '';
-}
+const NOLAY = { p: [], g: [], mk: [], dz: { ax: 'x', d: 4, sw: false }, empty: 1 };
 function curLay() {
-  const id = effLay();
-  const L = id && (LAYS[id] || offLay(id));
-  if (L) return L;
-  const d = defLayId();
-  return d ? offLay(d) : emptyLay();
+  return offLay(effLay()) || NOLAY;
 }
-async function initLayDB() {
-  try {
-    const u = window.claude && window.claude.use;
-    if (!u) return;
-    const db = await u('db');
-    if (!db) return;
-    DBL = db;
-    db.collection('layouts').onSnapshot(
-      snap => {
-        let ch = false;
-        (snap.docs || []).forEach(d => {
-          try {
-            const v = d.data();
-            const id = (v && v.id) || d.id;
-            if (v && v.json && id) {
-              LAYS[id] = JSON.parse(v.json);
-              ch = true;
-            } else if (v && v.json === '' && id && LAYS[id]) {
-              delete LAYS[id];
-              ch = true;
-            }
-          } catch (e) {}
-        });
-        if (ch) {
-          ls.set('kt-layouts-v1', LAYS);
-          K.build(true);
-          K.info();
-          const ae = document.activeElement;
-          if (S.view === 'setup' && !(ae && /INPUT|SELECT|TEXTAREA/.test(ae.tagName))) renderSetup();
-        }
-      },
-      () => {},
-    );
-  } catch (e) {}
+/* map/mini-map: Which maps a game offers, small pictures of them (choice of the map and of the drop zone), and which player has which side */
+/* ---------- which maps belong to this game ---------- */
+/* Approved Ops: the official maps of the pack, map 1 is selected until another one is chosen (effLay). Nemesis: the map of the mission. Preliminary Ops
+   and the Joint Ops of the Core Book have no maps for this killzone: every official map can be chosen, or 'none', and nothing is selected before */
+const mapAny = () => !nem() && (pve() || S.cfg.pack === 'prelim');
+function mapFits(id) {
+  const [p, kz] = id.split('-');
+  if (kz !== S.cfg.kz) return false;
+  if (nem()) return id === nLayId();
+  return mapAny() ? p in PKS : p === S.cfg.pack;
 }
-async function dropLay(id) {
-  delete LAYS[id];
-  ls.set('kt-layouts-v1', LAYS);
-  if (!DBL) return 'local';
-  try {
-    await DBL.doc('layouts/' + id).set({ id, json: '', updated: Date.now() });
-    return 'db';
-  } catch (e) {
-    return 'local';
+const mapSlots = () => laySlots(S.cfg.kz).filter(x => mapFits(x[0]) && OFFX(x[0]));
+const mapNone = () => mapAny() && S.cfg.layout === 'none';
+const mapWhy = () => (effLay() || mapNone() || !mapSlots().length ? '' : 'Choose the map first.');
+/* ---------- who has which side ---------- */
+/* player on the low side of the map (left or bottom edge), null = not decided; o = player with the orange side of the printed map */
+const lowSide = (L, o) => (o == null || !L.dz ? null : !!L.dz.sw !== (o === 1) ? 1 : 0);
+const dzNow = () => (g() && !nem() ? g().dzo : null);
+/* colours on the map: red = player 1, blue = player 2, green = NPOs, sand = not decided yet */
+const NEU = '236,226,200';
+const sideRgb = s => (s == null ? NEU : ['224,72,62', '65,169,201', '156,194,91'][s === 1 && pve() ? 2 : s]);
+/* names of the two sides at the edges of the map, in the colour of the player */
+function dzEl(L) {
+  if (nem() || !L || !L.dz || L.zn || L.empty) return null;
+  const lo = lowSide(L, dzNow()),
+    y = L.dz.ax === 'y',
+    e = { c: {} };
+  [y ? 'b' : 'l', y ? 't' : 'r'].forEach((k, i) => {
+    e[k] = lo == null ? 'DROP ZONE' : pname(i ? 1 - lo : lo).toUpperCase();
+    e.c[k] = sideRgb(lo == null ? null : i ? 1 - lo : lo);
+  });
+  return e;
+}
+/* ---------- the picture ---------- */
+const MMC = {};
+/* id = layout, o = player with the orange side of the printed map, null = not decided */
+function miniMap(id, o) {
+  const L = offLay(id);
+  if (!L) return '';
+  const w = L.bw || 30,
+    h = L.bh || 22,
+    lo = lowSide(L, o),
+    a = sideRgb(lo),
+    b = sideRgb(lo == null ? null : 1 - lo),
+    R = (x0, y0, x1, y1, c) => `<rect x="${x0}" y="${h - y1}" width="${x1 - x0}" height="${y1 - y0}" fill="rgba(${c})"/>`;
+  let z = '';
+  if (L.zn) {
+    const pal = sidePal(o);
+    z = L.zn.map(q => (pal[q[4]] ? `<rect x="${q[0]}" y="${h - q[3]}" width="${q[2] - q[0]}" height="${q[3] - q[1]}" fill="${pal[q[4]]}"/>` : '')).join('');
+  } else {
+    const d = +L.dz.d || 3,
+      T = ',' + ZNA.terr,
+      D = ',' + ZNA.dz;
+    z =
+      L.dz.ax === 'y'
+        ? R(0, d, w, h / 2, a + T) + R(0, h / 2, w, h - d, b + T) + R(0, 0, w, d, a + D) + R(0, h - d, w, h, b + D)
+        : R(d, 0, w / 2, h, a + T) + R(w / 2, 0, w - d, h, b + T) + R(0, 0, d, h, a + D) + R(w - d, 0, w, h, b + D);
   }
-}
-async function saveLay(id, lay) {
-  LAYS[id] = clone(lay);
-  ls.set('kt-layouts-v1', LAYS);
-  if (!DBL) return 'local';
-  try {
-    await DBL.doc('layouts/' + id).set({ id, json: JSON.stringify(lay), updated: Date.now() });
-    return 'db';
-  } catch (e) {
-    return 'local';
+  /* terrain from above, low parts first: upper floors and walls cover them */
+  let t = MMC[id];
+  if (!t) {
+    const P = {},
+      n = v => +v.toFixed(2);
+    L.p
+      .filter(q => VPC[q.id])
+      .flatMap(q => vpSolids(q, q.z || 0))
+      .sort((p, q) => p.z1 - q.z1)
+      .forEach(s =>
+        s.R.forEach(([x0, y0, x1, y1, m]) => {
+          const c = vpMapCol(m, s.z1);
+          P[c] = (P[c] || '') + `M${n(x0)} ${n(h - y1)}h${n(x1 - x0)}v${n(y1 - y0)}h${n(x0 - x1)}z`;
+        }),
+      );
+    t = Object.entries(P)
+      .map(([c, d]) => `<path d="${d}" fill="${c}"/>`)
+      .join('');
+    t += L.mk.map(m => `<circle cx="${m.x}" cy="${n(h - m.y)}" r="1" fill="#e9d77a" stroke="#1a1c19" stroke-width=".3"/>`).join('');
+    MMC[id] = t;
   }
+  return `<svg class="mmap" viewBox="0 0 ${w} ${h}" aria-hidden="true"><rect width="${w}" height="${h}" fill="#4a4637"/>${z}${t}</svg>`;
 }
-/* map/killzone3d: 3D and top-down map: drawing, input, measuring, layout editor */
+/* ---------- choice of the map ---------- */
+let MAPTAB = '' /* pack whose maps are shown when several packs are possible */,
+  MAPCHG = false; // the player wants to change the map in the setup of the battle
+function mapShown() {
+  const L = mapSlots(),
+    G = [...new Set(L.map(x => x[2]))],
+    cur = L.find(x => x[0] === effLay()),
+    tab = G.includes(MAPTAB) ? MAPTAB : cur ? cur[2] : G.includes('ao26') ? 'ao26' : G[0];
+  return { G, tab, l: L.filter(x => x[2] === tab) };
+}
+function mapPick() {
+  const { G, tab, l } = mapShown(),
+    cur = effLay();
+  if (!l.length) return '';
+  return `<div class="box mpk"><h3>Map${ib('su|map', 'About the maps')}</h3>${
+    G.length > 1 ? `<div class="wr" role="group">${G.map(k => `<button type="button" data-a="map-tab" data-v="${k}" class="${k === tab ? 'on' : ''}">${esc(PKS[k] || k)}</button>`).join('')}</div>` : ''
+  }<div class="mpg">${l
+    .map(([id, n]) => `<button type="button" data-a="map" data-v="${id}" class="mpb${id === cur ? ' on' : ''}" aria-pressed="${id === cur}" aria-label="${esc(n)}">${miniMap(id, dzNow())}<span>Map ${id.split('-')[2]}</span></button>`)
+    .join('')}</div><div class="row">${l.length > 1 ? '<button type="button" data-a="map-rnd">🎲 Random map</button>' : ''}${
+    mapAny() ? `<button type="button" data-a="map" data-v="none" class="${mapNone() ? 'on' : ''}">No map</button>` : ''
+  }</div></div>`;
+}
+/* setup of the battle: the choice, or the chosen map in one line */
+const mapStep = () =>
+  !MAPCHG && (effLay() || mapNone())
+    ? `<p class="row">Map: <b>${effLay() ? esc(layName(effLay())) : 'none'}</b><button type="button" class="mini" data-a="map-chg">Change map</button></p>${plMkBox()}`
+    : mapPick();
+/* a game that goes on without a map: the choice stands in the Killzone tab (otherwise in the setup and in the first step) */
+const mapLate = () => !effLay() && !mapNone() && !!g() && S.view === 'game' && g().step !== 'pre-setup';
+/* the map of a Nemesis mission: nothing to choose */
+const mapOne = () => (effLay() ? `<div class="mpg one"><div class="mpb">${miniMap(effLay(), nOrange())}</div></div>` : '');
+function mapSet(id) {
+  const G = g(),
+    keep = MAPCHG && id === (effLay() || S.cfg.layout); // “Change map”, then the same map again
+  MAPCHG = false;
+  if (keep) return;
+  /* the drop zone was chosen for the other map */
+  if (G && G.step === 'pre-setup' && G.dzo != null) {
+    push();
+    G.dzo = null;
+  }
+  S.cfg.layout = S.cfg.layout === id ? '' : id;
+}
+function onMapClick(a, v) {
+  if (a === 'map-tab') MAPTAB = v;
+  else if (a === 'map-chg') MAPCHG = true;
+  else if (a === 'map-rnd') {
+    const l = mapShown().l.filter(x => x[0] !== effLay()),
+      x = l[Math.floor(Math.random() * l.length)];
+    mapSet(x[0]);
+    toast(x[1]);
+  } else mapSet(v);
+}
+function mapNote() {
+  const kz = esc(KZ[S.cfg.kz].n);
+  return `<p>${
+    nem()
+      ? 'Every mission of the Nemesis Dossier has its own map.'
+      : pve()
+        ? `The Joint Ops missions of the Core Book have official maps only for Killzone: Gallowdark. For ${kz} you can choose any official map of Approved Ops, or “No map” if you set up the terrain freely.`
+        : mapAny()
+          ? `Preliminary Ops has no maps for ${kz}. You can choose any official map of Approved Ops, or “No map” if you set up the terrain freely.`
+          : `${esc(PK().n)} contains ${mapSlots().length} maps for ${kz}. Map 1 is selected until you choose another one.`
+  }</p><p>Terrain, drop zones and objective markers follow the official maps. The Killzone tab shows the map in 3D and from above.</p>`;
+}
+/* ---------- choice of the drop zone, in the setup of the battle ---------- */
+/* two pictures of the map with the sides in the colours of the players: l = [player with the orange side, text], cur = the chosen one */
+const dzPics = (act, l, cur) =>
+  `<div class="mpg two">${l.map(([o, t]) => `<button type="button" data-a="${act}" data-v="${o}" class="mpb${cur === o ? ' on' : ''}" aria-pressed="${cur === o}">${miniMap(effLay(), o)}<span>${t}</span></button>`).join('')}</div>`;
+const sideName = s => `<b style="color:${col(s)}">${esc(pname(s))}</b>`;
+function dzPick() {
+  const G = g(),
+    L = curLay();
+  if (nem() || !effLay() || (!pve() && G.setupWin == null)) return '';
+  const w = pve() ? 0 : G.setupWin,
+    n = sideName;
+  return `<div class="box"><h3>Drop zones</h3><p class="sm">${pve() ? `Which drop zone do you take? ${n(1)} get the other one.` : `${n(w)} has the initiative and selects a drop zone. ${n(1 - w)} gets the other one.`}</p>${dzPics(
+    'ss-dz',
+    [0, 1].map(o => {
+      const lo = lowSide(L, o);
+      return [o, L.dz.ax === 'y' ? `${n(1 - lo)} above, ${n(lo)} below` : `${n(lo)} left, ${n(1 - lo)} right`];
+    }),
+    G.dzo,
+  )}</div>`;
+}
+const dzWhy = () => {
+  const G = g();
+  return nem() || !effLay() || G.dzo != null || (!pve() && G.setupWin == null) ? '' : pve() ? 'Select your drop zone.' : pname(G.setupWin) + ' (initiative) must select a drop zone first.';
+};
+/* map/killzone3d: 3D and top-down map: drawing, input, measuring, placing */
 const K = (() => {
   const cv = $('kz'),
     cx = cv.getContext('2d');
@@ -21508,11 +22204,11 @@ const K = (() => {
     dHit = [];
   let dims = false,
     meas = false,
-    put = null /* team marker to be placed with the next tap: 'player|key' */,
+    PL = null /* the thing that is being placed (rules/placing): {s, k, M, x, y, z, r, lv: chosen height, back: from the step} */,
+    PLst = 0.1 /* inches per press of an arrow button */,
+    dragP = null,
     mA = null,
     mB = null,
-    ED = null,
-    dragE = null,
     W = 600,
     H = 420,
     dpr = 1,
@@ -21551,6 +22247,9 @@ const K = (() => {
     pad: [44, 50, 54],
     gantry: [108, 128, 116],
     haz: [112, 128, 170],
+    bar: [142, 152, 160],
+    bar2: [104, 112, 120],
+    lad: [214, 180, 104],
   };
   const BIG = new Set(['stronghold', 'strongholdB', 'large', 'small', 'bunker', 'aruinL', 'aruinS', 'mruin', 'cond', 'sarc']);
   const KZB = { gallowdark: [27.7, 23.85], tombworld: [27.7, 23.85] };
@@ -21698,85 +22397,8 @@ const K = (() => {
     shock: ['Shock Array', ['Electrified and Obscuring', 'Neither Light nor Heavy, provides no cover']],
     barricade: ['Rockcrete Barricade', ['Light', 'Feet: Exposed and Insignificant']],
   };
-  const t = 0.35;
-  const SH = B => {
-    const a = [
-      [-3, -2.5, 0, 3, -2.5 + t, 2.2, 'stone'],
-      [-3, 2.5 - t, 0, 3, 2.5, 2.2, 'stone'],
-      [-3, -2.5, 0, -3 + t, 2.5, 2.2, 'stone'],
-      [3 - t, -2.5, 0, 3, -0.6, 2.2, 'stone'],
-      [3 - t, 0.6, 0, 3, 2.5, 2.2, 'stone'],
-      [2.6, -0.6, 1.9, 3, 0.6, 2.2, 'door'],
-      [-3, -2.5, 2.2, 3, 2.5, 2.45, 'slab'],
-      [-3, 2.5 - t, 2.45, 3, 2.5, 3.1, 'dark'],
-      [-3, -2.5, 2.45, -3 + t, 2.5, 3.1, 'dark'],
-      [-2.6, -2.5 + t, 0.95, 2.6, -1.7, 1.15, 'fire'],
-    ];
-    if (B) a.push([-2.6, -0.4, 2.45, 0.4, 2.1, 4.3, 'stone'], [-2.6, -0.4, 4.3, 0.4, 2.1, 4.55, 'slab']);
-    return a;
-  };
-  const GEO = {
-    stronghold: SH(false),
-    strongholdB: SH(true),
-    large: [
-      [-2.5, 1.8, 0, 2.5, 2.2, 4.6, 'stone'],
-      [-2.5, -2, 0, -2.1, 2.2, 4.6, 'stone'],
-      [-2.5, 0, 2.6, 1, 2.2, 2.85, 'slab'],
-      [1, 0, 2.6, 1.15, 2.2, 3.3, 'rust'],
-      [-2.5, -2, 0, -0.5, -1.7, 1.6, 'dark'],
-      [-0.4, 1.8, 0, 0.6, 2.2, 0.01, 'door'],
-    ],
-    small: [
-      [-2, 1.2, 0, 2, 1.55, 2.5, 'stone'],
-      [-2, -1.5, 0, -1.65, 1.55, 2.5, 'stone'],
-    ],
-    heavy: [
-      [-1.5, -0.8, 0, 0, 0.8, 1.5, 'rub'],
-      [0, -0.6, 0, 1.2, 0.7, 1.1, 'rub'],
-      [-0.6, 0.2, 1.5, 0.5, 0.8, 1.9, 'dark'],
-    ],
-    light: [
-      [-1.2, -0.6, 0, 0.2, 0.6, 0.55, 'lrub'],
-      [0.2, -0.4, 0, 1.2, 0.5, 0.4, 'lrub'],
-    ],
-  };
-  function inst(q) {
-    const g = GEO[q.t];
-    const a = ((q.r || 0) * Math.PI) / 180,
-      c = Math.cos(a),
-      s = Math.sin(a);
-    const R = (x, y) => [q.x + x * c - y * s, q.y + x * s + y * c];
-    const boxes = g.map(b => {
-      const [x0, y0, z0, x1, y1, z1, m] = b;
-      return { C: [R(x0, y0), R(x1, y0), R(x1, y1), R(x0, y1)], z0, z1, m, c, s };
-    });
-    const all = boxes.flatMap(b => b.C);
-    return {
-      id: q.id,
-      type: q.t,
-      lb: q.id,
-      cx: q.x,
-      cy: q.y,
-      r: q.r || 0,
-      boxes,
-      top: Math.max(...g.map(b => b[5])),
-      bb: [
-        Math.min(...all.map(p => p[0])),
-        Math.min(...all.map(p => p[1])),
-        Math.max(...all.map(p => p[0])),
-        Math.max(...all.map(p => p[1])),
-      ],
-    };
-  }
-  const lay = () => (ED ? ED.lay : curLay());
-  const BW = () => {
-      const L = lay();
-      return L.bw || (KZB[S.cfg.kz] || [30, 22])[0];
-    },
-    BH = () => {
-      const L = lay();
-      return L.bh || (KZB[S.cfg.kz] || [30, 22])[1];
-    };
+  const BW = () => curLay().bw || (KZB[S.cfg.kz] || [30, 22])[0],
+    BH = () => curLay().bh || (KZB[S.cfg.kz] || [30, 22])[1];
   const GANT = { G: [2.75, 3.0, 'gantry'] };
   const RZ = {
     stronghold: { T: [2.2, 2.45, 'slab'], W: [0, 3.1, 'stone'] },
@@ -21937,74 +22559,9 @@ const K = (() => {
     };
   }
   function build() {
-    const L = lay();
-    pieces = L.placed
-      ? L.p
-          .filter(q => !q.h)
-          .map(pinst)
-          .filter(Boolean)
-      : L.g
-      ? L.p
-          .filter(q => !q.h)
-          .map(q => rinst(q, L.g))
-          .filter(Boolean)
-      : (L.p || []).filter(q => !q.h && GEO[q.t]).map(inst);
+    const L = curLay();
+    pieces = L.p.map(q => (L.placed ? pinst(q) : rinst(q, L.g))).filter(Boolean);
     dirty = true;
-  }
-  function movePiece(q, nx, ny) {
-    const L = ED.lay;
-    if (L.g) {
-      const dx = snap(nx - q.x),
-        dy = snap(ny - q.y);
-      if (!dx && !dy) return;
-      L.g.forEach(r => {
-        if (r[5] === q.id) {
-          r[0] += dx;
-          r[2] += dx;
-          r[1] += dy;
-          r[3] += dy;
-        }
-      });
-      q.x = +(q.x + dx).toFixed(2);
-      q.y = +(q.y + dy).toFixed(2);
-    } else {
-      q.x = nx;
-      q.y = ny;
-    }
-  }
-  function rotPiece(q, deg) {
-    const L = ED.lay;
-    if (!L.g) {
-      q.r = ((((q.r || 0) + deg) % 360) + 360) % 360;
-      return;
-    }
-    if (deg % 90) return;
-    if (L.placed) {
-      q.r = ((((q.r || 0) + deg) % 360) + 360) % 360;
-      return;
-    }
-    const k = (((deg / 90) % 4) + 4) % 4,
-      cx0 = snap(q.x),
-      cy0 = snap(q.y);
-    const R = (x, y) => {
-      for (let i = 0; i < k; i++) {
-        const nx = cx0 - (y - cy0),
-          ny = cy0 + (x - cx0);
-        x = nx;
-        y = ny;
-      }
-      return [x, y];
-    };
-    L.g.forEach(r => {
-      if (r[5] !== q.id) return;
-      const a = R(r[0], r[1]),
-        b = R(r[2], r[3]);
-      r[0] = Math.min(a[0], b[0]);
-      r[2] = Math.max(a[0], b[0]);
-      r[1] = Math.min(a[1], b[1]);
-      r[3] = Math.max(a[1], b[1]);
-    });
-    q.r = ((((q.r || 0) + deg) % 360) + 360) % 360;
   }
   const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
     dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
@@ -22025,7 +22582,7 @@ const K = (() => {
   let C0 = cam();
   const FOC = () => Math.min(W, H * 1.45) * 1.05;
   /* names of the killzone edges: in the Nemesis missions the owners of the sides */
-  const EL = () => nemEl(lay()) || lay().el,
+  const EL = () => nemEl(curLay()) || dzEl(curLay()) || curLay().el,
     elBg = (el, k) => el.c && el.c[k] && `rgba(${el.c[k]},.95)`,
     elFg = (el, k) => (elBg(el, k) ? '#14160f' : undefined);
   const MV = mapView(
@@ -22038,7 +22595,8 @@ const K = (() => {
     },
   );
   const OM = MV.calc;
-  function floorAt(sx, sy) {
+  /* the point under a pixel at the height z */
+  function floorAt(sx, sy, z = 0) {
     if (ortho) return MV.from(OM(), sx, sy);
     C0 = cam();
     const F = FOC(),
@@ -22046,8 +22604,8 @@ const K = (() => {
       b = -(sy - H / 2) / F;
     const dr = [0, 1, 2].map(i => C0.f[i] + C0.r[i] * a + C0.u[i] * b);
     if (dr[2] >= 0) return null;
-    const t = -C0.e[2] / dr[2];
-    return [C0.e[0] + t * dr[0], C0.e[1] + t * dr[1]];
+    const t = (z - C0.e[2]) / dr[2];
+    return t < 0 ? null : [C0.e[0] + t * dr[0], C0.e[1] + t * dr[1]];
   }
   let OMc = null;
   function proj(p) {
@@ -22091,10 +22649,8 @@ const K = (() => {
     cx.fillStyle = c || '#ece6d6';
     cx.fillText(s, q[0], q[1] + 4);
   }
-  /* team markers (rules/tokens.js) are drawn as 20 mm markers */
-  const TMR = 0.4;
-  /* a flat round marker */
-  function mkDisc(x, y, r, bc, dark) {
+  /* a flat round marker; z = height of the ground under it */
+  function mkDisc(x, y, r, bc, dark, z = 0) {
     const pts = [];
     for (let k = 0; k < 12; k++) {
       const an = (k / 12) * Math.PI * 2;
@@ -22105,15 +22661,15 @@ const K = (() => {
         const p = pts[k],
           q = pts[(k + 1) % 12];
         const n = norm([(p[0] + q[0]) / 2 - x, (p[1] + q[1]) / 2 - y, 0]);
-        const c = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, 0.15];
+        const c = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, z + 0.15];
         if (dot(n, sub(C0.e, c)) <= 0) continue;
         const sh = 0.6 + 0.4 * Math.max(0, dot(n, LV));
         faces.push({
           P: [
-            [p[0], p[1], 0],
-            [q[0], q[1], 0],
-            [q[0], q[1], 0.3],
-            [p[0], p[1], 0.3],
+            [p[0], p[1], z],
+            [q[0], q[1], z],
+            [q[0], q[1], z + 0.3],
+            [p[0], p[1], z + 0.3],
           ].map(proj),
           d: Math.hypot(...sub(c, C0.e)),
           col: `rgb(${(bc[0] * 0.85 * sh) | 0},${(bc[1] * 0.85 * sh) | 0},${(bc[2] * 0.85 * sh) | 0})`,
@@ -22122,18 +22678,18 @@ const K = (() => {
         });
       }
     faces.push({
-      P: pts.map(p => proj([p[0], p[1], 0.3])),
-      d: ortho ? -1 : Math.hypot(...sub([x, y, 0.3], C0.e)) - 0.01,
+      P: pts.map(p => proj([p[0], p[1], z + 0.3])),
+      d: ortho ? -1 : Math.hypot(...sub([x, y, z + 0.3], C0.e)) - 0.01,
       col: `rgb(${bc[0]},${bc[1]},${bc[2]})`,
       pid: 'm',
       sc: dark ? 'rgba(230,226,214,.8)' : 'rgba(20,18,14,.6)',
     });
   }
-  function ring(x, y, r, c, w, dash) {
+  function ring(x, y, r, c, w, dash, z = 0) {
     const P = [];
     for (let k = 0; k <= 40; k++) {
       const an = (k / 40) * Math.PI * 2;
-      P.push(proj([x + Math.cos(an) * r, y + Math.sin(an) * r, 0.04]));
+      P.push(proj([x + Math.cos(an) * r, y + Math.sin(an) * r, z + 0.04]));
     }
     cx.strokeStyle = c;
     cx.lineWidth = w || 1;
@@ -22158,17 +22714,7 @@ const K = (() => {
   };
   const f1 = v => (CM() ? fcm(v) : fin(v));
   const ftk = v => (CM() ? String(Math.round(v * 2.54)) : fin(v));
-  const lenTxt = t =>
-    CM()
-      ? String(t).replace(/(\d+(?:,\d+)?)"\s*×\s*(\d+(?:,\d+)?)"(?:\s*\((\d+)\s*×\s*(\d+)\s*mm\))?/g, (m, a, b, ma, mb) =>
-          ma
-            ? String(ma / 10).replace('.', ',') + ' × ' + String(mb / 10).replace('.', ',') + ' cm'
-            : fcm(+a.replace(',', '.')).replace(' cm', '') + ' × ' + fcm(+b.replace(',', '.')),
-        )
-      : t;
-  const toIn = x => (CM() ? x / 2.54 : x),
-    fromIn = x => (CM() ? Math.round(x * 25.4) / 10 : x);
-  const cline = () => ((lay().dz || {}).ax === 'y' ? 'y' : 'x');
+  const cline = () => ((curLay().dz || {}).ax === 'y' ? 'y' : 'x');
   function clDist(bb) {
     const [x0, y0, x1, y1] = bb,
       mx = BW() / 2,
@@ -22255,11 +22801,6 @@ const K = (() => {
       seg([ey[0][0], ey[0][1], 0.05], [ey[1][0], ey[1][1], 0.05], '#e9d77a', 1.5, [5, 4]);
       tag([ey[0][0], (ey[0][1] + ey[1][1]) / 2, 0.05], f1(ey[2]), '#1a1c19', 'rgba(233,215,122,.95)');
     }
-    if (ED) {
-      lay().mk.forEach((m, i) => tag([m.x, m.y, 0.9], 'M' + (i + 1), '#1a1c19', 'rgba(233,215,122,.95)'));
-      if (p)
-        tag([p.cx, p.cy, p.top + 1.6], 'X ' + p.cx + ' · Y ' + p.cy + (p.ras ? '' : ' · ' + p.r + '°'), '#fff', 'rgba(30,110,140,.95)');
-    }
     if (meas && mA) {
       [1, 2, 3, 6].forEach(r => ring(mA[0], mA[1], r, 'rgba(65,169,201,.55)', 1, [4, 4]));
       [1, 2, 3, 6].forEach(r => tag([mA[0] + r, mA[1], 0.05], r + '"', '#cfeaf3', 'rgba(18,20,17,.7)'));
@@ -22327,7 +22868,286 @@ const K = (() => {
     });
   }
 
-  const ZNC = znPal('232,146,104', '104,178,204');
+  /* ---------- equipment, markers and tokens of the players (rules/placing) ---------- */
+  /* simple models of the terrain features among the equipment: boxes [x0, y0, z0, x1, y1, z1, material, opacity], y < 0 = side of their player */
+  const EQM = {
+    razor: [[-1.9, -0.25, 0, 1.9, 0.25, 0.7, 'coil', 0.16], [-2, -0.06, 0, -1.9, 0.06, 0.8, 'bar2'], [1.9, -0.06, 0, 2, 0.06, 0.8, 'bar2']],
+    lbar: [[-1.25, -0.25, 0, -0.95, 0.25, 0.12, 'bar2'], [0.95, -0.25, 0, 1.25, 0.25, 0.12, 'bar2'], [-1.5, -0.08, 0.12, 1.5, 0.08, 1.25, 'bar']],
+    hbar: [[-1.5, -0.25, 0, 1.5, 0.25, 1.9, 'bar2'], [-1.3, -0.15, 1.9, 1.3, 0.15, 2.25, 'bar']],
+    pbar: [[-1.15, -0.125, 0, -0.95, 0.125, 0.1, 'bar2'], [0.95, -0.125, 0, 1.15, 0.125, 0.1, 'bar2'], [-1.4, 0.03, 0.1, 1.4, 0.125, 1.25, 'bar'], [-0.3, -0.08, 0.55, 0.3, 0.03, 0.75, 'lad']],
+    ladder: [[-0.5, -0.07, 0, -0.38, 0.07, 3.75, 'lad'], [0.38, -0.07, 0, 0.5, 0.07, 3.75, 'lad']].concat([1, 2, 3, 4, 5, 6, 7, 8].map(i => [-0.38, -0.04, i * 0.42 - 0.04, 0.38, 0.04, i * 0.42 + 0.04, 'lad'])),
+  };
+  const thingId = (m, M) => (M.obj != null ? 'mk:' + M.obj : 'tmk:' + m.s + '|' + m.k);
+  /* outline of its footprint, k inches larger */
+  const thingOut = (m, M, k) => {
+    const F = plFoot(M, m);
+    return F.c ? Array.from({ length: 16 }, (_, i) => [m.x + Math.cos((i * Math.PI) / 8) * (F.r + k), m.y + Math.sin((i * Math.PI) / 8) * (F.r + k)]) : plFoot(Object.assign({}, M, { b: [M.b[0] + 2 * k, M.b[1] + 2 * k, 1] }), m).P;
+  };
+  function thing({ m, M, act }, late) {
+    const z = m.z || 0,
+      id = thingId(m, M),
+      hot = act || sel === id,
+      own = sideRgb(M.obj != null ? null : m.s),
+      /* map view: something under an upper floor is drawn on top of it, but pale */
+      pale = ortho && plLevels(m.x, m.y).some(l => l > z + 1),
+      add = (z0, z1, d, f) => {
+        const n0 = faces.length;
+        f();
+        const o = { a: [1e9, 1e9, z0, -1e9, -1e9, z1] };
+        for (let k = n0; k < faces.length; k++) {
+          const q = faces[k];
+          q.pid = id;
+          if (ortho) q.d = d;
+          else q.ob = o;
+        }
+        return o.a;
+      },
+      box = (a, P) => P.forEach(p => ((a[0] = Math.min(a[0], p[0])), (a[1] = Math.min(a[1], p[1])), (a[3] = Math.max(a[3], p[0])), (a[4] = Math.max(a[4], p[1])))),
+      flat = (k, h, col) => {
+        const P = thingOut(m, M, k);
+        box(
+          add(z, z + h, -0.5 - h, () => faces.push({ P: P.map(p => proj([p[0], p[1], z + h])), d: Math.hypot(...sub([m.x, m.y, z + h], C0.e)), col, ns: 1 })),
+          P,
+        );
+      };
+    /* a plate in the colour of its player */
+    if (hot) flat(0.32, 0.01, 'rgba(255,255,255,.95)');
+    flat(0.17, 0.02, `rgba(${own},${pale ? 0.55 : 1})`);
+    if (!M.b) {
+      const c = [1, 3, 5].map(i => parseInt(M.col.slice(i, i + 2), 16)),
+        R = M.R || PLR;
+      box(add(z + 0.02, z + 0.32, -1, () => mkDisc(m.x, m.y, R, c, false, z + 0.02)), thingOut(m, M, 0));
+      if (pale) faces[faces.length - 1].col = `rgba(${c},.6)`;
+    } else {
+      const a = ((m.r || 0) * Math.PI) / 180,
+        c = Math.cos(a),
+        s = Math.sin(a);
+      EQM[M.eq].forEach(([x0, y0, z0, x1, y1, z1, mat, o]) => {
+        const at = (u, v) => [m.x + u * c - v * s, m.y + u * s + v * c],
+          C = plRect(x0, y0, x1, y1).map(p => at(...p)),
+          coil = mat === 'coil',
+          n0 = faces.length;
+        box(add(z + 0.02 + z0, z + 0.02 + z1, -1 - z1 / 10, () => boxFaces({ C, z0: z + 0.02 + z0, z1: z + 0.02 + z1, m: coil ? 'bar' : mat, c, s, ras: coil }, id, false)), C);
+        if (o || pale) for (let k = n0; k < faces.length; k++) faces[k].col = faces[k].col.replace('rgb(', 'rgba(').replace(')', `,${o || 0.6})`);
+        /* razor wire: loops that lean along the wire */
+        if (coil)
+          add(z + 0.02 + z0, z + 0.02 + z1, -1.2, () => {
+            for (let u = x0 + 0.2; u < x1 - 0.1; u += 0.29) {
+              const P = Array.from({ length: 14 }, (_, i) => (i * Math.PI) / 7).map(t => [...at(u + 0.2 * Math.cos(t), y1 * Math.cos(t)), z + 0.02 + ((z0 + z1) / 2) * (1 + Math.sin(t))]);
+              faces.push({ P: P.map(proj), d: Math.hypot(...sub([...at(u, 0), z + z1 / 2], C0.e)), col: 'rgba(0,0,0,0)', sc: pale ? 'rgba(222,228,232,.6)' : 'rgba(222,228,232,.95)' });
+            }
+          });
+      });
+    }
+    /* the area its rule covers */
+    if (M.r) {
+      const f = () => ring(m.x, m.y, (M.R || PLR) + M.r, M.col, 2, [6, 5], z);
+      if (z > 0.3 || ortho) late.push(f);
+      else f();
+    }
+  }
+  /* the symbols of the tokens (TSYM) as paths: [filled, outlined] */
+  const SYP = {};
+  function symPath(k) {
+    if (SYP[k] || !TSYM[k]) return SYP[k];
+    const F = new Path2D(),
+      O = new Path2D();
+    (TSYM[k](1, 1).match(/<(path|rect|circle)[^>]*>/g) || []).forEach(t => {
+      const a = n => (t.match(new RegExp(' ' + n + '="([^"]*)"')) || [])[1],
+        p = new Path2D(a('d') || '');
+      if (/^<circle/.test(t)) p.arc(+a('cx'), +a('cy'), +a('r'), 0, 7);
+      if (/^<rect/.test(t)) p.rect(+a('x'), +a('y'), +a('width'), +a('height'));
+      O.addPath(p);
+      if (/currentColor/.test(t)) F.addPath(p);
+    });
+    return (SYP[k] = [F, O]);
+  }
+  const TGC = s => (s < 0 ? ['rgba(233,215,122,.95)', '#1a1c19'] : [s ? 'rgba(40,130,165,.95)' : 'rgba(190,56,46,.95)', '#fff']);
+  /* symbol of a thing in the colour of its player: on a marker, above a terrain feature */
+  function thingSym(o) {
+    const { m, M, act } = o,
+      id = thingId(m, M),
+      z = m.z || 0,
+      b = W < 560 ? 16 : 19,
+      q = proj([m.x, m.y, z + (M.b ? M.b[2] : 0.32)]),
+      P = symPath(M.sym);
+    let y = q[1] - b / 2;
+    if (M.b) y = labY(q[0] - b / 2, Math.min(...thingOut(m, M, 0.17).map(p => proj([p[0], p[1], z + M.b[2]])[1])) - b - 1, b, b);
+    else labs.push([q[0] - b / 2, y, b, b]);
+    const x = q[0] - b / 2;
+    [cx.fillStyle, cx.strokeStyle] = TGC(m.s);
+    cx.fillRect(x, y, b, b);
+    cx.fillStyle = cx.strokeStyle;
+    if (P) {
+      cx.save();
+      cx.translate(x + 2, y + 2);
+      cx.scale((b - 4) / 24, (b - 4) / 24);
+      cx.lineWidth = 2.2;
+      cx.lineCap = cx.lineJoin = 'round';
+      cx.fill(P[0]);
+      cx.stroke(P[1]);
+      cx.restore();
+    } else {
+      cx.font = '700 11px Barlow,sans-serif';
+      cx.textAlign = 'center';
+      cx.fillText(String(M.sym || M.n).slice(0, 2), q[0], y + b / 2 + 4);
+    }
+    o.t = [x, y, b];
+    mTags.push([x, y, b, b, id]);
+    if (!act) dHit.push([...proj([m.x, m.y, z + 0.3]).slice(0, 2), id]);
+  }
+  /* its name beside the symbol, while there is room; always when it is selected or being placed */
+  function thingName({ m, M, act, t }) {
+    const id = thingId(m, M),
+      on = act || sel === id,
+      st = plState(m.s, M),
+      s = (W < 560 && !on ? M.sh || M.n : M.n) + (st ? ' · ' + st : ''),
+      [x, y, b] = t;
+    if (!lbl && !on) return;
+    cx.font = `700 ${W < 560 && !on ? 10 : 11.5}px Barlow,sans-serif`;
+    cx.textAlign = 'center';
+    const w = cx.measureText(s).width + 8,
+      X = [x + b, x - w].find(v => v >= 0 && v + w <= W && labFree(v + 1, y, w - 2, b)) ?? (on ? (x + b + w <= W ? x + b : x - w) : null);
+    if (X == null) return;
+    labs.push([X, y, w, b]);
+    const [bg, c] = TGC(m.s);
+    cx.fillStyle = bg;
+    cx.fillRect(X - 0.5, y, w + 0.5, b);
+    cx.fillStyle = c;
+    cx.fillText(s, X + w / 2, y + b / 2 + 4);
+    if (on) {
+      cx.strokeStyle = '#fff';
+      cx.lineWidth = 1.5;
+      cx.strokeRect(Math.min(x, X), y, w + b, b);
+    }
+    mTags.push([X, y, w, b, id]);
+  }
+  /* ---------- placing: the thing follows the finger, the arrows and the height buttons ---------- */
+  const plPx = () => proj([PL.x, PL.y, PL.z + (PL.M.wall && !ortho ? 1.6 : 0.1)]);
+  /* its handle: the finger can move it without covering it */
+  const gripPx = () => {
+    const q = plPx(),
+      d = q[1] + 54 > H - 22 ? -58 : 54;
+    return [Math.max(22, Math.min(W - 22, q[0])), Math.max(22, Math.min(H - 22, q[1] + d))];
+  };
+  function drawGrip() {
+    const q = plPx(),
+      g = gripPx();
+    cx.strokeStyle = 'rgba(255,255,255,.85)';
+    cx.lineWidth = 2;
+    cx.setLineDash([3, 3]);
+    cx.beginPath();
+    cx.moveTo(q[0], q[1]);
+    cx.lineTo(g[0], g[1]);
+    cx.stroke();
+    cx.setLineDash([]);
+    cx.beginPath();
+    cx.arc(g[0], g[1], 18, 0, Math.PI * 2);
+    cx.fillStyle = 'rgba(236,230,214,.95)';
+    cx.fill();
+    cx.strokeStyle = `rgb(${sideRgb(PL.s < 0 ? null : PL.s)})`;
+    cx.lineWidth = 3;
+    cx.stroke();
+    cx.strokeStyle = '#1a1c19';
+    cx.lineWidth = 2;
+    cx.beginPath();
+    [[0, -1], [1, 0], [0, 1], [-1, 0]].forEach(([x, y]) => {
+      cx.moveTo(g[0], g[1]);
+      cx.lineTo(g[0] + x * 11, g[1] + y * 11);
+      cx.moveTo(g[0] + x * 7 - y * 4, g[1] + y * 7 - x * 4);
+      cx.lineTo(g[0] + x * 11, g[1] + y * 11);
+      cx.lineTo(g[0] + x * 7 + y * 4, g[1] + y * 7 + x * 4);
+    });
+    cx.stroke();
+  }
+  /* under pixel (px, py); tap = the surface that is seen there, otherwise the height stays as long as it can */
+  function plMoveTo(px, py, tap) {
+    C0 = cam();
+    OMc = ortho ? OM() : null;
+    const M = PL.M;
+    dirty = true;
+    if (M.wall) {
+      const P = plSnap(0, 0, ortho ? PL.lv : null, (p, R) => {
+        const q = proj([p.x, p.y, R.z + (ortho ? 0 : 1.6)]),
+          a = (p.r * Math.PI) / 180;
+        return Math.hypot(q[0] - px, q[1] - py) + (!ortho && Math.sin(a) * (C0.e[0] - p.x) - Math.cos(a) * (C0.e[1] - p.y) < 0 ? 40 : 0);
+      });
+      if (P) Object.assign(PL, { x: P.x, y: P.y, z: P.z, r: P.r });
+      return;
+    }
+    let q = null,
+      z = 0;
+    if (M.b || ortho) {
+      q = floorAt(px, py);
+      z = PL.lv == null ? 99 : PL.lv;
+    } else
+      for (const h of (tap ? [] : [PL.z]).concat([...new Set(plGeo().F.map(f => plR2(f.z1)))].sort((a, b) => b - a), 0)) {
+        const p = floorAt(px, py, h);
+        if (p && (!h || plLevels(p[0], p[1]).some(l => Math.abs(l - h) < 0.02))) {
+          q = p;
+          z = h;
+          break;
+        }
+      }
+    if (q) plXY(q[0], q[1], z);
+  }
+  /* it stays inside the killzone */
+  function plXY(x, y, z) {
+    const b = plBox(plFoot(PL.M, Object.assign({}, PL, { x: 0, y: 0 })));
+    PL.x = plR2(clamp(x, -b[0], BW() - b[2]));
+    PL.y = plR2(clamp(y, -b[1], BH() - b[3]));
+    PL.z = plLevel(PL.x, PL.y, z, PL.M);
+    dirty = true;
+  }
+  /* direction on the board, along its edges, that an arrow button means in this view */
+  function plDir(k) {
+    const a = OM().a,
+      f = ortho ? [-Math.sin(a), Math.cos(a)] : cam().f,
+      u = Math.abs(f[0]) > Math.abs(f[1]) ? [Math.sign(f[0]), 0] : [0, Math.sign(f[1])];
+    return { u, d: [-u[0], -u[1]], r: [u[1], -u[0]], l: [-u[1], u[0]] }[k];
+  }
+  function plArrow(k) {
+    const p = plStep(PL.M, PL, plDir(k), PLst);
+    if (PL.M.wall) Object.assign(PL, { x: p.x, y: p.y, z: p.z, r: p.r });
+    else plXY(p.x, p.y, PL.lv == null && ortho ? 99 : PL.z);
+  }
+  /* the heights to choose from at this place */
+  function plHeights() {
+    const M = PL.M;
+    if (M.b && !M.wall) return [];
+    const l = M.wall ? [...new Set(plRails().filter(R => R.p.some(p => Math.hypot(p.x - PL.x, p.y - PL.y) < 3)).map(R => R.z))].sort((a, b) => a - b) : plLevels(PL.x, PL.y);
+    return l.length > 1 ? l : [];
+  }
+  /* v = 'player|key'; x.map = in the map view, x.back = return to the step afterwards */
+  function place(v, x = {}) {
+    const [s, k] = v.split('|'),
+      M = plDef(+s, k);
+    if (!M || !plMap()) return;
+    if (meas) cmd('meas');
+    const m = tmkGet(+s, k),
+      P = M.obj != null && !mkNow()[M.obj].off ? mkNow()[M.obj] : m && m.x != null ? m : plStart(+s, M) || { x: BW() / 2, y: BH() / 2 };
+    PL = { s: +s, k, M, x: P.x, y: P.y, z: P.z || 0, r: P.r || 0, lv: null, back: x.back };
+    sel = null;
+    if (x.map && !ortho) {
+      ortho = true;
+      btn();
+    }
+    dirty = true;
+    info();
+    /* a view that was moved or zoomed may not show it */
+    C0 = cam();
+    OMc = ortho ? OM() : null;
+    const [px, py] = plPx();
+    if (px < 20 || px > W - 20 || py < 20 || py > H - 20) cmd('ctr');
+    /* map and panel are both on the screen */
+    if (innerWidth <= 980) {
+      /* directly below the banner */
+      $('kzwrap').style.scrollMarginTop = (getComputedStyle($('top')).position === 'sticky' ? $('top').offsetHeight : 0) + 48 + 'px';
+      $('kzwrap').scrollIntoView({ block: 'start' });
+    }
+    else $('kzplace').scrollIntoView({ block: 'nearest' });
+  }
+
   const OVS = {
     dk: ['rgba(240,234,218,.62)', 1.7, [8, 6]],
     th: ['rgba(240,234,218,.3)', 1, null],
@@ -22487,15 +23307,15 @@ const K = (() => {
     cx.setTransform(dpr, 0, 0, dpr, 0, 0);
     cx.clearRect(0, 0, W, H);
     labNew();
-    const L = lay(),
+    const L = curLay(),
       bw = BW(),
       bh = BH(),
       dz = L.dz || { ax: 'x', d: 4 },
-      c0 = NSC[0][0],
-      c1 = NSC[pve() ? 2 : 1][0],
-      ca = !!dz.sw !== dzFl() ? c1 : c0,
-      cb = !!dz.sw !== dzFl() ? c0 : c1,
-      d = +dz.d || 3;
+      lo = lowSide(L, dzNow()),
+      ca = sideRgb(lo),
+      cb = sideRgb(lo == null ? null : 1 - lo),
+      d = +dz.d || 3,
+      zone = (x0, y0, x1, y1, z, c) => poly([[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]].map(proj), c);
     poly(
       [
         [0, 0, 0],
@@ -22506,106 +23326,20 @@ const K = (() => {
       '#4a4637',
       '#2b281f',
     );
-    if (!L.zn && !L.empty) {
-      const ta = `rgba(${ca},${ZNA.terr})`,
-        tb = `rgba(${cb},${ZNA.terr})`;
-      if (dz.ax === 'y') {
-        poly(
-          [
-            [0, 0, 0.005],
-            [bw, 0, 0.005],
-            [bw, bh / 2, 0.005],
-            [0, bh / 2, 0.005],
-          ].map(proj),
-          ta,
-        );
-        poly(
-          [
-            [0, bh / 2, 0.005],
-            [bw, bh / 2, 0.005],
-            [bw, bh, 0.005],
-            [0, bh, 0.005],
-          ].map(proj),
-          tb,
-        );
-      } else {
-        poly(
-          [
-            [0, 0, 0.005],
-            [bw / 2, 0, 0.005],
-            [bw / 2, bh, 0.005],
-            [0, bh, 0.005],
-          ].map(proj),
-          ta,
-        );
-        poly(
-          [
-            [bw / 2, 0, 0.005],
-            [bw, 0, 0.005],
-            [bw, bh, 0.005],
-            [bw / 2, bh, 0.005],
-          ].map(proj),
-          tb,
-        );
-      }
+    if (L.zn) {
+      const pal = nemZn();
+      L.zn.forEach(z => pal[z[4]] && zone(z[0], z[1], z[2], z[3], 0.01, pal[z[4]]));
+    } else if (!L.empty) {
+      const y = dz.ax === 'y';
+      [
+        [ca, y ? [0, 0, bw, bh / 2] : [0, 0, bw / 2, bh], y ? [0, 0, bw, d] : [0, 0, d, bh]],
+        [cb, y ? [0, bh / 2, bw, bh] : [bw / 2, 0, bw, bh], y ? [0, bh - d, bw, bh] : [bw - d, 0, bw, bh]],
+      ].forEach(([c, terr, dzo]) => {
+        zone(...terr, 0.005, `rgba(${c},${ZNA.terr})`);
+        zone(...dzo, 0.01, `rgba(${c},${ZNA.dzOn})`);
+      });
     }
-    const znc = (L.zn && nemZn()) || ZNC,
-      da = `rgba(${ca},${ZNA.dzOn})`,
-      db = `rgba(${cb},${ZNA.dzOn})`;
-    if (L.zn)
-      L.zn.forEach(z =>
-        poly(
-          [
-            [z[0], z[1], 0.01],
-            [z[2], z[1], 0.01],
-            [z[2], z[3], 0.01],
-            [z[0], z[3], 0.01],
-          ].map(proj),
-          znc[z[4]] || 'rgba(0,0,0,0)',
-        ),
-      );
-    else if (!L.empty) {
-      if (dz.ax === 'y') {
-        poly(
-          [
-            [0, 0, 0.01],
-            [bw, 0, 0.01],
-            [bw, d, 0.01],
-            [0, d, 0.01],
-          ].map(proj),
-          da,
-        );
-        poly(
-          [
-            [0, bh - d, 0.01],
-            [bw, bh - d, 0.01],
-            [bw, bh, 0.01],
-            [0, bh, 0.01],
-          ].map(proj),
-          db,
-        );
-      } else {
-        poly(
-          [
-            [0, 0, 0.01],
-            [d, 0, 0.01],
-            [d, bh, 0.01],
-            [0, bh, 0.01],
-          ].map(proj),
-          da,
-        );
-        poly(
-          [
-            [bw - d, 0, 0.01],
-            [bw, 0, 0.01],
-            [bw, bh, 0.01],
-            [bw - d, bh, 0.01],
-          ].map(proj),
-          db,
-        );
-      }
-    }
-    cx.strokeStyle = 'rgba(255,255,255,' + (ED ? 0.14 : 0.06) + ')';
+    cx.strokeStyle = 'rgba(255,255,255,.06)';
     cx.lineWidth = 1;
     cx.beginPath();
     for (let x = 2; x < bw; x += 2) {
@@ -22653,30 +23387,22 @@ const K = (() => {
         obTag(faces, n0, [Math.min(...xs), Math.min(...ys), bx.z0, Math.max(...xs), Math.max(...ys), bx.zs ? bx.zs[1] : bx.z1]);
       }),
     );
-    const MKC = { or: [232, 137, 79], g: [163, 168, 174], k: [46, 46, 46], wh: [240, 240, 234] };
-    if (mk || ED)
-      L.mk.forEach(({ x, y, o }, mi) => {
-        if (nMkGone(mi)) return;
+    const late = [],
+      act = o => PL && PL.s === o.m.s && PL.k === o.m.k,
+      things = (mk ? tmkOn().filter(o => o.M.obj == null && !act(o)) : []).concat(PL ? [{ m: PL, M: PL.M, act: 1 }] : []),
+      marks = (mk ? mkNow() : []).filter(m => !m.off && !(PL && PL.M.obj === m.i));
+    marks.forEach(({ x, y, z, i: mi }) => {
         const r = 0.79,
-          bc = MKC[o] || [233, 215, 122],
           n0 = faces.length,
-          ms = !ED && mksGet(mi);
+          ms = mksGet(mi);
         if (ms && ms.o != null)
-          ring(x, y, r + 0.28, ms.o ? 'rgba(65,169,201,.95)' : 'rgba(224,72,62,.95)', 4, ms.st === 'con' ? [6, 4] : null);
-        else ring(x, y, r + 0.22, 'rgba(255,248,220,.75)', 2);
-        mkDisc(x, y, r, bc, o === 'k');
+          ring(x, y, r + 0.28, ms.o ? 'rgba(65,169,201,.95)' : 'rgba(224,72,62,.95)', 4, ms.st === 'con' ? [6, 4] : null, z);
+        else ring(x, y, r + 0.22, 'rgba(255,248,220,.75)', 2, null, z);
+        mkDisc(x, y, r, [233, 215, 122], false, z);
         for (let k = n0; k < faces.length; k++) faces[k].pid = 'mk:' + mi;
-        obTag(faces, n0, [x - r, y - r, 0, x + r, y + r, 0.3]);
-      });
-    if (!ED)
-      tmkOn().forEach(({ m, M }) => {
-        const n0 = faces.length;
-        if (M.r) ring(m.x, m.y, TMR + M.r, M.col, 2, [6, 5]);
-        ring(m.x, m.y, TMR + 0.18, m.s ? 'rgba(65,169,201,.95)' : 'rgba(224,72,62,.95)', 3);
-        mkDisc(m.x, m.y, TMR, [1, 3, 5].map(i => parseInt(M.col.slice(i, i + 2), 16)), false);
-        for (let k = n0; k < faces.length; k++) faces[k].pid = 'tmk:' + m.s + '|' + m.k;
-        obTag(faces, n0, [m.x - TMR, m.y - TMR, 0, m.x + TMR, m.y + TMR, 0.3]);
-      });
+        obTag(faces, n0, [x - r, y - r, z, x + r, y + r, z + 0.3]);
+    });
+    things.forEach(o => thing(o, late));
     if (ortho)
       pieces.forEach(p => {
         if (!p.fix) return;
@@ -22692,12 +23418,14 @@ const K = (() => {
     poly(f.P, f.col, f.sc || (f.ns ? f.col : 'rgba(20,18,14,.55)'), f.H);
     if (f.D) vpPaint(cx, f.D, proj, FO, f.col);
   });
+    late.forEach(f => f());
     if (L.ov) ovTop(L.ov);
     dTags = [];
     mTags = [];
     edges();
     dHit = [];
-    if (lbl && !ED) {
+    things.forEach(thingSym);
+    if (lbl) {
       pieces.forEach(p =>
         (p.doors || []).forEach((d, i) => {
           const s = d.k === 'h' ? 'Hatch' : d.k === 'b' ? 'Breach' : 'Door';
@@ -22719,19 +23447,18 @@ const K = (() => {
         }),
       );
     }
-    if (!ED)
-      pieces.forEach(p =>
-        (p.doors || []).forEach((d, i) => {
-          const id = 'door:' + p.id + ':' + i;
-          dHit.push([...proj([d.x, d.y, ortho ? 0 : 1]).slice(0, 2), id]);
-        }),
-      );
-    if ((lbl || sel) && !ED && (mk || ED))
-      L.mk.forEach((m, i) => {
-        if (nMkGone(i)) return;
-        const st = mksTxt(i);
-        const s = 'Objective ' + (i + 1) + (st ? ' · ' + st : '');
-        const q = proj([m.x, m.y, 0.95]);
+    pieces.forEach(p =>
+      (p.doors || []).forEach((d, i) => {
+        const id = 'door:' + p.id + ':' + i;
+        dHit.push([...proj([d.x, d.y, ortho ? 0 : 1]).slice(0, 2), id]);
+      }),
+    );
+    if (lbl || sel)
+      marks.forEach(m => {
+        const i = m.i,
+          st = mksTxt(i);
+        const s = m.n + (st ? ' · ' + st : '');
+        const q = proj([m.x, m.y, m.z + 0.95]);
         cx.font = '700 11.5px Barlow,sans-serif';
         cx.textAlign = 'center';
         const w = cx.measureText(s).width + 10,
@@ -22762,7 +23489,7 @@ const K = (() => {
         const isSel = sel === p.id;
         let n;
         if (!p.ras) {
-          if (!BIG.has(p.type) && !isSel && !ED) return;
+          if (!BIG.has(p.type) && !isSel) return;
           n = DESC[p.type][0];
         } else {
           const big = BIG.has(p.type);
@@ -22780,45 +23507,23 @@ const K = (() => {
         cx.fillText(n, q[0], y + 14);
       });
     }
-    if (!ED)
-      tmkOn().forEach(({ m, M }) => {
-        const q = proj([m.x, m.y, 0.3]);
-        cx.font = '700 11.5px Barlow,sans-serif';
-        cx.textAlign = 'center';
-        const w = cx.measureText(M.n).width + 10,
-          y = labY(q[0] - w / 2, q[1] - 26, w, 17);
-        cx.fillStyle = m.s ? 'rgba(40,130,165,.95)' : 'rgba(190,56,46,.95)';
-        cx.fillRect(q[0] - w / 2, y, w, 17);
-        cx.fillStyle = '#fff';
-        cx.fillText(M.n, q[0], y + 13);
-        mTags.push([q[0] - w / 2, y, w, 17, 'tmk:' + m.s + '|' + m.k]);
-      });
+    things.forEach(thingName);
     overlay();
+    if (PL) drawGrip();
     if (L.empty) {
+      const msg = mapNone() ? 'No map' : 'No map selected yet';
       cx.fillStyle = 'rgba(18,20,17,.8)';
-      const msg = S.cfg.kz === 'volkus' ? '' : 'No map selected';
-      if (msg) {
-        cx.font = '600 18px Barlow,sans-serif';
-        const w = cx.measureText(msg).width + 24;
-        cx.fillRect(W / 2 - w / 2, H / 2 - 18, w, 34);
-        cx.fillStyle = '#ece6d6';
-        cx.textAlign = 'center';
-        cx.fillText(msg, W / 2, H / 2 + 5);
-      }
+      cx.font = '600 18px Barlow,sans-serif';
+      const w = cx.measureText(msg).width + 24;
+      cx.fillRect(W / 2 - w / 2, H / 2 - 18, w, 34);
+      cx.fillStyle = '#ece6d6';
+      cx.textAlign = 'center';
+      cx.fillText(msg, W / 2, H / 2 + 5);
     }
-    $('kzleg').style.fontStyle = !ED && isPre(effLay()) ? 'italic' : '';
-    $('kzleg').textContent =
-      (ED
-        ? 'Editing: ' + layName(ED.id) + ' · drag terrain and markers'
-        : put
-          ? 'Tap the place for the ' + putDef().n
-        : meas
-          ? 'Measure: tap two points on the floor'
-          : layName(effLay()) +
-            (isPre(effLay()) ? ' (preliminary map)' : '') +
-            (S.cfg.layout && !hasLay(S.cfg.layout) ? ' (not built yet)' : '')) +
-      (ortho ? ' · map view' : '') +
-      (L.empty ? '' : L.zn ? (nem() ? nemLeg() : '') : dzLeg(dz));
+    /* what a tap or a drag does now; nothing else is written on the map */
+    const lg = meas ? 'Measure: tap two points on the floor' : '';
+    $('kzleg').textContent = lg;
+    $('kzleg').hidden = !lg;
   }
   function poly(P, fill, stroke, H) {
     cx.beginPath();
@@ -22866,7 +23571,7 @@ const K = (() => {
     const dt = Math.min(100, ts - (last || ts));
     last = ts;
     idle += dt;
-    if (spin && !ortho && !meas && !ED && idle > 2500 && !drag) {
+    if (spin && !ortho && !meas && idle > 2500 && !drag) {
       tYaw += dt * 0.00012;
     }
     const k = ease(0.15, dt);
@@ -22892,8 +23597,7 @@ const K = (() => {
     }
     requestAnimationFrame(loop);
   }
-  const snap = v => Math.round(v * 4) / 4,
-    clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   let drag = null,
     pts = new Map(),
     pinch = 0;
@@ -22926,7 +23630,7 @@ const K = (() => {
   };
   fingerGuard(cv, pts, () => {
     drag = null;
-    dragE = null;
+    dragP = null;
     pm = null;
     pinch = 0;
     MV.end();
@@ -22942,34 +23646,22 @@ const K = (() => {
     pts.set(e.pointerId, [e.clientX, e.clientY]);
     drag = { x: e.clientX, y: e.clientY, mv: 0 };
     idle = 0;
-    dragE = null;
+    dragP = null;
     if (pts.size === 2) {
       const [a, b] = [...pts.values()];
       pinch = Math.hypot(a[0] - b[0], a[1] - b[1]);
       return;
     }
-    if (ED) {
+    if (PL) {
+      /* on the thing or its handle: the finger drags it and keeps its distance from it */
       const [sx, sy] = rel(e);
       C0 = cam();
       OMc = ortho ? OM() : null;
-      const mi = ED.lay.mk.findIndex(m => {
-        const q = proj([m.x, m.y, 0.3]);
-        return Math.hypot(q[0] - sx, q[1] - sy) < 16;
-      });
-      if (mi >= 0) {
-        dragE = { m: mi };
-        return;
-      }
-      const id = pick(sx, sy);
-      if (id) {
-        const f = floorAt(sx, sy);
-        const q = ED.lay.p.find(p => p.id === id);
-        if (f && q) {
-          dragE = { p: id, off: [f[0] - q.x, f[1] - q.y] };
-          sel = id;
-          dirty = true;
-        }
-      }
+      const q = plPx(),
+        g = gripPx(),
+        grip = Math.hypot(sx - g[0], sy - g[1]) < 30;
+      if (grip || Math.hypot(sx - q[0], sy - q[1]) < 24 || inPoly(sx, sy, thingOut(PL, PL.M, 0.3).map(p => proj([p[0], p[1], PL.z])))) dragP = { x: sx - q[0], y: sy - q[1], grip };
+      return;
     }
   });
   cv.addEventListener('pointermove', e => {
@@ -22987,7 +23679,6 @@ const K = (() => {
       if (pm && !ortho) panBy(mx - pm[0], my - pm[1]);
       pm = [mx, my];
       if (drag) drag.mv = 99;
-      dragE = null;
       return;
     }
     if (!drag) return;
@@ -22996,25 +23687,11 @@ const K = (() => {
     drag.mv += Math.abs(dx) + Math.abs(dy);
     drag.x = e.clientX;
     drag.y = e.clientY;
-    if (dragE) {
+    if (dragP) {
+      if (drag.mv < 4) return;
       const [sx, sy] = rel(e);
-      const f = floorAt(sx, sy);
-      if (!f) return;
-      const bw = BW(),
-        bh = BH();
-      if (dragE.m != null) {
-        const m = ED.lay.mk[dragE.m];
-        m.x = clamp(snap(f[0]), 0, bw);
-        m.y = clamp(snap(f[1]), 0, bh);
-      } else {
-        const q = ED.lay.p.find(p => p.id === dragE.p);
-        movePiece(
-          q,
-          clamp(ED.lay.g ? f[0] - dragE.off[0] : snap(f[0] - dragE.off[0]), 0, bw),
-          clamp(ED.lay.g ? f[1] - dragE.off[1] : snap(f[1] - dragE.off[1]), 0, bh),
-        );
-      }
-      build();
+      plMoveTo(sx - dragP.x, sy - dragP.y);
+      plLive();
       return;
     }
     if (ortho) {
@@ -23055,24 +23732,11 @@ const K = (() => {
     t = setTimeout(go, 400);
   }
   const up = e => {
-    const was = dragE;
-    dragE = null;
-    if (was) {
-      if (drag && drag.mv < 6 && was.p) {
-        sel = was.p;
-      }
+    if (PL && drag && (dragP || drag.mv < 6) && pts.size === 1) {
+      /* a tap: it jumps there */
+      if (drag.mv < 6 && !(dragP && dragP.grip)) plMoveTo(...rel(e), true);
+      dragP = null;
       info();
-      pts.delete(e.pointerId);
-      if (!pts.size) {
-        drag = null;
-        pinch = 0;
-      }
-      dirty = true;
-      return;
-    }
-    if (put && drag && drag.mv < 6 && pts.size === 1) {
-      const q = floorAt(...rel(e));
-      if (q) putAt(clamp(q[0], TMR, BW() - TMR), clamp(q[1], TMR, BH() - TMR));
       pts.delete(e.pointerId);
       drag = null;
       pinch = 0;
@@ -23102,7 +23766,7 @@ const K = (() => {
       const [sx, sy] = rel(e);
       const id = pick(sx, sy);
       const door = /^door:/.test(id || '');
-      sel = id === sel && !ED && !door ? null : id;
+      sel = id === sel && !door ? null : id;
       dirty = true;
       info();
       if (door) popDoor(id);
@@ -23123,7 +23787,13 @@ const K = (() => {
     if (ortho) MV.end();
     pts.delete(e.pointerId);
     drag = null;
-    dragE = null;
+    dragP = null;
+  });
+  addEventListener('keydown', e => {
+    const k = { ArrowUp: 'u', ArrowDown: 'd', ArrowLeft: 'l', ArrowRight: 'r' }[e.key];
+    if (!k || !PL || S.tab !== 'kz' || $('p-kz').hidden || !$('info').hidden || /^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName)) return;
+    e.preventDefault();
+    cmd('pl-mv', { dataset: { v: k } });
   });
   cv.addEventListener(
     'wheel',
@@ -23138,66 +23808,24 @@ const K = (() => {
     },
     { passive: false },
   );
-  const num = (ke, v, st, mn, mx, extra) =>
-    `<input type="number" data-ke="${ke}" value="${v}" step="${st}" min="${mn}" max="${mx}" style="width:84px" ${extra || ''}>`;
-  const numL = (ke, v, st, mn, mx) =>
-    CM() ? num(ke, fromIn(v), 0.1, Math.floor(mn * 2.54), Math.ceil(mx * 2.54 * 10) / 10, 'data-cm="1"') : num(ke, v, st, mn, mx);
-  const uS = () => (CM() ? ' cm' : '"');
-  const dname = q => (DESC[q.t] || ['Terrain'])[0];
-  function editHtml() {
-    const L = ED.lay,
-      q = L.p.find(p => p.id === sel),
-      slots = laySlots(S.cfg.kz),
-      bw = BW(),
-      bh = BH();
-    return `<h3>Edit layout</h3>
-  <label class="f">Save slot<select data-ke="slot">${slots.map(s => `<option value="${s[0]}" ${s[0] === ED.id ? 'selected' : ''}>${esc(s[1])}${layTag(s[0])}</option>`).join('')}</select></label>
-  ${L.g ? '<p class="hint">This map comes from the map image. You can move pieces, rotate them in 90° steps or leave them out, e.g. if your table differs slightly. “Load official map” restores the original.</p>' : ''}
-  <p class="hint">Tap and drag terrain or markers, or enter the values. X runs from 0 to ${f1(bw)} from the left edge, Y from 0 to ${f1(bh)} from edge A. ${CM() ? 'One grid square is 2" (5.08 cm); dragging uses 0.25" steps (6.35 mm). Values in cm.' : 'One grid square is 2"; dragging uses 0.25" steps.'} In the map view you work like on the map.</p>
-  <div class="box"><h3>${q ? esc(dname(q)) : 'Select terrain'}</h3>${
-    q
-      ? `<div class="row"><label class="ckl">X ${numL('px', q.x, 0.25, 0, bw)}${uS()}</label><label class="ckl">Y ${numL('py', q.y, 0.25, 0, bh)}${uS()}</label>${L.g ? '' : `<label class="ckl">Winkel ${num('pr', q.r || 0, 15, -360, 360)}°</label>`}</div>
-   <div class="row" style="margin-top:6px">${L.g ? '<button data-kz="ed-rot" data-v="-90">↺ 90°</button><button data-kz="ed-rot" data-v="90">↻ 90°</button><button data-kz="ed-rot" data-v="180">180°</button>' : '<button data-kz="ed-rot" data-v="-15">↺ 15°</button><button data-kz="ed-rot" data-v="15">↻ 15°</button><button data-kz="ed-rot" data-v="90">↻ 90°</button>'}<button data-kz="ed-hide">${q.h ? 'Reinstate' : 'Not used'}</button></div>`
-      : '<p class="hint">Tap a terrain feature in the model or in the list.</p>'
-  }
-   <div class="wr" style="margin-top:8px">${L.p
-     .map(p => {
-       const same = L.p.filter(x => x.t === p.t);
-       const nr = same.length > 1 ? ' ' + (same.indexOf(p) + 1) : '';
-       const lb = p.lb != null ? p.lb : p.id;
-       return `<button data-kz="ed-sel" data-v="${esc(p.id)}" class="${p.id === sel ? 'on' : ''}" style="${p.h ? 'opacity:.45;text-decoration:line-through' : ''}">${L.g && lb ? esc(lb) + ' · ' : ''}${esc(dname(p))}${L.g && lb ? '' : nr}</button>`;
-     })
-     .join('')}</div></div>
-  <div class="box"><h3>Drop zones</h3><div class="row"><label class="ckl">At the <select data-ke="dzax" style="width:auto"><option value="x" ${L.dz.ax === 'x' ? 'selected' : ''}>short edges (${f1(bh)})</option><option value="y" ${L.dz.ax === 'y' ? 'selected' : ''}>long edges (${f1(bw)})</option></select></label>
-   <label class="ckl">Depth ${numL('dzd', L.dz.d, 0.5, 1, 11)}${uS()}</label><label class="ckl"><input type="checkbox" data-ke="dzsw" ${L.dz.sw ? 'checked' : ''}> Swap sides</label></div></div>
-  <div class="box"><h3>Objective markers (${L.mk.length})</h3>${L.mk.map((m, i) => `<div class="row" style="margin:4px 0"><b class="sm" style="min-width:28px">M${i + 1}</b><label class="ckl">X ${numL('mx-' + i, m.x, 0.25, 0, bw)}${uS()}</label><label class="ckl">Y ${numL('my-' + i, m.y, 0.25, 0, bh)}${uS()}</label><button data-kz="ed-delm" data-v="${i}" aria-label="Remove marker" style="min-height:36px;padding:0 10px">✕</button></div>`).join('')}<button data-kz="ed-addm">+ Marker</button></div>
-  <div class="row"><button class="pri" data-kz="ed-save">Save</button><button data-kz="ed-cancel">Cancel</button>${offLay(ED.id) ? '<button data-kz="ed-off">Load official map</button>' : ''}</div>
-  ${ED.msg ? `<p class="hint">${esc(ED.msg)}</p>` : ''}`;
-  }
-  const putDef = () => tmkDefs(+put.split('|')[0]).find(M => M.k === put.split('|')[1]) || { n: 'marker' };
-  function putAt(x, y) {
-    const [s, k] = put.split('|'),
-      gap = putDef().gap,
-      near = (m, r) => Math.hypot(m.x - x, m.y - y) - r - TMR <= gap;
-    tmkPut(+s, k, x, y);
-    if (gap && (lay().mk.some((m, i) => !nMkGone(i) && near(m, 0.79)) || tmkOn().some(({ m, M }) => !(m.s === +s && M.gap) && near(m, TMR))))
-      toast(`Closer than ${gap}" to another marker: check the distance on the table.`);
-    put = null;
-    dirty = true;
-    render();
-  }
+  /* while it is dragged only the conditions are written anew */
+  const plLive = () => {
+    const e = $('plhint');
+    if (!e || !PL) return;
+    e.innerHTML = plHints(PL);
+    $('plok').textContent = plOkTxt(PL);
+  };
   function kzSelInfo(id) {
     const a = id.split(':');
     const back = `<p class="sm"><button data-kz="desel" style="min-height:36px">Close</button></p>`;
-    if (a[0] === 'tmk') return tmkBox(a[1]) + back;
+    if (a[0] === 'tmk') return plSelHtml(a[1]) + back;
     if (a[0] === 'mk') {
       const i = +a[1],
-        m = lay().mk[i];
+        m = mkNow()[i];
       if (!m) return back;
       const G = g(),
         st = mksTxt(i);
-      const MKN = { or: 'orange', g: 'grey', k: 'black', wh: 'white' };
-      return `<h3>Objective marker ${i + 1}${m.o && MKN[m.o] ? ' (' + MKN[m.o] + ')' : ''}</h3><p class="sm">X ${f1(m.x)} · Y ${f1(m.y)} · 40 mm marker (radius about 0.8")${st ? ' · <b>' + esc(st) + '</b>' : ''}</p><ul class="sm"><li>An operative contests a marker if the marker is within its control range (1").</li><li>A player controls it if the total APL of their operatives contesting it is greater than the opponent's.</li><li>Crit Op: ${esc(S.cfg.crit || '—')}${S.cfg.crit ? ' – ' + 'see the scoring tab for its rules.' : ''}</li></ul>${G ? mksRow(i) + `<p class="hint">Change who holds it and its state; the map shows the player's colour.</p>` : `<p class="hint">During a game you can set here who holds the marker and its state (secured, looted …).</p>`}${back}`;
+      return `<h3>${esc(m.n)}</h3><p class="sm">X ${f1(m.x)} · Y ${f1(m.y)} · 40 mm marker (radius about 0.8")${st ? ' · <b>' + esc(st) + '</b>' : ''}</p><ul class="sm"><li>An operative contests a marker if the marker is within its control range (1").</li><li>A player controls it if the total APL of their operatives contesting it is greater than the opponent's.</li><li>Crit Op: ${esc(S.cfg.crit || '—')}${S.cfg.crit ? ' – ' + 'see the scoring tab for its rules.' : ''}</li></ul>${G ? mksRow(i) + `<p class="hint">Change who holds it and its state; the map shows the player's colour.</p>` : `<p class="hint">During a game you can set here who holds the marker and its state (secured, looted …).</p>`}${plDef(-1, 'obj' + i) ? `<p><button data-kz="tmk-put" data-v="-1|obj${i}">Move it</button></p>` : ''}${back}`;
     }
     const D = doorInfo(id);
     return D ? `<h3>${esc(D.t)}</h3><p class="sm">${D.s}</p>${D.h}${back}` : back;
@@ -23223,12 +23851,16 @@ const K = (() => {
     const kz = KZ[S.cfg.kz];
     const bw = BW(),
       bh = BH();
-    if (ED) {
-      el.innerHTML = editHtml();
-      return;
+    /* it no longer exists (undo, new game) */
+    if (PL && (!(PL.M = plDef(PL.s, PL.k)) || !plMap())) PL = null;
+    $('kzplace').hidden = !PL;
+    el.hidden = !!PL;
+    if ($('p-kz').classList.toggle('pl-on', !!PL) !== !!info.pl) {
+      info.pl = !!PL;
+      resize();
     }
-    if (put) {
-      el.innerHTML = `<h3>Place ${esc(putDef().n)}</h3><p class="sm">Tap its place on the floor of the killzone. The map can still be moved and turned.</p><div class="row"><button data-kz="tmk-no">Cancel</button></div>`;
+    if (PL) {
+      $('kzplace').innerHTML = plPanel(PL, plHeights(), PLst);
       return;
     }
     if (meas) {
@@ -23258,7 +23890,7 @@ const K = (() => {
     }
     const p = pieces.find(x => x.id === sel);
     if (!p) {
-      el.innerHTML = tmkBox() + `<h3>Killzone ${esc(kz.n)}</h3><p class="sm">${esc(lenTxt(kz.d))} ${ortho ? 'Map view: from above like on the official map. Move the map by dragging it, mouse wheel or two fingers to zoom, twist two fingers or Shift-drag to turn. “Recenter” brings the official layout back.' : 'Drag to rotate, mouse wheel or two fingers to zoom. Two fingers, Shift-drag, right-drag or “Move” shift the view; “Recenter” brings it back.'} Tap terrain for rules and dimensions. With “Measure” you can measure any distance on the board.</p>${layHint()}<ul class="sm">${kz.rules.map(r => `<li><b>${esc(r[0])}:</b> ${esc(r[1])}</li>`).join('')}</ul><p class="sm">${lnk(kz.url, 'Killzone rules on Wahapedia')}</p>`;
+      el.innerHTML = (mapLate() ? mapPick() : '') + tmkBox() + `<h3>Killzone ${esc(kz.n)}</h3><ul class="sm">${kz.rules.map(r => `<li><b>${esc(r[0])}:</b> ${esc(r[1])}</li>`).join('')}</ul><p class="sm">${lnk(kz.url, 'Killzone rules on Wahapedia')}</p>`;
       return;
     }
     const d = DESC[p.type] || ['Terrain', []],
@@ -23266,55 +23898,7 @@ const K = (() => {
     const [x0, y0, x1, y1] = p.bb;
     el.innerHTML = `<h3>${p.ras && p.lb ? esc(p.lb) + ' · ' : ''}${esc(d[0])}</h3>${p.fix ? '<p class="hint">The same piece on every Volkus map, only its place and rotation change. Simplified shape, sizes measured from a model of the terrain set.</p>' : p.ras ? '<p class="hint">Footprint and position from the official map, height estimated.</p>' : ''}<p class="sm"><b>Dimensions in the model (approximate):</b> ${f1(x1 - x0)} × ${f1(y1 - y0)}, height ${f1(p.top)}${p.r % 90 ? ' (rotated, outer dimensions)' : ''}${p.floors && p.floors.length ? ` · ${/^sterr$/.test(p.type) ? 'top' : 'upper floor' + (p.floors.length > 1 ? 's' : '')} at ${p.floors.map(f1).join(' and ')}` : ''}</p><p class="sm"><b>Distance to the edges:</b> left ${f1(x0)} · right ${f1(bw - x1)} · edge A ${f1(y0)} · edge B ${f1(bh - y1)} · centreline ${f1(clDist(p.bb))}</p><ul class="sm">${base.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="sm">${lnk(kz.url, 'Full text on Wahapedia')} · <button data-kz="desel" style="min-height:34px;padding:2px 10px">Deselect</button></p>`;
   }
-  function layHint() {
-    const id = S.cfg.layout;
-    const L = curLay();
-    const col = L.mk.some(m => m.o === 'g' || m.o === 'k');
-    const free = !L.empty && !(L.p || []).length;
-    return `<p class="hint"><b>Layout:</b> ${esc(layName(id))}${id && !hasLay(id) ? ' – not built yet. Use “Edit layout” to recreate the map once.' : id && LAYS[id] ? layTag(id) : id ? (free ? ' ✓ from the map image: drop zones and objective markers. You set up the terrain yourselves.' : ' ✓ built from the map image on Wahapedia. The terrain pieces A–N have the same shape on every map, only their place and rotation change. The letters match the map key.') : S.cfg.kz === 'volkus' ? ' – for orientation. Select official maps in the setup.' : ' – select a map in the setup.'}</p>${col ? '<p class="hint">The objective markers have the map\'s colours: the orange one is on the side of the orange drop zone (red in the model), the grey one on the side of the grey drop zone (blue in the model), the black one in the centre.</p>' : ''}`;
-  }
-  function edField(t) {
-    if (!ED) return;
-    const L = ED.lay,
-      k = t.dataset.ke,
-      v0 = t.type === 'checkbox' ? t.checked : t.value;
-    const v = t.dataset.cm && v0 !== '' ? String(+v0 / 2.54) : v0;
-    const q = L.p.find(p => p.id === sel);
-    const bw = BW(),
-      bh = BH();
-    if (k === 'slot') {
-      ED.id = v;
-      const L0 = LAYS[v] || offLay(v);
-      ED.lay = clone(L0 || emptyLay());
-      ED.lay.dz = Object.assign({ ax: 'x', d: 4, sw: false }, ED.lay.dz);
-      delete ED.lay.empty;
-      ED.msg = '';
-      sel = null;
-      build();
-      info();
-      return;
-    }
-    if (k === 'px' && q) movePiece(q, clamp(+v || 0, 0, bw), q.y);
-    if (k === 'py' && q) movePiece(q, q.x, clamp(+v || 0, 0, bh));
-    if (k === 'pr' && q && !L.g) q.r = (((+v || 0) % 360) + 360) % 360;
-    if (k === 'dzax') L.dz.ax = v;
-    if (k === 'dzd') L.dz.d = clamp(+v || 3, 1, 11);
-    if (k === 'dzsw') L.dz.sw = v;
-    if (/^m[xy]-/.test(k)) {
-      const i = +k.split('-')[1];
-      if (L.mk[i]) L.mk[i][k[1]] = clamp(+v || 0, 0, k[1] === 'x' ? bw : bh);
-    }
-    build();
-    if (t.tagName === 'SELECT' || t.type === 'checkbox') info();
-  }
-  $('kzinfo').addEventListener('change', e => {
-    if (e.target.dataset.ke) edField(e.target);
-  });
-  $('kzinfo').addEventListener('input', e => {
-    const t = e.target;
-    if (t.dataset.ke && t.type === 'number' && t.value !== '') edField(t);
-  });
-  async function cmd(c, el) {
+  function cmd(c, el) {
     idle = 0;
     const v = el && el.dataset.v;
     if (c === 'map') {
@@ -23386,13 +23970,33 @@ const K = (() => {
       ubtn();
       info();
     }
-    if (c === 'tmk-put' || c === 'tmk-no') {
-      if (meas) cmd('meas');
-      put = c === 'tmk-put' && !ED ? v : null;
-      sel = null;
+    if (c === 'tmk-put') return place(v);
+    if (/^pl-/.test(c)) {
+      if (!PL) return;
+      if (c === 'pl-mv') plArrow(v);
+      if (c === 'pl-st') PLst = +v;
+      if (c === 'pl-rot') PL.r = (PL.r + +v + 360) % 360;
+      if (c === 'pl-lv') {
+        PL.lv = +v;
+        if (PL.M.wall) Object.assign(PL, (({ x, y, z, r }) => ({ x, y, z, r }))(plSnap(PL.x, PL.y, PL.lv)));
+        else PL.z = plLevel(PL.x, PL.y, PL.lv, PL.M);
+      }
+      dirty = true;
+      if (/^pl-(ok|no|x)$/.test(c)) {
+        const q = PL;
+        PL = null;
+        if (c === 'pl-ok') tmkPut(q.s, q.k, q.x, q.y, q.z, q.r);
+        if (c === 'pl-no') plSkip(q.s, q.k);
+        plAfter(q, c);
+        return;
+      }
+      info();
+      return;
+    }
+    if (c === 'tmk-sel') {
+      sel = sel === v ? null : v;
       dirty = true;
       info();
-      if (put) cv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       return;
     }
     if (c === 'tmk-del') {
@@ -23404,100 +24008,28 @@ const K = (() => {
       return;
     }
     if (c === 'meas') {
-      if (ED) return;
-      put = null;
+      PL = null;
       meas = !meas;
       mA = mB = null;
       $('kzmeas').textContent = meas ? 'Stop measuring' : 'Measure';
       $('kzmeas').classList.toggle('pri', meas);
       info();
     }
-    if (c === 'edit') {
-      put = null;
-      if (meas) cmd('meas');
-      const kz = S.cfg.kz,
-        sl = laySlots(kz);
-      const pk = ML(S.cfg.mode) === 'pvp' && LAYMAP[S.cfg.pack] && LAYMAP[S.cfg.pack][kz] ? S.cfg.pack : null;
-      const cur = S.cfg.layout && sl.some(s => s[0] === S.cfg.layout) ? S.cfg.layout : null;
-      const id = cur || (pk ? pk + '-' + kz + '-1' : 'eigen-' + kz + '-1');
-      ED = { id, lay: clone(LAYS[id] || offLay(id) || (kz === 'volkus' ? curLay() : emptyLay())), msg: '' };
-      delete ED.lay.empty;
-      ED.lay.dz = Object.assign({ ax: 'x', d: 4, sw: false }, ED.lay.dz);
-      sel = null;
-      ortho = true;
-      MV.reset(true);
-      btn();
-      $('kzedit').textContent = 'Editing …';
-      $('kzedit').classList.add('pri');
-      build();
-      info();
-    }
-    if (!ED) {
-      dirty = true;
-      return;
-    }
-    const L = ED.lay,
-      q = L.p.find(p => p.id === sel);
-    if (c === 'ed-sel') {
-      sel = v;
-    }
-    if (c === 'ed-rot' && q) {
-      rotPiece(q, +v);
-    }
-    if (c === 'ed-hide' && q) {
-      q.h = !q.h;
-    }
-    if (c === 'ed-addm') {
-      L.mk.push({ x: snap(BW() / 2), y: snap(BH() / 2) });
-    }
-    if (c === 'ed-delm') {
-      L.mk.splice(+v, 1);
-    }
-    if (c === 'ed-def') {
-      ED.lay = clone(DEFLAY);
-      sel = null;
-    }
-    if (c === 'ed-off') {
-      const o = offLay(ED.id);
-      if (o) {
-        ED.lay = clone(o);
-        sel = null;
-      }
-    }
-    if (c === 'ed-cancel' || c === 'ed-save') {
-      if (ED.busy) return; // the map is being saved
-      if (c === 'ed-save') {
-        ED.busy = 1;
-        const o = offLay(ED.id),
-          same = o && JSON.stringify(o) === JSON.stringify(ED.lay);
-        const where = same ? await dropLay(ED.id) : await saveLay(ED.id, ED.lay);
-        S.cfg.layout = ED.id;
-        if (typeof toast === 'function')
-          toast(
-            same
-              ? 'Official map restored.'
-              : where === 'db'
-                ? 'Layout saved, available on all your devices.'
-                : 'Layout saved (on this device only).',
-          );
-      }
-      ED = null;
-      sel = null;
-      $('kzedit').textContent = 'Edit layout';
-      $('kzedit').classList.remove('pri');
-      build();
-      info();
-      if (c === 'ed-save') render();
-      return;
-    }
-    build();
-    info();
+    dirty = true;
   }
   window.KTK = {
-    putAt: (v, x, y) => {
-      put = v;
-      putAt(x, y);
+    putAt: (v, x, y, z, r) => {
+      tmkPut(+v.split('|')[0], v.split('|')[1], x, y, z, r);
+      dirty = true;
+      render();
     },
+    pl: () => PL && { x: PL.x, y: PL.y, z: PL.z, r: PL.r, v: PL.s + '|' + PL.k },
+    plTo: (x, y, z) => {
+      plXY(x, y, z || 0);
+      info();
+    },
+    grip: () => gripPx(),
+    tags: () => mTags.slice(),
     setSel: v => {
       sel = v;
       dirty = true;
@@ -23506,9 +24038,9 @@ const K = (() => {
     doors: () => pieces.map(p => [p.id, p.type, (p.doors || []).map(d => d.k + (d.w ? d.w : '')).join(' ')]),
     cmd: c => cmd(c),
     /* labels of the doors on the canvas (tools/test-map.cjs) */
-    doorPx: () => dHit.filter((q, i) => i === dHit.findIndex(z => z[2] === q[2])),
-    /* top-down view: board inches to canvas pixels (used by tools/test-map.cjs) */
-    at: (x, y) => (ortho ? MV.to(OM(), x, y) : proj([x, y, 0])),
+    doorPx: () => dHit.filter((q, i) => /^door/.test(q[2]) && i === dHit.findIndex(z => z[2] === q[2])),
+    /* board inches to canvas pixels (used by tools/test-map.cjs and test-placing.cjs) */
+    at: (x, y, z) => (ortho ? MV.to(OM(), x, y) : proj([x, y, z || 0])),
   };
   new ResizeObserver(resize).observe(cv);
   requestAnimationFrame(loop);
@@ -23521,6 +24053,8 @@ const K = (() => {
       dirty = true;
     },
     btn,
+    place,
+    placing: () => !!PL,
     door: doorInfo,
     desc: DESC,
   };
@@ -23565,18 +24099,6 @@ const SSL = {
   critSel: 'Select…',
   needTac: n =>
     'Tac Op missing for ' + n + ': tap “' + (ssSecret() ? SSL.selBtn : SSL.selEd) + '” next to the name in this step and choose it there. The game in progress is kept.',
-  legR: 'red',
-  legB: 'blue',
-  legG: 'green',
-  dzOr: 'orange map zone',
-  dzTbd: 'drop zones: chosen in the game by the player with the initiative',
-  dzT: 'Drop zones',
-  dzP: (w, o) => '<b>' + w + '</b> has the initiative and selects a drop zone. ' + o + ' gets the other one.',
-  dzO: 'Orange drop zone',
-  dzG: 'Grey drop zone',
-  dzRes: (a, b) => a + ': orange drop zone · ' + b + ': grey drop zone.',
-  dzLog: (n, z) => n + ' selects the ' + z.toLowerCase(),
-  needDz: n => n + ' (initiative) must select a drop zone first.',
   selT: 'Select operatives, equipment and Tac Op',
   selS: 'Each player opens their own section alone, selects and confirms. Both selections are revealed together when you continue.',
   selO: 'Each player selects operatives, equipment and Tac Op in their section.',
@@ -23811,10 +24333,10 @@ document.addEventListener(
 /* critical checks before the next step (kept to rule-relevant decisions only) */
 function ssAdv() {
   const G = g();
-  if (!G || pve() || nem()) return '';
+  if (!G || nem()) return '';
   const P = PK();
-  if (G.step === 'pre-setup' && P.crit && P.crit.length && !S.cfg.crit) return SSL.needCrit;
-  if (G.step === 'pre-setup' && G.setupWin != null && G.dzo == null) return SSL.needDz(pname(G.setupWin));
+  if (G.step === 'pre-setup') return mapWhy() || (!pve() && P.crit && P.crit.length && !S.cfg.crit ? SSL.needCrit : '') || dzWhy();
+  if (pve()) return '';
   if (G.step === 'pre-select' && lateSel()) {
     const w = ssSelAdv();
     if (w) return w;
@@ -23831,21 +24353,150 @@ function ssCritPick() {
   if (C.crit || !P.crit || !P.crit.length) return '';
   return `<div class="box"><label class="f">${SSL.critLab}<select data-f="crit"><option value="">${SSL.critSel}</option>${P.crit.map(c => `<option>${esc(c[0])}</option>`).join('')}</select></label></div>`;
 }
+/* ui/placing: Placing equipment, markers and tokens on the map: panel under the map, prompts at the right moment, list in the Killzone tab.
+   What exists when and the official conditions: rules/placing; finger, arrows and drawing: map/killzone3d */
+const plIco = M => `<span class="tkbn" style="--t:${esc(M.col)}">${tokSvg(M, 1)}</span>`;
+const plWhoTag = s => (s < 0 ? '' : `<span class="sm" style="color:${col(s)}">${esc(pname(s))}</span>`);
+/* info button, unless the name itself is tappable */
+const plIb = M => (M.info && !nib(M.n.replace(/ \d+$/, '')) ? ib(M.info, M.n + ' explain') : '');
+const plCap = t => t[0].toUpperCase() + t.slice(1);
+/* ---------- panel under the map while something is being placed; P = {s, k, M, x, y, z, r} ---------- */
+const plBad = P => plCheck(P.s, P.M, P).some(c => c.ok === false);
+const plOkTxt = P => (plBad(P) ? 'Place it anyway' : 'Done');
+/* the conditions of its place: ✓ kept, ✗ broken with the distance now, ? not decided yet */
+const plHints = P =>
+  plCheck(P.s, P.M, P)
+    .filter(c => c.k !== 'free' || c.ok === false)
+    .map(c => (c.ok === false ? `<span class="plx">✗ ${esc(plCap(c.t))}${c.d == null ? '' : ` (now ${(Math.floor(c.d * 10 + 0.001) / 10).toFixed(1)}"${c.n ? ' to ' + esc(c.n) : ''})`}</span>` : `<span>${c.ok ? '✓' : '?'} ${esc(plCap(c.t))}</span>`))
+    .concat(P.M.h ? `<span>On the table: ${esc(P.M.h)}</span>` : [])
+    .join('');
+function plPanel(P, heights, step) {
+  const M = P.M,
+    e = tmkGet(P.s, P.k),
+    b = (c, v, lab, x) => `<button type="button" data-kz="${c}" data-v="${v}" ${x || ''}>${lab}</button>`,
+    seg = (lab, c, cur, l) => `<div class="plseg"><span class="sm mut">${lab}</span><div class="seg" role="group" aria-label="${lab}">${l.map(([v, t]) => b(c, v, t, `class="${v === cur ? 'on' : ''}" aria-pressed="${v === cur}"`)).join('')}</div></div>`;
+  return `<div class="plh">${plIco(M)}<b>${esc(M.n)}</b>${plIb(M)}${plWhoTag(P.s)}</div>
+ <p class="hint">Tap its place or drag it by the round handle.${M.wall ? ' It always stands against a wall or the edge of a floor.' : ''}</p>
+ <div id="plhint" class="plcs">${plHints(P)}</div>
+ <div class="plctl"><div class="plpad" role="group" aria-label="Move">${b('pl-mv', 'u', '↑', 'aria-label="Up"')}${b('pl-mv', 'l', '←', 'aria-label="Left"')}${b('pl-mv', 'd', '↓', 'aria-label="Down"')}${b('pl-mv', 'r', '→', 'aria-label="Right"')}</div>
+ <div class="plside">${seg('Step', 'pl-st', step, [[0.1, '0.1"'], [0.5, '0.5"'], [1, '1"']])}${
+   heights.length ? seg('Height', 'pl-lv', heights.find(z => Math.abs(z - P.z) < 0.02), heights.map(z => [z, z ? z + '"' : 'Floor'])) : ''
+ }${M.b && !M.wall ? `<div class="plseg"><span class="sm mut">Turn</span><div class="row">${b('pl-rot', 15, '↺ 15°')}${b('pl-rot', -15, '↻ 15°')}</div></div>` : ''}</div></div>
+ <div class="row plend"><button type="button" class="pri" id="plok" data-kz="pl-ok">${plOkTxt(P)}</button>${
+   (M.free || P.s < 0) && !(e && e.c != null) ? '' : `<button type="button" data-kz="pl-no">${e && e.mv ? 'Leave it there' : 'Not on the map'}</button>`
+ }<button type="button" data-kz="pl-x">Cancel</button></div>`;
+}
+/* afterwards: stay at the map while more is waiting, otherwise back to the step that asked */
+function plAfter(P, c) {
+  render();
+  const more = plDue().length || plWhich().length;
+  if (P.back && !(more && c !== 'pl-x') && innerWidth <= 980) $('step').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+/* ---------- a thing on the map is tapped ---------- */
+function plSelHtml(v) {
+  const [s, k] = v.split('|'),
+    M = plDef(+s, k),
+    m = tmkGet(+s, k);
+  if (!M || !plStands(m)) return '';
+  const st = plState(+s, M),
+    I = M.info && infoContent(M.info);
+  return `<h3 class="plh">${plIco(M)}${esc(M.n)} ${plWhoTag(+s)}</h3>${st || m.z ? `<p class="sm">${[st && plCap(st), m.z && `Stands ${m.z}" above the killzone floor`].filter(Boolean).join(' · ')}</p>` : ''}${
+    M.t ? `<p>${esc(M.t)}</p>` : I ? I.h : ''
+  }<div class="row"><button data-kz="tmk-put" data-v="${esc(v)}">Move it</button><button data-kz="tmk-del" data-v="${esc(v)}">Take it off the map</button></div>`;
+}
+/* a chip with the info button of its rule inside */
+const plWithI = (M, b) => (M.info ? `<span class="pw plt">${b}${ib(M.info, M.n + ' explain')}</span>` : b);
+/* ---------- list in the Killzone tab ---------- */
+function plChip(s, M) {
+  const m = plEnt(s, M),
+    c = plCarrier(m),
+    st = plState(s, M),
+    v = esc(s + '|' + M.k);
+  if (m && m.gone) return '';
+  return plWithI(
+    M,
+    plStands(m)
+      ? `<button type="button" class="plq pls" data-kz="tmk-sel" data-v="tmk:${v}">${plIco(M)}${esc(M.n)}${st ? ' · ' + esc(st) : ''}</button>`
+      : `<button type="button" class="plq" data-kz="tmk-put" data-v="${v}">${plIco(M)}${esc(M.n)}${c ? ' · ' + esc(c.name) + ' carries it' : ''}</button>`,
+  );
+}
+/* the next free number for a marker that the app doesn't know */
+const plNewFree = s => 'free' + (Math.max(0, ...plFree(s).map(M => +M.k.slice(4))) + 1);
+function tmkBox() {
+  const G = g();
+  if (!G || !plMap() || !plSetOn()) return '';
+  return `${G.step === 'pre-deploy' ? plSetup() : plAsk()}<div class="box tmkb"><h3>Equipment and markers</h3>${PLS.filter(s => s < 0 || S.cfg.p[s] && !(s && pve()))
+    .map(s => [s, tmkDefs(s).map(M => plChip(s, M)).join('')])
+    .filter(([s, h]) => s >= 0 || h)
+    .map(([s, h]) => `<div class="plr">${s < 0 ? '<b class="sm">Mission markers</b>' : `<b class="sm" style="color:${col(s)}">${esc(pname(s))}</b>`}<div class="plw">${h}${s < 0 ? '' : `<button type="button" class="plq" data-kz="tmk-put" data-v="${s}|${plNewFree(s)}">＋ Other marker</button>`}</div></div>`)
+    .join('')}<p class="hint">Dashed: not on the map yet. Tap a name to place, move or remove it.</p>${G.plOff ? '<button type="button" class="mini" data-a="pl-on">Ask me again at the right moment</button>' : ''}</div>`;
+}
+/* ---------- prompts ---------- */
+const plGo = (s, M) => plWithI(M, `<button type="button" class="plq" data-a="pl-go" data-v="${esc(s + '|' + M.k)}">${plIco(M)}${esc(M.n)}</button>`);
+/* set up: whose turn is it? Piece by piece, the player with the initiative first; who has nothing left is passed over */
+function plTurnNow(due) {
+  const G = g(),
+    left = s => due.filter(x => x.s === s).length,
+    f = pve() || G.setupWin == null ? 0 : G.setupWin,
+    done = s => tmkDefs(s).filter(M => M.set).length - left(s),
+    t = done(f) <= done(1 - f) ? f : 1 - f;
+  return left(t) ? t : left(1 - t) ? 1 - t : null;
+}
+/* step Set up: the equipment */
+function plSetup() {
+  const G = g();
+  if (!plMap() || G.plOff || ![0, 1].some(s => tmkDefs(s).some(M => M.set))) return '';
+  const due = plDue().filter(x => x.M.set),
+    t = plTurnNow(due);
+  return `<div class="box plask"><h3>Equipment set up before the battle</h3>${
+    t == null
+      ? '<p class="sm">✓ Every piece is on the map.</p>'
+      : `<p><b style="color:${col(t)}">${esc(pname(t))}</b> places ${due.length === 1 ? 'the last' : 'the next'} piece, on the table and on the map:</p><div class="plw">${due.filter(x => x.s === t).map(x => plGo(t, x.M)).join('')}</div><button type="button" class="mini" data-a="pl-off">Go on without the map</button>`
+  }</div>`;
+}
+/* everything else: what has just come into play, has been dropped or has to be moved, and which marker something is about */
+function plAsk() {
+  if (!g() || g().step === 'pre-deploy') return '';
+  const due = plDue(),
+    q = plWhich();
+  if (!due.length && !q.length) return '';
+  return `<div class="box plask"><h3>On the map</h3>${due
+    .map(({ s, M }) => {
+      const m = plEnt(s, M),
+        v = esc(s + '|' + M.k);
+      return `<div class="row">${plIco(M)}<b>${esc(M.n)}</b>${plIb(M)}${plWhoTag(s)}<span class="plsp"></span><button type="button" class="pri" data-a="pl-go" data-v="${v}">${m && m.mv ? 'Move' : 'Place'}</button><button type="button" data-a="pl-no" data-v="${v}">Skip</button></div>`;
+    })
+    .join('')}${q
+    .map(x => `<p class="ask">${esc(x.t)}</p><div class="plw">${x.o.map(([v, n]) => `<button type="button" class="plq" data-a="pl-w" data-e="${x.e}" data-v="${esc(v)}">${esc(n)}</button>`).join('')}<button type="button" class="plq" data-a="pl-w" data-e="${x.e}" data-v="-">${x.no || 'Skip'}</button></div>`)
+    .join('')}<button type="button" class="mini" data-a="pl-off">Go on without the map</button></div>`;
+}
+/* objective markers that the players place themselves (Preliminary Ops, some Nemesis missions) */
+function plMkBox() {
+  const l = plMap() && plMkSet() ? tmkDefs(-1).filter(M => M.set) : [];
+  return l.length ? `<div class="box plask"><h3>Objective markers</h3><p class="sm">You place them yourselves, the map shows an example. Tap a marker to move it to its real place.</p><div class="plw">${l.map(M => plGo(-1, M)).join('')}</div></div>` : '';
+}
+function onPlClick(a, t) {
+  const G = g(),
+    v = t.dataset.v;
+  if (a === 'go') {
+    S.tab = 'kz';
+    render();
+    K.place(v, { map: 1, back: 1 });
+    return;
+  }
+  if (a === 'no') plSkip(...v.split('|').map((x, i) => (i ? x : +x)));
+  if (a === 'w') {
+    push();
+    plWhichSet(t.dataset.e, v);
+  }
+  if (a === 'off' || a === 'on') push();
+  if (a === 'off') G.plOff = 1;
+  if (a === 'on') delete G.plOff;
+  render();
+}
 /* ui/late-selection: Operative selection after the drop zones; faction rules pop-up, datacards */
 /* ===== Operatives after drop zones (Approved Ops / Core Book order): in player vs player the game starts with the battle setup; operatives, equipment and Tac Op are selected afterwards, in secret ===== */
 const lateSel = () => ML(S.cfg.mode) === 'pvp' && !nem();
-const dzOn = () => !pve() && !nem();
-function dzFl() {
-  const G = g();
-  return !!(G && dzOn() && G.dzo === 1);
-}
-function dzLeg(dz) {
-  const G = g();
-  if (G && dzOn() && G.dzo != null)
-    return ' · ' + SSL.legR + ': ' + pname(0) + ' · ' + SSL.legB + ': ' + pname(1) + ' · ' + SSL.dzOr + ': ' + pname(G.dzo);
-  if (dzOn()) return ' · ' + SSL.dzTbd;
-  return ' · ' + SSL.legR + ': ' + pname(dz.sw ? 1 : 0) + ' · ' + SSL.legG + ': ' + pname(dz.sw ? 0 : 1);
-}
 function ssLoad() {
   if (!lateSel()) return;
   const old = S.g,
@@ -23883,22 +24534,7 @@ function ssStepApply() {
   if (!G || !el) return;
   const nav = el.querySelector('.nav');
   if (!nav) return;
-  let h = '';
-  if (G.step === 'pre-setup' && dzOn() && G.setupWin != null) {
-    const w = G.setupWin,
-      o = G.dzo;
-    h = `<div class="box"><h3>${SSL.dzT}</h3><p class="sm">${SSL.dzP(esc(pname(w)), esc(pname(1 - w)))}</p><div class="seg">${[
-      ['o', SSL.dzO],
-      ['g', SSL.dzG],
-    ]
-      .map(
-        ([k, l]) =>
-          `<button type="button" data-a="ss-dz" data-v="${k}" class="${o != null && (k === 'o') === (o === w) ? 'on' : ''}">${l}</button>`,
-      )
-      .join(
-        '',
-      )}</div>${o != null ? `<p class="sm" style="margin-top:6px">${SSL.dzRes(esc(pname(o)), esc(pname(1 - o)))}</p>` : ''}</div>`;
-  }
+  let h = G.step === 'pre-setup' ? dzPick() : '';
   if (G.step === 'pre-select' && lateSel()) {
     const sec = ssSecret();
     h = `<div class="box"><h3>${SSL.selT}</h3><p class="sm">${sec ? SSL.selS : SSL.selO}</p>${[0, 1]
@@ -23922,10 +24558,11 @@ document.addEventListener(
     if (a === 'ss-dz' && G) {
       e.stopPropagation();
       push();
-      const w = G.setupWin;
-      const z = t.dataset.v === 'o' ? w : 1 - w;
-      G.dzo = G.dzo === z ? null : z;
-      if (G.dzo != null) log(SSL.dzLog(pname(w), t.dataset.v === 'o' ? SSL.dzO : SSL.dzG));
+      const o = +t.dataset.v,
+        lo = lowSide(curLay(), o),
+        k = curLay().dz.ax === 'y' ? ['below', 'above'] : ['left', 'right'];
+      G.dzo = G.dzo === o ? null : o;
+      if (G.dzo != null) log(`Drop zones: ${pname(lo)} ${k[0]}, ${pname(1 - lo)} ${k[1]} on the map`);
       render();
     }
     if (a === 'ss-go') {
@@ -24073,7 +24710,6 @@ function start(data) {
   }
   const saved = data && data.cfg ? data : ls.get(TSK) || ls.get(SK);
   LIB = ls.get(LK) || {};
-  LAYS = ls.get('kt-layouts-v1') || {};
   if (saved && saved.cfg && saved.v === 1) {
     S = Object.assign(defS(), saved);
   }
@@ -24096,7 +24732,6 @@ function start(data) {
   K.build(true);
   render();
   K.btn();
-  initLayDB();
 }
 window.claude?.hot?.snapshot?.(() => S);
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? null);

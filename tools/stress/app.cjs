@@ -234,7 +234,7 @@ function LIB(o) {
     const c = defS().cfg,
       mode = x.mode || 'pvp',
       like = MODES[mode].like || mode;
-    Object.assign(c, { mode, pack: x.pack || 'ao26', kz: 'volkus', layout: '', crit: x.crit || '', mission: x.mission || 'breach', fr: x.rules !== false, abl: x.abilities !== false, secret: false, ok: [true, true], nst: x.nst || [1, 1], nv: x.nv || 'strat', nm: x.nm || 'jo1', nalg: x.nalg || 'IMPERIUM', nrole: x.nrole || 'off', nra: x.nra || 0, amb1: 12 });
+    Object.assign(c, { mode, pack: x.pack || 'ao26', kz: 'volkus', layout: (PKS[x.pack] ? x.pack : 'ao26') + '-volkus-1', crit: x.crit || '', mission: x.mission || 'breach', fr: x.rules !== false, abl: x.abilities !== false, secret: false, ok: [true, true], nst: x.nst || [1, 1], nv: x.nv || 'strat', nm: x.nm || 'jo1', nalg: x.nalg || 'IMPERIUM', nrole: x.nrole || 'off', nra: x.nra || 0, amb1: 12 });
     c.nnpo = x.nnpo || [{ k: 'guardian' }, { k: 'guardian' }];
     c.nem = [0, 1].map(i => (x.nem && x.nem[i] ? Object.assign({ on: true, pre: '', name: '', nick: '', alg: 'IMPERIUM', sz: 'M', beh: 'nG', wp: ['autocannon', 'pfist'], mod: {}, tr: ['armoured'] }, x.nem[i]) : like === 'nvs' ? { on: true, pre: '', name: '', nick: '', alg: 'IMPERIUM', sz: 'M', beh: 'nG', wp: ['autocannon', 'pfist'], mod: {}, tr: ['armoured'] } : null));
     c.npo = x.npo || [{ id: 'n1', card: 'tb', name: 'Brawler' }, { id: 'n2', card: 'tm', name: 'Marksman' }];
@@ -261,6 +261,7 @@ function LIB(o) {
     const c = T.config(x);
     S.g = null;
     S.dice = null;
+    S.free = null; // a random tap can have switched on the free mode of the Dice tab
     S.hist = [];
     S.redo = [];
     S.view = 'setup';
@@ -1376,7 +1377,7 @@ function LIB(o) {
           now.value = o.value;
           now.dispatchEvent(new Event('change', { bubbles: true }));
           const after = same(e); // a choice can lead to a setup without this selection, or without this choice
-          if (/^(kz|layout|nm|nv|mode|pack|mission)$/.test(e.dataset.f || e.dataset.nf || ''))
+          if (/^(kz|nm|nv|mode|pack|mission)$/.test(e.dataset.f || e.dataset.nf || ''))
             try {
               K.build(true); // the tracker itself says nothing when the map cannot be built
             } catch (er) {
@@ -1384,6 +1385,22 @@ function LIB(o) {
             }
           L.push([`${e.getAttribute('aria-label') || (e.closest('label') || e).firstChild.textContent.trim() || Object.values(e.dataset).join(' ')}: ${o.text}`, !after || after.value === o.value || ![...after.options].some(y => y.value === o.value)]);
         }
+    }
+    /* every map this mode offers can be chosen and built */
+    T.setup(x);
+    for (const [id, n] of mapSlots()) {
+      S.cfg.layout = '';
+      MAPTAB = id.split('-')[0];
+      S.stab = 'gen';
+      render();
+      const e = $$('#setup [data-a=map]').find(y => y.dataset.v === id);
+      if (e) e.click();
+      try {
+        K.build(true);
+        L.push(['map ' + n, effLay() === id && !curLay().empty]);
+      } catch (er) {
+        L.push(['map ' + n, false, er.message]);
+      }
     }
     return L;
   };
@@ -1432,7 +1449,8 @@ function LIB(o) {
       look = (root, from) =>
         $$('[data-a=info]', root).forEach(b => {
           const k = b.dataset.k;
-          if (seen[k] || old.has(k)) return;
+          /* a tab that is not open keeps its last content, for example a button for an operative of the game before */
+          if (seen[k] || old.has(k) || b.closest('[hidden]')) return;
           seen[k] = 1;
           const e = openBox(k, `"${(b.getAttribute('aria-label') || b.textContent).trim().slice(0, 60)}" (${from})`, L);
           if (e) look(e, 'box ' + e.title);
@@ -1569,8 +1587,8 @@ function LIB(o) {
         }
         if (!e) continue;
       } else if (open) e = inf.querySelector('.ix');
-      /* the tracker lets a dead operative go on (a finding of its own): end it, so that only new causes are found after it */
-      else if (g0.act && (g0.ops[g0.act.s].find(o => o.id === g0.act.id) || {}).inc) e = document.querySelector('#step [data-a=endact]');
+      /* the tracker lets a dead operative go on (a finding of its own): end it, so that only new causes are found after it. int = the free action that it is allowed */
+      else if (g0.act && !g0.act.int && (g0.ops[g0.act.s].find(o => o.id === g0.act.id) || {}).inc) e = document.querySelector('#step [data-a=endact]');
       else {
         const setup = !document.getElementById('setup').hidden,
           l = (setup ? ['setup'] : ['step', 'side', 'score']).flatMap(r => $$('button,select,input', document.getElementById(r))).filter(x => vis(x) && x.type !== 'file' && !NEVER.test(x.dataset.a || '') && !(x.dataset.a === 'n:end' && g0.tp < 4) && !x.dataset.ex && !/^(team|mode|pack|kz|layout|nm|nv|mission)$/.test(x.dataset.f || '') && !x.dataset.ssk),
@@ -1610,7 +1628,6 @@ function LIB(o) {
         hit('error', er.message);
       }
       out.taps++;
-      if (e.dataset.kz === 'ed-save') await new Promise(r => setTimeout(r)); // nobody taps again before the map is saved; see saveTwice
       if (window.__errs.length > errs) hit('error', window.__errs[window.__errs.length - 1]);
       T.rules().forEach(x => hit(...x));
       const g1 = G();
@@ -1669,24 +1686,6 @@ function LIB(o) {
     let i = 0;
     while (i < a.length && a[i] === b[i]) i++;
     return `…${a.slice(Math.max(0, i - 50), i + 40)}… instead of …${b.slice(Math.max(0, i - 50), i + 40)}…`;
-  };
-  /* "Save" in the map editor, tapped a second time before the first one is finished; returns the errors of the program */
-  T.saveTwice = async () => {
-    const L = [],
-      on = e => {
-        L.push(e.reason ? e.reason.message : String(e));
-        e.preventDefault();
-      };
-    addEventListener('unhandledrejection', on);
-    S.tab = 'kz';
-    render();
-    document.querySelector('[data-kz=edit]').click();
-    const b = document.querySelector('[data-kz=ed-save]');
-    b.click();
-    b.click();
-    await new Promise(r => setTimeout(r, 100));
-    removeEventListener('unhandledrejection', on);
-    return L;
   };
   /* what is stored in the browser: is it the current game, and how large is it */
   T.stored = () => {

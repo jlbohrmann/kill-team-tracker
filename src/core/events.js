@@ -51,6 +51,10 @@ document.addEventListener('click', e => {
     if (onOpClick(a.slice(2), t)) flowRender();
     return;
   }
+  if (a.startsWith('pl-')) {
+    onPlClick(a.slice(3), t);
+    return;
+  }
   if (a.startsWith('at-')) {
     if (onActClick(a.slice(3), t)) flowRender();
     return;
@@ -73,7 +77,7 @@ document.addEventListener('click', e => {
       hideInfo();
       resetAll();
       toTop();
-      toast('Everything reset. Custom map layouts are kept.');
+      toast('Everything reset.');
       break;
     case 'tut': {
       const T = tutS();
@@ -143,6 +147,12 @@ document.addEventListener('click', e => {
       push();
       nextStep();
       toTop();
+      break;
+    case 'map':
+    case 'map-tab':
+    case 'map-rnd':
+    case 'map-chg':
+      onMapClick(a, t.dataset.v);
       break;
     case 'ck':
       push();
@@ -319,7 +329,13 @@ document.addEventListener('click', e => {
       const o = G.ops[G.act.s].find(x => x.id == G.act.id),
         n = k === 'free' ? 'Free action' : actName(G.act, o, k, (actList().find(x => x[0] === k) || [0, k])[1]);
       actAdd(k, c, n);
-      if (k === 'pick' || k === 'place') tokCarry(G.act.s, o, k === 'pick' ? 1 : 0);
+      if (k === 'pick' || k === 'place') {
+        const l = plHeld(o).length;
+        if (k === 'pick') tokCarry(G.act.s, o, 1);
+        if (k === 'pick') plPickUp(G.act, o);
+        else if (l) plPutDown(G.act, o);
+        if (k === 'place' && l < 2) tokCarry(G.act.s, o, 0);
+      }
       if (k === 'chg' && nemHas(o, 'crushing')) harmAsk('crush', G.act.s, o, { txt: `When ${o.name} has finished its Charge move:` });
       if (k === 'mis' && nNemG()) nMisDo();
       else if (k === 'mis' && jmOn()) G.act.jq = 1;
@@ -592,12 +608,7 @@ document.addEventListener('change', e => {
         toast('Game mode changed: the game in progress has ended.');
       }
       C.mode = v;
-      if (!nem() && /^nem-/.test(C.layout || '')) {
-        C.layout = '';
-        try {
-          K.build(true);
-        } catch (e) {}
-      }
+      C.layout = '';
       break;
     case 'pack':
       C.pack = v;
@@ -613,11 +624,6 @@ document.addEventListener('change', e => {
     case 'kz':
       C.kz = v;
       C.layout = '';
-      K.build(true);
-      break;
-    case 'layout':
-      C.layout = v;
-      K.build(true);
       break;
     case 'mission':
       C.mission = v;

@@ -37,6 +37,7 @@
     "rules/equipment-actions",
     "rules/equipment-info",
     "rules/tokens",
+    "rules/placing",
     "rules/effects",
     "rules/keywords",
     "rules/glossary",
@@ -63,8 +64,10 @@
     "dice/team-helpers",
     "dice/free",
     "map/layouts",
+    "map/mini-map",
     "map/killzone3d",
     "ui/setup-split",
+    "ui/placing",
     "ui/late-selection",
     "core/boot"
   ],

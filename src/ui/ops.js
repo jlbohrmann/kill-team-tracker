@@ -62,6 +62,8 @@ function opCommit(a, o, v) {
     tokCarry(s, o, 1);
     a.acts[a.acts.length - 1][8] = 1;
   }
+  /* it carries the objective marker itself (Energy Cells) */
+  if (d.mkc && plMap()) plPicked(a, o, '-1|obj' + e.m);
   a.opp = null;
   a.opt = 0;
   if (tac) opReveal(s);
