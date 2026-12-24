@@ -254,6 +254,7 @@ function nMisWhy(a) {
     id = G.nm;
   if (a.acts.some(x => x[0] === 'mis')) return '';
   if (G.tp === 1) return 'not during the first Turning Point';
+  if (a.cr === 1) return CRWHY;
   if (id === 'jo3' && V.extr) return 'already performed during the battle';
   if (id === 'jo1' && V.sabTP >= nMkN()) return 'all markers already sabotaged this Turning Point';
   if (id === 'amb2' && V.siph[0] + V.siph[1] >= nMkN()) return 'all markers already siphoned this Turning Point';
@@ -376,49 +377,8 @@ const behKeys = k => behOf(k).acts.map(x => Object.keys(ACTN).find(y => x.starts
 function actShown(a, o, k) {
   const player = a.ctrl != null || (o.nem && o.nem.player);
   if (o.beh && !player) return behKeys(o.beh).includes(k);
-  if (!nNemG()) return true;
+  if (!nNemG()) return k !== 'mis' || !cpve() || (jmOn() && a.s === 0);
   if (k === 'mis') return !!nMisAct(a.s, o);
   return !(o.fix === 'archivist' && g().nm === 'arc2' && /^(pick|place)$/.test(k));
 }
-const actName = (a, o, k, n) => (k === 'mis' && nNemG() && nMisAct(a.s, o) ? nMisAct(a.s, o)[0] : n);
-/* ---------- dice ---------- */
-/* Ambush Advantage (Joint Ops 03): NPO set up this Turning Point */
-const nAmb = (s, o) => nNemG() && g().nm === 'jo3' && s === 1 && !!o && o.setTP === g().tp;
-/* only while it shoots or performs the Fight action, not when retaliating */
-const nAmbDice = side => !side && nAmb(D().as, dOp(0));
-const nemHas = (o, t) => !!(o && o.nem && (o.nem.tr || []).includes(t));
-const nXeno = () => D().mode === 'shoot' && (dOp(1) || {}).fix === 'archivist';
-function nXdef() {
-  const o = dOp(1);
-  return D().mode === 'shoot' && o && o.nem && (!isInj(o) || o.fix === 'archivist') ? 1 : 0;
-}
-const nArm = () => D().mode === 'shoot' && nemHas(dOp(1), 'armoured') && +D().aw.nd <= 3;
-/* damage reduced by a D6 per attack dice: [name, from this damage, on this roll] */
-const drRule = side => (dOptE(side).dr ? ['Disgustingly Resilient', 3, drSick(side) ? 1 : 4] : nemHas(dOp(side), 'tough') ? ['Tough', 4, 5] : null);
-/* Sickening Resilience: 1 damage less without a roll, until the end of this activation */
-const drSick = side => {
-  const o = dOp(side);
-  return !!o && ((g() && g().act && g().act.sick) || []).some(k => k.id == o.id && k.s === (side ? D().ds : D().as));
-};
-/* Sickening Emissions (Ambull 02) */
-const nSick = side => nNemG() && g().nm === 'amb2' && (side ? D().ds : D().as) < 2 && !!D().cond[side ? 'sickD' : 'sickA'];
-function nDiceHtml() {
-  if (!nNemG()) return '';
-  const d = D(),
-    c = d.cond,
-    a = dOp(0),
-    t = dOp(1),
-    L = [];
-  if (nAmbDice(0)) L.push(['Ambush Advantage', a.name + ' was set up this Turning Point: Accurate 1']);
-  if (nXdef()) L.push(['Extra Defence', '1 additional defence dice for ' + t.name]);
-  if (nArm()) L.push(['Armoured', 'Normal Dmg 3 or less: Save improved by 1']);
-  if (nXeno()) L.push(['Xenotech Shielding', 'Piercing is ignored, Dmg of 4 or more inflicts 1 less']);
-  if (drRule(1) && drRule(1)[0] === 'Tough') L.push(['Tough', 'D6 per attack dice with 4+ damage: on a 5+, 1 less']);
-  const k = (key, s, n) =>
-    s < 2
-      ? `<label class="ckl"><input type="checkbox" data-df="cond.${key}" ${c[key] ? 'checked' : ''}> ${n} has an objective marker within its control range: no re-rolls</label>`
-      : '';
-  const sick = g().nm === 'amb2' ? k('sickA', d.as, 'Attacker') + k('sickD', d.ds, d.mode === 'shoot' ? 'Target' : 'Defender') : '';
-  if (!L.length && !sick) return '';
-  return `<div class="pbox" style="--c:var(--tp)"><h3>Mission and Nemesis rules</h3>${L.length ? effList(L) : ''}${sick ? `<p class="sm" style="margin:4px 0"><b>Sickening Emissions</b></p><div class="row">${sick}</div>` : ''}</div>`;
-}
+const actName = (a, o, k, n) => (k !== 'mis' ? n : nNemG() && nMisAct(a.s, o) ? nMisAct(a.s, o)[0] : jmOn() ? 'Sabotage' : n);

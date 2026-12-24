@@ -1,6 +1,7 @@
 /* dice/attack: The guided attack inside an activation: target, attack dice, defence dice, damage (or a fight, one success at a time), one stage after the other */
 /* G.act.atk = {k: 'sht' | 'fgt', st: stage, i: index of the action, hand: resolved by hand in the Dice tab, rx / rx1: ploys declined for the attack / for this moment,
-   hit: operatives already shot (Blast, Torrent), only: weapon that must be used, hh: Hit stat for Hot, sh: stage last scrolled into view}
+   hit: operatives already shot (Blast, Torrent), only: weapon that must be used, hh: Hit stat for Hot, sh: stage last scrolled into view,
+   more: a further target, imp: the primary target had the improved cover save of Vantage terrain}
    Stages of a shot: aim, target, atk, def, res, more, hot. Of a fight: aim, target, roll, roll2, fight, strike. swap = new target (Unwavering Devotion).
    The dice themselves are the state D() of the dice helper. */
 const atkNow = () => {
@@ -13,13 +14,20 @@ const atkOpenGrp = grp => {
   const t = atkNow();
   return !t || { atk: 'a', def: 'd', roll: 'ab' }[t.st] === grp || (t.st === 'roll' && grp !== 'd');
 };
+/* a further target of Blast: it is not selected as a valid target, so a Conceal order does not protect it, and it is in cover and obscured if the primary target was */
+const atkFar = () => {
+  const t = atkNow();
+  return !!(t && t.k === 'sht' && t.more && rl(D().aw, 'blast'));
+};
+/* nothing is known about the target yet */
+const CONDNEW = { cover: 'none', obs: false, van: 0, near2: false, vimp: 'extra', stl: 'extra', strg: false, ausp: false, smk: '' };
 /* starts neutral: nothing is left over from the attack before */
 function atkStart(k, only) {
   const G = g(),
     a = G.act;
   diceFromAct(k);
   const d = D();
-  Object.assign(d.cond, { cover: 'none', obs: false, van: 0, near2: false, vimp: 'extra', stl: 'extra', assA: 0, assD: 0, injD: false, strg: false, ausp: false, smk: '' });
+  Object.assign(d.cond, CONDNEW, { assA: 0, assD: 0, injD: false });
   d.fx = {};
   d.tap = 'rr';
   a.atk = { k, st: 'aim', i: a.acts.length - 1, hit: [], only: only || '' };
@@ -38,15 +46,14 @@ function atkAim([s, o]) {
   d.ds = s;
   atkField('dop', o.id);
 }
-/* possible targets: enemy operatives in the killzone; Blast also hits friendly ones */
+/* possible targets: enemy operatives in the killzone, also those of a third side; Blast also hits friendly ones, Wreathed from the start */
 function atkTargets() {
   const G = g(),
     a = G.act,
     t = a.atk,
-    d = D(),
-    en = [1 - a.s],
-    sides = t && t.st === 'more' && rl(d.aw, 'blast') ? [1 - a.s, a.s] : en;
-  return sides.flatMap(s => (G.ops[s] || []).filter(o => !o.inc && !o.res && !o.esc && !(s === a.s && o.id == a.id) && !(t && t.hit.includes(o.id))).map(o => [s, o]));
+    en = foeSides(a.s, a.ctrl),
+    sides = t && ((rl(D().aw, 'blast') && (t.st === 'more' || t.more)) || wrthOn()) ? en.concat([0, 1, 2].filter(s => !en.includes(s))) : en;
+  return sides.flatMap(s => (G.ops[s] || []).filter(o => inKz(o) && !(s === a.s && o.id == a.id) && !(t && t.hit.includes(o.id))).map(o => [s, o]));
 }
 /* numbers of the current dice for the conditions of the ploys */
 function atkNum(k) {
@@ -62,12 +69,14 @@ function atkNum(k) {
       x = F.tok[F.turn][F.pick],
       { dm } = strikeDm(F, F.turn, x);
     if (k === 'normal') return x.k === 'n' && dm > 0 ? 1 : 0;
+    if (k === 'any') return dm > 0 ? 1 : 0;
     return dm >= 3 && drRule(1 - F.turn) ? 1 : 0;
   }
   const P = defPlan(A),
     X = resolveShot(A, R.d.slice(0, P.roll), P);
   if (k === 'dn') return X.k.filter(x => x === 'n').length;
   if (k === 'normal') return X.best.remN > X.ih && X.E.nd ? 1 : 0;
+  if (k === 'any') return X.best.remC + X.best.remN > X.ih + X.sh ? 1 : 0;
   return drRule(1) && ((X.best.remN && X.E.nd >= 3) || (X.best.remC && X.E.cd >= 3)) ? 1 : 0;
 }
 /* side that suffers the damage right now: player, and 0 = attacker or 1 = defender */
@@ -93,13 +102,13 @@ const atkSwap = () => {
 /* reason why the attack can't begin yet */
 function atkWhy() {
   const d = D();
-  if (!dOp(1)) return d.mode === 'fight' ? 'Select the enemy operative.' : 'Select the target.';
-  const x = findWp('aw', d.aw.n),
+  if (!atkTargets().some(([s, o]) => s === d.ds && o.id == d.dop)) return d.mode === 'fight' ? 'Select the enemy operative.' : 'Select the target.';
+  const x = !g().act.atk.more && findWp('aw', d.aw.n), // further targets belong to the same use of the weapon
     w = x && wpNo(g().act, d.as, dOp(0), x);
   if (w) return d.aw.n + ': ' + w + '.';
-  if (d.mode === 'shoot' && !g().act.atk.swap && !(g().act.atk.more && rl(d.aw, 'blast'))) {
+  if (d.mode === 'shoot' && !g().act.atk.swap && !atkFar()) {
     const P = defPlan({ crit: false });
-    if (!P.valid) return 'Not a valid target: it has a Conceal order and is in cover.';
+    if (!P.valid) return 'Not a valid target: ' + P.why + '.';
   }
   return '';
 }
@@ -222,8 +231,8 @@ function onAtkClick(k, t, a) {
       if (A.st === 'more') {
         A.st = 'aim';
         A.more = 1;
-        d.cond.strg = false; // Condensed Stronghold depends on where each target stands
-        if (!rl(d.aw, 'blast')) Object.assign(d.cond, { ausp: false, smk: '' }); // Auspex and smoke too; with Blast the conditions of the primary target apply
+        if (rl(d.aw, 'blast')) d.cond.strg = false; // Condensed Stronghold depends on where each target stands; everything else as for the primary target
+        else Object.assign(d.cond, CONDNEW);
         A.rx = A.rx1 = null;
       }
       atkAim([s, o]);
@@ -244,6 +253,7 @@ function onAtkClick(k, t, a) {
       if (A.st === 'aim') {
         A.st = 'target';
         A.hh = effHit(0).h;
+        if (!A.more) A.imp = d.mode === 'shoot' && defPlan({ crit: false }).vimp ? 1 : 0;
       } else if (A.st === 'atk') {
         const E = evalAtk(0, d.res.a);
         if (E.C + E.N) atkDefRoll();
@@ -301,14 +311,14 @@ function atkFxHtml() {
 /* the button to the next stage; open questions about ploys come first */
 const atkBtn = (lab, why) => rxHtml() || `<div class="row" style="margin-top:10px"><button class="pri big" data-a="at-next" ${why ? 'disabled' : ''}>${lab}</button></div>${why ? `<p class="hint">${esc(why)}</p>` : ''}`;
 const atkTgHtml = l =>
-  `<div class="acts wide">${l.map(([s, o]) => `<button data-a="at-tg" data-s="${s}" data-id="${esc(o.id)}" class="${o.id == D().dop && s === D().ds ? 'sel' : ''}" aria-pressed="${o.id == D().dop}"><span>${ordSym(o.order)} ${esc(o.name)}</span><i>${o.w}/${o.mw} W</i></button>`).join('')}</div>`;
+  `<div class="acts wide">${l.map(([s, o]) => `<button data-a="at-tg" data-s="${s}" data-id="${esc(o.id)}" class="${o.id == D().dop && s === D().ds ? 'sel' : ''}" aria-pressed="${o.id == D().dop}"><span ${l.some(x => x[0] !== s) ? `style="color:${col(s)}"` : ''}>${ordSym(o.order)} ${esc(o.name)}</span><i>${o.w}/${o.mw} W</i></button>`).join('')}</div>`;
 function atkStage(t, d, fight) {
   const x = dOp(1),
     nm = x ? esc(x.name) : '';
   if (t.st === 'aim') {
     const L = atkTargets(),
       why = atkWhy();
-    let h = `<h4 class="ask">${t.more ? 'Next target' : fight ? 'Which enemy operative within control range?' : 'Which target?'}</h4>${t.more ? `<p class="sm"><b>${nm}</b></p>` : L.length ? atkTgHtml(L) : '<p class="hint">No enemy operative is left. Resolve this action by hand or cancel it.</p>'}`;
+    let h = `<h4 class="ask">${t.more ? 'Next target' : fight ? 'Which enemy operative within control range?' : wrthOn() ? `Who is visible and within ${esc(rl(d.aw, 'blast'))}, friend or foe?` : 'Which target?'}</h4>${t.more ? `<p class="sm"><b>${nm}</b></p>` : L.length ? atkTgHtml(L) : '<p class="hint">No enemy operative is left. Resolve this action by hand or cancel it.</p>'}`;
     if (!t.more) h += `<h4 class="ask">Weapon</h4>${wpPick(0)}${weapFold('aw', 0)}`;
     h += activeRules('aw') + xRules(d.aw);
     if (!x) return h + atkBtn(fight ? 'Roll the dice' : 'Roll attack dice', why);
@@ -319,7 +329,7 @@ function atkStage(t, d, fight) {
   }
   if (t.st === 'swap') return `<h4 class="ask">Unwavering Devotion: who takes the attack?</h4><p class="sm">Another Sanctifier visible to and within 3" of ${nm}.</p>${atkTgHtml(atkSwap().map(o => [d.ds, o]))}`;
   if (t.st === 'more')
-    return `<h4 class="ask">${atkTwin() ? 'Twin Torrent: shoot a second target?' : (rl(d.aw, 'blast') ? 'Blast' : 'Torrent') + ': another operative hit?'}</h4><p class="sm">${esc(atkTwin() ? XR.Twin : rl(d.aw, 'blast') ? wrSay('blast', rl(d.aw, 'blast')) : wrSay('tor', rl(d.aw, 'tor')))}</p>${atkTgHtml(atkTargets())}<div class="row" style="margin-top:10px"><button class="pri" data-a="at-next">No other target</button></div>`;
+    return `<h4 class="ask">${atkTwin() ? 'Twin Torrent: shoot a second target?' : (rl(d.aw, 'blast') ? 'Blast' : 'Torrent') + ': another operative hit?'}</h4><p class="sm">${esc(atkTwin() ? XR.Twin : wrthOn() ? xrTxt('Wreathed') : rl(d.aw, 'blast') ? wrSay('blast', rl(d.aw, 'blast')) : wrSay('tor', rl(d.aw, 'tor')))}</p>${atkTgHtml(atkTargets())}<div class="row" style="margin-top:10px"><button class="pri" data-a="at-next">No other target</button></div>`;
   if (t.st === 'hot')
     return `<h4 class="ask">Hot: roll a D6 for ${esc(dOp(0).name)}</h4><p class="sm">Below ${t.hh}: it suffers twice the result as damage.</p><div class="d3b"><button class="pri" data-a="at-hot">🎲 Roll D6</button><span class="sm mut">or real dice:</span>${[1, 2, 3, 4, 5, 6].map(v => `<button class="mini" data-a="at-hot" data-v="${v}">${v}</button>`).join('')}</div>`;
   if (fight) {

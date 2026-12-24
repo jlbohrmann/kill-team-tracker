@@ -2,16 +2,16 @@
 /* ---------- Operator-Karte ---------- */
 function nOpExtra(s, o) {
   const G = g();
-  if (!G || !G.nm) return '';
+  if (!G) return '';
   let h = '';
   if (o.nem)
     h += `<div class="sm mut" style="margin-top:4px">Nemesis activations ${o.na || 0}/2${o.nem.player ? ' · ' + (o.apu || 0) + '/5AP' : ''}</div>`;
   const b = [];
-  if (s === 0 && (o.esc || G.nm === 'amb1' || (G.nm === 'jo3' && G.mv.extr)) && !o.inc)
+  if (s === 0 && (o.esc || escEdge()) && !o.inc)
     b.push(
       `<button data-a="n:esc" data-s="${s}" data-id="${o.id}" class="tk ${o.esc ? 'on' : ''}">${o.esc ? 'Escaped ✓' : 'Escaped'}</button>`,
     );
-  if (s === nResSide() && !o.inc)
+  if (G.nm && s === nResSide() && !o.inc)
     b.push(
       `<button data-a="n:res2" data-s="${s}" data-id="${o.id}" class="tk ${o.res ? 'on' : ''}">${o.res ? 'Reserve ✓' : 'Reserve'}</button>`,
     );

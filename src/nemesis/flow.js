@@ -211,6 +211,10 @@ function nEnter(st) {
     G.ri = 0;
     nAdvance(true);
   }
+  if (st === 'endtp' && nScoreNow() && M.act && M.act[0][0] === 'Secure') {
+    [0, 1].forEach(x => (G.nvp[x][G.tp - 1] = nSecN(x) * (G.nm === 'no3' ? 2 : 1)));
+    log('VP from secured markers: ' + [0, 1].map(x => pname(x) + ' ' + G.nvp[x][G.tp - 1]).join(', '));
+  }
   if (st === 'end') {
     if (G.nm === 'no4')
       G.ops[nResSide()]
@@ -256,6 +260,33 @@ function nNext() {
   if (G.step === 'gambit') return ['Firefight', njo() ? 'You activate, the NPOs draw cards' : 'Alternate activating operatives'];
   return NEXTTXT[G.step];
 }
+/* answers at the end of this Turning Point: moves of the two markers (Strongpoint Assault), negotiation points (Negotiation) */
+const nMq = () => (g().mv.mq && g().mv.mq.tp === g().tp ? g().mv.mq.a.slice() : [null, null]);
+const nNq = () => (g().mv.nq && g().mv.nq.tp === g().tp ? g().mv.nq.a.slice() : [null, null]);
+const nIntrDue = () => {
+  const G = g();
+  return !!G.dk.intr && G.tp >= 2 && G.mv.intrTP !== G.tp && G.dk.intr.pile.length > 0;
+};
+const nExtDue = () => !!NMIS[g().nm].ext && g().tp >= 4 && g().mv.extTP !== g().tp;
+const nBetDue = () => {
+  const G = g();
+  return G.nm === 'arc1' && G.tp >= 2 && !G.mv.betr && !(G.mv.bet && G.mv.bet[0] === G.tp);
+};
+/* required steps that are still open, '' = none */
+function nReadyWhy() {
+  const G = g(),
+    n = G.ops.flat().find(o => o.nem && o.nem.alg === 'NECRON' && !o.inc && !o.esc && o.w < o.mw && !(o.lm && o.lm[0] === G.tp));
+  return nBetDue() ? 'First roll for the betrayal of the Archivist.' : n ? 'First roll for Living Metal of ' + n.name + '.' : '';
+}
+function nEndWhy() {
+  const G = g();
+  if (nIntrDue()) return 'First draw the intruder card.';
+  if (G.nm === 'jo4' && nMq().includes(null)) return 'First say what happens to both objective markers.';
+  if (G.nm === 'arc2' && nNq().includes(null)) return 'First enter the negotiation points of both players.';
+  if (nvs() && nScoreNow() && G.mv.vpok !== G.tp) return 'First check and confirm the VP of this Turning Point.';
+  if (nExtDue()) return 'First decide about the roll for another Turning Point.';
+  return '';
+}
 function nCanAdv() {
   const G = g();
   if (G.step === 'pre-setup') {
@@ -264,6 +295,8 @@ function nCanAdv() {
   }
   if (G.step === 'pre-deploy') return nResWhy();
   if (G.step === 'init' && G.nm === 'amb1') return G.mv.order ? '' : 'Determine the order of the three sides.';
+  if (G.step === 'ready') return nReadyWhy() || null;
+  if (G.step === 'endtp') return nEndWhy();
   if (G.step === 'fire') {
     if (G.act) return 'First finish the current activation.';
     if (G.cur) return 'First resolve the drawn card.';
@@ -511,6 +544,8 @@ function nOpBtn(s, o, a, apl) {
   return ffCard(s, o, actBtn(s, o, a, 'Activate', apl ? `data-v="${apl}"` : ''), n);
 }
 /* ---------- Verstärkung ---------- */
+/* can any NPO of the faction be paid from the pool? */
+const nReinCan = () => Object.values(NPOD).some(d => d[0] === nC().nalg && d[6] <= g().pool + 1e-9);
 function nReinHtml(inCard) {
   const G = g(),
     C = nC();

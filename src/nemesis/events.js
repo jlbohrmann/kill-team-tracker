@@ -267,6 +267,11 @@ function onNemClick(a, t) {
       push();
       nGam(0);
       return true;
+    case 'reinok':
+      push();
+      G.mv.rein = 0;
+      gbUsed(1);
+      return true;
     case 'betr': {
       push();
       const md = (G.mv.bm1 ? 1 : 0) + (G.tp === 3 || G.tp === 4 ? 1 : 0) + (G.mv.carry ? 2 : 0),
@@ -289,7 +294,7 @@ function onNemClick(a, t) {
       o.esc = !o.esc;
       if (o.esc) o.st = 'X';
       log(o.name + (o.esc ? ' has escaped' : ' is back in the killzone'));
-      if (G.step === 'fire' && !G.act && !G.cur) nAdvance(true);
+      if (nem() && G.step === 'fire' && !G.act && !G.cur) nAdvance(true);
       return true;
     }
     case 'res2': {
@@ -385,11 +390,32 @@ function onNemClick(a, t) {
       push();
       nSecure(+t.dataset.i);
       return true;
-    case 'secvp':
+    case 'vpok':
       push();
-      [0, 1].forEach(x => (G.nvp[x][G.tp - 1] = nSecN(x) * (G.nm === 'no3' ? 2 : 1)));
-      log('VP from secured markers: ' + [0, 1].map(x => pname(x) + ' ' + G.nvp[x][G.tp - 1]).join(', '));
+      G.mv.vpok = G.mv.vpok === G.tp ? 0 : G.tp;
       return true;
+    case 'mq': {
+      push();
+      const i = +t.dataset.i,
+        v = +t.dataset.v,
+        q = nMq();
+      if (q[i] != null) G.mv.mk[i] -= q[i];
+      G.mv.mk[i] += v;
+      q[i] = v;
+      G.mv.mq = { tp: G.tp, a: q };
+      log('Objective marker ' + 'AB'[i] + (v ? ' moves to position ' : ' stays on position ') + G.mv.mk[i]);
+      return true;
+    }
+    case 'nq': {
+      push();
+      const v = +t.dataset.v,
+        q = nNq();
+      G.mv.neg[s] = Math.max(0, G.mv.neg[s] - (q[s] || 0)) + v;
+      q[s] = v;
+      G.mv.nq = { tp: G.tp, a: q };
+      log(pname(s) + ' gains ' + v + ' negotiation point' + (v === 1 ? '' : 's'));
+      return true;
+    }
     case 'resup': {
       push();
       const a = G.act,
@@ -411,13 +437,16 @@ function onNemClick(a, t) {
     case 'vp':
       push();
       G.nvp[s][G.tp - 1] = Math.max(0, G.nvp[s][G.tp - 1] + +t.dataset.d);
+      G.mv.vpok = 0;
       return true;
     case 'ext': {
       push();
-      const r = d6();
+      const v = t.dataset.v,
+        r = v === 'no' ? 0 : +v || d6();
       G.mv.extR = r;
+      G.mv.extTP = G.tp;
       G.mv.ext = r >= 3;
-      log('Besieged: D6 ' + r + (r >= 3 ? ', another TP follows' : ', the battle ends'));
+      log('Besieged: ' + (r ? 'D6 ' + r : 'no roll') + (r >= 3 ? ', another TP follows' : ', the battle ends'));
       return true;
     }
     case 'end':
@@ -504,7 +533,9 @@ function nGam(r) {
   G.pool += n;
   G.mv.gamTP = G.tp;
   log('NPO gambit: +' + n + ' points into the reinforcement pool (now ' + fpt(G.pool) + ')');
-  gbUsed(1);
+  /* the NPOs that can be set up now come first, then it is the other side's turn */
+  if (nReinCan()) G.mv.rein = 1;
+  else gbUsed(1);
 }
 function nHeal(id, r) {
   const G = g(),

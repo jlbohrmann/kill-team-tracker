@@ -84,11 +84,12 @@ function kzSel() {
 }
 function layoutSel() {
   const C = S.cfg;
-  const pk = ML(C.mode) === 'pvp' ? C.pack : '';
+  const pk = ML(C.mode) === 'pvp' ? C.pack : '',
+    own = nLayId(); // a mission of the Nemesis Dossier is only played on its own map
   const sl = laySlots(C.kz).filter(
-    x => x[2] === pk || (pk === 'prelim' && !!PKS[x[2]]) || x[2] === 'eigen' || (x[2] === 'nem' && nem()) || C.layout === x[0],
+    x => x[2] === pk || (pk === 'prelim' && !!PKS[x[2]]) || x[2] === 'eigen' || (x[2] === 'nem' && nem() && (x[0] === own || !hasLay(own))) || C.layout === x[0],
   );
-  return `<label class="f">Layout<span class="selib"><select data-f="layout"><option value="">${defLayId() ? 'Default: ' + layName(defLayId()) : 'No map'}</option>${sl.map(x => `<option value="${x[0]}" ${C.layout === x[0] ? 'selected' : ''}${isPre(x[0]) ? ' style="font-style:italic"' : ''}>${esc(x[1])}${isPre(x[0]) ? ' – preliminary map' : layTag(x[0])}</option>`).join('')}</select>${nem() ? '' : ib('su|map', 'About the maps')}</span></label>`;
+  return `<label class="f">Layout<span class="selib"><select data-f="layout">${hasLay(own) ? '' : `<option value="">${defLayId() ? 'Default: ' + layName(defLayId()) : 'No map'}</option>`}${sl.map(x => `<option value="${x[0]}" ${C.layout === x[0] ? 'selected' : ''}${isPre(x[0]) ? ' style="font-style:italic"' : ''}>${esc(x[1])}${isPre(x[0]) ? ' – preliminary map' : layTag(x[0])}</option>`).join('')}</select>${nem() ? '' : ib('su|map', 'About the maps')}</span></label>`;
 }
 function layoutNote() {
   const C = S.cfg;

@@ -1,4 +1,7 @@
 /* example/20-compile: Builds the states from the steps; pop-ups */
+/* order in the list: Preliminary Ops, Approved Ops by year, then the games against NPOs (the files are in the order they build on each other) */
+const SCNO = ['prelim', 'ao24', 'pvp', 'ao26', 'pve', 'njo'];
+SCNL.sort((a, b) => SCNO.indexOf(a) - SCNO.indexOf(b));
 useScn(SCNL[0]);
 /* ---------- compile all steps into states ---------- */
 KX.compile = function () {
@@ -22,6 +25,7 @@ KX.compile = function () {
   if (WARN.length && window.console) console.warn('KTEX: ' + WARN.join('\n'));
   KX.warn = WARN;
   KX.ground = ground;
+  KX.lay = () => LAY;
   return out;
 };
 KX.chapters = () => CH.map(([i, n]) => [i, i + 1 + '. ' + n]);
@@ -62,7 +66,7 @@ KX.info = function (sel, S, i) {
               'cannot be shot while in cover, but may not shoot (except Silent weapons) or charge.',
       );
     return `<h4 style="color:${SIDET(o.s)}">${esc(o.sh)} · ${esc(dc.n)}</h4><div class="st">${SIDE[o.s].n} · ${stt}</div>${nt ? `<div class="now">${nt}</div>` : ''}
-  <div>${dc.ctl ? `Control <b>${dc.ctl}</b> (APL ${dc.apl} only when the card or rule says)` : `APL <b>${dc.apl}</b>`} · Move <b>${dc.mv}"</b> · Save <b>${dc.sv}+</b> · Wounds <b>${dc.w}</b> · Base ${dc.base || '40 mm'}</div>${dc.beh ? `<div class="now"><b>${esc(dc.beh[0])}:</b> ${dc.beh[1]}</div>` : ''}${wtable(dc)}
+  <div>${dc.ctl ? `Control <b>${dc.ctl}</b> (APL ${dc.apl} only when the card or rule says)` : `APL <b>${dc.apl}</b>`} · Move <b>${dc.mv}"</b> · Save <b>${dc.sv}+</b> · Wounds <b>${dc.w}</b> · Base ${dc.base}</div>${dc.beh ? `<div class="now"><b>${esc(dc.beh[0])}:</b> ${dc.beh[1]}</div>` : ''}${wtable(dc)}
   ${dc.ab.length ? UL(dc.ab.map(([a, b]) => `<b>${esc(a)}:</b> ${b}`)) : ''}<ul>${now.map(x => `<li>${x}</li>`).join('')}</ul>
   ${FAC[o.s] && FAC[o.s].length ? `<details><summary>${SIDE[o.s].npo ? 'NPO rules' : 'Faction rules'} ${SIDE[o.s].n}</summary>${UL(FAC[o.s].map(([a, b]) => `<b>${a}:</b> ${b}`))}</details>` : ''}`;
   }

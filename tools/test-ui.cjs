@@ -10,9 +10,9 @@
      --json FILE                          everything found, for a report
      --file F                             page under test, default source/artifact.html
    Fault = page scrolls sideways, text cut off, text outside its box, text or controls on top of each other, fields of one row not in line,
-   weak contrast (under 4.5:1), tap areas under 32 px on phones, "undefined"/"NaN" on the screen. Accepted exceptions: KNOWN below, each with its reason. */
+   weak contrast (under 4.5:1), selected buttons that look like the others, tap areas under 32 px on phones, "undefined"/"NaN" on the screen. Accepted exceptions: KNOWN below, each with its reason. */
 const { chromium } = require('playwright');
-const path = require('path'), fs = require('fs'), os = require('os');
+const path = require('path'), fs = require('fs'), os = require('os'), unmarked = require('./selected.cjs');
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i < 0 ? d : process.argv[i + 1]; };
 const has = n => process.argv.includes('--' + n);
 const FILE = path.resolve(arg('file', path.join(__dirname, '..', 'source', 'artifact.html'))), ONLY = arg('only', ''), SHOTS = arg('shots'), SCREENS = arg('screens');
@@ -38,6 +38,7 @@ function lib() {
   const lum = c => { const f = c.slice(0, 3).map(v => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2]; };
   const over = (a, b) => [0, 1, 2].map(i => a[i] * a[3] + b[i] * (1 - a[3])).concat(1);
   window.__check = root => {
+    window.__ev('kwRun()'); /* keywords are marked in the next frame otherwise */
     const out = [], add = (k, e, t) => { const r = R(e); if (!out.some(o => o.k === k && o.e === e)) out.push({ k, w: where(e), t: String(t || e.textContent || e.value || '').replace(/\s+/g, ' ').trim().slice(0, 90), e, b: [r.left + scrollX, r.top + scrollY, r.width, r.height] }); };
     const vis = e => { const r = R(e); return r.width > 0 && r.height > 0 && e.checkVisibility({ visibilityProperty: true }); }; /* also false inside closed <details> */
     if (document.documentElement.scrollWidth > innerWidth + 1) { const e = [...root.querySelectorAll('*')].filter(vis).sort((a, b) => R(b).right - R(a).right)[0]; add('page scrolls sideways', e || root); }
@@ -101,6 +102,33 @@ function lib() {
         } else if (b.r.top >= a.r.bottom - 2 && boxed(a.e) && boxed(b.e)) { const q = Math.abs(a.r.left - b.r.left); if (q > 1 && q < 8) add('left edges almost in line', b.e, q.toFixed(1) + ' px: ' + b.e.textContent.trim().slice(0, 50)); }
       }
     }
+    for (const [e, t] of window.__unmarked(root)) add('selection not visible', e, t);
+    /* names of rules (ploys, abilities, equipment ...): tappable, or an i that opens their text in the same box (for buttons and check boxes) */
+    if (!window.__names) {
+      const [TD, EQ, NTR, bare] = window.__ev('[TD, EQUIP, NTR, glBare]'), l = new Set();
+      Object.values(TD).forEach(t => { t.ploys.concat(t.fac, t.eq, ...t.ops.map(o => o.ab)).forEach(x => l.add(bare(x[0]))); });
+      EQ.forEach(x => l.add(bare(x[1]))); NTR.forEach(x => l.add(x[1]));
+      window.__names = new RegExp('(?<![\\w-])(' + [...l].sort((a, b) => b.length - a.length).map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?![\\w-])', 'g');
+      window.__title = {};
+      /* names of operatives, NPOs and weapons that contain such a word (Assault Intercessor Grenadier, Ritual blades) */
+      const [NPOC, NPOD, roster] = window.__ev('[NPOC, NPOD, S.cfg.p.flatMap(p => p.roster || [])]'), w = new Set(roster.map(o => o.name).concat('Tough,', 'Trooper, Tough', 'Drag to rotate'));
+      Object.values(TD).forEach(t => t.ops.forEach(o => { w.add(o.n); o.wp.forEach(x => w.add(x[0])); })); Object.values(NPOC).forEach(x => w.add(x[0])); Object.values(NPOD).forEach(x => { w.add(x[1]); (x[9] || []).forEach(y => w.add(y[0])); });
+      window.__other = new RegExp([...w].filter(Boolean).sort((a, b) => b.length - a.length).map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g');
+    }
+    const title = k => (k in window.__title ? window.__title[k] : (window.__title[k] = (() => { try { return (window.__ev('infoContent')(k) || {}).t || ''; } catch (e) { return ''; } })()));
+    const opens = (box, n) => [...box.querySelectorAll('[data-a=info][data-k]')].some(e => e.textContent.trim() === n || title(e.dataset.k).includes(n) || (e.dataset.k === 'kw|sang' && window.__ev('GLSANG').includes(n))); /* parts of Sanguavitae share one text */
+    for (const x of new Set(T.map(x => x.n))) {
+      const e = x.parentElement; if (e.closest('.kw,a,select,h1,h2,#info-t,.legend,svg,[data-a=info],#kx h3,.kx-pc,.ctd>summary')) continue;
+      const ctl = e.closest('button,label,summary'); let first = 1;
+      for (const m of x.data.replace(window.__other, w => '_'.repeat(w.length)).matchAll(window.__names)) {
+        const n = m[1]; if (ctl && !first) break; first = 0; /* a button or check box explains its own rule, the text of that one links further */
+        if (root.id === 'info' && ((window.__ev('GLN')[n] || []).some(y => y.k === window.__ev('INFO_CUR')))) continue; /* the pop-up that is open */
+        if (e.matches('b,dt,h3,h4') && e.textContent.replace(/[:.]?\s*$/, '') === n && (e.parentElement.textContent.length > n.length + 40)) continue; /* its text follows */
+        if ((window.__ev('INFO_CUR') && root.id === 'info' && document.querySelector('#info-t').textContent.includes(n))) continue;
+        let b = e, ok = false; for (let i = 0; b && b !== root && i < 6 && !ok; i++, b = b.parentElement) { ok = opens(b, n); if (b.matches('.box,.pbox,.fc,li,details')) break; }
+        if (!ok) add('rule name without its text', e, n + ' in: ' + x.data.trim().slice(0, 60));
+      }
+    }
     /* contrast */
     const seen = new Set();
     for (const x of V) { if (seen.has(x.e)) continue; seen.add(x.e); if (x.e.closest('canvas,.legend,.hp') || x.e.closest(':disabled')) continue; let bg = [0, 0, 0, 0], st = [], op = 1; for (let e = x.e; e; e = e.parentElement) { const s = cs(e); op *= +s.opacity; const c = rgb(s.backgroundColor); if (c[3]) st.push(c); if (c[3] === 1) break; if (s.backgroundImage !== 'none') { st = null; break; } } if (!st) continue; bg = [26, 28, 25, 1]; st.reverse().forEach(c => (bg = over(c, bg))); const fgc = rgb(cs(x.e).color); fgc[3] *= op; const a = lum(over(fgc, bg)), b = lum(bg), q = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05), big = x.fs >= 24 || (x.fs >= 18.6 && +cs(x.e).fontWeight >= 700); if (q < (big ? 2 : 3)) add('unreadable contrast', x.e, q.toFixed(1) + ':1 ' + x.n.data); else if (q < (big ? 3 : 4.5)) add(op < 1 ? '~weak contrast (dimmed on purpose)' : 'weak contrast (under 4.5:1)', x.e, q.toFixed(1) + ':1 ' + x.n.data); }
@@ -129,7 +157,7 @@ function screens(mode, variant) {
   const pl = (t, i) => { const d = all.TD[t]; return { name: ['Alexander', 'Maximilian'][i], team: t, custom: '', tacArch: '', tac: '', tacCustom: '', equip: { ammo: 1, mines: 1, smoke: 1, ['f:' + ((d.eq || [])[0] || ['x'])[0]]: 1 }, ploys: [], roster: d.ops.map((o, k) => ({ id: 'r' + i + k, name: o.n, w: o.w, apl: o.apl, tpl: o.k })) }; };
   const nem = i => ({ on: true, pre: '', name: 'Redemptor Dreadnought', nick: 'Ironclad', alg: 'IMPERIUM', sz: 'L', beh: 'nG', wp: [all.NWP[0][0], all.NWP[1][0]], mod: {}, tr: [all.NTR[0][0]] });
   const L = [], add = (n, f, o) => L.push([n, f, o || {}]);
-  const base = x => { ev('hideInfo')(); Object.assign(S, { view: 'setup', stab: 'gen', tab: 'rules', g: null, hist: [], redo: [], dice: null, tut: { on: false, i: 0, ex: false } }); const p = pair(variant); S.cfg = Object.assign(S.cfg, { mode, pack: all.PACKLIST[variant % all.PACKLIST.length], kz: 'volkus', layout: '', crit: 'Secure', mission: Object.keys(all.MISSIONS)[variant % Object.keys(all.MISSIONS).length], fr: true, abl: true, secret: false, ok: [true, true], nst: [1, 2], nv: 'strat', nm: 'jo1', amb1: 12, nalg: 'IMPERIUM', p: p.map(pl), npo: Object.keys(all.NPOC).map((c, i) => ({ id: 'n' + i, card: c, name: all.NPOC[c][0] })), nem: /^n/.test(mode) ? [nem(0), nem(1)] : [null, null], nnpo: Object.keys(all.NPOD).filter(k => all.NPOD[k][0] === 'IMPERIUM').map((k, i) => ({ k, id: 'q' + i })), ...x }); [0, 1].forEach(i => { const t = Object.values(all.PACKS.ao26.tac || {}).flat()[i]; S.cfg.p[i].tac = t ? t[0] : ''; }); ev('[0, 1].forEach(ploySync)'); };
+  const base = x => { ev('hideInfo')(); Object.assign(S, { view: 'setup', stab: 'gen', tab: 'rules', g: null, free: null, hist: [], redo: [], dice: null, tut: { on: false, i: 0, ex: false } }); const p = pair(variant); S.cfg = Object.assign(S.cfg, { mode, pack: all.PACKLIST[variant % all.PACKLIST.length], kz: 'volkus', layout: '', crit: 'Secure', mission: Object.keys(all.MISSIONS)[variant % Object.keys(all.MISSIONS).length], fr: true, abl: true, secret: false, ok: [true, true], nst: [1, 2], nv: 'strat', nm: 'jo1', amb1: 12, nalg: 'IMPERIUM', p: p.map(pl), npo: Object.keys(all.NPOC).map((c, i) => ({ id: 'n' + i, card: c, name: all.NPOC[c][0] })), nem: /^n/.test(mode) ? [nem(0), nem(1)] : [null, null], nnpo: Object.keys(all.NPOD).filter(k => all.NPOD[k][0] === 'IMPERIUM').map((k, i) => ({ k, id: 'q' + i })), ...x }); [0, 1].forEach(i => { const t = Object.values(all.PACKS.ao26.tac || {}).flat()[i]; S.cfg.p[i].tac = t ? t[0] : ''; }); ev('[0, 1].forEach(ploySync)'); };
   const render = () => ev('render()');
   const tabs = (pre, t, prep) => t.forEach(k => add(`${pre} ${k}`, () => { prep(); S.tab = k; render(); }, { side: 1 }));
   /* setup */
@@ -183,10 +211,33 @@ function screens(mode, variant) {
     add(`${mode} set-up roll-off`, () => roll('pre-setup', 0));
     add(`${mode} one player has placed everything`, () => { game('pre-deploy', 1); tap('[data-a="o:dep"]'); });
   }
+  /* steps of single modes: guided NPO turn, end of the battle, answers at the end of a Turning Point, Scouting */
+  if (!variant) {
+    const press = s => { const e = [...document.querySelectorAll('#step ' + s)].find(e => !e.disabled); if (e) e.click(); return !!e; };
+    if (/^(pve|njo)$/.test(mode)) {
+      const npo = l => { const G = game('fire'); G.turn = 1; if (mode === 'njo') G.cur = { w: 'main', c: 1, ty: 'npo', ap: false, obj: null, bid: 1, bw: null }; ev('startAct')(1, G.ops[1].find(o => !o.nem).id, false); render(); l.forEach(press); };
+      const asked = ['[data-a=order][data-v=E]', '.crq [data-v="0"]'], no = '[data-a=at-no]';
+      [['order', []], ['first question', asked], ['second question', asked.concat(no)], ['after a move', asked.concat('.fch2 [data-k=chg],.fch2 [data-k=rep]')], ['nothing possible', asked.concat(Array(8).fill(no))]].forEach(([n, l]) => add(`${mode} NPO turn ${n}`, () => npo(l)));
+      add(`${mode} won roll-off`, () => { const G = game('init'); G.init = null; G.rollWin = null; render(); press('[data-a=rollwin]'); });
+      for (const [mn, mx] of mis) add(`${mode} ${mn} no operatives left`, () => { const G = game('fire', 2, mx); G.ops[0].forEach(o => { o.w = 0; o.inc = true; }); render(); });
+      for (const [mn, mx] of mis) add(`${mode} ${mn} reinforcements`, () => { const G = game('gambit', 2, mx); G.init = 1; G.gb = null; G.pool = 9; G.ops[1].forEach((o, i) => { if (i) { o.w = 0; o.inc = true; } }); render(); press('[data-a=d3]') || press('[data-a="n:gam"]') || press('[data-a=reinf]'); });
+    }
+    if (mode === 'pve') for (const mission of ['sabotage', 'escape']) add(`${mode} ${mission} action`, () => { const G = game('fire', 2, { mission }); ev('startAct')(0, G.ops[0][0].id, false); render(); ['[data-a=order][data-v=E]', '.crq [data-v="0"]', mission === 'escape' ? '[data-a=do][data-k=dash]' : '[data-a=do][data-k=mis]'].forEach(press); });
+    if (/^n/.test(mode)) for (const [mn, mx] of mis) add(`${mode} ${mn} answers at the end`, () => { game('endtp', 4, mx); ['[data-a="n:mq"]', '[data-a="n:nq"]', '[data-a="n:intr"]', '[data-a="n:vpok"]', '[data-a="n:ext"]'].forEach(press); });
+    if (mode === 'pvp') { const pk = all.PACKLIST.find(k => all.PACKS[k].scout); if (pk) for (const l of ['e', 'ee', 'rr', 'pp', 'er']) add(`${mode} scouting ${l}`, () => { game('pre-scout', 1, { pack: pk }); [...l].forEach(k => press(`[data-a=scout][data-k=${k}]`)); }); }
+  }
   tabs(`${mode} game, tab`, ['kz', 'ops', 'vp', 'ploy', 'rules'], () => { busy(game('fire')); });
   /* everything that is folded, unfolded */
   const unfold = s => document.querySelectorAll(s + ' details').forEach(d => (d.open = true));
   ['kz', 'ops', 'vp', 'ploy', 'rules', 'dice'].forEach(k => add(`${mode} game, tab ${k} unfolded`, () => { busy(game('fire')); S.tab = k; if (k === 'dice') { const d = ev('D()'); d.aop = S.g.ops[0][0].id; d.dop = S.g.ops[1][0].id; } render(); unfold('#side'); }, { side: 1 }));
+  /* free mode of the Dice tab: every team, all rules unfolded, half of them switched on, with a result */
+  if (!variant) for (const tab of ['dice', 'ploy']) Object.keys(ev('TD')).concat('_n').forEach((t, i, l) => ['shoot', 'fight'].forEach(m => (tab === 'dice' || m === 'shoot') && add(`${mode} free mode ${tab} ${t} ${m}`, () => {
+    busy(game('fire')); S.free = null; S.tab = tab; const F = ev('freeS')(); F.on = F.seen = 1; F.d.mode = m;
+    [t, l[(i + 1) % l.length]].forEach((x, j) => { ev('freeTeam')(j, x); ev('freePick')(j, ev('freeCards')(x)[0][0]); ev('freeCat')(x, F.op[j]).forEach((e, n) => { if (n % 2 && !e.x) F.fx[j][e.key] = 1; }); });
+    const s = S.g.ops[1][0]; F.tg = '1|' + s.id; F.op[1].id = [1, s.id]; render();
+    if (tab === 'dice') ['d-roll', 'd-fstart'].forEach(a => { const b = $(`#p-dice [data-a=${a}]`); if (b) b.click(); });
+    unfold('#side');
+  }, { side: 1 })));
   add(`${mode} fire pick unfolded`, () => { busy(game('fire')); render(); unfold('#step'); });
   ['p0', 'p1'].forEach(t => add(`${mode} setup ${t} unfolded`, () => { setup(); S.stab = t; render(); unfold('#setup'); }));
   for (const s of [0, 1]) { base(); ev('startGame()'); J(S.g.ops[s]).forEach((o, i) => ['shoot', 'fight'].forEach(m => add(`${mode} dice ${m} ${o.name}`, () => { const G = game('fire'); if (i % 2) busy(G); S.tab = 'dice'; const d = ev('D()'); Object.assign(d, { mode: m, as: s, ds: 1 - s, aop: G.ops[s][i].id, dop: G.ops[1 - s][0].id }); render(); const sel = [...document.querySelectorAll('#p-dice .wpick button')][0]; if (sel) sel.click(); if (i % 2 === 0) { const go = a => { const b = $(`#p-dice [data-a=${a}]`); if (b && !b.disabled) { b.click(); return true; } }; go('d-roll'); /* a fight goes on: two successes used, the third one chosen */ if (m === 'fight' && i % 4 === 0 && go('d-fstart')) { go('d-fpick'); go('d-strike'); go('d-fpick'); go('d-block') || go('d-strike'); go('d-fpick'); } } }, { side: 1 }))); }
@@ -209,6 +260,7 @@ const nap = p => p.evaluate(() => window.__ev('kwRun()'));
     await p.addInitScript(() => { window.confirm = () => true; window.open = () => null; Element.prototype.scrollIntoView = () => {}; /* smooth scrolling would go on during the next screen */ });
     /* the maps are not checked here: leave out the drawing, it costs most of the time */
     if (!SCREENS && !SHOTS) await p.addInitScript(() => { for (const k of ['fill', 'stroke', 'fillRect', 'strokeRect', 'clearRect', 'fillText', 'strokeText', 'drawImage', 'putImageData']) CanvasRenderingContext2D.prototype[k] = () => {}; });
+    await p.addInitScript(`window.__unmarked = ${unmarked};`);
     await p.addInitScript(lib);
     await p.goto('file://' + TMP);
     await p.addStyleTag({ content: '*{animation:none!important;transition:none!important}' });

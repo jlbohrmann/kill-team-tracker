@@ -2,6 +2,16 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v38 (2026-12-24)
+- Artifact version: `1798099242-a682`
+- Artifact SHA-256: `ff3d787a0234519f…`
+- Free mode in the Dice tab and the Ploys & Equipment tab: any team, operative, weapon, ploy, equipment and ability can be selected by hand. Ploys used in the Dice tab take effect by themselves, dice changed by hand are marked, Gore Tank with minus and plus, operatives list only active effects, undo and redo in the top banner on phones, every ability, effect and keyword opens its rule. Example missions: new Preliminary Ops example, uniform names and order.
+
+## v37 (2026-12-24)
+- Artifact version: `1798096045-fbae`
+- Artifact SHA-256: `7f7c60a4327023ae…`
+- Nemesis traits and NPO abilities work in the dice helper; NPO turns are guided one question at a time; the winner of the roll-off decides the initiative in all modes; missions against NPOs end as soon as they are decided; secret Scouting in Approved Ops 2024; damage outside of attacks asks who is hit; hints for kill teams that are not legal. All 123 weaknesses of the stress test report are fixed.
+
 ## v36 (2026-12-23)
 - Artifact version: `1798029138-3f5b`
 - Artifact SHA-256: `b591fe0275f33acd…`

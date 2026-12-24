@@ -19,22 +19,32 @@ function ctAct(s) {
   return [p.ct1, sec].filter(Boolean);
 }
 function ctHas(s, k) {
+  if (FRM) return fmL(s, 'ct:' + k).length > 1;
   return ctAct(s).includes(k);
 }
-/* chapter tactic of one operative: team tactics, Camo Cloak (Stealthy), Chapter Veteran */
+/* chapter tactic of one operative: team tactics, Camo Cloak (Stealthy), Chapter Veteran. A Nemesis has no faction keyword */
 function ctO(s, o, k) {
+  if (FRM) return !!fm(s, 'ct:' + k);
+  if (o && !isTeamOp(o)) return false;
   if (ctHas(s, k)) return true;
   if (!abOn() || !o || !isT(s, 'angel-of-death')) return false;
   if (o.tpl === 'es' && k === 'Stealthy') return true;
   return frOn() && /^(asg|isg)$/.test(o.tpl) && S.cfg.p[s].ctv === k;
 }
+/* the kill team has the Astartes rule: two Shoot or two Fight actions, counteracts regardless of its order */
 function astartes(s) {
-  return frOn() && (isT(s, 'angel-of-death') || isT(s, 'plague-marines'));
+  return frOn() && !!(tdOf(s) || {}).ast;
 }
 function dOp(side) {
   return G_op(side ? 'd' : 'a');
 }
+/* the operative on this side of the attack is a Nemesis or an NPO: rules, ploys and equipment of the kill team are not for it */
+const noFac = side => {
+  const o = dOp(side);
+  return !!o && !isTeamOp(o);
+};
 function abO(side, k) {
+  if (FRM) return !!fm(side, 'op:' + k);
   const o = dOp(side);
   return abOn() && !!o && o.tpl === k;
 }
@@ -44,10 +54,17 @@ function frActOf() {
     a = G && G.act;
   return a && a.s === d.as && a.id == d.aop ? a : null;
 }
+/* The operative that attacks counteracts. Counteracting is no activation (Core Rules): what only counts "during an activation" does not help it */
+const caNow = () => {
+  const a = frActOf();
+  return !!(a && a.ca);
+};
+const NOCA = 'Only during an activation, not when counteracting';
+/* why Sharpshooter does not apply to this shot, '' = it does */
 function frMoved() {
   const a = frActOf();
-  if (a) return a.acts.some(x => /^(chg|fb|rep)$/.test(x[0]));
-  return !!D().cond.mvd;
+  if (caNow()) return 'counteracting is no activation';
+  return (a ? a.acts.some(x => /^(chg|fb|rep)$/.test(x[0])) : D().cond.mvd) ? 'Charge, Fall Back or Reposition performed' : '';
 }
 function frSharp() {
   const d = D();
@@ -59,6 +76,7 @@ function frRl(w, k) {
   if (s == null) return 0;
   const side = w === d.aw ? 0 : 1,
     o = dOp(side);
+  if (FRM) return fmWr(side, k);
   if (d.mode === 'fight') {
     if (!side && (k === 'sev' || k === 'sho') && dFx(k)) return 1;
     if (k === 'ren' && ctO(s, o, 'Aggressive')) return 1;
@@ -96,9 +114,10 @@ function frRage() {
 }
 function atkOf(p) {
   const w = D()[p];
-  return (+w.atk || 0) + (p === 'aw' && frRage() ? 1 : 0);
+  return (+w.atk || 0) + fm(p === 'aw' ? 0 : 1, 'atk') + (p === 'aw' && frRage() ? 1 : 0);
 }
 function frNotes(side) {
+  if (FRM) return fmNotes(side);
   const d = D(),
     w = side ? d.dw : d.aw,
     s = side ? d.ds : d.as,
@@ -164,14 +183,14 @@ function frStealth(cs, cc, n, vimp) {
 }
 function abCherub() {
   const d = D(),
-    c = d.cond;
+    c = condNow();
   if (!abO(1, 'cher') || d.mode !== 'shoot' || c.tord !== 'C' || c.cover === 'none' || c.near2) return null;
   return ['Cherub', 'With a Conceal order and in cover it cannot be selected as a valid target (except within 2")'];
 }
 function abSv() {
   const d = D(),
     O = dOptE(1);
-  return Math.max(2, (+d.sv || 4) - (O.cvf && isT(d.ds, 'sanctifiers') ? 1 : 0) - (nArm() ? 1 : 0));
+  return Math.max(2, (+d.sv || 4) - ((O.cvf && isT(d.ds, 'sanctifiers')) || fm(1, 'sv') ? 1 : 0) - (nArm() ? 1 : 0));
 }
 function frHardy() {
   const d = D();
@@ -231,8 +250,10 @@ function sgvWhy(a, o, k) {
   if (a.ca && !SGV.find(x => x[0] === k)[3]) return 'Not during a counteraction';
   if ((k === 'man' && u.includes('fur')) || (k === 'fur' && u.includes('man')))
     return 'Mania and Fury cannot be used in the same activation';
-  if (k === 'rak' && !didAct(a, 'chg') && !a.obl) return 'Perform the Charge action first';
-  if (k === 'sur' && !didAct(a, 'chg') && !didAct(a, 'rep')) return 'With the Charge or Reposition action';
+  /* they belong to the move that was just made; a.obl = number of actions when Obsessive Bloodlust allowed a free Charge */
+  const last = (a.acts[a.acts.length - 1] || [])[0];
+  if (k === 'rak' && last !== 'chg' && !(a.obl && a.obl === a.acts.length)) return 'Right after the Charge action';
+  if (k === 'sur' && !/^(chg|rep)$/.test(last)) return 'With the Charge or Reposition action';
   return '';
 }
 function frOrator(s) {
@@ -247,10 +268,10 @@ function frActF(a, o) {
   let h = '';
   const s = a.s,
     n = [];
-  if (astartes(s)) n.push('<b>Astartes:</b> can perform two Shoot or two Fight actions.');
+  if (astartes(s) && !a.ca) n.push(`<b>Astartes:</b> can perform two Shoot or two Fight actions. One of two Shoot actions needs ${esc(tdOf(s).ast.t)}.`);
   if (ctO(s, o, 'Mobile')) n.push('<b>Mobile:</b> Fall Back costs 1 less AP; can Charge while within control range of an enemy operative.');
   if (ctO(s, o, 'Resolute')) n.push('<b>Resolute:</b> changes to its APL stat are ignored.');
-  if (isT(s, 'sanctifiers')) {
+  if (isT(s, 'sanctifiers') && !a.ca) {
     const r = frOrator(s);
     n.push(
       '<b>Sermon:</b> if activated within 3" of the ORATOR (6" if it\'s the Confessor), it benefits from the SERMON until the end of the activation.' +
@@ -260,11 +281,11 @@ function frActF(a, o) {
   if (n.length) h += `<p class="hint">${n.join(' ')}</p>`;
   if (isT(s, 'goremonger') && o.gore != null) {
     const G = g(),
-      bl = abOn() ? G.ops[1 - s].filter(x => !x.inc && x.tok && x.tok.bleed) : [];
-    const kf = abOn() && o.tpl === 'her';
-    h += `<div class="box" style="margin-bottom:8px"><h3>Gore Tank: ${['empty', 'half', 'full'][o.gore]}</h3><p class="sm" style="margin:0 0 4px">Sanguavitae (decreases the tank by one level):</p><div class="acts">${SGV.filter(x => !sgvWhy(a, o, x[0]))
+      bl = abOn() ? foeSides(s).flatMap(f => G.ops[f].filter(x => inKz(x) && x.tok && x.tok.bleed)) : [];
+    const kf = abOn() && o.tpl === 'her' && !a.ca;
+    h += `<div class="box" style="margin-bottom:8px"><h3>Sanguavitae${ib('kw|sang', 'Sanguavitae explain')}</h3><p class="sm" style="margin:0 0 4px">${o.gore ? 'Each one decreases the Gore Tank by one level.' : 'The Gore Tank is empty.'}</p><div class="acts">${SGV.filter(x => !sgvWhy(a, o, x[0]))
       .map(([k, nm, tx]) => `<button data-a="f:sv" data-k="${k}" title="${esc(tx)}">${nm}</button>`)
-      .join('')}${o.gore < 2 ? `<button data-a="f:gore" data-s="${s}" data-id="${o.id}">Gore Tank +1</button>` : ''}${kf && !o.gore && !a.kf ? '<button data-a="f:kf" title="Once per activation, if its Gore Tank is empty">Khorne’s Favour</button>' : ''}${o.gore < 2 ? bl.map(x => `<button data-a="f:bleed" data-id="${x.id}" title="Enemy operative within 8&quot; with a Bleeding token">Bleeding: ${esc(x.name)}</button>`).join('') : ''}</div><details class="sm"><summary>Effects</summary><ul class="rl">${SGV.map(x => `<li><b>${x[1]}:</b> ${esc(x[2])}</li>`).join('')}</ul></details><p class="hint">Each rule once per activation or counteraction, max. two, not Mania and Fury together. The tank increases when the operative incapacitates an operative within its control range, or visible to and within 2" of it. In melee the tracker counts this automatically.</p></div>`;
+      .join('')}${kf && !o.gore && !a.kf ? `<span class="pw"><button data-a="f:kf" title="Once per activation, if its Gore Tank is empty">Khorne’s Favour<i>Gore Tank +1</i></button>${nib('Khorne’s Favour', s)}</span>` : ''}${o.gore < 2 ? bl.map(x => `<span class="pw"><button data-a="f:bleed" data-id="${x.id}" title="Enemy operative within 8&quot; with a Bleeding token">Bleeding: ${esc(x.name)}<i>Gore Tank +1</i></button>${ib('kw|bleed', 'Bleeding explain')}</span>`).join('') : ''}</div><details class="sm"><summary>Effects</summary><ul class="rl">${SGV.map(x => `<li><b>${x[1]}:</b> ${esc(x[2])}</li>`).join('')}</ul></details><p class="hint">Each rule once per activation or counteraction, max. two, not Mania and Fury together. The tank increases when the operative incapacitates an operative within its control range, or visible to and within 2" of it. In melee the tracker counts this automatically.</p></div>`;
   }
   return h;
 }
@@ -287,7 +308,7 @@ function frGambit(only) {
   if (frOn())
     [only].forEach(s => {
       if (!isT(s, 'sanctifiers')) return;
-      const al = alive(s),
+      const al = alive(s).filter(isTeamOp),
         conf = al.find(o => o.tpl === 'conf'),
         r = frOrator(s);
       const opts = conf ? [conf] : al;
@@ -299,20 +320,21 @@ function frGambit(only) {
 }
 /* dice section */
 function frOptHtml(w) {
-  return (frOn() ? frOptF(w) : '') + rangeHtml(w) + abOptHtml(w);
+  return (frOn() ? frOptF(w) : '') + rangeHtml(w) + abOptHtml(w) + nOptHtml(w);
 }
 function frOptF(w) {
   const d = D(),
     shoot = d.mode === 'shoot',
     s = w ? d.ds : d.as;
   let h = '';
+  if (noFac(w)) return h;
   const ct = ctAct(s);
   if (ct.length) h += `<p class="hint">Chapter Tactics: ${ct.map(esc).join(', ')}</p>`;
   if (!w && shoot && ctO(s, dOp(0), 'Sharpshooter') && /bolt/i.test(d.aw.n || '')) {
     if (frActOf())
-      h += `<p class="hint">Sharpshooter: ${frMoved() ? 'not active (Charge, Fall Back or Reposition performed)' : 'active'}</p>`;
+      h += `<p class="hint">Sharpshooter: ${frMoved() ? `not active (${frMoved()})` : 'active'}</p>`;
     else
-      h += `<label class="ckl"><input type="checkbox" data-df="cond.mvd" ${d.cond.mvd ? 'checked' : ''}> Charge, Fall Back or Reposition performed this activation (Sharpshooter)</label>`;
+      h += `<label class="ckl"><input type="checkbox" data-df="cond.mvd" ${d.cond.mvd ? 'checked' : ''}> Charge, Fall Back or Reposition performed this activation, or it counteracts (Sharpshooter)</label>`;
   }
   if (w && shoot && ctO(s, dOp(1), 'Stealthy') && !(abCamo() && ctHas(s, 'Stealthy')))
     h += `<label class="f" style="margin-top:6px">Stealthy (Chapter Tactic)<select data-df="cond.stl"><option value="extra" ${d.cond.stl !== 'crit' ? 'selected' : ''}>1 additional cover save</option><option value="crit" ${d.cond.stl === 'crit' ? 'selected' : ''}>Cover save as a critical success</option></select></label>`;
@@ -342,14 +364,19 @@ function ctSel(i) {
     `<option value="">Select …</option>${Object.keys(CTX)
       .map(x => `<option ${v === x ? 'selected' : ''}>${esc(x)}</option>`)
       .join('')}`;
-  const vet = abOn() && p.roster.some(r => /^(asg|isg)$/.test(r.tpl));
-  return `<div class="fg" style="margin-top:8px"><label class="f">Primary Chapter Tactic<span class="selib"><select data-fr="ct1" data-i="${i}">${o(p.ct1)}</select>${ib('cts|' + i, 'Explain Chapter Tactics')}</span></label><label class="f">Secondary Chapter Tactic<span class="selib"><select data-fr="ct2" data-i="${i}">${o(p.ct2)}</select>${ib('cts|' + i, 'Explain Chapter Tactics')}</span></label>${vet ? `<label class="f">Chapter Veteran (Sergeant only)<span class="selib"><select data-fr="ctv" data-i="${i}">${o(p.ctv)}</select>${ib('cts|' + i, 'Explain Chapter Tactics')}</span></label>` : ''}</div>${p.ct1 && p.ct1 === p.ct2 ? '<p class="hint">Primary and secondary should differ; multiple instances of the same Chapter Tactic aren\'t cumulative.</p>' : ''}`;
+  const vet = ctVet(i),
+    same = [p.ct1, p.ct2, vet && p.ctv].filter(Boolean);
+  return `<div class="fg" style="margin-top:8px"><label class="f">Primary Chapter Tactic<span class="selib"><select data-fr="ct1" data-i="${i}">${o(p.ct1)}</select>${ib('cts|' + i, 'Explain Chapter Tactics')}</span></label><label class="f">Secondary Chapter Tactic<span class="selib"><select data-fr="ct2" data-i="${i}">${o(p.ct2)}</select>${ib('cts|' + i, 'Explain Chapter Tactics')}</span></label>${vet ? `<label class="f">Chapter Veteran (Sergeant only)<span class="selib"><select data-fr="ctv" data-i="${i}">${o(p.ctv)}</select>${nib('Chapter Veteran', i)}</span></label>` : ''}</div>${new Set(same).size < same.length ? '<p class="hint">Select different Chapter Tactics: having the same one twice changes nothing.</p>' : ''}`;
 }
+/* Chapter Veteran: the kill team has a Sergeant, who gets one more Chapter Tactic */
+const ctVet = i => frOn() && abOn() && isT(i, 'angel-of-death') && S.cfg.p[i].roster.some(r => /^(asg|isg)$/.test(r.tpl));
+const ctVetWhy = i => (ctVet(i) && !S.cfg.p[i].ctv ? 'Select the additional Chapter Tactic of the Sergeant (Chapter Veteran) for ' + pname(i) + '.' : '');
 function frProblem() {
   if (!frOn()) return '';
   for (const i of [0, 1]) {
     const p = S.cfg.p[i];
     if (isT(i, 'angel-of-death') && (!p.ct1 || !p.ct2)) return 'Select the Chapter Tactics for ' + pname(i) + '.';
+    if (!lateSel() && ctVetWhy(i)) return ctVetWhy(i);
   }
   return '';
 }

@@ -18,7 +18,6 @@ const TEXT = {
     'Icon Bearer': 'control of markers, decided on the table',
   },
   goremonger: {
-    'Hunt for Blood': 'one operative makes a free Charge of 3" on the table',
     'Climbing Picks': 'movement on terrain',
   },
   sanctifiers: {

@@ -9,6 +9,8 @@ const XR = {
   Ritual: 'The first time you inflict damage in the sequence, you can increase this operative\'s Gore Tank.',
   Drag: 'Before damage, move the target up to 2" per unblocked success towards this operative, as close as possible.',
 };
+/* what a weapon rule of a kill team does, also from the list of keywords (rules/keywords) */
+const xrTxt = x => (/^Range/.test(x) ? 'Only targets within ' + x.slice(6) + '.' : XR[x.split(' ')[0]] || (KW.find(e => e[4] && new RegExp('^(?:' + e[1] + ')$').test(x)) || [])[4] || 'Team rule, see team page.');
 function inPlay(k) {
   const a = S.cfg.p.map((p, i) => (i == 1 && pve() ? '' : p.team)).filter(x => TD[x]);
   return !a.length || a.includes(k);
@@ -118,7 +120,7 @@ function autoOpt(w) {
   dOpt(w);
   const s = w ? d.ds : d.as,
     o = G_op(w ? 'd' : 'a'),
-    td = tdOf(s),
+    td = noFac(w) ? null : tdOf(s),
     t = tplOf(s, o);
   d.opt[w] = Object.assign({}, (frOn() && td && td.def) || {}, (abOn() && t && t.def) || {});
   if (o && frOn()) d.opt[w].pois = !!(o.tok && o.tok.poison);
@@ -180,10 +182,11 @@ function wpPick(w) {
   const cur = d[w ? 'dw' : 'aw'].n,
     act = w ? null : frActOf(),
     no = list.map(x => [x[0], wpNo(act, s, o, x)]).filter(x => x[1]),
-    left = x => (useOf(s, o, x) || {}).left;
+    left = x => (useOf(s, o, x) || {}).left,
+    note = x => (l => (l.length ? `<i>${l.join(' · ')}</i>` : ''))([left(x) && left(x) + ' left', act && ty === 'R' && shotMore(act, o, x) && '+1AP'].filter(Boolean));
   if (!t && !list.length) return '';
   return list.length
-    ? `<div class="wpick"><span class="sm mut">Weapons of ${esc(n)}:</span><div class="acts">${list.map(x => `<button data-a="d-wp" data-w="${w ? 'dw' : 'aw'}" data-n="${esc(x[0])}" class="${cur === x[0] ? 'on' : ''}" ${no.some(y => y[0] === x[0]) ? 'disabled' : ''}>${esc(x[0])}<i>${x[2]}× ${x[3]}+ ${x[4]}/${x[5]}${left(x) ? ` · ${left(x)} left` : ''}</i></button>`).join('')}</div>${no.length ? `<p class="hint">Not possible now: ${no.map(y => esc(y[0] + ' (' + y[1] + ')')).join(' · ')}.</p>` : ''}</div>`
+    ? `<div class="wpick"><span class="sm mut">Weapons of ${esc(n)}:</span><div class="acts">${list.map(x => `<button data-a="d-wp" data-w="${w ? 'dw' : 'aw'}" data-n="${esc(x[0])}" class="${cur === x[0] ? 'on' : ''}" ${no.some(y => y[0] === x[0]) ? 'disabled' : ''}>${esc(x[0])}<i>${x[2]}× ${x[3]}+ ${x[4]}/${x[5]}</i>${note(x)}</button>`).join('')}</div>${no.length ? `<p class="hint">Not possible now: ${no.map(y => esc(y[0] + ' (' + y[1] + ')')).join(' · ')}.</p>` : ''}</div>`
     : `<p class="hint">${esc(n)} has no ${ty === 'R' ? 'ranged' : 'Melee'} weapon.</p>`;
 }
 /* a thrown melee weapon has the same name as the weapon itself: the type decides */
@@ -200,7 +203,12 @@ function effDmg(p, tw) {
     cd = +w.cd || 0;
   const L = [];
   const O = dOptE(tw);
-  if (((w.x || []).includes('Toxic') || abBlight(p)) && O.pois) {
+  if (nOn(1 - tw, 'mob')) {
+    nd++;
+    cd++;
+    L.push(['Mob', 'Dmg +1 → ' + nd + '/' + cd]);
+  }
+  if (((w.x || []).includes('Toxic') || abBlight(p) || fm(1 - tw, 'tox')) && O.pois) {
     nd++;
     cd++;
     L.push(['Toxic', 'Target has Poison: Dmg +1 → ' + nd + '/' + cd]);
@@ -228,12 +236,12 @@ function effDmg(p, tw) {
 function optHtml(w) {
   const O = dOpt(w),
     shoot = D().mode === 'shoot';
-  const F = frOn(),
+  const F = frOn() && !noFac(w),
     sw = w ? D().ds : D().as,
     so = w ? D().as : D().ds;
   const c5 = w && shoot ? autoCrit5() : '';
   const it = [
-    F && isT(so, 'plague-marines') ? ['pois', 'Has a Poison token (for Toxic)'] : null,
+    frOn() && !noFac(1 - w) && isT(so, 'plague-marines') ? ['pois', `Toxic: has a Poison token ${ib('kw|tox', 'Toxic explain')}`] : null,
     shoot && w ? ['dcrit5', 'Critical save on 5+' + (c5 ? ` <span class="mut">· set automatically: ${esc(c5)}</span>` : ''), c5] : null,
     F && isT(sw, 'sanctifiers') ? ['red4', 'Sermon active: Dmg of 4+ reduced by 1'] : null,
     F && isT(sw, 'plague-marines') ? ['dr', 'Disgustingly Resilient (D6 per attack dice with 3+ damage)'] : null,
@@ -249,8 +257,7 @@ function xRules(w) {
     ? `<ul class="sm rl">${w.x
         .map(x => {
           const k = x.split(' ')[0];
-          const r = /^Range/.test(x) ? 'Only targets within ' + x.slice(6) + '.' : XR[k] || 'Team rule, see team page.';
-          return `<li><b>${esc(x)}:</b> ${esc(r)}${!frOn() && /^(Poison|Toxic|Blaze)$/.test(k) ? ' <i class="mut">Faction rules off: not applied.</i>' : ''}</li>`;
+          return `<li><b>${esc(x)}:</b> ${esc(xrTxt(x))}${!frOn() && /^(Poison|Toxic|Blaze)$/.test(k) ? ' <i class="mut">Faction rules off: not applied.</i>' : ''}</li>`;
         })
         .join('')}</ul>`
     : '';

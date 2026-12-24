@@ -108,7 +108,7 @@ const near = (a, b, t = 1.5) => Math.hypot(a[0] - b[0], a[1] - b[1]) < t;
   const views = [
     ['killzone 3D', '#kz', () => m.evaluate(() => document.querySelector('#kzbar [data-kz="iso"]').click()), '#kzctr'],
     ['killzone map', '#kz', () => m.evaluate(() => document.querySelector('#kzbar [data-kz="map"]').click()), '#kzctr'],
-    ['example 3D', '#kx-cv', () => m.evaluate(() => KTEX.open(5)), '#kx-ctr'],
+    ['example 3D', '#kx-cv', () => m.evaluate(() => KTEX.open(5, 'pvp')), '#kx-ctr'],
     ['example map', '#kx-cv', () => m.click('#kx-view'), '#kx-ctr'],
   ];
   await m.click('[data-tab="kz"]').catch(() => {});
@@ -188,7 +188,7 @@ const near = (a, b, t = 1.5) => Math.hypot(a[0] - b[0], a[1] - b[1]) < t;
   }
 
   /* after moving, the picture must come back in full resolution */
-  if (ONLY === 'killzone') await m.evaluate(() => KTEX.open(5));
+  if (ONLY === 'killzone') await m.evaluate(() => KTEX.open(5, 'pvp'));
   else await m.click('#kx-view');
   await m.waitForTimeout(500);
   await m.evaluate(() => KTEX._set({ yaw: 1 }));

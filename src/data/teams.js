@@ -184,6 +184,8 @@ const TD = {
         'During its activation, each friendly Angels of Death operative can perform either two Shoot actions or two Fight actions. With two Shoot actions, a bolt weapon must be selected for at least one of them. If both use the bolt sniper rifle, or both use the heavy bolter, the second action costs 1 additional AP. Each friendly Angels of Death operative can counteract regardless of its order.',
       ],
     ],
+    /* the team has the Astartes rule; what the weapons of two Shoot actions have to be: shot2 in rules/action-limits */
+    ast: { one: 'bolt', t: 'a bolt weapon', more: '^(heavy bolter|bolt sniper rifle)' },
     ploys: [
       ['Combat Doctrine', 'S', 'Select Devastator, Tactical or Assault: matching weapons gain Balanced.'],
       ['And They Shall Know No Fear', 'S', 'Ignore stat changes from being injured.'],
@@ -324,6 +326,7 @@ const TD = {
       ['Toxic', 'Whenever the operative uses this weapon against an enemy operative that had one of your Poison tokens at the start of the action, add 1 to both Dmg stats of the weapon.'],
       ['Disgustingly Resilient', 'Whenever an attack dice inflicts damage of 3 or more on a friendly Plague Marine, roll one D6: on a 4+, subtract 1 from that damage.'],
     ],
+    ast: { one: '^(bolt pistol|boltgun)$|psychic', t: 'a bolt pistol, a boltgun or a PSYCHIC weapon', once: 'psychic' },
     ploys: [
       ['Contagion', 'S', 'Enemy operatives near poisoned enemies or Icon Bearers: reduced Move, worse Hit.'],
       ['Lumbering Death', 'S', 'Weapons gain Ceaseless if the operative has moved no more than 3".'],
@@ -413,7 +416,7 @@ const TD = {
             'Drag',
             'Weapon rule of the ranged fleshskewer. At the start of the Resolve Attack Dice step, before inflicting damage, you can move the target up to x", where x is your number of unblocked successes multiplied by 2. It must end as close as possible to this operative for the distance you choose. Move in straight-line increments, each rounded up to the nearest inch; ignore vertical distance when it drops. Then you can discard any of your unblocked successes.',
           ],
-          ['Gore-Fuel (1AP)', 'Decrease this operative\'s Gore Tank. Until it uses any profile of its fleshskewer, all profiles of it have the Severe weapon rule.'],
+          ['Gore-Fuel (1AP)', 'Decrease this operative\'s Gore Tank. Until it uses any profile of its fleshskewer, all profiles of it have the Severe weapon rule. Not while within control range of an enemy operative, and not if its Gore Tank is empty.'],
         ],
       },
       {
@@ -521,6 +524,7 @@ const TD = {
       },
       {
         k: 'cher',
+        must: 1,
         n: 'Sanctifier Cherub',
         apl: 2,
         mv: 7,
@@ -570,7 +574,7 @@ const TD = {
         ],
         ab: [
           ['Bladed Stance', 'Whenever this operative is fighting or retaliating, you can resolve one of your successes before the normal order. That success must be used to block.'],
-          ['Trained Assassin (1AP)', 'Changes its order.'],
+          ['Trained Assassin (1AP)', 'Changes its order. Not while within control range of an enemy operative.'],
         ],
       },
       {

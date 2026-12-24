@@ -45,6 +45,8 @@ function nRoles(id) {
 function nemDef(alg) {
   return { on: true, pre: '', name: '', nick: '', alg: alg || 'IMPERIUM', sz: 'M', beh: 'nG', wp: [], mod: {}, tr: [] };
 }
+/* the only allegiance that a Nemesis can have: the one of its kill team, or of the other NPOs; '' = the kill team is not known */
+const nemAlg = s => (s === 1 && ML(S.cfg.mode) === 'njo' ? S.cfg.nalg : teamAlg(S.cfg.p[s].team));
 function nemGet(s) {
   const C = nC();
   if (!C.nem[s]) C.nem[s] = nemDef(s === 1 && ML(C.mode) === 'njo' ? C.nalg : 'IMPERIUM');
@@ -53,7 +55,8 @@ function nemGet(s) {
   if (!Array.isArray(c.tr)) c.tr = [];
   if (!c.mod) c.mod = {};
   if (!NSZ[c.sz]) c.sz = 'M';
-  if (!NALG[c.alg]) c.alg = 'IMPERIUM';
+  c.alg = nemAlg(s) || (NALG[c.alg] ? c.alg : 'IMPERIUM');
+  if (c.pre && (NPRE[c.pre] || {}).alg !== c.alg) c.pre = '';
   return c;
 }
 function nemOn(s) {
@@ -91,7 +94,7 @@ function nemProf(c) {
         atk++;
         n = 'Paired ' + n;
       }
-      if (ty === 'R' && (fury || ork)) hit = Math.min(6, hit + 1);
+      if (ty === 'R') hit = Math.min(6, hit + (fury ? 1 : 0) + (ork ? 1 : 0));
       if (ty === 'M' && fury) {
         if (rr.includes('Ceaseless')) rr = rr.map(x => (x === 'Ceaseless' ? 'Relentless' : x));
         else if (!rr.includes('Relentless')) rr.push('Ceaseless');

@@ -8,27 +8,34 @@ Never read or edit `index.html`, `source/`, `download/`, `versions/` (generated,
 2. Edit the file in `src/`. Texts are English only. Maps: `src/killzones/volkus.js`, one line per map (where each piece stands);
    the shapes of the terrain pieces A-N: `src/shared/volkus-pieces.js` (one definition for all maps).
    Their surface (rivets, pipes, stones; drawing only, no effect on lines of sight): `src/shared/volkus-detail.js`. Touch handling: `src/shared/fingers.js`.
-   Example game steps: `src/example/1x-*.js`. App-only parts (⋯ menu, backup, offline): `src/app/`.
+   Example missions: one file each in `src/example/` (2025: `1x-*.js`), order of the list: `SCNO` in `20-compile.js`; Player 1 red, Player 2 blue, NPOs green (`sides()`),
+   base sizes come from `base` of the datacard. App-only parts (⋯ menu, backup, offline): `src/app/`.
 3. `python3 tools/build.py && node tools/test.cjs && node tools/test-flow.cjs` (about 40 s: random clicks in all modes, all example steps, movement rules; then the scripted game flow: undo, gambits, action limits, re-rolls, D3).
    Activation: fixed steps and the moment of every Firefight Ploy (table `MOM`) in `src/ui/activation.js`, guided attacks in `src/dice/attack.js`;
    `node tools/test-attack.cjs` plays every kind of attack, every ploy and every interruption (20 s, `--only shot|fight|...`, `--shots DIR`).
    Crit Ops and Tac Ops (mission actions, gambits, questions at the end of the Turning Point, VP): tables in `src/rules/ops.js`, screens in `src/ui/ops.js`;
    `node tools/test-ops.cjs` plays every one of 2025 and 2026 and checks the VP (30 s, `--only NAME`, `--shots DIR`). An op without an entry falls back to the
    general “Mission action”, VP entered by hand and confirmed (all of Approved Ops 2024).
-   After changing steps or what they require: `node tools/test-stuck.cjs` plays every mode, pack and mission to the end with random taps and fails when a step cannot be left (about 1 min; `--only pvp|pve|njo|nvs`).
+   Games against NPOs (guided NPO turn, end of the battle, Sabotage, Escape): `src/rules/joint.js`; Nemesis missions: `src/nemesis/`;
+   Scouting of Approved Ops 2024: `src/ui/scouting.js`. `node tools/test-modes.cjs` plays these steps (2 min, `--only npo|end|must|scout`, `--shots DIR`).
+   After changing steps or what they require: `node tools/test-stuck.cjs` plays every mode, pack and mission to the end with random taps and fails when a step cannot be left
+   or a selected button (class `on` or `sel`) looks like the others (about 1 min; `--only pvp|pve|njo|nvs`).
    Testing mode (⋯ menu of the app: a real game with 2 Turning Points, `src/app/testing.js`, how to remove it is written there): `node tools/test-testing.cjs`
    and `node tools/test-stuck.cjs --testing`. It uses the steps and checks of the real game, so changes there need nothing extra.
    After changing the layout or adding screens, teams or modes: `node tools/test-ui.cjs` opens every screen on phone and PC and fails on overlaps,
-   cut-off text and boxes that stick out (about 2 min; `--only REGEX`, `--size all`, `--shots DIR` marks the fault in a picture, `--hints` lists duplicates and long screens).
+   cut-off text, boxes that stick out and names of rules that open no text (about 2 min; `--only REGEX`, `--size all`, `--shots DIR` marks the fault in a picture, `--hints` lists duplicates and long screens).
    Map view (zoom, move, turn, recenter; `src/shared/map-view.js`): `node tools/test-map.cjs`.
    Tappable keywords: fixed terms in `src/rules/keywords.js`, names from the data (ploys, abilities, equipment, ops ...) in
    `src/rules/glossary.js` (automatic for new teams); `node tools/test-keywords.cjs` checks that each one opens a text.
    Tokens beside the health bars and team markers on the map: one table in `src/rules/tokens.js`; `node tools/test-tokens.cjs` checks every entry.
+   Free mode of the Dice tab (every rule selectable by hand, `src/dice/free.js`; what each rule does to the dice: table `FREEFX` in
+   `src/rules/free-effects.js`): `node tools/test-free.cjs` switches on every rule of every team (1 min, `--shots DIR`).
    What is used up (Limited x, grenades, once per Turning Point): `src/rules/used-up.js`; actions that come with equipment, D6 tests and smoke:
-   `src/rules/equipment-actions.js`.
+   `src/rules/equipment-actions.js`. Damage outside of attacks ("who is hit?"): `src/rules/harm.js`; the free action of an incapacitated operative,
+   which interrupts the activation: `src/rules/last-action.js`; rules of Nemesis operatives and NPOs in the dice helper: `src/nemesis/dice.js`.
    Rules (teams, operatives, weapons, statuses, ploys, equipment, NPOs, modes): `node tools/stress.cjs` compares everything with an independent reference of the
-   official rules (about 5 min; `--quick`, `--only NAME`, `--list`, `--report DIR`). It fails only when something new is wrong; the known weaknesses are in
-   `tools/stress/known.json`: delete an entry once it is fixed. New content is played by itself; how to add checks for its rules: `tools/stress/README.md`.
+   official rules (about 5 min; `--quick`, `--only NAME`, `--list`, `--report DIR`). It fails only when something new is wrong; known weaknesses are listed in
+   `tools/stress/known.json` (none at the moment): delete an entry once it is fixed. New content is played by itself; how to add checks for its rules: `tools/stress/README.md`.
    For a pure clean-up, `node tools/test.cjs --compare versions/vN/artifact.html` proves nothing changed; `node tools/stress.cjs --save FILE` before and
    `--compare FILE` after it does the same for all results of the rules.
    Lines of sight on a Volkus map: `node tools/los.cjs ao25-volkus-1 2,11.5 20.6,14.8` (x,y[,height] of both models); after changing a terrain piece: `node tools/los.cjs --check`.

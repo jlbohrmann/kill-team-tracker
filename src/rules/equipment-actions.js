@@ -58,25 +58,26 @@ function eaHas(s, o, X) {
 /* reason why it is impossible now, '' = possible */
 function eaWhy(a, o, k, apl) {
   const X = EQACT[k];
-  if (k === 'pbar') return actWhy(a, o, 'rep', X.c, apl);
+  if (k === 'pbar') return actWhy(a, o, 'rep', apOf(a, X.c), apl);
+  if (stopped(a, 'ua:' + k)) return STOP;
   if (a.acts.some(x => x[0] === 'ua:' + k)) return 'already performed';
-  if (a.cr === 1) return 'an enemy operative is within control range';
+  if (a.cr === 1) return CRWHY;
   if (a.gth) return 'Gorethirst: only Charge, Shoot or Fight';
-  if (a.ca && !X.c) return 'only a 1AP action';
+  if (a.ca && !a.int && !X.c) return 'only a 1AP action';
   if (X.eq ? !(g().eq[a.s][X.eq] > 0) : !eaOwn(o, X) && onceUsed(a.s, X.tp)) return X.eq && k !== 'ammo' ? 'no uses left' : 'already used in this Turning Point';
-  return actAP() + X.c > apl ? 'not enough AP' : '';
+  return actAP() + apOf(a, X.c) <= apl ? '' : a.int ? 'only one free action' : 'not enough AP';
 }
 const eaList = (a, o, apl) =>
   Object.entries(EQACT)
     .filter(([, X]) => eaHas(a.s, o, X))
-    .map(([k, X]) => ({ k, n: X.n, c: X.c, u: 1, t: X.t, i: X.i, w: eaWhy(a, o, k, apl) }));
+    .map(([k, X]) => ({ k, n: X.n, c: apOf(a, X.c), u: 1, t: X.t, i: X.i, w: eaWhy(a, o, k, apl) }));
 function eaDo(a, o, k) {
   const X = EQACT[k],
     G = g(),
     s = a.s;
   if (!X || !eaHas(s, o, X) || eaWhy(a, o, k, actCtx(a, o).apl)) return false;
   push();
-  actAdd(k === 'pbar' ? 'rep' : 'ua:' + k, X.c, X.n);
+  actAdd(k === 'pbar' ? 'rep' : 'ua:' + k, apOf(a, X.c), X.n);
   if (k !== 'pbar' && !eaOwn(o, X)) useBook(a.acts.length - 1, [X.eq ? { k: 'eq', s, n: X.eq } : { k: 'tp', s, n: X.tp }]);
   log(o.name + ': ' + X.n);
   if (k === 'pbar') {
@@ -102,8 +103,8 @@ function eaBack(a, o, k) {
 function tstOps(a) {
   const G = g(),
     T = a.tst,
-    sides = EQACT[T.k].test.who === 'foe' ? [1 - a.s] : [1 - a.s, a.s];
-  return sides.flatMap(s => G.ops[s].filter(o => !gone(o) && !o.res && !(s === a.s && o.id == a.id) && !T.l.some(x => x[0] === s && x[1] == o.id)).map(o => [s, o]));
+    sides = foeSides(a.s).concat(EQACT[T.k].test.who === 'foe' ? [] : a.s);
+  return sides.flatMap(s => G.ops[s].filter(o => inKz(o) && !(s === a.s && o.id == a.id) && !T.l.some(x => x[0] === s && x[1] == o.id)).map(o => [s, o]));
 }
 const tstNeed = T => (T.vt ? EQACT[T.k].test.valid : EQACT[T.k].test.on);
 const tstSay = (T, x) => `${x[2]}: D6 = ${x[3]}, ${x[4] ? EQACT[T.k].test.ok : 'no effect'}`;
@@ -212,7 +213,7 @@ const smkMarks = s =>
     .map((x, i) => ({ k: 'smk' + x.id, n: 'Smoke' + (i ? ' ' + (i + 1) : ''), t: 'Operatives wholly within 1" of it are obscured to operatives more than 2" away, and the other way round.', sym: 'cloud', col: '#c9d3d9', r: 1, info: 'eq|smoke' }));
 /* Smoke in the conditions of a shot: D().cond.smk = 't' the target is wholly within smoke, 's' only the shooter. No effect within 2" */
 const smkOn = () => {
-  const c = D().cond;
+  const c = condNow();
   return D().mode === 'shoot' && !c.near2 ? c.smk || '' : '';
 };
 const smkCond = () => {
@@ -228,4 +229,4 @@ const smkCond = () => {
     : '';
 };
 /* is the target obscured, by terrain or by smoke? */
-const obsNow = () => !!(D().cond.obs || smkOn());
+const obsNow = () => !!(condNow().obs || smkOn() || fm(1, 'obs'));

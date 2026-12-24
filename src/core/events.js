@@ -35,6 +35,10 @@ document.addEventListener('click', e => {
     if (onDiceClick(a, t)) flowRender();
     return;
   }
+  if (a.startsWith('fm:')) {
+    if (onFreeClick(a.slice(3), t)) render();
+    return;
+  }
   if (a.startsWith('n:')) {
     if (onNemClick(a.slice(2), t)) flowRender();
     return;
@@ -190,32 +194,18 @@ document.addEventListener('click', e => {
       log(pname(gbG().t) + ' uses another gambit');
       gbUsed(gbG().t);
       break;
-    case 'scout': {
+    case 'scout':
       push();
-      G.scout = G.scout || [null, null];
-      G.scout[s] = G.scout[s] === t.dataset.k ? null : t.dataset.k;
-      const a = G.scout[0],
-        b2 = G.scout[1];
-      G.freeP = [a === 'p', b2 === 'p'];
-      if (a && b2) {
-        const BT = { e: 'p', p: 'r', r: 'e' };
-        G.scoutWin = a === b2 ? 1 - (G.setupWin || 0) : BT[a] === b2 ? 0 : 1;
-        log(
-          'Scouting: ' +
-            pname(0) +
-            ' ' +
-            a.toUpperCase() +
-            ', ' +
-            pname(1) +
-            ' ' +
-            b2.toUpperCase() +
-            ' → ' +
-            pname(G.scoutWin) +
-            ' decides the initiative',
-        );
-      } else G.scoutWin = null;
+      scPick(s, t.dataset.k);
       break;
-    }
+    case 'sc-again':
+      push();
+      scAgain();
+      break;
+    case 'sc-ok':
+      push();
+      scDone(s, t.dataset.id);
+      break;
     case 'rollwin':
       push();
       G.ro = null;
@@ -261,12 +251,14 @@ document.addEventListener('click', e => {
         adj = G.act && G.act.adj,
         v = G.pch[s][nm] === t.dataset.v && !adj ? '' : t.dataset.v;
       if (adj) G.act.adj = 0;
+      pickFx(s, nm, G.pch[s][nm], 1);
       G.pch[s][nm] = v;
+      pickFx(s, nm, v);
       if (nm === 'Adaptive Tactics') {
         G.ctTmp = G.ctTmp || {};
         G.ctTmp[s] = { tp: G.tp, v };
       }
-      if (v) log(pname(s) + ': ' + nm + ' → ' + v);
+      if (v) log(pname(s) + ': ' + nm + ' → ' + pchTx(s, nm));
       if (v && G.step === 'gambit' && G.gb && G.gb.w && G.gb.w.n === nm) gbUsed(s);
       break;
     }
@@ -297,10 +289,7 @@ document.addEventListener('click', e => {
       break;
     case 'unxeq':
       push();
-      if (G.xeq && G.xeq[s]) {
-        G.xeq[s].split('+').forEach(k => delete G.eq[s][k]);
-        G.xeq[s] = null;
-      }
+      xeqDrop(s);
       break;
     case 'unact':
       push();
@@ -331,8 +320,10 @@ document.addEventListener('click', e => {
         n = k === 'free' ? 'Free action' : actName(G.act, o, k, (actList().find(x => x[0] === k) || [0, k])[1]);
       actAdd(k, c, n);
       if (k === 'pick' || k === 'place') tokCarry(G.act.s, o, k === 'pick' ? 1 : 0);
+      if (k === 'chg' && nemHas(o, 'crushing')) harmAsk('crush', G.act.s, o, { txt: `When ${o.name} has finished its Charge move:` });
       if (k === 'mis' && nNemG()) nMisDo();
-      if ((k === 'sht' || k === 'fgt') && G.act.s !== 2) {
+      else if (k === 'mis' && jmOn()) G.act.jq = 1;
+      if (k === 'sht' || k === 'fgt') {
         atkStart(k);
         atkShow();
       }
@@ -493,7 +484,8 @@ function usePloy(s, id, wid) {
   log(pname(s) + (fr === 'sc' ? ' uses the scouting ploy: ' : ' uses ') + (w && w.v ? pl.n + ', ' : '') + (w ? w.n : pl.n) + ' (' + cost + 'CP)');
   if (pl.t !== 'S') return ployFx(s, pl.n);
   if (G.step !== 'gambit') return;
-  if ((plx(s, pl.n) || {}).ch && !(w && w.v)) gbG().w = { s, n: pl.n };
+  const X = plx(s, pl.n) || {};
+  if ((X.ch || X.pick) && !(w && w.v)) gbG().w = { s, n: pl.n };
   else gbUsed(s);
 }
 function giveCard(s) {

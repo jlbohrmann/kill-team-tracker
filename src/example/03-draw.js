@@ -1,15 +1,17 @@
 /* example/03-draw: Drawing of the example map, operatives, markers */
 /* ---------- state helpers ---------- */
-const OPR = 24 / 25.4; /* 40mm base: radius in inches ≈ 0.79 */
-const BR = 0.79;
-/* base radius in inches: 40 mm unless the operative says otherwise (o.r) */
-const RR = o => (o && o.r) || BR;
+/* sizes in inches: radius of a 40 mm objective marker, of every other marker (20 mm) and of an operative's base (o.r, from "base" on its datacard) */
+const BR = 0.79,
+  MR = 0.39;
+const RR = o => o.r;
 function opZ(o) {
   return o.z || 0;
 }
 function opById(S, id) {
   return S.ops.find(o => o.id === id);
 }
+/* injured operatives: neither the red nor the blue of a side */
+const INJ = '#ffc400';
 /* ---------- drawing ---------- */
 function draw() {
   if (!openF || !cv) return;
@@ -32,7 +34,6 @@ function draw() {
     '#2b281f',
   );
   /* territories (weak) and drop zones (strong) in the colour of their side */
-  const rgba = (c, a) => `rgba(${parseInt(c.slice(1, 3), 16)},${parseInt(c.slice(3, 5), 16)},${parseInt(c.slice(5, 7), 16)},${a})`;
   LAY.zn.forEach(([x0, y0, x1, y1, s, k]) =>
     poly(
       [
@@ -41,7 +42,7 @@ function draw() {
         [x1, y1, k === 'd' ? 0.01 : 0.005],
         [x0, y1, k === 'd' ? 0.01 : 0.005],
       ].map(proj),
-      k === 'd' ? SIDE[s].cd : rgba(SIDE[s].c, 0.2),
+      k === 'd' ? SIDE[s].cd : `rgba(${SIDE[s].z},.2)`,
     ),
   );
   cx.strokeStyle = 'rgba(255,255,255,.06)';
@@ -74,8 +75,8 @@ function draw() {
       );
   });
   (S.eq || []).forEach(e => {
-    if (e.t === 'flies' && !e.gone) ring3(e.x, e.y, 1.5, '#d4f060', 2.4, [7, 4], 0.03, 'rgba(184,214,74,.22)');
-    if (e.t === 'smoke' && !e.gone) ring3(e.x, e.y, 1, '#d8d8d8', 2.4, [6, 3], (e.z || 0) + 0.03, 'rgba(220,220,220,.35)');
+    if (e.t === 'flies' && !e.gone) ring3(e.x, e.y, MR + 1, '#d4f060', 2.4, [7, 4], 0.03, 'rgba(184,214,74,.22)');
+    if (e.t === 'smoke' && !e.gone) ring3(e.x, e.y, MR + 1, '#d8d8d8', 2.4, [6, 3], (e.z || 0) + 0.03, 'rgba(220,220,220,.35)');
   });
   S.mk.forEach(m => {
     const st = S.mks[m.id] || {};
@@ -104,6 +105,7 @@ function draw() {
     const col = `rgb(${bc[0]},${bc[1]},${bc[2]})`;
     CUROB = { a: [m.x - 0.79, m.y - 0.79, 0, m.x + 0.79, m.y + 0.79, 0.3] };
     prism(m.x, m.y, 0, 0.3, 0.79, 16, 'r' + col.slice(1), { k: 'mk', id: m.id }, sel && sel.k === 'mk' && sel.id === m.id);
+    if ((S.mks[m.id] || {}).tx) ring3(m.x, m.y, 1, '#fff', 2, [], 0.32);
   });
   /* equipment */
   (S.eq || []).forEach(e => {
@@ -114,10 +116,10 @@ function draw() {
       const z = e.z || 0,
         ex = {
           pbar: [1.45, 0, 1.25],
-          mine: [0.45, z, z + 0.32],
+          mine: [MR, z, z + 0.32],
           ladder: [0.55, 0, e.h || 2.8],
           banner: [1.0, z, z + 2.4],
-          flies: [0.5, 0, 0.4],
+          flies: [MR, 0, 0.4],
         }[e.t] || [0.6, z, z + 1];
       CUROB = { a: [e.x - ex[0], e.y - ex[0], ex[1], e.x + ex[0], e.y + ex[0], ex[2]] };
       if (e.t === 'ladder') {
@@ -142,16 +144,17 @@ function draw() {
       ].map(([u, v]) => [e.x + u * c - v * s, e.y + u * s + v * c]);
       boxFaces({ C, z0: 0.05, z1: 1.25, m: 'shield' }, pk, hi);
     } else if (e.t === 'ammo') {
-      obox(e.x - 0.4, e.y - 0.3, e.x + 0.4, e.y + 0.3, 0, 0.45, 'wood', pk, hi);
-      obox(e.x - 0.3, e.y - 0.2, e.x + 0.3, e.y + 0.2, 0.45, 0.6, 'r#c9a640', pk, hi);
+      prism(e.x, e.y, 0, 0.08, MR, 14, 'base', pk, hi);
+      obox(e.x - 0.3, e.y - 0.22, e.x + 0.3, e.y + 0.22, 0.08, 0.45, 'wood', pk, hi);
+      obox(e.x - 0.22, e.y - 0.15, e.x + 0.22, e.y + 0.15, 0.45, 0.6, 'r#c9a640', pk, hi);
     } else if (e.t === 'smoke') {
       const z = e.z || 0;
-      prism(e.x, e.y, z, z + 0.25, 0.4, 10, 'r#bdbdbd', pk, hi);
+      prism(e.x, e.y, z, z + 0.25, MR, 10, 'r#bdbdbd', pk, hi);
       prism(e.x, e.y, z + 0.25, z + 1.6, 0.85, 12, 'rgb(210,210,210)', pk, hi);
     } else if (e.t === 'mine') {
       const z = e.z || 0,
         n0 = faces.length;
-      prism(e.x, e.y, z, z + 0.22, 0.45, 10, 'mine', pk, hi);
+      prism(e.x, e.y, z, z + 0.22, MR, 10, 'mine', pk, hi);
       prism(e.x, e.y, z + 0.22, z + 0.32, 0.15, 8, 'r#c0392b', pk, hi);
       if (z && !ortho) for (let k = n0; k < faces.length; k++) faces[k].d -= 3;
     } else if (e.t === 'ladder') {
@@ -178,16 +181,16 @@ function draw() {
       }
     } else if (e.t === 'banner') {
       const z = e.z || 0;
-      prism(e.x, e.y, z, z + 0.12, 0.35, 10, 'base', pk, hi);
+      prism(e.x, e.y, z, z + 0.12, MR, 10, 'base', pk, hi);
       prism(e.x, e.y, z + 0.12, z + 2.4, 0.06, 6, 'gold', pk, hi);
-      obox(e.x, e.y - 0.04, e.x + 1.0, e.y + 0.04, z + 1.6, z + 2.35, 'flag0', pk, hi);
+      obox(e.x, e.y - 0.04, e.x + 1.0, e.y + 0.04, z + 1.6, z + 2.35, SIDE[0].m, pk, hi);
     } else if (e.t === 'mkr') {
       /* a team's own marker (e.g. Gory Totem): a flat disc with a post, colour e.c */
       const z = e.z || 0;
-      prism(e.x, e.y, z, z + 0.15, e.r || 0.4, 12, 'r' + e.c, pk, hi);
+      prism(e.x, e.y, z, z + 0.15, MR, 12, 'r' + e.c, pk, hi);
       prism(e.x, e.y, z + 0.15, z + (e.h || 0.9), 0.08, 6, 'r' + e.c, pk, hi);
     } else if (e.t === 'flies') {
-      prism(e.x, e.y, 0, 0.35, 0.5, 12, 'flies', pk, hi);
+      prism(e.x, e.y, 0, 0.35, MR, 12, 'flies', pk, hi);
       for (let k = 0; k < 6; k++) {
         const an = (k / 6) * Math.PI * 2 + 0.3;
         prism(
@@ -220,14 +223,13 @@ function draw() {
       tags.push(o);
       return;
     }
-    const sm = SIDE[sd].m || (sd ? 'b1' : 'b0'),
-      m = o.m || sm,
-      md = (o.m || sm) + 'd';
+    const m = SIDE[sd].m,
+      md = m + 'd';
     prism(o.x, o.y, z, z + 0.14, r, 16, 'base', pk, hi);
     const big = (o.big ? 1.12 : 1) * (r / BR);
     prism(o.x, o.y, z + 0.14, z + 0.95 * hs, 0.36 * big, 8, md, pk, hi, Math.PI / 8);
     prism(o.x, o.y, z + 0.95 * hs, z + 1.75 * hs, 0.44 * big, 8, m, pk, hi, Math.PI / 8);
-    prism(o.x, o.y, z + 1.75 * hs, z + 2.08 * hs, 0.2 * Math.max(1, big * 0.8), 8, o.hd || (sd ? sm : 'skin'), pk, hi);
+    prism(o.x, o.y, z + 1.75 * hs, z + 2.08 * hs, 0.2 * Math.max(1, big * 0.8), 8, o.hd || (SIDE[sd].npo ? m : 'skin'), pk, hi);
     tags.push(o);
   });
   CUROB = null;
@@ -300,7 +302,7 @@ function draw() {
         b = o.p[o.p.length - 1];
       arrowHead(a, b, c, b[2] != null ? b[2] : z);
       /* a dot where the direction changes; each straight part has its own label, the last one also the total */
-      const bg = o.c != null ? (o.c ? 'rgba(70,110,30,.95)' : 'rgba(30,90,160,.95)') : 'rgba(120,100,30,.95)',
+      const bg = o.c != null ? SIDE[o.c].bg : 'rgba(120,100,30,.95)',
         last = o.p.length - 2;
       for (let i = 0; i <= last; i++) {
         const p = o.p[i],
@@ -322,10 +324,10 @@ function draw() {
     if (o.k === 'sh') {
       const A = o.a,
         B = o.b,
-        c = o.c != null ? SIDE[o.c].c : '#ff8f6b';
-      seg(A, B, 'rgba(255,120,80,.95)', 2.6, [2, 5]);
+        s = SIDE[o.c];
+      seg(A, B, s.c, 2.6, [2, 5]);
       const m = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2, (A[2] + B[2]) / 2 + 0.4];
-      label(m, o.l || fmt(Math.hypot(B[0] - A[0], B[1] - A[1])), '#fff', 'rgba(170,52,30,.95)');
+      label(m, o.l || fmt(Math.hypot(B[0] - A[0], B[1] - A[1])), '#fff', s.bg);
     }
     if (o.k === 'rg' && o.top) ring3(o.x, o.y, o.r, o.c || '#e9d77a', o.w || 2, o.dash || [5, 4], o.top, o.fill);
     if (o.k === 'rg' && o.l) label([o.x + o.r * 0.71, o.y - o.r * 0.71, 0.1], o.l, '#1a1c19', 'rgba(233,215,122,.95)');
@@ -362,7 +364,7 @@ function draw() {
     cx.globalAlpha = o.exp ? 0.62 : 1;
     cx.fillStyle = 'rgba(18,20,17,.88)';
     cx.fillRect(x0, y0, w, 26);
-    cx.strokeStyle = o.w * 2 < o.mw ? '#ff6a5a' : SIDE[o.s].c;
+    cx.strokeStyle = o.w * 2 < o.mw ? INJ : SIDE[o.s].c;
     cx.lineWidth = o.w * 2 < o.mw ? 2 : 1.2;
     cx.strokeRect(x0 + 0.5, y0 + 0.5, w - 1, 25);
     /* order token */
@@ -379,7 +381,7 @@ function draw() {
     const f = Math.max(0, o.w / o.mw);
     cx.fillStyle = '#3a3a34';
     cx.fillRect(x0 + 2, y0 + 19, w - 4, 4);
-    cx.fillStyle = f < 0.5 ? '#ff6a5a' : SIDE[o.s].c;
+    cx.fillStyle = f < 0.5 ? INJ : SIDE[o.s].c;
     cx.fillRect(x0 + 2, y0 + 19, (w - 4) * f, 4);
     cx.globalAlpha = 1;
     o._tag = [x0, y0, w, 26];

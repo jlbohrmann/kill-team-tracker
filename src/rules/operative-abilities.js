@@ -20,10 +20,10 @@ const UTX = {
   mia: 'One enemy operative visible to and within 7", or a valid target, gains a Poison token; if it already has one, inflict 3 damage on it instead. Not within enemy control range.',
   vit: 'One friendly operative visible to and within 3": roll 2D6. If the total is 7, it regains 7 lost wounds, otherwise lost wounds equal to the highest D6. Once per Turning Point, not within enemy control range.',
   tra: 'Decrease its own Gore Tank to increase the Gore Tank of one other friendly Goremonger within 8". Not within enemy control range.',
-  gfu: 'Decrease its Gore Tank: all fleshskewer profiles have Severe until it uses the fleshskewer.',
+  gfu: 'Decrease its Gore Tank: all fleshskewer profiles have Severe until it uses the fleshskewer. Not within enemy control range.',
   das: 'A free Dash and a free Shoot action with dual autopistols (focused), in any order. Not with a Conceal order, not within enemy control range.',
   ince: 'SUPPORT. One other friendly Sanctifier visible to and within 2" (excluding Confessor, Death Cult Assassin, Miraculist and ORATOR) adds 1 to its APL stat until the end of its next activation. Not within enemy control range.',
-  tas: 'Change the order of this operative.',
+  tas: 'Change the order of this operative. Not within enemy control range.',
   med: 'One friendly Sanctifier within its control range regains up to 2D3 lost wounds. Not within enemy control range.',
 };
 function uaInfo(k) {
@@ -31,10 +31,11 @@ function uaInfo(k) {
   return n ? { t: n[1], s: 'Unique action · 1AP', h: `<p>${esc(UTX[k])}</p>` } : null;
 }
 function uaWhy(a, o, k) {
+  if (stopped(a, 'ua:' + k)) return STOP;
   if (a.acts.some(x => x[0] === 'ua:' + k || (k === 'fla' && x[2] === 'Flail'))) return 'Already used this activation';
   if ((k === 'fla' || k === 'das') && o.order === 'C') return 'Not with a Conceal order';
   if (k === 'fla' && a.acts.filter(x => x[0] === 'fgt').length && !frTwice(a, 'fgt')) return 'Already fought';
-  if (a.cr === 1 && UANCR.includes(k)) return 'an enemy operative is within control range';
+  if (a.cr === 1 && !UACR.includes(k)) return CRWHY;
   if (k === 'vit' && o.pvTP === g().tp) return 'Once per turning point';
   if ((k === 'tra' || k === 'gfu') && (!frOn() || !o.gore)) return frOn() ? 'Gore Tank empty' : 'Only with faction rules';
   if (k === 'tra' && !uaTargets(a, o, k).length) return 'All other Gore Tanks are full';
@@ -48,14 +49,14 @@ function uaWhy(a, o, k) {
 function uaTargets(a, o, k) {
   const G = g(),
     s = a.s;
-  if (k === 'mia' || k === 'vir') return alive(1 - s);
-  if (k === 'vit') return alive(s);
+  if (k === 'mia' || k === 'vir') return foeSides(s).flatMap(f => G.ops[f].filter(inKz));
+  if (k === 'vit') return alive(s).filter(isTeamOp);
   if (k === 'tra') return alive(s).filter(x => x.id != o.id && x.gore != null && x.gore < 2);
   if (k === 'ince') {
     const r = frOrator(s);
-    return alive(s).filter(x => x.id != o.id && !/^(conf|dca|mira)$/.test(x.tpl) && !(r && r.id == x.id));
+    return alive(s).filter(x => x.id != o.id && isTeamOp(x) && !/^(conf|dca|mira)$/.test(x.tpl) && !(r && r.id == x.id));
   }
-  if (k === 'med') return alive(s);
+  if (k === 'med') return alive(s).filter(isTeamOp);
   return [];
 }
 function abActHtml(a, o) {
@@ -65,21 +66,28 @@ function abActHtml(a, o) {
   const s = a.s,
     G = g();
   const B = [];
-  if (o.tpl === 'asp' && a.acts.some(x => x[0] === 'fgt')) {
-    if ((G.obTP || {})[s] !== G.tp) B.push(`<button data-a="f:ob">Obsessive Bloodlust: free Charge (max. 2")</button>`);
-  }
-  const opp = 1 - s,
-    cf = isT(opp, 'sanctifiers') && alive(opp).find(x => x.tpl === 'conf');
-  if (cf && !tokUsed(cf, 'decl'))
-    B.push(`<button data-a="f:cd" data-s="${opp}">Roll Commanding Declamation (${esc(pname(opp))})</button>`);
+  /* right after a Fight action, if no enemy operative is within control range any more */
+  if (o.tpl === 'asp' && !a.cr && a.acts.length && sameAct(a.acts[a.acts.length - 1][0], 'fgt') && (G.obTP || {})[s] !== G.tp)
+    B.push(`<button data-a="f:ob">Obsessive Bloodlust: free Charge (max. 2")</button>`);
   if (B.length) h += `<div class="row" style="margin:0 0 8px">${B.join('')}</div>`;
-  const nt = [];
-  if (isT(opp, 'sanctifiers') && alive(opp).some(x => x.tpl === 'drill') && frApl(a, o) > o.apl)
-    nt.push('<b>Null Skull:</b> within 4" of the Drill Abbot its APL cannot be added to.');
-  if (nt.length) h += `<p class="hint">${nt.join(' ')}</p>`;
   if (t && t.ab && t.ab.length)
     h += `<details class="sm" style="margin-bottom:8px"><summary>Abilities: ${t.ab.map(x => esc(x[0])).join(', ')}</summary><ul class="rl">${t.ab.map(x => `<li><b>${esc(x[0])}:</b> ${esc(x[1])}</li>`).join('')}</ul></details>`;
   return h;
+}
+/* abilities of enemy operatives that act on the active one, whoever it is: also NPOs and Nemeses */
+function foeActHtml(a, o) {
+  if (!abOn()) return '';
+  return foeSides(a.s, a.ctrl)
+    .filter(s => isT(s, 'sanctifiers'))
+    .map(s => {
+      const has = k => alive(s).find(x => x.tpl === k),
+        cf = has('conf');
+      return (
+        (cf && !tokUsed(cf, 'decl') ? `<div class="row nwr" style="margin:0 0 8px"><button data-a="f:cd" data-s="${s}">Roll Commanding Declamation (${esc(pname(s))})</button>${nib('Commanding Declamation', s)}</div>` : '') +
+        (has('drill') && !o.nem && frApl(a, o) > o.apl ? '<p class="hint"><b>Null Skull:</b> within 4" of the Drill Abbot its APL cannot be added to.</p>' : '')
+      );
+    })
+    .join('');
 }
 function abOptHtml(w) {
   if (!abOn()) return '';
@@ -88,9 +96,10 @@ function abOptHtml(w) {
     o = dOp(w),
     s = w ? d.ds : d.as,
     O = dOpt(w);
-  if (!o && !isT(s, 'sanctifiers')) return '';
+  if (noFac(w) || (!o && !isT(s, 'sanctifiers'))) return '';
   const it = [];
-  if (o && /^(cap|her)$/.test(o.tpl) && !o.ihU)
+  /* the guided attack asks for it when the damage is known (ABRX in ui/activation) */
+  if (o && /^(cap|her)$/.test(o.tpl) && !o.ihU && !atkNow())
     it.push([
       'ih',
       (o.tpl === 'cap' ? 'Iron Halo' : 'Impending Apotheosis') + ': ignore the damage of one Normal Dmg attack dice (once per battle)',
@@ -110,7 +119,7 @@ function abOptHtml(w) {
   if (o && o.tpl === 'mira' && !o.mir) n.push('<b>Miracle:</b> the first time it would be incapacitated it stays with 1 wound.');
   if (o && o.tpl === 'miss') n.push('<b>Holy Relic:</b> if equipped with a holy relic, it always benefits from the SERMON.');
   if (o && o.tpl === 'prea') n.push('<b>Defend the Faith:</b> while it controls an objective marker it benefits from the SERMON.');
-  if (o && o.tpl === 'cher' && w && shoot)
+  if (o && o.tpl === 'cher' && w && shoot && !atkFar())
     n.push('<b>Cherub:</b> with a Conceal order and in cover it cannot be selected as a valid target (except within 2").');
   if (o && o.tpl === 'dca' && !shoot) n.push('<b>Bladed Stance:</b> can resolve one of its successes before the normal order; that success must block.');
   if (o && o.tpl === 'pers' && !shoot)
@@ -118,18 +127,16 @@ function abOptHtml(w) {
   if (n.length) h += `<p class="hint">${n.join(' ')}</p>`;
   return h;
 }
-function abShotNotes(A, X) {
-  if (!abOn()) return '';
-  const d = D(),
-    o = dOp(0);
-  if (!o) return '';
-  let h = '';
-  if (o.tpl === 'imp' && /fleshskewer/i.test(d.aw.n || '') && X.best.remC + X.best.remN)
-    h += `<p class="hint"><b>Drag:</b> move the target up to ${2 * (X.best.remC + X.best.remN)}" towards the Impaler (2 × unblocked successes, as close as possible). Then you can discard any unblocked successes.</p>`;
-  return h;
+/* Drag of the Impaler: the target is moved, then unblocked successes can be discarded (D().res.dc) */
+const dragOn = () => (FRM ? !!fm(0, 'drag') : abOn() && (dOp(0) || {}).tpl === 'imp' && D().mode === 'shoot' && /fleshskewer/i.test(D().aw.n || ''));
+function dragHtml(X) {
+  const n = X.thr[0] + X.thr[1],
+    left = [X.best.remC, X.best.remN];
+  if (!n || !dragOn()) return '';
+  return `<p class="sm"><b>Drag:</b> you can move the target up to ${2 * n}" towards the Impaler, as close as possible. Then you can discard any of the successes that got through:</p><div class="row" style="margin-bottom:8px">${['critical', 'normal'].map((k, i) => (left[i] ? `<button data-a="d-dc" data-i="${i}">Discard 1 ${k}</button>` : '')).join('')}${left[0] + left[1] < n ? '<button data-a="d-dc">Discard none</button>' : ''}</div>`;
 }
 /* the ability that ignores one Normal Dmg attack dice, by its operative */
-const abIh = side => ((dOp(side) || {}).tpl === 'her' ? 'Impending Apotheosis' : 'Iron Halo');
+const abIh = side => fmN(side, 'ih') || ((dOp(side) || {}).tpl === 'her' ? 'Impending Apotheosis' : 'Iron Halo');
 function abMir(o, nw) {
   if (nw > 0) return nw;
   if (abOn() && o.tpl === 'mira' && !o.mir) {
@@ -153,7 +160,8 @@ function abPendHtml() {
     box = h => `<div class="box" style="border-color:${col(p.s)}">${h}</div>`,
     no = l => `<button data-a="f:pendx" data-i="${i}">${l}</button>`;
   if (p.k === 'carry') return box(`<p class="sm">${esc(p.txt)}</p><div class="row"><button class="pri" data-a="f:pendx" data-i="${i}">Marker placed</button></div>`);
-  if (p.k === 'demise') return box(demiseHtml(p, i));
+  if (p.k === 'harm') return box(harmHtml(p, i));
+  if (p.k === 'last') return box(lastAsk(p, i));
   if (p.k === 'op' || p.k === 'opr') return box(opPendHtml(p));
   if (p.k === 'ploy') {
     const x = S.cfg.p[p.s].ploys.find(y => y.n === p.n);
@@ -178,12 +186,13 @@ function abAfter(att, def, as, ds, wa, dmg, crit) {
   if (!abOn()) return;
   const G = g();
 
-  if (frOn() && wasP && dmg > 0 && isT(1 - ds, 'plague-marines')) {
-    const ch = alive(1 - ds).find(x => x.tpl === 'champ');
+  if (frOn() && wasP && dmg > 0) {
+    const fs = foeSides(ds).find(x => isT(x, 'plague-marines')),
+      ch = fs != null && alive(fs).find(x => x.tpl === 'champ');
     if (ch)
       abPend(
         'gfb',
-        1 - ds,
+        fs,
         dmg,
         'Grandfather’s Blessing: ' +
           def.name +
@@ -225,20 +234,6 @@ function abAfter(att, def, as, ds, wa, dmg, crit) {
     }
   }
   if (att.gf && /fleshskewer/i.test(wa.n || '')) delete att.gf;
-  if (def.inc && def.st === 'R' && isT(ds, 'sanctifiers')) {
-    const r = alive(ds).find(x => x.tpl === 'reli');
-    if (r && !tokUsed(r, 'icd'))
-      abPend(
-        'icd',
-        ds,
-        0,
-        'Imperial Cult Devotion: ' +
-          def.name +
-          ' was ready. If ' +
-          r.name +
-          ' is within 6" and visible, it can perform one free action (excluding Fight) before it\'s removed, and can change its order to do so.',
-      );
-  }
 }
 function onFrClick(k, t) {
   const G = g();
@@ -279,18 +274,10 @@ function onFrClick(k, t) {
       gbUsed(s);
       return true;
     }
-    case 'gore': {
-      const o = fo(s, t.dataset.id);
-      if (!o || o.gore >= 2) return false;
-      push();
-      o.gore++;
-      log(o.name + ': Gore Tank increases');
-      return true;
-    }
     case 'kf': {
       const a = G.act,
         o = ao();
-      if (!o || o.gore || a.kf) return false;
+      if (!o || o.gore || a.kf || a.ca) return false;
       push();
       a.kf = 1;
       o.gore = 1;
@@ -299,7 +286,7 @@ function onFrClick(k, t) {
     }
     case 'bleed': {
       const o = ao(),
-        e = fo(1 - G.act.s, t.dataset.id);
+        e = G.ops.flat().find(x => x.id == t.dataset.id);
       if (!o || !e || o.gore >= 2) return false;
       push();
       e.tok.bleed = 0;
@@ -322,7 +309,7 @@ function onFrClick(k, t) {
       } else if (kk === 'fur') {
         a.fury = 1;
         m += ': second Fight action free';
-      } else if (kk === 'rak') d3Add(a, { k: 'rak', lab: 'Rake: D3 damage to one enemy operative' });
+      } else if (kk === 'rak') harmAsk('rake', a.s, o);
       else if (kk === 'sur') m += ': +1" Move';
       else if (kk === 'rag') {
         a.rage = 1;
@@ -368,10 +355,8 @@ function onFrClick(k, t) {
       if (kk === 'opt') {
         o.optics = 1;
         a.uaM = 'Optics active until its next activation';
-      } else if (kk === 'fla') {
-        a.fla = [];
-        d3Add(a, { k: 'fla', lab: 'Flail: D3+2 damage for each operative' });
-      } else if (kk === 'gfu') {
+      } else if (kk === 'fla') harmAsk('flail', a.s, o);
+      else if (kk === 'gfu') {
         o.gore--;
         o.gf = 1;
         a.uaM = 'Gore Tank decreases, fleshskewer has Severe';
@@ -428,7 +413,7 @@ function onFrClick(k, t) {
         x.incv = 1;
         m = x.name + ': +1 APL until the end of its next activation';
       } else if (kk === 'med') {
-        d3Add(a, { k: 'med', n: 2, s: G.ops[0].includes(x) ? 0 : 1, id: x.id, lab: 'Medikit: ' + x.name + ' regains 2D3 lost wounds' });
+        d3Add(a, { k: 'med', n: 2, s: a.s, id: x.id, lab: 'Medikit: ' + x.name + ' regains 2D3 lost wounds' });
         m = 'Medikit on ' + x.name;
       }
       a.uaM = m;
@@ -445,8 +430,9 @@ function onFrClick(k, t) {
       if (!o) return false;
       push();
       (G.obTP = G.obTP || {})[G.act.s] = G.tp;
-      G.act.obl = 1;
-      G.act.abM = 'Obsessive Bloodlust: free Charge, max. 2" (only if no longer within control range of enemy operatives)';
+      G.act.obl = G.act.acts.length;
+      G.act.cr = 1; // a Charge ends within control range
+      G.act.abM = 'Obsessive Bloodlust: free Charge, max. 2". It does not count as its Charge, Dash or Reposition of this activation.';
       log(o.name + ': ' + G.act.abM);
       return true;
     }
@@ -454,28 +440,38 @@ function onFrClick(k, t) {
       const o = ao();
       if (!o) return false;
       push();
+      /* a Nemesis uses its Control stat where dice are compared with the APL */
       const r = d6(),
-        ap = frApl(G.act, o);
+        ap = o.nem ? o.nem.ctl : frApl(G.act, o);
       const ok = r > ap;
-      G.act.abM =
-        'Commanding Declamation: D6 = ' +
-        r +
-        (ok
-          ? ' > APL ' +
-            ap +
-            ": it cannot perform that action (the AP spent isn't refunded; a counteraction ends). The rule cannot be used again this battle."
-          : ' ≤ APL ' + ap + ': no effect');
+      G.act.abM = `Commanding Declamation: D6 = ${r} ${ok ? '>' : '≤'} ${o.nem ? 'Control' : 'APL'} ${ap}: ${
+        ok ? `it cannot perform that action, the AP are spent${G.act.int ? ' and it is removed' : G.act.ca ? ' and the counteraction ends' : ''}. Used up for this battle.` : 'no effect'
+      }`;
       const cf = alive(s).find(x => x.tpl === 'conf');
       if (ok && cf) tokUse(cf, 'decl');
+      G.act.dcl = ok ? 1 : 0;
       log(G.act.abM);
+      return true;
+    }
+    case 'stp': {
+      const a = G.act,
+        o = ao(),
+        x = o && a.dcl && stopList(a, o).find(y => stopKey(y) === t.dataset.k);
+      if (!x) return false;
+      push();
+      a.dcl = 0;
+      actAdd('no:' + stopKey(x), x.c, x.n + ' (stopped)');
+      a.abM = `Commanding Declamation: ${x.n} is not performed${a.int ? '' : `, ${x.c}AP are spent`}.`;
+      log(o.name + ': ' + a.abM);
+      if (a.ca) actEnd();
       return true;
     }
     case 'pend': {
       const p = (G.pend || [])[+t.dataset.i];
       if (!p) return false;
       push();
-      if (p.k === 'demise') {
-        demiseDo(p, +t.dataset.i, fo(1 - p.s, t.dataset.id));
+      if (p.k === 'harm') {
+        harmTap(p, +t.dataset.i, s, t.dataset.id);
         return true;
       }
       G.pend.splice(+t.dataset.i, 1);
@@ -495,11 +491,7 @@ function onFrClick(k, t) {
           x.gore++;
           log(x.name + ': Incite the Hunt, Gore Tank increases');
         }
-      } else if (p.k === 'icd') {
-        const r = alive(p.s).find(x => x.tpl === 'reli');
-        if (r) tokUse(r, 'icd');
-        log('Imperial Cult Devotion used');
-      }
+      } else if (p.k === 'last') lastStart(p);
       return true;
     }
     case 'pendx': {
@@ -507,9 +499,19 @@ function onFrClick(k, t) {
       {
         const p = (G.pend || []).splice(+t.dataset.i, 1)[0];
         if (p && p.k === 'carry') tokCarry(p.s, fo(p.s, p.n), 0);
+        if (p && p.k === 'harm') harmOff(p);
       }
       return true;
     }
+    case 'pendb':
+      push();
+      G.pend[+t.dataset.i].c = null;
+      return true;
+    case 'mine':
+      if (!mineOn(s)) return false;
+      push();
+      mineAsk(s, t.dataset.id);
+      return true;
   }
   return false;
 }
@@ -520,17 +522,18 @@ function abFanat(F, W, un) {
   }
   return null;
 }
+/* the rule that lets this side block with one success before the normal order: its name, or '' */
+const bsName = side => fmN(side, 'bs') || (abOn() && abO(side, 'dca') ? 'Bladed Stance' : nemHas(dOp(side), 'duellist') ? 'Duellist' : '');
 function abFightHint(F, s) {
-  if (!abOn()) return '';
   let h = '';
-  if (F.fanat === s)
+  if (abOn() && F.fanat === s)
     h +=
       '<p class="hint"><b>Fanatical Retribution:</b> before it\'s removed, the Persecutor strikes with one of its unresolved successes.</p>';
-  if (F.bs === s) h += '<p class="hint"><b>Bladed Stance:</b> use this success to block.</p>';
+  if (F.bs === s) h += `<p class="hint"><b>${bsName(s)}:</b> use this success to block.</p>`;
   /* before the normal order begins, and only if there is something to block */
-  const B = F.go || F.bs != null ? [] : [0, 1].filter(i => abO(i, 'dca') && !(F.bsd || []).includes(i) && F.tok[i].some(t => !t.u && fBlocks(F, i, t).length));
+  const B = F.go || F.bs != null ? [] : [0, 1].filter(i => bsName(i) && !(F.bsd || []).includes(i) && F.tok[i].some(t => !t.u && fBlocks(F, i, t).length));
   if (B.length)
-    h += `<div class="row" style="margin:4px 0">${B.map(i => `<button data-a="d-bs" data-s="${i}">Bladed Stance: ${esc(fNames()[i])} blocks before the normal order</button>`).join('')}</div>`;
+    h += `<div class="row" style="margin:4px 0">${B.map(i => `<button data-a="d-bs" data-s="${i}">${bsName(i)}: ${esc(fNames()[i])} blocks before the normal order</button>`).join('')}</div>`;
   return h;
 }
 function abEndAct(o) {

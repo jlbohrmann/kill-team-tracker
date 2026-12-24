@@ -1,4 +1,4 @@
-/* example/40-nemesis: Example 3, Nemesis Dossier Joint Ops: mission 01 Erosion of Power on Volkus,
+/* example/40-nemesis: Nemesis Dossier Joint Ops: mission 01 Erosion of Power on Volkus,
    Redemptor Dreadnought + 2 Angels of Death against a Screamer-Killer and Tyranid NPOs */
 /* ---------- data of this example ---------- */
 const NEMCORE = [
@@ -20,7 +20,7 @@ DC.drd = {
     ['Defenders of the Imperium', 'IMPERIUM allegiance trait: whenever it is shot while wholly within your territory, one of its defence dice is retained as a normal success without rolling (in addition to any cover save).'],
     ['Implacable', 'Nemesis trait: ignore changes to its weapon stats from being injured.'],
   ].concat(NEMCORE),
-  op: { r: 1.77, m: 'dread', hd: 'dread', hs: 1.7 },
+  op: { hd: 'p0', hs: 1.7 },
 };
 DC.sk = {
   n: 'Screamer-Killer "The Deathdirge of Varl"',
@@ -44,11 +44,11 @@ DC.sk = {
     ['Fury', 'Nemesis trait: its melee weapons have Ceaseless (if they already have it, Relentless instead); its ranged weapons hit 1 worse (already included above).'],
     ['APL from the card', 'Activated only by NPO activation cards 11-13, with APL 3. No more than twice and 12" of movement per Turning Point.'],
   ].concat(NEMCORE),
-  op: { r: 1.77, m: 't1', hd: 'bone', hs: 1.8 },
+  op: { hd: 'bone', hs: 1.8 },
 };
 const TYB = ['Brawler', 'Engage if it will Fight or Charge in this activation, otherwise Conceal. 1. Fight. 2. Charge the closest player operative by the shortest route. 3. Reposition towards it, to cover if possible. 4. Dash towards it, to cover if possible.'];
 const TYM = ['Marksman', 'Engage if it will Shoot in this activation, otherwise Conceal. 1. Fall Back, ideally to a spot with an unobscured valid target. 2. Shoot. 3. Reposition, ideally to such a spot, otherwise to a spot that helps the NPOs win the mission. 4. Dash, as for Reposition.'];
-const TGX = { r: 0.55, m: 't1', hd: 'bone' };
+const TGX = { hd: 'bone' };
 DC.tg = { n: 'Termagant', apl: 2, mv: 6, sv: 5, w: 7, base: '28 mm', beh: TYM, wp: [WP('Fleshborer', 4, 4, '3/4'), WP('Claws & teeth', 3, 4, '2/3')], ab: [['Points 1', 'Costs 1 point of the NPO budget.']], op: TGX };
 DC.hm = { n: 'Hormagaunt', apl: 2, mv: 6, sv: 5, w: 7, base: '28 mm', beh: TYB, wp: [WP('Scything talons', 4, 3, '3/4')], ab: [['Points 1', 'Costs 1 point of the NPO budget.']], op: TGX };
 ['t1', 't2', 't3', 'r2', 'r3', 'r6', 'r8'].forEach(k => (DC[k] = DC.tg));
@@ -89,7 +89,7 @@ const NEMFAC = [
 ];
 /* ---------- the scenario ---------- */
 scenario('njo', {
-  n: 'Nemesis Joint Ops: Redemptor and Angels of Death in Erosion of Power (Nemesis Dossier)',
+  n: 'Nemesis Joint Ops: Angels of Death vs Tyranid NPOs (Erosion of Power)',
   mode: 'njo',
   lay: {
     p: [
@@ -116,10 +116,7 @@ scenario('njo', {
     ],
     cl: [0, 11, 30, 11],
   },
-  side: [
-    { c: '#3d8fe0', cd: 'rgba(61,143,224,.375)', n: 'Angels of Death + Redemptor', s: 'Players' },
-    { c: '#a070c8', cd: 'rgba(160,112,200,.3)', n: 'Tyranid NPOs', s: 'NPO', npo: 1, m: 't1' },
-  ],
+  side: sides(['Angels of Death + Redemptor', 'Players'], ['Tyranid NPOs', 'NPO'], 1),
   ops: [
     ['drd', 0, 'DRD', 11.75, 1.77],
     ['sgt2', 0, 'SGT', 9.5, 2.2],
@@ -192,21 +189,21 @@ const NCARD = (n, t) => `<div class="kx-rule"><b>NPO card ${n}:</b> ${t}</div>`;
 chap('Setup');
 st({
   ph: 'Before the battle',
-  h: 'Nemesis Joint Ops: a giant on each side',
+  h: 'Nemesis Joint Ops: Angels of Death against Tyranid NPOs',
   b: () =>
     P(
       'The Nemesis Dossier (May 2026) adds <b>NEMESIS operatives</b>: single huge models such as a Dreadnought or a monster. In its <b>Joint Ops</b> pack you play solo or co-op against NPOs again, but now the NPOs are activated by a <b>deck of 13 cards</b> and can bring a NEMESIS of their own.',
     ) +
     P(
-      'Here the players take a <b>Redemptor Dreadnought</b> and two <b>Angels of Death</b> (blue) into mission 01, <b>Erosion of Power</b>, on Volkus. Against them: a <b>Screamer-Killer</b> and Tyranid gaunts (purple). The players must sabotage the enemy\'s objective markers over four Turning Points.',
+      'Here the players take a <b>Redemptor Dreadnought</b> and two <b>Angels of Death</b> (both red) into mission 01, <b>Erosion of Power</b>, on Volkus. Against them: a <b>Screamer-Killer</b> and Tyranid gaunts (green). The players must sabotage the enemy\'s objective markers over four Turning Points.',
     ) +
     P('Dice results are made up for the example, but resolved by the rules. TP 1 and TP 2 are shown action by action; TP 3 and TP 4 are summarised in fewer steps. The official rules are binding.'),
   f: { all: 1, d: 38, yaw: 0, p: 1.0 },
 });
 st({
-  h: 'Mission Erosion of Power',
+  h: 'Mission: Erosion of Power',
   fn: () => {
-    S.mk.forEach(k => ring(k.x, k.y, 2.2, null, '#e9d77a'));
+    S.mk.forEach(k => ring(k.x, k.y, BR + 1, null, '#e9d77a'));
   },
   b: () =>
     P(
@@ -318,7 +315,7 @@ st({
   b: () =>
     NCARD(6, 'activate one ready NPO that is not the NEMESIS.') +
     P(
-      `Which one? No NPO can shoot or fight yet, none is out of cover, so the closest to a player operative: the ${NJ('t2')} in stronghold A, 6" from the Sergeant. Marksman: Fall Back is not needed, and it cannot Shoot through the walls of A. So <b>Reposition</b> to a spot with a valid target that is not obscured: 1.8" to the door (2") 1.6" out through it (2") and 1" extra for the door. From there it sees the Sergeant at the open north edge of ruin D, and he has an Engage order. <b>Engage</b>, <b>Shoot</b>.`,
+      `Which one? No NPO can shoot or fight yet, none is out of cover, so the closest to a player operative: the ${NJ('t2')} in stronghold A, 4.7" from the Sergeant. Marksman: Fall Back is not needed, and it cannot Shoot through the walls of A. So <b>Reposition</b> to a spot with a valid target that is not obscured: 1.8" to the door (2") 1.6" out through it (2") and 1" extra for the door. From there it sees the Sergeant at the open north edge of ruin D, and he has an Engage order. <b>Engage</b>, <b>Shoot</b>.`,
     ) +
     DI(
       [
@@ -362,7 +359,7 @@ st({
   b: () =>
     NCARD(12, 'activate the NEMESIS NPO with APL 3.') +
     P(
-      `The ${NJ('sk')} is a Battler and, as a NEMESIS NPO, always has an <b>Engage</b> order. Fight? Nobody in reach. Charge? The closest player operative, the Grenadier, is 13" away. So <b>Reposition</b> 6" towards him. Then <b>Shoot</b>: the plasma cannon is Heavy (Reposition only), so it may shoot after a Reposition. The Grenadier stands in the open: a valid target. Threat principle: supercharge, the more dangerous profile.`,
+      `The ${NJ('sk')} is a Battler and, as a NEMESIS NPO, always has an <b>Engage</b> order. Fight? Nobody in reach. Charge? The closest player operative, the Grenadier, is 10.5" away. So <b>Reposition</b> 6" towards him. Then <b>Shoot</b>: the plasma cannon is Heavy (Reposition only), so it may shoot after a Reposition. The Grenadier stands in the open: a valid target. Threat principle: supercharge, the more dangerous profile.`,
     ) +
     DI(
       [
@@ -656,8 +653,8 @@ st({
   h: 'Sergeant jumps and sabotages marker A',
   fn: () => {
     act('sgt2', 'C');
-    mv('sgt2', [[6.0, 10.65]], { max: 6, drop: 3.55, nochk: 1, a: 'Jump' });
-    mv('sgt2', [[6.68, 12.53]], { max: 3, door: 1, a: 'Dash' });
+    mv('sgt2', [[5.95, 10.7]], { max: 6, drop: 3.55, nochk: 1, a: 'Jump' });
+    mv('sgt2', [[6.76, 12.5]], { max: 3, door: 1, a: 'Dash' });
     sab('m1');
     ex('sgt2');
     note('op:sgt2', 'In stronghold A, controlling marker A: sabotaged.');
@@ -873,7 +870,7 @@ st({
   fn: () => {
     act('sgt2', 'E');
     sab('m1');
-    shot('sgt2', 'r4', 'Bolt rifle');
+    shot('sgt2', 'r4', 'Bolt rifle', { seen: 1 });
     dmg('r4', 7);
     ex('sgt2');
     eqDel('smk');
@@ -884,7 +881,7 @@ st({
     shot('drd', 'r3', 'Gatling cannon');
     dmg('r3', 7);
     ex('drd');
-    shot('t1', 'drd', 'Fleshborer');
+    shot('t1', 'drd', 'Fleshborer', { seen: 1 });
     dmg('drd', 4);
     shot('grn', 't3', 'Bolt pistol');
     dmg('t3', 7);

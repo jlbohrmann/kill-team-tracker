@@ -8,7 +8,7 @@ function opActsNow(a, o) {
   if (!opOn() || a.s > 1) return [];
   const apl = actCtx(a, o).apl;
   return opActs(a.s).map(({ d, tac }) => {
-    const c = opActAP(d),
+    const c = apOf(a, opActAP(d)),
       k = opActKey(d.k);
     return { k, n: d.k, c, op: tac ? tacName(a.s) : S.cfg.crit, w: opActWhy(d, a, o) || actWhy(a, o, k, c, apl) };
   });
@@ -16,14 +16,14 @@ function opActsNow(a, o) {
 /* the general "Mission action" is only needed for ops that are not in rules/ops */
 const opGen = a => !opOn() || !opCrit() || (!!PK().tac && !opTac(a.s) && !!tacName(a.s) && a.s < 2);
 const opTacBtn = a =>
-  opOn() && PK().tac && a.s < 2 && !g().tacRev[a.s] && !g().over && tacName(a.s) && g().tp > 1 && !a.ca ? `<button data-a="o:tac">Tac Op action<i>hidden</i></button>` : '';
+  opOn() && PK().tac && a.s < 2 && !g().tacRev[a.s] && !g().over && tacName(a.s) && g().tp > 1 ? `<button data-a="o:tac">Tac Op action<i>hidden</i></button>` : '';
 function opActHtml(a, o) {
   if (a.opt) {
     const T = opTac(a.s),
-      l = ((T && T.act) || []).map(d => ({ d, w: opActWhy(d, a, o) || actWhy(a, o, opActKey(d.k), opActAP(d), actCtx(a, o).apl) }));
+      l = ((T && T.act) || []).map(d => ({ d, w: opActWhy(d, a, o) || actWhy(a, o, opActKey(d.k), apOf(a, opActAP(d)), actCtx(a, o).apl) }));
     return `<div class="box"><h3>Only ${esc(pname(a.s))} looks at the screen now</h3><p class="sm">Your Tac Op: <b>${esc(tacName(a.s))}</b>${ib(opKey(tacName(a.s)), tacName(a.s) + ' reveal')}</p>${
       l.length
-        ? `<div class="acts">${l.map(({ d, w }) => `<button data-a="o:act" data-k="${esc(d.k)}" ${w ? 'disabled' : ''}>${esc(d.k)}<i>${opActAP(d)}AP</i></button>`).join('')}</div>${l
+        ? `<div class="acts">${l.map(({ d, w }) => `<button data-a="o:act" data-k="${esc(d.k)}" ${w ? 'disabled' : ''}>${esc(d.k)}<i>${apLab(a, opActAP(d))}</i></button>`).join('')}</div>${l
             .filter(x => x.w)
             .map(x => `<p class="hint">${esc(x.d.k)}: ${esc(x.w)}.</p>`)
             .join('')}<p class="hint">The first one reveals your Tac Op.</p>`
@@ -56,7 +56,7 @@ function opCommit(a, o, v) {
   if (a.opp.m != null) e.m = a.opp.m;
   if (v != null) e.v = /^\d+$/.test(v) && !g().ops.flat().some(x => x.id === v) ? +v : v;
   if (d.k === 'Send Data') e.n = opData(e.m);
-  actAdd(opActKey(d.k), opActAP(d), d.k);
+  actAdd(opActKey(d.k), apOf(a, opActAP(d)), d.k);
   a.acts[a.acts.length - 1][7] = opAdd(e);
   if (d.car && !(o.tok || {}).carry) {
     tokCarry(s, o, 1);
@@ -419,6 +419,8 @@ function onOpClick(k, t) {
     v = t.dataset.v,
     s = +t.dataset.s;
   if (!G) return false;
+  const j = onJointClick(k, t);
+  if (j != null) return j;
   const o = a && actOp();
   const reset = () => {
     const q = G.oq[G.tp];

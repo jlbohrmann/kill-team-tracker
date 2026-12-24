@@ -78,6 +78,7 @@ function unPloy(s, id) {
   if (pd.w) wayMark(s, x, pd.w, 0);
   if (pd.sc) G.freeP[s] = true;
   if (G.act && G.act.fp) G.act.fp = G.act.fp.filter(y => !(y[0] === s && y[1] === x.n));
+  pickFx(s, x.n, pch(s, x.n), 1);
   if (G.pch) delete G.pch[s][x.n];
   if (x.n === 'Adaptive Tactics' && G.ctTmp) delete G.ctTmp[s];
   if (x.n === 'Gorethirst') G.gth = null;
@@ -89,7 +90,7 @@ function unPloy(s, id) {
 /* an activation without any action yet can be cancelled, unless a question that came with its start (Grandfather's Blessing) is answered */
 function canUnact() {
   const a = g() && g().act;
-  return !!(a && !a.acts.length && !a.blz && !a.sgv && !a.lac && ((a.bk && a.bk.pend) || []).every(id => (g().pend || []).some(p => p.id === id)));
+  return !!(a && !a.int && !a.acts.length && !a.blz && !a.sgv && !a.lac && ((a.bk && a.bk.pend) || []).every(id => (g().pend || []).some(p => p.id === id)));
 }
 function unAct() {
   const G = g(),
@@ -109,8 +110,8 @@ function unAct() {
   log(o.name + ': ' + (a.ca ? 'counteraction' : 'activation') + ' cancelled');
 }
 /* which performed actions can be removed again; rolled results (Flail, Medikit ..) only with Undo */
-/* x[3] = the action came with a rule (set up from reserve) */
-const undoable = x => x[3] ? false : !/^ua:/.test(x[0]) && x[2] !== 'Flail' ? true : /^ua:(opt|gfu|tas|ammo|smoke)$/.test(x[0]);
+/* fields 3 and 9 of an entry of G.act.acts: it came with a rule (set up from reserve), a rule has inflicted damage after it */
+const undoable = x => !x[3] && !x[9] && !x[0].startsWith('no:') && (!/^ua:/.test(x[0]) || /^ua:(opt|gfu|tas|ammo|smoke)$/.test(x[0]));
 function unDo(i) {
   const a = g().act,
     x = a.acts[i],
@@ -132,7 +133,12 @@ function unDo(i) {
   }
   if (x[0] === 'pick' || x[0] === 'place') tokCarry(a.s, o, x[0] === 'pick' ? 0 : 1);
   if (x[0] === 'mis' && nNemG()) nMisUndo();
-  if (x[0] === 'sht' && !a.acts.some(y => y[0] === 'sht')) delete a.hv;
+  else if (x[0] === 'mis' && jmOn()) jmUndo(a);
+  if (x[0] === 'sht') {
+    const l = a.acts.filter(y => y[0] === 'sht');
+    if (l.length) l[0][1] = 1;
+    else delete a.hv;
+  }
 }
 /* number of uses of an equipment option per battle or Turning Point; q = everything the player selected.
    Both grenades of a pair are one option with two uses in total */

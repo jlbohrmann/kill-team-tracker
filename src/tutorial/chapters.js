@@ -582,7 +582,7 @@ function stratDice(d, shoot) {
     [d.as, 'a'],
     [d.ds, 'd'],
   ].forEach(([s, role]) => {
-    if (s == null || !S.cfg.p[s] || (s == 1 && pve())) return;
+    if (s == null || !S.cfg.p[s] || (s == 1 && pve()) || noFac(role === 'd' ? 1 : 0)) return;
     S.cfg.p[s].ploys
       .filter(x => x.t === 'S' && G.used[s][x.id])
       .forEach(x => {
@@ -607,9 +607,17 @@ function stratDice(d, shoot) {
         const auto = ployAuto(x.n, role === 'a' ? 0 : 1);
         dn = auto || dn;
         const w = role === 'a' ? 'aw' : shoot ? null : 'dw';
-        const ap = w && !auto ? (X.ap || []).concat((X.apc && X.apc[ch]) || []).filter(a => a[0].includes(m) && a[1].includes(role)) : [];
+        const ap = w && !auto ? (X.ap || []).concat((X.apc && X.apc[ch]) || []).filter(a => a[0].includes(m) && a[1].includes(role)) : [],
+          /* Balanced, Ceaseless, Relentless: the re-roll buttons below the dice offer them (dice/reroll) */
+          rr1 = ap.some(a => RRHOW[a[2]]),
+          set = ap.filter(a => !RRHOW[a[2]]);
         rows.push(
-          `<li>${srcB('S')}<b style="color:${col(s)}">${esc(x.n)}${ch ? ' (' + esc(ch) + ')' : ''}</b>${ib('p|' + s + '|' + x.n, x.n + ' reveal')} <span class="mut">${role === 'a' ? 'Attacker' : shoot ? 'Target' : 'Defender'}</span>: ${esc(dn)} ${ap.map(a => `<button class="mini" data-a="d-srule" data-w="${w}" data-k="${a[2]}" data-v="${a[3] || 1}">Set ${esc(WRK[a[2]][1])}${a[3] ? ' ' + a[3] + (a[2] === 'leth' ? '+' : '') : ''}</button>`).join(' ')}</li>`,
+          `<li>${srcB('S')}<b style="color:${col(s)}">${esc(x.n)}${ch ? ' (' + esc(ch) + ')' : ''}</b>${ib('p|' + s + '|' + x.n, x.n + ' reveal')} <span class="mut">${role === 'a' ? 'Attacker' : shoot ? 'Target' : 'Defender'}</span>: ${esc(dn)}${rr1 ? ' <span class="mut">The re-roll is offered below the dice after the roll.</span>' : ''} ${set
+            .map(a => {
+              const v = d[w].r[a[2]] == (a[3] || 1);
+              return `<button class="mini${v ? ' on' : ''}" data-a="d-srule" data-w="${w}" data-k="${a[2]}" data-v="${a[3] || 1}" aria-pressed="${v}">${v ? '✓ ' : ''}${esc(rname(a[2], a[3] || 1))}</button>`;
+            })
+            .join(' ')}</li>`,
         );
       });
   });
@@ -618,29 +626,29 @@ function stratDice(d, shoot) {
     [d.as, 'a'],
     [d.ds, 'd'],
   ].forEach(([s, role]) => {
-    if (s == null || !S.cfg.p[s] || (s == 1 && pve())) return;
+    if (s == null || !S.cfg.p[s] || (s == 1 && pve()) || noFac(role === 'd' ? 1 : 0)) return;
     S.cfg.p[s].ploys
-      .filter(x => x.t === 'F' && !G.used[s][x.id])
+      .filter(x => x.t === 'F')
       .forEach(x => {
         const X = plx(s, x.n);
         if (!X || !X.dn) return;
         const md = X.m || '',
           rr = X.r || 'ad';
         if (!md.includes(m) || !(rr.includes(role) || (m === 'f' && rr === 'd'))) return;
-        const w = role === 'a' ? 'aw' : shoot ? null : 'dw';
-        const ap = w ? (X.ap || []).filter(a => a[0].includes(m) && a[1].includes(role)) : [];
+        const used = G.used[s][x.id],
+          why = used ? '' : ployWhy(s, x);
         fr.push(
-          `<li>${srcB('F')}<b style="color:${col(s)}">${esc(x.n)}</b>${ib('p|' + s + '|' + x.n, x.n + ' reveal')} <span class="mut">${+x.c}CP · ${role === 'a' ? 'Attacker' : shoot ? 'Target' : 'Defender'}</span>: ${esc(X.dn)} <button class="mini" data-a="ploy" data-s="${s}" data-id="${esc(x.id)}" title="${esc(ployWhy(s, x))}" ${ployWhy(s, x) ? 'disabled' : ''}>Use</button>${ap.map(a => ` <button class="mini" data-a="d-srule" data-w="${w}" data-k="${a[2]}" data-v="${a[3] || 1}">Set ${esc(WRK[a[2]][1])}</button>`).join('')}</li>`,
+          `<li>${srcB('F')}<b style="color:${col(s)}">${esc(x.n)}</b>${ib('p|' + s + '|' + x.n, x.n + ' reveal')} <span class="mut">${+x.c}CP · ${role === 'a' ? 'Attacker' : shoot ? 'Target' : 'Defender'}</span>: ${esc(X.dn)} ${used ? `<button class="mini on" data-a="unploy" data-s="${s}" data-id="${esc(x.id)}" aria-pressed="true" title="Used. Tap to take it back.">✓ Used</button>` : `<button class="mini" data-a="ploy" data-s="${s}" data-id="${esc(x.id)}" title="${esc(why)}" ${why ? 'disabled' : ''}>Use</button>`}</li>`,
         );
       });
   });
   /* in the guided attack the tracker asks for them at the right moment */
   const fbox = fr.length && !atkNow()
-    ? `<div class="pbox" style="--c:var(--mut)"><h3>Matching Firefight Ploys</h3><ul class="sm rl">${fr.join('')}</ul><p class="hint">"Use" deducts the CP and ticks off the ploy for this TP.</p></div>`
+    ? `<div class="pbox" style="--c:var(--mut)"><h3>Matching Firefight Ploys</h3><ul class="sm rl">${fr.join('')}</ul><p class="hint">“Use” deducts the CP and switches the effect on for this attack. Nothing else needs to be set.</p></div>`
     : '';
   return (
     (rows.length
-      ? `<div class="pbox" style="--c:var(--mut)"><h3>Active Strategy Ploys</h3><ul class="sm rl">${rows.join('')}</ul><p class="hint">Only applies if the condition is met. “Set” enters the weapon rule for the matching weapon.</p></div>`
+      ? `<div class="pbox" style="--c:var(--mut)"><h3>Active Strategy Ploys</h3><ul class="sm rl">${rows.join('')}</ul><p class="hint">Only applies if the condition is met.</p></div>`
       : '') + fbox
   );
 }

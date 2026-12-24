@@ -1,29 +1,23 @@
 /* nemesis/setup: Nemesis setup screen */
 /* ---------- Aufstellung ---------- */
 function nemBox(s, npo) {
-  const C = nC(),
-    c = nemGet(s),
+  const c = nemGet(s),
     Z = NSZ[c.sz],
     u = nemSelUsed(c),
     m = nemTrMax(c),
     al = NALG[c.alg],
     P = nemProf(c),
     err = nemErr(c, 'Nemesis');
-  const lockA = npo && njo();
-  if (lockA) c.alg = C.nalg;
-  const sel = (f, opts, cur, dis) =>
-    `<select data-nf="${f}" data-s="${s}" ${dis ? 'disabled' : ''}>${opts.map(([k, n]) => `<option value="${k}" ${cur === k ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>`;
+  const lockA = nemAlg(s),
+    pre = Object.entries(NPRE).filter(([, p]) => !lockA || p.alg === lockA);
+  const sel = (f, opts, cur) =>
+    `<select data-nf="${f}" data-s="${s}">${opts.map(([k, n]) => `<option value="${k}" ${cur === k ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>`;
   const rsel = c.wp.filter(x => NWPI[x] && NWPI[x][2] === 'R' && x !== 'twinned'),
     msel = c.wp.filter(x => NWPI[x] && NWPI[x][2] === 'M' && x !== 'paired');
   return `<h3>${npo ? 'NEMESIS NPO' : 'Your Nemesis'}${ib('nr|nemesis', 'Explain Nemesis operatives')}</h3>
- <div class="fg"><label class="f">Template${sel('pre', [['', 'Custom Nemesis']].concat(Object.entries(NPRE).map(([k, p]) => [k, p.name + ' ‘' + p.nick + '’'])), c.pre)}</label>
+ <div class="fg">${pre.length ? `<label class="f">Template${sel('pre', [['', 'Custom Nemesis']].concat(pre.map(([k, p]) => [k, p.name + ' ‘' + p.nick + '’'])), c.pre)}</label>` : ''}
  <label class="f">Name<input data-nf="name" data-s="${s}" value="${esc(c.name)}" placeholder="e.g. Redemptor Dreadnought"></label><label class="f">Epithet<input data-nf="nick" data-s="${s}" value="${esc(c.nick)}" placeholder="optional"></label>
- <label class="f">Faction${sel(
-   'alg',
-   Object.entries(NALG).map(([k, a]) => [k, a[0]]),
-   c.alg,
-   lockA,
- )}</label><label class="f">Size${sel(
+ ${lockA ? '' : `<label class="f">Faction${sel('alg', Object.entries(NALG).map(([k, a]) => [k, a[0]]), c.alg)}</label>`}<label class="f">Size${sel(
    'sz',
    Object.entries(NSZ).map(([k, z]) => [k, z.n + ' · ' + z.w + ' W · Control ' + z.ctl]),
    c.sz,
@@ -36,8 +30,8 @@ function nemBox(s, npo) {
        )}</label>`
      : ''
  }</div>
- ${c.pre && NPRE[c.pre] ? `<p class="hint">Example from the book, intended for ${esc(NPRE[c.pre].team)}.</p>` : ''}${lockA ? '<p class="hint">A NEMESIS NPO has the same faction as the other NPOs.</p>' : `<p class="hint">The faction must match your kill team (e.g. IMPERIUM for Angels of Death and Sanctifiers, CHAOS for Plague Marines and Goremongers).</p>`}
- <p class="sm">Control ${Z.ctl} · Move ${Z.mv}" · Save ${Z.sv}+ · ${Z.w} wounds · <b>${al[1]}</b>${ib('nr|' + c.alg, al[1] + ' reveal')}</p>
+ ${c.pre && NPRE[c.pre] ? `<p class="hint">Example from the book, intended for ${esc(NPRE[c.pre].team)}.</p>` : ''}${lockA ? '' : '<p class="hint">The faction must match your kill team (e.g. IMPERIUM for Angels of Death and Sanctifiers, CHAOS for Plague Marines and Goremongers).</p>'}
+ <p class="sm">${lockA ? `<b>${esc(al[0])}</b> like ${npo ? 'the other NPOs' : 'its kill team'} · ` : ''}Control ${Z.ctl} · Move ${Z.mv}" · Save ${Z.sv}+ · ${Z.w} wounds · <b>${al[1]}</b>${ib('nr|' + c.alg, al[1] + ' reveal')}</p>
  <h3 style="font-size:18px">Weapons <span class="sm" style="color:${u > Z.ws ? 'var(--redt)' : 'var(--mut)'}">(${u}/${Z.ws} selections)</span></h3>
  <details class="fold" data-k="nwp-${s}" ${OPEN.has('nwp-' + s) || !c.wp.length ? 'open' : ''}><summary><span class="fxr">${c.wp.length ? c.wp.filter(x => NWPI[x]).map(x => `<span class="chip on">${esc(NWPI[x][1])}</span>`).join('') : '<span class="mut">Select weapons</span>'}</span><span class="tlx">Change</span></summary><div class="eq nwp">${NWP.map(w => `<label title="${esc(w[11] || w[7] || '')}"><input type="checkbox" data-nf="wp" data-s="${s}" data-k="${w[0]}" ${c.wp.includes(w[0]) ? 'checked' : ''}><span class="eqn">${esc(w[1])}${w[8] !== 1 ? ` <span class="mut">(${w[8]})</span>` : ''}${w[2] === 'M' ? ' <span class="mut">· melee</span>' : ''}</span></label>`).join('')}</div></details>
  ${c.wp.includes('twinned') ? `<label class="f">Twinned applies to${sel('mod', [['', 'Select weapon…']].concat(rsel.map(x => [x, NWPI[x][1]])), c.mod.twinned || '').replace('data-nf="mod"', 'data-nf="mod" data-k="twinned"')}</label>` : ''}${c.wp.includes('paired') ? `<label class="f">Paired applies to${sel('mod', [['', 'Select weapon…']].concat(msel.map(x => [x, NWPI[x][1]])), c.mod.paired || '').replace('data-nf="mod"', 'data-nf="mod" data-k="paired"')}</label>` : ''}

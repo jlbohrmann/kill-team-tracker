@@ -6,6 +6,7 @@ const ployOn = (s, n) => {
 };
 /* the same for the side of an attack (0 attacker, 1 defender) and an operative of this kill team */
 const ployDice = (side, team, n) => {
+  if (FRM) return !!fm(side, 'ploy:' + n);
   const s = side ? D().ds : D().as,
     o = dOp(side);
   return isT(s, team) && (!o || isTeamOp(o)) && ployOn(s, n);
@@ -17,7 +18,7 @@ const goryOn = side => ployDice(side, 'goremonger', 'Gory Tenacity');
 /* fighting after a Charge in this activation */
 const zealOn = () => {
   const a = frActOf();
-  return !!a && D().mode === 'fight' && didAct(a, 'chg') && ployDice(0, 'sanctifiers', 'Zealous Persecution');
+  return !!a && !a.ca && D().mode === 'fight' && didAct(a, 'chg') && ployDice(0, 'sanctifiers', 'Zealous Persecution');
 };
 /* Contagion against the operative that rolls: '' = no, 'fight' = certainly, because it is within control range, otherwise the condition */
 function contAsk(side) {
@@ -29,17 +30,21 @@ function contAsk(side) {
   if (s === e || (side && d.mode === 'shoot') || !isT(e, 'plague-marines') || !ployOn(e, 'Contagion')) return '';
   const pois = !!(o && o.tok && o.tok.poison),
     icon = alive(e).some(y => y.tpl === 'icon');
-  if (d.mode === 'fight' && x && (pois || x.tpl === 'icon')) return 'fight';
+  if (d.mode === 'fight' && x && isTeamOp(x) && (pois || x.tpl === 'icon')) return 'fight';
   return pois ? 'has a Poison token and is within 3" of a Plague Marine' : icon ? 'is within 3" of the Icon Bearer' : '';
 }
 const contOn = side => {
+  if (FRM) return !!fm(1 - side, 'cont');
   const q = contAsk(side);
   return q === 'fight' || !!(q && dOpt(side).cont);
 };
+/* a ploy that only helps the attacker during an activation (act in PLOYX), and the operative counteracts */
+const ployNoCa = (side, n) => !side && caNow() && !!(plx(D().as, n) || {}).act;
 /* What the list of active Strategy Ploys says about a ploy that needs no "Set" button, '' = the players apply it themselves.
    side = the one that has the ploy */
 function ployAuto(n, side) {
   const q = n === 'Contagion' ? contAsk(1 - side) : '';
+  if (ployNoCa(side, n)) return 'It does not apply now: counteracting is no activation.';
   return (
     {
       Indomitus: 'With two or more fails one is discarded and another becomes a normal success. The tracker does this.',
@@ -53,9 +58,10 @@ function ployAuto(n, side) {
 function rangeHtml(side) {
   const O = dOpt(side),
     o = dOp(side),
+    s = side ? D().as : D().ds, // both rules belong to the enemy
     nm = o ? esc(o.name) : side ? 'the defender' : 'the attacker',
     c = contAsk(side),
-    b = (k, n, t) => `<label class="ckl"><input type="checkbox" data-df="opt.${side}.${k}" ${O[k] ? 'checked' : ''}> ${n}: ${nm} ${t}</label>`,
+    b = (k, n, t) => `<label class="ckl"><input type="checkbox" data-df="opt.${side}.${k}" ${O[k] ? 'checked' : ''}> ${n}: ${nm} ${t} ${nib(n, s)}</label>`,
     L = [c && c !== 'fight' ? b('cont', 'Contagion', c + ', Hit 1 worse') : '', totemAsk(side) ? b('totem', 'Gory Totem', 'is within 3" of the marker, no re-rolls of its attack dice') : ''].filter(Boolean);
   return L.length ? `<div class="row" style="margin-top:6px">${L.join('')}</div>` : '';
 }

@@ -32,11 +32,31 @@ window.KTX.teams.push({
     ops: [ {k: 'leader', n: 'Leader', apl: 3, mv: 6, sv: 3, w: 15, lead: 1,
             wp: [['Bolt pistol', 'R', 4, 3, 3, 4, 'Range 8"']],   // name, R/M, atk, hit, dmg, crit dmg, rules
             ab: [['Ability', 'Text']]} ],
+    fac: [['Faction rule', 'Text']],
     ploys: [['Ploy name', 'S', 'Text'], ['Other ploy', 'F', 'Text']],   // S = Strategy, F = Firefight
     eq: [['Faction equipment', 'Text']],
   },
 });
 ```
+
+Next to `data`:
+
+- `alg`: the allegiance that decides which Nemesis fits the team: IMPERIUM, CHAOS, AELDARI, VOTANN, NECRON, ORK, TAU or TYRANID. Not needed in
+  the groups Imperium, Chaos and Aeldari.
+
+In `data`: everything that is left out counts as empty. `size` is the number of operatives. `ast` sets the conditions for two Shoot actions in
+one activation (`{one: 'bolt', t: 'a bolt weapon'}`: one of the two needs such a weapon; all fields: comment at `shot2` in
+`src/rules/action-limits.js`).
+
+For an operative:
+
+- `lead: 1`: a leader. The setup says so when a kill team has none or several.
+- `multi: 1`: any number of them can be selected, `multi: 2` up to two. Without it only one.
+- `slots: 2`: this operative exists twice on the list, for example with two sets of weapons.
+- `must: 1`: every kill team has to include it.
+- `opt: 'Text'`: weapons to choose from. Unique actions belong into the tables below.
+
+The number of operatives and these rules are a hint, not a lock: the battle can start anyway.
 
 ### Tokens and markers of a team
 
@@ -44,7 +64,7 @@ Add `tokens` and `markers` next to `data` (both also work for a team without `da
 
 ```js
   tokens: [
-    // a level on the team's own operatives, always shown beside the health bar
+    // a level on the team's own operatives, always shown beside the health bar, with − and + on its card (automatic for every entry with lv)
     {k: 'rage', n: 'Rage', t: 'What it does, one sentence.', sym: 'tank', col: '#ff5a4d', on: 'own', lv: ['0', '1', '2', '3'], start: 0},
     // a token put on enemy operatives, shown while they have it
     {k: 'marked', n: 'Marked', t: 'What it does.', sym: 'Ma', col: '#6fc3ff', on: 'foe', bad: 1},
@@ -69,8 +89,30 @@ automatically still need engine code. Built-in teams have their entries in the s
   Its symbol is crossed out while the ability is used up; a tap changes it.
 - Equipment with an action of its own (Stun Grenade, Ammo Resupply ...): one entry in `EQACT` in `src/rules/equipment-actions.js`.
 
-Without `data` the team appears in the team list and players enter operatives by hand.
-Team-specific faction rule automation (like Chapter Tactics) still needs engine code.
+### Rules that the app carries out by itself
+
+Without `data` the team appears in the team list and players enter operatives by hand. With `data` all texts, weapons and prices work.
+What a rule *does* needs an entry in one of these tables, with the slug of the team or the name of the rule as the key:
+
+| The rule | Table | Where |
+|---|---|---|
+| Firefight Ploy: the moment at which the app asks for it | `MOM` | `src/ui/activation.js` |
+| Ploy: short text, choices, effect on dice; `act: 1` = only during an activation, not while counteracting | `PLOYX` | `src/ui/steps.js` |
+| Strategy Ploy for one operative: `pick` in `PLOYX`, and what it does | `PICK` | `src/ui/gambit.js` |
+| Price of a ploy, free or used at another moment | `ployWays`, `freeP` | `src/rules/ploy-price.js` |
+| Unique action of an operative, and its text | `UACT`, `UTX` | `src/rules/operative-abilities.js` |
+| ... that is possible within control range of an enemy operative | `UACR` | `src/ui/activation.js` |
+| Free mode of the Dice tab: what the rule does to the dice when it is switched on by hand. Without an entry the weapon rules in `PLOYX` are used, otherwise only the text is shown | `FREEFX` | `src/rules/free-effects.js` |
+| Damage outside of attacks. A ploy with `at: 'inc'` in `MOM` that inflicts damage needs an entry, too | `HARM` | `src/rules/harm.js` |
+| A free action of an incapacitated operative before it is removed | `LASTACT` | `src/rules/last-action.js` |
+| APL lower until the end of the next activation | `APE` | `src/rules/effects.js` |
+| Text of a new weapon rule | `XR` (one team) or `KW` | `src/dice/team-helpers.js`, `src/rules/keywords.js` |
+| Nemesis or NPO: something that only the players see, a box in the dice helper | `NBOX` | `src/nemesis/dice.js` |
+| ... that ignores the damage of one dice, asked for when the damage is known | `ABRX` | `src/ui/activation.js` |
+| NPO with conditions for two Shoot actions | `NSHOT2` | `src/nemesis/firefight.js` |
+
+Most tables explain their fields in a comment; otherwise copy a similar entry. Everything else (like Chapter Tactics) needs engine code.
+"Counteracting isn't an activation" (Core Rules): a rule "during its activation" must not work while `G.act.ca` is set.
 
 ## Mission packs
 

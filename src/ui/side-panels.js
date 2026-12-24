@@ -34,6 +34,7 @@ function mksList() {
 function mksGet(i) {
   const G = g();
   if (G && opCrit()) return opMk(i);
+  if (G && jmOn()) return jmL().includes(i) ? { t: 'sabotaged', o: 0 } : null;
   return (G && G.mks && G.mks[i]) || null;
 }
 function mksTxt(i) {
@@ -60,7 +61,8 @@ function mksBox() {
   if (!G) return '';
   const L = curLay();
   if (!L || !L.mk || !L.mk.length) return '';
-  if (opCrit()) return `<div class="box"><h3>Objective markers</h3>${L.mk.map((m, i) => `<p class="sm"><b>${esc(opMkName(i))}:</b> ${esc(mksTxt(i) || 'nothing yet')}</p>`).join('')}<p class="hint">Set by the mission actions. The map shows the same.</p></div>`;
+  if (cpve() && !jmOn()) return '';
+  if (opCrit() || jmOn()) return `<div class="box"><h3>Objective markers</h3>${L.mk.map((m, i) => `<p class="sm"><b>${esc(opCrit() ? opMkName(i) : 'Objective ' + (i + 1))}:</b> ${esc(mksTxt(i) || 'nothing yet')}</p>`).join('')}<p class="hint">Set by the mission actions. The map shows the same.</p></div>`;
   return `<div class="box"><h3>Objective markers</h3><p class="hint">Set who holds each marker and its Crit Op state (secured, looted …). The 3D map colours the marker in that player's colour and labels it.</p>${L.mk.map((m, i) => mksRow(i)).join('')}</div>`;
 }
 document.addEventListener('change', e => {
@@ -123,6 +125,7 @@ function renderPloy() {
   const el = $('p-ploy');
   if (!G) {
     el.innerHTML =
+      freePloyHtml() +
       '<p class="mut">During the game, ploys and equipment are used and ticked off here. A kill team always has all of its ploys.</p>' +
       [0, 1]
         .map(s => {
@@ -137,7 +140,11 @@ function renderPloy() {
         .join('');
     return;
   }
-  let h = '';
+  if (freeIs()) {
+    el.innerHTML = freePloyHtml();
+    return;
+  }
+  let h = freeSw();
   [0, 1].forEach(s => {
     if (s == 1 && pve()) return;
     const p = S.cfg.p[s];
@@ -155,7 +162,7 @@ function renderPloy() {
             const ik = k.startsWith('f:') ? 'fe|' + S.cfg.p[s].team + '|' + k.slice(2) : 'eq|' + k;
             if (once)
               return `<span class="pw"><button data-a="eqo" data-s="${s}" data-k="${esc(fe[0])}" class="${used ? 'done' : ''}" aria-pressed="${used}" title="${used ? 'Used in this Turning Point. Tap to take it back.' : esc(fe[1])}">${esc(fe[0])}<i>${used ? 'used this TP ✓' : '1× per TP'}</i></button>${ib(ik, fe[0] + ' reveal')}</span>`;
-            return `<span class="pw">${e[2] ? `<button data-a="eq" data-s="${s}" data-k="${k}" ${n <= 0 ? 'disabled' : ''} title="${esc(e[3])}">${esc(e[1])}<i>${n}× left</i></button>` : `<button disabled title="${esc(e[3])}">${esc(e[1])}<i>${k.startsWith('f:') ? 'selected' : 'placed'}</i></button>`}${ib(ik, e[1] + ' reveal')}</span>${e[2] && n < eqUses(k, p.equip || {}) ? `<button data-a="uneq" data-s="${s}" data-k="${k}">${esc(e[1])}<i>take back 1</i></button>` : ''}${k === 'mines' ? `<span class="row sm">Mine damage ${rollBtn('D3+3', 'Mines')}</span>` : ''}`;
+            return `<span class="pw">${e[2] ? `<button data-a="${k === 'mines' && G.step === 'fire' ? 'f:mine' : 'eq'}" data-s="${s}" data-k="${k}" ${n <= 0 ? 'disabled' : ''} title="${esc(e[3])}">${esc(e[1])}<i>${n}× left</i></button>` : `<button disabled title="${esc(e[3])}">${esc(e[1])}<i>${k.startsWith('f:') ? 'selected' : 'placed'}</i></button>`}${ib(ik, e[1] + ' reveal')}</span>${e[2] && n < eqUses(k, p.equip || {}) ? `<button data-a="uneq" data-s="${s}" data-k="${k}">${esc(e[1])}<i>take back 1</i></button>` : ''}`;
           })
           .join('')}</div>`
       : '<p class="hint">No universal equipment selected.</p>';

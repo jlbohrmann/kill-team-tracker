@@ -11,9 +11,13 @@ function log(t) {
   g().log.unshift(`TP${g().tp}: ${t}`);
   if (g().log.length > 400) g().log.pop();
 }
-const alive = s => g().ops[s].filter(o => !o.inc);
-const ready = s => g().ops[s].filter(o => !o.inc && o.st === 'R');
-const caOK = s => g().ops[s].filter(o => !o.inc && o.st === 'X' && (o.order === 'E' || astartes(s) || gorethirst(s)) && !o.ca);
+const alive = s => g().ops[s].filter(o => !o.inc && !o.esc);
+/* in the killzone: not incapacitated, in reserve or escaped */
+const inKz = o => !o.inc && !o.res && !o.esc;
+/* the sides that are enemies of s: the opponent, and a third side (nemesis missions); not the player ctrl who controls it right now */
+const foeSides = (s, ctrl) => [0, 1, 2].filter(x => x !== s && x !== ctrl && (g().ops[x] || []).length);
+const ready = s => g().ops[s].filter(o => !o.inc && !o.esc && o.st === 'R');
+const caOK = s => g().ops[s].filter(o => !o.inc && !o.esc && o.st === 'X' && (o.order === 'E' || astartes(s) || gorethirst(s)) && !o.ca);
 const kills = s => g().ops[1 - s].filter(o => o.inc).length;
 function grade(s) {
   const n = Math.max(5, Math.min(14, g().start[1 - s]));
@@ -169,7 +173,7 @@ function enter(st) {
     [0, 1].forEach(s =>
       G.ops[s].forEach(o => {
         if (!o.inc) {
-          o.st = 'R';
+          o.st = o.esc ? 'X' : 'R';
         }
         o.ca = false;
       }),
@@ -200,6 +204,7 @@ function enter(st) {
   opEnter(st);
 }
 function canAdvance() {
+  if (battleDue()) return 'The battle is over.';
   const w0 = ssAdv();
   if (w0) return w0;
   return canAdvance0();
@@ -213,7 +218,7 @@ function canAdvance0() {
   }
   if (G.step === 'pre-setup' && !pve() && G.setupWin == null)
     return G.ro && G.ro.w != null ? pname(G.ro.w) + ' won the roll-off and decides who has the initiative.' : 'Enter who has the initiative during the battle setup.';
-  if (G.step === 'pre-scout' && !pve() && (!G.scout || !G.scout[0] || !G.scout[1])) return "Enter both players' scouting choices.";
+  if (G.step === 'pre-scout' && !pve()) return scWhy();
   if (G.step === 'pre-deploy') return depWhy();
   if (G.step === 'init' && roTurn()) return pname(roTurn().t) + ' has to play an initiative card or pass.';
   if (G.step === 'init' && G.init == null) return G.rollWin != null ? pname(G.rollWin) + ' has to decide who takes the initiative.' : 'First determine who has the initiative.';
@@ -269,29 +274,19 @@ function startAct(s, id, ca) {
     if (o.incv) o.incvA = 1;
     Object.values(o.ape || {}).forEach(x => (x.a = 1));
   }
-  if (!ca && frOn() && o.tok && o.tok.poison) {
-    const w0 = o.w;
-    o._pois = 1;
-    o.w = abMir(o, o.w - 1);
-    G.act.bk.hurt = w0 - o.w;
-    const was = (G.pend || []).length;
-    abAfter(null, o, 1 - s, s, { n: '' }, w0 - o.w, 0);
-    G.act.bk.pend = (G.pend || []).slice(was).map(p => p.id);
-    log(o.name + ' suffers 1 damage from Poison');
-    if (!o.w) {
-      o.inc = true;
-      log(o.name + ' incapacitated');
-      G.act = null;
-      smkTick();
-      if (nem()) nAdvance();
-      else G.turn = 1 - s;
-      return;
-    }
-  }
   log(pname(s) + ': ' + (ca ? 'Counteract with ' : 'activated ') + o.name);
+  if (!ca && frOn()) {
+    const was = (G.pend || []).length,
+      v = foeSides(s).find(x => isT(x, 'plague-marines') && eqHas(x, 'Poison Vents') && G.ops[x].some(y => inKz(y) && isTeamOp(y)));
+    if (v != null && inKz(o)) harmAsk('vents', v, null, { txt: o.name + ' is activated.', c: [s, o.id], fix: 1 });
+    else poisonHit(s, id);
+    G.act.bk.pend = (G.pend || []).slice(was).map(p => p.id);
+    if (o.inc) actGone();
+  }
 }
 /* the caller has already called push() */
 function endAct() {
+  if (g().act.int) return lastEnd();
   if (nem()) return nEndAct();
   const G = g();
   const a = G.act;

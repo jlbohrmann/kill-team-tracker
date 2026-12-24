@@ -175,7 +175,7 @@
     ["Fists", "M", 4, 3, 3, 4, ""]
    ],
    "ab": [["Camo Cloak", ["dice", "ignore"]]],
-   "act": [["Optics", "1AP", ["action", "dice", "limit", "until"]]]
+   "act": [["Optics", "1AP", ["action", "dice", "limit", "near", "until"]]]
   }
  ]
 }
