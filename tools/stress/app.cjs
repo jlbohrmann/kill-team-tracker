@@ -1499,7 +1499,8 @@ function LIB(o) {
         ap = g0.act.acts.reduce((x, y) => x + y[1], 0);
       if (!o) L.push(['active', 'the active operative does not exist']);
       else {
-        if (o.inc) L.push(['dead', 'the active operative is incapacitated, but its activation goes on']);
+        /* int = the free action that some incapacitated operatives are allowed before they are removed */
+        if (o.inc && !g0.act.int) L.push(['dead', 'the active operative is incapacitated, but its activation goes on']);
         if (!n && !g0.act.ca && ap > frApl(g0.act, o) + 1) L.push(['ap', `${ap}AP spent with APL ${frApl(g0.act, o)}`]);
       }
     }
