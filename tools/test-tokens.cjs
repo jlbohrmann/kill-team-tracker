@@ -66,14 +66,15 @@ const NEW = {
         const v0 = tokVal(s, o, D);
         if (D.lv) bad(v0 === (D.start || 0) && vis(s, o, D.k), D.k + ': start level or symbol wrong');
         else bad(!v0 && !vis(s, o, D.k), D.k + ': shown without being there');
-        (D.lv ? D.lv.map((_, i) => i) : [1, 0]).forEach(v => {
+        /* minus and plus go one level at a time */
+        (D.lv ? [...D.lv.keys()].slice(0, D.start || 0).reverse().concat([...D.lv.keys()].slice(1)) : [1, 0]).forEach(v => {
           showInfo(`tok|${s}|${o.id}|${D.k}`);
           const b = document.querySelector(`#info-b [data-a=tok][data-v="${v}"]`);
           if (!b) return bad(0, D.k + ': no button for ' + v);
           b.click();
           bad(tokVal(s, now(), D) === v, D.k + ': value ' + v + ' not set');
           bad(vis(s, o, D.k) === !!(D.lv || v), D.k + ': symbol wrong at ' + v);
-          bad(D.lv || !v || fxOwn(s, now()).some(e => e.tk && e.n.startsWith(D.n)), D.k + ': not in the active effects');
+          bad(!v || fxOwn(s, now()).some(e => e.tk && e.n.startsWith(D.n)) === !(D.lv || D.used), D.k + ': active effects wrong (a level or "used up" is no effect)');
           bad(!D.used || !v || document.querySelector(`#step .tkb.usd[data-k="tok|${s}|${o.id}|${D.k}"]`), D.k + ': not crossed out');
           hideInfo();
         });

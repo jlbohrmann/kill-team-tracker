@@ -97,7 +97,7 @@ function glCtx(root, x) {
     c.self = INFO_CUR;
     c.title = ($('info-t') || {}).textContent;
     if (/^(tp|tf|ta|fe)$/.test(r[0])) c.teams = [r[1]];
-    else if (/^(p|xfr|xab|xdc|fx)$/.test(r[0]) && C.p[+r[1]]) c.teams = [C.p[+r[1]].team];
+    else if (/^(p|xfr|xdc|fx)$/.test(r[0]) && C.p[+r[1]]) c.teams = [C.p[+r[1]].team];
     else if (/^(ctx|cts|cdx|ch)$/.test(r[0])) c.teams = ['angel-of-death'];
     else if (r[0] === 'kw') c.teams = [{ sang: 'goremonger', gore: 'goremonger', bleed: 'goremonger', pois: 'plague-marines', tox: 'plague-marines', serm: 'sanctifiers', orat: 'sanctifiers', blaze: 'sanctifiers', dous: 'sanctifiers' }[r[1]]].concat(c.teams).filter(Boolean);
     else if (r[0] === 'o') {

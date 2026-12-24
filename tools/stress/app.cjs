@@ -24,7 +24,7 @@ function hooked(file) {
 const NEEDS = [
   'S', 'g', 'render', 'defS', 'D', 'defD', 'evalAtk', 'defPlan', 'resolveShot', 'atkOf', 'accOf', 'effDmg', 'onDiceClick', 'onDiceField', 'renderDice', 'wpObj', 'tplOf', 'tdOf',
   'TD', 'TEAM', 'MODES', 'PACKS', 'PACKLIST', 'MISSIONS', 'NMIS', 'NPOD', 'NPOC', 'NPOW', 'NWP', 'NTR', 'NALG', 'NSZ', 'NTAB', 'NFIX', 'XR', 'EQUIP', 'KZ', 'UACT', 'CTX', 'APE', 'TOKT', 'TMKT', 'BASEACT', 'WR', 'PLOYX', 'OPX', 'UTX',
-  'setupProblem', 'canAdvance', 'startGame', 'ploySync', 'undo', 'redo', 'infoContent', 'frApl', 'moveNow', 'isInj', 'total', 'opVP', 'grade', 'pve', 'nem', 'ktMigrate', 'fxOwn', 'fxPloys', 'fxAlways', 'nemProf', 'nemErr', 'ployWhy', 'tokBar',
+  'setupProblem', 'canAdvance', 'startGame', 'ploySync', 'undo', 'redo', 'infoContent', 'frApl', 'moveNow', 'isInj', 'total', 'opVP', 'grade', 'pve', 'nem', 'ktMigrate', 'fxOwn', 'fxPloys', 'nemProf', 'nemErr', 'ployWhy', 'tokBar',
   'd6', 'tmkDefs', 'K', 'KW', 'kwKey', 'GLN', 'SK',
 ];
 
@@ -1227,6 +1227,13 @@ function LIB(o) {
     $$('.fxa button:not(.on),.tkr button:not(.on)', e).forEach(b => b.remove());
     return (e.textContent + ' ' + tokBar(s, o).replace(/<svg.*?<\/svg>/g, '')).replace(/\s+/g, ' ');
   };
+  /* the datacard of an operative in the game, with its Chapter Tactics and equipment */
+  T.card = id => {
+    const [s, o] = need(id),
+      e = document.createElement('div');
+    e.innerHTML = infoContent('xdc|' + s + '|' + o.id).h;
+    return e.textContent;
+  };
   /* the symbols beside the health bar in words */
   T.bar = id => {
     const e = document.createElement('div');
@@ -1324,7 +1331,7 @@ function LIB(o) {
   /* effects the tracker lists for an operative */
   T.effects = id => {
     const [s, o] = need(id);
-    return { now: fxOwn(s, o).map(e => e.n), ploys: fxPloys(s, o).map(e => e.n), always: fxAlways(s, o).map(e => e.n) };
+    return { now: fxOwn(s, o).map(e => e.n), ploys: fxPloys(s, o).map(e => e.n) };
   };
   /* the equipment in the setup: every piece is ticked and unticked again; [name, did both work?] */
   T.equipTicks = i => {

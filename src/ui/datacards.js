@@ -35,7 +35,7 @@ const cardBtns = (s, o) =>
 /* large card. btn = html of the main button (Activate ..), '' for the active operative: its effects are listed below the card */
 function ffCard(s, o, btn, note) {
   const gone = o.inc && !isLast(o);
-  return `<div class="fc ${gone ? 'dead' : o.st === 'X' ? 'x' : ''}" style="--c:${col(s)}"><div class="fch">${gone ? '' : ordSym(o.order)}<b>${esc(o.name)}</b><span class="sm mut">${opState(o)}</span></div>${hpRow(s, o)}<div class="fcs sm">${opStats(s, o)}${btn === '' ? '' : fxChips(s, o)}</div>${note ? `<p class="hint">${note}</p>` : ''}<div class="fca">${wBtn(s, o, -1)}${wBtn(s, o, 1)}${cardBtns(s, o)}${btn || ''}</div></div>`;
+  return `<div class="fc ${gone ? 'dead' : o.st === 'X' ? 'x' : ''}" style="--c:${col(s)}"><div class="fch">${gone ? '' : ordSym(o.order)}<b>${esc(o.name)}</b><span class="sm mut">${opState(o)}</span></div>${hpRow(s, o, 1)}<div class="fcs sm">${opStats(s, o)}${btn === '' ? '' : fxChips(s, o)}</div>${note ? `<p class="hint">${note}</p>` : ''}<div class="fca">${wBtn(s, o, -1)}${wBtn(s, o, 1)}${lvBtns(s, o)}${cardBtns(s, o)}${btn || ''}</div></div>`;
 }
 /* one line per operative: order, name, state, tokens, health bar. Tapping opens stats and buttons,
    order, state and wounds can be changed by hand (Operatives tab) */
@@ -45,7 +45,7 @@ function opLine(s, o) {
     st = opState(o),
     /* effects stay visible on the closed line; being injured is already shown by the red bar */
     fx = fxChips(s, o, e => !e.inj);
-  return `<details class="ol${o.inc ? ' dead' : o.st === 'X' ? ' x' : ''}" style="--c:${col(s)}" data-k="${esc(k)}" ${OPEN.has(k) ? 'open' : ''}><summary>${o.inc ? '' : ordSym(o.order)}<b>${esc(o.name)}</b>${st === 'ready' ? '' : `<span class="sm mut">${st}</span>`}${hpRow(s, o)}${fx ? `<span class="olf">${fx}</span>` : ''}</summary><div class="olb"><div class="fcs sm">${opStats(s, o)}${fxChips(s, o, e => e.inj)}</div><div class="fca">${wBtn(s, o, -3)}${wBtn(s, o, -1)}${wBtn(s, o, 1)}<button data-a="ord" ${d}>Order ↔</button><button data-a="st" ${d}>${o.st === 'R' ? '→ expended' : '→ ready'}</button><button data-a="kill" ${d}>${o.inc ? 'Back' : 'Incapacitate'}</button>${cardBtns(s, o)}</div>${pve() || nem() ? nOpExtra(s, o) : ''}</div></details>`;
+  return `<details class="ol${o.inc ? ' dead' : o.st === 'X' ? ' x' : ''}" style="--c:${col(s)}" data-k="${esc(k)}" ${OPEN.has(k) ? 'open' : ''}><summary>${o.inc ? '' : ordSym(o.order)}<b>${esc(o.name)}</b>${st === 'ready' ? '' : `<span class="sm mut">${st}</span>`}${hpRow(s, o)}${fx ? `<span class="olf">${fx}</span>` : ''}</summary><div class="olb"><div class="fcs sm">${opStats(s, o)}${fxChips(s, o, e => e.inj)}</div><div class="fca">${wBtn(s, o, -3)}${wBtn(s, o, -1)}${wBtn(s, o, 1)}${lvBtns(s, o)}<button data-a="ord" ${d}>Order ↔</button><button data-a="st" ${d}>${o.st === 'R' ? '→ expended' : '→ ready'}</button><button data-a="kill" ${d}>${o.inc ? 'Back' : 'Incapacitate'}</button>${cardBtns(s, o)}</div>${pve() || nem() ? nOpExtra(s, o) : ''}</div></details>`;
 }
 const actBtn = (s, o, a, lab, x) => `<button class="pri" data-a="${a}" data-s="${s}" data-id="${o.id}" ${x || ''}>${lab}</button>`;
 /* ---------- condensed status line, visible as soon as the score cards are scrolled out of view ---------- */
@@ -58,7 +58,8 @@ function renderBan() {
   if (on) {
     const P = s =>
       `<span class="bp" style="--c:${col(s)}"><b>${esc(pname(s))}</b><span>${s === 1 && pve() ? alive(1).length + ' left' : G.cp[s] + 'CP'}</span>${pve() && !nem() ? '' : `<span>${total(s)}VP</span>`}</span>`;
-    el.innerHTML = P(0) + `<span class="bt">${G.step.startsWith('pre') ? 'Setup' : G.over ? 'End' : 'TP ' + G.tp}</span>` + P(1);
+    const ur = (a, n, t) => `<button type="button" data-a="${a}" aria-label="${n}" title="${t}" ${$('b-' + a).disabled ? 'disabled' : ''}>${a === 'undo' ? '↶' : '↷'}</button>`;
+    el.innerHTML = ur('undo', 'Undo', 'Undo the last step') + P(0) + `<span class="bt">${G.step.startsWith('pre') ? 'Setup' : G.over ? 'End' : 'TP ' + G.tp}</span>` + P(1) + ur('redo', 'Redo', 'Redo the last undone step');
   }
   banShow();
 }

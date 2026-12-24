@@ -3,6 +3,8 @@
    Several dice can be re-rolled one after the other, seeing each result first (Core Rules, Dice): 'any' stays available for the other dice, 'val' for
    the other dice of the same result (R.ru holds that result, the rule carries it as v). */
 /* R.rs = re-roll being chosen: { g: group of dice, k: rule, i: [marked dice] }. Works the same for attack dice (a), the defender's dice in a fight (b) and defence dice (d) */
+/* weapon rules that allow a re-roll */
+const RRHOW = { bal: 'one', cea: 'val', rel: 'any' };
 const rrSide = grp => (grp === 'a' ? 0 : 1);
 /* the player who rolls these dice and pays the CP: a third side is controlled by a player for single activations (G.act.ctrl), otherwise nobody pays */
 function rrPl(grp) {
@@ -34,7 +36,7 @@ function rrRules(grp) {
     npo = gbNpo(pl),
     L = [];
   if (!R || rrBlocked(grp)) return L;
-  const HOW = { bal: 'one', cea: 'val', rel: 'any' },
+  const HOW = RRHOW,
     add = (k, n, how, note, x) => {
       if (L.some(y => y.k === k) || (how === 'one' && k !== 'cr' && ru[grp + ':' + k])) return;
       const v = how === 'val' ? ru[grp + ':' + k] : 0;
@@ -201,6 +203,7 @@ function rrDo(grp, m, k) {
   l.forEach(y => {
     y.v = d6();
     y.rr = 1;
+    delete y.v0;
     y.fresh = 1;
   });
   if (G) log(pname(s) + ': ' + r.n + ', re-rolled ' + old.join(', ') + ' → ' + l.map(y => y.v).join(', '));
