@@ -837,7 +837,7 @@ const K = (() => {
   /* ---------- equipment, markers and tokens of the players (rules/placing) ---------- */
   /* simple models of the terrain features among the equipment: boxes [x0, y0, z0, x1, y1, z1, material, opacity], y < 0 = side of their player */
   const EQM = {
-    razor: [[-1.9, -0.25, 0, 1.9, 0.25, 0.65, 'bar', 0.45], [-2, -0.06, 0, -1.9, 0.06, 0.8, 'bar2'], [1.9, -0.06, 0, 2, 0.06, 0.8, 'bar2']],
+    razor: [[-1.9, -0.25, 0, 1.9, 0.25, 0.7, 'coil', 0.16], [-2, -0.06, 0, -1.9, 0.06, 0.8, 'bar2'], [1.9, -0.06, 0, 2, 0.06, 0.8, 'bar2']],
     lbar: [[-1.25, -0.25, 0, -0.95, 0.25, 0.12, 'bar2'], [0.95, -0.25, 0, 1.25, 0.25, 0.12, 'bar2'], [-1.5, -0.08, 0.12, 1.5, 0.08, 1.25, 'bar']],
     hbar: [[-1.5, -0.25, 0, 1.5, 0.25, 1.9, 'bar2'], [-1.3, -0.15, 1.9, 1.3, 0.15, 2.25, 'bar']],
     pbar: [[-1.15, -0.125, 0, -0.95, 0.125, 0.1, 'bar2'], [0.95, -0.125, 0, 1.15, 0.125, 0.1, 'bar2'], [-1.4, 0.03, 0.1, 1.4, 0.125, 1.25, 'bar'], [-0.3, -0.08, 0.55, 0.3, 0.03, 0.75, 'lad']],
@@ -889,10 +889,20 @@ const K = (() => {
         c = Math.cos(a),
         s = Math.sin(a);
       EQM[M.eq].forEach(([x0, y0, z0, x1, y1, z1, mat, o]) => {
-        const C = plRect(x0, y0, x1, y1).map(([u, v]) => [m.x + u * c - v * s, m.y + u * s + v * c]);
-        const n0 = faces.length;
-        box(add(z + 0.02 + z0, z + 0.02 + z1, -1 - z1 / 10, () => boxFaces({ C, z0: z + 0.02 + z0, z1: z + 0.02 + z1, m: mat, c, s }, id, false)), C);
+        const at = (u, v) => [m.x + u * c - v * s, m.y + u * s + v * c],
+          C = plRect(x0, y0, x1, y1).map(p => at(...p)),
+          coil = mat === 'coil',
+          n0 = faces.length;
+        box(add(z + 0.02 + z0, z + 0.02 + z1, -1 - z1 / 10, () => boxFaces({ C, z0: z + 0.02 + z0, z1: z + 0.02 + z1, m: coil ? 'bar' : mat, c, s, ras: coil }, id, false)), C);
         if (o || pale) for (let k = n0; k < faces.length; k++) faces[k].col = faces[k].col.replace('rgb(', 'rgba(').replace(')', `,${o || 0.6})`);
+        /* razor wire: loops that lean along the wire */
+        if (coil)
+          add(z + 0.02 + z0, z + 0.02 + z1, -1.2, () => {
+            for (let u = x0 + 0.2; u < x1 - 0.1; u += 0.29) {
+              const P = Array.from({ length: 14 }, (_, i) => (i * Math.PI) / 7).map(t => [...at(u + 0.2 * Math.cos(t), y1 * Math.cos(t)), z + 0.02 + ((z0 + z1) / 2) * (1 + Math.sin(t))]);
+              faces.push({ P: P.map(proj), d: Math.hypot(...sub([...at(u, 0), z + z1 / 2], C0.e)), col: 'rgba(0,0,0,0)', sc: pale ? 'rgba(222,228,232,.6)' : 'rgba(222,228,232,.95)' });
+            }
+          });
       });
     }
     /* the area its rule covers */

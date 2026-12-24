@@ -313,9 +313,33 @@ const nap = p => p.evaluate(() => window.__ev('kwRun()'));
     for (const id of ids) { const c = await p.evaluate(id => { KTEX.open(0, id); return KTEX._KX.compile().length; }, id); for (let i = 0; i < c; i++) { const nm = `example ${id} ${i + 1}`; if (!skip(nm)) { await p.evaluate(([i, id]) => KTEX.open(i, id), [i, id]); await take(p, size, nm, await p.evaluate(() => window.__check(document.querySelector('#kx')))); } } }
     await p.context().close();
   };
+  /* scrolled to its end the page has to stand still at every window height (the banner that appears must not change the height of the page) */
+  const still = async () => {
+    const p = await open('pc'), at = [];
+    if (skip('scrolled to the end')) return p.context().close();
+    await p.evaluate(() => { const l = window.__mk('pvp', 0).filter(x => /fire/.test(x[0])); l[0][1](); });
+    for (const side of [0, 1]) {
+      await p.evaluate(n => { const s = document.querySelector('#side'), f = document.createElement('div'); f.id = '__h'; f.style.height = n ? '1500px' : '0'; s.append(f); document.querySelector('#left').style.cssText = 'max-height:300px;overflow:hidden'; }, side);
+      for (let h = 560; h <= 1120; h += 40) {
+        await p.setViewportSize({ width: 1366, height: h });
+        n++;
+        const l = await p.evaluate(async () => {
+          const f = () => new Promise(requestAnimationFrame), out = new Set();
+          scrollTo(0, 1e6); await f(); await f();
+          for (let i = 0; i < 6; i++) { await f(); out.add(Math.round(scrollY) + '/' + document.documentElement.scrollHeight); }
+          return [...out];
+        });
+        if (l.length > 1) at.push(h + ' px (' + l.join(', ') + ')');
+      }
+      await p.evaluate(() => document.querySelector('#__h').remove());
+    }
+    if (at.length) miss.push('pc: scrolled to the end the page keeps moving at a window height of ' + at.join('; '));
+    await p.context().close();
+  };
   const p0 = await open('pc'), M = await p0.evaluate(() => [Object.keys(window.__ev('MODES')), Math.ceil(Object.keys(window.__ev('TD')).length / 2)]); await p0.context().close();
   const jobs = [];
   for (const s of USE) { for (const m of M[0]) for (let v = 0; v < (/^pv|^njo/.test(m) || v === 0 ? M[1] : 1); v++) jobs.push(() => job(s, m, v)); jobs.push(() => example(s)); }
+  if (USE.includes('pc')) jobs.push(still);
   await Promise.all(Array.from({ length: Math.min(4, os.cpus().length) }, async () => { while (jobs.length) await jobs.shift()(); }));
   await br.close();
   const G = {}; for (const f of found) { const kn = KNOWN.find(([k, w]) => f.k.includes(k) && (f.w + ' ' + f.t).includes(w)); if (kn) continue; const k = f.k + '|' + f.w; (G[k] = G[k] || { ...f, n: 0, sizes: new Set() }).n++; G[k].sizes.add(f.size); }

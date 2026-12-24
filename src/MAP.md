@@ -70,7 +70,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | dice/free.js | 331 | Free mode of the Dice tab: any team, datacard, weapon and rule can be selected by hand, nothing depends on the game |
 | map/layouts.js | 184 | Layout registry: official maps, custom layouts, saving |
 | map/mini-map.js | 169 | Which maps a game offers, small pictures of them (choice of the map and of the drop zone), and which player has which side |
-| map/killzone3d.js | 2236 | 3D and top-down map: drawing, input, measuring, layout editor |
+| map/killzone3d.js | 2246 | 3D and top-down map: drawing, input, measuring, layout editor |
 | ui/setup-split.js | 294 | Setup tabs General / Player 1 / Player 2, secret selection |
 | ui/placing.js | 140 | Placing equipment, markers and tokens on the map: panel under the map, prompts at the right moment, list in the Killzone tab. |
 | ui/late-selection.js | 206 | Operative selection after the drop zones; faction rules pop-up, datacards |

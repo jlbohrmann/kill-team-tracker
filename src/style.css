@@ -111,7 +111,7 @@ body:has(#p-kz.pl-on:not([hidden])) #b-up{display:none}
 .plcs{display:flex;flex-wrap:wrap;gap:0 14px;font-size:14px;color:var(--mut);margin-bottom:8px}.plcs .plx{color:#ffb4ab;font-weight:600}
 .plctl{display:flex;gap:14px;align-items:flex-start}
 .plpad{display:grid;grid-template-columns:repeat(3,46px);gap:4px;flex:none}.plpad button{min-height:42px;padding:0;font-size:20px;line-height:1}.plpad [data-v=u]{grid-column:2}.plpad [data-v=l]{grid-column:1}
-.plside{display:grid;gap:6px;min-width:0}.plseg{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.plseg .sm{min-width:44px}@media(max-width:560px),(max-height:500px){.plseg .sm{display:none}}.plseg button{min-height:40px;padding:4px 10px;font-size:14px}
+.plside{display:grid;gap:6px;min-width:0}.plseg{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.plseg .sm{min-width:44px}@media(max-width:560px),(max-height:500px){.plseg .sm{display:none}}.plseg button{min-height:40px;padding:4px 10px;font-size:14px}@media(max-width:350px){.plpad{grid-template-columns:repeat(3,38px)}.plseg button{padding:4px 5px;min-width:35px;font-size:13px}}
 .plend{margin-top:10px}
 .plw{display:flex;flex-wrap:wrap;gap:6px}.plr{margin:6px 0 10px}.plr>b{display:block;margin-bottom:4px}.plsp{flex:1}
 .plq{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:3px 11px;font-size:14px;border-radius:99px;border-style:dashed;background:transparent;text-align:left}.plq.pls{border-style:solid;background:#3a3f36}
@@ -264,7 +264,8 @@ button.fd-b.fd-hl{border-color:#e3b55b;box-shadow:inset 0 0 0 1px #e3b55b}
 #ban .bp{display:flex;gap:8px;align-items:center;min-width:0;flex:1;max-width:420px}#ban .bp:last-of-type{justify-content:flex-end}#ban .bp b{color:var(--c);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ban .bp span{font-weight:600;white-space:nowrap}#ban .bt{font-family:var(--hd);font-size:18px;font-weight:700;white-space:nowrap}
 /* undo and redo: only where the header scrolls away */
 #ban button{flex:none;width:40px;min-height:34px;padding:0;font-size:19px;line-height:1}@media(min-width:701px) and (min-height:501px){#ban button{display:none}}
-@media(min-width:981px){.ban-on #side{top:110px;max-height:calc(100dvh - 120px)}}
+/* the margin keeps the page at the same height: otherwise the banner would come and go at the end of the page */
+@media(min-width:981px){.ban-on #side{top:110px;max-height:calc(100dvh - 120px);margin-bottom:40px}}
 @media(max-width:520px){#b-undo span,#b-redo span{display:none}#b-undo,#b-redo{min-width:44px;justify-content:center;font-size:19px;line-height:1}}
 .acts button,.pw>button:first-child{flex-wrap:wrap;column-gap:8px;row-gap:0;overflow-wrap:anywhere}
 .box>.row+.fc{margin-top:8px}
