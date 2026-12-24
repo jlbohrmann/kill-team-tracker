@@ -67,7 +67,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | dice/team-helpers.js | 264 | Team data in setup and dice roller |
 | map/layouts.js | 233 | Layout registry: official maps, custom layouts, saving |
 | map/killzone3d.js | 2030 | 3D and top-down map: drawing, input, measuring, layout editor |
-| ui/setup-split.js | 307 | Setup tabs General / Player 1 / Player 2, secret selection |
+| ui/setup-split.js | 306 | Setup tabs General / Player 1 / Player 2, secret selection |
 | ui/late-selection.js | 241 | Operative selection after the drop zones; faction rules pop-up, datacards |
 | core/boot.js | 37 | Start-up |
 | killzones/volkus.js | 57 | name, rules and actions, then every official map (one line per map). |
