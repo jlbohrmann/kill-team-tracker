@@ -86,7 +86,7 @@ const DATA = `(() => {
   ok(await p.evaluate(() => { const l = [...document.querySelectorAll('#p-dice label')].find(x => /obscured/.test(x.textContent)), c = l.querySelector('input'), v = c.checked; l.querySelector('.ib').click(); return c.checked === v && document.querySelector('#info-t').textContent === 'Obscured'; }), 'info button in the label of a condition');
   await p.evaluate(() => document.querySelector('#info .ix').click());
   /* example missions: keywords in steps, tap opens the pop-up */
-  for (const id of ['pvp', 'pve', 'njo']) {
+  for (const id of ['prelim', 'pvp', 'pve', 'njo']) {
     await p.evaluate(id => KTEX.open(0, id), id);
     ok(await p.evaluate(() => { let c = 0; for (let i = 0; i < 12; i++) { c += document.querySelectorAll('#kx-step .kw').length; document.querySelector('#kx-next').click(); } return c > 20; }), 'keywords in the example mission ' + id);
   }

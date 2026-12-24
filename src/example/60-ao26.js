@@ -1,4 +1,4 @@
-/* example/60-ao26: Example 5, Approved Ops 2026: Sanctifiers vs Plague Marines, Crit Op Sacred Ground, Volkus map 1 of 2026 */
+/* example/60-ao26: Approved Ops 2026: Sanctifiers vs Plague Marines, Crit Op Sacred Ground, Volkus map 1 of 2026 */
 /* ---------- Sanctifier datacards (own summaries of the official team rules) ---------- */
 const SNHF = WP('Hand flamer', 4, 3, '3/3', 'Range 6", Saturate, Torrent 1", Blaze');
 const SN = (n, w, wp, ab, x) => Object.assign({ n: 'Sanctifier ' + n, apl: 2, mv: 6, sv: 5, w, base: '25 mm', wp, ab }, x || {});
@@ -38,6 +38,7 @@ const SNW = [
   ['Merciless Castigation', 'mercc', 'Ability · Persecutor', 'The first Fight action in each activation: if neither side is incapacitated, it fights again at once for free, against the same enemy.'],
   ['Redeemed Through Fire', 'redft', 'Firefight Ploy · Sanctifiers · 1CP', 'When a Sanctifier with a Blaze weapon is incapacitated: each enemy visible to and within 2" of it gains a Blaze token.'],
   ['Ecclesiarchy Texts', 'eccl', 'Faction equipment · Sanctifiers', "In the Ready step of each Strategy phase, roll 3D6: if the result is less than the ORATOR's remaining wounds, gain 1CP. The ORATOR is chosen later, in the Gambit step, so this does nothing in TP 1."],
+  ['Purity Seals', 'spur', 'Faction equipment · Sanctifiers', 'Once per Turning Point, when a Sanctifier shoots or fights and you roll two or more fails: discard one of them to retain another as a normal success.'],
   ['Medikit', 'medik', 'Unique action · Salvationist · 1AP', 'A friendly Sanctifier within its control range regains up to 2D3 lost wounds.'],
   ['Defend the Faith', 'deff', 'Ability · Preacher', 'While it controls an objective marker, it benefits from the SERMON.'],
   ['Targeted for Elimination', 'tfe', 'Tac Op · Seek & Destroy · Approved Ops 2026', 'STRATEGIC GAMBIT in each Turning Point after the first: pick three enemy operatives; your opponent picks two of them as your targets. 1VP whenever you incapacitate a target. Revealed the first time you use the gambit.'],
@@ -52,7 +53,7 @@ const SNFAC = [
 ];
 const SACRED = '<b>Crit Op Sacred Ground:</b> at the end of each Turning Point after the first, each marker your operatives control that is not consecrated becomes consecrated by you. Then 1VP for each marker you control that you consecrated. <b>Desecrate</b> (1AP, not in TP 1) removes the enemy\'s consecration from a marker you control: 1VP.';
 scenario('ao26', {
-  n: 'Approved Ops 2026: Sanctifiers vs Plague Marines (Crit Op Sacred Ground)',
+  n: 'Approved Ops 2026: Sanctifiers vs Plague Marines (Sacred Ground)',
   mode: 'pvp',
   pack: 'ao26',
   teams: ['sanctifiers', 'plague-marines'],
@@ -562,6 +563,7 @@ st({
     ]),
   f: { all: 1, d: 36 },
 });
+chap('End of the battle');
 st({
   ph: 'End of the battle',
   h: 'Primary Ops and result',

@@ -8,7 +8,8 @@ Never read or edit `index.html`, `source/`, `download/`, `versions/` (generated,
 2. Edit the file in `src/`. Texts are English only. Maps: `src/killzones/volkus.js`, one line per map (where each piece stands);
    the shapes of the terrain pieces A-N: `src/shared/volkus-pieces.js` (one definition for all maps).
    Their surface (rivets, pipes, stones; drawing only, no effect on lines of sight): `src/shared/volkus-detail.js`. Touch handling: `src/shared/fingers.js`.
-   Example game steps: `src/example/1x-*.js`. App-only parts (⋯ menu, backup, offline): `src/app/`.
+   Example missions: one file each in `src/example/` (2025: `1x-*.js`), order of the list: `SCNO` in `20-compile.js`; Player 1 red, Player 2 blue, NPOs green (`sides()`),
+   base sizes come from `base` of the datacard. App-only parts (⋯ menu, backup, offline): `src/app/`.
 3. `python3 tools/build.py && node tools/test.cjs && node tools/test-flow.cjs` (about 40 s: random clicks in all modes, all example steps, movement rules; then the scripted game flow: undo, gambits, action limits, re-rolls, D3).
    Activation: fixed steps and the moment of every Firefight Ploy (table `MOM`) in `src/ui/activation.js`, guided attacks in `src/dice/attack.js`;
    `node tools/test-attack.cjs` plays every kind of attack, every ploy and every interruption (20 s, `--only shot|fight|...`, `--shots DIR`).

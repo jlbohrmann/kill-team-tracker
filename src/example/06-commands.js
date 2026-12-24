@@ -14,10 +14,7 @@ let SC = null,
   OP0 = [];
 /* rule words that belong to one scenario only (tappable in its texts) */
 function exw(...l) {
-  l.forEach(e => {
-    e.scn = SC.id;
-    EXW.push(e);
-  });
+  l.forEach(e => EXW.push(Object.assign(e.slice(), { scn: SC.id })));
 }
 function useScn(id) {
   SC = SCN[id];
@@ -136,6 +133,7 @@ function straight(op, p) {
 /* move along a path. Rules: each straight increment is rounded up to the next inch; a climb counts its total vertical distance
    rounded up once, minimum 2" (o.climb = vertical inches); a ladder climb (o.ladder) counts 1" in total (Herbert's item 27);
    o.a = word before the distance on the map ("Dash"); the distance itself is always worked out here, never typed in;
+   o.back = 1: Fall Back, starts within enemy control range;
    o.fly = 1: the operative is removed and set up again within the distance; o.door = doors passed (Accessible terrain: +1" each); o.drop = height dropped (2" ignored per action, the rest rounded up). Checks Move, walls, rubble, enemy control range. */
 function mv(id, pts, o) {
   o = o || {};
@@ -203,7 +201,7 @@ function mv(id, pts, o) {
         }
       }
       const last = i === p.length - 1 && k === n;
-      if (!cr && !o.charge && (!o.fly || last))
+      if (!cr && !o.charge && (!o.fly || last) && (!o.back || last))
         foes.forEach(q => {
           if (!cr && Math.hypot(q.x - x, q.y - y) - RR(op) - RR(q) <= 1 && Math.abs((q.z || 0) - z) < 2 && seen(x, y, q.x, q.y)) {
             WARN.push(`step ${SI} ${id}: within control range of ${q.id} near ${x.toFixed(1)},${y.toFixed(1)}`);
@@ -390,6 +388,13 @@ function FI(a, b, l) {
   return `<h3 class="kx-fh">The fight, one success at a time</h3>` + fightList(sd, l.map(x => (typeof x === 'string' ? x : { s: x[0] === a[0] ? 0 : 1, k: x[1], d: x[2] || 0, t: x[3], h: x[4] })));
 }
 const UL = a => `<ul>${a.map(x => `<li>${x}</li>`).join('')}</ul>`;
+/* how to use the example game: in the first step of the first example and of the most detailed one */
+const HOWTO = UL([
+  '<b>Next</b> (or the → key) moves on by one step. The camera follows the action.',
+  '<b>Tap anything</b> on the battlefield: an operative, a marker, a piece of equipment or a terrain piece. A window explains it and what it means right now.',
+  'Dashed arrows show moves with their length, dotted lines show shots with the distance, both in the colour of the player. Above each miniature: order token (E = Engage, C = Conceal), name and a wound bar.',
+  'Drag to rotate, scroll or pinch to zoom. "Map view" shows the killzone from above.',
+]);
 const NAME = {};
 const N = id => LK('op:' + id, (O(id) || { sh: id }).sh);
 /* phase labels */

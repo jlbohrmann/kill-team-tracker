@@ -81,7 +81,8 @@ let EXL = EXW;
 function exwIndex() {
   const k = EXW.length + ':' + (SC ? SC.id : '');
   if (EXRE && EXWI._k === k) return;
-  EXL = EXW.filter(e => !e.scn || (SC && e.scn === SC.id));
+  /* the words of this example first: Purity Seals, for example, mean something else for each kill team */
+  EXL = EXW.filter(e => SC && e.scn === SC.id).concat(EXW.filter(e => !e.scn));
   EXL.forEach(e => (EXWI[e[1]] = e));
   EXWI._k = k;
   EXRE = new RegExp(EXL.map(e => '\\b(' + e[0] + ')(?![A-Za-zÄÖÜäöüß])').join('|'), 'g');

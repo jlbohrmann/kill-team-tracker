@@ -1,4 +1,4 @@
-/* example/50-ao24: Example 4, Approved Ops 2024: Goremongers vs Angels of Death, Crit Op Loot, Volkus map 1 of 2024 */
+/* example/50-ao24: Approved Ops 2024: Angels of Death vs Goremongers, Crit Op Loot, Volkus map 1 of 2024 */
 /* ---------- Goremonger datacards (own summaries of the official team rules) ---------- */
 const GMTANK = ['Gore Tank', 'Full, half or empty; starts at half. +1 level when it incapacitates an operative within its control range (or visible and within 2"). Each Sanguavitae rule costs one level.'];
 const GMAP = WP('Autopistol', 4, 4, '2/3', 'Range 8"');
@@ -141,7 +141,7 @@ const GMFAC = [
 ];
 const LOOT = '<b>Crit Op Loot:</b> Loot (1AP) on a marker the operative controls, not in TP 1, not within control range of an enemy and only once per marker per Turning Point: 1VP each time, at most 2VP per Turning Point.';
 scenario('ao24', {
-  n: 'Approved Ops 2024: Goremongers vs Angels of Death (Crit Op Loot)',
+  n: 'Approved Ops 2024: Angels of Death vs Goremongers (Loot)',
   mode: 'pvp',
   pack: 'ao24',
   lay: {
@@ -213,7 +213,7 @@ const KD = (a, b, c, d) => `${a} incapacitated so far: kill grade ${b}${c ? ' (+
 chap('Setup');
 st({
   ph: 'Before the battle',
-  h: 'Approved Ops 2024: Goremongers against Angels of Death',
+  h: 'Approved Ops 2024: Angels of Death against Goremongers',
   fn: () => S.ops.forEach(o => o.s === 1 && gt(o.id, 1)),
   b: () =>
     P(
@@ -890,6 +890,7 @@ st({
     ]),
   f: { all: 1, d: 36 },
 });
+chap('End of the battle');
 st({
   ph: 'End of the battle',
   h: 'Primary Ops and result',

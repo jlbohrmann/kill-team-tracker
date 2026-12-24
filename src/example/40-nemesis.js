@@ -1,4 +1,4 @@
-/* example/40-nemesis: Example 3, Nemesis Dossier Joint Ops: mission 01 Erosion of Power on Volkus,
+/* example/40-nemesis: Nemesis Dossier Joint Ops: mission 01 Erosion of Power on Volkus,
    Redemptor Dreadnought + 2 Angels of Death against a Screamer-Killer and Tyranid NPOs */
 /* ---------- data of this example ---------- */
 const NEMCORE = [
@@ -89,7 +89,7 @@ const NEMFAC = [
 ];
 /* ---------- the scenario ---------- */
 scenario('njo', {
-  n: 'Nemesis Joint Ops: Redemptor and Angels of Death in Erosion of Power (Nemesis Dossier)',
+  n: 'Nemesis Joint Ops: Angels of Death vs Tyranid NPOs (Erosion of Power)',
   mode: 'njo',
   lay: {
     p: [
@@ -189,7 +189,7 @@ const NCARD = (n, t) => `<div class="kx-rule"><b>NPO card ${n}:</b> ${t}</div>`;
 chap('Setup');
 st({
   ph: 'Before the battle',
-  h: 'Nemesis Joint Ops: a giant on each side',
+  h: 'Nemesis Joint Ops: Angels of Death against Tyranid NPOs',
   b: () =>
     P(
       'The Nemesis Dossier (May 2026) adds <b>NEMESIS operatives</b>: single huge models such as a Dreadnought or a monster. In its <b>Joint Ops</b> pack you play solo or co-op against NPOs again, but now the NPOs are activated by a <b>deck of 13 cards</b> and can bring a NEMESIS of their own.',
@@ -201,7 +201,7 @@ st({
   f: { all: 1, d: 38, yaw: 0, p: 1.0 },
 });
 st({
-  h: 'Mission Erosion of Power',
+  h: 'Mission: Erosion of Power',
   fn: () => {
     S.mk.forEach(k => ring(k.x, k.y, BR + 1, null, '#e9d77a'));
   },

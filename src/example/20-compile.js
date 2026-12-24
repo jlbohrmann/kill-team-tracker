@@ -1,4 +1,7 @@
 /* example/20-compile: Builds the states from the steps; pop-ups */
+/* order in the list: Preliminary Ops, Approved Ops by year, then the games against NPOs (the files are in the order they build on each other) */
+const SCNO = ['prelim', 'ao24', 'pvp', 'ao26', 'pve', 'njo'];
+SCNL.sort((a, b) => SCNO.indexOf(a) - SCNO.indexOf(b));
 useScn(SCNL[0]);
 /* ---------- compile all steps into states ---------- */
 KX.compile = function () {

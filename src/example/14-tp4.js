@@ -82,7 +82,7 @@ st({
   fn: () => {
     act('snp', 'C');
     ex('snp');
-    S.ov.push({ k: 'sh', a: [4.4, 4.6, 4.35], b: [20.04, 9.42, 1.3], l: 'blocked by ruin D' });
+    S.ov.push({ k: 'sh', c: 0, a: [4.4, 4.6, 4.35], b: [20.04, 9.42, 1.3], l: 'blocked by ruin D' });
   },
   b: () =>
     P(

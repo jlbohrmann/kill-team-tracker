@@ -1,4 +1,4 @@
-/* example/30-coop: Example 2, Core Book Joint Ops (co-op/solo against NPOs): mission Breach, Angels of Death vs NPOs */
+/* example/30-coop: Core Book Joint Ops (co-op/solo against NPOs): mission Breach, Angels of Death vs NPOs */
 /* ---------- data of this example ---------- */
 Object.assign(CTE, {
   Mobile:
@@ -104,7 +104,7 @@ const NPOFAC = [
 /* ---------- the scenario ---------- */
 const NPO = 1;
 scenario('pve', {
-  n: 'Co-op/solo against NPOs: Angels of Death in mission Breach (Core Book Joint Ops)',
+  n: 'Joint Ops: Angels of Death vs NPOs (Breach)',
   mode: 'pve',
   lay: Object.assign({}, LAY, {
     zn: [
@@ -159,7 +159,7 @@ const NP = id => LK('op:' + id, (O(id) || { sh: id }).sh);
 chap('Setup');
 st({
   ph: 'Before the battle',
-  h: 'Joint Ops: together against the NPOs',
+  h: 'Joint Ops: Angels of Death against NPOs',
   b: () =>
     P(
       'This example shows a <b>Joint Ops</b> mission from the Core Book: one kill team, played solo or by several players together, against <b>NPOs</b> (non-player operatives). NPOs are run by fixed behaviour rules, so nobody has to play them. Here the <b>Angels of Death</b> (red) take on a garrison of NPOs (green) in mission 1, <b>Breach</b>, on the Volkus terrain of map 1.',
@@ -174,7 +174,7 @@ st({
   f: { all: 1, d: 38, yaw: -0.2, p: 0.9 },
 });
 st({
-  h: 'Mission Breach and the killzone',
+  h: 'Mission: Breach',
   fn: () => {
     S.ov.push({ k: 'zone', P: [[0, 0], [6, 0], [6, 22], [0, 22]], fill: SIDE[0].cd, c: SIDE[0].c, l: 'Player drop zone 6"', lx: 3, ly: 1.2 });
     S.ov.push({ k: 'zone', P: [[21, 0], [30, 0], [30, 22], [21, 22]], fill: SIDE[1].cd, c: SIDE[1].c, l: 'NPO drop zone 9"', lx: 25.5, ly: 1.2 });
@@ -740,6 +740,6 @@ st({
       'Shown in this example:',
       'NPO behaviours (Brawler, Marksman), activation priority and the threat principle, NPO initiative, Conceal and valid targets, cover, obscured, Saturate (Siege Specialist), Vantage, Astartes double Shoot and the heavy bolter surcharge, Ammo Resupply, a dice that is never re-rolled twice, Charge, Fight with strike and block, Ceaseless, Balanced, Shock Assault, two Fight actions per activation, injured.',
     ) +
-    P('The other examples in the list at the top show a player vs player game and a Nemesis Joint Ops mission.'),
+    P('The list at the top has the other examples: Preliminary Ops, Approved Ops 2024 to 2026 and a Nemesis Joint Ops mission.'),
   f: { all: 1, d: 38 },
 });

@@ -105,6 +105,7 @@ function draw() {
     const col = `rgb(${bc[0]},${bc[1]},${bc[2]})`;
     CUROB = { a: [m.x - 0.79, m.y - 0.79, 0, m.x + 0.79, m.y + 0.79, 0.3] };
     prism(m.x, m.y, 0, 0.3, 0.79, 16, 'r' + col.slice(1), { k: 'mk', id: m.id }, sel && sel.k === 'mk' && sel.id === m.id);
+    if ((S.mks[m.id] || {}).tx) ring3(m.x, m.y, 1, '#fff', 2, [], 0.32);
   });
   /* equipment */
   (S.eq || []).forEach(e => {

@@ -23,7 +23,7 @@ const CSS = `#kx{position:fixed;inset:0;z-index:9999;background:#141613;color:va
 #kx[hidden]{display:none}
 #kx .kx-top{display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--line,#3d4239);background:var(--pan,#232620);flex-wrap:wrap}
 #kx .kx-top h2{margin:0;font-family:var(--hd);font-size:22px}
-#kx #kx-scn{max-width:min(420px,60vw);min-height:36px}
+#kx #kx-scn{max-width:min(560px,60vw);min-height:36px}
 #kx .kx-top .ph{font-family:var(--hd);font-size:18px;color:var(--mut,#a7a493);font-weight:600}
 #kx .sp{flex:1}
 #kx button{min-height:40px}
@@ -41,6 +41,7 @@ const CSS = `#kx{position:fixed;inset:0;z-index:9999;background:#141613;color:va
 #kx .kx-op:hover{background:rgba(255,255,255,.06)}
 #kx .kx-op .o{width:14px;height:14px;border-radius:3px;font-size:10px;font-weight:800;color:#fff;text-align:center;line-height:14px;flex:none}
 #kx .kx-op .n{flex:1}
+#kx .kx-op .tk{white-space:nowrap}
 #kx .kx-op .bar{width:44px;height:6px;background:#3a3a34;border-radius:3px;overflow:hidden;flex:none}
 #kx .kx-op .bar i{display:block;height:100%}
 #kx .kx-op .wv{width:36px;text-align:right;flex:none;font-variant-numeric:tabular-nums}
@@ -396,7 +397,7 @@ function go(i, force) {
 function opRow(o) {
   const f = Math.max(0, o.w / o.mw),
     inj = o.w * 2 < o.mw;
-  return `<div class="kx-op${o.inc ? ' x' : ''}${o.exp && !o.inc ? ' e' : ''}" data-op="${o.id}" title="${esc(o.n)}"><span class="o" style="background:${o.inc ? '#555' : o.ord === 'E' ? '#b85016' : '#2877a5'}">${o.inc ? '✕' : o.ord}</span><span class="n">${esc(o.sh)}<span class="kx-ln"> · ${esc(o.n)}</span>${tokStr(o) ? ' ' + tokStr(o) : ''}</span><span class="bar"><i style="width:${f * 100}%;background:${inj ? INJ : SIDE[o.s].c}"></i></span><span class="wv">${o.w}/${o.mw}</span></div>`;
+  return `<div class="kx-op${o.inc ? ' x' : ''}${o.exp && !o.inc ? ' e' : ''}" data-op="${o.id}" title="${esc(o.n)}"><span class="o" style="background:${o.inc ? '#555' : o.ord === 'E' ? '#b85016' : '#2877a5'}">${o.inc ? '✕' : o.ord}</span><span class="n">${esc(o.sh)}<span class="kx-ln"> · ${esc(o.n)}</span>${tokStr(o) ? ` <span class="tk">${tokStr(o)}</span>` : ''}</span><span class="bar"><i style="width:${f * 100}%;background:${inj ? INJ : SIDE[o.s].c}"></i></span><span class="wv">${o.w}/${o.mw}</span></div>`;
 }
 function renderSide() {
   const S = ST[cur];

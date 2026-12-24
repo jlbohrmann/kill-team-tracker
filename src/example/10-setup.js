@@ -1,9 +1,9 @@
 /* example/10-setup: Steps: setup */
-/* =================== EXAMPLE 1: Approved Ops, Angels of Death vs Plague Marines =================== */
+/* =================== Approved Ops 2025: Angels of Death vs Plague Marines, Crit Op Secure =================== */
 const AOD = 0,
   PM = 1;
 scenario('pvp', {
-  n: 'Player vs player: Angels of Death vs Plague Marines (Approved Ops, Crit Op Secure)',
+  n: 'Approved Ops 2025: Angels of Death vs Plague Marines (Secure)',
   mode: 'pvp',
   lay: LAY,
   side: SIDE,
@@ -37,24 +37,19 @@ scenario('pvp', {
 chap('Setup');
 st({
   ph: 'Before the battle',
-  h: 'An example game, step by step',
+  h: 'Approved Ops 2025: Angels of Death against Plague Marines',
   b: () =>
     P(
       'This is a complete game of Kill Team, played out move by move: <b>Angels of Death</b> (red) against <b>Plague Marines</b> (blue), in the Approved Ops 2025 tournament format on <b>Volkus, map 1</b>. Faction rules and operative abilities are in play, and each side has four pieces of equipment.',
     ) +
-    UL([
-      '<b>Next</b> (or the → key) moves on by one step. The camera follows the action.',
-      '<b>Tap anything</b> on the battlefield: an operative, a marker, a piece of equipment or a terrain piece. A window explains it and what it means right now.',
-      'Dashed arrows show moves with their length, dotted lines show shots with the distance, both in the colour of the player. Above each miniature: order token (E = Engage, C = Conceal), name and a wound bar.',
-      'Drag to rotate, scroll or pinch to zoom. "Map view" shows the killzone from above.',
-    ]) +
+    HOWTO +
     P(
       'The dice results are made up for the example, but every roll is resolved by the rules. The rules are summarised in our own words; the official Games Workshop rules are binding.',
     ),
   f: { all: 1, d: 38, yaw: -0.2, p: 0.9 },
 });
 st({
-  h: 'Mission and killzone',
+  h: 'Mission: Crit Op Secure',
   fn: () => {
     ['g', 'k', 'or'].forEach(m => {
       const k = S.mk.find(x => x.id === m);
