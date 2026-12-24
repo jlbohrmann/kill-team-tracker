@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v40 (2026-12-24)
+- Artifact version: `1798118788-23f8`
+- Artifact SHA-256: `35b911cef97ae084…`
+- Operatives on the map: optional list in the Killzone tab, true base sizes, saved with the game
+
 ## v39 (2026-12-24)
 - Artifact version: `1798107439-880d`
 - Artifact SHA-256: `483f39dcd5f6a93f…`

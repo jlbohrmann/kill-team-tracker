@@ -118,6 +118,11 @@ details.box>summary,details.sm>summary,details.fold>summary{padding:6px 0;min-he
 body:has(#p-kz.pl-on:not([hidden])) #b-up{display:none}
 #kzplace{margin-top:8px;scroll-margin-bottom:12px}#kzplace .hint{margin:2px 0 4px}
 .plh{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:17px}.plh .ib{margin:0 4px 0 0}
+.plbs{display:inline-flex;gap:6px}.plseg .plbs button{min-width:38px}
+.plw .mini{min-height:36px;margin:0}
+.pln{flex-wrap:nowrap}.pln>span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}
+.pln+.hp{margin-bottom:8px}
+span.plsp{text-align:right}
 .plcs{display:flex;flex-wrap:wrap;gap:0 14px;font-size:14px;color:var(--mut);margin-bottom:8px}.plcs .plx{color:#ffb4ab;font-weight:600}
 .plctl{display:flex;gap:14px;align-items:flex-start}
 .plpad{display:grid;grid-template-columns:repeat(3,46px);gap:4px;flex:none}.plpad button{min-height:42px;padding:0;font-size:20px;line-height:1}.plpad [data-v=u]{grid-column:2}.plpad [data-v=l]{grid-column:1}
@@ -314,6 +319,7 @@ table.wt th{text-align:left;font-weight:600;color:var(--mut);padding:3px 4px}tab
 .tkr{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}.tkr .tkc{display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:2px 10px 2px 6px;font-size:13px;color:var(--mut)}.tkr .tkc .tsym{width:20px;height:20px}.tkr .tkc.on{border-color:var(--t);color:var(--ink);background:color-mix(in srgb,var(--t) 18%,transparent)}.tkr .tkc.on .tsym,.tkr .tkc.on .tltr{color:var(--t)}
 .tkbig{color:var(--t)}.tkbig .tsym{width:64px;height:64px}.tkbig .tltr{font-size:40px}
 .tmkb .row{margin-top:8px}.tkbn{color:var(--t);display:inline-flex}
+.posn{display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:22px;height:22px;padding:0 3px;border-radius:99px;background:var(--c);border:1.5px solid #f5f3ec;color:#fff;font-size:12px;font-weight:700;line-height:1}
 /* very narrow phones (320 px): everything but the map a little smaller, so that the layout for 360 px fits */
 @media(max-width:350px){#top .in,#score,#step,#setup,#tut,#side>:not(#p-kz){zoom:.86}}
 /* a fight, one success at a time (shared/fight.js) */
@@ -2190,14 +2196,16 @@ function mapView(size, board, pad) {
   };
 }
 /* labels on the maps do not cover each other: labNew() at the start of a drawing, then labY(x, y, w, h) for each label.
-   Returns the top edge: y, or the nearest free place above or below it (at most two rows away, otherwise y) */
+   Returns the top edge: y, or the nearest free place above or below it, at most two rows away. Without one it covers others at y, but never
+   an entry with a fifth field (keep: base or number of an operative, objective marker): null = there is no room for it */
 let labs = [];
 const labNew = () => (labs = []);
-const labFree = (x, y, w, h) => labs.every(b => x + w <= b[0] || b[0] + b[2] <= x || y + h <= b[1] || b[1] + b[3] <= y);
-function labY(x, y, w, h) {
-  const s = h + 1,
-    v = [0, -0.5, 0.5, -1, 1, -1.5, 1.5, -2, 2].map(k => y + k * s).find(v => labFree(x, v, w, h)) ?? y;
-  labs.push([x, v, w, h]);
+const labHit = (x, y, w, h, keep) => labs.some(b => (b[4] || !keep) && x + w > b[0] && b[0] + b[2] > x && y + h > b[1] && b[1] + b[3] > y);
+const labFree = (x, y, w, h) => !labHit(x, y, w, h);
+const labRow = (x, y, w, h) => [0, -0.5, 0.5, -1, 1, -1.5, 1.5, -2, 2].map(k => y + k * (h + 1)).find(v => labFree(x, v, w, h));
+function labY(x, y, w, h, keep) {
+  const v = labRow(x, y, w, h) ?? (labHit(x, y, w, h, 1) ? null : y);
+  if (v != null) labs.push([x, v, w, h, keep]);
   return v;
 }
 /* shared/fingers: keeps the list of fingers on a map correct, so that zoom and move never get stuck; used by the killzone tab and the example game.
@@ -2420,6 +2428,7 @@ const TD = {
         mv: 6,
         sv: 3,
         w: 15,
+        base: 40,
         lead: 1,
         wp: [PP, PS, ['Power fist', 'M', 5, 3, 5, 7, 'Brutal']],
         ab: [
@@ -2437,6 +2446,7 @@ const TD = {
         mv: 6,
         sv: 3,
         w: 15,
+        base: 32,
         lead: 1,
         opt: 'Hand flamer or Heavy bolt pistol with Chainsword, Power fist, Power weapon or Thunder hammer; or Plasma pistol with Chainsword.',
         wp: [
@@ -2464,6 +2474,7 @@ const TD = {
         mv: 6,
         sv: 3,
         w: 15,
+        base: 32,
         lead: 1,
         wp: [
           ABR,
@@ -2491,6 +2502,7 @@ const TD = {
         mv: 6,
         sv: 3,
         w: 14,
+        base: 32,
         gren: ['frag', 'krak'],
         wp: [HBP, ['Chainsword', 'M', 5, 3, 4, 5, '']],
         ab: [['Grenadier', "This operative can use frag and krak grenades, even if you did not select them as equipment. Doing so doesn't count towards their limited uses. When it does, improve the Hit stat of that weapon by 1."]],
@@ -2502,6 +2514,7 @@ const TD = {
         mv: 6,
         sv: 3,
         w: 14,
+        base: 32,
         multi: 1,
         wp: [HBP, ['Chainsword', 'M', 5, 3, 4, 5, '']],
         ab: [],
@@ -2513,6 +2526,7 @@ const TD = {
         mv: 5,
         sv: 3,
         w: 18,
+        base: 40,
         wp: [
           BP,
           ['Heavy bolter (focused)', 'R', 5, 3, 4, 5, 'Piercing Crits 1'],
@@ -2528,6 +2542,7 @@ const TD = {
         mv: 6,
         sv: 3,
         w: 14,
+        base: 32,
         opt: 'Auxiliary grenade launcher plus Auto bolt rifle, Bolt rifle or Stalker bolt rifle.',
         wp: [
           ABR,
@@ -2540,7 +2555,7 @@ const TD = {
         ],
         ab: [],
       },
-      { k: 'iw', n: 'Intercessor Warrior', apl: 3, mv: 6, sv: 3, w: 14, multi: 1, wp: [ABR, BR, SBH, SBM, FI], ab: [] },
+      { k: 'iw', n: 'Intercessor Warrior', apl: 3, mv: 6, sv: 3, w: 14, base: 32, multi: 1, wp: [ABR, BR, SBH, SBM, FI], ab: [] },
       {
         k: 'es',
         n: 'Eliminator Sniper',
@@ -2548,6 +2563,7 @@ const TD = {
         mv: 7,
         sv: 3,
         w: 12,
+        base: 40,
         wp: [
           BP,
           ['Bolt sniper rifle (executioner)', 'R', 4, 2, 3, 4, 'Heavy (Dash only), Saturate, Seek Light, Silent'],
@@ -2619,6 +2635,7 @@ const TD = {
         mv: 5,
         sv: 3,
         w: 15,
+        base: 32,
         lead: 1,
         wp: [PP, PS, ['Plague sword', 'M', 5, 3, 4, 5, 'Severe, Poison, Toxic']],
         ab: [
@@ -2635,6 +2652,7 @@ const TD = {
         mv: 5,
         sv: 3,
         w: 14,
+        base: 32,
         gren: ['krak', 'f:Blight Grenades'],
         wp: [['Boltgun', 'R', 4, 3, 3, 4, ''], FI],
         ab: [['Grenadier', "This operative can use blight and krak grenades, even if you did not select them as equipment. Doing so doesn't count towards their limited uses. When it does, improve the Hit stat of that weapon by 1, and blight grenades have the Toxic weapon rule."]],
@@ -2646,6 +2664,7 @@ const TD = {
         mv: 5,
         sv: 3,
         w: 14,
+        base: 32,
         wp: [BP, ['Flail of Corruption', 'M', 5, 3, 4, 5, 'Brutal, Severe, Shock, Poison']],
         ab: [['Flail (1AP)', 'Inflict D3+2 damage on each other operative (friendly ones too) visible to and within 2" of this operative; roll separately for each. If the D3 result is a 3 and it is an enemy operative, it also gains one of your Poison tokens. Counts as a Fight action. Not with a Conceal order.']],
       },
@@ -2656,6 +2675,7 @@ const TD = {
         mv: 5,
         sv: 3,
         w: 14,
+        base: 32,
         wp: [BP, ['Plague spewer', 'R', 5, 2, 3, 3, 'Range 7", Saturate, Severe, Torrent 2", Poison'], FI],
         ab: [],
       },
@@ -2666,6 +2686,7 @@ const TD = {
         mv: 5,
         sv: 3,
         w: 14,
+        base: 32,
         wp: [BP, ['Plague knife', 'M', 5, 3, 3, 4, 'Severe, Poison']],
         ab: [
           ['Icon Bearer', 'When determining control of a marker, treat this operative\'s APL stat as 1 higher. This is not a change to its APL stat, so actual changes are added to it.'],
@@ -2679,6 +2700,7 @@ const TD = {
         mv: 5,
         sv: 3,
         w: 14,
+        base: 32,
         wp: [
           ['Entropy', 'R', 4, 3, 3, 7, 'Psychic, Range 7", Saturate, Severe, Poison'],
           ['Plague wind', 'R', 6, 3, 2, 3, 'Psychic, Saturate, Severe, Torrent 1", Poison'],
@@ -2702,6 +2724,7 @@ const TD = {
         mv: 5,
         sv: 3,
         w: 14,
+        base: 32,
         def: { dcrit5: 1 },
         wp: [
           ['Boltgun', 'R', 4, 3, 3, 4, 'Toxic'],
@@ -2753,6 +2776,7 @@ const TD = {
         mv: 7,
         sv: 5,
         w: 11,
+        base: 32,
         lead: 1,
         wp: [
           ['Icon of Khorne', 'R', 4, 2, 4, 4, 'Range 8", Saturate'],
@@ -2770,6 +2794,7 @@ const TD = {
         mv: 7,
         sv: 5,
         w: 10,
+        base: 32,
         multi: 1,
         wp: [AP, ['Chainglaive', 'M', 4, 3, 4, 5, 'Rending']],
         ab: [
@@ -2786,6 +2811,7 @@ const TD = {
         mv: 7,
         sv: 5,
         w: 10,
+        base: 32,
         wp: [AP, ['Ritual blade', 'M', 4, 3, 3, 5, 'Ritual']],
         ab: [
           ['Ritual', 'Weapon rule of the ritual blade: the first time in each sequence that you inflict damage with it on an operative within this operative\'s control range, you can increase this operative\'s Gore Tank. This is in addition to the increase for incapacitating an operative.'],
@@ -2799,6 +2825,7 @@ const TD = {
         mv: 7,
         sv: 5,
         w: 10,
+        base: 32,
         wp: [
           AP,
           ['Fleshskewer (ranged)', 'R', 4, 3, 4, 5, 'Range 8", Piercing Crits 1, Stun, Drag'],
@@ -2819,6 +2846,7 @@ const TD = {
         mv: 7,
         sv: 5,
         w: 10,
+        base: 32,
         wp: [
           ['Dual autopistols (focused)', 'R', 4, 3, 2, 2, 'Range 8", Ceaseless, Devastating 1, Rending'],
           ['Dual autopistols (point-blank)', 'M', 4, 3, 3, 4, 'Ceaseless, Rending'],
@@ -2836,6 +2864,7 @@ const TD = {
         mv: 7,
         sv: 5,
         w: 10,
+        base: 32,
         wp: [AP, ['Great chainaxe', 'M', 4, 3, 5, 6, 'Brutal']],
         ab: [
           ['Brutish', 'Whenever an attack dice would inflict Critical Dmg on this operative, you can choose for it to inflict Normal Dmg instead.'],
@@ -2849,6 +2878,7 @@ const TD = {
         mv: 7,
         sv: 5,
         w: 10,
+        base: 32,
         wp: [AP, ['Pickrippers', 'M', 4, 3, 4, 5, 'Rending']],
         ab: [
           ['Climbing Picks', 'Whenever this operative is climbing up, you can treat the vertical distance as 2", however far it actually climbs.'],
@@ -2905,6 +2935,7 @@ const TD = {
         mv: 6,
         sv: 5,
         w: 10,
+        base: 32,
         lead: 1,
         wp: [['Mace of Censure', 'M', 4, 3, 5, 5, 'Brutal, Shock']],
         ab: [
@@ -2923,6 +2954,7 @@ const TD = {
         mv: 7,
         sv: 5,
         w: 5,
+        base: 25,
         solo: 1,
         wp: [['Incentiviser', 'M', 3, 5, 1, 3, 'Shock']],
         ab: [
@@ -2941,6 +2973,7 @@ const TD = {
         mv: 6,
         sv: 5,
         w: 7,
+        base: 25,
         wp: [
           ['Twin hand flamers (focused)', 'R', 4, 2, 3, 3, 'Range 6", Saturate, Torrent 2", Blaze'],
           ['Twin hand flamers (twin torrent)', 'R', 4, 2, 3, 3, 'Range 6", Saturate, Torrent 0", Twin Torrent, Blaze'],
@@ -2961,6 +2994,7 @@ const TD = {
         mv: 6,
         sv: 5,
         w: 8,
+        base: 25,
         wp: [
           ['Throwing knives', 'R', 4, 3, 2, 5, 'Range 6", Silent'],
           ['Ritual blades', 'M', 4, 2, 4, 6, ''],
@@ -2977,6 +3011,7 @@ const TD = {
         mv: 6,
         sv: 5,
         w: 7,
+        base: 25,
         wp: [['Great hammer', 'M', 4, 4, 4, 4, 'Brutal, Shock']],
         ab: [
           ['Schola Progenium Disciplinarian', 'Whenever a friendly Sanctifier is within 6" of this operative, you can ignore any changes to its stats from being injured (including its weapons\' stats).'],
@@ -2990,6 +3025,7 @@ const TD = {
         mv: 6,
         sv: 4,
         w: 7,
+        base: 25,
         wp: [
           ['Holy light', 'R', 4, 2, 4, 3, 'Range 8", Devastating 3, Limited 1, Piercing 1, Saturate, Blaze'],
           ['Wreathe in fire', 'R', 4, 2, 4, 4, 'Blast 1", Limited 1, Wreathed, Blaze'],
@@ -3005,6 +3041,7 @@ const TD = {
         mv: 6,
         sv: 5,
         w: 8,
+        base: 25,
         slots: 2,
         opt: 'Ministorum flamer + Brazier; Ministorum flamer + Gun butt + Holy relic; Meltagun + Chainsword + Holy relic; Plasma gun + Chainsword + Brazier. Brazier only once per battle.',
         wp: [
@@ -3029,6 +3066,7 @@ const TD = {
         mv: 6,
         sv: 5,
         w: 7,
+        base: 25,
         wp: [
           ['Hand flamer', 'R', 4, 3, 3, 3, 'Range 6", Saturate, Torrent 1", Blaze'],
           ['Eviscerator', 'M', 4, 4, 5, 6, 'Brutal'],
@@ -3045,6 +3083,7 @@ const TD = {
         mv: 6,
         sv: 5,
         w: 7,
+        base: 25,
         multi: 4,
         wp: [HF, CS4],
         ab: [['Defend the Faith', 'Whenever this operative controls an objective marker, it benefits from the SERMON.']],
@@ -3056,6 +3095,7 @@ const TD = {
         mv: 6,
         sv: 5,
         w: 7,
+        base: 25,
         wp: [HF, GB],
         ab: [
           ['Cult Icon', 'When determining control of a marker within 4" of this operative that at least one friendly Sanctifier contests, treat the total APL stat of the friendly Sanctifiers contesting it as 1 higher. This is not a change to an APL stat.'],
@@ -3072,6 +3112,7 @@ const TD = {
         mv: 6,
         sv: 5,
         w: 7,
+        base: 25,
         wp: [['Soulstave', 'M', 3, 5, 2, 3, '']],
         ab: [
           ['Conversion Field', 'Whenever an operative more than 6" from this operative is shooting a friendly Sanctifier within 6" of this operative, improve the Save stat of that Sanctifier by 1.'],
@@ -4685,7 +4726,7 @@ function renderStep() {
         break;
     }
   if (!(G.step === 'fire' && G.act)) b = plAsk() + b;
-  if (G.step === 'pre-deploy') b += depHtml();
+  if (G.step === 'pre-deploy') b += depHtml() + posBtn();
   if (nem() && !NS) b += nExtra(G.step);
   const why = canAdvance(),
     due = battleDue();
@@ -5234,9 +5275,10 @@ const PICK = {
       if (o.ape && !Object.keys(o.ape).length) delete o.ape;
     },
   },
-  /* o.hfb = the Turning Point in which Hunt for Blood changed the order */
+  /* o.hfb = the Turning Point in which Hunt for Blood changed the order. It also charges */
   hunt: {
     fx: (o, off) => {
+      posMove(o, off ? -1 : 1);
       if (off && o.hfb === g().tp) o.order = 'C';
       delete o.hfb;
       if (!off && o.order === 'C') Object.assign(o, { order: 'E', hfb: g().tp });
@@ -5368,6 +5410,7 @@ function scDone(s, id) {
   G.scR[s] = 1;
   if (G.scout[s] !== 'r') return;
   const o = id && G.ops[s].find(x => x.id == id);
+  posMove(o);
   log(o ? o.name + ': free Reposition (Scouting)' : pname(s) + ' does not use the free Reposition');
 }
 /* gives the additional equipment back */
@@ -5925,6 +5968,7 @@ function actDrop(i) {
   a.cr = i === a.acts.length - 1 && x[4] !== undefined ? x[4] : null;
   (x[5] || []).forEach(u => useSet(u, 1));
   a.acts.splice(i, 1);
+  if (POSMV.includes(x[0])) posMove(actOp(), -1);
 }
 /* a new action is entered: what it does to the control range */
 function actAdd(k, c, n) {
@@ -5933,6 +5977,7 @@ function actAdd(k, c, n) {
   if (k in CRAFTER) a.cr = CRAFTER[k];
   a.endQ = 0;
   a.uaM = a.sgvl = '';
+  if (POSMV.includes(k)) posMove(actOp());
 }
 /* ui/ops: The screens of the Crit Ops and Tac Ops (rules/ops): mission action, gambit, Ready step, scoring by question; confirmation of the setup */
 const opBtns = (l, a, x) => `<div class="acts">${l.map(([v, n]) => `<button data-a="${a}" ${x || ''} data-v="${esc(v)}">${esc(n)}</button>`).join('')}</div>`;
@@ -8196,6 +8241,7 @@ function onFrClick(k, t) {
       (G.obTP = G.obTP || {})[G.act.s] = G.tp;
       G.act.obl = G.act.acts.length;
       G.act.cr = 1; // a Charge ends within control range
+      posMove(o);
       G.act.abM = 'Obsessive Bloodlust: free Charge, max. 2". It does not count as its Charge, Dash or Reposition of this activation.';
       log(o.name + ': ' + G.act.abM);
       return true;
@@ -10784,11 +10830,11 @@ function tmkDefs(s) {
   if (!S.cfg.p[s]) return [];
   return plTeam(s).concat(plSetOn() ? plEq(s) : [], smkMarks(s), plOps(s), plFree(s));
 }
-const plDef = (s, k) => tmkDefs(s).find(M => M.k === k) || (/^free\d+$/.test(k) && s >= 0 ? plFreeM(k) : undefined);
+const plDef = (s, k, bs) => (k.startsWith(POSK) ? posDef(s, k, bs) : tmkDefs(s).find(M => M.k === k) || (/^free\d+$/.test(k) && s >= 0 ? plFreeM(k) : undefined));
 const PLS = [0, 1, -1];
 const plName = (s, M) => (s < 0 ? M.n : `${M.n} (${pname(s)})`);
 /* ---------- state: G.tmk = [{k, s, x, y, z height, r turned by degrees, c operative that carries it, no = it stays off the map, mv = has to be moved now, gone}] ---------- */
-const tmkGet = (s, k) => ((g() && g().tmk) || []).find(m => m.s === s && m.k === k);
+const tmkGet = (s, k) => (k.startsWith(POSK) ? posGet(s, k) : ((g() && g().tmk) || []).find(m => m.s === s && m.k === k));
 /* entry of a thing; one that is carried from the start needs none */
 const plEnt = (s, M) => tmkGet(s, M.k) || (M.by ? { k: M.k, s, c: M.by } : null);
 /* the operative carrying it: only while it is in play and carries a marker, otherwise the thing has to be placed */
@@ -10826,14 +10872,16 @@ function plDue() {
       .map(M => ({ s, M })),
   );
 }
-/* one entry is replaced: no other fields survive */
-function plSet(s, k, x) {
+/* one entry is replaced: no other fields survive. Operatives keep it themselves (rules/positions) */
+function plSet(s, k, x, bs) {
   const G = g();
+  if (k.startsWith(POSK)) return posSet(s, k, x, bs);
   G.tmk = (G.tmk || []).filter(m => !(m.s === s && m.k === k));
   if (x) G.tmk.push(Object.assign({ k, s }, x));
 }
 const plR2 = v => Math.round(v * 100) / 100;
-function tmkPut(s, k, x, y, z, r) {
+/* bs = size of the base that was chosen for an operative */
+function tmkPut(s, k, x, y, z, r, bs) {
   const M = plDef(s, k),
     old = tmkGet(s, k);
   if (!M) return;
@@ -10841,8 +10889,8 @@ function tmkPut(s, k, x, y, z, r) {
   const e = { x: plR2(x), y: plR2(y) };
   if (z) e.z = plR2(z);
   if (r) e.r = Math.round(r) % 360;
-  plSet(s, k, e);
-  log(plName(s, M) + (old && old.x != null ? ' moved' : ' placed'));
+  plSet(s, k, e, bs);
+  if (!M.op) log(plName(s, M) + (old && old.x != null ? ' moved' : ' placed'));
 }
 /* off the map; it can be placed again in the Killzone tab. Own markers and moved objective markers lose their entry */
 function tmkDel(s, k) {
@@ -10850,12 +10898,13 @@ function tmkDel(s, k) {
     m = tmkGet(s, k);
   if (!m) return;
   push();
-  plSet(s, k, M && (M.free || s < 0) ? null : { no: 1 });
-  log((M ? plName(s, M) : 'Marker') + ' taken off the map');
+  plSet(s, k, M && (M.free || M.op || s < 0) ? null : { no: 1 });
+  if (!M || !M.op) log((M ? plName(s, M) : 'Marker') + ' taken off the map');
 }
 /* it is not asked for again: it stays off the map, or where it is if it should have been moved */
 function plSkip(s, k) {
   const m = tmkGet(s, k);
+  if (k.startsWith(POSK)) return tmkDel(s, k);
   if (m && m.x != null && !m.mv) return tmkDel(s, k);
   push();
   if (m && m.mv) delete m.mv;
@@ -11063,15 +11112,17 @@ function plLevels(x, y) {
     z = [0].concat(F.map(f => f.z1)).filter(z => !F.some(f => f.z0 < z + 0.15 && f.z1 > z + 0.02));
   return [...new Set(z.map(plR2))].sort((a, b) => a - b);
 }
-/* ---------- footprints and distances: a marker is {c: centre, r}, everything else {P: corners}; z0-z1 = its height ---------- */
+/* ---------- footprints and distances: a marker or round base is {c: centre, r}, everything else {P: corners}; z0-z1 = its height ---------- */
+const plEll = (w, d) => Array.from({ length: 24 }, (_, i) => [w * Math.cos((i * Math.PI) / 12), d * Math.sin((i * Math.PI) / 12)]);
 function plFoot(M, p) {
-  const z = p.z || 0;
-  if (!M.b) return { c: [p.x, p.y], r: M.R || PLR, z0: z, z1: z + 0.1 };
+  const z = p.z || 0,
+    B = M.b || (M.oval && [...M.d, 0.1]);
+  if (!B) return { c: [p.x, p.y], r: M.R || PLR, z0: z, z1: z + 0.1 };
   const a = ((p.r || 0) * Math.PI) / 180,
     c = Math.cos(a),
     s = Math.sin(a),
-    [w, d] = [M.b[0] / 2, M.b[1] / 2];
-  return { P: plRect(-w, -d, w, d).map(([u, v]) => [p.x + u * c - v * s, p.y + u * s + v * c]), z0: z, z1: z + M.b[2] };
+    [w, d] = [B[0] / 2, B[1] / 2];
+  return { P: (M.b ? plRect(-w, -d, w, d) : plEll(w, d)).map(([u, v]) => [p.x + u * c - v * s, p.y + u * s + v * c]), z0: z, z1: z + B[2] };
 }
 function plSegD(p, a, b) {
   const x = b[0] - a[0],
@@ -11149,6 +11200,7 @@ const PLCT = {
   near: { t: n => `within ${n}" of the centreline`, f: (A, n) => plLineD(A, 0) <= n + 0.005 },
   line: { t: () => 'on the centreline', f: A => plLineD({ c: A.c, r: 0 }, 0) < 0.06 },
   cross: { t: () => 'centre on the objective line', f: A => plLineD({ c: A.c, r: 0 }, 1) < 0.06 },
+  base: { t: () => 'not on another base', f: (A, n, s, X) => !posOn().some(o => !(o.m.s === X.s && o.m.k === X.M.k) && plGap(plShrink(A), plFoot(o.M, o.m)) === 0) },
   dzgap: { t: (n, s) => `more than ${n}" from ${plWho(s)} drop zone`, d: (A, s) => plIs(plZone(s, 1), z => Math.min(...plOut(A).map(p => plRectD(p, z)))) },
 };
 const plIs = (z, f) => (z ? f(z) : null);
@@ -11176,6 +11228,12 @@ const plOthers = (s, X) =>
         .filter(m => !m.off && X.M.obj !== m.i)
         .map(m => ({ s: -1, M: { obj: m.i }, A: plFoot({ R: PLM }, m), n: 'objective ' + (m.i + 1) })),
     );
+/* barricades and razor wire on the map: no operative stands in them */
+const plBars = () =>
+  tmkOn()
+    .filter(({ M }) => M.b && !M.wall)
+    .map(({ m, M }) => plFoot(M, m))
+    .map(A => Object.assign(A, { B: plBB(A.P) }));
 /* the conditions of a thing at a place: [{k, ok: true | false | null, t: text, d: closest distance, n: to what}] */
 function plCheck(s, M, p) {
   const A = plFoot(M, p),
@@ -11201,7 +11259,7 @@ function plCheck(s, M, p) {
         }
         return r;
       });
-  if (!M.wall) out.push({ k: 'free', t: 'not inside a wall', ok: !plHits(A, plGeo().W) });
+  if (!M.wall) out.push({ k: 'free', t: 'not inside a wall' + (M.op ? ' or barricade' : ''), ok: !plHits(A, M.op ? plGeo().W.concat(plBars()) : plGeo().W) });
   return out;
 }
 /* ---------- ladders: every place along walls, pillars and floor edges that rise at least 2" above the ground in front of them.
@@ -11364,12 +11422,14 @@ function plStart(s, M) {
   const { w, h } = plGeo(),
     o = plOwner(s, M),
     c = M.c || '',
-    Z = /\bfoe\b/.test(c) ? plZone(1 - o) : /\bdz/.test(c) ? plZone(o, 1) : /\bown\b/.test(c) ? plZone(o) : null,
+    Z = M.op ? (s < 2 ? plZone(s, 1) : null) : /\bfoe\b/.test(c) ? plZone(1 - o) : /\bdz/.test(c) ? plZone(o, 1) : /\bown\b/.test(c) ? plZone(o) : null,
     b = Z && Z.length ? [Math.min(...Z.map(z => z[0])), Math.min(...Z.map(z => z[1])), Math.max(...Z.map(z => z[2])), Math.max(...Z.map(z => z[3]))] : [0, 0, w, h],
     m = [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2],
-    O = plOthers(s, { s, k: M.k, M }).map(o => o.A),
+    O = plOthers(s, { s, k: M.k, M })
+      .map(o => o.A)
+      .concat(M.op ? posOn().filter(o => o.m.s !== s || o.m.k !== M.k).map(o => plFoot(o.M, o.m)) : []),
     /* not on top of something else, even if the rules allow it */
-    room = p => O.every(A => plGap(plFoot(M, p), A) > 0.7),
+    room = p => O.every(A => plGap(plFoot(M, p), A) > (M.op ? 0.25 : 0.7)),
     good = p => plCheck(s, M, p).every(x => x.ok !== false) && room(p);
   if (M.wall) {
     const l = plRails()
@@ -11390,6 +11450,81 @@ function plStart(s, M) {
       if (p.z < 0.05 && good(p)) return p;
     }
   return { x: m[0], y: m[1], z: 0, r };
+}
+/* rules/positions: Operatives on the map, for those who want it: an overview, and a way to set up the table again another day. Nothing in the game
+   needs it and nothing asks for it. List and buttons: ui/placing, touch and drawing: map/killzone3d.
+   o.at = {x, y, z height, r turned (oval bases), mv = moved so many times since}; o.bs = size of its base in mm, chosen by the player.
+   For the map an operative is a thing as in rules/placing, with the key 'op.<id>' and the field op */
+const POSK = 'op.';
+/* sizes to choose from where the rules name none: NPOs of the Core Book, own Nemesis operatives, kill teams without stored datacards */
+const BASES = [25, 28, 32, 40, 50, 60, 80, 90, 100];
+/* own Nemesis operatives start with the sizes of the examples in the Nemesis Dossier */
+const BASEN = { S: 50, M: 80, L: 90 };
+/* the base of an operative: d = [length, width] in mm, l = the sizes to choose from, missing when the official size is fixed.
+   `base` of a datacard: 32, '25/32' = depends on the model, '75x42' = oval. bs = size that is being chosen */
+function baseOf(s, o, bs) {
+  const b = String((o.fix && NFIX[o.fix].base) || (o.dc && (NPOD[o.dc] || [])[12]) || (tplOf(s, o) || {}).base || '').replace(/ |mm/g, ''),
+    n = b.split(/[/x]/).map(Number);
+  if (b && !b.includes('/')) return { d: [n[0], n[1] || n[0]] };
+  const v = bs || o.bs || (o.nem ? BASEN[o.nem.sz] : b ? Math.max(...n) : (g().bs || [])[s]) || 32;
+  return { d: [v, v], l: b ? n : BASES };
+}
+/* the operatives that can be on the map: everybody in play, from the step Set up on. i = place in the list of its player */
+const posList = s => (g() && plMap() && plSetOn() ? (g().ops[s] || []).map((o, i) => ({ o, i, k: POSK + o.id })).filter(x => inKz(x.o)) : []);
+/* the shortest end of its name that no other datacard of the list has: “Grenadier”, but “Heavy Intercessor Gunner” */
+function posShort(s, o) {
+  const bare = n => n.replace(/ +\d+$/, ''),
+    me = bare(o.name),
+    w = me.split(' '),
+    L = g().ops[s].map(x => bare(x.name)).filter(n => n !== me);
+  for (let k = w.length - 1; k > 0; k--) {
+    const e = w.slice(k).join(' ');
+    if (/^[A-Z]../.test(e) && !L.some(n => n === e || n.endsWith(' ' + e))) return e + o.name.slice(me.length);
+  }
+  return o.name;
+}
+/* set up: wholly within the own drop zone. A Nemesis may be too big for it, NPOs of the Nemesis missions stand where the mission says */
+const posZone = (s, o) => g().step === 'pre-deploy' && s < 2 && !o.nem && !(nem() && s === 1 && pve());
+/* the operative as a thing: i = its number, d = length and width of its base in inches, l = sizes to choose from */
+function posM(s, { o, i }, bs) {
+  const B = baseOf(s, o, bs),
+    d = B.d.map(v => v / 25.4);
+  return { k: POSK + o.id, op: o, i: i + 1, n: o.name, sh: posShort(s, o), d, R: d[0] / 2, oval: d[0] !== d[1], mm: B.d, l: B.l, c: (posZone(s, o) ? 'dz ' : '') + 'base' };
+}
+const posFind = (s, k) => posList(s).find(x => x.k === k);
+const posDef = (s, k, bs) => {
+  const x = posFind(s, k);
+  return x && posM(s, x, bs);
+};
+const posGet = (s, k) => {
+  const x = posFind(s, k);
+  return x && x.o.at ? Object.assign({ s, k }, x.o.at) : undefined;
+};
+/* at = its place, null = off the map; bs = the chosen size of its base, the next ones of this side start with it */
+function posSet(s, k, at, bs) {
+  const x = posFind(s, k),
+    G = g();
+  if (!x) return;
+  if (at) x.o.at = at;
+  else delete x.o.at;
+  if (!at || !bs) return;
+  x.o.bs = bs;
+  if (!x.o.nem && !x.o.dc) (G.bs = G.bs || [])[s] = bs;
+}
+/* all operatives standing on the map: [{m: entry, M: thing}] */
+const posOn = () => [0, 1, 2].flatMap(s => posList(s).filter(x => x.o.at).map(x => ({ m: Object.assign({ s, k: x.k }, x.o.at), M: posM(s, x) })));
+/* the operative has moved, n = -1: it was taken back. Its place on the map is old until it is placed again */
+const POSMV = ['rep', 'dash', 'fb', 'chg', 'ua:das'];
+function posMove(o, n = 1) {
+  if (!o || !o.at) return;
+  const m = Math.max(0, (o.at.mv || 0) + n);
+  if (m) o.at.mv = m;
+  else delete o.at.mv;
+}
+/* how many places are missing or old, for the backup; 0 as long as nobody is on the map */
+function posMissing() {
+  const l = [0, 1, 2].flatMap(posList).map(x => x.o.at);
+  return l.some(Boolean) ? l.filter(a => !a || a.mv).length : 0;
 }
 /* rules/effects: Active effects of an operative, colour-coded by the kind of rule they come from; totals of APL and Move */
 /* kind of source: [name, colour, how long it lasts, examples]. The letter is shown with the colour, so nobody has to rely on the colour alone. */
@@ -13808,6 +13943,7 @@ const NFIX = {
     mv: 6,
     sv: 4,
     w: 35,
+    base: 50,
     beh: 'nB',
     tower: false,
     wp: [['Enormous claws', 'M', 5, 3, 4, 5, 'Brutal, Ceaseless, Rending']],
@@ -13824,6 +13960,7 @@ const NFIX = {
     mv: 4,
     sv: 5,
     w: 5,
+    base: 25,
     beh: 'nB',
     wp: [['Vicious jaws', 'M', 3, 4, 3, 4, 'Rending']],
     ab: [
@@ -13840,6 +13977,7 @@ const NFIX = {
     mv: 6,
     sv: 4,
     w: 35,
+    base: 50,
     beh: 'ARC',
     tower: false,
     wp: [
@@ -22039,9 +22177,13 @@ const mapWhy = () => (effLay() || mapNone() || !mapSlots().length ? '' : 'Choose
 /* player on the low side of the map (left or bottom edge), null = not decided; o = player with the orange side of the printed map */
 const lowSide = (L, o) => (o == null || !L.dz ? null : !!L.dz.sw !== (o === 1) ? 1 : 0);
 const dzNow = () => (g() && !nem() ? g().dzo : null);
-/* colours on the map: red = player 1, blue = player 2, green = NPOs, sand = not decided yet */
+/* colours on the map: red = player 1, blue = player 2, green = NPOs, purple = third side, sand = nobody's or not decided yet */
 const NEU = '236,226,200';
-const sideRgb = s => (s == null ? NEU : ['224,72,62', '65,169,201', '156,194,91'][s === 1 && pve() ? 2 : s]);
+const SIDEC = [['224,72,62', '190,56,46'], ['65,169,201', '36,120,152'], ['197,139,224', '128,78,156'], ['156,194,91', '84,120,36']];
+const sideC = s => SIDEC[s === 1 && pve() ? 3 : s];
+const sideRgb = s => (s == null || s < 0 ? NEU : sideC(s)[0]);
+/* darker, behind white writing */
+const sideDark = s => sideC(s)[1];
 /* names of the two sides at the edges of the map, in the colour of the player */
 function dzEl(L) {
   if (nem() || !L || !L.dz || L.zn || L.empty) return null;
@@ -22880,9 +23022,53 @@ const K = (() => {
   const thingId = (m, M) => (M.obj != null ? 'mk:' + M.obj : 'tmk:' + m.s + '|' + m.k);
   /* outline of its footprint, k inches larger */
   const thingOut = (m, M, k) => {
-    const F = plFoot(M, m);
+    const F = plFoot(M.oval ? Object.assign({}, M, { d: M.d.map(v => v + 2 * k) }) : M, m);
+    if (M.oval) return F.P;
     return F.c ? Array.from({ length: 16 }, (_, i) => [m.x + Math.cos((i * Math.PI) / 8) * (F.r + k), m.y + Math.sin((i * Math.PI) / 8) * (F.r + k)]) : plFoot(Object.assign({}, M, { b: [M.b[0] + 2 * k, M.b[1] + 2 * k, 1] }), m).P;
   };
+  /* an upright body with the convex outline P; c = [red, green, blue], a = opacity */
+  function post(P, z0, z1, c, a) {
+    const col = k => `rgba(${c.map(v => Math.round(v * k))},${a})`,
+      n = P.length,
+      x = P.reduce((t, p) => t + p[0], 0) / n,
+      y = P.reduce((t, p) => t + p[1], 0) / n;
+    if (!ortho)
+      P.forEach((p, i) => {
+        const q = P[(i + 1) % n],
+          v = norm([q[1] - p[1], p[0] - q[0], 0]),
+          e = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (z0 + z1) / 2];
+        if (dot(v, sub(C0.e, e)) <= 0) return;
+        const Q = [[...p, z0], [...q, z0], [...q, z1], [...p, z1]].map(proj);
+        if (Q.some(u => u[2] <= 0.1)) return;
+        faces.push({ P: Q, d: Math.hypot(...sub(e, C0.e)), col: col(0.55 + 0.45 * Math.max(0, dot(v, LV))) });
+      });
+    faces.push({ P: P.map(p => proj([...p, z1])), d: Math.hypot(...sub([x, y, z1], C0.e)) - 0.01, col: col(1) });
+  }
+  /* an operative: its base in true size, in the 3D view with a simple body of [bottom, top, radius, brightness], inches for a 32 mm base */
+  const FIG = [[0.14, 0.95, 0.36, 0.72], [0.95, 1.75, 0.44, 1], [1.75, 2.08, 0.2, 1.15]];
+  const figK = M => Math.min(...M.d) / 1.26;
+  const figH = M => Math.max(1, Math.min(2.4, figK(M)));
+  function figure(m, M, put, act, pale) {
+    const z = m.z || 0,
+      a = pale ? 0.6 : 1,
+      /* its place is old: faded */
+      c = (ortho ? sideDark : sideRgb)(m.s).split(',').map(v => (m.mv && !act ? v * 0.35 + 70 : +v)),
+      O = thingOut(m, M, 0),
+      I = thingOut(m, M, -0.09);
+    if (ortho) {
+      put(z, z + 0.1, -3, O, () => post(O, z, z + 0.1, [245, 243, 236], a));
+      return put(z, z + 0.1, -3.1, I, () => post(I, z, z + 0.1, c, a));
+    }
+    put(z, z + 0.14, 0, O, () => {
+      post(O, z, z + 0.14, c, a);
+      post(I, z + 0.13, z + 0.141, [46, 49, 42], a);
+    });
+    FIG.forEach(([z0, z1, r, k]) => {
+      const R = r * figK(M),
+        P = Array.from({ length: 8 }, (_, i) => [m.x + Math.cos(((i + 0.5) * Math.PI) / 4) * R, m.y + Math.sin(((i + 0.5) * Math.PI) / 4) * R]);
+      put(z + z0 * figH(M), z + z1 * figH(M), 0, P, () => post(P, z + (z0 === 0.14 ? 0.142 : z0 * figH(M)), z + z1 * figH(M), c.map(v => Math.min(255, v * k)), a));
+    });
+  }
   function thing({ m, M, act }, late) {
     const z = m.z || 0,
       id = thingId(m, M),
@@ -22910,6 +23096,10 @@ const K = (() => {
           P,
         );
       };
+    if (M.op) {
+      if (hot) flat(0.16, 0.01, 'rgba(255,255,255,.95)');
+      return figure(m, M, (z0, z1, d, P, f) => box(add(z0, z1, d, f), P), act, pale);
+    }
     /* a plate in the colour of its player */
     if (hot) flat(0.32, 0.01, 'rgba(255,255,255,.95)');
     flat(0.17, 0.02, `rgba(${own},${pale ? 0.55 : 1})`);
@@ -22946,13 +23136,14 @@ const K = (() => {
       else f();
     }
   }
-  /* the symbols of the tokens (TSYM) as paths: [filled, outlined] */
+  /* the symbols of the tokens (TSYM) and orders as paths: [filled, outlined] */
   const SYP = {};
   function symPath(k) {
-    if (SYP[k] || !TSYM[k]) return SYP[k];
+    const svg = /^order/.test(k) ? () => ordSym(k[5]) : TSYM[k];
+    if (SYP[k] || !svg) return SYP[k];
     const F = new Path2D(),
       O = new Path2D();
-    (TSYM[k](1, 1).match(/<(path|rect|circle)[^>]*>/g) || []).forEach(t => {
+    (svg(1, 1).match(/<(path|rect|circle)[^>]*>/g) || []).forEach(t => {
       const a = n => (t.match(new RegExp(' ' + n + '="([^"]*)"')) || [])[1],
         p = new Path2D(a('d') || '');
       if (/^<circle/.test(t)) p.arc(+a('cx'), +a('cy'), +a('r'), 0, 7);
@@ -22962,65 +23153,117 @@ const K = (() => {
     });
     return (SYP[k] = [F, O]);
   }
-  const TGC = s => (s < 0 ? ['rgba(233,215,122,.95)', '#1a1c19'] : [s ? 'rgba(40,130,165,.95)' : 'rgba(190,56,46,.95)', '#fff']);
+  const TGC = s => (s < 0 ? ['rgba(233,215,122,.95)', '#1a1c19'] : [`rgba(${sideDark(s)},.95)`, '#fff']);
+  function drawSym(P, x, y, b) {
+    cx.save();
+    cx.translate(x, y);
+    cx.scale(b / 24, b / 24);
+    cx.lineWidth = 2.2;
+    cx.lineCap = cx.lineJoin = 'round';
+    cx.fill(P[0]);
+    cx.stroke(P[1]);
+    cx.restore();
+  }
+  /* number of an operative: on its base in the map view, above its head in the 3D view */
+  function opSym(o) {
+    const { m, M, act } = o,
+      id = thingId(m, M),
+      z = m.z || 0,
+      q = proj([m.x, m.y, z + (ortho ? 0.1 : 2.08 * figH(M))]),
+      b = W < 560 ? 16 : 19,
+      e = proj([m.x, m.y + Math.min(...M.d) / 2, z + 0.1]),
+      r = Math.hypot(e[0] - q[0], e[1] - q[1]),
+      w = ortho ? 2 * r : b,
+      /* the base is higher than its number by so much on each side */
+      up = Math.max(0, (w - b) / 2),
+      x = q[0] - w / 2,
+      top = q[1] - b - 3,
+      y = ortho ? q[1] - b / 2 : (labY(x, top, b, b, 1) ?? top);
+    if (ortho) labs.push([x, y - up, w, b + 2 * up, 1]);
+    else {
+      cx.fillStyle = TGC(m.s)[0];
+      cx.fillRect(x, y, b, b);
+    }
+    cx.fillStyle = '#fff';
+    cx.font = `700 ${ortho ? Math.round(Math.max(9, Math.min(18, r * 1.3))) : 12}px Barlow,sans-serif`;
+    cx.textAlign = 'center';
+    cx.textBaseline = 'middle';
+    cx.fillText(M.i, q[0], y + b / 2 + 0.5);
+    cx.textBaseline = 'alphabetic';
+    o.t = [x, y, w, b, up];
+    mTags.push([x, y, w, b, id]);
+    if (!act) dHit.push([...proj([m.x, m.y, z + (ortho ? 0.3 : 1)]).slice(0, 2), id]);
+  }
   /* symbol of a thing in the colour of its player: on a marker, above a terrain feature */
   function thingSym(o) {
+    if (o.M.op) return opSym(o);
     const { m, M, act } = o,
       id = thingId(m, M),
       z = m.z || 0,
       b = W < 560 ? 16 : 19,
       q = proj([m.x, m.y, z + (M.b ? M.b[2] : 0.32)]),
       P = symPath(M.sym);
-    let y = q[1] - b / 2;
-    if (M.b) y = labY(q[0] - b / 2, Math.min(...thingOut(m, M, 0.17).map(p => proj([p[0], p[1], z + M.b[2]])[1])) - b - 1, b, b);
+    let y = M.b ? Math.min(...thingOut(m, M, 0.17).map(p => proj([p[0], p[1], z + M.b[2]])[1])) - b - 1 : q[1] - b / 2;
+    if (M.b) y = labY(q[0] - b / 2, y, b, b) ?? y;
     else labs.push([q[0] - b / 2, y, b, b]);
     const x = q[0] - b / 2;
     [cx.fillStyle, cx.strokeStyle] = TGC(m.s);
     cx.fillRect(x, y, b, b);
     cx.fillStyle = cx.strokeStyle;
-    if (P) {
-      cx.save();
-      cx.translate(x + 2, y + 2);
-      cx.scale((b - 4) / 24, (b - 4) / 24);
-      cx.lineWidth = 2.2;
-      cx.lineCap = cx.lineJoin = 'round';
-      cx.fill(P[0]);
-      cx.stroke(P[1]);
-      cx.restore();
-    } else {
+    if (P) drawSym(P, x + 2, y + 2, b - 4);
+    else {
       cx.font = '700 11px Barlow,sans-serif';
       cx.textAlign = 'center';
       cx.fillText(String(M.sym || M.n).slice(0, 2), q[0], y + b / 2 + 4);
     }
-    o.t = [x, y, b];
+    o.t = [x, y, b, b];
     mTags.push([x, y, b, b, id]);
     if (!act) dHit.push([...proj([m.x, m.y, z + 0.3]).slice(0, 2), id]);
   }
-  /* its name beside the symbol, while there is room; always when it is selected or being placed */
+  /* its name beside the symbol, while there is room; always when it is selected or being placed. An operative: order, name, wounds as a line */
   function thingName({ m, M, act, t }) {
     const id = thingId(m, M),
       on = act || sel === id,
-      st = plState(m.s, M),
-      s = (W < 560 && !on ? M.sh || M.n : M.n) + (st ? ' · ' + st : ''),
-      [x, y, b] = t;
+      o = M.op,
+      st = o ? (m.mv && !act ? 'moved' : '') : plState(m.s, M),
+      s1 = M.sh || M.n,
+      [x, y0, b, h, up = 0] = t,
+      i = o ? h - 1 : 0;
     if (!lbl && !on) return;
     cx.font = `700 ${W < 560 && !on ? 10 : 11.5}px Barlow,sans-serif`;
     cx.textAlign = 'center';
-    const w = cx.measureText(s).width + 8,
-      X = [x + b, x - w].find(v => v >= 0 && v + w <= W && labFree(v + 1, y, w - 2, b)) ?? (on ? (x + b + w <= W ? x + b : x - w) : null);
-    if (X == null) return;
-    labs.push([X, y, w, b]);
+    const long = s => cx.measureText(s + (st ? ' · ' + st : '')).width + 8 + i,
+      /* the short name where the full one has no room */
+      n = (o || W < 560) && !on ? s1 : [M.n, s1].find(s => long(s) <= Math.max(x, W - x - b)) || s1,
+      s = n + (st ? ' · ' + st : ''),
+      w = long(n),
+      free = ([X, Y]) => X >= 0 && X + w <= W && Y >= 0 && Y + h <= H && labFree(X + 1, Y, w - 2, h),
+      side = [[x + b, y0], [x - w, y0]],
+      mid = clamp(x + (b - w) / 2, 0, Math.max(0, W - w)),
+      /* right or left of it; an operative also above or below */
+      at = side.concat(o && !on && ortho ? [[mid, y0 + h + up], [mid, y0 - h - up]] : []).find(free) || (on ? side.find(([X]) => X >= 0 && X + w <= W) || [mid, y0 > h + up + 4 ? y0 - h - up - 2 : y0 + h + up + 2] : null);
+    if (!at) return;
+    const [X, y] = at;
+    labs.push([X, y, w, h]);
     const [bg, c] = TGC(m.s);
     cx.fillStyle = bg;
-    cx.fillRect(X - 0.5, y, w + 0.5, b);
-    cx.fillStyle = c;
-    cx.fillText(s, X + w / 2, y + b / 2 + 4);
+    cx.fillRect(X - 0.5, y, w + 0.5, h);
+    if (o) {
+      cx.fillStyle = 'rgba(0,0,0,.45)';
+      cx.fillRect(X, y + h - 2, w, 2);
+      cx.fillStyle = isInj(o) ? '#ffd27a' : '#fff';
+      cx.fillRect(X, y + h - 2, (w * o.w) / o.mw, 2);
+    }
+    cx.fillStyle = cx.strokeStyle = c;
+    if (o) drawSym(symPath('order' + o.order), X + 3, y + 2, h - 6);
+    cx.fillText(s, X + i + (w - i) / 2, y + h / 2 + (o ? 3 : 4));
     if (on) {
       cx.strokeStyle = '#fff';
       cx.lineWidth = 1.5;
-      cx.strokeRect(Math.min(x, X), y, w + b, b);
+      if ((o && ortho) || y !== y0) cx.strokeRect(X, y, w, h);
+      else cx.strokeRect(Math.min(x, X), y, w + b, h);
     }
-    mTags.push([X, y, w, b, id]);
+    mTags.push([X, y, w, h, id]);
   }
   /* ---------- placing: the thing follows the finger, the arrows and the height buttons ---------- */
   const plPx = () => proj([PL.x, PL.y, PL.z + (PL.M.wall && !ortho ? 1.6 : 0.1)]);
@@ -23118,7 +23361,13 @@ const K = (() => {
     const l = M.wall ? [...new Set(plRails().filter(R => R.p.some(p => Math.hypot(p.x - PL.x, p.y - PL.y) < 3)).map(R => R.z))].sort((a, b) => a - b) : plLevels(PL.x, PL.y);
     return l.length > 1 ? l : [];
   }
-  /* v = 'player|key'; x.map = in the map view, x.back = return to the step afterwards */
+  /* several operatives one after another: l = their keys */
+  const placeAll = l => l.length && place(l[0], { map: 1, q: l.slice(1), n: 1, N: l.length });
+  function placeNext({ q, n, N }) {
+    const i = q.findIndex(v => plDef(+v[0], v.slice(2)));
+    if (i >= 0) place(q[i], { map: 1, q: q.slice(i + 1), n: n + 1 + i, N });
+  }
+  /* v = 'player|key'; x.map = in the map view, x.back = return to the step afterwards, x.q = the next ones (this is number x.n of x.N) */
   function place(v, x = {}) {
     const [s, k] = v.split('|'),
       M = plDef(+s, k);
@@ -23126,7 +23375,7 @@ const K = (() => {
     if (meas) cmd('meas');
     const m = tmkGet(+s, k),
       P = M.obj != null && !mkNow()[M.obj].off ? mkNow()[M.obj] : m && m.x != null ? m : plStart(+s, M) || { x: BW() / 2, y: BH() / 2 };
-    PL = { s: +s, k, M, x: P.x, y: P.y, z: P.z || 0, r: P.r || 0, lv: null, back: x.back };
+    PL = { s: +s, k, M, x: P.x, y: P.y, z: P.z || 0, r: P.r || 0, lv: null, back: x.back, q: x.q, n: x.n, N: x.N };
     sel = null;
     if (x.map && !ortho) {
       ortho = true;
@@ -23293,7 +23542,11 @@ const K = (() => {
     cx.rotate(Math.cos(ang) < -1e-6 ? ang + Math.PI : ang);
     cx.font = '600 12px Barlow,sans-serif';
     cx.textAlign = 'center';
-    const w = cx.measureText(s).width + 8;
+    const w = cx.measureText(s).width + 8,
+      [k, n] = [Math.cos(ang), Math.sin(ang)].map(Math.abs),
+      /* no other label covers it */
+      [a, b] = [w * k + 17 * n, w * n + 17 * k];
+    labs.push([q[0] - a / 2, q[1] - b / 2, a, b]);
     cx.fillStyle = bg || 'rgba(18,20,17,.82)';
     cx.fillRect(-w / 2, -9, w, 17);
     cx.fillStyle = c || '#ece6d6';
@@ -23388,8 +23641,9 @@ const K = (() => {
       }),
     );
     const late = [],
+      nT = faces.length,
       act = o => PL && PL.s === o.m.s && PL.k === o.m.k,
-      things = (mk ? tmkOn().filter(o => o.M.obj == null && !act(o)) : []).concat(PL ? [{ m: PL, M: PL.M, act: 1 }] : []),
+      things = (mk ? tmkOn().filter(o => o.M.obj == null).concat(posOn()).filter(o => !act(o)) : []).concat(PL ? [{ m: PL, M: PL.M, act: 1 }] : []),
       marks = (mk ? mkNow() : []).filter(m => !m.off && !(PL && PL.M.obj === m.i));
     marks.forEach(({ x, y, z, i: mi }) => {
         const r = 0.79,
@@ -23412,7 +23666,8 @@ const K = (() => {
           });
         });
       });
-    faces = dSort(faces, ortho ? [BW() / 2, BH() / 2, 1e6] : C0.e);
+    /* map view: everything that stands on the terrain is drawn after it, also under an upper floor */
+    faces = ortho ? dSort(faces.slice(0, nT), [BW() / 2, BH() / 2, 1e6]).concat(faces.slice(nT).sort((p, q) => q.d - p.d)) : dSort(faces, C0.e);
     const FO = FOC();
   vpDraw(cx, faces, f => {
     poly(f.P, f.col, f.sc || (f.ns ? f.col : 'rgba(20,18,14,.55)'), f.H);
@@ -23435,6 +23690,7 @@ const K = (() => {
           const w = cx.measureText(s).width + 8,
             on = sel === 'door:' + p.id + ':' + i,
             y = labY(q[0] - w / 2, q[1] - 8, w, 15);
+          if (y == null) return;
           cx.fillStyle = on ? 'rgba(150,40,34,.95)' : 'rgba(70,58,46,.92)';
           cx.fillRect(q[0] - w / 2, y, w, 15);
           cx.strokeStyle = '#d9b77a';
@@ -23457,14 +23713,20 @@ const K = (() => {
       marks.forEach(m => {
         const i = m.i,
           st = mksTxt(i);
-        const s = m.n + (st ? ' · ' + st : '');
-        const q = proj([m.x, m.y, m.z + 0.95]);
+        const q = proj([m.x, m.y, m.z + 0.95]),
+          ms = mksGet(i),
+          on = sel === 'mk:' + i;
         cx.font = '700 11.5px Barlow,sans-serif';
         cx.textAlign = 'center';
-        const w = cx.measureText(s).width + 10,
-          ms = mksGet(i),
-          on = sel === 'mk:' + i,
-          y = labY(q[0] - w / 2, q[1] - 9, w, 17);
+        let s, w;
+        /* no room for the name: its number alone */
+        [m.n, m.n.split(' ').pop()].some(n => {
+          s = n + (st ? ' · ' + st : '');
+          w = cx.measureText(s).width + 10;
+          return on || labRow(q[0] - w / 2, q[1] - 9, w, 17) != null;
+        });
+        const y = labY(q[0] - w / 2, q[1] - 9, w, 17) ?? (on ? q[1] - 9 : null);
+        if (y == null) return;
         cx.fillStyle =
           ms && ms.o != null
             ? ms.o
@@ -23500,13 +23762,22 @@ const K = (() => {
         let w = cx.measureText(n).width + 10;
         /* no room for the name: the letter alone */
         if (p.lb && n !== p.lb && !isSel && !labFree(q[0] - w / 2, q[1] - 15, w, 19)) w = cx.measureText((n = p.lb)).width + 10;
-        const y = labY(q[0] - w / 2, q[1] - 15, w, 19);
+        const y = labY(q[0] - w / 2, q[1] - 15, w, 19) ?? (isSel ? q[1] - 15 : null);
+        if (y == null) return;
         cx.fillStyle = 'rgba(18,20,17,.78)';
         cx.fillRect(q[0] - w / 2, y, w, 19);
         cx.fillStyle = isSel ? '#ff8f86' : '#ece6d6';
         cx.fillText(n, q[0], y + 14);
       });
     }
+    /* map view: the names leave the objective markers free */
+    if (ortho)
+      marks.forEach(m => {
+        const q = proj([m.x, m.y, 0]),
+          e = proj([m.x + 0.79, m.y, 0]),
+          r = Math.hypot(e[0] - q[0], e[1] - q[1]);
+        labs.push([q[0] - r, q[1] - r, 2 * r, 2 * r, 1]);
+      });
     things.forEach(thingName);
     overlay();
     if (PL) drawGrip();
@@ -23852,7 +24123,8 @@ const K = (() => {
     const bw = BW(),
       bh = BH();
     /* it no longer exists (undo, new game) */
-    if (PL && (!(PL.M = plDef(PL.s, PL.k)) || !plMap())) PL = null;
+    if (PL && (!(PL.M = plDef(PL.s, PL.k, PL.bs)) || !plMap())) PL = null;
+    if (/^tmk:/.test(sel || '') && !plSelHtml(sel.slice(4))) sel = null;
     $('kzplace').hidden = !PL;
     el.hidden = !!PL;
     if ($('p-kz').classList.toggle('pl-on', !!PL) !== !!info.pl) {
@@ -23954,8 +24226,10 @@ const K = (() => {
       mk = !mk;
       $('kzmk').textContent = 'Markers: ' + (mk ? 'on' : 'off');
     }
+    /* back to the lists: nothing is selected, measured or being placed */
     if (c === 'desel') {
-      sel = null;
+      sel = PL = null;
+      if (meas) return cmd('meas');
       info();
     }
     if (c === 'dims') {
@@ -23976,6 +24250,13 @@ const K = (() => {
       if (c === 'pl-mv') plArrow(v);
       if (c === 'pl-st') PLst = +v;
       if (c === 'pl-rot') PL.r = (PL.r + +v + 360) % 360;
+      if (c === 'pl-bs') {
+        const l = PL.M.l,
+          i = l.reduce((a, d, j) => (Math.abs(d - PL.M.mm[0]) < Math.abs(l[a] - PL.M.mm[0]) ? j : a), 0);
+        PL.bs = l[clamp(i + +v, 0, l.length - 1)];
+        PL.M = plDef(PL.s, PL.k, PL.bs);
+        plXY(PL.x, PL.y, PL.z);
+      }
       if (c === 'pl-lv') {
         PL.lv = +v;
         if (PL.M.wall) Object.assign(PL, (({ x, y, z, r }) => ({ x, y, z, r }))(plSnap(PL.x, PL.y, PL.lv)));
@@ -23985,12 +24266,23 @@ const K = (() => {
       if (/^pl-(ok|no|x)$/.test(c)) {
         const q = PL;
         PL = null;
-        if (c === 'pl-ok') tmkPut(q.s, q.k, q.x, q.y, q.z, q.r);
-        if (c === 'pl-no') plSkip(q.s, q.k);
+        if (c === 'pl-ok') tmkPut(q.s, q.k, q.x, q.y, q.z, q.r, q.M.l && q.M.mm[0]);
+        if (c === 'pl-no' && !q.q) plSkip(q.s, q.k);
         plAfter(q, c);
+        if (q.q && c !== 'pl-x') placeNext(q);
         return;
       }
       info();
+      return;
+    }
+    if (/^ps-/.test(c)) {
+      const l = [0, 1, 2].flatMap(s => posList(s).map(x => ({ v: s + '|' + x.k, s, at: x.o.at })));
+      if (c === 'ps-all') return placeAll(l.filter(x => x.s === +v && !x.at).map(x => x.v));
+      if (c === 'ps-upd') return placeAll(l.filter(x => x.at && x.at.mv).map(x => x.v));
+      push();
+      l.forEach(x => plSet(x.s, x.v.slice(2), null));
+      dirty = true;
+      render();
       return;
     }
     if (c === 'tmk-sel') {
@@ -24023,7 +24315,7 @@ const K = (() => {
       dirty = true;
       render();
     },
-    pl: () => PL && { x: PL.x, y: PL.y, z: PL.z, r: PL.r, v: PL.s + '|' + PL.k },
+    pl: () => PL && { x: PL.x, y: PL.y, z: PL.z, r: PL.r, v: PL.s + '|' + PL.k, d: PL.M.d && PL.M.d[0] },
     plTo: (x, y, z) => {
       plXY(x, y, z || 0);
       info();
@@ -24353,20 +24645,21 @@ function ssCritPick() {
   if (C.crit || !P.crit || !P.crit.length) return '';
   return `<div class="box"><label class="f">${SSL.critLab}<select data-f="crit"><option value="">${SSL.critSel}</option>${P.crit.map(c => `<option>${esc(c[0])}</option>`).join('')}</select></label></div>`;
 }
-/* ui/placing: Placing equipment, markers and tokens on the map: panel under the map, prompts at the right moment, list in the Killzone tab.
-   What exists when and the official conditions: rules/placing; finger, arrows and drawing: map/killzone3d */
-const plIco = M => `<span class="tkbn" style="--t:${esc(M.col)}">${tokSvg(M, 1)}</span>`;
+/* ui/placing: Placing equipment, markers, tokens and operatives on the map: panel under the map, prompts at the right moment, lists in the Killzone tab.
+   What exists when and the official conditions: rules/placing, rules/positions; finger, arrows and drawing: map/killzone3d */
+/* its symbol; an operative has its number in the colour of its side */
+const plIco = (M, s) => (M.op ? `<span class="posn" style="--c:rgb(${sideDark(s)})">${M.i}</span>` : `<span class="tkbn" style="--t:${esc(M.col)}">${tokSvg(M, 1)}</span>`);
 const plWhoTag = s => (s < 0 ? '' : `<span class="sm" style="color:${col(s)}">${esc(pname(s))}</span>`);
 /* info button, unless the name itself is tappable */
 const plIb = M => (M.info && !nib(M.n.replace(/ \d+$/, '')) ? ib(M.info, M.n + ' explain') : '');
 const plCap = t => t[0].toUpperCase() + t.slice(1);
 /* ---------- panel under the map while something is being placed; P = {s, k, M, x, y, z, r} ---------- */
 const plBad = P => plCheck(P.s, P.M, P).some(c => c.ok === false);
-const plOkTxt = P => (plBad(P) ? 'Place it anyway' : 'Done');
+const plOkTxt = P => (plBad(P) ? 'Place it anyway' : P.q && P.q.length ? 'Next' : 'Done');
 /* the conditions of its place: ✓ kept, ✗ broken with the distance now, ? not decided yet */
 const plHints = P =>
   plCheck(P.s, P.M, P)
-    .filter(c => c.k !== 'free' || c.ok === false)
+    .filter(c => !/^(free|base)$/.test(c.k) || c.ok === false)
     .map(c => (c.ok === false ? `<span class="plx">✗ ${esc(plCap(c.t))}${c.d == null ? '' : ` (now ${(Math.floor(c.d * 10 + 0.001) / 10).toFixed(1)}"${c.n ? ' to ' + esc(c.n) : ''})`}</span>` : `<span>${c.ok ? '✓' : '?'} ${esc(plCap(c.t))}</span>`))
     .concat(P.M.h ? `<span>On the table: ${esc(P.M.h)}</span>` : [])
     .join('');
@@ -24375,15 +24668,25 @@ function plPanel(P, heights, step) {
     e = tmkGet(P.s, P.k),
     b = (c, v, lab, x) => `<button type="button" data-kz="${c}" data-v="${v}" ${x || ''}>${lab}</button>`,
     seg = (lab, c, cur, l) => `<div class="plseg"><span class="sm mut">${lab}</span><div class="seg" role="group" aria-label="${lab}">${l.map(([v, t]) => b(c, v, t, `class="${v === cur ? 'on' : ''}" aria-pressed="${v === cur}"`)).join('')}</div></div>`;
-  return `<div class="plh">${plIco(M)}<b>${esc(M.n)}</b>${plIb(M)}${plWhoTag(P.s)}</div>
+  /* size of the base: official, or chosen with − and + */
+  const base = M.op ? `<div class="plseg"><span>${posMm(M)}</span>${M.l ? `<span class="plbs">${b('pl-bs', -1, '−', 'aria-label="Smaller base"')}${b('pl-bs', 1, '+', 'aria-label="Larger base"')}</span>` : ''}</div>` : '';
+  return `<div class="plh">${plIco(M, P.s)}<b>${esc(M.n)}</b>${plIb(M)}${plWhoTag(P.s)}${P.q ? `<span class="sm mut plsp">${P.n} of ${P.N}</span>` : ''}</div>
  <p class="hint">Tap its place or drag it by the round handle.${M.wall ? ' It always stands against a wall or the edge of a floor.' : ''}</p>
  <div id="plhint" class="plcs">${plHints(P)}</div>
  <div class="plctl"><div class="plpad" role="group" aria-label="Move">${b('pl-mv', 'u', '↑', 'aria-label="Up"')}${b('pl-mv', 'l', '←', 'aria-label="Left"')}${b('pl-mv', 'd', '↓', 'aria-label="Down"')}${b('pl-mv', 'r', '→', 'aria-label="Right"')}</div>
  <div class="plside">${seg('Step', 'pl-st', step, [[0.1, '0.1"'], [0.5, '0.5"'], [1, '1"']])}${
    heights.length ? seg('Height', 'pl-lv', heights.find(z => Math.abs(z - P.z) < 0.02), heights.map(z => [z, z ? z + '"' : 'Floor'])) : ''
- }${M.b && !M.wall ? `<div class="plseg"><span class="sm mut">Turn</span><div class="row">${b('pl-rot', 15, '↺ 15°')}${b('pl-rot', -15, '↻ 15°')}</div></div>` : ''}</div></div>
+ }${base}${(M.b && !M.wall) || M.oval ? `<div class="plseg"><span class="sm mut">Turn</span><div class="row">${b('pl-rot', 15, '↺ 15°')}${b('pl-rot', -15, '↻ 15°')}</div></div>` : ''}</div></div>
  <div class="row plend"><button type="button" class="pri" id="plok" data-kz="pl-ok">${plOkTxt(P)}</button>${
-   (M.free || P.s < 0) && !(e && e.c != null) ? '' : `<button type="button" data-kz="pl-no">${e && e.mv ? 'Leave it there' : 'Not on the map'}</button>`
+   M.op
+     ? P.q
+       ? '<button type="button" data-kz="pl-no">Skip</button>'
+       : e
+         ? '<button type="button" data-kz="pl-no">Take it off the map</button>'
+         : ''
+     : (M.free || P.s < 0) && !(e && e.c != null)
+       ? ''
+       : `<button type="button" data-kz="pl-no">${e && e.mv ? 'Leave it there' : 'Not on the map'}</button>`
  }<button type="button" data-kz="pl-x">Cancel</button></div>`;
 }
 /* afterwards: stay at the map while more is waiting, otherwise back to the step that asked */
@@ -24398,11 +24701,29 @@ function plSelHtml(v) {
     M = plDef(+s, k),
     m = tmkGet(+s, k);
   if (!M || !plStands(m)) return '';
+  if (M.op) return posSel(+s, M, m);
   const st = plState(+s, M),
     I = M.info && infoContent(M.info);
   return `<h3 class="plh">${plIco(M)}${esc(M.n)} ${plWhoTag(+s)}</h3>${st || m.z ? `<p class="sm">${[st && plCap(st), m.z && `Stands ${m.z}" above the killzone floor`].filter(Boolean).join(' · ')}</p>` : ''}${
     M.t ? `<p>${esc(M.t)}</p>` : I ? I.h : ''
-  }<div class="row"><button data-kz="tmk-put" data-v="${esc(v)}">Move it</button><button data-kz="tmk-del" data-v="${esc(v)}">Take it off the map</button></div>`;
+  }<div class="row">${plBtns(v)}</div>`;
+}
+const plBtns = v => `<button data-kz="tmk-put" data-v="${esc(v)}">Move it</button><button data-kz="tmk-del" data-v="${esc(v)}">Take it off the map</button>`;
+const posMm = M => 'Base ' + (M.oval ? M.mm.join(' x ') : M.mm[0]) + ' mm';
+/* an operative on the map is tapped */
+function posSel(s, M, m) {
+  const o = M.op,
+    c = plHeld(o).map(x => x.M.n);
+  return `<h3 class="plh pln">${plIco(M, s)}<span>${esc(M.n)}</span>${plWhoTag(s)}</h3>${hpBar(o)}<p class="plh sm">${ordSym(o.order)}<span>${[
+    ORDN[o.order],
+    opState(o),
+    posMm(M),
+    m.z && `Stands ${m.z}" above the killzone floor`,
+    c.length ? 'Carries: ' + esc(c.join(', ')) : (o.tok || {}).carry && 'Carries a marker',
+    m.mv && 'Has moved since it was placed',
+  ]
+    .filter(Boolean)
+    .join(' · ')}</span></p><div class="row">${plBtns(s + '|' + M.k)}${tplOf(s, o) ? `<button data-a="info" data-k="xdc|${s}|${esc(o.id)}">Datacard</button>` : ''}</div>`;
 }
 /* a chip with the info button of its rule inside */
 const plWithI = (M, b) => (M.info ? `<span class="pw plt">${b}${ib(M.info, M.n + ' explain')}</span>` : b);
@@ -24425,12 +24746,29 @@ const plNewFree = s => 'free' + (Math.max(0, ...plFree(s).map(M => +M.k.slice(4)
 function tmkBox() {
   const G = g();
   if (!G || !plMap() || !plSetOn()) return '';
-  return `${G.step === 'pre-deploy' ? plSetup() : plAsk()}<div class="box tmkb"><h3>Equipment and markers</h3>${PLS.filter(s => s < 0 || S.cfg.p[s] && !(s && pve()))
+  return `${G.step === 'pre-deploy' ? plSetup() : plAsk()}${posBox()}<div class="box tmkb"><h3>Equipment and markers</h3>${PLS.filter(s => s < 0 || S.cfg.p[s] && !(s && pve()))
     .map(s => [s, tmkDefs(s).map(M => plChip(s, M)).join('')])
     .filter(([s, h]) => s >= 0 || h)
     .map(([s, h]) => `<div class="plr">${s < 0 ? '<b class="sm">Mission markers</b>' : `<b class="sm" style="color:${col(s)}">${esc(pname(s))}</b>`}<div class="plw">${h}${s < 0 ? '' : `<button type="button" class="plq" data-kz="tmk-put" data-v="${s}|${plNewFree(s)}">＋ Other marker</button>`}</div></div>`)
     .join('')}<p class="hint">Dashed: not on the map yet. Tap a name to place, move or remove it.</p>${G.plOff ? '<button type="button" class="mini" data-a="pl-on">Ask me again at the right moment</button>' : ''}</div>`;
 }
+/* ---------- operatives on the map: a folded list, for those who want it ---------- */
+const posChip = (s, { o, i, k }) =>
+  `<button type="button" class="plq${o.at ? ' pls' : ''}" data-kz="${o.at ? 'tmk-sel' : 'tmk-put'}" data-v="${esc((o.at ? 'tmk:' : '') + s + '|' + k)}">${plIco({ op: o, i: i + 1 }, s)}${esc(posShort(s, o))}${o.at && o.at.mv ? '<span class="mut">moved</span>' : ''}</button>`;
+function posBox() {
+  const L = [0, 1, 2].map(posList),
+    all = L.flat(),
+    on = all.filter(x => x.o.at),
+    old = on.filter(x => x.o.at.mv).length,
+    b = (c, v, t) => `<button type="button" class="mini" data-kz="${c}" data-v="${v}">${t}</button>`;
+  if (!all.length) return '';
+  return `<details class="box posb" data-k="pos" ${OPEN.has('pos') ? 'open' : ''}><summary>Operatives on the map <span class="sm mut">${on.length} of ${all.length}</span></summary><p class="hint">Not needed for the game. The places are saved with it: you can set up the table again and go on another day.</p>${L.map((l, s) => {
+    const n = l.filter(x => !x.o.at).length;
+    return l.length ? `<div class="plr"><b class="sm" style="color:${col(s)}">${esc(pname(s))}</b><div class="plw">${l.map(x => posChip(s, x)).join('')}${n > 1 ? b('ps-all', s, n < l.length ? `Place the other ${n}` : 'Place all') : ''}</div></div>` : '';
+  }).join('')}${on.length ? `<div class="row">${old ? b('ps-upd', '', old > 1 ? `Place the ${old} that have moved` : 'Place the one that has moved') : ''}${b('ps-clr', '', 'Take all off the map')}</div>` : ''}</details>`;
+}
+/* step Set up: leads to the list */
+const posBtn = () => (posList(0).length ? '<p><button type="button" class="mini" data-a="pl-ops">Operatives on the map (optional)</button></p>' : '');
 /* ---------- prompts ---------- */
 const plGo = (s, M) => plWithI(M, `<button type="button" class="plq" data-a="pl-go" data-v="${esc(s + '|' + M.k)}">${plIco(M)}${esc(M.n)}</button>`);
 /* set up: whose turn is it? Piece by piece, the player with the initiative first; who has nothing left is passed over */
@@ -24482,6 +24820,14 @@ function onPlClick(a, t) {
     S.tab = 'kz';
     render();
     K.place(v, { map: 1, back: 1 });
+    return;
+  }
+  if (a === 'ops') {
+    S.tab = 'kz';
+    OPEN.add('pos');
+    K.cmd('desel');
+    render();
+    document.querySelector('#kzinfo .posb').scrollIntoView({ block: 'center' });
     return;
   }
   if (a === 'no') plSkip(...v.split('|').map((x, i) => (i ? x : +x)));
