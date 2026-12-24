@@ -436,6 +436,7 @@ function actDrop(i) {
   a.cr = i === a.acts.length - 1 && x[4] !== undefined ? x[4] : null;
   (x[5] || []).forEach(u => useSet(u, 1));
   a.acts.splice(i, 1);
+  if (POSMV.includes(x[0])) posMove(actOp(), -1);
 }
 /* a new action is entered: what it does to the control range */
 function actAdd(k, c, n) {
@@ -444,4 +445,5 @@ function actAdd(k, c, n) {
   if (k in CRAFTER) a.cr = CRAFTER[k];
   a.endQ = 0;
   a.uaM = a.sgvl = '';
+  if (POSMV.includes(k)) posMove(actOp());
 }

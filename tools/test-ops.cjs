@@ -69,6 +69,7 @@ const HELP = () => {
   const mk = async () => {
     const p = await (await br.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: SHOTS ? 2 : 1 })).newPage();
     p.setDefaultTimeout(5000);
+    p.setDefaultNavigationTimeout(30000); // loading takes longer when other tests run beside it
     await p.route(/^https?:/, r => r.abort());
     p.on('pageerror', e => errs.push(now + ': ' + e.message));
     await p.goto('file://' + TMP);

@@ -37,7 +37,7 @@ are compared with the reference, their tokens are switched on and looked for on 
 
 **New kill team**
 
-1. `python3 -I tools/stress/official.py <slug>` stores the official facts of the team in `official/` (numbers, names, kinds of effects; no
+1. `python3 -I tools/stress/official.py <slug>` stores the official facts of the team in `official/` (numbers, base sizes, names, kinds of effects; no
    texts). From then on `stats` compares every number of the tracker with them, and the story `actions.range` the conditions of its actions
    (`near` = not within control range of an enemy operative, `hidden` = not with a Conceal order).
 2. `node tools/stress.cjs --only coverage` lists its rules without a check. For each of them:

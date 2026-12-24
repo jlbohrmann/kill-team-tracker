@@ -27,6 +27,7 @@ const TD = {
         mv: 6,
         sv: 3,
         w: 15,
+        base: 40,
         lead: 1,
         wp: [PP, PS, ['Power fist', 'M', 5, 3, 5, 7, 'Brutal']],
         ab: [
@@ -44,6 +45,7 @@ const TD = {
         mv: 6,
         sv: 3,
         w: 15,
+        base: 32,
         lead: 1,
         opt: 'Hand flamer or Heavy bolt pistol with Chainsword, Power fist, Power weapon or Thunder hammer; or Plasma pistol with Chainsword.',
         wp: [
@@ -71,6 +73,7 @@ const TD = {
         mv: 6,
         sv: 3,
         w: 15,
+        base: 32,
         lead: 1,
         wp: [
           ABR,
@@ -98,6 +101,7 @@ const TD = {
         mv: 6,
         sv: 3,
         w: 14,
+        base: 32,
         gren: ['frag', 'krak'],
         wp: [HBP, ['Chainsword', 'M', 5, 3, 4, 5, '']],
         ab: [['Grenadier', "This operative can use frag and krak grenades, even if you did not select them as equipment. Doing so doesn't count towards their limited uses. When it does, improve the Hit stat of that weapon by 1."]],
@@ -109,6 +113,7 @@ const TD = {
         mv: 6,
         sv: 3,
         w: 14,
+        base: 32,
         multi: 1,
         wp: [HBP, ['Chainsword', 'M', 5, 3, 4, 5, '']],
         ab: [],
@@ -120,6 +125,7 @@ const TD = {
         mv: 5,
         sv: 3,
         w: 18,
+        base: 40,
         wp: [
           BP,
           ['Heavy bolter (focused)', 'R', 5, 3, 4, 5, 'Piercing Crits 1'],
@@ -135,6 +141,7 @@ const TD = {
         mv: 6,
         sv: 3,
         w: 14,
+        base: 32,
         opt: 'Auxiliary grenade launcher plus Auto bolt rifle, Bolt rifle or Stalker bolt rifle.',
         wp: [
           ABR,
@@ -147,7 +154,7 @@ const TD = {
         ],
         ab: [],
       },
-      { k: 'iw', n: 'Intercessor Warrior', apl: 3, mv: 6, sv: 3, w: 14, multi: 1, wp: [ABR, BR, SBH, SBM, FI], ab: [] },
+      { k: 'iw', n: 'Intercessor Warrior', apl: 3, mv: 6, sv: 3, w: 14, base: 32, multi: 1, wp: [ABR, BR, SBH, SBM, FI], ab: [] },
       {
         k: 'es',
         n: 'Eliminator Sniper',
@@ -155,6 +162,7 @@ const TD = {
         mv: 7,
         sv: 3,
         w: 12,
+        base: 40,
         wp: [
           BP,
           ['Bolt sniper rifle (executioner)', 'R', 4, 2, 3, 4, 'Heavy (Dash only), Saturate, Seek Light, Silent'],
@@ -226,6 +234,7 @@ const TD = {
         mv: 5,
         sv: 3,
         w: 15,
+        base: 32,
         lead: 1,
         wp: [PP, PS, ['Plague sword', 'M', 5, 3, 4, 5, 'Severe, Poison, Toxic']],
         ab: [
@@ -242,6 +251,7 @@ const TD = {
         mv: 5,
         sv: 3,
         w: 14,
+        base: 32,
         gren: ['krak', 'f:Blight Grenades'],
         wp: [['Boltgun', 'R', 4, 3, 3, 4, ''], FI],
         ab: [['Grenadier', "This operative can use blight and krak grenades, even if you did not select them as equipment. Doing so doesn't count towards their limited uses. When it does, improve the Hit stat of that weapon by 1, and blight grenades have the Toxic weapon rule."]],
@@ -253,6 +263,7 @@ const TD = {
         mv: 5,
         sv: 3,
         w: 14,
+        base: 32,
         wp: [BP, ['Flail of Corruption', 'M', 5, 3, 4, 5, 'Brutal, Severe, Shock, Poison']],
         ab: [['Flail (1AP)', 'Inflict D3+2 damage on each other operative (friendly ones too) visible to and within 2" of this operative; roll separately for each. If the D3 result is a 3 and it is an enemy operative, it also gains one of your Poison tokens. Counts as a Fight action. Not with a Conceal order.']],
       },
@@ -263,6 +274,7 @@ const TD = {
         mv: 5,
         sv: 3,
         w: 14,
+        base: 32,
         wp: [BP, ['Plague spewer', 'R', 5, 2, 3, 3, 'Range 7", Saturate, Severe, Torrent 2", Poison'], FI],
         ab: [],
       },
@@ -273,6 +285,7 @@ const TD = {
         mv: 5,
         sv: 3,
         w: 14,
+        base: 32,
         wp: [BP, ['Plague knife', 'M', 5, 3, 3, 4, 'Severe, Poison']],
         ab: [
           ['Icon Bearer', 'When determining control of a marker, treat this operative\'s APL stat as 1 higher. This is not a change to its APL stat, so actual changes are added to it.'],
@@ -286,6 +299,7 @@ const TD = {
         mv: 5,
         sv: 3,
         w: 14,
+        base: 32,
         wp: [
           ['Entropy', 'R', 4, 3, 3, 7, 'Psychic, Range 7", Saturate, Severe, Poison'],
           ['Plague wind', 'R', 6, 3, 2, 3, 'Psychic, Saturate, Severe, Torrent 1", Poison'],
@@ -309,6 +323,7 @@ const TD = {
         mv: 5,
         sv: 3,
         w: 14,
+        base: 32,
         def: { dcrit5: 1 },
         wp: [
           ['Boltgun', 'R', 4, 3, 3, 4, 'Toxic'],
@@ -360,6 +375,7 @@ const TD = {
         mv: 7,
         sv: 5,
         w: 11,
+        base: 32,
         lead: 1,
         wp: [
           ['Icon of Khorne', 'R', 4, 2, 4, 4, 'Range 8", Saturate'],
@@ -377,6 +393,7 @@ const TD = {
         mv: 7,
         sv: 5,
         w: 10,
+        base: 32,
         multi: 1,
         wp: [AP, ['Chainglaive', 'M', 4, 3, 4, 5, 'Rending']],
         ab: [
@@ -393,6 +410,7 @@ const TD = {
         mv: 7,
         sv: 5,
         w: 10,
+        base: 32,
         wp: [AP, ['Ritual blade', 'M', 4, 3, 3, 5, 'Ritual']],
         ab: [
           ['Ritual', 'Weapon rule of the ritual blade: the first time in each sequence that you inflict damage with it on an operative within this operative\'s control range, you can increase this operative\'s Gore Tank. This is in addition to the increase for incapacitating an operative.'],
@@ -406,6 +424,7 @@ const TD = {
         mv: 7,
         sv: 5,
         w: 10,
+        base: 32,
         wp: [
           AP,
           ['Fleshskewer (ranged)', 'R', 4, 3, 4, 5, 'Range 8", Piercing Crits 1, Stun, Drag'],
@@ -426,6 +445,7 @@ const TD = {
         mv: 7,
         sv: 5,
         w: 10,
+        base: 32,
         wp: [
           ['Dual autopistols (focused)', 'R', 4, 3, 2, 2, 'Range 8", Ceaseless, Devastating 1, Rending'],
           ['Dual autopistols (point-blank)', 'M', 4, 3, 3, 4, 'Ceaseless, Rending'],
@@ -443,6 +463,7 @@ const TD = {
         mv: 7,
         sv: 5,
         w: 10,
+        base: 32,
         wp: [AP, ['Great chainaxe', 'M', 4, 3, 5, 6, 'Brutal']],
         ab: [
           ['Brutish', 'Whenever an attack dice would inflict Critical Dmg on this operative, you can choose for it to inflict Normal Dmg instead.'],
@@ -456,6 +477,7 @@ const TD = {
         mv: 7,
         sv: 5,
         w: 10,
+        base: 32,
         wp: [AP, ['Pickrippers', 'M', 4, 3, 4, 5, 'Rending']],
         ab: [
           ['Climbing Picks', 'Whenever this operative is climbing up, you can treat the vertical distance as 2", however far it actually climbs.'],
@@ -512,6 +534,7 @@ const TD = {
         mv: 6,
         sv: 5,
         w: 10,
+        base: 32,
         lead: 1,
         wp: [['Mace of Censure', 'M', 4, 3, 5, 5, 'Brutal, Shock']],
         ab: [
@@ -530,6 +553,7 @@ const TD = {
         mv: 7,
         sv: 5,
         w: 5,
+        base: 25,
         solo: 1,
         wp: [['Incentiviser', 'M', 3, 5, 1, 3, 'Shock']],
         ab: [
@@ -548,6 +572,7 @@ const TD = {
         mv: 6,
         sv: 5,
         w: 7,
+        base: 25,
         wp: [
           ['Twin hand flamers (focused)', 'R', 4, 2, 3, 3, 'Range 6", Saturate, Torrent 2", Blaze'],
           ['Twin hand flamers (twin torrent)', 'R', 4, 2, 3, 3, 'Range 6", Saturate, Torrent 0", Twin Torrent, Blaze'],
@@ -568,6 +593,7 @@ const TD = {
         mv: 6,
         sv: 5,
         w: 8,
+        base: 25,
         wp: [
           ['Throwing knives', 'R', 4, 3, 2, 5, 'Range 6", Silent'],
           ['Ritual blades', 'M', 4, 2, 4, 6, ''],
@@ -584,6 +610,7 @@ const TD = {
         mv: 6,
         sv: 5,
         w: 7,
+        base: 25,
         wp: [['Great hammer', 'M', 4, 4, 4, 4, 'Brutal, Shock']],
         ab: [
           ['Schola Progenium Disciplinarian', 'Whenever a friendly Sanctifier is within 6" of this operative, you can ignore any changes to its stats from being injured (including its weapons\' stats).'],
@@ -597,6 +624,7 @@ const TD = {
         mv: 6,
         sv: 4,
         w: 7,
+        base: 25,
         wp: [
           ['Holy light', 'R', 4, 2, 4, 3, 'Range 8", Devastating 3, Limited 1, Piercing 1, Saturate, Blaze'],
           ['Wreathe in fire', 'R', 4, 2, 4, 4, 'Blast 1", Limited 1, Wreathed, Blaze'],
@@ -612,6 +640,7 @@ const TD = {
         mv: 6,
         sv: 5,
         w: 8,
+        base: 25,
         slots: 2,
         opt: 'Ministorum flamer + Brazier; Ministorum flamer + Gun butt + Holy relic; Meltagun + Chainsword + Holy relic; Plasma gun + Chainsword + Brazier. Brazier only once per battle.',
         wp: [
@@ -636,6 +665,7 @@ const TD = {
         mv: 6,
         sv: 5,
         w: 7,
+        base: 25,
         wp: [
           ['Hand flamer', 'R', 4, 3, 3, 3, 'Range 6", Saturate, Torrent 1", Blaze'],
           ['Eviscerator', 'M', 4, 4, 5, 6, 'Brutal'],
@@ -652,6 +682,7 @@ const TD = {
         mv: 6,
         sv: 5,
         w: 7,
+        base: 25,
         multi: 4,
         wp: [HF, CS4],
         ab: [['Defend the Faith', 'Whenever this operative controls an objective marker, it benefits from the SERMON.']],
@@ -663,6 +694,7 @@ const TD = {
         mv: 6,
         sv: 5,
         w: 7,
+        base: 25,
         wp: [HF, GB],
         ab: [
           ['Cult Icon', 'When determining control of a marker within 4" of this operative that at least one friendly Sanctifier contests, treat the total APL stat of the friendly Sanctifiers contesting it as 1 higher. This is not a change to an APL stat.'],
@@ -679,6 +711,7 @@ const TD = {
         mv: 6,
         sv: 5,
         w: 7,
+        base: 25,
         wp: [['Soulstave', 'M', 3, 5, 2, 3, '']],
         ab: [
           ['Conversion Field', 'Whenever an operative more than 6" from this operative is shooting a friendly Sanctifier within 6" of this operative, improve the Save stat of that Sanctifier by 1.'],

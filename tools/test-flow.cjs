@@ -278,7 +278,7 @@ const cfg = (mode, x) => ({
   /* ---------- joint ops ---------- */
   p = await open(cfg('pve'), { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
   await p.k('[data-a=start]'); ok(await p.dis('[data-a=next]'), 'Joint Ops: the player selects a drop zone first'); await p.k('[data-a=ss-dz][data-v="1"]');
-  ok(await p.ev(() => { const e = dzEl(curLay()), L = curLay(), lo = lowSide(L, 1); return Object.values(e).slice(1).sort().join() === [pname(0), pname(1)].map(x => x.toUpperCase()).sort().join() && e.c[L.dz.ax === 'y' ? 'b' : 'l'] === sideRgb(lo) && sideRgb(1) === '156,194,91'; }), 'Joint Ops: both sides are named on the map, NPOs in green');
+  ok(await p.ev(() => { const e = dzEl(curLay()), L = curLay(), lo = lowSide(L, 1); return Object.values(e).filter(x => typeof x === 'string').sort().join() === [pname(0), pname(1)].map(x => x.toUpperCase()).sort().join() && e.c[L.dz.ax === 'y' ? 'b' : 'l'] === sideRgb(lo) && sideRgb(1) === '156,194,91'; }), 'Joint Ops: both sides are named on the map, NPOs in green');
   await p.k('[data-a=next]'); await p.k('[data-a=next]'); await p.dep(); await p.k('[data-a=next]');
   await p.k('[data-a=ro-roll]'); if ((await p.g()).init !== 1) await p.k('[data-a=rollwin][data-s="1"]');
   await p.k('[data-a=next]'); await p.k('[data-a=next]');

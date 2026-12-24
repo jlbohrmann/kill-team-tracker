@@ -118,7 +118,7 @@ function lib() {
     const title = k => (k in window.__title ? window.__title[k] : (window.__title[k] = (() => { try { return (window.__ev('infoContent')(k) || {}).t || ''; } catch (e) { return ''; } })()));
     const opens = (box, n) => [...box.querySelectorAll('[data-a=info][data-k]')].some(e => e.textContent.trim() === n || title(e.dataset.k).includes(n) || (e.dataset.k === 'kw|sang' && window.__ev('GLSANG').includes(n))); /* parts of Sanguavitae share one text */
     for (const x of new Set(T.map(x => x.n))) {
-      const e = x.parentElement; if (e.closest('.kw,a,select,h1,h2,#info-t,.legend,svg,[data-a=info],#kx h3,.kx-pc,.ctd>summary')) continue;
+      const e = x.parentElement; if (e.closest('.kw,a,select,h1,h2,#info-t,.legend,svg,[data-a=info],#kx h3,.kx-pc,.ctd>summary,.posb .plq')) continue; /* .posb: names of operatives */
       const ctl = e.closest('button,label,summary'); let first = 1;
       for (const m of x.data.replace(window.__other, w => '_'.repeat(w.length)).matchAll(window.__names)) {
         const n = m[1]; if (ctl && !first) break; first = 0; /* a button or check box explains its own rule, the text of that one links further */
@@ -157,7 +157,7 @@ function screens(mode, variant) {
   const pl = (t, i) => { const d = all.TD[t]; return { name: ['Alexander', 'Maximilian'][i], team: t, custom: '', tacArch: '', tac: '', tacCustom: '', equip: { ammo: 1, mines: 1, smoke: 1, ['f:' + ((d.eq || [])[0] || ['x'])[0]]: 1 }, ploys: [], roster: d.ops.map((o, k) => ({ id: 'r' + i + k, name: o.n, w: o.w, apl: o.apl, tpl: o.k })) }; };
   const nem = i => ({ on: true, pre: '', name: 'Redemptor Dreadnought', nick: 'Ironclad', alg: 'IMPERIUM', sz: 'L', beh: 'nG', wp: [all.NWP[0][0], all.NWP[1][0]], mod: {}, tr: [all.NTR[0][0]] });
   const L = [], add = (n, f, o) => L.push([n, f, o || {}]);
-  const base = x => { ev('hideInfo')(); Object.assign(S, { view: 'setup', stab: 'gen', tab: 'rules', g: null, free: null, hist: [], redo: [], dice: null, tut: { on: false, i: 0, ex: false } }); const p = pair(variant); S.cfg = Object.assign(S.cfg, { mode, pack: all.PACKLIST[variant % all.PACKLIST.length], kz: 'volkus', layout: 'ao2' + (4 + (variant % 3)) + '-volkus-' + (1 + (variant % 6)), crit: 'Secure', mission: Object.keys(all.MISSIONS)[variant % Object.keys(all.MISSIONS).length], fr: true, abl: true, secret: false, ok: [true, true], nst: [1, 2], nv: 'strat', nm: 'jo1', amb1: 12, nalg: 'IMPERIUM', p: p.map(pl), npo: Object.keys(all.NPOC).map((c, i) => ({ id: 'n' + i, card: c, name: all.NPOC[c][0] })), nem: /^n/.test(mode) ? [nem(0), nem(1)] : [null, null], nnpo: Object.keys(all.NPOD).filter(k => all.NPOD[k][0] === 'IMPERIUM').map((k, i) => ({ k, id: 'q' + i })), ...x }); [0, 1].forEach(i => { const t = Object.values(all.PACKS.ao26.tac || {}).flat()[i]; S.cfg.p[i].tac = t ? t[0] : ''; }); ev('[0, 1].forEach(ploySync)'); };
+  const base = x => { ev('hideInfo')(); ev('OPEN').delete('pos'); Object.assign(S, { view: 'setup', stab: 'gen', tab: 'rules', g: null, free: null, hist: [], redo: [], dice: null, tut: { on: false, i: 0, ex: false } }); const p = pair(variant); S.cfg = Object.assign(S.cfg, { mode, pack: all.PACKLIST[variant % all.PACKLIST.length], kz: 'volkus', layout: 'ao2' + (4 + (variant % 3)) + '-volkus-' + (1 + (variant % 6)), crit: 'Secure', mission: Object.keys(all.MISSIONS)[variant % Object.keys(all.MISSIONS).length], fr: true, abl: true, secret: false, ok: [true, true], nst: [1, 2], nv: 'strat', nm: 'jo1', amb1: 12, nalg: 'IMPERIUM', p: p.map(pl), npo: Object.keys(all.NPOC).map((c, i) => ({ id: 'n' + i, card: c, name: all.NPOC[c][0] })), nem: /^n/.test(mode) ? [nem(0), nem(1)] : [null, null], nnpo: Object.keys(all.NPOD).filter(k => all.NPOD[k][0] === 'IMPERIUM').map((k, i) => ({ k, id: 'q' + i })), ...x }); [0, 1].forEach(i => { const t = Object.values(all.PACKS.ao26.tac || {}).flat()[i]; S.cfg.p[i].tac = t ? t[0] : ''; }); ev('[0, 1].forEach(ploySync)'); };
   const render = () => ev('render()');
   const tabs = (pre, t, prep) => t.forEach(k => add(`${pre} ${k}`, () => { prep(); S.tab = k; render(); }, { side: 1 }));
   /* setup */
@@ -239,6 +239,19 @@ function screens(mode, variant) {
       const G = things('fire'), o = G.ops[0][0]; if (!ev('plMap')()) return false; every(); ev('startAct')(0, o.id); Object.assign(G.act, { ok: 1, cr: 0 });
       ev('eaDo')(G.act, o, 'smoke'); ev('eaDo')(G.act, o, 'pbar'); if (ev('opOn')()) ev(`['Place Device', 'Plant Banner'].forEach((k, s) => opAdd({ k, s, id: S.g.ops[s][0].id }))`); G.act.pq = 'pick'; render();
     });
+    /* operatives on the map: the unfolded list, the panel (official base, chosen base, one of several, oval base), everybody on the map, one tapped */
+    const men = st => { const G = things(st); (G.ops[2] || []).forEach(o => (o.res = 0)); ev('OPEN').add('pos'); render(); return G; };
+    const stand = () => { ev(`[0, 1, 2].forEach(s => posList(s).forEach((x, i) => { const P = plStart(s, plDef(s, x.k)); tmkPut(s, x.k, P.x, P.y, P.z); if (i % 3 === 1) x.o.at.mv = 1; if (i % 2) { x.o.order = 'E'; x.o.w = Math.ceil(x.o.mw / 3); } }))`); render(); };
+    add(`${mode} operatives on the map, list`, () => { men('fire'); if (!ev('plMap')()) return false; });
+    for (const s of [0, 1, 2]) add(`${mode} operatives on the map, placing side ${s}`, () => { men('pre-deploy'); const l = ev('posList')(s); if (!l.length) return false; ev('K').place(s + '|' + l[0].k); KTK.plTo(15, 11, 0); });
+    add(`${mode} operatives on the map, one after another`, () => { men('fire'); if (!ev('plMap')()) return false; document.querySelector('#kzinfo [data-kz=ps-all]').click(); });
+    add(`${mode} operatives on the map, oval base`, () => { const G = men('fire'), o = G.ops[0][0], t = ev('tplOf')(0, o); if (!ev('plMap')() || !t) return false; const b = t.base; t.base = '75x42'; ev('K').place('0|op.' + o.id); t.base = b; }, { side: 1 });
+    add(`${mode} operatives on the map, everybody`, () => { men('fire'); if (!ev('plMap')()) return false; stand(); });
+    /* some are out of play, hardly anybody is left, the empty board of a game without a map */
+    add(`${mode} operatives on the map, some out of play`, () => { const G = men('fire'); if (!ev('plMap')()) return false; G.ops.forEach(l => l.forEach((o, i) => { if (i % 3 === 1) Object.assign(o, { inc: true, w: 0 }); else if (i % 4 === 2 && ev('nem')()) o[i % 8 === 2 ? 'res' : 'esc'] = 1; })); stand(); });
+    add(`${mode} operatives on the map, hardly anybody left`, () => { const G = men('fire'); if (!ev('plMap')()) return false; S.cfg.p.forEach(p => (p.name = 'Maximilian the Great')); G.ops.forEach(l => l.slice(1).forEach(o => Object.assign(o, { inc: true, w: 0 }))); stand(); });
+    add(`${mode} operatives on the map, no map`, () => { men('fire'); S.cfg.layout = 'none'; if (mode === 'pvp') S.cfg.pack = 'prelim'; if (!ev('mapNone')()) return false; stand(); });
+    for (const s of [0, 1, 2]) add(`${mode} operatives on the map, side ${s} tapped`, () => { men('fire'); const l = ev('posList')(s); if (!l.length) return false; stand(); KTK.setSel(`tmk:${s}|${l[l.length > 1 ? 1 : 0].k}`); });
   }
   /* everything that is folded, unfolded */
   const unfold = s => document.querySelectorAll(s + ' details').forEach(d => (d.open = true));

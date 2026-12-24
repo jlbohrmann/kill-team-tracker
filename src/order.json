@@ -38,6 +38,7 @@
     "rules/equipment-info",
     "rules/tokens",
     "rules/placing",
+    "rules/positions",
     "rules/effects",
     "rules/keywords",
     "rules/glossary",

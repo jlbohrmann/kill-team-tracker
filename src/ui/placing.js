@@ -1,17 +1,18 @@
-/* ui/placing: Placing equipment, markers and tokens on the map: panel under the map, prompts at the right moment, list in the Killzone tab.
-   What exists when and the official conditions: rules/placing; finger, arrows and drawing: map/killzone3d */
-const plIco = M => `<span class="tkbn" style="--t:${esc(M.col)}">${tokSvg(M, 1)}</span>`;
+/* ui/placing: Placing equipment, markers, tokens and operatives on the map: panel under the map, prompts at the right moment, lists in the Killzone tab.
+   What exists when and the official conditions: rules/placing, rules/positions; finger, arrows and drawing: map/killzone3d */
+/* its symbol; an operative has its number in the colour of its side */
+const plIco = (M, s) => (M.op ? `<span class="posn" style="--c:rgb(${sideDark(s)})">${M.i}</span>` : `<span class="tkbn" style="--t:${esc(M.col)}">${tokSvg(M, 1)}</span>`);
 const plWhoTag = s => (s < 0 ? '' : `<span class="sm" style="color:${col(s)}">${esc(pname(s))}</span>`);
 /* info button, unless the name itself is tappable */
 const plIb = M => (M.info && !nib(M.n.replace(/ \d+$/, '')) ? ib(M.info, M.n + ' explain') : '');
 const plCap = t => t[0].toUpperCase() + t.slice(1);
 /* ---------- panel under the map while something is being placed; P = {s, k, M, x, y, z, r} ---------- */
 const plBad = P => plCheck(P.s, P.M, P).some(c => c.ok === false);
-const plOkTxt = P => (plBad(P) ? 'Place it anyway' : 'Done');
+const plOkTxt = P => (plBad(P) ? 'Place it anyway' : P.q && P.q.length ? 'Next' : 'Done');
 /* the conditions of its place: ✓ kept, ✗ broken with the distance now, ? not decided yet */
 const plHints = P =>
   plCheck(P.s, P.M, P)
-    .filter(c => c.k !== 'free' || c.ok === false)
+    .filter(c => !/^(free|base)$/.test(c.k) || c.ok === false)
     .map(c => (c.ok === false ? `<span class="plx">✗ ${esc(plCap(c.t))}${c.d == null ? '' : ` (now ${(Math.floor(c.d * 10 + 0.001) / 10).toFixed(1)}"${c.n ? ' to ' + esc(c.n) : ''})`}</span>` : `<span>${c.ok ? '✓' : '?'} ${esc(plCap(c.t))}</span>`))
     .concat(P.M.h ? `<span>On the table: ${esc(P.M.h)}</span>` : [])
     .join('');
@@ -20,15 +21,25 @@ function plPanel(P, heights, step) {
     e = tmkGet(P.s, P.k),
     b = (c, v, lab, x) => `<button type="button" data-kz="${c}" data-v="${v}" ${x || ''}>${lab}</button>`,
     seg = (lab, c, cur, l) => `<div class="plseg"><span class="sm mut">${lab}</span><div class="seg" role="group" aria-label="${lab}">${l.map(([v, t]) => b(c, v, t, `class="${v === cur ? 'on' : ''}" aria-pressed="${v === cur}"`)).join('')}</div></div>`;
-  return `<div class="plh">${plIco(M)}<b>${esc(M.n)}</b>${plIb(M)}${plWhoTag(P.s)}</div>
+  /* size of the base: official, or chosen with − and + */
+  const base = M.op ? `<div class="plseg"><span>${posMm(M)}</span>${M.l ? `<span class="plbs">${b('pl-bs', -1, '−', 'aria-label="Smaller base"')}${b('pl-bs', 1, '+', 'aria-label="Larger base"')}</span>` : ''}</div>` : '';
+  return `<div class="plh">${plIco(M, P.s)}<b>${esc(M.n)}</b>${plIb(M)}${plWhoTag(P.s)}${P.q ? `<span class="sm mut plsp">${P.n} of ${P.N}</span>` : ''}</div>
  <p class="hint">Tap its place or drag it by the round handle.${M.wall ? ' It always stands against a wall or the edge of a floor.' : ''}</p>
  <div id="plhint" class="plcs">${plHints(P)}</div>
  <div class="plctl"><div class="plpad" role="group" aria-label="Move">${b('pl-mv', 'u', '↑', 'aria-label="Up"')}${b('pl-mv', 'l', '←', 'aria-label="Left"')}${b('pl-mv', 'd', '↓', 'aria-label="Down"')}${b('pl-mv', 'r', '→', 'aria-label="Right"')}</div>
  <div class="plside">${seg('Step', 'pl-st', step, [[0.1, '0.1"'], [0.5, '0.5"'], [1, '1"']])}${
    heights.length ? seg('Height', 'pl-lv', heights.find(z => Math.abs(z - P.z) < 0.02), heights.map(z => [z, z ? z + '"' : 'Floor'])) : ''
- }${M.b && !M.wall ? `<div class="plseg"><span class="sm mut">Turn</span><div class="row">${b('pl-rot', 15, '↺ 15°')}${b('pl-rot', -15, '↻ 15°')}</div></div>` : ''}</div></div>
+ }${base}${(M.b && !M.wall) || M.oval ? `<div class="plseg"><span class="sm mut">Turn</span><div class="row">${b('pl-rot', 15, '↺ 15°')}${b('pl-rot', -15, '↻ 15°')}</div></div>` : ''}</div></div>
  <div class="row plend"><button type="button" class="pri" id="plok" data-kz="pl-ok">${plOkTxt(P)}</button>${
-   (M.free || P.s < 0) && !(e && e.c != null) ? '' : `<button type="button" data-kz="pl-no">${e && e.mv ? 'Leave it there' : 'Not on the map'}</button>`
+   M.op
+     ? P.q
+       ? '<button type="button" data-kz="pl-no">Skip</button>'
+       : e
+         ? '<button type="button" data-kz="pl-no">Take it off the map</button>'
+         : ''
+     : (M.free || P.s < 0) && !(e && e.c != null)
+       ? ''
+       : `<button type="button" data-kz="pl-no">${e && e.mv ? 'Leave it there' : 'Not on the map'}</button>`
  }<button type="button" data-kz="pl-x">Cancel</button></div>`;
 }
 /* afterwards: stay at the map while more is waiting, otherwise back to the step that asked */
@@ -43,11 +54,29 @@ function plSelHtml(v) {
     M = plDef(+s, k),
     m = tmkGet(+s, k);
   if (!M || !plStands(m)) return '';
+  if (M.op) return posSel(+s, M, m);
   const st = plState(+s, M),
     I = M.info && infoContent(M.info);
   return `<h3 class="plh">${plIco(M)}${esc(M.n)} ${plWhoTag(+s)}</h3>${st || m.z ? `<p class="sm">${[st && plCap(st), m.z && `Stands ${m.z}" above the killzone floor`].filter(Boolean).join(' · ')}</p>` : ''}${
     M.t ? `<p>${esc(M.t)}</p>` : I ? I.h : ''
-  }<div class="row"><button data-kz="tmk-put" data-v="${esc(v)}">Move it</button><button data-kz="tmk-del" data-v="${esc(v)}">Take it off the map</button></div>`;
+  }<div class="row">${plBtns(v)}</div>`;
+}
+const plBtns = v => `<button data-kz="tmk-put" data-v="${esc(v)}">Move it</button><button data-kz="tmk-del" data-v="${esc(v)}">Take it off the map</button>`;
+const posMm = M => 'Base ' + (M.oval ? M.mm.join(' x ') : M.mm[0]) + ' mm';
+/* an operative on the map is tapped */
+function posSel(s, M, m) {
+  const o = M.op,
+    c = plHeld(o).map(x => x.M.n);
+  return `<h3 class="plh pln">${plIco(M, s)}<span>${esc(M.n)}</span>${plWhoTag(s)}</h3>${hpBar(o)}<p class="plh sm">${ordSym(o.order)}<span>${[
+    ORDN[o.order],
+    opState(o),
+    posMm(M),
+    m.z && `Stands ${m.z}" above the killzone floor`,
+    c.length ? 'Carries: ' + esc(c.join(', ')) : (o.tok || {}).carry && 'Carries a marker',
+    m.mv && 'Has moved since it was placed',
+  ]
+    .filter(Boolean)
+    .join(' · ')}</span></p><div class="row">${plBtns(s + '|' + M.k)}${tplOf(s, o) ? `<button data-a="info" data-k="xdc|${s}|${esc(o.id)}">Datacard</button>` : ''}</div>`;
 }
 /* a chip with the info button of its rule inside */
 const plWithI = (M, b) => (M.info ? `<span class="pw plt">${b}${ib(M.info, M.n + ' explain')}</span>` : b);
@@ -69,13 +98,36 @@ function plChip(s, M) {
 const plNewFree = s => 'free' + (Math.max(0, ...plFree(s).map(M => +M.k.slice(4))) + 1);
 function tmkBox() {
   const G = g();
-  if (!G || !plMap() || !plSetOn()) return '';
-  return `${G.step === 'pre-deploy' ? plSetup() : plAsk()}<div class="box tmkb"><h3>Equipment and markers</h3>${PLS.filter(s => s < 0 || S.cfg.p[s] && !(s && pve()))
+  if (!G) return '';
+  if (!plMap() || !plSetOn()) return posBox();
+  return `${G.step === 'pre-deploy' ? plSetup() : plAsk()}${posBox()}<div class="box tmkb"><h3>Equipment and markers</h3>${PLS.filter(s => s < 0 || S.cfg.p[s] && !(s && pve()))
     .map(s => [s, tmkDefs(s).map(M => plChip(s, M)).join('')])
     .filter(([s, h]) => s >= 0 || h)
     .map(([s, h]) => `<div class="plr">${s < 0 ? '<b class="sm">Mission markers</b>' : `<b class="sm" style="color:${col(s)}">${esc(pname(s))}</b>`}<div class="plw">${h}${s < 0 ? '' : `<button type="button" class="plq" data-kz="tmk-put" data-v="${s}|${plNewFree(s)}">＋ Other marker</button>`}</div></div>`)
     .join('')}<p class="hint">Dashed: not on the map yet. Tap a name to place, move or remove it.</p>${G.plOff ? '<button type="button" class="mini" data-a="pl-on">Ask me again at the right moment</button>' : ''}</div>`;
 }
+/* ---------- operatives on the map: a folded list, for those who want it ---------- */
+const posChip = (s, { o, i, k }) =>
+  `<button type="button" class="plq${o.at ? ' pls' : ''}" data-kz="${o.at ? 'tmk-sel' : 'tmk-put'}" data-v="${esc((o.at ? 'tmk:' : '') + s + '|' + k)}">${plIco({ op: o, i: i + 1 }, s)}${esc(posShort(s, o))}${o.at && o.at.mv ? '<span class="mut">moved</span>' : ''}</button>`;
+function posBox() {
+  const L = [0, 1, 2].map(posList),
+    all = L.flat(),
+    on = all.filter(x => x.o.at),
+    old = on.filter(x => x.o.at.mv).length,
+    b = (c, v, t) => `<button type="button" class="mini" data-kz="${c}" data-v="${v}">${t}</button>`;
+  if (!all.length) return '';
+  return `<details class="box posb" data-k="pos" ${OPEN.has('pos') ? 'open' : ''}><summary>Operatives on the map <span class="sm mut">${on.length} of ${all.length}</span></summary><p class="hint">Possible at any time, not needed for the game. The places are saved with it: you can set up the table again and go on another day.</p>${L.map((l, s) => {
+    const n = l.filter(x => !x.o.at).length,
+      out = posOut(s);
+    return l.length || out.length
+      ? `<div class="plr"><b class="sm" style="color:${col(s)}">${esc(pname(s))}</b><div class="plw">${l.map(x => posChip(s, x)).join('')}${n > 1 ? b('ps-all', s, n < l.length ? `Place the other ${n}` : 'Place all') : ''}</div>${out
+          .map(([t, x]) => `<p class="sm posx">${x[0].o.inc ? '✕ ' : ''}${plCap(t)}: ${x.map(y => `<span class="nokw"><b>${y.i + 1}</b> ${esc(posShort(s, y.o))}</span>`).join(', ')}</p>`)
+          .join('')}</div>`
+      : '';
+  }).join('')}${on.length ? `<div class="row">${old ? b('ps-upd', '', old > 1 ? `Place the ${old} that have moved` : 'Place the one that has moved') : ''}${b('ps-clr', '', 'Take all off the map')}</div>` : ''}</details>`;
+}
+/* below every step: leads to the list. Not in the middle of an attack and not after the battle, the list itself is there then as well */
+const posBtn = () => (g().step !== 'end' && !(g().act && g().act.atk) && !battleDue() && [0, 1, 2].some(s => posList(s).length) ? '<p><button type="button" class="mini" data-a="pl-ops">Operatives on the map (optional)</button></p>' : '');
 /* ---------- prompts ---------- */
 const plGo = (s, M) => plWithI(M, `<button type="button" class="plq" data-a="pl-go" data-v="${esc(s + '|' + M.k)}">${plIco(M)}${esc(M.n)}</button>`);
 /* set up: whose turn is it? Piece by piece, the player with the initiative first; who has nothing left is passed over */
@@ -127,6 +179,14 @@ function onPlClick(a, t) {
     S.tab = 'kz';
     render();
     K.place(v, { map: 1, back: 1 });
+    return;
+  }
+  if (a === 'ops') {
+    S.tab = 'kz';
+    OPEN.add('pos');
+    K.cmd('desel');
+    render();
+    document.querySelector('#kzinfo .posb').scrollIntoView({ block: 'center' });
     return;
   }
   if (a === 'no') plSkip(...v.split('|').map((x, i) => (i ? x : +x)));

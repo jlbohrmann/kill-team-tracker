@@ -45,6 +45,7 @@ function scDone(s, id) {
   G.scR[s] = 1;
   if (G.scout[s] !== 'r') return;
   const o = id && G.ops[s].find(x => x.id == id);
+  posMove(o);
   log(o ? o.name + ': free Reposition (Scouting)' : pname(s) + ' does not use the free Reposition');
 }
 /* gives the additional equipment back */

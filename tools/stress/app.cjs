@@ -58,13 +58,13 @@ function LIB(o) {
       const t = TD[k];
       return {
         key: k, name: TEAM[k], size: t.size, arch: t.arch, fac: (t.fac || []).map(x => x[0]), ploys: t.ploys.map(x => [x[0], x[1]]), eq: t.eq.map(x => x[0]), xw: Object.values(t.xw || {}).map(row), once: t.eq.filter(x => (x[2] || {}).tp).map(x => x[0]),
-        ops: t.ops.map(o => ({ k: o.k, n: o.n, apl: o.apl, mv: o.mv, sv: o.sv, w: o.w, lead: !!o.lead, most: o.multi ? (o.multi > 1 ? o.multi : 99) : o.slots || 1, wp: o.wp.map(row), ab: o.ab.map(x => x[0]), act: (UACT[o.k] || []).map(x => x[1]) })),
+        ops: t.ops.map(o => ({ k: o.k, n: o.n, apl: o.apl, mv: o.mv, sv: o.sv, w: o.w, base: o.base, lead: !!o.lead, most: o.multi ? (o.multi > 1 ? o.multi : 99) : o.slots || 1, wp: o.wp.map(row), ab: o.ab.map(x => x[0]), act: (UACT[o.k] || []).map(x => x[1]) })),
         tokens: (TOKT[k] || []).map(x => ({ k: x.k, n: x.n, on: x.on, lv: x.lv ? x.lv.length : 0, derived: !!x.get })), markers: (TMKT[k] || []).map(x => x.n),
       };
     }),
     otherTeams: Object.keys(TEAM).filter(k => !TD[k]),
-    npo: Object.keys(NPOD).map(k => ({ k, n: NPOD[k][1], apl: NPOD[k][2], mv: NPOD[k][3], sv: NPOD[k][4], w: NPOD[k][5], pts: NPOD[k][6], wp: NPOD[k][9].map(row), ab: (NPOD[k][11] || []).map(x => x[0]) }))
-      .concat(Object.keys(NFIX).map(k => ({ k, n: NFIX[k].n, apl: NFIX[k].apl, mv: NFIX[k].mv, sv: NFIX[k].sv, w: NFIX[k].w, wp: NFIX[k].wp.map(row), ab: NFIX[k].ab.map(x => x[0]), fixed: true }))),
+    npo: Object.keys(NPOD).map(k => ({ k, n: NPOD[k][1], apl: NPOD[k][2], mv: NPOD[k][3], sv: NPOD[k][4], w: NPOD[k][5], base: NPOD[k][12], pts: NPOD[k][6], wp: NPOD[k][9].map(row), ab: (NPOD[k][11] || []).map(x => x[0]) }))
+      .concat(Object.keys(NFIX).map(k => ({ k, n: NFIX[k].n, apl: NFIX[k].apl, mv: NFIX[k].mv, sv: NFIX[k].sv, w: NFIX[k].w, base: NFIX[k].base, wp: NFIX[k].wp.map(row), ab: NFIX[k].ab.map(x => x[0]), fixed: true }))),
     teamRules: Object.keys(XR),
     words: KW.filter(e => e[4]).map(e => e[2]), // terms that open an explanation when they are tapped
     core: Object.keys(NPOC).map(k => ({ k, n: NPOC[k][0], apl: NPOC[k][1], mv: NPOC[k][2], sv: NPOC[k][3], w: NPOC[k][4], wp: ((NPOW[k] || {}).wp || []).map(row) })),
@@ -1499,7 +1499,8 @@ function LIB(o) {
         ap = g0.act.acts.reduce((x, y) => x + y[1], 0);
       if (!o) L.push(['active', 'the active operative does not exist']);
       else {
-        if (o.inc) L.push(['dead', 'the active operative is incapacitated, but its activation goes on']);
+        /* int = the free action that some incapacitated operatives are allowed before they are removed */
+        if (o.inc && !g0.act.int) L.push(['dead', 'the active operative is incapacitated, but its activation goes on']);
         if (!n && !g0.act.ca && ap > frApl(g0.act, o) + 1) L.push(['ap', `${ap}AP spent with APL ${frApl(g0.act, o)}`]);
       }
     }
@@ -1729,11 +1730,15 @@ function LIB(o) {
   T.mark = () => {
     marked = [same(), same(1), S.hist.length];
   };
+  /* a field that several undo steps bring back stands at the end of the text, so the fields are compared in alphabetical order */
+  const sorted = t => JSON.stringify(JSON.parse(t), (k, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort()) : v));
   T.back = () => {
     while (S.hist.length > marked[2]) undo();
     render();
-    if (same() === marked[0]) return [];
-    return same(1) === marked[1] ? ['undolog', differ(marked[0], same())] : ['back', differ(marked[1], same(1))];
+    const [all, quiet] = marked.map(x => typeof x === 'string' && sorted(x)),
+      now = sorted(same()),
+      still = sorted(same(1));
+    return now === all ? [] : still === quiet ? ['undolog', differ(all, now)] : ['back', differ(quiet, still)];
   };
   window.KTS = T;
   return Object.keys(T);

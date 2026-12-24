@@ -121,6 +121,11 @@ def datacards(page, bold=False):
         c = {'n': text(m.group(1))}
         for k, v in re.findall(r'<td class="pCell[^"]*">\s*(APL|CONTROL|MOVE|SAVE|WOUNDS|POINTS)\s*<div class="dsStat">(.*?)</div>', part, re.S):
             c[{'APL': 'apl', 'CONTROL': 'control', 'MOVE': 'mv', 'SAVE': 'sv', 'WOUNDS': 'w', 'POINTS': 'pts'}[k]] = num(v)
+        # diameter of the base in mm; '25/32' = depends on the model, '75x42' = oval
+        m = re.search(r'class="ShowBaseSize">(.*?)</td>', part, re.S)
+        m = m and re.search(r'\d+(?:[x/]\d+)?', text(m.group(1)))
+        if m:
+            c['base'] = m.group()
         c['wp'] = weapons(part)
         ab, act = [], []
         # abilities: name in the "redfont" style (some pages of kill teams: in bold type), text until the next block

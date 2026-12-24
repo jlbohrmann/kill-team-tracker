@@ -800,6 +800,7 @@ const NFIX = {
     mv: 6,
     sv: 4,
     w: 35,
+    base: 50,
     beh: 'nB',
     tower: false,
     wp: [['Enormous claws', 'M', 5, 3, 4, 5, 'Brutal, Ceaseless, Rending']],
@@ -816,6 +817,7 @@ const NFIX = {
     mv: 4,
     sv: 5,
     w: 5,
+    base: 25,
     beh: 'nB',
     wp: [['Vicious jaws', 'M', 3, 4, 3, 4, 'Rending']],
     ab: [
@@ -832,6 +834,7 @@ const NFIX = {
     mv: 6,
     sv: 4,
     w: 35,
+    base: 50,
     beh: 'ARC',
     tower: false,
     wp: [

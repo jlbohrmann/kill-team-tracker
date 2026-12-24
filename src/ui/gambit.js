@@ -125,9 +125,10 @@ const PICK = {
       if (o.ape && !Object.keys(o.ape).length) delete o.ape;
     },
   },
-  /* o.hfb = the Turning Point in which Hunt for Blood changed the order */
+  /* o.hfb = the Turning Point in which Hunt for Blood changed the order. It also charges */
   hunt: {
     fx: (o, off) => {
+      posMove(o, off ? -1 : 1);
       if (off && o.hfb === g().tp) o.order = 'C';
       delete o.hfb;
       if (!off && o.order === 'C') Object.assign(o, { order: 'E', hfb: g().tp });

@@ -29,7 +29,7 @@ window.KTX.teams.push({
   data: {                          // optional: stored stats (enables one-tap operatives and dice helper)
     upd: 'Jan. 2027', arch: ['Security', 'Seek & Destroy'], size: 6,
     sel: {de: 'Auswahlregel…', en: 'Selection rule…'},
-    ops: [ {k: 'leader', n: 'Leader', apl: 3, mv: 6, sv: 3, w: 15, lead: 1,
+    ops: [ {k: 'leader', n: 'Leader', apl: 3, mv: 6, sv: 3, w: 15, base: 32, lead: 1,
             wp: [['Bolt pistol', 'R', 4, 3, 3, 4, 'Range 8"']],   // name, R/M, atk, hit, dmg, crit dmg, rules
             ab: [['Ability', 'Text']]} ],
     fac: [['Faction rule', 'Text']],
@@ -50,6 +50,8 @@ one activation (`{one: 'bolt', t: 'a bolt weapon'}`: one of the two needs such a
 
 For an operative:
 
+- `base: 32`: the size of its base in mm, for the map. `'25/32'`: the model has one of these sizes, the player chooses; `'75x42'`: oval,
+  length and width. Without it the player chooses the size when the operative is placed.
 - `lead: 1`: a leader. The setup says so when a kill team has none or several.
 - `multi: 1`: any number of them can be selected, `multi: 2` up to two. Without it only one.
 - `slots: 2`: this operative exists twice on the list, for example with two sets of weapons.
@@ -102,6 +104,13 @@ arrow buttons, heights, undo, list in the Killzone tab):
   `eq2` other equipment terrain, `door2`, `mid2` centreline, `side5` neutral edges, `edge3` all edges, `same4` markers of the same kind. All words: `PLCT` in the same file;
   a new condition is one line there. `h`: a condition that the app cannot see, it is only shown.
 - `tp: 1`: it is removed in the next Ready step. `pick: 1` own operatives can pick it up, `pick: 2` all of them; `lost: 1` it is destroyed then; `by: 1` the operative carries it from the start; `mv`: conditions when it is moved later.
+
+Operatives can be placed as well (`src/rules/positions.js`): voluntary, the app never asks for it, because it is only an overview and a way to
+set up the table again another day. It is possible at every stage of a game as soon as the operatives are known (`posCan`), also on the empty board
+of a game without a map; a button below every step leads there. New teams, NPOs and modes need nothing but `base`. The place belongs to the
+operative (`o.at`), so saving, undo and the backup work by themselves. An operative that is out of play disappears from the map and is only named:
+in the list, and with its number beside the name of its side on the map if it is incapacitated. An action with a move marks the place as
+old; a rule that moves an operative without a normal action calls `posMove(o)`.
 
 `node tools/test-placing.cjs` fails when a rule text places something that has no entry. A mission action that changes a thing itself uses `plAct`
 (it can then be taken back together with the action).

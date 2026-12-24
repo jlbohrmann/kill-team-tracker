@@ -432,6 +432,7 @@ function onFrClick(k, t) {
       (G.obTP = G.obTP || {})[G.act.s] = G.tp;
       G.act.obl = G.act.acts.length;
       G.act.cr = 1; // a Charge ends within control range
+      posMove(o);
       G.act.abM = 'Obsessive Bloodlust: free Charge, max. 2". It does not count as its Charge, Dash or Reposition of this activation.';
       log(o.name + ': ' + G.act.abM);
       return true;
