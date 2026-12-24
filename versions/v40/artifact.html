@@ -131,7 +131,7 @@ span.plsp{text-align:right}
 .plw{display:flex;flex-wrap:wrap;gap:6px}.plr{margin:6px 0 10px}.plr>b{display:block;margin-bottom:4px}.plsp{flex:1}
 .plq{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:3px 11px;font-size:14px;border-radius:99px;border-style:dashed;background:transparent;text-align:left}.plq.pls{border-style:solid;background:#3a3f36}
 .pw.plt{display:inline-block}.pw.plt>.plq{flex-flow:row nowrap;align-items:center;padding-right:36px}.pw.plt>.ib{bottom:7px;right:7px}
-.plask .plw{margin:8px 0}.plask .row{margin:8px 0}
+.posx{margin:6px 0 0}.plask .plw{margin:8px 0}.plask .row{margin:8px 0}
 @media(min-width:981px){#kzinfo .plask{display:none}}
 #kzinfo ul{margin:6px 0;padding-left:20px}
 .legend{position:absolute;left:10px;right:10px;top:8px;font-size:12px;color:#d9d3c0;text-shadow:0 1px 2px #000;pointer-events:none}
@@ -4726,7 +4726,7 @@ function renderStep() {
         break;
     }
   if (!(G.step === 'fire' && G.act)) b = plAsk() + b;
-  if (G.step === 'pre-deploy') b += depHtml() + posBtn();
+  if (G.step === 'pre-deploy') b += depHtml();
   if (nem() && !NS) b += nExtra(G.step);
   const why = canAdvance(),
     due = battleDue();
@@ -4752,7 +4752,7 @@ function renderStep() {
   el.style.setProperty('--c', G.step === 'fire' && curSide() != null ? col(curSide()) : 'var(--redt)');
   el.innerHTML = `${ph ? `<div class="ph">${esc(ph)}${G.step.startsWith('pre') || G.over ? '' : ' · TP ' + G.tp}</div>` : ''}<h2>${esc(h)}</h2>${tutBox(G.step)}<div class="txt">${b}</div>${extra}
  ${G.step === 'end' ? '' : `<div class="nav"><div class="nx">${why ? `<span>${esc(why)}</span>` : `Next up: <b>${esc(nx[0])}</b> · ${esc(nx[1])}`}</div><button class="pri" data-a="next" ${why ? 'disabled' : ''}>Next →</button></div>`}
- <details class="box"><summary>Log (${G.log.length})</summary><ol class="log">${G.log.map(l => `<li>${esc(l)}</li>`).join('')}</ol></details>`;
+ ${posBtn()}<details class="box"><summary>Log (${G.log.length})</summary><ol class="log">${G.log.map(l => `<li>${esc(l)}</li>`).join('')}</ol></details>`;
 }
 
 /* games against NPOs: the players won the roll-off and decide */
@@ -11469,8 +11469,20 @@ function baseOf(s, o, bs) {
   const v = bs || o.bs || (o.nem ? BASEN[o.nem.sz] : b ? Math.max(...n) : (g().bs || [])[s]) || 32;
   return { d: [v, v], l: b ? n : BASES };
 }
-/* the operatives that can be on the map: everybody in play, from the step Set up on. i = place in the list of its player */
-const posList = s => (g() && plMap() && plSetOn() ? (g().ops[s] || []).map((o, i) => ({ o, i, k: POSK + o.id })).filter(x => inKz(x.o)) : []);
+/* possible at every stage of a game, as soon as the operatives are known: with two players after the hidden selection, otherwise from the start on.
+   A game without a map has the empty board */
+const posCan = () => !!g() && (plMap() || mapNone()) && (plSetOn() || !lateSel());
+const posAll = s => (posCan() ? (g().ops[s] || []).map((o, i) => ({ o, i, k: POSK + o.id })) : []);
+/* the operatives that can be on the map: everybody in play. i = place in the list of its player */
+const posList = s => posAll(s).filter(x => inKz(x.o));
+/* the others are only named: [[state, operatives]] */
+const posOut = s => ['incapacitated', 'in reserve', 'escaped'].map(t => [t, posAll(s).filter(x => !inKz(x.o) && opState(x.o) === t)]).filter(x => x[1].length);
+/* behind the name of a side on the map, as soon as operatives stand there: the numbers of its incapacitated operatives, or how many if there are lots */
+function posGone(s) {
+  const all = S.view === 'game' ? posAll(s) : [],
+    n = all.filter(x => x.o.inc).map(x => x.i + 1);
+  return n.length && g().ops.flat().some(o => o.at && inKz(o)) ? ' ✕ ' + (n.length > 8 ? `${n.length} of ${all.length}` : n.join(', ')) : '';
+}
 /* the shortest end of its name that no other datacard of the list has: “Grenadier”, but “Heavy Intercessor Gunner” */
 function posShort(s, o) {
   const bare = n => n.replace(/ +\d+$/, ''),
@@ -11483,8 +11495,8 @@ function posShort(s, o) {
   }
   return o.name;
 }
-/* set up: wholly within the own drop zone. A Nemesis may be too big for it, NPOs of the Nemesis missions stand where the mission says */
-const posZone = (s, o) => g().step === 'pre-deploy' && s < 2 && !o.nem && !(nem() && s === 1 && pve());
+/* up to the set up: wholly within the own drop zone. A Nemesis may be too big for it, NPOs of the Nemesis missions stand where the mission says */
+const posZone = (s, o) => /^pre-(setup|select|deploy)$/.test(g().step) && plMap() && s < 2 && !o.nem && !(nem() && s === 1 && pve());
 /* the operative as a thing: i = its number, d = length and width of its base in inches, l = sizes to choose from */
 function posM(s, { o, i }, bs) {
   const B = baseOf(s, o, bs),
@@ -14855,7 +14867,7 @@ const znPal = (a, b) => ({ P: `rgba(${a},${ZNA.dz})`, p: `rgba(${a},${ZNA.terr})
 /* zone colours in the colours of their owners (map/mini-map); o = player with the orange side of the printed map, null = not decided yet */
 const sidePal = o => znPal(sideRgb(o), sideRgb(o == null ? null : 1 - o));
 const nemZn = () => sidePal(nem() ? nOrange() : null);
-/* names of the killzone edges (l, r, t, b) and their colours (c) */
+/* names of the killzone edges (l, r, t, b), their colours (c) and whose side it is (s) */
 function nemEl(L) {
   if (!nem() || !L || !L.zn) return null;
   const id = nmId(),
@@ -14872,9 +14884,9 @@ function nemEl(L) {
     }
     return pname(s).toUpperCase() + (r ? ' · ' + r[s].toUpperCase() : '');
   };
-  const e = { c: {} },
-    kA = x ? 'l' : 'b',
+  const kA = x ? 'l' : 'b',
     kB = x ? 'r' : 't',
+    e = { c: {}, s: { [kA]: o, [kB]: o == null ? null : 1 - o } },
     n1 = x ? 't' : 'l',
     n2 = x ? 'b' : 'r';
   e[kA] = o == null ? 'DROP ZONE A' : nm(o);
@@ -22184,15 +22196,16 @@ const sideC = s => SIDEC[s === 1 && pve() ? 3 : s];
 const sideRgb = s => (s == null || s < 0 ? NEU : sideC(s)[0]);
 /* darker, behind white writing */
 const sideDark = s => sideC(s)[1];
-/* names of the two sides at the edges of the map, in the colour of the player */
+/* names of the two sides at the edges of the map (l, r, t, b), in the colour of the player (c); s = whose side it is */
 function dzEl(L) {
   if (nem() || !L || !L.dz || L.zn || L.empty) return null;
   const lo = lowSide(L, dzNow()),
     y = L.dz.ax === 'y',
-    e = { c: {} };
+    e = { c: {}, s: {} };
   [y ? 'b' : 'l', y ? 't' : 'r'].forEach((k, i) => {
-    e[k] = lo == null ? 'DROP ZONE' : pname(i ? 1 - lo : lo).toUpperCase();
-    e.c[k] = sideRgb(lo == null ? null : i ? 1 - lo : lo);
+    e.s[k] = lo == null ? null : i ? 1 - lo : lo;
+    e[k] = lo == null ? 'DROP ZONE' : pname(e.s[k]).toUpperCase();
+    e.c[k] = sideRgb(e.s[k]);
   });
   return e;
 }
@@ -22280,10 +22293,11 @@ function mapSet(id) {
     keep = MAPCHG && id === (effLay() || S.cfg.layout); // “Change map”, then the same map again
   MAPCHG = false;
   if (keep) return;
-  /* the drop zone was chosen for the other map */
-  if (G && G.step === 'pre-setup' && G.dzo != null) {
+  /* the drop zone was chosen and operatives were placed for the other map */
+  if (G && G.step === 'pre-setup' && (G.dzo != null || posOn().length)) {
     push();
     G.dzo = null;
+    G.ops.flat().forEach(o => delete o.at);
   }
   S.cfg.layout = S.cfg.layout === id ? '' : id;
 }
@@ -22726,7 +22740,9 @@ const K = (() => {
   /* names of the killzone edges: in the Nemesis missions the owners of the sides */
   const EL = () => nemEl(curLay()) || dzEl(curLay()) || curLay().el,
     elBg = (el, k) => el.c && el.c[k] && `rgba(${el.c[k]},.95)`,
-    elFg = (el, k) => (elBg(el, k) ? '#14160f' : undefined);
+    elFg = (el, k) => (elBg(el, k) ? '#14160f' : undefined),
+    /* map view: behind the name of a side its incapacitated operatives (rules/positions) */
+    elT = (el, k) => el[k] && el[k] + (el.s && el.s[k] != null ? posGone(el.s[k]) : '');
   const MV = mapView(
     () => [W, H],
     () => [BW(), BH()],
@@ -22893,8 +22909,8 @@ const K = (() => {
       } else {
         const o = OM();
         const dy = 22 / o.sc;
-        vtag([bw / 2, -off - dy, 0], f1(bw) + ' · ' + (el.b || 'Edge A'), o.a, elFg(el, 'b'), elBg(el, 'b'));
-        vtag([bw / 2, bh + (0.55 * 22) / o.sc + 0.15, 0], el.t || 'Edge B', o.a, elFg(el, 't'), elBg(el, 't'));
+        vtag([bw / 2, -off - dy, 0], f1(bw) + ' · ' + (elT(el, 'b') || 'Edge A'), o.a, elFg(el, 'b'), elBg(el, 'b'));
+        vtag([bw / 2, bh + (0.55 * 22) / o.sc + 0.15, 0], elT(el, 't') || 'Edge B', o.a, elFg(el, 't'), elBg(el, 't'));
       }
     } else if (!ortho) {
       const el = EL() || {};
@@ -22908,12 +22924,12 @@ const K = (() => {
       if (el) {
         const o = OM();
         if (!dims) {
-          if (el.b) vtag([bw / 2, -14 / o.sc, 0], el.b, o.a, elFg(el, 'b'), elBg(el, 'b'));
-          if (el.t) vtag([bw / 2, bh + 14 / o.sc, 0], el.t, o.a, elFg(el, 't'), elBg(el, 't'));
+          if (el.b) vtag([bw / 2, -14 / o.sc, 0], elT(el, 'b'), o.a, elFg(el, 'b'), elBg(el, 'b'));
+          if (el.t) vtag([bw / 2, bh + 14 / o.sc, 0], elT(el, 't'), o.a, elFg(el, 't'), elBg(el, 't'));
         }
         const lx = (dims ? 50 : 17) / o.sc;
-        if (el.l) vtag([-lx, bh / 2, 0], el.l, o.a - Math.PI / 2, elFg(el, 'l'), elBg(el, 'l'));
-        if (el.r) vtag([bw + (dims ? 24 : 17) / o.sc, bh / 2, 0], el.r, o.a + Math.PI / 2, elFg(el, 'r'), elBg(el, 'r'));
+        if (el.l) vtag([-lx, bh / 2, 0], elT(el, 'l'), o.a - Math.PI / 2, elFg(el, 'l'), elBg(el, 'l'));
+        if (el.r) vtag([bw + (dims ? 24 : 17) / o.sc, bh / 2, 0], elT(el, 'r'), o.a + Math.PI / 2, elFg(el, 'r'), elBg(el, 'r'));
       }
     }
   }
@@ -23371,7 +23387,7 @@ const K = (() => {
   function place(v, x = {}) {
     const [s, k] = v.split('|'),
       M = plDef(+s, k);
-    if (!M || !plMap()) return;
+    if (!M || !(plMap() || M.op)) return;
     if (meas) cmd('meas');
     const m = tmkGet(+s, k),
       P = M.obj != null && !mkNow()[M.obj].off ? mkNow()[M.obj] : m && m.x != null ? m : plStart(+s, M) || { x: BW() / 2, y: BH() / 2 };
@@ -23781,7 +23797,7 @@ const K = (() => {
     things.forEach(thingName);
     overlay();
     if (PL) drawGrip();
-    if (L.empty) {
+    if (L.empty && !things.length) {
       const msg = mapNone() ? 'No map' : 'No map selected yet';
       cx.fillStyle = 'rgba(18,20,17,.8)';
       cx.font = '600 18px Barlow,sans-serif';
@@ -24123,7 +24139,7 @@ const K = (() => {
     const bw = BW(),
       bh = BH();
     /* it no longer exists (undo, new game) */
-    if (PL && (!(PL.M = plDef(PL.s, PL.k, PL.bs)) || !plMap())) PL = null;
+    if (PL && (!(PL.M = plDef(PL.s, PL.k, PL.bs)) || !(plMap() || PL.M.op))) PL = null;
     if (/^tmk:/.test(sel || '') && !plSelHtml(sel.slice(4))) sel = null;
     $('kzplace').hidden = !PL;
     el.hidden = !!PL;
@@ -24745,7 +24761,8 @@ function plChip(s, M) {
 const plNewFree = s => 'free' + (Math.max(0, ...plFree(s).map(M => +M.k.slice(4))) + 1);
 function tmkBox() {
   const G = g();
-  if (!G || !plMap() || !plSetOn()) return '';
+  if (!G) return '';
+  if (!plMap() || !plSetOn()) return posBox();
   return `${G.step === 'pre-deploy' ? plSetup() : plAsk()}${posBox()}<div class="box tmkb"><h3>Equipment and markers</h3>${PLS.filter(s => s < 0 || S.cfg.p[s] && !(s && pve()))
     .map(s => [s, tmkDefs(s).map(M => plChip(s, M)).join('')])
     .filter(([s, h]) => s >= 0 || h)
@@ -24762,13 +24779,18 @@ function posBox() {
     old = on.filter(x => x.o.at.mv).length,
     b = (c, v, t) => `<button type="button" class="mini" data-kz="${c}" data-v="${v}">${t}</button>`;
   if (!all.length) return '';
-  return `<details class="box posb" data-k="pos" ${OPEN.has('pos') ? 'open' : ''}><summary>Operatives on the map <span class="sm mut">${on.length} of ${all.length}</span></summary><p class="hint">Not needed for the game. The places are saved with it: you can set up the table again and go on another day.</p>${L.map((l, s) => {
-    const n = l.filter(x => !x.o.at).length;
-    return l.length ? `<div class="plr"><b class="sm" style="color:${col(s)}">${esc(pname(s))}</b><div class="plw">${l.map(x => posChip(s, x)).join('')}${n > 1 ? b('ps-all', s, n < l.length ? `Place the other ${n}` : 'Place all') : ''}</div></div>` : '';
+  return `<details class="box posb" data-k="pos" ${OPEN.has('pos') ? 'open' : ''}><summary>Operatives on the map <span class="sm mut">${on.length} of ${all.length}</span></summary><p class="hint">Possible at any time, not needed for the game. The places are saved with it: you can set up the table again and go on another day.</p>${L.map((l, s) => {
+    const n = l.filter(x => !x.o.at).length,
+      out = posOut(s);
+    return l.length || out.length
+      ? `<div class="plr"><b class="sm" style="color:${col(s)}">${esc(pname(s))}</b><div class="plw">${l.map(x => posChip(s, x)).join('')}${n > 1 ? b('ps-all', s, n < l.length ? `Place the other ${n}` : 'Place all') : ''}</div>${out
+          .map(([t, x]) => `<p class="sm posx">${x[0].o.inc ? '✕ ' : ''}${plCap(t)}: ${x.map(y => `<span class="nokw"><b>${y.i + 1}</b> ${esc(posShort(s, y.o))}</span>`).join(', ')}</p>`)
+          .join('')}</div>`
+      : '';
   }).join('')}${on.length ? `<div class="row">${old ? b('ps-upd', '', old > 1 ? `Place the ${old} that have moved` : 'Place the one that has moved') : ''}${b('ps-clr', '', 'Take all off the map')}</div>` : ''}</details>`;
 }
-/* step Set up: leads to the list */
-const posBtn = () => (posList(0).length ? '<p><button type="button" class="mini" data-a="pl-ops">Operatives on the map (optional)</button></p>' : '');
+/* below every step: leads to the list. Not in the middle of an attack and not after the battle, the list itself is there then as well */
+const posBtn = () => (g().step !== 'end' && !(g().act && g().act.atk) && !battleDue() && [0, 1, 2].some(s => posList(s).length) ? '<p><button type="button" class="mini" data-a="pl-ops">Operatives on the map (optional)</button></p>' : '');
 /* ---------- prompts ---------- */
 const plGo = (s, M) => plWithI(M, `<button type="button" class="plq" data-a="pl-go" data-v="${esc(s + '|' + M.k)}">${plIco(M)}${esc(M.n)}</button>`);
 /* set up: whose turn is it? Piece by piece, the player with the initiative first; who has nothing left is passed over */
