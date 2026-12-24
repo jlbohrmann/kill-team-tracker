@@ -167,6 +167,133 @@ T['a carried marker is not on the map'] = async () => {
   same(await p.ev(() => { const o = S.g.ops[0][0]; tokCarry(0, o, 0); return [tmkOn().length, plCarrier(tmkGet(0, 'cadaver')), plDue().map(x => x.M.k)]; }), [0, null, ['cadaver']], 'has to be placed again');
   same(await p.ev(() => { const o = S.g.ops[0][1]; tokCarry(0, o, 1); plTake('0|cadaver', o); o.inc = true; return plDue().map(x => x.M.k); }), ['cadaver'], 'the carrier is incapacitated');
 };
+/* ---------- placing with the finger and with the buttons ---------- */
+/* opens the Killzone tab in map view and starts placing; helpers for the canvas */
+async function placing(p, v, size) {
+  await p.ev(v => { S.tab = 'kz'; render(); K.cmd('map'); K.place(v); }, v);
+  await p.waitForTimeout(250);
+  const box = async () => p.evaluate(() => { const r = document.getElementById('kz').getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; });
+  const px = async (x, y, z) => { const b = await box(), q = await p.evaluate(a => KTK.at(...a), [x, y, z || 0]); return [b[0] + q[0], b[1] + q[1]]; };
+  const tap = async (x, y, z) => { const q = await px(x, y, z); await (size === 'phone' ? p.touchscreen.tap(...q) : p.mouse.click(...q)); await p.waitForTimeout(60); };
+  const pos = async () => p.evaluate(() => { const q = KTK.pl(); return q && [q.x, q.y, q.z, q.r].map(v => Math.round((v || 0) * 100) / 100); });
+  const btn = async (k, v) => { await p.click(`#kzplace [data-kz="${k}"]` + (v == null ? '' : `[data-v="${v}"]`)); await p.waitForTimeout(40); };
+  const drag = async (a, d) => { await p.mouse.move(...a); await p.mouse.down(); for (let i = 1; i <= 5; i++) await p.mouse.move(a[0] + (d[0] * i) / 5, a[1] + (d[1] * i) / 5); await p.mouse.up(); await p.waitForTimeout(60); };
+  return { box, px, tap, pos, btn, drag };
+}
+const near = (a, b, e = 0.12) => !!a && b.every((v, i) => Math.abs(a[i] - v) <= e);
+T['a marker by finger and with the arrows'] = async () => {
+  for (const size of ['phone', 'pc']) {
+    now = 'a marker by finger and with the arrows, ' + size;
+    const p = await open({ size, equip: [ALL, ALL], step: 'pre-deploy' });
+    const h0 = await p.ev(() => S.hist.length);
+    const { px, tap, pos, btn, drag } = await placing(p, '0|ammo', size);
+    ok(await p.isVisible('#kzplace'), 'the panel is open');
+    ok(/Ammo Cache/.test(await p.textContent('#kzplace')) && /Anna/.test(await p.textContent('#kzplace')), 'name and player');
+    ok(!(await p.isVisible('#kzinfo')), 'nothing else under the map');
+    await tap(13, 4.5);
+    ok(near(await pos(), [13, 4.5, 0]), 'a tap moves it: ' + (await pos()));
+    ok(!(await p.$('#kzplace .plx')), 'all conditions kept');
+    await tap(13, 12.5);
+    ok(await p.$('#kzplace .plx'), 'a broken condition is marked');
+    await tap(13, 4.5);
+    const a = await pos();
+    await btn('pl-mv', 'r');
+    ok(near(await pos(), [a[0] + 0.1, a[1]], 0.02), 'arrow: 0.1" to the right');
+    await btn('pl-st', '1');
+    await btn('pl-mv', 'u');
+    ok(near(await pos(), [a[0] + 0.1, a[1] + 1], 0.02), 'arrow: 1" up');
+    /* dragging: from the thing itself and from its handle; the thing keeps its distance from the finger */
+    let b = await pos(), q = await px(b[0], b[1]);
+    const sc = (await px(1, 0))[0] - (await px(0, 0))[0];
+    if (size === 'pc') await drag([q[0] + 6, q[1]], [3 * sc, 0]);
+    else await p.ev(([x, y, d]) => { const f = (t, x) => document.getElementById('kz').dispatchEvent(new PointerEvent(t, { pointerId: 7, isPrimary: true, pointerType: 'touch', clientX: x, clientY: y, bubbles: true })); f('pointerdown', x); f('pointermove', x + d / 2); f('pointermove', x + d); f('pointerup', x + d); }, [q[0] + 6, q[1], 3 * sc]);
+    ok(near(await pos(), [b[0] + 3, b[1]], 0.1), 'dragged by 3": ' + b + ' to ' + (await pos()));
+    b = await pos();
+    const g = await p.evaluate(() => { const r = document.getElementById('kz').getBoundingClientRect(), q = KTK.grip(); return [q[0] + r.x, q[1] + r.y]; });
+    q = await px(b[0], b[1]);
+    ok(Math.hypot(g[0] - q[0], g[1] - q[1]) > 36, 'the handle keeps the finger away from the thing');
+    if (size === 'pc') { await drag(g, [0, 2 * sc]); ok(near(await pos(), [b[0], b[1] - 2], 0.1), 'dragged by its handle: ' + (await pos())); b = await pos(); }
+    /* dragging the map elsewhere moves the map, not the thing */
+    if (size === 'pc') { const c0 = await px(0, 0); await drag(await px(25, 18), [40, 0]); await p.waitForTimeout(300); ok(near(await pos(), b, 0.001) && (await px(0, 0))[0] > c0[0] + 20, 'a drag elsewhere moves the map'); }
+    await btn('pl-ok');
+    ok(!(await p.isVisible('#kzplace')), 'Done closes the panel');
+    ok(near(await p.ev(() => { const m = tmkGet(0, 'ammo'); return [m.x, m.y]; }), b, 0.02), 'saved');
+    same(await p.ev(h => [S.hist.length - h, (undo(), render(), !!tmkGet(0, 'ammo'))], h0), [1, false], 'one step for undo');
+    /* cancel leaves everything as it was */
+    await p.ev(() => K.place('0|ammo'));
+    await tap(15, 4);
+    await btn('pl-x');
+    same(await p.ev(h => [S.hist.length - h, !!tmkGet(0, 'ammo')], h0), [0, false], 'Cancel');
+    if (SHOTS) { await p.ev(() => K.place('0|ammo')); await p.waitForTimeout(200); await p.screenshot({ path: path.join(SHOTS, `placing-${size}.png`) }); }
+  }
+};
+T['arrows follow the screen when the map is turned'] = async () => {
+  const p = await open({ equip: [ALL, ALL], step: 'pre-deploy' }), { px, tap, pos, btn } = await placing(p, '0|ammo');
+  for (const view of ['map', 'turned map', '3D']) {
+    if (view === 'turned map') await p.ev(() => K.cmd('turn'));
+    if (view === '3D') await p.ev(() => { K.cmd('iso'); K.cmd('turn'); });
+    await p.waitForTimeout(900);
+    await p.ev(() => KTK.plTo(16, 5, 0));
+    await p.ev(() => K.cmd('pl-st', { dataset: { v: '1' } }));
+    for (const [k, i, s] of [['u', 1, -1], ['d', 1, 1], ['l', 0, -1], ['r', 0, 1]]) {
+      const a = await pos(), A = await px(...a);
+      await btn('pl-mv', k);
+      const b = await pos(), B = await px(...b);
+      ok((B[i] - A[i]) * s > 4 && Math.abs(B[1 - i] - A[1 - i]) < Math.abs(B[i] - A[i]), `${view}: arrow ${k} moves it ${[a, b].join(' to ')}, on the screen ${[B[0] - A[0], B[1] - A[1]].map(Math.round)}`);
+    }
+  }
+};
+T['upper floors by finger'] = async () => {
+  const p = await open({ equip: [ALL, ALL], step: 'pre-deploy' }), { px, tap, pos, btn } = await placing(p, '0|ammo');
+  await tap(8.5, 6);
+  same((await pos())[2], 3.1, 'map view: the surface that is seen from above');
+  same(await p.$$eval('#kzplace [data-kz="pl-lv"]', l => l.map(b => b.dataset.v)), ['0', '3.1'], 'buttons for the heights');
+  await btn('pl-lv', '0');
+  same((await pos())[2], 0, 'button: on the floor under it');
+  await btn('pl-lv', '3.1');
+  await btn('pl-ok');
+  same(await p.ev(() => tmkGet(0, 'ammo').z), 3.1, 'saved with its height');
+  await p.ev(() => { K.cmd('iso'); K.place('0|comms'); });
+  await p.waitForTimeout(900);
+  await tap(8, 6.5, 3.1);
+  ok(near(await pos(), [8, 6.5, 3.1], 0.15), '3D view: the floor that is tapped: ' + (await pos()));
+  await tap(13, 4.5, 0);
+  ok(near(await pos(), [13, 4.5, 0], 0.15), '3D view: the ground: ' + (await pos()));
+};
+T['a ladder by finger'] = async () => {
+  const p = await open({ equip: [ALL, ALL], step: 'pre-deploy' }), { tap, pos, btn } = await placing(p, '0|ladder1');
+  ok((await pos())[2] === 0 && !(await p.$('#kzplace .plx')), 'suggested place is allowed');
+  await tap(10.6, 7.4);
+  const a = await pos();
+  ok(near(a, [9.7, 7.4, 0, 90]), 'jumps to the wall: ' + a);
+  await btn('pl-mv', 'd');
+  ok(near(await pos(), [a[0], a[1] - 0.1, 0, 90], 0.02), 'arrow: along the wall');
+  await btn('pl-mv', 'l');
+  ok((await pos())[0] < a[0] - 0.2, 'arrow: to the next wall on the left: ' + (await pos()));
+  ok(!(await p.$('#kzplace [data-kz="pl-rot"]')), 'a ladder is not turned by hand');
+  await tap(10.6, 7.4);
+  await btn('pl-ok');
+  same(await p.ev(() => { const m = tmkGet(0, 'ladder1'); return [m.r, tmkOn().length]; }), [90, 1], 'saved');
+  /* 3D view: tap on the wall */
+  await p.ev(() => { K.cmd('iso'); K.place('0|ladder2'); });
+  await p.waitForTimeout(900);
+  await tap(9.7, 7, 1.6);
+  ok(near(await pos(), [9.7, 7], 0.3), '3D view: ' + (await pos()));
+};
+T['a barricade is turned'] = async () => {
+  const p = await open({ equip: [ALL, ALL], step: 'pre-deploy' }), { tap, pos, btn } = await placing(p, '0|lbar1');
+  await tap(16, 4.5);
+  same((await pos())[3], 0, 'parallel to the centreline');
+  await btn('pl-rot', '15');
+  same((await pos())[3], 15, 'turned by 15 degrees');
+  await btn('pl-rot', '-15');
+  await btn('pl-rot', '-15');
+  same((await pos())[3], 345, 'and back');
+  await p.keyboard.press('ArrowRight');
+  ok((await pos())[0] > 16, 'arrow keys on a PC: ' + (await pos()));
+  await btn('pl-no');
+  same(await p.ev(() => [tmkGet(0, 'lbar1').no, tmkOn().length, plDue().some(x => x.M.k === 'lbar1')]), [1, 0, false], 'not on the map: not asked again');
+};
 (async () => {
   br = await chromium.launch();
   for (const k of Object.keys(T)) {
