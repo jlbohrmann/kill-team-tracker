@@ -968,6 +968,16 @@ T['operatives: button in the step Set up'] = async () => {
     same(await p.ev(() => [S.tab, document.querySelector('#kzinfo .posb').open]), ['kz', true], 'opens the list');
     const r = await p.evaluate(() => { const b = document.querySelector('#kzinfo .posb').getBoundingClientRect(); return [b.top, innerHeight]; });
     ok(r[0] > 0 && r[0] < r[1] - 100, 'and shows it: ' + r.map(Math.round));
+    /* also from a map that shows something else: the ruler, something that is being placed, a selected piece */
+    for (const [what, f] of [['measuring', () => K.cmd('meas')], ['placing', () => K.place('0|op.a1')], ['a selected operative', () => { tmkPut(0, 'op.a1', 13, 2); KTK.setSel('tmk:0|op.a1'); }]]) {
+      await p.ev(f);
+      await p.waitForTimeout(100);
+      ok(!(await p.isVisible('#kzinfo .posb')), what + ': the list is not visible');
+      await p.click('#step [data-a="pl-ops"]');
+      await p.waitForTimeout(100);
+      ok(await p.isVisible('#kzinfo .posb'), what + ': the button opens the list');
+    }
+    same(await p.evaluate(() => [document.getElementById('kzmeas').textContent, !!KTK.pl()]), ['Measure', false], 'measuring and placing have ended');
     await p.ev(() => { S.g.step = 'fire'; render(); });
     ok(!(await p.$('#step [data-a="pl-ops"]')), 'not during the battle');
   }

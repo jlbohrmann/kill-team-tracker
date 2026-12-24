@@ -1868,8 +1868,10 @@ const K = (() => {
       mk = !mk;
       $('kzmk').textContent = 'Markers: ' + (mk ? 'on' : 'off');
     }
+    /* back to the lists: nothing is selected, measured or being placed */
     if (c === 'desel') {
-      sel = null;
+      sel = PL = null;
+      if (meas) return cmd('meas');
       info();
     }
     if (c === 'dims') {

@@ -31,6 +31,7 @@ const AOD = 'angel-of-death', PM = 'plague-marines', GO = 'goremonger', SA = 'sa
     now = name;
     const ctx = await br.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: SHOTS ? 2 : 1 }), p = await ctx.newPage();
     p.setDefaultTimeout(5000);
+    p.setDefaultNavigationTimeout(30000); // loading takes longer when other tests run beside it
     await p.route(/^https?:/, r => r.abort());
     p.on('pageerror', e => errs.push(name + ': ' + e.message));
     await p.addInitScript(s => localStorage.setItem('kt-tracker-v1', JSON.stringify(s)), { v: 1, view: 'setup', tab: 'kz', cfg: cfg(a, b), g: null, hist: [], tut: { on: false, i: 0, ex: false } });
