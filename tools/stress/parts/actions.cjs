@@ -418,7 +418,7 @@ const RULES = [
       await go();
       await roll('shoot', 'Boltgun');
       await s.run('shotNow', { a: [5, 4, 2, 2], d: [1, 1, 1] });
-      s.is([await ceaseless('a'), (await s.run('controls', 'Set Ceaseless')).length > 0], [on, on], `Lumbering Death ${what}: re-roll and "Set Ceaseless" offered`);
+      s.is(await ceaseless('a'), on, `Lumbering Death ${what}: re-roll offered`);
       /* the operative that retaliates against it still has the weapon rule */
       await s.meet([AoD, 'aiw'], [PM, 'war'], { ploys: [[], ['Lumbering Death']] });
       await go();

@@ -274,14 +274,6 @@ function onFrClick(k, t) {
       gbUsed(s);
       return true;
     }
-    case 'gore': {
-      const o = fo(s, t.dataset.id);
-      if (!o || o.gore >= 2) return false;
-      push();
-      o.gore++;
-      log(o.name + ': Gore Tank increases');
-      return true;
-    }
     case 'kf': {
       const a = G.act,
         o = ao();

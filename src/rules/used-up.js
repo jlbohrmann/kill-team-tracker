@@ -54,6 +54,7 @@ function useAtk() {
       })
       .filter(Boolean);
   if (!g()) return;
+  manLog();
   if (t) {
     const e = a.acts[t.i],
       x = t.k === 'sht' && !e[6] && findWp('aw', d.aw.n);

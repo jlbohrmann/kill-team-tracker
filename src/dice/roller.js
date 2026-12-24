@@ -463,7 +463,14 @@ function dieHtml(x, k, grp, i) {
   const lab = x.auto ? 'A' : x.v,
     q = D().tap !== 'set' && rrSel(grp),
     can = !x.auto && (D().tap === 'set' ? atkOpenGrp(grp) && !(D().res.f && grp !== 'd') : rrRules(grp).some(r => rrFits(grp, r, x)));
-  return `<button class="die ${k}${can ? '' : ' norr'}${x.auto ? ' auto' : ''}${x.off ? ' off' : ''}${x.rr ? ' rr' : ''}${q && q.i.includes(i) ? ' sel' : ''}${x.fresh ? ' roll' : ''}" data-a="d-die" data-g="${grp}" data-i="${i}" aria-label="Dice ${lab}" title="${can ? (D().tap === 'set' ? 'Change value' : 'Re-roll: choose a rule') : x.off ? 'Discarded' : x.rr ? 'Already re-rolled' : 'No re-roll available'}" ${can ? '' : 'disabled'}>${lab}</button>`;
+  return `<button class="die ${k}${can ? '' : ' norr'}${x.auto ? ' auto' : ''}${x.off ? ' off' : ''}${x.rr ? ' rr' : ''}${x.v0 != null ? ' man' : ''}${q && q.i.includes(i) ? ' sel' : ''}${x.fresh ? ' roll' : ''}" data-a="d-die" data-g="${grp}" data-i="${i}" aria-label="Dice ${lab}${x.v0 != null ? ', changed by hand, rolled ' + x.v0 : ''}" title="${can ? (D().tap === 'set' ? 'Change value' : 'Re-roll: choose a rule') : x.off ? 'Discarded' : x.rr ? 'Already re-rolled' : 'No re-roll available'}" ${can ? '' : 'disabled'}>${lab}</button>`;
+}
+/* dice whose value was changed by hand (v0 = the value before): a pencil on the dice, a line below them and one in the log */
+const manDice = grp => ((D().res || {})[grp] || []).filter(x => x.v0 != null).map(x => x.v0 + ' → ' + x.v).join(', ');
+const manHtml = grp => (manDice(grp) ? `<p class="hint mann"><span aria-hidden="true">✎</span> Changed by hand: ${manDice(grp)}</p>` : '');
+function manLog() {
+  const L = [['a', 'attack'], ['b', 'defender'], ['d', 'defence']].filter(([k]) => manDice(k)).map(([k, n]) => n + ' ' + manDice(k));
+  if (L.length) log('Dice changed by hand: ' + L.join('; '));
 }
 function effList(L) {
   return L.length
@@ -573,9 +580,9 @@ function shotParts() {
   const auto = [...Array(P.cs)].map(() => ({ t: 'Cover save' })).concat([...Array(P.cc)].map(() => ({ t: 'Cover save', c: 1 })), P.own ? { t: NALG.IMPERIUM[1] } : []);
   const after = +d.dW - X.dmg;
   const a =
-    `<div class="res"><h4>Attack <span class="mut sm">Hit ${A.h}+</span></h4><div class="dice">${R.a.map((x, i) => dieHtml(x, A.k[i], 'a', i)).join('')}</div>${rrBar('a')}${eqBar('a')}
+    `<div class="res"><h4>Attack <span class="mut sm">Hit ${A.h}+</span></h4><div class="dice">${R.a.map((x, i) => dieHtml(x, A.k[i], 'a', i)).join('')}</div>${rrBar('a')}${eqBar('a')}${manHtml('a')}
  <p class="tally"><b class="c">${A.C}</b> critical · <b>${A.N}</b> normal · <span class="mut">${A.F} fail</span>${A.dev ? ` · <b class="c">${A.dev}</b> Devastating damage immediately` : ''}</p>${effList(A.L)}</div>`;
-  const dd = `<div class="res"><h4>Defence <span class="mut sm">Save ${d.sv}+ · ${P.n} dice</span></h4><div class="dice">${auto.map(x => `<span class="die ${x.c ? 'c' : 'n'} auto" title="${x.t}">D</span>`).join('')}${ds.map((x, i) => dieHtml(x, X.k[i], 'd', i)).join('')}${P.n ? '' : '<span class="hint">No defence dice.</span>'}</div>${rrBar('d')}${eqBar('d')}
+  const dd = `<div class="res"><h4>Defence <span class="mut sm">Save ${d.sv}+ · ${P.n} dice</span></h4><div class="dice">${auto.map(x => `<span class="die ${x.c ? 'c' : 'n'} auto" title="${x.t}">D</span>`).join('')}${ds.map((x, i) => dieHtml(x, X.k[i], 'd', i)).join('')}${P.n ? '' : '<span class="hint">No defence dice.</span>'}</div>${rrBar('d')}${eqBar('d')}${manHtml('d')}
  <p class="tally"><b class="c">${X.CS}</b> critical save · <b>${X.NS}</b> normal</p>${effList(P.L)}</div>`;
   const out = `<div class="res out"><h4>Result</h4>${X.L.length ? `<ul class="sm" style="margin:0 0 6px;padding-left:18px">${X.L.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
  ${X.E.L.length ? effList(X.E.L) : ''}<p class="tally">Through: <b class="c">${X.best.remC}</b> critical × ${X.E.cd} + <b>${X.best.remN}</b> normal × ${X.E.nd}${A.dev ? ` + ${A.dev} Devastating` : ''}</p>
@@ -612,7 +619,7 @@ function fightParts() {
   const A = evalAtk(0, R.a),
     B = evalAtk(1, R.b);
   const blk = (X, grp, dice, lab) =>
-    `<div class="res"><h4>${lab} <span class="mut sm">Hit ${X.h}+</span></h4><div class="dice">${dice.map((x, i) => dieHtml(x, X.k[i], grp, i)).join('')}</div>${rrBar(grp)}${eqBar(grp)}<p class="tally"><b class="c">${X.C}</b> critical · <b>${X.N}</b> normal${X.dev ? ` · <b class="c">${X.dev}</b> Devastating immediately` : ''}</p>${effList(X.L)}</div>`;
+    `<div class="res"><h4>${lab} <span class="mut sm">Hit ${X.h}+</span></h4><div class="dice">${dice.map((x, i) => dieHtml(x, X.k[i], grp, i)).join('')}</div>${rrBar(grp)}${eqBar(grp)}${manHtml(grp)}<p class="tally"><b class="c">${X.C}</b> critical · <b>${X.N}</b> normal${X.dev ? ` · <b class="c">${X.dev}</b> Devastating immediately` : ''}</p>${effList(X.L)}</div>`;
   const a = blk(A, 'a', R.a, 'Attacker'),
     b = blk(B, 'b', R.b, 'Defender');
   if (!R.f) return { a, b, stat: '', f: '' };
@@ -781,7 +788,8 @@ function onDiceClick(a, t) {
       if (w) {
         if (w.r[t.dataset.k]) delete w.r[t.dataset.k];
         else w.r[t.dataset.k] = +t.dataset.v || 1;
-        d.res = null;
+        /* the dice stay; only a fight that has begun starts again */
+        if (R && R.f) d.res = null;
       }
       break;
     }
@@ -811,7 +819,10 @@ function onDiceClick(a, t) {
         return false;
       }
       push();
+      /* v0 = the value that was rolled: back to it, the dice counts as unchanged again */
+      if (x.v0 == null) x.v0 = x.v;
       x.v = (x.v % 6) + 1;
+      if (x.v === x.v0) delete x.v0;
       break;
     }
     case 'd-rr': {

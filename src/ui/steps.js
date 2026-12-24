@@ -333,14 +333,6 @@ const PLOYX = {
         Sharpshooter: ['s', 'Bolt weapon, no Charge, Fall Back or Reposition this activation, not when counteracting: Accurate 1 and Severe.', 'a'],
         'Siege Specialist': ['sf', 'Shooting: Saturate. Melee: enemy operatives cannot assist.', 'ad'],
       },
-      apc: {
-        Aggressive: [['f', 'ad', 'ren']],
-        Sharpshooter: [
-          ['s', 'a', 'acc', 1],
-          ['s', 'a', 'sev'],
-        ],
-        'Siege Specialist': [['s', 'a', 'sat']],
-      },
     },
     Indomitus: {
       k: 'With 2+ fails in defence: discard one, retain another as a normal save.',
@@ -363,7 +355,7 @@ const PLOYX = {
       e: ['You retain one of your normal successes as a critical success.'],
       m: 's',
       r: 'd',
-      dn: 'Set one normal save to 6 in the result.',
+      dn: 'One normal save counts as critical.',
     },
     'Shock Assault': {
       k: 'After a Charge: Shock and +1 damage on the first strike.',
@@ -372,7 +364,6 @@ const PLOYX = {
       m: 'f',
       r: 'a',
       dn: 'Charged: Shock, first strike +1 damage.',
-      ap: [['f', 'a', 'sho']],
     },
     'Wrath of Vengeance': {
       k: 'When counteracting, a second, different 1AP action.',
@@ -513,7 +504,6 @@ const PLOYX = {
       m: 'f',
       r: 'a',
       dn: 'Charged: Severe.',
-      ap: [['f', 'a', 'sev']],
     },
     Gorethirst: {
       k: 'Counteract with a Goremonger that has a Conceal order: it changes to Engage and can only Charge, Shoot or Fight.',

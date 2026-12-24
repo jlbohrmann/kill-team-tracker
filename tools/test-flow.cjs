@@ -243,6 +243,13 @@ const cfg = (mode, x) => ({
   ok(!(await p.locator('#ban').evaluate(e => e.hidden)), 'status line visible after scrolling');
   await p.shot('m-react');
   ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no sideways scrolling on a phone');
+  { /* undo and redo in the status line: they work there and do not jump to the top */
+    const st = () => p.ev(() => JSON.stringify([S.hist.length, S.redo.length])), a0 = await st(), y = await p.evaluate(() => scrollY);
+    ok(await p.evaluate(() => { const b = document.querySelector('#ban [data-a=undo]').getBoundingClientRect(), r = document.querySelector('#ban [data-a=redo]').getBoundingClientRect(); return b.width >= 36 && b.height >= 32 && b.left >= 0 && r.right <= innerWidth; }), 'undo and redo fit into the status line');
+    await p.k('#ban [data-a=undo]'); ok((await st()) !== a0 && (await p.evaluate(() => scrollY)) > 0, 'undo in the status line, still at the same place (' + y + ')');
+    await p.k('#ban [data-a=redo]'); ok((await st()) === a0, 'redo in the status line');
+    await p.evaluate(() => document.querySelector('#atk').scrollIntoView({ block: 'center' })); await p.waitForTimeout(150);
+  }
   await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(150); ok(await p.locator('#ban').evaluate(e => e.hidden), 'status line hidden at the top'); await p.shot('m-top');
   /* ---------- nemesis: D3 ---------- */
   p = await open(cfg('njo', { nm: 'jo2' }));
@@ -338,6 +345,18 @@ const cfg = (mode, x) => ({
   await p.ev(() => { showInfo('src'); }); await p.waitForTimeout(150); await p.shot('fx-legend');
   p = await open(cfg('pvp'), { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }); await toFire(p);
   await p.ev(() => { const G = g(), o = G.ops[0][0]; G.tp = 2; G.used[0].a0 = 1; G.used[1].b0 = 1; G.pch = [{ 'Combat Doctrine': 'Devastator' }, {}]; o.w = 5; o.tok = { poison: 1 }; apeAdd(o, 'stun'); G.init = 0; G.turn = 0; enter('fire'); render(); });
+  { /* only what is active on the operative: carried equipment, abilities and used up or levelled tokens are no effects */
+    const r = await p.ev(() => {
+      const o = g().ops[0][0], G = g(), e = document.createElement('div'), all = () => fxOwn(0, o).concat(fxPloys(0, o));
+      e.innerHTML = fxPanel(0, o);
+      const t = e.querySelector('.fxu').textContent, eq = TD[S.cfg.p[0].team].eq.map(x => x[0]).concat(tplOf(0, o).ab.map(x => x[0]), EQUIP.map(x => x[1]));
+      const foe = G.ops[1][0], contagion = x => fxPloys(1, x).concat(fxPloys(0, x)).some(y => y.n === 'Contagion');
+      o.tok = {}; const icon = G.ops[1].some(x => x.tpl === 'icon' && !x.inc), free = all().find(x => x.n === 'Contagion'); o.tok = { poison: 1 };
+      return { extra: eq.filter(n => all().some(x => x.n === n && n !== 'Stun')), on: /Always on/.test(e.textContent), cond: all().find(x => /Combat Doctrine/.test(x.n)).cond, icon, free: !!free, foe: contagion(foe), t };
+    });
+    ok(!r.extra.length && !r.on, 'no equipment and no abilities among the effects: ' + r.extra); ok(/6"/.test(r.cond), 'a ploy names its condition: ' + r.cond);
+    ok(r.free === r.icon && !r.foe, 'Contagion only on enemies that it can affect: ' + JSON.stringify(r));
+  }
   await p.shot('m-fx-cards', '#step'); await p.k('#step [data-a=act][data-id=a1]'); await p.shot('m-fx-act', '#step');
   ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'active effects fit a phone');
   await p.ev(() => { S.tab = 'dice'; const d = D(); d.mode = 'shoot'; d.as = 0; d.ds = 1; d.aop = 'a1'; d.dop = 'b1'; render(); }); await p.shot('m-fx-dice', '#p-dice');
