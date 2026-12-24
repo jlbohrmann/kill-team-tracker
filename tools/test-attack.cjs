@@ -20,7 +20,7 @@ const ok = (c, m) => { n++; if (!c) bad.push(now + ': ' + m); };
 /* t = [team, operatives as template keys]; ids are a1, a2 .. and b1, b2 .. */
 const player = (name, l, [team, ...ops]) => ({ name, team, custom: '', tacArch: '', tac: '__c', tacCustom: 'T', ct1: 'Hardy', ct2: 'Durable', equip: {}, ploys: [], roster: ops.map((tpl, i) => ({ id: l + (i + 1), name: l.toUpperCase() + (i + 1), tpl })) });
 const cfg = (a, b) => ({
-  mode: 'pvp', pack: 'ao26', kz: 'volkus', layout: '', crit: 'Secure', mission: 'breach', fr: true, abl: true, secret: false, ok: [true, true], nst: [1, 1], nv: 'strat', nm: 'jo1', nnpo: [{ k: 'guardian' }, { k: 'guardian' }], nem: [null, null],
+  mode: 'pvp', pack: 'ao26', kz: 'volkus', layout: 'ao26-volkus-1', crit: 'Secure', mission: 'breach', fr: true, abl: true, secret: false, ok: [true, true], nst: [1, 1], nv: 'strat', nm: 'jo1', nnpo: [{ k: 'guardian' }, { k: 'guardian' }], nem: [null, null],
   npo: [{ id: 'n1', card: 'tb', name: 'Brawler' }, { id: 'n2', card: 'tm', name: 'Marksman' }], p: [player('Anna', 'a', a), player('Ben', 'b', b)],
 });
 const AOD = 'angel-of-death', PM = 'plague-marines', GO = 'goremonger', SA = 'sanctifiers';

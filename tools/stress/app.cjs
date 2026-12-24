@@ -234,7 +234,7 @@ function LIB(o) {
     const c = defS().cfg,
       mode = x.mode || 'pvp',
       like = MODES[mode].like || mode;
-    Object.assign(c, { mode, pack: x.pack || 'ao26', kz: 'volkus', layout: '', crit: x.crit || '', mission: x.mission || 'breach', fr: x.rules !== false, abl: x.abilities !== false, secret: false, ok: [true, true], nst: x.nst || [1, 1], nv: x.nv || 'strat', nm: x.nm || 'jo1', nalg: x.nalg || 'IMPERIUM', nrole: x.nrole || 'off', nra: x.nra || 0, amb1: 12 });
+    Object.assign(c, { mode, pack: x.pack || 'ao26', kz: 'volkus', layout: (PKS[x.pack] ? x.pack : 'ao26') + '-volkus-1', crit: x.crit || '', mission: x.mission || 'breach', fr: x.rules !== false, abl: x.abilities !== false, secret: false, ok: [true, true], nst: x.nst || [1, 1], nv: x.nv || 'strat', nm: x.nm || 'jo1', nalg: x.nalg || 'IMPERIUM', nrole: x.nrole || 'off', nra: x.nra || 0, amb1: 12 });
     c.nnpo = x.nnpo || [{ k: 'guardian' }, { k: 'guardian' }];
     c.nem = [0, 1].map(i => (x.nem && x.nem[i] ? Object.assign({ on: true, pre: '', name: '', nick: '', alg: 'IMPERIUM', sz: 'M', beh: 'nG', wp: ['autocannon', 'pfist'], mod: {}, tr: ['armoured'] }, x.nem[i]) : like === 'nvs' ? { on: true, pre: '', name: '', nick: '', alg: 'IMPERIUM', sz: 'M', beh: 'nG', wp: ['autocannon', 'pfist'], mod: {}, tr: ['armoured'] } : null));
     c.npo = x.npo || [{ id: 'n1', card: 'tb', name: 'Brawler' }, { id: 'n2', card: 'tm', name: 'Marksman' }];
@@ -1369,7 +1369,7 @@ function LIB(o) {
           now.value = o.value;
           now.dispatchEvent(new Event('change', { bubbles: true }));
           const after = same(e); // a choice can lead to a setup without this selection, or without this choice
-          if (/^(kz|layout|nm|nv|mode|pack|mission)$/.test(e.dataset.f || e.dataset.nf || ''))
+          if (/^(kz|nm|nv|mode|pack|mission)$/.test(e.dataset.f || e.dataset.nf || ''))
             try {
               K.build(true); // the tracker itself says nothing when the map cannot be built
             } catch (er) {
@@ -1377,6 +1377,22 @@ function LIB(o) {
             }
           L.push([`${e.getAttribute('aria-label') || (e.closest('label') || e).firstChild.textContent.trim() || Object.values(e.dataset).join(' ')}: ${o.text}`, !after || after.value === o.value || ![...after.options].some(y => y.value === o.value)]);
         }
+    }
+    /* every map this mode offers can be chosen and built */
+    T.setup(x);
+    for (const [id, n] of mapSlots()) {
+      S.cfg.layout = '';
+      MAPTAB = id.split('-')[0];
+      S.stab = 'gen';
+      render();
+      const e = $$('#setup [data-a=map]').find(y => y.dataset.v === id);
+      if (e) e.click();
+      try {
+        K.build(true);
+        L.push(['map ' + n, effLay() === id && !curLay().empty]);
+      } catch (er) {
+        L.push(['map ' + n, false, er.message]);
+      }
     }
     return L;
   };

@@ -38,18 +38,6 @@ const SSL = {
   critSel: 'Select…',
   needTac: n =>
     'Tac Op missing for ' + n + ': tap “' + (ssSecret() ? SSL.selBtn : SSL.selEd) + '” next to the name in this step and choose it there. The game in progress is kept.',
-  legR: 'red',
-  legB: 'blue',
-  legG: 'green',
-  dzOr: 'orange map zone',
-  dzTbd: 'drop zones: chosen in the game by the player with the initiative',
-  dzT: 'Drop zones',
-  dzP: (w, o) => '<b>' + w + '</b> has the initiative and selects a drop zone. ' + o + ' gets the other one.',
-  dzO: 'Orange drop zone',
-  dzG: 'Grey drop zone',
-  dzRes: (a, b) => a + ': orange drop zone · ' + b + ': grey drop zone.',
-  dzLog: (n, z) => n + ' selects the ' + z.toLowerCase(),
-  needDz: n => n + ' (initiative) must select a drop zone first.',
   selT: 'Select operatives, equipment and Tac Op',
   selS: 'Each player opens their own section alone, selects and confirms. Both selections are revealed together when you continue.',
   selO: 'Each player selects operatives, equipment and Tac Op in their section.',
@@ -284,10 +272,10 @@ document.addEventListener(
 /* critical checks before the next step (kept to rule-relevant decisions only) */
 function ssAdv() {
   const G = g();
-  if (!G || pve() || nem()) return '';
+  if (!G || nem()) return '';
   const P = PK();
-  if (G.step === 'pre-setup' && P.crit && P.crit.length && !S.cfg.crit) return SSL.needCrit;
-  if (G.step === 'pre-setup' && G.setupWin != null && G.dzo == null) return SSL.needDz(pname(G.setupWin));
+  if (G.step === 'pre-setup') return mapWhy() || (!pve() && P.crit && P.crit.length && !S.cfg.crit ? SSL.needCrit : '') || dzWhy();
+  if (pve()) return '';
   if (G.step === 'pre-select' && lateSel()) {
     const w = ssSelAdv();
     if (w) return w;

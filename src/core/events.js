@@ -140,6 +140,12 @@ document.addEventListener('click', e => {
       nextStep();
       toTop();
       break;
+    case 'map':
+    case 'map-tab':
+    case 'map-rnd':
+    case 'map-chg':
+      onMapClick(a, t.dataset.v);
+      break;
     case 'ck':
       push();
       G.ck[t.dataset.i] = !G.ck[t.dataset.i];
@@ -588,12 +594,7 @@ document.addEventListener('change', e => {
         toast('Game mode changed: the game in progress has ended.');
       }
       C.mode = v;
-      if (!nem() && /^nem-/.test(C.layout || '')) {
-        C.layout = '';
-        try {
-          K.build(true);
-        } catch (e) {}
-      }
+      C.layout = '';
       break;
     case 'pack':
       C.pack = v;
@@ -609,11 +610,6 @@ document.addEventListener('change', e => {
     case 'kz':
       C.kz = v;
       C.layout = '';
-      K.build(true);
-      break;
-    case 'layout':
-      C.layout = v;
-      K.build(true);
       break;
     case 'mission':
       C.mission = v;

@@ -14,13 +14,13 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | core/registries.js | 111 | Lists of game modes and mission packs, kill team list, Wahapedia links |
 | data/teams.js | 776 | Stored team data TD (operatives, weapons, ploys, equipment) and the weapon rule parser |
 | data/packs.js | 399 | Approved Ops packs (Crit/Tac/Kill Ops), Core Book missions, NPO cards, universal equipment, basic actions |
-| data/terrain-traits.js | 24 | KZ registry (filled by src/killzones/*) and terrain traits |
+| data/terrain-traits.js | 23 | KZ registry (filled by src/killzones/*) and terrain traits |
 | core/state.js | 86 | State S, save/load, undo history, helpers |
 | core/history.js | 150 | Undo (every step of the game) and redo (last 15 steps) |
 | core/engine.js | 323 | Game sequence: steps, activations, scoring helpers |
 | core/rolls.js | 230 | Roll-offs (roll in the app or tap the winner), D3 rolls and quick rolls |
 | ui/score.js | 66 | Header and score cards |
-| ui/steps.js | 620 | What each step of the game shows (strategy, firefight, scoring steps) |
+| ui/steps.js | 611 | What each step of the game shows (strategy, firefight, scoring steps) |
 | ui/gambit.js | 214 | Gambit step: whose turn it is, use a gambit or pass, until both pass in succession |
 | ui/scouting.js | 89 | Scouting step of Approved Ops 2024: secret choice of each player, joint reveal, then each effect is resolved |
 | ui/datacards.js | 76 | Order symbols, operative cards (Activate, active operative) and one-line operatives that open when tapped |
@@ -48,27 +48,28 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | nemesis/data.js | 1385 | Nemesis Dossier data: weapons, traits, NPO datacards, activation cards, missions NMIS |
 | core/extensions.js | 84 | Reads window.KTX (EXTENDING.md) and repairs old saves (ktMigrate) |
 | nemesis/operatives.js | 207 | Nemesis and NPO operatives, budgets, roles |
-| nemesis/mission.js | 384 | Mission rules that act on the game: map sides, team size limit, reserve, mission actions, dice |
+| nemesis/mission.js | 366 | Mission rules that act on the game: map sides, team size limit, reserve, mission actions, dice |
 | nemesis/dice.js | 140 | Rules of Nemesis operatives, NPOs and their missions that change the dice: boxes for what the tracker cannot see, and the hooks of the dice helper |
 | nemesis/flow.js | 566 | Nemesis game start, sequence, activation cards, reinforcements |
 | nemesis/firefight.js | 187 | Nemesis firefight steps and mission box |
 | nemesis/steps.js | 442 | Nemesis step texts and results |
 | nemesis/ui.js | 154 | Nemesis operative card, ploys/rules tab, info pop-ups |
-| nemesis/setup.js | 183 | Nemesis setup screen |
-| nemesis/events.js | 562 | Clicks and inputs of the Nemesis modes |
+| nemesis/setup.js | 182 | Nemesis setup screen |
+| nemesis/events.js | 557 | Clicks and inputs of the Nemesis modes |
 | tutorial/chapters.js | 844 | Tutorial chapters (TUT) including co-op and Nemesis |
 | tutorial/pack-chapters.js | 293 | Tutorial chapters that depend on the mission pack, sequence chart |
 | ui/side-panels.js | 237 | Operatives, scoring, ploys and rules tabs; objective marker states |
-| ui/setup.js | 254 | Setup screen and master render |
-| core/events.js | 638 | Click and input handling |
+| ui/setup.js | 208 | Setup screen and master render |
+| core/events.js | 634 | Click and input handling |
 | dice/roller.js | 1154 | Dice roller: attack, defence, damage |
 | dice/reroll.js | 248 | Re-rolls only through a rule that allows them: finds the available rules and the pop-up to choose one |
 | dice/attack.js | 352 | The guided attack inside an activation: target, attack dice, defence dice, damage (or a fight, one success at a time), one stage after the other |
 | dice/team-helpers.js | 264 | Team data in setup and dice roller |
-| map/layouts.js | 233 | Layout registry: official maps, custom layouts, saving |
-| map/killzone3d.js | 2030 | 3D and top-down map: drawing, input, measuring, layout editor |
-| ui/setup-split.js | 306 | Setup tabs General / Player 1 / Player 2, secret selection |
-| ui/late-selection.js | 241 | Operative selection after the drop zones; faction rules pop-up, datacards |
+| map/layouts.js | 184 | Layout registry: official maps, custom layouts, saving |
+| map/mini-map.js | 169 | Which maps a game offers, small pictures of them (choice of the map and of the drop zone), and which player has which side |
+| map/killzone3d.js | 1915 | 3D and top-down map: drawing, input, measuring, layout editor |
+| ui/setup-split.js | 294 | Setup tabs General / Player 1 / Player 2, secret selection |
+| ui/late-selection.js | 215 | Operative selection after the drop zones; faction rules pop-up, datacards |
 | core/boot.js | 37 | Start-up |
 | killzones/volkus.js | 57 | name, rules and actions, then every official map (one line per map). |
 | example/01-reference.js | 145 | Helpers, Chapter Tactics, tappable ploys and equipment of the example game |

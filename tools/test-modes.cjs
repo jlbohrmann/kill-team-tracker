@@ -17,7 +17,7 @@ const ok = (c, m) => { n++; if (!c) bad.push(m); };
 const op = (id, name, tpl, w, apl) => ({ id, name, tpl, w, apl });
 const nemo = alg => ({ on: true, pre: '', name: '', nick: '', alg, sz: 'M', beh: 'nG', wp: ['autocannon'], mod: {}, tr: ['armoured'] });
 const cfg = (mode, x) => ({
-  mode, pack: 'ao26', kz: 'volkus', layout: '', crit: 'Secure', mission: 'breach', fr: true, abl: true, secret: false, ok: [true, true], nst: [1, 1], nv: 'strat', nm: 'jo1', amb1: 12, nalg: 'AELDARI', nnpo: [{ k: 'guardian', id: 'g1' }, { k: 'wych', id: 'g2' }], nem: [null, null],
+  mode, pack: 'ao26', kz: 'volkus', layout: 'ao26-volkus-1', crit: 'Secure', mission: 'breach', fr: true, abl: true, secret: false, ok: [true, true], nst: [1, 1], nv: 'strat', nm: 'jo1', amb1: 12, nalg: 'AELDARI', nnpo: [{ k: 'guardian', id: 'g1' }, { k: 'wych', id: 'g2' }], nem: [null, null],
   npo: [{ id: 'n1', card: 'tb', name: 'Brawler' }, { id: 'n2', card: 'tm', name: 'Marksman' }],
   p: [
     { name: 'Anna', team: 'angel-of-death', custom: '', tacArch: '', tac: '__c', tacCustom: 'T', ct1: 'Hardy', ct2: 'Aggressive', equip: { ammo: 1 }, ploys: [], roster: [op('a1', 'Captain', 'cap', 15, 3), op('a2', 'Sniper', 'es', 12, 3), op('a3', 'Warrior', 'iw', 14, 3)] },

@@ -29,7 +29,7 @@ function opMkOwn(i) {
   if (!L.mk || L.mk.length !== 3 || !D || L.zn || G.dzo == null) return null;
   const side = m => {
     const d = D.ax === 'y' ? m.y - (L.bh || 22) / 2 : m.x - (L.bw || 30) / 2,
-      low = !!D.sw !== dzFl() ? 1 : 0;
+      low = lowSide(L, G.dzo);
     return Math.abs(d) < 0.6 ? 2 : d < 0 ? low : 1 - low;
   };
   const l = L.mk.map(side);

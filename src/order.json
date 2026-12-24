@@ -61,6 +61,7 @@
     "dice/attack",
     "dice/team-helpers",
     "map/layouts",
+    "map/mini-map",
     "map/killzone3d",
     "ui/setup-split",
     "ui/late-selection",

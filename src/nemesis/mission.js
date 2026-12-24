@@ -27,24 +27,12 @@ function nOrange() {
   if (live && V.dz != null) return V.dz;
   return id === 'no1' ? 0 : null;
 }
-const NSC = [
-  ['224,72,62', 'red'],
-  ['65,169,201', 'blue'],
-  ['156,194,91', 'green'],
-];
 /* strength of the map colours: drop zone, territory (same colour, weaker), drop zone drawn on top of the territory */
 const ZNA = { dz: 0.5, terr: 0.2, dzOn: 0.375 };
 const znPal = (a, b) => ({ P: `rgba(${a},${ZNA.dz})`, p: `rgba(${a},${ZNA.terr})`, N: `rgba(${b},${ZNA.dz})`, n: `rgba(${b},${ZNA.terr})` });
-const nSideCol = s => NSC[s === 1 && njo() ? 2 : s];
-/* zone colours of the map in the colours of their owners, null = colours of the printed map */
-function nemZn() {
-  if (!nem()) return null;
-  const o = nOrange();
-  if (o == null) return null;
-  const a = nSideCol(o)[0],
-    b = nSideCol(1 - o)[0];
-  return znPal(a, b);
-}
+/* zone colours in the colours of their owners (map/mini-map); o = player with the orange side of the printed map, null = not decided yet */
+const sidePal = o => znPal(sideRgb(o), sideRgb(o == null ? null : 1 - o));
+const nemZn = () => sidePal(nem() ? nOrange() : null);
 /* names of the killzone edges (l, r, t, b) and their colours (c) */
 function nemEl(L) {
   if (!nem() || !L || !L.zn) return null;
@@ -69,10 +57,8 @@ function nemEl(L) {
     n2 = x ? 'b' : 'r';
   e[kA] = o == null ? 'DROP ZONE A' : nm(o);
   e[kB] = o == null ? 'DROP ZONE B' : nm(1 - o);
-  if (o != null) {
-    e.c[kA] = nSideCol(o)[0];
-    e.c[kB] = nSideCol(1 - o)[0];
-  }
+  e.c[kA] = sideRgb(o);
+  e.c[kB] = sideRgb(o == null ? null : 1 - o);
   /* neutral edges are only named when the mission uses them (left/right as seen from the player's edge) */
   const esc3 = V && id === 'jo3' && V.edge ? { left: n1, NPO: kB, right: n2 }[V.edge.split(' ')[0]] : '';
   if (esc3) {
@@ -84,12 +70,6 @@ function nemEl(L) {
     e.c[V.flank] = '233,215,122';
   }
   return e;
-}
-function nemLeg() {
-  const o = nOrange();
-  return o == null
-    ? ' · ' + SSL.dzTbd
-    : ' · ' + [0, 1].map(s => nSideCol(s)[1] + ': ' + (njo() ? (s ? 'NPO side' : 'your side') : pname(s))).join(' · ');
 }
 /* objective marker taken off the map by Outflank */
 const nMkGone = i => nNemG() && S.view === 'game' && g().nm === 'jo2' && g().mv.rm === i;
@@ -103,9 +83,11 @@ function nSideBox() {
   if (id !== 'no1' && w == null) return '';
   return `<div class="box"><h3>Who has which side of the map?</h3><p class="sm">${
     id === 'no1' ? 'Assign Player A and Player B of the mission map.' : `<b>${esc(pname(w))}</b> has initiative and selects one drop zone. The opponent has the other.`
-  }</p><div class="seg">${[0, 1]
-    .map(s => `<button data-a="n:dz" data-v="${s}" class="${o === s ? 'on' : ''}">Drop zone A: ${esc(pname(s))}</button>`)
-    .join('')}</div><p class="hint">The map in the Killzone tab then shows both sides in the players' colours.</p></div>`;
+  }</p>${dzPics(
+    'n:dz',
+    [0, 1].map(s => [s, `${sideName(s)}: ${id === 'no1' ? 'Player A' : 'drop zone A'}`]),
+    o,
+  )}</div>`;
 }
 /* ---------- reserve and outflanking ---------- */
 const NRESK = { jo2: 'half', no2: 'half', no3: 'all', jo4: 'any', no4: 'any' };

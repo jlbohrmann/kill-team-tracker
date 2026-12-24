@@ -40,12 +40,9 @@ function renderStep() {
         h = 'Set up the battle';
         if (pve()) {
           b =
-            `<p>Set up the killzone <b>${esc(KZ[C.kz].n)}</b>. Layout: <b>${esc(layName(C.layout))}</b>${hasLay(C.layout) ? ' (as a 3D model in the killzone tab)' : ''}.</p>` +
-            ck([
-              'Set up the killzone and terrain according to the mission map',
-              'Mission: ' + esc(MISSIONS[C.mission][0]) + ' – place objective markers',
-              'Determine the player drop zone and the NPO drop zone',
-            ]);
+            `<p>Set up the killzone <b>${esc(KZ[C.kz].n)}</b>.</p>` +
+            mapStep() +
+            ck(['Set up the terrain' + (effLay() ? ' as shown on the map' : ''), 'Mission: ' + esc(MISSIONS[C.mission][0]) + ' – place objective markers']);
           break;
         }
         {
@@ -55,28 +52,22 @@ function renderStep() {
             b =
               `<p>Preliminary Ops from the Core Book: set up the killzone <b>${esc(KZ[C.kz].n)}</b>. First the initiative is determined; it sets the order of the following steps.</p>` +
               iniBox +
+              mapStep() +
               ck([
-                'Map: the player with the initiative rolls a D6, 1–3 map 1, 4–6 map 2',
+                'Set up the terrain' + (effLay() ? ' as shown on the map' : ''),
                 'Crit Op: the player with the initiative rolls a D3: 1 Secure, 2 Loot, 3 Transmission. Selected: <b>' +
                   esc(cr || 'not yet decided') +
                   '</b>',
                 'Objective markers: the player without the initiative places one on the centreline, more than 2" from neutral killzone edges. Then one per player, the player with the initiative first: wholly within different territories, within 3" of the centreline, more than 5" from other markers and more than 2" from neutral killzone edges',
-                'Select drop zones, the player with the initiative first',
               ]) +
               d3Html('<b>Crit Op</b>', 'crit');
           } else
             b =
-              `<p>Set up the killzone <b>${esc(KZ[C.kz].n)}</b>. Layout: <b>${esc(layName(C.layout))}</b>${hasLay(C.layout) ? ' (as a 3D model in the killzone tab)' : ''}.</p>` +
-              ck([
-                'Set up the killzone terrain according to one of the 6 ' + esc(P.n) + ' maps, determine terrain types',
-                'Agree on the Crit Op: <b>' +
-                  esc(C.crit || 'not yet decided') +
-                  '</b>. Place objective markers on the floor',
-                'Roll-off: the winner decides who has the initiative',
-                'The player with the initiative selects a drop zone, the other player gets the other one',
-              ]) +
-              iniBox +
-              ssCritPick();
+              `<p>Set up the killzone <b>${esc(KZ[C.kz].n)}</b>.</p>` +
+              mapStep() +
+              ck(['Set up the terrain as shown on the map', 'Agree on the Crit Op: <b>' + esc(C.crit || 'not yet decided') + '</b>. Place objective markers on the floor']) +
+              ssCritPick() +
+              iniBox;
         }
         break;
       case 'pre-select':

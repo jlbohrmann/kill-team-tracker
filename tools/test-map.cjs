@@ -16,6 +16,7 @@ const near = (a, b, t = 1.5) => Math.hypot(a[0] - b[0], a[1] - b[1]) < t;
   await p.route(/^https?:/, r => r.abort());
   p.on('pageerror', e => ok(false, 'page error ' + e.message));
   await p.goto('file://' + FILE);
+  await p.click('#setup [data-a=map]');
   await p.click('[data-tab="kz"]').catch(() => {});
   const at = (x, y) => p.evaluate(([x, y]) => KTK.at(x, y), [x, y]);
   const rest = () => p.waitForTimeout(700);
@@ -63,7 +64,7 @@ const near = (a, b, t = 1.5) => Math.hypot(a[0] - b[0], a[1] - b[1]) < t;
   { const a = await at(0, 0), c = await at(30, 0); ok(Math.abs(a[0] - c[0]) < 1 && a[1] < c[1], 'quarter turn clockwise'); ok([a, c, await at(0, 22), await at(30, 22)].every(z => z[0] > 0 && z[1] > 0 && z[0] < b.width && z[1] < b.height), 'the turned board fits'); }
   await shot('3-turned');
   /* tapping a piece still finds it in the turned view */
-  { const L = await p.evaluate(() => offLay(effLay() || defLayId()).p.find(x => x.id === 'I')), z = await at(L.x, L.y); await p.mouse.click(b.x + z[0], b.y + z[1]); ok(/^I/.test(await p.textContent('#kzinfo h3')), 'tap finds the piece in the turned view'); await p.evaluate(() => KTK.setSel(null)); }
+  { const L = await p.evaluate(() => curLay().p.find(x => x.id === 'I')), z = await at(L.x, L.y); await p.mouse.click(b.x + z[0], b.y + z[1]); ok(/^I/.test(await p.textContent('#kzinfo h3')), 'tap finds the piece in the turned view'); await p.evaluate(() => KTK.setSel(null)); }
   await btn('turn'); await btn('turn'); await btn('turn'); await btn('ctr'); await isHome('recenter after four quarter turns');
 
   /* two fingers: pure pinch does not turn; pinch with twist does; the board points stay under the fingers */
@@ -95,6 +96,7 @@ const near = (a, b, t = 1.5) => Math.hypot(a[0] - b[0], a[1] - b[1]) < t;
   await m.route(/^https?:/, r => r.abort());
   m.on('pageerror', e => ok(false, 'iPhone: page error ' + e.message));
   await m.goto('file://' + FILE);
+  await m.click('#setup [data-a=map]');
   const T = (type, q) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: q.map((a, i) => ({ x: a[0], y: a[1], id: i + 1 })) });
   const touch = async (A, B, rest = 800) => {
     const F = [A, B].filter(Boolean);

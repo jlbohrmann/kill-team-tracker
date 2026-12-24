@@ -33,15 +33,10 @@ document.addEventListener('change', e => {
     case 'nm':
       C.nm = v;
       C.kz = NMIS[v].kz || 'volkus';
-      C.layout = '';
-      try {
-        K.build(true);
-      } catch (er) {}
       break;
     case 'nv':
       C.nv = v;
       C.kz = 'volkus';
-      C.layout = '';
       break;
     case 'nst':
       C.nst[s] = +v;

@@ -17,7 +17,7 @@ const cfg = (mode, seed) => {
   const T = seed % 2 ? ['angel-of-death', 'plague-marines'] : ['goremonger', 'sanctifiers'], n = mode === 'njo' || mode === 'pve' ? 1 : 2;
   const p = T.map((team, i) => ({ name: 'Player ' + (i + 1), team, custom: '', tacArch: '', tac: '__c', tacCustom: 'Test op', equip: { ammo: 1, mines: 1 }, ploys: [{ n: 'Test', t: 'S', c: 1 }, { n: 'Test 2', t: 'F', c: 1 }], roster: i < n ? [1, 2, 3].map(k => ({ id: 'r' + i + k, name: 'Operative ' + k, w: 10, apl: 2 })) : [] }));
   const nem = [0, 1].map(() => ({ on: true, pre: '', name: '', nick: '', alg: 'IMPERIUM', sz: 'M', beh: 'nG', wp: ['autocannon'], mod: {}, tr: ['armoured'] }));
-  return { mode, pack: seed % 2 ? 'ao26' : 'ao25', kz: 'volkus', layout: '', crit: 'Secure', mission: 'breach', p, npo: [{ id: 'n1', card: 'tb', name: 'A' }, { id: 'n2', card: 'tm', name: 'B' }], secret: false, ok: [true, true], nst: [1, 1 + (seed % 3)], nv: 'strat', nm: 'jo' + (1 + (seed % 4)), nnpo: [{ k: 'guardian' }, { k: 'guardian' }], nem: mode === 'nvs' ? nem : [null, null] };
+  return { mode, pack: seed % 2 ? 'ao26' : 'ao25', kz: 'volkus', layout: seed % 3 ? `ao2${seed % 2 ? 6 : 5}-volkus-${1 + (seed % 6)}` : '', crit: 'Secure', mission: 'breach', p, npo: [{ id: 'n1', card: 'tb', name: 'A' }, { id: 'n2', card: 'tm', name: 'B' }], secret: false, ok: [true, true], nst: [1, 1 + (seed % 3)], nv: 'strat', nm: 'jo' + (1 + (seed % 4)), nnpo: [{ k: 'guardian' }, { k: 'guardian' }], nem: mode === 'nvs' ? nem : [null, null] };
 };
 async function open(br, file, errs, state) {
   const p = await br.newPage({ viewport: { width: 1200, height: 900 } });
@@ -40,7 +40,7 @@ const act = (p, r) => p.evaluate(r => {
   const vis = e => e.offsetParent && !e.disabled && !e.closest('#kx,#appmenu') && e.id !== 'lang' && !/resetall|tosetup|tut-open|^tut$/.test(e.dataset.a || '') && e.dataset.f !== 'mode';
   let l = [...document.querySelectorAll('#info:not([hidden]) button')].filter(vis);
   if (!l.length) l = [...document.querySelectorAll('button,select,input,summary,a.kw,.kw')].filter(e => vis(e) && e.dataset.ex !== 'open' && e.type !== 'file');
-  const pri = l.filter(e => e.classList.contains('pri') || /^(ss-done|ss-go|ss-dz|back|setupwin)$/.test(e.dataset.a || ''));
+  const pri = l.filter(e => e.classList.contains('pri') || /^(ss-done|ss-go|ss-dz|back|setupwin|map)$/.test(e.dataset.a || ''));
   if (pri.length && r < 0.6) l = pri;
   if (!l.length) return 'nothing';
   const x = (r * 7919) % 1, e = l[Math.floor(x * l.length)], d = e.tagName + ' ' + JSON.stringify(e.dataset) + ' ' + (e.textContent || '').slice(0, 40);

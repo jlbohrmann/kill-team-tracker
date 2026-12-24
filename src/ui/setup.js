@@ -82,52 +82,6 @@ function kzSel() {
     .map(([k, z]) => `<option value="${k}" ${S.cfg.kz === k ? 'selected' : ''}>${z.n}${KZ3D.includes(k) ? ' (3D)' : ''}</option>`)
     .join('')}</select></label>`;
 }
-function layoutSel() {
-  const C = S.cfg;
-  const pk = ML(C.mode) === 'pvp' ? C.pack : '',
-    own = nLayId(); // a mission of the Nemesis Dossier is only played on its own map
-  const sl = laySlots(C.kz).filter(
-    x => x[2] === pk || (pk === 'prelim' && !!PKS[x[2]]) || x[2] === 'eigen' || (x[2] === 'nem' && nem() && (x[0] === own || !hasLay(own))) || C.layout === x[0],
-  );
-  return `<label class="f">Layout<span class="selib"><select data-f="layout">${hasLay(own) ? '' : `<option value="">${defLayId() ? 'Default: ' + layName(defLayId()) : 'No map'}</option>`}${sl.map(x => `<option value="${x[0]}" ${C.layout === x[0] ? 'selected' : ''}${isPre(x[0]) ? ' style="font-style:italic"' : ''}>${esc(x[1])}${isPre(x[0]) ? ' – preliminary map' : layTag(x[0])}</option>`).join('')}</select>${nem() ? '' : ib('su|map', 'About the maps')}</span></label>`;
-}
-function layoutNote() {
-  const C = S.cfg;
-  const pk = ML(C.mode) === 'pvp' ? C.pack : '';
-  const n = (LAYMAP[pk] && LAYMAP[pk][C.kz]) || 0;
-  let h = n
-    ? `<p class="hint">${esc(PACKS[pk].n)} contains ${n} maps for ${esc(KZ[C.kz].n)}.`
-    : `<p class="hint">${pk && LAYMAP[pk] ? esc(PACKS[pk].n) + ' contains no maps for ' + esc(KZ[C.kz].n) + '.' : 'This pack has no Approved Ops maps.'}`;
-  const free = C.kz === 'generic' || C.kz === 'octarius';
-  if (n && pk !== 'ao24')
-    h += free
-      ? C.kz === 'octarius'
-        ? ' Wahapedia has no map images of its own for Octarius. The general (non-specific) maps are provided here: drop zones and objective markers; you set up the terrain yourselves.'
-        : ' The general maps show drop zones and objective markers. You set up the terrain yourselves.'
-      : ' All maps are built from the map images on Wahapedia: terrain, drop zones and objective markers, in the killzone tab in 3D and as a map view.';
-  if (pk === 'ao24' && n)
-    h +=
-      C.kz === 'generic'
-        ? " The general AO 2024 maps (no set killzone) aren't built yet. If needed, set up drop zones and markers in the killzone tab with “Edit layout”."
-        : ' The AO 2024 maps are built from the printed Approved Ops 2024 map sheet: terrain, drop zones and objective markers, in the killzone tab in 3D and as a map view.';
-  if (isPre(C.layout))
-    h +=
-      '<br><i>Preliminary map:</i> ' +
-      (C.kz === 'octarius'
-        ? 'the official terrain layout is missing; only drop zones and objective markers are shown.'
-        : "this map hasn't been built yet.");
-  if (C.layout && !hasLay(C.layout) && pk !== 'ao24') h += " The selected map hasn't been built yet.";
-  if (pk === 'prelim')
-    h =
-      `<p class="hint">Preliminary Ops has no maps of its own. You can play on any official map layout from Approved Ops 2024, 2025 and 2026 for ${esc(KZ[C.kz].n)}.` +
-      (isPre(C.layout)
-        ? '<br><i>Preliminary map:</i> ' +
-          (C.kz === 'octarius'
-            ? 'the official terrain layout is missing; only drop zones and objective markers are shown.'
-            : "this map hasn't been built yet.")
-        : '');
-  return h + '</p>';
-}
 /* explanations behind the i of the setup headings */
 function suInfo(r) {
   const P = PK(),
@@ -139,9 +93,9 @@ function suInfo(r) {
     return {
       t: 'Setup',
       s: nem() ? 'Nemesis Dossier' : esc(P.n),
-      h: `<p>${nem() ? (ML(S.cfg.mode) === 'njo' ? 'Joint Ops against NPOs, solo or in co-op. In co-op you are one player together.' : 'Nemesis Ops and Adversary Ops, player vs player.') : 'Choose the game mode, mission pack, map layout and teams.'} The tracker then guides you through every step.</p>${P.scout && ML(S.cfg.mode) === 'pvp' ? '<p>Approved Ops 2024 still uses the Scouting step and no initiative cards.</p>' : ''}<p class="hint isrc">${nem() ? '' : lnk(P.url, P.n + ' on Wahapedia') + ' · '}${lnk(kz.url, 'Killzone ' + kz.n)}</p>`,
+      h: `<p>${nem() ? (ML(S.cfg.mode) === 'njo' ? 'Joint Ops against NPOs, solo or in co-op. In co-op you are one player together.' : 'Nemesis Ops and Adversary Ops, player vs player.') : 'Choose the game mode, mission pack, map and teams.'} The tracker then guides you through every step.</p>${P.scout && ML(S.cfg.mode) === 'pvp' ? '<p>Approved Ops 2024 still uses the Scouting step and no initiative cards.</p>' : ''}<p class="hint isrc">${nem() ? '' : lnk(P.url, P.n + ' on Wahapedia') + ' · '}${lnk(kz.url, 'Killzone ' + kz.n)}</p>`,
     };
-  if (r[1] === 'map') return { t: 'Map layouts', s: 'Killzone ' + esc(kz.n), h: layoutNote() + `<p class="hint isrc">${lnk(kz.url, 'Killzone ' + kz.n + ' on Wahapedia')}</p>` };
+  if (r[1] === 'map') return { t: 'Maps', s: 'Killzone ' + esc(kz.n), h: mapNote() + `<p class="hint isrc">${lnk(kz.url, 'Killzone ' + kz.n + ' on Wahapedia')}</p>` };
   if (r[1] === 'fr') return { t: 'Faction rules', s: 'Setup', h: "<p><b>On:</b> the tracker applies each team's faction rules in the game sequence and in the dice section, e.g. Chapter Tactics, Astartes, Poison, Gore Tanks, Sermon and Blaze.</p><p><b>Off:</b> quick game without faction rules. Team rules can still be read but are not applied.</p>" };
   if (r[1] === 'ab') return { t: 'Operative abilities', s: 'Setup', h: '<p><b>On:</b> abilities and unique actions on the datacards are applied, e.g. Iron Halo, Camo Cloak, Brutish, Miracle or Medikit.</p><p><b>Off:</b> abilities stay on the datacards for reference only.</p>' };
   if (r[1] === 'sec') return { t: SSL.secret, s: 'Setup', h: `<p>${SSL.secOn(modeDef().secretItems || [])}</p><p>${SSL.secOff}</p>` };
@@ -181,7 +135,7 @@ function renderSetup() {
  <label class="f">Crit Op<span class="selib"><select data-f="crit"><option value="">Decide later</option>${P.crit.map(c => `<option ${C.crit === c[0] ? 'selected' : ''}>${esc(c[0])}</option>`).join('')}</select>${C.crit ? ib(opKey(C.crit), C.crit + ' reveal') : ib('g|crit', 'Explain Crit Op')}</span></label>`
      : ''
  }
- ${kzSel()}${layoutSel()}</div>${C.layout && (isPre(C.layout) || !hasLay(C.layout)) ? layoutNote() : ''}
+ ${kzSel()}</div>${mapPick()}
  ${frSetup()}</div>
  <div class="sec" data-ss="p0"><h2 style="color:var(--p0)">${pve() ? 'Your kill team' : 'Player 1'}</h2>${playerBox(0)}</div>
  <div class="sec" data-ss="p1"><h2 style="color:${col(1)}">${pve() ? 'Opponent: NPOs' : 'Player 2'}</h2>${pve() ? npoBox() : playerBox(1)}</div>

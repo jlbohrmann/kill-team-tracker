@@ -17,7 +17,7 @@ const bad = [];
 const ok = (c, m) => { n++; if (!c) bad.push(m); };
 const op = (id, name, tpl, w, apl) => ({ id, name, tpl, w, apl });
 const cfg = (mode, x) => ({
-  mode, pack: 'ao26', kz: 'volkus', layout: '', crit: 'Secure', mission: 'breach', fr: true, abl: true, secret: false, ok: [true, true], nst: [1, 1], nv: 'strat', nm: 'jo1', nnpo: [{ k: 'guardian' }, { k: 'guardian' }], nem: [null, null],
+  mode, pack: 'ao26', kz: 'volkus', layout: 'ao26-volkus-1', crit: 'Secure', mission: 'breach', fr: true, abl: true, secret: false, ok: [true, true], nst: [1, 1], nv: 'strat', nm: 'jo1', nnpo: [{ k: 'guardian' }, { k: 'guardian' }], nem: [null, null],
   npo: [{ id: 'n1', card: 'tb', name: 'Brawler' }, { id: 'n2', card: 'tm', name: 'Marksman' }],
   p: [
     { name: 'Anna', team: 'angel-of-death', custom: '', tacArch: '', tac: '__c', tacCustom: 'T', ct1: 'Hardy', ct2: 'Aggressive', equip: { ammo: 1, mines: 1 }, ploys: [['Combat Doctrine', 'S'], ['And They Shall Know No Fear', 'S'], ['Transhuman Physiology', 'F'], ['Shock Assault', 'F']].map(([a, t], i) => ({ id: 'a' + i, n: a, t, c: 1 })), roster: [op('a1', 'Captain', 'cap', 15, 3), op('a2', 'Sniper', 'es', 12, 3), op('a3', 'Third', 'aiw', 14, 3)] },
@@ -57,8 +57,34 @@ const cfg = (mode, x) => ({
     const no = await q.ev(() => { S.stab = 'p0'; render(); return [...document.querySelectorAll('[data-ss=p0] [data-a=radt]')].filter(b => !b.parentNode.querySelector('.ib')).length; });
     ok(no === 0, 'each operative in the selection has the i'); await q.close();
   }
+  /* ---------- choice of the map and of the drop zone ---------- */
+  let p = await open(cfg('pvp', { layout: '' }));
+  const maps = () => p.ev(() => [...document.querySelectorAll('[data-a=map]')].filter(e => e.offsetParent).map(e => e.dataset.v + (e.classList.contains('on') ? '!' : '')).join()), n6 = k => [1, 2, 3, 4, 5, 6].map(i => `${k}-volkus-${i}`).join();
+  ok((await maps()) === n6('ao26'), 'Approved Ops offers the six maps of its pack, none is chosen: ' + (await maps()));
+  await p.k('[data-a=start]'); ok((await p.dis('[data-a=next]')) && /Choose the map first/.test(await p.locator('#step').innerText()), 'the map has to be chosen first');
+  ok(await p.ev(() => curLay().empty === 1), 'there is no default map');
+  await p.k('#step [data-a=map][data-v="ao26-volkus-3"]'); ok(/Map: ?\s*AO 2026 · map 3/.test(await p.locator('#step').innerText()) && !(await maps()), 'the chosen map stands in one line');
+  ok(await p.ev(() => Object.values(dzEl(curLay())).filter(x => x === 'DROP ZONE').length === 2), 'the sides are open before the choice');
+  await p.k('[data-a=setupwin][data-s="0"]'); if ((await p.g()).setupWin !== 0) await p.k('[data-a=setupwin][data-s="0"]');
+  ok((await p.dis('[data-a=next]')) && /must select a drop zone/.test(await p.locator('#step .nx').innerText()), 'the drop zone has to be selected');
+  await p.shot('dz', '#step');
+  for (const v of [0, 1]) {
+    await p.k(`[data-a=ss-dz][data-v="${v}"]`);
+    const r = await p.ev(() => { const L = curLay(), y = L.dz.ax === 'y', e = dzEl(L), t = document.querySelector('[data-a=ss-dz].on span').innerText; return [e[y ? 'b' : 'l'], e[y ? 't' : 'r'], e.c[y ? 'b' : 'l'], t, y, pname(0), pname(1)]; });
+    ok(r[0] !== r[1] && r[2] === (r[0] === r[5].toUpperCase() ? '224,72,62' : '65,169,201') && (r[4] ? r[3].toUpperCase() === `${r[1]} ABOVE, ${r[0]} BELOW` : r[3].toUpperCase() === `${r[0]} LEFT, ${r[1]} RIGHT`), 'name and colour of each side on the map: ' + r.join(' | '));
+  }
+  ok(!(await p.dis('[data-a=next]')), 'map and drop zone chosen: the game goes on');
+  await p.k('[data-a=map-chg]'); await p.k('#step [data-a=map][data-v="ao26-volkus-5"]'); ok((await p.g()).dzo == null && (await p.dis('[data-a=next]')), 'another map: the drop zone is selected again');
+  await p.k('[data-a=undo]'); ok((await p.g()).dzo === 1, 'undo brings the selected drop zone back');
+  ok(await p.ev(() => ['ao24', 'ao25', 'ao26'].every(k => [1, 2, 3, 4, 5, 6].every(i => { const L = offLay(`${k}-volkus-${i}`); return lowSide(L, 0) === (L.dz.sw ? 1 : 0) && lowSide(L, 1) === (L.dz.sw ? 0 : 1); }))), 'the owner of the orange side is found on all maps');
+  p = await open(cfg('pvp', { pack: 'prelim', layout: '' })); let l = '';
+  for (const k of ['ao24', 'ao25', 'ao26']) { await p.k(`#setup [data-a=map-tab][data-v=${k}]`); l += (await maps()) + ';'; }
+  ok(l === ['ao24', 'ao25', 'ao26'].map(k => n6(k) + ',none;').join(''), 'Preliminary Ops offers the maps of all three years, none is chosen: ' + l);
+  await p.k('#setup [data-a=map-rnd]'); ok(await p.ev(() => /^ao26-volkus-\d$/.test(effLay())), 'a map can be drawn by chance');
+  await p.k('#setup [data-a=map][data-v=none]'); await p.k('[data-a=start]'); await p.k('[data-a=setupwin][data-s="0"]'); ok(!(await p.dis('[data-a=next]')) && !(await p.has('[data-a=ss-dz]')), 'own terrain: no map and no picture of the drop zones needed');
+  p = await open(cfg('njo', { layout: 'ao26-volkus-1' })); ok((await p.ev(() => effLay())) === 'nem-volkus-jo1' && !(await maps()), 'a Nemesis mission is played on its own map only');
   /* ---------- player vs player ---------- */
-  let p = await open(cfg('pvp'));
+  p = await open(cfg('pvp'));
   await p.k('[data-a=start]');
   await p.k('[data-a=setupwin][data-s="0"]'); await p.k('[data-a=setupwin][data-s="0"]');
   ok((await p.g()).setupWin === null, 'tapping the winner again clears the setup roll-off');
@@ -230,7 +256,9 @@ const cfg = (mode, x) => ({
   ok(big < 1500000, 'history of 1500 steps: ' + big + ' characters');
   /* ---------- joint ops ---------- */
   p = await open(cfg('pve'), { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
-  await p.k('[data-a=start]'); await p.k('[data-a=next]'); await p.k('[data-a=next]'); await p.dep(); await p.k('[data-a=next]');
+  await p.k('[data-a=start]'); ok(await p.dis('[data-a=next]'), 'Joint Ops: the player selects a drop zone first'); await p.k('[data-a=ss-dz][data-v="1"]');
+  ok(await p.ev(() => { const e = dzEl(curLay()), L = curLay(), lo = lowSide(L, 1); return Object.values(e).slice(1).sort().join() === [pname(0), pname(1)].map(x => x.toUpperCase()).sort().join() && e.c[L.dz.ax === 'y' ? 'b' : 'l'] === sideRgb(lo) && sideRgb(1) === '156,194,91'; }), 'Joint Ops: both sides are named on the map, NPOs in green');
+  await p.k('[data-a=next]'); await p.k('[data-a=next]'); await p.dep(); await p.k('[data-a=next]');
   await p.k('[data-a=ro-roll]'); if ((await p.g()).init !== 1) await p.k('[data-a=rollwin][data-s="1"]');
   await p.k('[data-a=next]'); await p.k('[data-a=next]');
   ok((await p.g()).gb.t === 0, 'NPOs pass by themselves'); await p.k('[data-a=gb-pass]'); ok((await p.g()).gb.end, 'pass ends the step against NPOs');

@@ -24,28 +24,13 @@ function nLayId() {
     M = NMIS[id];
   return M ? 'nem-' + (M.kz || 'volkus') + '-' + id : '';
 }
+/* the map of this game: a Nemesis mission has its own, otherwise the chosen one; '' = not chosen yet (map/mini-map) */
 function effLay() {
-  const C = S.cfg;
-  if (C.layout) return C.layout;
-  const n = nLayId();
-  return n && n.split('-')[1] === C.kz && hasLay(n) ? n : '';
-}
-function nSyncLay() {
-  const C = S.cfg,
-    lid = nLayId();
-  if (!lid || lid.split('-')[1] !== C.kz || !hasLay(lid)) return;
-  if ((!C.layout || /^nem-/.test(C.layout)) && C.layout !== lid) {
-    C.layout = lid;
-    try {
-      K.build(true);
-    } catch (e) {}
-  }
+  const id = nem() ? nLayId() : S.cfg.layout;
+  return id && hasLay(id) && mapFits(id) ? id : '';
 }
 function layName(id) {
-  if (!id) {
-    const d = defLayId();
-    return d ? layName(d) + ' (default)' : 'No map';
-  }
+  if (!id) return 'not chosen yet';
   const kz = id.split('-')[1];
   const s = laySlots(kz).find(x => x[0] === id);
   return s ? s[1] : id;
@@ -129,50 +114,18 @@ function offLay(id) {
   return L;
 }
 const OFFX = id => !!(OFFL[id] || (typeof OFFL2 !== 'undefined' && OFFL2[id]));
-const isPre = id => !!id && !!PRELIM[String(id).replace(/-\d+$/, '')];
 let LAYS = {},
   DBL = null;
 const hasLay = id => !!(id && (LAYS[id] || OFFX(id)));
 function layTag(id) {
   return LAYS[id] ? (OFFX(id) ? ' ✓ changed by you' : ' ✓ recreated') : OFFX(id) ? ' ✓ official map' : '';
 }
-const DEFLAY = {
-  p: [
-    { id: 'sa', t: 'stronghold', x: 9.5, y: 15.5, r: 0 },
-    { id: 'sb', t: 'strongholdB', x: 20.5, y: 6.5, r: 180 },
-    { id: 'l1', t: 'large', x: 20, y: 16, r: 0 },
-    { id: 'l2', t: 'large', x: 10, y: 6, r: 180 },
-    { id: 's1', t: 'small', x: 6.5, y: 8.5, r: 0 },
-    { id: 's2', t: 'small', x: 23.5, y: 13.5, r: 180 },
-    { id: 'h1', t: 'heavy', x: 14, y: 15, r: 0 },
-    { id: 'h2', t: 'heavy', x: 16, y: 7, r: 180 },
-    { id: 'r1', t: 'light', x: 15, y: 11, r: 0 },
-    { id: 'r2', t: 'light', x: 6, y: 18, r: 0 },
-    { id: 'r3', t: 'light', x: 24, y: 4, r: 180 },
-  ],
-  dz: { ax: 'x', d: 4, sw: false },
-  mk: [
-    { x: 15, y: 3.5 },
-    { x: 15, y: 18.5 },
-    { x: 10.5, y: 11 },
-    { x: 19.5, y: 11 },
-  ],
-};
 const clone = o => JSON.parse(JSON.stringify(o));
 const emptyLay = () => ({ p: [], g: [], mk: [], dz: { ax: 'x', d: 4, sw: false }, empty: 1 });
-function defLayId() {
-  const kz = S.cfg && S.cfg.kz;
-  if (!kz) return '';
-  const pk = S.cfg.pack;
-  const c = [pk + '-' + kz + '-1', 'ao25-' + kz + '-1', 'ao26-' + kz + '-1', 'ao24-' + kz + '-1'];
-  return c.find(id => OFFX(id) && !isPre(id) && offLay(id) && offLay(id).p.length) || '';
-}
+const NOLAY = emptyLay();
 function curLay() {
   const id = effLay();
-  const L = id && (LAYS[id] || offLay(id));
-  if (L) return L;
-  const d = defLayId();
-  return d ? offLay(d) : emptyLay();
+  return (id && (LAYS[id] || offLay(id))) || NOLAY;
 }
 async function initLayDB() {
   try {
@@ -199,10 +152,8 @@ async function initLayDB() {
         });
         if (ch) {
           ls.set('kt-layouts-v1', LAYS);
-          K.build(true);
-          K.info();
           const ae = document.activeElement;
-          if (S.view === 'setup' && !(ae && /INPUT|SELECT|TEXTAREA/.test(ae.tagName))) renderSetup();
+          if (!(ae && /INPUT|SELECT|TEXTAREA/.test(ae.tagName))) render();
         }
       },
       () => {},
