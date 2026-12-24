@@ -1,0 +1,208 @@
+#!/usr/bin/env node
+/* Checks the free mode of the Dice tab (src/dice/free.js, src/rules/free-effects.js).
+   node tools/test-free.cjs [--file F] [--shots DIR]   (default file: source/artifact.html)
+   Every rule of every team is switched on for both sides, shooting and fighting, by tapping; a rule that is said to change the dice must change a number,
+   the game must stay exactly the same, and the results of important rules are compared with the official rules, worked out by hand. */
+const { chromium } = require('playwright');
+const path = require('path'), fs = require('fs'), os = require('os');
+const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i < 0 ? d : process.argv[i + 1]; };
+const FILE = path.resolve(arg('file', path.join(__dirname, '..', 'source', 'artifact.html'))), SHOTS = arg('shots');
+const HOOK = 'function save() {', page0 = fs.readFileSync(FILE, 'utf8');
+if (page0.split(HOOK).length !== 2) throw Error('hook place not found');
+const TMP = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'ktfree-')), 'page.html');
+fs.writeFileSync(TMP, page0.replace(HOOK, () => 'window.__ev = s => eval(s);\n' + HOOK));
+let n = 0;
+const bad = [], ok = (c, m) => { n++; if (!c) bad.push(m); };
+/* rules that only matter in special cases, so that the numbers below do not have to change */
+const QUIET = /^(Resolute|Siege Specialist|Duellist|Bladed Stance|Fanatical Retribution|Dueller|Shield|Drag)$/;
+(async () => {
+  const br = await chromium.launch(), errs = [];
+  const open = async vp => {
+    const p = await (await br.newContext(vp || { viewport: { width: 1200, height: 900 } })).newPage();
+    await p.route(/^https?:/, r => r.abort());
+    p.on('pageerror', e => errs.push(e.message));
+    await p.goto('file://' + TMP);
+    p.ev = (f, a) => p.evaluate(([s, a]) => window.__ev('(' + s + ')')(a), [String(f), a]);
+    return p;
+  };
+  const game = (p, teams) => p.ev(teams => {
+    Object.assign(S.cfg, { mode: 'pvp', pack: 'ao26', crit: 'Secure', layout: 'ao26-volkus-1', fr: true, abl: true, secret: false, ok: [true, true] });
+    teams.forEach((t, i) => {
+      setTeam(i, t);
+      const q = S.cfg.p[i], T = TD[t];
+      q.tac = '__c'; q.tacCustom = 'T'; q.name = ['Anna', 'Ben'][i]; q.ct1 = 'Hardy'; q.ct2 = 'Aggressive';
+      q.roster = T.ops.map((o, j) => ({ id: 'p' + i + j, name: o.n, w: o.w, apl: o.apl, tpl: o.k }));
+    });
+    startGame();
+    Object.assign(S.g, { step: 'fire', turn: 0, init: 0 });
+    S.tab = 'dice';
+    render();
+  }, teams);
+  const p = await open();
+  /* without a game */
+  await p.click('[data-tab=dice]');
+  await p.click('[data-a="fm:on"][data-v="1"]');
+  await p.click('#p-dice [data-a=d-roll]');
+  ok(await p.locator('#p-dice .res.out').count(), 'no game: roll shows a result');
+  await game(p, ['angel-of-death', 'plague-marines']);
+  const before = await p.ev(() => JSON.stringify([S.g, S.hist.length]));
+  /* every rule, by tapping, for every team, side and kind of attack */
+  const teams = await p.ev(() => Object.keys(TD).concat('_n'));
+  const jobs = ['shoot', 'fight'].flatMap(mode => teams.flatMap(t => [0, 1].map(side => [mode, t, side])));
+  /* several pages at the same time, each with the same game */
+  await Promise.all(Array.from({ length: Math.min(4, os.cpus().length) }, async (_, i) => {
+      const p2 = i ? await open() : p;
+      if (i) {
+        await game(p2, ['angel-of-death', 'plague-marines']);
+        await p2.click('[data-a="fm:on"][data-v="1"]');
+      }
+      for (let j; (j = jobs.shift()); ) {
+        const [mode, t, side] = j;
+        const r = await p2.ev(([mode, t, side, quiet]) => {
+          const F = freeS(), out = [], q = s => document.querySelector('#p-dice ' + s), Q = new RegExp(quiet);
+          F.d.mode = mode;
+          freeTeam(side, t);
+          freeTeam(1 - side, t === '_n' ? 'angel-of-death' : '_n');
+          [0, 1].forEach(i => freePick(i, freeCards(F.team[i])[0][0]));
+          /* numbers with which every rule has something to do */
+          const W = () => ({ n: 'Test bolt', atk: 5, hit: 4, nd: 4, cd: 5, r: { prc: 1, sat: 0, leth: 0 }, x: [] });
+          F.d.aw = W(); F.d.dw = W(); F.d.aw.nd = 3;
+          Object.assign(F.d.cond, { cover: 'light', obs: false, injA: true, injD: true, tord: 'E', assA: 1, assD: 1, van: 0, near2: false, smk: '' });
+          F.d.dW = F.d.aW = 30;
+          const roll = () => { F.d.res = { ru: {}, a: [6, 5, 4, 1, 1].map(v => ({ v })), d: mode === 'shoot' ? [3, 5, 2].map(v => ({ v })) : [1, 1, 1].map(v => ({ v })), b: mode === 'fight' ? [6, 5, 3, 1, 1].map(v => ({ v })) : [], f: null, hot: null, dr: Array(30).fill(6) }; };
+          const num = () => freeDo(() => {
+            roll();
+            F.d.res && (S.dice.res = F.d.res);
+            const R = S.dice.res, o = [effHit(0).h, effHit(1).h, accOf(0).A, accOf(1).A, atkOf('aw'), atkOf('dw'), abSv(), nXdef(), ['a', mode === 'shoot' ? 'd' : 'b'].map(k => rrRules(k).map(x => x.k + x.n))];
+            const A = evalAtk(0, R.a), B = mode === 'fight' && evalAtk(1, R.b);
+            o.push(A.C, A.N, A.F, A.rot, B && [B.C, B.N, B.F, B.rot], ['sho', 'sat'].map(k => [rl(S.dice.aw, k), rl(S.dice.dw, k)]), effDmg('aw', 1), effDmg('dw', 0), [0, 1].map(drRule), dOpt(0).ih, dOpt(1).ih);
+            if (mode === 'shoot') { const P = defPlan(A), X = resolveShot(A, R.d.slice(0, P.roll), P); o.push(P.n, P.cs, P.cc, P.own, P.L, X.dmg, X.CS, X.NS, X.L); }
+            else o.push([0, 1].map(s => [frDuel(s), frResol(s), frNoAss(s), goryOn(s), nBlock2(s), bsName(s), nOn(s, 'shd')]), S.dice.fx);
+            return JSON.stringify(o);
+          });
+          F.fx = [{}, {}];
+          const n0 = num(), cat = freeCat(t, F.op[side]);
+          F.d.res = null;
+          render();
+          cat.forEach(e => {
+            const tap = () => { const b = [...document.querySelectorAll('#p-dice [data-a="fm:fx"]')].find(b => b.dataset.k === e.key && +b.dataset.s === side); if (!b) return false; b.click(); return true; };
+            const name = [mode, t, side ? 'defender' : 'attacker', e.n, e.x].join(' ');
+            if (!tap()) return out.push(name + ': no switch');
+            if (!F.fx[side][e.key]) out.push(name + ': cannot be switched on');
+            const f = freeFits(e, side);
+            const ch = num() !== n0;
+            F.d.res = null;
+            if (f && !ch && !Q.test(e.n) && !/^(Smoke Grenade|Shroud)/.test(e.n)) out.push(name + ': said to change the dice, but nothing changes');
+            if (!f && ch) out.push(name + ': changes the dice, but is shown as “resolve yourself”');
+            if (!f && !q('.frh')) out.push(name + ': text is missing');
+            if (/undefined|NaN|\[object/.test(q('').textContent)) out.push(name + ': broken text');
+            if (e.k && !infoContent(e.k)) out.push(name + ': info button opens nothing');
+            document.querySelector('#p-dice [data-a=d-roll]').click();
+            if (mode === 'fight') { const s = q('[data-a=d-fstart]'); if (!s) out.push(name + ': the fight cannot be resolved'); else { s.click(); for (let i = 0; i < 40 && !F.d.res.f.done; i++) { (q('.fuse button:not(.sel)') || q('.fuse button')).click(); const b = q('[data-a=d-strike]') || q('[data-a=d-block]'); if (!b) break; b.click(); } if (!F.d.res.f.done) out.push(name + ': the fight does not end'); } }
+            else if (!q('.res.out .dmg')) out.push(name + ': no result');
+            tap();
+            if (F.fx[side][e.key]) out.push(name + ': cannot be switched off');
+          });
+          return [out, cat.length];
+        }, [mode, t, side, QUIET.source]);
+        n += r[1] * 6;
+        bad.push(...r[0]);
+      }
+  }));
+  ok(before === (await p.ev(() => JSON.stringify([S.g, S.hist.length]))), 'the free mode has changed the game');
+  /* results worked out by hand: [name, mode, side, rules, attack dice, other dice, expected damage to the target, changes] */
+  const calc = (mode, on, a, d, x) => p.ev(([mode, on, a, d, x]) => {
+    const F = freeS();
+    F.d = null; freeS();
+    F.d.mode = mode;
+    freeTeam(0, x.t0 || 'angel-of-death'); freeTeam(1, x.t1 || 'angel-of-death');
+    F.d.aw = { n: 'Gun', atk: a.length, hit: 3, nd: 3, cd: 4, r: x.r || {}, x: [] };
+    F.d.dW = 20; F.d.sv = 3;
+    Object.assign(F.d.cond, x.c || {});
+    on.forEach(([s, name, v]) => { const e = freeCat(F.team[s], F.op[s]).find(e => e.n === name && e.x === (v || '')); if (!e) throw Error('no rule ' + name); F.fx[s][e.key] = 1; });
+    F.d.res = { ru: {}, a: a.map(v => ({ v })), d: d.map(v => ({ v })), b: [], f: null, hot: null, dr: Array(30).fill(x.dr || 1) };
+    return freeDo(() => { const A = evalAtk(0, S.dice.res.a), P = defPlan(A); return resolveShot(A, S.dice.res.d.slice(0, P.roll), P).dmg; });
+  }, [mode, on, a, d, x || {}]);
+  const eq = async (name, want, ...q) => { const r = await calc('shoot', ...q); ok(r === want, `${name}: ${r} damage, expected ${want}`); };
+  await eq('no rule', 10, [], [6, 3, 3, 1], [1, 1, 1]);
+  await eq('Hardy: a 5 is a critical save', 6, [[1, 'Hardy']], [6, 3, 3, 1], [5, 1, 1]);
+  await eq('Transhuman Physiology: normal save becomes critical', 6, [[1, 'Transhuman Physiology']], [6, 3, 3, 1], [3, 1, 1]);
+  await eq('Indomitus: two fails, one becomes a save', 7, [[1, 'Indomitus']], [6, 3, 3, 1], [1, 1, 1]);
+  await eq('Purity Seals of the attacker', 13, [[0, 'Purity Seals']], [6, 3, 3, 1, 1], [1, 1, 1]);
+  await eq('Iron Halo ignores one normal dice', 7, [[1, 'Iron Halo']], [6, 3, 3, 1], [1, 1, 1]);
+  await eq('Disgustingly Resilient, D6 = 4', 7, [[1, 'Disgustingly Resilient']], [6, 3, 3, 1], [1, 1, 1], { t1: 'plague-marines', dr: 4 });
+  await eq('Sickening Resilience, no roll', 7, [[1, 'Sickening Resilience']], [6, 3, 3, 1], [1, 1, 1], { t1: 'plague-marines', dr: 1 });
+  await eq('Runes of Khorne: 8 at most', 8, [[1, 'Runes of Khorne']], [6, 3, 3, 1], [1, 1, 1], { t1: 'goremonger' });
+  await eq('Sermon: Dmg of 4 or more 1 less', 9, [[1, 'Ministorum Sermon']], [6, 3, 3, 1], [1, 1, 1], { t1: 'sanctifiers' });
+  await eq('Contagion of the target: Hit 4+', 4, [[1, 'Contagion']], [6, 3, 3, 1], [1, 1, 1], { t1: 'plague-marines' });
+  await eq('Curse of Rot: 3 of the target is no save and 1 damage', 11, [[0, 'Curse of Rot']], [6, 3, 3, 1], [3, 1, 1], { t0: 'plague-marines' });
+  await eq('Toxic: +1 to both Dmg', 13, [[0, 'Toxic']], [6, 3, 3, 1], [1, 1, 1], { t0: 'plague-marines' });
+  await eq('Cloud of Flies: obscured', 6, [[1, 'Cloud of Flies']], [6, 3, 3, 1], [1, 1, 1], { t1: 'plague-marines' });
+  await eq('Auspex: not obscured', 10, [[0, 'Auspex']], [6, 3, 3, 1], [1, 1, 1], { c: { obs: true } });
+  await eq('Rosarius', 7, [[1, 'Rosarius']], [6, 3, 3, 1], [1, 1, 1], { t1: 'sanctifiers' });
+  /* taps on the page: damage to the game is one step that can be undone */
+  await p.ev(() => { S.free = null; render(); });
+  await game(p, ['angel-of-death', 'plague-marines']);
+  await p.ev(() => { freeIs() || document.querySelector('[data-a="fm:on"][data-v="1"]').click(); });
+  await p.locator('#p-dice select[data-a2=op][data-frs="1"]').selectOption('g|1|p10');
+  ok(await p.ev(() => S.free.team[1] === 'plague-marines' && S.free.d.dW === 15), 'an operative of the game brings its team and wounds');
+  await p.ev(() => { S.free.d.res = { ru: {}, a: [6, 6, 6, 6].map(v => ({ v })), d: [1, 1, 1].map(v => ({ v })), b: [], f: null, hot: null, dr: [] }; render(); });
+  await p.click('#p-dice [data-a="fm:dmg"]');
+  const w = await p.ev(() => S.g.ops[1][0].w);
+  ok(w < 15, 'damage button changes the wounds: ' + w);
+  await p.click('#b-undo');
+  ok((await p.ev(() => S.g.ops[1][0].w)) === 15, 'Undo gives the wounds back');
+  /* a tap on a dice opens the choice of re-rolls and re-rolls the free dice, not those of the game */
+  await p.click('#p-dice [data-a=d-roll]');
+  await p.ev(() => { S.free.d.res.a.forEach(x => (x.v = 1)); render(); });
+  await p.click('#p-dice [data-a=d-die][data-g=a]');
+  await p.click('#info [data-a=d-rr][data-k=fre]');
+  await p.click('#p-dice [data-a=d-rrgo]');
+  ok(await p.ev(() => S.free.d.res.a.some(x => x.rr) && !D().res), 're-roll without a rule');
+  /* the same switches in the Ploys & Equipment tab */
+  await p.ev(() => { S.free.fx = [{}, {}]; });
+  await p.click('.tabs [data-tab=ploy]');
+  await p.ev(() => { [...document.querySelectorAll('#p-ploy [data-a="fm:fx"][data-s="1"]')].find(b => /Contagion/.test(b.dataset.k)).click(); });
+  await p.click('.tabs [data-tab=dice]');
+  ok(await p.ev(() => [...document.querySelectorAll('#p-dice [data-a="fm:fx"].on')].some(b => /Contagion/.test(b.dataset.k))), 'the Ploys tab and the Dice tab share the selection');
+  /* taking over an attack that is stuck in the activation */
+  await p.ev(() => {
+    S.free = null;
+    const G = S.g; ploySync(1);
+    G.used[1][S.cfg.p[1].ploys.find(x => x.n === 'Contagion').id] = 1;
+    G.ops[0][0].order = 'E';
+    G.act = { s: 0, id: G.ops[0][0].id, acts: [['sht', 1, 'Shoot']], ap: 1 };
+    atkStart('sht');
+    atkAim([1, G.ops[1][G.ops[1].length - 1]]);
+    render();
+  });
+  await p.click('#p-dice [data-a="fm:on"][data-v="1"]');
+  const tk = await p.ev(() => ({ n: S.free.op.map(c => c && c.n), fx: Object.keys(S.free.fx[1]).join(), fa: Object.keys(S.free.fx[0]).join(), atk: !!S.g.act.atk, w: S.free.d.aw.n === S.dice.aw.n }));
+  ok(tk.n[0] && tk.n[1] && tk.w && tk.atk, 'the attack is taken over: ' + JSON.stringify(tk));
+  ok(/Contagion/.test(tk.fx) && /Disgustingly/.test(tk.fx) && /Hardy/.test(tk.fa) && /Aggressive/.test(tk.fa), 'rules in use are taken over: ' + JSON.stringify(tk));
+  await p.click('#p-dice [data-a="fm:on"][data-v="0"]');
+  ok(await p.ev(() => /step by step/.test($('p-dice').textContent)), 'back to the game: the attack in the activation is still there');
+  if (SHOTS) {
+    fs.mkdirSync(SHOTS, { recursive: true });
+    for (const [nm, vp] of [['phone', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }], ['pc', { viewport: { width: 1366, height: 900 }, deviceScaleFactor: 2 }]]) {
+      const q = await open(vp);
+      await game(q, ['angel-of-death', 'plague-marines']);
+      await q.ev(() => {
+        document.querySelector('[data-a="fm:on"][data-v="1"]').click();
+        freePick(0, 'g|0|p00'); freePick(1, 'g|1|p10');
+        const on = (s, n) => (S.free.fx[s][freeCat(S.free.team[s], S.free.op[s]).find(e => e.n === n).key] = 1);
+        on(0, 'Auspex'); on(1, 'Contagion'); on(1, 'Disgustingly Resilient'); on(1, 'Virulent Poison');
+        ['fr-1-S', 'fr-1-F'].forEach(k => OPEN.add(k));
+        render(); document.querySelector('#p-dice [data-a=d-roll]').click();
+      });
+      await q.waitForTimeout(900);
+      await q.locator('#p-dice').screenshot({ path: path.join(SHOTS, `free-${nm}.png`) });
+      await q.click('.tabs [data-tab=ploy]');
+      await q.locator('#p-ploy').screenshot({ path: path.join(SHOTS, `free-ploys-${nm}.png`) });
+    }
+  }
+  errs.forEach(e => bad.push('error in the page: ' + e));
+  await br.close();
+  console.log(bad.length ? `FAILED: ${bad.length} of ${n} checks\n` + [...new Set(bad)].slice(0, 60).join('\n') : `OK: ${n} checks of the free mode`);
+  process.exit(bad.length ? 1 : 0);
+})();
