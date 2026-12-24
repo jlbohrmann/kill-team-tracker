@@ -48,7 +48,7 @@ const wayBtns = (s, x) =>
   ployWays(s, x)
     .map(w => {
       const why = ployWhy(s, x, w);
-      return `<button data-a="ploy" data-s="${s}" data-id="${esc(x.id)}" data-w="${wayId(w)}" title="${esc(why || plk(s, x))}" ${why ? 'disabled' : ''}>${esc(w.n)}<i>${w.c}CP</i></button>`;
+      return `<span class="pw"><button data-a="ploy" data-s="${s}" data-id="${esc(x.id)}" data-w="${wayId(w)}" title="${esc(why || plk(s, x))}" ${why ? 'disabled' : ''}>${esc(w.n)}<i>${w.c}CP</i></button>${nib({ dw: 'Doctrine Warfare', hl: 'Heroic Leader' }[w.k] || x.n, s)}</span>`;
     })
     .join('');
 /* the ploy was used in this way (on) or is taken back */

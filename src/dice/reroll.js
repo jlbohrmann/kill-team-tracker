@@ -155,7 +155,7 @@ function rrBar(grp) {
   if (q)
     return `<div class="rrb"><p class="sm"><b>${esc(q.r.n)}</b>: ${{ one: 'tap the dice to re-roll.', val: q.r.v ? `only dice showing ${q.r.v}.` : 'any dice of one result. Tap a marked dice to keep it.', any: 'tap all dice to re-roll.' }[q.r.how]}</p><button class="pri" data-a="d-rrgo" data-g="${grp}" ${n ? '' : 'disabled'}>Re-roll ${n || ''} dice${q.r.cp ? ` · ${q.r.cp}CP` : ''}</button><button data-a="d-rrx">Cancel</button></div>`;
   if (L.length)
-    return `<div class="rrb"><span class="sm mut">Re-roll:</span>${L.map(r => `<button data-a="d-rrs" data-g="${grp}" data-k="${r.k}">${esc(r.n)}${r.cp != null ? ` · ${r.cp}CP` : ''}</button>`).join('')}</div>`;
+    return `<div class="rrb"><span class="sm mut">Re-roll:</span>${L.map(r => `<span class="nw"><button data-a="d-rrs" data-g="${grp}" data-k="${r.k}">${esc(r.n)}${r.cp != null ? ` · ${r.cp}CP` : ''}</button>${nib(r.n.split(/:| \(/)[0], s)}</span>`).join('')}</div>`;
   if (gbNpo(s)) return '';
   const G = g();
   return `<p class="hint">${rrBlocked(grp) ? rrBlocked(grp) + ': these dice cannot be re-rolled.' : `No re-roll available${G && G.step === 'fire' && G.cp[s] < 1 ? `: ${esc(pname(s))} has no CP left for Command Re-roll` : ''}.`}</p>`;

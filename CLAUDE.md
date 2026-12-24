@@ -22,7 +22,7 @@ Never read or edit `index.html`, `source/`, `download/`, `versions/` (generated,
    Testing mode (⋯ menu of the app: a real game with 2 Turning Points, `src/app/testing.js`, how to remove it is written there): `node tools/test-testing.cjs`
    and `node tools/test-stuck.cjs --testing`. It uses the steps and checks of the real game, so changes there need nothing extra.
    After changing the layout or adding screens, teams or modes: `node tools/test-ui.cjs` opens every screen on phone and PC and fails on overlaps,
-   cut-off text and boxes that stick out (about 2 min; `--only REGEX`, `--size all`, `--shots DIR` marks the fault in a picture, `--hints` lists duplicates and long screens).
+   cut-off text, boxes that stick out and names of rules that open no text (about 2 min; `--only REGEX`, `--size all`, `--shots DIR` marks the fault in a picture, `--hints` lists duplicates and long screens).
    Map view (zoom, move, turn, recenter; `src/shared/map-view.js`): `node tools/test-map.cjs`.
    Tappable keywords: fixed terms in `src/rules/keywords.js`, names from the data (ploys, abilities, equipment, ops ...) in
    `src/rules/glossary.js` (automatic for new teams); `node tools/test-keywords.cjs` checks that each one opens a text.

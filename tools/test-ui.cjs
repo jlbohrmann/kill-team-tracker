@@ -38,6 +38,7 @@ function lib() {
   const lum = c => { const f = c.slice(0, 3).map(v => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2]; };
   const over = (a, b) => [0, 1, 2].map(i => a[i] * a[3] + b[i] * (1 - a[3])).concat(1);
   window.__check = root => {
+    window.__ev('kwRun()'); /* keywords are marked in the next frame otherwise */
     const out = [], add = (k, e, t) => { const r = R(e); if (!out.some(o => o.k === k && o.e === e)) out.push({ k, w: where(e), t: String(t || e.textContent || e.value || '').replace(/\s+/g, ' ').trim().slice(0, 90), e, b: [r.left + scrollX, r.top + scrollY, r.width, r.height] }); };
     const vis = e => { const r = R(e); return r.width > 0 && r.height > 0 && e.checkVisibility({ visibilityProperty: true }); }; /* also false inside closed <details> */
     if (document.documentElement.scrollWidth > innerWidth + 1) { const e = [...root.querySelectorAll('*')].filter(vis).sort((a, b) => R(b).right - R(a).right)[0]; add('page scrolls sideways', e || root); }
@@ -102,6 +103,32 @@ function lib() {
       }
     }
     for (const [e, t] of window.__unmarked(root)) add('selection not visible', e, t);
+    /* names of rules (ploys, abilities, equipment ...): tappable, or an i that opens their text in the same box (for buttons and check boxes) */
+    if (!window.__names) {
+      const [TD, EQ, NTR, bare] = window.__ev('[TD, EQUIP, NTR, glBare]'), l = new Set();
+      Object.values(TD).forEach(t => { t.ploys.concat(t.fac, t.eq, ...t.ops.map(o => o.ab)).forEach(x => l.add(bare(x[0]))); });
+      EQ.forEach(x => l.add(bare(x[1]))); NTR.forEach(x => l.add(x[1]));
+      window.__names = new RegExp('(?<![\\w-])(' + [...l].sort((a, b) => b.length - a.length).map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?![\\w-])', 'g');
+      window.__title = {};
+      /* names of operatives, NPOs and weapons that contain such a word (Assault Intercessor Grenadier, Ritual blades) */
+      const [NPOC, NPOD, roster] = window.__ev('[NPOC, NPOD, S.cfg.p.flatMap(p => p.roster || [])]'), w = new Set(roster.map(o => o.name).concat('Tough,', 'Trooper, Tough', 'Drag to rotate'));
+      Object.values(TD).forEach(t => t.ops.forEach(o => { w.add(o.n); o.wp.forEach(x => w.add(x[0])); })); Object.values(NPOC).forEach(x => w.add(x[0])); Object.values(NPOD).forEach(x => { w.add(x[1]); (x[9] || []).forEach(y => w.add(y[0])); });
+      window.__other = new RegExp([...w].filter(Boolean).sort((a, b) => b.length - a.length).map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g');
+    }
+    const title = k => (k in window.__title ? window.__title[k] : (window.__title[k] = (() => { try { return (window.__ev('infoContent')(k) || {}).t || ''; } catch (e) { return ''; } })()));
+    const opens = (box, n) => [...box.querySelectorAll('[data-a=info][data-k]')].some(e => e.textContent.trim() === n || title(e.dataset.k).includes(n));
+    for (const x of new Set(T.map(x => x.n))) {
+      const e = x.parentElement; if (e.closest('.kw,a,select,h1,h2,#info-t,.legend,svg,[data-a=info],#kx h3,.kx-pc,.ctd>summary')) continue;
+      const ctl = e.closest('button,label,summary'); let first = 1;
+      for (const m of x.data.replace(window.__other, w => '_'.repeat(w.length)).matchAll(window.__names)) {
+        const n = m[1]; if (ctl && !first) break; first = 0; /* a button or check box explains its own rule, the text of that one links further */
+        if (root.id === 'info' && ((window.__ev('GLN')[n] || []).some(y => y.k === window.__ev('INFO_CUR')))) continue; /* the pop-up that is open */
+        if (e.matches('b,dt,h3,h4') && e.textContent.replace(/[:.]?\s*$/, '') === n && (e.parentElement.textContent.length > n.length + 40)) continue; /* its text follows */
+        if ((window.__ev('INFO_CUR') && root.id === 'info' && document.querySelector('#info-t').textContent.includes(n))) continue;
+        let b = e, ok = false; for (let i = 0; b && b !== root && i < 6 && !ok; i++, b = b.parentElement) { ok = opens(b, n); if (b.matches('.box,.pbox,.fc,li,details')) break; }
+        if (!ok) add('rule name without its text', e, n + ' in: ' + x.data.trim().slice(0, 60));
+      }
+    }
     /* contrast */
     const seen = new Set();
     for (const x of V) { if (seen.has(x.e)) continue; seen.add(x.e); if (x.e.closest('canvas,.legend,.hp') || x.e.closest(':disabled')) continue; let bg = [0, 0, 0, 0], st = [], op = 1; for (let e = x.e; e; e = e.parentElement) { const s = cs(e); op *= +s.opacity; const c = rgb(s.backgroundColor); if (c[3]) st.push(c); if (c[3] === 1) break; if (s.backgroundImage !== 'none') { st = null; break; } } if (!st) continue; bg = [26, 28, 25, 1]; st.reverse().forEach(c => (bg = over(c, bg))); const fgc = rgb(cs(x.e).color); fgc[3] *= op; const a = lum(over(fgc, bg)), b = lum(bg), q = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05), big = x.fs >= 24 || (x.fs >= 18.6 && +cs(x.e).fontWeight >= 700); if (q < (big ? 2 : 3)) add('unreadable contrast', x.e, q.toFixed(1) + ':1 ' + x.n.data); else if (q < (big ? 3 : 4.5)) add(op < 1 ? '~weak contrast (dimmed on purpose)' : 'weak contrast (under 4.5:1)', x.e, q.toFixed(1) + ':1 ' + x.n.data); }

@@ -80,6 +80,12 @@ const DATA = `(() => {
   await frame();
   ok(await p.evaluate(() => ![...document.querySelectorAll('#info-b .kw')].some(k => k.textContent === 'Sickening Resilience')), 'a pop-up does not link to itself');
   await p.evaluate(() => document.querySelector('#info .ix').click());
+  /* general explanations name examples of all teams, whoever plays */
+  await p.evaluate(() => __ev("showInfo('su|ab')"));
+  await frame();
+  const su = await p.evaluate(() => [...document.querySelectorAll('#info-b .kw')].map(k => k.textContent));
+  ['Iron Halo', 'Camo Cloak', 'Brutish', 'Miracle', 'Medikit'].forEach(n => ok(su.includes(n), n + ' is tappable in the setup text about operative abilities'));
+  await p.evaluate(() => document.querySelector('#info .ix').click());
   /* info button in a label: opens the rule, leaves the checkbox alone */
   await p.evaluate(() => document.querySelector('[data-tab=dice]').click());
   await frame();
