@@ -33,7 +33,7 @@ st({
     ply(0, 'S', 'Combat Doctrine: Devastator', 'cd');
     ply(1, 'S', 'Cloud of Flies', 'cof');
     eqAdd({ id: 'flies', t: 'flies', x: 21.4, y: 11.0 });
-    ring(21.4, 11.0, 1, '1"', '#a6c25b');
+    ring(21.4, 11.0, around(1), '1"', '#a6c25b');
     note(
       'eq:flies',
       'Placed right where the Heavy Gunner wants to stand. A Plague Marine wholly within 1" is obscured against shots from more than 3" away.',
@@ -81,7 +81,7 @@ st({
     act('hg', 'E');
     mv('hg', [[21.2, 11.6]], { max: 5 });
     ex('hg');
-    ring(21.4, 11.0, 1, '1"', '#a6c25b');
+    ring(21.4, 11.0, around(1), '1"', '#a6c25b');
     note(
       'op:hg',
       'Wholly within 1" of the Cloud of Flies: obscured against shooters more than 3" away. Heavy rubble H next to him gives cover against shots from the west.',
@@ -186,29 +186,31 @@ st({
   h: 'Heavy bolter against cover',
   fn: () => {
     act('hvy', 'E');
-    shot('hvy', 'icn', 'Heavy bolter');
+    shot('hvy', 'icn', 'Heavy bolter', { seen: 1 });
     dmg('icn', 7);
     ex('hvy');
     note('op:icn', 'Took 7 damage: 7/14 left. Exactly half is not injured yet; injured means fewer than half.');
     note(
       'tr:H',
-      'Heavy rubble between the Heavy Intercessor and the Icon Bearer, within 1" of the target: the Icon Bearer is in cover. It is not obscuring, because it is within 1" of the target.',
+      'Heavy rubble between the Heavy Intercessor and the Icon Bearer, within 1" of the target: the Icon Bearer is in cover. The rubble does not obscure him, because it is within 1" of him.',
     );
+    note('tr:A', 'Its south wall crosses part of the line from the Heavy Intercessor to the Icon Bearer, more than 1" from both: the Icon Bearer is obscured.');
   },
   b: () =>
     P(
-      `The ${N('hvy')} (Heavy Intercessor Gunner) does not move: that keeps Sharpshooter active (Accurate 1 and Severe for his heavy bolter). He shoots the focused heavy bolter (Atk 5, Hit 3+, Dmg 4/5, Piercing Crits 1) at the Icon Bearer, 19" away.`,
+      `The ${N('hvy')} (Heavy Intercessor Gunner) does not move: that keeps Sharpshooter active (Accurate 1 and Severe for his heavy bolter). He shoots the focused heavy bolter (Atk 5, Hit 3+, Dmg 4/5, Piercing Crits 1) at the Icon Bearer, 17" away.`,
     ) +
+    R('Obscured:', 'the south wall of stronghold A hides part of the target and is more than 1" from both operatives. The attacker discards one success, and critical successes count as normal ones, so Piercing Crits 1 and Severe do nothing.') +
     DI(
       [
-        ['Attack: 1 automatic, rolls 6, 5, 2, 1. Balanced (Devastator): the 1 → 3', 'a c6 n5 f2 r1>n3'],
+        ['Attack: 1 automatic, rolls 6, 5, 2, 1. Balanced (Devastator): the 1 → 3. Obscured: one success is discarded and the 6 counts as normal, 3 normal successes remain', 'a c6 n5 f2 r1>n3'],
         [
-          'Defence: the target is in cover (rubble H), so one die is a cover save without rolling. Piercing Crits 1: he retained a crit, so the defender collects only 2 dice. He rolls the other one: 6',
-          'cv c6',
+          'Defence: the target is in cover (rubble H), so one die is a cover save without rolling. He rolls the other two: 2 and 1',
+          'cv f2 f1',
           1,
         ],
       ],
-      '1 crit + 3 normal hits against 1 critical and 1 normal save. The critical save blocks the crit, the normal save one normal hit. Two normal hits of 4 remain. Disgustingly Resilient: 4 (−1 → 3) and 1 (4). <b>7 damage</b>: 14 → 7.',
+      '3 normal hits against 1 normal save. Two normal hits of 4 remain. Disgustingly Resilient: 4 (−1 → 3) and 1 (4). <b>7 damage</b>: 14 → 7.',
     ),
   f: () => ({ x: 12, y: 12.5, z: 0, d: 30, yaw: -0.05, p: 0.6 }),
 });

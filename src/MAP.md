@@ -20,73 +20,76 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | core/engine.js | 323 | Game sequence: steps, activations, scoring helpers |
 | core/rolls.js | 230 | Roll-offs (roll in the app or tap the winner), D3 rolls and quick rolls |
 | ui/score.js | 66 | Header and score cards |
-| ui/steps.js | 611 | What each step of the game shows (strategy, firefight, scoring steps) |
+| ui/steps.js | 601 | What each step of the game shows (strategy, firefight, scoring steps) |
 | ui/gambit.js | 214 | Gambit step: whose turn it is, use a gambit or pass, until both pass in succession |
 | ui/scouting.js | 89 | Scouting step of Approved Ops 2024: secret choice of each player, joint reveal, then each effect is resolved |
-| ui/datacards.js | 76 | Order symbols, operative cards (Activate, active operative) and one-line operatives that open when tapped |
+| ui/datacards.js | 77 | Order symbols, operative cards (Activate, active operative) and one-line operatives that open when tapped |
 | ui/activation.js | 446 | The fixed steps of an activation (start effects, order, control range, action, end), the moment of each Firefight Ploy, and what happens after every tap |
 | ui/ops.js | 604 | The screens of the Crit Ops and Tac Ops (rules/ops): mission action, gambit, Ready step, scoring by question; confirmation of the setup |
 | rules/action-limits.js | 171 | Which actions, orders and weapons are possible right now, with the reason if not |
 | rules/joint.js | 149 | Games against NPOs: guided turn of an NPO, end of the battle, mission actions and escape of the Joint Ops |
 | rules/rule-info.js | 501 | Texts of the info pop-ups (own summaries) |
-| rules/faction-rules.js | 396 | Chapter Tactics and other faction rules that change the game |
-| rules/operative-abilities.js | 660 | Abilities of single operatives |
+| rules/faction-rules.js | 401 | Chapter Tactics and other faction rules that change the game |
+| rules/operative-abilities.js | 652 | Abilities of single operatives |
 | rules/last-action.js | 80 | The free action of an operative that was just incapacitated, before it is removed from the killzone |
 | rules/ops.js | 888 | Crit Ops and Tac Ops as data: mission actions, gambits, required choices, questions at the end of the Turning Point, VP |
 | rules/harm.js | 175 | What a rule does to operatives outside of an attack (Crushing Impact, Violent Demise, Flail, Poison Vents, Mines, the "Demise" ploys ...): one question for all of them |
 | rules/ploy-price.js | 78 | What a ploy costs, and the abilities that make it free or allow it at another moment |
 | rules/stronghold.js | 29 | Condensed and Garrisoned Stronghold (Volkus) in the dice helper: the players tick who stands in a stronghold |
-| rules/ploy-dice.js | 64 | Strategy Ploys that the dice helper applies by itself, and boxes for what depends on distances |
+| rules/ploy-dice.js | 67 | Strategy Ploys that the dice helper applies by itself, and boxes for what depends on distances |
 | rules/equipment-dice.js | 120 | Faction equipment in the dice helper: what can be used once per Turning Point and is used up, buttons below the dice, boxes |
-| rules/used-up.js | 75 | What is used up: weapons with Limited x, grenades, equipment once per Turning Point. Counts each use and gives it back when its action is taken back |
+| rules/used-up.js | 76 | What is used up: weapons with Limited x, grenades, equipment once per Turning Point. Counts each use and gives it back when its action is taken back |
 | rules/equipment-actions.js | 232 | Actions that come with equipment (Stun and Smoke Grenade, Sanctification Orb, Ammo Resupply, Move with Barricade), D6 tests for several operatives, standing smoke |
-| rules/equipment-info.js | 305 | Long equipment explanations |
-| rules/tokens.js | 199 | One table of all operative tokens and team markers (Gore Tank, Poison, Totem ...) and their symbols beside the health bar. New team = new entry, see EXTENDING.md |
+| rules/equipment-info.js | 306 | Long equipment explanations |
+| rules/tokens.js | 214 | One table of all operative tokens and team markers (Gore Tank, Poison, Totem ...) and their symbols beside the health bar. New team = new entry, see EXTENDING.md |
 | rules/placing.js | 607 | What stands on the map besides the terrain: equipment, markers of ploys, gambits and mission actions. What exists when, the official |
-| rules/effects.js | 185 | Active effects of an operative, colour-coded by the kind of rule they come from; totals of APL and Move |
+| rules/effects.js | 218 | Active effects of an operative, colour-coded by the kind of rule they come from; totals of APL and Move |
 | rules/keywords.js | 1007 | Tappable keywords and their explanations |
-| rules/glossary.js | 199 | Names of ploys, faction rules, abilities, equipment, ops, missions and traits as tappable keywords; which rule a name means in its context |
+| rules/glossary.js | 215 | Names of ploys, faction rules, abilities, equipment, ops, missions and traits as tappable keywords; which rule a name means in its context |
+| rules/free-effects.js | 175 | What every ploy, faction rule, equipment and ability does to the dice in the free mode (dice/free), without any condition of the game |
 | nemesis/data.js | 1385 | Nemesis Dossier data: weapons, traits, NPO datacards, activation cards, missions NMIS |
 | core/extensions.js | 84 | Reads window.KTX (EXTENDING.md) and repairs old saves (ktMigrate) |
 | nemesis/operatives.js | 207 | Nemesis and NPO operatives, budgets, roles |
 | nemesis/mission.js | 366 | Mission rules that act on the game: map sides, team size limit, reserve, mission actions, dice |
-| nemesis/dice.js | 140 | Rules of Nemesis operatives, NPOs and their missions that change the dice: boxes for what the tracker cannot see, and the hooks of the dice helper |
+| nemesis/dice.js | 143 | Rules of Nemesis operatives, NPOs and their missions that change the dice: boxes for what the tracker cannot see, and the hooks of the dice helper |
 | nemesis/flow.js | 566 | Nemesis game start, sequence, activation cards, reinforcements |
 | nemesis/firefight.js | 187 | Nemesis firefight steps and mission box |
 | nemesis/steps.js | 442 | Nemesis step texts and results |
 | nemesis/ui.js | 154 | Nemesis operative card, ploys/rules tab, info pop-ups |
 | nemesis/setup.js | 182 | Nemesis setup screen |
 | nemesis/events.js | 557 | Clicks and inputs of the Nemesis modes |
-| tutorial/chapters.js | 844 | Tutorial chapters (TUT) including co-op and Nemesis |
+| tutorial/chapters.js | 852 | Tutorial chapters (TUT) including co-op and Nemesis |
 | tutorial/pack-chapters.js | 293 | Tutorial chapters that depend on the mission pack, sequence chart |
-| ui/side-panels.js | 237 | Operatives, scoring, ploys and rules tabs; objective marker states |
+| ui/side-panels.js | 242 | Operatives, scoring, ploys and rules tabs; objective marker states |
 | ui/setup.js | 208 | Setup screen and master render |
-| core/events.js | 634 | Click and input handling |
-| dice/roller.js | 1154 | Dice roller: attack, defence, damage |
-| dice/reroll.js | 248 | Re-rolls only through a rule that allows them: finds the available rules and the pop-up to choose one |
+| core/events.js | 638 | Click and input handling |
+| dice/roller.js | 1176 | Dice roller: attack, defence, damage |
+| dice/reroll.js | 255 | Re-rolls only through a rule that allows them: finds the available rules and the pop-up to choose one |
 | dice/attack.js | 352 | The guided attack inside an activation: target, attack dice, defence dice, damage (or a fight, one success at a time), one stage after the other |
 | dice/team-helpers.js | 264 | Team data in setup and dice roller |
+| dice/free.js | 331 | Free mode of the Dice tab: any team, datacard, weapon and rule can be selected by hand, nothing depends on the game |
 | map/layouts.js | 184 | Layout registry: official maps, custom layouts, saving |
 | map/mini-map.js | 169 | Which maps a game offers, small pictures of them (choice of the map and of the drop zone), and which player has which side |
 | map/killzone3d.js | 1915 | 3D and top-down map: drawing, input, measuring, layout editor |
 | ui/setup-split.js | 294 | Setup tabs General / Player 1 / Player 2, secret selection |
 | ui/placing.js | 2 | Asking for what has to be placed on the map, list of it in the Killzone tab |
-| ui/late-selection.js | 215 | Operative selection after the drop zones; faction rules pop-up, datacards |
+| ui/late-selection.js | 206 | Operative selection after the drop zones; faction rules pop-up, datacards |
 | core/boot.js | 37 | Start-up |
 | killzones/volkus.js | 57 | name, rules and actions, then every official map (one line per map). |
-| example/01-reference.js | 145 | Helpers, Chapter Tactics, tappable ploys and equipment of the example game |
-| example/02-map.js | 386 | Killzone data, terrain geometry, camera, drawing helpers |
-| example/03-draw.js | 463 | Drawing of the example map, operatives, markers |
-| example/04-ui.js | 495 | Example game window: CSS, buttons, score cards |
-| example/05-data.js | 255 | Datacards, faction rules, equipment, terrain and marker texts |
-| example/06-commands.js | 380 | Commands used by the steps: mv, shot, dmg, vp, cp, ply, st ... |
-| example/10-setup.js | 306 | Steps: setup |
-| example/11-tp1.js | 311 | Steps: Turning Point 1 |
+| example/01-reference.js | 146 | Helpers, Chapter Tactics, tappable ploys and equipment of the example game |
+| example/02-map.js | 387 | Killzone data, terrain geometry, camera, drawing helpers |
+| example/03-draw.js | 465 | Drawing of the example map, operatives, markers |
+| example/04-ui.js | 496 | Example game window: CSS, buttons, score cards |
+| example/05-data.js | 268 | Datacards, faction rules, equipment, terrain and marker texts |
+| example/06-commands.js | 403 | Commands used by the steps: mv, shot, dmg, vp, cp, ply, st ... |
+| example/10-setup.js | 301 | Steps: setup |
+| example/11-tp1.js | 313 | Steps: Turning Point 1 |
 | example/12-tp2.js | 424 | Steps: Turning Point 2 |
 | example/13-tp3.js | 414 | Steps: Turning Point 3 |
 | example/14-tp4.js | 268 | Steps: Turning Point 4 and result |
-| example/30-coop.js | 752 | Example 2, Core Book Joint Ops (co-op/solo against NPOs): mission Breach, Angels of Death vs NPOs |
-| example/40-nemesis.js | 957 | Example 3, Nemesis Dossier Joint Ops: mission 01 Erosion of Power on Volkus, |
-| example/50-ao24.js | 920 | Example 4, Approved Ops 2024: Goremongers vs Angels of Death, Crit Op Loot, Volkus map 1 of 2024 |
-| example/60-ao26.js | 585 | Example 5, Approved Ops 2026: Sanctifiers vs Plague Marines, Crit Op Sacred Ground, Volkus map 1 of 2026 |
-| example/20-compile.js | 96 | Builds the states from the steps; pop-ups |
+| example/30-coop.js | 745 | Core Book Joint Ops (co-op/solo against NPOs): mission Breach, Angels of Death vs NPOs |
+| example/40-nemesis.js | 954 | Nemesis Dossier Joint Ops: mission 01 Erosion of Power on Volkus, |
+| example/50-ao24.js | 910 | Approved Ops 2024: Angels of Death vs Goremongers, Crit Op Loot, Volkus map 1 of 2024 |
+| example/60-ao26.js | 583 | Approved Ops 2026: Sanctifiers vs Plague Marines, Crit Op Sacred Ground, Volkus map 1 of 2026 |
+| example/70-prelim.js | 1250 | Preliminary Ops (Core Book): Sanctifiers vs Goremongers, Crit Op Transmission, on Volkus map 2 of 2025 |
+| example/20-compile.js | 100 | Builds the states from the steps; pop-ups |

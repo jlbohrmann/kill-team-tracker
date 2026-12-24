@@ -15,7 +15,7 @@ function onceSet(s, n, on) {
   log(pname(s) + (on ? ' uses ' : ' takes back ') + n);
 }
 /* ---------- buttons below the dice ---------- */
-const eqDice = (k, side) => !!((D().res || {}).eq || {})[k + side];
+const eqDice = (k, side) => !!fm(side, k) || !!((D().res || {}).eq || {})[k + side];
 /* the equipment that would change something for the dice of a group now (a attack dice, b dice of the defender in a fight, d defence dice):
    {k key, u side of its user, n name, t what it does, on} */
 function eqOffers(grp) {
@@ -103,12 +103,12 @@ function auspClear(step) {
 /* a shot is made: with a ticked box the use is spent */
 function auspShot() {
   const a = frActOf();
-  if (!obsNow() || noObs() !== 'Auspex') return;
+  if (FRM || !obsNow() || noObs() !== 'Auspex') return;
   g().used[D().as]['q:Auspex'] = 2;
   if (a) a.ausp = 1;
 }
 /* the rule that keeps the target from being obscured: its name, or '' */
-const noObs = () => (abOptics() ? 'Optics' : D().mode === 'shoot' && D().cond.ausp && auspOk() ? 'Auspex' : '');
+const noObs = () => fmN(0, 'noobs') || (abOptics() ? 'Optics' : D().mode === 'shoot' && D().cond.ausp && auspOk() ? 'Auspex' : '');
 /* ---------- Gory Totem ---------- */
 /* the enemy team has a Gory Totem that this operative can be close to */
 const totemAsk = side => {

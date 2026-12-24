@@ -83,7 +83,7 @@ function foeActHtml(a, o) {
       const has = k => alive(s).find(x => x.tpl === k),
         cf = has('conf');
       return (
-        (cf && !tokUsed(cf, 'decl') ? `<div class="row" style="margin:0 0 8px"><button data-a="f:cd" data-s="${s}">Roll Commanding Declamation (${esc(pname(s))})</button></div>` : '') +
+        (cf && !tokUsed(cf, 'decl') ? `<div class="row nwr" style="margin:0 0 8px"><button data-a="f:cd" data-s="${s}">Roll Commanding Declamation (${esc(pname(s))})</button>${nib('Commanding Declamation', s)}</div>` : '') +
         (has('drill') && !o.nem && frApl(a, o) > o.apl ? '<p class="hint"><b>Null Skull:</b> within 4" of the Drill Abbot its APL cannot be added to.</p>' : '')
       );
     })
@@ -128,7 +128,7 @@ function abOptHtml(w) {
   return h;
 }
 /* Drag of the Impaler: the target is moved, then unblocked successes can be discarded (D().res.dc) */
-const dragOn = () => abOn() && (dOp(0) || {}).tpl === 'imp' && D().mode === 'shoot' && /fleshskewer/i.test(D().aw.n || '');
+const dragOn = () => (FRM ? !!fm(0, 'drag') : abOn() && (dOp(0) || {}).tpl === 'imp' && D().mode === 'shoot' && /fleshskewer/i.test(D().aw.n || ''));
 function dragHtml(X) {
   const n = X.thr[0] + X.thr[1],
     left = [X.best.remC, X.best.remN];
@@ -136,7 +136,7 @@ function dragHtml(X) {
   return `<p class="sm"><b>Drag:</b> you can move the target up to ${2 * n}" towards the Impaler, as close as possible. Then you can discard any of the successes that got through:</p><div class="row" style="margin-bottom:8px">${['critical', 'normal'].map((k, i) => (left[i] ? `<button data-a="d-dc" data-i="${i}">Discard 1 ${k}</button>` : '')).join('')}${left[0] + left[1] < n ? '<button data-a="d-dc">Discard none</button>' : ''}</div>`;
 }
 /* the ability that ignores one Normal Dmg attack dice, by its operative */
-const abIh = side => ((dOp(side) || {}).tpl === 'her' ? 'Impending Apotheosis' : 'Iron Halo');
+const abIh = side => fmN(side, 'ih') || ((dOp(side) || {}).tpl === 'her' ? 'Impending Apotheosis' : 'Iron Halo');
 function abMir(o, nw) {
   if (nw > 0) return nw;
   if (abOn() && o.tpl === 'mira' && !o.mir) {
@@ -272,14 +272,6 @@ function onFrClick(k, t) {
       log(pname(s) + ': ORATOR is ' + (o ? o.name : ''));
       G.oraTP = G.tp;
       gbUsed(s);
-      return true;
-    }
-    case 'gore': {
-      const o = fo(s, t.dataset.id);
-      if (!o || o.gore >= 2) return false;
-      push();
-      o.gore++;
-      log(o.name + ': Gore Tank increases');
       return true;
     }
     case 'kf': {
@@ -531,7 +523,7 @@ function abFanat(F, W, un) {
   return null;
 }
 /* the rule that lets this side block with one success before the normal order: its name, or '' */
-const bsName = side => (abOn() && abO(side, 'dca') ? 'Bladed Stance' : nemHas(dOp(side), 'duellist') ? 'Duellist' : '');
+const bsName = side => fmN(side, 'bs') || (abOn() && abO(side, 'dca') ? 'Bladed Stance' : nemHas(dOp(side), 'duellist') ? 'Duellist' : '');
 function abFightHint(F, s) {
   let h = '';
   if (abOn() && F.fanat === s)

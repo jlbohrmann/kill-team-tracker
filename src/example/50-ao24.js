@@ -1,6 +1,5 @@
-/* example/50-ao24: Example 4, Approved Ops 2024: Goremongers vs Angels of Death, Crit Op Loot, Volkus map 1 of 2024 */
+/* example/50-ao24: Approved Ops 2024: Angels of Death vs Goremongers, Crit Op Loot, Volkus map 1 of 2024 */
 /* ---------- Goremonger datacards (own summaries of the official team rules) ---------- */
-const GMX = { r: 0.63 };
 const GMTANK = ['Gore Tank', 'Full, half or empty; starts at half. +1 level when it incapacitates an operative within its control range (or visible and within 2"). Each Sanguavitae rule costs one level.'];
 const GMAP = WP('Autopistol', 4, 4, '2/3', 'Range 8"');
 DC.gher = {
@@ -16,7 +15,6 @@ DC.gher = {
     ['Impending Apotheosis', 'Once per battle, when an attack dice inflicts Normal Dmg on it, you can ignore that damage.'],
     GMTANK,
   ],
-  op: GMX,
 };
 DC.gas1 = {
   n: 'Goremonger Aspirant',
@@ -30,7 +28,6 @@ DC.gas1 = {
     ['Obsessive Bloodlust', 'Once per Turning Point, when it ends a Fight action and is no longer within control range of an enemy, it can make a free Charge of no more than 2".'],
     GMTANK,
   ],
-  op: GMX,
 };
 DC.gas2 = DC.gas1;
 DC.gbt = {
@@ -46,7 +43,6 @@ DC.gbt = {
     ['Transfusion Ritual (1AP)', 'Decrease its Gore Tank to increase the Gore Tank of another Goremonger within 8". Not within control range of an enemy, not with an empty tank.'],
     GMTANK,
   ],
-  op: GMX,
 };
 DC.gimp = {
   n: 'Goremonger Impaler',
@@ -61,7 +57,6 @@ DC.gimp = {
     ['Gore-Fuel (1AP)', 'Decrease its Gore Tank: until it next uses the fleshskewer, all its profiles have Severe.'],
     GMTANK,
   ],
-  op: GMX,
 };
 DC.ginc = {
   n: 'Goremonger Inciter',
@@ -77,7 +72,6 @@ DC.ginc = {
     ['Bleeding', 'An enemy it damages with its autopistols but does not incapacitate gains a Bleeding token. A Goremonger within 8" of it can remove the token during its activation to increase its own Gore Tank.'],
     GMTANK,
   ],
-  op: GMX,
 };
 DC.gskc = {
   n: 'Goremonger Skullclaimer',
@@ -92,7 +86,6 @@ DC.gskc = {
     ['Claim Skull', 'Once per Turning Point, when it incapacitates an enemy with its great chainaxe, you gain 1CP.'],
     GMTANK,
   ],
-  op: GMX,
 };
 DC.gstk = {
   n: 'Goremonger Stalker',
@@ -107,7 +100,6 @@ DC.gstk = {
     ['Rooftop Stalker', 'Its melee weapons have Relentless when it fights in an activation in which it dropped from Vantage terrain at least 2" above the killzone floor, or against an enemy on such Vantage terrain.'],
     GMTANK,
   ],
-  op: GMX,
 };
 const GMW = [
   ['Gore Tanks?', 'gtank', 'Faction rule · Goremongers', 'Each Goremonger has a Gore Tank: full, half or empty; all start at half. Whenever one incapacitates an operative within its control range (or visible to and within 2" of it), you can increase its tank. Each <b>Sanguavitae</b> rule costs one level.'],
@@ -149,7 +141,7 @@ const GMFAC = [
 ];
 const LOOT = '<b>Crit Op Loot:</b> Loot (1AP) on a marker the operative controls, not in TP 1, not within control range of an enemy and only once per marker per Turning Point: 1VP each time, at most 2VP per Turning Point.';
 scenario('ao24', {
-  n: 'Approved Ops 2024: Goremongers vs Angels of Death (Crit Op Loot)',
+  n: 'Approved Ops 2024: Angels of Death vs Goremongers (Loot)',
   mode: 'pvp',
   pack: 'ao24',
   lay: {
@@ -177,10 +169,7 @@ scenario('ao24', {
     ],
     cl: [15, 0, 15, 22],
   },
-  side: [
-    { c: '#3d8fe0', cd: 'rgba(61,143,224,.375)', n: 'Angels of Death', s: 'AoD' },
-    { c: '#c0453c', cd: 'rgba(192,69,60,.3)', n: 'Goremongers', s: 'GM', m: 'r1' },
-  ],
+  side: sides(['Angels of Death', 'AoD'], ['Goremongers', 'GM']),
   ops: [
     ['snp', 0, 'SNP', 2.5, 10.6],
     ['hvy', 0, 'HVY', 3.6, 9.3],
@@ -224,11 +213,11 @@ const KD = (a, b, c, d) => `${a} incapacitated so far: kill grade ${b}${c ? ' (+
 chap('Setup');
 st({
   ph: 'Before the battle',
-  h: 'Approved Ops 2024: Goremongers against Angels of Death',
+  h: 'Approved Ops 2024: Angels of Death against Goremongers',
   fn: () => S.ops.forEach(o => o.s === 1 && gt(o.id, 1)),
   b: () =>
     P(
-      'This example is played with the <b>Approved Ops 2024</b> mission pack, the tournament format before 2025. The <b>Goremongers</b> (red), cultists of Khorne with blood-filled tanks on their backs, fight the <b>Angels of Death</b> (blue) on the 2024 <b>Volkus map 1</b>.',
+      'This example is played with the <b>Approved Ops 2024</b> mission pack, the tournament format before 2025. The <b>Angels of Death</b> (red) fight the <b>Goremongers</b> (blue), cultists of Khorne with blood-filled tanks on their backs, on the 2024 <b>Volkus map 1</b>.',
     ) +
     UL([
       'What is different in 2024: a <b>Scouting</b> step after setting up decides the initiative in TP 1, and there are no initiative cards. The Crit Op comes from the 2024 list.',
@@ -239,7 +228,7 @@ st({
 });
 st({
   h: 'Mission: Crit Op Loot',
-  fn: () => S.mk.forEach(k => ring(k.x, k.y, 2.0, null, '#e9d77a')),
+  fn: () => S.mk.forEach(k => ring(k.x, k.y, BR + 1, null, '#e9d77a')),
   b: () =>
     P("Volkus map 1 of 2024: stronghold B with the Angels of Death's marker on the left, stronghold A with the Goremongers' marker on the right, the centre marker at the north-east corner of ruin C.") +
     R('Crit Op Loot:', 'Loot (1AP) on a marker the operative controls, from TP 2, not within control range of an enemy, each marker once per Turning Point: 1VP each time, at most 2VP per Turning Point.') +
@@ -336,7 +325,7 @@ st({
     note('op:gas1', '2/10: Runes of Khorne capped the damage at 8.');
   },
   b: () =>
-    P(`The ${N('hvy')} gets an <b>Engage</b> order and shoots the Aspirant with the focused heavy bolter, 16" away. He has not moved: Sharpshooter gives Accurate 1 and Severe; Devastator gives Balanced.`) +
+    P(`The ${N('hvy')} gets an <b>Engage</b> order and shoots the Aspirant with the focused heavy bolter, 15" away. He has not moved: Sharpshooter gives Accurate 1 and Severe; Devastator gives Balanced.`) +
     DI(
       [
         ['Heavy Intercessor · heavy bolter: 5 dice, hits on 3+, damage 4 (critical 5), Piercing Crits 1. Accurate 1 keeps one normal success without rolling; Balanced re-rolls the miss, which hits', 'a c6 n5 n3 r2>n4'],
@@ -373,7 +362,7 @@ st({
     ex('sgt');
   },
   b: () =>
-    P(`The ${N('sgt')} uses all three AP: <b>Reposition</b> 5.9" (counted 6") into the gap south of stronghold B, <b>Shoot</b> at the wounded Aspirant 9" away, then a <b>Dash</b> of 2.8" (3") to the heavy rubble H, next to the centre marker.`) +
+    P(`The ${N('sgt')} uses all three AP: <b>Reposition</b> 5.9" (counted 6") into the gap south of stronghold B, <b>Shoot</b> at the wounded Aspirant 7.7" away, then a <b>Dash</b> of 2.8" (3") to the heavy rubble H, next to the centre marker.`) +
     DI(
       [
         ['Sergeant · bolt rifle: 4 dice, hits on 3+, damage 3 (critical 4). He moved, so no Sharpshooter; Balanced (Devastator doctrine) re-rolls one miss, which hits', 'n5 n4 r1>n3 f1'],
@@ -395,7 +384,7 @@ st({
     ex('gher');
   },
   b: () =>
-    P(`The ${G24('gher', 'Blood Herald')} (<b>Engage</b>) makes a <b>Reposition</b> of 6.2" (7") next to the Gory Totem and shoots the Sergeant with the Icon of Khorne (Range 8", Saturate), 6.7" away.`) +
+    P(`The ${G24('gher', 'Blood Herald')} (<b>Engage</b>) makes a <b>Reposition</b> of 6.2" (7") next to the Gory Totem and shoots the Sergeant with the Icon of Khorne (Range 8", Saturate), 5.5" away.`) +
     R('Saturate:', 'the heavy rubble H right beside the Sergeant would give him cover, but Saturate means the defender cannot keep cover saves.') +
     DI(
       [
@@ -418,7 +407,7 @@ st({
     note('op:gher', '5/11. Impending Apotheosis used (once per battle). Chaos Sigil used in TP 1.');
   },
   b: () =>
-    P(`The ${N('snp')} does not move (Sharpshooter: Accurate 1 and Severe) and shoots the Herald with the mortis profile, 17" away: Atk 4, Hit 2+, damage 3/3, Devastating 3, Piercing 1.`) +
+    P(`The ${N('snp')} does not move (Sharpshooter: Accurate 1 and Severe) and shoots the Herald with the mortis profile, 16" away: Atk 4, Hit 2+, damage 3/3, Devastating 3, Piercing 1.`) +
     R('Chaos Sigil (Goremonger equipment):', 'once per Turning Point, at the start of the Roll Defence Dice step: the Piercing of the weapon gets 1 worse. Piercing 1 is gone: the Herald rolls all three defence dice.') +
     DI(
       [
@@ -523,7 +512,7 @@ st({
   h: 'The Stalker drops onto the Sergeant',
   fn: () => {
     act('gstk', 'E');
-    mv('gstk', [[19.4, 4.1], [15.92, 6.94]], { max: 9, charge: 1, drop: 3.55, nochk: 1, a: 'Charge' });
+    mv('gstk', [[19.4, 4.1], [15.8, 6.95]], { max: 9, charge: 1, drop: 3.55, nochk: 1, a: 'Charge' });
     gt('gstk', 0);
     dmg('sgt', 2);
     cp(1, -1);
@@ -568,7 +557,7 @@ st({
     vp(1, 1);
     act('gun', 'E');
     mv('gun', [[15.9, 0.85]], { max: 6 });
-    shot('gun', 'gstk', 'Krak grenade launcher');
+    shot('gun', 'gstk', 'Krak grenade launcher', { seen: 1 });
     dmg('gstk', 7);
     ex('gun');
   },
@@ -602,7 +591,7 @@ st({
     ex('ginc');
   },
   b: () =>
-    P(`The ${G24('ginc')} changes to <b>Engage</b> and uses <b>Dash and Spray</b> (1AP): a free Dash of 2.8" (3") out of the open west side of ruin D, then a free Shoot with the focused dual autopistols at the Gunner, 4.6" away.`) +
+    P(`The ${G24('ginc')} changes to <b>Engage</b> and uses <b>Dash and Spray</b> (1AP): a free Dash of 2.8" (3") out of the open west side of ruin D, then a free Shoot with the focused dual autopistols at the Gunner, 3.3" away.`) +
     DI(
       [
         ['Inciter · focused autopistols: 4 dice, hits on 3+, damage 2 (critical 2), Ceaseless, Devastating 1, Rending. Ceaseless re-rolls both 2s, both hit; Rending turns one normal success into a critical', 'c6 n4 r2>n5 r2>n3'],
@@ -648,7 +637,7 @@ st({
     UL([
       '<b>Rejuvenate</b> (Sanguavitae): D3+1 wounds back, the D3 shows 2: +3, Herald 8/11. Gore Tank half → empty.',
       "<b>Khorne's Favour</b>: once per activation, if his tank is empty, it goes up: empty → half.",
-      'The Gunner 6" away carries a <b>Bleeding</b> token: the Herald removes it, half → full.',
+      'The Gunner 4.9" away carries a <b>Bleeding</b> token: the Herald removes it, half → full.',
     ]) +
     P('<b>Loot</b> (1AP) on the centre marker: <b>1VP</b> for the Goremongers.'),
   f: () => fo([16, 6.5], 18, { yaw: 0.2, p: 0.75 }),
@@ -664,7 +653,7 @@ st({
     ex('hvy');
   },
   b: () =>
-    P(`The ${N('hvy')} stays put (Sharpshooter) and shoots the Herald on the centre marker, 13" away. Conceal does not protect him: the heavy rubble H is within 1" of him, but not between them, so he is not in cover.`) +
+    P(`The ${N('hvy')} stays put (Sharpshooter) and shoots the Herald on the centre marker, 12" away. Conceal does not protect him: the heavy rubble H is within 1" of him, but not between them, so he is not in cover.`) +
     DI(
       [
         ['Heavy Intercessor · heavy bolter: Accurate 1 keeps one success without rolling. He has no critical, so Severe turns the 5 into one', 'a c5 n3 f2 f1'],
@@ -690,7 +679,7 @@ st({
     ex('gimp');
   },
   b: () =>
-    P(`The ${G24('gimp')} wants the wounded Gunner. <b>Surge</b> (Sanguavitae, tank half → empty): +1" for this <b>Reposition</b>, 8" around the heavy rubble G. Then <b>Shoot</b> with the fleshskewer (Range 8", Piercing Crits 1, Stun, Drag), 6" away.`) +
+    P(`The ${G24('gimp')} wants the wounded Gunner. <b>Surge</b> (Sanguavitae, tank half → empty): +1" for this <b>Reposition</b>, 8" around the heavy rubble G. Then <b>Shoot</b> with the fleshskewer (Range 8", Piercing Crits 1, Stun, Drag), 4.8" away.`) +
     DI(
       [
         ['Impaler · fleshskewer: 4 dice, hits on 3+, damage 4 (critical 5), Piercing Crits 1, Drag, Stun', 'c6 n4 f2 f1'],
@@ -728,9 +717,9 @@ st({
   b: () =>
     UL([
       `The ${N('snp')} sees no good target and changes to <b>Conceal</b>.`,
-      `The ${G24('gbt', 'Bloodtaker')} carries the Cadaver 4.3" (5") forward and uses <b>Transfusion Ritual</b> (1AP): his tank full → half, the Impaler's (4.2" away) empty → half.`,
+      `The ${G24('gbt', 'Bloodtaker')} carries the Cadaver 4.3" (5") forward and uses <b>Transfusion Ritual</b> (1AP): his tank full → half, the Impaler's (2.9" away) empty → half.`,
       `The ${N('gun')} (1 wound, stunned: APL 2) is caught in the open, too slow to escape (injured: Move 4"). He shoots back at the Impaler with his bolt rifle (injured: Hit 4+): 3 damage, Impaler 7/10. The stun ends with this activation.`,
-      `The ${G24('gskc', 'Skullclaimer')} creeps along the north of the killzone to the light rubble J, 3.4" from the ${N('grn')}, who moves to the north-east corner of stronghold B. The second Aspirant stays in reserve.`,
+      `The ${G24('gskc', 'Skullclaimer')} creeps along the north of the killzone to the light rubble J, 2.1" from the ${N('grn')}, who moves to the north-east corner of stronghold B. The second Aspirant stays in reserve.`,
     ]),
   f: { all: 1, d: 36 },
 });
@@ -855,7 +844,7 @@ st({
   b: () =>
     UL([
       `The ${N('snp')} shoots the Herald on the centre marker (4 wounds left): the Devastating 3 of one critical success and a normal hit are enough. <b>Incapacitated</b>. 3 Goremongers down: kill grade 2, 1VP.`,
-      `The ${G24('ginc')} shoots the Gunner (1 wound), 1.8" away. His first critical success inflicts Devastating 1 at once: <b>incapacitated</b> before any defence dice. The Gunner was visible and within 2": the Inciter's tank fills up (half → full). (<b>Incite the Hunt</b> would only work from more than 2" away.) 3 kills: still kill grade 2.`,
+      `The ${G24('ginc')} shoots the Gunner (1 wound), 1.9" away. His first critical success inflicts Devastating 1 at once: <b>incapacitated</b> before any defence dice. The Gunner was visible and within 2": the Inciter's tank fills up (half → full). (<b>Incite the Hunt</b> would only work from more than 2" away.) 3 kills: still kill grade 2.`,
       `The ${N('war')} loots stronghold B again: 1VP.`,
       `The ${G24('gimp')} (7/10) takes over the centre marker (Reposition 2.6", counted 3") and loots it: 1VP.`,
       'The Heavy Intercessor changes to Conceal: the Goremongers are now hidden behind terrain. The Bloodtaker and the Aspirant close up behind the Impaler.',
@@ -901,6 +890,7 @@ st({
     ]),
   f: { all: 1, d: 36 },
 });
+chap('End of the battle');
 st({
   ph: 'End of the battle',
   h: 'Primary Ops and result',

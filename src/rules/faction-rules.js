@@ -19,10 +19,12 @@ function ctAct(s) {
   return [p.ct1, sec].filter(Boolean);
 }
 function ctHas(s, k) {
+  if (FRM) return fmL(s, 'ct:' + k).length > 1;
   return ctAct(s).includes(k);
 }
 /* chapter tactic of one operative: team tactics, Camo Cloak (Stealthy), Chapter Veteran. A Nemesis has no faction keyword */
 function ctO(s, o, k) {
+  if (FRM) return !!fm(s, 'ct:' + k);
   if (o && !isTeamOp(o)) return false;
   if (ctHas(s, k)) return true;
   if (!abOn() || !o || !isT(s, 'angel-of-death')) return false;
@@ -42,6 +44,7 @@ const noFac = side => {
   return !!o && !isTeamOp(o);
 };
 function abO(side, k) {
+  if (FRM) return !!fm(side, 'op:' + k);
   const o = dOp(side);
   return abOn() && !!o && o.tpl === k;
 }
@@ -73,6 +76,7 @@ function frRl(w, k) {
   if (s == null) return 0;
   const side = w === d.aw ? 0 : 1,
     o = dOp(side);
+  if (FRM) return fmWr(side, k);
   if (d.mode === 'fight') {
     if (!side && (k === 'sev' || k === 'sho') && dFx(k)) return 1;
     if (k === 'ren' && ctO(s, o, 'Aggressive')) return 1;
@@ -110,9 +114,10 @@ function frRage() {
 }
 function atkOf(p) {
   const w = D()[p];
-  return (+w.atk || 0) + (p === 'aw' && frRage() ? 1 : 0);
+  return (+w.atk || 0) + fm(p === 'aw' ? 0 : 1, 'atk') + (p === 'aw' && frRage() ? 1 : 0);
 }
 function frNotes(side) {
+  if (FRM) return fmNotes(side);
   const d = D(),
     w = side ? d.dw : d.aw,
     s = side ? d.ds : d.as,
@@ -185,7 +190,7 @@ function abCherub() {
 function abSv() {
   const d = D(),
     O = dOptE(1);
-  return Math.max(2, (+d.sv || 4) - (O.cvf && isT(d.ds, 'sanctifiers') ? 1 : 0) - (nArm() ? 1 : 0));
+  return Math.max(2, (+d.sv || 4) - ((O.cvf && isT(d.ds, 'sanctifiers')) || fm(1, 'sv') ? 1 : 0) - (nArm() ? 1 : 0));
 }
 function frHardy() {
   const d = D();
@@ -278,9 +283,9 @@ function frActF(a, o) {
     const G = g(),
       bl = abOn() ? foeSides(s).flatMap(f => G.ops[f].filter(x => inKz(x) && x.tok && x.tok.bleed)) : [];
     const kf = abOn() && o.tpl === 'her' && !a.ca;
-    h += `<div class="box" style="margin-bottom:8px"><h3>Gore Tank: ${['empty', 'half', 'full'][o.gore]}</h3><p class="sm" style="margin:0 0 4px">Sanguavitae (decreases the tank by one level):</p><div class="acts">${SGV.filter(x => !sgvWhy(a, o, x[0]))
+    h += `<div class="box" style="margin-bottom:8px"><h3>Sanguavitae${ib('kw|sang', 'Sanguavitae explain')}</h3><p class="sm" style="margin:0 0 4px">${o.gore ? 'Each one decreases the Gore Tank by one level.' : 'The Gore Tank is empty.'}</p><div class="acts">${SGV.filter(x => !sgvWhy(a, o, x[0]))
       .map(([k, nm, tx]) => `<button data-a="f:sv" data-k="${k}" title="${esc(tx)}">${nm}</button>`)
-      .join('')}${o.gore < 2 ? `<button data-a="f:gore" data-s="${s}" data-id="${o.id}">Gore Tank +1</button>` : ''}${kf && !o.gore && !a.kf ? '<button data-a="f:kf" title="Once per activation, if its Gore Tank is empty">Khorne’s Favour</button>' : ''}${o.gore < 2 ? bl.map(x => `<button data-a="f:bleed" data-id="${x.id}" title="Enemy operative within 8&quot; with a Bleeding token">Bleeding: ${esc(x.name)}</button>`).join('') : ''}</div><details class="sm"><summary>Effects</summary><ul class="rl">${SGV.map(x => `<li><b>${x[1]}:</b> ${esc(x[2])}</li>`).join('')}</ul></details><p class="hint">Each rule once per activation or counteraction, max. two, not Mania and Fury together. The tank increases when the operative incapacitates an operative within its control range, or visible to and within 2" of it. In melee the tracker counts this automatically.</p></div>`;
+      .join('')}${kf && !o.gore && !a.kf ? `<span class="pw"><button data-a="f:kf" title="Once per activation, if its Gore Tank is empty">Khorne’s Favour<i>Gore Tank +1</i></button>${nib('Khorne’s Favour', s)}</span>` : ''}${o.gore < 2 ? bl.map(x => `<span class="pw"><button data-a="f:bleed" data-id="${x.id}" title="Enemy operative within 8&quot; with a Bleeding token">Bleeding: ${esc(x.name)}<i>Gore Tank +1</i></button>${ib('kw|bleed', 'Bleeding explain')}</span>`).join('') : ''}</div><details class="sm"><summary>Effects</summary><ul class="rl">${SGV.map(x => `<li><b>${x[1]}:</b> ${esc(x[2])}</li>`).join('')}</ul></details><p class="hint">Each rule once per activation or counteraction, max. two, not Mania and Fury together. The tank increases when the operative incapacitates an operative within its control range, or visible to and within 2" of it. In melee the tracker counts this automatically.</p></div>`;
   }
   return h;
 }
@@ -361,7 +366,7 @@ function ctSel(i) {
       .join('')}`;
   const vet = ctVet(i),
     same = [p.ct1, p.ct2, vet && p.ctv].filter(Boolean);
-  return `<div class="fg" style="margin-top:8px"><label class="f">Primary Chapter Tactic<span class="selib"><select data-fr="ct1" data-i="${i}">${o(p.ct1)}</select>${ib('cts|' + i, 'Explain Chapter Tactics')}</span></label><label class="f">Secondary Chapter Tactic<span class="selib"><select data-fr="ct2" data-i="${i}">${o(p.ct2)}</select>${ib('cts|' + i, 'Explain Chapter Tactics')}</span></label>${vet ? `<label class="f">Chapter Veteran (Sergeant only)<span class="selib"><select data-fr="ctv" data-i="${i}">${o(p.ctv)}</select>${ib('cts|' + i, 'Explain Chapter Tactics')}</span></label>` : ''}</div>${new Set(same).size < same.length ? '<p class="hint">Select different Chapter Tactics: having the same one twice changes nothing.</p>' : ''}`;
+  return `<div class="fg" style="margin-top:8px"><label class="f">Primary Chapter Tactic<span class="selib"><select data-fr="ct1" data-i="${i}">${o(p.ct1)}</select>${ib('cts|' + i, 'Explain Chapter Tactics')}</span></label><label class="f">Secondary Chapter Tactic<span class="selib"><select data-fr="ct2" data-i="${i}">${o(p.ct2)}</select>${ib('cts|' + i, 'Explain Chapter Tactics')}</span></label>${vet ? `<label class="f">Chapter Veteran (Sergeant only)<span class="selib"><select data-fr="ctv" data-i="${i}">${o(p.ctv)}</select>${nib('Chapter Veteran', i)}</span></label>` : ''}</div>${new Set(same).size < same.length ? '<p class="hint">Select different Chapter Tactics: having the same one twice changes nothing.</p>' : ''}`;
 }
 /* Chapter Veteran: the kill team has a Sergeant, who gets one more Chapter Tactic */
 const ctVet = i => frOn() && abOn() && isT(i, 'angel-of-death') && S.cfg.p[i].roster.some(r => /^(asg|isg)$/.test(r.tpl));

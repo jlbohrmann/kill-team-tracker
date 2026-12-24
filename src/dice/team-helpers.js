@@ -208,7 +208,7 @@ function effDmg(p, tw) {
     cd++;
     L.push(['Mob', 'Dmg +1 → ' + nd + '/' + cd]);
   }
-  if (((w.x || []).includes('Toxic') || abBlight(p)) && O.pois) {
+  if (((w.x || []).includes('Toxic') || abBlight(p) || fm(1 - tw, 'tox')) && O.pois) {
     nd++;
     cd++;
     L.push(['Toxic', 'Target has Poison: Dmg +1 → ' + nd + '/' + cd]);
@@ -241,7 +241,7 @@ function optHtml(w) {
     so = w ? D().as : D().ds;
   const c5 = w && shoot ? autoCrit5() : '';
   const it = [
-    frOn() && !noFac(1 - w) && isT(so, 'plague-marines') ? ['pois', 'Has a Poison token (for Toxic)'] : null,
+    frOn() && !noFac(1 - w) && isT(so, 'plague-marines') ? ['pois', `Toxic: has a Poison token ${ib('kw|tox', 'Toxic explain')}`] : null,
     shoot && w ? ['dcrit5', 'Critical save on 5+' + (c5 ? ` <span class="mut">· set automatically: ${esc(c5)}</span>` : ''), c5] : null,
     F && isT(sw, 'sanctifiers') ? ['red4', 'Sermon active: Dmg of 4+ reduced by 1'] : null,
     F && isT(sw, 'plague-marines') ? ['dr', 'Disgustingly Resilient (D6 per attack dice with 3+ damage)'] : null,

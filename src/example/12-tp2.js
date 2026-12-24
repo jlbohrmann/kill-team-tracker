@@ -85,8 +85,8 @@ st({
   h: 'Warrior: into the mines',
   fn: () => {
     act('war', 'E');
-    mv('war', [[16.2, 13.2]], { max: 8, charge: 1 });
-    ring(15.75, 11.3, 1.45, null, '#ff6a5a', 0.55);
+    mv('war', [[16.0, 13.35]], { max: 8, charge: 1 });
+    ring(15.75, 11.3, around(1), null, '#ff6a5a', 0.55);
     eqDel('mine');
     dmg('war', 5);
     ex('war');
@@ -94,7 +94,7 @@ st({
   },
   b: () =>
     P(
-      `The ${N('war')} wants the Icon Bearer. He makes a <b>Charge</b> (Move + 2" = 8") of 5.6", counted as 6", along the corridor to the low south wall of stronghold A. The Icon Bearer is visible over the wall and within 1", so the Warrior ends within control range, as a Charge must.`,
+      `The ${N('war')} wants the Icon Bearer. He makes a <b>Charge</b> (Move + 2" = 8") of 5.5", counted as 6", along the corridor to the low south wall of stronghold A. The Icon Bearer is visible over the wall and within 1", so the Warrior ends within control range, as a Charge must.`,
     ) +
     P(
       'On the way he comes within 1" of the Plague Marines\' <b>Mines</b> at the end of the light rubble. They go off: D3+3 damage, the D3 shows 2, so <b>5 damage</b> (14 → 9). Then the mines are removed. He finishes his move.',
@@ -308,7 +308,7 @@ st({
       'sgt',
       [
         [11.75, 11.8],
-        [11.73, 8.82],
+        [11.85, 8.82],
       ],
       { max: 6 },
     );

@@ -92,12 +92,17 @@ function glCtx(root, x) {
       /* single-word ops: only the Crit Op and revealed Tac Ops, so a hidden Tac Op is never given away */
       ops: [C.crit].concat([0, 1].map(s => (G && (G.tacRev[s] || G.over) ? tacName(s) : ''))).filter(Boolean),
     };
+  /* free mode: also the teams selected there */
+  if (freeIs()) {
+    c.teams = c.teams.concat(S.free.team.filter(t => TD[t] && !c.teams.includes(t)));
+    c.nem = c.nem || S.free.team.includes(FREETM);
+  }
   if (root.id === 'info-b' || root.id === 'info-s') {
     const r = String(INFO_CUR).split('|');
     c.self = INFO_CUR;
     c.title = ($('info-t') || {}).textContent;
-    if (/^(tp|tf|ta|fe)$/.test(r[0])) c.teams = [r[1]];
-    else if (/^(p|xfr|xab|xdc|fx)$/.test(r[0]) && C.p[+r[1]]) c.teams = [C.p[+r[1]].team];
+    if (/^(tp|tf|ta|fe|dct)$/.test(r[0])) c.teams = [r[1]];
+    else if (/^(p|xfr|xdc|fx)$/.test(r[0]) && C.p[+r[1]]) c.teams = [C.p[+r[1]].team];
     else if (/^(ctx|cts|cdx|ch)$/.test(r[0])) c.teams = ['angel-of-death'];
     else if (r[0] === 'kw') c.teams = [{ sang: 'goremonger', gore: 'goremonger', bleed: 'goremonger', pois: 'plague-marines', tox: 'plague-marines', serm: 'sanctifiers', orat: 'sanctifiers', blaze: 'sanctifiers', dous: 'sanctifiers' }[r[1]]].concat(c.teams).filter(Boolean);
     else if (r[0] === 'o') {
@@ -108,6 +113,8 @@ function glCtx(root, x) {
       if (r[0] === 'nd' || r[0] === 'na') c.teams = [];
       if (r[0] === 'nm') c.nm = r[1];
     }
+    /* general explanations name examples of all teams, whoever is playing (Miracle, Medikit ...) */
+    if (/^(su|src|wrs|kw)$/.test(r[0])) c.teams = c.teams.concat(Object.keys(TD).filter(t => !c.teams.includes(t)));
   }
   return c;
 }
@@ -146,6 +153,15 @@ function glPick(n, c, el, root, before, after) {
     if (y) return y.k;
   }
   return f.length ? f[0].k : '';
+}
+/* info button for a rule known by its name, for buttons and check boxes whose text cannot be tappable. s = player who has it */
+function nib(n, s) {
+  if (!GLN) glBuild();
+  const t = teamOf(s),
+    b = glBare(n),
+    e = KW.find(x => new RegExp('^(?:' + x[1] + ')$').test(b)),
+    x = (GLN[b] || []).find(y => !y.team || y.team === t) || (GLN[b] || [])[0];
+  return e ? ib(kwKey(e), n + ' explain') : x ? ib(x.k, n + ' explain') : '';
 }
 /* pop-ups of the names: tp ploy, tf faction rule, ta ability, cdx doctrine, na NPO ability, kz killzone rule, ms Joint Ops mission, wrs all weapon rules */
 function glInfo(r) {

@@ -122,7 +122,7 @@ function ssInfo(k) {
   const a = String(k).split('|');
   const ty = a[0];
   if (/^dc[tnm]$/.test(ty)) return dcInfo(a);
-  if (ty === 'xdc' || ty === 'xab') {
+  if (ty === 'xdc') {
     const G = g();
     if (!G) return null;
     const s = +a[1],
@@ -130,17 +130,8 @@ function ssInfo(k) {
     if (!o) return null;
     if (o.card) return Object.assign(dcInfo(['dcn', o.card]), { t: o.name, s: NPOC[o.card][0] + ' · ' + o.w + '/' + o.mw + ' W' });
     const t = tplOf(s, o);
-    if (ty === 'xab') {
-      const ab = t && t.ab && t.ab[+a[3]];
-      if (!ab) return null;
-      return {
-        t: ab[0],
-        s: esc(o.name) + ' · ' + SSL.abil,
-        h: `<p>${esc(ab[1])}</p><p><button type="button" data-a="info" data-k="xdc|${s}|${esc(o.id)}">📇 ${SSL.dcFull}</button></p>`,
-      };
-    }
     const h = t
-      ? `${dcBody(t)}<p class="hint">${abOn() ? SSL.abOnT : SSL.abOffT}</p>`
+      ? `${dcBody(t)}${o.nem || o.beh ? '' : dcMore(s, o)}<p class="hint">${abOn() ? SSL.abOnT : SSL.abOffT}</p>`
       : `<p class="sm">APL ${o.apl} · ${o.mw} W</p><p class="hint">${SSL.noTpl}</p>`;
     return { t: o.name, s: esc(tname(s)) + ' · ' + SSL.dc + ' · ' + o.w + '/' + o.mw + ' W', h };
   }

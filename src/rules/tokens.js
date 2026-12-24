@@ -126,35 +126,50 @@ function tokSvg(D, v) {
 }
 const tokName = (D, v) => D.n + (D.lv ? ': ' + D.lv[v] : D.used ? ' used' : '');
 /* the symbols beside the health bar: levels always, other tokens while the operative has them. Tapping one explains it. */
-function tokBar(s, o) {
+function tokBar(s, o, noLv) {
   if (o.inc) return '';
   return tokDefs(s, o)
     .map(D => [D, tokVal(s, o, D)])
-    .filter(([D, v]) => D.lv || v)
+    .filter(([D, v]) => (D.lv ? !noLv : v))
     .map(([D, v]) => {
       const n = tokName(D, v);
       return `<button type="button" class="tkb${D.used ? ' usd' : ''}" style="--t:${esc(D.col || '#ddd')}" data-a="info" data-k="tok|${s}|${esc(o.id)}|${esc(D.k)}" title="${esc(n)}" aria-label="${esc(n)}">${tokSvg(D, v)}</button>`;
     })
     .join('');
 }
-const hpRow = (s, o) => `<div class="hpr">${hpBar(o)}${tokBar(s, o)}</div>`;
+/* noLv: the levels stand below with minus and plus */
+const hpRow = (s, o, noLv) => `<div class="hpr">${hpBar(o)}${tokBar(s, o, noLv)}</div>`;
+/* Levels (Gore Tank ...) are changed with minus and plus, like the wounds. Every entry of TOKT with lv gets them by itself: on the operative cards,
+   in the Operatives tab, in the box of the active operative and in the pop-ups */
+const lvDefs = (s, o) => (o.inc ? [] : tokDefs(s, o).filter(D => D.lv && !D.get));
+function lvBtn(s, o, D, info) {
+  const v = tokVal(s, o, D),
+    nm = `${tokSvg(D, v)}<span>${esc(D.n)}<b>${esc(D.lv[v])}</b></span>`,
+    b = d => {
+      const x = v + d,
+        no = x < 0 || x >= D.lv.length;
+      return `<button type="button" data-a="tok" data-s="${s}" data-id="${esc(o.id)}" data-k="${esc(D.k)}" data-v="${x}" aria-label="${esc(D.n)} of ${esc(o.name)} ${d < 0 ? 'down' : 'up'}" ${no ? 'disabled' : ''}>${d < 0 ? '−' : '+'}</button>`;
+    };
+  return `<span class="lvc" style="--t:${esc(D.col || '#ddd')}" role="group" aria-label="${esc(tokName(D, v))}">${b(-1)}${info ? `<button type="button" class="tkb lvn" data-a="info" data-k="tok|${s}|${esc(o.id)}|${esc(D.k)}" title="${esc(D.n)}: explain">${nm}</button>` : `<span class="lvn">${nm}</span>`}${b(1)}</span>`;
+}
+const lvBtns = (s, o) => lvDefs(s, o).map(D => lvBtn(s, o, D, 1)).join('');
 /* buttons to change a token by hand */
 function tokBtn(s, o, D) {
   const v = tokVal(s, o, D),
     b = (x, lab, on) =>
       `<button type="button" class="tkc${on ? ' on' : ''}" style="--t:${esc(D.col || '#ddd')}" data-a="tok" data-s="${s}" data-id="${esc(o.id)}" data-k="${esc(D.k)}" data-v="${x}" aria-pressed="${!!on}">${lab}</button>`;
-  return D.lv ? D.lv.map((n, i) => b(i, tokSvg(D, i) + esc(D.n) + ' ' + esc(n), i === v)).join('') : b(v ? 0 : 1, tokSvg(D, v) + esc(tokName(D, v)), v);
+  return D.lv ? lvBtn(s, o, D) : b(v ? 0 : 1, tokSvg(D, v) + esc(tokName(D, v)), v);
 }
 function tokCtl(s, o) {
   const L = o.inc ? [] : tokDefs(s, o).filter(D => !D.get);
-  return L.length ? `<div class="tkr"><span class="sm mut">Tokens:</span>${L.map(D => tokBtn(s, o, D)).join('')}</div>` : '';
+  return L.length ? `<div class="tkr"><span class="sm mut">Tokens:</span>${L.map(D => `<span class="nw">${tokBtn(s, o, D)}${ib(`tok|${s}|${o.id}|${D.k}`, D.n + ' explain')}</span>`).join('')}</div>` : '';
 }
-/* entries for the list of active effects */
+/* entries for the list of active effects. A level or "used up" is a state of the operative, not an effect on it: only its symbol shows it */
 const tokFx = (s, o) =>
   tokDefs(s, o)
     .map(D => [D, tokVal(s, o, D)])
-    .filter(([D, v]) => D.lv || v)
-    .map(([D, v]) => ({ c: D.c || 'R', n: tokName(D, v) + (!D.lv && D.on === 'foe' ? ' token' : ''), t: D.t || '', sh: '', bad: D.bad, k: D.kw || '', tk: 1 }));
+    .filter(([D, v]) => v && !D.lv && !D.used)
+    .map(([D, v]) => ({ c: D.c || 'R', n: tokName(D, v) + (D.on === 'foe' ? ' token' : ''), t: D.t || '', sh: '', bad: D.bad, k: D.kw || '', tk: 1 }));
 function tokInfo(r) {
   const G = g(),
     s = +r[1],

@@ -109,6 +109,10 @@ function effHit(side) {
     h++;
     L.push(['Lightning Reflexes', 'Hit 1 worse']);
   }
+  fmL(side, 'hit').forEach(e => {
+    h += e.p.hit;
+    L.push([e.n, 'Hit ' + (e.p.hit < 0 ? 'improved' : 'worsened') + ' by 1']);
+  });
   if (abGren(side)) {
     h--;
     L.push(['Grenadier', 'Hit improved by 1']);
@@ -194,7 +198,7 @@ function evalAtk(side, dice) {
   if (d.mode === 'shoot' && !side && obsNow() && !noObs()) {
     const t = C + N;
     if (t) {
-      L.push([c.obs ? 'Obscured' : 'Obscured by smoke', (C ? C + ' crit' + (C > 1 ? 's' : '') + ' → normal, ' : '') + '1 success discarded']);
+      L.push([c.obs ? 'Obscured' : fmN(1, 'obs') || 'Obscured by smoke', (C ? C + ' crit' + (C > 1 ? 's' : '') + ' → normal, ' : '') + '1 success discarded']);
     }
     C = 0;
     N = Math.max(0, t - 1);
@@ -459,7 +463,14 @@ function dieHtml(x, k, grp, i) {
   const lab = x.auto ? 'A' : x.v,
     q = D().tap !== 'set' && rrSel(grp),
     can = !x.auto && (D().tap === 'set' ? atkOpenGrp(grp) && !(D().res.f && grp !== 'd') : rrRules(grp).some(r => rrFits(grp, r, x)));
-  return `<button class="die ${k}${can ? '' : ' norr'}${x.auto ? ' auto' : ''}${x.off ? ' off' : ''}${x.rr ? ' rr' : ''}${q && q.i.includes(i) ? ' sel' : ''}${x.fresh ? ' roll' : ''}" data-a="d-die" data-g="${grp}" data-i="${i}" aria-label="Dice ${lab}" title="${can ? (D().tap === 'set' ? 'Change value' : 'Re-roll: choose a rule') : x.off ? 'Discarded' : x.rr ? 'Already re-rolled' : 'No re-roll available'}" ${can ? '' : 'disabled'}>${lab}</button>`;
+  return `<button class="die ${k}${can ? '' : ' norr'}${x.auto ? ' auto' : ''}${x.off ? ' off' : ''}${x.rr ? ' rr' : ''}${x.v0 != null ? ' man' : ''}${q && q.i.includes(i) ? ' sel' : ''}${x.fresh ? ' roll' : ''}" data-a="d-die" data-g="${grp}" data-i="${i}" aria-label="Dice ${lab}${x.v0 != null ? ', changed by hand, rolled ' + x.v0 : ''}" title="${can ? (D().tap === 'set' ? 'Change value' : 'Re-roll: choose a rule') : x.off ? 'Discarded' : x.rr ? 'Already re-rolled' : 'No re-roll available'}" ${can ? '' : 'disabled'}>${lab}</button>`;
+}
+/* dice whose value was changed by hand (v0 = the value before): a pencil on the dice, a line below them and one in the log */
+const manDice = grp => ((D().res || {})[grp] || []).filter(x => x.v0 != null).map(x => x.v0 + ' → ' + x.v).join(', ');
+const manHtml = grp => (manDice(grp) ? `<p class="hint mann"><span aria-hidden="true">✎</span> Changed by hand: ${manDice(grp)}</p>` : '');
+function manLog() {
+  const L = [['a', 'attack'], ['b', 'defender'], ['d', 'defence']].filter(([k]) => manDice(k)).map(([k, n]) => n + ' ' + manDice(k));
+  if (L.length) log('Dice changed by hand: ' + L.join('; '));
 }
 function effList(L) {
   return L.length
@@ -519,8 +530,12 @@ function renderDice() {
   const el = $('p-dice'),
     qk = () =>
       `<div class="row" style="margin-top:12px"><span class="sm mut">Quick roll:</span>${['D3', '2D3', 'D6', '2D6', 'D3+3'].map(x => rollBtn(x)).join('')}${D().q ? `<b class="sm">${esc(D().q)}</b>` : ''}</div>`;
+  if (freeIs()) {
+    el.innerHTML = freeSw() + freeDiceHtml() + qk();
+    return;
+  }
   if (atkNow()) {
-    el.innerHTML = `<div class="box"><p>An attack is being resolved in the activation, step by step.</p><p class="hint">To roll freely here instead, tap "Resolve by hand" there.</p></div>${qk()}`;
+    el.innerHTML = `${freeSw()}<div class="box"><p>An attack is being resolved in the activation, step by step.</p><p class="hint">To roll freely here instead, tap "Resolve by hand" there.</p></div>${qk()}`;
     return;
   }
   syncDice();
@@ -528,7 +543,7 @@ function renderDice() {
     c = d.cond,
     G = g();
   const shoot = d.mode === 'shoot';
-  let h = `<div class="row" style="justify-content:space-between"><div class="seg"><button data-a="d-mode" data-v="shoot" class="${shoot ? 'on' : ''}">Shooting</button><button data-a="d-mode" data-v="fight" class="${!shoot ? 'on' : ''}">Melee</button></div><span class="hint">${G ? 'Operatives from the current game can be selected' : 'Roll freely, even without a game in progress'}</span></div>`;
+  let h = `${freeSw()}<div class="row" style="justify-content:space-between"><div class="seg"><button data-a="d-mode" data-v="shoot" class="${shoot ? 'on' : ''}">Shooting</button><button data-a="d-mode" data-v="fight" class="${!shoot ? 'on' : ''}">Melee</button></div><span class="hint">${G ? 'Operatives from the current game can be selected' : 'Roll freely, even without a game in progress'}</span></div>`;
   h += `<div class="pbox" style="--c:${col(d.as)};margin-top:10px"><h3>Attacker</h3><div class="fg">${sideOpt('as', d.as)}${G ? opsOpt('a', d.aop) : ''}</div>${wpPick(0)}${weapFold('aw', 0)}${activeRules('aw')}${xRules(d.aw)}${!shoot ? optHtml(0) : frOptHtml(0)}
   <div class="row" style="margin-top:6px">${injHtml(0)}${!shoot ? `${assHtml('A')}<label class="ckl">Wounds <input type="number" min="1" max="40" data-df="aW" value="${d.aW}" ${dOp(0) ? 'disabled' : ''} style="width:70px"></label>` : ''}</div></div>`;
   h += `<div class="pbox" style="--c:${col(d.ds)}"><h3>${shoot ? 'Target' : 'Defender'}</h3><div class="fg">${sideOpt('ds', d.ds)}${G ? opsOpt('d', d.dop) : ''}</div>
@@ -565,9 +580,9 @@ function shotParts() {
   const auto = [...Array(P.cs)].map(() => ({ t: 'Cover save' })).concat([...Array(P.cc)].map(() => ({ t: 'Cover save', c: 1 })), P.own ? { t: NALG.IMPERIUM[1] } : []);
   const after = +d.dW - X.dmg;
   const a =
-    `<div class="res"><h4>Attack <span class="mut sm">Hit ${A.h}+</span></h4><div class="dice">${R.a.map((x, i) => dieHtml(x, A.k[i], 'a', i)).join('')}</div>${rrBar('a')}${eqBar('a')}
+    `<div class="res"><h4>Attack <span class="mut sm">Hit ${A.h}+</span></h4><div class="dice">${R.a.map((x, i) => dieHtml(x, A.k[i], 'a', i)).join('')}</div>${rrBar('a')}${eqBar('a')}${manHtml('a')}
  <p class="tally"><b class="c">${A.C}</b> critical · <b>${A.N}</b> normal · <span class="mut">${A.F} fail</span>${A.dev ? ` · <b class="c">${A.dev}</b> Devastating damage immediately` : ''}</p>${effList(A.L)}</div>`;
-  const dd = `<div class="res"><h4>Defence <span class="mut sm">Save ${d.sv}+ · ${P.n} dice</span></h4><div class="dice">${auto.map(x => `<span class="die ${x.c ? 'c' : 'n'} auto" title="${x.t}">D</span>`).join('')}${ds.map((x, i) => dieHtml(x, X.k[i], 'd', i)).join('')}${P.n ? '' : '<span class="hint">No defence dice.</span>'}</div>${rrBar('d')}${eqBar('d')}
+  const dd = `<div class="res"><h4>Defence <span class="mut sm">Save ${d.sv}+ · ${P.n} dice</span></h4><div class="dice">${auto.map(x => `<span class="die ${x.c ? 'c' : 'n'} auto" title="${x.t}">D</span>`).join('')}${ds.map((x, i) => dieHtml(x, X.k[i], 'd', i)).join('')}${P.n ? '' : '<span class="hint">No defence dice.</span>'}</div>${rrBar('d')}${eqBar('d')}${manHtml('d')}
  <p class="tally"><b class="c">${X.CS}</b> critical save · <b>${X.NS}</b> normal</p>${effList(P.L)}</div>`;
   const out = `<div class="res out"><h4>Result</h4>${X.L.length ? `<ul class="sm" style="margin:0 0 6px;padding-left:18px">${X.L.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
  ${X.E.L.length ? effList(X.E.L) : ''}<p class="tally">Through: <b class="c">${X.best.remC}</b> critical × ${X.E.cd} + <b>${X.best.remN}</b> normal × ${X.E.nd}${A.dev ? ` + ${A.dev} Devastating` : ''}</p>
@@ -604,7 +619,7 @@ function fightParts() {
   const A = evalAtk(0, R.a),
     B = evalAtk(1, R.b);
   const blk = (X, grp, dice, lab) =>
-    `<div class="res"><h4>${lab} <span class="mut sm">Hit ${X.h}+</span></h4><div class="dice">${dice.map((x, i) => dieHtml(x, X.k[i], grp, i)).join('')}</div>${rrBar(grp)}${eqBar(grp)}<p class="tally"><b class="c">${X.C}</b> critical · <b>${X.N}</b> normal${X.dev ? ` · <b class="c">${X.dev}</b> Devastating immediately` : ''}</p>${effList(X.L)}</div>`;
+    `<div class="res"><h4>${lab} <span class="mut sm">Hit ${X.h}+</span></h4><div class="dice">${dice.map((x, i) => dieHtml(x, X.k[i], grp, i)).join('')}</div>${rrBar(grp)}${eqBar(grp)}${manHtml(grp)}<p class="tally"><b class="c">${X.C}</b> critical · <b>${X.N}</b> normal${X.dev ? ` · <b class="c">${X.dev}</b> Devastating immediately` : ''}</p>${effList(X.L)}</div>`;
   const a = blk(A, 'a', R.a, 'Attacker'),
     b = blk(B, 'b', R.b, 'Defender');
   if (!R.f) return { a, b, stat: '', f: '' };
@@ -646,7 +661,7 @@ function fightParts() {
       const bru = rl(ws[o], 'bru'),
         two = j => (y => (y ? ' and a ' + kn(y.x.k) + ' one' : ''))(fSecond(F, s, t, j)),
         can = fBlocks(F, s, t);
-      h += `<div class="fch2">${F.bs === s ? '' : `<button class="pri" data-a="d-strike"><b>Strike</b><span>${dm} damage${ih ? ' (' + ih + ')' : hf ? ' (Gory Tenacity)' : ''}: ${nm[o]} ${lw(o)} → ${Math.max(0, lw(o) - dm) || 'incapacitated'}${less}</span></button>`}${can.map(({ x, j }) => `<button data-a="d-block" data-j="${j}"><b>Block</b><span>${nm[o]} loses a ${kn(x.k)} success${two(j)}</span></button>`).join('')}${un(o).length || (bru && t.k !== 'c') || F.fanat === s ? '' : '<button data-a="d-block" data-j="-1"><b>Block nothing</b><span>Use it up without damage</span></button>'}</div>${bru && t.k !== 'c' ? '<p class="hint">Brutal: you cannot block with normal successes.</p>' : ''}`;
+      h += `<div class="fch2">${F.bs === s ? '' : `<button class="pri" data-a="d-strike"><b>Strike</b><span>${dm} damage${ih ? ' (' + ih + ')' : hf ? ' (Gory Tenacity)' : ''}: ${nm[o]} ${lw(o)} → ${Math.max(0, lw(o) - dm) || 'incapacitated'}${less}</span></button>`}${can.map(({ x, j }) => `<button data-a="d-block" data-j="${j}"><b>Block</b><span>${nm[o]} loses a ${kn(x.k)} success${two(j)}</span></button>`).join('')}${un(o).length || (bru && t.k !== 'c') || F.fanat === s ? '' : '<button data-a="d-block" data-j="-1"><b>Block nothing</b><span>Use it up without damage</span></button>'}</div>${F.bs !== s && (ih || hf || less) ? `<p class="hint">Lowers the damage: ${esc([ih || (hf && 'Gory Tenacity'), less && (dr[2] > 1 ? dr[0] : 'Sickening Resilience')].filter(Boolean).join(', '))}.</p>` : ''}${bru && t.k !== 'c' ? '<p class="hint">Brutal: you cannot block with normal successes.</p>' : ''}`;
     } else h += '<p class="hint">Strike inflicts damage at once. Block cancels one success of the enemy; a normal success cannot block a critical one.</p>';
   }
   h += `${F.done && (G_op('a') || G_op('d')) ? `<button class="pri" data-a="d-fapply">Apply damage to the game</button>` : ''}${!F.done ? '<button data-a="d-fend" style="margin-top:6px">End the fight here</button>' : ''}</div>`;
@@ -654,6 +669,7 @@ function fightParts() {
 }
 /* names of both sides in a fight: the operatives, or attacker and defender when none are selected */
 function fNames() {
+  if (FRM) return freeNames();
   const a = G_op('a'),
     b = G_op('d');
   return [a ? a.name + (b && b.name === a.name ? ' (attacker)' : '') : 'Attacker', b ? b.name + (a && b.name === a.name ? ' (defender)' : '') : 'Defender'];
@@ -732,6 +748,7 @@ function diceRoll() {
   };
 }
 function onDiceClick(a, t) {
+  if (freeEl(t)) return freeDo(() => onDiceClick(a, t));
   const d = D(),
     R = d.res,
     /* a step of the guided attack has already called push() */
@@ -771,7 +788,8 @@ function onDiceClick(a, t) {
       if (w) {
         if (w.r[t.dataset.k]) delete w.r[t.dataset.k];
         else w.r[t.dataset.k] = +t.dataset.v || 1;
-        d.res = null;
+        /* the dice stay; only a fight that has begun starts again */
+        if (R && R.f) d.res = null;
       }
       break;
     }
@@ -797,11 +815,14 @@ function onDiceClick(a, t) {
           rrTap(t.dataset.g, +t.dataset.i);
           break;
         }
-        showInfo('rr|' + t.dataset.g + '|' + t.dataset.i);
+        showInfo('rr|' + t.dataset.g + '|' + t.dataset.i + (FRM ? '|free' : ''));
         return false;
       }
       push();
+      /* v0 = the value that was rolled: back to it, the dice counts as unchanged again */
+      if (x.v0 == null) x.v0 = x.v;
       x.v = (x.v % 6) + 1;
+      if (x.v === x.v0) delete x.v0;
       break;
     }
     case 'd-rr': {
@@ -1071,6 +1092,7 @@ function onDiceClick(a, t) {
   return true;
 }
 function onDiceField(t) {
+  if (freeEl(t)) return freeDo(() => onDiceField(t));
   const d = D();
   const path = t.dataset.df || t.dataset.dfi;
   const parts = path.split('.');

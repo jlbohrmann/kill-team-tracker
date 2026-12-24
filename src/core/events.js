@@ -35,6 +35,10 @@ document.addEventListener('click', e => {
     if (onDiceClick(a, t)) flowRender();
     return;
   }
+  if (a.startsWith('fm:')) {
+    if (onFreeClick(a.slice(3), t)) render();
+    return;
+  }
   if (a.startsWith('n:')) {
     if (onNemClick(a.slice(2), t)) flowRender();
     return;

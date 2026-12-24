@@ -93,6 +93,22 @@ const AOD = 'angel-of-death', PM = 'plague-marines', GO = 'goremonger', SA = 'sa
       const p = await open('by hand', [AOD, 'iw'], [PM, 'war']); await p.sht('');
       await p.k('[data-a=at-hand]'); ok((await p.has('#p-dice [data-a=d-roll]')) && !(await p.has('#step [data-a=do]')), 'Dice tab opens, no action in between');
       await p.k('[data-a=at-done]'); ok(await p.has('#step [data-a=do]'), 'finished by hand');
+      /* a Firefight Ploy in the Dice tab: "Use" switches its effect on, there is nothing else to set; the rolled dice stay */
+      const q = await open('by hand: ploy', [AOD, 'aiw'], [PM, 'war']); await q.fgt('b1'); await q.k('[data-a=at-hand]');
+      const dk = c => q.ev(c => { const e = document.querySelector('#p-dice ' + c); if (!e || e.disabled) throw Error('dice tab: ' + c); e.click(); }, c);
+      await dk('[data-a=d-roll]'); await q.ev(() => { D().res.a = [4, 4, 1, 1, 1].map(v => ({ v })); D().res.b = [5, 5, 1, 1].map(v => ({ v })); render(); });
+      const li = () => q.ev(() => { const e = [...document.querySelectorAll('#p-dice li')].find(x => /Shock Assault/.test(x.textContent)); return [...e.querySelectorAll('button:not(.ib)')].map(b => b.textContent.trim()).join('|'); }), has = () => q.ev(() => !!rl(D().aw, 'sho') && !!dFx('sho'));
+      ok((await li()) === 'Use' && !(await has()), 'only the button "Use": ' + (await li()));
+      const id = await q.ev(() => S.cfg.p[0].ploys.find(x => x.n === 'Shock Assault').id), cp = (await q.g()).cp[0];
+      await dk(`[data-a=ploy][data-id="${id}"]`); ok((await has()) && (await q.ev(() => D().res && D().res.a[0].v === 4)), 'Shock Assault is on, the dice are still there'); if (SHOTS) await q.locator('#p-dice').screenshot({ path: path.join(SHOTS, 'hand-ploy.png') });
+      await dk(`[data-a=unploy][data-id="${id}"]`); ok(!(await has()) && (await q.g()).cp[0] === cp, 'taken back with its CP');
+      /* dice changed by hand are marked until they have their old value again */
+      await dk('[data-a=d-tap][data-v=set]'); await dk('.die[data-g=a][data-i="0"]');
+      ok((await q.ev(() => document.querySelectorAll('#p-dice .die.man').length)) === 1 && /Changed by hand: 4 → 5/.test(await q.ev(() => $('p-dice').textContent)), 'changed dice is marked'); if (SHOTS) await q.locator('#p-dice').screenshot({ path: path.join(SHOTS, 'hand-dice.png') });
+      for (let i = 0; i < 5; i++) await dk('.die[data-g=a][data-i="0"]'); ok(!(await q.has('#p-dice .die.man')), 'back at its value: no mark');
+      await dk('.die[data-g=a][data-i="0"]'); await dk('[data-a=d-fstart]'); while (await q.has('#p-dice [data-a=d-strike]')) await dk('[data-a=d-strike]');
+      if (await q.has('#p-dice [data-a=d-fend]')) await dk('[data-a=d-fend]');
+      await dk('[data-a=d-fapply]'); ok(/changed by hand: attack 4 → 5/.test(JSON.stringify((await q.g()).log)), 'and noted in the log');
     },
     async defence() {
       const p = await open('Transhuman, Curse of Rot', [PM, 'war'], [AOD, 'iw']); await p.sht('', 'Boltgun'); await p.next(); await p.dice('a', [6, 6, 4, 1]); await p.next();

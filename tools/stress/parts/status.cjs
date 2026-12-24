@@ -1216,7 +1216,7 @@ const LIMITS = [
     s.ok(/Hardy/.test(await s.run('shown', s.a)), 'the new Chapter Tactic is not shown');
     await s.nextTP();
     const x = await s.run('shown', s.a);
-    s.ok(!/Hardy|Adaptive/.test(x) && /Aggressive/.test(x), 'the ploy is still shown in the next Turning Point');
+    s.ok(!/Hardy|Adaptive/.test(x) && /Aggressive/.test(await s.run('card', s.a)), 'the ploy is still shown in the next Turning Point');
   }],
   ['hot', 'Hot: after the attack one D6 below the Hit stat inflicts twice the result', async s => {
     await s.meet([AoD, 'cap'], [PM, 'mp'], { active: 0 });

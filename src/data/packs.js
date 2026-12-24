@@ -339,11 +339,11 @@ const BEH = {
     tgt: 'Shoot target: not obscured → not in cover → holding an objective → closest → wounded → ready.',
   },
 };
-/* which example mission the "Play example game" buttons open: one per game mode, for player vs player one per Approved Ops year */
+/* which example mission the "Play example game" buttons open: one per game mode, for player vs player one per mission pack */
 const exScn = (mode, pack) => {
   const m = ML(mode);
   if (m !== 'pvp') return m;
-  return { ao24: 'ao24', ao26: 'ao26' }[pack] || 'pvp';
+  return { prelim: 'prelim', ao24: 'ao24', ao26: 'ao26' }[pack] || 'pvp';
 };
 const EQUIP = [
   [

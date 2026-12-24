@@ -41,6 +41,7 @@
     "rules/effects",
     "rules/keywords",
     "rules/glossary",
+    "rules/free-effects",
     "nemesis/data",
     "core/extensions",
     "nemesis/operatives",
@@ -61,6 +62,7 @@
     "dice/reroll",
     "dice/attack",
     "dice/team-helpers",
+    "dice/free",
     "map/layouts",
     "map/mini-map",
     "map/killzone3d",
@@ -88,6 +90,7 @@
     "example/40-nemesis",
     "example/50-ao24",
     "example/60-ao26",
+    "example/70-prelim",
     "example/20-compile"
   ]
 }

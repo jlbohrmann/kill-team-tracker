@@ -125,6 +125,7 @@ function renderPloy() {
   const el = $('p-ploy');
   if (!G) {
     el.innerHTML =
+      freePloyHtml() +
       '<p class="mut">During the game, ploys and equipment are used and ticked off here. A kill team always has all of its ploys.</p>' +
       [0, 1]
         .map(s => {
@@ -139,7 +140,11 @@ function renderPloy() {
         .join('');
     return;
   }
-  let h = '';
+  if (freeIs()) {
+    el.innerHTML = freePloyHtml();
+    return;
+  }
+  let h = freeSw();
   [0, 1].forEach(s => {
     if (s == 1 && pve()) return;
     const p = S.cfg.p[s];
