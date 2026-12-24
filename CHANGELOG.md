@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v37 (2026-12-24)
+- Artifact version: `1798096045-fbae`
+- Artifact SHA-256: `7f7c60a4327023ae…`
+- Nemesis traits and NPO abilities work in the dice helper; NPO turns are guided one question at a time; the winner of the roll-off decides the initiative in all modes; missions against NPOs end as soon as they are decided; secret Scouting in Approved Ops 2024; damage outside of attacks asks who is hit; hints for kill teams that are not legal. All 123 weaknesses of the stress test report are fixed.
+
 ## v36 (2026-12-23)
 - Artifact version: `1798029138-3f5b`
 - Artifact SHA-256: `b591fe0275f33acd…`
