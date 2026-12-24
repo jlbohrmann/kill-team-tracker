@@ -80,6 +80,7 @@ function actBody(a, o, npoTxt, mid) {
   if (a.adj) return h + `<div class="box"><h3>Adjust Doctrine</h3><p class="sm">Select the new doctrine. It applies to your whole team at once.</p>${ployChoices(a.s, 'S', 'Combat Doctrine')}</div>`;
   if (a.dcl) return h + stopHtml(a, o);
   if (a.uaM || a.sgvl || a.abM) h += [a.uaM, a.sgvl, a.abM].filter(Boolean).map(x => `<p class="sm"><b>${esc(x)}</b></p>`).join('');
+  h += plAsk();
   if (a.endQ) return h + endAsk(a, o, X.apl - ap);
   if (a.int && ap) return h + lastBtn(o, 1);
   if (a.cr == null) h += crAsk(o);

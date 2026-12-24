@@ -101,6 +101,19 @@ details.box>summary,details.sm>summary,details.fold>summary{padding:6px 0;min-he
 .mpb{display:grid;gap:3px;align-content:start;padding:4px;font-size:14px;line-height:1.25;text-align:center}.mpb.on{border-color:var(--ink);background:var(--ink);color:#1a1c19;font-weight:600}.mpb.on b{color:inherit!important}
 .mmap{display:block;width:100%;height:auto;border-radius:5px}
 #kzinfo h3{font-size:24px}
+/* placing equipment, markers and tokens: panel under the map, chips of the pieces (dashed = not on the map yet) */
+.pl-on #kz{height:clamp(240px,calc(100vh - 350px),420px);height:clamp(240px,calc(100dvh - 350px),420px)}@media(max-width:560px){.pl-on #kz{height:clamp(240px,calc(100vh - 350px),350px);height:clamp(240px,calc(100dvh - 350px),350px)}}
+#kzwrap{scroll-margin-top:52px}#kzplace{margin-top:8px;scroll-margin-bottom:12px}#kzplace .hint{margin:2px 0 4px}
+.plh{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:17px}.plh .ib{margin:0 4px 0 0}
+.plcs{display:flex;flex-wrap:wrap;gap:0 14px;font-size:14px;color:var(--mut);margin-bottom:8px}.plcs .plx{color:#ffb4ab;font-weight:600}
+.plctl{display:flex;gap:14px;align-items:flex-start}
+.plpad{display:grid;grid-template-columns:repeat(3,46px);gap:4px;flex:none}.plpad button{min-height:42px;padding:0;font-size:20px;line-height:1}.plpad [data-v=u]{grid-column:2}.plpad [data-v=l]{grid-column:1}
+.plside{display:grid;gap:6px;min-width:0}.plseg{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.plseg .sm{min-width:44px}.plseg button{min-height:40px;padding:4px 10px;font-size:14px}
+.plend{margin-top:10px}
+.plw{display:flex;flex-wrap:wrap;gap:6px}.plr{margin:6px 0 10px}.plr>b{display:block;margin-bottom:4px}.plsp{flex:1}
+.plq{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:3px 11px;font-size:14px;border-radius:99px;border-style:dashed;background:transparent;text-align:left}.plq.pls{border-style:solid;background:#3a3f36}
+.plask .plw{margin:8px 0}.plask .row{margin:8px 0}
+@media(min-width:981px){#kzinfo .plask{display:none}}
 #kzinfo ul{margin:6px 0;padding-left:20px}
 .legend{position:absolute;left:10px;right:10px;top:8px;font-size:12px;color:#d9d3c0;text-shadow:0 1px 2px #000;pointer-events:none}
 .opgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}

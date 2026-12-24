@@ -1,2 +1,134 @@
-/* ui/placing: Asking for what has to be placed on the map, list of it in the Killzone tab */
-const tmkBox = () => "";
+/* ui/placing: Placing equipment, markers and tokens on the map: panel under the map, prompts at the right moment, list in the Killzone tab.
+   What exists when and the official conditions: rules/placing; finger, arrows and drawing: map/killzone3d */
+const plIco = M => `<span class="tkbn" style="--t:${esc(M.col)}">${tokSvg(M, 1)}</span>`;
+const plWhoTag = s => (s < 0 ? '' : `<span class="sm" style="color:${col(s)}">${esc(pname(s))}</span>`);
+const plIb = M => (M.info ? ib(M.info, M.n + ' explain') : '');
+const plCap = t => t[0].toUpperCase() + t.slice(1);
+/* ---------- panel under the map while something is being placed; P = {s, k, M, x, y, z, r} ---------- */
+const plBad = P => plCheck(P.s, P.M, P).some(c => c.ok === false);
+const plOkTxt = P => (plBad(P) ? 'Place it anyway' : 'Done');
+/* the conditions of its place: ✓ kept, ✗ broken with the distance now, ? not decided yet */
+const plHints = P =>
+  plCheck(P.s, P.M, P)
+    .filter(c => c.k !== 'free' || c.ok === false)
+    .map(c => (c.ok === false ? `<span class="plx">✗ ${esc(plCap(c.t))}${c.d == null ? '' : ` (now ${(Math.floor(c.d * 10 + 0.001) / 10).toFixed(1)}"${c.n ? ' to ' + esc(c.n) : ''})`}</span>` : `<span>${c.ok ? '✓' : '?'} ${esc(plCap(c.t))}</span>`))
+    .concat(P.M.h ? `<span>On the table: ${esc(P.M.h)}</span>` : [])
+    .join('');
+function plPanel(P, heights, step) {
+  const M = P.M,
+    e = tmkGet(P.s, P.k),
+    b = (c, v, lab, x) => `<button type="button" data-kz="${c}" data-v="${v}" ${x || ''}>${lab}</button>`,
+    seg = (lab, c, cur, l) => `<div class="plseg"><span class="sm mut">${lab}</span><div class="seg" role="group" aria-label="${lab}">${l.map(([v, t]) => b(c, v, t, `class="${v === cur ? 'on' : ''}" aria-pressed="${v === cur}"`)).join('')}</div></div>`;
+  return `<div class="plh">${plIco(M)}<b>${esc(M.n)}</b>${plIb(M)}${plWhoTag(P.s)}</div>
+ <p class="hint">Tap its place or drag it by the round handle.${M.wall ? ' It always stands against a wall or the edge of a floor.' : ''}</p>
+ <div id="plhint" class="plcs">${plHints(P)}</div>
+ <div class="plctl"><div class="plpad" role="group" aria-label="Move">${b('pl-mv', 'u', '↑', 'aria-label="Up"')}${b('pl-mv', 'l', '←', 'aria-label="Left"')}${b('pl-mv', 'd', '↓', 'aria-label="Down"')}${b('pl-mv', 'r', '→', 'aria-label="Right"')}</div>
+ <div class="plside">${seg('Step', 'pl-st', step, [[0.1, '0.1"'], [0.5, '0.5"'], [1, '1"']])}${
+   heights.length ? seg('Height', 'pl-lv', heights.find(z => Math.abs(z - P.z) < 0.02), heights.map(z => [z, z ? z + '"' : 'Floor'])) : ''
+ }${M.b && !M.wall ? `<div class="plseg"><span class="sm mut">Turn</span><div class="row">${b('pl-rot', 15, '↺ 15°')}${b('pl-rot', -15, '↻ 15°')}</div></div>` : ''}</div></div>
+ <div class="row plend"><button type="button" class="pri" id="plok" data-kz="pl-ok">${plOkTxt(P)}</button>${
+   (M.free || P.s < 0) && !(e && e.c != null) ? '' : `<button type="button" data-kz="pl-no">${e && e.mv ? 'Leave it there' : 'Not on the map'}</button>`
+ }<button type="button" data-kz="pl-x">Cancel</button></div>`;
+}
+/* afterwards: stay at the map while more is waiting, otherwise back to the step that asked */
+function plAfter(P, c) {
+  render();
+  const more = plDue().length || plWhich().length;
+  if (P.back && !(more && c !== 'pl-x') && innerWidth <= 980) $('step').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+/* ---------- a thing on the map is tapped ---------- */
+function plSelHtml(v) {
+  const [s, k] = v.split('|'),
+    M = plDef(+s, k),
+    m = tmkGet(+s, k);
+  if (!M || !plStands(m)) return '';
+  const st = plState(+s, M),
+    I = M.info && infoContent(M.info);
+  return `<h3 class="plh">${plIco(M)}${esc(M.n)} ${plWhoTag(+s)}</h3>${st || m.z ? `<p class="sm">${[st && plCap(st), m.z && `Stands ${m.z}" above the killzone floor`].filter(Boolean).join(' · ')}</p>` : ''}${
+    M.t ? `<p>${esc(M.t)}</p>` : I ? I.h : ''
+  }<div class="row"><button data-kz="tmk-put" data-v="${esc(v)}">Move it</button><button data-kz="tmk-del" data-v="${esc(v)}">Take it off the map</button></div>`;
+}
+/* ---------- list in the Killzone tab ---------- */
+function plChip(s, M) {
+  const m = plEnt(s, M),
+    c = plCarrier(m),
+    st = plState(s, M),
+    v = esc(s + '|' + M.k);
+  if (m && m.gone) return '';
+  return plStands(m)
+    ? `<button type="button" class="plq pls" data-kz="tmk-sel" data-v="tmk:${v}">${plIco(M)}${esc(M.n)}${st ? ' · ' + esc(st) : ''}</button>`
+    : `<button type="button" class="plq" data-kz="tmk-put" data-v="${v}">${plIco(M)}${esc(M.n)}${c ? ' · ' + esc(c.name) + ' carries it' : ''}</button>`;
+}
+/* the next free number for a marker that the app doesn't know */
+const plNewFree = s => 'free' + (Math.max(0, ...plFree(s).map(M => +M.k.slice(4))) + 1);
+function tmkBox() {
+  const G = g();
+  if (!G || !plMap() || !plSetOn()) return '';
+  return `${G.step === 'pre-deploy' ? plSetup() : plAsk()}<div class="box tmkb"><h3>On the map</h3>${PLS.filter(s => s < 0 || S.cfg.p[s] && !(s && pve()))
+    .map(s => [s, tmkDefs(s).map(M => plChip(s, M)).join('')])
+    .filter(([s, h]) => s >= 0 || h)
+    .map(([s, h]) => `<div class="plr">${s < 0 ? '<b class="sm">Objective markers</b>' : `<b class="sm" style="color:${col(s)}">${esc(pname(s))}</b>`}<div class="plw">${h}${s < 0 ? '' : `<button type="button" class="plq" data-kz="tmk-put" data-v="${s}|${plNewFree(s)}">＋ Other marker</button>`}</div></div>`)
+    .join('')}<p class="hint">Dashed: not on the map yet. Tap a name to place, move or remove it.</p>${G.plOff ? '<button type="button" class="mini" data-a="pl-on">Ask me again at the right moment</button>' : ''}</div>`;
+}
+/* ---------- prompts ---------- */
+const plGo = (s, M) => `<button type="button" class="plq" data-a="pl-go" data-v="${esc(s + '|' + M.k)}">${plIco(M)}${esc(M.n)}</button>`;
+/* set up: whose turn is it? Piece by piece, the player with the initiative first; who has nothing left is passed over */
+function plTurnNow(due) {
+  const G = g(),
+    left = s => due.filter(x => x.s === s).length,
+    f = pve() || G.setupWin == null ? 0 : G.setupWin,
+    done = s => tmkDefs(s).filter(M => M.set).length - left(s),
+    t = done(f) <= done(1 - f) ? f : 1 - f;
+  return left(t) ? t : left(1 - t) ? 1 - t : null;
+}
+/* step Set up: the equipment */
+function plSetup() {
+  const G = g();
+  if (!plMap() || G.plOff || ![0, 1].some(s => tmkDefs(s).some(M => M.set))) return '';
+  const due = plDue().filter(x => x.M.set),
+    t = plTurnNow(due);
+  return `<div class="box plask"><h3>Equipment set up before the battle</h3>${
+    t == null
+      ? '<p class="sm">✓ Every piece is on the map.</p>'
+      : `<p><b style="color:${col(t)}">${esc(pname(t))}</b> places ${due.length === 1 ? 'the last' : 'the next'} piece, on the table and on the map:</p><div class="plw">${due.filter(x => x.s === t).map(x => plGo(t, x.M)).join('')}</div><button type="button" class="mini" data-a="pl-off">Go on without the map</button>`
+  }</div>`;
+}
+/* everything else: what has just come into play, has been dropped or has to be moved, and which marker something is about */
+function plAsk() {
+  if (!g() || g().step === 'pre-deploy') return '';
+  const due = plDue(),
+    q = plWhich();
+  if (!due.length && !q.length) return '';
+  return `<div class="box plask"><h3>On the map</h3>${due
+    .map(({ s, M }) => {
+      const m = plEnt(s, M),
+        v = esc(s + '|' + M.k);
+      return `<div class="row">${plIco(M)}<b>${esc(M.n)}</b>${plIb(M)}${plWhoTag(s)}<span class="plsp"></span><button type="button" class="pri" data-a="pl-go" data-v="${v}">${m && m.mv ? 'Move' : 'Place'}</button><button type="button" data-a="pl-no" data-v="${v}">Skip</button></div>`;
+    })
+    .join('')}${q
+    .map(x => `<p class="ask">${esc(x.t)}</p><div class="plw">${x.o.map(([v, n]) => `<button type="button" class="plq" data-a="pl-w" data-e="${x.e}" data-v="${esc(v)}">${esc(n)}</button>`).join('')}<button type="button" class="plq" data-a="pl-w" data-e="${x.e}" data-v="-">${x.no || 'Skip'}</button></div>`)
+    .join('')}<button type="button" class="mini" data-a="pl-off">Go on without the map</button></div>`;
+}
+/* objective markers that the players place themselves (Preliminary Ops, some Nemesis missions) */
+function plMkBox() {
+  const l = plMap() && plMkSet() ? tmkDefs(-1).filter(M => M.set) : [];
+  return l.length ? `<div class="box plask"><h3>Objective markers</h3><p class="sm">You place them yourselves, the map shows an example. Tap a marker to move it to its real place.</p><div class="plw">${l.map(M => plGo(-1, M)).join('')}</div></div>` : '';
+}
+function onPlClick(a, t) {
+  const G = g(),
+    v = t.dataset.v;
+  if (a === 'go') {
+    S.tab = 'kz';
+    render();
+    K.place(v, { map: 1, back: 1 });
+    return;
+  }
+  if (a === 'no') plSkip(...v.split('|').map((x, i) => (i ? x : +x)));
+  if (a === 'w') {
+    push();
+    plWhichSet(t.dataset.e, v);
+  }
+  if (a === 'off') G.plOff = 1;
+  if (a === 'on') delete G.plOff;
+  render();
+}

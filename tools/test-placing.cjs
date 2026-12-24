@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Placing markers, tokens and equipment on the map (src/rules/placing.js, src/ui/placing.js, map/killzone3d): what can be placed when, the official
    conditions of each thing, upper floors, ladders against walls, touch, buttons, taking back.
-   node tools/test-placing.cjs [--file F] [--only TEXT] [--shots DIR]   (default file: source/artifact.html) */
+   node tools/test-placing.cjs [--file F] [--only TEXT] [--part 1/3] [--shots DIR]   (default file: source/artifact.html; parts can run side by side) */
 const { chromium } = require('playwright');
 const path = require('path'),
   fs = require('fs'),
@@ -22,6 +22,7 @@ let br;
 const errs = [];
 async function open(x = {}) {
   const p = await (await br.newContext(VP[x.size || 'pc'])).newPage();
+  p.setDefaultTimeout(4000);
   await p.route(/^https?:/, r => r.abort());
   p.on('pageerror', e => errs.push(now + ': ' + e.message + ' ' + String(e.stack).split('\n').slice(1, 3).join(' ')));
   await p.goto('file://' + TMP);
@@ -217,7 +218,7 @@ T['a marker by finger and with the arrows'] = async () => {
     if (size === 'pc') { const c0 = await px(0, 0); await drag(await px(25, 18), [40, 0]); await p.waitForTimeout(300); ok(near(await pos(), b, 0.001) && (await px(0, 0))[0] > c0[0] + 20, 'a drag elsewhere moves the map'); }
     await btn('pl-ok');
     ok(!(await p.isVisible('#kzplace')), 'Done closes the panel');
-    ok(near(await p.ev(() => { const m = tmkGet(0, 'ammo'); return [m.x, m.y]; }), b, 0.02), 'saved');
+    ok(near(await p.ev(() => { const m = tmkGet(0, 'ammo'); return [m.x, m.y]; }), b.slice(0, 2), 0.02), 'saved');
     same(await p.ev(h => [S.hist.length - h, (undo(), render(), !!tmkGet(0, 'ammo'))], h0), [1, false], 'one step for undo');
     /* cancel leaves everything as it was */
     await p.ev(() => K.place('0|ammo'));
@@ -225,6 +226,31 @@ T['a marker by finger and with the arrows'] = async () => {
     await btn('pl-x');
     same(await p.ev(h => [S.hist.length - h, !!tmkGet(0, 'ammo')], h0), [0, false], 'Cancel');
     if (SHOTS) { await p.ev(() => K.place('0|ammo')); await p.waitForTimeout(200); await p.screenshot({ path: path.join(SHOTS, `placing-${size}.png`) }); }
+  }
+};
+T['every piece has its symbol on the map'] = async () => {
+  for (const size of ['phone', 'pc']) {
+    now = 'every piece has its symbol on the map, ' + size;
+    const p = await open({ size, equip: [ALL.concat('f:Gory Totem'), ALL], step: 'pre-deploy' });
+    const n = await p.ev(() => {
+      [0, 1].forEach(s => tmkDefs(s).forEach(M => { const P = plStart(s, M); tmkPut(s, M.k, P.x, P.y, P.z, P.r); }));
+      S.tab = 'kz'; render(); K.cmd('map');
+      return tmkOn().length;
+    });
+    await p.waitForTimeout(300);
+    const t = await p.evaluate(() => KTK.tags().filter(t => /^tmk/.test(t[4])));
+    same(new Set(t.map(x => x[4])).size, n, 'symbols');
+    const b = t.flatMap((a, i) => t.slice(i + 1).filter(c => a[4] !== c[4] && a[0] < c[0] + c[2] - 3 && c[0] < a[0] + a[2] - 3 && a[1] < c[1] + c[3] - 3 && c[1] < a[1] + a[3] - 3).map(c => a[4] + ' / ' + c[4]));
+    ok(b.length <= 2, 'they cover each other: ' + b.join(', '));
+    const L = await p.evaluate(() => KTK.tags().filter(t => t[4] === 'tmk:0|razor')[0]), r = await p.evaluate(() => { document.getElementById('kz').scrollIntoView({ block: 'center' }); const r = document.getElementById('kz').getBoundingClientRect(); return [r.x, r.y]; });
+    const q = [r[0] + L[0] + L[2] / 2, r[1] + L[1] + L[3] / 2];
+    await (size === 'phone' ? p.touchscreen.tap(...q) : p.mouse.click(...q));
+    await p.waitForTimeout(100);
+    const x = await p.textContent('#kzinfo');
+    ok(/Razor Wire/.test(x) && /Anna/.test(x) && /Move it/.test(x) && x.length > 80, 'a tap explains it: ' + x.slice(0, 90));
+    await p.click('#kzinfo [data-kz="tmk-del"]');
+    same(await p.ev(() => [tmkOn().length, tmkGet(0, 'razor').no, !!document.querySelector('#kzinfo [data-kz="tmk-put"][data-v="0|razor"]')]), [n - 1, 1, true], 'taken off the map, still in the list');
+    if (SHOTS) await p.screenshot({ path: path.join(SHOTS, `symbols-${size}.png`) });
   }
 };
 T['arrows follow the screen when the map is turned'] = async () => {
@@ -236,9 +262,10 @@ T['arrows follow the screen when the map is turned'] = async () => {
     await p.ev(() => KTK.plTo(16, 5, 0));
     await p.ev(() => K.cmd('pl-st', { dataset: { v: '1' } }));
     for (const [k, i, s] of [['u', 1, -1], ['d', 1, 1], ['l', 0, -1], ['r', 0, 1]]) {
-      const a = await pos(), A = await px(...a);
+      const at = q => p.evaluate(q => KTK.at(...q), q);
+      const a = await pos(), A = await at(a);
       await btn('pl-mv', k);
-      const b = await pos(), B = await px(...b);
+      const b = await pos(), B = await at(b);
       ok((B[i] - A[i]) * s > 4 && Math.abs(B[1 - i] - A[1 - i]) < Math.abs(B[i] - A[i]), `${view}: arrow ${k} moves it ${[a, b].join(' to ')}, on the screen ${[B[0] - A[0], B[1] - A[1]].map(Math.round)}`);
     }
   }
@@ -292,12 +319,190 @@ T['a barricade is turned'] = async () => {
   await p.keyboard.press('ArrowRight');
   ok((await pos())[0] > 16, 'arrow keys on a PC: ' + (await pos()));
   await btn('pl-no');
-  same(await p.ev(() => [tmkGet(0, 'lbar1').no, tmkOn().length, plDue().some(x => x.M.k === 'lbar1')]), [1, 0, false], 'not on the map: not asked again');
+  same(await p.ev(() => [tmkGet(0, 'lbar1').no, tmkOn().length, plDue().some(x => x.s === 0 && x.M.k === 'lbar1')]), [1, 0, false], 'not on the map: not asked again');
+};
+/* ---------- prompts at the right moment ---------- */
+const ask = p => p.evaluate(() => { const b = document.querySelector('#step .plask'); return b ? b.innerText.replace(/\s+/g, ' ').trim() : ''; });
+const names = p => p.$$eval('#step .plask [data-a="pl-go"].plq', l => l.map(b => b.textContent.trim()));
+const place = async (p, sel) => { await p.click('#step .plask ' + sel); await p.waitForTimeout(80); await p.click('#kzplace [data-kz="pl-ok"]'); await p.waitForTimeout(60); };
+const on = p => p.ev(() => tmkOn().map(x => x.m.s + '|' + x.m.k.replace(/^(ov|smk).*/, '$1')).sort());
+/* the first operative of Anna is active and may act */
+const active = (p, x = {}) => p.ev(x => { const o = S.g.ops[0][0]; startAct(0, o.id); Object.assign(S.g.act, { ok: 1, cr: 0 }); Object.assign(o, x); render(); }, x);
+T['set up: piece by piece, the player with the initiative first'] = async () => {
+  const p = await open({ size: 'phone', equip: [['ammo', 'ladder'], ['mines']], step: 'pre-deploy', g: { setupWin: 1 } });
+  const who = () => p.evaluate(() => (document.querySelector('#step .plask p b') || {}).textContent || '');
+  same([await who(), await names(p)], ['Ben', ['Mines']], 'the player with the initiative begins');
+  ok(!/Equipment set up before/.test(await p.textContent('#step ol.ck')), 'the check list does not repeat it');
+  await p.click('#step .plask [data-a="pl-go"]');
+  await p.waitForTimeout(80);
+  same(await p.ev(() => [S.tab, KTK.pl().v, document.querySelector('#kzbar [data-kz="map"]').className]), ['kz', '1|mines', 'on'], 'a tap opens the map view');
+  await p.click('#kzplace [data-kz="pl-ok"]');
+  same([await who(), await names(p)], ['Anna', ['Ammo Cache', 'Ladder 1', 'Ladder 2']], 'then Anna');
+  ok(await p.isVisible('#kzinfo .plask [data-v="0|ammo"]'), 'on a phone the next choice stands under the map');
+  await place(p, '[data-v="0|ammo"]');
+  same([await who(), await names(p)], ['Anna', ['Ladder 1', 'Ladder 2']], 'Ben has nothing left');
+  await place(p, '[data-v="0|ladder2"]');
+  await place(p, '[data-v="0|ladder1"]');
+  ok(/Every piece is on the map/.test(await ask(p)), 'everything is placed');
+  same(await on(p), ['0|ammo', '0|ladder1', '0|ladder2', '1|mines'], 'on the map');
+  /* without the map */
+  const q = await open({ equip: [['ammo'], ['mines']], step: 'pre-deploy' });
+  await q.click('#step [data-a="pl-off"]');
+  ok(!(await ask(q)) && /Equipment set up before/.test(await q.textContent('#step ol.ck')), 'without the map: the check list has it again');
+  await q.ev(() => { S.tab = 'kz'; render(); });
+  await q.click('#kzinfo [data-a="pl-on"]');
+  ok(/Anna places/.test(await ask(q)), 'prompts can be switched on again');
+};
+T['set up in the modes against NPOs'] = async () => {
+  for (const [n, cfg] of [['Joint Ops', { mode: 'pve', layout: 'ao26-volkus-1' }], ['Nemesis Joint Ops', { mode: 'njo' }], ['Nemesis Ops', { mode: 'nvs' }]]) {
+    now = 'set up in the modes against NPOs, ' + n;
+    const p = await open({ cfg, equip: [['ammo', 'mines'], ['ammo']], step: 'pre-deploy' });
+    const l = await names(p);
+    ok(l.includes('Ammo Cache'), 'equipment is asked for: ' + l + (await p.ev(() => effLay())));
+    await place(p, '[data-v="0|ammo"]');
+    ok((await on(p)).includes('0|ammo'), 'placed');
+    same(await names(p), n === 'Nemesis Ops' ? ['Ammo Cache'] : ['Mines'], 'next');
+  }
+};
+T['markers of mission actions and gambits'] = async () => {
+  const p = await open({ size: 'phone', step: 'fire' });
+  await active(p);
+  await p.ev(() => { opAdd({ k: 'Place Device', s: 0, id: S.g.act.id }); render(); });
+  ok(/Device Marker/.test(await ask(p)) && /Anna/.test(await ask(p)), 'asked for at once: ' + (await ask(p)));
+  await place(p, '[data-a="pl-go"]');
+  same([await ask(p), await on(p)], ['', ['0|ov']], 'placed, no more question');
+  await p.ev(() => { opAdd({ k: 'Plant Banner', s: 1, id: S.g.ops[1][0].id }); render(); });
+  ok(/Banner/.test(await ask(p)) && /Ben/.test(await ask(p)), "Ben's banner");
+  await p.click('#step .plask [data-a="pl-no"]');
+  same([await ask(p), (await on(p)).length], ['', 1], 'Skip: not asked again');
+  /* every marker of the table can be placed; the suggested place keeps to its conditions */
+  const r = await p.ev(() => Object.keys(PLOV).flatMap(k => {
+    const [t, n] = /:/.test(k) ? k.split(':') : [k, null];
+    /* the pack and the Tac Op or Crit Op it belongs to */
+    const has = x => x === n || (!n && ((OPST[x] || OPSC[x] || {}).act || []).some(d => d.k === k));
+    const own = ['ao26', 'ao25'].flatMap(q => Object.values(PACKS[q].tac).flat().filter(x => has(x[0])).map(x => [q, x[0]]))[0], crit = ['ao26', 'ao25'].flatMap(q => PACKS[q].crit.filter(x => has(x[0])).map(x => [q, x[0]]))[0];
+    if (!own && !crit) return [k + ': belongs to no op'];
+    S.cfg.pack = (own || crit)[0];
+    S.cfg.p[0].tac = own ? own[1] : '__c';
+    S.cfg.crit = crit ? crit[1] : 'Secure';
+    S.g.ov = []; S.g.tmk = [];
+    opAdd(Object.assign({ k: t, s: 0, id: S.g.ops[t === 'inc' ? 1 : 0][0].id }, n ? { n, v: 1 } : {}));
+    const l = tmkDefs(0), out = [];
+    if (l.length !== (PLOV[k].x || 1)) out.push(k + ': ' + l.length + ' markers');
+    l.forEach(M => {
+      const P = plStart(0, M), b = P && plCheck(0, M, P).filter(c => c.ok === false).map(c => c.k);
+      if (!P || b.length) out.push(M.n + ': ' + b);
+      if (P) tmkPut(0, M.k, P.x, P.y, P.z, P.r);
+      if (!M.info || !infoContent(M.info)) out.push(M.n + ': no rule text ' + M.info);
+    });
+    return out;
+  }));
+  same(r, [], 'markers of all ops');
+};
+T['which marker is meant'] = async () => {
+  const p = await open({ step: 'fire' });
+  await active(p);
+  await p.ev(() => {
+    opAdd({ k: 'gam', n: 'Flare Signal', s: 0 });
+    tmkDefs(0).forEach((M, i) => tmkPut(0, M.k, 10 + 6 * i, 16));
+    opAdd({ k: 'Flare', s: 0, id: S.g.act.id, v: 0 });
+    render();
+  });
+  ok(/Which flare site is fired\?/.test(await ask(p)), 'question: ' + (await ask(p)));
+  await p.click('#step .plask [data-a="pl-w"]:nth-of-type(2)');
+  same(await p.ev(() => tmkDefs(0).map(M => plState(0, M))), [null, 'fired'], 'the second one is fired');
+  same(await ask(p), '', 'answered');
+  await p.ev(() => { opAdd({ k: 'Flare', s: 0, id: S.g.act.id, v: 0 }); render(); });
+  same([await ask(p), await p.ev(() => tmkDefs(0).map(M => plState(0, M)))], ['', ['fired', 'fired']], 'only one is left: no question');
+};
+T['Pick Up Marker and Place Marker in an activation'] = async () => {
+  const p = await open({ size: 'phone', equip: [['f:Bloody Cadaver'], []], step: 'fire' });
+  await p.ev(() => { opAdd({ k: 'Plant Banner', s: 1, id: S.g.ops[1][0].id }); tmkPut(0, 'cadaver', 13, 4.5); tmkPut(1, tmkDefs(1)[0].k, 15, 6); });
+  await active(p);
+  await p.click('#step [data-a="do"][data-k="pick"]');
+  ok(/Which marker/.test(await ask(p)) && /Bloody Cadaver/.test(await ask(p)) && /Banner/.test(await ask(p)) && /Another one/.test(await ask(p)), 'which one? ' + (await ask(p)));
+  await p.click('#step .plask [data-a="pl-w"][data-v="0|cadaver"]');
+  same([await on(p), await p.ev(() => plHeld(S.g.ops[0][0]).map(x => x.k)), await ask(p)], [['1|ov'], ['cadaver'], ''], 'it carries the cadaver');
+  await p.click('#step [data-a="undoact"][data-act="pick"]');
+  same([await on(p), await p.ev(() => [(S.g.ops[0][0].tok || {}).carry || 0, tmkGet(0, 'cadaver').x])], [['0|cadaver', '1|ov'], [0, 13]], 'taken back: it is where it was');
+  /* only one marker on the map: no question */
+  await p.ev(() => { tmkDel(1, tmkDefs(1)[0].k); render(); });
+  await p.click('#step [data-a="do"][data-k="pick"]');
+  same([await on(p), await ask(p)], [[], ''], 'only one marker: no question');
+  /* next activation: it places the marker */
+  await p.ev(() => { S.g.act = null; S.g.ops[0][0].st = 'R'; });
+  await active(p);
+  await p.click('#step [data-a="do"][data-k="place"]');
+  ok(/Bloody Cadaver/.test(await ask(p)), 'Place Marker: where? ' + (await ask(p)));
+  await place(p, '[data-a="pl-go"]');
+  same([await on(p), await ask(p)], [['0|cadaver'], ''], 'placed');
+  await p.click('#step [data-a="undoact"][data-act="place"]');
+  same([await on(p), await p.ev(() => plHeld(S.g.ops[0][0]).map(x => x.k))], [[], ['cadaver']], 'taken back: it still carries it');
+  /* the operative is incapacitated */
+  await p.ev(() => { S.g.act = null; const o = S.g.ops[0][0]; o.w = 0; o.inc = true; render(); });
+  ok(/Bloody Cadaver/.test(await ask(p)), 'incapacitated: the marker has to be placed');
+};
+T['smoke and the portable barricade'] = async () => {
+  const p = await open({ size: 'phone', equip: [['smoke', 'pbar'], []], step: 'fire' });
+  await p.ev(() => tmkPut(0, 'pbar', 16, 6));
+  await active(p);
+  await p.ev(() => { eaDo(S.g.act, S.g.ops[0][0], 'smoke'); render(); });
+  ok(/Smoke/.test(await ask(p)), 'Smoke Grenade: where is the marker? ' + (await ask(p)));
+  await place(p, '[data-a="pl-go"]');
+  same(await on(p), ['0|pbar', '0|smk'], 'smoke is on the map');
+  await p.click('#step [data-a="undoact"][data-act="ua:smoke"]');
+  same(await on(p), ['0|pbar'], 'taken back');
+  await p.ev(() => { eaDo(S.g.act, S.g.ops[0][0], 'pbar'); render(); });
+  ok(/Portable Barricade/.test(await ask(p)) && /Move/.test(await ask(p)), 'Move with Barricade: ' + (await ask(p)));
+  await p.click('#step .plask [data-a="pl-go"]');
+  await p.waitForTimeout(80);
+  same(await p.evaluate(() => { const q = KTK.pl(); return [q.x, q.y]; }), [16, 6], 'it starts where it stands');
+  /* a free place in the territory of Ben */
+  const [x, y] = await p.ev(() => { for (let y = 13; y < 18; y += 0.5) for (let x = 3; x < 27; x += 0.5) if (plCheck(0, plDef(0, 'pbar'), { x, y, z: 0, r: 0 }).every(c => c.ok)) return [x, y]; });
+  await p.evaluate(q => KTK.plTo(...q, 0), [x, y]);
+  ok(!(await p.$('#kzplace .plx')) && !/territory/.test(await p.textContent('#plhint')), 'it may leave the own territory: ' + (await p.textContent('#plhint')));
+  await p.click('#kzplace [data-kz="pl-ok"]');
+  same([await ask(p), await p.ev(() => tmkGet(0, 'pbar').x)], ['', x], 'moved');
+  await p.click('#step [data-a="undoact"][data-act="rep"]');
+  same(await p.ev(() => { const m = tmkGet(0, 'pbar'); return [m.x, m.y, m.mv || 0]; }), [16, 6, 0], 'taken back: at its old place');
+};
+T['objective markers that are carried'] = async () => {
+  const p = await open({ size: 'phone', cfg: { pack: 'ao25', layout: 'ao25-volkus-1', crit: 'Energy Cells' }, step: 'fire' });
+  await active(p);
+  await p.ev(() => { const a = S.g.act, o = S.g.ops[0][0]; a.opp = { k: 'Pick up objective marker', m: 1 }; opCommit(a, o); render(); });
+  same(await p.ev(() => mkNow().map(m => m.off)), ['', 'carried', ''], 'carried');
+  same(await ask(p), '', 'nothing to place');
+  await p.ev(() => { S.g.act = null; S.g.ops[0][0].st = 'R'; });
+  await active(p);
+  await p.click('#step [data-a="do"][data-k="place"]');
+  ok(/Objective 2/.test(await ask(p)), 'Place Marker: ' + (await ask(p)));
+  await p.click('#step .plask [data-a="pl-go"]');
+  await p.waitForTimeout(80);
+  await p.evaluate(() => KTK.plTo(13, 4.5, 0));
+  await p.click('#kzplace [data-kz="pl-ok"]');
+  same(await p.ev(() => { const m = mkNow()[1]; return [m.off, m.x, m.y]; }), ['', 13, 4.5], 'at its new place');
+};
+T['objective markers that the players place themselves'] = async () => {
+  for (const [n, cfg, c] of [['Preliminary Ops', { pack: 'prelim', layout: 'ao26-volkus-1' }, 3], ['Territorial Gains', { mode: 'nvs', nv: 'no1' }, 3], ['Counterassault', { mode: 'nvs', nv: 'no3' }, 2], ['Fracture Defences', { mode: 'nvs', nv: 'no4' }, 3], ['Approved Ops', {}, 0], ['Flanking Strike', { mode: 'nvs', nv: 'no2' }, 0]]) {
+    now = 'objective markers that the players place themselves, ' + n;
+    const p = await open({ cfg, step: 'pre-setup' });
+    same((await names(p)).length, c, 'markers to place');
+    if (!c) continue;
+    await p.click('#step .plask [data-v="-1|obj0"]');
+    await p.waitForTimeout(80);
+    ok((await p.textContent('#plhint')).length > 20, 'conditions: ' + (await p.textContent('#plhint')));
+    await p.evaluate(() => KTK.plTo(14, 5, 0));
+    await p.click('#kzplace [data-kz="pl-ok"]');
+    same(await p.ev(() => { const m = mkNow()[0]; return [m.x, m.y, m.moved]; }), [14, 5, 1], 'moved');
+    /* a new game starts with the places of the map */
+    same(await p.ev(() => { startGame(); return mkNow()[0].moved || 0; }), 0, 'new game');
+  }
 };
 (async () => {
   br = await chromium.launch();
-  for (const k of Object.keys(T)) {
-    if (ONLY && !k.toLowerCase().includes(ONLY)) continue;
+  const [pa, pn] = arg('part', '1/1').split('/').map(Number);
+  for (const [i, k] of Object.keys(T).entries()) {
+    if (i % pn !== pa - 1 || (ONLY && !k.toLowerCase().includes(ONLY))) continue;
     now = k;
     try { await T[k](); } catch (e) { ok(false, 'stopped: ' + String(e.message).split('\n')[0]); }
   }

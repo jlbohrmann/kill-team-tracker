@@ -10,13 +10,13 @@
 const PLR = 0.4,
   PLM = 0.79;
 const PLEQ = {
-  ammo: { n: 'Ammo Cache', sym: 'crate', c: 'own' },
-  comms: { n: 'Comms Device', sh: 'Comms', sym: 'radio', c: 'own' },
-  mines: { n: 'Mines', sym: 'mine', c: 'own gap2 door2', on: s => mineOn(s) },
+  ammo: { n: 'Ammo Cache', sym: 'crate', col: '#c9a15a', c: 'own' },
+  comms: { n: 'Comms Device', sh: 'Comms', sym: 'radio', col: '#6fc3b0', c: 'own' },
+  mines: { n: 'Mines', sym: 'mine', col: '#e08a3c', c: 'own gap2 door2', on: s => mineOn(s) },
   razor: { n: 'Razor Wire', sh: 'Wire', sym: 'wire', b: [4, 0.5, 0.8], c: 'own floor eq2 door2' },
   lbar: { n: 'Light Barricade', sh: 'Light bar.', x: 2, sym: 'wall', b: [3, 0.5, 1.25], c: 'own floor eq2 door2' },
-  hbar: { n: 'Heavy Barricade', sh: 'Heavy bar.', sym: 'wall', b: [3, 0.5, 2.25], c: 'dz4 floor eq2 door2' },
-  pbar: { n: 'Portable Barricade', sh: 'Portable', sym: 'wall', b: [2.8, 0.25, 1.25], c: 'own floor eq2 door2', mv: 'floor eq2 door2' },
+  hbar: { n: 'Heavy Barricade', sh: 'Heavy bar.', sym: 'bricks', b: [3, 0.5, 2.25], c: 'dz4 floor eq2 door2' },
+  pbar: { n: 'Portable Barricade', sh: 'Portable', sym: 'cart', b: [2.8, 0.25, 1.25], c: 'own floor eq2 door2', mv: 'floor eq2 door2' },
   ladder: { n: 'Ladder', x: 2, sym: 'ladder', b: [1, 0.2, 3.75], wall: 1, c: 'own eq2 door1' },
 };
 /* what mission actions (key = action), gambits (gam:) and incapacitated enemies (inc:) of the ops leave behind; x = how many */
@@ -53,6 +53,7 @@ const plMany = (D, k, x) => {
   return Array.from({ length: n }, (_, i) => Object.assign({ col: PLCOL }, D, { k: k + (n > 1 ? i + 1 : ''), n: D.n + (n > 1 ? ' ' + (i + 1) : ''), sh: (D.sh || D.n) + (n > 1 ? ' ' + (i + 1) : '') }, x));
 };
 function plEq(s) {
+  if (s && pve()) return [];
   const q = (g().eq || [])[s] || {};
   return Object.keys(PLEQ)
     .filter(k => k in q && (!PLEQ[k].on || PLEQ[k].on(s)))
@@ -87,7 +88,8 @@ function plOps(s) {
 /* name of the op an action belongs to */
 const opOfAct = (k, s) => (((opCrit() || {}).act || []).some(d => d.k === k) ? S.cfg.crit : tacName(s));
 /* own markers without a rule behind them (ops that are not stored, own teams) */
-const plFree = s => ((g() && g().tmk) || []).filter(m => m.s === s && /^free/.test(m.k)).map(m => ({ k: m.k, n: 'Marker ' + m.k.slice(4), sym: 'dot', col: PLCOL, pick: 2, free: 1 }));
+const plFreeM = k => ({ k, n: 'Marker ' + k.slice(4), sym: 'dot', col: PLCOL, pick: 2, free: 1 });
+const plFree = s => ((g() && g().tmk) || []).filter(m => m.s === s && /^free/.test(m.k)).map(m => plFreeM(m.k));
 /* all things of a player; s = -1: objective markers that are not where the map shows them, or that the players place themselves */
 function tmkDefs(s) {
   if (!g()) return [];
@@ -95,7 +97,7 @@ function tmkDefs(s) {
   if (!S.cfg.p[s]) return [];
   return plTeam(s).concat(plSetOn() ? plEq(s) : [], smkMarks(s), plOps(s), plFree(s));
 }
-const plDef = (s, k) => tmkDefs(s).find(M => M.k === k);
+const plDef = (s, k) => tmkDefs(s).find(M => M.k === k) || (/^free\d+$/.test(k) && s >= 0 ? plFreeM(k) : undefined);
 const PLS = [0, 1, -1];
 const plName = (s, M) => (s < 0 ? M.n : `${M.n} (${pname(s)})`);
 /* ---------- state: G.tmk = [{k, s, x, y, z height, r turned by degrees, c operative that carries it, no = it stays off the map, mv = has to be moved now, gone}] ---------- */
@@ -160,6 +162,14 @@ function tmkDel(s, k) {
   plSet(s, k, M && (M.free || s < 0) ? null : { no: 1 });
   log((M ? plName(s, M) : 'Marker') + ' taken off the map');
 }
+/* it is not asked for again: it stays off the map, or where it is if it should have been moved */
+function plSkip(s, k) {
+  const m = tmkGet(s, k);
+  if (m && m.x != null && !m.mv) return tmkDel(s, k);
+  push();
+  if (m && m.mv) delete m.mv;
+  else plSet(s, k, { no: 1 });
+}
 /* the operative picks it up (called by an action that has already saved the state) */
 function plTake(v, o) {
   const [s, k] = v.split('|'),
@@ -174,6 +184,35 @@ const plPick = s =>
     .filter(({ m, M }) => M.pick === 2 || (M.pick && m.s === s))
     .map(({ m, M }) => ({ v: m.s + '|' + m.k, n: plName(m.s, M) }))
     .concat(plMkPick() ? mkNow().filter(m => !m.off).map(m => ({ v: '-1|obj' + m.i, n: opMkName(m.i) })) : []);
+/* an action of the active operative changes a thing: the old entry stands in field 10 of the action, so that it can be taken back.
+   Its new entry: {c} carried, {c: 0} has to be placed, {mv: 1} has to be moved */
+function plAct(x, s, k, f) {
+  const m = tmkGet(s, k);
+  (x[10] = x[10] || []).push([s, k, m ? clone(m) : null]);
+  f(m);
+}
+const plBack = x => (x[10] || []).forEach(([s, k, m]) => plSet(s, k, m));
+/* Pick Up Marker: the only marker in question, or the question which one (G.act.pq) */
+function plPickUp(a, o) {
+  const l = plMap() && !g().plOff ? plPick(a.s) : [];
+  a.pq = l.length > 1 ? 'pick' : 0;
+  if (l.length === 1) plPicked(a, o, l[0].v);
+}
+function plPicked(a, o, v) {
+  const [s, k] = v.split('|');
+  plAct(a.acts[a.acts.length - 1], +s, k, () => plTake(v, o));
+}
+/* Place Marker: one of two it carries (Archivist's Bargain), the other one stays with it */
+function plPutDown(a, o) {
+  const l = plHeld(o);
+  a.pq = l.length > 1 ? 'place' : 0;
+  if (l.length > 1) tokCarry(a.s, o, 1);
+  else if (l.length) plDrop(a, l[0].s + '|' + l[0].k);
+}
+function plDrop(a, v) {
+  const [s, k] = v.split('|');
+  plAct(a.acts[a.acts.length - 1], +s, k, m => plSet(+s, k, Object.assign({}, m, { c: 0 })));
+}
 /* what this operative carries, as far as it was placed on the map: [{s, k, M}] */
 const plHeld = o => PLS.flatMap(s => tmkDefs(s).filter(M => (plCarrier(plEnt(s, M)) || {}).id === o.id).map(M => ({ s, k: M.k, M })));
 /* ---------- one of several markers: e.w = 's|k' of the marker the event is about ---------- */
@@ -181,10 +220,19 @@ function plState(s, M) {
   const e = (g().ov || []).filter(x => x.w === s + '|' + M.k).pop();
   return e ? PLWH[plEvKey(e)].st : null;
 }
-/* the open questions: [{e: event, s, t, o: [['s|k', name]]}] */
+/* the open questions: [{e: event, or 'pick' / 'place' for an action, s, t, o: [['s|k', name]], no: other answer}] */
 function plWhich() {
-  const G = g();
-  if (!G || G.plOff || !plMap() || !opOn()) return [];
+  const G = g(),
+    a = G && G.act,
+    o = a && a.pq && G.ops[a.s].find(x => x.id == a.id);
+  if (!G || G.plOff || !plMap()) return [];
+  if (o)
+    return [
+      a.pq === 'pick'
+        ? { e: 'pick', s: a.s, t: `Which marker does ${o.name} pick up?`, o: plPick(a.s).map(x => [x.v, x.n]), no: 'Another one' }
+        : { e: 'place', s: a.s, t: `Which marker does ${o.name} place?`, o: plHeld(o).map(x => [x.s + '|' + x.k, x.M.n]) },
+    ];
+  if (!opOn()) return [];
   return (G.ov || [])
     .filter(e => PLWH[plEvKey(e)] && !e.w && (e.k !== 'inc' || e.v))
     .map(e => ({ e: e.e, s: e.s, t: PLWH[plEvKey(e)].t, o: plWhichOf(e) }))
@@ -200,11 +248,23 @@ function plWhichOf(e) {
     })
     .map(({ m, M }) => [m.s + '|' + m.k, M.n]);
 }
+/* the answer; '-' = none of them */
+function plWhichSet(e, v) {
+  const a = g().act;
+  if (e === 'pick' || e === 'place') {
+    const o = a && g().ops[a.s].find(x => x.id == a.id);
+    if (!o) return;
+    a.pq = 0;
+    if (v === '-') return;
+    if (e === 'pick') plPicked(a, o, v);
+    else plDrop(a, v);
+  } else (g().ov.find(x => String(x.e) === e) || {}).w = v;
+}
 /* only one marker is possible: no question */
 function plAuto(e) {
   if (!PLWH[plEvKey(e)] || (e.k === 'inc' && !e.v) || !plMap()) return;
   const l = plWhichOf(e);
-  if (l.length === 1) e.w = l[0][0];
+  if (l.length === 1 && !g().plOff) e.w = l[0][0];
 }
 /* ---------- objective markers ---------- */
 /* missions whose objective markers the players place themselves; the map shows an example or, in Preliminary Ops, one of the Approved Ops maps.
@@ -246,7 +306,7 @@ function mkNow() {
   return (curLay().mk || []).map((m, i) => {
     const e = tmkGet(-1, 'obj' + i),
       c = plCarrier(e),
-      r = { i, x: m.x, y: m.y, z: 0, o: m.o, off: nMkGone(i) || (e && e.gone) ? 'removed' : c ? 'carried' : e && e.c != null ? 'to be placed' : '' };
+      r = { i, x: m.x, y: m.y, z: 0, o: m.o, off: nMkGone(i) || (e && e.gone) ? 'removed' : c ? 'carried' : e && e.c != null ? 'to be placed' : e && e.no ? 'not on the map' : '' };
     if (c) r.c = c;
     return e && e.x != null ? Object.assign(r, { x: e.x, y: e.y, z: e.z || 0, moved: 1 }) : r;
   });
@@ -584,7 +644,10 @@ function plStart(s, M) {
     Z = /\bfoe\b/.test(c) ? plZone(1 - o) : /\bdz/.test(c) ? plZone(o, 1) : /\bown\b/.test(c) ? plZone(o) : null,
     b = Z && Z.length ? [Math.min(...Z.map(z => z[0])), Math.min(...Z.map(z => z[1])), Math.max(...Z.map(z => z[2])), Math.max(...Z.map(z => z[3]))] : [0, 0, w, h],
     m = [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2],
-    good = p => plCheck(s, M, p).every(x => x.ok !== false);
+    O = plOthers(s, { s, k: M.k, M }).map(o => o.A),
+    /* not on top of something else, even if the rules allow it */
+    room = p => O.every(A => plGap(plFoot(M, p), A) > 0.7),
+    good = p => plCheck(s, M, p).every(x => x.ok !== false) && room(p);
   if (M.wall) {
     const l = plRails()
       .flatMap(R => [0, 0.25, 0.5, 0.75, 1].map(t => Object.assign(plOnRail(R, t), { d: 0 }, { f: VPC[R.id].floors ? 0 : 30 })))

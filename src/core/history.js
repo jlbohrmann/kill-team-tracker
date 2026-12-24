@@ -131,7 +131,11 @@ function unDo(i) {
     if (f.length === 1) f[0][1] = Math.max(1, f[0][1]);
     delete a.fgx;
   }
-  if (x[0] === 'pick' || x[0] === 'place') tokCarry(a.s, o, x[0] === 'pick' ? 0 : 1);
+  if (x[0] === 'pick' || x[0] === 'place') {
+    tokCarry(a.s, o, x[0] === 'pick' ? 0 : 1);
+    a.pq = 0;
+  }
+  plBack(x);
   if (x[0] === 'mis' && nNemG()) nMisUndo();
   else if (x[0] === 'mis' && jmOn()) jmUndo(a);
   if (x[0] === 'sht') {

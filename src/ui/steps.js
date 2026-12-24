@@ -2,7 +2,7 @@
 /* ================= RENDER: STEP ================= */
 function ck(items) {
   const G = g();
-  return `<ol class="ck">${items.map((t, i) => `<li data-a="ck" data-i="${i}" class="${G.ck[i] ? 'on' : ''}"><span>${t}</span></li>`).join('')}</ol>`;
+  return `<ol class="ck">${items.map((t, i) => t && `<li data-a="ck" data-i="${i}" class="${G.ck[i] ? 'on' : ''}"><span>${t}</span></li>`).join('')}</ol>`;
 }
 function sideBtns(act, cur, label) {
   return `<div class="seg" role="group">${[0, 1].map(s => `<button data-a="${act}" data-s="${s}" class="${cur === s ? 'on' : ''}">${esc(pname(s))}</button>`).join('')}</div>`;
@@ -97,15 +97,16 @@ function renderStep() {
         h = 'Set up';
         b =
           `<p>Alternating, starting with ${pve() ? 'the player with the initiative' : '<b>' + esc(pname(G.setupWin != null ? G.setupWin : 0)) + '</b> (initiative from the battle setup)'}.</p>` +
+          plSetup() +
           ck(
             pve()
               ? [
-                  'Place equipment in your territory',
+                  plSetup() ? '' : 'Place equipment in your territory',
                   'Set up your operatives in the drop zone, all with a Conceal order',
                   'NPOs with a Conceal order wholly within the NPO drop zone, spread out and in cover',
                 ]
               : [
-                  'Equipment set up before the battle (ladders etc.): alternate placing it piece by piece',
+                  plSetup() ? '' : 'Equipment set up before the battle (ladders etc.): alternate placing it piece by piece',
                   'Alternate setting up one third of your kill team each (rounding up: ' +
                     Math.ceil(G.start[0] / 3) +
                     ' or ' +
@@ -177,6 +178,7 @@ function renderStep() {
         b = endHtml();
         break;
     }
+  if (!(G.step === 'fire' && G.act)) b = plAsk() + b;
   if (G.step === 'pre-deploy') b += depHtml();
   if (nem() && !NS) b += nExtra(G.step);
   const why = canAdvance(),

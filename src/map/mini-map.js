@@ -105,7 +105,7 @@ function mapPick() {
 /* setup of the battle: the choice, or the chosen map in one line */
 const mapStep = () =>
   !MAPCHG && (effLay() || mapNone())
-    ? `<p class="row">Map: <b>${effLay() ? esc(layName(effLay())) : 'own terrain'}</b><button type="button" class="mini" data-a="map-chg">Change map</button></p>`
+    ? `<p class="row">Map: <b>${effLay() ? esc(layName(effLay())) : 'own terrain'}</b><button type="button" class="mini" data-a="map-chg">Change map</button></p>${plMkBox()}`
     : mapPick();
 /* a game that goes on without a map: the choice stands in the Killzone tab (otherwise in the setup and in the first step) */
 const mapLate = () => !effLay() && !mapNone() && !!g() && S.view === 'game' && g().step !== 'pre-setup';

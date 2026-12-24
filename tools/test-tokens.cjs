@@ -102,7 +102,7 @@ const NEW = {
         bad(document.getElementById('kzinfo').textContent.includes(M.n), M.k + ': no explanation');
         tmkReady();
         bad(!!tmkGet(0, M.k) === !M.tp, M.k + ': wrong after the Ready step');
-        tmkDel(0, M.k); KTK.setSel(null); bad(!tmkGet(0, M.k), M.k + ': not removed');
+        tmkDel(0, M.k); KTK.setSel(null); bad(!tmkOn().some(x => x.M === M), M.k + ': not removed');
       });
       S.cfg.fr = false; S.tab = 'ops'; render();
       bad(![...document.querySelectorAll('.tkb')].some(b => !/\|carry$/.test(b.dataset.k)), 'tokens shown although faction rules are off: ' + [...document.querySelectorAll('.tkb')].map(b => b.dataset.k));

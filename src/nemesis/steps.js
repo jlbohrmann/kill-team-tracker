@@ -63,7 +63,7 @@ function nStep(st) {
         );
         if (id !== 'no4')
           b += `<div class="box"><h3>Roll-off: who has the initiative?</h3>${rollOffHtml()}${sideBtns('setupwin', G.setupWin)}<p class="hint">Both roll a D6, re-roll ties. The winner decides.</p></div>`;
-        b += nSideBox();
+        b += nSideBox() + plMkBox();
       }
       return { h: 'Set up the battle', b: b + rulesBox() + `<p class="sm">${lnkM}</p>` };
     }
@@ -99,7 +99,7 @@ function nStep(st) {
     case 'pre-deploy': {
       let L;
       if (P) {
-        L = ['Set up equipment that is set up before the battle']
+        L = [plSetup() ? '' : 'Set up equipment that is set up before the battle']
           .concat(M.setup || [])
           .concat([
             'Set up your operatives wholly within your drop zone, all with a Conceal order',
@@ -107,7 +107,7 @@ function nStep(st) {
           ]);
       } else {
         const n = s => Math.ceil(G.ops[s].filter(o => !o.nem).length / (M.set === 'no' ? 2 : 3));
-        L = ['Alternate setting up equipment piece by piece, initiative first']
+        L = [plSetup() ? '' : 'Alternate setting up equipment piece by piece, initiative first']
           .concat(
             M.set === 'no'
               ? [
@@ -126,7 +126,7 @@ function nStep(st) {
                 : [],
           );
       }
-      let b = ck(L);
+      let b = plSetup() + ck(L);
       if (P) b += `<p class="sm">NPO points: ${fpt(nPtsG())} set up, ${fpt(G.pool)} in the reinforcement pool.</p>`;
       b += nResBox();
       return { h: 'Set up', b };

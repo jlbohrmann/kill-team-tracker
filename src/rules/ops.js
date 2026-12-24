@@ -259,8 +259,9 @@ const OPSC = {
         k: 'Pick up objective marker',
         ap: tp => (tp === 2 ? 3 : tp === 3 ? 2 : 1),
         no: (s, a, o) => ((o.tok || {}).carry ? 'already carries a marker' : didAct(a, 'pick') ? 'Pick Up Marker already performed' : ''),
-        mk: () => '',
+        mk: i => (plMap() && mkNow()[i] && mkNow()[i].off ? mkNow()[i].off : ''),
         car: 1,
+        mkc: 1,
       },
     ],
     ctl: tp => (tp > 1 ? opAll() : []),
@@ -845,8 +846,10 @@ function opSync() {
 }
 function opAdd(e) {
   const G = g();
-  (G.ov = G.ov || []).push(Object.assign({ e: uid(), tp: G.tp }, e));
-  return G.ov[G.ov.length - 1].e;
+  const x = Object.assign({ e: uid(), tp: G.tp }, e);
+  (G.ov = G.ov || []).push(x);
+  plAuto(x);
+  return x.e;
 }
 const opDel = f => {
   const G = g();
