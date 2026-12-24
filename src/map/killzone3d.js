@@ -391,7 +391,9 @@ const K = (() => {
   /* names of the killzone edges: in the Nemesis missions the owners of the sides */
   const EL = () => nemEl(curLay()) || dzEl(curLay()) || curLay().el,
     elBg = (el, k) => el.c && el.c[k] && `rgba(${el.c[k]},.95)`,
-    elFg = (el, k) => (elBg(el, k) ? '#14160f' : undefined);
+    elFg = (el, k) => (elBg(el, k) ? '#14160f' : undefined),
+    /* map view: behind the name of a side its incapacitated operatives (rules/positions) */
+    elT = (el, k) => el[k] && el[k] + (el.s && el.s[k] != null ? posGone(el.s[k]) : '');
   const MV = mapView(
     () => [W, H],
     () => [BW(), BH()],
@@ -558,8 +560,8 @@ const K = (() => {
       } else {
         const o = OM();
         const dy = 22 / o.sc;
-        vtag([bw / 2, -off - dy, 0], f1(bw) + ' · ' + (el.b || 'Edge A'), o.a, elFg(el, 'b'), elBg(el, 'b'));
-        vtag([bw / 2, bh + (0.55 * 22) / o.sc + 0.15, 0], el.t || 'Edge B', o.a, elFg(el, 't'), elBg(el, 't'));
+        vtag([bw / 2, -off - dy, 0], f1(bw) + ' · ' + (elT(el, 'b') || 'Edge A'), o.a, elFg(el, 'b'), elBg(el, 'b'));
+        vtag([bw / 2, bh + (0.55 * 22) / o.sc + 0.15, 0], elT(el, 't') || 'Edge B', o.a, elFg(el, 't'), elBg(el, 't'));
       }
     } else if (!ortho) {
       const el = EL() || {};
@@ -573,12 +575,12 @@ const K = (() => {
       if (el) {
         const o = OM();
         if (!dims) {
-          if (el.b) vtag([bw / 2, -14 / o.sc, 0], el.b, o.a, elFg(el, 'b'), elBg(el, 'b'));
-          if (el.t) vtag([bw / 2, bh + 14 / o.sc, 0], el.t, o.a, elFg(el, 't'), elBg(el, 't'));
+          if (el.b) vtag([bw / 2, -14 / o.sc, 0], elT(el, 'b'), o.a, elFg(el, 'b'), elBg(el, 'b'));
+          if (el.t) vtag([bw / 2, bh + 14 / o.sc, 0], elT(el, 't'), o.a, elFg(el, 't'), elBg(el, 't'));
         }
         const lx = (dims ? 50 : 17) / o.sc;
-        if (el.l) vtag([-lx, bh / 2, 0], el.l, o.a - Math.PI / 2, elFg(el, 'l'), elBg(el, 'l'));
-        if (el.r) vtag([bw + (dims ? 24 : 17) / o.sc, bh / 2, 0], el.r, o.a + Math.PI / 2, elFg(el, 'r'), elBg(el, 'r'));
+        if (el.l) vtag([-lx, bh / 2, 0], elT(el, 'l'), o.a - Math.PI / 2, elFg(el, 'l'), elBg(el, 'l'));
+        if (el.r) vtag([bw + (dims ? 24 : 17) / o.sc, bh / 2, 0], elT(el, 'r'), o.a + Math.PI / 2, elFg(el, 'r'), elBg(el, 'r'));
       }
     }
   }
@@ -1036,7 +1038,7 @@ const K = (() => {
   function place(v, x = {}) {
     const [s, k] = v.split('|'),
       M = plDef(+s, k);
-    if (!M || !plMap()) return;
+    if (!M || !(plMap() || M.op)) return;
     if (meas) cmd('meas');
     const m = tmkGet(+s, k),
       P = M.obj != null && !mkNow()[M.obj].off ? mkNow()[M.obj] : m && m.x != null ? m : plStart(+s, M) || { x: BW() / 2, y: BH() / 2 };
@@ -1446,7 +1448,7 @@ const K = (() => {
     things.forEach(thingName);
     overlay();
     if (PL) drawGrip();
-    if (L.empty) {
+    if (L.empty && !things.length) {
       const msg = mapNone() ? 'No map' : 'No map selected yet';
       cx.fillStyle = 'rgba(18,20,17,.8)';
       cx.font = '600 18px Barlow,sans-serif';
@@ -1788,7 +1790,7 @@ const K = (() => {
     const bw = BW(),
       bh = BH();
     /* it no longer exists (undo, new game) */
-    if (PL && (!(PL.M = plDef(PL.s, PL.k, PL.bs)) || !plMap())) PL = null;
+    if (PL && (!(PL.M = plDef(PL.s, PL.k, PL.bs)) || !(plMap() || PL.M.op))) PL = null;
     if (/^tmk:/.test(sel || '') && !plSelHtml(sel.slice(4))) sel = null;
     $('kzplace').hidden = !PL;
     el.hidden = !!PL;

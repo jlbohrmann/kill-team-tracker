@@ -98,7 +98,8 @@ function plChip(s, M) {
 const plNewFree = s => 'free' + (Math.max(0, ...plFree(s).map(M => +M.k.slice(4))) + 1);
 function tmkBox() {
   const G = g();
-  if (!G || !plMap() || !plSetOn()) return '';
+  if (!G) return '';
+  if (!plMap() || !plSetOn()) return posBox();
   return `${G.step === 'pre-deploy' ? plSetup() : plAsk()}${posBox()}<div class="box tmkb"><h3>Equipment and markers</h3>${PLS.filter(s => s < 0 || S.cfg.p[s] && !(s && pve()))
     .map(s => [s, tmkDefs(s).map(M => plChip(s, M)).join('')])
     .filter(([s, h]) => s >= 0 || h)
@@ -115,13 +116,18 @@ function posBox() {
     old = on.filter(x => x.o.at.mv).length,
     b = (c, v, t) => `<button type="button" class="mini" data-kz="${c}" data-v="${v}">${t}</button>`;
   if (!all.length) return '';
-  return `<details class="box posb" data-k="pos" ${OPEN.has('pos') ? 'open' : ''}><summary>Operatives on the map <span class="sm mut">${on.length} of ${all.length}</span></summary><p class="hint">Not needed for the game. The places are saved with it: you can set up the table again and go on another day.</p>${L.map((l, s) => {
-    const n = l.filter(x => !x.o.at).length;
-    return l.length ? `<div class="plr"><b class="sm" style="color:${col(s)}">${esc(pname(s))}</b><div class="plw">${l.map(x => posChip(s, x)).join('')}${n > 1 ? b('ps-all', s, n < l.length ? `Place the other ${n}` : 'Place all') : ''}</div></div>` : '';
+  return `<details class="box posb" data-k="pos" ${OPEN.has('pos') ? 'open' : ''}><summary>Operatives on the map <span class="sm mut">${on.length} of ${all.length}</span></summary><p class="hint">Possible at any time, not needed for the game. The places are saved with it: you can set up the table again and go on another day.</p>${L.map((l, s) => {
+    const n = l.filter(x => !x.o.at).length,
+      out = posOut(s);
+    return l.length || out.length
+      ? `<div class="plr"><b class="sm" style="color:${col(s)}">${esc(pname(s))}</b><div class="plw">${l.map(x => posChip(s, x)).join('')}${n > 1 ? b('ps-all', s, n < l.length ? `Place the other ${n}` : 'Place all') : ''}</div>${out
+          .map(([t, x]) => `<p class="sm posx">${x[0].o.inc ? '✕ ' : ''}${plCap(t)}: ${x.map(y => `<span class="nokw"><b>${y.i + 1}</b> ${esc(posShort(s, y.o))}</span>`).join(', ')}</p>`)
+          .join('')}</div>`
+      : '';
   }).join('')}${on.length ? `<div class="row">${old ? b('ps-upd', '', old > 1 ? `Place the ${old} that have moved` : 'Place the one that has moved') : ''}${b('ps-clr', '', 'Take all off the map')}</div>` : ''}</details>`;
 }
-/* step Set up: leads to the list */
-const posBtn = () => (posList(0).length ? '<p><button type="button" class="mini" data-a="pl-ops">Operatives on the map (optional)</button></p>' : '');
+/* below every step: leads to the list. Not in the middle of an attack and not after the battle, the list itself is there then as well */
+const posBtn = () => (g().step !== 'end' && !(g().act && g().act.atk) && !battleDue() && [0, 1, 2].some(s => posList(s).length) ? '<p><button type="button" class="mini" data-a="pl-ops">Operatives on the map (optional)</button></p>' : '');
 /* ---------- prompts ---------- */
 const plGo = (s, M) => plWithI(M, `<button type="button" class="plq" data-a="pl-go" data-v="${esc(s + '|' + M.k)}">${plIco(M)}${esc(M.n)}</button>`);
 /* set up: whose turn is it? Piece by piece, the player with the initiative first; who has nothing left is passed over */

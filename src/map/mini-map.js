@@ -23,15 +23,16 @@ const sideC = s => SIDEC[s === 1 && pve() ? 3 : s];
 const sideRgb = s => (s == null || s < 0 ? NEU : sideC(s)[0]);
 /* darker, behind white writing */
 const sideDark = s => sideC(s)[1];
-/* names of the two sides at the edges of the map, in the colour of the player */
+/* names of the two sides at the edges of the map (l, r, t, b), in the colour of the player (c); s = whose side it is */
 function dzEl(L) {
   if (nem() || !L || !L.dz || L.zn || L.empty) return null;
   const lo = lowSide(L, dzNow()),
     y = L.dz.ax === 'y',
-    e = { c: {} };
+    e = { c: {}, s: {} };
   [y ? 'b' : 'l', y ? 't' : 'r'].forEach((k, i) => {
-    e[k] = lo == null ? 'DROP ZONE' : pname(i ? 1 - lo : lo).toUpperCase();
-    e.c[k] = sideRgb(lo == null ? null : i ? 1 - lo : lo);
+    e.s[k] = lo == null ? null : i ? 1 - lo : lo;
+    e[k] = lo == null ? 'DROP ZONE' : pname(e.s[k]).toUpperCase();
+    e.c[k] = sideRgb(e.s[k]);
   });
   return e;
 }
@@ -119,10 +120,11 @@ function mapSet(id) {
     keep = MAPCHG && id === (effLay() || S.cfg.layout); // “Change map”, then the same map again
   MAPCHG = false;
   if (keep) return;
-  /* the drop zone was chosen for the other map */
-  if (G && G.step === 'pre-setup' && G.dzo != null) {
+  /* the drop zone was chosen and operatives were placed for the other map */
+  if (G && G.step === 'pre-setup' && (G.dzo != null || posOn().length)) {
     push();
     G.dzo = null;
+    G.ops.flat().forEach(o => delete o.at);
   }
   S.cfg.layout = S.cfg.layout === id ? '' : id;
 }

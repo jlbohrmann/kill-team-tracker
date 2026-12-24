@@ -106,8 +106,10 @@ arrow buttons, heights, undo, list in the Killzone tab):
 - `tp: 1`: it is removed in the next Ready step. `pick: 1` own operatives can pick it up, `pick: 2` all of them; `lost: 1` it is destroyed then; `by: 1` the operative carries it from the start; `mv`: conditions when it is moved later.
 
 Operatives can be placed as well (`src/rules/positions.js`): voluntary, the app never asks for it, because it is only an overview and a way to
-set up the table again another day. New teams, NPOs and modes need nothing but `base`. The place belongs to the operative (`o.at`), so saving,
-undo and the backup work by themselves, and an operative that is out of play disappears from the map. An action with a move marks the place as
+set up the table again another day. It is possible at every stage of a game as soon as the operatives are known (`posCan`), also on the empty board
+of a game without a map; a button below every step leads there. New teams, NPOs and modes need nothing but `base`. The place belongs to the
+operative (`o.at`), so saving, undo and the backup work by themselves. An operative that is out of play disappears from the map and is only named:
+in the list, and with its number beside the name of its side on the map if it is incapacitated. An action with a move marks the place as
 old; a rule that moves an operative without a normal action calls `posMove(o)`.
 
 `node tools/test-placing.cjs` fails when a rule text places something that has no entry. A mission action that changes a thing itself uses `plAct`

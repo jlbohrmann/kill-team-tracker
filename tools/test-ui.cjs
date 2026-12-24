@@ -247,6 +247,10 @@ function screens(mode, variant) {
     add(`${mode} operatives on the map, one after another`, () => { men('fire'); if (!ev('plMap')()) return false; document.querySelector('#kzinfo [data-kz=ps-all]').click(); });
     add(`${mode} operatives on the map, oval base`, () => { const G = men('fire'), o = G.ops[0][0], t = ev('tplOf')(0, o); if (!ev('plMap')() || !t) return false; const b = t.base; t.base = '75x42'; ev('K').place('0|op.' + o.id); t.base = b; }, { side: 1 });
     add(`${mode} operatives on the map, everybody`, () => { men('fire'); if (!ev('plMap')()) return false; stand(); });
+    /* some are out of play, hardly anybody is left, the empty board of a game without a map */
+    add(`${mode} operatives on the map, some out of play`, () => { const G = men('fire'); if (!ev('plMap')()) return false; G.ops.forEach(l => l.forEach((o, i) => { if (i % 3 === 1) Object.assign(o, { inc: true, w: 0 }); else if (i % 4 === 2 && ev('nem')()) o[i % 8 === 2 ? 'res' : 'esc'] = 1; })); stand(); });
+    add(`${mode} operatives on the map, hardly anybody left`, () => { const G = men('fire'); if (!ev('plMap')()) return false; S.cfg.p.forEach(p => (p.name = 'Maximilian the Great')); G.ops.forEach(l => l.slice(1).forEach(o => Object.assign(o, { inc: true, w: 0 }))); stand(); });
+    add(`${mode} operatives on the map, no map`, () => { men('fire'); S.cfg.layout = 'none'; if (mode === 'pvp') S.cfg.pack = 'prelim'; if (!ev('mapNone')()) return false; stand(); });
     for (const s of [0, 1, 2]) add(`${mode} operatives on the map, side ${s} tapped`, () => { men('fire'); const l = ev('posList')(s); if (!l.length) return false; stand(); KTK.setSel(`tmk:${s}|${l[l.length > 1 ? 1 : 0].k}`); });
   }
   /* everything that is folded, unfolded */

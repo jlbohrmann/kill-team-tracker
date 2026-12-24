@@ -43,7 +43,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | rules/equipment-info.js | 306 | Long equipment explanations |
 | rules/tokens.js | 216 | One table of all operative tokens and team markers (Gore Tank, Poison, Totem ...) and their symbols beside the health bar. New team = new entry, see EXTENDING.md |
 | rules/placing.js | 720 | What stands on the map besides the terrain: equipment, markers of ploys, gambits and mission actions. What exists when, the official |
-| rules/positions.js | 75 | Operatives on the map, for those who want it: an overview, and a way to set up the table again another day. Nothing in the game |
+| rules/positions.js | 87 | Operatives on the map, for those who want it: an overview, and a way to set up the table again another day. Nothing in the game |
 | rules/effects.js | 218 | Active effects of an operative, colour-coded by the kind of rule they come from; totals of APL and Move |
 | rules/keywords.js | 1007 | Tappable keywords and their explanations |
 | rules/glossary.js | 215 | Names of ploys, faction rules, abilities, equipment, ops, missions and traits as tappable keywords; which rule a name means in its context |
@@ -70,10 +70,10 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | dice/team-helpers.js | 264 | Team data in setup and dice roller |
 | dice/free.js | 331 | Free mode of the Dice tab: any team, datacard, weapon and rule can be selected by hand, nothing depends on the game |
 | map/layouts.js | 120 | The official maps (Approved Ops, Nemesis) and the map of this game |
-| map/mini-map.js | 174 | Which maps a game offers, small pictures of them (choice of the map and of the drop zone), and which player has which side |
-| map/killzone3d.js | 2018 | 3D and top-down map: drawing, input, measuring, placing |
+| map/mini-map.js | 176 | Which maps a game offers, small pictures of them (choice of the map and of the drop zone), and which player has which side |
+| map/killzone3d.js | 2020 | 3D and top-down map: drawing, input, measuring, placing |
 | ui/setup-split.js | 294 | Setup tabs General / Player 1 / Player 2, secret selection |
-| ui/placing.js | 195 | Placing equipment, markers, tokens and operatives on the map: panel under the map, prompts at the right moment, lists in the Killzone tab. |
+| ui/placing.js | 201 | Placing equipment, markers, tokens and operatives on the map: panel under the map, prompts at the right moment, lists in the Killzone tab. |
 | ui/late-selection.js | 206 | Operative selection after the drop zones; faction rules pop-up, datacards |
 | core/boot.js | 35 | Start-up |
 | killzones/volkus.js | 57 | name, rules and actions, then every official map (one line per map). |

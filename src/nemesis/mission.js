@@ -33,7 +33,7 @@ const znPal = (a, b) => ({ P: `rgba(${a},${ZNA.dz})`, p: `rgba(${a},${ZNA.terr})
 /* zone colours in the colours of their owners (map/mini-map); o = player with the orange side of the printed map, null = not decided yet */
 const sidePal = o => znPal(sideRgb(o), sideRgb(o == null ? null : 1 - o));
 const nemZn = () => sidePal(nem() ? nOrange() : null);
-/* names of the killzone edges (l, r, t, b) and their colours (c) */
+/* names of the killzone edges (l, r, t, b), their colours (c) and whose side it is (s) */
 function nemEl(L) {
   if (!nem() || !L || !L.zn) return null;
   const id = nmId(),
@@ -50,9 +50,9 @@ function nemEl(L) {
     }
     return pname(s).toUpperCase() + (r ? ' · ' + r[s].toUpperCase() : '');
   };
-  const e = { c: {} },
-    kA = x ? 'l' : 'b',
+  const kA = x ? 'l' : 'b',
     kB = x ? 'r' : 't',
+    e = { c: {}, s: { [kA]: o, [kB]: o == null ? null : 1 - o } },
     n1 = x ? 't' : 'l',
     n2 = x ? 'b' : 'r';
   e[kA] = o == null ? 'DROP ZONE A' : nm(o);

@@ -16,8 +16,20 @@ function baseOf(s, o, bs) {
   const v = bs || o.bs || (o.nem ? BASEN[o.nem.sz] : b ? Math.max(...n) : (g().bs || [])[s]) || 32;
   return { d: [v, v], l: b ? n : BASES };
 }
-/* the operatives that can be on the map: everybody in play, from the step Set up on. i = place in the list of its player */
-const posList = s => (g() && plMap() && plSetOn() ? (g().ops[s] || []).map((o, i) => ({ o, i, k: POSK + o.id })).filter(x => inKz(x.o)) : []);
+/* possible at every stage of a game, as soon as the operatives are known: with two players after the hidden selection, otherwise from the start on.
+   A game without a map has the empty board */
+const posCan = () => !!g() && (plMap() || mapNone()) && (plSetOn() || !lateSel());
+const posAll = s => (posCan() ? (g().ops[s] || []).map((o, i) => ({ o, i, k: POSK + o.id })) : []);
+/* the operatives that can be on the map: everybody in play. i = place in the list of its player */
+const posList = s => posAll(s).filter(x => inKz(x.o));
+/* the others are only named: [[state, operatives]] */
+const posOut = s => ['incapacitated', 'in reserve', 'escaped'].map(t => [t, posAll(s).filter(x => !inKz(x.o) && opState(x.o) === t)]).filter(x => x[1].length);
+/* behind the name of a side on the map, as soon as operatives stand there: the numbers of its incapacitated operatives, or how many if there are lots */
+function posGone(s) {
+  const all = S.view === 'game' ? posAll(s) : [],
+    n = all.filter(x => x.o.inc).map(x => x.i + 1);
+  return n.length && g().ops.flat().some(o => o.at && inKz(o)) ? ' ✕ ' + (n.length > 8 ? `${n.length} of ${all.length}` : n.join(', ')) : '';
+}
 /* the shortest end of its name that no other datacard of the list has: “Grenadier”, but “Heavy Intercessor Gunner” */
 function posShort(s, o) {
   const bare = n => n.replace(/ +\d+$/, ''),
@@ -30,8 +42,8 @@ function posShort(s, o) {
   }
   return o.name;
 }
-/* set up: wholly within the own drop zone. A Nemesis may be too big for it, NPOs of the Nemesis missions stand where the mission says */
-const posZone = (s, o) => g().step === 'pre-deploy' && s < 2 && !o.nem && !(nem() && s === 1 && pve());
+/* up to the set up: wholly within the own drop zone. A Nemesis may be too big for it, NPOs of the Nemesis missions stand where the mission says */
+const posZone = (s, o) => /^pre-(setup|select|deploy)$/.test(g().step) && plMap() && s < 2 && !o.nem && !(nem() && s === 1 && pve());
 /* the operative as a thing: i = its number, d = length and width of its base in inches, l = sizes to choose from */
 function posM(s, { o, i }, bs) {
   const B = baseOf(s, o, bs),
