@@ -12,7 +12,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | shared/fingers.js | 50 | keeps the list of fingers on a map correct, so that zoom and move never get stuck; used by the killzone tab and the example game. |
 | shared/fight.js | 27 | shows a fight one success at a time, used by the example games (FI in example/06-commands.js) and the dice helper (dice/roller.js). |
 | core/registries.js | 111 | Lists of game modes and mission packs, kill team list, Wahapedia links |
-| data/teams.js | 776 | Stored team data TD (operatives, weapons, ploys, equipment) and the weapon rule parser |
+| data/teams.js | 809 | Stored team data TD (operatives, weapons, ploys, equipment) and the weapon rule parser |
 | data/packs.js | 399 | Approved Ops packs (Crit/Tac/Kill Ops), Core Book missions, NPO cards, universal equipment, basic actions |
 | data/terrain-traits.js | 22 | KZ registry (filled by src/killzones/*) and terrain traits |
 | core/state.js | 86 | State S, save/load, undo history, helpers |
@@ -47,7 +47,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | rules/keywords.js | 1007 | Tappable keywords and their explanations |
 | rules/glossary.js | 215 | Names of ploys, faction rules, abilities, equipment, ops, missions and traits as tappable keywords; which rule a name means in its context |
 | rules/free-effects.js | 175 | What every ploy, faction rule, equipment and ability does to the dice in the free mode (dice/free), without any condition of the game |
-| nemesis/data.js | 1385 | Nemesis Dossier data: weapons, traits, NPO datacards, activation cards, missions NMIS |
+| nemesis/data.js | 1388 | Nemesis Dossier data: weapons, traits, NPO datacards, activation cards, missions NMIS |
 | core/extensions.js | 84 | Reads window.KTX (EXTENDING.md) and repairs old saves (ktMigrate) |
 | nemesis/operatives.js | 207 | Nemesis and NPO operatives, budgets, roles |
 | nemesis/mission.js | 367 | Mission rules that act on the game: map sides, team size limit, reserve, mission actions, dice |

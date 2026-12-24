@@ -14,6 +14,8 @@ module.exports = {
     const app = await t.app(),
       d = t.data,
       F = t.official;
+    /* size of the base in mm, '25/32' = depends on the model, '75x42' = oval */
+    const base = (id, o, g) => o.base && t.check(String(g.base).replace(/ ?mm$/, '') === o.base, id + '.base', `${o.n}, size of the base: ${g.base} instead of ${o.base} mm`);
     const same = (id, what, got, want) => t.check(String(got) === String(want), id, `${what}: ${got} instead of ${want}`);
     /* two lists of names: what is missing, what is too much */
     const names = (id, what, got, want) => {
@@ -55,6 +57,7 @@ module.exports = {
         g.found = 1;
         t.seen(o.n);
         [['apl', 'APL'], ['mv', 'Move'], ['sv', 'Save'], ['w', 'Wounds']].forEach(([k, n]) => same('stats.operative', `${o.n}, ${n}`, parseInt(g[k], 10), o[k]));
+        base('stats.operative', o, g);
         weapons('stats.operative', o.n, g.wp, o.wp);
         const own = g.ab.concat(g.act).map(n => norm(n.replace(/\(\d ?AP\)|\*/g, ''))),
           shown = n => own.some(x => x.includes(norm(n)) || (x.length > 8 && norm(n).startsWith(x)));
@@ -78,6 +81,7 @@ module.exports = {
       if (!t.check(g, 'stats.npo.missing', `NPO "${o.n}" is missing`)) return;
       g.found = 1;
       [['apl', 'APL'], ['mv', 'Move'], ['sv', 'Save'], ['w', 'Wounds']].filter(([k]) => o[k] !== undefined).forEach(([k, n]) => same('stats.npo', `${o.n}, ${n}`, parseInt(g[k], 10), o[k]));
+      base('stats.npo', o, g);
       if (o.pts !== undefined) same('stats.npo', o.n + ', points', g.pts, o.pts);
       weapons('stats.npo', o.n, g.wp.map(w => [w[0].replace(/\*$/, ''), ...w.slice(1)]), o.wp, g.ab);
       const own = g.ab.map(norm);

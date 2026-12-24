@@ -7,6 +7,7 @@
    "mv": 6,
    "sv": 4,
    "w": 35,
+   "base": "50",
    "wp": [["Enormous claws", "M", 5, 3, 4, 5, "Brutal, Ceaseless, Rending"]],
    "beh": "Brawler",
    "ab": [["Core Nemesis Rules", []], ["Rad-Maggot Symbiosis", ["heal"]]],
@@ -18,10 +19,11 @@
    "mv": 4,
    "sv": 5,
    "w": 5,
+   "base": "25",
    "wp": [["Vicious jaws", "M", 3, 4, 3, 4, "Rending"]],
    "beh": "Brawler",
    "ab": [["Small", ["limit"]]],
-   "act": [["Eliminate Assets", "1AP", ["action", "limit", "marker"]], ["Siphon Power", "1AP", ["action", "limit", "marker"]]]
+   "act": [["Eliminate Assets", "1AP", ["action", "limit", "marker", "near"]], ["Siphon Power", "1AP", ["action", "limit", "marker", "near"]]]
   },
   {
    "n": "The Archivist",
@@ -29,6 +31,7 @@
    "mv": 6,
    "sv": 4,
    "w": 35,
+   "base": "50",
    "wp": [["Atomic disassembler", "R", 5, 4, 4, 2, "Range 8\", Devastating 3, Piercing 2"], ["Eradicator glove", "M", 4, 4, 5, 7, "Brutal, Shock, Stun"]],
    "beh": "This NPO will shoot the closest player operative as a priority",
    "ab": [["Core Nemesis Rules", []], ["Xenotech Shielding", ["damage", "ignore"]]],
@@ -41,6 +44,7 @@
    "sv": 4,
    "w": 8,
    "pts": 2,
+   "base": "28",
    "wp": [
     ["Flamer", "R", 4, 2, 3, 3, "Range 8\", Saturate, Torrent 2\""],
     ["Fusion gun", "R", 4, 3, 6, 3, "Range 6\", Devastating 4, Piercing 2"],
@@ -61,6 +65,7 @@
    "sv": 5,
    "w": 8,
    "pts": 2,
+   "base": "25",
    "wp": [
     ["Splinter pistol", "R", 4, 3, 2, 4, "Range 8\", Lethal 5+"],
     ["Hekatarii blade", "M", 4, 3, 3, 5, "Lethal 5+"],
@@ -79,6 +84,7 @@
    "sv": 4,
    "w": 8,
    "pts": 2,
+   "base": "25",
    "wp": [
     ["Blaster*", "R", 4, 3, 4, 5, "Piercing 2"],
     ["Dark lance*", "R", 4, 3, 6, 7, "Heavy (Dash only), Piercing 2"],
@@ -99,6 +105,7 @@
    "sv": 5,
    "w": 7,
    "pts": 1,
+   "base": "25",
    "wp": [["Pistol", "R", 4, 4, 2, 3, "Range 8\""], ["Close combat weapon", "M", 4, 4, 2, 3, ""]],
    "beh": "Battler",
    "ab": [["Mob", ["stat", "weaponrule"]]],
@@ -111,6 +118,7 @@
    "sv": 4,
    "w": 10,
    "pts": 2,
+   "base": "25/32",
    "wp": [["Daemonic weapon", "M", 4, 3, 4, 5, "Lethal 5+"]],
    "beh": "Brawler",
    "ab": [],
@@ -123,6 +131,7 @@
    "sv": 3,
    "w": 14,
    "pts": 3,
+   "base": "32",
    "wp": [
     ["Bolt pistol", "R", 4, 3, 3, 4, "Range 8\""],
     ["Boltgun", "R", 4, 3, 3, 4, ""],
@@ -150,6 +159,7 @@
    "sv": 5,
    "w": 7,
    "pts": 1,
+   "base": "25",
    "wp": [
     ["Flamer*", "R", 4, 2, 3, 3, "Range 8\", Saturate, Torrent 2\""],
     ["Grenade launcher (frag)", "R", 4, 4, 2, 4, "Blast 2\""],
@@ -171,6 +181,7 @@
    "sv": 3,
    "w": 9,
    "pts": 2,
+   "base": "32",
    "wp": [
     ["Boltgun", "R", 4, 3, 3, 4, ""],
     ["Flamer*", "R", 4, 2, 3, 3, "Range 8\", Saturate, Torrent 2\""],
@@ -193,6 +204,7 @@
    "sv": 3,
    "w": 14,
    "pts": 3,
+   "base": "32",
    "wp": [
     ["Bolt rifle", "R", 4, 3, 3, 4, "Piercing Crits 1"],
     ["Heavy bolt pistol", "R", 4, 3, 3, 4, "Range 8\", Piercing Crits 1"],
@@ -210,6 +222,7 @@
    "sv": 3,
    "w": 8,
    "pts": 2,
+   "base": "28",
    "wp": [
     ["Autoch-pattern bolter", "R", 4, 4, 3, 4, "Accurate 1"],
     ["EtaCarn plasma beamer*", "R", 5, 4, 4, 5, "Piercing 1"],
@@ -233,6 +246,7 @@
    "sv": 3,
    "w": 12,
    "pts": 3,
+   "base": "40",
    "wp": [
     ["Bolt cannon", "R", 5, 4, 4, 5, "Heavy (Reposition only), Piercing Crits 1"],
     ["Graviton blast cannon", "R", 4, 4, 4, 5, "Blast 2\", Heavy (Reposition only), Piercing 1, Stun"],
@@ -251,6 +265,7 @@
    "sv": 4,
    "w": 9,
    "pts": 2,
+   "base": "32",
    "wp": [
     ["Gauss flayer", "R", 4, 4, 3, 4, "Piercing 1"],
     ["Gauss reaper", "R", 4, 3, 3, 4, "Range 8\", Piercing 1"],
@@ -267,6 +282,7 @@
    "sv": 3,
    "w": 13,
    "pts": 3,
+   "base": "32",
    "wp": [["Hyperphase sword & dispersion shield", "M", 4, 3, 4, 6, "Lethal 5+, Shield"], ["Warscythe", "M", 5, 3, 5, 7, "Lethal 5+"]],
    "beh": "Brawler",
    "ab": [["Lychguard", []], ["Shield", ["dice", "weaponrule"]]],
@@ -279,6 +295,7 @@
    "sv": 6,
    "w": 5,
    "pts": 0.5,
+   "base": "25",
    "wp": [["Grot blasta", "R", 4, 4, 2, 3, "Range 8\""], ["Grot knife", "M", 3, 5, 2, 3, ""]],
    "beh": "Marksman",
    "ab": [["Small", ["limit"]]],
@@ -291,6 +308,7 @@
    "sv": 5,
    "w": 10,
    "pts": 2,
+   "base": "32",
    "wp": [
     ["Big shoota*", "R", 5, 5, 4, 5, "Heavy (Reposition only), Punishing, Torrent 1\""],
     ["Rokkit launcha*", "R", 6, 5, 4, 5, "Blast 1\""],
@@ -310,6 +328,7 @@
    "sv": 5,
    "w": 16,
    "pts": 3,
+   "base": "40",
    "wp": [["Kustom shoota", "R", 5, 5, 3, 4, "Relentless"], ["Big choppa", "M", 5, 3, 5, 6, ""], ["Power klaw", "M", 4, 3, 5, 7, "Brutal, Shock"]],
    "beh": "Battler",
    "ab": [["Nobz", []]],
@@ -322,6 +341,7 @@
    "sv": 4,
    "w": 7,
    "pts": 1,
+   "base": "25",
    "wp": [
     ["Pulse blaster", "R", 4, 3, 4, 4, "Range 8\""],
     ["Pulse rifle (stationary)", "R", 4, 4, 4, 5, "Balanced, Heavy"],
@@ -339,6 +359,7 @@
    "sv": 3,
    "w": 12,
    "pts": 3,
+   "base": "32",
    "wp": [
     ["Burst cannon (focused)", "R", 5, 4, 3, 4, "Ceaseless"],
     ["Burst cannon (sweeping)", "R", 4, 4, 3, 4, "Ceaseless, Torrent 1\""],
@@ -357,6 +378,7 @@
    "sv": 5,
    "w": 9,
    "pts": 2,
+   "base": "32",
    "wp": [["Rending claws", "M", 4, 3, 4, 5, "Rending"]],
    "beh": "Brawler",
    "ab": [["Lightning Reflexes", ["stat"]]],
@@ -369,6 +391,7 @@
    "sv": 5,
    "w": 7,
    "pts": 1,
+   "base": "25",
    "wp": [
     ["Autogun", "R", 4, 4, 2, 3, ""],
     ["Flamer*", "R", 4, 2, 3, 3, "Range 8\", Saturate, Torrent 2\""],
@@ -394,6 +417,7 @@
    "sv": 4,
    "w": 9,
    "pts": 2,
+   "base": "32",
    "wp": [
     ["Autopistol", "R", 4, 4, 2, 3, "Range 8\""],
     ["Demolition charge", "R", 4, 3, 4, 6, "Range 3\", Blast 2\", Heavy (Reposition only), Limited 1, Piercing 1, Saturate"],
@@ -412,6 +436,7 @@
    "sv": 4,
    "w": 16,
    "pts": 3,
+   "base": "32",
    "wp": [["Aberrant weapons", "M", 4, 3, 5, 6, "Brutal, Ceaseless"]],
    "beh": "Brawler",
    "ab": [["Aberrant", []]],
@@ -424,6 +449,7 @@
    "sv": 5,
    "w": 7,
    "pts": 1,
+   "base": "28",
    "wp": [["Fleshborer", "R", 4, 4, 3, 4, ""], ["Claws & teeth", "M", 3, 4, 2, 3, ""]],
    "beh": "Marksman",
    "ab": [],
@@ -436,6 +462,7 @@
    "sv": 5,
    "w": 7,
    "pts": 1,
+   "base": "28",
    "wp": [["Scything talons", "M", 4, 3, 3, 4, ""]],
    "beh": "Brawler",
    "ab": [],
