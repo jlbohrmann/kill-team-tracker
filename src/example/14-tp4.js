@@ -121,7 +121,7 @@ st({
       'sgt',
       [
         [12.21, 12.55],
-        [13.1, 12.9],
+        [13.5, 13.0],
       ],
       { max: 6 },
     );
@@ -129,7 +129,7 @@ st({
   b: () =>
     P(`The ${N('sgt')} is poisoned: at the start of his activation he suffers <b>1 damage</b> (12 → 11).`) +
     P(
-      'He leaves the grey marker (it stays secured) and makes a <b>Reposition</b>: 3.8" north past the light rubble I and 1" into the corridor, counted 4" + 1" = 5". He goes around the rubble: climbing onto it would cost at least 2" more.',
+      'He leaves the grey marker (it stays secured) and makes a <b>Reposition</b>: 3.8" north past the light rubble I and 1.4" into the corridor, counted 4" + 2" = 6". He goes around the rubble: climbing onto it would cost at least 2" more.',
     ),
   f: () => fo('sgt', 16, { yaw: -0.3, p: 0.9 }),
 });
@@ -138,8 +138,8 @@ st({
   who: AOD,
   h: 'Sergeant: Dash to the banner',
   fn: () => {
-    mv('sgt', [[16.07, 13.2]], { max: 3 });
-    ring(17.8, 14.5, 1.19, null, '#e9d77a');
+    mv('sgt', [[16.45, 13.3]], { max: 3 });
+    ring(18.0, 14.5, around(1), null, '#e9d77a');
     ex('sgt');
     note('op:sgt', '11/15, poisoned. Within 1" of the banner, and no Plague Marine is near it: the Angels of Death control it.');
     note('eq:banner', 'Controlled by the Sergeant, and no enemy contests it.');
@@ -157,12 +157,12 @@ st({
   h: 'Counteract: blight grenade',
   fn: () => {
     shot('bom', 'sgt', 'Blight grenade', { nochk: 1 });
-    ring(16.07, 13.2, 2, 'Blast 2"', '#a6c25b');
+    ring(16.45, 13.3, RR(O('sgt')) + 2, 'Blast 2"', '#a6c25b');
     note('op:sgt', 'Survived the blight grenade thanks to Hardy. Still 11/15 and holding the banner.');
   },
   b: () =>
     P(
-      `All Plague Marines are expended, the Heavy Intercessor is still ready: the Plague Marines <b>counteract</b> with the ${N('bom')}. Without moving he throws a <b>blight grenade</b> (free 1AP action) at the Sergeant, 5.1" away. His Grenadier ability means it does not use up the team's two blight grenades, he hits on 3+, and it gains Toxic.`,
+      `All Plague Marines are expended, the Heavy Intercessor is still ready: the Plague Marines <b>counteract</b> with the ${N('bom')}. Without moving he throws a <b>blight grenade</b> (free 1AP action) at the Sergeant, 3.6" away. His Grenadier ability means it does not use up the team's two blight grenades, he hits on 3+, and it gains Toxic.`,
     ) +
     R('Blast 2":', 'every other operative within 2" of the target would be hit too, friend or foe. Nobody else is there.') +
     DI(

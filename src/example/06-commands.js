@@ -55,6 +55,8 @@ function initState() {
           off: true,
           tok: [],
         },
+        /* the base as on the datacard: diameter in mm -> radius in inches */
+        { r: Math.round((parseInt(DC[id].base) / 50.8) * 100) / 100 },
         DC[id].op || {},
         x2 || {},
       ),
@@ -233,23 +235,39 @@ function put(id, x, y, z) {
   op.z = z || 0;
   op.off = false;
 }
+/* radius of a circle that shows r" around a 20 mm marker (the distance counts from its edge) */
+const around = r => MR + r;
+/* distance between two operatives (bases, seen from above) or an operative and a point with a radius r */
+function gap(a, b, r) {
+  const A = O(a),
+    B = typeof b === 'string' ? O(b) : { x: b[0], y: b[1], r: r == null ? MR : r };
+  return Math.max(0, Math.hypot(A.x - B.x, A.y - B.y) - RR(A) - RR(B));
+}
+/* a shot; o.seen = the straight line crosses a wall, but part of the target can be seen (checked with tools/los.cjs); o.nochk = no check */
 function shot(a, b, l, o) {
   const A = O(a),
     B = O(b);
   o = o || {};
+  /* distance as in the rules: between the closest parts of the two bases */
+  const ds = gap(a, b),
+    wn = String(l || '').split(' (')[0].toLowerCase(),
+    w = l && DC[a].wp.find(x => x.n.toLowerCase().includes(wn)),
+    rg = w && w.r.match(/Range (\d+)"/);
+  if (rg && ds > +rg[1] + 0.005) WARN.push(`step ${SI} ${a}->${b}: ${ds.toFixed(1)}" is out of range ${rg[1]}"`);
   S.ov.push({
     k: 'sh',
+    id: [a, b],
     a: [A.x, A.y, (A.z || 0) + 1.9],
     b: [B.x, B.y, (B.z || 0) + 1.3],
     c: A.s,
-    l: (l ? l + ' · ' : '') + fmt(Math.hypot(A.x - B.x, A.y - B.y)),
+    l: (l ? l + ' · ' : '') + fmt(ds),
   });
   if (!o.nochk && (A.z || 0) < 2 && (B.z || 0) < 2) {
     const n = 60;
     for (let k = 6; k < n - 6; k++) {
       const x = A.x + ((B.x - A.x) * k) / n,
         y = A.y + ((B.y - A.y) * k) / n;
-      if (hitsWall(x, y, 0.05)) {
+      if (hitsWall(x, y, 0.06) && !o.seen) {
         WARN.push(`step ${SI} LoS ${a}->${b} crosses wall near ${x.toFixed(1)},${y.toFixed(1)}`);
         break;
       }

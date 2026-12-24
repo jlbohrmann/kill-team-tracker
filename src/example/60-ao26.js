@@ -1,12 +1,11 @@
 /* example/60-ao26: Example 5, Approved Ops 2026: Sanctifiers vs Plague Marines, Crit Op Sacred Ground, Volkus map 1 of 2026 */
 /* ---------- Sanctifier datacards (own summaries of the official team rules) ---------- */
-const SNX = { r: 0.49 };
 const SNHF = WP('Hand flamer', 4, 3, '3/3', 'Range 6", Saturate, Torrent 1", Blaze');
-const SN = (n, w, wp, ab, x) => Object.assign({ n: 'Sanctifier ' + n, apl: 2, mv: 6, sv: 5, w, base: '25 mm', wp, ab, op: SNX }, x || {});
+const SN = (n, w, wp, ab, x) => Object.assign({ n: 'Sanctifier ' + n, apl: 2, mv: 6, sv: 5, w, base: '25 mm', wp, ab }, x || {});
 DC.sconf = SN('Confessor', 10, [WP('Mace of Censure', 4, 3, '5/5', 'Brutal, Shock')], [
   ['Commanding Declamation', 'Once per battle, when an enemy visible to and within 6" would perform an action: roll a D6; if it is higher than its APL, it cannot perform that action this activation.'],
   ['Lead the Procession', 'From TP 2, as ORATOR: after its Charge, Fall Back or Reposition, Sanctifiers that benefit from the SERMON and see it can make a free move of up to 3".'],
-], { base: '32 mm', op: { r: 0.63 } });
+], { base: '32 mm' });
 DC.scher = SN('Cherub', 5, [WP('Incentiviser', 3, 5, '1/3', 'Shock')], [
   ['Cherub', 'Counts 1 APL less for controlling markers. With a Conceal order and in cover it cannot be a valid target (except within 2").'],
   ['Fly', 'Instead of moving for Charge, Fall Back or Reposition, remove it and set it up wholly within 7" horizontally (no extra 2" for a Charge); not within control range of an enemy unless it charges.'],
@@ -82,10 +81,7 @@ scenario('ao26', {
     ],
     cl: [0, 11, 30, 11],
   },
-  side: [
-    { c: '#d8b45a', cd: 'rgba(216,180,90,.3)', n: 'Sanctifiers', s: 'SAN', m: 's1' },
-    { c: '#7fb03f', cd: 'rgba(127,176,63,.375)', n: 'Plague Marines', s: 'PM' },
-  ],
+  side: sides(['Sanctifiers', 'SAN'], ['Plague Marines', 'PM']),
   ops: [
     ['sconf', 0, 'CNF', 14.0, 1.6],
     ['scher', 0, 'CHR', 17.4, 1.6],
@@ -128,7 +124,7 @@ st({
   ph: 'Before the battle',
   h: 'Approved Ops 2026: Sanctifiers against Plague Marines',
   b: () =>
-    P(`This example uses the <b>Approved Ops 2026</b> mission pack. The ${SB(0)} (gold), zealots of the Ecclesiarchy with flamers and a fiery preacher, fight the ${SB(1)} (green) on the 2026 <b>Volkus map 1</b>. The drop zones lie along the long edges: Sanctifiers in the south, Plague Marines in the north.`) +
+    P(`This example uses the <b>Approved Ops 2026</b> mission pack. The ${SB(0)} (red), zealots of the Ecclesiarchy with flamers and a fiery preacher, fight the ${SB(1)} (blue) on the 2026 <b>Volkus map 1</b>. The drop zones lie along the long edges: Sanctifiers in the south, Plague Marines in the north.`) +
     UL([
       'What is new in 2026: a roll-off for the initiative in <b>every</b> Turning Point, changed by <b>initiative cards</b>; the Primary Op as a required secret gambit in TP 1; equipment and operatives are set up alternately.',
       'The Sanctifiers bring the <b>Ministorum Sermon</b> and <b>Blaze</b>; the Plague Marines <b>Poison</b> and Disgustingly Resilient (as in the 2025 example).',
@@ -138,7 +134,7 @@ st({
 });
 st({
   h: 'Mission: Crit Op Sacred Ground',
-  fn: () => S.mk.forEach(k => ring(k.x, k.y, 2.0, null, '#e9d77a')),
+  fn: () => S.mk.forEach(k => ring(k.x, k.y, BR + 1, null, '#e9d77a')),
   b: () =>
     P('Three markers: <b>South</b> by the small ruin E (Sanctifier territory), <b>North</b> by the heavy rubble G (Plague Marine territory) and <b>East</b> on the centreline, inside stronghold B. Its only door faces west.') +
     R('Sacred Ground:', 'at the end of each Turning Point after the first, every marker your operatives control that nobody has consecrated becomes consecrated by you. Then 1VP for each marker you control that you consecrated. <b>Desecrate</b> (1AP, from TP 2, not within control range of an enemy, not if an enemy contests the marker) removes the enemy\'s consecration from a marker you control: 1VP.') +
@@ -334,7 +330,7 @@ st({
     ex('ftr');
   },
   b: () =>
-    P(`The ${G26('ftr', 'Fighter')} gets an <b>Engage</b> order: <b>Reposition</b> 4.9" (5") down the west side of stronghold B, then a <b>Dash</b> through its door: 1.8" (2") + 1" for the door = 3". The East marker is 1.6" beyond his control range: he will claim it next.`),
+    P(`The ${G26('ftr', 'Fighter')} gets an <b>Engage</b> order: <b>Reposition</b> 4.9" (5") down the west side of stronghold B, then a <b>Dash</b> through its door: 1.8" (2") + 1" for the door = 3". The East marker is 1.7" away, just beyond his control range: he will claim it next.`),
   f: () => fo([21, 11.5], 16, { yaw: 0.6, p: 0.8 }),
 });
 st({
@@ -391,7 +387,7 @@ st({
     ex('mpc');
   },
   b: () =>
-    P(`The ${G26('mpc', 'Plaguecaster')} gets an <b>Engage</b> order and, without moving, casts <b>Entropy</b> at the Persecutor, 2.9" away: 4 dice, hits on 3+, damage 3 (critical 7), Saturate, Severe, Poison. The Persecutor is 8.8" from the Confessor now: no SERMON.`) +
+    P(`The ${G26('mpc', 'Plaguecaster')} gets an <b>Engage</b> order and, without moving, casts <b>Entropy</b> at the Persecutor, 1.8" away: 4 dice, hits on 3+, damage 3 (critical 7), Saturate, Severe, Poison. The Persecutor is 7.7" from the Confessor now: no SERMON.`) +
     DI(
       [
         ['Plaguecaster · Entropy: 4 dice, hits on 3+, damage 3 (critical 7), Saturate, Severe, Poison. He has no critical, so Severe turns the 5 into one', 'c5 n4 f2 f1'],
@@ -399,7 +395,7 @@ st({
       ],
       'The 5 blocks the normal hit; the critical hit inflicts 7 on his 4 wounds: <b>incapacitated</b>.',
     ) +
-    R('Redeemed Through Fire (1CP, 4CP left):', 'a Sanctifier with a Blaze weapon (his hand flamer) is incapacitated: each enemy visible to and within 2" of him gains a Blaze token. The Plaguecaster, 1.6" away, gets one (♨).'),
+    R('Redeemed Through Fire (1CP, 4CP left):', 'a Sanctifier with a Blaze weapon (his hand flamer) is incapacitated: each enemy visible to and within 2" of him gains a Blaze token. The Plaguecaster, 1.8" away, gets one (♨).'),
   f: () => fo([11.3, 16.5], 14, { yaw: 2.9, p: 0.85 }),
 });
 st({
@@ -415,7 +411,7 @@ st({
     note('op:smira', 'Holy light used (Limited 1).');
   },
   b: () =>
-    P(`The ${G26('smira', 'Miraculist')} makes a <b>Reposition</b> of 6" west of ruin E and shoots <b>Holy light</b> at the Plaguecaster, 7.9" away: 4 dice, hits on 2+, damage 4 (critical 3), Devastating 3, Piercing 1, Saturate, Blaze, Limited 1 (once per battle).`) +
+    P(`The ${G26('smira', 'Miraculist')} makes a <b>Reposition</b> of 6" west of ruin E and shoots <b>Holy light</b> at the Plaguecaster, 6.8" away: 4 dice, hits on 2+, damage 4 (critical 3), Devastating 3, Piercing 1, Saturate, Blaze, Limited 1 (once per battle).`) +
     DI(
       [
         ['Miraculist · Holy light: 4 dice, hits on 2+, damage 4 (critical 3), Devastating 3, Piercing 1, Saturate', 'c6 n4 n3 f1'],
@@ -446,7 +442,7 @@ st({
         ['Bombardier · boltgun: 4 dice, hits on 3+, damage 3 (critical 4), Poison, Severe', 'c6 n5 n3 f2'],
         ['Miraculist · saves on 4+', 'f3 f2 f1', 1],
       ],
-      'Nothing blocked. She is 5.3" from the Confessor, so the SERMON makes the critical hit 3 instead of 4; with the two normal hits that is 9 damage against her 7 wounds.',
+      'Nothing blocked. She is 4.2" from the Confessor, so the SERMON makes the critical hit 3 instead of 4; with the two normal hits that is 9 damage against her 7 wounds.',
     ) +
     R('Miracle:', 'the first time she would be incapacitated, she is not: 1 wound left, all remaining attack dice are discarded, then a free <b>Dash</b>. She runs back behind ruin E. The Poison token stays: it will cost her 1 wound when she is next activated.'),
   f: () => fo([11.5, 12], 20, { yaw: 3.0, p: 0.85 }),

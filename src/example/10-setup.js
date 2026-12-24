@@ -40,12 +40,12 @@ st({
   h: 'An example game, step by step',
   b: () =>
     P(
-      'This is a complete game of Kill Team, played out move by move: <b>Angels of Death</b> (blue) against <b>Plague Marines</b> (green), in the Approved Ops 2025 tournament format on <b>Volkus, map 1</b>. Faction rules and operative abilities are in play, and each side has four pieces of equipment.',
+      'This is a complete game of Kill Team, played out move by move: <b>Angels of Death</b> (red) against <b>Plague Marines</b> (blue), in the Approved Ops 2025 tournament format on <b>Volkus, map 1</b>. Faction rules and operative abilities are in play, and each side has four pieces of equipment.',
     ) +
     UL([
       '<b>Next</b> (or the → key) moves on by one step. The camera follows the action.',
       '<b>Tap anything</b> on the battlefield: an operative, a marker, a piece of equipment or a terrain piece. A window explains it and what it means right now.',
-      'Arrows show moves with their length, red dotted lines show shots with the range. Above each miniature: order token (E = Engage, C = Conceal), name and a wound bar.',
+      'Dashed arrows show moves with their length, dotted lines show shots with the distance, both in the colour of the player. Above each miniature: order token (E = Engage, C = Conceal), name and a wound bar.',
       'Drag to rotate, scroll or pinch to zoom. "Map view" shows the killzone from above.',
     ]) +
     P(
@@ -58,12 +58,12 @@ st({
   fn: () => {
     ['g', 'k', 'or'].forEach(m => {
       const k = S.mk.find(x => x.id === m);
-      ring(k.x, k.y, 2.2, null, '#e9d77a');
+      ring(k.x, k.y, BR + 1, null, '#e9d77a');
     });
   },
   b: () =>
     P(
-      'Volkus is a ruined hive city: two strongholds (A, B), two large ruins (C, D), two small ruins (E, F) and rubble. The board is 30" × 22". The blue strip on the left is the Angels of Death drop zone, the green one on the right belongs to the Plague Marines. The dashed centreline splits the killzone into the two territories.',
+      'Volkus is a ruined hive city: two strongholds (A, B), two large ruins (C, D), two small ruins (E, F) and rubble. The board is 30" × 22". The red strip on the left is the Angels of Death drop zone, the blue one on the right belongs to the Plague Marines. The dashed centreline splits the killzone into the two territories.',
     ) +
     P('The players agreed on the Crit Op <b>Secure</b>. It is played on the three objective markers of the map:') +
     UL([
@@ -191,7 +191,7 @@ st({
   h: 'Equipment 2: Mines',
   fn: () => {
     eqAdd({ id: 'mine', t: 'mine', x: 15.75, y: 11.3, z: 0.5 });
-    ring(15.75, 11.3, 2.45, '2"', '#ff6a5a', 0.55);
+    ring(15.75, 11.3, around(2), '2"', '#ff6a5a', 0.55);
     note(
       'eq:mine',
       'At the east end of the light rubble I, wholly in Plague Marine territory and far from any door: right where the Angels of Death will pass on their way to the centre.',

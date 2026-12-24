@@ -358,7 +358,7 @@ function open(i, id) {
   $x('kx-scn').value = SC.id;
   $x('kx-legend').innerHTML =
     SIDE.map(s => `<i style="background:${s.c}"></i>${esc(s.n)}`).join(' · ') +
-    `<br><i style="background:#e0712c"></i>Engage · <i style="background:#2f86b8"></i>Conceal · ${SC.legend ? SC.legend + ' · ' : ''}<i style="background:#5c5c58"></i>incapacitated`;
+    `<br><i style="background:#e0712c"></i>Engage · <i style="background:#2f86b8"></i>Conceal · ${SC.legend ? SC.legend + ' · ' : ''}<i style="background:${INJ}"></i>injured · <i style="background:#5c5c58"></i>incapacitated`;
   openF = true;
   $x('kx').hidden = false;
   document.body.style.overflow = 'hidden';
@@ -396,7 +396,7 @@ function go(i, force) {
 function opRow(o) {
   const f = Math.max(0, o.w / o.mw),
     inj = o.w * 2 < o.mw;
-  return `<div class="kx-op${o.inc ? ' x' : ''}${o.exp && !o.inc ? ' e' : ''}" data-op="${o.id}" title="${esc(o.n)}"><span class="o" style="background:${o.inc ? '#555' : o.ord === 'E' ? '#b85016' : '#2877a5'}">${o.inc ? '✕' : o.ord}</span><span class="n">${esc(o.sh)}<span class="kx-ln"> · ${esc(o.n)}</span>${tokStr(o) ? ' ' + tokStr(o) : ''}</span><span class="bar"><i style="width:${f * 100}%;background:${inj ? '#ff6a5a' : SIDE[o.s].c}"></i></span><span class="wv">${o.w}/${o.mw}</span></div>`;
+  return `<div class="kx-op${o.inc ? ' x' : ''}${o.exp && !o.inc ? ' e' : ''}" data-op="${o.id}" title="${esc(o.n)}"><span class="o" style="background:${o.inc ? '#555' : o.ord === 'E' ? '#b85016' : '#2877a5'}">${o.inc ? '✕' : o.ord}</span><span class="n">${esc(o.sh)}<span class="kx-ln"> · ${esc(o.n)}</span>${tokStr(o) ? ' ' + tokStr(o) : ''}</span><span class="bar"><i style="width:${f * 100}%;background:${inj ? INJ : SIDE[o.s].c}"></i></span><span class="wv">${o.w}/${o.mw}</span></div>`;
 }
 function renderSide() {
   const S = ST[cur];
