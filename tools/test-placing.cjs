@@ -343,6 +343,7 @@ T['set up: piece by piece, the player with the initiative first'] = async () => 
   const who = () => p.evaluate(() => (document.querySelector('#step .plask p b') || {}).textContent || '');
   same([await who(), await names(p)], ['Ben', ['Mines']], 'the player with the initiative begins');
   ok(!/Equipment set up before/.test(await p.textContent('#step ol.ck')), 'the check list does not repeat it');
+  same(await p.evaluate(() => [...document.querySelectorAll('#step .plq')].filter(b => { const i = b.querySelector('svg').getBoundingClientRect(), r = document.createRange(); r.selectNodeContents(b.lastChild); const t = r.getBoundingClientRect(); return Math.abs(i.top + i.height / 2 - t.top - t.height / 2) > 6; }).map(b => b.textContent)), [], 'the symbol stands beside the name');
   await p.click('#step .plask [data-a="pl-go"]');
   await p.waitForTimeout(80);
   same(await p.ev(() => [S.tab, KTK.pl().v, document.querySelector('#kzbar [data-kz="map"]').className]), ['kz', '1|mines', 'on'], 'a tap opens the map view');

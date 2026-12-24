@@ -8,7 +8,6 @@ function start(data) {
   }
   const saved = data && data.cfg ? data : ls.get(TSK) || ls.get(SK);
   LIB = ls.get(LK) || {};
-  LAYS = ls.get('kt-layouts-v1') || {};
   if (saved && saved.cfg && saved.v === 1) {
     S = Object.assign(defS(), saved);
   }
@@ -31,7 +30,6 @@ function start(data) {
   K.build(true);
   render();
   K.btn();
-  initLayDB();
 }
 window.claude?.hot?.snapshot?.(() => S);
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? null);

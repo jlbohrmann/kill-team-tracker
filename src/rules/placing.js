@@ -192,7 +192,7 @@ const plPick = s =>
    Its new entry: {c} carried, {c: 0} has to be placed, {mv: 1} has to be moved */
 function plAct(x, s, k, f) {
   const m = tmkGet(s, k);
-  (x[10] = x[10] || []).push([s, k, m ? clone(m) : null]);
+  (x[10] = x[10] || []).push([s, k, m ? { ...m } : null]);
   f(m);
 }
 const plBack = x => (x[10] || []).forEach(([s, k, m]) => plSet(s, k, m));

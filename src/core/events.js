@@ -77,7 +77,7 @@ document.addEventListener('click', e => {
       hideInfo();
       resetAll();
       toTop();
-      toast('Everything reset. Custom map layouts are kept.');
+      toast('Everything reset.');
       break;
     case 'tut': {
       const T = tutS();

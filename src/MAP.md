@@ -68,13 +68,13 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | dice/attack.js | 352 | The guided attack inside an activation: target, attack dice, defence dice, damage (or a fight, one success at a time), one stage after the other |
 | dice/team-helpers.js | 264 | Team data in setup and dice roller |
 | dice/free.js | 331 | Free mode of the Dice tab: any team, datacard, weapon and rule can be selected by hand, nothing depends on the game |
-| map/layouts.js | 184 | Layout registry: official maps, custom layouts, saving |
-| map/mini-map.js | 169 | Which maps a game offers, small pictures of them (choice of the map and of the drop zone), and which player has which side |
-| map/killzone3d.js | 2246 | 3D and top-down map: drawing, input, measuring, layout editor |
+| map/layouts.js | 118 | The official maps (Approved Ops, Nemesis) and the map of this game |
+| map/mini-map.js | 170 | Which maps a game offers, small pictures of them (choice of the map and of the drop zone), and which player has which side |
+| map/killzone3d.js | 1868 | 3D and top-down map: drawing, input, measuring, placing |
 | ui/setup-split.js | 294 | Setup tabs General / Player 1 / Player 2, secret selection |
 | ui/placing.js | 141 | Placing equipment, markers and tokens on the map: panel under the map, prompts at the right moment, list in the Killzone tab. |
 | ui/late-selection.js | 206 | Operative selection after the drop zones; faction rules pop-up, datacards |
-| core/boot.js | 37 | Start-up |
+| core/boot.js | 35 | Start-up |
 | killzones/volkus.js | 57 | name, rules and actions, then every official map (one line per map). |
 | example/01-reference.js | 146 | Helpers, Chapter Tactics, tappable ploys and equipment of the example game |
 | example/02-map.js | 387 | Killzone data, terrain geometry, camera, drawing helpers |

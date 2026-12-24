@@ -261,6 +261,7 @@ function LIB(o) {
     const c = T.config(x);
     S.g = null;
     S.dice = null;
+    S.free = null; // a random tap can have switched on the free mode of the Dice tab
     S.hist = [];
     S.redo = [];
     S.view = 'setup';
@@ -1586,8 +1587,8 @@ function LIB(o) {
         }
         if (!e) continue;
       } else if (open) e = inf.querySelector('.ix');
-      /* the tracker lets a dead operative go on (a finding of its own): end it, so that only new causes are found after it */
-      else if (g0.act && (g0.ops[g0.act.s].find(o => o.id === g0.act.id) || {}).inc) e = document.querySelector('#step [data-a=endact]');
+      /* the tracker lets a dead operative go on (a finding of its own): end it, so that only new causes are found after it. int = the free action that it is allowed */
+      else if (g0.act && !g0.act.int && (g0.ops[g0.act.s].find(o => o.id === g0.act.id) || {}).inc) e = document.querySelector('#step [data-a=endact]');
       else {
         const setup = !document.getElementById('setup').hidden,
           l = (setup ? ['setup'] : ['step', 'side', 'score']).flatMap(r => $$('button,select,input', document.getElementById(r))).filter(x => vis(x) && x.type !== 'file' && !NEVER.test(x.dataset.a || '') && !(x.dataset.a === 'n:end' && g0.tp < 4) && !x.dataset.ex && !/^(team|mode|pack|kz|layout|nm|nv|mission)$/.test(x.dataset.f || '') && !x.dataset.ssk),
@@ -1627,7 +1628,6 @@ function LIB(o) {
         hit('error', er.message);
       }
       out.taps++;
-      if (e.dataset.kz === 'ed-save') await new Promise(r => setTimeout(r)); // nobody taps again before the map is saved; see saveTwice
       if (window.__errs.length > errs) hit('error', window.__errs[window.__errs.length - 1]);
       T.rules().forEach(x => hit(...x));
       const g1 = G();
@@ -1686,24 +1686,6 @@ function LIB(o) {
     let i = 0;
     while (i < a.length && a[i] === b[i]) i++;
     return `…${a.slice(Math.max(0, i - 50), i + 40)}… instead of …${b.slice(Math.max(0, i - 50), i + 40)}…`;
-  };
-  /* "Save" in the map editor, tapped a second time before the first one is finished; returns the errors of the program */
-  T.saveTwice = async () => {
-    const L = [],
-      on = e => {
-        L.push(e.reason ? e.reason.message : String(e));
-        e.preventDefault();
-      };
-    addEventListener('unhandledrejection', on);
-    S.tab = 'kz';
-    render();
-    document.querySelector('[data-kz=edit]').click();
-    const b = document.querySelector('[data-kz=ed-save]');
-    b.click();
-    b.click();
-    await new Promise(r => setTimeout(r, 100));
-    removeEventListener('unhandledrejection', on);
-    return L;
   };
   /* what is stored in the browser: is it the current game, and how large is it */
   T.stored = () => {

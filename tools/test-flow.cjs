@@ -60,10 +60,20 @@ const cfg = (mode, x) => ({
   /* ---------- choice of the map and of the drop zone ---------- */
   let p = await open(cfg('pvp', { layout: '' }));
   const maps = () => p.ev(() => [...document.querySelectorAll('[data-a=map]')].filter(e => e.offsetParent).map(e => e.dataset.v + (e.classList.contains('on') ? '!' : '')).join()), n6 = k => [1, 2, 3, 4, 5, 6].map(i => `${k}-volkus-${i}`).join();
-  ok((await maps()) === n6('ao26'), 'Approved Ops offers the six maps of its pack, none is chosen: ' + (await maps()));
-  await p.k('[data-a=start]'); ok((await p.dis('[data-a=next]')) && /Choose the map first/.test(await p.locator('#step').innerText()), 'the map has to be chosen first');
-  ok(await p.ev(() => curLay().empty === 1), 'there is no default map');
-  await p.k('#step [data-a=map][data-v="ao26-volkus-3"]'); ok(/Map: ?\s*AO 2026 · map 3/.test(await p.locator('#step').innerText()) && !(await maps()), 'the chosen map stands in one line');
+  const on1 = k => n6(k).replace('-1', '-1!'), mapLine = async () => (/Map: ?\s*(.*?)\s*Change map/s.exec(await p.locator('#step').innerText()) || [])[1];
+  ok((await maps()) === on1('ao26'), 'Approved Ops offers the six maps of its pack, map 1 is selected: ' + (await maps()));
+  for (const k of ['ao24', 'ao25', 'ao26']) {
+    await p.locator('#setup [data-f=pack]').selectOption(k);
+    ok((await maps()) === on1(k) && (await p.ev(() => effLay())) === k + '-volkus-1', 'map 1 of the chosen year is selected: ' + (await maps()));
+  }
+  await p.k('#setup [data-a=map][data-v="ao26-volkus-4"]'); ok((await p.ev(() => effLay())) === 'ao26-volkus-4', 'another map can be selected');
+  await p.k('#setup [data-a=map][data-v="ao26-volkus-4"]'); ok((await maps()) === on1('ao26'), 'the selected map is tapped again: map 1 is selected');
+  for (let i = 0; i < 12; i++) { const was = await p.ev(() => effLay()); await p.k('#setup [data-a=map-rnd]'); if ((await p.ev(() => effLay())) === was) { ok(false, 'a random map has to be another one than the selected ' + was); break; } }
+  await p.ev(() => { S.cfg.layout = ''; S.cfg.crit = 'Secure'; render(); }); // the other year has cleared the Crit Op
+  await p.k('[data-a=start]'); ok((await mapLine()) === 'AO 2026 · map 1' && !/Choose the map/.test(await p.locator('#step').innerText()), 'the battle starts with map 1: ' + (await mapLine()));
+  await p.k('[data-a=map-chg]'); ok((await maps()) === on1('ao26'), 'the map can be changed in the setup of the battle: ' + (await maps()));
+  await p.k('#step [data-a=map][data-v="ao26-volkus-3"]'); ok((await mapLine()) === 'AO 2026 · map 3' && !(await maps()), 'the chosen map stands in one line');
+  await p.k('[data-a=map-chg]'); await p.k('#step [data-a=map][data-v="ao26-volkus-3"]'); ok((await mapLine()) === 'AO 2026 · map 3' && !(await maps()), '“Change map”, then the same map again: it stays');
   ok(await p.ev(() => Object.values(dzEl(curLay())).filter(x => x === 'DROP ZONE').length === 2), 'the sides are open before the choice');
   await p.k('[data-a=setupwin][data-s="0"]'); if ((await p.g()).setupWin !== 0) await p.k('[data-a=setupwin][data-s="0"]');
   ok((await p.dis('[data-a=next]')) && /must select a drop zone/.test(await p.locator('#step .nx').innerText()), 'the drop zone has to be selected');
@@ -81,7 +91,18 @@ const cfg = (mode, x) => ({
   for (const k of ['ao24', 'ao25', 'ao26']) { await p.k(`#setup [data-a=map-tab][data-v=${k}]`); l += (await maps()) + ';'; }
   ok(l === ['ao24', 'ao25', 'ao26'].map(k => n6(k) + ',none;').join(''), 'Preliminary Ops offers the maps of all three years, none is chosen: ' + l);
   await p.k('#setup [data-a=map-rnd]'); ok(await p.ev(() => /^ao26-volkus-\d$/.test(effLay())), 'a map can be drawn by chance');
-  await p.k('#setup [data-a=map][data-v=none]'); await p.k('[data-a=start]'); await p.k('[data-a=setupwin][data-s="0"]'); ok(!(await p.dis('[data-a=next]')) && !(await p.has('[data-a=ss-dz]')), 'own terrain: no map and no picture of the drop zones needed');
+  await p.ev(() => { S.cfg.layout = ''; render(); });
+  await p.k('[data-a=start]'); ok((await p.dis('[data-a=next]')) && /Choose the map first/.test(await p.locator('#step').innerText()) && (await p.ev(() => curLay().empty === 1)), 'Preliminary Ops: the map has to be chosen first');
+  await p.k('#step [data-a=map][data-v=none]'); await p.k('[data-a=setupwin][data-s="0"]'); ok(!(await p.dis('[data-a=next]')) && !(await p.has('[data-a=ss-dz]')), 'no map: no picture of the drop zones needed');
+  p = await open(cfg('pve', { layout: '' })); l = '';
+  for (const k of ['ao24', 'ao25', 'ao26']) { await p.k(`#setup [data-a=map-tab][data-v=${k}]`); l += (await maps()) + ';'; }
+  ok(l === ['ao24', 'ao25', 'ao26'].map(k => n6(k) + ',none;').join(''), 'games against NPOs offer every official map of Approved Ops, none is chosen: ' + l);
+  /* the map editor and the layouts of one's own are gone; what was saved with them earlier is not used any more */
+  p = await open(cfg('pvp', { layout: 'eigen-volkus-1' }));
+  await p.ev(() => { const L = JSON.parse(JSON.stringify(offLay('ao26-volkus-2'))); L.mk = [{ x: 1, y: 1 }]; localStorage.setItem('kt-layouts-v1', JSON.stringify({ 'eigen-volkus-1': L, 'ao26-volkus-1': L })); });
+  await p.reload(); ok((await maps()) === on1('ao26') && (await p.ev(() => curLay().mk.length)) === 3, 'a layout saved earlier is not offered, the official map is used: ' + (await maps()));
+  p = await open(cfg('pve', { layout: 'eigen-volkus-1' })); ok((await maps()) === n6('ao26') + ',none', 'nor in games against NPOs: ' + (await maps()));
+  l = await p.ev(() => [...document.querySelectorAll('[data-kz=edit], [data-ke]')].map(e => e.textContent).concat(document.documentElement.innerHTML.match(/layout editor|Custom (map )?layout|Edit layout|Own terrain, no map/gi) || []).join()); ok(!l, 'the editor is gone: ' + l);
   p = await open(cfg('njo', { layout: 'ao26-volkus-1' })); ok((await p.ev(() => effLay())) === 'nem-volkus-jo1' && !(await maps()), 'a Nemesis mission is played on its own map only');
   /* ---------- player vs player ---------- */
   p = await open(cfg('pvp'));

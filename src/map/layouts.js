@@ -1,4 +1,4 @@
-/* map/layouts: Layout registry: official maps, custom layouts, saving */
+/* map/layouts: The official maps (Approved Ops, Nemesis) and the map of this game */
 /* ================= LAYOUTS ================= */
 const PKS = { ao24: 'AO 2024', ao25: 'AO 2025', ao26: 'AO 2026' };
 function laySlots(kz) {
@@ -15,7 +15,6 @@ function laySlots(kz) {
         r.push([id, 'Nemesis · ' + M.pk + ' ' + M.nr + ': ' + M.n, 'nem']);
       }
     });
-  for (let i = 1; i <= 3; i++) r.push(['eigen-' + kz + '-' + i, 'Custom layout ' + i, 'eigen']);
   return r;
 }
 function nLayId() {
@@ -24,10 +23,11 @@ function nLayId() {
     M = NMIS[id];
   return M ? 'nem-' + (M.kz || 'volkus') + '-' + id : '';
 }
-/* the map of this game: a Nemesis mission has its own, otherwise the chosen one; '' = not chosen yet (map/mini-map) */
+/* the map of this game: a Nemesis mission has its own, otherwise the chosen one. Approved Ops start with map 1 of their year; '' = not chosen yet (map/mini-map) */
 function effLay() {
-  const id = nem() ? nLayId() : S.cfg.layout;
-  return id && hasLay(id) && mapFits(id) ? id : '';
+  const id = nem() ? nLayId() : S.cfg.layout,
+    one = S.cfg.pack + '-' + S.cfg.kz + '-1';
+  return OFFX(id) && mapFits(id) ? id : OFFX(one) && !nem() && !mapAny() ? one : '';
 }
 function layName(id) {
   if (!id) return 'not chosen yet';
@@ -114,71 +114,5 @@ function offLay(id) {
   return L;
 }
 const OFFX = id => !!(OFFL[id] || (typeof OFFL2 !== 'undefined' && OFFL2[id]));
-let LAYS = {},
-  DBL = null;
-const hasLay = id => !!(id && (LAYS[id] || OFFX(id)));
-function layTag(id) {
-  return LAYS[id] ? (OFFX(id) ? ' ✓ changed by you' : ' ✓ recreated') : OFFX(id) ? ' ✓ official map' : '';
-}
-const clone = o => JSON.parse(JSON.stringify(o));
-const emptyLay = () => ({ p: [], g: [], mk: [], dz: { ax: 'x', d: 4, sw: false }, empty: 1 });
-const NOLAY = emptyLay();
-function curLay() {
-  const id = effLay();
-  return (id && (LAYS[id] || offLay(id))) || NOLAY;
-}
-async function initLayDB() {
-  try {
-    const u = window.claude && window.claude.use;
-    if (!u) return;
-    const db = await u('db');
-    if (!db) return;
-    DBL = db;
-    db.collection('layouts').onSnapshot(
-      snap => {
-        let ch = false;
-        (snap.docs || []).forEach(d => {
-          try {
-            const v = d.data();
-            const id = (v && v.id) || d.id;
-            if (v && v.json && id) {
-              LAYS[id] = JSON.parse(v.json);
-              ch = true;
-            } else if (v && v.json === '' && id && LAYS[id]) {
-              delete LAYS[id];
-              ch = true;
-            }
-          } catch (e) {}
-        });
-        if (ch) {
-          ls.set('kt-layouts-v1', LAYS);
-          const ae = document.activeElement;
-          if (!(ae && /INPUT|SELECT|TEXTAREA/.test(ae.tagName))) render();
-        }
-      },
-      () => {},
-    );
-  } catch (e) {}
-}
-async function dropLay(id) {
-  delete LAYS[id];
-  ls.set('kt-layouts-v1', LAYS);
-  if (!DBL) return 'local';
-  try {
-    await DBL.doc('layouts/' + id).set({ id, json: '', updated: Date.now() });
-    return 'db';
-  } catch (e) {
-    return 'local';
-  }
-}
-async function saveLay(id, lay) {
-  LAYS[id] = clone(lay);
-  ls.set('kt-layouts-v1', LAYS);
-  if (!DBL) return 'local';
-  try {
-    await DBL.doc('layouts/' + id).set({ id, json: JSON.stringify(lay), updated: Date.now() });
-    return 'db';
-  } catch (e) {
-    return 'local';
-  }
-}
+const NOLAY = { p: [], g: [], mk: [], dz: { ax: 'x', d: 4, sw: false }, empty: 1 };
+const curLay = () => offLay(effLay()) || NOLAY;

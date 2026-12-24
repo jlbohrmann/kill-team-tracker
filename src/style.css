@@ -115,7 +115,7 @@ body:has(#p-kz.pl-on:not([hidden])) #b-up{display:none}
 .plend{margin-top:10px}
 .plw{display:flex;flex-wrap:wrap;gap:6px}.plr{margin:6px 0 10px}.plr>b{display:block;margin-bottom:4px}.plsp{flex:1}
 .plq{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:3px 11px;font-size:14px;border-radius:99px;border-style:dashed;background:transparent;text-align:left}.plq.pls{border-style:solid;background:#3a3f36}
-.pw.plt{display:inline-block}.pw.plt>.plq{padding-right:36px}.pw.plt>.ib{bottom:7px;right:7px}
+.pw.plt{display:inline-block}.pw.plt>.plq{flex-flow:row nowrap;align-items:center;padding-right:36px}.pw.plt>.ib{bottom:7px;right:7px}
 .plask .plw{margin:8px 0}.plask .row{margin:8px 0}
 @media(min-width:981px){#kzinfo .plask{display:none}}
 #kzinfo ul{margin:6px 0;padding-left:20px}
