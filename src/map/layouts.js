@@ -115,4 +115,6 @@ function offLay(id) {
 }
 const OFFX = id => !!(OFFL[id] || (typeof OFFL2 !== 'undefined' && OFFL2[id]));
 const NOLAY = { p: [], g: [], mk: [], dz: { ax: 'x', d: 4, sw: false }, empty: 1 };
-const curLay = () => offLay(effLay()) || NOLAY;
+function curLay() {
+  return offLay(effLay()) || NOLAY;
+}

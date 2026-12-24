@@ -266,12 +266,12 @@ const freePloyHtml = () =>
     : '');
 /* ---------- taps ---------- */
 function onFreeClick(k, t) {
+  if (k === 'on' && freeIs() === !!+t.dataset.v) return false; // selected already
   const F = freeS(),
     s = +t.dataset.s;
   switch (k) {
     case 'on': {
       const on = +t.dataset.v;
-      if (!!F.on === !!on) return false;
       /* first time, or an attack is waiting: start with what is known */
       if (on && (atkNow() || !F.seen)) freeTake();
       F.on = on;
