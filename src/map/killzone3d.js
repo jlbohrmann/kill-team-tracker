@@ -687,9 +687,53 @@ const K = (() => {
   const thingId = (m, M) => (M.obj != null ? 'mk:' + M.obj : 'tmk:' + m.s + '|' + m.k);
   /* outline of its footprint, k inches larger */
   const thingOut = (m, M, k) => {
-    const F = plFoot(M, m);
+    const F = plFoot(M.oval ? Object.assign({}, M, { d: M.d.map(v => v + 2 * k) }) : M, m);
+    if (M.oval) return F.P;
     return F.c ? Array.from({ length: 16 }, (_, i) => [m.x + Math.cos((i * Math.PI) / 8) * (F.r + k), m.y + Math.sin((i * Math.PI) / 8) * (F.r + k)]) : plFoot(Object.assign({}, M, { b: [M.b[0] + 2 * k, M.b[1] + 2 * k, 1] }), m).P;
   };
+  /* an upright body with the convex outline P; c = [red, green, blue], a = opacity */
+  function post(P, z0, z1, c, a) {
+    const col = k => `rgba(${c.map(v => Math.round(v * k))},${a})`,
+      n = P.length,
+      x = P.reduce((t, p) => t + p[0], 0) / n,
+      y = P.reduce((t, p) => t + p[1], 0) / n;
+    if (!ortho)
+      P.forEach((p, i) => {
+        const q = P[(i + 1) % n],
+          v = norm([q[1] - p[1], p[0] - q[0], 0]),
+          e = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (z0 + z1) / 2];
+        if (dot(v, sub(C0.e, e)) <= 0) return;
+        const Q = [[...p, z0], [...q, z0], [...q, z1], [...p, z1]].map(proj);
+        if (Q.some(u => u[2] <= 0.1)) return;
+        faces.push({ P: Q, d: Math.hypot(...sub(e, C0.e)), col: col(0.55 + 0.45 * Math.max(0, dot(v, LV))) });
+      });
+    faces.push({ P: P.map(p => proj([...p, z1])), d: Math.hypot(...sub([x, y, z1], C0.e)) - 0.01, col: col(1) });
+  }
+  /* an operative: its base in true size, in the 3D view with a simple body of [bottom, top, radius] in inches for a 32 mm base */
+  const FIG = [[0.14, 0.95, 0.36, 0.72], [0.95, 1.75, 0.44, 1], [1.75, 2.08, 0.2, 1.15]];
+  const figK = M => Math.min(...M.d) / 1.26;
+  const figH = M => Math.max(1, Math.min(2.4, figK(M)));
+  function figure(m, M, put, act, pale) {
+    const z = m.z || 0,
+      a = pale ? 0.6 : 1,
+      /* its place is old: faded */
+      c = (ortho ? sideDark : sideRgb)(m.s).split(',').map(v => (m.mv && !act ? v * 0.35 + 70 : +v)),
+      O = thingOut(m, M, 0),
+      I = thingOut(m, M, -0.09);
+    if (ortho) {
+      put(z, z + 0.1, -3, O, () => post(O, z, z + 0.1, [245, 243, 236], a));
+      return put(z, z + 0.1, -3.1, I, () => post(I, z, z + 0.1, c, a));
+    }
+    put(z, z + 0.14, 0, O, () => {
+      post(O, z, z + 0.14, c, a);
+      post(I, z + 0.13, z + 0.141, [46, 49, 42], a);
+    });
+    FIG.forEach(([z0, z1, r, k]) => {
+      const R = r * figK(M),
+        P = Array.from({ length: 8 }, (_, i) => [m.x + Math.cos(((i + 0.5) * Math.PI) / 4) * R, m.y + Math.sin(((i + 0.5) * Math.PI) / 4) * R]);
+      put(z + z0 * figH(M), z + z1 * figH(M), 0, P, () => post(P, z + (z0 === 0.14 ? 0.142 : z0 * figH(M)), z + z1 * figH(M), c.map(v => Math.min(255, v * k)), a));
+    });
+  }
   function thing({ m, M, act }, late) {
     const z = m.z || 0,
       id = thingId(m, M),
@@ -717,6 +761,10 @@ const K = (() => {
           P,
         );
       };
+    if (M.op) {
+      if (hot) flat(0.16, 0.01, 'rgba(255,255,255,.95)');
+      return figure(m, M, (z0, z1, d, P, f) => box(add(z0, z1, d, f), P), act, pale);
+    }
     /* a plate in the colour of its player */
     if (hot) flat(0.32, 0.01, 'rgba(255,255,255,.95)');
     flat(0.17, 0.02, `rgba(${own},${pale ? 0.55 : 1})`);
@@ -753,13 +801,14 @@ const K = (() => {
       else f();
     }
   }
-  /* the symbols of the tokens (TSYM) as paths: [filled, outlined] */
+  /* the symbols of the tokens (TSYM) and orders as paths: [filled, outlined] */
   const SYP = {};
   function symPath(k) {
-    if (SYP[k] || !TSYM[k]) return SYP[k];
+    const svg = /^order/.test(k) ? () => ordSym(k[5]) : TSYM[k];
+    if (SYP[k] || !svg) return SYP[k];
     const F = new Path2D(),
       O = new Path2D();
-    (TSYM[k](1, 1).match(/<(path|rect|circle)[^>]*>/g) || []).forEach(t => {
+    (svg(1, 1).match(/<(path|rect|circle)[^>]*>/g) || []).forEach(t => {
       const a = n => (t.match(new RegExp(' ' + n + '="([^"]*)"')) || [])[1],
         p = new Path2D(a('d') || '');
       if (/^<circle/.test(t)) p.arc(+a('cx'), +a('cy'), +a('r'), 0, 7);
@@ -769,9 +818,47 @@ const K = (() => {
     });
     return (SYP[k] = [F, O]);
   }
-  const TGC = s => (s < 0 ? ['rgba(233,215,122,.95)', '#1a1c19'] : [s ? 'rgba(40,130,165,.95)' : 'rgba(190,56,46,.95)', '#fff']);
+  const TGC = s => (s < 0 ? ['rgba(233,215,122,.95)', '#1a1c19'] : [`rgba(${sideDark(s)},.95)`, '#fff']);
+  function drawSym(P, x, y, b) {
+    cx.save();
+    cx.translate(x, y);
+    cx.scale(b / 24, b / 24);
+    cx.lineWidth = 2.2;
+    cx.lineCap = cx.lineJoin = 'round';
+    cx.fill(P[0]);
+    cx.stroke(P[1]);
+    cx.restore();
+  }
+  /* number of an operative: on its base in the map view, above its head in the 3D view */
+  function opSym(o) {
+    const { m, M, act } = o,
+      id = thingId(m, M),
+      z = m.z || 0,
+      q = proj([m.x, m.y, z + (ortho ? 0.1 : 2.08 * figH(M))]),
+      b = W < 560 ? 16 : 19,
+      e = proj([m.x, m.y + Math.min(...M.d) / 2, z + 0.1]),
+      r = Math.hypot(e[0] - q[0], e[1] - q[1]),
+      w = ortho ? 2 * r : b,
+      x = q[0] - w / 2,
+      y = ortho ? q[1] - b / 2 : labY(x, q[1] - b - 3, b, b);
+    if (ortho) labs.push([x, y, w, b]);
+    else {
+      cx.fillStyle = TGC(m.s)[0];
+      cx.fillRect(x, y, b, b);
+    }
+    cx.fillStyle = '#fff';
+    cx.font = `700 ${ortho ? Math.round(Math.max(9, Math.min(18, r * 1.3))) : 12}px Barlow,sans-serif`;
+    cx.textAlign = 'center';
+    cx.textBaseline = 'middle';
+    cx.fillText(M.i, q[0], y + b / 2 + 0.5);
+    cx.textBaseline = 'alphabetic';
+    o.t = [x, y, w, b];
+    mTags.push([x, y, w, b, id]);
+    if (!act) dHit.push([...proj([m.x, m.y, z + (ortho ? 0.3 : 1)]).slice(0, 2), id]);
+  }
   /* symbol of a thing in the colour of its player: on a marker, above a terrain feature */
   function thingSym(o) {
+    if (o.M.op) return opSym(o);
     const { m, M, act } = o,
       id = thingId(m, M),
       z = m.z || 0,
@@ -785,49 +872,60 @@ const K = (() => {
     [cx.fillStyle, cx.strokeStyle] = TGC(m.s);
     cx.fillRect(x, y, b, b);
     cx.fillStyle = cx.strokeStyle;
-    if (P) {
-      cx.save();
-      cx.translate(x + 2, y + 2);
-      cx.scale((b - 4) / 24, (b - 4) / 24);
-      cx.lineWidth = 2.2;
-      cx.lineCap = cx.lineJoin = 'round';
-      cx.fill(P[0]);
-      cx.stroke(P[1]);
-      cx.restore();
-    } else {
+    if (P) drawSym(P, x + 2, y + 2, b - 4);
+    else {
       cx.font = '700 11px Barlow,sans-serif';
       cx.textAlign = 'center';
       cx.fillText(String(M.sym || M.n).slice(0, 2), q[0], y + b / 2 + 4);
     }
-    o.t = [x, y, b];
+    o.t = [x, y, b, b];
     mTags.push([x, y, b, b, id]);
     if (!act) dHit.push([...proj([m.x, m.y, z + 0.3]).slice(0, 2), id]);
   }
-  /* its name beside the symbol, while there is room; always when it is selected or being placed */
+  /* its name beside the symbol, while there is room; always when it is selected or being placed. An operative: order, name, wounds as a line */
   function thingName({ m, M, act, t }) {
     const id = thingId(m, M),
       on = act || sel === id,
-      st = plState(m.s, M),
-      s = (W < 560 && !on ? M.sh || M.n : M.n) + (st ? ' · ' + st : ''),
-      [x, y, b] = t;
+      o = M.op,
+      st = o ? (m.mv && !act ? 'moved' : '') : plState(m.s, M),
+      s1 = M.sh || M.n,
+      [x, y0, b, h] = t,
+      i = o ? h - 1 : 0;
     if (!lbl && !on) return;
     cx.font = `700 ${W < 560 && !on ? 10 : 11.5}px Barlow,sans-serif`;
     cx.textAlign = 'center';
-    const w = cx.measureText(s).width + 8,
-      X = [x + b, x - w].find(v => v >= 0 && v + w <= W && labFree(v + 1, y, w - 2, b)) ?? (on ? (x + b + w <= W ? x + b : x - w) : null);
-    if (X == null) return;
-    labs.push([X, y, w, b]);
+    const long = s => cx.measureText(s + (st ? ' · ' + st : '')).width + 8 + i,
+      /* the short name where the full one has no room */
+      n = (o || W < 560) && !on ? s1 : [M.n, s1].find(s => long(s) <= Math.max(x, W - x - b)) || s1,
+      s = n + (st ? ' · ' + st : ''),
+      w = long(n),
+      free = ([X, Y]) => X >= 0 && X + w <= W && Y >= 0 && Y + h <= H && labFree(X + 1, Y, w - 2, h),
+      side = [[x + b, y0], [x - w, y0]],
+      mid = clamp(x + (b - w) / 2, 0, Math.max(0, W - w)),
+      /* right or left of it; an operative also above or below */
+      at = side.concat(o && !on && ortho ? [[mid, y0 + h], [mid, y0 - h]] : []).find(free) || (on ? side.find(([X]) => X >= 0 && X + w <= W) || [mid, y0 > h + 4 ? y0 - h - 2 : y0 + h + 2] : null);
+    if (!at) return;
+    const [X, y] = at;
+    labs.push([X, y, w, h]);
     const [bg, c] = TGC(m.s);
     cx.fillStyle = bg;
-    cx.fillRect(X - 0.5, y, w + 0.5, b);
-    cx.fillStyle = c;
-    cx.fillText(s, X + w / 2, y + b / 2 + 4);
+    cx.fillRect(X - 0.5, y, w + 0.5, h);
+    if (o) {
+      cx.fillStyle = 'rgba(0,0,0,.45)';
+      cx.fillRect(X, y + h - 2, w, 2);
+      cx.fillStyle = isInj(o) ? '#ffd27a' : '#fff';
+      cx.fillRect(X, y + h - 2, (w * o.w) / o.mw, 2);
+    }
+    cx.fillStyle = cx.strokeStyle = c;
+    if (o) drawSym(symPath('order' + o.order), X + 3, y + 2, h - 6);
+    cx.fillText(s, X + i + (w - i) / 2, y + h / 2 + (o ? 3 : 4));
     if (on) {
       cx.strokeStyle = '#fff';
       cx.lineWidth = 1.5;
-      cx.strokeRect(Math.min(x, X), y, w + b, b);
+      if ((o && ortho) || y !== y0) cx.strokeRect(X, y, w, h);
+      else cx.strokeRect(Math.min(x, X), y, w + b, h);
     }
-    mTags.push([X, y, w, b, id]);
+    mTags.push([X, y, w, h, id]);
   }
   /* ---------- placing: the thing follows the finger, the arrows and the height buttons ---------- */
   const plPx = () => proj([PL.x, PL.y, PL.z + (PL.M.wall && !ortho ? 1.6 : 0.1)]);
@@ -925,7 +1023,13 @@ const K = (() => {
     const l = M.wall ? [...new Set(plRails().filter(R => R.p.some(p => Math.hypot(p.x - PL.x, p.y - PL.y) < 3)).map(R => R.z))].sort((a, b) => a - b) : plLevels(PL.x, PL.y);
     return l.length > 1 ? l : [];
   }
-  /* v = 'player|key'; x.map = in the map view, x.back = return to the step afterwards */
+  /* several operatives one after another: l = their keys */
+  const placeAll = l => l.length && place(l[0], { map: 1, q: l.slice(1), n: 1, N: l.length });
+  function placeNext({ q, n, N }) {
+    const i = q.findIndex(v => plDef(+v[0], v.slice(2)));
+    if (i >= 0) place(q[i], { map: 1, q: q.slice(i + 1), n: n + 1 + i, N });
+  }
+  /* v = 'player|key'; x.map = in the map view, x.back = return to the step afterwards, x.q = the next ones (this is number x.n of x.N) */
   function place(v, x = {}) {
     const [s, k] = v.split('|'),
       M = plDef(+s, k);
@@ -933,7 +1037,7 @@ const K = (() => {
     if (meas) cmd('meas');
     const m = tmkGet(+s, k),
       P = M.obj != null && !mkNow()[M.obj].off ? mkNow()[M.obj] : m && m.x != null ? m : plStart(+s, M) || { x: BW() / 2, y: BH() / 2 };
-    PL = { s: +s, k, M, x: P.x, y: P.y, z: P.z || 0, r: P.r || 0, lv: null, back: x.back };
+    PL = { s: +s, k, M, x: P.x, y: P.y, z: P.z || 0, r: P.r || 0, lv: null, back: x.back, q: x.q, n: x.n, N: x.N };
     sel = null;
     if (x.map && !ortho) {
       ortho = true;
@@ -1195,8 +1299,9 @@ const K = (() => {
       }),
     );
     const late = [],
+      nT = faces.length,
       act = o => PL && PL.s === o.m.s && PL.k === o.m.k,
-      things = (mk ? tmkOn().filter(o => o.M.obj == null && !act(o)) : []).concat(PL ? [{ m: PL, M: PL.M, act: 1 }] : []),
+      things = (mk ? tmkOn().filter(o => o.M.obj == null).concat(posOn()).filter(o => !act(o)) : []).concat(PL ? [{ m: PL, M: PL.M, act: 1 }] : []),
       marks = (mk ? mkNow() : []).filter(m => !m.off && !(PL && PL.M.obj === m.i));
     marks.forEach(({ x, y, z, i: mi }) => {
         const r = 0.79,
@@ -1219,7 +1324,8 @@ const K = (() => {
           });
         });
       });
-    faces = dSort(faces, ortho ? [BW() / 2, BH() / 2, 1e6] : C0.e);
+    /* map view: everything that stands on the terrain is drawn after it, also under an upper floor */
+    faces = ortho ? dSort(faces.slice(0, nT), [BW() / 2, BH() / 2, 1e6]).concat(faces.slice(nT).sort((p, q) => q.d - p.d)) : dSort(faces, C0.e);
     const FO = FOC();
   vpDraw(cx, faces, f => {
     poly(f.P, f.col, f.sc || (f.ns ? f.col : 'rgba(20,18,14,.55)'), f.H);
@@ -1659,7 +1765,8 @@ const K = (() => {
     const bw = BW(),
       bh = BH();
     /* it no longer exists (undo, new game) */
-    if (PL && (!(PL.M = plDef(PL.s, PL.k)) || !plMap())) PL = null;
+    if (PL && (!(PL.M = plDef(PL.s, PL.k, PL.bs)) || !plMap())) PL = null;
+    if (/^tmk:/.test(sel || '') && !plSelHtml(sel.slice(4))) sel = null;
     $('kzplace').hidden = !PL;
     el.hidden = !!PL;
     if ($('p-kz').classList.toggle('pl-on', !!PL) !== !!info.pl) {
@@ -1783,6 +1890,13 @@ const K = (() => {
       if (c === 'pl-mv') plArrow(v);
       if (c === 'pl-st') PLst = +v;
       if (c === 'pl-rot') PL.r = (PL.r + +v + 360) % 360;
+      if (c === 'pl-bs') {
+        const l = PL.M.l,
+          i = l.reduce((a, d, j) => (Math.abs(d - PL.M.mm[0]) < Math.abs(l[a] - PL.M.mm[0]) ? j : a), 0);
+        PL.bs = l[clamp(i + +v, 0, l.length - 1)];
+        PL.M = plDef(PL.s, PL.k, PL.bs);
+        plXY(PL.x, PL.y, PL.z);
+      }
       if (c === 'pl-lv') {
         PL.lv = +v;
         if (PL.M.wall) Object.assign(PL, (({ x, y, z, r }) => ({ x, y, z, r }))(plSnap(PL.x, PL.y, PL.lv)));
@@ -1792,12 +1906,23 @@ const K = (() => {
       if (/^pl-(ok|no|x)$/.test(c)) {
         const q = PL;
         PL = null;
-        if (c === 'pl-ok') tmkPut(q.s, q.k, q.x, q.y, q.z, q.r);
-        if (c === 'pl-no') plSkip(q.s, q.k);
+        if (c === 'pl-ok') tmkPut(q.s, q.k, q.x, q.y, q.z, q.r, q.M.l && q.M.mm[0]);
+        if (c === 'pl-no' && !q.q) plSkip(q.s, q.k);
         plAfter(q, c);
+        if (q.q && c !== 'pl-x') placeNext(q);
         return;
       }
       info();
+      return;
+    }
+    if (/^ps-/.test(c)) {
+      const l = [0, 1, 2].flatMap(s => posList(s).map(x => ({ v: s + '|' + x.k, s, at: x.o.at })));
+      if (c === 'ps-all') return placeAll(l.filter(x => x.s === +v && !x.at).map(x => x.v));
+      if (c === 'ps-upd') return placeAll(l.filter(x => x.at && x.at.mv).map(x => x.v));
+      push();
+      l.forEach(x => plSet(x.s, x.v.slice(2), null));
+      dirty = true;
+      render();
       return;
     }
     if (c === 'tmk-sel') {
@@ -1830,7 +1955,7 @@ const K = (() => {
       dirty = true;
       render();
     },
-    pl: () => PL && { x: PL.x, y: PL.y, z: PL.z, r: PL.r, v: PL.s + '|' + PL.k },
+    pl: () => PL && { x: PL.x, y: PL.y, z: PL.z, r: PL.r, v: PL.s + '|' + PL.k, d: PL.M.d && PL.M.d[0] },
     plTo: (x, y, z) => {
       plXY(x, y, z || 0);
       info();

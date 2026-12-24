@@ -16,9 +16,13 @@ const mapWhy = () => (effLay() || mapNone() || !mapSlots().length ? '' : 'Choose
 /* player on the low side of the map (left or bottom edge), null = not decided; o = player with the orange side of the printed map */
 const lowSide = (L, o) => (o == null || !L.dz ? null : !!L.dz.sw !== (o === 1) ? 1 : 0);
 const dzNow = () => (g() && !nem() ? g().dzo : null);
-/* colours on the map: red = player 1, blue = player 2, green = NPOs, sand = not decided yet */
+/* colours on the map: red = player 1, blue = player 2, green = NPOs, purple = third side, sand = nobody's or not decided yet */
 const NEU = '236,226,200';
-const sideRgb = s => (s == null ? NEU : ['224,72,62', '65,169,201', '156,194,91'][s === 1 && pve() ? 2 : s]);
+const SIDEC = [['224,72,62', '190,56,46'], ['65,169,201', '36,120,152'], ['197,139,224', '128,78,156'], ['156,194,91', '84,120,36']];
+const sideC = s => SIDEC[s === 1 && pve() ? 3 : s];
+const sideRgb = s => (s == null || s < 0 ? NEU : sideC(s)[0]);
+/* darker, behind white writing */
+const sideDark = s => sideC(s)[1];
 /* names of the two sides at the edges of the map, in the colour of the player */
 function dzEl(L) {
   if (nem() || !L || !L.dz || L.zn || L.empty) return null;

@@ -97,11 +97,11 @@ function tmkDefs(s) {
   if (!S.cfg.p[s]) return [];
   return plTeam(s).concat(plSetOn() ? plEq(s) : [], smkMarks(s), plOps(s), plFree(s));
 }
-const plDef = (s, k) => tmkDefs(s).find(M => M.k === k) || (/^free\d+$/.test(k) && s >= 0 ? plFreeM(k) : undefined);
+const plDef = (s, k, bs) => (k.startsWith(POSK) ? posDef(s, k, bs) : tmkDefs(s).find(M => M.k === k) || (/^free\d+$/.test(k) && s >= 0 ? plFreeM(k) : undefined));
 const PLS = [0, 1, -1];
 const plName = (s, M) => (s < 0 ? M.n : `${M.n} (${pname(s)})`);
 /* ---------- state: G.tmk = [{k, s, x, y, z height, r turned by degrees, c operative that carries it, no = it stays off the map, mv = has to be moved now, gone}] ---------- */
-const tmkGet = (s, k) => ((g() && g().tmk) || []).find(m => m.s === s && m.k === k);
+const tmkGet = (s, k) => (k.startsWith(POSK) ? posGet(s, k) : ((g() && g().tmk) || []).find(m => m.s === s && m.k === k));
 /* entry of a thing; one that is carried from the start needs none */
 const plEnt = (s, M) => tmkGet(s, M.k) || (M.by ? { k: M.k, s, c: M.by } : null);
 /* the operative carrying it: only while it is in play and carries a marker, otherwise the thing has to be placed */
@@ -139,14 +139,16 @@ function plDue() {
       .map(M => ({ s, M })),
   );
 }
-/* one entry is replaced: no other fields survive */
-function plSet(s, k, x) {
+/* one entry is replaced: no other fields survive. Operatives keep it themselves (rules/positions) */
+function plSet(s, k, x, bs) {
   const G = g();
+  if (k.startsWith(POSK)) return posSet(s, k, x, bs);
   G.tmk = (G.tmk || []).filter(m => !(m.s === s && m.k === k));
   if (x) G.tmk.push(Object.assign({ k, s }, x));
 }
 const plR2 = v => Math.round(v * 100) / 100;
-function tmkPut(s, k, x, y, z, r) {
+/* bs = size of the base that was chosen for an operative */
+function tmkPut(s, k, x, y, z, r, bs) {
   const M = plDef(s, k),
     old = tmkGet(s, k);
   if (!M) return;
@@ -154,8 +156,8 @@ function tmkPut(s, k, x, y, z, r) {
   const e = { x: plR2(x), y: plR2(y) };
   if (z) e.z = plR2(z);
   if (r) e.r = Math.round(r) % 360;
-  plSet(s, k, e);
-  log(plName(s, M) + (old && old.x != null ? ' moved' : ' placed'));
+  plSet(s, k, e, bs);
+  if (!M.op) log(plName(s, M) + (old && old.x != null ? ' moved' : ' placed'));
 }
 /* off the map; it can be placed again in the Killzone tab. Own markers and moved objective markers lose their entry */
 function tmkDel(s, k) {
@@ -163,12 +165,13 @@ function tmkDel(s, k) {
     m = tmkGet(s, k);
   if (!m) return;
   push();
-  plSet(s, k, M && (M.free || s < 0) ? null : { no: 1 });
-  log((M ? plName(s, M) : 'Marker') + ' taken off the map');
+  plSet(s, k, M && (M.free || M.op || s < 0) ? null : { no: 1 });
+  if (!M || !M.op) log((M ? plName(s, M) : 'Marker') + ' taken off the map');
 }
 /* it is not asked for again: it stays off the map, or where it is if it should have been moved */
 function plSkip(s, k) {
   const m = tmkGet(s, k);
+  if (k.startsWith(POSK)) return tmkDel(s, k);
   if (m && m.x != null && !m.mv) return tmkDel(s, k);
   push();
   if (m && m.mv) delete m.mv;
@@ -376,15 +379,17 @@ function plLevels(x, y) {
     z = [0].concat(F.map(f => f.z1)).filter(z => !F.some(f => f.z0 < z + 0.15 && f.z1 > z + 0.02));
   return [...new Set(z.map(plR2))].sort((a, b) => a - b);
 }
-/* ---------- footprints and distances: a marker is {c: centre, r}, everything else {P: corners}; z0-z1 = its height ---------- */
+/* ---------- footprints and distances: a marker or round base is {c: centre, r}, everything else {P: corners}; z0-z1 = its height ---------- */
+const plEll = (w, d) => Array.from({ length: 24 }, (_, i) => [w * Math.cos((i * Math.PI) / 12), d * Math.sin((i * Math.PI) / 12)]);
 function plFoot(M, p) {
-  const z = p.z || 0;
-  if (!M.b) return { c: [p.x, p.y], r: M.R || PLR, z0: z, z1: z + 0.1 };
+  const z = p.z || 0,
+    B = M.b || (M.oval && [...M.d, 0.1]);
+  if (!B) return { c: [p.x, p.y], r: M.R || PLR, z0: z, z1: z + 0.1 };
   const a = ((p.r || 0) * Math.PI) / 180,
     c = Math.cos(a),
     s = Math.sin(a),
-    [w, d] = [M.b[0] / 2, M.b[1] / 2];
-  return { P: plRect(-w, -d, w, d).map(([u, v]) => [p.x + u * c - v * s, p.y + u * s + v * c]), z0: z, z1: z + M.b[2] };
+    [w, d] = [B[0] / 2, B[1] / 2];
+  return { P: (M.b ? plRect(-w, -d, w, d) : plEll(w, d)).map(([u, v]) => [p.x + u * c - v * s, p.y + u * s + v * c]), z0: z, z1: z + B[2] };
 }
 function plSegD(p, a, b) {
   const x = b[0] - a[0],
@@ -462,6 +467,7 @@ const PLCT = {
   near: { t: n => `within ${n}" of the centreline`, f: (A, n) => plLineD(A, 0) <= n + 0.005 },
   line: { t: () => 'on the centreline', f: A => plLineD({ c: A.c, r: 0 }, 0) < 0.06 },
   cross: { t: () => 'centre on the objective line', f: A => plLineD({ c: A.c, r: 0 }, 1) < 0.06 },
+  base: { t: () => 'not on another base', f: (A, n, s, X) => !posOn().some(o => !(o.m.s === X.s && o.m.k === X.M.k) && plGap(plShrink(A), plFoot(o.M, o.m)) === 0) },
   dzgap: { t: (n, s) => `more than ${n}" from ${plWho(s)} drop zone`, d: (A, s) => plIs(plZone(s, 1), z => Math.min(...plOut(A).map(p => plRectD(p, z)))) },
 };
 const plIs = (z, f) => (z ? f(z) : null);
@@ -489,6 +495,12 @@ const plOthers = (s, X) =>
         .filter(m => !m.off && X.M.obj !== m.i)
         .map(m => ({ s: -1, M: { obj: m.i }, A: plFoot({ R: PLM }, m), n: 'objective ' + (m.i + 1) })),
     );
+/* barricades and razor wire on the map: no operative stands in them */
+const plBars = () =>
+  tmkOn()
+    .filter(({ M }) => M.b && !M.wall)
+    .map(({ m, M }) => plFoot(M, m))
+    .map(A => Object.assign(A, { B: plBB(A.P) }));
 /* the conditions of a thing at a place: [{k, ok: true | false | null, t: text, d: closest distance, n: to what}] */
 function plCheck(s, M, p) {
   const A = plFoot(M, p),
@@ -514,7 +526,7 @@ function plCheck(s, M, p) {
         }
         return r;
       });
-  if (!M.wall) out.push({ k: 'free', t: 'not inside a wall', ok: !plHits(A, plGeo().W) });
+  if (!M.wall) out.push({ k: 'free', t: 'not inside a wall' + (M.op ? ' or barricade' : ''), ok: !plHits(A, M.op ? plGeo().W.concat(plBars()) : plGeo().W) });
   return out;
 }
 /* ---------- ladders: every place along walls, pillars and floor edges that rise at least 2" above the ground in front of them.
@@ -677,12 +689,14 @@ function plStart(s, M) {
   const { w, h } = plGeo(),
     o = plOwner(s, M),
     c = M.c || '',
-    Z = /\bfoe\b/.test(c) ? plZone(1 - o) : /\bdz/.test(c) ? plZone(o, 1) : /\bown\b/.test(c) ? plZone(o) : null,
+    Z = M.op ? (s < 2 ? plZone(s, 1) : null) : /\bfoe\b/.test(c) ? plZone(1 - o) : /\bdz/.test(c) ? plZone(o, 1) : /\bown\b/.test(c) ? plZone(o) : null,
     b = Z && Z.length ? [Math.min(...Z.map(z => z[0])), Math.min(...Z.map(z => z[1])), Math.max(...Z.map(z => z[2])), Math.max(...Z.map(z => z[3]))] : [0, 0, w, h],
     m = [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2],
-    O = plOthers(s, { s, k: M.k, M }).map(o => o.A),
+    O = plOthers(s, { s, k: M.k, M })
+      .map(o => o.A)
+      .concat(M.op ? posOn().filter(o => o.m.s !== s || o.m.k !== M.k).map(o => plFoot(o.M, o.m)) : []),
     /* not on top of something else, even if the rules allow it */
-    room = p => O.every(A => plGap(plFoot(M, p), A) > 0.7),
+    room = p => O.every(A => plGap(plFoot(M, p), A) > (M.op ? 0.25 : 0.7)),
     good = p => plCheck(s, M, p).every(x => x.ok !== false) && room(p);
   if (M.wall) {
     const l = plRails()

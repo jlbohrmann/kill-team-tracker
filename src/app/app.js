@@ -19,7 +19,8 @@
         URL.revokeObjectURL(a.href);
         a.remove();
       }, 1000);
-      msg('Backup saved.');
+      const n = posMissing();
+      msg('Backup saved.' + (n ? ` The place of ${n} operative${n > 1 ? 's' : ''} on the map is missing or old (Killzone tab).` : ''));
     }
     if (b.dataset.x === 'import') $('x-file').click();
   });
