@@ -48,7 +48,6 @@ const SSL = {
   dzO: 'Orange drop zone',
   dzG: 'Grey drop zone',
   dzRes: (a, b) => a + ': orange drop zone · ' + b + ': grey drop zone.',
-  dzH: "Orange and grey as on the map card. In the 3D view each drop zone then shows its owner's colour.",
   dzLog: (n, z) => n + ' selects the ' + z.toLowerCase(),
   needDz: n => n + ' (initiative) must select a drop zone first.',
   selT: 'Select operatives, equipment and Tac Op',

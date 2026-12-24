@@ -42,7 +42,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | rules/equipment-actions.js | 232 | Actions that come with equipment (Stun and Smoke Grenade, Sanctification Orb, Ammo Resupply, Move with Barricade), D6 tests for several operatives, standing smoke |
 | rules/equipment-info.js | 305 | Long equipment explanations |
 | rules/tokens.js | 244 | One table of all operative tokens and team markers (Gore Tank, Poison, Totem ...) and their symbols beside the health bar. New team = new entry, see EXTENDING.md |
-| rules/effects.js | 197 | Active effects of an operative, colour-coded by the kind of rule they come from; totals of APL and Move |
+| rules/effects.js | 207 | Active effects of an operative, colour-coded by the kind of rule they come from; totals of APL and Move |
 | rules/keywords.js | 1007 | Tappable keywords and their explanations |
 | rules/glossary.js | 199 | Names of ploys, faction rules, abilities, equipment, ops, missions and traits as tappable keywords; which rule a name means in its context |
 | nemesis/data.js | 1385 | Nemesis Dossier data: weapons, traits, NPO datacards, activation cards, missions NMIS |
@@ -67,8 +67,8 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | dice/team-helpers.js | 264 | Team data in setup and dice roller |
 | map/layouts.js | 233 | Layout registry: official maps, custom layouts, saving |
 | map/killzone3d.js | 2030 | 3D and top-down map: drawing, input, measuring, layout editor |
-| ui/setup-split.js | 307 | Setup tabs General / Player 1 / Player 2, secret selection |
-| ui/late-selection.js | 242 | Operative selection after the drop zones; faction rules pop-up, datacards |
+| ui/setup-split.js | 306 | Setup tabs General / Player 1 / Player 2, secret selection |
+| ui/late-selection.js | 232 | Operative selection after the drop zones; faction rules pop-up, datacards |
 | core/boot.js | 37 | Start-up |
 | killzones/volkus.js | 57 | name, rules and actions, then every official map (one line per map). |
 | example/01-reference.js | 145 | Helpers, Chapter Tactics, tappable ploys and equipment of the example game |

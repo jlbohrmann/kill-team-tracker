@@ -64,7 +64,7 @@ function ssStepApply() {
       )
       .join(
         '',
-      )}</div>${o != null ? `<p class="sm" style="margin-top:6px">${SSL.dzRes(esc(pname(o)), esc(pname(1 - o)))}</p>` : ''}<p class="hint">${SSL.dzH}</p></div>`;
+      )}</div>${o != null ? `<p class="sm" style="margin-top:6px">${SSL.dzRes(esc(pname(o)), esc(pname(1 - o)))}</p>` : ''}</div>`;
   }
   if (G.step === 'pre-select' && lateSel()) {
     const sec = ssSecret();
