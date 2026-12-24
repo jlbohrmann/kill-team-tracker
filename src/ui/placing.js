@@ -118,7 +118,7 @@ function posBox() {
   return `<details class="box posb" data-k="pos" ${OPEN.has('pos') ? 'open' : ''}><summary>Operatives on the map <span class="sm mut">${on.length} of ${all.length}</span></summary><p class="hint">Not needed for the game. The places are saved with it: you can set up the table again and go on another day.</p>${L.map((l, s) => {
     const n = l.filter(x => !x.o.at).length;
     return l.length ? `<div class="plr"><b class="sm" style="color:${col(s)}">${esc(pname(s))}</b><div class="plw">${l.map(x => posChip(s, x)).join('')}${n > 1 ? b('ps-all', s, n < l.length ? `Place the other ${n}` : 'Place all') : ''}</div></div>` : '';
-  }).join('')}${on.length ? `<div class="row">${old ? b('ps-upd', '', `Place again: ${old} moved`) : ''}${b('ps-clr', '', 'Take all off the map')}</div>` : ''}</details>`;
+  }).join('')}${on.length ? `<div class="row">${old ? b('ps-upd', '', old > 1 ? `Place the ${old} that have moved` : 'Place the one that has moved') : ''}${b('ps-clr', '', 'Take all off the map')}</div>` : ''}</details>`;
 }
 /* step Set up: leads to the list */
 const posBtn = () => (posList(0).length ? '<p><button type="button" class="mini" data-a="pl-ops">Operatives on the map (optional)</button></p>' : '');

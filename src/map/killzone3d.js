@@ -709,7 +709,7 @@ const K = (() => {
       });
     faces.push({ P: P.map(p => proj([...p, z1])), d: Math.hypot(...sub([x, y, z1], C0.e)) - 0.01, col: col(1) });
   }
-  /* an operative: its base in true size, in the 3D view with a simple body of [bottom, top, radius] in inches for a 32 mm base */
+  /* an operative: its base in true size, in the 3D view with a simple body of [bottom, top, radius, brightness], inches for a 32 mm base */
   const FIG = [[0.14, 0.95, 0.36, 0.72], [0.95, 1.75, 0.44, 1], [1.75, 2.08, 0.2, 1.15]];
   const figK = M => Math.min(...M.d) / 1.26;
   const figH = M => Math.max(1, Math.min(2.4, figK(M)));

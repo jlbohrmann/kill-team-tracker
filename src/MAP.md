@@ -21,7 +21,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | core/rolls.js | 230 | Roll-offs (roll in the app or tap the winner), D3 rolls and quick rolls |
 | ui/score.js | 66 | Header and score cards |
 | ui/steps.js | 603 | What each step of the game shows (strategy, firefight, scoring steps) |
-| ui/gambit.js | 214 | Gambit step: whose turn it is, use a gambit or pass, until both pass in succession |
+| ui/gambit.js | 215 | Gambit step: whose turn it is, use a gambit or pass, until both pass in succession |
 | ui/scouting.js | 90 | Scouting step of Approved Ops 2024: secret choice of each player, joint reveal, then each effect is resolved |
 | ui/datacards.js | 77 | Order symbols, operative cards (Activate, active operative) and one-line operatives that open when tapped |
 | ui/activation.js | 449 | The fixed steps of an activation (start effects, order, control range, action, end), the moment of each Firefight Ploy, and what happens after every tap |

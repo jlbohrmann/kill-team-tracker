@@ -776,6 +776,22 @@ T['operatives: moved since they were placed'] = async () => {
   same(await mv(), [0, 0], 'both taken back');
   await p.ev(() => { actAdd('sht', 1, 'Shoot'); actAdd('chg', 1, 'Charge'); render(); });
   same(await mv(), [1, 0], 'Charge, not Shoot');
+  /* the other ways to move: a counteraction, a Strategy Ploy with a move, an NPO */
+  await p.ev(() => { delete S.g.ops[0][0].at.mv; S.g.ops[0][0].st = 'X'; startAct(0, 'a1', true); Object.assign(S.g.act, { ok: 1, cr: 0 }); render(); });
+  await p.click('#step [data-a="do"][data-k="rep"]');
+  same(await mv(), [1, 0], 'a counteraction');
+  await p.ev(() => { S.g.ops[0][0].order = 'C'; PICK.hunt.fx(S.g.ops[0][0]); });
+  same(await mv(), [2, 0], 'Hunt for Blood contains a Charge');
+  await p.ev(() => PICK.hunt.fx(S.g.ops[0][0], 1));
+  same(await mv(), [1, 0], 'Hunt for Blood goes to another operative');
+  now = 'operatives: moved since they were placed, NPO';
+  const q = await open({ cfg: { mode: 'pve', layout: 'ao26-volkus-1', npo: [{ id: 'n1', card: 'tb' }, { id: 'n2', card: 'hm' }] }, step: 'fire' });
+  await q.ev(() => { const o = S.g.ops[1][0]; tmkPut(1, 'op.' + o.id, 13, 18); S.g.turn = 1; startAct(1, o.id); render(); });
+  await q.click('#step [data-a="order"][data-v="E"]');
+  await q.click('#step [data-a="at-cr"][data-v="0"], #step [data-a="at-cr"][data-k="0"]');
+  await q.click('#step [data-a="do"][data-k="chg"]');
+  same(await q.ev(() => S.g.ops[1][0].at.mv), 1, 'an NPO that charges');
+  now = 'operatives: moved since they were placed';
   await opTab(p);
   ok(/moved/.test(await p.textContent('#kzinfo .posb [data-v$="op.a1"]')) && !/moved/.test(await p.textContent('#kzinfo .posb [data-v$="op.a2"]')), 'marked in the list');
   await p.click('#kzinfo .posb [data-kz="ps-upd"]');
@@ -838,6 +854,19 @@ T['operatives: tapped'] = async () => {
   await opPut(p, 0, 0, 13, 4.5);
   await p.ev(() => { Object.assign(S.g.ops[0][0], { w: 5, order: 'E', st: 'X' }); tokCarry(0, S.g.ops[0][0], 1); render(); K.redraw(); $('kzwrap').scrollIntoView(); });
   await p.waitForTimeout(200);
+  /* bases that touch each other: the finger means the nearest one */
+  await opPut(p, 0, 1, 14.27, 4.5);
+  await opPut(p, 1, 0, 13, 5.77);
+  await opPut(p, 1, 1, 14.27, 5.77);
+  await p.waitForTimeout(200);
+  for (const [who, x, y] of [['A2', 14.27, 4.5], ['B1', 13, 5.77], ['B2', 14.27, 5.77], ['A1', 13, 4.5]]) for (const [dx, dy] of [[0, 0], [x > 13.5 ? 7 : -7, y > 5 ? -7 : 7]]) {
+    const q = await px(x, y);
+    await p.touchscreen.tap(q[0] + dx, q[1] + dy);
+    await p.waitForTimeout(120);
+    const l = await p.evaluate(() => (document.querySelector('#kzinfo .pln') || {}).textContent || 'nothing');
+    ok(l.includes(who), `${who} is meant with a tap ${dx},${dy} beside it: ` + l);
+    await p.ev(() => KTK.setSel(null));
+  }
   await p.touchscreen.tap(...(await px(13, 4.5)));
   await p.waitForTimeout(150);
   const x = await p.evaluate(() => document.getElementById('kzinfo').innerText);
@@ -885,6 +914,50 @@ T['operatives: an oval base'] = async () => {
   await btn('pl-ok');
   same(await p.ev(() => S.g.ops[0][0].at.r), 90, 'saved');
   same(await opOn(p), ['0|a1'], 'drawn');
+};
+/* everything mixed: buttons, taps on the map, operatives that leave the game, undo; after each one the list, the map and the places fit together */
+T['operatives: random taps'] = async () => {
+  await Promise.all([{ layout: 'ao25-volkus-3' }, { mode: 'nvs' }, { mode: 'pve', layout: 'ao24-volkus-2', npo: [{ id: 'n1', card: 'tb' }, { id: 'n2', card: 'hm' }] }].map(async (cfg, j) => {
+    const p = await open({ size: j % 2 ? 'pc' : 'phone', cfg, equip: [['ladder', 'lbar'], ['mines']], step: j === 2 ? 'pre-deploy' : 'fire' });
+    await opTab(p);
+    const l = await p.ev(async j => {
+      const r = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(4711 + j), wait = t => new Promise(f => setTimeout(f, t)), did = [], cv = $('kz');
+      let most = 0;
+      for (let i = 0; i < 260; i++) {
+        const x = r();
+        let d;
+        if (x < 0.62) {
+          const b = [...document.querySelectorAll('#kzinfo .posb button,#kzinfo .pos button,#kzinfo > p button,#kzinfo > div button,#kzplace button,[data-a="undo"],[data-a="redo"]')].filter(e => e.offsetParent && !e.disabled && !e.closest('#info'));
+          /* more often the buttons that go on, otherwise hardly anybody ever stands on the map */
+          const go = b.filter(e => /^(pl-ok|ps-all)$/.test(e.dataset.kz)), c = go.length && r() < 0.45 ? go : b, e = c[Math.floor(r() * c.length)];
+          d = e ? JSON.stringify(e.dataset) + e.id : 'nothing';
+          if (e) e.click();
+        } else if (x < 0.9) {
+          const q = cv.getBoundingClientRect(), a = q.left + r() * q.width, c = q.top + r() * q.height, o = { clientX: a, clientY: c, pointerId: 1, bubbles: true, button: 0 };
+          d = `map ${Math.round(a - q.left)},${Math.round(c - q.top)}`;
+          cv.dispatchEvent(new PointerEvent('pointerdown', o));
+          cv.dispatchEvent(new PointerEvent('pointerup', o));
+        } else if (x < 0.95) {
+          const o = S.g.ops.flat()[Math.floor(r() * S.g.ops.flat().length)];
+          push();
+          o.inc = !o.inc;
+          o.w = o.inc ? 0 : 1;
+          d = (o.inc ? 'incapacitated ' : 'back in play ') + o.id;
+          render();
+        } else d = ['iso', 'map', 'zin', 'zout', 'rot'][Math.floor(r() * 5)], K.cmd(d);
+        did.push(d);
+        if (!$('info').hidden) hideInfo();
+        await wait(i % 5 ? 0 : 25);
+        const on = posOn(), P = KTK.pl(), n = [0, 1, 2].flatMap(s => posList(s)).length, L = document.querySelector('#kzinfo .posb summary'), t = L && L.offsetParent ? L.textContent : '';
+        const bad = on.find(({ m, M }) => [m.x, m.y, m.z || 0].some(v => !isFinite(v)) || m.x < 0 || m.y < 0 || m.x > 30 || m.y > 22 || !(M.d[0] > 0.9 && M.d[0] < 4)) ? 'impossible place'
+          : on.some(x => !inKz(x.M.op)) ? 'out of play and on the map' : P && /op\./.test(P.v) && !posFind(+P.v[0], P.v.slice(2)) ? 'places an operative that is out of play' : t && !t.endsWith(`${on.length} of ${n}`) ? `list: ${t}, map: ${on.length} of ${n}` : '';
+        if (bad) return [bad, did.slice(-6)];
+        most = Math.max(most, on.length);
+      }
+      return ['', most];
+    }, j);
+    ok(!l[0] && l[1] > 4, `${cfg.mode || 'pvp'}: ${JSON.stringify(l)}`);
+  }));
 };
 T['operatives: button in the step Set up'] = async () => {
   for (const cfg of [{}, { mode: 'nvs' }]) {
