@@ -116,7 +116,7 @@ function lib() {
       window.__other = new RegExp([...w].filter(Boolean).sort((a, b) => b.length - a.length).map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g');
     }
     const title = k => (k in window.__title ? window.__title[k] : (window.__title[k] = (() => { try { return (window.__ev('infoContent')(k) || {}).t || ''; } catch (e) { return ''; } })()));
-    const opens = (box, n) => [...box.querySelectorAll('[data-a=info][data-k]')].some(e => e.textContent.trim() === n || title(e.dataset.k).includes(n));
+    const opens = (box, n) => [...box.querySelectorAll('[data-a=info][data-k]')].some(e => e.textContent.trim() === n || title(e.dataset.k).includes(n) || (e.dataset.k === 'kw|sang' && window.__ev('GLSANG').includes(n))); /* parts of Sanguavitae share one text */
     for (const x of new Set(T.map(x => x.n))) {
       const e = x.parentElement; if (e.closest('.kw,a,select,h1,h2,#info-t,.legend,svg,[data-a=info],#kx h3,.kx-pc,.ctd>summary')) continue;
       const ctl = e.closest('button,label,summary'); let first = 1;

@@ -89,9 +89,9 @@ function rrRules(grp) {
   }
   if (!npo) {
     if (!G) add('cr', 'Command Re-roll', 'one', FRM ? 'Firefight Ploy, 1CP. CP are not counted in the free mode.' : 'Firefight Ploy, 1CP (no game is running, CP are not counted).');
-    if (FRM) add('fre', 'Without a rule', 'any', 'For anything that is not listed.');
     else if (G.step === 'fire' && G.cp[pl] >= 1) add('cr', 'Command Re-roll', 'one', 'Firefight Ploy, any number of times per TP.', { cp: 1 });
   }
+  if (FRM) add('fre', 'Without a rule', 'any', 'For anything that is not listed.');
   return L;
 }
 /* Ammo Resupply only helps with weapons of the datacard */

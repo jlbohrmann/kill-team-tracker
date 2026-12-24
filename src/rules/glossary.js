@@ -92,6 +92,11 @@ function glCtx(root, x) {
       /* single-word ops: only the Crit Op and revealed Tac Ops, so a hidden Tac Op is never given away */
       ops: [C.crit].concat([0, 1].map(s => (G && (G.tacRev[s] || G.over) ? tacName(s) : ''))).filter(Boolean),
     };
+  /* free mode: also the teams selected there */
+  if (freeIs()) {
+    c.teams = c.teams.concat(S.free.team.filter(t => TD[t] && !c.teams.includes(t)));
+    c.nem = c.nem || S.free.team.includes(FREETM);
+  }
   if (root.id === 'info-b' || root.id === 'info-s') {
     const r = String(INFO_CUR).split('|');
     c.self = INFO_CUR;

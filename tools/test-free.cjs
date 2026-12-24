@@ -39,6 +39,13 @@ const bad = [], ok = (c, m) => { n++; if (!c) bad.push(m); };
   const p = await open();
   /* without a game */
   await p.click('[data-tab=dice]');
+  /* the ordinary dice helper still works without a game */
+  for (const m of ['shoot', 'fight']) {
+    await p.click(`#p-dice [data-a=d-mode][data-v=${m}]`);
+    await p.click('#p-dice [data-a=d-roll]');
+    ok(await p.locator('#p-dice .res').count(), 'no game, not in the free mode: roll shows a result, ' + m);
+  }
+  await p.click('#p-dice [data-a=d-mode][data-v=shoot]');
   await p.click('[data-a="fm:on"][data-v="1"]');
   await p.click('#p-dice [data-a=d-roll]');
   ok(await p.locator('#p-dice .res.out').count(), 'no game: roll shows a result');
