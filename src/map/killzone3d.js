@@ -1090,6 +1090,11 @@ const K = (() => {
     }
     dirty = true;
     info();
+    /* a view that was moved or zoomed may not show it */
+    C0 = cam();
+    OMc = ortho ? OM() : null;
+    const [px, py] = plPx();
+    if (px < 20 || px > W - 20 || py < 20 || py > H - 20) cmd('ctr');
     /* map and panel are both on the screen */
     if (innerWidth <= 980) $('kzwrap').scrollIntoView({ block: 'start' });
     else $('kzplace').scrollIntoView({ block: 'nearest' });
@@ -1337,7 +1342,7 @@ const K = (() => {
     const late = [],
       act = o => PL && PL.s === o.m.s && PL.k === o.m.k,
       things = ED ? [] : (mk ? tmkOn().filter(o => o.M.obj == null && !act(o)) : []).concat(PL ? [{ m: PL, M: PL.M, act: 1 }] : []),
-      marks = (ED ? L.mk.map((m, i) => ({ i, x: m.x, y: m.y, z: 0 })) : mk ? mkNow() : []).filter(m => !m.off && !(PL && PL.M.obj === m.i));
+      marks = (ED ? L.mk.map((m, i) => ({ i, n: 'Objective ' + (i + 1), x: m.x, y: m.y, z: 0 })) : mk ? mkNow() : []).filter(m => !m.off && !(PL && PL.M.obj === m.i));
     marks.forEach(({ x, y, z, i: mi }) => {
         const r = 0.79,
           n0 = faces.length,
@@ -1405,7 +1410,7 @@ const K = (() => {
       marks.forEach(m => {
         const i = m.i,
           st = mksTxt(i);
-        const s = 'Objective ' + (i + 1) + (st ? ' · ' + st : '');
+        const s = m.n + (st ? ' · ' + st : '');
         const q = proj([m.x, m.y, m.z + 0.95]);
         cx.font = '700 11.5px Barlow,sans-serif';
         cx.textAlign = 'center';
@@ -1875,7 +1880,7 @@ const K = (() => {
       if (!m) return back;
       const G = g(),
         st = mksTxt(i);
-      return `<h3>Objective marker ${i + 1}</h3><p class="sm">X ${f1(m.x)} · Y ${f1(m.y)} · 40 mm marker (radius about 0.8")${st ? ' · <b>' + esc(st) + '</b>' : ''}</p><ul class="sm"><li>An operative contests a marker if the marker is within its control range (1").</li><li>A player controls it if the total APL of their operatives contesting it is greater than the opponent's.</li><li>Crit Op: ${esc(S.cfg.crit || '—')}${S.cfg.crit ? ' – ' + 'see the scoring tab for its rules.' : ''}</li></ul>${G ? mksRow(i) + `<p class="hint">Change who holds it and its state; the map shows the player's colour.</p>` : `<p class="hint">During a game you can set here who holds the marker and its state (secured, looted …).</p>`}${back}`;
+      return `<h3>${esc(m.n)}</h3><p class="sm">X ${f1(m.x)} · Y ${f1(m.y)} · 40 mm marker (radius about 0.8")${st ? ' · <b>' + esc(st) + '</b>' : ''}</p><ul class="sm"><li>An operative contests a marker if the marker is within its control range (1").</li><li>A player controls it if the total APL of their operatives contesting it is greater than the opponent's.</li><li>Crit Op: ${esc(S.cfg.crit || '—')}${S.cfg.crit ? ' – ' + 'see the scoring tab for its rules.' : ''}</li></ul>${G ? mksRow(i) + `<p class="hint">Change who holds it and its state; the map shows the player's colour.</p>` : `<p class="hint">During a game you can set here who holds the marker and its state (secured, looted …).</p>`}${plDef(-1, 'obj' + i) ? `<p><button data-kz="tmk-put" data-v="-1|obj${i}">Move it</button></p>` : ''}${back}`;
     }
     const D = doorInfo(id);
     return D ? `<h3>${esc(D.t)}</h3><p class="sm">${D.s}</p>${D.h}${back}` : back;

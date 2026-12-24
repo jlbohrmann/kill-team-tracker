@@ -2,7 +2,8 @@
    What exists when and the official conditions: rules/placing; finger, arrows and drawing: map/killzone3d */
 const plIco = M => `<span class="tkbn" style="--t:${esc(M.col)}">${tokSvg(M, 1)}</span>`;
 const plWhoTag = s => (s < 0 ? '' : `<span class="sm" style="color:${col(s)}">${esc(pname(s))}</span>`);
-const plIb = M => (M.info ? ib(M.info, M.n + ' explain') : '');
+/* info button, unless the name itself is tappable */
+const plIb = M => (M.info && !nib(M.n.replace(/ \d+$/, '')) ? ib(M.info, M.n + ' explain') : '');
 const plCap = t => t[0].toUpperCase() + t.slice(1);
 /* ---------- panel under the map while something is being placed; P = {s, k, M, x, y, z, r} ---------- */
 const plBad = P => plCheck(P.s, P.M, P).some(c => c.ok === false);
@@ -48,6 +49,8 @@ function plSelHtml(v) {
     M.t ? `<p>${esc(M.t)}</p>` : I ? I.h : ''
   }<div class="row"><button data-kz="tmk-put" data-v="${esc(v)}">Move it</button><button data-kz="tmk-del" data-v="${esc(v)}">Take it off the map</button></div>`;
 }
+/* a chip with the info button of its rule inside */
+const plWithI = (M, b) => (M.info ? `<span class="pw plt">${b}${ib(M.info, M.n + ' explain')}</span>` : b);
 /* ---------- list in the Killzone tab ---------- */
 function plChip(s, M) {
   const m = plEnt(s, M),
@@ -55,23 +58,26 @@ function plChip(s, M) {
     st = plState(s, M),
     v = esc(s + '|' + M.k);
   if (m && m.gone) return '';
-  return plStands(m)
-    ? `<button type="button" class="plq pls" data-kz="tmk-sel" data-v="tmk:${v}">${plIco(M)}${esc(M.n)}${st ? ' · ' + esc(st) : ''}</button>`
-    : `<button type="button" class="plq" data-kz="tmk-put" data-v="${v}">${plIco(M)}${esc(M.n)}${c ? ' · ' + esc(c.name) + ' carries it' : ''}</button>`;
+  return plWithI(
+    M,
+    plStands(m)
+      ? `<button type="button" class="plq pls" data-kz="tmk-sel" data-v="tmk:${v}">${plIco(M)}${esc(M.n)}${st ? ' · ' + esc(st) : ''}</button>`
+      : `<button type="button" class="plq" data-kz="tmk-put" data-v="${v}">${plIco(M)}${esc(M.n)}${c ? ' · ' + esc(c.name) + ' carries it' : ''}</button>`,
+  );
 }
 /* the next free number for a marker that the app doesn't know */
 const plNewFree = s => 'free' + (Math.max(0, ...plFree(s).map(M => +M.k.slice(4))) + 1);
 function tmkBox() {
   const G = g();
   if (!G || !plMap() || !plSetOn()) return '';
-  return `${G.step === 'pre-deploy' ? plSetup() : plAsk()}<div class="box tmkb"><h3>On the map</h3>${PLS.filter(s => s < 0 || S.cfg.p[s] && !(s && pve()))
+  return `${G.step === 'pre-deploy' ? plSetup() : plAsk()}<div class="box tmkb"><h3>Equipment and markers</h3>${PLS.filter(s => s < 0 || S.cfg.p[s] && !(s && pve()))
     .map(s => [s, tmkDefs(s).map(M => plChip(s, M)).join('')])
     .filter(([s, h]) => s >= 0 || h)
-    .map(([s, h]) => `<div class="plr">${s < 0 ? '<b class="sm">Objective markers</b>' : `<b class="sm" style="color:${col(s)}">${esc(pname(s))}</b>`}<div class="plw">${h}${s < 0 ? '' : `<button type="button" class="plq" data-kz="tmk-put" data-v="${s}|${plNewFree(s)}">＋ Other marker</button>`}</div></div>`)
+    .map(([s, h]) => `<div class="plr">${s < 0 ? '<b class="sm">Mission markers</b>' : `<b class="sm" style="color:${col(s)}">${esc(pname(s))}</b>`}<div class="plw">${h}${s < 0 ? '' : `<button type="button" class="plq" data-kz="tmk-put" data-v="${s}|${plNewFree(s)}">＋ Other marker</button>`}</div></div>`)
     .join('')}<p class="hint">Dashed: not on the map yet. Tap a name to place, move or remove it.</p>${G.plOff ? '<button type="button" class="mini" data-a="pl-on">Ask me again at the right moment</button>' : ''}</div>`;
 }
 /* ---------- prompts ---------- */
-const plGo = (s, M) => `<button type="button" class="plq" data-a="pl-go" data-v="${esc(s + '|' + M.k)}">${plIco(M)}${esc(M.n)}</button>`;
+const plGo = (s, M) => plWithI(M, `<button type="button" class="plq" data-a="pl-go" data-v="${esc(s + '|' + M.k)}">${plIco(M)}${esc(M.n)}</button>`);
 /* set up: whose turn is it? Piece by piece, the player with the initiative first; who has nothing left is passed over */
 function plTurnNow(due) {
   const G = g(),

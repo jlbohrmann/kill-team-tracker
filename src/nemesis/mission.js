@@ -276,6 +276,7 @@ function nMisUndo() {
   if (!a.mb) return;
   const b = JSON.parse(a.mb);
   G.mv = b.mv;
+  plGoneTrim();
   G.nvp = b.nvp;
   G.mks = b.mks || {};
   if (b.intr) G.dk.intr = b.intr;

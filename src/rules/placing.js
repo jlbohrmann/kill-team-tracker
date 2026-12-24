@@ -232,6 +232,10 @@ function plWhich() {
         ? { e: 'pick', s: a.s, t: `Which marker does ${o.name} pick up?`, o: plPick(a.s).map(x => [x.v, x.n]), no: 'Another one' }
         : { e: 'place', s: a.s, t: `Which marker does ${o.name} place?`, o: plHeld(o).map(x => [x.s + '|' + x.k, x.M.n]) },
     ];
+  if (plGone().length < plGoneN()) {
+    const l = mkNow().filter(m => !m.off);
+    return l.length ? [{ e: 'gone', s: -1, t: 'Which objective marker is removed?', o: l.map(m => ['-1|obj' + m.i, opMkName(m.i)]) }] : [];
+  }
   if (!opOn()) return [];
   return (G.ov || [])
     .filter(e => PLWH[plEvKey(e)] && !e.w && (e.k !== 'inc' || e.v))
@@ -251,7 +255,8 @@ function plWhichOf(e) {
 /* the answer; '-' = none of them */
 function plWhichSet(e, v) {
   const a = g().act;
-  if (e === 'pick' || e === 'place') {
+  if (e === 'gone') plSet(-1, v === '-' ? 'x' + uid() : v.split('|')[1], { gone: 1 });
+  else if (e === 'pick' || e === 'place') {
     const o = a && g().ops[a.s].find(x => x.id == a.id);
     if (!o) return;
     a.pq = 0;
@@ -280,8 +285,32 @@ const plMkSet = () => {
   return !G ? null : nem() ? PLMK[G.nm] : !pve() && S.cfg.pack === 'prelim' ? PLMK.prelim : null;
 };
 /* missions whose objective markers can be picked up with the normal action (Energy Cells has its own mission action) */
-const plMkPick = () => nemOnMap('arc2');
+const plMkPick = () => nemOnMap('arc1') || nemOnMap('arc2');
 const nemOnMap = id => nem() && !!g() && g().nm === id;
+/* missions that take objective markers off the map one by one: how many are gone, and which ones the players have named */
+const plGoneN = () => (nemOnMap('amb1') ? g().mv.elim : nemOnMap('no4') ? 3 - g().mv.left : 0);
+const plGone = () => ((g() && g().tmk) || []).filter(m => m.s === -1 && m.gone).slice(0, plGoneN());
+/* the action was taken back */
+function plGoneTrim() {
+  const G = g(),
+    l = plGone();
+  if (G.tmk) G.tmk = G.tmk.filter(m => m.s !== -1 || !m.gone || l.includes(m));
+}
+/* Strongpoint Assault: two markers, each at the location 1, 2 or 3 of its route; the map shows the locations as numbered circles */
+const plRoute = () =>
+  [0, 1]
+    .map(i => {
+      const q = (curLay().ov || []).filter(o => o[0] === 'c' && o[3] === String(g().mv.mk[i]))[i];
+      return q && { i, x: q[1], y: q[2], z: 0, off: '', n: 'Marker ' + 'AB'[i] };
+    })
+    .filter(Boolean);
+/* a Borewyrm leaves a marker when it is incapacitated (Ambull mission 2) */
+const plWyrm = () =>
+  nemOnMap('amb2')
+    ? g()
+        .ops[2].filter(o => o.fix === 'borewyrm' && o.inc)
+        .map((o, i) => ({ k: 'bw' + o.id, n: 'Borewyrm Marker ' + (i + 1), sh: 'Wyrm ' + (i + 1), sym: 'skull', col: '#b9a4e0', pick: 2, h: 'under the centre of its base', info: 'nm|amb2' }))
+    : [];
 /* owner of an objective marker by the side of the map it stands on: 0, 1, 2 = centre */
 function plMkOwn(i) {
   const L = curLay(),
@@ -299,14 +328,17 @@ function plObj() {
         me = nem() && g().nm === 'no4' ? nOrange() : w;
       return { k: 'obj' + i, n: 'Objective ' + (i + 1), sh: 'M' + (i + 1), sym: 'dot', col: '#e9d77a', R: PLM, obj: i, set: own ? 1 : 0, own: me === 0 || me === 1 ? me : null, c: own ? own(i, w) : '', info: 'g|mark' };
     })
-    .filter(M => M.set || tmkGet(-1, M.k));
+    .filter(M => M.set || tmkGet(-1, M.k))
+    .concat(plWyrm());
 }
 /* the objective markers as they stand now: [{i, x, y, z, o, off: '' | 'removed' | 'carried' | 'to be placed', c: operative}] */
 function mkNow() {
+  if (nemOnMap('jo4')) return plRoute();
+  const gone = plGone().map(m => m.k);
   return (curLay().mk || []).map((m, i) => {
     const e = tmkGet(-1, 'obj' + i),
       c = plCarrier(e),
-      r = { i, x: m.x, y: m.y, z: 0, o: m.o, off: nMkGone(i) || (e && e.gone) ? 'removed' : c ? 'carried' : e && e.c != null ? 'to be placed' : e && e.no ? 'not on the map' : '' };
+      r = { i, n: 'Objective ' + (i + 1), x: m.x, y: m.y, z: 0, o: m.o, off: nMkGone(i) || gone.includes('obj' + i) ? 'removed' : c ? 'carried' : e && e.c != null ? 'to be placed' : e && e.no ? 'not on the map' : '' };
     if (c) r.c = c;
     return e && e.x != null ? Object.assign(r, { x: e.x, y: e.y, z: e.z || 0, moved: 1 }) : r;
   });

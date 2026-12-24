@@ -287,6 +287,16 @@ T['upper floors by finger'] = async () => {
   await tap(13, 4.5, 0);
   ok(near(await pos(), [13, 4.5, 0], 0.15), '3D view: the ground: ' + (await pos()));
 };
+T['a piece that is out of sight'] = async () => {
+  const p = await open({ equip: [ALL, ALL], step: 'pre-deploy' });
+  await p.ev(() => { tmkPut(0, 'ammo', 28, 2); S.tab = 'kz'; render(); K.cmd('map'); for (let i = 0; i < 5; i++) K.cmd('zin'); });
+  await p.waitForTimeout(600);
+  const see = () => p.evaluate(() => { const q = KTK.at(28, 2, 0), r = document.getElementById('kz').getBoundingClientRect(); return q[0] > 0 && q[1] > 0 && q[0] < r.width && q[1] < r.height; });
+  ok(!(await see()), 'the zoomed map does not show it');
+  await p.ev(() => K.place('0|ammo'));
+  await p.waitForTimeout(600);
+  ok(await see(), 'the view goes back to the whole map');
+};
 T['a ladder by finger'] = async () => {
   const p = await open({ equip: [ALL, ALL], step: 'pre-deploy' }), { tap, pos, btn } = await placing(p, '0|ladder1');
   ok((await pos())[2] === 0 && !(await p.$('#kzplace .plx')), 'suggested place is allowed');
@@ -497,6 +507,44 @@ T['objective markers that the players place themselves'] = async () => {
     /* a new game starts with the places of the map */
     same(await p.ev(() => { startGame(); return mkNow()[0].moved || 0; }), 0, 'new game');
   }
+};
+T['markers of the Nemesis missions'] = async () => {
+  /* Strongpoint Assault: two markers that move along the numbered locations */
+  let p = await open({ cfg: { mode: 'njo', nm: 'jo4' }, step: 'fire' });
+  same(await p.ev(() => mkNow().map(m => [m.n, m.x, m.y])), [['Marker A', 9.33, 17.21], ['Marker B', 9.33, 4.83]], 'Strongpoint Assault: both at location 1');
+  same(await p.ev(() => { S.g.mv.mk = [2, 3]; return mkNow().map(m => [m.x, m.y]); }), [[14.96, 17.21], [21.17, 4.83]], 'locations 2 and 3');
+  same(await p.evaluate(() => { document.querySelector('[data-tab="kz"]').click(); KTK.cmd('map'); return new Promise(r => setTimeout(() => r(KTK.tags().filter(t => /^mk:/.test(t[4])).length), 200)); }), 2, 'both are drawn');
+  /* Fracture Defences, Eliminate Assets: which marker is removed? */
+  for (const [n, cfg, set, undo] of [
+    ['Fracture Defences', { mode: 'nvs', nv: 'no4' }, () => (S.g.mv.left = 2), () => { S.g.mv.left = 3; plGoneTrim(); }],
+    ['Eliminate Assets', { mode: 'njo', nm: 'amb1' }, () => (S.g.mv.elim = 1), () => { S.g.mv.elim = 0; plGoneTrim(); }],
+  ]) {
+    now = 'markers of the Nemesis missions, ' + n;
+    p = await open({ cfg, step: 'fire' });
+    ok(!(await ask(p)), 'no question before');
+    await p.ev(set); await p.ev(() => render());
+    ok(/Which objective marker is removed\?/.test(await ask(p)), 'question: ' + (await ask(p)));
+    await p.click('#step .plask [data-a="pl-w"][data-v="-1|obj1"]');
+    same([await ask(p), await p.ev(() => mkNow()[1].off)], ['', 'removed'], 'answered');
+    await p.ev(undo); await p.ev(() => render());
+    same([await ask(p), await p.ev(() => mkNow().filter(m => m.off).length)], ['', 0], 'action taken back');
+    await p.ev(set); await p.ev(() => render());
+    await p.click('#step .plask [data-a="pl-w"][data-v="-"]');
+    same([await ask(p), await p.ev(() => mkNow().filter(m => m.off).length)], ['', 0], 'Skip: not asked again');
+  }
+  /* markers of the Borewyrms, infocores */
+  now = 'markers of the Nemesis missions, Borewyrm';
+  p = await open({ cfg: { mode: 'nvs', nv: 'amb2' }, step: 'fire' });
+  await p.ev(() => { const o = S.g.ops[2].find(x => x.fix === 'borewyrm'); o.res = 0; o.w = 0; o.inc = true; render(); });
+  ok(/Borewyrm Marker/.test(await ask(p)), 'a Borewyrm is incapacitated: ' + (await ask(p)));
+  await place(p, '[data-a="pl-go"]');
+  same([await ask(p), await p.ev(() => [0, 1].map(s => plPick(s).length))], ['', [1, 1]], 'both players can pick it up');
+  now = 'markers of the Nemesis missions, infocores';
+  p = await open({ cfg: { mode: 'nvs', nv: 'arc2' }, step: 'fire' });
+  await active(p);
+  await p.click('#step [data-a="do"][data-k="pick"]');
+  await p.click('#step .plask [data-a="pl-w"]');
+  same(await p.ev(() => mkNow().filter(m => m.off === 'carried').length), 1, 'an infocore is carried');
 };
 (async () => {
   br = await chromium.launch();
