@@ -839,9 +839,12 @@ const K = (() => {
       e = proj([m.x, m.y + Math.min(...M.d) / 2, z + 0.1]),
       r = Math.hypot(e[0] - q[0], e[1] - q[1]),
       w = ortho ? 2 * r : b,
+      /* the base is higher than its number by so much on each side */
+      up = Math.max(0, (w - b) / 2),
       x = q[0] - w / 2,
-      y = ortho ? q[1] - b / 2 : labY(x, q[1] - b - 3, b, b);
-    if (ortho) labs.push([x, y, w, b]);
+      top = q[1] - b - 3,
+      y = ortho ? q[1] - b / 2 : (labY(x, top, b, b, 1) ?? top);
+    if (ortho) labs.push([x, y - up, w, b + 2 * up, 1]);
     else {
       cx.fillStyle = TGC(m.s)[0];
       cx.fillRect(x, y, b, b);
@@ -852,7 +855,7 @@ const K = (() => {
     cx.textBaseline = 'middle';
     cx.fillText(M.i, q[0], y + b / 2 + 0.5);
     cx.textBaseline = 'alphabetic';
-    o.t = [x, y, w, b];
+    o.t = [x, y, w, b, up];
     mTags.push([x, y, w, b, id]);
     if (!act) dHit.push([...proj([m.x, m.y, z + (ortho ? 0.3 : 1)]).slice(0, 2), id]);
   }
@@ -865,8 +868,8 @@ const K = (() => {
       b = W < 560 ? 16 : 19,
       q = proj([m.x, m.y, z + (M.b ? M.b[2] : 0.32)]),
       P = symPath(M.sym);
-    let y = q[1] - b / 2;
-    if (M.b) y = labY(q[0] - b / 2, Math.min(...thingOut(m, M, 0.17).map(p => proj([p[0], p[1], z + M.b[2]])[1])) - b - 1, b, b);
+    let y = M.b ? Math.min(...thingOut(m, M, 0.17).map(p => proj([p[0], p[1], z + M.b[2]])[1])) - b - 1 : q[1] - b / 2;
+    if (M.b) y = labY(q[0] - b / 2, y, b, b) ?? y;
     else labs.push([q[0] - b / 2, y, b, b]);
     const x = q[0] - b / 2;
     [cx.fillStyle, cx.strokeStyle] = TGC(m.s);
@@ -889,7 +892,7 @@ const K = (() => {
       o = M.op,
       st = o ? (m.mv && !act ? 'moved' : '') : plState(m.s, M),
       s1 = M.sh || M.n,
-      [x, y0, b, h] = t,
+      [x, y0, b, h, up = 0] = t,
       i = o ? h - 1 : 0;
     if (!lbl && !on) return;
     cx.font = `700 ${W < 560 && !on ? 10 : 11.5}px Barlow,sans-serif`;
@@ -903,7 +906,7 @@ const K = (() => {
       side = [[x + b, y0], [x - w, y0]],
       mid = clamp(x + (b - w) / 2, 0, Math.max(0, W - w)),
       /* right or left of it; an operative also above or below */
-      at = side.concat(o && !on && ortho ? [[mid, y0 + h], [mid, y0 - h]] : []).find(free) || (on ? side.find(([X]) => X >= 0 && X + w <= W) || [mid, y0 > h + 4 ? y0 - h - 2 : y0 + h + 2] : null);
+      at = side.concat(o && !on && ortho ? [[mid, y0 + h + up], [mid, y0 - h - up]] : []).find(free) || (on ? side.find(([X]) => X >= 0 && X + w <= W) || [mid, y0 > h + up + 4 ? y0 - h - up - 2 : y0 + h + up + 2] : null);
     if (!at) return;
     const [X, y] = at;
     labs.push([X, y, w, h]);
@@ -1204,7 +1207,11 @@ const K = (() => {
     cx.rotate(Math.cos(ang) < -1e-6 ? ang + Math.PI : ang);
     cx.font = '600 12px Barlow,sans-serif';
     cx.textAlign = 'center';
-    const w = cx.measureText(s).width + 8;
+    const w = cx.measureText(s).width + 8,
+      [k, n] = [Math.cos(ang), Math.sin(ang)].map(Math.abs),
+      /* no other label covers it */
+      [a, b] = [w * k + 17 * n, w * n + 17 * k];
+    labs.push([q[0] - a / 2, q[1] - b / 2, a, b]);
     cx.fillStyle = bg || 'rgba(18,20,17,.82)';
     cx.fillRect(-w / 2, -9, w, 17);
     cx.fillStyle = c || '#ece6d6';
@@ -1348,6 +1355,7 @@ const K = (() => {
           const w = cx.measureText(s).width + 8,
             on = sel === 'door:' + p.id + ':' + i,
             y = labY(q[0] - w / 2, q[1] - 8, w, 15);
+          if (y == null) return;
           cx.fillStyle = on ? 'rgba(150,40,34,.95)' : 'rgba(70,58,46,.92)';
           cx.fillRect(q[0] - w / 2, y, w, 15);
           cx.strokeStyle = '#d9b77a';
@@ -1370,14 +1378,20 @@ const K = (() => {
       marks.forEach(m => {
         const i = m.i,
           st = mksTxt(i);
-        const s = m.n + (st ? ' · ' + st : '');
-        const q = proj([m.x, m.y, m.z + 0.95]);
+        const q = proj([m.x, m.y, m.z + 0.95]),
+          ms = mksGet(i),
+          on = sel === 'mk:' + i;
         cx.font = '700 11.5px Barlow,sans-serif';
         cx.textAlign = 'center';
-        const w = cx.measureText(s).width + 10,
-          ms = mksGet(i),
-          on = sel === 'mk:' + i,
-          y = labY(q[0] - w / 2, q[1] - 9, w, 17);
+        let s, w;
+        /* no room for the name: its number alone */
+        [m.n, m.n.split(' ').pop()].some(n => {
+          s = n + (st ? ' · ' + st : '');
+          w = cx.measureText(s).width + 10;
+          return on || labRow(q[0] - w / 2, q[1] - 9, w, 17) != null;
+        });
+        const y = labY(q[0] - w / 2, q[1] - 9, w, 17) ?? (on ? q[1] - 9 : null);
+        if (y == null) return;
         cx.fillStyle =
           ms && ms.o != null
             ? ms.o
@@ -1413,13 +1427,22 @@ const K = (() => {
         let w = cx.measureText(n).width + 10;
         /* no room for the name: the letter alone */
         if (p.lb && n !== p.lb && !isSel && !labFree(q[0] - w / 2, q[1] - 15, w, 19)) w = cx.measureText((n = p.lb)).width + 10;
-        const y = labY(q[0] - w / 2, q[1] - 15, w, 19);
+        const y = labY(q[0] - w / 2, q[1] - 15, w, 19) ?? (isSel ? q[1] - 15 : null);
+        if (y == null) return;
         cx.fillStyle = 'rgba(18,20,17,.78)';
         cx.fillRect(q[0] - w / 2, y, w, 19);
         cx.fillStyle = isSel ? '#ff8f86' : '#ece6d6';
         cx.fillText(n, q[0], y + 14);
       });
     }
+    /* map view: the names leave the objective markers free */
+    if (ortho)
+      marks.forEach(m => {
+        const q = proj([m.x, m.y, 0]),
+          e = proj([m.x + 0.79, m.y, 0]),
+          r = Math.hypot(e[0] - q[0], e[1] - q[1]);
+        labs.push([q[0] - r, q[1] - r, 2 * r, 2 * r, 1]);
+      });
     things.forEach(thingName);
     overlay();
     if (PL) drawGrip();

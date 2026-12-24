@@ -110,13 +110,15 @@ function mapView(size, board, pad) {
   };
 }
 /* labels on the maps do not cover each other: labNew() at the start of a drawing, then labY(x, y, w, h) for each label.
-   Returns the top edge: y, or the nearest free place above or below it (at most two rows away, otherwise y) */
+   Returns the top edge: y, or the nearest free place above or below it, at most two rows away. Without one it covers others at y, but never
+   an entry with a fifth field (keep: base or number of an operative, objective marker): null = there is no room for it */
 let labs = [];
 const labNew = () => (labs = []);
-const labFree = (x, y, w, h) => labs.every(b => x + w <= b[0] || b[0] + b[2] <= x || y + h <= b[1] || b[1] + b[3] <= y);
-function labY(x, y, w, h) {
-  const s = h + 1,
-    v = [0, -0.5, 0.5, -1, 1, -1.5, 1.5, -2, 2].map(k => y + k * s).find(v => labFree(x, v, w, h)) ?? y;
-  labs.push([x, v, w, h]);
+const labHit = (x, y, w, h, keep) => labs.some(b => (b[4] || !keep) && x + w > b[0] && b[0] + b[2] > x && y + h > b[1] && b[1] + b[3] > y);
+const labFree = (x, y, w, h) => !labHit(x, y, w, h);
+const labRow = (x, y, w, h) => [0, -0.5, 0.5, -1, 1, -1.5, 1.5, -2, 2].map(k => y + k * (h + 1)).find(v => labFree(x, v, w, h));
+function labY(x, y, w, h, keep) {
+  const v = labRow(x, y, w, h) ?? (labHit(x, y, w, h, 1) ? null : y);
+  if (v != null) labs.push([x, v, w, h, keep]);
   return v;
 }

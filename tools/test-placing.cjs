@@ -915,6 +915,83 @@ T['operatives: an oval base'] = async () => {
   same(await p.ev(() => S.g.ops[0][0].at.r), 90, 'saved');
   same(await opOn(p), ['0|a1'], 'drawn');
 };
+T['operatives: names leave the names of the two sides free'] = async () => {
+  const p = await open({ size: 'phone', step: 'fire' });
+  await opTab(p);
+  /* the picture where the names of the sides stand: below, above, and turned by 90 degrees */
+  const see = () => p.evaluate(async () => {
+    await new Promise(r => setTimeout(r, 250));
+    const c = document.getElementById('kz'), x = c.getContext('2d'), f = c.width / c.getBoundingClientRect().width, a = KTK.at(0, 0), b = KTK.at(1, 0), s = Math.hypot(b[0] - a[0], b[1] - a[1]), out = [];
+    for (const y of [-14 / s, 22 + 14 / s]) {
+      const q = KTK.at(15, y);
+      for (let i = -8; i <= 8; i += 4) for (let j = -8; j <= 8; j += 4) out.push([...x.getImageData(Math.round((q[0] + i) * f), Math.round((q[1] + j) * f), 1, 1).data].slice(0, 3).join());
+    }
+    return out;
+  });
+  for (const turn of [0, 1]) {
+    if (turn) await p.ev(() => { K.cmd('desel'); S.g.ops.flat().forEach(o => delete o.at); render(); K.cmd('turn'); });
+    await p.waitForTimeout(turn ? 900 : 100);
+    const a = await see();
+    ok(new Set(a).size > 3, 'the names of the sides are there');
+    /* one with a long name at the edge, others left and right of it */
+    await p.ev(() => {
+      const l = S.g.ops[0].slice(0, 5), at = [[15, 0.7], [12.6, 0.7], [17.4, 0.7], [15, 2.6], [14, 1.9]];
+      l.forEach((o, i) => { o.name = i ? o.name : 'Assault Intercessor Sergeant'; o.at = { x: at[i][0], y: at[i][1] }; });
+      Object.assign(S.g.ops[1][0], { name: 'Heavy Intercessor Gunner', at: { x: 15, y: 21.3 } });
+      render();
+      K.redraw();
+    });
+    const b = await see();
+    same(b.filter((v, i) => v !== a[i]).length, 0, `points of the names that are covered${turn ? ', map turned' : ''}`);
+  }
+};
+T['operatives: no label covers a base'] = async () => {
+  /* both teams at random places of several maps; everything written on the map stands beside the bases */
+  await Promise.all(['ao26-volkus-1', 'ao25-volkus-4', 'ao24-volkus-2'].map(async (layout, j) => {
+    const p = await open({ size: j ? 'phone' : 'pc', cfg: { layout }, step: 'fire' });
+    await opTab(p);
+    const l = await p.ev(async j => {
+      const r = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(99 + j), bad = [];
+      for (let k = 0; k < 12; k++) {
+        S.g.ops.flat().forEach(o => delete o.at);
+        [0, 1].forEach(s => S.g.ops[s].forEach(o => {
+          const M = plDef(s, 'op.' + o.id);
+          for (let n = 0; n < 60 && !o.at; n++) {
+            const x = 1 + r() * 28, y = 1 + r() * 20, z = plLevels(x, y);
+            const P = { x, y, z: z[Math.floor(r() * z.length)] };
+            if (plCheck(s, M, P).every(c => c.ok !== false)) o.at = P;
+          }
+        }));
+        const flat = k < 9;
+        if (k === 6) K.cmd('zin');
+        if (k === 9) K.cmd('iso');
+        render();
+        K.redraw();
+        await new Promise(f => setTimeout(f, k === 6 || k === 9 ? 900 : 60));
+        const on = {};
+        KTK.tags().forEach(t => /\|op\./.test(t[4]) && !on[t[4]] && (on[t[4]] = t));
+        const B = Object.values(on), W = $('kz').getBoundingClientRect();
+        if (B.length < 12) bad.push('only ' + B.length + ' are drawn');
+        if (labs.filter(a => !a[4]).length < 15) bad.push('hardly any labels');
+        labs.filter(a => !a[4]).forEach(a => B.filter(b => {
+          const x = b[0] + b[2] / 2, y = b[1] + b[3] / 2, dx = Math.max(a[0] - x, 0, x - a[0] - a[2]), dy = Math.max(a[1] - y, 0, y - a[1] - a[3]);
+          /* 3D view: the number above the head */
+          if (!flat) return dx < b[2] / 2 - 1 && dy < b[3] / 2 - 1;
+          return x > 0 && y > 0 && x < W.width && y < W.height && Math.hypot(dx, dy) < b[2] / 2 - 2;
+        }).forEach(b => bad.push(`picture ${k}: a label of ${a.slice(2, 4).map(Math.round).join(' x ')} covers ${b[4]}`)));
+        /* names do not cover an objective marker either */
+        const s = KTK.at(1, 0)[0] - KTK.at(0, 0)[0], names = KTK.tags().filter(t => /\|op\./.test(t[4]) && on[t[4]] !== t);
+        if (!names.length) bad.push('no names');
+        if (flat) mkNow().forEach(m => {
+          const [x, y] = KTK.at(m.x, m.y);
+          names.filter(a => Math.hypot(Math.max(a[0] - x, 0, x - a[0] - a[2]), Math.max(a[1] - y, 0, y - a[1] - a[3])) < 0.79 * s - 2).forEach(a => bad.push(`picture ${k}: the name of ${a[4]} covers ${m.n}`));
+        });
+      }
+      return bad;
+    }, j);
+    same([l.length, l.slice(0, 4)], [0, []], layout);
+  }));
+};
 /* everything mixed: buttons, taps on the map, operatives that leave the game, undo; after each one the list, the map and the places fit together */
 T['operatives: random taps'] = async () => {
   await Promise.all([{ layout: 'ao25-volkus-3' }, { mode: 'nvs' }, { mode: 'pve', layout: 'ao24-volkus-2', npo: [{ id: 'n1', card: 'tb' }, { id: 'n2', card: 'hm' }] }].map(async (cfg, j) => {
