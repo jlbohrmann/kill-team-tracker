@@ -4,6 +4,7 @@ const WP = (n, a, h, d, r) => ({ n, a, h, d, r: r || '' });
 const DC = {
   sgt: {
     n: 'Intercessor Sergeant',
+    base: '32 mm',
     apl: 3,
     mv: 6,
     sv: 3,
@@ -16,6 +17,7 @@ const DC = {
   },
   grn: {
     n: 'Assault Intercessor Grenadier',
+    base: '32 mm',
     apl: 3,
     mv: 6,
     sv: 3,
@@ -30,6 +32,7 @@ const DC = {
   },
   snp: {
     n: 'Eliminator Sniper',
+    base: '40 mm',
     apl: 3,
     mv: 7,
     sv: 3,
@@ -46,6 +49,7 @@ const DC = {
   },
   hvy: {
     n: 'Heavy Intercessor Gunner',
+    base: '40 mm',
     apl: 3,
     mv: 5,
     sv: 3,
@@ -59,6 +63,7 @@ const DC = {
   },
   gun: {
     n: 'Intercessor Gunner',
+    base: '32 mm',
     apl: 3,
     mv: 6,
     sv: 3,
@@ -73,6 +78,7 @@ const DC = {
   },
   war: {
     n: 'Assault Intercessor Warrior',
+    base: '32 mm',
     apl: 3,
     mv: 6,
     sv: 3,
@@ -82,6 +88,7 @@ const DC = {
   },
   cha: {
     n: 'Plague Marine Champion',
+    base: '32 mm',
     apl: 3,
     mv: 5,
     sv: 3,
@@ -96,6 +103,7 @@ const DC = {
   },
   bom: {
     n: 'Plague Marine Bombardier',
+    base: '32 mm',
     apl: 3,
     mv: 5,
     sv: 3,
@@ -109,6 +117,7 @@ const DC = {
   },
   ftr: {
     n: 'Plague Marine Fighter',
+    base: '32 mm',
     apl: 3,
     mv: 5,
     sv: 3,
@@ -121,6 +130,7 @@ const DC = {
   },
   hg: {
     n: 'Plague Marine Heavy Gunner',
+    base: '32 mm',
     apl: 3,
     mv: 5,
     sv: 3,
@@ -133,6 +143,7 @@ const DC = {
   },
   icn: {
     n: 'Plague Marine Icon Bearer',
+    base: '32 mm',
     apl: 3,
     mv: 5,
     sv: 3,
@@ -145,6 +156,7 @@ const DC = {
   },
   mpc: {
     n: 'Malignant Plaguecaster',
+    base: '32 mm',
     apl: 3,
     mv: 5,
     sv: 3,
@@ -173,6 +185,7 @@ const TOKS = {
   bleed: ['♦', 'Bleeding token (Inciter): a Goremonger within 8" can remove it during its activation or counteraction to increase its Gore Tank.'],
   blaze: ['♨', 'Blaze token: whenever it is activated it suffers D3 damage, then either rolls a D6 (removed on 3+) or takes −1 APL for that activation to remove it.'],
   doused: ['≈', 'Doused token: Sanctifier Blaze weapons shooting it have Seek; removed after such a weapon is used against it.'],
+  apl: ['▲', '+1 APL until the rule that gave it ends (Mania, Incentivise).'],
   stun: ['✷', 'Stunned: −1 APL until the end of its next activation.'],
   cad: ['✚', 'Carries the Bloody Cadaver marker (Pick Up Marker).'],
   orator: ['✠', 'ORATOR: Sanctifiers within 3" (6" for the Confessor) benefit from the SERMON: Normal and Critical Dmg of 4 or more inflicts 1 less damage on them.'],

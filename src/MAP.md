@@ -71,19 +71,20 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | ui/late-selection.js | 232 | Operative selection after the drop zones; faction rules pop-up, datacards |
 | core/boot.js | 37 | Start-up |
 | killzones/volkus.js | 57 | name, rules and actions, then every official map (one line per map). |
-| example/01-reference.js | 145 | Helpers, Chapter Tactics, tappable ploys and equipment of the example game |
-| example/02-map.js | 386 | Killzone data, terrain geometry, camera, drawing helpers |
-| example/03-draw.js | 463 | Drawing of the example map, operatives, markers |
-| example/04-ui.js | 495 | Example game window: CSS, buttons, score cards |
-| example/05-data.js | 255 | Datacards, faction rules, equipment, terrain and marker texts |
-| example/06-commands.js | 380 | Commands used by the steps: mv, shot, dmg, vp, cp, ply, st ... |
-| example/10-setup.js | 306 | Steps: setup |
-| example/11-tp1.js | 311 | Steps: Turning Point 1 |
+| example/01-reference.js | 146 | Helpers, Chapter Tactics, tappable ploys and equipment of the example game |
+| example/02-map.js | 387 | Killzone data, terrain geometry, camera, drawing helpers |
+| example/03-draw.js | 465 | Drawing of the example map, operatives, markers |
+| example/04-ui.js | 496 | Example game window: CSS, buttons, score cards |
+| example/05-data.js | 268 | Datacards, faction rules, equipment, terrain and marker texts |
+| example/06-commands.js | 403 | Commands used by the steps: mv, shot, dmg, vp, cp, ply, st ... |
+| example/10-setup.js | 301 | Steps: setup |
+| example/11-tp1.js | 313 | Steps: Turning Point 1 |
 | example/12-tp2.js | 424 | Steps: Turning Point 2 |
 | example/13-tp3.js | 414 | Steps: Turning Point 3 |
 | example/14-tp4.js | 268 | Steps: Turning Point 4 and result |
-| example/30-coop.js | 752 | Example 2, Core Book Joint Ops (co-op/solo against NPOs): mission Breach, Angels of Death vs NPOs |
-| example/40-nemesis.js | 957 | Example 3, Nemesis Dossier Joint Ops: mission 01 Erosion of Power on Volkus, |
-| example/50-ao24.js | 920 | Example 4, Approved Ops 2024: Goremongers vs Angels of Death, Crit Op Loot, Volkus map 1 of 2024 |
-| example/60-ao26.js | 585 | Example 5, Approved Ops 2026: Sanctifiers vs Plague Marines, Crit Op Sacred Ground, Volkus map 1 of 2026 |
-| example/20-compile.js | 96 | Builds the states from the steps; pop-ups |
+| example/30-coop.js | 745 | Core Book Joint Ops (co-op/solo against NPOs): mission Breach, Angels of Death vs NPOs |
+| example/40-nemesis.js | 954 | Nemesis Dossier Joint Ops: mission 01 Erosion of Power on Volkus, |
+| example/50-ao24.js | 910 | Approved Ops 2024: Angels of Death vs Goremongers, Crit Op Loot, Volkus map 1 of 2024 |
+| example/60-ao26.js | 583 | Approved Ops 2026: Sanctifiers vs Plague Marines, Crit Op Sacred Ground, Volkus map 1 of 2026 |
+| example/70-prelim.js | 1250 | Preliminary Ops (Core Book): Sanctifiers vs Goremongers, Crit Op Transmission, on Volkus map 2 of 2025 |
+| example/20-compile.js | 100 | Builds the states from the steps; pop-ups |

@@ -1,4 +1,4 @@
-/* example/30-coop: Example 2, Core Book Joint Ops (co-op/solo against NPOs): mission Breach, Angels of Death vs NPOs */
+/* example/30-coop: Core Book Joint Ops (co-op/solo against NPOs): mission Breach, Angels of Death vs NPOs */
 /* ---------- data of this example ---------- */
 Object.assign(CTE, {
   Mobile:
@@ -22,7 +22,6 @@ const NPOM = [
   'Marksman',
   'Engage if it can Shoot in this activation, otherwise Conceal. Actions in this order of priority: 1. Fall Back to cover, ideally to a spot with a valid target that is not obscured. 2. Shoot. 3. Reposition to cover, ideally to a spot with a valid target that is not obscured (a Dash afterwards may complete this). 4. Dash to cover, as for Reposition.',
 ];
-const NPOX = { r: 0.63, m: 'r1' };
 DC.hb = {
   n: 'Heavy (Brawler)',
   apl: 3,
@@ -33,7 +32,7 @@ DC.hb = {
   beh: NPOB,
   wp: [WP('Blades', 5, 3, '4/5', 'Ceaseless')],
   ab: [['Two Fight actions', 'This NPO can perform two Fight actions during its activation.']],
-  op: { m: 'r1', hs: 1.12 },
+  op: { hs: 1.12 },
 };
 DC.wm1 = {
   n: 'Warrior (Marksman)',
@@ -45,7 +44,6 @@ DC.wm1 = {
   beh: NPOM,
   wp: [WP('Firearm', 4, 4, '3/4'), WP('Knife', 3, 4, '2/3')],
   ab: [],
-  op: NPOX,
 };
 DC.wm2 = DC.wm1;
 DC.tm = {
@@ -58,7 +56,6 @@ DC.tm = {
   beh: NPOM,
   wp: [WP('Special weapon', 4, 4, '4/5', 'Piercing 1 (only one in three Trooper Marksmen)'), WP('Knife', 3, 4, '2/3')],
   ab: [],
-  op: NPOX,
 };
 DC.tb = {
   n: 'Trooper (Brawler)',
@@ -70,7 +67,6 @@ DC.tb = {
   beh: NPOB,
   wp: [WP('Blades', 4, 4, '3/4', 'Ceaseless')],
   ab: [],
-  op: NPOX,
 };
 EXW.push(
   [
@@ -108,7 +104,7 @@ const NPOFAC = [
 /* ---------- the scenario ---------- */
 const NPO = 1;
 scenario('pve', {
-  n: 'Co-op/solo against NPOs: Angels of Death in mission Breach (Core Book Joint Ops)',
+  n: 'Joint Ops: Angels of Death vs NPOs (Breach)',
   mode: 'pve',
   lay: Object.assign({}, LAY, {
     zn: [
@@ -118,10 +114,7 @@ scenario('pve', {
       [21, 0, 30, 22, 1, 'd'],
     ],
   }),
-  side: [
-    { c: '#3d8fe0', cd: 'rgba(61,143,224,.375)', n: 'Angels of Death', s: 'AoD' },
-    { c: '#d0555f', cd: 'rgba(208,85,95,.3)', n: 'NPOs', s: 'NPO', npo: 1, m: 'r1' },
-  ],
+  side: sides(['Angels of Death', 'AoD'], ['NPOs', 'NPO'], 1),
   ops: [
     ['snp', 0, 'SNP', 4.4, 4.6, 3.1],
     ['hvy', 0, 'HVY', 2.0, 11.5],
@@ -166,10 +159,10 @@ const NP = id => LK('op:' + id, (O(id) || { sh: id }).sh);
 chap('Setup');
 st({
   ph: 'Before the battle',
-  h: 'Joint Ops: together against the NPOs',
+  h: 'Joint Ops: Angels of Death against NPOs',
   b: () =>
     P(
-      'This example shows a <b>Joint Ops</b> mission from the Core Book: one kill team, played solo or by several players together, against <b>NPOs</b> (non-player operatives). NPOs are run by fixed behaviour rules, so nobody has to play them. Here the <b>Angels of Death</b> (blue) take on a garrison of NPOs (red) in mission 1, <b>Breach</b>, on the Volkus terrain of map 1.',
+      'This example shows a <b>Joint Ops</b> mission from the Core Book: one kill team, played solo or by several players together, against <b>NPOs</b> (non-player operatives). NPOs are run by fixed behaviour rules, so nobody has to play them. Here the <b>Angels of Death</b> (red) take on a garrison of NPOs (green) in mission 1, <b>Breach</b>, on the Volkus terrain of map 1.',
     ) +
     UL([
       'In co-op you are still <b>one player</b>: 2CP at the start, four equipment options in total, and you split the operatives between you.',
@@ -181,10 +174,10 @@ st({
   f: { all: 1, d: 38, yaw: -0.2, p: 0.9 },
 });
 st({
-  h: 'Mission Breach and the killzone',
+  h: 'Mission: Breach',
   fn: () => {
-    S.ov.push({ k: 'zone', P: [[0, 0], [6, 0], [6, 22], [0, 22]], fill: 'rgba(61,143,224,.12)', c: '#3d8fe0', l: 'Player drop zone 6"', lx: 3, ly: 1.2 });
-    S.ov.push({ k: 'zone', P: [[21, 0], [30, 0], [30, 22], [21, 22]], fill: 'rgba(208,85,95,.12)', c: '#d0555f', l: 'NPO drop zone 9"', lx: 25.5, ly: 1.2 });
+    S.ov.push({ k: 'zone', P: [[0, 0], [6, 0], [6, 22], [0, 22]], fill: SIDE[0].cd, c: SIDE[0].c, l: 'Player drop zone 6"', lx: 3, ly: 1.2 });
+    S.ov.push({ k: 'zone', P: [[21, 0], [30, 0], [30, 22], [21, 22]], fill: SIDE[1].cd, c: SIDE[1].c, l: 'NPO drop zone 9"', lx: 25.5, ly: 1.2 });
   },
   b: () =>
     P(
@@ -313,7 +306,7 @@ st({
   },
   b: () =>
     P(
-      `The players now pick the NPO activation by the <b>activation priority</b>: no NPO can shoot or fight, none is out of cover, so the NPO <b>closest</b> to a marine activates: the ${NP('tb')}, 12" from the Grenadier.`,
+      `The players now pick the NPO activation by the <b>activation priority</b>: no NPO can shoot or fight, none is out of cover, so the NPO <b>closest</b> to a marine activates: the ${NP('tb')}, 10.8" from the Grenadier.`,
     ) +
     P(
       'Its behaviour is <b>Brawler</b>. Fight? No enemy in reach. Charge? The Grenadier is too far. So 3rd priority: <b>Reposition</b> towards the closest enemy, then <b>Dash</b>: around the north-east corner of ruin C, 6" + 3". It cannot fight or charge in this activation, so it gets a <b>Conceal</b> order.',
@@ -460,7 +453,7 @@ st({
   },
   b: () =>
     P(
-      `The ${NP('hb')} is the NPO closest to a marine now. Brawler: no Fight, no Charge possible (the Warrior is 12" away). <b>Reposition</b> towards him: north around ruin E and west along its wall, 3" + 3". Then <b>Dash</b> 1.1" (counted 2") into cover behind the heavy rubble ${LK('tr:H', 'H')}. No fight or charge this activation, so it keeps <b>Conceal</b>.`,
+      `The ${NP('hb')} is the NPO closest to a marine now. Brawler: no Fight, no Charge possible (the Warrior is 10.7" away). <b>Reposition</b> towards him: north around ruin E and west along its wall, 3" + 3". Then <b>Dash</b> 1.1" (counted 2") into cover behind the heavy rubble ${LK('tr:H', 'H')}. No fight or charge this activation, so it keeps <b>Conceal</b>.`,
     ),
   f: () => fo('hb', 22, { yaw: 0.4, p: 0.85 }),
 });
@@ -747,6 +740,6 @@ st({
       'Shown in this example:',
       'NPO behaviours (Brawler, Marksman), activation priority and the threat principle, NPO initiative, Conceal and valid targets, cover, obscured, Saturate (Siege Specialist), Vantage, Astartes double Shoot and the heavy bolter surcharge, Ammo Resupply, a dice that is never re-rolled twice, Charge, Fight with strike and block, Ceaseless, Balanced, Shock Assault, two Fight actions per activation, injured.',
     ) +
-    P('The other examples in the list at the top show a player vs player game and a Nemesis Joint Ops mission.'),
+    P('The list at the top has the other examples: Preliminary Ops, Approved Ops 2024 to 2026 and a Nemesis Joint Ops mission.'),
   f: { all: 1, d: 38 },
 });

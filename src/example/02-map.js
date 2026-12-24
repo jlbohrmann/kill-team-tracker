@@ -65,30 +65,31 @@ const MAT = {
   ladd: [150, 110, 30],
   dead: [92, 92, 88],
   flies: [184, 214, 74],
-  b0: [52, 120, 196],
-  b0d: [30, 70, 120],
-  b1: [96, 138, 58],
-  b1d: [60, 86, 36],
-  r1: [150, 62, 70],
-  r1d: [96, 38, 46],
-  s1: [196, 160, 96],
-  s1d: [130, 100, 56],
-  t1: [132, 84, 160],
-  t1d: [82, 50, 104],
+  /* operatives in the colour of their side: Player 1, Player 2, NPOs */
+  p0: [214, 88, 76],
+  p0d: [132, 48, 42],
+  p1: [56, 146, 176],
+  p1d: [32, 88, 108],
+  npo: [134, 168, 78],
+  npod: [82, 106, 46],
   bone: [214, 204, 178],
-  dread: [70, 116, 176],
-  dreadd: [44, 76, 120],
   skin: [200, 184, 150],
   base: [40, 40, 38],
   shield: [150, 156, 164],
   mine: [70, 60, 50],
-  flag0: [52, 120, 196],
   gold: [214, 180, 90],
 };
-let SIDE = [
-  { c: '#3d8fe0', cd: 'rgba(61,143,224,.375)', n: 'Angels of Death', s: 'AoD' },
-  { c: '#7fb03f', cd: 'rgba(127,176,63,.375)', n: 'Plague Marines', s: 'PM' },
-];
+/* the two sides of an example: Player 1 red and Player 2 blue as in the real game (--p0, --p1, --npo in style.css), NPOs green.
+   [name, short name] each; the second side can be NPOs */
+const SCOL = { p0: ['#f2756b', '224,72,62'], p1: ['#41a9c9', '65,169,201'], npo: ['#9cc25b', '156,194,91'] };
+const sides = (a, b, npo) =>
+  [a, b].map(([n, s], i) => {
+    const m = i ? (npo ? 'npo' : 'p1') : 'p0',
+      [c, z] = SCOL[m];
+    /* c = lines and names, z = zones on the map (as in nemesis/mission.js), bg = background of a label */
+    return { c, z, cd: `rgba(${z},.375)`, bg: `rgba(${z.split(',').map(v => Math.round(v * 0.6))},.95)`, n, s, m, npo: i && npo ? 1 : 0 };
+  });
+let SIDE = sides(['Angels of Death', 'AoD'], ['Plague Marines', 'PM']);
 /* the colour of a side as text: lighter, so that it is easy to read on the dark background */
 const SIDET = s => `color-mix(in srgb,${SIDE[s].c} 68%,#fff)`;
 const MKC = { g: [163, 168, 174], k: [52, 52, 52], or: [232, 137, 79], sab: [120, 60, 50] };

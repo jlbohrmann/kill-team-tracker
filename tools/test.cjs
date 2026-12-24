@@ -83,9 +83,9 @@ const diff = (a, b) => { let i = 0; while (i < a.length && a[i] === b[i]) i++; r
   const last = ex[ex.length - 1];
   if (last.out.length < n[n.length - 1]) return done(`example game stopped at step ${last.out.length} of ${n[n.length - 1]}`);
   if (last.warn.length) return done('example game breaks movement rules: ' + JSON.stringify(last.warn));
-  /* the other example missions (one per game mode): every step, no page errors, no movement-rule warnings */
+  /* all example missions: every step, no page errors, no movement-rule warnings */
   const more = await ps[ps.length - 1].evaluate(async () => {
-    const ids = [...document.querySelectorAll('#kx-scn option')].map(o => o.value).slice(1), res = [];
+    const ids = [...document.querySelectorAll('#kx-scn option')].map(o => o.value), res = [];
     for (const id of ids) {
       KTEX.open(0, id);
       await new Promise(r => requestAnimationFrame(() => setTimeout(r, 30)));
@@ -102,7 +102,7 @@ const diff = (a, b) => { let i = 0; while (i < a.length && a[i] === b[i]) i++; r
     if (m.warn.length) return done(`example ${m.id} breaks movement rules: ` + JSON.stringify(m.warn));
   }
   if (CMP) for (let i = 0; i < Math.max(ex[0].out.length, ex[1].out.length); i++) if (ex[0].out[i] !== ex[1].out[i]) return done(`example step ${i + 1} differs${diff(ex[0].out[i] || '', ex[1].out[i] || '')}`);
-  console.log(`OK: ${clicks} random clicks in ${MODES.length} modes (${phases.size} different screens), ${last.out.length} example steps + ${more.map(m => m.id + ' ' + m.n).join(', ')}, no errors` + (CMP ? ', identical to ' + path.basename(CMP) : ''));
+  console.log(`OK: ${clicks} random clicks in ${MODES.length} modes (${phases.size} different screens), example missions with all steps: ${more.map(m => m.id + ' ' + m.n).join(', ')}, no errors` + (CMP ? ', identical to ' + path.basename(CMP) : ''));
   if (process.argv.includes('--list')) console.log([...phases].sort().join('\n'));
   await br.close();
 })().catch(e => { console.log('FAILED ' + e.message); process.exit(1); });
