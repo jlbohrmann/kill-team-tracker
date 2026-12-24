@@ -14,7 +14,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | core/registries.js | 111 | Lists of game modes and mission packs, kill team list, Wahapedia links |
 | data/teams.js | 776 | Stored team data TD (operatives, weapons, ploys, equipment) and the weapon rule parser |
 | data/packs.js | 399 | Approved Ops packs (Crit/Tac/Kill Ops), Core Book missions, NPO cards, universal equipment, basic actions |
-| data/terrain-traits.js | 23 | KZ registry (filled by src/killzones/*) and terrain traits |
+| data/terrain-traits.js | 22 | KZ registry (filled by src/killzones/*) and terrain traits |
 | core/state.js | 86 | State S, save/load, undo history, helpers |
 | core/history.js | 150 | Undo (every step of the game) and redo (last 15 steps) |
 | core/engine.js | 323 | Game sequence: steps, activations, scoring helpers |
@@ -41,7 +41,8 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | rules/used-up.js | 75 | What is used up: weapons with Limited x, grenades, equipment once per Turning Point. Counts each use and gives it back when its action is taken back |
 | rules/equipment-actions.js | 232 | Actions that come with equipment (Stun and Smoke Grenade, Sanctification Orb, Ammo Resupply, Move with Barricade), D6 tests for several operatives, standing smoke |
 | rules/equipment-info.js | 305 | Long equipment explanations |
-| rules/tokens.js | 229 | One table of all operative tokens and team markers (Gore Tank, Poison, Totem ...) and their symbols beside the health bar. New team = new entry, see EXTENDING.md |
+| rules/tokens.js | 199 | One table of all operative tokens and team markers (Gore Tank, Poison, Totem ...) and their symbols beside the health bar. New team = new entry, see EXTENDING.md |
+| rules/placing.js | 607 | What stands on the map besides the terrain: equipment, markers of ploys, gambits and mission actions. What exists when, the official |
 | rules/effects.js | 185 | Active effects of an operative, colour-coded by the kind of rule they come from; totals of APL and Move |
 | rules/keywords.js | 1007 | Tappable keywords and their explanations |
 | rules/glossary.js | 199 | Names of ploys, faction rules, abilities, equipment, ops, missions and traits as tappable keywords; which rule a name means in its context |
@@ -69,6 +70,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | map/mini-map.js | 169 | Which maps a game offers, small pictures of them (choice of the map and of the drop zone), and which player has which side |
 | map/killzone3d.js | 1915 | 3D and top-down map: drawing, input, measuring, layout editor |
 | ui/setup-split.js | 294 | Setup tabs General / Player 1 / Player 2, secret selection |
+| ui/placing.js | 2 | Asking for what has to be placed on the map, list of it in the Killzone tab |
 | ui/late-selection.js | 215 | Operative selection after the drop zones; faction rules pop-up, datacards |
 | core/boot.js | 37 | Start-up |
 | killzones/volkus.js | 57 | name, rules and actions, then every official map (one line per map). |
