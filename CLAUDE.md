@@ -27,6 +27,8 @@ Never read or edit `index.html`, `source/`, `download/`, `versions/` (generated,
    Tappable keywords: fixed terms in `src/rules/keywords.js`, names from the data (ploys, abilities, equipment, ops ...) in
    `src/rules/glossary.js` (automatic for new teams); `node tools/test-keywords.cjs` checks that each one opens a text.
    Tokens beside the health bars and team markers on the map: one table in `src/rules/tokens.js`; `node tools/test-tokens.cjs` checks every entry.
+   Free mode of the Dice tab (every rule selectable by hand, `src/dice/free.js`; what each rule does to the dice: table `FREEFX` in
+   `src/rules/free-effects.js`): `node tools/test-free.cjs` switches on every rule of every team (1 min, `--shots DIR`).
    What is used up (Limited x, grenades, once per Turning Point): `src/rules/used-up.js`; actions that come with equipment, D6 tests and smoke:
    `src/rules/equipment-actions.js`. Damage outside of attacks ("who is hit?"): `src/rules/harm.js`; the free action of an incapacitated operative,
    which interrupts the activation: `src/rules/last-action.js`; rules of Nemesis operatives and NPOs in the dice helper: `src/nemesis/dice.js`.

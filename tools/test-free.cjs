@@ -13,8 +13,6 @@ const TMP = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'ktfree-')), 'page.h
 fs.writeFileSync(TMP, page0.replace(HOOK, () => 'window.__ev = s => eval(s);\n' + HOOK));
 let n = 0;
 const bad = [], ok = (c, m) => { n++; if (!c) bad.push(m); };
-/* rules that only matter in special cases, so that the numbers below do not have to change */
-const QUIET = /^(Resolute|Siege Specialist|Duellist|Bladed Stance|Fanatical Retribution|Dueller|Shield|Drag)$/;
 (async () => {
   const br = await chromium.launch(), errs = [];
   const open = async vp => {
@@ -45,6 +43,7 @@ const QUIET = /^(Resolute|Siege Specialist|Duellist|Bladed Stance|Fanatical Retr
   await p.click('#p-dice [data-a=d-roll]');
   ok(await p.locator('#p-dice .res.out').count(), 'no game: roll shows a result');
   await game(p, ['angel-of-death', 'plague-marines']);
+  await p.ev(() => flowRender()); /* fills in what the step on the left stores by itself */
   const before = await p.ev(() => JSON.stringify([S.g, S.hist.length]));
   /* every rule, by tapping, for every team, side and kind of attack */
   const teams = await p.ev(() => Object.keys(TD).concat('_n'));
@@ -58,28 +57,34 @@ const QUIET = /^(Resolute|Siege Specialist|Duellist|Bladed Stance|Fanatical Retr
       }
       for (let j; (j = jobs.shift()); ) {
         const [mode, t, side] = j;
-        const r = await p2.ev(([mode, t, side, quiet]) => {
-          const F = freeS(), out = [], q = s => document.querySelector('#p-dice ' + s), Q = new RegExp(quiet);
+        const r = await p2.ev(([mode, t, side]) => {
+          const F = freeS(), out = [], q = s => document.querySelector('#p-dice ' + s);
           F.d.mode = mode;
           freeTeam(side, t);
           freeTeam(1 - side, t === '_n' ? 'angel-of-death' : '_n');
           [0, 1].forEach(i => freePick(i, freeCards(F.team[i])[0][0]));
-          /* numbers with which every rule has something to do */
-          const W = () => ({ n: 'Test bolt', atk: 5, hit: 4, nd: 4, cd: 5, r: { prc: 1, sat: 0, leth: 0 }, x: [] });
-          F.d.aw = W(); F.d.dw = W(); F.d.aw.nd = 3;
-          Object.assign(F.d.cond, { cover: 'light', obs: false, injA: true, injD: true, tord: 'E', assA: 1, assD: 1, van: 0, near2: false, smk: '' });
-          F.d.dW = F.d.aW = 30;
-          const roll = () => { F.d.res = { ru: {}, a: [6, 5, 4, 1, 1].map(v => ({ v })), d: mode === 'shoot' ? [3, 5, 2].map(v => ({ v })) : [1, 1, 1].map(v => ({ v })), b: mode === 'fight' ? [6, 5, 3, 1, 1].map(v => ({ v })) : [], f: null, hot: null, dr: Array(30).fill(6) }; };
-          const num = () => freeDo(() => {
-            roll();
-            F.d.res && (S.dice.res = F.d.res);
+          /* two situations, so that every rule has something to do: injured, a critical success and one fail that is left; and unhurt, obscured, no critical success, strong hits */
+          const SIT = [
+            { r: { prc: 1 }, nd: 3, a: [6, 5, 4, 1, 1], b: [6, 5, 3, 1, 1], d: [5, 3, 2], c: { cover: 'none', obs: false, injA: true, injD: true } },
+            { r: { leth: 5 }, nd: 5, a: [5, 4, 4, 4, 4], b: [5, 4, 4, 4, 4], d: [1, 1, 4], c: { obs: true, injA: false, injD: false } },
+            { r: {}, nd: 5, a: [4, 4, 4, 4, 4], b: [4, 4, 4, 4, 4], d: [1, 1, 4], c: { obs: false, injA: false, injD: false } },
+          ];
+          const set = x => {
+            const W = () => ({ n: 'Test bolt', atk: 5, hit: 4, nd: x.nd, cd: 6, r: Object.assign({}, x.r), x: [] }), die = l => l.map(v => ({ v }));
+            F.d.aw = W(); F.d.dw = W();
+            Object.assign(F.d.cond, { cover: 'light', tord: 'E', assA: 1, assD: 1, van: 0, near2: false, smk: '' }, x.c);
+            F.d.dW = F.d.aW = 30;
+            F.d.res = { ru: {}, a: die(x.a), d: die(x.d), b: mode === 'fight' ? die(x.b) : [], f: null, hot: null, dr: Array(30).fill(6) };
+          };
+          const num1 = x => (set(x), freeDo(() => {
             const R = S.dice.res, o = [effHit(0).h, effHit(1).h, accOf(0).A, accOf(1).A, atkOf('aw'), atkOf('dw'), abSv(), nXdef(), ['a', mode === 'shoot' ? 'd' : 'b'].map(k => rrRules(k).map(x => x.k + x.n))];
             const A = evalAtk(0, R.a), B = mode === 'fight' && evalAtk(1, R.b);
             o.push(A.C, A.N, A.F, A.rot, B && [B.C, B.N, B.F, B.rot], ['sho', 'sat'].map(k => [rl(S.dice.aw, k), rl(S.dice.dw, k)]), effDmg('aw', 1), effDmg('dw', 0), [0, 1].map(drRule), dOpt(0).ih, dOpt(1).ih);
-            if (mode === 'shoot') { const P = defPlan(A), X = resolveShot(A, R.d.slice(0, P.roll), P); o.push(P.n, P.cs, P.cc, P.own, P.L, X.dmg, X.CS, X.NS, X.L); }
-            else o.push([0, 1].map(s => [frDuel(s), frResol(s), frNoAss(s), goryOn(s), nBlock2(s), bsName(s), nOn(s, 'shd')]), S.dice.fx);
+            if (mode === 'shoot') { const P = defPlan(A), X = resolveShot(A, R.d.slice(0, P.roll), P); o.push(P.n, P.cs, P.cc, P.own, X.dmg, X.CS, X.NS, dragOn(), nOn(1, 'shd')); }
+            else o.push([0, 1].map(s => [frDuel(s), frResol(s), frNoAss(s), goryOn(s), nBlock2(s), bsName(s), nOn(s, 'shd'), abO(s, 'pers')]), S.dice.fx);
             return JSON.stringify(o);
-          });
+          }));
+          const num = () => SIT.map(num1).join();
           F.fx = [{}, {}];
           const n0 = num(), cat = freeCat(t, F.op[side]);
           F.d.res = null;
@@ -92,7 +97,7 @@ const QUIET = /^(Resolute|Siege Specialist|Duellist|Bladed Stance|Fanatical Retr
             const f = freeFits(e, side);
             const ch = num() !== n0;
             F.d.res = null;
-            if (f && !ch && !Q.test(e.n) && !/^(Smoke Grenade|Shroud)/.test(e.n)) out.push(name + ': said to change the dice, but nothing changes');
+            if (f && !ch) out.push(name + ': said to change the dice, but nothing changes');
             if (!f && ch) out.push(name + ': changes the dice, but is shown as “resolve yourself”');
             if (!f && !q('.frh')) out.push(name + ': text is missing');
             if (/undefined|NaN|\[object/.test(q('').textContent)) out.push(name + ': broken text');
@@ -104,7 +109,7 @@ const QUIET = /^(Resolute|Siege Specialist|Duellist|Bladed Stance|Fanatical Retr
             if (F.fx[side][e.key]) out.push(name + ': cannot be switched off');
           });
           return [out, cat.length];
-        }, [mode, t, side, QUIET.source]);
+        }, [mode, t, side]);
         n += r[1] * 6;
         bad.push(...r[0]);
       }

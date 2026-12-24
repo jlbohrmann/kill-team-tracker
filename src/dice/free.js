@@ -179,9 +179,9 @@ function freeRules(i) {
       a = l.filter(e => freeFits(e, i)),
       b = l.filter(e => !freeFits(e, i)).sort((x, y) => y.me - x.me);
     return l.length
-      ? `<details class="sm fold" data-k="${k}" ${OPEN.has(k) ? 'open' : ''}><summary>${t}${m ? ` <b class="frn">${m} on</b>` : ''}</summary>${a.length ? `<p class="hint">Changes these dice:</p><div class="fxr">${a.map(chip).join('')}</div>` : ''}${b.length ? `<p class="hint">${a.length ? 'No effect on these dice, you resolve it' : 'You resolve these yourself'}:</p><div class="fxr">${b.map(chip).join('')}</div>` : ''}</details>`
+      ? `<details class="sm fold" data-k="${k}" ${OPEN.has(k) ? 'open' : ''}><summary>${t}${m ? ` <b class="frn">${m} on</b>` : ''}</summary>${a.length ? `<p class="hint">Changes these dice:</p><div class="fxr">${a.map(chip).join('')}</div>` : ''}${b.length ? `<p class="hint">${a.length ? 'No effect on these dice, shown with their text' : 'Shown with their text, you resolve them'}:</p><div class="fxr">${b.map(chip).join('')}</div>` : ''}</details>`
       : '';
-  }).join('')}${n ? `<button class="mini" data-a="fm:none" data-s="${i}">Switch all ${n} off</button>` : ''}</div>`;
+  }).join('')}${n ? `<button class="mini" data-a="fm:none" data-s="${i}">Switch all off (${n})</button>` : ''}</div>`;
 }
 function freeSide(i) {
   const F = freeS(),

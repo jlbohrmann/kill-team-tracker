@@ -102,6 +102,7 @@ What a rule *does* needs an entry in one of these tables, with the slug of the t
 | Price of a ploy, free or used at another moment | `ployWays`, `freeP` | `src/rules/ploy-price.js` |
 | Unique action of an operative, and its text | `UACT`, `UTX` | `src/rules/operative-abilities.js` |
 | ... that is possible within control range of an enemy operative | `UACR` | `src/ui/activation.js` |
+| Free mode of the Dice tab: what the rule does to the dice when it is switched on by hand. Without an entry the weapon rules in `PLOYX` are used, otherwise only the text is shown | `FREEFX` | `src/rules/free-effects.js` |
 | Damage outside of attacks. A ploy with `at: 'inc'` in `MOM` that inflicts damage needs an entry, too | `HARM` | `src/rules/harm.js` |
 | A free action of an incapacitated operative before it is removed | `LASTACT` | `src/rules/last-action.js` |
 | APL lower until the end of the next activation | `APE` | `src/rules/effects.js` |
