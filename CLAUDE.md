@@ -25,6 +25,9 @@ Never read or edit `index.html`, `source/`, `download/`, `versions/` (generated,
    After changing the layout or adding screens, teams or modes: `node tools/test-ui.cjs` opens every screen on phone and PC and fails on overlaps,
    cut-off text, boxes that stick out and names of rules that open no text (about 2 min; `--only REGEX`, `--size all`, `--shots DIR` marks the fault in a picture, `--hints` lists duplicates and long screens).
    Map view (zoom, move, turn, recenter; `src/shared/map-view.js`): `node tools/test-map.cjs`.
+   Markers, equipment and barricades placed on the map: what exists when, official conditions, heights, ladders: `src/rules/placing.js` (tables explained in
+   EXTENDING.md, "Things on the map"); questions, panel and list: `src/ui/placing.js`; touch and drawing: `src/map/killzone3d.js` (`PL`). `node tools/test-placing.cjs`
+   (1 min, `--only TEXT`, `--part 1/3`, `--shots DIR`). Which maps a mode offers, drop zones and the small pictures: `src/map/mini-map.js`.
    Tappable keywords: fixed terms in `src/rules/keywords.js`, names from the data (ploys, abilities, equipment, ops ...) in
    `src/rules/glossary.js` (automatic for new teams); `node tools/test-keywords.cjs` checks that each one opens a text.
    Tokens beside the health bars and team markers on the map: one table in `src/rules/tokens.js`; `node tools/test-tokens.cjs` checks every entry.

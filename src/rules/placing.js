@@ -118,6 +118,10 @@ function tmkOn() {
   const D = {};
   return l.map(m => ({ m, M: (D[m.s] = D[m.s] || tmkDefs(m.s)).find(x => x.k === m.k) })).filter(x => x.M);
 }
+/* a team marker without set, eq or ploy: the app does not know when it is created, so it is only offered in the Killzone tab */
+const plQuiet = (s, M) => !M.eq && !M.ploy && (TMKT[teamOf(s)] || []).includes(M);
+/* additional equipment from the Scouting step (Approved Ops 2024), it is set up in that step */
+const plXeq = (s, M) => [M.eq, 'f:' + M.eq].includes(((g().xeq || [])[s] || '').split('+')[0]);
 /* what has to be placed or moved now: [{s, M}] */
 function plDue() {
   const G = g();
@@ -130,7 +134,7 @@ function plDue() {
         if (m && m.mv) return true;
         if (m && m.c != null) return !plCarrier(m);
         if (m && m.x != null) return false;
-        return !M.set || (G.step === 'pre-deploy' && s >= 0);
+        return M.set ? s >= 0 && (G.step === 'pre-deploy' || (G.step === 'pre-scout' && plXeq(s, M))) : !plQuiet(s, M);
       })
       .map(M => ({ s, M })),
   );

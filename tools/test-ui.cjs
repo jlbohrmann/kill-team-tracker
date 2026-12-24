@@ -227,6 +227,19 @@ function screens(mode, variant) {
     if (mode === 'pvp') { const pk = all.PACKLIST.find(k => all.PACKS[k].scout); if (pk) for (const l of ['e', 'ee', 'rr', 'pp', 'er']) add(`${mode} scouting ${l}`, () => { game('pre-scout', 1, { pack: pk }); [...l].forEach(k => press(`[data-a=scout][data-k=${k}]`)); }); }
   }
   tabs(`${mode} game, tab`, ['kz', 'ops', 'vp', 'ploy', 'rules'], () => { busy(game('fire')); });
+  /* placing on the map: panel (conditions kept, broken), all pieces on the map, one of them tapped, questions during an activation */
+  if (!variant) {
+    const things = st => { const G = game(st, 2); G.eq = [0, 1].map(() => Object.fromEntries(ev('EQUIP').map(e => [e[0], 1]))); G.tmk = []; S.tab = 'kz'; render(); return G; };
+    const every = () => { ev(`[0, 1].forEach(s => tmkDefs(s).filter(M => M.set).forEach(M => { const P = plStart(s, M); tmkPut(s, M.k, P.x, P.y, P.z, P.r); }))`); render(); };
+    for (const k of ['ammo', 'mines', 'ladder1', 'lbar1', 'razor', 'pbar']) for (const no of [0, 1]) add(`${mode} placing ${k}${no ? ', conditions broken' : ''}`, () => { things('pre-deploy'); if (!ev('plMap')()) return false; ev('K').place('0|' + k); if (no) KTK.plTo(15, 11, 0); }, { side: 1 });
+    add(`${mode} placing, set up step`, () => { things('pre-deploy'); });
+    add(`${mode} placing, everything on the map`, () => { things('pre-deploy'); if (!ev('plMap')()) return false; every(); });
+    for (const k of ['ammo', 'hbar', 'ladder2']) add(`${mode} placing, ${k} tapped`, () => { things('pre-deploy'); if (!ev('plMap')()) return false; every(); KTK.setSel('tmk:0|' + k); }, { side: 1 });
+    add(`${mode} placing, questions in an activation`, () => {
+      const G = things('fire'), o = G.ops[0][0]; if (!ev('plMap')()) return false; every(); ev('startAct')(0, o.id); Object.assign(G.act, { ok: 1, cr: 0 });
+      ev('eaDo')(G.act, o, 'smoke'); ev('eaDo')(G.act, o, 'pbar'); if (ev('opOn')()) ev(`['Place Device', 'Plant Banner'].forEach((k, s) => opAdd({ k, s, id: S.g.ops[s][0].id }))`); G.act.pq = 'pick'; render();
+    });
+  }
   /* everything that is folded, unfolded */
   const unfold = s => document.querySelectorAll(s + ' details').forEach(d => (d.open = true));
   ['kz', 'ops', 'vp', 'ploy', 'rules', 'dice'].forEach(k => add(`${mode} game, tab ${k} unfolded`, () => { busy(game('fire')); S.tab = k; if (k === 'dice') { const d = ev('D()'); d.aop = S.g.ops[0][0].id; d.dop = S.g.ops[1][0].id; } render(); unfold('#side'); }, { side: 1 }));

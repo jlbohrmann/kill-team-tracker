@@ -1096,7 +1096,11 @@ const K = (() => {
     const [px, py] = plPx();
     if (px < 20 || px > W - 20 || py < 20 || py > H - 20) cmd('ctr');
     /* map and panel are both on the screen */
-    if (innerWidth <= 980) $('kzwrap').scrollIntoView({ block: 'start' });
+    if (innerWidth <= 980) {
+      /* directly below the banner */
+      $('kzwrap').style.scrollMarginTop = (getComputedStyle($('top')).position === 'sticky' ? $('top').offsetHeight : 0) + 48 + 'px';
+      $('kzwrap').scrollIntoView({ block: 'start' });
+    }
     else $('kzplace').scrollIntoView({ block: 'nearest' });
   }
 

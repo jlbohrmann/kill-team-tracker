@@ -42,7 +42,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | rules/equipment-actions.js | 233 | Actions that come with equipment (Stun and Smoke Grenade, Sanctification Orb, Ammo Resupply, Move with Barricade), D6 tests for several operatives, standing smoke |
 | rules/equipment-info.js | 306 | Long equipment explanations |
 | rules/tokens.js | 216 | One table of all operative tokens and team markers (Gore Tank, Poison, Totem ...) and their symbols beside the health bar. New team = new entry, see EXTENDING.md |
-| rules/placing.js | 702 | What stands on the map besides the terrain: equipment, markers of ploys, gambits and mission actions. What exists when, the official |
+| rules/placing.js | 706 | What stands on the map besides the terrain: equipment, markers of ploys, gambits and mission actions. What exists when, the official |
 | rules/effects.js | 218 | Active effects of an operative, colour-coded by the kind of rule they come from; totals of APL and Move |
 | rules/keywords.js | 1007 | Tappable keywords and their explanations |
 | rules/glossary.js | 215 | Names of ploys, faction rules, abilities, equipment, ops, missions and traits as tappable keywords; which rule a name means in its context |
@@ -70,7 +70,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | dice/free.js | 331 | Free mode of the Dice tab: any team, datacard, weapon and rule can be selected by hand, nothing depends on the game |
 | map/layouts.js | 184 | Layout registry: official maps, custom layouts, saving |
 | map/mini-map.js | 169 | Which maps a game offers, small pictures of them (choice of the map and of the drop zone), and which player has which side |
-| map/killzone3d.js | 2232 | 3D and top-down map: drawing, input, measuring, layout editor |
+| map/killzone3d.js | 2236 | 3D and top-down map: drawing, input, measuring, layout editor |
 | ui/setup-split.js | 294 | Setup tabs General / Player 1 / Player 2, secret selection |
 | ui/placing.js | 140 | Placing equipment, markers and tokens on the map: panel under the map, prompts at the right moment, list in the Killzone tab. |
 | ui/late-selection.js | 206 | Operative selection after the drop zones; faction rules pop-up, datacards |

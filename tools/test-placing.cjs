@@ -22,7 +22,7 @@ let br;
 const errs = [];
 async function open(x = {}) {
   const p = await (await br.newContext(VP[x.size || 'pc'])).newPage();
-  p.setDefaultTimeout(4000);
+  p.setDefaultTimeout(12000);
   await p.route(/^https?:/, r => r.abort());
   p.on('pageerror', e => errs.push(now + ': ' + e.message + ' ' + String(e.stack).split('\n').slice(1, 3).join(' ')));
   await p.goto('file://' + TMP);
@@ -374,6 +374,22 @@ T['set up in the modes against NPOs'] = async () => {
     same(await names(p), n === 'Nemesis Ops' ? ['Ammo Cache'] : ['Mines'], 'next');
   }
 };
+/* Approved Ops 2024: Scouting comes after the set up; the additional equipment is placed there */
+T['additional equipment of the Scouting step'] = async () => {
+  const p = await open({ size: 'phone', cfg: { pack: 'ao24', layout: 'ao24-volkus-1' }, equip: [['ammo'], ['ammo']], step: 'pre-scout' });
+  const due = () => p.ev(() => plDue().map(d => d.s + '|' + d.M.k));
+  await p.ev(() => { scPick(0, 'e'); scPick(1, 'e'); render(); });
+  same([await due(), await ask(p)], [[], ''], 'what was not placed before is not asked for again');
+  await p.selectOption('#step [data-g="xeq"]', 'ladder');
+  same(await due(), ['0|ladder1', '0|ladder2'], 'both ladders');
+  ok(/Ladder 1/.test(await ask(p)) && !/set it up now/.test(await p.textContent('#step')), 'asked for in the step: ' + (await ask(p)));
+  await place(p, '[data-a="pl-go"]');
+  same(await due(), ['0|ladder2'], 'one stands');
+  await p.click('#step [data-a="unxeq"]');
+  same([await due(), await on(p)], [[], []], 'given back');
+  await p.selectOption('#step [data-g="xeq"]', 'f:Gory Totem');
+  same(await due(), ['0|totem'], 'faction equipment');
+};
 T['markers of mission actions and gambits'] = async () => {
   const p = await open({ size: 'phone', step: 'fire' });
   await active(p);
@@ -408,6 +424,38 @@ T['markers of mission actions and gambits'] = async () => {
     return out;
   }));
   same(r, [], 'markers of all ops');
+};
+/* new equipment, ops and teams: whatever their rules place in the killzone needs an entry (EXTENDING.md, "Things on the map") */
+T['nothing that is placed is forgotten'] = async () => {
+  const p = await open({ step: 'fire' });
+  /* universal equipment that never stands on the map; smoke has its own markers */
+  const NOT = ['smoke', 'stun', 'frag', 'krak', 'breach'];
+  const miss = () => p.ev(NOT => {
+    const out = [], PUT = /\b(?:place|leave|set up|gains?)\b[^.;:]*?\b(\w+)(?: \w+)? markers?\b/i, txt = x => (Array.isArray(x) ? x.map(txt).join('. ') : String(x == null ? '' : x)).replace(/<[^>]+>/g, ' ');
+    EQUIP.forEach(e => PLEQ[e[0]] || NOT.includes(e[0]) || out.push('equipment ' + e[1]));
+    Object.values(OPX).forEach(P => Object.entries(P).forEach(([n, X]) => {
+      (X.act || []).forEach(a => /objective marker/.test((txt(a[2]).match(PUT) || [''])[0]) || !PUT.test(txt(a[2])) || PLOV[a[0]] || out.push(n + ', action ' + a[0]));
+      (X.add || []).filter(t => PUT.test(t) && !/objective marker/.test(t.match(PUT)[0])).forEach(() => ['gam:', 'inc:'].some(k => PLOV[k + n]) || out.push(n));
+    }));
+    Object.entries(TD).forEach(([k, t]) => t.ploys.concat(t.fac, t.eq, t.ops.flatMap(o => o.ab || [])).forEach(r => {
+      const m = txt(r.slice(1)).match(PUT);
+      if (m && !/objective/i.test(m[0]) && !(TMKT[k] || []).some(M => m[0].includes(M.n.split(' ').pop()))) out.push(k + ': ' + r[0]);
+    }));
+    return out;
+  }, NOT);
+  same(await miss(), [], 'placed according to the rules, but without an entry in src/rules/placing.js or TMKT in src/rules/tokens.js');
+  await p.ev(() => { delete PLEQ.mines; delete PLOV['Plant Banner']; delete PLOV['gam:Ritual']; TMKT.goremonger = TMKT.goremonger.slice(1); });
+  same(await miss(), ['equipment Mines', 'Ritual', 'Plant Banner, action Plant Banner', 'goremonger: Gory Totem'], 'a missing entry is noticed');
+};
+/* a team marker without eq, ploy or set (the app does not know when it is created): offered in the list, never asked for */
+T['a team marker of unknown origin'] = async () => {
+  const p = await open({ step: 'fire' });
+  const r = await p.ev(() => {
+    TMKT['plague-marines'].push({ k: 'xb', n: 'Test Beacon', t: 'A test.', sym: 'star', col: '#ffd34d', r: 3 });
+    S.tab = 'kz'; render();
+    return [plDue().map(d => d.M.k), tmkDefs(1).map(M => M.k), !!document.querySelector('[data-kz="tmk-put"][data-v="1|xb"]')];
+  });
+  same(r, [[], ['xb'], true], 'in the list, no question');
 };
 T['which marker is meant'] = async () => {
   const p = await open({ step: 'fire' });

@@ -38,7 +38,7 @@ details.box>summary,details.sm>summary,details.fold>summary{padding:6px 0;min-he
 #top button{min-height:40px;padding:6px 12px}
 #top #lang{flex:0 0 auto;width:auto;min-height:40px;padding:4px 6px;font-weight:600}
 @media(max-width:520px){#top .in{gap:8px;padding:8px 12px}#top button{padding:6px 9px}#top .in>*{order:3}#top .in>h1{order:0}#top #tps{order:1}#top #lang{order:2;margin-left:auto;min-height:34px;padding:2px 4px;font-size:14px}}
-@media(max-width:700px){#top{position:static}#top h1{font-size:22px}#tps i{width:20px}}
+@media(max-width:700px){#top{position:static}#top h1{font-size:22px}#tps i{width:20px}}@media(max-height:500px){#top{position:static}}
 #score{max-width:1400px;margin:auto;padding:14px 16px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:stretch}
 .pl{background:var(--pan);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:10px;padding:10px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 16px;align-items:center;align-content:start}
 .pl .nm{font-family:var(--hd);font-size:22px;font-weight:700;line-height:1.1}
@@ -103,12 +103,15 @@ details.box>summary,details.sm>summary,details.fold>summary{padding:6px 0;min-he
 #kzinfo h3{font-size:24px}
 /* placing equipment, markers and tokens: panel under the map, chips of the pieces (dashed = not on the map yet) */
 .pl-on #kz{height:clamp(240px,calc(100vh - 350px),420px);height:clamp(240px,calc(100dvh - 350px),420px)}@media(max-width:560px){.pl-on #kz{height:clamp(240px,calc(100vh - 350px),350px);height:clamp(240px,calc(100dvh - 350px),350px)}}
-#kzwrap{scroll-margin-top:52px}#kzplace{margin-top:8px;scroll-margin-bottom:12px}#kzplace .hint{margin:2px 0 4px}
+/* phone held sideways: the panel stands beside the map */
+@media(max-height:500px) and (min-width:640px){#p-kz.pl-on:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:0 14px}.pl-on #kzbar{grid-column:1/-1}.pl-on #kz{height:clamp(240px,calc(100vh - 72px),420px);height:clamp(240px,calc(100dvh - 72px),420px)}.pl-on #kzplace{margin-top:0}}
+body:has(#p-kz.pl-on:not([hidden])) #b-up{display:none}
+#kzplace{margin-top:8px;scroll-margin-bottom:12px}#kzplace .hint{margin:2px 0 4px}
 .plh{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:17px}.plh .ib{margin:0 4px 0 0}
 .plcs{display:flex;flex-wrap:wrap;gap:0 14px;font-size:14px;color:var(--mut);margin-bottom:8px}.plcs .plx{color:#ffb4ab;font-weight:600}
 .plctl{display:flex;gap:14px;align-items:flex-start}
 .plpad{display:grid;grid-template-columns:repeat(3,46px);gap:4px;flex:none}.plpad button{min-height:42px;padding:0;font-size:20px;line-height:1}.plpad [data-v=u]{grid-column:2}.plpad [data-v=l]{grid-column:1}
-.plside{display:grid;gap:6px;min-width:0}.plseg{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.plseg .sm{min-width:44px}.plseg button{min-height:40px;padding:4px 10px;font-size:14px}
+.plside{display:grid;gap:6px;min-width:0}.plseg{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.plseg .sm{min-width:44px}@media(max-width:560px),(max-height:500px){.plseg .sm{display:none}}.plseg button{min-height:40px;padding:4px 10px;font-size:14px}
 .plend{margin-top:10px}
 .plw{display:flex;flex-wrap:wrap;gap:6px}.plr{margin:6px 0 10px}.plr>b{display:block;margin-bottom:4px}.plsp{flex:1}
 .plq{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:3px 11px;font-size:14px;border-radius:99px;border-style:dashed;background:transparent;text-align:left}.plq.pls{border-style:solid;background:#3a3f36}
@@ -260,7 +263,7 @@ button.fd-b.fd-hl{border-color:#e3b55b;box-shadow:inset 0 0 0 1px #e3b55b}
 #ban{position:fixed;left:0;right:0;top:0;z-index:19;display:flex;justify-content:center;align-items:center;gap:10px;height:40px;padding:0 6px;background:#121411;border-bottom:1px solid var(--line);font-size:14px;cursor:pointer}#ban[hidden]{display:none}
 #ban .bp{display:flex;gap:8px;align-items:center;min-width:0;flex:1;max-width:420px}#ban .bp:last-of-type{justify-content:flex-end}#ban .bp b{color:var(--c);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ban .bp span{font-weight:600;white-space:nowrap}#ban .bt{font-family:var(--hd);font-size:18px;font-weight:700;white-space:nowrap}
 /* undo and redo: only where the header scrolls away */
-#ban button{flex:none;width:40px;min-height:34px;padding:0;font-size:19px;line-height:1}@media(min-width:701px){#ban button{display:none}}
+#ban button{flex:none;width:40px;min-height:34px;padding:0;font-size:19px;line-height:1}@media(min-width:701px) and (min-height:501px){#ban button{display:none}}
 @media(min-width:981px){.ban-on #side{top:110px;max-height:calc(100dvh - 120px)}}
 @media(max-width:520px){#b-undo span,#b-redo span{display:none}#b-undo,#b-redo{min-width:44px;justify-content:center;font-size:19px;line-height:1}}
 .acts button,.pw>button:first-child{flex-wrap:wrap;column-gap:8px;row-gap:0;overflow-wrap:anywhere}

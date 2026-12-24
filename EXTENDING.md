@@ -69,13 +69,42 @@ Add `tokens` and `markers` next to `data` (both also work for a team without `da
     // a token put on enemy operatives, shown while they have it
     {k: 'marked', n: 'Marked', t: 'What it does.', sym: 'Ma', col: '#6fc3ff', on: 'foe', bad: 1},
   ],
-  markers: [ {k: 'beacon', n: 'Beacon', t: 'What it does.', sym: 'star', col: '#ffd34d', r: 3} ],   // placed on the map; r = distance circle
+  markers: [ {k: 'beacon', n: 'Beacon', t: 'What it does.', sym: 'star', col: '#ffd34d', r: 3} ],   // placed on the map, see "Things on the map"
 ```
 
 `sym` is a symbol from `TSYM` in `src/rules/tokens.js` (tank, drop, poison, flame, splash, voice, flag, skull, shield, star, cloud, dot)
 or one or two letters. `col` must be a six-digit hex colour. All fields: comments in that file. The tokens are then drawn beside the
 health bars, can be set by hand (Effects, or the Operatives tab), and are listed in the active effects. Effects that should happen
 automatically still need engine code. Built-in teams have their entries in the same file; `node tools/test-tokens.cjs` checks all of them.
+
+### Things on the map
+
+Equipment, markers and barricades are placed by the players on the map: the app asks at the right moment, suggests a place that keeps to the
+official conditions, and shows which condition is broken. One entry per thing is enough, the rest is automatic (question, symbol, touch,
+arrow buttons, heights, undo, list in the Killzone tab):
+
+| What | Table | Asked for |
+|---|---|---|
+| Universal equipment that is set up before the battle | `PLEQ` in `src/rules/placing.js` | step Set up, item by item |
+| Marker of a team | `markers` of the team, or `TMKT` in `src/rules/tokens.js` | `eq: 'Name', set: 1` (faction equipment) in the step Set up; `ploy: 'Name'` right after the ploy; without them it is only offered in the Killzone tab |
+| Marker of a mission action; of a Strategic Gambit (`gam:Op`); of an incapacitated enemy (`inc:Op`) | `PLOV` in `src/rules/placing.js` | right after the action, the gambit or the attack |
+| An action that concerns one of several markers | `PLWH`, same file | "Which one?" |
+| Objective markers that the players place themselves | `PLMK`, same file | when the killzone is chosen |
+
+```js
+  Banner: { n: 'Banner', sym: 'flag', pick: 2, c: 'foe side5', h: 'within control range of the operative' },
+  wall: { n: 'Heavy Barricade', sh: 'Heavy bar.', sym: 'bricks', b: [3, 0.5, 2.25], c: 'dz4 floor eq2 door2' },
+```
+
+- `n` name, `sh` short name for the map, `sym` and `col` symbol and colour as above, `x` how many of them, `r` distance circle in inches.
+- `b: [width, depth, height]` in inches: a terrain feature that can be turned; without `b` it is a round marker. `wall: 1`: it stands against a wall (ladders).
+- `c`: the conditions as words with their distance, `own` / `foe` = wholly within the territory, `dz4` = within 4" of the drop zone, `floor`, `gap2` other markers,
+  `eq2` other equipment terrain, `door2`, `mid2` centreline, `side5` neutral edges, `edge3` all edges, `same4` markers of the same kind. All words: `PLCT` in the same file;
+  a new condition is one line there. `h`: a condition that the app cannot see, it is only shown.
+- `tp: 1`: it is removed in the next Ready step. `pick: 1` own operatives can pick it up, `pick: 2` all of them; `lost: 1` it is destroyed then; `by: 1` the operative carries it from the start; `mv`: conditions when it is moved later.
+
+`node tools/test-placing.cjs` fails when a rule text places something that has no entry. A mission action that changes a thing itself uses `plAct`
+(it can then be taken back together with the action).
 
 ### What is used up
 
