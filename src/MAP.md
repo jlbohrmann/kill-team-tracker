@@ -36,15 +36,15 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | rules/harm.js | 175 | What a rule does to operatives outside of an attack (Crushing Impact, Violent Demise, Flail, Poison Vents, Mines, the "Demise" ploys ...): one question for all of them |
 | rules/ploy-price.js | 78 | What a ploy costs, and the abilities that make it free or allow it at another moment |
 | rules/stronghold.js | 29 | Condensed and Garrisoned Stronghold (Volkus) in the dice helper: the players tick who stands in a stronghold |
-| rules/ploy-dice.js | 64 | Strategy Ploys that the dice helper applies by itself, and boxes for what depends on distances |
+| rules/ploy-dice.js | 65 | Strategy Ploys that the dice helper applies by itself, and boxes for what depends on distances |
 | rules/equipment-dice.js | 120 | Faction equipment in the dice helper: what can be used once per Turning Point and is used up, buttons below the dice, boxes |
 | rules/used-up.js | 76 | What is used up: weapons with Limited x, grenades, equipment once per Turning Point. Counts each use and gives it back when its action is taken back |
 | rules/equipment-actions.js | 232 | Actions that come with equipment (Stun and Smoke Grenade, Sanctification Orb, Ammo Resupply, Move with Barricade), D6 tests for several operatives, standing smoke |
 | rules/equipment-info.js | 305 | Long equipment explanations |
 | rules/tokens.js | 244 | One table of all operative tokens and team markers (Gore Tank, Poison, Totem ...) and their symbols beside the health bar. New team = new entry, see EXTENDING.md |
-| rules/effects.js | 216 | Active effects of an operative, colour-coded by the kind of rule they come from; totals of APL and Move |
+| rules/effects.js | 218 | Active effects of an operative, colour-coded by the kind of rule they come from; totals of APL and Move |
 | rules/keywords.js | 1007 | Tappable keywords and their explanations |
-| rules/glossary.js | 199 | Names of ploys, faction rules, abilities, equipment, ops, missions and traits as tappable keywords; which rule a name means in its context |
+| rules/glossary.js | 210 | Names of ploys, faction rules, abilities, equipment, ops, missions and traits as tappable keywords; which rule a name means in its context |
 | nemesis/data.js | 1385 | Nemesis Dossier data: weapons, traits, NPO datacards, activation cards, missions NMIS |
 | core/extensions.js | 84 | Reads window.KTX (EXTENDING.md) and repairs old saves (ktMigrate) |
 | nemesis/operatives.js | 207 | Nemesis and NPO operatives, budgets, roles |

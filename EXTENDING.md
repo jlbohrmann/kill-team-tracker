@@ -64,7 +64,7 @@ Add `tokens` and `markers` next to `data` (both also work for a team without `da
 
 ```js
   tokens: [
-    // a level on the team's own operatives, always shown beside the health bar
+    // a level on the team's own operatives, always shown beside the health bar, with − and + on its card (automatic for every entry with lv)
     {k: 'rage', n: 'Rage', t: 'What it does, one sentence.', sym: 'tank', col: '#ff5a4d', on: 'own', lv: ['0', '1', '2', '3'], start: 0},
     // a token put on enemy operatives, shown while they have it
     {k: 'marked', n: 'Marked', t: 'What it does.', sym: 'Ma', col: '#6fc3ff', on: 'foe', bad: 1},

@@ -83,7 +83,7 @@ function foeActHtml(a, o) {
       const has = k => alive(s).find(x => x.tpl === k),
         cf = has('conf');
       return (
-        (cf && !tokUsed(cf, 'decl') ? `<div class="row" style="margin:0 0 8px"><button data-a="f:cd" data-s="${s}">Roll Commanding Declamation (${esc(pname(s))})</button></div>` : '') +
+        (cf && !tokUsed(cf, 'decl') ? `<div class="row nwr" style="margin:0 0 8px"><button data-a="f:cd" data-s="${s}">Roll Commanding Declamation (${esc(pname(s))})</button>${nib('Commanding Declamation', s)}</div>` : '') +
         (has('drill') && !o.nem && frApl(a, o) > o.apl ? '<p class="hint"><b>Null Skull:</b> within 4" of the Drill Abbot its APL cannot be added to.</p>' : '')
       );
     })

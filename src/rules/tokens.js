@@ -155,7 +155,7 @@ function tokBtn(s, o, D) {
 }
 function tokCtl(s, o) {
   const L = o.inc ? [] : tokDefs(s, o).filter(D => !D.get);
-  return L.length ? `<div class="tkr"><span class="sm mut">Tokens:</span>${L.map(D => tokBtn(s, o, D)).join('')}</div>` : '';
+  return L.length ? `<div class="tkr"><span class="sm mut">Tokens:</span>${L.map(D => `<span class="nw">${tokBtn(s, o, D)}${ib(`tok|${s}|${o.id}|${D.k}`, D.n + ' explain')}</span>`).join('')}</div>` : '';
 }
 /* entries for the list of active effects. A level or "used up" is a state of the operative, not an effect on it: only its symbol shows it */
 const tokFx = (s, o) =>

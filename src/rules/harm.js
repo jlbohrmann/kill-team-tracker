@@ -165,7 +165,7 @@ function mineHtml(a, o) {
   return x && /^(rep|dash|fb|chg|free)$/.test(x[0])
     ? [0, 1]
         .filter(mineOn)
-        .map(s => `<div class="row" style="margin:8px 0"><button data-a="f:mine" data-s="${s}" data-id="${esc(o.id)}">Mines of ${esc(pname(s))} within control range of ${esc(o.name)}</button></div>`)
+        .map(s => `<div class="row nwr" style="margin:8px 0"><button data-a="f:mine" data-s="${s}" data-id="${esc(o.id)}">Mines of ${esc(pname(s))} within control range of ${esc(o.name)}</button>${ib('eq|mines', 'Mines explain')}</div>`)
         .join('')
     : '';
 }

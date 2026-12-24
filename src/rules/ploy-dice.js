@@ -58,9 +58,10 @@ function ployAuto(n, side) {
 function rangeHtml(side) {
   const O = dOpt(side),
     o = dOp(side),
+    s = side ? D().as : D().ds, // both rules belong to the enemy
     nm = o ? esc(o.name) : side ? 'the defender' : 'the attacker',
     c = contAsk(side),
-    b = (k, n, t) => `<label class="ckl"><input type="checkbox" data-df="opt.${side}.${k}" ${O[k] ? 'checked' : ''}> ${n}: ${nm} ${t}</label>`,
+    b = (k, n, t) => `<label class="ckl"><input type="checkbox" data-df="opt.${side}.${k}" ${O[k] ? 'checked' : ''}> ${n}: ${nm} ${t} ${nib(n, s)}</label>`,
     L = [c && c !== 'fight' ? b('cont', 'Contagion', c + ', Hit 1 worse') : '', totemAsk(side) ? b('totem', 'Gory Totem', 'is within 3" of the marker, no re-rolls of its attack dice') : ''].filter(Boolean);
   return L.length ? `<div class="row" style="margin-top:6px">${L.join('')}</div>` : '';
 }

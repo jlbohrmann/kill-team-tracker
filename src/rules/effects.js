@@ -87,8 +87,8 @@ function fxOwn(s, o) {
 /* What a strategy ploy needs to do something for this operative. '' = active, a text = depends on what the tracker cannot see (shown apart, as a condition),
    null = it does nothing for it right now, so it is not listed. Ploys without an entry are active on every operative of the player */
 const SPCOND = {
-  /* listed with the injury as long as the operative is injured */
-  'And They Shall Know No Fear': () => null,
+  /* while it is injured the ploy is listed with the injury */
+  'And They Shall Know No Fear': (s, o) => (isInj(o) ? null : 'it is injured'),
   Contagion: (s, o, ps) => (o.tok && o.tok.poison ? 'within 3" of a Plague Marine' : alive(ps).some(x => x.tpl === 'icon') ? 'within 3" of the Icon Bearer' : null),
   'Cloud of Flies': () => 'wholly within 1" of the marker and the shooter is more than 3" away',
   'Lumbering Death': (s, o) => {
@@ -100,13 +100,15 @@ const SPCOND = {
   'Augmented Endurance': (s, o) => (frOn() && o.gore === 0 ? null : ''),
   'Zealous Persecution': (s, o) => {
     const a = g().act;
-    return a && a.s === s && a.id == o.id && !a.ca && didAct(a, 'chg') ? '' : null;
+    return a && a.s === s && a.id == o.id && !a.ca && didAct(a, 'chg') ? '' : 'it fights after a Charge in the same activation';
   },
   'The Emperor Protects': (s, o) => fxSerm(s, o),
   'Fervent Brawl': (s, o) => fxSerm(s, o),
 };
 /* what these ploys do, without the condition that is shown before it */
 const SPTXT = {
+  'Zealous Persecution': 'its melee weapons have Lethal 5+',
+  'And They Shall Know No Fear': 'the changes to its stats are ignored',
   Contagion: 'Move −2", Hit of its weapons worsened by 1 (not cumulative with injured)',
   'Cloud of Flies': 'it is obscured',
   'Lumbering Death': 'its weapons have Ceaseless',
@@ -118,7 +120,7 @@ const SPTXT = {
 const fxSerm = (s, o) => {
   if (!frOn()) return 'benefits from the SERMON';
   const r = frOrator(s);
-  return !r ? null : r.id == o.id ? '' : `within ${r.tpl === 'conf' ? 6 : 3}" of ${r.name} (ORATOR)`;
+  return !r ? 'within 3" of the ORATOR' : r.id == o.id ? '' : `within ${r.tpl === 'conf' ? 6 : 3}" of ${r.name} (ORATOR)`;
 };
 /* strategy ploys in use that affect this operative; cond = only while this condition is met */
 function fxPloys(s, o) {
