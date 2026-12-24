@@ -26,6 +26,7 @@ const nBoxFits = (b, side, o) => ((D().mode === 'shoot' ? b.s : b.f) || '').incl
 const nBoxV = (b, side, o) => !!(b.keep ? o.nbx || {} : dOpt(side))[b.k];
 /* is the box ticked, and does it still apply? */
 function nOn(side, k) {
+  if (FRM) return !!fm(side, k);
   const o = nNemG() && dOp(side),
     b = NBOX.find(x => x.k === k);
   return !!o && nBoxV(b, side, o) && nBoxFits(b, side, o);
@@ -71,7 +72,7 @@ function nRl(w, k) {
 /* rules that give Accurate 1 besides the weapon and Vantage terrain */
 const nAcc = side => [nAmbDice(side) && 'Ambush Advantage', nOn(side, 'tau') && 'Supporting Fire', nOn(side, 'unr') && 'Unrelenting', nOn(side, 'mob') && 'Mob'].filter(Boolean);
 /* Lightning Reflexes: the enemy retaliates with a Hit stat 1 worse, not worse than 5+ */
-const nReflex = side => !!side && D().mode === 'fight' && nNemG() && nAb(dOp(0), 'Lightning Reflexes') && +D().dw.hit < 5;
+const nReflex = side => (!!side && !!fm(0, 'reflex') && +D().dw.hit < 5) || (!!side && D().mode === 'fight' && nNemG() && nAb(dOp(0), 'Lightning Reflexes') && +D().dw.hit < 5);
 /* what changes the successes of the attacker or defender, for the list of the dice helper */
 function nNotes(side) {
   const L = [],
@@ -83,13 +84,14 @@ function nNotes(side) {
 }
 const nXeno = () => D().mode === 'shoot' && (dOp(1) || {}).fix === 'archivist';
 function nXdef() {
+  if (FRM) return fm(1, 'xdef');
   const o = dOp(1);
   return D().mode === 'shoot' && o && o.nem && (!isInj(o) || o.fix === 'archivist') ? 1 : 0;
 }
-const nArm = () => D().mode === 'shoot' && nemHas(dOp(1), 'armoured') && +D().aw.nd <= 3;
+const nArm = () => D().mode === 'shoot' && (nemHas(dOp(1), 'armoured') || !!fm(1, 'arm')) && +D().aw.nd <= 3;
 /* Lychguard with its shield: Piercing 1 counts as Piercing Crits 1; each block with it cancels two successes */
-const nShield = () => D().mode === 'shoot' && nNemG() && nAb(dOp(1), 'Shield') && !nOn(1, 'wsc');
-const nBlock2 = side => nNemG() && nAb(dOp(side), 'Shield') && /shield/i.test((side ? D().dw : D().aw).n || '');
+const nShield = () => !!fm(1, 'shl') || (D().mode === 'shoot' && nNemG() && nAb(dOp(1), 'Shield') && !nOn(1, 'wsc'));
+const nBlock2 = side => !!fm(side, 'bl2') || (nNemG() && nAb(dOp(side), 'Shield') && /shield/i.test((side ? D().dw : D().aw).n || ''));
 /* the target cannot be selected, whatever the weapon can do: [rule, reason], or null */
 function nHide() {
   const c = condNow(),
@@ -99,9 +101,10 @@ function nHide() {
   return nAb(o, 'Small') && c.cover !== 'none' ? ['Small', 'With a Conceal order and in cover it cannot be selected as a valid target (except within 2")'] : null;
 }
 /* damage reduced by a D6 per attack dice: [name, from this damage, on this roll] */
-const drRule = side => (dOptE(side).dr ? ['Disgustingly Resilient', 3, drSick(side) ? 1 : 4] : nemHas(dOp(side), 'tough') ? ['Tough', 4, 5] : null);
+const drRule = side => (dOptE(side).dr ? ['Disgustingly Resilient', 3, drSick(side) ? 1 : 4] : nemHas(dOp(side), 'tough') || fm(side, 'tough') ? ['Tough', 4, 5] : null);
 /* Sickening Resilience: 1 damage less without a roll, until the end of this activation */
 const drSick = side => {
+  if (FRM) return !!fm(side, 'sick');
   const o = dOp(side);
   return !!o && ((g() && g().act && g().act.sick) || []).some(k => k.id == o.id && k.s === (side ? D().ds : D().as));
 };

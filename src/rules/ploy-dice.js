@@ -6,6 +6,7 @@ const ployOn = (s, n) => {
 };
 /* the same for the side of an attack (0 attacker, 1 defender) and an operative of this kill team */
 const ployDice = (side, team, n) => {
+  if (FRM) return !!fm(side, 'ploy:' + n);
   const s = side ? D().ds : D().as,
     o = dOp(side);
   return isT(s, team) && (!o || isTeamOp(o)) && ployOn(s, n);
@@ -33,6 +34,7 @@ function contAsk(side) {
   return pois ? 'has a Poison token and is within 3" of a Plague Marine' : icon ? 'is within 3" of the Icon Bearer' : '';
 }
 const contOn = side => {
+  if (FRM) return !!fm(1 - side, 'cont');
   const q = contAsk(side);
   return q === 'fight' || !!(q && dOpt(side).cont);
 };

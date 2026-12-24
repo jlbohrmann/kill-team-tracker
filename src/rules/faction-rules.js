@@ -19,10 +19,12 @@ function ctAct(s) {
   return [p.ct1, sec].filter(Boolean);
 }
 function ctHas(s, k) {
+  if (FRM) return fmL(s, 'ct:' + k).length > 1;
   return ctAct(s).includes(k);
 }
 /* chapter tactic of one operative: team tactics, Camo Cloak (Stealthy), Chapter Veteran. A Nemesis has no faction keyword */
 function ctO(s, o, k) {
+  if (FRM) return !!fm(s, 'ct:' + k);
   if (o && !isTeamOp(o)) return false;
   if (ctHas(s, k)) return true;
   if (!abOn() || !o || !isT(s, 'angel-of-death')) return false;
@@ -42,6 +44,7 @@ const noFac = side => {
   return !!o && !isTeamOp(o);
 };
 function abO(side, k) {
+  if (FRM) return !!fm(side, 'op:' + k);
   const o = dOp(side);
   return abOn() && !!o && o.tpl === k;
 }
@@ -73,6 +76,7 @@ function frRl(w, k) {
   if (s == null) return 0;
   const side = w === d.aw ? 0 : 1,
     o = dOp(side);
+  if (FRM) return fmWr(side, k);
   if (d.mode === 'fight') {
     if (!side && (k === 'sev' || k === 'sho') && dFx(k)) return 1;
     if (k === 'ren' && ctO(s, o, 'Aggressive')) return 1;
@@ -110,9 +114,10 @@ function frRage() {
 }
 function atkOf(p) {
   const w = D()[p];
-  return (+w.atk || 0) + (p === 'aw' && frRage() ? 1 : 0);
+  return (+w.atk || 0) + fm(p === 'aw' ? 0 : 1, 'atk') + (p === 'aw' && frRage() ? 1 : 0);
 }
 function frNotes(side) {
+  if (FRM) return fmNotes(side);
   const d = D(),
     w = side ? d.dw : d.aw,
     s = side ? d.ds : d.as,
@@ -185,7 +190,7 @@ function abCherub() {
 function abSv() {
   const d = D(),
     O = dOptE(1);
-  return Math.max(2, (+d.sv || 4) - (O.cvf && isT(d.ds, 'sanctifiers') ? 1 : 0) - (nArm() ? 1 : 0));
+  return Math.max(2, (+d.sv || 4) - ((O.cvf && isT(d.ds, 'sanctifiers')) || fm(1, 'sv') ? 1 : 0) - (nArm() ? 1 : 0));
 }
 function frHardy() {
   const d = D();

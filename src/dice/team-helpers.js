@@ -208,7 +208,7 @@ function effDmg(p, tw) {
     cd++;
     L.push(['Mob', 'Dmg +1 → ' + nd + '/' + cd]);
   }
-  if (((w.x || []).includes('Toxic') || abBlight(p)) && O.pois) {
+  if (((w.x || []).includes('Toxic') || abBlight(p) || fm(1 - tw, 'tox')) && O.pois) {
     nd++;
     cd++;
     L.push(['Toxic', 'Target has Poison: Dmg +1 → ' + nd + '/' + cd]);

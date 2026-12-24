@@ -14,6 +14,7 @@ function rrPl(grp) {
 function rrBlocked(grp) {
   const d = D(),
     e = dOp(1 - rrSide(grp));
+  if (FRM) return grp === 'd' ? '' : fmN(1 - rrSide(grp), 'norr');
   if (nSick(rrSide(grp))) return 'Sickening Emissions';
   if (grp !== 'd' && totemOn(rrSide(grp))) return 'Gory Totem';
   if (grp === 'a' && nOn(1, 'shr')) return 'Shrouded';
@@ -41,6 +42,7 @@ function rrRules(grp) {
       if (v && !rrDice(grp).some(y => rrOpen(grp, y) && y.v === v)) return;
       L.push(Object.assign({ k, n, how, note }, v && { v }, x));
     };
+  if (FRM) fmRr(grp, add);
   if (w) ['bal', 'cea', 'rel'].forEach(k => rl(w, k) && add(k, WRK[k][1], HOW[k], 'Weapon rule of ' + (w.n || 'the weapon')));
   if (G && !npo && S.cfg.p[s] && !noFac(side)) {
     const tm = S.cfg.p[s].team,
@@ -84,7 +86,8 @@ function rrRules(grp) {
     if (al === 'CHAOS' || (!side && (al === 'VOTANN' || (al === 'ORK' && m === 'f')))) add('bal', f[1] + ': Balanced', 'one', f[2]);
   }
   if (!npo) {
-    if (!G) add('cr', 'Command Re-roll', 'one', 'Firefight Ploy, 1CP (no game is running, CP are not counted).');
+    if (!G) add('cr', 'Command Re-roll', 'one', FRM ? 'Firefight Ploy, 1CP. CP are not counted in the free mode.' : 'Firefight Ploy, 1CP (no game is running, CP are not counted).');
+    if (FRM) add('fre', 'Without a rule', 'any', 'For anything that is not listed.');
     else if (G.step === 'fire' && G.cp[pl] >= 1) add('cr', 'Command Re-roll', 'one', 'Firefight Ploy, any number of times per TP.', { cp: 1 });
   }
   return L;
@@ -169,7 +172,7 @@ function rrInfo(grp, i) {
     t: 'Re-roll the ' + x.v + ': which rule?',
     s: esc(pname(s)) + ' · ' + (grp === 'd' ? 'defence dice' : 'attack dice'),
     h: L.length
-      ? `<div class="rrl">${L.map(r => `<button data-a="d-rr" data-g="${grp}" data-i="${i}" data-k="${r.k}"><b>${esc(r.n)}${r.cp != null ? ` · ${r.cp}CP` : ''}</b><span class="sm">${eff[r.how]}. ${esc(r.note)}</span></button>`).join('')}</div><p class="hint">A dice can never be re-rolled more than once, and the new result counts even if it is worse.</p>`
+      ? `<div class="rrl">${L.map(r => `<button data-a="d-rr"${FRM ? ' data-free="1"' : ''} data-g="${grp}" data-i="${i}" data-k="${r.k}"><b>${esc(r.n)}${r.cp != null ? ` · ${r.cp}CP` : ''}</b><span class="sm">${eff[r.how]}. ${esc(r.note)}</span></button>`).join('')}</div><p class="hint">A dice can never be re-rolled more than once, and the new result counts even if it is worse.</p>`
       : '<p>No rule currently allows a re-roll of this dice.</p>',
   };
 }
@@ -220,6 +223,7 @@ function syncDice() {
 }
 /* rule that lets an injured operative ignore the changes to its weapons, '' if none */
 function noInj(side) {
+  if (FRM) return fmN(side, 'noinj');
   const d = D(),
     s = side ? d.ds : d.as,
     o = dOp(side),

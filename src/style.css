@@ -307,3 +307,5 @@ h4.ask{font-size:17px;margin:12px 0 4px}
 .stg li{flex:1;min-width:0;padding-top:4px;border-top:3px solid var(--line);font-size:13px;color:var(--mut)}
 .stg li.was{border-color:var(--ok)}.stg li.on{border-color:var(--ink);color:var(--ink);font-weight:600}
 .atk{scroll-margin-top:70px}.atk .res{margin-top:8px}
+.frsw{margin-bottom:10px;align-items:center}.frg details.fold{margin:4px 0}.frn{color:var(--ok)}.frc{display:inline-flex;align-items:center;max-width:100%}.frc .tk.on{background:rgba(156,194,91,.18);border-color:var(--ok);color:var(--ink)}
+.frh{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:10px}.frh li{display:flex;gap:6px;align-items:flex-start}.frh li>div{min-width:0}

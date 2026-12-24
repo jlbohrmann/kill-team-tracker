@@ -229,4 +229,4 @@ const smkCond = () => {
     : '';
 };
 /* is the target obscured, by terrain or by smoke? */
-const obsNow = () => !!(condNow().obs || smkOn());
+const obsNow = () => !!(condNow().obs || smkOn() || fm(1, 'obs'));

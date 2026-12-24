@@ -109,6 +109,10 @@ function effHit(side) {
     h++;
     L.push(['Lightning Reflexes', 'Hit 1 worse']);
   }
+  fmL(side, 'hit').forEach(e => {
+    h += e.p.hit;
+    L.push([e.n, 'Hit ' + (e.p.hit < 0 ? 'improved' : 'worsened') + ' by 1']);
+  });
   if (abGren(side)) {
     h--;
     L.push(['Grenadier', 'Hit improved by 1']);
@@ -194,7 +198,7 @@ function evalAtk(side, dice) {
   if (d.mode === 'shoot' && !side && obsNow() && !noObs()) {
     const t = C + N;
     if (t) {
-      L.push([c.obs ? 'Obscured' : 'Obscured by smoke', (C ? C + ' crit' + (C > 1 ? 's' : '') + ' → normal, ' : '') + '1 success discarded']);
+      L.push([c.obs ? 'Obscured' : fmN(1, 'obs') || 'Obscured by smoke', (C ? C + ' crit' + (C > 1 ? 's' : '') + ' → normal, ' : '') + '1 success discarded']);
     }
     C = 0;
     N = Math.max(0, t - 1);
@@ -519,8 +523,12 @@ function renderDice() {
   const el = $('p-dice'),
     qk = () =>
       `<div class="row" style="margin-top:12px"><span class="sm mut">Quick roll:</span>${['D3', '2D3', 'D6', '2D6', 'D3+3'].map(x => rollBtn(x)).join('')}${D().q ? `<b class="sm">${esc(D().q)}</b>` : ''}</div>`;
+  if (freeIs()) {
+    el.innerHTML = freeSw() + freeDiceHtml() + qk();
+    return;
+  }
   if (atkNow()) {
-    el.innerHTML = `<div class="box"><p>An attack is being resolved in the activation, step by step.</p><p class="hint">To roll freely here instead, tap "Resolve by hand" there.</p></div>${qk()}`;
+    el.innerHTML = `${freeSw()}<div class="box"><p>An attack is being resolved in the activation, step by step.</p><p class="hint">To roll freely here instead, tap "Resolve by hand" there.</p></div>${qk()}`;
     return;
   }
   syncDice();
@@ -528,7 +536,7 @@ function renderDice() {
     c = d.cond,
     G = g();
   const shoot = d.mode === 'shoot';
-  let h = `<div class="row" style="justify-content:space-between"><div class="seg"><button data-a="d-mode" data-v="shoot" class="${shoot ? 'on' : ''}">Shooting</button><button data-a="d-mode" data-v="fight" class="${!shoot ? 'on' : ''}">Melee</button></div><span class="hint">${G ? 'Operatives from the current game can be selected' : 'Roll freely, even without a game in progress'}</span></div>`;
+  let h = `${freeSw()}<div class="row" style="justify-content:space-between"><div class="seg"><button data-a="d-mode" data-v="shoot" class="${shoot ? 'on' : ''}">Shooting</button><button data-a="d-mode" data-v="fight" class="${!shoot ? 'on' : ''}">Melee</button></div><span class="hint">${G ? 'Operatives from the current game can be selected' : 'Roll freely, even without a game in progress'}</span></div>`;
   h += `<div class="pbox" style="--c:${col(d.as)};margin-top:10px"><h3>Attacker</h3><div class="fg">${sideOpt('as', d.as)}${G ? opsOpt('a', d.aop) : ''}</div>${wpPick(0)}${weapFold('aw', 0)}${activeRules('aw')}${xRules(d.aw)}${!shoot ? optHtml(0) : frOptHtml(0)}
   <div class="row" style="margin-top:6px">${injHtml(0)}${!shoot ? `${assHtml('A')}<label class="ckl">Wounds <input type="number" min="1" max="40" data-df="aW" value="${d.aW}" ${dOp(0) ? 'disabled' : ''} style="width:70px"></label>` : ''}</div></div>`;
   h += `<div class="pbox" style="--c:${col(d.ds)}"><h3>${shoot ? 'Target' : 'Defender'}</h3><div class="fg">${sideOpt('ds', d.ds)}${G ? opsOpt('d', d.dop) : ''}</div>
@@ -654,6 +662,7 @@ function fightParts() {
 }
 /* names of both sides in a fight: the operatives, or attacker and defender when none are selected */
 function fNames() {
+  if (FRM) return freeNames();
   const a = G_op('a'),
     b = G_op('d');
   return [a ? a.name + (b && b.name === a.name ? ' (attacker)' : '') : 'Attacker', b ? b.name + (a && b.name === a.name ? ' (defender)' : '') : 'Defender'];
@@ -732,6 +741,7 @@ function diceRoll() {
   };
 }
 function onDiceClick(a, t) {
+  if (freeEl(t)) return freeDo(() => onDiceClick(a, t));
   const d = D(),
     R = d.res,
     /* a step of the guided attack has already called push() */
@@ -797,7 +807,7 @@ function onDiceClick(a, t) {
           rrTap(t.dataset.g, +t.dataset.i);
           break;
         }
-        showInfo('rr|' + t.dataset.g + '|' + t.dataset.i);
+        showInfo('rr|' + t.dataset.g + '|' + t.dataset.i + (FRM ? '|free' : ''));
         return false;
       }
       push();
@@ -1071,6 +1081,7 @@ function onDiceClick(a, t) {
   return true;
 }
 function onDiceField(t) {
+  if (freeEl(t)) return freeDo(() => onDiceField(t));
   const d = D();
   const path = t.dataset.df || t.dataset.dfi;
   const parts = path.split('.');
