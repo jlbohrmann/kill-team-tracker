@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v43 (2026-12-25)
+- Artifact version: `1798200470-9ce5`
+- Artifact SHA-256: `6f5ea097474e5a09…`
+- Terrain and Labels on the map are off at the start; doors and objective markers still open when tapped
+
 ## v42 (2026-12-25)
 - Artifact version: `1798198294-d392`
 - Artifact SHA-256: `09ea50c07bf9058a…`

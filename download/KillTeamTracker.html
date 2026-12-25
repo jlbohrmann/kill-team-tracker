@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Kill Team">
-<meta name="kt-app-version" content="v42 · 1798198294-d392 · 2026-12-25">
+<meta name="kt-app-version" content="v43 · 1798200470-9ce5 · 2026-12-25">
 <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAABr0lEQVR4nGMUEhFkoCVgIlXDORPdcya6NLSAVMBIZBBhutrozGUqWEBMaOC3CV8QIZtudOYyBGEait8RLPiNxuM6uBQ82rEqxhJExJhOvBacQUS86fgVo1uAx7PE2IEZHygWkG06HjtontEIWJCSEHXr0lE9HS13F4dbl44mxkXMntpz69JROHJzsSfWAqzhw8zMzMDAwMTEmJ4c+/HT51VrNx0+dnLjlp0MDAyPHj9dvW7LkyfPkdVjhhL2fIAGLM1NdLQ1psyY//Xrt0VLV/Px8vj7uJ89f6m6oZ2gXqLiID4m7Pv3H4uWrSZGMRpgYUD1EdaAEhIU+P79x+/fv/GbhdUconzw9NlzTk4OH09Xot2NAEwMsIIMwkdmw0FNY+fnL1/Cgnzxm4XVHCZkaQYcRePXr9+27dirq6OprqaC3w7MECYQRP/+/WNgYPj37//aDVsZGBhCAr0ZGBj+/f8PlyIIUEpTCosKrCag+ABPKJFnOroFlNiBy/c444AkO/AoxmIBcl2I1Sw0cfw1IPayCB5QeDSjNQmwmsNAh2bLQDe8cNlEfF4ZNG1TsgEAfkHhoELCWFkAAAAASUVORK5CYII=">
 <style>@font-face {
   font-family: 'Barlow';
@@ -440,8 +440,8 @@ body{padding-bottom:env(safe-area-inset-bottom)}
     <input type="file" id="x-file" accept="application/json,.json" hidden>
     <button data-ex="open" id="x-ex">▶ Example game</button>
     <p id="x-msg">Saves the current game, setup, rosters, ploys and saved weapons as a file.</p>
-    <p class="vv">Version v42</p>
-    <p>Claude 1798198294-d392 · Build 2026-12-25</p>
+    <p class="vv">Version v43</p>
+    <p>Claude 1798200470-9ce5 · Build 2026-12-25</p>
     <p id="x-ver"></p>
   </div></details>
 </div></header>
@@ -474,8 +474,8 @@ body{padding-bottom:env(safe-area-inset-bottom)}
       <button data-kz="ctr" id="kzctr">Recenter</button>
       <button data-kz="meas" id="kzmeas">Measure</button>
       <details id="kzdisp"><summary>Display</summary><div>
-        <button data-kz="ter" id="kzter" title="Letters of the terrain pieces">Terrain: on</button>
-        <button data-kz="lbl" id="kzlbl" title="Types of the terrain pieces, doors and names">Labels: on</button>
+        <button data-kz="ter" id="kzter" title="Letters of the terrain pieces">Terrain: off</button>
+        <button data-kz="lbl" id="kzlbl" title="Types of the terrain pieces, doors and names">Labels: off</button>
         <button data-kz="mk" id="kzmk">Markers: on</button>
         <button data-kz="dims" id="kzdim">Dimensions: off</button>
         <button data-kz="unit" id="kzunit" title="Show distances and dimensions in the killzone model in inches or centimetres">Unit: inches</button>
@@ -22690,8 +22690,8 @@ const K = (() => {
     tDist = dist,
     spin = false,
     ortho = false,
-    lbl = true /* types of the terrain, doors, names */,
-    ter = true /* letters of the terrain */,
+    lbl = false /* types of the terrain, doors, names */,
+    ter = false /* letters of the terrain */,
     mk = true,
     sel = null,
     pieces = [],
@@ -24066,8 +24066,10 @@ const K = (() => {
         dHit.push([...proj([d.x, d.y, ortho ? 0 : 1]).slice(0, 2), id]);
       }),
     );
-    if (lbl || sel)
-      marks.forEach(m => {
+    /* without its label a tap on the marker itself opens it */
+    marks.forEach(m => dHit.push([...proj([m.x, m.y, m.z]).slice(0, 2), 'mk:' + m.i]));
+    /* labels off: only the selected marker has its name */
+    marks.filter(m => lbl || sel === 'mk:' + m.i).forEach(m => {
         const i = m.i,
           st = mksTxt(i);
         const q = proj([m.x, m.y, m.z + 0.95]),
@@ -25426,7 +25428,7 @@ function ssScoreApply() {
     const b = e.target.closest('[data-x]');
     if (!b) return;
     if (b.dataset.x === 'export') {
-      const data = { app: 'kt-tracker', v: 1, appVersion: 'v42', at: new Date().toISOString(), state: S, lib: LIB };
+      const data = { app: 'kt-tracker', v: 1, appVersion: 'v43', at: new Date().toISOString(), state: S, lib: LIB };
       const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);

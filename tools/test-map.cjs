@@ -205,7 +205,7 @@ const near = (a, b, t = 1.5) => Math.hypot(a[0] - b[0], a[1] - b[1]) < t;
   }
 
   /* after moving, the picture must come back in full resolution */
-  if (ONLY === 'killzone') await m.evaluate(() => KTEX.open(5, 'pvp'));
+  if (ONLY !== 'example') await m.evaluate(() => KTEX.open(5, 'pvp'));
   else await m.click('#kx-view');
   await m.waitForTimeout(500);
   await m.evaluate(() => KTEX._set({ yaw: 1 }));
