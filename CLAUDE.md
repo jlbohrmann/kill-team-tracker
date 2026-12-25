@@ -20,8 +20,9 @@ Never read or edit `index.html`, `source/`, `download/`, `versions/` (generated,
    Scouting of Approved Ops 2024: `src/ui/scouting.js`. `node tools/test-modes.cjs` plays these steps (2 min, `--only npo|end|must|scout`, `--shots DIR`).
    After changing steps or what they require: `node tools/test-stuck.cjs` plays every mode, pack and mission to the end with random taps and fails when a step cannot be left
    or a selected button (class `on` or `sel`) looks like the others (about 1 min; `--only pvp|pve|njo|nvs`).
-   Testing mode (⋯ menu of the app: a real game with 2 Turning Points, `src/app/testing.js`, how to remove it is written there): `node tools/test-testing.cjs`
-   and `node tools/test-stuck.cjs --testing`. It uses the steps and checks of the real game, so changes there need nothing extra.
+   Named save file (⋯ menu), score corrected by hand (`vpAdjust` in `src/tutorial/pack-chapters.js`), folded killzone rules, marks of changed rules: `node tools/test-app.cjs` (10 s, `--shots DIR`).
+   Rules changed by Games Workshop: change the rule in the data, then add an entry (old and new value, own wording) at the top of `CHG` in `src/rules/changes.js`
+   and delete entries older than six months. The yellow dots, the box in the pop-up and the list in the Rules tab follow from it. Every monthly rules check does this.
    After changing the layout or adding screens, teams or modes: `node tools/test-ui.cjs` opens every screen on phone and PC and fails on overlaps,
    cut-off text, boxes that stick out and names of rules that open no text (about 2 min; `--only REGEX`, `--size all`, `--shots DIR` marks the fault in a picture, `--hints` lists duplicates and long screens).
    Map view (zoom, move, turn, recenter; `src/shared/map-view.js`; two fingers in 3D: `twoFingers` in `src/shared/fingers.js`): `node tools/test-map.cjs`.

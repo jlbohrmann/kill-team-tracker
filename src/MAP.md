@@ -16,8 +16,8 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | data/teams.js | 809 | Stored team data TD (operatives, weapons, ploys, equipment) and the weapon rule parser |
 | data/packs.js | 399 | Approved Ops packs (Crit/Tac/Kill Ops), Core Book missions, NPO cards, universal equipment, basic actions |
 | data/terrain-traits.js | 22 | KZ registry (filled by src/killzones/*) and terrain traits |
-| core/state.js | 86 | State S, save/load, undo history, helpers |
-| core/history.js | 154 | Undo (every step of the game) and redo (last 15 steps) |
+| core/state.js | 82 | State S, save/load, undo history, helpers |
+| core/history.js | 156 | Undo (every step of the game) and redo (last 15 steps) |
 | core/engine.js | 323 | Game sequence: steps, activations, scoring helpers |
 | core/rolls.js | 230 | Roll-offs (roll in the app or tap the winner), D3 rolls and quick rolls |
 | ui/score.js | 66 | Header and score cards |
@@ -31,7 +31,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | rules/joint.js | 149 | Games against NPOs: guided turn of an NPO, end of the battle, mission actions and escape of the Joint Ops |
 | rules/rule-info.js | 501 | Texts of the info pop-ups (own summaries) |
 | rules/faction-rules.js | 401 | Chapter Tactics and other faction rules that change the game |
-| rules/operative-abilities.js | 653 | Abilities of single operatives |
+| rules/operative-abilities.js | 656 | Abilities of single operatives |
 | rules/last-action.js | 80 | The free action of an operative that was just incapacitated, before it is removed from the killzone |
 | rules/ops.js | 891 | Crit Ops and Tac Ops as data: mission actions, gambits, required choices, questions at the end of the Turning Point, VP |
 | rules/harm.js | 175 | What a rule does to operatives outside of an attack (Crushing Impact, Violent Demise, Flail, Poison Vents, Mines, the "Demise" ploys ...): one question for all of them |
@@ -46,8 +46,9 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | rules/placing.js | 725 | What stands on the map besides the terrain: equipment, markers of ploys, gambits and mission actions. What exists when, the official |
 | rules/positions.js | 87 | Operatives on the map, for those who want it: an overview, and a way to set up the table again another day. Nothing in the game |
 | rules/effects.js | 218 | Active effects of an operative, colour-coded by the kind of rule they come from; totals of APL and Move |
-| rules/keywords.js | 1007 | Tappable keywords and their explanations |
+| rules/keywords.js | 1008 | Tappable keywords and their explanations |
 | rules/glossary.js | 215 | Names of ploys, faction rules, abilities, equipment, ops, missions and traits as tappable keywords; which rule a name means in its context |
+| rules/changes.js | 141 | Rules that Games Workshop changed lately, with old and new value: mark (yellow dot) at the name of the rule, box in its pop-up, list in the Rules tab |
 | rules/free-effects.js | 175 | What every ploy, faction rule, equipment and ability does to the dice in the free mode (dice/free), without any condition of the game |
 | nemesis/data.js | 1388 | Nemesis Dossier data: weapons, traits, NPO datacards, activation cards, missions NMIS |
 | core/extensions.js | 84 | Reads window.KTX (EXTENDING.md) and repairs old saves (ktMigrate) |
@@ -59,24 +60,24 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | nemesis/steps.js | 442 | Nemesis step texts and results |
 | nemesis/ui.js | 154 | Nemesis operative card, ploys/rules tab, info pop-ups |
 | nemesis/setup.js | 182 | Nemesis setup screen |
-| nemesis/events.js | 557 | Clicks and inputs of the Nemesis modes |
-| tutorial/chapters.js | 852 | Tutorial chapters (TUT) including co-op and Nemesis |
-| tutorial/pack-chapters.js | 293 | Tutorial chapters that depend on the mission pack, sequence chart |
+| nemesis/events.js | 556 | Clicks and inputs of the Nemesis modes |
+| tutorial/chapters.js | 851 | Tutorial chapters (TUT) including co-op and Nemesis |
+| tutorial/pack-chapters.js | 316 | Tutorial chapters that depend on the mission pack, sequence chart |
 | ui/side-panels.js | 242 | Operatives, scoring, ploys and rules tabs; objective marker states |
 | ui/setup.js | 208 | Setup screen and master render |
-| core/events.js | 648 | Click and input handling |
+| core/events.js | 670 | Click and input handling |
 | dice/roller.js | 1176 | Dice roller: attack, defence, damage |
 | dice/reroll.js | 255 | Re-rolls only through a rule that allows them: finds the available rules and the pop-up to choose one |
 | dice/attack.js | 352 | The guided attack inside an activation: target, attack dice, defence dice, damage (or a fight, one success at a time), one stage after the other |
-| dice/team-helpers.js | 264 | Team data in setup and dice roller |
+| dice/team-helpers.js | 263 | Team data in setup and dice roller |
 | dice/free.js | 331 | Free mode of the Dice tab: any team, datacard, weapon and rule can be selected by hand, nothing depends on the game |
 | map/layouts.js | 120 | The official maps (Approved Ops, Nemesis) and the map of this game |
 | map/mini-map.js | 179 | Which maps a game offers, small pictures of them (choice of the map and of the drop zone), and which player has which side |
 | map/killzone3d.js | 2037 | 3D and top-down map: drawing, input, measuring, placing |
 | ui/setup-split.js | 294 | Setup tabs General / Player 1 / Player 2, secret selection |
 | ui/placing.js | 200 | Placing equipment, markers, tokens and operatives on the map: panel under the map, prompts at the right moment, lists in the Killzone tab. |
-| ui/late-selection.js | 206 | Operative selection after the drop zones; faction rules pop-up, datacards |
-| core/boot.js | 35 | Start-up |
+| ui/late-selection.js | 208 | Operative selection after the drop zones; faction rules pop-up, datacards |
+| core/boot.js | 37 | Start-up |
 | killzones/volkus.js | 57 | name, rules and actions, then every official map (one line per map). |
 | example/01-reference.js | 146 | Helpers, Chapter Tactics, tappable ploys and equipment of the example game |
 | example/02-map.js | 387 | Killzone data, terrain geometry, camera, drawing helpers |

@@ -36,7 +36,7 @@ function opVP(s) {
     t = Math.min(6, sum(G.vp.t[s]));
   let k = grade(s);
   if (G.over && grade(s) > grade(1 - s)) k++;
-  k = Math.min(6, k);
+  k = Math.max(0, Math.min(6, k + ((G.ka || [])[s] || 0))); /* G.ka: corrected by hand in the Scoring tab */
   return { c, t, k };
 }
 function total(s) {

@@ -20,7 +20,7 @@ KZ.volkus = {
       'Door Fight (1AP)',
       'Fight against an enemy operative on the killzone floor, within 2" of and on the other side of a door the active operative is touching. For that action, both count as within each other\'s control range. Treated as a Fight action. Not while within control range of an enemy operative.',
     ],
-    ['Errata Nov. 2026', 'The broken vent and all gaps in the floors of the upper stronghold levels are Blocking terrain.'],
+    ['Broken vent and gaps', 'The broken vent and all gaps in the floors of the upper stronghold levels are Blocking terrain.'],
   ],
 };
 LAYMAP.ao24.volkus = 6;

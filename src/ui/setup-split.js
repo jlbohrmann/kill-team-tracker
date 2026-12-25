@@ -112,7 +112,7 @@ function ssLegal(i) {
 function ssWarn(i) {
   const w = [];
   if (!pve() && !nem() && PK().tac && !S.cfg.p[i].tac) w.push(SSL.noTac);
-  return w.concat(S.test ? [] : ssLegal(i)).join(' ');
+  return w.concat(ssLegal(i)).join(' ');
 }
 function ssPost() {
   if (!ssSecret() || lateSel()) return '';

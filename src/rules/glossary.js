@@ -51,7 +51,7 @@ function glBuild() {
     put('Mission ' + MISSIONS[k][0], 'ms|' + k, { any: 1 });
     put(MISSIONS[k][0], 'ms|' + k, { ms: k });
   });
-  Object.values(KZ).forEach(z => (z.rules || []).forEach((r, i) => /^[A-Z]\w+ Stronghold$/.test(r[0]) && put(r[0], 'kz|' + z.n + '|' + i, { any: 1 })));
+  Object.values(KZ).forEach(z => (z.rules || []).forEach((r, i) => /^([A-Z]\w+ Stronghold|Broken vent and gaps)$/.test(r[0]) && put(r[0], 'kz|' + z.n + '|' + i, { any: 1 })));
   NTR.forEach(t => put(t[1], 'nr|' + t[0], { nem: 1 }));
   Object.entries(NALG).forEach(([k, a]) => put(a[1], 'nr|' + k, { nem: 1 }));
   Object.entries(BEHN).forEach(([k, b]) => k !== 'ARC' && put(b.n, 'nr|beh-' + k, { beh: 1, nem: 1 }));

@@ -1844,7 +1844,7 @@ const K = (() => {
     }
     const p = pieces.find(x => x.id === sel);
     if (!p) {
-      el.innerHTML = (mapLate() ? mapPick() : '') + tmkBox() + `<h3>Killzone ${esc(kz.n)}</h3><ul class="sm">${kz.rules.map(r => `<li><b>${esc(r[0])}:</b> ${esc(r[1])}</li>`).join('')}</ul><p class="sm">${lnk(kz.url, 'Killzone rules on Wahapedia')}</p>`;
+      el.innerHTML = (mapLate() ? mapPick() : '') + tmkBox() + `<details class="fold kzr" data-k="kzr" ${OPEN.has('kzr') ? 'open' : ''}><summary><h3>Rules of Killzone ${esc(kz.n)}</h3></summary><ul class="sm">${kz.rules.map(r => `<li><b>${esc(r[0])}:</b> ${esc(r[1])}</li>`).join('')}</ul><p class="sm">${lnk(kz.url, 'Killzone rules on Wahapedia')}</p></details>`;
       return;
     }
     const d = DESC[p.type] || ['Terrain', []],

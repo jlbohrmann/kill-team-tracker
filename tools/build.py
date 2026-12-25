@@ -59,7 +59,7 @@ def page(app=None):
     main = []
     for m in ORDER['main']:
         if app and m == 'core/boot':
-            main += [sub(read('src', 'app', 'app.js')), read('src', 'app', 'testing.js')]
+            main.append(sub(read('src', 'app', 'app.js')))
         main.append(read('src', m + '.js'))
         if m == 'data/terrain-traits':
             main += [read(*kz_file(k)) for k in KZS]

@@ -437,6 +437,6 @@ function nVPHtml() {
         s =>
           `<tr><td><b style="color:${col(s)}">${esc(pname(s))}</b></td>${G.nvp[s].map((v, i) => (i < Math.max(4, G.tp) ? `<td>${v}</td>` : '')).join('')}<td><b>${nTotal(s)}</b></td></tr>`,
       )
-      .join('')}</tbody></table>`;
+      .join('')}</tbody></table>${vpAdjust()}`;
   return h + (G.over ? '' : nMisBox()) + (M.act && M.act[0][0] === 'Secure' ? mksBox() : '');
 }

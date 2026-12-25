@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v42 (2026-12-25)
+- Artifact version: `1798198294-d392`
+- Artifact SHA-256: `09ea50c07bf9058a…`
+- Setup text on iPhone no longer squeezed, score can be corrected by hand, marks for changed rules, named save files, killzone rules folded, testing mode removed
+
 ## v41 (2026-12-25)
 - Artifact version: `1798162801-9c21`
 - Artifact SHA-256: `b85147704d192f54…`
