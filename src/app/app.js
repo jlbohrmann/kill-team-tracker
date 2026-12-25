@@ -3,6 +3,20 @@
   const msg = t => {
     $('x-msg').textContent = t;
   };
+  /* the name belongs to the running game: it stays for the next save and comes back with the file */
+  const fileName = () => {
+    const n = (S.sname || '').replace(/[\\/:*?"<>|\x00-\x1f]+/g, '-').replace(/^[\s.-]+|[\s.-]+$/g, ''),
+      d = new Date(),
+      day = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(x => String(x).padStart(2, '0')).join('-');
+    return (n ? n + ' ' : 'killteam-backup-') + day + '.json';
+  };
+  $('appmenu').addEventListener('toggle', () => {
+    $('x-name').value = S.sname || '';
+  });
+  $('x-name').addEventListener('input', e => {
+    S.sname = e.target.value.trim();
+    save();
+  });
   document.addEventListener('click', e => {
     if (e.target.closest('#x-ex')) $('appmenu').open = false;
     const b = e.target.closest('[data-x]');
@@ -12,7 +26,7 @@
       const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = 'killteam-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+      a.download = fileName();
       document.body.appendChild(a);
       a.click();
       setTimeout(() => {
@@ -20,7 +34,7 @@
         a.remove();
       }, 1000);
       const n = posMissing();
-      msg('Backup saved.' + (n ? ` The place of ${n} operative${n > 1 ? 's' : ''} on the map is missing or old (Killzone tab).` : ''));
+      msg('Saved as “' + a.download + '”.' + (n ? ` The place of ${n} operative${n > 1 ? 's' : ''} on the map is missing or old (Killzone tab).` : ''));
     }
     if (b.dataset.x === 'import') $('x-file').click();
   });
@@ -41,6 +55,7 @@
         render();
         msg('Backup loaded.');
         $('appmenu').open = false;
+        toast(S.sname ? '“' + S.sname + '” loaded.' : 'Backup loaded.');
       } catch (err) {
         msg('This file is not a valid backup.');
       }

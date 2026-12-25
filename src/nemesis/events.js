@@ -544,12 +544,11 @@ function nHeal(id, r) {
 function nDots() {
   const G = g(),
     M = nem() && G.nm ? NMIS[G.nm] : {};
-  const n = S.test ? lastTP() : Math.max(4, M.tp || 0, G.tp);
+  const n = Math.max(4, M.tp || 0, G.tp);
   return Array.from({ length: n }, (_, i) => i + 1);
 }
 function nMaxTxt() {
   const G = g();
-  if (S.test) return 'of ' + lastTP();
   if (cpve()) return 'until victory';
   const M = NMIS[G.nm] || {};
   if (M.tp) return M.ext ? 'of 4+' : 'of ' + M.tp;

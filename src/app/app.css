@@ -4,6 +4,3 @@ body{padding-bottom:env(safe-area-inset-bottom)}
 #appmenu{position:relative}#appmenu summary{list-style:none;cursor:pointer;border:1px solid var(--line);background:var(--pan2);border-radius:8px;padding:6px 12px;min-height:40px;display:flex;align-items:center}#appmenu summary::-webkit-details-marker{display:none}
 #appmenu .mn{position:absolute;right:0;top:46px;z-index:30;background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:10px;display:grid;gap:6px;width:260px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
 #appmenu .mn button{text-align:left}#appmenu .mn p{margin:0;font-size:13px;color:var(--mut)}#appmenu .mn .vv{color:var(--ink);font-weight:600}
-/* testing mode */
-#testbar{max-width:1400px;margin:10px auto 0;padding:0 16px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between}#testbar span{flex:1 1 220px;font-size:14px}#testbar[hidden]{display:none}
-body.testing [data-a=resetall],body.testing [data-x=export],body.testing [data-x=import]{display:none}

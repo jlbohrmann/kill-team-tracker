@@ -43,6 +43,7 @@
     "rules/effects",
     "rules/keywords",
     "rules/glossary",
+    "rules/changes",
     "rules/free-effects",
     "nemesis/data",
     "core/extensions",

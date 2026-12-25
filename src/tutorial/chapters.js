@@ -497,7 +497,6 @@ const TUTSEL = [
 ];
 
 function resetAll() {
-  if (S.test) return;
   S = defS();
   LIB = {};
   try {

@@ -1,7 +1,6 @@
 /* core/state: State S, save/load, undo history, helpers */
 /* ================= STATE ================= */
 const SK = 'kt-tracker-v1',
-  TSK = 'kt-test-v1' /* game of the testing mode, see app/testing.js */,
   LK = 'kt-lib-v1';
 const uid = () => Math.random().toString(36).slice(2, 9);
 const defP = i => ({
@@ -36,9 +35,6 @@ const ls = {
     }
   },
   set(k, v) {
-    /* testing mode (S.test): the real game and the remembered rosters stay untouched */
-    if (S.test && k === LK) return;
-    if (S.test && k === SK) k = TSK;
     try {
       localStorage.setItem(k, JSON.stringify(v));
     } catch (e) {}
@@ -57,7 +53,7 @@ function saveLib(i) {
 const $ = i => document.getElementById(i);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 /* the battle ends after this Turning Point (Joint Ops of the Core Book: when the mission is won or lost) */
-const lastTP = () => (S.test ? 2 : cpve() ? Infinity : 4);
+const lastTP = () => (cpve() ? Infinity : 4);
 const pve = () => ML(S.cfg.mode) === 'pve' || ML(S.cfg.mode) === 'njo';
 const PK = () => PACKS[(MODES[S.cfg.mode] || {}).pack || (pve() ? 'joint' : ML(S.cfg.mode) === 'nvs' ? 'nemo' : S.cfg.pack)] || PACKS.ao26;
 const col = s => (s === 2 ? 'var(--tp)' : s == 1 && pve() ? 'var(--npo)' : !!s !== swapped() ? 'var(--p1)' : 'var(--p0)');

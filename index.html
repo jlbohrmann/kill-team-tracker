@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Kill Team">
-<meta name="kt-app-version" content="v41 · 1798162801-9c21 · 2026-12-25">
+<meta name="kt-app-version" content="v42 · 1798198294-d392 · 2026-12-25">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -67,7 +67,7 @@ details.box>summary,details.sm>summary,details.fold>summary{padding:6px 0;min-he
 .pl .cpv button{min-height:40px;min-width:40px;padding:0}
 .ini{color:var(--c);font-weight:600;font-size:13px}
 .cards{grid-column:1/-1;display:flex;gap:4px;flex-wrap:wrap}
-.cards button{min-height:34px;padding:0 8px;font-size:12px;border-radius:99px}
+.cards button{min-height:34px;min-width:34px;padding:0 8px;font-size:12px;border-radius:99px}
 .cards button.used{text-decoration:line-through;opacity:.45}
 @media(max-width:700px){#score{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.pl{padding:8px 10px;gap:2px 10px}.pl .nm{font-size:18px}.pl .big{font-size:30px}.cards .sm{display:none}}
 #main{max-width:1400px;margin:auto;padding:14px 16px 40px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;align-items:start}
@@ -81,8 +81,10 @@ details.box>summary,details.sm>summary,details.fold>summary{padding:6px 0;min-he
 #step ol.ck li::before{content:"";flex:none;width:20px;height:20px;border:2px solid var(--mut);border-radius:5px;margin-top:2px}
 #step ol.ck li.on{color:var(--mut)}
 #step ol.ck li.on::before{background:var(--ok);border-color:var(--ok)}
-.nav{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
-.nav .nx{flex:1;font-size:14px;color:var(--mut)}
+.nav{display:flex;gap:10px;align-items:center;justify-content:flex-end;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+/* the text keeps 180px, otherwise the buttons go to the next line */
+.nav .nx{flex:1 1 180px;font-size:14px;color:var(--mut)}
+@media(max-width:350px){.nav button{flex:1 1 auto}}
 .nav .nx b{color:var(--ink);font-weight:600}
 .box{border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0;background:#1d201b}
 .box h3{font-size:20px;margin-bottom:6px}
@@ -137,7 +139,7 @@ span.plsp{text-align:right}
 .plcs{display:flex;flex-wrap:wrap;gap:0 14px;font-size:14px;color:var(--mut);margin-bottom:8px}.plcs .plx{color:#ffb4ab;font-weight:600}
 .plctl{display:flex;gap:14px;align-items:flex-start}
 .plpad{display:grid;grid-template-columns:repeat(3,46px);gap:4px;flex:none}.plpad button{min-height:42px;padding:0;font-size:20px;line-height:1}.plpad [data-v=u]{grid-column:2}.plpad [data-v=l]{grid-column:1}
-.plside{display:grid;gap:6px;min-width:0}.plseg{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.plseg .sm{min-width:44px}@media(max-width:560px),(max-height:500px){.plseg .sm{display:none}}.plseg button{min-height:40px;padding:4px 10px;font-size:14px}@media(max-width:350px){.plpad{grid-template-columns:repeat(3,38px)}.plseg button{padding:4px 5px;min-width:35px;font-size:13px}}
+.plside{display:grid;gap:6px;min-width:0}.plseg{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.plseg .sm{min-width:44px}@media(max-width:560px),(max-height:500px){.plseg .sm{display:none}}.plseg button{min-height:40px;min-width:34px;padding:4px 10px;font-size:14px}@media(max-width:350px){.plpad{grid-template-columns:repeat(3,38px)}.plseg button{padding:4px 5px;min-width:35px;font-size:13px}}
 .plend{margin-top:10px}
 .plw{display:flex;flex-wrap:wrap;gap:6px}.plr{margin:6px 0 10px}.plr>b{display:block;margin-bottom:4px}.plsp{flex:1}
 .plq{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:3px 11px;font-size:14px;border-radius:99px;border-style:dashed;background:transparent;text-align:left}.plq.pls{border-style:solid;background:#3a3f36}
@@ -156,12 +158,13 @@ table.vp th:first-child,table.vp td:first-child{text-align:left}
 table.vp td button{min-height:34px;min-width:34px;padding:0 6px;font-size:13px}
 table.vp td:first-child{overflow-wrap:break-word}
 @media(max-width:520px){table.vp{font-size:14px}table.vp th,table.vp td{padding:6px 2px}.vpe tr{display:grid;grid-template-columns:1fr 1fr 72px;align-items:center;border-bottom:1px solid var(--line)}.vpe th:first-child{display:none}.vpe td:first-child{grid-column:1/-1}table.vpe th,table.vpe td{border:0}table.dct{font-size:12.5px}}
+.vpa{display:inline-flex;align-items:center;gap:6px}.vpa b{min-width:20px;font-size:17px}table.vp .vpa button{min-height:40px;min-width:40px;font-size:17px}
 table.vp .tot{font-family:var(--hd);font-size:22px;font-weight:700}
 .rules h3{font-size:22px;margin:14px 0 4px}
 .rules p,.rules li{max-width:68ch}
 .rules ul{padding-left:20px;margin:4px 0}
 .tl{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0}.tl h4{font:600 13px/1.2 inherit;font-family:inherit;color:var(--mut);margin:12px 0 6px}.tlh{font-size:14px;color:var(--mut)}.tl>.f{margin-top:14px}
-.tl summary{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;min-height:32px;cursor:pointer;list-style:none}.tl summary::-webkit-details-marker{display:none}.tl summary .tlx{color:var(--p1);text-decoration:underline}
+.tl summary{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;min-height:36px;cursor:pointer;list-style:none}.tl summary::-webkit-details-marker{display:none}.tl summary .tlx{color:var(--p1);text-decoration:underline}
 .tlg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:6px}.tlr{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;text-align:left;width:100%}.tlx{font-size:14px;color:var(--mut);white-space:nowrap}.tlr.on{border-color:var(--ok);background:rgba(156,194,91,.14)}.tlr.on .tln{font-weight:600}
 .acts.opl{grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}.acts.opl .pm>button:first-child{flex-wrap:nowrap;align-items:center}
 .tdbox{border:1px dashed var(--npo);border-radius:10px;padding:10px;margin:8px 0}.acts button.lead{border-color:var(--ink)}
@@ -208,11 +211,14 @@ label.f{display:grid;gap:4px;font-size:14px;color:var(--mut)}
 .tt-nav{margin-top:16px;align-items:flex-end}
 .tt-ex{border-color:#3d5a33;background:#1b2118}
 .chip.on{border-color:var(--ok);color:var(--ok)}
-button.mini{min-height:34px;padding:2px 9px;font-size:13px;margin:2px 0}
+button.mini{min-height:34px;min-width:34px;padding:2px 9px;font-size:13px;margin:2px 0}
 .eq{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px}
 .eq label{display:flex;gap:8px;align-items:center;font-size:15px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;cursor:pointer}
 .eq input{width:20px;height:20px;min-height:0}
 .eq label .eqn{flex:1;min-width:0}.eq label .ib{margin-left:4px}
+/* rules changed lately (rules/changes): yellow dot */
+.chgd,.kw.chg::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#ffd23f}.chgd{margin-right:7px}.kw.chg::after{margin-left:2px;vertical-align:super}button.ib.chg{box-shadow:9px -9px 0 -7px #ffd23f}
+.chgb{border:1px solid #8a742a;border-radius:8px;padding:8px 12px;margin:0 0 12px;background:rgba(255,210,63,.07)}.chgb p,.chgl p{margin:4px 0}.chgb .chgh{font-weight:600;color:#ffd23f}.chgl li{margin:0 0 12px}
 button.ib{position:relative;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;min-width:0;min-height:0;padding:0;margin:0 0 0 6px;border-radius:50%;border:1.5px solid var(--mut);background:transparent;color:var(--ink);font:italic 700 13px/1 Georgia,"Times New Roman",serif;vertical-align:middle;flex:none;cursor:pointer}
 button.ib::after{content:"";position:absolute;inset:-10px}
 button.ib:hover,button.ib:focus-visible{border-color:var(--ink);background:#2c3028}
@@ -347,7 +353,7 @@ table.wt th{text-align:left;font-weight:600;color:var(--mut);padding:3px 4px}tab
 details.fold{margin:8px 0}.fold .tlx{color:var(--p1);text-decoration:underline;margin-left:8px}.fold>summary .fxr{display:inline-flex;vertical-align:middle}
 .nadd .nb{grid-column:1/-1;margin-top:6px;display:grid;gap:4px}.nadd .nb .hint{margin:0}
 #kzdisp>summary{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:4px 10px;font-size:14px;border:1px solid var(--line);background:var(--pan2);border-radius:8px;cursor:pointer;list-style:none}#kzdisp>summary::-webkit-details-marker{display:none}#kzdisp>summary::after{content:"▾"}#kzdisp[open]{flex:1 0 100%}#kzdisp>div{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.rt{border-bottom:1px solid var(--line)}.rt>summary{cursor:pointer;padding:9px 0;min-height:44px}.rt>summary h3{display:inline;margin:0}#rq{margin-bottom:8px}
+.rt{border-bottom:1px solid var(--line)}.rt>summary{cursor:pointer;padding:9px 0;min-height:44px}.rt>summary h3{display:inline;margin:0}.kzr>summary{min-height:44px;padding:9px 0}.kzr>summary h3{display:inline}#rq{margin-bottom:8px}
 @media(max-width:700px){.pl .nm,.pl .tm{grid-column:1/-1}.pl .vpb,.pl .cpv{grid-row:3}.pl .vpb{grid-column:1;text-align:left}.pl .cpv{grid-column:3}.pl .cpv button{min-width:36px;min-height:36px}}
 .tk>.srcb{margin-right:3px}.tk>b{margin-right:6px;font-size:13px}
 .row>.ckl{min-height:34px}
@@ -369,9 +375,6 @@ body{padding-bottom:env(safe-area-inset-bottom)}
 #appmenu{position:relative}#appmenu summary{list-style:none;cursor:pointer;border:1px solid var(--line);background:var(--pan2);border-radius:8px;padding:6px 12px;min-height:40px;display:flex;align-items:center}#appmenu summary::-webkit-details-marker{display:none}
 #appmenu .mn{position:absolute;right:0;top:46px;z-index:30;background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:10px;display:grid;gap:6px;width:260px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
 #appmenu .mn button{text-align:left}#appmenu .mn p{margin:0;font-size:13px;color:var(--mut)}#appmenu .mn .vv{color:var(--ink);font-weight:600}
-/* testing mode */
-#testbar{max-width:1400px;margin:10px auto 0;padding:0 16px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between}#testbar span{flex:1 1 220px;font-size:14px}#testbar[hidden]{display:none}
-body.testing [data-a=resetall],body.testing [data-x=export],body.testing [data-x=import]{display:none}
 </style>
 </head>
 <body>
@@ -385,14 +388,14 @@ body.testing [data-a=resetall],body.testing [data-x=export],body.testing [data-x
   <button id="b-redo" data-a="redo" title="Redo the last undone step (up to 15)" aria-label="Redo">↷<span> Redo</span></button>
   <button id="b-setup" data-a="tosetup">Setup</button>
   <details id="appmenu"><summary aria-label="Menu">⋯</summary><div class="mn">
+    <label class="f">Name of the save (optional)<input type="text" id="x-name" maxlength="40" autocomplete="off" placeholder="e.g. Friday game"></label>
     <button data-x="export">Save backup</button>
     <button data-x="import">Load backup…</button>
     <input type="file" id="x-file" accept="application/json,.json" hidden>
     <button data-ex="open" id="x-ex">▶ Example game</button>
-    <button data-x="testing" id="x-test">Start testing mode</button>
     <p id="x-msg">Saves the current game, setup, rosters, ploys and saved weapons as a file.</p>
-    <p class="vv">Version v41</p>
-    <p>Claude 1798162801-9c21 · Build 2026-12-25</p>
+    <p class="vv">Version v42</p>
+    <p>Claude 1798198294-d392 · Build 2026-12-25</p>
     <p id="x-ver"></p>
   </div></details>
 </div></header>
@@ -3729,7 +3732,7 @@ KZ.volkus = {
       'Door Fight (1AP)',
       'Fight against an enemy operative on the killzone floor, within 2" of and on the other side of a door the active operative is touching. For that action, both count as within each other\'s control range. Treated as a Fight action. Not while within control range of an enemy operative.',
     ],
-    ['Errata Nov. 2026', 'The broken vent and all gaps in the floors of the upper stronghold levels are Blocking terrain.'],
+    ['Broken vent and gaps', 'The broken vent and all gaps in the floors of the upper stronghold levels are Blocking terrain.'],
   ],
 };
 LAYMAP.ao24.volkus = 6;
@@ -3767,7 +3770,6 @@ OFFL2['nem-volkus-arc2'] = {"p":[["A",5.0,15.0,270],["B",15.0,11.0,270],["C",23.
 /* core/state: State S, save/load, undo history, helpers */
 /* ================= STATE ================= */
 const SK = 'kt-tracker-v1',
-  TSK = 'kt-test-v1' /* game of the testing mode, see app/testing.js */,
   LK = 'kt-lib-v1';
 const uid = () => Math.random().toString(36).slice(2, 9);
 const defP = i => ({
@@ -3802,9 +3804,6 @@ const ls = {
     }
   },
   set(k, v) {
-    /* testing mode (S.test): the real game and the remembered rosters stay untouched */
-    if (S.test && k === LK) return;
-    if (S.test && k === SK) k = TSK;
     try {
       localStorage.setItem(k, JSON.stringify(v));
     } catch (e) {}
@@ -3823,7 +3822,7 @@ function saveLib(i) {
 const $ = i => document.getElementById(i);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 /* the battle ends after this Turning Point (Joint Ops of the Core Book: when the mission is won or lost) */
-const lastTP = () => (S.test ? 2 : cpve() ? Infinity : 4);
+const lastTP = () => (cpve() ? Infinity : 4);
 const pve = () => ML(S.cfg.mode) === 'pve' || ML(S.cfg.mode) === 'njo';
 const PK = () => PACKS[(MODES[S.cfg.mode] || {}).pack || (pve() ? 'joint' : ML(S.cfg.mode) === 'nvs' ? 'nemo' : S.cfg.pack)] || PACKS.ao26;
 const col = s => (s === 2 ? 'var(--tp)' : s == 1 && pve() ? 'var(--npo)' : !!s !== swapped() ? 'var(--p1)' : 'var(--p0)');
@@ -3889,7 +3888,9 @@ function histAdd() {
   if (n >= 0 && typeof h[n] === 'string') h[n] = snapDiff(h[n], s);
   h.push(s);
 }
+/* a new game: also without the name of the last save (⋯ menu of the app) */
 function histClear() {
+  S.sname = '';
   S.hist = [];
   S.redo = [];
 }
@@ -4042,7 +4043,7 @@ function opVP(s) {
     t = Math.min(6, sum(G.vp.t[s]));
   let k = grade(s);
   if (G.over && grade(s) > grade(1 - s)) k++;
-  k = Math.min(6, k);
+  k = Math.max(0, Math.min(6, k + ((G.ka || [])[s] || 0))); /* G.ka: corrected by hand in the Scoring tab */
   return { c, t, k };
 }
 function total(s) {
@@ -4573,13 +4574,13 @@ const PHN = {
 };
 function renderTop() {
   const G = g();
-  $('tps').innerHTML = (G && (nem() || cpve() || S.test) ? nDots() : [1, 2, 3, 4])
+  $('tps').innerHTML = (G && (nem() || cpve()) ? nDots() : [1, 2, 3, 4])
     .map(
       i =>
         `<i class="${G && G.step !== 'pre-setup' && G.step !== 'pre-select' && G.step !== 'pre-deploy' ? (i < G.tp || G.over ? 'done' : i == G.tp ? 'on' : '') : ''}"></i>`,
     )
     .join('');
-  $('tps').title = G && (nem() || cpve() || S.test) ? 'Turning Points: ' + nMaxTxt() : 'Turning Points: of 4';
+  $('tps').title = G && (nem() || cpve()) ? 'Turning Points: ' + nMaxTxt() : 'Turning Points: of 4';
   $('phase').textContent = tutS().on
     ? 'Tutorial'
     : !G || S.view === 'setup'
@@ -8459,8 +8460,11 @@ const GENX = {
     'Firefight Ploy from the Core Rules for 1CP, available to every team. Use it after rolling your attack or defence dice: re-roll one of those dice. It is the only ploy you can use more than once per Turning Point. A dice can never be re-rolled more than once, and the new result counts even if it is worse.',
   ],
 };
-const ib = (k, lab) =>
-  `<button type="button" class="ib" data-a="info" data-k="${esc(k)}" aria-label="${esc(lab || 'Explain rule')}" title="${esc(lab || 'Explain rule')}">i</button>`;
+const ib = (k, lab) => {
+  const c = chgOf(k),
+    t = esc((lab || 'Explain rule') + (c ? ' (changed ' + chgDate(c) + ')' : ''));
+  return `<button type="button" class="ib${c ? ' chg' : ''}" data-a="info" data-k="${esc(k)}" aria-label="${t}" title="${t}">i</button>`;
+};
 const opKey = n => 'o|' + (pve() ? 'joint' : S.cfg.pack) + '|' + n;
 function srcLinks(team) {
   const t = team && team !== 'custom' ? team : '';
@@ -10571,7 +10575,7 @@ function showInfo(k, back) {
   if (bk) bk.hidden = !INFO_ST.length;
   $('info-t').textContent = c.t;
   $('info-s').innerHTML = c.s || '';
-  $('info-b').innerHTML = c.h;
+  $('info-b').innerHTML = chgBox(k) + c.h;
   const m = $('info');
   if (m.hidden) INFO_RET = document.activeElement;
   m.hidden = false;
@@ -12089,7 +12093,7 @@ const KW = [
     'Fight',
     'Fight (1AP)',
     'Action',
-    "Select an enemy operative within the active operative's control range; it retaliates. Both players select a melee weapon and roll their attack dice simultaneously. Then, starting with the attacker, they alternate resolving one success. Strike: inflict its damage. Block: discard one of the opponent's unresolved successes (a normal success only blocks a normal one, a critical success blocks either). Each friendly operative that assists improves the Hit stat by 1: it must be within control range of the enemy operative in that fight and not of another enemy operative.",
+    "Select an enemy operative within the active operative's control range; it retaliates. Both players select a melee weapon and roll their attack dice simultaneously. Then, starting with the attacker, they alternate resolving one success. Strike: inflict its damage. Block: discard one of the opponent's unresolved successes (a normal success only blocks a normal one, a critical success blocks either). The action ends when all dice are resolved or one of the two is incapacitated. Each friendly operative that assists improves the Hit stat by 1: it must be within control range of the enemy operative in that fight and not of another enemy operative.",
     CR + '#Fight',
   ],
   [
@@ -12259,7 +12263,7 @@ const KW = [
     'Vantage',
     'Vantage',
     'Terrain',
-    'Upper levels that operatives can be placed on; also Light terrain. (1) Whenever an operative on Vantage terrain is shooting an operative with an Engage order, its weapon has Accurate 1 if the target is at least 2" lower, or Accurate 2 if at least 4" lower. (2) When it selects a valid target, operatives with a Conceal order at least 2" lower cannot use Light terrain for cover. They keep their cover save, and the defender can retain it as a critical success or retain one additional cover save. (3) For obscured, ignore Heavy terrain connected to the Vantage terrain that the active operative or the target is on.',
+    'Upper levels that operatives can be placed on; also Light terrain. (1) Whenever an operative on Vantage terrain is shooting an operative with an Engage order, its weapon has Accurate 1 if the target is at least 2" lower, or Accurate 2 if at least 4" lower. (2) When it selects a valid target, operatives with a Conceal order at least 2" lower cannot use Light terrain for cover. They keep their cover save, and the defender can retain it as a critical success or retain one additional cover save. (3) For obscured, ignore Heavy terrain connected to the Vantage terrain that the active operative or the target is on. (4) When an operative on Vantage terrain is targeted from below, a rampart above the targeting line is intervening if it is within the target\'s control range.',
     KZR + '#Vantage',
   ],
   [
@@ -12766,13 +12770,14 @@ function kwify(root, x) {
       }
       if (!frag) frag = document.createDocumentFragment();
       if (i > last) frag.append(s.slice(last, i));
-      const sp = document.createElement('span');
-      sp.className = 'kw' + (k === 'kw|eng' ? ' kwE' : k === 'kw|con' ? ' kwC' : '');
+      const sp = document.createElement('span'),
+        chg = chgOf(k);
+      sp.className = 'kw' + (k === 'kw|eng' ? ' kwE' : k === 'kw|con' ? ' kwC' : '') + (chg ? ' chg' : '');
       sp.dataset.a = 'info';
       sp.dataset.k = k;
       sp.tabIndex = 0;
       sp.setAttribute('role', 'button');
-      sp.title = ((e && e[2]) || t) + ' reveal';
+      sp.title = ((e && e[2]) || t) + ' reveal' + (chg ? ' (changed ' + chgDate(chg) + ')' : '');
       sp.textContent = t;
       frag.append(sp);
       last = i + t.length;
@@ -12899,7 +12904,7 @@ function glBuild() {
     put('Mission ' + MISSIONS[k][0], 'ms|' + k, { any: 1 });
     put(MISSIONS[k][0], 'ms|' + k, { ms: k });
   });
-  Object.values(KZ).forEach(z => (z.rules || []).forEach((r, i) => /^[A-Z]\w+ Stronghold$/.test(r[0]) && put(r[0], 'kz|' + z.n + '|' + i, { any: 1 })));
+  Object.values(KZ).forEach(z => (z.rules || []).forEach((r, i) => /^([A-Z]\w+ Stronghold|Broken vent and gaps)$/.test(r[0]) && put(r[0], 'kz|' + z.n + '|' + i, { any: 1 })));
   NTR.forEach(t => put(t[1], 'nr|' + t[0], { nem: 1 }));
   Object.entries(NALG).forEach(([k, a]) => put(a[1], 'nr|' + k, { nem: 1 }));
   Object.entries(BEHN).forEach(([k, b]) => k !== 'ARC' && put(b.n, 'nr|beh-' + k, { beh: 1, nem: 1 }));
@@ -13060,6 +13065,147 @@ function actKey(k) {
   if (k !== 'mis') return KWI[k] ? 'kw|' + k : '';
   const G = g();
   return nem() ? 'nm|' + G.nm : cpve() ? 'ms|' + S.cfg.mission : opInfo(S.cfg.pack, S.cfg.crit) ? opKey(S.cfg.crit) : 'kw|misa';
+}
+/* rules/changes: Rules that Games Workshop changed lately, with old and new value: mark (yellow dot) at the name of the rule, box in its pop-up, list in the Rules tab */
+/* One entry per changed rule, newest first. The texts are our own wording, never copies of the official text.
+   k   = keys of its info pop-up, as chgKey() returns them: 'eq|stun', 'fe|<team>|<equipment>', 'p|<team>|<ploy>', 'f|<team>|<faction rule>',
+         'a|<team>|<ability>', 'o|<pack>|<op>', 'ctx|<Chapter Tactic>', 'kw|<keyword id>', 'kz|<killzone>|<rule>', 'ua|<unique action>'
+   d   = month of the official document that changed it (YYYY-MM), src = that document
+   old = before, neu = now. If the old text is not known, leave old out: the box then says so.
+   Monthly check: add what changed, delete entries older than six months. */
+const CHG = [
+  {
+    n: 'Stun Grenade',
+    k: ['eq|stun'],
+    d: '2026-11',
+    src: 'Universal Equipment',
+    old: 'Stun test: on a 3+ the operative has 1 less APL.',
+    neu: 'Still on a 3+, but already on a 2+ if the operative is a valid target for the one that throws the grenade.',
+  },
+  {
+    n: 'Dominate',
+    k: ['o|ao25|Dominate'],
+    d: '2026-11',
+    src: 'Approved Ops update log (card pack 2025)',
+    old: 'Two dominate tokens for an enemy operative with a Wounds stat of 12 or more.',
+    neu: 'Two dominate tokens for an enemy operative with a Wounds stat of 13 or more.',
+  },
+  {
+    n: 'Broken vent and gaps',
+    k: ['kz|Volkus|Broken vent and gaps'],
+    d: '2026-11',
+    src: 'Core Rules update log',
+    neu: 'The broken vent and all gaps in the floors of the upper stronghold levels are Blocking terrain.',
+  },
+  {
+    n: 'Fight',
+    k: ['kw|fgt'],
+    d: '2026-10',
+    src: 'Core Rules update log',
+    old: 'The rule did not say that the action ends early when an operative is incapacitated.',
+    neu: 'As soon as one operative in the fight is incapacitated, the action ends. Then incapacitated operatives are removed.',
+  },
+  {
+    n: 'Vantage',
+    k: ['kw|van'],
+    d: '2026-10',
+    src: 'Core Rules update log',
+    old: 'No special rule for ramparts when an operative on Vantage terrain is targeted from below.',
+    neu: "Targeted from below, a rampart above the targeting line is intervening if it is within the target's control range.",
+  },
+  {
+    n: 'Hardy',
+    k: ['ctx|Hardy'],
+    d: '2026-08',
+    src: 'Angels of Death team rules',
+    old: 'Defence dice results of 5+ are critical successes. When retaliating, the first attack dice with a Normal Dmg of 3 or more also inflicted 1 less damage.',
+    neu: 'Only the first part is left: defence dice results of 5+ are critical successes when it is being shot at.',
+  },
+  {
+    n: 'Toxic',
+    k: ['kw|tox'],
+    d: '2026-08',
+    src: 'Plague Marines team rules',
+    old: 'Both Dmg stats +1 against an enemy operative that has one of your Poison tokens.',
+    neu: 'Both Dmg stats +1 only if the enemy operative already had the token at the start of the action.',
+  },
+  {
+    n: 'Obsessive Bloodlust',
+    k: ['a|goremonger|Obsessive Bloodlust'],
+    d: '2026-08',
+    src: 'Goremongers team rules',
+    old: 'Once during each activation of this operative, after its own Fight action.',
+    neu: 'Once per Turning Point for the whole team, but no longer only during its own activation.',
+  },
+  {
+    n: 'Drag',
+    k: ['kw|drag'],
+    d: '2026-08',
+    src: 'Goremongers team rules',
+    old: 'The ranged fleshskewer had a second rule, Prey, that allowed you to discard unblocked successes. It had no Piercing Crits.',
+    neu: 'Discarding unblocked successes is now part of Drag, Prey is gone. The ranged fleshskewer has Piercing Crits 1.',
+  },
+  {
+    n: 'Gore-Fuel',
+    k: ['a|goremonger|Gore-Fuel', 'ua|gfu'],
+    d: '2026-08',
+    src: 'Goremongers team rules',
+    old: 'This action did not exist.',
+    neu: 'New unique action of the Impaler (1AP): it empties its Gore Tank by one step, and its fleshskewer has Severe until it is used.',
+  },
+  {
+    n: 'Wrist Chains',
+    k: ['fe|goremonger|Wrist Chains'],
+    d: '2026-08',
+    src: 'Goremongers team rules',
+    old: 'It was not stated whether the melee weapons keep rules from Enhanced Violence.',
+    neu: 'Melee weapons used at range keep Balanced or Relentless from Enhanced Violence.',
+  },
+  {
+    n: 'Sweep & Clear',
+    k: ['o|ao25|Sweep & Clear'],
+    d: '2026-08',
+    src: 'Approved Ops update log (card pack 2025)',
+    old: 'VP for any cleared marker except your own. Sweeping placed one of your Swept tokens on the marker.',
+    neu: "VP for the centre marker or your opponent's marker. The marker itself is swept, until the next Ready step.",
+  },
+];
+/* one key per rule: the pop-ups of a ploy or an ability have several */
+function chgKey(k) {
+  const r = String(k).split('|'),
+    rest = i => r.slice(i).join('|');
+  if (r[0] === 'p') return 'p|' + ((S.cfg.p[+r[1]] || {}).team || '') + '|' + rest(2);
+  if (r[0] === 'tp') return 'p|' + rest(1);
+  if (r[0] === 'tf' || r[0] === 'ta') {
+    const t = TD[r[1]],
+      x = t && (r[0] === 'tf' ? t.fac[+r[2]] : ((t.ops[+r[2]] || {}).ab || [])[+r[3]]);
+    return x ? (r[0] === 'tf' ? 'f|' : 'a|') + r[1] + '|' + glBare(x[0]) : '';
+  }
+  if (r[0] === 'ch' && CTX[rest(3)]) return 'ctx|' + rest(3);
+  if (r[0] === 'kz') {
+    const z = Object.values(KZ).find(x => x.n === r[1]);
+    return z && z.rules[+r[2]] ? 'kz|' + r[1] + '|' + z.rules[+r[2]][0] : '';
+  }
+  return String(k);
+}
+let CHGK = null;
+function chgOf(k) {
+  if (!CHGK) CHGK = new Map(CHG.flatMap(c => c.k.map(x => [x, c])));
+  return CHGK.get(chgKey(k)) || null;
+}
+const chgDate = c => ['Jan.', 'Feb.', 'March', 'April', 'May', 'June', 'July', 'Aug.', 'Sept.', 'Oct.', 'Nov.', 'Dec.'][+c.d.slice(5) - 1] + ' ' + c.d.slice(0, 4);
+const chgLines = c => `<p><b>Before:</b> ${c.old ? esc(c.old) : 'not stated in the official update log.'}</p><p><b>Now:</b> ${esc(c.neu)}</p>`;
+/* in the pop-up of the rule */
+function chgBox(k) {
+  const c = chgOf(k);
+  return c ? `<div class="chgb"><p class="chgh"><i class="chgd"></i>Changed ${chgDate(c)}</p>${chgLines(c)}<p class="hint">Source: ${esc(c.src)}</p></div>` : '';
+}
+/* list in the Rules tab */
+function chgHtml() {
+  if (!CHG.length) return '';
+  return `<h3>Changed rules (${CHG.length})</h3><p class="hint"><i class="chgd"></i>A yellow dot at the name of a rule means: changed since ${chgDate(CHG.reduce((a, c) => (c.d < a.d ? c : a)))}. Tap the name for old and new.</p><ul class="chgl">${CHG.map(
+    c => `<li><b>${esc(c.n)}</b> <span class="sm mut">${chgDate(c)} · ${esc(c.src)}</span>${chgLines(c)}</li>`,
+  ).join('')}</ul>`;
 }
 /* rules/free-effects: What every ploy, faction rule, equipment and ability does to the dice in the free mode (dice/free), without any condition of the game */
 /* FREEFX: name (or "team:name", "M:name" for Nemesis and NPO rules) -> parts, or { variant: parts }. A part = [modes, roles, what]:
@@ -15635,7 +15781,7 @@ function nEnter(st) {
     nAdvance(true);
   }
   if (st === 'endtp' && nScoreNow() && M.act && M.act[0][0] === 'Secure') {
-    [0, 1].forEach(x => (G.nvp[x][G.tp - 1] = nSecN(x) * (G.nm === 'no3' ? 2 : 1)));
+    [0, 1].forEach(x => (G.nvp[x][G.tp - 1] = Math.max(0, nSecN(x) * (G.nm === 'no3' ? 2 : 1) + ((G.nva || {})[x + '|' + G.tp] || 0))));
     log('VP from secured markers: ' + [0, 1].map(x => pname(x) + ' ' + G.nvp[x][G.tp - 1]).join(', '));
   }
   if (st === 'end') {
@@ -15653,7 +15799,7 @@ function nEnter(st) {
 function nWillEnd() {
   const G = g(),
     M = NMIS[G.nm];
-  if (G.mv.end || (S.test && G.tp >= lastTP())) return true;
+  if (G.mv.end) return true;
   if (M.tp) {
     if (G.tp < M.tp) return false;
     return !(M.ext && G.mv.ext);
@@ -16613,7 +16759,7 @@ function nVPHtml() {
         s =>
           `<tr><td><b style="color:${col(s)}">${esc(pname(s))}</b></td>${G.nvp[s].map((v, i) => (i < Math.max(4, G.tp) ? `<td>${v}</td>` : '')).join('')}<td><b>${nTotal(s)}</b></td></tr>`,
       )
-      .join('')}</tbody></table>`;
+      .join('')}</tbody></table>${vpAdjust()}`;
   return h + (G.over ? '' : nMisBox()) + (M.act && M.act[0][0] === 'Secure' ? mksBox() : '');
 }
 /* nemesis/ui: Nemesis operative card, ploys/rules tab, info pop-ups */
@@ -17498,12 +17644,11 @@ function nHeal(id, r) {
 function nDots() {
   const G = g(),
     M = nem() && G.nm ? NMIS[G.nm] : {};
-  const n = S.test ? lastTP() : Math.max(4, M.tp || 0, G.tp);
+  const n = Math.max(4, M.tp || 0, G.tp);
   return Array.from({ length: n }, (_, i) => i + 1);
 }
 function nMaxTxt() {
   const G = g();
-  if (S.test) return 'of ' + lastTP();
   if (cpve()) return 'until victory';
   const M = NMIS[G.nm] || {};
   if (M.tp) return M.ext ? 'of 4+' : 'of ' + M.tp;
@@ -18008,7 +18153,6 @@ const TUTSEL = [
 ];
 
 function resetAll() {
-  if (S.test) return;
   S = defS();
   LIB = {};
   try {
@@ -18621,6 +18765,29 @@ function vpCell(s, k, tp) {
   const v = g().vp[k][s][tp];
   return `<span class="row" style="justify-content:center;gap:4px;flex-wrap:nowrap"><button data-a="vp" data-s="${s}" data-k="${k}" data-tp="${tp}" data-d="-1" aria-label="minus">−</button><b style="min-width:18px">${v}</b><button data-a="vp" data-s="${s}" data-k="${k}" data-tp="${tp}" data-d="1" aria-label="plus">+</button></span>`;
 }
+/* Scoring tab: every score can be corrected by hand; what the app counts later is added to it */
+function vpAdjust() {
+  const G = g(),
+    P = PK(),
+    n = nem();
+  if (cpve()) return '';
+  const b = (a, s, k, i, d, off) => `<button data-a="${a}" data-s="${s}" data-k="${k}" data-tp="${i}" data-d="${d}" ${off ? 'disabled' : ''} aria-label="${d < 0 ? 'minus' : 'plus'}">${d < 0 ? '−' : '+'}</button>`,
+    cell = (a, s, k, i, v, lo, hi) => `<span class="vpa">${b(a, s, k, i, -1, lo)}<b>${v}</b>${b(a, s, k, i, 1, hi)}</span>`,
+    tps = Array.from({ length: Math.min(n ? 9 : 4, Math.max(1, G.tp)) }, (_, i) => i),
+    tac = !n && P.tac,
+    tb = s => {
+      const v = n ? null : opVP(s),
+        rows = n
+          ? tps.map(i => `<tr><td>TP${i + 1}</td><td>${cell('vpx', s, 'n', i, G.nvp[s][i], !G.nvp[s][i])}</td></tr>`).join('') + `<tr><td>Other VP</td><td>${cell('vpx', s, 'b', 0, G.nve[s] || 0, nTotal(s) <= 0)}</td></tr>`
+          : tps.map(i => `<tr><td>TP${i + 1}</td>${(tac ? ['c', 't'] : ['c']).map(k => `<td>${cell('vp', s, k, i, G.vp[k][s][i], !G.vp[k][s][i], v[k] >= 6)}</td>`).join('')}</tr>`).join('') +
+            `<tr><td>Kill Op</td><td ${tac ? 'colspan="2"' : ''}>${cell('vpx', s, 'k', 0, v.k, v.k <= 0, v.k >= 6)}</td></tr>`;
+      return `<table class="vp"><thead><tr><th style="color:${col(s)}">${esc(pname(s))}</th>${n ? '<th>VP</th>' : `<th>Crit Op</th>${tac ? '<th>Tac Op</th>' : ''}`}</tr></thead><tbody>${rows}</tbody></table>`;
+    };
+  return `<details class="box" data-k="vpa" ${OPEN.has('vpa') ? 'open' : ''}><summary><b>Adjust the score by hand</b></summary><p class="hint">Your corrections stay. VP that the app counts later are added to them.${n ? '' : ' Each op scores no more than 6VP.'}</p>${[0, 1]
+    .filter(s => !n || nvs() || s === 0 || G.nm === 'amb1')
+    .map(tb)
+    .join('')}</details>`;
+}
 function endHtml() {
   const G = g();
   if (pve()) {
@@ -18648,7 +18815,7 @@ function vpTable() {
     return `<tr><td colspan="6"><b style="color:${col(s)}">${esc(pname(s))}</b></td></tr>
  <tr><td>Crit Op</td>${[0, 1, 2, 3].map(i => `<td>${G.vp.c[s][i]}</td>`).join('')}<td class="tot">${v.c}</td></tr>
  ${P.tac ? `<tr><td>Tac Op</td>${[0, 1, 2, 3].map(i => `<td>${G.vp.t[s][i]}</td>`).join('')}<td class="tot">${v.t}</td></tr>` : ''}
- <tr><td>Kill Op</td><td colspan="4" class="sm mut">Grade ${grade(s)} · ${kills(s)} of ${G.start[1 - s]} enemy operatives</td><td class="tot">${v.k}</td></tr>
+ <tr><td>Kill Op</td><td colspan="4" class="sm mut">Grade ${grade(s)} · ${kills(s)} of ${G.start[1 - s]} enemy operatives${(G.ka || [])[s] ? ` · by hand ${G.ka[s] > 0 ? '+' : '−'}${Math.abs(G.ka[s])}` : ''}</td><td class="tot">${v.k}</td></tr>
  ${G.over && P.prim && G.prim[s] ? `<tr><td>Primary bonus</td><td colspan="4"></td><td class="tot">+${Math.ceil(v[G.prim[s]] / 2)}</td></tr>` : ''}
  <tr><td><b>Total</b></td><td colspan="4"></td><td class="tot" style="color:${col(s)}">${total(s)}</td></tr>`;
   };
@@ -18753,7 +18920,7 @@ function renderVP() {
     return;
   }
   const P = PK();
-  let h = vpTable();
+  let h = vpTable() + vpAdjust();
   if (!pve()) {
     const cr = P.crit.find(c => c[0] === S.cfg.crit);
     h += `<div class="box"><h3>Crit Op: ${esc(S.cfg.crit || '—')}${S.cfg.crit ? ib(opKey(S.cfg.crit), S.cfg.crit + ' reveal') : ''}</h3><p class="sm">${esc(cr ? cr[1] : 'Not determined.')}</p>${lnk(P.url, P.n + ' on Wahapedia')}</div>`;
@@ -18839,7 +19006,7 @@ function renderRules() {
   const el = $('p-rules');
   el.innerHTML =
     `<input type="search" id="rq" placeholder="Search the rules" aria-label="Search the rules" value="${esc(RQ)}"><p class="hint" id="rq0" hidden>Nothing found. Many terms are explained when you tap them in the game steps.</p><p class="hint">Our own summaries. The official Games Workshop rules are binding (${xlnk(GWDL, 'Downloads on Warhammer Community')}); in case of differences, the official version applies. Full text on Wahapedia: ${lnk('the-rules/core-rules', 'Core Rules')} · ${lnk(kz.url, 'Killzones')} · ${lnk(P.url, P.n)} · ${lnk('the-rules/universal-equipment', 'Universal Equipment')}. As of: Core Book update Dec. 2026, ${esc(P.n)}.</p>
- <h3>Sequence of a battle</h3><p>Four Turning Points (TP). Each TP has a Strategy phase and a Firefight phase, both in full and in this order.</p>
+ ${chgHtml()}<h3>Sequence of a battle</h3><p>Four Turning Points (TP). Each TP has a Strategy phase and a Firefight phase, both in full and in this order.</p>
  <h3>Strategy phase</h3><ul><li><b>Initiative:</b> roll-off, the winner decides. Tie: the player who didn't have it in the previous TP. The player with the initiative activates first.</li><li><b>Ready:</b> TP1 +1CP each. Then +1CP with the initiative, +2CP without. Ready all operatives.</li><li><b>Gambits:</b> alternating from the initiative until both pass in succession. Each gambit once per TP.</li></ul>
  <h3>Firefight phase</h3><ul><li>Alternate activating one ready operative, starting with the initiative.</li><li><b>Order:</b> Engage (everything allowed, can counteract) or Conceal (no Shoot, no Charge, not a valid target while in cover).</li><li><b>Actions:</b> AP up to the APL, no action twice per activation. Then expended.</li><li><b>Counteract:</b> if one side has no ready operatives left, each turn it can have one expended operative with an Engage order perform a 1AP action for free (not Guard, max. 2" of movement, once per TP).</li></ul>
  <h3>Actions</h3><ul>${actList()
@@ -19059,7 +19226,7 @@ function setupProblem0() {
 function setWhy() {
   const w = setupProblem(),
     el = $('setwhy');
-  if (el) el.textContent = w || 'Ready. A game in progress will be replaced.';
+  if (el) el.textContent = w || (g() ? 'Ready. The game in progress will be replaced.' : 'Ready.');
   const b = document.querySelector('[data-a=start]');
   if (b) b.disabled = !!w;
 }
@@ -19524,6 +19691,28 @@ document.addEventListener('click', e => {
         tp = +t.dataset.tp;
       G.vp[k][s][tp] = Math.max(0, G.vp[k][s][tp] + +t.dataset.d);
       if (G.step === 'endtp' && (G.oq || {})[G.tp]) G.oq[G.tp].ok = [0, 0];
+      break;
+    }
+    /* corrections in the Scoring tab: Kill Op (ka), VP of a Nemesis mission per Turning Point (n), other VP (b) */
+    case 'vpx': {
+      push();
+      const k = t.dataset.k,
+        i = +t.dataset.tp,
+        d = +t.dataset.d;
+      if (k === 'k') {
+        G.ka = G.ka || [0, 0];
+        G.ka[s] += d;
+      } else if (k === 'b') G.nve[s] = (G.nve[s] || 0) + d;
+      else {
+        const v = Math.max(0, G.nvp[s][i] + d);
+        /* VP of secured markers are entered at the end of the Turning Point: the correction is added then */
+        if (i === G.tp - 1 && G.step !== 'endtp' && !G.over) {
+          G.nva = G.nva || {};
+          G.nva[s + '|' + G.tp] = (G.nva[s + '|' + G.tp] || 0) + v - G.nvp[s][i];
+        }
+        G.nvp[s][i] = v;
+        if (i === G.tp - 1) G.mv.vpok = 0;
+      }
       break;
     }
     case 'reinf': {
@@ -21606,9 +21795,8 @@ function tdRoster(i) {
     cap = nCap(i),
     full = nFull(i),
     nm = nem() && nemOn(i);
-  const info = S.test
-    ? `Selected: <b>${n}</b> · testing mode: any number, any operatives${cap ? ' (up to ' + cap + ')' : ''}`
-    : `Selected: <b style="color:${n === (cap || td.size) ? 'var(--ok)' : 'var(--ink)'}">${n}/${cap || td.size}</b>${nm ? ` alongside a ${NSZN[nemGet(i).sz]} Nemesis. The other selection rules still apply, but you choose who is left out (even the leader).` : ''}${lead > 1 ? ' · <span style="color:#ffb4ad">more than one leader</span>' : ''}${lead === 0 && n && !nm ? ' · <span style="color:#ffb4ad">no leader</span>' : ''}`;
+  const info =
+    `Selected: <b style="color:${n === (cap || td.size) ? 'var(--ok)' : 'var(--ink)'}">${n}/${cap || td.size}</b>${nm ? ` alongside a ${NSZN[nemGet(i).sz]} Nemesis. The other selection rules still apply, but you choose who is left out (even the leader).` : ''}${lead > 1 ? ' · <span style="color:#ffb4ad">more than one leader</span>' : ''}${lead === 0 && n && !nm ? ' · <span style="color:#ffb4ad">no leader</span>' : ''}`;
   return `<div class="tdbox"><p class="sm">${info}</p>
  <div class="acts opl">${td.ops
    .map(o => {
@@ -24275,7 +24463,7 @@ const K = (() => {
     }
     const p = pieces.find(x => x.id === sel);
     if (!p) {
-      el.innerHTML = (mapLate() ? mapPick() : '') + tmkBox() + `<h3>Killzone ${esc(kz.n)}</h3><ul class="sm">${kz.rules.map(r => `<li><b>${esc(r[0])}:</b> ${esc(r[1])}</li>`).join('')}</ul><p class="sm">${lnk(kz.url, 'Killzone rules on Wahapedia')}</p>`;
+      el.innerHTML = (mapLate() ? mapPick() : '') + tmkBox() + `<details class="fold kzr" data-k="kzr" ${OPEN.has('kzr') ? 'open' : ''}><summary><h3>Rules of Killzone ${esc(kz.n)}</h3></summary><ul class="sm">${kz.rules.map(r => `<li><b>${esc(r[0])}:</b> ${esc(r[1])}</li>`).join('')}</ul><p class="sm">${lnk(kz.url, 'Killzone rules on Wahapedia')}</p></details>`;
       return;
     }
     const d = DESC[p.type] || ['Terrain', []],
@@ -24580,7 +24768,7 @@ function ssLegal(i) {
 function ssWarn(i) {
   const w = [];
   if (!pve() && !nem() && PK().tac && !S.cfg.p[i].tac) w.push(SSL.noTac);
-  return w.concat(S.test ? [] : ssLegal(i)).join(' ');
+  return w.concat(ssLegal(i)).join(' ');
 }
 function ssPost() {
   if (!ssSecret() || lateSel()) return '';
@@ -24967,6 +25155,7 @@ function ssLoad() {
   if (!lateSel()) return;
   const old = S.g,
     h = S.hist,
+    nm = S.sname,
     v = S.view;
   startGame();
   const n = S.g;
@@ -24975,6 +25164,7 @@ function ssLoad() {
   old.start = n.start;
   S.g = old;
   S.hist = h;
+  S.sname = nm;
   S.view = v;
   log(SSL.logRev);
   if (ssSecret()) setTimeout(() => toast(SSL.revealed), 60);
@@ -25171,16 +25361,30 @@ function ssScoreApply() {
   const msg = t => {
     $('x-msg').textContent = t;
   };
+  /* the name belongs to the running game: it stays for the next save and comes back with the file */
+  const fileName = () => {
+    const n = (S.sname || '').replace(/[\\/:*?"<>|\x00-\x1f]+/g, '-').replace(/^[\s.-]+|[\s.-]+$/g, ''),
+      d = new Date(),
+      day = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(x => String(x).padStart(2, '0')).join('-');
+    return (n ? n + ' ' : 'killteam-backup-') + day + '.json';
+  };
+  $('appmenu').addEventListener('toggle', () => {
+    $('x-name').value = S.sname || '';
+  });
+  $('x-name').addEventListener('input', e => {
+    S.sname = e.target.value.trim();
+    save();
+  });
   document.addEventListener('click', e => {
     if (e.target.closest('#x-ex')) $('appmenu').open = false;
     const b = e.target.closest('[data-x]');
     if (!b) return;
     if (b.dataset.x === 'export') {
-      const data = { app: 'kt-tracker', v: 1, appVersion: 'v41', at: new Date().toISOString(), state: S, lib: LIB };
+      const data = { app: 'kt-tracker', v: 1, appVersion: 'v42', at: new Date().toISOString(), state: S, lib: LIB };
       const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = 'killteam-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+      a.download = fileName();
       document.body.appendChild(a);
       a.click();
       setTimeout(() => {
@@ -25188,7 +25392,7 @@ function ssScoreApply() {
         a.remove();
       }, 1000);
       const n = posMissing();
-      msg('Backup saved.' + (n ? ` The place of ${n} operative${n > 1 ? 's' : ''} on the map is missing or old (Killzone tab).` : ''));
+      msg('Saved as “' + a.download + '”.' + (n ? ` The place of ${n} operative${n > 1 ? 's' : ''} on the map is missing or old (Killzone tab).` : ''));
     }
     if (b.dataset.x === 'import') $('x-file').click();
   });
@@ -25209,6 +25413,7 @@ function ssScoreApply() {
         render();
         msg('Backup loaded.');
         $('appmenu').open = false;
+        toast(S.sname ? '“' + S.sname + '” loaded.' : 'Backup loaded.');
       } catch (err) {
         msg('This file is not a valid backup.');
       }
@@ -25225,75 +25430,6 @@ function ssScoreApply() {
       .catch(() => {});
   }
 })();
-/* ================= TESTING MODE (⋯ menu) ================= */
-/* A short real game: ends after Turning Point 2, any operatives in any number. It runs through the same steps and checks as every game;
-   S.test only changes lastTP(), the team size hints and where the game is saved (ls.set in core/state: TSK instead of SK, rosters not at all),
-   so the real game stays in the storage as it is.
-   To remove it: delete this file, its line in tools/build.py, the button in menu.html, the CSS in app.css and every place found by
-   grep -rnE "S\.test|TSK|lastTP|testOn" src, plus tools/test-testing.cjs. */
-let TKEEP = null; /* the real game while testing */
-const testCopy = x => JSON.parse(JSON.stringify(x));
-/* on the screen: bar and menu text; also after a reload */
-function testOn() {
-  const on = !!S.test;
-  /* remembered rosters are full teams: not offered here, a newly chosen team starts empty */
-  if (on) LIB = Object.fromEntries(Object.entries(LIB).map(([k, v]) => [k, Object.assign({}, v, { roster: [] })]));
-  document.body.classList.toggle('testing', on);
-  $('testbar').hidden = !on;
-  $('x-test').textContent = on ? 'Leave testing mode' : 'Start testing mode';
-}
-function testCfg() {
-  const C = testCopy(S.cfg);
-  C.secret = false;
-  C.ok = [false, false];
-  /* the kill teams stay, but nothing that was selected in secret; two operatives each as a start */
-  C.p = C.p.map((p, i) => {
-    const team = TD[p.team] ? p.team : ['angel-of-death', 'plague-marines'][i],
-      ops = TD[team].ops,
-      ct = p.ct1 && p.ct2 ? [p.ct1, p.ct2] : ['Hardy', 'Aggressive'];
-    return Object.assign(defP(i), {
-      name: p.name,
-      team,
-      ct1: ct[0],
-      ct2: ct[1],
-      roster: [ops.find(o => o.lead), ops.find(o => !o.lead)].filter(Boolean).map(o => ({ id: uid(), name: o.n + (o.multi || o.slots ? ' 1' : ''), w: o.w, apl: o.apl, tpl: o.k })),
-    });
-  });
-  C.npo = C.npo.length ? C.npo.slice(0, 2) : ['tb', 'tm'].map(card => ({ id: uid(), card, name: '' }));
-  if (Array.isArray(C.nnpo)) C.nnpo = C.nnpo.slice(0, 2);
-  return C;
-}
-function testSwitch() {
-  hideInfo();
-  if (S.test) {
-    S = TKEEP ? TKEEP.S : Object.assign(defS(), ls.get(SK) || {});
-    LIB = TKEEP ? TKEEP.LIB : ls.get(LK) || {};
-    TKEEP = null;
-    try {
-      localStorage.removeItem(TSK);
-    } catch (e) {}
-  } else {
-    save();
-    TKEEP = { S, LIB };
-    S = Object.assign(defS(), { test: 1, cfg: testCfg() });
-  }
-  SS_OPEN = null;
-  ktMigrate();
-  testOn();
-  K.build(true);
-  toTop();
-  render();
-  toast(S.test ? 'Testing mode started. Your game is kept.' : S.g ? 'Testing mode left. Your game continues.' : 'Testing mode left.');
-}
-$('top').insertAdjacentHTML(
-  'afterend',
-  '<div id="testbar" hidden><span><b>Testing mode</b> · ends after Turning Point 2, any operatives. Your own game is kept.</span><button data-x="testing">Leave testing mode</button></div>',
-);
-document.addEventListener('click', e => {
-  if (!e.target.closest('[data-x=testing]')) return;
-  $('appmenu').open = false;
-  testSwitch();
-});
 /* core/boot: Start-up */
 /* ================= BOOT ================= */
 function start(data) {
@@ -25302,8 +25438,11 @@ function start(data) {
   } catch (e) {
     console.warn(e);
   }
-  const saved = data && data.cfg ? data : ls.get(TSK) || ls.get(SK);
+  const saved = data && data.cfg ? data : ls.get(SK);
   LIB = ls.get(LK) || {};
+  try {
+    localStorage.removeItem('kt-test-v1'); /* left over from the testing mode (v32 to v41) */
+  } catch (e) {}
   if (saved && saved.cfg && saved.v === 1) {
     S = Object.assign(defS(), saved);
   }
@@ -25322,7 +25461,6 @@ function start(data) {
     });
   } catch (e) {}
   if (!S.g && S.view === 'game') S.view = 'setup';
-  if (S.test) testOn();
   K.build(true);
   render();
   K.btn();

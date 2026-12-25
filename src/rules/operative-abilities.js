@@ -572,8 +572,11 @@ const GENX = {
     'Firefight Ploy from the Core Rules for 1CP, available to every team. Use it after rolling your attack or defence dice: re-roll one of those dice. It is the only ploy you can use more than once per Turning Point. A dice can never be re-rolled more than once, and the new result counts even if it is worse.',
   ],
 };
-const ib = (k, lab) =>
-  `<button type="button" class="ib" data-a="info" data-k="${esc(k)}" aria-label="${esc(lab || 'Explain rule')}" title="${esc(lab || 'Explain rule')}">i</button>`;
+const ib = (k, lab) => {
+  const c = chgOf(k),
+    t = esc((lab || 'Explain rule') + (c ? ' (changed ' + chgDate(c) + ')' : ''));
+  return `<button type="button" class="ib${c ? ' chg' : ''}" data-a="info" data-k="${esc(k)}" aria-label="${t}" title="${t}">i</button>`;
+};
 const opKey = n => 'o|' + (pve() ? 'joint' : S.cfg.pack) + '|' + n;
 function srcLinks(team) {
   const t = team && team !== 'custom' ? team : '';

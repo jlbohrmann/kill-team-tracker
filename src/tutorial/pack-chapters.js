@@ -258,6 +258,29 @@ function vpCell(s, k, tp) {
   const v = g().vp[k][s][tp];
   return `<span class="row" style="justify-content:center;gap:4px;flex-wrap:nowrap"><button data-a="vp" data-s="${s}" data-k="${k}" data-tp="${tp}" data-d="-1" aria-label="minus">−</button><b style="min-width:18px">${v}</b><button data-a="vp" data-s="${s}" data-k="${k}" data-tp="${tp}" data-d="1" aria-label="plus">+</button></span>`;
 }
+/* Scoring tab: every score can be corrected by hand; what the app counts later is added to it */
+function vpAdjust() {
+  const G = g(),
+    P = PK(),
+    n = nem();
+  if (cpve()) return '';
+  const b = (a, s, k, i, d, off) => `<button data-a="${a}" data-s="${s}" data-k="${k}" data-tp="${i}" data-d="${d}" ${off ? 'disabled' : ''} aria-label="${d < 0 ? 'minus' : 'plus'}">${d < 0 ? '−' : '+'}</button>`,
+    cell = (a, s, k, i, v, lo, hi) => `<span class="vpa">${b(a, s, k, i, -1, lo)}<b>${v}</b>${b(a, s, k, i, 1, hi)}</span>`,
+    tps = Array.from({ length: Math.min(n ? 9 : 4, Math.max(1, G.tp)) }, (_, i) => i),
+    tac = !n && P.tac,
+    tb = s => {
+      const v = n ? null : opVP(s),
+        rows = n
+          ? tps.map(i => `<tr><td>TP${i + 1}</td><td>${cell('vpx', s, 'n', i, G.nvp[s][i], !G.nvp[s][i])}</td></tr>`).join('') + `<tr><td>Other VP</td><td>${cell('vpx', s, 'b', 0, G.nve[s] || 0, nTotal(s) <= 0)}</td></tr>`
+          : tps.map(i => `<tr><td>TP${i + 1}</td>${(tac ? ['c', 't'] : ['c']).map(k => `<td>${cell('vp', s, k, i, G.vp[k][s][i], !G.vp[k][s][i], v[k] >= 6)}</td>`).join('')}</tr>`).join('') +
+            `<tr><td>Kill Op</td><td ${tac ? 'colspan="2"' : ''}>${cell('vpx', s, 'k', 0, v.k, v.k <= 0, v.k >= 6)}</td></tr>`;
+      return `<table class="vp"><thead><tr><th style="color:${col(s)}">${esc(pname(s))}</th>${n ? '<th>VP</th>' : `<th>Crit Op</th>${tac ? '<th>Tac Op</th>' : ''}`}</tr></thead><tbody>${rows}</tbody></table>`;
+    };
+  return `<details class="box" data-k="vpa" ${OPEN.has('vpa') ? 'open' : ''}><summary><b>Adjust the score by hand</b></summary><p class="hint">Your corrections stay. VP that the app counts later are added to them.${n ? '' : ' Each op scores no more than 6VP.'}</p>${[0, 1]
+    .filter(s => !n || nvs() || s === 0 || G.nm === 'amb1')
+    .map(tb)
+    .join('')}</details>`;
+}
 function endHtml() {
   const G = g();
   if (pve()) {
@@ -285,7 +308,7 @@ function vpTable() {
     return `<tr><td colspan="6"><b style="color:${col(s)}">${esc(pname(s))}</b></td></tr>
  <tr><td>Crit Op</td>${[0, 1, 2, 3].map(i => `<td>${G.vp.c[s][i]}</td>`).join('')}<td class="tot">${v.c}</td></tr>
  ${P.tac ? `<tr><td>Tac Op</td>${[0, 1, 2, 3].map(i => `<td>${G.vp.t[s][i]}</td>`).join('')}<td class="tot">${v.t}</td></tr>` : ''}
- <tr><td>Kill Op</td><td colspan="4" class="sm mut">Grade ${grade(s)} · ${kills(s)} of ${G.start[1 - s]} enemy operatives</td><td class="tot">${v.k}</td></tr>
+ <tr><td>Kill Op</td><td colspan="4" class="sm mut">Grade ${grade(s)} · ${kills(s)} of ${G.start[1 - s]} enemy operatives${(G.ka || [])[s] ? ` · by hand ${G.ka[s] > 0 ? '+' : '−'}${Math.abs(G.ka[s])}` : ''}</td><td class="tot">${v.k}</td></tr>
  ${G.over && P.prim && G.prim[s] ? `<tr><td>Primary bonus</td><td colspan="4"></td><td class="tot">+${Math.ceil(v[G.prim[s]] / 2)}</td></tr>` : ''}
  <tr><td><b>Total</b></td><td colspan="4"></td><td class="tot" style="color:${col(s)}">${total(s)}</td></tr>`;
   };

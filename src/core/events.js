@@ -420,6 +420,28 @@ document.addEventListener('click', e => {
       if (G.step === 'endtp' && (G.oq || {})[G.tp]) G.oq[G.tp].ok = [0, 0];
       break;
     }
+    /* corrections in the Scoring tab: Kill Op (ka), VP of a Nemesis mission per Turning Point (n), other VP (b) */
+    case 'vpx': {
+      push();
+      const k = t.dataset.k,
+        i = +t.dataset.tp,
+        d = +t.dataset.d;
+      if (k === 'k') {
+        G.ka = G.ka || [0, 0];
+        G.ka[s] += d;
+      } else if (k === 'b') G.nve[s] = (G.nve[s] || 0) + d;
+      else {
+        const v = Math.max(0, G.nvp[s][i] + d);
+        /* VP of secured markers are entered at the end of the Turning Point: the correction is added then */
+        if (i === G.tp - 1 && G.step !== 'endtp' && !G.over) {
+          G.nva = G.nva || {};
+          G.nva[s + '|' + G.tp] = (G.nva[s + '|' + G.tp] || 0) + v - G.nvp[s][i];
+        }
+        G.nvp[s][i] = v;
+        if (i === G.tp - 1) G.mv.vpok = 0;
+      }
+      break;
+    }
     case 'reinf': {
       push();
       const dead = G.ops[1].filter(o => o.inc);

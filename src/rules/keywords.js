@@ -248,7 +248,7 @@ const KW = [
     'Fight',
     'Fight (1AP)',
     'Action',
-    "Select an enemy operative within the active operative's control range; it retaliates. Both players select a melee weapon and roll their attack dice simultaneously. Then, starting with the attacker, they alternate resolving one success. Strike: inflict its damage. Block: discard one of the opponent's unresolved successes (a normal success only blocks a normal one, a critical success blocks either). Each friendly operative that assists improves the Hit stat by 1: it must be within control range of the enemy operative in that fight and not of another enemy operative.",
+    "Select an enemy operative within the active operative's control range; it retaliates. Both players select a melee weapon and roll their attack dice simultaneously. Then, starting with the attacker, they alternate resolving one success. Strike: inflict its damage. Block: discard one of the opponent's unresolved successes (a normal success only blocks a normal one, a critical success blocks either). The action ends when all dice are resolved or one of the two is incapacitated. Each friendly operative that assists improves the Hit stat by 1: it must be within control range of the enemy operative in that fight and not of another enemy operative.",
     CR + '#Fight',
   ],
   [
@@ -418,7 +418,7 @@ const KW = [
     'Vantage',
     'Vantage',
     'Terrain',
-    'Upper levels that operatives can be placed on; also Light terrain. (1) Whenever an operative on Vantage terrain is shooting an operative with an Engage order, its weapon has Accurate 1 if the target is at least 2" lower, or Accurate 2 if at least 4" lower. (2) When it selects a valid target, operatives with a Conceal order at least 2" lower cannot use Light terrain for cover. They keep their cover save, and the defender can retain it as a critical success or retain one additional cover save. (3) For obscured, ignore Heavy terrain connected to the Vantage terrain that the active operative or the target is on.',
+    'Upper levels that operatives can be placed on; also Light terrain. (1) Whenever an operative on Vantage terrain is shooting an operative with an Engage order, its weapon has Accurate 1 if the target is at least 2" lower, or Accurate 2 if at least 4" lower. (2) When it selects a valid target, operatives with a Conceal order at least 2" lower cannot use Light terrain for cover. They keep their cover save, and the defender can retain it as a critical success or retain one additional cover save. (3) For obscured, ignore Heavy terrain connected to the Vantage terrain that the active operative or the target is on. (4) When an operative on Vantage terrain is targeted from below, a rampart above the targeting line is intervening if it is within the target\'s control range.',
     KZR + '#Vantage',
   ],
   [
@@ -925,13 +925,14 @@ function kwify(root, x) {
       }
       if (!frag) frag = document.createDocumentFragment();
       if (i > last) frag.append(s.slice(last, i));
-      const sp = document.createElement('span');
-      sp.className = 'kw' + (k === 'kw|eng' ? ' kwE' : k === 'kw|con' ? ' kwC' : '');
+      const sp = document.createElement('span'),
+        chg = chgOf(k);
+      sp.className = 'kw' + (k === 'kw|eng' ? ' kwE' : k === 'kw|con' ? ' kwC' : '') + (chg ? ' chg' : '');
       sp.dataset.a = 'info';
       sp.dataset.k = k;
       sp.tabIndex = 0;
       sp.setAttribute('role', 'button');
-      sp.title = ((e && e[2]) || t) + ' reveal';
+      sp.title = ((e && e[2]) || t) + ' reveal' + (chg ? ' (changed ' + chgDate(chg) + ')' : '');
       sp.textContent = t;
       frag.append(sp);
       last = i + t.length;

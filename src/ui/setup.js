@@ -161,7 +161,7 @@ function setupProblem0() {
 function setWhy() {
   const w = setupProblem(),
     el = $('setwhy');
-  if (el) el.textContent = w || 'Ready. A game in progress will be replaced.';
+  if (el) el.textContent = w || (g() ? 'Ready. The game in progress will be replaced.' : 'Ready.');
   const b = document.querySelector('[data-a=start]');
   if (b) b.disabled = !!w;
 }

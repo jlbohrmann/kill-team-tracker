@@ -9,7 +9,7 @@
      --screens DIR                        a picture of every screen (use with --only and --size)
      --json FILE                          everything found, for a report
      --file F                             page under test, default source/artifact.html
-   Fault = page scrolls sideways, text cut off, text outside its box, text or controls on top of each other, fields of one row not in line,
+   Fault = page scrolls sideways, text cut off, text outside its box, text squeezed to a word per line, text or controls on top of each other, fields of one row not in line,
    weak contrast (under 4.5:1), selected buttons that look like the others, tap areas under 32 px on phones, "undefined"/"NaN" on the screen. Accepted exceptions: KNOWN below, each with its reason. */
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs'), os = require('os'), unmarked = require('./selected.cjs');
@@ -24,6 +24,8 @@ const KNOWN = [];
 const HOOK = 'function save() {', page0 = fs.readFileSync(FILE, 'utf8');
 if (page0.split(HOOK).length !== 2) throw Error('hook place not found');
 const TMP = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'ktui-')), 'page.html');
+/* the real fonts from fonts/: the replacement font is wider, so rows break at other places than on the phone */
+const FDIR = path.join(__dirname, '..', 'fonts'), FCSS = fs.readFileSync(path.join(FDIR, 'fonts.css'), 'utf8').replace(/url\((.*?\.woff2)\)/g, (m, f) => `url(data:font/woff2;base64,${fs.readFileSync(path.join(FDIR, f)).toString('base64')})`);
 fs.writeFileSync(TMP, page0.replace(HOOK, () => 'window.__ev = s => eval(s);\n' + HOOK));
 
 /* ---------- runs in the page: checks what is visible now ---------- */
@@ -54,6 +56,7 @@ function lib() {
         if (/\bundefined\b|\bNaN\b|\[object |\bnull\b/.test(n.data)) add('broken text', e, n.data);
         const r = document.createRange(); r.selectNodeContents(n);
         const ln = new Set([...r.getClientRects()].filter(q => q.width > 1).map(q => Math.round(q.top))).size; if (ln > n.data.trim().split(/[\s\-–/·]+/).length && !e.closest('a')) add('word broken into pieces', e, ln + ' lines: ' + n.data);
+        const wd = n.data.trim().split(/\s+/).length; if (wd > 3 && ln > 3 && ln > wd * 0.7) add('text squeezed into a narrow column', e, ln + ' lines for ' + wd + ' words: ' + n.data);
         for (const q of r.getClientRects()) if (q.width > 1 && q.height > 1) T.push({ e, n, l: q.left, r: q.right, t: q.top, b: q.bottom, fs: parseFloat(cs(e).fontSize) });
       }
     }
@@ -164,6 +167,7 @@ function screens(mode, variant) {
   const setup = x => { base(x); render(); };
   if (!variant) add(`${mode} setup empty`, () => { base({ npo: [], nnpo: [], crit: '', layout: '' }); S.cfg.p = [0, 1].map(ev('defP')); S.stab = 'p0'; render(); });
   ['gen', 'p0', 'p1'].forEach(t => add(`${mode} setup ${t}`, () => { setup(); S.stab = t; render(); }));
+  if (!variant) ['gen', 'p0', 'p1'].forEach(t => add(`${mode} setup during a game ${t}`, () => { base(); S.cfg.p.forEach(p => Object.assign(p, { ct1: 'Hardy', ct2: 'Aggressive' })); ev('startGame()'); S.view = 'setup'; S.stab = t; render(); }));
   if (!variant) add(`${mode} setup team list open`, () => { setup(); S.stab = 'p0'; render(); document.querySelectorAll('#setup details').forEach(d => (d.open = true)); });
   if (!variant) ['p0', 'p1'].forEach(t => add(`${mode} setup secret ${t}`, () => { setup({ secret: true, ok: [false, false] }); S.stab = t; render(); }));
   if (!variant) tabs(`${mode} before the game, tab`, ['kz', 'ops', 'dice', 'vp', 'ploy', 'rules'], setup);
@@ -290,6 +294,8 @@ const nap = p => p.evaluate(() => window.__ev('kwRun()'));
     await p.addInitScript(lib);
     await p.goto('file://' + TMP);
     await p.addStyleTag({ content: '*{animation:none!important;transition:none!important}' });
+    await p.addStyleTag({ content: FCSS });
+    if (!(await p.evaluate(async () => { const l = await Promise.all([...document.fonts].map(f => f.load().then(() => 1, () => 0))); return l.some(Boolean) && document.fonts.check('16px Barlow'); }))) throw Error('the fonts were not loaded');
     await p.evaluate(s => { window.__mk = eval('(' + s + ')'); }, String(screens));
     return p;
   };

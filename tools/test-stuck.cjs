@@ -1,14 +1,11 @@
 #!/usr/bin/env node
 /* Can every game be played to its end with the controls shown on the page? Plays each mode, mission pack and mission with random taps
    on what the current step (or the setup it sends you to) shows, starting without Crit Op, Tac Op, or confirmed selections.
-   Fails when a step cannot be left, or when a selected button looks like the others (selected.cjs).   node tools/test-stuck.cjs [--file F] [--seeds N] (default 1) [--only pvp|pve|njo|nvs] [--list] [--max N] (taps allowed in one step, default 1500: random taps need up to about 620)
-   --testing  the same games in the testing mode of the app (⋯ menu): one operative that is no leader per team, must end after Turning Point 2 */
+   Fails when a step cannot be left, or when a selected button looks like the others (selected.cjs).   node tools/test-stuck.cjs [--file F] [--seeds N] (default 1) [--only pvp|pve|njo|nvs] [--list] [--max N] (taps allowed in one step, default 1500: random taps need up to about 620) */
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs'), os = require('os'), unmarked = require('./selected.cjs');
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i < 0 ? d : process.argv[i + 1]; };
-const TEST = process.argv.includes('--testing'), APP = path.join(os.tmpdir(), 'kt-app-test.html');
-if (TEST) require('child_process').execFileSync('python3', [path.join(__dirname, 'build.py'), '--app', '--out', APP]);
-const FILE = path.resolve(arg('file', TEST ? APP : path.join(__dirname, '..', 'source', 'artifact.html'))), SEEDS = +arg('seeds', 1), MAX = +arg('max', 1500);
+const FILE = path.resolve(arg('file', path.join(__dirname, '..', 'source', 'artifact.html'))), SEEDS = +arg('seeds', 1), MAX = +arg('max', 1500);
 const HOOK = 'function save() {', page0 = fs.readFileSync(FILE, 'utf8');
 if (page0.split(HOOK).length !== 2) throw Error('hook place not found');
 const TMP = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'ktstuck-')), 'page.html');
@@ -18,7 +15,7 @@ const cfg = (mode, x) => ({
   mode, pack: 'ao26', kz: 'volkus', layout: '', crit: '', mission: 'breach', fr: true, abl: true, secret: false, ok: [false, false], nst: [1, 1], nv: 'strat', nm: 'jo1', amb1: 12, nnpo: [{ k: 'guardian' }, { k: 'guardian' }],
   nem: [0, 1].map(() => (mode === 'nvs' ? { on: true, pre: '', name: '', nick: '', alg: 'IMPERIUM', sz: 'M', beh: 'nG', wp: ['autocannon'], mod: {}, tr: ['armoured'] } : null)),
   npo: [{ id: 'n1', card: 'tb', name: 'Brawler' }, { id: 'n2', card: 'tm', name: 'Marksman' }],
-  p: [['Anna', 'angel-of-death', TEST ? 'iw' : 'cap'], ['Ben', 'plague-marines', TEST ? 'war' : 'champ']].map(([name, team, t], i) => ({ name, team, custom: '', tacArch: '', tac: '', tacCustom: '', ct1: 'Hardy', ct2: 'Aggressive', equip: {}, ploys: [], roster: [op(i + 'a', 'Leader', t)] })), ...x,
+  p: [['Anna', 'angel-of-death', 'cap'], ['Ben', 'plague-marines', 'champ']].map(([name, team, t], i) => ({ name, team, custom: '', tacArch: '', tac: '', tacCustom: '', ct1: 'Hardy', ct2: 'Aggressive', equip: {}, ploys: [], roster: [op(i + 'a', 'Leader', t)] })), ...x,
 });
 (async () => {
   const br = await chromium.launch(), p0 = await br.newPage();
@@ -42,10 +39,10 @@ const cfg = (mode, x) => ({
       crypto.getRandomValues = a => { for (let i = 0; i < a.length; i++) a[i] = Math.floor(Math.random() * 4294967296); return a; };
       window.confirm = () => true; window.open = () => null;
       localStorage.setItem(key, JSON.stringify(s));
-    }, [{ v: 1, view: 'setup', tab: 'rules', cfg: c, g: null, hist: [], tut: { on: false, i: 0, ex: false }, ...(TEST && { test: 1 }) }, seed, TEST ? 'kt-test-v1' : 'kt-tracker-v1']);
+    }, [{ v: 1, view: 'setup', tab: 'rules', cfg: c, g: null, hist: [], tut: { on: false, i: 0, ex: false } }, seed, 'kt-tracker-v1']);
     await p.goto('file://' + TMP);
     await p.evaluate(f => { window.__unmarked = eval('(' + f + ')'); }, String(unmarked));
-    const r = await p.evaluate(async ([MAX, TEST]) => {
+    const r = await p.evaluate(async MAX => {
       const ev = window.__ev, seen = new Set(), R = () => Math.random(), plain = {};
       const sb = document.querySelector('[data-a=start]');
       if (!sb || sb.disabled) return { skip: ev('setupProblem()') };
@@ -53,8 +50,6 @@ const cfg = (mode, x) => ({
       let last = '', n = 0, all = 0, max = 0, wh = '';
       for (;;) {
         const G = ev('S.g'), key = G.tp + ' ' + G.step;
-        /* a mission against NPOs may be decided earlier (G.result, G.mv.end) */
-        if (TEST && (G.tp > 2 || (G.over && G.tp !== 2 && !G.result && !(G.mv && G.mv.end)))) return { stuck: key, why: 'testing mode must end after Turning Point 2', all };
         if (G.over || G.step === 'end' || G.tp > 4) return { ok: 1, all, max, wh, seen: seen.size, plain };
         if (key !== last) { last = key; n = 0; seen.add(key); }
         if (n > max) { max = n; wh = key; }
@@ -76,7 +71,7 @@ const cfg = (mode, x) => ({
         if (e.tagName === 'SELECT') { e.selectedIndex = Math.floor(R() * e.options.length); e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }
         else e.click();
       }
-    }, [MAX, TEST]);
+    }, MAX);
     res.push([name, seed, r, errs]);
     if (process.argv.includes('--list')) console.log(JSON.stringify([name, seed, r, errs]));
     await p.close();

@@ -282,7 +282,7 @@ function showInfo(k, back) {
   if (bk) bk.hidden = !INFO_ST.length;
   $('info-t').textContent = c.t;
   $('info-s').innerHTML = c.s || '';
-  $('info-b').innerHTML = c.h;
+  $('info-b').innerHTML = chgBox(k) + c.h;
   const m = $('info');
   if (m.hidden) INFO_RET = document.activeElement;
   m.hidden = false;

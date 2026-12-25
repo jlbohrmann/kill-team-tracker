@@ -5,6 +5,7 @@ function ssLoad() {
   if (!lateSel()) return;
   const old = S.g,
     h = S.hist,
+    nm = S.sname,
     v = S.view;
   startGame();
   const n = S.g;
@@ -13,6 +14,7 @@ function ssLoad() {
   old.start = n.start;
   S.g = old;
   S.hist = h;
+  S.sname = nm;
   S.view = v;
   log(SSL.logRev);
   if (ssSecret()) setTimeout(() => toast(SSL.revealed), 60);
