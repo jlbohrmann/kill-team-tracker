@@ -164,10 +164,10 @@ st({
   who: AOD,
   h: 'Equipment 1: Portable Barricade',
   fn: () => {
-    eqAdd({ id: 'pbar', t: 'pbar', x: 12.6, y: 7.9, r: 0 });
+    eqAdd({ id: 'pbar', t: 'pbar', x: 12.69, y: 8.82, r: 0 });
     note(
       'eq:pbar',
-      'On the killzone floor, wholly in Angels of Death territory, 2.3" from the doorway of ruin D and clear of the light rubble I. A Sergeant standing right behind it will be hard to hurt from the east.',
+      'On the killzone floor, wholly in Angels of Death territory, 2.2" from the doorway of ruin D and clear of the light rubble I. A Sergeant standing right behind it will be hard to hurt from the east.',
     );
   },
   b: () =>

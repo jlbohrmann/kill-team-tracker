@@ -42,7 +42,7 @@ function draw() {
         [x1, y1, k === 'd' ? 0.01 : 0.005],
         [x0, y1, k === 'd' ? 0.01 : 0.005],
       ].map(proj),
-      k === 'd' ? SIDE[s].cd : `rgba(${SIDE[s].z},.2)`,
+      k === 'd' ? SIDE[s].cd : `rgba(${SIDE[s].z},.32)`,
     ),
   );
   cx.strokeStyle = 'rgba(255,255,255,.06)';
@@ -115,9 +115,10 @@ function draw() {
     {
       const z = e.z || 0,
         ex = {
-          pbar: [1.45, 0, 1.25],
-          mine: [MR, z, z + 0.32],
-          ladder: [0.55, 0, e.h || 2.8],
+          pbar: [0.45, 0, 1.73],
+          ammo: [0.5, 0, 0.45],
+          mine: [0.6, z, z + 0.25],
+          ladder: [0.4, 0, e.h || 2.8],
           banner: [1.0, z, z + 2.4],
           flies: [MR, 0, 0.4],
         }[e.t] || [0.6, z, z + 1];
@@ -125,8 +126,8 @@ function draw() {
       if (e.t === 'ladder') {
         const c = Math.cos(e.r || 0),
           s = Math.sin(e.r || 0),
-          hx = Math.abs(0.55 * s) + Math.abs(0.09 * c) + 0.01,
-          hy = Math.abs(0.55 * c) + Math.abs(0.09 * s) + 0.01;
+          hx = Math.abs(0.4 * s) + Math.abs(0.09 * c) + 0.01,
+          hy = Math.abs(0.4 * c) + Math.abs(0.09 * s) + 0.01;
         CUROB.a = [e.x - hx, e.y - hy, 0, e.x + hx, e.y + hy, e.h || 2.8];
       }
     }
@@ -134,19 +135,15 @@ function draw() {
       const a = e.r || 0,
         c = Math.cos(a),
         s = Math.sin(a),
-        hl = 1.4,
-        th = 0.12;
-      const C = [
-        [-th, -hl],
-        [th, -hl],
-        [th, hl],
-        [-th, hl],
-      ].map(([u, v]) => [e.x + u * c - v * s, e.y + u * s + v * c]);
-      boxFaces({ C, z0: 0.05, z1: 1.25, m: 'shield' }, pk, hi);
+        /* 20 mm wide, 44 mm high, feet 16 mm deep */
+        part = (u0, v0, u1, v1, z0, z1) => boxFaces({ C: [[u0, v0], [u1, v0], [u1, v1], [u0, v1]].map(([u, v]) => [e.x + u * c - v * s, e.y + u * s + v * c]), z0, z1, m: 'shield' }, pk, hi);
+      part(-0.31, -0.39, 0.31, -0.29, 0, 0.14);
+      part(-0.31, 0.29, 0.31, 0.39, 0, 0.14);
+      part(-0.05, -0.39, 0.05, 0.39, 0.14, 1.73);
     } else if (e.t === 'ammo') {
-      prism(e.x, e.y, 0, 0.08, MR, 14, 'base', pk, hi);
-      obox(e.x - 0.3, e.y - 0.22, e.x + 0.3, e.y + 0.22, 0.08, 0.45, 'wood', pk, hi);
-      obox(e.x - 0.22, e.y - 0.15, e.x + 0.22, e.y + 0.15, 0.45, 0.6, 'r#c9a640', pk, hi);
+      /* 25 x 13 mm */
+      obox(e.x - 0.49, e.y - 0.25, e.x + 0.49, e.y + 0.25, 0, 0.25, 'wood', pk, hi);
+      obox(e.x - 0.3, e.y - 0.15, e.x + 0.3, e.y + 0.15, 0.25, 0.4, 'r#c9a640', pk, hi);
     } else if (e.t === 'smoke') {
       const z = e.z || 0;
       prism(e.x, e.y, z, z + 0.25, MR, 10, 'r#bdbdbd', pk, hi);
@@ -154,28 +151,29 @@ function draw() {
     } else if (e.t === 'mine') {
       const z = e.z || 0,
         n0 = faces.length;
-      prism(e.x, e.y, z, z + 0.22, MR, 10, 'mine', pk, hi);
-      prism(e.x, e.y, z + 0.22, z + 0.32, 0.15, 8, 'r#c0392b', pk, hi);
+      /* 30 x 13 mm with three mines */
+      obox(e.x - 0.59, e.y - 0.25, e.x + 0.59, e.y + 0.25, z, z + 0.08, 'mine', pk, hi);
+      [-0.38, 0, 0.38].forEach(x => prism(e.x + x, e.y, z + 0.08, z + 0.2, 0.15, 8, 'r#c0392b', pk, hi));
       if (z && !ortho) for (let k = n0; k < faces.length; k++) faces[k].d -= 3;
     } else if (e.t === 'ladder') {
       const a = e.r || 0,
         c = Math.cos(a),
         s = Math.sin(a);
-      [-0.46, 0.46].forEach(v => {
+      [-0.35, 0.35].forEach(v => {
         const C = [
-          [-0.09, v - 0.09],
-          [0.09, v - 0.09],
-          [0.09, v + 0.09],
-          [-0.09, v + 0.09],
+          [-0.07, v - 0.05],
+          [0.07, v - 0.05],
+          [0.07, v + 0.05],
+          [-0.07, v + 0.05],
         ].map(([u, w]) => [e.x + u * c - w * s, e.y + u * s + w * c]);
         boxFaces({ C, z0: 0, z1: (e.h || 2.8) + 0.25, m: 'lad' }, pk, hi);
       });
       for (let z = 0.35; z < (e.h || 2.8); z += 0.45) {
         const C = [
-          [-0.07, -0.46],
-          [0.07, -0.46],
-          [0.07, 0.46],
-          [-0.07, 0.46],
+          [-0.07, -0.35],
+          [0.07, -0.35],
+          [0.07, 0.35],
+          [-0.07, 0.35],
         ].map(([u, w]) => [e.x + u * c - w * s, e.y + u * s + w * c]);
         boxFaces({ C, z0: z, z1: z + 0.1, m: 'ladd' }, pk, hi);
       }
@@ -226,10 +224,10 @@ function draw() {
     const m = SIDE[sd].m,
       md = m + 'd';
     prism(o.x, o.y, z, z + 0.14, r, 16, 'base', pk, hi);
-    const big = (o.big ? 1.12 : 1) * (r / BR);
+    const big = r / 0.63; // body for a 32 mm base
     prism(o.x, o.y, z + 0.14, z + 0.95 * hs, 0.36 * big, 8, md, pk, hi, Math.PI / 8);
     prism(o.x, o.y, z + 0.95 * hs, z + 1.75 * hs, 0.44 * big, 8, m, pk, hi, Math.PI / 8);
-    prism(o.x, o.y, z + 1.75 * hs, z + 2.08 * hs, 0.2 * Math.max(1, big * 0.8), 8, o.hd || (SIDE[sd].npo ? m : 'skin'), pk, hi);
+    prism(o.x, o.y, z + 1.75 * hs, z + 2.08 * hs, 0.2 * big, 8, o.hd || (SIDE[sd].npo ? m : 'skin'), pk, hi);
     tags.push(o);
   });
   CUROB = null;

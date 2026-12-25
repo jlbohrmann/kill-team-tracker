@@ -24,7 +24,9 @@ Never read or edit `index.html`, `source/`, `download/`, `versions/` (generated,
    and `node tools/test-stuck.cjs --testing`. It uses the steps and checks of the real game, so changes there need nothing extra.
    After changing the layout or adding screens, teams or modes: `node tools/test-ui.cjs` opens every screen on phone and PC and fails on overlaps,
    cut-off text, boxes that stick out and names of rules that open no text (about 2 min; `--only REGEX`, `--size all`, `--shots DIR` marks the fault in a picture, `--hints` lists duplicates and long screens).
-   Map view (zoom, move, turn, recenter; `src/shared/map-view.js`): `node tools/test-map.cjs`.
+   Map view (zoom, move, turn, recenter; `src/shared/map-view.js`; two fingers in 3D: `twoFingers` in `src/shared/fingers.js`): `node tools/test-map.cjs`.
+   The sides of every map are red and blue; a player gets the colour of the selected side in the whole app (`swapped()` in `src/map/mini-map.js`): use `col(s)`, `sideRgb(s)`, never a fixed colour.
+   Heights of operatives in 3D: `src/shared/heights.js`; sizes of equipment: `PLEQ` in `src/rules/placing.js`.
    Markers, equipment and barricades placed on the map: what exists when, official conditions, heights, ladders: `src/rules/placing.js` (tables explained in
    EXTENDING.md, "Things on the map"); questions, panel and list: `src/ui/placing.js`; touch and drawing: `src/map/killzone3d.js` (`PL`). `node tools/test-placing.cjs`
    (2 min, `--only TEXT`, `--part 1/3`, `--shots DIR`). Operatives on the map (voluntary; base sizes, places, "moved"): `src/rules/positions.js`, `--only operatives`. Which maps a mode offers, drop zones and the small pictures: `src/map/mini-map.js`.
@@ -42,7 +44,7 @@ Never read or edit `index.html`, `source/`, `download/`, `versions/` (generated,
    For a pure clean-up, `node tools/test.cjs --compare versions/vN/artifact.html` proves nothing changed; `node tools/stress.cjs --save FILE` before and
    `--compare FILE` after it does the same for all results of the rules.
    Lines of sight on a Volkus map: `node tools/los.cjs ao25-volkus-1 2,11.5 20.6,14.8` (x,y[,height] of both models); after changing a terrain piece: `node tools/los.cjs --check`.
-4. Collect several changes, then release once.
+4. Collect several changes, then release once. Herbert (25 Dec 2026): quick iterations, run only the tests of what was changed; the full suite and `stress.cjs` only when he asks.
 
 ## Release
 1. Publish `source/artifact.html` as `index.html` of artifact `3ab52ccb-271d-485a-af18-ef501fa12636` with `publish_files`

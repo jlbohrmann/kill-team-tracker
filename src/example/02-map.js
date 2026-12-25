@@ -87,7 +87,7 @@ const sides = (a, b, npo) =>
     const m = i ? (npo ? 'npo' : 'p1') : 'p0',
       [c, z] = SCOL[m];
     /* c = lines and names, z = zones on the map (as in nemesis/mission.js), bg = background of a label */
-    return { c, z, cd: `rgba(${z},.375)`, bg: `rgba(${z.split(',').map(v => Math.round(v * 0.6))},.95)`, n, s, m, npo: i && npo ? 1 : 0 };
+    return { c, z, cd: `rgba(${z},.44)`, bg: `rgba(${z.split(',').map(v => Math.round(v * 0.6))},.95)`, n, s, m, npo: i && npo ? 1 : 0 };
   });
 let SIDE = sides(['Angels of Death', 'AoD'], ['Plague Marines', 'PM']);
 /* the colour of a side as text: lighter, so that it is easy to read on the dark background */

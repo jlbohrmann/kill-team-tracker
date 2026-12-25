@@ -2,22 +2,27 @@
    conditions, heights of the terrain, places for ladders, a suggested place. Asking and placing: ui/placing, map/killzone3d */
 /* Fields of a thing, also for the team markers TMKT in rules/tokens (new marker = new entry, see EXTENDING.md):
    k key, n name, sh short name for the map, t what it does, sym symbol (TSYM) or two letters, col its colour, info key of the full rule
-   b     [width, depth, height] of a terrain feature in inches; without it the thing is a round marker with the radius R (20 mm)
+   b     [width, depth, height] of a terrain feature in inches; without it the thing is a round marker with the radius R (20 mm),
+         or with oval: 1 and d: [length, width] an oval one, h0 = its height
    wall  stands upright against a wall;  r = distance its rule uses, drawn as a circle;  tp = removed in the next Ready step
    pick  can be picked up: 1 by the operatives of its player, 2 by all;  lost = picking it up destroys it;  by = operative that carries it from the start
    c     conditions of its place, words of PLCT with their distance in inches;  no = keys that do not count for them;  h = condition that is not on the map
    set   placed before the battle */
 const PLR = 0.4,
   PLM = 0.79;
+/* Sizes of the plastic pieces, no official numbers exist. Herbert's list (25 Dec 2026), the same within 1-4 mm in the listing of a maker of copies
+   (crossfiregames.co): ladder 20 x 95 x 4 mm, razor wire 72 x 10 x 36, heavy barricade 40 wide x 45 high, portable barricade 20 wide x 44 high x 16 with its feet.
+   Herbert's list only: light barricade 50 x 10 x 25 high, ammo cache 25 x 13, mines 30 x 13, smoke 36 x 18.
+   Estimated from the photos: depth of the heavy barricade 13 mm, heights of ammo cache and mines; Comms Device = a 20 mm marker */
 const PLEQ = {
-  ammo: { n: 'Ammo Cache', sym: 'crate', col: '#c9a15a', c: 'own' },
+  ammo: { n: 'Ammo Cache', sym: 'crate', oval: 1, d: [0.98, 0.51], h0: 0.4, col: '#c9a15a', c: 'own' },
   comms: { n: 'Comms Device', sh: 'Comms', sym: 'radio', col: '#6fc3b0', c: 'own' },
-  mines: { n: 'Mines', sym: 'mine', col: '#e08a3c', c: 'own gap2 door2', on: s => mineOn(s) },
-  razor: { n: 'Razor Wire', sh: 'Wire', sym: 'wire', b: [4, 0.5, 0.8], c: 'own floor eq2 door2' },
-  lbar: { n: 'Light Barricade', sh: 'Light bar.', x: 2, sym: 'wall', b: [3, 0.5, 1.25], c: 'own floor eq2 door2' },
-  hbar: { n: 'Heavy Barricade', sh: 'Heavy bar.', sym: 'bricks', b: [3, 0.5, 2.25], c: 'dz4 floor eq2 door2' },
-  pbar: { n: 'Portable Barricade', sh: 'Portable', sym: 'cart', b: [2.8, 0.25, 1.25], c: 'own floor eq2 door2', mv: 'floor eq2 door2' },
-  ladder: { n: 'Ladder', x: 2, sym: 'ladder', b: [1, 0.2, 3.75], wall: 1, c: 'own eq2 door1' },
+  mines: { n: 'Mines', sym: 'mine', oval: 1, d: [1.18, 0.51], h0: 0.16, col: '#e08a3c', c: 'own gap2 door2', on: s => mineOn(s) },
+  razor: { n: 'Razor Wire', sh: 'Wire', sym: 'wire', b: [2.83, 0.4, 1.42], c: 'own floor eq2 door2' },
+  lbar: { n: 'Light Barricade', sh: 'Light bar.', x: 2, sym: 'wall', b: [1.97, 0.4, 0.98], c: 'own floor eq2 door2' },
+  hbar: { n: 'Heavy Barricade', sh: 'Heavy bar.', sym: 'bricks', b: [1.57, 0.5, 1.77], c: 'dz4 floor eq2 door2' },
+  pbar: { n: 'Portable Barricade', sh: 'Portable', sym: 'cart', b: [0.79, 0.63, 1.73], c: 'own floor eq2 door2', mv: 'floor eq2 door2' },
+  ladder: { n: 'Ladder', x: 2, sym: 'ladder', b: [0.79, 0.16, 3.74], wall: 1, c: 'own eq2 door1' },
 };
 /* what mission actions (key = action), gambits (gam:) and incapacitated enemies (inc:) of the ops leave behind; x = how many */
 const PLOV = {
@@ -90,7 +95,7 @@ const opOfAct = (k, s) => (((opCrit() || {}).act || []).some(d => d.k === k) ? S
 /* own markers without a rule behind them (ops that are not stored, own teams) */
 const plFreeM = k => ({ k, n: 'Marker ' + k.slice(4), sym: 'dot', col: PLCOL, pick: 2, free: 1 });
 const plFree = s => ((g() && g().tmk) || []).filter(m => m.s === s && /^free/.test(m.k)).map(m => plFreeM(m.k));
-/* all things of a player; s = -1: objective markers that are not where the map shows them, or that the players place themselves */
+/* all things of a player; s = -1: objective markers that are not where the map shows them, or that the players may move */
 function tmkDefs(s) {
   if (!g()) return [];
   if (s < 0) return plObj();
@@ -279,17 +284,17 @@ function plAuto(e) {
   if (l.length === 1 && !g().plOff) e.w = l[0][0];
 }
 /* ---------- objective markers ---------- */
-/* missions whose objective markers the players place themselves; the map shows an example or, in Preliminary Ops, one of the Approved Ops maps.
+/* Objective markers stand where the map shows them, nobody is asked to place them. In these Nemesis missions the rules let the players set them up
+   (the map is only an example): there a marker can be moved after a tap on it.
    c(i, w) = conditions of marker i; w = its owner on the map, 2 = centre, null = the map does not tell */
 const PLMK = {
-  prelim: (i, w) => (w === 2 ? 'line side2' : 'own near3 same5 side2'),
   no1: (i, w) => (w === 2 ? 'line edge6' : 'own dzgap3 edge3 same3'),
   no3: () => 'cross edge3 own',
   no4: i => (i ? 'own dzgap2' : 'dz0') + ' edge2 same4',
 };
 const plMkSet = () => {
   const G = g();
-  return !G ? null : nem() ? PLMK[G.nm] : !pve() && S.cfg.pack === 'prelim' ? PLMK.prelim : null;
+  return !G ? null : nem() ? PLMK[G.nm] : null;
 };
 /* missions whose objective markers can be picked up with the normal action (Energy Cells has its own mission action) */
 const plMkPick = () => nemOnMap('arc1') || nemOnMap('arc2');
@@ -582,9 +587,9 @@ function plRails() {
             u0 = Math.min(...us),
             u1 = Math.max(...us),
             X = p.ax === 'x',
-            good = (u, z) => z0 <= z + 0.1 && !(p.gate && z < p.gate[3] && u + 0.5 > p.gate[0] && u - 0.5 < p.gate[2]) && [-0.4, -0.2, 0, 0.2, 0.4].every(d => top(p.o, u + d) >= z + PLUP);
-          side(X, p.a[0], -1, X ? 0 : 270, u0 + 0.5, u1 - 0.5, good);
-          side(X, p.a[1], 1, X ? 180 : 90, u0 + 0.5, u1 - 0.5, good);
+            good = (u, z) => z0 <= z + 0.1 && !(p.gate && z < p.gate[3] && u + 0.4 > p.gate[0] && u - 0.4 < p.gate[2]) && [-0.38, -0.2, 0, 0.2, 0.38].every(d => top(p.o, u + d) >= z + PLUP);
+          side(X, p.a[0], -1, X ? 0 : 270, u0 + 0.4, u1 - 0.4, good);
+          side(X, p.a[1], 1, X ? 180 : 90, u0 + 0.4, u1 - 0.4, good);
         } else if (p.m === 'dark') {
           const [x0, y0, x1, y1] = plBB(p.b),
             good = (u, z) => p.z[0] <= z + 0.1 && p.z[1] >= z + PLUP;

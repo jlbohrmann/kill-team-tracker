@@ -74,14 +74,15 @@ const cfg = (mode, x) => ({
   await p.k('[data-a=map-chg]'); ok((await maps()) === on1('ao26'), 'the map can be changed in the setup of the battle: ' + (await maps()));
   await p.k('#step [data-a=map][data-v="ao26-volkus-3"]'); ok((await mapLine()) === 'AO 2026 · map 3' && !(await maps()), 'the chosen map stands in one line');
   await p.k('[data-a=map-chg]'); await p.k('#step [data-a=map][data-v="ao26-volkus-3"]'); ok((await mapLine()) === 'AO 2026 · map 3' && !(await maps()), '“Change map”, then the same map again: it stays');
-  ok(await p.ev(() => Object.values(dzEl(curLay())).filter(x => x === 'DROP ZONE').length === 2), 'the sides are open before the choice');
+  ok(await p.ev(() => Object.values(dzEl(curLay())).filter(x => x === 'RED SIDE' || x === 'BLUE SIDE').length === 2), 'the sides are open before the choice');
   await p.k('[data-a=setupwin][data-s="0"]'); if ((await p.g()).setupWin !== 0) await p.k('[data-a=setupwin][data-s="0"]');
-  ok((await p.dis('[data-a=next]')) && /must select a drop zone/.test(await p.locator('#step .nx').innerText()), 'the drop zone has to be selected');
+  ok((await p.dis('[data-a=next]')) && /must select a side of the map/.test(await p.locator('#step .nx').innerText()), 'the drop zone has to be selected');
   await p.shot('dz', '#step');
   for (const v of [0, 1]) {
     await p.k(`[data-a=ss-dz][data-v="${v}"]`);
-    const r = await p.ev(() => { const L = curLay(), y = L.dz.ax === 'y', e = dzEl(L), t = document.querySelector('[data-a=ss-dz].on span').innerText; return [e[y ? 'b' : 'l'], e[y ? 't' : 'r'], e.c[y ? 'b' : 'l'], t, y, pname(0), pname(1)]; });
-    ok(r[0] !== r[1] && r[2] === (r[0] === r[5].toUpperCase() ? '224,72,62' : '65,169,201') && (r[4] ? r[3].toUpperCase() === `${r[1]} ABOVE, ${r[0]} BELOW` : r[3].toUpperCase() === `${r[0]} LEFT, ${r[1]} RIGHT`), 'name and colour of each side on the map: ' + r.join(' | '));
+    /* the red side of the map is always the orange one of the printed map; its owner is red in the whole app */
+    const r = await p.ev(() => { const L = curLay(), y = L.dz.ax === 'y', e = dzEl(L), k = [y ? 'b' : 'l', y ? 't' : 'r'][L.dz.sw ? 1 : 0], t = document.querySelector('[data-a=ss-dz].on').innerText; return [e.c[k], e[k], t.replace(/\s+/g, ' '), col(S.g.dzo), col(1 - S.g.dzo), sideRgb(S.g.dzo), pname(S.g.dzo)]; });
+    ok(r[0] === '224,72,62' && r[1] === r[6].toUpperCase() && r[2] === (v ? 'Blue ' : 'Red ') + 'Anna' && r[3] === 'var(--p0)' && r[4] === 'var(--p1)' && r[5] === r[0], 'name and colour of each side on the map: ' + r.join(' | '));
   }
   ok(!(await p.dis('[data-a=next]')), 'map and drop zone chosen: the game goes on');
   await p.k('[data-a=map-chg]'); await p.k('#step [data-a=map][data-v="ao26-volkus-5"]'); ok((await p.g()).dzo == null && (await p.dis('[data-a=next]')), 'another map: the drop zone is selected again');
@@ -278,7 +279,7 @@ const cfg = (mode, x) => ({
   /* ---------- joint ops ---------- */
   p = await open(cfg('pve'), { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
   await p.k('[data-a=start]'); ok(await p.dis('[data-a=next]'), 'Joint Ops: the player selects a drop zone first'); await p.k('[data-a=ss-dz][data-v="1"]');
-  ok(await p.ev(() => { const e = dzEl(curLay()), L = curLay(), lo = lowSide(L, 1); return Object.values(e).filter(x => typeof x === 'string').sort().join() === [pname(0), pname(1)].map(x => x.toUpperCase()).sort().join() && e.c[L.dz.ax === 'y' ? 'b' : 'l'] === sideRgb(lo) && sideRgb(1) === '156,194,91'; }), 'Joint Ops: both sides are named on the map, NPOs in green');
+  ok(await p.ev(() => { const e = dzEl(curLay()), L = curLay(), lo = lowSide(L, 1); return Object.values(e).filter(x => typeof x === 'string').sort().join() === [pname(0), pname(1)].map(x => x.toUpperCase()).sort().join() && e.c[L.dz.ax === 'y' ? 'b' : 'l'] === zoneRgb(lowZone(L)) && col(0) === 'var(--p1)' && sideRgb(1) === '156,194,91'; }), 'Joint Ops: both sides are named on the map, the player has the colour of the side, NPOs are green');
   await p.k('[data-a=next]'); await p.k('[data-a=next]'); await p.dep(); await p.k('[data-a=next]');
   await p.k('[data-a=ro-roll]'); if ((await p.g()).init !== 1) await p.k('[data-a=rollwin][data-s="1"]');
   await p.k('[data-a=next]'); await p.k('[data-a=next]');

@@ -20,7 +20,7 @@ DC.drd = {
     ['Defenders of the Imperium', 'IMPERIUM allegiance trait: whenever it is shot while wholly within your territory, one of its defence dice is retained as a normal success without rolling (in addition to any cover save).'],
     ['Implacable', 'Nemesis trait: ignore changes to its weapon stats from being injured.'],
   ].concat(NEMCORE),
-  op: { hd: 'p0', hs: 1.7 },
+  op: { hd: 'p0' },
 };
 DC.sk = {
   n: 'Screamer-Killer "The Deathdirge of Varl"',
@@ -44,7 +44,7 @@ DC.sk = {
     ['Fury', 'Nemesis trait: its melee weapons have Ceaseless (if they already have it, Relentless instead); its ranged weapons hit 1 worse (already included above).'],
     ['APL from the card', 'Activated only by NPO activation cards 11-13, with APL 3. No more than twice and 12" of movement per Turning Point.'],
   ].concat(NEMCORE),
-  op: { hd: 'bone', hs: 1.8 },
+  op: { hd: 'bone' },
 };
 const TYB = ['Brawler', 'Engage if it will Fight or Charge in this activation, otherwise Conceal. 1. Fight. 2. Charge the closest player operative by the shortest route. 3. Reposition towards it, to cover if possible. 4. Dash towards it, to cover if possible.'];
 const TYM = ['Marksman', 'Engage if it will Shoot in this activation, otherwise Conceal. 1. Fall Back, ideally to a spot with an unobscured valid target. 2. Shoot. 3. Reposition, ideally to such a spot, otherwise to a spot that helps the NPOs win the mission. 4. Dash, as for Reposition.'];

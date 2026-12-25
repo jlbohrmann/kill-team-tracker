@@ -60,7 +60,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const lastTP = () => (S.test ? 2 : cpve() ? Infinity : 4);
 const pve = () => ML(S.cfg.mode) === 'pve' || ML(S.cfg.mode) === 'njo';
 const PK = () => PACKS[(MODES[S.cfg.mode] || {}).pack || (pve() ? 'joint' : ML(S.cfg.mode) === 'nvs' ? 'nemo' : S.cfg.pack)] || PACKS.ao26;
-const col = s => (s === 2 ? 'var(--tp)' : s == 1 && pve() ? 'var(--npo)' : s ? 'var(--p1)' : 'var(--p0)');
+const col = s => (s === 2 ? 'var(--tp)' : s == 1 && pve() ? 'var(--npo)' : !!s !== swapped() ? 'var(--p1)' : 'var(--p0)');
 const pname = s =>
   s === 2
     ? nThirdName()

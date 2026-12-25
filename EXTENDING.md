@@ -91,15 +91,15 @@ arrow buttons, heights, undo, list in the Killzone tab):
 | Marker of a team | `markers` of the team, or `TMKT` in `src/rules/tokens.js` | `eq: 'Name', set: 1` (faction equipment) in the step Set up; `ploy: 'Name'` right after the ploy; without them it is only offered in the Killzone tab |
 | Marker of a mission action; of a Strategic Gambit (`gam:Op`); of an incapacitated enemy (`inc:Op`) | `PLOV` in `src/rules/placing.js` | right after the action, the gambit or the attack |
 | An action that concerns one of several markers | `PLWH`, same file | "Which one?" |
-| Objective markers that the players place themselves | `PLMK`, same file | when the killzone is chosen |
+| Objective markers that the players may move (Nemesis missions whose map is only an example) | `PLMK`, same file | never: they stand where the map shows them, a tap offers “Move it” |
 
 ```js
   Banner: { n: 'Banner', sym: 'flag', pick: 2, c: 'foe side5', h: 'within control range of the operative' },
-  wall: { n: 'Heavy Barricade', sh: 'Heavy bar.', sym: 'bricks', b: [3, 0.5, 2.25], c: 'dz4 floor eq2 door2' },
+  wall: { n: 'Heavy Barricade', sh: 'Heavy bar.', sym: 'bricks', b: [1.57, 0.5, 1.77], c: 'dz4 floor eq2 door2' },
 ```
 
 - `n` name, `sh` short name for the map, `sym` and `col` symbol and colour as above, `x` how many of them, `r` distance circle in inches.
-- `b: [width, depth, height]` in inches: a terrain feature that can be turned; without `b` it is a round marker. `wall: 1`: it stands against a wall (ladders).
+- `b: [width, depth, height]` in inches: a terrain feature that can be turned; without `b` it is a round marker (20 mm), or an oval one with `oval: 1, d: [length, width], h0: height`. `wall: 1`: it stands against a wall (ladders).
 - `c`: the conditions as words with their distance, `own` / `foe` = wholly within the territory, `dz4` = within 4" of the drop zone, `floor`, `gap2` other markers,
   `eq2` other equipment terrain, `door2`, `mid2` centreline, `side5` neutral edges, `edge3` all edges, `same4` markers of the same kind. All words: `PLCT` in the same file;
   a new condition is one line there. `h`: a condition that the app cannot see, it is only shown.
@@ -107,7 +107,7 @@ arrow buttons, heights, undo, list in the Killzone tab):
 
 Operatives can be placed as well (`src/rules/positions.js`): voluntary, the app never asks for it, because it is only an overview and a way to
 set up the table again another day. It is possible at every stage of a game as soon as the operatives are known (`posCan`), also on the empty board
-of a game without a map; a button below every step leads there. New teams, NPOs and modes need nothing but `base`. The place belongs to the
+of a game without a map; a button below every step leads there. New teams, NPOs and modes need nothing but `base`; the height in the 3D view follows from it, exceptions stand in `src/shared/heights.js`. The place belongs to the
 operative (`o.at`), so saving, undo and the backup work by themselves. An operative that is out of play disappears from the map and is only named:
 in the list, and with its number beside the name of its side on the map if it is incapacitated. An action with a move marks the place as
 old; a rule that moves an operative without a normal action calls `posMove(o)`.

@@ -71,7 +71,7 @@ function mapView(size, board, pad) {
         let da = n.t - two.t;
         da -= Math.round(da / (2 * Math.PI)) * 2 * Math.PI;
         n.tw = two.tw + da;
-        n.on = two.on || Math.abs(n.tw) > 0.2;
+        n.on = two.on || Math.abs(n.tw) > 0.12;
         const o = calc(goal),
           q = from(o, two.x, two.y);
         if (n.on) goal.a += da;

@@ -42,7 +42,7 @@ function renderStep() {
           b =
             `<p>Set up the killzone <b>${esc(KZ[C.kz].n)}</b>.</p>` +
             mapStep() +
-            ck(['Set up the terrain' + (effLay() ? ' as shown on the map' : ''), 'Mission: ' + esc(MISSIONS[C.mission][0]) + ' – place objective markers']);
+            ck(['Set up the terrain' + (effLay() ? ' as shown on the map' : ''), 'Mission: ' + esc(MISSIONS[C.mission][0]) + ' – put the objective markers where the map shows them']);
           break;
         }
         {
@@ -58,14 +58,14 @@ function renderStep() {
                 'Crit Op: the player with the initiative rolls a D3: 1 Secure, 2 Loot, 3 Transmission. Selected: <b>' +
                   esc(cr || 'not yet decided') +
                   '</b>',
-                'Objective markers: the player without the initiative places one on the centreline, more than 2" from neutral killzone edges. Then one per player, the player with the initiative first: wholly within different territories, within 3" of the centreline, more than 5" from other markers and more than 2" from neutral killzone edges',
+                effLay() ? 'Put the objective markers where the map shows them' : 'Objective markers: the player without the initiative places one on the centreline, more than 2" from neutral killzone edges. Then one per player, the player with the initiative first: wholly within different territories, within 3" of the centreline, more than 5" from other markers and more than 2" from neutral killzone edges',
               ]) +
               d3Html('<b>Crit Op</b>', 'crit');
           } else
             b =
               `<p>Set up the killzone <b>${esc(KZ[C.kz].n)}</b>.</p>` +
               mapStep() +
-              ck(['Set up the terrain as shown on the map', 'Agree on the Crit Op: <b>' + esc(C.crit || 'not yet decided') + '</b>. Place objective markers on the floor']) +
+              ck(['Set up the terrain as shown on the map', 'Agree on the Crit Op: <b>' + esc(C.crit || 'not yet decided') + '</b>. Put the objective markers where the map shows them']) +
               ssCritPick() +
               iniBox;
         }

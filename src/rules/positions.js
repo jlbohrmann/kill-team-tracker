@@ -44,11 +44,11 @@ function posShort(s, o) {
 }
 /* up to the set up: wholly within the own drop zone. A Nemesis may be too big for it, NPOs of the Nemesis missions stand where the mission says */
 const posZone = (s, o) => /^pre-(setup|select|deploy)$/.test(g().step) && plMap() && s < 2 && !o.nem && !(nem() && s === 1 && pve());
-/* the operative as a thing: i = its number, d = length and width of its base in inches, l = sizes to choose from */
+/* the operative as a thing: i = its number, d = length and width of its base in inches, tall = its height, l = sizes to choose from */
 function posM(s, { o, i }, bs) {
   const B = baseOf(s, o, bs),
     d = B.d.map(v => v / 25.4);
-  return { k: POSK + o.id, op: o, i: i + 1, n: o.name, sh: posShort(s, o), d, R: d[0] / 2, oval: d[0] !== d[1], mm: B.d, l: B.l, c: (posZone(s, o) ? 'dz ' : '') + 'base' };
+  return { k: POSK + o.id, op: o, i: i + 1, n: o.name, sh: posShort(s, o), d, R: d[0] / 2, oval: d[0] !== d[1], tall: opTall(o.fix ? NFIX[o.fix].n : o.dc && NPOD[o.dc] ? NPOD[o.dc][1] : (tplOf(s, o) || {}).n || o.name, Math.min(...B.d)), mm: B.d, l: B.l, c: (posZone(s, o) ? 'dz ' : '') + 'base' };
 }
 const posFind = (s, k) => posList(s).find(x => x.k === k);
 const posDef = (s, k, bs) => {

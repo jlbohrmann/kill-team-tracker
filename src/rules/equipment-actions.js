@@ -211,7 +211,7 @@ function smkSet(id, v) {
 const smkMarks = s =>
   smkAll()
     .filter(x => x.s === s)
-    .map((x, i) => ({ k: 'smk' + x.id, n: 'Smoke' + (i ? ' ' + (i + 1) : ''), t: 'Operatives wholly within 1" of it are obscured to operatives more than 2" away, and the other way round.', sym: 'cloud', col: '#c9d3d9', r: 1, info: 'eq|smoke' }));
+    .map((x, i) => ({ k: 'smk' + x.id, n: 'Smoke' + (i ? ' ' + (i + 1) : ''), t: 'Operatives wholly within 1" of it are obscured to operatives more than 2" away, and the other way round.', sym: 'cloud', col: '#c9d3d9', oval: 1, d: [1.42, 0.71], h0: 0.7, r: 1, info: 'eq|smoke' }));
 /* Smoke in the conditions of a shot: D().cond.smk = 't' the target is wholly within smoke, 's' only the shooter. No effect within 2" */
 const smkOn = () => {
   const c = condNow();

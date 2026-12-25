@@ -16,14 +16,20 @@ const mapWhy = () => (effLay() || mapNone() || !mapSlots().length ? '' : 'Choose
 /* player on the low side of the map (left or bottom edge), null = not decided; o = player with the orange side of the printed map */
 const lowSide = (L, o) => (o == null || !L.dz ? null : !!L.dz.sw !== (o === 1) ? 1 : 0);
 const dzNow = () => (g() && !nem() ? g().dzo : null);
-/* colours on the map: red = player 1, blue = player 2, green = NPOs, purple = third side, sand = nobody's or not decided yet */
+/* The two sides of every map are red (orange on the printed map) and blue. Whoever selects a side has its colour in the whole app: swapped() = Player 1 is
+   blue and Player 2 is red. Without a decision Player 1 is red. NPOs are green, a third side is purple, sand = nobody's */
+const swapped = () => S.view === 'game' && !!g() && (nem() ? nOrange() : effLay() ? dzNow() : null) === 1;
 const NEU = '236,226,200';
 const SIDEC = [['224,72,62', '190,56,46'], ['65,169,201', '36,120,152'], ['197,139,224', '128,78,156'], ['156,194,91', '84,120,36']];
-const sideC = s => SIDEC[s === 1 && pve() ? 3 : s];
+const sideC = s => SIDEC[s === 1 && pve() ? 3 : s < 2 && swapped() ? 1 - s : s];
 const sideRgb = s => (s == null || s < 0 ? NEU : sideC(s)[0]);
 /* darker, behind white writing */
 const sideDark = s => sideC(s)[1];
-/* names of the two sides at the edges of the map (l, r, t, b), in the colour of the player (c); s = whose side it is */
+/* the two sides of the map: 0 = red, 1 = blue; which of them is on the low side */
+const ZONEN = ['Red', 'Blue'];
+const zoneRgb = i => SIDEC[i][0];
+const lowZone = L => (L.dz && L.dz.sw ? 1 : 0);
+/* names of the two sides at the edges of the map (l, r, t, b), in the colour of the side (c); s = whose side it is */
 function dzEl(L) {
   if (nem() || !L || !L.dz || L.zn || L.empty) return null;
   const lo = lowSide(L, dzNow()),
@@ -31,26 +37,26 @@ function dzEl(L) {
     e = { c: {}, s: {} };
   [y ? 'b' : 'l', y ? 't' : 'r'].forEach((k, i) => {
     e.s[k] = lo == null ? null : i ? 1 - lo : lo;
-    e[k] = lo == null ? 'DROP ZONE' : pname(e.s[k]).toUpperCase();
-    e.c[k] = sideRgb(e.s[k]);
+    const z = i ? 1 - lowZone(L) : lowZone(L);
+    e[k] = lo == null ? ZONEN[z].toUpperCase() + ' SIDE' : pname(e.s[k]).toUpperCase();
+    e.c[k] = zoneRgb(z);
   });
   return e;
 }
 /* ---------- the picture ---------- */
 const MMC = {};
-/* id = layout, o = player with the orange side of the printed map, null = not decided */
-function miniMap(id, o) {
+/* id = layout */
+function miniMap(id) {
   const L = offLay(id);
   if (!L) return '';
   const w = L.bw || 30,
     h = L.bh || 22,
-    lo = lowSide(L, o),
-    a = sideRgb(lo),
-    b = sideRgb(lo == null ? null : 1 - lo),
+    a = zoneRgb(lowZone(L)),
+    b = zoneRgb(1 - lowZone(L)),
     R = (x0, y0, x1, y1, c) => `<rect x="${x0}" y="${h - y1}" width="${x1 - x0}" height="${y1 - y0}" fill="rgba(${c})"/>`;
   let z = '';
   if (L.zn) {
-    const pal = sidePal(o);
+    const pal = nemZn();
     z = L.zn.map(q => (pal[q[4]] ? `<rect x="${q[0]}" y="${h - q[3]}" width="${q[2] - q[0]}" height="${q[3] - q[1]}" fill="${pal[q[4]]}"/>` : '')).join('');
   } else {
     const d = +L.dz.d || 3,
@@ -101,7 +107,7 @@ function mapPick() {
   return `<div class="box mpk"><h3>Map${ib('su|map', 'About the maps')}</h3>${
     G.length > 1 ? `<div class="wr" role="group">${G.map(k => `<button type="button" data-a="map-tab" data-v="${k}" class="${k === tab ? 'on' : ''}">${esc(PKS[k] || k)}</button>`).join('')}</div>` : ''
   }<div class="mpg">${l
-    .map(([id, n]) => `<button type="button" data-a="map" data-v="${id}" class="mpb${id === cur ? ' on' : ''}" aria-pressed="${id === cur}" aria-label="${esc(n)}">${miniMap(id, dzNow())}<span>Map ${id.split('-')[2]}</span></button>`)
+    .map(([id, n]) => `<button type="button" data-a="map" data-v="${id}" class="mpb${id === cur ? ' on' : ''}" aria-pressed="${id === cur}" aria-label="${esc(n)}">${miniMap(id)}<span>Map ${id.split('-')[2]}</span></button>`)
     .join('')}</div><div class="row">${l.length > 1 ? '<button type="button" data-a="map-rnd">🎲 Random map</button>' : ''}${
     mapAny() ? `<button type="button" data-a="map" data-v="none" class="${mapNone() ? 'on' : ''}">No map</button>` : ''
   }</div></div>`;
@@ -109,12 +115,12 @@ function mapPick() {
 /* setup of the battle: the choice, or the chosen map in one line */
 const mapStep = () =>
   !MAPCHG && (effLay() || mapNone())
-    ? `<p class="row">Map: <b>${effLay() ? esc(layName(effLay())) : 'none'}</b><button type="button" class="mini" data-a="map-chg">Change map</button></p>${plMkBox()}`
+    ? `<p class="row">Map: <b>${effLay() ? esc(layName(effLay())) : 'none'}</b><button type="button" class="mini" data-a="map-chg">Change map</button></p>`
     : mapPick();
 /* a game that goes on without a map: the choice stands in the Killzone tab (otherwise in the setup and in the first step) */
 const mapLate = () => !effLay() && !mapNone() && !!g() && S.view === 'game' && g().step !== 'pre-setup';
 /* the map of a Nemesis mission: nothing to choose */
-const mapOne = () => (effLay() ? `<div class="mpg one"><div class="mpb">${miniMap(effLay(), nOrange())}</div></div>` : '');
+const mapOne = () => (effLay() ? `<div class="mpg one"><div class="mpb">${miniMap(effLay())}</div></div>` : '');
 function mapSet(id) {
   const G = g(),
     keep = MAPCHG && id === (effLay() || S.cfg.layout); // “Change map”, then the same map again
@@ -151,26 +157,23 @@ function mapNote() {
   }</p><p>Terrain, drop zones and objective markers follow the official maps. The Killzone tab shows the map in 3D and from above.</p>`;
 }
 /* ---------- choice of the drop zone, in the setup of the battle ---------- */
-/* two pictures of the map with the sides in the colours of the players: l = [player with the orange side, text], cur = the chosen one */
-const dzPics = (act, l, cur) =>
-  `<div class="mpg two">${l.map(([o, t]) => `<button type="button" data-a="${act}" data-v="${o}" class="mpb${cur === o ? ' on' : ''}" aria-pressed="${cur === o}">${miniMap(effLay(), o)}<span>${t}</span></button>`).join('')}</div>`;
+/* the map and two buttons, red and blue: player w selects, o = player who has the red side now. The value of a button is the player who gets red */
 const sideName = s => `<b style="color:${col(s)}">${esc(pname(s))}</b>`;
+const sidePick = (act, w, o) =>
+  `<div class="mpg one"><div class="mpb">${miniMap(effLay())}</div></div><div class="zpk" role="group" aria-label="Side of the map">${[0, 1]
+    .map(z => {
+      const v = z ? 1 - w : w,
+        s = o == null ? null : z ? 1 - o : o;
+      return `<button type="button" data-a="${act}" data-v="${v}" class="${v === o ? 'on' : ''}" aria-pressed="${v === o}" style="--z:rgb(${SIDEC[z][1]})"><b>${ZONEN[z]}</b><span>${s == null ? '&nbsp;' : esc(pname(s))}</span></button>`;
+    })
+    .join('')}</div>`;
 function dzPick() {
-  const G = g(),
-    L = curLay();
+  const G = g();
   if (nem() || !effLay() || (!pve() && G.setupWin == null)) return '';
-  const w = pve() ? 0 : G.setupWin,
-    n = sideName;
-  return `<div class="box"><h3>Drop zones</h3><p class="sm">${pve() ? `Which drop zone do you take? ${n(1)} get the other one.` : `${n(w)} has the initiative and selects a drop zone. ${n(1 - w)} gets the other one.`}</p>${dzPics(
-    'ss-dz',
-    [0, 1].map(o => {
-      const lo = lowSide(L, o);
-      return [o, L.dz.ax === 'y' ? `${n(1 - lo)} above, ${n(lo)} below` : `${n(lo)} left, ${n(1 - lo)} right`];
-    }),
-    G.dzo,
-  )}</div>`;
+  const w = pve() ? 0 : G.setupWin;
+  return `<div class="box"><h3>Which side of the map?</h3><p class="sm">${pve() ? 'Select your colour.' : `${sideName(w)} has the initiative and selects a colour.`} The other side goes to ${sideName(1 - w)}. The colour of a side is also the colour of its player${pve() ? '; NPOs stay green' : ''}.</p>${sidePick('ss-dz', w, G.dzo)}</div>`;
 }
 const dzWhy = () => {
   const G = g();
-  return nem() || !effLay() || G.dzo != null || (!pve() && G.setupWin == null) ? '' : pve() ? 'Select your drop zone.' : pname(G.setupWin) + ' (initiative) must select a drop zone first.';
+  return nem() || !effLay() || G.dzo != null || (!pve() && G.setupWin == null) ? '' : pve() ? 'Select your side of the map.' : pname(G.setupWin) + ' (initiative) must select a side of the map first.';
 };

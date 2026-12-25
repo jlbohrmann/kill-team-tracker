@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v41 (2026-12-25)
+- Artifact version: `1798162801-9c21`
+- Artifact SHA-256: `b85147704d192f54…`
+- Map sides red and blue with choice by colour, fixed objective markers, terrain switch, one finger moves and two fingers turn, height steps, sizes of equipment and operatives
+
 ## v40 (2026-12-24)
 - Artifact version: `1798121598-6df5`
 - Artifact SHA-256: `8981bb93db9cd334…`
