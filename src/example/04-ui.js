@@ -100,8 +100,8 @@ function build() {
   st.textContent = CSS;
   document.head.appendChild(st);
   const HINT = [
-    'Tap anything · drag rotates · two fingers, Shift-drag or ✋ move · scroll zooms',
-    'Tap anything · drag moves · scroll or two fingers zoom · twist or Shift-drag turns',
+    'Tap anything · one finger moves · two fingers zoom, turn and tilt · mouse: scroll zooms, Shift-drag turns',
+    'Tap anything · one finger moves · two fingers zoom and turn · mouse: scroll zooms, Shift-drag turns',
   ];
   const d = document.createElement('div');
   d.id = 'kx';
@@ -111,7 +111,7 @@ function build() {
   d.innerHTML = `<div class="kx-top"><h2>Example game</h2><select id="kx-scn" aria-label="Choose the example mission">${SCNL.map(k => `<option value="${k}">${esc(SCN[k].n)}</option>`).join('')}</select><span class="ph" id="kx-ph"></span><span class="sp"></span><button id="kx-view">Map view</button><button id="kx-close">✕ Close</button></div>
  <div class="kx-main"><div class="kx-stage"><canvas id="kx-cv" aria-label="3D killzone of the example game"></canvas><div class="kx-pop" id="kx-pop" hidden></div>
  <details class="kx-legend"><summary aria-label="Explain the colours" title="Explain the colours">i</summary><div id="kx-legend"></div></details>
- <div class="kx-camb"><button id="kx-zout" aria-label="Zoom out" title="Zoom out">−</button><button id="kx-zin" aria-label="Zoom in" title="Zoom in">＋</button><button id="kx-pan" aria-pressed="false" title="One finger moves the view instead of rotating it">✋ Move</button><button id="kx-turn" title="Turn the view by a quarter">↻ 90°</button><button id="kx-ctr" title="Back to the camera of this step">⌖ Recenter</button></div>
+ <div class="kx-camb"><button id="kx-zout" aria-label="Zoom out" title="Zoom out">−</button><button id="kx-zin" aria-label="Zoom in" title="Zoom in">＋</button><button id="kx-turn" title="Turn the view by a quarter">↻ 90°</button><button id="kx-ctr" title="Back to the camera of this step">⌖ Recenter</button></div>
  <div class="kx-hint">${HINT[0]}</div></div>
  <div class="kx-side"><div class="kx-sb" id="kx-sb"></div><div class="kx-step" id="kx-step" aria-live="polite"></div>
  <div class="kx-nav"><button id="kx-prev" aria-label="Back">←<span class="kx-bt"> Back</span></button><select id="kx-jump" aria-label="Jump to"></select><span class="cnt" id="kx-cnt"></span><button id="kx-map" class="kx-mapbtn" aria-label="Show map or text">▼ Text</button><button id="kx-next" class="pri">Next →</button></div></div></div>`;
@@ -142,7 +142,6 @@ function build() {
   $x('kx-view').addEventListener('click', () => {
     ortho = !ortho;
     $x('kx-view').textContent = ortho ? '3D view' : 'Map view';
-    $x('kx-pan').hidden = ortho;
     d.querySelector('.kx-hint').textContent = ortho ? HINT[1] : HINT[0];
     dirty = true;
   });
@@ -200,10 +199,7 @@ function build() {
   });
   /* pointer: rotate, zoom, pick */
   const pts = new Map();
-  let drag = null,
-    pinch = 0,
-    pm = null,
-    panM = false;
+  let drag = null;
   const panBy = (dx, dy) => {
     const C = cam(),
       s = dist / FOC(),
@@ -222,10 +218,12 @@ function build() {
     ['kx-zin', 1.4],
     ['kx-zout', 1 / 1.4],
   ].forEach(([id, f]) => $x(id).addEventListener('click', () => (ortho ? MV.zoom(f) : zoom3(f))));
-  $x('kx-pan').addEventListener('click', () => {
-    panM = !panM;
-    $x('kx-pan').classList.toggle('on', panM);
-    $x('kx-pan').setAttribute('aria-pressed', panM ? 'true' : 'false');
+  const tilt = dy => (tPitch = Math.max(0.2, Math.min(1.5, tPitch + dy * 0.006)));
+  const TF = twoFingers((f, a, t, p, d) => {
+    tYaw += a;
+    if (t) tilt(t);
+    if (f !== 1) zoom3(f, ...p);
+    panBy(...d);
   });
   $x('kx-turn').addEventListener('click', () => {
     if (ortho) MV.quarter();
@@ -244,37 +242,19 @@ function build() {
   cv.addEventListener('contextmenu', e => e.preventDefault());
   fingerGuard(cv, pts, () => {
     drag = null;
-    pm = null;
-    pinch = 0;
+    TF.end();
     MV.end();
   });
   cv.addEventListener('pointerdown', e => {
     pts.set(e.pointerId, [e.clientX, e.clientY]);
     drag = { x: e.clientX, y: e.clientY, mv: 0 };
-    if (pts.size === 2) {
-      const [a, b] = [...pts.values()];
-      pinch = Math.hypot(a[0] - b[0], a[1] - b[1]);
-    }
   });
   cv.addEventListener('pointermove', e => {
     if (!pts.has(e.pointerId)) return;
     pts.set(e.pointerId, [e.clientX, e.clientY]);
     if (pts.size === 2) {
-      const [a, b] = [...pts.values()];
-      const dd = Math.hypot(a[0] - b[0], a[1] - b[1]);
-      if (ortho) {
-        const r = cv.getBoundingClientRect();
-        MV.fingers(...[a, b].map(q => [q[0] - r.left, q[1] - r.top]));
-        if (drag) drag.mv = 99;
-        return;
-      }
-      const mx = (a[0] + b[0]) / 2,
-        my = (a[1] + b[1]) / 2,
-        r = cv.getBoundingClientRect();
-      if (pinch) zoom3(dd / pinch, mx - r.left, my - r.top);
-      pinch = dd;
-      if (pm) panBy(mx - pm[0], my - pm[1]);
-      pm = [mx, my];
+      const r = cv.getBoundingClientRect();
+      (ortho ? MV.fingers : TF.step)(...[...pts.values()].map(q => [q[0] - r.left, q[1] - r.top]));
       if (drag) drag.mv = 99;
       return;
     }
@@ -290,12 +270,10 @@ function build() {
       else MV.move(dx, dy);
       return;
     }
-    if (panM || e.shiftKey || e.buttons & 6) {
-      panBy(dx, dy);
-      return;
-    }
+    if (drag.mv < 7) return;
+    if (!(e.shiftKey || e.buttons & 6)) return panBy(dx, dy);
     tYaw -= dx * 0.008;
-    tPitch = Math.max(0.2, Math.min(1.5, tPitch + dy * 0.006));
+    tilt(dy);
   });
   const up = e => {
     if (drag && drag.mv < 7 && pts.size === 1) {
@@ -306,19 +284,17 @@ function build() {
       dirty = true;
     }
     pts.delete(e.pointerId);
-    pm = null;
+    TF.end();
     if (ortho) MV.end();
     if (!pts.size) {
       drag = null;
-      pinch = 0;
     } else if (drag) [drag.x, drag.y] = [...pts.values()][0];
   };
   cv.addEventListener('pointerup', up);
   cv.addEventListener('pointercancel', e => {
     pts.delete(e.pointerId);
     drag = null;
-    pm = null;
-    pinch = 0;
+    TF.end();
     MV.end();
   });
   cv.addEventListener(

@@ -28,8 +28,8 @@ function plPanel(P, heights, step) {
  <div id="plhint" class="plcs">${plHints(P)}</div>
  <div class="plctl"><div class="plpad" role="group" aria-label="Move">${b('pl-mv', 'u', '↑', 'aria-label="Up"')}${b('pl-mv', 'l', '←', 'aria-label="Left"')}${b('pl-mv', 'd', '↓', 'aria-label="Down"')}${b('pl-mv', 'r', '→', 'aria-label="Right"')}</div>
  <div class="plside">${seg('Step', 'pl-st', step, [[0.1, '0.1"'], [0.5, '0.5"'], [1, '1"']])}${
-   heights.length ? seg('Height', 'pl-lv', heights.find(z => Math.abs(z - P.z) < 0.02), heights.map(z => [z, z ? z + '"' : 'Floor'])) : ''
- }${base}${(M.b && !M.wall) || M.oval ? `<div class="plseg"><span class="sm mut">Turn</span><div class="row">${b('pl-rot', 15, '↺ 15°')}${b('pl-rot', -15, '↻ 15°')}</div></div>` : ''}</div></div>
+   `<div class="plseg"><span class="sm mut">Height</span><span class="plbs plup">${b('pl-up', -1, '▼', 'aria-label="Lower"')}<b>${P.z.toFixed(2).replace(/0$/, '')}"</b>${b('pl-up', 1, '▲', 'aria-label="Higher"')}</span></div>`
+ }${heights.length ? seg('Level', 'pl-lv', heights.find(z => Math.abs(z - P.z) < 0.02), heights.map(z => [z, z ? z + '"' : 'Floor'])) : ''}${base}${(M.b && !M.wall) || M.oval ? `<div class="plseg"><span class="sm mut">Turn</span><div class="row">${b('pl-rot', 15, '↺ 15°')}${b('pl-rot', -15, '↻ 15°')}</div></div>` : ''}</div></div>
  <div class="row plend"><button type="button" class="pri" id="plok" data-kz="pl-ok">${plOkTxt(P)}</button>${
    M.op
      ? P.q
@@ -96,15 +96,19 @@ function plChip(s, M) {
 }
 /* the next free number for a marker that the app doesn't know */
 const plNewFree = s => 'free' + (Math.max(0, ...plFree(s).map(M => +M.k.slice(4))) + 1);
+const plCount = () => {
+  const l = PLS.flatMap(s => tmkDefs(s).map(M => plEnt(s, M)).filter(m => !(m && m.gone)));
+  return `${l.filter(plStands).length} of ${l.length}`;
+};
 function tmkBox() {
   const G = g();
   if (!G) return '';
   if (!plMap() || !plSetOn()) return posBox();
-  return `${G.step === 'pre-deploy' ? plSetup() : plAsk()}${posBox()}<div class="box tmkb"><h3>Equipment and markers</h3>${PLS.filter(s => s < 0 || S.cfg.p[s] && !(s && pve()))
+  return `${G.step === 'pre-deploy' ? plSetup() : plAsk()}${posBox()}<details class="box tmkb" data-k="tmk" ${OPEN.has('tmk') ? 'open' : ''}><summary>Equipment and markers <span class="sm mut">${plCount()}</span></summary>${PLS.filter(s => s < 0 || S.cfg.p[s] && !(s && pve()))
     .map(s => [s, tmkDefs(s).map(M => plChip(s, M)).join('')])
     .filter(([s, h]) => s >= 0 || h)
     .map(([s, h]) => `<div class="plr">${s < 0 ? '<b class="sm">Mission markers</b>' : `<b class="sm" style="color:${col(s)}">${esc(pname(s))}</b>`}<div class="plw">${h}${s < 0 ? '' : `<button type="button" class="plq" data-kz="tmk-put" data-v="${s}|${plNewFree(s)}">＋ Other marker</button>`}</div></div>`)
-    .join('')}<p class="hint">Dashed: not on the map yet. Tap a name to place, move or remove it.</p>${G.plOff ? '<button type="button" class="mini" data-a="pl-on">Ask me again at the right moment</button>' : ''}</div>`;
+    .join('')}<p class="hint">Dashed: not on the map yet. Tap a name to place, move or remove it.</p></details>${G.plOff ? '<p><button type="button" class="mini" data-a="pl-on">Ask me again when something has to be placed</button></p>' : ''}`;
 }
 /* ---------- operatives on the map: a folded list, for those who want it ---------- */
 const posChip = (s, { o, i, k }) =>
@@ -166,11 +170,6 @@ function plAsk() {
     .join('')}${q
     .map(x => `<p class="ask">${esc(x.t)}</p><div class="plw">${x.o.map(([v, n]) => `<button type="button" class="plq" data-a="pl-w" data-e="${x.e}" data-v="${esc(v)}">${esc(n)}</button>`).join('')}<button type="button" class="plq" data-a="pl-w" data-e="${x.e}" data-v="-">${x.no || 'Skip'}</button></div>`)
     .join('')}<button type="button" class="mini" data-a="pl-off">Go on without the map</button></div>`;
-}
-/* objective markers that the players place themselves (Preliminary Ops, some Nemesis missions) */
-function plMkBox() {
-  const l = plMap() && plMkSet() ? tmkDefs(-1).filter(M => M.set) : [];
-  return l.length ? `<div class="box plask"><h3>Objective markers</h3><p class="sm">You place them yourselves, the map shows an example. Tap a marker to move it to its real place.</p><div class="plw">${l.map(M => plGo(-1, M)).join('')}</div></div>` : '';
 }
 function onPlClick(a, t) {
   const G = g(),

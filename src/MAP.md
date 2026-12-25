@@ -9,8 +9,9 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | shared/volkus-pieces.js | 450 | The 14 Volkus terrain pieces A-N: one fixed shape each, used on every Volkus map and in the example games |
 | shared/volkus-detail.js | 1005 | Surface detail of the 14 Volkus pieces: seams, rivets, pipes, hatches, door wheels, floor plates, loose stones |
 | shared/map-view.js | 124 | zoom, turn and move for the top-down map, used by the killzone tab and the example game. |
-| shared/fingers.js | 50 | keeps the list of fingers on a map correct, so that zoom and move never get stuck; used by the killzone tab and the example game. |
+| shared/fingers.js | 74 | keeps the list of fingers on a map correct, so that zoom and move never get stuck; used by the killzone tab and the example game. |
 | shared/fight.js | 27 | shows a fight one success at a time, used by the example games (FI in example/06-commands.js) and the dice helper (dice/roller.js). |
+| shared/heights.js | 23 | how tall the operatives stand in the 3D views of the killzone tab and the example games. The rules name base sizes, but no heights. |
 | core/registries.js | 111 | Lists of game modes and mission packs, kill team list, Wahapedia links |
 | data/teams.js | 809 | Stored team data TD (operatives, weapons, ploys, equipment) and the weapon rule parser |
 | data/packs.js | 399 | Approved Ops packs (Crit/Tac/Kill Ops), Core Book missions, NPO cards, universal equipment, basic actions |
@@ -42,7 +43,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | rules/equipment-actions.js | 233 | Actions that come with equipment (Stun and Smoke Grenade, Sanctification Orb, Ammo Resupply, Move with Barricade), D6 tests for several operatives, standing smoke |
 | rules/equipment-info.js | 306 | Long equipment explanations |
 | rules/tokens.js | 216 | One table of all operative tokens and team markers (Gore Tank, Poison, Totem ...) and their symbols beside the health bar. New team = new entry, see EXTENDING.md |
-| rules/placing.js | 720 | What stands on the map besides the terrain: equipment, markers of ploys, gambits and mission actions. What exists when, the official |
+| rules/placing.js | 725 | What stands on the map besides the terrain: equipment, markers of ploys, gambits and mission actions. What exists when, the official |
 | rules/positions.js | 87 | Operatives on the map, for those who want it: an overview, and a way to set up the table again another day. Nothing in the game |
 | rules/effects.js | 218 | Active effects of an operative, colour-coded by the kind of rule they come from; totals of APL and Move |
 | rules/keywords.js | 1007 | Tappable keywords and their explanations |
@@ -51,7 +52,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | nemesis/data.js | 1388 | Nemesis Dossier data: weapons, traits, NPO datacards, activation cards, missions NMIS |
 | core/extensions.js | 84 | Reads window.KTX (EXTENDING.md) and repairs old saves (ktMigrate) |
 | nemesis/operatives.js | 207 | Nemesis and NPO operatives, budgets, roles |
-| nemesis/mission.js | 367 | Mission rules that act on the game: map sides, team size limit, reserve, mission actions, dice |
+| nemesis/mission.js | 363 | Mission rules that act on the game: map sides, team size limit, reserve, mission actions, dice |
 | nemesis/dice.js | 143 | Rules of Nemesis operatives, NPOs and their missions that change the dice: boxes for what the tracker cannot see, and the hooks of the dice helper |
 | nemesis/flow.js | 566 | Nemesis game start, sequence, activation cards, reinforcements |
 | nemesis/firefight.js | 187 | Nemesis firefight steps and mission box |
@@ -70,17 +71,17 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | dice/team-helpers.js | 264 | Team data in setup and dice roller |
 | dice/free.js | 331 | Free mode of the Dice tab: any team, datacard, weapon and rule can be selected by hand, nothing depends on the game |
 | map/layouts.js | 120 | The official maps (Approved Ops, Nemesis) and the map of this game |
-| map/mini-map.js | 176 | Which maps a game offers, small pictures of them (choice of the map and of the drop zone), and which player has which side |
-| map/killzone3d.js | 2020 | 3D and top-down map: drawing, input, measuring, placing |
+| map/mini-map.js | 179 | Which maps a game offers, small pictures of them (choice of the map and of the drop zone), and which player has which side |
+| map/killzone3d.js | 2037 | 3D and top-down map: drawing, input, measuring, placing |
 | ui/setup-split.js | 294 | Setup tabs General / Player 1 / Player 2, secret selection |
-| ui/placing.js | 201 | Placing equipment, markers, tokens and operatives on the map: panel under the map, prompts at the right moment, lists in the Killzone tab. |
+| ui/placing.js | 200 | Placing equipment, markers, tokens and operatives on the map: panel under the map, prompts at the right moment, lists in the Killzone tab. |
 | ui/late-selection.js | 206 | Operative selection after the drop zones; faction rules pop-up, datacards |
 | core/boot.js | 35 | Start-up |
 | killzones/volkus.js | 57 | name, rules and actions, then every official map (one line per map). |
 | example/01-reference.js | 146 | Helpers, Chapter Tactics, tappable ploys and equipment of the example game |
 | example/02-map.js | 387 | Killzone data, terrain geometry, camera, drawing helpers |
-| example/03-draw.js | 465 | Drawing of the example map, operatives, markers |
-| example/04-ui.js | 496 | Example game window: CSS, buttons, score cards |
+| example/03-draw.js | 463 | Drawing of the example map, operatives, markers |
+| example/04-ui.js | 472 | Example game window: CSS, buttons, score cards |
 | example/05-data.js | 268 | Datacards, faction rules, equipment, terrain and marker texts |
 | example/06-commands.js | 403 | Commands used by the steps: mv, shot, dmg, vp, cp, ply, st ... |
 | example/10-setup.js | 301 | Steps: setup |
@@ -88,7 +89,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | example/12-tp2.js | 424 | Steps: Turning Point 2 |
 | example/13-tp3.js | 414 | Steps: Turning Point 3 |
 | example/14-tp4.js | 268 | Steps: Turning Point 4 and result |
-| example/30-coop.js | 745 | Core Book Joint Ops (co-op/solo against NPOs): mission Breach, Angels of Death vs NPOs |
+| example/30-coop.js | 744 | Core Book Joint Ops (co-op/solo against NPOs): mission Breach, Angels of Death vs NPOs |
 | example/40-nemesis.js | 954 | Nemesis Dossier Joint Ops: mission 01 Erosion of Power on Volkus, |
 | example/50-ao24.js | 910 | Approved Ops 2024: Angels of Death vs Goremongers, Crit Op Loot, Volkus map 1 of 2024 |
 | example/60-ao26.js | 583 | Approved Ops 2026: Sanctifiers vs Plague Marines, Crit Op Sacred Ground, Volkus map 1 of 2026 |

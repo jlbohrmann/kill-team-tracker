@@ -35,6 +35,30 @@ function fingerGuard(cv, pts, lost) {
   window.addEventListener('blur', clear);
   document.addEventListener('visibilitychange', () => document.hidden && clear());
 }
+/* two fingers in the 3D view, one step per call with their places A and B in pixels: f(zoom, clockwise turn, tilt, middle, shift of the middle).
+   What they do first decides: moving up or down side by side tilts the view, everything else zooms, turns and moves it. end() = the fingers are gone */
+function twoFingers(f) {
+  let o = null;
+  return {
+    end: () => (o = null),
+    step(A, B) {
+      const n = { d: Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, t: Math.atan2(B[1] - A[1], B[0] - A[0]), x: (A[0] + B[0]) / 2, y: (A[1] + B[1]) / 2 };
+      if (!o) return void (o = Object.assign({ s: n, k: '' }, n));
+      const turn = (a, b) => a - b - Math.round((a - b) / (2 * Math.PI)) * 2 * Math.PI,
+        s = o.s,
+        w = Math.abs(turn(n.t, s.t));
+      let k = o.k;
+      if (!k) {
+        if (Math.abs(Math.log(n.d / s.d)) > 0.1 || w > 0.12 || Math.abs(n.x - s.x) > 12) k = 'map';
+        else if (Math.abs(n.y - s.y) > 12) k = 'tilt';
+        else return;
+      }
+      if (k === 'tilt') f(1, 0, n.y - o.y, [n.x, n.y], [0, 0]);
+      else f(n.d / o.d, turn(n.t, o.t), 0, [n.x, n.y], [n.x - o.x, n.y - o.y]);
+      o = Object.assign({ s, k }, n);
+    },
+  };
+}
 /* the door meant by a tap: l = [[x, y, id], ...] in pixels, label and opening of each door; a finger needs about 44 pixels */
 function doorNear(l, x, y) {
   let r = null,

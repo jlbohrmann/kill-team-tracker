@@ -291,7 +291,7 @@ function nCanAdv() {
   const G = g();
   if (G.step === 'pre-setup') {
     if (nvs() && G.setupWin == null) return 'Enter who has the initiative during the battle setup.';
-    return nOrange() == null ? pname(G.setupWin) + ' must select a drop zone first.' : '';
+    return nOrange() == null ? pname(G.setupWin) + ' must select a side of the map first.' : '';
   }
   if (G.step === 'pre-deploy') return nResWhy();
   if (G.step === 'init' && G.nm === 'amb1') return G.mv.order ? '' : 'Determine the order of the three sides.';

@@ -32,7 +32,6 @@ DC.hb = {
   beh: NPOB,
   wp: [WP('Blades', 5, 3, '4/5', 'Ceaseless')],
   ab: [['Two Fight actions', 'This NPO can perform two Fight actions during its activation.']],
-  op: { hs: 1.12 },
 };
 DC.wm1 = {
   n: 'Warrior (Marksman)',

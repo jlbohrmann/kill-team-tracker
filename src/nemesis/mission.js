@@ -28,11 +28,10 @@ function nOrange() {
   return id === 'no1' ? 0 : null;
 }
 /* strength of the map colours: drop zone, territory (same colour, weaker), drop zone drawn on top of the territory */
-const ZNA = { dz: 0.5, terr: 0.2, dzOn: 0.375 };
+const ZNA = { dz: 0.62, terr: 0.32, dzOn: 0.44 };
 const znPal = (a, b) => ({ P: `rgba(${a},${ZNA.dz})`, p: `rgba(${a},${ZNA.terr})`, N: `rgba(${b},${ZNA.dz})`, n: `rgba(${b},${ZNA.terr})` });
-/* zone colours in the colours of their owners (map/mini-map); o = player with the orange side of the printed map, null = not decided yet */
-const sidePal = o => znPal(sideRgb(o), sideRgb(o == null ? null : 1 - o));
-const nemZn = () => sidePal(nem() ? nOrange() : null);
+/* red and blue as on the printed map (map/mini-map) */
+const nemZn = () => znPal(zoneRgb(0), zoneRgb(1));
 /* names of the killzone edges (l, r, t, b), their colours (c) and whose side it is (s) */
 function nemEl(L) {
   if (!nem() || !L || !L.zn) return null;
@@ -55,10 +54,10 @@ function nemEl(L) {
     e = { c: {}, s: { [kA]: o, [kB]: o == null ? null : 1 - o } },
     n1 = x ? 't' : 'l',
     n2 = x ? 'b' : 'r';
-  e[kA] = o == null ? 'DROP ZONE A' : nm(o);
-  e[kB] = o == null ? 'DROP ZONE B' : nm(1 - o);
-  e.c[kA] = sideRgb(o);
-  e.c[kB] = sideRgb(o == null ? null : 1 - o);
+  e[kA] = o == null ? 'RED SIDE' : nm(o);
+  e[kB] = o == null ? 'BLUE SIDE' : nm(1 - o);
+  e.c[kA] = zoneRgb(0);
+  e.c[kB] = zoneRgb(1);
   /* neutral edges are only named when the mission uses them (left/right as seen from the player's edge) */
   const esc3 = V && id === 'jo3' && V.edge ? { left: n1, NPO: kB, right: n2 }[V.edge.split(' ')[0]] : '';
   if (esc3) {
@@ -81,13 +80,10 @@ function nSideBox() {
   const o = nOrange(),
     w = G.setupWin;
   if (id !== 'no1' && w == null) return '';
-  return `<div class="box"><h3>Who has which side of the map?</h3><p class="sm">${
-    id === 'no1' ? 'Assign Player A and Player B of the mission map.' : `<b>${esc(pname(w))}</b> has initiative and selects one drop zone. The opponent has the other.`
-  }</p>${dzPics(
-    'n:dz',
-    [0, 1].map(s => [s, `${sideName(s)}: ${id === 'no1' ? 'Player A' : 'drop zone A'}`]),
-    o,
-  )}</div>`;
+  const a = id === 'no1' && w == null ? 0 : w;
+  return `<div class="box"><h3>Which side of the map?</h3><p class="sm">${
+    id === 'no1' ? `Player A of the mission has the red side. Which colour has ${sideName(a)}?` : `${sideName(a)} has the initiative and selects a colour.`
+  } The other side goes to ${sideName(1 - a)}. The colour of a side is also the colour of its player.</p>${sidePick('n:dz', a, o)}</div>`;
 }
 /* ---------- reserve and outflanking ---------- */
 const NRESK = { jo2: 'half', no2: 'half', no3: 'all', jo4: 'any', no4: 'any' };

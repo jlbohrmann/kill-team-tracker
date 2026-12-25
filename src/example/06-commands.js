@@ -52,8 +52,8 @@ function initState() {
           off: true,
           tok: [],
         },
-        /* the base as on the datacard: diameter in mm -> radius in inches */
-        { r: Math.round((parseInt(DC[id].base) / 50.8) * 100) / 100 },
+        /* the base as on the datacard: diameter in mm -> radius in inches; hs = height beside a figure of 2.08" (shared/heights) */
+        { r: Math.round((parseInt(DC[id].base) / 50.8) * 100) / 100, hs: opTall(DC[id].n, parseInt(DC[id].base)) / 2.08 },
         DC[id].op || {},
         x2 || {},
       ),
@@ -255,8 +255,8 @@ function shot(a, b, l, o) {
   S.ov.push({
     k: 'sh',
     id: [a, b],
-    a: [A.x, A.y, (A.z || 0) + 1.9],
-    b: [B.x, B.y, (B.z || 0) + 1.3],
+    a: [A.x, A.y, (A.z || 0) + 1.6 * (A.hs || 1)],
+    b: [B.x, B.y, (B.z || 0) + 1.3 * (B.hs || 1)],
     c: A.s,
     l: (l ? l + ' · ' : '') + fmt(ds),
   });
@@ -393,7 +393,7 @@ const HOWTO = UL([
   '<b>Next</b> (or the → key) moves on by one step. The camera follows the action.',
   '<b>Tap anything</b> on the battlefield: an operative, a marker, a piece of equipment or a terrain piece. A window explains it and what it means right now.',
   'Dashed arrows show moves with their length, dotted lines show shots with the distance, both in the colour of the player. Above each miniature: order token (E = Engage, C = Conceal), name and a wound bar.',
-  'Drag to rotate, scroll or pinch to zoom. "Map view" shows the killzone from above.',
+  'One finger moves the map, two fingers zoom, turn and tilt it (mouse: drag, scroll, Shift-drag). "Map view" shows the killzone from above.',
 ]);
 const NAME = {};
 const N = id => LK('op:' + id, (O(id) || { sh: id }).sh);

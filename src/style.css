@@ -101,6 +101,9 @@ details.box>summary,details.sm>summary,details.fold>summary{padding:6px 0;min-he
 .mpb{display:grid;gap:3px;align-content:start;padding:4px;font-size:14px;line-height:1.25;text-align:center}.mpb.on{border-color:var(--ink);background:var(--ink);color:#1a1c19;font-weight:600}.mpb.on b{color:inherit!important}
 .mmap{display:block;width:100%;height:auto;border-radius:5px}
 #kzinfo h3{font-size:24px}
+/* choice of the side of the map */
+.zpk{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:340px;margin:8px 0}.zpk button{display:grid;justify-items:center;line-height:1.2;background:var(--z);color:#fff;border:3px solid transparent;opacity:.75}.zpk button.on{border-color:var(--ink);opacity:1}.zpk b{font-size:18px}.zpk span{font-size:14px;max-width:100%;overflow-wrap:anywhere}
+.plup{align-items:center}.plup b{min-width:46px;text-align:center}
 /* placing equipment, markers and tokens: panel under the map, chips of the pieces (dashed = not on the map yet) */
 .pl-on #kz{height:clamp(240px,calc(100vh - 350px),420px);height:clamp(240px,calc(100dvh - 350px),420px)}@media(max-width:560px){.pl-on #kz{height:clamp(240px,calc(100vh - 350px),350px);height:clamp(240px,calc(100dvh - 350px),350px)}}
 /* phone held sideways: the panel stands beside the map */

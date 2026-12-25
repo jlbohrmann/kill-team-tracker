@@ -189,6 +189,21 @@ const near = (a, b, t = 1.5) => Math.hypot(a[0] - b[0], a[1] - b[1]) < t;
     if (SHOTS) await m.screenshot({ path: path.join(SHOTS, 'iphone-' + n.replace(' ', '-') + '.png') });
   }
 
+  /* 3D: twisting turns the view with the fingers, two fingers side by side tilt it, both without moving its centre far */
+  if (ONLY !== 'example') {
+    await m.evaluate(() => { KTEX.close(); document.querySelector('#kzbar [data-kz="iso"]').click(); });
+    await m.waitForTimeout(900);
+    await m.locator('#kz').scrollIntoViewIfNeeded();
+    const r = await m.locator('#kz').boundingBox(), c = [r.x + r.width / 2, r.y + r.height / 2], q = (x, y) => m.evaluate(([x, y]) => KTK.at(x, y), [x, y]);
+    const deep = async () => (await q(15, 0))[1] - (await q(15, 22))[1], d0 = await deep();
+    await touch([[c[0] - 40, c[1] - 40], [c[0] - 40, c[1] + 40]], [[c[0] + 40, c[1] - 40], [c[0] + 40, c[1] + 40]]);
+    ok((await deep()) > d0 * 1.1, `3D: two fingers down tilt the view, ${d0.toFixed(0)} to ${(await deep()).toFixed(0)}`);
+    await m.evaluate(() => document.querySelector('#kzctr').click()); await m.waitForTimeout(900);
+    await touch([[c[0] - 70, c[1]], [c[0] - 50, c[1] - 50]], [[c[0] + 70, c[1]], [c[0] + 50, c[1] + 50]]);
+    const a = await q(10, 11), b = await q(20, 11);
+    ok(b[1] - a[1] > 20, `3D: two fingers turn the view clockwise, got ${[a, b].join(' | ')}`);
+  }
+
   /* after moving, the picture must come back in full resolution */
   if (ONLY === 'killzone') await m.evaluate(() => KTEX.open(5, 'pvp'));
   else await m.click('#kx-view');

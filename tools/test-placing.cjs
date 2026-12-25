@@ -72,8 +72,8 @@ T['conditions of each thing'] = async () => {
   same(await chk(1, 'ammo', 13, 4.5), ['own'], "Ben's ammo cache in Anna's territory");
   same(await chk(1, 'ammo', 11, 20), [], "Ben's ammo cache in the own territory");
   await put(0, 'ammo', 13, 4.5);
-  same(await chk(0, 'mines', 15.7, 5.2), ['gap'], 'mines 2" (1.99) from the ammo cache');
-  same(await chk(0, 'mines', 15.95, 5.2), [], 'mines more than 2" from the ammo cache');
+  same(await chk(0, 'mines', 15.7, 5.2), ['gap'], 'mines less than 2" from the ammo cache');
+  same(await chk(0, 'mines', 16.2, 5.2), [], 'mines more than 2" from the ammo cache');
   same(await chk(0, 'comms', 14, 4.5), [], 'the comms device may stand beside other markers');
   await p.ev(() => tmkDel(0, 'ammo'));
   same(await chk(0, 'mines', 13, 4.5), ['gap'], 'mines less than 2" from an objective marker');
@@ -571,14 +571,57 @@ T['objective markers that are carried'] = async () => {
   await p.click('#kzplace [data-kz="pl-ok"]');
   same(await p.ev(() => { const m = mkNow()[1]; return [m.off, m.x, m.y]; }), ['', 13, 4.5], 'at its new place');
 };
-T['objective markers that the players place themselves'] = async () => {
-  for (const [n, cfg, c] of [['Preliminary Ops', { pack: 'prelim', layout: 'ao26-volkus-1' }, 3], ['Territorial Gains', { mode: 'nvs', nv: 'no1' }, 3], ['Counterassault', { mode: 'nvs', nv: 'no3' }, 2], ['Fracture Defences', { mode: 'nvs', nv: 'no4' }, 3], ['Approved Ops', {}, 0], ['Flanking Strike', { mode: 'nvs', nv: 'no2' }, 0]]) {
-    now = 'objective markers that the players place themselves, ' + n;
+T['objective markers stand where the map shows them'] = async () => {
+  for (const [n, cfg] of [['Approved Ops', {}], ['Preliminary Ops', { pack: 'prelim', layout: 'ao26-volkus-1' }], ['Territorial Gains', { mode: 'nvs', nv: 'no1' }]]) {
+    now = 'objective markers stand where the map shows them, ' + n;
     const p = await open({ cfg, step: 'pre-setup' });
-    same((await names(p)).length, c, 'markers to place');
+    same([await p.$$eval('#step [data-a="pl-go"]', l => l.length), await p.ev(() => mkNow().map(m => [m.x, m.y]).join() === curLay().mk.map(m => [m.x, m.y]).join()), await p.ev(() => plDue().length)], [0, true, 0], 'nobody is asked to place them');
+    same(await p.ev(() => { S.tab = 'kz'; render(); KTK.setSel('mk:0'); return !!document.querySelector('#kzinfo [data-kz="tmk-put"]'); }), n === 'Territorial Gains', 'only missions with free markers offer to move them');
+  }
+};
+T['heights in small steps'] = async () => {
+  const p = await open({ equip: [ALL, ALL], step: 'pre-deploy' }), { tap, pos, btn } = await placing(p, '0|razor');
+  await tap(8.5, 6);
+  same((await pos())[2], 0, 'razor wire starts on the floor');
+  same(await p.$$eval('#kzplace [data-kz="pl-lv"]', l => l.map(b => b.dataset.v)), ['0', '3.1'], 'the upper floor can be chosen');
+  await btn('pl-lv', '3.1');
+  await btn('pl-up', '1');
+  same((await pos())[2], 3.2, '0.1" higher');
+  await btn('pl-mv', 'r');
+  same((await pos())[2], 3.2, 'the height stays when it moves');
+  await btn('pl-st', '0.5');
+  await btn('pl-up', '-1');
+  same((await pos())[2], 2.7, '0.5" lower');
+  await btn('pl-ok');
+  same(await p.ev(() => tmkGet(0, 'razor').z), 2.7, 'saved with its height');
+  await p.ev(() => K.place('0|razor'));
+  await btn('pl-mv', 'r');
+  same((await pos())[2], 2.7, 'and kept when it is moved again');
+  await btn('pl-lv', '0');
+  same((await pos())[2], 0, 'back on the floor');
+  await btn('pl-x');
+  /* a ladder and an operative */
+  await p.ev(() => K.place('0|ladder1'));
+  const z = (await pos())[2];
+  await btn('pl-up', '1');
+  await btn('pl-mv', 'r');
+  same((await pos())[2], z + 0.5, 'a ladder keeps its height while it slides along the wall');
+  await btn('pl-x');
+  await p.ev(() => K.place('0|op.a1'));
+  await tap(8.5, 6);
+  same((await pos())[2], 3.1, 'an operative on the upper floor');
+  await btn('pl-up', '1');
+  same((await pos())[2], 3.6, 'and higher');
+};
+T['objective markers that the players may move'] = async () => {
+  for (const [n, cfg, c] of [ ['Territorial Gains', { mode: 'nvs', nv: 'no1' }, 3], ['Counterassault', { mode: 'nvs', nv: 'no3' }, 2], ['Fracture Defences', { mode: 'nvs', nv: 'no4' }, 3], ['Approved Ops', {}, 0], ['Flanking Strike', { mode: 'nvs', nv: 'no2' }, 0]]) {
+    now = 'objective markers that the players may move, ' + n;
+    const p = await open({ cfg, step: 'pre-setup' });
+    same(await p.ev(() => tmkDefs(-1).filter(M => M.set).length), c, 'markers that can be moved');
     if (!c) continue;
     same(await p.ev(() => tmkDefs(-1).filter(M => !(infoContent(M.info) || {}).h).map(M => M.n + ' ' + M.info)), [], 'without a rule text');
-    await p.click('#step .plask [data-v="-1|obj0"]');
+    await p.ev(() => { S.tab = 'kz'; render(); KTK.setSel('mk:0'); });
+    await p.click('#kzinfo [data-kz="tmk-put"]');
     await p.waitForTimeout(80);
     ok((await p.textContent('#plhint')).length > 20, 'conditions: ' + (await p.textContent('#plhint')));
     await p.evaluate(() => KTK.plTo(14, 5, 0));
