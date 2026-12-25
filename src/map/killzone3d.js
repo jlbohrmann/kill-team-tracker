@@ -25,8 +25,8 @@ const K = (() => {
     tDist = dist,
     spin = false,
     ortho = false,
-    lbl = true /* types of the terrain, doors, names */,
-    ter = true /* letters of the terrain */,
+    lbl = false /* types of the terrain, doors, names */,
+    ter = false /* letters of the terrain */,
     mk = true,
     sel = null,
     pieces = [],
@@ -1401,8 +1401,10 @@ const K = (() => {
         dHit.push([...proj([d.x, d.y, ortho ? 0 : 1]).slice(0, 2), id]);
       }),
     );
-    if (lbl || sel)
-      marks.forEach(m => {
+    /* without its label a tap on the marker itself opens it */
+    marks.forEach(m => dHit.push([...proj([m.x, m.y, m.z]).slice(0, 2), 'mk:' + m.i]));
+    /* labels off: only the selected marker has its name */
+    marks.filter(m => lbl || sel === 'mk:' + m.i).forEach(m => {
         const i = m.i,
           st = mksTxt(i);
         const q = proj([m.x, m.y, m.z + 0.95]),

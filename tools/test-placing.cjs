@@ -300,7 +300,7 @@ T['a piece that is out of sight'] = async () => {
 /* the map view draws a floor over what stands on it when its walls and floors cannot be put in order: seen at stronghold A of map 1 */
 T['on and under an upper floor the map view shows it'] = async () => {
   const p = await open({ equip: [ALL, ALL], step: 'fire' });
-  await p.ev(() => { S.tab = 'kz'; render(); K.cmd('map'); K.cmd('lbl'); K.cmd('zin'); });
+  await p.ev(() => { S.tab = 'kz'; render(); K.cmd('map'); K.cmd('zin'); });
   await p.waitForTimeout(700);
   const px = (x, y) => p.evaluate(([x, y]) => { const c = document.getElementById('kz'), f = c.width / c.getBoundingClientRect().width, q = KTK.at(x, y); return [...c.getContext('2d').getImageData(Math.round(q[0] * f), Math.round(q[1] * f), 1, 1).data].slice(0, 3); }, [x, y]);
   const L = await p.ev(() => curLay().p.flatMap(q => (VPC[q.id].floors || []).length ? [[q.id, ...vpAt(q, ...(q.id === 'B' ? [1.2, 6.8] : q.id === 'A' ? [2.5, 2.5] : [1.6, 1.6]))]] : []).filter(([, x, y]) => plLevels(x, y).length > 1));
@@ -636,7 +636,7 @@ T['markers of the Nemesis missions'] = async () => {
   let p = await open({ cfg: { mode: 'njo', nm: 'jo4' }, step: 'fire' });
   same(await p.ev(() => mkNow().map(m => [m.n, m.x, m.y])), [['Marker A', 9.33, 17.21], ['Marker B', 9.33, 4.83]], 'Strongpoint Assault: both at location 1');
   same(await p.ev(() => { S.g.mv.mk = [2, 3]; return mkNow().map(m => [m.x, m.y]); }), [[14.96, 17.21], [21.17, 4.83]], 'locations 2 and 3');
-  same(await p.evaluate(() => { document.querySelector('[data-tab="kz"]').click(); KTK.cmd('map'); return new Promise(r => setTimeout(() => r(KTK.tags().filter(t => /^mk:/.test(t[4])).length), 200)); }), 2, 'both are drawn');
+  same(await p.evaluate(() => { document.querySelector('[data-tab="kz"]').click(); KTK.cmd('map'); KTK.cmd('lbl'); return new Promise(r => setTimeout(() => r(KTK.tags().filter(t => /^mk:/.test(t[4])).length), 200)); }), 2, 'both are drawn');
   /* Fracture Defences, Eliminate Assets: which marker is removed? */
   for (const [n, cfg, set, undo] of [
     ['Fracture Defences', { mode: 'nvs', nv: 'no4' }, () => (S.g.mv.left = 2), () => { S.g.mv.left = 3; plGoneTrim(); }],
@@ -730,7 +730,7 @@ T['operatives: bases in their true size'] = async () => {
   });
   Object.keys(F).forEach(k => same(d[k], F[k], k));
   /* what is drawn: the pixels that change along a line through the centre */
-  await p.ev(() => { S.tab = 'kz'; render(); K.cmd('map'); K.cmd('lbl'); K.cmd('zin'); });
+  await p.ev(() => { S.tab = 'kz'; render(); K.cmd('map'); K.cmd('zin'); });
   await p.waitForTimeout(700);
   const line = (x, y) => p.evaluate(([x, y]) => {
     const c = document.getElementById('kz'), f = c.width / c.getBoundingClientRect().width, a = KTK.at(x, y - 2), b = KTK.at(x, y + 2), n = Math.round(Math.abs(b[1] - a[1]) * f);
@@ -993,6 +993,7 @@ T['operatives: no label covers a base'] = async () => {
   await Promise.all(['ao26-volkus-1', 'ao25-volkus-4', 'ao24-volkus-2'].map(async (layout, j) => {
     const p = await open({ size: j ? 'phone' : 'pc', cfg: { layout }, step: 'fire' });
     await opTab(p);
+    await p.ev(() => { K.cmd('lbl'); K.cmd('ter'); });
     const l = await p.ev(async j => {
       const r = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(99 + j), bad = [];
       for (let k = 0; k < 12; k++) {
