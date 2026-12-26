@@ -26,7 +26,7 @@ const K = (() => {
     spin = false,
     ortho = false,
     lbl = false /* types of the terrain, doors, names */,
-    ter = false /* letters of the terrain */,
+    ter = false /* letters of the terrain. Default: only the markers and equipment are shown (mk), without names */,
     mk = true,
     sel = null,
     pieces = [],
@@ -1085,6 +1085,7 @@ const K = (() => {
     if (innerWidth <= 980) {
       /* directly below the banner */
       $('kzwrap').style.scrollMarginTop = (getComputedStyle($('top')).position === 'sticky' ? $('top').offsetHeight : 0) + 48 + 'px';
+      noHold();
       $('kzwrap').scrollIntoView({ block: 'start' });
     }
     else $('kzplace').scrollIntoView({ block: 'nearest' });
@@ -1433,14 +1434,11 @@ const K = (() => {
         mTags.push([q[0] - w / 2, y, w, 17, 'mk:' + i]);
       });
     if (lbl || ter) {
-      cx.font = '600 13px Barlow,sans-serif';
       cx.textAlign = 'center';
-      /* top-down view: names only while they fit beside each other (zoom in on a phone), otherwise the letters */
-      const o0 = proj([0, 0, 0]),
-        o1 = proj([1, 0, 0]),
-        px = Math.hypot(o1[0] - o0[0], o1[1] - o0[1]),
-        room = !ortho || px >= 12,
-        near = ortho && px >= 26;
+      /* Terrain = letters, Labels = names. Both on: letter and name, on a phone the letter alone where the name has no room (zoom in) */
+      const small = W < 560,
+        bh = small ? 16 : 19;
+      cx.font = `600 ${small ? 11 : 13}px Barlow,sans-serif`;
       pieces.slice().sort((a, b) => BIG.has(b.type) - BIG.has(a.type)).forEach(p => {
         const isSel = sel === p.id;
         let n;
@@ -1448,26 +1446,24 @@ const K = (() => {
           if (!BIG.has(p.type) && !isSel) return;
           n = DESC[p.type][0];
         } else {
-          const big = BIG.has(p.type);
           const L = ter && p.lb ? p.lb : '',
-            T = (lbl && (room || !ter)) || isSel ? (DESC[p.type] || ['?'])[0].replace(/ B$/, '') : '';
-          /* the small pieces have their type only without the letters or zoomed in */
-          n = [L, big || isSel || !ter || near ? T : ''].filter(Boolean).join(' · ');
+            T = lbl || isSel ? (DESC[p.type] || ['?'])[0].replace(/ B$/, '') : '';
+          n = [L, T].filter(Boolean).join(' · ');
           if (!n) return;
         }
         const q = proj([p.cx, p.cy, p.top + 0.6]);
         let w = cx.measureText(n).width + 10;
         /* no room for the name: the letter alone */
-        if (!isSel && labRow(q[0] - w / 2, q[1] - 15, w, 19) == null && n !== p.lb) {
+        if (!isSel && labRow(q[0] - w / 2, q[1] - 15, w, bh) == null && n !== p.lb) {
           if (!ter || !p.lb) return;
           w = cx.measureText((n = p.lb)).width + 10;
         }
-        const y = labY(q[0] - w / 2, q[1] - 15, w, 19) ?? (isSel ? q[1] - 15 : null);
+        const y = labY(q[0] - w / 2, q[1] - 15, w, bh) ?? (isSel ? q[1] - 15 : null);
         if (y == null) return;
         cx.fillStyle = 'rgba(18,20,17,.78)';
-        cx.fillRect(q[0] - w / 2, y, w, 19);
+        cx.fillRect(q[0] - w / 2, y, w, bh);
         cx.fillStyle = isSel ? '#ff8f86' : '#ece6d6';
-        cx.fillText(n, q[0], y + 14);
+        cx.fillText(n, q[0], y + bh - 5);
       });
     }
     /* map view: the names leave the objective markers free */

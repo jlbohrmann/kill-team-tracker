@@ -513,6 +513,7 @@ const toTop = () => {
 function doTop() {
   if (!WANT_TOP) return;
   WANT_TOP = false;
+  noHold();
   const ae = document.activeElement;
   if (ae && ae !== document.body && ae.blur) ae.blur();
   window.scrollTo(0, 0);

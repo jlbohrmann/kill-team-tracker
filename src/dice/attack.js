@@ -190,12 +190,12 @@ function atkEnd() {
   d.fx = {};
   d.dop = '';
 }
-/* on a phone the next stage may be out of view */
+/* the page stays where it is; only when nothing of the next stage is on the screen it moves there */
 function atkShow() {
   setTimeout(() => {
     const e = $('atk'),
       r = e && e.getBoundingClientRect();
-    if (r && (r.top < 60 || r.top > innerHeight * 0.6)) e.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (r && (r.bottom < 120 || r.top > innerHeight - 60)) e.scrollIntoView({ behavior: 'smooth', block: r.bottom < 120 ? 'start' : 'nearest' });
   }, 60);
 }
 function onAtkClick(k, t, a) {

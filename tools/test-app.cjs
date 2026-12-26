@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Parts beside the game sequence: named save file and loading it (⋯ menu of the app), score corrected by hand (Scoring tab, all modes with VP),
-   marks of changed rules (rules/changes), folded killzone rules.   node tools/test-app.cjs [--shots DIR] */
+   menu on every screen size, no marks of changed rules, folded killzone rules.   node tools/test-app.cjs [--shots DIR] */
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs'), os = require('os');
 const i = process.argv.indexOf('--shots'), SHOTS = i < 0 ? '' : process.argv[i + 1];
@@ -72,19 +72,38 @@ const ok = (c, t) => { n++; if (!c) throw Error(t); };
   ok(!(await p.locator('#appmenu').textContent()).match(/testing/i), 'testing mode still in the menu');
   await p.click('#appmenu summary');
 
-  /* ---- changed rules: every entry opens a pop-up with its box, all keys exist, marks at the names ---- */
-  const bad = await ev(`(() => { if (!GLN) glBuild(); const all = new Set(Object.values(GLN).flat().map(x => x.k).concat(KW.map(kwKey), EQUIP.map(e => 'eq|' + e[0]), Object.values(UACT).flat().map(x => 'ua|' + x[0])).map(chgKey));
-    return CHG.flatMap(c => c.k.filter(k => !all.has(k)).map(k => c.n + ': ' + k)).concat(CHG.filter(c => !/^20\\d\\d-(0[1-9]|1[0-2])$/.test(c.d) || !c.neu || !c.src).map(c => c.n)); })()`);
-  ok(!bad.length, 'changed rules without a pop-up: ' + bad.join(', '));
+  /* ---- only the current rules, no marks of changed ones (Herbert, 26 Dec 2026) ---- */
   await ev(`showInfo('eq|stun')`);
-  ok(/Changed Nov\. 2026.*Before:.*Now:/s.test(await p.textContent('#info-b')), 'no box in the pop-up');
-  await shot('changed-popup');
-  await ev(`hideInfo(); showInfo('eq|mines')`);
-  ok(!(await p.locator('#info .chgb').count()), 'mark at a rule that did not change');
+  ok(!/Before:|Changed /.test(await p.textContent('#info-b')), 'the pop-up shows an old rule');
   await ev(`hideInfo(); S.tab = 'rules'; render()`);
-  await p.click('#p-rules details:has(.chgl) summary');
-  ok((await p.locator('#p-rules .chgl > li').count()) === (await ev('CHG.length')), 'list of changed rules');
-  await shot('changed-list', '#p-rules');
+  ok(!(await p.locator('[class*=chg]').count()) && !/Changed rules/.test(await p.textContent('#p-rules')), 'marks of changed rules');
+
+  /* ---- search in the Rules tab: everything with a pop-up, new teams come in by themselves ---- */
+  const lost = await ev(`(() => { const T = new Set(rqIndex().map(x => x.T)), n = Object.values(TD).flatMap(t => [t.ploys, t.fac, t.eq, t.ops.map(o => [o.n]), ...t.ops.map(o => o.ab)].flat().map(x => glBare(x[0]).toLowerCase()));
+    return [...new Set(n)].filter(x => !T.has(x) && ![...T].some(t => t.includes(x))); })()`);
+  ok(!lost.length, 'not found by the search: ' + lost.join(', '));
+  for (const [q, t] of [['miracle', 'Miracle'], ['hardy', 'Hardy'], ['stun gren', 'Stun Grenade'], ['icon bearer', 'Icon Bearer'], ['vantage', 'Vantage']]) {
+    await p.fill('#rq', q);
+    ok((await p.locator('#rqk button b').first().textContent()) === t, 'search for ' + q);
+  }
+  await p.click('#rqk button');
+  ok((await p.textContent('#info-t')) === 'Vantage', 'a result opens its rule');
+  await ev('hideInfo()');
+  await p.fill('#rq', 'zzzz');
+  ok((await p.isVisible('#rq0')) && !(await p.locator('#rqk button').count()), 'nothing found');
+  await p.fill('#rq', '');
+  ok(!(await p.isVisible('#rq0')) && !(await p.isVisible('#rqk')), 'empty search');
+
+  /* ---- the menu is on the screen, wherever its button stands ---- */
+  for (const [width, height] of [[320, 568], [393, 852], [744, 1133], [768, 1024], [820, 1180], [1024, 1366], [1180, 820], [844, 390]]) {
+    await p.setViewportSize({ width, height });
+    await p.click('#appmenu summary');
+    const r = await p.locator('#appmenu .mn').boundingBox();
+    ok(r.x >= 0 && r.x + r.width <= width && r.y >= 0 && r.y + r.height <= height, `the menu is cut off at ${width} x ${height}: ` + JSON.stringify(r));
+    if (width === 820) await shot('menu-ipad');
+    await p.click('#appmenu summary');
+  }
+  await p.setViewportSize({ width: 393, height: 852 });
 
   /* ---- killzone rules folded, stay open once opened ---- */
   await ev(`S.tab = 'kz'; render()`);
@@ -100,5 +119,5 @@ const ok = (c, t) => { n++; if (!c) throw Error(t); };
   await shot('setup-end', '#setup .nav');
   ok(!errs.length, errs.join('; '));
   await br.close();
-  console.log(`OK: ${n} checks (score by hand, named save, changed rules, killzone rules)`);
+  console.log(`OK: ${n} checks (score by hand, named save, search, menu, killzone rules)`);
 })().catch(e => { console.log('FAILED ' + e.message); process.exit(1); });

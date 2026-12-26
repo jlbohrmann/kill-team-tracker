@@ -43,10 +43,14 @@ function plPanel(P, heights, step) {
  }<button type="button" data-kz="pl-x">Cancel</button></div>`;
 }
 /* afterwards: stay at the map while more is waiting, otherwise back to the step that asked */
+let PLBACK = 0; // where the page was before it moved to the map
 function plAfter(P, c) {
   render();
   const more = plDue().length || plWhich().length;
-  if (P.back && !(more && c !== 'pl-x') && innerWidth <= 980) $('step').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (P.back && !(more && c !== 'pl-x') && innerWidth <= 980) {
+    noHold();
+    scrollTo({ top: PLBACK, behavior: 'smooth' });
+  }
 }
 /* ---------- a thing on the map is tapped ---------- */
 function plSelHtml(v) {
@@ -175,6 +179,7 @@ function onPlClick(a, t) {
   const G = g(),
     v = t.dataset.v;
   if (a === 'go') {
+    if (t.closest('#step')) PLBACK = scrollY;
     S.tab = 'kz';
     render();
     K.place(v, { map: 1, back: 1 });
@@ -185,6 +190,7 @@ function onPlClick(a, t) {
     OPEN.add('pos');
     K.cmd('desel');
     render();
+    noHold();
     document.querySelector('#kzinfo .posb').scrollIntoView({ block: 'center' });
     return;
   }
