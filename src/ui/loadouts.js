@@ -60,7 +60,7 @@ function p0Html(i) {
   if (!P) return '';
   const f = free0(i),
     o = td.ops.find(x => x.k === P.tpl);
-  return `<h3>Ploys for 0CP instead of ${esc(o.n)}s <span class="sm mut">(${f.length}/${P.max})</span></h3><p class="hint">Each selected ploy takes the place of one of the ${td.min[P.tpl]} ${esc(o.n)}s and costs 0CP for the whole battle.</p><div class="acts">${td.ploys
+  return `<h3>Ploys for 0CP instead of ${esc(o.n)}s <span class="sm mut">(${f.length}/${P.max})</span></h3><p class="hint">Each selected ploy takes the place of one of the ${td.min[P.tpl]} ${esc(o.n)}s and costs 0CP for the whole battle.</p><div class="acts p0">${td.ploys
     .map(([n]) => `<span class="pw"><button data-a="p0" data-i="${i}" data-k="${esc(n)}" class="${f.includes(n) ? 'sel' : ''}" ${!f.includes(n) && (f.length >= P.max || nFull(i)) ? 'disabled' : ''}>${esc(n)}${f.includes(n) ? '<i>✓ 0CP</i>' : ''}</button>${ib(`tp|${S.cfg.p[i].team}|${n}`, n + ' explain')}</span>`)
     .join('')}</div>`;
 }
