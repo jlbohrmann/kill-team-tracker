@@ -56,6 +56,7 @@ const always = x => Object.values(ALWAYS[x.team] || {}).map(f => f(x)).filter(Bo
      field           setting by hand that the rule text asks for: [field, value]
      weapon          the rule gives a weapon: it must be offered with the right numbers (no other change)
      only            the rule only helps weapons with this name (for combinations with other rules)
+     foeNot          not enemy weapons with one of these rules
      foeRule, foeDmg only enemy weapons with one of these rules / with at least this Critical Dmg can show the effect
      choice          depends on distances that the tracker cannot know, or the player may choose freely: a control to tap is the right answer */
 const AoD = 'angel-of-death',
@@ -153,8 +154,8 @@ const EFFECTS = [
   { team: RV, rule: 'Death From Below', note: 'after Burrow', op: 'rvpr', w: 'Scything talons & rending claws', mode: 'fight', role: 'att', strat: ['Death From Below'], under: 1, act: ['unique:Burrow'], reroll: 'one' },
   { team: RV, rule: 'Death From Below', note: 'on the Tunnel', op: 'rvpr', w: 'Scything talons & rending claws', mode: 'fight', role: 'att', strat: ['Death From Below'], reroll: 'value', control: 'on your Tunnel', choice: 1 },
   { team: RV, rule: 'Death From Below', note: 'not when retaliating', op: 'rvpr', w: 'Scything talons & rending claws', mode: 'fight', role: 'def', strat: ['Death From Below'], reroll: 'none' },
-  { team: RV, rule: 'Whipcord Emergence', note: 'after Burrow', op: 'rvwr', mode: 'shoot', role: 'def', strat: ['Whipcord Emergence'], burrowed: 1, reroll: 'one', dice: 'd' },
-  { team: RV, rule: 'Whipcord Emergence', note: 'on the Tunnel', op: 'rvwr', mode: 'shoot', role: 'def', strat: ['Whipcord Emergence'], reroll: 'value', dice: 'd', control: 'on your Tunnel', choice: 1 },
+  { team: RV, rule: 'Whipcord Emergence', note: 'after Burrow', op: 'rvwr', mode: 'shoot', role: 'def', strat: ['Whipcord Emergence'], c: { cover: 'none' }, foeNot: ['piercing'], burrowed: 1, reroll: 'one', dice: 'd' },
+  { team: RV, rule: 'Whipcord Emergence', note: 'on the Tunnel', op: 'rvwr', mode: 'shoot', role: 'def', strat: ['Whipcord Emergence'], c: { cover: 'none' }, foeNot: ['piercing'], reroll: 'value', dice: 'd', control: 'on your Tunnel', choice: 1 },
   { team: RV, rule: 'Tunnel Lurkers', op: 'rvfe', mode: 'shoot', role: 'def', strat: ['Tunnel Lurkers'], c: { cover: 'none' }, own: [{ lurk: 1 }], control: 'on your Tunnel', choice: 1 },
   { team: RV, rule: 'Chromatospore Camouflage', op: 'rvfe', mode: 'shoot', role: 'def', equip: 'Chromatospore Camouflage', c: { cover: 'heavy', near: 0 }, own: [{ moreCover: 1 }] },
   ...both({ team: RV, rule: 'Acid Blood', op: 'rvfe', w: 'Toxic scythes', equip: 'Acid Blood', own: [{ acid: 1 }] }),
@@ -169,7 +170,7 @@ const EFFECTS = [
   { team: DK, rule: 'Guardsmen Orders', note: 'Take Aim!', op: 'dktr', w: 'Lasgun', mode: 'shoot', role: 'att', tok: { aim: 1 }, reroll: 'value', as: 'Take Aim' },
   { team: DK, rule: 'Guardsmen Orders', note: 'Take Aim!, not for the mortar barrage', op: 'dksp', w: 'Mortar barrage', mode: 'shoot', role: 'att', tok: { aim: 1 }, reroll: 'none', as: 'Take Aim' },
   ...both({ team: DK, rule: 'Guardsmen Orders', note: 'Fix Bayonets!', op: 'dktr', w: 'Bayonet', tok: { fix: 1 }, reroll: 'value', as: 'Fix Bayonets' }),
-  { team: DK, rule: 'Guardsmen Orders', note: 'Dig In!', op: 'dktr', mode: 'shoot', role: 'def', tok: { dig: 1 }, c: { cover: 'heavy', near: 0 }, reroll: 'value', dice: 'd', as: 'Dig In' },
+  { team: DK, rule: 'Guardsmen Orders', note: 'Dig In!', op: 'dktr', mode: 'shoot', role: 'def', tok: { dig: 1 }, c: { cover: 'heavy', near: 0 }, foeNot: ['saturate', 'piercing'], reroll: 'value', dice: 'd', as: 'Dig In' },
   { team: DK, rule: 'Guardsmen Orders', note: 'Dig In! without cover', op: 'dktr', mode: 'shoot', role: 'def', tok: { dig: 1 }, c: { cover: 'none' }, reroll: 'none', dice: 'd', as: 'Dig In' },
   { team: DK, rule: 'Siege Warfare', op: 'dktr', w: 'Lasgun', mode: 'shoot', role: 'att', strat: ['Siege Warfare'], own: [{ rules: { saturate: 1, accurate: 1 } }] },
   { team: DK, rule: 'Take Cover', op: 'dktr', mode: 'shoot', role: 'def', strat: ['Take Cover'], own: [{ coverSave: -1 }] },

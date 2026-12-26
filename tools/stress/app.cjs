@@ -1523,7 +1523,7 @@ function LIB(o) {
       if (!o) L.push(['active', 'the active operative does not exist']);
       else {
         /* int = the free action that some incapacitated operatives are allowed before they are removed */
-        if (o.inc && !g0.act.int) L.push(['dead', 'the active operative is incapacitated, but its activation goes on']);
+        if (o.inc && !g0.act.int && !(g0.pend || []).some(p => p.k === 'dkm')) L.push(['dead', 'the active operative is incapacitated, but its activation goes on']);
         if (!n && !g0.act.ca && ap > frApl(g0.act, o) + 1) L.push(['ap', `${ap}AP spent with APL ${frApl(g0.act, o)}`]);
       }
     }
@@ -1599,6 +1599,7 @@ function LIB(o) {
     for (let i = 0; i < n; i++) {
       const g0 = G();
       if (!g0 || g0.over) break;
+      const saved = (g0.pend || []).some(p => p.k === 'dkm'); // Medic! is asked before it is lost for good
       const inf = document.getElementById('info'),
         open = inf && !inf.hidden;
       let e = null;
@@ -1612,7 +1613,7 @@ function LIB(o) {
         if (!e) continue;
       } else if (open) e = inf.querySelector('.ix');
       /* the tracker lets a dead operative go on (a finding of its own): end it, so that only new causes are found after it. int = the free action that it is allowed */
-      else if (g0.act && !g0.act.int && (g0.ops[g0.act.s].find(o => o.id === g0.act.id) || {}).inc) e = document.querySelector('#step [data-a=endact]');
+      else if (g0.act && !saved && !g0.act.int && (g0.ops[g0.act.s].find(o => o.id === g0.act.id) || {}).inc) e = document.querySelector('#step [data-a=endact]');
       else {
         const setup = !document.getElementById('setup').hidden,
           l = (setup ? ['setup'] : ['step', 'side', 'score']).flatMap(r => $$('button,select,input', document.getElementById(r))).filter(x => vis(x) && x.type !== 'file' && !NEVER.test(x.dataset.a || '') && !(x.dataset.a === 'n:end' && g0.tp < 4) && !x.dataset.ex && !/^(team|mode|pack|kz|layout|nm|nv|mission)$/.test(x.dataset.f || '') && !x.dataset.ssk),

@@ -153,6 +153,7 @@ function enemies(t, e) {
     L = [];
   t.data.teams.forEach(x => x.ops.forEach(o => (need ? o.wp.filter(w => w[1] === need) : [null]).forEach(w => {
     if (w && e.foeRule && !e.foeRule.some(k => R.weapon(w).r[k])) return;
+    if (w && e.foeNot && e.foeNot.some(k => R.weapon(w).r[k])) return;
     if (w && e.foeDmg && w[5] < e.foeDmg) return;
     if (w && /Heavy/.test(w[6]) && e.act) return;
     if (w && /Detonate/.test(w[6])) return; // only after the Mine marker was placed
