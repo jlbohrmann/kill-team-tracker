@@ -187,6 +187,10 @@ const RAVENERS = [
     let n = 0;
     for (const id of ids) if (await has(s, 'ugs', `[data-id="${id}"]:not([disabled])`)) (await btn(s, 'ugs', `[data-id="${id}"]`), n++);
     s.is([n, (await s.run('state')).ops[0].filter(o => o.under).length], [3, 3], 'underground of five');
+    for (const x of [0, 1]) await s.run('press', `#step .pri[data-a="o:dep"][data-s="${x}"]`);
+    s.is(await s.run('count', '[data-a=next][disabled]'), 1, 'waits for Tunnel marker 0');
+    await btn(s, 'tun0', '[data-s="0"]');
+    s.is([await has(s, 'tun0'), await s.run('count', '[data-a=next][disabled]')], [false, 0], 'Tunnel marker 0 is placed, the battle can begin');
     await s.run('go', 'end', 4, { skip: 1 });
     s.is((await s.run('state')).ops[0].filter(o => o.dead).length, 3, 'incapacitated at the end of the battle');
   }],
@@ -224,7 +228,9 @@ const KORPS = [
     await gam(s, 0, 2);
     await btn(s, 'dkg');
     await tap(s, 'k:aim');
-    await tap(s, 'i:' + (await s.run('idOf', 0, 'dksn')));
+    s.is([await s.run('count', '#step [data-a="f:dko"].on'), await s.run('count', '#step [data-a="f:dko"][data-v="ok"][disabled]')], [1, 0], 'marked at the start (only the Watchmaster), order cannot be issued yet');
+    s.is(await s.run('count', `#step [data-a="f:dko"].on[data-v="i:${await s.run('idOf', 0, 'dkwm')}"]`), 1, 'the Watchmaster itself is marked');
+    await tap(s, 'i:' + s.a);
     await tap(s, 'ok');
     if (await has(s, 'dko', '[data-v="vn"]')) await tap(s, 'vn');
     s.is([(await s.op(s.a)).tok.aim, (await s.op(await s.run('idOf', 0, 'dksn'))).tok.aim], [1, undefined], 'order of an operative within 6" and of one further away');
@@ -235,6 +241,7 @@ const KORPS = [
     await s.run('activate', wm, 'Engage');
     s.is(await s.run('ploy', 0, 'Inspirational Leadership'), '', 'Inspirational Leadership');
     await tap(s, 'k:mov');
+    await tap(s, 'i:' + s.a);
     await tap(s, 'ok');
     if (await has(s, 'dko', '[data-v="vn"]')) await tap(s, 'vn');
     s.is([(await s.op(s.a)).tok.aim, (await s.op(s.a)).tok.mov, (await s.run('state')).cp[0]], [undefined, 1, 1], 'old and new order, CP (the Watchmaster has already issued one as a gambit)');

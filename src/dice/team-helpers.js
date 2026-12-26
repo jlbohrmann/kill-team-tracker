@@ -125,6 +125,11 @@ function autoOpt(w) {
     t = tplOf(s, o);
   d.opt[w] = Object.assign({}, (frOn() && td && td.def) || {}, (abOn() && t && t.def) || {});
   if (o && frOn()) d.opt[w].pois = !!(o.tok && o.tok.poison);
+  /* an operative is always within range of itself: these boxes start ticked for the operative with the rule, for nobody else */
+  if (o && isT(s, 'sanctifiers') && isTeamOp(o) && !noFac(w)) {
+    if (frOn() && sermSelf(s, o)) d.opt[w].red4 = true;
+    if (abOn() && o.tpl === 'drill') d.opt[w].sch = true;
+  }
 }
 /* the weapons of an operative right now, rows as in the team data: its datacard, changed by equipment, and what gearWps adds */
 function wpsOf(s, o) {

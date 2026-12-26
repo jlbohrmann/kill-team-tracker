@@ -386,12 +386,14 @@ const depSides = () => (g().ops[1].length || !pve() ? [0, 1] : [0]);
 const depWhy = () => {
   const G = g(),
     w = depSides().filter(s => !(G.dep || [])[s]);
+  if (rvWhy0()) return rvWhy0();
   return w.length ? 'Still to confirm that everything is placed: ' + w.map(pname).join(' and ') + '.' : '';
 };
 const depHtml = () =>
+  rvSetup() +
   `<div class="box"><h3>Is everything placed?</h3>${depSides()
     .map(s => `<div class="row" style="margin:6px 0">${(g().dep || [])[s] ? `<span class="chip on">✓ ${esc(pname(s))}</span><button class="mini" data-a="o:dep" data-s="${s}">Change</button>` : `<button class="pri" data-a="o:dep" data-s="${s}">${esc(pname(s))}: everything is placed</button>`}</div>`)
-    .join('')}</div>` + rvSetup();
+    .join('')}</div>`;
 /* ---------- when a step begins ---------- */
 function opEnter(st) {
   const G = g();

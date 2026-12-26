@@ -56,6 +56,12 @@ function tmClick(k, t) {
       delete x.at;
       return true;
     }
+    case 'tun0':
+      if (G.step !== 'pre-deploy' || !isRv(s) || rvIs0(s)) return false;
+      push();
+      (G.tun0 = G.tun0 || [0, 0])[s] = 1;
+      log(`${pname(s)}: Tunnel marker 0`);
+      return true;
     case 'tun':
       if (gmUsed(s, 'tun') || G.step !== 'gambit') return false;
       push();

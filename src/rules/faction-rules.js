@@ -272,6 +272,8 @@ function frOrator(s) {
   const id = G && G.orator && G.orator[s];
   return id ? G.ops[s].find(o => o.id == id && !o.inc) : null;
 }
+/* benefits from the SERMON at any place: the ORATOR itself and the Missionary with a holy relic */
+const sermSelf = (s, o) => !!o && ((frOrator(s) || {}).id == o.id || (abOn() && o.tpl === 'miss' && /Holy relic/.test((o.lo || []).join())));
 function frActHtml(a, o) {
   return (frOn() ? frActF(a, o) + tmActHtml(a, o) : '') + abActHtml(a, o);
 }

@@ -1273,6 +1273,20 @@ const LIMITS = [
     await s.run('aim', { mode: 'shoot', att: s.b, def: await s.run('idOf', 0, 'prea') });
     s.ok(!/ORATOR: Sanctifier Confessor/.test(await s.run('text', '#p-dice')), 'the incapacitated Confessor is still shown as ORATOR');
   }],
+  ['self', 'An operative is always within range of itself: the boxes start ticked for the ORATOR and the Drill Abbot, not for others', async s => {
+    const on = k => s.run('count', `#p-dice input[data-df="opt.1.${k}"]:checked`);
+    await s.meet([SA, 'conf'], [AoD, 'iw'], { ploys: [['ORATOR'], []], active: 1 });
+    await s.run('aim', { mode: 'shoot', att: s.b, def: s.a });
+    s.is(await on('red4'), 1, 'Sermon for the ORATOR');
+    await s.run('aim', { mode: 'shoot', att: s.b, def: await s.run('idOf', 0, 'prea') });
+    s.is(await on('red4'), 0, 'Sermon for another operative');
+    for (const [k, v] of [['drill', 1], ['prea', 0]]) {
+      const id = await s.run('idOf', 0, k);
+      await s.run('put', id, { w: 2 });
+      await s.run('aim', { mode: 'fight', att: s.b, def: id });
+      s.is([await s.run('count', '#p-dice input[data-df="opt.1.sch"]'), await on('sch')], [1, v], 'Drill Abbot, box and tick for ' + k);
+    }
+  }],
   ['texts', 'Ecclesiarchy Texts: 3D6 below the wounds of the ORATOR in the Ready step gives 1CP', async s => {
     await s.meet([SA, 'conf'], [AoD, 'iw'], { equip: [['Ecclesiarchy Texts']], ploys: [['ORATOR'], []] });
     await s.run('go', 'ready', 2, {});
