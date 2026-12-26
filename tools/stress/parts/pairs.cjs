@@ -22,10 +22,11 @@ class Pair extends Situation {
       strat = on.map(l => l.filter(x => x.strat).map(x => x.strat)),
       acts = [...new Set(on.flat().flatMap(x => (x.act || []).concat(x.unique ? 'unique:' + x.unique : [])))];
     this.ids = await app.run('scene', {
-      game: { teams: [e.team, foe.team], rosters: [roster(t.data, e.team, e.op), roster(t.data, foe.team, foe.op)], equip: on.map(l => Object.fromEntries(l.filter(x => x.equip).map(x => ['f:' + x.equip, 1]))), tactics: [this.tactics, this.ftactics] },
+      game: { teams: [e.team, foe.team], rosters: [roster(t.data, e.team, e.op, on[0].flatMap(x => x.with || [])), roster(t.data, foe.team, foe.op, on[1].flatMap(x => x.with || []))], equip: on.map(l => Object.fromEntries(l.filter(x => x.equip).map(x => ['f:' + x.equip, 1]))), tactics: [this.tactics, this.ftactics] },
       opt: { ploys: strat.map(l => l.map(x => x[0])), choice: Object.fromEntries(strat.flat().filter(x => x[1])) },
       ops: [e.op, foe.op],
-      put: on.map((l, i) => ({ w: first(l, 'wounds'), tok: tok[i], gore: first(l, 'gore') })),
+      /* what a rule needs on its own operative and on the enemy operative */
+      put: on.map((l, i) => ({ ...Object.fromEntries(['under', 'burrowed'].map(k => [k, l.some(x => x[k])]).filter(x => x[1])), ...Object.fromEntries(['fellBack', 'shotBy', 'bring'].map(k => [k, on[1 - i].some(x => x[k])]).filter(x => x[1])), w: first(l, 'wounds'), tok: tok[i], gore: first(l, 'gore') })),
       active: this.ownAtt ? 0 : 1,
       acts,
     });

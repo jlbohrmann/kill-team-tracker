@@ -40,7 +40,7 @@ const TEXT = {
     'Minimum Range 8"': 'a distance on the table',
   },
   killzone: {
-    'Broken vent and gaps': 'movement and visibility on the terrain',
+    'Broken vent and gaps': 'visibility on the table',
   },
 };
 /* official token -> its name in the tracker, when it is another one */

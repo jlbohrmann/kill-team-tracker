@@ -112,7 +112,7 @@ async function duel(t, app, x) {
   bulk.forEach((d, i) => {
     t.count();
     if (d.c) c = d.c;
-    const st = d.w ? g.before.map((o, j) => Object.assign({}, o, { w: d.w[j] })) : g.before,
+    const st = d.w ? g.before.map((o, j) => Object.assign({}, o, { w: d.w[j], hurt: o.w < o.mw })) : g.before,
       sp = D.spec(Object.assign(sides(st), { c }), d),
       got = g.bulk[i];
     if (shoot) {
@@ -200,6 +200,6 @@ async function duel(t, app, x) {
       t.check(text.includes(D.norm(ALIAS[n] || n)), 'attack.unnamed', () => `${where}: "${n}" changes this attack, but the dice helper does not name it`, n);
   }));
   /* 5. an operative that is incapacitated in its own activation ends it */
-  if (!shoot && dead[0]) t.check(!g.hit.act, 'state.activeDead', () => show + ': the active operative is incapacitated, but its activation goes on');
+  if (!shoot && dead[0]) t.check(!g.hit.act || (g.pend || []).some(p => /Then it stays in play with 1 wound/.test(p)) /* Medic! is still to be answered */, 'state.activeDead', () => show + ': the active operative is incapacitated, but its activation goes on');
 }
 const words = c => [c.conceal ? 'target with Conceal order' : 'target with Engage order', c.cover === 'none' ? 'no cover' : c.cover + ' cover', c.near ? 'within 2"' : '', c.obscured ? 'obscured' : '', c.vantage ? `shooter ${c.vantage * 2}" higher` : ''].filter(Boolean).join(', ');

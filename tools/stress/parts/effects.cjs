@@ -74,7 +74,7 @@ class Situation {
   /* modifiers of one side: what is always on, and the rule (effect). x = what always() has to know */
   mods(own, x, effect) {
     const { e } = this;
-    if (e.extra === 'ALWAYS') return always(own && !effect ? Object.assign(x, { op: '', w: { n: '', x: [], r: {} }, tactics: [], foeTok: {} }) : x);
+    if (e.extra === 'ALWAYS') return always(own && !effect ? Object.assign(x, { op: '', w: { n: '', x: [], r: {} }, tactics: [], foeTok: {}, foeHurt: false }) : x);
     return always(x).concat((own && e.base) || [], (effect && (own ? e.own : e.foe)) || []);
   }
   /* the two sides for the reference; effect = with the modifiers of the rule */
@@ -87,7 +87,7 @@ class Situation {
           isAtt = i === att,
           row = isAtt ? wa : wb,
           w = row ? R.weapon(row) : { n: '', x: [], r: {} };
-        const mods = this.mods(own, { team: own ? e.team : foe.team, op: own ? e.op : foe.op, att: isAtt, def: !isAtt, shoot: this.shoot, fight: !this.shoot, w, tactics: own ? this.tactics : this.ftactics, moved: isAtt && (e.act || []).some(a => /^(chg|fb|rep)$/.test(a)), foeTok: (own ? e.foeTok : e.tok) || {} }, effect);
+        const mods = this.mods(own, { foeHurt: this.info[1 - i].w < (own ? this.fop : this.op).w, team: own ? e.team : foe.team, op: own ? e.op : foe.op, att: isAtt, def: !isAtt, shoot: this.shoot, fight: !this.shoot, w, tactics: own ? this.tactics : this.ftactics, moved: isAtt && (e.act || []).some(a => /^(chg|fb|rep)$/.test(a)), foeTok: (own ? e.foeTok : e.tok) || {} }, effect);
         return { w, stat: (own ? this.op : this.fop).w, injured: this.info[i].injured, save: +(own ? this.op : this.fop).sv || parseInt((own ? this.op : this.fop).sv, 10), wounds: this.info[i].w, mods, assist: (this.c.assist || [0, 0])[isAtt ? 0 : 1] };
       };
     return { att: side(att), def: side(1 - att), c: this.c, dice };
@@ -155,6 +155,7 @@ function enemies(t, e) {
     if (w && e.foeRule && !e.foeRule.some(k => R.weapon(w).r[k])) return;
     if (w && e.foeDmg && w[5] < e.foeDmg) return;
     if (w && /Heavy/.test(w[6]) && e.act) return;
+    if (w && /Detonate/.test(w[6])) return; // only after the Mine marker was placed
     if (o.k === 'cher' && e.mode === 'shoot' && e.role === 'att') return; // can hardly be selected as a target
     L.push({ team: x.key, op: o.k, w });
   })));

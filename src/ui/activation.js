@@ -18,7 +18,7 @@ function actCtx(a, o) {
   };
 }
 /* unique actions that are possible within control range of an enemy operative; all others are not */
-const UACR = ['fla', 'bur', 'lun'];
+const UACR = ['fla', 'bur', 'lun', 'dds'];
 /* control range (1"): the players answer once, moves and fights update the answer */
 const CRWHY = 'an enemy operative is within control range';
 function crWhy(a, o, k) {

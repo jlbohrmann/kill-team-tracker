@@ -48,7 +48,7 @@ function spec(x, dice) {
         w = row ? R.weapon(row) : { n: '', x: [], r: {} };
       return {
         w, stat: me.op.w, injured: me.state.injured, save: +me.op.sv || parseInt(me.op.sv, 10), wounds: me.state.w, assist: ((x.c && x.c.assist) || [0, 0])[isAtt ? 0 : 1],
-        ...alwaysOn({ team: me.team, op: me.op.k, att: isAtt, def: !isAtt, shoot, fight: !shoot, w, tactics: me.tactics || [], moved: isAtt && (x.acts || []).some(a => /^(chg|fb|rep)$/.test(a)), foeTok: foe.state.tok || {} }),
+        ...alwaysOn({ team: me.team, op: me.op.k, att: isAtt, def: !isAtt, shoot, fight: !shoot, w, tactics: me.tactics || [], moved: isAtt && (x.acts || []).some(a => /^(chg|fb|rep)$/.test(a)), foeTok: foe.state.tok || {}, foeHurt: foe.state.hurt ?? foe.state.w < foe.op.w }),
       };
     };
   return { att: side(x.att, x.def, true), def: side(x.def, x.att, false), c: x.c, dice };

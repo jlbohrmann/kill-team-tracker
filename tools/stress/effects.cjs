@@ -3,7 +3,7 @@
    EFFECTS  rules that are switched on: how to switch them on with the buttons of the tracker, and what they change
    Modifiers (own, foe): see the list in rules.cjs. Adding a team: see README.md. */
 
-/* x = {team, op, att, def, shoot, fight, w (weapon of the attacker or, in a fight, of this side), tactics, moved, foeTok} */
+/* x = {team, op, att, def, shoot, fight, w (weapon of the attacker or, in a fight, of this side), tactics, moved, foeTok, foeHurt (the enemy operative is wounded)} */
 const tac = (x, n) => x.tactics.slice(0, 2).includes(n) || (/^(asg|isg)$/.test(x.op) && x.tactics[2] === n);
 const ALWAYS = {
   'angel-of-death': {
@@ -26,6 +26,7 @@ const ALWAYS = {
     Brutish: x => x.op === 'sk' && (x.def || x.fight) && { critAsNormal: 1 },
   },
   raveners: {
+    'Instinctive Behaviour': x => x.op === 'rvwa' && (x.att || x.fight) && x.foeHurt && { rules: { lethal: 5 } },
     'Reinforced Carapace': x => x.op === 'rvwr' && (x.def || x.fight) && { dmg4: 1 },
   },
   'death-korps': {
@@ -160,7 +161,7 @@ const EFFECTS = [
   { team: RV, rule: 'Subterranean Horror', op: 'rvfe', w: 'Toxic scythes', mode: 'fight', role: 'def', fire: ['Subterranean Horror'], own: [{ firstResolve: 1 }] },
   ...both({ team: RV, rule: 'Neuropredatory Crest', op: 'rvpr', w: 'Scything talons & rending claws', foeReroll: 'none' }),
   { team: RV, rule: 'Neuropredatory Crest', op: 'rvpr', mode: 'shoot', role: 'def', foeReroll: 'none', choice: 1 },
-  ...both({ team: RV, rule: 'Instinctive Behaviour', note: 'wounded enemy operative', op: 'rvwa', w: 'Scything talons', foeInjured: 1, own: [{ rules: { lethal: 5 } }] }),
+  ...both({ team: RV, rule: 'Instinctive Behaviour', note: 'wounded enemy operative', op: 'rvwa', w: 'Scything talons', foeInjured: 1, own: [{ rules: { lethal: 5 } }], extra: 'ALWAYS' }),
   { team: RV, rule: 'Instinctive Behaviour', note: 'enemy operative fell back', op: 'rvwa', w: 'Pincer tail', mode: 'shoot', role: 'att', fellBack: 1, own: [{ rules: { lethal: 5 } }] },
   { team: RV, rule: 'Distend Dorsal Sac', op: 'rvve', w: 'Venom bolt (focused)', mode: 'shoot', role: 'att', unique: 'Distend Dorsal Sac', own: [{ rules: { lethal: 5 }, atk: 1 }] },
   { team: RV, rule: 'Distend Dorsal Sac', note: 'only the venom bolt', op: 'rvve', w: 'Pincer tail', mode: 'shoot', role: 'att', unique: 'Distend Dorsal Sac', own: [], noChange: 1 },

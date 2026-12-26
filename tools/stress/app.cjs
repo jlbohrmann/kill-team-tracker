@@ -190,6 +190,7 @@ function LIB(o) {
   }
   /* what the button of a fight announces: the wounds that the enemy operative keeps after a strike, the kind of success that a block cancels */
   const said = m => {
+    if (/Crush/.test(m[4])) return null; // decided by a roll-off afterwards
     const x = m[1] === 'strike' ? /→ (\d+|incapacitated)/.exec(m[4]) : /(critical|normal) success/.exec(m[4]);
     return x ? (x[1] === 'incapacitated' ? 0 : /\d/.test(x[1]) ? +x[1] : x[1][0]) : null;
   };
@@ -610,7 +611,7 @@ function LIB(o) {
     if (x.burrowed) o.burTP = G().tp;
     if (x.fellBack) o.fbTP = G().tp;
     if (x.shotBy) o.shb = { tp: G().tp, ids: ['somebody'] };
-    if (x.bring) G().btd = [0, 1].map(s => (need(id)[0] === s ? 0 : id));
+    if (x.bring) G().btd = [0, 1].map(s => (need(id)[0] === s ? (G().btd || [])[s] || 0 : id));
   };
   T.put = (id, x) => void (set(id, x), render());
   T.cp = l => void ((G().cp = l), render());

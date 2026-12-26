@@ -672,9 +672,10 @@ const RULES = [
         await s.meet([x.key, o.k], [x.key === PM ? AoD : PM, x.key === PM ? 'iw' : 'war'], { active: 0, tactics: [[mobile ? 'Mobile' : 'Hardy', 'Dueller']], equip: [gear.map(g => g[2].replace('f:', ''))] });
         const r = await s.run('range'),
           free = l => cost.filter(k => l[k] === ''),
-          shoots = o.wp.some(w => w[1] === 'R');
-        s.is(free(r.near), cost.filter(k => /^(fb|fgt)$/.test(k) || (k === 'chg' && mobile) || (k === 'sht' && o.wp.some(w => /Wreathed/.test(w[6])))), `${o.n}: possible with an enemy within control range`);
-        s.is(free(r.far), cost.filter(k => /^(rep|dash|chg|pick)$/.test(k) || (k === 'sht' && shoots)), `${o.n}: possible without one`);
+          shoots = o.wp.some(w => w[1] === 'R'),
+          holds = o.k === 'dksa'; // the Sapper starts with its Mine marker
+        s.is(free(r.near), cost.filter(k => /^(fb|fgt)$/.test(k) || (k === 'place' && holds) || (k === 'chg' && mobile) || (k === 'sht' && o.wp.some(w => /Wreathed/.test(w[6])))), `${o.n}: possible with an enemy within control range`);
+        s.is(free(r.far), cost.filter(k => /^(rep|dash|chg)$/.test(k) || k === (holds ? 'place' : 'pick') || (k === 'sht' && shoots)), `${o.n}: possible without one`);
         /* actions of the killzone, the datacard and the equipment: the conditions "not within control range" and "not with a Conceal order" */
         s.is([r.near.door === '', r.far.door], [false, ''], `${o.n}: Door Fight, possible with an enemy within control range and without one`);
         const card = cards.find(c => (D.card(x, c.n) || {}).k === o.k),
