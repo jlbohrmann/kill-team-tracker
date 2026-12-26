@@ -20,7 +20,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | core/history.js | 156 | Undo (every step of the game) and redo (last 15 steps) |
 | core/engine.js | 323 | Game sequence: steps, activations, scoring helpers |
 | core/rolls.js | 230 | Roll-offs (roll in the app or tap the winner), D3 rolls and quick rolls |
-| ui/hold.js | 69 | The page does not jump after a tap: what was tapped (or the nearest thing that is still there) stays at the same height of the screen |
+| ui/hold.js | 74 | The page does not jump after a tap: what was tapped (or the nearest thing that is still there) stays at the same height of the screen |
 | ui/score.js | 66 | Header and score cards |
 | ui/steps.js | 603 | What each step of the game shows (strategy, firefight, scoring steps) |
 | ui/gambit.js | 215 | Gambit step: whose turn it is, use a gambit or pass, until both pass in succession |

@@ -8,12 +8,11 @@ const noHold = () => {
 const HOLDFAR = 120;
 const HOLDSEL = '[data-a],[data-tab],[data-kz],[data-f],summary,h2,h3,h4';
 /* things that can be found again after the page was drawn anew: kind, data and position among equal ones */
-/* wide screens: the right column scrolls by itself */
-const holdBox = () => (innerWidth > 980 ? '#score,#left' : '#score,#left,#side');
+const HOLDBOX = '#score,#left,#side';
 function holdMap() {
   const n = {},
     m = new Map();
-  document.querySelectorAll(holdBox()).forEach(b =>
+  document.querySelectorAll(HOLDBOX).forEach(b =>
     b.querySelectorAll(HOLDSEL).forEach(e => {
       const k = b.id + e.tagName + JSON.stringify(e.dataset) + (/^(H\d|SUMMARY)$/.test(e.tagName) ? e.textContent : '');
       n[k] = (n[k] || 0) + 1;
@@ -24,11 +23,11 @@ function holdMap() {
 }
 function holdStart(e) {
   const t = e.target;
-  if (!t.closest || t.closest('#kx,#info') || (t.closest('#side') && innerWidth > 980)) return;
+  if (!t.closest || t.closest('#kx,#info') || innerWidth > 980) return; // two columns: the right one scrolls by itself
   const r0 = t.getBoundingClientRect();
   if (r0.bottom < 0 || r0.top > innerHeight) return; // not tapped by a finger
   const tap = t.closest(HOLDSEL) || t,
-    y = (t.closest(holdBox()) ? tap.getBoundingClientRect().top : innerHeight / 2) + 1,
+    y = (t.closest(HOLDBOX) ? tap.getBoundingClientRect().top : innerHeight / 2) + 1,
     l = [];
   holdMap().forEach((x, k) => {
     const r = x.getBoundingClientRect();
@@ -37,7 +36,7 @@ function holdStart(e) {
   /* the tapped thing first, then what stands above it. What stands below does not count: it moves when a list gets shorter */
   const far = q => (q[2] === tap ? -1 : y - q[1]);
   l.sort((a, b) => far(a) - far(b));
-  const h = { l, t, tap, top: t.getBoundingClientRect().top, y: scrollY, in: !!t.closest(holdBox()), step: !!t.closest('#step'), off: HOLDOFF };
+  const h = { l, t, tap, top: t.getBoundingClientRect().top, y: scrollY, in: !!t.closest(HOLDBOX), step: !!t.closest('#step'), off: HOLDOFF };
   requestAnimationFrame(() => holdEnd(h));
 }
 function holdEnd(h) {
@@ -65,5 +64,11 @@ function holdEnd(h) {
   if (B.offsetTop + B.offsetHeight < y + innerHeight - 1 && y > 0) B.style.minHeight = y + innerHeight + 'px';
   if (Math.abs(scrollY - y) >= 1) scrollTo(0, y);
 }
+/* the free space goes away as soon as the page is scrolled up */
+addEventListener('scroll', () => {
+  const B = document.body,
+    n = scrollY + innerHeight;
+  if (B.style.minHeight && n < parseFloat(B.style.minHeight) - 1) B.style.minHeight = n + 'px';
+}, { passive: true });
 addEventListener('click', holdStart, true);
 addEventListener('change', holdStart, true);
