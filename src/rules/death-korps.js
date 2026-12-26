@@ -34,9 +34,9 @@ function dkoHtml() {
       `<h4 class="ask">Does ${esc(opAt(q.s, q.vox).name)} relay ${esc(DKO[q.k])}?</h4><p class="sm">Then all friendly Death Korps operatives in the killzone receive it, and its own APL stat is 1 lower until the end of its next activation. Not while it is within control range of an enemy operative.</p><div class="row"><button class="pri" data-a="f:dko" data-v="vy">Relay the order</button><button data-a="f:dko" data-v="vn">No</button></div>`,
     );
   if (!q.k) return box(`<h4 class="ask">Which order?</h4><div class="acts">${Object.entries(DKO).map(([k, n]) => `<span class="pw"><button data-a="f:dko" data-v="k:${k}">${n}</button>${nib(n, q.s)}</span>`).join('')}</div>${no ? `<div class="row">${no}</div>` : ''}`);
-  const b = x => `<button data-a="f:dko" data-v="i:${esc(x.id)}" class="${q.ids.includes(x.id) ? 'on' : ''}" aria-pressed="${q.ids.includes(x.id)}">${esc(x.name)}<i>${q.ids.includes(x.id) ? '✓ receives it' : 'no'}</i></button>`;
+  const b = x => `<button data-a="f:dko" data-v="i:${esc(x.id)}" class="${q.ids.includes(x.id) ? 'on' : ''}" aria-pressed="${q.ids.includes(x.id)}">${esc(x.name)}<i>${q.ids.includes(x.id) ? '✓ receives it' : 'not marked'}</i></button>`;
   return box(
-    `<h4 class="ask">${esc(DKO[q.k])} ${q.one ? 'Which operative receives it?' : `Who is within 6" of ${esc(o.name)}?`}</h4><p class="sm">${q.one ? 'Comm-Beads: one operative of your choice, at any distance.' : 'Everybody is marked. Tap the operatives that are further away.'}</p><div class="acts">${L.map(b).join('')}</div><div class="row" style="margin-top:8px"><button class="pri" data-a="f:dko" data-v="ok" ${q.ids.length ? '' : 'disabled'}>Issue the order</button>${eqHas(q.s, 'Comm-Beads') ? `<button data-a="f:dko" data-v="one">${q.one ? 'All within 6" instead' : 'Comm-Beads: only one operative'}</button>` : ''}<button data-a="f:dko" data-v="b">Another order</button>${no}</div>`,
+    `<h4 class="ask">${esc(DKO[q.k])} ${q.one ? 'Which operative receives it?' : `Who is within 6" of ${esc(o.name)}?`}</h4><p class="sm">${q.one ? 'Comm-Beads: one operative of your choice, at any distance.' : `Tap everybody who is within reach, ${esc(o.name)} included.`}</p><div class="acts">${L.map(b).join('')}</div><div class="row" style="margin-top:8px"><button class="pri" data-a="f:dko" data-v="ok" ${q.ids.length ? '' : 'disabled'}>Issue the order</button>${eqHas(q.s, 'Comm-Beads') ? `<button data-a="f:dko" data-v="one">${q.one ? 'All within 6" instead' : 'Comm-Beads: only one operative'}</button>` : ''}<button data-a="f:dko" data-v="b">Another order</button>${no}</div>`,
   );
 }
 function dkoTap(v) {
@@ -47,10 +47,10 @@ function dkoTap(v) {
   push();
   if (v === 'x') G.dko = null;
   else if (v === 'b') Object.assign(q, { k: null, one: 0 });
-  else if (v.startsWith('k:')) Object.assign(q, { k: v.slice(2), ids: L.map(o => o.id), one: 0 });
+  else if (v.startsWith('k:')) Object.assign(q, { k: v.slice(2), ids: [], one: 0 });
   else if (v === 'one') {
     q.one = q.one ? 0 : 1;
-    q.ids = q.one ? [] : L.map(o => o.id);
+    q.ids = [];
   } else if (v.startsWith('i:')) {
     const o = L.find(x => String(x.id) === v.slice(2));
     if (!o) return true;

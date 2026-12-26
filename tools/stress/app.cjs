@@ -171,7 +171,7 @@ function LIB(o) {
     let b;
     while ((b = $$('#step [data-a=ro-pass]').find(vis))) b.click();
     /* before the battle: both players have placed everything */
-    if (G().step === 'pre-deploy') while ((b = $$('#step .pri[data-a="o:dep"]').find(vis))) b.click();
+    if (G().step === 'pre-deploy') while ((b = $$('#step .pri[data-a="f:tun0"], #step .pri[data-a="o:dep"]').find(vis))) b.click();
     const g0 = G(),
       w = g0.step === 'pre-setup' ? (g0.ro || {}).w : g0.rollWin,
       e = w != null && $$(`#step [data-a=${g0.step === 'pre-setup' ? 'setupwin' : 'setinit'}][data-s="${w}"]`).find(vis);
@@ -492,7 +492,7 @@ function LIB(o) {
       if (e) return void e.click();
     }
     /* questions of the Crit Op, Tac Op and Ready step: the first possible answer; everything is confirmed */
-    const q = ['[data-a="o:dep"].pri', '[data-a="o:rd"][data-v="no"]', '[data-a="o:rd"]', '[data-a="o:claim"]', '[data-a="o:inert"]:not(.on)', '[data-a="o:q"]', '[data-a="o:ok"]', '[data-a=ro-pass]'].concat(modeSteps()).map(s => $$(s, st).find(vis)).find(Boolean);
+    const q = ['[data-a="f:tun0"]', '[data-a="o:dep"].pri', '[data-a="o:rd"][data-v="no"]', '[data-a="o:rd"]', '[data-a="o:claim"]', '[data-a="o:inert"]:not(.on)', '[data-a="o:q"]', '[data-a="o:ok"]', '[data-a=ro-pass]'].concat(modeSteps()).map(s => $$(s, st).find(vis)).find(Boolean);
     if (q) return void q.click();
     const next = $$('[data-a=next]', st).find(vis);
     if (next) return void next.click();

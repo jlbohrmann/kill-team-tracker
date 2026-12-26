@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Kill Team">
-<meta name="kt-app-version" content="v45 · 1798300019-0291 · 2026-12-26">
+<meta name="kt-app-version" content="v46 · 1798324247-e76f · 2026-12-26">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -397,8 +397,8 @@ body{padding-bottom:env(safe-area-inset-bottom)}
     <input type="file" id="x-file" accept="application/json,.json" hidden>
     <button data-ex="open" id="x-ex">▶ Example game</button>
     <p id="x-msg">Saves the current game, setup, rosters, ploys and saved weapons as a file.</p>
-    <p class="vv">Version v45</p>
-    <p>Claude 1798300019-0291 · Build 2026-12-26</p>
+    <p class="vv">Version v46</p>
+    <p>Claude 1798324247-e76f · Build 2026-12-26</p>
     <p id="x-ver"></p>
   </div></details>
 </div></header>
@@ -7171,12 +7171,14 @@ const depSides = () => (g().ops[1].length || !pve() ? [0, 1] : [0]);
 const depWhy = () => {
   const G = g(),
     w = depSides().filter(s => !(G.dep || [])[s]);
+  if (rvWhy0()) return rvWhy0();
   return w.length ? 'Still to confirm that everything is placed: ' + w.map(pname).join(' and ') + '.' : '';
 };
 const depHtml = () =>
+  rvSetup() +
   `<div class="box"><h3>Is everything placed?</h3>${depSides()
     .map(s => `<div class="row" style="margin:6px 0">${(g().dep || [])[s] ? `<span class="chip on">✓ ${esc(pname(s))}</span><button class="mini" data-a="o:dep" data-s="${s}">Change</button>` : `<button class="pri" data-a="o:dep" data-s="${s}">${esc(pname(s))}: everything is placed</button>`}</div>`)
-    .join('')}</div>` + rvSetup();
+    .join('')}</div>`;
 /* ---------- when a step begins ---------- */
 function opEnter(st) {
   const G = g();
@@ -9327,7 +9329,7 @@ function opInfo(pk, n) {
 }
 /* rules/raveners: Raveners: underground, Burrow, Tunnel, two Fight actions, Subterranean Ambush, poison and what else the tracker does for this kill team */
 /* o.ug = 1 while it is underground (not in the killzone: inKz), o.burTP = Turning Point of its last Burrow action, a.bur = 'up' or 'down' in this activation,
-   G.tun[s] = number of the last Tunnel marker (0-4), o.dds = Distend Dorsal Sac is active. Everything about the Tunnel itself is asked, the tracker knows no positions */
+   G.tun0[s] = 1 when Tunnel marker 0 is placed (end of the set-up), G.tun[s] = number of the last Tunnel marker (0-4), o.dds = Distend Dorsal Sac is active. Everything about the Tunnel itself is asked, the tracker knows no positions */
 const isRv = s => frOn() && isT(s, 'raveners');
 const UGWHY = 'underground: only Burrow';
 /* Burrow is a unique action of the whole kill team; free while counteracting, as long as no mission action was performed */
@@ -9372,11 +9374,20 @@ const rvSetup = () =>
     .map(s => {
       const L = g().ops[s].filter(o => isTeamOp(o) && !o.inc),
         n = L.filter(o => o.ug).length;
-      return `<div class="box" style="border-color:${col(s)}"><h3 style="color:${col(s)}">${esc(pname(s))}: who starts underground?${nib('Burrow', s)}</h3><p class="sm">The first two Raveners are set up as normal. Each further one can start underground: tap it (${n} of max. ${rvMaxUg(s)}). When everybody is set up, place Tunnel marker 0 on the floor, wholly within your drop zone and touching your killzone edge.</p><div class="acts">${L.map(
+      return `<div class="box" style="border-color:${col(s)}"><h3 style="color:${col(s)}">${esc(pname(s))}: who starts underground?${nib('Burrow', s)}</h3><p class="sm">The first two Raveners are set up as normal. Each further one can start underground: tap it (${n} of max. ${rvMaxUg(s)}).</p><div class="acts">${L.map(
         o => `<button data-a="f:ugs" data-s="${s}" data-id="${esc(o.id)}" class="${o.ug ? 'on' : ''}" aria-pressed="${!!o.ug}" ${!o.ug && n >= rvMaxUg(s) ? 'disabled' : ''}>${esc(o.name)}<i>${o.ug ? '✓ underground' : 'in the killzone'}</i></button>`,
-      ).join('')}</div></div>`;
+      ).join('')}</div></div>${rvTun0(s)}`;
     })
     .join('');
+/* the Tunnel begins with marker 0, at the end of the Set Up Operatives step; the place on the map is voluntary */
+const rvIs0 = s => !!(g().tun0 || [])[s] || plStands(tmkGet(s, 'tun0'));
+const rvWhy0 = () => [0, 1].filter(s => isRv(s) && !gbNpo(s) && !rvIs0(s)).map(s => pname(s) + ' still has to place Tunnel marker 0.')[0] || '';
+function rvTun0(s) {
+  const map = plMap() && !g().plOff && !plStands(tmkGet(s, 'tun0')) ? `<button data-a="pl-go" data-v="${s}|tun0">Show it on the map</button>` : '';
+  return `<div class="box" style="border-color:${col(s)}"><h3 style="color:${col(s)}">${esc(pname(s))}: Tunnel marker 0${nib('Tunnel', s)}</h3><p class="sm">${
+    rvIs0(s) ? '✓ Placed. Markers 1 to 4 follow as Strategic Gambits in Turning Points 1 to 4.' : 'When all operatives are set up, place Tunnel marker 0 on the killzone floor, wholly within your drop zone and touching your killzone edge.'
+  }</p>${rvIs0(s) && !map ? '' : `<div class="row">${rvIs0(s) ? '' : `<button class="pri" data-a="f:tun0" data-s="${s}">Tunnel marker 0 placed</button>`}${map}</div>`}</div>`;
+}
 /* the end of the battle */
 function rvLost() {
   g().ops.flat().forEach(o => {
@@ -9399,7 +9410,7 @@ function rvGambit(s) {
     P = abOn() && alive(s).find(o => o.tpl === 'rvpr');
   let h = '';
   if (G.tp <= 4 && n <= 4)
-    h += `<div class="box"><h3>Tunnel${nib('Tunnel', s)}</h3>${gmUsed(s, 'tun') ? `<p class="sm">Tunnel marker ${n - 1} was placed in this Turning Point.</p>` : `<p class="sm">Place Tunnel marker ${n} on the killzone floor, wholly within 5" of marker ${n - 1}.</p><div class="row"><button data-a="f:tun" data-s="${s}">Tunnel marker ${n} placed</button></div>`}</div>`;
+    h += `<div class="box"><h3>Tunnel${nib('Tunnel', s)}</h3>${gmUsed(s, 'tun') ? `<p class="sm">Tunnel marker ${n - 1} was placed in this Turning Point.</p>` : `<p class="sm">Your Tunnel so far: marker ${[0, 1, 2, 3].slice(0, n).join(', ')}. Place Tunnel marker ${n} on the killzone floor, wholly within 5" of marker ${n - 1}.</p><div class="row"><button data-a="f:tun" data-s="${s}">Tunnel marker ${n} placed</button></div>`}</div>`;
   if (P)
     h += `<div class="box"><h3>Synaptic Link${nib('Synaptic Link', s)}</h3>${gmUsed(s, 'syn') ? '<p class="sm">Used in this Turning Point.</p>' : `<p class="sm">D6: ${G.tp * 2 > 6 ? '' : `${G.tp * 2} or more gives 1CP. `}${G.tp > 1 ? `Less than ${G.tp}: ${esc(P.name)} suffers the result as damage.` : ''}</p>${d3Html('Synaptic Link', 'syn|' + s, { d: 6 })}`}</div>`;
   return h;
@@ -9657,9 +9668,9 @@ function dkoHtml() {
       `<h4 class="ask">Does ${esc(opAt(q.s, q.vox).name)} relay ${esc(DKO[q.k])}?</h4><p class="sm">Then all friendly Death Korps operatives in the killzone receive it, and its own APL stat is 1 lower until the end of its next activation. Not while it is within control range of an enemy operative.</p><div class="row"><button class="pri" data-a="f:dko" data-v="vy">Relay the order</button><button data-a="f:dko" data-v="vn">No</button></div>`,
     );
   if (!q.k) return box(`<h4 class="ask">Which order?</h4><div class="acts">${Object.entries(DKO).map(([k, n]) => `<span class="pw"><button data-a="f:dko" data-v="k:${k}">${n}</button>${nib(n, q.s)}</span>`).join('')}</div>${no ? `<div class="row">${no}</div>` : ''}`);
-  const b = x => `<button data-a="f:dko" data-v="i:${esc(x.id)}" class="${q.ids.includes(x.id) ? 'on' : ''}" aria-pressed="${q.ids.includes(x.id)}">${esc(x.name)}<i>${q.ids.includes(x.id) ? '✓ receives it' : 'no'}</i></button>`;
+  const b = x => `<button data-a="f:dko" data-v="i:${esc(x.id)}" class="${q.ids.includes(x.id) ? 'on' : ''}" aria-pressed="${q.ids.includes(x.id)}">${esc(x.name)}<i>${q.ids.includes(x.id) ? '✓ receives it' : 'not marked'}</i></button>`;
   return box(
-    `<h4 class="ask">${esc(DKO[q.k])} ${q.one ? 'Which operative receives it?' : `Who is within 6" of ${esc(o.name)}?`}</h4><p class="sm">${q.one ? 'Comm-Beads: one operative of your choice, at any distance.' : 'Everybody is marked. Tap the operatives that are further away.'}</p><div class="acts">${L.map(b).join('')}</div><div class="row" style="margin-top:8px"><button class="pri" data-a="f:dko" data-v="ok" ${q.ids.length ? '' : 'disabled'}>Issue the order</button>${eqHas(q.s, 'Comm-Beads') ? `<button data-a="f:dko" data-v="one">${q.one ? 'All within 6" instead' : 'Comm-Beads: only one operative'}</button>` : ''}<button data-a="f:dko" data-v="b">Another order</button>${no}</div>`,
+    `<h4 class="ask">${esc(DKO[q.k])} ${q.one ? 'Which operative receives it?' : `Who is within 6" of ${esc(o.name)}?`}</h4><p class="sm">${q.one ? 'Comm-Beads: one operative of your choice, at any distance.' : `Tap everybody who is within reach, ${esc(o.name)} included.`}</p><div class="acts">${L.map(b).join('')}</div><div class="row" style="margin-top:8px"><button class="pri" data-a="f:dko" data-v="ok" ${q.ids.length ? '' : 'disabled'}>Issue the order</button>${eqHas(q.s, 'Comm-Beads') ? `<button data-a="f:dko" data-v="one">${q.one ? 'All within 6" instead' : 'Comm-Beads: only one operative'}</button>` : ''}<button data-a="f:dko" data-v="b">Another order</button>${no}</div>`,
   );
 }
 function dkoTap(v) {
@@ -9670,10 +9681,10 @@ function dkoTap(v) {
   push();
   if (v === 'x') G.dko = null;
   else if (v === 'b') Object.assign(q, { k: null, one: 0 });
-  else if (v.startsWith('k:')) Object.assign(q, { k: v.slice(2), ids: L.map(o => o.id), one: 0 });
+  else if (v.startsWith('k:')) Object.assign(q, { k: v.slice(2), ids: [], one: 0 });
   else if (v === 'one') {
     q.one = q.one ? 0 : 1;
-    q.ids = q.one ? [] : L.map(o => o.id);
+    q.ids = [];
   } else if (v.startsWith('i:')) {
     const o = L.find(x => String(x.id) === v.slice(2));
     if (!o) return true;
@@ -9954,6 +9965,12 @@ function tmClick(k, t) {
       delete x.at;
       return true;
     }
+    case 'tun0':
+      if (G.step !== 'pre-deploy' || !isRv(s) || rvIs0(s)) return false;
+      push();
+      (G.tun0 = G.tun0 || [0, 0])[s] = 1;
+      log(`${pname(s)}: Tunnel marker 0`);
+      return true;
     case 'tun':
       if (gmUsed(s, 'tun') || G.step !== 'gambit') return false;
       push();
@@ -12252,8 +12269,7 @@ const TMKT = {
     t: i ? 'Together with the marker before it and the area between the two it belongs to your Tunnel.' : 'The first marker of your Tunnel.',
     sym: 'hole',
     col: '#d8a15f',
-    set: i ? 0 : 1,
-    ask: i,
+    ask: 1,
     c: i ? 'floor tun5' : 'dz floor brim',
     on: s => i <= ((g().tun || [])[s] || 0),
     info: 'tf|raveners|1',
@@ -27161,7 +27177,7 @@ function ssScoreApply() {
     const b = e.target.closest('[data-x]');
     if (!b) return;
     if (b.dataset.x === 'export') {
-      const data = { app: 'kt-tracker', v: 1, appVersion: 'v45', at: new Date().toISOString(), state: S, lib: LIB };
+      const data = { app: 'kt-tracker', v: 1, appVersion: 'v46', at: new Date().toISOString(), state: S, lib: LIB };
       const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);

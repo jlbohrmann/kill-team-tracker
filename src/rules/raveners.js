@@ -1,6 +1,6 @@
 /* rules/raveners: Raveners: underground, Burrow, Tunnel, two Fight actions, Subterranean Ambush, poison and what else the tracker does for this kill team */
 /* o.ug = 1 while it is underground (not in the killzone: inKz), o.burTP = Turning Point of its last Burrow action, a.bur = 'up' or 'down' in this activation,
-   G.tun[s] = number of the last Tunnel marker (0-4), o.dds = Distend Dorsal Sac is active. Everything about the Tunnel itself is asked, the tracker knows no positions */
+   G.tun0[s] = 1 when Tunnel marker 0 is placed (end of the set-up), G.tun[s] = number of the last Tunnel marker (0-4), o.dds = Distend Dorsal Sac is active. Everything about the Tunnel itself is asked, the tracker knows no positions */
 const isRv = s => frOn() && isT(s, 'raveners');
 const UGWHY = 'underground: only Burrow';
 /* Burrow is a unique action of the whole kill team; free while counteracting, as long as no mission action was performed */
@@ -45,11 +45,20 @@ const rvSetup = () =>
     .map(s => {
       const L = g().ops[s].filter(o => isTeamOp(o) && !o.inc),
         n = L.filter(o => o.ug).length;
-      return `<div class="box" style="border-color:${col(s)}"><h3 style="color:${col(s)}">${esc(pname(s))}: who starts underground?${nib('Burrow', s)}</h3><p class="sm">The first two Raveners are set up as normal. Each further one can start underground: tap it (${n} of max. ${rvMaxUg(s)}). When everybody is set up, place Tunnel marker 0 on the floor, wholly within your drop zone and touching your killzone edge.</p><div class="acts">${L.map(
+      return `<div class="box" style="border-color:${col(s)}"><h3 style="color:${col(s)}">${esc(pname(s))}: who starts underground?${nib('Burrow', s)}</h3><p class="sm">The first two Raveners are set up as normal. Each further one can start underground: tap it (${n} of max. ${rvMaxUg(s)}).</p><div class="acts">${L.map(
         o => `<button data-a="f:ugs" data-s="${s}" data-id="${esc(o.id)}" class="${o.ug ? 'on' : ''}" aria-pressed="${!!o.ug}" ${!o.ug && n >= rvMaxUg(s) ? 'disabled' : ''}>${esc(o.name)}<i>${o.ug ? '✓ underground' : 'in the killzone'}</i></button>`,
-      ).join('')}</div></div>`;
+      ).join('')}</div></div>${rvTun0(s)}`;
     })
     .join('');
+/* the Tunnel begins with marker 0, at the end of the Set Up Operatives step; the place on the map is voluntary */
+const rvIs0 = s => !!(g().tun0 || [])[s] || plStands(tmkGet(s, 'tun0'));
+const rvWhy0 = () => [0, 1].filter(s => isRv(s) && !gbNpo(s) && !rvIs0(s)).map(s => pname(s) + ' still has to place Tunnel marker 0.')[0] || '';
+function rvTun0(s) {
+  const map = plMap() && !g().plOff && !plStands(tmkGet(s, 'tun0')) ? `<button data-a="pl-go" data-v="${s}|tun0">Show it on the map</button>` : '';
+  return `<div class="box" style="border-color:${col(s)}"><h3 style="color:${col(s)}">${esc(pname(s))}: Tunnel marker 0${nib('Tunnel', s)}</h3><p class="sm">${
+    rvIs0(s) ? '✓ Placed. Markers 1 to 4 follow as Strategic Gambits in Turning Points 1 to 4.' : 'When all operatives are set up, place Tunnel marker 0 on the killzone floor, wholly within your drop zone and touching your killzone edge.'
+  }</p>${rvIs0(s) && !map ? '' : `<div class="row">${rvIs0(s) ? '' : `<button class="pri" data-a="f:tun0" data-s="${s}">Tunnel marker 0 placed</button>`}${map}</div>`}</div>`;
+}
 /* the end of the battle */
 function rvLost() {
   g().ops.flat().forEach(o => {
@@ -72,7 +81,7 @@ function rvGambit(s) {
     P = abOn() && alive(s).find(o => o.tpl === 'rvpr');
   let h = '';
   if (G.tp <= 4 && n <= 4)
-    h += `<div class="box"><h3>Tunnel${nib('Tunnel', s)}</h3>${gmUsed(s, 'tun') ? `<p class="sm">Tunnel marker ${n - 1} was placed in this Turning Point.</p>` : `<p class="sm">Place Tunnel marker ${n} on the killzone floor, wholly within 5" of marker ${n - 1}.</p><div class="row"><button data-a="f:tun" data-s="${s}">Tunnel marker ${n} placed</button></div>`}</div>`;
+    h += `<div class="box"><h3>Tunnel${nib('Tunnel', s)}</h3>${gmUsed(s, 'tun') ? `<p class="sm">Tunnel marker ${n - 1} was placed in this Turning Point.</p>` : `<p class="sm">Your Tunnel so far: marker ${[0, 1, 2, 3].slice(0, n).join(', ')}. Place Tunnel marker ${n} on the killzone floor, wholly within 5" of marker ${n - 1}.</p><div class="row"><button data-a="f:tun" data-s="${s}">Tunnel marker ${n} placed</button></div>`}</div>`;
   if (P)
     h += `<div class="box"><h3>Synaptic Link${nib('Synaptic Link', s)}</h3>${gmUsed(s, 'syn') ? '<p class="sm">Used in this Turning Point.</p>' : `<p class="sm">D6: ${G.tp * 2 > 6 ? '' : `${G.tp * 2} or more gives 1CP. `}${G.tp > 1 ? `Less than ${G.tp}: ${esc(P.name)} suffers the result as damage.` : ''}</p>${d3Html('Synaptic Link', 'syn|' + s, { d: 6 })}`}</div>`;
   return h;

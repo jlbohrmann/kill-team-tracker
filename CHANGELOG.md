@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v46 (2026-12-26)
+- Artifact version: `1798324247-e76f`
+- Artifact SHA-256: `b6dc1fe4af2fb9b8…`
+- Raveners: Tunnel marker 0 has its own step at the end of the set-up; Death Korps: with a Guardsman Order nobody is marked at the start, tick who is within reach
+
 ## v45 (2026-12-26)
 - Artifact version: `1798300019-0291`
 - Artifact SHA-256: `b0191a7df32a7be2…`
