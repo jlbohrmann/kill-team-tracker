@@ -1,6 +1,7 @@
 {
   "shared": [
     "core/ktx",
+    "core/lang",
     "shared/geometry",
     "shared/volkus-pieces",
     "shared/volkus-detail",

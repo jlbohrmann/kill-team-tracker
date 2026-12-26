@@ -1,4 +1,4 @@
-/* data/teams: Stored team data TD (operatives, weapons, ploys, equipment) and the weapon rule parser */
+/* data/teams: The table TD (operatives, weapons, ploys, equipment), filled by src/teams, and the weapon rule parser */
 /* TD is filled by src/teams (addTeam). Weapons that several teams have: [name, R/M, atk, hit, dmg, crit dmg, rules] */
 const PP = ['Plasma pistol (standard)', 'R', 4, 3, 3, 5, 'Range 8", Piercing 1'],
   PS = ['Plasma pistol (supercharge)', 'R', 4, 3, 4, 5, 'Range 8", Hot, Lethal 5+, Piercing 1'],

@@ -5,7 +5,8 @@ Never read or edit `index.html`, `source/`, `download/`, `versions/` (generated,
 
 ## Make a change
 1. Find the place: `src/MAP.md` (one line per file), then `grep -rn "name" src`. Read only that part of the file.
-2. Edit the file in `src/`. Texts are English only. Maps: `src/killzones/volkus.js`, one line per map (where each piece stands);
+2. Edit the file in `src/`. One file per kill team (`src/teams/`) and per mission pack (`src/packs/`) holds everything about it: data, texts, tables, special rules.
+   What to add for a new team, pack, map, mode or language: EXTENDING.md. Texts are English only, in our own words. Maps: `src/killzones/volkus.js`, one line per map (where each piece stands);
    the shapes of the terrain pieces A-N: `src/shared/volkus-pieces.js` (one definition for all maps).
    Their surface (rivets, pipes, stones; drawing only, no effect on lines of sight): `src/shared/volkus-detail.js`. Touch handling: `src/shared/fingers.js`.
    Example missions: one file each in `src/example/` (2025: `1x-*.js`), order of the list: `SCNO` in `20-compile.js`; Player 1 red, Player 2 blue, NPOs green (`sides()`),
@@ -27,6 +28,8 @@ Never read or edit `index.html`, `source/`, `download/`, `versions/` (generated,
    cut-off text, boxes that stick out and names of rules that open no text (about 2 min; `--only REGEX`, `--size all`, `--shots DIR` marks the fault in a picture, `--hints` lists duplicates and long screens).
    Map view (zoom, move, turn, recenter; `src/shared/map-view.js`; two fingers in 3D: `twoFingers` in `src/shared/fingers.js`): `node tools/test-map.cjs`.
    The sides of every map are red and blue; a player is white until the side is chosen (`sideOpen()`), then gets its colour in the whole app (`swapped()` in `src/map/mini-map.js`): use `col(s)`, `sideRgb(s)`, never a fixed colour.
+   Sources of the rule texts (official document, version, link, day of the last check): only in `src/data/sources.js`; `python3 tools/sources.py STATE.json` lists documents
+   that are newer. Other languages: `src/core/lang.js`, `node tools/test-lang.cjs` (40 s).
    After a tap the page stays where it is (`src/ui/hold.js`); code that moves the page on purpose calls `noHold()` or `toTop()`: `node tools/test-jump.cjs` (1 min).
    Heights of operatives in 3D: `src/shared/heights.js`; sizes of equipment: `PLEQ` in `src/rules/placing.js`.
    Markers, equipment and barricades placed on the map: what exists when, official conditions, heights, ladders: `src/rules/placing.js` (tables explained in
@@ -41,8 +44,8 @@ Never read or edit `index.html`, `source/`, `download/`, `versions/` (generated,
    `src/rules/equipment-actions.js`. Damage outside of attacks ("who is hit?"): `src/rules/harm.js`; the free action of an incapacitated operative,
    which interrupts the activation: `src/rules/last-action.js`; rules of Nemesis operatives and NPOs in the dice helper: `src/nemesis/dice.js`.
    Loadouts (`lo` of a datacard, `loMax`), several operatives for one selection (`ploy0`), smallest number (`min`), and the note about illegal selections: `src/ui/loadouts.js` (`loLegal`).
-   Rules of single teams that interrupt or change the sequence: `src/rules/raveners.js` (underground, Tunnel, Subterranean Ambush), `src/rules/death-korps.js` (orders, Medic!, successive
-   activations); where the game calls them: `src/rules/team-hooks.js`. Played by `node tools/stress.cjs --only teams` (10 s, stories in `tools/stress/parts/teams.cjs`).
+   Rules of single teams that interrupt or change the sequence: `src/teams/raveners.js` (underground, Tunnel, Subterranean Ambush), `src/teams/death-korps.js` (orders, Medic!, successive
+   activations); the engine calls them through hooks: `src/rules/team-hooks.js`. Played by `node tools/stress.cjs --only teams` (10 s, stories in `tools/stress/parts/teams.cjs`).
    Rules (teams, operatives, weapons, statuses, ploys, equipment, NPOs, modes): `node tools/stress.cjs` compares everything with an independent reference of the
    official rules (about 5 min; `--quick`, `--only NAME`, `--list`, `--report DIR`). It fails only when something new is wrong; known weaknesses are listed in
    `tools/stress/known.json` (none at the moment): delete an entry once it is fixed. New content is played by itself; how to add checks for its rules: `tools/stress/README.md`.
@@ -62,6 +65,6 @@ compare it with `versions/vN/artifact.html` and carry the change into `src/` bef
 
 ## Structure
 - `src/order.json`: file order. The `main` files share one scope (functions and constants are visible across files);
-  the `example` files share another; `shared` is visible to both.
-- `src/core/ktx.js` + EXTENDING.md: add teams, packs, modes without touching the engine.
-- Switched off, kept for later: `archive/killzones/`, `archive/german/` (each with a README). `archive/patches/`: old one-off scripts.
+  the `example` files share another; `shared` is visible to both. Teams and packs are loaded last (just before `core/boot`), when all tables exist.
+- `src/core/register.js` (`addTeam`, `addPack`) + EXTENDING.md: add teams, packs, modes without touching the engine.
+- Switched off, kept for later: `archive/killzones/`, `archive/german/` (each with a README).

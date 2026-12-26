@@ -1,4 +1,4 @@
-/* ui/loadouts: Weapon options of the operatives in the selection (table lo in data/teams), and does the kill team follow its selection rules? */
+/* ui/loadouts: Weapon options of the operatives in the selection (table lo in src/teams), and does the kill team follow its selection rules? */
 /* lo of an operative = the options of its datacard, one of them is selected: [[ranged weapons ...], [melee weapons ...]].
    "A + B" = both together; something that is not a weapon (Holy relic) is allowed too. Weapons in none of the options always belong to it.
    The choice is kept in the roster and copied to the operative: r.lo = ['Meltagun', 'Chainsword + Holy relic']. */
@@ -51,7 +51,7 @@ function loHtml(i) {
     ([r, j, lo]) => `<div class="lo"><b>${esc(r.name)}</b><span class="row">${sel(r, j, lo, 0)}${loTwo(lo) ? sel(r, j, lo, 1) : ''}</span></div>`,
   ).join('')}</div>`;
 }
-/* Teams that can take a ploy for 0CP instead of an operative (ploy0 in data/teams): the names in p.free0 */
+/* Teams that can take a ploy for 0CP instead of an operative (ploy0 in src/teams): the names in p.free0 */
 const p0Of = i => (TD[S.cfg.p[i].team] || {}).ploy0 || null;
 const free0 = i => (p0Of(i) && S.cfg.p[i].free0) || [];
 function p0Html(i) {

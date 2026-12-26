@@ -1,12 +1,5 @@
 /* core/extensions: Reads window.KTX (EXTENDING.md) and repairs old saves (ktMigrate) */
 /* ===== Extensions: window.KTX (EXTENSIONS block at the top of the file) adds kill teams, mission packs, killzones, equipment and modes without changing the engine ===== */
-/* a text can be a pair {de, en}, at any depth: the English one is used while German is switched off */
-const xL = v => {
-  if (Array.isArray(v)) return v.map(xL);
-  if (Object.prototype.toString.call(v) !== '[object Object]') return v;
-  const k = Object.keys(v);
-  return k.length && k.every(x => x === 'de' || x === 'en') ? (v.en ?? v.de) : Object.fromEntries(k.map(x => [x, xL(v[x])]));
-};
 /* A faulty entry is skipped with a warning in the console, the others are added all the same. So everything that can fail comes before the
    first change of a built-in list. */
 function applyExt() {
@@ -15,7 +8,7 @@ function applyExt() {
   const each = (kind, f) =>
     Object.entries(X[kind] || {}).forEach(([k, v]) => {
       try {
-        f(xL(v), k);
+        f(v, k);
       } catch (e) {
         console.warn(`KTX: ${kind} ${(v && v.slug) || k} was skipped`, e);
       }

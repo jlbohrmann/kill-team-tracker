@@ -27,7 +27,7 @@ Everything is stored on the device. Use **⋯ → Save backup / Load backup…**
 | `src/` | The tracker's source, split by topic (`src/MAP.md` lists every file) |
 | `tools/build.py` | Joins `src/` into the artifact page and the app |
 | `tools/test.cjs` | Automatic test |
-| `archive/` | Switched off for now: other killzones, the German version; old patch scripts |
+| `archive/` | Switched off for now: other killzones, the German version |
 | `versions/vN/` | Archive of every published version (see RECOVERY.md) |
 | `source/`, `index.html`, `sw.js`, `version.json`, `download/` | Build output (generated, do not edit by hand) |
 | `fonts/`, icons, `manifest.webmanifest` | Static app files |

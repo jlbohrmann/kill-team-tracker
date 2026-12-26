@@ -82,6 +82,13 @@ function kzSel() {
     .map(([k, z]) => `<option value="${k}" ${S.cfg.kz === k ? 'selected' : ''}>${z.n}${KZ3D.includes(k) ? ' (3D)' : ''}</option>`)
     .join('')}</select></label>`;
 }
+/* language, only shown when there is more than English (core/lang) */
+const langSel = () =>
+  Object.keys(LANGS).length
+    ? `<label class="f">Language<select id="lang" translate="no"><option value="">English</option>${Object.entries(LANGS)
+        .map(([k, l]) => `<option value="${esc(k)}" ${LANG === k ? 'selected' : ''}>${esc(l.n || k)}</option>`)
+        .join('')}</select></label>`
+    : '';
 /* explanations behind the i of the setup headings */
 function suInfo(r) {
   const P = PK(),
@@ -137,7 +144,7 @@ function renderSetup() {
  <label class="f">Crit Op<span class="selib"><select data-f="crit"><option value="">Decide later</option>${P.crit.map(c => `<option ${C.crit === c[0] ? 'selected' : ''}>${esc(c[0])}</option>`).join('')}</select>${C.crit ? ib(opKey(C.crit), C.crit + ' reveal') : ib('g|crit', 'Explain Crit Op')}</span></label>`
      : ''
  }
- ${kzSel()}</div>${mapPick()}
+ ${kzSel()}${langSel()}</div>${mapPick()}
  ${frSetup()}</div>
  <div class="sec" data-ss="p0"><h2 style="color:${col(0)}">${pve() ? 'Your kill team' : 'Player 1'}</h2>${playerBox(0)}</div>
  <div class="sec" data-ss="p1"><h2 style="color:${col(1)}">${pve() ? 'Opponent: NPOs' : 'Player 2'}</h2>${pve() ? npoBox() : playerBox(1)}</div>

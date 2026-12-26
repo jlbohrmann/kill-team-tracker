@@ -262,7 +262,7 @@ function findTac(n) {
   for (const a of ARCH) for (const t of T[a] || []) if (t[0] === n) return [a].concat(t);
   return null;
 }
-/* What the app needs to know about the ploys of a team, on top of name, kind and text in data/teams:
+/* What the app needs to know about the ploys of a team, on top of name, kind and text in src/teams:
    k    one short sentence for buttons and lists;   e = what it does, as a list;   x = an addition below it
    w    when it is allowed;   du = how long it lasts, if not until the end of the Turning Point;   no1 = not in Turning Point 1
    ch   choices [[value, text]];   pick = an operative is selected (key of PICK, ui/gambit)

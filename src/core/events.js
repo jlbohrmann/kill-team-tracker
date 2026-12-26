@@ -601,6 +601,7 @@ document.addEventListener('input', e => {
 document.addEventListener('change', e => {
   const t = e.target,
     f = t.dataset.f;
+  if (t.id === 'lang') return setLang(t.value);
   if (t.dataset.df) {
     onDiceField(t);
     render();

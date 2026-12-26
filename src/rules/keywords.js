@@ -900,6 +900,8 @@ const KW = [
 const KWI = {};
 KW.forEach(e => (KWI[e[0]] = e));
 /* a name that is exactly one of the keywords above keeps that explanation */
+/* another language can have its own patterns */
+if (LANG) KW.forEach(e => (e[1] = (LANGS[LANG].kw || {})[e[0]] || e[1]));
 const KWEX = new RegExp('^(?:' + KW.map(e => e[1]).join('|') + ')$');
 const kwKey = e => (e[0][0] === '=' ? e[0].slice(1) : 'kw|' + e[0]);
 const KWNO = 'button,a,label,select,option,textarea,input,summary,h1,.kw,.nokw,canvas,script,style,#info-t,.legend';
@@ -972,6 +974,7 @@ function kwify(root, x) {
     });
     if (frag) {
       if (last < s.length) frag.append(s.slice(last));
+      if (LANG) [...frag.childNodes].forEach(x => LANGDONE.set(x.firstChild || x, x.textContent));
       n.replaceWith(frag);
     }
   });

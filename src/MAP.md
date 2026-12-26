@@ -4,7 +4,8 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 
 | File | Lines | What |
 |---|---|---|
-| core/ktx.js | 3 | add new kill teams, mission packs, killzones, equipment or game modes here without touching the engine. |
+| core/ktx.js | 3 | EXTENSIONS: new kill teams, mission packs, killzones, equipment, game modes and languages that come from outside of src/. Format and examples: EXTENDING.md |
+| core/lang.js | 86 | other languages. The code stays English; a language is one file with a dictionary (src/lang/<key>.js), applied to every text on its way to the screen |
 | shared/geometry.js | 211 | door openings in ruin walls widened to 1.75" (a 40mm base fits), 1-2 cell slits in wall lines closed, |
 | shared/volkus-pieces.js | 450 | The 14 Volkus terrain pieces A-N: one fixed shape each, used on every Volkus map and in the example games |
 | shared/volkus-detail.js | 1005 | Surface detail of the 14 Volkus pieces: seams, rivets, pipes, hatches, door wheels, floor plates, loose stones |
@@ -15,7 +16,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | core/registries.js | 115 | Lists of game modes and mission packs, kill team list |
 | data/sources.js | 92 | where the rules come from: version and link of every official document, second full text, date of the last check. The only place with such links |
 | core/register.js | 50 | addTeam and addPack: everything about a kill team or a mission pack comes from one file (src/teams, src/packs) and goes into the tables of the engine |
-| data/teams.js | 63 | Stored team data TD (operatives, weapons, ploys, equipment) and the weapon rule parser |
+| data/teams.js | 63 | The table TD (operatives, weapons, ploys, equipment), filled by src/teams, and the weapon rule parser |
 | data/packs.js | 151 | Approved Ops packs (Crit/Tac/Kill Ops), Core Book missions, NPO cards, universal equipment, basic actions |
 | data/terrain-traits.js | 22 | KZ registry (filled by src/killzones/*) and terrain traits |
 | core/state.js | 81 | State S, save/load, undo history, helpers |
@@ -49,13 +50,13 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | rules/placing.js | 732 | What stands on the map besides the terrain: equipment, markers of ploys, gambits and mission actions. What exists when, the official |
 | rules/positions.js | 87 | Operatives on the map, for those who want it: an overview, and a way to set up the table again another day. Nothing in the game |
 | rules/effects.js | 198 | Active effects of an operative, colour-coded by the kind of rule they come from; totals of APL and Move |
-| rules/keywords.js | 1041 | Tappable keywords and their explanations |
+| rules/keywords.js | 1044 | Tappable keywords and their explanations |
 | rules/glossary.js | 217 | Names of ploys, faction rules, abilities, equipment, ops, missions and traits as tappable keywords; which rule a name means in its context |
 | rules/free-effects.js | 120 | What every ploy, faction rule, equipment and ability does to the dice in the free mode (dice/free), without any condition of the game |
 | nemesis/data.js | 321 | Nemesis Dossier: sizes, allegiances, weapons, traits, behaviours, and small helpers of these modes |
 | nemesis/npos.js | 650 | NPOs of the Nemesis Dossier and its packs: datacards NPOD and NFIX, ready-made groups, activation cards |
 | nemesis/missions.js | 410 | Missions of the Nemesis Dossier, the Ambull and the Archivist: NMIS (texts, points, map, actions) and which mode offers them |
-| core/extensions.js | 78 | Reads window.KTX (EXTENDING.md) and repairs old saves (ktMigrate) |
+| core/extensions.js | 71 | Reads window.KTX (EXTENDING.md) and repairs old saves (ktMigrate) |
 | nemesis/operatives.js | 207 | Nemesis and NPO operatives, budgets, roles |
 | nemesis/mission.js | 363 | Mission rules that act on the game: map sides, team size limit, reserve, mission actions, dice |
 | nemesis/dice.js | 143 | Rules of Nemesis operatives, NPOs and their missions that change the dice: boxes for what the tracker cannot see, and the hooks of the dice helper |
@@ -68,9 +69,9 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | tutorial/chapters.js | 844 | Tutorial chapters (TUT) including co-op and Nemesis |
 | tutorial/pack-chapters.js | 315 | Tutorial chapters that depend on the mission pack, sequence chart |
 | ui/side-panels.js | 300 | Operatives, scoring, ploys and rules tabs; objective marker states |
-| ui/loadouts.js | 121 | Weapon options of the operatives in the selection (table lo in data/teams), and does the kill team follow its selection rules? |
-| ui/setup.js | 210 | Setup screen and master render |
-| core/events.js | 678 | Click and input handling |
+| ui/loadouts.js | 121 | Weapon options of the operatives in the selection (table lo in src/teams), and does the kill team follow its selection rules? |
+| ui/setup.js | 217 | Setup screen and master render |
+| core/events.js | 679 | Click and input handling |
 | dice/roller.js | 1198 | Dice roller: attack, defence, damage |
 | dice/reroll.js | 264 | Re-rolls only through a rule that allows them: finds the available rules and the pop-up to choose one |
 | dice/attack.js | 361 | The guided attack inside an activation: target, attack dice, defence dice, damage (or a fight, one success at a time), one stage after the other |
