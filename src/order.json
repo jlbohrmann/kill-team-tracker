@@ -11,6 +11,7 @@
   ],
   "main": [
     "core/registries",
+    "core/register",
     "data/teams",
     "data/packs",
     "data/terrain-traits",
@@ -30,8 +31,6 @@
     "rules/rule-info",
     "rules/faction-rules",
     "rules/operative-abilities",
-    "rules/raveners",
-    "rules/death-korps",
     "rules/team-hooks", "rules/last-action", "rules/ops",
     "rules/harm",
     "rules/ploy-price",
@@ -76,6 +75,16 @@
     "ui/setup-split",
     "ui/placing",
     "ui/late-selection",
+    "packs/prelim",
+    "packs/ao24",
+    "packs/ao25",
+    "packs/ao26",
+    "teams/angel-of-death",
+    "teams/plague-marines",
+    "teams/goremonger",
+    "teams/sanctifiers",
+    "teams/raveners",
+    "teams/death-korps",
     "core/boot"
   ],
   "killzones": [

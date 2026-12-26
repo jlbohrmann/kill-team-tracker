@@ -1,12 +1,12 @@
 /* tutorial/pack-chapters: Tutorial chapters that depend on the mission pack, sequence chart */
 /* ===== Tutorial: paketabhängige Kapitel und Ablaufgrafik ===== */
-const TPK = ['ao26', 'ao25', 'ao24', 'prelim'];
 function tpk() {
   const T = tutS();
-  if (T.pk && TPK.includes(T.pk)) return T.pk;
-  return ML(S.cfg.mode) === 'pvp' && TPK.includes(S.cfg.pack) ? S.cfg.pack : 'ao26';
+  if (T.pk && PACKLIST.includes(T.pk)) return T.pk;
+  return ML(S.cfg.mode) === 'pvp' && PACKLIST.includes(S.cfg.pack) ? S.cfg.pack : PACKLIST[0];
 }
-const isAO = pk => pk !== 'prelim';
+/* Approved Ops: every pack with Tac Ops */
+const isAO = pk => !!PACKS[pk].tac;
 function flowHtml(pk) {
   const P = PACKS[pk],
     ao = isAO(pk);
@@ -17,7 +17,7 @@ function flowHtml(pk) {
     box(
       '1',
       'Set up the battle',
-      pk === 'prelim'
+      !isAO(pk)
         ? 'Roll off for the initiative · map by D6 · Crit Op by D3 · place objective markers · drop zones'
         : 'Terrain according to one of the 6 maps · determine the Crit Op · roll-off: the winner determines the initiative · drop zones' +
             (P.cards ? ' · Re-roll card for the player without the initiative' : ''),
@@ -52,7 +52,7 @@ const TUTF = {
     b: `<p>This is how a game with <b>${esc(PACKS[pk].n)}</b> works. Select another mission pack above and the graphic adapts.</p>${flowHtml(pk)}`,
   }),
   mission: pk =>
-    pk === 'prelim'
+    !isAO(pk)
       ? {
           b: `<p>The <b>Preliminary Ops</b> from the Core Book are meant as an introduction. There are only two ops:</p><ul><li><b>Crit Op</b>: Secure, Loot or Transmission; the player with the initiative rolls for it with a D3</li><li><b>Kill Op</b>: VP for incapacitated enemy operatives, scaled by kill grade</li></ul><p>There are no Tac Ops or Primary Op here. In tournaments you play <b>Approved Ops</b>.</p><p class="tt-tip">In the setup you select the mission pack, killzone and map.</p>`,
         }
@@ -60,7 +60,7 @@ const TUTF = {
           b: `<p>In tournaments you play <b>Approved Ops</b>, here ${esc(PACKS[pk].n)}. Each game has three kinds of ops:</p><ul><li><b>Crit Op</b>: shared by both players, usually around objective markers</li><li><b>Tac Op</b>: each player secretly selects one from their team's archetypes</li><li><b>Kill Op</b>: VP for incapacitated enemy operatives, scaled by kill grade</li></ul><p>No more than 6VP can be scored from each op. In TP 1, each player secretly selects one of them as their <b>Primary Op</b>. At the end it additionally scores half its VP, rounding up.</p>${pk === 'ao24' ? '<p>Approved Ops 2024 additionally has a <b>Scouting</b> step before the battle. It determines the initiative in TP 1.</p>' : '<p>From Approved Ops 2025 there is no more scouting. Instead you roll for the initiative in every TP and can change the roll with <b>initiative cards</b>.</p>'}<p class="tt-tip">In the setup you select the mission pack, Crit Op, killzone and map. The map determines the terrain, drop zones and objective markers.</p>`,
         },
   setup: pk =>
-    pk === 'prelim'
+    !isAO(pk)
       ? {
           b: `<ol class="flow"><li>Set up the terrain and determine the terrain types</li><li><b>Roll-off</b>: the winner decides who has the initiative</li><li>The player with the initiative rolls for the map (D6: 1–3 map 1, 4–6 map 2) and the Crit Op (D3)</li><li>Objective markers: the player without the initiative places one on the centreline. Then each player places one in their half, initiative first, within 3" of the centreline</li><li>Select drop zones, initiative first</li></ol><p>A <b>roll-off</b> means: both roll a D6, the higher roll wins, ties are re-rolled.</p>`,
         }
@@ -72,7 +72,7 @@ const TUTF = {
     b: `<ol class="flow"><li>Select operatives in secret according to your team's selection rules, then reveal simultaneously</li><li>Select up to 4 equipment options in secret, each only once, then reveal</li>${isAO(pk) ? "<li>Select a Tac Op in secret from one of your team's archetypes</li>" : ''}</ol><p>Each player starts with <b>2CP</b>.</p>${isAO(pk) ? '<p class="tt-tip">The tracker shows Tac Ops hidden. Only “Select / view” reveals them for the respective player.</p>' : ''}`,
   }),
   deploy: pk =>
-    pk === 'ao24'
+    PACKS[pk].scout
       ? {
           h: 'Setting up and scouting',
           b: `<ol class="flow"><li>Alternate placing equipment that is set up before the battle, piece by piece</li><li>Alternate setting up one third of your kill team each (rounding up) wholly within your own drop zone</li><li>All operatives start with a <b>Conceal</b> order</li></ol><p>The player with the initiative goes first each time.</p><h3>Scouting</h3><p>Then each player selects an option in secret, both reveal simultaneously, and the player with the initiative resolves first:</p><ul><li><b>Equip</b>: one additional equipment option</li><li><b>Ploy</b>: use a Strategy Ploy for 0CP in the first Strategy phase</li><li><b>Reposition</b>: free Reposition for one operative wholly within the drop zone; it ends wholly within 3" of it</li></ul><p>The winner decides the initiative in TP 1: Equip beats Ploy, Ploy beats Reposition, Reposition beats Equip. With the same choice, the player who didn't have the initiative during the battle setup decides.</p><p class="tt-tip">The tracker determines the winner and charges the scouting ploy at 0CP.</p>`,
@@ -141,7 +141,7 @@ function renderTut() {
     sv = md === 'pvp' ? pk : md;
   $('tut').innerHTML =
     `<div class="tt-top"><span class="ph">Tutorial · part ${si + 1} of ${secs.length}: ${esc(c.s)}</span><span class="sm mut">${i + 1} / ${L.length}</span></div>
- <label class="f tt-pk">Way to play for the tutorial<select data-tut="pk">${TUTSEL.map(([gl, o]) => `<optgroup label="${esc(gl)}">${o.map(([k, n]) => `<option value="${k}" ${k === sv ? 'selected' : ''}>${esc(n)}</option>`).join('')}</optgroup>`).join('')}</select></label>
+ <label class="f tt-pk">Way to play for the tutorial<select data-tut="pk">${tutSel().map(([gl, o]) => `<optgroup label="${esc(gl)}">${o.map(([k, n]) => `<option value="${k}" ${k === sv ? 'selected' : ''}>${esc(n)}</option>`).join('')}</optgroup>`).join('')}</select></label>
  <div class="tt-bar" role="progressbar" aria-valuemin="1" aria-valuemax="${L.length}" aria-valuenow="${i + 1}"><i style="width:${pct}%"></i></div>
  <h2>${esc(cH)}</h2><div class="txt tt-body">${cB}</div>
  ${c.a && c.a.length ? `<div class="row" style="margin:12px 0">${c.a.map(([l, k, v]) => (k === 'tab' ? `<button data-tab="${v}">${esc(l)} →</button>` : `<button data-a="tut-${k}" data-v="${v}">${esc(l)} →</button>`)).join('')}</div>` : ''}
@@ -167,7 +167,7 @@ function tutBox(step) {
     const r = TUTX[step];
     x = (TUTXF[step] && TUTXF[step]()) || r[0];
     j = r[1];
-    lab = (TUT[j].f && TUTF[TUT[j].f] && TUTF[TUT[j].f](TPK.includes(S.cfg.pack) ? S.cfg.pack : 'ao26').h) || TUT[j].h;
+    lab = (TUT[j].f && TUTF[TUT[j].f] && TUTF[TUT[j].f](PACKLIST.includes(S.cfg.pack) ? S.cfg.pack : PACKLIST[0]).h) || TUT[j].h;
   }
   return `<div class="box tt-ex"><h3>For beginners</h3><p class="sm">${esc(x)}</p><div class="row"><button class="mini" data-a="tut-open" data-v="${j}">Read chapter "${esc(lab)}"</button><button class="mini" data-a="tut-exoff">Hide explanations</button></div></div>`;
 }

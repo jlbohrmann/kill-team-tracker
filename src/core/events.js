@@ -94,7 +94,7 @@ document.addEventListener('click', e => {
       T.on = true;
       T.i = +t.dataset.v || 0;
       T.md = TUTM[S.cfg.mode] ? S.cfg.mode : 'pvp';
-      if (ML(S.cfg.mode) === 'pvp' && TPK.includes(S.cfg.pack)) T.pk = S.cfg.pack;
+      if (ML(S.cfg.mode) === 'pvp' && PACKLIST.includes(S.cfg.pack)) T.pk = S.cfg.pack;
       toTop();
       break;
     }

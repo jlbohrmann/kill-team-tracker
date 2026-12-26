@@ -1,13 +1,13 @@
 /* map/mini-map: Which maps a game offers, small pictures of them (choice of the map and of the drop zone), and which player has which side */
 /* ---------- which maps belong to this game ---------- */
-/* Approved Ops: the official maps of the pack, map 1 is selected until another one is chosen (effLay). Nemesis: the map of the mission. Preliminary Ops
-   and the Joint Ops of the Core Book have no maps for this killzone: every official map can be chosen, or 'none', and nothing is selected before */
-const mapAny = () => !nem() && (pve() || S.cfg.pack === 'prelim');
+/* Approved Ops: the official maps of the pack, map 1 is selected until another one is chosen (effLay). Nemesis: the map of the mission. Preliminary Ops,
+   the Joint Ops of the Core Book and packs without maps for this killzone: every official map can be chosen, or 'none', and nothing is selected before */
+const mapAny = () => !nem() && (pve() || !OFFX(S.cfg.pack + '-' + S.cfg.kz + '-1'));
 function mapFits(id) {
   const [p, kz] = id.split('-');
   if (kz !== S.cfg.kz) return false;
   if (nem()) return id === nLayId();
-  return mapAny() ? p in PKS : p === S.cfg.pack;
+  return mapAny() ? p !== 'nem' : p === S.cfg.pack;
 }
 const mapSlots = () => laySlots(S.cfg.kz).filter(x => mapFits(x[0]) && OFFX(x[0]));
 const mapNone = () => mapAny() && S.cfg.layout === 'none';
@@ -104,7 +104,7 @@ function mapShown() {
   const L = mapSlots(),
     G = [...new Set(L.map(x => x[2]))],
     cur = L.find(x => x[0] === effLay()),
-    tab = G.includes(MAPTAB) ? MAPTAB : cur ? cur[2] : G.includes('ao26') ? 'ao26' : G[0];
+    tab = G.includes(MAPTAB) ? MAPTAB : cur ? cur[2] : PACKLIST.find(k => G.includes(k)) || G[0];
   return { G, tab, l: L.filter(x => x[2] === tab) };
 }
 function mapPick() {
@@ -112,7 +112,7 @@ function mapPick() {
     cur = effLay();
   if (!l.length) return '';
   return `<div class="box mpk"><h3>Map${ib('su|map', 'About the maps')}</h3>${
-    G.length > 1 ? `<div class="wr" role="group">${G.map(k => `<button type="button" data-a="map-tab" data-v="${k}" class="${k === tab ? 'on' : ''}">${esc(PKS[k] || k)}</button>`).join('')}</div>` : ''
+    G.length > 1 ? `<div class="wr" role="group">${G.map(k => `<button type="button" data-a="map-tab" data-v="${k}" class="${k === tab ? 'on' : ''}">${esc(packShort(k))}</button>`).join('')}</div>` : ''
   }<div class="mpg">${l
     .map(([id, n]) => `<button type="button" data-a="map" data-v="${id}" class="mpb${id === cur ? ' on' : ''}" aria-pressed="${id === cur}" aria-label="${esc(n)}">${miniMap(id)}<span>Map ${id.split('-')[2]}</span></button>`)
     .join('')}</div><div class="row">${l.length > 1 ? '<button type="button" data-a="map-rnd">🎲 Random map</button>' : ''}${

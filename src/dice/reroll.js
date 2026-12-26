@@ -6,7 +6,7 @@
 /* weapon rules that allow a re-roll */
 const RRHOW = { bal: 'one', cea: 'val', rel: 'any' };
 /* Firefight Ploys that re-roll attack dice: their key here, the kill team, condition */
-const RRPLOY = { 'Ardent Eradication': ['ard', 'sanctifiers'], 'Combined Arms': ['cmb', 'death-korps', m => m === 's' && dkCombined()] };
+const RRPLOY = {};
 const rrSide = grp => (grp === 'a' ? 0 : 1);
 /* the player who rolls these dice and pays the CP: a third side is controlled by a player for single activations (G.act.ctrl), otherwise nobody pays */
 function rrPl(grp) {

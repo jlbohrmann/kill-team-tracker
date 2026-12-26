@@ -118,28 +118,7 @@ const pchTx = (s, n) => {
 };
 /* Strategy Ploys with a selected operative (pick in PLOYX: its key here): foe = an enemy operative, otherwise an own one;
    fx = what happens to it, or no longer when another one is selected or the ploy is taken back (off) */
-const PICK = {
-  nurg: {
-    foe: 1,
-    fx: (o, off) => {
-      if (!off) return apeAdd(o, 'nurg');
-      if (o.ape) delete o.ape.nurg;
-      if (o.ape && !Object.keys(o.ape).length) delete o.ape;
-    },
-  },
-  /* Writhe Out of Sight: it is underground from now on */
-  wri: { fx: (o, off) => rvWrithe(o, off) },
-  regr: { fx: () => {} },
-  /* o.hfb = the Turning Point in which Hunt for Blood changed the order. It also charges */
-  hunt: {
-    fx: (o, off) => {
-      posMove(o, off ? -1 : 1);
-      if (off && o.hfb === g().tp) o.order = 'C';
-      delete o.hfb;
-      if (!off && o.order === 'C') Object.assign(o, { order: 'E', hfb: g().tp });
-    },
-  },
-};
+const PICK = {};
 function pickFx(s, n, v, off) {
   const k = (plx(s, n) || {}).pick,
     o = k && v && g().ops.flat().find(x => x.id == v);

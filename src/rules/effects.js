@@ -32,7 +32,8 @@ function srcOf(label) {
   return SRCN[label] || SRCN[label.split(' + ')[0].replace(/ \d\+?$/, '')] || 'C';
 }
 /* APL −1 until the end of the operative's next activation: key -> [name, kind of source] */
-const APE = { stun: ['Stun', 'W'], sgr: ['Stun Grenade', 'E'], nurg: ['Nurglings', 'S'], relay: ['Relay Orders', 'A'], medic: ['Medic!', 'A'] };
+const APE = { stun: ['Stun', 'W'], sgr: ['Stun Grenade', 'E'], 
+};
 function apeAdd(o, k) {
   if (!o || o.inc || o.nem) return;
   o.ape = o.ape || {};
@@ -92,49 +93,9 @@ function fxOwn(s, o) {
 }
 /* What a strategy ploy needs to do something for this operative. '' = active, a text = depends on what the tracker cannot see (shown apart, as a condition),
    null = it does nothing for it right now, so it is not listed. Ploys without an entry are active on every operative of the player */
-const SPCOND = {
-  /* while it is injured the ploy is listed with the injury */
-  'And They Shall Know No Fear': (s, o) => (isInj(o) ? null : 'it is injured'),
-  Contagion: (s, o, ps) => (o.tok && o.tok.poison ? 'within 3" of a Plague Marine' : alive(ps).some(x => x.tpl === 'icon') ? 'within 3" of the Icon Bearer' : null),
-  'Cloud of Flies': () => 'wholly within 1" of the marker and the shooter is more than 3" away',
-  'Lumbering Death': (s, o) => {
-    const a = g().act && g().act.s === s && g().act.id == o.id ? g().act : null;
-    return a && a.ca ? 'when it retaliates' : 'moved no more than 3" this activation, or when it retaliates';
-  },
-  'Combat Doctrine': (s, o, ps, ch) => ({ Devastator: 'shooting a target more than 6" away', Tactical: 'shooting a target within 6"', Assault: 'fighting or retaliating' })[ch] || null,
-  'Enhanced Violence': (s, o) => (frOn() && o.gore === 0 ? null : ''),
-  'Augmented Endurance': (s, o) => (frOn() && o.gore === 0 ? null : ''),
-  'Zealous Persecution': (s, o) => {
-    const a = g().act;
-    return a && a.s === s && a.id == o.id && !a.ca && didAct(a, 'chg') ? '' : 'it fights after a Charge in the same activation';
-  },
-  'The Emperor Protects': (s, o) => fxSerm(s, o),
-  'Fervent Brawl': (s, o) => fxSerm(s, o),
-  /* Raveners: nothing works on an operative that is underground */
-  'Death From Below': (s, o) => {
-    const a = g().act;
-    return o.ug ? null : a && a.s === s && a.id == o.id && a.bur ? '' : 'it fights on your Tunnel, or after Burrow in the same activation';
-  },
-  'Whipcord Emergence': (s, o) => (o.ug ? null : o.burTP === g().tp ? '' : 'it is on your Tunnel'),
-  'Tunnel Lurkers': (s, o) => (o.ug ? null : 'it is on your Tunnel and more than 2" away from the active operative'),
-  /* Death Korps */
-  'Take Cover': () => 'it is shot at and can retain a cover save',
-};
+const SPCOND = {};
 /* what these ploys do, without the condition that is shown before it */
-const SPTXT = {
-  'Zealous Persecution': 'its melee weapons have Lethal 5+',
-  'And They Shall Know No Fear': 'the changes to its stats are ignored',
-  Contagion: 'Move −2", Hit of its weapons worsened by 1 (not cumulative with injured)',
-  'Cloud of Flies': 'it is obscured',
-  'Lumbering Death': 'its weapons have Ceaseless',
-  'Combat Doctrine': 'its weapons have Balanced',
-  'The Emperor Protects': 're-roll any defence dice of one result',
-  'Fervent Brawl': 'its melee weapons have Ceaseless',
-  'Death From Below': 'its melee weapons have Ceaseless on your Tunnel and Balanced after Burrow',
-  'Whipcord Emergence': 're-roll one defence dice after Burrow in this Turning Point, any dice of one result on your Tunnel',
-  'Tunnel Lurkers': 'it is in cover (Light terrain)',
-  'Take Cover': 'Save improved by 1',
-};
+const SPTXT = {};
 /* the SERMON reaches the ORATOR itself (and a holy relic) for certain, others only close to it */
 const fxSerm = (s, o) => {
   if (!frOn()) return 'benefits from the SERMON';

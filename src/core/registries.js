@@ -10,7 +10,13 @@ const ML = m => {
   const d = MODES[m];
   return (d && d.like) || m;
 };
-const PACKLIST = ['ao26', 'ao25', 'ao24', 'prelim'],
+/* mission packs: src/packs, one file each (addPack); PACKLIST = the ones to choose from, newest first */
+const PACKS = {},
+  PACKLIST = [],
+  /* full texts of the ops by pack; what the app does with a Crit Op (OPSC) or Tac Op (OPST) by its name: fields in rules/ops */
+  OPX = {},
+  OPSC = {},
+  OPST = {},
   KZ3D = ['volkus'];
 const WH = 'https://wahapedia.ru/kill-team3/';
 const TEAMS = [

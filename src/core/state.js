@@ -18,12 +18,13 @@ const defS = () => ({
   v: 1,
   view: 'setup',
   tab: 'kz',
-  cfg: { mode: 'pvp', pack: 'ao26', kz: 'volkus', layout: '', crit: '', mission: 'breach', p: [defP(0), defP(1)], npo: [] },
+  cfg: { mode: 'pvp', pack: PACKLIST[0], kz: 'volkus', layout: '', crit: '', mission: 'breach', p: [defP(0), defP(1)], npo: [] },
   g: null,
   hist: [],
   redo: [],
   tut: { on: false, i: 0, ex: false },
 });
+/* the page itself: S is complete after start() (core/boot), when all packs are known */
 let S = defS(),
   LIB = {};
 const ls = {
@@ -55,7 +56,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 /* the battle ends after this Turning Point (Joint Ops of the Core Book: when the mission is won or lost) */
 const lastTP = () => (cpve() ? Infinity : 4);
 const pve = () => ML(S.cfg.mode) === 'pve' || ML(S.cfg.mode) === 'njo';
-const PK = () => PACKS[(MODES[S.cfg.mode] || {}).pack || (pve() ? 'joint' : ML(S.cfg.mode) === 'nvs' ? 'nemo' : S.cfg.pack)] || PACKS.ao26;
+const PK = () => PACKS[(MODES[S.cfg.mode] || {}).pack || (pve() ? 'joint' : ML(S.cfg.mode) === 'nvs' ? 'nemo' : S.cfg.pack)] || PACKS[PACKLIST[0]];
 const col = s => (s === 2 ? 'var(--tp)' : s == 1 && pve() ? 'var(--npo)' : sideOpen() ? 'var(--pw)' : !!s !== swapped() ? 'var(--p1)' : 'var(--p0)');
 const pname = s =>
   s === 2

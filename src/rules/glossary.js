@@ -39,7 +39,8 @@ function glBuild() {
   put('Ammo Resupply', 'eq|ammo', { any: 1 });
   put('Utility Grenades', 'eq|smoke', { any: 1 });
   put('Explosive Grenades', 'eq|frag', { any: 1 });
-  Object.entries(PACKS).forEach(([pk, P]) => {
+  /* newest pack first: its op is meant when no pack is selected */
+  Object.entries(PACKS).reverse().forEach(([pk, P]) => {
     const ops = P.crit.map(c => c[0]).concat(Object.values(P.tac || {}).flatMap(l => l.map(c => c[0])));
     ops.forEach(n => {
       put(n, 'o|' + pk + '|' + n, { pack: pk, op: n });

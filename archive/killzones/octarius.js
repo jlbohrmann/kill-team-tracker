@@ -8,7 +8,6 @@ KZ.octarius = {
   rules: [['Terrain', 'Traits as per the map key and Wahapedia.']],
 };
 PRELIM['ao25-octarius'] = 1;
-LAYMAP.ao25.octarius = 6;
 OFFL2['ao25-octarius-1'] = {"q":4,"p":[],"g":[],"mk":[[24.73,13.77,"or"],[14.98,11.02,"k"],[5.23,8.27,"g"]],"dz":["y",3,1]};
 OFFL2['ao25-octarius-2'] = {"q":4,"p":[],"g":[],"mk":[[23.73,14.77,"or"],[7.23,11.02,"k"],[17.73,7.27,"g"]],"dz":["y",3,1]};
 OFFL2['ao25-octarius-3'] = {"q":4,"p":[],"g":[],"mk":[[8.23,14.77,"or"],[21.73,11.02,"k"],[8.23,7.27,"g"]],"dz":["y",3,1]};

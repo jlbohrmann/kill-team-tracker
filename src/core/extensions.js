@@ -22,34 +22,27 @@ function applyExt() {
     });
   each('teams', t => {
     if (!t || !t.slug || TEAM[t.slug]) return;
-    const d = t.data && Object.assign({ upd: '', arch: [], size: 0, sel: '', fac: [], ops: [], ploys: [], eq: [] }, t.data),
-      named = l => l.filter(x => x && x.k && x.n),
-      tok = named(t.tokens || []),
-      mark = named(t.markers || []),
-      name = String(t.name || t.slug);
-    if (d)
-      d.ops.forEach(o => {
-        o.wp = o.wp || [];
-        o.ab = o.ab || [];
-      });
-    let g0 = TEAMS.find(x => x[0] === t.group);
+    const { slug, group = 'Other', name = slug, pdf, alg, ...T } = t,
+      named = l => (l || []).filter(x => x && x.k && x.n);
+    if (T.tokens) T.tokens = named(T.tokens);
+    if (T.markers) T.markers = named(T.markers);
+    addTeam(slug, T);
+    let g0 = TEAMS.find(x => x[0] === group);
     if (!g0) {
-      g0 = [t.group || 'Other', []];
+      g0 = [group, []];
       TEAMS.push(g0);
     }
-    g0[1].push([name, t.slug]);
+    g0[1].push([String(name), slug]);
     g0[1].sort((a, b) => a[0].localeCompare(b[0]));
-    TEAM[t.slug] = name;
-    if (d) TD[t.slug] = d;
-    if (tok.length) TOKT[t.slug] = tok;
-    if (mark.length) TMKT[t.slug] = mark;
-    if (t.pdf) GWPDF[t.slug] = t.pdf;
-    if (t.alg) TALG[t.slug] = t.alg;
+    TEAM[slug] = String(name);
+    if (pdf) GWPDF[slug] = pdf;
+    if (alg) TALG[slug] = alg;
   });
   each('packs', (p, k) => {
     if (!p || PACKS[k]) return;
-    PACKS[k] = Object.assign({ url: 'the-rules/the-missions', kill: KT_A, prim: true, cards: true, crit: [], tac: null }, p);
-    if (!p.hidden) PACKLIST.push(k);
+    addPack(k, p);
+    /* after the built-in ones: the newest of those stays the default */
+    if (!p.hidden) PACKLIST.push(PACKLIST.shift());
   });
   each('killzones', (z, k) => {
     if (z && !KZ[k]) KZ[k] = Object.assign({ url: 'the-rules/killzones', d: '', act: [], rules: [] }, z);
@@ -66,7 +59,7 @@ function applyExt() {
 function ktMigrate() {
   const C = S.cfg;
   if (!MODES[C.mode]) C.mode = 'pvp';
-  if (!PACKS[C.pack] || !PACKLIST.includes(C.pack)) C.pack = 'ao26';
+  if (!PACKS[C.pack] || !PACKLIST.includes(C.pack)) C.pack = PACKLIST[0];
   if (!KZ[C.kz]) {
     C.kz = 'volkus';
     C.layout = '';
