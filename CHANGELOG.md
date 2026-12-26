@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v45 (2026-12-26)
+- Artifact version: `1798300019-0291`
+- Artifact SHA-256: `b0191a7df32a7be2…`
+- Raveners and Death Korps with all rules, abilities, equipment and tokens; loadouts chosen during the selection of operatives; note when a selection is not legal
+
 ## v44 (2026-12-26)
 - Artifact version: `1798295134-875a`
 - Artifact SHA-256: `de4345d2bc671555…`

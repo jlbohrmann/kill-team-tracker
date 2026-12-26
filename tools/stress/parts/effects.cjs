@@ -155,6 +155,8 @@ function enemies(t, e) {
     if (w && e.foeRule && !e.foeRule.some(k => R.weapon(w).r[k])) return;
     if (w && e.foeNot && e.foeNot.some(k => R.weapon(w).r[k])) return;
     if (w && e.foeDmg && w[5] < e.foeDmg) return;
+    if (e.reroll && e.mode === 'fight' && o.k === 'rvpr') return; // Neuropredatory Crest: no re-rolls against it
+    if (w && e.reroll && e.mode === 'shoot' && /Piercing [23]/.test(w[6])) return; // with a cover save no dice are left to re-roll
     if (w && /Heavy/.test(w[6]) && e.act) return;
     if (w && /Detonate/.test(w[6])) return; // only after the Mine marker was placed
     if (o.k === 'cher' && e.mode === 'shoot' && e.role === 'att') return; // can hardly be selected as a target
@@ -236,7 +238,7 @@ async function situation(t, app, e, foe, Kind) {
     const h = await app.run('help', name, at),
       l2 = await s.offered(g);
     if (h.length && l2.some(x => x[1] === want)) return { level: 'tap' };
-    return { level: (await app.run('says', name)) ? 'reminder' : 'none', ex: 'no such re-roll is offered' };
+    return { level: (await app.run('says', name)) ? 'reminder' : 'none', ex: `no such re-roll is offered (enemy: ${[foe.team, foe.op, (foe.w || foe.wp || [])[0]].join(' ')})` };
   }
   /* what the dice helper says and offers before the firefight ploy is used */
   let pre = false;
