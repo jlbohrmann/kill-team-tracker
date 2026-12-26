@@ -1,5 +1,4 @@
 /* packs/prelim: Preliminary Ops of the Core Book, with Secure, Loot and Transmission that every pack uses; the pack behind the Joint Ops */
-/* ================= RULE INFO (eigene Zusammenfassungen) ================= */
 const OPN1 = 'Not in the first TP and not while within control range of an enemy operative.';
 const OPC = {
   Secure: {

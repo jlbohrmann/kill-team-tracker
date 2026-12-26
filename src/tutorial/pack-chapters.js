@@ -1,5 +1,4 @@
 /* tutorial/pack-chapters: Tutorial chapters that depend on the mission pack, sequence chart */
-/* ===== Tutorial: paketabhängige Kapitel und Ablaufgrafik ===== */
 function tpk() {
   const T = tutS();
   if (T.pk && PACKLIST.includes(T.pk)) return T.pk;

@@ -53,7 +53,6 @@ function applyExt() {
   each('modes', (m, k) => {
     if (!m || MODES[k] || !MODES[m.like]) return;
     MODES[k] = m;
-    MODEOPT.push([k, m.n || k]);
   });
 }
 function ktMigrate() {

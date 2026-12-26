@@ -1,5 +1,5 @@
 /* rules/equipment-info: Long equipment explanations */
-/* ===== Ausrüstung: ausführliche Erklärungen (eigene Worte, nach den offiziellen Regeln) ===== */
+/* own words, after the official rules */
 const EQ_SET =
   'Before the battle, set up on the killzone floor wholly within your territory, more than 2" from other equipment terrain features, access points and Accessible terrain.';
 const EQX = {

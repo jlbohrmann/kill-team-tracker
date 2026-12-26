@@ -1,5 +1,5 @@
 /* data/teams: Stored team data TD (operatives, weapons, ploys, equipment) and the weapon rule parser */
-/* ================= TEAM DATA (Werte abgeglichen mit den offiziellen Team-Regeln von Warhammer Community, Stand Dez. 2026; Texte eigene Zusammenfassungen) ================= */
+/* TD is filled by src/teams (addTeam). Weapons that several teams have: [name, R/M, atk, hit, dmg, crit dmg, rules] */
 const PP = ['Plasma pistol (standard)', 'R', 4, 3, 3, 5, 'Range 8", Piercing 1'],
   PS = ['Plasma pistol (supercharge)', 'R', 4, 3, 4, 5, 'Range 8", Hot, Lethal 5+, Piercing 1'],
   BP = ['Bolt pistol', 'R', 4, 3, 3, 4, 'Range 8"'],

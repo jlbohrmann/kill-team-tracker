@@ -1,8 +1,7 @@
 /* nemesis/steps: Nemesis step texts and results */
-/* ---------- Schritte ---------- */
+/* ---------- steps ---------- */
 function nStep(st) {
   const G = g(),
-    C = nC(),
     id = G.nm,
     M = NMIS[id],
     P = njo(),

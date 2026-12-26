@@ -6,10 +6,6 @@ const XR = {
 };
 /* what a weapon rule of a kill team does, also from the list of keywords (rules/keywords) */
 const xrTxt = x => (/^Range/.test(x) ? 'Only targets within ' + x.slice(6) + '.' : XR[x.split(' ')[0]] || (KW.find(e => e[4] && new RegExp('^(?:' + e[1] + ')$').test(x)) || [])[4] || 'Team rule, see team page.');
-function inPlay(k) {
-  const a = S.cfg.p.map((p, i) => (i == 1 && pve() ? '' : p.team)).filter(x => TD[x]);
-  return !a.length || a.includes(k);
-}
 function eqName(k) {
   if (k.startsWith('f:')) return k.slice(2);
   if (k.includes('+')) return k.split('+').map(eqName).join(' and ');

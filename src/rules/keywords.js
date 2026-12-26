@@ -1,10 +1,10 @@
 /* rules/keywords: Tappable keywords and their explanations */
-/* ===== Schlüsselwörter: hervorheben und erklären (eigene Worte, nach Core Rules, Killzones und Team-Regeln) ===== */
+/* own words, after the Core Rules, the killzones and the team rules */
 const CR = 'the-rules/core-rules/',
   KZR = 'the-rules/killzones/',
   APX = 'the-rules/appendix/#WEAPON-RULES';
 const KW = [
-  // Waffenregeln (mehrwortige zuerst)
+  // weapon rules (names of several words first)
   [
     'pcrit',
     'Piercing Crits(?: \\d)?',
@@ -156,7 +156,7 @@ const KW = [
     'First select a valid target as the primary target, then any number of other valid targets within x of it that are not within control range of friendly operatives as secondary targets. Shoot each separately.',
     APX,
   ],
-  // Ausrüstung (verweist auf die Ausrüstungs-Erklärung)
+  // equipment (points to its own explanation)
   ['=eq|breach', 'Breaching Charge'],
   ['=eq|smoke', 'Smoke Grenades?'],
   ['=eq|stun', 'Stun Grenades?'],
@@ -275,7 +275,7 @@ const KW = [
     'When you would activate a ready friendly operative, if all your operatives are expended but your opponent still has ready operatives, you can select an expended friendly operative with an Engage order to perform a 1AP action (excluding Guard) for free. Each operative can only counteract once per Turning Point and cannot move more than 2" while doing so. Counteracting is optional. It is not an activation, so action restrictions do not apply.',
     CR + '#Counteract',
   ],
-  // Orders und Grundbegriffe
+  // orders and basic terms
   [
     'eng',
     'Engage',
@@ -477,7 +477,7 @@ const KW = [
     'When an operative crosses this terrain within 1" of it, the distance counts as 1" more.',
     'the-rules/universal-equipment',
   ],
-  // Grundbegriffe mit eigener Regel (true am Ende: nur einmal je Absatz markieren)
+  // basic terms with a rule of their own (true at the end: only once per paragraph)
   ['=g|crit', 'Crit Ops?', 'Crit Op', '', '', '', true],
   ['=g|tac', 'Tac Ops?', 'Tac Op', '', '', '', true],
   ['=g|kill', 'Kill Ops?', 'Kill Op', '', '', '', true],

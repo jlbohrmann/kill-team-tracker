@@ -239,8 +239,7 @@ function nWillEnd() {
   return false;
 }
 function nNext() {
-  const G = g(),
-    M = NMIS[G.nm];
+  const G = g();
   if (G.step === 'endtp') {
     if (nWillEnd()) return ['End of the battle', 'Mission result'];
     return [
@@ -545,7 +544,7 @@ function nOpBtn(s, o, a, apl) {
   const n = [nResNote(o), o.nem ? `Nemesis activation ${(o.na || 0) + 1} of 2` : '', apl ? 'APL ' + apl + ' during this activation' : ''].filter(Boolean).join(' · ');
   return ffCard(s, o, actBtn(s, o, a, 'Activate', apl ? `data-v="${apl}"` : ''), n);
 }
-/* ---------- Verstärkung ---------- */
+/* ---------- reinforcements ---------- */
 /* can any NPO of the faction be paid from the pool? */
 const nReinCan = () => Object.values(NPOD).some(d => d[0] === nC().nalg && d[6] <= g().pool + 1e-9);
 function nReinHtml(inCard) {

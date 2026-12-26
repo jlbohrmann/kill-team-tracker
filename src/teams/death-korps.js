@@ -638,7 +638,6 @@ function dkWpWhy(a, o, x) {
   if (/\bConcealed Position\b/.test(r) && (o.shB || a.acts.some((y, i) => y[0] === 'sht' && !(a.atk && a.atk.i === i)))) return 'only for the first Shoot action of the battle';
   return '';
 }
-const isDeto = x => /\bDetonate\b/.test(x[6] || '');
 const detoOn = () => D().mode === 'shoot' && (D().aw.x || []).includes('Detonate');
 /* after the action the Mine marker is removed */
 function dkDeto(s) {

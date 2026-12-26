@@ -19,7 +19,7 @@ function nOpExtra(s, o) {
   if (b.length) h += `<div class="fca">${b.join('')}</div>`;
   return h;
 }
-/* ---------- Ploys- und Regeln-Tab ---------- */
+/* ---------- Ploys and Rules tabs ---------- */
 function nDCTable(keys) {
   return `<table class="vp dct"><thead><tr><th>NPO</th><th>APL</th><th>Move</th><th>Save</th><th>W</th><th>Pts</th><th>Behaviour</th></tr></thead><tbody>${keys
     .map(k => {
