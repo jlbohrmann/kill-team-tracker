@@ -80,7 +80,7 @@ const TOKT = {
     { k: 'bruis', n: 'Bruiser', t: 'No more damage can be ignored with it in this Turning Point.', sym: 'shield', col: '#ffb36b', on: 'own', op: ['dkbr'], used: 1, tp: 1, c: 'A', ab: 1 },
     { k: 'relay', n: 'Relay Orders', t: 'Not again before the next Turning Point.', sym: 'radio', col: '#6fc3ff', on: 'own', op: ['dkvo'], used: 1, tp: 1, c: 'A', ab: 1 },
     { k: 'det', wp: 'Remote detonator', n: 'Remote Detonator', t: 'Limited 1: this weapon cannot be used again in this battle.', sym: 'RD', col: '#ffb36b', on: 'own', op: ['dksa'], used: 1, c: 'W', ab: 1 },
-    { k: 'spot', n: 'Spot', t: 'Death Korps operatives within 3" of the Spotter that shoot it: Seek Light, and it cannot be obscured, until the end of the Turning Point', sym: 'eye', col: '#ffd34d', on: 'foe', tp: 1, c: 'A', bad: 1, ab: 1 },
+    { k: 'spot', n: 'Spot', t: 'Death Korps operatives within 3" of the Spotter that shoot it: Seek Light, and it cannot be obscured, until the end of the Turning Point', sym: 'eye', col: '#ffd34d', on: 'foe', tp: 1, c: 'A', bad: 1, ab: 1, kw: 'ua|spo' },
     { k: 'bring', n: 'Bring it Down!', t: 'weapons of Death Korps operatives have Punishing against it', sym: 'aim', col: '#ff7d72', on: 'foe', c: 'A', bad: 1, ab: 1, get: (s, o) => dkBring(o) },
   ],
   'plague-marines': [
