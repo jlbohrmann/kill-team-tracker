@@ -17,7 +17,7 @@ document.addEventListener('click', e => {
     S.tab = tb.dataset.tab;
     renderTab();
     save();
-    if (!tb.closest('.tabs') && innerWidth <= 980) $('side').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (!tb.closest('.tabs') && innerWidth <= 980) noHold(), $('side').scrollIntoView({ behavior: 'smooth', block: 'start' });
     return;
   }
   const kb = e.target.closest('[data-kz]');

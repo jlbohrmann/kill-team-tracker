@@ -20,6 +20,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | core/history.js | 158 | Undo (every step of the game) and redo (last 15 steps) |
 | core/engine.js | 333 | Game sequence: steps, activations, scoring helpers |
 | core/rolls.js | 237 | Roll-offs (roll in the app or tap the winner), D3 rolls and quick rolls |
+| ui/hold.js | 74 | The page does not jump after a tap: what was tapped (or the nearest thing that is still there) stays at the same height of the screen |
 | ui/score.js | 66 | Header and score cards |
 | ui/steps.js | 732 | What each step of the game shows (strategy, firefight, scoring steps) |
 | ui/gambit.js | 220 | Gambit step: whose turn it is, use a gambit or pass, until both pass in succession |
@@ -31,7 +32,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | rules/joint.js | 149 | Games against NPOs: guided turn of an NPO, end of the battle, mission actions and escape of the Joint Ops |
 | rules/rule-info.js | 501 | Texts of the info pop-ups (own summaries) |
 | rules/faction-rules.js | 413 | Chapter Tactics and other faction rules that change the game |
-| rules/operative-abilities.js | 697 | Abilities of single operatives |
+| rules/operative-abilities.js | 696 | Abilities of single operatives |
 | rules/raveners.js | 296 | Raveners: underground, Burrow, Tunnel, two Fight actions, Subterranean Ambush, poison and what else the tracker does for this kill team |
 | rules/death-korps.js | 275 | Death Korps: Guardsmen Orders, activations one after the other, Medic!, Spotter, Sapper and what else the tracker does for this kill team |
 | rules/team-hooks.js | 144 | The places where the game asks the rules of single kill teams (rules/raveners, rules/death-korps). New team with rules of this kind = one more line here |
@@ -49,9 +50,8 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | rules/placing.js | 732 | What stands on the map besides the terrain: equipment, markers of ploys, gambits and mission actions. What exists when, the official |
 | rules/positions.js | 87 | Operatives on the map, for those who want it: an overview, and a way to set up the table again another day. Nothing in the game |
 | rules/effects.js | 237 | Active effects of an operative, colour-coded by the kind of rule they come from; totals of APL and Move |
-| rules/keywords.js | 1032 | Tappable keywords and their explanations |
+| rules/keywords.js | 1031 | Tappable keywords and their explanations |
 | rules/glossary.js | 215 | Names of ploys, faction rules, abilities, equipment, ops, missions and traits as tappable keywords; which rule a name means in its context |
-| rules/changes.js | 141 | Rules that Games Workshop changed lately, with old and new value: mark (yellow dot) at the name of the rule, box in its pop-up, list in the Rules tab |
 | rules/free-effects.js | 200 | What every ploy, faction rule, equipment and ability does to the dice in the free mode (dice/free), without any condition of the game |
 | nemesis/data.js | 1388 | Nemesis Dossier data: weapons, traits, NPO datacards, activation cards, missions NMIS |
 | core/extensions.js | 84 | Reads window.KTX (EXTENDING.md) and repairs old saves (ktMigrate) |
@@ -64,9 +64,9 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | nemesis/ui.js | 154 | Nemesis operative card, ploys/rules tab, info pop-ups |
 | nemesis/setup.js | 182 | Nemesis setup screen |
 | nemesis/events.js | 556 | Clicks and inputs of the Nemesis modes |
-| tutorial/chapters.js | 851 | Tutorial chapters (TUT) including co-op and Nemesis |
+| tutorial/chapters.js | 852 | Tutorial chapters (TUT) including co-op and Nemesis |
 | tutorial/pack-chapters.js | 316 | Tutorial chapters that depend on the mission pack, sequence chart |
-| ui/side-panels.js | 242 | Operatives, scoring, ploys and rules tabs; objective marker states |
+| ui/side-panels.js | 301 | Operatives, scoring, ploys and rules tabs; objective marker states |
 | ui/loadouts.js | 121 | Weapon options of the operatives in the selection (table lo in data/teams), and does the kill team follow its selection rules? |
 | ui/setup.js | 210 | Setup screen and master render |
 | core/events.js | 678 | Click and input handling |
@@ -76,11 +76,11 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | dice/team-helpers.js | 277 | Team data in setup and dice roller |
 | dice/free.js | 331 | Free mode of the Dice tab: any team, datacard, weapon and rule can be selected by hand, nothing depends on the game |
 | map/layouts.js | 120 | The official maps (Approved Ops, Nemesis) and the map of this game |
-| map/mini-map.js | 179 | Which maps a game offers, small pictures of them (choice of the map and of the drop zone), and which player has which side |
-| map/killzone3d.js | 2039 | 3D and top-down map: drawing, input, measuring, placing |
-| ui/setup-split.js | 285 | Setup tabs General / Player 1 / Player 2, secret selection |
-| ui/placing.js | 200 | Placing equipment, markers, tokens and operatives on the map: panel under the map, prompts at the right moment, lists in the Killzone tab. |
-| ui/late-selection.js | 213 | Operative selection after the drop zones; faction rules pop-up, datacards |
+| map/mini-map.js | 187 | Which maps a game offers, small pictures of them (choice of the map and of the drop zone), and which player has which side |
+| map/killzone3d.js | 2035 | 3D and top-down map: drawing, input, measuring, placing |
+| ui/setup-split.js | 286 | Setup tabs General / Player 1 / Player 2, secret selection |
+| ui/placing.js | 206 | Placing equipment, markers, tokens and operatives on the map: panel under the map, prompts at the right moment, lists in the Killzone tab. |
+| ui/late-selection.js | 214 | Operative selection after the drop zones; faction rules pop-up, datacards |
 | core/boot.js | 37 | Start-up |
 | killzones/volkus.js | 57 | name, rules and actions, then every official map (one line per map). |
 | example/01-reference.js | 146 | Helpers, Chapter Tactics, tappable ploys and equipment of the example game |

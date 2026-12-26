@@ -435,7 +435,7 @@ const plOut = A =>
     ? Array.from({ length: 16 }, (_, i) => [A.c[0] + Math.cos((i * Math.PI) / 8) * A.r, A.c[1] + Math.sin((i * Math.PI) / 8) * A.r])
     : plEdges(A.P).flatMap(([a, b]) => [0, 0.25, 0.5, 0.75].map(t => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]));
 /* ---------- zones of a player as rectangles, null = not decided yet ---------- */
-const plLow = () => (curLay().zn ? nOrange() : lowSide(curLay(), dzNow()));
+const plLow = () => (curLay().empty ? null : curLay().zn ? nOrange() : lowSide(curLay(), dzNow()));
 function plZone(s, dz) {
   const L = curLay(),
     w = L.bw || 30,

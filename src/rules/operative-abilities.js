@@ -614,9 +614,8 @@ const GENX = {
   ],
 };
 const ib = (k, lab) => {
-  const c = chgOf(k),
-    t = esc((lab || 'Explain rule') + (c ? ' (changed ' + chgDate(c) + ')' : ''));
-  return `<button type="button" class="ib${c ? ' chg' : ''}" data-a="info" data-k="${esc(k)}" aria-label="${t}" title="${t}">i</button>`;
+  const t = esc(lab || 'Explain rule');
+  return `<button type="button" class="ib" data-a="info" data-k="${esc(k)}" aria-label="${t}" title="${t}">i</button>`;
 };
 const opKey = n => 'o|' + (pve() ? 'joint' : S.cfg.pack) + '|' + n;
 function srcLinks(team) {

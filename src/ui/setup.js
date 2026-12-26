@@ -139,7 +139,7 @@ function renderSetup() {
  }
  ${kzSel()}</div>${mapPick()}
  ${frSetup()}</div>
- <div class="sec" data-ss="p0"><h2 style="color:var(--p0)">${pve() ? 'Your kill team' : 'Player 1'}</h2>${playerBox(0)}</div>
+ <div class="sec" data-ss="p0"><h2 style="color:${col(0)}">${pve() ? 'Your kill team' : 'Player 1'}</h2>${playerBox(0)}</div>
  <div class="sec" data-ss="p1"><h2 style="color:${col(1)}">${pve() ? 'Opponent: NPOs' : 'Player 2'}</h2>${pve() ? npoBox() : playerBox(1)}</div>
  <div class="nav"><div class="nx" id="setwhy"></div>${g() ? '<button data-a="back">Back to the game</button>' : ''}<button class="pri" data-a="start">${g() ? 'Start new game' : 'Start game →'}</button></div>`;
   setWhy();

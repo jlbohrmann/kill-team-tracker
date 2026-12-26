@@ -949,14 +949,13 @@ function kwify(root, x) {
       }
       if (!frag) frag = document.createDocumentFragment();
       if (i > last) frag.append(s.slice(last, i));
-      const sp = document.createElement('span'),
-        chg = chgOf(k);
-      sp.className = 'kw' + (k === 'kw|eng' ? ' kwE' : k === 'kw|con' ? ' kwC' : '') + (chg ? ' chg' : '');
+      const sp = document.createElement('span');
+      sp.className = 'kw' + (k === 'kw|eng' ? ' kwE' : k === 'kw|con' ? ' kwC' : '');
       sp.dataset.a = 'info';
       sp.dataset.k = k;
       sp.tabIndex = 0;
       sp.setAttribute('role', 'button');
-      sp.title = ((e && e[2]) || t) + ' reveal' + (chg ? ' (changed ' + chgDate(chg) + ')' : '');
+      sp.title = ((e && e[2]) || t) + ' reveal';
       sp.textContent = t;
       frag.append(sp);
       last = i + t.length;

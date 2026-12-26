@@ -20,13 +20,14 @@ Never read or edit `index.html`, `source/`, `download/`, `versions/` (generated,
    Scouting of Approved Ops 2024: `src/ui/scouting.js`. `node tools/test-modes.cjs` plays these steps (2 min, `--only npo|end|must|scout`, `--shots DIR`).
    After changing steps or what they require: `node tools/test-stuck.cjs` plays every mode, pack and mission to the end with random taps and fails when a step cannot be left
    or a selected button (class `on` or `sel`) looks like the others (about 1 min; `--only pvp|pve|njo|nvs`).
-   Named save file (⋯ menu), score corrected by hand (`vpAdjust` in `src/tutorial/pack-chapters.js`), folded killzone rules, marks of changed rules: `node tools/test-app.cjs` (10 s, `--shots DIR`).
-   Rules changed by Games Workshop: change the rule in the data, then add an entry (old and new value, own wording) at the top of `CHG` in `src/rules/changes.js`
-   and delete entries older than six months. The yellow dots, the box in the pop-up and the list in the Rules tab follow from it. Every monthly rules check does this.
+   Named save file (⋯ menu), score corrected by hand (`vpAdjust` in `src/tutorial/pack-chapters.js`), search in the Rules tab (`rqIndex` in `src/ui/side-panels.js`), folded killzone rules, size of the menu: `node tools/test-app.cjs` (10 s, `--shots DIR`).
+   Rules changed by Games Workshop: change the rule in the data. The app shows only the current rule, without marks or old values (Herbert, 26 Dec 2026);
+   what changed is written in the patch notes doc and CHANGELOG.md.
    After changing the layout or adding screens, teams or modes: `node tools/test-ui.cjs` opens every screen on phone and PC and fails on overlaps,
    cut-off text, boxes that stick out and names of rules that open no text (about 2 min; `--only REGEX`, `--size all`, `--shots DIR` marks the fault in a picture, `--hints` lists duplicates and long screens).
    Map view (zoom, move, turn, recenter; `src/shared/map-view.js`; two fingers in 3D: `twoFingers` in `src/shared/fingers.js`): `node tools/test-map.cjs`.
-   The sides of every map are red and blue; a player gets the colour of the selected side in the whole app (`swapped()` in `src/map/mini-map.js`): use `col(s)`, `sideRgb(s)`, never a fixed colour.
+   The sides of every map are red and blue; a player is white until the side is chosen (`sideOpen()`), then gets its colour in the whole app (`swapped()` in `src/map/mini-map.js`): use `col(s)`, `sideRgb(s)`, never a fixed colour.
+   After a tap the page stays where it is (`src/ui/hold.js`); code that moves the page on purpose calls `noHold()` or `toTop()`: `node tools/test-jump.cjs` (1 min).
    Heights of operatives in 3D: `src/shared/heights.js`; sizes of equipment: `PLEQ` in `src/rules/placing.js`.
    Markers, equipment and barricades placed on the map: what exists when, official conditions, heights, ladders: `src/rules/placing.js` (tables explained in
    EXTENDING.md, "Things on the map"); questions, panel and list: `src/ui/placing.js`; touch and drawing: `src/map/killzone3d.js` (`PL`). `node tools/test-placing.cjs`
@@ -39,6 +40,9 @@ Never read or edit `index.html`, `source/`, `download/`, `versions/` (generated,
    What is used up (Limited x, grenades, once per Turning Point): `src/rules/used-up.js`; actions that come with equipment, D6 tests and smoke:
    `src/rules/equipment-actions.js`. Damage outside of attacks ("who is hit?"): `src/rules/harm.js`; the free action of an incapacitated operative,
    which interrupts the activation: `src/rules/last-action.js`; rules of Nemesis operatives and NPOs in the dice helper: `src/nemesis/dice.js`.
+   Loadouts (`lo` of a datacard, `loMax`), several operatives for one selection (`ploy0`), smallest number (`min`), and the note about illegal selections: `src/ui/loadouts.js` (`loLegal`).
+   Rules of single teams that interrupt or change the sequence: `src/rules/raveners.js` (underground, Tunnel, Subterranean Ambush), `src/rules/death-korps.js` (orders, Medic!, successive
+   activations); where the game calls them: `src/rules/team-hooks.js`. Played by `node tools/stress.cjs --only teams` (10 s, stories in `tools/stress/parts/teams.cjs`).
    Rules (teams, operatives, weapons, statuses, ploys, equipment, NPOs, modes): `node tools/stress.cjs` compares everything with an independent reference of the
    official rules (about 5 min; `--quick`, `--only NAME`, `--list`, `--report DIR`). It fails only when something new is wrong; known weaknesses are listed in
    `tools/stress/known.json` (none at the moment): delete an entry once it is fixed. New content is played by itself; how to add checks for its rules: `tools/stress/README.md`.

@@ -208,6 +208,7 @@ document.addEventListener(
     const t = e.target.closest && e.target.closest('[data-a]');
     if (!t) return;
     const a = t.dataset.a;
+    if (a === 'ss-dz') return; // side of the map (ui/late-selection)
     if (!a.startsWith('ss-')) {
       if (!/^(info|info-x|info-back|ss-)/.test(a)) ssDirty(t);
       if (a === 'tosetup' || a === 'back' || a === 'start') SS_OPEN = null;
