@@ -1,13 +1,11 @@
 /* nemesis/steps: Nemesis step texts and results */
-/* ---------- Schritte ---------- */
+/* ---------- steps ---------- */
 function nStep(st) {
   const G = g(),
-    C = nC(),
     id = G.nm,
     M = NMIS[id],
     P = njo(),
     r = G.mv.roles;
-  const lnkM = nLink(M.a, 'Mission and map on Wahapedia') + (M.pdf ? ' · ' + xlnk(M.pdf, 'Official mission pack (PDF)') : '');
   const rulesBox = () =>
     (M.rules && M.rules.length) || M.act
       ? `<details class="box"><summary><b>Mission rules</b></summary><ul class="rl sm">${(M.rules || []).map(x => `<li><b>${esc(x[0])}:</b> ${esc(x[1])}</li>`).join('')}${(M.act || []).map(x => `<li><b>${esc(x[0])} (${x[1]}):</b> ${esc(x[2])}</li>`).join('')}</ul><p class="sm">${esc(M.vic)}</p></details>`
@@ -65,7 +63,7 @@ function nStep(st) {
           b += `<div class="box"><h3>Roll-off: who has the initiative?</h3>${rollOffHtml()}${sideBtns('setupwin', G.setupWin)}<p class="hint">Both roll a D6, re-roll ties. The winner decides.</p></div>`;
         b += nSideBox();
       }
-      return { h: 'Set up the battle', b: b + rulesBox() + `<p class="sm">${lnkM}</p>` };
+      return { h: 'Set up the battle', b: b + rulesBox() + nSrc(M) };
     }
     case 'pre-select': {
       let L;

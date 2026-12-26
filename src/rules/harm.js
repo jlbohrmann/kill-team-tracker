@@ -14,48 +14,6 @@
 const HARM = {
   crush: { n: 'Crushing Impact', i: 'nr|crushing', t: 'One enemy operative within its control range suffers D3+3 damage.', who: 'foe', d: 3, p: 3, act: 1 },
   blow: { n: 'Violent Demise', i: 'nr|violent', t: 'Before it is removed, each other operative within 3" suffers D6+1 damage, friendly ones too, but not if Heavy terrain is wholly intervening.', who: 'other', many: 1, d: 6, p: 1 },
-  rake: {
-    n: 'Rake',
-    i: 'kw|sang',
-    t: 'One enemy operative within its control range suffers D3 damage.',
-    who: 'foe',
-    d: 3,
-    act: 1,
-    hit: (p, s, o, r) => {
-      const t = harmDo(p, s, o, r);
-      frGoreKill(opAt(p.s, p.op), o, p.s);
-      return t;
-    },
-    no: 'Do not use Rake',
-    off: p => {
-      const a = g().act;
-      opAt(p.s, p.op).gore++;
-      a.sgv = a.sgv.filter(x => x !== 'rak');
-      a.sgvl = '';
-    },
-  },
-  flail: {
-    n: 'Flail',
-    i: 'ua|fla',
-    t: 'Each other operative visible to and within 2" of it suffers D3+2 damage, friendly ones too. An enemy operative also gains a Poison token if the D3 is a 3.',
-    who: 'other',
-    many: 1,
-    d: 3,
-    p: 2,
-    act: 1,
-    hit: (p, s, o, r) => harmDo(p, s, o, r + 2) + (r === 3 && s !== p.s && !o.inc && harmTok(s, o, 'poison') ? ' and a Poison token' : ''),
-  },
-  vents: {
-    n: 'Poison Vents',
-    i: 'fe|plague-marines|Poison Vents',
-    t: 'If it is within 3" of a friendly Plague Marine: with a Poison token it suffers D3 damage instead of 1, without one it gains a token if the D3 is a 3.',
-    who: 'foe',
-    d: 3,
-    lab: (p, o) => 'Within 3": ' + ((o.tok || {}).poison ? 'D3 damage' : 'a Poison token on a 3'),
-    hit: (p, s, o, r) => ((o.tok || {}).poison ? harmDo(p, s, o, r) : r === 3 && harmTok(s, o, 'poison') ? 'Poison token' : 'no effect'),
-    no: 'Not within 3"',
-    off: p => poisonHit(...p.c),
-  },
   mines: {
     n: 'Mines',
     i: 'eq|mines',
@@ -65,23 +23,6 @@ const HARM = {
     p: 3,
     no: 'Cancel',
     off: p => g().eq[p.s].mines++,
-  },
-  dest: { n: 'Destructive Demise', t: 'One enemy operative within its control range suffers D3 damage (Gore Tank empty), D3+1 (half) or D3+2 (full).', who: 'foe', d: 3, p: p => p.lv || 0 },
-  pdem: {
-    n: 'Poisonous Demise',
-    t: 'Each enemy operative visible to and within 3" of it gains a Poison token, or suffers 1 damage if it already has one.',
-    who: 'foe',
-    many: 1,
-    hit: (p, s, o) => (harmTok(s, o, 'poison') ? 'Poison token' : harmDo(p, s, o, 1)),
-  },
-  bstr: { n: 'Burrowing Strike', t: 'Each enemy operative within its control range suffers D3+1 damage.', who: 'foe', many: 1, d: 3, p: 1, act: 1 },
-  frenzy: { n: 'Death Frenzy', t: 'Each enemy operative within its control range suffers D3 damage, 2D3 from a Venomspitter with Distend Dorsal Sac.', who: 'foe', many: 1, d: 3, dn: p => ((opAt(p.s, p.op) || {}).dds ? 2 : 1) },
-  redm: {
-    n: 'Redeemed Through Fire',
-    t: 'Each enemy operative visible to and within 2" of it gains a Blaze token.',
-    who: 'foe',
-    many: 1,
-    hit: (p, s, o) => (harmTok(s, o, 'blaze') ? 'Blaze token' : 'already has a Blaze token'),
   },
 };
 const harmOf = n => Object.keys(HARM).find(h => HARM[h].n === n);

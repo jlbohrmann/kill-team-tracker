@@ -1,10 +1,11 @@
 /* rules/keywords: Tappable keywords and their explanations */
-/* ===== Schlüsselwörter: hervorheben und erklären (eigene Worte, nach Core Rules, Killzones und Team-Regeln) ===== */
-const CR = 'the-rules/core-rules/',
-  KZR = 'the-rules/killzones/',
-  APX = 'the-rules/appendix/#WEAPON-RULES';
+/* own words, after the Core Rules, the killzones and the team rules */
+/* source of each text: key in data/sources and place on the page, or the kill teams that have the rule */
+const CR = 'core:core-rules/',
+  KZR = 'core:killzones/',
+  APX = 'core:appendix/#WEAPON-RULES';
 const KW = [
-  // Waffenregeln (mehrwortige zuerst)
+  // weapon rules (names of several words first)
   [
     'pcrit',
     'Piercing Crits(?: \\d)?',
@@ -26,7 +27,7 @@ const KW = [
     'Heavy \\([A-Za-z ]+ only\\)',
     'Heavy (x only)',
     'Weapon rule',
-    "An operative cannot use this weapon in an activation or counteraction in which it moved, and cannot move in one in which it used this weapon. Only the named move is allowed, e.g. Dash with “Heavy (Dash only)”; plain “Heavy” allows no move at all. The Guard action isn't prevented.",
+    "An operative cannot use this weapon in an activation or counteraction in which it moved, and cannot move in one in which it used this weapon. Only the named move is allowed, e.g. Dash with “Heavy (Dash only)”; plain “Heavy” allows no move at all. The Guard action is still possible.",
     APX,
   ],
   [
@@ -35,7 +36,7 @@ const KW = [
     'Twin Torrent',
     'Weapon rule · Sanctifiers',
     'Select up to two different valid targets that are not within control range of friendly operatives and shoot both in turn (separate roll each). Torrent 0" means: no secondary targets, but the weapon still has the Torrent rule.',
-    '',
+    'sanctifiers',
   ],
   [
     'acc',
@@ -51,7 +52,7 @@ const KW = [
     'Blast(?: \\d")?',
     'Blast x',
     'Weapon rule',
-    'The selected valid target is the primary target. Then shoot each secondary target separately: all other operatives visible to and within x of the primary target, including friendly ones and those with a Conceal order. Secondary targets are in cover and obscured if the primary target was.',
+    'The selected valid target is the primary target. Then shoot each secondary target separately: all other operatives visible to and within x of the primary target, including friendly ones and those with a Conceal order. Secondary targets are in cover and obscured if the primary target was, otherwise not.',
     APX,
   ],
   ['bru', 'Brutal', 'Brutal', 'Weapon rule', 'Your opponent can only block with critical successes.', APX],
@@ -76,7 +77,7 @@ const KW = [
     'Hot',
     'Hot',
     'Weapon rule',
-    "After an operative uses this weapon, roll one D6. If the result is less than the weapon's Hit stat, inflict damage on that operative equal to the result multiplied by two. If the weapon is used several times in one action (e.g. Blast), still only roll once.",
+    "After an operative uses this weapon, roll one D6. If the result is less than the weapon's Hit stat, inflict damage on that operative equal to the result multiplied by two. If the weapon is used several times in one action (e.g. Blast), still only roll once. Changes to the Hit stat, e.g. from being injured, count for this roll.",
     APX,
   ],
   [
@@ -156,7 +157,7 @@ const KW = [
     'First select a valid target as the primary target, then any number of other valid targets within x of it that are not within control range of friendly operatives as secondary targets. Shoot each separately.',
     APX,
   ],
-  // Ausrüstung (verweist auf die Ausrüstungs-Erklärung)
+  // equipment (points to its own explanation)
   ['=eq|breach', 'Breaching Charge'],
   ['=eq|smoke', 'Smoke Grenades?'],
   ['=eq|stun', 'Stun Grenades?'],
@@ -192,7 +193,7 @@ const KW = [
     'Pick Up Marker',
     'Pick Up Marker (1AP)',
     'Action',
-    'Remove a marker the active operative controls that can be picked up. The operative now carries, contests and controls it. Not while within control range of an enemy operative and not if it is already carrying a marker.',
+    'Remove a marker the active operative controls that can be picked up. The operative now carries, contests and controls it. Which markers can be picked up is stated in the mission or team rules. Not while within control range of an enemy operative and not if it is already carrying a marker.',
     CR + '#Pick-Up-Marker',
   ],
   [
@@ -200,7 +201,7 @@ const KW = [
     'Place Marker',
     'Place Marker (1AP)',
     'Action',
-    "Place a marker the active operative is carrying within its control range. An operative carrying a marker that is incapacitated must do this for 0AP before it is removed. Otherwise not during the same activation as Pick Up Marker.",
+    "Place a marker the active operative is carrying within its control range. An operative carrying a marker that is incapacitated must do this for 0AP before it is removed, even if a rule would prevent it. Otherwise not during the same activation as Pick Up Marker.",
     CR + '#Place-Marker',
   ],
   [
@@ -216,7 +217,7 @@ const KW = [
     'Reposition',
     'Reposition (1AP)',
     'Action',
-    'Move the operative up to its Move stat, in straight-line increments, each rounded up to the nearest inch. It cannot move within enemy control range unless a friendly operative is already there; then it can move through but not finish there. Not while within control range of an enemy operative and not during the same activation as Fall Back or Charge.',
+    'Move the operative up to its Move stat, in straight-line increments, each rounded up to the nearest inch, to a location where it can be placed. It can move through friendly operatives, but not through enemy operatives or terrain, and its base cannot stand on another base or over the edge of the killzone. It cannot move within enemy control range unless a friendly operative is already there; then it can move through but not finish there. Not while within control range of an enemy operative and not during the same activation as Fall Back or Charge.',
     CR + '#Reposition',
   ],
   [
@@ -248,7 +249,7 @@ const KW = [
     'Fight',
     'Fight (1AP)',
     'Action',
-    "Select an enemy operative within the active operative's control range; it retaliates. Both players select a melee weapon and roll their attack dice simultaneously. Then, starting with the attacker, they alternate resolving one success. Strike: inflict its damage. Block: discard one of the opponent's unresolved successes (a normal success only blocks a normal one, a critical success blocks either). The action ends when all dice are resolved or one of the two is incapacitated. Each friendly operative that assists improves the Hit stat by 1: it must be within control range of the enemy operative in that fight and not of another enemy operative.",
+    "Select an enemy operative within the active operative's control range; it retaliates. Both players select a melee weapon and roll their attack dice simultaneously. Then, starting with the attacker, they alternate resolving one success; when one player has none left, the other resolves all the rest. Strike: inflict its damage. Block: discard one of the opponent's unresolved successes (a normal success only blocks a normal one, a critical success blocks either); blocking is possible even if there is nothing left to block. The action ends when all dice are resolved or one of the two is incapacitated. Each friendly operative that assists improves the Hit stat by 1: it must be within control range of the enemy operative in that fight and not of another enemy operative.",
     CR + '#Fight',
   ],
   [
@@ -256,7 +257,7 @@ const KW = [
     'Guard',
     'Guard (1AP)',
     'Action · Close Quarters',
-    'The operative goes on guard. Once during each enemy activation, after an enemy action, you can interrupt and perform Shoot or Fight with it. Guard ends when it acts, moves, changes its order, an enemy operative ends an action within its control range without being interrupted, or the next TP begins. Counts as a Shoot action; not with a Conceal order.',
+    'The operative goes on guard. Once during each enemy activation, after an enemy action, you can interrupt and perform Shoot or Fight for free with one operative on guard, against any target that is possible as normal; it cannot counteract in this Turning Point afterwards. It can even shoot within control range of an enemy operative (point-blank): then only at that operative, with Hit worsened by 1, and it cannot retaliate until the end of the interrupted activation. Guard ends when the operative acts, moves, is set up, changes its order, an enemy operative ends an action within its control range without being interrupted, or the next TP begins. Counts as a Shoot action. Not with a Conceal order and not while within control range of an enemy operative.',
     KZR + '#Guard',
   ],
   [
@@ -264,7 +265,7 @@ const KW = [
     'Breach(?= action| \\()',
     'Breach (2AP)',
     'Action · Close Quarters',
-    'Open a closed breach point whose access point is within control range. Operatives with “breach marker”, “grenadier” or “mine” on their datacard, or with a weapon with Piercing 2 or Piercing Crits 2 (without Blast or Torrent), pay 1 less AP.',
+    'Open a closed breach point whose access point is within control range. Operatives with “breach marker”, “grenadier” or “mine” on their datacard, or with a weapon with Piercing 2 or Piercing Crits 2 (without Blast or Torrent), pay 1 less AP (at least 1AP), but not in an activation or counteraction with Charge or Shoot. Roll one D6 for each operative on the other side that has the access point within its control range: on a 4+, it has APL −1 until the end of its next activation and suffers damage equal to half the result, rounding up. Not while within control range of an enemy operative.',
     KZR,
   ],
   [
@@ -272,10 +273,10 @@ const KW = [
     '[Cc]ounteract(?:s|ed|ing|ions?)?',
     'Counteract',
     'Core rule',
-    'When you would activate a ready friendly operative, if all your operatives are expended but your opponent still has ready operatives, you can select an expended friendly operative with an Engage order to perform a 1AP action (excluding Guard) for free. Each operative can only counteract once per Turning Point and cannot move more than 2" while doing so. Counteracting is optional. It is not an activation, so action restrictions do not apply.',
+    'When you would activate a ready friendly operative, if all your operatives are expended but your opponent still has ready operatives, you can select an expended friendly operative with an Engage order to perform a 1AP action (excluding Guard) for free. Each operative can only counteract once per Turning Point. Counteracting is optional and is not an activation, so action restrictions do not apply. While counteracting, the operative cannot move more than 2", or be removed and set up more than 2" away; this overrides all other rules, and an additional 1" for Accessible terrain counts towards it. An action that a rule changes to 1AP is allowed, too. An operative on guard can counteract, but is then no longer on guard. Angels of Death, Plague Marines and Raveners can counteract with any order. Goremongers can use the Firefight Ploy Gorethirst for an operative with a Conceal order: it changes to Engage and can only Charge, Shoot or Fight.',
     CR + '#Counteract',
   ],
-  // Orders und Grundbegriffe
+  // orders and basic terms
   [
     'eng',
     'Engage',
@@ -337,7 +338,7 @@ const KW = [
     '[Ii]ntervening',
     'Intervening',
     'Core rule',
-    "Terrain is intervening if it is between the operatives. If in doubt, draw targeting lines from one point of your base to every facing part of the target's base; anything any of these lines crosses is intervening.",
+    "Terrain is intervening if it is between the operatives. If in doubt, draw targeting lines from one point of your base to every facing part of the target's base; anything any of these lines crosses is intervening, anything that all of them cross is wholly intervening. If the operatives stand at different heights, draw the lines in three dimensions.",
     CR + '#Intervening',
   ],
   [
@@ -345,7 +346,7 @@ const KW = [
     '[Ii]njured',
     'Injured',
     'Core rule',
-    'While an operative has fewer than half its starting wounds remaining, it is injured: subtract 2" from its Move stat and worsen the Hit stat of its weapons by 1. A Move stat can never be changed to less than 4".',
+    'An operative with fewer than its starting wounds is wounded. With fewer than half of them it is also injured: subtract 2" from its Move stat and worsen the Hit stat of its weapons by 1. A Move stat can never be changed to less than 4".',
     CR + '#Damage',
   ],
   [
@@ -353,7 +354,7 @@ const KW = [
     '[Ii]ncapacitated',
     'Incapacitated',
     'Core rule',
-    "When an operative's wounds are reduced to 0 or less, it is incapacitated, then removed from the killzone. If rules allow it to perform a free action before it is removed, it cannot perform more than one (excluding Place Marker).",
+    "When an operative's wounds are reduced to 0 or less, it is incapacitated, then removed from the killzone. If rules allow it to perform a free action before it is removed, it cannot perform more than one (excluding Place Marker), and it is removed afterwards even if it has regained wounds. Its player decides the order of its rules that take effect before it is removed.",
     CR + '#Damage',
   ],
   [
@@ -361,7 +362,7 @@ const KW = [
     '[Cc]ontest(?:s|ed|ing)?|[Oo]bjective markers?|Objective Markers?',
     'Contesting and controlling markers',
     'Core rule',
-    "Operatives contest markers within their control range. Friendly operatives control a marker if the total APL stat of those contesting it is greater than that of the enemy operatives contesting it. Control cannot change during an action. While an operative is carrying a marker, it contests and controls that marker and is the only operative that can.",
+    "Operatives contest markers within their control range. Friendly operatives control a marker if the total APL stat of those contesting it is greater than that of the enemy operatives contesting it. Control cannot change during an action. Objective markers are 40mm in diameter, all others 20mm; operatives can stand on them. While an operative is carrying a marker, it contests and controls that marker and is the only operative that can.",
     CR + '#Markers',
   ],
   [
@@ -369,7 +370,7 @@ const KW = [
     'APL',
     'APL',
     'Core rule',
-    'Action Point Limit: how many action points (AP) an operative can spend on actions during its activation. It is also used to determine control of markers. However many changes affect it, the total can never be more than 1 above or 1 below the normal APL.',
+    'Action Point Limit: how many action points (AP) an operative can spend on actions during its activation. It is also used to determine control of markers. However many changes affect it, the total can never be more than 1 above or 1 below the normal APL. If it drops during the activation, the new APL is the limit; AP already spent stay spent.',
     CR + '#Datacards',
   ],
   [
@@ -385,7 +386,7 @@ const KW = [
     'Command Re-roll',
     'Command Re-roll',
     'Firefight Ploy · 1CP',
-    'Use this after rolling your attack or defence dice: re-roll one of those dice. A dice can never be re-rolled more than once.',
+    'Use this after rolling your attack or defence dice: re-roll one of those dice. A dice can never be re-rolled more than once. It is the only ploy that can be used more than once per Turning Point, and only in the Firefight phase.',
     CR + '#Ploys',
   ],
   [
@@ -418,7 +419,7 @@ const KW = [
     'Vantage',
     'Vantage',
     'Terrain',
-    'Upper levels that operatives can be placed on; also Light terrain. (1) Whenever an operative on Vantage terrain is shooting an operative with an Engage order, its weapon has Accurate 1 if the target is at least 2" lower, or Accurate 2 if at least 4" lower. (2) When it selects a valid target, operatives with a Conceal order at least 2" lower cannot use Light terrain for cover. They keep their cover save, and the defender can retain it as a critical success or retain one additional cover save. (3) For obscured, ignore Heavy terrain connected to the Vantage terrain that the active operative or the target is on. (4) When an operative on Vantage terrain is targeted from below, a rampart above the targeting line is intervening if it is within the target\'s control range.',
+    'Upper levels that operatives can be placed on; also Light terrain. Only here can operatives finish a move or be set up above the killzone floor. (1) Whenever an operative on Vantage terrain is shooting an operative with an Engage order, its ranged weapon has Accurate 1 if the target is at least 2" lower, or Accurate 2 if at least 4" lower. (2) When it selects a valid target, operatives with a Conceal order at least 2" lower cannot use Light terrain for cover. They keep their cover save, and the defender can retain it as a critical success or retain one additional cover save (secondary targets of Blast, too). (3) For obscured, ignore Heavy terrain of the same terrain feature as the Vantage terrain that the active operative or the target is on. (4) When an operative on Vantage terrain is targeted from below, a rampart above the targeting line is intervening if it is within the target\'s control range.',
     KZR + '#Vantage',
   ],
   [
@@ -450,7 +451,7 @@ const KW = [
     'Blocking',
     'Blocking',
     'Terrain',
-    'Gaps in or under a terrain feature. There is no visibility through them, and for cover and obscuring they count as intervening like the terrain around them.',
+    'Gaps in or under a terrain feature. There is no visibility through them, and for cover and obscuring they count as intervening like the terrain around them, but only if the targeting line crosses them before it reaches the base of the target.',
     KZR,
   ],
   [
@@ -475,9 +476,9 @@ const KW = [
     'Obstructing',
     'Terrain',
     'When an operative crosses this terrain within 1" of it, the distance counts as 1" more.',
-    'the-rules/universal-equipment',
+    'equip',
   ],
-  // Grundbegriffe mit eigener Regel (true am Ende: nur einmal je Absatz markieren)
+  // basic terms with a rule of their own (true at the end: only once per paragraph)
   ['=g|crit', 'Crit Ops?', 'Crit Op', '', '', '', true],
   ['=g|tac', 'Tac Ops?', 'Tac Op', '', '', '', true],
   ['=g|kill', 'Kill Ops?', 'Kill Op', '', '', '', true],
@@ -516,7 +517,7 @@ const KW = [
     'Firefight [Pp]loys?',
     'Firefight Ploys',
     'Core rule',
-    'Used in the Firefight phase at the moment the ploy names. Each one can be used once per Turning Point; only Command Re-roll can be used more often.',
+    'Used in the Firefight phase at the moment the ploy names. Each one can be used once per Turning Point; only Command Re-roll can be used more often. Outside of the Firefight phase they are only possible if the ploy says so.',
     CR + '#Ploys',
     true,
   ],
@@ -611,6 +612,15 @@ const KW = [
     true,
   ],
   [
+    'prec',
+    '[Pp]recedence|take(?:s)? precedence',
+    'Precedence',
+    'Core rule',
+    'When two rules contradict each other, the first of these decides: 1. the rule that says so itself, 2. the official online commentary, 3. a rule from outside the Core Book, 4. a rule that says “cannot”, 5. the player of the active operative, 6. the player with initiative.',
+    CR + '#Precedence',
+    true,
+  ],
+  [
     'crit',
     '[Cc]ritical success(?:es)?|[Nn]ormal success(?:es)?|[Cc]ritical saves?|[Nn]ormal saves?',
     'Normal and critical successes',
@@ -624,7 +634,7 @@ const KW = [
     '[Rr]e-roll(?:s|ed|ing)?',
     'Re-roll',
     'Core rule',
-    'Only possible if a rule allows it. A dice can never be re-rolled more than once, and the new result counts even if it is worse. Attack and defence dice are re-rolled before they are retained or discarded.',
+    'Only possible if a rule allows it. A dice can never be re-rolled more than once, and the new result counts even if it is worse. Attack and defence dice are re-rolled before they are retained or discarded. A dice that was retained without rolling (cover save, Accurate) cannot be re-rolled. If both players can re-roll, they alternate one dice each or pass, starting with the player with initiative.',
     CR + '#Dice',
     true,
   ],
@@ -660,7 +670,7 @@ const KW = [
     '(?:Hit|Atk|(?:Normal |Critical )?Dmg) stats?|(?:Normal|Critical)(?: and Critical)? Dmg',
     'Weapon stats: Atk, Hit, Dmg',
     'Core rule',
-    'Atk is the number of attack dice. Hit is the result an attack dice needs to be a success. Dmg is the damage of one success: the first value for a normal success (Normal Dmg), the second for a critical success (Critical Dmg).',
+    'Atk is the number of attack dice. Hit is the result an attack dice needs to be a success. Dmg is the damage of one success: the first value for a normal success (Normal Dmg), the second for a critical success (Critical Dmg). If a stat changes during an action, the change applies after that action; changes to weapon rules apply at once.',
     CR + '#Datacards',
     true,
   ],
@@ -669,7 +679,7 @@ const KW = [
     '[Ww]holly within',
     'Within and wholly within',
     'Core rule',
-    'Something is within a distance if any part of it is that far away or less. It is wholly within if every part of it is. For an operative, its base is measured.',
+    'Something is within a distance if any part of it is that far away or less. It is wholly within if every part of it is. For an operative, its base is measured. To an area of the killzone only the horizontal distance counts. A marker that an operative carries is at the same distance as the operative.',
     CR + '#Distances',
     true,
   ],
@@ -678,7 +688,7 @@ const KW = [
     '[Cc]limb(?:s|ed|ing)?',
     'Climbing',
     'Core rule',
-    'To climb terrain, the operative must be within 1" horizontally and 3" vertically of it, and the terrain must be visible to it. Each climb counts as at least 2" of the move. An operative cannot climb during a Dash.',
+    'To climb terrain, the operative must be within 1" horizontally and 3" vertically of it, and the terrain must be visible to it. Each climb counts as at least 2" of the move. Add up all vertical distances climbed in the action, then round up once; the climb can continue on the next terrain if that is within 1" horizontally and 3" vertically. A move cannot end midway through a climb. An operative cannot climb during a Dash.',
     CR + '#Climbing',
     true,
   ],
@@ -706,7 +716,7 @@ const KW = [
     'Drop zone',
     'Mission rule',
     "The area shown on the map in which a player sets up their operatives before the battle, wholly within it unless a rule says otherwise. It is part of that player's territory.",
-    '',
+    CR,
     true,
   ],
   [
@@ -760,7 +770,7 @@ const KW = [
     'Poison',
     'Weapon rule · Plague Marines, Raveners',
     "Plague Marines: In the Resolve Attack Dice step, if you inflict damage with any successes, the target (excluding friendly Plague Marines) gains one of your Poison tokens if it doesn't already have one. Whenever an operative that has one of your Poison tokens is activated, inflict 1 damage on it. Raveners: only a critical success that inflicts damage gives the token (of its own kind), and it inflicts D3 damage whenever that operative is activated.",
-    '',
+    ['plague-marines', 'raveners'],
   ],
   [
     'crush',
@@ -768,7 +778,7 @@ const KW = [
     'Crush',
     'Weapon rule · Raveners',
     "Whenever you strike, both players roll a D6; you add 1 if the operative this weapon is used against has a Wounds stat of 9 or less. If your result is higher, inflict the difference as additional damage, no more than 3.",
-    '',
+    'raveners',
   ],
   [
     'deto',
@@ -776,7 +786,7 @@ const KW = [
     'Detonate',
     'Weapon rule · Death Korps',
     'No valid target is selected. Instead, shoot each operative within 2" of your Mine marker, friendly ones too, unless Heavy terrain is wholly intervening between the two. They cannot be in cover or obscured; roll for each separately. The marker has to be in the killzone and is removed after the action.',
-    '',
+    'death-korps',
   ],
   [
     'concp',
@@ -784,7 +794,7 @@ const KW = [
     'Concealed Position',
     'Weapon rule · Death Korps',
     'The operative can only use this weapon the first time it performs the Shoot action during the battle.',
-    '',
+    'death-korps',
   ],
   [
     'tox',
@@ -792,7 +802,7 @@ const KW = [
     'Toxic',
     'Weapon rule · Plague Marines',
     "Against an enemy operative that had one of your Poison tokens at the start of the action, both of the weapon's Dmg stats are increased by 1.",
-    '',
+    'plague-marines',
   ],
   [
     'blaze',
@@ -800,7 +810,7 @@ const KW = [
     'Blaze',
     'Weapon rule · Sanctifiers',
     "If a critical success inflicts damage, the target gains one of your Blaze tokens if it doesn't already have one. When it is activated, it suffers D3 damage; then its controlling player chooses: roll a D6 and remove the token on a 3+, or APL −1 until the end of the activation to remove it.",
-    '',
+    'sanctifiers',
   ],
   [
     'dous',
@@ -808,7 +818,7 @@ const KW = [
     'Doused',
     'Token · Sanctifiers',
     'Gained through a Sanctification Orb. Whenever a friendly Sanctifier shoots an operative that has one of your Doused tokens with a weapon that has Blaze, that weapon also has Seek. After it uses such a weapon against that operative, remove the token.',
-    '',
+    'sanctifiers',
   ],
   [
     'serm',
@@ -816,7 +826,7 @@ const KW = [
     'Sermon',
     'Faction Rule · Sanctifiers',
     'A Sanctifier within 3" of a friendly ORATOR (within 6" if the ORATOR is a Confessor) benefits from the SERMON; if it is activated there, this lasts until the end of the activation. Normal and critical damage of 4 or more then inflicts 1 less damage on it.',
-    '',
+    'sanctifiers',
   ],
   [
     'orat',
@@ -824,7 +834,7 @@ const KW = [
     'ORATOR',
     'Faction Rule · Sanctifiers',
     'As a Strategic Gambit, select one Sanctifier as the ORATOR; if the Confessor is alive, it must be the Confessor. It remains the ORATOR until you use the gambit again.',
-    '',
+    'sanctifiers',
   ],
   [
     'gore',
@@ -832,7 +842,7 @@ const KW = [
     'Gore Tank',
     'Faction Rule · Goremongers',
     'Each Goremonger has a Gore Tank with three levels: empty, half, full; it starts at half. If it incapacitates an operative within its control range or visible within 2", the tank can increase by one level. It decreases by one level for each Sanguavitae rule.',
-    '',
+    'goremonger',
   ],
   [
     'sang',
@@ -840,7 +850,7 @@ const KW = [
     'Sanguavitae',
     'Faction Rule · Goremongers',
     'Rules for which the Gore Tank decreases by one level: Rejuvenate (regain D3+1 wounds), Mania (APL +1 until the next activation), Fury (two Fight actions, the second for free), Rake (after a Charge, D3 damage to an enemy operative within control range), Surge (+1" Move for Charge or Reposition), Rage (+1 Atk for melee weapons). Each no more than once, no more than two in total per activation; Mania and Fury not together.',
-    '',
+    'goremonger',
   ],
   [
     'bleed',
@@ -848,7 +858,7 @@ const KW = [
     'Bleeding',
     'Token · Goremongers',
     'An enemy operative damaged but not incapacitated by the Inciter with its autopistols gains a Bleeding token. If a Goremonger is within 8" of it when activated or counteracting, it can remove the token and increase its Gore Tank.',
-    '',
+    'goremonger',
   ],
   [
     'drag',
@@ -856,7 +866,7 @@ const KW = [
     'Drag',
     'Weapon rule · Goremongers',
     'At the start of the Resolve step, before damage: drag the target up to x" as close as possible to the Impaler, x = unblocked successes × 2, in straight increments. Then you can discard unblocked successes.',
-    '',
+    'goremonger',
   ],
   [
     'wrth',
@@ -864,7 +874,7 @@ const KW = [
     'Wreathed',
     'Weapon rule · Sanctifiers',
     "The Miraculist can shoot with this weapon even within enemy control range. It doesn't select a target; it is the primary target itself and only shoots the secondary targets; these are neither in cover nor obscured, and it remains unaffected.",
-    '',
+    'sanctifiers',
   ],
   [
     'psy',
@@ -872,7 +882,7 @@ const KW = [
     'PSYCHIC',
     'Keyword',
     'Marks psychic weapons and actions. Plague Marines can select the same PSYCHIC ranged weapon no more than once per activation.',
-    '',
+    CR + '#Keywords',
   ],
   ['=nr|xdef', 'Extra Defence', 'Extra Defence', '', '', ''],
   ['=ctx|Aggressive', 'Aggressive', 'Aggressive', '', '', ''],
@@ -890,6 +900,8 @@ const KW = [
 const KWI = {};
 KW.forEach(e => (KWI[e[0]] = e));
 /* a name that is exactly one of the keywords above keeps that explanation */
+/* another language can have its own patterns */
+if (LANG) KW.forEach(e => (e[1] = (LANGS[LANG].kw || {})[e[0]] || e[1]));
 const KWEX = new RegExp('^(?:' + KW.map(e => e[1]).join('|') + ')$');
 const kwKey = e => (e[0][0] === '=' ? e[0].slice(1) : 'kw|' + e[0]);
 const KWNO = 'button,a,label,select,option,textarea,input,summary,h1,.kw,.nokw,canvas,script,style,#info-t,.legend';
@@ -904,7 +916,7 @@ function kwFind(s, c, el, root) {
       GLRE.lastIndex++;
       continue;
     }
-    let k = '',
+    let k,
       e = null;
     if (m[1] || m[m.length - 1]) k = glPick(t, c, el, root, s.slice(0, m.index), s.slice(m.index + t.length));
     else {
@@ -962,6 +974,7 @@ function kwify(root, x) {
     });
     if (frag) {
       if (last < s.length) frag.append(s.slice(last));
+      if (LANG) [...frag.childNodes].forEach(x => LANGDONE.set(x.firstChild || x, x.textContent));
       n.replaceWith(frag);
     }
   });
@@ -1015,7 +1028,7 @@ function kwInfo(id) {
   return {
     t: e[2],
     s: esc(e[3]),
-    h: `<p>${esc(e[4])}</p><p class="hint isrc">${e[5] ? lnk(e[5], 'Full text on Wahapedia') + ' · ' : ''}${xlnk(GWDL, 'Official rules')}</p>`,
+    h: `<p>${esc(e[4])}</p>${srcLine(...[].concat(e[5]))}`,
   };
 }
 document.addEventListener('keydown', e => {

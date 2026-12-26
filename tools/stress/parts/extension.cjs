@@ -26,8 +26,9 @@ const TEAM = {
   group: 'Stress test',
   slug: 'stress-team',
   name: 'Stress Team',
+  src: ['Stress Team rules', '2026-12-01', 'https://example.org/rules.pdf', 'kill-teams/stress-team', '2026-12-02'],
   data: {
-    upd: 'Dec. 2026', arch: ['Security', 'Seek & Destroy'], size: 6, sel: 'One leader and five others.',
+    arch: ['Security', 'Seek & Destroy'], size: 6, sel: 'One leader and five others.',
     fac: [['Test Doctrine', 'A faction rule. In the Gambit step nothing happens.'], ['Second Doctrine', 'Another one.']],
     ops: [
       { k: 'xa', n: 'Test Leader', apl: 3, mv: 6, sv: 3, w: 15, lead: 1, wp: [['Test pistol', 'R', 4, 3, 3, 4, 'Range 8", Lethal 5+'], ['Test sword', 'M', 5, 3, 4, 6, 'Balanced, Brutal']], ab: [['Test Ability', 'Once per battle something happens.']] },
@@ -44,14 +45,6 @@ const TEAM = {
   markers: [{ k: 'xbeacon', n: 'Test Beacon', t: 'A marker.', sym: 'star', col: '#ffd34d', r: 3 }],
 };
 const copy = x => JSON.parse(JSON.stringify(x));
-/* replaces every pair {de, en} by its English text */
-const english = x =>
-  Object.keys(x).forEach(k => {
-    const v = x[k];
-    if (!v || typeof v !== 'object') return;
-    if (typeof v.en === 'string' && Object.keys(v).every(l => l === 'de' || l === 'en')) x[k] = v.en;
-    else english(v);
-  });
 const only = team => ({ teams: [team], packs: {}, killzones: {}, equip: [], modes: {} });
 
 /* Sets up and plays with the new team; returns what goes wrong, [] = nothing. x: {ktx, key, want: content that has to appear, kinds: games to play} */
@@ -122,7 +115,6 @@ const examples = {
       const less = own.filter(f => !(f in gt.data)),
         repairs = {
           fields: [`the example team has no ${less.map(f => `"${f}"`).join(', ')}, and the guide does not say that it is needed`, x => less.forEach(f => (x.teams[0].data[f] = []))],
-          pairs: ["texts as a pair {de: '…', en: '…'} do not work everywhere", english],
         },
         with_ = names => {
           const x = copy(ktx);

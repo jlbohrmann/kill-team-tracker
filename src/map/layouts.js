@@ -1,12 +1,14 @@
 /* map/layouts: The official maps (Approved Ops, Nemesis) and the map of this game */
 /* ================= LAYOUTS ================= */
-const PKS = { ao24: 'AO 2024', ao25: 'AO 2025', ao26: 'AO 2026' };
+const packShort = p => (PACKS[p] || {}).sh || (PACKS[p] || {}).n || p;
 function laySlots(kz) {
   const r = [];
-  Object.keys(LAYMAP).forEach(p => {
-    const n = LAYMAP[p][kz] || 0;
-    for (let i = 1; i <= n; i++) r.push([p + '-' + kz + '-' + i, PKS[p] + ' · map ' + i, p]);
-  });
+  /* oldest pack first */
+  PACKLIST.slice()
+    .reverse()
+    .forEach(p => {
+      for (let i = 1; OFFX(p + '-' + kz + '-' + i); i++) r.push([p + '-' + kz + '-' + i, packShort(p) + ' · map ' + i, p]);
+    });
   if (typeof NMIS !== 'undefined')
     Object.keys(NMIS).forEach(k => {
       const id = 'nem-' + kz + '-' + k;

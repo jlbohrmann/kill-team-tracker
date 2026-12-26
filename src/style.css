@@ -36,8 +36,7 @@ details.box>summary,details.sm>summary,details.fold>summary{padding:6px 0;min-he
 #phase{font-family:var(--hd);font-size:18px;font-weight:600;color:var(--mut)}
 #top .sp{flex:1}
 #top button{min-height:40px;padding:6px 12px}
-#top #lang{flex:0 0 auto;width:auto;min-height:40px;padding:4px 6px;font-weight:600}
-@media(max-width:520px){#top .in{gap:8px;padding:8px 12px}#top button{padding:6px 9px}#top .in>*{order:3}#top .in>h1{order:0}#top #tps{order:1}#top #lang{order:2;margin-left:auto;min-height:34px;padding:2px 4px;font-size:14px}}
+@media(max-width:520px){#top .in{gap:8px;padding:8px 12px}#top button{padding:6px 9px}#top .in>*{order:3}#top .in>h1{order:0}#top #tps{order:1}}
 @media(max-width:700px){#top{position:static}#top h1{font-size:22px}#tps i{width:20px}}@media(max-height:500px){#top{position:static}}
 #score{max-width:1400px;margin:auto;padding:14px 16px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:stretch}
 .pl{background:var(--pan);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:10px;padding:10px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 16px;align-items:center;align-content:start}
@@ -285,7 +284,7 @@ button.fd-b.fd-hl{border-color:#e3b55b;box-shadow:inset 0 0 0 1px #e3b55b}
 /* phone: title and phase in the first line, all buttons in the second (.sp is the line break) */
 @media(max-width:520px){#top #tps{display:none}#top #phase{order:1;margin-left:auto;font-size:15px}#top .sp{order:2;flex:0 0 100%;margin-top:-8px}#top #b-tut,#top #b-setup{flex:1;white-space:nowrap}}
 .acts.wide{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
-.nadds,.nsel{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:8px;margin:8px 0}
+.nadds{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:8px;margin:8px 0}
 .nadd{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px}.nadd.on{border-color:var(--ok);background:rgba(156,194,91,.1)}
 .nadd .nn b,.nr .nn b{overflow-wrap:anywhere}.nadd .ns{grid-column:1;font-size:14px;color:var(--mut)}.nadd .nc{grid-column:2;grid-row:1/3;display:flex;align-items:center;gap:6px}.nadd .nc>b{min-width:20px;text-align:center}.nadd .nc button{width:44px;padding:0}
 .nr{display:grid;gap:6px;align-content:start;border:1px solid var(--line);border-radius:10px;padding:8px 10px}.nr .nn{display:flex;gap:8px;align-items:center}.nr .nn b{flex:1;min-width:0}.nr .nn button{width:44px;padding:0;flex:none}.nr .ckl{align-items:flex-start}

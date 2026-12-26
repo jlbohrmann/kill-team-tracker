@@ -1,34 +1,69 @@
 # Extending the Kill Team Tracker
 
-From v10 the tracker reads new content from one place: the **EXTENSIONS** block in
-`src/core/ktx.js` (`window.KTX = {...}`). It is empty by default. Anything added there is merged into the
-built-in data at start-up, so new kill teams, mission packs, killzones, equipment and game modes do
-not need changes to the game engine.
+New content is data in one place; the engine stays as it is.
 
-Edit `src/core/ktx.js`, then build, test and release as described in CLAUDE.md.
-`node tools/stress.cjs` plays new teams, packs, modes and equipment by itself and lists every official rule of a
-new team that no check looks at yet; what to add then is explained in `tools/stress/README.md`.
+| New | Where | Then |
+|---|---|---|
+| Kill team | copy a file in `src/teams/`, `addTeam('slug', { … })` | name in `TEAMS` (`src/core/registries.js`, all 50 current teams are there), file in `src/order.json` |
+| Mission pack | copy a file in `src/packs/`, `addPack('key', { … })` | file in `src/order.json`; the last one is the newest and the default |
+| Killzone, map | `src/killzones/<name>.js`, one line per map | file in `src/order.json`; terrain pieces: `src/shared/volkus-pieces.js` |
+| Game mode | one line in `MODES` (`src/core/registries.js`), `like` = the flow it follows | |
+| Nemesis mission, NPO | `src/nemesis/missions.js`, `src/nemesis/npos.js` | |
+| Example game | one file in `src/example/` | order of the list: `SCNO` in `20-compile.js` |
+| Language | `src/lang/<key>.js`, see "Languages" | file in `src/order.json` (`shared`, before `core/lang`) |
+| Source of all of these | one line in `src/data/sources.js`, see "Sources" | |
+
+The same content can also come from outside through `window.KTX = {...}` (`src/core/ktx.js`), empty by default: useful for a trial, and for the
+examples below, which are written that way. The fields are the same as in the files.
+
+Then build, test and release as described in CLAUDE.md. `node tools/stress.cjs` plays new teams, packs, modes and equipment by itself and lists every
+official rule of a new team that no check looks at yet; what to add then is explained in `tools/stress/README.md`.
 
 ## Rules for every entry
 
-- Texts are English. A pair `{de: '…', en: '…'}` also works; the app shows the English one while German is switched off.
+- Texts are English and in our own words, never copied from Games Workshop or a website: the app is public.
 - Keys (`slug`, pack id, killzone id, mode id) are lower-case, without spaces, and must be new.
-  An entry whose key already exists is ignored, so a built-in entry can never be overwritten by mistake.
-- A broken entry is skipped with a warning in the browser console; the rest of the app keeps working.
+  An entry in `window.KTX` whose key already exists is ignored, so a built-in entry can never be overwritten by mistake.
+- A broken entry in `window.KTX` is skipped with a warning in the browser console; the rest of the app keeps working.
 - Saved games that point to something that no longer exists fall back to safe defaults
-  (mode `pvp`, pack `ao26`, killzone `volkus`).
+  (mode `pvp`, the newest pack, killzone `volkus`).
+
+## Sources
+
+`src/data/sources.js` is the only place with links to rules: per document its title, the date of the official version, its file, the page of the
+second full text (Wahapedia; replace `WEB` there if the website disappears, or set its `url` to `''` to remove the links), and the day on which our texts
+were last compared with it. Every info box ends with this line: `srcLine('key')`, for a team `srcLinks('slug')`; a place on the page follows a colon,
+`srcLine('core:killzones/#Guard')`. Keyword texts name their source in the last field of their entry in `KW`.
+
+Check for new versions: `python3 tools/sources.py STATE.json` lists every document that is newer than the table. Then compare our texts with it, correct them, and
+`python3 tools/sources.py STATE.json --accept key` writes the new version and the date of the check. `--links` does the same for the teams without rules in the app.
+
+## Languages
+
+```
+window.KTX.langs.de = {
+  n: 'Deutsch',
+  t: { 'Go to game': 'Zum Spiel', 'Player {1}': 'Spieler {1}' },
+  kw: { ctrl: 'Kontrollbereich\\w*' },
+};
+```
+
+`t` holds whole texts as they stand between two tags on the screen; `{1}`, `{2}` … stand for anything, and what they find is translated as well. `kw` is the pattern
+of a keyword in that language (keys: first field in `KW`, `src/rules/keywords.js`). A missing text stays English, so a translation can grow step by step; the setup offers the choice as
+soon as one language is registered. The code itself stays English and knows nothing about it (`src/core/lang.js`, also for the labels on the maps).
+`node tools/test-lang.cjs --list` prints about 2700 texts to translate, `--lang de` those that are still missing. The former German wording is in `archive/german/`.
 
 ## Kill teams
 
 ```js
 window.KTX.teams.push({
   group: 'Imperium',               // existing group (Imperium, Chaos, Aeldari, Xenos) or a new one
-  slug: 'new-team',                // Wahapedia slug: https://wahapedia.ru/kill-team3/kill-teams/<slug>
+  slug: 'new-team',
   name: 'New Team',
-  pdf: 'https://assets.warhammer-community.com/…pdf',   // optional: official team rules
+  src: ['New Team team rules', '2027-01-13', 'https://assets.warhammer-community.com/….pdf', 'kill-teams/new-team', '2027-01-14'],   // see "Sources"
   data: {                          // optional: stored stats (enables one-tap operatives and dice helper)
-    upd: 'Jan. 2027', arch: ['Security', 'Seek & Destroy'], size: 6,
-    sel: {de: 'Auswahlregel…', en: 'Selection rule…'},
+    arch: ['Security', 'Seek & Destroy'], size: 6,
+    sel: 'Selection rule…',
     ops: [ {k: 'leader', n: 'Leader', apl: 3, mv: 6, sv: 3, w: 15, base: 32, lead: 1,
             wp: [['Bolt pistol', 'R', 4, 3, 3, 4, 'Range 8"']],   // name, R/M, atk, hit, dmg, crit dmg, rules
             ab: [['Ability', 'Text']]} ],
@@ -59,7 +94,7 @@ For an operative:
   one of the first list with one of the second (the second list can be missing). `'A + B'` = both together. The player chooses during the selection, afterwards the
   operative only has these weapons. A missing choice or one that breaks the selection rules of the team gives a note (it does not block the game).
 - In the team: `min: { key: 4 }` = at least four of this operative, `loMax` = how often a weapon may be chosen in the kill team, `ploy0: { tpl: key, max: 4 }` = up to four
-  of this operative can be left out, each for one 0CP ploy that is chosen instead. See `death-korps` and `sanctifiers` in `src/data/teams.js`.
+  of this operative can be left out, each for one 0CP ploy that is chosen instead. See `src/teams/death-korps.js` and `src/teams/sanctifiers.js`.
 - `must: 1`: every kill team has to include it.
 - `opt: 'Text'`: weapons to choose from. Unique actions belong into the tables below.
 
@@ -82,7 +117,7 @@ Add `tokens` and `markers` next to `data` (both also work for a team without `da
 `sym` is a symbol from `TSYM` in `src/rules/tokens.js` (tank, drop, poison, flame, splash, voice, flag, skull, shield, star, cloud, dot)
 or one or two letters. `col` must be a six-digit hex colour. All fields: comments in that file. The tokens are then drawn beside the
 health bars, can be set by hand (Effects, or the Operatives tab), and are listed in the active effects. Effects that should happen
-automatically still need engine code. Built-in teams have their entries in the same file; `node tools/test-tokens.cjs` checks all of them.
+automatically still need engine code. `node tools/test-tokens.cjs` checks all of them.
 
 ### Things on the map
 
@@ -93,7 +128,7 @@ arrow buttons, heights, undo, list in the Killzone tab):
 | What | Table | Asked for |
 |---|---|---|
 | Universal equipment that is set up before the battle | `PLEQ` in `src/rules/placing.js` | step Set up, item by item |
-| Marker of a team | `markers` of the team, or `TMKT` in `src/rules/tokens.js` | `eq: 'Name', set: 1` (faction equipment) in the step Set up; `ploy: 'Name'` right after the ploy; without them it is only offered in the Killzone tab |
+| Marker of a team | `markers` of the team | `eq: 'Name', set: 1` (faction equipment) in the step Set up; `ploy: 'Name'` right after the ploy; without them it is only offered in the Killzone tab |
 | Marker of a mission action; of a Strategic Gambit (`gam:Op`); of an incapacitated enemy (`inc:Op`) | `PLOV` in `src/rules/placing.js` | right after the action, the gambit or the attack |
 | An action that concerns one of several markers | `PLWH`, same file | "Which one?" |
 | Objective markers that the players may move (Nemesis missions whose map is only an example) | `PLMK`, same file | never: they stand where the map shows them, a tap offers “Move it” |
@@ -135,11 +170,12 @@ old; a rule that moves an operative without a normal action calls `posMove(o)`.
 ### Rules that the app carries out by itself
 
 Without `data` the team appears in the team list and players enter operatives by hand. With `data` all texts, weapons and prices work.
-What a rule *does* needs an entry in one of these tables, with the slug of the team or the name of the rule as the key:
+What a rule *does* needs an entry in one of these tables. They stand in the file of the team, next to `data`, under the name of the table (`MOM: { … }`); the key is the
+name of the rule. The last column says where the fields are explained:
 
 | The rule | Table | Where |
 |---|---|---|
-| Firefight Ploy: the moment at which the app asks for it | `MOM` | `src/ui/activation.js` |
+| Firefight Ploy: the moment at which the app asks for it | `MOM` | `src/ui/activation.js` (table for all teams), otherwise in the team file |
 | Ploy: short text, choices, effect on dice; `act: 1` = only during an activation, not while counteracting | `PLOYX` | `src/ui/steps.js` |
 | Strategy Ploy for one operative: `pick` in `PLOYX`, and what it does | `PICK` | `src/ui/gambit.js` |
 | Price of a ploy, free or used at another moment | `ployWays`, `freeP` | `src/rules/ploy-price.js` |
@@ -149,19 +185,23 @@ What a rule *does* needs an entry in one of these tables, with the slug of the t
 | Damage outside of attacks. A ploy with `at: 'inc'` in `MOM` that inflicts damage needs an entry, too | `HARM` | `src/rules/harm.js` |
 | A free action of an incapacitated operative before it is removed | `LASTACT` | `src/rules/last-action.js` |
 | APL lower until the end of the next activation | `APE` | `src/rules/effects.js` |
+| Long text of a faction equipment | `FEX` | `src/rules/equipment-info.js` |
+| Unique action that every operative of the team has | `UACTT` | `src/rules/team-hooks.js` |
 | Text of a new weapon rule | `XR` (one team) or `KW` | `src/dice/team-helpers.js`, `src/rules/keywords.js` |
 | Nemesis or NPO: something that only the players see, a box in the dice helper | `NBOX` | `src/nemesis/dice.js` |
 | ... that ignores the damage of one dice, asked for when the damage is known | `ABRX` | `src/ui/activation.js` |
 | NPO with conditions for two Shoot actions | `NSHOT2` | `src/nemesis/firefight.js` |
 
-Most tables explain their fields in a comment; otherwise copy a similar entry. Everything else (like Chapter Tactics) needs engine code.
+Most tables explain their fields in a comment; otherwise copy a similar entry. Rules that interrupt or change the sequence of the game: `hooks: { … }`,
+functions that the engine calls at certain moments (list: `src/rules/team-hooks.js`, examples: `src/teams/raveners.js`, `src/teams/death-korps.js`).
 "Counteracting isn't an activation" (Core Rules): a rule "during its activation" must not work while `G.act.ca` is set.
 
 ## Mission packs
 
 ```js
 window.KTX.packs.ao27 = {
-  n: 'Approved Ops 2027', url: 'the-rules/approved-ops-2027',
+  n: 'Approved Ops 2027', sh: 'AO 2027',   // sh = short name for its maps
+  src: ['Approved Ops 2027', '2027-11-10', 'https://assets.warhammer-community.com/….pdf', 'the-rules/approved-ops-2027', '2027-11-11'],
   prim: true,       // Primary Op at the end of the battle
   cards: true,      // initiative cards (Re-roll etc.)
   scout: false,     // Scouting step (AO 2024 style)
@@ -171,13 +211,14 @@ window.KTX.packs.ao27 = {
 };
 ```
 
-The pack appears in the mission pack list after the built-in ones (set `hidden: true` to keep it out
+`OPX` (full texts), `OPSC` and `OPST` (what the app does with a Crit Op or Tac Op) make the ops of the pack guided: fields in `src/rules/ops.js`, example `src/packs/ao26.js`.
+Without them the VP are entered by hand. The pack appears in the mission pack list after the built-in ones (set `hidden: true` to keep it out
 of the list, e.g. for a pack used only by a mode).
 
 ## Killzones
 
 ```js
-window.KTX.killzones.newzone = {n: 'New Zone', url: 'the-rules/killzones', d: 'Short description',
+window.KTX.killzones.newzone = {n: 'New Zone', d: 'Short description',
   act: [['newact', 'New action', 1]], rules: [['Rule name', 'Text']]};
 ```
 
@@ -194,7 +235,7 @@ window.KTX.equip.push(['newkit', 'New Kit', 1, 'Text']);   // key, name, uses pe
 ```js
 window.KTX.modes.tourn27 = {
   like: 'pvp',                 // built-in flow it follows: pvp, pve, njo or nvs
-  n: {de: 'Turnier 2027', en: 'Tournament 2027'},
+  n: 'Tournament 2027',
   pack: 'ao27',                // optional: fixed mission pack for this mode
   secret: true,                // offer "secret selection on one device"
   secretItems: ['ops', 'equip', 'tac'],   // what is shown as hidden in the setup hint

@@ -19,7 +19,7 @@ function nOpExtra(s, o) {
   if (b.length) h += `<div class="fca">${b.join('')}</div>`;
   return h;
 }
-/* ---------- Ploys- und Regeln-Tab ---------- */
+/* ---------- Ploys and Rules tabs ---------- */
 function nDCTable(keys) {
   return `<table class="vp dct"><thead><tr><th>NPO</th><th>APL</th><th>Move</th><th>Save</th><th>W</th><th>Pts</th><th>Behaviour</th></tr></thead><tbody>${keys
     .map(k => {
@@ -33,7 +33,7 @@ function nPloyExtra() {
     G = g();
   let h = '';
   if (njo())
-    h += `<div class="pbox" style="--c:var(--npo)"><h3 style="font-size:24px">NPO datacards: ${esc(NALG[C.nalg][0])}</h3>${nDCTable(Object.keys(NPOD).filter(k => NPOD[k][0] === C.nalg))}<p class="hint">Weapons, options and rules via ⓘ. Full text: ${nLink('NPO-Datacards', 'NPO datacards on Wahapedia')}</p></div>`;
+    h += `<div class="pbox" style="--c:var(--npo)"><h3 style="font-size:24px">NPO datacards: ${esc(NALG[C.nalg][0])}</h3>${nDCTable(Object.keys(NPOD).filter(k => NPOD[k][0] === C.nalg))}<p class="hint">Weapons, options and rules via ⓘ. </p>${srcLine('nemo:#NPO-Datacards')}</div>`;
   const ns = G ? G.ops.flat().filter(o => o.nem) : [];
   if (ns.length)
     h += `<div class="pbox" style="--c:var(--tp)"><h3 style="font-size:24px">Nemesis datacards</h3>${ns
@@ -52,7 +52,7 @@ function nPloyExtra() {
 function nRulesHtml() {
   const id = nmId(),
     M = NMIS[id];
-  return `<h3>Nemesis Dossier (Kill Team: Nemesis Operatives, May 2026)</h3><p class="sm">${nLink('', 'Nemesis Operatives on Wahapedia')} · ${xlnk(NAMBPDF, 'Ambull mission pack (PDF)')} · ${xlnk(NARCPDF, 'Archivist mission pack (PDF)')}</p>
+  return `<h3>Nemesis Dossier (Kill Team: Nemesis Operatives, May 2026)</h3>${srcLine('nemo', 'ambull', 'archivist')}
  <h3>NEMESIS operatives</h3><ul>${NCORE.map(c => `<li><b>${esc(c[1])}:</b> ${esc(c[2])}</li>`).join('')}<li><b>Control:</b> replaces the APL everywhere except when spending AP, e.g. when controlling markers.</li><li><b>Activation:</b> twice per TP. As a player operative, the second time only once all other friendly operatives are expended; no more than 5AP and 12" of movement per TP in total. As an NPO via the activation cards.</li></ul>
  ${
    njo()
@@ -76,7 +76,7 @@ function nInfo(r) {
     return {
       t: M.n,
       s: esc(M.pk + ' · mission ' + M.nr),
-      h: `<p>${esc(M.sum)}</p>${(M.setup || []).length ? `<h3>Set up</h3><ul>${M.setup.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${(M.rules || []).length ? `<h3>Mission rules</h3><ul>${M.rules.map(x => `<li><b>${esc(x[0])}:</b> ${esc(x[1])}</li>`).join('')}</ul>` : ''}${M.gam ? `<h3>NPO gambit</h3><p>${esc(M.gam[1])}</p>` : ''}${(M.act || []).length ? `<h3>Mission action</h3>${M.act.map(x => `<p><b>${esc(x[0])} (${x[1]}):</b> ${esc(x[2])}</p>`).join('')}` : ''}${NDECK[k] ? `<h3>NPO activation cards</h3><ul>${NDECK[k].map(rw => `<li><b>${rw[0] === rw[1] ? rw[0] : rw[0] + '–' + rw[1]}:</b> ${esc(nCtxt({ ty: rw[2], v: rw[3] }))}</li>`).join('')}</ul>` : ''}<h3>Victory</h3><p>${esc(M.vic)}</p><p class="hint isrc">${nLink(M.a, 'Full text on Wahapedia')}${M.pdf ? ' · ' + xlnk(M.pdf, 'Official mission pack (PDF)') : ''}</p>`,
+      h: `<p>${esc(M.sum)}</p>${(M.setup || []).length ? `<h3>Set up</h3><ul>${M.setup.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${(M.rules || []).length ? `<h3>Mission rules</h3><ul>${M.rules.map(x => `<li><b>${esc(x[0])}:</b> ${esc(x[1])}</li>`).join('')}</ul>` : ''}${M.gam ? `<h3>NPO gambit</h3><p>${esc(M.gam[1])}</p>` : ''}${(M.act || []).length ? `<h3>Mission action</h3>${M.act.map(x => `<p><b>${esc(x[0])} (${x[1]}):</b> ${esc(x[2])}</p>`).join('')}` : ''}${NDECK[k] ? `<h3>NPO activation cards</h3><ul>${NDECK[k].map(rw => `<li><b>${rw[0] === rw[1] ? rw[0] : rw[0] + '–' + rw[1]}:</b> ${esc(nCtxt({ ty: rw[2], v: rw[3] }))}</li>`).join('')}</ul>` : ''}<h3>Victory</h3><p>${esc(M.vic)}</p>${nSrc(M)}`,
     };
   }
   if (ty === 'nd') {
@@ -92,7 +92,7 @@ function nInfo(r) {
     return {
       t: d[1],
       s: esc(NALG[d[0]][0] + ' · NPO datacard'),
-      h: `<p>APL ${d[2]} · Move ${d[3]}" · Save ${d[4]}+ · ${d[5]} wounds · ${fpt(d[6])} points · base ${esc(d[12])}</p><p><b>Behaviour:</b> ${esc(behOf(d[7]).n)}${d[8] ? ', ' + esc(behOf(d[8][0]).n) + ' ' + esc(d[8][1]) : ''}</p>${wpTable({ wp: d[9] })}${d[10] ? `<p><b>Weapon options:</b> ${esc(d[10])}</p>` : ''}${d[11].length ? `<ul>${d[11].map(x => `<li><b>${esc(x[0])}:</b> ${esc(x[1])}</li>`).join('')}</ul>` : ''}<p class="hint isrc">${nLink(d[1].replace(/[’ ]/g, '-'), 'Full text on Wahapedia')}</p>`,
+      h: `<p>APL ${d[2]} · Move ${d[3]}" · Save ${d[4]}+ · ${d[5]} wounds · ${fpt(d[6])} points · base ${esc(d[12])}</p><p><b>Behaviour:</b> ${esc(behOf(d[7]).n)}${d[8] ? ', ' + esc(behOf(d[8][0]).n) + ' ' + esc(d[8][1]) : ''}</p>${wpTable({ wp: d[9] })}${d[10] ? `<p><b>Weapon options:</b> ${esc(d[10])}</p>` : ''}${d[11].length ? `<ul>${d[11].map(x => `<li><b>${esc(x[0])}:</b> ${esc(x[1])}</li>`).join('')}</ul>` : ''}${srcLine('nemo:#' + d[1].replace(/[’ ]/g, '-'))}`,
     };
   }
   if (ty === 'nr') {
@@ -106,26 +106,26 @@ function nInfo(r) {
           .map(z => `<tr><td>${z.n}</td><td>${z.ctl}</td><td>${z.mv}"</td><td>${z.sv}+</td><td>${z.w}</td><td>${z.ws}</td></tr>`)
           .join(
             '',
-          )}</tbody></table><p><b>Control</b> replaces the APL everywhere except when spending AP. Each unused weapon selection grants one additional Nemesis trait.</p><ul>${NCORE.map(c => `<li><b>${esc(c[1])}:</b> ${esc(c[2])}</li>`).join('')}</ul><p class="hint isrc">${nLink('Nemesis-Custom-Builder', 'Full text on Wahapedia')}</p>`,
+          )}</tbody></table><p><b>Control</b> replaces the APL everywhere except when spending AP. Each unused weapon selection grants one additional Nemesis trait.</p><ul>${NCORE.map(c => `<li><b>${esc(c[1])}:</b> ${esc(c[2])}</li>`).join('')}</ul>${srcLine('nemo:#Nemesis-Custom-Builder')}`,
       };
     if (k === 'threat')
       return {
         t: 'Threat principle',
         s: 'NPO rule',
-        h: `<p>Make decisions for NPOs in the way that is worst for you, especially if it prevents your victory. If you can't decide, randomly.</p><h3>Which NPO activates?</h3><ol><li>One that can shoot or fight according to its behaviour and is the most threatening doing so</li><li>One that is not in cover from a player operative</li><li>One that is closer to a player operative</li></ol><h3>Setting up NPOs</h3><ol><li>So that they are more likely to prevent your victory</li><li>So that they can better perform Charge, Shoot or Fight</li><li>In cover or as an invalid target</li><li>Evenly spread, more than 2" from other operatives</li></ol><h3>Fight</h3><p>The enemy operative it is more likely to incapacitate, then a ready one.</p><h3>Shoot</h3><p>The enemy operative it is more likely to incapacitate, then: not obscured, not in cover, closest, ready.</p><p class="hint isrc">${nLink('Threat-Principle', 'Full text on Wahapedia')}</p>`,
+        h: `<p>Make decisions for NPOs in the way that is worst for you, especially if it prevents your victory. If you can't decide, randomly.</p><h3>Which NPO activates?</h3><ol><li>One that can shoot or fight according to its behaviour and is the most threatening doing so</li><li>One that is not in cover from a player operative</li><li>One that is closer to a player operative</li></ol><h3>Setting up NPOs</h3><ol><li>So that they are more likely to prevent your victory</li><li>So that they can better perform Charge, Shoot or Fight</li><li>In cover or as an invalid target</li><li>Evenly spread, more than 2" from other operatives</li></ol><h3>Fight</h3><p>The enemy operative it is more likely to incapacitate, then a ready one.</p><h3>Shoot</h3><p>The enemy operative it is more likely to incapacitate, then: not obscured, not in cover, closest, ready.</p>${srcLine('nemo:#Threat-Principle')}`,
       };
     if (k === 'deck')
       return {
         t: 'NPO activation cards',
         s: 'Joint Ops',
-        h: `<p>A deck with cards 1–13 controls the NPOs. When it is the NPO team's turn, a card is drawn, resolved according to the mission's table and then discarded. If the card can't be carried out, the NPO activation is skipped and it is your turn again.</p><p>A card is drawn even if all NPOs are expended, because some cards bring reinforcements. NPOs don't counteract.</p><p>The deck stays face down; the discard pile can be viewed at any time. In the Ready step of each Strategy phase and when the deck is empty, all cards are reshuffled.</p><p>Without the cards from the book, use one suit of normal playing cards: ace is 1, jack 11, queen 12, king 13.</p><p class="hint isrc">${nLink('NPO-Activation-Cards', 'Full text on Wahapedia')}</p>`,
+        h: `<p>A deck with cards 1–13 controls the NPOs. When it is the NPO team's turn, a card is drawn, resolved according to the mission's table and then discarded. If the card can't be carried out, the NPO activation is skipped and it is your turn again.</p><p>A card is drawn even if all NPOs are expended, because some cards bring reinforcements. NPOs don't counteract.</p><p>The deck stays face down; the discard pile can be viewed at any time. In the Ready step of each Strategy phase and when the deck is empty, all cards are reshuffled.</p><p>Without the cards from the book, use one suit of normal playing cards: ace is 1, jack 11, queen 12, king 13.</p>${srcLine('nemo:#NPO-Activation-Cards')}`,
       };
     if (k.startsWith('beh-')) {
       const B = behOf(k.slice(4));
       return {
         t: B.n,
         s: 'NPO behaviour',
-        h: `<p>${esc(B.ord)}</p><p>Perform the first action that is possible:</p><ol>${B.acts.map(x => `<li>${esc(x)}</li>`).join('')}</ol><p>${esc(B.tgt)}</p><p class="hint isrc">${nLink('3.-Behaviour-NPO-Only-', 'Full text on Wahapedia')}</p>`,
+        h: `<p>${esc(B.ord)}</p><p>Perform the first action that is possible:</p><ol>${B.acts.map(x => `<li>${esc(x)}</li>`).join('')}</ol><p>${esc(B.tgt)}</p>${srcLine('nemo:#3.-Behaviour-NPO-Only-')}`,
       };
     }
     const c = NCORE.find(x => x[0] === k);
@@ -133,21 +133,21 @@ function nInfo(r) {
       return {
         t: c[1],
         s: 'NEMESIS core rule',
-        h: `<p>${esc(c[2])}</p><p class="hint isrc">${nLink('7.-Core-Rules', 'Full text on Wahapedia')}</p>`,
+        h: `<p>${esc(c[2])}</p>${srcLine('nemo:#7.-Core-Rules')}`,
       };
     const tr = NTRI[k];
     if (tr)
       return {
         t: tr[1],
         s: 'Nemesis trait',
-        h: `<p>${esc(tr[2])}</p><p class="hint isrc">${nLink('5.-Traits', 'Full text on Wahapedia')}</p>`,
+        h: `<p>${esc(tr[2])}</p>${srcLine('nemo:#5.-Traits')}`,
       };
     const al = NALG[k];
     if (al)
       return {
         t: al[1],
         s: esc('Faction trait · ' + al[0]),
-        h: `<p>${esc(al[2])}</p><p class="hint isrc">${nLink('5.-Traits', 'Full text on Wahapedia')}</p>`,
+        h: `<p>${esc(al[2])}</p>${srcLine('nemo:#5.-Traits')}`,
       };
   }
   return null;

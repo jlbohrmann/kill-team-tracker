@@ -336,9 +336,6 @@ function mkf(m, k, v) {
 function ring(x, y, r, l, c, top) {
   S.ov.push({ k: 'rg', x, y, r, l, c, top });
 }
-function tx(x, y, l, z) {
-  S.ov.push({ k: 'tx', x, y, l, z });
-}
 function note(k, h) {
   S.notes[k] = h;
 }

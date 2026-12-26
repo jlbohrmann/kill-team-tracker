@@ -119,44 +119,7 @@ function uaPickHtml(a, o) {
    m   s = only when shooting, f = only when fighting;   if(a, o) = reason against it, '' = possible
    A ploy that is not listed (teams entered by hand) can be used at any time in the Ploys tab.
    A reaction of a killzone, such as Guard after an enemy action in close quarters, would be one more moment here. */
-const MOM = {
-  'angel-of-death': {
-    'Adjust Doctrine': { at: 'act', if: a => (a.ca ? NOCA : S.cfg.p[a.s].ploys.some(x => x.n === 'Combat Doctrine' && g().used[a.s][x.id]) ? '' : 'Combat Doctrine was not used in this Turning Point') },
-    'Transhuman Physiology': { at: 'def', by: 'd', m: 's', if: () => (atkNum('dn') ? '' : 'No normal success to change') },
-    'Shock Assault': { at: 'roll2', by: 'a', m: 'f', if: a => (a.ca ? NOCA : didAct(a, 'chg') ? '' : 'Only after a Charge in this activation') },
-    'Wrath of Vengeance': { at: 'act', ca: 1, if: a => (a.acts.length > 1 ? 'Already two actions' : '') },
-  },
-  'plague-marines': {
-    'Virulent Poison': { at: 'act' },
-    'Sickening Resilience': { at: 'res strike', if: a => ((a.sick || []).some(k => k.s === atkVictim()) ? 'Already in use' : atkNum('hurt3') ? '' : 'Only against damage of 3 or more') },
-    'Poisonous Demise': { at: 'inc' },
-    'Curse of Rot': { at: 'def roll', by: 'a', if: () => (atkNum('threes') ? '' : 'The enemy rolled no 3') },
-  },
-  goremonger: {
-    'Unbridled Aggression': { at: 'roll2', by: 'a', m: 'f', if: a => (didAct(a, 'chg') ? '' : 'Only after a Charge in this activation') },
-    Gorethirst: { at: 'ca' },
-    'Destructive Demise': { at: 'inc', op: o => o.gore != null },
-    'Lacerate Flesh': { at: 'start', if: (a, o) => (o.gore ? 'The Gore Tank is not empty' : '') },
-  },
-  raveners: {
-    'Slithering Evasion': { at: 'act' },
-    'Subterranean Horror': { at: 'roll2', by: 'd', m: 'f' },
-    'Burrowing Strike': { at: 'act', if: a => (!a.acts.length || a.acts[a.acts.length - 1][0] !== 'ua:bur' ? 'Right after the Burrow action' : didAct(a, 'ua:lun') ? 'Not together with Toxic Lunge' : '') },
-    'Death Frenzy': { at: 'inc' },
-  },
-  'death-korps': {
-    'Inspirational Leadership': { at: 'act', if: (a, o) => (a.ca ? NOCA : /^dk(wm|co)$/.test(o.tpl) ? '' : 'During the activation of the Watchmaster or the Confidant') },
-    'Combined Arms': { at: 'atk', by: 'a', m: 's', bar: 1, if: () => (dkCombined() ? '' : 'No other Death Korps operative has shot this target in this Turning Point') },
-    'In Life, Shame': { at: 'start', if: (a, o) => (a.ca ? NOCA : o.order === 'E' ? '' : 'Only with an Engage order') },
-    'In Death, Atonement': { at: 'inc', op: o => o.st === 'R' },
-  },
-  sanctifiers: {
-    Rosarius: { at: 'res strike', if: () => (atkNum('normal') ? '' : 'Only against Normal Dmg') },
-    'Ardent Eradication': { at: 'atk roll', by: 'a', bar: 1 },
-    'Redeemed Through Fire': { at: 'inc', op: (o, s) => ((tplOf(s, o) || {}).wp || []).some(w => /\bBlaze\b/.test(w[6] || '')) },
-    'Unwavering Devotion': { at: 'target', by: 'd', if: () => atkDevotion() },
-  },
-};
+const MOM = {};
 const momOf = (s, n) => (MOM[(S.cfg.p[s] || {}).team] || {})[n];
 /* A ploy for an attack names the faction keyword: the operative it is for must belong to the kill team (no Nemesis, no NPO) */
 const momFor = M => {

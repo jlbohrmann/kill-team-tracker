@@ -476,16 +476,8 @@ const TUTXM = {
     end: ['The Nemesis bonus and end-of-battle scoring are included.', 'nv-end'],
   },
 };
-const TUTSEL = [
-  [
-    'Player vs player',
-    [
-      ['ao26', 'Approved Ops 2026'],
-      ['ao25', 'Approved Ops 2025'],
-      ['ao24', 'Approved Ops 2024'],
-      ['prelim', 'Preliminary Ops (Core Book)'],
-    ],
-  ],
+const tutSel = () => [
+  ['Player vs player', PACKLIST.map(k => [k, PACKS[k].n])],
   ['Co-op and solo', [['pve', 'Joint Ops (Core Book)']]],
   [
     'Nemesis Dossier',
@@ -541,7 +533,7 @@ document.addEventListener('change', e => {
   if (t.dataset.tut === 'pk') {
     const L0 = tutList(),
       key = (L0[T.i | 0] || {}).k;
-    if (TPK.includes(t.value)) {
+    if (PACKLIST.includes(t.value)) {
       T.md = 'pvp';
       T.pk = t.value;
     } else T.md = t.value;

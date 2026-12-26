@@ -67,8 +67,6 @@ const SSL = {
   fPl: 'Firefight Ploys',
   frOnT: 'Faction rules are on: the tracker applies them.',
   frOffT: 'Faction rules are off (quick game): shown for reference only.',
-  pdf: 'Official team rules (PDF)',
-  wah: 'Full text on Wahapedia',
   frT: 'Faction rules',
   frBtn: 'Faction rules',
   active: 'Ploys this TP',

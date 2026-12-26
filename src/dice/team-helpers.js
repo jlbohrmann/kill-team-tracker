@@ -2,19 +2,10 @@
 /* ================= TEAM INTEGRATION ================= */
 const XR = {
   Poison: 'The target gains a Poison token. Plague Marines: with any success that inflicts damage, 1 damage whenever it is activated. Raveners: only with a critical success, D3 damage.',
-  Toxic: '+1 to both Dmg stats against an enemy operative that had one of your Poison tokens at the start of the action.',
-  Blaze: 'If you inflict damage with any critical successes, the target gains a Blaze token (D3 damage whenever it is activated).',
   Psychic: 'Psychic weapon.',
-  Twin: 'Shoot at up to two different valid targets, one after the other. Roll separately for each.',
-  Ritual: 'The first time you inflict damage in the sequence, you can increase this operative\'s Gore Tank.',
-  Drag: 'Before damage, move the target up to 2" per unblocked success towards this operative, as close as possible.',
 };
 /* what a weapon rule of a kill team does, also from the list of keywords (rules/keywords) */
 const xrTxt = x => (/^Range/.test(x) ? 'Only targets within ' + x.slice(6) + '.' : XR[x.split(' ')[0]] || (KW.find(e => e[4] && new RegExp('^(?:' + e[1] + ')$').test(x)) || [])[4] || 'Team rule, see team page.');
-function inPlay(k) {
-  const a = S.cfg.p.map((p, i) => (i == 1 && pve() ? '' : p.team)).filter(x => TD[x]);
-  return !a.length || a.includes(k);
-}
 function eqName(k) {
   if (k.startsWith('f:')) return k.slice(2);
   if (k.includes('+')) return k.split('+').map(eqName).join(' and ');
@@ -100,7 +91,7 @@ function teamRulesHtml() {
     const t = tdOf(s);
     if (!t) return;
     const p = S.cfg.p[s];
-    h += `<h3>Faction rules: ${esc(TEAM[p.team])}</h3>${on}<ul>${t.fac.map(f => `<li><b>${esc(f[0])}</b>${f[0] === 'Chapter Tactics' ? ib('cts|' + s, 'Explain Chapter Tactics') : ''}: ${esc(f[1])}${f[0] === 'Chapter Tactics' ? esc(frCtTxt(s)) + ctDet(ctAct(s)) : ''}</li>`).join('')}</ul><p class="sm">${GWPDF[p.team] ? xlnk(GWPDF[p.team], 'Official team rules (PDF)') + ' · ' : ''}${lnk('kill-teams/' + p.team, 'Full text on Wahapedia')} · as of ${esc(t.upd)}</p>`;
+    h += `<h3>Faction rules: ${esc(TEAM[p.team])}</h3>${on}<ul>${t.fac.map(f => `<li><b>${esc(f[0])}</b>${f[0] === 'Chapter Tactics' ? ib('cts|' + s, 'Explain Chapter Tactics') : ''}: ${esc(f[1])}${f[0] === 'Chapter Tactics' ? esc(frCtTxt(s)) + ctDet(ctAct(s)) : ''}</li>`).join('')}</ul>${srcLinks(p.team)}`;
   });
   return h;
 }

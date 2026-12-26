@@ -1,18 +1,23 @@
-/* core/registries: Lists of game modes and mission packs, kill team list, Wahapedia links */
-/* ===== Registries (future-proof): modes, packs, killzones. Built-in modes map to themselves; an added mode says which built-in flow it follows (like). See EXTENDING.md ===== */
+/* core/registries: Lists of game modes and mission packs, kill team list */
+/* game modes. like = the flow that it follows (pvp, pve, njo, nvs), n = name in the setup, pack = fixed mission pack, secret, secretItems: see EXTENDING.md */
 const MODES = {
-  pvp: { like: 'pvp', secret: true, secretItems: ['ops', 'equip', 'tac'] },
-  pve: { like: 'pve' },
-  njo: { like: 'njo' },
-  nvs: { like: 'nvs', secret: true, secretItems: ['ops', 'equip', 'strat'] },
+  pvp: { n: 'Player vs player (Approved Ops)', like: 'pvp', secret: true, secretItems: ['ops', 'equip', 'tac'] },
+  pve: { n: 'Co-op/solo against NPOs (Core Book)', like: 'pve' },
+  njo: { n: 'Nemesis Dossier: Joint Ops (co-op/solo)', like: 'njo' },
+  nvs: { n: 'Nemesis Dossier: Nemesis & Adversary Ops (PvP)', like: 'nvs', secret: true, secretItems: ['ops', 'equip', 'strat'] },
 };
 const ML = m => {
   const d = MODES[m];
   return (d && d.like) || m;
 };
-const PACKLIST = ['ao26', 'ao25', 'ao24', 'prelim'],
+/* mission packs: src/packs, one file each (addPack); PACKLIST = the ones to choose from, newest first */
+const PACKS = {},
+  PACKLIST = [],
+  /* full texts of the ops by pack; what the app does with a Crit Op (OPSC) or Tac Op (OPST) by its name: fields in rules/ops */
+  OPX = {},
+  OPSC = {},
+  OPST = {},
   KZ3D = ['volkus'];
-const WH = 'https://wahapedia.ru/kill-team3/';
 const TEAMS = [
   [
     'Imperium',
@@ -108,4 +113,3 @@ const TALG = {
 const teamAlg = s => TALG[s] || TALG[(TEAMS.find(([, l]) => l.some(t => t[1] === s)) || [])[0]] || '';
 const TEAM = {};
 TEAMS.forEach(([g, l]) => l.forEach(([n, s]) => (TEAM[s] = n)));
-const teamUrl = s => (s && TEAM[s] ? WH + 'kill-teams/' + s : WH + 'nav.html');

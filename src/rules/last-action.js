@@ -10,18 +10,7 @@
    It is no activation, like a counteraction (ca is set, too), but without the limits of a counteraction (1AP, 2" of movement).
    Core Rules: only one free action; the operative has 0 wounds left, so it is injured. Actions that it has already performed in its own
    activation are entered first (0AP) and cannot be repeated. */
-const LASTACT = {
-  'Imperial Cult Devotion': {
-    team: 'sanctifiers',
-    tok: 'icd',
-    by: (s, o) => g().ops[s].find(x => x.tpl === 'reli' && (x === o || inKz(x)) && !tokUsed(x, 'icd')),
-    if: (s, o) => o.st === 'R',
-    no: ['fgt'],
-    t: (o, by) => (by === o ? '' : `Is it visible to and within 6" of ${by.name}? Then it`),
-  },
-  /* a Firefight Ploy: asked like every ploy of this moment (MOM in ui/activation) */
-  'In Death, Atonement': { ploy: 1, no: [] },
-};
+const LASTACT = {};
 /* the active operative is an incapacitated one that performs its free action */
 const isLast = o => !!(g() && g().act && g().act.int && actOp() === o);
 /* cost c of an action: a free one costs nothing, but counts as 1 so that there is only one */

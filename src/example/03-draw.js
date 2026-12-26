@@ -458,6 +458,6 @@ function pickAt(x, y) {
   let r = null;
   for (let i = faces.length - 1; i >= 0 && !r; i--) if (faces[i].pick && inPoly(x, y, faces[i].P)) r = faces[i].pick;
   /* close to a door: the door rather than the building or the floor, but never instead of an operative or marker */
-  const near = !r || r.k === 'tr' ? doorNear(dhit, x, y) : null;
+  const near = !r || r.k === 'tr' ? tapNear(dhit, x, y) : null;
   return near == null ? r : { k: 'door', id: String(near) };
 }

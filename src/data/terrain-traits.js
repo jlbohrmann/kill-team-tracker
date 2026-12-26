@@ -2,7 +2,7 @@
 /* Killzones register themselves here: src/killzones/<name>.js, listed in src/order.json.
    Archived killzones: archive/killzones (see the README there). */
 const KZ = {};
-const LAYMAP = { ao24: {}, ao25: {}, ao26: {} };
+/* the official maps by their id: pack-killzone-number, or nem-killzone-mission */
 const OFFL = {},
   OFFL2 = {};
 const TRAITS = [

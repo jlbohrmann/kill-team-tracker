@@ -53,7 +53,8 @@ const snap = p => p.evaluate(async () => {
   await new Promise(r => setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(r)), 5)); /* keywords are marked shortly after a render */
   const b = document.body.cloneNode(true); b.querySelectorAll('script,style,#lang,#appmenu,#toast').forEach(e => e.remove());
   const v = [...document.querySelectorAll('input,select')].filter(e => e.id !== 'lang').map(e => (e.type === 'checkbox' ? e.checked : e.value)).join('|');
-  return b.innerHTML.replace(/>\s+</g, '><').replace(/\s+/g, ' ').trim() + '\n' + v;
+  /* the size of the 3D canvas depends on the speed of the computer (vpSpeed) */
+  return b.innerHTML.replace(/(<canvas[^>]*) width="\d+" height="\d+"/g, '$1').replace(/>\s+</g, '><').replace(/\s+/g, ' ').trim() + '\n' + v;
 });
 const diff = (a, b) => { let i = 0; while (i < a.length && a[i] === b[i]) i++; return `\n  A: …${a.slice(Math.max(0, i - 80), i + 160)}\n  B: …${b.slice(Math.max(0, i - 80), i + 160)}`; };
 
@@ -78,7 +79,7 @@ const diff = (a, b) => { let i = 0; while (i < a.length && a[i] === b[i]) i++; r
   const errs = [], done = m => { fail(m); return br.close(); };
   const ps = await Promise.all(files.map(f => open(br, f, errs)));
   const n = await Promise.all(ps.map(p => p.evaluate(() => { document.querySelector('[data-ex=open]').click(); return KTEX._KX.compile().length; })));
-  const ex = await Promise.all(ps.map(p => p.evaluate(() => { const out = [], x = document.querySelector('#kx'); for (let i = 0; i < 400; i++) { out.push(x.innerHTML); const b = [...x.querySelectorAll('button')].find(b => /^Next/.test(b.textContent.trim())); if (!b || b.disabled) break; b.click(); } return { out, warn: KTEX._KX.warn || [] }; })));
+  const ex = await Promise.all(ps.map(p => p.evaluate(() => { const out = [], x = document.querySelector('#kx'); for (let i = 0; i < 400; i++) { out.push(x.innerHTML.replace(/(<canvas[^>]*) width="\d+" height="\d+"/g, '$1')); const b = [...x.querySelectorAll('button')].find(b => /^Next/.test(b.textContent.trim())); if (!b || b.disabled) break; b.click(); } return { out, warn: KTEX._KX.warn || [] }; })));
   if (errs.length) return done('example game: ' + errs.join('; '));
   const last = ex[ex.length - 1];
   if (last.out.length < n[n.length - 1]) return done(`example game stopped at step ${last.out.length} of ${n[n.length - 1]}`);

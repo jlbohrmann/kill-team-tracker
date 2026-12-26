@@ -316,7 +316,6 @@ function frBlazeHtml(a, o) {
 /* strategy phase */
 /* gambits and Chapter Tactics of one player in the Gambit step */
 function frGambit(only) {
-  const G = g();
   let h = '';
   if (frOn())
     [only].forEach(s => {

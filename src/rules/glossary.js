@@ -39,7 +39,8 @@ function glBuild() {
   put('Ammo Resupply', 'eq|ammo', { any: 1 });
   put('Utility Grenades', 'eq|smoke', { any: 1 });
   put('Explosive Grenades', 'eq|frag', { any: 1 });
-  Object.entries(PACKS).forEach(([pk, P]) => {
+  /* newest pack first: its op is meant when no pack is selected */
+  Object.entries(PACKS).reverse().forEach(([pk, P]) => {
     const ops = P.crit.map(c => c[0]).concat(Object.values(P.tac || {}).flatMap(l => l.map(c => c[0])));
     ops.forEach(n => {
       put(n, 'o|' + pk + '|' + n, { pack: pk, op: n });
@@ -185,16 +186,17 @@ function glInfo(r) {
     const d = NPOD[r[1]],
       f = NFIX[r[1]],
       a = (d ? d[11] : f ? f.ab : [])[+r[2]];
-    return a ? { t: a[0], s: 'NPO ability · ' + esc(d ? d[1] : f.n), h: `<p>${esc(a[1])}</p><p class="hint isrc">${nLink('', 'Full text on Wahapedia')}</p>` } : null;
+    return a ? { t: a[0], s: 'NPO ability · ' + esc(d ? d[1] : f.n), h: `<p>${esc(a[1])}</p>${srcLine('nemo')}` } : null;
   }
   if (ty === 'kz') {
-    const z = Object.values(KZ).find(x => x.n === r[1]),
+    const zk = Object.keys(KZ).find(k => KZ[k].n === r[1]),
+      z = KZ[zk],
       x = z && z.rules[+r[2]];
-    return x ? { t: x[0], s: 'Killzone rule · ' + esc(z.n), h: `<p>${esc(x[1])}</p><p class="hint isrc">${lnk(z.url, 'Full text on Wahapedia')}</p>` } : null;
+    return x ? { t: x[0], s: 'Killzone rule · ' + esc(z.n), h: `<p>${esc(x[1])}</p>${srcLine(zk)}` } : null;
   }
   if (ty === 'ms') {
     const m = MISSIONS[r[1]];
-    return m ? { t: m[0], s: 'Joint Ops mission · Core Book', h: `<p>${esc(m[2])}</p><p>NPO wounds: up to ${m[1]} in total.</p><p class="hint isrc">${lnk('the-rules/the-missions', 'Full text on Wahapedia')}</p>` } : null;
+    return m ? { t: m[0], s: 'Joint Ops mission · Core Book', h: `<p>${esc(m[2])}</p><p>NPO wounds: up to ${m[1]} in total.</p>${srcLine('joint')}` } : null;
   }
   if (ty === 'wrs')
     return {
@@ -202,7 +204,7 @@ function glInfo(r) {
       s: 'Core Rules',
       h: `<dl class="idl">${KW.filter(e => /^Weapon rule/.test(e[3] || ''))
         .map(e => `<dt>${esc(e[2])}</dt><dd>${esc(e[4])}</dd>`)
-        .join('')}</dl><p class="hint isrc">${lnk(APX, 'Full text on Wahapedia')}</p>`,
+        .join('')}</dl>${srcLine(APX)}`,
     };
   return null;
 }

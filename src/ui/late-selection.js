@@ -108,7 +108,7 @@ function dcInfo(a) {
     return {
       t: c[0],
       s: 'NPO · ' + SSL.dc,
-      h: `<p class="sm">APL ${c[1]} · ${SSL.mv} ${c[2]}" · ${SSL.sv} ${c[3]} · ${c[4]} W</p>${wpTable(NPOW[a[1]])}${NPOW[a[1]].x ? `<p>${esc(NPOW[a[1]].x)}</p>` : ''}<h3 style="font-size:20px;margin-top:10px">Behaviour: ${esc(B.n)}</h3><p><b>Order:</b> ${esc(B.ord)}</p><p>It performs the first action that is possible:</p><ol>${B.acts.map(x => `<li>${esc(x)}</li>`).join('')}</ol><p>${esc(B.tgt)}</p><p class="hint isrc">${lnk(PACKS.joint.url, 'Full text on Wahapedia')}</p>`,
+      h: `<p class="sm">APL ${c[1]} · ${SSL.mv} ${c[2]}" · ${SSL.sv} ${c[3]} · ${c[4]} W</p>${wpTable(NPOW[a[1]])}${NPOW[a[1]].x ? `<p>${esc(NPOW[a[1]].x)}</p>` : ''}<h3 style="font-size:20px;margin-top:10px">Behaviour: ${esc(B.n)}</h3><p><b>Order:</b> ${esc(B.ord)}</p><p>It performs the first action that is possible:</p><ol>${B.acts.map(x => `<li>${esc(x)}</li>`).join('')}</ol><p>${esc(B.tgt)}</p>${srcLine('joint')}`,
     };
   }
   const c = nemGet(+a[1]);
@@ -185,7 +185,7 @@ function ssInfo(k) {
         })
         .join('')}</ul>`;
     });
-    h += `<p class="hint">${frOn() ? SSL.frOnT : SSL.frOffT}</p><p class="sm">${GWPDF[p.team] ? xlnk(GWPDF[p.team], SSL.pdf) + ' · ' : ''}${p.team && p.team !== 'custom' && TEAM[p.team] ? lnk('kill-teams/' + p.team, SSL.wah) : ''}</p>`;
+    h += `<p class="hint">${frOn() ? SSL.frOnT : SSL.frOffT}</p>${srcLinks(p.team)}`;
     return { t: SSL.frT + ': ' + tname(s), s: esc(pname(s)), h };
   }
   return null;

@@ -55,79 +55,13 @@ const TOKT = {
   '*': [
     { k: 'carry', n: 'Carried marker', t: 'It carries, contests and controls a marker. It cannot pick up another one and must place the marker when it is incapacitated.', sym: 'flag', col: '#e9d77a', on: 'own', c: 'C', core: 1 },
   ],
-  'angel-of-death': [
-    { k: 'halo', f: 'ihU', n: 'Iron Halo', t: 'No more damage can be ignored with it in this battle.', sym: 'shield', col: '#ffd34d', on: 'own', op: ['cap'], used: 1, c: 'A', ab: 1 },
-  ],
-  goremonger: [
-    { k: 'gore', f: 'gore', n: 'Gore Tank', t: 'Sanguavitae rules decrease it by one level; incapacitating an operative close by can increase it.', sym: 'tank', col: '#ff5a4d', on: 'own', lv: ['empty', 'half', 'full'], start: 1, c: 'R', kw: 'kw|gore' },
-    { k: 'bleed', n: 'Bleeding', t: 'a Goremonger within 8" can remove it to increase its Gore Tank', sym: 'drop', col: '#ff7d72', on: 'foe', c: 'A', bad: 1, ab: 1, kw: 'kw|bleed' },
-    { k: 'skull', n: 'Claim Skull', t: 'It has gained 1CP. Not again before the next Turning Point.', sym: 'skull', col: '#ffb36b', on: 'own', op: ['sk'], used: 1, tp: 1, c: 'A', ab: 1 },
-    { k: 'apo', f: 'ihU', n: 'Impending Apotheosis', t: 'No more damage can be ignored with it in this battle.', sym: 'shield', col: '#ffb36b', on: 'own', op: ['her'], used: 1, c: 'A', ab: 1 },
-  ],
-  raveners: [
-    { k: 'ug', f: 'ug', n: 'Underground', t: 'It is not in the killzone. Burrow is its only action (the Felltalon can also perform Toxic Lunge). At the end of the battle it would be incapacitated.', sym: 'burrow', col: '#d8a15f', on: 'own', c: 'R' },
-    { k: 'dds', f: 'dds', n: 'Distend Dorsal Sac', t: 'Its venom bolt has Lethal 5+, 1 more Atk and no Range limit until it has shot with it, performs this action again or burrows.', sym: 'DS', col: '#8fe08a', on: 'own', op: ['rvve'], c: 'A', ab: 1 },
-    { k: 'amb', n: 'Subterranean Ambush', t: 'Not again before the next Turning Point.', sym: 'SA', col: '#d8a15f', on: 'own', op: ['rvtr'], used: 1, tp: 1, c: 'A', ab: 1 },
-    { k: 'hsens', n: 'Heightened Senses', t: 'Once per battle: used.', sym: 'HS', col: '#d8a15f', on: 'own', op: ['rvpr'], used: 1, c: 'E', get: s => !!((g() && g().hs) || [])[s] },
-    { k: 'rpois', n: 'Ravener Poison', t: 'D3 damage whenever it is activated', sym: 'fang', col: '#8fe08a', on: 'foe', c: 'W', bad: 1, kw: 'kw|pois' },
-  ],
-  'death-korps': [
-    { k: 'aim', n: 'Take Aim!', t: 'ranged weapons have Ceaseless (not mortar barrage and remote detonator), until the end of the Turning Point', sym: 'aim', col: '#ffd34d', on: 'own', tp: 1, c: 'R' },
-    { k: 'fix', n: 'Fix Bayonets!', t: 'melee weapons have Ceaseless, until the end of the Turning Point', sym: 'blade', col: '#ff8f70', on: 'own', tp: 1, c: 'R' },
-    { k: 'dig', n: 'Dig In!', t: 'when it is shot at and can retain a cover save, re-roll any defence dice of one result, until the end of the Turning Point', sym: 'dig', col: '#7fc4ff', on: 'own', tp: 1, c: 'R' },
-    { k: 'mov', n: 'Move! Move! Move!', t: 'Move +1" for the Reposition action, until the end of the Turning Point', sym: 'move', col: '#8fe08a', on: 'own', tp: 1, c: 'R' },
-    { k: 'medic', n: 'Medic!', t: 'Not again before the next Turning Point.', sym: 'cross', col: '#ff7d72', on: 'own', op: ['dkmd'], used: 1, tp: 1, c: 'A', ab: 1 },
-    { k: 'bruis', n: 'Bruiser', t: 'No more damage can be ignored with it in this Turning Point.', sym: 'shield', col: '#ffb36b', on: 'own', op: ['dkbr'], used: 1, tp: 1, c: 'A', ab: 1 },
-    { k: 'relay', n: 'Relay Orders', t: 'Not again before the next Turning Point.', sym: 'radio', col: '#6fc3ff', on: 'own', op: ['dkvo'], used: 1, tp: 1, c: 'A', ab: 1 },
-    { k: 'det', wp: 'Remote detonator', n: 'Remote Detonator', t: 'Limited 1: this weapon cannot be used again in this battle.', sym: 'RD', col: '#ffb36b', on: 'own', op: ['dksa'], used: 1, c: 'W', ab: 1 },
-    { k: 'spot', n: 'Spot', t: 'Death Korps operatives within 3" of the Spotter that shoot it: Seek Light, and it cannot be obscured, until the end of the Turning Point', sym: 'eye', col: '#ffd34d', on: 'foe', tp: 1, c: 'A', bad: 1, ab: 1, kw: 'ua|spo' },
-    { k: 'bring', n: 'Bring it Down!', t: 'weapons of Death Korps operatives have Punishing against it', sym: 'aim', col: '#ff7d72', on: 'foe', c: 'A', bad: 1, ab: 1, get: (s, o) => dkBring(o) },
-  ],
-  'plague-marines': [
-    { k: 'poison', n: 'Poison', t: '1 damage whenever it is activated', sym: 'poison', col: '#a5d64c', on: 'foe', c: 'R', bad: 1, kw: 'kw|pois' },
-  ],
-  sanctifiers: [
-    { k: 'blaze', n: 'Blaze', t: 'D3 damage whenever it is activated, then remove the token on a 3+ or for APL −1', sym: 'flame', col: '#ff9a3d', on: 'foe', c: 'R', bad: 1, kw: 'kw|blaze' },
-    { k: 'doused', n: 'Doused', t: 'weapons with Blaze have Seek when a Sanctifier shoots it; the token is removed after that', sym: 'splash', col: '#6fc3ff', on: 'foe', c: 'E', bad: 1, kw: 'kw|dous' },
-    { k: 'orator', n: 'ORATOR', t: 'friendly Sanctifiers within 3" (6" if it is the Confessor) benefit from the SERMON', sym: 'voice', col: '#ffd34d', on: 'own', c: 'R', kw: 'kw|orat', get: (s, o) => (frOrator(s) || {}).id == o.id },
-    { k: 'decl', n: 'Commanding Declamation', t: 'It stopped an action, so it cannot be used again in this battle.', sym: 'CD', col: '#ffd34d', on: 'own', op: ['conf'], used: 1, c: 'A', ab: 1 },
-    { k: 'icd', n: 'Imperial Cult Devotion', t: 'Not again before the next Turning Point.', sym: 'ID', col: '#ffd34d', on: 'own', op: ['reli'], used: 1, tp: 1, c: 'A', ab: 1 },
-    { k: 'mir', f: 'mir', n: 'Miracle', t: 'It has survived with 1 wound. That works once per battle.', sym: 'star', col: '#ffd34d', on: 'own', op: ['mira'], used: 1, c: 'A', ab: 1 },
-    { k: 'hol', wp: 'Holy light', n: 'Holy Light', t: 'Limited 1: this weapon cannot be used again in this battle.', sym: 'HL', col: '#ffd34d', on: 'own', op: ['mira'], used: 1, c: 'W', ab: 1 },
-    { k: 'wre', wp: 'Wreathe in fire', n: 'Wreathe in Fire', t: 'Limited 1: this weapon cannot be used again in this battle.', sym: 'WF', col: '#ff9a3d', on: 'own', op: ['mira'], used: 1, c: 'W', ab: 1 },
-    { k: 'bur', wp: 'Burning hands', n: 'Burning Hands', t: 'Limited 1: this weapon cannot be used again in this battle.', sym: 'BH', col: '#ff9a3d', on: 'own', op: ['mira'], used: 1, c: 'W', ab: 1 },
-  ],
 };
 /* tokens of a Nemesis with this trait (nem), of a player or an NPO */
 const TOKN = [{ k: 'shd', f: 'shdU', nem: 'shielded', n: 'Shielded', t: 'No more damage can be ignored with it in this battle.', sym: 'shield', col: '#4fd6c3', on: 'own', used: 1, c: 'M', kw: 'nr|shielded' }];
 /* Markers a team places in the killzone. eq = faction equipment that brings it (placed in the setup), ploy = Strategy Ploy that brings it;
    on(s) = does it exist now?, ask = the app asks for its place as soon as it exists, by = operative that carries it from the start;
    the other fields (r, tp, pick, c = conditions of the place ...) are explained in rules/placing */
-const TMKT = {
-  goremonger: [
-    { k: 'totem', n: 'Gory Totem', t: 'Enemy operatives within 3" cannot re-roll their attack dice when shooting, fighting or retaliating.', sym: 'skull', col: '#ff5a4d', eq: 'Gory Totem', set: 1, r: 3, c: 'own gap2', no: ['cadaver'], info: 'fe|goremonger|Gory Totem' },
-    { k: 'cadaver', n: 'Bloody Cadaver', t: 'In each Ready step, the Gore Tank of one Goremonger that controls it can increase (not within control range of an enemy operative).', sym: 'drop', col: '#ff7d72', eq: 'Bloody Cadaver', set: 1, pick: 1, c: 'own gap2', no: ['totem'], info: 'fe|goremonger|Bloody Cadaver' },
-  ],
-  raveners: [0, 1, 2, 3, 4].map(i => ({
-    k: 'tun' + i,
-    n: 'Tunnel Marker ' + i,
-    sh: 'Tunnel ' + i,
-    t: i ? 'Together with the marker before it and the area between the two it belongs to your Tunnel.' : 'The first marker of your Tunnel.',
-    sym: 'hole',
-    col: '#d8a15f',
-    ask: 1,
-    c: i ? 'floor tun5' : 'dz floor brim',
-    on: s => i <= ((g().tun || [])[s] || 0),
-    info: 'tf|raveners|1',
-  })),
-  'death-korps': [
-    { k: 'gas', n: 'Gas Marker', sh: 'Gas', t: 'The APL stat of every operative within 3" of it is 1 lower. Removed in the next Ready step.', sym: 'cloud', col: '#b8d86a', r: 3, tp: 1, ask: 1, h: 'not underneath Vantage terrain', on: s => dkGas(s), info: 'fe|death-korps|Gas Bombardment' },
-    { k: 'dkmine', n: 'Mine Marker', sh: 'Mine', t: 'The Sapper carries it and can place it. The remote detonator hits every operative within 2" of it, then it is removed.', sym: 'mine', col: '#ffb36b', r: 2, pick: 1, by: 'dksa', h: 'within control range of the Sapper', info: 'kw|deto' },
-  ],
-  'plague-marines': [
-    { k: 'flies', n: 'Cloud of Flies', t: 'A Plague Marine wholly within 1" of it is obscured when the shooter is more than 3" away. Removed in the next Ready step.', sym: 'poison', col: '#a5d64c', ploy: 'Cloud of Flies', r: 1, tp: 1, info: 'tp|plague-marines|Cloud of Flies' },
-  ],
-};
+const TMKT = {};
 /* ---------- which tokens an operative can have ---------- */
 const teamOf = s => (S.cfg && S.cfg.p[s] && !(s == 1 && pve()) ? S.cfg.p[s].team : '');
 const tokOn = D => D.core || (D.used ? abOn() : D.ab ? frOn() && abOn() : frOn());

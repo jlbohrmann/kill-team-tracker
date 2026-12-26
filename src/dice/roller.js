@@ -732,7 +732,6 @@ function fNext(bs) {
 function diceRoll() {
   const d = D();
   const mk = (p, side) => {
-    const w = d[p];
     const A = Math.min(atkOf(p), accOf(side).A);
     return [...Array(A)].map(() => ({ auto: 1, v: 0 })).concat([...Array(Math.max(0, atkOf(p) - A))].map(() => ({ v: d6(), fresh: 1 })));
   };

@@ -321,7 +321,6 @@ function passCA() {
     return;
   }
   G.turn = 1 - G.turn;
-  if (!ready(G.turn).length && !ready(1 - G.turn).length) G.turn = G.turn;
 }
 function actAP() {
   const a = g().act;

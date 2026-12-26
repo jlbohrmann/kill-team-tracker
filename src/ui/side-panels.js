@@ -100,7 +100,7 @@ function renderVP() {
   let h = vpTable() + vpAdjust();
   if (!pve()) {
     const cr = P.crit.find(c => c[0] === S.cfg.crit);
-    h += `<div class="box"><h3>Crit Op: ${esc(S.cfg.crit || '—')}${S.cfg.crit ? ib(opKey(S.cfg.crit), S.cfg.crit + ' reveal') : ''}</h3><p class="sm">${esc(cr ? cr[1] : 'Not determined.')}</p>${lnk(P.url, P.n + ' on Wahapedia')}</div>`;
+    h += `<div class="box"><h3>Crit Op: ${esc(S.cfg.crit || '—')}${S.cfg.crit ? ib(opKey(S.cfg.crit), S.cfg.crit + ' reveal') : ''}</h3><p class="sm">${esc(cr ? cr[1] : 'Not determined.')}</p>${srcLine(pkKey())}</div>`;
     if (P.tac)
       h += `<div class="box"><h3>Tac Ops</h3>${[0, 1]
         .map(s => {
@@ -166,23 +166,22 @@ function renderPloy() {
           })
           .join('')}</div>`
       : '<p class="hint">No universal equipment selected.</p>';
-    h += `<p class="hint">Full text: ${lnk('kill-teams/' + (p.team && p.team !== 'custom' ? p.team : ''), 'team page')}</p></div>`;
+    h += `${srcLinks(p.team)}</div>`;
   });
   if (cpve())
     h += `<div class="pbox" style="--c:var(--npo)"><h3 style="font-size:24px">NPO datacards</h3><table class="vp"><thead><tr><th>Card</th><th>APL</th><th>Move</th><th>Save</th><th>W</th></tr></thead><tbody>${Object.values(
       NPOC,
     )
       .map(c => `<tr><td>${c[0]}</td><td>${c[1]}</td><td>${c[2]}"</td><td>${c[3]}</td><td>${c[4]}</td></tr>`)
-      .join('')}</tbody></table><p class="hint">Weapons and abilities: ${lnk('the-rules/the-missions', 'The Missions')}</p></div>`;
+      .join('')}</tbody></table>${srcLine('joint')}</div>`;
   if (nem()) h += nPloyExtra();
   el.innerHTML = h;
 }
 function renderRules() {
   const kz = KZ[S.cfg.kz],
-    P = PK();
-  const el = $('p-rules');
+    el = $('p-rules');
   el.innerHTML =
-    `<input type="search" id="rq" placeholder="Search rules, abilities, equipment …" aria-label="Search the rules" value="${esc(RQ)}"><p class="hint" id="rq0" hidden>Nothing found.</p><div id="rqk" hidden></div><p class="hint">Our own summaries. The official Games Workshop rules are binding (${xlnk(GWDL, 'Downloads on Warhammer Community')}); in case of differences, the official version applies. Full text on Wahapedia: ${lnk('the-rules/core-rules', 'Core Rules')} · ${lnk(kz.url, 'Killzones')} · ${lnk(P.url, P.n)} · ${lnk('the-rules/universal-equipment', 'Universal Equipment')}. As of: Core Book update Dec. 2026, ${esc(P.n)}.</p>
+    `<input type="search" id="rq" placeholder="Search rules, abilities, equipment …" aria-label="Search the rules" value="${esc(RQ)}"><p class="hint" id="rq0" hidden>Nothing found.</p><div id="rqk" hidden></div><p class="hint">Our own summaries. The official Games Workshop rules are binding (${xlnk(GWDL, 'Downloads on Warhammer Community')}); in case of differences, the official version applies.</p>${srcLine('core', 'equip', pkKey())}
  <h3>Sequence of a battle</h3><p>Four Turning Points (TP). Each TP has a Strategy phase and a Firefight phase, both in full and in this order.</p>
  <h3>Strategy phase</h3><ul><li><b>Initiative:</b> roll-off, the winner decides. Tie: the player who didn't have it in the previous TP. The player with the initiative activates first.</li><li><b>Ready:</b> TP1 +1CP each. Then +1CP with the initiative, +2CP without. Ready all operatives.</li><li><b>Gambits:</b> alternating from the initiative until both pass in succession. Each gambit once per TP.</li></ul>
  <h3>Firefight phase</h3><ul><li>Alternate activating one ready operative, starting with the initiative.</li><li><b>Order:</b> Engage (everything allowed, can counteract) or Conceal (no Shoot, no Charge, not a valid target while in cover).</li><li><b>Actions:</b> AP up to the APL, no action twice per activation. Then expended.</li><li><b>Counteract:</b> if one side has no ready operatives left, each turn it can have one expended operative with an Engage order perform a 1AP action for free (not Guard, max. 2" of movement, once per TP).</li></ul>

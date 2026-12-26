@@ -1,42 +1,7 @@
 /* rules/operative-abilities: Abilities of single operatives */
 /* ---------- operative abilities ---------- */
-const UACT = {
-  es: [['opt', 'Optics']],
-  fight: [['fla', 'Flail']],
-  mp: [
-    ['mia', 'Poisonous Miasma'],
-    ['vit', 'Putrescent Vitality'],
-  ],
-  bt: [['tra', 'Transfusion Ritual']],
-  imp: [['gfu', 'Gore-Fuel']],
-  inc: [['das', 'Dash and Spray']],
-  cher: [['ince', 'Incentivise']],
-  dca: [['tas', 'Trained Assassin']],
-  salv: [['med', 'Medikit']],
-  rvfe: [['lun', 'Toxic Lunge']],
-  rvve: [['dds', 'Distend Dorsal Sac']],
-  dkmd: [['dkm', 'Medikit']],
-  dksp: [['spo', 'Spot']],
-  dkvo: [['sig', 'Signal']],
-};
-const UTX = {
-  opt: "Until the start of its next activation, whenever it's shooting, enemy operatives cannot be obscured. Not within enemy control range.",
-  fla: 'Inflict D3+2 damage on each other operative (friendly ones too) visible to and within 2"; roll separately for each. An enemy operative also gains a Poison token if the D3 is a 3. Treated as a Fight action. Not with a Conceal order.',
-  mia: 'One enemy operative visible to and within 7", or a valid target, gains a Poison token; if it already has one, inflict 3 damage on it instead. Not within enemy control range.',
-  vit: 'One friendly operative visible to and within 3": roll 2D6. If the total is 7, it regains 7 lost wounds, otherwise lost wounds equal to the highest D6. Once per Turning Point, not within enemy control range.',
-  tra: 'Decrease its own Gore Tank to increase the Gore Tank of one other friendly Goremonger within 8". Not within enemy control range.',
-  gfu: 'Decrease its Gore Tank: all fleshskewer profiles have Severe until it uses the fleshskewer. Not within enemy control range.',
-  das: 'A free Dash and a free Shoot action with dual autopistols (focused), in any order. Not with a Conceal order, not within enemy control range.',
-  ince: 'SUPPORT. One other friendly Sanctifier visible to and within 2" (excluding Confessor, Death Cult Assassin, Miraculist and ORATOR) adds 1 to its APL stat until the end of its next activation. Not within enemy control range.',
-  tas: 'Change the order of this operative. Not within enemy control range.',
-  bur: 'Underground: set it up on your Tunnel, also within control range of enemy operatives; its Move stat is 2" lower until the end of the activation or counteraction. In the killzone and on your Tunnel: remove it, it is underground now. Not while it carries a marker.',
-  lun: 'One enemy operative visible to and within 2" (one within its control range, if there is any) suffers D3+2 damage and gains a Poison token. Underground: one enemy operative on your Tunnel.',
-  dds: 'Its venom bolt has Lethal 5+, 1 more Atk and no Range limit, until it has shot with it, performs this action again or burrows.',
-  dkm: 'One friendly Death Korps operative within its control range regains up to 2D3 lost wounds, but not one that was saved by Medic! in this Turning Point. Not within enemy control range.',
-  spo: 'SUPPORT. One enemy operative visible to it: until the end of the Turning Point, Death Korps operatives within 3" of the Spotter have Seek Light against it, and it cannot be obscured. Not within enemy control range.',
-  sig: 'SUPPORT. One other friendly Death Korps operative visible to and within 6" adds 1 to its APL stat until the end of its next activation. Not within enemy control range.',
-  med: 'One friendly Sanctifier within its control range regains up to 2D3 lost wounds. Not within enemy control range.',
-};
+const UACT = {};
+const UTX = {};
 function uaInfo(k) {
   const n = Object.values(UACT).concat(Object.values(UACTT)).flat().find(x => x[0] === k);
   return n ? { t: n[1], s: 'Unique action · 1AP', h: `<p>${esc(UTX[k])}</p>` } : null;
@@ -618,10 +583,8 @@ const ib = (k, lab) => {
   return `<button type="button" class="ib" data-a="info" data-k="${esc(k)}" aria-label="${t}" title="${t}">i</button>`;
 };
 const opKey = n => 'o|' + (pve() ? 'joint' : S.cfg.pack) + '|' + n;
-function srcLinks(team) {
-  const t = team && team !== 'custom' ? team : '';
-  return `<p class="hint isrc">${t && GWPDF[t] ? xlnk(GWPDF[t], 'Official team rules (PDF)') + ' · ' : xlnk(GWDL, 'Official downloads') + ' · '}${lnk('kill-teams/' + t, 'Full text on Wahapedia')}</p>`;
-}
+/* the last line of an info box about a kill team */
+const srcLinks = team => srcLine(team || '');
 function chText(pl, v, d) {
   if (pl === 'Combat Doctrine' && CDX[v]) return CDX[v] + ' ' + WRX.Balanced;
   if (pl === 'Adaptive Tactics' && CTX[v]) return CTX[v];
@@ -691,6 +654,6 @@ function opInfo(pk, n) {
     h += c ? `<p>${esc(c[1])}</p>` : `<p><b>Victory points:</b> ${esc(tc[3])}</p>`;
     h += `<p class="hint">Summary. You'll find the full text on your card from ${esc(P.n)}.</p>`;
   }
-  h += `<p class="hint">Each player scores no more than 6VP from one op.</p><p class="hint isrc">${lnk(P.url, P.n + ' on Wahapedia')} · ${xlnk(GWDL, 'Official downloads and update logs')}</p>`;
+  h += `<p class="hint">Each player scores no more than 6VP from one op.</p>${srcLine(pk)}`;
   return { t: n, s: c ? `Crit Op · ${esc(P.n)}` : `Tac Op · ${esc(tc[0])} · ${esc(P.n)}`, h };
 }

@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v48 (2026-12-26)
+- Artifact version: `1798328830-a397`
+- Artifact SHA-256: `0bd34fc98a5d37f3…`
+- Taps beside operatives with small bases select the operative. Info boxes: missing facts added (Counteract, Guard, Breach and others), source with date and last check. Code clean-up: one file per kill team and mission pack
+
 ## v47 (2026-12-26)
 - Artifact version: `1798325337-2c47`
 - Artifact SHA-256: `6a8026196660a4c1…`

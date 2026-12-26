@@ -464,7 +464,7 @@ T['nothing that is placed is forgotten'] = async () => {
   }, NOT);
   same(await miss(), [], 'placed according to the rules, but without an entry in src/rules/placing.js or TMKT in src/rules/tokens.js');
   await p.ev(() => { delete PLEQ.mines; delete PLOV['Plant Banner']; delete PLOV['gam:Ritual']; TMKT.goremonger = TMKT.goremonger.slice(1); });
-  same(await miss(), ['equipment Mines', 'Ritual', 'Plant Banner, action Plant Banner', 'goremonger: Gory Totem'], 'a missing entry is noticed');
+  same(await miss(), ['equipment Mines', 'Plant Banner, action Plant Banner', 'Ritual', 'goremonger: Gory Totem'], 'a missing entry is noticed');
 };
 T['questions switched off and on again'] = async () => {
   const p = await open({ size: 'phone', equip: [['ammo'], ['ammo']], step: 'pre-deploy' });
@@ -910,6 +910,12 @@ T['operatives: tapped'] = async () => {
     ok(l.includes(who), `${who} is meant with a tap ${dx},${dy} beside it: ` + l);
     await p.ev(() => KTK.setSel(null));
   }
+  /* the objective marker beside B1 can still be tapped */
+  const mk = await p.ev(() => { const q = KTK.marks().find(m => Math.hypot(m.x - 13, m.y - 5.77) < 2); return [q.x, q.y, 'mk:' + q.i]; });
+  await p.touchscreen.tap(...(await px(mk[0], mk[1])));
+  await p.waitForTimeout(120);
+  same(await p.ev(() => KTK.sel()), mk[2], 'a tap on the objective marker itself');
+  await p.ev(() => KTK.setSel(null));
   await p.touchscreen.tap(...(await px(13, 4.5)));
   await p.waitForTimeout(150);
   const x = await p.evaluate(() => document.getElementById('kzinfo').innerText);

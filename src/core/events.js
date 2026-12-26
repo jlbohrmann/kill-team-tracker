@@ -94,7 +94,7 @@ document.addEventListener('click', e => {
       T.on = true;
       T.i = +t.dataset.v || 0;
       T.md = TUTM[S.cfg.mode] ? S.cfg.mode : 'pvp';
-      if (ML(S.cfg.mode) === 'pvp' && TPK.includes(S.cfg.pack)) T.pk = S.cfg.pack;
+      if (ML(S.cfg.mode) === 'pvp' && PACKLIST.includes(S.cfg.pack)) T.pk = S.cfg.pack;
       toTop();
       break;
     }
@@ -601,6 +601,7 @@ document.addEventListener('input', e => {
 document.addEventListener('change', e => {
   const t = e.target,
     f = t.dataset.f;
+  if (t.id === 'lang') return setLang(t.value);
   if (t.dataset.df) {
     onDiceField(t);
     render();
