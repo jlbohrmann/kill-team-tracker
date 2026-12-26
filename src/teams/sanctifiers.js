@@ -4,7 +4,6 @@ const HF = ['Hand flamer', 'R', 4, 2, 3, 3, 'Range 6", Saturate, Torrent 1", Bla
   CS4 = ['Chainsword', 'M', 4, 4, 4, 5, ''];
 addTeam('sanctifiers', {
   data: {
-    upd: 'Feb. 2026',
     arch: ['Seek & Destroy', 'Security'],
     size: 11,
     tok: ['blaze'],

@@ -2,7 +2,6 @@
 const AP = ['Autopistol', 'R', 4, 4, 2, 3, 'Range 8"'];
 addTeam('goremonger', {
   data: {
-    upd: 'Oct. 2026',
     arch: ['Seek & Destroy', 'Recon'],
     size: 8,
     def: { cap8: 1 },

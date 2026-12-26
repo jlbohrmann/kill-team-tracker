@@ -37,7 +37,6 @@ const OPC = {
 const opTx = tp => [...new Set(opEv('Initiate Transmission', null, tp).map(e => e.m))];
 addPack('prelim', {
   n: 'Preliminary Ops (Core Book)',
-  url: 'the-rules/the-missions',
   kill: KT_A,
   prim: false,
   cards: false,
@@ -81,4 +80,4 @@ addPack('prelim', {
     },
   },
 });
-addPack('joint', { n: 'Joint Ops (co-op against NPOs)', url: 'the-rules/the-missions', kill: KT_A, prim: false, cards: false, crit: [], tac: null, hidden: true });
+addPack('joint', { n: 'Joint Ops (co-op against NPOs)', kill: KT_A, prim: false, cards: false, crit: [], tac: null, hidden: true });

@@ -2,7 +2,6 @@
    Map data: p = pieces [letter, (type,) x, y], g = grid rectangles, mk = markers [x, y, colour], dz = drop zones. y counts from the bottom edge. */
 KZ.gallowdark = {
   n: 'Gallowdark',
-  url: 'the-rules/killzones',
   d: 'Starship corridors on a board of about 27.7" × 23.9" (703 × 606 mm) with a 6×7 grid: walls, hatchways and pillars. Close Quarters rules.',
   act: [
     ['guard', 'Guard', 1],

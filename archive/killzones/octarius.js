@@ -2,7 +2,6 @@
    Map data: p = pieces [letter, (type,) x, y], g = grid rectangles, mk = markers [x, y, colour], dz = drop zones. y counts from the bottom edge. */
 KZ.octarius = {
   n: 'Octarius',
-  url: 'the-rules/killzones',
   d: 'Ork ruin world; Approved Ops 2025 contains maps for it.',
   act: [],
   rules: [['Terrain', 'Traits as per the map key and Wahapedia.']],

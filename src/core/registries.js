@@ -1,4 +1,4 @@
-/* core/registries: Lists of game modes and mission packs, kill team list, Wahapedia links */
+/* core/registries: Lists of game modes and mission packs, kill team list */
 /* game modes. like = the flow that it follows (pvp, pve, njo, nvs), n = name in the setup, pack = fixed mission pack, secret, secretItems: see EXTENDING.md */
 const MODES = {
   pvp: { n: 'Player vs player (Approved Ops)', like: 'pvp', secret: true, secretItems: ['ops', 'equip', 'tac'] },
@@ -18,7 +18,6 @@ const PACKS = {},
   OPSC = {},
   OPST = {},
   KZ3D = ['volkus'];
-const WH = 'https://wahapedia.ru/kill-team3/';
 const TEAMS = [
   [
     'Imperium',

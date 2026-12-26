@@ -16,7 +16,7 @@ KX.compile = function () {
     S.f = null;
     (S.ply || []).forEach(a => a.forEach(p => (p.nw = 0)));
     if (s.ph) S.ph = s.ph;
-    const r = s.fn ? s.fn() : null;
+    if (s.fn) s.fn();
     S.step = { who: s.who, h: typeof s.h === 'function' ? s.h() : s.h, b: typeof s.b === 'function' ? s.b() : s.b };
     if (s.f) S.f = typeof s.f === 'function' ? s.f() : s.f;
     if (SC.sbf) S.sb = SC.sbf(S);

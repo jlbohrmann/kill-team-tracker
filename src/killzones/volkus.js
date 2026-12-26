@@ -4,7 +4,6 @@
    dz = drop zones. y counts from the bottom edge. */
 KZ.volkus = {
   n: 'Volkus',
-  url: 'the-rules/killzones',
   d: 'Ruined hive city: 2 strongholds, 2 large ruins, 2 small ruins, 2× heavy rubble, 3× light rubble on 30" × 22".',
   act: [['door', 'Door Fight', 1]],
   rules: [

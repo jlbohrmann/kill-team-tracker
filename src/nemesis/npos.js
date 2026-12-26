@@ -647,4 +647,4 @@ const NINTR = [
   [13, 13, 'ambup'],
 ];
 /* Missionen. set: jo (Joint Ops), no (Nemesis Ops), amb/arc (Missionspakete). side: pve oder pvp.
-   The texts follow the official wording closely (same conditions, same order); full text via the Wahapedia link. */
+   The texts follow the official wording closely (same conditions, same order); full text via the link. */

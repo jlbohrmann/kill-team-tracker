@@ -22,7 +22,7 @@ function applyExt() {
     });
   each('teams', t => {
     if (!t || !t.slug || TEAM[t.slug]) return;
-    const { slug, group = 'Other', name = slug, pdf, alg, ...T } = t,
+    const { slug, group = 'Other', name = slug, alg, ...T } = t,
       named = l => (l || []).filter(x => x && x.k && x.n);
     if (T.tokens) T.tokens = named(T.tokens);
     if (T.markers) T.markers = named(T.markers);
@@ -35,7 +35,6 @@ function applyExt() {
     g0[1].push([String(name), slug]);
     g0[1].sort((a, b) => a[0].localeCompare(b[0]));
     TEAM[slug] = String(name);
-    if (pdf) GWPDF[slug] = pdf;
     if (alg) TALG[slug] = alg;
   });
   each('packs', (p, k) => {
@@ -45,7 +44,10 @@ function applyExt() {
     if (!p.hidden) PACKLIST.push(PACKLIST.shift());
   });
   each('killzones', (z, k) => {
-    if (z && !KZ[k]) KZ[k] = Object.assign({ url: 'the-rules/killzones', d: '', act: [], rules: [] }, z);
+    if (!z || KZ[k]) return;
+    const { src, ...x } = z;
+    if (src) SOURCES[k] = src;
+    KZ[k] = Object.assign({ d: '', act: [], rules: [] }, x);
   });
   each('equip', e => {
     if (Array.isArray(e) && e.length >= 4 && !EQUIP.find(x => x[0] === e[0])) EQUIP.push(e);

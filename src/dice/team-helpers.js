@@ -91,7 +91,7 @@ function teamRulesHtml() {
     const t = tdOf(s);
     if (!t) return;
     const p = S.cfg.p[s];
-    h += `<h3>Faction rules: ${esc(TEAM[p.team])}</h3>${on}<ul>${t.fac.map(f => `<li><b>${esc(f[0])}</b>${f[0] === 'Chapter Tactics' ? ib('cts|' + s, 'Explain Chapter Tactics') : ''}: ${esc(f[1])}${f[0] === 'Chapter Tactics' ? esc(frCtTxt(s)) + ctDet(ctAct(s)) : ''}</li>`).join('')}</ul><p class="sm">${GWPDF[p.team] ? xlnk(GWPDF[p.team], 'Official team rules (PDF)') + ' · ' : ''}${lnk('kill-teams/' + p.team, 'Full text on Wahapedia')} · as of ${esc(t.upd)}</p>`;
+    h += `<h3>Faction rules: ${esc(TEAM[p.team])}</h3>${on}<ul>${t.fac.map(f => `<li><b>${esc(f[0])}</b>${f[0] === 'Chapter Tactics' ? ib('cts|' + s, 'Explain Chapter Tactics') : ''}: ${esc(f[1])}${f[0] === 'Chapter Tactics' ? esc(frCtTxt(s)) + ctDet(ctAct(s)) : ''}</li>`).join('')}</ul>${srcLinks(p.team)}`;
   });
   return h;
 }

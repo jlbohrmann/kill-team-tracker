@@ -69,6 +69,7 @@ const K = (() => {
         'Broken vent and all gaps in the upper floors: Blocking (errata Nov. 2026)',
         'Stronghold A: the three barrels are Blocking and Heavy; the small broken parapets at the edge of the Vantage surface are Insignificant and Exposed (no base can be placed on them)',
         'Everything else: Heavy',
+        'For control range, the door and all parts less than 2" high are ignored when determining visibility',
         'Condensed and Garrisoned Stronghold apply here',
       ],
     ],
@@ -85,7 +86,7 @@ const K = (() => {
       [
         'Upper level: Ceiling and Vantage, for lines of sight as high as the first level of a stronghold',
         'Parapet on top: Light',
-        'Door: Accessible and Heavy',
+        'Door: Accessible and Heavy, ignored when determining visibility for control range; its viewpoint is Blocking',
         'Intact windows: Barred and Heavy',
         'Everything else: Heavy',
       ],
@@ -1794,7 +1795,7 @@ const K = (() => {
     return {
       t: 'Door',
       s: esc((p.lb ? p.lb + ' · ' : '') + (DESC[p.type] || ['?'])[0].replace(/ B$/, '') + ' · Terrain'),
-      h: `${S.cfg.kz === 'volkus' ? vdoorHtml() : '<ul class="rl"><li>Accessible and Heavy terrain.</li></ul>'}<p class="hint isrc">${lnk('the-rules/killzones/', 'Full text on Wahapedia')}</p>`,
+      h: `${S.cfg.kz === 'volkus' ? vdoorHtml() : '<ul class="rl"><li>Accessible and Heavy terrain.</li></ul>'}${srcLine(S.cfg.kz)}`,
     };
   }
   function info() {
@@ -1842,13 +1843,13 @@ const K = (() => {
     }
     const p = pieces.find(x => x.id === sel);
     if (!p) {
-      el.innerHTML = (mapLate() ? mapPick() : '') + tmkBox() + `<details class="fold kzr" data-k="kzr" ${OPEN.has('kzr') ? 'open' : ''}><summary><h3>Rules of Killzone ${esc(kz.n)}</h3></summary><ul class="sm">${kz.rules.map(r => `<li><b>${esc(r[0])}:</b> ${esc(r[1])}</li>`).join('')}</ul><p class="sm">${lnk(kz.url, 'Killzone rules on Wahapedia')}</p></details>`;
+      el.innerHTML = (mapLate() ? mapPick() : '') + tmkBox() + `<details class="fold kzr" data-k="kzr" ${OPEN.has('kzr') ? 'open' : ''}><summary><h3>Rules of Killzone ${esc(kz.n)}</h3></summary><ul class="sm">${kz.rules.map(r => `<li><b>${esc(r[0])}:</b> ${esc(r[1])}</li>`).join('')}</ul>${srcLine(S.cfg.kz)}</details>`;
       return;
     }
     const d = DESC[p.type] || ['Terrain', []],
       base = p.type === 'strongholdB' ? DESC.stronghold[1].concat(d[1].slice(1)) : d[1];
     const [x0, y0, x1, y1] = p.bb;
-    el.innerHTML = `<h3>${p.ras && p.lb ? esc(p.lb) + ' · ' : ''}${esc(d[0])}</h3>${p.fix ? '<p class="hint">The same piece on every Volkus map, only its place and rotation change. Simplified shape, sizes measured from a model of the terrain set.</p>' : p.ras ? '<p class="hint">Footprint and position from the official map, height estimated.</p>' : ''}<p class="sm"><b>Dimensions in the model (approximate):</b> ${f1(x1 - x0)} × ${f1(y1 - y0)}, height ${f1(p.top)}${p.r % 90 ? ' (rotated, outer dimensions)' : ''}${p.floors && p.floors.length ? ` · ${/^sterr$/.test(p.type) ? 'top' : 'upper floor' + (p.floors.length > 1 ? 's' : '')} at ${p.floors.map(f1).join(' and ')}` : ''}</p><p class="sm"><b>Distance to the edges:</b> left ${f1(x0)} · right ${f1(bw - x1)} · edge A ${f1(y0)} · edge B ${f1(bh - y1)} · centreline ${f1(clDist(p.bb))}</p><ul class="sm">${base.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="sm">${lnk(kz.url, 'Full text on Wahapedia')} · <button data-kz="desel" style="min-height:34px;padding:2px 10px">Deselect</button></p>`;
+    el.innerHTML = `<h3>${p.ras && p.lb ? esc(p.lb) + ' · ' : ''}${esc(d[0])}</h3>${p.fix ? '<p class="hint">The same piece on every Volkus map, only its place and rotation change. Simplified shape, sizes measured from a model of the terrain set.</p>' : p.ras ? '<p class="hint">Footprint and position from the official map, height estimated.</p>' : ''}<p class="sm"><b>Dimensions in the model (approximate):</b> ${f1(x1 - x0)} × ${f1(y1 - y0)}, height ${f1(p.top)}${p.r % 90 ? ' (rotated, outer dimensions)' : ''}${p.floors && p.floors.length ? ` · ${/^sterr$/.test(p.type) ? 'top' : 'upper floor' + (p.floors.length > 1 ? 's' : '')} at ${p.floors.map(f1).join(' and ')}` : ''}</p><p class="sm"><b>Distance to the edges:</b> left ${f1(x0)} · right ${f1(bw - x1)} · edge A ${f1(y0)} · edge B ${f1(bh - y1)} · centreline ${f1(clDist(p.bb))}</p><ul class="sm">${base.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="sm"><button data-kz="desel" style="min-height:34px;padding:2px 10px">Deselect</button></p>`;
   }
   function cmd(c, el) {
     idle = 0;

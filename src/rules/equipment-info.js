@@ -104,7 +104,7 @@ function eqInfo(k) {
     return {
       t: 'Equipment',
       s: 'Core Rules',
-      h: `<p>${esc(EQGEN)}</p><p class="hint isrc">${xlnk('https://assets.warhammer-community.com/eng_02-12_kt_key_downloads_universal_equipment-nyrjml8iwn-h7nplz9nod.pdf', 'Official universal equipment (PDF)')} · ${lnk('the-rules/universal-equipment', 'Full text on Wahapedia')}</p>`,
+      h: `<p>${esc(EQGEN)}</p>${srcLine('equip')}`,
     };
   const e = EQUIP.find(x => x[0] === k);
   const X = EQX[k];
@@ -112,7 +112,7 @@ function eqInfo(k) {
   return {
     t: e[1].replace(/^(Utility|Explosive): /, ''),
     s: 'Universal equipment' + (X && X.t ? ' · ' + esc(X.t) : ''),
-    h: `${X ? `<ul class="rl">${X.e.map(z => `<li>${z}</li>`).join('')}</ul>${X.n ? `<p class="hint">${esc(X.n)}</p>` : ''}` : `<p>${esc(e[3])}</p>`}<p class="hint isrc">${xlnk('https://assets.warhammer-community.com/eng_02-12_kt_key_downloads_universal_equipment-nyrjml8iwn-h7nplz9nod.pdf', 'Official universal equipment (PDF)')} · ${lnk('the-rules/universal-equipment', 'Full text on Wahapedia')}</p>`,
+    h: `${X ? `<ul class="rl">${X.e.map(z => `<li>${z}</li>`).join('')}</ul>${X.n ? `<p class="hint">${esc(X.n)}</p>` : ''}` : `<p>${esc(e[3])}</p>`}${srcLine('equip')}`,
   };
 }
 function feInfo(team, n) {
@@ -164,7 +164,7 @@ function infoContent(k) {
     return {
       t: q[0],
       s: ty === 'cr' ? 'Firefight Ploy · 1CP · Core Rules' : 'Approved Ops',
-      h: `<p>${esc(q[1])}</p>${r[1] === 'kill' ? killTable(true) : ''}<p class="hint isrc">${xlnk(GWDL, 'Official downloads')} · ${lnk(ty === 'cr' ? 'the-rules/core-rules' : PK().url, 'Full text on Wahapedia')}</p>`,
+      h: `<p>${esc(q[1])}</p>${r[1] === 'kill' ? killTable(true) : ''}${srcLine(ty === 'cr' ? CR + '#Ploys' : pkKey())}`,
     };
   }
   if (ty === 'ch') {

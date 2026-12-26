@@ -2,7 +2,6 @@
    Map data: p = pieces [letter, (type,) x, y], g = grid rectangles, mk = markers [x, y, colour], dz = drop zones. y counts from the bottom edge. */
 KZ.bheta = {
   n: 'Bheta-Decima',
-  url: 'the-rules/killzones',
   d: 'Industrial on 30" × 22": 2 short, 4 medium and 2 long gantries plus a Thermometric Condenser, with hazardous areas on the board.',
   act: [],
   rules: [

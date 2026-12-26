@@ -2,7 +2,6 @@
    Map data: p = pieces [letter, (type,) x, y], g = grid rectangles, mk = markers [x, y, colour], dz = drop zones. y counts from the bottom edge. */
 KZ.hivesprawl = {
   n: 'Hivesprawl',
-  url: 'the-rules/approved-ops-2026',
   d: '30" × 22" with 4 Manufactorum ruins, 4 ruin corners, 2 Galvanic Pylons, 2 Rockcrete Barricades, Capacitor Cluster, Shock Array and Generator Shrine (Combat Patrol Battlezone or Battlefields: Armageddon).',
   act: [],
   rules: [

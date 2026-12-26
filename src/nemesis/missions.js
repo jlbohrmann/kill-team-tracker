@@ -154,7 +154,7 @@ const NMIS = {
     a: 'The-Hidden-Enemy',
     tp: 0,
     vp: true,
-    pdf: NAMBPDF,
+    src: 'ambull',
     three: true,
     sum: 'Three-way battle: you eliminate assets and escape, Sentry NPOs hunt you, and the Ambull bursts from the ground.',
     setup: [
@@ -200,7 +200,7 @@ const NMIS = {
     a: 'Betrayal',
     tp: 5,
     kz: 'tombworld',
-    pdf: NARCPDF,
+    src: 'archivist',
     sum: 'With the Archivist as your ally, you retrieve an artefact from a vault. Sooner or later he betrays you.',
     setup: [
       'Set up 15 points of NPOs wholly within NPO territory but not within the Vault, each with a Conceal order',
@@ -339,7 +339,7 @@ const NMIS = {
     n: 'Decaying Generatorium',
     a: 'Decaying-Generatorium',
     tp: 4,
-    pdf: NAMBPDF,
+    src: 'ambull',
     third: 'amb',
     sum: 'Two kill teams siphon power cells while the Ambull and its Borewyrms attack both as a third party.',
     rules: [
@@ -380,7 +380,7 @@ const NMIS = {
     n: 'Negotiation',
     a: 'Negotiation',
     tp: 4,
-    pdf: NARCPDF,
+    src: 'archivist',
     third: 'arc',
     sum: 'Both teams recover infocores. The Archivist plays both sides against each other and helps whoever offers the most.',
     rules: [

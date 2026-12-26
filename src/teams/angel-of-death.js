@@ -30,7 +30,6 @@ const HBP = ['Heavy bolt pistol', 'R', 4, 3, 3, 4, 'Range 8", Piercing Crits 1']
   SBM = ['Stalker bolt rifle (mobile)', 'R', 4, 3, 3, 4, ''];
 addTeam('angel-of-death', {
   data: {
-    upd: 'Aug. 2026',
     arch: ['Seek & Destroy', 'Security'],
     size: 6,
     sel: '1 leader (Assault Intercessor Sergeant, Intercessor Sergeant or Space Marine Captain) and 5 from Assault Intercessor Grenadier, Assault Intercessor Warrior, Eliminator Sniper, Heavy Intercessor Gunner, Intercessor Gunner, Intercessor Warrior. Other than Warriors, each only once.',

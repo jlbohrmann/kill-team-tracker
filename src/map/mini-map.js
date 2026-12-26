@@ -61,7 +61,7 @@ function miniMap(id) {
     a = zoneRgb(lowZone(L)),
     b = zoneRgb(1 - lowZone(L)),
     R = (x0, y0, x1, y1, c) => `<rect x="${x0}" y="${h - y1}" width="${x1 - x0}" height="${y1 - y0}" fill="rgba(${c})"/>`;
-  let z = '';
+  let z;
   if (L.zn) {
     const pal = nemZn();
     z = L.zn.map(q => (pal[q[4]] ? `<rect x="${q[0]}" y="${h - q[3]}" width="${q[2] - q[0]}" height="${q[3] - q[1]}" fill="${pal[q[4]]}"/>` : '')).join('');

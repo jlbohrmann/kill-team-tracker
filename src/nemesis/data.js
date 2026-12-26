@@ -1,8 +1,5 @@
 /* nemesis/data: Nemesis Dossier: sizes, allegiances, weapons, traits, behaviours, and small helpers of these modes */
-/* ===== Nemesis Dossier (Kill Team: Nemesis Operatives, Mai 2026) – Daten ===== */
-const NEMURL = 'the-rules/nemesis-operatives/';
-const NAMBPDF = 'https://assets.warhammer-community.com/eng_ambull_mission_pack-fxyqry76tu-hy0r3phikw.pdf';
-const NARCPDF = 'https://assets.warhammer-community.com/eng_the_archivist_mission_pack-izuueemzxv-hjug8aifii.pdf';
+/* ===== Nemesis Dossier (Kill Team: Nemesis Operatives, May 2026) ===== */
 const NSZ = {
   S: { n: 'Small', ctl: 4, mv: 6, sv: 4, w: 35, ws: 2 },
   M: { n: 'Medium', ctl: 5, mv: 6, sv: 4, w: 50, ws: 2 },
@@ -299,7 +296,7 @@ const BEHN = {
 };
 
 /* ===== Nemesis Dossier: modes Joint Ops (njo) and Nemesis/Adversary Ops (nvs) ===== */
-PACKS.nemo = { n: 'Nemesis Ops', url: NEMURL, kill: KT_A, prim: false, cards: false, crit: [], tac: null };
+PACKS.nemo = { n: 'Nemesis Ops', kill: KT_A, prim: false, cards: false, crit: [], tac: null };
 const nem = () => ML(S.cfg.mode) === 'njo' || ML(S.cfg.mode) === 'nvs';
 const njo = () => ML(S.cfg.mode) === 'njo',
   nvs = () => ML(S.cfg.mode) === 'nvs',
@@ -319,5 +316,6 @@ const nShuf = a => {
   return a;
 };
 const nDeck = n => ({ pile: nShuf(Array.isArray(n) ? n.slice() : Array.from({ length: n }, (_, i) => i + 1)), disc: [] });
-const nLink = (a, t) => lnk(NEMURL + (a ? '#' + a : ''), t || 'Nemesis Operatives on Wahapedia');
+/* source of a mission: src of the mission, otherwise the Nemesis Dossier; a = place on the page */
+const nSrc = M => srcLine((M.src || 'nemo') + (M.a ? ':#' + M.a : ''));
 const modeOpts = c => Object.entries(MODES).map(([k, { n }]) => `<option value="${k}" ${c === k ? 'selected' : ''}>${esc(n || k)}</option>`).join('');

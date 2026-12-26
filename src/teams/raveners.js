@@ -3,7 +3,6 @@ const PT = ['Pincer tail', 'R', 4, 3, 3, 4, 'Range 3", Silent'],
   ST = ['Scything talons', 'M', 5, 3, 4, 5, ''];
 addTeam('raveners', {
   data: {
-    upd: 'Oct. 2026',
     arch: ['Infiltration', 'Seek & Destroy'],
     size: 5,
     ast: { fgt: 1 },

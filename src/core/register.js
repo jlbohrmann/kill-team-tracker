@@ -10,8 +10,9 @@ const teamTables = () => ({
 });
 /* a mission pack. sh = short name for its maps, hidden = not in the list; its maps belong to the killzone (OFFL, src/killzones) */
 function addPack(k, P) {
-  const { OPX: x, OPSC: c, OPST: t, ...p } = P;
-  PACKS[k] = Object.assign({ url: 'the-rules/the-missions', kill: KT_A, prim: true, cards: true, crit: [], tac: null }, p);
+  const { OPX: x, OPSC: c, OPST: t, src, ...p } = P;
+  if (src) SOURCES[k] = src;
+  PACKS[k] = Object.assign({ kill: KT_A, prim: true, cards: true, crit: [], tac: null }, p);
   if (!p.hidden) PACKLIST.unshift(k);
   if (x) OPX[k] = x;
   Object.assign(OPSC, c);
@@ -20,8 +21,9 @@ function addPack(k, P) {
 const TMH = {};
 function addTeam(slug, T) {
   const { byTeam, byName } = teamTables();
+  if (T.src) SOURCES[slug] = T.src;
   if (T.data) {
-    T.data = Object.assign({ upd: '', arch: [], size: 0, sel: '', fac: [], ops: [], ploys: [], eq: [] }, T.data);
+    T.data = Object.assign({ arch: [], size: 0, sel: '', fac: [], ops: [], ploys: [], eq: [] }, T.data);
     T.data.ops.forEach(o => {
       o.wp = o.wp || [];
       o.ab = o.ab || [];

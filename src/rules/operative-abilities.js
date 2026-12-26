@@ -583,10 +583,8 @@ const ib = (k, lab) => {
   return `<button type="button" class="ib" data-a="info" data-k="${esc(k)}" aria-label="${t}" title="${t}">i</button>`;
 };
 const opKey = n => 'o|' + (pve() ? 'joint' : S.cfg.pack) + '|' + n;
-function srcLinks(team) {
-  const t = team && team !== 'custom' ? team : '';
-  return `<p class="hint isrc">${t && GWPDF[t] ? xlnk(GWPDF[t], 'Official team rules (PDF)') + ' · ' : xlnk(GWDL, 'Official downloads') + ' · '}${lnk('kill-teams/' + t, 'Full text on Wahapedia')}</p>`;
-}
+/* the last line of an info box about a kill team */
+const srcLinks = team => srcLine(team || '');
 function chText(pl, v, d) {
   if (pl === 'Combat Doctrine' && CDX[v]) return CDX[v] + ' ' + WRX.Balanced;
   if (pl === 'Adaptive Tactics' && CTX[v]) return CTX[v];
@@ -656,6 +654,6 @@ function opInfo(pk, n) {
     h += c ? `<p>${esc(c[1])}</p>` : `<p><b>Victory points:</b> ${esc(tc[3])}</p>`;
     h += `<p class="hint">Summary. You'll find the full text on your card from ${esc(P.n)}.</p>`;
   }
-  h += `<p class="hint">Each player scores no more than 6VP from one op.</p><p class="hint isrc">${lnk(P.url, P.n + ' on Wahapedia')} · ${xlnk(GWDL, 'Official downloads and update logs')}</p>`;
+  h += `<p class="hint">Each player scores no more than 6VP from one op.</p>${srcLine(pk)}`;
   return { t: n, s: c ? `Crit Op · ${esc(P.n)}` : `Tac Op · ${esc(tc[0])} · ${esc(P.n)}`, h };
 }

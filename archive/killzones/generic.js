@@ -2,7 +2,6 @@
    Map data: p = pieces [letter, (type,) x, y], g = grid rectangles, mk = markers [x, y, colour], dz = drop zones. y counts from the bottom edge. */
 KZ.generic = {
   n: 'Without a killzone set',
-  url: 'the-rules/killzones',
   d: 'Any terrain on 30" × 22" with the general terrain rules.',
   act: [],
   rules: [['Terrain', 'Before the game, agree which pieces are Heavy, Light or Vantage.']],

@@ -51,7 +51,6 @@ const opScan = (s, tp) => {
 addPack('ao26', {
   sh: 'AO 2026',
   n: 'Approved Ops 2026',
-  url: 'the-rules/approved-ops-2026',
   kill: KT_B,
   prim: true,
   cards: true,

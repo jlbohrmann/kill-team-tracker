@@ -1,7 +1,6 @@
 /* teams/plague-marines: Plague Marines: datacards, ploys, equipment, Poison and what the app does with them */
 addTeam('plague-marines', {
   data: {
-    upd: 'Oct. 2026',
     arch: ['Seek & Destroy', 'Security'],
     size: 6,
     def: { dr: 1 },

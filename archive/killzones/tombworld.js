@@ -2,7 +2,6 @@
    Map data: p = pieces [letter, (type,) x, y], g = grid rectangles, mk = markers [x, y, colour], dz = drop zones. y counts from the bottom edge. */
 KZ.tombworld = {
   n: 'Tomb World',
-  url: 'the-rules/killzones',
   d: 'Necron tomb world on a board of about 27.7" × 23.9" with a 6×7 grid: walls, hatchways (portals), breach points, sarcophagus, debris and teleport pads.',
   act: [
     ['guard', 'Guard', 1],

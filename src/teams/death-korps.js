@@ -3,7 +3,6 @@ const LG = ['Lasgun', 'R', 4, 4, 2, 3, ''],
   BY = ['Bayonet', 'M', 3, 4, 2, 3, ''];
 addTeam('death-korps', {
   data: {
-    upd: 'Apr. 2026',
     arch: ['Security', 'Seek & Destroy'],
     size: 14,
     sel: '1 Watchmaster, 4 Troopers and 9 from Bruiser, Confidant, Gunner (flamer, grenade launcher, meltagun, plasma gun: each once), Medic, Sapper, Sniper, Spotter, Trooper, Veteran, Vox-operator, Zealot. Other than Troopers, each only once. Up to four times, instead of one of the 4 Troopers, a Death Korps ploy can be selected that costs 0CP for the battle.',

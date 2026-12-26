@@ -2,7 +2,6 @@
 addPack('ao24', {
   sh: 'AO 2024',
   n: 'Approved Ops 2024',
-  url: 'the-rules/the-missions',
   kill: KT_A,
   prim: true,
   cards: false,

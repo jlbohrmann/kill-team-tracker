@@ -65,7 +65,6 @@ function opDomUse(s, tp) {
 addPack('ao25', {
   sh: 'AO 2025',
   n: 'Approved Ops 2025',
-  url: 'the-rules/approved-ops-2025',
   kill: KT_A,
   prim: true,
   cards: true,

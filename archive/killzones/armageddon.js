@@ -2,7 +2,6 @@
    Map data: p = pieces [letter, (type,) x, y], g = grid rectangles, mk = markers [x, y, colour], dz = drop zones. y counts from the bottom edge. */
 KZ.armageddon = {
   n: 'Armageddon',
-  url: 'the-rules/killzones',
   d: '30" × 22" with 2 bunkers, one large and 2 small ruins, 3 heavy wrecks, 3 light wrecks and 4 light debris.',
   act: [['bfight', 'Bunker Fight', 1]],
   rules: [
