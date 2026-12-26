@@ -464,7 +464,7 @@ T['nothing that is placed is forgotten'] = async () => {
   }, NOT);
   same(await miss(), [], 'placed according to the rules, but without an entry in src/rules/placing.js or TMKT in src/rules/tokens.js');
   await p.ev(() => { delete PLEQ.mines; delete PLOV['Plant Banner']; delete PLOV['gam:Ritual']; TMKT.goremonger = TMKT.goremonger.slice(1); });
-  same(await miss(), ['equipment Mines', 'Ritual', 'Plant Banner, action Plant Banner', 'goremonger: Gory Totem'], 'a missing entry is noticed');
+  same(await miss(), ['equipment Mines', 'Plant Banner, action Plant Banner', 'Ritual', 'goremonger: Gory Totem'], 'a missing entry is noticed');
 };
 T['questions switched off and on again'] = async () => {
   const p = await open({ size: 'phone', equip: [['ammo'], ['ammo']], step: 'pre-deploy' });

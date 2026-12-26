@@ -46,8 +46,7 @@ details.box>summary,details.sm>summary,details.fold>summary{padding:6px 0;min-he
 #phase{font-family:var(--hd);font-size:18px;font-weight:600;color:var(--mut)}
 #top .sp{flex:1}
 #top button{min-height:40px;padding:6px 12px}
-#top #lang{flex:0 0 auto;width:auto;min-height:40px;padding:4px 6px;font-weight:600}
-@media(max-width:520px){#top .in{gap:8px;padding:8px 12px}#top button{padding:6px 9px}#top .in>*{order:3}#top .in>h1{order:0}#top #tps{order:1}#top #lang{order:2;margin-left:auto;min-height:34px;padding:2px 4px;font-size:14px}}
+@media(max-width:520px){#top .in{gap:8px;padding:8px 12px}#top button{padding:6px 9px}#top .in>*{order:3}#top .in>h1{order:0}#top #tps{order:1}}
 @media(max-width:700px){#top{position:static}#top h1{font-size:22px}#tps i{width:20px}}@media(max-height:500px){#top{position:static}}
 #score{max-width:1400px;margin:auto;padding:14px 16px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:stretch}
 .pl{background:var(--pan);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:10px;padding:10px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 16px;align-items:center;align-content:start}
@@ -295,7 +294,7 @@ button.fd-b.fd-hl{border-color:#e3b55b;box-shadow:inset 0 0 0 1px #e3b55b}
 /* phone: title and phase in the first line, all buttons in the second (.sp is the line break) */
 @media(max-width:520px){#top #tps{display:none}#top #phase{order:1;margin-left:auto;font-size:15px}#top .sp{order:2;flex:0 0 100%;margin-top:-8px}#top #b-tut,#top #b-setup{flex:1;white-space:nowrap}}
 .acts.wide{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
-.nadds,.nsel{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:8px;margin:8px 0}
+.nadds{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:8px;margin:8px 0}
 .nadd{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px}.nadd.on{border-color:var(--ok);background:rgba(156,194,91,.1)}
 .nadd .nn b,.nr .nn b{overflow-wrap:anywhere}.nadd .ns{grid-column:1;font-size:14px;color:var(--mut)}.nadd .nc{grid-column:2;grid-row:1/3;display:flex;align-items:center;gap:6px}.nadd .nc>b{min-width:20px;text-align:center}.nadd .nc button{width:44px;padding:0}
 .nr{display:grid;gap:6px;align-content:start;border:1px solid var(--line);border-radius:10px;padding:8px 10px}.nr .nn{display:flex;gap:8px;align-items:center}.nr .nn b{flex:1;min-width:0}.nr .nn button{width:44px;padding:0;flex:none}.nr .ckl{align-items:flex-start}
@@ -426,9 +425,95 @@ h4.ask{font-size:17px;margin:12px 0 4px}
 <div id="info" hidden><div class="ibk" data-a="info-x"></div><div class="icard" role="dialog" aria-modal="true" aria-labelledby="info-t"><button type="button" class="ix" data-a="info-x" aria-label="Close">✕</button><button type="button" class="iback mini" data-a="info-back" hidden>← Back</button><p class="isub" id="info-s"></p><h3 id="info-t"></h3><div id="info-b"></div></div></div>
 <button type="button" id="b-up" data-a="totop" hidden>↑ To the sequence</button>
 <script>
-/* EXTENSIONS: add new kill teams, mission packs, killzones, equipment or game modes here without touching the engine.
-   Format and examples: EXTENDING.md in the app repository. Texts can be given as {de:'…',en:'…'}. Empty by default. */
-window.KTX=window.KTX||{teams:[],packs:{},killzones:{},equip:[],modes:{}};
+/* core/ktx: EXTENSIONS: new kill teams, mission packs, killzones, equipment, game modes and languages that come from outside of src/. Format and examples: EXTENDING.md */
+window.KTX = window.KTX || { teams: [], packs: {}, killzones: {}, equip: [], modes: {} };
+window.KTX.langs = window.KTX.langs || {};
+/* core/lang: other languages. The code stays English; a language is one file with a dictionary (src/lang/<key>.js), applied to every text on its way to the screen */
+/* window.KTX.langs.de = { n: 'Deutsch', t: { 'English text': 'translation', 'Turning Point {1} of {2}': '…{1}…{2}…' }, kw: { ca: 'Gegenangriff\\w*' } }
+   t = whole texts between two tags; {1}, {2} … stand for anything and are translated themselves. t can also be a function (tools/test-lang.cjs).
+   kw = how a keyword of rules/keywords is written in this language (regular expression). What is missing stays English. Guide: EXTENDING.md, "Languages".
+   As long as no language is registered, nothing here runs and the setup shows no choice. */
+const LANGS = window.KTX.langs || {};
+const LANG = (() => {
+  try {
+    const k = localStorage.getItem('kt-lang');
+    return Object.hasOwn(LANGS, k) ? k : '';
+  } catch (e) {
+    return '';
+  }
+})();
+const setLang = k => {
+  localStorage.setItem('kt-lang', k);
+  location.reload();
+};
+/* a text in the chosen language */
+const tr = (() => {
+  if (!LANG) return s => s;
+  const { t = {} } = LANGS[LANG];
+  if (typeof t === 'function') return t;
+  const pats = Object.keys(t)
+      .filter(k => /\{\d\}/.test(k))
+      .sort((a, b) => b.length - a.length)
+      .map(k => ({ v: t[k], n: k.match(/\{\d\}/g), re: new RegExp('^' + k.split(/\{\d\}/).map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('(.+?)') + '$') })),
+    done = new Map();
+  const one = s => {
+    if (Object.hasOwn(t, s)) return t[s];
+    for (const p of pats) {
+      const m = p.re.exec(s);
+      if (m) return p.v.replace(/\{\d\}/g, x => (p.n.includes(x) ? tr(m[p.n.indexOf(x) + 1]) : x));
+    }
+    return s;
+  };
+  return s => {
+    if (!done.has(s)) done.set(s, /[A-Za-z]/.test(s) ? s.replace(/^(\s*)([^]*?)(\s*)$/, (_, a, x, b) => a + one(x.replace(/\s+/g, ' ')) + b) : s);
+    return done.get(s);
+  };
+})();
+/* node -> the translation we wrote, so that it is not translated again; the keyword marker adds the parts into which it splits a text */
+const LANGDONE = new WeakMap();
+if (LANG) {
+  document.documentElement.lang = LANG;
+  const ours = LANGDONE,
+    ATT = ['title', 'aria-label', 'placeholder', 'label'];
+  const text = n => {
+    if (ours.get(n) === n.nodeValue || !/[A-Za-z]/.test(n.nodeValue) || (n.parentElement && n.parentElement.closest('script,style,textarea,[translate=no]'))) return;
+    const v = tr(n.nodeValue);
+    ours.set(n, v);
+    if (v !== n.nodeValue) n.nodeValue = v;
+  };
+  const attr = (e, a) => {
+    const v = e.getAttribute(a),
+      o = ours.get(e) || {};
+    if (!v || o[a] === v) return;
+    o[a] = tr(v);
+    ours.set(e, o);
+    if (o[a] !== v) e.setAttribute(a, o[a]);
+  };
+  const walk = n => {
+    if (n.nodeType === 3) return text(n);
+    if (n.nodeType !== 1) return;
+    [n, ...n.querySelectorAll('[' + ATT.join('],[') + ']')].forEach(e => ATT.forEach(a => attr(e, a)));
+    const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT);
+    while (w.nextNode()) text(w.currentNode);
+  };
+  /* before the next picture, and before the keywords are marked (rules/keywords waits for that) */
+  new MutationObserver(l => l.forEach(m => (m.type === 'childList' ? m.addedNodes.forEach(walk) : m.type === 'attributes' ? attr(m.target, m.attributeName) : text(m.target)))).observe(document.documentElement, {
+    childList: true,
+    subtree: true,
+    characterData: true,
+    attributes: true,
+    attributeFilter: ATT,
+  });
+  walk(document.documentElement);
+  /* the labels on the maps are drawn */
+  const C = CanvasRenderingContext2D.prototype;
+  ['fillText', 'strokeText', 'measureText'].forEach(k => {
+    const f = C[k];
+    C[k] = function (s, ...a) {
+      return f.call(this, tr(String(s)), ...a);
+    };
+  });
+}
 /* v17: door openings in ruin walls widened to 1.75" (a 40mm base fits), 1-2 cell slits in wall lines closed,
    hatchway / breach clusters found for labels. rects: [x0,y0,x1,y1,type,piece] in inches on a 0.25" grid. */
 function doorFix(rects, widen) {
@@ -2347,13 +2432,13 @@ const opTall = (n, mm) => ((HTN.find(([r]) => r.test(n)) || HTB.find(([b]) => mm
 </script>
 <script>
 {
-/* core/registries: Lists of game modes and mission packs, kill team list, Wahapedia links */
-/* ===== Registries (future-proof): modes, packs, killzones. Built-in modes map to themselves; an added mode says which built-in flow it follows (like). See EXTENDING.md ===== */
+/* core/registries: Lists of game modes and mission packs, kill team list */
+/* game modes. like = the flow that it follows (pvp, pve, njo, nvs), n = name in the setup, pack = fixed mission pack, secret, secretItems: see EXTENDING.md */
 const MODES = {
-  pvp: { like: 'pvp', secret: true, secretItems: ['ops', 'equip', 'tac'] },
-  pve: { like: 'pve' },
-  njo: { like: 'njo' },
-  nvs: { like: 'nvs', secret: true, secretItems: ['ops', 'equip', 'strat'] },
+  pvp: { n: 'Player vs player (Approved Ops)', like: 'pvp', secret: true, secretItems: ['ops', 'equip', 'tac'] },
+  pve: { n: 'Co-op/solo against NPOs (Core Book)', like: 'pve' },
+  njo: { n: 'Nemesis Dossier: Joint Ops (co-op/solo)', like: 'njo' },
+  nvs: { n: 'Nemesis Dossier: Nemesis & Adversary Ops (PvP)', like: 'nvs', secret: true, secretItems: ['ops', 'equip', 'strat'] },
 };
 const ML = m => {
   const d = MODES[m];
@@ -2367,7 +2452,6 @@ const PACKS = {},
   OPSC = {},
   OPST = {},
   KZ3D = ['volkus'];
-const WH = 'https://wahapedia.ru/kill-team3/';
 const TEAMS = [
   [
     'Imperium',
@@ -2463,7 +2547,98 @@ const TALG = {
 const teamAlg = s => TALG[s] || TALG[(TEAMS.find(([, l]) => l.some(t => t[1] === s)) || [])[0]] || '';
 const TEAM = {};
 TEAMS.forEach(([g, l]) => l.forEach(([n, s]) => (TEAM[s] = n)));
-const teamUrl = s => (s && TEAM[s] ? WH + 'kill-teams/' + s : WH + 'nav.html');
+/* data/sources: where the rules come from: version and link of every official document, second full text, date of the last check. The only place with such links */
+/* The texts of the app are our own words. Every info box names its document by the key here (srcLine). Monthly check: `python3 tools/sources.py` compares
+   this table with the current official downloads; how to go on from there: EXTENDING.md, "Sources". */
+/* second full text, for reading more; another website = another address and the last column but one, no website = url: '' */
+const WEB = { n: 'Wahapedia', url: 'https://wahapedia.ru/kill-team3/' };
+/* the official downloads: page and address of the files */
+const GWDL = 'https://www.warhammer-community.com/en-gb/downloads/kill-team/';
+const GWFILE = 'https://assets.warhammer-community.com/';
+/* key: [title, date of the official version, its file, page of the second full text, last time our texts were compared with it] */
+const SOURCES = {
+  /* core rules, terrain and weapon rules. The Core Book is no free download, its update log is */
+  core: ['Core Book with update log', '2026-12-02', 'eng_02-12_kt_key_downloads_core_rules_update_log-jkflhrcqzs-zcnt2bj4j3.pdf', 'the-rules/', '2026-12-26'],
+  equip: ['Universal Equipment', '2026-12-02', 'eng_02-12_kt_key_downloads_universal_equipment-nyrjml8iwn-h7nplz9nod.pdf', 'the-rules/universal-equipment', '2026-12-26'],
+  /* mission packs, by the key in PACKS */
+  prelim: ['Core Book with update log', '2026-12-02', 'eng_02-12_kt_key_downloads_core_rules_update_log-jkflhrcqzs-zcnt2bj4j3.pdf', 'the-rules/the-missions', '2026-12-23'],
+  joint: ['Core Book with update log', '2026-12-02', 'eng_02-12_kt_key_downloads_core_rules_update_log-jkflhrcqzs-zcnt2bj4j3.pdf', 'the-rules/the-missions', '2026-12-23'],
+  ao24: ['Approved Ops 2024 with update log', '2026-12-02', 'eng_02-12_kt_key_downloads_approved_ops_update_log-rceka2kege-xjccqr1ikd.pdf', 'the-rules/the-missions', '2026-12-23'],
+  ao25: ['Approved Ops 2025 with update log', '2026-12-02', 'eng_02-12_kt_key_downloads_approved_ops_update_log-rceka2kege-xjccqr1ikd.pdf', 'the-rules/approved-ops-2025', '2026-12-23'],
+  ao26: ['Approved Ops 2026, Tournament Companion', '2026-12-09', 'eng_09-12_kill_team_approved_ops_2026_key_downloads_tournament_companion-vhztk7wb6x-msxmxtfjb5.pdf', 'the-rules/approved-ops-2026', '2026-12-23'],
+  nemo: ['Nemesis Dossier with update log', '2026-08-26', 'eng_mission_packs_update_log-51t6hsixc0-buxngu8xav.pdf', 'the-rules/nemesis-operatives/', '2026-12-23'],
+  ambull: ['Ambull mission pack', '2026-05-06', 'eng_ambull_mission_pack-fxyqry76tu-hy0r3phikw.pdf', 'the-rules/nemesis-operatives/', '2026-12-23'],
+  archivist: ['Archivist mission pack', '2026-05-06', 'eng_the_archivist_mission_pack-izuueemzxv-hjug8aifii.pdf', 'the-rules/nemesis-operatives/', '2026-12-23'],
+  /* killzones, by the key in KZ */
+  volkus: ['Core Book with update log', '2026-12-02', 'eng_02-12_kt_key_downloads_core_rules_update_log-jkflhrcqzs-zcnt2bj4j3.pdf', 'the-rules/killzones/', '2026-12-26'],
+  /* kill teams, by their key in TEAMS (also the name of the page). No check date = the app has no rules of this team yet */
+  'angel-of-death': ['Angels of Death team rules', '2026-08-26', 'eng_26-08_killteam_angels_of_death_online_rules-1rwlnicmkz-qjtykwlybg.pdf', 'kill-teams/angel-of-death', '2026-12-23'],
+  battleclade: ['Battleclade team rules', '2026-08-26', 'eng_battleclade_online_rules-crotgv4bz2-4lvylnxlku.pdf', 'kill-teams/battleclade', ''],
+  'celestian-insidiants': ['Celestian Insidiants team rules', '2026-12-02', 'eng_02-12_kt_team_rules_celestian_insidiants-u9semoghkr-rkv7lkdmaf.pdf', 'kill-teams/celestian-insidiants', ''],
+  'death-korps': ['Death Korps team rules', '2026-04-29', 'eng_29-04_kill_team_team_rules_death_korps-t7f9rdqq5a-uzoyjhayvf.pdf', 'kill-teams/death-korps', '2026-12-25'],
+  deathwatch: ['Deathwatch team rules', '2026-12-02', 'eng_02-12_kt_team_rules_deathwatch-qxpeepdfhx-ztib6txakz.pdf', 'kill-teams/deathwatch', ''],
+  'elucidian-starstrider': ['Elucidian Starstriders team rules', '2026-12-02', 'eng_02-12_kt_team_rules_elucidian_starstriders-3u1zcpujoa-gepamoltkb.pdf', 'kill-teams/elucidian-starstrider', ''],
+  'exaction-squad': ['Exaction Squad team rules', '2026-10-28', 'eng_28-10_kill_team_team_rules_exaction_squad-k74wxsnlnw-zyou5llnox.pdf', 'kill-teams/exaction-squad', ''],
+  'hunter-clade': ['Hunter Clade team rules', '2026-10-28', 'eng_28-10_kill_team_team_rules_hunter_clade-il3f52n0it-vhedoh7wxc.pdf', 'kill-teams/hunter-clade', ''],
+  'imperial-navy-breacher': ['Imperial Navy Breachers team rules', '2026-12-02', 'eng_02-12_kill_team_team_rules_imperial_navy_breachers-e8pz95sg80-n949wv0uht.pdf', 'kill-teams/imperial-navy-breacher', ''],
+  'inquisitorial-agent': ['Inquisitorial Agents team rules', '2026-12-02', 'eng_02-12_kt_team_rules_inquisitorial_agents_online_rules-zkyu3ofz96-omof4qhenj.pdf', 'kill-teams/inquisitorial-agent', ''],
+  kasrkin: ['Kasrkin team rules', '2026-04-29', 'eng_29-04_kt_teamrules_kasrkin-9s2gsy4iq7-hexyjwjqrx.pdf', 'kill-teams/kasrkin', ''],
+  'legion-of-the-damned': ['Legion of the Damned team rules', '2026-12-09', 'eng_09-12_kill_team_team_rules_legion_of_the_damned-wj2pzgsick-ozvjapek9i.pdf', 'kill-teams/legion-of-the-damned', ''],
+  novitiates: ['Novitiates team rules', '2026-10-28', 'eng_28-10_kill_team_team_rules_novitiates-fbgjxsr6jr-n9u67y9fqg.pdf', 'kill-teams/novitiates', ''],
+  'phobos-strike-team': ['Phobos Strike Team team rules', '2026-10-28', 'eng_28-10_kill_team_team_rules_phobos_strike_team-znmntb2b4z-ggsfs2pgba.pdf', 'kill-teams/phobos-strike-team', ''],
+  ratlings: ['Ratlings team rules', '2026-12-02', 'eng_02-12_kill_team_team_rules_ratlings-mcwb10vhdu-5taehpo65u.pdf', 'kill-teams/ratlings', ''],
+  sanctifiers: ['Sanctifiers team rules', '2026-02-25', 'eng_25-02_kt_teamrules_sanctifiers-3vpsecfbfe-vclbyfaed7.pdf', 'kill-teams/sanctifiers', '2026-12-23'],
+  'scout-squad': ['Scout Squad team rules', '2026-12-02', 'eng_02-12_kill_team_team_rules_scout_squad-ypsc7zp9g9-laxgtgda9k.pdf', 'kill-teams/scout-squad', ''],
+  'spectre-squad': ['Spectre Squad team rules', '2026-10-28', 'eng_28-10_kill_team_team_rules_spectre_squad-tjajenyi2s-jtwwg4lnyv.pdf', 'kill-teams/spectre-squad', ''],
+  'tempestus-aquilons': ['Tempestus Aquilons team rules', '2026-08-26', 'eng_tempestus_aquilons_online_rules-ulwuv6xiox-urjoo7nn95.pdf', 'kill-teams/tempestus-aquilons', ''],
+  'wolf-scouts': ['Wolf Scouts team rules', '2026-12-02', 'eng_02-12_kill_team_team_rules_wolf_scouts-peqm4j54jo-qebzpvsikv.pdf', 'kill-teams/wolf-scouts', ''],
+  blooded: ['Blooded team rules', '2026-10-28', 'eng_28-10_kill_team_team_rules_blooded-gdy0cjfayg-voc72l44ot.pdf', 'kill-teams/blooded', ''],
+  'chaos-cult': ['Chaos Cult team rules', '2026-12-02', 'eng_02-12_kt_team_rules_chaos_cult-klbi4z9dd8-w1mltgicbg.pdf', 'kill-teams/chaos-cult', ''],
+  'fellgor-ravager': ['Fellgor Ravagers team rules', '2026-10-28', 'eng_28-10_kill_team_team_rules_fellgor_ravagers-fqibsrozih-vevv8hkwbg.pdf', 'kill-teams/fellgor-ravager', ''],
+  'gellerpox-infected': ['Gellerpox Infected team rules', '2026-10-28', 'eng_28-10_kill_team_team_rules_gellerpox_infected-evq8uo0plg-qpmkhqzr3n.pdf', 'kill-teams/gellerpox-infected', ''],
+  goremonger: ['Goremongers team rules', '2026-10-28', 'eng_28-10_kill_team_team_rules_goremongers-koq98fxysa-7cc5ewsb8n.pdf', 'kill-teams/goremonger', '2026-12-23'],
+  legionary: ['Legionaries team rules', '2026-10-28', 'eng_28-10_kill_team_team_rules_legionaries-6yndlnh6ss-sj6tq9mwfg.pdf', 'kill-teams/legionary', ''],
+  murderwing: ['Murderwing team rules', '2026-12-02', 'eng_02-12_kill_team_team_rules_murderwing-zxllmaqp3f-lgnyy66vvq.pdf', 'kill-teams/murderwing', ''],
+  'nemesis-claw': ['Nemesis Claw team rules', '2026-10-28', 'eng_28-10_kill_team_team_rules_nemesis_claw-ybccnd9qcw-2c6utdqxa5.pdf', 'kill-teams/nemesis-claw', ''],
+  'plague-marines': ['Plague Marines team rules', '2026-10-28', 'eng_28-10_kill_team_team_rules_plague_marines-g24es2y2sf-w099ltpkoa.pdf', 'kill-teams/plague-marines', '2026-12-23'],
+  warpcoven: ['Warpcoven team rules', '2026-12-02', 'eng_02-12_kill_team_team_rules_warpcoven-i14kodeunw-u2jzvy7oef.pdf', 'kill-teams/warpcoven', ''],
+  'blades-of-khaine': ['Blades of Khaine team rules', '2026-04-29', 'eng_29-04_killl_team_team_rules_blades_of_khaine-p7jsqt6jno-y4kh2lus1f.pdf', 'kill-teams/blades-of-khaine', ''],
+  'corsair-voidscarred': ['Corsair Voidscarred team rules', '2026-01-28', 'eng_28-01_kill_team_team_rules_corsair_voidscarred-3war9i1i61-vjohvdpcb9.pdf', 'kill-teams/corsair-voidscarred', ''],
+  'exodite-dragon-masters': ['Exodite Dragon Masters team rules', '2026-12-02', 'eng_02-12_kt_team_rules_exodite_dragon_masters-keb0dy4o25-yphc7eh2ct.pdf', 'kill-teams/exodite-dragon-masters', ''],
+  'hand-of-the-archon': ['Hand of the Archon team rules', '2026-10-28', 'eng_28-10_kill_team_team_rules_hand_of_the_archon-1pzipa9jpj-tgfmqz67em.pdf', 'kill-teams/hand-of-the-archon', ''],
+  mandrakes: ['Mandrakes team rules', '2026-12-02', 'eng_02-12_kill_team_team_rules_mandrakes-4r3ce9lvn0-2y6g3camgx.pdf', 'kill-teams/mandrakes', ''],
+  'void-dancer-troupe': ['Void-Dancer Troupe team rules', '2026-10-28', 'eng_28-10_kill_team_team_rules_void-dancer_troupe-ssx3dictyj-wqetugnbsb.pdf', 'kill-teams/void-dancer-troupe', ''],
+  'brood-brother': ['Brood Brothers team rules', '2026-12-02', 'eng_02-12_kill_team_team_rules_brood_brothers-zwwvkzz8wq-qhbgw1izoi.pdf', 'kill-teams/brood-brother', ''],
+  'canoptek-circle': ['Canoptek Circle team rules', '2026-10-28', 'eng_28-10_kill_team_team_rules_canoptek_circle-bycd4gthzi-muwxpurwyi.pdf', 'kill-teams/canoptek-circle', ''],
+  'farstalker-kinband': ['Farstalker Kinband team rules', '2026-07-22', 'eng_22-07_kill_team_team_rules_farstalker_kinband-d5j2c72vs0-mulu2ghc6b.pdf', 'kill-teams/farstalker-kinband', ''],
+  'hearthkyn-salvager': ['Hearthkyn Salvagers team rules', '2026-04-29', 'eng_29-04_kill_team_team_rules_hearthkyn_salvagers-7ih6r2u7u4-sof3ovjopi.pdf', 'kill-teams/hearthkyn-salvager', ''],
+  'hernkyn-yaegir': ['Hernkyn Yaegirs team rules', '2026-12-02', 'eng_02-12_kill_team_team_rules_hernkyn_yaegirs-d0yqfyo42x-eyptbnkebb.pdf', 'kill-teams/hernkyn-yaegir', ''],
+  'hierotek-circle': ['Hierotek Circle team rules', '2026-12-02', 'eng_02-12_kill_team_team_rules_hierotek_circle-hvibgju874-tpilpli4bp.pdf', 'kill-teams/hierotek-circle', ''],
+  kommandos: ['Kommandos team rules', '2026-06-17', 'eng_17-06_kill_team_team_rules_kommandos_online_rules-ova8v1kjds-ds3ouz4k04.pdf', 'kill-teams/kommandos', ''],
+  'nobz-mob': ['Nobz Mob team rules', '2026-12-09', 'eng_09-12_kill_team_team_rules_nobz_mob-vlroswi1qu-kypyw8wxyg.pdf', 'kill-teams/nobz-mob', ''],
+  pathfinders: ['Pathfinders team rules', '2026-12-02', 'eng_02-12_kill_team_team_rules_pathfinders-ug3fvofagp-lttqfgjtmo.pdf', 'kill-teams/pathfinders', ''],
+  raveners: ['Raveners team rules', '2026-10-28', 'eng_28-10_kill_team_team_rules_raveners-h8bosc0ksi-2kdh46uw2b.pdf', 'kill-teams/raveners', '2026-12-25'],
+  'vespid-stingwings': ['Vespid Stingwings team rules', '2026-10-28', 'eng_28-10_kill_team_team_rules_vespid_stingwings-nlzpwv7uek-hi7rw05vox.pdf', 'kill-teams/vespid-stingwings', ''],
+  'wrecka-krew': ['Wrecka Krew team rules', '2026-06-17', 'eng_17-06_kill_team_team_rules_wrecka_krew_online_rules-1o31d0dshf-1p2z1ugswl.pdf', 'kill-teams/wrecka-krew', ''],
+  wyrmblade: ['Wyrmblade team rules', '2025-12-17', 'eng_17-12_killteam_wyrmblade_online_rules-nzx8yswdj0-9lcmzodiqo.pdf', 'kill-teams/wyrmblade', ''],
+  'xv26-stealth-battlesuits': ['XV26 Stealth Battlesuits team rules', '2026-10-28', 'eng_28-10_kill_team_team_rules_xv26_stealth_battlesuits-mb2kbsidpq-tuh1yilji3.pdf', 'kill-teams/xv26-stealth-battlesuits', ''],
+};
+const srcDay = d => new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+/* k = key in SOURCES, also with a place on the page of the second text ("core:killzones/#Guard") */
+function srcRef(k) {
+  const [key, at = ''] = String(k).split(/:(.*)/s),
+    [t, day, file, page, chk] = SOURCES[key] || ['Official downloads', '', '', '', ''],
+    abs = (base, x) => (/^https?:/.test(x) ? x : base + x);
+  return [
+    xlnk(file ? abs(GWFILE, file) : GWDL, t + (day ? ', ' + srcDay(day) : '')),
+    chk ? 'checked ' + srcDay(chk) : '',
+    WEB.url ? xlnk(abs(WEB.url, page || '') + at, WEB.n) : '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
+}
+/* the last line of an info box */
+const srcLine = (...k) => `<p class="hint isrc">Source: ${k.map(srcRef).join('<br>')}</p>`;
 /* core/register: addTeam and addPack: everything about a kill team or a mission pack comes from one file (src/teams, src/packs) and goes into the tables of the engine */
 /* What a team can bring (T), all of it optional (fields: EXTENDING.md and the comment at each table):
      data, tokens, markers            datacards, ploys, equipment; tokens beside the health bars; markers on the map
@@ -2476,8 +2651,9 @@ const teamTables = () => ({
 });
 /* a mission pack. sh = short name for its maps, hidden = not in the list; its maps belong to the killzone (OFFL, src/killzones) */
 function addPack(k, P) {
-  const { OPX: x, OPSC: c, OPST: t, ...p } = P;
-  PACKS[k] = Object.assign({ url: 'the-rules/the-missions', kill: KT_A, prim: true, cards: true, crit: [], tac: null }, p);
+  const { OPX: x, OPSC: c, OPST: t, src, ...p } = P;
+  if (src) SOURCES[k] = src;
+  PACKS[k] = Object.assign({ kill: KT_A, prim: true, cards: true, crit: [], tac: null }, p);
   if (!p.hidden) PACKLIST.unshift(k);
   if (x) OPX[k] = x;
   Object.assign(OPSC, c);
@@ -2486,8 +2662,9 @@ function addPack(k, P) {
 const TMH = {};
 function addTeam(slug, T) {
   const { byTeam, byName } = teamTables();
+  if (T.src) SOURCES[slug] = T.src;
   if (T.data) {
-    T.data = Object.assign({ upd: '', arch: [], size: 0, sel: '', fac: [], ops: [], ploys: [], eq: [] }, T.data);
+    T.data = Object.assign({ arch: [], size: 0, sel: '', fac: [], ops: [], ploys: [], eq: [] }, T.data);
     T.data.ops.forEach(o => {
       o.wp = o.wp || [];
       o.ab = o.ab || [];
@@ -2512,8 +2689,8 @@ const hook1 = (k, ...a) => {
 };
 const hookL = (k, ...a) => (TMH[k] || []).flatMap(f => f(...a) || []);
 const hookS = (k, ...a) => (TMH[k] || []).map(f => f(...a) || '').join('');
-/* data/teams: Stored team data TD (operatives, weapons, ploys, equipment) and the weapon rule parser */
-/* ================= TEAM DATA (Werte abgeglichen mit den offiziellen Team-Regeln von Warhammer Community, Stand Dez. 2026; Texte eigene Zusammenfassungen) ================= */
+/* data/teams: The table TD (operatives, weapons, ploys, equipment), filled by src/teams, and the weapon rule parser */
+/* TD is filled by src/teams (addTeam). Weapons that several teams have: [name, R/M, atk, hit, dmg, crit dmg, rules] */
 const PP = ['Plasma pistol (standard)', 'R', 4, 3, 3, 5, 'Range 8", Piercing 1'],
   PS = ['Plasma pistol (supercharge)', 'R', 4, 3, 4, 5, 'Range 8", Hot, Lethal 5+, Piercing 1'],
   BP = ['Bolt pistol', 'R', 4, 3, 3, 4, 'Range 8"'],
@@ -2754,7 +2931,6 @@ const TRAITS = [
    dz = drop zones. y counts from the bottom edge. */
 KZ.volkus = {
   n: 'Volkus',
-  url: 'the-rules/killzones',
   d: 'Ruined hive city: 2 strongholds, 2 large ruins, 2 small ruins, 2× heavy rubble, 3× light rubble on 30" × 22".',
   act: [['door', 'Door Fight', 1]],
   rules: [
@@ -2860,7 +3036,12 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 /* the battle ends after this Turning Point (Joint Ops of the Core Book: when the mission is won or lost) */
 const lastTP = () => (cpve() ? Infinity : 4);
 const pve = () => ML(S.cfg.mode) === 'pve' || ML(S.cfg.mode) === 'njo';
-const PK = () => PACKS[(MODES[S.cfg.mode] || {}).pack || (pve() ? 'joint' : ML(S.cfg.mode) === 'nvs' ? 'nemo' : S.cfg.pack)] || PACKS[PACKLIST[0]];
+/* mission pack of this game: its key, and the pack */
+const pkKey = () => {
+  const k = (MODES[S.cfg.mode] || {}).pack || (pve() ? 'joint' : ML(S.cfg.mode) === 'nvs' ? 'nemo' : S.cfg.pack);
+  return PACKS[k] ? k : PACKLIST[0];
+};
+const PK = () => PACKS[pkKey()];
 const col = s => (s === 2 ? 'var(--tp)' : s == 1 && pve() ? 'var(--npo)' : sideOpen() ? 'var(--pw)' : !!s !== swapped() ? 'var(--p1)' : 'var(--p0)');
 const pname = s =>
   s === 2
@@ -2876,17 +3057,8 @@ const tname = s => {
   const p = S.cfg.p[s];
   return p.team === 'custom' ? p.custom || 'Custom team' : TEAM[p.team] || 'No team selected';
 };
-const lnk = (path, t) => `<a href="${esc(WH + path)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`;
-const GWDL = 'https://www.warhammer-community.com/en-gb/downloads/kill-team/';
+/* link to another website */
 const xlnk = (url, t) => `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`;
-const GWPDF = {
-  'angel-of-death': 'https://assets.warhammer-community.com/eng_26-08_killteam_angels_of_death_online_rules-1rwlnicmkz-qjtykwlybg.pdf',
-  'plague-marines': 'https://assets.warhammer-community.com/eng_28-10_kill_team_team_rules_plague_marines-g24es2y2sf-w099ltpkoa.pdf',
-  goremonger: 'https://assets.warhammer-community.com/eng_28-10_kill_team_team_rules_goremongers-koq98fxysa-7cc5ewsb8n.pdf',
-  sanctifiers: 'https://assets.warhammer-community.com/eng_25-02_kt_teamrules_sanctifiers-3vpsecfbfe-vclbyfaed7.pdf',
-  raveners: 'https://assets.warhammer-community.com/eng_28-10_kill_team_team_rules_raveners-h8bosc0ksi-2kdh46uw2b.pdf',
-  'death-korps': 'https://assets.warhammer-community.com/eng_29-04_kill_team_team_rules_death_korps-t7f9rdqq5a-uzoyjhayvf.pdf',
-};
 /* core/history: Undo (every step of the game) and redo (last 15 steps) */
 /* S.hist: the newest entry is a complete snapshot (text), older entries only hold what differs from the entry after them,
    so a whole game fits into the browser's storage. Entry = {top-level key: [equal start, equal end, old text between]} or {key: 0} (key did not exist). */
@@ -4018,7 +4190,7 @@ function findTac(n) {
   for (const a of ARCH) for (const t of T[a] || []) if (t[0] === n) return [a].concat(t);
   return null;
 }
-/* What the app needs to know about the ploys of a team, on top of name, kind and text in data/teams:
+/* What the app needs to know about the ploys of a team, on top of name, kind and text in src/teams:
    k    one short sentence for buttons and lists;   e = what it does, as a list;   x = an addition below it
    w    when it is allowed;   du = how long it lasts, if not until the end of the Turning Point;   no1 = not in Turning Point 1
    ch   choices [[value, text]];   pick = an operative is selected (key of PICK, ui/gambit)
@@ -5775,29 +5947,6 @@ function onJointClick(k, t) {
   }
   return null;
 }
-const CDX = {
-  Devastator: 'Whenever a friendly Angels of Death operative is shooting an operative more than 6" from it, its weapons have Balanced.',
-  Tactical: 'Whenever a friendly Angels of Death operative is shooting an operative within 6" of it, its weapons have Balanced.',
-  Assault: 'Whenever a friendly Angels of Death operative is fighting or retaliating, its weapons have Balanced.',
-};
-const CTX = {
-  Aggressive:
-    "This operative's melee weapons have Rending: if you retain any critical successes, you can retain one of your normal successes as a critical success instead.",
-  Dueller:
-    'Whenever this operative is fighting or retaliating, each of your normal successes can block one unresolved critical success (unless the enemy operative\'s weapon has Brutal).',
-  Resolute: "You can ignore any changes to this operative's APL stat, and it isn't affected by the Shock weapon rule of enemy operatives.",
-  Stealthy:
-    'Whenever an operative is shooting this operative, if you can retain any cover saves, you can do one of these: retain one additional cover save, or retain one cover save as a critical success instead. Not cumulative with improved cover saves from Vantage terrain.',
-  Mobile: 'This operative can perform the Fall Back action for 1 less AP. It can also perform the Charge action while within control range of an enemy operative, and can leave that control range to do so; the normal requirements for the move then apply.',
-  Hardy: 'Whenever an operative is shooting this operative, defence dice results of 5+ are critical successes.',
-  Sharpshooter:
-    'Whenever this operative is shooting during an activation in which it hasn\'t performed the Charge, Fall Back or Reposition action, its bolt weapons have Accurate 1 and Severe. Not when counteracting: that is no activation.',
-  'Siege Specialist': "This operative's ranged weapons have Saturate. Whenever it is fighting or retaliating, enemy operatives cannot assist.",
-};
-function ctDet(list) {
-  list = (list && list.length ? list : Object.keys(CTX)).filter(k => CTX[k]);
-  return `<div class="ctds">${list.map(k => `<details class="ctd"><summary>${esc(k)}</summary><p>${esc(CTX[k])}</p></details>`).join('')}</div>`;
-}
 /* rules/faction-rules: Chapter Tactics and other faction rules that change the game */
 /* ================= FACTION RULES & OPERATIVE ABILITIES (switchable in the setup) ================= */
 function frOn() {
@@ -6116,7 +6265,6 @@ function frBlazeHtml(a, o) {
 /* strategy phase */
 /* gambits and Chapter Tactics of one player in the Gambit step */
 function frGambit(only) {
-  const G = g();
   let h = '';
   if (frOn())
     [only].forEach(s => {
@@ -6798,10 +6946,8 @@ const ib = (k, lab) => {
   return `<button type="button" class="ib" data-a="info" data-k="${esc(k)}" aria-label="${t}" title="${t}">i</button>`;
 };
 const opKey = n => 'o|' + (pve() ? 'joint' : S.cfg.pack) + '|' + n;
-function srcLinks(team) {
-  const t = team && team !== 'custom' ? team : '';
-  return `<p class="hint isrc">${t && GWPDF[t] ? xlnk(GWPDF[t], 'Official team rules (PDF)') + ' · ' : xlnk(GWDL, 'Official downloads') + ' · '}${lnk('kill-teams/' + t, 'Full text on Wahapedia')}</p>`;
-}
+/* the last line of an info box about a kill team */
+const srcLinks = team => srcLine(team || '');
 function chText(pl, v, d) {
   if (pl === 'Combat Doctrine' && CDX[v]) return CDX[v] + ' ' + WRX.Balanced;
   if (pl === 'Adaptive Tactics' && CTX[v]) return CTX[v];
@@ -6871,7 +7017,7 @@ function opInfo(pk, n) {
     h += c ? `<p>${esc(c[1])}</p>` : `<p><b>Victory points:</b> ${esc(tc[3])}</p>`;
     h += `<p class="hint">Summary. You'll find the full text on your card from ${esc(P.n)}.</p>`;
   }
-  h += `<p class="hint">Each player scores no more than 6VP from one op.</p><p class="hint isrc">${lnk(P.url, P.n + ' on Wahapedia')} · ${xlnk(GWDL, 'Official downloads and update logs')}</p>`;
+  h += `<p class="hint">Each player scores no more than 6VP from one op.</p>${srcLine(pk)}`;
   return { t: n, s: c ? `Crit Op · ${esc(P.n)}` : `Tac Op · ${esc(tc[0])} · ${esc(P.n)}`, h };
 }
 /* rules/team-hooks: The moments at which the engine asks the rules of single kill teams (hooks in src/teams/*.js). New team with rules of this kind = hooks in its own file, nothing here */
@@ -7907,7 +8053,7 @@ const smkCond = () => {
 /* is the target obscured, by terrain or by smoke? */
 const obsNow = () => !!(condNow().obs || smkOn() || fm(1, 'obs'));
 /* rules/equipment-info: Long equipment explanations */
-/* ===== Ausrüstung: ausführliche Erklärungen (eigene Worte, nach den offiziellen Regeln) ===== */
+/* own words, after the official rules */
 const EQ_SET =
   'Before the battle, set up on the killzone floor wholly within your territory, more than 2" from other equipment terrain features, access points and Accessible terrain.';
 const EQX = {
@@ -8012,7 +8158,7 @@ function eqInfo(k) {
     return {
       t: 'Equipment',
       s: 'Core Rules',
-      h: `<p>${esc(EQGEN)}</p><p class="hint isrc">${xlnk('https://assets.warhammer-community.com/eng_02-12_kt_key_downloads_universal_equipment-nyrjml8iwn-h7nplz9nod.pdf', 'Official universal equipment (PDF)')} · ${lnk('the-rules/universal-equipment', 'Full text on Wahapedia')}</p>`,
+      h: `<p>${esc(EQGEN)}</p>${srcLine('equip')}`,
     };
   const e = EQUIP.find(x => x[0] === k);
   const X = EQX[k];
@@ -8020,7 +8166,7 @@ function eqInfo(k) {
   return {
     t: e[1].replace(/^(Utility|Explosive): /, ''),
     s: 'Universal equipment' + (X && X.t ? ' · ' + esc(X.t) : ''),
-    h: `${X ? `<ul class="rl">${X.e.map(z => `<li>${z}</li>`).join('')}</ul>${X.n ? `<p class="hint">${esc(X.n)}</p>` : ''}` : `<p>${esc(e[3])}</p>`}<p class="hint isrc">${xlnk('https://assets.warhammer-community.com/eng_02-12_kt_key_downloads_universal_equipment-nyrjml8iwn-h7nplz9nod.pdf', 'Official universal equipment (PDF)')} · ${lnk('the-rules/universal-equipment', 'Full text on Wahapedia')}</p>`,
+    h: `${X ? `<ul class="rl">${X.e.map(z => `<li>${z}</li>`).join('')}</ul>${X.n ? `<p class="hint">${esc(X.n)}</p>` : ''}` : `<p>${esc(e[3])}</p>`}${srcLine('equip')}`,
   };
 }
 function feInfo(team, n) {
@@ -8072,7 +8218,7 @@ function infoContent(k) {
     return {
       t: q[0],
       s: ty === 'cr' ? 'Firefight Ploy · 1CP · Core Rules' : 'Approved Ops',
-      h: `<p>${esc(q[1])}</p>${r[1] === 'kill' ? killTable(true) : ''}<p class="hint isrc">${xlnk(GWDL, 'Official downloads')} · ${lnk(ty === 'cr' ? 'the-rules/core-rules' : PK().url, 'Full text on Wahapedia')}</p>`,
+      h: `<p>${esc(q[1])}</p>${r[1] === 'kill' ? killTable(true) : ''}${srcLine(ty === 'cr' ? CR + '#Ploys' : pkKey())}`,
     };
   }
   if (ty === 'ch') {
@@ -9365,12 +9511,13 @@ function fxInfo(k) {
   return o ? { t: o.name, s: 'Active effects', h: fxPanel(+r[1], o) + `<p class="hint">${ib('src', 'What the colours mean')} What the colours mean</p>` } : null;
 }
 /* rules/keywords: Tappable keywords and their explanations */
-/* ===== Schlüsselwörter: hervorheben und erklären (eigene Worte, nach Core Rules, Killzones und Team-Regeln) ===== */
-const CR = 'the-rules/core-rules/',
-  KZR = 'the-rules/killzones/',
-  APX = 'the-rules/appendix/#WEAPON-RULES';
+/* own words, after the Core Rules, the killzones and the team rules */
+/* source of each text: key in data/sources and place on the page, or the kill teams that have the rule */
+const CR = 'core:core-rules/',
+  KZR = 'core:killzones/',
+  APX = 'core:appendix/#WEAPON-RULES';
 const KW = [
-  // Waffenregeln (mehrwortige zuerst)
+  // weapon rules (names of several words first)
   [
     'pcrit',
     'Piercing Crits(?: \\d)?',
@@ -9392,7 +9539,7 @@ const KW = [
     'Heavy \\([A-Za-z ]+ only\\)',
     'Heavy (x only)',
     'Weapon rule',
-    "An operative cannot use this weapon in an activation or counteraction in which it moved, and cannot move in one in which it used this weapon. Only the named move is allowed, e.g. Dash with “Heavy (Dash only)”; plain “Heavy” allows no move at all. The Guard action isn't prevented.",
+    "An operative cannot use this weapon in an activation or counteraction in which it moved, and cannot move in one in which it used this weapon. Only the named move is allowed, e.g. Dash with “Heavy (Dash only)”; plain “Heavy” allows no move at all. The Guard action is still possible.",
     APX,
   ],
   [
@@ -9401,7 +9548,7 @@ const KW = [
     'Twin Torrent',
     'Weapon rule · Sanctifiers',
     'Select up to two different valid targets that are not within control range of friendly operatives and shoot both in turn (separate roll each). Torrent 0" means: no secondary targets, but the weapon still has the Torrent rule.',
-    '',
+    'sanctifiers',
   ],
   [
     'acc',
@@ -9417,7 +9564,7 @@ const KW = [
     'Blast(?: \\d")?',
     'Blast x',
     'Weapon rule',
-    'The selected valid target is the primary target. Then shoot each secondary target separately: all other operatives visible to and within x of the primary target, including friendly ones and those with a Conceal order. Secondary targets are in cover and obscured if the primary target was.',
+    'The selected valid target is the primary target. Then shoot each secondary target separately: all other operatives visible to and within x of the primary target, including friendly ones and those with a Conceal order. Secondary targets are in cover and obscured if the primary target was, otherwise not.',
     APX,
   ],
   ['bru', 'Brutal', 'Brutal', 'Weapon rule', 'Your opponent can only block with critical successes.', APX],
@@ -9442,7 +9589,7 @@ const KW = [
     'Hot',
     'Hot',
     'Weapon rule',
-    "After an operative uses this weapon, roll one D6. If the result is less than the weapon's Hit stat, inflict damage on that operative equal to the result multiplied by two. If the weapon is used several times in one action (e.g. Blast), still only roll once.",
+    "After an operative uses this weapon, roll one D6. If the result is less than the weapon's Hit stat, inflict damage on that operative equal to the result multiplied by two. If the weapon is used several times in one action (e.g. Blast), still only roll once. Changes to the Hit stat, e.g. from being injured, count for this roll.",
     APX,
   ],
   [
@@ -9522,7 +9669,7 @@ const KW = [
     'First select a valid target as the primary target, then any number of other valid targets within x of it that are not within control range of friendly operatives as secondary targets. Shoot each separately.',
     APX,
   ],
-  // Ausrüstung (verweist auf die Ausrüstungs-Erklärung)
+  // equipment (points to its own explanation)
   ['=eq|breach', 'Breaching Charge'],
   ['=eq|smoke', 'Smoke Grenades?'],
   ['=eq|stun', 'Stun Grenades?'],
@@ -9558,7 +9705,7 @@ const KW = [
     'Pick Up Marker',
     'Pick Up Marker (1AP)',
     'Action',
-    'Remove a marker the active operative controls that can be picked up. The operative now carries, contests and controls it. Not while within control range of an enemy operative and not if it is already carrying a marker.',
+    'Remove a marker the active operative controls that can be picked up. The operative now carries, contests and controls it. Which markers can be picked up is stated in the mission or team rules. Not while within control range of an enemy operative and not if it is already carrying a marker.',
     CR + '#Pick-Up-Marker',
   ],
   [
@@ -9566,7 +9713,7 @@ const KW = [
     'Place Marker',
     'Place Marker (1AP)',
     'Action',
-    "Place a marker the active operative is carrying within its control range. An operative carrying a marker that is incapacitated must do this for 0AP before it is removed. Otherwise not during the same activation as Pick Up Marker.",
+    "Place a marker the active operative is carrying within its control range. An operative carrying a marker that is incapacitated must do this for 0AP before it is removed, even if a rule would prevent it. Otherwise not during the same activation as Pick Up Marker.",
     CR + '#Place-Marker',
   ],
   [
@@ -9582,7 +9729,7 @@ const KW = [
     'Reposition',
     'Reposition (1AP)',
     'Action',
-    'Move the operative up to its Move stat, in straight-line increments, each rounded up to the nearest inch. It cannot move within enemy control range unless a friendly operative is already there; then it can move through but not finish there. Not while within control range of an enemy operative and not during the same activation as Fall Back or Charge.',
+    'Move the operative up to its Move stat, in straight-line increments, each rounded up to the nearest inch, to a location where it can be placed. It can move through friendly operatives, but not through enemy operatives or terrain, and its base cannot stand on another base or over the edge of the killzone. It cannot move within enemy control range unless a friendly operative is already there; then it can move through but not finish there. Not while within control range of an enemy operative and not during the same activation as Fall Back or Charge.',
     CR + '#Reposition',
   ],
   [
@@ -9614,7 +9761,7 @@ const KW = [
     'Fight',
     'Fight (1AP)',
     'Action',
-    "Select an enemy operative within the active operative's control range; it retaliates. Both players select a melee weapon and roll their attack dice simultaneously. Then, starting with the attacker, they alternate resolving one success. Strike: inflict its damage. Block: discard one of the opponent's unresolved successes (a normal success only blocks a normal one, a critical success blocks either). The action ends when all dice are resolved or one of the two is incapacitated. Each friendly operative that assists improves the Hit stat by 1: it must be within control range of the enemy operative in that fight and not of another enemy operative.",
+    "Select an enemy operative within the active operative's control range; it retaliates. Both players select a melee weapon and roll their attack dice simultaneously. Then, starting with the attacker, they alternate resolving one success; when one player has none left, the other resolves all the rest. Strike: inflict its damage. Block: discard one of the opponent's unresolved successes (a normal success only blocks a normal one, a critical success blocks either); blocking is possible even if there is nothing left to block. The action ends when all dice are resolved or one of the two is incapacitated. Each friendly operative that assists improves the Hit stat by 1: it must be within control range of the enemy operative in that fight and not of another enemy operative.",
     CR + '#Fight',
   ],
   [
@@ -9622,7 +9769,7 @@ const KW = [
     'Guard',
     'Guard (1AP)',
     'Action · Close Quarters',
-    'The operative goes on guard. Once during each enemy activation, after an enemy action, you can interrupt and perform Shoot or Fight with it. Guard ends when it acts, moves, changes its order, an enemy operative ends an action within its control range without being interrupted, or the next TP begins. Counts as a Shoot action; not with a Conceal order.',
+    'The operative goes on guard. Once during each enemy activation, after an enemy action, you can interrupt and perform Shoot or Fight for free with one operative on guard, against any target that is possible as normal; it cannot counteract in this Turning Point afterwards. It can even shoot within control range of an enemy operative (point-blank): then only at that operative, with Hit worsened by 1, and it cannot retaliate until the end of the interrupted activation. Guard ends when the operative acts, moves, is set up, changes its order, an enemy operative ends an action within its control range without being interrupted, or the next TP begins. Counts as a Shoot action. Not with a Conceal order and not while within control range of an enemy operative.',
     KZR + '#Guard',
   ],
   [
@@ -9630,7 +9777,7 @@ const KW = [
     'Breach(?= action| \\()',
     'Breach (2AP)',
     'Action · Close Quarters',
-    'Open a closed breach point whose access point is within control range. Operatives with “breach marker”, “grenadier” or “mine” on their datacard, or with a weapon with Piercing 2 or Piercing Crits 2 (without Blast or Torrent), pay 1 less AP.',
+    'Open a closed breach point whose access point is within control range. Operatives with “breach marker”, “grenadier” or “mine” on their datacard, or with a weapon with Piercing 2 or Piercing Crits 2 (without Blast or Torrent), pay 1 less AP (at least 1AP), but not in an activation or counteraction with Charge or Shoot. Roll one D6 for each operative on the other side that has the access point within its control range: on a 4+, it has APL −1 until the end of its next activation and suffers damage equal to half the result, rounding up. Not while within control range of an enemy operative.',
     KZR,
   ],
   [
@@ -9638,10 +9785,10 @@ const KW = [
     '[Cc]ounteract(?:s|ed|ing|ions?)?',
     'Counteract',
     'Core rule',
-    'When you would activate a ready friendly operative, if all your operatives are expended but your opponent still has ready operatives, you can select an expended friendly operative with an Engage order to perform a 1AP action (excluding Guard) for free. Each operative can only counteract once per Turning Point and cannot move more than 2" while doing so. Counteracting is optional. It is not an activation, so action restrictions do not apply.',
+    'When you would activate a ready friendly operative, if all your operatives are expended but your opponent still has ready operatives, you can select an expended friendly operative with an Engage order to perform a 1AP action (excluding Guard) for free. Each operative can only counteract once per Turning Point. Counteracting is optional and is not an activation, so action restrictions do not apply. While counteracting, the operative cannot move more than 2", or be removed and set up more than 2" away; this overrides all other rules, and an additional 1" for Accessible terrain counts towards it. An action that a rule changes to 1AP is allowed, too. An operative on guard can counteract, but is then no longer on guard. Angels of Death, Plague Marines and Raveners can counteract with any order. Goremongers can use the Firefight Ploy Gorethirst for an operative with a Conceal order: it changes to Engage and can only Charge, Shoot or Fight.',
     CR + '#Counteract',
   ],
-  // Orders und Grundbegriffe
+  // orders and basic terms
   [
     'eng',
     'Engage',
@@ -9703,7 +9850,7 @@ const KW = [
     '[Ii]ntervening',
     'Intervening',
     'Core rule',
-    "Terrain is intervening if it is between the operatives. If in doubt, draw targeting lines from one point of your base to every facing part of the target's base; anything any of these lines crosses is intervening.",
+    "Terrain is intervening if it is between the operatives. If in doubt, draw targeting lines from one point of your base to every facing part of the target's base; anything any of these lines crosses is intervening, anything that all of them cross is wholly intervening. If the operatives stand at different heights, draw the lines in three dimensions.",
     CR + '#Intervening',
   ],
   [
@@ -9711,7 +9858,7 @@ const KW = [
     '[Ii]njured',
     'Injured',
     'Core rule',
-    'While an operative has fewer than half its starting wounds remaining, it is injured: subtract 2" from its Move stat and worsen the Hit stat of its weapons by 1. A Move stat can never be changed to less than 4".',
+    'An operative with fewer than its starting wounds is wounded. With fewer than half of them it is also injured: subtract 2" from its Move stat and worsen the Hit stat of its weapons by 1. A Move stat can never be changed to less than 4".',
     CR + '#Damage',
   ],
   [
@@ -9719,7 +9866,7 @@ const KW = [
     '[Ii]ncapacitated',
     'Incapacitated',
     'Core rule',
-    "When an operative's wounds are reduced to 0 or less, it is incapacitated, then removed from the killzone. If rules allow it to perform a free action before it is removed, it cannot perform more than one (excluding Place Marker).",
+    "When an operative's wounds are reduced to 0 or less, it is incapacitated, then removed from the killzone. If rules allow it to perform a free action before it is removed, it cannot perform more than one (excluding Place Marker), and it is removed afterwards even if it has regained wounds. Its player decides the order of its rules that take effect before it is removed.",
     CR + '#Damage',
   ],
   [
@@ -9727,7 +9874,7 @@ const KW = [
     '[Cc]ontest(?:s|ed|ing)?|[Oo]bjective markers?|Objective Markers?',
     'Contesting and controlling markers',
     'Core rule',
-    "Operatives contest markers within their control range. Friendly operatives control a marker if the total APL stat of those contesting it is greater than that of the enemy operatives contesting it. Control cannot change during an action. While an operative is carrying a marker, it contests and controls that marker and is the only operative that can.",
+    "Operatives contest markers within their control range. Friendly operatives control a marker if the total APL stat of those contesting it is greater than that of the enemy operatives contesting it. Control cannot change during an action. Objective markers are 40mm in diameter, all others 20mm; operatives can stand on them. While an operative is carrying a marker, it contests and controls that marker and is the only operative that can.",
     CR + '#Markers',
   ],
   [
@@ -9735,7 +9882,7 @@ const KW = [
     'APL',
     'APL',
     'Core rule',
-    'Action Point Limit: how many action points (AP) an operative can spend on actions during its activation. It is also used to determine control of markers. However many changes affect it, the total can never be more than 1 above or 1 below the normal APL.',
+    'Action Point Limit: how many action points (AP) an operative can spend on actions during its activation. It is also used to determine control of markers. However many changes affect it, the total can never be more than 1 above or 1 below the normal APL. If it drops during the activation, the new APL is the limit; AP already spent stay spent.',
     CR + '#Datacards',
   ],
   [
@@ -9751,7 +9898,7 @@ const KW = [
     'Command Re-roll',
     'Command Re-roll',
     'Firefight Ploy · 1CP',
-    'Use this after rolling your attack or defence dice: re-roll one of those dice. A dice can never be re-rolled more than once.',
+    'Use this after rolling your attack or defence dice: re-roll one of those dice. A dice can never be re-rolled more than once. It is the only ploy that can be used more than once per Turning Point, and only in the Firefight phase.',
     CR + '#Ploys',
   ],
   [
@@ -9784,7 +9931,7 @@ const KW = [
     'Vantage',
     'Vantage',
     'Terrain',
-    'Upper levels that operatives can be placed on; also Light terrain. (1) Whenever an operative on Vantage terrain is shooting an operative with an Engage order, its weapon has Accurate 1 if the target is at least 2" lower, or Accurate 2 if at least 4" lower. (2) When it selects a valid target, operatives with a Conceal order at least 2" lower cannot use Light terrain for cover. They keep their cover save, and the defender can retain it as a critical success or retain one additional cover save. (3) For obscured, ignore Heavy terrain connected to the Vantage terrain that the active operative or the target is on. (4) When an operative on Vantage terrain is targeted from below, a rampart above the targeting line is intervening if it is within the target\'s control range.',
+    'Upper levels that operatives can be placed on; also Light terrain. Only here can operatives finish a move or be set up above the killzone floor. (1) Whenever an operative on Vantage terrain is shooting an operative with an Engage order, its ranged weapon has Accurate 1 if the target is at least 2" lower, or Accurate 2 if at least 4" lower. (2) When it selects a valid target, operatives with a Conceal order at least 2" lower cannot use Light terrain for cover. They keep their cover save, and the defender can retain it as a critical success or retain one additional cover save (secondary targets of Blast, too). (3) For obscured, ignore Heavy terrain of the same terrain feature as the Vantage terrain that the active operative or the target is on. (4) When an operative on Vantage terrain is targeted from below, a rampart above the targeting line is intervening if it is within the target\'s control range.',
     KZR + '#Vantage',
   ],
   [
@@ -9816,7 +9963,7 @@ const KW = [
     'Blocking',
     'Blocking',
     'Terrain',
-    'Gaps in or under a terrain feature. There is no visibility through them, and for cover and obscuring they count as intervening like the terrain around them.',
+    'Gaps in or under a terrain feature. There is no visibility through them, and for cover and obscuring they count as intervening like the terrain around them, but only if the targeting line crosses them before it reaches the base of the target.',
     KZR,
   ],
   [
@@ -9841,9 +9988,9 @@ const KW = [
     'Obstructing',
     'Terrain',
     'When an operative crosses this terrain within 1" of it, the distance counts as 1" more.',
-    'the-rules/universal-equipment',
+    'equip',
   ],
-  // Grundbegriffe mit eigener Regel (true am Ende: nur einmal je Absatz markieren)
+  // basic terms with a rule of their own (true at the end: only once per paragraph)
   ['=g|crit', 'Crit Ops?', 'Crit Op', '', '', '', true],
   ['=g|tac', 'Tac Ops?', 'Tac Op', '', '', '', true],
   ['=g|kill', 'Kill Ops?', 'Kill Op', '', '', '', true],
@@ -9882,7 +10029,7 @@ const KW = [
     'Firefight [Pp]loys?',
     'Firefight Ploys',
     'Core rule',
-    'Used in the Firefight phase at the moment the ploy names. Each one can be used once per Turning Point; only Command Re-roll can be used more often.',
+    'Used in the Firefight phase at the moment the ploy names. Each one can be used once per Turning Point; only Command Re-roll can be used more often. Outside of the Firefight phase they are only possible if the ploy says so.',
     CR + '#Ploys',
     true,
   ],
@@ -9977,6 +10124,15 @@ const KW = [
     true,
   ],
   [
+    'prec',
+    '[Pp]recedence|take(?:s)? precedence',
+    'Precedence',
+    'Core rule',
+    'When two rules contradict each other, the first of these decides: 1. the rule that says so itself, 2. the official online commentary, 3. a rule from outside the Core Book, 4. a rule that says “cannot”, 5. the player of the active operative, 6. the player with initiative.',
+    CR + '#Precedence',
+    true,
+  ],
+  [
     'crit',
     '[Cc]ritical success(?:es)?|[Nn]ormal success(?:es)?|[Cc]ritical saves?|[Nn]ormal saves?',
     'Normal and critical successes',
@@ -9990,7 +10146,7 @@ const KW = [
     '[Rr]e-roll(?:s|ed|ing)?',
     'Re-roll',
     'Core rule',
-    'Only possible if a rule allows it. A dice can never be re-rolled more than once, and the new result counts even if it is worse. Attack and defence dice are re-rolled before they are retained or discarded.',
+    'Only possible if a rule allows it. A dice can never be re-rolled more than once, and the new result counts even if it is worse. Attack and defence dice are re-rolled before they are retained or discarded. A dice that was retained without rolling (cover save, Accurate) cannot be re-rolled. If both players can re-roll, they alternate one dice each or pass, starting with the player with initiative.',
     CR + '#Dice',
     true,
   ],
@@ -10026,7 +10182,7 @@ const KW = [
     '(?:Hit|Atk|(?:Normal |Critical )?Dmg) stats?|(?:Normal|Critical)(?: and Critical)? Dmg',
     'Weapon stats: Atk, Hit, Dmg',
     'Core rule',
-    'Atk is the number of attack dice. Hit is the result an attack dice needs to be a success. Dmg is the damage of one success: the first value for a normal success (Normal Dmg), the second for a critical success (Critical Dmg).',
+    'Atk is the number of attack dice. Hit is the result an attack dice needs to be a success. Dmg is the damage of one success: the first value for a normal success (Normal Dmg), the second for a critical success (Critical Dmg). If a stat changes during an action, the change applies after that action; changes to weapon rules apply at once.',
     CR + '#Datacards',
     true,
   ],
@@ -10035,7 +10191,7 @@ const KW = [
     '[Ww]holly within',
     'Within and wholly within',
     'Core rule',
-    'Something is within a distance if any part of it is that far away or less. It is wholly within if every part of it is. For an operative, its base is measured.',
+    'Something is within a distance if any part of it is that far away or less. It is wholly within if every part of it is. For an operative, its base is measured. To an area of the killzone only the horizontal distance counts. A marker that an operative carries is at the same distance as the operative.',
     CR + '#Distances',
     true,
   ],
@@ -10044,7 +10200,7 @@ const KW = [
     '[Cc]limb(?:s|ed|ing)?',
     'Climbing',
     'Core rule',
-    'To climb terrain, the operative must be within 1" horizontally and 3" vertically of it, and the terrain must be visible to it. Each climb counts as at least 2" of the move. An operative cannot climb during a Dash.',
+    'To climb terrain, the operative must be within 1" horizontally and 3" vertically of it, and the terrain must be visible to it. Each climb counts as at least 2" of the move. Add up all vertical distances climbed in the action, then round up once; the climb can continue on the next terrain if that is within 1" horizontally and 3" vertically. A move cannot end midway through a climb. An operative cannot climb during a Dash.',
     CR + '#Climbing',
     true,
   ],
@@ -10072,7 +10228,7 @@ const KW = [
     'Drop zone',
     'Mission rule',
     "The area shown on the map in which a player sets up their operatives before the battle, wholly within it unless a rule says otherwise. It is part of that player's territory.",
-    '',
+    CR,
     true,
   ],
   [
@@ -10126,7 +10282,7 @@ const KW = [
     'Poison',
     'Weapon rule · Plague Marines, Raveners',
     "Plague Marines: In the Resolve Attack Dice step, if you inflict damage with any successes, the target (excluding friendly Plague Marines) gains one of your Poison tokens if it doesn't already have one. Whenever an operative that has one of your Poison tokens is activated, inflict 1 damage on it. Raveners: only a critical success that inflicts damage gives the token (of its own kind), and it inflicts D3 damage whenever that operative is activated.",
-    '',
+    ['plague-marines', 'raveners'],
   ],
   [
     'crush',
@@ -10134,7 +10290,7 @@ const KW = [
     'Crush',
     'Weapon rule · Raveners',
     "Whenever you strike, both players roll a D6; you add 1 if the operative this weapon is used against has a Wounds stat of 9 or less. If your result is higher, inflict the difference as additional damage, no more than 3.",
-    '',
+    'raveners',
   ],
   [
     'deto',
@@ -10142,7 +10298,7 @@ const KW = [
     'Detonate',
     'Weapon rule · Death Korps',
     'No valid target is selected. Instead, shoot each operative within 2" of your Mine marker, friendly ones too, unless Heavy terrain is wholly intervening between the two. They cannot be in cover or obscured; roll for each separately. The marker has to be in the killzone and is removed after the action.',
-    '',
+    'death-korps',
   ],
   [
     'concp',
@@ -10150,7 +10306,7 @@ const KW = [
     'Concealed Position',
     'Weapon rule · Death Korps',
     'The operative can only use this weapon the first time it performs the Shoot action during the battle.',
-    '',
+    'death-korps',
   ],
   [
     'tox',
@@ -10158,7 +10314,7 @@ const KW = [
     'Toxic',
     'Weapon rule · Plague Marines',
     "Against an enemy operative that had one of your Poison tokens at the start of the action, both of the weapon's Dmg stats are increased by 1.",
-    '',
+    'plague-marines',
   ],
   [
     'blaze',
@@ -10166,7 +10322,7 @@ const KW = [
     'Blaze',
     'Weapon rule · Sanctifiers',
     "If a critical success inflicts damage, the target gains one of your Blaze tokens if it doesn't already have one. When it is activated, it suffers D3 damage; then its controlling player chooses: roll a D6 and remove the token on a 3+, or APL −1 until the end of the activation to remove it.",
-    '',
+    'sanctifiers',
   ],
   [
     'dous',
@@ -10174,7 +10330,7 @@ const KW = [
     'Doused',
     'Token · Sanctifiers',
     'Gained through a Sanctification Orb. Whenever a friendly Sanctifier shoots an operative that has one of your Doused tokens with a weapon that has Blaze, that weapon also has Seek. After it uses such a weapon against that operative, remove the token.',
-    '',
+    'sanctifiers',
   ],
   [
     'serm',
@@ -10182,7 +10338,7 @@ const KW = [
     'Sermon',
     'Faction Rule · Sanctifiers',
     'A Sanctifier within 3" of a friendly ORATOR (within 6" if the ORATOR is a Confessor) benefits from the SERMON; if it is activated there, this lasts until the end of the activation. Normal and critical damage of 4 or more then inflicts 1 less damage on it.',
-    '',
+    'sanctifiers',
   ],
   [
     'orat',
@@ -10190,7 +10346,7 @@ const KW = [
     'ORATOR',
     'Faction Rule · Sanctifiers',
     'As a Strategic Gambit, select one Sanctifier as the ORATOR; if the Confessor is alive, it must be the Confessor. It remains the ORATOR until you use the gambit again.',
-    '',
+    'sanctifiers',
   ],
   [
     'gore',
@@ -10198,7 +10354,7 @@ const KW = [
     'Gore Tank',
     'Faction Rule · Goremongers',
     'Each Goremonger has a Gore Tank with three levels: empty, half, full; it starts at half. If it incapacitates an operative within its control range or visible within 2", the tank can increase by one level. It decreases by one level for each Sanguavitae rule.',
-    '',
+    'goremonger',
   ],
   [
     'sang',
@@ -10206,7 +10362,7 @@ const KW = [
     'Sanguavitae',
     'Faction Rule · Goremongers',
     'Rules for which the Gore Tank decreases by one level: Rejuvenate (regain D3+1 wounds), Mania (APL +1 until the next activation), Fury (two Fight actions, the second for free), Rake (after a Charge, D3 damage to an enemy operative within control range), Surge (+1" Move for Charge or Reposition), Rage (+1 Atk for melee weapons). Each no more than once, no more than two in total per activation; Mania and Fury not together.',
-    '',
+    'goremonger',
   ],
   [
     'bleed',
@@ -10214,7 +10370,7 @@ const KW = [
     'Bleeding',
     'Token · Goremongers',
     'An enemy operative damaged but not incapacitated by the Inciter with its autopistols gains a Bleeding token. If a Goremonger is within 8" of it when activated or counteracting, it can remove the token and increase its Gore Tank.',
-    '',
+    'goremonger',
   ],
   [
     'drag',
@@ -10222,7 +10378,7 @@ const KW = [
     'Drag',
     'Weapon rule · Goremongers',
     'At the start of the Resolve step, before damage: drag the target up to x" as close as possible to the Impaler, x = unblocked successes × 2, in straight increments. Then you can discard unblocked successes.',
-    '',
+    'goremonger',
   ],
   [
     'wrth',
@@ -10230,7 +10386,7 @@ const KW = [
     'Wreathed',
     'Weapon rule · Sanctifiers',
     "The Miraculist can shoot with this weapon even within enemy control range. It doesn't select a target; it is the primary target itself and only shoots the secondary targets; these are neither in cover nor obscured, and it remains unaffected.",
-    '',
+    'sanctifiers',
   ],
   [
     'psy',
@@ -10238,7 +10394,7 @@ const KW = [
     'PSYCHIC',
     'Keyword',
     'Marks psychic weapons and actions. Plague Marines can select the same PSYCHIC ranged weapon no more than once per activation.',
-    '',
+    CR + '#Keywords',
   ],
   ['=nr|xdef', 'Extra Defence', 'Extra Defence', '', '', ''],
   ['=ctx|Aggressive', 'Aggressive', 'Aggressive', '', '', ''],
@@ -10256,6 +10412,8 @@ const KW = [
 const KWI = {};
 KW.forEach(e => (KWI[e[0]] = e));
 /* a name that is exactly one of the keywords above keeps that explanation */
+/* another language can have its own patterns */
+if (LANG) KW.forEach(e => (e[1] = (LANGS[LANG].kw || {})[e[0]] || e[1]));
 const KWEX = new RegExp('^(?:' + KW.map(e => e[1]).join('|') + ')$');
 const kwKey = e => (e[0][0] === '=' ? e[0].slice(1) : 'kw|' + e[0]);
 const KWNO = 'button,a,label,select,option,textarea,input,summary,h1,.kw,.nokw,canvas,script,style,#info-t,.legend';
@@ -10270,7 +10428,7 @@ function kwFind(s, c, el, root) {
       GLRE.lastIndex++;
       continue;
     }
-    let k = '',
+    let k,
       e = null;
     if (m[1] || m[m.length - 1]) k = glPick(t, c, el, root, s.slice(0, m.index), s.slice(m.index + t.length));
     else {
@@ -10328,6 +10486,7 @@ function kwify(root, x) {
     });
     if (frag) {
       if (last < s.length) frag.append(s.slice(last));
+      if (LANG) [...frag.childNodes].forEach(x => LANGDONE.set(x.firstChild || x, x.textContent));
       n.replaceWith(frag);
     }
   });
@@ -10381,7 +10540,7 @@ function kwInfo(id) {
   return {
     t: e[2],
     s: esc(e[3]),
-    h: `<p>${esc(e[4])}</p><p class="hint isrc">${e[5] ? lnk(e[5], 'Full text on Wahapedia') + ' · ' : ''}${xlnk(GWDL, 'Official rules')}</p>`,
+    h: `<p>${esc(e[4])}</p>${srcLine(...[].concat(e[5]))}`,
   };
 }
 document.addEventListener('keydown', e => {
@@ -10583,16 +10742,17 @@ function glInfo(r) {
     const d = NPOD[r[1]],
       f = NFIX[r[1]],
       a = (d ? d[11] : f ? f.ab : [])[+r[2]];
-    return a ? { t: a[0], s: 'NPO ability · ' + esc(d ? d[1] : f.n), h: `<p>${esc(a[1])}</p><p class="hint isrc">${nLink('', 'Full text on Wahapedia')}</p>` } : null;
+    return a ? { t: a[0], s: 'NPO ability · ' + esc(d ? d[1] : f.n), h: `<p>${esc(a[1])}</p>${srcLine('nemo')}` } : null;
   }
   if (ty === 'kz') {
-    const z = Object.values(KZ).find(x => x.n === r[1]),
+    const zk = Object.keys(KZ).find(k => KZ[k].n === r[1]),
+      z = KZ[zk],
       x = z && z.rules[+r[2]];
-    return x ? { t: x[0], s: 'Killzone rule · ' + esc(z.n), h: `<p>${esc(x[1])}</p><p class="hint isrc">${lnk(z.url, 'Full text on Wahapedia')}</p>` } : null;
+    return x ? { t: x[0], s: 'Killzone rule · ' + esc(z.n), h: `<p>${esc(x[1])}</p>${srcLine(zk)}` } : null;
   }
   if (ty === 'ms') {
     const m = MISSIONS[r[1]];
-    return m ? { t: m[0], s: 'Joint Ops mission · Core Book', h: `<p>${esc(m[2])}</p><p>NPO wounds: up to ${m[1]} in total.</p><p class="hint isrc">${lnk('the-rules/the-missions', 'Full text on Wahapedia')}</p>` } : null;
+    return m ? { t: m[0], s: 'Joint Ops mission · Core Book', h: `<p>${esc(m[2])}</p><p>NPO wounds: up to ${m[1]} in total.</p>${srcLine('joint')}` } : null;
   }
   if (ty === 'wrs')
     return {
@@ -10600,7 +10760,7 @@ function glInfo(r) {
       s: 'Core Rules',
       h: `<dl class="idl">${KW.filter(e => /^Weapon rule/.test(e[3] || ''))
         .map(e => `<dt>${esc(e[2])}</dt><dd>${esc(e[4])}</dd>`)
-        .join('')}</dl><p class="hint isrc">${lnk(APX, 'Full text on Wahapedia')}</p>`,
+        .join('')}</dl>${srcLine(APX)}`,
     };
   return null;
 }
@@ -10731,17 +10891,14 @@ function fmRr(grp, add) {
   fmL(side, 'rr').forEach(e => (grp === 'd') === (S.dice.mode === 'shoot' && side === 1) && add(e.p.rr[0], e.n, e.p.rr[1], 'Selected in the free mode.'));
   if (grp !== 'd') ['bal', 'cea', 'rel'].forEach(k => fmL(side, 'wr').filter(e => e.p.wr[k]).forEach(e => add(k, e.n + ': ' + WRK[k][1], { bal: 'one', cea: 'val', rel: 'any' }[k], 'Selected in the free mode.')));
 }
-/* nemesis/data: Nemesis Dossier data: weapons, traits, NPO datacards, activation cards, missions NMIS */
-/* ===== Nemesis Dossier (Kill Team: Nemesis Operatives, Mai 2026) – Daten ===== */
-const NEMURL = 'the-rules/nemesis-operatives/';
-const NAMBPDF = 'https://assets.warhammer-community.com/eng_ambull_mission_pack-fxyqry76tu-hy0r3phikw.pdf';
-const NARCPDF = 'https://assets.warhammer-community.com/eng_the_archivist_mission_pack-izuueemzxv-hjug8aifii.pdf';
+/* nemesis/data: Nemesis Dossier: sizes, allegiances, weapons, traits, behaviours, and small helpers of these modes */
+/* ===== Nemesis Dossier (Kill Team: Nemesis Operatives, May 2026) ===== */
 const NSZ = {
   S: { n: 'Small', ctl: 4, mv: 6, sv: 4, w: 35, ws: 2 },
   M: { n: 'Medium', ctl: 5, mv: 6, sv: 4, w: 50, ws: 2 },
   L: { n: 'Large', ctl: 6, mv: 6, sv: 4, w: 75, ws: 3 },
 };
-/* Normale Teamgröße → Operatoren neben dem Nemesis (klein/mittel/groß) */
+/* normal team size -> operatives beside the Nemesis (small, medium, large) */
 const NTAB = {
   5: [4, 3, 2],
   6: [4, 3, 2],
@@ -10784,7 +10941,7 @@ const NALG = {
   ],
   TYRANID: ['Tyranids', 'Will of the Hive Mind', 'Stat changes from being injured (including weapon stats) are ignored.'],
 };
-/* Waffenliste: id, Name, R/M, Atk, Hit, Normal, Krit, Regeln, Auswahlen, Alternativen; Waffen mit zwei Profilen: pr=[[Zusatz,Atk,Hit,N,K,Regeln],…] */
+/* weapons: id, name, R/M, atk, hit, dmg, crit dmg, rules, how often it can be selected, alternatives; with two profiles: pr = [[suffix, atk, hit, dmg, crit dmg, rules], ...] */
 const NWP = [
   ['autocannon', 'Autocannon', 'R', 5, 3, 5, 6, '', 1, 'Deathspitter, Missile pod'],
   ['burst', 'Burst cannon', 'R', 5, 3, 3, 4, 'Ceaseless, Torrent 1"', 1, 'Scatter laser, Devourer'],
@@ -11030,7 +11187,33 @@ const BEHN = {
     tgt: 'It attacks player operatives and other NPOs. If in doubt, the option that is worst for the players.',
   },
 };
-/* NPO-Datenkarten: Fraktion, Name, APL, Move, Save, Wunden, Punkte, Verhalten, [Alternativ-Verhalten, Bedingung], Waffen, Optionen, Regeln, Base */
+
+/* ===== Nemesis Dossier: modes Joint Ops (njo) and Nemesis/Adversary Ops (nvs) ===== */
+PACKS.nemo = { n: 'Nemesis Ops', kill: KT_A, prim: false, cards: false, crit: [], tac: null };
+const nem = () => ML(S.cfg.mode) === 'njo' || ML(S.cfg.mode) === 'nvs';
+const njo = () => ML(S.cfg.mode) === 'njo',
+  nvs = () => ML(S.cfg.mode) === 'nvs',
+  cpve = () => ML(S.cfg.mode) === 'pve';
+const behOf = k => BEH[k] || BEHN[k] || { n: String(k || ''), ord: '', acts: [], tgt: '' };
+const fpt = v => {
+  v = +v || 0;
+  const i = Math.floor(v),
+    h = v - i > 0.01;
+  return h ? (i ? i + '½' : '½') : String(i);
+};
+const nShuf = a => {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
+const nDeck = n => ({ pile: nShuf(Array.isArray(n) ? n.slice() : Array.from({ length: n }, (_, i) => i + 1)), disc: [] });
+/* source of a mission: src of the mission, otherwise the Nemesis Dossier; a = place on the page */
+const nSrc = M => srcLine((M.src || 'nemo') + (M.a ? ':#' + M.a : ''));
+const modeOpts = c => Object.entries(MODES).map(([k, { n }]) => `<option value="${k}" ${c === k ? 'selected' : ''}>${esc(n || k)}</option>`).join('');
+/* nemesis/npos: NPOs of the Nemesis Dossier and its packs: datacards NPOD and NFIX, ready-made groups, activation cards */
+/* datacards of the NPOs: faction, name, APL, Move, Save, wounds, points, behaviour, [other behaviour, condition], weapons, options, rules, base */
 const NPOD = {
   guardian: [
     'AELDARI',
@@ -11524,7 +11707,7 @@ const NPOD = {
   ],
   hormagaunt: ['TYRANID', 'Hormagaunt', 2, 6, 5, 7, 1, 'nB', null, [['Scything talons', 'M', 4, 3, 3, 4, '']], '', [], '28mm'],
 };
-/* Feste NPOs der Ambull- und Archivist-Pakete */
+/* the fixed NPOs of the Ambull and Archivist packs */
 const NFIX = {
   ambull: {
     n: 'Ambull',
@@ -11678,7 +11861,8 @@ const NINTR = [
   [13, 13, 'ambup'],
 ];
 /* Missionen. set: jo (Joint Ops), no (Nemesis Ops), amb/arc (Missionspakete). side: pve oder pvp.
-   The texts follow the official wording closely (same conditions, same order); full text via the Wahapedia link. */
+   The texts follow the official wording closely (same conditions, same order); full text via the link. */
+/* nemesis/missions: Missions of the Nemesis Dossier, the Ambull and the Archivist: NMIS (texts, points, map, actions) and which mode offers them */
 const NPTS = (n, s, m, l) =>
   `Then set up the other NPOs wholly within NPO territory, each with a Conceal order: ${n} points without a NEMESIS NPO, ${s} with a small, ${m} with a medium, ${l} with a large one. Unused points go into the NPO reinforcement pool`;
 const NREDGE = 'Each reinforcement must be set up ready, with a Conceal order and with its base touching the NPO killzone edge.';
@@ -11834,7 +12018,7 @@ const NMIS = {
     a: 'The-Hidden-Enemy',
     tp: 0,
     vp: true,
-    pdf: NAMBPDF,
+    src: 'ambull',
     three: true,
     sum: 'Three-way battle: you eliminate assets and escape, Sentry NPOs hunt you, and the Ambull bursts from the ground.',
     setup: [
@@ -11880,7 +12064,7 @@ const NMIS = {
     a: 'Betrayal',
     tp: 5,
     kz: 'tombworld',
-    pdf: NARCPDF,
+    src: 'archivist',
     sum: 'With the Archivist as your ally, you retrieve an artefact from a vault. Sooner or later he betrays you.',
     setup: [
       'Set up 15 points of NPOs wholly within NPO territory but not within the Vault, each with a Conceal order',
@@ -12019,7 +12203,7 @@ const NMIS = {
     n: 'Decaying Generatorium',
     a: 'Decaying-Generatorium',
     tp: 4,
-    pdf: NAMBPDF,
+    src: 'ambull',
     third: 'amb',
     sum: 'Two kill teams siphon power cells while the Ambull and its Borewyrms attack both as a third party.',
     rules: [
@@ -12060,7 +12244,7 @@ const NMIS = {
     n: 'Negotiation',
     a: 'Negotiation',
     tp: 4,
-    pdf: NARCPDF,
+    src: 'archivist',
     third: 'arc',
     sum: 'Both teams recover infocores. The Archivist plays both sides against each other and helps whoever offers the most.',
     rules: [
@@ -12088,46 +12272,8 @@ const NMIS = {
 const NJOM = ['jo1', 'jo2', 'jo3', 'jo4', 'amb1', 'arc1'].filter(k => KZ[NMIS[k].kz || 'volkus']),
   NVSM = ['no1', 'no2', 'no3', 'no4', 'amb2', 'arc2'];
 const NSTRAT = { 1: 'Advance', 2: 'Hold', 3: 'Manoeuvre' };
-const NSTRN = { 1: 'Advancing', 2: 'Holding', 3: 'Manoeuvring' };
-
-/* ===== Nemesis Dossier: Modi Joint Ops (njo) und Nemesis/Adversary Ops (nvs) ===== */
-PACKS.nemo = { n: 'Nemesis Ops', url: NEMURL, kill: KT_A, prim: false, cards: false, crit: [], tac: null };
-const nem = () => ML(S.cfg.mode) === 'njo' || ML(S.cfg.mode) === 'nvs';
-const njo = () => ML(S.cfg.mode) === 'njo',
-  nvs = () => ML(S.cfg.mode) === 'nvs',
-  cpve = () => ML(S.cfg.mode) === 'pve';
-const behOf = k => BEH[k] || BEHN[k] || { n: String(k || ''), ord: '', acts: [], tgt: '' };
-const fpt = v => {
-  v = +v || 0;
-  const i = Math.floor(v),
-    h = v - i > 0.01;
-  return h ? (i ? i + '½' : '½') : String(i);
-};
-const nShuf = a => {
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-};
-const nDeck = n => ({ pile: nShuf(Array.isArray(n) ? n.slice() : Array.from({ length: n }, (_, i) => i + 1)), disc: [] });
-const nLink = (a, t) => lnk(NEMURL + (a ? '#' + a : ''), t || 'Nemesis Operatives on Wahapedia');
-const MODEOPT = [
-  ['pvp', 'Player vs player (Approved Ops)'],
-  ['pve', 'Co-op/solo against NPOs (Core Book)'],
-  ['njo', 'Nemesis Dossier: Joint Ops (co-op/solo)'],
-  ['nvs', 'Nemesis Dossier: Nemesis & Adversary Ops (PvP)'],
-];
-const modeOpts = c => MODEOPT.map(([k, n]) => `<option value="${k}" ${c === k ? 'selected' : ''}>${esc(n)}</option>`).join('');
 /* core/extensions: Reads window.KTX (EXTENDING.md) and repairs old saves (ktMigrate) */
 /* ===== Extensions: window.KTX (EXTENSIONS block at the top of the file) adds kill teams, mission packs, killzones, equipment and modes without changing the engine ===== */
-/* a text can be a pair {de, en}, at any depth: the English one is used while German is switched off */
-const xL = v => {
-  if (Array.isArray(v)) return v.map(xL);
-  if (Object.prototype.toString.call(v) !== '[object Object]') return v;
-  const k = Object.keys(v);
-  return k.length && k.every(x => x === 'de' || x === 'en') ? (v.en ?? v.de) : Object.fromEntries(k.map(x => [x, xL(v[x])]));
-};
 /* A faulty entry is skipped with a warning in the console, the others are added all the same. So everything that can fail comes before the
    first change of a built-in list. */
 function applyExt() {
@@ -12136,14 +12282,14 @@ function applyExt() {
   const each = (kind, f) =>
     Object.entries(X[kind] || {}).forEach(([k, v]) => {
       try {
-        f(xL(v), k);
+        f(v, k);
       } catch (e) {
         console.warn(`KTX: ${kind} ${(v && v.slug) || k} was skipped`, e);
       }
     });
   each('teams', t => {
     if (!t || !t.slug || TEAM[t.slug]) return;
-    const { slug, group = 'Other', name = slug, pdf, alg, ...T } = t,
+    const { slug, group = 'Other', name = slug, alg, ...T } = t,
       named = l => (l || []).filter(x => x && x.k && x.n);
     if (T.tokens) T.tokens = named(T.tokens);
     if (T.markers) T.markers = named(T.markers);
@@ -12156,7 +12302,6 @@ function applyExt() {
     g0[1].push([String(name), slug]);
     g0[1].sort((a, b) => a[0].localeCompare(b[0]));
     TEAM[slug] = String(name);
-    if (pdf) GWPDF[slug] = pdf;
     if (alg) TALG[slug] = alg;
   });
   each('packs', (p, k) => {
@@ -12166,7 +12311,10 @@ function applyExt() {
     if (!p.hidden) PACKLIST.push(PACKLIST.shift());
   });
   each('killzones', (z, k) => {
-    if (z && !KZ[k]) KZ[k] = Object.assign({ url: 'the-rules/killzones', d: '', act: [], rules: [] }, z);
+    if (!z || KZ[k]) return;
+    const { src, ...x } = z;
+    if (src) SOURCES[k] = src;
+    KZ[k] = Object.assign({ d: '', act: [], rules: [] }, x);
   });
   each('equip', e => {
     if (Array.isArray(e) && e.length >= 4 && !EQUIP.find(x => x[0] === e[0])) EQUIP.push(e);
@@ -12174,7 +12322,6 @@ function applyExt() {
   each('modes', (m, k) => {
     if (!m || MODES[k] || !MODES[m.like]) return;
     MODES[k] = m;
-    MODEOPT.push([k, m.n || k]);
   });
 }
 function ktMigrate() {
@@ -13150,8 +13297,7 @@ function nWillEnd() {
   return false;
 }
 function nNext() {
-  const G = g(),
-    M = NMIS[G.nm];
+  const G = g();
   if (G.step === 'endtp') {
     if (nWillEnd()) return ['End of the battle', 'Mission result'];
     return [
@@ -13456,7 +13602,7 @@ function nOpBtn(s, o, a, apl) {
   const n = [nResNote(o), o.nem ? `Nemesis activation ${(o.na || 0) + 1} of 2` : '', apl ? 'APL ' + apl + ' during this activation' : ''].filter(Boolean).join(' · ');
   return ffCard(s, o, actBtn(s, o, a, 'Activate', apl ? `data-v="${apl}"` : ''), n);
 }
-/* ---------- Verstärkung ---------- */
+/* ---------- reinforcements ---------- */
 /* can any NPO of the faction be paid from the pool? */
 const nReinCan = () => Object.values(NPOD).some(d => d[0] === nC().nalg && d[6] <= g().pool + 1e-9);
 function nReinHtml(inCard) {
@@ -13665,15 +13811,13 @@ function nIntr(why, np) {
   log('Intruder card ' + c + ': ' + t);
 }
 /* nemesis/steps: Nemesis step texts and results */
-/* ---------- Schritte ---------- */
+/* ---------- steps ---------- */
 function nStep(st) {
   const G = g(),
-    C = nC(),
     id = G.nm,
     M = NMIS[id],
     P = njo(),
     r = G.mv.roles;
-  const lnkM = nLink(M.a, 'Mission and map on Wahapedia') + (M.pdf ? ' · ' + xlnk(M.pdf, 'Official mission pack (PDF)') : '');
   const rulesBox = () =>
     (M.rules && M.rules.length) || M.act
       ? `<details class="box"><summary><b>Mission rules</b></summary><ul class="rl sm">${(M.rules || []).map(x => `<li><b>${esc(x[0])}:</b> ${esc(x[1])}</li>`).join('')}${(M.act || []).map(x => `<li><b>${esc(x[0])} (${x[1]}):</b> ${esc(x[2])}</li>`).join('')}</ul><p class="sm">${esc(M.vic)}</p></details>`
@@ -13731,7 +13875,7 @@ function nStep(st) {
           b += `<div class="box"><h3>Roll-off: who has the initiative?</h3>${rollOffHtml()}${sideBtns('setupwin', G.setupWin)}<p class="hint">Both roll a D6, re-roll ties. The winner decides.</p></div>`;
         b += nSideBox();
       }
-      return { h: 'Set up the battle', b: b + rulesBox() + `<p class="sm">${lnkM}</p>` };
+      return { h: 'Set up the battle', b: b + rulesBox() + nSrc(M) };
     }
     case 'pre-select': {
       let L;
@@ -14127,7 +14271,7 @@ function nOpExtra(s, o) {
   if (b.length) h += `<div class="fca">${b.join('')}</div>`;
   return h;
 }
-/* ---------- Ploys- und Regeln-Tab ---------- */
+/* ---------- Ploys and Rules tabs ---------- */
 function nDCTable(keys) {
   return `<table class="vp dct"><thead><tr><th>NPO</th><th>APL</th><th>Move</th><th>Save</th><th>W</th><th>Pts</th><th>Behaviour</th></tr></thead><tbody>${keys
     .map(k => {
@@ -14141,7 +14285,7 @@ function nPloyExtra() {
     G = g();
   let h = '';
   if (njo())
-    h += `<div class="pbox" style="--c:var(--npo)"><h3 style="font-size:24px">NPO datacards: ${esc(NALG[C.nalg][0])}</h3>${nDCTable(Object.keys(NPOD).filter(k => NPOD[k][0] === C.nalg))}<p class="hint">Weapons, options and rules via ⓘ. Full text: ${nLink('NPO-Datacards', 'NPO datacards on Wahapedia')}</p></div>`;
+    h += `<div class="pbox" style="--c:var(--npo)"><h3 style="font-size:24px">NPO datacards: ${esc(NALG[C.nalg][0])}</h3>${nDCTable(Object.keys(NPOD).filter(k => NPOD[k][0] === C.nalg))}<p class="hint">Weapons, options and rules via ⓘ. </p>${srcLine('nemo:#NPO-Datacards')}</div>`;
   const ns = G ? G.ops.flat().filter(o => o.nem) : [];
   if (ns.length)
     h += `<div class="pbox" style="--c:var(--tp)"><h3 style="font-size:24px">Nemesis datacards</h3>${ns
@@ -14160,7 +14304,7 @@ function nPloyExtra() {
 function nRulesHtml() {
   const id = nmId(),
     M = NMIS[id];
-  return `<h3>Nemesis Dossier (Kill Team: Nemesis Operatives, May 2026)</h3><p class="sm">${nLink('', 'Nemesis Operatives on Wahapedia')} · ${xlnk(NAMBPDF, 'Ambull mission pack (PDF)')} · ${xlnk(NARCPDF, 'Archivist mission pack (PDF)')}</p>
+  return `<h3>Nemesis Dossier (Kill Team: Nemesis Operatives, May 2026)</h3>${srcLine('nemo', 'ambull', 'archivist')}
  <h3>NEMESIS operatives</h3><ul>${NCORE.map(c => `<li><b>${esc(c[1])}:</b> ${esc(c[2])}</li>`).join('')}<li><b>Control:</b> replaces the APL everywhere except when spending AP, e.g. when controlling markers.</li><li><b>Activation:</b> twice per TP. As a player operative, the second time only once all other friendly operatives are expended; no more than 5AP and 12" of movement per TP in total. As an NPO via the activation cards.</li></ul>
  ${
    njo()
@@ -14184,7 +14328,7 @@ function nInfo(r) {
     return {
       t: M.n,
       s: esc(M.pk + ' · mission ' + M.nr),
-      h: `<p>${esc(M.sum)}</p>${(M.setup || []).length ? `<h3>Set up</h3><ul>${M.setup.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${(M.rules || []).length ? `<h3>Mission rules</h3><ul>${M.rules.map(x => `<li><b>${esc(x[0])}:</b> ${esc(x[1])}</li>`).join('')}</ul>` : ''}${M.gam ? `<h3>NPO gambit</h3><p>${esc(M.gam[1])}</p>` : ''}${(M.act || []).length ? `<h3>Mission action</h3>${M.act.map(x => `<p><b>${esc(x[0])} (${x[1]}):</b> ${esc(x[2])}</p>`).join('')}` : ''}${NDECK[k] ? `<h3>NPO activation cards</h3><ul>${NDECK[k].map(rw => `<li><b>${rw[0] === rw[1] ? rw[0] : rw[0] + '–' + rw[1]}:</b> ${esc(nCtxt({ ty: rw[2], v: rw[3] }))}</li>`).join('')}</ul>` : ''}<h3>Victory</h3><p>${esc(M.vic)}</p><p class="hint isrc">${nLink(M.a, 'Full text on Wahapedia')}${M.pdf ? ' · ' + xlnk(M.pdf, 'Official mission pack (PDF)') : ''}</p>`,
+      h: `<p>${esc(M.sum)}</p>${(M.setup || []).length ? `<h3>Set up</h3><ul>${M.setup.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${(M.rules || []).length ? `<h3>Mission rules</h3><ul>${M.rules.map(x => `<li><b>${esc(x[0])}:</b> ${esc(x[1])}</li>`).join('')}</ul>` : ''}${M.gam ? `<h3>NPO gambit</h3><p>${esc(M.gam[1])}</p>` : ''}${(M.act || []).length ? `<h3>Mission action</h3>${M.act.map(x => `<p><b>${esc(x[0])} (${x[1]}):</b> ${esc(x[2])}</p>`).join('')}` : ''}${NDECK[k] ? `<h3>NPO activation cards</h3><ul>${NDECK[k].map(rw => `<li><b>${rw[0] === rw[1] ? rw[0] : rw[0] + '–' + rw[1]}:</b> ${esc(nCtxt({ ty: rw[2], v: rw[3] }))}</li>`).join('')}</ul>` : ''}<h3>Victory</h3><p>${esc(M.vic)}</p>${nSrc(M)}`,
     };
   }
   if (ty === 'nd') {
@@ -14200,7 +14344,7 @@ function nInfo(r) {
     return {
       t: d[1],
       s: esc(NALG[d[0]][0] + ' · NPO datacard'),
-      h: `<p>APL ${d[2]} · Move ${d[3]}" · Save ${d[4]}+ · ${d[5]} wounds · ${fpt(d[6])} points · base ${esc(d[12])}</p><p><b>Behaviour:</b> ${esc(behOf(d[7]).n)}${d[8] ? ', ' + esc(behOf(d[8][0]).n) + ' ' + esc(d[8][1]) : ''}</p>${wpTable({ wp: d[9] })}${d[10] ? `<p><b>Weapon options:</b> ${esc(d[10])}</p>` : ''}${d[11].length ? `<ul>${d[11].map(x => `<li><b>${esc(x[0])}:</b> ${esc(x[1])}</li>`).join('')}</ul>` : ''}<p class="hint isrc">${nLink(d[1].replace(/[’ ]/g, '-'), 'Full text on Wahapedia')}</p>`,
+      h: `<p>APL ${d[2]} · Move ${d[3]}" · Save ${d[4]}+ · ${d[5]} wounds · ${fpt(d[6])} points · base ${esc(d[12])}</p><p><b>Behaviour:</b> ${esc(behOf(d[7]).n)}${d[8] ? ', ' + esc(behOf(d[8][0]).n) + ' ' + esc(d[8][1]) : ''}</p>${wpTable({ wp: d[9] })}${d[10] ? `<p><b>Weapon options:</b> ${esc(d[10])}</p>` : ''}${d[11].length ? `<ul>${d[11].map(x => `<li><b>${esc(x[0])}:</b> ${esc(x[1])}</li>`).join('')}</ul>` : ''}${srcLine('nemo:#' + d[1].replace(/[’ ]/g, '-'))}`,
     };
   }
   if (ty === 'nr') {
@@ -14214,26 +14358,26 @@ function nInfo(r) {
           .map(z => `<tr><td>${z.n}</td><td>${z.ctl}</td><td>${z.mv}"</td><td>${z.sv}+</td><td>${z.w}</td><td>${z.ws}</td></tr>`)
           .join(
             '',
-          )}</tbody></table><p><b>Control</b> replaces the APL everywhere except when spending AP. Each unused weapon selection grants one additional Nemesis trait.</p><ul>${NCORE.map(c => `<li><b>${esc(c[1])}:</b> ${esc(c[2])}</li>`).join('')}</ul><p class="hint isrc">${nLink('Nemesis-Custom-Builder', 'Full text on Wahapedia')}</p>`,
+          )}</tbody></table><p><b>Control</b> replaces the APL everywhere except when spending AP. Each unused weapon selection grants one additional Nemesis trait.</p><ul>${NCORE.map(c => `<li><b>${esc(c[1])}:</b> ${esc(c[2])}</li>`).join('')}</ul>${srcLine('nemo:#Nemesis-Custom-Builder')}`,
       };
     if (k === 'threat')
       return {
         t: 'Threat principle',
         s: 'NPO rule',
-        h: `<p>Make decisions for NPOs in the way that is worst for you, especially if it prevents your victory. If you can't decide, randomly.</p><h3>Which NPO activates?</h3><ol><li>One that can shoot or fight according to its behaviour and is the most threatening doing so</li><li>One that is not in cover from a player operative</li><li>One that is closer to a player operative</li></ol><h3>Setting up NPOs</h3><ol><li>So that they are more likely to prevent your victory</li><li>So that they can better perform Charge, Shoot or Fight</li><li>In cover or as an invalid target</li><li>Evenly spread, more than 2" from other operatives</li></ol><h3>Fight</h3><p>The enemy operative it is more likely to incapacitate, then a ready one.</p><h3>Shoot</h3><p>The enemy operative it is more likely to incapacitate, then: not obscured, not in cover, closest, ready.</p><p class="hint isrc">${nLink('Threat-Principle', 'Full text on Wahapedia')}</p>`,
+        h: `<p>Make decisions for NPOs in the way that is worst for you, especially if it prevents your victory. If you can't decide, randomly.</p><h3>Which NPO activates?</h3><ol><li>One that can shoot or fight according to its behaviour and is the most threatening doing so</li><li>One that is not in cover from a player operative</li><li>One that is closer to a player operative</li></ol><h3>Setting up NPOs</h3><ol><li>So that they are more likely to prevent your victory</li><li>So that they can better perform Charge, Shoot or Fight</li><li>In cover or as an invalid target</li><li>Evenly spread, more than 2" from other operatives</li></ol><h3>Fight</h3><p>The enemy operative it is more likely to incapacitate, then a ready one.</p><h3>Shoot</h3><p>The enemy operative it is more likely to incapacitate, then: not obscured, not in cover, closest, ready.</p>${srcLine('nemo:#Threat-Principle')}`,
       };
     if (k === 'deck')
       return {
         t: 'NPO activation cards',
         s: 'Joint Ops',
-        h: `<p>A deck with cards 1–13 controls the NPOs. When it is the NPO team's turn, a card is drawn, resolved according to the mission's table and then discarded. If the card can't be carried out, the NPO activation is skipped and it is your turn again.</p><p>A card is drawn even if all NPOs are expended, because some cards bring reinforcements. NPOs don't counteract.</p><p>The deck stays face down; the discard pile can be viewed at any time. In the Ready step of each Strategy phase and when the deck is empty, all cards are reshuffled.</p><p>Without the cards from the book, use one suit of normal playing cards: ace is 1, jack 11, queen 12, king 13.</p><p class="hint isrc">${nLink('NPO-Activation-Cards', 'Full text on Wahapedia')}</p>`,
+        h: `<p>A deck with cards 1–13 controls the NPOs. When it is the NPO team's turn, a card is drawn, resolved according to the mission's table and then discarded. If the card can't be carried out, the NPO activation is skipped and it is your turn again.</p><p>A card is drawn even if all NPOs are expended, because some cards bring reinforcements. NPOs don't counteract.</p><p>The deck stays face down; the discard pile can be viewed at any time. In the Ready step of each Strategy phase and when the deck is empty, all cards are reshuffled.</p><p>Without the cards from the book, use one suit of normal playing cards: ace is 1, jack 11, queen 12, king 13.</p>${srcLine('nemo:#NPO-Activation-Cards')}`,
       };
     if (k.startsWith('beh-')) {
       const B = behOf(k.slice(4));
       return {
         t: B.n,
         s: 'NPO behaviour',
-        h: `<p>${esc(B.ord)}</p><p>Perform the first action that is possible:</p><ol>${B.acts.map(x => `<li>${esc(x)}</li>`).join('')}</ol><p>${esc(B.tgt)}</p><p class="hint isrc">${nLink('3.-Behaviour-NPO-Only-', 'Full text on Wahapedia')}</p>`,
+        h: `<p>${esc(B.ord)}</p><p>Perform the first action that is possible:</p><ol>${B.acts.map(x => `<li>${esc(x)}</li>`).join('')}</ol><p>${esc(B.tgt)}</p>${srcLine('nemo:#3.-Behaviour-NPO-Only-')}`,
       };
     }
     const c = NCORE.find(x => x[0] === k);
@@ -14241,21 +14385,21 @@ function nInfo(r) {
       return {
         t: c[1],
         s: 'NEMESIS core rule',
-        h: `<p>${esc(c[2])}</p><p class="hint isrc">${nLink('7.-Core-Rules', 'Full text on Wahapedia')}</p>`,
+        h: `<p>${esc(c[2])}</p>${srcLine('nemo:#7.-Core-Rules')}`,
       };
     const tr = NTRI[k];
     if (tr)
       return {
         t: tr[1],
         s: 'Nemesis trait',
-        h: `<p>${esc(tr[2])}</p><p class="hint isrc">${nLink('5.-Traits', 'Full text on Wahapedia')}</p>`,
+        h: `<p>${esc(tr[2])}</p>${srcLine('nemo:#5.-Traits')}`,
       };
     const al = NALG[k];
     if (al)
       return {
         t: al[1],
         s: esc('Faction trait · ' + al[0]),
-        h: `<p>${esc(al[2])}</p><p class="hint isrc">${nLink('5.-Traits', 'Full text on Wahapedia')}</p>`,
+        h: `<p>${esc(al[2])}</p>${srcLine('nemo:#5.-Traits')}`,
       };
   }
   return null;
@@ -14387,7 +14531,7 @@ function nMisCard() {
     h += `<p class="sm">Campaign so far: ${hist.map(x => esc((NMIS[x.m] || { nr: '?' }).nr + ' ' + (x.r || (x.w >= 0 ? pname(x.w) + ' wins' : 'Draw')))).join(' → ')} <button class="mini" data-a="n:camp0">Reset campaign</button></p>`;
   return (
     h +
-    `<p class="sm">${nLink(M.a, 'Mission and map on Wahapedia')}${M.pdf ? ' · ' + xlnk(M.pdf, 'Official mission pack (PDF)') : ''}</p>${mapOne()}</div>`
+    `${nSrc(M)}${mapOne()}</div>`
   );
 }
 function renderNemSetup() {
@@ -14408,7 +14552,7 @@ function renderNemSetup() {
   $('setup').innerHTML =
     `<div class="sec" data-ss="gen"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Setup${ib('su|gen', 'About the setup')}</h2><button class="warn" data-a="resetall" title="Delete the current game and all saved selections">Reset everything</button></div><div class="box tt-ex"><div class="row" style="justify-content:space-between"><span class="sm"><b>New to this mode?</b> The tutorial explains it step by step${ML(C.mode) === 'njo' ? ', the example game shows a whole mission' : ''}.</span><span class="row"><button data-a="tut-open" data-v="0">Start tutorial</button>${ML(C.mode) === 'njo' ? '<button data-ex="open" data-scn="njo">▶ Example game</button>' : ''}</span></div></div>
  <div class="fg"><label class="f">Game mode<select data-f="mode">${modeOpts(C.mode)}</select></label>${nMisSel()}
- ${kzSel()}</div>${nMisCard()}${frSetup()}</div>
+ ${kzSel()}${langSel()}</div>${nMisCard()}${frSetup()}</div>
  <div class="sec" data-ss="p0"><h2 style="color:${col(0)}">${ML(C.mode) === 'njo' ? 'Your kill team' : 'Player 1'}</h2>${playerBox(0, nemSec(0))}</div>
  <div class="sec" data-ss="p1"><h2 style="color:${col(1)}">${ML(C.mode) === 'njo' ? (id === 'amb1' ? 'Opponent: sentry NPOs' : 'Opponent: NPOs') : 'Player 2'}</h2>${ML(C.mode) === 'njo' ? npoBoxN() : playerBox(1, nemSec(1))}</div>
  <div class="nav"><div class="nx" id="setwhy"></div>${g() ? '<button data-a="back">Back to the game</button>' : ''}<button class="pri" data-a="start">${g() ? 'Start new game' : 'Start game →'}</button></div>`;
@@ -15843,7 +15987,6 @@ function tutS() {
   return S.tut;
 }
 /* tutorial/pack-chapters: Tutorial chapters that depend on the mission pack, sequence chart */
-/* ===== Tutorial: paketabhängige Kapitel und Ablaufgrafik ===== */
 function tpk() {
   const T = tutS();
   if (T.pk && PACKLIST.includes(T.pk)) return T.pk;
@@ -15992,7 +16135,7 @@ function renderTut() {
  ${i === L.length - 1 ? `<label class="ckl" style="margin:10px 0"><input type="checkbox" data-tut="ex" ${T.ex ? 'checked' : ''}> Show explanations in the game</label>` : ''}
  <div class="row tt-nav"><button data-a="tut-go" data-v="${i - 1}" ${i ? '' : 'disabled'}>← Back</button>${i < L.length - 1 ? `<button class="pri" data-a="tut-go" data-v="${i + 1}">Next →</button>` : `<button class="pri" data-a="tut-setup">Go to setup</button>`}<span class="sp"></span>
  <label class="f" style="min-width:220px">Chapter<select data-tut="ch">${secs.map(sx => `<optgroup label="${esc(sx)}">${L.map((x, j) => (x.s === sx ? `<option value="${j}" ${j === i ? 'selected' : ''}>${j + 1}. ${esc(tH(x))}</option>` : '')).join('')}</optgroup>`).join('')}</select></label></div>
- <p class="hint">Rules in our own words, based on Kill Team 2024 with the updates up to December 2026. The official Games Workshop rules are binding: ${xlnk(GWDL, 'Downloads on Warhammer Community')}. Quick full text: ${lnk('the-rules/core-rules', 'Core Rules on Wahapedia')}${md === 'pve' ? ' · ' + lnk('the-rules/the-missions', 'Joint Ops in the Core Book') : ''}${md === 'njo' || md === 'nvs' ? ' · ' + nLink('', 'Nemesis Operatives on Wahapedia') + ' · ' + xlnk(NAMBPDF, 'Ambull pack (PDF)') + ' · ' + xlnk(NARCPDF, 'Archivist pack (PDF)') : ''}. In case of differences, the official version applies.</p>
+ <p class="hint">Rules in our own words, based on Kill Team 2024. The official Games Workshop rules are binding (${xlnk(GWDL, 'Downloads on Warhammer Community')}); in case of differences, the official version applies.</p>${srcLine('core', ...(md === 'njo' || md === 'nvs' ? ['nemo', 'ambull', 'archivist'] : []))}
  <div class="row"><button data-a="tut-close">Close tutorial</button>${ML(S.cfg.mode) === 'nvs' ? '' : `<button data-ex="open" data-scn="${exScn(S.cfg.mode, S.cfg.pack)}" class="pri">▶ Play example game</button>`}</div>`;
 }
 function tutBox(step) {
@@ -16260,7 +16403,7 @@ function renderVP() {
   let h = vpTable() + vpAdjust();
   if (!pve()) {
     const cr = P.crit.find(c => c[0] === S.cfg.crit);
-    h += `<div class="box"><h3>Crit Op: ${esc(S.cfg.crit || '—')}${S.cfg.crit ? ib(opKey(S.cfg.crit), S.cfg.crit + ' reveal') : ''}</h3><p class="sm">${esc(cr ? cr[1] : 'Not determined.')}</p>${lnk(P.url, P.n + ' on Wahapedia')}</div>`;
+    h += `<div class="box"><h3>Crit Op: ${esc(S.cfg.crit || '—')}${S.cfg.crit ? ib(opKey(S.cfg.crit), S.cfg.crit + ' reveal') : ''}</h3><p class="sm">${esc(cr ? cr[1] : 'Not determined.')}</p>${srcLine(pkKey())}</div>`;
     if (P.tac)
       h += `<div class="box"><h3>Tac Ops</h3>${[0, 1]
         .map(s => {
@@ -16326,23 +16469,22 @@ function renderPloy() {
           })
           .join('')}</div>`
       : '<p class="hint">No universal equipment selected.</p>';
-    h += `<p class="hint">Full text: ${lnk('kill-teams/' + (p.team && p.team !== 'custom' ? p.team : ''), 'team page')}</p></div>`;
+    h += `${srcLinks(p.team)}</div>`;
   });
   if (cpve())
     h += `<div class="pbox" style="--c:var(--npo)"><h3 style="font-size:24px">NPO datacards</h3><table class="vp"><thead><tr><th>Card</th><th>APL</th><th>Move</th><th>Save</th><th>W</th></tr></thead><tbody>${Object.values(
       NPOC,
     )
       .map(c => `<tr><td>${c[0]}</td><td>${c[1]}</td><td>${c[2]}"</td><td>${c[3]}</td><td>${c[4]}</td></tr>`)
-      .join('')}</tbody></table><p class="hint">Weapons and abilities: ${lnk('the-rules/the-missions', 'The Missions')}</p></div>`;
+      .join('')}</tbody></table>${srcLine('joint')}</div>`;
   if (nem()) h += nPloyExtra();
   el.innerHTML = h;
 }
 function renderRules() {
   const kz = KZ[S.cfg.kz],
-    P = PK();
-  const el = $('p-rules');
+    el = $('p-rules');
   el.innerHTML =
-    `<input type="search" id="rq" placeholder="Search rules, abilities, equipment …" aria-label="Search the rules" value="${esc(RQ)}"><p class="hint" id="rq0" hidden>Nothing found.</p><div id="rqk" hidden></div><p class="hint">Our own summaries. The official Games Workshop rules are binding (${xlnk(GWDL, 'Downloads on Warhammer Community')}); in case of differences, the official version applies. Full text on Wahapedia: ${lnk('the-rules/core-rules', 'Core Rules')} · ${lnk(kz.url, 'Killzones')} · ${lnk(P.url, P.n)} · ${lnk('the-rules/universal-equipment', 'Universal Equipment')}. As of: Core Book update Dec. 2026, ${esc(P.n)}.</p>
+    `<input type="search" id="rq" placeholder="Search rules, abilities, equipment …" aria-label="Search the rules" value="${esc(RQ)}"><p class="hint" id="rq0" hidden>Nothing found.</p><div id="rqk" hidden></div><p class="hint">Our own summaries. The official Games Workshop rules are binding (${xlnk(GWDL, 'Downloads on Warhammer Community')}); in case of differences, the official version applies.</p>${srcLine('core', 'equip', pkKey())}
  <h3>Sequence of a battle</h3><p>Four Turning Points (TP). Each TP has a Strategy phase and a Firefight phase, both in full and in this order.</p>
  <h3>Strategy phase</h3><ul><li><b>Initiative:</b> roll-off, the winner decides. Tie: the player who didn't have it in the previous TP. The player with the initiative activates first.</li><li><b>Ready:</b> TP1 +1CP each. Then +1CP with the initiative, +2CP without. Ready all operatives.</li><li><b>Gambits:</b> alternating from the initiative until both pass in succession. Each gambit once per TP.</li></ul>
  <h3>Firefight phase</h3><ul><li>Alternate activating one ready operative, starting with the initiative.</li><li><b>Order:</b> Engage (everything allowed, can counteract) or Conceal (no Shoot, no Charge, not a valid target while in cover).</li><li><b>Actions:</b> AP up to the APL, no action twice per activation. Then expended.</li><li><b>Counteract:</b> if one side has no ready operatives left, each turn it can have one expended operative with an Engage order perform a 1AP action for free (not Guard, max. 2" of movement, once per TP).</li></ul>
@@ -16459,7 +16601,7 @@ document.addEventListener('input', e => {
   RQ = e.target.value;
   ruleSearch();
 });
-/* ui/loadouts: Weapon options of the operatives in the selection (table lo in data/teams), and does the kill team follow its selection rules? */
+/* ui/loadouts: Weapon options of the operatives in the selection (table lo in src/teams), and does the kill team follow its selection rules? */
 /* lo of an operative = the options of its datacard, one of them is selected: [[ranged weapons ...], [melee weapons ...]].
    "A + B" = both together; something that is not a weapon (Holy relic) is allowed too. Weapons in none of the options always belong to it.
    The choice is kept in the roster and copied to the operative: r.lo = ['Meltagun', 'Chainsword + Holy relic']. */
@@ -16512,7 +16654,7 @@ function loHtml(i) {
     ([r, j, lo]) => `<div class="lo"><b>${esc(r.name)}</b><span class="row">${sel(r, j, lo, 0)}${loTwo(lo) ? sel(r, j, lo, 1) : ''}</span></div>`,
   ).join('')}</div>`;
 }
-/* Teams that can take a ploy for 0CP instead of an operative (ploy0 in data/teams): the names in p.free0 */
+/* Teams that can take a ploy for 0CP instead of an operative (ploy0 in src/teams): the names in p.free0 */
 const p0Of = i => (TD[S.cfg.p[i].team] || {}).ploy0 || null;
 const free0 = i => (p0Of(i) && S.cfg.p[i].free0) || [];
 function p0Html(i) {
@@ -16613,7 +16755,7 @@ function rosterHtml(i) {
   const own = !TD[p.team],
     key = 'rn-' + i,
     list = `<div class="ros">${p.roster.map((r, j) => `<div class="r"><input data-f="rn" data-i="${i}" data-j="${j}" value="${esc(r.name)}" placeholder="Name" aria-label="Name"><input type="number" min="1" max="40" data-f="rw" data-i="${i}" data-j="${j}" value="${r.w}" aria-label="Wounds"><input type="number" min="1" max="4" data-f="ra" data-i="${i}" data-j="${j}" value="${r.apl}" aria-label="APL"><button data-a="rdel" data-i="${i}" data-j="${j}" aria-label="Remove">✕</button></div>`).join('')}</div>
- <p class="hint">Columns: name · wounds · APL.${own ? ` Stats are on the ${p.team && p.team !== 'custom' ? lnk('kill-teams/' + p.team, 'team page') : 'team page'}.` : ''} Rosters are remembered per team on this device.</p>
+ <p class="hint">Columns: name · wounds · APL.${own ? ' Stats are in the team rules.' : ''} Rosters are remembered per team on this device.</p>${own ? srcLinks(p.team) : ''}
  <div class="row"><button data-a="radd" data-i="${i}" ${nFull(i) ? 'disabled' : ''}>+ Operative</button></div>`;
   return `<h3>Operatives${own ? '' : ib('su|sel|' + i, 'How to select operatives')} <span class="sm mut">(${p.roster.length}${nCap(i) != null ? ' of ' + nCap(i) : ''})</span></h3>${tdRoster(i)}${own ? list : p.roster.length ? `<details class="sm fold" data-k="${key}" ${OPEN.has(key) ? 'open' : ''}><summary>Change names or wounds</summary>${list}</details>` : ''}`;
 }
@@ -16664,6 +16806,13 @@ function kzSel() {
     .map(([k, z]) => `<option value="${k}" ${S.cfg.kz === k ? 'selected' : ''}>${z.n}${KZ3D.includes(k) ? ' (3D)' : ''}</option>`)
     .join('')}</select></label>`;
 }
+/* language, only shown when there is more than English (core/lang) */
+const langSel = () =>
+  Object.keys(LANGS).length
+    ? `<label class="f">Language<select id="lang" translate="no"><option value="">English</option>${Object.entries(LANGS)
+        .map(([k, l]) => `<option value="${esc(k)}" ${LANG === k ? 'selected' : ''}>${esc(l.n || k)}</option>`)
+        .join('')}</select></label>`
+    : '';
 /* explanations behind the i of the setup headings */
 function suInfo(r) {
   const P = PK(),
@@ -16675,9 +16824,9 @@ function suInfo(r) {
     return {
       t: 'Setup',
       s: nem() ? 'Nemesis Dossier' : esc(P.n),
-      h: `<p>${nem() ? (ML(S.cfg.mode) === 'njo' ? 'Joint Ops against NPOs, solo or in co-op. In co-op you are one player together.' : 'Nemesis Ops and Adversary Ops, player vs player.') : 'Choose the game mode, mission pack, map and teams.'} The tracker then guides you through every step.</p>${P.scout && ML(S.cfg.mode) === 'pvp' ? '<p>Approved Ops 2024 still uses the Scouting step and no initiative cards.</p>' : ''}<p class="hint isrc">${nem() ? '' : lnk(P.url, P.n + ' on Wahapedia') + ' · '}${lnk(kz.url, 'Killzone ' + kz.n)}</p>`,
+      h: `<p>${nem() ? (ML(S.cfg.mode) === 'njo' ? 'Joint Ops against NPOs, solo or in co-op. In co-op you are one player together.' : 'Nemesis Ops and Adversary Ops, player vs player.') : 'Choose the game mode, mission pack, map and teams.'} The tracker then guides you through every step.</p>${P.scout && ML(S.cfg.mode) === 'pvp' ? '<p>Approved Ops 2024 still uses the Scouting step and no initiative cards.</p>' : ''}${srcLine(...(nem() ? [] : [pkKey()]), S.cfg.kz)}`,
     };
-  if (r[1] === 'map') return { t: 'Maps', s: 'Killzone ' + esc(kz.n), h: mapNote() + `<p class="hint isrc">${lnk(kz.url, 'Killzone ' + kz.n + ' on Wahapedia')}</p>` };
+  if (r[1] === 'map') return { t: 'Maps', s: 'Killzone ' + esc(kz.n), h: mapNote() + `${srcLine(S.cfg.kz)}` };
   if (r[1] === 'lo')
     return { t: 'Selecting weapons', s: 'Setup', h: '<p>Some operatives carry weapons that you choose with the kill team. The lists only offer what the datacard allows; the second choice depends on the first one. In the battle the operative has exactly these weapons.</p><p>Without a choice the dice helper offers all its weapons, and the selection is marked as incomplete.</p>' };
   if (r[1] === 'fr') return { t: 'Faction rules', s: 'Setup', h: "<p><b>On:</b> the tracker applies each team's faction rules in the game sequence and in the dice section, e.g. Chapter Tactics, Astartes, Poison, Gore Tanks, Sermon and Blaze.</p><p><b>Off:</b> quick game without faction rules. Team rules can still be read but are not applied.</p>" };
@@ -16689,7 +16838,7 @@ function suInfo(r) {
     return {
       t: tname(i),
       s: 'Kill Team',
-      h: `${td ? `<p>✓ Stats stored, checked against the official team rules (${esc(td.upd)}). Archetypes: ${esc(td.arch.join(', '))}.</p>` : '<p>No stats are stored for this team: enter its operatives yourself.</p>'}<p class="hint isrc">${GWPDF[p.team] ? xlnk(GWPDF[p.team], 'Official team rules (PDF)') + ' · ' : ''}${lnk('kill-teams/' + p.team, 'Rules for ' + TEAM[p.team] + ' on Wahapedia')}</p>`,
+      h: `${td ? `<p>✓ Stats stored, checked against the official team rules. Archetypes: ${esc(td.arch.join(', '))}.</p>` : '<p>No stats are stored for this team: enter its operatives yourself.</p>'}${srcLinks(p.team)}`,
     };
   if (r[1] === 'sel' && td)
     return { t: 'Selecting operatives', s: esc(tname(i)), h: `<p>${esc(td.sel)}</p><p>★ = leader. Tapping adds the operative with its stats, tapping a selected one again (or −) removes it. The i shows its datacard. If its datacard offers a choice of weapons, you select them below the list.</p><p class="hint">Rosters are remembered per team on this device.</p>` };
@@ -16719,7 +16868,7 @@ function renderSetup() {
  <label class="f">Crit Op<span class="selib"><select data-f="crit"><option value="">Decide later</option>${P.crit.map(c => `<option ${C.crit === c[0] ? 'selected' : ''}>${esc(c[0])}</option>`).join('')}</select>${C.crit ? ib(opKey(C.crit), C.crit + ' reveal') : ib('g|crit', 'Explain Crit Op')}</span></label>`
      : ''
  }
- ${kzSel()}</div>${mapPick()}
+ ${kzSel()}${langSel()}</div>${mapPick()}
  ${frSetup()}</div>
  <div class="sec" data-ss="p0"><h2 style="color:${col(0)}">${pve() ? 'Your kill team' : 'Player 1'}</h2>${playerBox(0)}</div>
  <div class="sec" data-ss="p1"><h2 style="color:${col(1)}">${pve() ? 'Opponent: NPOs' : 'Player 2'}</h2>${pve() ? npoBox() : playerBox(1)}</div>
@@ -17393,6 +17542,7 @@ document.addEventListener('input', e => {
 document.addEventListener('change', e => {
   const t = e.target,
     f = t.dataset.f;
+  if (t.id === 'lang') return setLang(t.value);
   if (t.dataset.df) {
     onDiceField(t);
     render();
@@ -18202,7 +18352,6 @@ function fNext(bs) {
 function diceRoll() {
   const d = D();
   const mk = (p, side) => {
-    const w = d[p];
     const A = Math.min(atkOf(p), accOf(side).A);
     return [...Array(A)].map(() => ({ auto: 1, v: 0 })).concat([...Array(Math.max(0, atkOf(p) - A))].map(() => ({ v: d6(), fresh: 1 })));
   };
@@ -19300,10 +19449,6 @@ const XR = {
 };
 /* what a weapon rule of a kill team does, also from the list of keywords (rules/keywords) */
 const xrTxt = x => (/^Range/.test(x) ? 'Only targets within ' + x.slice(6) + '.' : XR[x.split(' ')[0]] || (KW.find(e => e[4] && new RegExp('^(?:' + e[1] + ')$').test(x)) || [])[4] || 'Team rule, see team page.');
-function inPlay(k) {
-  const a = S.cfg.p.map((p, i) => (i == 1 && pve() ? '' : p.team)).filter(x => TD[x]);
-  return !a.length || a.includes(k);
-}
 function eqName(k) {
   if (k.startsWith('f:')) return k.slice(2);
   if (k.includes('+')) return k.split('+').map(eqName).join(' and ');
@@ -19389,7 +19534,7 @@ function teamRulesHtml() {
     const t = tdOf(s);
     if (!t) return;
     const p = S.cfg.p[s];
-    h += `<h3>Faction rules: ${esc(TEAM[p.team])}</h3>${on}<ul>${t.fac.map(f => `<li><b>${esc(f[0])}</b>${f[0] === 'Chapter Tactics' ? ib('cts|' + s, 'Explain Chapter Tactics') : ''}: ${esc(f[1])}${f[0] === 'Chapter Tactics' ? esc(frCtTxt(s)) + ctDet(ctAct(s)) : ''}</li>`).join('')}</ul><p class="sm">${GWPDF[p.team] ? xlnk(GWPDF[p.team], 'Official team rules (PDF)') + ' · ' : ''}${lnk('kill-teams/' + p.team, 'Full text on Wahapedia')} · as of ${esc(t.upd)}</p>`;
+    h += `<h3>Faction rules: ${esc(TEAM[p.team])}</h3>${on}<ul>${t.fac.map(f => `<li><b>${esc(f[0])}</b>${f[0] === 'Chapter Tactics' ? ib('cts|' + s, 'Explain Chapter Tactics') : ''}: ${esc(f[1])}${f[0] === 'Chapter Tactics' ? esc(frCtTxt(s)) + ctDet(ctAct(s)) : ''}</li>`).join('')}</ul>${srcLinks(p.team)}`;
   });
   return h;
 }
@@ -20085,7 +20230,7 @@ function miniMap(id) {
     a = zoneRgb(lowZone(L)),
     b = zoneRgb(1 - lowZone(L)),
     R = (x0, y0, x1, y1, c) => `<rect x="${x0}" y="${h - y1}" width="${x1 - x0}" height="${y1 - y0}" fill="rgba(${c})"/>`;
-  let z = '';
+  let z;
   if (L.zn) {
     const pal = nemZn();
     z = L.zn.map(q => (pal[q[4]] ? `<rect x="${q[0]}" y="${h - q[3]}" width="${q[2] - q[0]}" height="${q[3] - q[1]}" fill="${pal[q[4]]}"/>` : '')).join('');
@@ -20280,6 +20425,7 @@ const K = (() => {
         'Broken vent and all gaps in the upper floors: Blocking (errata Nov. 2026)',
         'Stronghold A: the three barrels are Blocking and Heavy; the small broken parapets at the edge of the Vantage surface are Insignificant and Exposed (no base can be placed on them)',
         'Everything else: Heavy',
+        'For control range, the door and all parts less than 2" high are ignored when determining visibility',
         'Condensed and Garrisoned Stronghold apply here',
       ],
     ],
@@ -20296,7 +20442,7 @@ const K = (() => {
       [
         'Upper level: Ceiling and Vantage, for lines of sight as high as the first level of a stronghold',
         'Parapet on top: Light',
-        'Door: Accessible and Heavy',
+        'Door: Accessible and Heavy, ignored when determining visibility for control range; its viewpoint is Blocking',
         'Intact windows: Barred and Heavy',
         'Everything else: Heavy',
       ],
@@ -22005,7 +22151,7 @@ const K = (() => {
     return {
       t: 'Door',
       s: esc((p.lb ? p.lb + ' · ' : '') + (DESC[p.type] || ['?'])[0].replace(/ B$/, '') + ' · Terrain'),
-      h: `${S.cfg.kz === 'volkus' ? vdoorHtml() : '<ul class="rl"><li>Accessible and Heavy terrain.</li></ul>'}<p class="hint isrc">${lnk('the-rules/killzones/', 'Full text on Wahapedia')}</p>`,
+      h: `${S.cfg.kz === 'volkus' ? vdoorHtml() : '<ul class="rl"><li>Accessible and Heavy terrain.</li></ul>'}${srcLine(S.cfg.kz)}`,
     };
   }
   function info() {
@@ -22053,13 +22199,13 @@ const K = (() => {
     }
     const p = pieces.find(x => x.id === sel);
     if (!p) {
-      el.innerHTML = (mapLate() ? mapPick() : '') + tmkBox() + `<details class="fold kzr" data-k="kzr" ${OPEN.has('kzr') ? 'open' : ''}><summary><h3>Rules of Killzone ${esc(kz.n)}</h3></summary><ul class="sm">${kz.rules.map(r => `<li><b>${esc(r[0])}:</b> ${esc(r[1])}</li>`).join('')}</ul><p class="sm">${lnk(kz.url, 'Killzone rules on Wahapedia')}</p></details>`;
+      el.innerHTML = (mapLate() ? mapPick() : '') + tmkBox() + `<details class="fold kzr" data-k="kzr" ${OPEN.has('kzr') ? 'open' : ''}><summary><h3>Rules of Killzone ${esc(kz.n)}</h3></summary><ul class="sm">${kz.rules.map(r => `<li><b>${esc(r[0])}:</b> ${esc(r[1])}</li>`).join('')}</ul>${srcLine(S.cfg.kz)}</details>`;
       return;
     }
     const d = DESC[p.type] || ['Terrain', []],
       base = p.type === 'strongholdB' ? DESC.stronghold[1].concat(d[1].slice(1)) : d[1];
     const [x0, y0, x1, y1] = p.bb;
-    el.innerHTML = `<h3>${p.ras && p.lb ? esc(p.lb) + ' · ' : ''}${esc(d[0])}</h3>${p.fix ? '<p class="hint">The same piece on every Volkus map, only its place and rotation change. Simplified shape, sizes measured from a model of the terrain set.</p>' : p.ras ? '<p class="hint">Footprint and position from the official map, height estimated.</p>' : ''}<p class="sm"><b>Dimensions in the model (approximate):</b> ${f1(x1 - x0)} × ${f1(y1 - y0)}, height ${f1(p.top)}${p.r % 90 ? ' (rotated, outer dimensions)' : ''}${p.floors && p.floors.length ? ` · ${/^sterr$/.test(p.type) ? 'top' : 'upper floor' + (p.floors.length > 1 ? 's' : '')} at ${p.floors.map(f1).join(' and ')}` : ''}</p><p class="sm"><b>Distance to the edges:</b> left ${f1(x0)} · right ${f1(bw - x1)} · edge A ${f1(y0)} · edge B ${f1(bh - y1)} · centreline ${f1(clDist(p.bb))}</p><ul class="sm">${base.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="sm">${lnk(kz.url, 'Full text on Wahapedia')} · <button data-kz="desel" style="min-height:34px;padding:2px 10px">Deselect</button></p>`;
+    el.innerHTML = `<h3>${p.ras && p.lb ? esc(p.lb) + ' · ' : ''}${esc(d[0])}</h3>${p.fix ? '<p class="hint">The same piece on every Volkus map, only its place and rotation change. Simplified shape, sizes measured from a model of the terrain set.</p>' : p.ras ? '<p class="hint">Footprint and position from the official map, height estimated.</p>' : ''}<p class="sm"><b>Dimensions in the model (approximate):</b> ${f1(x1 - x0)} × ${f1(y1 - y0)}, height ${f1(p.top)}${p.r % 90 ? ' (rotated, outer dimensions)' : ''}${p.floors && p.floors.length ? ` · ${/^sterr$/.test(p.type) ? 'top' : 'upper floor' + (p.floors.length > 1 ? 's' : '')} at ${p.floors.map(f1).join(' and ')}` : ''}</p><p class="sm"><b>Distance to the edges:</b> left ${f1(x0)} · right ${f1(bw - x1)} · edge A ${f1(y0)} · edge B ${f1(bh - y1)} · centreline ${f1(clDist(p.bb))}</p><ul class="sm">${base.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="sm"><button data-kz="desel" style="min-height:34px;padding:2px 10px">Deselect</button></p>`;
   }
   function cmd(c, el) {
     idle = 0;
@@ -22315,8 +22461,6 @@ const SSL = {
   fPl: 'Firefight Ploys',
   frOnT: 'Faction rules are on: the tracker applies them.',
   frOffT: 'Faction rules are off (quick game): shown for reference only.',
-  pdf: 'Official team rules (PDF)',
-  wah: 'Full text on Wahapedia',
   frT: 'Faction rules',
   frBtn: 'Faction rules',
   active: 'Ploys this TP',
@@ -22848,7 +22992,7 @@ function dcInfo(a) {
     return {
       t: c[0],
       s: 'NPO · ' + SSL.dc,
-      h: `<p class="sm">APL ${c[1]} · ${SSL.mv} ${c[2]}" · ${SSL.sv} ${c[3]} · ${c[4]} W</p>${wpTable(NPOW[a[1]])}${NPOW[a[1]].x ? `<p>${esc(NPOW[a[1]].x)}</p>` : ''}<h3 style="font-size:20px;margin-top:10px">Behaviour: ${esc(B.n)}</h3><p><b>Order:</b> ${esc(B.ord)}</p><p>It performs the first action that is possible:</p><ol>${B.acts.map(x => `<li>${esc(x)}</li>`).join('')}</ol><p>${esc(B.tgt)}</p><p class="hint isrc">${lnk(PACKS.joint.url, 'Full text on Wahapedia')}</p>`,
+      h: `<p class="sm">APL ${c[1]} · ${SSL.mv} ${c[2]}" · ${SSL.sv} ${c[3]} · ${c[4]} W</p>${wpTable(NPOW[a[1]])}${NPOW[a[1]].x ? `<p>${esc(NPOW[a[1]].x)}</p>` : ''}<h3 style="font-size:20px;margin-top:10px">Behaviour: ${esc(B.n)}</h3><p><b>Order:</b> ${esc(B.ord)}</p><p>It performs the first action that is possible:</p><ol>${B.acts.map(x => `<li>${esc(x)}</li>`).join('')}</ol><p>${esc(B.tgt)}</p>${srcLine('joint')}`,
     };
   }
   const c = nemGet(+a[1]);
@@ -22925,7 +23069,7 @@ function ssInfo(k) {
         })
         .join('')}</ul>`;
     });
-    h += `<p class="hint">${frOn() ? SSL.frOnT : SSL.frOffT}</p><p class="sm">${GWPDF[p.team] ? xlnk(GWPDF[p.team], SSL.pdf) + ' · ' : ''}${p.team && p.team !== 'custom' && TEAM[p.team] ? lnk('kill-teams/' + p.team, SSL.wah) : ''}</p>`;
+    h += `<p class="hint">${frOn() ? SSL.frOnT : SSL.frOffT}</p>${srcLinks(p.team)}`;
     return { t: SSL.frT + ': ' + tname(s), s: esc(pname(s)), h };
   }
   return null;
@@ -22953,7 +23097,6 @@ function ssScoreApply() {
   });
 }
 /* packs/prelim: Preliminary Ops of the Core Book, with Secure, Loot and Transmission that every pack uses; the pack behind the Joint Ops */
-/* ================= RULE INFO (eigene Zusammenfassungen) ================= */
 const OPN1 = 'Not in the first TP and not while within control range of an enemy operative.';
 const OPC = {
   Secure: {
@@ -22992,7 +23135,6 @@ const OPC = {
 const opTx = tp => [...new Set(opEv('Initiate Transmission', null, tp).map(e => e.m))];
 addPack('prelim', {
   n: 'Preliminary Ops (Core Book)',
-  url: 'the-rules/the-missions',
   kill: KT_A,
   prim: false,
   cards: false,
@@ -23036,12 +23178,11 @@ addPack('prelim', {
     },
   },
 });
-addPack('joint', { n: 'Joint Ops (co-op against NPOs)', url: 'the-rules/the-missions', kill: KT_A, prim: false, cards: false, crit: [], tac: null, hidden: true });
+addPack('joint', { n: 'Joint Ops (co-op against NPOs)', kill: KT_A, prim: false, cards: false, crit: [], tac: null, hidden: true });
 /* packs/ao24: Approved Ops 2024: short texts of the ops; mission action and VP are entered by hand */
 addPack('ao24', {
   sh: 'AO 2024',
   n: 'Approved Ops 2024',
-  url: 'the-rules/the-missions',
   kill: KT_A,
   prim: true,
   cards: false,
@@ -23203,7 +23344,6 @@ function opDomUse(s, tp) {
 addPack('ao25', {
   sh: 'AO 2025',
   n: 'Approved Ops 2025',
-  url: 'the-rules/approved-ops-2025',
   kill: KT_A,
   prim: true,
   cards: true,
@@ -23853,7 +23993,6 @@ const opScan = (s, tp) => {
 addPack('ao26', {
   sh: 'AO 2026',
   n: 'Approved Ops 2026',
-  url: 'the-rules/approved-ops-2026',
   kill: KT_B,
   prim: true,
   cards: true,
@@ -24400,6 +24539,30 @@ addPack('ao26', {
   },
 });
 /* teams/angel-of-death: Angels of Death: datacards, ploys, equipment and what the app does with them */
+/* what the doctrines and the Chapter Tactics do */
+const CDX = {
+Devastator: 'Whenever a friendly Angels of Death operative is shooting an operative more than 6" from it, its weapons have Balanced.',
+  Tactical: 'Whenever a friendly Angels of Death operative is shooting an operative within 6" of it, its weapons have Balanced.',
+  Assault: 'Whenever a friendly Angels of Death operative is fighting or retaliating, its weapons have Balanced.',
+};
+const CTX = {
+  Aggressive:
+    "This operative's melee weapons have Rending: if you retain any critical successes, you can retain one of your normal successes as a critical success instead.",
+  Dueller:
+    'Whenever this operative is fighting or retaliating, each of your normal successes can block one unresolved critical success (unless the enemy operative\'s weapon has Brutal).',
+  Resolute: "You can ignore any changes to this operative's APL stat, and it isn't affected by the Shock weapon rule of enemy operatives.",
+  Stealthy:
+    'Whenever an operative is shooting this operative, if you can retain any cover saves, you can do one of these: retain one additional cover save, or retain one cover save as a critical success instead. Not cumulative with improved cover saves from Vantage terrain.',
+  Mobile: 'This operative can perform the Fall Back action for 1 less AP. It can also perform the Charge action while within control range of an enemy operative, and can leave that control range to do so; the normal requirements for the move then apply.',
+  Hardy: 'Whenever an operative is shooting this operative, defence dice results of 5+ are critical successes.',
+  Sharpshooter:
+    'Whenever this operative is shooting during an activation in which it hasn\'t performed the Charge, Fall Back or Reposition action, its bolt weapons have Accurate 1 and Severe. Not when counteracting: that is no activation.',
+  'Siege Specialist': "This operative's ranged weapons have Saturate. Whenever it is fighting or retaliating, enemy operatives cannot assist.",
+};
+function ctDet(list) {
+  list = (list && list.length ? list : Object.keys(CTX)).filter(k => CTX[k]);
+  return `<div class="ctds">${list.map(k => `<details class="ctd"><summary>${esc(k)}</summary><p>${esc(CTX[k])}</p></details>`).join('')}</div>`;
+}
 const HBP = ['Heavy bolt pistol', 'R', 4, 3, 3, 4, 'Range 8", Piercing Crits 1'],
   ABR = ['Auto bolt rifle', 'R', 4, 3, 3, 4, 'Torrent 1"'],
   BR = ['Bolt rifle', 'R', 4, 3, 3, 4, 'Piercing Crits 1'],
@@ -24407,7 +24570,6 @@ const HBP = ['Heavy bolt pistol', 'R', 4, 3, 3, 4, 'Range 8", Piercing Crits 1']
   SBM = ['Stalker bolt rifle (mobile)', 'R', 4, 3, 3, 4, ''];
 addTeam('angel-of-death', {
   data: {
-    upd: 'Aug. 2026',
     arch: ['Seek & Destroy', 'Security'],
     size: 6,
     sel: '1 leader (Assault Intercessor Sergeant, Intercessor Sergeant or Space Marine Captain) and 5 from Assault Intercessor Grenadier, Assault Intercessor Warrior, Eliminator Sniper, Heavy Intercessor Gunner, Intercessor Gunner, Intercessor Warrior. Other than Warriors, each only once.',
@@ -24769,7 +24931,6 @@ addTeam('angel-of-death', {
 /* teams/plague-marines: Plague Marines: datacards, ploys, equipment, Poison and what the app does with them */
 addTeam('plague-marines', {
   data: {
-    upd: 'Oct. 2026',
     arch: ['Seek & Destroy', 'Security'],
     size: 6,
     def: { dr: 1 },
@@ -25106,7 +25267,6 @@ addTeam('plague-marines', {
 const AP = ['Autopistol', 'R', 4, 4, 2, 3, 'Range 8"'];
 addTeam('goremonger', {
   data: {
-    upd: 'Oct. 2026',
     arch: ['Seek & Destroy', 'Recon'],
     size: 8,
     def: { cap8: 1 },
@@ -25446,7 +25606,6 @@ const HF = ['Hand flamer', 'R', 4, 2, 3, 3, 'Range 6", Saturate, Torrent 1", Bla
   CS4 = ['Chainsword', 'M', 4, 4, 4, 5, ''];
 addTeam('sanctifiers', {
   data: {
-    upd: 'Feb. 2026',
     arch: ['Seek & Destroy', 'Security'],
     size: 11,
     tok: ['blaze'],
@@ -25868,7 +26027,6 @@ const PT = ['Pincer tail', 'R', 4, 3, 3, 4, 'Range 3", Silent'],
   ST = ['Scything talons', 'M', 5, 3, 4, 5, ''];
 addTeam('raveners', {
   data: {
-    upd: 'Oct. 2026',
     arch: ['Infiltration', 'Seek & Destroy'],
     size: 5,
     ast: { fgt: 1 },
@@ -26539,7 +26697,6 @@ const LG = ['Lasgun', 'R', 4, 4, 2, 3, ''],
   BY = ['Bayonet', 'M', 3, 4, 2, 3, ''];
 addTeam('death-korps', {
   data: {
-    upd: 'Apr. 2026',
     arch: ['Security', 'Seek & Destroy'],
     size: 14,
     sel: '1 Watchmaster, 4 Troopers and 9 from Bruiser, Confidant, Gunner (flamer, grenade launcher, meltagun, plasma gun: each once), Medic, Sapper, Sniper, Spotter, Trooper, Veteran, Vox-operator, Zealot. Other than Troopers, each only once. Up to four times, instead of one of the 4 Troopers, a Death Korps ploy can be selected that costs 0CP for the battle.',
@@ -27174,7 +27331,6 @@ function dkWpWhy(a, o, x) {
   if (/\bConcealed Position\b/.test(r) && (o.shB || a.acts.some((y, i) => y[0] === 'sht' && !(a.atk && a.atk.i === i)))) return 'only for the first Shoot action of the battle';
   return '';
 }
-const isDeto = x => /\bDetonate\b/.test(x[6] || '');
 const detoOn = () => D().mode === 'shoot' && (D().aw.x || []).includes('Detonate');
 /* after the action the Mine marker is removed */
 function dkDeto(s) {
@@ -29436,9 +29592,6 @@ function mkf(m, k, v) {
 }
 function ring(x, y, r, l, c, top) {
   S.ov.push({ k: 'rg', x, y, r, l, c, top });
-}
-function tx(x, y, l, z) {
-  S.ov.push({ k: 'tx', x, y, l, z });
 }
 function note(k, h) {
   S.notes[k] = h;
@@ -35681,7 +35834,7 @@ KX.compile = function () {
     S.f = null;
     (S.ply || []).forEach(a => a.forEach(p => (p.nw = 0)));
     if (s.ph) S.ph = s.ph;
-    const r = s.fn ? s.fn() : null;
+    if (s.fn) s.fn();
     S.step = { who: s.who, h: typeof s.h === 'function' ? s.h() : s.h, b: typeof s.b === 'function' ? s.b() : s.b };
     if (s.f) S.f = typeof s.f === 'function' ? s.f() : s.f;
     if (SC.sbf) S.sb = SC.sbf(S);
