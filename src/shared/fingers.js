@@ -59,14 +59,15 @@ function twoFingers(f) {
     },
   };
 }
-/* the door meant by a tap: l = [[x, y, id], ...] in pixels, label and opening of each door; a finger needs about 44 pixels */
-function doorNear(l, x, y) {
+/* what a tap means: l = [[x, y, id, weight], ...] in pixels, label and place of each door, marker and operative; a finger needs about 44 pixels.
+   The nearest one wins. Weight above 1 = it only wins when the tap is clearly nearer to it (printed on the map, while the others stand on it) */
+function tapNear(l, x, y) {
   let r = null,
-    m = 1;
-  l.forEach(([a, b, id]) => {
+    m = Infinity;
+  l.forEach(([a, b, id, w = 1]) => {
     const d = Math.max(Math.abs(x - a) / 24, Math.abs(y - b) / 20);
-    if (d <= m) {
-      m = d;
+    if (d <= 1 && d * w <= m) {
+      m = d * w;
       r = id;
     }
   });

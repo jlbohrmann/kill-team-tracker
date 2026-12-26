@@ -1399,11 +1399,11 @@ const K = (() => {
     pieces.forEach(p =>
       (p.doors || []).forEach((d, i) => {
         const id = 'door:' + p.id + ':' + i;
-        dHit.push([...proj([d.x, d.y, ortho ? 0 : 1]).slice(0, 2), id]);
+        dHit.push([...proj([d.x, d.y, ortho ? 0 : 1]).slice(0, 2), id, 1.6]);
       }),
     );
     /* without its label a tap on the marker itself opens it */
-    marks.forEach(m => dHit.push([...proj([m.x, m.y, m.z]).slice(0, 2), 'mk:' + m.i]));
+    marks.forEach(m => dHit.push([...proj([m.x, m.y, m.z]).slice(0, 2), 'mk:' + m.i, 1.6]));
     /* labels off: only the selected marker has its name */
     marks.filter(m => lbl || sel === 'mk:' + m.i).forEach(m => {
         const i = m.i,
@@ -1516,7 +1516,7 @@ const K = (() => {
   }
   function pick(x, y) {
     for (const t of dTags.concat(mTags)) if (x >= t[0] && x <= t[0] + t[2] && y >= t[1] && y <= t[1] + t[3]) return t[4];
-    const near = doorNear(dHit, x, y);
+    const near = tapNear(dHit, x, y);
     if (near) return near;
     for (let i = faces.length - 1; i >= 0; i--) {
       if (faces[i].pid !== 'm' && inPoly(x, y, faces[i].P)) return faces[i].pid;
@@ -2004,6 +2004,8 @@ const K = (() => {
     },
     grip: () => gripPx(),
     tags: () => mTags.slice(),
+    marks: () => mkNow(),
+    sel: () => sel,
     setSel: v => {
       sel = v;
       dirty = true;
