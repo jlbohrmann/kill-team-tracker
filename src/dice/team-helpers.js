@@ -1,7 +1,7 @@
 /* dice/team-helpers: Team data in setup and dice roller */
 /* ================= TEAM INTEGRATION ================= */
 const XR = {
-  Poison: 'If you inflict damage with any successes, the target gains a Poison token (1 damage whenever it is activated).',
+  Poison: 'The target gains a Poison token. Plague Marines: with any success that inflicts damage, 1 damage whenever it is activated. Raveners: only with a critical success, D3 damage.',
   Toxic: '+1 to both Dmg stats against an enemy operative that had one of your Poison tokens at the start of the action.',
   Blaze: 'If you inflict damage with any critical successes, the target gains a Blaze token (D3 damage whenever it is activated).',
   Psychic: 'Psychic weapon.',
@@ -47,9 +47,11 @@ function setTeam(i, v) {
   if (LIB[v] && ((LIB[v].roster || []).length || (LIB[v].ploys || []).length)) {
     p.roster = JSON.parse(JSON.stringify(LIB[v].roster || []));
     p.ploys = JSON.parse(JSON.stringify(LIB[v].ploys || []));
+    p.free0 = (LIB[v].free0 || []).slice();
   } else {
     if (td || !v) p.roster = [];
     p.ploys = [];
+    delete p.free0;
   }
   ploySync(i);
   Object.keys(p.equip).forEach(k => {
@@ -65,7 +67,7 @@ function tdRoster(i) {
     const o = td.ops.find(x => x.k === r.tpl);
     return o && o.lead;
   }).length;
-  const n = p.roster.length,
+  const n = nSel(i),
     cap = nCap(i),
     full = nFull(i),
     nm = nem() && nemOn(i);
@@ -79,7 +81,7 @@ function tdRoster(i) {
      const one = max === 1 && c;
      return `<span class="pm"><button data-a="radt" data-i="${i}" data-k="${o.k}" ${one ? 'data-d="1"' : ''} class="${o.lead ? 'lead' : ''}${c ? ' sel' : ''}" ${(c >= max || full) && !one ? 'disabled' : ''} title="APL ${o.apl} · Move ${o.mv}&quot; · Save ${o.sv}+ · ${o.w} W">${esc(o.n)}${o.lead ? '\u00a0★' : ''}<i>${o.w}W${one ? ' ✓' : ''}</i></button>${one ? '' : minusBtn(c, `data-a="radt" data-i="${i}" data-k="${o.k}"`, o.n)}${ib('dct|' + p.team + '|' + o.k, 'Datacard of ' + o.n)}</span>`;
    })
-   .join('')}</div>
+   .join('')}</div>${loHtml(i)}${p0Html(i)}${legalHtml(i)}
  </div>`;
 }
 function tdEquip(i) {
@@ -129,6 +131,7 @@ function wpsOf(s, o) {
   const t = tplOf(s, o);
   let L = t ? t.wp : [];
   if (!o || !isTeamOp(o)) return L;
+  L = loWeapons(t, o, L);
   if (isT(s, 'plague-marines') && eqHas(s, 'Plague Rounds'))
     L = L.map(x => (/^bolt(gun| pistol)$/i.test(x[0]) ? x.slice(0, 6).concat([...new Set((x[6] || '').split(', ').concat('Severe', 'Poison'))].filter(Boolean).join(', ')) : x));
   return t && t.solo ? L : L.concat(gearWps(s, t));
@@ -146,7 +149,8 @@ function gearWps(s, t) {
     .concat(Object.entries((td && td.xw) || {}))
     .forEach(([k, w]) => {
       if (own.includes(k)) L.push(w.concat({}));
-      else if (G && G.eq && G.eq[s] && G.eq[s][k] > 0) L.push(w.concat({ k: 'eq', n: k }));
+      /* an eighth field in the data ({}) = no limit */
+      else if (w[7] ? eqHas(s, k.slice(2)) : G && G.eq && G.eq[s] && G.eq[s][k] > 0) L.push(w[7] ? w : w.concat({ k: 'eq', n: k }));
     });
   if (t && td)
     td.eq
@@ -219,6 +223,16 @@ function effDmg(p, tw) {
     if (cd >= 4) cd--;
     if (a !== nd || b !== cd) L.push(['Sermon', 'Dmg of 4+ reduced by 1: ' + a + '/' + b + ' → ' + nd + '/' + cd]);
   }
+  [
+    ['rvwr', 4, 'Reinforced Carapace', 'Dmg of 4+ inflicts 1 less: ', 1],
+    ['dkve', 3, 'Bionics', 'Normal Dmg of 3+ inflicts 1 less: ', 0],
+  ].forEach(([k, v, n, t, c]) => {
+    if (!abO(tw, k) || !(nd >= v || (c && cd >= v))) return;
+    const old = nd + '/' + cd;
+    if (nd >= v) nd--;
+    if (c && cd >= v) cd--;
+    L.push([n, t + old + ' → ' + nd + '/' + cd]);
+  });
   if (tw && nXeno() && (nd >= 4 || cd >= 4)) {
     const a = nd,
       b = cd;

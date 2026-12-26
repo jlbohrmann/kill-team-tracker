@@ -348,4 +348,8 @@ h4.ask{font-size:17px;margin:12px 0 4px}
 .atk{scroll-margin-top:70px}.atk .res{margin-top:8px}
 .frsw{margin-bottom:10px;align-items:center}.frg details.fold{margin:4px 0}.frn{color:var(--ok)}.frc{display:inline-flex;align-items:center;max-width:100%}.frc .tk.on{background:rgba(156,194,91,.18);border-color:var(--ok);color:var(--ink)}
 .frh{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:10px}.frh li{display:flex;gap:6px;align-items:flex-start}.frh li>div{min-width:0}
+/* weapons of the operatives and the note about the selection rules (ui/loadouts) */
+.los{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px}.lo{display:flex;flex-direction:column;gap:4px}.lo .row{gap:6px;margin:0}.lo select{flex:1 1 130px;min-width:0}
+.legal{border-color:var(--redt);margin:10px 0}.legal p{margin:0}
 #rqk{margin:8px 0 14px}#rqk[hidden]{display:none}#rqk button{display:flex;flex-direction:column;align-items:flex-start;width:100%;text-align:left;padding:7px 12px;margin-bottom:5px;min-height:44px;line-height:1.3}#rqk button span{font-size:13px;color:var(--mut)}
+.acts.p0 .pw>button:first-child{padding-right:36px}

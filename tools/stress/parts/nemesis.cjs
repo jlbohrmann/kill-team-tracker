@@ -154,7 +154,7 @@ const npo = {
 /* ---------- games with a Nemesis on both sides ---------- */
 const GUN = 'Autocannon',
   FIST = 'Power fist';
-const KEYWORD = { 'angel-of-death': 'IMPERIUM', sanctifiers: 'IMPERIUM', 'plague-marines': 'CHAOS', goremonger: 'CHAOS' };
+const KEYWORD = { 'angel-of-death': 'IMPERIUM', sanctifiers: 'IMPERIUM', 'plague-marines': 'CHAOS', goremonger: 'CHAOS', raveners: 'TYRANID', 'death-korps': 'IMPERIUM' };
 /* a kill team with this allegiance (those without a stored datacard are only names) */
 const OTHER = { AELDARI: 'mandrakes', VOTANN: 'hearthkyn-salvager', NECRON: 'hierotek-circle', ORK: 'kommandos', TAU: 'pathfinders', TYRANID: 'raveners' };
 const teamOf = (alg, foe) => OTHER[alg] || Object.keys(KEYWORD).find(k => KEYWORD[k] === alg && k !== foe);
@@ -287,7 +287,8 @@ const traits = {
       d = t.data;
     for (const e of TRAITS) {
       const id = [e.rule, e.note, e.mode, e.role].filter(Boolean).join(', '),
-        L = foes(d, e).filter(f => !e.npo || f.team === AoD);
+        /* not the Ravener Prime for re-rolls: its Neuropredatory Crest forbids them */
+        L = foes(d, e).filter(f => (!e.npo || f.team === AoD) && !(e.reroll && f.op === 'rvpr'));
       t.seen(e.rule);
       const rank = ['auto', 'tap', 'reminder', 'none', 'wrong'];
       let level = '',

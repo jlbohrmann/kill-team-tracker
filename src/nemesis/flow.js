@@ -17,6 +17,7 @@ function nStartGame() {
       ca: false,
       inc: false,
       tpl: r.tpl,
+      lo: r.lo,
       tok: {},
       gore: td && td.gore ? 1 : undefined,
     }));
@@ -355,6 +356,7 @@ function nEndAct() {
     if (o.na >= 2) o.st = 'X';
   } else o.st = 'X';
   G.act = null;
+  if (dkNext(a, o)) return;
   nAdvance();
 }
 function nNemNPO() {

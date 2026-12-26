@@ -1158,6 +1158,7 @@ const LIMITS = [
       const mode = w[1] === 'R' ? 'shoot' : 'fight',
         n = +/Limited (\d)/.exec(w[6])[1],
         x = { mode, att: s.a, def: s.b, weapon: w[0], defWeapon: 'Fists', a: [1, 1, 1, 1], b: [1, 1, 1, 1], d: [1, 1, 1], c: { cover: 'none' } };
+      if (/Detonate/.test(w[6])) await s.run('act', 'place'); // the Mine marker
       for (let i = 0; i < n; i++) await s.run('hit', x);
       await s.run('aim', { mode, att: s.a, def: s.b });
       const y = (await s.run('weapons', 0)).find(z => z[0] === w[0]);
@@ -1285,6 +1286,7 @@ const LIMITS = [
   ['markers', 'Markers of equipment and ploys can be placed only when the equipment was selected or the ploy is in use', async s => {
     for (const x of s.t.data.teams.filter(x => x.markers.length))
       for (const m of x.markers) {
+        if (/^(Tunnel Marker [1-4]|Gas Marker)$/.test(m)) continue; // after a gambit: stories in teams.cjs
         const eq = x.eq.includes(m),
           ploy = x.ploys.some(p => p[0] === m);
         for (const on of [0, 1]) {

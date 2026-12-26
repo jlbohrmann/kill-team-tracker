@@ -458,7 +458,7 @@ T['nothing that is placed is forgotten'] = async () => {
     }));
     Object.entries(TD).forEach(([k, t]) => t.ploys.concat(t.fac, t.eq, t.ops.flatMap(o => o.ab || [])).forEach(r => {
       const m = txt(r.slice(1)).match(PUT);
-      if (m && !/objective/i.test(m[0]) && !(TMKT[k] || []).some(M => m[0].includes(M.n.split(' ').pop()))) out.push(k + ': ' + r[0]);
+      if (m && !/objective/i.test(m[0]) && !(TMKT[k] || []).some(M => m[0].includes(M.n.split(' ').pop()) || (M.sh && m[0].includes(M.sh.split(' ')[0])))) out.push(k + ': ' + r[0]);
     }));
     return out;
   }, NOT);
@@ -724,7 +724,7 @@ T['operatives: bases in their true size'] = async () => {
   const p = await open({ teams: ['angel-of-death', 'sanctifiers'], step: 'fire' });
   const d = await p.ev(() => {
     const out = {}, G = S.g, o0 = G.ops[0], t0 = S.cfg.p[0].team;
-    Object.keys(TD).forEach(k => { S.cfg.p[0].team = k; G.ops[0] = TD[k].ops.map((o, i) => ({ id: 't' + i, name: o.n, w: 1, mw: 1, tpl: o.k })); out[k] = G.ops[0].map(o => String(Math.round(plFoot(plDef(0, 'op.' + o.id), { x: 5, y: 5 }).r * 2 * 254) / 10)); });
+    Object.keys(TD).forEach(k => { S.cfg.p[0].team = k; G.ops[0] = TD[k].ops.filter((o, i, l) => !/^Gunner \(/.test(o.n) || l.findIndex(x => /^Gunner \(/.test(x.n)) === i).map((o, i) => ({ id: 't' + i, name: o.n, w: 1, mw: 1, tpl: o.k })); out[k] = G.ops[0].map(o => String(Math.round(plFoot(plDef(0, 'op.' + o.id), { x: 5, y: 5 }).r * 2 * 254) / 10)); });
     G.ops[0] = o0; S.cfg.p[0].team = t0;
     return out;
   });

@@ -32,7 +32,7 @@ function srcOf(label) {
   return SRCN[label] || SRCN[label.split(' + ')[0].replace(/ \d\+?$/, '')] || 'C';
 }
 /* APL −1 until the end of the operative's next activation: key -> [name, kind of source] */
-const APE = { stun: ['Stun', 'W'], sgr: ['Stun Grenade', 'E'], nurg: ['Nurglings', 'S'] };
+const APE = { stun: ['Stun', 'W'], sgr: ['Stun Grenade', 'E'], nurg: ['Nurglings', 'S'], relay: ['Relay Orders', 'A'], medic: ['Medic!', 'A'] };
 function apeAdd(o, k) {
   if (!o || o.inc || o.nem) return;
   o.ape = o.ape || {};
@@ -43,17 +43,22 @@ function apeAdd(o, k) {
 function aplFx(a, o) {
   const L = [];
   if (frOn() && o.mania) L.push(['R', 'Mania', 1, 'until the start of its next activation']);
-  if (abOn() && o.incv) L.push(['A', 'Incentivise', 1, 'until the end of its next activation']);
+  if (a && a.gas) L.push(['E', 'Gas Bombardment', -1, 'while it is within 3" of the Gas marker']);
+  if (abOn() && o.incv) L.push(['A', o.incvN || 'Incentivise', 1, 'until the end of its next activation']);
   if (frOn() && a && a.blzA) L.push(['R', 'Blaze', -1, 'until the end of this activation']);
   Object.keys(o.ape || {}).forEach(k => L.push([APE[k][1], APE[k][0], -1, 'until the end of its next activation']));
   return L;
 }
 /* Move stat right now; never less than 4" */
-const moveNow = (s, o, mv) => (isInj(o) && !moveIgnored(s, o) ? Math.min(mv, Math.max(4, mv - 2)) : mv);
+const rvSlow = (s, o) => {
+  const a = g().act;
+  return !!(a && a.bur === 'up' && a.s === s && a.id == o.id);
+};
+const moveNow = (s, o, mv) => Math.min(mv, Math.max(4, mv - (isInj(o) && !moveIgnored(s, o) ? 2 : 0) - (rvSlow(s, o) ? 2 : 0)));
 /* strategy ploys that act on the opponent's operatives; Nurglings is tracked with the APL buttons */
 const SPFOE = { Contagion: 1, Nurglings: 0 };
 /* firefight ploys that still matter after the moment they are used */
-const FPLAST = ['Shock Assault', 'Wrath of Vengeance', 'Unbridled Aggression', 'Gorethirst', 'Lacerate Flesh'];
+const FPLAST = ['Shock Assault', 'Wrath of Vengeance', 'Unbridled Aggression', 'Gorethirst', 'Lacerate Flesh', 'Slithering Evasion', 'In Life, Shame'];
 /* only until the end of the attack they are used in. Sickening Resilience belongs to the operative that is hit: G.act.sick */
 const FPATK = ['Shock Assault', 'Unbridled Aggression'];
 /* effects on this one operative right now: {c kind, n name, t text, bad = to its disadvantage, k key of the info pop-up} */
@@ -76,6 +81,7 @@ function fxOwn(s, o) {
   if (abOn() && o.gf) L.push({ c: 'A', n: 'Gore-Fuel', t: 'its fleshskewer has Severe until it is used', sh: '' });
   if (o.ammoTP === G.tp) L.push({ c: 'E', n: 'Ammo Resupply', t: 'one attack dice can be re-rolled whenever it shoots with a weapon of its datacard, until the next Turning Point', sh: '', k: 'eq|ammo' });
   if (nAmb(s, o)) L.push({ c: 'M', n: 'Ambush Advantage', t: 'set up this Turning Point: its weapons have Accurate 1', sh: 'Accurate 1' });
+  if (rvSlow(s, o)) L.push({ c: 'R', n: 'Burrow', t: 'Move −2" after it was set up on the Tunnel, until the end of this activation or counteraction', sh: '', bad: 1 });
   if (a && a.fury) L.push({ c: 'R', n: 'Fury', t: 'two Fight actions this activation, the second one is free', sh: '' });
   if (a && a.rage) L.push({ c: 'R', n: 'Rage', t: '+1 Atk for its melee weapons for this Fight action', sh: '+1 Atk' });
   const at = G.act && G.act.atk,
@@ -104,6 +110,15 @@ const SPCOND = {
   },
   'The Emperor Protects': (s, o) => fxSerm(s, o),
   'Fervent Brawl': (s, o) => fxSerm(s, o),
+  /* Raveners: nothing works on an operative that is underground */
+  'Death From Below': (s, o) => {
+    const a = g().act;
+    return o.ug ? null : a && a.s === s && a.id == o.id && a.bur ? '' : 'it fights on your Tunnel, or after Burrow in the same activation';
+  },
+  'Whipcord Emergence': (s, o) => (o.ug ? null : o.burTP === g().tp ? '' : 'it is on your Tunnel'),
+  'Tunnel Lurkers': (s, o) => (o.ug ? null : 'it is on your Tunnel and more than 2" away from the active operative'),
+  /* Death Korps */
+  'Take Cover': () => 'it is shot at and can retain a cover save',
 };
 /* what these ploys do, without the condition that is shown before it */
 const SPTXT = {
@@ -115,6 +130,10 @@ const SPTXT = {
   'Combat Doctrine': 'its weapons have Balanced',
   'The Emperor Protects': 're-roll any defence dice of one result',
   'Fervent Brawl': 'its melee weapons have Ceaseless',
+  'Death From Below': 'its melee weapons have Ceaseless on your Tunnel and Balanced after Burrow',
+  'Whipcord Emergence': 're-roll one defence dice after Burrow in this Turning Point, any dice of one result on your Tunnel',
+  'Tunnel Lurkers': 'it is in cover (Light terrain)',
+  'Take Cover': 'Save improved by 1',
 };
 /* the SERMON reaches the ORATOR itself for certain, others only close to it */
 const fxSerm = (s, o) => {

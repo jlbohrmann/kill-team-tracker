@@ -21,14 +21,20 @@ const NOT = { rep: ['fb', 'chg'], dash: ['chg'], fb: ['rep', 'chg'], chg: ['rep'
 /* Merciless Castigation: right after the first Fight of an activation a second one for free (nobody is incapacitated in these sequences) */
 const castigates = x => x.op.k === 'pers' && !x.counter && x.done.filter(y => y === 'fgt').length === 1 && x.last === 'fgt';
 
+/* Raveners. under = it is underground: only Burrow, for the Felltalon also Toxic Lunge. Burrow is free once in a counteraction that contains no
+   mission action */
+const MISSION = ['pick', 'place'];
+const hidden = (x, n) => x.under && !/^(Burrow|Toxic Lunge)$/.test(n);
 /* May this operative perform action k now? '' = yes, otherwise the reason. x: {team, op, tactics, order, apl, counter, done: [k, ...],
    carry, heavy (move action that is still allowed after a Heavy weapon was used: 'dash', 'rep' or 'none')} */
 function may(x, k, cost) {
   const n = a => x.done.filter(y => y === a).length,
     astartes = /^(angel-of-death|plague-marines)$/.test(x.team),
-    twice = astartes && !x.counter && ((k === 'sht' && n('fgt') < 2) || (k === 'fgt' && n('sht') < 2)),
+    twice = (x.team === 'raveners' && !x.counter && k === 'fgt') || (astartes && !x.counter && ((k === 'sht' && n('fgt') < 2) || (k === 'fgt' && n('sht') < 2))),
     again = k === 'fgt' && castigates(x),
     c = k === 'fb' && x.team === AoD && x.tactics.includes('Mobile') ? cost.fb - 1 : again ? 0 : cost[k];
+  if (hidden(x, k)) return 'underground';
+  if (x.counter && x.used.includes('Burrow') && MISSION.includes(k)) return 'Burrow was free';
   if (x.counter) {
     if (x.n) return 'one action per counteraction';
     if (c > 1) return 'costs more than 1AP';
@@ -39,7 +45,7 @@ function may(x, k, cost) {
     if (bad) return 'not after ' + NAME[bad];
     if (x.heavy && /^(rep|dash|fb|chg)$/.test(k) && k !== x.heavy) return 'no move after a Heavy weapon';
   }
-  if (k === 'chg' && x.order === 'Conceal') return 'Conceal order';
+  if (k === 'chg' && x.order === 'Conceal' && !(x.op.k === 'rvtr' && x.used.includes('Burrow'))) return 'Conceal order';
   if (k === 'pick' && x.carry) return 'already carries a marker';
   if (k === 'place' && !x.carry) return 'carries no marker';
   if (k === 'sht' && !weapons(x).length) return 'no weapon can be used';
@@ -72,6 +78,11 @@ const GEAR = [
 const AS = { Flail: ['fgt'], 'Dash and Spray': ['dash', 'sht'], 'Move with Barricade': ['rep'] }; // counts as / contains these actions
 function mayUnique(x, u, cost) {
   if (x.used.includes(u[0])) return 'action restrictions';
+  if (hidden(x, u[0])) return 'underground';
+  if (u[0] === 'Burrow') {
+    if (x.carry) return 'carries a marker';
+    if (x.counter && !x.done.some(k => MISSION.includes(k))) return '';
+  }
   if (!x.counter && x.spent + u[1] > x.apl) return 'not enough AP';
   if (x.counter && x.n) return 'one action per counteraction';
   if (x.counter && u[1] !== 1) return 'not a 1AP action';
@@ -86,6 +97,7 @@ function mayUnique(x, u, cost) {
 function weapons(x) {
   return x.op.wp.filter(w => {
     if (w[1] !== 'R') return false;
+    if (/Detonate/.test(w[6]) && x.carry) return false; // the Mine marker is not in the killzone
     if (x.order === 'Conceal' && !/Silent/.test(w[6])) return false;
     const h = /Heavy(?: \((Dash|Reposition) only\))?/.exec(w[6]);
     if (h && !x.counter) {
@@ -114,7 +126,7 @@ const sequences = {
           if (ros.indexOf(k) !== i) continue;
           const op = team.ops.find(o => o.k === k),
             card = ((t.official.teams[team.key] || {}).ops || []).find(o => (D.card(team, o.n) || {}).k === k);
-          const w = { team: team.key, op, unique: (card ? card.act : []).concat(gear.filter(g => !g[3].includes(k))), tactics, id: 'p0' + i, target, cost };
+          const w = { team: team.key, op, unique: (card ? card.act : []).concat(team.key === 'raveners' ? [['Burrow', '1AP']] : [], gear.filter(g => !g[3].includes(k))), tactics, id: 'p0' + i, target, cost };
           /* every action as the first one: what is possible after it */
           for (const order of ['Engage', 'Conceal'])
             for (const [first, y] of Object.entries(await app.run('pairs', w.id, order, Object.keys(NAME)))) {
@@ -146,6 +158,10 @@ function did(x, w, k, ap) {
   }
   const u = (w.unique.find(y => D.norm(y[0]) === D.norm(k.slice(7))) || [k.slice(7)])[0]; // one that it should not have is reported by compare
   x.used.push(u);
+  if (u === 'Burrow') {
+    x.under = !x.under;
+    if (x.counter && !ap) x.n--; // free, besides the action of the counteraction
+  }
   x.done.push(...(AS[u] || []));
   if (u === 'Trained Assassin') x.order = x.order === 'Engage' ? 'Conceal' : 'Engage';
 }
@@ -155,7 +171,7 @@ function compare(t, w, x, got) {
     open = [];
   for (const u of w.unique) {
     const key = Object.keys(got).find(k => /^unique:/.test(k) && D.norm(k.slice(7)) === D.norm(u[0])),
-      ap = parseInt(u[1], 10),
+      ap = u[0] === 'Burrow' && x.counter && !x.done.some(k => MISSION.includes(k)) ? 0 : parseInt(u[1], 10),
       why = mayUnique(x, [u[0], ap], w.cost);
     if (!t.check(key, 'actions.missing.unique', () => `${said}: no button for ${u[0]}`)) continue;
     const [, c, off] = got[key];
@@ -185,7 +201,7 @@ function compare(t, w, x, got) {
 const situation = (w, x) => `${w.op.n} (${w.team}${w.team === AoD ? ', ' + w.tactics.join(' + ') : ''}), ${x.given} order${x.counter ? ', counteracting' : ''}, ${x.n ? 'after ' + x.said.join(', ') : 'before the first action'}`;
 async function walk(t, app, w) {
   const order = t.pick(['Engage', 'Engage', 'Conceal']),
-    astartes = /^(angel-of-death|plague-marines)$/.test(w.team),
+    astartes = /^(angel-of-death|plague-marines|raveners)$/.test(w.team), // counteract regardless of the order
     x = begin(w, order);
   t.seen(w.team + w.op.k);
   await app.run('put', w.id, { fresh: 1, order });
@@ -672,9 +688,10 @@ const RULES = [
         await s.meet([x.key, o.k], [x.key === PM ? AoD : PM, x.key === PM ? 'iw' : 'war'], { active: 0, tactics: [[mobile ? 'Mobile' : 'Hardy', 'Dueller']], equip: [gear.map(g => g[2].replace('f:', ''))] });
         const r = await s.run('range'),
           free = l => cost.filter(k => l[k] === ''),
-          shoots = o.wp.some(w => w[1] === 'R');
-        s.is(free(r.near), cost.filter(k => /^(fb|fgt)$/.test(k) || (k === 'chg' && mobile) || (k === 'sht' && o.wp.some(w => /Wreathed/.test(w[6])))), `${o.n}: possible with an enemy within control range`);
-        s.is(free(r.far), cost.filter(k => /^(rep|dash|chg|pick)$/.test(k) || (k === 'sht' && shoots)), `${o.n}: possible without one`);
+          shoots = o.wp.some(w => w[1] === 'R'),
+          holds = o.k === 'dksa'; // the Sapper starts with its Mine marker
+        s.is(free(r.near), cost.filter(k => /^(fb|fgt)$/.test(k) || (k === 'place' && holds) || (k === 'chg' && mobile) || (k === 'sht' && o.wp.some(w => /Wreathed/.test(w[6])))), `${o.n}: possible with an enemy within control range`);
+        s.is(free(r.far), cost.filter(k => /^(rep|dash|chg)$/.test(k) || k === (holds ? 'place' : 'pick') || (k === 'sht' && shoots)), `${o.n}: possible without one`);
         /* actions of the killzone, the datacard and the equipment: the conditions "not within control range" and "not with a Conceal order" */
         s.is([r.near.door === '', r.far.door], [false, ''], `${o.n}: Door Fight, possible with an enemy within control range and without one`);
         const card = cards.find(c => (D.card(x, c.n) || {}).k === o.k),

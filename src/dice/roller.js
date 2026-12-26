@@ -232,11 +232,11 @@ function evalAtk(side, dice) {
 }
 /* Wreathed: the target is somebody around the operative that shoots, so none of the conditions of a normal shot apply */
 const wrthOn = () => D().mode === 'shoot' && (D().aw.x || []).includes('Wreathed');
-const condNow = () => (wrthOn() ? Object.assign({}, D().cond, { cover: 'none', obs: false, van: 0, near2: false, smk: '' }) : D().cond);
+const condNow = () => (wrthOn() || detoOn() ? Object.assign({}, D().cond, { cover: 'none', obs: false, van: 0, near2: false, smk: '' }) : D().cond);
 function defPlan(A) {
   const d = D(),
-    c = condNow(),
-    r = d.aw.r,
+    c = rvCover(condNow()),
+    r = Object.assign({}, d.aw.r, { seekl: rl(d.aw, 'seekl') }),
     seek = r.seek || frDoused(),
     L = [];
   const n0 = 3 + nXdef();
@@ -266,6 +266,7 @@ function defPlan(A) {
     valid = true,
     cs = 0,
     cc = 0;
+  if (c.cover !== condNow().cover) L.push(['Tunnel Lurkers', 'On the Tunnel: in cover as if by Light terrain']);
   if (covRaw && c.near2) {
     covRaw = false;
     L.push(['No cover', 'Shooter is within 2"']);
@@ -409,7 +410,7 @@ function resolveShot(A, ds, P) {
   if (ind) L.unshift('Indomitus: 1 fail discarded, another one is a normal save');
   if (O.dcrit5) L.unshift('Defence: critical save on 5+');
   else if (c5) L.unshift('Hardy (Chapter Tactic): critical save on 5+');
-  if (sv < (+d.sv || 4)) L.unshift((nArm() ? 'Armoured' : 'Conversion Field') + ': Save ' + sv + '+');
+  if (sv < (+d.sv || 4)) L.unshift((nArm() ? 'Armoured' : dkTakeCover() ? 'Take Cover' : 'Conversion Field') + ': Save ' + sv + '+');
   return { k, CS, NS, best, thr, L, dmg, rot, E, DR, dr, raw: raw + rot, ih, sh: noC + noN, hitC: best.remC - noC, cap: O.cap8 && raw + rot > 8 };
 }
 function opsOpt(s, cur) {
@@ -481,7 +482,7 @@ function effList(L) {
 function condHtml() {
   const d = D(),
     c = d.cond;
-  if (wrthOn()) return `<div class="pbox" style="--c:var(--mut)"><h3>Conditions</h3><p class="sm">Nobody is in cover or obscured, and a Conceal order does not protect.</p>${strgHtml()}</div>`;
+  if (wrthOn() || detoOn()) return `<div class="pbox" style="--c:var(--mut)"><h3>Conditions</h3><p class="sm">Nobody is in cover or obscured, and a Conceal order does not protect.</p>${strgHtml()}</div>`;
   const van = `<label class="f">Shooter on Vantage<select data-df="cond.van" data-num="1"><option value="0" ${!c.van ? 'selected' : ''}>No</option><option value="1" ${c.van == 1 ? 'selected' : ''}>≥2" higher than target</option><option value="2" ${c.van == 2 ? 'selected' : ''}>≥4" higher than target</option></select></label>`,
     imp = `<label class="f" style="margin-top:8px">Defender's Vantage bonus<select data-df="cond.vimp"><option value="extra" ${c.vimp === 'extra' ? 'selected' : ''}>1 additional cover save</option><option value="crit" ${c.vimp === 'crit' ? 'selected' : ''}>Cover save as critical</option></select></label>`;
   if (atkFar()) {
@@ -661,7 +662,7 @@ function fightParts() {
       const bru = rl(ws[o], 'bru'),
         two = j => (y => (y ? ' and a ' + kn(y.x.k) + ' one' : ''))(fSecond(F, s, t, j)),
         can = fBlocks(F, s, t);
-      h += `<div class="fch2">${F.bs === s ? '' : `<button class="pri" data-a="d-strike"><b>Strike</b><span>${dm} damage${ih ? ' (' + ih + ')' : hf ? ' (Gory Tenacity)' : ''}: ${nm[o]} ${lw(o)} → ${Math.max(0, lw(o) - dm) || 'incapacitated'}${less}</span></button>`}${can.map(({ x, j }) => `<button data-a="d-block" data-j="${j}"><b>Block</b><span>${nm[o]} loses a ${kn(x.k)} success${two(j)}</span></button>`).join('')}${un(o).length || (bru && t.k !== 'c') || F.fanat === s ? '' : '<button data-a="d-block" data-j="-1"><b>Block nothing</b><span>Use it up without damage</span></button>'}</div>${F.bs !== s && (ih || hf || less) ? `<p class="hint">Lowers the damage: ${esc([ih || (hf && 'Gory Tenacity'), less && (dr[2] > 1 ? dr[0] : 'Sickening Resilience')].filter(Boolean).join(', '))}.</p>` : ''}${bru && t.k !== 'c' ? '<p class="hint">Brutal: you cannot block with normal successes.</p>' : ''}`;
+      h += `<div class="fch2">${F.bs === s ? '' : `<button class="pri" data-a="d-strike"><b>Strike</b><span>${dm} damage${ih ? ' (' + ih + ')' : hf ? ' (Gory Tenacity)' : ''}: ${nm[o]} ${lw(o)} → ${Math.max(0, lw(o) - dm) || 'incapacitated'}${!ih && (ws[s].x || []).includes('Crush') && dm < lw(o) ? ', up to 3 more with Crush' : ''}${less}</span></button>`}${can.map(({ x, j }) => `<button data-a="d-block" data-j="${j}"><b>Block</b><span>${nm[o]} loses a ${kn(x.k)} success${two(j)}</span></button>`).join('')}${un(o).length || (bru && t.k !== 'c') || F.fanat === s ? '' : '<button data-a="d-block" data-j="-1"><b>Block nothing</b><span>Use it up without damage</span></button>'}</div>${F.bs !== s && (ih || hf || less) ? `<p class="hint">Lowers the damage: ${esc([ih || (hf && 'Gory Tenacity'), less && (dr[2] > 1 ? dr[0] : 'Sickening Resilience')].filter(Boolean).join(', '))}.</p>` : ''}${bru && t.k !== 'c' ? '<p class="hint">Brutal: you cannot block with normal successes.</p>' : ''}`;
     } else h += '<p class="hint">Strike inflicts damage at once. Block cancels one success of the enemy; a normal success cannot block a critical one.</p>';
   }
   h += `${F.done && (G_op('a') || G_op('d')) ? `<button class="pri" data-a="d-fapply">Apply damage to the game</button>` : ''}${!F.done ? '<button data-a="d-fend" style="margin-top:6px">End the fight here</button>' : ''}</div>`;
@@ -685,6 +686,7 @@ function strikeDm(F, s, t) {
     d1 = first && !s && dFx('sho') ? Math.max(d0, Math.min(7, d0 + 1)) : d0,
     hf = first && d1 > 2 && goryOn(o),
     dm = hf ? Math.max(2, Math.ceil(d1 / 2)) : d1;
+  if (t.k === 'n' && dm > 0 && dkBruiser(F, o)) return { dm: 0, ih: 'Bruiser' };
   if (dm > 0 && nOn(o, 'shd') && !(F.shd && F.shd[o])) return { dm: 0, ih: 'Shielded' };
   if (t.k === 'n' && dm > 0 && (dFx('ros') || [])[o] && !(F.ros && F.ros[o])) return { dm: 0, ih: 'Rosarius' };
   return t.k === 'n' && dm > 0 && dOptE(o).ih && !(dOp(o) || {}).ihU && !(F.ihs && F.ihs[o]) ? { dm: 0, ih: abIh(o) } : { dm, hf };
@@ -886,7 +888,11 @@ function onDiceClick(a, t) {
       o.tok = o.tok || {};
       const xs = d.aw.x || [];
       frDry(o, d.as, d.aw);
-      if (frOn() && X.dmg > X.rot && xs.includes('Poison') && !o.tok.poison && d.ds !== d.as) {
+      dkShot(o, d.as, d.aop);
+      rvAmbHit();
+      if (isRv(d.as)) {
+        if (xs.includes('Poison') && d.ds !== d.as) rvPoison(d.as, o, X.hitC > 0);
+      } else if (frOn() && X.dmg > X.rot && xs.includes('Poison') && !o.tok.poison && d.ds !== d.as) {
         o.tok.poison = 1;
         log(o.name + ' gains a Poison token');
       }
@@ -920,9 +926,11 @@ function onDiceClick(a, t) {
       save1();
       const A = evalAtk(0, R.a),
         B = evalAtk(1, R.b);
+      const L0 = [];
       const tok = X => [...Array(X.C)].map(() => ({ k: 'c' })).concat([...Array(X.N)].map(() => ({ k: 'n' })));
-      const first = strgOn() ? 1 : 0;
-      R.f = { tok: [tok(A), tok(B)], turn: first, start: first, dmg: [B.dev, A.dev + B.rot], shock: [0, 0], log: [], pick: null, done: false };
+      const first = strgOn() || dFx('subh') ? 1 : 0;
+      if (dFx('subh')) L0.push('Subterranean Horror: the defender resolves the first attack dice.');
+      R.f = { tok: [tok(A), tok(B)], turn: first, start: first, dmg: [B.dev, A.dev + B.rot], shock: [0, 0], log: L0, pick: null, done: false };
       if (A.dev) R.f.log.push({ s: 0, k: 'dev', d: A.dev });
       if (B.dev) R.f.log.push({ s: 1, k: 'dev', d: B.dev });
       const F = R.f;
@@ -951,6 +959,7 @@ function onDiceClick(a, t) {
       t0.u = 1;
       if (ih) {
         if (ih === 'Rosarius') (F.ros = F.ros || [0, 0])[o] = 1;
+        else if (ih === 'Bruiser') (F.bru = F.bru || [0, 0])[o] = 1;
         else if (ih === 'Shielded') (F.shd = F.shd || [0, 0])[o] = 1;
         else {
           F.ihs = F.ihs || [0, 0];
@@ -966,7 +975,17 @@ function onDiceClick(a, t) {
         rem.push(dr[2] > 1 ? `${dr[0]}: ${nm[o]} rolls a ${r}, ${r >= dr[2] ? '1 damage less' : 'no effect'}.` : `${dr[0]} (Sickening Resilience): 1 damage less.`);
         if (r >= dr[2]) dm--;
       }
+      const cr = !ih && rvCrush(w, o);
+      if (cr) {
+        dm += cr[0];
+        rem.push(cr[1]);
+      }
       F.dmg[o] += dm;
+      if (dm > 0 && rvAcid(o)) {
+        const r = d6();
+        if (r > 4) F.dmg[s]++;
+        rem.push(`Acid Blood: ${r}, ${r > 4 ? '1 damage to ' + nm[s] : 'no damage'}.`);
+      }
       F.hit = F.hit || [0, 0];
       F.cr = F.cr || [0, 0];
       if (dm > 0) {
@@ -992,7 +1011,7 @@ function onDiceClick(a, t) {
       if (F.fanat != null) {
         F.fanatUsed = 1;
         F.fanat = null;
-        rem.push('Fanatical Retribution: struck before being removed.');
+        rem.push(fanName(s) + ': struck before being removed.');
       }
       if (rem.length) L.t = rem.join(' ');
       fNext();
@@ -1033,6 +1052,7 @@ function onDiceClick(a, t) {
       const F = R.f;
       push();
       useAtk();
+      rvAmbHit();
       const GG = g(),
         A0 = GG && GG.ops[d.as] && GG.ops[d.as].find(x => x.id == d.aop),
         D0 = GG && GG.ops[d.ds] && GG.ops[d.ds].find(x => x.id == d.dop);
@@ -1048,7 +1068,9 @@ function onDiceClick(a, t) {
         if (rl(s ? d.aw : d.dw, 'stun') && evalAtk(1 - s, s ? R.a : R.b).crit) apeAdd(o, 'stun');
         const st = 1 - s;
         frDry(o, s ? d.as : d.ds, s ? d.aw : d.dw);
-        if (frOn() && F.hit && F.hit[st] && xs.includes('Poison') && !o.tok.poison && d.ds !== d.as) {
+        if (isRv(s ? d.as : d.ds)) {
+          if (xs.includes('Poison') && d.ds !== d.as) rvPoison(s ? d.as : d.ds, o, F.cr && F.cr[st]);
+        } else if (frOn() && F.hit && F.hit[st] && xs.includes('Poison') && !o.tok.poison && d.ds !== d.as) {
           o.tok.poison = 1;
           log(o.name + ' gains a Poison token');
         }
@@ -1071,6 +1093,7 @@ function onDiceClick(a, t) {
         if (F.ihs[0] && A0) A0.ihU = 1;
         if (F.ihs[1] && D0) D0.ihU = 1;
       }
+      (F.bru || []).forEach((x, i) => x && (i ? D0 : A0) && tokUse(i ? D0 : A0, 'bruis'));
       (F.shd || []).forEach((x, i) => x && (i ? D0 : A0) && ((i ? D0 : A0).shdU = 1));
       {
         const ga = frActOf();

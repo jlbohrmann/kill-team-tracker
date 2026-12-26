@@ -25,9 +25,9 @@ function nfireHtml() {
         .map(o => nOpBtn(1, o, 'act'))
         .join('')}</div>`;
   } else if (ty === 'pick') {
-    const L = G.ops[t].filter(o => !gone(o) && (o.nem ? (o.na || 0) < 2 : o.st === 'R'));
+    const L = dkForce(t) || G.ops[t].filter(o => !gone(o) && (o.nem ? (o.na || 0) < 2 : o.st === 'R'));
     const oth = G.ops[t].some(o => !gone(o) && !o.nem && o.st === 'R');
-    h += `<p><b style="color:${col(t)}">${esc(pname(t))}</b> ${pname(t) === 'NPOs' ? 'are' : 'is'} up: activate an operative.</p><div class="fcg">${L.map(o => {
+    h += `<p><b style="color:${col(t)}">${esc(pname(t))}</b> ${pname(t) === 'NPOs' ? 'are' : 'is'} up: activate an operative.</p>${forceHtml(t)}<div class="fcg">${L.map(o => {
       const lock = o.nem && (o.na || 0) >= 1 && oth;
       return lock
         ? ffCard(t, o, '<button disabled>Activate</button>', '2nd activation only once all others are expended')

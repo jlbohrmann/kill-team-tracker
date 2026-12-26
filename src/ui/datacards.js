@@ -15,7 +15,7 @@ const injIgn = s =>
 const hpBar = o =>
   `<div class="hp${isInj(o) ? ' inj' : ''}" role="img" aria-label="${o.w} of ${o.mw} wounds"><i style="width:${Math.max(0, (o.w / o.mw) * 100)}%"></i><b>${o.w}/${o.mw}</b></div>`;
 function opState(o) {
-  return o.inc ? 'incapacitated' : o.esc ? 'escaped' : o.res ? 'in reserve' : o.st === 'X' ? 'expended' : 'ready';
+  return o.inc ? 'incapacitated' : o.esc ? 'escaped' : o.res ? 'in reserve' : o.ug ? 'underground' + (o.st === 'X' ? ', expended' : '') : o.st === 'X' ? 'expended' : 'ready';
 }
 /* APL, Move, Save and behaviour as they are now */
 function opStats(s, o) {

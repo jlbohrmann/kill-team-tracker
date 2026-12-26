@@ -5,6 +5,8 @@
 /* R.rs = re-roll being chosen: { g: group of dice, k: rule, i: [marked dice] }. Works the same for attack dice (a), the defender's dice in a fight (b) and defence dice (d) */
 /* weapon rules that allow a re-roll */
 const RRHOW = { bal: 'one', cea: 'val', rel: 'any' };
+/* Firefight Ploys that re-roll attack dice: their key here, the kill team, condition */
+const RRPLOY = { 'Ardent Eradication': ['ard', 'sanctifiers'], 'Combined Arms': ['cmb', 'death-korps', m => m === 's' && dkCombined()] };
 const rrSide = grp => (grp === 'a' ? 0 : 1);
 /* the player who rolls these dice and pays the CP: a third side is controlled by a player for single activations (G.act.ctrl), otherwise nobody pays */
 function rrPl(grp) {
@@ -16,7 +18,8 @@ function rrPl(grp) {
 function rrBlocked(grp) {
   const d = D(),
     e = dOp(1 - rrSide(grp));
-  if (FRM) return grp === 'd' ? '' : fmN(1 - rrSide(grp), 'norr');
+  if (FRM) return fmN(1 - rrSide(grp), 'norr');
+  if (rvCrest(rrSide(grp))) return 'Neuropredatory Crest';
   if (nSick(rrSide(grp))) return 'Sickening Emissions';
   if (grp !== 'd' && totemOn(rrSide(grp))) return 'Gory Totem';
   if (grp === 'a' && nOn(1, 'shr')) return 'Shrouded';
@@ -45,7 +48,11 @@ function rrRules(grp) {
       L.push(Object.assign({ k, n, how, note }, v && { v }, x));
     };
   if (FRM) fmRr(grp, add);
-  if (w) ['bal', 'cea', 'rel'].forEach(k => rl(w, k) && add(k, WRK[k][1], HOW[k], 'Weapon rule of ' + (w.n || 'the weapon')));
+  if (w) ['bal', 'cea', 'rel'].forEach(k => {
+      if (!rl(w, k)) return;
+      const why = !w.r[k] && tmWhy(side, o, k, w);
+      why ? add(k, why + ': ' + WRK[k][1], HOW[k], 'From ' + why + '.') : add(k, WRK[k][1], HOW[k], 'Weapon rule of ' + (w.n || 'the weapon'));
+    });
   if (G && !npo && S.cfg.p[s] && !noFac(side)) {
     const tm = S.cfg.p[s].team,
       gore = frOn() && o && o.gore != null ? o.gore : null;
@@ -70,12 +77,14 @@ function rrRules(grp) {
         }
         if (grp === 'd' && x.n === 'The Emperor Protects') add('emp', x.n, 'val', 'Strategy Ploy. ' + dn);
       });
+    tmRr(grp, add, side, s, o);
     if (grp === 'a')
       S.cfg.p[s].ploys
-        .filter(x => x.n === 'Ardent Eradication' && tm === 'sanctifiers')
+        .filter(x => RRPLOY[x.n] && RRPLOY[x.n][1] === tm && (!RRPLOY[x.n][2] || RRPLOY[x.n][2](m)))
         .forEach(x => {
-          if (ru['a:ard']) add('ard', x.n, 'any', 'Firefight Ploy, already used for this roll.');
-          else if (!ployWhy(s, x)) add('ard', x.n, 'any', 'Firefight Ploy. ' + plx(s, x.n).dn, { cp: freeP(s, x) ? 0 : +x.c, id: x.id });
+          const k = RRPLOY[x.n][0];
+          if (ru['a:' + k]) add(k, x.n, 'any', 'Firefight Ploy, already used for this roll.');
+          else if (!ployWhy(s, x)) add(k, x.n, 'any', 'Firefight Ploy. ' + plx(s, x.n).dn, { cp: freeP(s, x) ? 0 : +x.c, id: x.id });
         });
     if (grp === 'a' && m === 's' && o && o.ammoTP === G.tp && ammoWp(s, o, w)) add('ammo', 'Ammo Cache', 'one', 'It performed Ammo Resupply in this Turning Point.');
     if (tm && !TD[tm]) add('team', 'Rule of ' + tname(s), 'any', "This team's rules are not stored in the tracker. Check that the rule allows a re-roll.");
@@ -195,7 +204,7 @@ function rrDo(grp, m, k) {
     G.cp[s]--;
     G.used[s].cr = (G.used[s].cr || 0) + 1;
   }
-  if (k === 'ard' && r.id) usePloy(s, r.id);
+  if (/^(ard|cmb)$/.test(k) && r.id) usePloy(s, r.id);
   R.ru[grp + ':' + k] = r.how === 'val' ? l[0].v : 1;
   const old = l.map(y => y.v);
   /* Arrogant Superiority: another fail is discarded for it, rather one that cannot be re-rolled any more */

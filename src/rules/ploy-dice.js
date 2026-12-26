@@ -45,6 +45,12 @@ const ployNoCa = (side, n) => !side && caNow() && !!(plx(D().as, n) || {}).act;
 function ployAuto(n, side) {
   const q = n === 'Contagion' ? contAsk(1 - side) : '';
   if (ployNoCa(side, n)) return 'It does not apply now: counteracting is no activation.';
+  const o = dOp(side),
+    dn = (plx(side ? D().ds : D().as, n) || {}).dn;
+  if (n === 'Death From Below') return rvRl(0, o, 'bal', D().aw) || rvTun(0) ? dn + ' The tracker does this.' : 'No Burrow in this activation. Tick the box if it is on your Tunnel.';
+  if (n === 'Whipcord Emergence') return dn + ' The buttons are below the dice.';
+  if (n === 'Tunnel Lurkers') return rvTun(1) ? 'In cover (Light terrain), unless within 2" of the shooter. The tracker does this.' : 'Tick the box if it is on your Tunnel.';
+  if (/^(Siege Warfare|Clear the Line|Take Cover)$/.test(n)) return dn + ' The tracker does this.';
   return (
     {
       Indomitus: 'With two or more fails one is discarded and another becomes a normal success. The tracker does this.',

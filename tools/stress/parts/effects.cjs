@@ -14,7 +14,7 @@ const QUIRKS = ['severeOff', 'rendAuto', 'tieCrit', 'resistDev'],
 const LEVEL = { auto: 'applied by itself', tap: 'applied after one more tap', reminder: 'only a text, not applied', none: 'neither applied nor mentioned in the dice helper', wrong: 'applied in a wrong way' };
 
 /* a kill team that contains this operative */
-const roster = (d, team, op) => D.roster(d.teams.find(y => y.key === team), [op]);
+const roster = (d, team, op, more) => D.roster(d.teams.find(y => y.key === team), [op].concat(more || []));
 /* one situation in the tracker; returns what the dice helper computes for the given dice, before and after help */
 class Situation {
   constructor(t, app, e, foe) {
@@ -40,10 +40,10 @@ class Situation {
     const { app, e, foe, t } = this,
       eq = e.equip ? { ['f:' + e.equip]: 1 } : {};
     this.ids = await app.run('scene', {
-      game: { teams: [e.team, foe.team], rosters: [roster(t.data, e.team, e.op), roster(t.data, foe.team, foe.op)], equip: [eq, {}], tactics: [this.tactics, this.ftactics] },
+      game: { teams: [e.team, foe.team], rosters: [roster(t.data, e.team, e.op, e.with), roster(t.data, foe.team, foe.op)], equip: [eq, {}], tactics: [this.tactics, this.ftactics] },
       opt: { ploys: e.strat ? [[e.strat[0]], []] : [[], []], choice: e.strat && e.strat[1] ? { [e.strat[0]]: e.strat[1] } : {} },
       ops: [e.op, foe.op],
-      put: [{ w: e.wounds, tok: e.tok, gore: e.gore }, { tok: e.foeTok, w: e.foeInjured ? Math.max(1, Math.ceil(this.fop.w / 2) - 1) : undefined }],
+      put: [{ under: e.under, burrowed: e.burrowed, w: e.wounds, tok: e.tok, gore: e.gore }, { fellBack: e.fellBack, shotBy: e.shotBy, bring: e.bring, tok: e.foeTok, w: e.foeInjured ? Math.max(1, Math.ceil(this.fop.w / 2) - 1) : undefined }],
       active: this.ownAtt ? 0 : 1,
       acts: (e.act || []).concat(e.unique ? ['unique:' + e.unique] : []),
     });
@@ -74,7 +74,7 @@ class Situation {
   /* modifiers of one side: what is always on, and the rule (effect). x = what always() has to know */
   mods(own, x, effect) {
     const { e } = this;
-    if (e.extra === 'ALWAYS') return always(own && !effect ? Object.assign(x, { op: '', w: { n: '', x: [], r: {} }, tactics: [], foeTok: {} }) : x);
+    if (e.extra === 'ALWAYS') return always(own && !effect ? Object.assign(x, { op: '', w: { n: '', x: [], r: {} }, tactics: [], foeTok: {}, foeHurt: false }) : x);
     return always(x).concat((own && e.base) || [], (effect && (own ? e.own : e.foe)) || []);
   }
   /* the two sides for the reference; effect = with the modifiers of the rule */
@@ -87,8 +87,8 @@ class Situation {
           isAtt = i === att,
           row = isAtt ? wa : wb,
           w = row ? R.weapon(row) : { n: '', x: [], r: {} };
-        const mods = this.mods(own, { team: own ? e.team : foe.team, op: own ? e.op : foe.op, att: isAtt, def: !isAtt, shoot: this.shoot, fight: !this.shoot, w, tactics: own ? this.tactics : this.ftactics, moved: isAtt && (e.act || []).some(a => /^(chg|fb|rep)$/.test(a)), foeTok: (own ? e.foeTok : e.tok) || {} }, effect);
-        return { w, injured: this.info[i].injured, save: +(own ? this.op : this.fop).sv || parseInt((own ? this.op : this.fop).sv, 10), wounds: this.info[i].w, mods, assist: (this.c.assist || [0, 0])[isAtt ? 0 : 1] };
+        const mods = this.mods(own, { foeHurt: this.info[1 - i].w < (own ? this.fop : this.op).w, team: own ? e.team : foe.team, op: own ? e.op : foe.op, att: isAtt, def: !isAtt, shoot: this.shoot, fight: !this.shoot, w, tactics: own ? this.tactics : this.ftactics, moved: isAtt && (e.act || []).some(a => /^(chg|fb|rep)$/.test(a)), foeTok: (own ? e.foeTok : e.tok) || {} }, effect);
+        return { w, stat: (own ? this.op : this.fop).w, injured: this.info[i].injured, save: +(own ? this.op : this.fop).sv || parseInt((own ? this.op : this.fop).sv, 10), wounds: this.info[i].w, mods, assist: (this.c.assist || [0, 0])[isAtt ? 0 : 1] };
       };
     return { att: side(att), def: side(1 - att), c: this.c, dice };
   }
@@ -153,8 +153,12 @@ function enemies(t, e) {
     L = [];
   t.data.teams.forEach(x => x.ops.forEach(o => (need ? o.wp.filter(w => w[1] === need) : [null]).forEach(w => {
     if (w && e.foeRule && !e.foeRule.some(k => R.weapon(w).r[k])) return;
+    if (w && e.foeNot && e.foeNot.some(k => R.weapon(w).r[k])) return;
     if (w && e.foeDmg && w[5] < e.foeDmg) return;
+    if (e.reroll && e.mode === 'fight' && o.k === 'rvpr') return; // Neuropredatory Crest: no re-rolls against it
+    if (w && e.reroll && e.mode === 'shoot' && /Piercing [23]/.test(w[6])) return; // with a cover save no dice are left to re-roll
     if (w && /Heavy/.test(w[6]) && e.act) return;
+    if (w && /Detonate/.test(w[6])) return; // only after the Mine marker was placed
     if (o.k === 'cher' && e.mode === 'shoot' && e.role === 'att') return; // can hardly be selected as a target
     L.push({ team: x.key, op: o.k, w });
   })));
@@ -234,7 +238,7 @@ async function situation(t, app, e, foe, Kind) {
     const h = await app.run('help', name, at),
       l2 = await s.offered(g);
     if (h.length && l2.some(x => x[1] === want)) return { level: 'tap' };
-    return { level: (await app.run('says', name)) ? 'reminder' : 'none', ex: 'no such re-roll is offered' };
+    return { level: (await app.run('says', name)) ? 'reminder' : 'none', ex: `no such re-roll is offered (enemy: ${[foe.team, foe.op, (foe.w || foe.wp || [])[0]].join(' ')})` };
   }
   /* what the dice helper says and offers before the firefight ploy is used */
   let pre = false;

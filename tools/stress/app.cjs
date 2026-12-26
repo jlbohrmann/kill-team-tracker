@@ -152,7 +152,12 @@ function LIB(o) {
     Object.assign(d.cond, { injA: !!s.injured[0], injD: !!s.injured[1], assA: s.assist[0], assD: s.assist[1], strg: !!s.garrisoned });
     d.opt = [{}, {}];
     putDice(d, s);
-    return playFight(d, s.r, s.wounds);
+    queue = Array(60).fill(s.resist || 1); // D6 of rules during the fight
+    try {
+      return playFight(d, s.r, s.wounds);
+    } finally {
+      queue = [];
+    }
   }));
   const press = (sel, root) => {
     const e = typeof sel === 'string' ? (root || document).querySelector(sel) : sel;
@@ -185,6 +190,7 @@ function LIB(o) {
   }
   /* what the button of a fight announces: the wounds that the enemy operative keeps after a strike, the kind of success that a block cancels */
   const said = m => {
+    if (/Crush/.test(m[4])) return null; // decided by a roll-off afterwards
     const x = m[1] === 'strike' ? /→ (\d+|incapacitated)/.exec(m[4]) : /(critical|normal) success/.exec(m[4]);
     return x ? (x[1] === 'incapacitated' ? 0 : /\d/.test(x[1]) ? +x[1] : x[1][0]) : null;
   };
@@ -297,6 +303,16 @@ function LIB(o) {
   };
   /* Gambit step: whose turn it is, is it over, can the game go on */
   T.gambit = () => ({ turn: gbG().t, over: !!gbG().end, next: !canAdvance() });
+  T.count = sel => $$(sel).length;
+  /* operatives that can be activated now; the dice and the winner of the initiative roll-off */
+  T.offered = () => $$('#step [data-a=act]').filter(vis).map(b => b.dataset.id);
+  T.roll = () => ({ d: G().ro.d.slice(), w: G().rollWin });
+  /* ends the activation with its button (and the question about unused AP); what comes next is left alone */
+  T.finish = () => {
+    const id = (G().act || {}).id;
+    for (let n = 0; n < 3 && G().act && G().act.id === id; n++) press('#step [data-a=endact]');
+    return T.state();
+  };
   T.unploy = (s, name) => void press(`#step [data-a=unploy][data-s="${s}"][data-id="${S.cfg.p[s].ploys.find(y => y.n === name).id}"]`);
   /* scouting options of both players ('e', 'p', 'r'); returns who wins the scouting */
   T.scout = (...l) => {
@@ -549,7 +565,7 @@ function LIB(o) {
     return {
       side: s, id: o.id, name: o.name, tpl: o.tpl || o.dc || o.card || '', w: o.w, mw: o.mw, apl: o.apl, aplNow: o.nem ? null : frApl(a || { s, acts: [] }, o), move: t && t.mv ? moveNow(s, o, t.mv) : null,
       order: o.order === 'E' ? 'Engage' : 'Conceal', ready: o.st === 'R', dead: !!o.inc, countered: !!o.ca, injured: isInj(o), minus: ape(o), tok: Object.fromEntries(Object.entries(o.tok || {}).filter(x => x[1] && !spent(s, o).some(D => D.k === x[0]))), gore: o.gore,
-      optics: !!o.optics, goreFuel: !!o.gf, haloUsed: !!o.ihU, miracleUsed: !!o.mir, reserve: !!o.res, allegiance: o.nem && o.nem.alg,
+      optics: !!o.optics, goreFuel: !!o.gf, haloUsed: !!o.ihU, miracleUsed: !!o.mir, reserve: !!o.res, under: !!o.ug, sac: !!o.dds, allegiance: o.nem && o.nem.alg,
     };
   };
   const asked = p => (p.h ? p.n + ': ' : '') + p.txt; // an open question
@@ -569,12 +585,13 @@ function LIB(o) {
   const set = (id, x) => {
     const [, o] = need(id);
     if (x.fresh) {
-      ['ape', 'tok', 'optics', 'gf', 'mania', 'incv', 'incvA', 'ihU', 'mir', '_pois', 'pvTP', 'ammoTP', 'lim', 'shdU', 'nbx'].forEach(k => delete o[k]);
+      ['ape', 'tok', 'optics', 'gf', 'mania', 'incv', 'incvA', 'ihU', 'mir', '_pois', 'ug', 'dds', 'burTP', 'fbTP', 'shB', 'shb', 'mdNo', 'mdTP', 'incvN', 'pvTP', 'ammoTP', 'lim', 'shdU', 'nbx'].forEach(k => delete o[k]);
       o.w = o.mw;
       o.inc = false;
       if (o.gore != null) o.gore = 1;
       o.order = 'E';
       G().pend = [];
+      G().dko = G().force = G().btd = null;
       G().smk = [];
       G().eq = JSON.parse(eq0);
       G().used.forEach(u => Object.keys(u).forEach(k => /^q:/.test(k) && delete u[k])); // equipment once per Turning Point
@@ -589,6 +606,12 @@ function LIB(o) {
     if (x.tok) o.tok = Object.assign(o.tok || {}, x.tok);
     if (x.gore != null && o.gore != null) o.gore = x.gore;
     if (x.cp) G().cp = x.cp;
+    /* Raveners: underground; Turning Point of the last Burrow, of the last Fall Back. Death Korps: shot by another one, selected for Bring it Down! */
+    if (x.under != null) o.ug = x.under ? 1 : 0;
+    if (x.burrowed) o.burTP = G().tp;
+    if (x.fellBack) o.fbTP = G().tp;
+    if (x.shotBy) o.shb = { tp: G().tp, ids: ['somebody'] };
+    if (x.bring) G().btd = [0, 1].map(s => (need(id)[0] === s ? (G().btd || [])[s] || 0 : id));
   };
   T.put = (id, x) => void (set(id, x), render());
   T.cp = l => void ((G().cp = l), render());
@@ -1500,7 +1523,7 @@ function LIB(o) {
       if (!o) L.push(['active', 'the active operative does not exist']);
       else {
         /* int = the free action that some incapacitated operatives are allowed before they are removed */
-        if (o.inc && !g0.act.int) L.push(['dead', 'the active operative is incapacitated, but its activation goes on']);
+        if (o.inc && !g0.act.int && !(g0.pend || []).some(p => p.k === 'dkm')) L.push(['dead', 'the active operative is incapacitated, but its activation goes on']);
         if (!n && !g0.act.ca && ap > frApl(g0.act, o) + 1) L.push(['ap', `${ap}AP spent with APL ${frApl(g0.act, o)}`]);
       }
     }
@@ -1576,6 +1599,7 @@ function LIB(o) {
     for (let i = 0; i < n; i++) {
       const g0 = G();
       if (!g0 || g0.over) break;
+      const saved = (g0.pend || []).some(p => p.k === 'dkm'); // Medic! is asked before it is lost for good
       const inf = document.getElementById('info'),
         open = inf && !inf.hidden;
       let e = null;
@@ -1589,7 +1613,7 @@ function LIB(o) {
         if (!e) continue;
       } else if (open) e = inf.querySelector('.ix');
       /* the tracker lets a dead operative go on (a finding of its own): end it, so that only new causes are found after it. int = the free action that it is allowed */
-      else if (g0.act && !g0.act.int && (g0.ops[g0.act.s].find(o => o.id === g0.act.id) || {}).inc) e = document.querySelector('#step [data-a=endact]');
+      else if (g0.act && !saved && !g0.act.int && (g0.ops[g0.act.s].find(o => o.id === g0.act.id) || {}).inc) e = document.querySelector('#step [data-a=endact]');
       else {
         const setup = !document.getElementById('setup').hidden,
           l = (setup ? ['setup'] : ['step', 'side', 'score']).flatMap(r => $$('button,select,input', document.getElementById(r))).filter(x => vis(x) && x.type !== 'file' && !NEVER.test(x.dataset.a || '') && !(x.dataset.a === 'n:end' && g0.tp < 4) && !x.dataset.ex && !/^(team|mode|pack|kz|layout|nm|nv|mission)$/.test(x.dataset.f || '') && !x.dataset.ssk),

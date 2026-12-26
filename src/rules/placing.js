@@ -124,7 +124,7 @@ function tmkOn() {
   return l.map(m => ({ m, M: (D[m.s] = D[m.s] || tmkDefs(m.s)).find(x => x.k === m.k) })).filter(x => x.M);
 }
 /* a team marker without set, eq or ploy: the app does not know when it is created, so it is only offered in the Killzone tab */
-const plQuiet = (s, M) => !M.eq && !M.ploy && (TMKT[teamOf(s)] || []).includes(M);
+const plQuiet = (s, M) => !M.eq && !M.ploy && !M.ask && (TMKT[teamOf(s)] || []).some(x => x.k === M.k);
 /* additional equipment from the Scouting step (Approved Ops 2024), it is set up in that step */
 const plXeq = (s, M) => [M.eq, 'f:' + M.eq].includes(((g().xeq || [])[s] || '').split('+')[0]);
 /* what has to be placed or moved now: [{s, M}] */
@@ -466,6 +466,9 @@ const PLCT = {
   eq: { t: n => `more than ${n}" from other equipment terrain`, l: (s, X) => plOthers(s, X).filter(o => o.M.b) },
   door: { t: n => `more than ${n}" from doors`, l: () => plGeo().D.map(A => ({ A, n: 'the door' })) },
   same: { t: n => `more than ${n}" from the other ones`, l: (s, X) => plOthers(s, X).filter(o => o.s === X.s && (X.M.obj != null ? o.M.obj != null : o.M.ev === X.M.ev)) },
+  /* the next Tunnel marker: wholly within so many inches of the one before it */
+  tun: { t: n => `wholly within ${n}" of the preceding Tunnel marker`, f: (A, n, s, X) => plTunnel(A, n, s, X.M.k) },
+  brim: { t: (n, s) => `touching the killzone edge of ${plWho(s)}`, f: (A, n, s) => plIs(plZone(s, 1), () => plEdgeD(A, 1) < 0.06) },
   mid: { t: n => `more than ${n}" from the centreline`, d: A => plLineD(A, 0) },
   side: { t: n => `more than ${n}" from the neutral killzone edges`, d: A => plEdgeD(A, 0) },
   edge: { t: n => `more than ${n}" from the killzone edges`, d: A => plEdgeD(A, 1) },
@@ -475,6 +478,10 @@ const PLCT = {
   base: { t: () => 'not on another base', f: (A, n, s, X) => !posOn().some(o => !(o.m.s === X.s && o.m.k === X.M.k) && plGap(plShrink(A), plFoot(o.M, o.m)) === 0) },
   dzgap: { t: (n, s) => `more than ${n}" from ${plWho(s)} drop zone`, d: (A, s) => plIs(plZone(s, 1), z => Math.min(...plOut(A).map(p => plRectD(p, z)))) },
 };
+function plTunnel(A, n, s, k) {
+  const m = tmkGet(s, 'tun' + (+k.slice(3) - 1));
+  return !plStands(m) ? null : A.c ? Math.hypot(A.c[0] - m.x, A.c[1] - m.y) + A.r <= n + PLR + 0.005 : null;
+}
 const plIs = (z, f) => (z ? f(z) : null);
 /* distance from the centreline (0) or the line across it (1), from the neutral (0) or all killzone edges (1) */
 const plLineD = (A, x) => {

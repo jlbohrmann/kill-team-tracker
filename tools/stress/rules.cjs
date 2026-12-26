@@ -35,7 +35,10 @@ const WEAPON_RULES = [
 ];
 /* rules of single teams or datacards that are printed like weapon rules: name -> what they do */
 const TEAM_WEAPON_RULES = {
-  Poison: { token: 'poison', when: 'damage' },
+  Poison: { token: 'poison', when: 'damage' }, // Raveners: only critical successes, own token
+  Crush: {},
+  Detonate: {},
+  'Concealed Position': {},
   Blaze: { token: 'blaze', when: 'critDamage' },
   Toxic: { dmgIfPoison: 1 },
   PSYCHIC: {},
@@ -73,6 +76,8 @@ function weapon(row) {
      blockTwo              each of its blocks cancels two successes (Shield of the Lychguard)
      blockFirst            may resolve one success before the normal order, to block
      lastStrike            may strike with one unresolved success when incapacitated
+     firstResolve          the defender resolves the first attack dice (Subterranean Horror)
+     acid                  D6 for each attack dice that inflicts damage on it in a fight: 5+ = 1 damage to the enemy operative
      oneMore               two or more fails: discard one, another one is a normal success
      onlySix               results below 6 are never critical successes (Tilting Shields, for the opponent's dice)
    when it is attacked:
@@ -90,6 +95,9 @@ function weapon(row) {
      ignoreNormal          ignores one Normal Dmg attack dice     ignoreAny        ignores one attack dice
      halfFirst             the first strike against it is halved (rounded up, minimum 2)
      noAssist              enemy operatives cannot assist against it
+     coverSave -1          Save stat better if it can retain a cover save (Take Cover)
+     lurk                  in cover (Light terrain) unless near    moreCover        one more cover save, if any (not with improved ones)
+     nd3                   Normal Dmg of 3 or more inflicts 1 less
      lessCrit              one retained critical success of the attacker becomes normal */
 const has = (side, k) => (side.mods || []).some(m => m[k] !== undefined && m[k] !== 0);
 const total = (side, k) => (side.mods || []).reduce((n, m) => n + (m[k] || 0), 0);
@@ -162,6 +170,7 @@ function attackDice(side, o, dice, q) {
 
 /* can this target be selected, and which cover saves does it have? */
 function coverOf(def, c, r, noDice) {
+  if (has(def, 'lurk') && c.cover === 'none') c = Object.assign({}, c, { cover: 'light' });
   const inCover = c.cover !== 'none' && !c.near,
     light = c.cover === 'light',
     seek = r.seek || (r.seekLight && light),
@@ -175,6 +184,7 @@ function coverOf(def, c, r, noDice) {
     n = 1;
     const improved = c.conceal && high && !(r.seek || r.seekLight);
     if (improved) c.improved === 'crit' ? (n--, k++) : n++;
+    else if (has(def, 'moreCover')) n++;
     else if (pick(def, 'cover') === 'both') k++;
     else if (pick(def, 'cover') === 'one') c.stealthy === 'crit' ? (n--, k++) : n++;
   }
@@ -185,7 +195,7 @@ function coverOf(def, c, r, noDice) {
 function shoot(s, q) {
   q = q || {};
   /* Wreathed hits everybody around the operative: nobody is in cover or obscured, and nobody within 1" stands 2" lower */
-  if ((s.att.w.x || []).includes('Wreathed')) s = Object.assign({}, s, { c: Object.assign({}, s.c, { cover: 'none', near: 0, obscured: 0, smoke: '', vantage: 0 }) });
+  if ((s.att.w.x || []).some(x => /^(Wreathed|Detonate)$/.test(x))) s = Object.assign({}, s, { c: Object.assign({}, s.c, { cover: 'none', near: 0, obscured: 0, smoke: '', vantage: 0 }) });
   const { att, def, c } = s,
     accurate = c.vantage && !c.conceal ? c.vantage : 0,
     /* Condensed Stronghold: the target is in a stronghold */
@@ -208,7 +218,7 @@ function shoot(s, q) {
   let own = has(def, 'autoSave') && dice - cov.n - cov.k > 0 ? 1 : 0;
   const rollN = dice - cov.n - cov.k - own,
     rolled = s.dice.d.slice(0, rollN),
-    save = Math.max(2, def.save + total(def, 'save'));
+    save = Math.max(2, def.save + total(def, 'save') + (cov.n + cov.k ? total(def, 'coverSave') : 0));
   const rot = has(att, 'minusThree') ? v => v === 3 : () => false, // Curse of Rot: 3s are discarded, 1 damage each
     sc = v => !rot(v) && (v === 6 || (has(def, 'crit5') && v === 5)),
     sn = v => !rot(v) && v !== 1 && !sc(v) && v >= save;
@@ -264,6 +274,7 @@ function damageOf(att, def) {
     if (n >= 4) n--;
     if (c >= 4) c--;
   }
+  if (has(def, 'nd3') && n >= 3) n--;
   if (has(def, 'critAsNormal') && c > n) c = n;
   return { n, c };
 }
@@ -286,7 +297,7 @@ function fightStart(s, q) {
   };
   const A = [side(0), side(1)],
     threes = i => (rot(i) ? (i ? s.dice.b : s.dice.a).slice(0, A[i].atk - A[i].auto).filter(v => v === 3).length : 0);
-  const begin = s.garrisoned ? 1 : 0; // Garrisoned Stronghold: only the defender is in a stronghold, it resolves first
+  const begin = s.garrisoned || has(s.def, 'firstResolve') ? 1 : 0; // Garrisoned Stronghold: only the defender is in a stronghold, it resolves first
   const f = {
     s, q, A,
     tok: A.map(x => ({ c: x.C, n: x.N })),
@@ -334,12 +345,17 @@ function fightDo(f, [k, what]) {
       if (has(foe, 'halfFirst')) d = Math.min(d, Math.max(2, Math.ceil(d / 2)));
     }
     f.first[i] = false;
+    let lost = false;
     if (!f.ignored[j] && ((has(foe, 'ignoreNormal') && k === 'n') || has(foe, 'ignoreAny'))) {
       f.ignored[j] = true;
+      lost = true;
       d = 0;
     }
     d = resistance(foe, f.s.dice.resist)(d);
+    /* all dice of the test show the same: a roll-off is only won with the +1 against 9 wounds or less */
+    if (!lost && me.w.x.includes('Crush') && foe.stat <= 9) d++;
     f.left[j] -= d;
+    if (d > 0 && has(foe, 'acid') && f.s.dice.resist >= 5) f.left[i]--;
     if (d > 0) {
       f.inflicted[i] = true;
       if (k === 'c') f.crit[i] = true;

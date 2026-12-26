@@ -63,6 +63,7 @@ function gbWhy() {
   if (!b.end && gbNpo(b.t)) return 'The NPOs have to bring their reinforcements first.';
   if (!b.end && flankDue(b.t)) return pname(0) + ' has to select the outflank edge.';
   if (opStart()) return S.cfg.crit + ': both players have to make their choice first.';
+  if (g().dko) return 'First finish the Guardsman Order.';
   if (b.w) return 'First make the selection for ' + b.w.n + '.';
   if (!b.end && primMissing(b.t)) return pname(b.t) + ' must still choose a Primary Op: tap Crit Op, Tac Op or Kill Op above.';
   return b.end ? '' : 'Alternate using gambits until both players pass in succession.';
@@ -85,6 +86,7 @@ function ployWhy(s, x, w) {
     const r = ployWhen(s, x);
     if (r) return r;
   }
+  if (tmPloyNo(s, x)) return tmPloyNo(s, x);
   return G.cp[s] < (w ? w.c : freeP(s, x) ? 0 : +x.c) ? 'Not enough CP' : '';
 }
 const spent = (s, x) => !!g().used[s][x.id] && x.id !== 'cr';
@@ -125,6 +127,9 @@ const PICK = {
       if (o.ape && !Object.keys(o.ape).length) delete o.ape;
     },
   },
+  /* Writhe Out of Sight: it is underground from now on */
+  wri: { fx: (o, off) => rvWrithe(o, off) },
+  regr: { fx: () => {} },
   /* o.hfb = the Turning Point in which Hunt for Blood changed the order. It also charges */
   hunt: {
     fx: (o, off) => {
@@ -159,7 +164,7 @@ function ployChoices(s, type, name) {
           .join('')}</div>`;
       if (X.pick && G.step === 'gambit')
         h += `<p class="sm">${esc(X.e[0])}</p><div class="acts">${(PICK[X.pick].foe ? foeSides(s) : [s])
-          .flatMap(f => G.ops[f].filter(o => inKz(o) && !o.nem))
+          .flatMap(f => G.ops[f].filter(o => (inKz(o) || pch(s, x.n) == o.id) && !o.nem))
           .map(o => `<button data-a="pch" data-s="${s}" data-n="${esc(x.n)}" data-v="${esc(o.id)}" class="${pch(s, x.n) == o.id ? 'on' : ''}">${esc(o.name)}<i>${o.w}/${o.mw} W</i></button>`)
           .join('')}</div>`;
       return h ? `<div class="box" style="border-color:${col(s)}"><p class="sm" style="margin:0 0 6px"><b>${esc(x.n)}</b>: select</p>${h}</div>` : '';

@@ -1,0 +1,225 @@
+{
+ "team": "death-korps",
+ "source": "https://wahapedia.ru/kill-team3/kill-teams/death-korps/",
+ "updated": "April 2026",
+ "size": 14,
+ "pick": [
+  [1, ["Death Korps Watchmaster"]],
+  [4, []],
+  [
+   9,
+   [
+    "Death Korps Bruiser",
+    "Death Korps Confidant",
+    "Death Korps Gunner",
+    "Death Korps Medic",
+    "Death Korps Sapper",
+    "Death Korps Sniper",
+    "Death Korps Spotter",
+    "Death Korps Trooper",
+    "Death Korps Veteran",
+    "Death Korps Vox-Operator",
+    "Death Korps Zealot"
+   ]
+  ]
+ ],
+ "most": {"Death Korps Trooper": 99},
+ "tokens": [
+  "Remote Detonator token",
+  "Bruiser token",
+  "Move Move Move token",
+  "Spot token",
+  "Take Aim token",
+  "Dig In token",
+  "Medic token",
+  "Fix Bayonets token",
+  "Mine marker",
+  "Gas marker"
+ ],
+ "arch": ["Security", "Seek & Destroy"],
+ "fac": [["Guardsmen Orders", ["dice", "gambit", "limit", "reroll", "stat", "until", "weaponrule"]]],
+ "ploys": [
+  ["Siege Warfare", "S", ["weaponrule"]],
+  ["Take Cover", "S", ["dice", "stat"]],
+  ["Clear the Line", "S", ["weaponrule"]],
+  ["Regroup", "S", ["free", "gambit", "limit"]],
+  ["Inspirational Leadership", "F", []],
+  ["Combined Arms", "F", ["dice", "reroll"]],
+  ["In Life, Shame", "F", ["limit"]],
+  ["In Death, Atonement", "F", ["order"]]
+ ],
+ "eq": [
+  ["Chronometer", ["free", "gambit", "limit", "once_battle"]],
+  ["Comm-beads", []],
+  ["Hand Axes", []],
+  ["Gas Bombardment", ["apl", "gambit", "limit", "marker", "once_battle"]]
+ ],
+ "xw": [["Hand axe", "M", 3, 4, 3, 4, ""]],
+ "ops": [
+  {
+   "n": "Death Korps Watchmaster",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 8,
+   "base": "25",
+   "wp": [
+    ["Bolt pistol", "R", 4, 3, 3, 4, "Range 8\""],
+    ["Boltgun", "R", 4, 3, 3, 4, ""],
+    ["Plasma pistol (standard)", "R", 4, 4, 3, 5, "Range 8\", Piercing 1"],
+    ["Plasma pistol (supercharge)", "R", 4, 4, 4, 5, "Range 8\", Hot, Lethal 5+, Piercing 1"],
+    ["Relic laspistol", "R", 4, 3, 2, 4, "Range 8\", Lethal 5+"],
+    ["Bayonet", "M", 4, 3, 2, 3, ""],
+    ["Chainsword", "M", 4, 3, 4, 5, ""],
+    ["Power weapon", "M", 4, 3, 4, 6, "Lethal 5+"]
+   ],
+   "ab": [["Adaptive Orders", ["gambit", "zero_cp"]], ["Bring it Down!", ["gambit", "weaponrule"]]],
+   "act": []
+  },
+  {
+   "n": "Death Korps Bruiser",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 7,
+   "base": "25",
+   "wp": [["Lasgun", "R", 4, 4, 2, 3, ""], ["Trench club", "M", 4, 3, 3, 3, "Shock"]],
+   "ab": [["Bruiser", ["dice", "ignore", "once_tp"]]],
+   "act": []
+  },
+  {
+   "n": "Death Korps Confidant",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 7,
+   "base": "25",
+   "wp": [
+    ["Bolt pistol", "R", 4, 4, 3, 4, "Range 8\""],
+    ["Boltgun", "R", 4, 4, 3, 4, ""],
+    ["Lasgun", "R", 4, 4, 2, 3, ""],
+    ["Relic laspistol", "R", 4, 4, 2, 4, "Range 8\", Lethal 5+"],
+    ["Bayonet", "M", 3, 4, 2, 3, ""],
+    ["Chainsword", "M", 4, 4, 4, 5, ""]
+   ],
+   "ab": [["Second in Command", ["gambit", "until"]], ["Directive", ["ignore"]]],
+   "act": []
+  },
+  {
+   "n": "Death Korps Gunner",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 7,
+   "base": "25",
+   "wp": [
+    ["Flamer", "R", 4, 2, 3, 3, "Range 8\", Saturate, Torrent 2\""],
+    ["Grenade launcher (frag)", "R", 4, 4, 2, 4, "Blast 2\""],
+    ["Grenade launcher (krak)", "R", 4, 4, 4, 5, "Piercing 1"],
+    ["Meltagun", "R", 4, 4, 6, 3, "Range 6\", Devastating 4, Piercing 2"],
+    ["Plasma gun (standard)", "R", 4, 4, 4, 6, "Piercing 1"],
+    ["Plasma gun (supercharge)", "R", 4, 4, 5, 6, "Hot, Lethal 5+, Piercing 1"],
+    ["Bayonet", "M", 3, 4, 2, 3, ""]
+   ],
+   "ab": [],
+   "act": []
+  },
+  {
+   "n": "Death Korps Medic",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 7,
+   "base": "25",
+   "wp": [["Lasgun", "R", 4, 4, 2, 3, ""], ["Bayonet", "M", 3, 4, 2, 3, ""]],
+   "ab": [["Medic!", ["apl", "free", "limit", "until"]]],
+   "act": [["Medikit", "1AP", ["action", "heal", "limit", "near"]]]
+  },
+  {
+   "n": "Death Korps Sapper",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 7,
+   "base": "25",
+   "wp": [
+    ["Lasgun", "R", 4, 4, 2, 3, ""],
+    ["Remote detonator", "R", 4, 2, 5, 6, "Heavy (Dash only), Limited 1, Piercing 1, Silent, Detonate"],
+    ["Bayonet", "M", 3, 4, 2, 3, ""]
+   ],
+   "ab": [["Mine Layer", ["free", "marker"]], ["Detonate", ["dice", "limit", "marker", "weaponrule"]]],
+   "act": []
+  },
+  {
+   "n": "Death Korps Sniper",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 7,
+   "base": "25",
+   "wp": [
+    ["Long-las (concealed)", "R", 4, 2, 3, 3, "Devastating 3, Heavy, Silent, Concealed Position"],
+    ["Long-las (mobile)", "R", 4, 3, 3, 4, ""],
+    ["Long-las (stationary)", "R", 4, 2, 3, 3, "Devastating 3, Heavy"],
+    ["Bayonet", "M", 3, 4, 2, 3, ""]
+   ],
+   "ab": [["Concealed Position", []]],
+   "act": []
+  },
+  {
+   "n": "Death Korps Spotter",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 7,
+   "base": "25",
+   "wp": [["Lasgun", "R", 4, 4, 2, 3, ""], ["Mortar barrage", "R", 4, 4, 3, 5, "Blast 2\", Heavy (Dash only), Silent"], ["Bayonet", "M", 3, 4, 2, 3, ""]],
+   "ab": [],
+   "act": [["Spot", "1AP", ["action", "dice", "limit", "near", "until", "weaponrule"]]]
+  },
+  {
+   "n": "Death Korps Trooper",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 7,
+   "base": "25",
+   "wp": [["Lasgun", "R", 4, 4, 2, 3, ""], ["Bayonet", "M", 3, 4, 2, 3, ""]],
+   "ab": [["Group Activation", ["dice", "limit"]]],
+   "act": []
+  },
+  {
+   "n": "Death Korps Veteran",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 7,
+   "base": "25",
+   "wp": [["Lasgun", "R", 4, 4, 2, 3, ""], ["Bionic arm", "M", 3, 4, 4, 5, ""]],
+   "ab": [["Veteran Guardsman", []], ["Bionics", ["damage"]]],
+   "act": []
+  },
+  {
+   "n": "Death Korps Vox-Operator",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 7,
+   "base": "25",
+   "wp": [["Lasgun", "R", 4, 4, 2, 3, ""], ["Bayonet", "M", 3, 4, 2, 3, ""]],
+   "ab": [["Relay Orders", ["apl", "once_tp", "until"]]],
+   "act": [["Signal", "1AP", ["action", "apl", "limit", "near", "until"]]]
+  },
+  {
+   "n": "Death Korps Zealot",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 7,
+   "base": "25",
+   "wp": [["Lasgun", "R", 4, 4, 2, 3, ""], ["Bayonet", "M", 3, 4, 2, 3, ""]],
+   "ab": [["The Emperor Protects", ["dice", "reroll"]], ["Uplifting Primer", ["weaponrule"]]],
+   "act": []
+  }
+ ]
+}

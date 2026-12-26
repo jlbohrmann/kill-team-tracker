@@ -31,7 +31,8 @@ function ctO(s, o, k) {
   if (o.tpl === 'es' && k === 'Stealthy') return true;
   return frOn() && /^(asg|isg)$/.test(o.tpl) && S.cfg.p[s].ctv === k;
 }
-/* the kill team has the Astartes rule: two Shoot or two Fight actions, counteracts regardless of its order */
+/* the kill team has the Astartes rule: two Shoot or two Fight actions, counteracts regardless of its order.
+   Raveners (Predatory Instincts, ast.fgt in the data): only two Fight actions, and the same when counteracting */
 function astartes(s) {
   return frOn() && !!(tdOf(s) || {}).ast;
 }
@@ -77,6 +78,10 @@ function frRl(w, k) {
   const side = w === d.aw ? 0 : 1,
     o = dOp(side);
   if (FRM) return fmWr(side, k);
+  {
+    const v = tmRl(side, o, k, w);
+    if (v) return v;
+  }
   if (d.mode === 'fight') {
     if (!side && (k === 'sev' || k === 'sho') && dFx(k)) return 1;
     if (k === 'ren' && ctO(s, o, 'Aggressive')) return 1;
@@ -114,7 +119,7 @@ function frRage() {
 }
 function atkOf(p) {
   const w = D()[p];
-  return (+w.atk || 0) + fm(p === 'aw' ? 0 : 1, 'atk') + (p === 'aw' && frRage() ? 1 : 0);
+  return (+w.atk || 0) + fm(p === 'aw' ? 0 : 1, 'atk') + (p === 'aw' && frRage() ? 1 : 0) + rvAtk(p === 'aw' ? 0 : 1, w);
 }
 function frNotes(side) {
   if (FRM) return fmNotes(side);
@@ -122,7 +127,7 @@ function frNotes(side) {
     w = side ? d.dw : d.aw,
     s = side ? d.ds : d.as,
     o = dOp(side),
-    L = [];
+    L = tmNotes(side, o, w);
   if (d.mode === 'fight') {
     if (ctO(s, o, 'Aggressive') && !w.r.ren) L.push(['Aggressive (Chapter Tactic)', 'Melee weapons have Rending']);
     if (!side && frRage()) L.push(['Rage (Sanguavitae)', '+1 Atk for this Fight action']);
@@ -164,6 +169,10 @@ function abBrut(tw) {
 function frStealth(cs, cc, n, vimp) {
   const d = D(),
     o = dOp(1);
+  if (d.mode === 'shoot' && cs + cc && rvChro()) {
+    if (vimp) return { cs, cc, l: ['Chromatospore Camouflage', 'Not cumulative with improved cover saves from Vantage terrain'] };
+    return cs + cc < n ? { cs: cs + 1, cc, l: ['Chromatospore Camouflage', '1 additional cover save'] } : null;
+  }
   if (d.mode !== 'shoot' || !(cs + cc) || !ctO(d.ds, o, 'Stealthy')) return null;
   if (vimp) return { cs, cc, l: ['Stealthy (Chapter Tactic)', 'Not cumulative with improved cover saves from Vantage terrain'] };
   if (abCamo() && ctHas(d.ds, 'Stealthy')) {
@@ -190,7 +199,7 @@ function abCherub() {
 function abSv() {
   const d = D(),
     O = dOptE(1);
-  return Math.max(2, (+d.sv || 4) - ((O.cvf && isT(d.ds, 'sanctifiers')) || fm(1, 'sv') ? 1 : 0) - (nArm() ? 1 : 0));
+  return Math.max(2, (+d.sv || 4) - ((O.cvf && isT(d.ds, 'sanctifiers')) || fm(1, 'sv') ? 1 : 0) - (nArm() ? 1 : 0) - (dkTakeCover() ? 1 : 0));
 }
 function frHardy() {
   const d = D();
@@ -222,6 +231,7 @@ function frFgt2(a, o) {
   return (frOn() && !!a.fury) || (abOn() && !!o && o.tpl === 'pers' && !a.ca && !a.fgx && a.acts[a.acts.length - 1] === l[0]);
 }
 function frCost(a, o, k, c) {
+  if (k === 'fb' && a.sli) return Math.max(0, c - 1);
   if (k === 'fb' && ctO(a.s, o, 'Mobile')) return Math.max(0, c - 1);
   return k === 'fgt' && frFgt2(a, o) ? 0 : c;
 }
@@ -232,6 +242,7 @@ function frTwice(a, k) {
   if (n(k) !== 1) return false;
   const o = g().ops[a.s].find(x => x.id == a.id);
   if (k === 'fgt' && frFgt2(a, o)) return true;
+  if (astartes(a.s) && tdOf(a.s).ast.fgt) return k === 'fgt' && isTeamOp(o);
   return astartes(a.s) && n(k === 'sht' ? 'fgt' : 'sht') < 2;
 }
 const SGV = [
@@ -262,13 +273,13 @@ function frOrator(s) {
   return id ? G.ops[s].find(o => o.id == id && !o.inc) : null;
 }
 function frActHtml(a, o) {
-  return (frOn() ? frActF(a, o) : '') + abActHtml(a, o);
+  return (frOn() ? frActF(a, o) + tmActHtml(a, o) : '') + abActHtml(a, o);
 }
 function frActF(a, o) {
   let h = '';
   const s = a.s,
     n = [];
-  if (astartes(s) && !a.ca) n.push(`<b>Astartes:</b> can perform two Shoot or two Fight actions. One of two Shoot actions needs ${esc(tdOf(s).ast.t)}.`);
+  if (astartes(s) && !tdOf(s).ast.fgt && !a.ca) n.push(`<b>Astartes:</b> can perform two Shoot or two Fight actions. One of two Shoot actions needs ${esc(tdOf(s).ast.t)}.`);
   if (ctO(s, o, 'Mobile')) n.push('<b>Mobile:</b> Fall Back costs 1 less AP; can Charge while within control range of an enemy operative.');
   if (ctO(s, o, 'Resolute')) n.push('<b>Resolute:</b> changes to its APL stat are ignored.');
   if (isT(s, 'sanctifiers') && !a.ca) {
@@ -314,13 +325,14 @@ function frGambit(only) {
       const opts = conf ? [conf] : al;
       h += `<div class="box"><h3 style="color:${col(s)}">${esc(pname(s))}: Ministorum Sermon</h3><p class="sm">STRATEGIC GAMBIT: select one friendly operative to be the ORATOR. If the Confessor hasn't been incapacitated, you must select it. Lasts until you use this gambit again.</p><div class="acts">${opts.map(o => `<button data-a="f:ora" data-s="${s}" data-id="${o.id}" class="${r && r.id == o.id ? 'done' : ''}">${esc(o.name)}</button>`).join('')}</div><p class="hint">${r ? 'ORATOR: ' + esc(r.name) : 'No ORATOR selected yet.'}</p></div>`;
     });
+  h += tmGambit(only);
   if (frOn() && isT(only, 'angel-of-death') && S.cfg.p[only].ct1)
     h += `<p class="sm">Chapter Tactics: <b>${esc(ctAct(only).join(', '))}</b>${ib('cts|' + only, 'Explain Chapter Tactics')}</p>`;
   return h;
 }
 /* dice section */
 function frOptHtml(w) {
-  return (frOn() ? frOptF(w) : '') + rangeHtml(w) + abOptHtml(w) + nOptHtml(w);
+  return (frOn() ? frOptF(w) + tmOptHtml(w) : '') + rangeHtml(w) + abOptHtml(w) + nOptHtml(w);
 }
 function frOptF(w) {
   const d = D(),

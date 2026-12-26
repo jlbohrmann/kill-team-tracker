@@ -38,8 +38,16 @@ module.exports = {
     };
 
     /* kill teams */
-    for (const x of d.teams) {
-      const f = F.teams[x.key];
+    for (const y of d.teams) {
+      const f = F.teams[y.key];
+      /* one datacard for each weapon of a gunner: "Gunner (flamer)", "Gunner (meltagun)" are the official Gunner together */
+      const x = Object.assign({}, y, { ops: [] });
+      y.ops.forEach(o => {
+        const n = o.n.replace(/^(Gunner) \(.*\)$/, '$1'),
+          z = x.ops.find(q => q.n === n);
+        if (z) z.wp = z.wp.concat(o.wp.filter(w => !z.wp.some(q => q[0] === w[0])));
+        else x.ops.push(Object.assign({}, o, { n }));
+      });
       t.seen(x.name);
       if (!t.check(f, 'suite.nofacts', `${x.name}: no official facts yet. Get them with: python3 -I tools/stress/official.py ${x.key}`)) continue;
       same('stats.team', x.name + ', number of operatives', x.size, f.size);

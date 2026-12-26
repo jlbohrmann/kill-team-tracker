@@ -1,0 +1,120 @@
+{
+ "team": "raveners",
+ "source": "https://wahapedia.ru/kill-team3/kill-teams/raveners/",
+ "updated": "October 2026",
+ "size": 5,
+ "pick": [[1, ["Ravener Prime"]], [4, ["Ravener Felltalon", "Ravener Tremorscythe", "Ravener Venomspitter", "Ravener Warrior", "Ravener Wrecker"]]],
+ "most": {"Ravener Warrior": 99},
+ "tokens": [
+  "Poison token",
+  "Distend Dorsal Sac token",
+  "Subterranean Ambush token",
+  "Heightened Senses token",
+  "Tunnel marker 0",
+  "Tunnel marker 1",
+  "Tunnel marker 2",
+  "Tunnel marker 3",
+  "Tunnel marker 4"
+ ],
+ "arch": ["Infiltration", "Seek & Destroy"],
+ "fac": [
+  ["Burrow", ["counteract", "limit"]],
+  ["Burrow", ["counteract", "limit", "marker", "stat", "until"]],
+  ["Tunnel", ["gambit", "marker"]],
+  ["Predatory Instincts", ["counteract", "free", "order"]]
+ ],
+ "ploys": [
+  ["Death From Below", "S", ["counteract", "weaponrule"]],
+  ["Whipcord Emergence", "S", ["dice", "reroll"]],
+  ["Writhe Out of Sight", "S", ["free"]],
+  ["Tunnel Lurkers", "S", []],
+  ["Slithering Evasion", "F", ["counteract"]],
+  ["Subterranean Horror", "F", ["dice"]],
+  ["Burrowing Strike", "F", ["counteract", "damage", "limit"]],
+  ["Death Frenzy", "F", ["damage"]]
+ ],
+ "eq": [
+  ["Chromatospore Camouflage", ["dice"]],
+  ["Acid Blood", ["damage", "dice"]],
+  ["Metamorphic Flesh", ["heal"]],
+  ["Heightened Senses", ["once_battle", "reroll"]]
+ ],
+ "xw": [],
+ "ops": [
+  {
+   "n": "Ravener Prime",
+   "apl": 3,
+   "mv": 7,
+   "sv": 5,
+   "w": 19,
+   "base": "40",
+   "wp": [["Tail blade", "R", 4, 3, 3, 4, "Range 3\", Rending, Silent"], ["Scything talons & rending claws", "M", 5, 3, 4, 5, "Rending"]],
+   "ab": [["Neuropredatory Crest", ["apl", "dice", "limit", "marker", "reroll"]], ["Synaptic Link", ["cp", "damage", "gambit"]]],
+   "act": []
+  },
+  {
+   "n": "Ravener Felltalon",
+   "apl": 3,
+   "mv": 7,
+   "sv": 5,
+   "w": 18,
+   "base": "40",
+   "wp": [
+    ["Pincer tail", "R", 4, 3, 3, 4, "Range 3\", Silent"],
+    ["Toxic glands", "R", 4, 3, 3, 4, "Range 6\", Silent, Poison"],
+    ["Toxic scythes", "M", 5, 3, 4, 5, "Lethal 5+, Shock, Poison"]
+   ],
+   "ab": [["Poison", ["damage", "dice", "token"]]],
+   "act": [["Toxic Lunge", "1AP", ["action", "damage", "limit", "token"]]]
+  },
+  {
+   "n": "Ravener Tremorscythe",
+   "apl": 3,
+   "mv": 7,
+   "sv": 5,
+   "w": 18,
+   "base": "40",
+   "wp": [["Pincer tail", "R", 4, 3, 3, 4, "Range 3\", Silent"], ["Scything talons & rending claws", "M", 5, 3, 4, 5, "Rending"]],
+   "ab": [["Subterranean Ambush", ["counteract", "limit", "once_tp"]], ["Hypersensory Hunter", ["counteract"]]],
+   "act": []
+  },
+  {
+   "n": "Ravener Venomspitter",
+   "apl": 3,
+   "mv": 7,
+   "sv": 5,
+   "w": 18,
+   "base": "40",
+   "wp": [
+    ["Pincer tail", "R", 4, 3, 3, 4, "Range 3\", Silent"],
+    ["Venom bolt (blast)", "R", 4, 3, 3, 5, "Range 8\", Blast 2\", Poison"],
+    ["Venom bolt (focused)", "R", 4, 3, 4, 5, "Range 8\", Piercing 1, Poison"],
+    ["Scything talons", "M", 5, 3, 4, 5, ""]
+   ],
+   "ab": [["Poison", ["damage", "dice", "token"]]],
+   "act": [["Distend Dorsal Sac", "1AP", ["action", "stat", "weaponrule"]]]
+  },
+  {
+   "n": "Ravener Warrior",
+   "apl": 3,
+   "mv": 7,
+   "sv": 5,
+   "w": 18,
+   "base": "40",
+   "wp": [["Pincer tail", "R", 4, 3, 3, 4, "Range 3\", Silent"], ["Scything talons", "M", 5, 3, 4, 5, ""]],
+   "ab": [["Instinctive Behaviour", ["weaponrule"]]],
+   "act": []
+  },
+  {
+   "n": "Ravener Wrecker",
+   "apl": 3,
+   "mv": 7,
+   "sv": 4,
+   "w": 18,
+   "base": "40",
+   "wp": [["Bone mace", "R", 4, 3, 3, 4, "Range 3\", Piercing 1, Silent"], ["Scything talons & crushing claws", "M", 5, 3, 4, 5, "Crush"]],
+   "ab": [["Reinforced Carapace", ["damage"]], ["Crush", ["damage"]]],
+   "act": []
+  }
+ ]
+}

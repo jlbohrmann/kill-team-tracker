@@ -13,7 +13,7 @@ function nCap(s) {
   const td = TD[nC().p[s].team];
   return td && td.size ? td.size : null;
 }
-const nFull = s => nCap(s) != null && nC().p[s].roster.length >= nCap(s);
+const nFull = s => nCap(s) != null && nSel(s) >= nCap(s);
 const NSZN = { S: 'small', M: 'medium', L: 'large' };
 /* ---------- which side of the map belongs to whom ---------- */
 /* the orange side of the printed map: Player A / the player(s), or the role named there. null = not chosen yet; run = of the running game, also while the setup is open */

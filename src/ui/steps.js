@@ -270,6 +270,135 @@ function findTac(n) {
    ap   weapon rules that it gives [[m, r, rule, value]];   dnc, apc = hint and weapon rules for each choice
    act  helps the attacker only during an activation, not while counteracting (rules/ploy-dice) */
 const PLOYX = {
+  raveners: {
+    'Death From Below': {
+      k: 'Fighting: Balanced if it performed Burrow in this activation or counteraction, Ceaseless on your Tunnel.',
+      e: [
+        'Until the end of the TP, whenever one of your Raveners is fighting (not retaliating), its melee weapons have:',
+        'Balanced, if it has performed the Burrow action during that activation or counteraction,',
+        'Ceaseless, if it is on your Tunnel.',
+      ],
+      m: 'f',
+      r: 'a',
+      dn: 'Burrow in this activation: Balanced. On your Tunnel: Ceaseless.',
+    },
+    'Whipcord Emergence': {
+      k: 'When shot at: re-roll one defence dice after Burrow in this TP, any dice of one result on your Tunnel.',
+      e: [
+        'Until the end of the TP, whenever one of your Raveners is shot at:',
+        'if it has performed the Burrow action during this Turning Point, you can re-roll one of your defence dice,',
+        'if it is on your Tunnel, you can re-roll any of your defence dice results of one result, e.g. all 2s.',
+      ],
+      m: 's',
+      r: 'd',
+      dn: 'Burrow in this TP: re-roll one defence dice. On your Tunnel: re-roll any dice of one result.',
+    },
+    'Writhe Out of Sight': {
+      pick: 'wri',
+      k: 'One Ravener in the killzone performs a free Burrow, within 2" of your Tunnel after a free Fall Back or Reposition.',
+      du: 'Immediately.',
+      e: [
+        'Select one of your Raveners in the killzone. If it is within 2" of your Tunnel, it can first perform a free Fall Back or Reposition action.',
+        'Then it can perform a free Burrow action: it is removed from your Tunnel and is underground.',
+      ],
+    },
+    'Tunnel Lurkers': {
+      k: 'Raveners on your Tunnel are in cover, unless they are within 2" of the active operative.',
+      e: [
+        'Until the end of the TP, whenever an operative is shooting one of your Raveners that is on your Tunnel, that Ravener is in cover, as if Light terrain were intervening.',
+        'It is not, while it is within 2" of the active operative. Rules about Light terrain, such as Seek Light and Vantage terrain, still work against it.',
+      ],
+      m: 's',
+      r: 'd',
+      dn: 'On your Tunnel: in cover (Light terrain).',
+    },
+    'Slithering Evasion': {
+      k: 'Fall Back costs 1 less AP, and Charge is possible within enemy control range.',
+      w: 'During the activation or counteraction of a Ravener, before or after an action.',
+      e: ['Until the end of that activation or counteraction, Fall Back costs it 1 less AP, and it can perform the Charge action while within control range of an enemy operative.'],
+    },
+    'Subterranean Horror': {
+      k: 'You resolve the first attack dice of this fight instead of the attacker.',
+      w: 'An enemy operative fights one of your Raveners that is on your Tunnel, at the start of resolving the attack dice.',
+      e: ['In this fight you resolve the first attack dice, instead of the attacker.'],
+      m: 'f',
+      r: 'd',
+      dn: 'The defender resolves first.',
+    },
+    'Burrowing Strike': {
+      k: 'D3+1 damage to each enemy operative within its control range.',
+      w: 'A Ravener performs the Burrow action (not in the Strategy phase).',
+      e: [
+        'Each enemy operative within its control range suffers D3+1 damage, rolled separately for each.',
+        'A Felltalon cannot use this ploy and Toxic Lunge during the same activation or counteraction.',
+      ],
+    },
+    'Death Frenzy': {
+      k: 'D3 damage to each enemy operative within its control range (2D3 for a Venomspitter with Distend Dorsal Sac).',
+      w: 'When a Ravener is incapacitated, before it is removed.',
+      e: ['Each enemy operative within its control range suffers D3 damage, rolled separately for each.', 'If it is a Venomspitter whose Distend Dorsal Sac is active, it is 2D3 instead.'],
+    },
+  },
+  'death-korps': {
+    'Siege Warfare': {
+      k: 'Ranged weapons have Saturate and Accurate 1.',
+      e: ["Until the end of the TP, your Death Korps operatives' ranged weapons have Saturate and Accurate 1."],
+      m: 's',
+      r: 'a',
+      dn: 'Saturate and Accurate 1.',
+    },
+    'Take Cover': {
+      k: 'When shot at and any cover save can be retained: Save improved by 1.',
+      e: ['Until the end of the TP, whenever one of your Death Korps operatives is shot at and you can retain any cover saves, improve its Save stat by 1.'],
+      m: 's',
+      r: 'd',
+      dn: 'With a cover save: Save improved by 1.',
+    },
+    'Clear the Line': {
+      k: 'Melee weapons have Accurate 1, and Severe when fighting wholly within your territory or retaliating.',
+      e: [
+        "Until the end of the TP, your Death Korps operatives' melee weapons have Accurate 1.",
+        'They also have Severe when the operative fights wholly within your territory, and whenever it retaliates.',
+      ],
+      m: 'f',
+      r: 'ad',
+      dn: 'Accurate 1. Severe when retaliating, or when fighting wholly within your territory.',
+    },
+    Regroup: {
+      pick: 'regr',
+      k: 'Operatives within 5" of a selected one perform a free Dash closer to it.',
+      du: 'Immediately.',
+      e: [
+        'SUPPORT. Select one of your Death Korps operatives more than 3" from enemy operatives.',
+        'Each other friendly Death Korps operative within 5" of it and not within control range of an enemy operative can perform a free Dash action, in an order of your choice. Each must end that move closer to the selected one.',
+        'Not in the same Turning Point as the Chronometer.',
+      ],
+      x: 'A Comms Device only changes the 5" distance.',
+    },
+    'Inspirational Leadership': {
+      k: 'It issues a Guardsman Order now.',
+      w: 'During the activation of your Watchmaster or Confidant, before or after an action.',
+      e: ['That operative issues a Guardsman Order, as described in the faction rule.', '0CP during the activation of the Watchmaster if it has not issued an order as a STRATEGIC GAMBIT in this TP (Adaptive Orders).'],
+    },
+    'Combined Arms': {
+      k: 'Re-roll any attack dice against a target that another Death Korps operative has already shot.',
+      w: 'After rolling your attack dice for a Death Korps operative, if another friendly Death Korps operative has shot the target during this Turning Point.',
+      e: ['You can re-roll any of your attack dice.'],
+      m: 's',
+      r: 'a',
+      dn: 'You can re-roll any attack dice.',
+    },
+    'In Life, Shame': {
+      k: 'It receives every Guardsman Order at once.',
+      w: 'When a Death Korps operative is activated and given an Engage order.',
+      e: ['It receives every Guardsman Order. This takes precedence over the rule that only the most recent order counts.'],
+    },
+    'In Death, Atonement': {
+      k: 'It performs one free action before it is removed.',
+      w: 'When a ready Death Korps operative is incapacitated, if it is not within control range of an enemy operative.',
+      e: ['Before it is removed, it can perform one free action, and you can change its order for it. It is injured during that action.'],
+    },
+  },
   'angel-of-death': {
     'Combat Doctrine': {
       k: 'Select a doctrine: matching weapons gain Balanced.',

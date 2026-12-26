@@ -12,6 +12,10 @@ function freeP(s, x) {
     a = G && G.act;
   if (!G || !x) return '';
   if (x.n === 'Wrath of Vengeance' && a && a.s === s && a.ca && eqHas(s, 'Chapter Reliquaries') && G.ops[s].find(o => o.id == a.id).order === 'E') return 'fr';
+  /* Adaptive Orders: the Watchmaster has not issued an order as a gambit in this Turning Point */
+  if (x.n === 'Inspirational Leadership' && a && a.s === s && !a.ca && abOn() && G.ops[s].find(o => o.id == a.id).tpl === 'dkwm' && !gmUsed(s, 'ord')) return 'fr';
+  /* selected instead of an operative (ui/loadouts) */
+  if (free0(s).includes(x.n)) return 'fr';
   return x.t === 'S' && G.tp === 1 && G.step === 'gambit' && G.freeP && G.freeP[s] ? 'sc' : '';
 }
 /* Abilities that let a player use a ploy in another way than for its price at its normal moment. Each way gets a button of its own:

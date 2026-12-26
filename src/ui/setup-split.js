@@ -32,6 +32,11 @@ const SSL = {
   noTac: 'No Tac Op selected yet: in Approved Ops it is selected secretly before the battle.',
   size: (a, b, n) => a + ' operatives entered; this kill team ' + (n ? 'fields ' + b + ' alongside a ' + n + ' Nemesis' : 'normally fields ' + b) + '. Check the team selection rules.',
   lead: n => (n ? 'More than one leader selected.' : 'No leader selected.'),
+  maxOp: (n, a, m) => n + ' selected ' + a + ' times, allowed only ' + (m === 1 ? 'once' : m + ' times') + '.',
+  minOp: (n, a, m) => 'At least ' + m + ' ' + n + (m === 1 ? '' : 's') + ' needed, ' + a + ' selected.',
+  noOp: n => 'Not on the list of this kill team: ' + n + '.',
+  loMax: t => 'Weapon options: ' + t + '.',
+  loMiss: n => 'Weapons not selected yet: ' + n + '.',
   must: n => n + ' is missing: every kill team of this kind includes it.',
   needCrit: 'Determine the Crit Op first: select it here in the step or in Setup → General.',
   critLab: 'Crit Op',
@@ -93,22 +98,8 @@ function ssEqProblem() {
   }
   return '';
 }
-/* does the kill team follow its selection rules? A hint, the game can start all the same. Alongside a Nemesis the player chooses who is left out,
-   even the leader and an operative that is always included (must) */
-function ssLegal(i) {
-  const p = S.cfg.p[i],
-    td = TD[p.team],
-    w = [];
-  if (!td || !p.roster.length) return w;
-  const own = nem() && nemOn(i),
-    cap = nem() ? nCap(i) : td.size,
-    n = l => p.roster.filter(r => l.some(o => o.k === r.tpl)).length,
-    ld = n(td.ops.filter(o => o.lead));
-  if (cap && p.roster.length !== cap) w.push(SSL.size(p.roster.length, cap, own && NSZN[nemGet(i).sz]));
-  if (ld > 1 || (!ld && !own)) w.push(SSL.lead(ld));
-  if (!own) td.ops.filter(o => o.must && !n([o])).forEach(o => w.push(SSL.must(o.n)));
-  return w;
-}
+/* does the kill team follow its selection rules (ui/loadouts)? A hint, the game can start all the same */
+const ssLegal = i => loLegal(i).map(x => x[0]);
 function ssWarn(i) {
   const w = [];
   if (!pve() && !nem() && PK().tac && !S.cfg.p[i].tac) w.push(SSL.noTac);

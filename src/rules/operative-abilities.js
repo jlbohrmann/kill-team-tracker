@@ -13,6 +13,11 @@ const UACT = {
   cher: [['ince', 'Incentivise']],
   dca: [['tas', 'Trained Assassin']],
   salv: [['med', 'Medikit']],
+  rvfe: [['lun', 'Toxic Lunge']],
+  rvve: [['dds', 'Distend Dorsal Sac']],
+  dkmd: [['dkm', 'Medikit']],
+  dksp: [['spo', 'Spot']],
+  dkvo: [['sig', 'Signal']],
 };
 const UTX = {
   opt: "Until the start of its next activation, whenever it's shooting, enemy operatives cannot be obscured. Not within enemy control range.",
@@ -24,14 +29,22 @@ const UTX = {
   das: 'A free Dash and a free Shoot action with dual autopistols (focused), in any order. Not with a Conceal order, not within enemy control range.',
   ince: 'SUPPORT. One other friendly Sanctifier visible to and within 2" (excluding Confessor, Death Cult Assassin, Miraculist and ORATOR) adds 1 to its APL stat until the end of its next activation. Not within enemy control range.',
   tas: 'Change the order of this operative. Not within enemy control range.',
+  bur: 'Underground: set it up on your Tunnel, also within control range of enemy operatives; its Move stat is 2" lower until the end of the activation or counteraction. In the killzone and on your Tunnel: remove it, it is underground now. Not while it carries a marker.',
+  lun: 'One enemy operative visible to and within 2" (one within its control range, if there is any) suffers D3+2 damage and gains a Poison token. Underground: one enemy operative on your Tunnel.',
+  dds: 'Its venom bolt has Lethal 5+, 1 more Atk and no Range limit, until it has shot with it, performs this action again or burrows.',
+  dkm: 'One friendly Death Korps operative within its control range regains up to 2D3 lost wounds, but not one that was saved by Medic! in this Turning Point. Not within enemy control range.',
+  spo: 'SUPPORT. One enemy operative visible to it: until the end of the Turning Point, Death Korps operatives within 3" of the Spotter have Seek Light against it, and it cannot be obscured. Not within enemy control range.',
+  sig: 'SUPPORT. One other friendly Death Korps operative visible to and within 6" adds 1 to its APL stat until the end of its next activation. Not within enemy control range.',
   med: 'One friendly Sanctifier within its control range regains up to 2D3 lost wounds. Not within enemy control range.',
 };
 function uaInfo(k) {
-  const n = Object.values(UACT).flat().find(x => x[0] === k);
+  const n = Object.values(UACT).concat(Object.values(UACTT)).flat().find(x => x[0] === k);
   return n ? { t: n[1], s: 'Unique action · 1AP', h: `<p>${esc(UTX[k])}</p>` } : null;
 }
 function uaWhy(a, o, k) {
   if (stopped(a, 'ua:' + k)) return STOP;
+  if (o.ug && !/^(bur|lun)$/.test(k)) return UGWHY;
+  if (rvUaWhy(a, o, k)) return rvUaWhy(a, o, k);
   if (a.acts.some(x => x[0] === 'ua:' + k || (k === 'fla' && x[2] === 'Flail'))) return 'Already used this activation';
   if ((k === 'fla' || k === 'das') && o.order === 'C') return 'Not with a Conceal order';
   if (k === 'fla' && a.acts.filter(x => x[0] === 'fgt').length && !frTwice(a, 'fgt')) return 'Already fought';
@@ -57,6 +70,9 @@ function uaTargets(a, o, k) {
     return alive(s).filter(x => x.id != o.id && isTeamOp(x) && !/^(conf|dca|mira)$/.test(x.tpl) && !(r && r.id == x.id));
   }
   if (k === 'med') return alive(s).filter(isTeamOp);
+  if (k === 'lun' || k === 'spo') return foeSides(s, a.ctrl).flatMap(f => G.ops[f].filter(inKz));
+  if (k === 'dkm') return dkOps(s).filter(x => x.mdTP !== G.tp);
+  if (k === 'sig') return dkOps(s).filter(x => x.id != o.id);
   return [];
 }
 function abActHtml(a, o) {
@@ -122,6 +138,7 @@ function abOptHtml(w) {
   if (o && o.tpl === 'cher' && w && shoot && !atkFar())
     n.push('<b>Cherub:</b> with a Conceal order and in cover it cannot be selected as a valid target (except within 2").');
   if (o && o.tpl === 'dca' && !shoot) n.push('<b>Bladed Stance:</b> can resolve one of its successes before the normal order; that success must block.');
+  if (o && o.tpl === 'dkbr' && !shoot) n.push('<b>Bruiser:</b> if incapacitated during the Fight action, it can strike with one of its unresolved successes before it is removed.');
   if (o && o.tpl === 'pers' && !shoot)
     n.push('<b>Fanatical Retribution:</b> if incapacitated during the Fight action, it can strike with one of its unresolved successes before it is removed.');
   if (n.length) h += `<p class="hint">${n.join(' ')}</p>`;
@@ -162,6 +179,7 @@ function abPendHtml() {
   if (p.k === 'carry') return box(`<p class="sm">${esc(p.txt)}</p><div class="row"><button class="pri" data-a="f:pendx" data-i="${i}">Marker placed</button></div>`);
   if (p.k === 'harm') return box(harmHtml(p, i));
   if (p.k === 'last') return box(lastAsk(p, i));
+  if (p.k === 'dkm') return box(`<h3 style="color:${col(p.s)}">${esc(pname(p.s))}: use Medic!?${nib('Medic!', p.s)}</h3><p class="sm">${esc(p.txt)}</p><div class="row"><button class="pri" data-a="f:pend" data-i="${i}">Use Medic!</button>${no('No')}</div>`);
   if (p.k === 'op' || p.k === 'opr') return box(opPendHtml(p));
   if (p.k === 'ploy') {
     const x = S.cfg.p[p.s].ploys.find(y => y.n === p.n);
@@ -347,14 +365,18 @@ function onFrClick(k, t) {
         kk = t.dataset.k;
       if (o && EQACT[kk]) return eaDo(a, o, kk);
       if (!o || uaWhy(a, o, kk)) return false;
-      const n = (UACT[o.tpl].find(x => x[0] === kk) || [0, kk])[1];
+      const n = (uaOf(a.s, o).find(x => x[0] === kk) || [0, kk])[1];
       push();
-      actAdd(kk === 'fla' ? 'fgt' : 'ua:' + kk, 1, n);
+      actAdd(kk === 'fla' ? 'fgt' : 'ua:' + kk, apOf(a, uaCost(a, kk)), n);
       a.uaPick = null;
       log(o.name + ': ' + n);
       if (kk === 'opt') {
         o.optics = 1;
         a.uaM = 'Optics active until its next activation';
+      } else if (kk === 'bur') rvBurrow(a, o);
+      else if (kk === 'dds') {
+        o.dds = 1;
+        a.uaM = 'Venom bolt: Lethal 5+, +1 Atk, no Range limit';
       } else if (kk === 'fla') harmAsk('flail', a.s, o);
       else if (kk === 'gfu') {
         o.gore--;
@@ -412,7 +434,17 @@ function onFrClick(k, t) {
       } else if (kk === 'ince') {
         x.incv = 1;
         m = x.name + ': +1 APL until the end of its next activation';
-      } else if (kk === 'med') {
+      } else if (kk === 'sig') {
+        x.incv = 1;
+        x.incvN = 'Signal';
+        m = x.name + ': Signal, +1 APL until the end of its next activation';
+      } else if (kk === 'spo') {
+        harmTok(s, x, 'spot');
+        m = 'Spot: ' + x.name;
+      } else if (kk === 'lun') {
+        d3Add(a, { k: 'lun', s, id: x.id, lab: 'Toxic Lunge: ' + x.name + ' suffers D3+2 damage' });
+        m = 'Toxic Lunge against ' + x.name;
+      } else if (kk === 'med' || kk === 'dkm') {
         d3Add(a, { k: 'med', n: 2, s: a.s, id: x.id, lab: 'Medikit: ' + x.name + ' regains 2D3 lost wounds' });
         m = 'Medikit on ' + x.name;
       }
@@ -493,6 +525,7 @@ function onFrClick(k, t) {
           log(x.name + ': Incite the Hunt, Gore Tank increases');
         }
       } else if (p.k === 'last') lastStart(p);
+      else if (p.k === 'dkm') dkMedicDo(p);
       return true;
     }
     case 'pendx': {
@@ -501,6 +534,12 @@ function onFrClick(k, t) {
         const p = (G.pend || []).splice(+t.dataset.i, 1)[0];
         if (p && p.k === 'carry') tokCarry(p.s, fo(p.s, p.n), 0);
         if (p && p.k === 'harm') harmOff(p);
+        /* no Medic!: now the other questions about its loss follow */
+        if (p && p.k === 'dkm') {
+          const x = fo(p.s, p.op);
+          x.mdNo = 1;
+          x.iq = 0;
+        }
       }
       return true;
     }
@@ -514,12 +553,13 @@ function onFrClick(k, t) {
       mineAsk(s, t.dataset.id);
       return true;
   }
-  return false;
+  return tmClick(k, t);
 }
+const fanName = s => (abO(s, 'dkbr') ? 'Bruiser' : 'Fanatical Retribution');
 function abFanat(F, W, un) {
   if (!abOn() || F.fanatUsed) return null;
   for (const s of [0, 1]) {
-    if (W[s] - F.dmg[s] <= 0 && un(s) && W[1 - s] - F.dmg[1 - s] > 0 && abO(s, 'pers')) return s;
+    if (W[s] - F.dmg[s] <= 0 && un(s) && W[1 - s] - F.dmg[1 - s] > 0 && (abO(s, 'pers') || abO(s, 'dkbr'))) return s;
   }
   return null;
 }
@@ -529,7 +569,7 @@ function abFightHint(F, s) {
   let h = '';
   if (abOn() && F.fanat === s)
     h +=
-      '<p class="hint"><b>Fanatical Retribution:</b> before it\'s removed, the Persecutor strikes with one of its unresolved successes.</p>';
+      `<p class="hint"><b>${fanName(s)}:</b> before it's removed, it strikes with one of its unresolved successes.</p>`;
   if (F.bs === s) h += `<p class="hint"><b>${bsName(s)}:</b> use this success to block.</p>`;
   /* before the normal order begins, and only if there is something to block */
   const B = F.go || F.bs != null ? [] : [0, 1].filter(i => bsName(i) && !(F.bsd || []).includes(i) && F.tok[i].some(t => !t.u && fBlocks(F, i, t).length));
@@ -540,6 +580,7 @@ function abFightHint(F, s) {
 function abEndAct(o) {
   if (o && o.incvA) {
     delete o.incv;
+    delete o.incvN;
     delete o.incvA;
   }
   /* APL −1 that was there when the activation started ends now */
