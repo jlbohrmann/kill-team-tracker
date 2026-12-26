@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v47 (2026-12-26)
+- Artifact version: `1798325337-2c47`
+- Artifact SHA-256: `6a8026196660a4c1…`
+- Ticks for operatives in range: only the operative with the rule is ticked at the start (Watchmaster, Confidant, ORATOR, Missionary with holy relic, Drill Abbot), everybody else is ticked by hand
+
 ## v46 (2026-12-26)
 - Artifact version: `1798324247-e76f`
 - Artifact SHA-256: `b6dc1fe4af2fb9b8…`

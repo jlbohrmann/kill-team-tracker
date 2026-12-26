@@ -35,6 +35,7 @@ const ALWAYS = {
     'Uplifting Primer': x => x.op === 'dkze' && (x.att || x.fight) && { rules: { severe: 1 } },
   },
   sanctifiers: {
+    'Schola Progenium Disciplinarian': x => x.op === 'drill' && { noInjury: 1 }, // always within range of itself
     Cherub: x => x.op === 'cher' && x.shoot && x.def && { hide: 1 },
     'Fanatical Retribution': x => x.op === 'pers' && x.fight && { lastStrike: 1 },
     'Sanctification Orbs': x => x.shoot && x.att && x.w.x.includes('Blaze') && x.foeTok.doused && { rules: { seek: 1 } },

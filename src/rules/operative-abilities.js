@@ -123,7 +123,7 @@ function abOptHtml(w) {
   if (o && o.tpl === 'miss') it.push(['stw', 'More than 6" from other friendly operatives (Spread the Word of the God-Emperor): Severe']);
   if (o && o.tpl === 'st' && !shoot) it.push(['rts', 'Rooftop Stalker: dropped from Vantage terrain (2"+ high) this activation, or the enemy operative is on it (Relentless)']);
   if (w && shoot && isT(s, 'sanctifiers') && alive(s).some(x => x.tpl === 'salv'))
-    it.push(['cvf', 'Conversion Field: shooter more than 6" away, target within 6" of the Salvationist (Save improved by 1)']);
+    it.push(['cvf', `Conversion Field: shooter more than 6" away${o && o.tpl === 'salv' ? '' : ', target within 6" of the Salvationist'} (Save improved by 1)`]);
   if (isT(s, 'sanctifiers') && alive(s).some(x => x.tpl === 'drill') && (w ? d.cond.injD : d.cond.injA))
     it.push(['sch', 'Within 6" of the Drill Abbot: ignore injury']);
   let h = it.length

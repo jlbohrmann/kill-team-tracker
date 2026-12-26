@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Kill Team">
-<meta name="kt-app-version" content="v46 · 1798324247-e76f · 2026-12-26">
+<meta name="kt-app-version" content="v47 · 1798325337-2c47 · 2026-12-26">
 <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAABr0lEQVR4nGMUEhFkoCVgIlXDORPdcya6NLSAVMBIZBBhutrozGUqWEBMaOC3CV8QIZtudOYyBGEait8RLPiNxuM6uBQ82rEqxhJExJhOvBacQUS86fgVo1uAx7PE2IEZHygWkG06HjtontEIWJCSEHXr0lE9HS13F4dbl44mxkXMntpz69JROHJzsSfWAqzhw8zMzMDAwMTEmJ4c+/HT51VrNx0+dnLjlp0MDAyPHj9dvW7LkyfPkdVjhhL2fIAGLM1NdLQ1psyY//Xrt0VLV/Px8vj7uJ89f6m6oZ2gXqLiID4m7Pv3H4uWrSZGMRpgYUD1EdaAEhIU+P79x+/fv/GbhdUconzw9NlzTk4OH09Xot2NAEwMsIIMwkdmw0FNY+fnL1/Cgnzxm4XVHCZkaQYcRePXr9+27dirq6OprqaC3w7MECYQRP/+/WNgYPj37//aDVsZGBhCAr0ZGBj+/f8PlyIIUEpTCosKrCag+ABPKJFnOroFlNiBy/c444AkO/AoxmIBcl2I1Sw0cfw1IPayCB5QeDSjNQmwmsNAh2bLQDe8cNlEfF4ZNG1TsgEAfkHhoELCWFkAAAAASUVORK5CYII=">
 <style>@font-face {
   font-family: 'Barlow';
@@ -443,8 +443,8 @@ body{padding-bottom:env(safe-area-inset-bottom)}
     <input type="file" id="x-file" accept="application/json,.json" hidden>
     <button data-ex="open" id="x-ex">▶ Example game</button>
     <p id="x-msg">Saves the current game, setup, rosters, ploys and saved weapons as a file.</p>
-    <p class="vv">Version v46</p>
-    <p>Claude 1798324247-e76f · Build 2026-12-26</p>
+    <p class="vv">Version v47</p>
+    <p>Claude 1798325337-2c47 · Build 2026-12-26</p>
     <p id="x-ver"></p>
   </div></details>
 </div></header>
@@ -8538,6 +8538,8 @@ function frOrator(s) {
   const id = G && G.orator && G.orator[s];
   return id ? G.ops[s].find(o => o.id == id && !o.inc) : null;
 }
+/* benefits from the SERMON at any place: the ORATOR itself and the Missionary with a holy relic */
+const sermSelf = (s, o) => !!o && ((frOrator(s) || {}).id == o.id || (abOn() && o.tpl === 'miss' && /Holy relic/.test((o.lo || []).join())));
 function frActHtml(a, o) {
   return (frOn() ? frActF(a, o) + tmActHtml(a, o) : '') + abActHtml(a, o);
 }
@@ -8802,7 +8804,7 @@ function abOptHtml(w) {
   if (o && o.tpl === 'miss') it.push(['stw', 'More than 6" from other friendly operatives (Spread the Word of the God-Emperor): Severe']);
   if (o && o.tpl === 'st' && !shoot) it.push(['rts', 'Rooftop Stalker: dropped from Vantage terrain (2"+ high) this activation, or the enemy operative is on it (Relentless)']);
   if (w && shoot && isT(s, 'sanctifiers') && alive(s).some(x => x.tpl === 'salv'))
-    it.push(['cvf', 'Conversion Field: shooter more than 6" away, target within 6" of the Salvationist (Save improved by 1)']);
+    it.push(['cvf', `Conversion Field: shooter more than 6" away${o && o.tpl === 'salv' ? '' : ', target within 6" of the Salvationist'} (Save improved by 1)`]);
   if (isT(s, 'sanctifiers') && alive(s).some(x => x.tpl === 'drill') && (w ? d.cond.injD : d.cond.injA))
     it.push(['sch', 'Within 6" of the Drill Abbot: ignore injury']);
   let h = it.length
@@ -9716,7 +9718,7 @@ function dkoHtml() {
   if (!q.k) return box(`<h4 class="ask">Which order?</h4><div class="acts">${Object.entries(DKO).map(([k, n]) => `<span class="pw"><button data-a="f:dko" data-v="k:${k}">${n}</button>${nib(n, q.s)}</span>`).join('')}</div>${no ? `<div class="row">${no}</div>` : ''}`);
   const b = x => `<button data-a="f:dko" data-v="i:${esc(x.id)}" class="${q.ids.includes(x.id) ? 'on' : ''}" aria-pressed="${q.ids.includes(x.id)}">${esc(x.name)}<i>${q.ids.includes(x.id) ? '✓ receives it' : 'not marked'}</i></button>`;
   return box(
-    `<h4 class="ask">${esc(DKO[q.k])} ${q.one ? 'Which operative receives it?' : `Who is within 6" of ${esc(o.name)}?`}</h4><p class="sm">${q.one ? 'Comm-Beads: one operative of your choice, at any distance.' : `Tap everybody who is within reach, ${esc(o.name)} included.`}</p><div class="acts">${L.map(b).join('')}</div><div class="row" style="margin-top:8px"><button class="pri" data-a="f:dko" data-v="ok" ${q.ids.length ? '' : 'disabled'}>Issue the order</button>${eqHas(q.s, 'Comm-Beads') ? `<button data-a="f:dko" data-v="one">${q.one ? 'All within 6" instead' : 'Comm-Beads: only one operative'}</button>` : ''}<button data-a="f:dko" data-v="b">Another order</button>${no}</div>`,
+    `<h4 class="ask">${esc(DKO[q.k])} ${q.one ? 'Which operative receives it?' : `Who is within 6" of ${esc(o.name)}?`}</h4><p class="sm">${q.one ? 'Comm-Beads: one operative of your choice, at any distance.' : `${esc(o.name)} always receives it. Tap everybody else who is within reach.`}</p><div class="acts">${L.map(b).join('')}</div><div class="row" style="margin-top:8px"><button class="pri" data-a="f:dko" data-v="ok" ${q.ids.length ? '' : 'disabled'}>Issue the order</button>${eqHas(q.s, 'Comm-Beads') ? `<button data-a="f:dko" data-v="one">${q.one ? 'All within 6" instead' : 'Comm-Beads: only one operative'}</button>` : ''}<button data-a="f:dko" data-v="b">Another order</button>${no}</div>`,
   );
 }
 function dkoTap(v) {
@@ -9727,10 +9729,10 @@ function dkoTap(v) {
   push();
   if (v === 'x') G.dko = null;
   else if (v === 'b') Object.assign(q, { k: null, one: 0 });
-  else if (v.startsWith('k:')) Object.assign(q, { k: v.slice(2), ids: [], one: 0 });
+  else if (v.startsWith('k:')) Object.assign(q, { k: v.slice(2), ids: [q.by], one: 0 });
   else if (v === 'one') {
     q.one = q.one ? 0 : 1;
-    q.ids = [];
+    q.ids = q.one ? [] : [q.by];
   } else if (v.startsWith('i:')) {
     const o = L.find(x => String(x.id) === v.slice(2));
     if (!o) return true;
@@ -13421,11 +13423,11 @@ const SPTXT = {
   'Tunnel Lurkers': 'it is in cover (Light terrain)',
   'Take Cover': 'Save improved by 1',
 };
-/* the SERMON reaches the ORATOR itself for certain, others only close to it */
+/* the SERMON reaches the ORATOR itself (and a holy relic) for certain, others only close to it */
 const fxSerm = (s, o) => {
   if (!frOn()) return 'benefits from the SERMON';
   const r = frOrator(s);
-  return !r ? 'within 3" of the ORATOR' : r.id == o.id ? '' : `within ${r.tpl === 'conf' ? 6 : 3}" of ${r.name} (ORATOR)`;
+  return sermSelf(s, o) ? '' : !r ? 'within 3" of the ORATOR' : `within ${r.tpl === 'conf' ? 6 : 3}" of ${r.name} (ORATOR)`;
 };
 /* strategy ploys in use that affect this operative; cond = only while this condition is met */
 function fxPloys(s, o) {
@@ -23670,6 +23672,11 @@ function autoOpt(w) {
     t = tplOf(s, o);
   d.opt[w] = Object.assign({}, (frOn() && td && td.def) || {}, (abOn() && t && t.def) || {});
   if (o && frOn()) d.opt[w].pois = !!(o.tok && o.tok.poison);
+  /* an operative is always within range of itself: these boxes start ticked for the operative with the rule, for nobody else */
+  if (o && isT(s, 'sanctifiers') && isTeamOp(o) && !noFac(w)) {
+    if (frOn() && sermSelf(s, o)) d.opt[w].red4 = true;
+    if (abOn() && o.tpl === 'drill') d.opt[w].sch = true;
+  }
 }
 /* the weapons of an operative right now, rows as in the team data: its datacard, changed by equipment, and what gearWps adds */
 function wpsOf(s, o) {
@@ -27223,7 +27230,7 @@ function ssScoreApply() {
     const b = e.target.closest('[data-x]');
     if (!b) return;
     if (b.dataset.x === 'export') {
-      const data = { app: 'kt-tracker', v: 1, appVersion: 'v46', at: new Date().toISOString(), state: S, lib: LIB };
+      const data = { app: 'kt-tracker', v: 1, appVersion: 'v47', at: new Date().toISOString(), state: S, lib: LIB };
       const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);

@@ -135,11 +135,11 @@ const SPTXT = {
   'Tunnel Lurkers': 'it is in cover (Light terrain)',
   'Take Cover': 'Save improved by 1',
 };
-/* the SERMON reaches the ORATOR itself for certain, others only close to it */
+/* the SERMON reaches the ORATOR itself (and a holy relic) for certain, others only close to it */
 const fxSerm = (s, o) => {
   if (!frOn()) return 'benefits from the SERMON';
   const r = frOrator(s);
-  return !r ? 'within 3" of the ORATOR' : r.id == o.id ? '' : `within ${r.tpl === 'conf' ? 6 : 3}" of ${r.name} (ORATOR)`;
+  return sermSelf(s, o) ? '' : !r ? 'within 3" of the ORATOR' : `within ${r.tpl === 'conf' ? 6 : 3}" of ${r.name} (ORATOR)`;
 };
 /* strategy ploys in use that affect this operative; cond = only while this condition is met */
 function fxPloys(s, o) {

@@ -228,7 +228,8 @@ const KORPS = [
     await gam(s, 0, 2);
     await btn(s, 'dkg');
     await tap(s, 'k:aim');
-    s.is([await s.run('count', '#step [data-a="f:dko"].on'), await s.run('count', '#step [data-a="f:dko"][data-v="ok"][disabled]')], [0, 1], 'marked at the start, order cannot be issued yet');
+    s.is([await s.run('count', '#step [data-a="f:dko"].on'), await s.run('count', '#step [data-a="f:dko"][data-v="ok"][disabled]')], [1, 0], 'marked at the start (only the Watchmaster), order cannot be issued yet');
+    s.is(await s.run('count', `#step [data-a="f:dko"].on[data-v="i:${await s.run('idOf', 0, 'dkwm')}"]`), 1, 'the Watchmaster itself is marked');
     await tap(s, 'i:' + s.a);
     await tap(s, 'ok');
     if (await has(s, 'dko', '[data-v="vn"]')) await tap(s, 'vn');
@@ -422,7 +423,6 @@ const KORPS = [
     await btn(s, 'dkg');
     s.ok(/Confidant/.test(await s.run('text', '#step')), 'the Confidant issues the order');
     await tap(s, 'k:dig');
-    await tap(s, 'i:' + s.a);
     await tap(s, 'ok');
     if (await has(s, 'dko', '[data-v="vn"]')) await tap(s, 'vn');
     await s.run('go', 'fire', 3, {});

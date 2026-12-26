@@ -31,7 +31,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | rules/action-limits.js | 177 | Which actions, orders and weapons are possible right now, with the reason if not |
 | rules/joint.js | 149 | Games against NPOs: guided turn of an NPO, end of the battle, mission actions and escape of the Joint Ops |
 | rules/rule-info.js | 501 | Texts of the info pop-ups (own summaries) |
-| rules/faction-rules.js | 413 | Chapter Tactics and other faction rules that change the game |
+| rules/faction-rules.js | 415 | Chapter Tactics and other faction rules that change the game |
 | rules/operative-abilities.js | 696 | Abilities of single operatives |
 | rules/raveners.js | 305 | Raveners: underground, Burrow, Tunnel, two Fight actions, Subterranean Ambush, poison and what else the tracker does for this kill team |
 | rules/death-korps.js | 275 | Death Korps: Guardsmen Orders, activations one after the other, Medic!, Spotter, Sapper and what else the tracker does for this kill team |
@@ -73,7 +73,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | dice/roller.js | 1199 | Dice roller: attack, defence, damage |
 | dice/reroll.js | 264 | Re-rolls only through a rule that allows them: finds the available rules and the pop-up to choose one |
 | dice/attack.js | 361 | The guided attack inside an activation: target, attack dice, defence dice, damage (or a fight, one success at a time), one stage after the other |
-| dice/team-helpers.js | 277 | Team data in setup and dice roller |
+| dice/team-helpers.js | 282 | Team data in setup and dice roller |
 | dice/free.js | 331 | Free mode of the Dice tab: any team, datacard, weapon and rule can be selected by hand, nothing depends on the game |
 | map/layouts.js | 120 | The official maps (Approved Ops, Nemesis) and the map of this game |
 | map/mini-map.js | 187 | Which maps a game offers, small pictures of them (choice of the map and of the drop zone), and which player has which side |
