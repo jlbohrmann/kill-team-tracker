@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v44 (2026-12-26)
+- Artifact version: `1798294471-05d4`
+- Artifact SHA-256: `3be39c9282f0d6a0…`
+- Player names white until a side of the map is chosen, no jumping after a tap, menu on iPad upright, map labels with every name, search in the Rules tab finds every rule, marks of changed rules removed
+
 ## v43 (2026-12-25)
 - Artifact version: `1798200470-9ce5`
 - Artifact SHA-256: `6f5ea097474e5a09…`

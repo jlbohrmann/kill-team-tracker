@@ -78,6 +78,8 @@ const cfg = (mode, x) => ({
   await p.k('[data-a=setupwin][data-s="0"]'); if ((await p.g()).setupWin !== 0) await p.k('[data-a=setupwin][data-s="0"]');
   ok((await p.dis('[data-a=next]')) && /must select a side of the map/.test(await p.locator('#step .nx').innerText()), 'the drop zone has to be selected');
   await p.shot('dz', '#step');
+  const white = q => q.ev(() => [col(0), col(1), sideRgb(0), sideRgb(1), document.querySelector('#score .pl').style.getPropertyValue('--c')].join(' '));
+  ok((await white(p)) === 'var(--pw) var(--pw) 238,236,228 238,236,228 var(--pw)', 'both players are white until a side is selected: ' + (await white(p)));
   for (const v of [0, 1]) {
     await p.k(`[data-a=ss-dz][data-v="${v}"]`);
     /* the red side of the map is always the orange one of the printed map; its owner is red in the whole app */
@@ -94,7 +96,9 @@ const cfg = (mode, x) => ({
   await p.k('#setup [data-a=map-rnd]'); ok(await p.ev(() => /^ao26-volkus-\d$/.test(effLay())), 'a map can be drawn by chance');
   await p.ev(() => { S.cfg.layout = ''; render(); });
   await p.k('[data-a=start]'); ok((await p.dis('[data-a=next]')) && /Choose the map first/.test(await p.locator('#step').innerText()) && (await p.ev(() => curLay().empty === 1)), 'Preliminary Ops: the map has to be chosen first');
-  await p.k('#step [data-a=map][data-v=none]'); await p.k('[data-a=setupwin][data-s="0"]'); ok(!(await p.dis('[data-a=next]')) && !(await p.has('[data-a=ss-dz]')), 'no map: no picture of the drop zones needed');
+  await p.k('#step [data-a=map][data-v=none]'); await p.k('[data-a=setupwin][data-s="0"]'); ok((await p.dis('[data-a=next]')) && (await p.has('[data-a=ss-dz]')) && !(await p.has('#step .zpk svg, #step .mpg.one')), 'no map: the colour is selected without a picture');
+  await p.k('[data-a=ss-dz][data-v="1"]'); ok(!(await p.dis('[data-a=next]')) && (await p.ev(() => col(0) + col(1))) === 'var(--p1)var(--p0)', 'no map: Anna is blue');
+  await p.ev(() => { delete S.g.dzo; S.g.step = 'fire'; }); ok((await p.ev(() => col(0) + col(1))) === 'var(--p0)var(--p1)', 'an older game without a choice: Player 1 is red');
   p = await open(cfg('pve', { layout: '' })); l = '';
   for (const k of ['ao24', 'ao25', 'ao26']) { await p.k(`#setup [data-a=map-tab][data-v=${k}]`); l += (await maps()) + ';'; }
   ok(l === ['ao24', 'ao25', 'ao26'].map(k => n6(k) + ',none;').join(''), 'games against NPOs offer every official map of Approved Ops, none is chosen: ' + l);

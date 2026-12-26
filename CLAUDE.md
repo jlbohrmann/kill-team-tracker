@@ -20,13 +20,14 @@ Never read or edit `index.html`, `source/`, `download/`, `versions/` (generated,
    Scouting of Approved Ops 2024: `src/ui/scouting.js`. `node tools/test-modes.cjs` plays these steps (2 min, `--only npo|end|must|scout`, `--shots DIR`).
    After changing steps or what they require: `node tools/test-stuck.cjs` plays every mode, pack and mission to the end with random taps and fails when a step cannot be left
    or a selected button (class `on` or `sel`) looks like the others (about 1 min; `--only pvp|pve|njo|nvs`).
-   Named save file (⋯ menu), score corrected by hand (`vpAdjust` in `src/tutorial/pack-chapters.js`), folded killzone rules, marks of changed rules: `node tools/test-app.cjs` (10 s, `--shots DIR`).
-   Rules changed by Games Workshop: change the rule in the data, then add an entry (old and new value, own wording) at the top of `CHG` in `src/rules/changes.js`
-   and delete entries older than six months. The yellow dots, the box in the pop-up and the list in the Rules tab follow from it. Every monthly rules check does this.
+   Named save file (⋯ menu), score corrected by hand (`vpAdjust` in `src/tutorial/pack-chapters.js`), search in the Rules tab (`rqIndex` in `src/ui/side-panels.js`), folded killzone rules, size of the menu: `node tools/test-app.cjs` (10 s, `--shots DIR`).
+   Rules changed by Games Workshop: change the rule in the data. The app shows only the current rule, without marks or old values (Herbert, 26 Dec 2026);
+   what changed is written in the patch notes doc and CHANGELOG.md.
    After changing the layout or adding screens, teams or modes: `node tools/test-ui.cjs` opens every screen on phone and PC and fails on overlaps,
    cut-off text, boxes that stick out and names of rules that open no text (about 2 min; `--only REGEX`, `--size all`, `--shots DIR` marks the fault in a picture, `--hints` lists duplicates and long screens).
    Map view (zoom, move, turn, recenter; `src/shared/map-view.js`; two fingers in 3D: `twoFingers` in `src/shared/fingers.js`): `node tools/test-map.cjs`.
-   The sides of every map are red and blue; a player gets the colour of the selected side in the whole app (`swapped()` in `src/map/mini-map.js`): use `col(s)`, `sideRgb(s)`, never a fixed colour.
+   The sides of every map are red and blue; a player is white until the side is chosen (`sideOpen()`), then gets its colour in the whole app (`swapped()` in `src/map/mini-map.js`): use `col(s)`, `sideRgb(s)`, never a fixed colour.
+   After a tap the page stays where it is (`src/ui/hold.js`); code that moves the page on purpose calls `noHold()` or `toTop()`: `node tools/test-jump.cjs` (1 min).
    Heights of operatives in 3D: `src/shared/heights.js`; sizes of equipment: `PLEQ` in `src/rules/placing.js`.
    Markers, equipment and barricades placed on the map: what exists when, official conditions, heights, ladders: `src/rules/placing.js` (tables explained in
    EXTENDING.md, "Things on the map"); questions, panel and list: `src/ui/placing.js`; touch and drawing: `src/map/killzone3d.js` (`PL`). `node tools/test-placing.cjs`

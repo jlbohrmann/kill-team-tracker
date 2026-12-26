@@ -65,10 +65,11 @@ document.addEventListener(
       e.stopPropagation();
       push();
       const o = +t.dataset.v,
-        lo = lowSide(curLay(), o),
-        k = curLay().dz.ax === 'y' ? ['below', 'above'] : ['left', 'right'];
+        L = curLay(),
+        lo = lowSide(L, o),
+        k = L.dz.ax === 'y' ? ['below', 'above'] : ['left', 'right'];
       G.dzo = G.dzo === o ? null : o;
-      if (G.dzo != null) log(`Drop zones: ${pname(lo)} ${k[0]}, ${pname(1 - lo)} ${k[1]} on the map`);
+      if (G.dzo != null) log(L.empty ? `Colours: ${pname(o)} red, ${pname(1 - o)} blue` : `Drop zones: ${pname(lo)} ${k[0]}, ${pname(1 - lo)} ${k[1]} on the map`);
       render();
     }
     if (a === 'ss-go') {

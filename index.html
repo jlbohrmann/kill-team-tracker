@@ -10,13 +10,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Kill Team">
-<meta name="kt-app-version" content="v43 · 1798200470-9ce5 · 2026-12-25">
+<meta name="kt-app-version" content="v44 · 1798294471-05d4 · 2026-12-26">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
-:root{--tp:#c58be0;color-scheme:dark;--bg:#1a1c19;--pan:#232620;--pan2:#2c302a;--line:#3d4239;--ink:#ece6d6;--mut:#a7a493;--red:#e0483e;--redt:#f2756b;--p0:#f2756b;--p1:#41a9c9;--npo:#9cc25b;--ok:#9cc25b;--hd:"Barlow Condensed","Arial Narrow",sans-serif}
+:root{--tp:#c58be0;color-scheme:dark;--bg:#1a1c19;--pan:#232620;--pan2:#2c302a;--line:#3d4239;--ink:#ece6d6;--mut:#a7a493;--red:#e0483e;--redt:#f2756b;--p0:#f2756b;--p1:#41a9c9;--pw:#fff;--npo:#9cc25b;--ok:#9cc25b;--hd:"Barlow Condensed","Arial Narrow",sans-serif}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:var(--hd);font-weight:700;line-height:1.05;margin:0}
@@ -216,9 +216,6 @@ button.mini{min-height:34px;min-width:34px;padding:2px 9px;font-size:13px;margin
 .eq label{display:flex;gap:8px;align-items:center;font-size:15px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;cursor:pointer}
 .eq input{width:20px;height:20px;min-height:0}
 .eq label .eqn{flex:1;min-width:0}.eq label .ib{margin-left:4px}
-/* rules changed lately (rules/changes): yellow dot */
-.chgd,.kw.chg::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#ffd23f}.chgd{margin-right:7px}.kw.chg::after{margin-left:2px;vertical-align:super}button.ib.chg{box-shadow:9px -9px 0 -7px #ffd23f}
-.chgb{border:1px solid #8a742a;border-radius:8px;padding:8px 12px;margin:0 0 12px;background:rgba(255,210,63,.07)}.chgb p,.chgl p{margin:4px 0}.chgb .chgh{font-weight:600;color:#ffd23f}.chgl li{margin:0 0 12px}
 button.ib{position:relative;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;min-width:0;min-height:0;padding:0;margin:0 0 0 6px;border-radius:50%;border:1.5px solid var(--mut);background:transparent;color:var(--ink);font:italic 700 13px/1 Georgia,"Times New Roman",serif;vertical-align:middle;flex:none;cursor:pointer}
 button.ib::after{content:"";position:absolute;inset:-10px}
 button.ib:hover,button.ib:focus-visible{border-color:var(--ink);background:#2c3028}
@@ -369,11 +366,13 @@ h4.ask{font-size:17px;margin:12px 0 4px}
 .atk{scroll-margin-top:70px}.atk .res{margin-top:8px}
 .frsw{margin-bottom:10px;align-items:center}.frg details.fold{margin:4px 0}.frn{color:var(--ok)}.frc{display:inline-flex;align-items:center;max-width:100%}.frc .tk.on{background:rgba(156,194,91,.18);border-color:var(--ok);color:var(--ink)}
 .frh{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:10px}.frh li{display:flex;gap:6px;align-items:flex-start}.frh li>div{min-width:0}
+#rqk{margin:8px 0 14px}#rqk[hidden]{display:none}#rqk button{display:flex;flex-direction:column;align-items:flex-start;width:100%;text-align:left;padding:7px 12px;margin-bottom:5px;min-height:44px;line-height:1.3}#rqk button span{font-size:13px;color:var(--mut)}
 /* only in the standalone app: ⋯ menu, safe areas */
 #top{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
 body{padding-bottom:env(safe-area-inset-bottom)}
-#appmenu{position:relative}#appmenu summary{list-style:none;cursor:pointer;border:1px solid var(--line);background:var(--pan2);border-radius:8px;padding:6px 12px;min-height:40px;display:flex;align-items:center}#appmenu summary::-webkit-details-marker{display:none}
-#appmenu .mn{position:absolute;right:0;top:46px;z-index:30;background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:10px;display:grid;gap:6px;width:260px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+/* the menu hangs on the header, not on its button: the button may stand on the left of a second row (iPad upright) */
+#top .in{position:relative}#appmenu{margin-left:auto}#appmenu summary{list-style:none;cursor:pointer;border:1px solid var(--line);background:var(--pan2);border-radius:8px;padding:6px 12px;min-height:40px;display:flex;align-items:center}#appmenu summary::-webkit-details-marker{display:none}
+#appmenu .mn{position:absolute;right:12px;top:calc(100% + 2px);z-index:30;background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:10px;display:grid;gap:6px;width:260px;max-width:calc(100vw - 24px);max-height:calc(100vh - 110px);max-height:calc(100dvh - 110px);overflow-y:auto;box-shadow:0 8px 24px rgba(0,0,0,.5)}
 #appmenu .mn button{text-align:left}#appmenu .mn p{margin:0;font-size:13px;color:var(--mut)}#appmenu .mn .vv{color:var(--ink);font-weight:600}
 </style>
 </head>
@@ -394,8 +393,8 @@ body{padding-bottom:env(safe-area-inset-bottom)}
     <input type="file" id="x-file" accept="application/json,.json" hidden>
     <button data-ex="open" id="x-ex">▶ Example game</button>
     <p id="x-msg">Saves the current game, setup, rosters, ploys and saved weapons as a file.</p>
-    <p class="vv">Version v43</p>
-    <p>Claude 1798200470-9ce5 · Build 2026-12-25</p>
+    <p class="vv">Version v44</p>
+    <p>Claude 1798294471-05d4 · Build 2026-12-26</p>
     <p id="x-ver"></p>
   </div></details>
 </div></header>
@@ -429,8 +428,8 @@ body{padding-bottom:env(safe-area-inset-bottom)}
       <button data-kz="meas" id="kzmeas">Measure</button>
       <details id="kzdisp"><summary>Display</summary><div>
         <button data-kz="ter" id="kzter" title="Letters of the terrain pieces">Terrain: off</button>
-        <button data-kz="lbl" id="kzlbl" title="Types of the terrain pieces, doors and names">Labels: off</button>
-        <button data-kz="mk" id="kzmk">Markers: on</button>
+        <button data-kz="lbl" id="kzlbl" title="Names of the terrain pieces, doors, markers and equipment">Labels: off</button>
+        <button data-kz="mk" id="kzmk" title="Objective markers, tokens and equipment">Markers: on</button>
         <button data-kz="dims" id="kzdim">Dimensions: off</button>
         <button data-kz="unit" id="kzunit" title="Show distances and dimensions in the killzone model in inches or centimetres">Unit: inches</button>
         <button data-kz="spin" id="kzspin">Rotation: off</button>
@@ -3825,7 +3824,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const lastTP = () => (cpve() ? Infinity : 4);
 const pve = () => ML(S.cfg.mode) === 'pve' || ML(S.cfg.mode) === 'njo';
 const PK = () => PACKS[(MODES[S.cfg.mode] || {}).pack || (pve() ? 'joint' : ML(S.cfg.mode) === 'nvs' ? 'nemo' : S.cfg.pack)] || PACKS.ao26;
-const col = s => (s === 2 ? 'var(--tp)' : s == 1 && pve() ? 'var(--npo)' : !!s !== swapped() ? 'var(--p1)' : 'var(--p0)');
+const col = s => (s === 2 ? 'var(--tp)' : s == 1 && pve() ? 'var(--npo)' : sideOpen() ? 'var(--pw)' : !!s !== swapped() ? 'var(--p1)' : 'var(--p0)');
 const pname = s =>
   s === 2
     ? nThirdName()
@@ -4558,6 +4557,75 @@ function quickRoll(x, lab) {
   D().q = t;
   toast(t);
 }
+/* ui/hold: The page does not jump after a tap: what was tapped (or the nearest thing that is still there) stays at the same height of the screen */
+/* Safari does not do this by itself. toTop() and the other places that move the page on purpose switch it off for this tap with noHold() */
+let HOLDOFF = 0;
+const noHold = () => {
+  HOLDOFF++;
+  document.body.style.minHeight = '';
+};
+const HOLDFAR = 120;
+const HOLDSEL = '[data-a],[data-tab],[data-kz],[data-f],summary,h2,h3,h4';
+/* things that can be found again after the page was drawn anew: kind, data and position among equal ones */
+/* wide screens: the right column scrolls by itself */
+const holdBox = () => (innerWidth > 980 ? '#score,#left' : '#score,#left,#side');
+function holdMap() {
+  const n = {},
+    m = new Map();
+  document.querySelectorAll(holdBox()).forEach(b =>
+    b.querySelectorAll(HOLDSEL).forEach(e => {
+      const k = b.id + e.tagName + JSON.stringify(e.dataset) + (/^(H\d|SUMMARY)$/.test(e.tagName) ? e.textContent : '');
+      n[k] = (n[k] || 0) + 1;
+      m.set(k + n[k], e);
+    }),
+  );
+  return m;
+}
+function holdStart(e) {
+  const t = e.target;
+  if (!t.closest || t.closest('#kx,#info') || (t.closest('#side') && innerWidth > 980)) return;
+  const r0 = t.getBoundingClientRect();
+  if (r0.bottom < 0 || r0.top > innerHeight) return; // not tapped by a finger
+  const tap = t.closest(HOLDSEL) || t,
+    y = (t.closest(holdBox()) ? tap.getBoundingClientRect().top : innerHeight / 2) + 1,
+    l = [];
+  holdMap().forEach((x, k) => {
+    const r = x.getBoundingClientRect();
+    if (r.height && r.bottom > 0 && r.top <= y) l.push([k, r.top, x]);
+  });
+  /* the tapped thing first, then what stands above it. What stands below does not count: it moves when a list gets shorter */
+  const far = q => (q[2] === tap ? -1 : y - q[1]);
+  l.sort((a, b) => far(a) - far(b));
+  const h = { l, t, tap, top: t.getBoundingClientRect().top, y: scrollY, in: !!t.closest(holdBox()), step: !!t.closest('#step'), off: HOLDOFF };
+  requestAnimationFrame(() => holdEnd(h));
+}
+function holdEnd(h) {
+  if (h.off !== HOLDOFF) return;
+  kwRun(); // marks keywords, which can change the height of a line
+  const B = document.body,
+    vis = x => x.isConnected && x.getBoundingClientRect().height > 0;
+  let y = h.y;
+  if (h.in && vis(h.t)) y = scrollY + h.t.getBoundingClientRect().top - h.top;
+  else {
+    const m = holdMap(),
+      to = ([k, top]) => scrollY + m.get(k).getBoundingClientRect().top - top,
+      same = q => m.has(q[0]) && vis(m.get(q[0])),
+      tap = h.l[0] && h.l[0][2] === h.tap && same(h.l[0]) ? h.l[0] : null,
+      /* a neighbour that moved far: something new stands above it, which has to stay in view */
+      f = tap || h.l.find(q => same(q) && Math.abs(to(q) - y) <= HOLDFAR);
+    if (f) y = to(f);
+  }
+  /* the step became so short that nothing of it would be left on the screen: its beginning */
+  const s = $('step').getBoundingClientRect();
+  if (h.step && s.height && s.bottom + scrollY - y < 160) y = s.top + scrollY - 56;
+  y = Math.max(0, y);
+  /* the page became too short for this position: free space at its end */
+  B.style.minHeight = '';
+  if (B.offsetTop + B.offsetHeight < y + innerHeight - 1 && y > 0) B.style.minHeight = y + innerHeight + 'px';
+  if (Math.abs(scrollY - y) >= 1) scrollTo(0, y);
+}
+addEventListener('click', holdStart, true);
+addEventListener('change', holdStart, true);
 /* ui/score: Header and score cards */
 /* ================= RENDER: HEADER & SCORE ================= */
 const PHN = {
@@ -8461,9 +8529,8 @@ const GENX = {
   ],
 };
 const ib = (k, lab) => {
-  const c = chgOf(k),
-    t = esc((lab || 'Explain rule') + (c ? ' (changed ' + chgDate(c) + ')' : ''));
-  return `<button type="button" class="ib${c ? ' chg' : ''}" data-a="info" data-k="${esc(k)}" aria-label="${t}" title="${t}">i</button>`;
+  const t = esc(lab || 'Explain rule');
+  return `<button type="button" class="ib" data-a="info" data-k="${esc(k)}" aria-label="${t}" title="${t}">i</button>`;
 };
 const opKey = n => 'o|' + (pve() ? 'joint' : S.cfg.pack) + '|' + n;
 function srcLinks(team) {
@@ -10575,7 +10642,7 @@ function showInfo(k, back) {
   if (bk) bk.hidden = !INFO_ST.length;
   $('info-t').textContent = c.t;
   $('info-s').innerHTML = c.s || '';
-  $('info-b').innerHTML = chgBox(k) + c.h;
+  $('info-b').innerHTML = c.h;
   const m = $('info');
   if (m.hidden) INFO_RET = document.activeElement;
   m.hidden = false;
@@ -11250,7 +11317,7 @@ const plOut = A =>
     ? Array.from({ length: 16 }, (_, i) => [A.c[0] + Math.cos((i * Math.PI) / 8) * A.r, A.c[1] + Math.sin((i * Math.PI) / 8) * A.r])
     : plEdges(A.P).flatMap(([a, b]) => [0, 0.25, 0.5, 0.75].map(t => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]));
 /* ---------- zones of a player as rectangles, null = not decided yet ---------- */
-const plLow = () => (curLay().zn ? nOrange() : lowSide(curLay(), dzNow()));
+const plLow = () => (curLay().empty ? null : curLay().zn ? nOrange() : lowSide(curLay(), dzNow()));
 function plZone(s, dz) {
   const L = curLay(),
     w = L.bw || 30,
@@ -12770,14 +12837,13 @@ function kwify(root, x) {
       }
       if (!frag) frag = document.createDocumentFragment();
       if (i > last) frag.append(s.slice(last, i));
-      const sp = document.createElement('span'),
-        chg = chgOf(k);
-      sp.className = 'kw' + (k === 'kw|eng' ? ' kwE' : k === 'kw|con' ? ' kwC' : '') + (chg ? ' chg' : '');
+      const sp = document.createElement('span');
+      sp.className = 'kw' + (k === 'kw|eng' ? ' kwE' : k === 'kw|con' ? ' kwC' : '');
       sp.dataset.a = 'info';
       sp.dataset.k = k;
       sp.tabIndex = 0;
       sp.setAttribute('role', 'button');
-      sp.title = ((e && e[2]) || t) + ' reveal' + (chg ? ' (changed ' + chgDate(chg) + ')' : '');
+      sp.title = ((e && e[2]) || t) + ' reveal';
       sp.textContent = t;
       frag.append(sp);
       last = i + t.length;
@@ -13065,147 +13131,6 @@ function actKey(k) {
   if (k !== 'mis') return KWI[k] ? 'kw|' + k : '';
   const G = g();
   return nem() ? 'nm|' + G.nm : cpve() ? 'ms|' + S.cfg.mission : opInfo(S.cfg.pack, S.cfg.crit) ? opKey(S.cfg.crit) : 'kw|misa';
-}
-/* rules/changes: Rules that Games Workshop changed lately, with old and new value: mark (yellow dot) at the name of the rule, box in its pop-up, list in the Rules tab */
-/* One entry per changed rule, newest first. The texts are our own wording, never copies of the official text.
-   k   = keys of its info pop-up, as chgKey() returns them: 'eq|stun', 'fe|<team>|<equipment>', 'p|<team>|<ploy>', 'f|<team>|<faction rule>',
-         'a|<team>|<ability>', 'o|<pack>|<op>', 'ctx|<Chapter Tactic>', 'kw|<keyword id>', 'kz|<killzone>|<rule>', 'ua|<unique action>'
-   d   = month of the official document that changed it (YYYY-MM), src = that document
-   old = before, neu = now. If the old text is not known, leave old out: the box then says so.
-   Monthly check: add what changed, delete entries older than six months. */
-const CHG = [
-  {
-    n: 'Stun Grenade',
-    k: ['eq|stun'],
-    d: '2026-11',
-    src: 'Universal Equipment',
-    old: 'Stun test: on a 3+ the operative has 1 less APL.',
-    neu: 'Still on a 3+, but already on a 2+ if the operative is a valid target for the one that throws the grenade.',
-  },
-  {
-    n: 'Dominate',
-    k: ['o|ao25|Dominate'],
-    d: '2026-11',
-    src: 'Approved Ops update log (card pack 2025)',
-    old: 'Two dominate tokens for an enemy operative with a Wounds stat of 12 or more.',
-    neu: 'Two dominate tokens for an enemy operative with a Wounds stat of 13 or more.',
-  },
-  {
-    n: 'Broken vent and gaps',
-    k: ['kz|Volkus|Broken vent and gaps'],
-    d: '2026-11',
-    src: 'Core Rules update log',
-    neu: 'The broken vent and all gaps in the floors of the upper stronghold levels are Blocking terrain.',
-  },
-  {
-    n: 'Fight',
-    k: ['kw|fgt'],
-    d: '2026-10',
-    src: 'Core Rules update log',
-    old: 'The rule did not say that the action ends early when an operative is incapacitated.',
-    neu: 'As soon as one operative in the fight is incapacitated, the action ends. Then incapacitated operatives are removed.',
-  },
-  {
-    n: 'Vantage',
-    k: ['kw|van'],
-    d: '2026-10',
-    src: 'Core Rules update log',
-    old: 'No special rule for ramparts when an operative on Vantage terrain is targeted from below.',
-    neu: "Targeted from below, a rampart above the targeting line is intervening if it is within the target's control range.",
-  },
-  {
-    n: 'Hardy',
-    k: ['ctx|Hardy'],
-    d: '2026-08',
-    src: 'Angels of Death team rules',
-    old: 'Defence dice results of 5+ are critical successes. When retaliating, the first attack dice with a Normal Dmg of 3 or more also inflicted 1 less damage.',
-    neu: 'Only the first part is left: defence dice results of 5+ are critical successes when it is being shot at.',
-  },
-  {
-    n: 'Toxic',
-    k: ['kw|tox'],
-    d: '2026-08',
-    src: 'Plague Marines team rules',
-    old: 'Both Dmg stats +1 against an enemy operative that has one of your Poison tokens.',
-    neu: 'Both Dmg stats +1 only if the enemy operative already had the token at the start of the action.',
-  },
-  {
-    n: 'Obsessive Bloodlust',
-    k: ['a|goremonger|Obsessive Bloodlust'],
-    d: '2026-08',
-    src: 'Goremongers team rules',
-    old: 'Once during each activation of this operative, after its own Fight action.',
-    neu: 'Once per Turning Point for the whole team, but no longer only during its own activation.',
-  },
-  {
-    n: 'Drag',
-    k: ['kw|drag'],
-    d: '2026-08',
-    src: 'Goremongers team rules',
-    old: 'The ranged fleshskewer had a second rule, Prey, that allowed you to discard unblocked successes. It had no Piercing Crits.',
-    neu: 'Discarding unblocked successes is now part of Drag, Prey is gone. The ranged fleshskewer has Piercing Crits 1.',
-  },
-  {
-    n: 'Gore-Fuel',
-    k: ['a|goremonger|Gore-Fuel', 'ua|gfu'],
-    d: '2026-08',
-    src: 'Goremongers team rules',
-    old: 'This action did not exist.',
-    neu: 'New unique action of the Impaler (1AP): it empties its Gore Tank by one step, and its fleshskewer has Severe until it is used.',
-  },
-  {
-    n: 'Wrist Chains',
-    k: ['fe|goremonger|Wrist Chains'],
-    d: '2026-08',
-    src: 'Goremongers team rules',
-    old: 'It was not stated whether the melee weapons keep rules from Enhanced Violence.',
-    neu: 'Melee weapons used at range keep Balanced or Relentless from Enhanced Violence.',
-  },
-  {
-    n: 'Sweep & Clear',
-    k: ['o|ao25|Sweep & Clear'],
-    d: '2026-08',
-    src: 'Approved Ops update log (card pack 2025)',
-    old: 'VP for any cleared marker except your own. Sweeping placed one of your Swept tokens on the marker.',
-    neu: "VP for the centre marker or your opponent's marker. The marker itself is swept, until the next Ready step.",
-  },
-];
-/* one key per rule: the pop-ups of a ploy or an ability have several */
-function chgKey(k) {
-  const r = String(k).split('|'),
-    rest = i => r.slice(i).join('|');
-  if (r[0] === 'p') return 'p|' + ((S.cfg.p[+r[1]] || {}).team || '') + '|' + rest(2);
-  if (r[0] === 'tp') return 'p|' + rest(1);
-  if (r[0] === 'tf' || r[0] === 'ta') {
-    const t = TD[r[1]],
-      x = t && (r[0] === 'tf' ? t.fac[+r[2]] : ((t.ops[+r[2]] || {}).ab || [])[+r[3]]);
-    return x ? (r[0] === 'tf' ? 'f|' : 'a|') + r[1] + '|' + glBare(x[0]) : '';
-  }
-  if (r[0] === 'ch' && CTX[rest(3)]) return 'ctx|' + rest(3);
-  if (r[0] === 'kz') {
-    const z = Object.values(KZ).find(x => x.n === r[1]);
-    return z && z.rules[+r[2]] ? 'kz|' + r[1] + '|' + z.rules[+r[2]][0] : '';
-  }
-  return String(k);
-}
-let CHGK = null;
-function chgOf(k) {
-  if (!CHGK) CHGK = new Map(CHG.flatMap(c => c.k.map(x => [x, c])));
-  return CHGK.get(chgKey(k)) || null;
-}
-const chgDate = c => ['Jan.', 'Feb.', 'March', 'April', 'May', 'June', 'July', 'Aug.', 'Sept.', 'Oct.', 'Nov.', 'Dec.'][+c.d.slice(5) - 1] + ' ' + c.d.slice(0, 4);
-const chgLines = c => `<p><b>Before:</b> ${c.old ? esc(c.old) : 'not stated in the official update log.'}</p><p><b>Now:</b> ${esc(c.neu)}</p>`;
-/* in the pop-up of the rule */
-function chgBox(k) {
-  const c = chgOf(k);
-  return c ? `<div class="chgb"><p class="chgh"><i class="chgd"></i>Changed ${chgDate(c)}</p>${chgLines(c)}<p class="hint">Source: ${esc(c.src)}</p></div>` : '';
-}
-/* list in the Rules tab */
-function chgHtml() {
-  if (!CHG.length) return '';
-  return `<h3>Changed rules (${CHG.length})</h3><p class="hint"><i class="chgd"></i>A yellow dot at the name of a rule means: changed since ${chgDate(CHG.reduce((a, c) => (c.d < a.d ? c : a)))}. Tap the name for old and new.</p><ul class="chgl">${CHG.map(
-    c => `<li><b>${esc(c.n)}</b> <span class="sm mut">${chgDate(c)} · ${esc(c.src)}</span>${chgLines(c)}</li>`,
-  ).join('')}</ul>`;
 }
 /* rules/free-effects: What every ploy, faction rule, equipment and ability does to the dice in the free mode (dice/free), without any condition of the game */
 /* FREEFX: name (or "team:name", "M:name" for Nemesis and NPO rules) -> parts, or { variant: parts }. A part = [modes, roles, what]:
@@ -15079,16 +15004,16 @@ function nCap(s) {
 const nFull = s => nCap(s) != null && nC().p[s].roster.length >= nCap(s);
 const NSZN = { S: 'small', M: 'medium', L: 'large' };
 /* ---------- which side of the map belongs to whom ---------- */
-/* the orange side of the printed map: Player A / the player(s), or the role named there. null = not chosen yet */
-function nOrange() {
-  const id = nmId(),
-    live = nNemG() && S.view === 'game',
+/* the orange side of the printed map: Player A / the player(s), or the role named there. null = not chosen yet; run = of the running game, also while the setup is open */
+function nOrange(run) {
+  const live = nNemG() && (!!run || S.view === 'game'),
+    id = live ? g().nm : nmId(),
     V = live ? g().mv : null;
   if (njo()) return id === 'jo4' && (live ? V.role : nC().nrole) === 'def' ? 1 : 0;
   const r = live ? V.roles : nRoles(id);
   if (r) return r.indexOf({ no2: 'Manoeuvring', no3: 'Manoeuvring', no4: 'Holding' }[id]);
   if (live && V.dz != null) return V.dz;
-  return id === 'no1' ? 0 : null;
+  return id === 'no1' && live && g().step !== 'pre-setup' ? 0 : null;
 }
 /* strength of the map colours: drop zone, territory (same colour, weaker), drop zone drawn on top of the territory */
 const ZNA = { dz: 0.62, terr: 0.32, dzOn: 0.44 };
@@ -17065,7 +16990,7 @@ function renderNemSetup() {
     `<div class="sec" data-ss="gen"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Setup${ib('su|gen', 'About the setup')}</h2><button class="warn" data-a="resetall" title="Delete the current game and all saved selections">Reset everything</button></div><div class="box tt-ex"><div class="row" style="justify-content:space-between"><span class="sm"><b>New to this mode?</b> The tutorial explains it step by step${ML(C.mode) === 'njo' ? ', the example game shows a whole mission' : ''}.</span><span class="row"><button data-a="tut-open" data-v="0">Start tutorial</button>${ML(C.mode) === 'njo' ? '<button data-ex="open" data-scn="njo">▶ Example game</button>' : ''}</span></div></div>
  <div class="fg"><label class="f">Game mode<select data-f="mode">${modeOpts(C.mode)}</select></label>${nMisSel()}
  ${kzSel()}</div>${nMisCard()}${frSetup()}</div>
- <div class="sec" data-ss="p0"><h2 style="color:var(--p0)">${ML(C.mode) === 'njo' ? 'Your kill team' : 'Player 1'}</h2>${playerBox(0, nemSec(0))}</div>
+ <div class="sec" data-ss="p0"><h2 style="color:${col(0)}">${ML(C.mode) === 'njo' ? 'Your kill team' : 'Player 1'}</h2>${playerBox(0, nemSec(0))}</div>
  <div class="sec" data-ss="p1"><h2 style="color:${col(1)}">${ML(C.mode) === 'njo' ? (id === 'amb1' ? 'Opponent: sentry NPOs' : 'Opponent: NPOs') : 'Player 2'}</h2>${ML(C.mode) === 'njo' ? npoBoxN() : playerBox(1, nemSec(1))}</div>
  <div class="nav"><div class="nx" id="setwhy"></div>${g() ? '<button data-a="back">Back to the game</button>' : ''}<button class="pri" data-a="start">${g() ? 'Start new game' : 'Start game →'}</button></div>`;
   setWhy();
@@ -18169,6 +18094,7 @@ const toTop = () => {
 function doTop() {
   if (!WANT_TOP) return;
   WANT_TOP = false;
+  noHold();
   const ae = document.activeElement;
   if (ae && ae !== document.body && ae.blur) ae.blur();
   window.scrollTo(0, 0);
@@ -19005,8 +18931,8 @@ function renderRules() {
     P = PK();
   const el = $('p-rules');
   el.innerHTML =
-    `<input type="search" id="rq" placeholder="Search the rules" aria-label="Search the rules" value="${esc(RQ)}"><p class="hint" id="rq0" hidden>Nothing found. Many terms are explained when you tap them in the game steps.</p><p class="hint">Our own summaries. The official Games Workshop rules are binding (${xlnk(GWDL, 'Downloads on Warhammer Community')}); in case of differences, the official version applies. Full text on Wahapedia: ${lnk('the-rules/core-rules', 'Core Rules')} · ${lnk(kz.url, 'Killzones')} · ${lnk(P.url, P.n)} · ${lnk('the-rules/universal-equipment', 'Universal Equipment')}. As of: Core Book update Dec. 2026, ${esc(P.n)}.</p>
- ${chgHtml()}<h3>Sequence of a battle</h3><p>Four Turning Points (TP). Each TP has a Strategy phase and a Firefight phase, both in full and in this order.</p>
+    `<input type="search" id="rq" placeholder="Search rules, abilities, equipment …" aria-label="Search the rules" value="${esc(RQ)}"><p class="hint" id="rq0" hidden>Nothing found.</p><div id="rqk" hidden></div><p class="hint">Our own summaries. The official Games Workshop rules are binding (${xlnk(GWDL, 'Downloads on Warhammer Community')}); in case of differences, the official version applies. Full text on Wahapedia: ${lnk('the-rules/core-rules', 'Core Rules')} · ${lnk(kz.url, 'Killzones')} · ${lnk(P.url, P.n)} · ${lnk('the-rules/universal-equipment', 'Universal Equipment')}. As of: Core Book update Dec. 2026, ${esc(P.n)}.</p>
+ <h3>Sequence of a battle</h3><p>Four Turning Points (TP). Each TP has a Strategy phase and a Firefight phase, both in full and in this order.</p>
  <h3>Strategy phase</h3><ul><li><b>Initiative:</b> roll-off, the winner decides. Tie: the player who didn't have it in the previous TP. The player with the initiative activates first.</li><li><b>Ready:</b> TP1 +1CP each. Then +1CP with the initiative, +2CP without. Ready all operatives.</li><li><b>Gambits:</b> alternating from the initiative until both pass in succession. Each gambit once per TP.</li></ul>
  <h3>Firefight phase</h3><ul><li>Alternate activating one ready operative, starting with the initiative.</li><li><b>Order:</b> Engage (everything allowed, can counteract) or Conceal (no Shoot, no Charge, not a valid target while in cover).</li><li><b>Actions:</b> AP up to the APL, no action twice per activation. Then expended.</li><li><b>Counteract:</b> if one side has no ready operatives left, each turn it can have one expended operative with an Engage order perform a 1AP action for free (not Guard, max. 2" of movement, once per TP).</li></ul>
  <h3>Actions</h3><ul>${actList()
@@ -19041,6 +18967,65 @@ function renderRules() {
   ruleSearch();
 }
 let RQ = '';
+/* everything that has a pop-up, from the same tables as the tappable keywords (rules/glossary), so new teams come in by themselves:
+   keywords, ploys, faction rules, abilities, equipment, ops, missions, datacards, unique actions, Chapter Tactics, tokens */
+let RQI = null;
+const RQMAX = 40;
+function rqIndex() {
+  if (RQI) return RQI;
+  if (!GLN) glBuild();
+  const el = document.createElement('template'),
+    txt = h => ((el.innerHTML = String(h || '').replace(/<(p|li|tr|td|th|dt|dd|h\d)\b/g, ' <$1')), el.content.querySelectorAll('.isrc').forEach(e => e.remove()), el.content.textContent.replace(/\s+/g, ' ').trim()),
+    seen = new Set(),
+    keys = new Set([
+      ...KW.map(kwKey),
+      ...Object.values(GLN).flatMap(l => l.map(x => x.k)),
+      ...EQUIP.map(e => 'eq|' + e[0]),
+      ...Object.keys(CTX).map(k => 'ctx|' + k),
+      ...Object.values(UACT).flatMap(l => l.map(x => 'ua|' + x[0])),
+      ...Object.keys(GENX).map(k => (k === 'cr' ? k : 'g|' + k)),
+      ...Object.entries(TD).flatMap(([t, d]) => [...d.eq.map(e => 'fe|' + t + '|' + e[0]), ...d.ploys.map(p => 'tp|' + t + '|' + p[0]), ...d.fac.map((_, i) => 'tf|' + t + '|' + i), ...d.ops.map(o => 'dct|' + t + '|' + o.k)]),
+      ...Object.keys(NPOC).map(k => 'dcn|' + k),
+      ...Object.keys(NPOD).map(k => 'nd|' + k),
+    ]);
+  RQI = [];
+  keys.forEach(k => {
+    let c = null;
+    try {
+      c = infoContent(k);
+    } catch (e) {}
+    if (!c || !c.t) return;
+    const t = txt(c.t),
+      s = txt(c.s),
+      id = t + '|' + s;
+    if (seen.has(id)) return;
+    seen.add(id);
+    RQI.push({ k, t, s, T: t.toLowerCase(), S: (t + ' ' + s).toLowerCase(), H: (t + ' ' + s + ' ' + txt(c.h)).toLowerCase() });
+  });
+  return RQI;
+}
+/* names first (beginning, then inside), then team or kind, then the text of the rule */
+function rqFind(q) {
+  const w = q.split(/\s+/).filter(Boolean),
+    all = x => w.every(y => x.includes(y));
+  return rqIndex()
+    .map(x => [x.T.startsWith(q) ? 0 : all(x.T) ? 1 : all(x.S) ? 2 : all(x.H) ? 3 : 9, x])
+    .filter(x => x[0] < 9)
+    .sort((a, b) => a[0] - b[0] || a[1].t.localeCompare(b[1].t));
+}
+/* the results as buttons that open the pop-up; returns their number */
+function rqList(q) {
+  const el = $('rqk'),
+    l = q ? rqFind(q) : [];
+  el.hidden = !l.length;
+  el.innerHTML = l.length
+    ? `<p class="sm mut">${l.length === 1 ? '1 result' : l.length + ' results'}${l.length > RQMAX ? `, the first ${RQMAX} are shown: type more to narrow it down` : ''}</p>${l
+        .slice(0, RQMAX)
+        .map(([, x]) => `<button type="button" data-a="info" data-k="${esc(x.k)}"><b>${esc(x.t)}</b><span>${esc(x.s)}</span></button>`)
+        .join('')}`
+    : '';
+  return l.length;
+}
 /* shows only the topics and entries that contain the words, opened */
 function ruleSearch() {
   const q = RQ.trim().toLowerCase(),
@@ -19056,7 +19041,7 @@ function ruleSearch() {
     else if (d.dataset.q) d.open = OPEN.has(d.dataset.k);
     d.dataset.q = on ? 1 : '';
   });
-  $('rq0').hidden = !on || !!n;
+  $('rq0').hidden = !(rqList(on ? q : '') + n === 0 && on);
 }
 document.addEventListener('input', e => {
   if (e.target.id !== 'rq') return;
@@ -19202,7 +19187,7 @@ function renderSetup() {
  }
  ${kzSel()}</div>${mapPick()}
  ${frSetup()}</div>
- <div class="sec" data-ss="p0"><h2 style="color:var(--p0)">${pve() ? 'Your kill team' : 'Player 1'}</h2>${playerBox(0)}</div>
+ <div class="sec" data-ss="p0"><h2 style="color:${col(0)}">${pve() ? 'Your kill team' : 'Player 1'}</h2>${playerBox(0)}</div>
  <div class="sec" data-ss="p1"><h2 style="color:${col(1)}">${pve() ? 'Opponent: NPOs' : 'Player 2'}</h2>${pve() ? npoBox() : playerBox(1)}</div>
  <div class="nav"><div class="nx" id="setwhy"></div>${g() ? '<button data-a="back">Back to the game</button>' : ''}<button class="pri" data-a="start">${g() ? 'Start new game' : 'Start game →'}</button></div>`;
   setWhy();
@@ -19290,7 +19275,7 @@ document.addEventListener('click', e => {
     S.tab = tb.dataset.tab;
     renderTab();
     save();
-    if (!tb.closest('.tabs') && innerWidth <= 980) $('side').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (!tb.closest('.tabs') && innerWidth <= 980) noHold(), $('side').scrollIntoView({ behavior: 'smooth', block: 'start' });
     return;
   }
   const kb = e.target.closest('[data-kz]');
@@ -21564,12 +21549,12 @@ function atkEnd() {
   d.fx = {};
   d.dop = '';
 }
-/* on a phone the next stage may be out of view */
+/* the page stays where it is; only when nothing of the next stage is on the screen it moves there */
 function atkShow() {
   setTimeout(() => {
     const e = $('atk'),
       r = e && e.getBoundingClientRect();
-    if (r && (r.top < 60 || r.top > innerHeight * 0.6)) e.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (r && (r.bottom < 120 || r.top > innerHeight - 60)) e.scrollIntoView({ behavior: 'smooth', block: r.bottom < 120 ? 'start' : 'nearest' });
   }, 60);
 }
 function onAtkClick(k, t, a) {
@@ -22457,11 +22442,18 @@ const mapWhy = () => (effLay() || mapNone() || !mapSlots().length ? '' : 'Choose
 const lowSide = (L, o) => (o == null || !L.dz ? null : !!L.dz.sw !== (o === 1) ? 1 : 0);
 const dzNow = () => (g() && !nem() ? g().dzo : null);
 /* The two sides of every map are red (orange on the printed map) and blue. Whoever selects a side has its colour in the whole app: swapped() = Player 1 is
-   blue and Player 2 is red. Without a decision Player 1 is red. NPOs are green, a third side is purple, sand = nobody's */
-const swapped = () => S.view === 'game' && !!g() && (nem() ? nOrange() : effLay() ? dzNow() : null) === 1;
+   blue and Player 2 is red. Until then (sideOpen) both players are white: in the setup and in the first step of a game. A game that went on without a
+   choice (older saves): Player 1 is red. NPOs are green, a third side is purple, sand = nobody's */
+const redSide = () => (nNemG() ? nOrange(1) : dzNow());
+const sideOpen = () => {
+  const G = g();
+  return !G || (S.view !== 'game' && !!G.over) || (G.step === 'pre-setup' && redSide() == null);
+};
+const swapped = () => !sideOpen() && redSide() === 1;
 const NEU = '236,226,200';
 const SIDEC = [['224,72,62', '190,56,46'], ['65,169,201', '36,120,152'], ['197,139,224', '128,78,156'], ['156,194,91', '84,120,36']];
-const sideC = s => SIDEC[s === 1 && pve() ? 3 : s < 2 && swapped() ? 1 - s : s];
+const SIDEW = ['238,236,228', '92,94,88'];
+const sideC = s => (s === 1 && pve() ? SIDEC[3] : s < 2 && sideOpen() ? SIDEW : SIDEC[s < 2 && swapped() ? 1 - s : s]);
 const sideRgb = s => (s == null || s < 0 ? NEU : sideC(s)[0]);
 /* darker, behind white writing */
 const sideDark = s => sideC(s)[1];
@@ -22600,7 +22592,7 @@ function mapNote() {
 /* the map and two buttons, red and blue: player w selects, o = player who has the red side now. The value of a button is the player who gets red */
 const sideName = s => `<b style="color:${col(s)}">${esc(pname(s))}</b>`;
 const sidePick = (act, w, o) =>
-  `<div class="mpg one"><div class="mpb">${miniMap(effLay())}</div></div><div class="zpk" role="group" aria-label="Side of the map">${[0, 1]
+  `${effLay() ? `<div class="mpg one"><div class="mpb">${miniMap(effLay())}</div></div>` : ''}<div class="zpk" role="group" aria-label="Side of the map">${[0, 1]
     .map(z => {
       const v = z ? 1 - w : w,
         s = o == null ? null : z ? 1 - o : o;
@@ -22609,13 +22601,14 @@ const sidePick = (act, w, o) =>
     .join('')}</div>`;
 function dzPick() {
   const G = g();
-  if (nem() || !effLay() || (!pve() && G.setupWin == null)) return '';
+  if (nem() || !(effLay() || mapNone()) || (!pve() && G.setupWin == null)) return '';
   const w = pve() ? 0 : G.setupWin;
-  return `<div class="box"><h3>Which side of the map?</h3><p class="sm">${pve() ? 'Select your colour.' : `${sideName(w)} has the initiative and selects a colour.`} The other side goes to ${sideName(1 - w)}. The colour of a side is also the colour of its player${pve() ? '; NPOs stay green' : ''}.</p>${sidePick('ss-dz', w, G.dzo)}</div>`;
+  return `<div class="box"><h3>${effLay() ? 'Which side of the map?' : 'Which colour?'}</h3><p class="sm">${pve() ? 'Select your colour.' : `${sideName(w)} has the initiative and selects a colour.`} The other ${effLay() ? 'side' : 'colour'} goes to ${sideName(1 - w)}. The colour of a side is also the colour of its player${pve() ? '; NPOs stay green' : ''}.</p>${sidePick('ss-dz', w, G.dzo)}</div>`;
 }
 const dzWhy = () => {
   const G = g();
-  return nem() || !effLay() || G.dzo != null || (!pve() && G.setupWin == null) ? '' : pve() ? 'Select your side of the map.' : pname(G.setupWin) + ' (initiative) must select a side of the map first.';
+  const w = effLay() ? 'side of the map' : 'colour';
+  return nem() || !(effLay() || mapNone()) || G.dzo != null || (!pve() && G.setupWin == null) ? '' : pve() ? `Select your ${w}.` : `${pname(G.setupWin)} (initiative) must select a ${w} first.`;
 };
 /* map/killzone3d: 3D and top-down map: drawing, input, measuring, placing */
 const K = (() => {
@@ -22645,7 +22638,7 @@ const K = (() => {
     spin = false,
     ortho = false,
     lbl = false /* types of the terrain, doors, names */,
-    ter = false /* letters of the terrain */,
+    ter = false /* letters of the terrain. Default: only the markers and equipment are shown (mk), without names */,
     mk = true,
     sel = null,
     pieces = [],
@@ -23704,6 +23697,7 @@ const K = (() => {
     if (innerWidth <= 980) {
       /* directly below the banner */
       $('kzwrap').style.scrollMarginTop = (getComputedStyle($('top')).position === 'sticky' ? $('top').offsetHeight : 0) + 48 + 'px';
+      noHold();
       $('kzwrap').scrollIntoView({ block: 'start' });
     }
     else $('kzplace').scrollIntoView({ block: 'nearest' });
@@ -24052,14 +24046,11 @@ const K = (() => {
         mTags.push([q[0] - w / 2, y, w, 17, 'mk:' + i]);
       });
     if (lbl || ter) {
-      cx.font = '600 13px Barlow,sans-serif';
       cx.textAlign = 'center';
-      /* top-down view: names only while they fit beside each other (zoom in on a phone), otherwise the letters */
-      const o0 = proj([0, 0, 0]),
-        o1 = proj([1, 0, 0]),
-        px = Math.hypot(o1[0] - o0[0], o1[1] - o0[1]),
-        room = !ortho || px >= 12,
-        near = ortho && px >= 26;
+      /* Terrain = letters, Labels = names. Both on: letter and name, on a phone the letter alone where the name has no room (zoom in) */
+      const small = W < 560,
+        bh = small ? 16 : 19;
+      cx.font = `600 ${small ? 11 : 13}px Barlow,sans-serif`;
       pieces.slice().sort((a, b) => BIG.has(b.type) - BIG.has(a.type)).forEach(p => {
         const isSel = sel === p.id;
         let n;
@@ -24067,26 +24058,24 @@ const K = (() => {
           if (!BIG.has(p.type) && !isSel) return;
           n = DESC[p.type][0];
         } else {
-          const big = BIG.has(p.type);
           const L = ter && p.lb ? p.lb : '',
-            T = (lbl && (room || !ter)) || isSel ? (DESC[p.type] || ['?'])[0].replace(/ B$/, '') : '';
-          /* the small pieces have their type only without the letters or zoomed in */
-          n = [L, big || isSel || !ter || near ? T : ''].filter(Boolean).join(' · ');
+            T = lbl || isSel ? (DESC[p.type] || ['?'])[0].replace(/ B$/, '') : '';
+          n = [L, T].filter(Boolean).join(' · ');
           if (!n) return;
         }
         const q = proj([p.cx, p.cy, p.top + 0.6]);
         let w = cx.measureText(n).width + 10;
         /* no room for the name: the letter alone */
-        if (!isSel && labRow(q[0] - w / 2, q[1] - 15, w, 19) == null && n !== p.lb) {
+        if (!isSel && labRow(q[0] - w / 2, q[1] - 15, w, bh) == null && n !== p.lb) {
           if (!ter || !p.lb) return;
           w = cx.measureText((n = p.lb)).width + 10;
         }
-        const y = labY(q[0] - w / 2, q[1] - 15, w, 19) ?? (isSel ? q[1] - 15 : null);
+        const y = labY(q[0] - w / 2, q[1] - 15, w, bh) ?? (isSel ? q[1] - 15 : null);
         if (y == null) return;
         cx.fillStyle = 'rgba(18,20,17,.78)';
-        cx.fillRect(q[0] - w / 2, y, w, 19);
+        cx.fillRect(q[0] - w / 2, y, w, bh);
         cx.fillStyle = isSel ? '#ff8f86' : '#ece6d6';
-        cx.fillText(n, q[0], y + 14);
+        cx.fillText(n, q[0], y + bh - 5);
       });
     }
     /* map view: the names leave the objective markers free */
@@ -24875,6 +24864,7 @@ document.addEventListener(
     const t = e.target.closest && e.target.closest('[data-a]');
     if (!t) return;
     const a = t.dataset.a;
+    if (a === 'ss-dz') return; // side of the map (ui/late-selection)
     if (!a.startsWith('ss-')) {
       if (!/^(info|info-x|info-back|ss-)/.test(a)) ssDirty(t);
       if (a === 'tosetup' || a === 'back' || a === 'start') SS_OPEN = null;
@@ -24995,10 +24985,14 @@ function plPanel(P, heights, step) {
  }<button type="button" data-kz="pl-x">Cancel</button></div>`;
 }
 /* afterwards: stay at the map while more is waiting, otherwise back to the step that asked */
+let PLBACK = 0; // where the page was before it moved to the map
 function plAfter(P, c) {
   render();
   const more = plDue().length || plWhich().length;
-  if (P.back && !(more && c !== 'pl-x') && innerWidth <= 980) $('step').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (P.back && !(more && c !== 'pl-x') && innerWidth <= 980) {
+    noHold();
+    scrollTo({ top: PLBACK, behavior: 'smooth' });
+  }
 }
 /* ---------- a thing on the map is tapped ---------- */
 function plSelHtml(v) {
@@ -25127,6 +25121,7 @@ function onPlClick(a, t) {
   const G = g(),
     v = t.dataset.v;
   if (a === 'go') {
+    if (t.closest('#step')) PLBACK = scrollY;
     S.tab = 'kz';
     render();
     K.place(v, { map: 1, back: 1 });
@@ -25137,6 +25132,7 @@ function onPlClick(a, t) {
     OPEN.add('pos');
     K.cmd('desel');
     render();
+    noHold();
     document.querySelector('#kzinfo .posb').scrollIntoView({ block: 'center' });
     return;
   }
@@ -25217,10 +25213,11 @@ document.addEventListener(
       e.stopPropagation();
       push();
       const o = +t.dataset.v,
-        lo = lowSide(curLay(), o),
-        k = curLay().dz.ax === 'y' ? ['below', 'above'] : ['left', 'right'];
+        L = curLay(),
+        lo = lowSide(L, o),
+        k = L.dz.ax === 'y' ? ['below', 'above'] : ['left', 'right'];
       G.dzo = G.dzo === o ? null : o;
-      if (G.dzo != null) log(`Drop zones: ${pname(lo)} ${k[0]}, ${pname(1 - lo)} ${k[1]} on the map`);
+      if (G.dzo != null) log(L.empty ? `Colours: ${pname(o)} red, ${pname(1 - o)} blue` : `Drop zones: ${pname(lo)} ${k[0]}, ${pname(1 - lo)} ${k[1]} on the map`);
       render();
     }
     if (a === 'ss-go') {
@@ -25382,7 +25379,7 @@ function ssScoreApply() {
     const b = e.target.closest('[data-x]');
     if (!b) return;
     if (b.dataset.x === 'export') {
-      const data = { app: 'kt-tracker', v: 1, appVersion: 'v43', at: new Date().toISOString(), state: S, lib: LIB };
+      const data = { app: 'kt-tracker', v: 1, appVersion: 'v44', at: new Date().toISOString(), state: S, lib: LIB };
       const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);

@@ -16,16 +16,16 @@ function nCap(s) {
 const nFull = s => nCap(s) != null && nC().p[s].roster.length >= nCap(s);
 const NSZN = { S: 'small', M: 'medium', L: 'large' };
 /* ---------- which side of the map belongs to whom ---------- */
-/* the orange side of the printed map: Player A / the player(s), or the role named there. null = not chosen yet */
-function nOrange() {
-  const id = nmId(),
-    live = nNemG() && S.view === 'game',
+/* the orange side of the printed map: Player A / the player(s), or the role named there. null = not chosen yet; run = of the running game, also while the setup is open */
+function nOrange(run) {
+  const live = nNemG() && (!!run || S.view === 'game'),
+    id = live ? g().nm : nmId(),
     V = live ? g().mv : null;
   if (njo()) return id === 'jo4' && (live ? V.role : nC().nrole) === 'def' ? 1 : 0;
   const r = live ? V.roles : nRoles(id);
   if (r) return r.indexOf({ no2: 'Manoeuvring', no3: 'Manoeuvring', no4: 'Holding' }[id]);
   if (live && V.dz != null) return V.dz;
-  return id === 'no1' ? 0 : null;
+  return id === 'no1' && live && g().step !== 'pre-setup' ? 0 : null;
 }
 /* strength of the map colours: drop zone, territory (same colour, weaker), drop zone drawn on top of the territory */
 const ZNA = { dz: 0.62, terr: 0.32, dzOn: 0.44 };

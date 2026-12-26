@@ -17,11 +17,18 @@ const mapWhy = () => (effLay() || mapNone() || !mapSlots().length ? '' : 'Choose
 const lowSide = (L, o) => (o == null || !L.dz ? null : !!L.dz.sw !== (o === 1) ? 1 : 0);
 const dzNow = () => (g() && !nem() ? g().dzo : null);
 /* The two sides of every map are red (orange on the printed map) and blue. Whoever selects a side has its colour in the whole app: swapped() = Player 1 is
-   blue and Player 2 is red. Without a decision Player 1 is red. NPOs are green, a third side is purple, sand = nobody's */
-const swapped = () => S.view === 'game' && !!g() && (nem() ? nOrange() : effLay() ? dzNow() : null) === 1;
+   blue and Player 2 is red. Until then (sideOpen) both players are white: in the setup and in the first step of a game. A game that went on without a
+   choice (older saves): Player 1 is red. NPOs are green, a third side is purple, sand = nobody's */
+const redSide = () => (nNemG() ? nOrange(1) : dzNow());
+const sideOpen = () => {
+  const G = g();
+  return !G || (S.view !== 'game' && !!G.over) || (G.step === 'pre-setup' && redSide() == null);
+};
+const swapped = () => !sideOpen() && redSide() === 1;
 const NEU = '236,226,200';
 const SIDEC = [['224,72,62', '190,56,46'], ['65,169,201', '36,120,152'], ['197,139,224', '128,78,156'], ['156,194,91', '84,120,36']];
-const sideC = s => SIDEC[s === 1 && pve() ? 3 : s < 2 && swapped() ? 1 - s : s];
+const SIDEW = ['238,236,228', '92,94,88'];
+const sideC = s => (s === 1 && pve() ? SIDEC[3] : s < 2 && sideOpen() ? SIDEW : SIDEC[s < 2 && swapped() ? 1 - s : s]);
 const sideRgb = s => (s == null || s < 0 ? NEU : sideC(s)[0]);
 /* darker, behind white writing */
 const sideDark = s => sideC(s)[1];
@@ -160,7 +167,7 @@ function mapNote() {
 /* the map and two buttons, red and blue: player w selects, o = player who has the red side now. The value of a button is the player who gets red */
 const sideName = s => `<b style="color:${col(s)}">${esc(pname(s))}</b>`;
 const sidePick = (act, w, o) =>
-  `<div class="mpg one"><div class="mpb">${miniMap(effLay())}</div></div><div class="zpk" role="group" aria-label="Side of the map">${[0, 1]
+  `${effLay() ? `<div class="mpg one"><div class="mpb">${miniMap(effLay())}</div></div>` : ''}<div class="zpk" role="group" aria-label="Side of the map">${[0, 1]
     .map(z => {
       const v = z ? 1 - w : w,
         s = o == null ? null : z ? 1 - o : o;
@@ -169,11 +176,12 @@ const sidePick = (act, w, o) =>
     .join('')}</div>`;
 function dzPick() {
   const G = g();
-  if (nem() || !effLay() || (!pve() && G.setupWin == null)) return '';
+  if (nem() || !(effLay() || mapNone()) || (!pve() && G.setupWin == null)) return '';
   const w = pve() ? 0 : G.setupWin;
-  return `<div class="box"><h3>Which side of the map?</h3><p class="sm">${pve() ? 'Select your colour.' : `${sideName(w)} has the initiative and selects a colour.`} The other side goes to ${sideName(1 - w)}. The colour of a side is also the colour of its player${pve() ? '; NPOs stay green' : ''}.</p>${sidePick('ss-dz', w, G.dzo)}</div>`;
+  return `<div class="box"><h3>${effLay() ? 'Which side of the map?' : 'Which colour?'}</h3><p class="sm">${pve() ? 'Select your colour.' : `${sideName(w)} has the initiative and selects a colour.`} The other ${effLay() ? 'side' : 'colour'} goes to ${sideName(1 - w)}. The colour of a side is also the colour of its player${pve() ? '; NPOs stay green' : ''}.</p>${sidePick('ss-dz', w, G.dzo)}</div>`;
 }
 const dzWhy = () => {
   const G = g();
-  return nem() || !effLay() || G.dzo != null || (!pve() && G.setupWin == null) ? '' : pve() ? 'Select your side of the map.' : pname(G.setupWin) + ' (initiative) must select a side of the map first.';
+  const w = effLay() ? 'side of the map' : 'colour';
+  return nem() || !(effLay() || mapNone()) || G.dzo != null || (!pve() && G.setupWin == null) ? '' : pve() ? `Select your ${w}.` : `${pname(G.setupWin)} (initiative) must select a ${w} first.`;
 };
