@@ -12,8 +12,8 @@ function log(t) {
   if (g().log.length > 400) g().log.pop();
 }
 const alive = s => g().ops[s].filter(o => !o.inc && !o.esc);
-/* in the killzone: not incapacitated, in reserve or escaped */
-const inKz = o => !o.inc && !o.res && !o.esc;
+/* in the killzone: not incapacitated, in reserve, escaped or underground (rules/raveners) */
+const inKz = o => !o.inc && !o.res && !o.esc && !o.ug;
 /* the sides that are enemies of s: the opponent, and a third side (nemesis missions); not the player ctrl who controls it right now */
 const foeSides = (s, ctrl) => [0, 1, 2].filter(x => x !== s && x !== ctrl && (g().ops[x] || []).length);
 const ready = s => g().ops[s].filter(o => !o.inc && !o.esc && o.st === 'R');
@@ -72,6 +72,7 @@ function startGame() {
       ca: false,
       inc: false,
       tpl: r.tpl,
+      lo: r.lo,
       tok: {},
       gore: td && td.gore ? 1 : undefined,
     }));
@@ -146,6 +147,7 @@ function nextStep() {
 }
 function enter(st) {
   if (st === 'pre-deploy') ssLoad();
+  if (st === 'pre-deploy') tmDeploy();
   const G = g();
   G.step = st;
   G.ck = {};
@@ -193,9 +195,11 @@ function enter(st) {
   if (st === 'fire') {
     G.turn = G.init;
     G.act = null;
+    G.force = null;
   }
   if (st === 'endtp') smkTick(1);
   if (st === 'end') {
+    rvLost();
     G.over = true;
     [0, 1].forEach(s => (G.peek[s] = true));
     log('Battle over');
@@ -252,8 +256,9 @@ function fireMode() {
   if (ready(t).length) return 'pick';
   return 'ca';
 }
-function startAct(s, id, ca) {
-  push();
+/* quiet: the caller has already called push() */
+function startAct(s, id, ca, quiet) {
+  if (!quiet) push();
   const G = g();
   const o = G.ops[s].find(x => x.id == id);
   G.act = { s, id, acts: [], ca: !!ca, bk: { order: o.order, mania: o.mania, optics: o.optics, incv: o.incv, ape: o.ape && JSON.parse(JSON.stringify(o.ape)), mir: o.mir } };
@@ -274,6 +279,8 @@ function startAct(s, id, ca) {
     if (o.incv) o.incvA = 1;
     Object.values(o.ape || {}).forEach(x => (x.a = 1));
   }
+  if (o.ug) G.act.cr = 0;
+  tmStart(G.act, o);
   log(pname(s) + ': ' + (ca ? 'Counteract with ' : 'activated ') + o.name);
   if (!ca && frOn()) {
     const was = (G.pend || []).length,
@@ -287,6 +294,8 @@ function startAct(s, id, ca) {
 /* the caller has already called push() */
 function endAct() {
   if (g().act.int) return lastEnd();
+  tmEnd(g().act, actOp());
+  if (g().act.amb) return rvAmbEnd();
   if (nem()) return nEndAct();
   const G = g();
   const a = G.act;
@@ -298,7 +307,8 @@ function endAct() {
     smkTick();
   }
   G.act = null;
-  const nxt = 1 - a.s;
+  /* the same player goes on (Directive, Group Activation), or the interruption has already used the turn of the other one */
+  const nxt = dkNext(a, o) || a.nx != null ? a.s : 1 - a.s;
   G.turn = nxt;
   // if nobody left on either side ready, done
 }

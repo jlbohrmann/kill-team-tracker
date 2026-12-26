@@ -208,10 +208,10 @@ function fireHtml() {
     );
   if (m === 'pick') {
     const npo = t == 1 && pve();
-    h += skipHtml(t) + `<p><b style="color:${col(t)}">${esc(pname(t))}</b> ${pname(t) === 'NPOs' ? 'are' : 'is'} up: activate a ready operative.</p>`;
+    h += skipHtml(t) + `<p><b style="color:${col(t)}">${esc(pname(t))}</b> ${pname(t) === 'NPOs' ? 'are' : 'is'} up: activate a ready operative.</p>${forceHtml(t)}`;
     if (npo)
       h += `<div class="box"><h3>Which NPO?</h3><ol class="flow"><li>One that can fight or shoot according to its behaviour and is the most threatening</li><li>One that is not in cover from a player operative</li><li>One that is closer to a player operative</li></ol><p class="hint">If in doubt: whatever is worst for the players, otherwise random.</p></div>`;
-    h += `<div class="fcg">${ready(t)
+    h += `<div class="fcg">${readyNow(t)
       .map(o => ffCard(t, o, actBtn(t, o, 'act', 'Activate')))
       .join('')}</div>`;
     h += opNow();
@@ -227,7 +227,7 @@ function fireHtml() {
     h += ok.length
       ? `<div class="fcg">${ok.map(o => ffCard(t, o, actBtn(t, o, 'ca', 'Counteract'), o.order === 'C' && gorethirst(t) ? 'Gorethirst: changes to Engage; only Charge, Shoot or Fight.' : '')).join('')}</div>`
       : `<p class="hint">No operative can counteract.</p>`;
-    if (astartes(t)) h += `<p class="hint"><b>Astartes:</b> your operatives can counteract regardless of their order.</p>`;
+    if (astartes(t)) h += `<p class="hint"><b>${tdOf(t).ast.fgt ? 'Predatory Instincts' : 'Astartes'}:</b> your operatives can counteract regardless of their order.</p>`;
     if (!gbNpo(t) && S.cfg.p[t].ploys.some(x => caPloy(t, x))) h += `<div class="box"><h3>Firefight Ploys</h3>${ployBtns(t, 'F', x => caPloy(t, x))}</div>`;
     return h + `<div class="row" style="margin-top:8px"><button data-a="passca">Pass</button></div>`;
   }

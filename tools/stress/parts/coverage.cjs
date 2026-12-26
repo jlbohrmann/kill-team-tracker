@@ -39,10 +39,13 @@ const TEXT = {
   npo: {
     'Minimum Range 8"': 'a distance on the table',
   },
-  killzone: {},
+  killzone: {
+    'Broken vent and gaps': 'movement and visibility on the terrain',
+  },
 };
 /* official token -> its name in the tracker, when it is another one */
 const TOKENS = {
+  raveners: { 'Poison token': 'Ravener Poison' },
   goremonger: { 'Gore Tank token (full)': 'Gore Tank', 'Gore Tank token (half)': 'Gore Tank' },
 };
 const same = (a, b) => {
@@ -51,7 +54,7 @@ const same = (a, b) => {
 };
 /* what the other parts say about themselves: descriptions of their stories, names in their tables */
 function parts() {
-  const L = ['status', 'actions', 'nemesis', 'joint', 'killzone'].map(f => require('./' + f + '.cjs'));
+  const L = ['status', 'actions', 'nemesis', 'joint', 'killzone', 'teams'].map(f => require('./' + f + '.cjs'));
   return { texts: L.flatMap(m => (m.stories || []).map(s => norm(s[1]))), actions: L[1].names, npo: L[2].names };
 }
 /* where a rule is checked, '' = nowhere */

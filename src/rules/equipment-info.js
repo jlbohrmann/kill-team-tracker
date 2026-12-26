@@ -125,6 +125,25 @@ const FEX = {
       'If it already has one, it suffers D3 damage instead of 1.',
     ],
   },
+  raveners: {
+    'Chromatospore Camouflage': ['Whenever one of your Raveners is shot at and you can retain any cover saves, you can retain one additional cover save.', 'Not cumulative with improved cover saves from Vantage terrain.'],
+    'Acid Blood': ['Whenever one of your Raveners is fighting or retaliating, roll a D6 for each attack dice that inflicts damage on it: on a 5+ the enemy operative in that fight suffers 1 damage.'],
+    'Metamorphic Flesh': ['Whenever one of your Raveners is activated, it regains up to D3 lost wounds.'],
+    'Heightened Senses': ['Once per battle, after the initiative roll-off, you can re-roll your dice.', 'Only if one of your Raveners is underground and an enemy operative is within 5" of your Tunnel.'],
+  },
+  'death-korps': {
+    Chronometer: [
+      'Once per battle, STRATEGIC GAMBIT in the first or second Turning Point: each of your Death Korps operatives wholly within your territory can perform a free Dash action, in an order of your choice.',
+      'Each must end that move closer to an enemy drop zone or killzone edge. Not in the same Turning Point as the Regroup Strategy Ploy.',
+    ],
+    'Comm-Beads': ['Whenever your Watchmaster or Confidant issues a Guardsman Order, you can select one friendly Death Korps operative to receive it, instead of all those within 6".'],
+    'Hand Axes': ['Your Death Korps operatives have this melee weapon:', '<b>Hand axe</b>: Atk 3, Hit 4+, Dmg 3/4.'],
+    'Gas Bombardment': [
+      'Once per battle, STRATEGIC GAMBIT: place your Gas marker in the killzone, not underneath Vantage terrain.',
+      'The APL stat of every operative within 3" of the marker is 1 lower, but only while it is there.',
+      'In the Ready step of the next Strategy phase, remove the marker.',
+    ],
+  },
   goremonger: {
     'Gory Totem': [
       'Before the battle, place a Gory Totem marker wholly within your territory, more than 2" from other markers (except the Bloody Cadaver).',

@@ -54,6 +54,7 @@ function rollOffHtml() {
   if (c)
     return (
       h +
+      rvSenses() +
       `<h4 class="ask">${askBy(c.t)}: play an initiative card or pass?</h4><div class="acts">${roCards(c.t)
         .map(k =>
           k === 'rr'
@@ -62,6 +63,7 @@ function rollOffHtml() {
         )
         .join('')}<button class="pri" data-a="ro-pass">Pass</button></div><p class="hint">You alternate until both pass in succession. Team rules for the roll-off come before the cards.</p>`
     );
+  h += rvSenses();
   return h + (done ? '' : `<p class="hint">With real dice: ${PK().cards && init ? 'roll, play your initiative cards in turn, then ' : ''}tap the winner below.</p>`);
 }
 /* roll-off with real dice: the cards that were played are ticked afterwards */
@@ -161,14 +163,16 @@ function onD3(k, v) {
     a = G.act,
     q = p[0] === 'act' && a && a.d3s ? a.d3s[+p[1]] : null,
     hp = p[0] === 'harm' ? (G.pend || [])[+p[1]] : null,
-    n = (q && q.n) || 1;
+    n = (q && q.n) || (hp && harmDn(hp)) || 1;
   let r = +v || 0;
+  if (!r && p[0] === 'syn') r = d6();
   if (!r) for (let i = 0; i < n; i++) r += hp && HARM[hp.h].d === 6 ? d6() : d3();
   push();
   if (p[0] === 'crit') {
     S.cfg.crit = PK().crit[r - 1][0];
     log('Crit Op rolled: D3 = ' + r + ', ' + S.cfg.crit);
-  } else if (p[0] === 'gam') nGam(r);
+  } else if (p[0] === 'syn') rvSynapse(+p[1], r);
+  else if (p[0] === 'gam') nGam(r);
   else if (p[0] === 'heal') nHeal(p[1], r);
   else if (p[0] === 'blaze' && a) {
     const o = G.ops[a.s].find(x => x.id == a.id);
@@ -183,6 +187,7 @@ function onD3(k, v) {
   else if (q) {
     const o = G.ops[a.s].find(x => x.id == a.id);
     a.d3s.splice(+p[1], 1);
+    if (tmD3(a, o, q, r)) return;
     if (q.k === 'rej') {
       const w0 = o.w;
       o.w = Math.min(o.mw, o.w + r + 1);
@@ -207,11 +212,13 @@ function onD3(k, v) {
 function actGone() {
   const G = g(),
     s = G.act.s;
-  if (G.act.atk) atkEnd();
+  const a = G.act;
+  if (a.atk) atkEnd();
+  if (a.amb) return rvAmbEnd();
   if (!G.act.ca) smkTick();
   G.act = null;
   if (nem()) nAdvance();
-  else G.turn = 1 - s;
+  else G.turn = a.nx != null ? s : 1 - s;
 }
 /* ---------- quick rolls such as D3+3 for mines ---------- */
 const rollBtn = (x, lab) => `<button class="mini" data-a="qr" data-x="${x}" data-n="${esc(lab || '')}">🎲 ${x}</button>`;

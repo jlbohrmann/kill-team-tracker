@@ -5,6 +5,7 @@
    who   foe = enemy operatives of that side, other = every operative except the one with the rule, all = every operative
    many  several operatives, one after the other, each with a dice of its own
    d, p  dice (3 = D3, 6 = D6) and what is added to the result: number, or function of the question; without d there are no dice
+   dn    (p) = number of dice, without it one
    hit   (p, s, o, r) = what happens to the operative o of side s with the result r; returns a short text. Without it: r + p damage
    act   it came with the last action: once there was damage, only Undo takes that action back
    lab   (p, o) = text before the dice;   no = button when nobody is hit;   off(p) = what this button changes
@@ -73,6 +74,8 @@ const HARM = {
     many: 1,
     hit: (p, s, o) => (harmTok(s, o, 'poison') ? 'Poison token' : harmDo(p, s, o, 1)),
   },
+  bstr: { n: 'Burrowing Strike', t: 'Each enemy operative within its control range suffers D3+1 damage.', who: 'foe', many: 1, d: 3, p: 1, act: 1 },
+  frenzy: { n: 'Death Frenzy', t: 'Each enemy operative within its control range suffers D3 damage, 2D3 from a Venomspitter with Distend Dorsal Sac.', who: 'foe', many: 1, d: 3, dn: p => ((opAt(p.s, p.op) || {}).dds ? 2 : 1) },
   redm: {
     n: 'Redeemed Through Fire',
     t: 'Each enemy operative visible to and within 2" of it gains a Blaze token.',
@@ -88,6 +91,7 @@ const harmPlus = p => {
   const n = HARM[p.h].p || 0;
   return typeof n === 'function' ? n(p) : n;
 };
+const harmDn = p => (HARM[p.h].dn ? HARM[p.h].dn(p) : 1);
 /* damage from a rule; abilities react to the lost wounds as they do after an attack */
 function harmDmg(s, o, n, why) {
   const w0 = o.w;
@@ -125,7 +129,7 @@ function harmHtml(p, i) {
     row = b => `<div class="row" style="margin-top:8px">${b}</div>`,
     off = `<button ${p.did.length ? 'class="pri"' : ''} data-a="f:pendx" data-i="${i}">${esc(p.did.length ? 'Done' : X.no || 'Nobody in range')}</button>`,
     h = `<h3>${esc(X.n)}${ib(X.i || 'p|' + p.s + '|' + X.n, X.n + ' reveal')}</h3><p class="sm">${esc([p.txt, X.t].filter(Boolean).join(' '))}</p>${p.did.length ? `<ul class="sm rl">${p.did.map(x => `<li>${esc(x[1])}</li>`).join('')}</ul>` : ''}`;
-  if (o) return h + d3Html(esc(X.lab ? X.lab(p, o) : `Damage to ${o.name}: D${X.d}${n ? ' + ' + n : ''}`), 'harm|' + i, { d: X.d }) + row(p.fix ? off : `<button data-a="f:pendb" data-i="${i}">Another operative</button>`);
+  if (o) return h + d3Html(esc(X.lab ? X.lab(p, o) : `Damage to ${o.name}: ${harmDn(p) > 1 ? harmDn(p) : ''}D${X.d}${n ? ' + ' + n : ''}`), 'harm|' + i, { d: X.d, n: harmDn(p) }) + row(p.fix ? off : `<button data-a="f:pendb" data-i="${i}">Another operative</button>`);
   return `${h}<h4 class="ask">${X.many ? 'Which operatives? Tap one after the other.' : 'Which operative?'}</h4><div class="acts">${harmL(p)
     .map(([s, x]) => {
       const on = p.did.some(y => y[0] === x.id);

@@ -47,7 +47,7 @@ function spec(x, dice) {
       const row = isAtt ? x.w : x.dw,
         w = row ? R.weapon(row) : { n: '', x: [], r: {} };
       return {
-        w, injured: me.state.injured, save: +me.op.sv || parseInt(me.op.sv, 10), wounds: me.state.w, assist: ((x.c && x.c.assist) || [0, 0])[isAtt ? 0 : 1],
+        w, stat: me.op.w, injured: me.state.injured, save: +me.op.sv || parseInt(me.op.sv, 10), wounds: me.state.w, assist: ((x.c && x.c.assist) || [0, 0])[isAtt ? 0 : 1],
         ...alwaysOn({ team: me.team, op: me.op.k, att: isAtt, def: !isAtt, shoot, fight: !shoot, w, tactics: me.tactics || [], moved: isAtt && (x.acts || []).some(a => /^(chg|fb|rep)$/.test(a)), foeTok: foe.state.tok || {} }),
       };
     };
@@ -56,7 +56,8 @@ function spec(x, dice) {
 /* What one side's weapon did to the operative it was used against.
    e: {me, it, w, dmg (all damage), hurt (damage from attack dice), crit (damage from critical successes), kept (critical successes retained), fight, dead} */
 const EFFECTS = [
-  { k: 'poison', n: 'Poison token', on: e => e.w.x.includes('Poison') && e.hurt },
+  { k: 'poison', n: 'Poison token', on: e => e.me.team !== 'raveners' && e.w.x.includes('Poison') && e.hurt },
+  { k: 'rpois', n: 'Ravener Poison token', on: e => e.me.team === 'raveners' && e.w.x.includes('Poison') && e.crit },
   { k: 'blaze', n: 'Blaze token', on: e => e.w.x.includes('Blaze') && e.crit },
   { k: 'stun', n: 'Stun (APL −1)', on: e => e.w.r.stun && e.kept, minus: 1 },
   { k: 'bleed', n: 'Bleeding token', on: e => e.me.team === 'goremonger' && e.me.op.k === 'inc' && /dual autopistols/i.test(e.w.n) && e.dmg > 0 },

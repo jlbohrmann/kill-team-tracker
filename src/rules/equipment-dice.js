@@ -85,7 +85,7 @@ const auspOk = () => {
   return !!g() && (!o || isTeamOp(o)) && onceEq(D().as, 'Auspex') && (!u || !!(a && a.ausp) || (D().cond.ausp && (u === 1 || !a)));
 };
 const auspHtml = () =>
-  obsNow() && !abOptics() && auspOk()
+  obsNow() && !abOptics() && !dkSpot() && auspOk()
     ? `<div class="row"><label class="ckl"><input type="checkbox" data-df="cond.ausp" ${D().cond.ausp ? 'checked' : ''}> ${srcB('E')} Auspex: the target is within 8", so it cannot be obscured</label></div>`
     : '';
 /* the player ticked the box (on) or took it back; a use that is spent stays spent */
@@ -108,7 +108,7 @@ function auspShot() {
   if (a) a.ausp = 1;
 }
 /* the rule that keeps the target from being obscured: its name, or '' */
-const noObs = () => fmN(0, 'noobs') || (abOptics() ? 'Optics' : D().mode === 'shoot' && D().cond.ausp && auspOk() ? 'Auspex' : '');
+const noObs = () => fmN(0, 'noobs') || (abOptics() ? 'Optics' : dkSpot() ? 'Spot' : D().mode === 'shoot' && D().cond.ausp && auspOk() ? 'Auspex' : '');
 /* ---------- Gory Totem ---------- */
 /* the enemy team has a Gory Totem that this operative can be close to */
 const totemAsk = side => {

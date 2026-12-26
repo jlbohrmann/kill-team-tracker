@@ -28,6 +28,15 @@ const TSYM = {
   ladder: () => '<path d="M7 2v20M17 2v20M7 6.5h10M7 12h10M7 17.5h10"/>',
   key: () => '<circle cx="7" cy="12" r="4.5"/><path d="M11.5 12H22M18 12v5"/>',
   file: () => '<path d="M5.5 2.5h9l4.5 4.5v14.5H5.5z" fill="currentColor"/>',
+  burrow: () => '<path d="M2 9h5M17 9h5"/><path d="M7 9c0 8 10 8 10 0"/><path d="M12 6v11M8.500 13.500L12 17l3.500-3.500"/>',
+  fang: () => '<path d="M5 3c0 8 1 13 3 18 2-5 3-10 2.500-18zM13.500 3c-.5 8 .5 13 2.500 18 2-5 3-10 3-18z" fill="currentColor"/>',
+  aim: () => '<circle cx="12" cy="12" r="6"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/>',
+  blade: () => '<path d="M20 3l-1 5-9.500 9.500-3-3L16 5z" fill="currentColor"/><path d="M4.500 12.500l7 7M7.500 16.500L3 21"/>',
+  dig: () => '<path d="M2 20h20"/><path d="M4 20v-6h16v6" fill="currentColor"/><path d="M12 3v7M8.500 7L12 10.500 15.500 7"/>',
+  move: () => '<path d="M4 5l7 7-7 7M12 5l7 7-7 7"/>',
+  cross: () => '<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" fill="currentColor"/>',
+  eye: () => '<path d="M2 12c5-8 15-8 20 0-5 8-15 8-20 0z"/><circle cx="12" cy="12" r="3" fill="currentColor"/>',
+  hole: () => '<ellipse cx="12" cy="14" rx="9" ry="5.500" fill="currentColor"/><path d="M4 9l3-3M12 6.500V2.500M20 9l-3-3"/>',
   cloud: () => '<path d="M7 19a4.8 4.8 0 0 1-.6-9.5A6 6 0 0 1 17.7 8.5 5.3 5.3 0 0 1 17 19z" fill="currentColor"/>',
 };
 /* Tokens on operatives. Key = team slug, '*' = every team. Fields of an entry:
@@ -55,6 +64,25 @@ const TOKT = {
     { k: 'skull', n: 'Claim Skull', t: 'It has gained 1CP. Not again before the next Turning Point.', sym: 'skull', col: '#ffb36b', on: 'own', op: ['sk'], used: 1, tp: 1, c: 'A', ab: 1 },
     { k: 'apo', f: 'ihU', n: 'Impending Apotheosis', t: 'No more damage can be ignored with it in this battle.', sym: 'shield', col: '#ffb36b', on: 'own', op: ['her'], used: 1, c: 'A', ab: 1 },
   ],
+  raveners: [
+    { k: 'ug', f: 'ug', n: 'Underground', t: 'It is not in the killzone. Burrow is its only action (the Felltalon can also perform Toxic Lunge). At the end of the battle it would be incapacitated.', sym: 'burrow', col: '#d8a15f', on: 'own', c: 'R' },
+    { k: 'dds', f: 'dds', n: 'Distend Dorsal Sac', t: 'Its venom bolt has Lethal 5+, 1 more Atk and no Range limit until it has shot with it, performs this action again or burrows.', sym: 'DS', col: '#8fe08a', on: 'own', op: ['rvve'], c: 'A', ab: 1 },
+    { k: 'amb', n: 'Subterranean Ambush', t: 'Not again before the next Turning Point.', sym: 'SA', col: '#d8a15f', on: 'own', op: ['rvtr'], used: 1, tp: 1, c: 'A', ab: 1 },
+    { k: 'hsens', n: 'Heightened Senses', t: 'Once per battle: used.', sym: 'HS', col: '#d8a15f', on: 'own', op: ['rvpr'], used: 1, c: 'E', get: s => !!((g() && g().hs) || [])[s] },
+    { k: 'rpois', n: 'Ravener Poison', t: 'D3 damage whenever it is activated', sym: 'fang', col: '#8fe08a', on: 'foe', c: 'W', bad: 1, kw: 'kw|pois' },
+  ],
+  'death-korps': [
+    { k: 'aim', n: 'Take Aim!', t: 'ranged weapons have Ceaseless (not mortar barrage and remote detonator), until the end of the Turning Point', sym: 'aim', col: '#ffd34d', on: 'own', tp: 1, c: 'R' },
+    { k: 'fix', n: 'Fix Bayonets!', t: 'melee weapons have Ceaseless, until the end of the Turning Point', sym: 'blade', col: '#ff8f70', on: 'own', tp: 1, c: 'R' },
+    { k: 'dig', n: 'Dig In!', t: 'when it is shot at and can retain a cover save, re-roll any defence dice of one result, until the end of the Turning Point', sym: 'dig', col: '#7fc4ff', on: 'own', tp: 1, c: 'R' },
+    { k: 'mov', n: 'Move! Move! Move!', t: 'Move +1" for the Reposition action, until the end of the Turning Point', sym: 'move', col: '#8fe08a', on: 'own', tp: 1, c: 'R' },
+    { k: 'medic', n: 'Medic!', t: 'Not again before the next Turning Point.', sym: 'cross', col: '#ff7d72', on: 'own', op: ['dkmd'], used: 1, tp: 1, c: 'A', ab: 1 },
+    { k: 'bruis', n: 'Bruiser', t: 'No more damage can be ignored with it in this Turning Point.', sym: 'shield', col: '#ffb36b', on: 'own', op: ['dkbr'], used: 1, tp: 1, c: 'A', ab: 1 },
+    { k: 'relay', n: 'Relay Orders', t: 'Not again before the next Turning Point.', sym: 'radio', col: '#6fc3ff', on: 'own', op: ['dkvo'], used: 1, tp: 1, c: 'A', ab: 1 },
+    { k: 'det', wp: 'Remote detonator', n: 'Remote Detonator', t: 'Limited 1: this weapon cannot be used again in this battle.', sym: 'RD', col: '#ffb36b', on: 'own', op: ['dksa'], used: 1, c: 'W', ab: 1 },
+    { k: 'spot', n: 'Spot', t: 'Death Korps operatives within 3" of the Spotter that shoot it: Seek Light, and it cannot be obscured, until the end of the Turning Point', sym: 'eye', col: '#ffd34d', on: 'foe', tp: 1, c: 'A', bad: 1, ab: 1 },
+    { k: 'bring', n: 'Bring it Down!', t: 'weapons of Death Korps operatives have Punishing against it', sym: 'aim', col: '#ff7d72', on: 'foe', c: 'A', bad: 1, ab: 1, get: (s, o) => dkBring(o) },
+  ],
   'plague-marines': [
     { k: 'poison', n: 'Poison', t: '1 damage whenever it is activated', sym: 'poison', col: '#a5d64c', on: 'foe', c: 'R', bad: 1, kw: 'kw|pois' },
   ],
@@ -73,11 +101,29 @@ const TOKT = {
 /* tokens of a Nemesis with this trait (nem), of a player or an NPO */
 const TOKN = [{ k: 'shd', f: 'shdU', nem: 'shielded', n: 'Shielded', t: 'No more damage can be ignored with it in this battle.', sym: 'shield', col: '#4fd6c3', on: 'own', used: 1, c: 'M', kw: 'nr|shielded' }];
 /* Markers a team places in the killzone. eq = faction equipment that brings it (placed in the setup), ploy = Strategy Ploy that brings it;
+   on(s) = does it exist now?, ask = the app asks for its place as soon as it exists, by = operative that carries it from the start;
    the other fields (r, tp, pick, c = conditions of the place ...) are explained in rules/placing */
 const TMKT = {
   goremonger: [
     { k: 'totem', n: 'Gory Totem', t: 'Enemy operatives within 3" cannot re-roll their attack dice when shooting, fighting or retaliating.', sym: 'skull', col: '#ff5a4d', eq: 'Gory Totem', set: 1, r: 3, c: 'own gap2', no: ['cadaver'], info: 'fe|goremonger|Gory Totem' },
     { k: 'cadaver', n: 'Bloody Cadaver', t: 'In each Ready step, the Gore Tank of one Goremonger that controls it can increase (not within control range of an enemy operative).', sym: 'drop', col: '#ff7d72', eq: 'Bloody Cadaver', set: 1, pick: 1, c: 'own gap2', no: ['totem'], info: 'fe|goremonger|Bloody Cadaver' },
+  ],
+  raveners: [0, 1, 2, 3, 4].map(i => ({
+    k: 'tun' + i,
+    n: 'Tunnel Marker ' + i,
+    sh: 'Tunnel ' + i,
+    t: i ? 'Together with the marker before it and the area between the two it belongs to your Tunnel.' : 'The first marker of your Tunnel.',
+    sym: 'hole',
+    col: '#d8a15f',
+    set: i ? 0 : 1,
+    ask: i,
+    c: i ? 'floor tun5' : 'dz floor brim',
+    on: s => i <= ((g().tun || [])[s] || 0),
+    info: 'tf|raveners|1',
+  })),
+  'death-korps': [
+    { k: 'gas', n: 'Gas Marker', sh: 'Gas', t: 'The APL stat of every operative within 3" of it is 1 lower. Removed in the next Ready step.', sym: 'cloud', col: '#b8d86a', r: 3, tp: 1, ask: 1, h: 'not underneath Vantage terrain', on: s => dkGas(s), info: 'fe|death-korps|Gas Bombardment' },
+    { k: 'dkmine', n: 'Mine Marker', sh: 'Mine', t: 'The Sapper carries it and can place it. The remote detonator hits every operative within 2" of it, then it is removed.', sym: 'mine', col: '#ffb36b', r: 2, pick: 1, by: 'dksa', h: 'within control range of the Sapper', info: 'kw|deto' },
   ],
   'plague-marines': [
     { k: 'flies', n: 'Cloud of Flies', t: 'A Plague Marine wholly within 1" of it is obscured when the shooter is more than 3" away. Removed in the next Ready step.', sym: 'poison', col: '#a5d64c', ploy: 'Cloud of Flies', r: 1, tp: 1, info: 'tp|plague-marines|Cloud of Flies' },
@@ -196,7 +242,13 @@ function tokCarry(s, o, v) {
 function plTeam(s) {
   const G = g(),
     p = S.cfg.p[s];
-  return (frOn() && TMKT[teamOf(s)] ? TMKT[teamOf(s)] : []).filter(M => {
+  return (frOn() && TMKT[teamOf(s)] ? TMKT[teamOf(s)] : []).flatMap(M => {
+    /* by: carried by this operative from the start */
+    if (!M.by) return [M];
+    const o = abOn() && G.ops[s].find(x => x.tpl === M.by);
+    return o ? [Object.assign({}, M, { by: o.id })] : [];
+  }).filter(M => {
+    if (M.on) return M.on(s);
     if (M.eq) return plSetOn() && !!(G.eq && G.eq[s] && 'f:' + M.eq in G.eq[s]);
     if (M.ploy) return (p.ploys || []).some(x => x.n === M.ploy && G.used[s][x.id]);
     return true;

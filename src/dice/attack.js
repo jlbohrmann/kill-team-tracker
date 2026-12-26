@@ -52,8 +52,8 @@ function atkTargets() {
     a = G.act,
     t = a.atk,
     en = foeSides(a.s, a.ctrl),
-    sides = t && ((rl(D().aw, 'blast') && (t.st === 'more' || t.more)) || wrthOn()) ? en.concat([0, 1, 2].filter(s => !en.includes(s))) : en;
-  return sides.flatMap(s => (G.ops[s] || []).filter(o => inKz(o) && !(s === a.s && o.id == a.id) && !(t && t.hit.includes(o.id))).map(o => [s, o]));
+    sides = t && ((rl(D().aw, 'blast') && (t.st === 'more' || t.more)) || wrthOn() || detoOn()) ? en.concat([0, 1, 2].filter(s => !en.includes(s))) : en;
+  return rvAmbOnly(sides.flatMap(s => (G.ops[s] || []).filter(o => inKz(o) && !(s === a.s && o.id == a.id) && !(t && t.hit.includes(o.id))).map(o => [s, o])));
 }
 /* numbers of the current dice for the conditions of the ploys */
 function atkNum(k) {
@@ -174,7 +174,7 @@ function atkApplied(dead) {
     if (dead) a.cr = null;
     return atkEnd();
   }
-  if (atkTwin() ? t.hit.length < 2 : rl(d.aw, 'blast') || (rl(d.aw, 'tor') && !torZero(d.aw))) t.st = 'more';
+  if (atkTwin() ? t.hit.length < 2 : detoOn() || rl(d.aw, 'blast') || (rl(d.aw, 'tor') && !torZero(d.aw))) t.st = 'more';
   else atkHot();
 }
 function atkHot() {
@@ -184,7 +184,13 @@ function atkHot() {
 }
 function atkEnd() {
   const a = g().act,
-    d = D();
+    d = D(),
+    t = a && a.atk;
+  /* the weapon was used: Distend Dorsal Sac is over, the Mine marker is gone */
+  if (t && t.k === 'sht' && (t.hit.length || t.hand || t.done)) {
+    if (rvVenom(d.aw)) delete actOp().dds;
+    dkDeto(a.s);
+  }
   if (a) a.atk = null;
   d.res = null;
   d.fx = {};
@@ -213,6 +219,8 @@ function onAtkClick(k, t, a) {
       push();
       useAtk(); // resolved with real dice
       auspShot();
+      A.done = 1;
+      if (a.amb) a.amb.ok = 1;
       atkEnd();
       return true;
     case 'cancel':
@@ -304,6 +312,7 @@ function atkFxHtml() {
   if (f.curse) add('Curse of Rot', D().as);
   if (f.sev) add('Unbridled Aggression', D().as);
   if (f.sho) add('Shock Assault', D().as);
+  if (f.subh) add('Subterranean Horror', D().ds);
   (f.ros || []).forEach((x, i) => x && add('Rosarius', i ? D().ds : D().as));
   (G.act.sick || []).forEach(k => add('Sickening Resilience', k.s));
   return L.length ? `<ul class="sm rl">${L.join('')}</ul>` : '';
@@ -318,7 +327,7 @@ function atkStage(t, d, fight) {
   if (t.st === 'aim') {
     const L = atkTargets(),
       why = atkWhy();
-    let h = `<h4 class="ask">${t.more ? 'Next target' : fight ? 'Which enemy operative within control range?' : wrthOn() ? `Who is visible and within ${esc(rl(d.aw, 'blast'))}, friend or foe?` : 'Which target?'}</h4>${t.more ? `<p class="sm"><b>${nm}</b></p>` : L.length ? atkTgHtml(L) : '<p class="hint">No enemy operative is left. Resolve this action by hand or cancel it.</p>'}`;
+    let h = `<h4 class="ask">${t.more ? 'Next target' : fight ? 'Which enemy operative within control range?' : detoOn() ? 'Who is within 2" of the Mine marker, friend or foe?' : wrthOn() ? `Who is visible and within ${esc(rl(d.aw, 'blast'))}, friend or foe?` : 'Which target?'}</h4>${t.more ? `<p class="sm"><b>${nm}</b></p>` : L.length ? atkTgHtml(L) : '<p class="hint">No enemy operative is left. Resolve this action by hand or cancel it.</p>'}`;
     if (!t.more) h += `<h4 class="ask">Weapon</h4>${wpPick(0)}${weapFold('aw', 0)}`;
     h += activeRules('aw') + xRules(d.aw);
     if (!x) return h + atkBtn(fight ? 'Roll the dice' : 'Roll attack dice', why);
@@ -329,7 +338,7 @@ function atkStage(t, d, fight) {
   }
   if (t.st === 'swap') return `<h4 class="ask">Unwavering Devotion: who takes the attack?</h4><p class="sm">Another Sanctifier visible to and within 3" of ${nm}.</p>${atkTgHtml(atkSwap().map(o => [d.ds, o]))}`;
   if (t.st === 'more')
-    return `<h4 class="ask">${atkTwin() ? 'Twin Torrent: shoot a second target?' : (rl(d.aw, 'blast') ? 'Blast' : 'Torrent') + ': another operative hit?'}</h4><p class="sm">${esc(atkTwin() ? XR.Twin : wrthOn() ? xrTxt('Wreathed') : rl(d.aw, 'blast') ? wrSay('blast', rl(d.aw, 'blast')) : wrSay('tor', rl(d.aw, 'tor')))}</p>${atkTgHtml(atkTargets())}<div class="row" style="margin-top:10px"><button class="pri" data-a="at-next">No other target</button></div>`;
+    return `<h4 class="ask">${atkTwin() ? 'Twin Torrent: shoot a second target?' : (detoOn() ? 'Detonate' : rl(d.aw, 'blast') ? 'Blast' : 'Torrent') + ': another operative hit?'}</h4><p class="sm">${esc(atkTwin() ? XR.Twin : detoOn() ? xrTxt('Detonate') : wrthOn() ? xrTxt('Wreathed') : rl(d.aw, 'blast') ? wrSay('blast', rl(d.aw, 'blast')) : wrSay('tor', rl(d.aw, 'tor')))}</p>${atkTgHtml(atkTargets())}<div class="row" style="margin-top:10px"><button class="pri" data-a="at-next">No other target</button></div>`;
   if (t.st === 'hot')
     return `<h4 class="ask">Hot: roll a D6 for ${esc(dOp(0).name)}</h4><p class="sm">Below ${t.hh}: it suffers twice the result as damage.</p><div class="d3b"><button class="pri" data-a="at-hot">🎲 Roll D6</button><span class="sm mut">or real dice:</span>${[1, 2, 3, 4, 5, 6].map(v => `<button class="mini" data-a="at-hot" data-v="${v}">${v}</button>`).join('')}</div>`;
   if (fight) {

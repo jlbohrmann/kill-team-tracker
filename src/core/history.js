@@ -92,7 +92,7 @@ function unPloy(s, id) {
 /* an activation without any action yet can be cancelled, unless a question that came with its start (Grandfather's Blessing) is answered */
 function canUnact() {
   const a = g() && g().act;
-  return !!(a && !a.int && !a.acts.length && !a.blz && !a.sgv && !a.lac && ((a.bk && a.bk.pend) || []).every(id => (g().pend || []).some(p => p.id === id)));
+  return !!(a && !a.int && !a.amb && !a.vet && !(g().dko) && !a.acts.length && !a.blz && !a.sgv && !a.lac && ((a.bk && a.bk.pend) || []).every(id => (g().pend || []).some(p => p.id === id)));
 }
 function unAct() {
   const G = g(),
@@ -106,6 +106,8 @@ function unAct() {
   if (b.skip != null) G.skip = b.skip;
   if (b.pend) G.pend = (G.pend || []).filter(p => !b.pend.includes(p.id));
   if (b.heal) o.w = Math.max(1, o.w - b.heal);
+  if (a.fc) G.force = a.fc;
+  if (a.vb) Object.assign(o, { tok: a.vb });
   if (b.bid) G.mv.neg[b.bid[0]] += b.bid[1];
   if (a.gth) G.gth = { s: a.s, tp: G.tp };
   G.act = null;

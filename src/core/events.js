@@ -185,7 +185,7 @@ document.addEventListener('click', e => {
       G.cards[s][k] = true;
       G.ro.d[s] = k === 'rr' ? d6() : G.ro.d[s] + +t.dataset.v;
       log(pname(s) + ': initiative card ' + (k === 'rr' ? 'Re-roll' : '±' + k[1]) + ' → ' + G.ro.d[s]);
-      G.ro.c = { t: 1 - s, p: 0 };
+      Object.assign(G.ro, { c: { t: 1 - s, p: 0 }, cd: 1 }); // cd = a card was played
       roCardsGo();
       break;
     }
@@ -464,6 +464,10 @@ document.addEventListener('click', e => {
       enter('end');
       break;
     /* setup */
+    case 'p0':
+      p0Tap(+t.dataset.i, t.dataset.k);
+      saveLib(+t.dataset.i);
+      break;
     case 'radd': {
       const i = +t.dataset.i;
       if (nFull(i)) break;
@@ -557,6 +561,10 @@ document.addEventListener('input', e => {
       break;
     case 'tacCustom':
       p.tacCustom = v;
+      break;
+    case 'lo':
+      loSet(i, j, +t.dataset.n, v);
+      saveLib(i);
       break;
     case 'rn':
       p.roster[j].name = v;

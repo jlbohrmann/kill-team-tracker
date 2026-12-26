@@ -361,6 +361,9 @@ h4.ask{font-size:17px;margin:12px 0 4px}
 .atk{scroll-margin-top:70px}.atk .res{margin-top:8px}
 .frsw{margin-bottom:10px;align-items:center}.frg details.fold{margin:4px 0}.frn{color:var(--ok)}.frc{display:inline-flex;align-items:center;max-width:100%}.frc .tk.on{background:rgba(156,194,91,.18);border-color:var(--ok);color:var(--ink)}
 .frh{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:10px}.frh li{display:flex;gap:6px;align-items:flex-start}.frh li>div{min-width:0}
+/* weapons of the operatives and the note about the selection rules (ui/loadouts) */
+.los{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px}.lo{display:flex;flex-direction:column;gap:4px}.lo .row{gap:6px;margin:0}.lo select{flex:1 1 130px;min-width:0}
+.legal{border-color:var(--redt);margin:10px 0}.legal p{margin:0}
 </style>
 </head>
 <body>
@@ -2470,6 +2473,10 @@ const AP = ['Autopistol', 'R', 4, 4, 2, 3, 'Range 8"'],
   HF = ['Hand flamer', 'R', 4, 2, 3, 3, 'Range 6", Saturate, Torrent 1", Blaze'],
   GB = ['Gun butt', 'M', 3, 4, 2, 3, ''],
   CS4 = ['Chainsword', 'M', 4, 4, 4, 5, ''];
+const LG = ['Lasgun', 'R', 4, 4, 2, 3, ''],
+  BY = ['Bayonet', 'M', 3, 4, 2, 3, ''],
+  PT = ['Pincer tail', 'R', 4, 3, 3, 4, 'Range 3", Silent'],
+  ST = ['Scything talons', 'M', 5, 3, 4, 5, ''];
 const TD = {
   'angel-of-death': {
     upd: 'Aug. 2026',
@@ -2504,7 +2511,7 @@ const TD = {
         w: 15,
         base: 32,
         lead: 1,
-        opt: 'Hand flamer or Heavy bolt pistol with Chainsword, Power fist, Power weapon or Thunder hammer; or Plasma pistol with Chainsword.',
+        lo: [[['Hand flamer', 'Heavy bolt pistol'], ['Chainsword', 'Power fist', 'Power weapon', 'Thunder hammer']], [['Plasma pistol'], ['Chainsword']]],
         wp: [
           ['Hand flamer', 'R', 4, 2, 3, 3, 'Range 6", Saturate, Torrent 1"'],
           HBP,
@@ -2532,6 +2539,7 @@ const TD = {
         w: 15,
         base: 32,
         lead: 1,
+        lo: [[['Auto bolt rifle', 'Bolt rifle', 'Stalker bolt rifle'], ['Chainsword', 'Fists', 'Power fist', 'Power weapon', 'Thunder hammer']]],
         wp: [
           ABR,
           BR,
@@ -2599,7 +2607,7 @@ const TD = {
         sv: 3,
         w: 14,
         base: 32,
-        opt: 'Auxiliary grenade launcher plus Auto bolt rifle, Bolt rifle or Stalker bolt rifle.',
+        lo: [[['Auto bolt rifle', 'Bolt rifle', 'Stalker bolt rifle']]],
         wp: [
           ABR,
           ['Aux. grenade launcher (frag)', 'R', 4, 3, 2, 4, 'Blast 2"'],
@@ -2611,7 +2619,7 @@ const TD = {
         ],
         ab: [],
       },
-      { k: 'iw', n: 'Intercessor Warrior', apl: 3, mv: 6, sv: 3, w: 14, base: 32, multi: 1, wp: [ABR, BR, SBH, SBM, FI], ab: [] },
+      { k: 'iw', n: 'Intercessor Warrior', apl: 3, mv: 6, sv: 3, w: 14, base: 32, multi: 1, lo: [[['Auto bolt rifle', 'Bolt rifle', 'Stalker bolt rifle']]], wp: [ABR, BR, SBH, SBM, FI], ab: [] },
       {
         k: 'es',
         n: 'Eliminator Sniper',
@@ -3099,7 +3107,17 @@ const TD = {
         w: 8,
         base: 25,
         slots: 2,
-        opt: 'Ministorum flamer + Brazier; Ministorum flamer + Gun butt + Holy relic; Meltagun + Chainsword + Holy relic; Plasma gun + Chainsword + Brazier. Brazier only once per battle.',
+        lo: [
+          [['Ministorum flamer'], ['Brazier of holy fire', 'Gun butt + Holy relic']],
+          [['Meltagun'], ['Chainsword + Holy relic']],
+          [['Plasma gun'], ['Chainsword + Brazier of holy fire']],
+        ],
+        /* two entries in the list of operatives: one with the flamer, one with the meltagun or plasma gun */
+        loMax: [
+          [['Ministorum flamer'], 1, 'only one Missionary with a Ministorum flamer'],
+          [['Meltagun', 'Plasma gun'], 1, 'only one Missionary with a meltagun or plasma gun'],
+          [['Brazier of holy fire'], 1, 'the brazier of holy fire only once'],
+        ],
         wp: [
           ['Brazier of holy fire', 'R', 4, 2, 4, 4, 'Range 4", Saturate, Torrent 1", Blaze'],
           ['Meltagun', 'R', 4, 4, 6, 3, 'Range 6", Devastating 4, Piercing 2'],
@@ -3205,6 +3223,447 @@ const TD = {
         "Once per Turning Point: change one of a shooter's critical successes against a Sermon Sanctifier to a normal success.",
         { tp: 1 },
       ],
+    ],
+  },
+  raveners: {
+    upd: 'Oct. 2026',
+    arch: ['Infiltration', 'Seek & Destroy'],
+    size: 5,
+    ast: { fgt: 1 },
+    sel: '1 Ravener Prime and 4 from Felltalon, Tremorscythe, Venomspitter, Warrior, Wrecker. Other than Warriors, each only once.',
+    ops: [
+      {
+        k: 'rvpr',
+        n: 'Ravener Prime',
+        apl: 3,
+        mv: 7,
+        sv: 5,
+        w: 19,
+        base: 40,
+        lead: 1,
+        wp: [
+          ['Tail blade', 'R', 4, 3, 3, 4, 'Range 3", Rending, Silent'],
+          ['Scything talons & rending claws', 'M', 5, 3, 4, 5, 'Rending'],
+        ],
+        ab: [
+          [
+            'Neuropredatory Crest',
+            'When control of a marker is determined, the enemy operatives that contest it count as 1 APL less in total if at least one of them is within 3" of this operative (this is not a change to the APL stat). While an enemy operative is within 3" of this operative, Pick Up Marker and mission actions cost it 1 additional AP, and its attack and defence dice cannot be re-rolled by its player.',
+          ],
+          [
+            'Synaptic Link',
+            'STRATEGIC GAMBIT while this operative is not incapacitated. Roll a D6: with at least twice the number of the current Turning Point you gain 1CP; with less than that number this operative suffers damage equal to the result; otherwise nothing happens.',
+          ],
+        ],
+      },
+      {
+        k: 'rvfe',
+        n: 'Felltalon',
+        apl: 3,
+        mv: 7,
+        sv: 5,
+        w: 18,
+        base: 40,
+        wp: [
+          PT,
+          ['Toxic glands', 'R', 4, 3, 3, 4, 'Range 6", Silent, Poison'],
+          ['Toxic scythes', 'M', 5, 3, 4, 5, 'Lethal 5+, Shock, Poison'],
+        ],
+        ab: [
+          [
+            'Toxic Lunge (1AP)',
+            'One enemy operative visible to and within 2" of this operative suffers D3+2 damage and gains one of your Poison tokens. If enemy operatives are within its control range, it must be one of those. While this operative is underground it can perform this action too, against one enemy operative on your Tunnel.',
+          ],
+        ],
+      },
+      {
+        k: 'rvtr',
+        n: 'Tremorscythe',
+        apl: 3,
+        mv: 7,
+        sv: 5,
+        w: 18,
+        base: 40,
+        wp: [PT, ['Scything talons & rending claws', 'M', 5, 3, 4, 5, 'Rending']],
+        ab: [
+          [
+            'Subterranean Ambush',
+            'Once per Turning Point in the Firefight phase, after an enemy operative has performed an action in which it moved more than 2" and ended within 2" of your Tunnel: if this operative is underground and is ready or has not counteracted yet, it interrupts and is activated or counteracts. It must shoot or fight that enemy operative before any other one; if that is not possible, its activation is cancelled and this rule was not used. Afterwards the enemy operative continues.',
+          ],
+          ['Hypersensory Hunter', 'This operative can Charge with a Conceal order if it has performed the Burrow action during the same activation or counteraction.'],
+        ],
+      },
+      {
+        k: 'rvve',
+        n: 'Venomspitter',
+        apl: 3,
+        mv: 7,
+        sv: 5,
+        w: 18,
+        base: 40,
+        wp: [
+          PT,
+          ['Venom bolt (blast)', 'R', 4, 3, 3, 5, 'Range 8", Blast 2", Poison'],
+          ['Venom bolt (focused)', 'R', 4, 3, 4, 5, 'Range 8", Piercing 1, Poison'],
+          ST,
+        ],
+        ab: [
+          [
+            'Distend Dorsal Sac (1AP)',
+            'All profiles of its venom bolt have Lethal 5+, 1 more Atk and no Range limit, until it has shot with the venom bolt, performs this action again or performs the Burrow action.',
+          ],
+        ],
+      },
+      {
+        k: 'rvwa',
+        n: 'Ravener Warrior',
+        apl: 3,
+        mv: 7,
+        sv: 5,
+        w: 18,
+        base: 40,
+        multi: 1,
+        wp: [PT, ST],
+        ab: [
+          [
+            'Instinctive Behaviour',
+            'When this operative shoots, fights or retaliates against a wounded enemy operative, or one that has performed the Fall Back action during this Turning Point, its weapons have Lethal 5+.',
+          ],
+        ],
+      },
+      {
+        k: 'rvwr',
+        n: 'Wrecker',
+        apl: 3,
+        mv: 7,
+        sv: 4,
+        w: 18,
+        base: 40,
+        wp: [
+          ['Bone mace', 'R', 4, 3, 3, 4, 'Range 3", Piercing 1, Silent'],
+          ['Scything talons & crushing claws', 'M', 5, 3, 4, 5, 'Crush'],
+        ],
+        ab: [['Reinforced Carapace', 'Normal and Critical Dmg of 4 or more inflicts 1 less damage on this operative.']],
+      },
+    ],
+    fac: [
+      [
+        'Burrow',
+        'The first two operatives of a Ravener kill team are set up as normal, each further one can be set up underground instead: place it beside the killzone. An underground operative is activated and can counteract as normal, but Burrow is its only action. At the end of the battle underground operatives are incapacitated. BURROW (1AP): set the underground operative up on your Tunnel, also within control range of enemy operatives; its Move stat is 2" lower until the end of the activation or counteraction. Or, if it stands on your Tunnel, remove it: it is underground now. Not while it carries a marker.',
+      ],
+      [
+        'Tunnel',
+        'At the end of the Set Up Operatives step, place your Tunnel marker 0 on the killzone floor, wholly within your drop zone and touching your killzone edge. STRATEGIC GAMBIT in the first four Turning Points: place the next numbered Tunnel marker on the killzone floor, wholly within 5" of the preceding one. Your Tunnel is made up of the markers and the area between two consecutive ones (0 and 1, 1 and 2 ...).',
+      ],
+      [
+        'Predatory Instincts',
+        'Each Ravener can perform two Fight actions during its activation and can counteract regardless of its order. When it counteracts, it can change its order first, or do that instead of an action (it still has counteracted). If it performs no mission action during that counteraction, it can perform a free Burrow action.',
+      ],
+    ],
+    ploys: [
+      ['Death From Below', 'S', 'Fighting: Balanced after Burrow in the same activation, Ceaseless on your Tunnel.'],
+      ['Whipcord Emergence', 'S', 'When shot at: re-roll one defence dice after Burrow in this Turning Point, any dice of one result on your Tunnel.'],
+      ['Writhe Out of Sight', 'S', 'One Ravener in the killzone performs a free Burrow, within 2" of your Tunnel after a free Fall Back or Reposition.'],
+      ['Tunnel Lurkers', 'S', 'Raveners on your Tunnel are in cover (Light terrain), unless within 2" of the active operative.'],
+      ['Slithering Evasion', 'F', 'Fall Back costs 1 less AP, and Charge is possible from within enemy control range.'],
+      ['Subterranean Horror', 'F', 'Attacked in a fight on your Tunnel: you resolve the first attack dice.'],
+      ['Burrowing Strike', 'F', 'With the Burrow action: D3+1 damage to each enemy operative within its control range.'],
+      ['Death Frenzy', 'F', 'When a Ravener is incapacitated: D3 damage to each enemy operative within its control range.'],
+    ],
+    eq: [
+      ['Chromatospore Camouflage', 'When a Ravener that can retain a cover save is shot at, it retains one additional cover save.'],
+      ['Acid Blood', 'For each attack dice that inflicts damage on a Ravener in a fight, roll a D6: on a 5+ the enemy operative suffers 1 damage.'],
+      ['Metamorphic Flesh', 'Whenever a Ravener is activated, it regains up to D3 lost wounds.'],
+      ['Heightened Senses', 'Once per battle, re-roll your initiative dice if a Ravener is underground and an enemy operative is within 5" of your Tunnel.'],
+    ],
+  },
+  'death-korps': {
+    upd: 'Apr. 2026',
+    arch: ['Security', 'Seek & Destroy'],
+    size: 14,
+    sel: '1 Watchmaster, 4 Troopers and 9 from Bruiser, Confidant, Gunner (flamer, grenade launcher, meltagun, plasma gun: each once), Medic, Sapper, Sniper, Spotter, Trooper, Veteran, Vox-operator, Zealot. Other than Troopers, each only once. Up to four times, instead of one of the 4 Troopers, a Death Korps ploy can be selected that costs 0CP for the battle.',
+    min: { dktr: 4 },
+    ploy0: { tpl: 'dktr', max: 4 },
+    ops: [
+      {
+        k: 'dkwm',
+        n: 'Watchmaster',
+        apl: 2,
+        mv: 6,
+        sv: 5,
+        w: 8,
+        base: 25,
+        lead: 1,
+        lo: [
+          [['Boltgun'], ['Bayonet']],
+          [
+            ['Bolt pistol', 'Plasma pistol', 'Relic laspistol'],
+            ['Chainsword', 'Power weapon'],
+          ],
+        ],
+        wp: [
+          BP,
+          ['Boltgun', 'R', 4, 3, 3, 4, ''],
+          ['Plasma pistol (standard)', 'R', 4, 4, 3, 5, 'Range 8", Piercing 1'],
+          ['Plasma pistol (supercharge)', 'R', 4, 4, 4, 5, 'Range 8", Hot, Lethal 5+, Piercing 1'],
+          ['Relic laspistol', 'R', 4, 3, 2, 4, 'Range 8", Lethal 5+'],
+          ['Bayonet', 'M', 4, 3, 2, 3, ''],
+          ['Chainsword', 'M', 4, 3, 4, 5, ''],
+          ['Power weapon', 'M', 4, 3, 4, 6, 'Lethal 5+'],
+        ],
+        ab: [
+          ['Adaptive Orders', 'If this operative does not issue a Guardsman Order as a STRATEGIC GAMBIT, the Inspirational Leadership Firefight Ploy costs 0CP during its activation.'],
+          [
+            'Bring it Down!',
+            'STRATEGIC GAMBIT while this operative is in the killzone. Select one enemy operative: whenever a friendly Death Korps operative shoots it, fights it or retaliates against it, the weapons of your operative have Punishing.',
+          ],
+        ],
+      },
+      {
+        k: 'dkbr',
+        n: 'Bruiser',
+        apl: 2,
+        mv: 6,
+        sv: 5,
+        w: 7,
+        base: 25,
+        wp: [LG, ['Trench club', 'M', 4, 3, 3, 3, 'Shock']],
+        ab: [
+          [
+            'Bruiser',
+            'Once per Turning Point, when it fights or retaliates, ignore the damage that one normal success inflicts on it. If it is incapacitated during the Fight action, it can strike with one of its unresolved successes before it is removed.',
+          ],
+        ],
+      },
+      {
+        k: 'dkco',
+        n: 'Confidant',
+        apl: 2,
+        mv: 6,
+        sv: 5,
+        w: 7,
+        base: 25,
+        lo: [
+          [['Boltgun', 'Lasgun'], ['Bayonet']],
+          [['Bolt pistol', 'Relic laspistol'], ['Chainsword']],
+        ],
+        wp: [
+          ['Bolt pistol', 'R', 4, 4, 3, 4, 'Range 8"'],
+          ['Boltgun', 'R', 4, 4, 3, 4, ''],
+          LG,
+          ['Relic laspistol', 'R', 4, 4, 2, 4, 'Range 8", Lethal 5+'],
+          BY,
+          ['Chainsword', 'M', 4, 4, 4, 5, ''],
+        ],
+        ab: [
+          ['Second in Command', 'After a friendly Watchmaster has been incapacitated, this operative can issue a Guardsman Order as a STRATEGIC GAMBIT until the end of the battle.'],
+          [
+            'Directive',
+            'Whenever this operative is activated and Second in Command has not been used in this battle, select one other ready friendly Death Korps operative visible to and within 6" of it. That operative is activated right after this one, before your opponent; if it is a Trooper, its Group Activation is ignored.',
+          ],
+        ],
+      },
+      {
+        k: 'dkgf',
+        n: 'Gunner (flamer)',
+        apl: 2,
+        mv: 6,
+        sv: 5,
+        w: 7,
+        base: 25,
+        wp: [['Flamer', 'R', 4, 2, 3, 3, 'Range 8", Saturate, Torrent 2"'], BY],
+        ab: [],
+      },
+      {
+        k: 'dkgg',
+        n: 'Gunner (grenade launcher)',
+        apl: 2,
+        mv: 6,
+        sv: 5,
+        w: 7,
+        base: 25,
+        wp: [['Grenade launcher (frag)', 'R', 4, 4, 2, 4, 'Blast 2"'], ['Grenade launcher (krak)', 'R', 4, 4, 4, 5, 'Piercing 1'], BY],
+        ab: [],
+      },
+      {
+        k: 'dkgm',
+        n: 'Gunner (meltagun)',
+        apl: 2,
+        mv: 6,
+        sv: 5,
+        w: 7,
+        base: 25,
+        wp: [['Meltagun', 'R', 4, 4, 6, 3, 'Range 6", Devastating 4, Piercing 2'], BY],
+        ab: [],
+      },
+      {
+        k: 'dkgp',
+        n: 'Gunner (plasma gun)',
+        apl: 2,
+        mv: 6,
+        sv: 5,
+        w: 7,
+        base: 25,
+        wp: [['Plasma gun (standard)', 'R', 4, 4, 4, 6, 'Piercing 1'], ['Plasma gun (supercharge)', 'R', 4, 4, 5, 6, 'Hot, Lethal 5+, Piercing 1'], BY],
+        ab: [],
+      },
+      {
+        k: 'dkmd',
+        n: 'Medic',
+        apl: 2,
+        mv: 6,
+        sv: 5,
+        w: 7,
+        base: 25,
+        wp: [LG, BY],
+        ab: [
+          [
+            'Medic!',
+            'The first time in each Turning Point that another friendly Death Korps operative visible to and within 3" of this one would be incapacitated, and neither is within control range of an enemy operative: it stays in play with 1 wound and cannot be incapacitated for the rest of the action. Afterwards it can perform a free Dash that ends within control range of this operative. The APL stat of both is 1 lower until the end of their next activations, and if it was its own activation, that ends. Not if this operative is incapacitated or is a primary or secondary target of the shot.',
+          ],
+          [
+            'Medikit (1AP)',
+            'One friendly Death Korps operative within its control range regains up to 2D3 lost wounds, but not one that the Medic! rule was used on during this Turning Point. Not while within control range of an enemy operative.',
+          ],
+        ],
+      },
+      {
+        k: 'dksa',
+        n: 'Sapper',
+        apl: 2,
+        mv: 6,
+        sv: 5,
+        w: 7,
+        base: 25,
+        wp: [LG, ['Remote detonator', 'R', 4, 2, 5, 6, 'Heavy (Dash only), Limited 1, Piercing 1, Silent, Detonate'], BY],
+        ab: [
+          ['Mine Layer', 'This operative carries your Mine marker. It can perform Pick Up Marker on it, and after placing it with Place Marker it can immediately perform a free Dash action.'],
+        ],
+      },
+      {
+        k: 'dksn',
+        n: 'Sniper',
+        apl: 2,
+        mv: 6,
+        sv: 5,
+        w: 7,
+        base: 25,
+        wp: [
+          ['Long-las (concealed)', 'R', 4, 2, 3, 3, 'Devastating 3, Heavy, Silent, Concealed Position'],
+          ['Long-las (mobile)', 'R', 4, 3, 3, 4, ''],
+          ['Long-las (stationary)', 'R', 4, 2, 3, 3, 'Devastating 3, Heavy'],
+          BY,
+        ],
+        ab: [],
+      },
+      {
+        k: 'dksp',
+        n: 'Spotter',
+        apl: 2,
+        mv: 6,
+        sv: 5,
+        w: 7,
+        base: 25,
+        wp: [LG, ['Mortar barrage', 'R', 4, 4, 3, 5, 'Blast 2", Heavy (Dash only), Silent'], BY],
+        ab: [
+          [
+            'Spot (1AP)',
+            'SUPPORT. Select one enemy operative visible to this operative. Until the end of the Turning Point, when a friendly Death Korps operative within 3" of this operative shoots it, the weapon can have Seek Light and the target cannot be obscured. Not while within control range of an enemy operative.',
+          ],
+        ],
+      },
+      {
+        k: 'dktr',
+        n: 'Trooper',
+        apl: 2,
+        mv: 6,
+        sv: 5,
+        w: 7,
+        base: 25,
+        multi: 1,
+        wp: [LG, BY],
+        ab: [
+          [
+            'Group Activation',
+            'When this operative is expended, you must then activate one other ready friendly Trooper, if there is one, before your opponent activates. After that one it is your opponent\'s turn as normal: never more than two in succession.',
+          ],
+        ],
+      },
+      {
+        k: 'dkve',
+        n: 'Veteran',
+        apl: 2,
+        mv: 6,
+        sv: 5,
+        w: 7,
+        base: 25,
+        wp: [LG, ['Bionic arm', 'M', 3, 4, 4, 5, '']],
+        ab: [
+          ['Veteran Guardsman', 'Whenever this operative is activated, it can receive one Guardsman Order.'],
+          ['Bionics', 'Normal Dmg of 3 or more inflicts 1 less damage on this operative.'],
+        ],
+      },
+      {
+        k: 'dkvo',
+        n: 'Vox-operator',
+        apl: 2,
+        mv: 6,
+        sv: 5,
+        w: 7,
+        base: 25,
+        wp: [LG, BY],
+        ab: [
+          [
+            'Relay Orders',
+            'Once per Turning Point, when this operative receives a Guardsman Order and is not within control range of enemy operatives, it can relay it: all friendly Death Korps operatives in the killzone receive that order. Then the APL stat of this operative is 1 lower until the end of its next activation.',
+          ],
+          [
+            'Signal (1AP)',
+            'SUPPORT. One other friendly Death Korps operative visible to and within 6" of this operative adds 1 to its APL stat until the end of its next activation. Not while within control range of an enemy operative.',
+          ],
+        ],
+      },
+      {
+        k: 'dkze',
+        n: 'Zealot',
+        apl: 2,
+        mv: 6,
+        sv: 5,
+        w: 7,
+        base: 25,
+        wp: [LG, BY],
+        ab: [
+          ['The Emperor Protects', 'When this operative is shot at, you can re-roll any of its defence dice.'],
+          ['Uplifting Primer', 'SUPPORT. The weapons of friendly Death Korps operatives within 3" of this operative have Severe.'],
+        ],
+      },
+    ],
+    fac: [
+      [
+        'Guardsmen Orders',
+        'STRATEGIC GAMBIT and SUPPORT. A friendly Watchmaster issues one Guardsman Order to all friendly Death Korps operatives within 6" of it. It applies until the end of the Turning Point; an operative only benefits from the most recent order it received.',
+      ],
+      ['Take Aim!', 'Guardsman Order: ranged weapons of operatives that received it have Ceaseless, except mortar barrage and remote detonator.'],
+      ['Fix Bayonets!', 'Guardsman Order: melee weapons of operatives that received it have Ceaseless.'],
+      ['Dig In!', 'Guardsman Order: when an operative that received it is shot at and can retain any cover saves, you can re-roll any of its defence dice results of one result.'],
+      ['Move! Move! Move!', 'Guardsman Order: operatives that received it add 1" to their Move stat for the Reposition action.'],
+    ],
+    ploys: [
+      ['Siege Warfare', 'S', 'Ranged weapons have Saturate and Accurate 1.'],
+      ['Take Cover', 'S', 'When shot at with any cover save: Save improved by 1.'],
+      ['Clear the Line', 'S', 'Melee weapons have Accurate 1, and Severe when fighting wholly within your territory or retaliating.'],
+      ['Regroup', 'S', 'Operatives within 5" of a selected one perform a free Dash closer to it.'],
+      ['Inspirational Leadership', 'F', 'During its activation, the Watchmaster or Confidant issues a Guardsman Order.'],
+      ['Combined Arms', 'F', 'Re-roll any attack dice against an enemy operative that another Death Korps operative has already shot this Turning Point.'],
+      ['In Life, Shame', 'F', 'An operative activated with an Engage order receives every Guardsman Order.'],
+      ['In Death, Atonement', 'F', 'A ready operative that is incapacitated performs one free action before it is removed.'],
+    ],
+    xw: { 'f:Hand Axes': ['Hand axe', 'M', 3, 4, 3, 4, '', {}] },
+    eq: [
+      ['Chronometer', 'Once per battle, STRATEGIC GAMBIT in the first or second Turning Point: operatives wholly within your territory perform a free Dash towards the enemy.'],
+      ['Comm-Beads', 'A Guardsman Order can go to one selected operative instead of all within 6".'],
+      ['Hand Axes', 'All your operatives have a hand axe (melee: Atk 3, Hit 4+, Dmg 3/4).'],
+      ['Gas Bombardment', 'Once per battle, STRATEGIC GAMBIT: place the Gas marker. Operatives within 3" of it have APL −1 until the next Ready step.'],
     ],
   },
 };
@@ -3790,7 +4249,7 @@ function save() {
 function saveLib(i) {
   const p = S.cfg.p[i];
   if (!p.team || p.team === 'custom') return;
-  LIB[p.team] = { roster: p.roster, ploys: p.ploys };
+  LIB[p.team] = { roster: p.roster, ploys: p.ploys, free0: p.free0 };
   ls.set(LK, LIB);
 }
 
@@ -3823,6 +4282,8 @@ const GWPDF = {
   'plague-marines': 'https://assets.warhammer-community.com/eng_28-10_kill_team_team_rules_plague_marines-g24es2y2sf-w099ltpkoa.pdf',
   goremonger: 'https://assets.warhammer-community.com/eng_28-10_kill_team_team_rules_goremongers-koq98fxysa-7cc5ewsb8n.pdf',
   sanctifiers: 'https://assets.warhammer-community.com/eng_25-02_kt_teamrules_sanctifiers-3vpsecfbfe-vclbyfaed7.pdf',
+  raveners: 'https://assets.warhammer-community.com/eng_28-10_kill_team_team_rules_raveners-h8bosc0ksi-2kdh46uw2b.pdf',
+  'death-korps': 'https://assets.warhammer-community.com/eng_29-04_kill_team_team_rules_death_korps-t7f9rdqq5a-uzoyjhayvf.pdf',
 };
 /* core/history: Undo (every step of the game) and redo (last 15 steps) */
 /* S.hist: the newest entry is a complete snapshot (text), older entries only hold what differs from the entry after them,
@@ -3918,7 +4379,7 @@ function unPloy(s, id) {
 /* an activation without any action yet can be cancelled, unless a question that came with its start (Grandfather's Blessing) is answered */
 function canUnact() {
   const a = g() && g().act;
-  return !!(a && !a.int && !a.acts.length && !a.blz && !a.sgv && !a.lac && ((a.bk && a.bk.pend) || []).every(id => (g().pend || []).some(p => p.id === id)));
+  return !!(a && !a.int && !a.amb && !a.vet && !(g().dko) && !a.acts.length && !a.blz && !a.sgv && !a.lac && ((a.bk && a.bk.pend) || []).every(id => (g().pend || []).some(p => p.id === id)));
 }
 function unAct() {
   const G = g(),
@@ -3932,6 +4393,8 @@ function unAct() {
   if (b.skip != null) G.skip = b.skip;
   if (b.pend) G.pend = (G.pend || []).filter(p => !b.pend.includes(p.id));
   if (b.heal) o.w = Math.max(1, o.w - b.heal);
+  if (a.fc) G.force = a.fc;
+  if (a.vb) Object.assign(o, { tok: a.vb });
   if (b.bid) G.mv.neg[b.bid[0]] += b.bid[1];
   if (a.gth) G.gth = { s: a.s, tp: G.tp };
   G.act = null;
@@ -3994,8 +4457,8 @@ function log(t) {
   if (g().log.length > 400) g().log.pop();
 }
 const alive = s => g().ops[s].filter(o => !o.inc && !o.esc);
-/* in the killzone: not incapacitated, in reserve or escaped */
-const inKz = o => !o.inc && !o.res && !o.esc;
+/* in the killzone: not incapacitated, in reserve, escaped or underground (rules/raveners) */
+const inKz = o => !o.inc && !o.res && !o.esc && !o.ug;
 /* the sides that are enemies of s: the opponent, and a third side (nemesis missions); not the player ctrl who controls it right now */
 const foeSides = (s, ctrl) => [0, 1, 2].filter(x => x !== s && x !== ctrl && (g().ops[x] || []).length);
 const ready = s => g().ops[s].filter(o => !o.inc && !o.esc && o.st === 'R');
@@ -4054,6 +4517,7 @@ function startGame() {
       ca: false,
       inc: false,
       tpl: r.tpl,
+      lo: r.lo,
       tok: {},
       gore: td && td.gore ? 1 : undefined,
     }));
@@ -4128,6 +4592,7 @@ function nextStep() {
 }
 function enter(st) {
   if (st === 'pre-deploy') ssLoad();
+  if (st === 'pre-deploy') tmDeploy();
   const G = g();
   G.step = st;
   G.ck = {};
@@ -4175,9 +4640,11 @@ function enter(st) {
   if (st === 'fire') {
     G.turn = G.init;
     G.act = null;
+    G.force = null;
   }
   if (st === 'endtp') smkTick(1);
   if (st === 'end') {
+    rvLost();
     G.over = true;
     [0, 1].forEach(s => (G.peek[s] = true));
     log('Battle over');
@@ -4234,8 +4701,9 @@ function fireMode() {
   if (ready(t).length) return 'pick';
   return 'ca';
 }
-function startAct(s, id, ca) {
-  push();
+/* quiet: the caller has already called push() */
+function startAct(s, id, ca, quiet) {
+  if (!quiet) push();
   const G = g();
   const o = G.ops[s].find(x => x.id == id);
   G.act = { s, id, acts: [], ca: !!ca, bk: { order: o.order, mania: o.mania, optics: o.optics, incv: o.incv, ape: o.ape && JSON.parse(JSON.stringify(o.ape)), mir: o.mir } };
@@ -4256,6 +4724,8 @@ function startAct(s, id, ca) {
     if (o.incv) o.incvA = 1;
     Object.values(o.ape || {}).forEach(x => (x.a = 1));
   }
+  if (o.ug) G.act.cr = 0;
+  tmStart(G.act, o);
   log(pname(s) + ': ' + (ca ? 'Counteract with ' : 'activated ') + o.name);
   if (!ca && frOn()) {
     const was = (G.pend || []).length,
@@ -4269,6 +4739,8 @@ function startAct(s, id, ca) {
 /* the caller has already called push() */
 function endAct() {
   if (g().act.int) return lastEnd();
+  tmEnd(g().act, actOp());
+  if (g().act.amb) return rvAmbEnd();
   if (nem()) return nEndAct();
   const G = g();
   const a = G.act;
@@ -4280,7 +4752,8 @@ function endAct() {
     smkTick();
   }
   G.act = null;
-  const nxt = 1 - a.s;
+  /* the same player goes on (Directive, Group Activation), or the interruption has already used the turn of the other one */
+  const nxt = dkNext(a, o) || a.nx != null ? a.s : 1 - a.s;
   G.turn = nxt;
   // if nobody left on either side ready, done
 }
@@ -4359,6 +4832,7 @@ function rollOffHtml() {
   if (c)
     return (
       h +
+      rvSenses() +
       `<h4 class="ask">${askBy(c.t)}: play an initiative card or pass?</h4><div class="acts">${roCards(c.t)
         .map(k =>
           k === 'rr'
@@ -4367,6 +4841,7 @@ function rollOffHtml() {
         )
         .join('')}<button class="pri" data-a="ro-pass">Pass</button></div><p class="hint">You alternate until both pass in succession. Team rules for the roll-off come before the cards.</p>`
     );
+  h += rvSenses();
   return h + (done ? '' : `<p class="hint">With real dice: ${PK().cards && init ? 'roll, play your initiative cards in turn, then ' : ''}tap the winner below.</p>`);
 }
 /* roll-off with real dice: the cards that were played are ticked afterwards */
@@ -4466,14 +4941,16 @@ function onD3(k, v) {
     a = G.act,
     q = p[0] === 'act' && a && a.d3s ? a.d3s[+p[1]] : null,
     hp = p[0] === 'harm' ? (G.pend || [])[+p[1]] : null,
-    n = (q && q.n) || 1;
+    n = (q && q.n) || (hp && harmDn(hp)) || 1;
   let r = +v || 0;
+  if (!r && p[0] === 'syn') r = d6();
   if (!r) for (let i = 0; i < n; i++) r += hp && HARM[hp.h].d === 6 ? d6() : d3();
   push();
   if (p[0] === 'crit') {
     S.cfg.crit = PK().crit[r - 1][0];
     log('Crit Op rolled: D3 = ' + r + ', ' + S.cfg.crit);
-  } else if (p[0] === 'gam') nGam(r);
+  } else if (p[0] === 'syn') rvSynapse(+p[1], r);
+  else if (p[0] === 'gam') nGam(r);
   else if (p[0] === 'heal') nHeal(p[1], r);
   else if (p[0] === 'blaze' && a) {
     const o = G.ops[a.s].find(x => x.id == a.id);
@@ -4488,6 +4965,7 @@ function onD3(k, v) {
   else if (q) {
     const o = G.ops[a.s].find(x => x.id == a.id);
     a.d3s.splice(+p[1], 1);
+    if (tmD3(a, o, q, r)) return;
     if (q.k === 'rej') {
       const w0 = o.w;
       o.w = Math.min(o.mw, o.w + r + 1);
@@ -4512,11 +4990,13 @@ function onD3(k, v) {
 function actGone() {
   const G = g(),
     s = G.act.s;
-  if (G.act.atk) atkEnd();
+  const a = G.act;
+  if (a.atk) atkEnd();
+  if (a.amb) return rvAmbEnd();
   if (!G.act.ca) smkTick();
   G.act = null;
   if (nem()) nAdvance();
-  else G.turn = 1 - s;
+  else G.turn = a.nx != null ? s : 1 - s;
 }
 /* ---------- quick rolls such as D3+3 for mines ---------- */
 const rollBtn = (x, lab) => `<button class="mini" data-a="qr" data-x="${x}" data-n="${esc(lab || '')}">🎲 ${x}</button>`;
@@ -4871,6 +5351,135 @@ function findTac(n) {
    ap   weapon rules that it gives [[m, r, rule, value]];   dnc, apc = hint and weapon rules for each choice
    act  helps the attacker only during an activation, not while counteracting (rules/ploy-dice) */
 const PLOYX = {
+  raveners: {
+    'Death From Below': {
+      k: 'Fighting: Balanced if it performed Burrow in this activation or counteraction, Ceaseless on your Tunnel.',
+      e: [
+        'Until the end of the TP, whenever one of your Raveners is fighting (not retaliating), its melee weapons have:',
+        'Balanced, if it has performed the Burrow action during that activation or counteraction,',
+        'Ceaseless, if it is on your Tunnel.',
+      ],
+      m: 'f',
+      r: 'a',
+      dn: 'Burrow in this activation: Balanced. On your Tunnel: Ceaseless.',
+    },
+    'Whipcord Emergence': {
+      k: 'When shot at: re-roll one defence dice after Burrow in this TP, any dice of one result on your Tunnel.',
+      e: [
+        'Until the end of the TP, whenever one of your Raveners is shot at:',
+        'if it has performed the Burrow action during this Turning Point, you can re-roll one of your defence dice,',
+        'if it is on your Tunnel, you can re-roll any of your defence dice results of one result, e.g. all 2s.',
+      ],
+      m: 's',
+      r: 'd',
+      dn: 'Burrow in this TP: re-roll one defence dice. On your Tunnel: re-roll any dice of one result.',
+    },
+    'Writhe Out of Sight': {
+      pick: 'wri',
+      k: 'One Ravener in the killzone performs a free Burrow, within 2" of your Tunnel after a free Fall Back or Reposition.',
+      du: 'Immediately.',
+      e: [
+        'Select one of your Raveners in the killzone. If it is within 2" of your Tunnel, it can first perform a free Fall Back or Reposition action.',
+        'Then it can perform a free Burrow action: it is removed from your Tunnel and is underground.',
+      ],
+    },
+    'Tunnel Lurkers': {
+      k: 'Raveners on your Tunnel are in cover, unless they are within 2" of the active operative.',
+      e: [
+        'Until the end of the TP, whenever an operative is shooting one of your Raveners that is on your Tunnel, that Ravener is in cover, as if Light terrain were intervening.',
+        'It is not, while it is within 2" of the active operative. Rules about Light terrain, such as Seek Light and Vantage terrain, still work against it.',
+      ],
+      m: 's',
+      r: 'd',
+      dn: 'On your Tunnel: in cover (Light terrain).',
+    },
+    'Slithering Evasion': {
+      k: 'Fall Back costs 1 less AP, and Charge is possible within enemy control range.',
+      w: 'During the activation or counteraction of a Ravener, before or after an action.',
+      e: ['Until the end of that activation or counteraction, Fall Back costs it 1 less AP, and it can perform the Charge action while within control range of an enemy operative.'],
+    },
+    'Subterranean Horror': {
+      k: 'You resolve the first attack dice of this fight instead of the attacker.',
+      w: 'An enemy operative fights one of your Raveners that is on your Tunnel, at the start of resolving the attack dice.',
+      e: ['In this fight you resolve the first attack dice, instead of the attacker.'],
+      m: 'f',
+      r: 'd',
+      dn: 'The defender resolves first.',
+    },
+    'Burrowing Strike': {
+      k: 'D3+1 damage to each enemy operative within its control range.',
+      w: 'A Ravener performs the Burrow action (not in the Strategy phase).',
+      e: [
+        'Each enemy operative within its control range suffers D3+1 damage, rolled separately for each.',
+        'A Felltalon cannot use this ploy and Toxic Lunge during the same activation or counteraction.',
+      ],
+    },
+    'Death Frenzy': {
+      k: 'D3 damage to each enemy operative within its control range (2D3 for a Venomspitter with Distend Dorsal Sac).',
+      w: 'When a Ravener is incapacitated, before it is removed.',
+      e: ['Each enemy operative within its control range suffers D3 damage, rolled separately for each.', 'If it is a Venomspitter whose Distend Dorsal Sac is active, it is 2D3 instead.'],
+    },
+  },
+  'death-korps': {
+    'Siege Warfare': {
+      k: 'Ranged weapons have Saturate and Accurate 1.',
+      e: ["Until the end of the TP, your Death Korps operatives' ranged weapons have Saturate and Accurate 1."],
+      m: 's',
+      r: 'a',
+      dn: 'Saturate and Accurate 1.',
+    },
+    'Take Cover': {
+      k: 'When shot at and any cover save can be retained: Save improved by 1.',
+      e: ['Until the end of the TP, whenever one of your Death Korps operatives is shot at and you can retain any cover saves, improve its Save stat by 1.'],
+      m: 's',
+      r: 'd',
+      dn: 'With a cover save: Save improved by 1.',
+    },
+    'Clear the Line': {
+      k: 'Melee weapons have Accurate 1, and Severe when fighting wholly within your territory or retaliating.',
+      e: [
+        "Until the end of the TP, your Death Korps operatives' melee weapons have Accurate 1.",
+        'They also have Severe when the operative fights wholly within your territory, and whenever it retaliates.',
+      ],
+      m: 'f',
+      r: 'ad',
+      dn: 'Accurate 1. Severe when retaliating, or when fighting wholly within your territory.',
+    },
+    Regroup: {
+      pick: 'regr',
+      k: 'Operatives within 5" of a selected one perform a free Dash closer to it.',
+      du: 'Immediately.',
+      e: [
+        'SUPPORT. Select one of your Death Korps operatives more than 3" from enemy operatives.',
+        'Each other friendly Death Korps operative within 5" of it and not within control range of an enemy operative can perform a free Dash action, in an order of your choice. Each must end that move closer to the selected one.',
+        'Not in the same Turning Point as the Chronometer.',
+      ],
+      x: 'A Comms Device only changes the 5" distance.',
+    },
+    'Inspirational Leadership': {
+      k: 'It issues a Guardsman Order now.',
+      w: 'During the activation of your Watchmaster or Confidant, before or after an action.',
+      e: ['That operative issues a Guardsman Order, as described in the faction rule.', '0CP during the activation of the Watchmaster if it has not issued an order as a STRATEGIC GAMBIT in this TP (Adaptive Orders).'],
+    },
+    'Combined Arms': {
+      k: 'Re-roll any attack dice against a target that another Death Korps operative has already shot.',
+      w: 'After rolling your attack dice for a Death Korps operative, if another friendly Death Korps operative has shot the target during this Turning Point.',
+      e: ['You can re-roll any of your attack dice.'],
+      m: 's',
+      r: 'a',
+      dn: 'You can re-roll any attack dice.',
+    },
+    'In Life, Shame': {
+      k: 'It receives every Guardsman Order at once.',
+      w: 'When a Death Korps operative is activated and given an Engage order.',
+      e: ['It receives every Guardsman Order. This takes precedence over the rule that only the most recent order counts.'],
+    },
+    'In Death, Atonement': {
+      k: 'It performs one free action before it is removed.',
+      w: 'When a ready Death Korps operative is incapacitated, if it is not within control range of an enemy operative.',
+      e: ['Before it is removed, it can perform one free action, and you can change its order for it. It is injured during that action.'],
+    },
+  },
   'angel-of-death': {
     'Combat Doctrine': {
       k: 'Select a doctrine: matching weapons gain Balanced.',
@@ -5267,6 +5876,7 @@ function gbWhy() {
   if (!b.end && gbNpo(b.t)) return 'The NPOs have to bring their reinforcements first.';
   if (!b.end && flankDue(b.t)) return pname(0) + ' has to select the outflank edge.';
   if (opStart()) return S.cfg.crit + ': both players have to make their choice first.';
+  if (g().dko) return 'First finish the Guardsman Order.';
   if (b.w) return 'First make the selection for ' + b.w.n + '.';
   if (!b.end && primMissing(b.t)) return pname(b.t) + ' must still choose a Primary Op: tap Crit Op, Tac Op or Kill Op above.';
   return b.end ? '' : 'Alternate using gambits until both players pass in succession.';
@@ -5289,6 +5899,7 @@ function ployWhy(s, x, w) {
     const r = ployWhen(s, x);
     if (r) return r;
   }
+  if (tmPloyNo(s, x)) return tmPloyNo(s, x);
   return G.cp[s] < (w ? w.c : freeP(s, x) ? 0 : +x.c) ? 'Not enough CP' : '';
 }
 const spent = (s, x) => !!g().used[s][x.id] && x.id !== 'cr';
@@ -5329,6 +5940,9 @@ const PICK = {
       if (o.ape && !Object.keys(o.ape).length) delete o.ape;
     },
   },
+  /* Writhe Out of Sight: it is underground from now on */
+  wri: { fx: (o, off) => rvWrithe(o, off) },
+  regr: { fx: () => {} },
   /* o.hfb = the Turning Point in which Hunt for Blood changed the order. It also charges */
   hunt: {
     fx: (o, off) => {
@@ -5363,7 +5977,7 @@ function ployChoices(s, type, name) {
           .join('')}</div>`;
       if (X.pick && G.step === 'gambit')
         h += `<p class="sm">${esc(X.e[0])}</p><div class="acts">${(PICK[X.pick].foe ? foeSides(s) : [s])
-          .flatMap(f => G.ops[f].filter(o => inKz(o) && !o.nem))
+          .flatMap(f => G.ops[f].filter(o => (inKz(o) || pch(s, x.n) == o.id) && !o.nem))
           .map(o => `<button data-a="pch" data-s="${s}" data-n="${esc(x.n)}" data-v="${esc(o.id)}" class="${pch(s, x.n) == o.id ? 'on' : ''}">${esc(o.name)}<i>${o.w}/${o.mw} W</i></button>`)
           .join('')}</div>`;
       return h ? `<div class="box" style="border-color:${col(s)}"><p class="sm" style="margin:0 0 6px"><b>${esc(x.n)}</b>: select</p>${h}</div>` : '';
@@ -5524,7 +6138,7 @@ const injIgn = s =>
 const hpBar = o =>
   `<div class="hp${isInj(o) ? ' inj' : ''}" role="img" aria-label="${o.w} of ${o.mw} wounds"><i style="width:${Math.max(0, (o.w / o.mw) * 100)}%"></i><b>${o.w}/${o.mw}</b></div>`;
 function opState(o) {
-  return o.inc ? 'incapacitated' : o.esc ? 'escaped' : o.res ? 'in reserve' : o.st === 'X' ? 'expended' : 'ready';
+  return o.inc ? 'incapacitated' : o.esc ? 'escaped' : o.res ? 'in reserve' : o.ug ? 'underground' + (o.st === 'X' ? ', expended' : '') : o.st === 'X' ? 'expended' : 'ready';
 }
 /* APL, Move, Save and behaviour as they are now */
 function opStats(s, o) {
@@ -5604,13 +6218,13 @@ function actCtx(a, o) {
   };
 }
 /* unique actions that are possible within control range of an enemy operative; all others are not */
-const UACR = ['fla'];
+const UACR = ['fla', 'bur', 'lun'];
 /* control range (1"): the players answer once, moves and fights update the answer */
 const CRWHY = 'an enemy operative is within control range';
 function crWhy(a, o, k) {
   if (a.cr === 1) {
     if (k === 'sht' && wpsOf(a.s, o).some(isWrth)) return ''; // only with this weapon, see wpWhy
-    if (/^(rep|dash|sht|pick|door)$/.test(k) || (k === 'chg' && !ctO(a.s, o, 'Mobile'))) return CRWHY;
+    if (/^(rep|dash|sht|pick|door)$/.test(k) || (k === 'chg' && !ctO(a.s, o, 'Mobile') && !a.sli)) return CRWHY;
   } else if (a.cr === 0 && /^(fb|fgt)$/.test(k)) return 'no enemy operative is within control range';
   return '';
 }
@@ -5621,6 +6235,7 @@ const crAsk = o =>
 function actOpen(a, o) {
   const G = g();
   if (G.pend && G.pend.length) return 'First answer the question above.';
+  if (G.dko) return 'First finish the Guardsman Order.';
   if (a.wait) return 'First choose what happens with the operative in reserve.';
   if (blazeDue(a, o)) return 'First roll the Blaze damage.';
   if ((!a.ca || a.int) && !a.ok) return 'First choose the order.';
@@ -5645,6 +6260,7 @@ function actBody(a, o, npoTxt, mid) {
     X = actCtx(a, o),
     ap = actAP();
   if (G.pend && G.pend.length) return abPendHtml();
+  if (G.dko) return dkoHtml();
   let h = '';
   if (blazeDue(a, o)) return `<h4 class="ask">Blaze token: roll the damage first</h4>${d3Html('Blaze damage', 'blaze')}`;
   if (a.blz) h += `<p class="sm"><span class="wtag">Blaze</span> D3 = ${a.blz} damage deducted.</p>`;
@@ -5654,7 +6270,7 @@ function actBody(a, o, npoTxt, mid) {
     h += a.int ? lastHtml(a, o) : npoTxt || '';
     h += orderHtml(a, o);
     if (!a.ok) return h;
-  } else h += `<p class="sm">One free action for 1AP${a.wr ? ', and a second, different one (Wrath of Vengeance)' : ''}. It moves no more than <b>2"</b> in total. No Guard action.${a.gth ? ' Gorethirst: only Charge, Shoot or Fight.' : ''}</p>`;
+  } else h += `<p class="sm">One free action for 1AP${a.wr ? ', and a second, different one (Wrath of Vengeance)' : ''}. It moves no more than <b>2"</b> in total. No Guard action.${a.gth ? ' Gorethirst: only Charge, Shoot or Fight.' : ''}</p>${rvOrder(a, o)}`;
   h += `<p class="sm asum"><span>${a.int ? 'Free action' : a.ca ? 'Counteraction' : X.apl === 1 ? 'Action point' : 'Action points'}: <b>${Math.max(0, X.apl - ap)}</b> of ${X.apl} left</span></p><div class="apbar">${Array.from({ length: Math.max(1, X.apl) }, (_, i) => `<span class="${i < ap ? 'u' : ''}"></span>`).join('')}</div>`;
   if (a.atk) return h + atkHtml(a, o);
   h += doneHtml(a);
@@ -5674,12 +6290,12 @@ function actBody(a, o, npoTxt, mid) {
     h += `<p class="sm asum"><span>Enemy within control range (1"): <b>${a.cr ? 'yes' : 'no'}</b></span><button class="mini" data-a="at-cr">Change</button></p>${npoSelf(a, o) ? '' : `<h4 class="ask">${a.acts.length ? 'Next action' : 'First action'} of ${esc(o.name)}</h4>`}`;
     h += (npoSelf(a, o) ? npoHtml(a, o) : actsHtml(a, o)) + mineHtml(a, o) + escHtml(a, o) + (mid || '');
     if (X.pl) h += frActHtml(a, o);
-    h += foeActHtml(a, o);
+    h += foeActHtml(a, o) + gasHtml(a) + rvAmbush(a, o);
     h += ffPloys(a);
   }
   if (a.cr != null && npoSelf(a, o) && npoNext(a, o)) return h;
   if (a.int) return h + lastBtn(o);
-  const none = a.ca && !a.acts.length;
+  const none = a.ca && !a.acts.length && !a.pord;
   return h + `<div class="row" style="margin-top:10px"><button ${actCan(a, o) ? '' : 'class="pri"'} data-a="endact">${none ? 'Pass, no counteraction' : a.ca ? 'End counteraction' : 'End activation'}</button></div>`;
 }
 /* is any action left that costs nothing or can be paid? */
@@ -5691,7 +6307,7 @@ function uaPickHtml(a, o) {
   const G = g(),
     k = a.uaPick,
     L = uaTargets(a, o, k),
-    n = k === 'vir' ? 'Virulent Poison' : ((UACT[o.tpl] || []).find(x => x[0] === k) || [0, ''])[1];
+    n = k === 'vir' ? 'Virulent Poison' : (uaOf(a.s, o).find(x => x[0] === k) || [0, ''])[1];
   return `<div class="box"><h3>${esc(n)}</h3><p class="sm">${esc(k === 'vir' ? 'One enemy operative within 3" of it, or visible within 7" of it, gains a Poison token.' : UTX[k] || '')}</p><h4 class="ask">Which operative?</h4><div class="acts">${
     L.map(x => `<button data-a="f:tg" data-s="${G.ops.findIndex(l => l.includes(x))}" data-id="${x.id}">${esc(x.name)} <i>${x.w}/${x.mw} W</i></button>`).join('') || '<span class="hint">No suitable operative.</span>'
   }</div><div class="row"><button data-a="at-uax">${k === 'vir' ? 'No operative in range' : 'Cancel this action'}</button></div></div>`;
@@ -5721,6 +6337,18 @@ const MOM = {
     Gorethirst: { at: 'ca' },
     'Destructive Demise': { at: 'inc', op: o => o.gore != null },
     'Lacerate Flesh': { at: 'start', if: (a, o) => (o.gore ? 'The Gore Tank is not empty' : '') },
+  },
+  raveners: {
+    'Slithering Evasion': { at: 'act' },
+    'Subterranean Horror': { at: 'roll2', by: 'd', m: 'f' },
+    'Burrowing Strike': { at: 'act', if: a => (!a.acts.length || a.acts[a.acts.length - 1][0] !== 'ua:bur' ? 'Right after the Burrow action' : didAct(a, 'ua:lun') ? 'Not together with Toxic Lunge' : '') },
+    'Death Frenzy': { at: 'inc' },
+  },
+  'death-korps': {
+    'Inspirational Leadership': { at: 'act', if: (a, o) => (a.ca ? NOCA : /^dk(wm|co)$/.test(o.tpl) ? '' : 'During the activation of the Watchmaster or the Confidant') },
+    'Combined Arms': { at: 'atk', by: 'a', m: 's', bar: 1, if: () => (dkCombined() ? '' : 'No other Death Korps operative has shot this target in this Turning Point') },
+    'In Life, Shame': { at: 'start', if: (a, o) => (a.ca ? NOCA : o.order === 'E' ? '' : 'Only with an Engage order') },
+    'In Death, Atonement': { at: 'inc', op: o => o.st === 'R' },
   },
   sanctifiers: {
     Rosarius: { at: 'res strike', if: () => (atkNum('normal') ? '' : 'Only against Normal Dmg') },
@@ -5759,7 +6387,7 @@ function ployWhen(s, x) {
   if (!t || (M.by === 'a' && !own) || (M.by === 'd' && (own || D().ds !== s)) || (M.m && M.m !== (t.k === 'fgt' ? 'f' : 's'))) return w || 'During an attack';
   if (!momFor(M)) return 'Not for a Nemesis';
   /* resolved by hand in the Dice tab: the stage is not known */
-  if (t.hand) return /^roll2$/.test(M.at) ? M.if(a, o) : '';
+  if (t.hand) return /^roll2$/.test(M.at) && M.if ? M.if(a, o) : '';
   if (!M.at.split(' ').includes(t.st)) return w || 'At another moment of the attack';
   return M.if ? M.if(a, o) : '';
 }
@@ -5768,6 +6396,7 @@ function ployWhen(s, x) {
    if = does the operative still have it, num = damage it can ignore (atkNum), f = where a fight notes that it was used */
 const ABRX = [
   { k: 'ih', n: side => abIh(side), if: o => abOn() && /^(cap|her)$/.test(o.tpl) && !o.ihU, num: 'normal', f: 'ihs' },
+  { k: 'bru', n: () => 'Bruiser', if: o => abOn() && o.tpl === 'dkbr' && !tokUsed(o, 'bruis') && D().mode === 'fight', num: 'normal', f: 'bru', per: 'Turning Point' },
   { k: 'shd', n: () => 'Shielded', if: o => nemHas(o, 'shielded') && !o.shdU, num: 'any', f: 'shd' },
 ];
 function abRx(t) {
@@ -5775,7 +6404,7 @@ function abRx(t) {
     i = /^(res|strike)$/.test(t.st) ? atkVictimSide() : -1,
     o = i >= 0 && dOp(i),
     s = i >= 0 && atkVictim();
-  return o ? ABRX.filter(b => b.if(o) && !dOpt(i)[b.k] && !(F && F[b.f] && F[b.f][i]) && !(t.rx || {})[s + b.n(i)] && !(t.rx1 || {})[s + b.n(i)] && atkNum(b.num)).map(b => ({ s, ab: b.k, n: b.n(i), i, o })) : [];
+  return o ? ABRX.filter(b => b.if(o) && !dOpt(i)[b.k] && !(F && F[b.f] && F[b.f][i]) && !(t.rx || {})[s + b.n(i)] && !(t.rx1 || {})[s + b.n(i)] && atkNum(b.num)).map(b => ({ s, ab: b.k, n: b.n(i), i, o, per: b.per })) : [];
 }
 function rxList() {
   const G = g(),
@@ -5802,7 +6431,7 @@ function rxHtml() {
     more = G.act.atk.st === 'strike',
     no = n => `<button data-a="at-pass" data-s="${s}" data-n="${esc(n)}">${more ? 'Not now' : 'Pass'}</button>${more ? `<button data-a="at-pass" data-s="${s}" data-n="${esc(n)}" data-v="1">Not in this fight</button>` : ''}`;
   if (q.ab)
-    return `<div class="box react" style="--c:${col(s)}"><h3>${esc(pname(s))}: use ${esc(q.n)}?</h3><p class="sm">${esc(q.o.name)} ignores the damage of ${more ? 'this strike' : q.ab === 'ih' ? 'one Normal Dmg attack dice' : 'one attack dice'}, once per battle.</p><div class="row"><button class="pri" data-a="at-ab" data-k="${q.ab}" data-i="${q.i}">Use ${esc(q.n)}</button>${no(q.n)}</div></div>`;
+    return `<div class="box react" style="--c:${col(s)}"><h3>${esc(pname(s))}: use ${esc(q.n)}?</h3><p class="sm">${esc(q.o.name)} ignores the damage of ${more ? 'this strike' : q.ab === 'ih' ? 'one Normal Dmg attack dice' : 'one attack dice'}, once per ${q.per || 'battle'}.</p><div class="row"><button class="pri" data-a="at-ab" data-k="${q.ab}" data-i="${q.i}">Use ${esc(q.n)}</button>${no(q.n)}</div></div>`;
   const X = plx(s, x.n) || {};
   return `<div class="box react" style="--c:${col(s)}"><h3>${esc(pname(s))}: use ${esc(x.n)}?${ib('p|' + s + '|' + x.n, x.n + ' reveal')}</h3><p class="sm">${esc(X.k || x.d || '')}</p>${X.w ? `<p class="hint">Only allowed: ${esc(X.w)}</p>` : ''}<div class="row"><button class="pri" data-a="ploy" data-s="${s}" data-id="${esc(x.id)}" ${ployWhy(s, x) ? 'disabled' : ''}>Use for ${freeP(s, x) ? 0 : +x.c}CP</button>${wayBtns(s, x)}${no(x.n)}</div><p class="hint">${esc(pname(s))} has ${G.cp[s]}CP.</p></div>`;
 }
@@ -5839,6 +6468,7 @@ function ployFx(s, n, back) {
     if (n === 'Curse of Rot') put('curse', 1);
     if (n === 'Unbridled Aggression') put('sev', 1);
     if (n === 'Shock Assault') put('sho', 1);
+    if (n === 'Subterranean Horror') put('subh', 1);
     if (n === 'Rosarius') {
       fx.ros = fx.ros || [0, 0];
       fx.ros[side] = back ? 0 : 1;
@@ -5857,7 +6487,24 @@ function ployFx(s, n, back) {
     a.lac = back ? 0 : 1;
     if (!back) log(o.name + ': Lacerate Flesh, Gore Tank half');
   }
+  if (o && n === 'Slithering Evasion') a.sli = back ? 0 : 1;
+  if (o && n === 'Inspirational Leadership') back ? (G.dko = null) : dkIssue(s, o.id, 'ploy');
+  if (o && n === 'In Life, Shame') {
+    if (back) o.tok = a.vb || {};
+    else {
+      a.vb = Object.assign({}, o.tok);
+      o.tok = Object.assign({}, o.tok, { aim: 1, fix: 1, dig: 1, mov: 1 });
+    }
+  }
+  if (o && n === 'Burrowing Strike' && !back) {
+    a.bstr = 1;
+    harmAsk('bstr', s, o);
+  }
   const p = (G.pend || []).find(q => q.k === 'ploy' && q.s === s && q.n === n);
+  if (p && !back && n === 'In Death, Atonement') {
+    G.pend.splice(G.pend.indexOf(p), 1);
+    return lastStart({ s, n, op: p.op, own: lastOwn(s, opAt(s, p.op)) });
+  }
   if (p && !back) harmOf(n) ? Object.assign(p, { k: 'harm', h: harmOf(n), did: [] }) : G.pend.splice(G.pend.indexOf(p), 1);
 }
 /* ---------- an operative was incapacitated: questions before it is removed ---------- */
@@ -5871,6 +6518,7 @@ function incScan() {
         return void delete o.iq;
       }
       if (o.iq) return;
+      if (G.iqv && G.step === 'fire' && dkMedic(s, o)) return void (o.iq = 1);
       o.iq = 1;
       if (G.iqv) q.push([s, o]);
     }),
@@ -5933,10 +6581,11 @@ function actEnd() {
     log(o.name + ': ' + (a.acts.filter(x => x[1]).map(x => x[2]).join(', ') || 'no action') + ', then it is removed');
     return lastEnd();
   }
-  if (a.ca && !a.acts.length) {
+  if (a.ca && !a.acts.length && !a.pord) {
     push();
     log(o.name + ' does not counteract');
     if (a.gth) o.order = 'C';
+    if (a.amb) return rvAmbEnd();
     G.act = null;
     if (nem()) nAdvance();
     else G.turn = 1 - a.s;
@@ -6023,12 +6672,14 @@ function actDrop(i) {
   (x[5] || []).forEach(u => useSet(u, 1));
   a.acts.splice(i, 1);
   if (POSMV.includes(x[0])) posMove(actOp(), -1);
+  if (x[0] === 'fb') delete actOp().fbTP;
 }
 /* a new action is entered: what it does to the control range */
 function actAdd(k, c, n) {
   const a = g().act;
   a.acts.push([k, c, n, 0, a.cr]);
   if (k in CRAFTER) a.cr = CRAFTER[k];
+  if (k === 'fb') actOp().fbTP = g().tp;
   a.endQ = 0;
   a.uaM = a.sgvl = '';
   if (POSMV.includes(k)) posMove(actOp());
@@ -6426,7 +7077,7 @@ const depWhy = () => {
 const depHtml = () =>
   `<div class="box"><h3>Is everything placed?</h3>${depSides()
     .map(s => `<div class="row" style="margin:6px 0">${(g().dep || [])[s] ? `<span class="chip on">✓ ${esc(pname(s))}</span><button class="mini" data-a="o:dep" data-s="${s}">Change</button>` : `<button class="pri" data-a="o:dep" data-s="${s}">${esc(pname(s))}: everything is placed</button>`}</div>`)
-    .join('')}</div>`;
+    .join('')}</div>` + rvSetup();
 /* ---------- when a step begins ---------- */
 function opEnter(st) {
   const G = g();
@@ -6676,7 +7327,7 @@ const heavyOf = str => {
    once       such a weapon cannot be used in both
    more       with the same weapon of this kind in both, the second action costs 1 additional AP;   plus = it always does
    The weapon of an action is the field 6 of its entry in G.act.acts (rules/used-up: useAtk). */
-const shot2 = (s, o) => (o.dc ? NSHOT2[o.dc] : isTeamOp(o) && astartes(s) && tdOf(s).ast) || null;
+const shot2 = (s, o) => (o.dc ? NSHOT2[o.dc] : isTeamOp(o) && astartes(s) && !tdOf(s).ast.fgt && tdOf(s).ast) || null;
 const wpIs = (re, x) => !!re && [x[0].replace('*', ''), x[6] || ''].some(t => new RegExp(re, 'i').test(t));
 /* profiles such as "(focused)" and "(sweeping)" are the same weapon */
 const wpBase = n => n.replace('*', '').replace(/ \([^)]*\)$/, '');
@@ -6707,6 +7358,7 @@ const isWrth = x => /\bWreathed\b/.test(x[6] || '');
 /* weapon x = [name, type, atk, hit, dmg, crit, rules] */
 function wpWhy(a, o, x) {
   if (!a || x[1] !== 'R') return '';
+  if (dkWpWhy(a, o, x)) return dkWpWhy(a, o, x);
   if (a.cr === 1 && !isWrth(x)) return CRWHY;
   if (o.order === 'C' && !/\bSilent\b/.test(x[6] || '')) return 'Conceal order: only Silent weapons';
   const hv = heavyOf(x[6]);
@@ -6727,6 +7379,9 @@ function shootWhy(a, o) {
 function actWhy(a, o, k, c, apl, twice) {
   if (stopped(a, k)) return STOP;
   if (lastWhy(a, k)) return lastWhy(a, k);
+  if (o.ug) return UGWHY;
+  /* its Burrow action was free */
+  if (a.ca && a.bur && rvMis({ acts: [[k]] })) return 'not after the free Burrow';
   if (didAct(a, k) && !twice) return 'already performed';
   const cr = crWhy(a, o, k);
   if (cr) return cr;
@@ -6735,7 +7390,8 @@ function actWhy(a, o, k, c, apl, twice) {
   if (k === 'place' && tokDef(a.s, o, 'carry') && !(o.tok || {}).carry) return 'carries no marker';
   if (a.ca && k === 'guard') return 'not when counteracting';
   if (a.gth && !/^(chg|sht|fgt)$/.test(k)) return 'Gorethirst: only Charge, Shoot or Fight';
-  if (k === 'chg' && o.order === 'C') return 'Conceal order';
+  /* Hypersensory Hunter: after Burrow in the same activation */
+  if (k === 'chg' && o.order === 'C' && !(abOn() && o.tpl === 'rvtr' && a.bur)) return 'Conceal order';
   /* a counteraction is no activation: these restrictions do not apply there, the ones of Heavy weapons do */
   const p = (!a.ca || a.int) && Object.keys(EXCL).find(x => didAct(a, x) && EXCL[x].includes(k));
   if (p) return 'not after ' + ACTN[p];
@@ -6772,9 +7428,10 @@ function actsNow(a, o) {
       const c = X.cost(k, c0);
       return { k, n: actName(a, o, k, n), c, w: X.extra(k) || actWhy(a, o, k, c, X.apl, X.twice(k)) };
     })
-    .concat((abOn() && UACT[o.tpl] ? UACT[o.tpl] : []).map(([k, n]) => ({ k, n, c: 1, u: 1, t: UTX[k], i: 'ua|' + k, w: uaWhy(a, o, k) || (ap + 1 > X.apl ? (a.int ? 'only one free action' : 'not enough AP') : '') })))
+    .concat(uaOf(a.s, o).map(([k, n]) => ({ k, n, c: apOf(a, uaCost(a, k)), u: 1, t: UTX[k], i: 'ua|' + k, w: uaWhy(a, o, k) || (ap + apOf(a, uaCost(a, k)) > X.apl ? (a.int ? 'only one free action' : 'not enough AP') : '') })))
     .concat(eaList(a, o, X.apl))
-    .concat(opActsNow(a, o));
+    .concat(opActsNow(a, o))
+    .map(x => (o.ug && !x.w && !/^(bur|lun)$/.test(x.k) ? Object.assign(x, { w: UGWHY }) : x));
 }
 /* only what is possible now; everything else is named under "Why not?" */
 function actsHtml(a, o) {
@@ -6785,7 +7442,7 @@ function actsHtml(a, o) {
         : x.u
           ? withInfo(`<button data-a="f:ua" data-k="${x.k}" title="${esc(x.t)}">${esc(x.n)}<i>${apLab(a, x.c)}</i></button>`, x.i, x.n)
           : withInfo(`<button data-a="do" data-k="${x.k}" data-c="${x.c}">${esc(x.n)}<i>${apLab(a, x.c)}</i></button>`, actKey(x.k), x.n);
-  return `<div class="acts">${L.filter(x => !x.w).map(b).join('')}${opTacBtn(a)}${a.int ? '' : withInfo('<button data-a="do" data-k="free" data-c="0">Free action<i>0AP</i></button>', 'kw|free', 'Free action')}</div>${whyHtml(
+  return `<div class="acts">${L.filter(x => !x.w).map(b).join('')}${opTacBtn(a)}${a.int || o.ug ? '' : withInfo('<button data-a="do" data-k="free" data-c="0">Free action<i>0AP</i></button>', 'kw|free', 'Free action')}</div>${whyHtml(
     L.filter(x => x.w).concat(frWhy(a, o)),
     L.some(x => !x.w),
   )}`;
@@ -7493,7 +8150,8 @@ function ctO(s, o, k) {
   if (o.tpl === 'es' && k === 'Stealthy') return true;
   return frOn() && /^(asg|isg)$/.test(o.tpl) && S.cfg.p[s].ctv === k;
 }
-/* the kill team has the Astartes rule: two Shoot or two Fight actions, counteracts regardless of its order */
+/* the kill team has the Astartes rule: two Shoot or two Fight actions, counteracts regardless of its order.
+   Raveners (Predatory Instincts, ast.fgt in the data): only two Fight actions, and the same when counteracting */
 function astartes(s) {
   return frOn() && !!(tdOf(s) || {}).ast;
 }
@@ -7539,6 +8197,10 @@ function frRl(w, k) {
   const side = w === d.aw ? 0 : 1,
     o = dOp(side);
   if (FRM) return fmWr(side, k);
+  {
+    const v = tmRl(side, o, k, w);
+    if (v) return v;
+  }
   if (d.mode === 'fight') {
     if (!side && (k === 'sev' || k === 'sho') && dFx(k)) return 1;
     if (k === 'ren' && ctO(s, o, 'Aggressive')) return 1;
@@ -7576,7 +8238,7 @@ function frRage() {
 }
 function atkOf(p) {
   const w = D()[p];
-  return (+w.atk || 0) + fm(p === 'aw' ? 0 : 1, 'atk') + (p === 'aw' && frRage() ? 1 : 0);
+  return (+w.atk || 0) + fm(p === 'aw' ? 0 : 1, 'atk') + (p === 'aw' && frRage() ? 1 : 0) + rvAtk(p === 'aw' ? 0 : 1, w);
 }
 function frNotes(side) {
   if (FRM) return fmNotes(side);
@@ -7584,7 +8246,7 @@ function frNotes(side) {
     w = side ? d.dw : d.aw,
     s = side ? d.ds : d.as,
     o = dOp(side),
-    L = [];
+    L = tmNotes(side, o, w);
   if (d.mode === 'fight') {
     if (ctO(s, o, 'Aggressive') && !w.r.ren) L.push(['Aggressive (Chapter Tactic)', 'Melee weapons have Rending']);
     if (!side && frRage()) L.push(['Rage (Sanguavitae)', '+1 Atk for this Fight action']);
@@ -7626,6 +8288,10 @@ function abBrut(tw) {
 function frStealth(cs, cc, n, vimp) {
   const d = D(),
     o = dOp(1);
+  if (d.mode === 'shoot' && cs + cc && rvChro()) {
+    if (vimp) return { cs, cc, l: ['Chromatospore Camouflage', 'Not cumulative with improved cover saves from Vantage terrain'] };
+    return cs + cc < n ? { cs: cs + 1, cc, l: ['Chromatospore Camouflage', '1 additional cover save'] } : null;
+  }
   if (d.mode !== 'shoot' || !(cs + cc) || !ctO(d.ds, o, 'Stealthy')) return null;
   if (vimp) return { cs, cc, l: ['Stealthy (Chapter Tactic)', 'Not cumulative with improved cover saves from Vantage terrain'] };
   if (abCamo() && ctHas(d.ds, 'Stealthy')) {
@@ -7652,7 +8318,7 @@ function abCherub() {
 function abSv() {
   const d = D(),
     O = dOptE(1);
-  return Math.max(2, (+d.sv || 4) - ((O.cvf && isT(d.ds, 'sanctifiers')) || fm(1, 'sv') ? 1 : 0) - (nArm() ? 1 : 0));
+  return Math.max(2, (+d.sv || 4) - ((O.cvf && isT(d.ds, 'sanctifiers')) || fm(1, 'sv') ? 1 : 0) - (nArm() ? 1 : 0) - (dkTakeCover() ? 1 : 0));
 }
 function frHardy() {
   const d = D();
@@ -7684,6 +8350,7 @@ function frFgt2(a, o) {
   return (frOn() && !!a.fury) || (abOn() && !!o && o.tpl === 'pers' && !a.ca && !a.fgx && a.acts[a.acts.length - 1] === l[0]);
 }
 function frCost(a, o, k, c) {
+  if (k === 'fb' && a.sli) return Math.max(0, c - 1);
   if (k === 'fb' && ctO(a.s, o, 'Mobile')) return Math.max(0, c - 1);
   return k === 'fgt' && frFgt2(a, o) ? 0 : c;
 }
@@ -7694,6 +8361,7 @@ function frTwice(a, k) {
   if (n(k) !== 1) return false;
   const o = g().ops[a.s].find(x => x.id == a.id);
   if (k === 'fgt' && frFgt2(a, o)) return true;
+  if (astartes(a.s) && tdOf(a.s).ast.fgt) return k === 'fgt' && isTeamOp(o);
   return astartes(a.s) && n(k === 'sht' ? 'fgt' : 'sht') < 2;
 }
 const SGV = [
@@ -7724,13 +8392,13 @@ function frOrator(s) {
   return id ? G.ops[s].find(o => o.id == id && !o.inc) : null;
 }
 function frActHtml(a, o) {
-  return (frOn() ? frActF(a, o) : '') + abActHtml(a, o);
+  return (frOn() ? frActF(a, o) + tmActHtml(a, o) : '') + abActHtml(a, o);
 }
 function frActF(a, o) {
   let h = '';
   const s = a.s,
     n = [];
-  if (astartes(s) && !a.ca) n.push(`<b>Astartes:</b> can perform two Shoot or two Fight actions. One of two Shoot actions needs ${esc(tdOf(s).ast.t)}.`);
+  if (astartes(s) && !tdOf(s).ast.fgt && !a.ca) n.push(`<b>Astartes:</b> can perform two Shoot or two Fight actions. One of two Shoot actions needs ${esc(tdOf(s).ast.t)}.`);
   if (ctO(s, o, 'Mobile')) n.push('<b>Mobile:</b> Fall Back costs 1 less AP; can Charge while within control range of an enemy operative.');
   if (ctO(s, o, 'Resolute')) n.push('<b>Resolute:</b> changes to its APL stat are ignored.');
   if (isT(s, 'sanctifiers') && !a.ca) {
@@ -7776,13 +8444,14 @@ function frGambit(only) {
       const opts = conf ? [conf] : al;
       h += `<div class="box"><h3 style="color:${col(s)}">${esc(pname(s))}: Ministorum Sermon</h3><p class="sm">STRATEGIC GAMBIT: select one friendly operative to be the ORATOR. If the Confessor hasn't been incapacitated, you must select it. Lasts until you use this gambit again.</p><div class="acts">${opts.map(o => `<button data-a="f:ora" data-s="${s}" data-id="${o.id}" class="${r && r.id == o.id ? 'done' : ''}">${esc(o.name)}</button>`).join('')}</div><p class="hint">${r ? 'ORATOR: ' + esc(r.name) : 'No ORATOR selected yet.'}</p></div>`;
     });
+  h += tmGambit(only);
   if (frOn() && isT(only, 'angel-of-death') && S.cfg.p[only].ct1)
     h += `<p class="sm">Chapter Tactics: <b>${esc(ctAct(only).join(', '))}</b>${ib('cts|' + only, 'Explain Chapter Tactics')}</p>`;
   return h;
 }
 /* dice section */
 function frOptHtml(w) {
-  return (frOn() ? frOptF(w) : '') + rangeHtml(w) + abOptHtml(w) + nOptHtml(w);
+  return (frOn() ? frOptF(w) + tmOptHtml(w) : '') + rangeHtml(w) + abOptHtml(w) + nOptHtml(w);
 }
 function frOptF(w) {
   const d = D(),
@@ -7876,6 +8545,11 @@ const UACT = {
   cher: [['ince', 'Incentivise']],
   dca: [['tas', 'Trained Assassin']],
   salv: [['med', 'Medikit']],
+  rvfe: [['lun', 'Toxic Lunge']],
+  rvve: [['dds', 'Distend Dorsal Sac']],
+  dkmd: [['dkm', 'Medikit']],
+  dksp: [['spo', 'Spot']],
+  dkvo: [['sig', 'Signal']],
 };
 const UTX = {
   opt: "Until the start of its next activation, whenever it's shooting, enemy operatives cannot be obscured. Not within enemy control range.",
@@ -7887,14 +8561,22 @@ const UTX = {
   das: 'A free Dash and a free Shoot action with dual autopistols (focused), in any order. Not with a Conceal order, not within enemy control range.',
   ince: 'SUPPORT. One other friendly Sanctifier visible to and within 2" (excluding Confessor, Death Cult Assassin, Miraculist and ORATOR) adds 1 to its APL stat until the end of its next activation. Not within enemy control range.',
   tas: 'Change the order of this operative. Not within enemy control range.',
+  bur: 'Underground: set it up on your Tunnel, also within control range of enemy operatives; its Move stat is 2" lower until the end of the activation or counteraction. In the killzone and on your Tunnel: remove it, it is underground now. Not while it carries a marker.',
+  lun: 'One enemy operative visible to and within 2" (one within its control range, if there is any) suffers D3+2 damage and gains a Poison token. Underground: one enemy operative on your Tunnel.',
+  dds: 'Its venom bolt has Lethal 5+, 1 more Atk and no Range limit, until it has shot with it, performs this action again or burrows.',
+  dkm: 'One friendly Death Korps operative within its control range regains up to 2D3 lost wounds, but not one that was saved by Medic! in this Turning Point. Not within enemy control range.',
+  spo: 'SUPPORT. One enemy operative visible to it: until the end of the Turning Point, Death Korps operatives within 3" of the Spotter have Seek Light against it, and it cannot be obscured. Not within enemy control range.',
+  sig: 'SUPPORT. One other friendly Death Korps operative visible to and within 6" adds 1 to its APL stat until the end of its next activation. Not within enemy control range.',
   med: 'One friendly Sanctifier within its control range regains up to 2D3 lost wounds. Not within enemy control range.',
 };
 function uaInfo(k) {
-  const n = Object.values(UACT).flat().find(x => x[0] === k);
+  const n = Object.values(UACT).concat(Object.values(UACTT)).flat().find(x => x[0] === k);
   return n ? { t: n[1], s: 'Unique action · 1AP', h: `<p>${esc(UTX[k])}</p>` } : null;
 }
 function uaWhy(a, o, k) {
   if (stopped(a, 'ua:' + k)) return STOP;
+  if (o.ug && !/^(bur|lun)$/.test(k)) return UGWHY;
+  if (rvUaWhy(a, o, k)) return rvUaWhy(a, o, k);
   if (a.acts.some(x => x[0] === 'ua:' + k || (k === 'fla' && x[2] === 'Flail'))) return 'Already used this activation';
   if ((k === 'fla' || k === 'das') && o.order === 'C') return 'Not with a Conceal order';
   if (k === 'fla' && a.acts.filter(x => x[0] === 'fgt').length && !frTwice(a, 'fgt')) return 'Already fought';
@@ -7920,6 +8602,9 @@ function uaTargets(a, o, k) {
     return alive(s).filter(x => x.id != o.id && isTeamOp(x) && !/^(conf|dca|mira)$/.test(x.tpl) && !(r && r.id == x.id));
   }
   if (k === 'med') return alive(s).filter(isTeamOp);
+  if (k === 'lun' || k === 'spo') return foeSides(s, a.ctrl).flatMap(f => G.ops[f].filter(inKz));
+  if (k === 'dkm') return dkOps(s).filter(x => x.mdTP !== G.tp);
+  if (k === 'sig') return dkOps(s).filter(x => x.id != o.id);
   return [];
 }
 function abActHtml(a, o) {
@@ -7985,6 +8670,7 @@ function abOptHtml(w) {
   if (o && o.tpl === 'cher' && w && shoot && !atkFar())
     n.push('<b>Cherub:</b> with a Conceal order and in cover it cannot be selected as a valid target (except within 2").');
   if (o && o.tpl === 'dca' && !shoot) n.push('<b>Bladed Stance:</b> can resolve one of its successes before the normal order; that success must block.');
+  if (o && o.tpl === 'dkbr' && !shoot) n.push('<b>Bruiser:</b> if incapacitated during the Fight action, it can strike with one of its unresolved successes before it is removed.');
   if (o && o.tpl === 'pers' && !shoot)
     n.push('<b>Fanatical Retribution:</b> if incapacitated during the Fight action, it can strike with one of its unresolved successes before it is removed.');
   if (n.length) h += `<p class="hint">${n.join(' ')}</p>`;
@@ -8025,6 +8711,7 @@ function abPendHtml() {
   if (p.k === 'carry') return box(`<p class="sm">${esc(p.txt)}</p><div class="row"><button class="pri" data-a="f:pendx" data-i="${i}">Marker placed</button></div>`);
   if (p.k === 'harm') return box(harmHtml(p, i));
   if (p.k === 'last') return box(lastAsk(p, i));
+  if (p.k === 'dkm') return box(`<h3 style="color:${col(p.s)}">${esc(pname(p.s))}: use Medic!?${nib('Medic!', p.s)}</h3><p class="sm">${esc(p.txt)}</p><div class="row"><button class="pri" data-a="f:pend" data-i="${i}">Use Medic!</button>${no('No')}</div>`);
   if (p.k === 'op' || p.k === 'opr') return box(opPendHtml(p));
   if (p.k === 'ploy') {
     const x = S.cfg.p[p.s].ploys.find(y => y.n === p.n);
@@ -8210,14 +8897,18 @@ function onFrClick(k, t) {
         kk = t.dataset.k;
       if (o && EQACT[kk]) return eaDo(a, o, kk);
       if (!o || uaWhy(a, o, kk)) return false;
-      const n = (UACT[o.tpl].find(x => x[0] === kk) || [0, kk])[1];
+      const n = (uaOf(a.s, o).find(x => x[0] === kk) || [0, kk])[1];
       push();
-      actAdd(kk === 'fla' ? 'fgt' : 'ua:' + kk, 1, n);
+      actAdd(kk === 'fla' ? 'fgt' : 'ua:' + kk, apOf(a, uaCost(a, kk)), n);
       a.uaPick = null;
       log(o.name + ': ' + n);
       if (kk === 'opt') {
         o.optics = 1;
         a.uaM = 'Optics active until its next activation';
+      } else if (kk === 'bur') rvBurrow(a, o);
+      else if (kk === 'dds') {
+        o.dds = 1;
+        a.uaM = 'Venom bolt: Lethal 5+, +1 Atk, no Range limit';
       } else if (kk === 'fla') harmAsk('flail', a.s, o);
       else if (kk === 'gfu') {
         o.gore--;
@@ -8275,7 +8966,17 @@ function onFrClick(k, t) {
       } else if (kk === 'ince') {
         x.incv = 1;
         m = x.name + ': +1 APL until the end of its next activation';
-      } else if (kk === 'med') {
+      } else if (kk === 'sig') {
+        x.incv = 1;
+        x.incvN = 'Signal';
+        m = x.name + ': Signal, +1 APL until the end of its next activation';
+      } else if (kk === 'spo') {
+        harmTok(s, x, 'spot');
+        m = 'Spot: ' + x.name;
+      } else if (kk === 'lun') {
+        d3Add(a, { k: 'lun', s, id: x.id, lab: 'Toxic Lunge: ' + x.name + ' suffers D3+2 damage' });
+        m = 'Toxic Lunge against ' + x.name;
+      } else if (kk === 'med' || kk === 'dkm') {
         d3Add(a, { k: 'med', n: 2, s: a.s, id: x.id, lab: 'Medikit: ' + x.name + ' regains 2D3 lost wounds' });
         m = 'Medikit on ' + x.name;
       }
@@ -8356,6 +9057,7 @@ function onFrClick(k, t) {
           log(x.name + ': Incite the Hunt, Gore Tank increases');
         }
       } else if (p.k === 'last') lastStart(p);
+      else if (p.k === 'dkm') dkMedicDo(p);
       return true;
     }
     case 'pendx': {
@@ -8364,6 +9066,12 @@ function onFrClick(k, t) {
         const p = (G.pend || []).splice(+t.dataset.i, 1)[0];
         if (p && p.k === 'carry') tokCarry(p.s, fo(p.s, p.n), 0);
         if (p && p.k === 'harm') harmOff(p);
+        /* no Medic!: now the other questions about its loss follow */
+        if (p && p.k === 'dkm') {
+          const x = fo(p.s, p.op);
+          x.mdNo = 1;
+          x.iq = 0;
+        }
       }
       return true;
     }
@@ -8377,12 +9085,13 @@ function onFrClick(k, t) {
       mineAsk(s, t.dataset.id);
       return true;
   }
-  return false;
+  return tmClick(k, t);
 }
+const fanName = s => (abO(s, 'dkbr') ? 'Bruiser' : 'Fanatical Retribution');
 function abFanat(F, W, un) {
   if (!abOn() || F.fanatUsed) return null;
   for (const s of [0, 1]) {
-    if (W[s] - F.dmg[s] <= 0 && un(s) && W[1 - s] - F.dmg[1 - s] > 0 && abO(s, 'pers')) return s;
+    if (W[s] - F.dmg[s] <= 0 && un(s) && W[1 - s] - F.dmg[1 - s] > 0 && (abO(s, 'pers') || abO(s, 'dkbr'))) return s;
   }
   return null;
 }
@@ -8392,7 +9101,7 @@ function abFightHint(F, s) {
   let h = '';
   if (abOn() && F.fanat === s)
     h +=
-      '<p class="hint"><b>Fanatical Retribution:</b> before it\'s removed, the Persecutor strikes with one of its unresolved successes.</p>';
+      `<p class="hint"><b>${fanName(s)}:</b> before it's removed, it strikes with one of its unresolved successes.</p>`;
   if (F.bs === s) h += `<p class="hint"><b>${bsName(s)}:</b> use this success to block.</p>`;
   /* before the normal order begins, and only if there is something to block */
   const B = F.go || F.bs != null ? [] : [0, 1].filter(i => bsName(i) && !(F.bsd || []).includes(i) && F.tok[i].some(t => !t.u && fBlocks(F, i, t).length));
@@ -8403,6 +9112,7 @@ function abFightHint(F, s) {
 function abEndAct(o) {
   if (o && o.incvA) {
     delete o.incv;
+    delete o.incvN;
     delete o.incvA;
   }
   /* APL −1 that was there when the activation started ends now */
@@ -8517,6 +9227,721 @@ function opInfo(pk, n) {
   h += `<p class="hint">Each player scores no more than 6VP from one op.</p><p class="hint isrc">${lnk(P.url, P.n + ' on Wahapedia')} · ${xlnk(GWDL, 'Official downloads and update logs')}</p>`;
   return { t: n, s: c ? `Crit Op · ${esc(P.n)}` : `Tac Op · ${esc(tc[0])} · ${esc(P.n)}`, h };
 }
+/* rules/raveners: Raveners: underground, Burrow, Tunnel, two Fight actions, Subterranean Ambush, poison and what else the tracker does for this kill team */
+/* o.ug = 1 while it is underground (not in the killzone: inKz), o.burTP = Turning Point of its last Burrow action, a.bur = 'up' or 'down' in this activation,
+   G.tun[s] = number of the last Tunnel marker (0-4), o.dds = Distend Dorsal Sac is active. Everything about the Tunnel itself is asked, the tracker knows no positions */
+const isRv = s => frOn() && isT(s, 'raveners');
+const UGWHY = 'underground: only Burrow';
+/* Burrow is a unique action of the whole kill team; free while counteracting, as long as no mission action was performed */
+const rvMis = a => a.acts.some(x => /^(mis|pick|place|op:)/.test(x[0]));
+const rvBurCost = a => (a.ca && !a.int && !rvMis(a) ? 0 : 1);
+function rvUaWhy(a, o, k) {
+  if (k === 'bur') return !o.ug && (o.tok || {}).carry ? 'carries a marker' : '';
+  if (k === 'lun') return a.bstr ? 'not together with Burrowing Strike' : '';
+  return '';
+}
+/* the operative goes underground or comes up. Its place on the map is no longer true */
+function rvBurrow(a, o) {
+  const up = !!o.ug;
+  o.ug = up ? 0 : 1;
+  o.burTP = g().tp;
+  delete o.dds;
+  delete o.at;
+  a.bur = up ? 'up' : 'down';
+  a.cr = up ? null : 0;
+  a.uaM = up
+    ? `Set it up on your Tunnel${a.ca ? ', no more than 2" from the place where it went underground during this counteraction' : ''}, also within control range of enemy operatives. Its Move stat is 2" lower until the end of the ${a.ca ? 'counteraction' : 'activation'}.`
+    : 'Remove it from the killzone: it is underground now.';
+  log(`${o.name}: ${up ? 'comes up on the Tunnel' : 'is underground'}`);
+}
+/* Writhe Out of Sight in the Gambit step, off = taken back */
+function rvWrithe(o, off) {
+  if (off) {
+    delete o.ug;
+    delete o.burTP;
+    return;
+  }
+  o.ug = 1;
+  o.burTP = g().tp;
+  delete o.at;
+  delete o.dds;
+}
+/* ---------- set up: up to all but two of them start underground ---------- */
+const rvMaxUg = s => Math.max(0, g().ops[s].filter(isTeamOp).length - 2);
+const rvSetup = () =>
+  [0, 1]
+    .filter(s => isRv(s) && !gbNpo(s))
+    .map(s => {
+      const L = g().ops[s].filter(o => isTeamOp(o) && !o.inc),
+        n = L.filter(o => o.ug).length;
+      return `<div class="box" style="border-color:${col(s)}"><h3 style="color:${col(s)}">${esc(pname(s))}: who starts underground?${nib('Burrow', s)}</h3><p class="sm">The first two Raveners are set up as normal. Each further one can start underground: tap it (${n} of max. ${rvMaxUg(s)}). When everybody is set up, place Tunnel marker 0 on the floor, wholly within your drop zone and touching your killzone edge.</p><div class="acts">${L.map(
+        o => `<button data-a="f:ugs" data-s="${s}" data-id="${esc(o.id)}" class="${o.ug ? 'on' : ''}" aria-pressed="${!!o.ug}" ${!o.ug && n >= rvMaxUg(s) ? 'disabled' : ''}>${esc(o.name)}<i>${o.ug ? '✓ underground' : 'in the killzone'}</i></button>`,
+      ).join('')}</div></div>`;
+    })
+    .join('');
+/* the end of the battle */
+function rvLost() {
+  g().ops.flat().forEach(o => {
+    if (!o.ug || o.inc) return;
+    Object.assign(o, { ug: 0, w: 0, inc: true, iq: 1 });
+    log(o.name + ' is still underground: incapacitated');
+  });
+}
+/* ---------- STRATEGIC GAMBITS: next Tunnel marker, Synaptic Link ---------- */
+const gmUsed = (s, k) => (((g().gm || [])[s] || {})[k] || 0) === g().tp;
+function gmUse(s, k) {
+  const G = g();
+  G.gm = G.gm || [{}, {}];
+  G.gm[s][k] = G.tp;
+  gbUsed(s);
+}
+function rvGambit(s) {
+  const G = g(),
+    n = ((G.tun || [])[s] || 0) + 1,
+    P = abOn() && alive(s).find(o => o.tpl === 'rvpr');
+  let h = '';
+  if (G.tp <= 4 && n <= 4)
+    h += `<div class="box"><h3>Tunnel${nib('Tunnel', s)}</h3>${gmUsed(s, 'tun') ? `<p class="sm">Tunnel marker ${n - 1} was placed in this Turning Point.</p>` : `<p class="sm">Place Tunnel marker ${n} on the killzone floor, wholly within 5" of marker ${n - 1}.</p><div class="row"><button data-a="f:tun" data-s="${s}">Tunnel marker ${n} placed</button></div>`}</div>`;
+  if (P)
+    h += `<div class="box"><h3>Synaptic Link${nib('Synaptic Link', s)}</h3>${gmUsed(s, 'syn') ? '<p class="sm">Used in this Turning Point.</p>' : `<p class="sm">D6: ${G.tp * 2 > 6 ? '' : `${G.tp * 2} or more gives 1CP. `}${G.tp > 1 ? `Less than ${G.tp}: ${esc(P.name)} suffers the result as damage.` : ''}</p>${d3Html('Synaptic Link', 'syn|' + s, { d: 6 })}`}</div>`;
+  return h;
+}
+function rvSynapse(s, r) {
+  const G = g(),
+    P = alive(s).find(o => o.tpl === 'rvpr');
+  if (!P || gmUsed(s, 'syn')) return;
+  if (r >= 2 * G.tp) G.cp[s]++;
+  else if (r < G.tp) hurt(P, r, 'Synaptic Link');
+  const t = `Synaptic Link: D6 = ${r}, ${r >= 2 * G.tp ? '+1CP' : r < G.tp ? r + ' damage' : 'no effect'}`;
+  log(pname(s) + ': ' + t);
+  toast(t);
+  gmUse(s, 'syn');
+}
+/* ---------- Heightened Senses: once per battle the own dice of the initiative roll-off again, before any initiative card ---------- */
+function rvSenses() {
+  const G = g(),
+    d = (G.ro && G.ro.d) || [];
+  if (G.step !== 'init' || d[0] == null || d[1] == null || G.ro.cd) return '';
+  return [0, 1]
+    .filter(s => isRv(s) && !gbNpo(s) && eqHas(s, 'Heightened Senses') && !(G.hs || [])[s] && G.ops[s].some(o => o.ug && !o.inc))
+    .map(s => `<div class="row nwr" style="margin:8px 0"><button data-a="f:hs" data-s="${s}">${esc(pname(s))}: Heightened Senses, re-roll the ${d[s]}</button>${nib('Heightened Senses', s)}</div><p class="hint">Only if an enemy operative is within 5" of your Tunnel.</p>`)
+    .join('');
+}
+/* ---------- an activation begins ---------- */
+function rvStart(a, o) {
+  if (a.ca || !frOn()) return;
+  if (o.tok && o.tok.rpois) d3Add(a, { k: 'rpo', lab: 'Ravener Poison: D3 damage' });
+  if (isRv(a.s) && isTeamOp(o) && eqHas(a.s, 'Metamorphic Flesh') && o.w < o.mw) d3Add(a, { k: 'mfl', lab: 'Metamorphic Flesh: regain D3 lost wounds' });
+}
+/* results of its D3 rolls; true = handled */
+function rvD3(a, o, q, r) {
+  const G = g();
+  if (q.k === 'rpo') {
+    const w0 = o.w;
+    harmDmg(a.s, o, r, 'Ravener Poison');
+    a.bk.hurt = (a.bk.hurt || 0) + w0 - o.w;
+    a.rpM = `Ravener Poison: ${r} damage.`;
+    /* no dice for an operative that is gone */
+    if (o.inc) a.d3s = [];
+  } else if (q.k === 'mfl') {
+    const n = Math.min(r, o.mw - o.w);
+    o.w += n;
+    a.bk.heal = (a.bk.heal || 0) + n;
+    a.rpM = [a.rpM, `Metamorphic Flesh: ${n} wounds regained.`].filter(Boolean).join(' ');
+    log(o.name + ': Metamorphic Flesh, ' + n + ' wounds regained');
+  } else if (q.k === 'lun') {
+    const x = G.ops[q.s].find(y => y.id == q.id);
+    harmDmg(q.s, x, r + 2, 'Toxic Lunge');
+    if (!x.inc) harmTok(q.s, x, 'rpois');
+    a.uaM = `Toxic Lunge: ${r + 2} damage to ${x.name}${x.inc ? ', incapacitated' : ' and a Poison token'}`;
+    if (x.inc) a.cr = null;
+  } else return false;
+  return true;
+}
+/* ---------- texts and buttons of the active Ravener ---------- */
+function rvActHtml(a, o) {
+  const n = [];
+  let h = '';
+  if (a.rpM) h += `<p class="sm">${esc(a.rpM)}</p>`;
+  if (!isRv(a.s) || !isTeamOp(o)) return h;
+  if (!a.ca) n.push('<b>Predatory Instincts:</b> can perform two Fight actions.');
+  else n.push('<b>Predatory Instincts:</b> one Burrow action is free, unless it performs a mission action.');
+  if (o.ug) n.push('It is underground.');
+  h += `<p class="hint">${n.join(' ')}</p>`;
+  if (a.amb && !a.amb.ok) h += `<p class="sm"><b>Subterranean Ambush:</b> it must shoot or fight ${esc(opAt(a.amb.s, a.amb.id).name)} before any other operative. If it does not, its ${a.ca ? 'counteraction' : 'activation'} is cancelled and the rule was not used.</p>`;
+  return h;
+}
+/* counteracting: the order can change first; that alone also counts as counteracting */
+const rvOrder = (a, o) =>
+  a.ca && !a.int && isRv(a.s) && isTeamOp(o)
+    ? `<p class="sm asum"><span>Order: ${ordSym(o.order)} <b>${ORDN[o.order]}</b></span>${a.acts.length ? '' : `<button class="mini" data-a="f:pord">Change to ${ORDN[o.order === 'E' ? 'C' : 'E']}</button>`}</p>`
+    : '';
+/* ---------- Subterranean Ambush interrupts an enemy activation ----------
+   a.amb = {act, dice, pend: what was interrupted, s, id: the enemy operative, bk: the Tremorscythe before it, ok: it has shot or fought that operative} */
+function rvAmbush(a, o) {
+  const G = g(),
+    x = a.acts[a.acts.length - 1];
+  if (!abOn() || a.ca || a.int || a.amb || !x || !/^(rep|dash|fb|chg|free|ua:das)$/.test(x[0]) || nem()) return '';
+  return foeSides(a.s, a.ctrl)
+    .filter(isRv)
+    .map(s => {
+      const t = G.ops[s].find(y => y.tpl === 'rvtr' && y.ug && !y.inc && !tokUsed(y, 'amb') && (y.st === 'R' || !y.ca));
+      return t
+        ? `<div class="row nwr" style="margin:8px 0"><button data-a="f:amb" data-s="${s}" data-id="${esc(t.id)}">Subterranean Ambush (${esc(pname(s))}): ${esc(t.name)} ${t.st === 'R' ? 'is activated' : 'counteracts'} now</button>${nib('Subterranean Ambush', s)}</div><p class="hint">Only if ${esc(o.name)} moved more than 2" with its last action and ended within 2" of the Tunnel.</p>`
+        : '';
+    })
+    .join('');
+}
+function rvAmbStart(s, t) {
+  const G = g(),
+    a = G.act,
+    bk = JSON.stringify(t),
+    I = { act: a, dice: S.dice, pend: G.pend || [], s: a.s, id: a.id, bk };
+  log(`${t.name}: Subterranean Ambush`);
+  G.pend = [];
+  G.act = null;
+  S.dice = JSON.parse(JSON.stringify(S.dice || null));
+  Object.assign(D(), { res: null, fx: {}, dop: '' });
+  startAct(s, t.id, t.st !== 'R', 1);
+  if (!G.act) return;
+  G.act.amb = I;
+  tokUse(t, 'amb');
+}
+/* its activation is over: what was interrupted goes on, and after that the opponent is up again */
+function rvAmbEnd() {
+  const G = g(),
+    a = G.act,
+    I = a.amb,
+    t = opAt(a.s, a.id);
+  if (!I.ok && t && !t.inc) {
+    Object.keys(t).forEach(k => delete t[k]);
+    Object.assign(t, JSON.parse(I.bk));
+    log(`${t.name}: Subterranean Ambush is cancelled, the rule was not used`);
+    toast('Subterranean Ambush cancelled: it did not shoot or fight that operative.');
+  } else if (t) {
+    if (a.ca) t.ca = true;
+    else {
+      t.st = 'X';
+      abEndAct(t);
+    }
+    I.act.nx = I.act.s;
+  }
+  G.act = I.act;
+  S.dice = I.dice;
+  G.pend = I.pend.concat(G.pend || []);
+  const x = actOp();
+  if (x && x.inc) {
+    log(x.name + ': the activation ends');
+    actGone();
+  }
+}
+/* the attack against the operative that it ambushes */
+function rvAmbHit() {
+  const a = g().act;
+  if (a && a.amb && D().ds === a.amb.s && D().dop == a.amb.id) a.amb.ok = 1;
+}
+const rvAmbOnly = l => {
+  const a = g().act;
+  return a && a.amb && !a.amb.ok ? l.filter(([s, o]) => s === a.amb.s && o.id == a.amb.id) : l;
+};
+/* ---------- dice helper ---------- */
+/* side (0 attacker, 1 defender) stands on its Tunnel: box in the dice helper */
+const rvOn = side => !FRM && isRv(side ? D().ds : D().as) && !noFac(side);
+const rvTun = side => rvOn(side) && !!dOpt(side).tun;
+const rvVenom = w => /^venom bolt/i.test(w.n || '');
+function rvRl(side, o, k, w) {
+  const d = D(),
+    a = frActOf();
+  if (!rvOn(side)) return 0;
+  if (d.mode === 'fight' && !side && ployDice(0, 'raveners', 'Death From Below')) {
+    if (k === 'bal' && a && a.bur) return 1;
+    if (k === 'cea' && rvTun(0)) return 1;
+  }
+  if (k !== 'leth' || !abOn() || !o) return 0;
+  if (o.dds && !side && d.mode === 'shoot' && rvVenom(w)) return 5;
+  const x = dOp(1 - side);
+  return o.tpl === 'rvwa' && x && (x.w < x.mw || x.fbTP === g().tp) ? 5 : 0;
+}
+function rvNotes(side, o, w) {
+  const L = [];
+  if (!rvOn(side)) return L;
+  if (D().mode === 'fight' && !side && ployDice(0, 'raveners', 'Death From Below')) {
+    if (rvRl(0, o, 'bal', w)) L.push(['Death From Below', 'Burrow in this activation: Balanced']);
+    if (rvTun(0)) L.push(['Death From Below', 'On the Tunnel: Ceaseless']);
+  }
+  if (abOn() && o && o.dds && !side && D().mode === 'shoot' && rvVenom(w)) L.push(['Distend Dorsal Sac', 'Venom bolt: Lethal 5+, +1 Atk, no Range limit']);
+  else if (rvRl(side, o, 'leth', w)) L.push(['Instinctive Behaviour', 'Wounded enemy operative or Fall Back in this Turning Point: Lethal 5+']);
+  return L;
+}
+const rvAtk = (side, w) => {
+  const o = !side && D().mode === 'shoot' && abOn() && !FRM && dOp(0);
+  return o && o.dds && rvVenom(w) ? 1 : 0;
+};
+function rvRr(grp, add, side, s, o) {
+  if (grp !== 'd' || !isRv(s) || !ployOn(s, 'Whipcord Emergence')) return;
+  if (rvTun(1)) add('whv', 'Whipcord Emergence (on the Tunnel)', 'val', 'Strategy Ploy. Any defence dice of one result.');
+  if (o && o.burTP === g().tp) add('whi', 'Whipcord Emergence (Burrow)', 'one', 'Strategy Ploy. One defence dice.');
+}
+/* Tunnel Lurkers: in cover as if Light terrain were intervening */
+const rvLurk = () => D().mode === 'shoot' && (FRM ? !!fm(1, 'lurk') : rvTun(1) && ployDice(1, 'raveners', 'Tunnel Lurkers'));
+const rvCover = c => (c.cover === 'none' && !c.near2 && rvLurk() ? Object.assign({}, c, { cover: 'light' }) : c);
+const rvChro = () => (FRM ? !!fm(1, 'chro') : rvOn(1) && eqHas(D().ds, 'Chromatospore Camouflage'));
+/* the side that is hit in a fight: Acid Blood */
+const rvAcid = side => (FRM ? !!fm(side, 'acid') : rvOn(side) && eqHas(side ? D().ds : D().as, 'Acid Blood'));
+/* Crush: roll-off with each strike. Returns [additional damage, text] */
+function rvCrush(w, o) {
+  if (!(w.x || []).includes('Crush')) return null;
+  const x = dOp(o),
+    p = x && x.mw <= 9 ? 1 : 0,
+    a = d6() + p,
+    b = d6(),
+    n = Math.max(0, Math.min(3, a - b));
+  return [n, `Crush: ${a}${p ? ' (with +1)' : ''} against ${b}, ${n ? '+' + n + ' damage' : 'no additional damage'}.`];
+}
+/* Neuropredatory Crest: the enemy Prime is within 3" of the operative that rolls on this side */
+const rvCrestAsk = side => {
+  const e = side ? D().as : D().ds;
+  return !FRM && abOn() && e !== (side ? D().ds : D().as) && isRv(e) && g() && g().ops[e].some(o => o.tpl === 'rvpr' && inKz(o));
+};
+const rvCrest = side => {
+  const x = dOp(1 - side);
+  return rvCrestAsk(side) && ((D().mode === 'fight' && !!x && x.tpl === 'rvpr') || !!dOpt(side).crest);
+};
+/* boxes below the weapon */
+function rvOptHtml(w) {
+  const d = D(),
+    s = w ? d.ds : d.as,
+    L = [],
+    b = (k, n, t, x) => `<label class="ckl"><input type="checkbox" data-df="opt.${w}.${k}" ${dOpt(w)[k] ? 'checked' : ''}> ${n} ${t} ${nib(n, x)}</label>`;
+  if (rvOn(w) && (w || d.mode === 'fight')) L.push(b('tun', 'Tunnel', `${esc((dOp(w) || {}).name || 'The operative')} is on your Tunnel`, s).replace('> Tunnel ', '> '));
+  if (rvCrestAsk(w) && !(d.mode === 'fight' && (dOp(1 - w) || {}).tpl === 'rvpr')) L.push(b('crest', 'Neuropredatory Crest', 'the Ravener Prime is within 3": no re-rolls', w ? d.as : d.ds));
+  return L.length ? `<div class="row" style="margin-top:6px">${L.join('')}</div>` : '';
+}
+/* the token comes only from critical successes that inflict damage. s = owner of the weapon */
+function rvPoison(s, o, crit) {
+  if (!crit || o.tok.rpois) return;
+  o.tok.rpois = 1;
+  log(o.name + ' gains a Ravener Poison token');
+}
+/* rules/death-korps: Death Korps: Guardsmen Orders, activations one after the other, Medic!, Spotter, Sapper and what else the tracker does for this kill team */
+/* The orders are tokens of the operatives (rules/tokens): aim, fix, dig, mov. G.dko = order that is being issued:
+   {s: player, by: id of the operative that issues it, src: 'gam' gambit or 'ploy', k: order, ids: who receives it, one: Comm-Beads, vox: question of the Vox-operator} */
+const isDk = s => frOn() && isT(s, 'death-korps');
+const DKO = { aim: 'Take Aim!', fix: 'Fix Bayonets!', dig: 'Dig In!', mov: 'Move! Move! Move!' };
+const dkOps = s => alive(s).filter(o => inKz(o) && isTeamOp(o));
+const dkHas = (o, k) => !!(o && (o.tok || {})[k]);
+const dkAll = o => Object.keys(DKO).every(k => dkHas(o, k));
+/* only the most recent order counts, except for an operative that has received all of them (In Life, Shame) */
+function dkGive(o, k) {
+  o.tok = o.tok || {};
+  if (dkAll(o)) return;
+  Object.keys(DKO).forEach(x => delete o.tok[x]);
+  o.tok[k] = 1;
+}
+/* who can issue an order as a STRATEGIC GAMBIT: the Watchmaster, after its loss the Confidant (Second in Command) */
+const dkLeader = s => {
+  const L = dkOps(s);
+  return L.find(o => o.tpl === 'dkwm') || (abOn() && g().ops[s].some(o => o.tpl === 'dkwm' && o.inc) && L.find(o => o.tpl === 'dkco')) || null;
+};
+function dkIssue(s, by, src) {
+  g().dko = { s, by, src, k: null, ids: null };
+}
+function dkoHtml() {
+  const G = g(),
+    q = G.dko,
+    o = q && opAt(q.s, q.by);
+  if (!q || !o) return '';
+  const box = h => `<div class="box" style="border-color:${col(q.s)}"><h3 style="color:${col(q.s)}">Guardsman Order of ${esc(o.name)}${nib('Guardsmen Orders', q.s)}</h3>${h}</div>`,
+    L = dkOps(q.s),
+    no = q.src === 'gam' ? '<button data-a="f:dko" data-v="x">Cancel</button>' : '';
+  if (q.vox)
+    return box(
+      `<h4 class="ask">Does ${esc(opAt(q.s, q.vox).name)} relay ${esc(DKO[q.k])}?</h4><p class="sm">Then all friendly Death Korps operatives in the killzone receive it, and its own APL stat is 1 lower until the end of its next activation. Not while it is within control range of an enemy operative.</p><div class="row"><button class="pri" data-a="f:dko" data-v="vy">Relay the order</button><button data-a="f:dko" data-v="vn">No</button></div>`,
+    );
+  if (!q.k) return box(`<h4 class="ask">Which order?</h4><div class="acts">${Object.entries(DKO).map(([k, n]) => `<span class="pw"><button data-a="f:dko" data-v="k:${k}">${n}</button>${nib(n, q.s)}</span>`).join('')}</div>${no ? `<div class="row">${no}</div>` : ''}`);
+  const b = x => `<button data-a="f:dko" data-v="i:${esc(x.id)}" class="${q.ids.includes(x.id) ? 'on' : ''}" aria-pressed="${q.ids.includes(x.id)}">${esc(x.name)}<i>${q.ids.includes(x.id) ? '✓ receives it' : 'no'}</i></button>`;
+  return box(
+    `<h4 class="ask">${esc(DKO[q.k])} ${q.one ? 'Which operative receives it?' : `Who is within 6" of ${esc(o.name)}?`}</h4><p class="sm">${q.one ? 'Comm-Beads: one operative of your choice, at any distance.' : 'Everybody is marked. Tap the operatives that are further away.'}</p><div class="acts">${L.map(b).join('')}</div><div class="row" style="margin-top:8px"><button class="pri" data-a="f:dko" data-v="ok" ${q.ids.length ? '' : 'disabled'}>Issue the order</button>${eqHas(q.s, 'Comm-Beads') ? `<button data-a="f:dko" data-v="one">${q.one ? 'All within 6" instead' : 'Comm-Beads: only one operative'}</button>` : ''}<button data-a="f:dko" data-v="b">Another order</button>${no}</div>`,
+  );
+}
+function dkoTap(v) {
+  const G = g(),
+    q = G.dko;
+  if (!q) return false;
+  const L = dkOps(q.s);
+  push();
+  if (v === 'x') G.dko = null;
+  else if (v === 'b') Object.assign(q, { k: null, one: 0 });
+  else if (v.startsWith('k:')) Object.assign(q, { k: v.slice(2), ids: L.map(o => o.id), one: 0 });
+  else if (v === 'one') {
+    q.one = q.one ? 0 : 1;
+    q.ids = q.one ? [] : L.map(o => o.id);
+  } else if (v.startsWith('i:')) {
+    const o = L.find(x => String(x.id) === v.slice(2));
+    if (!o) return true;
+    q.ids = q.one ? [o.id] : q.ids.includes(o.id) ? q.ids.filter(x => x !== o.id) : q.ids.concat(o.id);
+  } else if (v === 'ok' && q.k && q.ids.length) {
+    const to = L.filter(o => q.ids.includes(o.id)),
+      vox = abOn() && to.find(o => o.tpl === 'dkvo' && !tokUsed(o, 'relay'));
+    to.forEach(o => dkGive(o, q.k));
+    log(`${opAt(q.s, q.by).name}: ${DKO[q.k]} for ${to.length === L.length ? 'everybody' : to.map(o => o.name).join(', ')}`);
+    if (vox && to.length < L.length) q.vox = vox.id;
+    else dkoEnd();
+  } else if (v === 'vy') {
+    const x = opAt(q.s, q.vox);
+    L.forEach(o => dkGive(o, q.k));
+    tokUse(x, 'relay');
+    apeAdd(x, 'relay');
+    if (actOp() === x && x.ape && !g().act.ca) x.ape.relay.a = g().act.acts.length ? 0 : 1;
+    log(`${x.name}: Relay Orders, ${DKO[q.k]} for everybody`);
+    dkoEnd();
+  } else if (v === 'vn') dkoEnd();
+  return true;
+}
+function dkoEnd() {
+  const G = g(),
+    q = G.dko;
+  G.dko = null;
+  if (q.src !== 'gam') return;
+  if (opAt(q.s, q.by).tpl === 'dkco') (G.sic = G.sic || [0, 0])[q.s] = 1;
+  gmUse(q.s, 'ord');
+}
+/* ---------- STRATEGIC GAMBITS ---------- */
+const dkGas = s => (((g() && g().gasTP) || [])[s] || 0) === g().tp && g().tp > 0;
+/* the enemy operative of Bring it Down!; it stays selected until the gambit is used again */
+const dkBring = o => ((g() && g().btd) || []).some((id, s) => id && id == o.id && isDk(s) && abOn());
+function dkGambit(s) {
+  const G = g(),
+    ld = dkLeader(s),
+    wm = abOn() && dkOps(s).find(o => o.tpl === 'dkwm'),
+    used = '<p class="sm">Used in this Turning Point.</p>',
+    box = (n, h) => `<div class="box"><h3>${esc(n)}${nib(n, s)}</h3>${h}</div>`;
+  if (G.dko && G.dko.s === s) return dkoHtml();
+  let h = '';
+  if (ld) h += box('Guardsmen Orders', gmUsed(s, 'ord') ? used : `<p class="sm">${esc(ld.name)} issues one order to friendly operatives within 6", until the end of the Turning Point.</p><div class="row"><button data-a="f:dkg" data-s="${s}">Issue an order</button></div>`);
+  if (wm)
+    h += box(
+      'Bring it Down!',
+      gmUsed(s, 'btd')
+        ? used
+        : `<p class="sm">Select one enemy operative: your weapons have Punishing against it.${(G.btd || [])[s] ? ' It replaces the one selected before.' : ''}</p><div class="acts">${foeSides(s)
+            .flatMap(f => G.ops[f].filter(inKz))
+            .map(o => `<button data-a="f:btd" data-s="${s}" data-id="${esc(o.id)}">${esc(o.name)}<i>${o.w}/${o.mw} W</i></button>`)
+            .join('')}</div>`,
+    );
+  if (eqHas(s, 'Chronometer') && !(G.chr || [])[s] && G.tp < 3)
+    h += box('Chronometer', dkRegr(s) ? '<p class="sm">Not in the same Turning Point as Regroup.</p>' : `<p class="sm">Once per battle: operatives wholly within your territory perform a free Dash towards the enemy.</p><div class="row"><button data-a="f:chr" data-s="${s}">Use the Chronometer</button></div>`);
+  if (eqHas(s, 'Gas Bombardment') && !(G.gasTP || [])[s])
+    h += box('Gas Bombardment', `<p class="sm">Once per battle: place the Gas marker, not underneath Vantage terrain. Operatives within 3" of it have APL −1.</p><div class="row"><button data-a="f:gasm" data-s="${s}">Gas marker placed</button></div>`);
+  return h;
+}
+const dkRegr = s => ployOn(s, 'Regroup');
+/* ---------- an activation begins, goes on and ends ---------- */
+/* who has to be activated next, before the opponent: G.force = {s, id} (Directive) or {s, tpl} (Group Activation) */
+const dkForce = s => {
+  const F = g() && g().force;
+  if (!F || F.s !== s) return null;
+  const l = ready(s).filter(o => (F.id ? o.id == F.id : o.tpl === F.tpl));
+  return l.length ? l : null;
+};
+const readyNow = s => dkForce(s) || ready(s);
+const forceHtml = s => {
+  const F = g().force;
+  return dkForce(s) ? `<p class="hint"><b>${F.id ? 'Directive' : 'Group Activation'}:</b> ${F.id ? 'this operative' : 'another Trooper'} is activated before the opponent.</p>` : '';
+};
+/* the activation a of the operative o has ended: true = the same player goes on */
+function dkNext(a, o) {
+  const G = g(),
+    was = a.grp;
+  G.force = null;
+  if (a.ca || a.amb || !abOn() || !isDk(a.s) || !isTeamOp(o)) return false;
+  if (a.dir) G.force = { s: a.s, id: a.dir };
+  else if (o.tpl === 'dktr' && !o.inc && !was) G.force = { s: a.s, tpl: 'dktr' };
+  if (!dkForce(a.s)) G.force = null;
+  return !!G.force;
+}
+function dkActHtml(a, o) {
+  const s = a.s;
+  let h = '';
+  if (!isDk(s) || !isTeamOp(o) || a.int) return h;
+  if (abOn() && !a.ca && o.tpl === 'dkco' && !(g().sic || [])[s] && !a.acts.length) {
+    const L = ready(s).filter(x => x.id != o.id && inKz(x) && isTeamOp(x));
+    if (L.length)
+      h += `<div class="box"><h3>Directive${nib('Directive', s)}</h3><p class="sm">Select one ready operative visible to and within 6" of it. It is activated right after this one.</p><div class="acts">${L.map(x => `<button data-a="f:dir" data-id="${esc(x.id)}" class="${a.dir == x.id ? 'on' : ''}">${esc(x.name)}</button>`).join('')}</div></div>`;
+  } else if (a.dir && opAt(s, a.dir)) h += `<p class="hint"><b>Directive:</b> ${esc(opAt(s, a.dir).name)} is activated next.</p>`;
+  if (abOn() && !a.ca && o.tpl === 'dkve' && !a.acts.length && !a.vet)
+    h += `<div class="box"><h3>Veteran Guardsman${nib('Veteran Guardsman', s)}</h3><p class="sm">It can receive one Guardsman Order now.</p><div class="acts">${Object.entries(DKO).map(([k, n]) => `<button data-a="f:vet" data-k="${k}">${n}</button>`).join('')}</div></div>`;
+  if (abOn() && !a.ca && o.tpl === 'dktr') h += `<p class="hint"><b>Group Activation:</b> ${a.grp ? 'the second one in succession, then it is the opponent\'s turn.' : 'afterwards another ready Trooper is activated.'}</p>`;
+  return h;
+}
+/* the Gas marker of any player: the active operative stands within 3" of it */
+const gasHtml = a =>
+  !a.ca && [0, 1].some(s => isDk(s) && dkGas(s)) ? `<div class="row nwr" style="margin:8px 0"><button data-a="f:gas" class="${a.gas ? 'on' : ''}" aria-pressed="${!!a.gas}">${a.gas ? '✓ Within' : 'Within'} 3" of the Gas marker: APL −1</button>${ib('fe|death-korps|Gas Bombardment', 'Gas Bombardment explain')}</div>` : '';
+/* ---------- Medic!: asked before an incapacitated operative is removed ---------- */
+function dkMedic(s, o) {
+  const m = isDk(s) && abOn() && isTeamOp(o) && !o.mdNo && o.tpl !== 'dkmd' && dkOps(s).find(x => x.tpl === 'dkmd' && !tokUsed(x, 'medic'));
+  if (!m) return false;
+  abPend('dkm', s, 'Medic!', `${o.name} would be incapacitated. Is it visible to and within 3" of ${m.name}, is neither of them within control range of an enemy operative, and was ${m.name} no target of this attack? Then it stays in play with 1 wound and performs a free Dash into the control range of ${m.name}. Both have APL −1 until the end of their next activations.`, { op: o.id, by: m.id });
+  return true;
+}
+function dkMedicDo(p) {
+  const G = g(),
+    o = opAt(p.s, p.op),
+    m = opAt(p.s, p.by),
+    a = G.act;
+  Object.assign(o, { inc: false, w: 1, mdTP: G.tp });
+  delete o.iq;
+  tokUse(m, 'medic');
+  apeAdd(o, 'medic');
+  apeAdd(m, 'medic');
+  posMove(o);
+  log(`${o.name}: Medic!, stays in play with 1 wound`);
+  if (a && a.s === p.s && a.id == o.id && !a.int) {
+    log(o.name + ': the activation ends');
+    if (a.atk) atkEnd();
+    if (a.ca) o.ca = true;
+    else o.st = 'X';
+    actGone();
+  }
+}
+/* ---------- weapons ---------- */
+/* the Mine marker is still carried by the Sapper */
+function dkCarried(s, o) {
+  const M = plMap() && !g().plOff && tmkDefs(s).find(x => x.k === 'dkmine'),
+    e = M && plEnt(s, M);
+  return M ? !!plCarrier(e) || (e && e.gone) : !!(o.tok || {}).carry;
+}
+function dkWpWhy(a, o, x) {
+  const r = x[6] || '';
+  if (/\bDetonate\b/.test(r) && dkCarried(a.s, o)) return 'the Mine marker is not in the killzone';
+  if (/\bConcealed Position\b/.test(r) && (o.shB || a.acts.some((y, i) => y[0] === 'sht' && !(a.atk && a.atk.i === i)))) return 'only for the first Shoot action of the battle';
+  return '';
+}
+const isDeto = x => /\bDetonate\b/.test(x[6] || '');
+const detoOn = () => D().mode === 'shoot' && (D().aw.x || []).includes('Detonate');
+/* after the action the Mine marker is removed */
+function dkDeto(s) {
+  if (detoOn() && plMap() && tmkDefs(s).some(M => M.k === 'dkmine')) plSet(s, 'dkmine', { gone: 1 });
+}
+const dkOn = side => !FRM && isDk(side ? D().ds : D().as) && !noFac(side);
+/* the target can retain cover saves */
+const dkCov = () => {
+  const c = rvCover(condNow());
+  return D().mode === 'shoot' && c.cover !== 'none' && !c.near2 && !rl(D().aw, 'sat');
+};
+const dkTakeCover = () => (FRM ? !!fm(1, 'tcov') : dkOn(1) && ployDice(1, 'death-korps', 'Take Cover')) && dkCov();
+/* the shooter is within 3" of the Spotter that has selected the target */
+const dkSpot = () => D().mode === 'shoot' && !FRM && abOn() && dkOn(0) && dkHas(dOp(1), 'spot') && ((dOp(0) || {}).tpl === 'dksp' || !!dOpt(0).spt);
+const dkPrimer = side => abOn() && dkOn(side) && dkOps(side ? D().ds : D().as).some(o => o.tpl === 'dkze') && ((dOp(side) || {}).tpl === 'dkze' || !!dOpt(side).prm);
+function dkWhyRl(side, o, k, w) {
+  const d = D(),
+    f = d.mode === 'fight';
+  if (!dkOn(side)) return '';
+  if (k === 'cea') {
+    if (f && dkHas(o, 'fix')) return DKO.fix;
+    if (!f && !side && dkHas(o, 'aim') && !/mortar barrage|remote detonator/i.test(w.n || '')) return DKO.aim;
+  }
+  if (!f && !side && k === 'sat' && ployDice(0, 'death-korps', 'Siege Warfare')) return 'Siege Warfare';
+  if (f && ployDice(side, 'death-korps', 'Clear the Line') && k === 'sev' && (side || dOpt(0).terr)) return 'Clear the Line';
+  if (!abOn()) return '';
+  if (k === 'pun' && (f || !side) && dOp(1 - side) && dkBring(dOp(1 - side))) return 'Bring it Down!';
+  if (k === 'sev' && (f || !side) && dkPrimer(side)) return 'Uplifting Primer';
+  if (k === 'seekl' && !side && dkSpot()) return 'Spot';
+  return '';
+}
+/* Accurate 1 from a Strategy Ploy (nAcc) */
+const dkAcc = side =>
+  !dkOn(side) ? [] : ['Siege Warfare', 'Clear the Line'].filter((n, i) => (i ? D().mode === 'fight' : D().mode === 'shoot' && !side) && ployDice(side, 'death-korps', n));
+const dkRl = (side, o, k, w) => (dkWhyRl(side, o, k, w) ? 1 : 0);
+function dkNotes(side, o, w) {
+  const by = {};
+  dkAcc(side).forEach(n => (by[n] = [rname('acc', 1)]));
+  ['cea', 'sat', 'sev', 'pun', 'seekl'].forEach(k => {
+    const n = !w.r[k] && dkWhyRl(side, o, k, w);
+    if (n) (by[n] = by[n] || []).push(rname(k, 1));
+  });
+  if (!side && dkSpot() && obsNow()) (by.Spot = by.Spot || []).push('the target cannot be obscured');
+  return Object.entries(by).map(([n, l]) => [n, l.join(', ')]);
+}
+function dkRr(grp, add, side, s, o) {
+  if (grp !== 'd' || !isDk(s) || !o) return;
+  if (dkHas(o, 'dig') && dkCov()) add('dig', DKO.dig, 'val', 'Guardsman Order. Any defence dice of one result.');
+  if (abOn() && o.tpl === 'dkze') add('zeal', 'The Emperor Protects', 'any', 'Ability of the Zealot.');
+}
+/* the target was shot by another Death Korps operative in this Turning Point: o.shb = {tp, ids} */
+function dkShot(o, s, id) {
+  if (!isDk(s) || !id) return;
+  const q = o.shb && o.shb.tp === g().tp ? o.shb.ids : [];
+  o.shb = { tp: g().tp, ids: q.includes(id) ? q : q.concat(id) };
+}
+const dkCombined = () => {
+  const x = dOp(1);
+  return !!(x && x.shb && x.shb.tp === g().tp && x.shb.ids.some(i => i != D().aop));
+};
+function dkOptHtml(w) {
+  const d = D(),
+    s = w ? d.ds : d.as,
+    f = d.mode === 'fight',
+    o = dOp(w),
+    L = [],
+    b = (k, n, t) => L.push(`<label class="ckl"><input type="checkbox" data-df="opt.${w}.${k}" ${dOpt(w)[k] ? 'checked' : ''}> ${n}: ${t} ${nib(n, s)}</label>`);
+  if (!dkOn(w)) return '';
+  if (f && !w && ployDice(0, 'death-korps', 'Clear the Line')) b('terr', 'Clear the Line', 'wholly within your territory (Severe)');
+  if (abOn() && (f || !w) && (!o || o.tpl !== 'dkze') && dkOps(s).some(x => x.tpl === 'dkze')) b('prm', 'Uplifting Primer', 'within 3" of the Zealot (Severe)');
+  if (abOn() && !f && !w && dkHas(dOp(1), 'spot') && (!o || o.tpl !== 'dksp')) b('spt', 'Spot', 'within 3" of the Spotter (Seek Light, target not obscured)');
+  const n = f && abOn() && o && o.tpl === 'dkbr' && !tokUsed(o, 'bruis') && !atkNow();
+  if (n) b('bru', 'Bruiser', 'ignore the damage of one normal success (once per Turning Point)');
+  return L.length ? `<div class="row" style="margin-top:6px">${L.join('')}</div>` : '';
+}
+/* the damage of this normal success is ignored */
+const dkBruiser = (F, side) => {
+  const o = dOp(side);
+  return !FRM && abOn() && !!o && o.tpl === 'dkbr' && !tokUsed(o, 'bruis') && !!dOpt(side).bru && !(F.bru && F.bru[side]);
+};
+/* rules/team-hooks: The places where the game asks the rules of single kill teams (rules/raveners, rules/death-korps). New team with rules of this kind = one more line here */
+/* unique actions of a whole kill team, and all unique actions of an operative: [[key, name]] */
+const UACTT = { raveners: [['bur', 'Burrow']] };
+const uaOf = (s, o) => (frOn() && isTeamOp(o) && UACTT[teamOf(s)] ? UACTT[teamOf(s)] : []).concat((abOn() && UACT[o.tpl]) || []);
+const uaCost = (a, k) => (k === 'bur' ? rvBurCost(a) : 1);
+/* weapon rule k that the weapon w of this side gains */
+const tmRl = (side, o, k, w) => rvRl(side, o, k, w) || dkRl(side, o, k, w);
+/* the name of the rule that gives it a re-roll */
+const tmWhy = (side, o, k, w) => (/^(bal|cea)$/.test(k) && rvRl(side, o, k, w) ? 'Death From Below' : dkWhyRl(side, o, k, w));
+const tmNotes = (side, o, w) => rvNotes(side, o, w).concat(dkNotes(side, o, w));
+function tmRr(grp, add, side, s, o) {
+  rvRr(grp, add, side, s, o);
+  dkRr(grp, add, side, s, o);
+}
+const tmOptHtml = w => rvOptHtml(w) + dkOptHtml(w);
+/* result of a D3 or 2D3 in an activation (core/rolls); true = handled */
+const tmD3 = (a, o, q, r) => rvD3(a, o, q, r);
+/* reason why a ploy is impossible, beyond its moment and its price */
+const tmPloyNo = (s, x) => (x.n === 'Regroup' && ((g().chr || [])[s] || 0) === g().tp ? 'Not in the same Turning Point as the Chronometer' : '');
+const tmGambit = s => (isRv(s) ? rvGambit(s) : isDk(s) ? dkGambit(s) : '');
+const tmActHtml = (a, o) => rvActHtml(a, o) + dkActHtml(a, o);
+/* an activation or counteraction begins */
+function tmStart(a, o) {
+  const G = g();
+  if (!a.ca && G.force) {
+    a.grp = !G.force.id && dkForce(a.s) ? 1 : 0;
+    if (G.force.id && G.force.id == a.id) a.grp = 1;
+    a.fc = G.force;
+    G.force = null;
+  }
+  rvStart(a, o);
+}
+/* it ends: noted for the rest of the battle */
+function tmEnd(a, o) {
+  if (a.acts.some(x => x[0] === 'sht')) o.shB = 1;
+}
+/* what is carried when the battle begins: the Mine marker */
+function tmDeploy() {
+  const G = g();
+  [0, 1].forEach(s => isDk(s) && abOn() && !gbNpo(s) && G.ops[s].filter(o => o.tpl === 'dksa').forEach(o => (o.tok = Object.assign({}, o.tok, { carry: 1 }))));
+}
+/* buttons f:… of both teams */
+function tmClick(k, t) {
+  const G = g(),
+    a = G.act,
+    s = +t.dataset.s,
+    id = t.dataset.id,
+    o = a && actOp();
+  switch (k) {
+    /* Raveners */
+    case 'ugs': {
+      const x = opAt(s, id);
+      if (!x || G.step !== 'pre-deploy' || (!x.ug && G.ops[s].filter(y => y.ug).length >= rvMaxUg(s))) return false;
+      push();
+      x.ug = x.ug ? 0 : 1;
+      delete x.at;
+      return true;
+    }
+    case 'tun':
+      if (gmUsed(s, 'tun') || G.step !== 'gambit') return false;
+      push();
+      G.tun = G.tun || [0, 0];
+      G.tun[s]++;
+      log(`${pname(s)}: Tunnel marker ${G.tun[s]}`);
+      gmUse(s, 'tun');
+      return true;
+    case 'hs': {
+      if (!rvSenses()) return false;
+      push();
+      const v = G.ro.d[s];
+      G.hs = G.hs || [0, 0];
+      G.hs[s] = 1;
+      G.ro.d[s] = d6();
+      log(`${pname(s)}: Heightened Senses, ${v} re-rolled → ${G.ro.d[s]}`);
+      if (G.rollWin != null) setRollWin(null);
+      G.ro.c = null;
+      roApply();
+      return true;
+    }
+    case 'pord':
+      if (!o || !a.ca || a.acts.length) return false;
+      push();
+      o.order = o.order === 'E' ? 'C' : 'E';
+      a.pord = o.order === a.bk.order ? 0 : 1;
+      return true;
+    case 'amb': {
+      const x = opAt(s, id);
+      if (!x || !a || a.amb) return false;
+      push();
+      rvAmbStart(s, x);
+      return true;
+    }
+    /* Death Korps */
+    case 'dkg': {
+      const l = dkLeader(s);
+      if (!l || gmUsed(s, 'ord')) return false;
+      push();
+      dkIssue(s, l.id, 'gam');
+      return true;
+    }
+    case 'dko':
+      return dkoTap(t.dataset.v);
+    case 'btd': {
+      const x = G.ops.flat().find(y => y.id == id);
+      if (!x || gmUsed(s, 'btd')) return false;
+      push();
+      (G.btd = G.btd || [0, 0])[s] = x.id;
+      log(`${pname(s)}: Bring it Down!, ${x.name}`);
+      gmUse(s, 'btd');
+      return true;
+    }
+    case 'chr':
+      push();
+      (G.chr = G.chr || [0, 0])[s] = G.tp;
+      log(pname(s) + ': Chronometer, free Dash actions');
+      dkOps(s).forEach(x => posMove(x));
+      gmUse(s, 'chr');
+      return true;
+    case 'gasm':
+      push();
+      (G.gasTP = G.gasTP || [0, 0])[s] = G.tp;
+      log(pname(s) + ': Gas Bombardment');
+      gmUse(s, 'gas');
+      return true;
+    case 'gas':
+      if (!a) return false;
+      push();
+      a.gas = a.gas ? 0 : 1;
+      return true;
+    case 'dir':
+      if (!a) return false;
+      push();
+      a.dir = a.dir == id ? null : id;
+      return true;
+    case 'vet':
+      if (!o || a.vet) return false;
+      push();
+      a.vet = 1;
+      dkGive(o, t.dataset.k);
+      log(`${o.name}: Veteran Guardsman, ${DKO[t.dataset.k]}`);
+      return true;
+  }
+  return false;
+}
 /* rules/last-action: The free action of an operative that was just incapacitated, before it is removed from the killzone */
 /* Rules that allow it, by their name:
      team   the kill team that has the rule
@@ -8538,6 +9963,8 @@ const LASTACT = {
     no: ['fgt'],
     t: (o, by) => (by === o ? '' : `Is it visible to and within 6" of ${by.name}? Then it`),
   },
+  /* a Firefight Ploy: asked like every ploy of this moment (MOM in ui/activation) */
+  'In Death, Atonement': { ploy: 1, no: [] },
 };
 /* the active operative is an incapacitated one that performs its free action */
 const isLast = o => !!(g() && g().act && g().act.int && actOp() === o);
@@ -8546,16 +9973,21 @@ const apOf = (a, c) => (a.int ? 1 : c);
 const apLab = (a, c) => (a.int ? 'free' : c + 'AP');
 /* asks the player of an operative that was just incapacitated (incScan) */
 function lastScan(s, o) {
-  const a = g().act;
   if (!abOn() || !isTeamOp(o)) return;
   Object.entries(LASTACT).forEach(([n, L]) => {
+    if (L.ploy) return;
     const by = isT(s, L.team) && L.if(s, o) && L.by(s, o);
     if (!by) return;
-    const own = a && a.s === s && a.id == o.id ? a.acts.map(x => [x[0], 0, x[2], 1, x[4], 0, x[6]]) : [],
+    const own = lastOwn(s, o),
       t = L.t(o, by);
     abPend('last', s, n, `${n}: ${o.name} is incapacitated. ${t || 'It'} can perform one free action (${lastNo(L)}) before it is removed, and its order can change.`, { op: o.id, by: by.id, own });
   });
 }
+/* what it has already performed in its own activation */
+const lastOwn = (s, o) => {
+  const a = g().act;
+  return a && a.s === s && a.id == o.id ? a.acts.map(x => [x[0], 0, x[2], 1, x[4], 0, x[6]]) : [];
+};
 const lastNo = L => 'not ' + L.no.map(k => ACTN[k] || k).join(' or ');
 const lastAsk = (p, i) => {
   const o = g().ops[p.s].find(x => x.id == p.op);
@@ -8565,7 +9997,7 @@ function lastStart(p) {
   const G = g(),
     o = G.ops[p.s].find(x => x.id == p.op),
     by = G.ops[p.s].find(x => x.id == p.by);
-  tokUse(by, LASTACT[p.n].tok);
+  if (by) tokUse(by, LASTACT[p.n].tok);
   log(`${o.name}: ${p.n}, one free action before it is removed`);
   G.act = { s: p.s, id: p.op, acts: p.own, ca: true, int: { n: p.n, act: G.act, dice: S.dice, pend: G.pend } };
   G.pend = [];
@@ -8596,7 +10028,7 @@ function lastWhy(a, k) {
 }
 const lastBtn = (o, pri) => `<div class="row" style="margin-top:10px"><button ${pri ? 'class="pri"' : ''} data-a="endact">Remove ${esc(o.name)}</button></div>`;
 const lastHtml = (a, o) =>
-  `<p class="sm"><b>${esc(a.int.n)}:</b> one free action (${lastNo(LASTACT[a.int.n])}) before ${esc(o.name)} is removed. It has no wounds left, so it is injured.</p>`;
+  `<p class="sm"><b>${esc(a.int.n)}:</b> one free action${LASTACT[a.int.n].no.length ? ` (${lastNo(LASTACT[a.int.n])})` : ''} before ${esc(o.name)} is removed. It has no wounds left, so it is injured.</p>`;
 /* rules/ops: Crit Ops and Tac Ops as data: mission actions, gambits, required choices, questions at the end of the Turning Point, VP */
 /* What happened is stored as a list of events, G.ov = [{e: id, k: kind or action, s: player, tp, m: marker, v: choice, id: operative, ids}].
    The state of the markers and the VP are always worked out from it, so taking back an action removes its event and everything fits again.
@@ -9495,6 +10927,7 @@ const opTwo = s => opOn() && g().tacRev[s] && tacName(s) === 'Steal Intelligence
    who   foe = enemy operatives of that side, other = every operative except the one with the rule, all = every operative
    many  several operatives, one after the other, each with a dice of its own
    d, p  dice (3 = D3, 6 = D6) and what is added to the result: number, or function of the question; without d there are no dice
+   dn    (p) = number of dice, without it one
    hit   (p, s, o, r) = what happens to the operative o of side s with the result r; returns a short text. Without it: r + p damage
    act   it came with the last action: once there was damage, only Undo takes that action back
    lab   (p, o) = text before the dice;   no = button when nobody is hit;   off(p) = what this button changes
@@ -9563,6 +10996,8 @@ const HARM = {
     many: 1,
     hit: (p, s, o) => (harmTok(s, o, 'poison') ? 'Poison token' : harmDo(p, s, o, 1)),
   },
+  bstr: { n: 'Burrowing Strike', t: 'Each enemy operative within its control range suffers D3+1 damage.', who: 'foe', many: 1, d: 3, p: 1, act: 1 },
+  frenzy: { n: 'Death Frenzy', t: 'Each enemy operative within its control range suffers D3 damage, 2D3 from a Venomspitter with Distend Dorsal Sac.', who: 'foe', many: 1, d: 3, dn: p => ((opAt(p.s, p.op) || {}).dds ? 2 : 1) },
   redm: {
     n: 'Redeemed Through Fire',
     t: 'Each enemy operative visible to and within 2" of it gains a Blaze token.',
@@ -9578,6 +11013,7 @@ const harmPlus = p => {
   const n = HARM[p.h].p || 0;
   return typeof n === 'function' ? n(p) : n;
 };
+const harmDn = p => (HARM[p.h].dn ? HARM[p.h].dn(p) : 1);
 /* damage from a rule; abilities react to the lost wounds as they do after an attack */
 function harmDmg(s, o, n, why) {
   const w0 = o.w;
@@ -9615,7 +11051,7 @@ function harmHtml(p, i) {
     row = b => `<div class="row" style="margin-top:8px">${b}</div>`,
     off = `<button ${p.did.length ? 'class="pri"' : ''} data-a="f:pendx" data-i="${i}">${esc(p.did.length ? 'Done' : X.no || 'Nobody in range')}</button>`,
     h = `<h3>${esc(X.n)}${ib(X.i || 'p|' + p.s + '|' + X.n, X.n + ' reveal')}</h3><p class="sm">${esc([p.txt, X.t].filter(Boolean).join(' '))}</p>${p.did.length ? `<ul class="sm rl">${p.did.map(x => `<li>${esc(x[1])}</li>`).join('')}</ul>` : ''}`;
-  if (o) return h + d3Html(esc(X.lab ? X.lab(p, o) : `Damage to ${o.name}: D${X.d}${n ? ' + ' + n : ''}`), 'harm|' + i, { d: X.d }) + row(p.fix ? off : `<button data-a="f:pendb" data-i="${i}">Another operative</button>`);
+  if (o) return h + d3Html(esc(X.lab ? X.lab(p, o) : `Damage to ${o.name}: ${harmDn(p) > 1 ? harmDn(p) : ''}D${X.d}${n ? ' + ' + n : ''}`), 'harm|' + i, { d: X.d, n: harmDn(p) }) + row(p.fix ? off : `<button data-a="f:pendb" data-i="${i}">Another operative</button>`);
   return `${h}<h4 class="ask">${X.many ? 'Which operatives? Tap one after the other.' : 'Which operative?'}</h4><div class="acts">${harmL(p)
     .map(([s, x]) => {
       const on = p.did.some(y => y[0] === x.id);
@@ -9677,6 +11113,10 @@ function freeP(s, x) {
     a = G && G.act;
   if (!G || !x) return '';
   if (x.n === 'Wrath of Vengeance' && a && a.s === s && a.ca && eqHas(s, 'Chapter Reliquaries') && G.ops[s].find(o => o.id == a.id).order === 'E') return 'fr';
+  /* Adaptive Orders: the Watchmaster has not issued an order as a gambit in this Turning Point */
+  if (x.n === 'Inspirational Leadership' && a && a.s === s && !a.ca && abOn() && G.ops[s].find(o => o.id == a.id).tpl === 'dkwm' && !gmUsed(s, 'ord')) return 'fr';
+  /* selected instead of an operative (ui/loadouts) */
+  if (free0(s).includes(x.n)) return 'fr';
   return x.t === 'S' && G.tp === 1 && G.step === 'gambit' && G.freeP && G.freeP[s] ? 'sc' : '';
 }
 /* Abilities that let a player use a ploy in another way than for its price at its normal moment. Each way gets a button of its own:
@@ -9817,6 +11257,12 @@ const ployNoCa = (side, n) => !side && caNow() && !!(plx(D().as, n) || {}).act;
 function ployAuto(n, side) {
   const q = n === 'Contagion' ? contAsk(1 - side) : '';
   if (ployNoCa(side, n)) return 'It does not apply now: counteracting is no activation.';
+  const o = dOp(side),
+    dn = (plx(side ? D().ds : D().as, n) || {}).dn;
+  if (n === 'Death From Below') return rvRl(0, o, 'bal', D().aw) || rvTun(0) ? dn + ' The tracker does this.' : 'No Burrow in this activation. Tick the box if it is on your Tunnel.';
+  if (n === 'Whipcord Emergence') return dn + ' The buttons are below the dice.';
+  if (n === 'Tunnel Lurkers') return rvTun(1) ? 'In cover (Light terrain), unless within 2" of the shooter. The tracker does this.' : 'Tick the box if it is on your Tunnel.';
+  if (/^(Siege Warfare|Clear the Line|Take Cover)$/.test(n)) return dn + ' The tracker does this.';
   return (
     {
       Indomitus: 'With two or more fails one is discarded and another becomes a normal success. The tracker does this.',
@@ -9924,7 +11370,7 @@ const auspOk = () => {
   return !!g() && (!o || isTeamOp(o)) && onceEq(D().as, 'Auspex') && (!u || !!(a && a.ausp) || (D().cond.ausp && (u === 1 || !a)));
 };
 const auspHtml = () =>
-  obsNow() && !abOptics() && auspOk()
+  obsNow() && !abOptics() && !dkSpot() && auspOk()
     ? `<div class="row"><label class="ckl"><input type="checkbox" data-df="cond.ausp" ${D().cond.ausp ? 'checked' : ''}> ${srcB('E')} Auspex: the target is within 8", so it cannot be obscured</label></div>`
     : '';
 /* the player ticked the box (on) or took it back; a use that is spent stays spent */
@@ -9947,7 +11393,7 @@ function auspShot() {
   if (a) a.ausp = 1;
 }
 /* the rule that keeps the target from being obscured: its name, or '' */
-const noObs = () => fmN(0, 'noobs') || (abOptics() ? 'Optics' : D().mode === 'shoot' && D().cond.ausp && auspOk() ? 'Auspex' : '');
+const noObs = () => fmN(0, 'noobs') || (abOptics() ? 'Optics' : dkSpot() ? 'Spot' : D().mode === 'shoot' && D().cond.ausp && auspOk() ? 'Auspex' : '');
 /* ---------- Gory Totem ---------- */
 /* the enemy team has a Gory Totem that this operative can be close to */
 const totemAsk = side => {
@@ -10393,6 +11839,25 @@ const FEX = {
       'If it already has one, it suffers D3 damage instead of 1.',
     ],
   },
+  raveners: {
+    'Chromatospore Camouflage': ['Whenever one of your Raveners is shot at and you can retain any cover saves, you can retain one additional cover save.', 'Not cumulative with improved cover saves from Vantage terrain.'],
+    'Acid Blood': ['Whenever one of your Raveners is fighting or retaliating, roll a D6 for each attack dice that inflicts damage on it: on a 5+ the enemy operative in that fight suffers 1 damage.'],
+    'Metamorphic Flesh': ['Whenever one of your Raveners is activated, it regains up to D3 lost wounds.'],
+    'Heightened Senses': ['Once per battle, after the initiative roll-off, you can re-roll your dice.', 'Only if one of your Raveners is underground and an enemy operative is within 5" of your Tunnel.'],
+  },
+  'death-korps': {
+    Chronometer: [
+      'Once per battle, STRATEGIC GAMBIT in the first or second Turning Point: each of your Death Korps operatives wholly within your territory can perform a free Dash action, in an order of your choice.',
+      'Each must end that move closer to an enemy drop zone or killzone edge. Not in the same Turning Point as the Regroup Strategy Ploy.',
+    ],
+    'Comm-Beads': ['Whenever your Watchmaster or Confidant issues a Guardsman Order, you can select one friendly Death Korps operative to receive it, instead of all those within 6".'],
+    'Hand Axes': ['Your Death Korps operatives have this melee weapon:', '<b>Hand axe</b>: Atk 3, Hit 4+, Dmg 3/4.'],
+    'Gas Bombardment': [
+      'Once per battle, STRATEGIC GAMBIT: place your Gas marker in the killzone, not underneath Vantage terrain.',
+      'The APL stat of every operative within 3" of the marker is 1 lower, but only while it is there.',
+      'In the Ready step of the next Strategy phase, remove the marker.',
+    ],
+  },
   goremonger: {
     'Gory Totem': [
       'Before the battle, place a Gory Totem marker wholly within your territory, more than 2" from other markers (except the Bloody Cadaver).',
@@ -10602,6 +12067,15 @@ const TSYM = {
   ladder: () => '<path d="M7 2v20M17 2v20M7 6.5h10M7 12h10M7 17.5h10"/>',
   key: () => '<circle cx="7" cy="12" r="4.5"/><path d="M11.5 12H22M18 12v5"/>',
   file: () => '<path d="M5.5 2.5h9l4.5 4.5v14.5H5.5z" fill="currentColor"/>',
+  burrow: () => '<path d="M2 9h5M17 9h5"/><path d="M7 9c0 8 10 8 10 0"/><path d="M12 6v11M8.500 13.500L12 17l3.500-3.500"/>',
+  fang: () => '<path d="M5 3c0 8 1 13 3 18 2-5 3-10 2.500-18zM13.500 3c-.5 8 .5 13 2.500 18 2-5 3-10 3-18z" fill="currentColor"/>',
+  aim: () => '<circle cx="12" cy="12" r="6"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/>',
+  blade: () => '<path d="M20 3l-1 5-9.500 9.500-3-3L16 5z" fill="currentColor"/><path d="M4.500 12.500l7 7M7.500 16.500L3 21"/>',
+  dig: () => '<path d="M2 20h20"/><path d="M4 20v-6h16v6" fill="currentColor"/><path d="M12 3v7M8.500 7L12 10.500 15.500 7"/>',
+  move: () => '<path d="M4 5l7 7-7 7M12 5l7 7-7 7"/>',
+  cross: () => '<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" fill="currentColor"/>',
+  eye: () => '<path d="M2 12c5-8 15-8 20 0-5 8-15 8-20 0z"/><circle cx="12" cy="12" r="3" fill="currentColor"/>',
+  hole: () => '<ellipse cx="12" cy="14" rx="9" ry="5.500" fill="currentColor"/><path d="M4 9l3-3M12 6.500V2.500M20 9l-3-3"/>',
   cloud: () => '<path d="M7 19a4.8 4.8 0 0 1-.6-9.5A6 6 0 0 1 17.7 8.5 5.3 5.3 0 0 1 17 19z" fill="currentColor"/>',
 };
 /* Tokens on operatives. Key = team slug, '*' = every team. Fields of an entry:
@@ -10629,6 +12103,25 @@ const TOKT = {
     { k: 'skull', n: 'Claim Skull', t: 'It has gained 1CP. Not again before the next Turning Point.', sym: 'skull', col: '#ffb36b', on: 'own', op: ['sk'], used: 1, tp: 1, c: 'A', ab: 1 },
     { k: 'apo', f: 'ihU', n: 'Impending Apotheosis', t: 'No more damage can be ignored with it in this battle.', sym: 'shield', col: '#ffb36b', on: 'own', op: ['her'], used: 1, c: 'A', ab: 1 },
   ],
+  raveners: [
+    { k: 'ug', f: 'ug', n: 'Underground', t: 'It is not in the killzone. Burrow is its only action (the Felltalon can also perform Toxic Lunge). At the end of the battle it would be incapacitated.', sym: 'burrow', col: '#d8a15f', on: 'own', c: 'R' },
+    { k: 'dds', f: 'dds', n: 'Distend Dorsal Sac', t: 'Its venom bolt has Lethal 5+, 1 more Atk and no Range limit until it has shot with it, performs this action again or burrows.', sym: 'DS', col: '#8fe08a', on: 'own', op: ['rvve'], c: 'A', ab: 1 },
+    { k: 'amb', n: 'Subterranean Ambush', t: 'Not again before the next Turning Point.', sym: 'SA', col: '#d8a15f', on: 'own', op: ['rvtr'], used: 1, tp: 1, c: 'A', ab: 1 },
+    { k: 'hsens', n: 'Heightened Senses', t: 'Once per battle: used.', sym: 'HS', col: '#d8a15f', on: 'own', op: ['rvpr'], used: 1, c: 'E', get: s => !!((g() && g().hs) || [])[s] },
+    { k: 'rpois', n: 'Ravener Poison', t: 'D3 damage whenever it is activated', sym: 'fang', col: '#8fe08a', on: 'foe', c: 'W', bad: 1, kw: 'kw|pois' },
+  ],
+  'death-korps': [
+    { k: 'aim', n: 'Take Aim!', t: 'ranged weapons have Ceaseless (not mortar barrage and remote detonator), until the end of the Turning Point', sym: 'aim', col: '#ffd34d', on: 'own', tp: 1, c: 'R' },
+    { k: 'fix', n: 'Fix Bayonets!', t: 'melee weapons have Ceaseless, until the end of the Turning Point', sym: 'blade', col: '#ff8f70', on: 'own', tp: 1, c: 'R' },
+    { k: 'dig', n: 'Dig In!', t: 'when it is shot at and can retain a cover save, re-roll any defence dice of one result, until the end of the Turning Point', sym: 'dig', col: '#7fc4ff', on: 'own', tp: 1, c: 'R' },
+    { k: 'mov', n: 'Move! Move! Move!', t: 'Move +1" for the Reposition action, until the end of the Turning Point', sym: 'move', col: '#8fe08a', on: 'own', tp: 1, c: 'R' },
+    { k: 'medic', n: 'Medic!', t: 'Not again before the next Turning Point.', sym: 'cross', col: '#ff7d72', on: 'own', op: ['dkmd'], used: 1, tp: 1, c: 'A', ab: 1 },
+    { k: 'bruis', n: 'Bruiser', t: 'No more damage can be ignored with it in this Turning Point.', sym: 'shield', col: '#ffb36b', on: 'own', op: ['dkbr'], used: 1, tp: 1, c: 'A', ab: 1 },
+    { k: 'relay', n: 'Relay Orders', t: 'Not again before the next Turning Point.', sym: 'radio', col: '#6fc3ff', on: 'own', op: ['dkvo'], used: 1, tp: 1, c: 'A', ab: 1 },
+    { k: 'det', wp: 'Remote detonator', n: 'Remote Detonator', t: 'Limited 1: this weapon cannot be used again in this battle.', sym: 'RD', col: '#ffb36b', on: 'own', op: ['dksa'], used: 1, c: 'W', ab: 1 },
+    { k: 'spot', n: 'Spot', t: 'Death Korps operatives within 3" of the Spotter that shoot it: Seek Light, and it cannot be obscured, until the end of the Turning Point', sym: 'eye', col: '#ffd34d', on: 'foe', tp: 1, c: 'A', bad: 1, ab: 1 },
+    { k: 'bring', n: 'Bring it Down!', t: 'weapons of Death Korps operatives have Punishing against it', sym: 'aim', col: '#ff7d72', on: 'foe', c: 'A', bad: 1, ab: 1, get: (s, o) => dkBring(o) },
+  ],
   'plague-marines': [
     { k: 'poison', n: 'Poison', t: '1 damage whenever it is activated', sym: 'poison', col: '#a5d64c', on: 'foe', c: 'R', bad: 1, kw: 'kw|pois' },
   ],
@@ -10647,11 +12140,29 @@ const TOKT = {
 /* tokens of a Nemesis with this trait (nem), of a player or an NPO */
 const TOKN = [{ k: 'shd', f: 'shdU', nem: 'shielded', n: 'Shielded', t: 'No more damage can be ignored with it in this battle.', sym: 'shield', col: '#4fd6c3', on: 'own', used: 1, c: 'M', kw: 'nr|shielded' }];
 /* Markers a team places in the killzone. eq = faction equipment that brings it (placed in the setup), ploy = Strategy Ploy that brings it;
+   on(s) = does it exist now?, ask = the app asks for its place as soon as it exists, by = operative that carries it from the start;
    the other fields (r, tp, pick, c = conditions of the place ...) are explained in rules/placing */
 const TMKT = {
   goremonger: [
     { k: 'totem', n: 'Gory Totem', t: 'Enemy operatives within 3" cannot re-roll their attack dice when shooting, fighting or retaliating.', sym: 'skull', col: '#ff5a4d', eq: 'Gory Totem', set: 1, r: 3, c: 'own gap2', no: ['cadaver'], info: 'fe|goremonger|Gory Totem' },
     { k: 'cadaver', n: 'Bloody Cadaver', t: 'In each Ready step, the Gore Tank of one Goremonger that controls it can increase (not within control range of an enemy operative).', sym: 'drop', col: '#ff7d72', eq: 'Bloody Cadaver', set: 1, pick: 1, c: 'own gap2', no: ['totem'], info: 'fe|goremonger|Bloody Cadaver' },
+  ],
+  raveners: [0, 1, 2, 3, 4].map(i => ({
+    k: 'tun' + i,
+    n: 'Tunnel Marker ' + i,
+    sh: 'Tunnel ' + i,
+    t: i ? 'Together with the marker before it and the area between the two it belongs to your Tunnel.' : 'The first marker of your Tunnel.',
+    sym: 'hole',
+    col: '#d8a15f',
+    set: i ? 0 : 1,
+    ask: i,
+    c: i ? 'floor tun5' : 'dz floor brim',
+    on: s => i <= ((g().tun || [])[s] || 0),
+    info: 'tf|raveners|1',
+  })),
+  'death-korps': [
+    { k: 'gas', n: 'Gas Marker', sh: 'Gas', t: 'The APL stat of every operative within 3" of it is 1 lower. Removed in the next Ready step.', sym: 'cloud', col: '#b8d86a', r: 3, tp: 1, ask: 1, h: 'not underneath Vantage terrain', on: s => dkGas(s), info: 'fe|death-korps|Gas Bombardment' },
+    { k: 'dkmine', n: 'Mine Marker', sh: 'Mine', t: 'The Sapper carries it and can place it. The remote detonator hits every operative within 2" of it, then it is removed.', sym: 'mine', col: '#ffb36b', r: 2, pick: 1, by: 'dksa', h: 'within control range of the Sapper', info: 'kw|deto' },
   ],
   'plague-marines': [
     { k: 'flies', n: 'Cloud of Flies', t: 'A Plague Marine wholly within 1" of it is obscured when the shooter is more than 3" away. Removed in the next Ready step.', sym: 'poison', col: '#a5d64c', ploy: 'Cloud of Flies', r: 1, tp: 1, info: 'tp|plague-marines|Cloud of Flies' },
@@ -10770,7 +12281,13 @@ function tokCarry(s, o, v) {
 function plTeam(s) {
   const G = g(),
     p = S.cfg.p[s];
-  return (frOn() && TMKT[teamOf(s)] ? TMKT[teamOf(s)] : []).filter(M => {
+  return (frOn() && TMKT[teamOf(s)] ? TMKT[teamOf(s)] : []).flatMap(M => {
+    /* by: carried by this operative from the start */
+    if (!M.by) return [M];
+    const o = abOn() && G.ops[s].find(x => x.tpl === M.by);
+    return o ? [Object.assign({}, M, { by: o.id })] : [];
+  }).filter(M => {
+    if (M.on) return M.on(s);
     if (M.eq) return plSetOn() && !!(G.eq && G.eq[s] && 'f:' + M.eq in G.eq[s]);
     if (M.ploy) return (p.ploys || []).some(x => x.n === M.ploy && G.used[s][x.id]);
     return true;
@@ -10914,7 +12431,7 @@ function tmkOn() {
   return l.map(m => ({ m, M: (D[m.s] = D[m.s] || tmkDefs(m.s)).find(x => x.k === m.k) })).filter(x => x.M);
 }
 /* a team marker without set, eq or ploy: the app does not know when it is created, so it is only offered in the Killzone tab */
-const plQuiet = (s, M) => !M.eq && !M.ploy && (TMKT[teamOf(s)] || []).includes(M);
+const plQuiet = (s, M) => !M.eq && !M.ploy && !M.ask && (TMKT[teamOf(s)] || []).some(x => x.k === M.k);
 /* additional equipment from the Scouting step (Approved Ops 2024), it is set up in that step */
 const plXeq = (s, M) => [M.eq, 'f:' + M.eq].includes(((g().xeq || [])[s] || '').split('+')[0]);
 /* what has to be placed or moved now: [{s, M}] */
@@ -11256,6 +12773,9 @@ const PLCT = {
   eq: { t: n => `more than ${n}" from other equipment terrain`, l: (s, X) => plOthers(s, X).filter(o => o.M.b) },
   door: { t: n => `more than ${n}" from doors`, l: () => plGeo().D.map(A => ({ A, n: 'the door' })) },
   same: { t: n => `more than ${n}" from the other ones`, l: (s, X) => plOthers(s, X).filter(o => o.s === X.s && (X.M.obj != null ? o.M.obj != null : o.M.ev === X.M.ev)) },
+  /* the next Tunnel marker: wholly within so many inches of the one before it */
+  tun: { t: n => `wholly within ${n}" of the preceding Tunnel marker`, f: (A, n, s, X) => plTunnel(A, n, s, X.M.k) },
+  brim: { t: (n, s) => `touching the killzone edge of ${plWho(s)}`, f: (A, n, s) => plIs(plZone(s, 1), () => plEdgeD(A, 1) < 0.06) },
   mid: { t: n => `more than ${n}" from the centreline`, d: A => plLineD(A, 0) },
   side: { t: n => `more than ${n}" from the neutral killzone edges`, d: A => plEdgeD(A, 0) },
   edge: { t: n => `more than ${n}" from the killzone edges`, d: A => plEdgeD(A, 1) },
@@ -11265,6 +12785,10 @@ const PLCT = {
   base: { t: () => 'not on another base', f: (A, n, s, X) => !posOn().some(o => !(o.m.s === X.s && o.m.k === X.M.k) && plGap(plShrink(A), plFoot(o.M, o.m)) === 0) },
   dzgap: { t: (n, s) => `more than ${n}" from ${plWho(s)} drop zone`, d: (A, s) => plIs(plZone(s, 1), z => Math.min(...plOut(A).map(p => plRectD(p, z)))) },
 };
+function plTunnel(A, n, s, k) {
+  const m = tmkGet(s, 'tun' + (+k.slice(3) - 1));
+  return !plStands(m) ? null : A.c ? Math.hypot(A.c[0] - m.x, A.c[1] - m.y) + A.r <= n + PLR + 0.005 : null;
+}
 const plIs = (z, f) => (z ? f(z) : null);
 /* distance from the centreline (0) or the line across it (1), from the neutral (0) or all killzone edges (1) */
 const plLineD = (A, x) => {
@@ -11538,7 +13062,7 @@ const posAll = s => (posCan() ? (g().ops[s] || []).map((o, i) => ({ o, i, k: POS
 /* the operatives that can be on the map: everybody in play. i = place in the list of its player */
 const posList = s => posAll(s).filter(x => inKz(x.o));
 /* the others are only named: [[state, operatives]] */
-const posOut = s => ['incapacitated', 'in reserve', 'escaped'].map(t => [t, posAll(s).filter(x => !inKz(x.o) && opState(x.o) === t)]).filter(x => x[1].length);
+const posOut = s => ['incapacitated', 'in reserve', 'underground', 'escaped'].map(t => [t, posAll(s).filter(x => !inKz(x.o) && opState(x.o).split(',')[0] === t)]).filter(x => x[1].length);
 /* behind the name of a side on the map, as soon as operatives stand there: the numbers of its incapacitated operatives, or how many if there are lots */
 function posGone(s) {
   const all = S.view === 'game' ? posAll(s) : [],
@@ -11634,7 +13158,7 @@ function srcOf(label) {
   return SRCN[label] || SRCN[label.split(' + ')[0].replace(/ \d\+?$/, '')] || 'C';
 }
 /* APL −1 until the end of the operative's next activation: key -> [name, kind of source] */
-const APE = { stun: ['Stun', 'W'], sgr: ['Stun Grenade', 'E'], nurg: ['Nurglings', 'S'] };
+const APE = { stun: ['Stun', 'W'], sgr: ['Stun Grenade', 'E'], nurg: ['Nurglings', 'S'], relay: ['Relay Orders', 'A'], medic: ['Medic!', 'A'] };
 function apeAdd(o, k) {
   if (!o || o.inc || o.nem) return;
   o.ape = o.ape || {};
@@ -11645,17 +13169,22 @@ function apeAdd(o, k) {
 function aplFx(a, o) {
   const L = [];
   if (frOn() && o.mania) L.push(['R', 'Mania', 1, 'until the start of its next activation']);
-  if (abOn() && o.incv) L.push(['A', 'Incentivise', 1, 'until the end of its next activation']);
+  if (a && a.gas) L.push(['E', 'Gas Bombardment', -1, 'while it is within 3" of the Gas marker']);
+  if (abOn() && o.incv) L.push(['A', o.incvN || 'Incentivise', 1, 'until the end of its next activation']);
   if (frOn() && a && a.blzA) L.push(['R', 'Blaze', -1, 'until the end of this activation']);
   Object.keys(o.ape || {}).forEach(k => L.push([APE[k][1], APE[k][0], -1, 'until the end of its next activation']));
   return L;
 }
 /* Move stat right now; never less than 4" */
-const moveNow = (s, o, mv) => (isInj(o) && !moveIgnored(s, o) ? Math.min(mv, Math.max(4, mv - 2)) : mv);
+const rvSlow = (s, o) => {
+  const a = g().act;
+  return !!(a && a.bur === 'up' && a.s === s && a.id == o.id);
+};
+const moveNow = (s, o, mv) => Math.min(mv, Math.max(4, mv - (isInj(o) && !moveIgnored(s, o) ? 2 : 0) - (rvSlow(s, o) ? 2 : 0)));
 /* strategy ploys that act on the opponent's operatives; Nurglings is tracked with the APL buttons */
 const SPFOE = { Contagion: 1, Nurglings: 0 };
 /* firefight ploys that still matter after the moment they are used */
-const FPLAST = ['Shock Assault', 'Wrath of Vengeance', 'Unbridled Aggression', 'Gorethirst', 'Lacerate Flesh'];
+const FPLAST = ['Shock Assault', 'Wrath of Vengeance', 'Unbridled Aggression', 'Gorethirst', 'Lacerate Flesh', 'Slithering Evasion', 'In Life, Shame'];
 /* only until the end of the attack they are used in. Sickening Resilience belongs to the operative that is hit: G.act.sick */
 const FPATK = ['Shock Assault', 'Unbridled Aggression'];
 /* effects on this one operative right now: {c kind, n name, t text, bad = to its disadvantage, k key of the info pop-up} */
@@ -11678,6 +13207,7 @@ function fxOwn(s, o) {
   if (abOn() && o.gf) L.push({ c: 'A', n: 'Gore-Fuel', t: 'its fleshskewer has Severe until it is used', sh: '' });
   if (o.ammoTP === G.tp) L.push({ c: 'E', n: 'Ammo Resupply', t: 'one attack dice can be re-rolled whenever it shoots with a weapon of its datacard, until the next Turning Point', sh: '', k: 'eq|ammo' });
   if (nAmb(s, o)) L.push({ c: 'M', n: 'Ambush Advantage', t: 'set up this Turning Point: its weapons have Accurate 1', sh: 'Accurate 1' });
+  if (rvSlow(s, o)) L.push({ c: 'R', n: 'Burrow', t: 'Move −2" after it was set up on the Tunnel, until the end of this activation or counteraction', sh: '', bad: 1 });
   if (a && a.fury) L.push({ c: 'R', n: 'Fury', t: 'two Fight actions this activation, the second one is free', sh: '' });
   if (a && a.rage) L.push({ c: 'R', n: 'Rage', t: '+1 Atk for its melee weapons for this Fight action', sh: '+1 Atk' });
   const at = G.act && G.act.atk,
@@ -11706,6 +13236,15 @@ const SPCOND = {
   },
   'The Emperor Protects': (s, o) => fxSerm(s, o),
   'Fervent Brawl': (s, o) => fxSerm(s, o),
+  /* Raveners: nothing works on an operative that is underground */
+  'Death From Below': (s, o) => {
+    const a = g().act;
+    return o.ug ? null : a && a.s === s && a.id == o.id && a.bur ? '' : 'it fights on your Tunnel, or after Burrow in the same activation';
+  },
+  'Whipcord Emergence': (s, o) => (o.ug ? null : o.burTP === g().tp ? '' : 'it is on your Tunnel'),
+  'Tunnel Lurkers': (s, o) => (o.ug ? null : 'it is on your Tunnel and more than 2" away from the active operative'),
+  /* Death Korps */
+  'Take Cover': () => 'it is shot at and can retain a cover save',
 };
 /* what these ploys do, without the condition that is shown before it */
 const SPTXT = {
@@ -11717,6 +13256,10 @@ const SPTXT = {
   'Combat Doctrine': 'its weapons have Balanced',
   'The Emperor Protects': 're-roll any defence dice of one result',
   'Fervent Brawl': 'its melee weapons have Ceaseless',
+  'Death From Below': 'its melee weapons have Ceaseless on your Tunnel and Balanced after Burrow',
+  'Whipcord Emergence': 're-roll one defence dice after Burrow in this Turning Point, any dice of one result on your Tunnel',
+  'Tunnel Lurkers': 'it is in cover (Light terrain)',
+  'Take Cover': 'Save improved by 1',
 };
 /* the SERMON reaches the ORATOR itself for certain, others only close to it */
 const fxSerm = (s, o) => {
@@ -12578,8 +14121,32 @@ const KW = [
     'pois',
     'Poison',
     'Poison',
-    'Weapon rule · Plague Marines',
-    "In the Resolve Attack Dice step, if you inflict damage with any successes, the target (excluding friendly Plague Marines) gains one of your Poison tokens if it doesn't already have one. Whenever an operative that has one of your Poison tokens is activated, inflict 1 damage on it.",
+    'Weapon rule · Plague Marines, Raveners',
+    "Plague Marines: In the Resolve Attack Dice step, if you inflict damage with any successes, the target (excluding friendly Plague Marines) gains one of your Poison tokens if it doesn't already have one. Whenever an operative that has one of your Poison tokens is activated, inflict 1 damage on it. Raveners: only a critical success that inflicts damage gives the token (of its own kind), and it inflicts D3 damage whenever that operative is activated.",
+    '',
+  ],
+  [
+    'crush',
+    'Crush',
+    'Crush',
+    'Weapon rule · Raveners',
+    "Whenever you strike, both players roll a D6; you add 1 if the operative this weapon is used against has a Wounds stat of 9 or less. If your result is higher, inflict the difference as additional damage, no more than 3.",
+    '',
+  ],
+  [
+    'deto',
+    'Detonate',
+    'Detonate',
+    'Weapon rule · Death Korps',
+    'No valid target is selected. Instead, shoot each operative within 2" of your Mine marker, friendly ones too, unless Heavy terrain is wholly intervening between the two. They cannot be in cover or obscured; roll for each separately. The marker has to be in the killzone and is removed after the action.',
+    '',
+  ],
+  [
+    'concp',
+    'Concealed Position',
+    'Concealed Position',
+    'Weapon rule · Death Korps',
+    'The operative can only use this weapon the first time it performs the Shoot action during the battle.',
     '',
   ],
   [
@@ -12932,7 +14499,7 @@ function glCtx(root, x) {
     if (/^(tp|tf|ta|fe|dct)$/.test(r[0])) c.teams = [r[1]];
     else if (/^(p|xfr|xdc|fx)$/.test(r[0]) && C.p[+r[1]]) c.teams = [C.p[+r[1]].team];
     else if (/^(ctx|cts|cdx|ch)$/.test(r[0])) c.teams = ['angel-of-death'];
-    else if (r[0] === 'kw') c.teams = [{ sang: 'goremonger', gore: 'goremonger', bleed: 'goremonger', pois: 'plague-marines', tox: 'plague-marines', serm: 'sanctifiers', orat: 'sanctifiers', blaze: 'sanctifiers', dous: 'sanctifiers' }[r[1]]].concat(c.teams).filter(Boolean);
+    else if (r[0] === 'kw') c.teams = [{ sang: 'goremonger', gore: 'goremonger', bleed: 'goremonger', pois: ['plague-marines', 'raveners'].find(t => c.teams.includes(t)) || 'plague-marines', crush: 'raveners', deto: 'death-korps', concp: 'death-korps', tox: 'plague-marines', serm: 'sanctifiers', orat: 'sanctifiers', blaze: 'sanctifiers', dous: 'sanctifiers' }[r[1]]].concat(c.teams).filter(Boolean);
     else if (r[0] === 'o') {
       c.pack = r[1];
       c.ops = [r[2]];
@@ -13246,6 +14813,31 @@ const FREEFX = {
   'Spread the Word': [['s', 'a', { wr: { sev: 1 } }], ['f', 'ad', { wr: { sev: 1 } }]],
   'Fanatical Retribution': [['f', 'ad', { 'op:pers': 1 }]],
   'Conversion Field': [['s', 'd', { sv: 1 }]],
+  /* Raveners */
+  'Death From Below': { 'after Burrow': [['f', 'a', { wr: { bal: 1 } }]], 'on your Tunnel': [['f', 'a', { wr: { cea: 1 } }]] },
+  'Whipcord Emergence': { 'after Burrow': [['s', 'd', { rr: ['whi', 'one'] }]], 'on your Tunnel': [['s', 'd', { rr: ['whv', 'val'] }]] },
+  'Tunnel Lurkers': [['s', 'd', { lurk: 1 }]],
+  'Subterranean Horror': [['f', 'd', { fx: 'subh' }]],
+  'Chromatospore Camouflage': [['s', 'd', { chro: 1 }]],
+  'Acid Blood': [['f', 'ad', { acid: 1 }]],
+  'Neuropredatory Crest': [['s', 'ad', { norr: 1 }], ['f', 'ad', { norr: 1 }]],
+  'Instinctive Behaviour': [['s', 'a', { wr: { leth: 5 } }], ['f', 'ad', { wr: { leth: 5 } }]],
+  'Distend Dorsal Sac': [['s', 'a', { wr: { leth: 5 }, atk: 1 }]],
+  'Reinforced Carapace': [['s', 'd', { 'op:rvwr': 1 }], ['f', 'ad', { 'op:rvwr': 1 }]],
+  /* Death Korps */
+  'Take Aim!': [['s', 'a', { wr: { cea: 1 } }]],
+  'Fix Bayonets!': [['f', 'ad', { wr: { cea: 1 } }]],
+  'Dig In!': [['s', 'd', { rr: ['dig', 'val'] }]],
+  'Bring it Down!': [['s', 'a', { wr: { pun: 1 } }], ['f', 'ad', { wr: { pun: 1 } }]],
+  Bruiser: [['f', 'ad', { ih: 1, 'op:dkbr': 1 }]],
+  Spot: [['s', 'a', { wr: { seekl: 1 }, noobs: 1 }]],
+  Bionics: [['s', 'd', { 'op:dkve': 1 }], ['f', 'ad', { 'op:dkve': 1 }]],
+  'death-korps:The Emperor Protects': [['s', 'd', { rr: ['zeal', 'any'] }]],
+  'Uplifting Primer': [['s', 'a', { wr: { sev: 1 } }], ['f', 'ad', { wr: { sev: 1 } }]],
+  'Siege Warfare': [['s', 'a', { wr: { sat: 1, acc: 1 } }]],
+  'Take Cover': [['s', 'd', { tcov: 1 }]],
+  'Clear the Line': { 'Accurate 1': [['f', 'ad', { wr: { acc: 1 } }]], 'with Severe': [['f', 'ad', { wr: { acc: 1, sev: 1 } }]] },
+  'Combined Arms': [['s', 'a', { rr: ['cmb', 'any'] }]],
   /* universal equipment */
   'Ammo Cache': [['s', 'a', { rr: ['ammo', 'one'] }]],
   'Smoke Grenade': [['s', 'd', { obs: 1 }]],
@@ -15051,7 +16643,7 @@ function nCap(s) {
   const td = TD[nC().p[s].team];
   return td && td.size ? td.size : null;
 }
-const nFull = s => nCap(s) != null && nC().p[s].roster.length >= nCap(s);
+const nFull = s => nCap(s) != null && nSel(s) >= nCap(s);
 const NSZN = { S: 'small', M: 'medium', L: 'large' };
 /* ---------- which side of the map belongs to whom ---------- */
 /* the orange side of the printed map: Player A / the player(s), or the role named there. null = not chosen yet */
@@ -15471,7 +17063,7 @@ function nRl(w, k) {
   return k === 'leth' ? 5 : w.r.leth === 5 || strgLethal(w) ? 1 : 0;
 }
 /* rules that give Accurate 1 besides the weapon and Vantage terrain */
-const nAcc = side => [nAmbDice(side) && 'Ambush Advantage', nOn(side, 'tau') && 'Supporting Fire', nOn(side, 'unr') && 'Unrelenting', nOn(side, 'mob') && 'Mob'].filter(Boolean);
+const nAcc = side => [nAmbDice(side) && 'Ambush Advantage', nOn(side, 'tau') && 'Supporting Fire', nOn(side, 'unr') && 'Unrelenting', nOn(side, 'mob') && 'Mob', ...dkAcc(side)].filter(Boolean);
 /* Lightning Reflexes: the enemy retaliates with a Hit stat 1 worse, not worse than 5+ */
 const nReflex = side => (!!side && !!fm(0, 'reflex') && +D().dw.hit < 5) || (!!side && D().mode === 'fight' && nNemG() && nAb(dOp(0), 'Lightning Reflexes') && +D().dw.hit < 5);
 /* what changes the successes of the attacker or defender, for the list of the dice helper */
@@ -15561,6 +17153,7 @@ function nStartGame() {
       ca: false,
       inc: false,
       tpl: r.tpl,
+      lo: r.lo,
       tok: {},
       gore: td && td.gore ? 1 : undefined,
     }));
@@ -15899,6 +17492,7 @@ function nEndAct() {
     if (o.na >= 2) o.st = 'X';
   } else o.st = 'X';
   G.act = null;
+  if (dkNext(a, o)) return;
   nAdvance();
 }
 function nNemNPO() {
@@ -16135,9 +17729,9 @@ function nfireHtml() {
         .map(o => nOpBtn(1, o, 'act'))
         .join('')}</div>`;
   } else if (ty === 'pick') {
-    const L = G.ops[t].filter(o => !gone(o) && (o.nem ? (o.na || 0) < 2 : o.st === 'R'));
+    const L = dkForce(t) || G.ops[t].filter(o => !gone(o) && (o.nem ? (o.na || 0) < 2 : o.st === 'R'));
     const oth = G.ops[t].some(o => !gone(o) && !o.nem && o.st === 'R');
-    h += `<p><b style="color:${col(t)}">${esc(pname(t))}</b> ${pname(t) === 'NPOs' ? 'are' : 'is'} up: activate an operative.</p><div class="fcg">${L.map(o => {
+    h += `<p><b style="color:${col(t)}">${esc(pname(t))}</b> ${pname(t) === 'NPOs' ? 'are' : 'is'} up: activate an operative.</p>${forceHtml(t)}<div class="fcg">${L.map(o => {
       const lock = o.nem && (o.na || 0) >= 1 && oth;
       return lock
         ? ffCard(t, o, '<button disabled>Activate</button>', '2nd activation only once all others are expended')
@@ -18690,10 +20284,10 @@ function fireHtml() {
     );
   if (m === 'pick') {
     const npo = t == 1 && pve();
-    h += skipHtml(t) + `<p><b style="color:${col(t)}">${esc(pname(t))}</b> ${pname(t) === 'NPOs' ? 'are' : 'is'} up: activate a ready operative.</p>`;
+    h += skipHtml(t) + `<p><b style="color:${col(t)}">${esc(pname(t))}</b> ${pname(t) === 'NPOs' ? 'are' : 'is'} up: activate a ready operative.</p>${forceHtml(t)}`;
     if (npo)
       h += `<div class="box"><h3>Which NPO?</h3><ol class="flow"><li>One that can fight or shoot according to its behaviour and is the most threatening</li><li>One that is not in cover from a player operative</li><li>One that is closer to a player operative</li></ol><p class="hint">If in doubt: whatever is worst for the players, otherwise random.</p></div>`;
-    h += `<div class="fcg">${ready(t)
+    h += `<div class="fcg">${readyNow(t)
       .map(o => ffCard(t, o, actBtn(t, o, 'act', 'Activate')))
       .join('')}</div>`;
     h += opNow();
@@ -18709,7 +20303,7 @@ function fireHtml() {
     h += ok.length
       ? `<div class="fcg">${ok.map(o => ffCard(t, o, actBtn(t, o, 'ca', 'Counteract'), o.order === 'C' && gorethirst(t) ? 'Gorethirst: changes to Engage; only Charge, Shoot or Fight.' : '')).join('')}</div>`
       : `<p class="hint">No operative can counteract.</p>`;
-    if (astartes(t)) h += `<p class="hint"><b>Astartes:</b> your operatives can counteract regardless of their order.</p>`;
+    if (astartes(t)) h += `<p class="hint"><b>${tdOf(t).ast.fgt ? 'Predatory Instincts' : 'Astartes'}:</b> your operatives can counteract regardless of their order.</p>`;
     if (!gbNpo(t) && S.cfg.p[t].ploys.some(x => caPloy(t, x))) h += `<div class="box"><h3>Firefight Ploys</h3>${ployBtns(t, 'F', x => caPloy(t, x))}</div>`;
     return h + `<div class="row" style="margin-top:8px"><button data-a="passca">Pass</button></div>`;
   }
@@ -19038,6 +20632,127 @@ document.addEventListener('input', e => {
   RQ = e.target.value;
   ruleSearch();
 });
+/* ui/loadouts: Weapon options of the operatives in the selection (table lo in data/teams), and does the kill team follow its selection rules? */
+/* lo of an operative = the options of its datacard, one of them is selected: [[ranged weapons ...], [melee weapons ...]].
+   "A + B" = both together; something that is not a weapon (Holy relic) is allowed too. Weapons in none of the options always belong to it.
+   The choice is kept in the roster and copied to the operative: r.lo = ['Meltagun', 'Chainsword + Holy relic']. */
+const loSplit = l => l.flatMap(x => x.split(' + '));
+const loOf = (i, r) => (((TD[S.cfg.p[i].team] || { ops: [] }).ops.find(o => o.k === r.tpl) || {}).lo) || null;
+/* what can still be chosen in the first (0) or second (1) place; the second place depends on the first */
+function loChoices(lo, sel, n) {
+  const uniq = l => [...new Set(l)];
+  if (!n) return uniq(lo.flatMap(a => a[0]));
+  return uniq(lo.filter(a => a[1] && (!sel || !sel[0] || a[0].includes(sel[0]))).flatMap(a => a[1]));
+}
+const loText = lo => 'Selected with the kill team: ' + lo.map(a => a.map(l => l.join(' or ')).join(' with ')).join('; or ') + '.';
+const loTwo = lo => lo.some(a => a[1]);
+/* is the choice complete and one of the options of the datacard? */
+const loDone = (lo, sel) => !lo || (!!sel && lo.some(a => a[0].includes(sel[0]) && (!a[1] || a[1].includes(sel[1]))));
+/* everything that this operative carries by its choice, [] = nothing chosen */
+const loHas = r => loSplit((r.lo || []).filter(Boolean));
+function loSet(i, j, n, v) {
+  const r = S.cfg.p[i].roster[j],
+    lo = r && loOf(i, r);
+  if (!lo) return;
+  const sel = (r.lo || []).slice();
+  sel[n] = v || undefined;
+  if (!n) {
+    const b = loTwo(lo) ? loChoices(lo, sel, 1) : [];
+    if (b.length === 1) sel[1] = v ? b[0] : undefined;
+    else if (!b.includes(sel[1])) sel[1] = undefined;
+  }
+  r.lo = sel.map(x => x || '');
+  if (!loHas(r).length) delete r.lo;
+}
+/* the weapons of the datacard that the operative has with its choice. Nothing chosen (older saved games) = all of them */
+function loWeapons(t, o, L) {
+  if (!t || !t.lo || !o || !loHas(o).length || !loDone(t.lo, o.lo)) return L;
+  const all = loSplit(t.lo.flat(2)),
+    has = loHas(o);
+  return L.filter(w => !all.includes(wpBase(w[0])) || has.includes(wpBase(w[0])));
+}
+/* the choices below the list of operatives */
+function loHtml(i) {
+  const p = S.cfg.p[i],
+    L = p.roster.map((r, j) => [r, j, loOf(i, r)]).filter(x => x[2]);
+  if (!L.length) return '';
+  const sel = (r, j, lo, n) => {
+    const c = loChoices(lo, r.lo, n),
+      v = (r.lo || [])[n] || '';
+    return `<select data-f="lo" data-i="${i}" data-j="${j}" data-n="${n}" aria-label="${esc(r.name)}: ${n ? 'second' : 'first'} weapon" ${v ? '' : 'style="border-color:var(--redt)"'}><option value="">Select…</option>${c.map(x => `<option ${x === v ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>`;
+  };
+  return `<h3>Weapons${ib('su|lo', 'How to select weapons')}</h3><div class="los">${L.map(
+    ([r, j, lo]) => `<div class="lo"><b>${esc(r.name)}</b><span class="row">${sel(r, j, lo, 0)}${loTwo(lo) ? sel(r, j, lo, 1) : ''}</span></div>`,
+  ).join('')}</div>`;
+}
+/* Teams that can take a ploy for 0CP instead of an operative (ploy0 in data/teams): the names in p.free0 */
+const p0Of = i => (TD[S.cfg.p[i].team] || {}).ploy0 || null;
+const free0 = i => (p0Of(i) && S.cfg.p[i].free0) || [];
+function p0Html(i) {
+  const P = p0Of(i),
+    td = TD[S.cfg.p[i].team];
+  if (!P) return '';
+  const f = free0(i),
+    o = td.ops.find(x => x.k === P.tpl);
+  return `<h3>Ploys for 0CP instead of ${esc(o.n)}s <span class="sm mut">(${f.length}/${P.max})</span></h3><p class="hint">Each selected ploy takes the place of one of the ${td.min[P.tpl]} ${esc(o.n)}s and costs 0CP for the whole battle.</p><div class="acts">${td.ploys
+    .map(([n]) => `<button data-a="p0" data-i="${i}" data-k="${esc(n)}" class="${f.includes(n) ? 'sel' : ''}" ${!f.includes(n) && (f.length >= P.max || nFull(i)) ? 'disabled' : ''}>${esc(n)}${f.includes(n) ? '<i>✓ 0CP</i>' : ''}</button>`)
+    .join('')}</div>`;
+}
+function p0Tap(i, n) {
+  const p = S.cfg.p[i],
+    f = free0(i);
+  p.free0 = f.includes(n) ? f.filter(x => x !== n) : nFull(i) || f.length >= p0Of(i).max ? f : f.concat(n);
+}
+/* how many places of the kill team are taken */
+const nSel = i => S.cfg.p[i].roster.length + free0(i).length;
+/* What breaks the selection rules: [text, 1 = only because something is still missing]. A hint, the game can start all the same.
+   Alongside a Nemesis the player chooses who is left out, even the leader and operatives that are always included. */
+function loLegal(i) {
+  const p = S.cfg.p[i],
+    td = TD[p.team],
+    w = [];
+  if (!td || !p.roster.length) return w;
+  const own = nem() && nemOn(i),
+    cap = nem() ? nCap(i) : td.size,
+    tot = nSel(i),
+    num = k => p.roster.filter(r => r.tpl === k).length,
+    ld = sum(td.ops.filter(o => o.lead).map(o => num(o.k)));
+  if (cap && tot !== cap) w.push([SSL.size(tot, cap, own && NSZN[nemGet(i).sz]), tot < cap]);
+  if (ld > 1 || (!ld && !own)) w.push([SSL.lead(ld), !ld]);
+  if (!own) td.ops.filter(o => o.must && !num(o.k)).forEach(o => w.push([SSL.must(o.n), 1]));
+  td.ops.forEach(o => {
+    const max = o.lead ? 99 : o.multi ? (o.multi > 1 ? o.multi : 99) : o.slots || 1;
+    if (num(o.k) > max) w.push([SSL.maxOp(o.n, num(o.k), max), 0]);
+  });
+  if (!own)
+    Object.entries(td.min || {}).forEach(([k, n]) => {
+      const need = n - (td.ploy0 && td.ploy0.tpl === k ? free0(i).length : 0);
+      if (num(k) < need) w.push([SSL.minOp(td.ops.find(o => o.k === k).n, num(k), need), 1]);
+    });
+  const x = p.roster.filter(r => !td.ops.some(o => o.k === r.tpl));
+  if (x.length) w.push([SSL.noOp(x.map(r => r.name).join(', ')), 0]);
+  /* options that the whole kill team can only have so many times */
+  td.ops
+    .filter(o => o.loMax)
+    .forEach(o =>
+      o.loMax.forEach(([l, n, t]) => {
+        if (p.roster.filter(r => r.tpl === o.k && loHas(r).some(y => l.includes(y))).length > n) w.push([SSL.loMax(t), 0]);
+      }),
+    );
+  const miss = p.roster.filter(r => !loDone(loOf(i, r), r.lo));
+  if (miss.length) w.push([SSL.loMiss(miss.map(r => r.name).join(', ')), 1]);
+  return w;
+}
+/* the note in the selection itself: what is wrong at once, what is missing as soon as the kill team is complete */
+function legalHtml(i) {
+  const td = TD[S.cfg.p[i].team],
+    L = loLegal(i),
+    cap = nem() ? nCap(i) : td && td.size,
+    full = cap && nSel(i) >= cap,
+    l = L.filter(x => full || !x[1]);
+  if (l.length) return `<div class="box legal" role="status"><p><b>Not a legal kill team</b></p><ul class="sm rl">${l.map(x => `<li>${esc(x[0])}</li>`).join('')}</ul></div>`;
+  return full ? '<p class="sm" style="color:var(--ok)">✓ This selection follows the team rules.</p>' : '';
+}
 /* ui/setup: Setup screen and master render */
 /* ================= SETUP ================= */
 /* Kill team list, built from the registry: teams with stored data as rows under their faction, all others in one drop-down.
@@ -19136,6 +20851,8 @@ function suInfo(r) {
       h: `<p>${nem() ? (ML(S.cfg.mode) === 'njo' ? 'Joint Ops against NPOs, solo or in co-op. In co-op you are one player together.' : 'Nemesis Ops and Adversary Ops, player vs player.') : 'Choose the game mode, mission pack, map and teams.'} The tracker then guides you through every step.</p>${P.scout && ML(S.cfg.mode) === 'pvp' ? '<p>Approved Ops 2024 still uses the Scouting step and no initiative cards.</p>' : ''}<p class="hint isrc">${nem() ? '' : lnk(P.url, P.n + ' on Wahapedia') + ' · '}${lnk(kz.url, 'Killzone ' + kz.n)}</p>`,
     };
   if (r[1] === 'map') return { t: 'Maps', s: 'Killzone ' + esc(kz.n), h: mapNote() + `<p class="hint isrc">${lnk(kz.url, 'Killzone ' + kz.n + ' on Wahapedia')}</p>` };
+  if (r[1] === 'lo')
+    return { t: 'Selecting weapons', s: 'Setup', h: '<p>Some operatives carry weapons that you choose with the kill team. The lists only offer what the datacard allows; the second choice depends on the first one. In the battle the operative has exactly these weapons.</p><p>Without a choice the dice helper offers all its weapons, and the selection is marked as incomplete.</p>' };
   if (r[1] === 'fr') return { t: 'Faction rules', s: 'Setup', h: "<p><b>On:</b> the tracker applies each team's faction rules in the game sequence and in the dice section, e.g. Chapter Tactics, Astartes, Poison, Gore Tanks, Sermon and Blaze.</p><p><b>Off:</b> quick game without faction rules. Team rules can still be read but are not applied.</p>" };
   if (r[1] === 'ab') return { t: 'Operative abilities', s: 'Setup', h: '<p><b>On:</b> abilities and unique actions on the datacards are applied, e.g. Iron Halo, Camo Cloak, Brutish, Miracle or Medikit.</p><p><b>Off:</b> abilities stay on the datacards for reference only.</p>' };
   if (r[1] === 'sec') return { t: SSL.secret, s: 'Setup', h: `<p>${SSL.secOn(modeDef().secretItems || [])}</p><p>${SSL.secOff}</p>` };
@@ -19148,7 +20865,7 @@ function suInfo(r) {
       h: `${td ? `<p>✓ Stats stored, checked against the official team rules (${esc(td.upd)}). Archetypes: ${esc(td.arch.join(', '))}.</p>` : '<p>No stats are stored for this team: enter its operatives yourself.</p>'}<p class="hint isrc">${GWPDF[p.team] ? xlnk(GWPDF[p.team], 'Official team rules (PDF)') + ' · ' : ''}${lnk('kill-teams/' + p.team, 'Rules for ' + TEAM[p.team] + ' on Wahapedia')}</p>`,
     };
   if (r[1] === 'sel' && td)
-    return { t: 'Selecting operatives', s: esc(tname(i)), h: `<p>${esc(td.sel)}</p><p>★ = leader. Tapping adds the operative with its stats, tapping a selected one again (or −) removes it. The i shows its datacard. You select weapon options later in the dice helper.</p><p class="hint">Rosters are remembered per team on this device.</p>` };
+    return { t: 'Selecting operatives', s: esc(tname(i)), h: `<p>${esc(td.sel)}</p><p>★ = leader. Tapping adds the operative with its stats, tapping a selected one again (or −) removes it. The i shows its datacard. If its datacard offers a choice of weapons, you select them below the list.</p><p class="hint">Rosters are remembered per team on this device.</p>` };
   return null;
 }
 function toast(m) {
@@ -19433,7 +21150,7 @@ document.addEventListener('click', e => {
       G.cards[s][k] = true;
       G.ro.d[s] = k === 'rr' ? d6() : G.ro.d[s] + +t.dataset.v;
       log(pname(s) + ': initiative card ' + (k === 'rr' ? 'Re-roll' : '±' + k[1]) + ' → ' + G.ro.d[s]);
-      G.ro.c = { t: 1 - s, p: 0 };
+      Object.assign(G.ro, { c: { t: 1 - s, p: 0 }, cd: 1 }); // cd = a card was played
       roCardsGo();
       break;
     }
@@ -19712,6 +21429,10 @@ document.addEventListener('click', e => {
       enter('end');
       break;
     /* setup */
+    case 'p0':
+      p0Tap(+t.dataset.i, t.dataset.k);
+      saveLib(+t.dataset.i);
+      break;
     case 'radd': {
       const i = +t.dataset.i;
       if (nFull(i)) break;
@@ -19805,6 +21526,10 @@ document.addEventListener('input', e => {
       break;
     case 'tacCustom':
       p.tacCustom = v;
+      break;
+    case 'lo':
+      loSet(i, j, +t.dataset.n, v);
+      saveLib(i);
       break;
     case 'rn':
       p.roster[j].name = v;
@@ -20150,11 +21875,11 @@ function evalAtk(side, dice) {
 }
 /* Wreathed: the target is somebody around the operative that shoots, so none of the conditions of a normal shot apply */
 const wrthOn = () => D().mode === 'shoot' && (D().aw.x || []).includes('Wreathed');
-const condNow = () => (wrthOn() ? Object.assign({}, D().cond, { cover: 'none', obs: false, van: 0, near2: false, smk: '' }) : D().cond);
+const condNow = () => (wrthOn() || detoOn() ? Object.assign({}, D().cond, { cover: 'none', obs: false, van: 0, near2: false, smk: '' }) : D().cond);
 function defPlan(A) {
   const d = D(),
-    c = condNow(),
-    r = d.aw.r,
+    c = rvCover(condNow()),
+    r = Object.assign({}, d.aw.r, { seekl: rl(d.aw, 'seekl') }),
     seek = r.seek || frDoused(),
     L = [];
   const n0 = 3 + nXdef();
@@ -20184,6 +21909,7 @@ function defPlan(A) {
     valid = true,
     cs = 0,
     cc = 0;
+  if (c.cover !== condNow().cover) L.push(['Tunnel Lurkers', 'On the Tunnel: in cover as if by Light terrain']);
   if (covRaw && c.near2) {
     covRaw = false;
     L.push(['No cover', 'Shooter is within 2"']);
@@ -20327,7 +22053,7 @@ function resolveShot(A, ds, P) {
   if (ind) L.unshift('Indomitus: 1 fail discarded, another one is a normal save');
   if (O.dcrit5) L.unshift('Defence: critical save on 5+');
   else if (c5) L.unshift('Hardy (Chapter Tactic): critical save on 5+');
-  if (sv < (+d.sv || 4)) L.unshift((nArm() ? 'Armoured' : 'Conversion Field') + ': Save ' + sv + '+');
+  if (sv < (+d.sv || 4)) L.unshift((nArm() ? 'Armoured' : dkTakeCover() ? 'Take Cover' : 'Conversion Field') + ': Save ' + sv + '+');
   return { k, CS, NS, best, thr, L, dmg, rot, E, DR, dr, raw: raw + rot, ih, sh: noC + noN, hitC: best.remC - noC, cap: O.cap8 && raw + rot > 8 };
 }
 function opsOpt(s, cur) {
@@ -20399,7 +22125,7 @@ function effList(L) {
 function condHtml() {
   const d = D(),
     c = d.cond;
-  if (wrthOn()) return `<div class="pbox" style="--c:var(--mut)"><h3>Conditions</h3><p class="sm">Nobody is in cover or obscured, and a Conceal order does not protect.</p>${strgHtml()}</div>`;
+  if (wrthOn() || detoOn()) return `<div class="pbox" style="--c:var(--mut)"><h3>Conditions</h3><p class="sm">Nobody is in cover or obscured, and a Conceal order does not protect.</p>${strgHtml()}</div>`;
   const van = `<label class="f">Shooter on Vantage<select data-df="cond.van" data-num="1"><option value="0" ${!c.van ? 'selected' : ''}>No</option><option value="1" ${c.van == 1 ? 'selected' : ''}>≥2" higher than target</option><option value="2" ${c.van == 2 ? 'selected' : ''}>≥4" higher than target</option></select></label>`,
     imp = `<label class="f" style="margin-top:8px">Defender's Vantage bonus<select data-df="cond.vimp"><option value="extra" ${c.vimp === 'extra' ? 'selected' : ''}>1 additional cover save</option><option value="crit" ${c.vimp === 'crit' ? 'selected' : ''}>Cover save as critical</option></select></label>`;
   if (atkFar()) {
@@ -20603,6 +22329,7 @@ function strikeDm(F, s, t) {
     d1 = first && !s && dFx('sho') ? Math.max(d0, Math.min(7, d0 + 1)) : d0,
     hf = first && d1 > 2 && goryOn(o),
     dm = hf ? Math.max(2, Math.ceil(d1 / 2)) : d1;
+  if (t.k === 'n' && dm > 0 && dkBruiser(F, o)) return { dm: 0, ih: 'Bruiser' };
   if (dm > 0 && nOn(o, 'shd') && !(F.shd && F.shd[o])) return { dm: 0, ih: 'Shielded' };
   if (t.k === 'n' && dm > 0 && (dFx('ros') || [])[o] && !(F.ros && F.ros[o])) return { dm: 0, ih: 'Rosarius' };
   return t.k === 'n' && dm > 0 && dOptE(o).ih && !(dOp(o) || {}).ihU && !(F.ihs && F.ihs[o]) ? { dm: 0, ih: abIh(o) } : { dm, hf };
@@ -20804,7 +22531,11 @@ function onDiceClick(a, t) {
       o.tok = o.tok || {};
       const xs = d.aw.x || [];
       frDry(o, d.as, d.aw);
-      if (frOn() && X.dmg > X.rot && xs.includes('Poison') && !o.tok.poison && d.ds !== d.as) {
+      dkShot(o, d.as, d.aop);
+      rvAmbHit();
+      if (isRv(d.as)) {
+        if (xs.includes('Poison') && d.ds !== d.as) rvPoison(d.as, o, X.hitC > 0);
+      } else if (frOn() && X.dmg > X.rot && xs.includes('Poison') && !o.tok.poison && d.ds !== d.as) {
         o.tok.poison = 1;
         log(o.name + ' gains a Poison token');
       }
@@ -20838,9 +22569,11 @@ function onDiceClick(a, t) {
       save1();
       const A = evalAtk(0, R.a),
         B = evalAtk(1, R.b);
+      const L0 = [];
       const tok = X => [...Array(X.C)].map(() => ({ k: 'c' })).concat([...Array(X.N)].map(() => ({ k: 'n' })));
-      const first = strgOn() ? 1 : 0;
-      R.f = { tok: [tok(A), tok(B)], turn: first, start: first, dmg: [B.dev, A.dev + B.rot], shock: [0, 0], log: [], pick: null, done: false };
+      const first = strgOn() || dFx('subh') ? 1 : 0;
+      if (dFx('subh')) L0.push('Subterranean Horror: the defender resolves the first attack dice.');
+      R.f = { tok: [tok(A), tok(B)], turn: first, start: first, dmg: [B.dev, A.dev + B.rot], shock: [0, 0], log: L0, pick: null, done: false };
       if (A.dev) R.f.log.push({ s: 0, k: 'dev', d: A.dev });
       if (B.dev) R.f.log.push({ s: 1, k: 'dev', d: B.dev });
       const F = R.f;
@@ -20869,6 +22602,7 @@ function onDiceClick(a, t) {
       t0.u = 1;
       if (ih) {
         if (ih === 'Rosarius') (F.ros = F.ros || [0, 0])[o] = 1;
+        else if (ih === 'Bruiser') (F.bru = F.bru || [0, 0])[o] = 1;
         else if (ih === 'Shielded') (F.shd = F.shd || [0, 0])[o] = 1;
         else {
           F.ihs = F.ihs || [0, 0];
@@ -20884,7 +22618,17 @@ function onDiceClick(a, t) {
         rem.push(dr[2] > 1 ? `${dr[0]}: ${nm[o]} rolls a ${r}, ${r >= dr[2] ? '1 damage less' : 'no effect'}.` : `${dr[0]} (Sickening Resilience): 1 damage less.`);
         if (r >= dr[2]) dm--;
       }
+      const cr = !ih && rvCrush(w, o);
+      if (cr) {
+        dm += cr[0];
+        rem.push(cr[1]);
+      }
       F.dmg[o] += dm;
+      if (dm > 0 && rvAcid(o)) {
+        const r = d6();
+        if (r > 4) F.dmg[s]++;
+        rem.push(`Acid Blood: ${r}, ${r > 4 ? '1 damage to ' + nm[s] : 'no damage'}.`);
+      }
       F.hit = F.hit || [0, 0];
       F.cr = F.cr || [0, 0];
       if (dm > 0) {
@@ -20910,7 +22654,7 @@ function onDiceClick(a, t) {
       if (F.fanat != null) {
         F.fanatUsed = 1;
         F.fanat = null;
-        rem.push('Fanatical Retribution: struck before being removed.');
+        rem.push(fanName(s) + ': struck before being removed.');
       }
       if (rem.length) L.t = rem.join(' ');
       fNext();
@@ -20951,6 +22695,7 @@ function onDiceClick(a, t) {
       const F = R.f;
       push();
       useAtk();
+      rvAmbHit();
       const GG = g(),
         A0 = GG && GG.ops[d.as] && GG.ops[d.as].find(x => x.id == d.aop),
         D0 = GG && GG.ops[d.ds] && GG.ops[d.ds].find(x => x.id == d.dop);
@@ -20966,7 +22711,9 @@ function onDiceClick(a, t) {
         if (rl(s ? d.aw : d.dw, 'stun') && evalAtk(1 - s, s ? R.a : R.b).crit) apeAdd(o, 'stun');
         const st = 1 - s;
         frDry(o, s ? d.as : d.ds, s ? d.aw : d.dw);
-        if (frOn() && F.hit && F.hit[st] && xs.includes('Poison') && !o.tok.poison && d.ds !== d.as) {
+        if (isRv(s ? d.as : d.ds)) {
+          if (xs.includes('Poison') && d.ds !== d.as) rvPoison(s ? d.as : d.ds, o, F.cr && F.cr[st]);
+        } else if (frOn() && F.hit && F.hit[st] && xs.includes('Poison') && !o.tok.poison && d.ds !== d.as) {
           o.tok.poison = 1;
           log(o.name + ' gains a Poison token');
         }
@@ -20989,6 +22736,7 @@ function onDiceClick(a, t) {
         if (F.ihs[0] && A0) A0.ihU = 1;
         if (F.ihs[1] && D0) D0.ihU = 1;
       }
+      (F.bru || []).forEach((x, i) => x && (i ? D0 : A0) && tokUse(i ? D0 : A0, 'bruis'));
       (F.shd || []).forEach((x, i) => x && (i ? D0 : A0) && ((i ? D0 : A0).shdU = 1));
       {
         const ga = frActOf();
@@ -21099,6 +22847,8 @@ function diceFromAct(k) {
 /* R.rs = re-roll being chosen: { g: group of dice, k: rule, i: [marked dice] }. Works the same for attack dice (a), the defender's dice in a fight (b) and defence dice (d) */
 /* weapon rules that allow a re-roll */
 const RRHOW = { bal: 'one', cea: 'val', rel: 'any' };
+/* Firefight Ploys that re-roll attack dice: their key here, the kill team, condition */
+const RRPLOY = { 'Ardent Eradication': ['ard', 'sanctifiers'], 'Combined Arms': ['cmb', 'death-korps', m => m === 's' && dkCombined()] };
 const rrSide = grp => (grp === 'a' ? 0 : 1);
 /* the player who rolls these dice and pays the CP: a third side is controlled by a player for single activations (G.act.ctrl), otherwise nobody pays */
 function rrPl(grp) {
@@ -21110,7 +22860,8 @@ function rrPl(grp) {
 function rrBlocked(grp) {
   const d = D(),
     e = dOp(1 - rrSide(grp));
-  if (FRM) return grp === 'd' ? '' : fmN(1 - rrSide(grp), 'norr');
+  if (FRM) return fmN(1 - rrSide(grp), 'norr');
+  if (rvCrest(rrSide(grp))) return 'Neuropredatory Crest';
   if (nSick(rrSide(grp))) return 'Sickening Emissions';
   if (grp !== 'd' && totemOn(rrSide(grp))) return 'Gory Totem';
   if (grp === 'a' && nOn(1, 'shr')) return 'Shrouded';
@@ -21139,7 +22890,11 @@ function rrRules(grp) {
       L.push(Object.assign({ k, n, how, note }, v && { v }, x));
     };
   if (FRM) fmRr(grp, add);
-  if (w) ['bal', 'cea', 'rel'].forEach(k => rl(w, k) && add(k, WRK[k][1], HOW[k], 'Weapon rule of ' + (w.n || 'the weapon')));
+  if (w) ['bal', 'cea', 'rel'].forEach(k => {
+      if (!rl(w, k)) return;
+      const why = !w.r[k] && tmWhy(side, o, k, w);
+      why ? add(k, why + ': ' + WRK[k][1], HOW[k], 'From ' + why + '.') : add(k, WRK[k][1], HOW[k], 'Weapon rule of ' + (w.n || 'the weapon'));
+    });
   if (G && !npo && S.cfg.p[s] && !noFac(side)) {
     const tm = S.cfg.p[s].team,
       gore = frOn() && o && o.gore != null ? o.gore : null;
@@ -21164,12 +22919,14 @@ function rrRules(grp) {
         }
         if (grp === 'd' && x.n === 'The Emperor Protects') add('emp', x.n, 'val', 'Strategy Ploy. ' + dn);
       });
+    tmRr(grp, add, side, s, o);
     if (grp === 'a')
       S.cfg.p[s].ploys
-        .filter(x => x.n === 'Ardent Eradication' && tm === 'sanctifiers')
+        .filter(x => RRPLOY[x.n] && RRPLOY[x.n][1] === tm && (!RRPLOY[x.n][2] || RRPLOY[x.n][2](m)))
         .forEach(x => {
-          if (ru['a:ard']) add('ard', x.n, 'any', 'Firefight Ploy, already used for this roll.');
-          else if (!ployWhy(s, x)) add('ard', x.n, 'any', 'Firefight Ploy. ' + plx(s, x.n).dn, { cp: freeP(s, x) ? 0 : +x.c, id: x.id });
+          const k = RRPLOY[x.n][0];
+          if (ru['a:' + k]) add(k, x.n, 'any', 'Firefight Ploy, already used for this roll.');
+          else if (!ployWhy(s, x)) add(k, x.n, 'any', 'Firefight Ploy. ' + plx(s, x.n).dn, { cp: freeP(s, x) ? 0 : +x.c, id: x.id });
         });
     if (grp === 'a' && m === 's' && o && o.ammoTP === G.tp && ammoWp(s, o, w)) add('ammo', 'Ammo Cache', 'one', 'It performed Ammo Resupply in this Turning Point.');
     if (tm && !TD[tm]) add('team', 'Rule of ' + tname(s), 'any', "This team's rules are not stored in the tracker. Check that the rule allows a re-roll.");
@@ -21289,7 +23046,7 @@ function rrDo(grp, m, k) {
     G.cp[s]--;
     G.used[s].cr = (G.used[s].cr || 0) + 1;
   }
-  if (k === 'ard' && r.id) usePloy(s, r.id);
+  if (/^(ard|cmb)$/.test(k) && r.id) usePloy(s, r.id);
   R.ru[grp + ':' + k] = r.how === 'val' ? l[0].v : 1;
   const old = l.map(y => y.v);
   /* Arrogant Superiority: another fail is discarded for it, rather one that cannot be re-rolled any more */
@@ -21401,8 +23158,8 @@ function atkTargets() {
     a = G.act,
     t = a.atk,
     en = foeSides(a.s, a.ctrl),
-    sides = t && ((rl(D().aw, 'blast') && (t.st === 'more' || t.more)) || wrthOn()) ? en.concat([0, 1, 2].filter(s => !en.includes(s))) : en;
-  return sides.flatMap(s => (G.ops[s] || []).filter(o => inKz(o) && !(s === a.s && o.id == a.id) && !(t && t.hit.includes(o.id))).map(o => [s, o]));
+    sides = t && ((rl(D().aw, 'blast') && (t.st === 'more' || t.more)) || wrthOn() || detoOn()) ? en.concat([0, 1, 2].filter(s => !en.includes(s))) : en;
+  return rvAmbOnly(sides.flatMap(s => (G.ops[s] || []).filter(o => inKz(o) && !(s === a.s && o.id == a.id) && !(t && t.hit.includes(o.id))).map(o => [s, o])));
 }
 /* numbers of the current dice for the conditions of the ploys */
 function atkNum(k) {
@@ -21523,7 +23280,7 @@ function atkApplied(dead) {
     if (dead) a.cr = null;
     return atkEnd();
   }
-  if (atkTwin() ? t.hit.length < 2 : rl(d.aw, 'blast') || (rl(d.aw, 'tor') && !torZero(d.aw))) t.st = 'more';
+  if (atkTwin() ? t.hit.length < 2 : detoOn() || rl(d.aw, 'blast') || (rl(d.aw, 'tor') && !torZero(d.aw))) t.st = 'more';
   else atkHot();
 }
 function atkHot() {
@@ -21533,7 +23290,13 @@ function atkHot() {
 }
 function atkEnd() {
   const a = g().act,
-    d = D();
+    d = D(),
+    t = a && a.atk;
+  /* the weapon was used: Distend Dorsal Sac is over, the Mine marker is gone */
+  if (t && t.k === 'sht' && (t.hit.length || t.hand || t.done)) {
+    if (rvVenom(d.aw)) delete actOp().dds;
+    dkDeto(a.s);
+  }
   if (a) a.atk = null;
   d.res = null;
   d.fx = {};
@@ -21562,6 +23325,8 @@ function onAtkClick(k, t, a) {
       push();
       useAtk(); // resolved with real dice
       auspShot();
+      A.done = 1;
+      if (a.amb) a.amb.ok = 1;
       atkEnd();
       return true;
     case 'cancel':
@@ -21653,6 +23418,7 @@ function atkFxHtml() {
   if (f.curse) add('Curse of Rot', D().as);
   if (f.sev) add('Unbridled Aggression', D().as);
   if (f.sho) add('Shock Assault', D().as);
+  if (f.subh) add('Subterranean Horror', D().ds);
   (f.ros || []).forEach((x, i) => x && add('Rosarius', i ? D().ds : D().as));
   (G.act.sick || []).forEach(k => add('Sickening Resilience', k.s));
   return L.length ? `<ul class="sm rl">${L.join('')}</ul>` : '';
@@ -21667,7 +23433,7 @@ function atkStage(t, d, fight) {
   if (t.st === 'aim') {
     const L = atkTargets(),
       why = atkWhy();
-    let h = `<h4 class="ask">${t.more ? 'Next target' : fight ? 'Which enemy operative within control range?' : wrthOn() ? `Who is visible and within ${esc(rl(d.aw, 'blast'))}, friend or foe?` : 'Which target?'}</h4>${t.more ? `<p class="sm"><b>${nm}</b></p>` : L.length ? atkTgHtml(L) : '<p class="hint">No enemy operative is left. Resolve this action by hand or cancel it.</p>'}`;
+    let h = `<h4 class="ask">${t.more ? 'Next target' : fight ? 'Which enemy operative within control range?' : detoOn() ? 'Who is within 2" of the Mine marker, friend or foe?' : wrthOn() ? `Who is visible and within ${esc(rl(d.aw, 'blast'))}, friend or foe?` : 'Which target?'}</h4>${t.more ? `<p class="sm"><b>${nm}</b></p>` : L.length ? atkTgHtml(L) : '<p class="hint">No enemy operative is left. Resolve this action by hand or cancel it.</p>'}`;
     if (!t.more) h += `<h4 class="ask">Weapon</h4>${wpPick(0)}${weapFold('aw', 0)}`;
     h += activeRules('aw') + xRules(d.aw);
     if (!x) return h + atkBtn(fight ? 'Roll the dice' : 'Roll attack dice', why);
@@ -21678,7 +23444,7 @@ function atkStage(t, d, fight) {
   }
   if (t.st === 'swap') return `<h4 class="ask">Unwavering Devotion: who takes the attack?</h4><p class="sm">Another Sanctifier visible to and within 3" of ${nm}.</p>${atkTgHtml(atkSwap().map(o => [d.ds, o]))}`;
   if (t.st === 'more')
-    return `<h4 class="ask">${atkTwin() ? 'Twin Torrent: shoot a second target?' : (rl(d.aw, 'blast') ? 'Blast' : 'Torrent') + ': another operative hit?'}</h4><p class="sm">${esc(atkTwin() ? XR.Twin : wrthOn() ? xrTxt('Wreathed') : rl(d.aw, 'blast') ? wrSay('blast', rl(d.aw, 'blast')) : wrSay('tor', rl(d.aw, 'tor')))}</p>${atkTgHtml(atkTargets())}<div class="row" style="margin-top:10px"><button class="pri" data-a="at-next">No other target</button></div>`;
+    return `<h4 class="ask">${atkTwin() ? 'Twin Torrent: shoot a second target?' : (detoOn() ? 'Detonate' : rl(d.aw, 'blast') ? 'Blast' : 'Torrent') + ': another operative hit?'}</h4><p class="sm">${esc(atkTwin() ? XR.Twin : detoOn() ? xrTxt('Detonate') : wrthOn() ? xrTxt('Wreathed') : rl(d.aw, 'blast') ? wrSay('blast', rl(d.aw, 'blast')) : wrSay('tor', rl(d.aw, 'tor')))}</p>${atkTgHtml(atkTargets())}<div class="row" style="margin-top:10px"><button class="pri" data-a="at-next">No other target</button></div>`;
   if (t.st === 'hot')
     return `<h4 class="ask">Hot: roll a D6 for ${esc(dOp(0).name)}</h4><p class="sm">Below ${t.hh}: it suffers twice the result as damage.</p><div class="d3b"><button class="pri" data-a="at-hot">🎲 Roll D6</button><span class="sm mut">or real dice:</span>${[1, 2, 3, 4, 5, 6].map(v => `<button class="mini" data-a="at-hot" data-v="${v}">${v}</button>`).join('')}</div>`;
   if (fight) {
@@ -21702,7 +23468,7 @@ function atkStage(t, d, fight) {
 /* dice/team-helpers: Team data in setup and dice roller */
 /* ================= TEAM INTEGRATION ================= */
 const XR = {
-  Poison: 'If you inflict damage with any successes, the target gains a Poison token (1 damage whenever it is activated).',
+  Poison: 'The target gains a Poison token. Plague Marines: with any success that inflicts damage, 1 damage whenever it is activated. Raveners: only with a critical success, D3 damage.',
   Toxic: '+1 to both Dmg stats against an enemy operative that had one of your Poison tokens at the start of the action.',
   Blaze: 'If you inflict damage with any critical successes, the target gains a Blaze token (D3 damage whenever it is activated).',
   Psychic: 'Psychic weapon.',
@@ -21748,9 +23514,11 @@ function setTeam(i, v) {
   if (LIB[v] && ((LIB[v].roster || []).length || (LIB[v].ploys || []).length)) {
     p.roster = JSON.parse(JSON.stringify(LIB[v].roster || []));
     p.ploys = JSON.parse(JSON.stringify(LIB[v].ploys || []));
+    p.free0 = (LIB[v].free0 || []).slice();
   } else {
     if (td || !v) p.roster = [];
     p.ploys = [];
+    delete p.free0;
   }
   ploySync(i);
   Object.keys(p.equip).forEach(k => {
@@ -21766,7 +23534,7 @@ function tdRoster(i) {
     const o = td.ops.find(x => x.k === r.tpl);
     return o && o.lead;
   }).length;
-  const n = p.roster.length,
+  const n = nSel(i),
     cap = nCap(i),
     full = nFull(i),
     nm = nem() && nemOn(i);
@@ -21780,7 +23548,7 @@ function tdRoster(i) {
      const one = max === 1 && c;
      return `<span class="pm"><button data-a="radt" data-i="${i}" data-k="${o.k}" ${one ? 'data-d="1"' : ''} class="${o.lead ? 'lead' : ''}${c ? ' sel' : ''}" ${(c >= max || full) && !one ? 'disabled' : ''} title="APL ${o.apl} · Move ${o.mv}&quot; · Save ${o.sv}+ · ${o.w} W">${esc(o.n)}${o.lead ? '\u00a0★' : ''}<i>${o.w}W${one ? ' ✓' : ''}</i></button>${one ? '' : minusBtn(c, `data-a="radt" data-i="${i}" data-k="${o.k}"`, o.n)}${ib('dct|' + p.team + '|' + o.k, 'Datacard of ' + o.n)}</span>`;
    })
-   .join('')}</div>
+   .join('')}</div>${loHtml(i)}${p0Html(i)}${legalHtml(i)}
  </div>`;
 }
 function tdEquip(i) {
@@ -21830,6 +23598,7 @@ function wpsOf(s, o) {
   const t = tplOf(s, o);
   let L = t ? t.wp : [];
   if (!o || !isTeamOp(o)) return L;
+  L = loWeapons(t, o, L);
   if (isT(s, 'plague-marines') && eqHas(s, 'Plague Rounds'))
     L = L.map(x => (/^bolt(gun| pistol)$/i.test(x[0]) ? x.slice(0, 6).concat([...new Set((x[6] || '').split(', ').concat('Severe', 'Poison'))].filter(Boolean).join(', ')) : x));
   return t && t.solo ? L : L.concat(gearWps(s, t));
@@ -21847,7 +23616,8 @@ function gearWps(s, t) {
     .concat(Object.entries((td && td.xw) || {}))
     .forEach(([k, w]) => {
       if (own.includes(k)) L.push(w.concat({}));
-      else if (G && G.eq && G.eq[s] && G.eq[s][k] > 0) L.push(w.concat({ k: 'eq', n: k }));
+      /* an eighth field in the data ({}) = no limit */
+      else if (w[7] ? eqHas(s, k.slice(2)) : G && G.eq && G.eq[s] && G.eq[s][k] > 0) L.push(w[7] ? w : w.concat({ k: 'eq', n: k }));
     });
   if (t && td)
     td.eq
@@ -21920,6 +23690,16 @@ function effDmg(p, tw) {
     if (cd >= 4) cd--;
     if (a !== nd || b !== cd) L.push(['Sermon', 'Dmg of 4+ reduced by 1: ' + a + '/' + b + ' → ' + nd + '/' + cd]);
   }
+  [
+    ['rvwr', 4, 'Reinforced Carapace', 'Dmg of 4+ inflicts 1 less: ', 1],
+    ['dkve', 3, 'Bionics', 'Normal Dmg of 3+ inflicts 1 less: ', 0],
+  ].forEach(([k, v, n, t, c]) => {
+    if (!abO(tw, k) || !(nd >= v || (c && cd >= v))) return;
+    const old = nd + '/' + cd;
+    if (nd >= v) nd--;
+    if (c && cd >= v) cd--;
+    L.push([n, t + old + ' → ' + nd + '/' + cd]);
+  });
   if (tw && nXeno() && (nd >= 4 || cd >= 4)) {
     const a = nd,
       b = cd;
@@ -22002,7 +23782,7 @@ function freeSync() {
   d.aop = d.dop = '';
   d.fx = { ros: [0, 1].map(i => (fmL(i, 'fx').some(e => e.p.fx === 'ros') ? 1 : 0)) };
   fmL(0, 'fx').forEach(e => e.p.fx !== 'ros' && (d.fx[e.p.fx] = 1));
-  fmL(1, 'fx').forEach(e => e.p.fx === 'trans' && (d.fx.trans = 1));
+  fmL(1, 'fx').forEach(e => /^(trans|subh)$/.test(e.p.fx) && (d.fx[e.p.fx] = 1));
   d.opt = [0, 1].map(i => ({ ih: !!fm(i, 'ih'), dr: !!(fm(i, 'dr') || fm(i, 'sick')), red4: !!fm(i, 'red4'), cap8: !!fm(i, 'cap8'), dcrit5: !!fm(i, 'crit5'), pois: !!fm(1 - i, 'tox') }));
   d.cond.stl = fm(1, 'ct:Stealthy') || 'extra';
 }
@@ -24665,6 +26445,11 @@ const SSL = {
   noTac: 'No Tac Op selected yet: in Approved Ops it is selected secretly before the battle.',
   size: (a, b, n) => a + ' operatives entered; this kill team ' + (n ? 'fields ' + b + ' alongside a ' + n + ' Nemesis' : 'normally fields ' + b) + '. Check the team selection rules.',
   lead: n => (n ? 'More than one leader selected.' : 'No leader selected.'),
+  maxOp: (n, a, m) => n + ' selected ' + a + ' times, allowed only ' + (m === 1 ? 'once' : m + ' times') + '.',
+  minOp: (n, a, m) => 'At least ' + m + ' ' + n + (m === 1 ? '' : 's') + ' needed, ' + a + ' selected.',
+  noOp: n => 'Not on the list of this kill team: ' + n + '.',
+  loMax: t => 'Weapon options: ' + t + '.',
+  loMiss: n => 'Weapons not selected yet: ' + n + '.',
   must: n => n + ' is missing: every kill team of this kind includes it.',
   needCrit: 'Determine the Crit Op first: select it here in the step or in Setup → General.',
   critLab: 'Crit Op',
@@ -24726,22 +26511,8 @@ function ssEqProblem() {
   }
   return '';
 }
-/* does the kill team follow its selection rules? A hint, the game can start all the same. Alongside a Nemesis the player chooses who is left out,
-   even the leader and an operative that is always included (must) */
-function ssLegal(i) {
-  const p = S.cfg.p[i],
-    td = TD[p.team],
-    w = [];
-  if (!td || !p.roster.length) return w;
-  const own = nem() && nemOn(i),
-    cap = nem() ? nCap(i) : td.size,
-    n = l => p.roster.filter(r => l.some(o => o.k === r.tpl)).length,
-    ld = n(td.ops.filter(o => o.lead));
-  if (cap && p.roster.length !== cap) w.push(SSL.size(p.roster.length, cap, own && NSZN[nemGet(i).sz]));
-  if (ld > 1 || (!ld && !own)) w.push(SSL.lead(ld));
-  if (!own) td.ops.filter(o => o.must && !n([o])).forEach(o => w.push(SSL.must(o.n)));
-  return w;
-}
+/* does the kill team follow its selection rules (ui/loadouts)? A hint, the game can start all the same */
+const ssLegal = i => loLegal(i).map(x => x[0]);
 function ssWarn(i) {
   const w = [];
   if (!pve() && !nem() && PK().tac && !S.cfg.p[i].tac) w.push(SSL.noTac);
@@ -25161,6 +26932,11 @@ function ssSelAdv() {
   }
   return '';
 }
+/* the note below a player: in full where the selection is open, without details where it is secret */
+function ssLegalNote(s) {
+  const l = (!ssSecret() || ssOk(s)) && ssLegal(s);
+  return l && l.length ? `<p class="hint" style="color:var(--redt)">${esc(pname(s))}: this selection does not follow the team rules. ${ssSecret() ? 'Open it to see why.' : esc(l.join(' '))}</p>` : '';
+}
 function ssStepApply() {
   const G = g(),
     el = $('step');
@@ -25175,7 +26951,7 @@ function ssStepApply() {
         const p = S.cfg.p[s],
           n = p.roster.length;
         const st = sec ? (ssOk(s) ? SSL.stOk : SSL.stOpen) : n ? SSL.nOps(n) : SSL.stOpen;
-        return `<div class="row" style="margin:6px 0"><b style="color:${col(s)};min-width:110px">${esc(pname(s))}</b><span class="chip">${st}</span><button type="button" data-a="ss-go" data-v="${s}">${sec ? '🔒 ' + SSL.selBtn : SSL.selEd}</button></div>`;
+        return `<div class="row" style="margin:6px 0"><b style="color:${col(s)};min-width:110px">${esc(pname(s))}</b><span class="chip">${st}</span><button type="button" data-a="ss-go" data-v="${s}">${sec ? '🔒 ' + SSL.selBtn : SSL.selEd}</button></div>${ssLegalNote(s)}`;
       })
       .join('')}</div>`;
   }
@@ -25214,7 +26990,7 @@ document.addEventListener(
 /* the datacard itself: stats, weapons, options, abilities (t = operative of the stored team data) */
 function dcBody(t) {
   const ab = t.ab || [];
-  return `<p class="sm">${/^–/.test(t.apl) ? String(t.apl).replace(/^– · /, '') : 'APL ' + t.apl} · ${SSL.mv} ${t.mv}" · ${SSL.sv} ${t.sv}+${t.w ? ` · ${t.w} W` : ''}</p>${t.wp && t.wp.length ? wpTable(t) : ''}${t.opt ? `<p class="hint">${esc(t.opt)}</p>` : ''}<h3 style="font-size:20px;margin-top:10px">${SSL.abil}</h3>${ab.length ? `<ul class="rl">${ab.map(x => `<li><b>${esc(x[0])}:</b> ${esc(x[1])}</li>`).join('')}</ul>` : `<p class="sm mut">${SSL.noAb}</p>`}`;
+  return `<p class="sm">${/^–/.test(t.apl) ? String(t.apl).replace(/^– · /, '') : 'APL ' + t.apl} · ${SSL.mv} ${t.mv}" · ${SSL.sv} ${t.sv}+${t.w ? ` · ${t.w} W` : ''}</p>${t.wp && t.wp.length ? wpTable(t) : ''}${t.lo ? `<p class="hint">${esc(loText(t.lo))}</p>` : ''}<h3 style="font-size:20px;margin-top:10px">${SSL.abil}</h3>${ab.length ? `<ul class="rl">${ab.map(x => `<li><b>${esc(x[0])}:</b> ${esc(x[1])}</li>`).join('')}</ul>` : `<p class="sm mut">${SSL.noAb}</p>`}`;
 }
 /* datacards in the selection, before there is a game: dct|team|operative, dcn|NPO card (Core Book), dcm|side (Nemesis) */
 function dcInfo(a) {

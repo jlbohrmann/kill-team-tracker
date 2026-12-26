@@ -35,7 +35,7 @@ const heavyOf = str => {
    once       such a weapon cannot be used in both
    more       with the same weapon of this kind in both, the second action costs 1 additional AP;   plus = it always does
    The weapon of an action is the field 6 of its entry in G.act.acts (rules/used-up: useAtk). */
-const shot2 = (s, o) => (o.dc ? NSHOT2[o.dc] : isTeamOp(o) && astartes(s) && tdOf(s).ast) || null;
+const shot2 = (s, o) => (o.dc ? NSHOT2[o.dc] : isTeamOp(o) && astartes(s) && !tdOf(s).ast.fgt && tdOf(s).ast) || null;
 const wpIs = (re, x) => !!re && [x[0].replace('*', ''), x[6] || ''].some(t => new RegExp(re, 'i').test(t));
 /* profiles such as "(focused)" and "(sweeping)" are the same weapon */
 const wpBase = n => n.replace('*', '').replace(/ \([^)]*\)$/, '');
@@ -66,6 +66,7 @@ const isWrth = x => /\bWreathed\b/.test(x[6] || '');
 /* weapon x = [name, type, atk, hit, dmg, crit, rules] */
 function wpWhy(a, o, x) {
   if (!a || x[1] !== 'R') return '';
+  if (dkWpWhy(a, o, x)) return dkWpWhy(a, o, x);
   if (a.cr === 1 && !isWrth(x)) return CRWHY;
   if (o.order === 'C' && !/\bSilent\b/.test(x[6] || '')) return 'Conceal order: only Silent weapons';
   const hv = heavyOf(x[6]);
@@ -86,6 +87,9 @@ function shootWhy(a, o) {
 function actWhy(a, o, k, c, apl, twice) {
   if (stopped(a, k)) return STOP;
   if (lastWhy(a, k)) return lastWhy(a, k);
+  if (o.ug) return UGWHY;
+  /* its Burrow action was free */
+  if (a.ca && a.bur && rvMis({ acts: [[k]] })) return 'not after the free Burrow';
   if (didAct(a, k) && !twice) return 'already performed';
   const cr = crWhy(a, o, k);
   if (cr) return cr;
@@ -94,7 +98,8 @@ function actWhy(a, o, k, c, apl, twice) {
   if (k === 'place' && tokDef(a.s, o, 'carry') && !(o.tok || {}).carry) return 'carries no marker';
   if (a.ca && k === 'guard') return 'not when counteracting';
   if (a.gth && !/^(chg|sht|fgt)$/.test(k)) return 'Gorethirst: only Charge, Shoot or Fight';
-  if (k === 'chg' && o.order === 'C') return 'Conceal order';
+  /* Hypersensory Hunter: after Burrow in the same activation */
+  if (k === 'chg' && o.order === 'C' && !(abOn() && o.tpl === 'rvtr' && a.bur)) return 'Conceal order';
   /* a counteraction is no activation: these restrictions do not apply there, the ones of Heavy weapons do */
   const p = (!a.ca || a.int) && Object.keys(EXCL).find(x => didAct(a, x) && EXCL[x].includes(k));
   if (p) return 'not after ' + ACTN[p];
@@ -131,9 +136,10 @@ function actsNow(a, o) {
       const c = X.cost(k, c0);
       return { k, n: actName(a, o, k, n), c, w: X.extra(k) || actWhy(a, o, k, c, X.apl, X.twice(k)) };
     })
-    .concat((abOn() && UACT[o.tpl] ? UACT[o.tpl] : []).map(([k, n]) => ({ k, n, c: 1, u: 1, t: UTX[k], i: 'ua|' + k, w: uaWhy(a, o, k) || (ap + 1 > X.apl ? (a.int ? 'only one free action' : 'not enough AP') : '') })))
+    .concat(uaOf(a.s, o).map(([k, n]) => ({ k, n, c: apOf(a, uaCost(a, k)), u: 1, t: UTX[k], i: 'ua|' + k, w: uaWhy(a, o, k) || (ap + apOf(a, uaCost(a, k)) > X.apl ? (a.int ? 'only one free action' : 'not enough AP') : '') })))
     .concat(eaList(a, o, X.apl))
-    .concat(opActsNow(a, o));
+    .concat(opActsNow(a, o))
+    .map(x => (o.ug && !x.w && !/^(bur|lun)$/.test(x.k) ? Object.assign(x, { w: UGWHY }) : x));
 }
 /* only what is possible now; everything else is named under "Why not?" */
 function actsHtml(a, o) {
@@ -144,7 +150,7 @@ function actsHtml(a, o) {
         : x.u
           ? withInfo(`<button data-a="f:ua" data-k="${x.k}" title="${esc(x.t)}">${esc(x.n)}<i>${apLab(a, x.c)}</i></button>`, x.i, x.n)
           : withInfo(`<button data-a="do" data-k="${x.k}" data-c="${x.c}">${esc(x.n)}<i>${apLab(a, x.c)}</i></button>`, actKey(x.k), x.n);
-  return `<div class="acts">${L.filter(x => !x.w).map(b).join('')}${opTacBtn(a)}${a.int ? '' : withInfo('<button data-a="do" data-k="free" data-c="0">Free action<i>0AP</i></button>', 'kw|free', 'Free action')}</div>${whyHtml(
+  return `<div class="acts">${L.filter(x => !x.w).map(b).join('')}${opTacBtn(a)}${a.int || o.ug ? '' : withInfo('<button data-a="do" data-k="free" data-c="0">Free action<i>0AP</i></button>', 'kw|free', 'Free action')}</div>${whyHtml(
     L.filter(x => x.w).concat(frWhy(a, o)),
     L.some(x => !x.w),
   )}`;

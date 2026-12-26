@@ -152,7 +152,12 @@ function LIB(o) {
     Object.assign(d.cond, { injA: !!s.injured[0], injD: !!s.injured[1], assA: s.assist[0], assD: s.assist[1], strg: !!s.garrisoned });
     d.opt = [{}, {}];
     putDice(d, s);
-    return playFight(d, s.r, s.wounds);
+    queue = Array(60).fill(s.resist || 1); // D6 of rules during the fight
+    try {
+      return playFight(d, s.r, s.wounds);
+    } finally {
+      queue = [];
+    }
   }));
   const press = (sel, root) => {
     const e = typeof sel === 'string' ? (root || document).querySelector(sel) : sel;
@@ -297,6 +302,16 @@ function LIB(o) {
   };
   /* Gambit step: whose turn it is, is it over, can the game go on */
   T.gambit = () => ({ turn: gbG().t, over: !!gbG().end, next: !canAdvance() });
+  T.count = sel => $$(sel).length;
+  /* operatives that can be activated now; the dice and the winner of the initiative roll-off */
+  T.offered = () => $$('#step [data-a=act]').filter(vis).map(b => b.dataset.id);
+  T.roll = () => ({ d: G().ro.d.slice(), w: G().rollWin });
+  /* ends the activation with its button (and the question about unused AP); what comes next is left alone */
+  T.finish = () => {
+    const id = (G().act || {}).id;
+    for (let n = 0; n < 3 && G().act && G().act.id === id; n++) press('#step [data-a=endact]');
+    return T.state();
+  };
   T.unploy = (s, name) => void press(`#step [data-a=unploy][data-s="${s}"][data-id="${S.cfg.p[s].ploys.find(y => y.n === name).id}"]`);
   /* scouting options of both players ('e', 'p', 'r'); returns who wins the scouting */
   T.scout = (...l) => {
@@ -549,7 +564,7 @@ function LIB(o) {
     return {
       side: s, id: o.id, name: o.name, tpl: o.tpl || o.dc || o.card || '', w: o.w, mw: o.mw, apl: o.apl, aplNow: o.nem ? null : frApl(a || { s, acts: [] }, o), move: t && t.mv ? moveNow(s, o, t.mv) : null,
       order: o.order === 'E' ? 'Engage' : 'Conceal', ready: o.st === 'R', dead: !!o.inc, countered: !!o.ca, injured: isInj(o), minus: ape(o), tok: Object.fromEntries(Object.entries(o.tok || {}).filter(x => x[1] && !spent(s, o).some(D => D.k === x[0]))), gore: o.gore,
-      optics: !!o.optics, goreFuel: !!o.gf, haloUsed: !!o.ihU, miracleUsed: !!o.mir, reserve: !!o.res, allegiance: o.nem && o.nem.alg,
+      optics: !!o.optics, goreFuel: !!o.gf, haloUsed: !!o.ihU, miracleUsed: !!o.mir, reserve: !!o.res, under: !!o.ug, sac: !!o.dds, allegiance: o.nem && o.nem.alg,
     };
   };
   const asked = p => (p.h ? p.n + ': ' : '') + p.txt; // an open question
@@ -569,12 +584,13 @@ function LIB(o) {
   const set = (id, x) => {
     const [, o] = need(id);
     if (x.fresh) {
-      ['ape', 'tok', 'optics', 'gf', 'mania', 'incv', 'incvA', 'ihU', 'mir', '_pois', 'pvTP', 'ammoTP', 'lim', 'shdU', 'nbx'].forEach(k => delete o[k]);
+      ['ape', 'tok', 'optics', 'gf', 'mania', 'incv', 'incvA', 'ihU', 'mir', '_pois', 'ug', 'dds', 'burTP', 'fbTP', 'shB', 'shb', 'mdNo', 'mdTP', 'incvN', 'pvTP', 'ammoTP', 'lim', 'shdU', 'nbx'].forEach(k => delete o[k]);
       o.w = o.mw;
       o.inc = false;
       if (o.gore != null) o.gore = 1;
       o.order = 'E';
       G().pend = [];
+      G().dko = G().force = G().btd = null;
       G().smk = [];
       G().eq = JSON.parse(eq0);
       G().used.forEach(u => Object.keys(u).forEach(k => /^q:/.test(k) && delete u[k])); // equipment once per Turning Point
@@ -589,6 +605,12 @@ function LIB(o) {
     if (x.tok) o.tok = Object.assign(o.tok || {}, x.tok);
     if (x.gore != null && o.gore != null) o.gore = x.gore;
     if (x.cp) G().cp = x.cp;
+    /* Raveners: underground; Turning Point of the last Burrow, of the last Fall Back. Death Korps: shot by another one, selected for Bring it Down! */
+    if (x.under != null) o.ug = x.under ? 1 : 0;
+    if (x.burrowed) o.burTP = G().tp;
+    if (x.fellBack) o.fbTP = G().tp;
+    if (x.shotBy) o.shb = { tp: G().tp, ids: ['somebody'] };
+    if (x.bring) G().btd = [0, 1].map(s => (need(id)[0] === s ? 0 : id));
   };
   T.put = (id, x) => void (set(id, x), render());
   T.cp = l => void ((G().cp = l), render());

@@ -34,6 +34,11 @@ function ssSelAdv() {
   }
   return '';
 }
+/* the note below a player: in full where the selection is open, without details where it is secret */
+function ssLegalNote(s) {
+  const l = (!ssSecret() || ssOk(s)) && ssLegal(s);
+  return l && l.length ? `<p class="hint" style="color:var(--redt)">${esc(pname(s))}: this selection does not follow the team rules. ${ssSecret() ? 'Open it to see why.' : esc(l.join(' '))}</p>` : '';
+}
 function ssStepApply() {
   const G = g(),
     el = $('step');
@@ -48,7 +53,7 @@ function ssStepApply() {
         const p = S.cfg.p[s],
           n = p.roster.length;
         const st = sec ? (ssOk(s) ? SSL.stOk : SSL.stOpen) : n ? SSL.nOps(n) : SSL.stOpen;
-        return `<div class="row" style="margin:6px 0"><b style="color:${col(s)};min-width:110px">${esc(pname(s))}</b><span class="chip">${st}</span><button type="button" data-a="ss-go" data-v="${s}">${sec ? '🔒 ' + SSL.selBtn : SSL.selEd}</button></div>`;
+        return `<div class="row" style="margin:6px 0"><b style="color:${col(s)};min-width:110px">${esc(pname(s))}</b><span class="chip">${st}</span><button type="button" data-a="ss-go" data-v="${s}">${sec ? '🔒 ' + SSL.selBtn : SSL.selEd}</button></div>${ssLegalNote(s)}`;
       })
       .join('')}</div>`;
   }
@@ -87,7 +92,7 @@ document.addEventListener(
 /* the datacard itself: stats, weapons, options, abilities (t = operative of the stored team data) */
 function dcBody(t) {
   const ab = t.ab || [];
-  return `<p class="sm">${/^–/.test(t.apl) ? String(t.apl).replace(/^– · /, '') : 'APL ' + t.apl} · ${SSL.mv} ${t.mv}" · ${SSL.sv} ${t.sv}+${t.w ? ` · ${t.w} W` : ''}</p>${t.wp && t.wp.length ? wpTable(t) : ''}${t.opt ? `<p class="hint">${esc(t.opt)}</p>` : ''}<h3 style="font-size:20px;margin-top:10px">${SSL.abil}</h3>${ab.length ? `<ul class="rl">${ab.map(x => `<li><b>${esc(x[0])}:</b> ${esc(x[1])}</li>`).join('')}</ul>` : `<p class="sm mut">${SSL.noAb}</p>`}`;
+  return `<p class="sm">${/^–/.test(t.apl) ? String(t.apl).replace(/^– · /, '') : 'APL ' + t.apl} · ${SSL.mv} ${t.mv}" · ${SSL.sv} ${t.sv}+${t.w ? ` · ${t.w} W` : ''}</p>${t.wp && t.wp.length ? wpTable(t) : ''}${t.lo ? `<p class="hint">${esc(loText(t.lo))}</p>` : ''}<h3 style="font-size:20px;margin-top:10px">${SSL.abil}</h3>${ab.length ? `<ul class="rl">${ab.map(x => `<li><b>${esc(x[0])}:</b> ${esc(x[1])}</li>`).join('')}</ul>` : `<p class="sm mut">${SSL.noAb}</p>`}`;
 }
 /* datacards in the selection, before there is a game: dct|team|operative, dcn|NPO card (Core Book), dcm|side (Nemesis) */
 function dcInfo(a) {

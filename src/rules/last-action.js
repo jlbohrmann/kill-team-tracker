@@ -19,6 +19,8 @@ const LASTACT = {
     no: ['fgt'],
     t: (o, by) => (by === o ? '' : `Is it visible to and within 6" of ${by.name}? Then it`),
   },
+  /* a Firefight Ploy: asked like every ploy of this moment (MOM in ui/activation) */
+  'In Death, Atonement': { ploy: 1, no: [] },
 };
 /* the active operative is an incapacitated one that performs its free action */
 const isLast = o => !!(g() && g().act && g().act.int && actOp() === o);
@@ -27,16 +29,21 @@ const apOf = (a, c) => (a.int ? 1 : c);
 const apLab = (a, c) => (a.int ? 'free' : c + 'AP');
 /* asks the player of an operative that was just incapacitated (incScan) */
 function lastScan(s, o) {
-  const a = g().act;
   if (!abOn() || !isTeamOp(o)) return;
   Object.entries(LASTACT).forEach(([n, L]) => {
+    if (L.ploy) return;
     const by = isT(s, L.team) && L.if(s, o) && L.by(s, o);
     if (!by) return;
-    const own = a && a.s === s && a.id == o.id ? a.acts.map(x => [x[0], 0, x[2], 1, x[4], 0, x[6]]) : [],
+    const own = lastOwn(s, o),
       t = L.t(o, by);
     abPend('last', s, n, `${n}: ${o.name} is incapacitated. ${t || 'It'} can perform one free action (${lastNo(L)}) before it is removed, and its order can change.`, { op: o.id, by: by.id, own });
   });
 }
+/* what it has already performed in its own activation */
+const lastOwn = (s, o) => {
+  const a = g().act;
+  return a && a.s === s && a.id == o.id ? a.acts.map(x => [x[0], 0, x[2], 1, x[4], 0, x[6]]) : [];
+};
 const lastNo = L => 'not ' + L.no.map(k => ACTN[k] || k).join(' or ');
 const lastAsk = (p, i) => {
   const o = g().ops[p.s].find(x => x.id == p.op);
@@ -46,7 +53,7 @@ function lastStart(p) {
   const G = g(),
     o = G.ops[p.s].find(x => x.id == p.op),
     by = G.ops[p.s].find(x => x.id == p.by);
-  tokUse(by, LASTACT[p.n].tok);
+  if (by) tokUse(by, LASTACT[p.n].tok);
   log(`${o.name}: ${p.n}, one free action before it is removed`);
   G.act = { s: p.s, id: p.op, acts: p.own, ca: true, int: { n: p.n, act: G.act, dice: S.dice, pend: G.pend } };
   G.pend = [];
@@ -77,4 +84,4 @@ function lastWhy(a, k) {
 }
 const lastBtn = (o, pri) => `<div class="row" style="margin-top:10px"><button ${pri ? 'class="pri"' : ''} data-a="endact">Remove ${esc(o.name)}</button></div>`;
 const lastHtml = (a, o) =>
-  `<p class="sm"><b>${esc(a.int.n)}:</b> one free action (${lastNo(LASTACT[a.int.n])}) before ${esc(o.name)} is removed. It has no wounds left, so it is injured.</p>`;
+  `<p class="sm"><b>${esc(a.int.n)}:</b> one free action${LASTACT[a.int.n].no.length ? ` (${lastNo(LASTACT[a.int.n])})` : ''} before ${esc(o.name)} is removed. It has no wounds left, so it is injured.</p>`;

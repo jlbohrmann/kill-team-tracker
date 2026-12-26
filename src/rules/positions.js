@@ -23,7 +23,7 @@ const posAll = s => (posCan() ? (g().ops[s] || []).map((o, i) => ({ o, i, k: POS
 /* the operatives that can be on the map: everybody in play. i = place in the list of its player */
 const posList = s => posAll(s).filter(x => inKz(x.o));
 /* the others are only named: [[state, operatives]] */
-const posOut = s => ['incapacitated', 'in reserve', 'escaped'].map(t => [t, posAll(s).filter(x => !inKz(x.o) && opState(x.o) === t)]).filter(x => x[1].length);
+const posOut = s => ['incapacitated', 'in reserve', 'underground', 'escaped'].map(t => [t, posAll(s).filter(x => !inKz(x.o) && opState(x.o).split(',')[0] === t)]).filter(x => x[1].length);
 /* behind the name of a side on the map, as soon as operatives stand there: the numbers of its incapacitated operatives, or how many if there are lots */
 function posGone(s) {
   const all = S.view === 'game' ? posAll(s) : [],

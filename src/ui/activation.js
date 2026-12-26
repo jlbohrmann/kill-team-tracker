@@ -18,13 +18,13 @@ function actCtx(a, o) {
   };
 }
 /* unique actions that are possible within control range of an enemy operative; all others are not */
-const UACR = ['fla'];
+const UACR = ['fla', 'bur', 'lun'];
 /* control range (1"): the players answer once, moves and fights update the answer */
 const CRWHY = 'an enemy operative is within control range';
 function crWhy(a, o, k) {
   if (a.cr === 1) {
     if (k === 'sht' && wpsOf(a.s, o).some(isWrth)) return ''; // only with this weapon, see wpWhy
-    if (/^(rep|dash|sht|pick|door)$/.test(k) || (k === 'chg' && !ctO(a.s, o, 'Mobile'))) return CRWHY;
+    if (/^(rep|dash|sht|pick|door)$/.test(k) || (k === 'chg' && !ctO(a.s, o, 'Mobile') && !a.sli)) return CRWHY;
   } else if (a.cr === 0 && /^(fb|fgt)$/.test(k)) return 'no enemy operative is within control range';
   return '';
 }
@@ -35,6 +35,7 @@ const crAsk = o =>
 function actOpen(a, o) {
   const G = g();
   if (G.pend && G.pend.length) return 'First answer the question above.';
+  if (G.dko) return 'First finish the Guardsman Order.';
   if (a.wait) return 'First choose what happens with the operative in reserve.';
   if (blazeDue(a, o)) return 'First roll the Blaze damage.';
   if ((!a.ca || a.int) && !a.ok) return 'First choose the order.';
@@ -59,6 +60,7 @@ function actBody(a, o, npoTxt, mid) {
     X = actCtx(a, o),
     ap = actAP();
   if (G.pend && G.pend.length) return abPendHtml();
+  if (G.dko) return dkoHtml();
   let h = '';
   if (blazeDue(a, o)) return `<h4 class="ask">Blaze token: roll the damage first</h4>${d3Html('Blaze damage', 'blaze')}`;
   if (a.blz) h += `<p class="sm"><span class="wtag">Blaze</span> D3 = ${a.blz} damage deducted.</p>`;
@@ -68,7 +70,7 @@ function actBody(a, o, npoTxt, mid) {
     h += a.int ? lastHtml(a, o) : npoTxt || '';
     h += orderHtml(a, o);
     if (!a.ok) return h;
-  } else h += `<p class="sm">One free action for 1AP${a.wr ? ', and a second, different one (Wrath of Vengeance)' : ''}. It moves no more than <b>2"</b> in total. No Guard action.${a.gth ? ' Gorethirst: only Charge, Shoot or Fight.' : ''}</p>`;
+  } else h += `<p class="sm">One free action for 1AP${a.wr ? ', and a second, different one (Wrath of Vengeance)' : ''}. It moves no more than <b>2"</b> in total. No Guard action.${a.gth ? ' Gorethirst: only Charge, Shoot or Fight.' : ''}</p>${rvOrder(a, o)}`;
   h += `<p class="sm asum"><span>${a.int ? 'Free action' : a.ca ? 'Counteraction' : X.apl === 1 ? 'Action point' : 'Action points'}: <b>${Math.max(0, X.apl - ap)}</b> of ${X.apl} left</span></p><div class="apbar">${Array.from({ length: Math.max(1, X.apl) }, (_, i) => `<span class="${i < ap ? 'u' : ''}"></span>`).join('')}</div>`;
   if (a.atk) return h + atkHtml(a, o);
   h += doneHtml(a);
@@ -88,12 +90,12 @@ function actBody(a, o, npoTxt, mid) {
     h += `<p class="sm asum"><span>Enemy within control range (1"): <b>${a.cr ? 'yes' : 'no'}</b></span><button class="mini" data-a="at-cr">Change</button></p>${npoSelf(a, o) ? '' : `<h4 class="ask">${a.acts.length ? 'Next action' : 'First action'} of ${esc(o.name)}</h4>`}`;
     h += (npoSelf(a, o) ? npoHtml(a, o) : actsHtml(a, o)) + mineHtml(a, o) + escHtml(a, o) + (mid || '');
     if (X.pl) h += frActHtml(a, o);
-    h += foeActHtml(a, o);
+    h += foeActHtml(a, o) + gasHtml(a) + rvAmbush(a, o);
     h += ffPloys(a);
   }
   if (a.cr != null && npoSelf(a, o) && npoNext(a, o)) return h;
   if (a.int) return h + lastBtn(o);
-  const none = a.ca && !a.acts.length;
+  const none = a.ca && !a.acts.length && !a.pord;
   return h + `<div class="row" style="margin-top:10px"><button ${actCan(a, o) ? '' : 'class="pri"'} data-a="endact">${none ? 'Pass, no counteraction' : a.ca ? 'End counteraction' : 'End activation'}</button></div>`;
 }
 /* is any action left that costs nothing or can be paid? */
@@ -105,7 +107,7 @@ function uaPickHtml(a, o) {
   const G = g(),
     k = a.uaPick,
     L = uaTargets(a, o, k),
-    n = k === 'vir' ? 'Virulent Poison' : ((UACT[o.tpl] || []).find(x => x[0] === k) || [0, ''])[1];
+    n = k === 'vir' ? 'Virulent Poison' : (uaOf(a.s, o).find(x => x[0] === k) || [0, ''])[1];
   return `<div class="box"><h3>${esc(n)}</h3><p class="sm">${esc(k === 'vir' ? 'One enemy operative within 3" of it, or visible within 7" of it, gains a Poison token.' : UTX[k] || '')}</p><h4 class="ask">Which operative?</h4><div class="acts">${
     L.map(x => `<button data-a="f:tg" data-s="${G.ops.findIndex(l => l.includes(x))}" data-id="${x.id}">${esc(x.name)} <i>${x.w}/${x.mw} W</i></button>`).join('') || '<span class="hint">No suitable operative.</span>'
   }</div><div class="row"><button data-a="at-uax">${k === 'vir' ? 'No operative in range' : 'Cancel this action'}</button></div></div>`;
@@ -135,6 +137,18 @@ const MOM = {
     Gorethirst: { at: 'ca' },
     'Destructive Demise': { at: 'inc', op: o => o.gore != null },
     'Lacerate Flesh': { at: 'start', if: (a, o) => (o.gore ? 'The Gore Tank is not empty' : '') },
+  },
+  raveners: {
+    'Slithering Evasion': { at: 'act' },
+    'Subterranean Horror': { at: 'roll2', by: 'd', m: 'f' },
+    'Burrowing Strike': { at: 'act', if: a => (!a.acts.length || a.acts[a.acts.length - 1][0] !== 'ua:bur' ? 'Right after the Burrow action' : didAct(a, 'ua:lun') ? 'Not together with Toxic Lunge' : '') },
+    'Death Frenzy': { at: 'inc' },
+  },
+  'death-korps': {
+    'Inspirational Leadership': { at: 'act', if: (a, o) => (a.ca ? NOCA : /^dk(wm|co)$/.test(o.tpl) ? '' : 'During the activation of the Watchmaster or the Confidant') },
+    'Combined Arms': { at: 'atk', by: 'a', m: 's', bar: 1, if: () => (dkCombined() ? '' : 'No other Death Korps operative has shot this target in this Turning Point') },
+    'In Life, Shame': { at: 'start', if: (a, o) => (a.ca ? NOCA : o.order === 'E' ? '' : 'Only with an Engage order') },
+    'In Death, Atonement': { at: 'inc', op: o => o.st === 'R' },
   },
   sanctifiers: {
     Rosarius: { at: 'res strike', if: () => (atkNum('normal') ? '' : 'Only against Normal Dmg') },
@@ -173,7 +187,7 @@ function ployWhen(s, x) {
   if (!t || (M.by === 'a' && !own) || (M.by === 'd' && (own || D().ds !== s)) || (M.m && M.m !== (t.k === 'fgt' ? 'f' : 's'))) return w || 'During an attack';
   if (!momFor(M)) return 'Not for a Nemesis';
   /* resolved by hand in the Dice tab: the stage is not known */
-  if (t.hand) return /^roll2$/.test(M.at) ? M.if(a, o) : '';
+  if (t.hand) return /^roll2$/.test(M.at) && M.if ? M.if(a, o) : '';
   if (!M.at.split(' ').includes(t.st)) return w || 'At another moment of the attack';
   return M.if ? M.if(a, o) : '';
 }
@@ -182,6 +196,7 @@ function ployWhen(s, x) {
    if = does the operative still have it, num = damage it can ignore (atkNum), f = where a fight notes that it was used */
 const ABRX = [
   { k: 'ih', n: side => abIh(side), if: o => abOn() && /^(cap|her)$/.test(o.tpl) && !o.ihU, num: 'normal', f: 'ihs' },
+  { k: 'bru', n: () => 'Bruiser', if: o => abOn() && o.tpl === 'dkbr' && !tokUsed(o, 'bruis') && D().mode === 'fight', num: 'normal', f: 'bru', per: 'Turning Point' },
   { k: 'shd', n: () => 'Shielded', if: o => nemHas(o, 'shielded') && !o.shdU, num: 'any', f: 'shd' },
 ];
 function abRx(t) {
@@ -189,7 +204,7 @@ function abRx(t) {
     i = /^(res|strike)$/.test(t.st) ? atkVictimSide() : -1,
     o = i >= 0 && dOp(i),
     s = i >= 0 && atkVictim();
-  return o ? ABRX.filter(b => b.if(o) && !dOpt(i)[b.k] && !(F && F[b.f] && F[b.f][i]) && !(t.rx || {})[s + b.n(i)] && !(t.rx1 || {})[s + b.n(i)] && atkNum(b.num)).map(b => ({ s, ab: b.k, n: b.n(i), i, o })) : [];
+  return o ? ABRX.filter(b => b.if(o) && !dOpt(i)[b.k] && !(F && F[b.f] && F[b.f][i]) && !(t.rx || {})[s + b.n(i)] && !(t.rx1 || {})[s + b.n(i)] && atkNum(b.num)).map(b => ({ s, ab: b.k, n: b.n(i), i, o, per: b.per })) : [];
 }
 function rxList() {
   const G = g(),
@@ -216,7 +231,7 @@ function rxHtml() {
     more = G.act.atk.st === 'strike',
     no = n => `<button data-a="at-pass" data-s="${s}" data-n="${esc(n)}">${more ? 'Not now' : 'Pass'}</button>${more ? `<button data-a="at-pass" data-s="${s}" data-n="${esc(n)}" data-v="1">Not in this fight</button>` : ''}`;
   if (q.ab)
-    return `<div class="box react" style="--c:${col(s)}"><h3>${esc(pname(s))}: use ${esc(q.n)}?</h3><p class="sm">${esc(q.o.name)} ignores the damage of ${more ? 'this strike' : q.ab === 'ih' ? 'one Normal Dmg attack dice' : 'one attack dice'}, once per battle.</p><div class="row"><button class="pri" data-a="at-ab" data-k="${q.ab}" data-i="${q.i}">Use ${esc(q.n)}</button>${no(q.n)}</div></div>`;
+    return `<div class="box react" style="--c:${col(s)}"><h3>${esc(pname(s))}: use ${esc(q.n)}?</h3><p class="sm">${esc(q.o.name)} ignores the damage of ${more ? 'this strike' : q.ab === 'ih' ? 'one Normal Dmg attack dice' : 'one attack dice'}, once per ${q.per || 'battle'}.</p><div class="row"><button class="pri" data-a="at-ab" data-k="${q.ab}" data-i="${q.i}">Use ${esc(q.n)}</button>${no(q.n)}</div></div>`;
   const X = plx(s, x.n) || {};
   return `<div class="box react" style="--c:${col(s)}"><h3>${esc(pname(s))}: use ${esc(x.n)}?${ib('p|' + s + '|' + x.n, x.n + ' reveal')}</h3><p class="sm">${esc(X.k || x.d || '')}</p>${X.w ? `<p class="hint">Only allowed: ${esc(X.w)}</p>` : ''}<div class="row"><button class="pri" data-a="ploy" data-s="${s}" data-id="${esc(x.id)}" ${ployWhy(s, x) ? 'disabled' : ''}>Use for ${freeP(s, x) ? 0 : +x.c}CP</button>${wayBtns(s, x)}${no(x.n)}</div><p class="hint">${esc(pname(s))} has ${G.cp[s]}CP.</p></div>`;
 }
@@ -253,6 +268,7 @@ function ployFx(s, n, back) {
     if (n === 'Curse of Rot') put('curse', 1);
     if (n === 'Unbridled Aggression') put('sev', 1);
     if (n === 'Shock Assault') put('sho', 1);
+    if (n === 'Subterranean Horror') put('subh', 1);
     if (n === 'Rosarius') {
       fx.ros = fx.ros || [0, 0];
       fx.ros[side] = back ? 0 : 1;
@@ -271,7 +287,24 @@ function ployFx(s, n, back) {
     a.lac = back ? 0 : 1;
     if (!back) log(o.name + ': Lacerate Flesh, Gore Tank half');
   }
+  if (o && n === 'Slithering Evasion') a.sli = back ? 0 : 1;
+  if (o && n === 'Inspirational Leadership') back ? (G.dko = null) : dkIssue(s, o.id, 'ploy');
+  if (o && n === 'In Life, Shame') {
+    if (back) o.tok = a.vb || {};
+    else {
+      a.vb = Object.assign({}, o.tok);
+      o.tok = Object.assign({}, o.tok, { aim: 1, fix: 1, dig: 1, mov: 1 });
+    }
+  }
+  if (o && n === 'Burrowing Strike' && !back) {
+    a.bstr = 1;
+    harmAsk('bstr', s, o);
+  }
   const p = (G.pend || []).find(q => q.k === 'ploy' && q.s === s && q.n === n);
+  if (p && !back && n === 'In Death, Atonement') {
+    G.pend.splice(G.pend.indexOf(p), 1);
+    return lastStart({ s, n, op: p.op, own: lastOwn(s, opAt(s, p.op)) });
+  }
   if (p && !back) harmOf(n) ? Object.assign(p, { k: 'harm', h: harmOf(n), did: [] }) : G.pend.splice(G.pend.indexOf(p), 1);
 }
 /* ---------- an operative was incapacitated: questions before it is removed ---------- */
@@ -285,6 +318,7 @@ function incScan() {
         return void delete o.iq;
       }
       if (o.iq) return;
+      if (G.iqv && G.step === 'fire' && dkMedic(s, o)) return void (o.iq = 1);
       o.iq = 1;
       if (G.iqv) q.push([s, o]);
     }),
@@ -347,10 +381,11 @@ function actEnd() {
     log(o.name + ': ' + (a.acts.filter(x => x[1]).map(x => x[2]).join(', ') || 'no action') + ', then it is removed');
     return lastEnd();
   }
-  if (a.ca && !a.acts.length) {
+  if (a.ca && !a.acts.length && !a.pord) {
     push();
     log(o.name + ' does not counteract');
     if (a.gth) o.order = 'C';
+    if (a.amb) return rvAmbEnd();
     G.act = null;
     if (nem()) nAdvance();
     else G.turn = 1 - a.s;
@@ -437,12 +472,14 @@ function actDrop(i) {
   (x[5] || []).forEach(u => useSet(u, 1));
   a.acts.splice(i, 1);
   if (POSMV.includes(x[0])) posMove(actOp(), -1);
+  if (x[0] === 'fb') delete actOp().fbTP;
 }
 /* a new action is entered: what it does to the control range */
 function actAdd(k, c, n) {
   const a = g().act;
   a.acts.push([k, c, n, 0, a.cr]);
   if (k in CRAFTER) a.cr = CRAFTER[k];
+  if (k === 'fb') actOp().fbTP = g().tp;
   a.endQ = 0;
   a.uaM = a.sgvl = '';
   if (POSMV.includes(k)) posMove(actOp());

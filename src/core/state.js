@@ -46,7 +46,7 @@ function save() {
 function saveLib(i) {
   const p = S.cfg.p[i];
   if (!p.team || p.team === 'custom') return;
-  LIB[p.team] = { roster: p.roster, ploys: p.ploys };
+  LIB[p.team] = { roster: p.roster, ploys: p.ploys, free0: p.free0 };
   ls.set(LK, LIB);
 }
 
@@ -79,4 +79,6 @@ const GWPDF = {
   'plague-marines': 'https://assets.warhammer-community.com/eng_28-10_kill_team_team_rules_plague_marines-g24es2y2sf-w099ltpkoa.pdf',
   goremonger: 'https://assets.warhammer-community.com/eng_28-10_kill_team_team_rules_goremongers-koq98fxysa-7cc5ewsb8n.pdf',
   sanctifiers: 'https://assets.warhammer-community.com/eng_25-02_kt_teamrules_sanctifiers-3vpsecfbfe-vclbyfaed7.pdf',
+  raveners: 'https://assets.warhammer-community.com/eng_28-10_kill_team_team_rules_raveners-h8bosc0ksi-2kdh46uw2b.pdf',
+  'death-korps': 'https://assets.warhammer-community.com/eng_29-04_kill_team_team_rules_death_korps-t7f9rdqq5a-uzoyjhayvf.pdf',
 };

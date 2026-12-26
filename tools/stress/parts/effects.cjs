@@ -14,7 +14,7 @@ const QUIRKS = ['severeOff', 'rendAuto', 'tieCrit', 'resistDev'],
 const LEVEL = { auto: 'applied by itself', tap: 'applied after one more tap', reminder: 'only a text, not applied', none: 'neither applied nor mentioned in the dice helper', wrong: 'applied in a wrong way' };
 
 /* a kill team that contains this operative */
-const roster = (d, team, op) => D.roster(d.teams.find(y => y.key === team), [op]);
+const roster = (d, team, op, more) => D.roster(d.teams.find(y => y.key === team), [op].concat(more || []));
 /* one situation in the tracker; returns what the dice helper computes for the given dice, before and after help */
 class Situation {
   constructor(t, app, e, foe) {
@@ -40,10 +40,10 @@ class Situation {
     const { app, e, foe, t } = this,
       eq = e.equip ? { ['f:' + e.equip]: 1 } : {};
     this.ids = await app.run('scene', {
-      game: { teams: [e.team, foe.team], rosters: [roster(t.data, e.team, e.op), roster(t.data, foe.team, foe.op)], equip: [eq, {}], tactics: [this.tactics, this.ftactics] },
+      game: { teams: [e.team, foe.team], rosters: [roster(t.data, e.team, e.op, e.with), roster(t.data, foe.team, foe.op)], equip: [eq, {}], tactics: [this.tactics, this.ftactics] },
       opt: { ploys: e.strat ? [[e.strat[0]], []] : [[], []], choice: e.strat && e.strat[1] ? { [e.strat[0]]: e.strat[1] } : {} },
       ops: [e.op, foe.op],
-      put: [{ w: e.wounds, tok: e.tok, gore: e.gore }, { tok: e.foeTok, w: e.foeInjured ? Math.max(1, Math.ceil(this.fop.w / 2) - 1) : undefined }],
+      put: [{ under: e.under, burrowed: e.burrowed, w: e.wounds, tok: e.tok, gore: e.gore }, { fellBack: e.fellBack, shotBy: e.shotBy, bring: e.bring, tok: e.foeTok, w: e.foeInjured ? Math.max(1, Math.ceil(this.fop.w / 2) - 1) : undefined }],
       active: this.ownAtt ? 0 : 1,
       acts: (e.act || []).concat(e.unique ? ['unique:' + e.unique] : []),
     });
@@ -88,7 +88,7 @@ class Situation {
           row = isAtt ? wa : wb,
           w = row ? R.weapon(row) : { n: '', x: [], r: {} };
         const mods = this.mods(own, { team: own ? e.team : foe.team, op: own ? e.op : foe.op, att: isAtt, def: !isAtt, shoot: this.shoot, fight: !this.shoot, w, tactics: own ? this.tactics : this.ftactics, moved: isAtt && (e.act || []).some(a => /^(chg|fb|rep)$/.test(a)), foeTok: (own ? e.foeTok : e.tok) || {} }, effect);
-        return { w, injured: this.info[i].injured, save: +(own ? this.op : this.fop).sv || parseInt((own ? this.op : this.fop).sv, 10), wounds: this.info[i].w, mods, assist: (this.c.assist || [0, 0])[isAtt ? 0 : 1] };
+        return { w, stat: (own ? this.op : this.fop).w, injured: this.info[i].injured, save: +(own ? this.op : this.fop).sv || parseInt((own ? this.op : this.fop).sv, 10), wounds: this.info[i].w, mods, assist: (this.c.assist || [0, 0])[isAtt ? 0 : 1] };
       };
     return { att: side(att), def: side(1 - att), c: this.c, dice };
   }

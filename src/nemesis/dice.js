@@ -70,7 +70,7 @@ function nRl(w, k) {
   return k === 'leth' ? 5 : w.r.leth === 5 || strgLethal(w) ? 1 : 0;
 }
 /* rules that give Accurate 1 besides the weapon and Vantage terrain */
-const nAcc = side => [nAmbDice(side) && 'Ambush Advantage', nOn(side, 'tau') && 'Supporting Fire', nOn(side, 'unr') && 'Unrelenting', nOn(side, 'mob') && 'Mob'].filter(Boolean);
+const nAcc = side => [nAmbDice(side) && 'Ambush Advantage', nOn(side, 'tau') && 'Supporting Fire', nOn(side, 'unr') && 'Unrelenting', nOn(side, 'mob') && 'Mob', ...dkAcc(side)].filter(Boolean);
 /* Lightning Reflexes: the enemy retaliates with a Hit stat 1 worse, not worse than 5+ */
 const nReflex = side => (!!side && !!fm(0, 'reflex') && +D().dw.hit < 5) || (!!side && D().mode === 'fight' && nNemG() && nAb(dOp(0), 'Lightning Reflexes') && +D().dw.hit < 5);
 /* what changes the successes of the attacker or defender, for the list of the dice helper */

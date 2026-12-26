@@ -25,6 +25,14 @@ const ALWAYS = {
     'Runes of Khorne': x => x.shoot && x.def && { cap: 8 },
     Brutish: x => x.op === 'sk' && (x.def || x.fight) && { critAsNormal: 1 },
   },
+  raveners: {
+    'Reinforced Carapace': x => x.op === 'rvwr' && (x.def || x.fight) && { dmg4: 1 },
+  },
+  'death-korps': {
+    Bionics: x => x.op === 'dkve' && (x.def || x.fight) && { nd3: 1 },
+    Bruiser: x => x.op === 'dkbr' && x.fight && { lastStrike: 1 },
+    'Uplifting Primer': x => x.op === 'dkze' && (x.att || x.fight) && { rules: { severe: 1 } },
+  },
   sanctifiers: {
     Cherub: x => x.op === 'cher' && x.shoot && x.def && { hide: 1 },
     'Fanatical Retribution': x => x.op === 'pers' && x.fight && { lastStrike: 1 },
@@ -41,6 +49,7 @@ const always = x => Object.values(ALWAYS[x.team] || {}).map(f => f(x)).filter(Bo
                      button (text of a button of the activation), gore (Gore Tank 0-2), foeTok / tok (tokens), foeWounds / wounds, foeOrder, foeInjured
      c               conditions that must hold (cover, obscured, conceal, vantage, near)
      own, foe        modifiers for the two sides; reroll = re-roll that must be offered: 'one', 'value' (all dice of one result), 'any', 'none'
+     with            further operatives that the kill team needs
      control         words of the control in the dice helper, if it does not carry the name of the rule
      on, base        control that must be on for the rule to matter, and what that control does by itself
      field           setting by hand that the rule text asks for: [field, value]
@@ -51,7 +60,9 @@ const always = x => Object.values(ALWAYS[x.team] || {}).map(f => f(x)).filter(Bo
 const AoD = 'angel-of-death',
   PM = 'plague-marines',
   GM = 'goremonger',
-  SA = 'sanctifiers';
+  SA = 'sanctifiers',
+  RV = 'raveners',
+  DK = 'death-korps';
 const both = x => [Object.assign({ mode: 'fight', role: 'att' }, x), Object.assign({ mode: 'fight', role: 'def' }, x)];
 const EFFECTS = [
   /* ---------- Angels of Death ---------- */
@@ -137,6 +148,44 @@ const EFFECTS = [
   { team: SA, rule: 'Spread the Word of the God-Emperor', note: 'shooting', op: 'miss', w: 'Plasma gun (standard)', mode: 'shoot', role: 'att', own: [{ rules: { severe: 1 } }], choice: 1 },
   ...both({ team: SA, rule: 'Spread the Word of the God-Emperor', op: 'miss', w: 'Chainsword', own: [{ rules: { severe: 1 } }], choice: 1 }),
   { team: SA, rule: 'Conversion Field', op: 'prea', mode: 'shoot', role: 'def', own: [{ save: -1 }], choice: 1 },
+  /* ---------- Raveners ---------- */
+  { team: RV, rule: 'Death From Below', note: 'after Burrow', op: 'rvpr', w: 'Scything talons & rending claws', mode: 'fight', role: 'att', strat: ['Death From Below'], under: 1, act: ['unique:Burrow'], reroll: 'one' },
+  { team: RV, rule: 'Death From Below', note: 'on the Tunnel', op: 'rvpr', w: 'Scything talons & rending claws', mode: 'fight', role: 'att', strat: ['Death From Below'], reroll: 'value', control: 'on your Tunnel', choice: 1 },
+  { team: RV, rule: 'Death From Below', note: 'not when retaliating', op: 'rvpr', w: 'Scything talons & rending claws', mode: 'fight', role: 'def', strat: ['Death From Below'], reroll: 'none' },
+  { team: RV, rule: 'Whipcord Emergence', note: 'after Burrow', op: 'rvwr', mode: 'shoot', role: 'def', strat: ['Whipcord Emergence'], burrowed: 1, reroll: 'one', dice: 'd' },
+  { team: RV, rule: 'Whipcord Emergence', note: 'on the Tunnel', op: 'rvwr', mode: 'shoot', role: 'def', strat: ['Whipcord Emergence'], reroll: 'value', dice: 'd', control: 'on your Tunnel', choice: 1 },
+  { team: RV, rule: 'Tunnel Lurkers', op: 'rvfe', mode: 'shoot', role: 'def', strat: ['Tunnel Lurkers'], c: { cover: 'none' }, own: [{ lurk: 1 }], control: 'on your Tunnel', choice: 1 },
+  { team: RV, rule: 'Chromatospore Camouflage', op: 'rvfe', mode: 'shoot', role: 'def', equip: 'Chromatospore Camouflage', c: { cover: 'heavy', near: 0 }, own: [{ moreCover: 1 }] },
+  ...both({ team: RV, rule: 'Acid Blood', op: 'rvfe', w: 'Toxic scythes', equip: 'Acid Blood', own: [{ acid: 1 }] }),
+  { team: RV, rule: 'Subterranean Horror', op: 'rvfe', w: 'Toxic scythes', mode: 'fight', role: 'def', fire: ['Subterranean Horror'], own: [{ firstResolve: 1 }] },
+  ...both({ team: RV, rule: 'Neuropredatory Crest', op: 'rvpr', w: 'Scything talons & rending claws', foeReroll: 'none' }),
+  { team: RV, rule: 'Neuropredatory Crest', op: 'rvpr', mode: 'shoot', role: 'def', foeReroll: 'none', choice: 1 },
+  ...both({ team: RV, rule: 'Instinctive Behaviour', note: 'wounded enemy operative', op: 'rvwa', w: 'Scything talons', foeInjured: 1, own: [{ rules: { lethal: 5 } }] }),
+  { team: RV, rule: 'Instinctive Behaviour', note: 'enemy operative fell back', op: 'rvwa', w: 'Pincer tail', mode: 'shoot', role: 'att', fellBack: 1, own: [{ rules: { lethal: 5 } }] },
+  { team: RV, rule: 'Distend Dorsal Sac', op: 'rvve', w: 'Venom bolt (focused)', mode: 'shoot', role: 'att', unique: 'Distend Dorsal Sac', own: [{ rules: { lethal: 5 }, atk: 1 }] },
+  { team: RV, rule: 'Distend Dorsal Sac', note: 'only the venom bolt', op: 'rvve', w: 'Pincer tail', mode: 'shoot', role: 'att', unique: 'Distend Dorsal Sac', own: [], noChange: 1 },
+  /* ---------- Death Korps ---------- */
+  { team: DK, rule: 'Guardsmen Orders', note: 'Take Aim!', op: 'dktr', w: 'Lasgun', mode: 'shoot', role: 'att', tok: { aim: 1 }, reroll: 'value', as: 'Take Aim' },
+  { team: DK, rule: 'Guardsmen Orders', note: 'Take Aim!, not for the mortar barrage', op: 'dksp', w: 'Mortar barrage', mode: 'shoot', role: 'att', tok: { aim: 1 }, reroll: 'none', as: 'Take Aim' },
+  ...both({ team: DK, rule: 'Guardsmen Orders', note: 'Fix Bayonets!', op: 'dktr', w: 'Bayonet', tok: { fix: 1 }, reroll: 'value', as: 'Fix Bayonets' }),
+  { team: DK, rule: 'Guardsmen Orders', note: 'Dig In!', op: 'dktr', mode: 'shoot', role: 'def', tok: { dig: 1 }, c: { cover: 'heavy', near: 0 }, reroll: 'value', dice: 'd', as: 'Dig In' },
+  { team: DK, rule: 'Guardsmen Orders', note: 'Dig In! without cover', op: 'dktr', mode: 'shoot', role: 'def', tok: { dig: 1 }, c: { cover: 'none' }, reroll: 'none', dice: 'd', as: 'Dig In' },
+  { team: DK, rule: 'Siege Warfare', op: 'dktr', w: 'Lasgun', mode: 'shoot', role: 'att', strat: ['Siege Warfare'], own: [{ rules: { saturate: 1, accurate: 1 } }] },
+  { team: DK, rule: 'Take Cover', op: 'dktr', mode: 'shoot', role: 'def', strat: ['Take Cover'], own: [{ coverSave: -1 }] },
+  { team: DK, rule: 'Clear the Line', op: 'dktr', w: 'Bayonet', mode: 'fight', role: 'att', strat: ['Clear the Line'], own: [{ rules: { accurate: 1 } }] },
+  { team: DK, rule: 'Clear the Line', note: 'in the own territory', op: 'dktr', w: 'Bayonet', mode: 'fight', role: 'att', strat: ['Clear the Line'], base: [{ rules: { accurate: 1 } }], own: [{ rules: { severe: 1 } }], choice: 1 },
+  { team: DK, rule: 'Clear the Line', note: 'retaliating', op: 'dktr', w: 'Bayonet', mode: 'fight', role: 'def', strat: ['Clear the Line'], own: [{ rules: { accurate: 1, severe: 1 } }] },
+  { team: DK, rule: 'Combined Arms', op: 'dktr', w: 'Lasgun', mode: 'shoot', role: 'att', shotBy: 1, reroll: 'any', choice: 1 },
+  { team: DK, rule: 'Combined Arms', note: 'not shot by another one', op: 'dktr', w: 'Lasgun', mode: 'shoot', role: 'att', reroll: 'none' },
+  { team: DK, rule: 'Uplifting Primer', note: 'the Zealot itself', op: 'dkze', w: 'Lasgun', mode: 'shoot', role: 'att', own: [{ rules: { severe: 1 } }], extra: 'ALWAYS' },
+  ...both({ team: DK, rule: 'Uplifting Primer', op: 'dktr', w: 'Bayonet', with: ['dkze'], own: [{ rules: { severe: 1 } }], choice: 1 }),
+  { team: DK, rule: 'The Emperor Protects', op: 'dkze', mode: 'shoot', role: 'def', reroll: 'any', dice: 'd' },
+  { team: DK, rule: 'Bring it Down!', op: 'dktr', w: 'Lasgun', mode: 'shoot', role: 'att', bring: 1, own: [{ rules: { punishing: 1 } }] },
+  ...both({ team: DK, rule: 'Bring it Down!', op: 'dktr', w: 'Bayonet', bring: 1, own: [{ rules: { punishing: 1 } }] }),
+  { team: DK, rule: 'Spot', note: 'the Spotter itself', op: 'dksp', w: 'Lasgun', mode: 'shoot', role: 'att', foeTok: { spot: 1 }, c: { obscured: 1 }, own: [{ rules: { seekLight: 1 }, noObscured: 1 }] },
+  { team: DK, rule: 'Spot', op: 'dktr', w: 'Lasgun', with: ['dksp'], mode: 'shoot', role: 'att', foeTok: { spot: 1 }, c: { obscured: 1 }, own: [{ rules: { seekLight: 1 }, noObscured: 1 }], choice: 1 },
+  ...both({ team: DK, rule: 'Bruiser', op: 'dkbr', w: 'Trench club', own: [{ ignoreNormal: 1 }], choice: 1 }),
+  { team: DK, rule: 'Hand Axes', op: 'dktr', w: 'Hand axe', mode: 'fight', role: 'att', equip: 'Hand Axes', weapon: 1 },
 ];
 
 module.exports = { ALWAYS, always, EFFECTS };

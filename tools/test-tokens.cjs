@@ -92,17 +92,24 @@ const NEW = {
           bad(!tmkDefs(0).includes(M), M.k + ': offered before the ploy is used');
           S.g.used[0][S.cfg.p[0].ploys.find(x => x.n === M.ploy).id] = 1;
         }
-        bad(tmkDefs(0).includes(M), M.k + ': not offered');
+        /* Tunnel markers 1-4 and the Gas marker exist after their gambit */
+        if (M.ask && M.on) {
+          S.g.tun = S.g.gasTP = null;
+          bad(!tmkDefs(0).some(x => x.k === M.k), M.k + ': offered too early');
+          S.g.tun = [4, 4];
+          S.g.gasTP = [S.g.tp, 0];
+        }
+        bad(tmkDefs(0).some(x => x.k === M.k), M.k + ': not offered');
         bad(!M.info || infoContent(M.info), M.k + ': rule text missing');
         S.tab = 'kz'; render();
         bad(document.querySelector(`#kzinfo [data-kz=tmk-put][data-v="0|${M.k}"]`), M.k + ': no Place button');
         KTK.putAt('0|' + M.k, 5, 6);
-        bad(tmkOn().some(x => x.M === M && x.m.x === 5 && x.m.y === 6), M.k + ': not placed');
+        bad(tmkOn().some(x => x.M.k === M.k && x.m.x === 5 && x.m.y === 6), M.k + ': not placed');
         KTK.setSel(`tmk:0|${M.k}`);
         bad(document.getElementById('kzinfo').textContent.includes(M.n), M.k + ': no explanation');
         tmkReady();
         bad(!!tmkGet(0, M.k) === !M.tp, M.k + ': wrong after the Ready step');
-        tmkDel(0, M.k); KTK.setSel(null); bad(!tmkOn().some(x => x.M === M), M.k + ': not removed');
+        tmkDel(0, M.k); KTK.setSel(null); bad(!tmkOn().some(x => x.M.k === M.k), M.k + ': not removed');
       });
       S.cfg.fr = false; S.tab = 'ops'; render();
       bad(![...document.querySelectorAll('.tkb')].some(b => !/\|carry$/.test(b.dataset.k)), 'tokens shown although faction rules are off: ' + [...document.querySelectorAll('.tkb')].map(b => b.dataset.k));

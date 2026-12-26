@@ -91,7 +91,7 @@ const bad = [], ok = (c, m) => { n++; if (!c) bad.push(m); };
             const A = evalAtk(0, R.a), B = mode === 'fight' && evalAtk(1, R.b);
             o.push(A.C, A.N, A.F, A.rot, B && [B.C, B.N, B.F, B.rot], ['sho', 'sat'].map(k => [rl(S.dice.aw, k), rl(S.dice.dw, k)]), effDmg('aw', 1), effDmg('dw', 0), [0, 1].map(drRule), dOpt(0).ih, dOpt(1).ih);
             if (mode === 'shoot') { const P = defPlan(A), X = resolveShot(A, R.d.slice(0, P.roll), P); o.push(P.n, P.cs, P.cc, P.own, X.dmg, X.CS, X.NS, dragOn(), nOn(1, 'shd')); }
-            else o.push([0, 1].map(s => [frDuel(s), frResol(s), frNoAss(s), goryOn(s), nBlock2(s), bsName(s), nOn(s, 'shd'), abO(s, 'pers')]), S.dice.fx);
+            else o.push([0, 1].map(s => [frDuel(s), frResol(s), frNoAss(s), goryOn(s), nBlock2(s), bsName(s), nOn(s, 'shd'), abO(s, 'pers'), rvAcid(s)]), S.dice.fx);
             return JSON.stringify(o);
           }));
           const num = () => SIT.map(num1).join();

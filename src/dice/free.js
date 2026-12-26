@@ -38,7 +38,7 @@ function freeSync() {
   d.aop = d.dop = '';
   d.fx = { ros: [0, 1].map(i => (fmL(i, 'fx').some(e => e.p.fx === 'ros') ? 1 : 0)) };
   fmL(0, 'fx').forEach(e => e.p.fx !== 'ros' && (d.fx[e.p.fx] = 1));
-  fmL(1, 'fx').forEach(e => e.p.fx === 'trans' && (d.fx.trans = 1));
+  fmL(1, 'fx').forEach(e => /^(trans|subh)$/.test(e.p.fx) && (d.fx[e.p.fx] = 1));
   d.opt = [0, 1].map(i => ({ ih: !!fm(i, 'ih'), dr: !!(fm(i, 'dr') || fm(i, 'sick')), red4: !!fm(i, 'red4'), cap8: !!fm(i, 'cap8'), dcrit5: !!fm(i, 'crit5'), pois: !!fm(1 - i, 'tox') }));
   d.cond.stl = fm(1, 'ct:Stealthy') || 'extra';
 }
