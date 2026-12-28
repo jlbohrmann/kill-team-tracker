@@ -69,5 +69,27 @@
         $('x-ver').textContent = 'Available offline.';
       })
       .catch(() => {});
+    /* a phone keeps the app open in the background for days: ask for a newer version at the start and each time it comes back */
+    const mine = +('__APPVER__'.match(/^v(\d+)$/) || [])[1];
+    const look = () => {
+      if (!mine || document.hidden || $('x-new')) return;
+      fetch('version.json', { cache: 'no-store' })
+        .then(r => r.json())
+        .then(d => {
+          if (!(d.app_version > mine) || $('x-new')) return;
+          const b = document.createElement('div');
+          b.id = 'x-new';
+          b.setAttribute('role', 'status');
+          b.innerHTML = '<span>Version ' + +d.app_version + ' is available. Your game is kept.</span><button>Update now</button>';
+          b.lastChild.onclick = () => {
+            save();
+            location.reload();
+          };
+          document.body.appendChild(b);
+        })
+        .catch(() => {});
+    };
+    document.addEventListener('visibilitychange', look);
+    look();
   }
 })();
