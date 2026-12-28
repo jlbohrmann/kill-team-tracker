@@ -22968,7 +22968,7 @@ const K = (() => {
       z = m.z || 0,
       rg = M.r || (M.rg && M.rg[0]) || 0,
       top = M.b ? M.b[2] : M.oval ? M.h0 : 0.32,
-      px = (P, h) => P.map(p => proj([p[0], p[1], h]).slice(0, 2)),
+      px = (P, h) => vpCut(P.map(p => proj([p[0], p[1], h])), proj).map(p => p.slice(0, 2)),
       foot = px(thingOut(m, M, 0.06), z + (ortho || !M.b ? top : 0.04)),
       area = rg ? px(plRound(thingOut(m, M, 0), rg), z + 0.04) : [],
       c = proj([m.x, m.y, z + (ortho ? 0 : top)]),
@@ -22988,6 +22988,7 @@ const K = (() => {
     placing = { lab: [X, Y, w, h], at: c.slice(0, 2), foot, area };
     o.now = () => {
       const line = (Q, st, lw, dash) => {
+          if (Q.length < 3) return cx.beginPath();
           cx.beginPath();
           Q.forEach((p, j) => cx[j ? 'lineTo' : 'moveTo'](p[0], p[1]));
           cx.closePath();
@@ -23026,7 +23027,7 @@ const K = (() => {
       /* the distance, on the line */
       if (rg) {
         const t = rg + '"',
-          q = area.reduce((a, b) => (b[0] > a[0] ? b : a)),
+          q = !area.length ? c : area.reduce((a, b) => (b[0] > a[0] ? b : a)),
           tw = 20,
           tx = Math.min(q[0] + 3, W - tw - 2);
         cx.fillStyle = 'rgba(18,20,17,.92)';
