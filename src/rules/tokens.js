@@ -175,8 +175,9 @@ function plTeam(s) {
   const G = g(),
     p = S.cfg.p[s];
   return (TMKT[teamOf(s)] || []).flatMap(M => {
-    /* by: carried by this operative from the start */
+    /* by: carried by this operative when the battle begins; it does not exist before the operatives are set up */
     if (!M.by) return [M];
+    if (!plSetOn()) return [];
     const o = G.ops[s].find(x => x.tpl === M.by);
     return o ? [Object.assign({}, M, { by: o.id })] : [];
   }).filter(M => {

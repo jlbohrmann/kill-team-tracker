@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v50 (2026-12-28)
+- Artifact version: `1798461266-3f5a`
+- Artifact SHA-256: `c08c59598690de16…`
+- Mine marker of the Death Korps: no longer asked for before the battle, the Sapper carries it from the start and places it with Place Marker. An open Guardsman Order no longer blocks the Gambit step
+
 ## v49 (2026-12-28)
 - Artifact version: `1798431047-aaad`
 - Artifact SHA-256: `45feae20d03f1871…`

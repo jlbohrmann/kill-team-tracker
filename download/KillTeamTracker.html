@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Kill Team">
-<meta name="kt-app-version" content="v49 · 1798431047-aaad · 2026-12-28">
+<meta name="kt-app-version" content="v50 · 1798461266-3f5a · 2026-12-28">
 <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAABr0lEQVR4nGMUEhFkoCVgIlXDORPdcya6NLSAVMBIZBBhutrozGUqWEBMaOC3CV8QIZtudOYyBGEait8RLPiNxuM6uBQ82rEqxhJExJhOvBacQUS86fgVo1uAx7PE2IEZHygWkG06HjtontEIWJCSEHXr0lE9HS13F4dbl44mxkXMntpz69JROHJzsSfWAqzhw8zMzMDAwMTEmJ4c+/HT51VrNx0+dnLjlp0MDAyPHj9dvW7LkyfPkdVjhhL2fIAGLM1NdLQ1psyY//Xrt0VLV/Px8vj7uJ89f6m6oZ2gXqLiID4m7Pv3H4uWrSZGMRpgYUD1EdaAEhIU+P79x+/fv/GbhdUconzw9NlzTk4OH09Xot2NAEwMsIIMwkdmw0FNY+fnL1/Cgnzxm4XVHCZkaQYcRePXr9+27dirq6OprqaC3w7MECYQRP/+/WNgYPj37//aDVsZGBhCAr0ZGBj+/f8PlyIIUEpTCosKrCag+ABPKJFnOroFlNiBy/c444AkO/AoxmIBcl2I1Sw0cfw1IPayCB5QeDSjNQmwmsNAh2bLQDe8cNlEfF4ZNG1TsgEAfkHhoELCWFkAAAAASUVORK5CYII=">
 <style>@font-face {
   font-family: 'Barlow';
@@ -444,8 +444,8 @@ body{padding-bottom:env(safe-area-inset-bottom)}
     <button data-x="import">Load backup…</button>
     <input type="file" id="x-file" accept="application/json,.json" hidden>
     <p id="x-msg">Saves the current game, setup, rosters, ploys and saved weapons as a file.</p>
-    <p class="vv">Version v49</p>
-    <p>Claude 1798431047-aaad · Build 2026-12-28</p>
+    <p class="vv">Version v50</p>
+    <p>Claude 1798461266-3f5a · Build 2026-12-28</p>
     <p id="x-ver"></p>
   </div></details>
 </div></header>
@@ -4445,6 +4445,7 @@ function gambitHtml(npoHtml) {
     const pm = primMissing(t);
     h += `<div class="box gbx" style="border-color:${col(t)}"><h3 style="color:${col(t)}">${esc(pname(t))}: use one gambit or pass</h3>${b.p ? `<p class="sm">${esc(pname(1 - t))} has passed. If ${esc(pname(t))} passes too, the step ends.</p>` : ''}`;
     if (b.op) h += opGamHtml();
+    else if (G.dko && G.dko.s === t) h += dkoHtml(); // an open Guardsman Order comes before everything else
     else if (b.w) h += `<p class="sm">Make the selection for <b>${esc(b.w.n)}</b> below, then it is ${esc(pname(1 - t))}'s turn.</p>`;
     else
       h += `${pm ? primAsk(t) : ''}${ployBtns(t, 'S')}${opGamBtn(t)}${frGambit(t)}<div class="row" style="margin-top:8px"><button class="pri" data-a="gb-pass" ${pm || flankDue(t) ? 'disabled' : ''}>Pass</button>${flankDue(t) ? '<span class="hint">First select the outflank edge below.</span>' : ''}${gbOther(t) ? `<button data-a="gb-other" title="A gambit the tracker doesn't list, for example from a Tac Op or a team rule">Other gambit used</button>` : ''}</div>${pm ? `<p class="hint">${esc(pname(t))} can pass after choosing a Primary Op at the top of this box.</p>` : ''}`;
@@ -8525,8 +8526,9 @@ function plTeam(s) {
   const G = g(),
     p = S.cfg.p[s];
   return (TMKT[teamOf(s)] || []).flatMap(M => {
-    /* by: carried by this operative from the start */
+    /* by: carried by this operative when the battle begins; it does not exist before the operatives are set up */
     if (!M.by) return [M];
+    if (!plSetOn()) return [];
     const o = G.ops[s].find(x => x.tpl === M.by);
     return o ? [Object.assign({}, M, { by: o.id })] : [];
   }).filter(M => {
@@ -22812,6 +22814,7 @@ function posSel(s, M, m) {
 /* a chip with the info button of its rule inside */
 const plWithI = (M, b) => (M.info ? `<span class="pw plt">${b}${ib(M.info, M.n + ' explain')}</span>` : b);
 /* ---------- list in the Killzone tab ---------- */
+/* what an operative carries cannot be put on the map before the battle */
 function plChip(s, M) {
   const m = plEnt(s, M),
     c = plCarrier(m),
@@ -22822,7 +22825,7 @@ function plChip(s, M) {
     M,
     plStands(m)
       ? `<button type="button" class="plq pls" data-kz="tmk-sel" data-v="tmk:${v}">${plIco(M)}${esc(M.n)}${st ? ' · ' + esc(st) : ''}</button>`
-      : `<button type="button" class="plq" data-kz="tmk-put" data-v="${v}">${plIco(M)}${esc(M.n)}${c ? ' · ' + esc(c.name) + ' carries it' : ''}</button>`,
+      : `<button type="button" class="plq" data-kz="tmk-put" data-v="${v}" ${c && /^pre-/.test(g().step) ? 'disabled' : ''}>${plIco(M)}${esc(M.n)}${c ? ' · ' + esc(c.name) + ' carries it' : ''}</button>`,
   );
 }
 /* the next free number for a marker that the app doesn't know */
@@ -27548,7 +27551,7 @@ function dkClick(k, t) {
     const b = e.target.closest('[data-x]');
     if (!b) return;
     if (b.dataset.x === 'export') {
-      const data = { app: 'kt-tracker', v: 1, appVersion: 'v49', at: new Date().toISOString(), state: S, lib: LIB };
+      const data = { app: 'kt-tracker', v: 1, appVersion: 'v50', at: new Date().toISOString(), state: S, lib: LIB };
       const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
