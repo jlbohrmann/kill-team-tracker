@@ -43,6 +43,7 @@
     "rules/equipment-info",
     "rules/tokens",
     "rules/guard",
+    "rules/shared-abilities",
     "rules/placing",
     "rules/positions",
     "rules/effects",
@@ -93,6 +94,8 @@
     "teams/vespid-stingwings",
     "teams/deathwatch",
     "teams/legion-of-the-damned",
+    "teams/phobos-strike-team",
+    "teams/scout-squad",
     "core/boot"
   ],
   "twop": ["twop/config", "twop/qr", "twop/net", "twop/sync", "twop/turns", "twop/share"],

@@ -6,21 +6,23 @@
              fp: 'atk' or 'act' Firefight Ploy used in this attack or activation, act: 1 not when counteracting, if(c), ask 'text' or ask(c) = box for what
              depends on distances (self: [keys] = never asked for these operatives), and fx what it does:
              wr { weapon rule: value }, hit, atk (max = highest Atk with it), dmg [normal, critical] more, less [from this Dmg, less normal, less critical],
-             noinj, nohit (changes of the Hit stat are ignored), rr [key, one | val | any], sv better Save, crit5, cov additional cover save, nosat, obs, noobs,
-             noprc, prcm Piercing 1 lower, shl Piercing 1 as Piercing Crits 1, bl2 blocks cancel two successes, duel, bs block before the normal order,
-             fan strike before it is removed, dbl second strike at once, dodge, noass; for the enemy: fhit, fatk, norr }, t text instead of the automatic one }
+             noinj, nohit (changes of the Hit stat are ignored), rr [key, one | val | any], sv better Save, crit5, cov additional cover save (2: or a critical one instead), nosat, obs, noobs,
+             n2c one normal success becomes a critical one, noprc, prcm Piercing 1 lower, shl Piercing 1 as Piercing Crits 1, bl2 blocks cancel two successes, duel, bs block before the normal order,
+             fan strike before it is removed, dbl second strike at once, agn another dice right after the first one, dodge, noass; for the enemy: fhit, fatk, norr no re-rolls of its attack dice, norrd of any dice }, t text instead of the automatic one }
              per 'tp' | 'battle' | 'act' with k: used up as soon as such an attack begins;   vars [[value, label, fx, if(c)]] instead of fx: one of them is selected (or none), on(c, value) when the attack begins
              Without its own entry in FREEFX the free mode takes fx from here; x = name of the variant there.
    gambits { k, n, op or if(s), tp [turning points], per 'tp' | 'battle', t text, lab, pick(s) = [[value, name, small text]], do(s, v) }
              die: 3 | 6 = then this dice is rolled, or entered from real dice: do(s, v, r);   cost = CP
    btns    buttons in an activation: { k, n, op, if(a, o), t, lab, pick(a, o), do(a, o, v, s, r) = text, die, per 'act' | 'tp' | 'battle' | 'op' (operative, battle), foe: 1 on the enemy's operatives }
+   OPSQ    question with several operatives: name of the ploy that asks it (or key for opsAsk) : { t text, max or d3: 1 (up to D3), who 'foe' or own ones, if(s, o), do(s, o) = text }
    hints   reminders in an activation: { n, op, if(a, o), t }
-   UAX     what a unique action does: key: { to(a, o) = operatives to choose from, do(a, o, x) = text, why(a, o) = reason against it } */
+   UAX     what a unique action does: key: { to(a, o) = operatives to choose from, do(a, o, x) = text, why(a, o) = reason against it, on(s, o) = condition for having it at all } */
 const RULES = {},
   GAMB = {},
   ABTN = {},
   HINT = {},
-  UAX = {};
+  UAX = {},
+  OPSQ = {};
 /* operatives by their key: ignores one Normal Dmg dice once per battle; can strike before it is removed; better Hit with grenades */
 const IHN = { cap: 'Iron Halo', her: 'Impending Apotheosis' },
   GRENS = { aig: 1, bomb: 1, aqgr: 1 };
@@ -87,6 +89,8 @@ function rNotes(side, o, w) {
     if (f.bl2) by.push('Each block cancels two successes');
     if (f.noass) by.push('Enemy operatives cannot assist');
     if (f.norr) by.push('The enemy cannot re-roll its attack dice');
+    if (f.norrd) by.push('The enemy operative cannot re-roll its dice');
+    if (f.agn) by.push('After your first dice you resolve another one at once');
     if (by.length) L.push([e.n, by.join(', ')]);
   });
   return L;
@@ -292,15 +296,16 @@ const scrSet = (o, n) => {
   o.scr = n;
   return `Omni-scrambler: ${o.name} cannot be activated until ${n} other operative${n === 1 ? ' has' : 's have'} been activated.`;
 };
-/* a question of the Ready step with a dice (hook rd): { k, n, info, die, t, say(r), do(r) } */
+/* a question of the Ready step with a dice (hook rd): { k, n, info, die, t, say(r), do(r), no = text of the button for not using it } */
 const rdDie = (s, e) => ({
   k: e.k + s,
   s,
   n: e.n,
   info: e.info,
-  h: B => `<h4 class="ask">${askBy(s)}: ${esc(e.n)}</h4><p class="sm">${esc(e.t)}</p><div class="acts">${B('r', `🎲 Roll ${e.die === 3 ? 'D3' : 'D6'}`)}${Array.from({ length: e.die }, (_, i) => B(i + 1, String(i + 1))).join('')}</div>`,
-  val: v => e.say(v),
+  h: B => `<h4 class="ask">${askBy(s)}: ${esc(e.n)}</h4><p class="sm">${esc(e.t)}</p><div class="acts">${B('r', `🎲 Roll ${e.die === 3 ? 'D3' : 'D6'}`)}${Array.from({ length: e.die }, (_, i) => B(i + 1, String(i + 1))).join('')}</div>${e.no ? `<div class="row">${B('no', e.no)}</div>` : ''}`,
+  val: v => (v === 'no' ? 'not used' : e.say(v)),
   do: v => {
+    if (v === 'no') return v;
     const r = v === 'r' ? (e.die === 3 ? d3() : d6()) : +v;
     e.do(r);
     log(`${pname(s)}: ${e.n}, ${e.say(r)}`);
@@ -332,6 +337,33 @@ function xSel(i, k, n, L, tpl, info) {
     ? `<h3>${esc(n)}${ib(info, n + ' explain')}</h3><div class="los">${R.map(([r, j]) => `<div class="lo"><b>${esc(r.name)}</b><span class="row"><select data-fr="x:${k}" data-i="${i}" data-j="${j}" aria-label="${esc(r.name)}: ${esc(n)}" ${opX(r, k) ? '' : 'style="border-color:var(--redt)"'}><option value="">Select…</option>${(typeof L === 'function' ? L(r) : L).map(x => `<option ${opX(r, k) === x ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></span></div>`).join('')}</div>`
     : '';
 }
+/* ---------- a question with several operatives, one after the other: G.pend {k: 'tm', tq: 'ops', key, max, did [[id, text]]} ---------- */
+const opsAsk = (s, key, x) => abPend('tm', s, key, '', Object.assign({ tq: 'ops', key, did: [], max: OPSQ[teamOf(s)][key].max || 0 }, x));
+function opsHtml(p, i) {
+  const E = OPSQ[teamOf(p.s)][p.key],
+    b = (v, t, c) => `<button ${c ? `class="${c}"` : ''} data-a="f:pend" data-i="${i}" data-v="${v}">${t}</button>`,
+    h = `<h3 style="color:${col(p.s)}">${esc(pname(p.s))}: ${esc(p.key)}${nib(p.key, p.s)}</h3><p class="sm">${esc(rTxt(E.t, p.s))}</p>${p.did.length ? `<ul class="sm rl">${p.did.map(x => `<li>${esc(x[1])}</li>`).join('')}</ul>` : ''}`;
+  if (!p.max) return `${h}<div class="d3b">${b('r', '🎲 Roll D3', 'pri')}<span class="sm mut">or real dice:</span>${[1, 2, 3].map(n => b(n, n, 'mini')).join('')}</div>`;
+  const L = (E.who === 'foe' ? foeOps(p.s) : ownOps(p.s)).filter(o => !p.did.some(x => x[0] === o.id) && (!E.if || E.if(p.s, o)));
+  return `${h}<h4 class="ask">Which operatives? ${p.max - p.did.length} left</h4><div class="acts">${L.map(o => b(esc(o.id), `${esc(o.name)}<i>${ORDN[o.order]}</i>`)).join('') || '<span class="hint">Nobody to choose from.</span>'}</div><div class="row"><button ${p.did.length ? 'class="pri"' : ''} data-a="f:pendx" data-i="${i}">Done</button></div>`;
+}
+/* the button was tapped; the question is already taken out of G.pend and comes back while something is left */
+function opsDo(p, v) {
+  const E = OPSQ[teamOf(p.s)][p.key],
+    G = g();
+  if (!p.max) {
+    p.max = v === 'r' ? d3() : +v;
+    log(`${pname(p.s)}: ${p.key}, up to ${p.max}`);
+  } else {
+    const o = G.ops.flat().find(x => x.id == v),
+      t = `${o.name}: ${E.do(p.s, o)}`;
+    p.did.push([o.id, t]);
+    log(`${p.key}, ${t}`);
+  }
+  if (p.did.length < p.max) G.pend.unshift(p);
+}
+/* ---------- tokens that last until the next activation of their operative: act: 1 in the table of tokens ---------- */
+const actToks = (s, o) => (isTeamOp(o) ? (TOKT[teamOf(s)] || []).filter(D => D.act) : []);
 /* registered like the hooks of a team: the lists apply to every team that brings them */
 function rRegister(slug, T) {
   if (T.rules)
@@ -370,10 +402,17 @@ Object.entries({
   saves: (cs, cc, n, vimp) => {
     const r = rName(1, 'cov');
     if (!r) return null;
+    if (rVal(1, 'cov') === 2 && D().cond.stl === 'crit' && cs) return { cs: cs - 1, cc: cc + 1, l: [r, '1 cover save retained as a critical success'] };
     if (vimp) return { cs, cc, l: [r, 'Not cumulative with improved cover saves from Vantage terrain'] };
     return cs + cc < n ? { cs: cs + 1, cc, l: [r, '1 additional cover save'] } : null;
   },
   again: (F, s) => {
+    const any = rName(s, 'agn');
+    if (any && !(F.dbl || [])[s]) {
+      (F.dbl = F.dbl || [0, 0])[s] = 1;
+      F.log.push(any + ': it resolves another dice at once.');
+      return true;
+    }
     const r = rName(s, 'dbl'),
       l = F.log[F.log.length - 1];
     if (!r || (F.dbl || [])[s] || !l || l.s !== s || !/^[cn]$/.test(l.k)) return false;
@@ -398,7 +437,19 @@ Object.entries({
       });
     });
   },
+  pend: (p, i) => (p.tq === 'ops' ? opsHtml(p, i) : ''),
+  pendDo: (p, t) => {
+    if (p.tq !== 'ops') return false;
+    opsDo(p, t.dataset.v);
+    return true;
+  },
+  unact: (a, o) => Object.assign(o, a.unT || {}),
   start: (a, o) => {
+    if (!a.ca) {
+      const L = actToks(a.s, o);
+      if (L.length) a.unT = Object.assign({ tok: Object.assign({}, o.tok) }, ...L.filter(D => D.f).map(D => ({ [D.f]: o[D.f] })));
+      L.forEach(D => (D.f ? delete o[D.f] : delete (o.tok || {})[D.k]));
+    }
     a.inc0 = g().ops.flat().filter(x => x.inc).map(x => x.id);
     const A = a.ca && !a.int && isTeamOp(o) && astAny(a.s, o) && tdOf(a.s).ast;
     if (A && A.ca) Object.assign(a, { wr: 1, wrN: A.n, wrB: ['sht', 'fgt'] });
@@ -415,6 +466,7 @@ Object.entries({
   foe: rFoe,
   click: rClick,
   ploy: (s, n, back, a) => {
+    if (!back && (OPSQ[teamOf(s)] || {})[n]) opsAsk(s, n);
     if (!a || !a.atk || rFp(s, n) !== 'atk') return;
     const f = (D().fx = D().fx || {}),
       k = rFpKey(a.s === s ? 0 : 1, n);

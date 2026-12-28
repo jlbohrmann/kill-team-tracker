@@ -438,6 +438,8 @@ Object.entries({
   'vespid-stingwings': ['vespids', 'Vespid Stingwings'],
   deathwatch: ['deathwatch', 'Deathwatch'],
   'legion-of-the-damned': ['legion', 'Legion of the Damned'],
+  'phobos-strike-team': ['phobos', 'Phobos Strike Team'],
+  'scout-squad': ['scouts', 'Scout Squad'],
 }).forEach(([k, [f, n]]) => (GROUPS[k] = [require(`../stories/${f}.cjs`)(HELP), 'stories about the ' + n]));
 module.exports.parts = Object.entries(GROUPS).map(([g, [stories, what]]) => ({
   name: 'teams ' + g,

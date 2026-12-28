@@ -18,12 +18,13 @@ function rrPl(grp) {
 function rrBlocked(grp) {
   const d = D(),
     e = dOp(1 - rrSide(grp));
-  if (FRM) return fmN(1 - rrSide(grp), 'norr');
+  if (FRM) return fmN(1 - rrSide(grp), 'norrd') || fmN(1 - rrSide(grp), 'norr');
   if (rvCrest(rrSide(grp))) return 'Neuropredatory Crest';
   if (nSick(rrSide(grp))) return 'Sickening Emissions';
   if (grp !== 'd' && totemOn(rrSide(grp))) return 'Gory Totem';
   if (grp === 'a' && nOn(1, 'shr')) return 'Shrouded';
   if (grp !== 'd' && rName(1 - rrSide(grp), 'norr')) return rName(1 - rrSide(grp), 'norr');
+  if (rName(1 - rrSide(grp), 'norrd')) return rName(1 - rrSide(grp), 'norrd');
   return grp !== 'd' && d.mode === 'fight' && nAb(e, 'Murderous Dexterity') ? 'Murderous Dexterity' : '';
 }
 function rrRules(grp) {
@@ -248,7 +249,7 @@ function noInj(side) {
     if ((o.nem.tr || []).includes('implacable')) return 'Implacable';
     if (o.nem.alg === 'TYRANID') return NALG.TYRANID[1];
   }
-  if (G && !noFac(side) && injIgn(s)) return injIgn(s);
+  if (G && !noFac(side) && injIgn(s, o)) return injIgn(s, o);
   return '';
 }
 const injHtml = w => {

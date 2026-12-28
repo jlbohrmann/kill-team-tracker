@@ -169,7 +169,7 @@ def team(slug, src):
     sec = {k: section(page, k, order[i + 1:]) for i, k in enumerate(order)}
     fac = []
     for m in re.finditer(r'<h3 [^>]*>(.*?)</h3>(.*?)(?=<h3 |$)', sec['Faction-Rules'], re.S):
-        fac.append([re.sub(r'\s*\d ?ap$', '', title(m.group(1)), flags=re.I), flags(re.sub(r'<p class="ShowFluff.*?</p>', '', m.group(2), flags=re.S))])
+        fac.append([re.sub(r'\s*(\d ?ap|\(\d\))$', '', title(m.group(1)), flags=re.I), flags(re.sub(r'<p class="ShowFluff.*?</p>', '', m.group(2), flags=re.S))])
     st, ff = wrapped(sec['Strategy-Ploys'], 'stratStrategicPloy'), wrapped(sec['Firefight-Ploys'], 'stratTacticalPloy')
     eq = wrapped(sec['Faction-Equipment'], 'stratEquipment')
     arch = re.search(r'Archetypes?:\s*(.*?)(?:Kill Team|Below|$)', text(re.sub(r'<br', ' ¦ <br', page[page.find('Archetype'):][:600])))

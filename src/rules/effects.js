@@ -32,7 +32,7 @@ function srcOf(label) {
   return SRCN[label] || SRCN[label.split(' + ')[0].replace(/ \d\+?$/, '')] || 'C';
 }
 /* APL −1 until the end of the operative's next activation: key -> [name, kind of source] */
-const APE = { stun: ['Stun', 'W'], sgr: ['Stun Grenade', 'E'], 
+const APE = { stun: ['Stun', 'W'], hwm: ['Haywire Mine', 'A'], sgr: ['Stun Grenade', 'E'], 
 };
 function apeAdd(o, k) {
   if (!o || o.inc || o.nem) return;
@@ -56,7 +56,7 @@ const rvSlow = (s, o) => {
   const a = g().act;
   return !!(a && a.bur === 'up' && a.s === s && a.id == o.id);
 };
-const moveNow = (s, o, mv) => Math.min(mv, Math.max(4, mv - (isInj(o) && !moveIgnored(s, o) ? 2 : 0) - (rvSlow(s, o) ? 2 : 0)));
+const moveNow = (s, o, mv) => Math.min(mv, Math.max(4, mv - (isInj(o) && !moveIgnored(s, o) ? 2 : 0) - (rvSlow(s, o) ? 2 : 0))) + (hook1('mvUp', s, o) || 0);
 /* strategy ploys that act on the opponent's operatives; Nurglings is tracked with the APL buttons */
 const SPFOE = { Contagion: 1, Nurglings: 0 };
 /* firefight ploys that still matter after the moment they are used */
@@ -70,7 +70,7 @@ function fxOwn(s, o) {
     L = [];
   if (o.inc && !isLast(o)) return L;
   if (isInj(o)) {
-    const ig = o.nem ? '' : injIgn(s);
+    const ig = o.nem ? '' : injIgn(s, o);
     if (ig) L.push({ c: srcOf(ig), n: ig, t: 'injured, but the changes to its stats are ignored', sh: 'injury ignored', inj: 1 });
     else L.push({ c: 'C', n: 'Injured', t: 'Move −2" (minimum 4"), Hit of its weapons worsened by 1' + (o.nem ? ' (note exceptions from traits)' : ''), sh: '', bad: 1, k: 'kw|inj', inj: 1 });
   }
@@ -152,7 +152,7 @@ function fxPanel(s, o) {
     tot.push(`<span>Move <b>${m}"</b>${m !== t.mv ? ` = ${t.mv}" <span class="fxt" style="--s:${SRC.C[1]}">−${t.mv - m}" Injured</span>` : ''}</span>`);
   }
   if (t && t.sv) tot.push(`<span>Save <b>${t.sv}+</b></span>`);
-  if (isInj(o) && !o.nem && !injIgn(s)) tot.push(`<span>Hit <span class="fxt" style="--s:${SRC.C[1]}">1 worse, Injured</span></span>`);
+  if (isInj(o) && !o.nem && !injIgn(s, o)) tot.push(`<span>Hit <span class="fxt" style="--s:${SRC.C[1]}">1 worse, Injured</span></span>`);
   const inf = { stun: 'kw|stun', sgr: 'eq|stun', nurg: 'tp|plague-marines|Nurglings' };
   const b = (k, n) => `<span class="nw"><button class="mini${o.ape && o.ape[k] ? ' on' : ''}" data-a="f:ape" data-s="${s}" data-id="${esc(o.id)}" data-k="${k}">${srcB(APE[k][1])} ${n}</button>${ib(inf[k], n + ' reveal')}</span>`;
   const nur = [0, 1].some(x => x !== s && !(x === 1 && pve()) && isT(x, 'plague-marines'));

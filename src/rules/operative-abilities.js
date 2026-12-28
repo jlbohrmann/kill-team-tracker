@@ -144,7 +144,7 @@ function abPendHtml() {
   if (p.k === 'harm') return box(harmHtml(p, i));
   if (p.k === 'last') return box(lastAsk(p, i));
   if (p.k === 'tm') return box(hook1('pend', p, i));
-  if (p.k === 'dkm') return box(`<h3 style="color:${col(p.s)}">${esc(pname(p.s))}: use Medic!?${nib('Medic!', p.s)}</h3><p class="sm">${esc(p.txt)}</p><div class="row"><button class="pri" data-a="f:pend" data-i="${i}">Use Medic!</button>${no('No')}</div>`);
+  if (p.k === 'dkm') return box(`<h3 style="color:${col(p.s)}">${esc(pname(p.s))}: use Medic!?${nib('Medic!', p.s)}</h3><p class="sm">${esc(p.txt)}</p><div class="row"><button class="pri" data-a="f:pend" data-i="${i}">Use Medic!${p.d3 ? ', roll D3' : ''}</button>${p.d3 ? [1, 2, 3].map(n => `<button class="mini" data-a="f:pend" data-i="${i}" data-v="${n}">${n}</button>`).join('') : ''}${no('No')}</div>`);
   if (p.k === 'op' || p.k === 'opr') return box(opPendHtml(p));
   if (p.k === 'ploy') {
     const x = S.cfg.p[p.s].ploys.find(y => y.n === p.n);
@@ -488,7 +488,7 @@ function onFrClick(k, t) {
           log(x.name + ': Incite the Hunt, Gore Tank increases');
         }
       } else if (p.k === 'last') lastStart(p);
-      else if (p.k === 'dkm') dkMedicDo(p);
+      else if (p.k === 'dkm') medDo(p, t.dataset.v);
       else if (p.k === 'tm') hook1('pendDo', p, t);
       return true;
     }

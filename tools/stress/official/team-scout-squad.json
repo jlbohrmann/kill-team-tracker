@@ -1,0 +1,138 @@
+{
+ "team": "scout-squad",
+ "source": "https://wahapedia.ru/kill-team3/kill-teams/scout-squad/",
+ "updated": "December 2026",
+ "size": 9,
+ "pick": [[1, ["Scout Sergeant"]], [8, ["Scout Heavy Gunner", "Scout Hunter", "Scout Sniper", "Scout Tracker", "Scout Warrior"]]],
+ "most": {"Scout Warrior": 99},
+ "tokens": [
+  "Designate Target token",
+  "Track Enemy token",
+  "Auspex Scan token",
+  "Trip Alarm marker",
+  "Optics token",
+  "Booby Trap marker",
+  "Smoke Grenade token",
+  "Stun Grenade token"
+ ],
+ "arch": ["Infiltration", "Recon"],
+ "fac": [
+  ["Forward Scouting", []],
+  ["Redeploy", []],
+  ["Reposition", ["free"]],
+  ["Trip Alarm", ["marker", "weaponrule"]],
+  ["Booby Trap", ["damage", "limit", "marker"]],
+  ["Tactical Manoeuvre", ["apl", "gambit", "once_battle", "until"]],
+  ["Diversion", ["apl", "gambit", "once_battle", "until"]],
+  ["Devise Plan", ["cp"]],
+  ["Designate Target", ["dice", "reroll", "token"]],
+  ["Spy", []]
+ ],
+ "ploys": [
+  ["Guerrilla Engagement", "S", ["dice", "reroll"]],
+  ["Ambush", "S", ["weaponrule"]],
+  ["Adaptable Training", "S", ["order"]],
+  ["Stealth Relocation", "S", ["free", "limit"]],
+  ["Astartes Training", "F", ["limit", "until"]],
+  ["Raw Physiology", "F", ["ignore", "stat", "until"]],
+  ["Emboldened Aspirant", "F", ["dice", "reroll"]],
+  ["Covert Position", "F", ["limit", "until"]]
+ ],
+ "eq": [["Camo Cloak", ["dice"]], ["Targeting Oculars", ["until", "weaponrule"]], ["Combat Blade", []], ["Tactical Vox-link", ["once_tp", "zero_cp"]]],
+ "xw": [["Combat blade", "M", 3, 3, 4, 5, ""]],
+ "ops": [
+  {
+   "n": "Scout Sergeant",
+   "apl": 3,
+   "mv": 6,
+   "sv": 4,
+   "w": 11,
+   "base": "28",
+   "wp": [
+    ["Astartes shotgun", "R", 4, 2, 4, 4, "Range 6\""],
+    ["Bolt pistol", "R", 4, 3, 3, 4, "Range 8\""],
+    ["Boltgun", "R", 4, 3, 3, 4, ""],
+    ["Chainsword", "M", 5, 3, 4, 5, ""],
+    ["Fists", "M", 4, 3, 3, 4, ""]
+   ],
+   "ab": [["Guidance and Experience", ["apl", "limit", "until"]], ["Astartes", ["counteract", "limit"]]],
+   "act": []
+  },
+  {
+   "n": "Scout Heavy Gunner",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 10,
+   "base": "28",
+   "wp": [
+    ["Bolt pistol", "R", 4, 3, 3, 4, "Range 8\""],
+    ["Heavy bolter (focused)", "R", 5, 3, 4, 5, "Heavy (Dash only), Piercing Crits 1"],
+    ["Heavy bolter (sweeping)", "R", 4, 3, 4, 5, "Heavy (Dash only), Piercing Crits 1, Torrent 1\""],
+    ["Missile launcher (frag)", "R", 4, 3, 3, 5, "Blast 2\", Heavy (Dash only)"],
+    ["Missile launcher (krak)", "R", 4, 3, 5, 7, "Heavy (Dash only), Piercing 1"],
+    ["Fists", "M", 3, 3, 3, 4, ""]
+   ],
+   "ab": [["Heavy Weapon Bipod", ["counteract", "weaponrule"]]],
+   "act": []
+  },
+  {
+   "n": "Scout Hunter",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 10,
+   "base": "28",
+   "wp": [["Bolt pistol", "R", 4, 3, 3, 4, "Range 8\""], ["Combat blade", "M", 4, 3, 4, 5, ""]],
+   "ab": [["Grapnel Launcher", []], ["Grapnel Assault", ["until", "weaponrule"]]],
+   "act": []
+  },
+  {
+   "n": "Scout Sniper",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 10,
+   "base": "28",
+   "wp": [
+    ["Bolt pistol", "R", 4, 3, 3, 4, "Range 8\""],
+    ["Sniper rifle (mobile)", "R", 4, 3, 3, 4, ""],
+    ["Sniper rifle (stationary)", "R", 4, 2, 3, 3, "Devastating 3, Heavy (Dash only), Silent"],
+    ["Fists", "M", 3, 3, 3, 4, ""]
+   ],
+   "ab": [["Camo Cloak", ["dice", "ignore"]]],
+   "act": [["Optics", "1AP", ["action", "dice", "limit", "near", "until"]]]
+  },
+  {
+   "n": "Scout Tracker",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 10,
+   "base": "28",
+   "wp": [["Boltgun", "R", 4, 3, 3, 4, ""], ["Fists", "M", 3, 3, 3, 4, ""]],
+   "ab": [],
+   "act": [
+    ["Track Enemy", "1AP", ["action", "limit", "near", "until", "weaponrule"]],
+    ["Auspex Scan", "1AP", ["action", "dice", "limit", "near", "until", "weaponrule"]]
+   ]
+  },
+  {
+   "n": "Scout Warrior",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 10,
+   "base": "28",
+   "wp": [
+    ["Astartes shotgun", "R", 4, 2, 4, 4, "Range 6\""],
+    ["Bolt pistol", "R", 4, 3, 3, 4, "Range 8\""],
+    ["Boltgun", "R", 4, 3, 3, 4, ""],
+    ["Combat blade", "M", 4, 3, 4, 5, ""],
+    ["Fists", "M", 3, 3, 3, 4, ""]
+   ],
+   "ab": [["Adaptive Equipment", ["once_tp"]]],
+   "act": []
+  }
+ ]
+}

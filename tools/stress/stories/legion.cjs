@@ -69,7 +69,7 @@ module.exports = ({ gam, btn, has }) => {
       const l = await s.run('actions');
       s.is([!!l.rep[2], !!l.dash[2]], [false, true], 'Reposition possible, Dash not');
     }],
-    ['legion.level', 'Pyromortis: APL 3 and counteraction with any order from level 2, two Shoot actions (one with a bolt weapon) and +1 Dmg from level 3; the Sergeant is one level ahead', async s => {
+    ['legion.level', 'Pyromortis: APL 3 and counteraction with any order from level 2, two Shoot actions (one with a bolt weapon) and +1 Dmg from level 3; the Sergeant is one level ahead; Grasp of Reality', async s => {
       await s.meet([LD, 'ldgu'], [AoD, 'iw'], {});
       const se = await s.run('idOf', 0, 'ldse');
       s.is([(await s.op(s.a)).aplNow, (await s.op(se)).aplNow], [2, 3], 'APL in the first Turning Point');
@@ -114,7 +114,7 @@ module.exports = ({ gam, btn, has }) => {
         s.is([(await s.op(s.a)).dead, !!(await s.run('state')).act], [!!v, false], 'incapacitated, activation still open');
       }
     }],
-    ['legion.ploys', 'Burning Malice: points re-roll one dice with fewer successes than the level. Undying Revenants. Strike Fear after an enemy was incapacitated', async s => {
+    ['legion.ploys', 'Burning Malice: points re-roll one dice with fewer successes than the level. The Emperor’s Wrath. Undying Revenants. Strike Fear after an enemy was incapacitated', async s => {
       await s.meet([LD, 'ldgu'], [AoD, 'iw'], { put: [{ w: 5 }] });
       await gam(s, 0, 2);
       await s.run('cp', [6, 6]);

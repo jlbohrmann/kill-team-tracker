@@ -13,6 +13,7 @@
    ua(a, o, k) = true if it performs this unique action;   uaT(a, o, k) = its possible targets;   tg(a, o, k, x) = text when x was selected;
    freed(a) = a free action that a rule has allowed is over (tmFree);   ploy(s, n, back, a, o) = a ploy is used or taken back;   ways(s, x), way(s, x, w, on) = further ways to use a ploy (rules/ploy-price);
    d3pre(a, o) = html above a D3 that has to be rolled;   chgC(a, o) = it can Charge with a Conceal order (rule);   a.misCr = mission actions within control range of an enemy operative;
+   injIgn(s, o) = name of a rule that ignores the changes from being injured for this operative;   mvUp(s, o) = inches added to its Move stat;
    pickWhy(s, o) = reason why it cannot be activated now;   aplB(s, o) = its APL stat before any changes, if a rule gives it another one;
    ending(a, o) = true if a rule asks something at the end of an activation or counteraction (the button has to be tapped again afterwards);
    Dice: aim(a, t) = the target is confirmed;   aimWhy() = reason against this target;   wpWhy(a, o, x) = reason against a weapon;   only(a) = [side, id] of the only possible target;
@@ -24,7 +25,7 @@
    pend(p, i), pendDo(p, button), pendNo(p) = question of a team in G.pend {k: 'tm'} */
 /* unique actions of a whole kill team, and all unique actions of an operative: [[key, name]] */
 const UACTT = {};
-const uaOf = (s, o) => ((isTeamOp(o) && UACTT[teamOf(s)]) || []).concat(UACT[o.tpl] || []);
+const uaOf = (s, o) => ((isTeamOp(o) && UACTT[teamOf(s)]) || []).concat(UACT[o.tpl] || []).filter(([k]) => !UAX[k] || !UAX[k].on || UAX[k].on(s, o));
 const uaCost = (a, k) => (hook1('cost', a, k) || [1])[0];
 const tmRl = (side, o, k, w) => hook1('rule', side, o, k, w) || 0;
 const tmWhy = (side, o, k, w) => hook1('ruleWhy', side, o, k, w);
@@ -38,7 +39,7 @@ const tmRun = (k, ...a) => (TMH[k] || []).forEach(f => f(...a));
 const tmAsk = (a, o) => hook1('ask', a, o);
 const tmActWhy = (a, o, k) => hook1('actWhy', a, o, k);
 /* AP of an action after the rules of its team */
-const tmCost = (a, o, k, c) => (hook1('less', a, o, k, c) || [c])[0];
+const tmCost = (a, o, k, c) => (TMH.less || []).reduce((n, f) => (f(a, o, k, n) || [n])[0], c);
 /* a rule of the team that re-rolls the own dice of the initiative roll-off, once per battle and before any initiative card. G.hs[s] = used */
 function iniRr() {
   const G = g(),

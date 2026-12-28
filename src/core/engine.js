@@ -223,7 +223,7 @@ function canAdvance() {
 }
 function canAdvance0() {
   const G = g();
-  if (G.step === 'fire' && G.pend && G.pend.length) return 'First answer the open question.';
+  if (/^(fire|gambit)$/.test(G.step) && G.pend && G.pend.length) return 'First answer the open question.';
   if (nem()) {
     const w = nCanAdv();
     if (w || (w !== null && G.step !== 'pre-deploy')) return w;

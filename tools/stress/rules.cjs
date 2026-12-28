@@ -38,6 +38,7 @@ const TEAM_WEAPON_RULES = {
   Poison: { token: 'poison', when: 'damage' }, // Raveners: only critical successes, own token
   Crush: {},
   Detonate: {},
+  Custom: {}, // chosen in the setup, none in the comparisons
   'Concealed Position': {},
   Salvo: {},
   'Neutron Fragment': {},

@@ -162,6 +162,7 @@ function gambitHtml(npoHtml) {
       .filter(x => G.freeP[x])
       .map(x => esc(pname(x)))
       .join(' and ')} can use one Strategy Ploy for 0CP in this Strategy phase.</p>`;
+  if (G.pend && G.pend.length) return h + abPendHtml();
   if (opStart()) return h + opStartHtml();
   h += opStartInfo();
   if (b.end) h += `<div class="box gbx" style="border-color:var(--ok)"><h3>Both passed: Gambit step complete</h3><p class="sm">Continue with the Firefight phase.</p></div>`;

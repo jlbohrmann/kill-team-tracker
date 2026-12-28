@@ -34,7 +34,7 @@ class Story {
     o = o || {};
     const d = this.t.data,
       eq = i => Object.fromEntries([].concat((o.equip || [])[i] || []).map(n => [d.equip.some(e => e.k === n) ? n : 'f:' + n, 1]));
-    await this.run('start', { teams: [a[0], b[0]], rosters: [roster(d, a[0], a[1]), roster(d, b[0], b[1])], equip: [eq(0), eq(1)], tactics: o.tactics || [['Mobile', 'Sharpshooter'], ['Mobile', 'Sharpshooter']] }, 'fire', { ploys: o.ploys || [[], []], choice: o.choice || {} });
+    await this.run('start', { teams: [a[0], b[0]], rosters: [roster(d, a[0], a[1]), roster(d, b[0], b[1])], equip: [eq(0), eq(1)], tactics: o.tactics || [['Mobile', 'Sharpshooter'], ['Mobile', 'Sharpshooter']] }, 'fire', Object.assign({ ploys: o.ploys || [[], []], choice: o.choice || {} }, o.start));
     this.a = await this.run('idOf', 0, a[1]);
     this.b = await this.run('idOf', 1, b[1]);
     if (o.put) for (const [i, p] of o.put.entries()) if (p) await this.run('put', [this.a, this.b][i], p);

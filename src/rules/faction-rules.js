@@ -353,8 +353,8 @@ function frOptF(w) {
     else
       h += `<label class="ckl"><input type="checkbox" data-df="cond.mvd" ${d.cond.mvd ? 'checked' : ''}> Charge, Fall Back or Reposition performed this activation, or it counteracts (Sharpshooter)</label>`;
   }
-  if (w && shoot && ctO(s, dOp(1), 'Stealthy') && !(abCamo() && ctHas(s, 'Stealthy')))
-    h += `<label class="f" style="margin-top:6px">Stealthy (Chapter Tactic)<select data-df="cond.stl"><option value="extra" ${d.cond.stl !== 'crit' ? 'selected' : ''}>1 additional cover save</option><option value="crit" ${d.cond.stl === 'crit' ? 'selected' : ''}>Cover save as a critical success</option></select></label>`;
+  if (w && shoot && (rVal(1, 'cov') === 2 || (ctO(s, dOp(1), 'Stealthy') && !(abCamo() && ctHas(s, 'Stealthy')))))
+    h += `<label class="f" style="margin-top:6px">${rVal(1, 'cov') === 2 ? esc(rName(1, 'cov')) : 'Stealthy (Chapter Tactic)'}<select data-df="cond.stl"><option value="extra" ${d.cond.stl !== 'crit' ? 'selected' : ''}>1 additional cover save</option><option value="crit" ${d.cond.stl === 'crit' ? 'selected' : ''}>Cover save as a critical success</option></select></label>`;
   if (w && isT(s, 'sanctifiers')) {
     const r = frOrator(s);
     h += `<p class="hint">${r ? 'ORATOR: ' + esc(r.name) : 'No ORATOR selected yet.'}</p>`;
@@ -401,6 +401,8 @@ function onFrField(t) {
   const k = t.dataset.fr,
     C = S.cfg;
   if (/^(ct[12v]|cmn|sx\w+)$/.test(k)) C.p[+t.dataset.i][k] = t.value;
+  /* y: = a choice of the whole kill team */
+  if (k.startsWith('y:')) C.p[+t.dataset.i].y = Object.assign({}, C.p[+t.dataset.i].y, { [k.slice(2)]: t.value });
   if (k.startsWith('x:')) {
     const r = C.p[+t.dataset.i].roster[+t.dataset.j];
     if (r) r.x = Object.assign({}, r.x, { [k.slice(2)]: t.value });

@@ -32,6 +32,7 @@ const heavyOf = str => {
 };
 /* Two Shoot actions in one activation: the conditions of the team (ast in its data) or of the NPO (NSHOT2), null = none.
    one, both  weapons (regular expression for the name or the rules) that one of the two or both actions have to use; t = how the texts call them
+   or         two of these are possible, too, if a ploy allows two actions (a.two), for 1 additional AP
    once       such a weapon cannot be used in both
    any        with such a weapon in one of the two, the second action costs 1 additional AP
    more       with the same weapon of this kind in both, the second action costs 1 additional AP;   plus = it always does
@@ -39,8 +40,10 @@ const heavyOf = str => {
    if, tw     (s, o) = condition for counteracting with any order, and for two Shoot or two Fight actions
    The weapon of an action is the field 6 of its entry in G.act.acts (rules/used-up: useAtk). */
 const shot2 = (s, o) => (o.dc ? NSHOT2[o.dc] : isTeamOp(o) && astartes(s) && !tdOf(s).ast.fgt && astTwo(s, o) && tdOf(s).ast) || null;
+/* a ploy has given it to the active operative for this activation: a.two = 1 */
+const actTwo = (s, o) => !!(g().act && g().act.two && g().act.s === s && g().act.id == o.id);
 /* this operative of a team with ast can perform two of them (tw = condition) */
-const astTwo = (s, o) => (!tdOf(s).ast.op || tdOf(s).ast.op.includes(o.tpl)) && (!tdOf(s).ast.tw || tdOf(s).ast.tw(s, o));
+const astTwo = (s, o) => (!tdOf(s).ast.op || tdOf(s).ast.op.includes(o.tpl) || actTwo(s, o)) && (!tdOf(s).ast.tw || tdOf(s).ast.tw(s, o));
 const wpIs = (re, x) => !!re && [x[0].replace('*', ''), x[6] || ''].some(t => new RegExp(re, 'i').test(t));
 /* profiles such as "(focused)" and "(sweeping)" are the same weapon */
 const wpBase = n => n.replace('*', '').replace(/ \([^)]*\)$/, '');
@@ -49,10 +52,13 @@ function shot1(a, o) {
   const x = a.acts.find((y, i) => y[0] === 'sht' && y[6] && !(a.atk && a.atk.i === i));
   return x ? wpsOf(a.s, o).find(w => w[0] === x[6] && w[1] === 'R') || [x[6]] : null;
 }
+/* without any weapon of the kind one, but both of the kind or: possible for 1 additional AP */
+const shotOr = (R, x, y) => !!R.or && !wpIs(R.one, x) && !wpIs(R.one, y) && wpIs(R.or, x) && wpIs(R.or, y);
 /* additional AP of the second Shoot action with the weapon x */
 function shotMore(a, o, x) {
   const R = shot2(a.s, o),
     y = R && (R.more || R.any) && shot1(a, o);
+  if (y && shotOr(R, x, y)) return 1;
   return y && ((wpIs(R.more, x) && wpBase(x[0]) === wpBase(y[0])) || wpIs(R.any, x) || wpIs(R.any, y)) ? 1 : 0;
 }
 function shotWhy(a, o, x) {
@@ -60,7 +66,7 @@ function shotWhy(a, o, x) {
     y = R && shot1(a, o),
     now = a.atk && a.acts[a.atk.i];
   if (!y) return '';
-  if (R.one && !wpIs(R.one, x) && !wpIs(R.one, y)) return 'one of two Shoot actions needs ' + R.t;
+  if (R.one && !wpIs(R.one, x) && !wpIs(R.one, y) && !(actTwo(a.s, o) && shotOr(R, x, y))) return 'one of two Shoot actions needs ' + R.t;
   if (R.both && !(wpIs(R.both, x) && wpIs(R.both, y))) return 'two Shoot actions only with ' + R.t;
   if (R.once && wpIs(R.once, x) && wpBase(x[0]) === wpBase(y[0])) return 'only once per activation';
   return shotMore(a, o, x) && !(now && now[6]) && actAP() + (now ? 1 : 2) > actCtx(a, o).apl ? 'costs 1 additional AP the second time, not enough AP' : '';

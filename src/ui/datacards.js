@@ -7,11 +7,12 @@ const ordSym = v =>
     : `<svg class="osym oC" viewBox="0 0 24 24" role="img" aria-label="Conceal"><title>Conceal</title><path d="M12 2l8.5 3v6.5c0 5-3.5 8.5-8.5 10.5-5-2-8.5-5.5-8.5-10.5V5z"/><path d="M7.5 12h9"/></svg>`;
 const isInj = o => (!o.inc || isLast(o)) && o.w < o.mw / 2;
 /* an injured operative moves 2" less unless a rule ignores that */
-const moveIgnored = (s, o) => (isTeamOp(o) && !!hook1('noMove', s)) || !!(o.nem && ((o.nem.tr || []).includes('tenacious') || o.nem.alg === 'TYRANID')) || (isTeamOp(o) && !!injIgn(s));
+const moveIgnored = (s, o) => (isTeamOp(o) && !!hook1('noMove', s)) || !!(o.nem && ((o.nem.tr || []).includes('tenacious') || o.nem.alg === 'TYRANID')) || (isTeamOp(o) && !!injIgn(s, o));
 const noFear = s => ployOn(s, 'And They Shall Know No Fear');
 /* rule of this team that ignores the changes from being injured, '' if none */
-const injIgn = s =>
-  noFear(s) ? 'And They Shall Know No Fear' : isT(s, 'plague-marines') && eqHas(s, 'Plague Bells') ? 'Plague Bells' : '';
+const injIgn = (s, o) =>
+  (o && hook1('injIgn', s, o)) ||
+  (  noFear(s) ? 'And They Shall Know No Fear' : isT(s, 'plague-marines') && eqHas(s, 'Plague Bells') ? 'Plague Bells' : '');
 const hpBar = o =>
   `<div class="hp${isInj(o) ? ' inj' : ''}" role="img" aria-label="${o.w} of ${o.mw} wounds"><i style="width:${Math.max(0, (o.w / o.mw) * 100)}%"></i><b>${o.w}/${o.mw}</b></div>`;
 function opState(o) {
@@ -21,7 +22,8 @@ function opState(o) {
 function opStats(s, o) {
   const t = tplOf(s, o),
     a = g().act,
-    mv = t && t.mv ? (isInj(o) && !moveIgnored(s, o) ? `<b class="bad">${moveNow(s, o, t.mv)}"</b>` : t.mv + '"') : '';
+    m = t && t.mv ? moveNow(s, o, t.mv) : 0,
+    mv = m ? (m === t.mv ? m + '"' : `<b class="${m < t.mv ? 'bad' : ''}">${m}"</b>`) : '';
   return [o.nem ? 'Control ' + o.nem.ctl : 'APL ' + frApl(a && a.id == o.id ? a : { s, acts: [] }, o), mv ? 'Move ' + mv : '', t && t.sv ? 'Save ' + t.sv + '+' : '', o.beh ? esc(behOf(o.beh).n) : '', o.ca ? 'Counteract used' : '']
     .filter(Boolean)
     .map(x => `<span>${x}</span>`)

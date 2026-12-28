@@ -53,6 +53,13 @@ const ALWAYS = {
     'Brutal Assault': x => x.op === 'dwde' && x.fight && x.att && { rules: { brutal: 1 } },
     'Aggressive Force': x => x.op === 'dwde' && x.fight && { dmg3: 1 },
   },
+  'phobos-strike-team': {
+    'Multi-spectrum Array': x => /^ph(cs|ma|mi|cw)$/.test(x.op) && x.shoot && x.att && { noObscured: 1 },
+  },
+  'scout-squad': {
+    'Heavy Weapon Bipod': x => x.op === 'scgu' && x.shoot && x.att && /^(Bolt pistol|Heavy bolter|Missile launcher)/.test(x.w.n) && !x.moved && !(x.acts || []).length && { rules: { ceaseless: 1 } },
+    'Camo Cloak': x => x.op === 'scsn' && x.shoot && x.def && { noSaturate: 1, cover: 'one' },
+  },
   sanctifiers: {
     'Schola Progenium Disciplinarian': x => x.op === 'drill' && { noInjury: 1 }, // always within range of itself
     Cherub: x => x.op === 'cher' && x.shoot && x.def && { hide: 1 },
@@ -88,7 +95,9 @@ const AoD = 'angel-of-death',
   TA = 'tempestus-aquilons',
   VS = 'vespid-stingwings',
   DW = 'deathwatch',
-  LD = 'legion-of-the-damned';
+  LD = 'legion-of-the-damned',
+  PH = 'phobos-strike-team',
+  SC = 'scout-squad';
 const both = x => [Object.assign({ mode: 'fight', role: 'att' }, x), Object.assign({ mode: 'fight', role: 'def' }, x)];
 const EFFECTS = [
   /* ---------- Angels of Death ---------- */
@@ -249,6 +258,31 @@ const EFFECTS = [
   { team: LD, rule: 'Seals of Execration', note: 'shooting', op: 'ldan', w: 'Boltgun', mode: 'shoot', role: 'att', equip: 'Seals of Execration', own: [{ oneMore: 1 }], choice: 1 },
   ...both({ team: LD, rule: 'Seals of Execration', op: 'ldan', w: 'Spectral weapons', equip: 'Seals of Execration', own: [{ oneMore: 1 }], choice: 1 }),
   { team: LD, rule: 'Gheist Shells', op: 'ldan', w: 'Boltgun', mode: 'shoot', role: 'att', equip: 'Gheist Shells', own: [{ rules: { saturate: 1, devastating: 1 } }], choice: 1 },
+  /* ---------- Phobos Strike Team ---------- */
+  { team: PH, rule: 'Deadly Shots', op: 'phhe', w: 'Marksman bolt carbine', mode: 'shoot', role: 'att', strat: ['Deadly Shots'], reroll: 'one' },
+  { team: PH, rule: 'Deadly Shots', note: 'after a Reposition', op: 'phhe', w: 'Marksman bolt carbine', mode: 'shoot', role: 'att', strat: ['Deadly Shots'], act: ['rep'], c: { cover: 'light' }, reroll: 'none' },
+  { team: PH, rule: 'Deadly Shots', note: 'after a Reposition, target far away', op: 'phhe', w: 'Marksman bolt carbine', mode: 'shoot', role: 'att', strat: ['Deadly Shots'], act: ['rep'], c: { cover: 'none' }, reroll: 'one', choice: 1 },
+  { team: PH, rule: 'Lethal Assaults', op: 'phhe', w: 'Fists', mode: 'fight', role: 'att', strat: ['Lethal Assaults'], reroll: 'one' },
+  { team: PH, rule: 'Lethal Assaults', note: 'after a Charge', op: 'phhe', w: 'Fists', mode: 'fight', role: 'att', strat: ['Lethal Assaults'], act: ['chg'], own: [{ rules: { lethal: 5 } }] },
+  { team: PH, rule: 'Lethal Assaults', note: 'not when it retaliates', op: 'phhe', w: 'Fists', mode: 'fight', role: 'def', strat: ['Lethal Assaults'], reroll: 'none' },
+  { team: PH, rule: 'And They Shall Know No Fear', op: 'phhe', w: 'Marksman bolt carbine', mode: 'shoot', role: 'att', strat: ['And They Shall Know No Fear'], wounds: 3, own: [{ noInjury: 1 }] },
+  { team: PH, rule: 'Transhuman Physiology', op: 'phhe', mode: 'shoot', role: 'def', fire: ['Transhuman Physiology'], own: [{ saveCrit: 1 }] },
+  { team: PH, rule: 'Special Issue Ammunition', op: 'phhe', w: 'Marksman bolt carbine', mode: 'shoot', role: 'att', equip: 'Special Issue Ammunition', own: [{ rules: { piercing: 1 } }], choice: 1 },
+  { team: PH, rule: 'Purity Seals', note: 'shooting', op: 'phhe', w: 'Marksman bolt carbine', mode: 'shoot', role: 'att', equip: 'Purity Seals', own: [{ oneMore: 1 }], choice: 1 },
+  ...both({ team: PH, rule: 'Purity Seals', op: 'phhe', w: 'Fists', equip: 'Purity Seals', own: [{ oneMore: 1 }], choice: 1 }),
+  { team: PH, rule: 'Combat Blades', op: 'phhe', w: 'Combat blade', mode: 'fight', role: 'att', equip: 'Combat Blades', weapon: 1 },
+  /* ---------- Scout Squad ---------- */
+  { team: SC, rule: 'Heavy Weapon Bipod', op: 'scgu', w: 'Bolt pistol', mode: 'shoot', role: 'att', reroll: 'value' },
+  { team: SC, rule: 'Heavy Weapon Bipod', note: 'after a move', op: 'scgu', w: 'Bolt pistol', mode: 'shoot', role: 'att', act: ['dash'], reroll: 'none' },
+  { team: SC, rule: 'Ambush', op: 'schu', w: 'Bolt pistol', mode: 'shoot', role: 'att', strat: ['Ambush'], reroll: 'one', choice: 1 },
+  { team: SC, rule: 'Ambush', op: 'schu', w: 'Combat blade', mode: 'fight', role: 'att', strat: ['Ambush'], reroll: 'one', choice: 1 },
+  { team: SC, rule: 'Guerrilla Engagement', op: 'schu', mode: 'shoot', role: 'def', strat: ['Guerrilla Engagement'], c: { cover: 'light', near: 0, conceal: 0 }, reroll: 'one', dice: 'd', choice: 1 },
+  { team: SC, rule: 'Grapnel Assault', op: 'schu', w: 'Combat blade', mode: 'fight', role: 'att', act: ['chg'], own: [{ rules: { lethal: 3 } }], choice: 1 },
+  { team: SC, rule: 'Camo Cloak', op: 'schu', mode: 'shoot', role: 'def', equip: 'Camo Cloak', own: [{ cover: 'one' }], c: { cover: 'light', near: 0, conceal: 0, vantage: 0, stealthy: 'extra' } },
+  { team: SC, rule: 'Targeting Oculars', op: 'schu', w: 'Bolt pistol', mode: 'shoot', role: 'att', equip: 'Targeting Oculars', own: [{ rules: { lethal: 5, saturate: 1 } }], choice: 1 },
+  { team: SC, rule: 'Combat Blade', op: 'sctr', w: 'Combat blade', mode: 'fight', role: 'att', equip: 'Combat Blade', weapon: 1 },
+  { team: SC, rule: 'Designate Target', op: 'schu', w: 'Bolt pistol', mode: 'shoot', role: 'att', foeTok: { dtgt: 1 }, reroll: 'one' },
+  ...both({ team: SC, rule: 'Designate Target', op: 'schu', w: 'Combat blade', foeTok: { dtgt: 1 }, reroll: 'one' }),
 ];
 
 module.exports = { ALWAYS, always, EFFECTS };

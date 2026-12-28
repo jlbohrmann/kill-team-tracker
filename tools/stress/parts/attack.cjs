@@ -13,7 +13,7 @@ const TACTICS = ['Aggressive', 'Dueller', 'Resolute', 'Stealthy', 'Mobile', 'Har
 const ALIAS = { 'Sanctification Orbs': 'Doused' };
 const ACTN = { chg: 'Charge', rep: 'Reposition', dash: 'Dash' };
 
-const teams = ['angel-of-death', 'plague-marines', 'goremonger', 'sanctifiers', 'raveners', 'death-korps', 'tempestus-aquilons', 'vespid-stingwings', 'deathwatch', 'legion-of-the-damned'];
+const teams = ['angel-of-death', 'plague-marines', 'goremonger', 'sanctifiers', 'raveners', 'death-korps', 'tempestus-aquilons', 'vespid-stingwings', 'deathwatch', 'legion-of-the-damned', 'phobos-strike-team', 'scout-squad'];
 /* teams that are added later: one part for all of them together, found when the page is open (add their names above to play them side by side) */
 module.exports.parts = teams.concat('').map(team => ({
   name: 'attack ' + (team || 'other teams'),
@@ -201,6 +201,6 @@ async function duel(t, app, x) {
       t.check(text.includes(D.norm(ALIAS[n] || n)), 'attack.unnamed', () => `${where}: "${n}" changes this attack, but the dice helper does not name it`, n);
   }));
   /* 5. an operative that is incapacitated in its own activation ends it */
-  if (!shoot && dead[0]) t.check(!g.hit.act || (g.pend || []).some(p => /Then it stays in play with 1 wound/.test(p)) /* Medic! is still to be answered */, 'state.activeDead', () => show + ': the active operative is incapacitated, but its activation goes on');
+  if (!shoot && dead[0]) t.check(!g.hit.act || (g.pend || []).some(p => /Then it stays in play with (1 wound|D3 wounds)/.test(p)) /* Medic! is still to be answered */, 'state.activeDead', () => show + ': the active operative is incapacitated, but its activation goes on');
 }
 const words = c => [c.conceal ? 'target with Conceal order' : 'target with Engage order', c.cover === 'none' ? 'no cover' : c.cover + ' cover', c.near ? 'within 2"' : '', c.obscured ? 'obscured' : '', c.vantage ? `shooter ${c.vantage * 2}" higher` : ''].filter(Boolean).join(', ');

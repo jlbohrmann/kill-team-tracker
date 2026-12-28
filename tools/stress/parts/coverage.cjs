@@ -34,6 +34,12 @@ const TEXT = {
     Fly: 'movement over terrain',
     'Accelerant Stimulant': 'movement on the table',
   },
+  'phobos-strike-team': {
+    'Grav-chute and Grapnel Launcher': 'movement on terrain',
+  },
+  'scout-squad': {
+    'Grapnel Launcher': 'movement on terrain',
+  },
   deathwatch: {
     'Adaptable Armoury': 'one more option of equipment in the setup',
     'Grav-chute and Grapnel Launcher': 'movement on terrain',
@@ -61,6 +67,8 @@ const TOKENS = {
   'vespid-stingwings': { 'Neutron Fallout marker': 'Neutron Fallout Marker 1' },
   deathwatch: { 'Vigilant Marksman token': 'Guard' },
   'legion-of-the-damned': { 'Manifestation marker': 'Manifestation Marker 1' },
+  'phobos-strike-team': { 'Tactical Advantage Token': 'Tactical Advantage: Firefight Ploy', 'Medic token': 'Medic!' },
+  'scout-squad': { 'Trip Alarm marker': 'Trip Alarm Marker 1' },
   goremonger: { 'Gore Tank token (full)': 'Gore Tank', 'Gore Tank token (half)': 'Gore Tank' },
 };
 const same = (a, b) => {
