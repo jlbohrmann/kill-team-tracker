@@ -309,6 +309,13 @@ const rdDie = (s, e) => ({
 });
 /* more than four options of equipment: eqMore of a datacard */
 const eqMaxN = i => 4 + sum((S.cfg.p[i].roster || []).map(r => (((TD[S.cfg.p[i].team] || { ops: [] }).ops.find(o => o.k === r.tpl) || {}).eqMore || 0)));
+/* tokens for something the whole kill team has: shown on its first operative; eqTok = equipment that is used up for this Turning Point */
+const teamTok = (s, o) => alive(s).find(isTeamOp) === o;
+const eqTok = (k, n, sym, col) => ({ k, n, t: 'Used in this Turning Point.', sym, col, on: 'own', used: 1, c: 'E', get: (s, o) => onceUsed(s, n) && teamTok(s, o) });
+/* the APL stat of any operative now */
+const aplOf = (s, o) => (o.nem ? o.nem.ctl : frApl(g().act && g().act.id == o.id ? g().act : { s, acts: [] }, o));
+/* the enemy operatives that were incapacitated since this activation began */
+const downNow = a => foeSides(a.s, a.ctrl).flatMap(f => g().ops[f].filter(o => o.inc && !(a.inc0 || []).includes(o.id)));
 /* faction keyword of an operative: IMPERIUM, CHAOS, ... '' = not known */
 function facOf(s, o) {
   if (!o) return '';
@@ -392,6 +399,7 @@ Object.entries({
     });
   },
   start: (a, o) => {
+    a.inc0 = g().ops.flat().filter(x => x.inc).map(x => x.id);
     const A = a.ca && !a.int && isTeamOp(o) && astAny(a.s, o) && tdOf(a.s).ast;
     if (A && A.ca) Object.assign(a, { wr: 1, wrN: A.n, wrB: ['sht', 'fgt'] });
   },
@@ -401,6 +409,7 @@ Object.entries({
     l.forEach(x => x.scr > 0 && --x.scr);
   },
   endtp: () => g().ops.flat().forEach(o => delete o.scr),
+  pickWhy: scrWhy,
   gambit: rGambit,
   active: rActive,
   foe: rFoe,

@@ -217,11 +217,14 @@ function frResol(s) {
 }
 /* activation */
 function frApl(a, o) {
-  if (ctO(a.s, o, 'Resolute')) return o.apl;
+  const n = aplBase(a, o);
+  if (ctO(a.s, o, 'Resolute')) return n;
   /* core rules: never more than 1 above or below the normal APL */
   const v = sum(aplFx(a, o).map(x => x[2]).filter(x => x > 0 || !hook1('noApl', a, o)));
-  return Math.max(0, o.apl + Math.max(-1, Math.min(1, v)));
+  return Math.max(0, n + Math.max(-1, Math.min(1, v)));
 }
+/* the APL stat before any changes; a rule can give it another one */
+const aplBase = (a, o) => hook1('aplB', a.s, o) || o.apl;
 /* the second Fight action is free: Fury, or Merciless Castigation right after the first one if nobody was incapacitated in it */
 function frFgt2(a, o) {
   const l = a.acts.filter(x => sameAct(x[0], 'fgt'));
@@ -243,7 +246,7 @@ function frTwice(a, k) {
   const o = g().ops[a.s].find(x => x.id == a.id);
   if (k === 'fgt' && frFgt2(a, o)) return true;
   if (hook1('twice', a, o, k)) return true;
-  if (astartes(a.s) && (!isTeamOp(o) || (tdOf(a.s).ast.op && !tdOf(a.s).ast.op.includes(o.tpl)))) return false;
+  if (astartes(a.s) && (!isTeamOp(o) || !astTwo(a.s, o))) return false;
   if (astartes(a.s) && tdOf(a.s).ast.fgt) return k === 'fgt' && isTeamOp(o);
   return astartes(a.s) && n(k === 'sht' ? 'fgt' : 'sht') < 2;
 }
@@ -283,7 +286,7 @@ function frActF(a, o) {
   let h = '';
   const s = a.s,
     n = [];
-  if (astartes(s) && !tdOf(s).ast.fgt && !a.ca) n.push(`<b>${esc(tdOf(s).ast.n || 'Astartes')}:</b> can perform two Shoot or two Fight actions.${tdOf(s).ast.t ? ` One of two Shoot actions needs ${esc(tdOf(s).ast.t)}.` : ''}${tdOf(s).ast.say ? ' ' + esc(tdOf(s).ast.say) : ''}`);
+  if (astartes(s) && !tdOf(s).ast.fgt && !a.ca && isTeamOp(o) && astTwo(s, o)) n.push(`<b>${esc(tdOf(s).ast.n || 'Astartes')}:</b> can perform two Shoot or two Fight actions.${tdOf(s).ast.t ? ` One of two Shoot actions needs ${esc(tdOf(s).ast.t)}.` : ''}${tdOf(s).ast.say ? ' ' + esc(tdOf(s).ast.say) : ''}`);
   if (ctO(s, o, 'Mobile')) n.push('<b>Mobile:</b> Fall Back costs 1 less AP; can Charge while within control range of an enemy operative.');
   if (ctO(s, o, 'Resolute')) n.push('<b>Resolute:</b> changes to its APL stat are ignored.');
   if (isT(s, 'sanctifiers') && !a.ca) {

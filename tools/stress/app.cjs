@@ -498,6 +498,14 @@ function LIB(o) {
       const e = $$('#step [data-a=prim]').find(e => vis(e) && !G().prim[+e.dataset.s] && e.dataset.k === opt.prim[+e.dataset.s]);
       if (e) return void e.click();
     }
+    /* Legion of the Damned: who starts beside the Sergeant. Without opt.reserve everybody is in the killzone, so that all operatives can be played at once */
+    const ld = $$('#step [data-a="f:ldin"]').filter(vis),
+      ld1 = ld.find(e => !ld.some(x => x.dataset.s === e.dataset.s && x.classList.contains('on')));
+    if (ld1) {
+      ld1.click();
+      if (!opt.reserve) G().ops.forEach(l => l.forEach(o => (o.away = '')));
+      return;
+    }
     /* questions of the Crit Op, Tac Op and Ready step: the first possible answer; everything is confirmed */
     const q = ['[data-a="f:tun0"]', '[data-a="o:dep"].pri', '[data-a="o:rd"][data-v="no"]', '[data-a="o:rd"]', '[data-a="o:claim"]', '[data-a="o:inert"]:not(.on)', '[data-a="o:q"]', '[data-a="o:ok"]', '[data-a=ro-pass]'].concat(modeSteps()).map(s => $$(s, st).find(vis)).find(Boolean);
     if (q) return void q.click();
@@ -570,6 +578,7 @@ function LIB(o) {
       t = tplOf(s, o),
       a = G().act && G().act.id === o.id ? G().act : null;
     return {
+      away: o.away || '',
       side: s, id: o.id, name: o.name, tpl: o.tpl || o.dc || o.card || '', w: o.w, mw: o.mw, apl: o.apl, aplNow: o.nem ? null : frApl(a || { s, acts: [] }, o), move: t && t.mv ? moveNow(s, o, t.mv) : null,
       order: o.order === 'E' ? 'Engage' : 'Conceal', ready: o.st === 'R', dead: !!o.inc, countered: !!o.ca, injured: isInj(o), minus: ape(o), tok: Object.fromEntries(Object.entries(o.tok || {}).filter(x => x[1] && !spent(s, o).some(D => D.k === x[0]))), gore: o.gore,
       scr: o.scr || 0, guard: !!o.grd, used: spent(s, o).filter(D => D.f ? o[D.f] : (o.tok || {})[D.k]).map(D => D.k),
@@ -593,7 +602,7 @@ function LIB(o) {
   const set = (id, x) => {
     const [, o] = need(id);
     if (x.fresh) {
-      ['ape', 'tok', 'optics', 'gf', 'mania', 'incv', 'incvA', 'ihU', 'mir', '_pois', 'ug', 'dds', 'burTP', 'fbTP', 'shB', 'shb', 'mdNo', 'mdTP', 'incvN', 'pvTP', 'ammoTP', 'lim', 'shdU', 'nbx', 'abv', 'lnd', 'noAtk', 'aeg'].forEach(k => delete o[k]);
+      ['ape', 'tok', 'optics', 'gf', 'mania', 'incv', 'incvA', 'ihU', 'mir', '_pois', 'ug', 'dds', 'burTP', 'fbTP', 'shB', 'shb', 'mdNo', 'mdTP', 'incvN', 'pvTP', 'ammoTP', 'lim', 'shdU', 'nbx', 'abv', 'lnd', 'noAtk', 'aeg', 'away'].forEach(k => delete o[k]);
       o.w = o.mw;
       o.inc = false;
       if (o.gore != null) o.gore = 1;
@@ -616,6 +625,7 @@ function LIB(o) {
     if (x.cp) G().cp = x.cp;
     if (x.com && G().com) G().com[need(id)[0]] = x.com; // Communion points of the Vespids
     /* Raveners: underground; Turning Point of the last Burrow, of the last Fall Back. Death Korps: shot by another one, selected for Bring it Down! */
+    if (x.away != null) o.away = x.away;
     if (x.under != null) o.ug = x.under ? 1 : 0;
     if (x.burrowed) o.burTP = G().tp;
     if (x.fellBack) o.fbTP = G().tp;

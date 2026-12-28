@@ -60,6 +60,7 @@ const TOKENS = {
   'tempestus-aquilons': { 'Drop marker': 'Drop Marker 1' },
   'vespid-stingwings': { 'Neutron Fallout marker': 'Neutron Fallout Marker 1' },
   deathwatch: { 'Vigilant Marksman token': 'Guard' },
+  'legion-of-the-damned': { 'Manifestation marker': 'Manifestation Marker 1' },
   goremonger: { 'Gore Tank token (full)': 'Gore Tank', 'Gore Tank token (half)': 'Gore Tank' },
 };
 const same = (a, b) => {

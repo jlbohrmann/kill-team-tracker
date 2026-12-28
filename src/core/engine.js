@@ -12,14 +12,15 @@ function log(t) {
   if (g().log.length > 400) g().log.pop();
 }
 const alive = s => (g() ? g().ops[s].filter(o => !o.inc && !o.esc) : []); // the Dice tab works without a game
-/* in the killzone: not incapacitated, in reserve, escaped, underground (teams/raveners) or set up above (teams/tempestus-aquilons) */
-const inKz = o => !o.inc && !o.res && !o.esc && !o.ug && !o.abv;
+/* in the killzone: not incapacitated, in reserve, escaped, underground (teams/raveners), set up above (teams/tempestus-aquilons)
+   or somewhere else because of a rule of its team: o.away = text where it is */
+const inKz = o => !o.inc && !o.res && !o.esc && !o.ug && !o.abv && !o.away;
 /* the sides that are enemies of s: the opponent, and a third side (nemesis missions); not the player ctrl who controls it right now */
 const foeSides = (s, ctrl) => [0, 1, 2].filter(x => x !== s && x !== ctrl && (g().ops[x] || []).length);
 const ready = s => g().ops[s].filter(o => !o.inc && !o.esc && o.st === 'R');
 /* Astartes and similar rules: this operative counteracts regardless of its order */
-const astAny = (s, o) => astartes(s) && (!tdOf(s).ast.op || tdOf(s).ast.op.includes(o.tpl));
-const caOK = s => g().ops[s].filter(o => !o.inc && !o.esc && !o.abv && o.st === 'X' && (o.order === 'E' || astAny(s, o) || gorethirst(s)) && !o.ca);
+const astAny = (s, o) => astartes(s) && (!tdOf(s).ast.op || tdOf(s).ast.op.includes(o.tpl)) && (!tdOf(s).ast.if || tdOf(s).ast.if(s, o));
+const caOK = s => g().ops[s].filter(o => !o.inc && !o.esc && !o.abv && !o.away && o.st === 'X' && (o.order === 'E' || astAny(s, o) || gorethirst(s)) && !o.ca);
 const kills = s => g().ops[1 - s].filter(o => o.inc).length;
 function grade(s) {
   const n = Math.max(5, Math.min(14, g().start[1 - s]));

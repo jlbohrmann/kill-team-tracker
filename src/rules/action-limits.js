@@ -36,8 +36,11 @@ const heavyOf = str => {
    any        with such a weapon in one of the two, the second action costs 1 additional AP
    more       with the same weapon of this kind in both, the second action costs 1 additional AP;   plus = it always does
    op         only these operatives have the rule;   n = its name, say = more text;   ca = 1: two different actions when counteracting (no Shoot and Fight)
+   if, tw     (s, o) = condition for counteracting with any order, and for two Shoot or two Fight actions
    The weapon of an action is the field 6 of its entry in G.act.acts (rules/used-up: useAtk). */
-const shot2 = (s, o) => (o.dc ? NSHOT2[o.dc] : isTeamOp(o) && astartes(s) && !tdOf(s).ast.fgt && (!tdOf(s).ast.op || tdOf(s).ast.op.includes(o.tpl)) && tdOf(s).ast) || null;
+const shot2 = (s, o) => (o.dc ? NSHOT2[o.dc] : isTeamOp(o) && astartes(s) && !tdOf(s).ast.fgt && astTwo(s, o) && tdOf(s).ast) || null;
+/* this operative of a team with ast can perform two of them (tw = condition) */
+const astTwo = (s, o) => (!tdOf(s).ast.op || tdOf(s).ast.op.includes(o.tpl)) && (!tdOf(s).ast.tw || tdOf(s).ast.tw(s, o));
 const wpIs = (re, x) => !!re && [x[0].replace('*', ''), x[6] || ''].some(t => new RegExp(re, 'i').test(t));
 /* profiles such as "(focused)" and "(sweeping)" are the same weapon */
 const wpBase = n => n.replace('*', '').replace(/ \([^)]*\)$/, '');
@@ -73,7 +76,7 @@ function wpWhy(a, o, x) {
   if (tm) return tm;
   if (a.cr === 1 && !isWrth(x) && !grdNow(a)) return CRWHY;
   if (o.order === 'C' && !/\bSilent\b/.test(x[6] || '')) return 'Conceal order: only Silent weapons';
-  const hv = heavyOf(x[6]);
+  const hv = !a.noHv && heavyOf(x[6]);
   if (hv) {
     const m = ['rep', 'dash', 'fb', 'chg'].find(k => k !== hv && didAct(a, k));
     if (m) return 'Heavy: not after ' + ACTN[m];
@@ -110,7 +113,7 @@ function actWhy(a, o, k, c, apl, twice) {
   /* a counteraction is no activation: these restrictions do not apply there, the ones of Heavy weapons do */
   const p = (!a.ca || a.int) && Object.keys(EXCL).find(x => didAct(a, x) && EXCL[x].includes(k));
   if (p) return 'not after ' + ACTN[p];
-  if (a.hv && /^(rep|dash|fb|chg)$/.test(k) && k !== a.hv) return 'not after shooting a Heavy weapon';
+  if (a.hv && !a.noHv && /^(rep|dash|fb|chg)$/.test(k) && k !== a.hv) return 'not after shooting a Heavy weapon';
   if (k === 'sht') {
     const w = shootWhy(a, o);
     if (w) return w;

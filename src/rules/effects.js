@@ -144,7 +144,7 @@ function fxPanel(s, o) {
       fx = ctO(s, o, 'Resolute') ? [] : aplFx(a, o),
       cut = fx.reduce((x, y) => x + y[2], 0);
     tot.push(
-      `<span>APL <b>${n}</b>${fx.length ? ` = ${o.apl} ${fx.map(([c, m, v]) => `<span class="fxt" style="--s:${SRC[c][1]}">${v > 0 ? '+' : '−'}1 ${esc(m)}</span>`).join(' ')}${Math.abs(cut) > 1 ? ' (never more than 1 above or below)' : ''}` : ''}</span>`,
+      `<span>APL <b>${n}</b>${fx.length ? ` = ${aplBase({ s }, o)} ${fx.map(([c, m, v]) => `<span class="fxt" style="--s:${SRC[c][1]}">${v > 0 ? '+' : '−'}1 ${esc(m)}</span>`).join(' ')}${Math.abs(cut) > 1 ? ' (never more than 1 above or below)' : ''}` : ''}</span>`,
     );
   }
   if (t && t.mv) {

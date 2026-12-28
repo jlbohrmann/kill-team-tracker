@@ -87,7 +87,8 @@ const AoD = 'angel-of-death',
   DK = 'death-korps',
   TA = 'tempestus-aquilons',
   VS = 'vespid-stingwings',
-  DW = 'deathwatch';
+  DW = 'deathwatch',
+  LD = 'legion-of-the-damned';
 const both = x => [Object.assign({ mode: 'fight', role: 'att' }, x), Object.assign({ mode: 'fight', role: 'def' }, x)];
 const EFFECTS = [
   /* ---------- Angels of Death ---------- */
@@ -243,6 +244,11 @@ const EFFECTS = [
   { team: DW, rule: 'Advanced Auspex Scan', op: 'dwgu', w: 'Bolt pistol', mode: 'shoot', role: 'att', fire: ['Advanced Auspex Scan'], c: { obscured: 1 }, own: [{ rules: { saturate: 1 }, noObscured: 1 }] },
   { team: DW, rule: 'Brutal Assault', note: 'after a Charge', op: 'dwde', w: 'Heavy thunder hammer', mode: 'fight', role: 'att', act: ['chg'], reroll: 'value' },
   { team: DW, rule: 'Clandestine Headtaker', op: 'dwhe', w: 'Combat knives', mode: 'fight', role: 'att', own: [{ strikeTwice: 1 }], choice: 1 },
+  /* ---------- Legion of the Damned ---------- */
+  { team: LD, rule: 'Supernatural Might', op: 'ldan', w: 'Spectral weapons', mode: 'fight', role: 'att', strat: ['Supernatural Might'], own: [{ atk: 1 }] },
+  { team: LD, rule: 'Seals of Execration', note: 'shooting', op: 'ldan', w: 'Boltgun', mode: 'shoot', role: 'att', equip: 'Seals of Execration', own: [{ oneMore: 1 }], choice: 1 },
+  ...both({ team: LD, rule: 'Seals of Execration', op: 'ldan', w: 'Spectral weapons', equip: 'Seals of Execration', own: [{ oneMore: 1 }], choice: 1 }),
+  { team: LD, rule: 'Gheist Shells', op: 'ldan', w: 'Boltgun', mode: 'shoot', role: 'att', equip: 'Gheist Shells', own: [{ rules: { saturate: 1, devastating: 1 } }], choice: 1 },
 ];
 
 module.exports = { ALWAYS, always, EFFECTS };

@@ -118,7 +118,8 @@ function uaPickHtml(a, o) {
   }</div><div class="row"><button data-a="at-uax">${k === 'vir' ? 'No operative in range' : 'Cancel this action'}</button></div></div>`;
 }
 /* ---------- moment of each Firefight Ploy (own short versions of the official conditions) ----------
-   at  moment: act = before or after an own action, start = before the first one, ca = when the player would counteract, inc = own operative incapacitated;
+   at  moment: act = before or after an own action, start = before the first one, ca = when the player would counteract, inc = own operative incapacitated,
+       kill = own operative has incapacitated an enemy operative;
        in an attack (dice/attack.js): target, atk, def, res (damage of a shot), roll, roll2 (all dice final), strike (damage of a fight)
    by  a = the attacker uses it, d = the player whose operative is attacked; without by: both
    out in res and strike the side that inflicts the damage uses it, otherwise the one that suffers it
@@ -141,7 +142,7 @@ function ployWhen(s, x) {
   if (!M) return '';
   const w = (plx(s, x.n) || {}).w || '';
   if (M.at === 'ca') return !a && G.turn === s && !ready(s).length ? '' : 'When you would counteract';
-  if (M.at === 'inc') return (G.pend || []).some(p => p.k === 'ploy' && p.s === s && p.n === x.n) ? '' : w || 'When one of your operatives is incapacitated';
+  if (M.at === 'inc' || M.at === 'kill') return (G.pend || []).some(p => p.k === 'ploy' && p.s === s && p.n === x.n) ? '' : w || (M.at === 'inc' ? 'When one of your operatives is incapacitated' : 'When one of your operatives incapacitates an enemy operative');
   if (!a) return w || 'During an activation';
   const o = actOp(),
     own = (a.ctrl != null ? a.ctrl : a.s) === s;
@@ -306,12 +307,33 @@ function incScan() {
       abPend('ploy', s, x.n, `${o.name} is incapacitated.`, { op: o.id, lv: o.gore || 0 });
     });
   });
+  q.forEach(([s, o]) => killAsk(s, o));
   q.forEach(([s, o]) => opIncAsk(s, o));
   const a = G.act;
   if (a && q.some(([s, o]) => s === a.s && o.id == a.id)) {
     log(actOp().name + ': the activation ends');
     actGone();
   }
+}
+/* o was incapacitated in the attack that is over or going on: the operative of the kill team that did it, null = none */
+function killer(s, o) {
+  const a = g().act,
+    d = D(),
+    x = a && a.acts[a.acts.length - 1];
+  if (!x || !/^(sht|fgt)$/.test(x[0]) || a.s === s && a.id != o.id) return null;
+  const me = a.s === s ? [d.ds, dOp(1)] : [a.s, actOp()];
+  return me[1] && me[0] < 2 && me[0] !== s && isTeamOp(me[1]) ? me : null;
+}
+/* Firefight Ploys of the side that has incapacitated it (at: 'kill') */
+function killAsk(s, o) {
+  const G = g(),
+    [f, x] = killer(s, o) || [];
+  if (!x || gbNpo(f)) return;
+  S.cfg.p[f].ploys.forEach(y => {
+    const M = momOf(f, y.n);
+    if (!M || M.at !== 'kill' || G.used[f][y.id] || G.cp[f] < (freeP(f, y) ? 0 : +y.c) || (M.op && !M.op(x, f, o)) || (G.pend || []).some(p => p.n === y.n)) return;
+    abPend('ploy', f, y.n, `${x.name} has incapacitated ${o.name}.`, { op: x.id, vic: o.id });
+  });
 }
 /* damage outside of an attack */
 function hurt(o, n, why) {
@@ -379,6 +401,8 @@ function actEnd() {
     }
   }
   else push();
+  /* a rule of the team asks something first; then the activation goes on until the button is tapped again */
+  if (hook1('ending', a, o)) return void (a.endQ = 0);
   log(o.name + ': ' + (a.acts.map(x => x[2]).join(', ') || 'no action'));
   endAct();
 }

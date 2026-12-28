@@ -92,6 +92,7 @@
     "teams/tempestus-aquilons",
     "teams/vespid-stingwings",
     "teams/deathwatch",
+    "teams/legion-of-the-damned",
     "core/boot"
   ],
   "twop": ["twop/config", "twop/qr", "twop/net", "twop/sync", "twop/turns", "twop/share"],
