@@ -43,7 +43,7 @@ class Situation {
       game: { teams: [e.team, foe.team], rosters: [roster(t.data, e.team, e.op, e.with), roster(t.data, foe.team, foe.op)], equip: [eq, {}], tactics: [this.tactics, this.ftactics] },
       opt: { ploys: e.strat ? [[e.strat[0]], []] : [[], []], choice: e.strat && e.strat[1] ? { [e.strat[0]]: e.strat[1] } : {} },
       ops: [e.op, foe.op],
-      put: [{ under: e.under, burrowed: e.burrowed, w: e.wounds, tok: e.tok, gore: e.gore }, { fellBack: e.fellBack, shotBy: e.shotBy, bring: e.bring, tok: e.foeTok, w: e.foeInjured ? Math.max(1, Math.ceil(this.fop.w / 2) - 1) : undefined }],
+      put: [{ game: e.game, under: e.under, burrowed: e.burrowed, w: e.wounds, tok: e.tok, gore: e.gore }, { fellBack: e.fellBack, shotBy: e.shotBy, bring: e.bring, tok: e.foeTok, w: e.foeInjured ? Math.max(1, Math.ceil(this.fop.w / 2) - 1) : undefined }],
       active: this.ownAtt ? 0 : 1,
       acts: (e.act || []).concat(e.unique ? ['unique:' + e.unique] : []),
     });
@@ -156,6 +156,7 @@ function enemies(t, e) {
     if (w && e.foeRule && !e.foeRule.some(k => R.weapon(w).r[k])) return;
     if (w && e.foeNot && e.foeNot.some(k => R.weapon(w).r[k])) return;
     if (w && e.foeDmg && w[5] < e.foeDmg) return;
+    if (w && e.foeAtk && w[2] < e.foeAtk) return;
     if (e.reroll && e.mode === 'fight' && o.k === 'rvpr') return; // Neuropredatory Crest: no re-rolls against it
     if (w && e.reroll && e.mode === 'shoot' && /Piercing [23]/.test(w[6])) return; // with a cover save no dice are left to re-roll
     if (w && /Heavy/.test(w[6]) && e.act) return;

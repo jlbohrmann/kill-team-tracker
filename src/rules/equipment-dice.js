@@ -2,8 +2,8 @@
 /* Once per Turning Point = marked with { tp: 1 } in the data of the team. Used up = G.used[player]['q:' + name]; the Ready step empties G.used.
    On for the dice on the table = D().res.eq[key + side of the user] (0 attacker, 1 defender).
    Auspex is a box in the conditions of a shot (D().cond.ausp), see below. */
-/* the equipment that works like Purity Seals has another name in some teams: { seal: 1 } in their data */
-const eqkN = (k, s) => (k === 'seal' && (((tdOf(s) || {}).eq || []).find(e => (e[2] || {}).seal) || [])[0]) || EQK[k];
+/* the equipment that works like Purity Seals or a Chaos Sigil has another name in some teams: { seal: 1 } or { sig: 1 } in their data */
+const eqkN = (k, s) => (((tdOf(s) || {}).eq || []).find(e => (e[2] || {})[k]) || [])[0] || EQK[k];
 const EQK = { seal: 'Purity Seals', tilt: 'Tilting Shields', sig: 'Chaos Sigil', sym: 'Imperial Cult Symbols' };
 const onceEq = (s, n) => !!teamOf(s) && eqHas(s, n) && tdOf(s).eq.some(e => e[0] === n && (e[2] || {}).tp);
 const onceUsed = (s, n) => !!(g() && g().used[s]['q:' + n]);
@@ -30,7 +30,7 @@ function eqOffers(grp) {
     const o = dOp(u),
       on = eqDice(k, u),
       n = eqkN(k, u ? d.ds : d.as);
-    if (on || (can && (!o || isTeamOp(o)) && onceLeft(u ? d.ds : d.as, n))) L.push({ k, u, n, t, on });
+    if (on || (can && !hook1('eqNo', k, o, u) && (!o || isTeamOp(o)) && onceLeft(u ? d.ds : d.as, n))) L.push({ k, u, n, t, on });
   };
   if (grp === 'd') {
     const A = evalAtk(0, R.a);

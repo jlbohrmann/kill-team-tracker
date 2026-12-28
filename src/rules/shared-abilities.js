@@ -46,7 +46,8 @@ function detoEnd(s) {
   if (detoOn() && plMap() && tmkDefs(s).some(M => M.k === k)) plSet(s, k, { gone: 1 });
 }
 /* ---------- Haywire Mine: carried by one operative, goes off when another one comes near it. G.hwm[s] = 1: it has gone off ---------- */
-const HWM = { phmi: { mk: 'phhw', d: '2D3+3' } };
+const HWM = { phmi: { mk: 'phhw' }, wftr: { mk: 'wfhw', st: 1 } };
+/* D3+6 instead when the marker is within the STORM of the Wolf Scouts: second button (st) */
 const hwMan = s => (s < 2 ? g().ops[s].find(o => HWM[o.tpl]) : null);
 /* 'c' carried, 'k' in the killzone, '' = gone */
 function hwState(s) {
@@ -58,17 +59,17 @@ Object.assign(HARM, {
   hwm: {
     n: 'Haywire Mine',
     i: 'kw|haywire',
-    t: 'It suffers 2D3+3 damage, and its APL stat is 1 lower until the end of its next activation. Its action ends. The marker is removed.',
+    t: 'It suffers the damage, and its APL stat is 1 lower until the end of its next activation. Its action ends. The marker is removed.',
     who: 'all',
     d: 3,
-    dn: () => 2,
-    p: 3,
+    dn: p => (p.st ? 1 : 2),
+    p: p => (p.st ? 6 : 3),
     no: 'Cancel',
     off: p => (g().hwm[p.s] = 0),
     hit: (p, s, o, r) => {
       apeAdd(o, 'hwm');
       if (plMap() && tmkDefs(p.s).some(M => M.k === HWM[hwMan(p.s).tpl].mk)) plSet(p.s, HWM[hwMan(p.s).tpl].mk, { gone: 1 });
-      return harmDo(p, s, o, r + 3) + ', APL −1';
+      return harmDo(p, s, o, r + harmPlus(p)) + ', APL −1';
     },
   },
 });
@@ -79,7 +80,11 @@ const hwHtml = (a, o) =>
   justMoved(a)
     ? [0, 1]
         .filter(s => hwState(s) === 'k' && o !== hwMan(s))
-        .map(s => `<div class="row nwr" style="margin:8px 0"><button data-a="f:hwm" data-s="${s}">Haywire Mine of ${esc(pname(s))} within control range of ${esc(o.name)}</button>${ib('kw|haywire', 'Haywire Mine explain')}</div>`)
+        .map(s => {
+          const b = (st, t) => `<button data-a="f:hwm" data-s="${s}" data-st="${st}">Haywire Mine of ${esc(pname(s))} within control range of ${esc(o.name)}${t}</button>`,
+            two = HWM[hwMan(s).tpl].st && wfOn(s);
+          return `<div class="row${two ? '' : ' nwr'}" style="margin:8px 0">${b(0, two ? ', marker outside the STORM (2D3+3)' : '')}${two ? b(1, ', marker wholly within the STORM (D3+6)') : ''}${ib('kw|haywire', 'Haywire Mine explain')}</div>`;
+        })
         .join('')
     : '';
 /* ---------- one Pick Up Marker or mission action of this activation costs 1 less AP: a.lm = { i: number of actions when it was used, n: rule, re: which actions } ---------- */
@@ -107,7 +112,7 @@ Object.entries({
     if (k !== 'hwm' || !a || hwState(s) !== 'k') return false;
     push();
     (g().hwm = g().hwm || [0, 0])[s] = 1;
-    harmAsk('hwm', s, null, { c: [a.s, a.id], fix: 1 });
+    harmAsk('hwm', s, null, { c: [a.s, a.id], fix: 1, st: +t.dataset.st || 0 });
     return true;
   },
   /* what is carried when the battle begins */

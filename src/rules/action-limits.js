@@ -34,6 +34,7 @@ const heavyOf = str => {
    one, both  weapons (regular expression for the name or the rules) that one of the two or both actions have to use; t = how the texts call them
    or         two of these are possible, too, if a ploy allows two actions (a.two), for 1 additional AP
    once       such a weapon cannot be used in both
+   not        never two weapons of this kind
    any        with such a weapon in one of the two, the second action costs 1 additional AP
    more       with the same weapon of this kind in both, the second action costs 1 additional AP;   plus = it always does
    op         only these operatives have the rule;   n = its name, say = more text;   ca = 1: two different actions when counteracting (no Shoot and Fight)
@@ -68,6 +69,7 @@ function shotWhy(a, o, x) {
   if (!y) return '';
   if (R.one && !wpIs(R.one, x) && !wpIs(R.one, y) && !(actTwo(a.s, o) && shotOr(R, x, y))) return 'one of two Shoot actions needs ' + R.t;
   if (R.both && !(wpIs(R.both, x) && wpIs(R.both, y))) return 'two Shoot actions only with ' + R.t;
+  if (R.not && wpIs(R.not, x) && wpIs(R.not, y)) return 'not two ' + (/psychic/i.test(R.not) ? 'PSYCHIC weapons' : 'of these weapons');
   if (R.once && wpIs(R.once, x) && wpBase(x[0]) === wpBase(y[0])) return 'only once per activation';
   return shotMore(a, o, x) && !(now && now[6]) && actAP() + (now ? 1 : 2) > actCtx(a, o).apl ? 'costs 1 additional AP the second time, not enough AP' : '';
 }

@@ -256,6 +256,10 @@ def composition(page, ops):
         entries = len(re.findall(r'\b' + re.escape(n.upper().split(' ', 1)[-1]) + r' with one of', t))
         if entries > 1 and n not in most:
             most[n] = entries
+    # the Wolf Scouts page leaves out the word "operative"
+    one = next((n for n in names if n.endswith('Fenrisian Wolf')), None)
+    if one:
+        pick.insert(0, [1, [one]])
     return pick, most
 
 

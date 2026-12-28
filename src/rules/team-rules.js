@@ -8,7 +8,8 @@
              wr { weapon rule: value }, hit, atk (max = highest Atk with it), dmg [normal, critical] more, less [from this Dmg, less normal, less critical],
              noinj, nohit (changes of the Hit stat are ignored), rr [key, one | val | any], sv better Save, crit5, cov additional cover save (2: or a critical one instead), nosat, obs, noobs,
              n2c one normal success becomes a critical one, noprc, prcm Piercing 1 lower, shl Piercing 1 as Piercing Crits 1, bl2 blocks cancel two successes, duel, bs block before the normal order,
-             fan strike before it is removed, dbl second strike at once, agn another dice right after the first one, dodge, noass; for the enemy: fhit, fatk, norr no re-rolls of its attack dice, norrd of any dice }, t text instead of the automatic one }
+             l1 one normal success of the enemy inflicts 1 less damage in a fight, nohot the weapon loses Hot, fan strike before it is removed, dbl second strike at once, agn another dice right after the first one, dodge, noass; for the enemy: fhit, fatk, norr no re-rolls of its attack dice, norrd of any dice }, t text instead of the automatic one }
+             key: entries of the team with the same key share one box, kn = the name in it
              per 'tp' | 'battle' | 'act' with k: used up as soon as such an attack begins;   vars [[value, label, fx, if(c)]] instead of fx: one of them is selected (or none), on(c, value) when the attack begins
              Without its own entry in FREEFX the free mode takes fx from here; x = name of the variant there.
    gambits { k, n, op or if(s), tp [turning points], per 'tp' | 'battle', t text, lab, pick(s) = [[value, name, small text]], do(s, v) }
@@ -56,7 +57,8 @@ function rList(side, asked) {
   const c = rCtx(side);
   return T.filter(e => rFits(e, c) && (asked || !(e.vars || rAsk(e, c)) || dOpt(side)[rKey(T, e)]));
 }
-const rKey = (T, e) => 'r' + T.indexOf(e);
+/* entries with the same key share one box (kn = its name) */
+const rKey = (T, e) => e.key || 'r' + T.indexOf(e);
 const rAsk = (e, c) => (e.ask && !(e.self && c.o && e.self.includes(c.o.tpl)) ? rTxt(e.ask, c) : '');
 /* a rule with a limited number of uses that is used in the attack going on */
 const rNow = (e, side) => ((g() && g().act && g().act.atk && g().act.atk.rn) || []).includes(side + e.k);
@@ -88,6 +90,8 @@ function rNotes(side, o, w) {
     if (f.duel) by.push('Normal successes can block critical ones');
     if (f.bl2) by.push('Each block cancels two successes');
     if (f.noass) by.push('Enemy operatives cannot assist');
+    if (f.l1) by.push('One normal success inflicts 1 less damage on it');
+    if (f.nohot && w.r.hot) by.push('The weapon does not have Hot');
     if (f.norr) by.push('The enemy cannot re-roll its attack dice');
     if (f.norrd) by.push('The enemy operative cannot re-roll its dice');
     if (f.agn) by.push('After your first dice you resolve another one at once');
@@ -139,10 +143,10 @@ function rOptHtml(w) {
   if (!L.length && !sel) return '';
   return `<div class="row" style="margin-top:6px">${sel}${L.map(e => {
     const k = rKey(T, e),
-      t = e.n + rAsk(e, c);
+      t = e.key || e.n + rAsk(e, c);
     if (seen[t]) return '';
     seen[t] = 1;
-    return `<label class="ckl"><input type="checkbox" data-df="opt.${w}.${k}" ${dOpt(w)[k] ? 'checked' : ''}> ${esc(e.n)}: ${esc(rAsk(e, c))} ${nib(e.n, c.s)}</label>`;
+    return `<label class="ckl"><input type="checkbox" data-df="opt.${w}.${k}" ${dOpt(w)[k] ? 'checked' : ''}> ${esc(e.kn || e.n)}: ${esc(rAsk(e, c))} ${nib(e.kn || e.n, c.s)}</label>`;
   }).join('')}</div>`;
 }
 /* what the list of Strategy Ploys says about a ploy with entries here, '' = there are none */

@@ -97,7 +97,9 @@ const AoD = 'angel-of-death',
   DW = 'deathwatch',
   LD = 'legion-of-the-damned',
   PH = 'phobos-strike-team',
-  SC = 'scout-squad';
+  SC = 'scout-squad',
+  WF = 'wolf-scouts',
+  STORM = { game: { wfS: [1, 1] }, control: 'Elemental Storm', choice: 1 };
 const both = x => [Object.assign({ mode: 'fight', role: 'att' }, x), Object.assign({ mode: 'fight', role: 'def' }, x)];
 const EFFECTS = [
   /* ---------- Angels of Death ---------- */
@@ -283,6 +285,22 @@ const EFFECTS = [
   { team: SC, rule: 'Combat Blade', op: 'sctr', w: 'Combat blade', mode: 'fight', role: 'att', equip: 'Combat Blade', weapon: 1 },
   { team: SC, rule: 'Designate Target', op: 'schu', w: 'Bolt pistol', mode: 'shoot', role: 'att', foeTok: { dtgt: 1 }, reroll: 'one' },
   ...both({ team: SC, rule: 'Designate Target', op: 'schu', w: 'Combat blade', foeTok: { dtgt: 1 }, reroll: 'one' }),
+  { team: WF, rule: 'Spiritual Chirurgy', op: 'wftr', w: 'Plasma pistol (standard)', mode: 'shoot', role: 'att', wounds: 3, own: [{ noInjury: 1 }] },
+  /* ---------- Wolf Scouts: STORM = the Storm marker is in the killzone, the box "wholly within your STORM" is ticked ---------- */
+  { team: WF, rule: "Tempest's Fury", op: 'wfgu', w: 'Plasma gun (standard)', mode: 'shoot', role: 'att', ...STORM, own: [{ rules: { punishing: 1 } }] },
+  { team: WF, rule: 'Fierce Temperament', note: 'shooting', op: 'wfhu', w: 'Plasma pistol (standard)', mode: 'shoot', role: 'att', ...STORM, own: [{ rules: { severe: 1 } }] },
+  ...both({ team: WF, rule: 'Fierce Temperament', op: 'wfhu', w: 'Combat blade', ...STORM, own: [{ rules: { severe: 1 } }] }),
+  { team: WF, rule: 'Cloaked by the Storm', op: 'wftr', mode: 'shoot', role: 'def', strat: ['Cloaked by the Storm'], ...STORM, reroll: 'one', dice: 'd', as: 'Cloaked' },
+  ...both({ team: WF, rule: 'Tempestuous Wrath', op: 'wftr', w: 'Combat blade', strat: ['Tempestuous Wrath'], ...STORM, reroll: 'one', as: 'Tempestuous Wrath' }),
+  { team: WF, rule: "Storm's Bite", op: 'wftr', w: 'Combat blade', mode: 'fight', role: 'att', strat: ["Storm's Bite"], game: STORM.game, foeAtk: 4, foe: [{ atk: -1 }], choice: 1 },
+  ...both({ team: WF, rule: 'Frost Weapons', op: 'wftr', w: 'Combat blade', equip: 'Frost Weapons', ...STORM, own: [{ rules: { lethal: 5 } }] }),
+  { team: WF, rule: 'Runic Charms', op: 'wftr', mode: 'shoot', role: 'def', equip: 'Runic Charms', game: STORM.game, on: 'Elemental Storm', foeRule: ['piercing'], own: [{ piercing: -1 }], choice: 1 },
+  { team: WF, rule: 'Wolfteeth Necklaces', note: 'shooting', op: 'wftr', w: 'Plasma pistol (standard)', mode: 'shoot', role: 'att', equip: 'Wolfteeth Necklaces', own: [{ oneMore: 1 }], choice: 1 },
+  ...both({ team: WF, rule: 'Wolfteeth Necklaces', op: 'wftr', w: 'Combat blade', equip: 'Wolfteeth Necklaces', own: [{ oneMore: 1 }], choice: 1 }),
+  ...both({ team: WF, rule: 'Talismanic Trophies', op: 'wftr', w: 'Combat blade', equip: 'Talismanic Trophies', ...STORM, own: [{ oneLess: 1 }] }),
+  { team: WF, rule: "Hunter's Senses", note: 'Severe', op: 'wffr', w: 'Instigator bolt carbine', mode: 'shoot', role: 'att', unique: "Hunter's Senses: Severe", own: [{ rules: { severe: 1 } }] },
+  { team: WF, rule: 'Acute Senses', op: 'wftr', w: 'Plasma pistol (standard)', mode: 'shoot', role: 'att', fire: ['Acute Senses'], c: { obscured: 1, near: 0 }, own: [{ rules: { seekLight: 1 }, noObscured: 1 }] },
+  { team: WF, rule: 'Transhuman Physiology', op: 'wftr', mode: 'shoot', role: 'def', fire: ['Transhuman Physiology'], own: [{ saveCrit: 1 }] },
 ];
 
 module.exports = { ALWAYS, always, EFFECTS };

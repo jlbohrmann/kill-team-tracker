@@ -182,9 +182,11 @@ function atkApplied(dead) {
   if (atkTwin() ? t.hit.length < 2 : detoOn() || skyOn() || rl(d.aw, 'blast') || (rl(d.aw, 'tor') && !torZero(d.aw))) t.st = 'more';
   else atkHot();
 }
+/* Hot applies to the weapon that was used */
+const hotOn = () => !!rl(D().aw, 'hot') && !rVal(0, 'nohot');
 function atkHot() {
   const t = g().act.atk;
-  if (rl(D().aw, 'hot')) t.st = 'hot';
+  if (hotOn()) t.st = 'hot';
   else atkEnd();
 }
 function atkEnd() {

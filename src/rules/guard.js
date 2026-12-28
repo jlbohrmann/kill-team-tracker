@@ -1,9 +1,9 @@
-/* rules/guard: The Guard action for operatives that can perform it in every killzone (Deathwatch Marksman, Incursor Marksman): unique action "grd" (UACT), o.grd = it is on guard */
+/* rules/guard: The Guard action for operatives that can perform it in every killzone (Deathwatch Marksman, Incursor Marksman, Wolf Scout Frosteye): unique action "grd" (UACT), o.grd = it is on guard */
 /* it ends as soon as the operative performs another action, is activated, or the next Turning Point begins; the rest is told to the players */
 UTX.grd =
   'It goes on guard. Once during each enemy activation, after an enemy action, it can interrupt and perform a free Shoot or Fight action. Not with a Conceal order or within control range of an enemy operative.';
 UAX.grd = {
-  why: (a, o) => (o.order === 'C' && o.tpl !== 'phma' ? 'Conceal order' : a.ca ? 'not when counteracting' : ''),
+  why: (a, o) => (o.tpl === 'wffr' ? (!a.stm ? 'only wholly within your STORM' : a.ca ? 'not when counteracting' : '') : o.order === 'C' && o.tpl !== 'phma' ? 'Conceal order' : a.ca ? 'not when counteracting' : ''),
   do: (a, o) => {
     o.grd = 1;
     return 'It is on guard until it performs another action, moves, changes its order, an enemy operative ends an action within its control range, or the next Turning Point begins.';

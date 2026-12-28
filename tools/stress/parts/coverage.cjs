@@ -69,6 +69,7 @@ const TOKENS = {
   'legion-of-the-damned': { 'Manifestation marker': 'Manifestation Marker 1' },
   'phobos-strike-team': { 'Tactical Advantage Token': 'Tactical Advantage: Firefight Ploy', 'Medic token': 'Medic!' },
   'scout-squad': { 'Trip Alarm marker': 'Trip Alarm Marker 1' },
+  'wolf-scouts': { "Hunter's Senses token": "Hunter's Senses: Severe" },
   goremonger: { 'Gore Tank token (full)': 'Gore Tank', 'Gore Tank token (half)': 'Gore Tank' },
 };
 const same = (a, b) => {

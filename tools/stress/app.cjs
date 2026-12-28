@@ -502,6 +502,9 @@ function LIB(o) {
       const e = $$('#step [data-a=prim]').find(e => vis(e) && !G().prim[+e.dataset.s] && e.dataset.k === opt.prim[+e.dataset.s]);
       if (e) return void e.click();
     }
+    /* Wolf Scouts: Cast the Runes */
+    const ru = $$('#step [data-a="f:wfru"][data-v=r]').find(vis);
+    if (ru) return ru.click();
     /* Legion of the Damned: who starts beside the Sergeant. Without opt.reserve everybody is in the killzone, so that all operatives can be played at once */
     const ld = $$('#step [data-a="f:ldin"]').filter(vis),
       ld1 = ld.find(e => !ld.some(x => x.dataset.s === e.dataset.s && x.classList.contains('on')));
@@ -607,6 +610,7 @@ function LIB(o) {
      fresh = first back to the state at the start of the battle: all wounds, no tokens, no temporary effects, nothing used */
   const set = (id, x) => {
     const [, o] = need(id);
+    if (x.game) Object.assign(G(), JSON.parse(JSON.stringify(x.game)));
     if (x.fresh) {
       ['ape', 'tok', 'optics', 'gf', 'mania', 'incv', 'incvA', 'ihU', 'mir', '_pois', 'ug', 'dds', 'burTP', 'fbTP', 'shB', 'shb', 'mdNo', 'mdTP', 'incvN', 'pvTP', 'ammoTP', 'lim', 'shdU', 'nbx', 'abv', 'lnd', 'noAtk', 'aeg', 'away'].forEach(k => delete o[k]);
       o.w = o.mw;

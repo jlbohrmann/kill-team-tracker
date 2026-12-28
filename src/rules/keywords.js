@@ -781,6 +781,14 @@ const KW = [
     'raveners',
   ],
   [
+    'storm',
+    'STORM',
+    'Storm marker, STORM',
+    'Marker · Wolf Scouts',
+    'Placed with the STRATEGIC GAMBIT Elemental Storm, and moved with it or with Call the Storm. An operative that is wholly within 6" horizontally of the Storm marker is wholly within the STORM. Many rules of the Wolf Scouts depend on it. The tracker does not measure: tap in the activation, or tick the box in an attack, when an operative is wholly within it.',
+    'wolf-scouts',
+  ],
+  [
     'custom',
     'Custom(?! bolt)',
     'Custom',
@@ -793,7 +801,7 @@ const KW = [
     'Haywire Mine',
     'Haywire Mine',
     'Marker · Phobos Strike Team, Wolf Scouts',
-    'Carried by one operative of the kill team, which can place it and pick it up. It cannot be placed within control range of an enemy operative. The first time another operative has it within its control range, the marker is removed, the APL stat of that operative is 1 lower until the end of its next activation, and it suffers 2D3+3 damage. If it is not incapacitated, its action ends, even if that action is not fulfilled.',
+    'Carried by one operative of the kill team, which can place it and pick it up. It cannot be placed within control range of an enemy operative. The first time another operative has it within its control range, the marker is removed, the APL stat of that operative is 1 lower until the end of its next activation, and it suffers 2D3+3 damage (Wolf Scouts: D3+6 if the marker is wholly within 6" horizontally of their Storm marker). If it is not incapacitated, its action ends, even if that action is not fulfilled.',
     ['phobos-strike-team', 'wolf-scouts'],
   ],
   [

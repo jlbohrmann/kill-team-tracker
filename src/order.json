@@ -96,6 +96,7 @@
     "teams/legion-of-the-damned",
     "teams/phobos-strike-team",
     "teams/scout-squad",
+    "teams/wolf-scouts",
     "core/boot"
   ],
   "twop": ["twop/config", "twop/qr", "twop/net", "twop/sync", "twop/turns", "twop/share"],

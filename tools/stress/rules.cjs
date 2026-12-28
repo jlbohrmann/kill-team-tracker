@@ -100,6 +100,7 @@ function weapon(row) {
      resistAlways {min, floor}  1 less without a roll             cap 8            most damage of one Shoot action
      ignoreNormal          ignores one Normal Dmg attack dice     ignoreAny        ignores one attack dice
      halfFirst             the first strike against it is halved (rounded up, minimum 2)
+     oneLess               one normal success inflicts 1 less in a fight
      noAssist              enemy operatives cannot assist against it
      coverSave -1          Save stat better if it can retain a cover save (Take Cover)
      lurk                  in cover (Light terrain) unless near    moreCover        one more cover save, if any (not with improved ones)
@@ -360,6 +361,11 @@ function fightDo(f, [k, what]) {
       if (has(foe, 'halfFirst')) d = Math.min(d, Math.max(2, Math.ceil(d / 2)));
     }
     f.first[i] = false;
+    /* Talismanic Trophies: the first normal success */
+    if (k === 'n' && d > 0 && has(foe, 'oneLess') && !(f.less = f.less || {})[j]) {
+      f.less[j] = true;
+      d--;
+    }
     let lost = false;
     if (!f.ignored[j] && ((has(foe, 'ignoreNormal') && k === 'n') || has(foe, 'ignoreAny'))) {
       f.ignored[j] = true;

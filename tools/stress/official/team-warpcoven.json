@@ -1,0 +1,180 @@
+{
+ "team": "warpcoven",
+ "source": "https://wahapedia.ru/kill-team3/kill-teams/warpcoven/",
+ "updated": "December 2026",
+ "size": 5,
+ "pick": [
+  [
+   5,
+   ["Rubric Marine Gunner", "Rubric Marine Icon Bearer", "Rubric Marine Warrior", "Tzaangor Horn Bearer", "Tzaangor Icon Bearer", "Tzaangor Warrior"]
+  ]
+ ],
+ "most": {"Rubric Marine Warrior": 99, "Tzaangor Warrior": 99},
+ "tokens": [],
+ "arch": ["Recon", "Security"],
+ "fac": [
+  ["Boons of Tzeentch", ["counteract", "dice", "limit", "marker", "once_battle", "once_tp", "order", "stat", "until", "weaponrule"]],
+  ["Astartes", ["counteract", "free", "limit"]]
+ ],
+ "ploys": [
+  ["Aetherial Warding", "S", ["weaponrule"]],
+  ["Fate Itself Is My Weapon", "S", ["dice", "limit", "reroll"]],
+  ["Brotherhood of Sorcerers", "S", ["weaponrule"]],
+  ["Savage Herd", "S", ["weaponrule"]],
+  ["All Is Dust", "F", ["damage", "dice"]],
+  ["Capricious Plan", "F", ["free", "order"]],
+  ["Psychic Cabal", "F", ["limit", "until"]],
+  ["Mutant Herd", "F", []]
+ ],
+ "eq": [
+  ["Ensorcelled Rounds", ["weaponrule"]],
+  ["Daemonmaw Weapons", ["stat", "weaponrule"]],
+  ["Arcane Robes", ["dice", "once_tp"]],
+  ["Sorcerous Scrolls", ["counteract", "limit", "once_battle", "order", "until"]]
+ ],
+ "xw": [],
+ "ops": [
+  {
+   "n": "Sorcerer of Destiny",
+   "apl": 3,
+   "mv": 6,
+   "sv": 3,
+   "w": 15,
+   "base": "32",
+   "wp": [
+    ["Doombolt", "R", 4, 3, 4, 2, "PSYCHIC, Devastating 2, Lethal 5+"],
+    ["Inferno bolt pistol", "R", 4, 3, 3, 4, "Range 8\", Piercing 1"],
+    ["Warpflame pistol", "R", 4, 2, 3, 3, "Range 6\", Piercing 1, Torrent 1\""],
+    ["Force stave", "M", 4, 3, 4, 6, "PSYCHIC, Shock"],
+    ["Prosperine khopesh", "M", 5, 3, 4, 6, "Lethal 5+"]
+   ],
+   "ab": [],
+   "act": [
+    ["Protected By Fate", "1AP", ["action", "dice", "limit", "near", "reroll", "until"]],
+    ["Ravage Destiny", "1AP", ["action", "apl", "dice", "limit", "marker", "near", "reroll", "until"]]
+   ]
+  },
+  {
+   "n": "Sorcerer of Tempyrion",
+   "apl": 3,
+   "mv": 6,
+   "sv": 3,
+   "w": 15,
+   "base": "32",
+   "wp": [
+    ["Fluxblast", "R", 4, 3, 3, 4, "PSYCHIC, Blast 2\", Rending"],
+    ["Inferno bolt pistol", "R", 4, 3, 3, 4, "Range 8\", Piercing 1"],
+    ["Warpflame pistol", "R", 4, 2, 3, 3, "Range 6\", Piercing 1, Torrent 1\""],
+    ["Force stave", "M", 4, 3, 4, 6, "PSYCHIC, Shock"],
+    ["Prosperine khopesh", "M", 5, 3, 4, 6, "Lethal 5+"]
+   ],
+   "ab": [],
+   "act": [["Reconstitution Ritual", "1AP", ["action", "heal", "limit", "near"]], ["Temporal Flux", "1AP", ["action", "limit", "marker", "near"]]]
+  },
+  {
+   "n": "Sorcerer of Warpfire",
+   "apl": 3,
+   "mv": 6,
+   "sv": 3,
+   "w": 15,
+   "base": "32",
+   "wp": [
+    ["Firestorm", "R", 5, 4, 2, 3, "PSYCHIC, Saturate, Seek Light, Torrent 2\""],
+    ["Inferno bolt pistol", "R", 4, 3, 3, 4, "Range 8\", Piercing 1"],
+    ["Mindburn", "R", 5, 4, 1, 1, "PSYCHIC, Lethal 5+, Saturate, Seek Light, Mindburn"],
+    ["Warpflame pistol", "R", 4, 2, 3, 3, "Range 6\", Piercing 1, Torrent 1\""],
+    ["Force stave", "M", 4, 3, 4, 6, "PSYCHIC, Shock"],
+    ["Prosperine khopesh", "M", 5, 3, 4, 6, "Lethal 5+"]
+   ],
+   "ab": [["Mindburn", ["damage", "dice", "stat", "token", "until"]]],
+   "act": [["Alight", "1AP", ["action", "limit", "near", "token", "until", "weaponrule"]]]
+  },
+  {
+   "n": "Rubric Marine Gunner",
+   "apl": 3,
+   "mv": 5,
+   "sv": 2,
+   "w": 14,
+   "base": "32",
+   "wp": [
+    ["Soulreaper cannon (focused)", "R", 5, 3, 4, 5, "Piercing 1"],
+    ["Soulreaper cannon (sweeping)", "R", 4, 3, 4, 5, "Piercing 1, Torrent 1\""],
+    ["Warpflamer", "R", 4, 2, 4, 4, "Range 8\", Saturate, Piercing 1, Torrent 2\""],
+    ["Fists", "M", 3, 3, 3, 4, ""]
+   ],
+   "ab": [["Sorcerous Automata", ["apl", "until"]]],
+   "act": []
+  },
+  {
+   "n": "Rubric Marine Icon Bearer",
+   "apl": 3,
+   "mv": 5,
+   "sv": 2,
+   "w": 14,
+   "base": "32",
+   "wp": [["Inferno boltgun", "R", 4, 3, 3, 4, "Piercing 1"], ["Fists", "M", 3, 3, 3, 4, ""]],
+   "ab": [["Sorcerous Automata", ["apl", "until"]], ["Icon Bearer", ["apl", "marker"]]],
+   "act": []
+  },
+  {
+   "n": "Rubric Marine Warrior",
+   "apl": 3,
+   "mv": 5,
+   "sv": 2,
+   "w": 14,
+   "base": "32",
+   "wp": [["Inferno boltgun", "R", 4, 3, 3, 4, "Piercing 1"], ["Fists", "M", 3, 3, 3, 4, ""]],
+   "ab": [["Sorcerous Automata", ["apl", "until"]], ["Slow and Purposeful", ["counteract", "weaponrule"]]],
+   "act": []
+  },
+  {
+   "n": "Tzaangor Champion",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 10,
+   "base": "32",
+   "wp": [["Greataxe", "M", 4, 3, 4, 5, "Brutal, Lethal 5+"], ["Greatblade", "M", 4, 3, 4, 5, "Lethal 5+, Rending"]],
+   "ab": [["Savage Brutality", ["free"]]],
+   "act": []
+  },
+  {
+   "n": "Tzaangor Horn Bearer",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 9,
+   "base": "32",
+   "wp": [["Dagger", "M", 4, 4, 3, 5, ""]],
+   "ab": [],
+   "act": [["Brayhorn", "0AP", ["action", "limit", "near", "stat"]]]
+  },
+  {
+   "n": "Tzaangor Icon Bearer",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 9,
+   "base": "32",
+   "wp": [["Dagger", "M", 4, 4, 3, 5, ""]],
+   "ab": [["Herd Banner", ["damage", "dice"]], ["Icon Bearer", ["apl", "marker"]]],
+   "act": []
+  },
+  {
+   "n": "Tzaangor Warrior",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 9,
+   "base": "32",
+   "wp": [
+    ["Autopistol", "R", 4, 4, 2, 3, "Range 8\""],
+    ["Chainsword", "M", 4, 4, 4, 5, ""],
+    ["Tzaangor blade & shield", "M", 4, 4, 3, 4, "Shield"],
+    ["Tzaangor blades", "M", 4, 4, 4, 5, "Balanced"]
+   ],
+   "ab": [["Relic Hunters", ["marker", "once_battle"]], ["Shield", ["dice"]]],
+   "act": []
+  }
+ ]
+}

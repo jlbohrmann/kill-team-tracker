@@ -1,0 +1,163 @@
+{
+ "team": "nemesis-claw",
+ "source": "https://wahapedia.ru/kill-team3/kill-teams/nemesis-claw/",
+ "updated": "October 2026",
+ "size": 5,
+ "pick": [
+  [
+   5,
+   [
+    "Night Lord Fearmonger",
+    "Night Lord Gunner",
+    "Night Lord Heavy Gunner",
+    "Night Lord Screecher",
+    "Night Lord Skinthief",
+    "Night Lord Ventrilokar",
+    "Night Lord Warrior"
+   ]
+  ]
+ ],
+ "most": {"Night Lord Warrior": 99},
+ "tokens": ["Portent token", "Terrorchem token", "Flay Them Alive token", "Disconcerting Mimicry token", "Poison Objective token", "Grisly Trophy token"],
+ "arch": ["Infiltration", "Seek & Destroy"],
+ "fac": [["Astartes", ["counteract", "limit"]], ["In Midnight Clad", ["dice"]]],
+ "ploys": [
+  ["We Have Come for You", "S", ["damage"]],
+  ["The Black Hunt", "S", ["dice", "reroll"]],
+  ["Preysight", "S", ["until", "weaponrule"]],
+  ["Return to Darkness", "S", ["ignore", "limit"]],
+  ["Vox Scream", "F", ["apl", "limit"]],
+  ["Death to the False Emperor", "F", ["dice", "until", "weaponrule"]],
+  ["Proclivity for Murder", "F", ["limit"]],
+  ["Dirty Fighter", "F", ["dice", "limit"]]
+ ],
+ "eq": [
+  ["Flayed Skin", ["dice", "limit", "reroll"]],
+  ["Chain Snare", ["counteract", "limit"]],
+  ["Grisly Trophy", ["once_battle", "stat", "token"]],
+  ["Comms Jammers", ["apl", "limit"]]
+ ],
+ "xw": [],
+ "ops": [
+  {
+   "n": "Night Lord Visionary",
+   "apl": 3,
+   "mv": 6,
+   "sv": 3,
+   "w": 15,
+   "base": "32",
+   "wp": [
+    ["Bolt pistol", "R", 4, 3, 3, 4, "Range 8\""],
+    ["Plasma pistol (standard)", "R", 4, 3, 3, 5, "Range 8\", Piercing 1"],
+    ["Plasma pistol (supercharge)", "R", 4, 3, 4, 5, "Range 8\", Hot, Lethal 5+, Piercing 1"],
+    ["Nostraman chainblade", "M", 5, 3, 4, 5, "Rending"],
+    ["Power fist", "M", 5, 4, 5, 7, "Brutal"],
+    ["Power maul", "M", 5, 3, 4, 6, "Shock"],
+    ["Power weapon", "M", 5, 3, 4, 6, "Lethal 5+"]
+   ],
+   "ab": [["Prescience", ["limit", "once_tp"]], ["Foreboding", []], ["Portent", ["damage", "dice", "ignore", "limit"]]],
+   "act": [["Premonition", "1AP", ["action", "cp", "limit", "near", "once_tp"]]]
+  },
+  {
+   "n": "Night Lord Fearmonger",
+   "apl": 3,
+   "mv": 6,
+   "sv": 3,
+   "w": 14,
+   "base": "32",
+   "wp": [
+    ["Scoped bolt pistol (short range)", "R", 4, 3, 3, 4, "Range 8\", Lethal 5+"],
+    ["Scoped bolt pistol (long range)", "R", 4, 3, 3, 4, ""],
+    ["Terrorchem vial", "R", 5, 3, 2, 0, "Range 6\", Blast 2\", Devastating 3, Limited 1, Saturate, Terrorchem"],
+    ["Tainted blade", "M", 5, 3, 3, 5, "Terrorchem"]
+   ],
+   "ab": [["Terrorchem", ["damage", "dice", "token"]], ["POISON OBJECTIVE", ["damage", "token"]]],
+   "act": [["Poison Objective", "1AP", ["action", "damage", "limit", "marker", "near", "token"]]]
+  },
+  {
+   "n": "Night Lord Gunner",
+   "apl": 3,
+   "mv": 6,
+   "sv": 3,
+   "w": 14,
+   "base": "32",
+   "wp": [
+    ["Bolt pistol", "R", 4, 3, 3, 4, "Range 8\""],
+    ["Flamer", "R", 4, 2, 3, 3, "Range 8\", Saturate, Torrent 2\""],
+    ["Meltagun", "R", 4, 3, 6, 3, "Range 6\", Devastating 4, Piercing 2"],
+    ["Plasma gun (standard)", "R", 4, 3, 4, 6, "Piercing 1"],
+    ["Plasma gun (supercharge)", "R", 4, 3, 5, 6, "Hot, Lethal 5+, Piercing 1"],
+    ["Fists", "M", 4, 3, 3, 4, ""]
+   ],
+   "ab": [],
+   "act": []
+  },
+  {
+   "n": "Night Lord Heavy Gunner",
+   "apl": 3,
+   "mv": 6,
+   "sv": 3,
+   "w": 14,
+   "base": "32",
+   "wp": [
+    ["Bolt pistol", "R", 4, 3, 3, 4, "Range 8\""],
+    ["Heavy bolter (focused)", "R", 5, 3, 4, 5, "Heavy (Reposition only), Piercing Crits 1"],
+    ["Heavy bolter (sweeping)", "R", 4, 3, 4, 5, "Heavy (Reposition only), Piercing Crits 1, Torrent 1\""],
+    ["Missile launcher (frag)", "R", 4, 3, 3, 5, "Blast 2\", Heavy (Reposition only)"],
+    ["Missile launcher (krak)", "R", 4, 3, 5, 7, "Heavy (Reposition only), Piercing 1"],
+    ["Fists", "M", 4, 3, 3, 4, ""]
+   ],
+   "ab": [],
+   "act": []
+  },
+  {
+   "n": "Night Lord Screecher",
+   "apl": 3,
+   "mv": 6,
+   "sv": 3,
+   "w": 14,
+   "base": "32",
+   "wp": [["Lightning claws", "M", 5, 3, 4, 5, "Ceaseless, Lethal 5+"]],
+   "ab": [["Screecher", ["dice", "limit", "reroll"]], ["Appetite for Cruelty", ["weaponrule"]]],
+   "act": []
+  },
+  {
+   "n": "Night Lord Skinthief",
+   "apl": 3,
+   "mv": 6,
+   "sv": 3,
+   "w": 14,
+   "base": "32",
+   "wp": [["Bolt pistol", "R", 4, 3, 3, 4, "Range 8\""], ["Nostraman chainglaive", "M", 5, 3, 4, 6, "Rending"]],
+   "ab": [["Flay Them Alive", ["limit", "marker", "once_tp", "until"]], ["Tyrant of the Skinning Pits", ["damage"]]],
+   "act": []
+  },
+  {
+   "n": "Night Lord Ventrilokar",
+   "apl": 3,
+   "mv": 6,
+   "sv": 3,
+   "w": 14,
+   "base": "32",
+   "wp": [["Bolt pistol", "R", 4, 3, 3, 4, "Range 8\""], ["Chainsword", "M", 5, 3, 4, 5, ""]],
+   "ab": [["Icon Bearer", ["apl", "marker"]]],
+   "act": [["Disconcerting Mimicry", "1AP", ["action", "apl", "free", "limit", "near", "once_battle", "order", "until"]]]
+  },
+  {
+   "n": "Night Lord Warrior",
+   "apl": 3,
+   "mv": 6,
+   "sv": 3,
+   "w": 14,
+   "base": "32",
+   "wp": [
+    ["Bolt pistol", "R", 4, 3, 3, 4, "Range 8\""],
+    ["Boltgun", "R", 4, 3, 3, 4, ""],
+    ["Chainsword", "M", 5, 3, 4, 5, ""],
+    ["Fists", "M", 4, 3, 3, 4, ""]
+   ],
+   "ab": [["Cruel Tormenter", ["weaponrule"]]],
+   "act": []
+  }
+ ]
+}

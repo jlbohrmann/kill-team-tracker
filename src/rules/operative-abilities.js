@@ -96,7 +96,7 @@ function abOptHtml(w) {
   const n = [];
   if (o && o.tpl === 'sk') n.push('<b>Brutish:</b> Critical Dmg on it can be inflicted as Normal Dmg instead.');
   if (o && o.tpl === 'es' && w && shoot) n.push('<b>Camo Cloak:</b> Saturate is ignored, it has the Stealthy Chapter Tactic.');
-  if (o && o.tpl === 'mira' && !o.mir) n.push('<b>Miracle:</b> the first time it would be incapacitated it stays with 1 wound.');
+  if (o && MIRK[o.tpl] && !o.mir) n.push(`<b>${MIRK[o.tpl][0]}:</b> the first time it would be incapacitated it stays with 1 wound.`);
   if (o && o.tpl === 'miss') n.push('<b>Holy Relic:</b> if equipped with a holy relic, it always benefits from the SERMON.');
   if (o && o.tpl === 'prea') n.push('<b>Defend the Faith:</b> while it controls an objective marker it benefits from the SERMON.');
   if (o && o.tpl === 'cher' && w && shoot && !atkFar())
@@ -118,11 +118,14 @@ function dragHtml(X) {
 }
 /* the ability that ignores one Normal Dmg attack dice, by its operative */
 const abIh = side => fmN(side, 'ih') || IHN[(dOp(side) || {}).tpl] || 'Iron Halo';
+/* operatives that survive once per battle with 1 wound: [name of the rule, what else it does] */
+const MIRK = { mira: ['Miracle', ' and can perform a free Dash or Fall Back (max. 3")'], wfpl: ['Grizzled Veteran', ''] };
 function abMir(o, nw) {
   if (nw > 0) return nw;
-  if (o.tpl === 'mira' && !o.mir) {
+  if (MIRK[o.tpl] && !o.mir) {
     o.mir = 1;
-    log(o.name + ': Miracle, stays in play with 1 wound and can perform a free Dash or Fall Back (max. 3")');
+    if (g().act) g().act.mirA = 1;
+    log(`${o.name}: ${MIRK[o.tpl][0]}, stays in play with 1 wound${MIRK[o.tpl][1]}`);
     return 1;
   }
   return 0;

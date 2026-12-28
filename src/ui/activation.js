@@ -119,7 +119,7 @@ function uaPickHtml(a, o) {
 }
 /* ---------- moment of each Firefight Ploy (own short versions of the official conditions) ----------
    at  moment: act = before or after an own action, start = before the first one, ca = when the player would counteract, pick = when the player would activate an operative, inc = own operative incapacitated,
-       kill = own operative has incapacitated an enemy operative;
+       kill = own operative has incapacitated an enemy operative, after = asked by the hooks of the team with abPend('ploy', ...);
        in an attack (dice/attack.js): target, atk, def, res (damage of a shot), roll, roll2 (all dice final), strike (damage of a fight)
    by  a = the attacker uses it, d = the player whose operative is attacked; without by: both
    out in res and strike the side that inflicts the damage uses it, otherwise the one that suffers it
@@ -144,7 +144,7 @@ function ployWhen(s, x) {
   const w = (plx(s, x.n) || {}).w || '';
   if (M.at === 'ca') return !a && G.turn === s && !ready(s).length ? '' : 'When you would counteract';
   if (M.at === 'pick') return !a && G.turn === s && !nem() && G.step === 'fire' && fireMode() === 'pick' ? (M.if ? M.if(s) : '') : w || 'When it is your turn to activate an operative';
-  if (M.at === 'inc' || M.at === 'kill') return (G.pend || []).some(p => p.k === 'ploy' && p.s === s && p.n === x.n) ? '' : w || (M.at === 'inc' ? 'When one of your operatives is incapacitated' : 'When one of your operatives incapacitates an enemy operative');
+  if (M.at === 'inc' || M.at === 'kill' || M.at === 'after') return (G.pend || []).some(p => p.k === 'ploy' && p.s === s && p.n === x.n) ? '' : w || (M.at === 'inc' ? 'When one of your operatives is incapacitated' : 'When one of your operatives incapacitates an enemy operative');
   if (!a) return w || 'During an activation';
   const o = actOp(),
     own = (a.ctrl != null ? a.ctrl : a.s) === s;
@@ -372,7 +372,7 @@ function actEnd() {
   if (actOpen(a, o)) return;
   if (a.int) {
     push();
-    log(o.name + ': ' + (a.acts.filter(x => x[1]).map(x => x[2]).join(', ') || 'no action') + ', then it is removed');
+    log(o.name + ': ' + (a.acts.filter(x => x[1]).map(x => x[2]).join(', ') || 'no action') + (lastOut(o) ? ', then it is removed' : ', end of the free action'));
     return lastEnd();
   }
   if (a.ca && !a.acts.length && !a.pord) {
