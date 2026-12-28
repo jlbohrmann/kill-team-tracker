@@ -290,8 +290,9 @@ const wait = async (f, t, ms = 15000) => { const e = Date.now() + ms; while (Dat
       const A = await phone(), B = await phone(), Q = [A, B], name = (mode + ' ' + pack).trim();
       let r = seed; const R = n => (r = (r * 16807) % 2147483647) % n, steps = new Set(), both = [0, 0]; let bad = 0;
       /* other kill teams with every seed */
-      const TM = ['angel-of-death', 'plague-marines', 'sanctifiers', 'goremonger', 'raveners', 'death-korps', 'tempestus-aquilons', 'vespid-stingwings'], tm = [TM[(SEED + pack.length + +pack.slice(-1)) % 8], TM[(SEED + 2 + 2 * +pack.slice(-1)) % 8]];
-      if (tm[0] === tm[1]) tm[1] = TM[(TM.indexOf(tm[0]) + 1) % 6];
+      const TM = ['angel-of-death', 'plague-marines', 'sanctifiers', 'goremonger', 'raveners', 'death-korps', 'tempestus-aquilons', 'vespid-stingwings', 'deathwatch', 'legion-of-the-damned', 'phobos-strike-team', 'scout-squad', 'wolf-scouts', 'legionary', 'nemesis-claw', 'murderwing', 'warpcoven'],
+        tm = [TM[(SEED + pack.length + +pack.slice(-1)) % TM.length], TM[(SEED + 2 + 2 * +pack.slice(-1)) % TM.length]];
+      if (tm[0] === tm[1]) tm[1] = TM[(TM.indexOf(tm[0]) + 1) % TM.length];
       if (mode === 'pvp') await A.ev(SET(pack).replace(/MAP_OK\('.*?'\)/, `''`) + `; ${JSON.stringify(tm)}.forEach((t, i) => setTeam(i, t)); S.cfg.p.forEach(q => (q.cmn = 'Sting')); if (isT(0, 'angel-of-death')) Object.assign(S.cfg.p[0], { ct1: 'Hardy', ct2: 'Mobile', ctv: 'Dueller' }); if (isT(1, 'angel-of-death')) Object.assign(S.cfg.p[1], { ct1: 'Hardy', ct2: 'Mobile', ctv: 'Dueller' }); render()`);
       else if (mode === 'pve') await A.ev(`S.cfg.mode = 'pve'; setTeam(0, 'sanctifiers'); S.cfg.npo = [{ id: 'n1', card: 'tb', name: 'Brawler' }, { id: 'n2', card: 'tm', name: 'Marksman' }]; render()`);
       else await A.ev(`S.cfg.mode = '${mode}'; [0, 1].forEach(i => setTeam(i, ['sanctifiers', 'goremonger'][i])); nC().nv = 'no2'; render()`);

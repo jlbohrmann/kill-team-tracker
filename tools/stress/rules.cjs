@@ -79,6 +79,7 @@ function weapon(row) {
      x ['Poison']          its weapon gains team weapon rules     minusThree       Curse of Rot: results of 3 of the opponent are discarded, 1 damage each
      atk +1                more attack dice                       noInjury         ignores the changes from being injured
      asInjured             Hit 1 worse, not cumulative with being injured, but no change "from being injured" (Contagion)
+     noWorse               ignores everything that makes its Hit stat worse (Adaptive Swordsmanship)
      noObscured            its target cannot be obscured          dmg +1           both Dmg stats
      dmgN +1               only the Normal Dmg stat               severeAssist     Severe when it is assisted (Savage Herd)
      firstStrike +1        damage of the first strike in a fight (max. 7)
@@ -134,6 +135,7 @@ function rulesOf(side, extraAccurate) {
 function hitOf(side, assist) {
   let h = side.w.hit + total(side, 'hit') - (assist || 0);
   if ((side.injured && !has(side, 'noInjury')) || has(side, 'asInjured')) h++;
+  if (has(side, 'noWorse')) h = Math.min(h, side.w.hit);
   return Math.max(2, Math.min(6, h)); // a 6 is always a success, a 1 always a fail
 }
 

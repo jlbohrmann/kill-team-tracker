@@ -63,7 +63,7 @@ function tdRoster(i) {
     full = nFull(i),
     nm = nem() && nemOn(i);
   const info =
-    `Selected: <b style="color:${n === (cap || td.size) ? 'var(--ok)' : 'var(--ink)'}">${n}/${cap || td.size}</b>${nm ? ` alongside a ${NSZN[nemGet(i).sz]} Nemesis. The other selection rules still apply, but you choose who is left out (even the leader).` : ''}${lead > 1 ? ' · <span style="color:#ffb4ad">more than one leader</span>' : ''}${lead === 0 && n && !nm ? ' · <span style="color:#ffb4ad">no leader</span>' : ''}`;
+    `Selected: <b style="color:${n === (cap || td.size) ? 'var(--ok)' : 'var(--ink)'}">${n}/${cap || td.size}</b>${nm ? ` alongside a ${NSZN[nemGet(i).sz]} Nemesis. The other selection rules still apply, but you choose who is left out (even the leader).` : ''}${lead > 1 ? ' · <span style="color:#ffb4ad">more than one leader</span>' : ''}${lead === 0 && n && !nm && !td.leadFree ? ' · <span style="color:#ffb4ad">no leader</span>' : ''}`;
   return `<div class="tdbox"><p class="sm">${info}</p>
  <div class="acts opl">${td.ops
    .map(o => {

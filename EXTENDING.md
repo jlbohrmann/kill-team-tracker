@@ -95,6 +95,9 @@ For an operative:
   operative only has these weapons. A missing choice or one that breaks the selection rules of the team gives a note (it does not block the game).
 - In the team: `min: { key: 4 }` = at least four of this operative, `loMax` = how often a weapon may be chosen in the kill team, `ploy0: { tpl: key, max: 4 }` = up to four
   of this operative can be left out, each for one 0CP ploy that is chosen instead. See `src/teams/death-korps.js` and `src/teams/sanctifiers.js`.
+- Also in the team: `leadFree: 1` = no leader is required, `half: [keys]` with `halfT` = these operatives count as half a selection each (Warpcoven),
+  `grp: [[[keys], number, text]]` = no more than this number of them together, `legal(roster, nemesis)` = own checks as `[[text, 1 = something is missing]]`.
+  A choice for each operative (Mark of Chaos, Boon of Tzeentch): hook `sel` with `xSel`, read with `opX(o, key)`; examples `src/teams/legionary.js`, `src/teams/warpcoven.js`.
 - `must: 1`: every kill team has to include it.
 - `opt: 'Text'`: weapons to choose from. Unique actions belong into the tables below.
 
@@ -176,6 +179,8 @@ name of the rule. The last column says where the fields are explained:
 | The rule | Table | Where |
 |---|---|---|
 | Firefight Ploy: the moment at which the app asks for it | `MOM` | `src/ui/activation.js` (table for all teams), otherwise in the team file |
+| **Effects on the dice**, boxes for distances, limits per Turning Point or battle | `RULES` | `src/rules/team-rules.js` |
+| Strategic gambits of the team, buttons in an activation, reminders, what a unique action does, questions with several operatives | `GAMB`, `ABTN`, `HINT`, `UAX`, `OPSQ` | `src/rules/team-rules.js` |
 | Ploy: short text, choices, effect on dice; `act: 1` = only during an activation, not while counteracting | `PLOYX` | `src/ui/steps.js` |
 | Strategy Ploy for one operative: `pick` in `PLOYX`, and what it does | `PICK` | `src/ui/gambit.js` |
 | Price of a ploy, free or used at another moment | `ployWays`, `freeP` | `src/rules/ploy-price.js` |
@@ -193,7 +198,8 @@ name of the rule. The last column says where the fields are explained:
 | NPO with conditions for two Shoot actions | `NSHOT2` | `src/nemesis/firefight.js` |
 
 Most tables explain their fields in a comment; otherwise copy a similar entry. Rules that interrupt or change the sequence of the game: `hooks: { … }`,
-functions that the engine calls at certain moments (list: `src/rules/team-hooks.js`, examples: `src/teams/raveners.js`, `src/teams/death-korps.js`, `src/teams/tempestus-aquilons.js`, `src/teams/vespid-stingwings.js`).
+functions that the engine calls at certain moments (list: `src/rules/team-hooks.js`, examples: `src/teams/raveners.js`, `src/teams/death-korps.js`, `src/teams/tempestus-aquilons.js`, `src/teams/vespid-stingwings.js`,
+short ones: `src/teams/murderwing.js`, `src/teams/scout-squad.js`).
 "Counteracting isn't an activation" (Core Rules): a rule "during its activation" must not work while `G.act.ca` is set.
 
 ## Mission packs

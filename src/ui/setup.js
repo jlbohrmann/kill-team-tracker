@@ -115,7 +115,7 @@ function suInfo(r) {
       h: `${td ? `<p>✓ Stats stored, checked against the official team rules. Archetypes: ${esc(td.arch.join(', '))}.</p>` : '<p>No stats are stored for this team: enter its operatives yourself.</p>'}${srcLinks(p.team)}`,
     };
   if (r[1] === 'sel' && td)
-    return { t: 'Selecting operatives', s: esc(tname(i)), h: `<p>${esc(td.sel)}</p><p>★ = leader. Tapping adds the operative with its stats, tapping a selected one again (or −) removes it. The i shows its datacard. If its datacard offers a choice of weapons, you select them below the list.</p><p class="hint">Rosters are remembered per team on this device.</p>` };
+    return { t: 'Selecting operatives', s: esc(tname(i)), h: `<p>${esc(td.sel)}</p><p>${td.ops.some(o => o.lead) ? '★ = leader. ' : ''}Tapping adds the operative with its stats, tapping a selected one again (or −) removes it. The i shows its datacard. If its datacard offers a choice of weapons, you select them below the list.</p><p class="hint">Rosters are remembered per team on this device.</p>` };
   return null;
 }
 function toast(m) {

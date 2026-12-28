@@ -46,6 +46,10 @@ const ALWAYS = {
     'Warrior Instincts': x => x.op === 'vswa' && x.shoot && x.att && /blaster/.test(x.w.n) && { rules: { accurate: 1 } },
     'Neutron Charge': x => x.op !== 'vsdr' && x.shoot && x.att && /^Neutron/.test(x.w.n) && x.acts && x.acts.length && { rules: { piercing: 1 } },
   },
+  warpcoven: {
+    Shield: x => x.op === 'wctw' && x.fight && /shield/i.test(x.w.n) && { blockTwo: 1 },
+    'Herd Banner': x => x.op === 'wcti' && (x.def || x.fight) && { nd3: 1 }, // always within range of itself
+  },
   murderwing: {
     'Frenzied Attack': x => x.op === 'mwcu' && x.fight && { lastStrike: 1 },
   },
@@ -64,7 +68,7 @@ const ALWAYS = {
   deathwatch: {
     'Storm Shield': x => x.op === 'dwae' && x.shoot && x.def && { piercing: -1 },
     'Power maul & storm shield': x => x.op === 'dwae' && x.fight && { blockTwo: 1 },
-    'Adaptive Swordsmanship': x => x.op === 'dwbl' && x.fight && { noInjury: 1, blockFirst: 1 },
+    'Adaptive Swordsmanship': x => x.op === 'dwbl' && x.fight && { noWorse: 1, blockFirst: 1 },
     'Brutal Assault': x => x.op === 'dwde' && x.fight && x.att && { rules: { brutal: 1 } },
     'Aggressive Force': x => x.op === 'dwde' && x.fight && { dmg3: 1 },
   },
@@ -373,7 +377,6 @@ const EFFECTS = [
   { team: WC, rule: 'Boons of Tzeentch', note: 'Astral Bombardment, firestorm', op: 'wcsw', w: 'Firestorm', mode: 'shoot', role: 'att', ...boon('Astral Bombardment: Firestorm'), control: 'Astral Bombardment', own: [{ rules: { devastating: 1 } }], choice: 1 },
   { team: WC, rule: 'Slow and Purposeful', op: 'wcrw', w: 'Inferno boltgun', mode: 'shoot', role: 'att', reroll: 'value', as: 'Slow and Purposeful' },
   { team: WC, rule: 'Herd Banner', op: 'wctw', mode: 'shoot', role: 'def', with: ['wcti'], own: [{ nd3: 1 }], choice: 1 },
-  ...both({ team: WC, rule: 'Herd Banner', op: 'wcti', w: 'Dagger', own: [{ nd3: 1 }] }),
   { team: WC, rule: 'Mindburn', op: 'wcri', mode: 'shoot', role: 'def', foeTok: { wcmb: 1 }, foe: [{ asInjured: 1 }] },
   ...both({ team: WC, rule: 'Mindburn', op: 'wcri', w: 'Fists', foeTok: { wcmb: 1 }, foe: [{ asInjured: 1 }] }),
   { team: WC, rule: 'Aetherial Warding', op: 'wctw', mode: 'shoot', role: 'def', strat: ['Aetherial Warding'], foeRule: ['piercing'], own: [{ softPiercing: 1 }] },

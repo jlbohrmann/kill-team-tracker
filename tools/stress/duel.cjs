@@ -60,6 +60,7 @@ const EFFECTS = [
   { k: 'rpois', n: 'Ravener Poison token', on: e => e.me.team === 'raveners' && e.w.x.includes('Poison') && e.crit },
   { k: 'terr', n: 'Terrorchem token', on: e => e.w.x.includes('Terrorchem') && ((e.crit && e.w.cd > 0) || (e.kept && !!e.w.r.devastating)) },
   { k: 'blaze', n: 'Blaze token', on: e => e.w.x.includes('Blaze') && e.crit },
+  { k: 'wcmb', n: 'Mindburn token', on: e => e.w.x.includes('Mindburn') && e.crit && !e.dead },
   { k: 'nfr', n: 'Neutron Fragment token', on: e => e.w.x.includes('Neutron Fragment') && e.hurt && !e.dead },
   { k: 'stun', n: 'Stun (APL −1)', on: e => e.w.r.stun && e.kept, minus: 1 },
   { k: 'bleed', n: 'Bleeding token', on: e => e.me.team === 'goremonger' && e.me.op.k === 'inc' && /dual autopistols/i.test(e.w.n) && e.dmg > 0 },

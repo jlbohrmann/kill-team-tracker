@@ -689,6 +689,10 @@ function LIB(o) {
     render();
   };
   /* operatives offered as targets right now; a button of this kind for one operative */
+  /* the first answer to every open question of a rule */
+  T.firstAnswer = () => {
+    for (let n = 0, b; n < 6 && (b = $$('#step [data-a="f:pend"],#step [data-a="f:wfh"]').find(e => vis(e) && !e.disabled)); n++) b.click();
+  };
   T.targets = () => $$('#step [data-a="f:tg"]').map(b => b.dataset.id);
   T.tapFor = (act, id) => (answer(), void press(`#step [data-a="${act}"][data-id="${need(id)[1].id}"]`));
   /* after a ploy was used: does the tracker ask for the operative (a button with the name of an operative that belongs to it)? */
@@ -944,6 +948,7 @@ function LIB(o) {
       T.act(k);
       const l = T.targets();
       if (l.length) T.target(l[0]);
+      T.firstAnswer();
       r[k] = { ap: v[1], actions: T.actions(), apl: T.op(id).aplNow, more: T.targets().length };
     });
     T.end();
@@ -1188,6 +1193,13 @@ function LIB(o) {
           .map(e => e.querySelector('input[type=checkbox]'))
           .find(e => e && !e.disabled && !e.checked && !done.includes(e.dataset.df) && (e.dataset.df !== 'cond.strg' || /stronghold/i.test(name)) /* its text names the target, which can be called like a rule */ && !(side != null && e.dataset.df.startsWith('opt.' + (1 - side) + '.')));
       const e = set || box;
+      /* a list with only one choice */
+      const sel = !e && $$('label', root).filter(l => re.test(l.textContent)).map(l => l.querySelector('select[data-df^="opt."]')).find(l => l && !l.disabled && !l.value && l.options.length === 2);
+      if (sel) {
+        done.push(sel.dataset.df);
+        T.select(`[data-df="${sel.dataset.df}"]`, sel.options[1].value);
+        continue;
+      }
       if (!e) break;
       done.push(set ? e.textContent + e.dataset.w : e.dataset.df);
       e.click();

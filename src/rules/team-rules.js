@@ -553,7 +553,7 @@ Object.entries({
   },
   actWhy: (a, o, k) => {
     const X = k.startsWith('ua:') && UAX[k.slice(3)];
-    return X && X.why ? X.why(a, o) : '';
+    return (X && ((X.why && X.why(a, o)) || (X.to && !X.to(a, o).length && 'no suitable operative'))) || '';
   },
   ua: (a, o, k) => {
     const X = UAX[k];

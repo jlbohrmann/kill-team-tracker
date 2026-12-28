@@ -238,6 +238,8 @@ async function situation(t, app, e, foe, Kind) {
     }
     if (want === 'none') return mine.length ? { level: 'wrong', ex: 're-roll offered although the rule gives none: ' + mine.map(x => x[0]).join(', ') } : { level: 'auto' };
     if (mine.some(x => x[1] === want) && mine.every(x => x[1] === want)) return { level: 'auto' };
+    /* a smaller re-roll that a box makes better */
+    if (mine.length && e.choice && (await app.run('help', name, at)).length && (await s.offered(g)).some(x => new RegExp(e.as || e.rule, 'i').test(x[0]) && x[1] === want)) return { level: 'tap' };
     if (mine.length) return { level: 'wrong', ex: 'offered re-roll: ' + mine.map(x => x[0] + ' (' + x[1] + ')').join(', ') + ', official: ' + want };
     const h = await app.run('help', name, at),
       l2 = await s.offered(g);

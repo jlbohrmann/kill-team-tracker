@@ -187,7 +187,7 @@ async function duel(t, app, x) {
     void its;
   });
   /* 4. the dice helper names no rule that neither of the two operatives has */
-  const has = [[op, me, tactics[0]], [fop, foe, tactics[1]]].flatMap(([o, f, l]) => o.ab.concat(f.fac, o.k === 'es' ? 'Stealthy' : [], f.key === 'angel-of-death' ? l.slice(0, /^(asg|isg)$/.test(o.k) ? 3 : 2) : [], f.key === 'wolf-scouts' ? 'Spiritual Chirurgy' : [])).map(D.norm);
+  const has = [[op, me, tactics[0]], [fop, foe, tactics[1]]].flatMap(([o, f, l]) => o.ab.concat(f.fac, o.k === 'es' ? 'Stealthy' : [], f.key === 'angel-of-death' ? l.slice(0, /^(asg|isg)$/.test(o.k) ? 3 : 2) : [], f.key === 'wolf-scouts' ? 'Spiritual Chirurgy' : [], o.wp.some(w => /Shield/.test(w[6])) ? 'Shield' : [])).map(D.norm);
   g.hit.res.named.flatMap(n => n.split(' + ')).forEach(n => t.check(!x.rules.has(D.norm(n)) || has.includes(D.norm(n)), 'attack.named', () => `${where}: the dice helper names "${n}", but neither operative has this rule`, n));
   /* and it names every rule that acts by itself and changes this attack */
   const text = D.norm(g.hit.res.text),
