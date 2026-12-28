@@ -141,7 +141,7 @@ arrow buttons, heights, undo, list in the Killzone tab):
   wall: { n: 'Heavy Barricade', sh: 'Heavy bar.', sym: 'bricks', b: [1.57, 0.5, 1.77], c: 'dz4 floor eq2 door2' },
 ```
 
-- `n` name, `sh` short name for the map, `sym` and `col` symbol and colour as above, `x` how many of them, `r` distance circle in inches.
+- `n` name, `sh` short name for the map, `sym` and `col` symbol and colour as above, `x` how many of them, `r` distance circle in inches (always drawn), `rg: [inches, 'text']` the distance of its rule, drawn and explained only while it is being placed.
 - `b: [width, depth, height]` in inches: a terrain feature that can be turned; without `b` it is a round marker (20 mm), or an oval one with `oval: 1, d: [length, width], h0: height`. `wall: 1`: it stands against a wall (ladders).
 - `c`: the conditions as words with their distance, `own` / `foe` = wholly within the territory, `dz4` = within 4" of the drop zone, `floor`, `gap2` other markers,
   `eq2` other equipment terrain, `door2`, `mid2` centreline, `side5` neutral edges, `edge3` all edges, `same4` markers of the same kind. All words: `PLCT` in the same file;
@@ -243,19 +243,18 @@ window.KTX.modes.tourn27 = {
   like: 'pvp',                 // built-in flow it follows: pvp, pve, njo or nvs
   n: 'Tournament 2027',
   pack: 'ao27',                // optional: fixed mission pack for this mode
-  secret: true,                // offer "secret selection on one device"
-  secretItems: ['ops', 'equip', 'tac'],   // what is shown as hidden in the setup hint
+  secret: true,                // two players: each selects behind a cover (always on, no switch)
 };
 ```
 
 ## Secret selection
 
-Modes with `secret: true` (built-in: player vs player and Nemesis/Adversary Ops) split the setup into
-General · Player 1 · Player 2. With "Secret selection on one device" on, each player's section is
+The setup has only the game mode, the mission and the map; the one way on is "Start the game". The kill teams
+are selected in their step of the game sequence (`pre-select`): a highlighted box with "Select now" for each player,
+and the game only moves on once everybody has confirmed (`ssWhy(s)` in `src/ui/setup-split.js` lists what is missing;
+starting a new game resets the confirmations). This is the same against NPOs (`lateSel()` in `src/ui/late-selection.js`).
+Only the Nemesis modes select in the setup, with the same box, because their mission depends on the selection.
+
+Modes with `secret: true` (built-in: player vs player and Nemesis/Adversary Ops) always hide each player's section
 behind a cover; the player opens it, makes their choices and confirms with "Done", which hides it
 again. Changing a confirmed section makes it unconfirmed again.
-
-In player-vs-player modes (`like: 'pvp'`) the game starts with the battle setup. Operatives, equipment
-and Tac Op are selected in the step after the drop zones are allocated, as in the official sequence;
-the game only moves on once both players have confirmed. In Nemesis/Adversary Ops the selection
-happens before the game starts.

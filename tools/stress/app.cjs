@@ -290,7 +290,6 @@ function LIB(o) {
   /* selects operatives in the setup by tapping them one after the other: {n: the kill team that results, hint: the warnings shown with it} */
   T.pickTeam = (x, i, l) => {
     T.setup(Object.assign({}, x, { rosters: [[], []] }));
-    S.cfg.secret = false;
     T.tapTeam(i, l);
     return { n: S.cfg.p[i].roster.map(r => r.tpl), hint: $$('#setup .hint').filter(e => e.style.color && seen(e)).map(e => e.textContent.trim()).join(' ') };
   };
@@ -299,6 +298,7 @@ function LIB(o) {
     const go = $$('#step [data-a=ss-go]').find(e => e.dataset.v === String(i));
     if (go) press(go);
     S.stab = 'p' + i;
+    SS_OPEN = i;
     S.cfg.p[i].roster = [];
     render();
     l.forEach(k => {
@@ -469,7 +469,7 @@ function LIB(o) {
     if (inf && !inf.hidden) return void inf.querySelector('.ix').click();
     const setup = !document.getElementById('setup').hidden;
     if (setup) {
-      const b = $$('#setup [data-a=back],#setup [data-a=ss-done]').find(vis);
+      const b = ['ss-open', 'ss-done', 'back'].map(a => $$(`#setup [data-a=${a}]`).find(vis)).find(Boolean);
       if (b) return void b.click();
       throw Error('stuck in the setup: ' + (setupProblem() || canAdvance()));
     }
@@ -522,7 +522,7 @@ function LIB(o) {
     const next = $$('[data-a=next]', st).find(vis);
     if (next) return void next.click();
     const by = [
-      `[data-a=setupwin][data-s="${s0}"]`, '[data-a=ss-dz]', '[data-a=ss-go]', `[data-a=rollwin][data-s="${s0}"]`, `[data-a=setinit][data-s="${s0}"]`, '[data-a=scout][data-k=p]',
+      `[data-a=setupwin][data-s="${s0}"]`, '[data-a=ss-dz]', '[data-a=ss-go].pri', `[data-a=rollwin][data-s="${s0}"]`, `[data-a=setinit][data-s="${s0}"]`, '[data-a=scout][data-k=p]',
       '#step [data-a=prim]', '[data-a=gb-pass]', '[data-a="n:draw"]',
     ];
     for (const q of by) {
@@ -548,6 +548,8 @@ function LIB(o) {
     const why = T.setup(x);
     if (why) throw Error('setup: ' + why);
     press('[data-a=start]');
+    S.cfg.ok = [true, true]; // the kill teams are given: both players have confirmed them
+    render();
     eq0 = JSON.stringify(G().eq);
     T.go(to || 'fire', 1, opt);
     return T.state();

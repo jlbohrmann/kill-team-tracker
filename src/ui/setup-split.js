@@ -1,24 +1,13 @@
-/* ui/setup-split: Setup tabs General / Player 1 / Player 2, secret selection */
-/* ===== Setup split: General settings · Player 1 · Player 2, with secret selection when both players share one device ===== */
+/* ui/setup-split: Selection of the kill teams: one section per player, behind a cover when it is secret; what is still missing */
+/* ===== The setup shows the game mode and the map. The section of each player opens from the step of the game (Nemesis modes: from the setup). Player vs player: always in secret ===== */
 const SSL = {
-  gen: 'General',
-  tabs: 'Setup sections',
-  secret: 'Secret selection on one device',
-  secOff: 'Off: both players see everything. Use this when you set up together or on two devices.',
-  secOn: it =>
-    'On: each player fills in their own section alone and hides it again before handing the device over. Hidden until the game starts: ' +
-    it
-      .map(
-        k =>
-          ({ ops: 'operatives for the battle', equip: 'equipment', tac: 'Tac Op (stays hidden until its reveal)', strat: 'strategy' })[k] ||
-          k,
-      )
-      .join(', ') +
-    '. The selections are revealed together when the game starts.',
   stOk: 'confirmed ✓',
   stOpen: 'not confirmed yet',
-  next: t => 'Next: ' + t + ' →',
-  back: '← Back to General',
+  stOk0: 'selected ✓',
+  stOpen0: 'not selected yet',
+  back: '← Back',
+  backG: '← Back to the game',
+  teams: 'Kill teams',
   handTo: n => 'This section is private. Hand the device to <b>' + n + '</b>.',
   open: n => 'I am ' + n + ': show my selection',
   done: 'Selection confirmed. Opening it again lets the player change it; it then has to be confirmed again.',
@@ -26,10 +15,12 @@ const SSL = {
   doneNext: n => '✓ Done: hide and hand over to ' + n,
   doneEnd: '✓ Done: hide my selection',
   hidden: n => 'Selection of ' + n + ' hidden.',
-  confirm: (n, k) => n + ' must confirm their selection (section ' + k + ').',
+  doneOk: '✓ Done',
+  confirm: n => n + ' must confirm their selection.',
+  needNpo: 'Add at least one NPO.',
   revealed: 'Both selections revealed. Tac Ops stay hidden until their reveal.',
   eqMax: (n, c, m) => 'Too much equipment for ' + n + ': ' + c + ' of max. ' + m + ' options.',
-  noTac: 'No Tac Op selected yet: in Approved Ops it is selected secretly before the battle.',
+  noTac: 'No Tac Op selected yet.',
   size: (a, b, n, h) => a + (h ? ' selections' : ' operatives') + ' entered; this kill team ' + (n ? 'fields ' + b + ' alongside a ' + n + ' Nemesis' : 'normally fields ' + b) + '. Check the team selection rules.',
   lead: n => (n ? 'More than one leader selected.' : 'No leader selected.'),
   maxOp: (n, a, m) => n + ' selected ' + a + ' times, allowed only ' + (m === 1 ? 'once' : m + ' times') + '.',
@@ -38,21 +29,18 @@ const SSL = {
   loMax: t => 'Weapon options: ' + t + '.',
   loMiss: n => 'Weapons not selected yet: ' + n + '.',
   must: n => n + ' is missing: every kill team of this kind includes it.',
-  needCrit: 'Determine the Crit Op first: select it here in the step or in Setup → General.',
+  needCrit: 'Determine the Crit Op first: select it here in the step or in the setup.',
   critLab: 'Crit Op',
   critSel: 'Select…',
-  needTac: n =>
-    'Tac Op missing for ' + n + ': tap “' + (ssSecret() ? SSL.selBtn : SSL.selEd) + '” next to the name in this step and choose it there. The game in progress is kept.',
-  selT: 'Select operatives, equipment and Tac Op',
-  selS: 'Each player opens their own section alone, selects and confirms. Both selections are revealed together when you continue.',
-  selO: 'Each player selects operatives, equipment and Tac Op in their section.',
-  selBtn: 'Select privately',
-  selEd: 'Edit',
-  nOps: n => n + ' operatives',
+  needTac: n => n + ' must select a Tac Op. It stays hidden until its reveal.',
+  selT: () => (nem() ? 'Select the kill teams' : pve() ? 'Select operatives, equipment and NPOs' : PK().tac ? 'Select operatives, equipment and Tac Op' : 'Select operatives and equipment'),
+  selS: () => 'This has to be done before the game can ' + (lateSel() ? 'continue.' : 'start.') + (ssSecret() ? ' Each player opens their own section alone, selects and confirms. Both selections are revealed together.' : ''),
+  selAll: () => 'Everything is selected. The game can ' + (lateSel() ? 'continue.' : 'start.'),
+  selBtn: 'Select now',
+  selEd: 'Open again',
+  selOp: 'Open',
   needOps: n => 'No operatives selected for ' + n + ' yet.',
   logRev: 'Operatives and equipment revealed',
-  later:
-    'Can also be selected later: the game asks for it after the drop zones are allocated.',
   abil: 'Abilities',
   dc: 'Datacard',
   dcFull: 'Full datacard',
@@ -70,7 +58,7 @@ const SSL = {
 let SS_OPEN = null;
 const modeDef = m => MODES[m == null ? S.cfg.mode : m] || {};
 function ssSecret() {
-  return !!modeDef().secret && S.cfg.secret !== false;
+  return !!modeDef().secret;
 }
 function ssOk(i) {
   const o = S.cfg.ok;
@@ -83,15 +71,6 @@ function ssTab() {
   const t = S.stab;
   return t === 'p0' || t === 'p1' ? t : 'gen';
 }
-function ssEqProblem() {
-  for (const i of [0, 1]) {
-    if (!ssHuman(i)) continue;
-    const p = S.cfg.p[i];
-    const n = eqCount(p.equip || {});
-    if (n > eqMaxN(i)) return SSL.eqMax(pname(i), n, eqMaxN(i));
-  }
-  return '';
-}
 /* does the kill team follow its selection rules (ui/loadouts)? A hint, the game can start all the same */
 const ssLegal = i => loLegal(i).map(x => x[0]);
 function ssWarn(i) {
@@ -99,10 +78,32 @@ function ssWarn(i) {
   if (!pve() && !nem() && PK().tac && !S.cfg.p[i].tac) w.push(SSL.noTac);
   return w.concat(ssLegal(i)).join(' ');
 }
-function ssPost() {
-  if (!ssSecret() || lateSel()) return '';
-  for (const i of [0, 1]) if (ssHuman(i) && !ssOk(i)) return SSL.confirm(pname(i), i + 2);
-  return '';
+/* What is still missing in the selection of player s, '' = complete. The one list for the button "Done", the step and the start of the game */
+function ssWhy(s) {
+  const C = S.cfg,
+    p = C.p[s];
+  if (!ssHuman(s)) return nem() ? nSelWhy(s) : C.npo.length ? '' : SSL.needNpo;
+  if (!p.roster.length) return SSL.needOps(pname(s));
+  const n = eqCount(p.equip || {}),
+    w = frSelWhy(s) || (n > eqMaxN(s) ? SSL.eqMax(pname(s), n, eqMaxN(s)) : '');
+  if (w) return w;
+  if (nem()) return nSelWhy(s);
+  return !pve() && PK().tac && !tacName(s) ? SSL.needTac(pname(s)) : '';
+}
+/* is the selection of this player finished? A secret one counts when it was confirmed */
+const ssDone = s => (ssSecret() && ssHuman(s) ? ssOk(s) : !ssWhy(s));
+/* The kill teams are selected in the step of the game that asks for it (lateSel). The Nemesis missions depend on the kill teams: there it is part of the setup */
+const ssNow = () => !lateSel() || (!!g() && g().step === 'pre-select');
+/* one line for each player: finished or not, and the button that opens the own section. In frames until both are done */
+function ssRows() {
+  const now = ssNow(),
+    L = [0, 1].map(s => [s, ssDone(s)]),
+    all = L.every(x => x[1]);
+  return `<div class="box ssel${now && !all ? ' need' : ''}"><h3>${now ? SSL.selT() : SSL.teams}</h3>${now ? `<p class="sm">${all ? SSL.selAll() : SSL.selS()}</p>` : ''}${L.map(([s, d]) => {
+    const n = ssHuman(s) ? pname(s) : 'NPOs',
+      b = now && !d;
+    return `<div class="ssr" data-ssr="${s}"><b style="color:${col(s)}">${esc(n)}</b><span class="chip${now && d ? ' on' : ''}">${now ? SSL[(d ? 'stOk' : 'stOpen') + (ssSecret() ? '' : '0')] : esc(ssHuman(s) || nem() ? tname(s) : 'NPOs')}</span><button type="button" class="${b ? 'pri' : ''}" data-a="ss-go" data-v="${s}">${b ? SSL.selBtn : now ? SSL.selEd : SSL.selOp}</button></div>${now ? ssLegalNote(s) : ''}`;
+  }).join('')}</div>`;
 }
 function ssApply() {
   const root = $('setup');
@@ -110,12 +111,7 @@ function ssApply() {
   const secs = [...root.querySelectorAll('[data-ss]')];
   if (secs.length < 3) return;
   const tab = ssTab(),
-    sec = ssSecret(),
-    md = modeDef();
-  const lab = k => {
-    const el = root.querySelector('[data-ss=' + k + '] h2');
-    return el ? el.textContent : k;
-  };
+    sec = ssSecret();
   if (sec)
     root.querySelectorAll('select[data-nf=nst]').forEach(sl => {
       const s = +sl.dataset.s,
@@ -128,67 +124,41 @@ function ssApply() {
         tg.after(b);
       }
     });
-  const badge = k => {
-    if (k === 'gen') return '';
-    const i = +k[1];
-    if (!sec || !ssHuman(i)) return '';
-    return ssOk(i) ? '✓' : '🔒';
-  };
-  const bar = document.createElement('div');
-  bar.className = 'sstabs';
-  bar.setAttribute('role', 'tablist');
-  bar.setAttribute('aria-label', SSL.tabs);
-  bar.innerHTML = ['gen', 'p0', 'p1']
-    .map(
-      (k, n) =>
-        `<button type="button" role="tab" aria-selected="${tab === k}" class="${tab === k ? 'on' : ''}" data-a="ss-tab" data-v="${k}" style="--c:${k === 'gen' ? 'var(--mut)' : col(+k[1])}"><span class="ssn">${n + 1}</span><span class="ssl">${esc(k === 'gen' ? SSL.gen : lab(k))}</span>${badge(k) ? `<span class="sst">${badge(k)}</span>` : ''}</button>`,
-    )
-    .join('');
-  root.insertBefore(bar, root.firstChild);
   secs.forEach(x => (x.hidden = x.dataset.ss !== tab));
-  const gsec = root.querySelector('[data-ss=gen]');
   {
     const pk = root.querySelector('select[data-f=pack]');
-    if (md.pack && pk && pk.closest('label')) pk.closest('label').hidden = true;
+    if (modeDef().pack && pk && pk.closest('label')) pk.closest('label').hidden = true;
   }
-  if (md.secret) {
-    const d = document.createElement('div');
-    d.className = 'box';
-    d.innerHTML = `<div class="row"><label class="ckl"><input type="checkbox" data-ssk="secret" ${sec ? 'checked' : ''}> <b>${SSL.secret}</b></label>${ib('su|sec', 'Explain the secret selection')}</div>${sec ? `<p class="row">${[0, 1].map(i => `<span class="chip" style="border-color:${col(i)}">${esc(pname(i))}: ${ssOk(i) ? SSL.stOk : SSL.stOpen}</span>`).join(' ')}</p>` : ''}`;
-    gsec.appendChild(d);
-  }
-  const nb = (k, t, c) => `<button type="button" class="${c || ''}" data-a="ss-tab" data-v="${k}">${t}</button>`;
   if (tab === 'gen') {
-    gsec.insertAdjacentHTML('beforeend', `<div class="row ssnext">${nb('p0', SSL.next(esc(lab('p0'))), 'pri')}</div>`);
+    if (!lateSel() || (g() && g().step !== 'pre-setup')) root.querySelector('[data-ss=gen]').insertAdjacentHTML('beforeend', ssRows());
     return;
   }
+  /* the section of one player: its only ways out are "Done" and back */
+  const nav = root.querySelector('.nav');
+  if (nav) nav.hidden = true;
   const i = +tab[1],
-    ps = root.querySelector('[data-ss=' + tab + ']');
+    ps = root.querySelector('[data-ss=' + tab + ']'),
+    toG = !!g() && lateSel(),
+    back = `<button type="button" data-a="${toG ? 'back' : 'ss-tab'}" data-v="gen">${toG ? SSL.backG : SSL.back}</button>`;
   if (sec && ssHuman(i) && SS_OPEN !== i) {
     ps.hidden = true;
     const cv = document.createElement('div');
     cv.className = 'sscover';
     cv.style.setProperty('--c', col(i));
-    cv.innerHTML = `<div class="sslock" aria-hidden="true">🔒</div><h2>${esc(lab(tab))}</h2><p>${SSL.handTo(esc(pname(i)))}</p>${ssOk(i) ? `<p class="sm">${SSL.done}</p>` : ''}<button class="pri" type="button" data-a="ss-open" data-v="${i}">${SSL.open(esc(pname(i)))}</button>`;
+    cv.innerHTML = `<div class="sslock" aria-hidden="true">🔒</div><h2>${esc(pname(i))}</h2><p>${SSL.handTo(esc(pname(i)))}</p>${ssOk(i) ? `<p class="sm">${SSL.done}</p>` : ''}<button class="pri" type="button" data-a="ss-open" data-v="${i}">${SSL.open(esc(pname(i)))}</button>${back}`;
     ps.after(cv);
     return;
   }
-  if (lateSel() && !g()) ps.querySelector('h2').insertAdjacentHTML('afterend', `<p class="hint">${SSL.later}</p>`);
-  if (sec && ssHuman(i)) {
-    ps.querySelector('h2').insertAdjacentHTML('afterend', `<p class="sshint">${SSL.priv(esc(pname(1 - i)))}</p>`);
-    const w = ssWarn(i);
-    ps.insertAdjacentHTML(
-      'beforeend',
-      `<div class="sslockbar">${w ? `<p class="hint" style="color:#ffb4ab">${esc(w)}</p>` : ''}<button type="button" class="pri" data-a="ss-done" data-v="${i}">${i === 0 && ssHuman(1) ? SSL.doneNext(esc(pname(1))) : SSL.doneEnd}</button></div>`,
-    );
-  } else {
-    const w = ssHuman(i) ? ssWarn(i) : '';
-    ps.insertAdjacentHTML(
-      'beforeend',
-      `${w ? `<p class="hint" style="color:#ffb4ab">${esc(w)}</p>` : ''}<div class="row ssnext">${i === 0 ? nb('p1', SSL.next(esc(lab('p1'))), 'pri') : nb('gen', SSL.back)}</div>`,
-    );
-  }
+  const h2 = ps.querySelector('h2'),
+    w = ssHuman(i) ? ssWarn(i) : '';
+  if (sec && ssHuman(i)) h2.insertAdjacentHTML('afterend', `<p class="sshint">${SSL.priv(esc(pname(1 - i)))}</p>`);
+  ps.insertAdjacentHTML(
+    'beforeend',
+    `<div class="sslockbar">${w ? `<p class="hint" style="color:#ffb4ab">${esc(w)}</p>` : ''}<div class="row">${back}<button type="button" class="pri" data-a="ss-done" data-v="${i}">${!sec || !ssHuman(i) ? SSL.doneOk : ssNext(i) != null ? SSL.doneNext(esc(pname(1 - i))) : SSL.doneEnd}</button></div></div>`,
+  );
 }
+/* one device: who selects in secret after player i, null = nobody */
+const ssNext = i => (ssNow() && ssSecret() && ssHuman(1) && !ssOk(1 - i) ? 1 - i : null);
 function ssDirty(t) {
   if (!t || !t.closest) return;
   const x = t.closest('[data-ss^="p"]');
@@ -206,7 +176,11 @@ document.addEventListener(
     if (!a.startsWith('ss-')) {
       if (!/^(info|info-x|info-back|ss-)/.test(a)) ssDirty(t);
       if (a === 'tosetup' || a === 'back' || a === 'start') SS_OPEN = null;
-      if (a === 'start' && ssSecret() && !lateSel() && !setupProblem()) setTimeout(() => toast(SSL.revealed), 50);
+      if (a === 'start' && !setupProblem()) {
+        /* a new game: both select again */
+        if (lateSel()) S.cfg.ok = [false, false];
+        else if (ssSecret()) setTimeout(() => toast(SSL.revealed), 50);
+      }
       if (a === 'newgame') {
         S.cfg.ok = [false, false];
         S.stab = 'gen';
@@ -220,19 +194,16 @@ document.addEventListener(
       SS_OPEN = null;
     } else if (a === 'ss-open') SS_OPEN = +v;
     else if (a === 'ss-done') {
-      const i = +v;
+      const i = +v,
+        w = ssNow() ? ssWhy(i) : '',
+        n = ssNext(i);
+      if (w) return toast(w);
       S.cfg.ok = Array.isArray(S.cfg.ok) ? S.cfg.ok : [false, false];
       S.cfg.ok[i] = true;
       SS_OPEN = null;
-      S.stab = i === 0 && ssHuman(1) && !ssOk(1) ? 'p1' : 'gen';
-      const G = g();
-      if (G && G.step === 'pre-select' && lateSel()) {
-        const o = 1 - i;
-        if (!ssOk(o)) {
-          S.stab = 'p' + o;
-        } else S.view = 'game';
-      }
-      toast(SSL.hidden(pname(i)));
+      S.stab = n == null ? 'gen' : 'p' + n;
+      if (g() && lateSel() && n == null) S.view = 'game';
+      if (ssSecret() && ssHuman(i)) toast(SSL.hidden(pname(i)));
     }
     toTop();
     render();
@@ -240,37 +211,14 @@ document.addEventListener(
   true,
 );
 document.addEventListener('input', e => ssDirty(e.target), true);
-document.addEventListener(
-  'change',
-  e => {
-    const t = e.target;
-    if (t.dataset && t.dataset.ssk === 'secret') {
-      S.cfg.secret = t.checked;
-      SS_OPEN = null;
-      render();
-      e.stopPropagation();
-      return;
-    }
-    ssDirty(t);
-  },
-  true,
-);
+document.addEventListener('change', e => ssDirty(e.target), true);
 /* critical checks before the next step (kept to rule-relevant decisions only) */
 function ssAdv() {
   const G = g();
   if (!G || nem()) return '';
   const P = PK();
   if (G.step === 'pre-setup') return mapWhy() || (!pve() && P.crit && P.crit.length && !S.cfg.crit ? SSL.needCrit : '') || dzWhy();
-  if (pve()) return '';
-  if (G.step === 'pre-select' && lateSel()) {
-    const w = ssSelAdv();
-    if (w) return w;
-  }
-  if (G.step === 'pre-select' && P.tac) {
-    const m = [0, 1].filter(x => !tacName(x));
-    if (m.length) return SSL.needTac(m.map(pname).join(' & '));
-  }
-  return '';
+  return G.step === 'pre-select' ? ssSelAdv() : '';
 }
 function ssCritPick() {
   const C = S.cfg,

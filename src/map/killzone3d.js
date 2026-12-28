@@ -9,6 +9,7 @@ const K = (() => {
     dHit = [];
   let dims = false,
     meas = false,
+    placing = null /* how it was drawn, in pixels: {lab: name [x, y, w, h], at: its middle, foot: outline, area: distance of its rule} (tools/test-placing.cjs) */,
     PL = null /* the thing that is being placed (rules/placing): {s, k, M, x, y, z, r, lv: chosen level, fz: height set with the arrows up and down (undefined = it stands on a surface), back: from the step} */,
     PLst = 0.1 /* inches per press of an arrow button */,
     dragP = null,
@@ -801,8 +802,8 @@ const K = (() => {
           });
       });
     }
-    /* the area its rule covers */
-    if (M.r) {
+    /* the area its rule covers; while it is being placed: placeNow */
+    if (M.r && !act) {
       const f = () => {
         if (!M.oval) return ring(m.x, m.y, (M.R || PLR) + M.r, M.col, 2, [6, 5], z);
         cx.strokeStyle = M.col;
@@ -879,6 +880,7 @@ const K = (() => {
   /* symbol of a thing in the colour of its player: on a marker, above a terrain feature */
   function thingSym(o) {
     if (o.M.op) return opSym(o);
+    if (o.act) return placeNow(o);
     const { m, M, act } = o,
       id = thingId(m, M),
       z = m.z || 0,
@@ -902,8 +904,108 @@ const K = (() => {
     mTags.push([x, y, b, b, id]);
     if (!act) dHit.push([...proj([m.x, m.y, z + 0.3]).slice(0, 2), id]);
   }
+  /* the thing that is being placed: its exact place stays free. A marker has its symbol on the spot, terrain shows its true outline; around it the
+     distance of its rule (M.r, M.rg), and the name above everything. The place of all this is kept free first, o.now draws it at the end */
+  function placeNow(o) {
+    const { m, M } = o,
+      z = m.z || 0,
+      rg = M.r || (M.rg && M.rg[0]) || 0,
+      top = M.b ? M.b[2] : M.oval ? M.h0 : 0.32,
+      px = (P, h) => P.map(p => proj([p[0], p[1], h]).slice(0, 2)),
+      foot = px(thingOut(m, M, 0.06), z + (ortho || !M.b ? top : 0.04)),
+      area = rg ? px(plRound(thingOut(m, M, 0), rg), z + 0.04) : [],
+      c = proj([m.x, m.y, z + (ortho ? 0 : top)]),
+      R = M.b ? 0 : 11,
+      all = foot.concat(area, M.b && !ortho ? px(thingOut(m, M, 0), z + top) : [], R ? [[c[0] - R, c[1] - R], [c[0] + R, c[1] + R]] : []),
+      [x0, x1] = [Math.min, Math.max].map(f => f(...all.map(p => p[0]))),
+      [y0, y1] = [Math.min, Math.max].map(f => f(...all.map(p => p[1]))),
+      P = symPath(M.sym),
+      h = 20,
+      i = P ? 20 : 0;
+    cx.font = '700 12px Barlow,sans-serif';
+    const w = cx.measureText(M.n).width + 12 + i,
+      X = clamp(c[0] - w / 2, 2, Math.max(2, W - w - 2)),
+      up = y0 - h - 7 >= 0,
+      Y = up ? y0 - h - 7 : Math.min(H - h - 2, y1 + 7);
+    labs.push([X, Y, w, h, 1], [x0, y0, x1 - x0, y1 - y0, 1]);
+    placing = { lab: [X, Y, w, h], at: c.slice(0, 2), foot, area };
+    o.now = () => {
+      const line = (Q, st, lw, dash) => {
+          cx.beginPath();
+          Q.forEach((p, j) => cx[j ? 'lineTo' : 'moveTo'](p[0], p[1]));
+          cx.closePath();
+          cx.setLineDash(dash || []);
+          cx.strokeStyle = st;
+          cx.lineWidth = lw;
+          cx.stroke();
+          cx.setLineDash([]);
+        },
+        [bg, fg] = TGC(m.s);
+      if (rg) {
+        line(area, 'rgba(20,18,14,.75)', 4);
+        cx.fillStyle = 'rgba(255,255,255,.13)';
+        cx.fill();
+        line(area, '#fff', 1.8, [6, 4]);
+      }
+      line(foot, 'rgba(20,18,14,.8)', 4);
+      line(foot, '#fff', 2);
+      cx.textAlign = 'center';
+      /* the symbol, its middle is the middle of the marker */
+      if (!M.b) {
+        cx.beginPath();
+        cx.arc(c[0], c[1], R, 0, 7);
+        cx.fillStyle = bg;
+        cx.fill();
+        cx.strokeStyle = '#fff';
+        cx.lineWidth = 2;
+        cx.stroke();
+        cx.fillStyle = cx.strokeStyle = fg;
+        if (P) drawSym(P, c[0] - 7.5, c[1] - 7.5, 15);
+        else {
+          cx.font = '700 11px Barlow,sans-serif';
+          cx.fillText(String(M.sym || M.n).slice(0, 2), c[0], c[1] + 4);
+        }
+      }
+      /* the distance, on the line */
+      if (rg) {
+        const t = rg + '"',
+          q = area.reduce((a, b) => (b[0] > a[0] ? b : a)),
+          tw = 20,
+          tx = Math.min(q[0] + 3, W - tw - 2);
+        cx.fillStyle = 'rgba(18,20,17,.92)';
+        cx.fillRect(tx, q[1] - 8, tw, 16);
+        cx.fillStyle = '#fff';
+        cx.font = '700 12px Barlow,sans-serif';
+        cx.fillText(t, tx + tw / 2, q[1] + 4);
+      }
+      /* the name, with a line to the thing */
+      const e = up ? [Y + h, y0] : [Y, y1];
+      cx.strokeStyle = '#fff';
+      cx.lineWidth = 1.5;
+      cx.beginPath();
+      cx.moveTo(c[0], e[0]);
+      cx.lineTo(c[0], e[1]);
+      cx.stroke();
+      cx.fillStyle = bg;
+      cx.fillRect(X, Y, w, h);
+      cx.strokeRect(X, Y, w, h);
+      cx.fillStyle = cx.strokeStyle = fg;
+      if (P) drawSym(P, X + 5, Y + 3, 14);
+      cx.font = '700 12px Barlow,sans-serif';
+      cx.fillText(M.n, X + i + (w - i) / 2, Y + 14.5);
+    };
+  }
+  /* the line at the distance k around the outline P: round at the corners, as it is measured */
+  const plRound = (P, k) =>
+    Array.from({ length: 72 }, (_, i) => {
+      const a = (i * Math.PI) / 36,
+        u = [Math.cos(a), Math.sin(a)],
+        q = P.reduce((b, p) => (p[0] * u[0] + p[1] * u[1] > b[0] * u[0] + b[1] * u[1] + 1e-9 ? p : b));
+      return [q[0] + u[0] * k, q[1] + u[1] * k];
+    });
   /* its name beside the symbol, while there is room; always when it is selected or being placed. An operative: order, name, wounds as a line */
-  function thingName({ m, M, act, t }) {
+  function thingName({ m, M, act, t, now }) {
+    if (now) return now();
     const id = thingId(m, M),
       on = act || sel === id,
       o = M.op,
@@ -1479,7 +1581,7 @@ const K = (() => {
     overlay();
     if (PL) drawGrip();
     if (L.empty && !things.length) {
-      const msg = mapNone() ? 'No map' : 'No map selected yet';
+      const msg = 'No map selected yet';
       cx.fillStyle = 'rgba(18,20,17,.8)';
       cx.font = '600 18px Barlow,sans-serif';
       const w = cx.measureText(msg).width + 24;
@@ -2005,6 +2107,8 @@ const K = (() => {
     },
     grip: () => gripPx(),
     tags: () => mTags.slice(),
+    /* how the thing that is being placed was drawn */
+    now: () => PL && placing,
     marks: () => mkNow(),
     sel: () => sel,
     setSel: v => {

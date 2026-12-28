@@ -72,6 +72,22 @@ const ok = (c, t) => { n++; if (!c) throw Error(t); };
   ok(!(await p.locator('#appmenu').textContent()).match(/testing/i), 'testing mode still in the menu');
   await p.click('#appmenu summary');
 
+  /* ---- a chosen weapon is recognised at once, also after operatives were exchanged ---- */
+  await ev(`(() => { S.g = null; S.cfg.mode = 'pvp'; S.cfg.pack = 'ao26'; S.cfg.ok = [false, false]; setTeam(0, 'angel-of-death'); S.cfg.p[0].roster = []; S.view = 'setup'; startGame(); enter('pre-select'); render(); })()`);
+  ok((await p.locator('#step .ssel.need .pri').count()) === 2, 'the selection is not highlighted');
+  await p.click('#step [data-a=ss-go][data-v="0"]'); await p.click('[data-a=ss-open]');
+  const lo = () => p.locator('#setup select[data-f=lo]'), red = () => p.$$eval('#setup select[data-f=lo]', l => l.filter(e => e.style.borderColor).length);
+  const add = async k => p.click(`#setup [data-a=radt][data-k=${k}]:not([data-d])`);
+  await add('asg'); for (let j = 0; j < 5; j++) await add('iw');
+  await lo().nth(0).selectOption('Plasma pistol');
+  ok((await lo().nth(1).inputValue()) === 'Chainsword' && (await lo().nth(1).locator('option').count()) === 2, 'the second weapon does not follow the first one');
+  for (let j = 2; j < 7; j++) { await lo().nth(j).selectOption({ index: 1 }); ok((await red()) === 6 - j, 'a chosen weapon is still marked as missing'); }
+  ok(!/Weapons not selected/.test(await p.innerText('#setup')), 'the note about missing weapons stays');
+  await p.click('#setup [data-a=radt][data-k=iw][data-d]'); await add('iw');
+  ok((await red()) === 1 && /Weapons not selected/.test(await p.innerText('#setup')), 'the new operative has no weapon yet');
+  await lo().last().selectOption({ index: 2 });
+  ok(!(await red()) && !/Weapons not selected/.test(await p.innerText('#setup')), 'weapon of an exchanged operative not recognised');
+
   /* ---- only the current rules, no marks of changed ones (Herbert, 26 Dec 2026) ---- */
   await ev(`showInfo('eq|stun')`);
   ok(!/Before:|Changed /.test(await p.textContent('#info-b')), 'the pop-up shows an old rule');

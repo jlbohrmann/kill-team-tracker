@@ -1,7 +1,7 @@
 /* map/mini-map: Which maps a game offers, small pictures of them (choice of the map and of the drop zone), and which player has which side */
 /* ---------- which maps belong to this game ---------- */
 /* Approved Ops: the official maps of the pack, map 1 is selected until another one is chosen (effLay). Nemesis: the map of the mission. Preliminary Ops,
-   the Joint Ops of the Core Book and packs without maps for this killzone: every official map can be chosen, or 'none', and nothing is selected before */
+   the Joint Ops of the Core Book and packs without maps for this killzone: every official map can be chosen, and nothing is selected before */
 const mapAny = () => !nem() && (pve() || !OFFX(S.cfg.pack + '-' + S.cfg.kz + '-1'));
 function mapFits(id) {
   const [p, kz] = id.split('-');
@@ -10,8 +10,7 @@ function mapFits(id) {
   return mapAny() ? p !== 'nem' : p === S.cfg.pack;
 }
 const mapSlots = () => laySlots(S.cfg.kz).filter(x => mapFits(x[0]) && OFFX(x[0]));
-const mapNone = () => mapAny() && S.cfg.layout === 'none';
-const mapWhy = () => (effLay() || mapNone() || !mapSlots().length ? '' : 'Choose the map first.');
+const mapWhy = () => (effLay() || !mapSlots().length ? '' : 'Choose the map first.');
 /* ---------- who has which side ---------- */
 /* player on the low side of the map (left or bottom edge), null = not decided; o = player with the orange side of the printed map */
 const lowSide = (L, o) => (o == null || !L.dz ? null : !!L.dz.sw !== (o === 1) ? 1 : 0);
@@ -115,17 +114,15 @@ function mapPick() {
     G.length > 1 ? `<div class="wr" role="group">${G.map(k => `<button type="button" data-a="map-tab" data-v="${k}" class="${k === tab ? 'on' : ''}">${esc(packShort(k))}</button>`).join('')}</div>` : ''
   }<div class="mpg">${l
     .map(([id, n]) => `<button type="button" data-a="map" data-v="${id}" class="mpb${id === cur ? ' on' : ''}" aria-pressed="${id === cur}" aria-label="${esc(n)}">${miniMap(id)}<span>Map ${id.split('-')[2]}</span></button>`)
-    .join('')}</div><div class="row">${l.length > 1 ? '<button type="button" data-a="map-rnd">🎲 Random map</button>' : ''}${
-    mapAny() ? `<button type="button" data-a="map" data-v="none" class="${mapNone() ? 'on' : ''}">No map</button>` : ''
-  }</div></div>`;
+    .join('')}</div>${l.length > 1 ? '<div class="row"><button type="button" data-a="map-rnd">🎲 Random map</button></div>' : ''}</div>`;
 }
 /* setup of the battle: the choice, or the chosen map in one line */
 const mapStep = () =>
-  !MAPCHG && (effLay() || mapNone())
-    ? `<p class="row">Map: <b>${effLay() ? esc(layName(effLay())) : 'none'}</b><button type="button" class="mini" data-a="map-chg">Change map</button></p>`
+  !MAPCHG && effLay()
+    ? `<p class="row">Map: <b>${esc(layName(effLay()))}</b><button type="button" class="mini" data-a="map-chg">Change map</button></p>`
     : mapPick();
 /* a game that goes on without a map: the choice stands in the Killzone tab (otherwise in the setup and in the first step) */
-const mapLate = () => !effLay() && !mapNone() && !!g() && S.view === 'game' && g().step !== 'pre-setup';
+const mapLate = () => !effLay() && !!g() && S.view === 'game' && g().step !== 'pre-setup';
 /* the map of a Nemesis mission: nothing to choose */
 const mapOne = () => (effLay() ? `<div class="mpg one"><div class="mpb">${miniMap(effLay())}</div></div>` : '');
 function mapSet(id) {
@@ -133,8 +130,8 @@ function mapSet(id) {
     keep = MAPCHG && id === (effLay() || S.cfg.layout); // “Change map”, then the same map again
   MAPCHG = false;
   if (keep) return;
-  /* the drop zone was chosen and operatives were placed for the other map */
-  if (G && G.step === 'pre-setup' && (G.dzo != null || posOn().length)) {
+  /* the drop zone was chosen and in an older game operatives were placed for the other map */
+  if (G && G.step === 'pre-setup' && (G.dzo != null || G.ops.flat().some(o => o.at))) {
     push();
     G.dzo = null;
     G.ops.flat().forEach(o => delete o.at);
@@ -157,9 +154,9 @@ function mapNote() {
     nem()
       ? 'Every mission of the Nemesis Dossier has its own map.'
       : pve()
-        ? `The Joint Ops missions of the Core Book have official maps only for Killzone: Gallowdark. For ${kz} you can choose any official map of Approved Ops, or “No map” if you set up the terrain freely.`
+        ? `The Joint Ops missions of the Core Book have official maps only for Killzone: Gallowdark. For ${kz} choose any official map of Approved Ops.`
         : mapAny()
-          ? `Preliminary Ops has no maps for ${kz}. You can choose any official map of Approved Ops, or “No map” if you set up the terrain freely.`
+          ? `Preliminary Ops has no maps for ${kz}. Choose any official map of Approved Ops.`
           : `${esc(PK().n)} contains ${mapSlots().length} maps for ${kz}. Map 1 is selected until you choose another one.`
   }</p><p>Terrain, drop zones and objective markers follow the official maps. The Killzone tab shows the map in 3D and from above.</p>`;
 }
@@ -167,7 +164,7 @@ function mapNote() {
 /* the map and two buttons, red and blue: player w selects, o = player who has the red side now. The value of a button is the player who gets red */
 const sideName = s => `<b style="color:${col(s)}">${esc(pname(s))}</b>`;
 const sidePick = (act, w, o) =>
-  `${effLay() ? `<div class="mpg one"><div class="mpb">${miniMap(effLay())}</div></div>` : ''}<div class="zpk" role="group" aria-label="Side of the map">${[0, 1]
+  `${mapOne()}<div class="zpk" role="group" aria-label="Side of the map">${[0, 1]
     .map(z => {
       const v = z ? 1 - w : w,
         s = o == null ? null : z ? 1 - o : o;
@@ -176,12 +173,11 @@ const sidePick = (act, w, o) =>
     .join('')}</div>`;
 function dzPick() {
   const G = g();
-  if (nem() || !(effLay() || mapNone()) || (!pve() && G.setupWin == null)) return '';
+  if (nem() || !effLay() || (!pve() && G.setupWin == null)) return '';
   const w = pve() ? 0 : G.setupWin;
-  return `<div class="box"><h3>${effLay() ? 'Which side of the map?' : 'Which colour?'}</h3><p class="sm">${pve() ? 'Select your colour.' : `${sideName(w)} has the initiative and selects a colour.`} The other ${effLay() ? 'side' : 'colour'} goes to ${sideName(1 - w)}. The colour of a side is also the colour of its player${pve() ? '; NPOs stay green' : ''}.</p>${sidePick('ss-dz', w, G.dzo)}</div>`;
+  return `<div class="box"><h3>Which side of the map?</h3><p class="sm">${pve() ? 'Select your side.' : `${sideName(w)} has the initiative and selects a side.`} The other side goes to ${sideName(1 - w)}. The colour of a side is also the colour of its player${pve() ? '; NPOs stay green' : ''}.</p>${sidePick('ss-dz', w, G.dzo)}</div>`;
 }
 const dzWhy = () => {
   const G = g();
-  const w = effLay() ? 'side of the map' : 'colour';
-  return nem() || !(effLay() || mapNone()) || G.dzo != null || (!pve() && G.setupWin == null) ? '' : pve() ? `Select your ${w}.` : `${pname(G.setupWin)} (initiative) must select a ${w} first.`;
+  return nem() || !effLay() || G.dzo != null || (!pve() && G.setupWin == null) ? '' : pve() ? 'Select your side of the map.' : `${pname(G.setupWin)} (initiative) must select a side of the map first.`;
 };

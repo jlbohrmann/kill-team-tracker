@@ -24,7 +24,7 @@ function plPanel(P, heights, step) {
   /* size of the base: official, or chosen with − and + */
   const base = M.op ? `<div class="plseg"><span>${posMm(M)}</span>${M.l ? `<span class="plbs">${b('pl-bs', -1, '−', 'aria-label="Smaller base"')}${b('pl-bs', 1, '+', 'aria-label="Larger base"')}</span>` : ''}</div>` : '';
   return `<div class="plh">${plIco(M, P.s)}<b>${esc(M.n)}</b>${plIb(M)}${plWhoTag(P.s)}${P.q ? `<span class="sm mut plsp">${P.n} of ${P.N}</span>` : ''}</div>
- <p class="hint">Tap its place or drag it by the round handle.${M.wall ? ' It always stands against a wall or the edge of a floor.' : ''}</p>
+ <p class="hint">Tap its place or drag it by the round handle.${M.wall ? ' It always stands against a wall or the edge of a floor.' : ''}</p>${M.r || M.rg ? `<p class="sm plrg"><i></i>${M.r || M.rg[0]}": ${esc(M.r ? 'distance of its rule' : M.rg[1])}</p>` : ''}
  <div id="plhint" class="plcs">${plHints(P)}</div>
  <div class="plctl"><div class="plpad" role="group" aria-label="Move">${b('pl-mv', 'u', '↑', 'aria-label="Up"')}${b('pl-mv', 'l', '←', 'aria-label="Left"')}${b('pl-mv', 'd', '↓', 'aria-label="Down"')}${b('pl-mv', 'r', '→', 'aria-label="Right"')}</div>
  <div class="plside">${seg('Step', 'pl-st', step, [[0.1, '0.1"'], [0.5, '0.5"'], [1, '1"']])}${

@@ -5,6 +5,7 @@
    b     [width, depth, height] of a terrain feature in inches; without it the thing is a round marker with the radius R (20 mm),
          or with oval: 1 and d: [length, width] an oval one, h0 = its height
    wall  stands upright against a wall;  r = distance its rule uses, drawn as a circle;  tp = removed in the next Ready step
+   rg    [inches, text]: distance of its rule, only shown while it is being placed
    pick  can be picked up: 1 by the operatives of its player, 2 by all;  lost = picking it up destroys it;  by = operative that carries it from the start
    c     conditions of its place, words of PLCT with their distance in inches;  no = keys that do not count for them;  h = condition that is not on the map
    set   placed before the battle */
@@ -15,14 +16,14 @@ const PLR = 0.4,
    Herbert's list only: light barricade 50 x 10 x 25 high, ammo cache 25 x 13, mines 30 x 13, smoke 36 x 18.
    Estimated from the photos: depth of the heavy barricade 13 mm, heights of ammo cache and mines; Comms Device = a 20 mm marker */
 const PLEQ = {
-  ammo: { n: 'Ammo Cache', sym: 'crate', oval: 1, d: [0.98, 0.51], h0: 0.4, col: '#c9a15a', c: 'own' },
-  comms: { n: 'Comms Device', sh: 'Comms', sym: 'radio', col: '#6fc3b0', c: 'own' },
-  mines: { n: 'Mines', sym: 'mine', oval: 1, d: [1.18, 0.51], h0: 0.16, col: '#e08a3c', c: 'own gap2 door2', on: s => mineOn(s) },
-  razor: { n: 'Razor Wire', sh: 'Wire', sym: 'wire', b: [2.83, 0.4, 1.42], c: 'own floor eq2 door2' },
+  ammo: { n: 'Ammo Cache', sym: 'crate', oval: 1, d: [0.98, 0.51], h0: 0.4, col: '#c9a15a', c: 'own', rg: [1, 'Control range: an operative this close can use the Ammo Cache'] },
+  comms: { n: 'Comms Device', sh: 'Comms', sym: 'radio', col: '#6fc3b0', c: 'own', rg: [1, 'Control range: an operative this close can control the Comms Device'] },
+  mines: { n: 'Mines', sym: 'mine', oval: 1, d: [1.18, 0.51], h0: 0.16, col: '#e08a3c', c: 'own gap2 door2', rg: [1, 'Control range: the first operative this close sets the Mines off'], on: s => mineOn(s) },
+  razor: { n: 'Razor Wire', sh: 'Wire', sym: 'wire', b: [2.83, 0.4, 1.42], c: 'own floor eq2 door2', rg: [1, 'Crossing the wire this close to it counts as 1" more'] },
   lbar: { n: 'Light Barricade', sh: 'Light bar.', x: 2, sym: 'wall', b: [1.97, 0.4, 0.98], c: 'own floor eq2 door2' },
   hbar: { n: 'Heavy Barricade', sh: 'Heavy bar.', sym: 'bricks', b: [1.57, 0.5, 1.77], c: 'dz4 floor eq2 door2' },
   pbar: { n: 'Portable Barricade', sh: 'Portable', sym: 'cart', b: [0.79, 0.63, 1.73], c: 'own floor eq2 door2', mv: 'floor eq2 door2' },
-  ladder: { n: 'Ladder', x: 2, sym: 'ladder', b: [0.79, 0.16, 3.74], wall: 1, c: 'own eq2 door1' },
+  ladder: { n: 'Ladder', x: 2, sym: 'ladder', b: [0.79, 0.16, 3.74], wall: 1, c: 'own eq2 door1', rg: [1, 'Control range: an operative has to be this close to use the ladder'] },
 };
 /* what mission actions (key = action), gambits (gam:) and incapacitated enemies (inc:) of the ops leave behind; x = how many */
 const PLOV = {

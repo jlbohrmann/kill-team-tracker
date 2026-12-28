@@ -33,7 +33,7 @@ const k2State = () => {
   if (K2.m === 'host' && !K2.join) return 'Waiting for the other device…';
   return K2.n ? 'Both devices are connected.' : 'The other device does not answer at the moment. The game goes on when it is back.';
 };
-const k2Me = () => `<p>This device: <b style="color:${col(K2.me)}">${esc(pname(K2.me))}</b> (${pve() ? 'both of you enter everything' : 'Player ' + (K2.me + 1)}). ${pve() ? '' : 'You enter your own operatives, CP, ploys and dice, the other player does the same on the other device.'}</p>`;
+const k2Me = () => `<p>This device: <b style="color:${col(K2.me)}">${K2.me ? 'Player 2' : 'Player 1, sets up the game'}</b>. ${pve() ? 'During the game both of you enter everything.' : 'Each of you enters only the own kill team, CP, ploys and dice.'}</p>${K2.me && !g() ? '<p><b>Player 1 sets up the game.</b> You see the choices here. The game opens on this device as soon as Player 1 starts it.</p>' : ''}`;
 function k2Html() {
   const seg = `<div class="seg" role="group" aria-label="Number of devices">${['One device', 'Two devices'].map((t, i) => `<button type="button" data-k2="${i ? 'two' : 'one'}" class="${!!i === K2.two ? 'on' : ''}" aria-pressed="${!!i === K2.two}">${t}</button>`).join('')}</div>`,
     msg = k2Msg ? `<p class="k2m" role="status">${esc(k2Msg)}</p>` : '';
@@ -43,11 +43,11 @@ function k2Html() {
   else if (!K2.two) h = '';
   else if (!K2N.ready) h = '<p>The online service is not connected yet.</p>';
   else if (!K2.m)
-    h = `<h4>First device</h4><p>Start here, on the device of Player 1. A game in progress comes along.</p><div class="row"><button type="button" class="pri" data-k2="share">Get a code</button></div><h4>Second device</h4><label class="f">Code of the first device<input id="k2in" value="${esc(k2Typing0)}" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. K7F-2QX"></label><div class="row"><button type="button" data-k2="join">Join as Player 2</button></div>`;
+    h = `<h4>Set up a game</h4><p>You are <b>Player 1</b>: you choose the game mode and the map and start the game. A game in progress comes along.</p><div class="row"><button type="button" class="pri" data-k2="share">Get a code</button></div><h4>Join a game</h4><p>You are <b>Player 2</b>: enter the code that Player 1 sees.</p><label class="f">Code, 6 digits<input id="k2in" value="${esc(k2Typing0)}" maxlength="7" inputmode="numeric" autocomplete="off" placeholder="e.g. 274953"></label><div class="row"><button type="button" data-k2="join">Join as Player 2</button></div>`;
   else {
     h = `<p class="k2l ${K2.on && !K2.err && (K2.n || K2.m === 'watch') ? 'on' : ''}">${esc(k2State())}</p>`;
-    if (K2.m === 'host' && !K2.join) h += `<p>On the other device: scan the QR code, or select “Two devices” there and enter the code.</p><div class="k2c">${k2Show(K2.code)}</div><div class="k2q">${k2Qr(K2LINK + '#' + K2.code)}</div><div class="row"><button type="button" data-k2="copy">Copy link</button></div>`;
-    else h += `<p class="sm">Code: <b>${k2Show(K2.code)}</b></p>`;
+    if (K2.m === 'host' && !K2.join) h += `<p>On the other device: scan the QR code, or select “Two devices” there and enter the code.</p><div class="k2c">${K2.code}</div><div class="k2q">${k2Qr(K2LINK + '#' + K2.code)}</div><div class="row"><button type="button" data-k2="copy">Copy link</button></div>`;
+    else h += `<p class="sm">Code: <b>${K2.code}</b></p>`;
     if (K2.old) h += '<p>The two devices use different versions of the app. Close and open it on both.</p>';
     if (K2.m !== 'watch' && K2.got) h += k2Me();
     if (k2Two()) h += `<label class="ckl"><input type="checkbox" data-k2c="both" ${K2.both ? 'checked' : ''}> Enter for both players on this device, for example when the other battery is empty</label>`;
@@ -64,9 +64,7 @@ function k2Setup() {
   b.id = 'k2b';
   b.innerHTML = k2Html();
   /* at the top, below the heading */
-  const sec = gen.querySelector('[data-ssk=secret]');
   gen.insertBefore(b, gen.children[1] || null);
-  if (sec) sec.closest('.box').hidden = k2Two();
   if (K2.m === 'guest' || K2.m === 'watch') document.querySelectorAll('#setup [data-a=resetall]').forEach(x => (x.hidden = true));
 }
 function k2Draw() {
@@ -84,11 +82,11 @@ function k2Draw() {
   let l = $('k2menu');
   if (!l) $('mn-new').after((l = Object.assign(document.createElement('button'), { id: 'k2menu', type: 'button' })));
   l.dataset.k2 = 'open';
-  l.textContent = K2.m ? 'Two devices: ' + (K2.on && !K2.err ? (K2.n || K2.m === 'watch' ? 'connected' : 'waiting') : 'no connection') + ' (' + k2Show(K2.code) + ')' : 'Play on two devices';
+  l.textContent = K2.m ? 'Two devices: ' + (K2.on && !K2.err ? (K2.n || K2.m === 'watch' ? 'connected' : 'waiting') : 'no connection') + ' (' + K2.code + ')' : 'Play on two devices';
 }
 function k2Enter() {
   const c = k2Clean(($('k2in') || {}).value || '');
-  if (c.length !== 6 || [...c].some(x => !K2ABC.includes(x))) return k2Say('A code has 6 letters and digits, without 0, O, 1, I and L.');
+  if (!k2IsCode(c)) return k2Say('A code has 6 digits, from 2 to 9.');
   k2Msg = k2Typing0 = '';
   if (document.activeElement) document.activeElement.blur();
   k2Join(c);
@@ -155,54 +153,31 @@ const k2Block = e => {
   e.stopImmediatePropagation();
   if (e.type === 'click') e.preventDefault();
   else render();
-  if (bad !== 'ok') toast(w ? 'You are watching. The two players make the entries.' : bad || `${pname(o)} enters this on the other device.`);
+  if (bad !== 'ok') toast(w ? 'You are watching. The two players make the entries.' : bad || (k2Gen(el) ? 'Player 1 sets up the game on the other device.' : `${pname(o)} enters this on the other device.`));
 };
 ['click', 'input', 'change'].forEach(k => addEventListener(k, k2Block, true));
 /* "Done" in the own section: '' is never returned, 'ok' = confirmed */
 function k2Done() {
   const s = K2.me,
-    p = S.cfg.p[s];
-  if (!p.roster.length) return SSL.needOps(pname(s));
-  if (eqCount(p.equip || {}) > eqMaxN(s)) return SSL.eqMax(pname(s), eqCount(p.equip), eqMaxN(s));
-  if (frProblem0()) {
-    const w = k2Hush(frProblem0);
-    if (w) return w;
-  }
-  if (PK().tac && ML(S.cfg.mode) === 'pvp' && !tacName(s)) return 'Select your Tac Op first. It stays hidden until its reveal.';
-  if (ML(S.cfg.mode) === 'nvs' && S.cfg.nv === 'strat' && !+S.cfg.nst[s]) return 'Select your strategy first.';
-  if (ML(S.cfg.mode) === 'nvs' && nemOn(s) && nemErr(nemGet(s))) return nemErr(nemGet(s), 'Your Nemesis');
+    w = ssNow() ? ssWhy(s) : '';
+  if (w) return w;
   S.cfg.ok = [0, 1].map(i => i === s || !!(S.cfg.ok || [])[i]);
   S.stab = 'gen';
-  if (g()) S.view = 'game';
+  if (g() && lateSel()) S.view = 'game';
   toTop();
   render();
-  toast(k2AllOk() ? 'Both selections are revealed.' : 'Your selection is confirmed. The other player sees it when both have confirmed.');
+  if (ssNow()) toast(k2AllOk() ? 'Both selections are revealed.' : 'Your selection is confirmed. The other player sees it when both have confirmed.');
   return 'ok';
 }
 const k2AllOk = () => ssOk(0) && ssOk(1);
-/* runs f as if the other kill team, whose selection is still secret, had nothing to complain about */
-function k2Hush(f) {
-  const p = S.cfg.p,
-    o = 1 - K2.me,
-    x = p[o];
-  p[o] = { ...x, team: '' };
-  try {
-    return f();
-  } finally {
-    p[o] = x;
-  }
-}
-
 /* ---------- hooks into the app ---------- */
 const lsSet0 = ls.set,
   save0 = save,
   render0 = render,
   start0 = start,
-  ssSecret0 = ssSecret,
   ssApply0 = ssApply,
+  ssRows0 = ssRows,
   ssSelAdv0 = ssSelAdv,
-  frProblem0 = frProblem,
-  setupProblem1 = setupProblem,
   tacName0 = tacName;
 /* the game of the first device is not saved over the own one of this device */
 ls.set = (k, v) => {
@@ -215,13 +190,6 @@ save = () => {
 };
 /* each player selects on the own device, in secret from the other one */
 const k2Sec = () => k2Two() && !!modeDef().secret;
-ssSecret = () => k2Sec() || ssSecret0();
-frProblem = () => (k2Sec() && !k2AllOk() ? k2Hush(frProblem0) : frProblem0());
-setupProblem = () => {
-  if (!k2Sec() || lateSel()) return setupProblem1();
-  const l = [0, 1].filter(s => !ssOk(s));
-  return l.length ? l.map(pname).join(' and ') + (l.length > 1 ? ' have' : ' has') + ' not confirmed the selection yet.' : setupProblem1();
-};
 ssSelAdv = () => {
   if (!k2Sec()) return ssSelAdv0();
   const l = [0, 1].filter(s => !ssOk(s));
@@ -231,16 +199,31 @@ ssSelAdv = () => {
 /* the stand-in for a hidden Tac Op is never shown */
 tacName = s => (S.cfg.p[s] && S.cfg.p[s].h && g() && (g().over || g().tacRev[s]) ? 'Hidden' : tacName0(s));
 ssApply = () => {
-  if (k2Sec()) SS_OPEN = ssTab() === 'p' + K2.me && !ssOk(K2.me) ? K2.me : SS_OPEN === K2.me ? K2.me : null;
+  if (k2Sec()) {
+    /* there is no way to the section of the other player */
+    if (ssTab() === 'p' + (1 - K2.me)) S.stab = 'gen';
+    SS_OPEN = K2.me;
+  }
   ssApply0();
   if (!k2Sec()) return;
-  const cv = document.querySelector('#setup .sscover'),
-    s = ssTab() === 'gen' ? -1 : +ssTab()[1];
-  if (cv && s !== K2.me) cv.innerHTML = `<div class="sslock" aria-hidden="true">🔒</div><h2>${esc(pname(s))}</h2><p>${esc(pname(s))} selects on the other device: ${ssOk(s) ? '<b>confirmed ✓</b>' : 'not confirmed yet'}.</p><p class="sm">You see the selection when both have confirmed.</p>`;
   const hint = document.querySelector('#setup .sshint'),
     done = document.querySelector('#setup [data-a=ss-done]');
   if (hint) hint.textContent = '🔒 This stays on your device until both of you have confirmed.';
   if (done) done.textContent = '✓ Confirm my selection';
+};
+/* the lines of the selection: the own button, and whether the other player is done */
+ssRows = () => {
+  const h = ssRows0();
+  if (!k2Sec()) return h;
+  const b = document.createElement('div'),
+    o = 1 - K2.me,
+    x = (b.innerHTML = h) && b.querySelector(`[data-ssr="${o}"]`);
+  x.querySelector('button').remove();
+  if (ssNow()) x.querySelector('.chip').textContent = ssOk(o) ? 'finished ✓' : 'still selecting on the other device';
+  const t = b.querySelector('p.sm');
+  if (ssNow() && !k2AllOk()) t.textContent = ssOk(K2.me) ? `You are done. Waiting for ${pname(o)}.` : `Select your own kill team and confirm it. ${pname(o)} does the same on the other device. Both selections are revealed together.`;
+  if (ssNow() && ssOk(K2.me)) b.firstChild.classList.remove('need');
+  return b.innerHTML;
 };
 /* what belongs to the other player is grey; one line says whose turn it is */
 function k2Marks() {
@@ -258,11 +241,13 @@ function k2Marks() {
     if (+x.dataset.s !== K2.me && !K2.both) b.innerHTML = `<p><b>${esc(pname(+x.dataset.s))}</b> chooses in secret on the other device.</p>`;
     else [...b.querySelectorAll('p')].filter(p => /should not look|shouldn't look/.test(p.textContent)).forEach(p => (p.textContent = 'Your choice stays on this device until the reveal.'));
   });
-  st.querySelectorAll('[data-a=ss-go]').forEach(b => (+b.dataset.v === K2.me ? (b.textContent = ssOk(K2.me) ? 'Open again' : 'Select') : b.remove()));
 }
 render = () => {
   render0();
-  if (!$('setup').hidden) k2Setup();
+  if (!$('setup').hidden) {
+    k2Setup();
+    document.querySelectorAll('#setup button,#setup input,#setup select').forEach(e => e.classList.toggle('k2no', k2Gen(e)));
+  }
   if (k2Two()) k2Marks();
   k2Draw();
 };
@@ -273,7 +258,7 @@ start = d => {
   if (h) history.replaceState(null, '', location.pathname + location.search);
   if (K2N.ready && l && l.m === 'host') {
     k2Host(l.code, null, l.join, l.both);
-    if (h && h !== l.code) k2Goto('This device is connected as the first device of another game. End that connection first, then enter the code ' + (h.length === 6 ? k2Show(h) : h) + '.');
+    if (h && h !== l.code) k2Goto('This device is connected as the first device of another game. End that connection first, then enter the code ' + h + '.');
   } else if (K2N.ready && h.length === 6) {
     k2Join(h);
     k2Goto();

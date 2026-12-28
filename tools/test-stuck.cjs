@@ -12,7 +12,7 @@ const TMP = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'ktstuck-')), 'page.
 fs.writeFileSync(TMP, page0.replace(HOOK, () => 'window.__ev = s => eval(s);\n' + HOOK));
 const op = (id, name, tpl) => ({ id, name, tpl, w: 8, apl: 2 });
 const cfg = (mode, x) => ({
-  mode, pack: 'ao26', kz: 'volkus', layout: '', crit: '', mission: 'breach', secret: false, ok: [false, false], nst: [1, 1], nv: 'strat', nm: 'jo1', amb1: 12, nnpo: [{ k: 'guardian' }, { k: 'guardian' }],
+  mode, pack: 'ao26', kz: 'volkus', layout: '', crit: '', mission: 'breach', ok: [mode === 'nvs', mode === 'nvs'], nst: [1, 1], nv: 'strat', nm: 'jo1', amb1: 12, nnpo: [{ k: 'guardian' }, { k: 'guardian' }],
   nem: [0, 1].map(() => (mode === 'nvs' ? { on: true, pre: '', name: '', nick: '', alg: 'IMPERIUM', sz: 'M', beh: 'nG', wp: ['autocannon'], mod: {}, tr: ['armoured'] } : null)),
   npo: [{ id: 'n1', card: 'tb', name: 'Brawler' }, { id: 'n2', card: 'tm', name: 'Marksman' }],
   p: [['Anna', 'angel-of-death', 'cap'], ['Ben', 'plague-marines', 'champ']].map(([name, team, t], i) => ({ name, team, custom: '', tacArch: '', tac: '', tacCustom: '', ct1: 'Hardy', ct2: 'Aggressive', equip: {}, ploys: [], roster: [op(i + 'a', 'Leader', t)] })), ...x,
@@ -23,7 +23,7 @@ const cfg = (mode, x) => ({
   const L = await p0.evaluate(() => window.__ev('({ packs: PACKLIST, mis: Object.keys(MISSIONS), nm: Object.keys(NMIS), nmk: NMIS, T: Object.fromEntries(Object.entries(TD).map(([k, t]) => [k, { n: t.size, ops: t.ops.map(o => [o.k, o.n, o.w, o.apl, o.multi || 1]) }])) })'));
   const jobs = [], only = arg('only', '');
   for (let s = 1; s <= SEEDS; s++) {
-    L.packs.forEach(pack => [true, false].forEach(secret => jobs.push([`pvp ${pack}${secret ? ' secret' : ''}`, s, cfg('pvp', { pack, secret })])));
+    L.packs.forEach(pack => jobs.push([`pvp ${pack}`, s, cfg('pvp', { pack })]));
     L.mis.forEach(mission => jobs.push(['pve ' + mission, s, cfg('pve', { mission })]));
     L.nm.forEach(nm => jobs.push(['njo ' + nm, s, cfg('njo', { nm })], ['nvs ' + nm, s, cfg('nvs', { nm })]));
   }
@@ -75,7 +75,7 @@ const cfg = (mode, x) => ({
         const tac = setup && l.find(e => e.dataset.f === 'tac' && !e.value);
         if (tac) { tac.selectedIndex = 1 + Math.floor(R() * (tac.options.length - 2)); tac.dispatchEvent(new Event('change', { bubbles: true })); continue; }
         /* more than 4 equipment options: a player reads the hint and unticks one (random ticking hardly ever gets back to 4) */
-        const eq = setup && /^Too much equipment/.test(ev('ssEqProblem()')) && pick(e => e.dataset.f === 'eq' && e.checked);
+        const eq = setup && [0, 1].some(i => /^Too much equipment/.test(ev(`ssWhy(${i})`))) && pick(e => e.dataset.f === 'eq' && e.checked);
         if (eq) { eq.click(); continue; }
         const e = (R() < 0.5 && pick(e => /^(next|back|ss-done|ss-open|endact)$/.test(e.dataset.a || ''))) || pick(() => true);
         if (!e) return { stuck: key, why: 'no control: ' + ev('canAdvance()'), all };

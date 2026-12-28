@@ -30,7 +30,7 @@ const NEW = {
     await p.goto('file://' + TMP);
     p.ev = (f, a) => p.evaluate(([s, a]) => window.__ev('(' + s + ')')(a), [String(f), a]);
     await p.ev(([teams, x]) => {
-      Object.assign(S.cfg, { mode: 'pvp', pack: 'ao26', crit: 'Secure', layout: 'ao26-volkus-1', secret: false, ok: [true, true] }, x);
+      Object.assign(S.cfg, { mode: 'pvp', pack: 'ao26', crit: 'Secure', layout: 'ao26-volkus-1', ok: [true, true] }, x);
       teams.forEach((t, i) => {
         setTeam(i, t);
         const p = S.cfg.p[i], T = TD[t];
