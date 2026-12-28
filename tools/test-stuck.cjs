@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Can every game be played to its end with the controls shown on the page? Plays each mode, mission pack and mission with random taps
    on what the current step (or the setup it sends you to) shows, starting without Crit Op, Tac Op, or confirmed selections.
-   Fails when a step cannot be left, or when a selected button looks like the others (selected.cjs).   node tools/test-stuck.cjs [--file F] [--seeds N] (default 1) [--only pvp|pve|njo|nvs] [--list] [--max N] (taps allowed in one step, default 1500: random taps need up to about 620) */
+   Fails when a step cannot be left, or when a selected button looks like the others (selected.cjs).   node tools/test-stuck.cjs [--file F] [--seeds N] (default 1) [--only pvp|pve|njo|nvs] [--list] [--teams all|a,b] [--max N] (taps allowed in one step, default 1500: random taps need up to about 620) */
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs'), os = require('os'), unmarked = require('./selected.cjs');
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i < 0 ? d : process.argv[i + 1]; };
@@ -20,12 +20,23 @@ const cfg = (mode, x) => ({
 (async () => {
   const br = await chromium.launch(), p0 = await br.newPage();
   await p0.goto('file://' + TMP);
-  const L = await p0.evaluate(() => window.__ev('({ packs: PACKLIST, mis: Object.keys(MISSIONS), nm: Object.keys(NMIS), nmk: NMIS })'));
+  const L = await p0.evaluate(() => window.__ev('({ packs: PACKLIST, mis: Object.keys(MISSIONS), nm: Object.keys(NMIS), nmk: NMIS, T: Object.fromEntries(Object.entries(TD).map(([k, t]) => [k, { n: t.size, ops: t.ops.map(o => [o.k, o.n, o.w, o.apl, o.multi || 1]) }])) })'));
   const jobs = [], only = arg('only', '');
   for (let s = 1; s <= SEEDS; s++) {
     L.packs.forEach(pack => [true, false].forEach(secret => jobs.push([`pvp ${pack}${secret ? ' secret' : ''}`, s, cfg('pvp', { pack, secret })])));
     L.mis.forEach(mission => jobs.push(['pve ' + mission, s, cfg('pve', { mission })]));
     L.nm.forEach(nm => jobs.push(['njo ' + nm, s, cfg('njo', { nm })], ['nvs ' + nm, s, cfg('nvs', { nm })]));
+  }
+  /* --teams a,b or all: one game player against player for each of these kill teams, with its operatives, against the next one */
+  const TM = arg('teams', '') === 'all' ? Object.keys(L.T) : arg('teams', '').split(',').filter(Boolean);
+  if (TM.length) {
+    jobs.length = 0;
+    const side = (k, i, p) => Object.assign(p, { team: k, roster: Array.from({ length: L.T[k].n }, (_, j) => L.T[k].ops[j % L.T[k].ops.length]).map(([t, n, w, apl], j) => ({ id: 'p' + i + j, name: n + ' ' + (j + 1), tpl: t, w, apl })) });
+    for (let s = 1; s <= SEEDS; s++) TM.forEach((k, i) => {
+      const c = cfg('pvp', {}), b = TM.length > 1 ? TM[(i + 1) % TM.length] : 'angel-of-death';
+      [k, b].forEach((t, j) => side(t, j, c.p[j]));
+      jobs.push([`${k} : ${b}`, s, c]);
+    });
   }
   if (only) jobs.splice(0, jobs.length, ...jobs.filter(j => new RegExp('^(' + only + ')').test(j[0])));
   await p0.close();

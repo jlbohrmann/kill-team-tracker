@@ -52,7 +52,8 @@ const TEAM_WEAPON_RULES = {
   PSYCHIC: {},
   Ritual: {},
   Drag: {},
-  'Shield*': {},
+  Shield: {}, // Lychguard
+  'Shield*': {}, // stories and ALWAYS in effects.cjs
   'Phase Sweep': {},
   Wreathed: {},
   'Twin Torrent': {},

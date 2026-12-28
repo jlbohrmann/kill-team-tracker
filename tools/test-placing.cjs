@@ -724,7 +724,7 @@ T['operatives: bases in their true size'] = async () => {
   const p = await open({ teams: ['angel-of-death', 'sanctifiers'], step: 'fire' });
   const d = await p.ev(() => {
     const out = {}, G = S.g, o0 = G.ops[0], t0 = S.cfg.p[0].team;
-    Object.keys(TD).forEach(k => { S.cfg.p[0].team = k; G.ops[0] = TD[k].ops.filter((o, i, l) => !/^Gunner \(/.test(o.n) || l.findIndex(x => /^Gunner \(/.test(x.n)) === i).map((o, i) => ({ id: 't' + i, name: o.n, w: 1, mw: 1, tpl: o.k })); out[k] = G.ops[0].map(o => String(Math.round(plFoot(plDef(0, 'op.' + o.id), { x: 5, y: 5 }).r * 2 * 254) / 10)); });
+    Object.keys(TD).forEach(k => { S.cfg.p[0].team = k; G.ops[0] = TD[k].ops.filter((o, i, l) => !/^Gunner \(/.test(o.n) || l.findIndex(x => /^Gunner \(/.test(x.n)) === i).map((o, i) => ({ id: 't' + i, name: o.n, w: 1, mw: 1, tpl: o.k })); out[k] = G.ops[0].map(o => { const D = plDef(0, 'op.' + o.id), r = plFoot(D, { x: 5, y: 5 }).r, mm = v => Math.round(v * 254) / 10; return r ? String(mm(r * 2)) : D.d.map(mm).join('x'); }); });
     G.ops[0] = o0; S.cfg.p[0].team = t0;
     return out;
   });
@@ -1210,7 +1210,7 @@ T['Mine marker of the Death Korps: carried by the Sapper, placed in the battle']
   /* asked for, carried by, the detonator is blocked, button in the list of the Killzone tab: '' none, 'off' only shown, 'on' can be tapped */
   const mine = () => p.ev(() => {
     const M = plDef(0, 'dkmine'), b = document.querySelector('[data-kz="tmk-put"][data-v="0|dkmine"]');
-    return [plDue().some(x => x.M.k === 'dkmine'), (M && (plCarrier(plEnt(0, M)) || {}).name) || '', !!dkCarried(0, S.g.ops[0][0]), b ? (b.disabled ? 'off' : 'on') : ''];
+    return [plDue().some(x => x.M.k === 'dkmine'), (M && (plCarrier(plEnt(0, M)) || {}).name) || '', !!mkCarried(0, S.g.ops[0][0], 'dkmine'), b ? (b.disabled ? 'off' : 'on') : ''];
   });
   for (const st of ['pre-setup', 'pre-select', 'pre-deploy', 'init', 'ready', 'gambit', 'fire']) {
     await p.ev(st => { S.tab = 'kz'; if (st === 'gambit') S.g.init = 0; enter(st); render(); }, st);
