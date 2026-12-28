@@ -158,6 +158,7 @@ function enemies(t, e) {
     if (e.reroll && e.mode === 'fight' && o.k === 'rvpr') return; // Neuropredatory Crest: no re-rolls against it
     if (w && e.reroll && e.mode === 'shoot' && /Piercing [23]/.test(w[6])) return; // with a cover save no dice are left to re-roll
     if (w && /Heavy/.test(w[6]) && e.act) return;
+    if (w && /Wreathed/.test(w[6]) && e.rule === 'Cloud of Flies') return; // nobody is obscured from it
     if (w && /Detonate|Skytorch/.test(w[6])) return; // only after the Mine marker was placed; only for Skytorch Assault
     if (o.k === 'cher' && e.mode === 'shoot' && e.role === 'att') return; // can hardly be selected as a target
     L.push({ team: x.key, op: o.k, w });
