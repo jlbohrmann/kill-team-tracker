@@ -6,7 +6,7 @@ const WCSO = ['wcsd', 'wcst', 'wcsw'],
 const WCBN = [
   ['Incorporeal Sight', 'IS', 'Its ranged weapons have Saturate. When it is shooting, enemy operatives cannot be obscured.'],
   ['Time-Walk', 'TW', '+1" to its Move stat.'],
-  ['Immaterial Flight', 'IF', 'Once per Turning Point, during a Charge or Reposition in its activation it can FLY: instead of moving, set it up again wholly within its Move stat, measured horizontally.'],
+  ['Immaterial Flight', 'IF', 'Once per Turning Point, during a Charge or Reposition in its activation it can fly: instead of moving, set it up again wholly within its Move stat, measured horizontally.'],
   ['Twist of Fate', 'TF', 'Its PSYCHIC ranged weapons have Piercing Crits 1.'],
   ['Echoes from the Warp', 'EW', 'When it counteracts, its order can be changed first.'],
   ['Warp Swell', 'WS', '+1 to the Normal Dmg of its melee weapons.'],

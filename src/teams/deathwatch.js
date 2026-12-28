@@ -310,7 +310,7 @@ addTeam('deathwatch', {
     { n: 'Suffer Not the Alien', m: 'sf', r: 'ad', fp: 'atk', fx: c => ({ wr: facOf(c.xs, c.x) === 'CHAOS' ? { cea: 1 } : { rel: 1 } }) },
     { n: 'Advanced Auspex Scan', m: 's', r: 'a', fp: 'act', fx: { wr: { sat: 1 }, noobs: 1 } },
     { n: 'Storm Shield', m: 's', r: 'd', op: ['dwae'], fx: { prcm: 1 } },
-    { n: 'Shield', m: 'f', r: 'ad', op: ['dwae'], wp: 'storm shield', fx: { bl2: 1 } },
+    { n: 'Shield*', m: 'f', r: 'ad', op: ['dwae'], wp: 'storm shield', fx: { bl2: 1 } },
     { n: 'Adaptive Swordsmanship', m: 'f', r: 'ad', op: ['dwbl'], wp: 'xenophase', fx: { nohit: 1, bs: 1 } },
     { n: 'Brutal Assault', m: 'f', r: 'a', op: ['dwde'], wp: 'thunder hammer', fx: c => ({ wr: c.a && didAct(c.a, 'chg') ? { bru: 1, cea: 1 } : { bru: 1 } }) },
     { n: 'Aggressive Force', m: 'f', r: 'ad', op: ['dwde'], fx: { less: [3, 1, 1] } },

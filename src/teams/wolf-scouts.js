@@ -133,7 +133,7 @@ addTeam('wolf-scouts', {
         'During its activation each operative can perform two Shoot actions or two Fight actions. The second Shoot action costs 1 additional AP if both use a plasma gun or plasma pistol; two PSYCHIC ranged weapons are not possible. Each operative can counteract regardless of its order. If it does so wholly within your STORM, you can change its order first, or change its order instead of an action (it has still counteracted).',
       ],
     ],
-    ast: { n: 'Hunting Astartes', more: '^plasma (gun|pistol)', not: 'psychic', t: 'different weapons: not two PSYCHIC ones; a plasma weapon twice costs 1 additional AP' },
+    ast: { n: 'Hunting Astartes', more: '^plasma (gun|pistol)', not: 'psychic', say: 'Not two PSYCHIC ranged weapons; a plasma weapon for both costs 1 additional AP.' },
     ploys: [
       ['Cloaked by the Storm', 'S', 'Shot at wholly within your STORM: re-roll one defence dice.'],
       ['Tempestuous Wrath', 'S', 'Fighting or retaliating wholly within your STORM (now or at the start of the activation): Balanced.'],
