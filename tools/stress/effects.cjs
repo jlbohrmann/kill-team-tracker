@@ -46,6 +46,9 @@ const ALWAYS = {
     'Warrior Instincts': x => x.op === 'vswa' && x.shoot && x.att && /blaster/.test(x.w.n) && { rules: { accurate: 1 } },
     'Neutron Charge': x => x.op !== 'vsdr' && x.shoot && x.att && /^Neutron/.test(x.w.n) && x.acts && x.acts.length && { rules: { piercing: 1 } },
   },
+  murderwing: {
+    'Frenzied Attack': x => x.op === 'mwcu' && x.fight && { lastStrike: 1 },
+  },
   'nemesis-claw': {
     'Tyrant of the Skinning Pits': x => x.op === 'ncsk' && x.fight && { dmg3: 1 },
     'Appetite for Cruelty': x => x.op === 'ncsc' && x.fight && x.att && x.foeHurt && { rules: { lethal: 4 } },

@@ -97,9 +97,10 @@ module.exports = ({ gam, btn, has }) => {
       const q = '#step select[data-df^="opt.0.r"]';
       s.is(await s.run('options', q), ['', 'bal', 'bru', 'pun', 'sev', 'sho'], 'weapon rules');
       await s.run('select', q, 'bru');
-      s.ok(/Brutal: /.test(await text(s)), 'Brutal is not shown');
       const cp = (await st(s)).cp[0];
-      await fight(s, WIN);
+      let bru = 0;
+      await fight(s, WIN, async () => void (bru += /Weapon has Brutal/.test(await text(s))));
+      s.ok(bru, 'Brutal is not shown');
       s.is([(await s.op(s.b)).dead, (await st(s)).cp[0]], [true, cp + 1], 'incapacitated, CP');
     }],
     ['murderwing.warp', 'Slice the Veil: in the warp, marker and expended in TP 1, arrives in TP 2 with two actions, obscured until the next Ready step', async s => {

@@ -31029,7 +31029,6 @@ addTeam('legion-of-the-damned', {
     },
     ldem: { n: 'Dematerialise', i: 'tf|legion-of-the-damned|1', t: 'Each enemy operative visible to it and within 2" suffers D3 damage (PSYCHIC). Then it is incapacitated.', who: 'foe', many: 1, d: 3 },
     ldma: { n: 'Eternal Martyrs', t: 'Each enemy operative visible to it and within 2" suffers D3 damage (PSYCHIC). After that it suffers D3 damage itself.', who: 'foe', many: 1, d: 3 },
-    ghei: { n: 'Gheist Shells', i: 'fe|legion-of-the-damned|Gheist Shells', t: 'Devastating reaches each other operative visible to and within 1" of the target.', who: 'all', many: 1, p: p => p.c1 },
   },
   FREEFX: {
     'Burning Malice': [['sf', 'a', { rr: ['mal', 'one'] }]],
@@ -31137,9 +31136,6 @@ addTeam('legion-of-the-damned', {
     },
     rrDone: (k, grp, s) => {
       if (k === 'mal') g().ldP[s]--;
-    },
-    shot: (att, o, as, ds, A, X, t) => {
-      if (t && t.ghe && A.C && o) harmAsk('ghei', as, null, { c1: A.C, did: [[o.id, o.name + ': the target itself']] });
     },
     click: (k, t) => ldClick(k, t),
   },

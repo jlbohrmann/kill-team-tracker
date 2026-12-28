@@ -28,21 +28,48 @@ const hidden = (x, n) => x.under && !/^(Burrow|Toxic Lunge)$/.test(n);
 /* operatives with a list of actions: Aquilon Servo-sentry (Machine), Vespid Oversight Drone (Evasive Drone) */
 const ONLY = { aqss: ['dash', 'fb', 'rep', 'sht'], vsdr: ['chg', 'dash', 'fb', 'fgt', 'rep', 'Aerial Guidance'] };
 const never = (x, k) => (ONLY[x.op.k] && !ONLY[x.op.k].includes(k) ? 'not one of its actions' : '');
+/* Astartes. op = only these operatives; no = not these; once = not two Shoot or Fight actions in Turning Point 1 (Pyromortis);
+   ca = these counteract regardless of their order (without it: all of them); two = a second, different action when they counteract, but not Fight and Shoot */
+const SORC = ['wcsd', 'wcst', 'wcsw'];
+const ASTARTES = {
+  [AoD]: {},
+  [PM]: {},
+  deathwatch: { two: () => true },
+  'legion-of-the-damned': { once: 1, ca: ['ldse'] },
+  'phobos-strike-team': {},
+  'scout-squad': { op: ['scse'] },
+  'wolf-scouts': { no: ['wffw'] },
+  legionary: {},
+  'nemesis-claw': {},
+  murderwing: {},
+  warpcoven: { op: SORC.concat('wcgu', 'wcri', 'wcrw'), two: k => SORC.includes(k) },
+};
+const astartes = (team, k) => {
+  const a = ASTARTES[team];
+  return a && !(a.op && !a.op.includes(k)) && !(a.no || []).includes(k) ? a : null;
+};
+const second2 = (x, k) => {
+  const a = astartes(x.team, x.op.k),
+    foul = { sht: 'fgt', fgt: 'sht' }[k];
+  return !!(a && a.two && a.two(x.op.k) && x.n === 1 && !x.done.includes(k) && !x.used.includes(k) && !(foul && x.done.includes(foul)));
+};
 /* May this operative perform action k now? '' = yes, otherwise the reason. x: {team, op, tactics, order, apl, counter, done: [k, ...],
    carry, heavy (move action that is still allowed after a Heavy weapon was used: 'dash', 'rep' or 'none')} */
 function may(x, k, cost) {
   const no = never(x, k);
   if (no) return no;
   const n = a => x.done.filter(y => y === a).length,
-    astartes = /^(angel-of-death|plague-marines)$/.test(x.team),
-    twice = (x.op.k === 'aqss' && !x.counter && k === 'sht') || (x.team === 'raveners' && !x.counter && k === 'fgt') || (astartes && !x.counter && ((k === 'sht' && n('fgt') < 2) || (k === 'fgt' && n('sht') < 2))),
+    ast = astartes(x.team, x.op.k),
+    twice = (x.op.k === 'aqss' && !x.counter && k === 'sht') || (x.team === 'raveners' && !x.counter && k === 'fgt') || (ast && !ast.once && !x.counter && ((k === 'sht' && n('fgt') < 2) || (k === 'fgt' && n('sht') < 2))),
     again = k === 'fgt' && castigates(x),
     c = k === 'fb' && x.team === AoD && x.tactics.includes('Mobile') ? cost.fb - 1 : again ? 0 : cost[k];
   if (hidden(x, k)) return 'underground';
   if (x.counter && x.used.includes('Burrow') && MISSION.includes(k)) return 'Burrow was free';
   if (x.counter) {
-    if (x.n) return 'one action per counteraction';
+    if (x.n && !second2(x, k)) return 'one action per counteraction';
     if (c > 1) return 'costs more than 1AP';
+    const bad = x.done.find(a => (NOT[a] || []).includes(k));
+    if (bad) return 'not after ' + NAME[bad];
   } else {
     if (n(k) >= (twice || again ? 2 : 1)) return 'action restrictions';
     if (x.spent + c > x.apl) return 'not enough AP';
@@ -61,14 +88,26 @@ function may(x, k, cost) {
 const PAIR = {
   [AoD]: { one: w => /bolt/i.test(w[0]), once: () => false, more: w => /^(bolt sniper rifle|heavy bolter)/i.test(w[0]) },
   [PM]: { one: w => /^(bolt pistol|boltgun)$/i.test(w[0]) || /PSYCHIC/i.test(w[6]), once: w => /PSYCHIC/i.test(w[6]), more: () => false },
+  deathwatch: { one: () => true, once: () => false, more: w => /^(aux\. grenade launcher|auxiliary grenade launcher|frag cannon|heavy plasma incinerator|infernus heavy bolter|plasma pistol|stalker bolt rifle)/i.test(w[0]), any: w => /^melta bomb/i.test(w[0]) },
+  'phobos-strike-team': { one: w => /bolt/i.test(w[0]), once: () => false, more: () => false },
+  'scout-squad': { one: w => /shotgun|bolt pistol|boltgun/i.test(w[0]), once: () => false, more: () => false },
+  'wolf-scouts': { one: () => true, once: () => false, more: w => /^plasma (gun|pistol)/i.test(w[0]), not: w => /PSYCHIC/i.test(w[6]) },
+  legionary: { one: w => /^((tainted )?bolt pistol|boltgun)/i.test(w[0]), once: () => false, more: () => false },
+  'nemesis-claw': { one: w => /^((scoped )?bolt pistol|boltgun)/i.test(w[0]), once: () => false, more: () => false },
+  murderwing: { one: w => /^bolt pistol/i.test(w[0]), once: () => false, more: () => false },
+  warpcoven: { one: () => true, once: w => /PSYCHIC/i.test(w[6]), more: w => /^(soulreaper cannon|warpflamer)/i.test(w[0]) },
 };
+/* 1 additional AP for the second of these two weapons */
+const dear = (p, w, y) => (gun(w) === gun(y) && p.more(w)) || (!!p.any && (p.any(w) || p.any(y)));
 const gun = w => w[0].split(' (')[0]; // without the profile
 function second(x, w, y) {
   const p = PAIR[x.team];
   if (!p || !x.done.includes('sht')) return true;
   if (!p.one(w) && !(y ? [y] : x.op.wp.filter(v => v[1] === 'R')).some(p.one)) return false; // y is not known in the pairs of actions
-  if (!y || gun(w) !== gun(y)) return true;
-  return !p.once(w) && (!p.more(w) || x.spent + 2 <= x.apl);
+  if (!y) return true;
+  if (p.not && p.not(w) && p.not(y)) return false;
+  if (dear(p, w, y) && !x.counter && x.spent + 2 > x.apl) return false;
+  return gun(w) !== gun(y) || !p.once(w);
 }
 /* actions of equipment: [name, AP, what has to be selected in the setup, operatives that cannot perform it]. How often a kill team can perform
    them in a battle or Turning Point: status.cjs. The Cherub has no unique action but its own; Ammo Resupply is a mission action */
@@ -91,7 +130,7 @@ function mayUnique(x, u, cost) {
     if (x.counter && !x.done.some(k => MISSION.includes(k))) return '';
   }
   if (!x.counter && x.spent + u[1] > x.apl) return 'not enough AP';
-  if (x.counter && x.n) return 'one action per counteraction';
+  if (x.counter && x.n && !second2(x, u[0])) return 'one action per counteraction';
   if (x.counter && u[1] !== 1) return 'not a 1AP action';
   if (/Flail|Spray/.test(u[0]) && x.order === 'Conceal') return 'Conceal order';
   for (const k of AS[u[0]] || []) {
@@ -210,13 +249,14 @@ function compare(t, w, x, got) {
 const situation = (w, x) => `${w.op.n} (${w.team}${w.team === AoD ? ', ' + w.tactics.join(' + ') : ''}), ${x.given} order${x.counter ? ', counteracting' : ''}, ${x.n ? 'after ' + x.said.join(', ') : 'before the first action'}`;
 async function walk(t, app, w) {
   const order = t.pick(['Engage', 'Engage', 'Conceal']),
-    astartes = /^(angel-of-death|plague-marines|raveners)$/.test(w.team), // counteract regardless of the order
+    ast = astartes(w.team, w.op.k),
+    any = w.team === 'raveners' || (!!ast && (!ast.ca || ast.ca.includes(w.op.k))), // counteracts regardless of the order
     x = begin(w, order);
   t.seen(w.team + w.op.k);
   await app.run('put', w.id, { fresh: 1, order, com: 9 });
   if (w.counter) {
     const can = await app.run('counter', w.id),
-      want = astartes || order === 'Engage';
+      want = any || order === 'Engage';
     t.check(!!can === want, 'actions.counteract', () => `${w.op.n} with ${order} order ${can ? 'can' : 'cannot'} counteract`);
     if (!can) return;
   } else await app.run('activate', w.id, order);
@@ -253,7 +293,7 @@ async function walk(t, app, w) {
         await app.run('arm', 0, n);
         await app.run('rollNow');
         await app.run('clear');
-        if (x.shot && gun(x.shot) === gun(row) && PAIR[w.team] && PAIR[w.team].more(row)) x.spent++;
+        if (x.shot && PAIR[w.team] && dear(PAIR[w.team], row, x.shot)) x.spent++;
         x.shot = x.shot || row;
         const h = /Heavy(?: \((Dash|Reposition) only\))?/.exec(row[6]);
         if (h && !w.counter) x.heavy = h[1] === 'Dash' ? 'dash' : h[1] ? 'rep' : 'none';

@@ -104,7 +104,7 @@ module.exports = ({ gam, btn, has }) => {
       await aim(s, '', 'sht', s.a);
       await s.run('dice', [6, 6, 3, 3, 1, 5]);
       await s.run('next');
-      s.is((await s.run('rolled')).a, [1, 5, 3, 3], 'attack dice after the re-roll of the results of 6');
+      s.is((await s.run('rolled', 'a')).map(x => x[1]), [false, true, true, false], 're-rolled attack dice (6, 6, 3)');
       await s.run('dice', [1, 1, 1]);
       await s.run('next');
       s.ok(/Protected By Fate/.test(await text(s)), 'no re-roll of defence dice');
@@ -193,13 +193,13 @@ module.exports = ({ gam, btn, has }) => {
     ['warpcoven.fate', 'Fate Itself Is My Weapon: two reserved dice, one replaces an attack dice, the other one is lost below 9', async s => {
       await s.meet([WC, 'wcsd'], [AoD, 'iw'], { active: 0, ploys: [['Fate Itself Is My Weapon'], []], put: [{}, { w: 14 }] });
       s.ok(/Reserved dice 1/.test(JSON.stringify(await s.run('bar', (await st(s)).ops[0][0].id))), 'the reserved dice are not shown');
-      await s.run('game', { wcD: [[6, 2], null] });
+      await s.run('put', s.a, { game: { wcD: [[6, 2], null] } });
       await s.run('near', 0);
       await aim(s, 'Inferno bolt pistol');
       await s.run('dice', [4, 1, 1, 1]);
       await s.run('next');
       await btn(s, 'wcfi', '[data-i="0"][data-v="1"]');
-      s.is((await s.run('rolled')).a, [4, 6, 1, 1], 'attack dice');
+      s.is((await s.run('rolled', 'a')).map(x => x[0]).sort(), [1, 1, 4, 6], 'attack dice');
       s.is(await has(s, 'wcfi'), false, 'a second dice for the same sequence');
       await through(s);
       await aim(s, 'Doombolt');
@@ -216,14 +216,14 @@ module.exports = ({ gam, btn, has }) => {
       };
       let n = 0;
       await s.meet([WC, 'wcri'], [AoD, 'iw'], { active: 1 });
-      await aim(s, 'Bolt pistol', 'sht', s.a);
+      await aim(s, 'Bolt rifle', 'sht', s.a);
       await shoot(s, [4, 4, 1, 1], [1, 1, 1], use(s, '#step .react [data-a=ploy]'));
-      s.is([n, 14 - (await s.op(s.a)).w], [1, 4], 'All Is Dust: times asked, damage of two dice with 3');
+      s.is([n, 14 - (await s.op(s.a)).w], [1, 8], 'All Is Dust: times asked, damage of 4 + 3 + 3, one Normal Dmg dice inflicts 1');
       n = 0;
       await s.meet([WC, 'wcsd'], [AoD, 'iw'], { active: 1, equip: [['Arcane Robes']] });
-      await aim(s, 'Bolt pistol', 'sht', s.a);
+      await aim(s, 'Bolt rifle', 'sht', s.a);
       await shoot(s, [6, 6, 1, 1], [1, 1, 1], use(s, '#step [data-a="f:wcro"]'));
-      s.is([n, 15 - (await s.op(s.a)).w], [1, 7], 'Arcane Robes: times asked, damage of two critical successes');
+      s.is([n, 15 - (await s.op(s.a)).w], [1, 10], 'Arcane Robes: times asked, damage of 4 + 4 + 3, one critical success inflicts Normal Dmg');
       n = 0;
       await s.meet([WC, 'wcsd'], [AoD, 'aiw'], { active: 1, equip: [['Arcane Robes']] });
       await s.run('act', 'fgt', 1, 1);
@@ -259,7 +259,7 @@ module.exports = ({ gam, btn, has }) => {
       s.ok(w.Fluxblast, 'the other Sorcerer uses the weapon in the same Turning Point');
     }],
     ['warpcoven.herd', 'Mutant Herd: two Tzaangors are activated at once, action by action, then the opponent goes on', async s => {
-      await s.meet([WC, 'wctw'], [AoD, 'iw'], {});
+      await s.meet([WC, 'wctw'], [AoD, 'iw'], { with: ['wctc'] });
       const x = await s.run('idOf', 0, 'wctc');
       await s.run('activate', s.a, 'Engage');
       await s.run('near', 0);
@@ -268,7 +268,7 @@ module.exports = ({ gam, btn, has }) => {
       await s.run('act', 'rep', 0, 0);
       await btn(s, 'wcsw');
       s.is((await st(s)).act.id, x, 'the other Tzaangor is active');
-      await s.run('order', 'Engage');
+      await s.run('tapOrder', 'Engage');
       await s.run('near', 0);
       await s.run('act', 'dash', 0, 0);
       await btn(s, 'wcsw');
