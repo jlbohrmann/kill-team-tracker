@@ -79,6 +79,7 @@ function k2Draw() {
   document.body.classList.toggle('k2on', !!K2.m);
   document.body.classList.toggle('k2off', !!K2.m && (!K2.on || !!K2.err));
   document.body.classList.toggle('k2x', K2.m === 'guest' || K2.m === 'watch');
+  if (K2.m === 'watch') $('mn-game').hidden = true;
   let l = $('k2menu');
   if (!l) $('mn-new').after((l = Object.assign(document.createElement('button'), { id: 'k2menu', type: 'button' })));
   l.dataset.k2 = 'open';

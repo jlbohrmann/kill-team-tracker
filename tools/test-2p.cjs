@@ -288,6 +288,12 @@ const wait = async (f, t, ms = 15000) => { const e = Date.now() + ms; while (Dat
       await wait(() => B.ev(`!K2.m && S.cfg.p[0].name === 'Mine'`), 'own game back'); await wait(() => A.ev('!K2.join'), 'the first device notices it');
       { const c = await A.ev('S.g.cp[1]'); await A.ev(`S.view = 'game'; render()`); await cp(A, 1); ok((await A.ev('S.g.cp[1]')) === c + 1, 'the first device enters for both'); }
       await B.goto('about:blank'); await B.goto(URL0 + '#' + code); await wait(() => A.ev('K2.join'), 'back again'); await synced(A, B);
+      /* a new game from the menu: only Player 1, after the warning; the second device follows */
+      const menu = async p => { await p.ev(`$('appmenu').open = true`); await tap(p, '#mn-game'); };
+      await menu(B); ok(!(await B.isVisible('#info')) && /Player 1 sets up/.test(await txt(B, '#toast')), 'the second device replaces the game');
+      await B.ev(`$('appmenu').open = false`); await menu(A); await A.shot('new-game'); ok(await A.ev('!!S.g'), 'game gone before the warning is answered');
+      await tap(A, '#info [data-a=newgame]'); await wait(() => B.ev(`!S.g && S.view === 'setup' && !S.cfg.ok.some(Boolean) && K2.m === 'guest'`), 'new game on the second device'); await synced(A, B);
+      await tap(A, '[data-a=start]'); await wait(() => B.ev(`!!S.g && S.g.step === 'pre-setup' && !$('step').hidden`), 'the new game opens on the second device'); await synced(A, B);
       await A.ev('k2Goto()'); await tap(A, '[data-k2=one]'); await tap(A, '[data-k2=end]');
       await wait(async () => /has ended the connection/.test(await txt(B, '#k2b')), 'note at the end'); ok((await B.ev('S.cfg.p[0].name')) === 'Mine' && (await A.ev('!!S.g && !K2.m')), 'games after the end');
       await wait(async () => (await A.ev(`(async () => JSON.stringify(await K2N.req('GET', 'games/${code}')))()`)) === 'null', 'shared copy not deleted');

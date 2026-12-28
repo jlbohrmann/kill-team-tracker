@@ -374,6 +374,7 @@ h4.ask{font-size:17px;margin:12px 0 4px}
   <button id="b-redo" data-a="redo" title="Redo the last undone step (up to 15)" aria-label="Redo">↷<span> Redo</span></button>
   <button id="b-setup" data-a="tosetup">Setup</button>
   <details id="appmenu"><summary>Menu</summary><div class="mn">
+    <button type="button" id="mn-game" data-a="info" data-k="newgame" hidden>New game</button>
     <div class="box tt-ex" id="mn-new"></div>
   </div></details>
 </div></header>
@@ -9440,6 +9441,13 @@ function infoContent(k) {
       s: 'New game from scratch',
       h: `<p>This deletes on this device:</p><ul class="rl"><li>the current game with its history and scoring</li><li>mode, pack, killzone, map and Crit Op</li><li>both players' names, teams, Tac Ops, operatives, ploys and equipment</li><li>the rosters and ploys remembered for each team</li><li>the tutorial progress</li></ul><div class="row" style="margin-top:12px"><button class="pri warn" data-a="resetall-go">Yes, reset everything</button><button data-a="info-x">Cancel</button></div>`,
     };
+  /* from the menu: to the setup; from the setup: straight into the new game */
+  if (ty === 'newgame' || ty === 'newstart')
+    return {
+      t: 'Start a new game?',
+      s: 'The current game is replaced',
+      h: `<p>The current game is deleted with its scoring and history. This can't be undone.</p><p>${ty === 'newgame' ? 'You come to the setup. Game mode, map, names' : 'Names'}, kill teams and rosters stay as they are now, and you can change them.${$('x-name') ? ' To keep the current game, save a backup in the Menu first.' : ''}</p><div class="row" style="margin-top:12px"><button class="pri warn" data-a="${ty === 'newgame' ? 'newgame' : 'start'}">Yes, new game</button><button data-a="info-x">Cancel</button></div>`,
+    };
   return null;
 }
 let INFO_RET = null,
@@ -16169,7 +16177,7 @@ function renderNemSetup() {
  ${kzSel()}${langSel()}</div>${nMisCard()}</div>
  <div class="sec" data-ss="p0"><h2 style="color:${col(0)}">${ML(C.mode) === 'njo' ? 'Your kill team' : 'Player 1'}</h2>${playerBox(0, nemSec(0))}</div>
  <div class="sec" data-ss="p1"><h2 style="color:${col(1)}">${ML(C.mode) === 'njo' ? (id === 'amb1' ? 'Opponent: sentry NPOs' : 'Opponent: NPOs') : 'Player 2'}</h2>${ML(C.mode) === 'njo' ? npoBoxN() : playerBox(1, nemSec(1))}</div>
- <div class="nav"><div class="nx" id="setwhy"></div>${g() ? '<button data-a="back">Back to the game</button>' : ''}<button class="pri" data-a="start">${g() ? 'Start new game' : 'Start game →'}</button></div>`;
+ <div class="nav"><div class="nx" id="setwhy"></div>${g() ? '<button data-a="back">Back to the game</button>' : ''}${startBtn()}</div>`;
   setWhy();
 }
 /* what is still missing in the selection of player s, or of the NPOs (ui/setup-split: ssWhy) */
@@ -18473,9 +18481,11 @@ function renderSetup() {
  ${kzSel()}${langSel()}</div>${mapPick()}</div>
  <div class="sec" data-ss="p0"><h2 style="color:${col(0)}">${pve() ? 'Your kill team' : 'Player 1'}</h2>${playerBox(0)}</div>
  <div class="sec" data-ss="p1"><h2 style="color:${col(1)}">${pve() ? 'Opponent: NPOs' : 'Player 2'}</h2>${pve() ? npoBox() : playerBox(1)}</div>
- <div class="nav"><div class="nx" id="setwhy"></div>${g() ? '<button data-a="back">Back to the game</button>' : ''}<button class="pri" data-a="start">${g() ? 'Start new game' : 'Start game →'}</button></div>`;
+ <div class="nav"><div class="nx" id="setwhy"></div>${g() ? '<button data-a="back">Back to the game</button>' : ''}${startBtn()}</div>`;
   setWhy();
 }
+/* a game in progress is only replaced after a warning (infoContent 'newstart') */
+const startBtn = () => (g() && !g().over ? '<button class="pri" id="b-start" data-a="info" data-k="newstart">Start new game</button>' : `<button class="pri" id="b-start" data-a="start">${g() ? 'Start new game' : 'Start game →'}</button>`);
 /* before the start: only where the kill teams are part of the setup */
 function setupProblem() {
   return lateSel() ? '' : ssSelAdv();
@@ -18484,7 +18494,7 @@ function setWhy() {
   const w = setupProblem(),
     el = $('setwhy');
   if (el) el.textContent = w || (g() ? 'Ready. The game in progress will be replaced.' : 'Ready.');
-  const b = document.querySelector('[data-a=start]');
+  const b = $('b-start');
   if (b) b.disabled = !!w;
 }
 
@@ -18496,6 +18506,7 @@ function renderMenu() {
     h = `<b>New to ${nem() ? 'this mode' : 'Kill Team'}?</b><p>The tutorial explains setup and sequence from start to finish${ex ? `, the example game shows a ${md === 'njo' ? 'whole mission' : 'full match'}` : ''}.</p><button data-a="tut-open" data-v="0">Start tutorial</button>${T.i ? `<button data-a="tut-open" data-v="${T.i}">Continue tutorial (chapter ${T.i + 1})</button>` : ''}${ex ? `<button data-ex="open" data-scn="${md === 'njo' ? 'njo' : exScn(S.cfg.mode, S.cfg.pack)}">▶ Example game</button>` : ''}`,
     el = $('mn-new');
   if (renderMenu.h !== h) el.innerHTML = renderMenu.h = h;
+  $('mn-game').hidden = !g();
 }
 /* a choice in the menu or a tap beside it closes the menu */
 document.addEventListener('click', e => {
@@ -18607,8 +18618,10 @@ document.addEventListener('click', e => {
   switch (a) {
     case 'tosetup':
       tutS().on = false;
-      if (S.view === 'game') S.view = 'setup';
-      else if (G) S.view = 'game';
+      if (S.view === 'game') {
+        S.view = 'setup';
+        S.stab = 'gen'; // not the section of a player that was open last
+      } else if (G) S.view = 'game';
       toTop();
       break;
     case 'totop':
@@ -18659,11 +18672,14 @@ document.addEventListener('click', e => {
       toTop();
       break;
     case 'start':
+      hideInfo();
       if (setupProblem()) return;
       startGame();
       toTop();
       break;
     case 'newgame':
+      hideInfo();
+      tutS().on = false;
       S.g = null;
       histClear();
       S.view = 'setup';

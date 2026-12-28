@@ -110,6 +110,19 @@ const ok = (c, t) => { n++; if (!c) throw Error(t); };
   await p.fill('#rq', '');
   ok(!(await p.isVisible('#rq0')) && !(await p.isVisible('#rqk')), 'empty search');
 
+  /* ---- a new game during a game: from the menu and from the setup, each after a warning ---- */
+  await p.click('#appmenu summary'); await shot('menu-newgame'); await p.click('#mn-game'); await shot('newgame-warning');
+  ok(/current game is deleted/.test(await p.textContent('#info-b')) && !(await p.locator('#appmenu').evaluate(e => e.open)), 'no warning before a new game');
+  await p.click('#info-b [data-a=info-x]'); ok(await ev('!!g()'), 'Cancel ends the game');
+  /* the section of a player was open last: the setup still shows its general part with the way to a new game */
+  await ev(`S.view = 'game'; S.stab = 'p1'; render()`); await p.click('#b-setup');
+  ok(await p.isVisible('#b-start'), 'no way to a new game in the setup'); await p.click('#b-start');
+  await ev(`g().tp = 3`); await p.click('#info-b [data-a=start]');
+  ok((await ev('g().tp')) !== 3 && !(await p.isVisible('#info')) && (await p.isVisible('#step')), 'new game from the setup');
+  await p.click('#appmenu summary'); await p.click('#mn-game'); await p.click('#info-b [data-a=newgame]');
+  ok((await ev('!g() && !S.hist.length')) && (await p.isVisible('#setup [data-a=start]')) && !(await p.isVisible('#info')), 'new game from the menu');
+  await p.click('#appmenu summary'); ok(!(await p.isVisible('#mn-game')), 'New game in the menu without a game'); await p.click('#appmenu summary');
+
   /* ---- tutorial and example game are in the menu, the setup has no box for beginners and no switches for rules ---- */
   await ev(`S.g = null; S.view = 'setup'; S.stab = 'gen'; S.tut = { on: false, i: 0 }; render()`);
   ok(!/New to|Include faction|Include operative/.test(await p.textContent('#setup')) && !(await p.isVisible('#b-tut')), 'old boxes in the setup');

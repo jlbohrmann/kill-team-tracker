@@ -198,6 +198,13 @@ function infoContent(k) {
       s: 'New game from scratch',
       h: `<p>This deletes on this device:</p><ul class="rl"><li>the current game with its history and scoring</li><li>mode, pack, killzone, map and Crit Op</li><li>both players' names, teams, Tac Ops, operatives, ploys and equipment</li><li>the rosters and ploys remembered for each team</li><li>the tutorial progress</li></ul><div class="row" style="margin-top:12px"><button class="pri warn" data-a="resetall-go">Yes, reset everything</button><button data-a="info-x">Cancel</button></div>`,
     };
+  /* from the menu: to the setup; from the setup: straight into the new game */
+  if (ty === 'newgame' || ty === 'newstart')
+    return {
+      t: 'Start a new game?',
+      s: 'The current game is replaced',
+      h: `<p>The current game is deleted with its scoring and history. This can't be undone.</p><p>${ty === 'newgame' ? 'You come to the setup. Game mode, map, names' : 'Names'}, kill teams and rosters stay as they are now, and you can change them.${$('x-name') ? ' To keep the current game, save a backup in the Menu first.' : ''}</p><div class="row" style="margin-top:12px"><button class="pri warn" data-a="${ty === 'newgame' ? 'newgame' : 'start'}">Yes, new game</button><button data-a="info-x">Cancel</button></div>`,
+    };
   return null;
 }
 let INFO_RET = null,

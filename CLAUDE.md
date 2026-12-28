@@ -59,7 +59,7 @@ Never read or edit `index.html`, `source/`, `download/`, `versions/`, `2p/` (gen
    `node tools/test-3d.cjs` (15 s, `--maps N`, `--shots DIR`) compares it with a picture worked out pixel by pixel.
    Lines of sight on a Volkus map: `node tools/los.cjs ao25-volkus-1 2,11.5 20.6,14.8` (x,y[,height] of both models); after changing a terrain piece: `node tools/los.cjs --check`.
    Two-device prototype (`src/twop/`, own address `/2p/`, own number, own saved games): the same sources plus the `twop` files; the normal app and the artifact do not contain it.
-   `python3 tools/build.py proto` builds the next prototype into `2p/` (also after a release, so that rules and fixes arrive there too).
+   `python3 tools/build.py proto` builds the next prototype into `2p/` (on hold since 28 Dec 2026: only when Herbert takes it up again, not after releases).
    Both players make entries: `sync.js` (state, secrets, merging; each device writes only its own entry of the online service, the first one puts them together),
    `turns.js` (`k2Owner`: whose entry a button is; own dice in an attack), `share.js` (choice "One device / Two devices" in the setup, hooks into the app).
    The code has 6 digits (2-9), the second place starts with a letter (`k2Code`, `k2Pair`), so the access rules stay as they are. The device that sets up is Player 1;

@@ -63,8 +63,10 @@ document.addEventListener('click', e => {
   switch (a) {
     case 'tosetup':
       tutS().on = false;
-      if (S.view === 'game') S.view = 'setup';
-      else if (G) S.view = 'game';
+      if (S.view === 'game') {
+        S.view = 'setup';
+        S.stab = 'gen'; // not the section of a player that was open last
+      } else if (G) S.view = 'game';
       toTop();
       break;
     case 'totop':
@@ -115,11 +117,14 @@ document.addEventListener('click', e => {
       toTop();
       break;
     case 'start':
+      hideInfo();
       if (setupProblem()) return;
       startGame();
       toTop();
       break;
     case 'newgame':
+      hideInfo();
+      tutS().on = false;
       S.g = null;
       histClear();
       S.view = 'setup';

@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v55 (2026-12-28)
+- Artifact version: `1798498675-861d`
+- Artifact SHA-256: `02290aa9e377e368…`
+- New game in the Menu, with a warning that the current game is replaced; the same warning for Start new game in the setup, which always opens on its general part
+
 ## v54 (2026-12-28)
 - Artifact version: `1798498538-0c7a`
 - Artifact SHA-256: `7b5010d96731bd7a…`

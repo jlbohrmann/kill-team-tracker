@@ -64,7 +64,8 @@ function k2Owner(e) {
   return e.closest('#step') && (a || ds.g) ? k2Turn() : null;
 }
 /* the first device, Player 1, sets up the game (mode, map, start), also in games against NPOs */
-const k2Gen = e => K2.m === 'guest' && !K2.both && !!e.closest('#setup [data-ss=gen],#setup .nav') && !e.closest('#k2b') && !/^(info|ss-|back)/.test(e.dataset.a || '');
+const k2New = e => /^(newgame|newstart)$/.test(e.dataset.a === 'info' ? e.dataset.k : e.dataset.a) || (e.dataset.a === 'start' && !!e.closest('#info'));
+const k2Gen = e => K2.m === 'guest' && !K2.both && (k2New(e) || (!!e.closest('#setup [data-ss=gen],#setup .nav') && !e.closest('#k2b') && !/^(info|ss-|back)/.test(e.dataset.a || '')));
 const k2Blocked = e => {
   if (k2Gen(e)) return 0;
   const o = k2Owner(e);
