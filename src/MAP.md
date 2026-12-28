@@ -46,7 +46,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | rules/used-up.js | 76 | What is used up: weapons with Limited x, grenades, equipment once per Turning Point. Counts each use and gives it back when its action is taken back |
 | rules/equipment-actions.js | 233 | Actions that come with equipment (Stun and Smoke Grenade, Sanctification Orb, Ammo Resupply, Move with Barricade), D6 tests for several operatives, standing smoke |
 | rules/equipment-info.js | 240 | Long equipment explanations |
-| rules/tokens.js | 200 | One table of all operative tokens and team markers (Gore Tank, Poison, Totem ...) and their symbols beside the health bar. New team = new entry, see EXTENDING.md |
+| rules/tokens.js | 201 | One table of all operative tokens and team markers (Gore Tank, Poison, Totem ...) and their symbols beside the health bar. New team = new entry, see EXTENDING.md |
 | rules/placing.js | 732 | What stands on the map besides the terrain: equipment, markers of ploys, gambits and mission actions. What exists when, the official |
 | rules/positions.js | 87 | Operatives on the map, for those who want it: an overview, and a way to set up the table again another day. Nothing in the game |
 | rules/effects.js | 197 | Active effects of an operative, colour-coded by the kind of rule they come from; totals of APL and Move |
@@ -81,7 +81,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | map/mini-map.js | 187 | Which maps a game offers, small pictures of them (choice of the map and of the drop zone), and which player has which side |
 | map/killzone3d.js | 2038 | 3D and top-down map: drawing, input, measuring, placing |
 | ui/setup-split.js | 280 | Setup tabs General / Player 1 / Player 2, secret selection |
-| ui/placing.js | 206 | Placing equipment, markers, tokens and operatives on the map: panel under the map, prompts at the right moment, lists in the Killzone tab. |
+| ui/placing.js | 207 | Placing equipment, markers, tokens and operatives on the map: panel under the map, prompts at the right moment, lists in the Killzone tab. |
 | ui/late-selection.js | 214 | Operative selection after the drop zones; faction rules pop-up, datacards |
 | packs/prelim.js | 83 | Preliminary Ops of the Core Book, with Secure, Loot and Transmission that every pack uses; the pack behind the Joint Ops |
 | packs/ao24.js | 98 | Approved Ops 2024: short texts of the ops; mission action and VP are entered by hand |

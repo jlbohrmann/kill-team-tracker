@@ -1203,6 +1203,34 @@ T['operatives: random taps'] = async () => {
     ok(!l[0] && l[1] > 4, `${cfg.mode || 'pvp'}: ${JSON.stringify(l)}`);
   }));
 };
+T['Mine marker of the Death Korps: carried by the Sapper, placed in the battle'] = async () => {
+  const p = await open({ empty: 1 });
+  await p.ev(() => void TD['death-korps'].ops.sort((a, b) => (b.k === 'dksa') - (a.k === 'dksa')));
+  await p.game({ teams: ['death-korps', 'plague-marines'] });
+  /* asked for, carried by, the detonator is blocked, button in the list of the Killzone tab: '' none, 'off' only shown, 'on' can be tapped */
+  const mine = () => p.ev(() => {
+    const M = plDef(0, 'dkmine'), b = document.querySelector('[data-kz="tmk-put"][data-v="0|dkmine"]');
+    return [plDue().some(x => x.M.k === 'dkmine'), (M && (plCarrier(plEnt(0, M)) || {}).name) || '', !!dkCarried(0, S.g.ops[0][0]), b ? (b.disabled ? 'off' : 'on') : ''];
+  });
+  for (const st of ['pre-setup', 'pre-select', 'pre-deploy', 'init', 'ready', 'gambit', 'fire']) {
+    await p.ev(st => { S.tab = 'kz'; if (st === 'gambit') S.g.init = 0; enter(st); render(); }, st);
+    const l = await mine(), pre = /setup|select/.test(st);
+    same([l[0], l[1], l[3]], [false, pre ? '' : 'A1', pre ? '' : st === 'pre-deploy' ? 'off' : 'on'], st);
+    ok(!/Mine Marker/.test(await p.ev(() => plAsk() + plSetup())), st + ': the step asks for the Mine marker');
+  }
+  same((await mine())[2], true, 'the detonator is blocked while the Sapper carries it');
+  await p.ev(() => void (S.tab = 'game'));
+  await active(p);
+  await p.click('#step [data-a="do"][data-k="place"]');
+  same((await mine()).slice(0, 1), [true], 'after Place Marker it is asked for');
+  await p.ev(() => { tmkPut(0, 'dkmine', 13, 2, 0, 0); render(); });
+  same((await mine()).slice(0, 3), [false, '', false], 'placed: the detonator can be used');
+  /* incapacitated while carrying it */
+  await p.ev(() => { const o = S.g.ops[0][0]; tokCarry(0, o, 1); plTake('0|dkmine', o); });
+  same((await mine()).slice(0, 2), [false, 'A1'], 'picked up again');
+  await p.ev(() => void (S.g.ops[0][0].inc = true));
+  same((await mine())[0], true, 'the Sapper is incapacitated: it has to be placed');
+};
 T['operatives: button below the step'] = async () => {
   for (const cfg of [{}, { mode: 'nvs' }]) {
     now = 'operatives: button below the step, ' + (cfg.mode || 'pvp');

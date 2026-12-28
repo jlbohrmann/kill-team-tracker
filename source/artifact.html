@@ -4380,6 +4380,7 @@ function gambitHtml(npoHtml) {
     const pm = primMissing(t);
     h += `<div class="box gbx" style="border-color:${col(t)}"><h3 style="color:${col(t)}">${esc(pname(t))}: use one gambit or pass</h3>${b.p ? `<p class="sm">${esc(pname(1 - t))} has passed. If ${esc(pname(t))} passes too, the step ends.</p>` : ''}`;
     if (b.op) h += opGamHtml();
+    else if (G.dko && G.dko.s === t) h += dkoHtml(); // an open Guardsman Order comes before everything else
     else if (b.w) h += `<p class="sm">Make the selection for <b>${esc(b.w.n)}</b> below, then it is ${esc(pname(1 - t))}'s turn.</p>`;
     else
       h += `${pm ? primAsk(t) : ''}${ployBtns(t, 'S')}${opGamBtn(t)}${frGambit(t)}<div class="row" style="margin-top:8px"><button class="pri" data-a="gb-pass" ${pm || flankDue(t) ? 'disabled' : ''}>Pass</button>${flankDue(t) ? '<span class="hint">First select the outflank edge below.</span>' : ''}${gbOther(t) ? `<button data-a="gb-other" title="A gambit the tracker doesn't list, for example from a Tac Op or a team rule">Other gambit used</button>` : ''}</div>${pm ? `<p class="hint">${esc(pname(t))} can pass after choosing a Primary Op at the top of this box.</p>` : ''}`;
@@ -8460,8 +8461,9 @@ function plTeam(s) {
   const G = g(),
     p = S.cfg.p[s];
   return (TMKT[teamOf(s)] || []).flatMap(M => {
-    /* by: carried by this operative from the start */
+    /* by: carried by this operative when the battle begins; it does not exist before the operatives are set up */
     if (!M.by) return [M];
+    if (!plSetOn()) return [];
     const o = G.ops[s].find(x => x.tpl === M.by);
     return o ? [Object.assign({}, M, { by: o.id })] : [];
   }).filter(M => {
@@ -22747,6 +22749,7 @@ function posSel(s, M, m) {
 /* a chip with the info button of its rule inside */
 const plWithI = (M, b) => (M.info ? `<span class="pw plt">${b}${ib(M.info, M.n + ' explain')}</span>` : b);
 /* ---------- list in the Killzone tab ---------- */
+/* what an operative carries cannot be put on the map before the battle */
 function plChip(s, M) {
   const m = plEnt(s, M),
     c = plCarrier(m),
@@ -22757,7 +22760,7 @@ function plChip(s, M) {
     M,
     plStands(m)
       ? `<button type="button" class="plq pls" data-kz="tmk-sel" data-v="tmk:${v}">${plIco(M)}${esc(M.n)}${st ? ' · ' + esc(st) : ''}</button>`
-      : `<button type="button" class="plq" data-kz="tmk-put" data-v="${v}">${plIco(M)}${esc(M.n)}${c ? ' · ' + esc(c.name) + ' carries it' : ''}</button>`,
+      : `<button type="button" class="plq" data-kz="tmk-put" data-v="${v}" ${c && /^pre-/.test(g().step) ? 'disabled' : ''}>${plIco(M)}${esc(M.n)}${c ? ' · ' + esc(c.name) + ' carries it' : ''}</button>`,
   );
 }
 /* the next free number for a marker that the app doesn't know */

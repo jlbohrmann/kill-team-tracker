@@ -85,6 +85,7 @@ function posSel(s, M, m) {
 /* a chip with the info button of its rule inside */
 const plWithI = (M, b) => (M.info ? `<span class="pw plt">${b}${ib(M.info, M.n + ' explain')}</span>` : b);
 /* ---------- list in the Killzone tab ---------- */
+/* what an operative carries cannot be put on the map before the battle */
 function plChip(s, M) {
   const m = plEnt(s, M),
     c = plCarrier(m),
@@ -95,7 +96,7 @@ function plChip(s, M) {
     M,
     plStands(m)
       ? `<button type="button" class="plq pls" data-kz="tmk-sel" data-v="tmk:${v}">${plIco(M)}${esc(M.n)}${st ? ' · ' + esc(st) : ''}</button>`
-      : `<button type="button" class="plq" data-kz="tmk-put" data-v="${v}">${plIco(M)}${esc(M.n)}${c ? ' · ' + esc(c.name) + ' carries it' : ''}</button>`,
+      : `<button type="button" class="plq" data-kz="tmk-put" data-v="${v}" ${c && /^pre-/.test(g().step) ? 'disabled' : ''}>${plIco(M)}${esc(M.n)}${c ? ' · ' + esc(c.name) + ' carries it' : ''}</button>`,
   );
 }
 /* the next free number for a marker that the app doesn't know */
