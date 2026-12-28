@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v54 (2026-12-28)
+- Artifact version: `1798498538-0c7a`
+- Artifact SHA-256: `7b5010d96731bd7a…`
+- 3D view drawn by the graphics chip: walls, floors, equipment and operatives hide each other correctly from every angle, ground colours stay when zoomed in
+
 ## v53 (2026-12-28)
 - Artifact version: `1798497707-1baf`
 - Artifact SHA-256: `68d4cdd069d1092d…`

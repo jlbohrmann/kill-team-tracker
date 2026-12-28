@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Kill Team">
-<meta name="kt-app-version" content="v53 · 1798497707-1baf · 2026-12-28">
+<meta name="kt-app-version" content="v54 · 1798498538-0c7a · 2026-12-28">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -391,8 +391,8 @@ body{padding-bottom:env(safe-area-inset-bottom)}
     <button data-x="import">Load backup…</button>
     <input type="file" id="x-file" accept="application/json,.json" hidden>
     <p id="x-msg">Saves the current game, setup, rosters, ploys and saved weapons as a file.</p>
-    <p class="vv">Version v53</p>
-    <p>Claude 1798497707-1baf · Build 2026-12-28</p>
+    <p class="vv">Version v54</p>
+    <p>Claude 1798498538-0c7a · Build 2026-12-28</p>
     <p id="x-ver"></p>
   </div></details>
 </div></header>
@@ -2149,12 +2149,14 @@ function vpSpeed() {
 }
 /* draws the paint of one face of colour col; F = size in pixels of one inch at distance 1 */
 function vpPaint(cx, D, proj, F, col) {
-  const k = F / proj(D[0].s[0][0])[2],
+  const k = F / Math.max(0.5, proj(D[0].s[0][0])[2]),
     lit = col.match(/\d+/g).map(v => Math.min(235, v * 1.2 + 22) | 0);
   D.forEach(d => {
     const w = d.w * k;
     if (VPLOD.min && (d.t === 'f' ? d.c !== 2 && d.c !== 4 : w < VPLOD.min)) return;
     if (d.t !== 'f' && w < (d.t === 'r' ? 0.45 : 0.22)) return;
+    /* a part of it is behind the eye */
+    if (d.s.some(s => s.some(p => proj(p)[2] < 0.15))) return;
     cx.beginPath();
     if (d.t === 'r') {
       const Q = d.s.map(s => proj(s[0]));
@@ -2201,6 +2203,428 @@ function vpPaint(cx, D, proj, F, col) {
     cx.stroke();
   });
 }
+/* shared/gl-view: the solid shapes of the 3D views (killzone tab and example game), drawn by the graphics chip (WebGL 2) with a depth for every pixel,
+   so that nothing shows through a wall and nothing jumps while the view turns. The picture is put onto the 2D canvas between the ground and the names.
+   Terrain is worked out once (glTerrain) and stays in the memory of the chip; markers, equipment and operatives are sent each time (faces of the view).
+   Without WebGL 2 (glOn() = false) both views paint their faces from back to front as before (dSort, vpDraw). */
+/* ---------- cut at the camera: what lies behind the eye has no place on the screen ---------- */
+const VPNEAR = 0.15;
+/* P = points of proj(): [x, y, depth, point in inches]; returns the part in front of the eye */
+function vpCut(P, proj) {
+  if (!P.some(p => p[2] < VPNEAR)) return P;
+  const o = [];
+  P.forEach((p, i) => {
+    const q = P[(i + 1) % P.length];
+    if (p[2] >= VPNEAR) o.push(p);
+    if (p[2] >= VPNEAR !== q[2] >= VPNEAR) o.push(vpMid(p, q, proj));
+  });
+  return o;
+}
+const vpMid = (p, q, proj) => {
+  const k = (VPNEAR - p[2]) / (q[2] - p[2]);
+  return proj(p[3].map((v, i) => v + (q[3][i] - v) * k));
+};
+/* a line through the points P, without the parts behind the eye */
+function vpLine(cx, P, proj, close) {
+  const n = P.length,
+    all = !P.some(p => p[2] < VPNEAR);
+  if (all) {
+    P.forEach((q, i) => (i ? cx.lineTo(q[0], q[1]) : cx.moveTo(q[0], q[1])));
+    if (close) cx.closePath();
+    return;
+  }
+  for (let i = 0; i < (close ? n : n - 1); i++) {
+    let p = P[i],
+      q = P[(i + 1) % n];
+    const a = p[2] >= VPNEAR,
+      b = q[2] >= VPNEAR;
+    if (!a && !b) continue;
+    const m = a && b ? null : vpMid(p, q, proj);
+    if (!a) p = m;
+    if (!b) q = m;
+    cx.moveTo(p[0], p[1]);
+    cx.lineTo(q[0], q[1]);
+  }
+}
+/* the face under pixel (x, y) that is nearest to the eye; ok(face) = it can be tapped */
+function vpTop(faces, x, y, ok) {
+  let best = null,
+    bz = -1;
+  faces.forEach(f => {
+    if (!ok(f) || f.P.length < 3 || !vpIn(x, y, f.P)) return;
+    const P = f.P;
+    let a = 0,
+      b = 0,
+      c = 0,
+      mx = 0,
+      my = 0,
+      mz = 0;
+    /* 1 / depth is a plane over the screen */
+    P.forEach((p, i) => {
+      const q = P[(i + 1) % P.length],
+        u = 1 / p[2],
+        v = 1 / q[2];
+      a += (p[1] - q[1]) * (u + v);
+      b += (u - v) * (p[0] + q[0]);
+      c += (p[0] - q[0]) * (p[1] + q[1]);
+      mx += p[0];
+      my += p[1];
+      mz += u;
+    });
+    const n = P.length,
+      z = Math.abs(c) < 1e-9 ? mz / n : mz / n - (a * (x - mx / n) + b * (y - my / n)) / c;
+    /* the same plane (a door in its wall): the later one */
+    if (z >= bz * 0.9995) {
+      bz = z;
+      best = f;
+    }
+  });
+  return best;
+}
+/* ---------- triangles of an outline with holes: [index, ...] into the points of [O, ...H] ---------- */
+function vpTri(O, H = []) {
+  const pts = [O, ...H].flat(),
+    area = L => L.reduce((s, a, i) => s + pts[a][0] * pts[L[(i + 1) % L.length]][1] - pts[L[(i + 1) % L.length]][0] * pts[a][1], 0);
+  let at = 0;
+  const loops = [O, ...H].map((P, k) => {
+    const L = P.map((_, i) => at + i);
+    at += P.length;
+    return area(L) > 0 === (k === 0) ? L : L.reverse();
+  });
+  const cr = (a, b, c) => (pts[b][0] - pts[a][0]) * (pts[c][1] - pts[a][1]) - (pts[b][1] - pts[a][1]) * (pts[c][0] - pts[a][0]),
+    same = (a, b) => Math.abs(pts[a][0] - pts[b][0]) + Math.abs(pts[a][1] - pts[b][1]) < 1e-9,
+    cross = (a, b, c, d) => !same(a, c) && !same(a, d) && !same(b, c) && !same(b, d) && cr(a, b, c) * cr(a, b, d) <= 1e-12 && cr(c, d, a) * cr(c, d, b) <= 1e-12;
+  /* each hole is joined to the outline with a cut that meets nothing else */
+  let L = loops[0];
+  const rest = loops.slice(1);
+  while (rest.length) {
+    let b = null;
+    const all = [L, ...rest];
+    rest.forEach((h, hi) =>
+      h.forEach((q, j) =>
+        L.forEach((p, i) => {
+          const d = Math.hypot(pts[p][0] - pts[q][0], pts[p][1] - pts[q][1]);
+          if (b && d >= b[0]) return;
+          if (all.some(M => M.some((m, k) => cross(p, q, m, M[(k + 1) % M.length])))) return;
+          b = [d, hi, j, i];
+        }),
+      ),
+    );
+    if (!b) break;
+    const h = rest.splice(b[1], 1)[0];
+    L = [...L.slice(0, b[3] + 1), ...h.slice(b[2]), ...h.slice(0, b[2] + 1), ...L.slice(b[3])];
+  }
+  const out = [];
+  while (L.length > 3) {
+    const n = L.length;
+    let e = -1,
+      best = -1;
+    for (let i = 0; i < n; i++) {
+      const a = L[(i + n - 1) % n],
+        b = L[i],
+        c = L[(i + 1) % n],
+        s = cr(a, b, c);
+      if (s <= 1e-12) {
+        /* a corner without area can go at once */
+        if (s > -1e-12 && e < 0) e = i;
+        continue;
+      }
+      if (L.some(p => !same(p, a) && !same(p, b) && !same(p, c) && cr(a, b, p) >= 0 && cr(b, c, p) >= 0 && cr(c, a, p) >= 0)) continue;
+      /* the roundest corner first: no needles */
+      const g = Math.max(Math.hypot(pts[a][0] - pts[b][0], pts[a][1] - pts[b][1]), Math.hypot(pts[c][0] - pts[b][0], pts[c][1] - pts[b][1]), Math.hypot(pts[a][0] - pts[c][0], pts[a][1] - pts[c][1]));
+      if (s / (g * g) > best) {
+        best = s / (g * g);
+        e = i;
+      }
+    }
+    if (e < 0) break;
+    if (best > 0) out.push(L[(e + n - 1) % n], L[e], L[(e + 1) % n]);
+    L.splice(e, 1);
+  }
+  if (L.length === 3 && Math.abs(cr(...L)) > 1e-12) out.push(...L);
+  return out;
+}
+/* ---------- lists of corner points for the chip ---------- */
+const GLN = 14; /* numbers per corner: point 3, direction of the line 3, normal 3, colour 1 (four bytes), side, width, kind, shift to the eye */
+const vpRgba = s => {
+  if (s[0] === '#') return [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)).concat(1);
+  const v = s.match(/[\d.]+/g).map(Number);
+  return v.length > 3 ? v : v.concat(1);
+};
+/* kinds: 0 surface, 1 line with its width in inches, 2 line with its width in pixels, 3 small part that fades when it gets tiny, 4 dark line (stronger when near),
+   5 light on a pipe (only when near); from 10 on: dashes, the number behind the comma = place along the line */
+function glList() {
+  let f = new Float32Array(4096 * GLN),
+    u = new Uint32Array(f.buffer),
+    n = 0;
+  const put = (p, d, N, c, side, w, k, b) => {
+    if ((n + 1) * GLN > f.length) {
+      const g = new Float32Array(f.length * 2);
+      g.set(f);
+      f = g;
+      u = new Uint32Array(f.buffer);
+    }
+    const o = n * GLN;
+    f[o] = p[0];
+    f[o + 1] = p[1];
+    f[o + 2] = p[2];
+    f[o + 3] = d[0];
+    f[o + 4] = d[1];
+    f[o + 5] = d[2];
+    f[o + 6] = N[0];
+    f[o + 7] = N[1];
+    f[o + 8] = N[2];
+    u[o + 9] = ((c[0] & 255) | ((c[1] & 255) << 8) | ((c[2] & 255) << 16) | (Math.round(c[3] * 255) << 24)) >>> 0;
+    f[o + 10] = side;
+    f[o + 11] = w;
+    f[o + 12] = k;
+    f[o + 13] = b;
+    n++;
+  };
+  const Z = [0, 0, 0];
+  return {
+    tri: (P, I, N, c, b, w) => I.forEach(i => put(P[i], Z, N || Z, c, 0, w || 0, w ? 3 : 0, b)),
+    line(P, N, c, w, k, b, close, ext = 0) {
+      let s = 0;
+      const m = P.length;
+      for (let i = 0; i < (close ? m : m - 1); i++) {
+        let p = P[i],
+          q = P[(i + 1) % m];
+        const l = Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]);
+        if (l < 1e-6) continue;
+        const d = [(q[0] - p[0]) / l, (q[1] - p[1]) / l, (q[2] - p[2]) / l],
+          at = (e, k) => [e[0] + d[0] * k, e[1] + d[1] * k, e[2] + d[2] * k];
+        /* the parts of a bent pipe reach into each other */
+        if (ext && i) p = at(p, -ext);
+        if (ext && i < m - 2) q = at(q, ext);
+        const K = k < 10 ? [k, k] : [10 + s, 10 + s + l / w];
+        s += k < 10 ? 0 : l / w;
+        [[p, -1, 0], [q, -1, 1], [q, 1, 1], [p, -1, 0], [q, 1, 1], [p, 1, 0]].forEach(([e, v, j]) => put(e, d, N || Z, c, v, w, K[j], b));
+      }
+    },
+    n: () => n,
+    data: () => f.subarray(0, n * GLN),
+  };
+}
+/* flat coordinates on a face with the normal n */
+const vpFlat = (P, n) => {
+  const [x, y, z] = n.map(Math.abs);
+  return P.map(z >= x && z >= y ? p => [p[0], p[1]] : x >= y ? p => [p[1], p[2]] : p => [p[0], p[2]]);
+};
+const GLEDGE = [20, 18, 14, 0.55];
+/* the paint of a face (see vpPaint in volkus-detail) */
+function glPaint(L, D, n, col, b) {
+  const lit = col.slice(0, 3).map(v => Math.min(235, v * 1.2 + 22) | 0).concat(1);
+  let r = [n[1], -n[0], 0];
+  const l = Math.hypot(...r);
+  r = l > 0.3 ? r.map(v => v / l) : [1, 0, 0];
+  let t = [n[1] * r[2] - n[2] * r[1], n[2] * r[0] - n[0] * r[2], n[0] * r[1] - n[1] * r[0]];
+  if (t[2] < 0) t = t.map(v => -v);
+  D.forEach(d => {
+    if (d.t === 'f') return d.s.forEach(s => s.length > 2 && L.tri(s, vpTri(vpFlat(s, n)), n, vpRgba(VPTONE[d.c]), b));
+    if (d.t === 'r') {
+      const q = d.w * 0.9,
+        sq = (x, y, w, c) => d.s.forEach(([p]) => L.tri([[x, y], [x + w, y], [x + w, y + w], [x, y + w]].map(([i, j]) => [0, 1, 2].map(k => p[k] + (r[k] * i + t[k] * j) * q)), [0, 1, 2, 0, 2, 3], n, c, b, d.w * 2));
+      sq(-0.7, -1.5, 2, [12, 10, 8, 0.5]);
+      return sq(-1, -0.7, 1.7, [226, 218, 196, 0.6]);
+    }
+    d.s.forEach(s => {
+      if (d.t === 'h') return L.line(s, n, [255, 248, 228, 0.2], d.w, 1, b);
+      if (d.t === 'l') return L.line(s, n, [12, 10, 8, 1], d.w, 4, b);
+      L.line(s, n, [20, 17, 13, 0.8], d.w, 1, b, false, d.w * 0.25);
+      L.line(s, n, lit, d.w * 0.68, d.t === 'e' ? 10 : 1, b, false, d.t === 'e' ? 0 : d.w * 0.17);
+      L.line(s, n, [255, 250, 232, 0.4], d.w * 0.2, 5, b);
+    });
+  });
+}
+/* terrain: B = [[box of vpSolids, colour(face) as text], ...] */
+function glTerrain(B) {
+  const S = glList(),
+    T = glList();
+  B.forEach(([b, colour], bi) => {
+    /* surfaces of two parts in the same plane: always the same one in front */
+    const e = (bi % 24) * 0.0004;
+    const one = f => {
+      const col = vpRgba(colour(f)),
+        H = f.h && f.h.length ? f.h : [],
+        Q = [f.p, ...H.map(h => h)].map(P => vpFlat(P, f.n));
+      /* a door lies on its wall: it belongs to the paint */
+      (f.o === 3 ? T : S).tri([f.p, ...H].flat(), f.p.length === 4 && !H.length ? [0, 1, 2, 0, 2, 3] : vpTri(Q[0], Q.slice(1)), f.n, col, e + (f.o === 3 ? 0.03 : 0));
+      if (!f.top && !f.q) [f.p, ...H].forEach(P => T.line(P, f.n, GLEDGE, 1, 2, e + 0.035, true));
+      if (f.D) glPaint(T, f.D, f.n, col, e + 0.03);
+      if (f.K) f.K.forEach(one);
+    };
+    b.f.forEach(one);
+  });
+  return [S, T];
+}
+/* faces of a view: {P: points of proj, col, sc: edge, ns: no edge}; all of them are convex */
+function glFaces(F) {
+  const S = glList(),
+    T = glList();
+  F.forEach(f => {
+    const P = f.P.map(p => p[3]),
+      c = vpRgba(f.col),
+      I = [];
+    for (let i = 2; i < P.length; i++) I.push(0, i - 1, i);
+    if (c[3] > 0) (c[3] > 0.9 ? S : T).tri(P, I, null, c, 0.02);
+    const e = f.sc || (f.ns ? '' : 'rgba(20,18,14,.55)');
+    if (e) T.line(P, null, vpRgba(e), 1, 2, 0.04, true);
+  });
+  return [S, T];
+}
+/* ---------- the chip ---------- */
+const GLV = (() => {
+  let cv = null,
+    gl = null,
+    no = false,
+    U = null,
+    pr = null,
+    dyn = null;
+  const redraw = [];
+  const VS = `#version 300 es
+precision highp float;
+layout(location=0) in vec3 p; layout(location=1) in vec3 d; layout(location=2) in vec3 n; layout(location=3) in vec4 c; layout(location=4) in vec4 s;
+uniform vec3 E, R, V, A; uniform vec4 M; uniform vec4 Q; /* Q: pixels per inch at distance 1, canvas pixels per screen pixel, distance to the middle, - */
+out vec4 k; out float w;
+void main() {
+  vec3 q = p; float a = c.a, kind = s.z; w = -1.0; k = vec4(0.0);
+  if (dot(n, n) > 0.1 && dot(n, E - p) <= 0.0) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
+  float px = Q.x / max(dot(p - E, A), 0.05), W = s.y * px; /* its width in canvas pixels */
+  if (kind == 2.0) q += normalize(cross(d, p - E)) * s.x * 0.5 * s.y * Q.y / px;
+  else if (kind == 1.0 || kind >= 4.0) {
+    float m = max(W, 1.0);
+    q += normalize(cross(n, d)) * s.x * 0.5 * m / px;
+    if (kind == 4.0) a = min(0.62, 0.3 + W / Q.y * 0.25);
+    if (kind == 5.0) a *= smoothstep(1.5, 2.5, W * 5.0 / Q.y);
+    if (kind >= 10.0 && W > 1.1 * Q.y) w = kind - 10.0;
+    a *= W / m;
+  } else if (kind == 3.0) a *= clamp(W / Q.y - 0.4, 0.0, 1.0);
+  vec3 v = q - E; float z = dot(v, A);
+  gl_Position = vec4(dot(v, R) * M.x, dot(v, V) * M.y, M.z * z - M.w * (1.0 + s.w / Q.z), z);
+  k = vec4(c.rgb * a, a);
+}`,
+    FS = `#version 300 es
+precision mediump float;
+in vec4 k; in highp float w; out vec4 o;
+void main() { if (w >= 0.0 && fract(w / 0.91) > 0.68) discard; o = k; }`;
+  const attr = () =>
+    [[0, 3, 0], [1, 3, 12], [2, 3, 24], [3, 4, 36, 1], [4, 4, 40]].forEach(([i, m, at, b]) => {
+      gl.enableVertexAttribArray(i);
+      gl.vertexAttribPointer(i, m, b ? gl.UNSIGNED_BYTE : gl.FLOAT, !!b, GLN * 4, at);
+    });
+  const buffer = use => {
+    const a = gl.createVertexArray(),
+      b = gl.createBuffer();
+    gl.bindVertexArray(a);
+    gl.bindBuffer(gl.ARRAY_BUFFER, b);
+    attr();
+    return { a, b, use, n: [0, 0] };
+  };
+  const fill = (B, [S, T]) => {
+    gl.bindBuffer(gl.ARRAY_BUFFER, B.b);
+    const l = S.n() * GLN;
+    gl.bufferData(gl.ARRAY_BUFFER, (l + T.n() * GLN) * 4 || 4, B.use);
+    if (S.n()) gl.bufferSubData(gl.ARRAY_BUFFER, 0, S.data());
+    if (T.n()) gl.bufferSubData(gl.ARRAY_BUFFER, l * 4, T.data());
+    B.n = [S.n(), T.n()];
+    return B;
+  };
+  const setup = () => {
+    const sh = (t, s) => {
+      const o = gl.createShader(t);
+      gl.shaderSource(o, s);
+      gl.compileShader(o);
+      gl.attachShader(pr, o);
+    };
+    pr = gl.createProgram();
+    sh(gl.VERTEX_SHADER, VS);
+    sh(gl.FRAGMENT_SHADER, FS);
+    gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return false;
+    U = {};
+    ['E', 'R', 'V', 'A', 'M', 'Q'].forEach(k => (U[k] = gl.getUniformLocation(pr, k)));
+    dyn = buffer(gl.DYNAMIC_DRAW);
+    gl.enable(gl.DEPTH_TEST);
+    gl.depthFunc(gl.LEQUAL);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    return true;
+  };
+  /* surfaces with their depth, then lines and paint, which hide nothing */
+  const show = B => {
+    gl.bindVertexArray(B.a);
+    if (B.n[0]) gl.drawArrays(gl.TRIANGLES, 0, B.n[0]);
+    if (!B.n[1] || GLV.plain) return;
+    gl.depthMask(false);
+    gl.drawArrays(gl.TRIANGLES, B.n[0], B.n[1]);
+    gl.depthMask(true);
+  };
+  return {
+    on() {
+      if (no) return false;
+      if (gl) return !gl.isContextLost();
+      try {
+        cv = document.createElement('canvas');
+        gl = cv.getContext('webgl2', { alpha: true, antialias: true, depth: true, powerPreference: 'high-performance' });
+        if (!gl || !setup()) gl = null;
+      } catch (e) {
+        gl = null;
+      }
+      if (!gl) {
+        no = true;
+        return false;
+      }
+      /* phones take the chip away from a page in the background */
+      cv.addEventListener('webglcontextlost', e => {
+        e.preventDefault();
+        redraw.forEach(f => f());
+      });
+      cv.addEventListener('webglcontextrestored', () => {
+        GLV.age++;
+        if (!setup()) {
+          gl = null;
+          no = true;
+        }
+        redraw.forEach(f => f());
+      });
+      return true;
+    },
+    /* goes up when the memory of the chip was lost */
+    age: 0,
+    redraw: f => redraw.push(f),
+    /* for tools/test-3d.cjs: only the surfaces; without the chip */
+    plain: false,
+    cv: () => cv,
+    loss: () => gl.getExtension('WEBGL_lose_context'),
+    off: v => (no = v),
+    terrain: (B, old) => fill(old && old.age === GLV.age ? old : Object.assign(buffer(gl.STATIC_DRAW), { age: GLV.age }), glTerrain(B)),
+    /* cx = 2D canvas of the view, C = its camera, F = pixels per inch at distance 1, dist = distance to the middle of the view */
+    draw(cx, C, F, dist, W, H, dpr, T, faces) {
+      const w = cx.canvas.width,
+        h = cx.canvas.height;
+      if (cv.width !== w || cv.height !== h) {
+        cv.width = w;
+        cv.height = h;
+      }
+      gl.viewport(0, 0, w, h);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.useProgram(pr);
+      const n = VPNEAR,
+        f = 250;
+      gl.uniform3fv(U.E, C.e);
+      gl.uniform3fv(U.R, C.r);
+      gl.uniform3fv(U.V, C.u);
+      gl.uniform3fv(U.A, C.f);
+      gl.uniform4f(U.M, (2 * F) / W, (2 * F) / H, (f + n) / (f - n), (2 * f * n) / (f - n));
+      gl.uniform4f(U.Q, F * dpr, dpr, dist, 0);
+      if (T) show(T);
+      show(fill(dyn, glFaces(faces)));
+      cx.drawImage(cv, 0, 0, W, H);
+    },
+  };
+})();
 /* shared/map-view: zoom, turn and move for the top-down map, used by the killzone tab and the example game.
    mapView(size, board, pad): functions that return [width, height] of the canvas, [width, height] of the board in inches and
    the space kept free beside the board in pixels [left/right, top/bottom]. The start view shows the whole board, edge A at the bottom.
@@ -22022,8 +22446,8 @@ const K = (() => {
       bb: bb(vpAt(q, 0, 0), vpAt(q, V.sz[0], V.sz[1])),
     };
   }
-  function build() {
-    const L = curLay();
+  function build(id) {
+    const L = typeof id === 'string' ? offLay(id) : curLay();
     pieces = L.p.map(q => (L.placed ? pinst(q) : rinst(q, L.g))).filter(Boolean);
     dirty = true;
   }
@@ -22077,7 +22501,7 @@ const K = (() => {
   function proj(p) {
     if (ortho) {
       const [x, y] = MV.to(OMc || OM(), p[0], p[1]);
-      return [x, y, 1000 - (p[2] || 0)];
+      return [x, y, 1000 - (p[2] || 0), p];
     }
     const E = C0.e,
       A = C0.f,
@@ -22088,7 +22512,7 @@ const K = (() => {
       h = p[2] - E[2],
       z = x * A[0] + y * A[1] + h * A[2],
       F = FOC() / z;
-    return [W / 2 + (x * R[0] + y * R[1] + h * R[2]) * F, H / 2 - (x * U[0] + y * U[1] + h * U[2]) * F, z];
+    return [W / 2 + (x * R[0] + y * R[1] + h * R[2]) * F, H / 2 - (x * U[0] + y * U[1] + h * U[2]) * F, z, p];
   }
   function seg(a, b, c, w, dash) {
     const A = proj(a),
@@ -22097,8 +22521,7 @@ const K = (() => {
     cx.lineWidth = w || 1.5;
     cx.setLineDash(dash || []);
     cx.beginPath();
-    cx.moveTo(A[0], A[1]);
-    cx.lineTo(B[0], B[1]);
+    vpLine(cx, [A, B], proj);
     cx.stroke();
     cx.setLineDash([]);
   }
@@ -22161,7 +22584,7 @@ const K = (() => {
     cx.lineWidth = w || 1;
     cx.setLineDash(dash || []);
     cx.beginPath();
-    P.forEach((q, i) => (i ? cx.lineTo(q[0], q[1]) : cx.moveTo(q[0], q[1])));
+    vpLine(cx, P, proj);
     cx.stroke();
     cx.setLineDash([]);
   }
@@ -22304,7 +22727,6 @@ const K = (() => {
       } else
         vpFaces(b, C0.e, (f, d) => {
           const P = f.p.map(proj);
-          if (P.some(p => p[2] <= 0.1)) return;
           faces.push({ P, H: f.h && f.h.length ? f.h.map(h => h.map(proj)) : null, d, col: shade(f.m, f.s || f.n, hi), D: f.D, q: f.q, pid, ns: f.top || f.q });
         });
       return;
@@ -22329,7 +22751,6 @@ const K = (() => {
       const ce = [0, 1, 2].map(i => (pts[0][i] + pts[1][i] + pts[2][i] + pts[3][i]) / 4);
       if (dot(n, sub(C0.e, ce)) <= 0) return;
       const P = pts.map(proj);
-      if (P.some(p => p[2] <= 0.1)) return;
       faces.push({ P, d: Math.hypot(...sub(ce, C0.e)), col: shade(m, n, hi), pid, ns: (b.ras || b.ns) && !k });
     });
   }
@@ -22363,7 +22784,6 @@ const K = (() => {
           e = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (z0 + z1) / 2];
         if (dot(v, sub(C0.e, e)) <= 0) return;
         const Q = [[...p, z0], [...q, z0], [...q, z1], [...p, z1]].map(proj);
-        if (Q.some(u => u[2] <= 0.1)) return;
         faces.push({ P: Q, d: Math.hypot(...sub(e, C0.e)), col: col(0.55 + 0.45 * Math.max(0, dot(v, LV))) });
       });
     faces.push({ P: P.map(p => proj([...p, z1])), d: Math.hypot(...sub([x, y, z1], C0.e)) - 0.01, col: col(1) });
@@ -22567,7 +22987,7 @@ const K = (() => {
       z = m.z || 0,
       rg = M.r || (M.rg && M.rg[0]) || 0,
       top = M.b ? M.b[2] : M.oval ? M.h0 : 0.32,
-      px = (P, h) => P.map(p => proj([p[0], p[1], h]).slice(0, 2)),
+      px = (P, h) => vpCut(P.map(p => proj([p[0], p[1], h])), proj).map(p => p.slice(0, 2)),
       foot = px(thingOut(m, M, 0.06), z + (ortho || !M.b ? top : 0.04)),
       area = rg ? px(plRound(thingOut(m, M, 0), rg), z + 0.04) : [],
       c = proj([m.x, m.y, z + (ortho ? 0 : top)]),
@@ -22587,6 +23007,7 @@ const K = (() => {
     placing = { lab: [X, Y, w, h], at: c.slice(0, 2), foot, area };
     o.now = () => {
       const line = (Q, st, lw, dash) => {
+          if (Q.length < 3) return cx.beginPath();
           cx.beginPath();
           Q.forEach((p, j) => cx[j ? 'lineTo' : 'moveTo'](p[0], p[1]));
           cx.closePath();
@@ -22625,7 +23046,7 @@ const K = (() => {
       /* the distance, on the line */
       if (rg) {
         const t = rg + '"',
-          q = area.reduce((a, b) => (b[0] > a[0] ? b : a)),
+          q = !area.length ? c : area.reduce((a, b) => (b[0] > a[0] ? b : a)),
           tw = 20,
           tx = Math.min(q[0] + 3, W - tw - 2);
         cx.fillStyle = 'rgba(18,20,17,.92)';
@@ -22866,8 +23287,7 @@ const K = (() => {
     cx.lineWidth = w;
     cx.setLineDash(dash || []);
     cx.beginPath();
-    Q.forEach((q, i) => (i ? cx.lineTo(q[0], q[1]) : cx.moveTo(q[0], q[1])));
-    if (close) cx.closePath();
+    vpLine(cx, Q, proj, close);
     cx.stroke();
     cx.setLineDash([]);
   }
@@ -23006,6 +23426,31 @@ const K = (() => {
     cx.fillText(s, 0, 4);
     cx.restore();
   }
+  /* faces of the terrain, for the drawing without the graphics chip and to find the piece under a finger */
+  function terrainFaces() {
+    pieces.forEach(p =>
+      p.boxes.forEach(bx => {
+        const n0 = faces.length,
+          xs = bx.C.map(c => c[0]),
+          ys = bx.C.map(c => c[1]);
+        boxFaces(bx, p.id, sel === p.id);
+        obTag(faces, n0, [Math.min(...xs), Math.min(...ys), bx.z0, Math.max(...xs), Math.max(...ys), bx.zs ? bx.zs[1] : bx.z1]);
+      }),
+    );
+  }
+  /* terrain in the memory of the graphics chip (shared/gl-view): new only for another map or selection */
+  let TGL = null,
+    tglOf = [];
+  function terrainGl() {
+    const now = [pieces, pieces.some(p => p.id === sel) ? sel : null, GLV.age];
+    if (now.some((v, i) => v !== tglOf[i])) {
+      TGL = GLV.terrain(pieces.flatMap(p => p.boxes.filter(b => b.f).map(b => [b, f => shade(f.m, f.s || f.n, sel === p.id)])), TGL);
+      tglOf = now;
+    }
+    /* simple boxes (killzones without detailed pieces) are sent each time */
+    pieces.forEach(p => p.boxes.forEach(b => b.f || boxFaces(b, p.id, sel === p.id)));
+  }
+  GLV.redraw(() => (dirty = true));
   function draw() {
     if (!cv.isConnected || $('p-kz').hidden) return;
     C0 = cam();
@@ -23048,16 +23493,10 @@ const K = (() => {
     cx.lineWidth = 1;
     cx.beginPath();
     for (let x = 2; x < bw; x += 2) {
-      const a = proj([x, 0, 0]),
-        b = proj([x, bh, 0]);
-      cx.moveTo(a[0], a[1]);
-      cx.lineTo(b[0], b[1]);
+      vpLine(cx, [proj([x, 0, 0]), proj([x, bh, 0])], proj);
     }
     for (let y = 2; y < bh; y += 2) {
-      const a = proj([0, y, 0]),
-        b = proj([bw, y, 0]);
-      cx.moveTo(a[0], a[1]);
-      cx.lineTo(b[0], b[1]);
+      vpLine(cx, [proj([0, y, 0]), proj([bw, y, 0])], proj);
     }
     cx.stroke();
     if (L.ov) ovGround(L.ov);
@@ -23077,21 +23516,14 @@ const K = (() => {
             ];
       let a = proj([ce[0][0], ce[0][1], 0.02]),
         b = proj([ce[1][0], ce[1][1], 0.02]);
-      cx.moveTo(a[0], a[1]);
-      cx.lineTo(b[0], b[1]);
+      vpLine(cx, [a, b], proj);
       cx.stroke();
       cx.setLineDash([]);
     }
     faces = [];
-    pieces.forEach(p =>
-      p.boxes.forEach(bx => {
-        const n0 = faces.length;
-        boxFaces(bx, p.id, sel === p.id);
-        const xs = bx.C.map(c => c[0]),
-          ys = bx.C.map(c => c[1]);
-        obTag(faces, n0, [Math.min(...xs), Math.min(...ys), bx.z0, Math.max(...xs), Math.max(...ys), bx.zs ? bx.zs[1] : bx.z1]);
-      }),
-    );
+    const gl = !ortho && GLV.on();
+    if (gl) terrainGl();
+    else terrainFaces();
     const late = [],
       nT = faces.length,
       act = o => PL && PL.s === o.m.s && PL.k === o.m.k,
@@ -23118,13 +23550,16 @@ const K = (() => {
           });
         });
       });
-    /* map view: everything that stands on the terrain is drawn after it, also under an upper floor */
-    faces = ortho ? dSort(faces.slice(0, nT), [BW() / 2, BH() / 2, 1e6]).concat(faces.slice(nT).sort((p, q) => q.d - p.d)) : dSort(faces, C0.e);
-    const FO = FOC();
-  vpDraw(cx, faces, f => {
-    poly(f.P, f.col, f.sc || (f.ns ? f.col : 'rgba(20,18,14,.55)'), f.H);
-    if (f.D) vpPaint(cx, f.D, proj, FO, f.col);
-  });
+    if (gl) GLV.draw(cx, C0, FOC(), dist, W, H, dpr, TGL, faces);
+    else {
+      /* map view: everything that stands on the terrain is drawn after it, also under an upper floor */
+      faces = ortho ? dSort(faces.slice(0, nT), [BW() / 2, BH() / 2, 1e6]).concat(faces.slice(nT).sort((p, q) => q.d - p.d)) : dSort(faces, C0.e);
+      const FO = FOC();
+      vpDraw(cx, faces, f => {
+        poly(f.P, f.col, f.sc || (f.ns ? f.col : 'rgba(20,18,14,.55)'), f.H);
+        if (f.D) vpPaint(cx, f.D, proj, FO, f.col);
+      });
+    }
     late.forEach(f => f());
     if (L.ov) ovTop(L.ov);
     dTags = [];
@@ -23252,6 +23687,9 @@ const K = (() => {
     $('kzleg').hidden = !lg;
   }
   function poly(P, fill, stroke, H) {
+    P = vpCut(P, proj);
+    if (P.length < 3) return;
+    if (H) H = H.map(h => vpCut(h, proj)).filter(h => h.length > 2);
     cx.beginPath();
     (H ? [P, ...H] : [P]).forEach(Q => {
       cx.moveTo(Q[0][0], Q[0][1]);
@@ -23277,6 +23715,16 @@ const K = (() => {
     for (const t of dTags.concat(mTags)) if (x >= t[0] && x <= t[0] + t[2] && y >= t[1] && y <= t[1] + t[3]) return t[4];
     const near = tapNear(dHit, x, y);
     if (near) return near;
+    if (!ortho) {
+      const own = faces;
+      if (GLV.on()) {
+        faces = own.slice();
+        terrainFaces();
+      }
+      const f = vpTop(faces.map(f => ({ pid: f.pid, P: vpCut(f.P, proj) })), x, y, f => f.pid !== 'm');
+      faces = own;
+      return f ? f.pid : null;
+    }
     for (let i = faces.length - 1; i >= 0; i--) {
       if (faces[i].pid !== 'm' && inPoly(x, y, faces[i].P)) return faces[i].pid;
     }
@@ -23316,7 +23764,7 @@ const K = (() => {
       dirty = true;
     }
     if (ortho && MV.step(ease(0.25, dt))) dirty = true;
-    if (speed(ts, dirty && !ortho)) resize();
+    if (speed(ts, dirty && !ortho && !GLV.on())) resize();
     if (dirty) {
       dirty = false;
       draw();
@@ -23751,6 +24199,23 @@ const K = (() => {
     dirty = true;
   }
   window.KTK = {
+    /* tools/test-3d.cjs: the 3D view from a given place; returns the picture and all faces, also those of the terrain */
+    look: (y, p, d, x = 0, z = 0) => {
+      [yaw, pitch, dist, PN[0], PN[1]] = [tYaw, tPitch, tDist, tPN[0], tPN[1]] = [y, p, d, x, z];
+      ortho = false;
+      draw();
+      const own = faces;
+      if (GLV.on()) {
+        faces = own.slice();
+        terrainFaces();
+      }
+      const F = faces.map(f => ({ col: f.col, pid: f.pid, P: vpCut(f.P, proj), H: (f.H || []).map(h => vpCut(h, proj)) }));
+      faces = own;
+      return { cv, W, H, F };
+    },
+    chip: GLV,
+    show: build,
+    maps: () => Object.keys(OFFL),
     putAt: (v, x, y, z, r) => {
       tmkPut(+v.split('|')[0], v.split('|')[1], x, y, z, r);
       dirty = true;
@@ -35278,7 +35743,7 @@ function wcClick(k, t) {
     const b = e.target.closest('[data-x]');
     if (!b) return;
     if (b.dataset.x === 'export') {
-      const data = { app: 'kt-tracker', v: 1, appVersion: 'v53', at: new Date().toISOString(), state: S, lib: LIB };
+      const data = { app: 'kt-tracker', v: 1, appVersion: 'v54', at: new Date().toISOString(), state: S, lib: LIB };
       const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -35689,7 +36154,7 @@ let OMc = null;
 function proj(p) {
   if (ortho) {
     const [x, y] = MV.to(OMc, p[0], p[1]);
-    return [x, y, 1000 - (p[2] || 0)];
+    return [x, y, 1000 - (p[2] || 0), p];
   }
   const E = C0.e,
     A = C0.f,
@@ -35700,7 +36165,7 @@ function proj(p) {
     h = p[2] - E[2],
     z = x * A[0] + y * A[1] + h * A[2],
     F = FOC() / z;
-  return [W / 2 + (x * R[0] + y * R[1] + h * R[2]) * F, H / 2 - (x * U[0] + y * U[1] + h * U[2]) * F, z];
+  return [W / 2 + (x * R[0] + y * R[1] + h * R[2]) * F, H / 2 - (x * U[0] + y * U[1] + h * U[2]) * F, z, p];
 }
 function shade(m, n, hi) {
   const c = MAT[m] || MAT.stone;
@@ -35721,7 +36186,6 @@ function pushFace(pts, n, m, pick, hi, extra) {
   const ce = [0, 1, 2].map(i => pts.reduce((a, p) => a + p[i], 0) / pts.length);
   if (!ortho && dot(n, sub(C0.e, ce)) <= 0) return;
   const P = pts.map(proj);
-  if (!ortho && P.some(p => p[2] <= 0.1)) return;
   faces.push(
     Object.assign(
       {
@@ -35745,7 +36209,6 @@ function boxFaces(b, pick, hi) {
     } else
       vpFaces(b, C0.e, (f, d) => {
         const P = f.p.map(proj);
-        if (P.some(p => p[2] <= 0.1)) return;
         faces.push({ P, H: f.h && f.h.length ? f.h.map(h => h.map(proj)) : null, d, col: shade(f.m, f.s || f.n, hi), D: f.D, q: f.q, pick, ns: f.top || f.q, ob: CUROB });
       });
     return;
@@ -35840,6 +36303,9 @@ function obox(x0, y0, x1, y1, z0, z1, m, pick, hi) {
   );
 }
 function poly(P, fill, stroke, w, H) {
+  P = vpCut(P, proj);
+  if (P.length < 3) return;
+  if (H) H = H.map(h => vpCut(h, proj)).filter(h => h.length > 2);
   cx.beginPath();
   (H ? [P, ...H] : [P]).forEach(Q => {
     cx.moveTo(Q[0][0], Q[0][1]);
@@ -35863,8 +36329,7 @@ function seg(a, b, c, w, dash) {
   cx.lineWidth = w || 1.5;
   cx.setLineDash(dash || []);
   cx.beginPath();
-  cx.moveTo(A[0], A[1]);
-  cx.lineTo(B[0], B[1]);
+  vpLine(cx, [A, B], proj);
   cx.stroke();
   cx.setLineDash([]);
 }
@@ -35917,6 +36382,27 @@ function opById(S, id) {
 }
 /* injured operatives: neither the red nor the blue of a side */
 const INJ = '#ffc400';
+/* faces of the terrain, for the drawing without the graphics chip and to find the piece under a finger */
+function terrainFaces(hiT) {
+  PIECES.forEach(p =>
+    p.boxes.forEach(b => {
+      const xs = b.C.map(c => c[0]),
+        ys = b.C.map(c => c[1]);
+      CUROB = { a: [Math.min(...xs), Math.min(...ys), b.z0, Math.max(...xs), Math.max(...ys), b.zs ? b.zs[1] : b.z1] };
+      boxFaces(b, { k: 'tr', id: p.id }, hiT === p.id);
+    }),
+  );
+}
+/* terrain in the memory of the graphics chip (shared/gl-view): new only for another map or selection */
+let TGL = null,
+  tglOf = [];
+function terrainGl(hiT) {
+  const now = [PIECES, hiT, GLV.age];
+  if (now.every((v, i) => v === tglOf[i])) return;
+  TGL = GLV.terrain(PIECES.flatMap(p => p.boxes.map(b => [b, f => shade(f.m, f.s || f.n, hiT === p.id)])), TGL);
+  tglOf = now;
+}
+GLV.redraw(() => (dirty = true));
 /* ---------- drawing ---------- */
 function draw() {
   if (!openF || !cv) return;
@@ -35954,16 +36440,10 @@ function draw() {
   cx.lineWidth = 1;
   cx.beginPath();
   for (let x = 2; x < BW; x += 2) {
-    const a = proj([x, 0, 0]),
-      b = proj([x, BH, 0]);
-    cx.moveTo(a[0], a[1]);
-    cx.lineTo(b[0], b[1]);
+    vpLine(cx, [proj([x, 0, 0]), proj([x, BH, 0])], proj);
   }
   for (let y = 2; y < BH; y += 2) {
-    const a = proj([0, y, 0]),
-      b = proj([BW, y, 0]);
-    cx.moveTo(a[0], a[1]);
-    cx.lineTo(b[0], b[1]);
+    vpLine(cx, [proj([0, y, 0]), proj([BW, y, 0])], proj);
   }
   cx.stroke();
   seg([LAY.cl[0], LAY.cl[1], 0.02], [LAY.cl[2], LAY.cl[3], 0.02], 'rgba(236,230,214,.35)', 1, [6, 6]);
@@ -35996,14 +36476,9 @@ function draw() {
   faces = [];
   tags = [];
   const hiT = sel && sel.k === 'tr' ? sel.id : null;
-  PIECES.forEach(p =>
-    p.boxes.forEach(b => {
-      const xs = b.C.map(c => c[0]),
-        ys = b.C.map(c => c[1]);
-      CUROB = { a: [Math.min(...xs), Math.min(...ys), b.z0, Math.max(...xs), Math.max(...ys), b.zs ? b.zs[1] : b.z1] };
-      boxFaces(b, { k: 'tr', id: p.id }, hiT === p.id);
-    }),
-  );
+  const gl = !ortho && GLV.on();
+  if (gl) terrainGl(hiT);
+  else terrainFaces(hiT);
   /* objective markers */
   S.mk.forEach(m => {
     const bc = MKC[m.c];
@@ -36136,12 +36611,15 @@ function draw() {
     tags.push(o);
   });
   CUROB = null;
-  faces = dSort(faces, ortho ? [BW / 2, BH / 2, 1e6] : C0.e);
-  const FO = FOC();
-  vpDraw(cx, faces, f => {
-    poly(f.P, f.col, f.ns ? f.col : 'rgba(20,18,14,.55)', 1, f.H);
-    if (f.D) vpPaint(cx, f.D, proj, FO, f.col);
-  });
+  if (gl) GLV.draw(cx, C0, FOC(), dist, W, H, dpr, TGL, faces);
+  else {
+    faces = dSort(faces, ortho ? [BW / 2, BH / 2, 1e6] : C0.e);
+    const FO = FOC();
+    vpDraw(cx, faces, f => {
+      poly(f.P, f.col, f.ns ? f.col : 'rgba(20,18,14,.55)', 1, f.H);
+      if (f.D) vpPaint(cx, f.D, proj, FO, f.col);
+    });
+  }
   /* doors and the Cloud of Flies */
   dtags = [];
   dhit = [];
@@ -36338,7 +36816,7 @@ function loop(ts) {
   }
   if (ortho && MV.step(ease(0.25, dt))) mv = true;
   if (mv) dirty = true;
-  if (speed(ts, dirty && !ortho)) resize();
+  if (speed(ts, dirty && !ortho && !GLV.on())) resize();
   if (dirty) {
     dirty = false;
     draw();
@@ -36361,7 +36839,16 @@ function pickAt(x, y) {
     if (t && x >= t[0] && x <= t[0] + t[2] && y >= t[1] && y <= t[1] + t[3]) return { k: 'op', id: o.id };
   }
   let r = null;
-  for (let i = faces.length - 1; i >= 0 && !r; i--) if (faces[i].pick && inPoly(x, y, faces[i].P)) r = faces[i].pick;
+  if (!ortho) {
+    const own = faces;
+    if (GLV.on()) {
+      faces = own.slice();
+      terrainFaces();
+    }
+    const f = vpTop(faces.map(f => ({ pick: f.pick, P: vpCut(f.P, proj) })), x, y, f => f.pick);
+    faces = own;
+    if (f) r = f.pick;
+  } else for (let i = faces.length - 1; i >= 0 && !r; i--) if (faces[i].pick && inPoly(x, y, faces[i].P)) r = faces[i].pick;
   /* close to a door: the door rather than the building or the floor, but never instead of an operative or marker */
   const near = !r || r.k === 'tr' ? tapNear(dhit, x, y) : null;
   return near == null ? r : { k: 'door', id: String(near) };
