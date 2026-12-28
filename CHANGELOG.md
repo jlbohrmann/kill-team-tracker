@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v52 (2026-12-28)
+- Artifact version: `1798479909-3c3d`
+- Artifact SHA-256: `68e89f2ab14fca00…`
+- Nine new kill teams, all remaining Space Marines: Deathwatch, Legion of the Damned, Phobos Strike Team, Scout Squad, Wolf Scouts, Legionary, Nemesis Claw, Murderwing and Warpcoven, with their rules, abilities and tokens in the game sequence
+
 ## v51 (2026-12-28)
 - Artifact version: `1798464871-828f`
 - Artifact SHA-256: `bc8d55bef3d5216c…`
