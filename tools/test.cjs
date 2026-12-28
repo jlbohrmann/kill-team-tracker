@@ -23,7 +23,7 @@ async function open(br, file, errs, state) {
   const p = await br.newPage({ viewport: { width: 1200, height: 900 } });
   await p.route(/^https?:/, r => r.abort());
   p.on('pageerror', e => errs.push(path.basename(file) + ': ' + e.message));
-  p.on('console', m => { if (m.type() === 'warning' || (m.type() === 'error' && !/ERR_FAILED/.test(m.text()))) errs.push(path.basename(file) + ' console: ' + m.text()); });
+  p.on('console', m => { if ((m.type() === 'warning' && !/GL Driver Message/.test(m.text())) || (m.type() === 'error' && !/ERR_FAILED/.test(m.text()))) errs.push(path.basename(file) + ' console: ' + m.text()); });
   await p.addInitScript(state => {
     let s = 7; window.__seed = r => { s = 1 + Math.floor(r * 2e9); }; Math.random = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
     crypto.getRandomValues = a => { for (let i = 0; i < a.length; i++) a[i] = Math.floor(Math.random() * 4294967296); return a; };

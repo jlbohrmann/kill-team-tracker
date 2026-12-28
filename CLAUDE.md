@@ -54,6 +54,9 @@ Never read or edit `index.html`, `source/`, `download/`, `versions/`, `2p/` (gen
    `tools/stress/known.json` (none at the moment): delete an entry once it is fixed. New content is played by itself; how to add checks for its rules: `tools/stress/README.md`.
    For a pure clean-up, `node tools/test.cjs --compare versions/vN/artifact.html` proves nothing changed; `node tools/stress.cjs --save FILE` before and
    `--compare FILE` after it does the same for all results of the rules.
+   3D views (killzone tab and example game): solid shapes are drawn by the graphics chip (`src/shared/gl-view.js`, WebGL 2, depth per pixel; terrain is sent once,
+   everything pushed to `faces` each time; ground, rings and names stay on the 2D canvas; without WebGL 2 the faces are sorted and painted as before, `dSort`).
+   `node tools/test-3d.cjs` (15 s, `--maps N`, `--shots DIR`) compares it with a picture worked out pixel by pixel.
    Lines of sight on a Volkus map: `node tools/los.cjs ao25-volkus-1 2,11.5 20.6,14.8` (x,y[,height] of both models); after changing a terrain piece: `node tools/los.cjs --check`.
    Two-device prototype (`src/twop/`, own address `/2p/`, own number, own saved games): the same sources plus the `twop` files; the normal app and the artifact do not contain it.
    `python3 tools/build.py proto` builds the next prototype into `2p/` (also after a release, so that rules and fixes arrive there too).

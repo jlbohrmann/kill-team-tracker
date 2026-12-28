@@ -12,6 +12,27 @@ function opById(S, id) {
 }
 /* injured operatives: neither the red nor the blue of a side */
 const INJ = '#ffc400';
+/* faces of the terrain, for the drawing without the graphics chip and to find the piece under a finger */
+function terrainFaces(hiT) {
+  PIECES.forEach(p =>
+    p.boxes.forEach(b => {
+      const xs = b.C.map(c => c[0]),
+        ys = b.C.map(c => c[1]);
+      CUROB = { a: [Math.min(...xs), Math.min(...ys), b.z0, Math.max(...xs), Math.max(...ys), b.zs ? b.zs[1] : b.z1] };
+      boxFaces(b, { k: 'tr', id: p.id }, hiT === p.id);
+    }),
+  );
+}
+/* terrain in the memory of the graphics chip (shared/gl-view): new only for another map or selection */
+let TGL = null,
+  tglOf = [];
+function terrainGl(hiT) {
+  const now = [PIECES, hiT, GLV.age];
+  if (now.every((v, i) => v === tglOf[i])) return;
+  TGL = GLV.terrain(PIECES.flatMap(p => p.boxes.map(b => [b, f => shade(f.m, f.s || f.n, hiT === p.id)])), TGL);
+  tglOf = now;
+}
+GLV.redraw(() => (dirty = true));
 /* ---------- drawing ---------- */
 function draw() {
   if (!openF || !cv) return;
@@ -49,16 +70,10 @@ function draw() {
   cx.lineWidth = 1;
   cx.beginPath();
   for (let x = 2; x < BW; x += 2) {
-    const a = proj([x, 0, 0]),
-      b = proj([x, BH, 0]);
-    cx.moveTo(a[0], a[1]);
-    cx.lineTo(b[0], b[1]);
+    vpLine(cx, [proj([x, 0, 0]), proj([x, BH, 0])], proj);
   }
   for (let y = 2; y < BH; y += 2) {
-    const a = proj([0, y, 0]),
-      b = proj([BW, y, 0]);
-    cx.moveTo(a[0], a[1]);
-    cx.lineTo(b[0], b[1]);
+    vpLine(cx, [proj([0, y, 0]), proj([BW, y, 0])], proj);
   }
   cx.stroke();
   seg([LAY.cl[0], LAY.cl[1], 0.02], [LAY.cl[2], LAY.cl[3], 0.02], 'rgba(236,230,214,.35)', 1, [6, 6]);
@@ -91,14 +106,9 @@ function draw() {
   faces = [];
   tags = [];
   const hiT = sel && sel.k === 'tr' ? sel.id : null;
-  PIECES.forEach(p =>
-    p.boxes.forEach(b => {
-      const xs = b.C.map(c => c[0]),
-        ys = b.C.map(c => c[1]);
-      CUROB = { a: [Math.min(...xs), Math.min(...ys), b.z0, Math.max(...xs), Math.max(...ys), b.zs ? b.zs[1] : b.z1] };
-      boxFaces(b, { k: 'tr', id: p.id }, hiT === p.id);
-    }),
-  );
+  const gl = !ortho && GLV.on();
+  if (gl) terrainGl(hiT);
+  else terrainFaces(hiT);
   /* objective markers */
   S.mk.forEach(m => {
     const bc = MKC[m.c];
@@ -231,12 +241,15 @@ function draw() {
     tags.push(o);
   });
   CUROB = null;
-  faces = dSort(faces, ortho ? [BW / 2, BH / 2, 1e6] : C0.e);
-  const FO = FOC();
-  vpDraw(cx, faces, f => {
-    poly(f.P, f.col, f.ns ? f.col : 'rgba(20,18,14,.55)', 1, f.H);
-    if (f.D) vpPaint(cx, f.D, proj, FO, f.col);
-  });
+  if (gl) GLV.draw(cx, C0, FOC(), dist, W, H, dpr, TGL, faces);
+  else {
+    faces = dSort(faces, ortho ? [BW / 2, BH / 2, 1e6] : C0.e);
+    const FO = FOC();
+    vpDraw(cx, faces, f => {
+      poly(f.P, f.col, f.ns ? f.col : 'rgba(20,18,14,.55)', 1, f.H);
+      if (f.D) vpPaint(cx, f.D, proj, FO, f.col);
+    });
+  }
   /* doors and the Cloud of Flies */
   dtags = [];
   dhit = [];
@@ -433,7 +446,7 @@ function loop(ts) {
   }
   if (ortho && MV.step(ease(0.25, dt))) mv = true;
   if (mv) dirty = true;
-  if (speed(ts, dirty && !ortho)) resize();
+  if (speed(ts, dirty && !ortho && !GLV.on())) resize();
   if (dirty) {
     dirty = false;
     draw();
@@ -456,7 +469,16 @@ function pickAt(x, y) {
     if (t && x >= t[0] && x <= t[0] + t[2] && y >= t[1] && y <= t[1] + t[3]) return { k: 'op', id: o.id };
   }
   let r = null;
-  for (let i = faces.length - 1; i >= 0 && !r; i--) if (faces[i].pick && inPoly(x, y, faces[i].P)) r = faces[i].pick;
+  if (!ortho) {
+    const own = faces;
+    if (GLV.on()) {
+      faces = own.slice();
+      terrainFaces();
+    }
+    const f = vpTop(faces.map(f => ({ pick: f.pick, P: vpCut(f.P, proj) })), x, y, f => f.pick);
+    faces = own;
+    if (f) r = f.pick;
+  } else for (let i = faces.length - 1; i >= 0 && !r; i--) if (faces[i].pick && inPoly(x, y, faces[i].P)) r = faces[i].pick;
   /* close to a door: the door rather than the building or the floor, but never instead of an operative or marker */
   const near = !r || r.k === 'tr' ? tapNear(dhit, x, y) : null;
   return near == null ? r : { k: 'door', id: String(near) };

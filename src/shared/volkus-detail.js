@@ -951,12 +951,14 @@ function vpSpeed() {
 }
 /* draws the paint of one face of colour col; F = size in pixels of one inch at distance 1 */
 function vpPaint(cx, D, proj, F, col) {
-  const k = F / proj(D[0].s[0][0])[2],
+  const k = F / Math.max(0.5, proj(D[0].s[0][0])[2]),
     lit = col.match(/\d+/g).map(v => Math.min(235, v * 1.2 + 22) | 0);
   D.forEach(d => {
     const w = d.w * k;
     if (VPLOD.min && (d.t === 'f' ? d.c !== 2 && d.c !== 4 : w < VPLOD.min)) return;
     if (d.t !== 'f' && w < (d.t === 'r' ? 0.45 : 0.22)) return;
+    /* a part of it is behind the eye */
+    if (d.s.some(s => s.some(p => proj(p)[2] < 0.15))) return;
     cx.beginPath();
     if (d.t === 'r') {
       const Q = d.s.map(s => proj(s[0]));
