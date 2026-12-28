@@ -1,18 +1,9 @@
-/* two-device prototype: strip on every screen, dialog */
-:root{--k2h:calc(34px + env(safe-area-inset-top))}
-body{padding-top:var(--k2h)}
-#k2s{position:fixed;left:0;right:0;top:0;height:var(--k2h);z-index:10002;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:env(safe-area-inset-top) calc(10px + env(safe-area-inset-right)) 0 calc(10px + env(safe-area-inset-left));background:#e8a317;color:#1a1408;font-size:13px;white-space:nowrap}
-#k2s b{overflow:hidden;text-overflow:ellipsis;min-width:0}
-#k2s button{flex:none;min-height:28px;height:28px;padding:0 10px;font-size:13px;border-radius:99px;background:#1a1408;color:#fff;border:0}
-#k2s button.on::before,#k2s button.off::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#5fd068;margin-right:6px}#k2s button.off::before{background:#ff7a6b}
-#top{top:var(--k2h)}#ban{top:var(--k2h)}#side{top:calc(70px + var(--k2h));max-height:calc(100dvh - 80px - var(--k2h))}body #kx{top:var(--k2h)}
-#k2{position:fixed;inset:var(--k2h) 0 0;z-index:10003;display:flex;align-items:center;justify-content:center;padding:12px}#k2[hidden]{display:none}
-#k2 .k2k{position:absolute;inset:0;background:rgba(0,0,0,.62)}
-#k2 .k2d{position:relative;width:100%;max-width:440px;max-height:100%;overflow:auto;overscroll-behavior:contain;background:#1a1d18;border:1px solid var(--line);border-radius:14px;padding:16px 18px 18px}
-#k2 h3{font-size:24px;margin:0 40px 8px 0}#k2 h4{margin:14px 0 4px}#k2 .row{margin-top:8px}#k2 .hint{margin:10px 0 0}#k2m:empty{display:none}#k2m{margin:12px 0 0;font-weight:600}
-#k2 .k2x{position:absolute;top:10px;right:10px;width:36px;height:36px;min-height:0;padding:0;border-radius:50%}
+/* two-device prototype */
+#k2b .seg{margin:6px 0 10px}#k2b h4{margin:14px 0 4px}#k2b .row{margin-top:8px}#k2b .k2m{margin:12px 0 0;font-weight:600}
 #k2in{text-transform:uppercase;font-size:22px;letter-spacing:.12em}#k2in::placeholder{text-transform:none;letter-spacing:0;font-size:16px}
-.k2c{font-family:var(--hd);font-size:46px;font-weight:700;letter-spacing:.08em;text-align:center;line-height:1.1}.k2q{width:min(210px,60vw);margin:8px auto;border-radius:8px;overflow:hidden}.k2q svg{display:block}.k2l{text-align:center;font-weight:600}
-/* the watching device has no buttons that only make sense on the other one */
-.k2w #b-undo,.k2w #b-redo,.k2w #b-setup,.k2w #step .nav button,.k2w #ban button,.k2w [data-x],.k2w #appmenu label{display:none}
-.k2w #step button:not(.ib):not([data-a=info]),.k2w #score button:not([data-a=info]){opacity:.5}
+.k2c{font-family:var(--hd);font-size:46px;font-weight:700;letter-spacing:.08em;text-align:center;line-height:1.1}.k2q{width:min(210px,60vw);margin:8px auto;border-radius:8px;overflow:hidden}.k2q svg{display:block}
+.k2l{font-weight:600}.k2l::before,.k2on #appmenu summary::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#e8a317;margin-right:7px;flex:none}.k2l.on::before,.k2on #appmenu summary::before{background:#5fd068}.k2off #appmenu summary::before{background:#ff7a6b}
+.k2t{margin:0 0 10px;padding:7px 10px;border-left:4px solid var(--c);background:var(--pan2);border-radius:6px;font-size:15px}
+.k2no{opacity:.45}
+/* backup and reset belong to the first device */
+.k2x #appmenu label,.k2x #appmenu [data-x],.k2x #x-msg{display:none}

@@ -74,8 +74,6 @@ def page(app=None):
         if html.count(anchor) != 1:
             sys.exit('Build stopped: the box for beginners in the menu of src/page.html was not found, backup and version go after it.')
         html = html.replace(anchor, anchor + sub(read('src', 'app', 'menu.html')))
-    if two:
-        html = sub(read('src', 'twop', 'page.html')) + html
     fonts = '<link rel="stylesheet" href="fonts/fonts.css">\n' if app else read('src', 'fonts.html')
     out = ''.join([
         '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n',
