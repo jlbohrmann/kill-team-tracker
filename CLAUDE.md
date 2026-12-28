@@ -55,7 +55,7 @@ Never read or edit `index.html`, `source/`, `download/`, `versions/`, `2p/` (gen
    Two-device prototype (`src/twop/`, own address `/2p/`, own number, own saved games): the same sources plus the `twop` files; the normal app and the artifact do not contain it.
    `python3 tools/build.py proto` builds the next prototype into `2p/` (also after a release, so that rules and fixes arrive there too). One device shares, the other one only watches so far.
    What the other device may not know is removed in `k2View()` (`src/twop/share.js`): a new secret choice of a mode or team needs a line there. Online service: `src/twop/config.js`,
-   its access rules `src/twop/rules.json` (after a change they must also be pasted into the Firebase console). `node tools/test-2p.cjs [--shots DIR]` (30 s, two phones and a local copy of the service).
+   its access rules `src/twop/rules.json` (after a change they must also be pasted into the Firebase console). `node tools/test-2p.cjs [--shots DIR]` (30 s, two phones and a local copy of the service; `--live`: the real one).
 4. Collect several changes, then release once. Herbert (25 Dec 2026): quick iterations, run only the tests of what was changed; the full suite and `stress.cjs` only when he asks.
 
 ## Release

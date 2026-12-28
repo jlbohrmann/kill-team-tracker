@@ -1,10 +1,12 @@
 #!/usr/bin/env node
 /* Two-device prototype (src/twop): two phones and a local copy of the online service (Firebase emulators, need Java and npm).
    Sharing with a code, live watching, secrets, reload, lost connection, rules of the database, own saved games, QR code.
-   node tools/test-2p.cjs [--shots DIR]      (about 1 min; the first run downloads the emulator) */
+   node tools/test-2p.cjs [--shots DIR] [--live]     (about 1 min; the first run downloads the emulator)
+   --live = against the real service of src/twop/config.js; its test games are deleted at the end */
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs'), os = require('os'), http = require('http'), cp = require('child_process');
 const i = process.argv.indexOf('--shots'), SHOTS = i < 0 ? '' : process.argv[i + 1];
+const LIVE = process.argv.includes('--live'), Q = LIVE ? '' : '&ns=demo-kt-default-rtdb';
 const ROOT = path.join(__dirname, '..'), DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'kt2p-')), DBP = 9000, AUP = 9099;
 const EMU = path.join(os.tmpdir(), 'kt-firebase');
 fs.mkdirSync(EMU, { recursive: true });
@@ -18,16 +20,16 @@ const OUT = path.join(DIR, 'app.html');
 cp.execFileSync('python3', [path.join(__dirname, 'build.py'), '--proto', '--out', OUT]);
 const once = (s, a, b) => { if (s.split(a).length !== 2) throw Error('hook place not found: ' + a); return s.replace(a, () => b); };
 let page = fs.readFileSync(OUT, 'utf8');
-page = page.replace(/const K2CFG = [^;]*;/, () => `const K2CFG = { key: 'test', db: 'http://127.0.0.1:${DBP}', q: '&ns=demo-kt-default-rtdb', idt: 'http://127.0.0.1:${AUP}/identitytoolkit.googleapis.com', sts: 'http://127.0.0.1:${AUP}/securetoken.googleapis.com' };`);
+const DB = LIVE ? page.match(/const K2CFG = .*db: '([^']+)'/)[1] : `http://127.0.0.1:${DBP}`;
+if (!LIVE) page = page.replace(/const K2CFG = [^;]*;/, () => `const K2CFG = { key: 'test', db: 'http://127.0.0.1:${DBP}', q: '&ns=demo-kt-default-rtdb', idt: 'http://127.0.0.1:${AUP}/identitytoolkit.googleapis.com', sts: 'http://127.0.0.1:${AUP}/securetoken.googleapis.com' };`);
 page = once(page, 'function save() {', 'window.__ev = s => eval(s);\nfunction save() {');
 let n = 0;
 const ok = (c, t) => { n++; if (!c) throw Error(t); };
 const wait = async (f, t, ms = 15000) => { const e = Date.now() + ms; while (Date.now() < e) { if (await f()) { n++; return; } await new Promise(r => setTimeout(r, 60)); } throw Error('waited in vain: ' + t); };
 (async () => {
-  const emu = cp.spawn(process.execPath, [path.join(EMU, 'node_modules/firebase-tools/lib/bin/firebase.js'), 'emulators:start', '--project', 'demo-kt', '--only', 'auth,database'], { cwd: EMU });
+  const emu = LIVE ? null : cp.spawn(process.execPath, [path.join(EMU, 'node_modules/firebase-tools/lib/bin/firebase.js'), 'emulators:start', '--project', 'demo-kt', '--only', 'auth,database'], { cwd: EMU });
   let log = '';
-  emu.stdout.on('data', d => (log += d));
-  emu.stderr.on('data', d => (log += d));
+  if (emu) [emu.stdout, emu.stderr].forEach(x => x.on('data', d => (log += d)));
   const TY = { js: 'text/javascript', css: 'text/css', png: 'image/png', webmanifest: 'application/json', woff2: 'font/woff2' };
   const srv = http.createServer((q, r) => {
     const u = new URL(q.url, 'http://x').pathname;
@@ -39,10 +41,12 @@ const wait = async (f, t, ms = 15000) => { const e = Date.now() + ms; while (Dat
   const URL0 = `http://127.0.0.1:${srv.address().port}/2p/`;
   let br;
   try {
-    let gone = false;
-    emu.on('exit', () => (gone = true));
-    await wait(() => gone || /All emulators ready/.test(log), 'emulators ready', 40000);
-    if (gone) throw Error('emulators: ' + log);
+    if (emu) {
+      let gone = false;
+      emu.on('exit', () => (gone = true));
+      await wait(() => gone || /All emulators ready/.test(log), 'emulators ready', 40000);
+      if (gone) throw Error('emulators: ' + log);
+    }
     br = await chromium.launch();
     const errs = [];
     const phone = async () => {
@@ -54,7 +58,7 @@ const wait = async (f, t, ms = 15000) => { const e = Date.now() + ms; while (Dat
       return p;
     };
     const A = await phone(), B = await phone(), txt = (p, s) => p.locator(s).innerText();
-    const seen = (e, t, ms) => wait(() => B.ev(e), t, ms), raw = async c => JSON.stringify(await (await fetch(`http://127.0.0.1:${DBP}/games/${c}.json?ns=demo-kt-default-rtdb`, { headers: { Authorization: 'Bearer owner' } })).json());
+    const seen = (e, t, ms) => wait(() => B.ev(e), t, ms), raw = async c => JSON.stringify(await A.evaluate(c => window.__ev(`K2N.req('GET', 'games/${c}')`), c));
 
     /* ---- strip, own saved games ---- */
     ok(/2-player prototype/i.test(await txt(A, '#k2s')), 'strip');
@@ -169,7 +173,7 @@ const wait = async (f, t, ms = 15000) => { const e = Date.now() + ms; while (Dat
     ok((await B.evaluate(() => JSON.parse(localStorage.getItem('kt2p-tracker-v1')).cfg.p[0].name)) === 'Mine', 'own game of the watching device overwritten');
 
     /* ---- rules of the database: a watching device may not write, nobody can list games ---- */
-    const st = (p, m, f, b) => p.evaluate(async ([m, f, b, DBP]) => (await fetch(`http://127.0.0.1:${DBP}/${f}.json?ns=demo-kt-default-rtdb&auth=${JSON.parse(localStorage.getItem('kt2p-auth')).id}`, { method: m, body: b && JSON.stringify(b) })).status, [m, f, b, DBP]);
+    const st = (p, m, f, b) => p.evaluate(async ([m, f, b, DB, Q]) => (await fetch(`${DB}/${f}.json?auth=${JSON.parse(localStorage.getItem('kt2p-auth')).id}${Q}`, { method: m, body: b && JSON.stringify(b) })).status, [m, f, b, DB, Q]);
     const ub = await B.ev('K2N.uid()'), ua = await A.ev('K2N.uid()'), TS = { '.sv': 'timestamp' };
     ok((await st(B, 'PATCH', 'games/' + code, { h: ub, t: TS, s: 'x' })) === 401, 'another device can take over the game');
     ok((await st(B, 'PUT', `games/${code}/s`, 'x')) === 401, 'another device can write the game');
@@ -196,6 +200,8 @@ const wait = async (f, t, ms = 15000) => { const e = Date.now() + ms; while (Dat
     ok(!B.url().includes('#'), 'code stays in the address');
     await B.click('#k2st'); await B.click('[data-k2=end]');
     ok((await B.ev('S.cfg.p[0].name')) === 'Mine', 'own game not back after leaving');
+    await A.click('[data-k2=end]');
+    await wait(async () => (await raw(c2)) === 'null', 'second shared copy not deleted');
     ok(!errs.length, errs.join('\n'));
 
     /* ---- normal app and prototype side by side: offline copies stay apart ---- */
@@ -209,6 +215,6 @@ const wait = async (f, t, ms = 15000) => { const e = Date.now() + ms; while (Dat
   } finally {
     if (br) await br.close();
     srv.close();
-    emu.kill('SIGINT');
+    if (emu) emu.kill('SIGINT');
   }
 })().then(() => setTimeout(() => process.exit(0), 1500), e => { console.error('FAILED: ' + e.message); setTimeout(() => process.exit(1), 1500); });
