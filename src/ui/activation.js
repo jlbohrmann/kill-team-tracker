@@ -23,7 +23,7 @@ const UACR = ['fla', 'bur', 'lun', 'dds'];
 const CRWHY = 'an enemy operative is within control range';
 function crWhy(a, o, k) {
   if (a.cr === 1) {
-    if (k === 'sht' && wpsOf(a.s, o).some(isWrth)) return ''; // only with this weapon, see wpWhy
+    if (k === 'sht' && (grdNow(a) || wpsOf(a.s, o).some(isWrth))) return ''; // only with this weapon, see wpWhy; on guard (rules/guard)
     if (/^(rep|dash|sht|pick|door)$/.test(k) || (k === 'chg' && !ctO(a.s, o, 'Mobile') && !a.sli)) return CRWHY;
   } else if (a.cr === 0 && /^(fb|fgt)$/.test(k)) return 'no enemy operative is within control range';
   return '';
@@ -74,11 +74,11 @@ function actBody(a, o, npoTxt, mid) {
     h += a.int ? lastHtml(a, o) : npoTxt || '';
     h += orderHtml(a, o);
     if (!a.ok) return h;
-  } else h += `<p class="sm">One free action for 1AP${a.wr ? ', and a second, different one (Wrath of Vengeance)' : ''}. It moves no more than <b>2"</b> in total. No Guard action.${a.gth ? ' Gorethirst: only Charge, Shoot or Fight.' : ''}</p>${rvOrder(a, o)}`;
+  } else h += `<p class="sm">One free action for 1AP${a.wr ? ', and a second, different one (' + (a.wrN || 'Wrath of Vengeance') + ')' : ''}. It moves no more than <b>2"</b> in total. No Guard action.${a.gth ? ' Gorethirst: only Charge, Shoot or Fight.' : ''}</p>${rvOrder(a, o)}`;
   h += `<p class="sm asum"><span>${a.int ? 'Free action' : a.ca ? 'Counteraction' : X.apl === 1 ? 'Action point' : 'Action points'}: <b>${Math.max(0, X.apl - ap)}</b> of ${X.apl} left</span></p><div class="apbar">${Array.from({ length: Math.max(1, X.apl) }, (_, i) => `<span class="${i < ap ? 'u' : ''}"></span>`).join('')}</div>`;
   if (a.atk) return h + atkHtml(a, o);
   h += doneHtml(a);
-  if (a.d3s && a.d3s.length) return h + d3Act(a);
+  if (a.d3s && a.d3s.length) return h + hookS('d3pre', a, o) + d3Act(a);
   if (tq) return h + tq.h;
   if (a.uaPick) return h + uaPickHtml(a, o);
   if (a.opp || a.opt) return h + opActHtml(a, o);
@@ -164,7 +164,7 @@ function ployWhen(s, x) {
 /* abilities that ignore the damage of one attack dice, once per battle: k = their box in the free dice helper (D().opt[side]),
    if = does the operative still have it, num = damage it can ignore (atkNum), f = where a fight notes that it was used */
 const ABRX = [
-  { k: 'ih', n: side => abIh(side), if: o => /^(cap|her)$/.test(o.tpl) && !o.ihU, num: 'normal', f: 'ihs' },
+  { k: 'ih', n: side => abIh(side), if: o => !!IHN[o.tpl] && !o.ihU, num: 'normal', f: 'ihs' },
   { k: 'bru', n: () => 'Bruiser', if: o => o.tpl === 'dkbr' && !tokUsed(o, 'bruis') && D().mode === 'fight', num: 'normal', f: 'bru', per: 'Turning Point' },
   { k: 'shd', n: () => 'Shielded', if: o => nemHas(o, 'shielded') && !o.shdU, num: 'any', f: 'shd' },
 ];

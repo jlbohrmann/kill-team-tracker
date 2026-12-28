@@ -46,6 +46,13 @@ const ALWAYS = {
     'Warrior Instincts': x => x.op === 'vswa' && x.shoot && x.att && /blaster/.test(x.w.n) && { rules: { accurate: 1 } },
     'Neutron Charge': x => x.op !== 'vsdr' && x.shoot && x.att && /^Neutron/.test(x.w.n) && x.acts && x.acts.length && { rules: { piercing: 1 } },
   },
+  deathwatch: {
+    'Storm Shield': x => x.op === 'dwae' && x.shoot && x.def && { piercing: -1 },
+    'Power maul & storm shield': x => x.op === 'dwae' && x.fight && { blockTwo: 1 },
+    'Adaptive Swordsmanship': x => x.op === 'dwbl' && x.fight && { noInjury: 1, blockFirst: 1 },
+    'Brutal Assault': x => x.op === 'dwde' && x.fight && x.att && { rules: { brutal: 1 } },
+    'Aggressive Force': x => x.op === 'dwde' && x.fight && { dmg3: 1 },
+  },
   sanctifiers: {
     'Schola Progenium Disciplinarian': x => x.op === 'drill' && { noInjury: 1 }, // always within range of itself
     Cherub: x => x.op === 'cher' && x.shoot && x.def && { hide: 1 },
@@ -79,7 +86,8 @@ const AoD = 'angel-of-death',
   RV = 'raveners',
   DK = 'death-korps',
   TA = 'tempestus-aquilons',
-  VS = 'vespid-stingwings';
+  VS = 'vespid-stingwings',
+  DW = 'deathwatch';
 const both = x => [Object.assign({ mode: 'fight', role: 'att' }, x), Object.assign({ mode: 'fight', role: 'def' }, x)];
 const EFFECTS = [
   /* ---------- Angels of Death ---------- */
@@ -223,6 +231,18 @@ const EFFECTS = [
   ...both({ team: VS, rule: 'Sting', op: 'vswa', w: 'Claws', strat: ['Sting'], own: [{ hit: -1, rules: { lethal: 5, shock: 1 } }] }),
   { team: VS, rule: 'Aggression Stimulant', op: 'vswa', w: 'Claws', mode: 'fight', role: 'att', equip: 'Aggression Stimulant', reroll: 'value' },
   { team: VS, rule: 'Aggression Stimulant', note: 'not when it retaliates', op: 'vswa', w: 'Claws', mode: 'fight', role: 'def', equip: 'Aggression Stimulant', reroll: 'none' },
+  /* ---------- Deathwatch ---------- */
+  { team: DW, rule: 'Mission Tactics', note: 'shooting', op: 'dwgu', w: 'Bolt pistol', mode: 'shoot', role: 'att', strat: ['Mission Tactics', 'Engage'], reroll: 'one' },
+  { team: DW, rule: 'Mission Tactics', note: 'another order', op: 'dwgu', w: 'Bolt pistol', mode: 'shoot', role: 'att', strat: ['Mission Tactics', 'Conceal'], reroll: 'none' },
+  ...both({ team: DW, rule: 'Mission Tactics', op: 'dwgu', w: 'Fists', foeOrder: 'Engage', strat: ['Mission Tactics', 'Engage'], reroll: 'one' }),
+  { team: DW, rule: 'The Long Vigil', op: 'dwgu', mode: 'shoot', role: 'def', strat: ['The Long Vigil'], c: { cover: 'none' }, reroll: 'one', dice: 'd', choice: 1 },
+  { team: DW, rule: 'The Shield that Slays', op: 'dwgu', mode: 'shoot', role: 'def', strat: ['The Shield that Slays'], foeDmg: 5, own: [{ hard4: 1 }], choice: 1 },
+  ...both({ team: DW, rule: 'The Shield that Slays', op: 'dwgu', w: 'Fists', strat: ['The Shield that Slays'], foeDmg: 5, own: [{ hard4: 1 }], choice: 1 }),
+  { team: DW, rule: 'And They Shall Know No Fear', op: 'dwgu', w: 'Bolt pistol', mode: 'shoot', role: 'att', strat: ['And They Shall Know No Fear'], wounds: 3, own: [{ noInjury: 1 }] },
+  { team: DW, rule: 'Transhuman Physiology', op: 'dwgu', mode: 'shoot', role: 'def', fire: ['Transhuman Physiology'], own: [{ saveCrit: 1 }] },
+  { team: DW, rule: 'Advanced Auspex Scan', op: 'dwgu', w: 'Bolt pistol', mode: 'shoot', role: 'att', fire: ['Advanced Auspex Scan'], c: { obscured: 1 }, own: [{ rules: { saturate: 1 }, noObscured: 1 }] },
+  { team: DW, rule: 'Brutal Assault', note: 'after a Charge', op: 'dwde', w: 'Heavy thunder hammer', mode: 'fight', role: 'att', act: ['chg'], reroll: 'value' },
+  { team: DW, rule: 'Clandestine Headtaker', op: 'dwhe', w: 'Combat knives', mode: 'fight', role: 'att', own: [{ strikeTwice: 1 }], choice: 1 },
 ];
 
 module.exports = { ALWAYS, always, EFFECTS };

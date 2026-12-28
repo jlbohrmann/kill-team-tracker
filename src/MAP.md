@@ -15,44 +15,46 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | shared/heights.js | 23 | how tall the operatives stand in the 3D views of the killzone tab and the example games. The rules name base sizes, but no heights. |
 | core/registries.js | 115 | Lists of game modes and mission packs, kill team list |
 | data/sources.js | 92 | where the rules come from: version and link of every official document, second full text, date of the last check. The only place with such links |
-| core/register.js | 50 | addTeam and addPack: everything about a kill team or a mission pack comes from one file (src/teams, src/packs) and goes into the tables of the engine |
+| core/register.js | 52 | addTeam and addPack: everything about a kill team or a mission pack comes from one file (src/teams, src/packs) and goes into the tables of the engine |
 | data/teams.js | 63 | The table TD (operatives, weapons, ploys, equipment), filled by src/teams, and the weapon rule parser |
 | data/packs.js | 151 | Approved Ops packs (Crit/Tac/Kill Ops), Core Book missions, NPO cards, universal equipment, basic actions |
 | data/terrain-traits.js | 22 | KZ registry (filled by src/killzones/*) and terrain traits |
 | core/state.js | 81 | State S, save/load, undo history, helpers |
 | core/history.js | 160 | Undo (every step of the game) and redo (last 15 steps) |
-| core/engine.js | 337 | Game sequence: steps, activations, scoring helpers |
+| core/engine.js | 340 | Game sequence: steps, activations, scoring helpers |
 | core/rolls.js | 237 | Roll-offs (roll in the app or tap the winner), D3 rolls and quick rolls |
 | ui/hold.js | 74 | The page does not jump after a tap: what was tapped (or the nearest thing that is still there) stays at the same height of the screen |
 | ui/score.js | 66 | Header and score cards |
 | ui/steps.js | 272 | What each step of the game shows (strategy, firefight, scoring steps) |
 | ui/gambit.js | 200 | Gambit step: whose turn it is, use a gambit or pass, until both pass in succession |
 | ui/scouting.js | 90 | Scouting step of Approved Ops 2024: secret choice of each player, joint reveal, then each effect is resolved |
-| ui/datacards.js | 77 | Order symbols, operative cards (Activate, active operative) and one-line operatives that open when tapped |
+| ui/datacards.js | 78 | Order symbols, operative cards (Activate, active operative) and one-line operatives that open when tapped |
 | ui/activation.js | 458 | The fixed steps of an activation (start effects, order, control range, action, end), the moment of each Firefight Ploy, and what happens after every tap |
 | ui/ops.js | 614 | The screens of the Crit Ops and Tac Ops (rules/ops): mission action, gambit, Ready step, scoring by question; confirmation of the setup |
-| rules/action-limits.js | 182 | Which actions, orders and weapons are possible right now, with the reason if not |
+| rules/action-limits.js | 185 | Which actions, orders and weapons are possible right now, with the reason if not |
 | rules/joint.js | 149 | Games against NPOs: guided turn of an NPO, end of the battle, mission actions and escape of the Joint Ops |
-| rules/faction-rules.js | 408 | Chapter Tactics and other faction rules that change the game |
+| rules/faction-rules.js | 414 | Chapter Tactics and other faction rules that change the game |
 | rules/operative-abilities.js | 659 | Abilities of single operatives |
-| rules/team-hooks.js | 95 | The moments at which the engine asks the rules of single kill teams (hooks in src/teams/*.js). New team with rules of this kind = hooks in its own file, nothing here |
+| rules/team-hooks.js | 96 | The moments at which the engine asks the rules of single kill teams (hooks in src/teams/*.js). New team with rules of this kind = hooks in its own file, nothing here |
+| rules/team-rules.js | 427 | What the rules of a kill team do, written as lists instead of code: changes to the dice, gambits, buttons and reminders in an activation, unique actions |
 | rules/last-action.js | 87 | The free action of an operative that was just incapacitated, before it is removed from the killzone |
 | rules/ops.js | 178 | Crit Ops and Tac Ops as data: mission actions, gambits, required choices, questions at the end of the Turning Point, VP |
 | rules/harm.js | 120 | What a rule does to operatives outside of an attack (Crushing Impact, Violent Demise, Flail, Poison Vents, Mines, the "Demise" ploys ...): one question for all of them |
 | rules/ploy-price.js | 84 | What a ploy costs, and the abilities that make it free or allow it at another moment |
 | rules/stronghold.js | 29 | Condensed and Garrisoned Stronghold (Volkus) in the dice helper: the players tick who stands in a stronghold |
-| rules/ploy-dice.js | 74 | Strategy Ploys that the dice helper applies by itself, and boxes for what depends on distances |
+| rules/ploy-dice.js | 75 | Strategy Ploys that the dice helper applies by itself, and boxes for what depends on distances |
 | rules/equipment-dice.js | 120 | Faction equipment in the dice helper: what can be used once per Turning Point and is used up, buttons below the dice, boxes |
 | rules/used-up.js | 76 | What is used up: weapons with Limited x, grenades, equipment once per Turning Point. Counts each use and gives it back when its action is taken back |
 | rules/equipment-actions.js | 235 | Actions that come with equipment (Stun and Smoke Grenade, Sanctification Orb, Ammo Resupply, Move with Barricade), D6 tests for several operatives, standing smoke |
 | rules/equipment-info.js | 240 | Long equipment explanations |
 | rules/tokens.js | 204 | One table of all operative tokens and team markers (Gore Tank, Poison, Totem ...) and their symbols beside the health bar. New team = new entry, see EXTENDING.md |
+| rules/guard.js | 48 | The Guard action for operatives that can perform it in every killzone (Deathwatch Marksman, Infiltrators): unique action "grd" (UACT), o.grd = it is on guard |
 | rules/placing.js | 732 | What stands on the map besides the terrain: equipment, markers of ploys, gambits and mission actions. What exists when, the official |
 | rules/positions.js | 87 | Operatives on the map, for those who want it: an overview, and a way to set up the table again another day. Nothing in the game |
 | rules/effects.js | 199 | Active effects of an operative, colour-coded by the kind of rule they come from; totals of APL and Move |
-| rules/keywords.js | 1084 | Tappable keywords and their explanations |
+| rules/keywords.js | 1092 | Tappable keywords and their explanations |
 | rules/glossary.js | 217 | Names of ploys, faction rules, abilities, equipment, ops, missions and traits as tappable keywords; which rule a name means in its context |
-| rules/free-effects.js | 120 | What every ploy, faction rule, equipment and ability does to the dice in the free mode (dice/free), without any condition of the game |
+| rules/free-effects.js | 121 | What every ploy, faction rule, equipment and ability does to the dice in the free mode (dice/free), without any condition of the game |
 | nemesis/data.js | 321 | Nemesis Dossier: sizes, allegiances, weapons, traits, behaviours, and small helpers of these modes |
 | nemesis/npos.js | 650 | NPOs of the Nemesis Dossier and its packs: datacards NPOD and NFIX, ready-made groups, activation cards |
 | nemesis/missions.js | 410 | Missions of the Nemesis Dossier, the Ambull and the Archivist: NMIS (texts, points, map, actions) and which mode offers them |
@@ -60,7 +62,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | nemesis/operatives.js | 207 | Nemesis and NPO operatives, budgets, roles |
 | nemesis/mission.js | 363 | Mission rules that act on the game: map sides, team size limit, reserve, mission actions, dice |
 | nemesis/dice.js | 143 | Rules of Nemesis operatives, NPOs and their missions that change the dice: boxes for what the tracker cannot see, and the hooks of the dice helper |
-| nemesis/flow.js | 567 | Nemesis game start, sequence, activation cards, reinforcements |
+| nemesis/flow.js | 568 | Nemesis game start, sequence, activation cards, reinforcements |
 | nemesis/firefight.js | 187 | Nemesis firefight steps and mission box |
 | nemesis/steps.js | 440 | Nemesis step texts and results |
 | nemesis/ui.js | 154 | Nemesis operative card, ploys/rules tab, info pop-ups |
@@ -69,12 +71,12 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | tutorial/chapters.js | 844 | Tutorial chapters (TUT) including co-op and Nemesis |
 | tutorial/pack-chapters.js | 315 | Tutorial chapters that depend on the mission pack, sequence chart |
 | ui/side-panels.js | 300 | Operatives, scoring, ploys and rules tabs; objective marker states |
-| ui/loadouts.js | 121 | Weapon options of the operatives in the selection (table lo in src/teams), and does the kill team follow its selection rules? |
+| ui/loadouts.js | 124 | Weapon options of the operatives in the selection (table lo in src/teams), and does the kill team follow its selection rules? |
 | ui/setup.js | 228 | Setup screen and master render |
 | core/events.js | 675 | Click and input handling |
-| dice/roller.js | 1216 | Dice roller: attack, defence, damage |
-| dice/reroll.js | 265 | Re-rolls only through a rule that allows them: finds the available rules and the pop-up to choose one |
-| dice/attack.js | 373 | The guided attack inside an activation: target, attack dice, defence dice, damage (or a fight, one success at a time), one stage after the other |
+| dice/roller.js | 1221 | Dice roller: attack, defence, damage |
+| dice/reroll.js | 268 | Re-rolls only through a rule that allows them: finds the available rules and the pop-up to choose one |
+| dice/attack.js | 374 | The guided attack inside an activation: target, attack dice, defence dice, damage (or a fight, one success at a time), one stage after the other |
 | dice/team-helpers.js | 276 | Team data in setup and dice roller |
 | dice/free.js | 331 | Free mode of the Dice tab: any team, datacard, weapon and rule can be selected by hand, nothing depends on the game |
 | map/layouts.js | 122 | The official maps (Approved Ops, Nemesis) and the map of this game |
@@ -95,6 +97,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | teams/death-korps.js | 784 | Death Korps: datacards, ploys, equipment; Guardsmen Orders, activations one after the other, Medic!, Spotter, Sapper |
 | teams/tempestus-aquilons.js | 840 | Tempestus Aquilons: datacards, ploys, equipment; Drop Insertion (set up above, Drop markers, landing), Gunfight, Command, Eye Above |
 | teams/vespid-stingwings.js | 777 | Vespid Stingwings: datacards, ploys, equipment; Communion points, FLY and Neutron Charge, Skytorch Assault, Neutron Fragment and Fallout |
+| teams/deathwatch.js | 480 | Deathwatch: datacards, ploys, equipment; Special Issue Ammunition, Veteran Astartes, Omni-scrambler, Phase Sweep |
 | core/boot.js | 37 | Start-up |
 | killzones/volkus.js | 53 | name, rules and actions, then every official map (one line per map). |
 | example/01-reference.js | 146 | Helpers, Chapter Tactics, tappable ploys and equipment of the example game |

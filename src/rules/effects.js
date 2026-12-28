@@ -118,7 +118,7 @@ function fxPloys(s, o) {
           foe = SPFOE[x.n],
           ch = pch(ps, x.n);
         if (X.du === 'Immediately.' || foe === 0 || (foe ? ps === s : ps !== s)) return;
-        const cond = X.k && SPCOND[x.n] ? SPCOND[x.n](s, o, ps, ch) : '';
+        const cond = X.k && SPCOND[x.n] ? SPCOND[x.n](s, o, ps, ch) : X.cond ? (typeof X.cond === 'function' ? X.cond(s, o, ch) : X.cond) : '';
         if (cond == null) return;
         L.push({ c: 'S', n: x.n + (ch ? ': ' + ch : ''), t: x.n === 'Adaptive Tactics' && ch ? 'secondary Chapter Tactic this Turning Point' : (X.k && SPTXT[x.n]) || plk(ps, x), bad: !!foe, k: 'p|' + ps + '|' + x.n, cond });
       });

@@ -34,6 +34,10 @@ const TEXT = {
     Fly: 'movement over terrain',
     'Accelerant Stimulant': 'movement on the table',
   },
+  deathwatch: {
+    'Adaptable Armoury': 'one more option of equipment in the setup',
+    'Grav-chute and Grapnel Launcher': 'movement on terrain',
+  },
   equipment: {
     'Razor Wire': 'terrain on the table',
     'Comms Device': 'range of support rules on the table',
@@ -55,6 +59,7 @@ const TOKENS = {
   raveners: { 'Poison token': 'Ravener Poison' },
   'tempestus-aquilons': { 'Drop marker': 'Drop Marker 1' },
   'vespid-stingwings': { 'Neutron Fallout marker': 'Neutron Fallout Marker 1' },
+  deathwatch: { 'Vigilant Marksman token': 'Guard' },
   goremonger: { 'Gore Tank token (full)': 'Gore Tank', 'Gore Tank token (half)': 'Gore Tank' },
 };
 const same = (a, b) => {

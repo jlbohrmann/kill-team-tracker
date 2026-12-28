@@ -42,7 +42,7 @@ function eqCount(q) {
 function equipHtml(i) {
   const p = S.cfg.p[i];
   const n = eqCount(p.equip);
-  return `<h3>Universal equipment${ib('eq|gen', 'Explain equipment')} <span class="sm ${n > 4 ? '' : 'mut'}" style="${n > 4 ? 'color:var(--redt)' : ''}">(${n}/4)</span></h3><div class="eq">${EQUIP.map(e => `<label title="${esc(e[3])}"><input type="checkbox" data-f="eq" data-i="${i}" data-k="${e[0]}" ${p.equip[e[0]] ? 'checked' : ''}><span class="eqn">${esc(e[1])}</span>${ib('eq|' + e[0], e[1] + ' reveal')}</label>`).join('')}</div>`;
+  return `<h3>Universal equipment${ib('eq|gen', 'Explain equipment')} <span class="sm ${n > eqMaxN(i) ? '' : 'mut'}" style="${n > eqMaxN(i) ? 'color:var(--redt)' : ''}">(${n}/${eqMaxN(i)})</span></h3><div class="eq">${EQUIP.map(e => `<label title="${esc(e[3])}"><input type="checkbox" data-f="eq" data-i="${i}" data-k="${e[0]}" ${p.equip[e[0]] ? 'checked' : ''}><span class="eqn">${esc(e[1])}</span>${ib('eq|' + e[0], e[1] + ' reveal')}</label>`).join('')}</div>`;
 }
 /* mid = html between the team and its operatives (the Nemesis) */
 function playerBox(i, mid) {

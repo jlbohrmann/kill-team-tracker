@@ -18,6 +18,7 @@ function nStartGame() {
       inc: false,
       tpl: r.tpl,
       lo: r.lo,
+      x: r.x,
       tok: {},
       gore: td && td.gore ? 1 : undefined,
     }));

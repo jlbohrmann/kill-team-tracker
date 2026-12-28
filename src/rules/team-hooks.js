@@ -12,6 +12,7 @@
    did(a, o, k, x), undid(a, o, x) = an action was entered (x = its entry in G.act.acts) or taken back;   unact(a, o) = the activation is cancelled;   acted(o) = an activation is over;
    ua(a, o, k) = true if it performs this unique action;   uaT(a, o, k) = its possible targets;   tg(a, o, k, x) = text when x was selected;
    freed(a) = a free action that a rule has allowed is over (tmFree);   ploy(s, n, back, a, o) = a ploy is used or taken back;   ways(s, x), way(s, x, w, on) = further ways to use a ploy (rules/ploy-price);
+   d3pre(a, o) = html above a D3 that has to be rolled;   chgC(a, o) = it can Charge with a Conceal order (rule);   a.misCr = mission actions within control range of an enemy operative;
    Dice: aim(a, t) = the target is confirmed;   aimWhy() = reason against this target;   wpWhy(a, o, x) = reason against a weapon;   only(a) = [side, id] of the only possible target;
    two(w) = weapon with up to two targets;   atk(side, w, o) = more attack dice;   hit(side, o, w) = [[change, name, text]];   dmg(p, tw, nd, cd) = [[name, less Normal Dmg, less Critical Dmg]];
    cond(c) = changed conditions of a shot;   hide() = [rule, reason] why it is no valid target;   noPrc() = rule that ignores Piercing;   saves(cs, cc, n) = {cs, cc, l} changed cover saves;

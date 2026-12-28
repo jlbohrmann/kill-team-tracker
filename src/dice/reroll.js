@@ -23,6 +23,7 @@ function rrBlocked(grp) {
   if (nSick(rrSide(grp))) return 'Sickening Emissions';
   if (grp !== 'd' && totemOn(rrSide(grp))) return 'Gory Totem';
   if (grp === 'a' && nOn(1, 'shr')) return 'Shrouded';
+  if (grp !== 'd' && rName(1 - rrSide(grp), 'norr')) return rName(1 - rrSide(grp), 'norr');
   return grp !== 'd' && d.mode === 'fight' && nAb(e, 'Murderous Dexterity') ? 'Murderous Dexterity' : '';
 }
 function rrRules(grp) {
@@ -241,6 +242,7 @@ function noInj(side) {
     s = side ? d.ds : d.as,
     o = dOp(side),
     G = g();
+  if (rName(side, 'noinj') || rName(side, 'nohit')) return rName(side, 'noinj') || rName(side, 'nohit');
   if (abNoInj(side)) return 'Schola Progenium Disciplinarian';
   if (o && o.nem) {
     if ((o.nem.tr || []).includes('implacable')) return 'Implacable';
@@ -260,6 +262,7 @@ function autoCrit5() {
   const d = D(),
     t = tplOf(d.ds, dOp(1));
   if (frHardy()) return 'Hardy';
+  if (rName(1, 'crit5')) return rName(1, 'crit5');
   if (t && t.def && t.def.dcrit5) return 'Repulsive Fortitude';
   return '';
 }

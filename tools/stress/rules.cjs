@@ -49,6 +49,7 @@ const TEAM_WEAPON_RULES = {
   Ritual: {},
   Drag: {},
   Shield: {},
+  'Phase Sweep': {},
   Wreathed: {},
   'Twin Torrent': {},
 };
@@ -103,6 +104,7 @@ function weapon(row) {
      lurk                  in cover (Light terrain) unless near    moreCover        one more cover save, if any (not with improved ones)
      nd3                   Normal Dmg of 3 or more inflicts 1 less      hard4       the same for 4 or more
      coverCrit             all cover saves are critical successes  again          resolves another dice right after its first one
+     dmg3                  Dmg stats of 3 or more inflict 1 less  strikeTwice      a second strike right after its first strike
      lessCrit              one retained critical success of the attacker becomes normal */
 const has = (side, k) => (side.mods || []).some(m => m[k] !== undefined && m[k] !== 0);
 const total = (side, k) => (side.mods || []).reduce((n, m) => n + (m[k] || 0), 0);
@@ -280,6 +282,10 @@ function damageOf(att, def) {
     if (n >= 4) n--;
     if (c >= 4) c--;
   }
+  if (has(def, 'dmg3')) {
+    if (n >= 3) n--;
+    if (c >= 3) c--;
+  }
   if (has(def, 'nd3') && n >= 3) n--;
   if (has(def, 'hard4') && n >= 4) n--;
   if (has(def, 'critAsNormal') && c > n) c = n;
@@ -327,7 +333,7 @@ function fightMoves(f) {
     L = [];
   ['c', 'n'].filter(k => f.tok[i][k]).forEach(k => {
     if (!f.bs) L.push([k, 'strike']);
-    if (f.last) return; // Fanatical Retribution: only a strike
+    if (f.last || f.must) return; // Fanatical Retribution: only a strike
     if (k === 'n' && brutal) return;
     if (foe.c && (k === 'c' || has(me, 'normalBlocksCrit'))) L.push([k, 'c']);
     if (foe.n) L.push([k, 'n']);
@@ -342,6 +348,7 @@ function fightDo(f, [k, what]) {
     foe = fighter(f, j),
     r = f.A[i].r;
   f.start = false;
+  delete f.must;
   f.tok[i][k]--;
   if (what === 'strike') {
     const D = damageOf(me, foe);
@@ -397,6 +404,11 @@ function fightDo(f, [k, what]) {
   /* Vicious Knife Fighter: once, right after its first dice */
   if (has(me, 'again') && !f.again && open(f, i)) {
     f.again = true;
+    return f;
+  }
+  /* Clandestine Headtaker and similar rules: once, right after its first strike */
+  if (has(me, 'strikeTwice') && !f.again && !f.bs && what === 'strike' && open(f, i)) {
+    f.again = f.must = true;
     return f;
   }
   if (f.bs) {

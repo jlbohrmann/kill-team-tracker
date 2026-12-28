@@ -70,7 +70,7 @@ function nRl(w, k) {
   return k === 'leth' ? 5 : w.r.leth === 5 || strgLethal(w) ? 1 : 0;
 }
 /* rules that give Accurate 1 besides the weapon and Vantage terrain */
-const nAcc = side => [nAmbDice(side) && 'Ambush Advantage', nOn(side, 'tau') && 'Supporting Fire', nOn(side, 'unr') && 'Unrelenting', nOn(side, 'mob') && 'Mob', ...dkAcc(side)].filter(Boolean);
+const nAcc = side => [nAmbDice(side) && 'Ambush Advantage', nOn(side, 'tau') && 'Supporting Fire', nOn(side, 'unr') && 'Unrelenting', nOn(side, 'mob') && 'Mob', ...dkAcc(side), ...rAcc(side)].filter(Boolean);
 /* Lightning Reflexes: the enemy retaliates with a Hit stat 1 worse, not worse than 5+ */
 const nReflex = side => (!!side && !!fm(0, 'reflex') && +D().dw.hit < 5) || (!!side && D().mode === 'fight' && nNemG() && nAb(dOp(0), 'Lightning Reflexes') && +D().dw.hit < 5);
 /* what changes the successes of the attacker or defender, for the list of the dice helper */
@@ -90,8 +90,8 @@ function nXdef() {
 }
 const nArm = () => D().mode === 'shoot' && (nemHas(dOp(1), 'armoured') || !!fm(1, 'arm')) && +D().aw.nd <= 3;
 /* Lychguard with its shield: Piercing 1 counts as Piercing Crits 1; each block with it cancels two successes */
-const nShield = () => !!fm(1, 'shl') || (D().mode === 'shoot' && nNemG() && nAb(dOp(1), 'Shield') && !nOn(1, 'wsc'));
-const nBlock2 = side => !!fm(side, 'bl2') || (nNemG() && nAb(dOp(side), 'Shield') && /shield/i.test((side ? D().dw : D().aw).n || ''));
+const nShield = () => !!rVal(1, 'shl') || (D().mode === 'shoot' && nNemG() && nAb(dOp(1), 'Shield') && !nOn(1, 'wsc'));
+const nBlock2 = side => !!rVal(side, 'bl2') || (nNemG() && nAb(dOp(side), 'Shield') && /shield/i.test((side ? D().dw : D().aw).n || ''));
 /* the target cannot be selected, whatever the weapon can do: [rule, reason], or null */
 function nHide() {
   const c = condNow(),

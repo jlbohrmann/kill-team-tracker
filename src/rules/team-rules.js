@@ -1,0 +1,427 @@
+/* rules/team-rules: What the rules of a kill team do, written as lists instead of code: changes to the dice, gambits, buttons and reminders in an activation, unique actions */
+/* Lists that a team can bring (addTeam, src/teams). s = player, o = operative, a = activation (G.act), c = the attack seen from the side that has the rule:
+   { side 0 attacker / 1 target, s, o, x the other operative, xs its player, w own weapon, xw weapon of the other one, a (only the active operative), d, shoot }
+   rules   one entry for each effect on the dice: { n name of the rule, m 's' shooting 'f' fighting, r 'a' attacker 'd' target or defender, then the conditions
+             op [keys of the operatives], wp own weapon (regular expression), ploy: 1 Strategy Ploy in use, eq: 1 equipment of the kill team,
+             fp: 'atk' or 'act' Firefight Ploy used in this attack or activation, act: 1 not when counteracting, if(c), ask 'text' or ask(c) = box for what
+             depends on distances (self: [keys] = never asked for these operatives), and fx what it does:
+             wr { weapon rule: value }, hit, atk (max = highest Atk with it), dmg [normal, critical] more, less [from this Dmg, less normal, less critical],
+             noinj, nohit (changes of the Hit stat are ignored), rr [key, one | val | any], sv better Save, crit5, cov additional cover save, nosat, obs, noobs,
+             noprc, prcm Piercing 1 lower, shl Piercing 1 as Piercing Crits 1, bl2 blocks cancel two successes, duel, bs block before the normal order,
+             fan strike before it is removed, dbl second strike at once, dodge, noass; for the enemy: fhit, fatk, norr }, t text instead of the automatic one }
+             per 'tp' | 'battle' | 'act' with k: used up as soon as such an attack begins;   vars [[value, label, fx, if(c)]] instead of fx: one of them is selected (or none), on(c, value) when the attack begins
+             Without its own entry in FREEFX the free mode takes fx from here; x = name of the variant there.
+   gambits { k, n, op or if(s), tp [turning points], per 'tp' | 'battle', t text, lab, pick(s) = [[value, name, small text]], do(s, v) }
+             die: 3 | 6 = then this dice is rolled, or entered from real dice: do(s, v, r);   cost = CP
+   btns    buttons in an activation: { k, n, op, if(a, o), t, lab, pick(a, o), do(a, o, v, s, r) = text, die, per 'act' | 'tp' | 'battle' | 'op' (operative, battle), foe: 1 on the enemy's operatives }
+   hints   reminders in an activation: { n, op, if(a, o), t }
+   UAX     what a unique action does: key: { to(a, o) = operatives to choose from, do(a, o, x) = text, why(a, o) = reason against it } */
+const RULES = {},
+  GAMB = {},
+  ABTN = {},
+  HINT = {},
+  UAX = {};
+/* operatives by their key: ignores one Normal Dmg dice once per battle; can strike before it is removed; better Hit with grenades */
+const IHN = { cap: 'Iron Halo', her: 'Impending Apotheosis' },
+  GRENS = { aig: 1, bomb: 1, aqgr: 1 };
+/* ---------- effects on the dice ---------- */
+function rCtx(side) {
+  const d = D(),
+    a = side ? null : frActOf();
+  return { side, s: side ? d.ds : d.as, xs: side ? d.as : d.ds, o: dOp(side), x: dOp(1 - side), w: side ? d.dw : d.aw, xw: side ? d.aw : d.dw, a, d, shoot: d.mode === 'shoot' };
+}
+const rTxt = (t, ...a) => (typeof t === 'function' ? t(...a) : t) || '';
+const rFpKey = (side, n) => `p:${side}:${n}`;
+function rFits(e, c) {
+  const G = g();
+  if (!e.m.includes(c.shoot ? 's' : 'f') || !e.r.includes(c.side ? 'd' : 'a')) return false;
+  if (e.op && !(c.o && e.op.includes(c.o.tpl))) return false;
+  if (e.ploy && !ployOn(c.s, e.n)) return false;
+  if (e.eq && !eqHas(c.s, e.n)) return false;
+  if (e.act && !c.side && caNow()) return false;
+  if (e.fp === 'atk' && !dFx(rFpKey(c.side, e.n))) return false;
+  if (e.fp === 'act' && !(!c.side && G.act && (G.act.fp || []).some(([s, n]) => s === c.s && n === e.n))) return false;
+  if (e.per && !rNow(e, c.side) && usedUp(e, c.s, G && G.act, c.o || {})) return false;
+  if (e.wp && !new RegExp(e.wp, 'i').test(c.w.n || '')) return false;
+  return !e.if || !!e.if(c);
+}
+/* the entries that apply to this side as far as the tracker can see; asked = with those that wait for their box */
+function rList(side, asked) {
+  const d = D(),
+    s = side ? d.ds : d.as,
+    T = !FRM && g() && RULES[teamOf(s)];
+  if (!T || noFac(side)) return [];
+  const c = rCtx(side);
+  return T.filter(e => rFits(e, c) && (asked || !(e.vars || rAsk(e, c)) || dOpt(side)[rKey(T, e)]));
+}
+const rKey = (T, e) => 'r' + T.indexOf(e);
+const rAsk = (e, c) => (e.ask && !(e.self && c.o && e.self.includes(c.o.tpl)) ? rTxt(e.ask, c) : '');
+/* a rule with a limited number of uses that is used in the attack going on */
+const rNow = (e, side) => ((g() && g().act && g().act.atk && g().act.atk.rn) || []).includes(side + e.k);
+const rVar = (e, side) => (e.vars.find(v => v[0] === dOpt(side)[rKey(RULES[teamOf(side ? D().ds : D().as)], e)]) || [])[2];
+const rFx = (e, side) => (e.vars ? rVar(e, side) : typeof e.fx === 'function' ? e.fx(rCtx(side)) : e.fx) || {};
+/* all effects of the kind k: [[name of the rule, value]]; in the free mode the selected ones */
+const rAll = (side, k) => (FRM ? fmL(side, k).map(e => [e.n, e.p[k]]) : rList(side).map(e => [e.n, rFx(e, side)[k]]).filter(x => x[1] != null && x[1] !== 0));
+const rVal = (side, k) => (rAll(side, k)[0] || [0, 0])[1];
+const rName = (side, k) => (rAll(side, k)[0] || [''])[0];
+/* [name, value] of the best source of the weapon rule k. Accurate adds up: rAcc */
+function rWr(side, k) {
+  const L = k === 'acc' || FRM ? [] : rAll(side, 'wr').filter(x => x[1][k]).map(([n, w]) => [n, w[k]]);
+  return L.sort((p, q) => (k === 'leth' ? p[1] - q[1] : q[1] - p[1]))[0] || null;
+}
+const rAcc = side => (FRM ? [] : rAll(side, 'wr').flatMap(([n, w]) => Array(w.acc || 0).fill(n)));
+/* the lines of the dice helper */
+function rNotes(side, o, w) {
+  const L = [];
+  if (FRM) return L;
+  rList(side).forEach(e => {
+    const f = rFx(e, side),
+      by = [];
+    if (e.t) return L.push([e.n, rTxt(e.t, rCtx(side))]);
+    const wr = Object.entries(f.wr || {}).filter(([k]) => !w.r[k]);
+    if (wr.length) by.push('Weapon has ' + wr.map(([k, v]) => rname(k, v)).join(' and '));
+    if (f.atk) by.push(`${f.atk > 0 ? '+' : '−'}${Math.abs(f.atk)} Atk`);
+    if (f.dmg) by.push(`Normal Dmg +${f.dmg[0]}, Critical Dmg +${f.dmg[1]}`);
+    if (f.noobs && obsNow()) by.push('Target cannot be obscured');
+    if (f.duel) by.push('Normal successes can block critical ones');
+    if (f.bl2) by.push('Each block cancels two successes');
+    if (f.noass) by.push('Enemy operatives cannot assist');
+    if (f.norr) by.push('The enemy cannot re-roll its attack dice');
+    if (by.length) L.push([e.n, by.join(', ')]);
+  });
+  return L;
+}
+/* changes of the Hit stat: own ones, and those that the enemy causes */
+function rHit(side) {
+  if (rVal(side, 'nohit')) return [];
+  return rAll(side, 'hit')
+    .concat(rAll(1 - side, 'fhit'))
+    .map(([n, v]) => [v, n, `Hit ${v < 0 ? 'improved' : 'worsened'} by ${Math.abs(v)}`]);
+}
+function rAtk(side, w) {
+  const f = rAll(1 - side, 'fatk').map(x => x[1]);
+  if (FRM) return f;
+  rList(side).forEach(e => {
+    const x = rFx(e, side);
+    if (x.atk) f.push(x.max ? Math.max(0, Math.min(x.atk, x.max - (+w.atk || 0))) : x.atk);
+  });
+  return f;
+}
+/* more or less damage for the target tw */
+function rDmg(p, tw, nd, cd) {
+  const L = rAll(1 - tw, 'dmg').map(([n, [a, b]]) => [n, -a, -b]);
+  rAll(tw, 'less').forEach(([n, [m, a, b]]) => {
+    const x = [n, nd >= m ? a : 0, cd >= m ? b || 0 : 0];
+    if (x[1] || x[2]) L.push(x);
+  });
+  return L;
+}
+/* boxes for what the tracker cannot see */
+function rOptHtml(w) {
+  const T = RULES[teamOf(w ? D().ds : D().as)],
+    c = rCtx(w),
+    seen = {};
+  const all = rList(w, 1),
+    L = all.filter(e => !e.vars && rAsk(e, c)),
+    more = !!(atkNow() && atkNow().more),
+    sel = all
+      .filter(e => e.vars)
+      .map(e => {
+        const k = rKey(T, e),
+          v = dOpt(w)[k] || '';
+        return `<label class="ckl">${esc(e.n)}: <select data-df="opt.${w}.${k}" ${more ? 'disabled' : ''}><option value="">not used</option>${e.vars.filter(x => !x[3] || x[3](c)).map(x => `<option value="${esc(x[0])}" ${x[0] === v ? 'selected' : ''}>${esc(x[1])}</option>`).join('')}</select> ${nib(e.n, c.s)}</label>`;
+      })
+      .join('');
+  if (!L.length && !sel) return '';
+  return `<div class="row" style="margin-top:6px">${sel}${L.map(e => {
+    const k = rKey(T, e),
+      t = e.n + rAsk(e, c);
+    if (seen[t]) return '';
+    seen[t] = 1;
+    return `<label class="ckl"><input type="checkbox" data-df="opt.${w}.${k}" ${dOpt(w)[k] ? 'checked' : ''}> ${esc(e.n)}: ${esc(rAsk(e, c))} ${nib(e.n, c.s)}</label>`;
+  }).join('')}</div>`;
+}
+/* what the list of Strategy Ploys says about a ploy with entries here, '' = there are none */
+function rPloy(n, side) {
+  const T = (g() && RULES[teamOf(side ? D().ds : D().as)]) || [],
+    l = T.filter(e => e.ploy && e.n === n);
+  if (!l.length) return '';
+  const dn = (plx(side ? D().ds : D().as, n) || {}).dn || '';
+  if (rList(side).some(e => l.includes(e))) return dn + ' The tracker does this.';
+  return rList(side, 1).some(e => l.includes(e)) ? dn + ' Tick the box below if it applies.' : dn + ' It does not apply to this attack.';
+}
+/* Firefight Ploys with entries here: how long they last */
+const rFp = (s, n) => ((RULES[teamOf(s)] || []).find(e => e.fp && e.n === n) || {}).fp || '';
+/* ---------- once per activation, Turning Point, battle ---------- */
+/* G.once[s][k] = Turning Point of the use */
+const onceTP = (s, k) => (((g() || {}).once || [])[s] || {})[k] || 0;
+function onceDo(s, k) {
+  const G = g();
+  G.once = G.once || [{}, {}];
+  G.once[s][k] = G.tp;
+}
+const usedUp = (e, s, a, o) => (e.per === 'battle' ? !!onceTP(s, e.k) : e.per === 'tp' ? onceTP(s, e.k) === g().tp : e.per === 'op' ? !!(o.did || {})[e.k] : e.per === 'act' ? !!(a && (a.did || {})[e.k]) : false);
+function useUp(e, s, a, o) {
+  if (e.per === 'battle' || e.per === 'tp') onceDo(s, e.k);
+  if (e.per === 'op') o.did = Object.assign({}, o.did, { [e.k]: 1 });
+  if (e.per === 'act') a.did = Object.assign({}, a.did, { [e.k]: 1 });
+}
+/* the operative of the team in the killzone with this key */
+const opTpl = (s, ...k) => alive(s).find(o => isTeamOp(o) && inKz(o) && k.includes(o.tpl)) || null;
+/* its operatives in the killzone, and all enemies there */
+const ownOps = s => alive(s).filter(o => isTeamOp(o) && inKz(o));
+const foeOps = (s, ctrl) => foeSides(s, ctrl).flatMap(f => g().ops[f].filter(inKz));
+const opPick = L => L.map(o => [o.id, o.name, `${o.w}/${o.mw} W`]);
+/* ---------- STRATEGIC GAMBITS ---------- */
+const gambL = s => (GAMB[teamOf(s)] || []).filter(e => (!e.op || opTpl(s, ...e.op)) && (!e.tp || e.tp.includes(g().tp)) && (!e.if || e.if(s)));
+/* a dice that a rule asks for: G.rq = { k rule, s, v selection, id active operative } */
+const rqOn = (k, s) => {
+  const G = g(),
+    q = G.rq;
+  return q && q.k === k && q.s === s && q.tp === G.tp && q.id == (G.act ? G.act.id : null) ? q : null;
+};
+const rqHtml = (e, s, a, q) =>
+  `<div class="box"><h3>${esc(e.n)}${nib(e.n, s)}</h3><div class="d3b"><button class="pri" data-a="f:${a}" data-s="${s}" data-k="${e.k}" data-v="${esc(q.v)}" data-r="r">🎲 Roll ${e.die === 3 ? 'D3' : 'D6'}</button><span class="sm mut">or real dice:</span>${Array.from({ length: e.die }, (_, i) => `<button class="mini" data-a="f:${a}" data-s="${s}" data-k="${e.k}" data-v="${esc(q.v)}" data-r="${i + 1}">${i + 1}</button>`).join('')}</div><div class="row"><button data-a="f:rqx">Cancel</button></div></div>`;
+/* true = the dice has to be rolled first; otherwise its result, 0 = the rule needs none */
+function rqDie(e, s, t) {
+  const G = g(),
+    r = t.dataset.r;
+  if (!e.die) return 0;
+  if (!r) {
+    push();
+    G.rq = { k: e.k, s, v: t.dataset.v, tp: G.tp, id: G.act ? G.act.id : null };
+    return true;
+  }
+  return r === 'r' ? (e.die === 3 ? d3() : d6()) : +r;
+}
+function rGambit(s) {
+  return gambL(s)
+    .map(e => {
+      const now = gmUsed(s, e.k),
+        gone = !now && e.per === 'battle' && onceTP(s, e.k);
+      if (gone) return '';
+      if (!now && rqOn(e.k, s)) return rqHtml(e, s, 'gmb', rqOn(e.k, s));
+      const P = !now && e.pick ? e.pick(s) : null,
+        b = (v, n, i) => `<button data-a="f:gmb" data-s="${s}" data-k="${e.k}" data-v="${esc(v)}">${esc(n)}${i ? `<i>${esc(i)}</i>` : ''}</button>`;
+      return `<div class="box"><h3>${esc(e.n)}${nib(e.n, s)}</h3>${now ? `<p class="sm">${esc(e.did ? rTxt(e.did, s) : 'Used in this Turning Point.')}</p>` : `<p class="sm">${esc((e.per === 'battle' ? 'Once per battle: ' : '') + rTxt(e.t, s))}</p>${P ? `<div class="acts">${P.map(x => b(...x)).join('') || '<span class="hint">Nobody to choose from.</span>'}</div>` : `<div class="row">${b('', e.lab)}</div>`}`}</div>`;
+    })
+    .join('');
+}
+/* ---------- buttons and reminders in an activation ---------- */
+const btnOk = (e, s, a, o) => (e.foe || !e.op || e.op.includes(o.tpl)) && !usedUp(e, s, a, o) && (!e.if || e.if(a, o, s));
+function btnHtml(e, s, a, o) {
+  if (rqOn(e.k, s)) return rqHtml(e, s, 'abt', rqOn(e.k, s));
+  const P = e.pick ? e.pick(a, o, s) : null,
+    b = (v, n, i) => `<button data-a="f:abt" data-s="${s}" data-k="${e.k}" data-v="${esc(v)}">${esc(n)}${i ? `<i>${esc(i)}</i>` : ''}</button>`;
+  if (P && !P.length) return '';
+  return P
+    ? `<div class="box"><h3>${esc(e.n)}${nib(e.n, s)}</h3>${e.t ? `<p class="sm">${esc(rTxt(e.t, a, o, s))}</p>` : ''}<div class="acts">${P.map(x => b(...x)).join('')}</div></div>`
+    : `<div class="row nwr" style="margin:8px 0">${b('', rTxt(e.lab, a, o, s) || e.n)}${nib(e.n, s)}</div>`;
+}
+function rActive(a, o) {
+  const s = a.s,
+    t = teamOf(s);
+  if (!isTeamOp(o)) return '';
+  const n = (HINT[t] || []).filter(e => (!e.op || e.op.includes(o.tpl)) && (!e.if || e.if(a, o))).map(e => `<b>${esc(e.n)}:</b> ${esc(rTxt(e.t, a, o))}`);
+  return (ABTN[t] || []).filter(e => !e.foe && btnOk(e, s, a, o)).map(e => btnHtml(e, s, a, o)).join('') + (n.length ? `<ul class="sm rl hnt">${n.map(x => `<li>${x}</li>`).join('')}</ul>` : '');
+}
+const rFoe = (a, o) =>
+  foeSides(a.s, a.ctrl)
+    .filter(s => s < 2)
+    .map(s => (ABTN[teamOf(s)] || []).filter(e => e.foe && btnOk(e, s, a, o)).map(e => btnHtml(e, s, a, o)).join(''))
+    .join('');
+function rClick(k, t) {
+  const G = g(),
+    s = +t.dataset.s,
+    v = t.dataset.v,
+    a = G.act;
+  if (k === 'rqx') {
+    push();
+    G.rq = null;
+    return true;
+  }
+  if (k === 'gmb') {
+    const e = G.step === 'gambit' && gambL(s).find(x => x.k === t.dataset.k);
+    if (!e || gmUsed(s, e.k) || (e.per === 'battle' && onceTP(s, e.k))) return false;
+    const r = rqDie(e, s, t);
+    if (r === true) return true;
+    push();
+    G.rq = null;
+    log(`${pname(s)}: ${e.n}`);
+    if (e.per === 'battle') onceDo(s, e.k);
+    const w = e.do && e.do(s, v, r);
+    if (typeof w === 'string') log(w);
+    gmUse(s, e.k);
+    return true;
+  }
+  if (k !== 'abt' || !a) return false;
+  const o = actOp(),
+    e = (ABTN[teamOf(s)] || []).find(x => x.k === t.dataset.k);
+  if (!e || !btnOk(e, s, a, o)) return false;
+  const r = rqDie(e, s, t);
+  if (r === true) return true;
+  push();
+  G.rq = null;
+  useUp(e, s, a, o);
+  const m = e.do(a, o, v, s, r);
+  log(`${o.name}: ${e.n}${m ? ', ' + m : ''}`);
+  if (m && g().act) g().act.uaM = `${e.n}: ${m}`;
+  return true;
+}
+/* ---------- small things that several teams do ---------- */
+/* it regains up to n lost wounds: how many it was */
+function heal(o, n) {
+  const w0 = o.w;
+  o.w = Math.min(o.mw, o.w + n);
+  return o.w - w0;
+}
+/* +1 APL until the end of its next activation */
+function aplUp(o, n) {
+  o.incv = 1;
+  o.incvN = n;
+  if (g().act && actOp() === o) o.incvA = 1;
+}
+/* a free action of the active operative that does not count as its own of this kind */
+const freeAct = (a, k, n) => {
+  actAdd(k, 0, n);
+  a.acts[a.acts.length - 1][3] = 1;
+};
+/* Omni-scramblers: o.scr = number of activations its side still has to complete before it can be activated; the last ready operative always can */
+const scrWhy = (s, o) => (o.scr > 0 && o.st === 'R' && g().ops[s].some(x => x !== o && !x.inc && !x.esc && x.st === 'R' && !(x.scr > 0)) ? `Omni-scrambler: after ${o.scr} more activation${o.scr > 1 ? 's' : ''}` : '');
+const scrSet = (o, n) => {
+  o.scr = n;
+  return `Omni-scrambler: ${o.name} cannot be activated until ${n} other operative${n === 1 ? ' has' : 's have'} been activated.`;
+};
+/* a question of the Ready step with a dice (hook rd): { k, n, info, die, t, say(r), do(r) } */
+const rdDie = (s, e) => ({
+  k: e.k + s,
+  s,
+  n: e.n,
+  info: e.info,
+  h: B => `<h4 class="ask">${askBy(s)}: ${esc(e.n)}</h4><p class="sm">${esc(e.t)}</p><div class="acts">${B('r', `🎲 Roll ${e.die === 3 ? 'D3' : 'D6'}`)}${Array.from({ length: e.die }, (_, i) => B(i + 1, String(i + 1))).join('')}</div>`,
+  val: v => e.say(v),
+  do: v => {
+    const r = v === 'r' ? (e.die === 3 ? d3() : d6()) : +v;
+    e.do(r);
+    log(`${pname(s)}: ${e.n}, ${e.say(r)}`);
+    return r;
+  },
+});
+/* more than four options of equipment: eqMore of a datacard */
+const eqMaxN = i => 4 + sum((S.cfg.p[i].roster || []).map(r => (((TD[S.cfg.p[i].team] || { ops: [] }).ops.find(o => o.k === r.tpl) || {}).eqMore || 0)));
+/* faction keyword of an operative: IMPERIUM, CHAOS, ... '' = not known */
+function facOf(s, o) {
+  if (!o) return '';
+  if (o.nem) return o.nem.alg || '';
+  if (o.dc || o.card || o.beh) return ((NPOD[o.dc || o.card] || [])[0] || '').toUpperCase();
+  const f = TEAMS.find(x => x[1].some(y => y[1] === teamOf(s)));
+  return f ? f[0].toUpperCase() : '';
+}
+/* choices for single operatives in the setup, kept in the roster: r.x = { key: value } and o.x in the game */
+const opX = (o, k) => ((o && o.x) || {})[k] || '';
+function xSel(i, k, n, L, tpl, info) {
+  const R = S.cfg.p[i].roster.map((r, j) => [r, j]).filter(([r]) => !tpl || tpl.includes(r.tpl));
+  return R.length
+    ? `<h3>${esc(n)}${ib(info, n + ' explain')}</h3><div class="los">${R.map(([r, j]) => `<div class="lo"><b>${esc(r.name)}</b><span class="row"><select data-fr="x:${k}" data-i="${i}" data-j="${j}" aria-label="${esc(r.name)}: ${esc(n)}" ${opX(r, k) ? '' : 'style="border-color:var(--redt)"'}><option value="">Select…</option>${(typeof L === 'function' ? L(r) : L).map(x => `<option ${opX(r, k) === x ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></span></div>`).join('')}</div>`
+    : '';
+}
+/* registered like the hooks of a team: the lists apply to every team that brings them */
+function rRegister(slug, T) {
+  if (T.rules)
+    T.rules.forEach(e => {
+      if (e.vars) {
+        if (!(e.n in (T.FREEFX || {}))) (RFREE[e.n] = RFREE[e.n] || {})[slug] = Object.fromEntries(e.vars.map(v => [v[1], [[e.m, e.r, v[2]]]]));
+        return;
+      }
+      if (typeof e.fx === 'function' || (e.n in (T.FREEFX || {}))) return;
+      const k = e.n,
+        p = [e.m, e.r, e.fx];
+      if (!RFREE[k]) RFREE[k] = {};
+      const F = (RFREE[k][slug] = RFREE[k][slug] || (e.x ? {} : []));
+      if (Array.isArray(F)) F.push(p);
+      else (F[e.x || 'always'] = F[e.x || 'always'] || []).push(p);
+    });
+}
+/* free mode: what the lists above say about a rule, by its name and team */
+const RFREE = {};
+/* hooks that ask the lists */
+Object.entries({
+  rule: (side, o, k) => (rWr(side, k) || [0, 0])[1],
+  ruleWhy: (side, o, k) => (rWr(side, k) || [''])[0],
+  notes: rNotes,
+  options: rOptHtml,
+  hit: side => (FRM ? [] : rHit(side)),
+  atk: (side, w) => rAtk(side, w),
+  dmg: rDmg,
+  reroll: (grp, add, side) => {
+    if (FRM) return;
+    rAll(side, 'rr').forEach(([n, r]) => (grp === 'd') === (D().mode === 'shoot' && side === 1) && add(r[0], n, r[1], rTxt((plx(side ? D().ds : D().as, n) || {}).dn) || 'Rule of the kill team.'));
+  },
+  cond: c => (D().mode === 'shoot' && !c.obs && !areaOn() && rVal(1, 'obs') ? Object.assign({}, c, { obs: true }) : null),
+  noPrc: () => rName(1, 'noprc'),
+  dodge: () => rName(1, 'dodge'),
+  saves: (cs, cc, n, vimp) => {
+    const r = rName(1, 'cov');
+    if (!r) return null;
+    if (vimp) return { cs, cc, l: [r, 'Not cumulative with improved cover saves from Vantage terrain'] };
+    return cs + cc < n ? { cs: cs + 1, cc, l: [r, '1 additional cover save'] } : null;
+  },
+  again: (F, s) => {
+    const r = rName(s, 'dbl'),
+      l = F.log[F.log.length - 1];
+    if (!r || (F.dbl || [])[s] || !l || l.s !== s || !/^[cn]$/.test(l.k)) return false;
+    (F.dbl = F.dbl || [0, 0])[s] = 1;
+    F.must = s;
+    F.log.push(r + ': it strikes a second time at once.');
+    return true;
+  },
+  /* the attack begins: rules with a limited number of uses are used now */
+  aim: (a, t) => {
+    if (t.more) return;
+    [0, 1].forEach(side => {
+      const c = rCtx(side);
+      rList(side).forEach(e => {
+        if (!e.per && !e.on) return;
+        if (e.per) {
+          (t.rn = t.rn || []).push(side + e.k);
+          useUp(e, c.s, a, c.o || {});
+        }
+        if (e.on) e.on(c, dOpt(side)[rKey(RULES[teamOf(c.s)], e)], t);
+        log(`${pname(c.s)}: ${e.n}`);
+      });
+    });
+  },
+  start: (a, o) => {
+    const A = a.ca && !a.int && isTeamOp(o) && astAny(a.s, o) && tdOf(a.s).ast;
+    if (A && A.ca) Object.assign(a, { wr: 1, wrN: A.n, wrB: ['sht', 'fgt'] });
+  },
+  acted: o => {
+    const l = g().ops[sideOf(o)] || [];
+    delete o.scr;
+    l.forEach(x => x.scr > 0 && --x.scr);
+  },
+  endtp: () => g().ops.flat().forEach(o => delete o.scr),
+  gambit: rGambit,
+  active: rActive,
+  foe: rFoe,
+  click: rClick,
+  ploy: (s, n, back, a) => {
+    if (!a || !a.atk || rFp(s, n) !== 'atk') return;
+    const f = (D().fx = D().fx || {}),
+      k = rFpKey(a.s === s ? 0 : 1, n);
+    if (back) delete f[k];
+    else f[k] = 1;
+  },
+  actWhy: (a, o, k) => {
+    const X = k.startsWith('ua:') && UAX[k.slice(3)];
+    return X && X.why ? X.why(a, o) : '';
+  },
+  ua: (a, o, k) => {
+    const X = UAX[k];
+    if (!X || X.to) return false;
+    a.uaM = X.do(a, o) || '';
+    return true;
+  },
+  uaT: (a, o, k) => (UAX[k] && UAX[k].to ? UAX[k].to(a, o) : []),
+  tg: (a, o, k, x) => (UAX[k] ? UAX[k].do(a, o, x) : ''),
+}).forEach(([k, f]) => (TMH[k] = TMH[k] || []).push(f));

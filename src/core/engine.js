@@ -17,7 +17,9 @@ const inKz = o => !o.inc && !o.res && !o.esc && !o.ug && !o.abv;
 /* the sides that are enemies of s: the opponent, and a third side (nemesis missions); not the player ctrl who controls it right now */
 const foeSides = (s, ctrl) => [0, 1, 2].filter(x => x !== s && x !== ctrl && (g().ops[x] || []).length);
 const ready = s => g().ops[s].filter(o => !o.inc && !o.esc && o.st === 'R');
-const caOK = s => g().ops[s].filter(o => !o.inc && !o.esc && !o.abv && o.st === 'X' && (o.order === 'E' || astartes(s) || gorethirst(s)) && !o.ca);
+/* Astartes and similar rules: this operative counteracts regardless of its order */
+const astAny = (s, o) => astartes(s) && (!tdOf(s).ast.op || tdOf(s).ast.op.includes(o.tpl));
+const caOK = s => g().ops[s].filter(o => !o.inc && !o.esc && !o.abv && o.st === 'X' && (o.order === 'E' || astAny(s, o) || gorethirst(s)) && !o.ca);
 const kills = s => g().ops[1 - s].filter(o => o.inc).length;
 function grade(s) {
   const n = Math.max(5, Math.min(14, g().start[1 - s]));
@@ -73,6 +75,7 @@ function startGame() {
       inc: false,
       tpl: r.tpl,
       lo: r.lo,
+      x: r.x,
       tok: {},
       gore: td && td.gore ? 1 : undefined,
     }));
@@ -272,7 +275,7 @@ function startAct(s, id, ca, quiet) {
     o.order = 'E';
     G.act.ok = 1;
   }
-  if (ca && o.order === 'C' && gorethirst(s) && !astartes(s)) {
+  if (ca && o.order === 'C' && gorethirst(s) && !astAny(s, o)) {
     o.order = 'E';
     G.act.gth = 1;
     G.gth = null;

@@ -67,6 +67,7 @@ class Situation {
     const att = this.ownAtt ? me : it,
       def = this.ownAtt ? it : me;
     if (this.shoot) await app.run('put', def, { order: this.c.conceal ? 'Conceal' : 'Engage' });
+    else if (e.foeOrder) await app.run('put', it, { order: e.foeOrder });
     await app.run('aim', { mode: e.mode, att, def, weapon: wa && wa[0], defWeapon: wb && wb[0], c: this.c });
     if (e.on) await app.run('help', e.on, this.ownAtt ? 0 : 1);
     this.info = [await app.run('op', me), await app.run('op', it)];

@@ -33,9 +33,11 @@ const heavyOf = str => {
 /* Two Shoot actions in one activation: the conditions of the team (ast in its data) or of the NPO (NSHOT2), null = none.
    one, both  weapons (regular expression for the name or the rules) that one of the two or both actions have to use; t = how the texts call them
    once       such a weapon cannot be used in both
+   any        with such a weapon in one of the two, the second action costs 1 additional AP
    more       with the same weapon of this kind in both, the second action costs 1 additional AP;   plus = it always does
+   op         only these operatives have the rule;   n = its name, say = more text;   ca = 1: two different actions when counteracting (no Shoot and Fight)
    The weapon of an action is the field 6 of its entry in G.act.acts (rules/used-up: useAtk). */
-const shot2 = (s, o) => (o.dc ? NSHOT2[o.dc] : isTeamOp(o) && astartes(s) && !tdOf(s).ast.fgt && tdOf(s).ast) || null;
+const shot2 = (s, o) => (o.dc ? NSHOT2[o.dc] : isTeamOp(o) && astartes(s) && !tdOf(s).ast.fgt && (!tdOf(s).ast.op || tdOf(s).ast.op.includes(o.tpl)) && tdOf(s).ast) || null;
 const wpIs = (re, x) => !!re && [x[0].replace('*', ''), x[6] || ''].some(t => new RegExp(re, 'i').test(t));
 /* profiles such as "(focused)" and "(sweeping)" are the same weapon */
 const wpBase = n => n.replace('*', '').replace(/ \([^)]*\)$/, '');
@@ -47,8 +49,8 @@ function shot1(a, o) {
 /* additional AP of the second Shoot action with the weapon x */
 function shotMore(a, o, x) {
   const R = shot2(a.s, o),
-    y = R && R.more && shot1(a, o);
-  return y && wpIs(R.more, x) && wpBase(x[0]) === wpBase(y[0]) ? 1 : 0;
+    y = R && (R.more || R.any) && shot1(a, o);
+  return y && ((wpIs(R.more, x) && wpBase(x[0]) === wpBase(y[0])) || wpIs(R.any, x) || wpIs(R.any, y)) ? 1 : 0;
 }
 function shotWhy(a, o, x) {
   const R = shot2(a.s, o),
@@ -69,7 +71,7 @@ function wpWhy(a, o, x) {
   if (dkWpWhy(a, o, x)) return dkWpWhy(a, o, x);
   const tm = hook1('wpWhy', a, o, x);
   if (tm) return tm;
-  if (a.cr === 1 && !isWrth(x)) return CRWHY;
+  if (a.cr === 1 && !isWrth(x) && !grdNow(a)) return CRWHY;
   if (o.order === 'C' && !/\bSilent\b/.test(x[6] || '')) return 'Conceal order: only Silent weapons';
   const hv = heavyOf(x[6]);
   if (hv) {
@@ -100,10 +102,11 @@ function actWhy(a, o, k, c, apl, twice) {
   if (k === 'dash' && opKeyHold(a, o)) return 'carries the key marker';
   if (k === 'pick' && (o.tok || {}).carry && !opTwo(a.s)) return 'already carries a marker';
   if (k === 'place' && tokDef(a.s, o, 'carry') && !(o.tok || {}).carry) return 'carries no marker';
+  if (a.ca && !a.int && a.wrB && a.acts.some(x => a.wrB.includes(x[0])) && a.wrB.includes(k)) return `${a.wrN}: not Shoot and Fight in one counteraction`;
   if (a.ca && k === 'guard') return 'not when counteracting';
   if (a.gth && !/^(chg|sht|fgt)$/.test(k)) return 'Gorethirst: only Charge, Shoot or Fight';
   /* Hypersensory Hunter: after Burrow in the same activation */
-  if (k === 'chg' && o.order === 'C' && !(o.tpl === 'rvtr' && a.bur)) return 'Conceal order';
+  if (k === 'chg' && o.order === 'C' && !(o.tpl === 'rvtr' && a.bur) && !hook1('chgC', a, o)) return 'Conceal order';
   /* a counteraction is no activation: these restrictions do not apply there, the ones of Heavy weapons do */
   const p = (!a.ca || a.int) && Object.keys(EXCL).find(x => didAct(a, x) && EXCL[x].includes(k));
   if (p) return 'not after ' + ACTN[p];
@@ -116,7 +119,7 @@ function actWhy(a, o, k, c, apl, twice) {
   if (actAP() + c > apl) return a.int ? 'only one free action' : 'not enough AP';
   return '';
 }
-/* actions of a counteraction; Wrath of Vengeance allows a second, different one */
+/* actions of a counteraction; Wrath of Vengeance and rules of single teams (a.wrN = name) allow a second, different one */
 const caAP = a => (a.wr ? 2 : 1);
 /* the order is chosen before the first action */
 const orderLocked = a => a.acts.some(x => !x[3]);

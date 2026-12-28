@@ -4,6 +4,7 @@
    what: wr weapon rules its weapon gains;  hit changes its Hit stat;  atk more attack dice;  noinj injury ignored;  noobs / obs target not obscured / obscured;
          noinj, cont (Contagion against the enemy), norr (the enemy cannot re-roll its attack dice), seal, tilt, sig, sym (equipment below the dice), fx (Firefight Ploys, D().fx);
          ih one Normal Dmg dice ignored, dr / sick Disgustingly Resilient, red4, cap8, tox, sv better save, tough, shd, xdef, arm, xeno, shl, bl2, bs, doi ... as in the hooks;
+         the effects of the lists in rules/team-rules (fx) have the same names there;
          rr re-roll of defence or attack dice [key, one | val | any];  "ct:..", "op:.." a Chapter Tactic or the ability of that operative
    A rule without an entry gets what PLOYX (ui/steps) says about its weapon rules; otherwise it is shown with its text and its rolls, and the players resolve it. */
 const FREEFX = {
@@ -58,7 +59,7 @@ function freeCat(team, card) {
       if (v && !Array.isArray(v)) Object.entries(v).forEach(([x, p]) => one(x, p));
       else one('', v);
     },
-    fx = n => (n = glBare(n), `${team}:${n}` in FREEFX ? FREEFX[`${team}:${n}`] : FREEFX[n]),
+    fx = n => (n = glBare(n), `${team}:${n}` in FREEFX ? FREEFX[`${team}:${n}`] : (RFREE[n] || {})[team] || FREEFX[n]),
     td = TD[team];
   if (td) {
     td.ploys.forEach(([n, t, d]) => add(t, n, d, 'tp|' + team + '|' + n, fx(n) === undefined ? freePloy(team, n) : fx(n)));

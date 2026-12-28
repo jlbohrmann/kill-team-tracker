@@ -84,7 +84,8 @@ function loLegal(i) {
     num = k => p.roster.filter(r => r.tpl === k).length,
     ld = sum(td.ops.filter(o => o.lead).map(o => num(o.k)));
   if (cap && tot !== cap) w.push([SSL.size(tot, cap, own && NSZN[nemGet(i).sz]), tot < cap]);
-  if (ld > 1 || (!ld && !own)) w.push([SSL.lead(ld), !ld]);
+  /* leadFree: a team without a required leader;   grp: groups of operatives [[keys], number, text] */
+  if (ld > 1 || (!ld && !own && !td.leadFree)) w.push([SSL.lead(ld), !ld]);
   if (!own) td.ops.filter(o => o.must && !num(o.k)).forEach(o => w.push([SSL.must(o.n), 1]));
   td.ops.forEach(o => {
     const max = o.lead ? 99 : o.multi ? (o.multi > 1 ? o.multi : 99) : o.slots || 1;
@@ -95,6 +96,8 @@ function loLegal(i) {
       const need = n - (td.ploy0 && td.ploy0.tpl === k ? free0(i).length : 0);
       if (num(k) < need) w.push([SSL.minOp(td.ops.find(o => o.k === k).n, num(k), need), 1]);
     });
+  (td.grp || []).forEach(([l, n, t]) => sum(l.map(num)) > n && w.push([t, 0]));
+  if (td.legal) w.push(...td.legal(p.roster, own));
   const x = p.roster.filter(r => !td.ops.some(o => o.k === r.tpl));
   if (x.length) w.push([SSL.noOp(x.map(r => r.name).join(', ')), 0]);
   /* options that the whole kill team can only have so many times */

@@ -8,7 +8,7 @@ const ordSym = v =>
 const isInj = o => (!o.inc || isLast(o)) && o.w < o.mw / 2;
 /* an injured operative moves 2" less unless a rule ignores that */
 const moveIgnored = (s, o) => (isTeamOp(o) && !!hook1('noMove', s)) || !!(o.nem && ((o.nem.tr || []).includes('tenacious') || o.nem.alg === 'TYRANID')) || (isTeamOp(o) && !!injIgn(s));
-const noFear = s => isT(s, 'angel-of-death') && ployOn(s, 'And They Shall Know No Fear');
+const noFear = s => ployOn(s, 'And They Shall Know No Fear');
 /* rule of this team that ignores the changes from being injured, '' if none */
 const injIgn = s =>
   noFear(s) ? 'And They Shall Know No Fear' : isT(s, 'plague-marines') && eqHas(s, 'Plague Bells') ? 'Plague Bells' : '';
@@ -47,7 +47,8 @@ function opLine(s, o) {
     fx = fxChips(s, o, e => !e.inj);
   return `<details class="ol${o.inc ? ' dead' : o.st === 'X' ? ' x' : ''}" style="--c:${col(s)}" data-k="${esc(k)}" ${OPEN.has(k) ? 'open' : ''}><summary>${o.inc ? '' : ordSym(o.order)}<b>${esc(o.name)}</b>${st === 'ready' ? '' : `<span class="sm mut">${st}</span>`}${hpRow(s, o)}${fx ? `<span class="olf">${fx}</span>` : ''}</summary><div class="olb"><div class="fcs sm">${opStats(s, o)}${fxChips(s, o, e => e.inj)}</div><div class="fca">${wBtn(s, o, -3)}${wBtn(s, o, -1)}${wBtn(s, o, 1)}${lvBtns(s, o)}<button data-a="ord" ${d}>Order ↔</button><button data-a="st" ${d}>${o.st === 'R' ? '→ expended' : '→ ready'}</button><button data-a="kill" ${d}>${o.inc ? 'Back' : 'Incapacitate'}</button>${cardBtns(s, o)}</div>${pve() || nem() ? nOpExtra(s, o) : ''}</div></details>`;
 }
-const actBtn = (s, o, a, lab, x) => `<button class="pri" data-a="${a}" data-s="${s}" data-id="${o.id}" ${x || ''}>${lab}</button>`;
+/* a rule that keeps it from being activated now (rules/team-rules: scrWhy) is shown instead of the button */
+const actBtn = (s, o, a, lab, x) => (a !== 'ca' && scrWhy(s, o) ? `<span class="hint">${esc(scrWhy(s, o))}</span>` : `<button class="pri" data-a="${a}" data-s="${s}" data-id="${o.id}" ${x || ''}>${lab}</button>`);
 /* ---------- condensed status line, visible as soon as the score cards are scrolled out of view ---------- */
 function renderBan() {
   const G = g(),

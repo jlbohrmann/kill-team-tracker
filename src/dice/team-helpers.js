@@ -230,7 +230,7 @@ function effDmg(p, tw) {
     const old = nd + '/' + cd;
     nd -= a;
     cd -= b;
-    L.push([n, `${b ? 'Dmg' : 'Normal Dmg'} inflicts 1 less: ${old} → ${nd}/${cd}`]);
+    L.push([n, `${b && a ? 'Dmg' : b ? 'Critical Dmg' : 'Normal Dmg'} inflicts ${Math.abs(a || b)} ${(a || b) > 0 ? 'less' : 'more'}: ${old} → ${nd}/${cd}`]);
   });
   if (tw && nXeno() && (nd >= 4 || cd >= 4)) {
     const a = nd,

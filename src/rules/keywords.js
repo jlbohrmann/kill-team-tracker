@@ -813,6 +813,14 @@ const KW = [
     'vespid-stingwings',
   ],
   [
+    'psweep',
+    'Phase Sweep',
+    'Phase Sweep',
+    'Weapon rule · Deathwatch',
+    'After a Fight action with this profile, if the operative is not incapacitated, it can immediately perform another free Fight action with it, against each enemy operative within its control range once per activation or counteraction.',
+    'deathwatch',
+  ],
+  [
     'nbomb',
     'Neutron Bombardment',
     'Neutron Bombardment',

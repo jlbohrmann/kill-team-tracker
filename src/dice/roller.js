@@ -100,7 +100,9 @@ function effHit(side) {
     ig = inj && noInj(side),
     con = contOn(side);
   if (ig) L.push([ig, 'Injury ignored']);
-  if ((inj && !ig) || con) {
+  const no = FRM ? fmN(side, 'nohit') : rName(side, 'nohit');
+  if (no) L.push([no, 'Changes of the Hit stat are ignored']);
+  if (((inj && !ig) || con) && !no) {
     h++;
     L.push([inj && !ig ? 'Injured' : 'Contagion', 'Hit ' + +w.hit + '+ → ' + Math.min(6, h) + '+']);
     if (inj && !ig && con) L.push(['Contagion', 'Not cumulative with injured']);
@@ -120,7 +122,7 @@ function effHit(side) {
   }
   if (d.mode === 'fight') {
     const n = +(side ? c.assD : c.assA) || 0;
-    if (n && frNoAss(side)) L.push(['Siege Specialist', 'Enemy operatives cannot assist']);
+    if (n && frNoAss(side)) L.push([rName(1 - side, 'noass') || 'Siege Specialist', 'Enemy operatives cannot assist']);
     else if (n) {
       h -= n;
       L.push(['Assist', n + ' friendly operatives: Hit ' + n + ' better']);
@@ -199,7 +201,7 @@ function evalAtk(side, dice) {
   if (d.mode === 'shoot' && !side && obsNow() && !noObs()) {
     const t = C + N;
     if (t) {
-      L.push([c.obs || (dOp(1) || {}).lnd ? 'Obscured' : fmN(1, 'obs') || 'Obscured by smoke', (C ? C + ' crit' + (C > 1 ? 's' : '') + ' → normal, ' : '') + '1 success discarded']);
+      L.push([c.obs || (dOp(1) || {}).lnd ? 'Obscured' : rName(1, 'obs') || 'Obscured by smoke', (C ? C + ' crit' + (C > 1 ? 's' : '') + ' → normal, ' : '') + '1 success discarded']);
     }
     C = 0;
     N = Math.max(0, t - 1);
@@ -253,12 +255,14 @@ function defPlan(A) {
     pr0 = shl ? (A.crit ? Math.max(1, thin(pk)) : 0) : thin(pc) + (A.crit ? thin(pk) : 0),
     sig = pr0 && eqDice('sig', 1) ? 1 : 0,
     np = nXeno() ? 'Xenotech Shielding' : d.mode === 'shoot' ? hook1('noPrc') : '',
-    pr = np ? 0 : pr0 - sig;
+    low = pr0 > sig && rVal(1, 'prcm') ? 1 : 0,
+    pr = np ? 0 : pr0 - sig - low;
   if (n0 > 3) L.push(['Extra Defence', 'Defender collects 1 additional dice']);
   if (thin(pc) < pc || (A.crit && thin(pk) < pk)) L.push(['Smoke Grenade', 'Piercing 2 counts as Piercing 1']);
-  if (shl) L.push(['Shield', 'Piercing 1 counts as Piercing Crits 1']);
+  if (shl) L.push([rName(1, 'shl') || 'Shield', 'Piercing 1 counts as Piercing Crits 1']);
   if (pr0 && np) L.push([np, 'Piercing is ignored']);
   if (sig) L.push(['Chaos Sigil', pr ? 'Piercing 1 lower' : 'Piercing 1 lower: no effect any more']);
+  if (low && !np) L.push([rName(1, 'prcm'), 'Piercing 1 lower' + (pr ? '' : ': no effect any more')]);
   if (pr) {
     n = Math.max(0, n0 - pr);
     L.push([
@@ -291,7 +295,7 @@ function defPlan(A) {
       ]);
   }
   if (covRaw) {
-    if (rl(d.aw, 'sat') && abCamo()) L.push(['Camo Cloak', 'Saturate is ignored']);
+    if (rl(d.aw, 'sat') && abCamo()) L.push([rName(1, 'nosat') || 'Camo Cloak', 'Saturate is ignored']);
     if (rl(d.aw, 'sat') && !abCamo()) L.push(['Saturate', 'No cover save']);
     else {
       cs = 1;
@@ -347,7 +351,7 @@ function resolveShot(A, ds, P) {
     E = effDmg('aw', 1);
   const nd = E.nd,
     cd = E.cd;
-  const c5 = O.dcrit5 || frHardy();
+  const c5 = O.dcrit5 || autoCrit5();
   const sv = abSv();
   const rot = ds.filter(x => cursed('d', x)).length,
     k = ds.map(x => (cursed('d', x) ? 'f' : clsSave(x.v, sv, c5))),
@@ -419,8 +423,8 @@ function resolveShot(A, ds, P) {
   if (O.cap8 && dmg > 8) dmg = 8;
   if (ind) L.unshift('Indomitus: 1 fail discarded, another one is a normal save');
   if (O.dcrit5) L.unshift('Defence: critical save on 5+');
-  else if (c5) L.unshift('Hardy (Chapter Tactic): critical save on 5+');
-  if (sv < (+d.sv || 4)) L.unshift((nArm() ? 'Armoured' : dkTakeCover() ? 'Take Cover' : 'Conversion Field') + ': Save ' + sv + '+');
+  else if (c5) L.unshift(`${c5 === 'Hardy' ? 'Hardy (Chapter Tactic)' : c5}: critical save on 5+`);
+  if (sv < (+d.sv || 4)) L.unshift((nArm() ? 'Armoured' : dkTakeCover() ? 'Take Cover' : rName(1, 'sv') || 'Conversion Field') + ': Save ' + sv + '+');
   return { k, CS, NS, best, thr, L, dmg, rot, E, DR, dr, raw: raw + rot, ih, sh: noC + noN, hitC: best.remC - noC, cap: O.cap8 && raw + rot > 8 };
 }
 function opsOpt(s, cur) {
@@ -705,7 +709,7 @@ function strikeDm(F, s, t) {
 function fBlocks(F, s, t) {
   const d = D(),
     o = 1 - s;
-  if (F.fanat === s || (rl(o ? d.dw : d.aw, 'bru') && t.k !== 'c')) return [];
+  if (F.fanat === s || F.must === s || (rl(o ? d.dw : d.aw, 'bru') && t.k !== 'c')) return [];
   return F.tok[o]
     .map((x, j) => ({ x, j }))
     .filter(({ x }) => !x.u && (t.k === 'c' || x.k === 'n' || frDuel(s)))
@@ -723,6 +727,7 @@ function fNext(bs) {
     W = [+D().aW, +D().dW];
   const un = s => F.tok[s].filter(t => !t.u).length;
   F.pick = null;
+  delete F.must; // a second strike at once (rules/team-rules: dbl)
   if (!bs) F.go = 1;
   {
     const fx = abFanat(F, W, un);

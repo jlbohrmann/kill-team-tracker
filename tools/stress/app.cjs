@@ -178,6 +178,13 @@ function LIB(o) {
     if (e && !e.classList.contains('on')) e.click();
     return T.state();
   };
+  /* the choices of a list, and choosing one of them; sub = a part of the selector */
+  T.options = sel => { const e = $$(sel)[0]; return e ? [...e.options].map(o => o.value) : []; };
+  T.select = (sel, v) => {
+    const e = $$(sel)[0];
+    e.value = v;
+    e.dispatchEvent(new Event("change", { bubbles: true }));
+  };
   T.press = (sel, i) => {
     const l = $$(sel);
     press(l[i || 0] || sel);
@@ -565,6 +572,7 @@ function LIB(o) {
     return {
       side: s, id: o.id, name: o.name, tpl: o.tpl || o.dc || o.card || '', w: o.w, mw: o.mw, apl: o.apl, aplNow: o.nem ? null : frApl(a || { s, acts: [] }, o), move: t && t.mv ? moveNow(s, o, t.mv) : null,
       order: o.order === 'E' ? 'Engage' : 'Conceal', ready: o.st === 'R', dead: !!o.inc, countered: !!o.ca, injured: isInj(o), minus: ape(o), tok: Object.fromEntries(Object.entries(o.tok || {}).filter(x => x[1] && !spent(s, o).some(D => D.k === x[0]))), gore: o.gore,
+      scr: o.scr || 0, guard: !!o.grd, used: spent(s, o).filter(D => D.f ? o[D.f] : (o.tok || {})[D.k]).map(D => D.k),
       optics: !!o.optics, goreFuel: !!o.gf, haloUsed: !!o.ihU, miracleUsed: !!o.mir, reserve: !!o.res, under: !!o.ug, sac: !!o.dds, allegiance: o.nem && o.nem.alg,
     };
   };

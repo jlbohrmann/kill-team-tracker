@@ -27,7 +27,7 @@ function ssSelAdv() {
     if (ctVetWhy(s) || hook1('selWhy', s)) return ctVetWhy(s) || hook1('selWhy', s);
     {
       const n = eqCount(p.equip || {});
-      if (n > 4) return SSL.eqMax(pname(s), n);
+      if (n > eqMaxN(s)) return SSL.eqMax(pname(s), n, eqMaxN(s));
     }
     if (P.tac && !tacName(s)) return SSL.needTac(pname(s));
     if (ssSecret() && !ssOk(s)) return SSL.confirm(pname(s), s + 2);
