@@ -16,9 +16,8 @@ function baseOf(s, o, bs) {
   const v = bs || o.bs || (o.nem ? BASEN[o.nem.sz] : b ? Math.max(...n) : (g().bs || [])[s]) || 32;
   return { d: [v, v], l: b ? n : BASES };
 }
-/* possible at every stage of a game, as soon as the operatives are known: with two players after the hidden selection, otherwise from the start on.
-   A game without a map has the empty board */
-const posCan = () => !!g() && (plMap() || mapNone()) && (plSetOn() || !lateSel());
+/* possible at every stage of a game, as soon as the operatives are known: after the kill teams were selected in their step, in the Nemesis modes from the start on */
+const posCan = () => !!g() && plMap() && (plSetOn() || !lateSel());
 const posAll = s => (posCan() ? (g().ops[s] || []).map((o, i) => ({ o, i, k: POSK + o.id })) : []);
 /* the operatives that can be on the map: everybody in play. i = place in the list of its player */
 const posList = s => posAll(s).filter(x => inKz(x.o));

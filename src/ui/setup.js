@@ -56,12 +56,7 @@ function npoBox() {
   const C = S.cfg;
   const tot = sum(C.npo.map(n => NPOC[n.card][4]));
   const cap = MISSIONS[C.mission][1];
-  return `<div class="pbox" style="--c:var(--npo)"><div class="fg"><label class="f">Mission<select data-f="mission">${Object.entries(
-    MISSIONS,
-  )
-    .map(([k, m]) => `<option value="${k}" ${C.mission === k ? 'selected' : ''}>${m[0]}</option>`)
-    .join('')}</select></label></div>
- <p class="sm">${esc(MISSIONS[C.mission][2])}</p><h3>NPOs${ib('su|npo', 'How to select NPOs')} <span class="sm" style="color:${tot > cap ? 'var(--redt)' : 'var(--mut)'}">${tot}/${cap} wounds</span></h3>
+  return `<div class="pbox" style="--c:var(--npo)"><p class="sm">${esc(MISSIONS[C.mission][2])}</p><h3>NPOs${ib('su|npo', 'How to select NPOs')} <span class="sm" style="color:${tot > cap ? 'var(--redt)' : 'var(--mut)'}">${tot}/${cap} wounds</span></h3>
  <div class="nadds">${Object.entries(NPOC)
    .map(([k, c]) => {
      const n = C.npo.filter(x => x.card === k).length;
@@ -100,12 +95,11 @@ function suInfo(r) {
     return {
       t: 'Setup',
       s: nem() ? 'Nemesis Dossier' : esc(P.n),
-      h: `<p>${nem() ? (ML(S.cfg.mode) === 'njo' ? 'Joint Ops against NPOs, solo or in co-op. In co-op you are one player together.' : 'Nemesis Ops and Adversary Ops, player vs player.') : 'Choose the game mode, mission pack, map and teams.'} The tracker then guides you through every step.</p>${P.scout && ML(S.cfg.mode) === 'pvp' ? '<p>Approved Ops 2024 still uses the Scouting step and no initiative cards.</p>' : ''}${srcLine(...(nem() ? [] : [pkKey()]), S.cfg.kz)}`,
+      h: `<p>${nem() ? (ML(S.cfg.mode) === 'njo' ? 'Joint Ops against NPOs, solo or in co-op. In co-op you are one player together.' : 'Nemesis Ops and Adversary Ops, player vs player.') : 'Choose the game mode, mission pack and map, then start the game.'} The tracker guides you through every step${lateSel() ? '; the kill teams are selected when it is their turn in the sequence' : ''}.</p>${P.scout && ML(S.cfg.mode) === 'pvp' ? '<p>Approved Ops 2024 still uses the Scouting step and no initiative cards.</p>' : ''}${srcLine(...(nem() ? [] : [pkKey()]), S.cfg.kz)}`,
     };
   if (r[1] === 'map') return { t: 'Maps', s: 'Killzone ' + esc(kz.n), h: mapNote() + `${srcLine(S.cfg.kz)}` };
   if (r[1] === 'lo')
     return { t: 'Selecting weapons', s: 'Setup', h: '<p>Some operatives carry weapons that you choose with the kill team. The lists only offer what the datacard allows; the second choice depends on the first one. In the battle the operative has exactly these weapons.</p><p>Without a choice the dice helper offers all its weapons, and the selection is marked as incomplete.</p>' };
-  if (r[1] === 'sec') return { t: SSL.secret, s: 'Setup', h: `<p>${SSL.secOn(modeDef().secretItems || [])}</p><p>${SSL.secOff}</p>` };
   if (r[1] === 'npo') return { t: 'NPOs', s: 'Joint Ops', h: "<p>The total wounds of all NPOs cannot exceed the mission's cap. Brawlers rush into melee, Marksmen shoot from cover.</p>" };
   if (r[1] === 'pts') return { t: 'NPOs and points', s: 'Nemesis Joint Ops', h: '<p>NPOs that cost more than the points left cannot be added. Unspent points go into the reinforcement pool.</p><p>For a harder or easier game, start with one point more or less and add one point more or less for each reinforcement.</p>' };
   if (r[1] === 'team' && p)
@@ -140,7 +134,9 @@ function renderSetup() {
    ML(C.mode) === 'pvp'
      ? `<label class="f">Mission pack<select data-f="pack">${PACKLIST.map(k => `<option value="${k}" ${C.pack === k ? 'selected' : ''}>${PACKS[k].n}</option>`).join('')}</select></label>
  <label class="f">Crit Op<span class="selib"><select data-f="crit"><option value="">Decide later</option>${P.crit.map(c => `<option ${C.crit === c[0] ? 'selected' : ''}>${esc(c[0])}</option>`).join('')}</select>${C.crit ? ib(opKey(C.crit), C.crit + ' reveal') : ib('g|crit', 'Explain Crit Op')}</span></label>`
-     : ''
+     : `<label class="f">Mission<select data-f="mission">${Object.entries(MISSIONS)
+    .map(([k, m]) => `<option value="${k}" ${C.mission === k ? 'selected' : ''}>${m[0]}</option>`)
+    .join('')}</select></label>`
  }
  ${kzSel()}${langSel()}</div>${mapPick()}</div>
  <div class="sec" data-ss="p0"><h2 style="color:${col(0)}">${pve() ? 'Your kill team' : 'Player 1'}</h2>${playerBox(0)}</div>
@@ -148,21 +144,9 @@ function renderSetup() {
  <div class="nav"><div class="nx" id="setwhy"></div>${g() ? '<button data-a="back">Back to the game</button>' : ''}<button class="pri" data-a="start">${g() ? 'Start new game' : 'Start game →'}</button></div>`;
   setWhy();
 }
+/* before the start: only where the kill teams are part of the setup */
 function setupProblem() {
-  if (lateSel()) return ssEqProblem() || frProblem() || '';
-  return ssEqProblem() || setupProblem0() || ssPost();
-}
-function setupProblem0() {
-  {
-    const f = frProblem();
-    if (f) return f;
-  }
-  if (nem()) return nSetupProblem();
-  const C = S.cfg;
-  if (!C.p[0].roster.length) return 'Enter operatives for ' + pname(0) + '.';
-  if (pve() && !C.npo.length) return 'Add at least one NPO.';
-  if (!pve() && !C.p[1].roster.length) return 'Enter operatives for ' + pname(1) + '.';
-  return '';
+  return lateSel() ? '' : ssSelAdv();
 }
 function setWhy() {
   const w = setupProblem(),

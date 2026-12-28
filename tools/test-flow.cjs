@@ -17,7 +17,7 @@ const bad = [];
 const ok = (c, m) => { n++; if (!c) bad.push(m); };
 const op = (id, name, tpl, w, apl) => ({ id, name, tpl, w, apl });
 const cfg = (mode, x) => ({
-  mode, pack: 'ao26', kz: 'volkus', layout: 'ao26-volkus-1', crit: 'Secure', mission: 'breach', secret: false, ok: [true, true], nst: [1, 1], nv: 'strat', nm: 'jo1', nnpo: [{ k: 'guardian' }, { k: 'guardian' }], nem: [null, null],
+  mode, pack: 'ao26', kz: 'volkus', layout: 'ao26-volkus-1', crit: 'Secure', mission: 'breach', ok: [true, true], nst: [1, 1], nv: 'strat', nm: 'jo1', nnpo: [{ k: 'guardian' }, { k: 'guardian' }], nem: [null, null],
   npo: [{ id: 'n1', card: 'tb', name: 'Brawler' }, { id: 'n2', card: 'tm', name: 'Marksman' }],
   p: [
     { name: 'Anna', team: 'angel-of-death', custom: '', tacArch: '', tac: '__c', tacCustom: 'T', ct1: 'Hardy', ct2: 'Aggressive', equip: { ammo: 1, mines: 1 }, ploys: [['Combat Doctrine', 'S'], ['And They Shall Know No Fear', 'S'], ['Transhuman Physiology', 'F'], ['Shock Assault', 'F']].map(([a, t], i) => ({ id: 'a' + i, n: a, t, c: 1 })), roster: [op('a1', 'Captain', 'cap', 15, 3), op('a2', 'Sniper', 'es', 12, 3), op('a3', 'Third', 'aiw', 14, 3)] },
@@ -32,7 +32,9 @@ const cfg = (mode, x) => ({
     p.on('pageerror', e => errs.push(e.message));
     await p.addInitScript(s => { if (!localStorage.getItem('kt-tracker-v1')) localStorage.setItem('kt-tracker-v1', JSON.stringify(s)); }, { v: 1, view: 'setup', tab: 'kz', cfg: c, g: null, hist: [], tut: { on: false, i: 0, ex: false } });
     await p.goto('file://' + TMP);
-    p.k = async (s, i = 0) => { const l = p.locator(s).nth(i); if (!(await l.count())) throw Error('not found: ' + s); await l.evaluate(e => { if (e.disabled) throw Error('disabled: ' + e.outerHTML.slice(0, 160)); e.click(); }); };
+    p.k = async (s, i = 0) => { const l = p.locator(s).nth(i); if (!(await l.count())) throw Error('not found: ' + s); await l.evaluate(e => { if (e.disabled) throw Error('disabled: ' + e.outerHTML.slice(0, 160)); e.click(); });
+      /* the kill teams are given: both players have confirmed them */
+      if (s === '[data-a=start]') await p.evaluate(() => window.__ev('S.cfg.ok = [true, true]; render()')); };
     p.ev = f => p.evaluate(s => window.__ev('(' + s + ')()'), String(f));
     p.g = () => p.ev(() => JSON.parse(JSON.stringify(g())));
     p.dis = s => p.locator(s).first().evaluate(e => e.disabled);
@@ -92,21 +94,22 @@ const cfg = (mode, x) => ({
   ok(await p.ev(() => ['ao24', 'ao25', 'ao26'].every(k => [1, 2, 3, 4, 5, 6].every(i => { const L = offLay(`${k}-volkus-${i}`); return lowSide(L, 0) === (L.dz.sw ? 1 : 0) && lowSide(L, 1) === (L.dz.sw ? 0 : 1); }))), 'the owner of the orange side is found on all maps');
   p = await open(cfg('pvp', { pack: 'prelim', layout: '' })); let l = '';
   for (const k of ['ao24', 'ao25', 'ao26']) { await p.k(`#setup [data-a=map-tab][data-v=${k}]`); l += (await maps()) + ';'; }
-  ok(l === ['ao24', 'ao25', 'ao26'].map(k => n6(k) + ',none;').join(''), 'Preliminary Ops offers the maps of all three years, none is chosen: ' + l);
+  ok(l === ['ao24', 'ao25', 'ao26'].map(k => n6(k) + ';').join(''), 'Preliminary Ops offers the maps of all three years, none is chosen: ' + l);
   await p.k('#setup [data-a=map-rnd]'); ok(await p.ev(() => /^ao26-volkus-\d$/.test(effLay())), 'a map can be drawn by chance');
   await p.ev(() => { S.cfg.layout = ''; render(); });
   await p.k('[data-a=start]'); ok((await p.dis('[data-a=next]')) && /Choose the map first/.test(await p.locator('#step').innerText()) && (await p.ev(() => curLay().empty === 1)), 'Preliminary Ops: the map has to be chosen first');
-  await p.k('#step [data-a=map][data-v=none]'); await p.k('[data-a=setupwin][data-s="0"]'); ok((await p.dis('[data-a=next]')) && (await p.has('[data-a=ss-dz]')) && !(await p.has('#step .zpk svg, #step .mpg.one')), 'no map: the colour is selected without a picture');
-  await p.k('[data-a=ss-dz][data-v="1"]'); ok(!(await p.dis('[data-a=next]')) && (await p.ev(() => col(0) + col(1))) === 'var(--p1)var(--p0)', 'no map: Anna is blue');
+  ok(!(await p.has('[data-a=map][data-v=none]')), 'a game without a map is not offered');
+  await p.k('#step [data-a=map-rnd]'); await p.k('[data-a=setupwin][data-s="0"]'); ok((await p.dis('[data-a=next]')) && (await p.has('#step .mpg.one')), 'the side is selected on the picture of the map');
+  await p.k('[data-a=ss-dz][data-v="1"]'); ok(!(await p.dis('[data-a=next]')) && (await p.ev(() => col(0) + col(1))) === 'var(--p1)var(--p0)', 'Anna is blue');
   await p.ev(() => { delete S.g.dzo; S.g.step = 'fire'; }); ok((await p.ev(() => col(0) + col(1))) === 'var(--p0)var(--p1)', 'an older game without a choice: Player 1 is red');
   p = await open(cfg('pve', { layout: '' })); l = '';
   for (const k of ['ao24', 'ao25', 'ao26']) { await p.k(`#setup [data-a=map-tab][data-v=${k}]`); l += (await maps()) + ';'; }
-  ok(l === ['ao24', 'ao25', 'ao26'].map(k => n6(k) + ',none;').join(''), 'games against NPOs offer every official map of Approved Ops, none is chosen: ' + l);
+  ok(l === ['ao24', 'ao25', 'ao26'].map(k => n6(k) + ';').join(''), 'games against NPOs offer every official map of Approved Ops, none is chosen: ' + l);
   /* the map editor and the layouts of one's own are gone; what was saved with them earlier is not used any more */
   p = await open(cfg('pvp', { layout: 'eigen-volkus-1' }));
   await p.ev(() => { const L = JSON.parse(JSON.stringify(offLay('ao26-volkus-2'))); L.mk = [{ x: 1, y: 1 }]; localStorage.setItem('kt-layouts-v1', JSON.stringify({ 'eigen-volkus-1': L, 'ao26-volkus-1': L })); });
   await p.reload(); ok((await maps()) === on1('ao26') && (await p.ev(() => curLay().mk.length)) === 3, 'a layout saved earlier is not offered, the official map is used: ' + (await maps()));
-  p = await open(cfg('pve', { layout: 'eigen-volkus-1' })); ok((await maps()) === n6('ao26') + ',none', 'nor in games against NPOs: ' + (await maps()));
+  p = await open(cfg('pve', { layout: 'eigen-volkus-1' })); ok((await maps()) === n6('ao26'), 'nor in games against NPOs: ' + (await maps()));
   l = await p.ev(() => [...document.querySelectorAll('[data-kz=edit], [data-ke]')].map(e => e.textContent).concat(document.documentElement.innerHTML.match(/layout editor|Custom (map )?layout|Edit layout|Own terrain, no map/gi) || []).join()); ok(!l, 'the editor is gone: ' + l);
   p = await open(cfg('njo', { layout: 'ao26-volkus-1' })); ok((await p.ev(() => effLay())) === 'nem-volkus-jo1' && !(await maps()), 'a Nemesis mission is played on its own map only');
   /* ---------- player vs player ---------- */
@@ -316,18 +319,19 @@ const cfg = (mode, x) => ({
   /* ---------- nemesis: limits in the setup ---------- */
   const NM = (sz, x) => ({ on: true, pre: '', name: '', nick: '', alg: 'IMPERIUM', sz, beh: 'nG', wp: ['autocannon'], mod: {}, tr: ['armoured'], ...x });
   p = await open(cfg('njo', { nm: 'jo3', nem: [NM('M'), NM('S')], nalg: 'IMPERIUM', nnpo: [] }));
-  await p.k('[data-a=ss-tab][data-v=p0]');
+  await p.k('#setup [data-a=ss-go][data-v="0"]');
   const pos = await p.ev(() => { const h = document.querySelector('[data-ss=p0]').innerHTML; return [h.indexOf('data-nf="sz"'), h.indexOf('data-a="radt"')]; });
   ok(pos[0] > 0 && pos[0] < pos[1], 'Nemesis comes before the operatives');
   ok((await p.ev(() => nCap(0))) === 3 && (await p.dis('[data-ss=p0] [data-a=radt][data-k=aiw]')), 'team of 6 with a medium Nemesis: 3 others, then full');
   await p.shot('nem-p0', '[data-ss=p0]');
   await p.locator('[data-ss=p0] select[data-nf=sz]').selectOption('L');
-  ok(await p.dis('[data-a=start]') && /no more than 2 allowed/.test(await p.locator('#setwhy').innerText()), 'large Nemesis: 3 are too many');
+  ok(await p.ev(() => { document.querySelector('[data-a=ss-done]').click(); return /no more than 2 allowed/.test($('toast').textContent) && S.stab === 'p0' && /no more than 2 allowed/.test(setupProblem()); }), 'large Nemesis: 3 are too many');
   await p.locator('[data-ss=p0] select[data-nf=sz]').selectOption('M');
-  await p.k('[data-a=ss-tab][data-v=p1]');
+  await p.k('[data-a=ss-done]'); await p.k('#setup [data-a=ss-go][data-v="1"]');
   for (let i = 0; i < 30; i++) if (!(await p.dis('.nadd [data-a="n:npadd"]:not([data-d])'))) await p.k('.nadd [data-a="n:npadd"]:not([data-d])');
   ok(await p.ev(() => nBudget() === 9 && nPts() <= 9 && nPts() > 6), 'NPO points stop at the budget of the small NEMESIS NPO');
   await p.shot('nem-p1', '[data-ss=p1]');
+  await p.k('[data-a=ss-done]');
   /* ---------- Ambush: dice, actions, map ---------- */
   await p.k('[data-a=start]'); await p.k('[data-tab=kz]'); await p.k('#kzmap'); await p.waitForTimeout(300); await p.shot('map-jo3', '#p-kz');
   const el = () => p.ev(() => nemEl(curLay()));
@@ -378,7 +382,7 @@ const cfg = (mode, x) => ({
   await p.off('mis'); G = await p.g(); ok(G.nvp[0][1] === 0 && G.dk.intr.pile.length === 5 && G.mv.siph[0] === 0, 'taken back completely');
   ok(await p.ev(() => { const d = D(), o = g().ops[0].find(x => x.id === 'a1'); o.ammoTP = g().tp; d.as = 0; d.ds = 1; d.aop = 'a1'; d.mode = 'shoot'; d.aw = wpObj(tplOf(0, o).wp.find(w => w[1] === 'R')); diceRoll(); const a = rrRules('a').length; d.cond.sickA = true; return a > 0 && !rrRules('a').length; }), 'Sickening Emissions stops re-rolls');
   p = await open(cfg('njo', { nm: 'jo1', nnpo: [{ k: 'guardian', id: 1 }, { k: 'wych', id: 2 }], nalg: 'AELDARI' }), { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
-  await p.k('[data-a=ss-tab][data-v=p1]'); await p.shot('m-npo', '[data-ss=p1]'); ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && ![...document.querySelectorAll('.nadd b,.nr b')].some(e => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline')), 'NPO selection fits a phone');
+  await p.k('#setup [data-a=ss-go][data-v="1"]'); await p.shot('m-npo', '[data-ss=p1]'); ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && ![...document.querySelectorAll('.nadd b,.nr b')].some(e => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline')), 'NPO selection fits a phone');
   /* ---------- active effects: colours, totals, APL limits ---------- */
   p = await open(cfg('pvp')); await toFire(p);
   await p.ev(() => { const G = g(), o = G.ops[0][0]; G.tp = 2; G.used[0].a0 = 1; G.used[1].b0 = 1; G.pch = [{ 'Combat Doctrine': 'Devastator' }, {}]; o.w = 5; o.tok = { poison: 1 }; apeAdd(o, 'stun'); apeAdd(o, 'sgr'); G.init = 0; G.turn = 0; enter('fire'); render(); });
@@ -419,7 +423,7 @@ const cfg = (mode, x) => ({
   const old = cfg('pvp'); old.p[0].ploys = [{ id: 'keep', n: 'Combat Doctrine', t: 'F', c: 3 }, { id: 'own', n: 'My ploy', t: 'S', c: 1 }]; old.p[1].ploys = [];
   p = await open(old, { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   const setupPloys = () => p.evaluate(() => /ploy/i.test(document.getElementById('setup').innerText) || !!document.querySelector('#setup [data-a=padd], #setup [data-f=pn]'));
-  for (const v of ['gen', 'p0', 'p1']) { await p.k(`[data-a=ss-tab][data-v=${v}]`); ok(!(await setupPloys()), 'no ploys in the setup: ' + v); if (v === 'p0') await p.shot('m-setup-p0', '#setup'); }
+  for (const v of ['gen', 'p0', 'p1']) { await p.ev(`() => { S.stab = '${v}'; SS_OPEN = ${v === 'gen' ? null : +v[1]}; render(); }`); ok(!(await setupPloys()), 'no ploys in the setup: ' + v); if (v === 'p0') await p.shot('m-setup-p0', '#setup'); }
   ok(await p.ev(() => [0, 1].every(i => { const a = S.cfg.p[i].ploys, b = TD[S.cfg.p[i].team].ploys; return a.length === b.length && b.every((x, j) => a[j].n === x[0] && a[j].t === x[1] && a[j].c === 1); })), 'old save: all ploys of the team, official type and cost');
   ok(await p.ev(() => S.cfg.p[0].ploys.find(x => x.n === 'Combat Doctrine').id === 'keep'), 'old save: ploy ids stay');
   await p.ev(() => { setTeam(0, 'custom'); S.tab = 'ploy'; render(); });

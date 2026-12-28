@@ -45,7 +45,7 @@ const HOOK = 'window.KT_KW = kwify;';
       }
       return l;
     }, REAL).then(l => l.forEach(t => left.add(t)));
-    await p.evaluate(m => window.__ev(`(() => { const c = Object.assign(S.cfg, { mode: '${m}', crit: 'Secure', layout: 'ao26-volkus-1', ok: [true, true], secret: false }); c.p[0].team = 'plague-marines'; c.p[1].team = 'raveners'; render(); })()`), mode);
+    await p.evaluate(m => window.__ev(`(() => { const c = Object.assign(S.cfg, { mode: '${m}', crit: 'Secure', layout: 'ao26-volkus-1', ok: [true, true] }); c.p[0].team = 'plague-marines'; c.p[1].team = 'raveners'; render(); })()`), mode);
     for (let i = 0; i < STEPS; i++) {
       await p.evaluate(() => {
         const vis = e => e.offsetParent && !e.disabled && !e.closest('#kx,#appmenu') && !/resetall|tosetup|^tut$/.test(e.dataset.a || '') && e.dataset.f !== 'mode' && e.id !== 'lang' && e.type !== 'file';

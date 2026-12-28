@@ -29,7 +29,7 @@ async function open(x = {}) {
   p.ev = (f, a) => p.evaluate(([s, a]) => window.__ev('(' + s + ')')(a), [String(f), a]);
   /* a game of two teams: x = {teams, cfg, equip: [[keys], [keys]], step, g} */
   p.game = x => p.ev(x => {
-    Object.assign(S.cfg, { mode: 'pvp', pack: 'ao26', crit: 'Secure', layout: 'ao26-volkus-1', secret: false, ok: [true, true] }, x.cfg || {});
+    Object.assign(S.cfg, { mode: 'pvp', pack: 'ao26', crit: 'Secure', layout: 'ao26-volkus-1', ok: [true, true] }, x.cfg || {});
     (x.teams || ['goremonger', 'plague-marines']).forEach((t, i) => {
       setTeam(i, t);
       const p = S.cfg.p[i];
@@ -1046,17 +1046,17 @@ T['operatives: no label covers a base'] = async () => {
 T['operatives: at every stage of a game'] = async () => {
   const npo = [{ id: 'n1', card: 'tb' }, { id: 'n2', card: 'hm' }];
   await Promise.all(Object.entries({
-    'two players': {}, 'with Scouting': { pack: 'ao24', layout: 'ao24-volkus-1' }, 'no map': { pack: 'prelim', layout: 'none' },
-    'against NPOs': { mode: 'pve', layout: 'ao24-volkus-2', npo }, 'against NPOs, no map': { mode: 'pve', layout: 'none', npo },
+    'two players': {}, 'with Scouting': { pack: 'ao24', layout: 'ao24-volkus-1' }, 'Preliminary Ops': { pack: 'prelim', layout: 'ao25-volkus-2' },
+    'against NPOs': { mode: 'pve', layout: 'ao24-volkus-2', npo },
     'Nemesis against NPOs': { mode: 'njo' }, 'Nemesis against Nemesis': { mode: 'nvs' },
   }).map(async ([n, cfg], j) => {
-    const p = await open({ size: j % 2 ? 'pc' : 'phone', cfg }), secret = !cfg.mode;
+    const p = await open({ size: j % 2 ? 'pc' : 'phone', cfg }), late = cfg.mode !== 'njo' && cfg.mode !== 'nvs';
     await p.ev(() => { const c = (PK().crit || [])[0]; if (c) S.cfg.crit = c[0]; });
     let on = 0;
     for (const st of await p.ev(() => ord())) {
       await p.ev(st => { if (S.g.step !== st) enter(st); Object.assign(S.g, { init: 0, turn: 0 }); S.tab = 'rules'; render(); }, st);
       const b = await p.$('#step [data-a="pl-ops"]');
-      if (secret && /^pre-(setup|select)$/.test(st)) { ok(!b && !(await opList(p)).length, `${n}, ${st}: the operatives are not known yet`); continue; }
+      if (late && /^pre-(setup|select)$/.test(st)) { ok(!b && !(await opList(p)).length, `${n}, ${st}: the operatives are not known yet`); continue; }
       ok(st === 'end' ? !b : !!b, `${n}, ${st}: button in the step`);
       if (b) await b.click(); else await p.ev(() => { S.tab = 'kz'; render(); });
       if (!(await p.isVisible('#kzinfo .posb'))) { ok(false, `${n}, ${st}: no list`); continue; }
@@ -1132,37 +1132,48 @@ T['operatives: who is out of play is named, but not placed'] = async () => {
   const l = await q.$$eval('#kzinfo .posb .posx', l => l.map(e => e.innerText.replace(/\s+/g, ' ').trim()));
   same(l.map(t => t.replace(/ \S+$/, '')), ['✕ Incapacitated: 4', 'In reserve: 2', 'Escaped: 3'], 'each kind in its own line');
 };
-T['operatives: on the empty board'] = async () => {
-  const p = await open({ size: 'phone', cfg: { mode: 'pve', layout: 'none', npo: [{ id: 'n1', card: 'tb' }, { id: 'n2', card: 'hm' }] }, step: 'pre-deploy' });
-  await opTab(p);
-  ok((await written(p)).includes('No map'), 'empty: No map');
-  ok(!(await p.$('#kzinfo .tmkb')), 'no equipment and markers without a map');
-  const { tap, btn } = await placing(p, '0|op.a1', 'phone');
-  ok(!(await written(p)).includes('No map'), 'the words do not stand in the way');
-  ok(!/drop zone/i.test(await p.textContent('#kzplace')), 'no drop zone without a map: ' + (await p.textContent('#kzplace')).slice(0, 200));
-  await tap(9, 7);
-  await btn('pl-ok');
-  ok(near(await opAt(p, 0, 0), [9, 7, 0], 0.15), 'where: ' + (await opAt(p, 0, 0)));
-  same([await opOn(p), (await written(p)).includes('No map')], [['0|a1'], false], 'drawn');
-  await p.ev(() => { undo(); render(); });
-  ok((await written(p)).includes('No map'), 'taken back');
+T['no map chosen'] = async () => {
+  const p = await open({ size: 'phone', cfg: { mode: 'pve', layout: 'none', npo: [{ id: 'n1', card: 'tb' }] }, step: 'fire' });
+  await p.click('[data-tab=kz]');
+  ok(!(await p.$('#kzinfo .tmkb,#kzinfo .posb')), 'nothing can be placed without a map');
+  ok(await p.$('#p-kz [data-a=map]'), 'an older game without a map: a map can be chosen in the Killzone tab');
+};
+/* while a piece of equipment is being placed: symbol on the spot, distance of its rule, name above */
+T['clear symbol, distance and name while placing'] = async () => {
+  for (const size of ['phone', 'pc']) {
+    const p = await open({ size, equip: [ALL, []], step: 'pre-deploy' });
+    await p.click('[data-tab=kz]');
+    for (const k of ['ammo', 'comms', 'mines', 'razor', 'lbar1', 'hbar', 'ladder1', 'pbar']) for (const view of ['map', 'iso']) {
+      await p.ev(k => K.place('0|' + k, { map: 1 }), k);
+      await p.ev(v => K.cmd(v), view);
+      await p.waitForTimeout(120);
+      const q = await p.ev(() => { const n = KTK.now(), P = KTK.pl(), c = $('kz').getBoundingClientRect(); return { ...n, px: KTK.at(P.x, P.y, P.z), up: KTK.at(P.x, P.y + 1, P.z), w: c.width, txt: ($('kzplace').querySelector('.plrg') || {}).textContent || '' }; }), what = `${size} ${view} ${k}`;
+      const [x, y, w, h] = q.lab, top = Math.min(...q.foot.concat(q.area).map(f => f[1]));
+      ok(y + h < top, what + ': the name covers the thing');
+      ok(x >= 0 && x + w <= q.w, what + ': name cut off');
+      if (view === 'map') ok(Math.hypot(q.at[0] - q.px[0], q.at[1] - q.px[1]) < 1, what + ': symbol beside its place');
+      same([!!q.area.length, /^1": /.test(q.txt)], Array(2).fill(!/bar/.test(k)), what + ': distance of its rule');
+      if (view === 'map' && k === 'comms') { const r = Math.max(...q.area.map(f => f[0])) - q.at[0], inch = Math.hypot(q.up[0] - q.px[0], q.up[1] - q.px[1]); ok(Math.abs(r / inch - 1.4) < 0.03, what + ': 1" from the edge of the marker: ' + r / inch); }
+      await p.ev(() => K.cmd('pl-x'));
+    }
+  }
 };
 T['operatives: another map before the battle'] = async () => {
   const p = await open({ size: 'phone', cfg: { mode: 'pve', layout: 'ao24-volkus-2', npo: [{ id: 'n1', card: 'tb' }] }, step: 'pre-setup' });
-  await opPut(p, 0, 0, 25, 8);
-  await opPut(p, 1, 0, 4, 18, 3);
+  /* an older game against NPOs, where the operatives could be placed before this step */
+  await p.ev(() => { S.g.ops[0][0].at = { x: 25, y: 8, z: 0 }; S.g.ops[1][0].at = { x: 4, y: 18, z: 3 }; render(); });
   const pick = async v => { await p.click('#step [data-a="map-chg"]'); await p.click(`#step [data-a="map"][data-v="${v}"]`); };
   await pick('ao24-volkus-2');
-  same(await p.ev(() => posOn().length), 2, 'the same map again: everybody stays');
+  same(await p.ev(() => S.g.ops.flat().filter(o => o.at).length), 2, 'the same map again: everybody stays');
   await pick('ao24-volkus-3');
-  same(await p.ev(() => [effLay(), posOn().length]), ['ao24-volkus-3', 0], 'another map: its floors and drop zones are elsewhere, nobody is on it');
-  same(await p.ev(() => (undo(), render(), posOn().length)), 2, 'taken back');
+  same(await p.ev(() => [effLay(), S.g.ops.flat().filter(o => o.at).length]), ['ao24-volkus-3', 0], 'another map: its floors and drop zones are elsewhere, nobody is on it');
+  same(await p.ev(() => (undo(), render(), S.g.ops.flat().filter(o => o.at).length)), 2, 'taken back');
 };
 /* everything mixed: buttons, taps on the map, operatives that leave the game, undo; after each one the list, the map and the places fit together */
 T['operatives: random taps'] = async () => {
   const npo = [{ id: 'n1', card: 'tb' }, { id: 'n2', card: 'hm' }];
-  await Promise.all([{ layout: 'ao25-volkus-3' }, { mode: 'nvs' }, { mode: 'pve', layout: 'ao24-volkus-2', npo }, { mode: 'pve', layout: 'none', npo }].map(async (cfg, j) => {
-    const p = await open({ size: j % 2 ? 'pc' : 'phone', cfg, equip: [['ladder', 'lbar'], ['mines']], step: ['fire', 'fire', 'pre-deploy', 'pre-setup'][j] });
+  await Promise.all([{ layout: 'ao25-volkus-3' }, { mode: 'nvs' }, { mode: 'pve', layout: 'ao24-volkus-2', npo }, { pack: 'prelim', layout: 'ao24-volkus-1' }].map(async (cfg, j) => {
+    const p = await open({ size: j % 2 ? 'pc' : 'phone', cfg, equip: [['ladder', 'lbar'], ['mines']], step: ['fire', 'fire', 'pre-deploy', 'fire'][j] });
     await opTab(p);
     const l = await p.ev(async j => {
       const r = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(4711 + j), wait = t => new Promise(f => setTimeout(f, t)), did = [], cv = $('kz');

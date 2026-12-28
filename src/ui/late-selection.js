@@ -1,6 +1,6 @@
 /* ui/late-selection: Operative selection after the drop zones; faction rules pop-up, datacards */
-/* ===== Operatives after drop zones (Approved Ops / Core Book order): in player vs player the game starts with the battle setup; operatives, equipment and Tac Op are selected afterwards, in secret ===== */
-const lateSel = () => ML(S.cfg.mode) === 'pvp' && !nem();
+/* ===== Operatives after drop zones (Approved Ops / Core Book order): the game starts with the battle setup; operatives, equipment and Tac Op (or NPOs) are selected afterwards, player vs player in secret ===== */
+const lateSel = () => !nem();
 function ssLoad() {
   if (!lateSel()) return;
   const old = S.g,
@@ -20,23 +20,15 @@ function ssLoad() {
   if (ssSecret()) setTimeout(() => toast(SSL.revealed), 60);
 }
 function ssSelAdv() {
-  const P = PK();
   for (const s of [0, 1]) {
-    const p = S.cfg.p[s];
-    if (!p.roster.length) return SSL.needOps(pname(s));
-    if (ctVetWhy(s) || hook1('selWhy', s)) return ctVetWhy(s) || hook1('selWhy', s);
-    {
-      const n = eqCount(p.equip || {});
-      if (n > eqMaxN(s)) return SSL.eqMax(pname(s), n, eqMaxN(s));
-    }
-    if (P.tac && !tacName(s)) return SSL.needTac(pname(s));
-    if (ssSecret() && !ssOk(s)) return SSL.confirm(pname(s), s + 2);
+    const w = ssWhy(s) || (ssDone(s) ? '' : SSL.confirm(pname(s)));
+    if (w) return w;
   }
   return '';
 }
 /* the note below a player: in full where the selection is open, without details where it is secret */
 function ssLegalNote(s) {
-  const l = (!ssSecret() || ssOk(s)) && ssLegal(s);
+  const l = ssHuman(s) && ssDone(s) && ssLegal(s);
   return l && l.length ? `<p class="hint" style="color:var(--redt)">${esc(pname(s))}: this selection does not follow the team rules. ${ssSecret() ? 'Open it to see why.' : esc(l.join(' '))}</p>` : '';
 }
 function ssStepApply() {
@@ -45,18 +37,7 @@ function ssStepApply() {
   if (!G || !el) return;
   const nav = el.querySelector('.nav');
   if (!nav) return;
-  let h = G.step === 'pre-setup' ? dzPick() : '';
-  if (G.step === 'pre-select' && lateSel()) {
-    const sec = ssSecret();
-    h = `<div class="box"><h3>${SSL.selT}</h3><p class="sm">${sec ? SSL.selS : SSL.selO}</p>${[0, 1]
-      .map(s => {
-        const p = S.cfg.p[s],
-          n = p.roster.length;
-        const st = sec ? (ssOk(s) ? SSL.stOk : SSL.stOpen) : n ? SSL.nOps(n) : SSL.stOpen;
-        return `<div class="row" style="margin:6px 0"><b style="color:${col(s)};min-width:110px">${esc(pname(s))}</b><span class="chip">${st}</span><button type="button" data-a="ss-go" data-v="${s}">${sec ? '🔒 ' + SSL.selBtn : SSL.selEd}</button></div>${ssLegalNote(s)}`;
-      })
-      .join('')}</div>`;
-  }
+  const h = G.step === 'pre-setup' ? dzPick() : G.step === 'pre-select' && lateSel() ? ssRows() : '';
   if (h) nav.insertAdjacentHTML('beforebegin', h);
 }
 document.addEventListener(

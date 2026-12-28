@@ -7,18 +7,14 @@
    n = the other device is there now, both = this device enters for both players, two = "Two devices" is selected in the setup, err, old = other version */
 const K2V = '__PROTOVER__';
 const K2 = { m: '', me: -1, code: '', on: false, join: false, n: false, both: false, two: false, got: false, err: '', old: false };
-const k2Show = c => c.slice(0, 3) + '-' + c.slice(3);
 const k2Clean = t => String(t).toUpperCase().replace(/[^A-Z0-9]/g, '');
+/* A code has 6 digits, 2 to 9: 262144 codes. 0 and 1 are left out because the access rules of the online service (rules.json) allow only these signs. It is a
+   short-lived name for a game, no password: whoever guesses one can look at that game or take the free second place, but what is secret never leaves
+   the device of its player, and only the two devices that take part can write. The places in the service use all signs of K2ABC */
 const K2ABC = '23456789ABCDEFGHJKMNPQRSTUVWXYZ'; /* without 0 O 1 I L */
-const k2Code = () => {
-  let c = '';
-  while (c.length < 6) {
-    const x = crypto.getRandomValues(new Uint8Array(1))[0];
-    if (x < 248) c += K2ABC[x % 31];
-  }
-  return c;
-};
-/* place of the second device */
+const k2Code = () => [...crypto.getRandomValues(new Uint8Array(6))].map(x => K2ABC[x % 8]).join('');
+const k2IsCode = c => /^[2-9]{6}$/.test(c);
+/* place of the second device; its first sign is always a letter, so it is never the code of another game */
 const k2Pair = c => [...c].map((x, i) => K2ABC[(K2ABC.indexOf(x) + 11 + 3 * i) % 31]).join('');
 const k2Copy = x => (x === undefined ? undefined : JSON.parse(JSON.stringify(x)));
 const k2Obj = x => !!x && typeof x === 'object';
@@ -255,8 +251,11 @@ function k2Take() {
 const K2SAME = 'You both entered something at the same moment. Please check it and enter yours again.';
 /* a state is taken over and drawn; undo ends where the other player has changed something */
 function k2Apply(x, before) {
-  const foreign = !k2Eq(x, before);
+  const foreign = !k2Eq(x, before),
+    o = 1 - K2.me,
+    ok0 = ssOk(o);
   k2In(x, k2Mine());
+  if (!ok0 && ssOk(o) && k2Sec() && ssNow()) toast(ssOk(K2.me) ? 'Both selections are revealed.' : pname(o) + ' has finished the selection.');
   if (foreign) {
     S.hist = [];
     S.redo = [];
@@ -450,7 +449,7 @@ function k2Join(c, m) {
       async s => {
         if (K2.code !== c) return;
         const d = s && JSON.parse(s);
-        if (!d || d.r !== 'h') return k2Leave(K2.got ? 'The other device has ended the connection.' : 'There is no game with the code ' + k2Show(c) + '.');
+        if (!d || d.r !== 'h') return k2Leave(K2.got ? 'The other device has ended the connection.' : 'There is no game with the code ' + c + '.');
         if (!K2.got && K2.m === 'guest' && !K2.join) {
           K2.uid = await K2N.uid();
           try {

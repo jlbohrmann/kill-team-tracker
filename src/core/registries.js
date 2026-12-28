@@ -1,10 +1,10 @@
 /* core/registries: Lists of game modes and mission packs, kill team list */
-/* game modes. like = the flow that it follows (pvp, pve, njo, nvs), n = name in the setup, pack = fixed mission pack, secret, secretItems: see EXTENDING.md */
+/* game modes. like = the flow that it follows (pvp, pve, njo, nvs), n = name in the setup, pack = fixed mission pack, secret = the players select in secret: see EXTENDING.md */
 const MODES = {
-  pvp: { n: 'Player vs player (Approved Ops)', like: 'pvp', secret: true, secretItems: ['ops', 'equip', 'tac'] },
+  pvp: { n: 'Player vs player (Approved Ops)', like: 'pvp', secret: true },
   pve: { n: 'Co-op/solo against NPOs (Core Book)', like: 'pve' },
   njo: { n: 'Nemesis Dossier: Joint Ops (co-op/solo)', like: 'njo' },
-  nvs: { n: 'Nemesis Dossier: Nemesis & Adversary Ops (PvP)', like: 'nvs', secret: true, secretItems: ['ops', 'equip', 'strat'] },
+  nvs: { n: 'Nemesis Dossier: Nemesis & Adversary Ops (PvP)', like: 'nvs', secret: true },
 };
 const ML = m => {
   const d = MODES[m];

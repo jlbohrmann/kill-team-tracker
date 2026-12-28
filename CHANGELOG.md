@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v53 (2026-12-28)
+- Artifact version: `1798497707-1baf`
+- Artifact SHA-256: `68d4cdd069d1092d…`
+- Setup: only game mode, mission and map, then Start the game; the kill teams are selected at their step with Select now, always secret; no more option without a map. Equipment while it is placed on the map: clear symbol, distance of its rule and name above it. Weapons chosen for an operative are recognised at once
+
 ## v52 (2026-12-28)
 - Artifact version: `1798479909-3c3d`
 - Artifact SHA-256: `68e89f2ab14fca00…`

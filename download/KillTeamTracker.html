@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Kill Team">
-<meta name="kt-app-version" content="v52 · 1798479909-3c3d · 2026-12-28">
+<meta name="kt-app-version" content="v53 · 1798497707-1baf · 2026-12-28">
 <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAABr0lEQVR4nGMUEhFkoCVgIlXDORPdcya6NLSAVMBIZBBhutrozGUqWEBMaOC3CV8QIZtudOYyBGEait8RLPiNxuM6uBQ82rEqxhJExJhOvBacQUS86fgVo1uAx7PE2IEZHygWkG06HjtontEIWJCSEHXr0lE9HS13F4dbl44mxkXMntpz69JROHJzsSfWAqzhw8zMzMDAwMTEmJ4c+/HT51VrNx0+dnLjlp0MDAyPHj9dvW7LkyfPkdVjhhL2fIAGLM1NdLQ1psyY//Xrt0VLV/Px8vj7uJ89f6m6oZ2gXqLiID4m7Pv3H4uWrSZGMRpgYUD1EdaAEhIU+P79x+/fv/GbhdUconzw9NlzTk4OH09Xot2NAEwMsIIMwkdmw0FNY+fnL1/Cgnzxm4XVHCZkaQYcRePXr9+27dirq6OprqaC3w7MECYQRP/+/WNgYPj37//aDVsZGBhCAr0ZGBj+/f8PlyIIUEpTCosKrCag+ABPKJFnOroFlNiBy/c444AkO/AoxmIBcl2I1Sw0cfw1IPayCB5QeDSjNQmwmsNAh2bLQDe8cNlEfF4ZNG1TsgEAfkHhoELCWFkAAAAASUVORK5CYII=">
 <style>@font-face {
   font-family: 'Barlow';
@@ -181,7 +181,7 @@ body:has(#p-kz.pl-on:not([hidden])) #b-up{display:none}
 .pln{flex-wrap:nowrap}.pln>span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}
 .pln+.hp{margin-bottom:8px}
 span.plsp{text-align:right}
-.plcs{display:flex;flex-wrap:wrap;gap:0 14px;font-size:14px;color:var(--mut);margin-bottom:8px}.plcs .plx{color:#ffb4ab;font-weight:600}
+.plrg{margin:0 0 6px}.plrg i{display:inline-block;width:20px;border-top:2px dashed #fff;vertical-align:middle;margin-right:7px}.plcs{display:flex;flex-wrap:wrap;gap:0 14px;font-size:14px;color:var(--mut);margin-bottom:8px}.plcs .plx{color:#ffb4ab;font-weight:600}
 .plctl{display:flex;gap:14px;align-items:flex-start}
 .plpad{display:grid;grid-template-columns:repeat(3,46px);gap:4px;flex:none}.plpad button{min-height:42px;padding:0;font-size:20px;line-height:1}.plpad [data-v=u]{grid-column:2}.plpad [data-v=l]{grid-column:1}
 .plside{display:grid;gap:6px;min-width:0}.plseg{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.plseg .sm{min-width:44px}@media(max-width:560px),(max-height:500px){.plseg .sm{display:none}}.plseg button{min-height:40px;min-width:34px;padding:4px 10px;font-size:14px}@media(max-width:350px){.plpad{grid-template-columns:repeat(3,38px)}.plseg button{padding:4px 5px;min-width:35px;font-size:13px}}
@@ -302,18 +302,11 @@ button.fd-b.fd-hl{border-color:#e3b55b;box-shadow:inset 0 0 0 1px #e3b55b}
 .ph .kw,.fch .kw,.kw:hover,.kw:focus-visible{color:#ffe3a6;text-decoration-style:solid;outline:none;background:rgba(240,207,134,.12)}
 #info .iback{margin:0 0 8px;min-height:34px;padding:4px 10px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:50;background:var(--ink);color:#1a1c19;padding:10px 16px;border-radius:10px;font-weight:600;max-width:calc(100% - 32px);box-shadow:0 8px 30px rgba(0,0,0,.5)}
-.sstabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 16px}
-.sstabs button{display:flex;align-items:center;justify-content:center;gap:6px;padding:6px 8px;font-family:var(--hd);font-size:17px;font-weight:600;line-height:1.1;border-bottom:3px solid var(--c);text-align:center}
-.sstabs button.on{background:#3b4036;border-color:var(--ink);border-bottom-color:var(--c)}
-.sstabs .ssn{display:inline-grid;place-items:center;flex:none;width:22px;height:22px;border-radius:50%;border:1px solid currentColor;font-size:13px}
-.sstabs .ssl{overflow:hidden;text-overflow:ellipsis}
-.sstabs .sst{font-size:14px}
-@media(max-width:520px){.sstabs button{flex-direction:column;gap:2px;font-size:15px;padding:6px 4px}.sstabs .ssl{white-space:normal}}
 .sscover{text-align:center;padding:36px 14px;border:2px dashed var(--c);border-radius:12px;margin:8px 0 16px;display:grid;gap:10px;justify-items:center}
 .sscover .sslock{font-size:44px;line-height:1}.sscover h2{color:var(--c)}.sscover p{margin:0;max-width:46ch}
 .sshint{font-size:14px;background:#2a1f1d;border:1px solid #8a3a33;border-radius:8px;padding:6px 10px;margin:8px 0}
+#setup .nav[hidden]{display:none}.ssel.need{border:2px solid #e9d77a;background:rgba(233,215,122,.04)}.ssr{display:grid;grid-template-columns:minmax(90px,1fr) auto auto;align-items:center;gap:8px;margin:10px 0}.ssr .chip{white-space:normal}.ssr .pri{font-size:18px;padding:10px 18px}@media(max-width:520px){.ssr{grid-template-columns:1fr auto}.ssr button{grid-column:1/-1}}
 .sslockbar{position:sticky;bottom:0;z-index:5;background:var(--pan);border-top:1px solid var(--line);padding:10px 0 4px;margin-top:12px;display:grid;gap:6px}
-.ssnext{justify-content:flex-end;margin-top:14px}
 .acts button i{white-space:nowrap;flex:none}
 #info{z-index:10001}
 .pl .ssx{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:4px}
@@ -444,8 +437,8 @@ body{padding-bottom:env(safe-area-inset-bottom)}
     <button data-x="import">Load backup…</button>
     <input type="file" id="x-file" accept="application/json,.json" hidden>
     <p id="x-msg">Saves the current game, setup, rosters, ploys and saved weapons as a file.</p>
-    <p class="vv">Version v52</p>
-    <p>Claude 1798479909-3c3d · Build 2026-12-28</p>
+    <p class="vv">Version v53</p>
+    <p>Claude 1798497707-1baf · Build 2026-12-28</p>
     <p id="x-ver"></p>
   </div></details>
 </div></header>
@@ -2507,12 +2500,12 @@ const opTall = (n, mm) => ((HTN.find(([r]) => r.test(n)) || HTB.find(([b]) => mm
 <script>
 {
 /* core/registries: Lists of game modes and mission packs, kill team list */
-/* game modes. like = the flow that it follows (pvp, pve, njo, nvs), n = name in the setup, pack = fixed mission pack, secret, secretItems: see EXTENDING.md */
+/* game modes. like = the flow that it follows (pvp, pve, njo, nvs), n = name in the setup, pack = fixed mission pack, secret = the players select in secret: see EXTENDING.md */
 const MODES = {
-  pvp: { n: 'Player vs player (Approved Ops)', like: 'pvp', secret: true, secretItems: ['ops', 'equip', 'tac'] },
+  pvp: { n: 'Player vs player (Approved Ops)', like: 'pvp', secret: true },
   pve: { n: 'Co-op/solo against NPOs (Core Book)', like: 'pve' },
   njo: { n: 'Nemesis Dossier: Joint Ops (co-op/solo)', like: 'njo' },
-  nvs: { n: 'Nemesis Dossier: Nemesis & Adversary Ops (PvP)', like: 'nvs', secret: true, secretItems: ['ops', 'equip', 'strat'] },
+  nvs: { n: 'Nemesis Dossier: Nemesis & Adversary Ops (PvP)', like: 'nvs', secret: true },
 };
 const ML = m => {
   const d = MODES[m];
@@ -6509,13 +6502,11 @@ function ctSel(i) {
 /* Chapter Veteran: the kill team has a Sergeant, who gets one more Chapter Tactic */
 const ctVet = i => isT(i, 'angel-of-death') && S.cfg.p[i].roster.some(r => /^(asg|isg)$/.test(r.tpl));
 const ctVetWhy = i => (ctVet(i) && !S.cfg.p[i].ctv ? 'Select the additional Chapter Tactic of the Sergeant (Chapter Veteran) for ' + pname(i) + '.' : '');
-function frProblem() {
-  for (const i of [0, 1]) {
-    const p = S.cfg.p[i];
-    if (isT(i, 'angel-of-death') && (!p.ct1 || !p.ct2)) return 'Select the Chapter Tactics for ' + pname(i) + '.';
-    if (!lateSel() && (ctVetWhy(i) || hook1('selWhy', i))) return ctVetWhy(i) || hook1('selWhy', i);
-  }
-  return '';
+/* choices of the kill team that are still missing */
+function frSelWhy(i) {
+  const p = S.cfg.p[i];
+  if (isT(i, 'angel-of-death') && (!p.ct1 || !p.ct2)) return 'Select the Chapter Tactics for ' + pname(i) + '.';
+  return ctVetWhy(i) || hook1('selWhy', i) || '';
 }
 function frCtTxt(s) {
   const c = ctAct(s);
@@ -9534,6 +9525,7 @@ Object.entries({
    b     [width, depth, height] of a terrain feature in inches; without it the thing is a round marker with the radius R (20 mm),
          or with oval: 1 and d: [length, width] an oval one, h0 = its height
    wall  stands upright against a wall;  r = distance its rule uses, drawn as a circle;  tp = removed in the next Ready step
+   rg    [inches, text]: distance of its rule, only shown while it is being placed
    pick  can be picked up: 1 by the operatives of its player, 2 by all;  lost = picking it up destroys it;  by = operative that carries it from the start
    c     conditions of its place, words of PLCT with their distance in inches;  no = keys that do not count for them;  h = condition that is not on the map
    set   placed before the battle */
@@ -9544,14 +9536,14 @@ const PLR = 0.4,
    Herbert's list only: light barricade 50 x 10 x 25 high, ammo cache 25 x 13, mines 30 x 13, smoke 36 x 18.
    Estimated from the photos: depth of the heavy barricade 13 mm, heights of ammo cache and mines; Comms Device = a 20 mm marker */
 const PLEQ = {
-  ammo: { n: 'Ammo Cache', sym: 'crate', oval: 1, d: [0.98, 0.51], h0: 0.4, col: '#c9a15a', c: 'own' },
-  comms: { n: 'Comms Device', sh: 'Comms', sym: 'radio', col: '#6fc3b0', c: 'own' },
-  mines: { n: 'Mines', sym: 'mine', oval: 1, d: [1.18, 0.51], h0: 0.16, col: '#e08a3c', c: 'own gap2 door2', on: s => mineOn(s) },
-  razor: { n: 'Razor Wire', sh: 'Wire', sym: 'wire', b: [2.83, 0.4, 1.42], c: 'own floor eq2 door2' },
+  ammo: { n: 'Ammo Cache', sym: 'crate', oval: 1, d: [0.98, 0.51], h0: 0.4, col: '#c9a15a', c: 'own', rg: [1, 'Control range: an operative this close can use the Ammo Cache'] },
+  comms: { n: 'Comms Device', sh: 'Comms', sym: 'radio', col: '#6fc3b0', c: 'own', rg: [1, 'Control range: an operative this close can control the Comms Device'] },
+  mines: { n: 'Mines', sym: 'mine', oval: 1, d: [1.18, 0.51], h0: 0.16, col: '#e08a3c', c: 'own gap2 door2', rg: [1, 'Control range: the first operative this close sets the Mines off'], on: s => mineOn(s) },
+  razor: { n: 'Razor Wire', sh: 'Wire', sym: 'wire', b: [2.83, 0.4, 1.42], c: 'own floor eq2 door2', rg: [1, 'Crossing the wire this close to it counts as 1" more'] },
   lbar: { n: 'Light Barricade', sh: 'Light bar.', x: 2, sym: 'wall', b: [1.97, 0.4, 0.98], c: 'own floor eq2 door2' },
   hbar: { n: 'Heavy Barricade', sh: 'Heavy bar.', sym: 'bricks', b: [1.57, 0.5, 1.77], c: 'dz4 floor eq2 door2' },
   pbar: { n: 'Portable Barricade', sh: 'Portable', sym: 'cart', b: [0.79, 0.63, 1.73], c: 'own floor eq2 door2', mv: 'floor eq2 door2' },
-  ladder: { n: 'Ladder', x: 2, sym: 'ladder', b: [0.79, 0.16, 3.74], wall: 1, c: 'own eq2 door1' },
+  ladder: { n: 'Ladder', x: 2, sym: 'ladder', b: [0.79, 0.16, 3.74], wall: 1, c: 'own eq2 door1', rg: [1, 'Control range: an operative has to be this close to use the ladder'] },
 };
 /* what mission actions (key = action), gambits (gam:) and incapacitated enemies (inc:) of the ops leave behind; x = how many */
 const PLOV = {
@@ -10277,9 +10269,8 @@ function baseOf(s, o, bs) {
   const v = bs || o.bs || (o.nem ? BASEN[o.nem.sz] : b ? Math.max(...n) : (g().bs || [])[s]) || 32;
   return { d: [v, v], l: b ? n : BASES };
 }
-/* possible at every stage of a game, as soon as the operatives are known: with two players after the hidden selection, otherwise from the start on.
-   A game without a map has the empty board */
-const posCan = () => !!g() && (plMap() || mapNone()) && (plSetOn() || !lateSel());
+/* possible at every stage of a game, as soon as the operatives are known: after the kill teams were selected in their step, in the Nemesis modes from the start on */
+const posCan = () => !!g() && plMap() && (plSetOn() || !lateSel());
 const posAll = s => (posCan() ? (g().ops[s] || []).map((o, i) => ({ o, i, k: POSK + o.id })) : []);
 /* the operatives that can be on the map: everybody in play. i = place in the list of its player */
 const posList = s => posAll(s).filter(x => inKz(x.o));
@@ -13593,6 +13584,7 @@ function ktMigrate() {
     C.kz = 'volkus';
     C.layout = '';
   }
+  delete C.secret; /* until v52: secret selection could be switched off */
   if (!Array.isArray(C.ok)) C.ok = [false, false];
   if (!Array.isArray(C.p) || C.p.length < 2) C.p = [defP(0), defP(1)];
   C.p.forEach((p, i) => {
@@ -15821,32 +15813,22 @@ function renderNemSetup() {
  <div class="nav"><div class="nx" id="setwhy"></div>${g() ? '<button data-a="back">Back to the game</button>' : ''}<button class="pri" data-a="start">${g() ? 'Start new game' : 'Start game →'}</button></div>`;
   setWhy();
 }
-function nSetupProblem() {
+/* what is still missing in the selection of player s, or of the NPOs (ui/setup-split: ssWhy) */
+function nSelWhy(s) {
   const C = nC(),
     id = nmId(),
-    M = NMIS[id];
-  if (!C.p[0].roster.length) return 'Enter operatives for ' + pname(0) + '.';
-  for (const s of [0, 1])
-    if (nCap(s) != null && nSel(s) > nCap(s))
-      return `${pname(s)}: ${nSel(s)} operatives selected, no more than ${nCap(s)} allowed${nemOn(s) ? ' alongside a ' + NSZN[nemGet(s).sz] + ' Nemesis' : ''}.`;
-  if (ML(C.mode) === 'njo') {
+    jo = ML(C.mode) === 'njo',
+    npo = jo && s === 1;
+  if (npo) {
     if (!C.nnpo.length) return 'Add NPOs (' + fpt(nBudget()) + ' points).';
     if (id === 'amb1' && !C.amb1) return "Roll the sentries' points (D6+10).";
     if (nPts() > nBudget() + 1e-9) return 'Too many NPO points: ' + fpt(nPts()) + ' of ' + fpt(nBudget()) + '.';
-    for (const s of [0, 1])
-      if (nemOn(s)) {
-        const e = nemErr(nemGet(s), s ? 'NEMESIS NPO' : 'Your Nemesis');
-        if (e) return e;
-      }
-    return '';
+  } else {
+    if (nCap(s) != null && nSel(s) > nCap(s))
+      return `${pname(s)}: ${nSel(s)} operatives selected, no more than ${nCap(s)} allowed${nemOn(s) ? ' alongside a ' + NSZN[nemGet(s).sz] + ' Nemesis' : ''}.`;
+    if (!jo && C.nv === 'strat' && !+C.nst[s]) return pname(s) + ' must select a strategy.';
   }
-  if (!C.p[1].roster.length) return 'Enter operatives for ' + pname(1) + '.';
-  if (C.nv === 'strat' && (!+C.nst[0] || !+C.nst[1])) return 'Both players select a strategy in secret.';
-  if (M.set === 'no')
-    for (const s of [0, 1]) {
-      const e = nemErr(nemGet(s), 'Nemesis of ' + pname(s));
-      if (e) return e;
-    }
+  if (jo ? nemOn(s) : NMIS[id].set === 'no') return nemErr(nemGet(s), npo ? 'NEMESIS NPO' : jo ? 'Your Nemesis' : 'Nemesis of ' + pname(s)) || '';
   return '';
 }
 /* nemesis/events: Clicks and inputs of the Nemesis modes */
@@ -18047,12 +18029,7 @@ function npoBox() {
   const C = S.cfg;
   const tot = sum(C.npo.map(n => NPOC[n.card][4]));
   const cap = MISSIONS[C.mission][1];
-  return `<div class="pbox" style="--c:var(--npo)"><div class="fg"><label class="f">Mission<select data-f="mission">${Object.entries(
-    MISSIONS,
-  )
-    .map(([k, m]) => `<option value="${k}" ${C.mission === k ? 'selected' : ''}>${m[0]}</option>`)
-    .join('')}</select></label></div>
- <p class="sm">${esc(MISSIONS[C.mission][2])}</p><h3>NPOs${ib('su|npo', 'How to select NPOs')} <span class="sm" style="color:${tot > cap ? 'var(--redt)' : 'var(--mut)'}">${tot}/${cap} wounds</span></h3>
+  return `<div class="pbox" style="--c:var(--npo)"><p class="sm">${esc(MISSIONS[C.mission][2])}</p><h3>NPOs${ib('su|npo', 'How to select NPOs')} <span class="sm" style="color:${tot > cap ? 'var(--redt)' : 'var(--mut)'}">${tot}/${cap} wounds</span></h3>
  <div class="nadds">${Object.entries(NPOC)
    .map(([k, c]) => {
      const n = C.npo.filter(x => x.card === k).length;
@@ -18091,12 +18068,11 @@ function suInfo(r) {
     return {
       t: 'Setup',
       s: nem() ? 'Nemesis Dossier' : esc(P.n),
-      h: `<p>${nem() ? (ML(S.cfg.mode) === 'njo' ? 'Joint Ops against NPOs, solo or in co-op. In co-op you are one player together.' : 'Nemesis Ops and Adversary Ops, player vs player.') : 'Choose the game mode, mission pack, map and teams.'} The tracker then guides you through every step.</p>${P.scout && ML(S.cfg.mode) === 'pvp' ? '<p>Approved Ops 2024 still uses the Scouting step and no initiative cards.</p>' : ''}${srcLine(...(nem() ? [] : [pkKey()]), S.cfg.kz)}`,
+      h: `<p>${nem() ? (ML(S.cfg.mode) === 'njo' ? 'Joint Ops against NPOs, solo or in co-op. In co-op you are one player together.' : 'Nemesis Ops and Adversary Ops, player vs player.') : 'Choose the game mode, mission pack and map, then start the game.'} The tracker guides you through every step${lateSel() ? '; the kill teams are selected when it is their turn in the sequence' : ''}.</p>${P.scout && ML(S.cfg.mode) === 'pvp' ? '<p>Approved Ops 2024 still uses the Scouting step and no initiative cards.</p>' : ''}${srcLine(...(nem() ? [] : [pkKey()]), S.cfg.kz)}`,
     };
   if (r[1] === 'map') return { t: 'Maps', s: 'Killzone ' + esc(kz.n), h: mapNote() + `${srcLine(S.cfg.kz)}` };
   if (r[1] === 'lo')
     return { t: 'Selecting weapons', s: 'Setup', h: '<p>Some operatives carry weapons that you choose with the kill team. The lists only offer what the datacard allows; the second choice depends on the first one. In the battle the operative has exactly these weapons.</p><p>Without a choice the dice helper offers all its weapons, and the selection is marked as incomplete.</p>' };
-  if (r[1] === 'sec') return { t: SSL.secret, s: 'Setup', h: `<p>${SSL.secOn(modeDef().secretItems || [])}</p><p>${SSL.secOff}</p>` };
   if (r[1] === 'npo') return { t: 'NPOs', s: 'Joint Ops', h: "<p>The total wounds of all NPOs cannot exceed the mission's cap. Brawlers rush into melee, Marksmen shoot from cover.</p>" };
   if (r[1] === 'pts') return { t: 'NPOs and points', s: 'Nemesis Joint Ops', h: '<p>NPOs that cost more than the points left cannot be added. Unspent points go into the reinforcement pool.</p><p>For a harder or easier game, start with one point more or less and add one point more or less for each reinforcement.</p>' };
   if (r[1] === 'team' && p)
@@ -18131,7 +18107,9 @@ function renderSetup() {
    ML(C.mode) === 'pvp'
      ? `<label class="f">Mission pack<select data-f="pack">${PACKLIST.map(k => `<option value="${k}" ${C.pack === k ? 'selected' : ''}>${PACKS[k].n}</option>`).join('')}</select></label>
  <label class="f">Crit Op<span class="selib"><select data-f="crit"><option value="">Decide later</option>${P.crit.map(c => `<option ${C.crit === c[0] ? 'selected' : ''}>${esc(c[0])}</option>`).join('')}</select>${C.crit ? ib(opKey(C.crit), C.crit + ' reveal') : ib('g|crit', 'Explain Crit Op')}</span></label>`
-     : ''
+     : `<label class="f">Mission<select data-f="mission">${Object.entries(MISSIONS)
+    .map(([k, m]) => `<option value="${k}" ${C.mission === k ? 'selected' : ''}>${m[0]}</option>`)
+    .join('')}</select></label>`
  }
  ${kzSel()}${langSel()}</div>${mapPick()}</div>
  <div class="sec" data-ss="p0"><h2 style="color:${col(0)}">${pve() ? 'Your kill team' : 'Player 1'}</h2>${playerBox(0)}</div>
@@ -18139,21 +18117,9 @@ function renderSetup() {
  <div class="nav"><div class="nx" id="setwhy"></div>${g() ? '<button data-a="back">Back to the game</button>' : ''}<button class="pri" data-a="start">${g() ? 'Start new game' : 'Start game →'}</button></div>`;
   setWhy();
 }
+/* before the start: only where the kill teams are part of the setup */
 function setupProblem() {
-  if (lateSel()) return ssEqProblem() || frProblem() || '';
-  return ssEqProblem() || setupProblem0() || ssPost();
-}
-function setupProblem0() {
-  {
-    const f = frProblem();
-    if (f) return f;
-  }
-  if (nem()) return nSetupProblem();
-  const C = S.cfg;
-  if (!C.p[0].roster.length) return 'Enter operatives for ' + pname(0) + '.';
-  if (pve() && !C.npo.length) return 'Add at least one NPO.';
-  if (!pve() && !C.p[1].roster.length) return 'Enter operatives for ' + pname(1) + '.';
-  return '';
+  return lateSel() ? '' : ssSelAdv();
 }
 function setWhy() {
   const w = setupProblem(),
@@ -18886,6 +18852,8 @@ document.addEventListener('change', e => {
       break;
     case 'eq':
       C.p[i].equip[t.dataset.k] = t.checked;
+      break;
+    case 'lo': // stored by the input event: the second choice, the red frames and the note depend on it
       break;
     default:
       return;
@@ -21552,7 +21520,7 @@ function curLay() {
 /* map/mini-map: Which maps a game offers, small pictures of them (choice of the map and of the drop zone), and which player has which side */
 /* ---------- which maps belong to this game ---------- */
 /* Approved Ops: the official maps of the pack, map 1 is selected until another one is chosen (effLay). Nemesis: the map of the mission. Preliminary Ops,
-   the Joint Ops of the Core Book and packs without maps for this killzone: every official map can be chosen, or 'none', and nothing is selected before */
+   the Joint Ops of the Core Book and packs without maps for this killzone: every official map can be chosen, and nothing is selected before */
 const mapAny = () => !nem() && (pve() || !OFFX(S.cfg.pack + '-' + S.cfg.kz + '-1'));
 function mapFits(id) {
   const [p, kz] = id.split('-');
@@ -21561,8 +21529,7 @@ function mapFits(id) {
   return mapAny() ? p !== 'nem' : p === S.cfg.pack;
 }
 const mapSlots = () => laySlots(S.cfg.kz).filter(x => mapFits(x[0]) && OFFX(x[0]));
-const mapNone = () => mapAny() && S.cfg.layout === 'none';
-const mapWhy = () => (effLay() || mapNone() || !mapSlots().length ? '' : 'Choose the map first.');
+const mapWhy = () => (effLay() || !mapSlots().length ? '' : 'Choose the map first.');
 /* ---------- who has which side ---------- */
 /* player on the low side of the map (left or bottom edge), null = not decided; o = player with the orange side of the printed map */
 const lowSide = (L, o) => (o == null || !L.dz ? null : !!L.dz.sw !== (o === 1) ? 1 : 0);
@@ -21666,17 +21633,15 @@ function mapPick() {
     G.length > 1 ? `<div class="wr" role="group">${G.map(k => `<button type="button" data-a="map-tab" data-v="${k}" class="${k === tab ? 'on' : ''}">${esc(packShort(k))}</button>`).join('')}</div>` : ''
   }<div class="mpg">${l
     .map(([id, n]) => `<button type="button" data-a="map" data-v="${id}" class="mpb${id === cur ? ' on' : ''}" aria-pressed="${id === cur}" aria-label="${esc(n)}">${miniMap(id)}<span>Map ${id.split('-')[2]}</span></button>`)
-    .join('')}</div><div class="row">${l.length > 1 ? '<button type="button" data-a="map-rnd">🎲 Random map</button>' : ''}${
-    mapAny() ? `<button type="button" data-a="map" data-v="none" class="${mapNone() ? 'on' : ''}">No map</button>` : ''
-  }</div></div>`;
+    .join('')}</div>${l.length > 1 ? '<div class="row"><button type="button" data-a="map-rnd">🎲 Random map</button></div>' : ''}</div>`;
 }
 /* setup of the battle: the choice, or the chosen map in one line */
 const mapStep = () =>
-  !MAPCHG && (effLay() || mapNone())
-    ? `<p class="row">Map: <b>${effLay() ? esc(layName(effLay())) : 'none'}</b><button type="button" class="mini" data-a="map-chg">Change map</button></p>`
+  !MAPCHG && effLay()
+    ? `<p class="row">Map: <b>${esc(layName(effLay()))}</b><button type="button" class="mini" data-a="map-chg">Change map</button></p>`
     : mapPick();
 /* a game that goes on without a map: the choice stands in the Killzone tab (otherwise in the setup and in the first step) */
-const mapLate = () => !effLay() && !mapNone() && !!g() && S.view === 'game' && g().step !== 'pre-setup';
+const mapLate = () => !effLay() && !!g() && S.view === 'game' && g().step !== 'pre-setup';
 /* the map of a Nemesis mission: nothing to choose */
 const mapOne = () => (effLay() ? `<div class="mpg one"><div class="mpb">${miniMap(effLay())}</div></div>` : '');
 function mapSet(id) {
@@ -21684,8 +21649,8 @@ function mapSet(id) {
     keep = MAPCHG && id === (effLay() || S.cfg.layout); // “Change map”, then the same map again
   MAPCHG = false;
   if (keep) return;
-  /* the drop zone was chosen and operatives were placed for the other map */
-  if (G && G.step === 'pre-setup' && (G.dzo != null || posOn().length)) {
+  /* the drop zone was chosen and in an older game operatives were placed for the other map */
+  if (G && G.step === 'pre-setup' && (G.dzo != null || G.ops.flat().some(o => o.at))) {
     push();
     G.dzo = null;
     G.ops.flat().forEach(o => delete o.at);
@@ -21708,9 +21673,9 @@ function mapNote() {
     nem()
       ? 'Every mission of the Nemesis Dossier has its own map.'
       : pve()
-        ? `The Joint Ops missions of the Core Book have official maps only for Killzone: Gallowdark. For ${kz} you can choose any official map of Approved Ops, or “No map” if you set up the terrain freely.`
+        ? `The Joint Ops missions of the Core Book have official maps only for Killzone: Gallowdark. For ${kz} choose any official map of Approved Ops.`
         : mapAny()
-          ? `Preliminary Ops has no maps for ${kz}. You can choose any official map of Approved Ops, or “No map” if you set up the terrain freely.`
+          ? `Preliminary Ops has no maps for ${kz}. Choose any official map of Approved Ops.`
           : `${esc(PK().n)} contains ${mapSlots().length} maps for ${kz}. Map 1 is selected until you choose another one.`
   }</p><p>Terrain, drop zones and objective markers follow the official maps. The Killzone tab shows the map in 3D and from above.</p>`;
 }
@@ -21718,7 +21683,7 @@ function mapNote() {
 /* the map and two buttons, red and blue: player w selects, o = player who has the red side now. The value of a button is the player who gets red */
 const sideName = s => `<b style="color:${col(s)}">${esc(pname(s))}</b>`;
 const sidePick = (act, w, o) =>
-  `${effLay() ? `<div class="mpg one"><div class="mpb">${miniMap(effLay())}</div></div>` : ''}<div class="zpk" role="group" aria-label="Side of the map">${[0, 1]
+  `${mapOne()}<div class="zpk" role="group" aria-label="Side of the map">${[0, 1]
     .map(z => {
       const v = z ? 1 - w : w,
         s = o == null ? null : z ? 1 - o : o;
@@ -21727,14 +21692,13 @@ const sidePick = (act, w, o) =>
     .join('')}</div>`;
 function dzPick() {
   const G = g();
-  if (nem() || !(effLay() || mapNone()) || (!pve() && G.setupWin == null)) return '';
+  if (nem() || !effLay() || (!pve() && G.setupWin == null)) return '';
   const w = pve() ? 0 : G.setupWin;
-  return `<div class="box"><h3>${effLay() ? 'Which side of the map?' : 'Which colour?'}</h3><p class="sm">${pve() ? 'Select your colour.' : `${sideName(w)} has the initiative and selects a colour.`} The other ${effLay() ? 'side' : 'colour'} goes to ${sideName(1 - w)}. The colour of a side is also the colour of its player${pve() ? '; NPOs stay green' : ''}.</p>${sidePick('ss-dz', w, G.dzo)}</div>`;
+  return `<div class="box"><h3>Which side of the map?</h3><p class="sm">${pve() ? 'Select your side.' : `${sideName(w)} has the initiative and selects a side.`} The other side goes to ${sideName(1 - w)}. The colour of a side is also the colour of its player${pve() ? '; NPOs stay green' : ''}.</p>${sidePick('ss-dz', w, G.dzo)}</div>`;
 }
 const dzWhy = () => {
   const G = g();
-  const w = effLay() ? 'side of the map' : 'colour';
-  return nem() || !(effLay() || mapNone()) || G.dzo != null || (!pve() && G.setupWin == null) ? '' : pve() ? `Select your ${w}.` : `${pname(G.setupWin)} (initiative) must select a ${w} first.`;
+  return nem() || !effLay() || G.dzo != null || (!pve() && G.setupWin == null) ? '' : pve() ? 'Select your side of the map.' : `${pname(G.setupWin)} (initiative) must select a side of the map first.`;
 };
 /* map/killzone3d: 3D and top-down map: drawing, input, measuring, placing */
 const K = (() => {
@@ -21747,6 +21711,7 @@ const K = (() => {
     dHit = [];
   let dims = false,
     meas = false,
+    placing = null /* how it was drawn, in pixels: {lab: name [x, y, w, h], at: its middle, foot: outline, area: distance of its rule} (tools/test-placing.cjs) */,
     PL = null /* the thing that is being placed (rules/placing): {s, k, M, x, y, z, r, lv: chosen level, fz: height set with the arrows up and down (undefined = it stands on a surface), back: from the step} */,
     PLst = 0.1 /* inches per press of an arrow button */,
     dragP = null,
@@ -22539,8 +22504,8 @@ const K = (() => {
           });
       });
     }
-    /* the area its rule covers */
-    if (M.r) {
+    /* the area its rule covers; while it is being placed: placeNow */
+    if (M.r && !act) {
       const f = () => {
         if (!M.oval) return ring(m.x, m.y, (M.R || PLR) + M.r, M.col, 2, [6, 5], z);
         cx.strokeStyle = M.col;
@@ -22617,6 +22582,7 @@ const K = (() => {
   /* symbol of a thing in the colour of its player: on a marker, above a terrain feature */
   function thingSym(o) {
     if (o.M.op) return opSym(o);
+    if (o.act) return placeNow(o);
     const { m, M, act } = o,
       id = thingId(m, M),
       z = m.z || 0,
@@ -22640,8 +22606,108 @@ const K = (() => {
     mTags.push([x, y, b, b, id]);
     if (!act) dHit.push([...proj([m.x, m.y, z + 0.3]).slice(0, 2), id]);
   }
+  /* the thing that is being placed: its exact place stays free. A marker has its symbol on the spot, terrain shows its true outline; around it the
+     distance of its rule (M.r, M.rg), and the name above everything. The place of all this is kept free first, o.now draws it at the end */
+  function placeNow(o) {
+    const { m, M } = o,
+      z = m.z || 0,
+      rg = M.r || (M.rg && M.rg[0]) || 0,
+      top = M.b ? M.b[2] : M.oval ? M.h0 : 0.32,
+      px = (P, h) => P.map(p => proj([p[0], p[1], h]).slice(0, 2)),
+      foot = px(thingOut(m, M, 0.06), z + (ortho || !M.b ? top : 0.04)),
+      area = rg ? px(plRound(thingOut(m, M, 0), rg), z + 0.04) : [],
+      c = proj([m.x, m.y, z + (ortho ? 0 : top)]),
+      R = M.b ? 0 : 11,
+      all = foot.concat(area, M.b && !ortho ? px(thingOut(m, M, 0), z + top) : [], R ? [[c[0] - R, c[1] - R], [c[0] + R, c[1] + R]] : []),
+      [x0, x1] = [Math.min, Math.max].map(f => f(...all.map(p => p[0]))),
+      [y0, y1] = [Math.min, Math.max].map(f => f(...all.map(p => p[1]))),
+      P = symPath(M.sym),
+      h = 20,
+      i = P ? 20 : 0;
+    cx.font = '700 12px Barlow,sans-serif';
+    const w = cx.measureText(M.n).width + 12 + i,
+      X = clamp(c[0] - w / 2, 2, Math.max(2, W - w - 2)),
+      up = y0 - h - 7 >= 0,
+      Y = up ? y0 - h - 7 : Math.min(H - h - 2, y1 + 7);
+    labs.push([X, Y, w, h, 1], [x0, y0, x1 - x0, y1 - y0, 1]);
+    placing = { lab: [X, Y, w, h], at: c.slice(0, 2), foot, area };
+    o.now = () => {
+      const line = (Q, st, lw, dash) => {
+          cx.beginPath();
+          Q.forEach((p, j) => cx[j ? 'lineTo' : 'moveTo'](p[0], p[1]));
+          cx.closePath();
+          cx.setLineDash(dash || []);
+          cx.strokeStyle = st;
+          cx.lineWidth = lw;
+          cx.stroke();
+          cx.setLineDash([]);
+        },
+        [bg, fg] = TGC(m.s);
+      if (rg) {
+        line(area, 'rgba(20,18,14,.75)', 4);
+        cx.fillStyle = 'rgba(255,255,255,.13)';
+        cx.fill();
+        line(area, '#fff', 1.8, [6, 4]);
+      }
+      line(foot, 'rgba(20,18,14,.8)', 4);
+      line(foot, '#fff', 2);
+      cx.textAlign = 'center';
+      /* the symbol, its middle is the middle of the marker */
+      if (!M.b) {
+        cx.beginPath();
+        cx.arc(c[0], c[1], R, 0, 7);
+        cx.fillStyle = bg;
+        cx.fill();
+        cx.strokeStyle = '#fff';
+        cx.lineWidth = 2;
+        cx.stroke();
+        cx.fillStyle = cx.strokeStyle = fg;
+        if (P) drawSym(P, c[0] - 7.5, c[1] - 7.5, 15);
+        else {
+          cx.font = '700 11px Barlow,sans-serif';
+          cx.fillText(String(M.sym || M.n).slice(0, 2), c[0], c[1] + 4);
+        }
+      }
+      /* the distance, on the line */
+      if (rg) {
+        const t = rg + '"',
+          q = area.reduce((a, b) => (b[0] > a[0] ? b : a)),
+          tw = 20,
+          tx = Math.min(q[0] + 3, W - tw - 2);
+        cx.fillStyle = 'rgba(18,20,17,.92)';
+        cx.fillRect(tx, q[1] - 8, tw, 16);
+        cx.fillStyle = '#fff';
+        cx.font = '700 12px Barlow,sans-serif';
+        cx.fillText(t, tx + tw / 2, q[1] + 4);
+      }
+      /* the name, with a line to the thing */
+      const e = up ? [Y + h, y0] : [Y, y1];
+      cx.strokeStyle = '#fff';
+      cx.lineWidth = 1.5;
+      cx.beginPath();
+      cx.moveTo(c[0], e[0]);
+      cx.lineTo(c[0], e[1]);
+      cx.stroke();
+      cx.fillStyle = bg;
+      cx.fillRect(X, Y, w, h);
+      cx.strokeRect(X, Y, w, h);
+      cx.fillStyle = cx.strokeStyle = fg;
+      if (P) drawSym(P, X + 5, Y + 3, 14);
+      cx.font = '700 12px Barlow,sans-serif';
+      cx.fillText(M.n, X + i + (w - i) / 2, Y + 14.5);
+    };
+  }
+  /* the line at the distance k around the outline P: round at the corners, as it is measured */
+  const plRound = (P, k) =>
+    Array.from({ length: 72 }, (_, i) => {
+      const a = (i * Math.PI) / 36,
+        u = [Math.cos(a), Math.sin(a)],
+        q = P.reduce((b, p) => (p[0] * u[0] + p[1] * u[1] > b[0] * u[0] + b[1] * u[1] + 1e-9 ? p : b));
+      return [q[0] + u[0] * k, q[1] + u[1] * k];
+    });
   /* its name beside the symbol, while there is room; always when it is selected or being placed. An operative: order, name, wounds as a line */
-  function thingName({ m, M, act, t }) {
+  function thingName({ m, M, act, t, now }) {
+    if (now) return now();
     const id = thingId(m, M),
       on = act || sel === id,
       o = M.op,
@@ -23217,7 +23283,7 @@ const K = (() => {
     overlay();
     if (PL) drawGrip();
     if (L.empty && !things.length) {
-      const msg = mapNone() ? 'No map' : 'No map selected yet';
+      const msg = 'No map selected yet';
       cx.fillStyle = 'rgba(18,20,17,.8)';
       cx.font = '600 18px Barlow,sans-serif';
       const w = cx.measureText(msg).width + 24;
@@ -23743,6 +23809,8 @@ const K = (() => {
     },
     grip: () => gripPx(),
     tags: () => mTags.slice(),
+    /* how the thing that is being placed was drawn */
+    now: () => PL && placing,
     marks: () => mkNow(),
     sel: () => sel,
     setSel: v => {
@@ -23774,27 +23842,16 @@ const K = (() => {
     desc: DESC,
   };
 })();
-/* ui/setup-split: Setup tabs General / Player 1 / Player 2, secret selection */
-/* ===== Setup split: General settings · Player 1 · Player 2, with secret selection when both players share one device ===== */
+/* ui/setup-split: Selection of the kill teams: one section per player, behind a cover when it is secret; what is still missing */
+/* ===== The setup shows the game mode and the map. The section of each player opens from the step of the game (Nemesis modes: from the setup). Player vs player: always in secret ===== */
 const SSL = {
-  gen: 'General',
-  tabs: 'Setup sections',
-  secret: 'Secret selection on one device',
-  secOff: 'Off: both players see everything. Use this when you set up together or on two devices.',
-  secOn: it =>
-    'On: each player fills in their own section alone and hides it again before handing the device over. Hidden until the game starts: ' +
-    it
-      .map(
-        k =>
-          ({ ops: 'operatives for the battle', equip: 'equipment', tac: 'Tac Op (stays hidden until its reveal)', strat: 'strategy' })[k] ||
-          k,
-      )
-      .join(', ') +
-    '. The selections are revealed together when the game starts.',
   stOk: 'confirmed ✓',
   stOpen: 'not confirmed yet',
-  next: t => 'Next: ' + t + ' →',
-  back: '← Back to General',
+  stOk0: 'selected ✓',
+  stOpen0: 'not selected yet',
+  back: '← Back',
+  backG: '← Back to the game',
+  teams: 'Kill teams',
   handTo: n => 'This section is private. Hand the device to <b>' + n + '</b>.',
   open: n => 'I am ' + n + ': show my selection',
   done: 'Selection confirmed. Opening it again lets the player change it; it then has to be confirmed again.',
@@ -23802,10 +23859,12 @@ const SSL = {
   doneNext: n => '✓ Done: hide and hand over to ' + n,
   doneEnd: '✓ Done: hide my selection',
   hidden: n => 'Selection of ' + n + ' hidden.',
-  confirm: (n, k) => n + ' must confirm their selection (section ' + k + ').',
+  doneOk: '✓ Done',
+  confirm: n => n + ' must confirm their selection.',
+  needNpo: 'Add at least one NPO.',
   revealed: 'Both selections revealed. Tac Ops stay hidden until their reveal.',
   eqMax: (n, c, m) => 'Too much equipment for ' + n + ': ' + c + ' of max. ' + m + ' options.',
-  noTac: 'No Tac Op selected yet: in Approved Ops it is selected secretly before the battle.',
+  noTac: 'No Tac Op selected yet.',
   size: (a, b, n, h) => a + (h ? ' selections' : ' operatives') + ' entered; this kill team ' + (n ? 'fields ' + b + ' alongside a ' + n + ' Nemesis' : 'normally fields ' + b) + '. Check the team selection rules.',
   lead: n => (n ? 'More than one leader selected.' : 'No leader selected.'),
   maxOp: (n, a, m) => n + ' selected ' + a + ' times, allowed only ' + (m === 1 ? 'once' : m + ' times') + '.',
@@ -23814,21 +23873,18 @@ const SSL = {
   loMax: t => 'Weapon options: ' + t + '.',
   loMiss: n => 'Weapons not selected yet: ' + n + '.',
   must: n => n + ' is missing: every kill team of this kind includes it.',
-  needCrit: 'Determine the Crit Op first: select it here in the step or in Setup → General.',
+  needCrit: 'Determine the Crit Op first: select it here in the step or in the setup.',
   critLab: 'Crit Op',
   critSel: 'Select…',
-  needTac: n =>
-    'Tac Op missing for ' + n + ': tap “' + (ssSecret() ? SSL.selBtn : SSL.selEd) + '” next to the name in this step and choose it there. The game in progress is kept.',
-  selT: 'Select operatives, equipment and Tac Op',
-  selS: 'Each player opens their own section alone, selects and confirms. Both selections are revealed together when you continue.',
-  selO: 'Each player selects operatives, equipment and Tac Op in their section.',
-  selBtn: 'Select privately',
-  selEd: 'Edit',
-  nOps: n => n + ' operatives',
+  needTac: n => n + ' must select a Tac Op. It stays hidden until its reveal.',
+  selT: () => (nem() ? 'Select the kill teams' : pve() ? 'Select operatives, equipment and NPOs' : PK().tac ? 'Select operatives, equipment and Tac Op' : 'Select operatives and equipment'),
+  selS: () => 'This has to be done before the game can ' + (lateSel() ? 'continue.' : 'start.') + (ssSecret() ? ' Each player opens their own section alone, selects and confirms. Both selections are revealed together.' : ''),
+  selAll: () => 'Everything is selected. The game can ' + (lateSel() ? 'continue.' : 'start.'),
+  selBtn: 'Select now',
+  selEd: 'Open again',
+  selOp: 'Open',
   needOps: n => 'No operatives selected for ' + n + ' yet.',
   logRev: 'Operatives and equipment revealed',
-  later:
-    'Can also be selected later: the game asks for it after the drop zones are allocated.',
   abil: 'Abilities',
   dc: 'Datacard',
   dcFull: 'Full datacard',
@@ -23846,7 +23902,7 @@ const SSL = {
 let SS_OPEN = null;
 const modeDef = m => MODES[m == null ? S.cfg.mode : m] || {};
 function ssSecret() {
-  return !!modeDef().secret && S.cfg.secret !== false;
+  return !!modeDef().secret;
 }
 function ssOk(i) {
   const o = S.cfg.ok;
@@ -23859,15 +23915,6 @@ function ssTab() {
   const t = S.stab;
   return t === 'p0' || t === 'p1' ? t : 'gen';
 }
-function ssEqProblem() {
-  for (const i of [0, 1]) {
-    if (!ssHuman(i)) continue;
-    const p = S.cfg.p[i];
-    const n = eqCount(p.equip || {});
-    if (n > eqMaxN(i)) return SSL.eqMax(pname(i), n, eqMaxN(i));
-  }
-  return '';
-}
 /* does the kill team follow its selection rules (ui/loadouts)? A hint, the game can start all the same */
 const ssLegal = i => loLegal(i).map(x => x[0]);
 function ssWarn(i) {
@@ -23875,10 +23922,32 @@ function ssWarn(i) {
   if (!pve() && !nem() && PK().tac && !S.cfg.p[i].tac) w.push(SSL.noTac);
   return w.concat(ssLegal(i)).join(' ');
 }
-function ssPost() {
-  if (!ssSecret() || lateSel()) return '';
-  for (const i of [0, 1]) if (ssHuman(i) && !ssOk(i)) return SSL.confirm(pname(i), i + 2);
-  return '';
+/* What is still missing in the selection of player s, '' = complete. The one list for the button "Done", the step and the start of the game */
+function ssWhy(s) {
+  const C = S.cfg,
+    p = C.p[s];
+  if (!ssHuman(s)) return nem() ? nSelWhy(s) : C.npo.length ? '' : SSL.needNpo;
+  if (!p.roster.length) return SSL.needOps(pname(s));
+  const n = eqCount(p.equip || {}),
+    w = frSelWhy(s) || (n > eqMaxN(s) ? SSL.eqMax(pname(s), n, eqMaxN(s)) : '');
+  if (w) return w;
+  if (nem()) return nSelWhy(s);
+  return !pve() && PK().tac && !tacName(s) ? SSL.needTac(pname(s)) : '';
+}
+/* is the selection of this player finished? A secret one counts when it was confirmed */
+const ssDone = s => (ssSecret() && ssHuman(s) ? ssOk(s) : !ssWhy(s));
+/* The kill teams are selected in the step of the game that asks for it (lateSel). The Nemesis missions depend on the kill teams: there it is part of the setup */
+const ssNow = () => !lateSel() || (!!g() && g().step === 'pre-select');
+/* one line for each player: finished or not, and the button that opens the own section. In frames until both are done */
+function ssRows() {
+  const now = ssNow(),
+    L = [0, 1].map(s => [s, ssDone(s)]),
+    all = L.every(x => x[1]);
+  return `<div class="box ssel${now && !all ? ' need' : ''}"><h3>${now ? SSL.selT() : SSL.teams}</h3>${now ? `<p class="sm">${all ? SSL.selAll() : SSL.selS()}</p>` : ''}${L.map(([s, d]) => {
+    const n = ssHuman(s) ? pname(s) : 'NPOs',
+      b = now && !d;
+    return `<div class="ssr" data-ssr="${s}"><b style="color:${col(s)}">${esc(n)}</b><span class="chip${now && d ? ' on' : ''}">${now ? SSL[(d ? 'stOk' : 'stOpen') + (ssSecret() ? '' : '0')] : esc(ssHuman(s) || nem() ? tname(s) : 'NPOs')}</span><button type="button" class="${b ? 'pri' : ''}" data-a="ss-go" data-v="${s}">${b ? SSL.selBtn : now ? SSL.selEd : SSL.selOp}</button></div>${now ? ssLegalNote(s) : ''}`;
+  }).join('')}</div>`;
 }
 function ssApply() {
   const root = $('setup');
@@ -23886,12 +23955,7 @@ function ssApply() {
   const secs = [...root.querySelectorAll('[data-ss]')];
   if (secs.length < 3) return;
   const tab = ssTab(),
-    sec = ssSecret(),
-    md = modeDef();
-  const lab = k => {
-    const el = root.querySelector('[data-ss=' + k + '] h2');
-    return el ? el.textContent : k;
-  };
+    sec = ssSecret();
   if (sec)
     root.querySelectorAll('select[data-nf=nst]').forEach(sl => {
       const s = +sl.dataset.s,
@@ -23904,67 +23968,41 @@ function ssApply() {
         tg.after(b);
       }
     });
-  const badge = k => {
-    if (k === 'gen') return '';
-    const i = +k[1];
-    if (!sec || !ssHuman(i)) return '';
-    return ssOk(i) ? '✓' : '🔒';
-  };
-  const bar = document.createElement('div');
-  bar.className = 'sstabs';
-  bar.setAttribute('role', 'tablist');
-  bar.setAttribute('aria-label', SSL.tabs);
-  bar.innerHTML = ['gen', 'p0', 'p1']
-    .map(
-      (k, n) =>
-        `<button type="button" role="tab" aria-selected="${tab === k}" class="${tab === k ? 'on' : ''}" data-a="ss-tab" data-v="${k}" style="--c:${k === 'gen' ? 'var(--mut)' : col(+k[1])}"><span class="ssn">${n + 1}</span><span class="ssl">${esc(k === 'gen' ? SSL.gen : lab(k))}</span>${badge(k) ? `<span class="sst">${badge(k)}</span>` : ''}</button>`,
-    )
-    .join('');
-  root.insertBefore(bar, root.firstChild);
   secs.forEach(x => (x.hidden = x.dataset.ss !== tab));
-  const gsec = root.querySelector('[data-ss=gen]');
   {
     const pk = root.querySelector('select[data-f=pack]');
-    if (md.pack && pk && pk.closest('label')) pk.closest('label').hidden = true;
+    if (modeDef().pack && pk && pk.closest('label')) pk.closest('label').hidden = true;
   }
-  if (md.secret) {
-    const d = document.createElement('div');
-    d.className = 'box';
-    d.innerHTML = `<div class="row"><label class="ckl"><input type="checkbox" data-ssk="secret" ${sec ? 'checked' : ''}> <b>${SSL.secret}</b></label>${ib('su|sec', 'Explain the secret selection')}</div>${sec ? `<p class="row">${[0, 1].map(i => `<span class="chip" style="border-color:${col(i)}">${esc(pname(i))}: ${ssOk(i) ? SSL.stOk : SSL.stOpen}</span>`).join(' ')}</p>` : ''}`;
-    gsec.appendChild(d);
-  }
-  const nb = (k, t, c) => `<button type="button" class="${c || ''}" data-a="ss-tab" data-v="${k}">${t}</button>`;
   if (tab === 'gen') {
-    gsec.insertAdjacentHTML('beforeend', `<div class="row ssnext">${nb('p0', SSL.next(esc(lab('p0'))), 'pri')}</div>`);
+    if (!lateSel() || (g() && g().step !== 'pre-setup')) root.querySelector('[data-ss=gen]').insertAdjacentHTML('beforeend', ssRows());
     return;
   }
+  /* the section of one player: its only ways out are "Done" and back */
+  const nav = root.querySelector('.nav');
+  if (nav) nav.hidden = true;
   const i = +tab[1],
-    ps = root.querySelector('[data-ss=' + tab + ']');
+    ps = root.querySelector('[data-ss=' + tab + ']'),
+    toG = !!g() && lateSel(),
+    back = `<button type="button" data-a="${toG ? 'back' : 'ss-tab'}" data-v="gen">${toG ? SSL.backG : SSL.back}</button>`;
   if (sec && ssHuman(i) && SS_OPEN !== i) {
     ps.hidden = true;
     const cv = document.createElement('div');
     cv.className = 'sscover';
     cv.style.setProperty('--c', col(i));
-    cv.innerHTML = `<div class="sslock" aria-hidden="true">🔒</div><h2>${esc(lab(tab))}</h2><p>${SSL.handTo(esc(pname(i)))}</p>${ssOk(i) ? `<p class="sm">${SSL.done}</p>` : ''}<button class="pri" type="button" data-a="ss-open" data-v="${i}">${SSL.open(esc(pname(i)))}</button>`;
+    cv.innerHTML = `<div class="sslock" aria-hidden="true">🔒</div><h2>${esc(pname(i))}</h2><p>${SSL.handTo(esc(pname(i)))}</p>${ssOk(i) ? `<p class="sm">${SSL.done}</p>` : ''}<button class="pri" type="button" data-a="ss-open" data-v="${i}">${SSL.open(esc(pname(i)))}</button>${back}`;
     ps.after(cv);
     return;
   }
-  if (lateSel() && !g()) ps.querySelector('h2').insertAdjacentHTML('afterend', `<p class="hint">${SSL.later}</p>`);
-  if (sec && ssHuman(i)) {
-    ps.querySelector('h2').insertAdjacentHTML('afterend', `<p class="sshint">${SSL.priv(esc(pname(1 - i)))}</p>`);
-    const w = ssWarn(i);
-    ps.insertAdjacentHTML(
-      'beforeend',
-      `<div class="sslockbar">${w ? `<p class="hint" style="color:#ffb4ab">${esc(w)}</p>` : ''}<button type="button" class="pri" data-a="ss-done" data-v="${i}">${i === 0 && ssHuman(1) ? SSL.doneNext(esc(pname(1))) : SSL.doneEnd}</button></div>`,
-    );
-  } else {
-    const w = ssHuman(i) ? ssWarn(i) : '';
-    ps.insertAdjacentHTML(
-      'beforeend',
-      `${w ? `<p class="hint" style="color:#ffb4ab">${esc(w)}</p>` : ''}<div class="row ssnext">${i === 0 ? nb('p1', SSL.next(esc(lab('p1'))), 'pri') : nb('gen', SSL.back)}</div>`,
-    );
-  }
+  const h2 = ps.querySelector('h2'),
+    w = ssHuman(i) ? ssWarn(i) : '';
+  if (sec && ssHuman(i)) h2.insertAdjacentHTML('afterend', `<p class="sshint">${SSL.priv(esc(pname(1 - i)))}</p>`);
+  ps.insertAdjacentHTML(
+    'beforeend',
+    `<div class="sslockbar">${w ? `<p class="hint" style="color:#ffb4ab">${esc(w)}</p>` : ''}<div class="row">${back}<button type="button" class="pri" data-a="ss-done" data-v="${i}">${!sec || !ssHuman(i) ? SSL.doneOk : ssNext(i) != null ? SSL.doneNext(esc(pname(1 - i))) : SSL.doneEnd}</button></div></div>`,
+  );
 }
+/* one device: who selects in secret after player i, null = nobody */
+const ssNext = i => (ssNow() && ssSecret() && ssHuman(1) && !ssOk(1 - i) ? 1 - i : null);
 function ssDirty(t) {
   if (!t || !t.closest) return;
   const x = t.closest('[data-ss^="p"]');
@@ -23982,7 +24020,11 @@ document.addEventListener(
     if (!a.startsWith('ss-')) {
       if (!/^(info|info-x|info-back|ss-)/.test(a)) ssDirty(t);
       if (a === 'tosetup' || a === 'back' || a === 'start') SS_OPEN = null;
-      if (a === 'start' && ssSecret() && !lateSel() && !setupProblem()) setTimeout(() => toast(SSL.revealed), 50);
+      if (a === 'start' && !setupProblem()) {
+        /* a new game: both select again */
+        if (lateSel()) S.cfg.ok = [false, false];
+        else if (ssSecret()) setTimeout(() => toast(SSL.revealed), 50);
+      }
       if (a === 'newgame') {
         S.cfg.ok = [false, false];
         S.stab = 'gen';
@@ -23996,19 +24038,16 @@ document.addEventListener(
       SS_OPEN = null;
     } else if (a === 'ss-open') SS_OPEN = +v;
     else if (a === 'ss-done') {
-      const i = +v;
+      const i = +v,
+        w = ssNow() ? ssWhy(i) : '',
+        n = ssNext(i);
+      if (w) return toast(w);
       S.cfg.ok = Array.isArray(S.cfg.ok) ? S.cfg.ok : [false, false];
       S.cfg.ok[i] = true;
       SS_OPEN = null;
-      S.stab = i === 0 && ssHuman(1) && !ssOk(1) ? 'p1' : 'gen';
-      const G = g();
-      if (G && G.step === 'pre-select' && lateSel()) {
-        const o = 1 - i;
-        if (!ssOk(o)) {
-          S.stab = 'p' + o;
-        } else S.view = 'game';
-      }
-      toast(SSL.hidden(pname(i)));
+      S.stab = n == null ? 'gen' : 'p' + n;
+      if (g() && lateSel() && n == null) S.view = 'game';
+      if (ssSecret() && ssHuman(i)) toast(SSL.hidden(pname(i)));
     }
     toTop();
     render();
@@ -24016,37 +24055,14 @@ document.addEventListener(
   true,
 );
 document.addEventListener('input', e => ssDirty(e.target), true);
-document.addEventListener(
-  'change',
-  e => {
-    const t = e.target;
-    if (t.dataset && t.dataset.ssk === 'secret') {
-      S.cfg.secret = t.checked;
-      SS_OPEN = null;
-      render();
-      e.stopPropagation();
-      return;
-    }
-    ssDirty(t);
-  },
-  true,
-);
+document.addEventListener('change', e => ssDirty(e.target), true);
 /* critical checks before the next step (kept to rule-relevant decisions only) */
 function ssAdv() {
   const G = g();
   if (!G || nem()) return '';
   const P = PK();
   if (G.step === 'pre-setup') return mapWhy() || (!pve() && P.crit && P.crit.length && !S.cfg.crit ? SSL.needCrit : '') || dzWhy();
-  if (pve()) return '';
-  if (G.step === 'pre-select' && lateSel()) {
-    const w = ssSelAdv();
-    if (w) return w;
-  }
-  if (G.step === 'pre-select' && P.tac) {
-    const m = [0, 1].filter(x => !tacName(x));
-    if (m.length) return SSL.needTac(m.map(pname).join(' & '));
-  }
-  return '';
+  return G.step === 'pre-select' ? ssSelAdv() : '';
 }
 function ssCritPick() {
   const C = S.cfg,
@@ -24080,7 +24096,7 @@ function plPanel(P, heights, step) {
   /* size of the base: official, or chosen with − and + */
   const base = M.op ? `<div class="plseg"><span>${posMm(M)}</span>${M.l ? `<span class="plbs">${b('pl-bs', -1, '−', 'aria-label="Smaller base"')}${b('pl-bs', 1, '+', 'aria-label="Larger base"')}</span>` : ''}</div>` : '';
   return `<div class="plh">${plIco(M, P.s)}<b>${esc(M.n)}</b>${plIb(M)}${plWhoTag(P.s)}${P.q ? `<span class="sm mut plsp">${P.n} of ${P.N}</span>` : ''}</div>
- <p class="hint">Tap its place or drag it by the round handle.${M.wall ? ' It always stands against a wall or the edge of a floor.' : ''}</p>
+ <p class="hint">Tap its place or drag it by the round handle.${M.wall ? ' It always stands against a wall or the edge of a floor.' : ''}</p>${M.r || M.rg ? `<p class="sm plrg"><i></i>${M.r || M.rg[0]}": ${esc(M.r ? 'distance of its rule' : M.rg[1])}</p>` : ''}
  <div id="plhint" class="plcs">${plHints(P)}</div>
  <div class="plctl"><div class="plpad" role="group" aria-label="Move">${b('pl-mv', 'u', '↑', 'aria-label="Up"')}${b('pl-mv', 'l', '←', 'aria-label="Left"')}${b('pl-mv', 'd', '↓', 'aria-label="Down"')}${b('pl-mv', 'r', '→', 'aria-label="Right"')}</div>
  <div class="plside">${seg('Step', 'pl-st', step, [[0.1, '0.1"'], [0.5, '0.5"'], [1, '1"']])}${
@@ -24262,8 +24278,8 @@ function onPlClick(a, t) {
   render();
 }
 /* ui/late-selection: Operative selection after the drop zones; faction rules pop-up, datacards */
-/* ===== Operatives after drop zones (Approved Ops / Core Book order): in player vs player the game starts with the battle setup; operatives, equipment and Tac Op are selected afterwards, in secret ===== */
-const lateSel = () => ML(S.cfg.mode) === 'pvp' && !nem();
+/* ===== Operatives after drop zones (Approved Ops / Core Book order): the game starts with the battle setup; operatives, equipment and Tac Op (or NPOs) are selected afterwards, player vs player in secret ===== */
+const lateSel = () => !nem();
 function ssLoad() {
   if (!lateSel()) return;
   const old = S.g,
@@ -24283,23 +24299,15 @@ function ssLoad() {
   if (ssSecret()) setTimeout(() => toast(SSL.revealed), 60);
 }
 function ssSelAdv() {
-  const P = PK();
   for (const s of [0, 1]) {
-    const p = S.cfg.p[s];
-    if (!p.roster.length) return SSL.needOps(pname(s));
-    if (ctVetWhy(s) || hook1('selWhy', s)) return ctVetWhy(s) || hook1('selWhy', s);
-    {
-      const n = eqCount(p.equip || {});
-      if (n > eqMaxN(s)) return SSL.eqMax(pname(s), n, eqMaxN(s));
-    }
-    if (P.tac && !tacName(s)) return SSL.needTac(pname(s));
-    if (ssSecret() && !ssOk(s)) return SSL.confirm(pname(s), s + 2);
+    const w = ssWhy(s) || (ssDone(s) ? '' : SSL.confirm(pname(s)));
+    if (w) return w;
   }
   return '';
 }
 /* the note below a player: in full where the selection is open, without details where it is secret */
 function ssLegalNote(s) {
-  const l = (!ssSecret() || ssOk(s)) && ssLegal(s);
+  const l = ssHuman(s) && ssDone(s) && ssLegal(s);
   return l && l.length ? `<p class="hint" style="color:var(--redt)">${esc(pname(s))}: this selection does not follow the team rules. ${ssSecret() ? 'Open it to see why.' : esc(l.join(' '))}</p>` : '';
 }
 function ssStepApply() {
@@ -24308,18 +24316,7 @@ function ssStepApply() {
   if (!G || !el) return;
   const nav = el.querySelector('.nav');
   if (!nav) return;
-  let h = G.step === 'pre-setup' ? dzPick() : '';
-  if (G.step === 'pre-select' && lateSel()) {
-    const sec = ssSecret();
-    h = `<div class="box"><h3>${SSL.selT}</h3><p class="sm">${sec ? SSL.selS : SSL.selO}</p>${[0, 1]
-      .map(s => {
-        const p = S.cfg.p[s],
-          n = p.roster.length;
-        const st = sec ? (ssOk(s) ? SSL.stOk : SSL.stOpen) : n ? SSL.nOps(n) : SSL.stOpen;
-        return `<div class="row" style="margin:6px 0"><b style="color:${col(s)};min-width:110px">${esc(pname(s))}</b><span class="chip">${st}</span><button type="button" data-a="ss-go" data-v="${s}">${sec ? '🔒 ' + SSL.selBtn : SSL.selEd}</button></div>${ssLegalNote(s)}`;
-      })
-      .join('')}</div>`;
-  }
+  const h = G.step === 'pre-setup' ? dzPick() : G.step === 'pre-select' && lateSel() ? ssRows() : '';
   if (h) nav.insertAdjacentHTML('beforebegin', h);
 }
 document.addEventListener(
@@ -35327,7 +35324,7 @@ function wcClick(k, t) {
     const b = e.target.closest('[data-x]');
     if (!b) return;
     if (b.dataset.x === 'export') {
-      const data = { app: 'kt-tracker', v: 1, appVersion: 'v52', at: new Date().toISOString(), state: S, lib: LIB };
+      const data = { app: 'kt-tracker', v: 1, appVersion: 'v53', at: new Date().toISOString(), state: S, lib: LIB };
       const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);

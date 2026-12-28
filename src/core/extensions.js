@@ -58,6 +58,7 @@ function ktMigrate() {
     C.kz = 'volkus';
     C.layout = '';
   }
+  delete C.secret; /* until v52: secret selection could be switched off */
   if (!Array.isArray(C.ok)) C.ok = [false, false];
   if (!Array.isArray(C.p) || C.p.length < 2) C.p = [defP(0), defP(1)];
   C.p.forEach((p, i) => {
