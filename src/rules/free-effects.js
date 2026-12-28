@@ -104,13 +104,14 @@ const fmN = (side, k) => (fmL(side, k)[0] || {}).n || '';
 /* weapon rule k that the weapon of this side gains: the best value */
 const fmWr = (side, k) => {
   const l = fmL(side, 'wr').map(e => e.p.wr[k]).filter(Boolean);
-  return l.length ? (k === 'leth' ? Math.min(...l) : Math.max(...l)) : 0;
+  return typeof l[0] === 'string' ? l[0] : l.length ? (k === 'leth' ? Math.min(...l) : Math.max(...l)) : 0;
 };
 /* the list below the dice */
 const fmNotes = side =>
   fmAll(side).flatMap(e => [
     e.p.wr && [e.n, 'Weapon has ' + Object.entries(e.p.wr).map(([k, v]) => rname(k, v)).join(' and ')],
     e.p.atk && [e.n, `+${e.p.atk} Atk`],
+    e.p.fatk && [e.n, `Atk of the enemy weapon −${-e.p.fatk}`],
     e.p.noobs && !side && obsNow() && [e.n, 'Target cannot be obscured'],
   ].filter(Boolean));
 /* re-rolls that a selected rule gives, and one without any rule */

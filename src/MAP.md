@@ -53,9 +53,9 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | rules/placing.js | 732 | What stands on the map besides the terrain: equipment, markers of ploys, gambits and mission actions. What exists when, the official |
 | rules/positions.js | 87 | Operatives on the map, for those who want it: an overview, and a way to set up the table again another day. Nothing in the game |
 | rules/effects.js | 199 | Active effects of an operative, colour-coded by the kind of rule they come from; totals of APL and Move |
-| rules/keywords.js | 1252 | Tappable keywords and their explanations |
+| rules/keywords.js | 1268 | Tappable keywords and their explanations |
 | rules/glossary.js | 217 | Names of ploys, faction rules, abilities, equipment, ops, missions and traits as tappable keywords; which rule a name means in its context |
-| rules/free-effects.js | 121 | What every ploy, faction rule, equipment and ability does to the dice in the free mode (dice/free), without any condition of the game |
+| rules/free-effects.js | 122 | What every ploy, faction rule, equipment and ability does to the dice in the free mode (dice/free), without any condition of the game |
 | nemesis/data.js | 321 | Nemesis Dossier: sizes, allegiances, weapons, traits, behaviours, and small helpers of these modes |
 | nemesis/npos.js | 650 | NPOs of the Nemesis Dossier and its packs: datacards NPOD and NFIX, ready-made groups, activation cards |
 | nemesis/missions.js | 410 | Missions of the Nemesis Dossier, the Ambull and the Archivist: NMIS (texts, points, map, actions) and which mode offers them |
@@ -75,7 +75,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | ui/loadouts.js | 125 | Weapon options of the operatives in the selection (table lo in src/teams), and does the kill team follow its selection rules? |
 | ui/setup.js | 228 | Setup screen and master render |
 | core/events.js | 675 | Click and input handling |
-| dice/roller.js | 1274 | Dice roller: attack, defence, damage |
+| dice/roller.js | 1279 | Dice roller: attack, defence, damage |
 | dice/reroll.js | 269 | Re-rolls only through a rule that allows them: finds the available rules and the pop-up to choose one |
 | dice/attack.js | 379 | The guided attack inside an activation: target, attack dice, defence dice, damage (or a fight, one success at a time), one stage after the other |
 | dice/team-helpers.js | 277 | Team data in setup and dice roller |
@@ -102,10 +102,10 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | teams/legion-of-the-damned.js | 511 | Legion of the Damned: datacards, ploys, equipment; Arrive in Time of Need (reserve, Manifestation markers) and Pyromortis (level, dematerialise test) |
 | teams/phobos-strike-team.js | 479 | Phobos Strike Team: datacards, ploys, equipment; Omni-scrambler, Terror, Tactical Advantage, Voxbreak, Auspex Scan, Comms Array. Medic!, mines, Vanguard: rules/shared-abilities; Track Target: rules/guard |
 | teams/scout-squad.js | 464 | Scout Squad: datacards, ploys, equipment; Forward Scouting (options in the step Set up, markers, gambits), Ambush, Heavy Weapon Bipod, Auspex Scan |
-| teams/wolf-scouts.js | 489 | Wolf Scouts: datacards, ploys, equipment; Elemental Storm (marker, box "wholly within your STORM"), Fenrisian Wolf, Cast the Runes, Call the Storm, Counterattack. Haywire Mine: rules/shared-abilities; Guard: rules/guard |
+| teams/wolf-scouts.js | 490 | Wolf Scouts: datacards, ploys, equipment; Elemental Storm (marker, box "wholly within your STORM"), Fenrisian Wolf, Cast the Runes, Call the Storm, Counterattack. Haywire Mine: rules/shared-abilities; Guard: rules/guard |
 | teams/legionary.js | 617 | Legionaries: datacards, ploys, equipment; Marks of Chaos (selected in the setup), Siphon Life, Unleash Daemon, Daemonic Aura, Devastating Onslaught, Grisly Mark, Chaos Talismans |
 | teams/nemesis-claw.js | 588 | Nemesis Claw: datacards, ploys, equipment; Prescience points, Terrorchem, Poison Objective, Disconcerting Mimicry, Vox Scream, Chain Snare, Grisly Trophy |
-| teams/murderwing.js | 661 | Murderwing: datacards, ploys, equipment; BOOST and BOOST actions, Boons of Damnation (Damnation points), Challenge token, Slice the Veil (operative in the warp), Malicious Narcissism, Murderous Descent |
+| teams/murderwing.js | 662 | Murderwing: datacards, ploys, equipment; BOOST and BOOST actions, Boons of Damnation (Damnation points), Challenge token, Slice the Veil (operative in the warp), Malicious Narcissism, Murderous Descent |
 | teams/warpcoven.js | 603 | Warpcoven: datacards, ploys, equipment; Boons of Tzeentch (selected in the setup), psychic actions that last, Temporal Flux marker, Sorcerous Automata, reserved dice, Psychic Cabal, two Tzaangors at once |
 | core/boot.js | 37 | Start-up |
 | killzones/volkus.js | 53 | name, rules and actions, then every official map (one line per map). |

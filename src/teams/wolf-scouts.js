@@ -304,6 +304,7 @@ addTeam('wolf-scouts', {
     },
   },
   FREEFX: {
+    'Fierce Temperament': [['s', 'a', { wr: { sev: 1 } }], ['f', 'ad', { wr: { sev: 1 } }]],
     'Tempestuous Wrath': [['f', 'ad', { wr: { bal: 1 } }]],
     "Hunter's Senses": { Severe: [['s', 'a', { wr: { sev: 1 } }]], Saturate: [['s', 'a', { wr: { sat: 1 }, noobs: 1 }]] },
     "Storm's Bite": [['f', 'a', { fatk: -1 }]],

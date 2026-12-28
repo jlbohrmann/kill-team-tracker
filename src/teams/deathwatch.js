@@ -32,7 +32,7 @@ addTeam('deathwatch', {
         sv: 2,
         w: 15,
         base: 32,
-        wp: [BP, ['Power maul & storm shield', 'M', 5, 3, 4, 6, 'Shock, Shield']],
+        wp: [BP, ['Power maul & storm shield', 'M', 5, 3, 4, 6, 'Shock, Shield*']],
         ab: [['Storm Shield', 'When it is shot at, the x of Piercing is 1 lower. Piercing 1 therefore has no effect.']],
       },
       {

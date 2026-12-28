@@ -94,7 +94,7 @@ addTeam('warpcoven', {
       wcOp('wctw', 'Tzaangor Warrior', 2, 6, 5, 9, {
         multi: 1,
         lo: [[['Tzaangor blades', 'Tzaangor blade & shield', 'Autopistol + Chainsword']]],
-        wp: [['Autopistol', 'R', 4, 4, 2, 3, 'Range 8"'], ['Chainsword', 'M', 4, 4, 4, 5, ''], ['Tzaangor blade & shield', 'M', 4, 4, 3, 4, 'Shield'], ['Tzaangor blades', 'M', 4, 4, 4, 5, 'Balanced']],
+        wp: [['Autopistol', 'R', 4, 4, 2, 3, 'Range 8"'], ['Chainsword', 'M', 4, 4, 4, 5, ''], ['Tzaangor blade & shield', 'M', 4, 4, 3, 4, 'Shield*'], ['Tzaangor blades', 'M', 4, 4, 4, 5, 'Balanced']],
         ab: [
           ['Relic Hunters', 'Once per battle, one of your Tzaangor Warriors in the territory of your opponent can perform Pick Up Marker, Place Marker or a mission action for 1 less AP.'],
           ['Shield', 'With blade and shield it has a 4+ Save stat, and each of its blocks can cancel two successes.'],

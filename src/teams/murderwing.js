@@ -346,6 +346,7 @@ addTeam('murderwing', {
   },
   FREEFX: {
     'Slice the Veil': [['s', 'd', { obs: 1 }]],
+    'Predators Above': [['s', 'a', { wr: { bal: 1 } }], ['f', 'ad', { wr: { bal: 1 } }]],
   },
   rules: [
     { n: 'Predators Above', m: 'sf', r: 'a', ploy: 1, act: 1, if: c => mwUp(c), fx: { wr: { bal: 1 } } },

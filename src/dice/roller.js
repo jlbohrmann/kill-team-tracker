@@ -116,6 +116,11 @@ function effHit(side) {
     h += e.p.hit;
     L.push([e.n, 'Hit ' + (e.p.hit < 0 ? 'improved' : 'worsened') + ' by 1']);
   });
+  if (!no)
+    fmL(1 - side, 'fhit').forEach(e => {
+      h += e.p.fhit;
+      L.push([e.n, 'Hit worsened by ' + e.p.fhit]);
+    });
   if (!FRM) hookL('hit', side, dOp(side), w).forEach(x => (h += x[0]));
   if (abGren(side)) {
     h--;

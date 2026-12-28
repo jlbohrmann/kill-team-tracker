@@ -52,7 +52,7 @@ const TEAM_WEAPON_RULES = {
   PSYCHIC: {},
   Ritual: {},
   Drag: {},
-  Shield: {},
+  'Shield*': {},
   'Phase Sweep': {},
   Wreathed: {},
   'Twin Torrent': {},

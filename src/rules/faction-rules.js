@@ -113,7 +113,7 @@ function frRage() {
 }
 function atkOf(p) {
   const w = D()[p];
-  return (+w.atk || 0) + fm(p === 'aw' ? 0 : 1, 'atk') + (p === 'aw' && frRage() ? 1 : 0) + rvAtk(p === 'aw' ? 0 : 1, w) + sum((FRM ? [] : hookL('atk', p === 'aw' ? 0 : 1, w, dOp(p === 'aw' ? 0 : 1))));
+  return (+w.atk || 0) + fm(p === 'aw' ? 0 : 1, 'atk') + fm(p === 'aw' ? 1 : 0, 'fatk') + (p === 'aw' && frRage() ? 1 : 0) + rvAtk(p === 'aw' ? 0 : 1, w) + sum((FRM ? [] : hookL('atk', p === 'aw' ? 0 : 1, w, dOp(p === 'aw' ? 0 : 1))));
 }
 function frNotes(side) {
   if (FRM) return fmNotes(side);

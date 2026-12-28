@@ -893,6 +893,22 @@ const KW = [
     'warpcoven',
   ],
   [
+    'wshield',
+    'Shield\\*',
+    'Shield*',
+    'Weapon rule · Deathwatch, Warpcoven',
+    'Whenever the operative blocks with this weapon, each block can cancel two unresolved successes instead of one. The tracker does this.',
+    '',
+  ],
+  [
+    'mindburn',
+    'Mindburn',
+    'Mindburn',
+    'Weapon rule · Warpcoven',
+    'If the weapon inflicts damage with a critical success, the enemy operative gains your Mindburn token until the end of its next activation, or until the weapon is used again: the Hit stat of its weapons is 1 worse, not cumulative with being injured. The tracker does this.',
+    'warpcoven',
+  ],
+  [
     'siphon',
     'Siphon Life',
     'Siphon Life',

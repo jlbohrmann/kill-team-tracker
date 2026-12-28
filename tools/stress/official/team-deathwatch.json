@@ -58,7 +58,7 @@
    "sv": 2,
    "w": 15,
    "base": "32",
-   "wp": [["Bolt pistol", "R", 4, 3, 3, 4, "Range 8\""], ["Power maul & storm shield", "M", 5, 3, 4, 6, "Shock, Shield"]],
+   "wp": [["Bolt pistol", "R", 4, 3, 3, 4, "Range 8\""], ["Power maul & storm shield", "M", 5, 3, 4, 6, "Shock, Shield*"]],
    "ab": [["Shield", ["dice"]], ["Storm Shield", []]],
    "act": []
   },

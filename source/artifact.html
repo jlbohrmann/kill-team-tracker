@@ -6172,7 +6172,7 @@ function frRage() {
 }
 function atkOf(p) {
   const w = D()[p];
-  return (+w.atk || 0) + fm(p === 'aw' ? 0 : 1, 'atk') + (p === 'aw' && frRage() ? 1 : 0) + rvAtk(p === 'aw' ? 0 : 1, w) + sum((FRM ? [] : hookL('atk', p === 'aw' ? 0 : 1, w, dOp(p === 'aw' ? 0 : 1))));
+  return (+w.atk || 0) + fm(p === 'aw' ? 0 : 1, 'atk') + fm(p === 'aw' ? 1 : 0, 'fatk') + (p === 'aw' && frRage() ? 1 : 0) + rvAtk(p === 'aw' ? 0 : 1, w) + sum((FRM ? [] : hookL('atk', p === 'aw' ? 0 : 1, w, dOp(p === 'aw' ? 0 : 1))));
 }
 function frNotes(side) {
   if (FRM) return fmNotes(side);
@@ -7693,7 +7693,7 @@ function rRegister(slug, T) {
         if (!(e.n in (T.FREEFX || {}))) (RFREE[e.n] = RFREE[e.n] || {})[slug] = Object.fromEntries(e.vars.map(v => [v[1], [[e.m, e.r, v[2]]]]));
         return;
       }
-      if (typeof e.fx === 'function' || (e.n in (T.FREEFX || {}))) return;
+      if (typeof e.fx === 'function' || !Object.keys(e.fx).length || (e.n in (T.FREEFX || {}))) return;
       const k = e.n,
         p = [e.m, e.r, e.fx];
       if (!RFREE[k]) RFREE[k] = {};
@@ -11375,6 +11375,22 @@ const KW = [
     'warpcoven',
   ],
   [
+    'wshield',
+    'Shield\\*',
+    'Shield*',
+    'Weapon rule · Deathwatch, Warpcoven',
+    'Whenever the operative blocks with this weapon, each block can cancel two unresolved successes instead of one. The tracker does this.',
+    '',
+  ],
+  [
+    'mindburn',
+    'Mindburn',
+    'Mindburn',
+    'Weapon rule · Warpcoven',
+    'If the weapon inflicts damage with a critical success, the enemy operative gains your Mindburn token until the end of its next activation, or until the weapon is used again: the Hit stat of its weapons is 1 worse, not cumulative with being injured. The tracker does this.',
+    'warpcoven',
+  ],
+  [
     'siphon',
     'Siphon Life',
     'Siphon Life',
@@ -12055,13 +12071,14 @@ const fmN = (side, k) => (fmL(side, k)[0] || {}).n || '';
 /* weapon rule k that the weapon of this side gains: the best value */
 const fmWr = (side, k) => {
   const l = fmL(side, 'wr').map(e => e.p.wr[k]).filter(Boolean);
-  return l.length ? (k === 'leth' ? Math.min(...l) : Math.max(...l)) : 0;
+  return typeof l[0] === 'string' ? l[0] : l.length ? (k === 'leth' ? Math.min(...l) : Math.max(...l)) : 0;
 };
 /* the list below the dice */
 const fmNotes = side =>
   fmAll(side).flatMap(e => [
     e.p.wr && [e.n, 'Weapon has ' + Object.entries(e.p.wr).map(([k, v]) => rname(k, v)).join(' and ')],
     e.p.atk && [e.n, `+${e.p.atk} Atk`],
+    e.p.fatk && [e.n, `Atk of the enemy weapon −${-e.p.fatk}`],
     e.p.noobs && !side && obsNow() && [e.n, 'Target cannot be obscured'],
   ].filter(Boolean));
 /* re-rolls that a selected rule gives, and one without any rule */
@@ -18928,6 +18945,11 @@ function effHit(side) {
     h += e.p.hit;
     L.push([e.n, 'Hit ' + (e.p.hit < 0 ? 'improved' : 'worsened') + ' by 1']);
   });
+  if (!no)
+    fmL(1 - side, 'fhit').forEach(e => {
+      h += e.p.fhit;
+      L.push([e.n, 'Hit worsened by ' + e.p.fhit]);
+    });
   if (!FRM) hookL('hit', side, dOp(side), w).forEach(x => (h += x[0]));
   if (abGren(side)) {
     h--;
@@ -30357,7 +30379,7 @@ addTeam('deathwatch', {
         sv: 2,
         w: 15,
         base: 32,
-        wp: [BP, ['Power maul & storm shield', 'M', 5, 3, 4, 6, 'Shock, Shield']],
+        wp: [BP, ['Power maul & storm shield', 'M', 5, 3, 4, 6, 'Shock, Shield*']],
         ab: [['Storm Shield', 'When it is shot at, the x of Piercing is 1 lower. Piercing 1 therefore has no effect.']],
       },
       {
@@ -32563,6 +32585,7 @@ addTeam('wolf-scouts', {
     },
   },
   FREEFX: {
+    'Fierce Temperament': [['s', 'a', { wr: { sev: 1 } }], ['f', 'ad', { wr: { sev: 1 } }]],
     'Tempestuous Wrath': [['f', 'ad', { wr: { bal: 1 } }]],
     "Hunter's Senses": { Severe: [['s', 'a', { wr: { sev: 1 } }]], Saturate: [['s', 'a', { wr: { sat: 1 }, noobs: 1 }]] },
     "Storm's Bite": [['f', 'a', { fatk: -1 }]],
@@ -34299,6 +34322,7 @@ addTeam('murderwing', {
   },
   FREEFX: {
     'Slice the Veil': [['s', 'd', { obs: 1 }]],
+    'Predators Above': [['s', 'a', { wr: { bal: 1 } }], ['f', 'ad', { wr: { bal: 1 } }]],
   },
   rules: [
     { n: 'Predators Above', m: 'sf', r: 'a', ploy: 1, act: 1, if: c => mwUp(c), fx: { wr: { bal: 1 } } },
@@ -34708,7 +34732,7 @@ addTeam('warpcoven', {
       wcOp('wctw', 'Tzaangor Warrior', 2, 6, 5, 9, {
         multi: 1,
         lo: [[['Tzaangor blades', 'Tzaangor blade & shield', 'Autopistol + Chainsword']]],
-        wp: [['Autopistol', 'R', 4, 4, 2, 3, 'Range 8"'], ['Chainsword', 'M', 4, 4, 4, 5, ''], ['Tzaangor blade & shield', 'M', 4, 4, 3, 4, 'Shield'], ['Tzaangor blades', 'M', 4, 4, 4, 5, 'Balanced']],
+        wp: [['Autopistol', 'R', 4, 4, 2, 3, 'Range 8"'], ['Chainsword', 'M', 4, 4, 4, 5, ''], ['Tzaangor blade & shield', 'M', 4, 4, 3, 4, 'Shield*'], ['Tzaangor blades', 'M', 4, 4, 4, 5, 'Balanced']],
         ab: [
           ['Relic Hunters', 'Once per battle, one of your Tzaangor Warriors in the territory of your opponent can perform Pick Up Marker, Place Marker or a mission action for 1 less AP.'],
           ['Shield', 'With blade and shield it has a 4+ Save stat, and each of its blocks can cancel two successes.'],

@@ -450,7 +450,7 @@ function rRegister(slug, T) {
         if (!(e.n in (T.FREEFX || {}))) (RFREE[e.n] = RFREE[e.n] || {})[slug] = Object.fromEntries(e.vars.map(v => [v[1], [[e.m, e.r, v[2]]]]));
         return;
       }
-      if (typeof e.fx === 'function' || (e.n in (T.FREEFX || {}))) return;
+      if (typeof e.fx === 'function' || !Object.keys(e.fx).length || (e.n in (T.FREEFX || {}))) return;
       const k = e.n,
         p = [e.m, e.r, e.fx];
       if (!RFREE[k]) RFREE[k] = {};

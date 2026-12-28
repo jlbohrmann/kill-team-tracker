@@ -173,7 +173,7 @@
    "wp": [
     ["Autopistol", "R", 4, 4, 2, 3, "Range 8\""],
     ["Chainsword", "M", 4, 4, 4, 5, ""],
-    ["Tzaangor blade & shield", "M", 4, 4, 3, 4, "Shield"],
+    ["Tzaangor blade & shield", "M", 4, 4, 3, 4, "Shield*"],
     ["Tzaangor blades", "M", 4, 4, 4, 5, "Balanced"]
    ],
    "ab": [["Relic Hunters", ["marker", "once_battle"]], ["Shield", ["dice"]]],
