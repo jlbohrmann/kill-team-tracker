@@ -8,7 +8,8 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | core/lang.js | 86 | other languages. The code stays English; a language is one file with a dictionary (src/lang/<key>.js), applied to every text on its way to the screen |
 | shared/geometry.js | 211 | door openings in ruin walls widened to 1.75" (a 40mm base fits), 1-2 cell slits in wall lines closed, |
 | shared/volkus-pieces.js | 450 | The 14 Volkus terrain pieces A-N: one fixed shape each, used on every Volkus map and in the example games |
-| shared/volkus-detail.js | 1005 | Surface detail of the 14 Volkus pieces: seams, rivets, pipes, hatches, door wheels, floor plates, loose stones |
+| shared/volkus-detail.js | 1007 | Surface detail of the 14 Volkus pieces: seams, rivets, pipes, hatches, door wheels, floor plates, loose stones |
+| shared/gl-view.js | 422 | the solid shapes of the 3D views (killzone tab and example game), drawn by the graphics chip (WebGL 2) with a depth for every pixel, |
 | shared/map-view.js | 124 | zoom, turn and move for the top-down map, used by the killzone tab and the example game. |
 | shared/fingers.js | 75 | keeps the list of fingers on a map correct, so that zoom and move never get stuck; used by the killzone tab and the example game. |
 | shared/fight.js | 27 | shows a fight one success at a time, used by the example games (FI in example/06-commands.js) and the dice helper (dice/roller.js). |
@@ -82,7 +83,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | dice/free.js | 331 | Free mode of the Dice tab: any team, datacard, weapon and rule can be selected by hand, nothing depends on the game |
 | map/layouts.js | 122 | The official maps (Approved Ops, Nemesis) and the map of this game |
 | map/mini-map.js | 187 | Which maps a game offers, small pictures of them (choice of the map and of the drop zone), and which player has which side |
-| map/killzone3d.js | 2038 | 3D and top-down map: drawing, input, measuring, placing |
+| map/killzone3d.js | 2078 | 3D and top-down map: drawing, input, measuring, placing |
 | ui/setup-split.js | 280 | Setup tabs General / Player 1 / Player 2, secret selection |
 | ui/placing.js | 207 | Placing equipment, markers, tokens and operatives on the map: panel under the map, prompts at the right moment, lists in the Killzone tab. |
 | ui/late-selection.js | 214 | Operative selection after the drop zones; faction rules pop-up, datacards |
@@ -111,7 +112,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | killzones/volkus.js | 53 | name, rules and actions, then every official map (one line per map). |
 | example/01-reference.js | 146 | Helpers, Chapter Tactics, tappable ploys and equipment of the example game |
 | example/02-map.js | 387 | Killzone data, terrain geometry, camera, drawing helpers |
-| example/03-draw.js | 463 | Drawing of the example map, operatives, markers |
+| example/03-draw.js | 485 | Drawing of the example map, operatives, markers |
 | example/04-ui.js | 472 | Example game window: CSS, buttons, score cards |
 | example/05-data.js | 268 | Datacards, faction rules, equipment, terrain and marker texts |
 | example/06-commands.js | 400 | Commands used by the steps: mv, shot, dmg, vp, cp, ply, st ... |

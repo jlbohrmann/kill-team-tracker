@@ -5,6 +5,7 @@
     "shared/geometry",
     "shared/volkus-pieces",
     "shared/volkus-detail",
+    "shared/gl-view",
     "shared/map-view",
     "shared/fingers",
     "shared/fight",

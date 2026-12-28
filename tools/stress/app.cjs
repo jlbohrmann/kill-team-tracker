@@ -1823,7 +1823,7 @@ async function open(browser, file, o) {
     errors = [];
   await page.route(/^https?:/, r => r.abort());
   page.on('pageerror', e => errors.push(e.message));
-  page.on('console', m => m.type() === 'warning' && errors.push('console: ' + m.text()));
+  page.on('console', m => m.type() === 'warning' && !/GL Driver Message/.test(m.text()) && errors.push('console: ' + m.text()));
   await page.addInitScript(ktx => {
     window.__errs = [];
     window.addEventListener('error', e => window.__errs.push(e.message));

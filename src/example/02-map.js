@@ -171,7 +171,7 @@ let OMc = null;
 function proj(p) {
   if (ortho) {
     const [x, y] = MV.to(OMc, p[0], p[1]);
-    return [x, y, 1000 - (p[2] || 0)];
+    return [x, y, 1000 - (p[2] || 0), p];
   }
   const E = C0.e,
     A = C0.f,
@@ -182,7 +182,7 @@ function proj(p) {
     h = p[2] - E[2],
     z = x * A[0] + y * A[1] + h * A[2],
     F = FOC() / z;
-  return [W / 2 + (x * R[0] + y * R[1] + h * R[2]) * F, H / 2 - (x * U[0] + y * U[1] + h * U[2]) * F, z];
+  return [W / 2 + (x * R[0] + y * R[1] + h * R[2]) * F, H / 2 - (x * U[0] + y * U[1] + h * U[2]) * F, z, p];
 }
 function shade(m, n, hi) {
   const c = MAT[m] || MAT.stone;
@@ -203,7 +203,6 @@ function pushFace(pts, n, m, pick, hi, extra) {
   const ce = [0, 1, 2].map(i => pts.reduce((a, p) => a + p[i], 0) / pts.length);
   if (!ortho && dot(n, sub(C0.e, ce)) <= 0) return;
   const P = pts.map(proj);
-  if (!ortho && P.some(p => p[2] <= 0.1)) return;
   faces.push(
     Object.assign(
       {
@@ -227,7 +226,6 @@ function boxFaces(b, pick, hi) {
     } else
       vpFaces(b, C0.e, (f, d) => {
         const P = f.p.map(proj);
-        if (P.some(p => p[2] <= 0.1)) return;
         faces.push({ P, H: f.h && f.h.length ? f.h.map(h => h.map(proj)) : null, d, col: shade(f.m, f.s || f.n, hi), D: f.D, q: f.q, pick, ns: f.top || f.q, ob: CUROB });
       });
     return;
@@ -322,6 +320,9 @@ function obox(x0, y0, x1, y1, z0, z1, m, pick, hi) {
   );
 }
 function poly(P, fill, stroke, w, H) {
+  P = vpCut(P, proj);
+  if (P.length < 3) return;
+  if (H) H = H.map(h => vpCut(h, proj)).filter(h => h.length > 2);
   cx.beginPath();
   (H ? [P, ...H] : [P]).forEach(Q => {
     cx.moveTo(Q[0][0], Q[0][1]);
@@ -345,8 +346,7 @@ function seg(a, b, c, w, dash) {
   cx.lineWidth = w || 1.5;
   cx.setLineDash(dash || []);
   cx.beginPath();
-  cx.moveTo(A[0], A[1]);
-  cx.lineTo(B[0], B[1]);
+  vpLine(cx, [A, B], proj);
   cx.stroke();
   cx.setLineDash([]);
 }
