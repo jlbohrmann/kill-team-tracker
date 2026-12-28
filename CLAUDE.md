@@ -1,7 +1,7 @@
 # Kill Team Tracker: how to change it cheaply
 
 `src/` is the source of truth. The Claude artifact and the GitHub Pages app are both built from it.
-Never read or edit `index.html`, `source/`, `download/`, `versions/` (generated, about 1 MB each); `rg` skips them via `.ignore`.
+Never read or edit `index.html`, `source/`, `download/`, `versions/`, `2p/` (generated, about 1 MB each); `rg` skips them via `.ignore`.
 
 ## Make a change
 1. Find the place: `src/MAP.md` (one line per file), then `grep -rn "name" src`. Read only that part of the file.
@@ -52,6 +52,10 @@ Never read or edit `index.html`, `source/`, `download/`, `versions/` (generated,
    For a pure clean-up, `node tools/test.cjs --compare versions/vN/artifact.html` proves nothing changed; `node tools/stress.cjs --save FILE` before and
    `--compare FILE` after it does the same for all results of the rules.
    Lines of sight on a Volkus map: `node tools/los.cjs ao25-volkus-1 2,11.5 20.6,14.8` (x,y[,height] of both models); after changing a terrain piece: `node tools/los.cjs --check`.
+   Two-device prototype (`src/twop/`, own address `/2p/`, own number, own saved games): the same sources plus the `twop` files; the normal app and the artifact do not contain it.
+   `python3 tools/build.py proto` builds the next prototype into `2p/` (also after a release, so that rules and fixes arrive there too). One device shares, the other one only watches so far.
+   What the other device may not know is removed in `k2View()` (`src/twop/share.js`): a new secret choice of a mode or team needs a line there. Online service: `src/twop/config.js`,
+   its access rules `src/twop/rules.json` (after a change they must also be pasted into the Firebase console). `node tools/test-2p.cjs [--shots DIR]` (30 s, two phones and a local copy of the service).
 4. Collect several changes, then release once. Herbert (25 Dec 2026): quick iterations, run only the tests of what was changed; the full suite and `stress.cjs` only when he asks.
 
 ## Release
