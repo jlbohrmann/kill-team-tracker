@@ -56,6 +56,17 @@ function hwState(s) {
   return !o.inc && (o.tok || {}).carry ? 'c' : (g().hwp || [])[s] ? 'k' : '';
 }
 Object.assign(HARM, {
+  /* x" Devastating y: the damage of the target is part of the attack */
+  devn: {
+    n: 'Devastating',
+    i: 'kw|dev',
+    t: 'Each other operative visible to and within 1" of the target suffers the same damage, friendly ones too.',
+    who: 'all',
+    many: 1,
+    no: 'Nobody within 1"',
+    lab: () => '',
+    hit: (p, s, o) => harmDo(p, s, o, p.n1),
+  },
   hwm: {
     n: 'Haywire Mine',
     i: 'kw|haywire',
@@ -106,6 +117,11 @@ Object.entries({
     (G.hwp = G.hwp || [0, 0])[a.s] = k === 'place' ? 1 : 0;
   },
   wpWhy: detWhy,
+  /* x" Devastating y */
+  shot: (att, o, as, ds, A, X, t) => {
+    if (t && A.dev && (t.ghe || (D().aw.x || []).some(x => /^\d+" Devastating/.test(x)))) (t.devn = t.devn || []).push([as, att && att.id, o.id, o.name, A.dev]);
+  },
+  fired: (a, d, t) => (t.devn || []).forEach(([s, id, not, n, n1]) => harmAsk('devn', s, opAt(s, id), { not, n1, txt: `${n1} damage around ${n}.` })),
   click: (k, t) => {
     const a = g().act,
       s = +t.dataset.s;

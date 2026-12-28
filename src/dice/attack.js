@@ -72,6 +72,7 @@ function atkNum(k) {
       { dm } = strikeDm(F, F.turn, x);
     if (k === 'normal') return x.k === 'n' && dm > 0 ? 1 : 0;
     if (k === 'any') return dm > 0 ? 1 : 0;
+    if (k === 'three') return dm > 2 ? 1 : 0;
     if (k === 'crit') return x.k === 'c' && dm > 0 ? 1 : 0;
     return drOn(drRule(1 - F.turn), dm, x.k === 'c') ? 1 : 0;
   }
@@ -80,6 +81,7 @@ function atkNum(k) {
   if (k === 'crit') return X.best.remC;
   if (k === 'dn') return X.k.filter(x => x === 'n').length;
   if (k === 'normal') return X.best.remN > X.ih && X.E.nd ? 1 : 0;
+  if (k === 'three') return (X.hitC && X.E.cd > 2) || (X.hitN && X.E.nd > 2) ? 1 : 0;
   if (k === 'any') return X.best.remC + X.best.remN > X.ih + X.sh ? 1 : 0;
   return (X.best.remN && drOn(X.dr, X.E.nd)) || (X.best.remC && drOn(X.dr, X.E.cd, 1)) ? 1 : 0;
 }

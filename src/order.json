@@ -98,6 +98,8 @@
     "teams/scout-squad",
     "teams/wolf-scouts",
     "teams/legionary",
+    "teams/nemesis-claw",
+    "teams/murderwing",
     "core/boot"
   ],
   "twop": ["twop/config", "twop/qr", "twop/net", "twop/sync", "twop/turns", "twop/share"],

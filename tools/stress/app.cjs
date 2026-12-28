@@ -123,7 +123,10 @@ function LIB(o) {
       if (x) eqTap(x.g, x.k);
     });
   }
-  const freeArmed = d => armed.forEach(([n, u]) => onceSet(u ? d.ds : d.as, n, 0));
+  const freeArmed = d => {
+    armed.forEach(([n, u]) => onceSet(u ? d.ds : d.as, n, 0));
+    if (G().act) delete G().act.lgTu; // Chaos Talismans: once per activation
+  };
   /* the tracker rolls 3 dice plus those of Extra Defence and leaves away what is not needed; more dice than that never happen */
   const defPlanDice = () => 3 + (typeof nXdef === 'function' ? nXdef() : 0);
   T.shots = list => pure(() => list.map(s => {
@@ -587,7 +590,7 @@ function LIB(o) {
     return {
       away: o.away || '',
       side: s, id: o.id, name: o.name, tpl: o.tpl || o.dc || o.card || '', w: o.w, mw: o.mw, apl: o.apl, aplNow: o.nem ? null : frApl(a || { s, acts: [] }, o), move: t && t.mv ? moveNow(s, o, t.mv) : null,
-      order: o.order === 'E' ? 'Engage' : 'Conceal', ready: o.st === 'R', dead: !!o.inc, countered: !!o.ca, injured: isInj(o), minus: ape(o), tok: Object.fromEntries(Object.entries(o.tok || {}).filter(x => x[1] && !spent(s, o).some(D => D.k === x[0]))), gore: o.gore,
+      order: o.order === 'E' ? 'Engage' : 'Conceal', ready: o.st === 'R', dead: !!o.inc, countered: !!o.ca, injured: isInj(o), dam: o.mwD, minus: ape(o), tok: Object.fromEntries(Object.entries(o.tok || {}).filter(x => x[1] && !spent(s, o).some(D => D.k === x[0]))), gore: o.gore,
       scr: o.scr || 0, guard: !!o.grd, used: spent(s, o).filter(D => D.f ? o[D.f] : (o.tok || {})[D.k]).map(D => D.k),
       optics: !!o.optics, goreFuel: !!o.gf, haloUsed: !!o.ihU, miracleUsed: !!o.mir, reserve: !!o.res, under: !!o.ug, sac: !!o.dds, allegiance: o.nem && o.nem.alg,
     };
@@ -630,6 +633,7 @@ function LIB(o) {
     }
     if (x.x) o.x = Object.assign({}, o.x, x.x); // Marks of Chaos and other choices from the setup
     if (x.moved) o.lgMv = G().tp;
+    if (x.pts != null) (G().ncP = [x.pts, x.pts]), ncPort(need(id)[0]); // Prescience points
     if (x.order) o.order = x.order === 'Engage' ? 'E' : 'C';
     if (x.ready != null) o.st = x.ready ? 'R' : 'X';
     if (x.tok) o.tok = Object.assign(o.tok || {}, x.tok);

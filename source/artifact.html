@@ -2657,7 +2657,7 @@ const srcLine = (...k) => `<p class="hint isrc">Source: ${k.map(srcRef).join('<b
      hooks                            functions that the engine calls at certain moments (TMH, rules/team-hooks) */
 const teamTables = () => ({
   byTeam: { data: TD, tokens: TOKT, markers: TMKT, PLOYX, MOM, FEX, UACTT, rules: RULES, OPSQ, gambits: GAMB, btns: ABTN, hints: HINT },
-  byName: { PICK, SPCOND, SPTXT, UACT, UTX, HARM, LASTACT, APE, XR, RRPLOY, FREEFX, UAX, IHN, GRENS },
+  byName: { PICK, SPCOND, SPTXT, UACT, UTX, HARM, LASTACT, APE, XR, RRPLOY, FREEFX, UAX, IHN, IHP, GRENS },
 });
 /* a mission pack. sh = short name for its maps, hidden = not in the list; its maps belong to the killzone (OFFL, src/killzones) */
 function addPack(k, P) {
@@ -2729,7 +2729,10 @@ function parseWR(str) {
       let m;
       if ((m = t.match(/^Accurate (\d)/))) r.acc = +m[1];
       else if ((m = t.match(/^Lethal (\d)\+/))) r.leth = +m[1];
-      else if ((m = t.match(/^Devastating (\d)/))) r.dev = +m[1];
+      else if ((m = t.match(/^(\d+" )?Devastating (\d)/))) {
+        r.dev = +m[2];
+        if (m[1]) x.push(t);
+      }
       else if ((m = t.match(/^Piercing Crits (\d)/))) r.prcc = +m[1];
       else if ((m = t.match(/^Piercing (\d)/))) r.prc = +m[1];
       else if ((m = t.match(/^Limited (\d)/))) r.lim = +m[1];
@@ -4713,6 +4716,7 @@ function uaPickHtml(a, o) {
 /* ---------- moment of each Firefight Ploy (own short versions of the official conditions) ----------
    at  moment: act = before or after an own action, start = before the first one, ca = when the player would counteract, pick = when the player would activate an operative, inc = own operative incapacitated,
        kill = own operative has incapacitated an enemy operative, after = asked by the hooks of the team with abPend('ploy', ...);
+       foe = between two actions of an enemy operative;
        in an attack (dice/attack.js): target, atk, def, res (damage of a shot), roll, roll2 (all dice final), strike (damage of a fight)
    by  a = the attacker uses it, d = the player whose operative is attacked; without by: both
    out in res and strike the side that inflicts the damage uses it, otherwise the one that suffers it
@@ -4736,6 +4740,7 @@ function ployWhen(s, x) {
   if (!M) return '';
   const w = (plx(s, x.n) || {}).w || '';
   if (M.at === 'ca') return !a && G.turn === s && !ready(s).length ? '' : 'When you would counteract';
+  if (M.at === 'foe') return a && !a.atk && !a.int && (a.ctrl != null ? a.ctrl : a.s) !== s ? (M.if ? M.if(a, actOp()) : '') : w || 'During the activation of an enemy operative';
   if (M.at === 'pick') return !a && G.turn === s && !nem() && G.step === 'fire' && fireMode() === 'pick' ? (M.if ? M.if(s) : '') : w || 'When it is your turn to activate an operative';
   if (M.at === 'inc' || M.at === 'kill' || M.at === 'after') return (G.pend || []).some(p => p.k === 'ploy' && p.s === s && p.n === x.n) ? '' : w || (M.at === 'inc' ? 'When one of your operatives is incapacitated' : 'When one of your operatives incapacitates an enemy operative');
   if (!a) return w || 'During an activation';
@@ -4769,13 +4774,14 @@ function abRx(t) {
     i = /^(res|strike)$/.test(t.st) ? atkVictimSide() : -1,
     o = i >= 0 && dOp(i),
     s = i >= 0 && atkVictim();
-  return o ? ABRX.filter(b => b.if(o) && !dOpt(i)[b.k] && !(F && F[b.f] && F[b.f][i]) && !(t.rx || {})[s + b.n(i)] && !(t.rx1 || {})[s + b.n(i)] && atkNum(b.num)).map(b => ({ s, ab: b.k, n: b.n(i), i, o, per: b.per })) : [];
+  return o ? ABRX.filter(b => b.if(o) && !dOpt(i)[b.k] && !(F && F[b.f] && F[b.f][i]) && !(t.rx || {})[s + b.n(i)] && !(t.rx1 || {})[s + b.n(i)] && atkNum(b.num)).map(b => ({ s, ab: b.k, n: b.n(i), i, o, per: b.per || IHP[o.tpl] })) : [];
 }
 function rxList() {
   const G = g(),
     t = G.act && G.act.atk;
   if (!t || t.hand) return [];
-  return abRx(t).concat(rxPloys(G, t));
+  const own = hookL('react', t).filter(q => !(t.rx || {})[q.s + q.n] && !(t.rx1 || {})[q.s + q.n]);
+  return own.concat(abRx(t)).concat(rxPloys(G, t));
 }
 function rxPloys(G, t) {
   return (G.act.s ? [0, 1] : [1, 0])
@@ -4795,6 +4801,7 @@ function rxHtml() {
     G = g(),
     more = G.act.atk.st === 'strike',
     no = n => `<button data-a="at-pass" data-s="${s}" data-n="${esc(n)}">${more ? 'Not now' : 'Pass'}</button>${more ? `<button data-a="at-pass" data-s="${s}" data-n="${esc(n)}" data-v="1">Not in this fight</button>` : ''}`;
+  if (q.h) return `<div class="box react" style="--c:${col(s)}">${q.h}<div class="row">${no(q.n)}</div></div>`;
   if (q.ab)
     return `<div class="box react" style="--c:${col(s)}"><h3>${esc(pname(s))}: use ${esc(q.n)}?</h3><p class="sm">${esc(q.o.name)} ignores the damage of ${more ? 'this strike' : q.ab === 'ih' ? 'one Normal Dmg attack dice' : 'one attack dice'}, once per ${q.per || 'battle'}.</p><div class="row"><button class="pri" data-a="at-ab" data-k="${q.ab}" data-i="${q.i}">Use ${esc(q.n)}</button>${no(q.n)}</div></div>`;
   const X = plx(s, x.n) || {};
@@ -6470,7 +6477,7 @@ function uaWhy(a, o, k) {
   if (a.acts.some(x => x[0] === 'ua:' + k || (k === 'fla' && x[2] === 'Flail'))) return 'Already used this activation';
   if ((k === 'fla' || k === 'das') && o.order === 'C') return 'Not with a Conceal order';
   if (k === 'fla' && a.acts.filter(x => x[0] === 'fgt').length && !frTwice(a, 'fgt')) return 'Already fought';
-  if (a.cr === 1 && !UACR.includes(k)) return CRWHY;
+  if (a.cr === 1 && !UACR.includes(k) && !(UAX[k] || {}).near) return CRWHY;
   if (k === 'vit' && o.pvTP === g().tp) return 'Once per turning point';
   if ((k === 'tra' || k === 'gfu') && !o.gore) return 'Gore Tank empty';
   if (k === 'tra' && !uaTargets(a, o, k).length) return 'All other Gore Tanks are full';
@@ -7131,6 +7138,7 @@ function opInfo(pk, n) {
    freed(a) = a free action that a rule has allowed is over (tmFree);   ploy(s, n, back, a, o) = a ploy is used or taken back;   ways(s, x), way(s, x, w, on) = further ways to use a ploy (rules/ploy-price);
    d3pre(a, o) = html above a D3 that has to be rolled;   chgC(a, o) = it can Charge with a Conceal order (rule);   a.misCr = mission actions within control range of an enemy operative;
    injIgn(s, o) = name of a rule that ignores the changes from being injured for this operative;   mvUp(s, o) = inches added to its Move stat;
+   pickH(t) = html while player t selects the next operative to activate (buttons of either player);
    pickWhy(s, o) = reason why it cannot be activated now;   aplB(s, o) = its APL stat before any changes, if a rule gives it another one;
    ending(a, o) = true if a rule asks something at the end of an activation or counteraction (the button has to be tapped again afterwards);
    Dice: aim(a, t) = the target is confirmed;   aimWhy() = reason against this target;   wpWhy(a, o, x) = reason against a weapon;   only(a) = [side, id] of the only possible target;
@@ -7227,7 +7235,7 @@ function gmUse(s, k) {
              noinj, nohit (changes of the Hit stat are ignored), rr [key, one | val | any], sv better Save, crit5, cov additional cover save (2: or a critical one instead), nosat, obs, noobs,
              n2c one normal success becomes a critical one, noprc, prcm Piercing 1 lower, shl Piercing 1 as Piercing Crits 1, bl2 blocks cancel two successes, duel, bs block before the normal order,
              l1 one normal success of the enemy inflicts 1 less damage in a fight, nohot the weapon loses Hot, drn [name, from this Normal Dmg, D6 needed, 'n'] 1 damage less on a D6, fs first strike of the attacker +1 (max. 7),
-             first the defender resolves first, f2n one failed save becomes a normal one if any save is critical, fan strike before it is removed, dbl second strike at once, agn another dice right after the first one, dodge, noass; for the enemy: fhit, fatk, norr no re-rolls of its attack dice, norrd of any dice }, t text instead of the automatic one }
+             first the defender resolves first, once then none of its other successes, norr1 the enemy cannot re-roll attack dice with a result of 1, f2n one failed save becomes a normal one if any save is critical, fan strike before it is removed, dbl second strike at once, agn another dice right after the first one, dodge, noass; for the enemy: fhit, fatk, norr no re-rolls of its attack dice, norrd of any dice }, t text instead of the automatic one }
              key: entries of the team with the same key share one box, kn = the name in it
              per 'tp' | 'battle' | 'act' with k: used up as soon as such an attack begins;   vars [[value, label, fx, if(c)]] instead of fx: one of them is selected (or none), on(c, value) when the attack begins
              Without its own entry in FREEFX the free mode takes fx from here; x = name of the variant there.
@@ -7236,15 +7244,18 @@ function gmUse(s, k) {
    btns    buttons in an activation: { k, n, op, if(a, o), t, lab, pick(a, o), do(a, o, v, s, r) = text, die, per 'act' | 'tp' | 'battle' | 'op' (operative, battle), foe: 1 on the enemy's operatives }
    OPSQ    question with several operatives: name of the ploy that asks it (or key for opsAsk) : { t text, max or d3: 1 (up to D3), who 'foe' or own ones, if(s, o), do(s, o) = text }
    hints   reminders in an activation: { n, op, if(a, o), t }
-   UAX     what a unique action does: key: { to(a, o) = operatives to choose from, do(a, o, x) = text, why(a, o) = reason against it, on(s, o) = condition for having it at all } */
+   UAX     what a unique action does: key: { to(a, o) = operatives to choose from, do(a, o, x) = text, why(a, o) = reason against it, on(s, o) = condition for having it at all, near: 1 = also with an enemy operative within control range } */
+/*         tog: 1 = the button is switched on and off for this activation (a[k]), without do
+   react   (hook) questions in the middle of an attack: [{ s player, n name, h html with buttons f:... }], asked before the Firefight Ploys of that stage */
 const RULES = {},
   GAMB = {},
   ABTN = {},
   HINT = {},
   UAX = {},
   OPSQ = {};
-/* operatives by their key: ignores one Normal Dmg dice once per battle; can strike before it is removed; better Hit with grenades */
+/* operatives by their key: ignores one Normal Dmg dice once per battle (IHP: another period, as text); can strike before it is removed; better Hit with grenades */
 const IHN = { cap: 'Iron Halo', her: 'Impending Apotheosis' },
+  IHP = {},
   GRENS = { aig: 1, bomb: 1, aqgr: 1 };
 /* ---------- effects on the dice ---------- */
 function rCtx(side) {
@@ -7301,7 +7312,7 @@ function rNotes(side, o, w) {
     const f = rFx(e, side),
       by = [];
     if (e.t) return L.push([e.n, rTxt(e.t, rCtx(side))]);
-    const wr = Object.entries(f.wr || {}).filter(([k]) => !w.r[k]);
+    const wr = Object.entries(f.wr || {}).filter(([k, v]) => !w.r[k] || (k === 'leth' && v < w.r[k]));
     if (wr.length) by.push('Weapon has ' + wr.map(([k, v]) => rname(k, v)).join(' and '));
     if (f.atk) by.push(`${f.atk > 0 ? '+' : '−'}${Math.abs(f.atk)} Atk`);
     if (f.dmg) by.push(`Normal Dmg +${f.dmg[0]}, Critical Dmg +${f.dmg[1]}`);
@@ -7311,7 +7322,8 @@ function rNotes(side, o, w) {
     if (f.noass) by.push('Enemy operatives cannot assist');
     if (f.drn) by.push(`Normal Dmg of ${f.drn[1]} or more: 1 less on a D6 of ${f.drn[2]}+`);
     if (f.fs) by.push('The first strike inflicts 1 more damage, up to 7');
-    if (f.first) by.push('It resolves the first attack dice');
+    if (f.first) by.push('It resolves the first attack dice' + (f.once ? ', then none of its other ones' : ''));
+    if (f.norr1) by.push('The enemy cannot re-roll attack dice with a result of 1');
     if (f.f2n) by.push('With a critical save, one failed save becomes a normal success');
     if (f.l1) by.push('One normal success inflicts 1 less damage on it');
     if (f.nohot && w.r.hot) by.push('The weapon does not have Hot');
@@ -7445,6 +7457,7 @@ function btnHtml(e, s, a, o) {
   const P = e.pick ? e.pick(a, o, s) : null,
     b = (v, n, i) => `<button data-a="f:abt" data-s="${s}" data-k="${e.k}" data-v="${esc(v)}">${esc(n)}${i ? `<i>${esc(i)}</i>` : ''}</button>`;
   if (P && !P.length) return '';
+  if (e.tog) return `<div class="row nwr" style="margin:8px 0"><button data-a="f:abt" data-s="${s}" data-k="${e.k}" class="${a[e.k] ? 'on' : ''}" aria-pressed="${!!a[e.k]}">${a[e.k] ? '✓ ' : ''}${esc(rTxt(e.lab, a, o, s))}</button>${nib(e.n, s)}</div>`;
   return P
     ? `<div class="box"><h3>${esc(e.n)}${nib(e.n, s)}</h3>${e.t ? `<p class="sm">${esc(rTxt(e.t, a, o, s))}</p>` : ''}<div class="acts">${P.map(x => b(...x)).join('')}</div></div>`
     : `<div class="row nwr" style="margin:8px 0">${b('', rTxt(e.lab, a, o, s) || e.n)}${nib(e.n, s)}</div>`;
@@ -7459,7 +7472,13 @@ function rActive(a, o) {
 const rFoe = (a, o) =>
   foeSides(a.s, a.ctrl)
     .filter(s => s < 2)
-    .map(s => (ABTN[teamOf(s)] || []).filter(e => e.foe && btnOk(e, s, a, o)).map(e => btnHtml(e, s, a, o)).join(''))
+    .map(s => {
+      const P = x => (momOf(s, x.n) || {}).at === 'foe' && !spent(s, x) && !ployWhen(s, x);
+      return (
+        (ABTN[teamOf(s)] || []).filter(e => e.foe && btnOk(e, s, a, o)).map(e => btnHtml(e, s, a, o)).join('') +
+        (!gbNpo(s) && S.cfg.p[s].ploys.some(x => x.t === 'F' && P(x)) ? `<div class="box" style="border-color:${col(s)}"><h3 style="color:${col(s)}">${esc(pname(s))}: Firefight Ploy possible now</h3>${ployBtns(s, 'F', P)}</div>` : '')
+      );
+    })
     .join('');
 function rClick(k, t) {
   const G = g(),
@@ -7489,6 +7508,11 @@ function rClick(k, t) {
   const o = actOp(),
     e = (ABTN[teamOf(s)] || []).find(x => x.k === t.dataset.k);
   if (!e || !btnOk(e, s, a, o)) return false;
+  if (e.tog) {
+    push();
+    a[e.k] = a[e.k] ? 0 : 1;
+    return true;
+  }
   const r = rqDie(e, s, t);
   if (r === true) return true;
   push();
@@ -7546,6 +7570,50 @@ const teamTok = (s, o) => alive(s).find(isTeamOp) === o;
 const eqTok = (k, n, sym, col) => ({ k, n, t: 'Used in this Turning Point.', sym, col, on: 'own', used: 1, c: 'E', get: (s, o) => onceUsed(s, n) && teamTok(s, o) });
 /* the APL stat of any operative now */
 const aplOf = (s, o) => (o.nem ? o.nem.ctl : frApl(g().act && g().act.id == o.id ? g().act : { s, acts: [] }, o));
+/* the player gives up the activation that would come now */
+function passTurn(s) {
+  log(`${pname(s)} skips the activation`);
+  g().turn = 1 - s;
+}
+/* a fight is over (hook fired): the operatives of teams in the game that have incapacitated somebody in it: [player, operative, side of the other one, the other one] */
+function fgtKills(a, d, t) {
+  const raw = (s, id) => (g().ops[s] || []).find(o => o.id == id),
+    A = a && [a.s, raw(a.s, a.id)],
+    B = [d.ds, raw(d.ds, d.dop)];
+  return a && t.k === 'fgt' ? [A.concat(B), B.concat(A)].filter(([s, o, , x]) => s < 2 && !gbNpo(s) && o && isTeamOp(o) && x && x.inc) : [];
+}
+/* button of an enemy rule that can stop a Fall Back action with any result of 4+: two D6, or one if the operative that wants to leave has a higher Wounds stat.
+   L(s) = the operatives that can use it, ok(a, s) = it worked */
+const fbStop = (k, n, L, ok, x) =>
+  Object.assign(
+    {
+      k,
+      n,
+      foe: 1,
+      per: 'act',
+      t: (a, o) => `${o.name} performs Fall Back within control range of ${rTxt((x || {}).who) || 'one of your operatives'}, and no other enemy operative is there:`,
+      pick: (a, o, s) =>
+        [
+          o.mw <= Math.max(...L(s).map(y => y.mw)) && ['2', '🎲 Roll 2D6', 'its Wounds stat is not higher'],
+          o.mw > Math.min(...L(s).map(y => y.mw)) && ['1', '🎲 Roll 1D6', 'its Wounds stat is higher'],
+          ['y', 'Real dice: any 4+'],
+          ['n', 'Real dice: no 4+'],
+        ].filter(Boolean),
+      do: (a, o, v, s) => {
+        const r = /\d/.test(v) ? Array.from({ length: +v }, () => d6()) : null,
+          y = r ? r.some(z => z > 3) : v === 'y';
+        if (y) ok(a, s);
+        return `${r ? 'D6 = ' + r.join(', ') + ', ' : ''}${y ? 'it cannot perform Fall Back in this activation, no AP spent' : 'no effect'}`;
+      },
+    },
+    { if: (a, o, s) => L(s).length > 0 && a.cr !== 0 && !didAct(a, 'fb') && !a.int && x.if(a, s) },
+  );
+/* Boons of Damnation for a shot: [name, damage that is ignored] while its target is the operative that has used it */
+const rBoon = side => {
+  const b = (dFx('boon') || [])[side],
+    o = dOp(side);
+  return b && o && b[2] == o.id ? b : null;
+};
 /* the enemy operatives that were incapacitated since this activation began */
 const downNow = a => foeSides(a.s, a.ctrl).flatMap(f => g().ops[f].filter(o => o.inc && !(a.inc0 || []).includes(o.id)));
 /* faction keyword of an operative: IMPERIUM, CHAOS, ... '' = not known */
@@ -7988,6 +8056,7 @@ const opTwo = s => opOn() && g().tacRev[s] && tacName(s) === 'Steal Intelligence
    dn    (p) = number of dice, without it one
    hit   (p, s, o, r) = what happens to the operative o of side s with the result r; returns a short text. Without it: r + p damage
    act   it came with the last action: once there was damage, only Undo takes that action back
+   not   in the question: id of an operative that is not offered
    lab   (p, o) = text before the dice;   no = button when nobody is hit;   off(p) = what this button changes
    The question is an entry of G.pend: {k: 'harm', h: key, s, op: operative with the rule, txt: what has happened,
    c: [side, id] of the operative that waits for its dice, fix: no other one is possible, did: [[id, result]]} */
@@ -8041,7 +8110,7 @@ function harmL(p) {
   const w = HARM[p.h].who;
   return foeSides(p.s)
     .concat(w === 'foe' ? [] : p.s)
-    .flatMap(s => g().ops[s].filter(o => inKz(o) && !(w === 'other' && s === p.s && o.id == p.op)).map(o => [s, o]));
+    .flatMap(s => g().ops[s].filter(o => inKz(o) && !(w === 'other' && s === p.s && o.id == p.op) && p.not != o.id).map(o => [s, o]));
 }
 function harmHtml(p, i) {
   const X = HARM[p.h],
@@ -9285,6 +9354,17 @@ function hwState(s) {
   return !o.inc && (o.tok || {}).carry ? 'c' : (g().hwp || [])[s] ? 'k' : '';
 }
 Object.assign(HARM, {
+  /* x" Devastating y: the damage of the target is part of the attack */
+  devn: {
+    n: 'Devastating',
+    i: 'kw|dev',
+    t: 'Each other operative visible to and within 1" of the target suffers the same damage, friendly ones too.',
+    who: 'all',
+    many: 1,
+    no: 'Nobody within 1"',
+    lab: () => '',
+    hit: (p, s, o) => harmDo(p, s, o, p.n1),
+  },
   hwm: {
     n: 'Haywire Mine',
     i: 'kw|haywire',
@@ -9335,6 +9415,11 @@ Object.entries({
     (G.hwp = G.hwp || [0, 0])[a.s] = k === 'place' ? 1 : 0;
   },
   wpWhy: detWhy,
+  /* x" Devastating y */
+  shot: (att, o, as, ds, A, X, t) => {
+    if (t && A.dev && (t.ghe || (D().aw.x || []).some(x => /^\d+" Devastating/.test(x)))) (t.devn = t.devn || []).push([as, att && att.id, o.id, o.name, A.dev]);
+  },
+  fired: (a, d, t) => (t.devn || []).forEach(([s, id, not, n, n1]) => harmAsk('devn', s, opAt(s, id), { not, n1, txt: `${n1} damage around ${n}.` })),
   click: (k, t) => {
     const a = g().act,
       s = +t.dataset.s;
@@ -11158,6 +11243,38 @@ const KW = [
     'Marker · Wolf Scouts',
     'Placed with the STRATEGIC GAMBIT Elemental Storm, and moved with it or with Call the Storm. An operative that is wholly within 6" horizontally of the Storm marker is wholly within the STORM. Many rules of the Wolf Scouts depend on it. The tracker does not measure: tap in the activation, or tick the box in an attack, when an operative is wholly within it.',
     'wolf-scouts',
+  ],
+  [
+    'terrc',
+    'Terrorchem(?! vial)',
+    'Terrorchem',
+    'Weapon rule · Nemesis Claw',
+    'If you inflict damage with any critical success (also with Devastating), the operative the weapon is used against gains one of your Terrorchem tokens, if it does not have one. Whenever an operative with this token is activated, it suffers D3 damage. An objective marker can carry the token as well, see Poison Objective.',
+    'nemesis-claw',
+  ],
+  [
+    'presc',
+    'Prescience points?',
+    'Prescience points',
+    'Rule · Nemesis Claw',
+    'D3 points in the Ready step, discarded at the end of the Turning Point. Each of these uses costs 1 point and is possible once per Turning Point: Foreboding (skip an activation), Portent (ignore the damage of one Normal Dmg dice on the Visionary), Premonition (1AP: 1CP). Not while the Visionary is incapacitated.',
+    'nemesis-claw',
+  ],
+  [
+    'boost',
+    'BOOST(?: ZONE| actions?)?',
+    'BOOST',
+    'Rule · Murderwing',
+    'In Charge, Fall Back or Reposition during its activation, an operative that is not underneath Vantage terrain can be set up again horizontally within x" instead of moving a straight increment; x belongs to the move distance. BOOST actions come right after it, one per activation. BOOST ZONE: the area between the place where the BOOST began and the place where it was set up.',
+    'murderwing',
+  ],
+  [
+    'damn',
+    'Damnation points?',
+    'Damnation points',
+    'Rule · Murderwing',
+    'The Chaos Lord starts with 1. For a Boon of Damnation the D6 has to be higher than this number, then it gains 1 point. A Boon changes the damage of one attack dice by this number. With 6 points no roll is necessary.',
+    'murderwing',
   ],
   [
     'siphon',
@@ -17167,7 +17284,7 @@ function fireHtml() {
     h += `<div class="fcg">${readyNow(t)
       .map(o => ffCard(t, o, actBtn(t, o, 'act', 'Activate')))
       .join('')}</div>`;
-    h += pickPloys(t) + opNow();
+    h += pickPloys(t) + hookS('pickH', t) + opNow();
     h += `<p class="hint">Still ready: ${esc(pname(0))} ${ready(0).length}, ${esc(pname(1))} ${ready(1).length}.</p>`;
     return h;
   }
@@ -18681,7 +18798,8 @@ const d6 = () => {
   }
 };
 const tk = s => (s == 1 && pve() ? '_npo' : (S.cfg.p[s] || {}).team || '_');
-const rl = (w, k) => w.r[k] || frRl(w, k) || nRl(w, k) || (k === 'leth' && strgLethal(w) ? 5 : 0);
+/* Lethal: the best of all sources counts */
+const rl = (w, k) => (k === 'leth' ? Math.min(...[w.r.leth, frRl(w, k), nRl(w, k), strgLethal(w) ? 5 : 0].map(x => x || 9)) % 9 : 0) || w.r[k] || frRl(w, k) || nRl(w, k) || (k === 'leth' && strgLethal(w) ? 5 : 0);
 const rname = (k, v) => {
   const r = WRK[k];
   return r[1] + (Array.isArray(r[2]) ? ' ' + (k === 'leth' ? v + '+' : typeof r[2][0] === 'string' ? v : v) : '');
@@ -19021,6 +19139,13 @@ function resolveShot(A, ds, P) {
       return r >= dr[2] ? v - 1 : v;
     });
   }
+  /* Boons of Damnation: one dice that inflicts 3 or more damage inflicts less */
+  const bn = !FRM && rBoon(1),
+    bi = bn ? inst.indexOf(Math.max(...inst)) : -1;
+  if (bi >= 0 && inst[bi] > 2) {
+    L.push(`${bn[0]}: ${Math.min(inst[bi], bn[1])} damage of one attack dice is ignored`);
+    inst[bi] = Math.max(0, inst[bi] - bn[1]);
+  }
   /* the damage of Devastating cannot be reduced (official FAQ) */
   let dmg = A.dev + sum(inst) + (best.remC ? +dFx('over') || 0 : 0);
   const raw = dmg;
@@ -19334,6 +19459,8 @@ function fNext(bs) {
     W = [+D().aW, +D().dW];
   const un = s => F.tok[s].filter(t => !t.u).length;
   F.pick = null;
+  /* Dirty Fighter: only one success */
+  if (rVal(1, 'once') && F.tok[1].some(t => t.u)) F.tok[1].forEach(t => (t.u = 1));
   delete F.must; // a second strike at once (rules/team-rules: dbl)
   if (!bs) F.go = 1;
   {
@@ -19600,6 +19727,13 @@ function onDiceClick(a, t) {
         rem.push(dr[2] > 1 ? `${dr[0]}: ${nm[o]} rolls a ${r}, ${r >= dr[2] ? '1 damage less' : 'no effect'}.` : `${dr[0]} (Sickening Resilience): 1 damage less.`);
         if (r >= dr[2]) dm--;
       }
+      /* Boons of Damnation: this strike inflicts more or less */
+      if (F.bn && dm > 0) {
+        if (F.bn.d > 0) dm += F.bn.d;
+        else dm = Math.max(0, dm + F.bn.d);
+        rem.push(`${F.bn.n}: ${Math.abs(F.bn.d)} damage ${F.bn.d > 0 ? 'more' : 'less'}.`);
+      }
+      delete F.bn;
       const cr = !ih && rvCrush(w, o);
       if (cr) {
         dm += cr[0];
@@ -19941,7 +20075,7 @@ const ammoWp = (s, o, w) => {
   const t = tplOf(s, o);
   return !t || t.wp.some(x => x[0] === w.n);
 };
-const rrOpen = (grp, x) => !!x && atkOpenGrp(grp) && !x.auto && !x.rr && !x.off && !cursed(grp, x) && !(D().res.f && grp !== 'd');
+const rrOpen = (grp, x) => !!x && atkOpenGrp(grp) && !x.auto && !x.rr && !x.off && !cursed(grp, x) && !(x.v === 1 && grp !== 'd' && rVal(1 - rrSide(grp), 'norr1')) && !(D().res.f && grp !== 'd');
 /* can this rule re-roll this dice? fail = only fails */
 const rrFits = (grp, r, x) => rrOpen(grp, x) && (!r.v || x.v === r.v) && (!r.fail || rrCls(grp, x) === 'f');
 /* dice that count in this roll: cover saves can reduce the number of defence dice */
@@ -20172,6 +20306,7 @@ function atkNum(k) {
       { dm } = strikeDm(F, F.turn, x);
     if (k === 'normal') return x.k === 'n' && dm > 0 ? 1 : 0;
     if (k === 'any') return dm > 0 ? 1 : 0;
+    if (k === 'three') return dm > 2 ? 1 : 0;
     if (k === 'crit') return x.k === 'c' && dm > 0 ? 1 : 0;
     return drOn(drRule(1 - F.turn), dm, x.k === 'c') ? 1 : 0;
   }
@@ -20180,6 +20315,7 @@ function atkNum(k) {
   if (k === 'crit') return X.best.remC;
   if (k === 'dn') return X.k.filter(x => x === 'n').length;
   if (k === 'normal') return X.best.remN > X.ih && X.E.nd ? 1 : 0;
+  if (k === 'three') return (X.hitC && X.E.cd > 2) || (X.hitN && X.E.nd > 2) ? 1 : 0;
   if (k === 'any') return X.best.remC + X.best.remN > X.ih + X.sh ? 1 : 0;
   return (X.best.remN && drOn(X.dr, X.E.nd)) || (X.best.remC && drOn(X.dr, X.E.cd, 1)) ? 1 : 0;
 }
@@ -33108,6 +33244,1255 @@ function lgTaint(s) {
       },
     },
   ];
+}
+/* teams/nemesis-claw: Nemesis Claw: datacards, ploys, equipment; Prescience points, Terrorchem, Poison Objective, Disconcerting Mimicry, Vox Scream, Chain Snare, Grisly Trophy */
+const NCBG = ['Boltgun', 'R', 4, 3, 3, 4, ''],
+  NCCS = ['Chainsword', 'M', 5, 3, 4, 5, ''];
+addTeam('nemesis-claw', {
+  data: {
+    arch: ['Infiltration', 'Seek & Destroy'],
+    size: 6,
+    sel: '1 Visionary and 5 other operatives. Only Warriors can be taken more than once.',
+    ops: [
+      {
+        k: 'ncvi',
+        n: 'Visionary',
+        apl: 3,
+        mv: 6,
+        sv: 3,
+        w: 15,
+        base: 32,
+        lead: 1,
+        lo: [
+          [['Bolt pistol'], ['Power fist', 'Power maul', 'Power weapon']],
+          [['Plasma pistol'], ['Nostraman chainblade']],
+        ],
+        wp: [BP, PP, PS, ['Nostraman chainblade', 'M', 5, 3, 4, 5, 'Rending'], ['Power fist', 'M', 5, 4, 5, 7, 'Brutal'], ['Power maul', 'M', 5, 3, 4, 6, 'Shock'], ['Power weapon', 'M', 5, 3, 4, 6, 'Lethal 5+']],
+        ab: [
+          ['Prescience', 'PSYCHIC. D3 Prescience points in each Ready step; the rest is discarded at the end of the Turning Point. They can only be gained and spent while it is not incapacitated. Each use once per Turning Point.'],
+          ['Foreboding', 'PSYCHIC. When it is your turn to activate an operative, spend 1 Prescience point to skip that activation.'],
+          ['Portent', 'PSYCHIC. When an attack dice inflicts Normal Dmg on it, spend 1 Prescience point to ignore that damage.'],
+          ['Premonition (1AP)', 'PSYCHIC. Spend 1 Prescience point to gain 1CP. Not within enemy control range, once per Turning Point.'],
+        ],
+      },
+      {
+        k: 'ncfe',
+        n: 'Fearmonger',
+        apl: 3,
+        mv: 6,
+        sv: 3,
+        w: 14,
+        base: 32,
+        wp: [
+          ['Scoped bolt pistol (short range)', 'R', 4, 3, 3, 4, 'Range 8", Lethal 5+'],
+          ['Scoped bolt pistol (long range)', 'R', 4, 3, 3, 4, ''],
+          ['Terrorchem vial', 'R', 5, 3, 2, 0, 'Range 6", Blast 2", Devastating 3, Limited 1, Saturate, Terrorchem'],
+          ['Tainted blade', 'M', 5, 3, 3, 5, 'Terrorchem'],
+        ],
+        ab: [
+          ['Terrorchem', 'Weapon rule: if critical successes inflict damage (also with Devastating), the operative gains a Terrorchem token. An operative with this token suffers D3 damage whenever it is activated.'],
+          [
+            'Poison Objective (1AP)',
+            'One objective marker it controls gains a Terrorchem token (not one with an enemy operative in control range, or with a token). The first enemy operative without a Terrorchem token that contests it gains that token and suffers 2D3 damage, during an action at the end of that action. Not within enemy control range.',
+          ],
+        ],
+      },
+      {
+        k: 'ncgu',
+        n: 'Gunner',
+        apl: 3,
+        mv: 6,
+        sv: 3,
+        w: 14,
+        base: 32,
+        lo: [[['Flamer', 'Meltagun', 'Plasma gun']]],
+        wp: [
+          BP,
+          ['Flamer', 'R', 4, 2, 3, 3, 'Range 8", Saturate, Torrent 2"'],
+          ['Meltagun', 'R', 4, 3, 6, 3, 'Range 6", Devastating 4, Piercing 2'],
+          ['Plasma gun (standard)', 'R', 4, 3, 4, 6, 'Piercing 1'],
+          ['Plasma gun (supercharge)', 'R', 4, 3, 5, 6, 'Hot, Lethal 5+, Piercing 1'],
+          FI,
+        ],
+        ab: [],
+      },
+      {
+        k: 'nchg',
+        n: 'Heavy Gunner',
+        apl: 3,
+        mv: 6,
+        sv: 3,
+        w: 14,
+        base: 32,
+        lo: [[['Heavy bolter', 'Missile launcher']]],
+        wp: [
+          BP,
+          ['Heavy bolter (focused)', 'R', 5, 3, 4, 5, 'Heavy (Reposition only), Piercing Crits 1'],
+          ['Heavy bolter (sweeping)', 'R', 4, 3, 4, 5, 'Heavy (Reposition only), Piercing Crits 1, Torrent 1"'],
+          ['Missile launcher (frag)', 'R', 4, 3, 3, 5, 'Blast 2", Heavy (Reposition only)'],
+          ['Missile launcher (krak)', 'R', 4, 3, 5, 7, 'Heavy (Reposition only), Piercing 1'],
+          FI,
+        ],
+        ab: [],
+      },
+      {
+        k: 'ncsc',
+        n: 'Screecher',
+        apl: 3,
+        mv: 6,
+        sv: 3,
+        w: 14,
+        base: 32,
+        wp: [['Lightning claws', 'M', 5, 3, 4, 5, 'Ceaseless, Lethal 5+']],
+        ab: [
+          ['Screecher', 'When an enemy operative within 3" of it is shooting, fighting or retaliating, its attack dice cannot be re-rolled.'],
+          ['Appetite for Cruelty', 'When it is fighting against a wounded enemy operative, its lightning claws have Lethal 4+.'],
+        ],
+      },
+      {
+        k: 'ncsk',
+        n: 'Skinthief',
+        apl: 3,
+        mv: 6,
+        sv: 3,
+        w: 14,
+        base: 32,
+        wp: [BP, ['Nostraman chainglaive', 'M', 5, 3, 4, 6, 'Rending']],
+        ab: [
+          ['Flay Them Alive', 'Once per Turning Point, when it incapacitates an enemy operative within its control range: one other enemy operative visible to and within 6" of it or of the incapacitated one cannot control markers or perform Pick Up Marker or mission actions until the next Turning Point.'],
+          ['Tyrant of the Skinning Pits', 'When it is fighting or retaliating, Normal and Critical Dmg of 3 or more inflicts 1 less damage on it.'],
+        ],
+      },
+      {
+        k: 'ncve',
+        n: 'Ventrilokar',
+        apl: 3,
+        mv: 6,
+        sv: 3,
+        w: 14,
+        base: 32,
+        wp: [BP, NCCS],
+        ab: [
+          ['Icon Bearer', 'When determining control of a marker, its APL stat counts as 1 higher. This is not a change to the APL stat.'],
+          ['Disconcerting Mimicry (1AP)', 'PSYCHIC. For one enemy operative within 6", each option once per battle: −1 APL until the end of its next activation; or change its order; or it performs a free Dash action to a location of your choice. Not within enemy control range.'],
+        ],
+      },
+      {
+        k: 'ncwa',
+        n: 'Warrior',
+        apl: 3,
+        mv: 6,
+        sv: 3,
+        w: 14,
+        base: 32,
+        multi: 1,
+        lo: [
+          [['Boltgun'], ['Fists']],
+          [['Bolt pistol'], ['Chainsword']],
+        ],
+        wp: [BP, NCBG, NCCS, FI],
+        ab: [['Cruel Tormenter', 'Its weapons have Lethal 5+ against an enemy operative that is injured or has a Wounds stat of 7 or less.']],
+      },
+    ],
+    fac: [
+      ['Astartes', 'During its activation each operative can perform two Shoot actions or two Fight actions. One of two Shoot actions has to be with a bolt pistol, boltgun or scoped bolt pistol. Each operative can counteract regardless of its order.'],
+      ['In Midnight Clad', 'When shot at, your operative is obscured if it is more than 8" from the enemy operatives it is visible to, and within 1" of Heavy terrain that is not lower than it, or partly underneath Vantage terrain.'],
+    ],
+    ast: { one: '^(scoped )?bolt pistol|^boltgun', t: 'a bolt pistol, boltgun or scoped bolt pistol' },
+    ploys: [
+      ['We Have Come For You', 'S', 'Charge as the first action of an activation: D3 damage to one enemy operative within control range.'],
+      ['The Black Hunt', 'S', 'Against an enemy operative that is already wounded: re-roll one attack dice.'],
+      ['Preysight', 'S', 'Shooting: your ranged weapons can have Range 6" and Seek Light for the action.'],
+      ['Return to Darkness', 'S', 'One operative: free Fall Back or Reposition of up to 4", ends at Heavy terrain or underneath Vantage terrain.'],
+      ['Vox Scream', 'F', 'D6 higher than its APL: an enemy operative cannot be activated in this activation.'],
+      ['Death to the False Emperor', 'F', 'Against IMPERIUM: Ceaseless, against Adeptus Astartes Relentless.'],
+      ['Proclivity for Murder', 'F', 'After a kill within control range: free Charge (max. 3") or Dash.'],
+      ['Dirty Fighter', 'F', 'Retaliating: resolve one success first, and then no others.'],
+    ],
+    eq: [
+      ['Flayed Skin', 'When an enemy operative within 2" of one of your operatives shoots, fights or retaliates against it, attack dice results of 1 cannot be re-rolled.'],
+      ['Chain Snare', 'When an enemy operative would perform Fall Back within control range of your operative (and no other enemy operative is there): roll 2D6, or 1D6 if its Wounds stat is higher. With any 4+ it cannot do so in this activation, and this cannot be used again in this Turning Point.'],
+      ['Grisly Trophy', 'Once per battle, when your operative incapacitates an enemy operative within 2" of it, it gains a Grisly Trophy token. The weapons of enemy operatives visible to and within 2" of an operative with this token have 1 less Atk.'],
+      ['Comms Jammers', 'The APL stat of enemy operatives within 3" of your operatives cannot be added to. Changes from before stay.'],
+    ],
+  },
+  tokens: [
+    { k: 'terr', n: 'Terrorchem', t: 'It suffers D3 damage whenever it is activated.', sym: 'fang', col: '#b6e36a', on: 'foe', c: 'W', bad: 1, kw: 'kw|terrc' },
+    { k: 'ncpp', n: 'Prescience points', t: 'For Foreboding, Portent and Premonition, each once per Turning Point.', sym: 'eye', col: '#b79bff', on: 'own', op: ['ncvi'], lv: ['0', '1', '2', '3'], c: 'A', kw: 'kw|presc', get: (s, o) => (o.tpl === 'ncvi' ? ncPts(s) : 0) },
+    { k: 'ncpor', n: 'Portent', t: 'Used in this Turning Point.', sym: 'shield', col: '#b79bff', on: 'own', op: ['ncvi'], used: 1, c: 'A', ab: 1, get: (s, o) => (o.tpl === 'ncvi' && onceTP(s, 'ncpor') === g().tp ? 1 : 0) },
+    { k: 'ncfl', n: 'Flay Them Alive', t: 'It cannot control markers or perform Pick Up Marker or mission actions until the next Turning Point.', sym: 'skull', col: '#ff7d72', on: 'foe', tp: 1, c: 'A', bad: 1 },
+    { k: 'ncmi', n: 'Disconcerting Mimicry', t: 'APL −1 until the end of its next activation.', sym: 'voice', col: '#b79bff', on: 'foe', c: 'A', bad: 1, get: (s, o) => ((o.ape || {}).ncmi ? 1 : 0) },
+    { k: 'ncgt', n: 'Grisly Trophy', t: 'The weapons of enemy operatives visible to and within 2" of it have 1 less Atk.', sym: 'skull', col: '#ffb13d', on: 'own', c: 'E' },
+  ],
+  markers: [1, 2, 3, 4].map(i => ({
+    k: 'ncpo' + i,
+    n: 'Poison Objective Token ' + i,
+    sh: 'Poison',
+    t: 'The first enemy operative without a Terrorchem token that contests this objective marker gains the token and suffers 2D3 damage.',
+    sym: 'fang',
+    col: '#b6e36a',
+    r: 0,
+    ask: 1,
+    h: 'on objective marker ' + i,
+    on: s => (((g() || {}).ncO || [])[s] || []).includes(i - 1),
+    info: 'a|nemesis-claw|ncfe|1',
+  })),
+  PLOYX: {
+    'We Have Come For You': {
+      k: 'D3 damage at the end of a Charge that is the first action of an activation.',
+      e: ['Until the end of the TP, when the first action of one of your operatives in its activation is the Charge action: when it ends its move, you can inflict D3 damage on one enemy operative within its control range.'],
+    },
+    'The Black Hunt': {
+      k: 'Re-roll one attack dice against wounded enemy operatives.',
+      e: ['Until the end of the TP, when one of your operatives is shooting against, fighting against or retaliating against an enemy operative that was wounded at the start of the action: you can re-roll one of your attack dice.'],
+      m: 'sf',
+      r: 'ad',
+      dn: 'You can re-roll one attack dice against a wounded enemy operative.',
+    },
+    Preysight: {
+      k: 'Shooting: Range 6" and Seek Light, if you want to.',
+      e: ['Until the end of the TP, when one of your operatives performs the Shoot action you can decide that its ranged weapons have Range 6" and Seek Light until the end of that action.'],
+      m: 's',
+      r: 'a',
+      dn: 'Range 6" and Seek Light.',
+    },
+    'Return to Darkness': {
+      k: 'One operative performs a free Fall Back or Reposition action of up to 4".',
+      e: ['One of your operatives can immediately perform a free Fall Back or Reposition action of no more than 4".', 'It has to end the move with Heavy terrain within its control range, or partly underneath Vantage terrain, and not closer to enemy operatives.'],
+    },
+    'Vox Scream': {
+      k: 'Roll a D6: higher than its APL, the enemy operative cannot be activated now.',
+      w: 'When your opponent would activate an operative that is visible to one of your operatives.',
+      e: ['Roll one D6. If the result is higher than the APL stat of that operative, it cannot be activated during this activation.', 'Otherwise the CP is refunded and the ploy cannot be used again in this TP.', 'Without another operative that can be activated it has no effect.', 'It costs 1CP more for each time you have already used it in this battle.'],
+    },
+    'Death to the False Emperor': {
+      k: 'Ceaseless until the end of the sequence, Relentless against Adeptus Astartes.',
+      w: 'After rolling your attack dice against an IMPERIUM operative.',
+      e: ['Until the end of that sequence the weapons of your operative have Ceaseless. If the enemy operative has the keyword ADEPTUS ASTARTES, they have Relentless instead.'],
+      m: 'sf',
+      r: 'ad',
+      dn: 'Ceaseless, against Adeptus Astartes Relentless.',
+    },
+    'Proclivity for Murder': {
+      k: 'It performs a free Charge (up to 3") or Dash action.',
+      w: 'After one of your operatives has incapacitated an enemy operative within its control range.',
+      e: ['That operative can immediately perform a free Charge or Dash action, even if it has performed an action that prevents this. The Charge is no more than 3".'],
+    },
+    'Dirty Fighter': {
+      k: 'Resolve one of your successes before the normal order, then no others.',
+      w: 'When one of your operatives is retaliating, at the start of the Resolve Attack Dice step.',
+      e: ['You can resolve one of your successes before the normal order. If you do, you cannot resolve any other successes in that sequence.'],
+      m: 'f',
+      r: 'd',
+      dn: 'One success before the normal order, then no others.',
+    },
+  },
+  MOM: {
+    'Vox Scream': { at: 'after' },
+    'Death to the False Emperor': { at: 'atk roll', if: (a, o) => (ncImp(ncEnemy()) ? '' : 'Only against an operative with the keyword IMPERIUM') },
+    'Proclivity for Murder': { at: 'kill', op: () => D().mode === 'fight' },
+    'Dirty Fighter': { at: 'roll2', by: 'd', m: 'f' },
+  },
+  FEX: {
+    'Flayed Skin': ['When an enemy operative is shooting against, fighting against or retaliating against one of your operatives within 2" of it, your opponent cannot re-roll attack dice results of 1.'],
+    'Chain Snare': [
+      'When an enemy operative would perform the Fall Back action within control range of one of your operatives, and no other enemy operative is within control range of that operative.',
+      'Roll two D6, or one if the enemy operative has a higher Wounds stat. If any result is a 4+, it cannot perform that action in this activation or counteraction (no AP are spent), and you cannot use this rule again in this TP.',
+    ],
+    'Grisly Trophy': ['Once per battle, when one of your operatives incapacitates an enemy operative within 2" of it: it gains a Grisly Trophy token.', 'When an operative with this token is visible to and within 2" of an enemy operative, the Atk stat of the weapons of that enemy operative is 1 lower.'],
+    'Comms Jammers': ['When an enemy operative is within 3" of one of your operatives, its APL stat cannot be added to. Changes from before are not affected.'],
+  },
+  UACT: {
+    ncvi: [['ncpm', 'Premonition']],
+    ncfe: [['ncpoi', 'Poison Objective']],
+    ncve: [
+      ['ncm1', 'Disconcerting Mimicry: APL −1'],
+      ['ncm2', 'Disconcerting Mimicry: change order'],
+      ['ncm3', 'Disconcerting Mimicry: free Dash'],
+    ],
+  },
+  UTX: {
+    ncpm: 'PSYCHIC. Spend 1 Prescience point to gain 1CP. Once per Turning Point. Not within control range of an enemy operative.',
+    ncpoi: 'One objective marker it controls gains a Terrorchem token, if no enemy operative is within its control range. The first enemy operative without such a token that contests it gains the token and suffers 2D3 damage. Not within control range of an enemy operative.',
+    ncm1: 'PSYCHIC, once per battle: one enemy operative within 6" has −1 APL until the end of its next activation. Not within control range of an enemy operative.',
+    ncm2: 'PSYCHIC, once per battle: change the order of one enemy operative within 6". Not within control range of an enemy operative.',
+    ncm3: 'PSYCHIC, once per battle: one enemy operative within 6" performs a free Dash action to a location of your choice. Not within control range of an enemy operative.',
+  },
+  UAX: {
+    ncpm: {
+      why: a => (onceTP(a.s, 'ncpm') === g().tp ? 'once per Turning Point' : ncPts(a.s) ? '' : 'no Prescience points'),
+      do: a => {
+        ncSpend(a.s, 'ncpm', 'Premonition');
+        g().cp[a.s]++;
+        return '1CP gained';
+      },
+    },
+    ncpoi: {
+      why: a => (ncFreeObj(a.s).length ? '' : 'every objective marker has a token'),
+      do: a => {
+        abPend('tm', a.s, 'Poison Objective', '', { tq: 'ncpo' });
+        return '';
+      },
+    },
+    ncm1: ncMim('ncm1', (o, x) => (apeAdd(x, 'ncmi'), `${x.name}, APL −1`)),
+    ncm2: ncMim('ncm2', (o, x) => ((x.order = x.order === 'E' ? 'C' : 'E'), `${x.name} now has an ${x.order === 'E' ? 'Engage' : 'Conceal'} order`.replace('an Conceal', 'a Conceal'))),
+    ncm3: ncMim('ncm3', (o, x) => (posMove(x), `${x.name} performs a free Dash action`)),
+  },
+  APE: { ncmi: ['Disconcerting Mimicry', 'A'] },
+  LASTACT: { 'Proclivity for Murder': { team: 'nemesis-claw', ploy: 1, live: 1, only: ['chg', 'dash'], no: [], t: () => 'one free Charge action of up to 3", or a free Dash action.' } },
+  OPSQ: {
+    'Return to Darkness': {
+      t: 'It performs a free Fall Back or Reposition action of no more than 4". It ends with Heavy terrain within its control range or partly underneath Vantage terrain, not closer to enemy operatives.',
+      max: 1,
+      do: (s, o) => (posMove(o), 'free Fall Back or Reposition action'),
+    },
+  },
+  HARM: {
+    ncwe: { n: 'We Have Come For You', t: 'One enemy operative within its control range suffers D3 damage.', who: 'foe', d: 3, no: 'Not used' },
+    ncfl: {
+      n: 'Flay Them Alive',
+      i: 'a|nemesis-claw|ncsk|0',
+      t: 'One other enemy operative visible to and within 6" of the Skinthief or of the incapacitated operative cannot control markers or perform Pick Up Marker or mission actions until the next Turning Point.',
+      who: 'foe',
+      no: 'Not used',
+      hit: (p, s, o) => {
+        onceDo(p.s, 'ncfl');
+        tokUse(o, 'ncfl');
+        return 'Flay Them Alive token';
+      },
+    },
+    ncpo: {
+      n: 'Poison Objective',
+      i: 'a|nemesis-claw|ncfe|1',
+      t: 'It gains the Terrorchem token of the objective marker and suffers 2D3 damage.',
+      who: 'foe',
+      d: 3,
+      dn: () => 2,
+      no: 'Cancel',
+      off: p => (g().ncO[p.s] = ncObj(p.s).concat(p.m)),
+      hit: (p, s, o, r) => {
+        tokUse(o, 'terr');
+        return harmDo(p, s, o, r);
+      },
+    },
+  },
+  IHN: { ncvi: 'Portent' },
+  IHP: { ncvi: 'Turning Point (1 Prescience point)' },
+  FREEFX: {
+    'In Midnight Clad': [['s', 'd', { obs: 1 }]],
+    'Death to the False Emperor': { Imperium: [['s', 'a', { wr: { cea: 1 } }], ['f', 'ad', { wr: { cea: 1 } }]], 'Adeptus Astartes': [['s', 'a', { wr: { rel: 1 } }], ['f', 'ad', { wr: { rel: 1 } }]] },
+    Portent: [['s', 'd', { ih: 1 }], ['f', 'ad', { ih: 1 }]],
+  },
+  rules: [
+    { n: 'In Midnight Clad', m: 's', r: 'd', ask: 'it is more than 8" from the enemy operatives it is visible to, and within 1" of Heavy terrain that is not lower, or partly underneath Vantage terrain', fx: { obs: 1 } },
+    { n: 'Screecher', m: 's', r: 'd', if: c => !!opTpl(c.s, 'ncsc'), ask: 'the enemy operative is within 3" of the Screecher', fx: { norr: 1 } },
+    { n: 'Screecher', m: 'f', r: 'ad', if: c => !!opTpl(c.s, 'ncsc'), ask: 'the enemy operative is within 3" of the Screecher', self: ['ncsc'], fx: { norr: 1 } },
+    { n: 'Appetite for Cruelty', m: 'f', r: 'a', op: ['ncsc'], if: c => !!c.x && c.x.w < c.x.mw, fx: { wr: { leth: 4 } } },
+    { n: 'Tyrant of the Skinning Pits', m: 'f', r: 'ad', op: ['ncsk'], fx: { less: [3, 1, 1] } },
+    { n: 'Cruel Tormenter', m: 's', r: 'a', op: ['ncwa'], if: c => ncWeak(c.x), fx: { wr: { leth: 5 } } },
+    { n: 'Cruel Tormenter', m: 'f', r: 'ad', op: ['ncwa'], if: c => ncWeak(c.x), fx: { wr: { leth: 5 } } },
+    { n: 'The Black Hunt', m: 's', r: 'a', ploy: 1, if: c => !!c.x && c.x.w < c.x.mw, fx: { rr: ['ncbh', 'one'] } },
+    { n: 'The Black Hunt', m: 'f', r: 'ad', ploy: 1, if: c => !!c.x && c.x.w < c.x.mw, fx: { rr: ['ncbh', 'one'] } },
+    { n: 'Preysight', m: 's', r: 'a', ploy: 1, ask: 'used for this action, the weapon has Range 6" and Seek Light', fx: { wr: { seekl: 1 } } },
+    { n: 'Death to the False Emperor', m: 'sf', r: 'ad', fp: 'atk', if: c => !(c.shoot && c.side), fx: c => ({ wr: ncAst(c.xs, c.x) ? { rel: 1 } : { cea: 1 } }) },
+    { n: 'Dirty Fighter', m: 'f', r: 'd', fp: 'atk', fx: { first: 1, once: 1 } },
+    { n: 'Flayed Skin', m: 'f', r: 'ad', eq: 1, fx: { norr1: 1 } },
+    { n: 'Flayed Skin', m: 's', r: 'd', eq: 1, if: c => !!c.d.cond.near2, fx: { norr1: 1 } },
+    { n: 'Grisly Trophy', m: 'f', r: 'ad', eq: 1, if: c => tokUsed(c.o || {}, 'ncgt'), fx: { fatk: -1 } },
+    { key: 'ncgt', n: 'Grisly Trophy', m: 'f', r: 'ad', eq: 1, if: c => !tokUsed(c.o || {}, 'ncgt') && ownOps(c.s).some(o => tokUsed(o, 'ncgt')), ask: 'the enemy operative is visible to and within 2" of the operative with the Grisly Trophy token', fx: { fatk: -1 } },
+    { key: 'ncgt', n: 'Grisly Trophy', m: 's', r: 'd', eq: 1, if: c => ownOps(c.s).some(o => tokUsed(o, 'ncgt')), ask: 'the enemy operative is visible to and within 2" of the operative with the Grisly Trophy token', fx: { fatk: -1 } },
+  ],
+  btns: [
+    {
+      k: 'ncwe',
+      n: 'We Have Come For You',
+      per: 'act',
+      lab: 'We Have Come For You: D3 damage to an enemy operative within control range',
+      if: a => !a.ca && !a.int && a.acts.length === 1 && a.acts[0][0] === 'chg' && ployOn(a.s, 'We Have Come For You'),
+      do: (a, o) => (harmAsk('ncwe', a.s, o), ''),
+    },
+    fbStop('ncsn', 'Chain Snare', s => ownOps(s), (a, s) => {
+      a.ncFb = 1;
+      onceDo(s, 'ncsn');
+    }, { if: (a, s) => eqHas(s, 'Chain Snare') && onceTP(s, 'ncsn') !== g().tp && !a.ncFb }),
+    {
+      k: 'ncob',
+      n: 'Poison Objective',
+      foe: 1,
+      t: 'It contests an objective marker with a Terrorchem token (after its action): it gains the token and suffers 2D3 damage.',
+      if: (a, o, s) => ncObj(s).length > 0 && !(o.tok || {}).terr && !o.inc,
+      pick: (a, o, s) => ncObj(s).map(i => [i, opMkName(i)]),
+      do: (a, o, v, s) => {
+        g().ncO[s] = ncObj(s).filter(i => i !== +v);
+        harmAsk('ncpo', s, null, { c: [a.s, a.id], fix: 1, m: +v });
+        return '';
+      },
+    },
+  ],
+  hints: [
+    { n: 'Icon Bearer', op: ['ncve'], t: 'its APL counts as 1 higher for the control of markers.' },
+    { n: 'We Have Come For You', if: (a, o) => ployOn(a.s, 'We Have Come For You') && !a.ca && !a.acts.length, t: 'D3 damage if its first action is the Charge action.' },
+  ],
+  hooks: {
+    rd: s =>
+      isNc(s) && !gbNpo(s) && opTpl(s, 'ncvi')
+        ? [
+            rdDie(s, {
+              k: 'ncpr',
+              n: 'Prescience',
+              info: 'kw|presc',
+              die: 3,
+              t: 'The Visionary gains D3 Prescience points for this Turning Point.',
+              say: r => `${r} Prescience point${r > 1 ? 's' : ''}`,
+              do: r => {
+                (g().ncP = g().ncP || [0, 0])[s] = r;
+                ncPort(s);
+              },
+            }),
+          ]
+        : [],
+    deploy: () => [0, 1].filter(isNc).forEach(ncPort),
+    endtp: () => {
+      g().ncP = [0, 0];
+      [0, 1].filter(isNc).forEach(ncPort);
+    },
+    start: (a, o) => {
+      const G = g();
+      if (a.ca) return;
+      const x = G.ops[a.s].find(y => y.ncvx);
+      if (x) {
+        a.ncvx = x.id;
+        delete x.ncvx;
+      }
+      if ((o.tok || {}).terr) d3Add(a, { k: 'ncte', lab: 'Terrorchem: D3 damage' });
+    },
+    unact: a => a.ncvx && (opAt(a.s, a.ncvx).ncvx = 1),
+    d3: (a, o, q, r) => {
+      if (q.k !== 'ncte') return false;
+      const w0 = o.w;
+      harmDmg(a.s, o, r, 'Terrorchem');
+      a.bk.hurt = (a.bk.hurt || 0) + w0 - o.w;
+      a.rpM = `Terrorchem: ${r} damage.`;
+      if (o.inc) a.d3s = [];
+      return true;
+    },
+    pickWhy: (s, o) => (o.ncvx ? 'Vox Scream: not in this activation' : ''),
+    pickH: t => (isNc(t) ? ncForeHtml(t) : t < 2 && isNc(1 - t) ? ncVoxHtml(1 - t, t) : ''),
+    actWhy: (a, o, k) => (k === 'fb' && a.ncFb ? 'Chain Snare' : tokUsed(o, 'ncfl') && LMRE.test(k) ? 'Flay Them Alive' : ''),
+    foe: a => {
+      const s = foeSides(a.s, a.ctrl).find(f => f < 2 && isNc(f) && !gbNpo(f) && eqHas(f, 'Comms Jammers') && ownOps(f).length);
+      return s == null ? '' : `<p class="hint"><b>Comms Jammers</b>${nib('Comms Jammers', s)}: within 3" of an operative of ${esc(pname(s))} its APL cannot be raised.</p>`;
+    },
+    ploy: (s, n, back) => {
+      const G = g(),
+        p = !back && n === 'Proclivity for Murder' && isNc(s) && (G.pend || []).find(x => x.k === 'ploy' && x.s === s && x.n === n);
+      if (!p) return;
+      G.pend.splice(G.pend.indexOf(p), 1);
+      tmFree(s, opAt(s, p.op), n);
+    },
+    /* after its move the control range of the active operative is asked again */
+    freed: a => a.int.n === 'Proclivity for Murder' && a.int.act && a.int.act.id == a.id && (a.int.act.cr = null),
+    shot: (att, o, as, ds, A, X, t) => {
+      if (X.ih) ncUsePort(ds, o);
+      if (!isNc(as) || !att || !isTeamOp(att)) return;
+      if (ncTerr(D().aw) && as !== ds && !o.inc && ((X.hitC && X.E.cd) || A.dev)) harmTok(as, o, 'terr'), tokUse(o, 'terr');
+      if (o.inc && as !== ds && t && D().cond.near2) t.ncgt = att.id;
+    },
+    fought: (F, A0, D0) =>
+      [
+        [0, A0, D().aw, D0, D().as],
+        [1, D0, D().dw, A0, D().ds],
+      ].forEach(([i, o, w, x, s]) => {
+        if ((F.ihs || [])[i]) ncUsePort(s, o);
+        if (o && x && !x.inc && isNc(s) && isTeamOp(o) && ncTerr(w) && ((F.cr || [])[i] || F.log.some(l => l.s === i && l.k === 'dev' && l.d > 0))) tokUse(x, 'terr');
+      }),
+    fired: (a, d, t) => ncFired(a, d, t),
+    pend: (p, i) =>
+      p.tq === 'ncpo'
+        ? `<h3 style="color:${col(p.s)}">${esc(pname(p.s))}: Poison Objective${nib('Poison Objective', p.s)}</h3><p class="sm">Which objective marker that the Fearmonger controls gains the Terrorchem token? No enemy operative is within its control range.</p><div class="acts">${ncFreeObj(p.s)
+            .map(m => `<button data-a="f:pend" data-i="${i}" data-v="${m}">${esc(opMkName(m))}</button>`)
+            .join('')}</div>`
+        : p.tq === 'ncgt'
+          ? `<h3 style="color:${col(p.s)}">${esc(pname(p.s))}: Grisly Trophy${nib('Grisly Trophy', p.s)}</h3><p class="sm">${esc(opAt(p.s, p.op).name)} has incapacitated an enemy operative within 2". Once per battle it can gain the Grisly Trophy token.</p><div class="row"><button class="pri" data-a="f:pend" data-i="${i}">Grisly Trophy token</button><button data-a="f:pendx" data-i="${i}">Not now</button></div>`
+          : '',
+    pendDo: (p, t) => {
+      if (p.tq === 'ncpo') {
+        const G = g();
+        (G.ncO = G.ncO || [[], []])[p.s] = ncObj(p.s).concat(+t.dataset.v);
+        log(`Poison Objective: ${opMkName(+t.dataset.v)}`);
+        return true;
+      }
+      if (p.tq !== 'ncgt') return false;
+      onceDo(p.s, 'ncgt');
+      tokUse(opAt(p.s, p.op), 'ncgt');
+      log(`${opAt(p.s, p.op).name}: Grisly Trophy token`);
+      return true;
+    },
+    click: (k, t) => ncClick(k, t),
+  },
+});
+/* ================= CODE ================= */
+/* G.ncP[s] = Prescience points;   G.ncO[s] = objective markers with a Terrorchem token;   G.ncV = {s, id}: Vox Scream waits for its D6, G.ncVn[s] = how often it was used;
+   o.ncvx = Vox Scream: cannot be activated in this activation;   a.ncvx = the operative that was affected when this activation began;   a.ncFb = Chain Snare;   t.ncgt = kill of a shot within 2" */
+const isNc = s => isT(s, 'nemesis-claw');
+const ncPts = s => (opTpl(s, 'ncvi') ? ((g() || {}).ncP || [])[s] || 0 : 0);
+const ncTerr = w => (w.x || []).includes('Terrorchem');
+const ncObj = s => ((g() || {}).ncO || [])[s] || [];
+const ncFreeObj = s => opAll().filter(i => !ncObj(s).includes(i));
+const ncWeak = x => !!x && (isInj(x) || x.mw < 8);
+/* ADEPTUS ASTARTES: the Imperial kill teams of Space Marines */
+const ncAst = (s, o) => !!o && isTeamOp(o) && ['angel-of-death', 'deathwatch', 'legion-of-the-damned', 'phobos-strike-team', 'scout-squad', 'wolf-scouts'].includes(teamOf(s));
+/* the enemy operative of the attack, seen from the Nemesis Claw: [player, operative] */
+const ncEnemy = () => (isNc(D().as) ? [D().ds, dOp(1)] : [D().as, dOp(0)]);
+const ncImp = ([s, o]) => facOf(s, o) === 'IMPERIUM';
+/* Portent works like the Iron Halo of a Captain, but costs a point and is there again in the next Turning Point: ihU = not possible now */
+function ncPort(s) {
+  const o = g().ops[s].find(x => x.tpl === 'ncvi');
+  if (o) o.ihU = ncPts(s) && onceTP(s, 'ncpor') !== g().tp ? 0 : 1;
+}
+function ncSpend(s, k, n) {
+  const G = g();
+  G.ncP[s]--;
+  onceDo(s, k);
+  log(`${pname(s)}: ${n}, 1 Prescience point spent (${G.ncP[s]} left)`);
+  ncPort(s);
+}
+const ncUsePort = (s, o) => o && o.tpl === 'ncvi' && isNc(s) && ((g().ncP || [])[s] || 0) > 0 && ncSpend(s, 'ncpor', 'Portent');
+/* Disconcerting Mimicry: one action with three options, each once per battle */
+function ncMim(k, f) {
+  return {
+    why: a => (/^ua:ncm/.test(a.acts.map(x => x[0]).find(x => /^ua:ncm/.test(x)) || '') ? 'already performed' : onceTP(a.s, k) ? 'once per battle' : ''),
+    to: a => foeOps(a.s, a.ctrl),
+    do: (a, o, x) => {
+      onceDo(a.s, k);
+      return `Disconcerting Mimicry: ${f(o, x)}`;
+    },
+  };
+}
+function ncFired(a, d, t) {
+  if (!a) return;
+  const raw = (s, id) => (g().ops[s] || []).find(o => o.id == id),
+    trophy = (s, o) => eqHas(s, 'Grisly Trophy') && !onceTP(s, 'ncgt') && o && !o.inc && abPend('tm', s, 'Grisly Trophy', '', { tq: 'ncgt', op: o.id });
+  if (t.ncgt) return void trophy(a.s, raw(a.s, t.ncgt));
+  fgtKills(a, d, t).forEach(([s, o]) => {
+    if (!isNc(s)) return;
+    if (o.tpl === 'ncsk' && onceTP(s, 'ncfl') !== g().tp && foeOps(s).length) harmAsk('ncfl', s, o);
+    trophy(s, o);
+  });
+}
+/* ---------- while the next operative is selected ---------- */
+const ncForeHtml = s =>
+  ncPts(s) && onceTP(s, 'ncfo') !== g().tp && !gbNpo(s)
+    ? `<div class="box"><div class="row nwr"><button data-a="f:ncfo" data-s="${s}">Foreboding: skip this activation (1 Prescience point)</button>${nib('Foreboding', s)}</div></div>`
+    : '';
+const ncVoxCost = s => ((ployBy(s, 'Vox Scream') || {}).c || 0) * 1 + ((g().ncVn || [])[s] || 0);
+/* s = Nemesis Claw, t = the player who selects an operative */
+function ncVoxHtml(s, t) {
+  const G = g(),
+    x = ployBy(s, 'Vox Scream'),
+    L = readyNow(t);
+  if (gbNpo(s) || !x || G.used[s][x.id] || G.cp[s] < ncVoxCost(s) || L.length < 2 || !ownOps(s).length) return '';
+  const v = G.ncV && G.ncV.s === s && G.ncV.tp === G.tp && L.find(o => o.id == G.ncV.id),
+    h = `<div class="box" style="border-color:${col(s)}"><h3 style="color:${col(s)}">${esc(pname(s))}: Vox Scream (${ncVoxCost(s)}CP)${nib('Vox Scream', s)}</h3>`;
+  return v
+    ? `${h}<p class="sm">${esc(v.name)}, APL ${aplOf(t, v)}: a higher D6 stops its activation, otherwise the CP is refunded.</p><div class="d3b"><button class="pri" data-a="f:ncvr" data-s="${s}" data-v="r">🎲 Roll D6</button><span class="sm mut">or real dice:</span>${[1, 2, 3, 4, 5, 6].map(n => `<button class="mini" data-a="f:ncvr" data-s="${s}" data-v="${n}">${n}</button>`).join('')}</div><div class="row"><button data-a="f:ncvo" data-s="${s}" data-id="">Cancel</button></div></div>`
+    : `${h}<p class="sm">${esc(pname(t))} would activate one of these operatives, and it is visible to one of yours:</p><div class="acts">${L.map(o => `<button data-a="f:ncvo" data-s="${s}" data-id="${esc(o.id)}">${esc(o.name)}<i>APL ${aplOf(t, o)}</i></button>`).join('')}</div></div>`;
+}
+function ncClick(k, t) {
+  if (!/^nc(fo|vo|vr)$/.test(k)) return false;
+  const G = g(),
+    s = +t.dataset.s;
+  if (G.act || G.step !== 'fire' || fireMode() !== 'pick') return false;
+  if (k === 'ncfo') {
+    if (G.turn !== s || !ncForeHtml(s)) return false;
+    push();
+    ncSpend(s, 'ncfo', 'Foreboding');
+    passTurn(s);
+    return true;
+  }
+  if (k === 'ncvo') {
+    push();
+    G.ncV = t.dataset.id ? { s, id: t.dataset.id, tp: G.tp } : null;
+    return true;
+  }
+  const o = G.ncV && opAt(1 - s, G.ncV.id),
+    x = ployBy(s, 'Vox Scream');
+  if (!o || G.used[s][x.id]) return false;
+  push();
+  const r = t.dataset.v === 'r' ? d6() : +t.dataset.v,
+    c = r > aplOf(1 - s, o) ? ncVoxCost(s) : 0;
+  G.ncV = null;
+  G.used[s][x.id] = 1;
+  G.paid = G.paid || [{}, {}];
+  G.paid[s][x.id] = { c };
+  if (c) {
+    G.cp[s] -= c;
+    (G.ncVn = G.ncVn || [0, 0])[s]++;
+    o.ncvx = 1;
+  }
+  log(`${pname(s)}: Vox Scream on ${o.name}, D6 = ${r}, ${c ? 'it cannot be activated in this activation' : 'no effect, CP refunded'}`);
+  return true;
+}
+/* teams/murderwing: Murderwing: datacards, ploys, equipment; BOOST and BOOST actions, Boons of Damnation (Damnation points), Challenge token, Slice the Veil (operative in the warp), Malicious Narcissism, Murderous Descent */
+const MWCS = ['Chainsword', 'M', 5, 3, 4, 5, ''],
+  MWPF = ['Power fist', 'M', 4, 3, 5, 7, 'Brutal, Shock'],
+  MWPW = ['Power weapon', 'M', 5, 3, 4, 6, 'Lethal 5+'];
+addTeam('murderwing', {
+  data: {
+    arch: ['Recon', 'Seek & Destroy'],
+    size: 6,
+    sel: '1 Chaos Lord and 5 other operatives. Only Raptors can be taken more than once. No more than two plasma pistols, plasma guns and meltaguns together.',
+    legal: roster => {
+      const n = roster.filter(r => loHas(r).some(x => /^(Plasma pistol|Plasma gun|Meltagun)$/.test(x))).length;
+      return n > 2 ? [[`${n} plasma pistols, plasma guns and meltaguns, no more than 2 are allowed.`, 0]] : [];
+    },
+    ops: [
+      {
+        k: 'mwlo',
+        n: 'Chaos Lord',
+        apl: 3,
+        mv: 6,
+        sv: 3,
+        w: 15,
+        base: 40,
+        lead: 1,
+        lo: [
+          [['Bolt pistol', 'Plasma pistol'], ['Lightning claw', 'Power fist', 'Power weapon']],
+          [['Relic lightning claws']],
+        ],
+        wp: [BP, PP, PS, ['Lightning claw', 'M', 5, 3, 4, 5, 'Lethal 5+, Rending'], MWPF, MWPW, ['Relic lightning claws', 'M', 5, 3, 4, 6, 'Ceaseless, Lethal 5+, Rending']],
+        ab: [
+          ['Path to Damnation', 'It starts the battle with 1 Damnation point. Once per action it can attempt to use a Boon of Damnation: roll a D6. Higher than its points: the Boon works, then it gains 1 point. Equal: no effect. Lower: it suffers damage equal to its points instead. With 6 points the Boon works without a roll.'],
+          ['Boons of Damnation', 'When an attack dice inflicts 3 or more damage on it: ignore as much damage as it has Damnation points. Or, when it strikes in a fight: as much additional damage as it has Damnation points.'],
+        ],
+      },
+      {
+        k: 'mwcp',
+        n: 'Champion',
+        apl: 3,
+        mv: 6,
+        sv: 3,
+        w: 14,
+        base: 32,
+        lo: [
+          [
+            ['Bolt pistol', 'Plasma pistol'],
+            ['Power fist', 'Power weapon'],
+          ],
+        ],
+        wp: [BP, PP, PS, MWPF, MWPW],
+        ab: [
+          ['Chaos Champion', 'STRATEGIC GAMBIT: one enemy operative gains your Challenge token (only one has it). When the Champion fights or retaliates against it, its melee weapons can have one of these weapon rules for the sequence: Balanced, Brutal, Punishing, Severe, Shock.'],
+          ['Path to Glory', 'When it incapacitates an enemy operative that has your Challenge token, you gain 1CP.'],
+        ],
+      },
+      {
+        k: 'mwcu',
+        n: 'Curseclaw',
+        apl: 3,
+        mv: 6,
+        sv: 3,
+        w: 14,
+        base: 32,
+        wp: [BP, ['Mutated claws', 'M', 5, 3, 4, 5, 'Rending']],
+        ab: [
+          ['Frenzied Attack', 'If it is incapacitated during a Fight action, it can strike the enemy operative of that fight with one of its unresolved successes before it is removed.'],
+          ['Snatch (1AP)', 'BOOST action (Fall Back or Reposition). Roll-off with one enemy operative in its BOOST ZONE, each adds its Wounds stat. If you win, set that operative up again within the BOOST ZONE or control range of the Curseclaw, not further away than before. If it is within control range, the move ends.'],
+        ],
+      },
+      {
+        k: 'mwde',
+        n: 'Depredator',
+        apl: 3,
+        mv: 6,
+        sv: 3,
+        w: 14,
+        base: 32,
+        wp: [BP, ['Great chainaxe', 'M', 5, 4, 5, 7, 'Brutal']],
+        ab: [
+          ['Horrifying Dismemberment', 'When it incapacitates an enemy operative while fighting or retaliating: one other enemy operative visible to and within 3" of either of them has −1 APL until the end of its next activation.'],
+          ['Carving Blow (1AP)', '2D3 damage to each other operative visible to and within 2" of it, friendly ones too. Not with a Conceal order, and not in the same activation as Slice from Above, Clawed Charge or two Fight actions.'],
+        ],
+      },
+      {
+        k: 'mwhu',
+        n: 'Huntmaster',
+        apl: 3,
+        mv: 6,
+        sv: 3,
+        w: 14,
+        base: 32,
+        wp: [BP, MWPW],
+        ab: [
+          ['Pinned Prey', 'When an enemy operative would perform Fall Back within its control range (and no other enemy operative of it is there): roll 2D6, or 1D6 if its Wounds stat is higher. With any 4+ it cannot do so in this activation, no AP are spent.'],
+          ['Strike from Above (1AP)', 'BOOST action (Fall Back or Reposition): 2D3+1 damage to one enemy operative in its BOOST ZONE.'],
+        ],
+      },
+      {
+        k: 'mwra',
+        n: 'Raptor',
+        apl: 3,
+        mv: 6,
+        sv: 3,
+        w: 14,
+        base: 32,
+        multi: 1,
+        lo: [[['Bolt pistol', 'Plasma pistol']]],
+        wp: [BP, PP, PS, MWCS],
+        ab: [['Thrill of Flight', 'When it does a BOOST in its activation: changes to its APL stat are removed, and changes from being injured can be ignored until the end of the activation.']],
+      },
+      {
+        k: 'mwsh',
+        n: 'Shrieker',
+        apl: 3,
+        mv: 6,
+        sv: 3,
+        w: 14,
+        base: 32,
+        wp: [BP, MWCS],
+        ab: [
+          ['Modified Vox-casters', 'Enemy operatives within 3" of it need 1 additional AP for Pick Up Marker and mission actions. When one of them contests a marker, the total APL of the enemy counts as 1 lower for its control.'],
+          ['Shriek (1AP)', 'D3 damage and −1 APL until the end of its next activation, for one enemy operative visible to and within 6" of it, or in its BOOST ZONE (then it is a BOOST action). With enemy operatives within its control range only one of these. Not with a Conceal order.'],
+        ],
+      },
+      {
+        k: 'mwsk',
+        n: 'Skysear',
+        apl: 3,
+        mv: 6,
+        sv: 3,
+        w: 14,
+        base: 32,
+        lo: [[['Flamer', 'Meltagun', 'Plasma gun']]],
+        wp: [
+          BP,
+          ['Flamer', 'R', 4, 2, 3, 3, 'Range 8", Saturate, Torrent 2"'],
+          ['Meltagun', 'R', 4, 3, 6, 3, 'Range 6", Devastating 4, Piercing 2'],
+          ['Plasma gun (standard)', 'R', 4, 3, 4, 6, 'Piercing 1'],
+          ['Plasma gun (supercharge)', 'R', 4, 3, 5, 6, 'Hot, Lethal 5+, Piercing 1'],
+          FI,
+        ],
+        ab: [],
+      },
+      {
+        k: 'mwwt',
+        n: 'Warp Talon',
+        apl: 3,
+        mv: 6,
+        sv: 3,
+        w: 14,
+        base: 32,
+        wp: [['Lightning claws', 'M', 5, 3, 4, 5, 'Ceaseless, Lethal 5+, Rending']],
+        ab: [
+          [
+            'Slice the Veil',
+            'It can be set up in the warp. TP 1: when it is activated, place your Warp marker wholly within your territory and expend it. TP 2: when it is activated, set it up with any order wholly within your drop zone, or wholly within your territory contesting the marker. In that activation: two actions at most, and 4" of movement. Until the next Ready step it is obscured to operatives more than 3" from it.',
+          ],
+        ],
+      },
+    ],
+    fac: [
+      ['Jump Pack', 'BOOST: in Charge, Fall Back or Reposition during its activation, for one straight increment, an operative that is not underneath Vantage terrain is removed and set up again horizontally within x". x is part of the move distance. Not underneath Vantage terrain, and within control range of an enemy operative only with a Charge. A Charge with a BOOST has no more than 7" of movement.'],
+      ['Boost Actions', 'Performed during a Charge, Fall Back or Reposition, right after a BOOST, one per activation. BOOST ZONE = the area between the place where the BOOST began and the place where the operative was set up, measured horizontally. Operatives underneath Vantage terrain are not in it.'],
+      ['Astartes', 'During its activation each operative can perform two Shoot actions or two Fight actions. One of two Shoot actions has to be with a bolt pistol. Each operative can counteract regardless of its order.'],
+    ],
+    ast: { one: '^bolt pistol', t: 'a bolt pistol' },
+    ploys: [
+      ['Predators Above', 'S', 'At least 2" higher than the killzone floor, or after a BOOST in this activation: Balanced.'],
+      ['Cull the Weak', 'S', 'Punishing against enemy operatives that are 2" lower, wounded, or have a lower APL than normal.'],
+      ['Nightmare On High', 'S', 'Shot at while 2" higher than the floor, or after a BOOST in this Turning Point: re-roll one defence dice.'],
+      ['Instil Fear', 'S', 'While fighting, Normal Dmg of 3 or more inflicts 1 less damage on your operative.'],
+      ['Malicious Narcissism', 'F', 'Your last ready operative: skip your activations while the opponent has more ready operatives.'],
+      ['Murderous Descent', 'F', 'After an enemy move below one of your operatives: it performs a free Charge against that operative.'],
+      ['Long Forgotten Honour', 'F', 'Critical success: instead of using it, end the fight and perform a free Fall Back of up to 3".'],
+      ['Wings of Darkness', 'F', 'A BOOST in Fall Back or Reposition goes 3" further, then no Shoot, Fight or Carving Blow in this Turning Point.'],
+    ],
+    eq: [
+      ['Bladefins', 'Your operatives can perform Slice from Above (1AP, BOOST action in Fall Back or Reposition): D3+1 damage to one enemy operative in the BOOST ZONE.'],
+      ['Clawed Armour', 'Your operatives can perform Clawed Charge (0AP, BOOST action in Charge): 1 damage to one enemy operative within control range, then the Charge ends.'],
+      ['Warp Fuel', 'Once per Turning Point, after an enemy operative has performed Fall Back in its activation: one of your operatives that was within its control range performs a free Reposition or Charge of up to 3".', { tp: 1 }],
+      ['Vox-casters', 'Once per Turning Point, one of your operatives can perform Vox-Cry (1AP): stun test for each enemy operative within 2", −1 APL on a 3+. Not with a Conceal order.', { tp: 1 }],
+    ],
+  },
+  tokens: [
+    { k: 'mwdp', f: 'mwD', n: 'Damnation points', t: 'For the Boons of Damnation: the D6 has to be higher than this number.', sym: 'skull', col: '#ff7d72', on: 'own', op: ['mwlo'], lv: ['0', '1', '2', '3', '4', '5', '6'], c: 'A', kw: 'kw|damn' },
+    { k: 'mwct', n: 'Challenge', t: 'The Champion can select a weapon rule against it, and you gain 1CP when it incapacitates it.', sym: 'aim', col: '#ff7d72', on: 'foe', c: 'A', bad: 1 },
+    { k: 'mwbo', n: 'BOOST', t: 'It did a BOOST in this Turning Point (Nightmare On High).', sym: 'wing', col: '#8fc7ff', on: 'own', tp: 1, c: 'R', kw: 'kw|boost' },
+    { k: 'mwwa', f: 'away', n: 'In the warp', t: 'It is not in the killzone. It is expended in the first Turning Point and arrives in the second one.', sym: 'hole', col: '#c9b6ff', on: 'own', op: ['mwwt'], c: 'A', get: (s, o) => !!o.away },
+    { k: 'mwob', n: 'Slice the Veil', t: 'Obscured to operatives more than 3" from it, until the next Ready step.', sym: 'cloud', col: '#c9b6ff', on: 'own', op: ['mwwt'], tp: 1, c: 'A' },
+    eqTok('mwwf', 'Warp Fuel', 'WF', '#ff9a5c'),
+    eqTok('mwvo', 'Vox-casters', 'VC', '#b8e0ff'),
+  ],
+  markers: [
+    {
+      k: 'mwwm',
+      n: 'Warp marker',
+      sh: 'Warp',
+      t: 'In the second Turning Point the Warp Talon can be set up contesting this marker.',
+      sym: 'hole',
+      col: '#c9b6ff',
+      r: 1,
+      ask: 1,
+      h: 'wholly within your territory',
+      on: s => !!((g() || {}).mwW || [])[s],
+      info: 'a|murderwing|mwwt|0',
+    },
+  ],
+  PLOYX: {
+    'Predators Above': {
+      k: 'Balanced from above, and in an activation with a BOOST.',
+      e: ['Until the end of the TP, when one of your operatives is at least 2" higher than the killzone floor, its weapons have Balanced.', 'When one of your operatives does a BOOST, its weapons have Balanced until the end of that activation.'],
+      m: 'sf',
+      r: 'ad',
+      dn: 'Balanced.',
+    },
+    'Cull the Weak': {
+      k: 'Punishing against weakened or lower enemy operatives.',
+      e: ['Until the end of the TP, when one of your operatives is shooting or fighting, its weapons have Punishing if the enemy operative is at least 2" lower than it, has a lower APL stat than normal, or was wounded at the start of the activation or counteraction.'],
+      m: 'sf',
+      r: 'a',
+      dn: 'Punishing.',
+    },
+    'Nightmare On High': {
+      k: 'Re-roll one defence dice.',
+      e: ['Until the end of the TP, when an operative is shooting one of your operatives that is at least 2" higher than the killzone floor or did a BOOST in this TP: you can re-roll one of your defence dice.'],
+      m: 's',
+      r: 'd',
+      dn: 'You can re-roll one defence dice.',
+    },
+    'Instil Fear': {
+      k: 'Less damage while fighting.',
+      e: ['Until the end of the TP, when one of your operatives is fighting, Normal Dmg of 3 or more inflicts 1 less damage on it.'],
+      m: 'f',
+      r: 'a',
+      dn: 'Normal Dmg of 3 or more: 1 less.',
+    },
+    'Malicious Narcissism': {
+      k: 'Wait with your last ready operative.',
+      w: 'When it is your turn to activate, and only one of your operatives is ready (not one in the warp).',
+      e: ['Until the end of the TP you can skip your activation whenever you have fewer ready operatives than your opponent. You cannot counteract before this operative is expended.'],
+    },
+    'Murderous Descent': {
+      k: 'One of your operatives performs a free Charge action against it.',
+      w: 'When an enemy operative ends Charge, Dash, Fall Back or Reposition within 3" horizontally and more than 2" lower than one of your operatives.',
+      e: ['Interrupt that activation: your operative performs a free Charge action that ends within control range of that enemy operative. If this is not possible, the ploy is not used (Undo).'],
+    },
+    'Long Forgotten Honour': {
+      k: 'End the fight and perform a free Fall Back of up to 3".',
+      w: 'When one of your operatives is fighting or retaliating and you resolve a critical success.',
+      e: ['Instead of striking or blocking, end the sequence. All remaining attack dice are discarded. Your operative performs a free Fall Back of up to 3", even if it has performed an action that prevents this. Then the Fight action ends.'],
+      m: 'f',
+      r: 'ad',
+      dn: 'The fight ends, free Fall Back of up to 3".',
+    },
+    'Wings of Darkness': {
+      k: 'This BOOST goes up to 3" further.',
+      w: 'When one of your operatives does a BOOST in Fall Back or Reposition. Not in the first TP.',
+      e: ['Set it up up to 3" further away with that BOOST, in addition to its move distance.', 'It cannot perform Shoot, Fight or Carving Blow until the next TP.'],
+    },
+  },
+  MOM: {
+    'Malicious Narcissism': { at: 'pick', if: s => (ready(s).length === 1 && !ready(s)[0].away ? (ready(1 - s).length > 1 ? '' : 'Your opponent does not have more ready operatives') : 'Only with exactly one ready operative') },
+    'Murderous Descent': {
+      at: 'foe',
+      if: a => {
+        const x = a.acts[a.acts.length - 1];
+        return x && ['chg', 'dash', 'fb', 'rep'].some(k => sameAct(x[0], k)) ? '' : 'After a move of an enemy operative';
+      },
+    },
+    'Long Forgotten Honour': { at: 'strike', m: 'f', out: 1, if: () => (mwCrit() ? '' : 'Only for a critical success') },
+    'Wings of Darkness': { at: 'act', if: a => (!mwFresh(a) || mwMove(a) === 'chg' ? 'Right after a BOOST in Fall Back or Reposition' : g().tp < 2 ? 'Not in the first Turning Point' : '') },
+  },
+  FEX: {
+    Bladefins: ['Your operatives can perform the unique action Slice from Above (1AP).', 'BOOST action: during Fall Back or Reposition, right after a BOOST. One enemy operative in the BOOST ZONE suffers D3+1 damage.'],
+    'Clawed Armour': ['Your operatives can perform the unique action Clawed Charge (0AP).', 'BOOST action: during a Charge, right after a BOOST. One enemy operative within control range suffers 1 damage, then the Charge action ends.'],
+    'Warp Fuel': ['Once per TP, when an enemy operative ends Fall Back during its own activation:', 'one of your operatives that was within its control range at the start of that action performs a free Reposition or Charge of no more than 3".'],
+    'Vox-casters': ['Once per TP, one of your operatives can perform the unique action Vox-Cry (1AP), not with a Conceal order.', 'Each enemy operative within 2" of it takes a stun test: D6, on a 3+ it has −1 APL until the end of its next activation.'],
+  },
+  UACTT: [
+    ['mwsl', 'Slice from Above'],
+    ['mwcl', 'Clawed Charge'],
+    ['mwvx', 'Vox-Cry'],
+  ],
+  UACT: {
+    mwcu: [['mwsn', 'Snatch']],
+    mwde: [['mwcb', 'Carving Blow']],
+    mwhu: [['mwst', 'Strike from Above']],
+    mwsh: [
+      ['mwsk', 'Shriek'],
+      ['mwsz', 'Shriek (BOOST ZONE)'],
+    ],
+  },
+  UTX: {
+    mwsl: 'BOOST action, right after a BOOST in Fall Back or Reposition: one enemy operative in its BOOST ZONE suffers D3+1 damage.',
+    mwcl: 'BOOST action, right after a BOOST in a Charge: one enemy operative within its control range suffers 1 damage, then the Charge ends.',
+    mwvx: 'Once per Turning Point: each enemy operative within 2" of it takes a stun test, D6: −1 APL on a 3+, until the end of its next activation. Not with a Conceal order.',
+    mwsn: 'BOOST action, right after a BOOST in Fall Back or Reposition: one enemy operative in its BOOST ZONE. Each player rolls a D6 and adds the Wounds stat of the own operative. If the Curseclaw wins, it sets that operative up again within its BOOST ZONE or control range, not further away than before.',
+    mwcb: 'Each other operative visible to and within 2" of it suffers 2D3 damage, friendly ones too. Not with a Conceal order, nor in the same activation as Slice from Above, Clawed Charge or two Fight actions.',
+    mwst: 'BOOST action, right after a BOOST in Fall Back or Reposition: one enemy operative in its BOOST ZONE suffers 2D3+1 damage.',
+    mwsk: 'One enemy operative visible to and within 6" of it suffers D3 damage and has −1 APL until the end of its next activation. With enemy operatives within its control range only one of these. Not with a Conceal order.',
+    mwsz: 'The same as a BOOST action, right after a BOOST in Fall Back or Reposition: one enemy operative in its BOOST ZONE.',
+  },
+  UAX: {
+    mwsl: { near: 1, on: s => eqHas(s, 'Bladefins'), why: a => mwBoWhy(a) || (didAct(a, 'ua:mwcb') ? 'not with Carving Blow' : ''), do: (a, o) => (harmAsk('mwsl', a.s, o), '') },
+    mwcl: { near: 1, on: s => eqHas(s, 'Clawed Armour'), why: a => mwBoWhy(a, 1) || (didAct(a, 'ua:mwcb') ? 'not with Carving Blow' : ''), do: (a, o) => (harmAsk('mwcl', a.s, o), '') },
+    mwvx: {
+      near: 1,
+      on: s => eqHas(s, 'Vox-casters'),
+      why: (a, o) => (onceUsed(a.s, 'Vox-casters') ? 'once per Turning Point' : o.order === 'C' ? 'Conceal order' : ''),
+      do: (a, o) => {
+        onceSet(a.s, 'Vox-casters', 1);
+        harmAsk('mwvx', a.s, o);
+        return '';
+      },
+    },
+    mwsn: { near: 1, why: a => mwBoWhy(a), to: a => foeOps(a.s, a.ctrl), do: (a, o, x) => (abPend('tm', a.s, 'Snatch', '', { tq: 'mwsn', op: o.id, x: x.id, xs: sideOf(x) }), '') },
+    mwcb: {
+      near: 1,
+      why: (a, o) => (o.order === 'C' ? 'Conceal order' : didAct(a, 'ua:mwsl') ? 'not with Slice from Above' : didAct(a, 'ua:mwcl') ? 'not with Clawed Charge' : a.acts.filter(x => sameAct(x[0], 'fgt')).length > 1 ? 'not after two Fight actions' : noAtk(o) ? 'not after ' + noAtk(o) : ''),
+      do: (a, o) => (harmAsk('mwcb', a.s, o), ''),
+    },
+    mwst: { near: 1, why: a => mwBoWhy(a), do: (a, o) => (harmAsk('mwst', a.s, o), '') },
+    mwsk: { near: 1, why: (a, o) => (didAct(a, 'ua:mwsz') ? 'already performed' : o.order === 'C' ? 'Conceal order' : ''), do: (a, o) => (harmAsk('mwsk', a.s, o), '') },
+    mwsz: { near: 1, why: (a, o) => (didAct(a, 'ua:mwsk') ? 'already performed' : o.order === 'C' ? 'Conceal order' : mwBoWhy(a)), do: (a, o) => (harmAsk('mwsk', a.s, o), '') },
+  },
+  APE: { mwhd: ['Horrifying Dismemberment', 'A'], mwsk: ['Shriek', 'A'], mwvx: ['Vox-Cry', 'E'] },
+  LASTACT: {
+    'Murderous Descent': { team: 'murderwing', ploy: 1, live: 1, only: ['chg'], no: [], t: () => 'one free Charge action that ends within control range of the enemy operative that has moved.' },
+    'Long Forgotten Honour': { team: 'murderwing', ploy: 1, live: 1, only: ['fb'], no: [], t: () => 'one free Fall Back action of up to 3".' },
+    'Warp Fuel': { team: 'murderwing', ploy: 1, live: 1, only: ['rep', 'chg'], no: [], t: () => 'one free Reposition or Charge action of up to 3".' },
+  },
+  OPSQ: {
+    'Murderous Descent': {
+      t: 'Which operative performs the free Charge? It needs an Engage order, is within 3" horizontally of the enemy operative, and more than 2" higher.',
+      max: 1,
+      if: (s, o) => o.order === 'E',
+      do: (s, o) => (tmFree(s, o, 'Murderous Descent'), 'free Charge action'),
+    },
+  },
+  HARM: {
+    mwsl: { n: 'Slice from Above', i: 'fe|murderwing|Bladefins', t: 'One enemy operative within its BOOST ZONE suffers D3+1 damage.', who: 'foe', d: 3, p: 1, act: 1, hit: (p, s, o, r) => mwHit(p, s, o, r + 1) },
+    mwcl: { n: 'Clawed Charge', i: 'fe|murderwing|Clawed Armour', t: 'One enemy operative within its control range suffers 1 damage. The Charge has ended.', who: 'foe', hit: (p, s, o) => mwHit(p, s, o, 1) },
+    mwst: { n: 'Strike from Above', i: 'a|murderwing|mwhu|1', t: 'One enemy operative within its BOOST ZONE suffers 2D3+1 damage.', who: 'foe', d: 3, dn: () => 2, p: 1, act: 1 },
+    mwcb: { n: 'Carving Blow', i: 'a|murderwing|mwde|1', t: 'Each other operative visible to and within 2" of it suffers 2D3 damage, friendly ones too.', who: 'other', many: 1, d: 3, dn: () => 2, act: 1 },
+    mwsk: { n: 'Shriek', i: 'a|murderwing|mwsh|1', t: 'One enemy operative suffers D3 damage and has −1 APL until the end of its next activation.', who: 'foe', d: 3, act: 1, hit: (p, s, o, r) => (apeAdd(o, 'mwsk'), harmDo(p, s, o, r) + ', APL −1') },
+    mwvx: { n: 'Vox-Cry', i: 'fe|murderwing|Vox-casters', t: 'Each enemy operative within 2" of it takes a stun test: −1 APL on a 3+, until the end of its next activation.', who: 'foe', many: 1, d: 6, lab: (p, o) => `Stun test of ${o.name}: D6`, hit: (p, s, o, r) => (r > 2 ? (apeAdd(o, 'mwvx'), `D6 = ${r}, APL −1`) : `D6 = ${r}, no effect`) },
+    mwhd: { n: 'Horrifying Dismemberment', i: 'a|murderwing|mwde|0', t: 'One other enemy operative visible to and within 3" of the Depredator or of the incapacitated operative has −1 APL until the end of its next activation.', who: 'foe', no: 'Nobody in range', hit: (p, s, o) => (apeAdd(o, 'mwhd'), 'APL −1') },
+  },
+  FREEFX: {
+    'Slice the Veil': [['s', 'd', { obs: 1 }]],
+  },
+  rules: [
+    { n: 'Predators Above', m: 'sf', r: 'a', ploy: 1, act: 1, if: c => mwUp(c), fx: { wr: { bal: 1 } } },
+    { n: 'Predators Above', m: 'sf', r: 'ad', ploy: 1, if: c => !mwUp(c), ask: 'it is at least 2" higher than the killzone floor', fx: { wr: { bal: 1 } } },
+    { n: 'Cull the Weak', m: 'sf', r: 'a', ploy: 1, if: c => mwWeak(c), fx: { wr: { pun: 1 } } },
+    { n: 'Cull the Weak', m: 'sf', r: 'a', ploy: 1, if: c => !mwWeak(c), ask: 'the enemy operative is at least 2" lower than it', fx: { wr: { pun: 1 } } },
+    { n: 'Nightmare On High', m: 's', r: 'd', ploy: 1, if: c => tokUsed(c.o || {}, 'mwbo'), fx: { rr: ['mwno', 'one'] } },
+    { n: 'Nightmare On High', m: 's', r: 'd', ploy: 1, if: c => !tokUsed(c.o || {}, 'mwbo'), ask: 'it is at least 2" higher than the killzone floor', fx: { rr: ['mwno', 'one'] } },
+    { n: 'Instil Fear', m: 'f', r: 'a', ploy: 1, fx: { less: [3, 1, 0] } },
+    { n: 'Frenzied Attack', m: 'f', r: 'ad', op: ['mwcu'], fx: { fan: 1 } },
+    { n: 'Slice the Veil', m: 's', r: 'd', op: ['mwwt'], if: c => tokUsed(c.o, 'mwob'), ask: 'the enemy operative is more than 3" from it', fx: { obs: 1 } },
+    {
+      n: 'Chaos Champion',
+      m: 'f',
+      r: 'ad',
+      op: ['mwcp'],
+      if: c => tokUsed(c.x || {}, 'mwct'),
+      vars: [
+        ['bal', 'Balanced', { wr: { bal: 1 } }],
+        ['bru', 'Brutal', { wr: { bru: 1 } }],
+        ['pun', 'Punishing', { wr: { pun: 1 } }],
+        ['sev', 'Severe', { wr: { sev: 1 } }],
+        ['sho', 'Shock', { wr: { sho: 1 } }],
+      ],
+    },
+  ],
+  gambits: [
+    {
+      k: 'mwch',
+      n: 'Chaos Champion',
+      op: ['mwcp'],
+      t: 'Which enemy operative gains your Challenge token? It is taken from the one that has it now.',
+      pick: s => opPick(foeOps(s).filter(o => !tokUsed(o, 'mwct'))),
+      do: (s, v) => {
+        const L = g().ops.flat();
+        L.forEach(o => o.tok && delete o.tok.mwct);
+        const o = L.find(x => x.id == v);
+        tokUse(o, 'mwct');
+        return `${o.name}: Challenge token`;
+      },
+    },
+  ],
+  btns: [
+    fbStop('mwpp', 'Pinned Prey', s => [opTpl(s, 'mwhu')].filter(Boolean), a => (a.mwPp = 1), { who: 'your Huntmaster', if: a => !a.mwPp }),
+    {
+      k: 'mwfu',
+      n: 'Warp Fuel',
+      foe: 1,
+      t: (a, o) => `${o.name} has performed Fall Back. One of your operatives that was within its control range before can perform a free Reposition or Charge of up to 3":`,
+      if: (a, o, s) => !a.ca && onceLeft(s, 'Warp Fuel') && (a.acts[a.acts.length - 1] || [])[0] === 'fb',
+      pick: (a, o, s) => opPick(ownOps(s)),
+      do: (a, o, v, s) => {
+        onceSet(s, 'Warp Fuel', 1);
+        tmFree(s, opAt(s, v), 'Warp Fuel');
+        return '';
+      },
+    },
+    { k: 'mwvc', n: 'Modified Vox-casters', foe: 1, tog: 1, if: (a, o, s) => !a.int && !!opTpl(s, 'mwsh'), lab: 'Within 3" of the Shrieker: Pick Up Marker and mission actions cost 1 AP more' },
+  ],
+  hints: [
+    { n: 'Slice the Veil', if: a => a.mwV, t: 'no more than two actions and 4" of movement in this activation.' },
+    { n: 'Modified Vox-casters', op: ['mwsh'], t: 'the total APL of enemy operatives counts as 1 lower for the control of a marker that one of them contests within 3" of it.' },
+    { n: 'Wings of Darkness', if: (a, o) => noAtk(o) === 'Wings of Darkness', t: 'no Shoot, Fight or Carving Blow until the next Turning Point.' },
+  ],
+  hooks: {
+    cost: (a, k) => (k === 'mwcl' ? [0] : null),
+    setup: () => mwSetup(),
+    deploy: () => [0, 1].filter(isMw).forEach(s => g().ops[s].forEach(o => o.tpl === 'mwlo' && (o.mwD = 1))),
+    start: a => {
+      a.mwH = g().ops.flat().filter(o => o.w < o.mw).map(o => o.id);
+    },
+    ask: (a, o) => (o.away && isMw(a.s) && !a.ca ? { pre: 1, w: g().tp === 1 ? 'First place the Warp marker.' : 'First set it up.', h: mwWarp(a, o) } : null),
+    active: (a, o) => (isMw(a.s) && isTeamOp(o) && !a.ca && !a.int ? mwBoost(a, o) : ''),
+    actWhy: (a, o, k) => {
+      if (k === 'fb' && a.mwPp) return 'Pinned Prey';
+      if (!isMw(a.s) || !isTeamOp(o)) return '';
+      if (a.mwV && a.acts.length > 1) return 'Slice the Veil: two actions';
+      return k === 'fgt' && didAct(a, 'fgt') && didAct(a, 'ua:mwcb') ? 'not with Carving Blow' : '';
+    },
+    undid: a => {
+      if (a.mwI > a.acts.length) mwOff(a);
+    },
+    unact: a => a.mwI && mwOff(a),
+    less: (a, o, k, c) => (a.mwvc && LMRE.test(k) ? [c + 1] : null),
+    noApl: (a, o) => !!a && !!a.mwB && o.tpl === 'mwra',
+    injIgn: (s, o) => {
+      const a = g().act;
+      return o.tpl === 'mwra' && a && a.id == o.id && a.s === s && a.mwB ? 'Thrill of Flight' : '';
+    },
+    react: t => mwReact(t),
+    pickH: t => (isMw(t) && !gbNpo(t) && ployOn(t, 'Malicious Narcissism') && ready(t).length && ready(t).length < ready(1 - t).length ? `<div class="box"><div class="row nwr"><button data-a="f:mwna" data-s="${t}">Malicious Narcissism: skip this activation</button>${nib('Malicious Narcissism', t)}</div></div>` : ''),
+    ploy: (s, n, back, a, o) => {
+      if (!isMw(s) || !a || !o) return;
+      if (n === 'Wings of Darkness') back ? delete o.noAtk : (o.noAtk = { tp: g().tp, n });
+      const F = (D().res || {}).f;
+      if (n !== 'Long Forgotten Honour' || !F || !a.atk || back) return;
+      const i = D().as === s ? 0 : 1;
+      F.done = true;
+      F.pick = null;
+      F.log.push(`${n}: ${fNames()[i]} ends the fight.`);
+      Object.assign(a.atk, { st: 'fight', mwLF: [s, (dOp(i) || {}).id] });
+    },
+    freed: a => a.int.n !== 'Slice the Veil' && isMw(a.s) && a.int.act && (a.int.act.cr = null),
+    shot: (att, o, as) => att && isMw(as) && mwKill(as, att, o),
+    fired: (a, d, t) => {
+      fgtKills(a, d, t).forEach(([s, o, xs, x]) => {
+        if (!isMw(s)) return;
+        mwKill(s, o, x);
+        if (o.tpl === 'mwde' && foeOps(s).length) harmAsk('mwhd', s, o);
+      });
+      const l = t.mwLF && opAt(...t.mwLF);
+      if (l && !l.inc) tmFree(t.mwLF[0], l, 'Long Forgotten Honour');
+    },
+    pend: (p, i) => (p.tq === 'mwsn' ? mwSnatch(p, i) : ''),
+    pendDo: (p, t) => {
+      if (p.tq !== 'mwsn') return false;
+      const o = opAt(p.s, p.op),
+        x = opAt(p.xs, p.x),
+        r = t.dataset.v === 'r' ? [d6(), d6()] : null,
+        y = r ? r[0] + o.mw > r[1] + x.mw : t.dataset.v === 'y',
+        m = `${r ? `${r[0]} + ${o.mw} against ${r[1]} + ${x.mw}, ` : ''}${y ? x.name + ' is set up again' : 'no effect'}`;
+      log(`${o.name}: Snatch, ${m}`);
+      g().act.uaM = 'Snatch: ' + m;
+      if (y) {
+        posMove(x);
+        g().act.cr = null;
+      }
+      return true;
+    },
+    click: (k, t) => mwClick(k, t),
+  },
+});
+/* ================= CODE ================= */
+/* o.mwD = Damnation points;   o.away = 'in the warp';   G.mwW[s] = 1 while the Warp marker is in the killzone;   o.tok.mwbo = BOOST in this Turning Point;
+   a.mwB = BOOST in this activation, a.mwI = number of actions when it was entered (a BOOST action has to come right after it);   a.mwH = operatives that were wounded when the activation began;
+   a.mwV = it arrived from the warp;   a.mwPp = Pinned Prey;   t.mwD[side] = attempt to use a Boon in this action;   t.mwLF = Long Forgotten Honour: [player, operative] */
+const isMw = s => isT(s, 'murderwing');
+const mwMove = a => (a.mwI ? ['chg', 'fb', 'rep'].find(k => sameAct((a.acts[a.mwI - 1] || [])[0] || '', k)) : '') || '';
+const mwFresh = a => !!a.mwI && a.mwI === a.acts.length && !a.ca;
+const MWBA = /^ua:mw(sl|cl|sn|st|sz)$/;
+/* reason against a BOOST action; chg = the one that belongs to a Charge */
+const mwBoWhy = (a, chg) => (a.ca ? NOCA : a.acts.some(x => MWBA.test(x[0])) ? 'one BOOST action per activation' : !mwFresh(a) ? 'right after a BOOST' : !!chg !== (mwMove(a) === 'chg') ? (chg ? 'only in a Charge' : 'not in a Charge') : '');
+const mwUp = c => !c.side && !!c.a && !c.a.ca && !!c.a.mwB;
+const mwWeak = c => {
+  const a = g().act,
+    x = c.x;
+  return !!x && ((!!a && (a.mwH || []).includes(x.id)) || (!x.nem && aplOf(c.xs, x) < x.apl));
+};
+const mwCrit = () => {
+  const F = (D().res || {}).f,
+    x = F && F.tok[F.turn][F.pick];
+  return !!x && x.k === 'c';
+};
+/* the Champion has incapacitated the operative with the Challenge token */
+function mwKill(s, o, x) {
+  if (o.tpl !== 'mwcp' || !isTeamOp(o) || !x || !x.inc || !tokUsed(x, 'mwct')) return;
+  delete x.tok.mwct;
+  g().cp[s]++;
+  log(`${o.name}: Path to Glory, 1CP gained`);
+}
+function mwHit(p, s, o, r) {
+  const m = harmDo(p, s, o, r);
+  mwKill(p.s, opAt(p.s, p.op), o);
+  return m;
+}
+/* ---------- BOOST ---------- */
+function mwBoost(a, o) {
+  const x = (a.acts[a.acts.length - 1] || [])[0] || '',
+    k = ['chg', 'fb', 'rep'].find(y => sameAct(x, y));
+  if (a.mwB) return mwFresh(a) ? `<p class="hint"><b>BOOST</b>${nib('Jump Pack', a.s)}: ${k === 'chg' ? 'the Charge had no more than 7" of movement.' : 'now one BOOST action is possible.'}${o.tpl === 'mwra' ? ' <b>Thrill of Flight:</b> no changes to its APL and from being injured.' : ''}</p>` : '';
+  return k ? `<div class="row nwr" style="margin:8px 0"><button data-a="f:mwbo">It did a BOOST in this ${esc(ACTN[k] || 'move')}</button>${nib('Jump Pack', a.s)}</div>` : '';
+}
+function mwOff(a) {
+  const o = opAt(a.s, a.id);
+  delete a.mwB;
+  delete a.mwI;
+  if (o && o.tok) delete o.tok.mwbo;
+}
+const mwSnatch = (p, i) => {
+  const o = opAt(p.s, p.op),
+    x = opAt(p.xs, p.x),
+    b = (v, t, c) => `<button ${c ? 'class="pri"' : ''} data-a="f:pend" data-i="${i}" data-v="${v}">${t}</button>`;
+  return `<h3 style="color:${col(p.s)}">${esc(pname(p.s))}: Snatch${nib('Snatch', p.s)}</h3><p class="sm">Each player rolls a D6: ${esc(o.name)} adds ${o.mw}, ${esc(x.name)} adds ${x.mw}. Only a higher total of ${esc(o.name)} has an effect.</p><div class="row">${b('r', '🎲 Roll both D6', 1)}</div><div class="row"><span class="sm mut">Real dice:</span>${b('y', esc(o.name) + ' is higher')}${b('n', 'Not higher')}</div>`;
+};
+/* ---------- Boons of Damnation: [side of the fight, 1 = it suffers the damage] ---------- */
+function mwBoon(t) {
+  const R = D().res;
+  if (!R || !/^(res|strike)$/.test(t.st)) return null;
+  const v = atkVictimSide();
+  for (const i of [v, 1 - v]) {
+    const o = dOp(i),
+      s = i ? D().ds : D().as;
+    if (!o || o.tpl !== 'mwlo' || !isTeamOp(o) || gbNpo(s) || (t.mwD || [])[i]) continue;
+    if (i === v ? atkNum('three') : t.st === 'strike' && atkNum('any')) return { i, s, o, v: i === v };
+  }
+  return null;
+}
+function mwReact(t) {
+  const b = mwBoon(t);
+  if (!b) return [];
+  const n = b.o.mwD || 1,
+    say = b.v ? `ignore ${n} damage of ${t.st === 'strike' ? 'this strike' : 'one attack dice'}` : `${n} additional damage with this strike`,
+    B = (v, x, c) => `<button class="${c}" data-a="f:mwbn" data-s="${b.s}" data-v="${v}">${x}</button>`;
+  return [
+    {
+      s: b.s,
+      n: 'Boons of Damnation',
+      h: `<h3>${esc(pname(b.s))}: use a Boon of Damnation?${nib('Boons of Damnation', b.s)}</h3><p class="sm">${esc(b.o.name)}, ${n} Damnation point${n > 1 ? 's' : ''}: ${say}.${n < 6 ? ` The D6 has to be higher than ${n}, then it gains 1 point. Equal: no effect. Lower: it suffers ${n} damage.` : ' No roll with 6 points.'}</p>${
+        n < 6 ? `<div class="d3b">${B('r', '🎲 Roll D6', 'pri')}<span class="sm mut">or real dice:</span>${[1, 2, 3, 4, 5, 6].map(x => B(x, x, 'mini')).join('')}</div>` : `<div class="row">${B('6', 'Use it', 'pri')}</div>`
+      }`,
+    },
+  ];
+}
+function mwBoonDo(t, v) {
+  const b = mwBoon(t);
+  if (!b) return false;
+  push();
+  const o = b.o,
+    n = o.mwD || 1,
+    r = v === 'r' ? d6() : +v,
+    ok = n > 5 || r > n,
+    F = D().res.f,
+    N = 'Boons of Damnation';
+  (t.mwD = t.mwD || [0, 0])[b.i] = 1;
+  const m = ok ? (b.v ? `${n} damage ignored` : `${n} additional damage`) : r === n ? 'no effect' : `it suffers ${n} damage`;
+  log(`${o.name}: ${N}, ${n > 5 ? '' : `D6 = ${r}, `}${m}`);
+  if (ok) {
+    if (n < 6) o.mwD = n + 1;
+    if (F) F.bn = { n: N, d: b.v ? -n : n };
+    else ((D().fx.boon = D().fx.boon || [])[b.i] = [N, n, o.id]);
+    return true;
+  }
+  if (F) F.log.push(`${N}: D6 = ${r}, ${m}.`);
+  if (r === n) return true;
+  if (!F) {
+    hurt(o, n, N);
+    return true;
+  }
+  F.dmg[b.i] += n;
+  if ((b.i ? +D().dW : +D().aW) - F.dmg[b.i] <= 0) {
+    F.done = true;
+    F.pick = null;
+    t.st = 'fight';
+  }
+  return true;
+}
+/* ---------- Slice the Veil ---------- */
+const mwSetup = () =>
+  [0, 1]
+    .filter(s => isMw(s) && !gbNpo(s))
+    .map(s => {
+      const o = g().ops[s].find(x => x.tpl === 'mwwt' && !x.inc && isTeamOp(x));
+      return o ? `<div class="box" style="border-color:${col(s)}"><h3 style="color:${col(s)}">${esc(pname(s))}: where does ${esc(o.name)} start?${nib('Slice the Veil', s)}</h3><div class="acts">${[0, 1].map(w => `<button data-a="f:mwwa" data-s="${s}" data-v="${w}" class="${!!o.away === !!w ? 'on' : ''}" aria-pressed="${!!o.away === !!w}">${w ? 'In the warp<i>beside the killzone</i>' : 'In the killzone<i>set up as normal</i>'}</button>`).join('')}</div></div>` : '';
+    })
+    .join('');
+function mwWarp(a, o) {
+  if (g().tp === 1) return `<h4 class="ask">${esc(o.name)} is in the warp: place your Warp marker${nib('Slice the Veil', a.s)}</h4><p class="sm">Wholly within your territory. Then ${esc(o.name)} is expended. It arrives in the second Turning Point.</p><div class="row"><button class="pri" data-a="f:mwmk">Warp marker placed, expend ${esc(o.name)}</button></div>`;
+  return `<h4 class="ask">${esc(o.name)} arrives from the warp${nib('Slice the Veil', a.s)}</h4><p class="sm">Set it up wholly within your drop zone${((g().mwW || [])[a.s] && ', or wholly within your territory contesting your Warp marker') || ''}. Afterwards no more than two actions and 4" of movement in this activation.</p><div class="fch2">${['E', 'C'].map(v => `<button data-a="f:mwar" data-v="${v}"><b>${ordSym(v)} Set up with ${ORDN[v]}</b><span>${v === 'E' ? 'All actions allowed.' : 'No Charge, no Shoot (except Silent weapons).'}</span></button>`).join('')}</div>`;
+}
+function mwClick(k, t) {
+  const G = g(),
+    a = G.act,
+    o = a && actOp(),
+    s = +t.dataset.s,
+    v = t.dataset.v;
+  switch (k) {
+    case 'mwwa': {
+      const x = G.step === 'pre-deploy' && isMw(s) && G.ops[s].find(y => y.tpl === 'mwwt');
+      if (!x) return false;
+      push();
+      if (v === '1') {
+        x.away = 'in the warp';
+        delete x.at;
+      } else delete x.away;
+      log(`${x.name} starts ${v === '1' ? 'in the warp' : 'in the killzone'}`);
+      return true;
+    }
+    case 'mwmk':
+      if (!o || !o.away) return false;
+      push();
+      (G.mwW = G.mwW || [0, 0])[a.s] = 1;
+      log(`${o.name}: Warp marker placed, expended`);
+      endAct();
+      return true;
+    case 'mwar':
+      if (!o || !o.away || G.tp < 2) return false;
+      push();
+      delete o.away;
+      o.order = v;
+      (G.mwW = G.mwW || [0, 0])[a.s] = 0;
+      Object.assign(a, { mwV: 1, ok: 1, cr: null });
+      tokUse(o, 'mwob');
+      log(`${o.name} arrives from the warp`);
+      return true;
+    case 'mwbo':
+      if (!o || !isMw(a.s) || a.ca || a.mwB) return false;
+      push();
+      a.mwB = 1;
+      a.mwI = a.acts.length;
+      tokUse(o, 'mwbo');
+      if (o.tpl === 'mwra') o.ape = {};
+      log(o.name + ': BOOST');
+      return true;
+    case 'mwna':
+      if (a || G.turn !== s || !isMw(s)) return false;
+      push();
+      passTurn(s);
+      return true;
+    case 'mwbn':
+      return !!(a && a.atk) && mwBoonDo(a.atk, v);
+  }
+  return false;
 }
 /* core/boot: Start-up */
 /* ================= BOOT ================= */

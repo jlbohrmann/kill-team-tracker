@@ -11,6 +11,10 @@ const { EFFECTS, ALWAYS } = require('../effects.cjs'),
   { norm } = require('../duel.cjs');
 
 const TEXT = {
+  'nemesis-claw': {
+    'Icon Bearer': 'control of markers, decided on the table',
+    'Comms Jammers': 'distance on the table; a note in every enemy activation',
+  },
   legionary: {
     'Icon Bearer': 'control of markers, decided on the table',
   },
@@ -65,6 +69,7 @@ const TEXT = {
 };
 /* official token -> its name in the tracker, when it is another one */
 const TOKENS = {
+  'nemesis-claw': { 'Poison Objective token': 'Poison Objective Token 1' },
   raveners: { 'Poison token': 'Ravener Poison' },
   'tempestus-aquilons': { 'Drop marker': 'Drop Marker 1' },
   'vespid-stingwings': { 'Neutron Fallout marker': 'Neutron Fallout Marker 1' },

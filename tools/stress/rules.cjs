@@ -35,6 +35,7 @@ const WEAPON_RULES = [
 ];
 /* rules of single teams or datacards that are printed like weapon rules: name -> what they do */
 const TEAM_WEAPON_RULES = {
+  Terrorchem: {},
   'Siphon Life': 'regains wounds after the attack (stories/legionaries.cjs)',
   Poison: { token: 'poison', when: 'damage' }, // Raveners: only critical successes, own token
   Crush: {},

@@ -110,7 +110,7 @@ const ammoWp = (s, o, w) => {
   const t = tplOf(s, o);
   return !t || t.wp.some(x => x[0] === w.n);
 };
-const rrOpen = (grp, x) => !!x && atkOpenGrp(grp) && !x.auto && !x.rr && !x.off && !cursed(grp, x) && !(D().res.f && grp !== 'd');
+const rrOpen = (grp, x) => !!x && atkOpenGrp(grp) && !x.auto && !x.rr && !x.off && !cursed(grp, x) && !(x.v === 1 && grp !== 'd' && rVal(1 - rrSide(grp), 'norr1')) && !(D().res.f && grp !== 'd');
 /* can this rule re-roll this dice? fail = only fails */
 const rrFits = (grp, r, x) => rrOpen(grp, x) && (!r.v || x.v === r.v) && (!r.fail || rrCls(grp, x) === 'f');
 /* dice that count in this roll: cover saves can reduce the number of defence dice */

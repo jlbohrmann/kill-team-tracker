@@ -2,8 +2,9 @@
  "team": "nemesis-claw",
  "source": "https://wahapedia.ru/kill-team3/kill-teams/nemesis-claw/",
  "updated": "October 2026",
- "size": 5,
+ "size": 6,
  "pick": [
+  [1, ["Night Lord Visionary"]],
   [
    5,
    [

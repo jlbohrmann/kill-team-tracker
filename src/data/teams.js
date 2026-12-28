@@ -27,7 +27,10 @@ function parseWR(str) {
       let m;
       if ((m = t.match(/^Accurate (\d)/))) r.acc = +m[1];
       else if ((m = t.match(/^Lethal (\d)\+/))) r.leth = +m[1];
-      else if ((m = t.match(/^Devastating (\d)/))) r.dev = +m[1];
+      else if ((m = t.match(/^(\d+" )?Devastating (\d)/))) {
+        r.dev = +m[2];
+        if (m[1]) x.push(t);
+      }
       else if ((m = t.match(/^Piercing Crits (\d)/))) r.prcc = +m[1];
       else if ((m = t.match(/^Piercing (\d)/))) r.prc = +m[1];
       else if ((m = t.match(/^Limited (\d)/))) r.lim = +m[1];

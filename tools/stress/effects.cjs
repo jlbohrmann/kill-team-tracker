@@ -46,6 +46,11 @@ const ALWAYS = {
     'Warrior Instincts': x => x.op === 'vswa' && x.shoot && x.att && /blaster/.test(x.w.n) && { rules: { accurate: 1 } },
     'Neutron Charge': x => x.op !== 'vsdr' && x.shoot && x.att && /^Neutron/.test(x.w.n) && x.acts && x.acts.length && { rules: { piercing: 1 } },
   },
+  'nemesis-claw': {
+    'Tyrant of the Skinning Pits': x => x.op === 'ncsk' && x.fight && { dmg3: 1 },
+    'Appetite for Cruelty': x => x.op === 'ncsc' && x.fight && x.att && x.foeHurt && { rules: { lethal: 4 } },
+    'Cruel Tormenter': x => x.op === 'ncwa' && (x.att || x.fight) && (x.foeInjured || x.foeStat < 8) && { rules: { lethal: 5 } },
+  },
   legionary: {
     'Devastating Onslaught': x => x.op === 'lgbu' && x.fight && { noAssist: 1 },
     'Vicious Reflexes': x => x.op === 'lgsh' && x.fight && x.def && { firstResolve: 1 },
@@ -107,6 +112,9 @@ const AoD = 'angel-of-death',
   SC = 'scout-squad',
   WF = 'wolf-scouts',
   LG = 'legionary',
+  NC = 'nemesis-claw',
+  MW = 'murderwing',
+  MARINES = ['angel-of-death', 'deathwatch', 'legion-of-the-damned', 'phobos-strike-team', 'scout-squad', 'wolf-scouts'],
   mark = mk => ({ x: { mk } }),
   STORM = { game: { wfS: [1, 1] }, control: 'Elemental Storm', choice: 1 };
 const both = x => [Object.assign({ mode: 'fight', role: 'att' }, x), Object.assign({ mode: 'fight', role: 'def' }, x)];
@@ -315,8 +323,8 @@ const EFFECTS = [
   { team: LG, rule: 'Marks of Chaos', note: 'Nurgle', op: 'lggu', mode: 'shoot', role: 'def', ...mark('Nurgle'), control: 'Disgusting Vigour', own: [{ resist: { min: 3, on: 5, normal: 1 } }] },
   ...both({ team: LG, rule: 'Marks of Chaos', note: 'Nurgle', op: 'lggu', w: 'Fists', ...mark('Nurgle'), control: 'Disgusting Vigour', own: [{ resist: { min: 3, on: 5, normal: 1 } }] }),
   { team: LG, rule: 'Marks of Chaos', note: 'Tzeentch', op: 'lggu', w: 'Bolt pistol', mode: 'shoot', role: 'att', ...mark('Tzeentch'), control: 'Empyreal Guidance', own: [{ rules: { severe: 1 } }] },
-  { team: LG, rule: 'Marks of Chaos', note: 'Undivided', op: 'lggu', w: 'Bolt pistol', mode: 'shoot', role: 'att', ...mark('Undivided'), control: 'Vicious Reavers', reroll: 'val', as: 'Vicious Reavers|Ceaseless', choice: 1 },
-  ...both({ team: LG, rule: 'Marks of Chaos', note: 'Undivided', op: 'lggu', w: 'Fists', ...mark('Undivided'), control: 'Vicious Reavers', reroll: 'val', as: 'Vicious Reavers|Ceaseless' }),
+  { team: LG, rule: 'Marks of Chaos', note: 'Undivided', op: 'lggu', w: 'Bolt pistol', mode: 'shoot', role: 'att', ...mark('Undivided'), control: 'Vicious Reavers', reroll: 'value', as: 'Vicious Reavers|Ceaseless', choice: 1 },
+  ...both({ team: LG, rule: 'Marks of Chaos', note: 'Undivided', op: 'lggu', w: 'Fists', ...mark('Undivided'), control: 'Vicious Reavers', reroll: 'value', as: 'Vicious Reavers|Ceaseless' }),
   ...both({ team: LG, rule: 'Unleash Daemon', op: 'lgan', w: 'Daemonic claw', tok: { lgud: 1 }, own: [{ rules: { lethal: 5 }, dmg4: 1 }] }),
   { team: LG, rule: 'Unleash Daemon', op: 'lgan', mode: 'shoot', role: 'def', tok: { lgud: 1 }, own: [{ dmg4: 1 }] },
   { team: LG, rule: 'Blood for the Blood God', op: 'lggu', w: 'Fists', mode: 'fight', role: 'att', strat: ['Blood for the Blood God'], own: [{ firstStrike: 1 }] },
@@ -332,6 +340,26 @@ const EFFECTS = [
   { team: LG, rule: 'Tainted Rounds', op: 'lggu', w: 'Bolt pistol', mode: 'shoot', role: 'att', equip: 'Tainted Rounds', own: [{ rules: { rending: 1 } }], choice: 1 },
   { team: LG, rule: 'Chaos Talismans', op: 'lggu', w: 'Bolt pistol', mode: 'shoot', role: 'att', ...mark('Slaanesh'), equip: 'Chaos Talismans', game: { lgT: ['Slaanesh', 'Slaanesh'] }, own: [{ oneMore: 1 }], choice: 1 },
   { team: LG, rule: 'Malefic Blades', op: 'lggu', w: 'Malefic blade', mode: 'fight', role: 'att', equip: 'Malefic Blades', weapon: 1 },
+  /* ---------- Nemesis Claw ---------- */
+  { team: NC, rule: 'In Midnight Clad', op: 'ncgu', mode: 'shoot', role: 'def', c: { obscured: 0, near: 0 }, own: [{ obscured: 1 }], choice: 1 },
+  { team: NC, rule: 'Screecher', op: 'ncgu', mode: 'shoot', role: 'def', with: ['ncsc'], foeReroll: 1, choice: 1 },
+  ...both({ team: NC, rule: 'Screecher', op: 'ncsc', w: 'Lightning claws', foeReroll: 1 }),
+  { team: NC, rule: 'The Black Hunt', op: 'ncgu', w: 'Bolt pistol', mode: 'shoot', role: 'att', strat: ['The Black Hunt'], foeInjured: 1, reroll: 'one' },
+  ...both({ team: NC, rule: 'The Black Hunt', op: 'ncgu', w: 'Fists', strat: ['The Black Hunt'], foeInjured: 1, reroll: 'one' }),
+  { team: NC, rule: 'Preysight', op: 'ncgu', w: 'Bolt pistol', mode: 'shoot', role: 'att', strat: ['Preysight'], c: { conceal: 1, cover: 'light', near: 0, vantage: 0 }, own: [{ rules: { seekLight: 1 } }], choice: 1 },
+  { team: NC, rule: 'Death to the False Emperor', note: 'Adeptus Astartes', op: 'ncgu', w: 'Bolt pistol', mode: 'shoot', role: 'att', foeTeam: MARINES, fire: ['Death to the False Emperor'], late: 1, reroll: 'any' },
+  ...both({ team: NC, rule: 'Death to the False Emperor', note: 'IMPERIUM', op: 'ncgu', w: 'Fists', foeTeam: ['death-korps', 'tempestus-aquilons', 'sanctifiers'], fire: ['Death to the False Emperor'], late: 1, reroll: 'value' }),
+  ...both({ team: NC, rule: 'Grisly Trophy', op: 'ncgu', w: 'Fists', equip: 'Grisly Trophy', tok: { ncgt: 1 }, foe: [{ atk: -1 }] }),
+  { team: NC, rule: 'Grisly Trophy', op: 'ncgu', mode: 'shoot', role: 'def', equip: 'Grisly Trophy', tok: { ncgt: 1 }, foe: [{ atk: -1 }], choice: 1 },
+  /* ---------- Murderwing ---------- */
+  { team: MW, rule: 'Predators Above', op: 'mwra', w: 'Bolt pistol', mode: 'shoot', role: 'att', strat: ['Predators Above'], reroll: 'one', choice: 1 },
+  ...both({ team: MW, rule: 'Predators Above', op: 'mwra', w: 'Chainsword', strat: ['Predators Above'], reroll: 'one', choice: 1 }),
+  { team: MW, rule: 'Cull the Weak', op: 'mwra', w: 'Bolt pistol', mode: 'shoot', role: 'att', strat: ['Cull the Weak'], foeInjured: 1, own: [{ rules: { punishing: 1 } }] },
+  { team: MW, rule: 'Cull the Weak', note: '2" lower', op: 'mwra', w: 'Chainsword', mode: 'fight', role: 'att', strat: ['Cull the Weak'], own: [{ rules: { punishing: 1 } }], choice: 1 },
+  { team: MW, rule: 'Nightmare On High', op: 'mwra', mode: 'shoot', role: 'def', strat: ['Nightmare On High'], c: { cover: 'none' }, reroll: 'one', dice: 'd', choice: 1 },
+  { team: MW, rule: 'Nightmare On High', note: 'after a BOOST', op: 'mwra', mode: 'shoot', role: 'def', strat: ['Nightmare On High'], tok: { mwbo: 1 }, c: { cover: 'none' }, reroll: 'one', dice: 'd' },
+  { team: MW, rule: 'Instil Fear', op: 'mwra', w: 'Chainsword', mode: 'fight', role: 'att', strat: ['Instil Fear'], own: [{ nd3: 1 }] },
+  { team: MW, rule: 'Slice the Veil', op: 'mwwt', mode: 'shoot', role: 'def', tok: { mwob: 1 }, c: { obscured: 0, near: 0 }, own: [{ obscured: 1 }], choice: 1 },
 ];
 
 module.exports = { ALWAYS, always, EFFECTS };

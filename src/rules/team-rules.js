@@ -9,7 +9,7 @@
              noinj, nohit (changes of the Hit stat are ignored), rr [key, one | val | any], sv better Save, crit5, cov additional cover save (2: or a critical one instead), nosat, obs, noobs,
              n2c one normal success becomes a critical one, noprc, prcm Piercing 1 lower, shl Piercing 1 as Piercing Crits 1, bl2 blocks cancel two successes, duel, bs block before the normal order,
              l1 one normal success of the enemy inflicts 1 less damage in a fight, nohot the weapon loses Hot, drn [name, from this Normal Dmg, D6 needed, 'n'] 1 damage less on a D6, fs first strike of the attacker +1 (max. 7),
-             first the defender resolves first, f2n one failed save becomes a normal one if any save is critical, fan strike before it is removed, dbl second strike at once, agn another dice right after the first one, dodge, noass; for the enemy: fhit, fatk, norr no re-rolls of its attack dice, norrd of any dice }, t text instead of the automatic one }
+             first the defender resolves first, once then none of its other successes, norr1 the enemy cannot re-roll attack dice with a result of 1, f2n one failed save becomes a normal one if any save is critical, fan strike before it is removed, dbl second strike at once, agn another dice right after the first one, dodge, noass; for the enemy: fhit, fatk, norr no re-rolls of its attack dice, norrd of any dice }, t text instead of the automatic one }
              key: entries of the team with the same key share one box, kn = the name in it
              per 'tp' | 'battle' | 'act' with k: used up as soon as such an attack begins;   vars [[value, label, fx, if(c)]] instead of fx: one of them is selected (or none), on(c, value) when the attack begins
              Without its own entry in FREEFX the free mode takes fx from here; x = name of the variant there.
@@ -18,15 +18,18 @@
    btns    buttons in an activation: { k, n, op, if(a, o), t, lab, pick(a, o), do(a, o, v, s, r) = text, die, per 'act' | 'tp' | 'battle' | 'op' (operative, battle), foe: 1 on the enemy's operatives }
    OPSQ    question with several operatives: name of the ploy that asks it (or key for opsAsk) : { t text, max or d3: 1 (up to D3), who 'foe' or own ones, if(s, o), do(s, o) = text }
    hints   reminders in an activation: { n, op, if(a, o), t }
-   UAX     what a unique action does: key: { to(a, o) = operatives to choose from, do(a, o, x) = text, why(a, o) = reason against it, on(s, o) = condition for having it at all } */
+   UAX     what a unique action does: key: { to(a, o) = operatives to choose from, do(a, o, x) = text, why(a, o) = reason against it, on(s, o) = condition for having it at all, near: 1 = also with an enemy operative within control range } */
+/*         tog: 1 = the button is switched on and off for this activation (a[k]), without do
+   react   (hook) questions in the middle of an attack: [{ s player, n name, h html with buttons f:... }], asked before the Firefight Ploys of that stage */
 const RULES = {},
   GAMB = {},
   ABTN = {},
   HINT = {},
   UAX = {},
   OPSQ = {};
-/* operatives by their key: ignores one Normal Dmg dice once per battle; can strike before it is removed; better Hit with grenades */
+/* operatives by their key: ignores one Normal Dmg dice once per battle (IHP: another period, as text); can strike before it is removed; better Hit with grenades */
 const IHN = { cap: 'Iron Halo', her: 'Impending Apotheosis' },
+  IHP = {},
   GRENS = { aig: 1, bomb: 1, aqgr: 1 };
 /* ---------- effects on the dice ---------- */
 function rCtx(side) {
@@ -83,7 +86,7 @@ function rNotes(side, o, w) {
     const f = rFx(e, side),
       by = [];
     if (e.t) return L.push([e.n, rTxt(e.t, rCtx(side))]);
-    const wr = Object.entries(f.wr || {}).filter(([k]) => !w.r[k]);
+    const wr = Object.entries(f.wr || {}).filter(([k, v]) => !w.r[k] || (k === 'leth' && v < w.r[k]));
     if (wr.length) by.push('Weapon has ' + wr.map(([k, v]) => rname(k, v)).join(' and '));
     if (f.atk) by.push(`${f.atk > 0 ? '+' : '−'}${Math.abs(f.atk)} Atk`);
     if (f.dmg) by.push(`Normal Dmg +${f.dmg[0]}, Critical Dmg +${f.dmg[1]}`);
@@ -93,7 +96,8 @@ function rNotes(side, o, w) {
     if (f.noass) by.push('Enemy operatives cannot assist');
     if (f.drn) by.push(`Normal Dmg of ${f.drn[1]} or more: 1 less on a D6 of ${f.drn[2]}+`);
     if (f.fs) by.push('The first strike inflicts 1 more damage, up to 7');
-    if (f.first) by.push('It resolves the first attack dice');
+    if (f.first) by.push('It resolves the first attack dice' + (f.once ? ', then none of its other ones' : ''));
+    if (f.norr1) by.push('The enemy cannot re-roll attack dice with a result of 1');
     if (f.f2n) by.push('With a critical save, one failed save becomes a normal success');
     if (f.l1) by.push('One normal success inflicts 1 less damage on it');
     if (f.nohot && w.r.hot) by.push('The weapon does not have Hot');
@@ -227,6 +231,7 @@ function btnHtml(e, s, a, o) {
   const P = e.pick ? e.pick(a, o, s) : null,
     b = (v, n, i) => `<button data-a="f:abt" data-s="${s}" data-k="${e.k}" data-v="${esc(v)}">${esc(n)}${i ? `<i>${esc(i)}</i>` : ''}</button>`;
   if (P && !P.length) return '';
+  if (e.tog) return `<div class="row nwr" style="margin:8px 0"><button data-a="f:abt" data-s="${s}" data-k="${e.k}" class="${a[e.k] ? 'on' : ''}" aria-pressed="${!!a[e.k]}">${a[e.k] ? '✓ ' : ''}${esc(rTxt(e.lab, a, o, s))}</button>${nib(e.n, s)}</div>`;
   return P
     ? `<div class="box"><h3>${esc(e.n)}${nib(e.n, s)}</h3>${e.t ? `<p class="sm">${esc(rTxt(e.t, a, o, s))}</p>` : ''}<div class="acts">${P.map(x => b(...x)).join('')}</div></div>`
     : `<div class="row nwr" style="margin:8px 0">${b('', rTxt(e.lab, a, o, s) || e.n)}${nib(e.n, s)}</div>`;
@@ -241,7 +246,13 @@ function rActive(a, o) {
 const rFoe = (a, o) =>
   foeSides(a.s, a.ctrl)
     .filter(s => s < 2)
-    .map(s => (ABTN[teamOf(s)] || []).filter(e => e.foe && btnOk(e, s, a, o)).map(e => btnHtml(e, s, a, o)).join(''))
+    .map(s => {
+      const P = x => (momOf(s, x.n) || {}).at === 'foe' && !spent(s, x) && !ployWhen(s, x);
+      return (
+        (ABTN[teamOf(s)] || []).filter(e => e.foe && btnOk(e, s, a, o)).map(e => btnHtml(e, s, a, o)).join('') +
+        (!gbNpo(s) && S.cfg.p[s].ploys.some(x => x.t === 'F' && P(x)) ? `<div class="box" style="border-color:${col(s)}"><h3 style="color:${col(s)}">${esc(pname(s))}: Firefight Ploy possible now</h3>${ployBtns(s, 'F', P)}</div>` : '')
+      );
+    })
     .join('');
 function rClick(k, t) {
   const G = g(),
@@ -271,6 +282,11 @@ function rClick(k, t) {
   const o = actOp(),
     e = (ABTN[teamOf(s)] || []).find(x => x.k === t.dataset.k);
   if (!e || !btnOk(e, s, a, o)) return false;
+  if (e.tog) {
+    push();
+    a[e.k] = a[e.k] ? 0 : 1;
+    return true;
+  }
   const r = rqDie(e, s, t);
   if (r === true) return true;
   push();
@@ -328,6 +344,50 @@ const teamTok = (s, o) => alive(s).find(isTeamOp) === o;
 const eqTok = (k, n, sym, col) => ({ k, n, t: 'Used in this Turning Point.', sym, col, on: 'own', used: 1, c: 'E', get: (s, o) => onceUsed(s, n) && teamTok(s, o) });
 /* the APL stat of any operative now */
 const aplOf = (s, o) => (o.nem ? o.nem.ctl : frApl(g().act && g().act.id == o.id ? g().act : { s, acts: [] }, o));
+/* the player gives up the activation that would come now */
+function passTurn(s) {
+  log(`${pname(s)} skips the activation`);
+  g().turn = 1 - s;
+}
+/* a fight is over (hook fired): the operatives of teams in the game that have incapacitated somebody in it: [player, operative, side of the other one, the other one] */
+function fgtKills(a, d, t) {
+  const raw = (s, id) => (g().ops[s] || []).find(o => o.id == id),
+    A = a && [a.s, raw(a.s, a.id)],
+    B = [d.ds, raw(d.ds, d.dop)];
+  return a && t.k === 'fgt' ? [A.concat(B), B.concat(A)].filter(([s, o, , x]) => s < 2 && !gbNpo(s) && o && isTeamOp(o) && x && x.inc) : [];
+}
+/* button of an enemy rule that can stop a Fall Back action with any result of 4+: two D6, or one if the operative that wants to leave has a higher Wounds stat.
+   L(s) = the operatives that can use it, ok(a, s) = it worked */
+const fbStop = (k, n, L, ok, x) =>
+  Object.assign(
+    {
+      k,
+      n,
+      foe: 1,
+      per: 'act',
+      t: (a, o) => `${o.name} performs Fall Back within control range of ${rTxt((x || {}).who) || 'one of your operatives'}, and no other enemy operative is there:`,
+      pick: (a, o, s) =>
+        [
+          o.mw <= Math.max(...L(s).map(y => y.mw)) && ['2', '🎲 Roll 2D6', 'its Wounds stat is not higher'],
+          o.mw > Math.min(...L(s).map(y => y.mw)) && ['1', '🎲 Roll 1D6', 'its Wounds stat is higher'],
+          ['y', 'Real dice: any 4+'],
+          ['n', 'Real dice: no 4+'],
+        ].filter(Boolean),
+      do: (a, o, v, s) => {
+        const r = /\d/.test(v) ? Array.from({ length: +v }, () => d6()) : null,
+          y = r ? r.some(z => z > 3) : v === 'y';
+        if (y) ok(a, s);
+        return `${r ? 'D6 = ' + r.join(', ') + ', ' : ''}${y ? 'it cannot perform Fall Back in this activation, no AP spent' : 'no effect'}`;
+      },
+    },
+    { if: (a, o, s) => L(s).length > 0 && a.cr !== 0 && !didAct(a, 'fb') && !a.int && x.if(a, s) },
+  );
+/* Boons of Damnation for a shot: [name, damage that is ignored] while its target is the operative that has used it */
+const rBoon = side => {
+  const b = (dFx('boon') || [])[side],
+    o = dOp(side);
+  return b && o && b[2] == o.id ? b : null;
+};
 /* the enemy operatives that were incapacitated since this activation began */
 const downNow = a => foeSides(a.s, a.ctrl).flatMap(f => g().ops[f].filter(o => o.inc && !(a.inc0 || []).includes(o.id)));
 /* faction keyword of an operative: IMPERIUM, CHAOS, ... '' = not known */

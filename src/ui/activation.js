@@ -120,6 +120,7 @@ function uaPickHtml(a, o) {
 /* ---------- moment of each Firefight Ploy (own short versions of the official conditions) ----------
    at  moment: act = before or after an own action, start = before the first one, ca = when the player would counteract, pick = when the player would activate an operative, inc = own operative incapacitated,
        kill = own operative has incapacitated an enemy operative, after = asked by the hooks of the team with abPend('ploy', ...);
+       foe = between two actions of an enemy operative;
        in an attack (dice/attack.js): target, atk, def, res (damage of a shot), roll, roll2 (all dice final), strike (damage of a fight)
    by  a = the attacker uses it, d = the player whose operative is attacked; without by: both
    out in res and strike the side that inflicts the damage uses it, otherwise the one that suffers it
@@ -143,6 +144,7 @@ function ployWhen(s, x) {
   if (!M) return '';
   const w = (plx(s, x.n) || {}).w || '';
   if (M.at === 'ca') return !a && G.turn === s && !ready(s).length ? '' : 'When you would counteract';
+  if (M.at === 'foe') return a && !a.atk && !a.int && (a.ctrl != null ? a.ctrl : a.s) !== s ? (M.if ? M.if(a, actOp()) : '') : w || 'During the activation of an enemy operative';
   if (M.at === 'pick') return !a && G.turn === s && !nem() && G.step === 'fire' && fireMode() === 'pick' ? (M.if ? M.if(s) : '') : w || 'When it is your turn to activate an operative';
   if (M.at === 'inc' || M.at === 'kill' || M.at === 'after') return (G.pend || []).some(p => p.k === 'ploy' && p.s === s && p.n === x.n) ? '' : w || (M.at === 'inc' ? 'When one of your operatives is incapacitated' : 'When one of your operatives incapacitates an enemy operative');
   if (!a) return w || 'During an activation';
@@ -176,13 +178,14 @@ function abRx(t) {
     i = /^(res|strike)$/.test(t.st) ? atkVictimSide() : -1,
     o = i >= 0 && dOp(i),
     s = i >= 0 && atkVictim();
-  return o ? ABRX.filter(b => b.if(o) && !dOpt(i)[b.k] && !(F && F[b.f] && F[b.f][i]) && !(t.rx || {})[s + b.n(i)] && !(t.rx1 || {})[s + b.n(i)] && atkNum(b.num)).map(b => ({ s, ab: b.k, n: b.n(i), i, o, per: b.per })) : [];
+  return o ? ABRX.filter(b => b.if(o) && !dOpt(i)[b.k] && !(F && F[b.f] && F[b.f][i]) && !(t.rx || {})[s + b.n(i)] && !(t.rx1 || {})[s + b.n(i)] && atkNum(b.num)).map(b => ({ s, ab: b.k, n: b.n(i), i, o, per: b.per || IHP[o.tpl] })) : [];
 }
 function rxList() {
   const G = g(),
     t = G.act && G.act.atk;
   if (!t || t.hand) return [];
-  return abRx(t).concat(rxPloys(G, t));
+  const own = hookL('react', t).filter(q => !(t.rx || {})[q.s + q.n] && !(t.rx1 || {})[q.s + q.n]);
+  return own.concat(abRx(t)).concat(rxPloys(G, t));
 }
 function rxPloys(G, t) {
   return (G.act.s ? [0, 1] : [1, 0])
@@ -202,6 +205,7 @@ function rxHtml() {
     G = g(),
     more = G.act.atk.st === 'strike',
     no = n => `<button data-a="at-pass" data-s="${s}" data-n="${esc(n)}">${more ? 'Not now' : 'Pass'}</button>${more ? `<button data-a="at-pass" data-s="${s}" data-n="${esc(n)}" data-v="1">Not in this fight</button>` : ''}`;
+  if (q.h) return `<div class="box react" style="--c:${col(s)}">${q.h}<div class="row">${no(q.n)}</div></div>`;
   if (q.ab)
     return `<div class="box react" style="--c:${col(s)}"><h3>${esc(pname(s))}: use ${esc(q.n)}?</h3><p class="sm">${esc(q.o.name)} ignores the damage of ${more ? 'this strike' : q.ab === 'ih' ? 'one Normal Dmg attack dice' : 'one attack dice'}, once per ${q.per || 'battle'}.</p><div class="row"><button class="pri" data-a="at-ab" data-k="${q.ab}" data-i="${q.i}">Use ${esc(q.n)}</button>${no(q.n)}</div></div>`;
   const X = plx(s, x.n) || {};

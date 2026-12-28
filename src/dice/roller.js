@@ -85,7 +85,8 @@ const d6 = () => {
   }
 };
 const tk = s => (s == 1 && pve() ? '_npo' : (S.cfg.p[s] || {}).team || '_');
-const rl = (w, k) => w.r[k] || frRl(w, k) || nRl(w, k) || (k === 'leth' && strgLethal(w) ? 5 : 0);
+/* Lethal: the best of all sources counts */
+const rl = (w, k) => (k === 'leth' ? Math.min(...[w.r.leth, frRl(w, k), nRl(w, k), strgLethal(w) ? 5 : 0].map(x => x || 9)) % 9 : 0) || w.r[k] || frRl(w, k) || nRl(w, k) || (k === 'leth' && strgLethal(w) ? 5 : 0);
 const rname = (k, v) => {
   const r = WRK[k];
   return r[1] + (Array.isArray(r[2]) ? ' ' + (k === 'leth' ? v + '+' : typeof r[2][0] === 'string' ? v : v) : '');
@@ -425,6 +426,13 @@ function resolveShot(A, ds, P) {
       return r >= dr[2] ? v - 1 : v;
     });
   }
+  /* Boons of Damnation: one dice that inflicts 3 or more damage inflicts less */
+  const bn = !FRM && rBoon(1),
+    bi = bn ? inst.indexOf(Math.max(...inst)) : -1;
+  if (bi >= 0 && inst[bi] > 2) {
+    L.push(`${bn[0]}: ${Math.min(inst[bi], bn[1])} damage of one attack dice is ignored`);
+    inst[bi] = Math.max(0, inst[bi] - bn[1]);
+  }
   /* the damage of Devastating cannot be reduced (official FAQ) */
   let dmg = A.dev + sum(inst) + (best.remC ? +dFx('over') || 0 : 0);
   const raw = dmg;
@@ -738,6 +746,8 @@ function fNext(bs) {
     W = [+D().aW, +D().dW];
   const un = s => F.tok[s].filter(t => !t.u).length;
   F.pick = null;
+  /* Dirty Fighter: only one success */
+  if (rVal(1, 'once') && F.tok[1].some(t => t.u)) F.tok[1].forEach(t => (t.u = 1));
   delete F.must; // a second strike at once (rules/team-rules: dbl)
   if (!bs) F.go = 1;
   {
@@ -1004,6 +1014,13 @@ function onDiceClick(a, t) {
         rem.push(dr[2] > 1 ? `${dr[0]}: ${nm[o]} rolls a ${r}, ${r >= dr[2] ? '1 damage less' : 'no effect'}.` : `${dr[0]} (Sickening Resilience): 1 damage less.`);
         if (r >= dr[2]) dm--;
       }
+      /* Boons of Damnation: this strike inflicts more or less */
+      if (F.bn && dm > 0) {
+        if (F.bn.d > 0) dm += F.bn.d;
+        else dm = Math.max(0, dm + F.bn.d);
+        rem.push(`${F.bn.n}: ${Math.abs(F.bn.d)} damage ${F.bn.d > 0 ? 'more' : 'less'}.`);
+      }
+      delete F.bn;
       const cr = !ih && rvCrush(w, o);
       if (cr) {
         dm += cr[0];
