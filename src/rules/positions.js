@@ -23,7 +23,7 @@ const posAll = s => (posCan() ? (g().ops[s] || []).map((o, i) => ({ o, i, k: POS
 /* the operatives that can be on the map: everybody in play. i = place in the list of its player */
 const posList = s => posAll(s).filter(x => inKz(x.o));
 /* the others are only named: [[state, operatives]] */
-const posOut = s => ['incapacitated', 'in reserve', 'underground', 'escaped'].map(t => [t, posAll(s).filter(x => !inKz(x.o) && opState(x.o).split(',')[0] === t)]).filter(x => x[1].length);
+const posOut = s => ['incapacitated', 'in reserve', 'underground', 'above', 'escaped'].map(t => [t, posAll(s).filter(x => !inKz(x.o) && opState(x.o).split(',')[0] === t)]).filter(x => x[1].length);
 /* behind the name of a side on the map, as soon as operatives stand there: the numbers of its incapacitated operatives, or how many if there are lots */
 function posGone(s) {
   const all = S.view === 'game' ? posAll(s) : [],
@@ -73,7 +73,7 @@ function posSet(s, k, at, bs) {
 /* all operatives standing on the map: [{m: entry, M: thing}] */
 const posOn = () => [0, 1, 2].flatMap(s => posList(s).filter(x => x.o.at).map(x => ({ m: Object.assign({ s, k: x.k }, x.o.at), M: posM(s, x) })));
 /* the operative has moved, n = -1: it was taken back. Its place on the map is old until it is placed again */
-const POSMV = ['rep', 'dash', 'fb', 'chg', 'ua:das'];
+const POSMV = ['rep', 'dash', 'fb', 'chg', 'ua:das', 'ua:sky'];
 function posMove(o, n = 1) {
   if (!o || !o.at) return;
   const m = Math.max(0, (o.at.mv || 0) + n);

@@ -4,6 +4,7 @@
      by     (s, o) => the operative whose rule it is (its token tok says "used"); an operative counts as visible to and within range of itself
      if     (s, o) => what the tracker knows about the condition
      no     actions that are excluded; fgt also means everything that is treated as a Fight action
+     only   the only actions that are allowed;   live: the operative was not incapacitated by it, so it stays in play afterwards (rules started with tmFree)
      t      (o, by) => the condition that the players have to check
    The action is a G.act of its own that interrupts what is going on:
      int = {n: name of the rule, act, dice, pend: activation, dice helper and open questions that were interrupted}
@@ -43,8 +44,8 @@ function lastStart(p) {
     o = G.ops[p.s].find(x => x.id == p.op),
     by = G.ops[p.s].find(x => x.id == p.by);
   if (by) tokUse(by, LASTACT[p.n].tok);
-  log(`${o.name}: ${p.n}, one free action before it is removed`);
-  G.act = { s: p.s, id: p.op, acts: p.own, ca: true, int: { n: p.n, act: G.act, dice: S.dice, pend: G.pend } };
+  log(`${o.name}: ${p.n}, one free action${o.inc ? ' before it is removed' : ''}`);
+  G.act = { s: p.s, id: p.op, acts: p.own, ca: true, int: { n: p.n, act: G.act, dice: S.dice, pend: G.pend || [], was: o.inc ? 1 : 0 } };
   G.pend = [];
   S.dice = JSON.parse(JSON.stringify(S.dice || null));
   Object.assign(D(), { res: null, fx: {}, dop: '' });
@@ -55,7 +56,8 @@ function lastEnd() {
     o = actOp(),
     I = G.act.int;
   /* also when it has regained wounds meanwhile (official answer); iq: its loss was already asked about */
-  Object.assign(o, { w: 0, inc: true, iq: 1 });
+  if (!LASTACT[I.n].live || I.was) Object.assign(o, { w: 0, inc: true, iq: 1 });
+  tmRun('freed', G.act);
   G.act = I.act;
   S.dice = I.dice;
   /* a marker that it has placed with its free action needs no question */
@@ -69,8 +71,17 @@ function lastEnd() {
 /* the reason why the free action cannot be this one */
 function lastWhy(a, k) {
   const L = a.int && LASTACT[a.int.n];
+  if (L && L.only) return L.only.some(x => sameAct(x, k) || (x === 'op' && /^(mis|op:)/.test(k))) ? '' : 'not with ' + a.int.n;
   return L && L.no.some(x => sameAct(x, k)) ? 'excluded by ' + a.int.n : '';
 }
-const lastBtn = (o, pri) => `<div class="row" style="margin-top:10px"><button ${pri ? 'class="pri"' : ''} data-a="endact">Remove ${esc(o.name)}</button></div>`;
+/* the operative leaves the killzone after the free action */
+const lastOut = o => {
+  const I = g().act.int;
+  return !!I && (!LASTACT[I.n].live || !!I.was || !!o.inc);
+};
+const lastBtn = (o, pri) => `<div class="row" style="margin-top:10px"><button ${pri ? 'class="pri"' : ''} data-a="endact">${lastOut(o) ? 'Remove ' + esc(o.name) : 'End the free action'}</button></div>`;
 const lastHtml = (a, o) =>
+  LASTACT[a.int.n].only
+    ? `<p class="sm"><b>${esc(a.int.n)}:</b> ${esc(LASTACT[a.int.n].t(o))}${o.inc ? ' Then it is removed.' : ''}</p>`
+    :
   `<p class="sm"><b>${esc(a.int.n)}:</b> one free action${LASTACT[a.int.n].no.length ? ` (${lastNo(LASTACT[a.int.n])})` : ''} before ${esc(o.name)} is removed. It has no wounds left, so it is injured.</p>`;

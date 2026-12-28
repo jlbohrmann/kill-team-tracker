@@ -254,7 +254,7 @@ function LIB(o) {
         tact = Object.assign(['Hardy', 'Aggressive'], (x.tactics || [])[i]);
       return Object.assign(defS().cfg.p[i], {
         name: i ? 'Ben' : 'Anna', team, tac: tac || '__c', tacCustom: tac ? '' : 'Own op', equip: Object.assign({}, (x.equip || [])[i]),
-        ct1: tact[0], ct2: tact[1], ctv: tact[2] !== undefined ? tact[2] : tpl.some(k => /^(asg|isg)$/.test(k)) ? tact[0] : '', // the same one twice = no effect
+        cmn: 'Sting', ct1: tact[0], ct2: tact[1], ctv: tact[2] !== undefined ? tact[2] : tpl.some(k => /^(asg|isg)$/.test(k)) ? tact[0] : '', // the same one twice = no effect
         roster: tpl.map((k, j) => {
           const o = td && td.ops.find(y => y.k === k);
           return o ? { id: 'p' + i + j, name: o.n + ' ' + (j + 1), tpl: k, w: o.w, apl: o.apl } : { id: 'p' + i + j, name: 'Operative ' + (j + 1), w: 8, apl: 2 };
@@ -585,7 +585,7 @@ function LIB(o) {
   const set = (id, x) => {
     const [, o] = need(id);
     if (x.fresh) {
-      ['ape', 'tok', 'optics', 'gf', 'mania', 'incv', 'incvA', 'ihU', 'mir', '_pois', 'ug', 'dds', 'burTP', 'fbTP', 'shB', 'shb', 'mdNo', 'mdTP', 'incvN', 'pvTP', 'ammoTP', 'lim', 'shdU', 'nbx'].forEach(k => delete o[k]);
+      ['ape', 'tok', 'optics', 'gf', 'mania', 'incv', 'incvA', 'ihU', 'mir', '_pois', 'ug', 'dds', 'burTP', 'fbTP', 'shB', 'shb', 'mdNo', 'mdTP', 'incvN', 'pvTP', 'ammoTP', 'lim', 'shdU', 'nbx', 'abv', 'lnd', 'noAtk', 'aeg'].forEach(k => delete o[k]);
       o.w = o.mw;
       o.inc = false;
       if (o.gore != null) o.gore = 1;
@@ -606,6 +606,7 @@ function LIB(o) {
     if (x.tok) o.tok = Object.assign(o.tok || {}, x.tok);
     if (x.gore != null && o.gore != null) o.gore = x.gore;
     if (x.cp) G().cp = x.cp;
+    if (x.com && G().com) G().com[need(id)[0]] = x.com; // Communion points of the Vespids
     /* Raveners: underground; Turning Point of the last Burrow, of the last Fall Back. Death Korps: shot by another one, selected for Bring it Down! */
     if (x.under != null) o.ug = x.under ? 1 : 0;
     if (x.burrowed) o.burTP = G().tp;
@@ -717,7 +718,7 @@ function LIB(o) {
   const settle = keep => {
     if (!keep) handDone();
     for (let n = 0; n < 30; n++) {
-      const b = ['[data-a="f:pendx"]', '[data-a=d3][data-k^="act|"][data-v]', '[data-a=d3][data-k^="harm|"][data-v]', '[data-a="f:tst"][data-v]', '[data-a="f:tsx"]', '[data-a="f:tg"]'].map(q => document.querySelector('#step ' + q)).find(vis);
+      const b = ['[data-a="f:pendx"]', '[data-a="f:cch"]', '[data-a="f:hlx"]', '[data-a=d3][data-k^="act|"][data-v]', '[data-a=d3][data-k^="harm|"][data-v]', '[data-a="f:tst"][data-v]', '[data-a="f:tsx"]', '[data-a="f:tg"]'].map(q => document.querySelector('#step ' + q)).find(vis);
       if (!b || !G().act) break;
       b.click();
     }
@@ -748,7 +749,7 @@ function LIB(o) {
     want = null;
     for (let n = 0; n < 60 && (G().act || (G().pend || []).length); n++) {
       const b = ['[data-a="f:pendx"]', '[data-a=d3][data-v]', '[data-a="n:resup"]', '[data-a=order]', '[data-a=at-done]', '[data-a=at-cancel]', '[data-a="f:tst"][data-v]', '[data-a="f:tsx"]', '[data-a=at-uax]', '[data-a=pch]', '[data-a=endact]'].map(q => document.querySelector('#step ' + q)).find(vis);
-      if (!b) throw Error('the activation cannot be ended: ' + T.text('#step').slice(0, 300));
+      if (!b) throw Error('the activation cannot be ended: ' + T.text('#step').slice(0, 900));
       b.click();
     }
   }
@@ -898,7 +899,7 @@ function LIB(o) {
      {action: {ap: what it cost, actions: the buttons after it, apl}} */
   T.pairs = (id, order, keys) => {
     if (G().act) T.end();
-    T.put(id, { fresh: 1, order });
+    T.put(id, { fresh: 1, order, com: 9 });
     T.activate(id, order);
     const start = JSON.stringify(G()),
       r = {};

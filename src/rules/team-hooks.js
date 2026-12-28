@@ -4,7 +4,21 @@
    notes(side, o, w) = lines for the dice helper [[name, text]];   reroll(grp, add, side, s, o) = further re-rolls (dice/reroll);   options(w) = boxes below the dice;
    d3(a, o, q, r) = true if it takes the result of this D3;   ployNo(s, ploy) = reason against a ploy beyond its moment and price;
    gambit(s) = box in the Gambit step;   active(a, o) = box in the activation;   deploy() = the battle begins;   start(a, o) = an activation or counteraction begins;
-   click(k, button) = true if the button data-a="f:k" belongs to the team */
+   click(k, button) = true if the button data-a="f:k" belongs to the team.
+   Set up and steps: setup() = box in the step Set up, setupWhy() = what is still missing there;   ini(s) = [name, hint] of a rule that re-rolls the own initiative dice once per battle;
+   ready() = the Ready step begins;   rd(s) = its questions [{k, s, n name, info, h(button) html, val(v) text, do(v) = the answer that is stored}];   endtp(), end() = the end of a Turning Point, of the battle;
+   Activation: ask(a, o) = {w: reason, h: html, pre} a question before the next action (pre: even before the order);   foe(a, o) = buttons for the active operative of any team;
+   actWhy(a, o, k) = reason against an action (k as in G.act.acts);   less(a, o, k, c) = [AP] of an action that costs another number;   twice(a, o, k) = it can be performed a second time;
+   did(a, o, k, x), undid(a, o, x) = an action was entered (x = its entry in G.act.acts) or taken back;   unact(a, o) = the activation is cancelled;   acted(o) = an activation is over;
+   ua(a, o, k) = true if it performs this unique action;   uaT(a, o, k) = its possible targets;   tg(a, o, k, x) = text when x was selected;
+   freed(a) = a free action that a rule has allowed is over (tmFree);   ploy(s, n, back, a, o) = a ploy is used or taken back;   ways(s, x), way(s, x, w, on) = further ways to use a ploy (rules/ploy-price);
+   Dice: aim(a, t) = the target is confirmed;   aimWhy() = reason against this target;   wpWhy(a, o, x) = reason against a weapon;   only(a) = [side, id] of the only possible target;
+   two(w) = weapon with up to two targets;   atk(side, w, o) = more attack dice;   hit(side, o, w) = [[change, name, text]];   dmg(p, tw, nd, cd) = [[name, less Normal Dmg, less Critical Dmg]];
+   cond(c) = changed conditions of a shot;   hide() = [rule, reason] why it is no valid target;   noPrc() = rule that ignores Piercing;   saves(cs, cc, n) = {cs, cc, l} changed cover saves;
+   dodge() = rule that ignores one Normal Dmg dice on a 5+;   block2(F, s) = rule with which a block cancels a second success;   again(F, s) = this side resolves another dice;
+   fight(F, s) = html above the choice;   shot(att, o, as, ds, A, X, t) = the damage of a shot was applied;   fired(a, d, t) = an attack is over;   rrDone(k, grp, s, o) = a re-roll was used;
+   apl(a, o) = [[kind, name, change, how long]];   noApl(a, o) = changes that lower the APL stat are ignored;   fx(s, o) = effects for the list;   noMove(s) = rule that ignores the lower Move of injured ones;
+   pend(p, i), pendDo(p, button), pendNo(p) = question of a team in G.pend {k: 'tm'} */
 /* unique actions of a whole kill team, and all unique actions of an operative: [[key, name]] */
 const UACTT = {};
 const uaOf = (s, o) => ((isTeamOp(o) && UACTT[teamOf(s)]) || []).concat(UACT[o.tpl] || []);
@@ -17,6 +31,42 @@ const tmOptHtml = w => hookS('options', w);
 const tmD3 = (a, o, q, r) => !!hook1('d3', a, o, q, r);
 const tmPloyNo = (s, x) => hook1('ployNo', s, x);
 const tmGambit = s => hookS('gambit', s);
+const tmRun = (k, ...a) => (TMH[k] || []).forEach(f => f(...a));
+const tmAsk = (a, o) => hook1('ask', a, o);
+const tmActWhy = (a, o, k) => hook1('actWhy', a, o, k);
+/* AP of an action after the rules of its team */
+const tmCost = (a, o, k, c) => (hook1('less', a, o, k, c) || [c])[0];
+/* a rule of the team that re-rolls the own dice of the initiative roll-off, once per battle and before any initiative card. G.hs[s] = used */
+function iniRr() {
+  const G = g(),
+    d = (G.ro && G.ro.d) || [];
+  if (G.step !== 'init' || d[0] == null || d[1] == null || G.ro.cd) return '';
+  return [0, 1]
+    .map(s => [s, !gbNpo(s) && !(G.hs || [])[s] && hook1('ini', s)])
+    .filter(x => x[1])
+    .map(([s, [n, t]]) => `<div class="row nwr" style="margin:8px 0"><button data-a="f:hs" data-s="${s}">${esc(pname(s))}: ${esc(n)}, re-roll the ${d[s]}</button>${nib(n, s)}</div>${t ? `<p class="hint">${t}</p>` : ''}`)
+    .join('');
+}
+function iniRrDo(s) {
+  const G = g(),
+    x = iniRr() && !(G.hs || [])[s] && hook1('ini', s);
+  if (!x) return false;
+  push();
+  const v = G.ro.d[s];
+  (G.hs = G.hs || [0, 0])[s] = 1;
+  G.ro.d[s] = d6();
+  log(`${pname(s)}: ${x[0]}, ${v} re-rolled → ${G.ro.d[s]}`);
+  if (G.rollWin != null) setRollWin(null);
+  G.ro.c = null;
+  roApply();
+  return true;
+}
+/* An action of its own that interrupts what is going on, started by the rule n of LASTACT (rules/last-action): x = more fields of int */
+function tmFree(s, o, n, x) {
+  lastStart({ s, n, op: o.id, own: [] });
+  Object.assign(g().act.int, x);
+  g().act.ok = 1;
+}
 const tmActHtml = (a, o) => hookS('active', a, o);
 /* an activation or counteraction begins */
 function tmStart(a, o) {
@@ -34,7 +84,7 @@ function tmEnd(a, o) {
   if (a.acts.some(x => x[0] === 'sht')) o.shB = 1;
 }
 const tmDeploy = () => (TMH.deploy || []).forEach(f => f());
-const tmClick = (k, t) => !!hook1('click', k, t);
+const tmClick = (k, t) => (k === 'hs' ? iniRrDo(+t.dataset.s) : !!hook1('click', k, t));
 /* gambits of a team that can be used once per Turning Point, or once per battle (its own code decides) */
 const gmUsed = (s, k) => (((g().gm || [])[s] || {})[k] || 0) === g().tp;
 function gmUse(s, k) {

@@ -34,6 +34,18 @@ const ALWAYS = {
     Bruiser: x => x.op === 'dkbr' && x.fight && { lastStrike: 1 },
     'Uplifting Primer': x => x.op === 'dkze' && (x.att || x.fight) && { rules: { severe: 1 } },
   },
+  'tempestus-aquilons': {
+    'Vicious Knife Fighter': x => x.op === 'aqpr' && x.fight && x.att && { again: 1 },
+    Machine: x => x.op === 'aqss' && x.fight && { atk: -9 },
+    'Sniper’s Vantage': x => x.op === 'aqma' && x.shoot && x.att && /long-las/.test(x.w.n) && x.c && x.c.vantage && !x.c.conceal && { rules: { severe: 1 } },
+  },
+  'vespid-stingwings': {
+    Camouflaged: x => x.op === 'vssh' && x.shoot && x.def && { coverCrit: 1, noPiercing: 1 },
+    'Ghost Rig': x => x.op === 'vssh' && x.shoot && x.def && { unseen: 1 },
+    'Evasive Drone': x => x.op === 'vsdr' && x.shoot && x.def && { hide: 1, noPiercing: 1 },
+    'Warrior Instincts': x => x.op === 'vswa' && x.shoot && x.att && /blaster/.test(x.w.n) && { rules: { accurate: 1 } },
+    'Neutron Charge': x => x.op !== 'vsdr' && x.shoot && x.att && /^Neutron/.test(x.w.n) && x.acts && x.acts.length && { rules: { piercing: 1 } },
+  },
   sanctifiers: {
     'Schola Progenium Disciplinarian': x => x.op === 'drill' && { noInjury: 1 }, // always within range of itself
     Cherub: x => x.op === 'cher' && x.shoot && x.def && { hide: 1 },
@@ -65,7 +77,9 @@ const AoD = 'angel-of-death',
   GM = 'goremonger',
   SA = 'sanctifiers',
   RV = 'raveners',
-  DK = 'death-korps';
+  DK = 'death-korps',
+  TA = 'tempestus-aquilons',
+  VS = 'vespid-stingwings';
 const both = x => [Object.assign({ mode: 'fight', role: 'att' }, x), Object.assign({ mode: 'fight', role: 'def' }, x)];
 const EFFECTS = [
   /* ---------- Angels of Death ---------- */
@@ -189,6 +203,26 @@ const EFFECTS = [
   { team: DK, rule: 'Spot', op: 'dktr', w: 'Lasgun', with: ['dksp'], mode: 'shoot', role: 'att', foeTok: { spot: 1 }, c: { obscured: 1 }, own: [{ rules: { seekLight: 1 }, noObscured: 1 }], choice: 1 },
   ...both({ team: DK, rule: 'Bruiser', op: 'dkbr', w: 'Trench club', own: [{ ignoreNormal: 1 }], choice: 1 }),
   { team: DK, rule: 'Hand Axes', op: 'dktr', w: 'Hand axe', mode: 'fight', role: 'att', equip: 'Hand Axes', weapon: 1 },
+  /* ---------- Tempestus Aquilons ---------- */
+  { team: TA, rule: 'Sudden Offensive', note: 'shooting', op: 'aqtr', w: 'Hot-shot lascarbine', mode: 'shoot', role: 'att', strat: ['Sudden Offensive'], reroll: 'one' },
+  { team: TA, rule: 'Sudden Offensive', note: 'fighting', op: 'aqtr', w: 'Fists', mode: 'fight', role: 'att', strat: ['Sudden Offensive'], reroll: 'one' },
+  { team: TA, rule: 'Maintain Momentum', note: 'shooting', op: 'aqtr', w: 'Hot-shot lascarbine', mode: 'shoot', role: 'att', strat: ['Maintain Momentum'], own: [{ rules: { severe: 1 } }] },
+  { team: TA, rule: 'Maintain Momentum', note: 'fighting', op: 'aqtr', w: 'Fists', mode: 'fight', role: 'att', strat: ['Maintain Momentum'], own: [{ rules: { severe: 1 } }] },
+  { team: TA, rule: 'Eye Above', note: 'shot by a Detected operative', op: 'aqtr', mode: 'shoot', role: 'def', foeTok: { eyed: 1 }, reroll: 'one', dice: 'd' },
+  ...both({ team: TA, rule: 'Drop and Secure', op: 'aqtr', w: 'Fists', strat: ['Drop and Secure', 'Another marker'], own: [{ atk: 1 }], choice: 1 }),
+  { team: TA, rule: 'Hot Drop', op: 'aqtr', w: 'Hot-shot lascarbine', mode: 'shoot', role: 'att', reroll: 'any', choice: 1 },
+  { team: TA, rule: 'Tempestus Daggers', op: 'aqtr', w: 'Tempestus dagger', mode: 'fight', role: 'att', equip: 'Tempestus Daggers', weapon: 1 },
+  { team: TA, rule: 'Grenadier', note: 'frag grenade', op: 'aqgr', w: 'Frag grenade', grenade: 0, mode: 'shoot', role: 'att', own: [{ hit: -1 }] },
+  { team: TA, rule: 'Grenadier', note: 'krak grenade', op: 'aqgr', w: 'Krak grenade', grenade: 1, mode: 'shoot', role: 'att', own: [{ hit: -1 }] },
+  { team: TA, rule: 'Sniper’s Vantage', op: 'aqma', w: 'Hot-shot long-las (mobile)', mode: 'shoot', role: 'att', c: { vantage: 1, conceal: 0 }, own: [{ rules: { severe: 1 } }], extra: 'ALWAYS' },
+  /* ---------- Vespid Stingwings ---------- */
+  ...both({ team: VS, rule: 'Hardened Exoskeleton', op: 'vswa', w: 'Claws', strat: ['Hardened Exoskeleton'], own: [{ hard4: 1 }] }),
+  { team: VS, rule: 'Airborne Predators', note: 'shooting', op: 'vssh', w: 'Neutron sting', mode: 'shoot', role: 'att', strat: ['Airborne Predators'], act: ['rep'], reroll: 'one' },
+  { team: VS, rule: 'Airborne Predators', note: 'has not moved', op: 'vssw', w: 'Claws', mode: 'fight', role: 'att', strat: ['Airborne Predators'], reroll: 'none' },
+  { team: VS, rule: 'Airborne Predators', note: 'fighting', op: 'vswa', w: 'Claws', mode: 'fight', role: 'att', strat: ['Airborne Predators'], act: ['chg'], reroll: 'one' },
+  ...both({ team: VS, rule: 'Sting', op: 'vswa', w: 'Claws', strat: ['Sting'], own: [{ hit: -1, rules: { lethal: 5, shock: 1 } }] }),
+  { team: VS, rule: 'Aggression Stimulant', op: 'vswa', w: 'Claws', mode: 'fight', role: 'att', equip: 'Aggression Stimulant', reroll: 'value' },
+  { team: VS, rule: 'Aggression Stimulant', note: 'not when it retaliates', op: 'vswa', w: 'Claws', mode: 'fight', role: 'def', equip: 'Aggression Stimulant', reroll: 'none' },
 ];
 
 module.exports = { ALWAYS, always, EFFECTS };

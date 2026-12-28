@@ -204,7 +204,8 @@ function rrDo(grp, m, k) {
     G.cp[s]--;
     G.used[s].cr = (G.used[s].cr || 0) + 1;
   }
-  if (/^(ard|cmb)$/.test(k) && r.id) usePloy(s, r.id);
+  if (/^(ard|cmb|hdr)$/.test(k) && r.id) usePloy(s, r.id);
+  tmRun('rrDone', k, grp, s, dOp(rrSide(grp)));
   R.ru[grp + ':' + k] = r.how === 'val' ? l[0].v : 1;
   const old = l.map(y => y.v);
   /* Arrogant Superiority: another fail is discarded for it, rather one that cannot be re-rolled any more */

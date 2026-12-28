@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v51 (2026-12-28)
+- Artifact version: `1798464871-828f`
+- Artifact SHA-256: `bc8d55bef3d5216c…`
+- Two new kill teams: Tempestus Aquilons (Drop Insertion from above, Gunfight, Salvo, Command, Eye Above) and Vespid Stingwings (Communion points, Neutron Charge, Skytorch Assault, Neutron Fragment and Fallout), with their rules in the game sequence
+
 ## v50 (2026-12-28)
 - Artifact version: `1798461266-3f5a`
 - Artifact SHA-256: `c08c59598690de16…`

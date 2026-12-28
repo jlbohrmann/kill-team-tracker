@@ -45,10 +45,10 @@ function spec(x, dice) {
   const shoot = x.mode === 'shoot',
     side = (me, foe, isAtt) => {
       const row = isAtt ? x.w : x.dw,
-        w = row ? R.weapon(row) : { n: '', x: [], r: {} };
+        w = row ? R.weapon(row) : { n: '', x: [], r: {}, atk: 0, hit: 6, nd: 0, cd: 0 };
       return {
         w, stat: me.op.w, injured: me.state.injured, save: +me.op.sv || parseInt(me.op.sv, 10), wounds: me.state.w, assist: ((x.c && x.c.assist) || [0, 0])[isAtt ? 0 : 1],
-        ...alwaysOn({ team: me.team, op: me.op.k, att: isAtt, def: !isAtt, shoot, fight: !shoot, w, tactics: me.tactics || [], moved: isAtt && (x.acts || []).some(a => /^(chg|fb|rep)$/.test(a)), foeTok: foe.state.tok || {}, foeHurt: foe.state.hurt ?? foe.state.w < foe.op.w }),
+        ...alwaysOn({ team: me.team, op: me.op.k, att: isAtt, def: !isAtt, shoot, fight: !shoot, w, tactics: me.tactics || [], c: x.c || {}, acts: (isAtt && x.acts) || [], moved: isAtt && (x.acts || []).some(a => /^(chg|fb|rep)$/.test(a)), foeTok: foe.state.tok || {}, foeHurt: foe.state.hurt ?? foe.state.w < foe.op.w }),
       };
     };
   return { att: side(x.att, x.def, true), def: side(x.def, x.att, false), c: x.c, dice };
@@ -59,6 +59,7 @@ const EFFECTS = [
   { k: 'poison', n: 'Poison token', on: e => e.me.team !== 'raveners' && e.w.x.includes('Poison') && e.hurt },
   { k: 'rpois', n: 'Ravener Poison token', on: e => e.me.team === 'raveners' && e.w.x.includes('Poison') && e.crit },
   { k: 'blaze', n: 'Blaze token', on: e => e.w.x.includes('Blaze') && e.crit },
+  { k: 'nfr', n: 'Neutron Fragment token', on: e => e.w.x.includes('Neutron Fragment') && e.hurt && !e.dead },
   { k: 'stun', n: 'Stun (APL −1)', on: e => e.w.r.stun && e.kept, minus: 1 },
   { k: 'bleed', n: 'Bleeding token', on: e => e.me.team === 'goremonger' && e.me.op.k === 'inc' && /dual autopistols/i.test(e.w.n) && e.dmg > 0 },
 ];

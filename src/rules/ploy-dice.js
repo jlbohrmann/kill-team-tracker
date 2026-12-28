@@ -50,7 +50,8 @@ function ployAuto(n, side) {
   if (n === 'Death From Below') return rvRl(0, o, 'bal', D().aw) || rvTun(0) ? dn + ' The tracker does this.' : 'No Burrow in this activation. Tick the box if it is on your Tunnel.';
   if (n === 'Whipcord Emergence') return dn + ' The buttons are below the dice.';
   if (n === 'Tunnel Lurkers') return rvTun(1) ? 'In cover (Light terrain), unless within 2" of the shooter. The tracker does this.' : 'Tick the box if it is on your Tunnel.';
-  if (/^(Siege Warfare|Clear the Line|Take Cover)$/.test(n)) return dn + ' The tracker does this.';
+  if (n === 'Eye Above') return dn + ' The tracker blocks two successes; the re-roll button is below the dice.';
+  if (/^(Siege Warfare|Clear the Line|Take Cover|Sudden Offensive|Maintain Momentum|Hardened Exoskeleton|Aerial Agility|Airborne Predators|Sting)$/.test(n)) return dn + ' The tracker does this.';
   return (
     {
       Indomitus: 'With two or more fails one is discarded and another becomes a normal success. The tracker does this.',

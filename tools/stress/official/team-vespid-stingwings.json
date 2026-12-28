@@ -1,0 +1,118 @@
+{
+ "team": "vespid-stingwings",
+ "source": "https://wahapedia.ru/kill-team3/kill-teams/vespid-stingwings/",
+ "updated": "October 2026",
+ "size": 11,
+ "pick": [
+  [1, ["Vespid Strain Leader"]],
+  [1, ["Oversight Drone"]],
+  [9, ["Vespid Longsting", "Vespid Shadestrain", "Vespid Skyblast", "Vespid Swarmguard", "Vespid Warrior"]]
+ ],
+ "most": {"Vespid Warrior": 99},
+ "tokens": ["Neutron Fragment token", "Neutron Fallout marker", "Neutron Grenade token", "Skytorch marker", "Communion point token"],
+ "arch": ["Recon", "Seek & Destroy"],
+ "fac": [["Communion", ["dice", "limit", "marker", "reroll"]], ["Neutron Charge", ["until", "weaponrule"]], ["Fly", ["limit"]]],
+ "ploys": [
+  ["Hardened Exoskeleton", "S", ["damage"]],
+  ["Aerial Agility", "S", ["counteract", "damage", "dice", "ignore", "limit"]],
+  ["Airborne Predators", "S", ["until", "weaponrule"]],
+  ["Sting", "S", ["stat", "weaponrule"]],
+  ["Ocelli", "F", ["until"]],
+  ["Darting Flight", "F", ["limit", "until"]],
+  ["Neutron Overload", "F", ["damage", "dice"]],
+  ["Vicious Venom", "F", ["damage", "dice"]]
+ ],
+ "eq": [["Neurostimulant", []], ["Convergence Stimulant", ["marker", "once_tp"]], ["Accelerant Stimulant", []], ["Aggression Stimulant", ["weaponrule"]]],
+ "xw": [],
+ "ops": [
+  {
+   "n": "Vespid Strain Leader",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 10,
+   "base": "28",
+   "wp": [["Neutron blaster", "R", 4, 3, 3, 3, "Devastating 2"], ["Claws", "M", 3, 4, 3, 4, ""]],
+   "ab": [["Communion Helm", ["free", "limit"]], ["Commune", ["zero_cp"]]],
+   "act": []
+  },
+  {
+   "n": "Oversight Drone",
+   "apl": 2,
+   "mv": 8,
+   "sv": 2,
+   "w": 5,
+   "base": "25",
+   "wp": [["Ram", "M", 3, 5, 1, 2, ""]],
+   "ab": [["Evasive Drone", ["apl", "ignore", "limit", "marker", "order"]]],
+   "act": [["Aerial Guidance", "1AP", ["action", "limit", "near", "until", "weaponrule"]]]
+  },
+  {
+   "n": "Vespid Longsting",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 9,
+   "base": "28",
+   "wp": [
+    ["Neutron rail rifle (standard)", "R", 4, 4, 4, 4, "Devastating 2, Neutron Fragment"],
+    ["Neutron rail rifle (aimed)", "R", 4, 3, 4, 4, "Devastating 2, Heavy (Dash only), Lethal 5+, Neutron Fragment"],
+    ["Claws", "M", 3, 4, 3, 4, ""]
+   ],
+   "ab": [["Neutron Fragment", ["damage", "dice", "token"]]],
+   "act": []
+  },
+  {
+   "n": "Vespid Shadestrain",
+   "apl": 2,
+   "mv": 6,
+   "sv": 3,
+   "w": 9,
+   "base": "28",
+   "wp": [
+    ["Neutron sting", "R", 4, 4, 3, 3, "Range 8\", Devastating 2"],
+    ["Neutron grenade", "R", 4, 4, 3, 3, "Range 6\", Blast 2\", Devastating 2, Limited 1, Saturate"],
+    ["Claws", "M", 3, 4, 3, 4, ""]
+   ],
+   "ab": [["Ghost Rig", ["limit"]], ["Camouflaged", ["dice", "ignore"]]],
+   "act": []
+  },
+  {
+   "n": "Vespid Skyblast",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 9,
+   "base": "28",
+   "wp": [["Neutron grenade launcher", "R", 4, 4, 3, 3, "Blast 2\", Devastating 2, Neutron Bombardment"], ["Claws", "M", 3, 4, 3, 4, ""]],
+   "ab": [["Neutron Bombardment", ["marker"]], ["Neutron Fallout", ["damage", "limit", "marker"]]],
+   "act": []
+  },
+  {
+   "n": "Vespid Swarmguard",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 9,
+   "base": "28",
+   "wp": [
+    ["Flamer (standard)", "R", 4, 2, 3, 3, "Range 8\", Saturate, Torrent 2\""],
+    ["Flamer (skytorch)", "R", 4, 2, 3, 3, "Saturate, Torrent 0\", Skytorch"],
+    ["Claws", "M", 3, 4, 3, 4, ""]
+   ],
+   "ab": [["Skytorch", ["dice", "limit", "marker", "weaponrule"]]],
+   "act": [["Skytorch Assault", "2AP", ["action", "free", "hidden", "limit", "near"]]]
+  },
+  {
+   "n": "Vespid Warrior",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 9,
+   "base": "28",
+   "wp": [["Neutron blaster", "R", 4, 4, 3, 3, "Devastating 2"], ["Claws", "M", 3, 4, 3, 4, ""]],
+   "ab": [["Warrior Instincts", ["until", "weaponrule"]]],
+   "act": []
+  }
+ ]
+}

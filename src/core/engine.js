@@ -12,12 +12,12 @@ function log(t) {
   if (g().log.length > 400) g().log.pop();
 }
 const alive = s => (g() ? g().ops[s].filter(o => !o.inc && !o.esc) : []); // the Dice tab works without a game
-/* in the killzone: not incapacitated, in reserve, escaped or underground (rules/raveners) */
-const inKz = o => !o.inc && !o.res && !o.esc && !o.ug;
+/* in the killzone: not incapacitated, in reserve, escaped, underground (teams/raveners) or set up above (teams/tempestus-aquilons) */
+const inKz = o => !o.inc && !o.res && !o.esc && !o.ug && !o.abv;
 /* the sides that are enemies of s: the opponent, and a third side (nemesis missions); not the player ctrl who controls it right now */
 const foeSides = (s, ctrl) => [0, 1, 2].filter(x => x !== s && x !== ctrl && (g().ops[x] || []).length);
 const ready = s => g().ops[s].filter(o => !o.inc && !o.esc && o.st === 'R');
-const caOK = s => g().ops[s].filter(o => !o.inc && !o.esc && o.st === 'X' && (o.order === 'E' || astartes(s) || gorethirst(s)) && !o.ca);
+const caOK = s => g().ops[s].filter(o => !o.inc && !o.esc && !o.abv && o.st === 'X' && (o.order === 'E' || astartes(s) || gorethirst(s)) && !o.ca);
 const kills = s => g().ops[1 - s].filter(o => o.inc).length;
 function grade(s) {
   const n = Math.max(5, Math.min(14, g().start[1 - s]));
@@ -183,6 +183,7 @@ function enter(st) {
     tmkReady();
     tokReady();
     smkReady();
+    tmRun('ready');
     G.used = [{}, {}];
     G.paid = [{}, {}];
     G.pch = [{}, {}];
@@ -197,9 +198,12 @@ function enter(st) {
     G.act = null;
     G.force = null;
   }
-  if (st === 'endtp') smkTick(1);
+  if (st === 'endtp') {
+    smkTick(1);
+    tmRun('endtp');
+  }
   if (st === 'end') {
-    rvLost();
+    tmRun('end');
     G.over = true;
     [0, 1].forEach(s => (G.peek[s] = true));
     log('Battle over');
@@ -304,6 +308,7 @@ function endAct() {
   else {
     o.st = 'X';
     abEndAct(o);
+    tmRun('acted', o);
     smkTick();
   }
   G.act = null;

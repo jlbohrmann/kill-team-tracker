@@ -154,7 +154,7 @@ const npo = {
 /* ---------- games with a Nemesis on both sides ---------- */
 const GUN = 'Autocannon',
   FIST = 'Power fist';
-const KEYWORD = { 'angel-of-death': 'IMPERIUM', sanctifiers: 'IMPERIUM', 'plague-marines': 'CHAOS', goremonger: 'CHAOS', raveners: 'TYRANID', 'death-korps': 'IMPERIUM' };
+const KEYWORD = { 'angel-of-death': 'IMPERIUM', sanctifiers: 'IMPERIUM', 'plague-marines': 'CHAOS', goremonger: 'CHAOS', raveners: 'TYRANID', 'death-korps': 'IMPERIUM', 'tempestus-aquilons': 'IMPERIUM', 'vespid-stingwings': 'TAU' };
 /* a kill team with this allegiance (those without a stored datacard are only names) */
 const OTHER = { AELDARI: 'mandrakes', VOTANN: 'hearthkyn-salvager', NECRON: 'hierotek-circle', ORK: 'kommandos', TAU: 'pathfinders', TYRANID: 'raveners' };
 const teamOf = (alg, foe) => OTHER[alg] || Object.keys(KEYWORD).find(k => KEYWORD[k] === alg && k !== foe);

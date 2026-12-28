@@ -9,6 +9,7 @@ const EQACT = {
     n: 'Stun Grenade',
     c: 1,
     eq: 'stun',
+    own: ['aqgr'],
     uni: 1,
     i: 'eq|stun',
     t: 'One enemy operative visible to and within 6" of it, and each other operative within 1" of that one (friendly ones too), takes a stun test: D6, on a 3+ its APL is 1 lower until the end of its next activation. On a 2+ if it is a valid target.',
@@ -29,6 +30,7 @@ const EQACT = {
     n: 'Smoke Grenade',
     c: 1,
     eq: 'smoke',
+    own: ['aqgr'],
     uni: 1,
     i: 'eq|smoke',
     t: 'Place a Smoke Grenade marker within 6" of it, where it can see it. Smoke covers 1" around the marker and everything above it.',
@@ -53,7 +55,7 @@ const eaOwn = (o, X) => (X.own || []).includes(o.tpl);
 /* does this operative have the action at all? */
 function eaHas(s, o, X) {
   if (!isTeamOp(o) || (X.not || []).includes(o.tpl) || (X.uni && (tplOf(s, o) || {}).solo)) return false;
-  return X.eq ? X.eq in ((g().eq || [])[s] || {}) : (eaOwn(o, X) || onceEq(s, X.tp));
+  return X.eq ? eaOwn(o, X) || X.eq in ((g().eq || [])[s] || {}) : (eaOwn(o, X) || onceEq(s, X.tp));
 }
 /* reason why it is impossible now, '' = possible */
 function eaWhy(a, o, k, apl) {
@@ -64,7 +66,7 @@ function eaWhy(a, o, k, apl) {
   if (a.cr === 1) return CRWHY;
   if (a.gth) return 'Gorethirst: only Charge, Shoot or Fight';
   if (a.ca && !a.int && !X.c) return 'only a 1AP action';
-  if (X.eq ? !(g().eq[a.s][X.eq] > 0) : !eaOwn(o, X) && onceUsed(a.s, X.tp)) return X.eq && k !== 'ammo' ? 'no uses left' : 'already used in this Turning Point';
+  if (!eaOwn(o, X) && (X.eq ? !(g().eq[a.s][X.eq] > 0) : onceUsed(a.s, X.tp))) return X.eq && k !== 'ammo' ? 'no uses left' : 'already used in this Turning Point';
   return actAP() + apOf(a, X.c) <= apl ? '' : a.int ? 'only one free action' : 'not enough AP';
 }
 const eaList = (a, o, apl) =>

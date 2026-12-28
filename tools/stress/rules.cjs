@@ -39,6 +39,10 @@ const TEAM_WEAPON_RULES = {
   Crush: {},
   Detonate: {},
   'Concealed Position': {},
+  Salvo: {},
+  'Neutron Fragment': {},
+  'Neutron Bombardment': {},
+  Skytorch: {},
   Blaze: { token: 'blaze', when: 'critDamage' },
   Toxic: { dmgIfPoison: 1 },
   PSYCHIC: {},
@@ -97,7 +101,8 @@ function weapon(row) {
      noAssist              enemy operatives cannot assist against it
      coverSave -1          Save stat better if it can retain a cover save (Take Cover)
      lurk                  in cover (Light terrain) unless near    moreCover        one more cover save, if any (not with improved ones)
-     nd3                   Normal Dmg of 3 or more inflicts 1 less
+     nd3                   Normal Dmg of 3 or more inflicts 1 less      hard4       the same for 4 or more
+     coverCrit             all cover saves are critical successes  again          resolves another dice right after its first one
      lessCrit              one retained critical success of the attacker becomes normal */
 const has = (side, k) => (side.mods || []).some(m => m[k] !== undefined && m[k] !== 0);
 const total = (side, k) => (side.mods || []).reduce((n, m) => n + (m[k] || 0), 0);
@@ -188,6 +193,7 @@ function coverOf(def, c, r, noDice) {
     else if (pick(def, 'cover') === 'both') k++;
     else if (pick(def, 'cover') === 'one') c.stealthy === 'crit' ? (n--, k++) : n++;
   }
+  if (has(def, 'coverCrit')) (k += n), (n = 0);
   k = Math.min(k, noDice);
   n = Math.min(n, noDice - k);
   return { valid, n, k };
@@ -195,7 +201,7 @@ function coverOf(def, c, r, noDice) {
 function shoot(s, q) {
   q = q || {};
   /* Wreathed hits everybody around the operative: nobody is in cover or obscured, and nobody within 1" stands 2" lower */
-  if ((s.att.w.x || []).some(x => /^(Wreathed|Detonate)$/.test(x))) s = Object.assign({}, s, { c: Object.assign({}, s.c, { cover: 'none', near: 0, obscured: 0, smoke: '', vantage: 0 }) });
+  if ((s.att.w.x || []).some(x => /^(Wreathed|Detonate|Skytorch)$/.test(x))) s = Object.assign({}, s, { c: Object.assign({}, s.c, { cover: 'none', near: 0, obscured: 0, smoke: '', vantage: 0 }) });
   const { att, def, c } = s,
     accurate = c.vantage && !c.conceal ? c.vantage : 0,
     /* Condensed Stronghold: the target is in a stronghold */
@@ -275,6 +281,7 @@ function damageOf(att, def) {
     if (c >= 4) c--;
   }
   if (has(def, 'nd3') && n >= 3) n--;
+  if (has(def, 'hard4') && n >= 4) n--;
   if (has(def, 'critAsNormal') && c > n) c = n;
   return { n, c };
 }
@@ -385,6 +392,11 @@ function fightDo(f, [k, what]) {
       return f;
     }
     f.done = true;
+    return f;
+  }
+  /* Vicious Knife Fighter: once, right after its first dice */
+  if (has(me, 'again') && !f.again && open(f, i)) {
+    f.again = true;
     return f;
   }
   if (f.bs) {

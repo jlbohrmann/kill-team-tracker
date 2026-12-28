@@ -10,6 +10,8 @@ function uaWhy(a, o, k) {
   if (stopped(a, 'ua:' + k)) return STOP;
   if (o.ug && !/^(bur|lun)$/.test(k)) return UGWHY;
   if (rvUaWhy(a, o, k)) return rvUaWhy(a, o, k);
+  const tm = tmActWhy(a, o, 'ua:' + k);
+  if (tm) return tm;
   if (a.acts.some(x => x[0] === 'ua:' + k || (k === 'fla' && x[2] === 'Flail'))) return 'Already used this activation';
   if ((k === 'fla' || k === 'das') && o.order === 'C') return 'Not with a Conceal order';
   if (k === 'fla' && a.acts.filter(x => x[0] === 'fgt').length && !frTwice(a, 'fgt')) return 'Already fought';
@@ -38,7 +40,7 @@ function uaTargets(a, o, k) {
   if (k === 'lun' || k === 'spo') return foeSides(s, a.ctrl).flatMap(f => G.ops[f].filter(inKz));
   if (k === 'dkm') return dkOps(s).filter(x => x.mdTP !== G.tp);
   if (k === 'sig') return dkOps(s).filter(x => x.id != o.id);
-  return [];
+  return hookL('uaT', a, o, k);
 }
 function abActHtml(a, o) {
   const t = tplOf(a.s, o);
@@ -141,6 +143,7 @@ function abPendHtml() {
   if (p.k === 'carry') return box(`<p class="sm">${esc(p.txt)}</p><div class="row"><button class="pri" data-a="f:pendx" data-i="${i}">Marker placed</button></div>`);
   if (p.k === 'harm') return box(harmHtml(p, i));
   if (p.k === 'last') return box(lastAsk(p, i));
+  if (p.k === 'tm') return box(hook1('pend', p, i));
   if (p.k === 'dkm') return box(`<h3 style="color:${col(p.s)}">${esc(pname(p.s))}: use Medic!?${nib('Medic!', p.s)}</h3><p class="sm">${esc(p.txt)}</p><div class="row"><button class="pri" data-a="f:pend" data-i="${i}">Use Medic!</button>${no('No')}</div>`);
   if (p.k === 'op' || p.k === 'opr') return box(opPendHtml(p));
   if (p.k === 'ploy') {
@@ -349,7 +352,7 @@ function onFrClick(k, t) {
       } else if (kk === 'das') {
         a.uaM = 'The free Dash can be before or after the shot';
         atkStart('sht', 'Dual autopistols (focused)');
-      } else a.uaPick = kk;
+      } else if (!hook1('ua', a, o, kk)) a.uaPick = kk;
       return true;
     }
     case 'tg': {
@@ -407,7 +410,7 @@ function onFrClick(k, t) {
       } else if (kk === 'med' || kk === 'dkm') {
         d3Add(a, { k: 'med', n: 2, s: a.s, id: x.id, lab: 'Medikit: ' + x.name + ' regains 2D3 lost wounds' });
         m = 'Medikit on ' + x.name;
-      }
+      } else m = hook1('tg', a, o, kk, x);
       a.uaM = m;
       log(m);
       return true;
@@ -486,6 +489,7 @@ function onFrClick(k, t) {
         }
       } else if (p.k === 'last') lastStart(p);
       else if (p.k === 'dkm') dkMedicDo(p);
+      else if (p.k === 'tm') hook1('pendDo', p, t);
       return true;
     }
     case 'pendx': {
@@ -494,6 +498,7 @@ function onFrClick(k, t) {
         const p = (G.pend || []).splice(+t.dataset.i, 1)[0];
         if (p && p.k === 'carry') tokCarry(p.s, fo(p.s, p.n), 0);
         if (p && p.k === 'harm') harmOff(p);
+        if (p && p.k === 'tm') tmRun('pendNo', p);
         /* no Medic!: now the other questions about its loss follow */
         if (p && p.k === 'dkm') {
           const x = fo(p.s, p.op);
@@ -526,7 +531,7 @@ function abFanat(F, W, un) {
 /* the rule that lets this side block with one success before the normal order: its name, or '' */
 const bsName = side => fmN(side, 'bs') || (abO(side, 'dca') ? 'Bladed Stance' : nemHas(dOp(side), 'duellist') ? 'Duellist' : '');
 function abFightHint(F, s) {
-  let h = '';
+  let h = hookS('fight', F, s);
   if (F.fanat === s)
     h +=
       `<p class="hint"><b>${fanName(s)}:</b> before it's removed, it strikes with one of its unresolved successes.</p>`;

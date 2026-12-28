@@ -145,7 +145,7 @@ function ployChoices(s, type, name) {
         h += `<p class="sm">${esc(X.e[0])}</p><div class="acts">${(PICK[X.pick].foe ? foeSides(s) : [s])
           .flatMap(f => G.ops[f].filter(o => (inKz(o) || pch(s, x.n) == o.id) && !o.nem))
           .map(o => `<button data-a="pch" data-s="${s}" data-n="${esc(x.n)}" data-v="${esc(o.id)}" class="${pch(s, x.n) == o.id ? 'on' : ''}">${esc(o.name)}<i>${o.w}/${o.mw} W</i></button>`)
-          .join('')}</div>`;
+          .join('')}</div>${PICK[X.pick].more ? PICK[X.pick].more(s, pch(s, x.n)) : ''}`;
       return h ? `<div class="box" style="border-color:${col(s)}"><p class="sm" style="margin:0 0 6px"><b>${esc(x.n)}</b>: select</p>${h}</div>` : '';
     })
     .join('');
