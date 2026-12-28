@@ -364,24 +364,26 @@ function resolveShot(A, ds, P) {
     tr = dFx('trans') ? k.indexOf('n') : -1,
     ind = indomOn() && sealFits(k.filter(x => x === 'f').length, rot) ? 1 : 0;
   if (tr >= 0) k[tr] = 'c';
+  /* Fickle Fates: with a critical save one fail becomes a normal one */
+  const f2 = rVal(1, 'f2n') && k.filter(x => x === 'f').length > rot && k.filter(x => x === 'c').length + P.cc > 0 ? 1 : 0;
   let CS = k.filter(x => x === 'c').length + P.cc,
-    NS = k.filter(x => x === 'n').length + P.cs + P.own + ind;
+    NS = k.filter(x => x === 'n').length + P.cs + P.own + ind + f2;
   /* the defender blocks so that it can expect as little damage as possible: dr = damage lowered by a D6 later, ig = one normal dice is ignored,
      shd = one dice of any kind is ignored (Shielded).
      With the same damage it blocks the critical successes, because some of them do more than damage (Blaze) */
   const dr = drRule(1),
-    avg = v => (dr && v >= dr[1] ? v - (7 - dr[2]) / 6 : v),
+    avg = (v, c) => (drOn(dr, v, c) ? v - (7 - dr[2]) / 6 : v),
     igs = [O.ih && !(dOp(1) || {}).ihU && abIh(1), (dFx('ros') || [])[1] && 'Rosarius'].filter(Boolean),
     ig = igs.length,
     shd = nOn(1, 'shd'),
-    most = (c, n) => Math.max(c ? avg(cd) : 0, n ? avg(nd) : 0);
+    most = (c, n) => Math.max(c ? avg(cd, 1) : 0, n ? avg(nd) : 0);
   let best = null;
   for (let a = 0; a <= Math.min(CS, A.C); a++)
     for (let b = 0; b <= Math.floor(NS / 2) && a + b <= A.C; b++) {
       const remC = A.C - a - b;
       const blkN = CS - a + (NS - 2 * b);
       const remN = Math.max(0, A.N - blkN);
-      const dm = remC * avg(cd) + Math.max(0, remN - ig) * avg(nd) - (shd ? most(remC, remN) : 0),
+      const dm = remC * avg(cd, 1) + Math.max(0, remN - ig) * avg(nd) - (shd ? most(remC, remN) : 0),
         less = best ? best.dm - dm : 1;
       if (less > 1e-9 || (less > -1e-9 && remC < best.remC)) best = { a, b, remC, remN, dm };
     }
@@ -392,6 +394,7 @@ function resolveShot(A, ds, P) {
   best.remN -= out[1];
   const L = [];
   if (tr >= 0) L.push('Transhuman Physiology: one normal save counts as critical');
+  if (f2) L.push(rName(1, 'f2n') + ': one fail counts as a normal save');
   if (rot) L.push(curseL(rot).join(': '));
   if (best.a) L.push(best.a + ' critical save' + (best.a > 1 ? 's' : '') + ' blocks ' + best.a + ' crit');
   if (CS - best.a > 0 && A.N) L.push(Math.min(CS - best.a, A.N) + ' critical save blocks normal successes');
@@ -403,7 +406,7 @@ function resolveShot(A, ds, P) {
     ih = gone && igs[0] !== 'Rosarius' ? 1 : 0;
   igs.slice(0, gone).forEach(n => L.push(n + ': one Normal Dmg attack dice ignored'));
   /* Shielded takes the dice with the most damage: noC critical, noN normal */
-  const noC = shd && best.remC && avg(cd) === most(best.remC, best.remN) ? 1 : 0,
+  const noC = shd && best.remC && avg(cd, 1) === most(best.remC, best.remN) ? 1 : 0,
     noN = shd && !noC && best.remN ? 1 : 0;
   if (noC + noN) L.push(`Shielded: the damage of one ${noC ? 'critical' : 'normal'} success is ignored`);
   /* one Normal Dmg dice is ignored on a 5+ (Aerial Agility): a D6 for each dice, no more than one is ignored */
@@ -416,7 +419,7 @@ function resolveShot(A, ds, P) {
   if (dr) {
     const rr = (d.res && d.res.dr) || [];
     inst = inst.map((v, i) => {
-      if (v < dr[1]) return v;
+      if (!drOn(dr, v, i < best.remC - noC)) return v;
       const r = rr[i] || 1;
       DR.push([v, r]);
       return r >= dr[2] ? v - 1 : v;
@@ -431,7 +434,7 @@ function resolveShot(A, ds, P) {
   if (O.dcrit5) L.unshift('Defence: critical save on 5+');
   else if (c5) L.unshift(`${c5 === 'Hardy' ? 'Hardy (Chapter Tactic)' : c5}: critical save on 5+`);
   if (sv < (+d.sv || 4)) L.unshift((nArm() ? 'Armoured' : dkTakeCover() ? 'Take Cover' : rName(1, 'sv') || 'Conversion Field') + ': Save ' + sv + '+');
-  return { k, CS, NS, best, thr, L, dmg, rot, E, DR, dr, raw: raw + rot, ih, sh: noC + noN, hitC: best.remC - noC, cap: O.cap8 && raw + rot > 8 };
+  return { k, CS, NS, best, thr, L, dmg, rot, E, DR, dr, raw: raw + rot, ih, sh: noC + noN, hitC: best.remC - noC, hitN: nd ? inst.length - (best.remC - noC) : 0, cap: O.cap8 && raw + rot > 8 };
 }
 function opsOpt(s, cur) {
   const G = g();
@@ -678,7 +681,7 @@ function fightParts() {
       const t = mine[F.pick];
       const { dm, ih, hf, l1 } = strikeDm(F, s, t);
       const dr = drRule(o),
-        less = dr && dm >= dr[1] ? (dr[2] > 1 ? `. ${dr[0]}: 1 less on a ${dr[2]}+` : '. Sickening Resilience: 1 less') : '';
+        less = drOn(dr, dm, t.k === 'c') ? (dr[2] > 1 ? `. ${dr[0]}: 1 less on a ${dr[2]}+` : '. Sickening Resilience: 1 less') : '';
       const bru = rl(ws[o], 'bru'),
         two = j => (y => (y ? ' and a ' + kn(y.x.k) + ' one' : ''))(fSecond(F, s, t, j)),
         can = fBlocks(F, s, t);
@@ -703,7 +706,7 @@ function strikeDm(F, s, t) {
     first = !F.log.some(x => x.s === s && /^[cn]$/.test(x.k)),
     d0 = t.k === 'c' ? E.cd : E.nd,
     /* Shock Assault: the first strike of the attacker inflicts 1 more, up to 7 */
-    d1 = first && !s && dFx('sho') ? Math.max(d0, Math.min(7, d0 + 1)) : d0,
+    d1 = first && !s && (dFx('sho') || rVal(0, 'fs')) ? Math.max(d0, Math.min(7, d0 + 1)) : d0,
     hf = first && d1 > 2 && goryOn(o),
     dm = (hf ? Math.max(2, Math.ceil(d1 / 2)) : d1) + (!s && t.k === 'c' ? +dFx('ven') || 0 : 0);
   if (t.k === 'n' && dm > 0 && dkBruiser(F, o)) return { dm: 0, ih: 'Bruiser' };
@@ -952,9 +955,10 @@ function onDiceClick(a, t) {
         B = evalAtk(1, R.b);
       const L0 = [];
       const tok = X => [...Array(X.C)].map(() => ({ k: 'c' })).concat([...Array(X.N)].map(() => ({ k: 'n' })));
-      const first = strgOn() || dFx('subh') ? 1 : 0;
-      if (dFx('subh')) L0.push('Subterranean Horror: the defender resolves the first attack dice.');
-      R.f = { tok: [tok(A), tok(B)], turn: first, start: first, dmg: [B.dev, A.dev + B.rot], shock: [0, 0], log: L0, pick: null, done: false };
+      const fr = dFx('subh') ? 'Subterranean Horror' : rName(1, 'first'),
+        first = strgOn() || fr ? 1 : 0;
+      if (fr) L0.push(fr + ': the defender resolves the first attack dice.');
+      R.f = { tok: [tok(A), tok(B)], turn: first, start: first, dmg: [B.dev + (R.tal || 0), A.dev + B.rot], shock: [0, 0], log: L0, pick: null, done: false };
       if (A.dev) R.f.log.push({ s: 0, k: 'dev', d: A.dev });
       if (B.dev) R.f.log.push({ s: 1, k: 'dev', d: B.dev });
       const F = R.f;
@@ -995,7 +999,7 @@ function onDiceClick(a, t) {
       if (hf) rem.push('Gory Tenacity: the first strike is halved.');
       const nm = fNames();
       const dr = drRule(o);
-      if (dr && dm >= dr[1]) {
+      if (drOn(dr, dm, t0.k === 'c')) {
         const r = d6();
         rem.push(dr[2] > 1 ? `${dr[0]}: ${nm[o]} rolls a ${r}, ${r >= dr[2] ? '1 damage less' : 'no effect'}.` : `${dr[0]} (Sickening Resilience): 1 damage less.`);
         if (r >= dr[2]) dm--;
@@ -1120,6 +1124,7 @@ function onDiceClick(a, t) {
       frGoreKill(D0, A0, d.ds);
       abAfter(A0, D0, d.as, d.ds, d.aw, F.dmg[1], 0);
       abAfter(D0, A0, d.ds, d.as, d.dw, F.dmg[0], 0);
+      tmRun('fought', F, A0, D0);
       if (F.ihs) {
         if (F.ihs[0] && A0) A0.ihU = 1;
         if (F.ihs[1] && D0) D0.ihU = 1;

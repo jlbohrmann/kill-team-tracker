@@ -11,6 +11,9 @@ const { EFFECTS, ALWAYS } = require('../effects.cjs'),
   { norm } = require('../duel.cjs');
 
 const TEXT = {
+  legionary: {
+    'Icon Bearer': 'control of markers, decided on the table',
+  },
   'angel-of-death': {
     'Chapter Tactics': 'every single tactic has its own check',
   },

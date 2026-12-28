@@ -789,6 +789,22 @@ const KW = [
     'wolf-scouts',
   ],
   [
+    'siphon',
+    'Siphon Life',
+    'Siphon Life',
+    'Weapon rule · Legionaries',
+    'Once per Turning Point, when you use this weapon, select one of your operatives visible to and within 6" of the Balefire Acolyte. Each attack dice that inflicts damage lets it regain 1 lost wound, a critical success D3 instead. The tracker asks after the attack who it is.',
+    'legionary',
+  ],
+  [
+    'grisly',
+    'Grisly [Mm]arker',
+    'Grisly marker',
+    'Marker · Legionaries',
+    'Placed by the Shrivetalon with Grisly Mark, once per battle. Within 3" of it, Pick Up Marker and mission actions cost enemy operatives 1 additional AP, and their total APL counts as 1 lower when control of a marker is determined.',
+    'legionary',
+  ],
+  [
     'custom',
     'Custom(?! bolt)',
     'Custom',

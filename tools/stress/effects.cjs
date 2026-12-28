@@ -46,6 +46,13 @@ const ALWAYS = {
     'Warrior Instincts': x => x.op === 'vswa' && x.shoot && x.att && /blaster/.test(x.w.n) && { rules: { accurate: 1 } },
     'Neutron Charge': x => x.op !== 'vsdr' && x.shoot && x.att && /^Neutron/.test(x.w.n) && x.acts && x.acts.length && { rules: { piercing: 1 } },
   },
+  legionary: {
+    'Devastating Onslaught': x => x.op === 'lgbu' && x.fight && { noAssist: 1 },
+    'Vicious Reflexes': x => x.op === 'lgsh' && x.fight && x.def && { firstResolve: 1 },
+  },
+  'wolf-scouts': {
+    'Spiritual Chirurgy': x => (x.ros || []).includes('wffa') && x.op !== 'wffw' && { noInjury: 1 },
+  },
   deathwatch: {
     'Storm Shield': x => x.op === 'dwae' && x.shoot && x.def && { piercing: -1 },
     'Power maul & storm shield': x => x.op === 'dwae' && x.fight && { blockTwo: 1 },
@@ -99,6 +106,8 @@ const AoD = 'angel-of-death',
   PH = 'phobos-strike-team',
   SC = 'scout-squad',
   WF = 'wolf-scouts',
+  LG = 'legionary',
+  mark = mk => ({ x: { mk } }),
   STORM = { game: { wfS: [1, 1] }, control: 'Elemental Storm', choice: 1 };
 const both = x => [Object.assign({ mode: 'fight', role: 'att' }, x), Object.assign({ mode: 'fight', role: 'def' }, x)];
 const EFFECTS = [
@@ -301,6 +310,28 @@ const EFFECTS = [
   { team: WF, rule: "Hunter's Senses", note: 'Severe', op: 'wffr', w: 'Instigator bolt carbine', mode: 'shoot', role: 'att', unique: "Hunter's Senses: Severe", own: [{ rules: { severe: 1 } }] },
   { team: WF, rule: 'Acute Senses', op: 'wftr', w: 'Plasma pistol (standard)', mode: 'shoot', role: 'att', fire: ['Acute Senses'], c: { obscured: 1, near: 0 }, own: [{ rules: { seekLight: 1 }, noObscured: 1 }] },
   { team: WF, rule: 'Transhuman Physiology', op: 'wftr', mode: 'shoot', role: 'def', fire: ['Transhuman Physiology'], own: [{ saveCrit: 1 }] },
+  /* ---------- Legionaries: mark = Mark of Chaos of the operative ---------- */
+  ...both({ team: LG, rule: 'Marks of Chaos', note: 'Khorne', op: 'lgbu', w: 'Double-handed chainaxe', ...mark('Khorne'), control: 'Wrathful Onslaught', own: [{ rules: { severe: 1 } }] }),
+  { team: LG, rule: 'Marks of Chaos', note: 'Nurgle', op: 'lggu', mode: 'shoot', role: 'def', ...mark('Nurgle'), control: 'Disgusting Vigour', own: [{ resist: { min: 3, on: 5, normal: 1 } }] },
+  ...both({ team: LG, rule: 'Marks of Chaos', note: 'Nurgle', op: 'lggu', w: 'Fists', ...mark('Nurgle'), control: 'Disgusting Vigour', own: [{ resist: { min: 3, on: 5, normal: 1 } }] }),
+  { team: LG, rule: 'Marks of Chaos', note: 'Tzeentch', op: 'lggu', w: 'Bolt pistol', mode: 'shoot', role: 'att', ...mark('Tzeentch'), control: 'Empyreal Guidance', own: [{ rules: { severe: 1 } }] },
+  { team: LG, rule: 'Marks of Chaos', note: 'Undivided', op: 'lggu', w: 'Bolt pistol', mode: 'shoot', role: 'att', ...mark('Undivided'), control: 'Vicious Reavers', reroll: 'val', as: 'Vicious Reavers|Ceaseless', choice: 1 },
+  ...both({ team: LG, rule: 'Marks of Chaos', note: 'Undivided', op: 'lggu', w: 'Fists', ...mark('Undivided'), control: 'Vicious Reavers', reroll: 'val', as: 'Vicious Reavers|Ceaseless' }),
+  ...both({ team: LG, rule: 'Unleash Daemon', op: 'lgan', w: 'Daemonic claw', tok: { lgud: 1 }, own: [{ rules: { lethal: 5 }, dmg4: 1 }] }),
+  { team: LG, rule: 'Unleash Daemon', op: 'lgan', mode: 'shoot', role: 'def', tok: { lgud: 1 }, own: [{ dmg4: 1 }] },
+  { team: LG, rule: 'Blood for the Blood God', op: 'lggu', w: 'Fists', mode: 'fight', role: 'att', strat: ['Blood for the Blood God'], own: [{ firstStrike: 1 }] },
+  ...both({ team: LG, rule: 'Blood for the Blood God', note: 'Khorne', op: 'lggu', w: 'Fists', ...mark('Khorne'), strat: ['Blood for the Blood God'], base: [{ rules: { severe: 1 } }], own: [{ dmg: 1 }] }),
+  { team: LG, rule: 'Implacable', op: 'lggu', mode: 'shoot', role: 'def', strat: ['Implacable'], foeRule: ['piercing'], own: [{ softPiercing: 1 }] },
+  { team: LG, rule: 'Implacable', note: 'Nurgle', op: 'lggu', w: 'Bolt pistol', mode: 'shoot', role: 'att', ...mark('Nurgle'), strat: ['Implacable'], wounds: 3, own: [{ noInjury: 1 }] },
+  { team: LG, rule: 'Quicksilver Speed', op: 'lggu', w: 'Fists', mode: 'fight', role: 'att', strat: ['Quicksilver Speed'], moved: 1, foe: [{ hit: 1 }] },
+  { team: LG, rule: 'Quicksilver Speed', note: 'Slaanesh', op: 'lggu', mode: 'shoot', role: 'def', strat: ['Quicksilver Speed'], ...mark('Slaanesh'), moved: 1, foe: [{ hit: 1 }], choice: 1 },
+  { team: LG, rule: 'Fickle Fates', op: 'lggu', w: 'Bolt pistol', mode: 'shoot', role: 'att', strat: ['Fickle Fates'], foeReady: 1, reroll: 'one', as: 'Fickle Fates|Balanced' },
+  { team: LG, rule: 'Fickle Fates', note: 'Tzeentch', op: 'lggu', mode: 'shoot', role: 'def', ...mark('Tzeentch'), strat: ['Fickle Fates'], ready: 1, own: [{ critSavesOne: 1 }] },
+  { team: LG, rule: 'Malignant Aura', op: 'lggu', w: 'Bolt pistol', mode: 'shoot', role: 'att', ...mark('Nurgle'), fire: ['Malignant Aura'], own: [{ rules: { piercing: 1 } }], choice: 1 },
+  { team: LG, rule: 'Warded Armour', op: 'lggu', mode: 'shoot', role: 'def', tok: { lgwa: 1 }, own: [{ save: -1 }] },
+  { team: LG, rule: 'Tainted Rounds', op: 'lggu', w: 'Bolt pistol', mode: 'shoot', role: 'att', equip: 'Tainted Rounds', own: [{ rules: { rending: 1 } }], choice: 1 },
+  { team: LG, rule: 'Chaos Talismans', op: 'lggu', w: 'Bolt pistol', mode: 'shoot', role: 'att', ...mark('Slaanesh'), equip: 'Chaos Talismans', game: { lgT: ['Slaanesh', 'Slaanesh'] }, own: [{ oneMore: 1 }], choice: 1 },
+  { team: LG, rule: 'Malefic Blades', op: 'lggu', w: 'Malefic blade', mode: 'fight', role: 'att', equip: 'Malefic Blades', weapon: 1 },
 ];
 
 module.exports = { ALWAYS, always, EFFECTS };

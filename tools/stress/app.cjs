@@ -628,6 +628,8 @@ function LIB(o) {
       o.inc = !x.w;
       o.iq = o.inc ? 1 : undefined;
     }
+    if (x.x) o.x = Object.assign({}, o.x, x.x); // Marks of Chaos and other choices from the setup
+    if (x.moved) o.lgMv = G().tp;
     if (x.order) o.order = x.order === 'Engage' ? 'E' : 'C';
     if (x.ready != null) o.st = x.ready ? 'R' : 'X';
     if (x.tok) o.tok = Object.assign(o.tok || {}, x.tok);

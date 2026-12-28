@@ -8,7 +8,8 @@
              wr { weapon rule: value }, hit, atk (max = highest Atk with it), dmg [normal, critical] more, less [from this Dmg, less normal, less critical],
              noinj, nohit (changes of the Hit stat are ignored), rr [key, one | val | any], sv better Save, crit5, cov additional cover save (2: or a critical one instead), nosat, obs, noobs,
              n2c one normal success becomes a critical one, noprc, prcm Piercing 1 lower, shl Piercing 1 as Piercing Crits 1, bl2 blocks cancel two successes, duel, bs block before the normal order,
-             l1 one normal success of the enemy inflicts 1 less damage in a fight, nohot the weapon loses Hot, fan strike before it is removed, dbl second strike at once, agn another dice right after the first one, dodge, noass; for the enemy: fhit, fatk, norr no re-rolls of its attack dice, norrd of any dice }, t text instead of the automatic one }
+             l1 one normal success of the enemy inflicts 1 less damage in a fight, nohot the weapon loses Hot, drn [name, from this Normal Dmg, D6 needed, 'n'] 1 damage less on a D6, fs first strike of the attacker +1 (max. 7),
+             first the defender resolves first, f2n one failed save becomes a normal one if any save is critical, fan strike before it is removed, dbl second strike at once, agn another dice right after the first one, dodge, noass; for the enemy: fhit, fatk, norr no re-rolls of its attack dice, norrd of any dice }, t text instead of the automatic one }
              key: entries of the team with the same key share one box, kn = the name in it
              per 'tp' | 'battle' | 'act' with k: used up as soon as such an attack begins;   vars [[value, label, fx, if(c)]] instead of fx: one of them is selected (or none), on(c, value) when the attack begins
              Without its own entry in FREEFX the free mode takes fx from here; x = name of the variant there.
@@ -90,6 +91,10 @@ function rNotes(side, o, w) {
     if (f.duel) by.push('Normal successes can block critical ones');
     if (f.bl2) by.push('Each block cancels two successes');
     if (f.noass) by.push('Enemy operatives cannot assist');
+    if (f.drn) by.push(`Normal Dmg of ${f.drn[1]} or more: 1 less on a D6 of ${f.drn[2]}+`);
+    if (f.fs) by.push('The first strike inflicts 1 more damage, up to 7');
+    if (f.first) by.push('It resolves the first attack dice');
+    if (f.f2n) by.push('With a critical save, one failed save becomes a normal success');
     if (f.l1) by.push('One normal success inflicts 1 less damage on it');
     if (f.nohot && w.r.hot) by.push('The weapon does not have Hot');
     if (f.norr) by.push('The enemy cannot re-roll its attack dice');

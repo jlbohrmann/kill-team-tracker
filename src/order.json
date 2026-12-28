@@ -97,6 +97,7 @@
     "teams/phobos-strike-team",
     "teams/scout-squad",
     "teams/wolf-scouts",
+    "teams/legionary",
     "core/boot"
   ],
   "twop": ["twop/config", "twop/qr", "twop/net", "twop/sync", "twop/turns", "twop/share"],

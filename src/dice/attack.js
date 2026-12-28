@@ -73,7 +73,7 @@ function atkNum(k) {
     if (k === 'normal') return x.k === 'n' && dm > 0 ? 1 : 0;
     if (k === 'any') return dm > 0 ? 1 : 0;
     if (k === 'crit') return x.k === 'c' && dm > 0 ? 1 : 0;
-    return dm >= 3 && drRule(1 - F.turn) ? 1 : 0;
+    return drOn(drRule(1 - F.turn), dm, x.k === 'c') ? 1 : 0;
   }
   const P = defPlan(A),
     X = resolveShot(A, R.d.slice(0, P.roll), P);
@@ -81,7 +81,7 @@ function atkNum(k) {
   if (k === 'dn') return X.k.filter(x => x === 'n').length;
   if (k === 'normal') return X.best.remN > X.ih && X.E.nd ? 1 : 0;
   if (k === 'any') return X.best.remC + X.best.remN > X.ih + X.sh ? 1 : 0;
-  return drRule(1) && ((X.best.remN && X.E.nd >= 3) || (X.best.remC && X.E.cd >= 3)) ? 1 : 0;
+  return (X.best.remN && drOn(X.dr, X.E.nd)) || (X.best.remC && drOn(X.dr, X.E.cd, 1)) ? 1 : 0;
 }
 /* side that suffers the damage right now: player, and 0 = attacker or 1 = defender */
 const atkVictimSide = () => {

@@ -100,8 +100,9 @@ function nHide() {
   if (nAb(o, 'Stealth Field') && !nOn(1, 'sf3')) return ['Stealth Field', 'With a Conceal order it is not visible to enemy operatives more than 3" away'];
   return nAb(o, 'Small') && c.cover !== 'none' ? ['Small', 'With a Conceal order and in cover it cannot be selected as a valid target (except within 2")'] : null;
 }
-/* damage reduced by a D6 per attack dice: [name, from this damage, on this roll] */
-const drRule = side => (dOpt(side).dr ? ['Disgustingly Resilient', 3, drSick(side) ? 1 : 4] : nemHas(dOp(side), 'tough') || fm(side, 'tough') ? ['Tough', 4, 5] : null);
+/* damage reduced by a D6 per attack dice: [name, from this damage, on this roll, 'n' = only Normal Dmg] */
+const drRule = side => (dOpt(side).dr ? ['Disgustingly Resilient', 3, drSick(side) ? 1 : 4] : nemHas(dOp(side), 'tough') || fm(side, 'tough') ? ['Tough', 4, 5] : rVal(side, 'drn') || null);
+const drOn = (dr, v, crit) => !!dr && v >= dr[1] && !(crit && dr[3]);
 /* Sickening Resilience: 1 damage less without a roll, until the end of this activation */
 const drSick = side => {
   if (FRM) return !!fm(side, 'sick');
