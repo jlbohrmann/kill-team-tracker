@@ -85,23 +85,16 @@ function wpTable(t) {
   return `<table class="wt"><thead><tr><th>Weapon</th><th></th><th>Atk</th><th>Hit</th><th>Dmg</th><th>Rules</th></tr></thead><tbody>${t.wp.map(w => `<tr><td>${esc(w[0])}</td><td><abbr title="${w[1] === 'R' ? 'Ranged' : 'Melee'}">${w[1]}</abbr></td><td>${w[2]}</td><td>${w[3]}+</td><td>${w[4]}/${w[5]}</td><td class="mut">${esc(w[6])}</td></tr>`).join('')}</tbody></table>`;
 }
 function teamRulesHtml() {
-  const on = `<p class="hint">${frOn() ? 'Faction rules are on: the tracker applies them.' : 'Faction rules are off (quick game). Turn them on in the setup.'}</p>`;
   let h = '';
   [0, 1].forEach(s => {
     const t = tdOf(s);
     if (!t) return;
     const p = S.cfg.p[s];
-    h += `<h3>Faction rules: ${esc(TEAM[p.team])}</h3>${on}<ul>${t.fac.map(f => `<li><b>${esc(f[0])}</b>${f[0] === 'Chapter Tactics' ? ib('cts|' + s, 'Explain Chapter Tactics') : ''}: ${esc(f[1])}${f[0] === 'Chapter Tactics' ? esc(frCtTxt(s)) + ctDet(ctAct(s)) : ''}</li>`).join('')}</ul>${srcLinks(p.team)}`;
+    h += `<h3>Faction rules: ${esc(TEAM[p.team])}</h3><ul>${t.fac.map(f => `<li><b>${esc(f[0])}</b>${f[0] === 'Chapter Tactics' ? ib('cts|' + s, 'Explain Chapter Tactics') : ''}: ${esc(f[1])}${f[0] === 'Chapter Tactics' ? esc(frCtTxt(s)) + ctDet(ctAct(s)) : ''}</li>`).join('')}</ul>${srcLinks(p.team)}`;
   });
   return h;
 }
 /* dice helpers for teams */
-function dOptE(w) {
-  const O = Object.assign({}, dOpt(w));
-  if (!frOn()) ['pois', 'red4', 'dr', 'cap8'].forEach(k => delete O[k]);
-  if (!abOn()) ['ih', 'stw', 'rts', 'cvf', 'sch'].forEach(k => delete O[k]);
-  return O;
-}
 function dOpt(w) {
   const d = D();
   if (!d.opt) d.opt = [{}, {}];
@@ -114,12 +107,12 @@ function autoOpt(w) {
     o = G_op(w ? 'd' : 'a'),
     td = noFac(w) ? null : tdOf(s),
     t = tplOf(s, o);
-  d.opt[w] = Object.assign({}, (frOn() && td && td.def) || {}, (abOn() && t && t.def) || {});
-  if (o && frOn()) d.opt[w].pois = !!(o.tok && o.tok.poison);
+  d.opt[w] = Object.assign({}, (td && td.def) || {}, (t && t.def) || {});
+  if (o) d.opt[w].pois = !!(o.tok && o.tok.poison);
   /* an operative is always within range of itself: these boxes start ticked for the operative with the rule, for nobody else */
   if (o && isT(s, 'sanctifiers') && isTeamOp(o) && !noFac(w)) {
-    if (frOn() && sermSelf(s, o)) d.opt[w].red4 = true;
-    if (abOn() && o.tpl === 'drill') d.opt[w].sch = true;
+    if (sermSelf(s, o)) d.opt[w].red4 = true;
+    if (o.tpl === 'drill') d.opt[w].sch = true;
   }
 }
 /* the weapons of an operative right now, rows as in the team data: its datacard, changed by equipment, and what gearWps adds */
@@ -201,7 +194,7 @@ function effDmg(p, tw) {
   let nd = +w.nd || 0,
     cd = +w.cd || 0;
   const L = [];
-  const O = dOptE(tw);
+  const O = dOpt(tw);
   if (nOn(1 - tw, 'mob')) {
     nd++;
     cd++;
@@ -245,12 +238,12 @@ function effDmg(p, tw) {
 function optHtml(w) {
   const O = dOpt(w),
     shoot = D().mode === 'shoot';
-  const F = frOn() && !noFac(w),
+  const F = !noFac(w),
     sw = w ? D().ds : D().as,
     so = w ? D().as : D().ds;
   const c5 = w && shoot ? autoCrit5() : '';
   const it = [
-    frOn() && !noFac(1 - w) && isT(so, 'plague-marines') ? ['pois', `Toxic: has a Poison token ${ib('kw|tox', 'Toxic explain')}`] : null,
+    !noFac(1 - w) && isT(so, 'plague-marines') ? ['pois', `Toxic: has a Poison token ${ib('kw|tox', 'Toxic explain')}`] : null,
     shoot && w ? ['dcrit5', 'Critical save on 5+' + (c5 ? ` <span class="mut">· set automatically: ${esc(c5)}</span>` : ''), c5] : null,
     F && isT(sw, 'sanctifiers') ? ['red4', 'Sermon active: Dmg of 4+ reduced by 1'] : null,
     F && isT(sw, 'plague-marines') ? ['dr', 'Disgustingly Resilient (D6 per attack dice with 3+ damage)'] : null,
@@ -266,7 +259,7 @@ function xRules(w) {
     ? `<ul class="sm rl">${w.x
         .map(x => {
           const k = x.split(' ')[0];
-          return `<li><b>${esc(x)}:</b> ${esc(xrTxt(x))}${!frOn() && /^(Poison|Toxic|Blaze)$/.test(k) ? ' <i class="mut">Faction rules off: not applied.</i>' : ''}</li>`;
+          return `<li><b>${esc(x)}:</b> ${esc(xrTxt(x))}</li>`;
         })
         .join('')}</ul>`
     : '';

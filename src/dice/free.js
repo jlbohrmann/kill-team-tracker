@@ -16,7 +16,7 @@ function freeDo(f) {
     keep = [S.g, S.dice, S.cfg];
   S.g = null;
   S.dice = F.d;
-  S.cfg = Object.assign({}, keep[2], { mode: 'pvp', fr: true, abl: true, p: [0, 1].map(i => Object.assign(defP(i), { name: i ? 'Defender' : 'Attacker', team: TD[F.team[i]] ? F.team[i] : '' })) });
+  S.cfg = Object.assign({}, keep[2], { mode: 'pvp', p: [0, 1].map(i => Object.assign(defP(i), { name: i ? 'Defender' : 'Attacker', team: TD[F.team[i]] ? F.team[i] : '' })) });
   FRM = true;
   FRON = [freeOn(F, 0), freeOn(F, 1)];
   try {
@@ -143,7 +143,7 @@ function freeTake() {
     if (G && F.team[i] !== FREETM && S.cfg.p[s]) {
       S.cfg.p[s].ploys.filter(x => x.t === 'S' && G.used[s][x.id]).forEach(x => on.add(x.n + '|' + (pch(s, x.n) || '')));
       Object.keys(CTX).forEach(k => o && ctO(s, o, k) && on.add(k + '|' + (k === 'Stealthy' ? (d.cond.stl === 'crit' ? 'critical cover save' : 'additional cover save') : '')));
-      const O = o ? dOptE(i) : {};
+      const O = o ? dOpt(i) : {};
       [['dr', 'Disgustingly Resilient'], ['cap8', 'Runes of Khorne'], ['dcrit5', 'Repulsive Fortitude'], ['red4', 'Ministorum Sermon']].forEach(([k, n]) => O[k] && on.add(n + '|'));
       if (o && o.gore) ['Enhanced Violence', 'Augmented Endurance'].forEach(n => on.has(n + '|') && on.add(n + '|' + (o.gore > 1 ? 'full tank' : 'half tank')));
     }

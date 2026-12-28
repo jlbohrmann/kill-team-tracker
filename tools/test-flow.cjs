@@ -17,7 +17,7 @@ const bad = [];
 const ok = (c, m) => { n++; if (!c) bad.push(m); };
 const op = (id, name, tpl, w, apl) => ({ id, name, tpl, w, apl });
 const cfg = (mode, x) => ({
-  mode, pack: 'ao26', kz: 'volkus', layout: 'ao26-volkus-1', crit: 'Secure', mission: 'breach', fr: true, abl: true, secret: false, ok: [true, true], nst: [1, 1], nv: 'strat', nm: 'jo1', nnpo: [{ k: 'guardian' }, { k: 'guardian' }], nem: [null, null],
+  mode, pack: 'ao26', kz: 'volkus', layout: 'ao26-volkus-1', crit: 'Secure', mission: 'breach', secret: false, ok: [true, true], nst: [1, 1], nv: 'strat', nm: 'jo1', nnpo: [{ k: 'guardian' }, { k: 'guardian' }], nem: [null, null],
   npo: [{ id: 'n1', card: 'tb', name: 'Brawler' }, { id: 'n2', card: 'tm', name: 'Marksman' }],
   p: [
     { name: 'Anna', team: 'angel-of-death', custom: '', tacArch: '', tac: '__c', tacCustom: 'T', ct1: 'Hardy', ct2: 'Aggressive', equip: { ammo: 1, mines: 1 }, ploys: [['Combat Doctrine', 'S'], ['And They Shall Know No Fear', 'S'], ['Transhuman Physiology', 'F'], ['Shock Assault', 'F']].map(([a, t], i) => ({ id: 'a' + i, n: a, t, c: 1 })), roster: [op('a1', 'Captain', 'cap', 15, 3), op('a2', 'Sniper', 'es', 12, 3), op('a3', 'Third', 'aiw', 14, 3)] },

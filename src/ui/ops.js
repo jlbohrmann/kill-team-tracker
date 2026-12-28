@@ -227,7 +227,7 @@ function rdItems() {
     L = [],
     order = G.init ? [1, 0] : [0, 1];
   order.forEach(s => {
-    if (gbNpo(s) || !frOn()) return;
+    if (gbNpo(s)) return;
     const o = isT(s, 'sanctifiers') && eqHas(s, 'Ecclesiarchy Texts') && frOrator(s);
     if (o) L.push({ k: 'tx' + s, s, n: 'Ecclesiarchy Texts', info: 'fe|sanctifiers|Ecclesiarchy Texts', o });
     if (isT(s, 'goremonger') && eqHas(s, 'Bloody Cadaver')) {

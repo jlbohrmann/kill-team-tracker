@@ -18,7 +18,7 @@ const apOf = (a, c) => (a.int ? 1 : c);
 const apLab = (a, c) => (a.int ? 'free' : c + 'AP');
 /* asks the player of an operative that was just incapacitated (incScan) */
 function lastScan(s, o) {
-  if (!abOn() || !isTeamOp(o)) return;
+  if (!isTeamOp(o)) return;
   Object.entries(LASTACT).forEach(([n, L]) => {
     if (L.ploy) return;
     const by = isT(s, L.team) && L.if(s, o) && L.by(s, o);

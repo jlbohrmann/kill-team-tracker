@@ -33,8 +33,8 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | ui/ops.js | 608 | The screens of the Crit Ops and Tac Ops (rules/ops): mission action, gambit, Ready step, scoring by question; confirmation of the setup |
 | rules/action-limits.js | 177 | Which actions, orders and weapons are possible right now, with the reason if not |
 | rules/joint.js | 149 | Games against NPOs: guided turn of an NPO, end of the battle, mission actions and escape of the Joint Ops |
-| rules/faction-rules.js | 414 | Chapter Tactics and other faction rules that change the game |
-| rules/operative-abilities.js | 659 | Abilities of single operatives |
+| rules/faction-rules.js | 401 | Chapter Tactics and other faction rules that change the game |
+| rules/operative-abilities.js | 654 | Abilities of single operatives |
 | rules/team-hooks.js | 45 | The moments at which the engine asks the rules of single kill teams (hooks in src/teams/*.js). New team with rules of this kind = hooks in its own file, nothing here |
 | rules/last-action.js | 76 | The free action of an operative that was just incapacitated, before it is removed from the killzone |
 | rules/ops.js | 178 | Crit Ops and Tac Ops as data: mission actions, gambits, required choices, questions at the end of the Turning Point, VP |
@@ -46,10 +46,10 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | rules/used-up.js | 76 | What is used up: weapons with Limited x, grenades, equipment once per Turning Point. Counts each use and gives it back when its action is taken back |
 | rules/equipment-actions.js | 233 | Actions that come with equipment (Stun and Smoke Grenade, Sanctification Orb, Ammo Resupply, Move with Barricade), D6 tests for several operatives, standing smoke |
 | rules/equipment-info.js | 240 | Long equipment explanations |
-| rules/tokens.js | 201 | One table of all operative tokens and team markers (Gore Tank, Poison, Totem ...) and their symbols beside the health bar. New team = new entry, see EXTENDING.md |
+| rules/tokens.js | 200 | One table of all operative tokens and team markers (Gore Tank, Poison, Totem ...) and their symbols beside the health bar. New team = new entry, see EXTENDING.md |
 | rules/placing.js | 732 | What stands on the map besides the terrain: equipment, markers of ploys, gambits and mission actions. What exists when, the official |
 | rules/positions.js | 87 | Operatives on the map, for those who want it: an overview, and a way to set up the table again another day. Nothing in the game |
-| rules/effects.js | 198 | Active effects of an operative, colour-coded by the kind of rule they come from; totals of APL and Move |
+| rules/effects.js | 197 | Active effects of an operative, colour-coded by the kind of rule they come from; totals of APL and Move |
 | rules/keywords.js | 1044 | Tappable keywords and their explanations |
 | rules/glossary.js | 217 | Names of ploys, faction rules, abilities, equipment, ops, missions and traits as tappable keywords; which rule a name means in its context |
 | rules/free-effects.js | 120 | What every ploy, faction rule, equipment and ability does to the dice in the free mode (dice/free), without any condition of the game |
@@ -70,17 +70,17 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | tutorial/pack-chapters.js | 315 | Tutorial chapters that depend on the mission pack, sequence chart |
 | ui/side-panels.js | 300 | Operatives, scoring, ploys and rules tabs; objective marker states |
 | ui/loadouts.js | 121 | Weapon options of the operatives in the selection (table lo in src/teams), and does the kill team follow its selection rules? |
-| ui/setup.js | 217 | Setup screen and master render |
-| core/events.js | 679 | Click and input handling |
+| ui/setup.js | 228 | Setup screen and master render |
+| core/events.js | 674 | Click and input handling |
 | dice/roller.js | 1198 | Dice roller: attack, defence, damage |
 | dice/reroll.js | 264 | Re-rolls only through a rule that allows them: finds the available rules and the pop-up to choose one |
 | dice/attack.js | 361 | The guided attack inside an activation: target, attack dice, defence dice, damage (or a fight, one success at a time), one stage after the other |
-| dice/team-helpers.js | 273 | Team data in setup and dice roller |
+| dice/team-helpers.js | 266 | Team data in setup and dice roller |
 | dice/free.js | 331 | Free mode of the Dice tab: any team, datacard, weapon and rule can be selected by hand, nothing depends on the game |
 | map/layouts.js | 122 | The official maps (Approved Ops, Nemesis) and the map of this game |
 | map/mini-map.js | 187 | Which maps a game offers, small pictures of them (choice of the map and of the drop zone), and which player has which side |
 | map/killzone3d.js | 2038 | 3D and top-down map: drawing, input, measuring, placing |
-| ui/setup-split.js | 284 | Setup tabs General / Player 1 / Player 2, secret selection |
+| ui/setup-split.js | 280 | Setup tabs General / Player 1 / Player 2, secret selection |
 | ui/placing.js | 206 | Placing equipment, markers, tokens and operatives on the map: panel under the map, prompts at the right moment, lists in the Killzone tab. |
 | ui/late-selection.js | 214 | Operative selection after the drop zones; faction rules pop-up, datacards |
 | packs/prelim.js | 83 | Preliminary Ops of the Core Book, with Secure, Loot and Transmission that every pack uses; the pack behind the Joint Ops |
@@ -92,7 +92,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | teams/goremonger.js | 337 | Goremongers: datacards, ploys, equipment, Gore Tank and what the app does with them |
 | teams/sanctifiers.js | 422 | Sanctifiers: datacards, ploys, equipment, Blaze, SERMON and what the app does with them |
 | teams/raveners.js | 670 | Raveners: datacards, ploys, equipment; underground, Burrow, Tunnel, two Fight actions, Subterranean Ambush, poison |
-| teams/death-korps.js | 785 | Death Korps: datacards, ploys, equipment; Guardsmen Orders, activations one after the other, Medic!, Spotter, Sapper |
+| teams/death-korps.js | 784 | Death Korps: datacards, ploys, equipment; Guardsmen Orders, activations one after the other, Medic!, Spotter, Sapper |
 | core/boot.js | 37 | Start-up |
 | killzones/volkus.js | 53 | name, rules and actions, then every official map (one line per map). |
 | example/01-reference.js | 146 | Helpers, Chapter Tactics, tappable ploys and equipment of the example game |

@@ -99,7 +99,7 @@ function actWhy(a, o, k, c, apl, twice) {
   if (a.ca && k === 'guard') return 'not when counteracting';
   if (a.gth && !/^(chg|sht|fgt)$/.test(k)) return 'Gorethirst: only Charge, Shoot or Fight';
   /* Hypersensory Hunter: after Burrow in the same activation */
-  if (k === 'chg' && o.order === 'C' && !(abOn() && o.tpl === 'rvtr' && a.bur)) return 'Conceal order';
+  if (k === 'chg' && o.order === 'C' && !(o.tpl === 'rvtr' && a.bur)) return 'Conceal order';
   /* a counteraction is no activation: these restrictions do not apply there, the ones of Heavy weapons do */
   const p = (!a.ca || a.int) && Object.keys(EXCL).find(x => didAct(a, x) && EXCL[x].includes(k));
   if (p) return 'not after ' + ACTN[p];

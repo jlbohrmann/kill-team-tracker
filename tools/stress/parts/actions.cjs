@@ -666,8 +666,6 @@ const RULES = [
       ['isg', {}, 1],
       ['cap', {}, 0],
       ['asg', { tactics: [['Hardy', 'Dueller', 'Mobile']] }, 0],
-      ['asg', { abilities: false }, 0],
-      ['asg', { rules: false }, 0],
     ]) {
       const what = `${k} ${JSON.stringify(rest)}`,
         game = Object.assign({ teams: [AoD, PM], rosters: [kt(k)], tactics: [['Hardy', 'Dueller', '']] }, rest);

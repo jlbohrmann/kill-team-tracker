@@ -338,7 +338,7 @@ function clsSave(v, sv, c5) {
 }
 function resolveShot(A, ds, P) {
   const d = D(),
-    O = dOptE(1),
+    O = dOpt(1),
     E = effDmg('aw', 1);
   const nd = E.nd,
     cd = E.cd;
@@ -689,7 +689,7 @@ function strikeDm(F, s, t) {
   if (t.k === 'n' && dm > 0 && dkBruiser(F, o)) return { dm: 0, ih: 'Bruiser' };
   if (dm > 0 && nOn(o, 'shd') && !(F.shd && F.shd[o])) return { dm: 0, ih: 'Shielded' };
   if (t.k === 'n' && dm > 0 && (dFx('ros') || [])[o] && !(F.ros && F.ros[o])) return { dm: 0, ih: 'Rosarius' };
-  return t.k === 'n' && dm > 0 && dOptE(o).ih && !(dOp(o) || {}).ihU && !(F.ihs && F.ihs[o]) ? { dm: 0, ih: abIh(o) } : { dm, hf };
+  return t.k === 'n' && dm > 0 && dOpt(o).ih && !(dOp(o) || {}).ihU && !(F.ihs && F.ihs[o]) ? { dm: 0, ih: abIh(o) } : { dm, hf };
 }
 /* the enemy successes that side s can block with its success t, each kind once: [{ x: success, j: its index }] */
 function fBlocks(F, s, t) {
@@ -891,11 +891,11 @@ function onDiceClick(a, t) {
       rvAmbHit();
       if (isRv(d.as)) {
         if (xs.includes('Poison') && d.ds !== d.as) rvPoison(d.as, o, X.hitC > 0);
-      } else if (frOn() && X.dmg > X.rot && xs.includes('Poison') && !o.tok.poison && d.ds !== d.as) {
+      } else if (X.dmg > X.rot && xs.includes('Poison') && !o.tok.poison && d.ds !== d.as) {
         o.tok.poison = 1;
         log(o.name + ' gains a Poison token');
       }
-      if (frOn() && X.hitC > 0 && xs.includes('Blaze') && !o.tok.blaze) {
+      if (X.hitC > 0 && xs.includes('Blaze') && !o.tok.blaze) {
         o.tok.blaze = 1;
         log(o.name + ' gains a Blaze token');
       }
@@ -903,7 +903,7 @@ function onDiceClick(a, t) {
         o.inc = true;
         log(o.name + ' incapacitated (' + X.dmg + ' damage)');
         if (d.aw.thr) frGoreKill(att, o, d.as);
-        else if (frOn() && isT(d.as, 'goremonger')) toast('Gore Tank: if the target was visible and within 2", increase the shooter\'s tank.');
+        else if (isT(d.as, 'goremonger')) toast('Gore Tank: if the target was visible and within 2", increase the shooter\'s tank.');
       } else log(o.name + ' suffers ' + X.dmg + ' damage');
       abAfter(att, o, d.as, d.ds, d.aw, w0 - o.w, X.best.remC > 0);
       if (R.hot && R.hot < A.h) {
@@ -1069,11 +1069,11 @@ function onDiceClick(a, t) {
         frDry(o, s ? d.as : d.ds, s ? d.aw : d.dw);
         if (isRv(s ? d.as : d.ds)) {
           if (xs.includes('Poison') && d.ds !== d.as) rvPoison(s ? d.as : d.ds, o, F.cr && F.cr[st]);
-        } else if (frOn() && F.hit && F.hit[st] && xs.includes('Poison') && !o.tok.poison && d.ds !== d.as) {
+        } else if (F.hit && F.hit[st] && xs.includes('Poison') && !o.tok.poison && d.ds !== d.as) {
           o.tok.poison = 1;
           log(o.name + ' gains a Poison token');
         }
-        if (frOn() && F.cr && F.cr[st] && xs.includes('Blaze') && !o.tok.blaze) {
+        if (F.cr && F.cr[st] && xs.includes('Blaze') && !o.tok.blaze) {
           o.tok.blaze = 1;
           log(o.name + ' gains a Blaze token');
         }

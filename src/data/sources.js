@@ -9,7 +9,7 @@ const GWFILE = 'https://assets.warhammer-community.com/';
 /* key: [title, date of the official version, its file, page of the second full text, last time our texts were compared with it] */
 const SOURCES = {
   /* core rules, terrain and weapon rules. The Core Book is no free download, its update log is */
-  core: ['Core Book with update log', '2026-12-02', 'eng_02-12_kt_key_downloads_core_rules_update_log-jkflhrcqzs-zcnt2bj4j3.pdf', 'the-rules/', '2026-12-26'],
+  core: ['Core Book with update log', '2026-12-02', 'eng_02-12_kt_key_downloads_core_rules_update_log-jkflhrcqzs-zcnt2bj4j3.pdf', 'the-rules/core-rules/', '2026-12-26'],
   equip: ['Universal Equipment', '2026-12-02', 'eng_02-12_kt_key_downloads_universal_equipment-nyrjml8iwn-h7nplz9nod.pdf', 'the-rules/universal-equipment', '2026-12-26'],
   /* mission packs, by the key in PACKS */
   prelim: ['Core Book with update log', '2026-12-02', 'eng_02-12_kt_key_downloads_core_rules_update_log-jkflhrcqzs-zcnt2bj4j3.pdf', 'the-rules/the-missions', '2026-12-23'],
@@ -75,7 +75,7 @@ const SOURCES = {
   'xv26-stealth-battlesuits': ['XV26 Stealth Battlesuits team rules', '2026-10-28', 'eng_28-10_kill_team_team_rules_xv26_stealth_battlesuits-mb2kbsidpq-tuh1yilji3.pdf', 'kill-teams/xv26-stealth-battlesuits', ''],
 };
 const srcDay = d => new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-/* k = key in SOURCES, also with a place on the page of the second text ("core:killzones/#Guard") */
+/* k = key in SOURCES, also with a place on the page of the second text ("core:#Fight") or on another page of the rules there ("core:killzones/#Guard") */
 function srcRef(k) {
   const [key, at = ''] = String(k).split(/:(.*)/s),
     [t, day, file, page, chk] = SOURCES[key] || ['Official downloads', '', '', '', ''],
@@ -83,7 +83,7 @@ function srcRef(k) {
   return [
     xlnk(file ? abs(GWFILE, file) : GWDL, t + (day ? ', ' + srcDay(day) : '')),
     chk ? 'checked ' + srcDay(chk) : '',
-    WEB.url ? xlnk(abs(WEB.url, page || '') + at, WEB.n) : '',
+    WEB.url ? xlnk(abs(WEB.url, /^[^#]/.test(at) ? 'the-rules/' : page || '') + at, WEB.n) : '',
   ]
     .filter(Boolean)
     .join(' · ');

@@ -43,10 +43,10 @@ function apeAdd(o, k) {
 /* all changes to the APL stat: [kind of source, name, value, duration] */
 function aplFx(a, o) {
   const L = [];
-  if (frOn() && o.mania) L.push(['R', 'Mania', 1, 'until the start of its next activation']);
+  if (o.mania) L.push(['R', 'Mania', 1, 'until the start of its next activation']);
   if (a && a.gas) L.push(['E', 'Gas Bombardment', -1, 'while it is within 3" of the Gas marker']);
-  if (abOn() && o.incv) L.push(['A', o.incvN || 'Incentivise', 1, 'until the end of its next activation']);
-  if (frOn() && a && a.blzA) L.push(['R', 'Blaze', -1, 'until the end of this activation']);
+  if (o.incv) L.push(['A', o.incvN || 'Incentivise', 1, 'until the end of its next activation']);
+  if (a && a.blzA) L.push(['R', 'Blaze', -1, 'until the end of this activation']);
   Object.keys(o.ape || {}).forEach(k => L.push([APE[k][1], APE[k][0], -1, 'until the end of its next activation']));
   return L;
 }
@@ -78,8 +78,8 @@ function fxOwn(s, o) {
   ap.forEach(([c, n, v, d]) => L.push({ c, n, t: `APL ${v > 0 ? '+1' : '−1'} ${d}`, sh: `APL ${v > 0 ? '+1' : '−1'}`, bad: v < 0 }));
   if (res) L.push({ c: 'R', n: 'Resolute', t: 'changes to its APL stat are ignored', sh: 'APL changes ignored', k: 'ctx|Resolute' });
   L.push(...tokFx(s, o));
-  if (abOn() && o.optics) L.push({ c: 'A', n: 'Optics', t: 'when it shoots, enemy operatives cannot be obscured, until the start of its next activation', sh: '' });
-  if (abOn() && o.gf) L.push({ c: 'A', n: 'Gore-Fuel', t: 'its fleshskewer has Severe until it is used', sh: '' });
+  if (o.optics) L.push({ c: 'A', n: 'Optics', t: 'when it shoots, enemy operatives cannot be obscured, until the start of its next activation', sh: '' });
+  if (o.gf) L.push({ c: 'A', n: 'Gore-Fuel', t: 'its fleshskewer has Severe until it is used', sh: '' });
   if (o.ammoTP === G.tp) L.push({ c: 'E', n: 'Ammo Resupply', t: 'one attack dice can be re-rolled whenever it shoots with a weapon of its datacard, until the next Turning Point', sh: '', k: 'eq|ammo' });
   if (nAmb(s, o)) L.push({ c: 'M', n: 'Ambush Advantage', t: 'set up this Turning Point: its weapons have Accurate 1', sh: 'Accurate 1' });
   if (rvSlow(s, o)) L.push({ c: 'R', n: 'Burrow', t: 'Move −2" after it was set up on the Tunnel, until the end of this activation or counteraction', sh: '', bad: 1 });
@@ -98,7 +98,6 @@ const SPCOND = {};
 const SPTXT = {};
 /* the SERMON reaches the ORATOR itself (and a holy relic) for certain, others only close to it */
 const fxSerm = (s, o) => {
-  if (!frOn()) return 'benefits from the SERMON';
   const r = frOrator(s);
   return sermSelf(s, o) ? '' : !r ? 'within 3" of the ORATOR' : `within ${r.tpl === 'conf' ? 6 : 3}" of ${r.name} (ORATOR)`;
 };
@@ -178,7 +177,7 @@ function dcMore(s, o) {
     row = (n, L) => (L.length ? `<p class="sm"><b>${n}:</b> ${L.map(esc).join(', ')}</p>` : '');
   if (!td) return '';
   return (
-    (frOn() ? row('Chapter Tactics', isT(s, 'angel-of-death') ? Object.keys(CTX).filter(k => ctO(s, o, k)) : []) : '') +
+    row('Chapter Tactics', isT(s, 'angel-of-death') ? Object.keys(CTX).filter(k => ctO(s, o, k)) : []) +
     row('Faction equipment of the kill team', td.eq.filter(e => eqHas(s, e[0])).map(e => e[0] + (onceUsed(s, e[0]) ? ' (used)' : '')))
   );
 }

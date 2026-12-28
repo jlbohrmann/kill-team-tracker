@@ -8,7 +8,7 @@
   --keep-version  rebuild the app without raising the version number
   python3 tools/build.py proto                 the two-device prototype (src/twop) as its next version in 2p/, beside the normal app, which stays as it is
                                                (--keep-version: same number; --proto --out FILE: test build, writes only FILE)
-  --app --out FILE  test build of the app page (with the ⋯ menu), writes only FILE
+  --app --out FILE  test build of the app page (with the Menu), writes only FILE
   --all-killzones / --killzones a,b  test build with archived killzones (writes only the file given with --out)
 """
 import argparse, base64, datetime, hashlib, json, os, re, shutil, sys
@@ -56,7 +56,7 @@ def kz_file(k):
 
 
 def page(app=None):
-    """The whole page. app = {'__APPVER__': .., ..} adds the standalone parts (⋯ menu, backup, offline); with '__PROTOVER__' also the two-device prototype."""
+    """The whole page. app = {'__APPVER__': .., ..} adds the standalone parts (Menu, backup, offline); with '__PROTOVER__' also the two-device prototype."""
     two = bool(app and '__PROTOVER__' in app)
     sub = lambda s: re.sub(r'__(APPVER|ARTVER|DATE|PROTOVER)__', lambda m: app[m.group(0)], s)
     html = read('src', 'page.html')
@@ -70,9 +70,9 @@ def page(app=None):
         if m == 'data/terrain-traits':
             main += [read(*kz_file(k)) for k in KZS]
     if app:
-        anchor = '  <button id="b-setup" data-a="tosetup">Setup</button>\n'
+        anchor = '    <div class="box tt-ex" id="mn-new"></div>\n'
         if html.count(anchor) != 1:
-            sys.exit('Build stopped: the Setup button in src/page.html was not found, the ⋯ menu goes after it.')
+            sys.exit('Build stopped: the box for beginners in the menu of src/page.html was not found, backup and version go after it.')
         html = html.replace(anchor, anchor + sub(read('src', 'app', 'menu.html')))
     if two:
         html = sub(read('src', 'twop', 'page.html')) + html

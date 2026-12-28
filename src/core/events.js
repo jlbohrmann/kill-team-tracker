@@ -79,12 +79,6 @@ document.addEventListener('click', e => {
       toTop();
       toast('Everything reset.');
       break;
-    case 'tut': {
-      const T = tutS();
-      T.on = !T.on;
-      toTop();
-      break;
-    }
     case 'tut-go':
       tutS().i = Math.max(0, Math.min(tutList().length - 1, +t.dataset.v || 0));
       toTop();
@@ -100,6 +94,7 @@ document.addEventListener('click', e => {
     }
     case 'tut-close':
       tutS().on = false;
+      toTop();
       break;
     case 'tut-exoff':
       tutS().ex = false;

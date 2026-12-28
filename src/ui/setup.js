@@ -105,8 +105,6 @@ function suInfo(r) {
   if (r[1] === 'map') return { t: 'Maps', s: 'Killzone ' + esc(kz.n), h: mapNote() + `${srcLine(S.cfg.kz)}` };
   if (r[1] === 'lo')
     return { t: 'Selecting weapons', s: 'Setup', h: '<p>Some operatives carry weapons that you choose with the kill team. The lists only offer what the datacard allows; the second choice depends on the first one. In the battle the operative has exactly these weapons.</p><p>Without a choice the dice helper offers all its weapons, and the selection is marked as incomplete.</p>' };
-  if (r[1] === 'fr') return { t: 'Faction rules', s: 'Setup', h: "<p><b>On:</b> the tracker applies each team's faction rules in the game sequence and in the dice section, e.g. Chapter Tactics, Astartes, Poison, Gore Tanks, Sermon and Blaze.</p><p><b>Off:</b> quick game without faction rules. Team rules can still be read but are not applied.</p>" };
-  if (r[1] === 'ab') return { t: 'Operative abilities', s: 'Setup', h: '<p><b>On:</b> abilities and unique actions on the datacards are applied, e.g. Iron Halo, Camo Cloak, Brutish, Miracle or Medikit.</p><p><b>Off:</b> abilities stay on the datacards for reference only.</p>' };
   if (r[1] === 'sec') return { t: SSL.secret, s: 'Setup', h: `<p>${SSL.secOn(modeDef().secretItems || [])}</p><p>${SSL.secOff}</p>` };
   if (r[1] === 'npo') return { t: 'NPOs', s: 'Joint Ops', h: "<p>The total wounds of all NPOs cannot exceed the mission's cap. Brawlers rush into melee, Marksmen shoot from cover.</p>" };
   if (r[1] === 'pts') return { t: 'NPOs and points', s: 'Nemesis Joint Ops', h: '<p>NPOs that cost more than the points left cannot be added. Unspent points go into the reinforcement pool.</p><p>For a harder or easier game, start with one point more or less and add one point more or less for each reinforcement.</p>' };
@@ -136,7 +134,7 @@ function renderSetup() {
   const C = S.cfg,
     P = PK();
   $('setup').innerHTML =
-    `<div class="sec" data-ss="gen"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Setup${ib('su|gen', 'About the setup')}</h2><button class="warn" data-a="resetall" title="Delete the current game and all saved selections">Reset everything</button></div><div class="box tt-ex"><div class="row" style="justify-content:space-between"><span class="sm"><b>New to Kill Team?</b> The tutorial explains setup and sequence from start to finish, the example game shows a full match.</span><span class="row"><button data-a="tut-open" data-v="0">Start tutorial</button><button data-ex="open" data-scn="${exScn(C.mode, C.pack)}">▶ Example game</button></span></div></div>
+    `<div class="sec" data-ss="gen"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Setup${ib('su|gen', 'About the setup')}</h2><button class="warn" data-a="resetall" title="Delete the current game and all saved selections">Reset everything</button></div>
  <div class="fg"><label class="f">Game mode<select data-f="mode">${modeOpts(C.mode)}</select></label>
  ${
    ML(C.mode) === 'pvp'
@@ -144,8 +142,7 @@ function renderSetup() {
  <label class="f">Crit Op<span class="selib"><select data-f="crit"><option value="">Decide later</option>${P.crit.map(c => `<option ${C.crit === c[0] ? 'selected' : ''}>${esc(c[0])}</option>`).join('')}</select>${C.crit ? ib(opKey(C.crit), C.crit + ' reveal') : ib('g|crit', 'Explain Crit Op')}</span></label>`
      : ''
  }
- ${kzSel()}${langSel()}</div>${mapPick()}
- ${frSetup()}</div>
+ ${kzSel()}${langSel()}</div>${mapPick()}</div>
  <div class="sec" data-ss="p0"><h2 style="color:${col(0)}">${pve() ? 'Your kill team' : 'Player 1'}</h2>${playerBox(0)}</div>
  <div class="sec" data-ss="p1"><h2 style="color:${col(1)}">${pve() ? 'Opponent: NPOs' : 'Player 2'}</h2>${pve() ? npoBox() : playerBox(1)}</div>
  <div class="nav"><div class="nx" id="setwhy"></div>${g() ? '<button data-a="back">Back to the game</button>' : ''}<button class="pri" data-a="start">${g() ? 'Start new game' : 'Start game →'}</button></div>`;
@@ -175,6 +172,20 @@ function setWhy() {
   if (b) b.disabled = !!w;
 }
 
+/* the part of the Menu for beginners: tutorial and example game of the selected game mode */
+function renderMenu() {
+  const T = tutS(),
+    md = ML(S.cfg.mode),
+    ex = md !== 'nvs',
+    h = `<b>New to ${nem() ? 'this mode' : 'Kill Team'}?</b><p>The tutorial explains setup and sequence from start to finish${ex ? `, the example game shows a ${md === 'njo' ? 'whole mission' : 'full match'}` : ''}.</p><button data-a="tut-open" data-v="0">Start tutorial</button>${T.i ? `<button data-a="tut-open" data-v="${T.i}">Continue tutorial (chapter ${T.i + 1})</button>` : ''}${ex ? `<button data-ex="open" data-scn="${md === 'njo' ? 'njo' : exScn(S.cfg.mode, S.cfg.pack)}">▶ Example game</button>` : ''}`,
+    el = $('mn-new');
+  if (renderMenu.h !== h) el.innerHTML = renderMenu.h = h;
+}
+/* a choice in the menu or a tap beside it closes the menu */
+document.addEventListener('click', e => {
+  const m = $('appmenu');
+  if (m.open && e.isTrusted && (!m.contains(e.target) || e.target.closest('[data-a],[data-ex]'))) m.open = false;
+});
 /* ================= MASTER RENDER ================= */
 function render() {
   renderTop();
@@ -185,8 +196,8 @@ function render() {
   $('tut').hidden = !tu;
   $('setup').hidden = tu || !sv;
   $('step').hidden = tu || sv;
-  $('b-tut').classList.toggle('pri', tu);
-  $('b-tut').textContent = tu ? 'Close tutorial' : 'Tutorial';
+  $('b-tut').hidden = !tu;
+  renderMenu();
   if (tu) renderTut();
   else if (sv) {
     renderSetup();

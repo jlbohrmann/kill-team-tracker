@@ -64,12 +64,11 @@ const TOKN = [{ k: 'shd', f: 'shdU', nem: 'shielded', n: 'Shielded', t: 'No more
 const TMKT = {};
 /* ---------- which tokens an operative can have ---------- */
 const teamOf = s => (S.cfg && S.cfg.p[s] && !(s == 1 && pve()) ? S.cfg.p[s].team : '');
-const tokOn = D => D.core || (D.used ? abOn() : D.ab ? frOn() && abOn() : frOn());
 /* an operative selected from its kill team's list; NPOs and Nemeses have no faction rules */
 const isTeamOp = o => !(o.nem || o.beh || o.dc);
 function tokDefs(s, o) {
   const L = [],
-    add = (t, on) => (TOKT[t] || []).forEach(D => D.on === on && tokOn(D) && (!D.op || D.op.includes(o.tpl)) && !L.includes(D) && L.push(D));
+    add = (t, on) => (TOKT[t] || []).forEach(D => D.on === on && (!D.op || D.op.includes(o.tpl)) && !L.includes(D) && L.push(D));
   if (isTeamOp(o)) add(teamOf(s), 'own');
   [0, 1].forEach(x => x !== s && teamOf(x) && add(teamOf(x), 'foe'));
   if (!o.beh && !o.dc) add('*', 'own');
@@ -175,10 +174,10 @@ function tokCarry(s, o, v) {
 function plTeam(s) {
   const G = g(),
     p = S.cfg.p[s];
-  return (frOn() && TMKT[teamOf(s)] ? TMKT[teamOf(s)] : []).flatMap(M => {
+  return (TMKT[teamOf(s)] || []).flatMap(M => {
     /* by: carried by this operative from the start */
     if (!M.by) return [M];
-    const o = abOn() && G.ops[s].find(x => x.tpl === M.by);
+    const o = G.ops[s].find(x => x.tpl === M.by);
     return o ? [Object.assign({}, M, { by: o.id })] : [];
   }).filter(M => {
     if (M.on) return M.on(s);

@@ -40,7 +40,7 @@ async function tap(i) {
     await p.goto('file://' + TMP);
     await p.addStyleTag({ content: '*{overflow-anchor:none!important}' });
     await p.evaluate(m => { let s = 7; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647; window.__ev(`Object.assign(S.cfg, { mode: '${m}', pack: 'ao26', crit: 'Secure', secret: false }); S.tab = 'rules';
-      S.cfg.p.forEach((q, i) => { setTeam(i, ['angel-of-death', 'plague-marines'][i]); Object.assign(q, { ct1: 'Hardy', ct2: 'Mobile', tac: '__c', tacCustom: 'T', roster: TD[q.team].ops.slice(0, 6).map(o => ({ id: uid(), name: o.n, w: o.w, apl: o.apl, tpl: o.k })) }); });
+      S.cfg.p.forEach((q, i) => { setTeam(i, ['angel-of-death', 'plague-marines'][i]); Object.assign(q, { ct1: 'Hardy', ct2: 'Mobile', ctv: 'Dueller', tac: '__c', tacCustom: 'T', roster: TD[q.team].ops.slice(0, 6).map(o => ({ id: uid(), name: o.n, w: o.w, apl: o.apl, tpl: o.k })) }); });
       if (cpve()) S.cfg.npo = [{ id: 'n1', card: 'tb', name: 'Brawler' }, { id: 'n2', card: 'tm', name: 'Marksman' }]; if (nem()) S.cfg.nnpo = [{ k: 'guardian' }, { k: 'guardian' }]; render()`); }, mode);
     for (let i = 0; i < TAPS; i++) { const r = await p.evaluate(tap, i); if (!r) break; n++; if (!r.ok) bad.push(`${mode} ${r.st} [${r.a}]: ${r.gone ? 'the page' : 'the tapped control'} moved by ${r.d} px`); }
   }));

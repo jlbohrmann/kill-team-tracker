@@ -101,7 +101,7 @@ function nHide() {
   return nAb(o, 'Small') && c.cover !== 'none' ? ['Small', 'With a Conceal order and in cover it cannot be selected as a valid target (except within 2")'] : null;
 }
 /* damage reduced by a D6 per attack dice: [name, from this damage, on this roll] */
-const drRule = side => (dOptE(side).dr ? ['Disgustingly Resilient', 3, drSick(side) ? 1 : 4] : nemHas(dOp(side), 'tough') || fm(side, 'tough') ? ['Tough', 4, 5] : null);
+const drRule = side => (dOpt(side).dr ? ['Disgustingly Resilient', 3, drSick(side) ? 1 : 4] : nemHas(dOp(side), 'tough') || fm(side, 'tough') ? ['Tough', 4, 5] : null);
 /* Sickening Resilience: 1 damage less without a roll, until the end of this activation */
 const drSick = side => {
   if (FRM) return !!fm(side, 'sick');
