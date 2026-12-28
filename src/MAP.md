@@ -26,7 +26,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | ui/hold.js | 74 | The page does not jump after a tap: what was tapped (or the nearest thing that is still there) stays at the same height of the screen |
 | ui/score.js | 66 | Header and score cards |
 | ui/steps.js | 272 | What each step of the game shows (strategy, firefight, scoring steps) |
-| ui/gambit.js | 199 | Gambit step: whose turn it is, use a gambit or pass, until both pass in succession |
+| ui/gambit.js | 200 | Gambit step: whose turn it is, use a gambit or pass, until both pass in succession |
 | ui/scouting.js | 90 | Scouting step of Approved Ops 2024: secret choice of each player, joint reveal, then each effect is resolved |
 | ui/datacards.js | 77 | Order symbols, operative cards (Activate, active operative) and one-line operatives that open when tapped |
 | ui/activation.js | 449 | The fixed steps of an activation (start effects, order, control range, action, end), the moment of each Firefight Ploy, and what happens after every tap |

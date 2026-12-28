@@ -171,6 +171,7 @@ function gambitHtml(npoHtml) {
     const pm = primMissing(t);
     h += `<div class="box gbx" style="border-color:${col(t)}"><h3 style="color:${col(t)}">${esc(pname(t))}: use one gambit or pass</h3>${b.p ? `<p class="sm">${esc(pname(1 - t))} has passed. If ${esc(pname(t))} passes too, the step ends.</p>` : ''}`;
     if (b.op) h += opGamHtml();
+    else if (G.dko && G.dko.s === t) h += dkoHtml(); // an open Guardsman Order comes before everything else
     else if (b.w) h += `<p class="sm">Make the selection for <b>${esc(b.w.n)}</b> below, then it is ${esc(pname(1 - t))}'s turn.</p>`;
     else
       h += `${pm ? primAsk(t) : ''}${ployBtns(t, 'S')}${opGamBtn(t)}${frGambit(t)}<div class="row" style="margin-top:8px"><button class="pri" data-a="gb-pass" ${pm || flankDue(t) ? 'disabled' : ''}>Pass</button>${flankDue(t) ? '<span class="hint">First select the outflank edge below.</span>' : ''}${gbOther(t) ? `<button data-a="gb-other" title="A gambit the tracker doesn't list, for example from a Tac Op or a team rule">Other gambit used</button>` : ''}</div>${pm ? `<p class="hint">${esc(pname(t))} can pass after choosing a Primary Op at the top of this box.</p>` : ''}`;

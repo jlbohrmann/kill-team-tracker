@@ -90,7 +90,7 @@
     "teams/death-korps",
     "core/boot"
   ],
-  "twop": ["twop/config", "twop/qr", "twop/net", "twop/share"],
+  "twop": ["twop/config", "twop/qr", "twop/net", "twop/sync", "twop/turns", "twop/share"],
   "killzones": [
     "volkus"
   ],
