@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v56 (2026-12-28)
+- Artifact version: `1798498675-861d`
+- Artifact SHA-256: `02290aa9e377e368…`
+- New versions show at once when the app is opened (before: up to 10 minutes later); message with "Update now" when the app stayed open in the background; archived versions no longer replace the offline copy
+
 ## v55 (2026-12-28)
 - Artifact version: `1798498675-861d`
 - Artifact SHA-256: `02290aa9e377e368…`

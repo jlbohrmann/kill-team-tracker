@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Kill Team">
-<meta name="kt-app-version" content="v55 · 1798498675-861d · 2026-12-28">
+<meta name="kt-app-version" content="v56 · 1798498675-861d · 2026-12-28">
 <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAABr0lEQVR4nGMUEhFkoCVgIlXDORPdcya6NLSAVMBIZBBhutrozGUqWEBMaOC3CV8QIZtudOYyBGEait8RLPiNxuM6uBQ82rEqxhJExJhOvBacQUS86fgVo1uAx7PE2IEZHygWkG06HjtontEIWJCSEHXr0lE9HS13F4dbl44mxkXMntpz69JROHJzsSfWAqzhw8zMzMDAwMTEmJ4c+/HT51VrNx0+dnLjlp0MDAyPHj9dvW7LkyfPkdVjhhL2fIAGLM1NdLQ1psyY//Xrt0VLV/Px8vj7uJ89f6m6oZ2gXqLiID4m7Pv3H4uWrSZGMRpgYUD1EdaAEhIU+P79x+/fv/GbhdUconzw9NlzTk4OH09Xot2NAEwMsIIMwkdmw0FNY+fnL1/Cgnzxm4XVHCZkaQYcRePXr9+27dirq6OprqaC3w7MECYQRP/+/WNgYPj37//aDVsZGBhCAr0ZGBj+/f8PlyIIUEpTCosKrCag+ABPKJFnOroFlNiBy/c444AkO/AoxmIBcl2I1Sw0cfw1IPayCB5QeDSjNQmwmsNAh2bLQDe8cNlEfF4ZNG1TsgEAfkHhoELCWFkAAAAASUVORK5CYII=">
 <style>@font-face {
   font-family: 'Barlow';
@@ -418,6 +418,9 @@ h4.ask{font-size:17px;margin:12px 0 4px}
 /* only in the standalone app: safe areas */
 #top{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
 body{padding-bottom:env(safe-area-inset-bottom)}
+/* message about a newer version */
+#x-new{position:fixed;z-index:90;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:460px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-radius:10px;background:#1d2126;color:#fff;border:1px solid #e8a317;box-shadow:0 4px 18px rgba(0,0,0,.5)}
+#x-new button{flex:none;padding:9px 14px;border:0;border-radius:8px;background:#e8a317;color:#111;font-weight:600}
 </style>
 </head>
 <body>
@@ -438,7 +441,7 @@ body{padding-bottom:env(safe-area-inset-bottom)}
     <button data-x="import">Load backup…</button>
     <input type="file" id="x-file" accept="application/json,.json" hidden>
     <p id="x-msg">Saves the current game, setup, rosters, ploys and saved weapons as a file.</p>
-    <p class="vv">Version v55</p>
+    <p class="vv">Version v56</p>
     <p>Claude 1798498675-861d · Build 2026-12-28</p>
     <p id="x-ver"></p>
   </div></details>
@@ -35805,7 +35808,7 @@ function wcClick(k, t) {
     const b = e.target.closest('[data-x]');
     if (!b) return;
     if (b.dataset.x === 'export') {
-      const data = { app: 'kt-tracker', v: 1, appVersion: 'v55', at: new Date().toISOString(), state: S, lib: LIB };
+      const data = { app: 'kt-tracker', v: 1, appVersion: 'v56', at: new Date().toISOString(), state: S, lib: LIB };
       const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -35853,6 +35856,28 @@ function wcClick(k, t) {
         $('x-ver').textContent = 'Available offline.';
       })
       .catch(() => {});
+    /* a phone keeps the app open in the background for days: ask for a newer version at the start and each time it comes back */
+    const mine = +('v56'.match(/^v(\d+)$/) || [])[1];
+    const look = () => {
+      if (!mine || document.hidden || $('x-new')) return;
+      fetch('version.json', { cache: 'no-store' })
+        .then(r => r.json())
+        .then(d => {
+          if (!(d.app_version > mine) || $('x-new')) return;
+          const b = document.createElement('div');
+          b.id = 'x-new';
+          b.setAttribute('role', 'status');
+          b.innerHTML = '<span>Version ' + +d.app_version + ' is available. Your game is kept.</span><button>Update now</button>';
+          b.lastChild.onclick = () => {
+            save();
+            location.reload();
+          };
+          document.body.appendChild(b);
+        })
+        .catch(() => {});
+    };
+    document.addEventListener('visibilitychange', look);
+    look();
   }
 })();
 /* core/boot: Start-up */
