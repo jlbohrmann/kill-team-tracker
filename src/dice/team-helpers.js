@@ -63,7 +63,7 @@ function tdRoster(i) {
     full = nFull(i),
     nm = nem() && nemOn(i);
   const info =
-    `Selected: <b style="color:${n === (cap || td.size) ? 'var(--ok)' : 'var(--ink)'}">${n}/${cap || td.size}</b>${nm ? ` alongside a ${NSZN[nemGet(i).sz]} Nemesis. The other selection rules still apply, but you choose who is left out (even the leader).` : ''}${lead > 1 ? ' · <span style="color:#ffb4ad">more than one leader</span>' : ''}${lead === 0 && n && !nm ? ' · <span style="color:#ffb4ad">no leader</span>' : ''}`;
+    `Selected: <b style="color:${n === (cap || td.size) ? 'var(--ok)' : 'var(--ink)'}">${n}/${cap || td.size}</b>${nm ? ` alongside a ${NSZN[nemGet(i).sz]} Nemesis. The other selection rules still apply, but you choose who is left out (even the leader).` : ''}${lead > 1 ? ' · <span style="color:#ffb4ad">more than one leader</span>' : ''}${lead === 0 && n && !nm && !td.leadFree ? ' · <span style="color:#ffb4ad">no leader</span>' : ''}`;
   return `<div class="tdbox"><p class="sm">${info}</p>
  <div class="acts opl">${td.ops
    .map(o => {
@@ -123,6 +123,7 @@ function wpsOf(s, o) {
   L = loWeapons(t, o, L);
   if (isT(s, 'plague-marines') && eqHas(s, 'Plague Rounds'))
     L = L.map(x => (/^bolt(gun| pistol)$/i.test(x[0]) ? x.slice(0, 6).concat([...new Set((x[6] || '').split(', ').concat('Severe', 'Poison'))].filter(Boolean).join(', ')) : x));
+  L = L.concat(hookL('wps', s, o));
   return t && t.solo ? L : L.concat(gearWps(s, t));
 }
 /* Weapons that come from equipment, only while uses are left. The 8th field of a row = what it uses up (rules/used-up), {} = nothing.
@@ -230,7 +231,7 @@ function effDmg(p, tw) {
     const old = nd + '/' + cd;
     nd -= a;
     cd -= b;
-    L.push([n, `${b ? 'Dmg' : 'Normal Dmg'} inflicts 1 less: ${old} → ${nd}/${cd}`]);
+    L.push([n, `${b && a ? 'Dmg' : b ? 'Critical Dmg' : 'Normal Dmg'} inflicts ${Math.abs(a || b)} ${(a || b) > 0 ? 'less' : 'more'}: ${old} → ${nd}/${cd}`]);
   });
   if (tw && nXeno() && (nd >= 4 || cd >= 4)) {
     const a = nd,

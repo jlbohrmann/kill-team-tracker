@@ -28,9 +28,9 @@ const SSL = {
   hidden: n => 'Selection of ' + n + ' hidden.',
   confirm: (n, k) => n + ' must confirm their selection (section ' + k + ').',
   revealed: 'Both selections revealed. Tac Ops stay hidden until their reveal.',
-  eqMax: (n, c) => 'Too much equipment for ' + n + ': ' + c + ' of max. 4 options.',
+  eqMax: (n, c, m) => 'Too much equipment for ' + n + ': ' + c + ' of max. ' + m + ' options.',
   noTac: 'No Tac Op selected yet: in Approved Ops it is selected secretly before the battle.',
-  size: (a, b, n) => a + ' operatives entered; this kill team ' + (n ? 'fields ' + b + ' alongside a ' + n + ' Nemesis' : 'normally fields ' + b) + '. Check the team selection rules.',
+  size: (a, b, n, h) => a + (h ? ' selections' : ' operatives') + ' entered; this kill team ' + (n ? 'fields ' + b + ' alongside a ' + n + ' Nemesis' : 'normally fields ' + b) + '. Check the team selection rules.',
   lead: n => (n ? 'More than one leader selected.' : 'No leader selected.'),
   maxOp: (n, a, m) => n + ' selected ' + a + ' times, allowed only ' + (m === 1 ? 'once' : m + ' times') + '.',
   minOp: (n, a, m) => 'At least ' + m + ' ' + n + (m === 1 ? '' : 's') + ' needed, ' + a + ' selected.',
@@ -88,7 +88,7 @@ function ssEqProblem() {
     if (!ssHuman(i)) continue;
     const p = S.cfg.p[i];
     const n = eqCount(p.equip || {});
-    if (n > 4) return SSL.eqMax(pname(i), n);
+    if (n > eqMaxN(i)) return SSL.eqMax(pname(i), n, eqMaxN(i));
   }
   return '';
 }

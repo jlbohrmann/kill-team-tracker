@@ -72,16 +72,18 @@ function atkNum(k) {
       { dm } = strikeDm(F, F.turn, x);
     if (k === 'normal') return x.k === 'n' && dm > 0 ? 1 : 0;
     if (k === 'any') return dm > 0 ? 1 : 0;
+    if (k === 'three') return dm > 2 ? 1 : 0;
     if (k === 'crit') return x.k === 'c' && dm > 0 ? 1 : 0;
-    return dm >= 3 && drRule(1 - F.turn) ? 1 : 0;
+    return drOn(drRule(1 - F.turn), dm, x.k === 'c') ? 1 : 0;
   }
   const P = defPlan(A),
     X = resolveShot(A, R.d.slice(0, P.roll), P);
   if (k === 'crit') return X.best.remC;
   if (k === 'dn') return X.k.filter(x => x === 'n').length;
   if (k === 'normal') return X.best.remN > X.ih && X.E.nd ? 1 : 0;
+  if (k === 'three') return (X.hitC && X.E.cd > 2) || (X.hitN && X.E.nd > 2) ? 1 : 0;
   if (k === 'any') return X.best.remC + X.best.remN > X.ih + X.sh ? 1 : 0;
-  return drRule(1) && ((X.best.remN && X.E.nd >= 3) || (X.best.remC && X.E.cd >= 3)) ? 1 : 0;
+  return (X.best.remN && drOn(X.dr, X.E.nd)) || (X.best.remC && drOn(X.dr, X.E.cd, 1)) ? 1 : 0;
 }
 /* side that suffers the damage right now: player, and 0 = attacker or 1 = defender */
 const atkVictimSide = () => {
@@ -182,9 +184,11 @@ function atkApplied(dead) {
   if (atkTwin() ? t.hit.length < 2 : detoOn() || skyOn() || rl(d.aw, 'blast') || (rl(d.aw, 'tor') && !torZero(d.aw))) t.st = 'more';
   else atkHot();
 }
+/* Hot applies to the weapon that was used */
+const hotOn = () => !!rl(D().aw, 'hot') && !rVal(0, 'nohot');
 function atkHot() {
   const t = g().act.atk;
-  if (rl(D().aw, 'hot')) t.st = 'hot';
+  if (hotOn()) t.st = 'hot';
   else atkEnd();
 }
 function atkEnd() {
@@ -194,7 +198,7 @@ function atkEnd() {
   /* the weapon was used: Distend Dorsal Sac is over, the Mine marker is gone */
   if (t && t.k === 'sht' && (t.hit.length || t.hand || t.done)) {
     if (rvVenom(d.aw)) delete actOp().dds;
-    dkDeto(a.s);
+    detoEnd(a.s);
   }
   if (a) a.atk = null;
   if (t) tmRun('fired', a, d, t);
@@ -311,6 +315,7 @@ function atkHtml(a, o) {
 }
 /* Firefight Ploys of single teams used in this attack: key in D().fx -> name. over, ven: the value is the D3 that was rolled, or entered from real dice */
 const FXP = { oce: 'Ocelli', over: 'Neutron Overload', ven: 'Vicious Venom' };
+const overN = s => (isT(s, 'phobos-strike-team') ? 'Critical Shot' : FXP.over);
 const fxD3 = (k, v) => `<span class="mut">Real dice:</span> ${[1, 2, 3].map(n => `<button class="mini${n === v ? ' on' : ''}" data-a="f:fxd" data-k="${k}" data-v="${n}">${n}</button>`).join('')}`;
 /* ploys used in this attack, with what they do */
 function atkFxHtml() {
@@ -323,7 +328,8 @@ function atkFxHtml() {
   if (f.sev) add('Unbridled Aggression', D().as);
   if (f.sho) add('Shock Assault', D().as);
   if (f.subh) add('Subterranean Horror', D().ds);
-  Object.entries(f).forEach(([k, v]) => FXP[k] && add(FXP[k], k === 'oce' || k === 'over' || k === 'ven' ? D().as : D().ds, v > 0 && k !== 'oce' ? `D3 = ${v}, +${v} damage. ${fxD3(k, v)}` : ''));
+  Object.keys(f).forEach(k => /^p:/.test(k) && add(k.slice(4), k[2] === '1' ? D().ds : D().as));
+  Object.entries(f).forEach(([k, v]) => FXP[k] && add(k === 'over' ? overN(D().as) : FXP[k], k === 'oce' || k === 'over' || k === 'ven' ? D().as : D().ds, v > 0 && k !== 'oce' ? `D3 = ${v}, +${v} damage. ${fxD3(k, v)}` : ''));
   (f.ros || []).forEach((x, i) => x && add('Rosarius', i ? D().ds : D().as));
   (G.act.sick || []).forEach(k => add('Sickening Resilience', k.s));
   return L.length ? `<ul class="sm rl">${L.join('')}</ul>` : '';
@@ -338,7 +344,7 @@ function atkStage(t, d, fight) {
   if (t.st === 'aim') {
     const L = atkTargets(),
       why = atkWhy();
-    let h = `<h4 class="ask">${t.more ? 'Next target' : fight ? 'Which enemy operative within control range?' : detoOn() ? 'Who is within 2" of the Mine marker, friend or foe?' : skyOn() ? 'Who is in the torch zone, friend or foe? The furthest one first.' : wrthOn() ? `Who is visible and within ${esc(rl(d.aw, 'blast'))}, friend or foe?` : 'Which target?'}</h4>${t.more ? `<p class="sm"><b>${nm}</b></p>` : L.length ? atkTgHtml(L) : '<p class="hint">No enemy operative is left. Resolve this action by hand or cancel it.</p>'}`;
+    let h = `<h4 class="ask">${t.more ? 'Next target' : fight ? 'Which enemy operative within control range?' : detoOn() ? 'Who is within 2" of the marker, friend or foe?' : skyOn() ? 'Who is in the torch zone, friend or foe? The furthest one first.' : wrthOn() ? `Who is visible and within ${esc(rl(d.aw, 'blast'))}, friend or foe?` : 'Which target?'}</h4>${t.more ? `<p class="sm"><b>${nm}</b></p>` : L.length ? atkTgHtml(L) : '<p class="hint">No enemy operative is left. Resolve this action by hand or cancel it.</p>'}`;
     if (!t.more) h += `<h4 class="ask">Weapon</h4>${wpPick(0)}${weapFold('aw', 0)}`;
     h += activeRules('aw') + xRules(d.aw);
     if (skyOn() && !t.more) h += '<div class="row"><button data-a="f:skn">Nobody is in the torch zone</button></div>';

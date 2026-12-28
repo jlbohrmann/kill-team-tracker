@@ -18,30 +18,63 @@ const NAME = { rep: 'Reposition', dash: 'Dash', fb: 'Fall Back', chg: 'Charge', 
 /* actions that cannot follow each other in one activation (core rules) */
 const NOT = { rep: ['fb', 'chg'], dash: ['chg'], fb: ['rep', 'chg'], chg: ['rep', 'dash', 'fb'], pick: ['place'] };
 
-/* Merciless Castigation: right after the first Fight of an activation a second one for free (nobody is incapacitated in these sequences) */
-const castigates = x => x.op.k === 'pers' && !x.counter && x.done.filter(y => y === 'fgt').length === 1 && x.last === 'fgt';
+/* Merciless Castigation, Savage Brutality: right after the first Fight of an activation a second one for free (nobody is incapacitated in these sequences) */
+const castigates = x => /^(pers|wctc)$/.test(x.op.k) && !x.counter && x.done.filter(y => y === 'fgt').length === 1 && x.last === 'fgt';
 
 /* Raveners. under = it is underground: only Burrow, for the Felltalon also Toxic Lunge. Burrow is free once in a counteraction that contains no
    mission action */
 const MISSION = ['pick', 'place'];
 const hidden = (x, n) => x.under && !/^(Burrow|Toxic Lunge)$/.test(n);
 /* operatives with a list of actions: Aquilon Servo-sentry (Machine), Vespid Oversight Drone (Evasive Drone) */
-const ONLY = { aqss: ['dash', 'fb', 'rep', 'sht'], vsdr: ['chg', 'dash', 'fb', 'fgt', 'rep', 'Aerial Guidance'] };
+const ONLY = { aqss: ['dash', 'fb', 'rep', 'sht'], vsdr: ['chg', 'dash', 'fb', 'fgt', 'rep', 'Aerial Guidance'], wffw: ['chg', 'dash', 'fb', 'fgt', 'rep'] };
+/* operatives that can perform Charge with a Conceal order */
+const SLY = ['dwhe', 'wffw'];
+/* further actions of the core rules on the datacard */
+const MORE = { dwma: [['Guard', '1AP']], phma: [['Guard', '1AP']], wffr: [['Guard', '1AP']] };
+/* a unique action can have a button for each of its choices (Hunter's Senses: Severe) */
+const same = (k, n) => /^unique:/.test(k) && [k.slice(7), k.slice(7).replace(/(: | \().*$/, '')].some(y => D.norm(y) === D.norm(n));
+/* conditions of single actions that the walk through the actions does not follow */
+const OWN = /nobody is wounded|no suitable operative|marker is in the killzone|already in use|once per battle|once per Turning Point|right after a BOOST|not when counteracting|only wholly within your STORM|already performed|no uses left/;
 const never = (x, k) => (ONLY[x.op.k] && !ONLY[x.op.k].includes(k) ? 'not one of its actions' : '');
+/* Astartes. op = only these operatives; once = not two Shoot or Fight actions in Turning Point 1 (Pyromortis);
+   ca = these counteract regardless of their order (without it: all of them); two = a second, different action when they counteract, but not Fight and Shoot */
+const SORC = ['wcsd', 'wcst', 'wcsw'];
+const ASTARTES = {
+  [AoD]: {},
+  [PM]: {},
+  deathwatch: { two: () => true },
+  'legion-of-the-damned': { once: 1, ca: ['ldse'] },
+  'phobos-strike-team': {},
+  'scout-squad': { op: ['scse'] },
+  'wolf-scouts': {},
+  legionary: {},
+  'nemesis-claw': {},
+  murderwing: {},
+  warpcoven: { op: SORC.concat('wcgu', 'wcri', 'wcrw'), two: k => SORC.includes(k) },
+};
+const astartes = (team, k) => {
+  const a = ASTARTES[team];
+  return a && !(a.op && !a.op.includes(k)) ? a : null;
+};
+const second2 = (x, k) => {
+  const a = astartes(x.team, x.op.k),
+    foul = { sht: 'fgt', fgt: 'sht' }[k];
+  return !!(a && a.two && a.two(x.op.k) && x.n === 1 && !x.done.includes(k) && !x.used.includes(k) && !(foul && x.done.includes(foul)));
+};
 /* May this operative perform action k now? '' = yes, otherwise the reason. x: {team, op, tactics, order, apl, counter, done: [k, ...],
    carry, heavy (move action that is still allowed after a Heavy weapon was used: 'dash', 'rep' or 'none')} */
 function may(x, k, cost) {
   const no = never(x, k);
   if (no) return no;
   const n = a => x.done.filter(y => y === a).length,
-    astartes = /^(angel-of-death|plague-marines)$/.test(x.team),
-    twice = (x.op.k === 'aqss' && !x.counter && k === 'sht') || (x.team === 'raveners' && !x.counter && k === 'fgt') || (astartes && !x.counter && ((k === 'sht' && n('fgt') < 2) || (k === 'fgt' && n('sht') < 2))),
+    ast = astartes(x.team, x.op.k),
+    twice = (x.op.k === 'aqss' && !x.counter && k === 'sht') || (x.team === 'raveners' && !x.counter && k === 'fgt') || (ast && !ast.once && !x.counter && ((k === 'sht' && n('fgt') < 2) || (k === 'fgt' && n('sht') < 2))),
     again = k === 'fgt' && castigates(x),
     c = k === 'fb' && x.team === AoD && x.tactics.includes('Mobile') ? cost.fb - 1 : again ? 0 : cost[k];
   if (hidden(x, k)) return 'underground';
   if (x.counter && x.used.includes('Burrow') && MISSION.includes(k)) return 'Burrow was free';
   if (x.counter) {
-    if (x.n) return 'one action per counteraction';
+    if (x.n && !second2(x, k)) return 'one action per counteraction';
     if (c > 1) return 'costs more than 1AP';
   } else {
     if (n(k) >= (twice || again ? 2 : 1)) return 'action restrictions';
@@ -50,7 +83,7 @@ function may(x, k, cost) {
     if (bad) return 'not after ' + NAME[bad];
     if (x.heavy && /^(rep|dash|fb|chg)$/.test(k) && k !== x.heavy) return 'no move after a Heavy weapon';
   }
-  if (k === 'chg' && x.order === 'Conceal' && !(x.op.k === 'rvtr' && x.used.includes('Burrow'))) return 'Conceal order';
+  if (k === 'chg' && x.order === 'Conceal' && !SLY.includes(x.op.k) && !x.used.includes('Call the Storm') && !(x.op.k === 'rvtr' && x.used.includes('Burrow'))) return 'Conceal order';
   if (k === 'pick' && x.carry) return 'already carries a marker';
   if (k === 'place' && !x.carry) return 'carries no marker';
   if (k === 'sht' && !weapons(x).length) return 'no weapon can be used';
@@ -61,22 +94,34 @@ function may(x, k, cost) {
 const PAIR = {
   [AoD]: { one: w => /bolt/i.test(w[0]), once: () => false, more: w => /^(bolt sniper rifle|heavy bolter)/i.test(w[0]) },
   [PM]: { one: w => /^(bolt pistol|boltgun)$/i.test(w[0]) || /PSYCHIC/i.test(w[6]), once: w => /PSYCHIC/i.test(w[6]), more: () => false },
+  deathwatch: { one: () => true, once: () => false, more: w => /^(aux\. grenade launcher|auxiliary grenade launcher|frag cannon|heavy plasma incinerator|infernus heavy bolter|plasma pistol|stalker bolt rifle)/i.test(w[0]), any: w => /^melta bomb/i.test(w[0]) },
+  'phobos-strike-team': { one: w => /bolt/i.test(w[0]), once: () => false, more: () => false },
+  'scout-squad': { one: w => /shotgun|bolt pistol|boltgun/i.test(w[0]), once: () => false, more: () => false },
+  'wolf-scouts': { one: () => true, once: () => false, more: w => /^plasma (gun|pistol)/i.test(w[0]), not: w => /PSYCHIC/i.test(w[6]) },
+  legionary: { one: w => /^((tainted )?bolt pistol|boltgun)/i.test(w[0]), once: () => false, more: () => false },
+  'nemesis-claw': { one: w => /^((scoped )?bolt pistol|boltgun)/i.test(w[0]), once: () => false, more: () => false },
+  murderwing: { one: w => /^bolt pistol/i.test(w[0]), once: () => false, more: () => false },
+  warpcoven: { one: () => true, once: w => /PSYCHIC/i.test(w[6]), more: w => /^(soulreaper cannon|warpflamer)/i.test(w[0]) },
 };
+/* 1 additional AP for the second of these two weapons */
+const dear = (p, w, y) => (gun(w) === gun(y) && p.more(w)) || (!!p.any && (p.any(w) || p.any(y)));
 const gun = w => w[0].split(' (')[0]; // without the profile
 function second(x, w, y) {
   const p = PAIR[x.team];
   if (!p || !x.done.includes('sht')) return true;
   if (!p.one(w) && !(y ? [y] : x.op.wp.filter(v => v[1] === 'R')).some(p.one)) return false; // y is not known in the pairs of actions
-  if (!y || gun(w) !== gun(y)) return true;
-  return !p.once(w) && (!p.more(w) || x.spent + 2 <= x.apl);
+  if (!y) return true;
+  if (p.not && p.not(w) && p.not(y)) return false;
+  if (dear(p, w, y) && !x.counter && x.spent + 2 > x.apl) return false;
+  return gun(w) !== gun(y) || !p.once(w);
 }
 /* actions of equipment: [name, AP, what has to be selected in the setup, operatives that cannot perform it]. How often a kill team can perform
    them in a battle or Turning Point: status.cjs. The Cherub has no unique action but its own; Ammo Resupply is a mission action */
 const GEAR = [
-  ['Stun Grenade', '1AP', 'stun', ['cher', 'aqss', 'vsdr']],
-  ['Smoke Grenade', '1AP', 'smoke', ['cher', 'aqss', 'vsdr']],
+  ['Stun Grenade', '1AP', 'stun', ['cher', 'aqss', 'vsdr', 'wffw']],
+  ['Smoke Grenade', '1AP', 'smoke', ['cher', 'aqss', 'vsdr', 'wffw']],
   ['Ammo Resupply', '0AP', 'ammo', []],
-  ['Move with Barricade', '1AP', 'pbar', ['cher', 'aqss', 'vsdr']],
+  ['Move with Barricade', '1AP', 'pbar', ['cher', 'aqss', 'vsdr', 'wffw']],
   ['Sanctification Orb', '1AP', 'f:Sanctification Orbs', ['cher', 'dca', 'mira'], SA],
 ];
 /* the same for a unique action u: [name, AP] */
@@ -91,9 +136,10 @@ function mayUnique(x, u, cost) {
     if (x.counter && !x.done.some(k => MISSION.includes(k))) return '';
   }
   if (!x.counter && x.spent + u[1] > x.apl) return 'not enough AP';
-  if (x.counter && x.n) return 'one action per counteraction';
+  if (x.counter && x.n && !second2(x, u[0])) return 'one action per counteraction';
   if (x.counter && u[1] !== 1) return 'not a 1AP action';
-  if (/Flail|Spray/.test(u[0]) && x.order === 'Conceal') return 'Conceal order';
+  if (/Flail|Spray|Carving Blow|Shriek/.test(u[0]) && x.order === 'Conceal') return 'Conceal order';
+  if (u[0] === 'Guard' && x.order === 'Conceal' && !/^(wffr|phma)$/.test(x.op.k)) return 'Conceal order';
   for (const k of AS[u[0]] || []) {
     const why = may(Object.assign({}, x, { spent: 0 }), k, cost);
     if (why) return `${NAME[k]}: ${why}`;
@@ -135,7 +181,7 @@ const sequences = [0, 1, 2, 3].map(nr => ({
           if (ros.indexOf(k) !== i) continue;
           const op = team.ops.find(o => o.k === k),
             card = ((t.official.teams[team.key] || {}).ops || []).find(o => (D.card(team, o.n) || {}).k === k);
-          const w = { team: team.key, op, unique: (card ? card.act : []).concat(team.key === 'raveners' ? [['Burrow', '1AP']] : [], gear.filter(g => !g[3].includes(k))), tactics, id: 'p0' + i, target, cost };
+          const w = { team: team.key, op, unique: (card ? card.act : []).concat(MORE[k] || [], team.key === 'raveners' ? [['Burrow', '1AP']] : [], gear.filter(g => !g[3].includes(k))), tactics, id: 'p0' + i, target, cost };
           /* every action as the first one: what is possible after it */
           for (const order of ['Engage', 'Conceal'])
             for (const [first, y] of Object.entries(await app.run('pairs', w.id, order, Object.keys(NAME)))) {
@@ -165,7 +211,7 @@ function did(x, w, k, ap) {
     if (k === 'place') x.carry = false;
     return;
   }
-  const u = (w.unique.find(y => D.norm(y[0]) === D.norm(k.slice(7))) || [k.slice(7)])[0]; // one that it should not have is reported by compare
+  const u = (w.unique.find(y => same(k, y[0])) || [k.slice(7)])[0]; // one that it should not have is reported by compare
   x.used.push(u);
   if (u === 'Burrow') {
     x.under = !x.under;
@@ -179,23 +225,25 @@ function compare(t, w, x, got) {
   const said = situation(w, x),
     open = [];
   for (const u of w.unique) {
-    const key = Object.keys(got).find(k => /^unique:/.test(k) && D.norm(k.slice(7)) === D.norm(u[0])),
+    const key = Object.keys(got).find(k => same(k, u[0])),
       ap = u[0] === 'Burrow' && x.counter && !x.done.some(k => MISSION.includes(k)) ? 0 : parseInt(u[1], 10),
       why = mayUnique(x, [u[0], ap], w.cost);
     if (!t.check(key, 'actions.missing.unique', () => `${said}: no button for ${u[0]}`)) continue;
     const [, c, off] = got[key];
     t.check(c === ap, 'actions.cost.unique', () => `${said}: ${u[0]} costs ${c}AP instead of ${ap}AP`);
+    if (!why && off && OWN.test(off)) continue;
     if (!why && off) t.find('actions.blocked.' + u[0], `${said}: ${u[0]} is not possible (${off}), but the rules allow it`, off);
     else if (why && !off) t.find('actions.allowed.' + u[0], `${said}: ${u[0]} is offered, but the rules forbid it (${why})`, why);
     else if (!why) open.push(key);
   }
-  Object.keys(got).forEach(k => /^unique:/.test(k) && t.check(w.unique.some(u => D.norm(u[0]) === D.norm(k.slice(7))), 'actions.unknown.unique', () => `${said}: ${k.slice(7)} is offered, but it does not have this action`));
+  Object.keys(got).forEach(k => /^unique:/.test(k) && t.check(w.unique.some(u => same(k, u[0])), 'actions.unknown.unique', () => `${said}: ${k.slice(7)} is offered, but it does not have this action`));
   Object.keys(NAME).forEach(k => {
     if (!got[k] && k === 'rep' && x.used.includes('Move with Barricade')) return; // counts as the Reposition of this activation
     if (!got[k]) return void t.check(false, 'actions.missing.' + k, said + ': no button for ' + NAME[k]);
     const why = may(x, k, w.cost),
       [, c, off] = got[k];
     t.count();
+    if (!why && off && OWN.test(off)) return;
     if (!why && off) t.find('actions.blocked.' + k, `${said}: ${NAME[k]} is not possible (${off}), but the rules allow it`, off);
     else if (why && !off) t.find('actions.allowed.' + k, `${said}: ${NAME[k]} is offered, but the rules forbid it (${why})`, why);
     else if (!why) {
@@ -210,13 +258,14 @@ function compare(t, w, x, got) {
 const situation = (w, x) => `${w.op.n} (${w.team}${w.team === AoD ? ', ' + w.tactics.join(' + ') : ''}), ${x.given} order${x.counter ? ', counteracting' : ''}, ${x.n ? 'after ' + x.said.join(', ') : 'before the first action'}`;
 async function walk(t, app, w) {
   const order = t.pick(['Engage', 'Engage', 'Conceal']),
-    astartes = /^(angel-of-death|plague-marines|raveners)$/.test(w.team), // counteract regardless of the order
+    ast = astartes(w.team, w.op.k),
+    any = w.team === 'raveners' || (!!ast && (!ast.ca || ast.ca.includes(w.op.k))), // counteracts regardless of the order
     x = begin(w, order);
   t.seen(w.team + w.op.k);
   await app.run('put', w.id, { fresh: 1, order, com: 9 });
   if (w.counter) {
     const can = await app.run('counter', w.id),
-      want = astartes || order === 'Engage';
+      want = any || order === 'Engage';
     t.check(!!can === want, 'actions.counteract', () => `${w.op.n} with ${order} order ${can ? 'can' : 'cannot'} counteract`);
     if (!can) return;
   } else await app.run('activate', w.id, order);
@@ -234,6 +283,7 @@ async function walk(t, app, w) {
     if (!NAME[k]) {
       const l = await app.run('targets');
       if (l.length) await app.run('target', l[0]);
+      await app.run('firstAnswer');
       continue;
     }
     if (k === 'sht') {
@@ -253,7 +303,7 @@ async function walk(t, app, w) {
         await app.run('arm', 0, n);
         await app.run('rollNow');
         await app.run('clear');
-        if (x.shot && gun(x.shot) === gun(row) && PAIR[w.team] && PAIR[w.team].more(row)) x.spent++;
+        if (x.shot && PAIR[w.team] && dear(PAIR[w.team], row, x.shot)) x.spent++;
         x.shot = x.shot || row;
         const h = /Heavy(?: \((Dash|Reposition) only\))?/.exec(row[6]);
         if (h && !w.counter) x.heavy = h[1] === 'Dash' ? 'dash' : h[1] ? 'rep' : 'none';
@@ -319,9 +369,10 @@ const RULES = [
   }],
   ['ploy.cost', 'Every ploy costs 1CP and can be used once per Turning Point; Command Re-roll again and again', async s => {
     for (const x of s.t.data.teams) for (const [n, ty] of x.ploys.filter(p => p[1] === 'S')) {
-      if (n === 'Rally the Flock') continue; // not in the first Turning Point
+      if (/^(Rally the Flock|Stealth Relocation)$/.test(n)) continue; // not in the first Turning Point
       await s.meet([x.key, x.ops[0].k], [x.key === PM ? AoD : PM, x.key === PM ? 'iw' : 'icon'], { ploys: [[n], []] });
       const st = await s.run('state');
+      if (st.log.some(l => /Cast the Runes.*1CP gained/.test(l))) st.cp[0]--;
       s.is([st.cp[0], st.cp[1]], [2, 3], `CP after ${n} (${ty})`);
       s.ok((await s.run('ployState', 0, n)).used, n + ' is not marked as used');
     }
@@ -620,14 +671,14 @@ const RULES = [
         key = n => (D.card(x, n) || {}).k,
         most = Object.fromEntries(Object.entries(f.most).map(([n, v]) => [key(n), v])),
         good = D.rosters(x)[0],
-        leaders = f.pick[0][1].map(key),
+        leaders = f.free ? [] : f.pick[0][1].map(key), // free: no leader is required
         pick = l => s.run('pickTeam', game, 0, l),
         ok = await pick(good),
         bare = ok.hint; // hints that have nothing to do with the operatives
       s.is(ok.n.slice().sort(), good.slice().sort(), x.name + ': a legal kill team');
       s.ok(!/leader|normally fields/i.test(bare), `${x.name}, a legal kill team: ${bare}`);
       s.ok((await pick(good.slice(0, -1))).hint !== bare, `${x.name}, one operative too few: no hint`);
-      s.ok(/leader/i.test((await pick(good.filter(k => !leaders.includes(k)))).hint), `${x.name}, no leader: no hint`);
+      if (!f.free) s.ok(/leader/i.test((await pick(good.filter(k => !leaders.includes(k)))).hint), `${x.name}, no leader: no hint`);
       if (leaders.length > 1) s.ok(/leader/i.test((await pick(leaders.concat(good.filter(k => !leaders.includes(k))).slice(0, good.length))).hint), `${x.name}, ${leaders.length} leaders: no hint`);
       for (const [n, l] of f.pick.slice(1)) {
         const must = l.map(key);
@@ -646,7 +697,7 @@ const RULES = [
         if (leaders.length > 1) s.ok((await hint(leaders.slice(0, 2))) !== fine, `${what}, 2 leaders: no hint`);
         if (nem.length) continue;
         s.ok((await hint(good.slice(0, -1))) !== fine, `${what}, one operative too few: no hint`);
-        s.ok((await hint(good.filter(k => !leaders.includes(k)))) !== fine, `${what}, no leader: no hint`);
+        if (!f.free) s.ok((await hint(good.filter(k => !leaders.includes(k)))) !== fine, `${what}, no leader: no hint`);
       }
     }
   }],
@@ -655,12 +706,12 @@ const RULES = [
       const f = s.t.official.teams[x.key];
       if (!f) continue;
       const game = { teams: [x.key, x.key === PM ? AoD : PM] },
-        lead = x.ops.find(o => o.lead).k,
+        lead = (x.ops.find(o => o.lead) || {}).k,
         free = f.pick[f.pick.length - 1][0],
         often = Object.fromEntries(Object.entries(f.most).map(([n, v]) => [(D.card(x, n) || {}).k, v]));
       for (const o of x.ops.filter(y => !y.lead)) {
         const most = Math.min(often[o.k] || 1, free),
-          n = async k => (await s.run('pickTeam', game, 0, [lead].concat(Array(k).fill(o.k)))).n.filter(z => z === o.k).length;
+          n = async k => (await s.run('pickTeam', game, 0, (lead ? [lead] : []).concat(Array(k).fill(o.k)))).n.filter(z => z === o.k).length;
         s.is(await n(most), most, `${o.n} (${x.name}), ${most} times`);
         if (most > 1 && often[o.k] < 99) s.is(await n(most + 1), most, `${o.n} (${x.name}), one more than allowed`);
         if (most === 1) s.ok((await n(2)) < 2, `${o.n} (${x.name}) can be selected twice`);
@@ -696,7 +747,7 @@ const RULES = [
         const r = await s.run('range'),
           free = l => cost.filter(k => l[k] === ''),
           shoots = o.wp.some(w => w[1] === 'R'),
-          holds = o.k === 'dksa'; // the Sapper starts with its Mine marker
+          holds = /^(dksa|phsa|phmi|wftr)$/.test(o.k); // they start with their Mine marker
         const may = k => !never({ op: o }, k);
         s.is(free(r.near), cost.filter(may).filter(k => /^(fb|fgt)$/.test(k) || (k === 'place' && holds) || (k === 'chg' && mobile) || (k === 'sht' && o.wp.some(w => /Wreathed/.test(w[6])))), `${o.n}: possible with an enemy within control range`);
         s.is(free(r.far), cost.filter(may).filter(k => /^(rep|dash|chg)$/.test(k) || k === (holds ? 'place' : 'pick') || (k === 'sht' && shoots)), `${o.n}: possible without one`);
@@ -704,13 +755,14 @@ const RULES = [
         s.is([r.near.door === '', r.far.door === ''], [false, may('fgt')], `${o.n}: Door Fight, possible with an enemy within control range and without one`);
         const card = cards.find(c => (D.card(x, c.n) || {}).k === o.k),
           own = (card ? card.act : []).concat(gear.filter(g => !g[3].includes(o.k) && may(g[0])).map(g => [g[0], g[1], ['near']])),
-          say = (l, n) => l[Object.keys(l).find(k => /^unique:/.test(k) && D.norm(k.slice(7)) === D.norm(n))];
+          say = (l, n) => l[Object.keys(l).find(k => same(k, n))],
+          free1 = (l, n) => (/no suitable operative|nobody is wounded|right after a BOOST/.test(say(l, n)) ? '' : say(l, n)); // nobody has lost wounds; no BOOST
         await s.run('put', s.a, { order: 'Conceal' });
         const hid = (await s.run('range')).far;
         for (const [n, , f] of own) {
-          s.is(say(r.near, n) === '', !f.includes('near'), `${o.n}: ${n}, possible with an enemy within control range`);
-          s.is(say(r.far, n), '', `${o.n}: ${n} without one`);
-          s.is(say(hid, n) === '', !f.includes('hidden'), `${o.n}: ${n}, possible with a Conceal order`);
+          s.is((/BOOST/.test(say(r.near, n)) ? '' : say(r.near, n)) === '', !f.includes('near'), `${o.n}: ${n}, possible with an enemy within control range`);
+          s.is(free1(r.far, n), '', `${o.n}: ${n} without one`);
+          s.is(free1(hid, n) === '', !f.includes('hidden'), `${o.n}: ${n}, possible with a Conceal order`);
         }
       }
     }

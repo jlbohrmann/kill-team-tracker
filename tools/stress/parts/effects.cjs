@@ -43,7 +43,7 @@ class Situation {
       game: { teams: [e.team, foe.team], rosters: [roster(t.data, e.team, e.op, e.with), roster(t.data, foe.team, foe.op)], equip: [eq, {}], tactics: [this.tactics, this.ftactics] },
       opt: { ploys: e.strat ? [[e.strat[0]], []] : [[], []], choice: e.strat && e.strat[1] ? { [e.strat[0]]: e.strat[1] } : {} },
       ops: [e.op, foe.op],
-      put: [{ under: e.under, burrowed: e.burrowed, w: e.wounds, tok: e.tok, gore: e.gore }, { fellBack: e.fellBack, shotBy: e.shotBy, bring: e.bring, tok: e.foeTok, w: e.foeInjured ? Math.max(1, Math.ceil(this.fop.w / 2) - 1) : undefined }],
+      put: [{ pts: e.pts, game: e.game, x: e.x, moved: e.moved, ready: e.ready, under: e.under, burrowed: e.burrowed, w: e.wounds, tok: e.tok, gore: e.gore }, { ready: e.foeReady, fellBack: e.fellBack, shotBy: e.shotBy, bring: e.bring, tok: e.foeTok, w: e.foeInjured ? Math.max(1, Math.ceil(this.fop.w / 2) - 1) : undefined }],
       active: this.ownAtt ? 0 : 1,
       acts: (e.act || []).concat(e.unique ? ['unique:' + e.unique] : []),
     });
@@ -67,6 +67,7 @@ class Situation {
     const att = this.ownAtt ? me : it,
       def = this.ownAtt ? it : me;
     if (this.shoot) await app.run('put', def, { order: this.c.conceal ? 'Conceal' : 'Engage' });
+    else if (e.foeOrder) await app.run('put', it, { order: e.foeOrder });
     await app.run('aim', { mode: e.mode, att, def, weapon: wa && wa[0], defWeapon: wb && wb[0], c: this.c });
     if (e.on) await app.run('help', e.on, this.ownAtt ? 0 : 1);
     this.info = [await app.run('op', me), await app.run('op', it)];
@@ -87,7 +88,7 @@ class Situation {
           isAtt = i === att,
           row = isAtt ? wa : wb,
           w = row ? R.weapon(row) : { n: '', x: [], r: {} };
-        const mods = this.mods(own, { c: this.c, acts: (isAtt && e.act && [].concat(e.act)) || [], foeHurt: this.info[1 - i].w < (own ? this.fop : this.op).w, team: own ? e.team : foe.team, op: own ? e.op : foe.op, att: isAtt, def: !isAtt, shoot: this.shoot, fight: !this.shoot, w, tactics: own ? this.tactics : this.ftactics, moved: isAtt && (e.act || []).some(a => /^(chg|fb|rep)$/.test(a)), foeTok: (own ? e.foeTok : e.tok) || {} }, effect);
+        const mods = this.mods(own, { c: this.c, acts: (isAtt && e.act && [].concat(e.act)) || [], foeHurt: this.info[1 - i].w < (own ? this.fop : this.op).w, foeInjured: this.info[1 - i].injured, foeStat: (own ? this.fop : this.op).w, team: own ? e.team : foe.team, op: own ? e.op : foe.op, att: isAtt, def: !isAtt, shoot: this.shoot, fight: !this.shoot, w, tactics: own ? this.tactics : this.ftactics, moved: isAtt && (e.act || []).some(a => /^(chg|fb|rep)$/.test(a)), foeTok: (own ? e.foeTok : e.tok) || {} }, effect);
         return { w, stat: (own ? this.op : this.fop).w, injured: this.info[i].injured, save: +(own ? this.op : this.fop).sv || parseInt((own ? this.op : this.fop).sv, 10), wounds: this.info[i].w, mods, assist: (this.c.assist || [0, 0])[isAtt ? 0 : 1] };
       };
     return { att: side(att), def: side(1 - att), c: this.c, dice };
@@ -151,14 +152,15 @@ class Situation {
 function enemies(t, e) {
   const need = e.mode === 'fight' ? 'M' : e.role === 'att' ? null : 'R',
     L = [];
-  t.data.teams.forEach(x => x.ops.forEach(o => (need ? o.wp.filter(w => w[1] === need) : [null]).forEach(w => {
+  t.data.teams.filter(x => !e.foeTeam || e.foeTeam.includes(x.key)).forEach(x => x.ops.forEach(o => (need ? o.wp.filter(w => w[1] === need) : [null]).forEach(w => {
     if (w && e.foeRule && !e.foeRule.some(k => R.weapon(w).r[k])) return;
     if (w && e.foeNot && e.foeNot.some(k => R.weapon(w).r[k])) return;
     if (w && e.foeDmg && w[5] < e.foeDmg) return;
-    if (e.reroll && e.mode === 'fight' && o.k === 'rvpr') return; // Neuropredatory Crest: no re-rolls against it
+    if (w && e.foeAtk && w[2] < e.foeAtk) return;
+    if (e.reroll && e.mode === 'fight' && /^(rvpr|ncsc)$/.test(o.k)) return; // Neuropredatory Crest, Screecher: no re-rolls against it
     if (w && e.reroll && e.mode === 'shoot' && /Piercing [23]/.test(w[6])) return; // with a cover save no dice are left to re-roll
     if (w && /Heavy/.test(w[6]) && e.act) return;
-    if (w && /Wreathed/.test(w[6]) && e.rule === 'Cloud of Flies') return; // nobody is obscured from it
+    if (w && /Wreathed/.test(w[6]) && /^(Cloud of Flies|In Midnight Clad|Slice the Veil)$/.test(e.rule)) return; // nobody is obscured from it
     if (w && /Detonate|Skytorch/.test(w[6])) return; // only after the Mine marker was placed; only for Skytorch Assault
     if (o.k === 'cher' && e.mode === 'shoot' && e.role === 'att') return; // can hardly be selected as a target
     L.push({ team: x.key, op: o.k, w });
@@ -217,6 +219,7 @@ async function situation(t, app, e, foe, Kind) {
   };
   /* re-rolls */
   if (e.reroll || e.foeReroll) {
+    if (e.fire && e.late) await s.aim(); // a ploy that needs the target
     const why = await s.use();
     if (why) return { level: 'none', ex: 'the tracker does not allow it: ' + why };
     await s.aim();
@@ -235,6 +238,8 @@ async function situation(t, app, e, foe, Kind) {
     }
     if (want === 'none') return mine.length ? { level: 'wrong', ex: 're-roll offered although the rule gives none: ' + mine.map(x => x[0]).join(', ') } : { level: 'auto' };
     if (mine.some(x => x[1] === want) && mine.every(x => x[1] === want)) return { level: 'auto' };
+    /* a smaller re-roll that a box makes better */
+    if (mine.length && e.choice && (await app.run('help', name, at)).length && (await s.offered(g)).some(x => new RegExp(e.as || e.rule, 'i').test(x[0]) && x[1] === want)) return { level: 'tap' };
     if (mine.length) return { level: 'wrong', ex: 'offered re-roll: ' + mine.map(x => x[0] + ' (' + x[1] + ')').join(', ') + ', official: ' + want };
     const h = await app.run('help', name, at),
       l2 = await s.offered(g);

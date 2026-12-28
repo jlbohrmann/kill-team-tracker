@@ -4,6 +4,7 @@
    what: wr weapon rules its weapon gains;  hit changes its Hit stat;  atk more attack dice;  noinj injury ignored;  noobs / obs target not obscured / obscured;
          noinj, cont (Contagion against the enemy), norr (the enemy cannot re-roll its attack dice), seal, tilt, sig, sym (equipment below the dice), fx (Firefight Ploys, D().fx);
          ih one Normal Dmg dice ignored, dr / sick Disgustingly Resilient, red4, cap8, tox, sv better save, tough, shd, xdef, arm, xeno, shl, bl2, bs, doi ... as in the hooks;
+         the effects of the lists in rules/team-rules (fx) have the same names there;
          rr re-roll of defence or attack dice [key, one | val | any];  "ct:..", "op:.." a Chapter Tactic or the ability of that operative
    A rule without an entry gets what PLOYX (ui/steps) says about its weapon rules; otherwise it is shown with its text and its rolls, and the players resolve it. */
 const FREEFX = {
@@ -58,7 +59,7 @@ function freeCat(team, card) {
       if (v && !Array.isArray(v)) Object.entries(v).forEach(([x, p]) => one(x, p));
       else one('', v);
     },
-    fx = n => (n = glBare(n), `${team}:${n}` in FREEFX ? FREEFX[`${team}:${n}`] : FREEFX[n]),
+    fx = n => (n = glBare(n), `${team}:${n}` in FREEFX ? FREEFX[`${team}:${n}`] : (RFREE[n] || {})[team] || FREEFX[n]),
     td = TD[team];
   if (td) {
     td.ploys.forEach(([n, t, d]) => add(t, n, d, 'tp|' + team + '|' + n, fx(n) === undefined ? freePloy(team, n) : fx(n)));
@@ -103,13 +104,14 @@ const fmN = (side, k) => (fmL(side, k)[0] || {}).n || '';
 /* weapon rule k that the weapon of this side gains: the best value */
 const fmWr = (side, k) => {
   const l = fmL(side, 'wr').map(e => e.p.wr[k]).filter(Boolean);
-  return l.length ? (k === 'leth' ? Math.min(...l) : Math.max(...l)) : 0;
+  return typeof l[0] === 'string' ? l[0] : l.length ? (k === 'leth' ? Math.min(...l) : Math.max(...l)) : 0;
 };
 /* the list below the dice */
 const fmNotes = side =>
   fmAll(side).flatMap(e => [
     e.p.wr && [e.n, 'Weapon has ' + Object.entries(e.p.wr).map(([k, v]) => rname(k, v)).join(' and ')],
     e.p.atk && [e.n, `+${e.p.atk} Atk`],
+    e.p.fatk && [e.n, `Atk of the enemy weapon −${-e.p.fatk}`],
     e.p.noobs && !side && obsNow() && [e.n, 'Target cannot be obscured'],
   ].filter(Boolean));
 /* re-rolls that a selected rule gives, and one without any rule */

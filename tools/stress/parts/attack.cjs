@@ -13,7 +13,7 @@ const TACTICS = ['Aggressive', 'Dueller', 'Resolute', 'Stealthy', 'Mobile', 'Har
 const ALIAS = { 'Sanctification Orbs': 'Doused' };
 const ACTN = { chg: 'Charge', rep: 'Reposition', dash: 'Dash' };
 
-const teams = ['angel-of-death', 'plague-marines', 'goremonger', 'sanctifiers', 'raveners', 'death-korps', 'tempestus-aquilons', 'vespid-stingwings'];
+const teams = ['angel-of-death', 'plague-marines', 'goremonger', 'sanctifiers', 'raveners', 'death-korps', 'tempestus-aquilons', 'vespid-stingwings', 'deathwatch', 'legion-of-the-damned', 'phobos-strike-team', 'scout-squad', 'wolf-scouts', 'legionary', 'nemesis-claw', 'murderwing', 'warpcoven'];
 /* teams that are added later: one part for all of them together, found when the page is open (add their names above to play them side by side) */
 module.exports.parts = teams.concat('').map(team => ({
   name: 'attack ' + (team || 'other teams'),
@@ -47,7 +47,7 @@ async function attacks(t, app, me, all) {
         const k = [...new Set(fr)].sort((a, b) => (used[foe.key + a] || 0) - (used[foe.key + b] || 0))[0],
           fop = foe.ops.find(o => o.k === k);
         used[foe.key + k] = (used[foe.key + k] || 0) + 1;
-        const x = { me, op, w, foe, fop, tactics, rules, ids: [ros.indexOf(op.k), fr.indexOf(k)] };
+        const x = { me, op, w, foe, fop, tactics, rules, ros: [ros, fr], ids: [ros.indexOf(op.k), fr.indexOf(k)] };
         await duel(t, app, x);
         for (const extreme of ['miss', 'best']) await duel(t, app, Object.assign({ extreme }, x));
       }
@@ -103,7 +103,7 @@ async function duel(t, app, x) {
   if (x.extreme) (shoot ? hit.d : hit.b).fill(x.extreme === 'miss' ? 6 : 1);
   t.seen(me.key + op.k + w[0]);
   const base = { mode: s.mode, w, dw: s.dw, c: s.c, acts: s.acts },
-    sides = st => Object.assign({ att: { team: me.key, op, tactics: tactics[0], state: st[0] }, def: { team: foe.key, op: fop, tactics: tactics[1], state: st[1] } }, base);
+    sides = st => Object.assign({ att: { team: me.key, op, ros: x.ros[0], tactics: tactics[0], state: st[0] }, def: { team: foe.key, op: fop, ros: x.ros[1], tactics: tactics[1], state: st[1] } }, base);
   /* a target that cannot be selected is compared as well, but no attack is applied to it */
   const g = await app.run('duel', Object.assign({ bulk, hit }, s)),
     full = sides(g.before),
@@ -187,7 +187,7 @@ async function duel(t, app, x) {
     void its;
   });
   /* 4. the dice helper names no rule that neither of the two operatives has */
-  const has = [[op, me, tactics[0]], [fop, foe, tactics[1]]].flatMap(([o, f, l]) => o.ab.concat(f.fac, o.k === 'es' ? 'Stealthy' : [], f.key === 'angel-of-death' ? l.slice(0, /^(asg|isg)$/.test(o.k) ? 3 : 2) : [])).map(D.norm);
+  const has = [[op, me, tactics[0]], [fop, foe, tactics[1]]].flatMap(([o, f, l]) => o.ab.concat(f.fac, o.k === 'es' ? 'Stealthy' : [], f.key === 'angel-of-death' ? l.slice(0, /^(asg|isg)$/.test(o.k) ? 3 : 2) : [], f.key === 'wolf-scouts' ? 'Spiritual Chirurgy' : [], o.wp.some(w => /Shield/.test(w[6])) ? 'Shield' : [])).map(D.norm);
   g.hit.res.named.flatMap(n => n.split(' + ')).forEach(n => t.check(!x.rules.has(D.norm(n)) || has.includes(D.norm(n)), 'attack.named', () => `${where}: the dice helper names "${n}", but neither operative has this rule`, n));
   /* and it names every rule that acts by itself and changes this attack */
   const text = D.norm(g.hit.res.text),
@@ -201,6 +201,6 @@ async function duel(t, app, x) {
       t.check(text.includes(D.norm(ALIAS[n] || n)), 'attack.unnamed', () => `${where}: "${n}" changes this attack, but the dice helper does not name it`, n);
   }));
   /* 5. an operative that is incapacitated in its own activation ends it */
-  if (!shoot && dead[0]) t.check(!g.hit.act || (g.pend || []).some(p => /Then it stays in play with 1 wound/.test(p)) /* Medic! is still to be answered */, 'state.activeDead', () => show + ': the active operative is incapacitated, but its activation goes on');
+  if (!shoot && dead[0]) t.check(!g.hit.act || (g.pend || []).some(p => /Then it stays in play with (1 wound|D3 wounds)/.test(p)) /* Medic! is still to be answered */, 'state.activeDead', () => show + ': the active operative is incapacitated, but its activation goes on');
 }
 const words = c => [c.conceal ? 'target with Conceal order' : 'target with Engage order', c.cover === 'none' ? 'no cover' : c.cover + ' cover', c.near ? 'within 2"' : '', c.obscured ? 'obscured' : '', c.vantage ? `shooter ${c.vantage * 2}" higher` : ''].filter(Boolean).join(', ');

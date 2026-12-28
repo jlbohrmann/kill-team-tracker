@@ -1,0 +1,195 @@
+{
+ "team": "deathwatch",
+ "source": "https://wahapedia.ru/kill-team3/kill-teams/deathwatch/",
+ "updated": "December 2026",
+ "size": 5,
+ "pick": [[5, ["Deathwatch Watch Sergeant", "Deathwatch Aegis Veteran", "Deathwatch Blademaster Veteran", "Deathwatch Bombard Veteran", "Deathwatch Breacher Veteran", "Deathwatch Demolisher Veteran", "Deathwatch Disruptor Veteran", "Deathwatch Gunner Veteran", "Deathwatch Headtaker Veteran", "Deathwatch Horde-Slayer Veteran", "Deathwatch Marksman Veteran"]]],
+ "free": 1,
+ "most": {},
+ "tokens": [
+  "Ammunition Reserve token",
+  "Digital Weapons token",
+  "Scrutavore Servo-Thrall token",
+  "Vigilant Marksman token",
+  "Advanced Omni-Scrambler token",
+  "Melta Bomb token",
+  "Strategic Command Strategy Ploy token",
+  "Strategic Command Firefight Ploy token"
+ ],
+ "arch": ["Security", "Seek & Destroy"],
+ "fac": [["Veteran Astartes", ["counteract", "free", "limit"]], ["Special Issue Ammunition", ["limit", "once_tp", "until", "weaponrule"]]],
+ "ploys": [
+  ["Mission Tactics", "S", ["weaponrule"]],
+  ["The Shield That Slays", "S", ["damage"]],
+  ["The Long Vigil", "S", ["dice", "reroll"]],
+  ["And They Shall Know No Fear", "S", ["ignore"]],
+  ["Suffer Not the Alien", "F", ["dice", "until", "weaponrule"]],
+  ["Advanced Auspex Scan", "F", ["counteract", "dice", "limit", "until", "weaponrule"]],
+  ["Auspicator Tracking", "F", ["counteract", "order"]],
+  ["Transhuman Physiology", "F", ["dice"]]
+ ],
+ "eq": [
+  ["Digital Weapons", ["damage", "dice", "once_tp"]],
+  ["Sanctus-v Bioscryer Cuffs", ["apl", "heal", "limit", "token"]],
+  ["Scrutavore Servo-thrall", ["limit", "once_tp"]],
+  ["Ammunition Reserve", ["once_battle"]]
+ ],
+ "xw": [],
+ "ops": [
+  {
+   "n": "Deathwatch Watch Sergeant",
+   "apl": 3,
+   "mv": 6,
+   "sv": 3,
+   "w": 15,
+   "base": "32",
+   "wp": [
+    ["Plasma pistol (standard)", "R", 4, 3, 3, 5, "Range 8\", Piercing 1"],
+    ["Plasma pistol (supercharge)", "R", 4, 3, 4, 5, "Range 8\", Hot, Lethal 5+, Piercing 1"],
+    ["Power weapon", "M", 5, 3, 4, 6, "Lethal 5+"]
+   ],
+   "ab": [["Adaptable Armoury", []], ["Strategic Command", ["once_battle", "zero_cp"]]],
+   "act": []
+  },
+  {
+   "n": "Deathwatch Aegis Veteran",
+   "apl": 3,
+   "mv": 6,
+   "sv": 2,
+   "w": 15,
+   "base": "32",
+   "wp": [["Bolt pistol", "R", 4, 3, 3, 4, "Range 8\""], ["Power maul & storm shield", "M", 5, 3, 4, 6, "Shock, Shield*"]],
+   "ab": [["Shield", ["dice"]], ["Storm Shield", []]],
+   "act": []
+  },
+  {
+   "n": "Deathwatch Blademaster Veteran",
+   "apl": 3,
+   "mv": 6,
+   "sv": 3,
+   "w": 15,
+   "base": "32",
+   "wp": [
+    ["Special issue bolt pistol", "R", 4, 3, 3, 4, "Range 8\", Piercing 1"],
+    ["Xenophase blade (duel)", "M", 5, 3, 4, 6, "Brutal, Lethal 5+"],
+    ["Xenophase blade (phase sweep)", "M", 4, 3, 4, 6, "Brutal, Lethal 5+, Phase Sweep"]
+   ],
+   "ab": [["Adaptive Swordsmanship", ["dice", "ignore", "limit"]], ["Phase Sweep", ["counteract", "free"]]],
+   "act": []
+  },
+  {
+   "n": "Deathwatch Bombard Veteran",
+   "apl": 3,
+   "mv": 5,
+   "sv": 3,
+   "w": 18,
+   "base": "40",
+   "wp": [
+    ["Bolt pistol", "R", 4, 3, 3, 4, "Range 8\""],
+    ["Frag cannon (shell)", "R", 4, 3, 5, 7, "Piercing 1, Rending"],
+    ["Frag cannon (shrapnel)", "R", 5, 3, 4, 5, "Torrent 2\""],
+    ["Fists", "M", 4, 3, 3, 4, ""]
+   ],
+   "ab": [],
+   "act": []
+  },
+  {
+   "n": "Deathwatch Breacher Veteran",
+   "apl": 3,
+   "mv": 5,
+   "sv": 3,
+   "w": 18,
+   "base": "40",
+   "wp": [
+    ["Auxiliary grenade launcher (frag)", "R", 4, 3, 2, 4, "Blast 2\""],
+    ["Auxiliary grenade launcher (krak)", "R", 4, 3, 4, 5, "Piercing 1"],
+    ["Hellstorm bolt rifle", "R", 4, 3, 4, 5, "Torrent 1\""],
+    ["Melta bomb", "R", 4, 3, 5, 3, "Range 3\", Devastating 3, Heavy (Reposition only), Limited 1, Piercing 2"],
+    ["Fists", "M", 4, 3, 3, 4, ""]
+   ],
+   "ab": [],
+   "act": []
+  },
+  {
+   "n": "Deathwatch Demolisher Veteran",
+   "apl": 3,
+   "mv": 6,
+   "sv": 3,
+   "w": 15,
+   "base": "32",
+   "wp": [["Bolt pistol", "R", 4, 3, 3, 4, "Range 8\""], ["Heavy thunder hammer", "M", 5, 4, 6, 7, "Shock, Stun"]],
+   "ab": [["Brutal Assault", ["counteract", "until", "weaponrule"]], ["Aggressive Force", ["damage"]]],
+   "act": []
+  },
+  {
+   "n": "Deathwatch Disruptor Veteran",
+   "apl": 3,
+   "mv": 7,
+   "sv": 3,
+   "w": 13,
+   "base": "32",
+   "wp": [["Marksman bolt carbine", "R", 4, 3, 3, 4, "Lethal 5+"], ["Fists", "M", 4, 3, 3, 4, ""]],
+   "ab": [["Advanced Omni-Scrambler", ["gambit", "limit"]], ["Auspex Triangulation", ["counteract", "zero_cp"]]],
+   "act": []
+  },
+  {
+   "n": "Deathwatch Gunner Veteran",
+   "apl": 3,
+   "mv": 6,
+   "sv": 3,
+   "w": 15,
+   "base": "32",
+   "wp": [
+    ["Bolt pistol", "R", 4, 3, 3, 4, "Range 8\""],
+    ["Heavy plasma incinerator (standard)", "R", 5, 3, 4, 6, "Piercing 1"],
+    ["Heavy plasma incinerator (supercharge)", "R", 5, 3, 5, 6, "Hot, Lethal 5+, Piercing 1"],
+    ["Fists", "M", 4, 3, 3, 4, ""]
+   ],
+   "ab": [],
+   "act": []
+  },
+  {
+   "n": "Deathwatch Headtaker Veteran",
+   "apl": 3,
+   "mv": 7,
+   "sv": 3,
+   "w": 13,
+   "base": "32",
+   "wp": [["Special issue bolt pistol", "R", 4, 3, 3, 4, "Range 8\", Piercing 1"], ["Combat knives", "M", 5, 3, 4, 5, ""]],
+   "ab": [["Grav-chute and Grapnel Launcher", ["ignore"]], ["Clandestine Headtaker", ["counteract", "dice"]]],
+   "act": []
+  },
+  {
+   "n": "Deathwatch Horde-Slayer Veteran",
+   "apl": 3,
+   "mv": 5,
+   "sv": 3,
+   "w": 18,
+   "base": "40",
+   "wp": [
+    ["Bolt pistol", "R", 4, 3, 3, 4, "Range 8\""],
+    ["Infernus heavy bolter (flame)", "R", 5, 2, 3, 3, "Range 8\", Saturate, Torrent 2\""],
+    ["Infernus heavy bolter (focused bolt)", "R", 5, 3, 4, 5, "Piercing Crits 1"],
+    ["Infernus heavy bolter (sweeping bolt)", "R", 4, 3, 4, 5, "Piercing Crits 1, Torrent 1\""],
+    ["Fists", "M", 4, 3, 3, 4, ""]
+   ],
+   "ab": [],
+   "act": []
+  },
+  {
+   "n": "Deathwatch Marksman Veteran",
+   "apl": 3,
+   "mv": 6,
+   "sv": 3,
+   "w": 15,
+   "base": "32",
+   "wp": [
+    ["Stalker bolt rifle (mobile)", "R", 4, 3, 3, 4, ""],
+    ["Stalker bolt rifle (heavy)", "R", 4, 2, 3, 5, "Heavy (Dash only), Lethal 5+, Piercing Crits 1"],
+    ["Fists", "M", 4, 3, 3, 4, ""]
+   ],
+   "ab": [["Vigilant Marksman", ["counteract", "free", "limit", "once_tp"]]],
+   "act": []
+  }
+ ]
+}

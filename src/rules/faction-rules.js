@@ -113,7 +113,7 @@ function frRage() {
 }
 function atkOf(p) {
   const w = D()[p];
-  return (+w.atk || 0) + fm(p === 'aw' ? 0 : 1, 'atk') + (p === 'aw' && frRage() ? 1 : 0) + rvAtk(p === 'aw' ? 0 : 1, w) + sum((FRM ? [] : hookL('atk', p === 'aw' ? 0 : 1, w, dOp(p === 'aw' ? 0 : 1))));
+  return (+w.atk || 0) + fm(p === 'aw' ? 0 : 1, 'atk') + fm(p === 'aw' ? 1 : 0, 'fatk') + (p === 'aw' && frRage() ? 1 : 0) + rvAtk(p === 'aw' ? 0 : 1, w) + sum((FRM ? [] : hookL('atk', p === 'aw' ? 0 : 1, w, dOp(p === 'aw' ? 0 : 1))));
 }
 function frNotes(side) {
   if (FRM) return fmNotes(side);
@@ -141,7 +141,7 @@ function frNotes(side) {
 function abGren(side) {
   const d = D(),
     o = dOp(side);
-  return !side && d.mode === 'shoot' && !!o && /^(aig|bomb|aqgr)$/.test(o.tpl) && /grenade/i.test(d.aw.n || '');
+  return !side && d.mode === 'shoot' && !!o && !!GRENS[o.tpl] && /grenade/i.test(d.aw.n || '');
 }
 function abBlight(p) {
   const d = D();
@@ -152,7 +152,7 @@ function abOptics() {
   return D().mode === 'shoot' && !!o && !!o.optics;
 }
 function abCamo() {
-  return abO(1, 'es') && D().mode === 'shoot';
+  return (abO(1, 'es') || !!rVal(1, 'nosat')) && D().mode === 'shoot';
 }
 function abNoInj(side) {
   return !!dOpt(side).sch;
@@ -163,7 +163,7 @@ function abBrut(tw) {
 function frStealth(cs, cc, n, vimp) {
   const d = D(),
     o = dOp(1),
-    tm = d.mode === 'shoot' && cs + cc && hook1('saves', cs, cc, n);
+    tm = d.mode === 'shoot' && cs + cc && hook1('saves', cs, cc, n, vimp);
   if (tm) return tm;
   if (d.mode === 'shoot' && cs + cc && rvChro()) {
     if (vimp) return { cs, cc, l: ['Chromatospore Camouflage', 'Not cumulative with improved cover saves from Vantage terrain'] };
@@ -197,7 +197,7 @@ function abCherub() {
 function abSv() {
   const d = D(),
     O = dOpt(1);
-  return Math.max(2, (+d.sv || 4) - ((O.cvf && isT(d.ds, 'sanctifiers')) || fm(1, 'sv') ? 1 : 0) - (nArm() ? 1 : 0) - (dkTakeCover() ? 1 : 0));
+  return Math.max(2, (+d.sv || 4) - ((O.cvf && isT(d.ds, 'sanctifiers')) || rVal(1, 'sv') ? 1 : 0) - (nArm() ? 1 : 0) - (dkTakeCover() ? 1 : 0));
 }
 function frHardy() {
   const d = D();
@@ -205,11 +205,11 @@ function frHardy() {
 }
 function frNoAss(side) {
   const d = D();
-  return ctO(side ? d.as : d.ds, dOp(side ? 0 : 1), 'Siege Specialist');
+  return ctO(side ? d.as : d.ds, dOp(side ? 0 : 1), 'Siege Specialist') || !!rVal(1 - side, 'noass');
 }
 function frDuel(s) {
   const d = D();
-  return ctO(s ? d.ds : d.as, dOp(s), 'Dueller');
+  return ctO(s ? d.ds : d.as, dOp(s), 'Dueller') || !!rVal(s, 'duel');
 }
 function frResol(s) {
   const d = D();
@@ -217,11 +217,14 @@ function frResol(s) {
 }
 /* activation */
 function frApl(a, o) {
-  if (ctO(a.s, o, 'Resolute')) return o.apl;
+  const n = aplBase(a, o);
+  if (ctO(a.s, o, 'Resolute')) return n;
   /* core rules: never more than 1 above or below the normal APL */
   const v = sum(aplFx(a, o).map(x => x[2]).filter(x => x > 0 || !hook1('noApl', a, o)));
-  return Math.max(0, o.apl + Math.max(-1, Math.min(1, v)));
+  return Math.max(0, n + Math.max(-1, Math.min(1, v)));
 }
+/* the APL stat before any changes; a rule can give it another one */
+const aplBase = (a, o) => hook1('aplB', a.s, o) || o.apl;
 /* the second Fight action is free: Fury, or Merciless Castigation right after the first one if nobody was incapacitated in it */
 function frFgt2(a, o) {
   const l = a.acts.filter(x => sameAct(x[0], 'fgt'));
@@ -243,6 +246,7 @@ function frTwice(a, k) {
   const o = g().ops[a.s].find(x => x.id == a.id);
   if (k === 'fgt' && frFgt2(a, o)) return true;
   if (hook1('twice', a, o, k)) return true;
+  if (astartes(a.s) && (!isTeamOp(o) || !astTwo(a.s, o))) return false;
   if (astartes(a.s) && tdOf(a.s).ast.fgt) return k === 'fgt' && isTeamOp(o);
   return astartes(a.s) && n(k === 'sht' ? 'fgt' : 'sht') < 2;
 }
@@ -282,7 +286,7 @@ function frActF(a, o) {
   let h = '';
   const s = a.s,
     n = [];
-  if (astartes(s) && !tdOf(s).ast.fgt && !a.ca) n.push(`<b>Astartes:</b> can perform two Shoot or two Fight actions. One of two Shoot actions needs ${esc(tdOf(s).ast.t)}.`);
+  if (astartes(s) && !tdOf(s).ast.fgt && !a.ca && isTeamOp(o) && astTwo(s, o)) n.push(`<b>${esc(tdOf(s).ast.n || 'Astartes')}:</b> can perform two Shoot or two Fight actions.${tdOf(s).ast.t ? ` One of two Shoot actions needs ${esc(tdOf(s).ast.t)}.` : ''}${tdOf(s).ast.say ? ' ' + esc(tdOf(s).ast.say) : ''}`);
   if (ctO(s, o, 'Mobile')) n.push('<b>Mobile:</b> Fall Back costs 1 less AP; can Charge while within control range of an enemy operative.');
   if (ctO(s, o, 'Resolute')) n.push('<b>Resolute:</b> changes to its APL stat are ignored.');
   if (isT(s, 'sanctifiers') && !a.ca) {
@@ -349,8 +353,8 @@ function frOptF(w) {
     else
       h += `<label class="ckl"><input type="checkbox" data-df="cond.mvd" ${d.cond.mvd ? 'checked' : ''}> Charge, Fall Back or Reposition performed this activation, or it counteracts (Sharpshooter)</label>`;
   }
-  if (w && shoot && ctO(s, dOp(1), 'Stealthy') && !(abCamo() && ctHas(s, 'Stealthy')))
-    h += `<label class="f" style="margin-top:6px">Stealthy (Chapter Tactic)<select data-df="cond.stl"><option value="extra" ${d.cond.stl !== 'crit' ? 'selected' : ''}>1 additional cover save</option><option value="crit" ${d.cond.stl === 'crit' ? 'selected' : ''}>Cover save as a critical success</option></select></label>`;
+  if (w && shoot && (rVal(1, 'cov') === 2 || (ctO(s, dOp(1), 'Stealthy') && !(abCamo() && ctHas(s, 'Stealthy')))))
+    h += `<label class="f" style="margin-top:6px">${rVal(1, 'cov') === 2 ? esc(rName(1, 'cov')) : 'Stealthy (Chapter Tactic)'}<select data-df="cond.stl"><option value="extra" ${d.cond.stl !== 'crit' ? 'selected' : ''}>1 additional cover save</option><option value="crit" ${d.cond.stl === 'crit' ? 'selected' : ''}>Cover save as a critical success</option></select></label>`;
   if (w && isT(s, 'sanctifiers')) {
     const r = frOrator(s);
     h += `<p class="hint">${r ? 'ORATOR: ' + esc(r.name) : 'No ORATOR selected yet.'}</p>`;
@@ -396,7 +400,14 @@ function frCtTxt(s) {
 function onFrField(t) {
   const k = t.dataset.fr,
     C = S.cfg;
-  if (/^(ct[12v]|cmn)$/.test(k)) C.p[+t.dataset.i][k] = t.value;
+  if (/^(ct[12v]|cmn|sx\w+)$/.test(k)) C.p[+t.dataset.i][k] = t.value;
+  /* y: = a choice of the whole kill team */
+  if (k.startsWith('y:')) C.p[+t.dataset.i].y = Object.assign({}, C.p[+t.dataset.i].y, { [k.slice(2)]: t.value });
+  if (k.startsWith('x:')) {
+    const r = C.p[+t.dataset.i].roster[+t.dataset.j];
+    if (r) r.x = Object.assign({}, r.x, { [k.slice(2)]: t.value });
+    saveLib(+t.dataset.i);
+  }
   save();
   render();
 }

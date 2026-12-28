@@ -11,6 +11,16 @@ const { EFFECTS, ALWAYS } = require('../effects.cjs'),
   { norm } = require('../duel.cjs');
 
 const TEXT = {
+  warpcoven: {
+    'Icon Bearer': 'control of markers, decided on the table',
+  },
+  'nemesis-claw': {
+    'Icon Bearer': 'control of markers, decided on the table',
+    'Comms Jammers': 'distance on the table; a note in every enemy activation',
+  },
+  legionary: {
+    'Icon Bearer': 'control of markers, decided on the table',
+  },
   'angel-of-death': {
     'Chapter Tactics': 'every single tactic has its own check',
   },
@@ -34,6 +44,16 @@ const TEXT = {
     Fly: 'movement over terrain',
     'Accelerant Stimulant': 'movement on the table',
   },
+  'phobos-strike-team': {
+    'Grav-chute and Grapnel Launcher': 'movement on terrain',
+  },
+  'scout-squad': {
+    'Grapnel Launcher': 'movement on terrain',
+  },
+  deathwatch: {
+    'Adaptable Armoury': 'one more option of equipment in the setup',
+    'Grav-chute and Grapnel Launcher': 'movement on terrain',
+  },
   equipment: {
     'Razor Wire': 'terrain on the table',
     'Comms Device': 'range of support rules on the table',
@@ -52,9 +72,15 @@ const TEXT = {
 };
 /* official token -> its name in the tracker, when it is another one */
 const TOKENS = {
+  'nemesis-claw': { 'Poison Objective token': 'Poison Objective Token 1' },
   raveners: { 'Poison token': 'Ravener Poison' },
   'tempestus-aquilons': { 'Drop marker': 'Drop Marker 1' },
   'vespid-stingwings': { 'Neutron Fallout marker': 'Neutron Fallout Marker 1' },
+  deathwatch: { 'Vigilant Marksman token': 'Guard' },
+  'legion-of-the-damned': { 'Manifestation marker': 'Manifestation Marker 1' },
+  'phobos-strike-team': { 'Tactical Advantage Token': 'Tactical Advantage: Firefight Ploy', 'Medic token': 'Medic!' },
+  'scout-squad': { 'Trip Alarm marker': 'Trip Alarm Marker 1' },
+  'wolf-scouts': { "Hunter's Senses token": "Hunter's Senses: Severe" },
   goremonger: { 'Gore Tank token (full)': 'Gore Tank', 'Gore Tank token (half)': 'Gore Tank' },
 };
 const same = (a, b) => {

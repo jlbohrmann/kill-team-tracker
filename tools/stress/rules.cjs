@@ -35,9 +35,13 @@ const WEAPON_RULES = [
 ];
 /* rules of single teams or datacards that are printed like weapon rules: name -> what they do */
 const TEAM_WEAPON_RULES = {
+  Terrorchem: {},
+  Mindburn: 'token after a critical success with damage (stories/warpcoven.cjs)',
+  'Siphon Life': 'regains wounds after the attack (stories/legionaries.cjs)',
   Poison: { token: 'poison', when: 'damage' }, // Raveners: only critical successes, own token
   Crush: {},
   Detonate: {},
+  Custom: {}, // chosen in the setup, none in the comparisons
   'Concealed Position': {},
   Salvo: {},
   'Neutron Fragment': {},
@@ -48,7 +52,9 @@ const TEAM_WEAPON_RULES = {
   PSYCHIC: {},
   Ritual: {},
   Drag: {},
-  Shield: {},
+  Shield: {}, // Lychguard
+  'Shield*': {}, // stories and ALWAYS in effects.cjs
+  'Phase Sweep': {},
   Wreathed: {},
   'Twin Torrent': {},
 };
@@ -74,7 +80,9 @@ function weapon(row) {
      x ['Poison']          its weapon gains team weapon rules     minusThree       Curse of Rot: results of 3 of the opponent are discarded, 1 damage each
      atk +1                more attack dice                       noInjury         ignores the changes from being injured
      asInjured             Hit 1 worse, not cumulative with being injured, but no change "from being injured" (Contagion)
+     noWorse               ignores everything that makes its Hit stat worse (Adaptive Swordsmanship)
      noObscured            its target cannot be obscured          dmg +1           both Dmg stats
+     dmgN +1               only the Normal Dmg stat               severeAssist     Severe when it is assisted (Savage Herd)
      firstStrike +1        damage of the first strike in a fight (max. 7)
      normalBlocksCrit      Dueller                                noShock          Resolute
      blockTwo              each of its blocks cancels two successes (Shield of the Lychguard)
@@ -98,11 +106,15 @@ function weapon(row) {
      resistAlways {min, floor}  1 less without a roll             cap 8            most damage of one Shoot action
      ignoreNormal          ignores one Normal Dmg attack dice     ignoreAny        ignores one attack dice
      halfFirst             the first strike against it is halved (rounded up, minimum 2)
+     oneLess               one normal success inflicts 1 less in a fight
      noAssist              enemy operatives cannot assist against it
      coverSave -1          Save stat better if it can retain a cover save (Take Cover)
      lurk                  in cover (Light terrain) unless near    moreCover        one more cover save, if any (not with improved ones)
      nd3                   Normal Dmg of 3 or more inflicts 1 less      hard4       the same for 4 or more
      coverCrit             all cover saves are critical successes  again          resolves another dice right after its first one
+     dmg3                  Dmg stats of 3 or more inflict 1 less  strikeTwice      a second strike right after its first strike
+     critSavesOne          with a critical save, one failed save becomes a normal success (Fickle Fates)
+     softPiercing          Piercing 1 counts as Piercing Crits 1 (Implacable);   resist {normal: 1} only for Normal Dmg
      lessCrit              one retained critical success of the attacker becomes normal */
 const has = (side, k) => (side.mods || []).some(m => m[k] !== undefined && m[k] !== 0);
 const total = (side, k) => (side.mods || []).reduce((n, m) => n + (m[k] || 0), 0);
@@ -118,9 +130,12 @@ function rulesOf(side, extraAccurate) {
     else r[k] = typeof v === 'number' && typeof r[k] === 'number' ? Math.max(r[k], v) : v;
   }));
   r.accurate = acc.length > 1 ? 2 : acc[0] || 0;
+  if (side.assist > 0 && has(side, 'severeAssist')) r.severe = 1;
   return r;
 }
 function hitOf(side, assist) {
+  // "you can ignore any changes": the worse ones are ignored, an assist still helps
+  if (has(side, 'noWorse')) return Math.max(2, side.w.hit + Math.min(0, total(side, 'hit')) - (assist || 0));
   let h = side.w.hit + total(side, 'hit') - (assist || 0);
   if ((side.injured && !has(side, 'noInjury')) || has(side, 'asInjured')) h++;
   return Math.max(2, Math.min(6, h)); // a 6 is always a success, a 1 always a fail
@@ -217,7 +232,8 @@ function shoot(s, q) {
     A.N++;
   }
   /* defence dice */
-  let pierce = thin(r.piercing) + (crits ? thin(r.piercingCrits) : 0);
+  const soft = has(def, 'softPiercing') && thin(r.piercing) === 1;
+  let pierce = soft ? (crits ? Math.max(1, thin(r.piercingCrits)) : 0) : thin(r.piercing) + (crits ? thin(r.piercingCrits) : 0);
   pierce = has(def, 'noPiercing') ? 0 : Math.max(0, pierce + total(def, 'piercing'));
   const dice = Math.max(0, 3 + total(def, 'dice') - pierce),
     cov = coverOf(def, c, r, dice);
@@ -236,21 +252,22 @@ function shoot(s, q) {
   }
   const fails = rolled.filter(v => !sc(v) && !sn(v));
   if (has(def, 'oneMore') && fails.length >= 2 && !fails.every(rot)) NS++;
+  if (has(def, 'critSavesOne') && CS > 0 && fails.some(v => !rot(v))) NS++;
   /* damage of one attack dice against this target */
   const D = damageOf(att, def);
   /* the defender blocks so that it can expect as little damage as possible (rolls such as Disgustingly Resilient lower large damage);
      when that is equal it blocks the critical successes, because some of them do more than damage */
   const roll = pick(def, 'resist'),
     sure = pick(def, 'resistAlways') ? resistance(def, 0) : null,
-    expect = d => (q.tieCrit ? d : sure ? sure(d) : roll && d >= roll.min ? d - (7 - roll.on) / 6 : d),
+    expect = (d, crit) => (q.tieCrit ? d : sure ? sure(d) : roll && d >= roll.min && !(crit && roll.normal) ? d - (7 - roll.on) / 6 : d),
     /* a rule such as Iron Halo ignores one attack dice of those that get through */
-    spare = (c, n) => (has(def, 'ignoreAny') ? Math.max(c && expect(D.c), n && expect(D.n)) : has(def, 'ignoreNormal') && n ? expect(D.n) : 0);
+    spare = (c, n) => (has(def, 'ignoreAny') ? Math.max(c && expect(D.c, 1), n && expect(D.n)) : has(def, 'ignoreNormal') && n ? expect(D.n) : 0);
   let best = null;
   for (let cc = 0; cc <= Math.min(CS, A.C); cc++) // critical saves on critical successes
     for (let nc = 0; nc <= Math.min(Math.floor(NS / 2), A.C - cc); nc++) {
       const remC = A.C - cc - nc,
         remN = Math.max(0, A.N - (CS - cc) - (NS - 2 * nc)),
-        dm = remC * expect(D.c) + remN * expect(D.n) - spare(remC, remN),
+        dm = remC * expect(D.c, 1) + remN * expect(D.n) - spare(remC, remN),
         less = best ? best.dm - dm : 1;
       if (less > 1e-9 || (less > -1e-9 && (q.tieCrit ? remC > best.remC : remC < best.remC))) best = { dm, remC, remN };
     }
@@ -261,7 +278,7 @@ function shoot(s, q) {
     if (i >= 0) hits.splice(i, 1);
   }
   const less = resistance(def, s.dice.resist, q);
-  let dmg = hits.reduce((n, h) => n + less(h[1]), 0) + (q.resistDev && r.devastating ? A.C * less(r.devastating) : A.dev);
+  let dmg = hits.reduce((n, h) => n + less(h[1], h[0] === 'c'), 0) + (q.resistDev && r.devastating ? A.C * less(r.devastating) : A.dev);
   dmg += rolled.filter(rot).length;
   if (has(def, 'cap')) dmg = Math.min(dmg, pick(def, 'cap'));
   const x = att.w.x.concat(...(att.mods || []).map(m => m.x || []));
@@ -274,11 +291,15 @@ function shoot(s, q) {
 }
 /* damage of a normal and of a critical success against this target, before rolls and limits */
 function damageOf(att, def) {
-  let n = att.w.nd + total(att, 'dmg'),
+  let n = att.w.nd + total(att, 'dmg') + total(att, 'dmgN'),
     c = att.w.cd + total(att, 'dmg');
   if (has(def, 'dmg4')) {
     if (n >= 4) n--;
     if (c >= 4) c--;
+  }
+  if (has(def, 'dmg3')) {
+    if (n >= 3) n--;
+    if (c >= 3) c--;
   }
   if (has(def, 'nd3') && n >= 3) n--;
   if (has(def, 'hard4') && n >= 4) n--;
@@ -289,7 +310,7 @@ function damageOf(att, def) {
 function resistance(def, v) {
   const R = pick(def, 'resist'),
     all = pick(def, 'resistAlways');
-  return d => (all ? (d >= all.min ? Math.max(all.floor, d - 1) : d) : R && d >= R.min && v >= R.on ? d - 1 : d);
+  return (d, crit) => (all ? (d >= all.min ? Math.max(all.floor, d - 1) : d) : R && d >= R.min && v >= R.on && !(crit && R.normal) ? d - 1 : d);
 }
 
 /* ---------- a fight, step by step ---------- */
@@ -327,7 +348,7 @@ function fightMoves(f) {
     L = [];
   ['c', 'n'].filter(k => f.tok[i][k]).forEach(k => {
     if (!f.bs) L.push([k, 'strike']);
-    if (f.last) return; // Fanatical Retribution: only a strike
+    if (f.last || f.must) return; // Fanatical Retribution: only a strike
     if (k === 'n' && brutal) return;
     if (foe.c && (k === 'c' || has(me, 'normalBlocksCrit'))) L.push([k, 'c']);
     if (foe.n) L.push([k, 'n']);
@@ -342,6 +363,7 @@ function fightDo(f, [k, what]) {
     foe = fighter(f, j),
     r = f.A[i].r;
   f.start = false;
+  delete f.must;
   f.tok[i][k]--;
   if (what === 'strike') {
     const D = damageOf(me, foe);
@@ -352,13 +374,18 @@ function fightDo(f, [k, what]) {
       if (has(foe, 'halfFirst')) d = Math.min(d, Math.max(2, Math.ceil(d / 2)));
     }
     f.first[i] = false;
+    /* Talismanic Trophies: the first normal success */
+    if (k === 'n' && d > 0 && has(foe, 'oneLess') && !(f.less = f.less || {})[j]) {
+      f.less[j] = true;
+      d--;
+    }
     let lost = false;
     if (!f.ignored[j] && ((has(foe, 'ignoreNormal') && k === 'n') || has(foe, 'ignoreAny'))) {
       f.ignored[j] = true;
       lost = true;
       d = 0;
     }
-    d = resistance(foe, f.s.dice.resist)(d);
+    d = resistance(foe, f.s.dice.resist)(d, k === 'c');
     /* all dice of the test show the same: a roll-off is only won with the +1 against 9 wounds or less */
     if (!lost && me.w.x.includes('Crush') && foe.stat <= 9) d++;
     f.left[j] -= d;
@@ -397,6 +424,11 @@ function fightDo(f, [k, what]) {
   /* Vicious Knife Fighter: once, right after its first dice */
   if (has(me, 'again') && !f.again && open(f, i)) {
     f.again = true;
+    return f;
+  }
+  /* Clandestine Headtaker and similar rules: once, right after its first strike */
+  if (has(me, 'strikeTwice') && !f.again && !f.bs && what === 'strike' && open(f, i)) {
+    f.again = f.must = true;
     return f;
   }
   if (f.bs) {

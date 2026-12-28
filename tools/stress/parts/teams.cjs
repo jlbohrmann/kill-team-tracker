@@ -430,10 +430,22 @@ const KORPS = [
     s.ok(!(await has(s, 'dir')), 'Directive after Second in Command');
   }],
 ];
-const HELP = { gam, again, btn, has },
-  AQUILONS = require('../stories/aquilons.cjs')(HELP),
-  VESPIDS = require('../stories/vespids.cjs')(HELP);
-const GROUPS = { raveners: [RAVENERS, 'stories about the Raveners'], 'death-korps': [KORPS, 'stories about the Death Korps'], 'tempestus-aquilons': [AQUILONS, 'stories about the Tempestus Aquilons'], 'vespid-stingwings': [VESPIDS, 'stories about the Vespid Stingwings'] };
+const HELP = { gam, again, btn, has };
+const GROUPS = { raveners: [RAVENERS, 'stories about the Raveners'], 'death-korps': [KORPS, 'stories about the Death Korps'] };
+/* a team with a file of its own in stories/ */
+Object.entries({
+  'tempestus-aquilons': ['aquilons', 'Tempestus Aquilons'],
+  'vespid-stingwings': ['vespids', 'Vespid Stingwings'],
+  deathwatch: ['deathwatch', 'Deathwatch'],
+  'legion-of-the-damned': ['legion', 'Legion of the Damned'],
+  'phobos-strike-team': ['phobos', 'Phobos Strike Team'],
+  'scout-squad': ['scouts', 'Scout Squad'],
+  'wolf-scouts': ['wolves', 'Wolf Scouts'],
+  legionary: ['legionaries', 'Legionaries'],
+  'nemesis-claw': ['nightlords', 'Nemesis Claw'],
+  murderwing: ['murderwing', 'Murderwing'],
+  warpcoven: ['warpcoven', 'Warpcoven'],
+}).forEach(([k, [f, n]]) => (GROUPS[k] = [require(`../stories/${f}.cjs`)(HELP), 'stories about the ' + n]));
 module.exports.parts = Object.entries(GROUPS).map(([g, [stories, what]]) => ({
   name: 'teams ' + g,
   what,
@@ -441,4 +453,4 @@ module.exports.parts = Object.entries(GROUPS).map(([g, [stories, what]]) => ({
     await tell(t, await t.app(), stories, 'teams');
   },
 }));
-module.exports.stories = RAVENERS.concat(KORPS, AQUILONS, VESPIDS);
+module.exports.stories = Object.values(GROUPS).flatMap(x => x[0]);

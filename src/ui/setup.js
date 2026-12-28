@@ -7,7 +7,7 @@ function teamSel(i) {
     key = 'tl-' + i,
     by = has => TEAMS.map(([g, l]) => [g, l.filter(x => !!TD[x[1]] === has)]).filter(x => x[1].length);
   const row = ([n, k]) =>
-    `<button class="tlr${p.team === k ? ' on' : ''}" data-a="pickteam" data-i="${i}" data-k="${k}" aria-pressed="${p.team === k}"><span class="tln">${esc(n)}</span>${TD[k].size ? `<span class="tlx">${TD[k].size} operatives</span>` : ''}</button>`;
+    `<button class="tlr${p.team === k ? ' on' : ''}" data-a="pickteam" data-i="${i}" data-k="${k}" aria-pressed="${p.team === k}"><span class="tln">${esc(n)}</span>${TD[k].size ? `<span class="tlx">${TD[k].size} ${TD[k].half ? 'selections' : 'operatives'}</span>` : ''}</button>`;
   const list = `${by(true)
     .map(([g, l]) => `<h4>${esc(g)}</h4><div class="tlg">${l.map(row).join('')}</div>`)
     .join('')}<label class="f">Team not in the list (you enter its operatives yourself)<select data-f="team" data-i="${i}"><option value="">Select…</option>${by(false)
@@ -33,7 +33,7 @@ function rosterHtml(i) {
     list = `<div class="ros">${p.roster.map((r, j) => `<div class="r"><input data-f="rn" data-i="${i}" data-j="${j}" value="${esc(r.name)}" placeholder="Name" aria-label="Name"><input type="number" min="1" max="40" data-f="rw" data-i="${i}" data-j="${j}" value="${r.w}" aria-label="Wounds"><input type="number" min="1" max="4" data-f="ra" data-i="${i}" data-j="${j}" value="${r.apl}" aria-label="APL"><button data-a="rdel" data-i="${i}" data-j="${j}" aria-label="Remove">✕</button></div>`).join('')}</div>
  <p class="hint">Columns: name · wounds · APL.${own ? ' Stats are in the team rules.' : ''} Rosters are remembered per team on this device.</p>${own ? srcLinks(p.team) : ''}
  <div class="row"><button data-a="radd" data-i="${i}" ${nFull(i) ? 'disabled' : ''}>+ Operative</button></div>`;
-  return `<h3>Operatives${own ? '' : ib('su|sel|' + i, 'How to select operatives')} <span class="sm mut">(${p.roster.length}${nCap(i) != null ? ' of ' + nCap(i) : ''})</span></h3>${tdRoster(i)}${own ? list : p.roster.length ? `<details class="sm fold" data-k="${key}" ${OPEN.has(key) ? 'open' : ''}><summary>Change names or wounds</summary>${list}</details>` : ''}`;
+  return `<h3>Operatives${own ? '' : ib('su|sel|' + i, 'How to select operatives')} <span class="sm mut">(${nSel(i)}${nCap(i) != null ? ' of ' + nCap(i) : ''})</span></h3>${tdRoster(i)}${own ? list : p.roster.length ? `<details class="sm fold" data-k="${key}" ${OPEN.has(key) ? 'open' : ''}><summary>Change names or wounds</summary>${list}</details>` : ''}`;
 }
 function eqCount(q) {
   const k = Object.keys(q).filter(x => q[x]);
@@ -42,7 +42,7 @@ function eqCount(q) {
 function equipHtml(i) {
   const p = S.cfg.p[i];
   const n = eqCount(p.equip);
-  return `<h3>Universal equipment${ib('eq|gen', 'Explain equipment')} <span class="sm ${n > 4 ? '' : 'mut'}" style="${n > 4 ? 'color:var(--redt)' : ''}">(${n}/4)</span></h3><div class="eq">${EQUIP.map(e => `<label title="${esc(e[3])}"><input type="checkbox" data-f="eq" data-i="${i}" data-k="${e[0]}" ${p.equip[e[0]] ? 'checked' : ''}><span class="eqn">${esc(e[1])}</span>${ib('eq|' + e[0], e[1] + ' reveal')}</label>`).join('')}</div>`;
+  return `<h3>Universal equipment${ib('eq|gen', 'Explain equipment')} <span class="sm ${n > eqMaxN(i) ? '' : 'mut'}" style="${n > eqMaxN(i) ? 'color:var(--redt)' : ''}">(${n}/${eqMaxN(i)})</span></h3><div class="eq">${EQUIP.map(e => `<label title="${esc(e[3])}"><input type="checkbox" data-f="eq" data-i="${i}" data-k="${e[0]}" ${p.equip[e[0]] ? 'checked' : ''}><span class="eqn">${esc(e[1])}</span>${ib('eq|' + e[0], e[1] + ' reveal')}</label>`).join('')}</div>`;
 }
 /* mid = html between the team and its operatives (the Nemesis) */
 function playerBox(i, mid) {
@@ -115,7 +115,7 @@ function suInfo(r) {
       h: `${td ? `<p>✓ Stats stored, checked against the official team rules. Archetypes: ${esc(td.arch.join(', '))}.</p>` : '<p>No stats are stored for this team: enter its operatives yourself.</p>'}${srcLinks(p.team)}`,
     };
   if (r[1] === 'sel' && td)
-    return { t: 'Selecting operatives', s: esc(tname(i)), h: `<p>${esc(td.sel)}</p><p>★ = leader. Tapping adds the operative with its stats, tapping a selected one again (or −) removes it. The i shows its datacard. If its datacard offers a choice of weapons, you select them below the list.</p><p class="hint">Rosters are remembered per team on this device.</p>` };
+    return { t: 'Selecting operatives', s: esc(tname(i)), h: `<p>${esc(td.sel)}</p><p>${td.ops.some(o => o.lead) ? '★ = leader. ' : ''}Tapping adds the operative with its stats, tapping a selected one again (or −) removes it. The i shows its datacard. If its datacard offers a choice of weapons, you select them below the list.</p><p class="hint">Rosters are remembered per team on this device.</p>` };
   return null;
 }
 function toast(m) {

@@ -123,7 +123,10 @@ function LIB(o) {
       if (x) eqTap(x.g, x.k);
     });
   }
-  const freeArmed = d => armed.forEach(([n, u]) => onceSet(u ? d.ds : d.as, n, 0));
+  const freeArmed = d => {
+    armed.forEach(([n, u]) => onceSet(u ? d.ds : d.as, n, 0));
+    if (G().act) delete G().act.lgTu; // Chaos Talismans: once per activation
+  };
   /* the tracker rolls 3 dice plus those of Extra Defence and leaves away what is not needed; more dice than that never happen */
   const defPlanDice = () => 3 + (typeof nXdef === 'function' ? nXdef() : 0);
   T.shots = list => pure(() => list.map(s => {
@@ -177,6 +180,13 @@ function LIB(o) {
       e = w != null && $$(`#step [data-a=${g0.step === 'pre-setup' ? 'setupwin' : 'setinit'}][data-s="${w}"]`).find(vis);
     if (e && !e.classList.contains('on')) e.click();
     return T.state();
+  };
+  /* the choices of a list, and choosing one of them; sub = a part of the selector */
+  T.options = sel => { const e = $$(sel)[0]; return e ? [...e.options].map(o => o.value) : []; };
+  T.select = (sel, v) => {
+    const e = $$(sel)[0];
+    e.value = v;
+    e.dispatchEvent(new Event("change", { bubbles: true }));
   };
   T.press = (sel, i) => {
     const l = $$(sel);
@@ -464,6 +474,10 @@ function LIB(o) {
       throw Error('stuck in the setup: ' + (setupProblem() || canAdvance()));
     }
     const s0 = opt.winner || 0;
+    /* a ploy asks for several operatives */
+    if (G().step === 'gambit' && (G().pend || []).length) return void press($$('#step [data-a="f:pend"][data-v=r], #step [data-a="f:pendx"]').find(vis));
+    /* tap: selectors that are pressed in the step Set up */
+    if (G().step === 'pre-deploy' && (opt.tap || []).length) return void press('#step ' + opt.tap.shift());
     if (G().step === 'gambit') {
       const b = G().gb;
       const want = opt.ploys && b && !b.end && opt.ploys[b.t];
@@ -490,6 +504,17 @@ function LIB(o) {
     if (opt.prim && G().step === 'gambit') {
       const e = $$('#step [data-a=prim]').find(e => vis(e) && !G().prim[+e.dataset.s] && e.dataset.k === opt.prim[+e.dataset.s]);
       if (e) return void e.click();
+    }
+    /* Wolf Scouts: Cast the Runes */
+    const ru = $$('#step [data-a="f:wfru"][data-v=r]').find(vis);
+    if (ru) return ru.click();
+    /* Legion of the Damned: who starts beside the Sergeant. Without opt.reserve everybody is in the killzone, so that all operatives can be played at once */
+    const ld = $$('#step [data-a="f:ldin"]').filter(vis),
+      ld1 = ld.find(e => !ld.some(x => x.dataset.s === e.dataset.s && x.classList.contains('on')));
+    if (ld1) {
+      ld1.click();
+      if (!opt.reserve) G().ops.forEach(l => l.forEach(o => (o.away = '')));
+      return;
     }
     /* questions of the Crit Op, Tac Op and Ready step: the first possible answer; everything is confirmed */
     const q = ['[data-a="f:tun0"]', '[data-a="o:dep"].pri', '[data-a="o:rd"][data-v="no"]', '[data-a="o:rd"]', '[data-a="o:claim"]', '[data-a="o:inert"]:not(.on)', '[data-a="o:q"]', '[data-a="o:ok"]', '[data-a=ro-pass]'].concat(modeSteps()).map(s => $$(s, st).find(vis)).find(Boolean);
@@ -563,12 +588,16 @@ function LIB(o) {
       t = tplOf(s, o),
       a = G().act && G().act.id === o.id ? G().act : null;
     return {
+      away: o.away || '',
       side: s, id: o.id, name: o.name, tpl: o.tpl || o.dc || o.card || '', w: o.w, mw: o.mw, apl: o.apl, aplNow: o.nem ? null : frApl(a || { s, acts: [] }, o), move: t && t.mv ? moveNow(s, o, t.mv) : null,
-      order: o.order === 'E' ? 'Engage' : 'Conceal', ready: o.st === 'R', dead: !!o.inc, countered: !!o.ca, injured: isInj(o), minus: ape(o), tok: Object.fromEntries(Object.entries(o.tok || {}).filter(x => x[1] && !spent(s, o).some(D => D.k === x[0]))), gore: o.gore,
+      order: o.order === 'E' ? 'Engage' : 'Conceal', ready: o.st === 'R', dead: !!o.inc, countered: !!o.ca, injured: isInj(o), dam: o.mwD, minus: ape(o), tok: Object.fromEntries(Object.entries(o.tok || {}).filter(x => x[1] && !spent(s, o).some(D => D.k === x[0]))), gore: o.gore,
+      scr: o.scr || 0, guard: !!o.grd, used: spent(s, o).filter(D => D.f ? o[D.f] : (o.tok || {})[D.k]).map(D => D.k),
       optics: !!o.optics, goreFuel: !!o.gf, haloUsed: !!o.ihU, miracleUsed: !!o.mir, reserve: !!o.res, under: !!o.ug, sac: !!o.dds, allegiance: o.nem && o.nem.alg,
     };
   };
   const asked = p => (p.h ? p.n + ': ' : '') + p.txt; // an open question
+  /* equipment with a number of uses: what is left of it */
+  T.uses = s => Object.assign({}, G().eq[s]);
   T.state = () => {
     const g0 = G();
     return {
@@ -584,8 +613,9 @@ function LIB(o) {
      fresh = first back to the state at the start of the battle: all wounds, no tokens, no temporary effects, nothing used */
   const set = (id, x) => {
     const [, o] = need(id);
+    if (x.game) Object.assign(G(), JSON.parse(JSON.stringify(x.game)));
     if (x.fresh) {
-      ['ape', 'tok', 'optics', 'gf', 'mania', 'incv', 'incvA', 'ihU', 'mir', '_pois', 'ug', 'dds', 'burTP', 'fbTP', 'shB', 'shb', 'mdNo', 'mdTP', 'incvN', 'pvTP', 'ammoTP', 'lim', 'shdU', 'nbx', 'abv', 'lnd', 'noAtk', 'aeg'].forEach(k => delete o[k]);
+      ['ape', 'tok', 'optics', 'gf', 'mania', 'incv', 'incvA', 'ihU', 'mir', '_pois', 'ug', 'dds', 'burTP', 'fbTP', 'shB', 'shb', 'mdNo', 'mdTP', 'incvN', 'pvTP', 'ammoTP', 'lim', 'shdU', 'nbx', 'abv', 'lnd', 'noAtk', 'aeg', 'away'].forEach(k => delete o[k]);
       o.w = o.mw;
       o.inc = false;
       if (o.gore != null) o.gore = 1;
@@ -601,6 +631,9 @@ function LIB(o) {
       o.inc = !x.w;
       o.iq = o.inc ? 1 : undefined;
     }
+    if (x.x) o.x = Object.assign({}, o.x, x.x); // Marks of Chaos and other choices from the setup
+    if (x.moved) o.lgMv = G().tp;
+    if (x.pts != null) (G().ncP = [x.pts, x.pts]), ncPort(need(id)[0]); // Prescience points
     if (x.order) o.order = x.order === 'Engage' ? 'E' : 'C';
     if (x.ready != null) o.st = x.ready ? 'R' : 'X';
     if (x.tok) o.tok = Object.assign(o.tok || {}, x.tok);
@@ -608,6 +641,7 @@ function LIB(o) {
     if (x.cp) G().cp = x.cp;
     if (x.com && G().com) G().com[need(id)[0]] = x.com; // Communion points of the Vespids
     /* Raveners: underground; Turning Point of the last Burrow, of the last Fall Back. Death Korps: shot by another one, selected for Bring it Down! */
+    if (x.away != null) o.away = x.away;
     if (x.under != null) o.ug = x.under ? 1 : 0;
     if (x.burrowed) o.burTP = G().tp;
     if (x.fellBack) o.fbTP = G().tp;
@@ -655,6 +689,10 @@ function LIB(o) {
     render();
   };
   /* operatives offered as targets right now; a button of this kind for one operative */
+  /* the first answer to every open question of a rule */
+  T.firstAnswer = () => {
+    for (let n = 0, b; n < 6 && (b = $$('#step [data-a="f:pend"],#step [data-a="f:wfh"]').find(e => vis(e) && !e.disabled)); n++) b.click();
+  };
   T.targets = () => $$('#step [data-a="f:tg"]').map(b => b.dataset.id);
   T.tapFor = (act, id) => (answer(), void press(`#step [data-a="${act}"][data-id="${need(id)[1].id}"]`));
   /* after a ploy was used: does the tracker ask for the operative (a button with the name of an operative that belongs to it)? */
@@ -910,6 +948,7 @@ function LIB(o) {
       T.act(k);
       const l = T.targets();
       if (l.length) T.target(l[0]);
+      T.firstAnswer();
       r[k] = { ap: v[1], actions: T.actions(), apl: T.op(id).aplNow, more: T.targets().length };
     });
     T.end();
@@ -1154,6 +1193,13 @@ function LIB(o) {
           .map(e => e.querySelector('input[type=checkbox]'))
           .find(e => e && !e.disabled && !e.checked && !done.includes(e.dataset.df) && (e.dataset.df !== 'cond.strg' || /stronghold/i.test(name)) /* its text names the target, which can be called like a rule */ && !(side != null && e.dataset.df.startsWith('opt.' + (1 - side) + '.')));
       const e = set || box;
+      /* a list with only one choice */
+      const sel = !e && $$('label', root).filter(l => re.test(l.textContent)).map(l => l.querySelector('select[data-df^="opt."]')).find(l => l && !l.disabled && !l.value && l.options.length === 2);
+      if (sel) {
+        done.push(sel.dataset.df);
+        T.select(`[data-df="${sel.dataset.df}"]`, sel.options[1].value);
+        continue;
+      }
       if (!e) break;
       done.push(set ? e.textContent + e.dataset.w : e.dataset.df);
       e.click();

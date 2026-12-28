@@ -1,0 +1,151 @@
+{
+ "team": "wolf-scouts",
+ "source": "https://wahapedia.ru/kill-team3/kill-teams/wolf-scouts/",
+ "updated": "December 2026",
+ "size": 6,
+ "pick": [[1, ["Wolf Scout Fenrisian Wolf"]], [5, ["Wolf Scout Pack Leader", "Wolf Scout Fangbearer", "Wolf Scout Frosteye", "Wolf Scout Gunner", "Wolf Scout Hunter", "Wolf Scout Rune Priest Skjald", "Wolf Scout Trapmaster"]]],
+ "free": 1,
+ "most": {"Wolf Scout Hunter": 99},
+ "tokens": [
+  "Runic Charms token",
+  "Wolfteeth Necklaces token",
+  "Storm marker",
+  "Cast the Runes token",
+  "Haywire Mine marker",
+  "Call the Storm token",
+  "Hunter's Senses token",
+  "Pounce token",
+  "Lupine Guile token",
+  "Guard token"
+ ],
+ "arch": ["Recon", "Seek & Destroy"],
+ "fac": [["Elemental Storm", ["gambit", "marker"]], ["Hunting Astartes", ["counteract", "limit", "order"]]],
+ "ploys": [
+  ["Cloaked By the Storm", "S", ["dice", "reroll"]],
+  ["Storm's Bite", "S", ["stat"]],
+  ["Tempestuous Wrath", "S", ["weaponrule"]],
+  ["Savage Fighters", "S", ["damage"]],
+  ["Acute Senses", "F", ["dice", "limit", "until", "weaponrule"]],
+  ["Touched By Lokyar", "F", ["dice", "reroll"]],
+  ["Counterattack", "F", ["free", "limit"]],
+  ["Transhuman Physiology", "F", ["dice"]]
+ ],
+ "eq": [
+  ["Frost Weapons", ["weaponrule"]],
+  ["Wolfteeth Necklaces", ["dice", "once_tp"]],
+  ["Runic Charms", ["dice", "once_tp", "until"]],
+  ["Talismanic Trophies", ["dice"]]
+ ],
+ "xw": [],
+ "ops": [
+  {
+   "n": "Wolf Scout Pack Leader",
+   "apl": 3,
+   "mv": 7,
+   "sv": 3,
+   "w": 13,
+   "base": "32",
+   "wp": [
+    ["Plasma pistol (standard)", "R", 4, 3, 3, 5, "Range 8\", Piercing 1"],
+    ["Plasma pistol (supercharge)", "R", 4, 3, 4, 5, "Range 8\", Hot, Lethal 5+, Piercing 1"],
+    ["Power weapon", "M", 5, 3, 4, 6, "Lethal 5+"]
+   ],
+   "ab": [["Lupine Guile", ["once_battle", "reroll"]], ["Grizzled Veteran", ["damage", "dice", "limit"]]],
+   "act": []
+  },
+  {
+   "n": "Wolf Scout Fangbearer",
+   "apl": 3,
+   "mv": 7,
+   "sv": 3,
+   "w": 13,
+   "base": "32",
+   "wp": [["Absolvor bolt pistol", "R", 4, 3, 4, 5, "Range 8\", Piercing Crits 1"], ["Combat blade", "M", 5, 3, 4, 5, ""]],
+   "ab": [["Spiritual Chirurgy", ["ignore"]]],
+   "act": [["Healing Balms", "1AP", ["action", "heal", "limit", "near", "once_tp"]]]
+  },
+  {
+   "n": "Wolf Scout Frosteye",
+   "apl": 3,
+   "mv": 7,
+   "sv": 3,
+   "w": 13,
+   "base": "32",
+   "wp": [["Instigator bolt carbine", "R", 4, 3, 3, 4, "Piercing Crits 1, Silent"], ["Combat blade", "M", 4, 3, 4, 5, ""]],
+   "ab": [["Storm-veiled Execution", []]],
+   "act": [["Hunter's Senses", "1AP", ["action", "dice", "limit", "near", "until"]]]
+  },
+  {
+   "n": "Wolf Scout Gunner",
+   "apl": 3,
+   "mv": 7,
+   "sv": 3,
+   "w": 13,
+   "base": "32",
+   "wp": [
+    ["Plasma gun (standard)", "R", 4, 3, 4, 6, "Piercing 1"],
+    ["Plasma gun (supercharge)", "R", 4, 3, 5, 6, "Hot, Lethal 5+, Piercing 1"],
+    ["Combat blade", "M", 4, 3, 4, 5, ""]
+   ],
+   "ab": [["Tempest's Fury", ["weaponrule"]]],
+   "act": []
+  },
+  {
+   "n": "Wolf Scout Hunter",
+   "apl": 3,
+   "mv": 7,
+   "sv": 3,
+   "w": 13,
+   "base": "32",
+   "wp": [
+    ["Plasma pistol (standard)", "R", 4, 3, 3, 5, "Range 8\", Piercing 1"],
+    ["Plasma pistol (supercharge)", "R", 4, 3, 4, 5, "Range 8\", Hot, Lethal 5+, Piercing 1"],
+    ["Combat blade", "M", 5, 3, 4, 5, ""]
+   ],
+   "ab": [["Fierce Temperament", ["weaponrule"]]],
+   "act": []
+  },
+  {
+   "n": "Wolf Scout Rune Priest Skjald",
+   "apl": 3,
+   "mv": 7,
+   "sv": 3,
+   "w": 13,
+   "base": "32",
+   "wp": [
+    ["Bolt pistol", "R", 4, 3, 3, 4, "Range 8\""],
+    ["Jaws of the World Wolf", "R", 4, 3, 3, 5, "PSYCHIC, Blast 2\", Severe"],
+    ["Thunderclap", "R", 5, 2, 2, 2, "PSYCHIC, Range 6\", Saturate, Seek Light, Stun, Torrent 2\""],
+    ["Runic stave", "M", 5, 3, 4, 6, "PSYCHIC, Shock"]
+   ],
+   "ab": [["Cast the Runes", ["cp", "limit", "reroll", "zero_cp"]]],
+   "act": [["Call the Storm", "1AP", ["action", "dice", "limit", "marker", "near", "until"]]]
+  },
+  {
+   "n": "Wolf Scout Trapmaster",
+   "apl": 3,
+   "mv": 7,
+   "sv": 3,
+   "w": 13,
+   "base": "32",
+   "wp": [
+    ["Plasma pistol (standard)", "R", 4, 3, 3, 5, "Range 8\", Piercing 1"],
+    ["Plasma pistol (supercharge)", "R", 4, 3, 4, 5, "Range 8\", Hot, Lethal 5+, Piercing 1"],
+    ["Combat blade", "M", 5, 3, 4, 5, ""]
+   ],
+   "ab": [["Haywire Mine", ["limit", "marker"]], ["Proximity Mine", ["apl", "damage", "limit", "marker", "until"]]],
+   "act": []
+  },
+  {
+   "n": "Wolf Scout Fenrisian Wolf",
+   "apl": 2,
+   "mv": 8,
+   "sv": 5,
+   "w": 9,
+   "base": "60x35",
+   "wp": [["Fangs", "M", 4, 3, 4, 5, "Rending"]],
+   "ab": [["Instinctive Predator", ["limit"]], ["Pounce", ["apl", "gambit", "limit", "once_battle", "until"]]],
+   "act": []
+  }
+ ]
+}

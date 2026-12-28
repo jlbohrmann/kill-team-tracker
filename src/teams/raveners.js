@@ -455,8 +455,8 @@ function rvActHtml(a, o) {
 }
 /* counteracting: the order can change first; that alone also counts as counteracting */
 const rvOrder = (a, o) =>
-  a.ca && !a.int && isRv(a.s) && isTeamOp(o)
-    ? `<p class="sm asum"><span>Order: ${ordSym(o.order)} <b>${ORDN[o.order]}</b></span>${a.acts.length ? '' : `<button class="mini" data-a="f:pord">Change to ${ORDN[o.order === 'E' ? 'C' : 'E']}</button>`}</p>`
+  a.ca && !a.int && isTeamOp(o) && (isRv(a.s) || hook1('caOrd', a, o))
+    ? `<p class="sm asum"><span>Order: ${ordSym(o.order)} <b>${ORDN[o.order]}</b></span>${a.acts.length ? '' : `<button class="mini" data-a="f:pord">Change to ${ORDN[o.order === 'E' ? 'C' : 'E']}${isRv(a.s) ? '' : ` (${esc(hook1('caOrd', a, o))})`}</button>`}</p>`
     : '';
 /* ---------- Subterranean Ambush interrupts an enemy activation ----------
    a.amb = {act, dice, pend: what was interrupted, s, id: the enemy operative, bk: the Tremorscythe before it, ok: it has shot or fought that operative} */

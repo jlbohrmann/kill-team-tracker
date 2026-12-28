@@ -20,12 +20,12 @@ Never read or edit `index.html`, `source/`, `download/`, `versions/`, `2p/` (gen
    Games against NPOs (guided NPO turn, end of the battle, Sabotage, Escape): `src/rules/joint.js`; Nemesis missions: `src/nemesis/`;
    Scouting of Approved Ops 2024: `src/ui/scouting.js`. `node tools/test-modes.cjs` plays these steps (2 min, `--only npo|end|must|scout`, `--shots DIR`).
    After changing steps or what they require: `node tools/test-stuck.cjs` plays every mode, pack and mission to the end with random taps and fails when a step cannot be left
-   or a selected button (class `on` or `sel`) looks like the others (about 1 min; `--only pvp|pve|njo|nvs`).
+   or a selected button (class `on` or `sel`) looks like the others (about 1 min; `--only pvp|pve|njo|nvs`; `--teams all` or `--teams a,b` plays these kill teams, about 30 s each).
    Named save file (Menu), score corrected by hand (`vpAdjust` in `src/tutorial/pack-chapters.js`), search in the Rules tab (`rqIndex` in `src/ui/side-panels.js`), folded killzone rules, size of the menu: `node tools/test-app.cjs` (10 s, `--shots DIR`).
    Rules changed by Games Workshop: change the rule in the data. The app shows only the current rule, without marks or old values (Herbert, 26 Dec 2026);
    what changed is written in the patch notes doc and CHANGELOG.md.
    After changing the layout or adding screens, teams or modes: `node tools/test-ui.cjs` opens every screen on phone and PC and fails on overlaps,
-   cut-off text, boxes that stick out and names of rules that open no text (about 2 min; `--only REGEX`, `--size all`, `--shots DIR` marks the fault in a picture, `--hints` lists duplicates and long screens).
+   cut-off text, boxes that stick out and names of rules that open no text (all teams take more than 5 min, so use `--only REGEX` for what was changed, `--size all`, `--shots DIR` marks the fault in a picture, `--hints` lists duplicates and long screens).
    Map view (zoom, move, turn, recenter; `src/shared/map-view.js`; two fingers in 3D: `twoFingers` in `src/shared/fingers.js`): `node tools/test-map.cjs`.
    The sides of every map are red and blue; a player is white until the side is chosen (`sideOpen()`), then gets its colour in the whole app (`swapped()` in `src/map/mini-map.js`): use `col(s)`, `sideRgb(s)`, never a fixed colour.
    Sources of the rule texts (official document, version, link, day of the last check): only in `src/data/sources.js`; `python3 tools/sources.py STATE.json` lists documents
@@ -46,7 +46,9 @@ Never read or edit `index.html`, `source/`, `download/`, `versions/`, `2p/` (gen
    Loadouts (`lo` of a datacard, `loMax`), several operatives for one selection (`ploy0`), smallest number (`min`), and the note about illegal selections: `src/ui/loadouts.js` (`loLegal`).
    Rules of single teams that interrupt or change the sequence: `src/teams/raveners.js` (underground, Tunnel, Subterranean Ambush), `src/teams/death-korps.js` (orders, Medic!, successive
    activations), `src/teams/tempestus-aquilons.js` (set up above, Drop markers, landing, Gunfight), `src/teams/vespid-stingwings.js` (Communion points, Skytorch
-   Assault, Neutron Fallout); the engine calls them through hooks: `src/rules/team-hooks.js`. Played by `node tools/stress.cjs --only teams` (10 s, stories in `tools/stress/parts/teams.cjs` and `tools/stress/stories/`).
+   Assault, Neutron Fallout), `src/teams/legion-of-the-damned.js` (Pyromortis, materialising), `src/teams/murderwing.js` (BOOST, Damnation), `src/teams/warpcoven.js`
+   (Boons, reserved dice, two operatives active at once: `a.pair`). Most rules of the nine Space Marine teams are lists (`RULES`, `GAMB`, `ABTN`, `HINT`, `UAX`), explained in
+   `src/rules/team-rules.js`: start there for a new team. The engine calls them through hooks: `src/rules/team-hooks.js`. Played by `node tools/stress.cjs --only teams` (10 s, stories in `tools/stress/parts/teams.cjs` and `tools/stress/stories/`).
    Rules (teams, operatives, weapons, statuses, ploys, equipment, NPOs, modes): `node tools/stress.cjs` compares everything with an independent reference of the
    official rules (about 5 min; `--quick`, `--only NAME`, `--list`, `--report DIR`). It fails only when something new is wrong; known weaknesses are listed in
    `tools/stress/known.json` (none at the moment): delete an entry once it is fixed. New content is played by itself; how to add checks for its rules: `tools/stress/README.md`.

@@ -2,6 +2,8 @@
 /* Once per Turning Point = marked with { tp: 1 } in the data of the team. Used up = G.used[player]['q:' + name]; the Ready step empties G.used.
    On for the dice on the table = D().res.eq[key + side of the user] (0 attacker, 1 defender).
    Auspex is a box in the conditions of a shot (D().cond.ausp), see below. */
+/* the equipment that works like Purity Seals or a Chaos Sigil has another name in some teams: { seal: 1 } or { sig: 1 } in their data */
+const eqkN = (k, s) => (((tdOf(s) || {}).eq || []).find(e => (e[2] || {})[k]) || [])[0] || (k === 'seal' && hook1('sealX', s)) || EQK[k];
 const EQK = { seal: 'Purity Seals', tilt: 'Tilting Shields', sig: 'Chaos Sigil', sym: 'Imperial Cult Symbols' };
 const onceEq = (s, n) => !!teamOf(s) && eqHas(s, n) && tdOf(s).eq.some(e => e[0] === n && (e[2] || {}).tp);
 const onceUsed = (s, n) => !!(g() && g().used[s]['q:' + n]);
@@ -26,8 +28,9 @@ function eqOffers(grp) {
   if (!g() || !R || R.f) return L;
   const add = (k, u, can, t) => {
     const o = dOp(u),
-      on = eqDice(k, u);
-    if (on || (can && (!o || isTeamOp(o)) && onceLeft(u ? d.ds : d.as, EQK[k]))) L.push({ k, u, n: EQK[k], t, on });
+      on = eqDice(k, u),
+      n = eqkN(k, u ? d.ds : d.as);
+    if (on || (can && !hook1('eqNo', k, o, u) && (!o || isTeamOp(o)) && (onceLeft(u ? d.ds : d.as, n) || (k === 'seal' && hook1('sealX', u ? d.ds : d.as, u))))) L.push({ k, u, n, t, on });
   };
   if (grp === 'd') {
     const A = evalAtk(0, R.a);
@@ -62,7 +65,7 @@ function eqTap(grp, k) {
   push();
   delete d.res.rs;
   d.res.eq = Object.assign({}, d.res.eq, { [k + x.u]: x.on ? 0 : 1 });
-  onceSet(x.u ? d.ds : d.as, x.n, !x.on);
+  if (!hook1('sealDo', x.u ? d.ds : d.as, !x.on)) onceSet(x.u ? d.ds : d.as, x.n, !x.on);
   return true;
 }
 /* a re-roll comes first: equipment that is used on the final dice is free again */
@@ -71,7 +74,7 @@ function eqBack(grp) {
   (grp === 'a' ? ['seal0', 'sig1', 'sym1'] : grp === 'b' ? ['seal1'] : []).forEach(q => {
     if (!(d.res.eq || {})[q]) return;
     d.res.eq[q] = 0;
-    onceSet(+q.slice(-1) ? d.ds : d.as, EQK[q.slice(0, -1)], 0);
+    if (!hook1('sealDo', +q.slice(-1) ? d.ds : d.as, 0)) onceSet(+q.slice(-1) ? d.ds : d.as, eqkN(q.slice(0, -1), +q.slice(-1) ? d.ds : d.as), 0);
   });
 }
 /* ---------- Auspex ---------- */
@@ -108,7 +111,7 @@ function auspShot() {
   if (a) a.ausp = 1;
 }
 /* the rule that keeps the target from being obscured: its name, or '' */
-const noObs = () => fmN(0, 'noobs') || (abOptics() ? 'Optics' : dkSpot() ? 'Spot' : D().mode === 'shoot' && D().cond.ausp && auspOk() ? 'Auspex' : '');
+const noObs = () => rName(0, 'noobs') || (abOptics() ? 'Optics' : dkSpot() ? 'Spot' : D().mode === 'shoot' && D().cond.ausp && auspOk() ? 'Auspex' : '');
 /* ---------- Gory Totem ---------- */
 /* the enemy team has a Gory Totem that this operative can be close to */
 const totemAsk = side => {

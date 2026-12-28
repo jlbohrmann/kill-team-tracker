@@ -48,7 +48,7 @@ function spec(x, dice) {
         w = row ? R.weapon(row) : { n: '', x: [], r: {}, atk: 0, hit: 6, nd: 0, cd: 0 };
       return {
         w, stat: me.op.w, injured: me.state.injured, save: +me.op.sv || parseInt(me.op.sv, 10), wounds: me.state.w, assist: ((x.c && x.c.assist) || [0, 0])[isAtt ? 0 : 1],
-        ...alwaysOn({ team: me.team, op: me.op.k, att: isAtt, def: !isAtt, shoot, fight: !shoot, w, tactics: me.tactics || [], c: x.c || {}, acts: (isAtt && x.acts) || [], moved: isAtt && (x.acts || []).some(a => /^(chg|fb|rep)$/.test(a)), foeTok: foe.state.tok || {}, foeHurt: foe.state.hurt ?? foe.state.w < foe.op.w }),
+        ...alwaysOn({ team: me.team, op: me.op.k, ros: me.ros, att: isAtt, def: !isAtt, shoot, fight: !shoot, w, tactics: me.tactics || [], c: x.c || {}, acts: (isAtt && x.acts) || [], moved: isAtt && (x.acts || []).some(a => /^(chg|fb|rep)$/.test(a)), foeTok: foe.state.tok || {}, foeInjured: foe.state.injured, foeStat: foe.op.w, foeHurt: foe.state.hurt ?? foe.state.w < foe.op.w }),
       };
     };
   return { att: side(x.att, x.def, true), def: side(x.def, x.att, false), c: x.c, dice };
@@ -58,7 +58,9 @@ function spec(x, dice) {
 const EFFECTS = [
   { k: 'poison', n: 'Poison token', on: e => e.me.team !== 'raveners' && e.w.x.includes('Poison') && e.hurt },
   { k: 'rpois', n: 'Ravener Poison token', on: e => e.me.team === 'raveners' && e.w.x.includes('Poison') && e.crit },
+  { k: 'terr', n: 'Terrorchem token', on: e => e.w.x.includes('Terrorchem') && ((e.crit && e.w.cd > 0) || (e.kept && !!e.w.r.devastating)) },
   { k: 'blaze', n: 'Blaze token', on: e => e.w.x.includes('Blaze') && e.crit },
+  { k: 'wcmb', n: 'Mindburn token', on: e => e.w.x.includes('Mindburn') && e.crit && !e.dead },
   { k: 'nfr', n: 'Neutron Fragment token', on: e => e.w.x.includes('Neutron Fragment') && e.hurt && !e.dead },
   { k: 'stun', n: 'Stun (APL −1)', on: e => e.w.r.stun && e.kept, minus: 1 },
   { k: 'bleed', n: 'Bleeding token', on: e => e.me.team === 'goremonger' && e.me.op.k === 'inc' && /dual autopistols/i.test(e.w.n) && e.dmg > 0 },
@@ -73,7 +75,7 @@ function after(x, sp, q, fin) {
     out = [A, B].map((o, i) => {
       let w = Math.max(0, o.state.w - lost[i]),
         miracle = false;
-      if (!w && o.op.k === 'mira' && lost[i]) {
+      if (!w && /^(mira|wfpl)$/.test(o.op.k) && lost[i]) {
         w = 1;
         miracle = true;
       }
@@ -112,6 +114,6 @@ const norm = s => String(s).toLowerCase().replace(/’/g, "'").replace(/\baux\./
 /* the operative of team x (tracker) with this official name; the tracker leaves out the name of the team: "Preacher", not "Sanctifier Preacher" */
 function card(x, name) {
   const short = n => norm(n).split(' ').filter(w => !norm(x.name + ' ' + x.key).split(' ').some(k => k.replace(/s$/, '') === w.replace(/s$/, ''))).join(' ');
-  return x.ops.find(y => short(y.n) === short(name)) || x.ops.find(y => short(name).endsWith(short(y.n)) || short(y.n).endsWith(short(name)));
+  return x.ops.find(y => short(y.n) === short(name)) || x.ops.filter(y => short(name).endsWith(short(y.n)) || short(y.n).endsWith(short(name))).sort((p, q) => q.n.length - p.n.length)[0];
 }
 module.exports = { norm, card, roster, rosters, spec, after, EFFECTS };

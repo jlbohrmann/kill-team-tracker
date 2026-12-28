@@ -163,7 +163,7 @@ function k2Done() {
   const s = K2.me,
     p = S.cfg.p[s];
   if (!p.roster.length) return SSL.needOps(pname(s));
-  if (eqCount(p.equip || {}) > 4) return SSL.eqMax(pname(s), eqCount(p.equip));
+  if (eqCount(p.equip || {}) > eqMaxN(s)) return SSL.eqMax(pname(s), eqCount(p.equip), eqMaxN(s));
   if (frProblem0()) {
     const w = k2Hush(frProblem0);
     if (w) return w;

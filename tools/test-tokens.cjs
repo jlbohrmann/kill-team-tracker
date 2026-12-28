@@ -53,6 +53,18 @@ const NEW = {
       const out = [], bad = (c, m) => { if (!c) out.push(t + ' ' + m); }, vis = (s, o, k) => [...document.querySelectorAll('#p-ops .tkb')].some(b => b.dataset.k === `tok|${s}|${o.id}|${k}`);
       S.tab = 'ops'; render(); // both teams are listed in the Operatives tab
       let n = 0;
+      const G = S.g,
+        id0 = G.ops[0][0].id,
+        STATE = [
+          [/^wctm$/, () => (G.wcF = [{ id: id0 }, null])],
+          [/^lggri$/, () => (G.lgG = [1, 0])],
+          [/^mani/, () => (G.ldM = [[1, 2], []])],
+          [/^ncpo/, () => (G.ncO = [[0, 1, 2, 3], []])],
+          [/^wfsto$/, () => (G.wfS = [1, 0]), () => (G.wfS = null)],
+          [/^mwwm$/, () => (G.mwW = [id0, 0])],
+          [/^sctr/, () => (G.scF = [{ trip: 2 }, {}])],
+          [/^scbt$/, () => (G.scF = [{ trap: 1 }, {}])],
+        ];
       (TOKT[t] || []).concat(TOKT['*']).forEach(D => {
         n++;
         const s = D.on === 'foe' ? 1 : 0, at = D.op ? S.g.ops[s].findIndex(x => D.op.includes(x.tpl)) : 0, o = S.g.ops[s][at], now = () => S.g.ops[s][at];
@@ -99,6 +111,12 @@ const NEW = {
           bad(!tmkDefs(0).some(x => x.k === M.k), M.k + ': offered too early');
           S.g.aqMk = [[1, 2], []];
           S.g.falN = [8, 0];
+        } else if (M.ask && M.on && STATE.some(x => x[0].test(M.k))) {
+          /* the state of the game in which the marker exists */
+          const [, on, off] = STATE.find(x => x[0].test(M.k));
+          (off || (() => (G.ldM = G.ncO = G.scF = null)))();
+          bad(!tmkDefs(0).some(x => x.k === M.k), M.k + ': offered too early');
+          on();
         } else if (M.ask && M.on && M.k !== 'tun0') {
           S.g.tun = S.g.gasTP = null;
           bad(!tmkDefs(0).some(x => x.k === M.k), M.k + ': offered too early');

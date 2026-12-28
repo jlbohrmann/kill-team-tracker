@@ -213,7 +213,7 @@ function fireHtml() {
     h += `<div class="fcg">${readyNow(t)
       .map(o => ffCard(t, o, actBtn(t, o, 'act', 'Activate')))
       .join('')}</div>`;
-    h += opNow();
+    h += pickPloys(t) + hookS('pickH', t) + opNow();
     h += `<p class="hint">Still ready: ${esc(pname(0))} ${ready(0).length}, ${esc(pname(1))} ${ready(1).length}.</p>`;
     return h;
   }
@@ -226,7 +226,7 @@ function fireHtml() {
     h += ok.length
       ? `<div class="fcg">${ok.map(o => ffCard(t, o, actBtn(t, o, 'ca', 'Counteract'), o.order === 'C' && gorethirst(t) ? 'Gorethirst: changes to Engage; only Charge, Shoot or Fight.' : '')).join('')}</div>`
       : `<p class="hint">No operative can counteract.</p>`;
-    if (astartes(t)) h += `<p class="hint"><b>${tdOf(t).ast.fgt ? 'Predatory Instincts' : 'Astartes'}:</b> your operatives can counteract regardless of their order.</p>`;
+    if (astartes(t) && ok.some(o => astAny(t, o))) h += `<p class="hint"><b>${esc(tdOf(t).ast.fgt ? 'Predatory Instincts' : tdOf(t).ast.n || 'Astartes')}:</b> ${tdOf(t).ast.op || tdOf(t).ast.if ? 'operatives with this rule' : 'your operatives'} can counteract regardless of their order.</p>`;
     if (!gbNpo(t) && S.cfg.p[t].ploys.some(x => caPloy(t, x))) h += `<div class="box"><h3>Firefight Ploys</h3>${ployBtns(t, 'F', x => caPloy(t, x))}</div>`;
     return h + `<div class="row" style="margin-top:8px"><button data-a="passca">Pass</button></div>`;
   }

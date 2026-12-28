@@ -516,7 +516,7 @@ function usePloy(s, id, wid) {
   G.paid[s][id] = { c: cost, sc: fr === 'sc' ? 1 : 0, w };
   if (w) wayMark(s, pl, w, 1);
   if (pl.n === 'Wrath of Vengeance' && G.act) G.act.wr = 1;
-  if (pl.t === 'F' && G.act && FPLAST.includes(pl.n)) (G.act.fp = G.act.fp || []).push([s, pl.n]);
+  if (pl.t === 'F' && G.act && (FPLAST.includes(pl.n) || rFp(s, pl.n) === 'act')) (G.act.fp = G.act.fp || []).push([s, pl.n]);
   if (pl.n === 'Gorethirst') G.gth = { s, tp: G.tp };
   log(pname(s) + (fr === 'sc' ? ' uses the scouting ploy: ' : ' uses ') + (w && w.v ? pl.n + ', ' : '') + (w ? w.n : pl.n) + ' (' + cost + 'CP)');
   if (pl.t !== 'S') return ployFx(s, pl.n);

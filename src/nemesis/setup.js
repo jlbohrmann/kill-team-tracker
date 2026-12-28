@@ -158,8 +158,8 @@ function nSetupProblem() {
     M = NMIS[id];
   if (!C.p[0].roster.length) return 'Enter operatives for ' + pname(0) + '.';
   for (const s of [0, 1])
-    if (nCap(s) != null && C.p[s].roster.length > nCap(s))
-      return `${pname(s)}: ${C.p[s].roster.length} operatives selected, no more than ${nCap(s)} allowed${nemOn(s) ? ' alongside a ' + NSZN[nemGet(s).sz] + ' Nemesis' : ''}.`;
+    if (nCap(s) != null && nSel(s) > nCap(s))
+      return `${pname(s)}: ${nSel(s)} operatives selected, no more than ${nCap(s)} allowed${nemOn(s) ? ' alongside a ' + NSZN[nemGet(s).sz] + ' Nemesis' : ''}.`;
   if (ML(C.mode) === 'njo') {
     if (!C.nnpo.length) return 'Add NPOs (' + fpt(nBudget()) + ' points).';
     if (id === 'amb1' && !C.amb1) return "Roll the sentries' points (D6+10).";

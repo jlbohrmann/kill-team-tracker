@@ -12,12 +12,15 @@ function log(t) {
   if (g().log.length > 400) g().log.pop();
 }
 const alive = s => (g() ? g().ops[s].filter(o => !o.inc && !o.esc) : []); // the Dice tab works without a game
-/* in the killzone: not incapacitated, in reserve, escaped, underground (teams/raveners) or set up above (teams/tempestus-aquilons) */
-const inKz = o => !o.inc && !o.res && !o.esc && !o.ug && !o.abv;
+/* in the killzone: not incapacitated, in reserve, escaped, underground (teams/raveners), set up above (teams/tempestus-aquilons)
+   or somewhere else because of a rule of its team: o.away = text where it is */
+const inKz = o => !o.inc && !o.res && !o.esc && !o.ug && !o.abv && !o.away;
 /* the sides that are enemies of s: the opponent, and a third side (nemesis missions); not the player ctrl who controls it right now */
 const foeSides = (s, ctrl) => [0, 1, 2].filter(x => x !== s && x !== ctrl && (g().ops[x] || []).length);
 const ready = s => g().ops[s].filter(o => !o.inc && !o.esc && o.st === 'R');
-const caOK = s => g().ops[s].filter(o => !o.inc && !o.esc && !o.abv && o.st === 'X' && (o.order === 'E' || astartes(s) || gorethirst(s)) && !o.ca);
+/* Astartes and similar rules: this operative counteracts regardless of its order */
+const astAny = (s, o) => astartes(s) && (!tdOf(s).ast.op || tdOf(s).ast.op.includes(o.tpl)) && (!tdOf(s).ast.if || tdOf(s).ast.if(s, o));
+const caOK = s => g().ops[s].filter(o => !o.inc && !o.esc && !o.abv && !o.away && o.st === 'X' && (o.order === 'E' || astAny(s, o) || gorethirst(s)) && !o.ca);
 const kills = s => g().ops[1 - s].filter(o => o.inc).length;
 function grade(s) {
   const n = Math.max(5, Math.min(14, g().start[1 - s]));
@@ -73,6 +76,7 @@ function startGame() {
       inc: false,
       tpl: r.tpl,
       lo: r.lo,
+      x: r.x,
       tok: {},
       gore: td && td.gore ? 1 : undefined,
     }));
@@ -219,7 +223,7 @@ function canAdvance() {
 }
 function canAdvance0() {
   const G = g();
-  if (G.step === 'fire' && G.pend && G.pend.length) return 'First answer the open question.';
+  if (/^(fire|gambit)$/.test(G.step) && G.pend && G.pend.length) return 'First answer the open question.';
   if (nem()) {
     const w = nCanAdv();
     if (w || (w !== null && G.step !== 'pre-deploy')) return w;
@@ -272,7 +276,7 @@ function startAct(s, id, ca, quiet) {
     o.order = 'E';
     G.act.ok = 1;
   }
-  if (ca && o.order === 'C' && gorethirst(s) && !astartes(s)) {
+  if (ca && o.order === 'C' && gorethirst(s) && !astAny(s, o)) {
     o.order = 'E';
     G.act.gth = 1;
     G.gth = null;
@@ -295,9 +299,23 @@ function startAct(s, id, ca, quiet) {
     if (o.inc) actGone();
   }
 }
+/* Two operatives are activated at the same time (Mutant Herd): G.act.pair = the activation of the other one, which goes on when this one is over */
+const pairOf = a => (a && a.pair && g().ops[a.s].some(x => x.id == a.pair.id && !x.inc) ? a.pair : null);
+function pairEnd() {
+  const G = g(),
+    a = G.act,
+    o = G.ops[a.s].find(x => x.id == a.id);
+  tmEnd(a, o);
+  o.st = 'X';
+  if (!o.inc) abEndAct(o);
+  tmRun('acted', o);
+  smkTick();
+  G.act = a.pair;
+}
 /* the caller has already called push() */
 function endAct() {
   if (g().act.int) return lastEnd();
+  if (pairOf(g().act)) return pairEnd();
   tmEnd(g().act, actOp());
   if (g().act.amb) return rvAmbEnd();
   if (nem()) return nEndAct();

@@ -80,7 +80,7 @@ function tokDefs(s, o) {
 const tokDef = (s, o, k) => tokDefs(s, o).find(D => D.k === k);
 /* level, or 1/0 */
 function tokVal(s, o, D) {
-  if (D.get) return D.get(s, o) ? 1 : 0;
+  if (D.get) return D.lv ? +D.get(s, o) || 0 : D.get(s, o) ? 1 : 0;
   if (D.wp) return limLeft(s, o, D.wp) > 0 ? 0 : 1;
   const v = D.f ? o[D.f] : (o.tok || {})[D.k];
   return v == null ? (D.lv ? D.start || 0 : 0) : +v;
@@ -113,7 +113,7 @@ function tokBar(s, o, noLv) {
   if (o.inc) return '';
   return tokDefs(s, o)
     .map(D => [D, tokVal(s, o, D)])
-    .filter(([D, v]) => (D.lv ? !noLv : v))
+    .filter(([D, v]) => (D.lv && !D.get ? !noLv : v))
     .map(([D, v]) => {
       const n = tokName(D, v);
       return `<button type="button" class="tkb${D.used ? ' usd' : ''}" style="--t:${esc(D.col || '#ddd')}" data-a="info" data-k="tok|${s}|${esc(o.id)}|${esc(D.k)}" title="${esc(n)}" aria-label="${esc(n)}">${tokSvg(D, v)}</button>`;

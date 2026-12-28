@@ -175,7 +175,7 @@ function glInfo(r) {
     return f ? { t: f[0], s: 'Faction rule · ' + team, h: `<p>${esc(f[1])}</p>${srcLinks(r[1])}` } : null;
   }
   if (ty === 'ta') {
-    const o = td && td.ops[+r[2]],
+    const o = td && (td.ops[+r[2]] || td.ops.find(x => x.k === r[2])),
       a = o && o.ab[+r[3]];
     if (!a) return null;
     const w = td.ops.filter(x => x.ab.some(y => y[0] === a[0] && y[1] === a[1])).map(x => x.n);

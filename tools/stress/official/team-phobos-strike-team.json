@@ -1,0 +1,220 @@
+{
+ "team": "phobos-strike-team",
+ "source": "https://wahapedia.ru/kill-team3/kill-teams/phobos-strike-team/",
+ "updated": "October 2026",
+ "size": 6,
+ "pick": [
+  [1, ["Infiltrator Sergeant", "Incursor Sergeant", "Reiver Sergeant"]],
+  [
+   5,
+   [
+    "Infiltrator Commsman",
+    "Infiltrator Helix Adept",
+    "Infiltrator Saboteur",
+    "Infiltrator Veteran",
+    "Infiltrator Voxbreaker",
+    "Infiltrator Warrior",
+    "Incursor Marksman",
+    "Incursor Minelayer",
+    "Incursor Warrior",
+    "Reiver Warrior"
+   ]
+  ]
+ ],
+ "most": {"Infiltrator Warrior": 99, "Incursor Warrior": 99, "Reiver Warrior": 99},
+ "tokens": [
+  "Omni-scrambler token",
+  "Remote Detonator Token",
+  "Explosives Marker",
+  "Special Issue Ammunition Token",
+  "Tactical Advantage Token",
+  "Auspex Scan Token",
+  "Haywire Mine Marker",
+  "Medic Token",
+  "Vanguard Token",
+  "Purity Seals Token"
+ ],
+ "arch": ["Infiltration", "Recon"],
+ "fac": [
+  ["Omni-Scrambler", ["gambit", "limit"]],
+  ["Terror", ["apl", "marker"]],
+  ["Astartes", ["counteract", "limit"]],
+  ["Multi-Spectrum Array", ["dice", "limit"]]
+ ],
+ "ploys": [
+  ["Guerrilla Warfare", "S", ["action", "limit", "near", "order"]],
+  ["And They Shall Know No Fear", "S", ["ignore"]],
+  ["Deadly Shots", "S", ["weaponrule"]],
+  ["Lethal Assaults", "S", ["weaponrule"]],
+  ["Patient Ambush", "F", []],
+  ["Critical Shot", "F", ["damage", "dice"]],
+  ["Transhuman Physiology", "F", ["dice"]],
+  ["Stealth Assault", "F", ["dice", "limit"]]
+ ],
+ "eq": [
+  ["Purity Seals", ["dice", "once_tp"]],
+  ["Additional Utility Grenades", ["limit"]],
+  ["Combat Blades", []],
+  ["Special Issue Ammunition", ["once_tp", "until", "weaponrule"]]
+ ],
+ "xw": [["Combat blade", "M", 5, 3, 3, 4, ""]],
+ "ops": [
+  {
+   "n": "Infiltrator Sergeant",
+   "apl": 3,
+   "mv": 7,
+   "sv": 3,
+   "w": 13,
+   "base": "32",
+   "wp": [["Marksman bolt carbine", "R", 4, 3, 3, 4, "Lethal 5+"], ["Fists", "M", 4, 3, 3, 4, ""]],
+   "ab": [["Tactical Advantage", ["dice", "once_battle", "reroll", "zero_cp"]]],
+   "act": []
+  },
+  {
+   "n": "Infiltrator Commsman",
+   "apl": 3,
+   "mv": 7,
+   "sv": 3,
+   "w": 12,
+   "base": "32",
+   "wp": [["Marksman bolt carbine", "R", 4, 3, 3, 4, "Lethal 5+"], ["Fists", "M", 4, 3, 3, 4, ""]],
+   "ab": [["Strategic Oversight", ["cp"]], ["Comms Array", ["counteract", "once_tp"]]],
+   "act": []
+  },
+  {
+   "n": "Infiltrator Helix Adept",
+   "apl": 3,
+   "mv": 7,
+   "sv": 3,
+   "w": 12,
+   "base": "32",
+   "wp": [["Marksman bolt carbine", "R", 4, 3, 3, 4, "Lethal 5+"], ["Fists", "M", 4, 3, 3, 4, ""]],
+   "ab": [["Medic!", ["apl", "free", "limit", "until"]]],
+   "act": [["Helix Gauntlet", "1AP", ["action", "heal", "limit", "near"]]]
+  },
+  {
+   "n": "Infiltrator Saboteur",
+   "apl": 3,
+   "mv": 7,
+   "sv": 3,
+   "w": 12,
+   "base": "32",
+   "wp": [
+    ["Marksman bolt carbine", "R", 4, 3, 3, 4, "Lethal 5+"],
+    ["Remote detonator", "R", 4, 2, 5, 6, "Heavy (Dash only), Limited 1, Piercing 1, Silent, Detonate"],
+    ["Fists", "M", 4, 3, 3, 4, ""]
+   ],
+   "ab": [["Plant Explosives", ["free", "marker"]], ["Detonate", ["dice", "limit", "marker", "weaponrule"]]],
+   "act": []
+  },
+  {
+   "n": "Infiltrator Veteran",
+   "apl": 3,
+   "mv": 7,
+   "sv": 3,
+   "w": 12,
+   "base": "32",
+   "wp": [["Custom bolt carbine", "R", 4, 3, 3, 4, "Custom"], ["Fists", "M", 4, 3, 3, 4, ""]],
+   "ab": [["Custom", []]],
+   "act": []
+  },
+  {
+   "n": "Infiltrator Voxbreaker",
+   "apl": 3,
+   "mv": 7,
+   "sv": 3,
+   "w": 12,
+   "base": "32",
+   "wp": [["Marksman bolt carbine", "R", 4, 3, 3, 4, "Lethal 5+"], ["Fists", "M", 4, 3, 3, 4, ""]],
+   "ab": [["Voxbreak", ["dice", "limit", "reroll"]]],
+   "act": [["Auspex Scan", "1AP", ["action", "dice", "limit", "near", "until", "weaponrule"]]]
+  },
+  {
+   "n": "Infiltrator Warrior",
+   "apl": 3,
+   "mv": 7,
+   "sv": 3,
+   "w": 12,
+   "base": "32",
+   "wp": [["Marksman bolt carbine", "R", 4, 3, 3, 4, "Lethal 5+"], ["Fists", "M", 4, 3, 3, 4, ""]],
+   "ab": [["Vanguard", ["marker", "once_tp"]]],
+   "act": []
+  },
+  {
+   "n": "Incursor Sergeant",
+   "apl": 3,
+   "mv": 7,
+   "sv": 3,
+   "w": 13,
+   "base": "32",
+   "wp": [["Occulus bolt carbine", "R", 4, 3, 3, 4, "Saturate"], ["Fists", "M", 4, 3, 3, 4, ""]],
+   "ab": [["Tactical Advantage", ["dice", "once_battle", "reroll", "zero_cp"]]],
+   "act": []
+  },
+  {
+   "n": "Incursor Marksman",
+   "apl": 3,
+   "mv": 7,
+   "sv": 3,
+   "w": 12,
+   "base": "32",
+   "wp": [["Stalker marksman bolt carbine", "R", 4, 2, 3, 4, "Lethal 5+, Piercing 1"], ["Fists", "M", 4, 3, 3, 4, ""]],
+   "ab": [["Track Target", ["order"]]],
+   "act": []
+  },
+  {
+   "n": "Incursor Minelayer",
+   "apl": 3,
+   "mv": 7,
+   "sv": 3,
+   "w": 12,
+   "base": "32",
+   "wp": [["Occulus bolt carbine", "R", 4, 3, 3, 4, "Saturate"], ["Fists", "M", 4, 3, 3, 4, ""]],
+   "ab": [["Haywire Mine", ["limit", "marker"]], ["Proximity Mine", ["apl", "damage", "limit", "marker", "until"]]],
+   "act": []
+  },
+  {
+   "n": "Incursor Warrior",
+   "apl": 3,
+   "mv": 7,
+   "sv": 3,
+   "w": 12,
+   "base": "32",
+   "wp": [["Occulus bolt carbine", "R", 4, 3, 3, 4, "Saturate"], ["Fists", "M", 4, 3, 3, 4, ""]],
+   "ab": [["Vanguard", ["marker", "once_tp"]]],
+   "act": []
+  },
+  {
+   "n": "Reiver Sergeant",
+   "apl": 3,
+   "mv": 7,
+   "sv": 3,
+   "w": 13,
+   "base": "32",
+   "wp": [
+    ["Bolt carbine", "R", 4, 3, 3, 4, "Accurate 1"],
+    ["Special issue bolt pistol", "R", 4, 3, 3, 4, "Range 8\", Piercing 1"],
+    ["Combat knife", "M", 5, 3, 4, 5, ""],
+    ["Fists", "M", 4, 3, 3, 4, ""]
+   ],
+   "ab": [["Grav-chute and Grapnel Launcher", ["ignore"]], ["Tactical Advantage", ["dice", "once_battle", "reroll", "zero_cp"]]],
+   "act": []
+  },
+  {
+   "n": "Reiver Warrior",
+   "apl": 3,
+   "mv": 7,
+   "sv": 3,
+   "w": 12,
+   "base": "32",
+   "wp": [
+    ["Bolt carbine", "R", 4, 3, 3, 4, "Accurate 1"],
+    ["Special issue bolt pistol", "R", 4, 3, 3, 4, "Range 8\", Piercing 1"],
+    ["Combat knife", "M", 5, 3, 4, 5, ""],
+    ["Fists", "M", 4, 3, 3, 4, ""]
+   ],
+   "ab": [["Grav-chute and Grapnel Launcher", ["ignore"]], ["Vanguard", ["marker", "once_tp"]]],
+   "act": []
+  }
+ ]
+}

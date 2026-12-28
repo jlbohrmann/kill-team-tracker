@@ -1,0 +1,209 @@
+{
+ "team": "legionary",
+ "source": "https://wahapedia.ru/kill-team3/kill-teams/legionary/",
+ "updated": "October 2026",
+ "size": 6,
+ "pick": [
+  [1, ["Legionary Aspiring Champion", "Legionary Chosen"]],
+  [
+   5,
+   [
+    "Legionary Anointed",
+    "Legionary Balefire Acolyte",
+    "Legionary Butcher",
+    "Legionary Gunner",
+    "Legionary Heavy Gunner",
+    "Legionary Icon Bearer",
+    "Legionary Shrivetalon",
+    "Legionary Warrior"
+   ]
+  ]
+ ],
+ "most": {"Legionary Warrior": 99},
+ "tokens": [
+  "Mark of Chaos Khorne Token",
+  "Mark of Chaos Slaanesh Token",
+  "Tainted Rounds Token",
+  "Mark of Chaos Nurgle Token",
+  "Mark of Chaos Undivided Token",
+  "Warded Armour Token",
+  "Mark of Chaos Tzeentch Token",
+  "Unleash Daemon Token",
+  "Grisly Marker"
+ ],
+ "arch": ["Security", "Seek & Destroy"],
+ "fac": [["Marks of Chaos", ["damage", "limit", "stat", "weaponrule"]], ["Astartes", ["counteract", "limit"]]],
+ "ploys": [
+  ["Implacable", "S", ["ignore", "weaponrule"]],
+  ["Quicksilver Speed", "S", ["stat"]],
+  ["Fickle Fates", "S", ["dice", "weaponrule"]],
+  ["Blood for the Blood God", "S", ["damage", "stat"]],
+  ["Unending Bloodshed", "F", ["dice"]],
+  ["Malignant Aura", "F", ["until", "weaponrule"]],
+  ["Sickening Captivation", "F", ["apl", "until"]],
+  ["Mutability and Change", "F", ["apl", "limit", "until"]]
+ ],
+ "eq": [
+  ["Warded Armour", ["gambit"]],
+  ["Malefic Blades", []],
+  ["Tainted Rounds", ["once_tp", "until", "weaponrule"]],
+  ["Chaos Talismans", ["damage", "dice", "gambit", "limit"]]
+ ],
+ "xw": [["Malefic blade", "M", 5, 3, 3, 4, ""]],
+ "ops": [
+  {
+   "n": "Legionary Aspiring Champion",
+   "apl": 3,
+   "mv": 6,
+   "sv": 3,
+   "w": 15,
+   "base": "32",
+   "wp": [
+    ["Plasma pistol (standard)", "R", 4, 3, 3, 5, "Range 8\", Piercing 1"],
+    ["Plasma pistol (supercharge)", "R", 4, 3, 4, 5, "Range 8\", Hot, Lethal 5+, Piercing 1"],
+    ["Tainted bolt pistol", "R", 4, 3, 3, 5, "Range 8\", Rending"],
+    ["Power fist", "M", 5, 4, 5, 7, "Brutal"],
+    ["Power maul", "M", 5, 3, 4, 6, "Shock"],
+    ["Power weapon", "M", 5, 3, 4, 6, "Lethal 5+"],
+    ["Tainted chainsword", "M", 5, 3, 4, 5, "Rending"]
+   ],
+   "ab": [["In the Eyes of the Gods", ["apl", "limit", "until"]]],
+   "act": []
+  },
+  {
+   "n": "Legionary Chosen",
+   "apl": 3,
+   "mv": 6,
+   "sv": 3,
+   "w": 15,
+   "base": "32",
+   "wp": [
+    ["Plasma pistol (standard)", "R", 4, 3, 3, 5, "Range 8\", Piercing 1"],
+    ["Plasma pistol (supercharge)", "R", 4, 3, 4, 5, "Range 8\", Hot, Lethal 5+, Piercing 1"],
+    ["Tainted bolt pistol", "R", 4, 3, 3, 5, "Range 8\", Rending"],
+    ["Daemon blade", "M", 5, 3, 4, 7, "Lethal 5+"]
+   ],
+   "ab": [["Daemonic Aura", ["counteract", "limit"]], ["Soul Gorge", ["heal"]]],
+   "act": []
+  },
+  {
+   "n": "Legionary Anointed",
+   "apl": 3,
+   "mv": 6,
+   "sv": 3,
+   "w": 14,
+   "base": "32",
+   "wp": [["Bolt pistol", "R", 4, 3, 3, 4, "Range 8\""], ["Daemonic claw", "M", 5, 3, 4, 5, "Rending"]],
+   "ab": [["Unleash Daemon", ["damage", "limit", "marker", "once_battle", "until", "weaponrule"]]],
+   "act": []
+  },
+  {
+   "n": "Legionary Balefire Acolyte",
+   "apl": 3,
+   "mv": 6,
+   "sv": 3,
+   "w": 14,
+   "base": "32",
+   "wp": [
+    ["Bolt pistol", "R", 4, 3, 3, 4, "Range 8\""],
+    ["Fireblast", "R", 4, 3, 3, 4, "PSYCHIC, Blast 2\", 1\" Devastating 1, Saturate"],
+    ["Life siphon", "R", 5, 3, 3, 3, "PSYCHIC, Saturate, Siphon Life"],
+    ["Fell dagger", "M", 5, 3, 3, 4, "PSYCHIC, Rending, Siphon Life"]
+   ],
+   "ab": [["Siphon Life", ["damage", "dice", "heal", "limit", "once_tp"]]],
+   "act": []
+  },
+  {
+   "n": "Legionary Butcher",
+   "apl": 3,
+   "mv": 6,
+   "sv": 3,
+   "w": 14,
+   "base": "32",
+   "wp": [["Bolt pistol", "R", 4, 3, 3, 4, "Range 8\""], ["Double-handed chainaxe", "M", 5, 4, 5, 7, "Brutal"]],
+   "ab": [["Devastating Onslaught", ["counteract", "free", "limit", "order"]]],
+   "act": []
+  },
+  {
+   "n": "Legionary Gunner",
+   "apl": 3,
+   "mv": 6,
+   "sv": 3,
+   "w": 14,
+   "base": "32",
+   "wp": [
+    ["Bolt pistol", "R", 4, 3, 3, 4, "Range 8\""],
+    ["Flamer", "R", 4, 2, 3, 3, "Range 8\", Saturate, Torrent 2\""],
+    ["Meltagun", "R", 4, 3, 6, 3, "Range 6\", Devastating 4, Piercing 2"],
+    ["Plasma gun (standard)", "R", 4, 3, 4, 6, "Piercing 1"],
+    ["Plasma gun (supercharge)", "R", 4, 3, 5, 6, "Hot, Lethal 5+, Piercing 1"],
+    ["Fists", "M", 4, 3, 3, 4, ""]
+   ],
+   "ab": [],
+   "act": []
+  },
+  {
+   "n": "Legionary Heavy Gunner",
+   "apl": 3,
+   "mv": 6,
+   "sv": 3,
+   "w": 14,
+   "base": "32",
+   "wp": [
+    ["Bolt pistol", "R", 4, 3, 3, 4, "Range 8\""],
+    ["Heavy bolter (focused)", "R", 5, 3, 4, 5, "Heavy (Reposition only), Piercing Crits 1"],
+    ["Heavy bolter (sweeping)", "R", 4, 3, 4, 5, "Heavy (Reposition only), Piercing Crits 1, Torrent 1\""],
+    ["Missile launcher (frag)", "R", 4, 3, 3, 5, "Blast 2\", Heavy (Reposition only)"],
+    ["Missile launcher (krak)", "R", 4, 3, 5, 7, "Heavy (Reposition only), Piercing 1"],
+    ["Reaper chaincannon (focused)", "R", 5, 3, 3, 4, "Ceaseless, Heavy (Reposition only), Punishing"],
+    ["Reaper chaincannon (sweeping)", "R", 4, 3, 3, 4, "Ceaseless, Heavy (Reposition only), Punishing, Torrent 2\""],
+    ["Fists", "M", 4, 3, 3, 4, ""]
+   ],
+   "ab": [],
+   "act": []
+  },
+  {
+   "n": "Legionary Icon Bearer",
+   "apl": 3,
+   "mv": 6,
+   "sv": 3,
+   "w": 14,
+   "base": "32",
+   "wp": [
+    ["Bolt pistol", "R", 4, 3, 3, 4, "Range 8\""],
+    ["Boltgun", "R", 4, 3, 3, 4, ""],
+    ["Chainsword", "M", 5, 3, 4, 5, ""],
+    ["Fists", "M", 4, 3, 3, 4, ""]
+   ],
+   "ab": [["Icon Bearer", ["apl", "marker"]], ["Favoured of the Dark Gods", ["cp", "limit", "marker"]]],
+   "act": []
+  },
+  {
+   "n": "Legionary Shrivetalon",
+   "apl": 3,
+   "mv": 6,
+   "sv": 3,
+   "w": 14,
+   "base": "32",
+   "wp": [["Bolt pistol", "R", 4, 3, 3, 4, "Range 8\""], ["Flensing blades", "M", 5, 3, 3, 5, "Lethal 5+"]],
+   "ab": [["Vicious Reflexes", ["dice"]], ["Horrifying Dismemberment", ["apl", "until"]]],
+   "act": [["Grisly Mark", "2AP", ["action", "apl", "limit", "marker", "near", "once_battle"]]]
+  },
+  {
+   "n": "Legionary Warrior",
+   "apl": 3,
+   "mv": 6,
+   "sv": 3,
+   "w": 14,
+   "base": "32",
+   "wp": [
+    ["Bolt pistol", "R", 4, 3, 3, 4, "Range 8\""],
+    ["Boltgun", "R", 4, 3, 3, 4, ""],
+    ["Chainsword", "M", 5, 3, 4, 5, ""],
+    ["Fists", "M", 4, 3, 3, 4, ""]
+   ],
+   "ab": [["Infernal Pact", ["once_battle"]]],
+   "act": []
+  }
+ ]
+}

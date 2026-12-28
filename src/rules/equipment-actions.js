@@ -3,6 +3,7 @@
    eq   universal equipment that allows it; its uses are counted in G.eq
    tp   faction equipment that allows it once per Turning Point;  own = operatives that can do it without the equipment and without counting
    not  operatives that can never perform it;  uni = unique action (not for operatives with solo in their data)
+   per  { operatives: rule } that can do it once per Turning Point (together) without the equipment and without counting it
    test the operatives that are chosen take a test with a D6: { who: 'foe' | 'all', on: a success, set(s, o) = what happens, ok = its name } */
 const EQACT = {
   stun: {
@@ -10,6 +11,7 @@ const EQACT = {
     c: 1,
     eq: 'stun',
     own: ['aqgr'],
+    per: { scwa: 'Adaptive Equipment' },
     uni: 1,
     i: 'eq|stun',
     t: 'One enemy operative visible to and within 6" of it, and each other operative within 1" of that one (friendly ones too), takes a stun test: D6, on a 3+ its APL is 1 lower until the end of its next activation. On a 2+ if it is a valid target.',
@@ -31,6 +33,7 @@ const EQACT = {
     c: 1,
     eq: 'smoke',
     own: ['aqgr'],
+    per: { scwa: 'Adaptive Equipment' },
     uni: 1,
     i: 'eq|smoke',
     t: 'Place a Smoke Grenade marker within 6" of it, where it can see it. Smoke covers 1" around the marker and everything above it.',
@@ -52,10 +55,12 @@ const EQACT = {
   },
 };
 const eaOwn = (o, X) => (X.own || []).includes(o.tpl);
+/* it can still do it with its own rule in this Turning Point */
+const eaPer = (s, o, k) => !!(EQACT[k].per || {})[o.tpl] && onceTP(s, 'ea' + k) !== g().tp;
 /* does this operative have the action at all? */
 function eaHas(s, o, X) {
   if (!isTeamOp(o) || (X.not || []).includes(o.tpl) || (X.uni && (tplOf(s, o) || {}).solo)) return false;
-  return X.eq ? eaOwn(o, X) || X.eq in ((g().eq || [])[s] || {}) : (eaOwn(o, X) || onceEq(s, X.tp));
+  return X.eq ? eaOwn(o, X) || (X.per || {})[o.tpl] || X.eq in ((g().eq || [])[s] || {}) : (eaOwn(o, X) || onceEq(s, X.tp));
 }
 /* reason why it is impossible now, '' = possible */
 function eaWhy(a, o, k, apl) {
@@ -66,7 +71,7 @@ function eaWhy(a, o, k, apl) {
   if (a.cr === 1) return CRWHY;
   if (a.gth) return 'Gorethirst: only Charge, Shoot or Fight';
   if (a.ca && !a.int && !X.c) return 'only a 1AP action';
-  if (!eaOwn(o, X) && (X.eq ? !(g().eq[a.s][X.eq] > 0) : onceUsed(a.s, X.tp))) return X.eq && k !== 'ammo' ? 'no uses left' : 'already used in this Turning Point';
+  if (!eaOwn(o, X) && !eaPer(a.s, o, k) && (X.eq ? !((g().eq[a.s] || {})[X.eq] > 0) : onceUsed(a.s, X.tp))) return X.eq && k !== 'ammo' ? 'no uses left' : 'already used in this Turning Point';
   return actAP() + apOf(a, X.c) <= apl ? '' : a.int ? 'only one free action' : 'not enough AP';
 }
 const eaList = (a, o, apl) =>
@@ -80,7 +85,8 @@ function eaDo(a, o, k) {
   if (!X || !eaHas(s, o, X) || eaWhy(a, o, k, actCtx(a, o).apl)) return false;
   push();
   actAdd(k === 'pbar' ? 'rep' : 'ua:' + k, apOf(a, X.c), X.n);
-  if (k !== 'pbar' && !eaOwn(o, X)) useBook(a.acts.length - 1, [X.eq ? { k: 'eq', s, n: X.eq } : { k: 'tp', s, n: X.tp }]);
+  if (eaPer(s, o, k)) useBook(a.acts.length - 1, [{ k: 'per', s, n: 'ea' + k }]);
+  else if (k !== 'pbar' && !eaOwn(o, X)) useBook(a.acts.length - 1, [X.eq ? { k: 'eq', s, n: X.eq } : { k: 'tp', s, n: X.tp }]);
   log(o.name + ': ' + X.n);
   if (k === 'pbar') {
     const mv = (tplOf(s, o) || {}).mv;

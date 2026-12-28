@@ -8,6 +8,7 @@
    dn    (p) = number of dice, without it one
    hit   (p, s, o, r) = what happens to the operative o of side s with the result r; returns a short text. Without it: r + p damage
    act   it came with the last action: once there was damage, only Undo takes that action back
+   not   in the question: id of an operative that is not offered
    lab   (p, o) = text before the dice;   no = button when nobody is hit;   off(p) = what this button changes
    The question is an entry of G.pend: {k: 'harm', h: key, s, op: operative with the rule, txt: what has happened,
    c: [side, id] of the operative that waits for its dice, fix: no other one is possible, did: [[id, result]]} */
@@ -61,7 +62,7 @@ function harmL(p) {
   const w = HARM[p.h].who;
   return foeSides(p.s)
     .concat(w === 'foe' ? [] : p.s)
-    .flatMap(s => g().ops[s].filter(o => inKz(o) && !(w === 'other' && s === p.s && o.id == p.op)).map(o => [s, o]));
+    .flatMap(s => g().ops[s].filter(o => inKz(o) && !(w === 'other' && s === p.s && o.id == p.op) && p.not != o.id).map(o => [s, o]));
 }
 function harmHtml(p, i) {
   const X = HARM[p.h],

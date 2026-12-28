@@ -15,7 +15,7 @@ function uaWhy(a, o, k) {
   if (a.acts.some(x => x[0] === 'ua:' + k || (k === 'fla' && x[2] === 'Flail'))) return 'Already used this activation';
   if ((k === 'fla' || k === 'das') && o.order === 'C') return 'Not with a Conceal order';
   if (k === 'fla' && a.acts.filter(x => x[0] === 'fgt').length && !frTwice(a, 'fgt')) return 'Already fought';
-  if (a.cr === 1 && !UACR.includes(k)) return CRWHY;
+  if (a.cr === 1 && !UACR.includes(k) && !(UAX[k] || {}).near) return CRWHY;
   if (k === 'vit' && o.pvTP === g().tp) return 'Once per turning point';
   if ((k === 'tra' || k === 'gfu') && !o.gore) return 'Gore Tank empty';
   if (k === 'tra' && !uaTargets(a, o, k).length) return 'All other Gore Tanks are full';
@@ -79,10 +79,10 @@ function abOptHtml(w) {
   if (noFac(w) || (!o && !isT(s, 'sanctifiers'))) return '';
   const it = [];
   /* the guided attack asks for it when the damage is known (ABRX in ui/activation) */
-  if (o && /^(cap|her)$/.test(o.tpl) && !o.ihU && !atkNow())
+  if (o && IHN[o.tpl] && !o.ihU && !atkNow())
     it.push([
       'ih',
-      (o.tpl === 'cap' ? 'Iron Halo' : 'Impending Apotheosis') + ': ignore the damage of one Normal Dmg attack dice (once per battle)',
+      IHN[o.tpl] + ': ignore the damage of one Normal Dmg attack dice (once per battle)',
     ]);
   if (o && o.tpl === 'miss') it.push(['stw', 'More than 6" from other friendly operatives (Spread the Word of the God-Emperor): Severe']);
   if (o && o.tpl === 'st' && !shoot) it.push(['rts', 'Rooftop Stalker: dropped from Vantage terrain (2"+ high) this activation, or the enemy operative is on it (Relentless)']);
@@ -96,7 +96,7 @@ function abOptHtml(w) {
   const n = [];
   if (o && o.tpl === 'sk') n.push('<b>Brutish:</b> Critical Dmg on it can be inflicted as Normal Dmg instead.');
   if (o && o.tpl === 'es' && w && shoot) n.push('<b>Camo Cloak:</b> Saturate is ignored, it has the Stealthy Chapter Tactic.');
-  if (o && o.tpl === 'mira' && !o.mir) n.push('<b>Miracle:</b> the first time it would be incapacitated it stays with 1 wound.');
+  if (o && MIRK[o.tpl] && !o.mir) n.push(`<b>${MIRK[o.tpl][0]}:</b> the first time it would be incapacitated it stays with 1 wound.`);
   if (o && o.tpl === 'miss') n.push('<b>Holy Relic:</b> if equipped with a holy relic, it always benefits from the SERMON.');
   if (o && o.tpl === 'prea') n.push('<b>Defend the Faith:</b> while it controls an objective marker it benefits from the SERMON.');
   if (o && o.tpl === 'cher' && w && shoot && !atkFar())
@@ -117,12 +117,15 @@ function dragHtml(X) {
   return `<p class="sm"><b>Drag:</b> you can move the target up to ${2 * n}" towards the Impaler, as close as possible. Then you can discard any of the successes that got through:</p><div class="row" style="margin-bottom:8px">${['critical', 'normal'].map((k, i) => (left[i] ? `<button data-a="d-dc" data-i="${i}">Discard 1 ${k}</button>` : '')).join('')}${left[0] + left[1] < n ? '<button data-a="d-dc">Discard none</button>' : ''}</div>`;
 }
 /* the ability that ignores one Normal Dmg attack dice, by its operative */
-const abIh = side => fmN(side, 'ih') || ((dOp(side) || {}).tpl === 'her' ? 'Impending Apotheosis' : 'Iron Halo');
+const abIh = side => fmN(side, 'ih') || IHN[(dOp(side) || {}).tpl] || 'Iron Halo';
+/* operatives that survive once per battle with 1 wound: [name of the rule, what else it does] */
+const MIRK = { mira: ['Miracle', ' and can perform a free Dash or Fall Back (max. 3")'], wfpl: ['Grizzled Veteran', ''] };
 function abMir(o, nw) {
   if (nw > 0) return nw;
-  if (o.tpl === 'mira' && !o.mir) {
+  if (MIRK[o.tpl] && !o.mir) {
     o.mir = 1;
-    log(o.name + ': Miracle, stays in play with 1 wound and can perform a free Dash or Fall Back (max. 3")');
+    if (g().act) g().act.mirA = 1;
+    log(`${o.name}: ${MIRK[o.tpl][0]}, stays in play with 1 wound${MIRK[o.tpl][1]}`);
     return 1;
   }
   return 0;
@@ -144,7 +147,7 @@ function abPendHtml() {
   if (p.k === 'harm') return box(harmHtml(p, i));
   if (p.k === 'last') return box(lastAsk(p, i));
   if (p.k === 'tm') return box(hook1('pend', p, i));
-  if (p.k === 'dkm') return box(`<h3 style="color:${col(p.s)}">${esc(pname(p.s))}: use Medic!?${nib('Medic!', p.s)}</h3><p class="sm">${esc(p.txt)}</p><div class="row"><button class="pri" data-a="f:pend" data-i="${i}">Use Medic!</button>${no('No')}</div>`);
+  if (p.k === 'dkm') return box(`<h3 style="color:${col(p.s)}">${esc(pname(p.s))}: use Medic!?${nib('Medic!', p.s)}</h3><p class="sm">${esc(p.txt)}</p><div class="row"><button class="pri" data-a="f:pend" data-i="${i}">Use Medic!${p.d3 ? ', roll D3' : ''}</button>${p.d3 ? [1, 2, 3].map(n => `<button class="mini" data-a="f:pend" data-i="${i}" data-v="${n}">${n}</button>`).join('') : ''}${no('No')}</div>`);
   if (p.k === 'op' || p.k === 'opr') return box(opPendHtml(p));
   if (p.k === 'ploy') {
     const x = S.cfg.p[p.s].ploys.find(y => y.n === p.n);
@@ -488,7 +491,7 @@ function onFrClick(k, t) {
           log(x.name + ': Incite the Hunt, Gore Tank increases');
         }
       } else if (p.k === 'last') lastStart(p);
-      else if (p.k === 'dkm') dkMedicDo(p);
+      else if (p.k === 'dkm') medDo(p, t.dataset.v);
       else if (p.k === 'tm') hook1('pendDo', p, t);
       return true;
     }
@@ -520,16 +523,16 @@ function onFrClick(k, t) {
   }
   return tmClick(k, t);
 }
-const fanName = s => (abO(s, 'dkbr') ? 'Bruiser' : 'Fanatical Retribution');
+const fanName = s => rName(s, 'fan') || (abO(s, 'dkbr') ? 'Bruiser' : 'Fanatical Retribution');
 function abFanat(F, W, un) {
   if (F.fanatUsed) return null;
   for (const s of [0, 1]) {
-    if (W[s] - F.dmg[s] <= 0 && un(s) && W[1 - s] - F.dmg[1 - s] > 0 && (abO(s, 'pers') || abO(s, 'dkbr'))) return s;
+    if (W[s] - F.dmg[s] <= 0 && un(s) && W[1 - s] - F.dmg[1 - s] > 0 && (abO(s, 'pers') || abO(s, 'dkbr') || rName(s, 'fan'))) return s;
   }
   return null;
 }
 /* the rule that lets this side block with one success before the normal order: its name, or '' */
-const bsName = side => fmN(side, 'bs') || (abO(side, 'dca') ? 'Bladed Stance' : nemHas(dOp(side), 'duellist') ? 'Duellist' : '');
+const bsName = side => rName(side, 'bs') || (abO(side, 'dca') ? 'Bladed Stance' : nemHas(dOp(side), 'duellist') ? 'Duellist' : '');
 function abFightHint(F, s) {
   let h = hookS('fight', F, s);
   if (F.fanat === s)

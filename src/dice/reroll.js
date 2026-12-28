@@ -18,11 +18,13 @@ function rrPl(grp) {
 function rrBlocked(grp) {
   const d = D(),
     e = dOp(1 - rrSide(grp));
-  if (FRM) return fmN(1 - rrSide(grp), 'norr');
+  if (FRM) return fmN(1 - rrSide(grp), 'norrd') || fmN(1 - rrSide(grp), 'norr');
   if (rvCrest(rrSide(grp))) return 'Neuropredatory Crest';
   if (nSick(rrSide(grp))) return 'Sickening Emissions';
   if (grp !== 'd' && totemOn(rrSide(grp))) return 'Gory Totem';
   if (grp === 'a' && nOn(1, 'shr')) return 'Shrouded';
+  if (grp !== 'd' && rName(1 - rrSide(grp), 'norr')) return rName(1 - rrSide(grp), 'norr');
+  if (rName(1 - rrSide(grp), 'norrd')) return rName(1 - rrSide(grp), 'norrd');
   return grp !== 'd' && d.mode === 'fight' && nAb(e, 'Murderous Dexterity') ? 'Murderous Dexterity' : '';
 }
 function rrRules(grp) {
@@ -108,7 +110,7 @@ const ammoWp = (s, o, w) => {
   const t = tplOf(s, o);
   return !t || t.wp.some(x => x[0] === w.n);
 };
-const rrOpen = (grp, x) => !!x && atkOpenGrp(grp) && !x.auto && !x.rr && !x.off && !cursed(grp, x) && !(D().res.f && grp !== 'd');
+const rrOpen = (grp, x) => !!x && atkOpenGrp(grp) && !x.auto && !x.rr && !x.off && !cursed(grp, x) && !(x.v === 1 && grp !== 'd' && rVal(1 - rrSide(grp), 'norr1')) && !(D().res.f && grp !== 'd');
 /* can this rule re-roll this dice? fail = only fails */
 const rrFits = (grp, r, x) => rrOpen(grp, x) && (!r.v || x.v === r.v) && (!r.fail || rrCls(grp, x) === 'f');
 /* dice that count in this roll: cover saves can reduce the number of defence dice */
@@ -241,12 +243,13 @@ function noInj(side) {
     s = side ? d.ds : d.as,
     o = dOp(side),
     G = g();
+  if (rName(side, 'noinj') || rName(side, 'nohit')) return rName(side, 'noinj') || rName(side, 'nohit');
   if (abNoInj(side)) return 'Schola Progenium Disciplinarian';
   if (o && o.nem) {
     if ((o.nem.tr || []).includes('implacable')) return 'Implacable';
     if (o.nem.alg === 'TYRANID') return NALG.TYRANID[1];
   }
-  if (G && !noFac(side) && injIgn(s)) return injIgn(s);
+  if (G && !noFac(side) && injIgn(s, o)) return injIgn(s, o);
   return '';
 }
 const injHtml = w => {
@@ -260,6 +263,7 @@ function autoCrit5() {
   const d = D(),
     t = tplOf(d.ds, dOp(1));
   if (frHardy()) return 'Hardy';
+  if (rName(1, 'crit5')) return rName(1, 'crit5');
   if (t && t.def && t.def.dcrit5) return 'Repulsive Fortitude';
   return '';
 }

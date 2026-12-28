@@ -215,6 +215,7 @@ function actGone() {
   const a = G.act;
   if (a.atk) atkEnd();
   if (a.amb) return rvAmbEnd();
+  if (pairOf(a)) return pairEnd();
   if (!G.act.ca) smkTick();
   G.act = null;
   if (nem()) nAdvance();

@@ -77,7 +77,7 @@ module.exports = {
         const all = o.ab.concat(o.act).map(a => norm(a[0])).concat(x.tokens.map(y => norm(y.n)));
         own.forEach(n => t.check(all.some(y => y === n || y.startsWith(n) || n.startsWith(y)), 'stats.ability.extra', `${o.n}: "${n}" is not in the official facts (new rule, wrong name, or official.py does not find it)`));
         o.act.forEach(a => t.check(own.some(n => n.includes(norm(a[0]))), 'stats.action.missing', `${o.n}: unique action "${a[0]}" is not on the datacard`));
-        o.act.forEach(a => t.check(g.act.map(norm).some(n => n === norm(a[0])), 'stats.action.nobutton', `${o.n}: unique action "${a[0]}" has no action button`));
+        o.act.forEach(a => t.check(g.act.some(n => norm(n) === norm(a[0]) || norm(n.split(':')[0]) === norm(a[0])), 'stats.action.nobutton', `${o.n}: unique action "${a[0]}" has no action button`));
       });
       x.ops.filter(o => !o.found).forEach(o => t.find('stats.operative.extra', `${x.name}: operative "${o.n}" does not exist officially`));
     }

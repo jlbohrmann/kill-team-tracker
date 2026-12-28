@@ -45,6 +45,7 @@ const ployNoCa = (side, n) => !side && caNow() && !!(plx(D().as, n) || {}).act;
 function ployAuto(n, side) {
   const q = n === 'Contagion' ? contAsk(1 - side) : '';
   if (ployNoCa(side, n)) return 'It does not apply now: counteracting is no activation.';
+  if (rPloy(n, side)) return rPloy(n, side);
   const o = dOp(side),
     dn = (plx(side ? D().ds : D().as, n) || {}).dn;
   if (n === 'Death From Below') return rvRl(0, o, 'bal', D().aw) || rvTun(0) ? dn + ' The tracker does this.' : 'No Burrow in this activation. Tick the box if it is on your Tunnel.';

@@ -439,7 +439,6 @@ addTeam('death-korps', {
     ployNo: (s, x) => (x.n === 'Regroup' && ((g().chr || [])[s] || 0) === g().tp ? 'Not in the same Turning Point as the Chronometer' : ''),
     gambit: s => (isDk(s) ? dkGambit(s) : ''),
     active: dkActHtml,
-    deploy: dkDeploy,
     click: dkClick,
   },
 });
@@ -597,50 +596,11 @@ function dkActHtml(a, o) {
 /* the Gas marker of any player: the active operative stands within 3" of it */
 const gasHtml = a =>
   !a.ca && [0, 1].some(s => isDk(s) && dkGas(s)) ? `<div class="row nwr" style="margin:8px 0"><button data-a="f:gas" class="${a.gas ? 'on' : ''}" aria-pressed="${!!a.gas}">${a.gas ? '✓ Within' : 'Within'} 3" of the Gas marker: APL −1</button>${ib('fe|death-korps|Gas Bombardment', 'Gas Bombardment explain')}</div>` : '';
-/* ---------- Medic!: asked before an incapacitated operative is removed ---------- */
-function dkMedic(s, o) {
-  const m = isDk(s) && isTeamOp(o) && !o.mdNo && o.tpl !== 'dkmd' && dkOps(s).find(x => x.tpl === 'dkmd' && !tokUsed(x, 'medic'));
-  if (!m) return false;
-  abPend('dkm', s, 'Medic!', `${o.name} would be incapacitated. Is it visible to and within 3" of ${m.name}, is neither of them within control range of an enemy operative, and was ${m.name} no target of this attack? Then it stays in play with 1 wound and performs a free Dash into the control range of ${m.name}. Both have APL −1 until the end of their next activations.`, { op: o.id, by: m.id });
-  return true;
-}
-function dkMedicDo(p) {
-  const G = g(),
-    o = opAt(p.s, p.op),
-    m = opAt(p.s, p.by),
-    a = G.act;
-  Object.assign(o, { inc: false, w: 1, mdTP: G.tp });
-  delete o.iq;
-  tokUse(m, 'medic');
-  apeAdd(o, 'medic');
-  apeAdd(m, 'medic');
-  posMove(o);
-  log(`${o.name}: Medic!, stays in play with 1 wound`);
-  if (a && a.s === p.s && a.id == o.id && !a.int) {
-    log(o.name + ': the activation ends');
-    if (a.atk) atkEnd();
-    if (a.ca) o.ca = true;
-    else o.st = 'X';
-    actGone();
-  }
-}
 /* ---------- weapons ---------- */
-/* the Mine marker is still carried by the Sapper */
-function dkCarried(s, o) {
-  const M = plMap() && !g().plOff && tmkDefs(s).find(x => x.k === 'dkmine'),
-    e = M && plEnt(s, M);
-  return M ? !!plCarrier(e) || (e && e.gone) : !!(o.tok || {}).carry;
-}
 function dkWpWhy(a, o, x) {
   const r = x[6] || '';
-  if (/\bDetonate\b/.test(r) && dkCarried(a.s, o)) return 'the Mine marker is not in the killzone';
   if (/\bConcealed Position\b/.test(r) && (o.shB || a.acts.some((y, i) => y[0] === 'sht' && !(a.atk && a.atk.i === i)))) return 'only for the first Shoot action of the battle';
   return '';
-}
-const detoOn = () => D().mode === 'shoot' && (D().aw.x || []).includes('Detonate');
-/* after the action the Mine marker is removed */
-function dkDeto(s) {
-  if (detoOn() && plMap() && tmkDefs(s).some(M => M.k === 'dkmine')) plSet(s, 'dkmine', { gone: 1 });
 }
 const dkOn = side => !FRM && isDk(side ? D().ds : D().as) && !noFac(side);
 /* the target can retain cover saves */
@@ -718,11 +678,6 @@ const dkBruiser = (F, side) => {
   const o = dOp(side);
   return !FRM && !!o && o.tpl === 'dkbr' && !tokUsed(o, 'bruis') && !!dOpt(side).bru && !(F.bru && F.bru[side]);
 };
-/* what is carried when the battle begins: the Mine marker */
-function dkDeploy() {
-  const G = g();
-  [0, 1].forEach(s => isDk(s) && !gbNpo(s) && G.ops[s].filter(o => o.tpl === 'dksa').forEach(o => (o.tok = Object.assign({}, o.tok, { carry: 1 }))));
-}
 /* its buttons f:... ; true = handled */
 function dkClick(k, t) {
   const G = g(),
