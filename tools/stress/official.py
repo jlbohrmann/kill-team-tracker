@@ -225,7 +225,7 @@ def size(page):
     i = page.find('id="Operative-Selection"')
     t = text(page[i if i > 0 else page.find('Archetype'):page.find('id="Datacards"')])
     m = re.search(r'\bOperatives\b(.*)', t)
-    return sum(int(x) for x in re.findall(r'(?<![\w"])(\d+) [A-Z][A-Z ]+ operatives?\b', m.group(1) if m else ''))
+    return sum(int(x) for x in re.findall(r'(?<![\w"])(\d+) [A-Z][A-Z ‑-]+ (?:operatives?|with one)\b', m.group(1) if m else ''))
 
 
 def composition(page, ops):
@@ -234,9 +234,10 @@ def composition(page, ops):
     t = text(page[i:min(x for x in (page.find('id="' + k + '"', i) for k in ('Marker-Token-Guide', 'Faction-Rules')) if x > 0)])
     names = [o['n'] for o in ops]
     full = lambda s: [n for n in names if re.search(r'\b' + re.escape(' '.join(n.upper().split()[-len(s.split()):])) + r'$', s)]
-    parts = re.split(r'(?<![\w"])(\d+) ([A-Z][A-Z ]+?) operatives?\b', t)
+    parts = re.split(r'(?<![\w"])(\d+) ([A-Z][A-Z ‑-]+?) (?:operatives?|with one)\b', t)
     pick = []
     for n, name, body in zip(parts[1::3], parts[2::3], parts[3::3]):
+        name = name.replace('-', '‑')
         one = [x for x in names if name.endswith(x.upper().split(' ', 1)[-1]) or name.endswith(x.upper())]
         inside = [x for x in names if any(re.search(r'\b' + re.escape(y) + r'\b', body) for y in (x.upper(), x.upper().split(' ', 1)[-1], ' '.join(x.upper().split(' ')[2:])) if y)]
         pick.append([int(n), one if one and 'selected from' not in body[:20] else inside])

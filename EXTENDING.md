@@ -193,7 +193,7 @@ name of the rule. The last column says where the fields are explained:
 | NPO with conditions for two Shoot actions | `NSHOT2` | `src/nemesis/firefight.js` |
 
 Most tables explain their fields in a comment; otherwise copy a similar entry. Rules that interrupt or change the sequence of the game: `hooks: { … }`,
-functions that the engine calls at certain moments (list: `src/rules/team-hooks.js`, examples: `src/teams/raveners.js`, `src/teams/death-korps.js`).
+functions that the engine calls at certain moments (list: `src/rules/team-hooks.js`, examples: `src/teams/raveners.js`, `src/teams/death-korps.js`, `src/teams/tempestus-aquilons.js`, `src/teams/vespid-stingwings.js`).
 "Counteracting isn't an activation" (Core Rules): a rule "during its activation" must not work while `G.act.ca` is set.
 
 ## Mission packs

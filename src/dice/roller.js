@@ -113,6 +113,7 @@ function effHit(side) {
     h += e.p.hit;
     L.push([e.n, 'Hit ' + (e.p.hit < 0 ? 'improved' : 'worsened') + ' by 1']);
   });
+  if (!FRM) hookL('hit', side, dOp(side), w).forEach(x => (h += x[0]));
   if (abGren(side)) {
     h--;
     L.push(['Grenadier', 'Hit improved by 1']);
@@ -198,7 +199,7 @@ function evalAtk(side, dice) {
   if (d.mode === 'shoot' && !side && obsNow() && !noObs()) {
     const t = C + N;
     if (t) {
-      L.push([c.obs ? 'Obscured' : fmN(1, 'obs') || 'Obscured by smoke', (C ? C + ' crit' + (C > 1 ? 's' : '') + ' → normal, ' : '') + '1 success discarded']);
+      L.push([c.obs || (dOp(1) || {}).lnd ? 'Obscured' : fmN(1, 'obs') || 'Obscured by smoke', (C ? C + ' crit' + (C > 1 ? 's' : '') + ' → normal, ' : '') + '1 success discarded']);
     }
     C = 0;
     N = Math.max(0, t - 1);
@@ -232,7 +233,10 @@ function evalAtk(side, dice) {
 }
 /* Wreathed: the target is somebody around the operative that shoots, so none of the conditions of a normal shot apply */
 const wrthOn = () => D().mode === 'shoot' && (D().aw.x || []).includes('Wreathed');
-const condNow = () => (wrthOn() || detoOn() ? Object.assign({}, D().cond, { cover: 'none', obs: false, van: 0, near2: false, smk: '' }) : D().cond);
+/* Skytorch: everybody in the torch zone is hit, nobody is selected as the target */
+const skyOn = () => D().mode === 'shoot' && (D().aw.x || []).includes('Skytorch');
+const areaOn = () => wrthOn() || detoOn() || skyOn();
+const condNow = () => (areaOn() ? Object.assign({}, D().cond, { cover: 'none', obs: false, van: 0, near2: false, smk: '' }) : (TMH.cond || []).reduce((c, f) => f(c) || c, D().cond));
 function defPlan(A) {
   const d = D(),
     c = rvCover(condNow()),
@@ -248,11 +252,12 @@ function defPlan(A) {
     shl = thin(pc) === 1 && nShield(),
     pr0 = shl ? (A.crit ? Math.max(1, thin(pk)) : 0) : thin(pc) + (A.crit ? thin(pk) : 0),
     sig = pr0 && eqDice('sig', 1) ? 1 : 0,
-    pr = nXeno() ? 0 : pr0 - sig;
+    np = nXeno() ? 'Xenotech Shielding' : d.mode === 'shoot' ? hook1('noPrc') : '',
+    pr = np ? 0 : pr0 - sig;
   if (n0 > 3) L.push(['Extra Defence', 'Defender collects 1 additional dice']);
   if (thin(pc) < pc || (A.crit && thin(pk) < pk)) L.push(['Smoke Grenade', 'Piercing 2 counts as Piercing 1']);
   if (shl) L.push(['Shield', 'Piercing 1 counts as Piercing Crits 1']);
-  if (pr0 && nXeno()) L.push(['Xenotech Shielding', 'Piercing is ignored']);
+  if (pr0 && np) L.push([np, 'Piercing is ignored']);
   if (sig) L.push(['Chaos Sigil', pr ? 'Piercing 1 lower' : 'Piercing 1 lower: no effect any more']);
   if (pr) {
     n = Math.max(0, n0 - pr);
@@ -391,7 +396,12 @@ function resolveShot(A, ds, P) {
   const noC = shd && best.remC && avg(cd) === most(best.remC, best.remN) ? 1 : 0,
     noN = shd && !noC && best.remN ? 1 : 0;
   if (noC + noN) L.push(`Shielded: the damage of one ${noC ? 'critical' : 'normal'} success is ignored`);
-  let inst = [...Array(best.remC - noC)].map(() => cd).concat([...Array(best.remN - gone - noN)].map(() => nd));
+  /* one Normal Dmg dice is ignored on a 5+ (Aerial Agility): a D6 for each dice, no more than one is ignored */
+  const dg = nd > 0 ? hook1('dodge') : '',
+    dgr = dg ? ((d.res && d.res.dr) || []).slice(20, 20 + Math.max(0, best.remN - gone - noN)) : [],
+    dgo = dgr.some(r => r > 4) ? 1 : 0;
+  if (dgr.length) L.push(`${dg}: D6 ${dgr.join(', ')}, ${dgo ? 'one Normal Dmg attack dice ignored' : 'no effect'}`);
+  let inst = [...Array(best.remC - noC)].map(() => cd).concat([...Array(best.remN - gone - noN - dgo)].map(() => nd));
   const DR = [];
   if (dr) {
     const rr = (d.res && d.res.dr) || [];
@@ -403,7 +413,7 @@ function resolveShot(A, ds, P) {
     });
   }
   /* the damage of Devastating cannot be reduced (official FAQ) */
-  let dmg = A.dev + sum(inst);
+  let dmg = A.dev + sum(inst) + (best.remC ? +dFx('over') || 0 : 0);
   const raw = dmg;
   dmg += rot;
   if (O.cap8 && dmg > 8) dmg = 8;
@@ -482,7 +492,7 @@ function effList(L) {
 function condHtml() {
   const d = D(),
     c = d.cond;
-  if (wrthOn() || detoOn()) return `<div class="pbox" style="--c:var(--mut)"><h3>Conditions</h3><p class="sm">Nobody is in cover or obscured, and a Conceal order does not protect.</p>${strgHtml()}</div>`;
+  if (areaOn()) return `<div class="pbox" style="--c:var(--mut)"><h3>Conditions</h3><p class="sm">Nobody is in cover or obscured, and a Conceal order does not protect.</p>${strgHtml()}</div>`;
   const van = `<label class="f">Shooter on Vantage<select data-df="cond.van" data-num="1"><option value="0" ${!c.van ? 'selected' : ''}>No</option><option value="1" ${c.van == 1 ? 'selected' : ''}>≥2" higher than target</option><option value="2" ${c.van == 2 ? 'selected' : ''}>≥4" higher than target</option></select></label>`,
     imp = `<label class="f" style="margin-top:8px">Defender's Vantage bonus<select data-df="cond.vimp"><option value="extra" ${c.vimp === 'extra' ? 'selected' : ''}>1 additional cover save</option><option value="crit" ${c.vimp === 'crit' ? 'selected' : ''}>Cover save as critical</option></select></label>`;
   if (atkFar()) {
@@ -491,7 +501,7 @@ function condHtml() {
   }
   return `<div class="pbox" style="--c:var(--mut)"><h3>Conditions</h3><div class="fg"><label class="f">Target's cover<select data-df="cond.cover"><option value="none" ${c.cover === 'none' ? 'selected' : ''}>None</option><option value="light" ${c.cover === 'light' ? 'selected' : ''}>Light terrain</option><option value="heavy" ${c.cover === 'heavy' ? 'selected' : ''}>Heavy terrain</option></select></label>
   ${van}</div>
-  <div class="row" style="margin-top:8px"><label class="ckl"><input type="checkbox" data-df="cond.obs" ${c.obs ? 'checked' : ''}> Target obscured (intervening Heavy terrain more than 1" from both)</label><label class="ckl"><input type="checkbox" data-df="cond.near2" ${c.near2 ? 'checked' : ''}> Shooter within 2" of the target (no cover)</label></div>${smkCond()}${auspHtml()}
+  <div class="row" style="margin-top:8px"><label class="ckl"><input type="checkbox" data-df="cond.obs" ${c.obs ? 'checked' : ''}> Target obscured (intervening Heavy terrain more than 1" from both)</label><label class="ckl"><input type="checkbox" data-df="cond.near2" ${c.near2 ? 'checked' : ''}> Shooter within 2" of the target (no cover)</label></div>${(dOp(1) || {}).lnd ? '<p class="hint">Obscured after landing: the tracker counts it.</p>' : ''}${smkCond()}${auspHtml()}
   ${c.obs && c.cover && c.cover !== 'none' ? '<p class="hint">Cover and obscuring from <b>the same</b> terrain feature don\'t combine: the defender chooses one of the two when the target is determined. If they come from different terrain features, both apply.</p>' : ''}
   ${c.van && c.tord === 'C' && c.cover === 'light' && !(d.aw.r.seek || d.aw.r.seekl) ? imp : ''}${strgHtml()}</div>`;
 }
@@ -586,7 +596,7 @@ function shotParts() {
   const dd = `<div class="res"><h4>Defence <span class="mut sm">Save ${d.sv}+ · ${P.n} dice</span></h4><div class="dice">${auto.map(x => `<span class="die ${x.c ? 'c' : 'n'} auto" title="${x.t}">D</span>`).join('')}${ds.map((x, i) => dieHtml(x, X.k[i], 'd', i)).join('')}${P.n ? '' : '<span class="hint">No defence dice.</span>'}</div>${rrBar('d')}${eqBar('d')}${manHtml('d')}
  <p class="tally"><b class="c">${X.CS}</b> critical save · <b>${X.NS}</b> normal</p>${effList(P.L)}</div>`;
   const out = `<div class="res out"><h4>Result</h4>${X.L.length ? `<ul class="sm" style="margin:0 0 6px;padding-left:18px">${X.L.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
- ${X.E.L.length ? effList(X.E.L) : ''}<p class="tally">Through: <b class="c">${X.best.remC}</b> critical × ${X.E.cd} + <b>${X.best.remN}</b> normal × ${X.E.nd}${A.dev ? ` + ${A.dev} Devastating` : ''}</p>
+ ${X.E.L.length ? effList(X.E.L) : ''}<p class="tally">Through: <b class="c">${X.best.remC}</b> critical × ${X.E.cd} + <b>${X.best.remN}</b> normal × ${X.E.nd}${A.dev ? ` + ${A.dev} Devastating` : ''}${dFx('over') && X.best.remC ? ` + ${dFx('over')} Neutron Overload` : ''}</p>
  ${X.DR.length ? `<p class="sm">${X.dr[0]}: ${X.DR.map(([v, r]) => `${v} damage${X.dr[2] > 1 ? ', D6 ' + r : ''}${r >= X.dr[2] ? ' → −1' : ''}`).join(' · ')}</p>` : ''}${X.cap ? `<p class="sm">Runes of Khorne: ${X.raw} capped at 8 damage.</p>` : ''}
  ${dragHtml(X)}<div class="dmg"><b>${X.dmg}</b> damage <span>${after <= 0 ? '· target incapacitated' : `· target has ${after} W left`}</span></div>
  ${A.crit && rl(d.aw, 'stun') ? '<p class="hint"><b>Stun:</b> the target\'s APL −1 until the end of its next activation.</p>' : ''}
@@ -685,7 +695,7 @@ function strikeDm(F, s, t) {
     /* Shock Assault: the first strike of the attacker inflicts 1 more, up to 7 */
     d1 = first && !s && dFx('sho') ? Math.max(d0, Math.min(7, d0 + 1)) : d0,
     hf = first && d1 > 2 && goryOn(o),
-    dm = hf ? Math.max(2, Math.ceil(d1 / 2)) : d1;
+    dm = (hf ? Math.max(2, Math.ceil(d1 / 2)) : d1) + (!s && t.k === 'c' ? +dFx('ven') || 0 : 0);
   if (t.k === 'n' && dm > 0 && dkBruiser(F, o)) return { dm: 0, ih: 'Bruiser' };
   if (dm > 0 && nOn(o, 'shd') && !(F.shd && F.shd[o])) return { dm: 0, ih: 'Shielded' };
   if (t.k === 'n' && dm > 0 && (dFx('ros') || [])[o] && !(F.ros && F.ros[o])) return { dm: 0, ih: 'Rosarius' };
@@ -704,7 +714,7 @@ function fBlocks(F, s, t) {
 /* Lychguard with its shield: the block that cancels success j also cancels a second one, of the same kind if possible: { x, j }, or null */
 function fSecond(F, s, t, j) {
   const T = F.tok[1 - s],
-    L = nBlock2(s) && T[j] ? T.map((x, i) => ({ x, j: i })).filter(({ x, j: i }) => !x.u && i !== j && (t.k === 'c' || x.k === 'n')) : [];
+    L = (nBlock2(s) || hook1('block2', F, s)) && T[j] ? T.map((x, i) => ({ x, j: i })).filter(({ x, j: i }) => !x.u && i !== j && (t.k === 'c' || x.k === 'n')) : [];
   return L.find(y => y.x.k === T[j].k) || L[0] || null;
 }
 /* whose turn is it? bs = the success was used before the normal order (Bladed Stance), which begins now */
@@ -726,6 +736,7 @@ function fNext(bs) {
     F.done = true;
     return;
   }
+  if (!bs && un(F.turn) && hook1('again', F, F.turn)) return;
   const nx = bs ? F.start || 0 : 1 - F.turn;
   F.turn = un(nx) ? nx : 1 - nx;
 }
@@ -906,6 +917,7 @@ function onDiceClick(a, t) {
         else if (isT(d.as, 'goremonger')) toast('Gore Tank: if the target was visible and within 2", increase the shooter\'s tank.');
       } else log(o.name + ' suffers ' + X.dmg + ' damage');
       abAfter(att, o, d.as, d.ds, d.aw, w0 - o.w, X.best.remC > 0);
+      tmRun('shot', att, o, d.as, d.ds, A, X, atkNow());
       if (R.hot && R.hot < A.h) {
         const ao = G_op('a');
         if (ao) {
@@ -1012,6 +1024,10 @@ function onDiceClick(a, t) {
         F.fanat = null;
         rem.push(fanName(s) + ': struck before being removed.');
       }
+      if (!s && t0.k === 'c' && dFx('ven')) {
+        rem.push(`Vicious Venom: ${dFx('ven')} additional damage.`);
+        delete d.fx.ven;
+      }
       if (rem.length) L.t = rem.join(' ');
       fNext();
       break;
@@ -1036,10 +1052,12 @@ function onDiceClick(a, t) {
       F.bs = null;
       const x = F.tok[o][+t.dataset.j], // -1: nothing is left to block
         y = x && fSecond(F, s, F.tok[s][F.pick], +t.dataset.j);
+      const b2 = y && !nBlock2(s) && hook1('block2', F, s);
+      if (b2) (F.two = F.two || [0, 0])[s] = 1;
       F.tok[s][F.pick].u = 1;
       if (x) x.u = 1;
       if (y) y.x.u = 1;
-      F.log.push(x ? { s, k: x.k === 'c' ? 'bc' : 'bn', t: y ? `Shield: a ${y.x.k === 'c' ? 'critical' : 'normal'} success is blocked, too.` : '' } : fNames()[s] + ' uses a success to block nothing.');
+      F.log.push(x ? { s, k: x.k === 'c' ? 'bc' : 'bn', t: y ? `${b2 || 'Shield'}: a ${y.x.k === 'c' ? 'critical' : 'normal'} success is blocked, too.` : '' } : fNames()[s] + ' uses a success to block nothing.');
       fNext(bs);
       break;
     }

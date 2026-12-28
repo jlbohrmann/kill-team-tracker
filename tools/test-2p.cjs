@@ -64,7 +64,7 @@ const wait = async (f, t, ms = 15000) => { const e = Date.now() + ms; while (Dat
 
     const txt = (p, s) => p.locator(s).innerText(), tap = (p, s) => p.click(s);
     const SET = pack => `S.cfg.mode = 'pvp'; S.cfg.pack = '${pack}'; S.cfg.crit = PACKS['${pack}'].crit[0][0]; S.cfg.layout = MAP_OK('${pack}'); S.cfg.p[0].name = 'Anna'; S.cfg.p[1].name = 'Ben'; [0, 1].forEach(i => setTeam(i, ['angel-of-death', 'plague-marines'][i])); Object.assign(S.cfg.p[0], { ct1: 'Hardy', ct2: 'Mobile', ctv: 'Dueller' }); render()`;
-    const PICK = (i, n) => `(() => { const q = S.cfg.p[${i}]; if (isT(${i}, 'angel-of-death')) Object.assign(q, { ct1: 'Hardy', ct2: 'Mobile', ctv: 'Dueller' }); q.roster = TD[q.team].ops.slice(0, ${n}).map(o => ({ id: uid(), name: o.n, w: o.w, apl: o.apl, tpl: o.k })); q.equip = { mines: true }; if (PK().tac) q.tac = PK().tac[TD[q.team].arch[0]][${i}][0]; render(); })()`;
+    const PICK = (i, n) => `(() => { const q = S.cfg.p[${i}]; if (isT(${i}, 'angel-of-death')) Object.assign(q, { ct1: 'Hardy', ct2: 'Mobile', ctv: 'Dueller' }); q.cmn = 'Sting'; q.roster = TD[q.team].ops.slice(0, ${n}).map(o => ({ id: uid(), name: o.n, w: o.w, apl: o.apl, tpl: o.k })); q.equip = { mines: true }; if (PK().tac) q.tac = PK().tac[TD[q.team].arch[0]][${i}][0]; render(); })()`;
     /* both devices show the same game and nothing is on its way */
     const synced = (A, B, t = 'same game on both devices') => wait(async () => {
       const f = `JSON.stringify([K2.v, k2Eq(K2.base, k2Out()), !!k2Wait, k2Busy])`, [a, b] = await Promise.all([A.ev(f), B.ev(f)]);
@@ -290,9 +290,9 @@ const wait = async (f, t, ms = 15000) => { const e = Date.now() + ms; while (Dat
       const A = await phone(), B = await phone(), Q = [A, B], name = (mode + ' ' + pack).trim();
       let r = seed; const R = n => (r = (r * 16807) % 2147483647) % n, steps = new Set(), both = [0, 0]; let bad = 0;
       /* other kill teams with every seed */
-      const TM = ['angel-of-death', 'plague-marines', 'sanctifiers', 'goremonger', 'raveners', 'death-korps'], tm = [TM[(SEED + pack.length + +pack.slice(-1)) % 6], TM[(SEED + 2 + 2 * +pack.slice(-1)) % 6]];
+      const TM = ['angel-of-death', 'plague-marines', 'sanctifiers', 'goremonger', 'raveners', 'death-korps', 'tempestus-aquilons', 'vespid-stingwings'], tm = [TM[(SEED + pack.length + +pack.slice(-1)) % 8], TM[(SEED + 2 + 2 * +pack.slice(-1)) % 8]];
       if (tm[0] === tm[1]) tm[1] = TM[(TM.indexOf(tm[0]) + 1) % 6];
-      if (mode === 'pvp') await A.ev(SET(pack).replace(/MAP_OK\('.*?'\)/, `''`) + `; ${JSON.stringify(tm)}.forEach((t, i) => setTeam(i, t)); if (isT(0, 'angel-of-death')) Object.assign(S.cfg.p[0], { ct1: 'Hardy', ct2: 'Mobile', ctv: 'Dueller' }); if (isT(1, 'angel-of-death')) Object.assign(S.cfg.p[1], { ct1: 'Hardy', ct2: 'Mobile', ctv: 'Dueller' }); render()`);
+      if (mode === 'pvp') await A.ev(SET(pack).replace(/MAP_OK\('.*?'\)/, `''`) + `; ${JSON.stringify(tm)}.forEach((t, i) => setTeam(i, t)); S.cfg.p.forEach(q => (q.cmn = 'Sting')); if (isT(0, 'angel-of-death')) Object.assign(S.cfg.p[0], { ct1: 'Hardy', ct2: 'Mobile', ctv: 'Dueller' }); if (isT(1, 'angel-of-death')) Object.assign(S.cfg.p[1], { ct1: 'Hardy', ct2: 'Mobile', ctv: 'Dueller' }); render()`);
       else if (mode === 'pve') await A.ev(`S.cfg.mode = 'pve'; setTeam(0, 'sanctifiers'); S.cfg.npo = [{ id: 'n1', card: 'tb', name: 'Brawler' }, { id: 'n2', card: 'tm', name: 'Marksman' }]; render()`);
       else await A.ev(`S.cfg.mode = '${mode}'; [0, 1].forEach(i => setTeam(i, ['sanctifiers', 'goremonger'][i])); nC().nv = 'no2'; render()`);
       await connect(A, B);

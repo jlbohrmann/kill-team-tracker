@@ -1,0 +1,153 @@
+{
+ "team": "tempestus-aquilons",
+ "source": "https://wahapedia.ru/kill-team3/kill-teams/tempestus-aquilons/",
+ "updated": "August 2026",
+ "size": 11,
+ "pick": [
+  [1, ["Aquilon Tempestor"]],
+  [1, ["Aquilon Servo‑Sentry"]],
+  [9, ["Aquilon Grenadier", "Aquilon Gunfighter", "Aquilon Gunner", "Aquilon Marksman", "Aquilon Precursor", "Aquilon Trooper"]]
+ ],
+ "most": {"Aquilon Trooper": 99},
+ "tokens": ["Detected token", "Drop marker", "Drop and Secure token", "Melta Bomb token"],
+ "arch": ["Recon", "Seek & Destroy"],
+ "fac": [["Drop Insertion", ["dice", "gambit", "limit", "marker", "until"]], ["Grav‑Chute", ["ignore"]]],
+ "ploys": [
+  ["Sudden Offensive", "S", ["until", "weaponrule"]],
+  ["Maintain Momentum", "S", ["weaponrule"]],
+  ["Eye Above", "S", ["dice", "reroll", "token", "until"]],
+  ["Drop and Secure", "S", ["apl", "marker", "stat"]],
+  ["Hot Drop", "F", ["dice", "reroll"]],
+  ["Adjust Coordinates", "F", ["limit", "marker"]],
+  ["Tempestus Exemplars", "F", ["apl", "marker"]],
+  ["Progena", "F", ["apl", "heal", "ignore"]]
+ ],
+ "eq": [
+  ["Tempestus Daggers", []],
+  ["Combat Stimms", ["ignore"]],
+  ["Drop Augury", ["limit", "marker", "once_battle"]],
+  ["Remote Overseer", ["once_battle", "reroll"]]
+ ],
+ "xw": [["Tempestus dagger", "M", 3, 4, 3, 4, ""]],
+ "ops": [
+  {
+   "n": "Aquilon Tempestor",
+   "apl": 3,
+   "mv": 6,
+   "sv": 4,
+   "w": 9,
+   "base": "28",
+   "wp": [
+    ["Hot‑shot lascarbine", "R", 4, 3, 3, 4, ""],
+    ["Hot‑shot laspistol", "R", 4, 3, 3, 4, "Range 8\""],
+    ["Relic bolt pistol", "R", 4, 3, 3, 5, "Range 8\", Lethal 5+"],
+    ["Chainsword", "M", 4, 3, 4, 5, ""],
+    ["Fists", "M", 3, 3, 2, 3, ""],
+    ["Power weapon", "M", 4, 3, 4, 6, "Lethal 5+"]
+   ],
+   "ab": [["Tempestus Veteran", ["dice", "once_battle", "reroll", "zero_cp"]]],
+   "act": [["Command", "1AP", ["action", "apl", "limit", "near", "until"]]]
+  },
+  {
+   "n": "Aquilon Grenadier",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 8,
+   "base": "28",
+   "wp": [
+    ["Hot‑shot laspistol", "R", 4, 3, 3, 4, "Range 8\""],
+    ["Melta bomb", "R", 4, 3, 5, 3, "Range 3\", Devastating 3, Heavy (Reposition only), Limited 1, Piercing 2"],
+    ["Fists", "M", 3, 4, 2, 3, ""]
+   ],
+   "ab": [["Grenadier", ["stat"]]],
+   "act": []
+  },
+  {
+   "n": "Aquilon Gunfighter",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 8,
+   "base": "28",
+   "wp": [
+    ["Hot‑shot laspistols (focused)", "R", 4, 3, 3, 4, "Range 8\", Ceaseless, Rending"],
+    ["Hot‑shot laspistols (salvo)", "R", 4, 4, 3, 4, "Range 8\", Salvo"],
+    ["Hot‑shot laspistols (point‑blank)", "M", 4, 3, 3, 4, "Ceaseless"]
+   ],
+   "ab": [["Salvo", []], ["Gunfight", ["dice", "free", "order"]]],
+   "act": []
+  },
+  {
+   "n": "Aquilon Gunner",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 8,
+   "base": "28",
+   "wp": [
+    ["Melta carbine", "R", 4, 3, 6, 3, "Range 6\", Devastating 4, Piercing 2"],
+    ["Plasma carbine (standard)", "R", 4, 3, 4, 6, "Piercing 1"],
+    ["Plasma carbine (supercharge)", "R", 4, 3, 5, 6, "Hot, Lethal 5+, Piercing 1"],
+    ["Fists", "M", 3, 4, 2, 3, ""]
+   ],
+   "ab": [],
+   "act": []
+  },
+  {
+   "n": "Aquilon Marksman",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 8,
+   "base": "28",
+   "wp": [
+    ["Hot‑shot long‑las (concealed)", "R", 4, 2, 3, 3, "Devastating 3, Heavy, Silent, Concealed Position"],
+    ["Hot‑shot long‑las (mobile)", "R", 4, 3, 3, 4, ""],
+    ["Hot‑shot long‑las (stationary)", "R", 4, 2, 3, 3, "Devastating 3, Heavy"],
+    ["Fists", "M", 3, 4, 2, 3, ""]
+   ],
+   "ab": [["Sniper's Vantage", ["weaponrule"]], ["Concealed Position", []]],
+   "act": []
+  },
+  {
+   "n": "Aquilon Precursor",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 8,
+   "base": "28",
+   "wp": [["Hot‑shot laspistol", "R", 4, 3, 3, 4, "Range 8\""], ["Tempestus dagger", "M", 4, 3, 3, 4, "Ceaseless, Lethal 5+"]],
+   "ab": [["Vicious Knife Fighter", ["dice"]], ["Dynamic", ["free"]]],
+   "act": []
+  },
+  {
+   "n": "Aquilon Servo‑Sentry",
+   "apl": 2,
+   "mv": 4,
+   "sv": 3,
+   "w": 10,
+   "base": "40",
+   "wp": [
+    ["Flamer", "R", 4, 2, 3, 3, "Range 8\", Saturate, Torrent 2\""],
+    ["Grenade launcher (frag)", "R", 4, 4, 2, 4, "Blast 2\""],
+    ["Grenade launcher (krak)", "R", 4, 4, 4, 5, "Piercing 1"],
+    ["Hot‑shot volley gun (focused)", "R", 5, 4, 3, 4, "Piercing Crits 1"],
+    ["Hot‑shot volley gun (sweeping)", "R", 4, 4, 3, 4, "Piercing Crits 1, Torrent 1\""]
+   ],
+   "ab": [["Machine", ["limit"]], ["Turret", []]],
+   "act": []
+  },
+  {
+   "n": "Aquilon Trooper",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 8,
+   "base": "28",
+   "wp": [["Hot‑shot lascarbine", "R", 4, 3, 3, 4, ""], ["Fists", "M", 3, 4, 2, 3, ""]],
+   "ab": [["Rapid Insertion", ["free", "gambit"]], ["Swift Landing", ["marker"]]],
+   "act": []
+  }
+ ]
+}

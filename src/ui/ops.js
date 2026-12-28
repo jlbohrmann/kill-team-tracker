@@ -8,11 +8,13 @@ function opActsNow(a, o) {
   if (!opOn() || a.s > 1) return [];
   const apl = actCtx(a, o).apl;
   return opActs(a.s).map(({ d, tac }) => {
-    const c = apOf(a, opActAP(d)),
-      k = opActKey(d.k);
+    const k = opActKey(d.k),
+      c = opAP(a, o, d);
     return { k, n: d.k, c, op: tac ? tacName(a.s) : S.cfg.crit, w: opActWhy(d, a, o) || actWhy(a, o, k, c, apl) };
   });
 }
+/* its AP for this operative */
+const opAP = (a, o, d) => apOf(a, tmCost(a, o, opActKey(d.k), opActAP(d)));
 /* the general "Mission action" is only needed for ops that are not in rules/ops */
 const opGen = a => !opOn() || !opCrit() || (!!PK().tac && !opTac(a.s) && !!tacName(a.s) && a.s < 2);
 const opTacBtn = a =>
@@ -20,10 +22,10 @@ const opTacBtn = a =>
 function opActHtml(a, o) {
   if (a.opt) {
     const T = opTac(a.s),
-      l = ((T && T.act) || []).map(d => ({ d, w: opActWhy(d, a, o) || actWhy(a, o, opActKey(d.k), apOf(a, opActAP(d)), actCtx(a, o).apl) }));
+      l = ((T && T.act) || []).map(d => ({ d, w: opActWhy(d, a, o) || actWhy(a, o, opActKey(d.k), opAP(a, o, d), actCtx(a, o).apl) }));
     return `<div class="box"><h3>Only ${esc(pname(a.s))} looks at the screen now</h3><p class="sm">Your Tac Op: <b>${esc(tacName(a.s))}</b>${ib(opKey(tacName(a.s)), tacName(a.s) + ' reveal')}</p>${
       l.length
-        ? `<div class="acts">${l.map(({ d, w }) => `<button data-a="o:act" data-k="${esc(d.k)}" ${w ? 'disabled' : ''}>${esc(d.k)}<i>${apLab(a, opActAP(d))}</i></button>`).join('')}</div>${l
+        ? `<div class="acts">${l.map(({ d, w }) => `<button data-a="o:act" data-k="${esc(d.k)}" ${w ? 'disabled' : ''}>${esc(d.k)}<i>${apLab(a, opAP(a, o, d))}</i></button>`).join('')}</div>${l
             .filter(x => x.w)
             .map(x => `<p class="hint">${esc(x.d.k)}: ${esc(x.w)}.</p>`)
             .join('')}<p class="hint">The first one reveals your Tac Op.</p>`
@@ -56,7 +58,7 @@ function opCommit(a, o, v) {
   if (a.opp.m != null) e.m = a.opp.m;
   if (v != null) e.v = /^\d+$/.test(v) && !g().ops.flat().some(x => x.id === v) ? +v : v;
   if (d.k === 'Send Data') e.n = opData(e.m);
-  actAdd(opActKey(d.k), apOf(a, opActAP(d)), d.k);
+  actAdd(opActKey(d.k), opAP(a, o, d), d.k);
   a.acts[a.acts.length - 1][7] = opAdd(e);
   if (d.car && !(o.tok || {}).carry) {
     tokCarry(s, o, 1);
@@ -230,6 +232,7 @@ function rdItems() {
     if (gbNpo(s)) return;
     const o = isT(s, 'sanctifiers') && eqHas(s, 'Ecclesiarchy Texts') && frOrator(s);
     if (o) L.push({ k: 'tx' + s, s, n: 'Ecclesiarchy Texts', info: 'fe|sanctifiers|Ecclesiarchy Texts', o });
+    L.push(...hookL('rd', s));
     if (isT(s, 'goremonger') && eqHas(s, 'Bloody Cadaver')) {
       const l = alive(s).filter(x => x.gore != null && (x.gore < 2 || R['cad' + s] === x.id));
       if (l.length) L.push({ k: 'cad' + s, s, n: 'Bloody Cadaver', info: 'fe|goremonger|Bloody Cadaver', l });
@@ -256,11 +259,12 @@ function rdHtml() {
   if (!L.length) return '';
   const B = (v, n, x) => `<button data-a="o:rd" data-k="${q.k}" data-v="${esc(v)}" ${x || ''}>${n}</button>`;
   const val = x =>
-    x.k.startsWith('tx') ? (x.v === 'no' ? 'not used' : x.v === 'yes' ? '+1CP' : 'no CP') : x.k.startsWith('cad') ? (x.v === 'no' ? 'nobody' : (opMan(x.s, x.v) || {}).name + ', Gore Tank +1') : x.k.startsWith('al') ? opMkName(x.i) + ': ' + (x.v === 2 ? 'nobody' : pname(x.v)) : opMkName(x.i) + ': ' + x.v;
+    x.val ? x.val(x.v) : x.k.startsWith('tx') ? (x.v === 'no' ? 'not used' : x.v === 'yes' ? '+1CP' : 'no CP') : x.k.startsWith('cad') ? (x.v === 'no' ? 'nobody' : (opMan(x.s, x.v) || {}).name + ', Gore Tank +1') : x.k.startsWith('al') ? opMkName(x.i) + ': ' + (x.v === 2 ? 'nobody' : pname(x.v)) : opMkName(x.i) + ': ' + x.v;
   let h = '';
   if (q) {
     h = `<div class="box" ${q.s != null ? `style="border-color:${col(q.s)}"` : ''}><h3>${esc(q.n)}${ib(q.info || opKey(q.n), q.n + ' reveal')}</h3>`;
-    if (q.o)
+    if (q.h) h += q.h(B);
+    else if (q.o)
       h += `<h4 class="ask">${askBy(q.s)}: roll 3D6. Below ${q.o.w}, the remaining wounds of ${esc(q.o.name)}, gives 1CP.</h4><div class="row"><button class="pri" data-a="o:rd" data-k="${q.k}" data-v="roll">🎲 Roll 3D6</button></div><div class="row" style="margin-top:8px"><span class="sm mut">or real dice:</span>${B('yes', 'Below ' + q.o.w)}${B('fail', q.o.w + ' or more')}</div><div class="row" style="margin-top:8px">${B('no', 'Do not use it')}</div>`;
     else if (q.l) h += `<h4 class="ask">${askBy(q.s)}: which Goremonger controls the cadaver marker?</h4><p class="sm">Its Gore Tank increases, unless it is within control range of an enemy operative.</p><div class="acts">${q.l.map(o => B(o.id, esc(o.name))).join('')}</div><div class="row">${B('no', 'Nobody')}</div>`;
     else if (q.k.startsWith('al')) h += `<h4 class="ask">Who controls ${esc(opMkName(q.i))}?</h4><div class="acts">${[0, 1].map(s => B(s, esc(pname(s)))).join('')}${B(2, 'Nobody')}</div>`;
@@ -280,7 +284,8 @@ function rdDo(k, v) {
   push();
   G.rd = G.rd || {};
   const R = (G.rd[G.tp] = G.rd[G.tp] || {});
-  if (q.o) {
+  if (q.do) v = q.do(v);
+  else if (q.o) {
     if (v === 'roll') {
       const l = [d6(), d6(), d6()];
       log(`${pname(q.s)}: Ecclesiarchy Texts, 3D6 = ${sum(l)} (${l.join(' + ')})`);
@@ -386,11 +391,12 @@ const depSides = () => (g().ops[1].length || !pve() ? [0, 1] : [0]);
 const depWhy = () => {
   const G = g(),
     w = depSides().filter(s => !(G.dep || [])[s]);
-  if (rvWhy0()) return rvWhy0();
+  const t = hook1('setupWhy');
+  if (t) return t;
   return w.length ? 'Still to confirm that everything is placed: ' + w.map(pname).join(' and ') + '.' : '';
 };
 const depHtml = () =>
-  rvSetup() +
+  hookS('setup') +
   `<div class="box"><h3>Is everything placed?</h3>${depSides()
     .map(s => `<div class="row" style="margin:6px 0">${(g().dep || [])[s] ? `<span class="chip on">✓ ${esc(pname(s))}</span><button class="mini" data-a="o:dep" data-s="${s}">Change</button>` : `<button class="pri" data-a="o:dep" data-s="${s}">${esc(pname(s))}: everything is placed</button>`}</div>`)
     .join('')}</div>`;

@@ -137,6 +137,8 @@ function gearWps(s, t) {
     .map(e => [e[0], e[4]])
     .concat(Object.entries((td && td.xw) || {}))
     .forEach(([k, w]) => {
+      /* its datacard has a better weapon of this name (Tempestus dagger of the Precursor) */
+      if (t && t.wp.some(y => y[0] === w[0] && y[1] === w[1])) return;
       if (own.includes(k)) L.push(w.concat({}));
       /* an eighth field in the data ({}) = no limit */
       else if (w[7] ? eqHas(s, k.slice(2)) : G && G.eq && G.eq[s] && G.eq[s][k] > 0) L.push(w[7] ? w : w.concat({ k: 'eq', n: k }));
@@ -162,6 +164,8 @@ function loadTplWeapon(w) {
   const L = wpsOf(s, o),
     x = L.find(q => q[1] === ty && !wpNo(a, s, o, q)) || L.find(q => q[1] === ty);
   if (x) d[w ? 'dw' : 'aw'] = wpObj(x);
+  /* an operative that cannot retaliate */
+  else if (w && d.mode === 'fight' && t.machine) d.dw = Object.assign(defW(6), { n: 'No retaliation', atk: 0, nd: 0, cd: 0 });
 }
 function wpPick(w) {
   const d = D(),
@@ -221,6 +225,12 @@ function effDmg(p, tw) {
     if (nd >= v) nd--;
     if (c && cd >= v) cd--;
     L.push([n, t + old + ' → ' + nd + '/' + cd]);
+  });
+  hookL('dmg', p, tw, nd, cd).forEach(([n, a, b]) => {
+    const old = nd + '/' + cd;
+    nd -= a;
+    cd -= b;
+    L.push([n, `${b ? 'Dmg' : 'Normal Dmg'} inflicts 1 less: ${old} → ${nd}/${cd}`]);
   });
   if (tw && nXeno() && (nd >= 4 || cd >= 4)) {
     const a = nd,

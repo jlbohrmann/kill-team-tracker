@@ -28,7 +28,7 @@ function crWhy(a, o, k) {
   } else if (a.cr === 0 && /^(fb|fgt)$/.test(k)) return 'no enemy operative is within control range';
   return '';
 }
-const CRAFTER = { rep: 0, dash: 0, fb: 0, 'ua:das': 0, chg: 1, free: null };
+const CRAFTER = { rep: 0, dash: 0, fb: 0, 'ua:das': 0, 'ua:sky': 0, chg: 1, free: null };
 const crAsk = o =>
   `<div class="crq"><h4 class="ask">Is an enemy operative within control range (1") of ${esc(o.name)}?</h4><div class="fch2"><button data-a="at-cr" data-v="0"><b>No</b><span>It can move and shoot.</span></button><button data-a="at-cr" data-v="1"><b>Yes</b><span>It can fight or fall back.</span></button></div></div>`;
 /* what an operative still has to do before its next action: '' = nothing */
@@ -38,6 +38,8 @@ function actOpen(a, o) {
   if (G.dko) return 'First finish the Guardsman Order.';
   if (a.wait) return 'First choose what happens with the operative in reserve.';
   if (blazeDue(a, o)) return 'First roll the Blaze damage.';
+  const tm = tmAsk(a, o);
+  if (tm && (tm.pre || !a.atk)) return tm.w;
   if ((!a.ca || a.int) && !a.ok) return 'First choose the order.';
   if (a.atk) return 'First finish the attack.';
   if (a.d3s && a.d3s.length) return 'First roll the dice above.';
@@ -63,6 +65,8 @@ function actBody(a, o, npoTxt, mid) {
   if (G.dko) return dkoHtml();
   let h = '';
   if (blazeDue(a, o)) return `<h4 class="ask">Blaze token: roll the damage first</h4>${d3Html('Blaze damage', 'blaze')}`;
+  const tq = tmAsk(a, o);
+  if (tq && tq.pre) return a.d3s && a.d3s.length ? d3Act(a) : (a.rpM ? `<p class="sm">${esc(a.rpM)}</p>` : '') + tq.h;
   if (a.blz) h += `<p class="sm"><span class="wtag">Blaze</span> D3 = ${a.blz} damage deducted.</p>`;
   if (!a.ca && o.tok && o.tok.poison && a.bk && a.bk.hurt) h += '<p class="hint"><span class="wtag">Poison</span> 1 damage on activation was deducted automatically.</p>';
   if (X.pl && !a.acts.length) h += frBlazeHtml(a, o);
@@ -75,6 +79,7 @@ function actBody(a, o, npoTxt, mid) {
   if (a.atk) return h + atkHtml(a, o);
   h += doneHtml(a);
   if (a.d3s && a.d3s.length) return h + d3Act(a);
+  if (tq) return h + tq.h;
   if (a.uaPick) return h + uaPickHtml(a, o);
   if (a.opp || a.opt) return h + opActHtml(a, o);
   if (a.jq) return h + jmAsk(o);
@@ -90,7 +95,7 @@ function actBody(a, o, npoTxt, mid) {
     h += `<p class="sm asum"><span>Enemy within control range (1"): <b>${a.cr ? 'yes' : 'no'}</b></span><button class="mini" data-a="at-cr">Change</button></p>${npoSelf(a, o) ? '' : `<h4 class="ask">${a.acts.length ? 'Next action' : 'First action'} of ${esc(o.name)}</h4>`}`;
     h += (npoSelf(a, o) ? npoHtml(a, o) : actsHtml(a, o)) + mineHtml(a, o) + escHtml(a, o) + (mid || '');
     if (X.pl) h += frActHtml(a, o);
-    h += foeActHtml(a, o) + gasHtml(a) + rvAmbush(a, o);
+    h += foeActHtml(a, o) + hookS('foe', a, o) + gasHtml(a) + rvAmbush(a, o);
     h += ffPloys(a);
   }
   if (a.cr != null && npoSelf(a, o) && npoNext(a, o)) return h;
@@ -116,6 +121,7 @@ function uaPickHtml(a, o) {
    at  moment: act = before or after an own action, start = before the first one, ca = when the player would counteract, inc = own operative incapacitated;
        in an attack (dice/attack.js): target, atk, def, res (damage of a shot), roll, roll2 (all dice final), strike (damage of a fight)
    by  a = the attacker uses it, d = the player whose operative is attacked; without by: both
+   out in res and strike the side that inflicts the damage uses it, otherwise the one that suffers it
    m   s = only when shooting, f = only when fighting;   if(a, o) = reason against it, '' = possible
    A ploy that is not listed (teams entered by hand) can be used at any time in the Ploys tab.
    A reaction of a killzone, such as Guard after an enemy action in close quarters, would be one more moment here. */
@@ -185,7 +191,7 @@ function rxPloys(G, t) {
     );
 }
 /* the damage prompts only make sense for the side that suffers it */
-const rxFits = (s, n) => momFor(momOf(s, n)) && (!/res|strike/.test(momOf(s, n).at) || s === atkVictim());
+const rxFits = (s, n) => momFor(momOf(s, n)) && (!/res|strike/.test(momOf(s, n).at) || (s === atkVictim()) !== !!momOf(s, n).out);
 function rxHtml() {
   const q = rxList()[0];
   if (!q) return '';
@@ -263,6 +269,7 @@ function ployFx(s, n, back) {
     a.bstr = 1;
     harmAsk('bstr', s, o);
   }
+  tmRun('ploy', s, n, back, a, o);
   const p = (G.pend || []).find(q => q.k === 'ploy' && q.s === s && q.n === n);
   if (p && !back && n === 'In Death, Atonement') {
     G.pend.splice(G.pend.indexOf(p), 1);
@@ -436,6 +443,7 @@ function actDrop(i) {
   a.acts.splice(i, 1);
   if (POSMV.includes(x[0])) posMove(actOp(), -1);
   if (x[0] === 'fb') delete actOp().fbTP;
+  tmRun('undid', a, actOp(), x);
 }
 /* a new action is entered: what it does to the control range */
 function actAdd(k, c, n) {
@@ -446,4 +454,5 @@ function actAdd(k, c, n) {
   a.endQ = 0;
   a.uaM = a.sgvl = '';
   if (POSMV.includes(k)) posMove(actOp());
+  tmRun('did', a, actOp(), k, a.acts[a.acts.length - 1]);
 }

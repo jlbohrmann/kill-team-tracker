@@ -27,6 +27,13 @@ const TEXT = {
     'Cult Icon': 'control of markers, decided on the table',
     'Defend the Faith': 'in range of the Sermon while it controls a marker: the same control, see Ministorum Sermon',
   },
+  'tempestus-aquilons': {
+    'Grav‑Chute': 'movement on terrain',
+  },
+  'vespid-stingwings': {
+    Fly: 'movement over terrain',
+    'Accelerant Stimulant': 'movement on the table',
+  },
   equipment: {
     'Razor Wire': 'terrain on the table',
     'Comms Device': 'range of support rules on the table',
@@ -46,6 +53,8 @@ const TEXT = {
 /* official token -> its name in the tracker, when it is another one */
 const TOKENS = {
   raveners: { 'Poison token': 'Ravener Poison' },
+  'tempestus-aquilons': { 'Drop marker': 'Drop Marker 1' },
+  'vespid-stingwings': { 'Neutron Fallout marker': 'Neutron Fallout Marker 1' },
   goremonger: { 'Gore Tank token (full)': 'Gore Tank', 'Gore Tank token (half)': 'Gore Tank' },
 };
 const same = (a, b) => {
@@ -93,7 +102,7 @@ module.exports = {
       one(x.key, x.name, f ? f.fac.concat(f.ploys, f.eq, f.ops.flatMap(o => (o.ab || []).concat(o.act || []))).map(r => r[0]) : x.fac.concat(x.ploys.map(p => p[0]), x.eq, x.ops.flatMap(o => o.ab.concat(o.act))), HOW.team);
       if (!f) return;
       const have = x.tokens.map(y => y.n).concat(x.markers, x.once); // equipment once per Turning Point is marked as used in its tab
-      f.tokens.forEach(n => {
+      f.tokens.filter(n => n !== 'Skytorch marker').forEach(n => { // it only marks the old place while the operative is moved
         const alias = (TOKENS[x.key] || {})[n];
         t.check(have.some(y => same(y, alias || n)), 'tokens.missing', `${x.name}: the official ${/marker/i.test(n) ? 'marker' : 'token'} "${n}" cannot be shown`, n);
       });

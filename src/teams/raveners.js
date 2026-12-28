@@ -308,6 +308,10 @@ addTeam('raveners', {
     gambit: s => (isRv(s) ? rvGambit(s) : ''),
     active: rvActHtml,
     start: rvStart,
+    ini: s => rvSenses(s),
+    setup: () => rvSetup(),
+    setupWhy: () => rvWhy0(),
+    end: rvLost,
     click: rvClick,
   },
 });
@@ -403,16 +407,8 @@ function rvSynapse(s, r) {
   toast(t);
   gmUse(s, 'syn');
 }
-/* ---------- Heightened Senses: once per battle the own dice of the initiative roll-off again, before any initiative card ---------- */
-function rvSenses() {
-  const G = g(),
-    d = (G.ro && G.ro.d) || [];
-  if (G.step !== 'init' || d[0] == null || d[1] == null || G.ro.cd) return '';
-  return [0, 1]
-    .filter(s => isRv(s) && !gbNpo(s) && eqHas(s, 'Heightened Senses') && !(G.hs || [])[s] && G.ops[s].some(o => o.ug && !o.inc))
-    .map(s => `<div class="row nwr" style="margin:8px 0"><button data-a="f:hs" data-s="${s}">${esc(pname(s))}: Heightened Senses, re-roll the ${d[s]}</button>${nib('Heightened Senses', s)}</div><p class="hint">Only if an enemy operative is within 5" of your Tunnel.</p>`)
-    .join('');
-}
+/* Heightened Senses: once per battle the own dice of the initiative roll-off again */
+const rvSenses = s => isRv(s) && eqHas(s, 'Heightened Senses') && g().ops[s].some(o => o.ug && !o.inc) && ['Heightened Senses', 'Only if an enemy operative is within 5" of your Tunnel.'];
 /* ---------- an activation begins ---------- */
 function rvStart(a, o) {
   if (a.ca) return;
@@ -639,19 +635,6 @@ function rvClick(k, t) {
       log(`${pname(s)}: Tunnel marker ${G.tun[s]}`);
       gmUse(s, 'tun');
       return true;
-    case 'hs': {
-      if (!rvSenses()) return false;
-      push();
-      const v = G.ro.d[s];
-      G.hs = G.hs || [0, 0];
-      G.hs[s] = 1;
-      G.ro.d[s] = d6();
-      log(`${pname(s)}: Heightened Senses, ${v} re-rolled → ${G.ro.d[s]}`);
-      if (G.rollWin != null) setRollWin(null);
-      G.ro.c = null;
-      roApply();
-      return true;
-    }
     case 'pord':
       if (!o || !a.ca || a.acts.length) return false;
       push();

@@ -7,7 +7,7 @@ const ordSym = v =>
     : `<svg class="osym oC" viewBox="0 0 24 24" role="img" aria-label="Conceal"><title>Conceal</title><path d="M12 2l8.5 3v6.5c0 5-3.5 8.5-8.5 10.5-5-2-8.5-5.5-8.5-10.5V5z"/><path d="M7.5 12h9"/></svg>`;
 const isInj = o => (!o.inc || isLast(o)) && o.w < o.mw / 2;
 /* an injured operative moves 2" less unless a rule ignores that */
-const moveIgnored = (s, o) => !!(o.nem && ((o.nem.tr || []).includes('tenacious') || o.nem.alg === 'TYRANID')) || (isTeamOp(o) && !!injIgn(s));
+const moveIgnored = (s, o) => (isTeamOp(o) && !!hook1('noMove', s)) || !!(o.nem && ((o.nem.tr || []).includes('tenacious') || o.nem.alg === 'TYRANID')) || (isTeamOp(o) && !!injIgn(s));
 const noFear = s => isT(s, 'angel-of-death') && ployOn(s, 'And They Shall Know No Fear');
 /* rule of this team that ignores the changes from being injured, '' if none */
 const injIgn = s =>
@@ -15,7 +15,7 @@ const injIgn = s =>
 const hpBar = o =>
   `<div class="hp${isInj(o) ? ' inj' : ''}" role="img" aria-label="${o.w} of ${o.mw} wounds"><i style="width:${Math.max(0, (o.w / o.mw) * 100)}%"></i><b>${o.w}/${o.mw}</b></div>`;
 function opState(o) {
-  return o.inc ? 'incapacitated' : o.esc ? 'escaped' : o.res ? 'in reserve' : o.ug ? 'underground' + (o.st === 'X' ? ', expended' : '') : o.st === 'X' ? 'expended' : 'ready';
+  return o.inc ? 'incapacitated' : o.esc ? 'escaped' : o.res ? 'in reserve' : o.ug ? 'underground' + (o.st === 'X' ? ', expended' : '') : o.abv ? 'above' + (o.st === 'X' ? ', expended' : '') : o.st === 'X' ? 'expended' : 'ready';
 }
 /* APL, Move, Save and behaviour as they are now */
 function opStats(s, o) {

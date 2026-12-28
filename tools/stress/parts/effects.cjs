@@ -87,7 +87,7 @@ class Situation {
           isAtt = i === att,
           row = isAtt ? wa : wb,
           w = row ? R.weapon(row) : { n: '', x: [], r: {} };
-        const mods = this.mods(own, { foeHurt: this.info[1 - i].w < (own ? this.fop : this.op).w, team: own ? e.team : foe.team, op: own ? e.op : foe.op, att: isAtt, def: !isAtt, shoot: this.shoot, fight: !this.shoot, w, tactics: own ? this.tactics : this.ftactics, moved: isAtt && (e.act || []).some(a => /^(chg|fb|rep)$/.test(a)), foeTok: (own ? e.foeTok : e.tok) || {} }, effect);
+        const mods = this.mods(own, { c: this.c, acts: (isAtt && e.act && [].concat(e.act)) || [], foeHurt: this.info[1 - i].w < (own ? this.fop : this.op).w, team: own ? e.team : foe.team, op: own ? e.op : foe.op, att: isAtt, def: !isAtt, shoot: this.shoot, fight: !this.shoot, w, tactics: own ? this.tactics : this.ftactics, moved: isAtt && (e.act || []).some(a => /^(chg|fb|rep)$/.test(a)), foeTok: (own ? e.foeTok : e.tok) || {} }, effect);
         return { w, stat: (own ? this.op : this.fop).w, injured: this.info[i].injured, save: +(own ? this.op : this.fop).sv || parseInt((own ? this.op : this.fop).sv, 10), wounds: this.info[i].w, mods, assist: (this.c.assist || [0, 0])[isAtt ? 0 : 1] };
       };
     return { att: side(att), def: side(1 - att), c: this.c, dice };
@@ -158,7 +158,7 @@ function enemies(t, e) {
     if (e.reroll && e.mode === 'fight' && o.k === 'rvpr') return; // Neuropredatory Crest: no re-rolls against it
     if (w && e.reroll && e.mode === 'shoot' && /Piercing [23]/.test(w[6])) return; // with a cover save no dice are left to re-roll
     if (w && /Heavy/.test(w[6]) && e.act) return;
-    if (w && /Detonate/.test(w[6])) return; // only after the Mine marker was placed
+    if (w && /Detonate|Skytorch/.test(w[6])) return; // only after the Mine marker was placed; only for Skytorch Assault
     if (o.k === 'cher' && e.mode === 'shoot' && e.role === 'att') return; // can hardly be selected as a target
     L.push({ team: x.key, op: o.k, w });
   })));

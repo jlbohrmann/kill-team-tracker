@@ -8,10 +8,10 @@ const EXCL = {
   pick: ['place'],
 };
 const ACTN = { rep: 'Reposition', dash: 'Dash', fb: 'Fall Back', chg: 'Charge', sht: 'Shoot', fgt: 'Fight', pick: 'Pick Up Marker' };
-/* Dash and Spray contains a free Dash and a free Shoot */
+/* Dash and Spray contains a free Dash and a free Shoot, Skytorch Assault a free Reposition and a free Shoot */
 /* Door Fight is treated as a Fight action */
 const sameAct = (x, k) => x === k || (/^(fgt|door)$/.test(x) && /^(fgt|door)$/.test(k));
-const didAct = (a, k) => a.acts.some(x => sameAct(x[0], k) || (x[0] === 'ua:das' && (k === 'dash' || k === 'sht')));
+const didAct = (a, k) => a.acts.some(x => sameAct(x[0], k) || (x[0] === 'ua:das' && (k === 'dash' || k === 'sht')) || (x[0] === 'ua:sky' && (k === 'rep' || k === 'sht')));
 /* An action that was stopped before it was performed (Commanding Declamation) is an entry 'no:' + key in G.act.acts:
    its AP are spent, and it is impossible for the rest of the activation */
 const stopKey = x => (x.k === 'pbar' ? 'rep' : (x.u ? 'ua:' : '') + x.k);
@@ -67,6 +67,8 @@ const isWrth = x => /\bWreathed\b/.test(x[6] || '');
 function wpWhy(a, o, x) {
   if (!a || x[1] !== 'R') return '';
   if (dkWpWhy(a, o, x)) return dkWpWhy(a, o, x);
+  const tm = hook1('wpWhy', a, o, x);
+  if (tm) return tm;
   if (a.cr === 1 && !isWrth(x)) return CRWHY;
   if (o.order === 'C' && !/\bSilent\b/.test(x[6] || '')) return 'Conceal order: only Silent weapons';
   const hv = heavyOf(x[6]);
@@ -88,6 +90,8 @@ function actWhy(a, o, k, c, apl, twice) {
   if (stopped(a, k)) return STOP;
   if (lastWhy(a, k)) return lastWhy(a, k);
   if (o.ug) return UGWHY;
+  const tm = tmActWhy(a, o, k);
+  if (tm) return tm;
   /* its Burrow action was free */
   if (a.ca && a.bur && rvMis({ acts: [[k]] })) return 'not after the free Burrow';
   if (didAct(a, k) && !twice) return 'already performed';
@@ -139,7 +143,8 @@ function actsNow(a, o) {
     .concat(uaOf(a.s, o).map(([k, n]) => ({ k, n, c: apOf(a, uaCost(a, k)), u: 1, t: UTX[k], i: 'ua|' + k, w: uaWhy(a, o, k) || (ap + apOf(a, uaCost(a, k)) > X.apl ? (a.int ? 'only one free action' : 'not enough AP') : '') })))
     .concat(eaList(a, o, X.apl))
     .concat(opActsNow(a, o))
-    .map(x => (o.ug && !x.w && !/^(bur|lun)$/.test(x.k) ? Object.assign(x, { w: UGWHY }) : x));
+    .map(x => (o.ug && !x.w && !/^(bur|lun)$/.test(x.k) ? Object.assign(x, { w: UGWHY }) : x))
+    .map(x => (x.w ? x : Object.assign(x, { w: tmActWhy(a, o, stopKey(x)) })));
 }
 /* only what is possible now; everything else is named under "Why not?" */
 function actsHtml(a, o) {

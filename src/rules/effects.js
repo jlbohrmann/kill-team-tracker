@@ -47,6 +47,7 @@ function aplFx(a, o) {
   if (a && a.gas) L.push(['E', 'Gas Bombardment', -1, 'while it is within 3" of the Gas marker']);
   if (o.incv) L.push(['A', o.incvN || 'Incentivise', 1, 'until the end of its next activation']);
   if (a && a.blzA) L.push(['R', 'Blaze', -1, 'until the end of this activation']);
+  L.push(...hookL('apl', a, o));
   Object.keys(o.ape || {}).forEach(k => L.push([APE[k][1], APE[k][0], -1, 'until the end of its next activation']));
   return L;
 }
@@ -59,7 +60,7 @@ const moveNow = (s, o, mv) => Math.min(mv, Math.max(4, mv - (isInj(o) && !moveIg
 /* strategy ploys that act on the opponent's operatives; Nurglings is tracked with the APL buttons */
 const SPFOE = { Contagion: 1, Nurglings: 0 };
 /* firefight ploys that still matter after the moment they are used */
-const FPLAST = ['Shock Assault', 'Wrath of Vengeance', 'Unbridled Aggression', 'Gorethirst', 'Lacerate Flesh', 'Slithering Evasion', 'In Life, Shame'];
+const FPLAST = ['Shock Assault', 'Wrath of Vengeance', 'Unbridled Aggression', 'Gorethirst', 'Lacerate Flesh', 'Slithering Evasion', 'In Life, Shame', 'Tempestus Exemplars', 'Progena'];
 /* only until the end of the attack they are used in. Sickening Resilience belongs to the operative that is hit: G.act.sick */
 const FPATK = ['Shock Assault', 'Unbridled Aggression'];
 /* effects on this one operative right now: {c kind, n name, t text, bad = to its disadvantage, k key of the info pop-up} */
@@ -83,6 +84,7 @@ function fxOwn(s, o) {
   if (o.ammoTP === G.tp) L.push({ c: 'E', n: 'Ammo Resupply', t: 'one attack dice can be re-rolled whenever it shoots with a weapon of its datacard, until the next Turning Point', sh: '', k: 'eq|ammo' });
   if (nAmb(s, o)) L.push({ c: 'M', n: 'Ambush Advantage', t: 'set up this Turning Point: its weapons have Accurate 1', sh: 'Accurate 1' });
   if (rvSlow(s, o)) L.push({ c: 'R', n: 'Burrow', t: 'Move −2" after it was set up on the Tunnel, until the end of this activation or counteraction', sh: '', bad: 1 });
+  L.push(...hookL('fx', s, o));
   if (a && a.fury) L.push({ c: 'R', n: 'Fury', t: 'two Fight actions this activation, the second one is free', sh: '' });
   if (a && a.rage) L.push({ c: 'R', n: 'Rage', t: '+1 Atk for its melee weapons for this Fight action', sh: '+1 Atk' });
   const at = G.act && G.act.atk,

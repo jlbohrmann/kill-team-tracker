@@ -93,7 +93,13 @@ const NEW = {
           S.g.used[0][S.cfg.p[0].ploys.find(x => x.n === M.ploy).id] = 1;
         }
         /* Tunnel marker 0 is there from the set-up on, 1-4 and the Gas marker exist after their gambit */
-        if (M.ask && M.on && M.k !== 'tun0') {
+        /* Drop markers and Neutron Fallout markers: numbers of those in play */
+        if (/^(drop|fal)/.test(M.k)) {
+          S.g.aqMk = S.g.falN = null;
+          bad(!tmkDefs(0).some(x => x.k === M.k), M.k + ': offered too early');
+          S.g.aqMk = [[1, 2], []];
+          S.g.falN = [8, 0];
+        } else if (M.ask && M.on && M.k !== 'tun0') {
           S.g.tun = S.g.gasTP = null;
           bad(!tmkDefs(0).some(x => x.k === M.k), M.k + ': offered too early');
           S.g.tun = [4, 4];

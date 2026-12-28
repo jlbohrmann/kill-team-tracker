@@ -28,6 +28,7 @@ function ployWays(s, x) {
   const has = k => alive(s).some(o => o.tpl === k),
     own = !!a && a.s === s;
   if (x.n === 'Contagion' && isT(s, 'plague-marines') && has('icon')) L.push({ k: 'icon', n: x.n + ': Icon Bearer in enemy territory', c: 0 });
+  L.push(...hookL('ways', s, x));
   if (!isT(s, 'angel-of-death')) return L;
   const hero = has('cap') && (G.hlTP || {})[s] !== G.tp;
   if (x.n === 'Combat Doctrine') {
@@ -52,12 +53,13 @@ const wayBtns = (s, x) =>
   ployWays(s, x)
     .map(w => {
       const why = ployWhy(s, x, w);
-      return `<span class="pw"><button data-a="ploy" data-s="${s}" data-id="${esc(x.id)}" data-w="${wayId(w)}" title="${esc(why || plk(s, x))}" ${why ? 'disabled' : ''}>${esc(w.n)}<i>${w.c}CP</i></button>${nib({ dw: 'Doctrine Warfare', hl: 'Heroic Leader' }[w.k] || x.n, s)}</span>`;
+      return `<span class="pw"><button data-a="ploy" data-s="${s}" data-id="${esc(x.id)}" data-w="${wayId(w)}" title="${esc(why || plk(s, x))}" ${why ? 'disabled' : ''}>${esc(w.n)}<i>${w.c}CP</i></button>${nib({ dw: 'Doctrine Warfare', hl: 'Heroic Leader', cmn: 'Commune', tv: 'Tempestus Veteran' }[w.k] || x.n, s)}</span>`;
     })
     .join('');
 /* the ploy was used in this way (on) or is taken back */
 function wayMark(s, x, w, on) {
   const G = g();
+  tmRun('way', s, x, w, on);
   if (w.k === 'hl') (G.hlTP = G.hlTP || {})[s] = on ? G.tp : 0;
   if (!w.v) return;
   if (on) G.pch[s][x.n] = w.v;

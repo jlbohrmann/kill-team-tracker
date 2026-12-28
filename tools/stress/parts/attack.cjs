@@ -13,8 +13,8 @@ const TACTICS = ['Aggressive', 'Dueller', 'Resolute', 'Stealthy', 'Mobile', 'Har
 const ALIAS = { 'Sanctification Orbs': 'Doused' };
 const ACTN = { chg: 'Charge', rep: 'Reposition', dash: 'Dash' };
 
-const teams = ['angel-of-death', 'plague-marines', 'goremonger', 'sanctifiers'];
-/* teams that are added later: one part for all of them together, found when the page is open */
+const teams = ['angel-of-death', 'plague-marines', 'goremonger', 'sanctifiers', 'raveners', 'death-korps', 'tempestus-aquilons', 'vespid-stingwings'];
+/* teams that are added later: one part for all of them together, found when the page is open (add their names above to play them side by side) */
 module.exports.parts = teams.concat('').map(team => ({
   name: 'attack ' + (team || 'other teams'),
   what: team ? 'complete attacks of this team with everything that is always on; wounds, tokens and statuses afterwards' : 'the same for teams that were added later',
@@ -42,6 +42,7 @@ async function attacks(t, app, me, all) {
         tactics = [two(), two()];
       await app.run('start', { teams: [me.key, foe.key], rosters: [ros, fr], tactics }, 'fire');
       for (const op of ops) for (const w of op.wp) {
+        if (/Skytorch/.test(w[6])) continue; // not for the Shoot action, only for Skytorch Assault: played in stories/vespids.cjs
         /* every operative is a target sooner or later */
         const k = [...new Set(fr)].sort((a, b) => (used[foe.key + a] || 0) - (used[foe.key + b] || 0))[0],
           fop = foe.ops.find(o => o.k === k);

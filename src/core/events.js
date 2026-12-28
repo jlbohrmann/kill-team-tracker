@@ -520,6 +520,7 @@ function usePloy(s, id, wid) {
   if (pl.n === 'Gorethirst') G.gth = { s, tp: G.tp };
   log(pname(s) + (fr === 'sc' ? ' uses the scouting ploy: ' : ' uses ') + (w && w.v ? pl.n + ', ' : '') + (w ? w.n : pl.n) + ' (' + cost + 'CP)');
   if (pl.t !== 'S') return ployFx(s, pl.n);
+  tmRun('ploy', s, pl.n, 0);
   if (G.step !== 'gambit') return;
   const X = plx(s, pl.n) || {};
   if ((X.ch || X.pick) && !(w && w.v)) gbG().w = { s, n: pl.n };

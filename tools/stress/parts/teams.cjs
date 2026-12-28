@@ -430,7 +430,10 @@ const KORPS = [
     s.ok(!(await has(s, 'dir')), 'Directive after Second in Command');
   }],
 ];
-const GROUPS = { raveners: [RAVENERS, 'stories about the Raveners'], 'death-korps': [KORPS, 'stories about the Death Korps'] };
+const HELP = { gam, again, btn, has },
+  AQUILONS = require('../stories/aquilons.cjs')(HELP),
+  VESPIDS = require('../stories/vespids.cjs')(HELP);
+const GROUPS = { raveners: [RAVENERS, 'stories about the Raveners'], 'death-korps': [KORPS, 'stories about the Death Korps'], 'tempestus-aquilons': [AQUILONS, 'stories about the Tempestus Aquilons'], 'vespid-stingwings': [VESPIDS, 'stories about the Vespid Stingwings'] };
 module.exports.parts = Object.entries(GROUPS).map(([g, [stories, what]]) => ({
   name: 'teams ' + g,
   what,
@@ -438,4 +441,4 @@ module.exports.parts = Object.entries(GROUPS).map(([g, [stories, what]]) => ({
     await tell(t, await t.app(), stories, 'teams');
   },
 }));
-module.exports.stories = RAVENERS.concat(KORPS);
+module.exports.stories = RAVENERS.concat(KORPS, AQUILONS, VESPIDS);

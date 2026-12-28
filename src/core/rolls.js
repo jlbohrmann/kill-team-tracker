@@ -54,7 +54,7 @@ function rollOffHtml() {
   if (c)
     return (
       h +
-      rvSenses() +
+      iniRr() +
       `<h4 class="ask">${askBy(c.t)}: play an initiative card or pass?</h4><div class="acts">${roCards(c.t)
         .map(k =>
           k === 'rr'
@@ -63,7 +63,7 @@ function rollOffHtml() {
         )
         .join('')}<button class="pri" data-a="ro-pass">Pass</button></div><p class="hint">You alternate until both pass in succession. Team rules for the roll-off come before the cards.</p>`
     );
-  h += rvSenses();
+  h += iniRr();
   return h + (done ? '' : `<p class="hint">With real dice: ${PK().cards && init ? 'roll, play your initiative cards in turn, then ' : ''}tap the winner below.</p>`);
 }
 /* roll-off with real dice: the cards that were played are ticked afterwards */

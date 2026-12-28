@@ -37,6 +37,9 @@ const TSYM = {
   cross: () => '<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" fill="currentColor"/>',
   eye: () => '<path d="M2 12c5-8 15-8 20 0-5 8-15 8-20 0z"/><circle cx="12" cy="12" r="3" fill="currentColor"/>',
   hole: () => '<ellipse cx="12" cy="14" rx="9" ry="5.500" fill="currentColor"/><path d="M4 9l3-3M12 6.500V2.500M20 9l-3-3"/>',
+  chute: () => '<path d="M2.5 10.5a9.500 8 0 0 1 19 0z" fill="currentColor"/><path d="M2.5 10.500L12 21.500l9.500-11M8.500 10.500L12 21.500l3.500-11"/>',
+  atom: () => '<circle cx="12" cy="12" r="2.600" fill="currentColor"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/>',
+  wing: () => '<path d="M12 13C10 6 5 3 2 4c0 5 4 9 10 9zM12 13c2-7 7-10 10-9 0 5-4 9-10 9z" fill="currentColor"/><path d="M12 11v10"/>',
   cloud: () => '<path d="M7 19a4.8 4.8 0 0 1-.6-9.5A6 6 0 0 1 17.7 8.5 5.3 5.3 0 0 1 17 19z" fill="currentColor"/>',
 };
 /* Tokens on operatives. Key = team slug, '*' = every team. Fields of an entry:

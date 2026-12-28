@@ -87,6 +87,7 @@ function unPloy(s, id) {
   if (x.n === 'Wrath of Vengeance' && G.act) delete G.act.wr;
   if (G.step === 'gambit' && x.t === 'S') gbBack(s);
   if (x.t === 'F') ployFx(s, x.n, 1);
+  else tmRun('ploy', s, x.n, 1);
   log(pname(s) + ' takes back ' + x.n + (pd.c ? ' (' + pd.c + 'CP refunded)' : ''));
 }
 /* an activation without any action yet can be cancelled, unless a question that came with its start (Grandfather's Blessing) is answered */
@@ -102,6 +103,7 @@ function unAct() {
   ['order', 'mania', 'optics', 'incv', 'ape', 'mir'].forEach(k => (b[k] === undefined ? delete o[k] : (o[k] = b[k])));
   delete o.incvA;
   if (b.res) o.res = 1;
+  tmRun('unact', a, o);
   if (b.hurt) o.w = Math.min(o.mw, o.w + b.hurt);
   if (b.skip != null) G.skip = b.skip;
   if (b.pend) G.pend = (G.pend || []).filter(p => !b.pend.includes(p.id));

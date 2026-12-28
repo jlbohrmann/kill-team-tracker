@@ -113,7 +113,7 @@ function frRage() {
 }
 function atkOf(p) {
   const w = D()[p];
-  return (+w.atk || 0) + fm(p === 'aw' ? 0 : 1, 'atk') + (p === 'aw' && frRage() ? 1 : 0) + rvAtk(p === 'aw' ? 0 : 1, w);
+  return (+w.atk || 0) + fm(p === 'aw' ? 0 : 1, 'atk') + (p === 'aw' && frRage() ? 1 : 0) + rvAtk(p === 'aw' ? 0 : 1, w) + sum((FRM ? [] : hookL('atk', p === 'aw' ? 0 : 1, w, dOp(p === 'aw' ? 0 : 1))));
 }
 function frNotes(side) {
   if (FRM) return fmNotes(side);
@@ -121,7 +121,7 @@ function frNotes(side) {
     w = side ? d.dw : d.aw,
     s = side ? d.ds : d.as,
     o = dOp(side),
-    L = tmNotes(side, o, w);
+    L = tmNotes(side, o, w).concat(hookL('hit', side, o, w).map(x => x.slice(1)));
   if (d.mode === 'fight') {
     if (ctO(s, o, 'Aggressive') && !w.r.ren) L.push(['Aggressive (Chapter Tactic)', 'Melee weapons have Rending']);
     if (!side && frRage()) L.push(['Rage (Sanguavitae)', '+1 Atk for this Fight action']);
@@ -141,7 +141,7 @@ function frNotes(side) {
 function abGren(side) {
   const d = D(),
     o = dOp(side);
-  return !side && d.mode === 'shoot' && !!o && /^(aig|bomb)$/.test(o.tpl) && /grenade/i.test(d.aw.n || '');
+  return !side && d.mode === 'shoot' && !!o && /^(aig|bomb|aqgr)$/.test(o.tpl) && /grenade/i.test(d.aw.n || '');
 }
 function abBlight(p) {
   const d = D();
@@ -162,7 +162,9 @@ function abBrut(tw) {
 }
 function frStealth(cs, cc, n, vimp) {
   const d = D(),
-    o = dOp(1);
+    o = dOp(1),
+    tm = d.mode === 'shoot' && cs + cc && hook1('saves', cs, cc, n);
+  if (tm) return tm;
   if (d.mode === 'shoot' && cs + cc && rvChro()) {
     if (vimp) return { cs, cc, l: ['Chromatospore Camouflage', 'Not cumulative with improved cover saves from Vantage terrain'] };
     return cs + cc < n ? { cs: cs + 1, cc, l: ['Chromatospore Camouflage', '1 additional cover save'] } : null;
@@ -186,7 +188,9 @@ function frStealth(cs, cc, n, vimp) {
 }
 function abCherub() {
   const d = D(),
-    c = condNow();
+    c = condNow(),
+    tm = d.mode === 'shoot' && hook1('hide', c);
+  if (tm) return tm;
   if (!abO(1, 'cher') || d.mode !== 'shoot' || c.tord !== 'C' || c.cover === 'none' || c.near2) return null;
   return ['Cherub', 'With a Conceal order and in cover it cannot be selected as a valid target (except within 2")'];
 }
@@ -215,7 +219,7 @@ function frResol(s) {
 function frApl(a, o) {
   if (ctO(a.s, o, 'Resolute')) return o.apl;
   /* core rules: never more than 1 above or below the normal APL */
-  const v = sum(aplFx(a, o).map(x => x[2]));
+  const v = sum(aplFx(a, o).map(x => x[2]).filter(x => x > 0 || !hook1('noApl', a, o)));
   return Math.max(0, o.apl + Math.max(-1, Math.min(1, v)));
 }
 /* the second Fight action is free: Fury, or Merciless Castigation right after the first one if nobody was incapacitated in it */
@@ -225,6 +229,8 @@ function frFgt2(a, o) {
   return (!!a.fury) || (!!o && o.tpl === 'pers' && !a.ca && !a.fgx && a.acts[a.acts.length - 1] === l[0]);
 }
 function frCost(a, o, k, c) {
+  const tm = tmCost(a, o, k, c);
+  if (tm !== c) return tm;
   if (k === 'fb' && a.sli) return Math.max(0, c - 1);
   if (k === 'fb' && ctO(a.s, o, 'Mobile')) return Math.max(0, c - 1);
   return k === 'fgt' && frFgt2(a, o) ? 0 : c;
@@ -236,6 +242,7 @@ function frTwice(a, k) {
   if (n(k) !== 1) return false;
   const o = g().ops[a.s].find(x => x.id == a.id);
   if (k === 'fgt' && frFgt2(a, o)) return true;
+  if (hook1('twice', a, o, k)) return true;
   if (astartes(a.s) && tdOf(a.s).ast.fgt) return k === 'fgt' && isTeamOp(o);
   return astartes(a.s) && n(k === 'sht' ? 'fgt' : 'sht') < 2;
 }
@@ -362,7 +369,7 @@ function frOptF(w) {
 /* setup */
 function ctSel(i) {
   const p = S.cfg.p[i];
-  if (!isT(i, 'angel-of-death')) return '';
+  if (!isT(i, 'angel-of-death')) return hookS('sel', i);
   const o = v =>
     `<option value="">Select …</option>${Object.keys(CTX)
       .map(x => `<option ${v === x ? 'selected' : ''}>${esc(x)}</option>`)
@@ -378,7 +385,7 @@ function frProblem() {
   for (const i of [0, 1]) {
     const p = S.cfg.p[i];
     if (isT(i, 'angel-of-death') && (!p.ct1 || !p.ct2)) return 'Select the Chapter Tactics for ' + pname(i) + '.';
-    if (!lateSel() && ctVetWhy(i)) return ctVetWhy(i);
+    if (!lateSel() && (ctVetWhy(i) || hook1('selWhy', i))) return ctVetWhy(i) || hook1('selWhy', i);
   }
   return '';
 }
@@ -389,7 +396,7 @@ function frCtTxt(s) {
 function onFrField(t) {
   const k = t.dataset.fr,
     C = S.cfg;
-  if (/^ct[12v]$/.test(k)) C.p[+t.dataset.i][k] = t.value;
+  if (/^(ct[12v]|cmn)$/.test(k)) C.p[+t.dataset.i][k] = t.value;
   save();
   render();
 }
