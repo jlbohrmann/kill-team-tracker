@@ -53,7 +53,7 @@ const eaOwn = (o, X) => (X.own || []).includes(o.tpl);
 /* does this operative have the action at all? */
 function eaHas(s, o, X) {
   if (!isTeamOp(o) || (X.not || []).includes(o.tpl) || (X.uni && (tplOf(s, o) || {}).solo)) return false;
-  return X.eq ? X.eq in ((g().eq || [])[s] || {}) : frOn() && (eaOwn(o, X) || onceEq(s, X.tp));
+  return X.eq ? X.eq in ((g().eq || [])[s] || {}) : (eaOwn(o, X) || onceEq(s, X.tp));
 }
 /* reason why it is impossible now, '' = possible */
 function eaWhy(a, o, k, apl) {

@@ -12,7 +12,7 @@ const TMP = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'ktstuck-')), 'page.
 fs.writeFileSync(TMP, page0.replace(HOOK, () => 'window.__ev = s => eval(s);\n' + HOOK));
 const op = (id, name, tpl) => ({ id, name, tpl, w: 8, apl: 2 });
 const cfg = (mode, x) => ({
-  mode, pack: 'ao26', kz: 'volkus', layout: '', crit: '', mission: 'breach', fr: true, abl: true, secret: false, ok: [false, false], nst: [1, 1], nv: 'strat', nm: 'jo1', amb1: 12, nnpo: [{ k: 'guardian' }, { k: 'guardian' }],
+  mode, pack: 'ao26', kz: 'volkus', layout: '', crit: '', mission: 'breach', secret: false, ok: [false, false], nst: [1, 1], nv: 'strat', nm: 'jo1', amb1: 12, nnpo: [{ k: 'guardian' }, { k: 'guardian' }],
   nem: [0, 1].map(() => (mode === 'nvs' ? { on: true, pre: '', name: '', nick: '', alg: 'IMPERIUM', sz: 'M', beh: 'nG', wp: ['autocannon'], mod: {}, tr: ['armoured'] } : null)),
   npo: [{ id: 'n1', card: 'tb', name: 'Brawler' }, { id: 'n2', card: 'tm', name: 'Marksman' }],
   p: [['Anna', 'angel-of-death', 'cap'], ['Ben', 'plague-marines', 'champ']].map(([name, team, t], i) => ({ name, team, custom: '', tacArch: '', tac: '', tacCustom: '', ct1: 'Hardy', ct2: 'Aggressive', equip: {}, ploys: [], roster: [op(i + 'a', 'Leader', t)] })), ...x,
@@ -27,7 +27,7 @@ const cfg = (mode, x) => ({
     L.mis.forEach(mission => jobs.push(['pve ' + mission, s, cfg('pve', { mission })]));
     L.nm.forEach(nm => jobs.push(['njo ' + nm, s, cfg('njo', { nm })], ['nvs ' + nm, s, cfg('nvs', { nm })]));
   }
-  if (only) jobs.splice(0, jobs.length, ...jobs.filter(j => j[0].startsWith(only)));
+  if (only) jobs.splice(0, jobs.length, ...jobs.filter(j => new RegExp('^(' + only + ')').test(j[0])));
   await p0.close();
   const res = [];
   const run = async ([name, seed, c]) => {

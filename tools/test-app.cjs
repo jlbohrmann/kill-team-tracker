@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Parts beside the game sequence: named save file and loading it (⋯ menu of the app), score corrected by hand (Scoring tab, all modes with VP),
+/* Parts beside the game sequence: named save file and loading it (Menu of the app), score corrected by hand (Scoring tab, all modes with VP),
    menu on every screen size, no marks of changed rules, folded killzone rules.   node tools/test-app.cjs [--shots DIR] */
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs'), os = require('os');
@@ -93,6 +93,24 @@ const ok = (c, t) => { n++; if (!c) throw Error(t); };
   ok((await p.isVisible('#rq0')) && !(await p.locator('#rqk button').count()), 'nothing found');
   await p.fill('#rq', '');
   ok(!(await p.isVisible('#rq0')) && !(await p.isVisible('#rqk')), 'empty search');
+
+  /* ---- tutorial and example game are in the menu, the setup has no box for beginners and no switches for rules ---- */
+  await ev(`S.g = null; S.view = 'setup'; S.stab = 'gen'; S.tut = { on: false, i: 0 }; render()`);
+  ok(!/New to|Include faction|Include operative/.test(await p.textContent('#setup')) && !(await p.isVisible('#b-tut')), 'old boxes in the setup');
+  await p.click('#appmenu summary');
+  await shot('menu-new');
+  await p.click('#mn-new [data-ex=open]');
+  ok((await p.isVisible('#kx')) && !(await p.locator('#appmenu').evaluate(e => e.open)), 'example game from the menu');
+  await p.evaluate(() => KTEX.close ? KTEX.close() : [...document.querySelectorAll('#kx button')].find(b => /Close/.test(b.textContent)).click());
+  await p.click('#appmenu summary'); await p.click('#mn-new [data-a=tut-open]');
+  ok((await p.isVisible('#tut')) && (await p.isVisible('#b-tut')) && !(await p.locator('#appmenu').evaluate(e => e.open)), 'tutorial from the menu');
+  await p.click('#tut .tt-nav .pri');
+  await p.click('#b-tut');
+  ok((await p.isVisible('#setup')) && !(await p.isVisible('#b-tut')), 'tutorial does not close');
+  await p.click('#appmenu summary');
+  await p.click('#mn-new >> text=Continue tutorial');
+  ok((await ev('tutS().i')) === 1, 'the tutorial does not go on where it was closed');
+  await p.click('#b-tut');
 
   /* ---- the menu is on the screen, wherever its button stands ---- */
   for (const [width, height] of [[320, 568], [393, 852], [744, 1133], [768, 1024], [820, 1180], [1024, 1366], [1180, 820], [844, 390]]) {

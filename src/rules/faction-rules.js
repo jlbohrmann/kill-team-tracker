@@ -1,16 +1,10 @@
 /* rules/faction-rules: Chapter Tactics and other faction rules that change the game */
-/* ================= FACTION RULES & OPERATIVE ABILITIES (switchable in the setup) ================= */
-function frOn() {
-  return !!(S.cfg && S.cfg.fr);
-}
-function abOn() {
-  return !!(S.cfg && S.cfg.abl);
-}
+/* ================= FACTION RULES & OPERATIVE ABILITIES (always on: Herbert, 28 Dec 2026) ================= */
 function isT(s, team) {
   return !!(tdOf(s) && S.cfg.p[s].team === team);
 }
 function ctAct(s) {
-  if (!frOn() || !isT(s, 'angel-of-death')) return [];
+  if (!isT(s, 'angel-of-death')) return [];
   const p = S.cfg.p[s],
     G = g();
   let sec = p.ct2;
@@ -27,14 +21,14 @@ function ctO(s, o, k) {
   if (FRM) return !!fm(s, 'ct:' + k);
   if (o && !isTeamOp(o)) return false;
   if (ctHas(s, k)) return true;
-  if (!abOn() || !o || !isT(s, 'angel-of-death')) return false;
+  if (!o || !isT(s, 'angel-of-death')) return false;
   if (o.tpl === 'es' && k === 'Stealthy') return true;
-  return frOn() && /^(asg|isg)$/.test(o.tpl) && S.cfg.p[s].ctv === k;
+  return /^(asg|isg)$/.test(o.tpl) && S.cfg.p[s].ctv === k;
 }
 /* the kill team has the Astartes rule: two Shoot or two Fight actions, counteracts regardless of its order.
    Raveners (Predatory Instincts, ast.fgt in the data): only two Fight actions, and the same when counteracting */
 function astartes(s) {
-  return frOn() && !!(tdOf(s) || {}).ast;
+  return !!(tdOf(s) || {}).ast;
 }
 function dOp(side) {
   return G_op(side ? 'd' : 'a');
@@ -47,7 +41,7 @@ const noFac = side => {
 function abO(side, k) {
   if (FRM) return !!fm(side, 'op:' + k);
   const o = dOp(side);
-  return abOn() && !!o && o.tpl === k;
+  return !!o && o.tpl === k;
 }
 function frActOf() {
   const d = D(),
@@ -90,7 +84,7 @@ function frRl(w, k) {
     if (k === 'sat' && ctO(s, o, 'Siege Specialist')) return 1;
     if ((k === 'acc' || k === 'sev') && frSharp()) return 1;
   }
-  if (!abOn() || !o) return 0;
+  if (!o) return 0;
   if (k === 'sev' && o.gf && /fleshskewer/i.test(w.n || '')) return 1;
   if (k === 'sev' && o.tpl === 'miss' && dOpt(side).stw) return 1;
   if (k === 'rel' && o.tpl === 'st' && d.mode === 'fight' && dOpt(side).rts) return 1;
@@ -100,11 +94,11 @@ function frRl(w, k) {
 function frDoused() {
   const d = D(),
     o = dOp(1);
-  return !!(frOn() && d.mode === 'shoot' && isT(d.as, 'sanctifiers') && (d.aw.x || []).includes('Blaze') && o && o.tok && o.tok.doused);
+  return !!(d.mode === 'shoot' && isT(d.as, 'sanctifiers') && (d.aw.x || []).includes('Blaze') && o && o.tok && o.tok.doused);
 }
 /* using a weapon with Blaze against an operative removes its Doused token, whether it hit or not */
 function frDry(o, s, w) {
-  if (!frOn() || !isT(s, 'sanctifiers') || !(w.x || []).includes('Blaze') || !o.tok.doused) return;
+  if (!isT(s, 'sanctifiers') || !(w.x || []).includes('Blaze') || !o.tok.doused) return;
   o.tok.doused = 0;
   log(o.name + ' loses Doused');
 }
@@ -115,7 +109,7 @@ function frWSide(w) {
 function frRage() {
   const d = D(),
     a = frActOf();
-  return frOn() && d.mode === 'fight' && !!(a && a.rage);
+  return d.mode === 'fight' && !!(a && a.rage);
 }
 function atkOf(p) {
   const w = D()[p];
@@ -136,7 +130,7 @@ function frNotes(side) {
     if (frDoused() && !w.r.seek) L.push(['Doused token', 'Weapons with Blaze have Seek; the token is removed after this action']);
     if (frSharp()) L.push(['Sharpshooter (Chapter Tactic)', 'Bolt weapon, no Charge, Fall Back or Reposition: Accurate 1 and Severe']);
   }
-  if (abOn() && o) {
+  if (o) {
     if (o.gf && /fleshskewer/i.test(w.n || '') && !w.r.sev) L.push(['Gore-Fuel', 'Fleshskewer has Severe']);
     if (o.tpl === 'miss' && dOpt(side).stw && !w.r.sev) L.push(['Spread the Word of the God-Emperor', 'Weapons have Severe']);
     if (o.tpl === 'st' && d.mode === 'fight' && dOpt(side).rts && !w.r.rel) L.push(['Rooftop Stalker', 'Melee weapons have Relentless']);
@@ -147,7 +141,7 @@ function frNotes(side) {
 function abGren(side) {
   const d = D(),
     o = dOp(side);
-  return abOn() && !side && d.mode === 'shoot' && !!o && /^(aig|bomb)$/.test(o.tpl) && /grenade/i.test(d.aw.n || '');
+  return !side && d.mode === 'shoot' && !!o && /^(aig|bomb)$/.test(o.tpl) && /grenade/i.test(d.aw.n || '');
 }
 function abBlight(p) {
   const d = D();
@@ -155,13 +149,13 @@ function abBlight(p) {
 }
 function abOptics() {
   const o = dOp(0);
-  return abOn() && D().mode === 'shoot' && !!o && !!o.optics;
+  return D().mode === 'shoot' && !!o && !!o.optics;
 }
 function abCamo() {
   return abO(1, 'es') && D().mode === 'shoot';
 }
 function abNoInj(side) {
-  return abOn() && !!dOpt(side).sch;
+  return !!dOpt(side).sch;
 }
 function abBrut(tw) {
   return abO(tw, 'sk');
@@ -198,7 +192,7 @@ function abCherub() {
 }
 function abSv() {
   const d = D(),
-    O = dOptE(1);
+    O = dOpt(1);
   return Math.max(2, (+d.sv || 4) - ((O.cvf && isT(d.ds, 'sanctifiers')) || fm(1, 'sv') ? 1 : 0) - (nArm() ? 1 : 0) - (dkTakeCover() ? 1 : 0));
 }
 function frHardy() {
@@ -228,7 +222,7 @@ function frApl(a, o) {
 function frFgt2(a, o) {
   const l = a.acts.filter(x => sameAct(x[0], 'fgt'));
   if (l.length !== 1) return false;
-  return (frOn() && !!a.fury) || (abOn() && !!o && o.tpl === 'pers' && !a.ca && !a.fgx && a.acts[a.acts.length - 1] === l[0]);
+  return (!!a.fury) || (!!o && o.tpl === 'pers' && !a.ca && !a.fgx && a.acts[a.acts.length - 1] === l[0]);
 }
 function frCost(a, o, k, c) {
   if (k === 'fb' && a.sli) return Math.max(0, c - 1);
@@ -273,9 +267,9 @@ function frOrator(s) {
   return id ? G.ops[s].find(o => o.id == id && !o.inc) : null;
 }
 /* benefits from the SERMON at any place: the ORATOR itself and the Missionary with a holy relic */
-const sermSelf = (s, o) => !!o && ((frOrator(s) || {}).id == o.id || (abOn() && o.tpl === 'miss' && /Holy relic/.test((o.lo || []).join())));
+const sermSelf = (s, o) => !!o && ((frOrator(s) || {}).id == o.id || (o.tpl === 'miss' && /Holy relic/.test((o.lo || []).join())));
 function frActHtml(a, o) {
-  return (frOn() ? frActF(a, o) + tmActHtml(a, o) : '') + abActHtml(a, o);
+  return frActF(a, o) + tmActHtml(a, o) + abActHtml(a, o);
 }
 function frActF(a, o) {
   let h = '';
@@ -294,8 +288,8 @@ function frActF(a, o) {
   if (n.length) h += `<p class="hint">${n.join(' ')}</p>`;
   if (isT(s, 'goremonger') && o.gore != null) {
     const G = g(),
-      bl = abOn() ? foeSides(s).flatMap(f => G.ops[f].filter(x => inKz(x) && x.tok && x.tok.bleed)) : [];
-    const kf = abOn() && o.tpl === 'her' && !a.ca;
+      bl = foeSides(s).flatMap(f => G.ops[f].filter(x => inKz(x) && x.tok && x.tok.bleed));
+    const kf = o.tpl === 'her' && !a.ca;
     h += `<div class="box" style="margin-bottom:8px"><h3>Sanguavitae${ib('kw|sang', 'Sanguavitae explain')}</h3><p class="sm" style="margin:0 0 4px">${o.gore ? 'Each one decreases the Gore Tank by one level.' : 'The Gore Tank is empty.'}</p><div class="acts">${SGV.filter(x => !sgvWhy(a, o, x[0]))
       .map(([k, nm, tx]) => `<button data-a="f:sv" data-k="${k}" title="${esc(tx)}">${nm}</button>`)
       .join('')}${kf && !o.gore && !a.kf ? `<span class="pw"><button data-a="f:kf" title="Once per activation, if its Gore Tank is empty">Khorne’s Favour<i>Gore Tank +1</i></button>${nib('Khorne’s Favour', s)}</span>` : ''}${o.gore < 2 ? bl.map(x => `<span class="pw"><button data-a="f:bleed" data-id="${x.id}" title="Enemy operative within 8&quot; with a Bleeding token">Bleeding: ${esc(x.name)}<i>Gore Tank +1</i></button>${ib('kw|bleed', 'Bleeding explain')}</span>`).join('') : ''}</div><details class="sm"><summary>Effects</summary><ul class="rl">${SGV.map(x => `<li><b>${x[1]}:</b> ${esc(x[2])}</li>`).join('')}</ul></details><p class="hint">Each rule once per activation or counteraction, max. two, not Mania and Fury together. The tank increases when the operative incapacitates an operative within its control range, or visible to and within 2" of it. In melee the tracker counts this automatically.</p></div>`;
@@ -304,11 +298,11 @@ function frActF(a, o) {
 }
 /* Sanguavitae rules that are impossible now, for the "Why not?" list */
 const frWhy = (a, o) =>
-  !frOn() || !isT(a.s, 'goremonger') || o.gore == null || !isTeamOp(o)
+  !isT(a.s, 'goremonger') || o.gore == null || !isTeamOp(o)
     ? []
     : SGV.map(([k, n]) => ({ k, n, c: 0, p: 'sv:', w: sgvWhy(a, o, k) })).filter(x => x.w);
 function frBlazeHtml(a, o) {
-  if (!frOn() || a.ca) return '';
+  if (a.ca) return '';
   if (a.blzM) return `<p class="sm">${esc(a.blzM)}</p>`;
   if (!a.blz || !(o.tok && o.tok.blaze)) return '';
   return `<div class="row" style="margin:0 0 8px"><span class="sm">Remove Blaze token:</span><button data-a="f:blz6" style="min-height:34px;padding:2px 10px">D6, on a 3+</button><button data-a="f:blzapl" style="min-height:34px;padding:2px 10px">−1 APL until the end of the activation</button></div>`;
@@ -317,23 +311,22 @@ function frBlazeHtml(a, o) {
 /* gambits and Chapter Tactics of one player in the Gambit step */
 function frGambit(only) {
   let h = '';
-  if (frOn())
-    [only].forEach(s => {
-      if (!isT(s, 'sanctifiers')) return;
-      const al = alive(s).filter(isTeamOp),
-        conf = al.find(o => o.tpl === 'conf'),
-        r = frOrator(s);
-      const opts = conf ? [conf] : al;
-      h += `<div class="box"><h3 style="color:${col(s)}">${esc(pname(s))}: Ministorum Sermon</h3><p class="sm">STRATEGIC GAMBIT: select one friendly operative to be the ORATOR. If the Confessor hasn't been incapacitated, you must select it. Lasts until you use this gambit again.</p><div class="acts">${opts.map(o => `<button data-a="f:ora" data-s="${s}" data-id="${o.id}" class="${r && r.id == o.id ? 'done' : ''}">${esc(o.name)}</button>`).join('')}</div><p class="hint">${r ? 'ORATOR: ' + esc(r.name) : 'No ORATOR selected yet.'}</p></div>`;
-    });
+  [only].forEach(s => {
+    if (!isT(s, 'sanctifiers')) return;
+    const al = alive(s).filter(isTeamOp),
+      conf = al.find(o => o.tpl === 'conf'),
+      r = frOrator(s);
+    const opts = conf ? [conf] : al;
+    h += `<div class="box"><h3 style="color:${col(s)}">${esc(pname(s))}: Ministorum Sermon</h3><p class="sm">STRATEGIC GAMBIT: select one friendly operative to be the ORATOR. If the Confessor hasn't been incapacitated, you must select it. Lasts until you use this gambit again.</p><div class="acts">${opts.map(o => `<button data-a="f:ora" data-s="${s}" data-id="${o.id}" class="${r && r.id == o.id ? 'done' : ''}">${esc(o.name)}</button>`).join('')}</div><p class="hint">${r ? 'ORATOR: ' + esc(r.name) : 'No ORATOR selected yet.'}</p></div>`;
+  });
   h += tmGambit(only);
-  if (frOn() && isT(only, 'angel-of-death') && S.cfg.p[only].ct1)
+  if (isT(only, 'angel-of-death') && S.cfg.p[only].ct1)
     h += `<p class="sm">Chapter Tactics: <b>${esc(ctAct(only).join(', '))}</b>${ib('cts|' + only, 'Explain Chapter Tactics')}</p>`;
   return h;
 }
 /* dice section */
 function frOptHtml(w) {
-  return (frOn() ? frOptF(w) + tmOptHtml(w) : '') + rangeHtml(w) + abOptHtml(w) + nOptHtml(w);
+  return frOptF(w) + tmOptHtml(w) + rangeHtml(w) + abOptHtml(w) + nOptHtml(w);
 }
 function frOptF(w) {
   const d = D(),
@@ -367,12 +360,9 @@ function frOptF(w) {
   return h;
 }
 /* setup */
-function frSetup() {
-  return `<div class="box" style="margin-top:10px"><div class="row"><label class="ckl"><input type="checkbox" data-fr="on" ${frOn() ? 'checked' : ''}> <b>Include faction rules</b></label>${ib('su|fr', 'Explain faction rules')}</div><div class="row"><label class="ckl"><input type="checkbox" data-fr="ab" ${abOn() ? 'checked' : ''}> <b>Include operative abilities</b></label>${ib('su|ab', 'Explain operative abilities')}</div></div>`;
-}
 function ctSel(i) {
   const p = S.cfg.p[i];
-  if (!frOn() || !isT(i, 'angel-of-death')) return '';
+  if (!isT(i, 'angel-of-death')) return '';
   const o = v =>
     `<option value="">Select …</option>${Object.keys(CTX)
       .map(x => `<option ${v === x ? 'selected' : ''}>${esc(x)}</option>`)
@@ -382,10 +372,9 @@ function ctSel(i) {
   return `<div class="fg" style="margin-top:8px"><label class="f">Primary Chapter Tactic<span class="selib"><select data-fr="ct1" data-i="${i}">${o(p.ct1)}</select>${ib('cts|' + i, 'Explain Chapter Tactics')}</span></label><label class="f">Secondary Chapter Tactic<span class="selib"><select data-fr="ct2" data-i="${i}">${o(p.ct2)}</select>${ib('cts|' + i, 'Explain Chapter Tactics')}</span></label>${vet ? `<label class="f">Chapter Veteran (Sergeant only)<span class="selib"><select data-fr="ctv" data-i="${i}">${o(p.ctv)}</select>${nib('Chapter Veteran', i)}</span></label>` : ''}</div>${new Set(same).size < same.length ? '<p class="hint">Select different Chapter Tactics: having the same one twice changes nothing.</p>' : ''}`;
 }
 /* Chapter Veteran: the kill team has a Sergeant, who gets one more Chapter Tactic */
-const ctVet = i => frOn() && abOn() && isT(i, 'angel-of-death') && S.cfg.p[i].roster.some(r => /^(asg|isg)$/.test(r.tpl));
+const ctVet = i => isT(i, 'angel-of-death') && S.cfg.p[i].roster.some(r => /^(asg|isg)$/.test(r.tpl));
 const ctVetWhy = i => (ctVet(i) && !S.cfg.p[i].ctv ? 'Select the additional Chapter Tactic of the Sergeant (Chapter Veteran) for ' + pname(i) + '.' : '');
 function frProblem() {
-  if (!frOn()) return '';
   for (const i of [0, 1]) {
     const p = S.cfg.p[i];
     if (isT(i, 'angel-of-death') && (!p.ct1 || !p.ct2)) return 'Select the Chapter Tactics for ' + pname(i) + '.';
@@ -400,14 +389,12 @@ function frCtTxt(s) {
 function onFrField(t) {
   const k = t.dataset.fr,
     C = S.cfg;
-  if (k === 'on') C.fr = t.checked;
-  else if (k === 'ab') C.abl = t.checked;
-  else if (/^ct[12v]$/.test(k)) C.p[+t.dataset.i][k] = t.value;
+  if (/^ct[12v]$/.test(k)) C.p[+t.dataset.i][k] = t.value;
   save();
   render();
 }
 function frGoreKill(k, v, s) {
-  if (frOn() && k && v && v.inc && !k.inc && isT(s, 'goremonger') && k.gore != null && k.gore < 2) {
+  if (k && v && v.inc && !k.inc && isT(s, 'goremonger') && k.gore != null && k.gore < 2) {
     k.gore++;
     log(k.name + ': Gore Tank increases');
   }

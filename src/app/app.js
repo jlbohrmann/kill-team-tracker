@@ -18,7 +18,6 @@
     save();
   });
   document.addEventListener('click', e => {
-    if (e.target.closest('#x-ex')) $('appmenu').open = false;
     const b = e.target.closest('[data-x]');
     if (!b) return;
     if (b.dataset.x === 'export') {

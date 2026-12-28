@@ -37,7 +37,7 @@ function histAdd() {
   if (n >= 0 && typeof h[n] === 'string') h[n] = snapDiff(h[n], s);
   h.push(s);
 }
-/* a new game: also without the name of the last save (⋯ menu of the app) */
+/* a new game: also without the name of the last save (Menu of the app) */
 function histClear() {
   S.sname = '';
   S.hist = [];

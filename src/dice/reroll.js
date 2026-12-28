@@ -55,7 +55,7 @@ function rrRules(grp) {
     });
   if (G && !npo && S.cfg.p[s] && !noFac(side)) {
     const tm = S.cfg.p[s].team,
-      gore = frOn() && o && o.gore != null ? o.gore : null;
+      gore = o && o.gore != null ? o.gore : null;
     S.cfg.p[s].ploys
       .filter(x => x.t === 'S' && G.used[s][x.id])
       .forEach(x => {
@@ -230,7 +230,7 @@ function syncDice() {
     d[w ? 'dW' : 'aW'] = o.w;
     d.cond[w ? 'injD' : 'injA'] = isInj(o);
     if (w) d.cond.tord = o.order;
-    if (frOn()) dOpt(w).pois = !!(o.tok && o.tok.poison);
+    dOpt(w).pois = !!(o.tok && o.tok.poison);
   });
 }
 /* rule that lets an injured operative ignore the changes to its weapons, '' if none */
@@ -259,6 +259,6 @@ function autoCrit5() {
   const d = D(),
     t = tplOf(d.ds, dOp(1));
   if (frHardy()) return 'Hardy';
-  if (abOn() && t && t.def && t.def.dcrit5) return 'Repulsive Fortitude';
+  if (t && t.def && t.def.dcrit5) return 'Repulsive Fortitude';
   return '';
 }

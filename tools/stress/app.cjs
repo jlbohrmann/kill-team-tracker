@@ -235,12 +235,12 @@ function LIB(o) {
   }
 
   /* ================= a real game ================= */
-  /* a complete setup. x: {mode, pack, mission, nm, nst, teams: [a, b], rosters: [[template, ...], ...], equip, tactics, rules, abilities, crit, tac} */
+  /* a complete setup. x: {mode, pack, mission, nm, nst, teams: [a, b], rosters: [[template, ...], ...], equip, tactics, crit, tac} */
   T.config = x => {
     const c = defS().cfg,
       mode = x.mode || 'pvp',
       like = MODES[mode].like || mode;
-    Object.assign(c, { mode, pack: x.pack || 'ao26', kz: 'volkus', layout: ((PACKS[x.pack] || {}).sh ? x.pack : 'ao26') + '-volkus-1', crit: x.crit || '', mission: x.mission || 'breach', fr: x.rules !== false, abl: x.abilities !== false, secret: false, ok: [true, true], nst: x.nst || [1, 1], nv: x.nv || 'strat', nm: x.nm || 'jo1', nalg: x.nalg || 'IMPERIUM', nrole: x.nrole || 'off', nra: x.nra || 0, amb1: 12 });
+    Object.assign(c, { mode, pack: x.pack || 'ao26', kz: 'volkus', layout: ((PACKS[x.pack] || {}).sh ? x.pack : 'ao26') + '-volkus-1', crit: x.crit || '', mission: x.mission || 'breach', secret: false, ok: [true, true], nst: x.nst || [1, 1], nv: x.nv || 'strat', nm: x.nm || 'jo1', nalg: x.nalg || 'IMPERIUM', nrole: x.nrole || 'off', nra: x.nra || 0, amb1: 12 });
     c.nnpo = x.nnpo || [{ k: 'guardian' }, { k: 'guardian' }];
     c.nem = [0, 1].map(i => (x.nem && x.nem[i] ? Object.assign({ on: true, pre: '', name: '', nick: '', alg: 'IMPERIUM', sz: 'M', beh: 'nG', wp: ['autocannon', 'pfist'], mod: {}, tr: ['armoured'] }, x.nem[i]) : like === 'nvs' ? { on: true, pre: '', name: '', nick: '', alg: 'IMPERIUM', sz: 'M', beh: 'nG', wp: ['autocannon', 'pfist'], mod: {}, tr: ['armoured'] } : null));
     c.npo = x.npo || [{ id: 'n1', card: 'tb', name: 'Brawler' }, { id: 'n2', card: 'tm', name: 'Marksman' }];

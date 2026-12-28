@@ -24,7 +24,7 @@ const bad = [], ok = (c, m) => { n++; if (!c) bad.push(m); };
     return p;
   };
   const game = (p, teams) => p.ev(teams => {
-    Object.assign(S.cfg, { mode: 'pvp', pack: 'ao26', crit: 'Secure', layout: 'ao26-volkus-1', fr: true, abl: true, secret: false, ok: [true, true] });
+    Object.assign(S.cfg, { mode: 'pvp', pack: 'ao26', crit: 'Secure', layout: 'ao26-volkus-1', secret: false, ok: [true, true] });
     teams.forEach((t, i) => {
       setTeam(i, t);
       const q = S.cfg.p[i], T = TD[t];

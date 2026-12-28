@@ -33,7 +33,7 @@ function eqOffers(grp) {
     const A = evalAtk(0, R.a);
     /* start of the Roll Defence Dice step */
     add('sig', 1, shoot && defPlan(A).pr > 0, 'Piercing 1 lower');
-    add('sym', 1, shoot && A.C > 0 && dOptE(1).red4, 'one critical success becomes normal');
+    add('sym', 1, shoot && A.C > 0 && dOpt(1).red4, 'one critical success becomes normal');
   } else {
     const me = grp === 'b' ? 1 : 0,
       w = me ? d.dw : d.aw,

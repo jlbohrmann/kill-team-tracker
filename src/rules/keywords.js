@@ -1,7 +1,7 @@
 /* rules/keywords: Tappable keywords and their explanations */
 /* own words, after the Core Rules, the killzones and the team rules */
 /* source of each text: key in data/sources and place on the page, or the kill teams that have the rule */
-const CR = 'core:core-rules/',
+const CR = 'core:',
   KZR = 'core:killzones/',
   APX = 'core:appendix/#WEAPON-RULES';
 const KW = [
@@ -491,7 +491,7 @@ const KW = [
     'Initiative',
     'Core rule',
     'The player with initiative activates first in the Turning Point and decides the order of rules that would happen at the same time. From the second Turning Point, the players roll off and the winner decides who has initiative; on a tie, the player who did not have it in the previous Turning Point decides.',
-    CR + '#1.-Initiative',
+    CR + '#1.Initiative',
     true,
   ],
   [
@@ -635,7 +635,7 @@ const KW = [
     'Re-roll',
     'Core rule',
     'Only possible if a rule allows it. A dice can never be re-rolled more than once, and the new result counts even if it is worse. Attack and defence dice are re-rolled before they are retained or discarded. A dice that was retained without rolling (cover save, Accurate) cannot be re-rolled. If both players can re-roll, they alternate one dice each or pass, starting with the player with initiative.',
-    CR + '#Dice',
+    CR + '#Dice-D6-D3-',
     true,
   ],
   [
@@ -644,7 +644,7 @@ const KW = [
     'D3',
     'Core rule',
     'Roll one D6 and halve the result, rounding up: 1-2 is 1, 3-4 is 2, 5-6 is 3. With 2D3, roll two dice and add them; with D3+3, add 3 to the result.',
-    CR + '#Dice',
+    CR + '#Dice-D6-D3-',
     true,
   ],
   [
@@ -689,7 +689,7 @@ const KW = [
     'Climbing',
     'Core rule',
     'To climb terrain, the operative must be within 1" horizontally and 3" vertically of it, and the terrain must be visible to it. Each climb counts as at least 2" of the move. Add up all vertical distances climbed in the action, then round up once; the climb can continue on the next terrain if that is within 1" horizontally and 3" vertically. A move cannot end midway through a climb. An operative cannot climb during a Dash.',
-    CR + '#Climbing',
+    CR + '#Reposition',
     true,
   ],
   [
@@ -698,7 +698,7 @@ const KW = [
     'Jumping',
     'Core rule',
     'When an operative moves off Vantage terrain higher than 2" from the killzone floor, it can jump: up to 4" horizontally from the edge in one straight line. It must then drop or climb from there. A rampart at the edge must be climbed first. When jumping to a terrain feature, a height difference of 1" or less can be ignored.',
-    CR + '#Jumping',
+    CR + '#Reposition',
     true,
   ],
   [
@@ -707,7 +707,7 @@ const KW = [
     'Dropping',
     'Core rule',
     'Operatives drop when they move off terrain or after a jump. In each action, 2" of the vertical distance they drop is ignored in total, not 2" for each drop.',
-    CR + '#Dropping',
+    CR + '#Reposition',
     true,
   ],
   [

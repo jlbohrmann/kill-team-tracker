@@ -15,7 +15,7 @@ function uaWhy(a, o, k) {
   if (k === 'fla' && a.acts.filter(x => x[0] === 'fgt').length && !frTwice(a, 'fgt')) return 'Already fought';
   if (a.cr === 1 && !UACR.includes(k)) return CRWHY;
   if (k === 'vit' && o.pvTP === g().tp) return 'Once per turning point';
-  if ((k === 'tra' || k === 'gfu') && (!frOn() || !o.gore)) return frOn() ? 'Gore Tank empty' : 'Only with faction rules';
+  if ((k === 'tra' || k === 'gfu') && !o.gore) return 'Gore Tank empty';
   if (k === 'tra' && !uaTargets(a, o, k).length) return 'All other Gore Tanks are full';
   if (k === 'das') {
     /* contains a Dash and a Shoot action, so their limits apply */
@@ -41,7 +41,6 @@ function uaTargets(a, o, k) {
   return [];
 }
 function abActHtml(a, o) {
-  if (!abOn()) return '';
   const t = tplOf(a.s, o);
   let h = heroHtml(a.s);
   const s = a.s,
@@ -57,7 +56,6 @@ function abActHtml(a, o) {
 }
 /* abilities of enemy operatives that act on the active one, whoever it is: also NPOs and Nemeses */
 function foeActHtml(a, o) {
-  if (!abOn()) return '';
   return foeSides(a.s, a.ctrl)
     .filter(s => isT(s, 'sanctifiers'))
     .map(s => {
@@ -71,7 +69,6 @@ function foeActHtml(a, o) {
     .join('');
 }
 function abOptHtml(w) {
-  if (!abOn()) return '';
   const d = D(),
     shoot = d.mode === 'shoot',
     o = dOp(w),
@@ -110,7 +107,7 @@ function abOptHtml(w) {
   return h;
 }
 /* Drag of the Impaler: the target is moved, then unblocked successes can be discarded (D().res.dc) */
-const dragOn = () => (FRM ? !!fm(0, 'drag') : abOn() && (dOp(0) || {}).tpl === 'imp' && D().mode === 'shoot' && /fleshskewer/i.test(D().aw.n || ''));
+const dragOn = () => (FRM ? !!fm(0, 'drag') : (dOp(0) || {}).tpl === 'imp' && D().mode === 'shoot' && /fleshskewer/i.test(D().aw.n || ''));
 function dragHtml(X) {
   const n = X.thr[0] + X.thr[1],
     left = [X.best.remC, X.best.remN];
@@ -121,7 +118,7 @@ function dragHtml(X) {
 const abIh = side => fmN(side, 'ih') || ((dOp(side) || {}).tpl === 'her' ? 'Impending Apotheosis' : 'Iron Halo');
 function abMir(o, nw) {
   if (nw > 0) return nw;
-  if (abOn() && o.tpl === 'mira' && !o.mir) {
+  if (o.tpl === 'mira' && !o.mir) {
     o.mir = 1;
     log(o.name + ': Miracle, stays in play with 1 wound and can perform a free Dash or Fall Back (max. 3")');
     return 1;
@@ -166,10 +163,9 @@ function abAfter(att, def, as, ds, wa, dmg, crit) {
   if (!def) return;
   const wasP = def._pois;
   delete def._pois;
-  if (!abOn()) return;
   const G = g();
 
-  if (frOn() && wasP && dmg > 0) {
+  if (wasP && dmg > 0) {
     const fs = foeSides(ds).find(x => isT(x, 'plague-marines')),
       ch = fs != null && alive(fs).find(x => x.tpl === 'champ');
     if (ch)
@@ -194,11 +190,11 @@ function abAfter(att, def, as, ds, wa, dmg, crit) {
     G.cp[as]++;
     log(att.name + ': Claim Skull, +1CP');
   }
-  if (frOn() && att.tpl === 'bt' && dmg > 0 && /ritual blade/i.test(wa.n || '') && att.gore != null && att.gore < 2) {
+  if (att.tpl === 'bt' && dmg > 0 && /ritual blade/i.test(wa.n || '') && att.gore != null && att.gore < 2) {
     att.gore++;
     log(att.name + ': Ritual, Gore Tank increases');
   }
-  if (frOn() && att.tpl === 'inc' && def.inc && D().mode === 'shoot')
+  if (att.tpl === 'inc' && def.inc && D().mode === 'shoot')
     abPend(
       'ith',
       as,
@@ -209,7 +205,7 @@ function abAfter(att, def, as, ds, wa, dmg, crit) {
         def.name +
         ' from more than 2" away? Then increase the Gore Tank of one friendly Goremonger within 8" of that operative.',
     );
-  if (frOn() && att.tpl === 'inc' && dmg > 0 && !def.inc && /dual autopistols/i.test(wa.n || '')) {
+  if (att.tpl === 'inc' && dmg > 0 && !def.inc && /dual autopistols/i.test(wa.n || '')) {
     def.tok = def.tok || {};
     if (!def.tok.bleed) {
       def.tok.bleed = 1;
@@ -371,8 +367,7 @@ function onFrClick(k, t) {
         x.tok.poison = 1;
         m = 'Virulent Poison: ' + x.name + ' gains a Poison token';
       } else if (kk === 'mia') {
-        if (!frOn()) m = x.name + ' gains a Poison token (only tracked with faction rules)';
-        else if (x.tok && x.tok.poison) {
+        if (x.tok && x.tok.poison) {
           x._pois = 1;
           const w0 = x.w;
           x.w = abMir(x, x.w - 3);
@@ -522,17 +517,17 @@ function onFrClick(k, t) {
 }
 const fanName = s => (abO(s, 'dkbr') ? 'Bruiser' : 'Fanatical Retribution');
 function abFanat(F, W, un) {
-  if (!abOn() || F.fanatUsed) return null;
+  if (F.fanatUsed) return null;
   for (const s of [0, 1]) {
     if (W[s] - F.dmg[s] <= 0 && un(s) && W[1 - s] - F.dmg[1 - s] > 0 && (abO(s, 'pers') || abO(s, 'dkbr'))) return s;
   }
   return null;
 }
 /* the rule that lets this side block with one success before the normal order: its name, or '' */
-const bsName = side => fmN(side, 'bs') || (abOn() && abO(side, 'dca') ? 'Bladed Stance' : nemHas(dOp(side), 'duellist') ? 'Duellist' : '');
+const bsName = side => fmN(side, 'bs') || (abO(side, 'dca') ? 'Bladed Stance' : nemHas(dOp(side), 'duellist') ? 'Duellist' : '');
 function abFightHint(F, s) {
   let h = '';
-  if (abOn() && F.fanat === s)
+  if (F.fanat === s)
     h +=
       `<p class="hint"><b>${fanName(s)}:</b> before it's removed, it strikes with one of its unresolved successes.</p>`;
   if (F.bs === s) h += `<p class="hint"><b>${bsName(s)}:</b> use this success to block.</p>`;

@@ -29,7 +29,7 @@ async function open(x = {}) {
   p.ev = (f, a) => p.evaluate(([s, a]) => window.__ev('(' + s + ')')(a), [String(f), a]);
   /* a game of two teams: x = {teams, cfg, equip: [[keys], [keys]], step, g} */
   p.game = x => p.ev(x => {
-    Object.assign(S.cfg, { mode: 'pvp', pack: 'ao26', crit: 'Secure', layout: 'ao26-volkus-1', fr: true, abl: true, secret: false, ok: [true, true] }, x.cfg || {});
+    Object.assign(S.cfg, { mode: 'pvp', pack: 'ao26', crit: 'Secure', layout: 'ao26-volkus-1', secret: false, ok: [true, true] }, x.cfg || {});
     (x.teams || ['goremonger', 'plague-marines']).forEach((t, i) => {
       setTeam(i, t);
       const p = S.cfg.p[i];

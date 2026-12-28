@@ -314,7 +314,7 @@ addTeam('raveners', {
 /* ================= CODE ================= */
 /* o.ug = 1 while it is underground (not in the killzone: inKz), o.burTP = Turning Point of its last Burrow action, a.bur = 'up' or 'down' in this activation,
    G.tun0[s] = 1 when Tunnel marker 0 is placed (end of the set-up), G.tun[s] = number of the last Tunnel marker (0-4), o.dds = Distend Dorsal Sac is active. Everything about the Tunnel itself is asked, the tracker knows no positions */
-const isRv = s => frOn() && isT(s, 'raveners');
+const isRv = s => isT(s, 'raveners');
 const UGWHY = 'underground: only Burrow';
 /* Burrow is a unique action of the whole kill team; free while counteracting, as long as no mission action was performed */
 const rvMis = a => a.acts.some(x => /^(mis|pick|place|op:)/.test(x[0]));
@@ -384,7 +384,7 @@ function rvLost() {
 function rvGambit(s) {
   const G = g(),
     n = ((G.tun || [])[s] || 0) + 1,
-    P = abOn() && alive(s).find(o => o.tpl === 'rvpr');
+    P = alive(s).find(o => o.tpl === 'rvpr');
   let h = '';
   if (G.tp <= 4 && n <= 4)
     h += `<div class="box"><h3>Tunnel${nib('Tunnel', s)}</h3>${gmUsed(s, 'tun') ? `<p class="sm">Tunnel marker ${n - 1} was placed in this Turning Point.</p>` : `<p class="sm">Your Tunnel so far: marker ${[0, 1, 2, 3].slice(0, n).join(', ')}. Place Tunnel marker ${n} on the killzone floor, wholly within 5" of marker ${n - 1}.</p><div class="row"><button data-a="f:tun" data-s="${s}">Tunnel marker ${n} placed</button></div>`}</div>`;
@@ -415,7 +415,7 @@ function rvSenses() {
 }
 /* ---------- an activation begins ---------- */
 function rvStart(a, o) {
-  if (a.ca || !frOn()) return;
+  if (a.ca) return;
   if (o.tok && o.tok.rpois) d3Add(a, { k: 'rpo', lab: 'Ravener Poison: D3 damage' });
   if (isRv(a.s) && isTeamOp(o) && eqHas(a.s, 'Metamorphic Flesh') && o.w < o.mw) d3Add(a, { k: 'mfl', lab: 'Metamorphic Flesh: regain D3 lost wounds' });
 }
@@ -467,7 +467,7 @@ const rvOrder = (a, o) =>
 function rvAmbush(a, o) {
   const G = g(),
     x = a.acts[a.acts.length - 1];
-  if (!abOn() || a.ca || a.int || a.amb || !x || !/^(rep|dash|fb|chg|free|ua:das)$/.test(x[0]) || nem()) return '';
+  if (a.ca || a.int || a.amb || !x || !/^(rep|dash|fb|chg|free|ua:das)$/.test(x[0]) || nem()) return '';
   return foeSides(a.s, a.ctrl)
     .filter(isRv)
     .map(s => {
@@ -543,7 +543,7 @@ function rvRl(side, o, k, w) {
     if (k === 'bal' && a && a.bur) return 1;
     if (k === 'cea' && rvTun(0)) return 1;
   }
-  if (k !== 'leth' || !abOn() || !o) return 0;
+  if (k !== 'leth' || !o) return 0;
   if (o.dds && !side && d.mode === 'shoot' && rvVenom(w)) return 5;
   const x = dOp(1 - side);
   return o.tpl === 'rvwa' && x && (x.w < x.mw || x.fbTP === g().tp) ? 5 : 0;
@@ -555,12 +555,12 @@ function rvNotes(side, o, w) {
     if (rvRl(0, o, 'bal', w)) L.push(['Death From Below', 'Burrow in this activation: Balanced']);
     if (rvTun(0)) L.push(['Death From Below', 'On the Tunnel: Ceaseless']);
   }
-  if (abOn() && o && o.dds && !side && D().mode === 'shoot' && rvVenom(w)) L.push(['Distend Dorsal Sac', 'Venom bolt: Lethal 5+, +1 Atk, no Range limit']);
+  if (o && o.dds && !side && D().mode === 'shoot' && rvVenom(w)) L.push(['Distend Dorsal Sac', 'Venom bolt: Lethal 5+, +1 Atk, no Range limit']);
   else if (rvRl(side, o, 'leth', w)) L.push(['Instinctive Behaviour', 'Wounded enemy operative or Fall Back in this Turning Point: Lethal 5+']);
   return L;
 }
 const rvAtk = (side, w) => {
-  const o = !side && D().mode === 'shoot' && abOn() && !FRM && dOp(0);
+  const o = !side && D().mode === 'shoot' && !FRM && dOp(0);
   return o && o.dds && rvVenom(w) ? 1 : 0;
 };
 function rvRr(grp, add, side, s, o) {
@@ -587,7 +587,7 @@ function rvCrush(w, o) {
 /* Neuropredatory Crest: the enemy Prime is within 3" of the operative that rolls on this side */
 const rvCrestAsk = side => {
   const e = side ? D().as : D().ds;
-  return !FRM && abOn() && e !== (side ? D().ds : D().as) && isRv(e) && g() && g().ops[e].some(o => o.tpl === 'rvpr' && inKz(o));
+  return !FRM && e !== (side ? D().ds : D().as) && isRv(e) && g() && g().ops[e].some(o => o.tpl === 'rvpr' && inKz(o));
 };
 const rvCrest = side => {
   const x = dOp(1 - side);

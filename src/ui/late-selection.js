@@ -139,7 +139,7 @@ function ssInfo(k) {
     if (o.card) return Object.assign(dcInfo(['dcn', o.card]), { t: o.name, s: NPOC[o.card][0] + ' · ' + o.w + '/' + o.mw + ' W' });
     const t = tplOf(s, o);
     const h = t
-      ? `${dcBody(t)}${o.nem || o.beh ? '' : dcMore(s, o)}<p class="hint">${abOn() ? SSL.abOnT : SSL.abOffT}</p>`
+      ? `${dcBody(t)}${o.nem || o.beh ? '' : dcMore(s, o)}`
       : `<p class="sm">APL ${o.apl} · ${o.mw} W</p><p class="hint">${SSL.noTpl}</p>`;
     return { t: o.name, s: esc(tname(s)) + ' · ' + SSL.dc + ' · ' + o.w + '/' + o.mw + ' W', h };
   }
@@ -185,7 +185,7 @@ function ssInfo(k) {
         })
         .join('')}</ul>`;
     });
-    h += `<p class="hint">${frOn() ? SSL.frOnT : SSL.frOffT}</p>${srcLinks(p.team)}`;
+    h += srcLinks(p.team);
     return { t: SSL.frT + ': ' + tname(s), s: esc(pname(s)), h };
   }
   return null;

@@ -30,7 +30,7 @@ const NEW = {
     await p.goto('file://' + TMP);
     p.ev = (f, a) => p.evaluate(([s, a]) => window.__ev('(' + s + ')')(a), [String(f), a]);
     await p.ev(([teams, x]) => {
-      Object.assign(S.cfg, { mode: 'pvp', pack: 'ao26', crit: 'Secure', layout: 'ao26-volkus-1', fr: true, abl: true, secret: false, ok: [true, true] }, x);
+      Object.assign(S.cfg, { mode: 'pvp', pack: 'ao26', crit: 'Secure', layout: 'ao26-volkus-1', secret: false, ok: [true, true] }, x);
       teams.forEach((t, i) => {
         setTeam(i, t);
         const p = S.cfg.p[i], T = TD[t];
@@ -111,8 +111,6 @@ const NEW = {
         bad(!!tmkGet(0, M.k) === !M.tp, M.k + ': wrong after the Ready step');
         tmkDel(0, M.k); KTK.setSel(null); bad(!tmkOn().some(x => x.M.k === M.k), M.k + ': not removed');
       });
-      S.cfg.fr = false; S.tab = 'ops'; render();
-      bad(![...document.querySelectorAll('.tkb')].some(b => !/\|carry$/.test(b.dataset.k)), 'tokens shown although faction rules are off: ' + [...document.querySelectorAll('.tkb')].map(b => b.dataset.k));
       return { out, n };
     }, t);
     n += r.n; bad.push(...r.out);

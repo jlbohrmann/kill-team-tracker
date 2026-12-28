@@ -261,8 +261,8 @@ addTeam('goremonger', {
     },
   },
   SPCOND: {
-    'Enhanced Violence': (s, o) => (frOn() && o.gore === 0 ? null : ''),
-    'Augmented Endurance': (s, o) => (frOn() && o.gore === 0 ? null : ''),
+    'Enhanced Violence': (s, o) => (o.gore === 0 ? null : ''),
+    'Augmented Endurance': (s, o) => (o.gore === 0 ? null : ''),
   },
   FEX: {
     'Gory Totem': [

@@ -49,7 +49,7 @@ function actOpen(a, o) {
   if (a.dcl) return 'First select the action that was stopped.';
   return '';
 }
-const blazeDue = (a, o) => !a.ca && frOn() && !!(o.tok && o.tok.blaze) && !a.blz;
+const blazeDue = (a, o) => !a.ca && !!(o.tok && o.tok.blaze) && !a.blz;
 const actOp = () => {
   const a = g() && g().act;
   return a && g().ops[a.s].find(x => x.id == a.id);
@@ -64,7 +64,7 @@ function actBody(a, o, npoTxt, mid) {
   let h = '';
   if (blazeDue(a, o)) return `<h4 class="ask">Blaze token: roll the damage first</h4>${d3Html('Blaze damage', 'blaze')}`;
   if (a.blz) h += `<p class="sm"><span class="wtag">Blaze</span> D3 = ${a.blz} damage deducted.</p>`;
-  if (!a.ca && frOn() && o.tok && o.tok.poison && a.bk && a.bk.hurt) h += '<p class="hint"><span class="wtag">Poison</span> 1 damage on activation was deducted automatically.</p>';
+  if (!a.ca && o.tok && o.tok.poison && a.bk && a.bk.hurt) h += '<p class="hint"><span class="wtag">Poison</span> 1 damage on activation was deducted automatically.</p>';
   if (X.pl && !a.acts.length) h += frBlazeHtml(a, o);
   if (!a.ca || a.int) {
     h += a.int ? lastHtml(a, o) : npoTxt || '';
@@ -158,8 +158,8 @@ function ployWhen(s, x) {
 /* abilities that ignore the damage of one attack dice, once per battle: k = their box in the free dice helper (D().opt[side]),
    if = does the operative still have it, num = damage it can ignore (atkNum), f = where a fight notes that it was used */
 const ABRX = [
-  { k: 'ih', n: side => abIh(side), if: o => abOn() && /^(cap|her)$/.test(o.tpl) && !o.ihU, num: 'normal', f: 'ihs' },
-  { k: 'bru', n: () => 'Bruiser', if: o => abOn() && o.tpl === 'dkbr' && !tokUsed(o, 'bruis') && D().mode === 'fight', num: 'normal', f: 'bru', per: 'Turning Point' },
+  { k: 'ih', n: side => abIh(side), if: o => /^(cap|her)$/.test(o.tpl) && !o.ihU, num: 'normal', f: 'ihs' },
+  { k: 'bru', n: () => 'Bruiser', if: o => o.tpl === 'dkbr' && !tokUsed(o, 'bruis') && D().mode === 'fight', num: 'normal', f: 'bru', per: 'Turning Point' },
   { k: 'shd', n: () => 'Shielded', if: o => nemHas(o, 'shielded') && !o.shdU, num: 'any', f: 'shd' },
 ];
 function abRx(t) {

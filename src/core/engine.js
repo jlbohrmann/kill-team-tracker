@@ -11,7 +11,7 @@ function log(t) {
   g().log.unshift(`TP${g().tp}: ${t}`);
   if (g().log.length > 400) g().log.pop();
 }
-const alive = s => g().ops[s].filter(o => !o.inc && !o.esc);
+const alive = s => (g() ? g().ops[s].filter(o => !o.inc && !o.esc) : []); // the Dice tab works without a game
 /* in the killzone: not incapacitated, in reserve, escaped or underground (rules/raveners) */
 const inKz = o => !o.inc && !o.res && !o.esc && !o.ug;
 /* the sides that are enemies of s: the opponent, and a third side (nemesis missions); not the player ctrl who controls it right now */
@@ -282,7 +282,7 @@ function startAct(s, id, ca, quiet) {
   if (o.ug) G.act.cr = 0;
   tmStart(G.act, o);
   log(pname(s) + ': ' + (ca ? 'Counteract with ' : 'activated ') + o.name);
-  if (!ca && frOn()) {
+  if (!ca) {
     const was = (G.pend || []).length,
       v = foeSides(s).find(x => isT(x, 'plague-marines') && eqHas(x, 'Poison Vents') && G.ops[x].some(y => inKz(y) && isTeamOp(y)));
     if (v != null && inKz(o)) harmAsk('vents', v, null, { txt: o.name + ' is activated.', c: [s, o.id], fix: 1 });

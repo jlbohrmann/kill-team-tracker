@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v49 (2026-12-28)
+- Artifact version: `1798431047-aaad`
+- Artifact SHA-256: `45feae20d03f1871…`
+- Menu button in place of the three dots, also in the artifact: tutorial, example missions, saved games. The box New to Kill Team is gone from the setup. Faction rules and operative abilities are always on. Dice tab works before a game has started. Links to the core rules on Wahapedia repaired
+
 ## v48 (2026-12-26)
 - Artifact version: `1798328830-a397`
 - Artifact SHA-256: `0bd34fc98a5d37f3…`

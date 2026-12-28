@@ -15,11 +15,11 @@ the newest published version automatically.
 ## Versions and updates
 - Claude checks for official rule changes monthly (1st of the month, Swiss time) and whenever asked. When the tracker changes, it publishes a new version
   `vN`, archives it in `versions/vN/` and adds it to [CHANGELOG.md](CHANGELOG.md).
-- The current version is shown in the app under **⋯** and in `version.json`.
+- The current version is shown in the app under **Menu** and in `version.json`.
 - To go back to an older version, see [RECOVERY.md](RECOVERY.md).
 
 ## Data
-Everything is stored on the device. Use **⋯ → Save backup / Load backup…** to move data between devices.
+Everything is stored on the device. Use **Menu → Save backup / Load backup…** to move data between devices.
 
 ## Repository layout
 | Path | What |

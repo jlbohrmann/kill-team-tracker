@@ -13,7 +13,7 @@ function freeP(s, x) {
   if (!G || !x) return '';
   if (x.n === 'Wrath of Vengeance' && a && a.s === s && a.ca && eqHas(s, 'Chapter Reliquaries') && G.ops[s].find(o => o.id == a.id).order === 'E') return 'fr';
   /* Adaptive Orders: the Watchmaster has not issued an order as a gambit in this Turning Point */
-  if (x.n === 'Inspirational Leadership' && a && a.s === s && !a.ca && abOn() && G.ops[s].find(o => o.id == a.id).tpl === 'dkwm' && !gmUsed(s, 'ord')) return 'fr';
+  if (x.n === 'Inspirational Leadership' && a && a.s === s && !a.ca && G.ops[s].find(o => o.id == a.id).tpl === 'dkwm' && !gmUsed(s, 'ord')) return 'fr';
   /* selected instead of an operative (ui/loadouts) */
   if (free0(s).includes(x.n)) return 'fr';
   return x.t === 'S' && G.tp === 1 && G.step === 'gambit' && G.freeP && G.freeP[s] ? 'sc' : '';
@@ -24,7 +24,7 @@ function ployWays(s, x) {
   const G = g(),
     a = G && G.act,
     L = [];
-  if (!G || !abOn() || !x || x.id === 'cr' || gbNpo(s) || G.used[s][x.id]) return L;
+  if (!G || !x || x.id === 'cr' || gbNpo(s) || G.used[s][x.id]) return L;
   const has = k => alive(s).some(o => o.tpl === k),
     own = !!a && a.s === s;
   if (x.n === 'Contagion' && isT(s, 'plague-marines') && has('icon')) L.push({ k: 'icon', n: x.n + ': Icon Bearer in enemy territory', c: 0 });

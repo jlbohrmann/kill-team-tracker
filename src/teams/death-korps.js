@@ -446,7 +446,7 @@ addTeam('death-korps', {
 /* ================= CODE ================= */
 /* The orders are tokens of the operatives (rules/tokens): aim, fix, dig, mov. G.dko = order that is being issued:
    {s: player, by: id of the operative that issues it, src: 'gam' gambit or 'ploy', k: order, ids: who receives it, one: Comm-Beads, vox: question of the Vox-operator} */
-const isDk = s => frOn() && isT(s, 'death-korps');
+const isDk = s => isT(s, 'death-korps');
 const DKO = { aim: 'Take Aim!', fix: 'Fix Bayonets!', dig: 'Dig In!', mov: 'Move! Move! Move!' };
 const dkOps = s => alive(s).filter(o => inKz(o) && isTeamOp(o));
 const dkHas = (o, k) => !!(o && (o.tok || {})[k]);
@@ -461,7 +461,7 @@ function dkGive(o, k) {
 /* who can issue an order as a STRATEGIC GAMBIT: the Watchmaster, after its loss the Confidant (Second in Command) */
 const dkLeader = s => {
   const L = dkOps(s);
-  return L.find(o => o.tpl === 'dkwm') || (abOn() && g().ops[s].some(o => o.tpl === 'dkwm' && o.inc) && L.find(o => o.tpl === 'dkco')) || null;
+  return L.find(o => o.tpl === 'dkwm') || (g().ops[s].some(o => o.tpl === 'dkwm' && o.inc) && L.find(o => o.tpl === 'dkco')) || null;
 };
 function dkIssue(s, by, src) {
   g().dko = { s, by, src, k: null, ids: null };
@@ -502,7 +502,7 @@ function dkoTap(v) {
     q.ids = q.one ? [o.id] : q.ids.includes(o.id) ? q.ids.filter(x => x !== o.id) : q.ids.concat(o.id);
   } else if (v === 'ok' && q.k && q.ids.length) {
     const to = L.filter(o => q.ids.includes(o.id)),
-      vox = abOn() && to.find(o => o.tpl === 'dkvo' && !tokUsed(o, 'relay'));
+      vox = to.find(o => o.tpl === 'dkvo' && !tokUsed(o, 'relay'));
     to.forEach(o => dkGive(o, q.k));
     log(`${opAt(q.s, q.by).name}: ${DKO[q.k]} for ${to.length === L.length ? 'everybody' : to.map(o => o.name).join(', ')}`);
     if (vox && to.length < L.length) q.vox = vox.id;
@@ -529,11 +529,11 @@ function dkoEnd() {
 /* ---------- STRATEGIC GAMBITS ---------- */
 const dkGas = s => (((g() && g().gasTP) || [])[s] || 0) === g().tp && g().tp > 0;
 /* the enemy operative of Bring it Down!; it stays selected until the gambit is used again */
-const dkBring = o => ((g() && g().btd) || []).some((id, s) => id && id == o.id && isDk(s) && abOn());
+const dkBring = o => ((g() && g().btd) || []).some((id, s) => id && id == o.id && isDk(s));
 function dkGambit(s) {
   const G = g(),
     ld = dkLeader(s),
-    wm = abOn() && dkOps(s).find(o => o.tpl === 'dkwm'),
+    wm = dkOps(s).find(o => o.tpl === 'dkwm'),
     used = '<p class="sm">Used in this Turning Point.</p>',
     box = (n, h) => `<div class="box"><h3>${esc(n)}${nib(n, s)}</h3>${h}</div>`;
   if (G.dko && G.dko.s === s) return dkoHtml();
@@ -574,7 +574,7 @@ function dkNext(a, o) {
   const G = g(),
     was = a.grp;
   G.force = null;
-  if (a.ca || a.amb || !abOn() || !isDk(a.s) || !isTeamOp(o)) return false;
+  if (a.ca || a.amb || !isDk(a.s) || !isTeamOp(o)) return false;
   if (a.dir) G.force = { s: a.s, id: a.dir };
   else if (o.tpl === 'dktr' && !o.inc && !was) G.force = { s: a.s, tpl: 'dktr' };
   if (!dkForce(a.s)) G.force = null;
@@ -584,14 +584,14 @@ function dkActHtml(a, o) {
   const s = a.s;
   let h = '';
   if (!isDk(s) || !isTeamOp(o) || a.int) return h;
-  if (abOn() && !a.ca && o.tpl === 'dkco' && !(g().sic || [])[s] && !a.acts.length) {
+  if (!a.ca && o.tpl === 'dkco' && !(g().sic || [])[s] && !a.acts.length) {
     const L = ready(s).filter(x => x.id != o.id && inKz(x) && isTeamOp(x));
     if (L.length)
       h += `<div class="box"><h3>Directive${nib('Directive', s)}</h3><p class="sm">Select one ready operative visible to and within 6" of it. It is activated right after this one.</p><div class="acts">${L.map(x => `<button data-a="f:dir" data-id="${esc(x.id)}" class="${a.dir == x.id ? 'on' : ''}">${esc(x.name)}</button>`).join('')}</div></div>`;
   } else if (a.dir && opAt(s, a.dir)) h += `<p class="hint"><b>Directive:</b> ${esc(opAt(s, a.dir).name)} is activated next.</p>`;
-  if (abOn() && !a.ca && o.tpl === 'dkve' && !a.acts.length && !a.vet)
+  if (!a.ca && o.tpl === 'dkve' && !a.acts.length && !a.vet)
     h += `<div class="box"><h3>Veteran Guardsman${nib('Veteran Guardsman', s)}</h3><p class="sm">It can receive one Guardsman Order now.</p><div class="acts">${Object.entries(DKO).map(([k, n]) => `<button data-a="f:vet" data-k="${k}">${n}</button>`).join('')}</div></div>`;
-  if (abOn() && !a.ca && o.tpl === 'dktr') h += `<p class="hint"><b>Group Activation:</b> ${a.grp ? 'the second one in succession, then it is the opponent\'s turn.' : 'afterwards another ready Trooper is activated.'}</p>`;
+  if (!a.ca && o.tpl === 'dktr') h += `<p class="hint"><b>Group Activation:</b> ${a.grp ? 'the second one in succession, then it is the opponent\'s turn.' : 'afterwards another ready Trooper is activated.'}</p>`;
   return h;
 }
 /* the Gas marker of any player: the active operative stands within 3" of it */
@@ -599,7 +599,7 @@ const gasHtml = a =>
   !a.ca && [0, 1].some(s => isDk(s) && dkGas(s)) ? `<div class="row nwr" style="margin:8px 0"><button data-a="f:gas" class="${a.gas ? 'on' : ''}" aria-pressed="${!!a.gas}">${a.gas ? '✓ Within' : 'Within'} 3" of the Gas marker: APL −1</button>${ib('fe|death-korps|Gas Bombardment', 'Gas Bombardment explain')}</div>` : '';
 /* ---------- Medic!: asked before an incapacitated operative is removed ---------- */
 function dkMedic(s, o) {
-  const m = isDk(s) && abOn() && isTeamOp(o) && !o.mdNo && o.tpl !== 'dkmd' && dkOps(s).find(x => x.tpl === 'dkmd' && !tokUsed(x, 'medic'));
+  const m = isDk(s) && isTeamOp(o) && !o.mdNo && o.tpl !== 'dkmd' && dkOps(s).find(x => x.tpl === 'dkmd' && !tokUsed(x, 'medic'));
   if (!m) return false;
   abPend('dkm', s, 'Medic!', `${o.name} would be incapacitated. Is it visible to and within 3" of ${m.name}, is neither of them within control range of an enemy operative, and was ${m.name} no target of this attack? Then it stays in play with 1 wound and performs a free Dash into the control range of ${m.name}. Both have APL −1 until the end of their next activations.`, { op: o.id, by: m.id });
   return true;
@@ -650,8 +650,8 @@ const dkCov = () => {
 };
 const dkTakeCover = () => (FRM ? !!fm(1, 'tcov') : dkOn(1) && ployDice(1, 'death-korps', 'Take Cover')) && dkCov();
 /* the shooter is within 3" of the Spotter that has selected the target */
-const dkSpot = () => D().mode === 'shoot' && !FRM && abOn() && dkOn(0) && dkHas(dOp(1), 'spot') && ((dOp(0) || {}).tpl === 'dksp' || !!dOpt(0).spt);
-const dkPrimer = side => abOn() && dkOn(side) && dkOps(side ? D().ds : D().as).some(o => o.tpl === 'dkze') && ((dOp(side) || {}).tpl === 'dkze' || !!dOpt(side).prm);
+const dkSpot = () => D().mode === 'shoot' && !FRM && dkOn(0) && dkHas(dOp(1), 'spot') && ((dOp(0) || {}).tpl === 'dksp' || !!dOpt(0).spt);
+const dkPrimer = side => dkOn(side) && dkOps(side ? D().ds : D().as).some(o => o.tpl === 'dkze') && ((dOp(side) || {}).tpl === 'dkze' || !!dOpt(side).prm);
 function dkWhyRl(side, o, k, w) {
   const d = D(),
     f = d.mode === 'fight';
@@ -662,7 +662,6 @@ function dkWhyRl(side, o, k, w) {
   }
   if (!f && !side && k === 'sat' && ployDice(0, 'death-korps', 'Siege Warfare')) return 'Siege Warfare';
   if (f && ployDice(side, 'death-korps', 'Clear the Line') && k === 'sev' && (side || dOpt(0).terr)) return 'Clear the Line';
-  if (!abOn()) return '';
   if (k === 'pun' && (f || !side) && dOp(1 - side) && dkBring(dOp(1 - side))) return 'Bring it Down!';
   if (k === 'sev' && (f || !side) && dkPrimer(side)) return 'Uplifting Primer';
   if (k === 'seekl' && !side && dkSpot()) return 'Spot';
@@ -687,7 +686,7 @@ function dkNotes(side, o, w) {
 function dkRr(grp, add, side, s, o) {
   if (grp !== 'd' || !isDk(s) || !o) return;
   if (dkHas(o, 'dig') && dkCov()) add('dig', DKO.dig, 'val', 'Guardsman Order. Any defence dice of one result.');
-  if (abOn() && o.tpl === 'dkze') add('zeal', 'The Emperor Protects', 'any', 'Ability of the Zealot.');
+  if (o.tpl === 'dkze') add('zeal', 'The Emperor Protects', 'any', 'Ability of the Zealot.');
 }
 /* the target was shot by another Death Korps operative in this Turning Point: o.shb = {tp, ids} */
 function dkShot(o, s, id) {
@@ -708,21 +707,21 @@ function dkOptHtml(w) {
     b = (k, n, t) => L.push(`<label class="ckl"><input type="checkbox" data-df="opt.${w}.${k}" ${dOpt(w)[k] ? 'checked' : ''}> ${n}: ${t} ${nib(n, s)}</label>`);
   if (!dkOn(w)) return '';
   if (f && !w && ployDice(0, 'death-korps', 'Clear the Line')) b('terr', 'Clear the Line', 'wholly within your territory (Severe)');
-  if (abOn() && (f || !w) && (!o || o.tpl !== 'dkze') && dkOps(s).some(x => x.tpl === 'dkze')) b('prm', 'Uplifting Primer', 'within 3" of the Zealot (Severe)');
-  if (abOn() && !f && !w && dkHas(dOp(1), 'spot') && (!o || o.tpl !== 'dksp')) b('spt', 'Spot', 'within 3" of the Spotter (Seek Light, target not obscured)');
-  const n = f && abOn() && o && o.tpl === 'dkbr' && !tokUsed(o, 'bruis') && !atkNow();
+  if ((f || !w) && (!o || o.tpl !== 'dkze') && dkOps(s).some(x => x.tpl === 'dkze')) b('prm', 'Uplifting Primer', 'within 3" of the Zealot (Severe)');
+  if (!f && !w && dkHas(dOp(1), 'spot') && (!o || o.tpl !== 'dksp')) b('spt', 'Spot', 'within 3" of the Spotter (Seek Light, target not obscured)');
+  const n = f && o && o.tpl === 'dkbr' && !tokUsed(o, 'bruis') && !atkNow();
   if (n) b('bru', 'Bruiser', 'ignore the damage of one normal success (once per Turning Point)');
   return L.length ? `<div class="row" style="margin-top:6px">${L.join('')}</div>` : '';
 }
 /* the damage of this normal success is ignored */
 const dkBruiser = (F, side) => {
   const o = dOp(side);
-  return !FRM && abOn() && !!o && o.tpl === 'dkbr' && !tokUsed(o, 'bruis') && !!dOpt(side).bru && !(F.bru && F.bru[side]);
+  return !FRM && !!o && o.tpl === 'dkbr' && !tokUsed(o, 'bruis') && !!dOpt(side).bru && !(F.bru && F.bru[side]);
 };
 /* what is carried when the battle begins: the Mine marker */
 function dkDeploy() {
   const G = g();
-  [0, 1].forEach(s => isDk(s) && abOn() && !gbNpo(s) && G.ops[s].filter(o => o.tpl === 'dksa').forEach(o => (o.tok = Object.assign({}, o.tok, { carry: 1 }))));
+  [0, 1].forEach(s => isDk(s) && !gbNpo(s) && G.ops[s].filter(o => o.tpl === 'dksa').forEach(o => (o.tok = Object.assign({}, o.tok, { carry: 1 }))));
 }
 /* its buttons f:... ; true = handled */
 function dkClick(k, t) {
