@@ -112,7 +112,7 @@ function unAct() {
   if (a.vb) Object.assign(o, { tok: a.vb });
   if (b.bid) G.mv.neg[b.bid[0]] += b.bid[1];
   if (a.gth) G.gth = { s: a.s, tp: G.tp };
-  G.act = null;
+  G.act = pairOf(a);
   log(o.name + ': ' + (a.ca ? 'counteraction' : 'activation') + ' cancelled');
 }
 /* which performed actions can be removed again; rolled results (Flail, Medikit ..) only with Undo */

@@ -299,9 +299,23 @@ function startAct(s, id, ca, quiet) {
     if (o.inc) actGone();
   }
 }
+/* Two operatives are activated at the same time (Mutant Herd): G.act.pair = the activation of the other one, which goes on when this one is over */
+const pairOf = a => (a && a.pair && g().ops[a.s].some(x => x.id == a.pair.id && !x.inc) ? a.pair : null);
+function pairEnd() {
+  const G = g(),
+    a = G.act,
+    o = G.ops[a.s].find(x => x.id == a.id);
+  tmEnd(a, o);
+  o.st = 'X';
+  if (!o.inc) abEndAct(o);
+  tmRun('acted', o);
+  smkTick();
+  G.act = a.pair;
+}
 /* the caller has already called push() */
 function endAct() {
   if (g().act.int) return lastEnd();
+  if (pairOf(g().act)) return pairEnd();
   tmEnd(g().act, actOp());
   if (g().act.amb) return rvAmbEnd();
   if (nem()) return nEndAct();

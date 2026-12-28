@@ -123,6 +123,7 @@ function wpsOf(s, o) {
   L = loWeapons(t, o, L);
   if (isT(s, 'plague-marines') && eqHas(s, 'Plague Rounds'))
     L = L.map(x => (/^bolt(gun| pistol)$/i.test(x[0]) ? x.slice(0, 6).concat([...new Set((x[6] || '').split(', ').concat('Severe', 'Poison'))].filter(Boolean).join(', ')) : x));
+  L = L.concat(hookL('wps', s, o));
   return t && t.solo ? L : L.concat(gearWps(s, t));
 }
 /* Weapons that come from equipment, only while uses are left. The 8th field of a row = what it uses up (rules/used-up), {} = nothing.

@@ -36,6 +36,7 @@ const WEAPON_RULES = [
 /* rules of single teams or datacards that are printed like weapon rules: name -> what they do */
 const TEAM_WEAPON_RULES = {
   Terrorchem: {},
+  Mindburn: 'token after a critical success with damage (stories/warpcoven.cjs)',
   'Siphon Life': 'regains wounds after the attack (stories/legionaries.cjs)',
   Poison: { token: 'poison', when: 'damage' }, // Raveners: only critical successes, own token
   Crush: {},
@@ -79,6 +80,7 @@ function weapon(row) {
      atk +1                more attack dice                       noInjury         ignores the changes from being injured
      asInjured             Hit 1 worse, not cumulative with being injured, but no change "from being injured" (Contagion)
      noObscured            its target cannot be obscured          dmg +1           both Dmg stats
+     dmgN +1               only the Normal Dmg stat               severeAssist     Severe when it is assisted (Savage Herd)
      firstStrike +1        damage of the first strike in a fight (max. 7)
      normalBlocksCrit      Dueller                                noShock          Resolute
      blockTwo              each of its blocks cancels two successes (Shield of the Lychguard)
@@ -126,6 +128,7 @@ function rulesOf(side, extraAccurate) {
     else r[k] = typeof v === 'number' && typeof r[k] === 'number' ? Math.max(r[k], v) : v;
   }));
   r.accurate = acc.length > 1 ? 2 : acc[0] || 0;
+  if (side.assist > 0 && has(side, 'severeAssist')) r.severe = 1;
   return r;
 }
 function hitOf(side, assist) {
@@ -284,7 +287,7 @@ function shoot(s, q) {
 }
 /* damage of a normal and of a critical success against this target, before rolls and limits */
 function damageOf(att, def) {
-  let n = att.w.nd + total(att, 'dmg'),
+  let n = att.w.nd + total(att, 'dmg') + total(att, 'dmgN'),
     c = att.w.cd + total(att, 'dmg');
   if (has(def, 'dmg4')) {
     if (n >= 4) n--;

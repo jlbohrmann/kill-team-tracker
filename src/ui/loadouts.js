@@ -69,8 +69,9 @@ function p0Tap(i, n) {
     f = free0(i);
   p.free0 = f.includes(n) ? f.filter(x => x !== n) : nFull(i) || f.length >= p0Of(i).max ? f : f.concat(n);
 }
-/* how many places of the kill team are taken */
-const nSel = i => S.cfg.p[i].roster.length + free0(i).length;
+/* how many places of the kill team are taken. half in src/teams = keys of operatives that count as half a selection each */
+const selHalf = (i, k) => ((TD[S.cfg.p[i].team] || {}).half || []).includes(k);
+const nSel = i => sum(S.cfg.p[i].roster.map(r => (selHalf(i, r.tpl) ? 0.5 : 1))) + free0(i).length;
 /* What breaks the selection rules: [text, 1 = only because something is still missing]. A hint, the game can start all the same.
    Alongside a Nemesis the player chooses who is left out, even the leader and operatives that are always included. */
 function loLegal(i) {
@@ -83,7 +84,7 @@ function loLegal(i) {
     tot = nSel(i),
     num = k => p.roster.filter(r => r.tpl === k).length,
     ld = sum(td.ops.filter(o => o.lead).map(o => num(o.k)));
-  if (cap && tot !== cap) w.push([SSL.size(tot, cap, own && NSZN[nemGet(i).sz]), tot < cap]);
+  if (cap && tot !== cap) w.push([SSL.size(tot, cap, own && NSZN[nemGet(i).sz], td.half), tot < cap]);
   /* leadFree: a team without a required leader;   grp: groups of operatives [[keys], number, text] */
   if (ld > 1 || (!ld && !own && !td.leadFree)) w.push([SSL.lead(ld), !ld]);
   if (!own) td.ops.filter(o => o.must && !num(o.k)).forEach(o => w.push([SSL.must(o.n), 1]));

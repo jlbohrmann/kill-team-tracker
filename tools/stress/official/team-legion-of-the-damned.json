@@ -3,8 +3,8 @@
  "source": "https://wahapedia.ru/kill-team3/kill-teams/legion-of-the-damned/",
  "updated": "December 2026",
  "size": 8,
- "pick": [[1, ["Legionnaire Sergeant"]], [7, ["Legionnaire Gunner", "Legionnaire Ancient", "Legionnaire Incinerator"]]],
- "most": {},
+ "pick": [[1, ["Legionnaire Sergeant"]], [7, ["Legionnaire Gunner", "Legionnaire Ancient", "Legionnaire Incinerator", "Spectral Legionnaire"]]],
+ "most": {"Spectral Legionnaire": 99},
  "tokens": [
   "Manifestation marker",
   "Iron Halo token",

@@ -24,6 +24,7 @@ const CRWHY = 'an enemy operative is within control range';
 function crWhy(a, o, k) {
   if (a.cr === 1) {
     if (k === 'sht' && (grdNow(a) || wpsOf(a.s, o).some(isWrth))) return ''; // only with this weapon, see wpWhy; on guard (rules/guard)
+    if (k === 'pick' && a.misCr === 2) return ''; // Mutant Appendage
     if (/^(rep|dash|sht|pick|door)$/.test(k) || (k === 'chg' && !ctO(a.s, o, 'Mobile') && !a.sli)) return CRWHY;
   } else if (a.cr === 0 && /^(fb|fgt)$/.test(k)) return 'no enemy operative is within control range';
   return '';

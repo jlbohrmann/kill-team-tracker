@@ -11,6 +11,9 @@ const { EFFECTS, ALWAYS } = require('../effects.cjs'),
   { norm } = require('../duel.cjs');
 
 const TEXT = {
+  warpcoven: {
+    'Icon Bearer': 'control of markers, decided on the table',
+  },
   'nemesis-claw': {
     'Icon Bearer': 'control of markers, decided on the table',
     'Comms Jammers': 'distance on the table; a note in every enemy activation',

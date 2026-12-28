@@ -7,7 +7,7 @@ function teamSel(i) {
     key = 'tl-' + i,
     by = has => TEAMS.map(([g, l]) => [g, l.filter(x => !!TD[x[1]] === has)]).filter(x => x[1].length);
   const row = ([n, k]) =>
-    `<button class="tlr${p.team === k ? ' on' : ''}" data-a="pickteam" data-i="${i}" data-k="${k}" aria-pressed="${p.team === k}"><span class="tln">${esc(n)}</span>${TD[k].size ? `<span class="tlx">${TD[k].size} operatives</span>` : ''}</button>`;
+    `<button class="tlr${p.team === k ? ' on' : ''}" data-a="pickteam" data-i="${i}" data-k="${k}" aria-pressed="${p.team === k}"><span class="tln">${esc(n)}</span>${TD[k].size ? `<span class="tlx">${TD[k].size} ${TD[k].half ? 'selections' : 'operatives'}</span>` : ''}</button>`;
   const list = `${by(true)
     .map(([g, l]) => `<h4>${esc(g)}</h4><div class="tlg">${l.map(row).join('')}</div>`)
     .join('')}<label class="f">Team not in the list (you enter its operatives yourself)<select data-f="team" data-i="${i}"><option value="">Select…</option>${by(false)
@@ -33,7 +33,7 @@ function rosterHtml(i) {
     list = `<div class="ros">${p.roster.map((r, j) => `<div class="r"><input data-f="rn" data-i="${i}" data-j="${j}" value="${esc(r.name)}" placeholder="Name" aria-label="Name"><input type="number" min="1" max="40" data-f="rw" data-i="${i}" data-j="${j}" value="${r.w}" aria-label="Wounds"><input type="number" min="1" max="4" data-f="ra" data-i="${i}" data-j="${j}" value="${r.apl}" aria-label="APL"><button data-a="rdel" data-i="${i}" data-j="${j}" aria-label="Remove">✕</button></div>`).join('')}</div>
  <p class="hint">Columns: name · wounds · APL.${own ? ' Stats are in the team rules.' : ''} Rosters are remembered per team on this device.</p>${own ? srcLinks(p.team) : ''}
  <div class="row"><button data-a="radd" data-i="${i}" ${nFull(i) ? 'disabled' : ''}>+ Operative</button></div>`;
-  return `<h3>Operatives${own ? '' : ib('su|sel|' + i, 'How to select operatives')} <span class="sm mut">(${p.roster.length}${nCap(i) != null ? ' of ' + nCap(i) : ''})</span></h3>${tdRoster(i)}${own ? list : p.roster.length ? `<details class="sm fold" data-k="${key}" ${OPEN.has(key) ? 'open' : ''}><summary>Change names or wounds</summary>${list}</details>` : ''}`;
+  return `<h3>Operatives${own ? '' : ib('su|sel|' + i, 'How to select operatives')} <span class="sm mut">(${nSel(i)}${nCap(i) != null ? ' of ' + nCap(i) : ''})</span></h3>${tdRoster(i)}${own ? list : p.roster.length ? `<details class="sm fold" data-k="${key}" ${OPEN.has(key) ? 'open' : ''}><summary>Change names or wounds</summary>${list}</details>` : ''}`;
 }
 function eqCount(q) {
   const k = Object.keys(q).filter(x => q[x]);

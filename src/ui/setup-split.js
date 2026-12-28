@@ -30,7 +30,7 @@ const SSL = {
   revealed: 'Both selections revealed. Tac Ops stay hidden until their reveal.',
   eqMax: (n, c, m) => 'Too much equipment for ' + n + ': ' + c + ' of max. ' + m + ' options.',
   noTac: 'No Tac Op selected yet: in Approved Ops it is selected secretly before the battle.',
-  size: (a, b, n) => a + ' operatives entered; this kill team ' + (n ? 'fields ' + b + ' alongside a ' + n + ' Nemesis' : 'normally fields ' + b) + '. Check the team selection rules.',
+  size: (a, b, n, h) => a + (h ? ' selections' : ' operatives') + ' entered; this kill team ' + (n ? 'fields ' + b + ' alongside a ' + n + ' Nemesis' : 'normally fields ' + b) + '. Check the team selection rules.',
   lead: n => (n ? 'More than one leader selected.' : 'No leader selected.'),
   maxOp: (n, a, m) => n + ' selected ' + a + ' times, allowed only ' + (m === 1 ? 'once' : m + ' times') + '.',
   minOp: (n, a, m) => 'At least ' + m + ' ' + n + (m === 1 ? '' : 's') + ' needed, ' + a + ' selected.',

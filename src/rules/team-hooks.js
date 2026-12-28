@@ -12,7 +12,7 @@
    did(a, o, k, x), undid(a, o, x) = an action was entered (x = its entry in G.act.acts) or taken back;   unact(a, o) = the activation is cancelled;   acted(o) = an activation is over;
    ua(a, o, k) = true if it performs this unique action;   uaT(a, o, k) = its possible targets;   tg(a, o, k, x) = text when x was selected;
    freed(a) = a free action that a rule has allowed is over (tmFree);   ploy(s, n, back, a, o) = a ploy is used or taken back;   ways(s, x), way(s, x, w, on) = further ways to use a ploy (rules/ploy-price);
-   d3pre(a, o) = html above a D3 that has to be rolled;   chgC(a, o) = it can Charge with a Conceal order (rule);   a.misCr = mission actions within control range of an enemy operative;
+   d3pre(a, o) = html above a D3 that has to be rolled;   chgC(a, o) = it can Charge with a Conceal order (rule);   a.misCr = mission actions within control range of an enemy operative (2 = Pick Up Marker, too);
    injIgn(s, o) = name of a rule that ignores the changes from being injured for this operative;   mvUp(s, o) = inches added to its Move stat;
    pickH(t) = html while player t selects the next operative to activate (buttons of either player);
    pickWhy(s, o) = reason why it cannot be activated now;   aplB(s, o) = its APL stat before any changes, if a rule gives it another one;
@@ -25,10 +25,11 @@
    apl(a, o) = [[kind, name, change, how long]];   noApl(a, o) = changes that lower the APL stat are ignored;   fx(s, o) = effects for the list;   noMove(s) = rule that ignores the lower Move of injured ones;
    fought(F, A0, D0) = the damage of a fight was applied;   sealX(s, side) = name of a rule that works like Purity Seals, if it can be used now, sealDo(s, on) = true if it notes the use itself;
    eqNo(k, o, side) = the once per Turning Point equipment k (rules/equipment-dice) is not for this operative;   caOrd(a, o) = condition for changing the order first when counteracting (text);
+   wps(s, o) = further weapons right now, rows as in the datacard;   uas(s, o) = further unique actions right now: [[key, name]];
    pend(p, i), pendDo(p, button), pendNo(p) = question of a team in G.pend {k: 'tm'} */
 /* unique actions of a whole kill team, and all unique actions of an operative: [[key, name]] */
 const UACTT = {};
-const uaOf = (s, o) => ((isTeamOp(o) && UACTT[teamOf(s)]) || []).concat(UACT[o.tpl] || []).filter(([k]) => !UAX[k] || !UAX[k].on || UAX[k].on(s, o));
+const uaOf = (s, o) => ((isTeamOp(o) && UACTT[teamOf(s)]) || []).concat(UACT[o.tpl] || [], hookL('uas', s, o)).filter(([k]) => !UAX[k] || !UAX[k].on || UAX[k].on(s, o));
 const uaCost = (a, k) => (hook1('cost', a, k) || [1])[0];
 const tmRl = (side, o, k, w) => hook1('rule', side, o, k, w) || 0;
 const tmWhy = (side, o, k, w) => hook1('ruleWhy', side, o, k, w);

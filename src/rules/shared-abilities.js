@@ -60,10 +60,10 @@ Object.assign(HARM, {
   devn: {
     n: 'Devastating',
     i: 'kw|dev',
-    t: 'Each other operative visible to and within 1" of the target suffers the same damage, friendly ones too.',
+    t: 'Each other operative visible to and within that distance of the target suffers the same damage, friendly ones too.',
     who: 'all',
     many: 1,
-    no: 'Nobody within 1"',
+    no: 'Nobody there',
     lab: () => '',
     hit: (p, s, o) => harmDo(p, s, o, p.n1),
   },
@@ -119,9 +119,9 @@ Object.entries({
   wpWhy: detWhy,
   /* x" Devastating y */
   shot: (att, o, as, ds, A, X, t) => {
-    if (t && A.dev && (t.ghe || (D().aw.x || []).some(x => /^\d+" Devastating/.test(x)))) (t.devn = t.devn || []).push([as, att && att.id, o.id, o.name, A.dev]);
+    if (t && A.dev && (t.ghe || (D().aw.x || []).some(x => /^\d+" Devastating/.test(x)))) (t.devn = t.devn || []).push([as, att && att.id, o.id, o.name, A.dev, +t.ghe || parseInt((D().aw.x || []).find(x => /^\d+" Devastating/.test(x))) || 1]);
   },
-  fired: (a, d, t) => (t.devn || []).forEach(([s, id, not, n, n1]) => harmAsk('devn', s, opAt(s, id), { not, n1, txt: `${n1} damage around ${n}.` })),
+  fired: (a, d, t) => (t.devn || []).forEach(([s, id, not, n, n1, q]) => harmAsk('devn', s, opAt(s, id), { not, n1, txt: `${n1} damage within ${q}" of ${n}.` })),
   click: (k, t) => {
     const a = g().act,
       s = +t.dataset.s;

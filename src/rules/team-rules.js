@@ -9,7 +9,7 @@
              noinj, nohit (changes of the Hit stat are ignored), rr [key, one | val | any], sv better Save, crit5, cov additional cover save (2: or a critical one instead), nosat, obs, noobs,
              n2c one normal success becomes a critical one, noprc, prcm Piercing 1 lower, shl Piercing 1 as Piercing Crits 1, bl2 blocks cancel two successes, duel, bs block before the normal order,
              l1 one normal success of the enemy inflicts 1 less damage in a fight, nohot the weapon loses Hot, drn [name, from this Normal Dmg, D6 needed, 'n'] 1 damage less on a D6, fs first strike of the attacker +1 (max. 7),
-             first the defender resolves first, once then none of its other successes, norr1 the enemy cannot re-roll attack dice with a result of 1, f2n one failed save becomes a normal one if any save is critical, fan strike before it is removed, dbl second strike at once, agn another dice right after the first one, dodge, noass; for the enemy: fhit, fatk, norr no re-rolls of its attack dice, norrd of any dice }, t text instead of the automatic one }
+             first the defender resolves first, once then none of its other successes, norr1 the enemy cannot re-roll attack dice with a result of 1, f2n one failed save becomes a normal one if any save is critical, fan strike before it is removed, dbl second strike at once, agn another dice right after the first one, dodge, noass; for the enemy: fhit, fatk, norr no re-rolls of its attack dice, norrd of any dice, f6 its attack dice with a 6 are re-rolled once; nosl the weapon loses Seek Light }, t text instead of the automatic one }
              key: entries of the team with the same key share one box, kn = the name in it
              per 'tp' | 'battle' | 'act' with k: used up as soon as such an attack begins;   vars [[value, label, fx, if(c)]] instead of fx: one of them is selected (or none), on(c, value) when the attack begins
              Without its own entry in FREEFX the free mode takes fx from here; x = name of the variant there.
@@ -100,6 +100,8 @@ function rNotes(side, o, w) {
     if (f.norr1) by.push('The enemy cannot re-roll attack dice with a result of 1');
     if (f.f2n) by.push('With a critical save, one failed save becomes a normal success');
     if (f.l1) by.push('One normal success inflicts 1 less damage on it');
+    if (f.f6) by.push('The enemy has re-rolled its results of 6 once');
+    if (f.nosl) by.push('The weapon does not have Seek Light');
     if (f.nohot && w.r.hot) by.push('The weapon does not have Hot');
     if (f.norr) by.push('The enemy cannot re-roll its attack dice');
     if (f.norrd) by.push('The enemy operative cannot re-roll its dice');
@@ -388,6 +390,13 @@ const rBoon = side => {
     o = dOp(side);
   return b && o && b[2] == o.id ? b : null;
 };
+/* one dice whose damage is lowered: [name, 'n' a Normal Dmg dice inflicts 1 | 'c' a critical success inflicts Normal Dmg], for the operative that has used it */
+const rCut = side => {
+  if (FRM) return rVal(side, 'dust') ? [rName(side, 'dust'), 'n'] : rVal(side, 'robe') ? [rName(side, 'robe'), 'c'] : null;
+  const b = (dFx('cut') || [])[side],
+    o = dOp(side);
+  return b && o && b[2] == o.id ? b : null;
+};
 /* the enemy operatives that were incapacitated since this activation began */
 const downNow = a => foeSides(a.s, a.ctrl).flatMap(f => g().ops[f].filter(o => o.inc && !(a.inc0 || []).includes(o.id)));
 /* faction keyword of an operative: IMPERIUM, CHAOS, ... '' = not known */
@@ -521,7 +530,7 @@ Object.entries({
     }
     a.inc0 = g().ops.flat().filter(x => x.inc).map(x => x.id);
     const A = a.ca && !a.int && isTeamOp(o) && astAny(a.s, o) && tdOf(a.s).ast;
-    if (A && A.ca) Object.assign(a, { wr: 1, wrN: A.n, wrB: ['sht', 'fgt'] });
+    if (A && (typeof A.ca === 'function' ? A.ca(a.s, o) : A.ca)) Object.assign(a, { wr: 1, wrN: A.n, wrB: ['sht', 'fgt'] });
   },
   acted: o => {
     const l = g().ops[sideOf(o)] || [];

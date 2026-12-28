@@ -114,6 +114,8 @@ const AoD = 'angel-of-death',
   LG = 'legionary',
   NC = 'nemesis-claw',
   MW = 'murderwing',
+  WC = 'warpcoven',
+  boon = bn => ({ x: { bn } }),
   MARINES = ['angel-of-death', 'deathwatch', 'legion-of-the-damned', 'phobos-strike-team', 'scout-squad', 'wolf-scouts'],
   mark = mk => ({ x: { mk } }),
   STORM = { game: { wfS: [1, 1] }, control: 'Elemental Storm', choice: 1 };
@@ -360,6 +362,24 @@ const EFFECTS = [
   { team: MW, rule: 'Nightmare On High', note: 'after a BOOST', op: 'mwra', mode: 'shoot', role: 'def', strat: ['Nightmare On High'], tok: { mwbo: 1 }, c: { cover: 'none' }, reroll: 'one', dice: 'd' },
   { team: MW, rule: 'Instil Fear', op: 'mwra', w: 'Chainsword', mode: 'fight', role: 'att', strat: ['Instil Fear'], own: [{ nd3: 1 }] },
   { team: MW, rule: 'Slice the Veil', op: 'mwwt', mode: 'shoot', role: 'def', tok: { mwob: 1 }, c: { obscured: 0, near: 0 }, own: [{ obscured: 1 }], choice: 1 },
+  /* ---------- Warpcoven: boon = Boon of Tzeentch of the operative ---------- */
+  { team: WC, rule: 'Boons of Tzeentch', note: 'Incorporeal Sight', op: 'wcsd', w: 'Doombolt', mode: 'shoot', role: 'att', ...boon('Incorporeal Sight'), control: 'Incorporeal Sight', c: { obscured: 1, near: 0 }, own: [{ rules: { saturate: 1 }, noObscured: 1 }] },
+  { team: WC, rule: 'Boons of Tzeentch', note: 'Twist of Fate', op: 'wcst', w: 'Fluxblast', mode: 'shoot', role: 'att', ...boon('Twist of Fate'), control: 'Twist of Fate', own: [{ rules: { piercingCrits: 1 } }] },
+  ...both({ team: WC, rule: 'Boons of Tzeentch', note: 'Warp Swell', op: 'wcsw', w: 'Force stave', ...boon('Warp Swell'), control: 'Warp Swell', own: [{ dmgN: 1 }] }),
+  { team: WC, rule: 'Boons of Tzeentch', note: 'Astral Bombardment, fluxblast', op: 'wcst', w: 'Fluxblast', mode: 'shoot', role: 'att', ...boon('Astral Bombardment'), control: 'Astral Bombardment', own: [{ rules: { devastating: 1 } }] },
+  { team: WC, rule: 'Boons of Tzeentch', note: 'Astral Bombardment, firestorm', op: 'wcsw', w: 'Firestorm', mode: 'shoot', role: 'att', ...boon('Astral Bombardment: Firestorm'), control: 'Astral Bombardment', own: [{ rules: { devastating: 1 } }], choice: 1 },
+  { team: WC, rule: 'Slow and Purposeful', op: 'wcrw', w: 'Inferno boltgun', mode: 'shoot', role: 'att', reroll: 'value', as: 'Slow and Purposeful' },
+  { team: WC, rule: 'Herd Banner', op: 'wctw', mode: 'shoot', role: 'def', with: ['wcti'], own: [{ nd3: 1 }], choice: 1 },
+  ...both({ team: WC, rule: 'Herd Banner', op: 'wcti', w: 'Dagger', own: [{ nd3: 1 }] }),
+  { team: WC, rule: 'Mindburn', op: 'wcri', mode: 'shoot', role: 'def', foeTok: { wcmb: 1 }, foe: [{ asInjured: 1 }] },
+  ...both({ team: WC, rule: 'Mindburn', op: 'wcri', w: 'Fists', foeTok: { wcmb: 1 }, foe: [{ asInjured: 1 }] }),
+  { team: WC, rule: 'Aetherial Warding', op: 'wctw', mode: 'shoot', role: 'def', strat: ['Aetherial Warding'], foeRule: ['piercing'], own: [{ softPiercing: 1 }] },
+  { team: WC, rule: 'Brotherhood of Sorcerers', op: 'wcst', w: 'Fluxblast', mode: 'shoot', role: 'att', strat: ['Brotherhood of Sorcerers'], reroll: 'one' },
+  ...both({ team: WC, rule: 'Brotherhood of Sorcerers', note: 'another Sorcerer near', op: 'wcst', w: 'Force stave', with: ['wcsd'], strat: ['Brotherhood of Sorcerers'], reroll: 'value', choice: 1 }),
+  ...both({ team: WC, rule: 'Savage Herd', op: 'wcth', w: 'Dagger', strat: ['Savage Herd'], own: [{ rules: { accurate: 1 }, severeAssist: 1 }] }),
+  { team: WC, rule: 'Ensorcelled Rounds', op: 'wcri', w: 'Inferno boltgun', mode: 'shoot', role: 'att', equip: 'Ensorcelled Rounds', own: [{ rules: { devastating: 1 } }] },
+  { team: WC, rule: 'Daemonmaw Weapons', op: 'wcri', w: 'Fists', mode: 'fight', role: 'att', equip: 'Daemonmaw Weapons', own: [{ atk: 1 }] },
+  { team: WC, rule: 'Daemonmaw Weapons', note: 'retaliating', op: 'wcri', w: 'Fists', mode: 'fight', role: 'def', equip: 'Daemonmaw Weapons', own: [{ atk: 1, rules: { accurate: 1 } }] },
 ];
 
 module.exports = { ALWAYS, always, EFFECTS };

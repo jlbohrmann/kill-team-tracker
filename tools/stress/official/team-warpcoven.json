@@ -4,11 +4,14 @@
  "updated": "December 2026",
  "size": 5,
  "pick": [
+  [1, ["Sorcerer of Destiny", "Sorcerer of Tempyrion", "Sorcerer of Warpfire"]],
   [
-   5,
-   ["Rubric Marine Gunner", "Rubric Marine Icon Bearer", "Rubric Marine Warrior", "Tzaangor Horn Bearer", "Tzaangor Icon Bearer", "Tzaangor Warrior"]
+   4,
+   ["Rubric Marine Gunner", "Rubric Marine Icon Bearer", "Rubric Marine Warrior", "Tzaangor Champion", "Tzaangor Horn Bearer", "Tzaangor Icon Bearer", "Tzaangor Warrior"]
   ]
  ],
+ "half": ["Tzaangor Champion", "Tzaangor Horn Bearer", "Tzaangor Icon Bearer", "Tzaangor Warrior"],
+ "free": 1,
  "most": {"Rubric Marine Warrior": 99, "Tzaangor Warrior": 99},
  "tokens": [],
  "arch": ["Recon", "Security"],

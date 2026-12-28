@@ -37,7 +37,7 @@ const heavyOf = str => {
    not        never two weapons of this kind
    any        with such a weapon in one of the two, the second action costs 1 additional AP
    more       with the same weapon of this kind in both, the second action costs 1 additional AP;   plus = it always does
-   op         only these operatives have the rule;   n = its name, say = more text;   ca = 1: two different actions when counteracting (no Shoot and Fight)
+   op         only these operatives have the rule;   n = its name, say = more text;   ca = 1 or (s, o): two different actions when counteracting (no Shoot and Fight)
    if, tw     (s, o) = condition for counteracting with any order, and for two Shoot or two Fight actions
    The weapon of an action is the field 6 of its entry in G.act.acts (rules/used-up: useAtk). */
 const shot2 = (s, o) => (o.dc ? NSHOT2[o.dc] : isTeamOp(o) && astartes(s) && !tdOf(s).ast.fgt && astTwo(s, o) && tdOf(s).ast) || null;

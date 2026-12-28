@@ -249,7 +249,7 @@ const condNow = () => (areaOn() ? Object.assign({}, D().cond, { cover: 'none', o
 function defPlan(A) {
   const d = D(),
     c = rvCover(condNow()),
-    r = Object.assign({}, d.aw.r, { seekl: rl(d.aw, 'seekl') }),
+    r = Object.assign({}, d.aw.r, { seekl: rVal(0, 'nosl') ? 0 : rl(d.aw, 'seekl') }),
     seek = r.seek || frDoused(),
     L = [];
   const n0 = 3 + nXdef();
@@ -425,6 +425,15 @@ function resolveShot(A, ds, P) {
       DR.push([v, r]);
       return r >= dr[2] ? v - 1 : v;
     });
+  }
+  /* All Is Dust, Arcane Robes: one dice inflicts 1 damage, or Normal instead of Critical Dmg */
+  const ct = rCut(1),
+    cn = best.remC - noC,
+    ci = !ct ? -1 : ct[1] === 'c' ? (cn > 0 && cd > nd ? 0 : -1) : inst.findIndex((v, i) => i >= cn && v === Math.max(1, ...inst.slice(cn)) && v > 1);
+  if (ci >= 0) {
+    const v = ct[1] === 'c' ? Math.min(inst[ci], nd) : 1;
+    L.push(`${ct[0]}: one attack dice inflicts ${v} instead of ${inst[ci]} damage`);
+    inst[ci] = v;
   }
   /* Boons of Damnation: one dice that inflicts 3 or more damage inflicts less */
   const bn = !FRM && rBoon(1),
@@ -784,6 +793,8 @@ function diceRoll() {
     hot: null,
     dr: [...Array(30)].map(() => d6()),
   };
+  /* Ravage Destiny: the enemy has to re-roll its attack dice with a 6 */
+  [d.res.a, d.res.b].forEach((l, side) => rVal(1 - side, 'f6') && l.forEach(x => !x.auto && x.v === 6 && Object.assign(x, { v: d6(), rr: 1 })));
 }
 function onDiceClick(a, t) {
   if (freeEl(t)) return freeDo(() => onDiceClick(a, t));
@@ -1014,6 +1025,17 @@ function onDiceClick(a, t) {
         rem.push(dr[2] > 1 ? `${dr[0]}: ${nm[o]} rolls a ${r}, ${r >= dr[2] ? '1 damage less' : 'no effect'}.` : `${dr[0]} (Sickening Resilience): 1 damage less.`);
         if (r >= dr[2]) dm--;
       }
+      /* All Is Dust, Arcane Robes (F.ct = used for this strike) */
+      const ct = F.ct || (FRM && !(F.ctu || [])[o] && rCut(o));
+      if (ct && ct[1] === t0.k && dm > 0) {
+        const v = ct[1] === 'c' ? Math.min(dm, strikeDm(F, s, { k: 'n' }).dm) : 1;
+        if (v < dm) {
+          rem.push(`${ct[0]}: ${v} instead of ${dm} damage.`);
+          (F.ctu = F.ctu || [0, 0])[o] = 1;
+          dm = v;
+        }
+      }
+      delete F.ct;
       /* Boons of Damnation: this strike inflicts more or less */
       if (F.bn && dm > 0) {
         if (F.bn.d > 0) dm += F.bn.d;

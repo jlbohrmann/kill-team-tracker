@@ -3,21 +3,8 @@
  "source": "https://wahapedia.ru/kill-team3/kill-teams/wolf-scouts/",
  "updated": "December 2026",
  "size": 6,
- "pick": [
-  [1, ["Wolf Scout Fenrisian Wolf"]],
-  [
-   5,
-   [
-    "Wolf Scout Pack Leader",
-    "Wolf Scout Fangbearer",
-    "Wolf Scout Frosteye",
-    "Wolf Scout Gunner",
-    "Wolf Scout Hunter",
-    "Wolf Scout Rune Priest Skjald",
-    "Wolf Scout Trapmaster"
-   ]
-  ]
- ],
+ "pick": [[1, ["Wolf Scout Fenrisian Wolf"]], [5, ["Wolf Scout Pack Leader", "Wolf Scout Fangbearer", "Wolf Scout Frosteye", "Wolf Scout Gunner", "Wolf Scout Hunter", "Wolf Scout Rune Priest Skjald", "Wolf Scout Trapmaster"]]],
+ "free": 1,
  "most": {"Wolf Scout Hunter": 99},
  "tokens": [
   "Runic Charms token",

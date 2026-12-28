@@ -3,7 +3,8 @@
  "source": "https://wahapedia.ru/kill-team3/kill-teams/deathwatch/",
  "updated": "December 2026",
  "size": 5,
- "pick": [[5, ["Deathwatch Watch Sergeant"]]],
+ "pick": [[5, ["Deathwatch Watch Sergeant", "Deathwatch Aegis Veteran", "Deathwatch Blademaster Veteran", "Deathwatch Bombard Veteran", "Deathwatch Breacher Veteran", "Deathwatch Demolisher Veteran", "Deathwatch Disruptor Veteran", "Deathwatch Gunner Veteran", "Deathwatch Headtaker Veteran", "Deathwatch Horde-Slayer Veteran", "Deathwatch Marksman Veteran"]]],
+ "free": 1,
  "most": {},
  "tokens": [
   "Ammunition Reserve token",

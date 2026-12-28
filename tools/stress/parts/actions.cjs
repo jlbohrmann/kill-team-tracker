@@ -620,14 +620,14 @@ const RULES = [
         key = n => (D.card(x, n) || {}).k,
         most = Object.fromEntries(Object.entries(f.most).map(([n, v]) => [key(n), v])),
         good = D.rosters(x)[0],
-        leaders = f.pick[0][1].map(key),
+        leaders = f.free ? [] : f.pick[0][1].map(key), // free: no leader is required
         pick = l => s.run('pickTeam', game, 0, l),
         ok = await pick(good),
         bare = ok.hint; // hints that have nothing to do with the operatives
       s.is(ok.n.slice().sort(), good.slice().sort(), x.name + ': a legal kill team');
       s.ok(!/leader|normally fields/i.test(bare), `${x.name}, a legal kill team: ${bare}`);
       s.ok((await pick(good.slice(0, -1))).hint !== bare, `${x.name}, one operative too few: no hint`);
-      s.ok(/leader/i.test((await pick(good.filter(k => !leaders.includes(k)))).hint), `${x.name}, no leader: no hint`);
+      if (!f.free) s.ok(/leader/i.test((await pick(good.filter(k => !leaders.includes(k)))).hint), `${x.name}, no leader: no hint`);
       if (leaders.length > 1) s.ok(/leader/i.test((await pick(leaders.concat(good.filter(k => !leaders.includes(k))).slice(0, good.length))).hint), `${x.name}, ${leaders.length} leaders: no hint`);
       for (const [n, l] of f.pick.slice(1)) {
         const must = l.map(key);
@@ -646,7 +646,7 @@ const RULES = [
         if (leaders.length > 1) s.ok((await hint(leaders.slice(0, 2))) !== fine, `${what}, 2 leaders: no hint`);
         if (nem.length) continue;
         s.ok((await hint(good.slice(0, -1))) !== fine, `${what}, one operative too few: no hint`);
-        s.ok((await hint(good.filter(k => !leaders.includes(k)))) !== fine, `${what}, no leader: no hint`);
+        if (!f.free) s.ok((await hint(good.filter(k => !leaders.includes(k)))) !== fine, `${what}, no leader: no hint`);
       }
     }
   }],
@@ -655,12 +655,12 @@ const RULES = [
       const f = s.t.official.teams[x.key];
       if (!f) continue;
       const game = { teams: [x.key, x.key === PM ? AoD : PM] },
-        lead = x.ops.find(o => o.lead).k,
+        lead = (x.ops.find(o => o.lead) || {}).k,
         free = f.pick[f.pick.length - 1][0],
         often = Object.fromEntries(Object.entries(f.most).map(([n, v]) => [(D.card(x, n) || {}).k, v]));
       for (const o of x.ops.filter(y => !y.lead)) {
         const most = Math.min(often[o.k] || 1, free),
-          n = async k => (await s.run('pickTeam', game, 0, [lead].concat(Array(k).fill(o.k)))).n.filter(z => z === o.k).length;
+          n = async k => (await s.run('pickTeam', game, 0, (lead ? [lead] : []).concat(Array(k).fill(o.k)))).n.filter(z => z === o.k).length;
         s.is(await n(most), most, `${o.n} (${x.name}), ${most} times`);
         if (most > 1 && often[o.k] < 99) s.is(await n(most + 1), most, `${o.n} (${x.name}), one more than allowed`);
         if (most === 1) s.ok((await n(2)) < 2, `${o.n} (${x.name}) can be selected twice`);
