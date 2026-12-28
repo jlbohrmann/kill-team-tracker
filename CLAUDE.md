@@ -59,6 +59,8 @@ Never read or edit `index.html`, `source/`, `download/`, `versions/`, `2p/` (gen
    `python3 tools/build.py proto` builds the next prototype into `2p/` (also after a release, so that rules and fixes arrive there too).
    Both players make entries: `sync.js` (state, secrets, merging; each device writes only its own entry of the online service, the first one puts them together),
    `turns.js` (`k2Owner`: whose entry a button is; own dice in an attack), `share.js` (choice "One device / Two devices" in the setup, hooks into the app).
+   The code has 6 digits (2-9), the second place starts with a letter (`k2Code`, `k2Pair`), so the access rules stay as they are. The device that sets up is Player 1;
+   each device can only open its own kill team (`ssRows` in `share.js`).
    A new secret choice of a mode or team needs a line in `K2SEC` or `k2Out()` (`sync.js`); a new button whose `data-s` is not the player who taps: `K2NOS` (`turns.js`).
    Online service: `src/twop/config.js`, its access rules `src/twop/rules.json` (after a change they must also be pasted into the Firebase console).
    `node tools/test-2p.cjs [--shots DIR]` (two phones and a local copy of the service; `--only play|random`, `--taps N --seed N`; `--live`: the real one).

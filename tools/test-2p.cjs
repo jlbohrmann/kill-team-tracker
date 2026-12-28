@@ -73,9 +73,9 @@ const wait = async (f, t, ms = 15000) => { const e = Date.now() + ms; while (Dat
     const connect = async (A, B) => {
       if (!(await A.isVisible('[data-k2=share]'))) await tap(A, '[data-k2=two]');
       await tap(A, '[data-k2=share]'); await A.waitForSelector('.k2c');
-      const code = (await txt(A, '.k2c')).replace('-', '');
+      const code = await txt(A, '.k2c');
       if (!(await B.isVisible('#k2in'))) await tap(B, '[data-k2=two]');
-      await B.fill('#k2in', code.slice(0, 3).toLowerCase() + ' ' + code.slice(3)); await tap(B, '[data-k2=join]');
+      await B.fill('#k2in', code.slice(0, 3) + ' ' + code.slice(3)); await tap(B, '[data-k2=join]');
       await wait(() => A.ev('K2.join'), 'second device connected');
       await synced(A, B, 'same setup on both devices');
       return code;
@@ -88,7 +88,6 @@ const wait = async (f, t, ms = 15000) => { const e = Date.now() + ms; while (Dat
 
       /* ---- one device: as before ---- */
       ok(!(await A.locator('#k2s').count()) && /One device/.test(await txt(A, '#k2b .on')), 'one device is not the start');
-      ok(await A.isVisible('[data-ssk=secret]'), 'secret selection on one device is missing');
       ok((await A.evaluate(() => Object.keys(localStorage))).every(k => k.startsWith('kt2p-')), 'the prototype writes into the storage of the normal app');
       await A.shot('one-device');
       await B.ev(`S.cfg.p[0].name = 'Mine'; render()`);
@@ -97,8 +96,9 @@ const wait = async (f, t, ms = 15000) => { const e = Date.now() + ms; while (Dat
       await A.ev(SET('ao26').replace(/MAP_OK\('ao26'\)/, `'ao26-volkus-1'`));
       await tap(A, '[data-k2=two]'); await A.locator('#k2b').scrollIntoViewIfNeeded(); await A.shot('two-devices');
       await tap(A, '[data-k2=share]'); await A.waitForSelector('.k2c');
-      const code = (await txt(A, '.k2c')).replace('-', '');
-      ok(/^[2-9A-HJKMNP-Z]{6}$/.test(code), 'code ' + code);
+      const code = await txt(A, '.k2c');
+      ok(/^[2-9]{6}$/.test(code), 'code ' + code);
+      ok(await A.ev(`Array.from({ length: 3000 }, k2Code).every(c => k2IsCode(c) && /^[A-Z][2-9A-HJKMNP-Z]{5}$/.test(k2Pair(c)))`), 'codes and second places');
       await A.locator('#k2b').scrollIntoViewIfNeeded(); await A.waitForTimeout(400); await A.shot('code');
       const px = await A.evaluate(async () => {
         const s = document.querySelector('.k2q svg').outerHTML.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg" width="328" height="328"'), im = new Image();
@@ -108,28 +108,28 @@ const wait = async (f, t, ms = 15000) => { const e = Date.now() + ms; while (Dat
       const qr = require(path.join(EMU, 'node_modules/jsqr'))(Uint8ClampedArray.from(px), 328, 328);
       ok(qr && qr.data === 'https://jlbohrmann.github.io/kill-team-tracker/2p/#' + code, 'QR code: ' + (qr && qr.data));
       await tap(B, '[data-k2=two]');
-      await B.fill('#k2in', 'k0'); await tap(B, '[data-k2=join]');
-      ok(/6 letters/.test(await txt(B, '#k2b')), 'no note about a wrong code');
-      await B.fill('#k2in', code === 'AAAAAA' ? 'BBBBBB' : 'AAAAAA'); await tap(B, '[data-k2=join]');
+      await B.fill('#k2in', '1023'); await tap(B, '[data-k2=join]');
+      ok(/6 digits/.test(await txt(B, '#k2b')), 'no note about a wrong code');
+      await B.fill('#k2in', code === '222222' ? '333333' : '222222'); await tap(B, '[data-k2=join]');
       await wait(async () => /no game with the code/.test(await txt(B, '#k2b')), 'note about an unknown code');
       ok((await B.ev('S.cfg.p[0].name')) === 'Mine', 'own game lost after a wrong code');
       await B.goto('about:blank'); await B.goto(URL0 + '#' + code);
       await wait(() => A.ev('K2.join && K2.n'), 'second device connected by the link');
       ok(!B.url().includes('#'), 'code stays in the address');
       await synced(A, B, 'same setup');
-      ok(/both|connected/i.test(await txt(B, '#k2b')) && !(await B.isVisible('[data-ssk=secret]')), 'setup of the second device');
+      ok(/both|connected/i.test(await txt(B, '#k2b')) && /Player 1 sets up the game/.test(await txt(B, '#k2b')) && /Player 1, sets up the game/.test(await txt(A, '#k2b')), 'setup of the second device');
       await B.locator('#k2b').scrollIntoViewIfNeeded(); await B.shot('joined');
 
-      /* ---- setup: both may choose the general part, everybody the own kill team ---- */
-      await B.selectOption('[data-f=crit]', { index: 2 });
-      const crit = await B.ev('S.cfg.crit');
-      await wait(async () => (await A.ev('S.cfg.crit')) === crit, 'Crit Op chosen on the second device');
-      await tap(B, '[data-v=p0][data-a=ss-tab] >> nth=0');
-      ok(/selects on the other device/.test(await txt(B, '#setup')), 'section of the other player is open'); await B.shot('other-section');
-      await tap(B, '[data-v=p1][data-a=ss-tab] >> nth=0');
-      await B.fill('[data-f=name][data-i="1"]', 'Benno');
-      await wait(async () => (await A.ev('pname(1)')) === 'Benno', 'own name');
-      await tap(A, '[data-v=gen][data-a=ss-tab] >> nth=0'); await tap(A, '[data-a=start]');
+      /* ---- setup: only the first device, Player 1, chooses and starts; nobody selects a kill team yet ---- */
+      for (const q of ['[data-a=map]', '[data-a=start]', '[data-a=map-rnd]']) {
+        const c0 = await B.ev('JSON.stringify([S.cfg, S.g])'); await B.locator('#setup ' + q).last().dispatchEvent('click');
+        ok((await B.ev('JSON.stringify([S.cfg, S.g])')) === c0 && /Player 1 sets up/.test(await txt(B, '#toast')), q + ': the second device could set up the game');
+      }
+      for (const p of Q) ok(!(await p.locator('#setup [data-a=ss-go],#setup .sstabs').count()), 'a kill team can be selected before the start');
+      await A.selectOption('[data-f=crit]', { index: 2 });
+      const crit = await A.ev('S.cfg.crit');
+      await wait(async () => (await B.ev('S.cfg.crit')) === crit, 'Crit Op chosen on the first device');
+      await tap(A, '[data-a=start]');
       await wait(() => B.ev(`!!S.g && S.g.step === 'pre-setup' && S.view === 'game'`), 'start of the game');
       await synced(A, B);
       await A.ev(`push(); setSetupWin(0); g().dzo = 0; enter('pre-select'); render()`);
@@ -137,14 +137,24 @@ const wait = async (f, t, ms = 15000) => { const e = Date.now() + ms; while (Dat
 
       /* ---- secret selection on the own device ---- */
       const noTac = async (w, l) => { await synced(A, B); const r = await raw(code); l.forEach(t => ok(!r.includes(t), w + ': "' + t + '" in the shared data')); return r; };
-      await tap(A, '[data-a=ss-go]'); await A.ev(PICK(0, 6)); await A.shot('own-selection');
+      for (const [i, p] of Q.entries()) {
+        ok((await p.locator('#step [data-a=ss-go]').count()) === 1 && (await p.locator(`#step [data-a=ss-go][data-v="${i}"]`).count()) === 1, 'only the own kill team can be opened');
+        ok(/still selecting/.test(await txt(p, `[data-ssr="${1 - i}"]`)) && (await p.locator('#step .ssel.need').count()) === 1, 'state of the other player');
+      }
+      await A.shot('select-now');
+      await A.ev(`S.view = 'setup'; S.stab = 'p1'; render()`); ok(!(await A.isVisible('#setup [data-ss=p1]')), 'section of the other player is open');
+      await tap(A, '#setup [data-a=ss-go]'); await A.ev(PICK(0, 6)); await A.shot('own-selection');
       const T = [await A.ev('tacName(0)')];
       await noTac('open selection', [T[0], '"roster":[{']);
       await tap(A, '[data-a=ss-done]');
       await wait(() => B.ev('ssOk(0)'), 'confirmed');
+      ok(/finished ✓/.test(await txt(B, '[data-ssr="0"]')) && /finished the selection/.test(await txt(B, '#toast')), 'the other device does not see that the selection is finished');
+      ok(/Waiting for/.test(await txt(A, '.ssel')) && !(await A.locator('.ssel.need').count()), 'own selection is done');
+      await B.shot('other-finished');
       size = (await noTac('selection of one player', [T[0], '"roster":[{'])).length;
-      ok(!(await B.ev('S.cfg.p[0].roster.length')) && /Anna/.test(await A.ev('canAdvance()')) === false && /Benno has not confirmed/.test(await A.ev('canAdvance()')), 'one is waiting');
-      await tap(B, '[data-a=ss-go]');
+      ok(!(await B.ev('S.cfg.p[0].roster.length')) && /Anna/.test(await A.ev('canAdvance()')) === false && /Ben has not confirmed/.test(await A.ev('canAdvance()')), 'one is waiting');
+      await tap(B, '[data-a=ss-go]'); await B.fill('[data-f=name][data-i="1"]', 'Benno');
+      await wait(async () => (await A.ev('pname(1)')) === 'Benno', 'own name');
       await tap(B, '[data-a=ss-done]'); ok(/No operatives/.test(await txt(B, '#toast')), 'an empty selection can be confirmed');
       await B.ev(PICK(1, 6)); T.push(await B.ev('tacName(1)'));
       await tap(B, '[data-a=ss-done]');
@@ -298,7 +308,7 @@ const wait = async (f, t, ms = 15000) => { const e = Date.now() + ms; while (Dat
       else await A.ev(`S.cfg.mode = '${mode}'; [0, 1].forEach(i => setTeam(i, ['sanctifiers', 'goremonger'][i])); nC().nv = 'no2'; render()`);
       await connect(A, B);
       if (mode === 'pve') { await B.ev(PICK(0, 3)); await synced(A, B); }
-      else {
+      else if (mode === 'nvs') {
       for (const [i, p] of Q.entries()) await p.ev(PICK(i, 3) + (mode === 'nvs' ? `; Object.assign(nemGet(${i}), { wp: [NWP[0][0]], tr: [NTR[0][0]] }); render()` : ''));
       for (const [i, p] of Q.entries()) { await p.ev(`S.stab = 'p${i}'; render()`); await tap(p, '[data-a=ss-done]'); }
       await wait(async () => (await A.ev('k2AllOk()')) && (await A.ev('S.cfg.p[1].roster.length')) === 3 && (await B.ev('S.cfg.p[0].roster.length')) === 3, name + ': both confirmed'); await synced(A, B);
@@ -307,6 +317,11 @@ const wait = async (f, t, ms = 15000) => { const e = Date.now() + ms; while (Dat
       await A.ev(`S.stab = 'gen'; render()`); await tap(A, '[data-a=start]'); await synced(A, B);
       let same = 0, last = '';
       for (let k = 0; k < taps; k++) {
+        /* the selection of the kill teams */
+        if (mode === 'pvp' && (await A.ev(`S.g.step === 'pre-select' && !k2AllOk()`))) {
+          for (const [i, p] of Q.entries()) { await p.ev(`S.view = 'game'; render()`); await tap(p, '#step [data-a=ss-go]'); await p.ev(PICK(i, 3)); await tap(p, '[data-a=ss-done]'); }
+          await wait(async () => (await A.ev('k2AllOk()')) && (await A.ev('S.cfg.p[1].roster.length')) === 3 && (await B.ev('S.cfg.p[0].roster.length')) === 3, name + ': both confirmed'); await synced(A, B);
+        }
         const f = ([n1, n2]) => {
           const S = window.__ev('S'); if (S.view !== 'game') { S.view = 'game'; window.__ev('render()'); }
           const l = [...document.querySelectorAll('#step button,#step select')].filter(b => !b.disabled && b.offsetParent && !b.classList.contains('k2no') && !b.closest('details') && !/^(info|undoact|unact|unploy|ss-go|uneq|unxeq|sc-again|at-hand|at-cancel|pveend|newgame|rematch|tut-|tosetup|back|pl-|qr|ck|o:qx|o:startx|o:gamdel)/.test(b.dataset.a || (b.dataset.g ? '' : 'info')));

@@ -88,7 +88,7 @@ const HELP = () => {
     now = [pack, crit, ta, tb].filter(Boolean).join(' / ');
     [crit, ta, tb].forEach(k => k && used.add(k));
     await p.T('game', {
-      mode: 'pvp', pack, kz: 'volkus', layout: pack === 'ao26' ? 'ao26-volkus-5' : 'ao25-volkus-1', crit, mission: 'breach', secret: false, ok: [true, true], nst: [1, 1], nv: 'strat', nm: 'jo1', nnpo: [], nem: [null, null], npo: [],
+      mode: 'pvp', pack, kz: 'volkus', layout: pack === 'ao26' ? 'ao26-volkus-5' : 'ao25-volkus-1', crit, mission: 'breach', ok: [true, true], nst: [1, 1], nv: 'strat', nm: 'jo1', nnpo: [], nem: [null, null], npo: [],
       p: [player('Anna', 'a', x.team || 'angel-of-death', x.ops || AOD, ta || '', x.equip), player('Ben', 'b', x.team2 || 'plague-marines', x.ops2 || PMO, tb || '', x.equip2)],
     }, pack === 'ao26' ? 1 : 0);
   };

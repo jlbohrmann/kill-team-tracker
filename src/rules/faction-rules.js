@@ -385,13 +385,11 @@ function ctSel(i) {
 /* Chapter Veteran: the kill team has a Sergeant, who gets one more Chapter Tactic */
 const ctVet = i => isT(i, 'angel-of-death') && S.cfg.p[i].roster.some(r => /^(asg|isg)$/.test(r.tpl));
 const ctVetWhy = i => (ctVet(i) && !S.cfg.p[i].ctv ? 'Select the additional Chapter Tactic of the Sergeant (Chapter Veteran) for ' + pname(i) + '.' : '');
-function frProblem() {
-  for (const i of [0, 1]) {
-    const p = S.cfg.p[i];
-    if (isT(i, 'angel-of-death') && (!p.ct1 || !p.ct2)) return 'Select the Chapter Tactics for ' + pname(i) + '.';
-    if (!lateSel() && (ctVetWhy(i) || hook1('selWhy', i))) return ctVetWhy(i) || hook1('selWhy', i);
-  }
-  return '';
+/* choices of the kill team that are still missing */
+function frSelWhy(i) {
+  const p = S.cfg.p[i];
+  if (isT(i, 'angel-of-death') && (!p.ct1 || !p.ct2)) return 'Select the Chapter Tactics for ' + pname(i) + '.';
+  return ctVetWhy(i) || hook1('selWhy', i) || '';
 }
 function frCtTxt(s) {
   const c = ctAct(s);

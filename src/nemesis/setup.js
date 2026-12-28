@@ -152,31 +152,21 @@ function renderNemSetup() {
  <div class="nav"><div class="nx" id="setwhy"></div>${g() ? '<button data-a="back">Back to the game</button>' : ''}<button class="pri" data-a="start">${g() ? 'Start new game' : 'Start game →'}</button></div>`;
   setWhy();
 }
-function nSetupProblem() {
+/* what is still missing in the selection of player s, or of the NPOs (ui/setup-split: ssWhy) */
+function nSelWhy(s) {
   const C = nC(),
     id = nmId(),
-    M = NMIS[id];
-  if (!C.p[0].roster.length) return 'Enter operatives for ' + pname(0) + '.';
-  for (const s of [0, 1])
-    if (nCap(s) != null && nSel(s) > nCap(s))
-      return `${pname(s)}: ${nSel(s)} operatives selected, no more than ${nCap(s)} allowed${nemOn(s) ? ' alongside a ' + NSZN[nemGet(s).sz] + ' Nemesis' : ''}.`;
-  if (ML(C.mode) === 'njo') {
+    jo = ML(C.mode) === 'njo',
+    npo = jo && s === 1;
+  if (npo) {
     if (!C.nnpo.length) return 'Add NPOs (' + fpt(nBudget()) + ' points).';
     if (id === 'amb1' && !C.amb1) return "Roll the sentries' points (D6+10).";
     if (nPts() > nBudget() + 1e-9) return 'Too many NPO points: ' + fpt(nPts()) + ' of ' + fpt(nBudget()) + '.';
-    for (const s of [0, 1])
-      if (nemOn(s)) {
-        const e = nemErr(nemGet(s), s ? 'NEMESIS NPO' : 'Your Nemesis');
-        if (e) return e;
-      }
-    return '';
+  } else {
+    if (nCap(s) != null && nSel(s) > nCap(s))
+      return `${pname(s)}: ${nSel(s)} operatives selected, no more than ${nCap(s)} allowed${nemOn(s) ? ' alongside a ' + NSZN[nemGet(s).sz] + ' Nemesis' : ''}.`;
+    if (!jo && C.nv === 'strat' && !+C.nst[s]) return pname(s) + ' must select a strategy.';
   }
-  if (!C.p[1].roster.length) return 'Enter operatives for ' + pname(1) + '.';
-  if (C.nv === 'strat' && (!+C.nst[0] || !+C.nst[1])) return 'Both players select a strategy in secret.';
-  if (M.set === 'no')
-    for (const s of [0, 1]) {
-      const e = nemErr(nemGet(s), 'Nemesis of ' + pname(s));
-      if (e) return e;
-    }
+  if (jo ? nemOn(s) : NMIS[id].set === 'no') return nemErr(nemGet(s), npo ? 'NEMESIS NPO' : jo ? 'Your Nemesis' : 'Nemesis of ' + pname(s)) || '';
   return '';
 }
