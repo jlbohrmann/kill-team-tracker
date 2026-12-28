@@ -302,11 +302,11 @@ addTeam('legionary', {
     },
   },
   HARM: {
-    lggor: { n: 'Soul Gorge', i: 'a|legionary|lgch|1', t: 'It has incapacitated an enemy operative and regains up to D3+1 lost wounds.', who: 'all', d: 3, no: 'Not used', lab: (p, o) => `${o.name} regains D3+1 lost wounds`, hit: (p, s, o, r) => `regains ${heal(o, r + 1)} wounds` },
+    lggor: { n: 'Soul Gorge', i: 'ta|legionary|lgch|1', t: 'It has incapacitated an enemy operative and regains up to D3+1 lost wounds.', who: 'all', d: 3, no: 'Not used', lab: (p, o) => `${o.name} regains D3+1 lost wounds`, hit: (p, s, o, r) => `regains ${heal(o, r + 1)} wounds` },
     lgsip: { n: 'Siphon Life', i: 'kw|siphon', t: 'D3 for each critical success, 1 for each normal success.', who: 'all', d: 3, dn: p => p.c3, lab: (p, o) => `${o.name} regains ${p.c3 > 1 ? p.c3 : ''}D3${p.n1 ? ' + ' + p.n1 : ''} lost wounds`, no: 'Cancel', hit: (p, s, o, r) => `regains ${heal(o, r + p.n1)} wounds` },
     lghd: {
       n: 'Horrifying Dismemberment',
-      i: 'a|legionary|lgsh|1',
+      i: 'ta|legionary|lgsh|1',
       t: 'One other enemy operative visible to and within 3" of the Shrivetalon or of the incapacitated operative has −1 APL until the end of its next activation.',
       who: 'foe',
       no: 'Nobody in range',
@@ -602,7 +602,7 @@ function lgTaint(s) {
       k,
       s,
       n: 'Favoured of the Dark Gods',
-      info: 'a|legionary|lgic|1',
+      info: 'ta|legionary|lgic|1',
       h: B => `<h4 class="ask">${askBy(s)}: which objective marker does the Icon Bearer control?</h4><p class="sm">If it is not tainted yet, it is tainted for the rest of the battle, and you gain 1CP.</p><div class="acts">${L.map(i => B(i, esc(opMkName(i)))).join('')}${B('no', 'None')}</div>`,
       val: v => (v === 'no' ? 'none' : `${opMkName(+v)} tainted, 1CP gained`),
       do: v => {

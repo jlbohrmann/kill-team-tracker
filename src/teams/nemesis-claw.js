@@ -188,7 +188,7 @@ addTeam('nemesis-claw', {
     ask: 1,
     h: 'on objective marker ' + i,
     on: s => (((g() || {}).ncO || [])[s] || []).includes(i - 1),
-    info: 'a|nemesis-claw|ncfe|1',
+    info: 'ta|nemesis-claw|ncfe|1',
   })),
   PLOYX: {
     'We Have Come For You': {
@@ -304,7 +304,7 @@ addTeam('nemesis-claw', {
     ncwe: { n: 'We Have Come For You', t: 'One enemy operative within its control range suffers D3 damage.', who: 'foe', d: 3, no: 'Not used' },
     ncfl: {
       n: 'Flay Them Alive',
-      i: 'a|nemesis-claw|ncsk|0',
+      i: 'ta|nemesis-claw|ncsk|0',
       t: 'One other enemy operative visible to and within 6" of the Skinthief or of the incapacitated operative cannot control markers or perform Pick Up Marker or mission actions until the next Turning Point.',
       who: 'foe',
       no: 'Not used',
@@ -316,7 +316,7 @@ addTeam('nemesis-claw', {
     },
     ncpo: {
       n: 'Poison Objective',
-      i: 'a|nemesis-claw|ncfe|1',
+      i: 'ta|nemesis-claw|ncfe|1',
       t: 'It gains the Terrorchem token of the objective marker and suffers 2D3 damage.',
       who: 'foe',
       d: 3,

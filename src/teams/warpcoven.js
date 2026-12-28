@@ -153,7 +153,7 @@ addTeam('warpcoven', {
     eqTok('wcar', 'Arcane Robes', 'AR', '#b8e0ff'),
   ],
   markers: [
-    { k: 'wctm', n: 'Temporal Flux marker', sh: 'Flux', t: 'The operative that it was placed for can return to it at the end of its next activation, if it is wholly within 6" of it.', sym: 'eye', col: '#c9b6ff', r: 6, ask: 1, h: 'within control range of the selected operative', on: s => !!wcFlux(s), info: 'a|warpcoven|wcst|1' },
+    { k: 'wctm', n: 'Temporal Flux marker', sh: 'Flux', t: 'The operative that it was placed for can return to it at the end of its next activation, if it is wholly within 6" of it.', sym: 'eye', col: '#c9b6ff', r: 6, ask: 1, h: 'within control range of the selected operative', on: s => !!wcFlux(s), info: 'ta|warpcoven|wcst|1' },
   ],
   PLOYX: {
     'Aetherial Warding': {

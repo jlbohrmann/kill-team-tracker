@@ -369,7 +369,7 @@ addTeam('phobos-strike-team', {
             rdDie(s, {
               k: 'phso',
               n: 'Strategic Oversight',
-              info: 'a|phobos-strike-team|phco|0',
+              info: 'ta|phobos-strike-team|phco|0',
               die: 6,
               no: 'Not used, or an enemy operative is within its control range',
               t: 'If the Commsman is not within control range of an enemy operative, roll a D6: on a 4+ you gain 1 additional CP.',
@@ -438,8 +438,8 @@ addTeam('phobos-strike-team', {
     sel: i =>
       !isT(i, 'phobos-strike-team')
         ? ''
-        : xSel(i, 'cu1', 'Custom bolt carbine, first rule', Object.keys(PHCU), ['phve'], 'a|phobos-strike-team|phve|0') +
-          xSel(i, 'cu2', 'Custom bolt carbine, second rule', r => Object.keys(PHCU).filter(k => k !== opX(r, 'cu1')), ['phve'], 'a|phobos-strike-team|phve|0') +
+        : xSel(i, 'cu1', 'Custom bolt carbine, first rule', Object.keys(PHCU), ['phve'], 'ta|phobos-strike-team|phve|0') +
+          xSel(i, 'cu2', 'Custom bolt carbine, second rule', r => Object.keys(PHCU).filter(k => k !== opX(r, 'cu1')), ['phve'], 'ta|phobos-strike-team|phve|0') +
           ((S.cfg.p[i].equip || {})['f:Additional Utility Grenades']
             ? `<label class="f">Additional Utility Grenades<select data-fr="y:ug" data-i="${i}">${PHUG.map(([a, b]) => `<option value="${a}" ${phUg(i)[0] === a ? 'selected' : ''}>${a} smoke, ${b} stun</option>`).join('')}</select></label>`
             : ''),

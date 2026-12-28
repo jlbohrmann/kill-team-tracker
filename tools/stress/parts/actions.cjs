@@ -120,7 +120,7 @@ function second(x, w, y) {
 const GEAR = [
   ['Stun Grenade', '1AP', 'stun', ['cher', 'aqss', 'vsdr', 'wffw']],
   ['Smoke Grenade', '1AP', 'smoke', ['cher', 'aqss', 'vsdr', 'wffw']],
-  ['Ammo Resupply', '0AP', 'ammo', ['wffw']],
+  ['Ammo Resupply', '0AP', 'ammo', []],
   ['Move with Barricade', '1AP', 'pbar', ['cher', 'aqss', 'vsdr', 'wffw']],
   ['Sanctification Orb', '1AP', 'f:Sanctification Orbs', ['cher', 'dca', 'mira'], SA],
 ];
@@ -756,11 +756,11 @@ const RULES = [
         const card = cards.find(c => (D.card(x, c.n) || {}).k === o.k),
           own = (card ? card.act : []).concat(gear.filter(g => !g[3].includes(o.k) && may(g[0])).map(g => [g[0], g[1], ['near']])),
           say = (l, n) => l[Object.keys(l).find(k => same(k, n))],
-          free1 = (l, n) => (say(l, n) === 'no suitable operative' ? '' : say(l, n)); // nobody has lost wounds
+          free1 = (l, n) => (/no suitable operative|nobody is wounded|right after a BOOST/.test(say(l, n)) ? '' : say(l, n)); // nobody has lost wounds; no BOOST
         await s.run('put', s.a, { order: 'Conceal' });
         const hid = (await s.run('range')).far;
         for (const [n, , f] of own) {
-          s.is(say(r.near, n) === '', !f.includes('near'), `${o.n}: ${n}, possible with an enemy within control range`);
+          s.is((/BOOST/.test(say(r.near, n)) ? '' : say(r.near, n)) === '', !f.includes('near'), `${o.n}: ${n}, possible with an enemy within control range`);
           s.is(free1(r.far, n), '', `${o.n}: ${n} without one`);
           s.is(free1(hid, n) === '', !f.includes('hidden'), `${o.n}: ${n}, possible with a Conceal order`);
         }

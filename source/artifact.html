@@ -11909,7 +11909,7 @@ function glInfo(r) {
     return f ? { t: f[0], s: 'Faction rule · ' + team, h: `<p>${esc(f[1])}</p>${srcLinks(r[1])}` } : null;
   }
   if (ty === 'ta') {
-    const o = td && td.ops[+r[2]],
+    const o = td && (td.ops[+r[2]] || td.ops.find(x => x.k === r[2])),
       a = o && o.ab[+r[3]];
     if (!a) return null;
     const w = td.ops.filter(x => x.ab.some(y => y[0] === a[0] && y[1] === a[1])).map(x => x.n);
@@ -31685,7 +31685,7 @@ addTeam('phobos-strike-team', {
             rdDie(s, {
               k: 'phso',
               n: 'Strategic Oversight',
-              info: 'a|phobos-strike-team|phco|0',
+              info: 'ta|phobos-strike-team|phco|0',
               die: 6,
               no: 'Not used, or an enemy operative is within its control range',
               t: 'If the Commsman is not within control range of an enemy operative, roll a D6: on a 4+ you gain 1 additional CP.',
@@ -31754,8 +31754,8 @@ addTeam('phobos-strike-team', {
     sel: i =>
       !isT(i, 'phobos-strike-team')
         ? ''
-        : xSel(i, 'cu1', 'Custom bolt carbine, first rule', Object.keys(PHCU), ['phve'], 'a|phobos-strike-team|phve|0') +
-          xSel(i, 'cu2', 'Custom bolt carbine, second rule', r => Object.keys(PHCU).filter(k => k !== opX(r, 'cu1')), ['phve'], 'a|phobos-strike-team|phve|0') +
+        : xSel(i, 'cu1', 'Custom bolt carbine, first rule', Object.keys(PHCU), ['phve'], 'ta|phobos-strike-team|phve|0') +
+          xSel(i, 'cu2', 'Custom bolt carbine, second rule', r => Object.keys(PHCU).filter(k => k !== opX(r, 'cu1')), ['phve'], 'ta|phobos-strike-team|phve|0') +
           ((S.cfg.p[i].equip || {})['f:Additional Utility Grenades']
             ? `<label class="f">Additional Utility Grenades<select data-fr="y:ug" data-i="${i}">${PHUG.map(([a, b]) => `<option value="${a}" ${phUg(i)[0] === a ? 'selected' : ''}>${a} smoke, ${b} stun</option>`).join('')}</select></label>`
             : ''),
@@ -32616,7 +32616,7 @@ addTeam('wolf-scouts', {
     ini: s => (isWf(s) && opTpl(s, 'wfpl') ? ['Lupine Guile', ''] : null),
     chgC: (a, o) => (!isWf(a.s) || !isTeamOp(o) ? '' : o.tpl === 'wffw' ? 'Instinctive Predator' : wfOn(a.s) ? 'Elemental Storm' : ''),
     injIgn: (s, o) => (isWf(s) && isTeamOp(o) && o.tpl !== 'wffw' && g().ops[s].some(x => x.tpl === 'wffa') ? 'Spiritual Chirurgy' : ''),
-    actWhy: (a, o, k) => (o.tpl !== 'wffw' ? '' : !/^(chg|dash|fb|fgt|rep|guard|free)$/.test(k) ? 'Instinctive Predator' : o.wfP && /^(chg|fb|rep)$/.test(k) ? 'Pounce' : ''),
+    actWhy: (a, o, k) => (o.tpl !== 'wffw' ? '' : !/^(chg|dash|fb|fgt|door|rep|guard|free)$/.test(k) ? 'Instinctive Predator' : o.wfP && /^(chg|fb|rep)$/.test(k) ? 'Pounce' : ''),
     acted: o => delete o.wfP,
     eqNo: (k, o, side) => !!o && isWf(side ? D().ds : D().as) && /^(sig|seal)$/.test(k) && (o.tpl === 'wffw' || (k === 'sig' && !wfIn(rCtx(side)))),
     caOrd: a => (isWf(a.s) && wfOn(a.s) ? 'wholly within your STORM' : ''),
@@ -33050,11 +33050,11 @@ addTeam('legionary', {
     },
   },
   HARM: {
-    lggor: { n: 'Soul Gorge', i: 'a|legionary|lgch|1', t: 'It has incapacitated an enemy operative and regains up to D3+1 lost wounds.', who: 'all', d: 3, no: 'Not used', lab: (p, o) => `${o.name} regains D3+1 lost wounds`, hit: (p, s, o, r) => `regains ${heal(o, r + 1)} wounds` },
+    lggor: { n: 'Soul Gorge', i: 'ta|legionary|lgch|1', t: 'It has incapacitated an enemy operative and regains up to D3+1 lost wounds.', who: 'all', d: 3, no: 'Not used', lab: (p, o) => `${o.name} regains D3+1 lost wounds`, hit: (p, s, o, r) => `regains ${heal(o, r + 1)} wounds` },
     lgsip: { n: 'Siphon Life', i: 'kw|siphon', t: 'D3 for each critical success, 1 for each normal success.', who: 'all', d: 3, dn: p => p.c3, lab: (p, o) => `${o.name} regains ${p.c3 > 1 ? p.c3 : ''}D3${p.n1 ? ' + ' + p.n1 : ''} lost wounds`, no: 'Cancel', hit: (p, s, o, r) => `regains ${heal(o, r + p.n1)} wounds` },
     lghd: {
       n: 'Horrifying Dismemberment',
-      i: 'a|legionary|lgsh|1',
+      i: 'ta|legionary|lgsh|1',
       t: 'One other enemy operative visible to and within 3" of the Shrivetalon or of the incapacitated operative has −1 APL until the end of its next activation.',
       who: 'foe',
       no: 'Nobody in range',
@@ -33350,7 +33350,7 @@ function lgTaint(s) {
       k,
       s,
       n: 'Favoured of the Dark Gods',
-      info: 'a|legionary|lgic|1',
+      info: 'ta|legionary|lgic|1',
       h: B => `<h4 class="ask">${askBy(s)}: which objective marker does the Icon Bearer control?</h4><p class="sm">If it is not tainted yet, it is tainted for the rest of the battle, and you gain 1CP.</p><div class="acts">${L.map(i => B(i, esc(opMkName(i)))).join('')}${B('no', 'None')}</div>`,
       val: v => (v === 'no' ? 'none' : `${opMkName(+v)} tainted, 1CP gained`),
       do: v => {
@@ -33553,7 +33553,7 @@ addTeam('nemesis-claw', {
     ask: 1,
     h: 'on objective marker ' + i,
     on: s => (((g() || {}).ncO || [])[s] || []).includes(i - 1),
-    info: 'a|nemesis-claw|ncfe|1',
+    info: 'ta|nemesis-claw|ncfe|1',
   })),
   PLOYX: {
     'We Have Come For You': {
@@ -33669,7 +33669,7 @@ addTeam('nemesis-claw', {
     ncwe: { n: 'We Have Come For You', t: 'One enemy operative within its control range suffers D3 damage.', who: 'foe', d: 3, no: 'Not used' },
     ncfl: {
       n: 'Flay Them Alive',
-      i: 'a|nemesis-claw|ncsk|0',
+      i: 'ta|nemesis-claw|ncsk|0',
       t: 'One other enemy operative visible to and within 6" of the Skinthief or of the incapacitated operative cannot control markers or perform Pick Up Marker or mission actions until the next Turning Point.',
       who: 'foe',
       no: 'Not used',
@@ -33681,7 +33681,7 @@ addTeam('nemesis-claw', {
     },
     ncpo: {
       n: 'Poison Objective',
-      i: 'a|nemesis-claw|ncfe|1',
+      i: 'ta|nemesis-claw|ncfe|1',
       t: 'It gains the Terrorchem token of the objective marker and suffers 2D3 damage.',
       who: 'foe',
       d: 3,
@@ -34153,7 +34153,7 @@ addTeam('murderwing', {
       ask: 1,
       h: 'wholly within your territory',
       on: s => !!((g() || {}).mwW || [])[s],
-      info: 'a|murderwing|mwwt|0',
+      info: 'ta|murderwing|mwwt|0',
     },
   ],
   PLOYX: {
@@ -34291,11 +34291,11 @@ addTeam('murderwing', {
   HARM: {
     mwsl: { n: 'Slice from Above', i: 'fe|murderwing|Bladefins', t: 'One enemy operative within its BOOST ZONE suffers D3+1 damage.', who: 'foe', d: 3, p: 1, act: 1, hit: (p, s, o, r) => mwHit(p, s, o, r + 1) },
     mwcl: { n: 'Clawed Charge', i: 'fe|murderwing|Clawed Armour', t: 'One enemy operative within its control range suffers 1 damage. The Charge has ended.', who: 'foe', hit: (p, s, o) => mwHit(p, s, o, 1) },
-    mwst: { n: 'Strike from Above', i: 'a|murderwing|mwhu|1', t: 'One enemy operative within its BOOST ZONE suffers 2D3+1 damage.', who: 'foe', d: 3, dn: () => 2, p: 1, act: 1 },
-    mwcb: { n: 'Carving Blow', i: 'a|murderwing|mwde|1', t: 'Each other operative visible to and within 2" of it suffers 2D3 damage, friendly ones too.', who: 'other', many: 1, d: 3, dn: () => 2, act: 1 },
-    mwsk: { n: 'Shriek', i: 'a|murderwing|mwsh|1', t: 'One enemy operative suffers D3 damage and has −1 APL until the end of its next activation.', who: 'foe', d: 3, act: 1, hit: (p, s, o, r) => (apeAdd(o, 'mwsk'), harmDo(p, s, o, r) + ', APL −1') },
+    mwst: { n: 'Strike from Above', i: 'ta|murderwing|mwhu|1', t: 'One enemy operative within its BOOST ZONE suffers 2D3+1 damage.', who: 'foe', d: 3, dn: () => 2, p: 1, act: 1 },
+    mwcb: { n: 'Carving Blow', i: 'ta|murderwing|mwde|1', t: 'Each other operative visible to and within 2" of it suffers 2D3 damage, friendly ones too.', who: 'other', many: 1, d: 3, dn: () => 2, act: 1 },
+    mwsk: { n: 'Shriek', i: 'ta|murderwing|mwsh|1', t: 'One enemy operative suffers D3 damage and has −1 APL until the end of its next activation.', who: 'foe', d: 3, act: 1, hit: (p, s, o, r) => (apeAdd(o, 'mwsk'), harmDo(p, s, o, r) + ', APL −1') },
     mwvx: { n: 'Vox-Cry', i: 'fe|murderwing|Vox-casters', t: 'Each enemy operative within 2" of it takes a stun test: −1 APL on a 3+, until the end of its next activation.', who: 'foe', many: 1, d: 6, lab: (p, o) => `Stun test of ${o.name}: D6`, hit: (p, s, o, r) => (r > 2 ? (apeAdd(o, 'mwvx'), `D6 = ${r}, APL −1`) : `D6 = ${r}, no effect`) },
-    mwhd: { n: 'Horrifying Dismemberment', i: 'a|murderwing|mwde|0', t: 'One other enemy operative visible to and within 3" of the Depredator or of the incapacitated operative has −1 APL until the end of its next activation.', who: 'foe', no: 'Nobody in range', hit: (p, s, o) => (apeAdd(o, 'mwhd'), 'APL −1') },
+    mwhd: { n: 'Horrifying Dismemberment', i: 'ta|murderwing|mwde|0', t: 'One other enemy operative visible to and within 3" of the Depredator or of the incapacitated operative has −1 APL until the end of its next activation.', who: 'foe', no: 'Nobody in range', hit: (p, s, o) => (apeAdd(o, 'mwhd'), 'APL −1') },
   },
   FREEFX: {
     'Slice the Veil': [['s', 'd', { obs: 1 }]],
@@ -34767,7 +34767,7 @@ addTeam('warpcoven', {
     eqTok('wcar', 'Arcane Robes', 'AR', '#b8e0ff'),
   ],
   markers: [
-    { k: 'wctm', n: 'Temporal Flux marker', sh: 'Flux', t: 'The operative that it was placed for can return to it at the end of its next activation, if it is wholly within 6" of it.', sym: 'eye', col: '#c9b6ff', r: 6, ask: 1, h: 'within control range of the selected operative', on: s => !!wcFlux(s), info: 'a|warpcoven|wcst|1' },
+    { k: 'wctm', n: 'Temporal Flux marker', sh: 'Flux', t: 'The operative that it was placed for can return to it at the end of its next activation, if it is wholly within 6" of it.', sym: 'eye', col: '#c9b6ff', r: 6, ask: 1, h: 'within control range of the selected operative', on: s => !!wcFlux(s), info: 'ta|warpcoven|wcst|1' },
   ],
   PLOYX: {
     'Aetherial Warding': {

@@ -200,7 +200,7 @@ addTeam('murderwing', {
       ask: 1,
       h: 'wholly within your territory',
       on: s => !!((g() || {}).mwW || [])[s],
-      info: 'a|murderwing|mwwt|0',
+      info: 'ta|murderwing|mwwt|0',
     },
   ],
   PLOYX: {
@@ -338,11 +338,11 @@ addTeam('murderwing', {
   HARM: {
     mwsl: { n: 'Slice from Above', i: 'fe|murderwing|Bladefins', t: 'One enemy operative within its BOOST ZONE suffers D3+1 damage.', who: 'foe', d: 3, p: 1, act: 1, hit: (p, s, o, r) => mwHit(p, s, o, r + 1) },
     mwcl: { n: 'Clawed Charge', i: 'fe|murderwing|Clawed Armour', t: 'One enemy operative within its control range suffers 1 damage. The Charge has ended.', who: 'foe', hit: (p, s, o) => mwHit(p, s, o, 1) },
-    mwst: { n: 'Strike from Above', i: 'a|murderwing|mwhu|1', t: 'One enemy operative within its BOOST ZONE suffers 2D3+1 damage.', who: 'foe', d: 3, dn: () => 2, p: 1, act: 1 },
-    mwcb: { n: 'Carving Blow', i: 'a|murderwing|mwde|1', t: 'Each other operative visible to and within 2" of it suffers 2D3 damage, friendly ones too.', who: 'other', many: 1, d: 3, dn: () => 2, act: 1 },
-    mwsk: { n: 'Shriek', i: 'a|murderwing|mwsh|1', t: 'One enemy operative suffers D3 damage and has −1 APL until the end of its next activation.', who: 'foe', d: 3, act: 1, hit: (p, s, o, r) => (apeAdd(o, 'mwsk'), harmDo(p, s, o, r) + ', APL −1') },
+    mwst: { n: 'Strike from Above', i: 'ta|murderwing|mwhu|1', t: 'One enemy operative within its BOOST ZONE suffers 2D3+1 damage.', who: 'foe', d: 3, dn: () => 2, p: 1, act: 1 },
+    mwcb: { n: 'Carving Blow', i: 'ta|murderwing|mwde|1', t: 'Each other operative visible to and within 2" of it suffers 2D3 damage, friendly ones too.', who: 'other', many: 1, d: 3, dn: () => 2, act: 1 },
+    mwsk: { n: 'Shriek', i: 'ta|murderwing|mwsh|1', t: 'One enemy operative suffers D3 damage and has −1 APL until the end of its next activation.', who: 'foe', d: 3, act: 1, hit: (p, s, o, r) => (apeAdd(o, 'mwsk'), harmDo(p, s, o, r) + ', APL −1') },
     mwvx: { n: 'Vox-Cry', i: 'fe|murderwing|Vox-casters', t: 'Each enemy operative within 2" of it takes a stun test: −1 APL on a 3+, until the end of its next activation.', who: 'foe', many: 1, d: 6, lab: (p, o) => `Stun test of ${o.name}: D6`, hit: (p, s, o, r) => (r > 2 ? (apeAdd(o, 'mwvx'), `D6 = ${r}, APL −1`) : `D6 = ${r}, no effect`) },
-    mwhd: { n: 'Horrifying Dismemberment', i: 'a|murderwing|mwde|0', t: 'One other enemy operative visible to and within 3" of the Depredator or of the incapacitated operative has −1 APL until the end of its next activation.', who: 'foe', no: 'Nobody in range', hit: (p, s, o) => (apeAdd(o, 'mwhd'), 'APL −1') },
+    mwhd: { n: 'Horrifying Dismemberment', i: 'ta|murderwing|mwde|0', t: 'One other enemy operative visible to and within 3" of the Depredator or of the incapacitated operative has −1 APL until the end of its next activation.', who: 'foe', no: 'Nobody in range', hit: (p, s, o) => (apeAdd(o, 'mwhd'), 'APL −1') },
   },
   FREEFX: {
     'Slice the Veil': [['s', 'd', { obs: 1 }]],

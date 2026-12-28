@@ -357,7 +357,7 @@ addTeam('wolf-scouts', {
     ini: s => (isWf(s) && opTpl(s, 'wfpl') ? ['Lupine Guile', ''] : null),
     chgC: (a, o) => (!isWf(a.s) || !isTeamOp(o) ? '' : o.tpl === 'wffw' ? 'Instinctive Predator' : wfOn(a.s) ? 'Elemental Storm' : ''),
     injIgn: (s, o) => (isWf(s) && isTeamOp(o) && o.tpl !== 'wffw' && g().ops[s].some(x => x.tpl === 'wffa') ? 'Spiritual Chirurgy' : ''),
-    actWhy: (a, o, k) => (o.tpl !== 'wffw' ? '' : !/^(chg|dash|fb|fgt|rep|guard|free)$/.test(k) ? 'Instinctive Predator' : o.wfP && /^(chg|fb|rep)$/.test(k) ? 'Pounce' : ''),
+    actWhy: (a, o, k) => (o.tpl !== 'wffw' ? '' : !/^(chg|dash|fb|fgt|door|rep|guard|free)$/.test(k) ? 'Instinctive Predator' : o.wfP && /^(chg|fb|rep)$/.test(k) ? 'Pounce' : ''),
     acted: o => delete o.wfP,
     eqNo: (k, o, side) => !!o && isWf(side ? D().ds : D().as) && /^(sig|seal)$/.test(k) && (o.tpl === 'wffw' || (k === 'sig' && !wfIn(rCtx(side)))),
     caOrd: a => (isWf(a.s) && wfOn(a.s) ? 'wholly within your STORM' : ''),
