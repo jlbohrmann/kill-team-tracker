@@ -5067,8 +5067,18 @@ function crWhy(a, o, k) {
   return '';
 }
 const CRAFTER = { rep: 0, dash: 0, fb: 0, 'ua:das': 0, 'ua:sky': 0, chg: 1, free: null };
-const crAsk = o =>
-  `<div class="crq"><h4 class="ask">Is an enemy operative within control range (1") of ${esc(o.name)}?</h4><div class="fch2"><button data-a="at-cr" data-v="0"><b>No</b><span>It can move and shoot.</span></button><button data-a="at-cr" data-v="1"><b>Yes</b><span>It can fight or fall back.</span></button></div></div>`;
+/* what the answer v (0 = no, 1 = yes) allows, taken from the real limits: order, weapons, AP, rules of the team */
+function crCan(a, o, v) {
+  const L = actsNow(Object.assign({}, a, { cr: v }), o),
+    can = k => L.some(x => x.k === k && !x.w),
+    conc = k => L.some(x => x.k === k && /^Conceal/.test(x.w)),
+    and = (l, w) => (l.length > 1 ? l.slice(0, -1).join(', ') + ` ${w} ` : '') + l[l.length - 1],
+    yes = [(can('rep') || can('dash')) && 'move', can('fgt') && 'fight', can('fb') && 'fall back', can('chg') && 'charge', can('sht') && 'shoot' + (o.order === 'C' ? ' (only Silent weapons)' : '')].filter(Boolean),
+    no = v ? [] : [conc('chg') && 'charge', conc('sht') && 'shoot'].filter(Boolean);
+  return (yes.length ? `It can ${and(yes, v ? 'or' : 'and')}` : 'It cannot ' + (v ? 'fight or fall back' : 'move, charge or shoot') + ' now') + (yes.length && no.length ? `, but not ${and(no, 'or')} (${ORDN[o.order]} order)` : '') + '.';
+}
+const crAsk = (a, o) =>
+  `<div class="crq"><h4 class="ask">Is an enemy operative within control range (1") of ${esc(o.name)}?</h4><div class="fch2"><button data-a="at-cr" data-v="0"><b>No</b><span>${crCan(a, o, 0)}</span></button><button data-a="at-cr" data-v="1"><b>Yes</b><span>${crCan(a, o, 1)}</span></button></div></div>`;
 /* what an operative still has to do before its next action: '' = nothing */
 function actOpen(a, o) {
   const G = g();
@@ -5128,7 +5138,7 @@ function actBody(a, o, npoTxt, mid) {
   h += plAsk();
   if (a.endQ) return h + endAsk(a, o, X.apl - ap);
   if (a.int && ap) return h + lastBtn(o, 1);
-  if (a.cr == null) h += crAsk(o);
+  if (a.cr == null) h += crAsk(a, o);
   else {
     h += `<p class="sm asum"><span>Enemy within control range (1"): <b>${a.cr ? 'yes' : 'no'}</b></span><button class="mini" data-a="at-cr">Change</button></p>${npoSelf(a, o) ? '' : `<h4 class="ask">${a.acts.length ? 'Next action' : 'First action'} of ${esc(o.name)}</h4>`}`;
     h += (npoSelf(a, o) ? npoHtml(a, o) : actsHtml(a, o)) + mineHtml(a, o) + escHtml(a, o) + (mid || '');
@@ -5487,6 +5497,7 @@ function onActClick(k, t) {
   const o = actOp();
   switch (k) {
     case 'ord':
+      if (ordKeep(a)) return false;
       push();
       a.ok = 0;
       return true;
@@ -6293,10 +6304,12 @@ function actWhy(a, o, k, c, apl, twice) {
 const caAP = a => (a.wr ? 2 : 1);
 /* the order is chosen before the first action */
 const orderLocked = a => a.acts.some(x => !x[3]);
+/* a free action that a rule allows an operative in play (tmFree): it keeps its order. Only an incapacitated one may change it */
+const ordKeep = a => !!a.int && !!LASTACT[a.int.n].live;
 /* step "order" of an activation; afterwards one line, changeable until the first action */
 function orderHtml(a, o) {
   if (a.ok)
-    return `<p class="sm asum"><span>Order: ${ordSym(o.order)} <b>${ORDN[o.order]}</b></span>${orderLocked(a) || (o.nem && o.nem.tower) ? '' : '<button class="mini" data-a="at-ord">Change</button>'}</p>`;
+    return `<p class="sm asum"><span>Order: ${ordSym(o.order)} <b>${ORDN[o.order]}</b></span>${orderLocked(a) || ordKeep(a) || (o.nem && o.nem.tower) ? '' : '<button class="mini" data-a="at-ord">Change</button>'}</p>`;
   if (npoSelf(a, o)) return npoOrderHtml(a, o);
   const b = (v, t) => `<button data-a="order" data-v="${v}"><b>${ordSym(v)} ${ORDN[v]}</b><span>${t}</span></button>`;
   return `<h4 class="ask">Which order does ${esc(o.name)} get?</h4><div class="fch2">${b('E', a.int ? 'All actions allowed.' : 'All actions allowed, can counteract later.')}${b('C', a.int ? 'No Charge, no Shoot (except Silent weapons).' : 'No Charge, no Shoot (except Silent weapons), no counteraction. Not a valid target while in cover.')}</div><p class="hint">${a.int ? '' : 'It applies until the next activation. '}Now: ${ORDN[o.order]}.</p>`;
@@ -6791,8 +6804,11 @@ function frActF(a, o) {
   let h = '';
   const s = a.s,
     n = [];
-  if (astartes(s) && !tdOf(s).ast.fgt && !a.ca && isTeamOp(o) && astTwo(s, o)) n.push(`<b>${esc(tdOf(s).ast.n || 'Astartes')}:</b> can perform two Shoot or two Fight actions.${tdOf(s).ast.t ? ` One of two Shoot actions needs ${esc(tdOf(s).ast.t)}.` : ''}${tdOf(s).ast.say ? ' ' + esc(tdOf(s).ast.say) : ''}`);
-  if (ctO(s, o, 'Mobile')) n.push('<b>Mobile:</b> Fall Back costs 1 less AP; can Charge while within control range of an enemy operative.');
+  /* with a Conceal order only what it can really do: no Charge, Shoot only with Silent weapons */
+  const hid = o.order === 'C',
+    sh = !hid || wpsOf(s, o).some(x => x[1] === 'R' && /\bSilent\b/.test(x[6] || ''));
+  if (astartes(s) && !tdOf(s).ast.fgt && !a.ca && isTeamOp(o) && astTwo(s, o)) n.push(`<b>${esc(tdOf(s).ast.n || 'Astartes')}:</b> can perform ${sh ? 'two Shoot or ' : ''}two Fight actions.${sh && tdOf(s).ast.t ? ` One of two Shoot actions needs ${esc(tdOf(s).ast.t)}.` : ''}${sh && tdOf(s).ast.say ? ' ' + esc(tdOf(s).ast.say) : ''}`);
+  if (ctO(s, o, 'Mobile')) n.push(`<b>Mobile:</b> Fall Back costs 1 less AP${hid ? '' : '; can Charge while within control range of an enemy operative'}.`);
   if (ctO(s, o, 'Resolute')) n.push('<b>Resolute:</b> changes to its APL stat are ignored.');
   if (isT(s, 'sanctifiers') && !a.ca) {
     const r = frOrator(s);
@@ -6964,6 +6980,8 @@ function uaTargets(a, o, k) {
   if (k === 'sig') return dkOps(s).filter(x => x.id != o.id);
   return hookL('uaT', a, o, k);
 }
+/* Obsessive Bloodlust: it is a Charge action, so not with a Conceal order */
+const obCan = (a, o) => o.tpl === 'asp' && o.order !== 'C' && !a.cr && a.acts.length && sameAct(a.acts[a.acts.length - 1][0], 'fgt') && (g().obTP || {})[a.s] !== g().tp;
 function abActHtml(a, o) {
   const t = tplOf(a.s, o);
   let h = heroHtml(a.s);
@@ -6971,7 +6989,7 @@ function abActHtml(a, o) {
     G = g();
   const B = [];
   /* right after a Fight action, if no enemy operative is within control range any more */
-  if (o.tpl === 'asp' && !a.cr && a.acts.length && sameAct(a.acts[a.acts.length - 1][0], 'fgt') && (G.obTP || {})[s] !== G.tp)
+  if (obCan(a, o))
     B.push(`<button data-a="f:ob">Obsessive Bloodlust: free Charge (max. 2")</button>`);
   if (B.length) h += `<div class="row" style="margin:0 0 8px">${B.join('')}</div>`;
   if (t && t.ab && t.ab.length)
@@ -7350,7 +7368,7 @@ function onFrClick(k, t) {
       return !!G.act && onTst(k, t, G.act);
     case 'ob': {
       const o = ao();
-      if (!o) return false;
+      if (!o || !obCan(G.act, o)) return false;
       push();
       (G.obTP = G.obTP || {})[G.act.s] = G.tp;
       G.act.obl = G.act.acts.length;

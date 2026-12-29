@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v61 (2026-12-29)
+- Artifact version: `1798554360-412e`
+- Artifact SHA-256: `284da0529d69d1fc…`
+- Activation: the answers about control range say what the order and the weapons really allow (Conceal: no Charge, Shoot only with Silent weapons). Obsessive Bloodlust no longer offers its free Charge with a Conceal order. Free actions of operatives in play keep their order.
+
 ## v60 (2026-12-29)
 - Artifact version: `1798553672-ed49`
 - Artifact SHA-256: `e3cd6d6bf840611c…`

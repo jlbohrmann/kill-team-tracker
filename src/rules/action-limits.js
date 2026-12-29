@@ -134,10 +134,12 @@ function actWhy(a, o, k, c, apl, twice) {
 const caAP = a => (a.wr ? 2 : 1);
 /* the order is chosen before the first action */
 const orderLocked = a => a.acts.some(x => !x[3]);
+/* a free action that a rule allows an operative in play (tmFree): it keeps its order. Only an incapacitated one may change it */
+const ordKeep = a => !!a.int && !!LASTACT[a.int.n].live;
 /* step "order" of an activation; afterwards one line, changeable until the first action */
 function orderHtml(a, o) {
   if (a.ok)
-    return `<p class="sm asum"><span>Order: ${ordSym(o.order)} <b>${ORDN[o.order]}</b></span>${orderLocked(a) || (o.nem && o.nem.tower) ? '' : '<button class="mini" data-a="at-ord">Change</button>'}</p>`;
+    return `<p class="sm asum"><span>Order: ${ordSym(o.order)} <b>${ORDN[o.order]}</b></span>${orderLocked(a) || ordKeep(a) || (o.nem && o.nem.tower) ? '' : '<button class="mini" data-a="at-ord">Change</button>'}</p>`;
   if (npoSelf(a, o)) return npoOrderHtml(a, o);
   const b = (v, t) => `<button data-a="order" data-v="${v}"><b>${ordSym(v)} ${ORDN[v]}</b><span>${t}</span></button>`;
   return `<h4 class="ask">Which order does ${esc(o.name)} get?</h4><div class="fch2">${b('E', a.int ? 'All actions allowed.' : 'All actions allowed, can counteract later.')}${b('C', a.int ? 'No Charge, no Shoot (except Silent weapons).' : 'No Charge, no Shoot (except Silent weapons), no counteraction. Not a valid target while in cover.')}</div><p class="hint">${a.int ? '' : 'It applies until the next activation. '}Now: ${ORDN[o.order]}.</p>`;

@@ -286,8 +286,11 @@ function frActF(a, o) {
   let h = '';
   const s = a.s,
     n = [];
-  if (astartes(s) && !tdOf(s).ast.fgt && !a.ca && isTeamOp(o) && astTwo(s, o)) n.push(`<b>${esc(tdOf(s).ast.n || 'Astartes')}:</b> can perform two Shoot or two Fight actions.${tdOf(s).ast.t ? ` One of two Shoot actions needs ${esc(tdOf(s).ast.t)}.` : ''}${tdOf(s).ast.say ? ' ' + esc(tdOf(s).ast.say) : ''}`);
-  if (ctO(s, o, 'Mobile')) n.push('<b>Mobile:</b> Fall Back costs 1 less AP; can Charge while within control range of an enemy operative.');
+  /* with a Conceal order only what it can really do: no Charge, Shoot only with Silent weapons */
+  const hid = o.order === 'C',
+    sh = !hid || wpsOf(s, o).some(x => x[1] === 'R' && /\bSilent\b/.test(x[6] || ''));
+  if (astartes(s) && !tdOf(s).ast.fgt && !a.ca && isTeamOp(o) && astTwo(s, o)) n.push(`<b>${esc(tdOf(s).ast.n || 'Astartes')}:</b> can perform ${sh ? 'two Shoot or ' : ''}two Fight actions.${sh && tdOf(s).ast.t ? ` One of two Shoot actions needs ${esc(tdOf(s).ast.t)}.` : ''}${sh && tdOf(s).ast.say ? ' ' + esc(tdOf(s).ast.say) : ''}`);
+  if (ctO(s, o, 'Mobile')) n.push(`<b>Mobile:</b> Fall Back costs 1 less AP${hid ? '' : '; can Charge while within control range of an enemy operative'}.`);
   if (ctO(s, o, 'Resolute')) n.push('<b>Resolute:</b> changes to its APL stat are ignored.');
   if (isT(s, 'sanctifiers') && !a.ca) {
     const r = frOrator(s);
