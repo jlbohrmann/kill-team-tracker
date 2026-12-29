@@ -35,7 +35,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | rules/action-limits.js | 196 | Which actions, orders and weapons are possible right now, with the reason if not |
 | rules/joint.js | 150 | Games against NPOs: guided turn of an NPO, end of the battle, mission actions and escape of the Joint Ops |
 | rules/faction-rules.js | 417 | Chapter Tactics and other faction rules that change the game |
-| rules/operative-abilities.js | 662 | Abilities of single operatives |
+| rules/operative-abilities.js | 665 | Abilities of single operatives |
 | rules/team-hooks.js | 105 | The moments at which the engine asks the rules of single kill teams (hooks in src/teams/*.js). New team with rules of this kind = hooks in its own file, nothing here |
 | rules/team-rules.js | 581 | What the rules of a kill team do, written as lists instead of code: changes to the dice, gambits, buttons and reminders in an activation, unique actions |
 | rules/last-action.js | 87 | The free action of an operative that was just incapacitated, before it is removed from the killzone |

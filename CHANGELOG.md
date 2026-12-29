@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v60 (2026-12-29)
+- Artifact version: `1798553672-ed49`
+- Artifact SHA-256: `e3cd6d6bf840611c…`
+- Question about Medic! and similar rules: the buttons for real dice stand apart from the main button, all in line
+
 ## v59 (2026-12-29)
 - Artifact version: `1798533370-5fe9`
 - Artifact SHA-256: `e3bb2dc8676a311c…`
