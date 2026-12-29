@@ -79,7 +79,7 @@ function opUndo(x, s, o) {
 /* ---------- an operative was incapacitated ---------- */
 function opIncAsk(s, o) {
   const G = g();
-  if (!opOn() || !PK().tac || s > 1) return;
+  if (!opOn() || !PK().tac || s > 1 || noKO(s, o)) return;
   [0, 1].forEach(p => {
     const T = opTac(p),
       own = p === s,

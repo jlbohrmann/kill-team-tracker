@@ -213,7 +213,7 @@ function fireHtml() {
     h += `<div class="fcg">${readyNow(t)
       .map(o => ffCard(t, o, actBtn(t, o, 'act', 'Activate')))
       .join('')}</div>`;
-    h += pickPloys(t) + hookS('pickH', t) + opNow();
+    h += pickPloys(t) + hookS('pickQ', t) + hookS('pickH', t) + anyPloys() + opNow();
     h += `<p class="hint">Still ready: ${esc(pname(0))} ${ready(0).length}, ${esc(pname(1))} ${ready(1).length}.</p>`;
     return h;
   }
@@ -228,6 +228,7 @@ function fireHtml() {
       : `<p class="hint">No operative can counteract.</p>`;
     if (astartes(t) && ok.some(o => astAny(t, o))) h += `<p class="hint"><b>${esc(tdOf(t).ast.fgt ? 'Predatory Instincts' : tdOf(t).ast.n || 'Astartes')}:</b> ${tdOf(t).ast.op || tdOf(t).ast.if ? 'operatives with this rule' : 'your operatives'} can counteract regardless of their order.</p>`;
     if (!gbNpo(t) && S.cfg.p[t].ploys.some(x => caPloy(t, x))) h += `<div class="box"><h3>Firefight Ploys</h3>${ployBtns(t, 'F', x => caPloy(t, x))}</div>`;
+    h += pickPloys(t, 1);
     return h + `<div class="row" style="margin-top:8px"><button data-a="passca">Pass</button></div>`;
   }
   // active

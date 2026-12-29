@@ -1,0 +1,111 @@
+{
+ "team": "canoptek-circle",
+ "source": "https://wahapedia.ru/kill-team3/kill-teams/canoptek-circle/",
+ "updated": "October 2026",
+ "size": 8,
+ "pick": [[1, ["Geomancer"]], [2, ["Canoptek Tomb Crawler"]], [1, []], [1, []], [3, []]],
+ "most": {},
+ "tokens": [
+  "Obelisk Node marker",
+  "Matrix Manipulator token",
+  "Phase Shifter token",
+  "Molecular Breach token",
+  "Awakened Obelisk Node token",
+  "Reanimate token",
+  "Obelisk Node Matrix template"
+ ],
+ "arch": ["Recon", "Security"],
+ "fac": [["Obelisk Node Matrix", ["apl", "gambit", "marker", "weaponrule"]]],
+ "ploys": [
+  ["Hypershielding", "S", ["dice", "reroll"]],
+  ["Cryptogravitic Repulsion", "S", ["limit"]],
+  ["Transdynamic Amplification", "S", ["weaponrule"]],
+  ["Souldrain", "S", ["counteract", "stat", "until"]],
+  ["Shield Flare", "F", ["damage", "dice", "ignore"]],
+  ["Nodal Response", "F", ["cp"]],
+  ["Animate Obelisk Nodes", "F", ["counteract", "marker"]],
+  ["Sacrificial Thrall", "F", ["dice", "weaponrule"]]
+ ],
+ "eq": [
+  ["Matrix Manipulator", ["counteract", "marker", "once_battle", "until"]],
+  ["Nanoscarab Caskets", ["heal"]],
+  ["Awakened Obelisk Nodes", ["zero_cp"]],
+  ["Phase Shifter", ["dice", "once_tp", "until"]]
+ ],
+ "xw": [],
+ "ops": [
+  {
+   "n": "Geomancer",
+   "apl": 3,
+   "mv": 6,
+   "sv": 3,
+   "w": 14,
+   "base": "50",
+   "wp": [
+    ["Tremorglaive (part matter)", "R", 4, 3, 4, 5, "Piercing 1, Piercing Crits 2"],
+    ["Tremorglaive (quake)", "R", 5, 3, 1, 2, "Blast 2\", Seek Light, Stun"],
+    ["Tremorglaive (sweep)", "M", 4, 4, 4, 5, "Severe, Shock, Stun"]
+   ],
+   "ab": [["Obelisk Node Control", ["marker"]]],
+   "act": [
+    ["Geomantic Disturbance", "1AP", ["action", "damage", "hidden", "limit", "near"]],
+    ["Canoptek Control", "1AP", ["action", "counteract", "free", "limit", "near"]],
+    ["Molecular Breach", "1AP", ["action", "limit", "near"]]
+   ]
+  },
+  {
+   "n": "Canoptek Macrocyte Accelerator",
+   "apl": 2,
+   "mv": 7,
+   "sv": 4,
+   "w": 7,
+   "base": "28",
+   "wp": [["Spark", "R", 4, 4, 2, 3, "Range 4\", Piercing 1"], ["Claws & spark", "M", 3, 4, 3, 4, "Lethal 5+, Stun"]],
+   "ab": [],
+   "act": [["Overcharge", "1AP", ["action", "apl", "limit", "near", "until"]], ["Cranial Overload", "1AP", ["action", "apl", "limit", "near", "until"]]]
+  },
+  {
+   "n": "Canoptek Macrocyte Reanimator",
+   "apl": 2,
+   "mv": 7,
+   "sv": 4,
+   "w": 7,
+   "base": "28",
+   "wp": [["Atomiser beam", "R", 4, 4, 3, 4, "Range 6\", Lethal 5+"], ["Claws & tail", "M", 4, 4, 3, 4, ""]],
+   "ab": [["Reanimate", ["apl", "free", "limit", "once_tp", "until"]]],
+   "act": [["Nanoscarab Beam", "1AP", ["action", "heal", "limit", "near", "once_tp"]]]
+  },
+  {
+   "n": "Canoptek Macrocyte Warrior",
+   "apl": 2,
+   "mv": 7,
+   "sv": 4,
+   "w": 7,
+   "base": "28",
+   "wp": [
+    ["Gauss scalpel", "R", 4, 4, 2, 3, "Piercing 1"],
+    ["Tesla caster (focused)", "R", 4, 4, 2, 3, ""],
+    ["Tesla caster (living lightning)", "R", 4, 4, 2, 3, "Blast 2\""],
+    ["Claws & tail", "M", 3, 4, 3, 4, ""]
+   ],
+   "ab": [["Aggressive Defence", ["damage"]], ["Expendable Construct", []], ["A Ceaseless Scuttling", ["gambit"]]],
+   "act": []
+  },
+  {
+   "n": "Canoptek Tomb Crawler",
+   "apl": 2,
+   "mv": 5,
+   "sv": 3,
+   "w": 18,
+   "base": "50",
+   "wp": [
+    ["Transdimensional isolator", "R", 5, 4, 5, 6, "Dimensional Banishment"],
+    ["Twin gauss reapers (focused)", "R", 5, 4, 4, 5, "Piercing 1, Severe"],
+    ["Twin gauss reapers (sweeping)", "R", 4, 4, 4, 5, "Piercing 1, Severe, Torrent 1\""],
+    ["Claws", "M", 4, 4, 4, 4, ""]
+   ],
+   "ab": [["Dimensional Banishment", ["damage", "dice", "limit", "marker"]], ["Weapon Sentinel", ["dice", "limit"]], ["Steadfast", ["apl", "marker"]]],
+   "act": []
+  }
+ ]
+}

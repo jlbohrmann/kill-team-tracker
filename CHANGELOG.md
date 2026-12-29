@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v57 (2026-12-29)
+- Artifact version: `1798504026-cd90`
+- Artifact SHA-256: `5a7104e9f2866abb…`
+- Two new kill teams, both Necrons: Canoptek Circle and Hierotek Circle, with their rules, abilities, tokens and markers in the game sequence
+
 ## v56 (2026-12-28)
 - Artifact version: `1798498675-861d`
 - Artifact SHA-256: `02290aa9e377e368…`

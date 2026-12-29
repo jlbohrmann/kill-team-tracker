@@ -1,12 +1,14 @@
 /* rules/shared-abilities: Abilities that several kill teams have: Medic!, remotely detonated markers, Haywire Mine, mission actions for 1 less AP, a second dice right after the first one of a Fight action */
 /* ---------- Medic!: asked before an incapacitated operative is removed ---------- */
-/* operative with the ability: { w wounds that remain, or d3: 1 = D3 } */
+/* operative with the ability: { w wounds that remain, or d3: 1 = D3;   where it has another name: n, tok = its token and key in APE, r = where the other one has to be, to = where the Dash ends } */
 const MEDK = { dkmd: { w: 1 }, phhe: { d3: 1 } };
+const medK = o => (o && MEDK[o.tpl] && MEDK[o.tpl].tok) || 'medic';
 function medAsk(s, o) {
-  const m = s < 2 && !gbNpo(s) && isTeamOp(o) && !o.mdNo && !MEDK[o.tpl] && ownOps(s).find(x => MEDK[x.tpl] && !tokUsed(x, 'medic'));
+  const m = s < 2 && !gbNpo(s) && isTeamOp(o) && !o.mdNo && !MEDK[o.tpl] && ownOps(s).find(x => MEDK[x.tpl] && !tokUsed(x, medK(x)));
   if (!m) return false;
-  const d = MEDK[m.tpl].d3;
-  abPend('dkm', s, 'Medic!', `${o.name} would be incapacitated. Is it visible to and within 3" of ${m.name}, is neither of them within control range of an enemy operative, and was ${m.name} no target of this attack? Then it stays in play with ${d ? 'D3 wounds' : '1 wound'} and performs a free Dash into the control range of ${m.name}. Both have APL −1 until the end of their next activation.`, { op: o.id, by: m.id, d3: d });
+  const M = MEDK[m.tpl],
+    d = M.d3;
+  abPend('dkm', s, M.n || 'Medic!', `${o.name} would be incapacitated. Is it visible to and within ${M.r || '3"'} of ${m.name}${M.or || ''}, is neither of them within control range of an enemy operative, and was ${m.name} no target of this attack? Then it stays in play with ${d ? 'D3 wounds' : '1 wound'} and performs a free Dash into the control range of ${m.name}${M.to || ''}. Both have APL −1 until the end of their next activation.`, { op: o.id, by: m.id, d3: d });
   return true;
 }
 function medDo(p, v) {
@@ -16,11 +18,11 @@ function medDo(p, v) {
     a = G.act,
     n = p.d3 ? +v || d3() : 1;
   Object.assign(o, { inc: false, w: n, mdTP: G.tp, iq: 0 });
-  tokUse(m, 'medic');
-  apeAdd(o, 'medic');
-  apeAdd(m, 'medic');
+  tokUse(m, medK(m));
+  apeAdd(o, medK(m));
+  apeAdd(m, medK(m));
   posMove(o);
-  log(`${o.name}: Medic!, stays in play with ${n} wound${n > 1 ? 's' : ''}`);
+  log(`${o.name}: ${p.n}, stays in play with ${n} wound${n > 1 ? 's' : ''}`);
   if (a && a.s === p.s && a.id == o.id && !a.int) {
     log(o.name + ': the activation ends');
     if (a.atk) atkEnd();
@@ -29,6 +31,24 @@ function medDo(p, v) {
     actGone();
   }
 }
+/* ---------- unique actions that last until the next activation of the operative that performed them, until it is incapacitated or until the action is performed again ---------- */
+/* G.lst[s][k] = { id operative it is for (itself when it needs none), by the operative that performed it, ... more }; k = key of the action */
+const lstX = (s, k) => {
+  const x = (((g() || {}).lst || [])[s] || {})[k],
+    by = x && opAt(s, x.by);
+  return by && !by.inc ? x : null;
+};
+/* id of the operative it is for, '' = not in use */
+const lstE = (s, k) => (lstX(s, k) || { id: '' }).id;
+const lstOn = (k, o) => [0, 1].some(s => lstE(s, k) === o.id);
+function lstCast(a, o, k, x, t, more) {
+  const G = g();
+  G.lst = G.lst || [{}, {}];
+  G.lst[a.s][k] = Object.assign({ id: x.id, by: o.id }, more);
+  return `${x.name}: ${t}`;
+}
+/* the operative is out of the game: what it has performed, and what was performed on it, is over */
+const lstGone = o => (g().lst || []).forEach(E => Object.keys(E).forEach(k => (E[k].by === o.id || E[k].id === o.id) && delete E[k]));
 /* ---------- Detonate: the marker that the weapon hits around ---------- */
 const DETM = { 'death-korps': ['dkmine', 'Mine'], 'phobos-strike-team': ['phexp', 'Explosives'] };
 const detM = s => DETM[teamOf(s)] || ['', 'Mine'];
@@ -106,6 +126,13 @@ const lessMis = (a, n, re) => {
 };
 Object.entries({
   foe: hwHtml,
+  start: (a, o) => {
+    const E = !a.ca && !a.int && g().lst;
+    if (!E || !E.some(x => Object.values(x).some(y => y.by === o.id))) return;
+    a.lst0 = JSON.parse(JSON.stringify(E));
+    E.forEach(x => Object.keys(x).forEach(k => x[k].by === o.id && delete x[k]));
+  },
+  unact: a => a.lst0 && (g().lst = a.lst0),
   less: (a, o, k, c) => {
     const L = a.lm;
     return L && new RegExp(L.re).test(k) && !a.acts.some((x, i) => i >= L.i && new RegExp(L.re).test(x[0])) ? [Math.max(0, c - 1)] : null;
@@ -137,4 +164,28 @@ Object.entries({
       const by = (TMKT[teamOf(s)] || []).filter(M => M.by && M.pick).map(M => M.by);
       if (!gbNpo(s)) g().ops[s].filter(o => by.includes(o.tpl)).forEach(o => (o.tok = Object.assign({}, o.tok, { carry: 1 })));
     }),
+}).forEach(([k, f]) => (TMH[k] = TMH[k] || []).push(f));
+/* ---------- Phase Shifter (both Necron teams): once per Turning Point, before the defence dice are rolled, Piercing is 1 lower for its operatives ---------- */
+const PHS = ['cnge', 'hkch', 'hkps', 'hkte'];
+Object.entries({
+  react: t => {
+    const o = dOp(1),
+      s = D().ds,
+      n = 'Phase Shifter';
+    if (t.st !== 'atk' || D().mode !== 'shoot' || !D().res || !o || s > 1 || gbNpo(s) || !isTeamOp(o) || !PHS.includes(o.tpl) || !onceLeft(s, n) || dFx('phs') === o.id) return [];
+    const E = evalAtk(0, D().res.a),
+      P = E.C + E.N ? defPlan(E) : null;
+    if (!P || !(P.pr > 0)) return [];
+    return [{ s, n, h: `<h3>${esc(pname(s))}: use ${n}?${nib(n, s)}</h3><p class="sm">${esc(o.name)}: Piercing is 1 lower for this attack, so 1 more defence dice. Once per Turning Point.</p><div class="row"><button class="pri" data-a="f:phs" data-s="${s}">Use it</button></div>` }];
+  },
+  click: (k, t) => {
+    const a = g().act,
+      s = +t.dataset.s,
+      o = dOp(1);
+    if (k !== 'phs' || !a || !a.atk || !o || D().ds !== s || !onceLeft(s, 'Phase Shifter')) return false;
+    push();
+    onceSet(s, 'Phase Shifter', 1);
+    (D().fx = D().fx || {}).phs = o.id;
+    return true;
+  },
 }).forEach(([k, f]) => (TMH[k] = TMH[k] || []).push(f));

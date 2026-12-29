@@ -13,8 +13,10 @@
    ua(a, o, k) = true if it performs this unique action;   uaT(a, o, k) = its possible targets;   tg(a, o, k, x) = text when x was selected;
    freed(a) = a free action that a rule has allowed is over (tmFree);   ploy(s, n, back, a, o) = a ploy is used or taken back;   ways(s, x), way(s, x, w, on) = further ways to use a ploy (rules/ploy-price);
    d3pre(a, o) = html above a D3 that has to be rolled;   chgC(a, o) = it can Charge with a Conceal order (rule);   a.misCr = mission actions within control range of an enemy operative (2 = Pick Up Marker, too);
+   inc(s, o), uninc(s, o) = an operative was incapacitated (after the questions that keep it in play), or is back in play by hand;   mvDn(s, o) = [[name, inches]] less Move, never below 4";
    injIgn(s, o) = name of a rule that ignores the changes from being injured for this operative;   mvUp(s, o) = inches added to its Move stat;
    pickH(t) = html while player t selects the next operative to activate (buttons of either player);
+   pickQ(t) = the same in every mode, for a question that comes before the selection;
    pickWhy(s, o) = reason why it cannot be activated now;   aplB(s, o) = its APL stat before any changes, if a rule gives it another one;
    ending(a, o) = true if a rule asks something at the end of an activation or counteraction (the button has to be tapped again afterwards);
    Dice: aim(a, t) = the target is confirmed;   aimWhy() = reason against this target;   wpWhy(a, o, x) = reason against a weapon;   only(a) = [side, id] of the only possible target;

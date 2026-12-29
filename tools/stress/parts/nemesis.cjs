@@ -154,9 +154,9 @@ const npo = {
 /* ---------- games with a Nemesis on both sides ---------- */
 const GUN = 'Autocannon',
   FIST = 'Power fist';
-const KEYWORD = { 'angel-of-death': 'IMPERIUM', sanctifiers: 'IMPERIUM', 'plague-marines': 'CHAOS', goremonger: 'CHAOS', raveners: 'TYRANID', 'death-korps': 'IMPERIUM', 'tempestus-aquilons': 'IMPERIUM', 'vespid-stingwings': 'TAU', deathwatch: 'IMPERIUM', 'legion-of-the-damned': 'IMPERIUM', 'phobos-strike-team': 'IMPERIUM', 'scout-squad': 'IMPERIUM', 'wolf-scouts': 'IMPERIUM', legionary: 'CHAOS', 'nemesis-claw': 'CHAOS', murderwing: 'CHAOS', warpcoven: 'CHAOS' };
+const KEYWORD = { 'angel-of-death': 'IMPERIUM', sanctifiers: 'IMPERIUM', 'plague-marines': 'CHAOS', goremonger: 'CHAOS', raveners: 'TYRANID', 'death-korps': 'IMPERIUM', 'tempestus-aquilons': 'IMPERIUM', 'vespid-stingwings': 'TAU', deathwatch: 'IMPERIUM', 'legion-of-the-damned': 'IMPERIUM', 'phobos-strike-team': 'IMPERIUM', 'scout-squad': 'IMPERIUM', 'wolf-scouts': 'IMPERIUM', legionary: 'CHAOS', 'nemesis-claw': 'CHAOS', murderwing: 'CHAOS', warpcoven: 'CHAOS', 'canoptek-circle': 'NECRON', 'hierotek-circle': 'NECRON' };
 /* a kill team with this allegiance (those without a stored datacard are only names) */
-const OTHER = { AELDARI: 'mandrakes', VOTANN: 'hearthkyn-salvager', NECRON: 'hierotek-circle', ORK: 'kommandos', TAU: 'pathfinders', TYRANID: 'raveners' };
+const OTHER = { AELDARI: 'mandrakes', VOTANN: 'hearthkyn-salvager', ORK: 'kommandos', TAU: 'pathfinders', TYRANID: 'raveners' };
 const teamOf = (alg, foe) => OTHER[alg] || Object.keys(KEYWORD).find(k => KEYWORD[k] === alg && k !== foe);
 /* some operatives for a game with a medium Nemesis; ops = those that must be there */
 function few(d, team, ops) {

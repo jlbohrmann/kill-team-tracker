@@ -188,7 +188,7 @@ function plTeam(s) {
     if (M.eq) return plSetOn() && !!(G.eq && G.eq[s] && 'f:' + M.eq in G.eq[s]);
     if (M.ploy) return (p.ploys || []).some(x => x.n === M.ploy && G.used[s][x.id]);
     return true;
-  });
+  }).map(M => (M.nf ? Object.assign({}, M, M.nf(s)) : M));
 }
 /* Ready step: markers that last one Turning Point disappear */
 function tmkReady() {

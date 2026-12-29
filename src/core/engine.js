@@ -21,7 +21,9 @@ const ready = s => g().ops[s].filter(o => !o.inc && !o.esc && o.st === 'R');
 /* Astartes and similar rules: this operative counteracts regardless of its order */
 const astAny = (s, o) => astartes(s) && (!tdOf(s).ast.op || tdOf(s).ast.op.includes(o.tpl)) && (!tdOf(s).ast.if || tdOf(s).ast.if(s, o));
 const caOK = s => g().ops[s].filter(o => !o.inc && !o.esc && !o.abv && !o.away && o.st === 'X' && (o.order === 'E' || astAny(s, o) || gorethirst(s)) && !o.ca);
-const kills = s => g().ops[1 - s].filter(o => o.inc).length;
+/* Expendable Construct (noKill of the datacard): it does not count for the Kill Op, for the starting number, nor as an operative that escaped, survived or was lost */
+const noKO = (s, o) => s < 2 && isTeamOp(o) && !!(tplOf(s, o) || {}).noKill;
+const kills = s => g().ops[1 - s].filter(o => o.inc && !noKO(1 - s, o)).length;
 function grade(s) {
   const n = Math.max(5, Math.min(14, g().start[1 - s]));
   const row = PK().kill[n - 5];
@@ -117,7 +119,7 @@ function startGame() {
     pch: [{}, {}],
     eq,
     cards: [{}, {}],
-    start: [ops[0].length, ops[1].length],
+    start: ops.map((l, s) => l.filter(o => !noKO(s, o)).length),
     turn: 0,
     act: null,
     ck: {},

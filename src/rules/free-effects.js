@@ -2,7 +2,7 @@
 /* FREEFX: name (or "team:name", "M:name" for Nemesis and NPO rules) -> parts, or { variant: parts }. A part = [modes, roles, what]:
    modes s shooting, f fighting;  roles a attacker, d target or defender = the side that has the rule.
    what: wr weapon rules its weapon gains;  hit changes its Hit stat;  atk more attack dice;  noinj injury ignored;  noobs / obs target not obscured / obscured;
-         noinj, cont (Contagion against the enemy), norr (the enemy cannot re-roll its attack dice), seal, tilt, sig, sym (equipment below the dice), fx (Firefight Ploys, D().fx);
+         noinj, flare (one Normal Dmg dice inflicts nothing), cont (Contagion against the enemy), norr (the enemy cannot re-roll its attack dice), seal, tilt, sig, sym (equipment below the dice), fx (Firefight Ploys, D().fx);
          ih one Normal Dmg dice ignored, dr / sick Disgustingly Resilient, red4, cap8, tox, sv better save, tough, shd, xdef, arm, xeno, shl, bl2, bs, doi ... as in the hooks;
          the effects of the lists in rules/team-rules (fx) have the same names there;
          rr re-roll of defence or attack dice [key, one | val | any];  "ct:..", "op:.." a Chapter Tactic or the ability of that operative

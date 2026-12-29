@@ -102,6 +102,8 @@
     "teams/nemesis-claw",
     "teams/murderwing",
     "teams/warpcoven",
+    "teams/canoptek-circle",
+    "teams/hierotek-circle",
     "core/boot"
   ],
   "twop": ["twop/config", "twop/qr", "twop/net", "twop/sync", "twop/turns", "twop/share"],

@@ -85,6 +85,12 @@ const ALWAYS = {
     'Fanatical Retribution': x => x.op === 'pers' && x.fight && { lastStrike: 1 },
     'Sanctification Orbs': x => x.shoot && x.att && x.w.x.includes('Blaze') && x.foeTok.doused && { rules: { seek: 1 } },
   },
+  'hierotek-circle': {
+    Scuttler: x => /^hk(ac|re)$/.test(x.op) && x.shoot && x.def && { hide: 1 },
+  },
+  'canoptek-circle': {
+    'Weapon Sentinel': x => x.op === 'cntc' && x.shoot && x.def && { noLight: 1 },
+  },
 };
 const always = x => Object.values(ALWAYS[x.team] || {}).map(f => f(x)).filter(Boolean);
 
@@ -122,6 +128,9 @@ const AoD = 'angel-of-death',
   NC = 'nemesis-claw',
   MW = 'murderwing',
   WC = 'warpcoven',
+  CN = 'canoptek-circle',
+  HK = 'hierotek-circle',
+  NODES = { cnO: [1, 1] },
   boon = bn => ({ x: { bn } }),
   MARINES = ['angel-of-death', 'deathwatch', 'legion-of-the-damned', 'phobos-strike-team', 'scout-squad', 'wolf-scouts'],
   mark = mk => ({ x: { mk } }),
@@ -386,6 +395,30 @@ const EFFECTS = [
   { team: WC, rule: 'Ensorcelled Rounds', op: 'wcri', w: 'Inferno boltgun', mode: 'shoot', role: 'att', equip: 'Ensorcelled Rounds', own: [{ rules: { devastating: 1 } }] },
   { team: WC, rule: 'Daemonmaw Weapons', op: 'wcri', w: 'Fists', mode: 'fight', role: 'att', equip: 'Daemonmaw Weapons', own: [{ atk: 1 }] },
   { team: WC, rule: 'Daemonmaw Weapons', note: 'retaliating', op: 'wcri', w: 'Fists', mode: 'fight', role: 'def', equip: 'Daemonmaw Weapons', own: [{ atk: 1, rules: { accurate: 1 } }] },
+  /* ---------- Canoptek Circle ---------- */
+  { team: CN, rule: 'Obelisk Node Matrix', op: 'cntc', w: 'Twin gauss reapers (focused)', mode: 'shoot', role: 'att', tok: { cnmx: 1 }, own: [{ rules: { accurate: 1 } }] },
+  ...both({ team: CN, rule: 'Obelisk Node Matrix', op: 'cntc', w: 'Claws', tok: { cnmx: 1 }, own: [{ rules: { accurate: 1 } }] }),
+  { team: CN, rule: 'Hypershielding', op: 'cnwa', mode: 'shoot', role: 'def', tok: { cnmx: 1 }, strat: ['Hypershielding'], dice: 'd', reroll: 'value' },
+  { team: CN, rule: 'Hypershielding', note: 'intervening', op: 'cnge', mode: 'shoot', role: 'def', game: NODES, strat: ['Hypershielding'], dice: 'd', reroll: 'value', choice: 1 },
+  { team: CN, rule: 'Transdynamic Amplification', op: 'cntc', w: 'Twin gauss reapers (focused)', mode: 'shoot', role: 'att', game: NODES, strat: ['Transdynamic Amplification'], reroll: 'value', choice: 1 },
+  ...both({ team: CN, rule: 'Souldrain', op: 'cntc', w: 'Claws', tok: { cnmx: 1 }, base: 1, strat: ['Souldrain'], own: [{ rules: { accurate: 1 }, resistAlways: { min: 3, floor: 2 } }] }),
+  ...both({ team: CN, rule: 'Souldrain', note: 'the enemy is within the Matrix', op: 'cnge', w: 'Tremorglaive (sweep)', game: NODES, strat: ['Souldrain'], own: [{ resistAlways: { min: 3, floor: 2 } }], choice: 1 }),
+  /* ---------- Hierotek Circle ---------- */
+  { team: HK, rule: 'Magnify', op: 'hkap', w: 'Arcane conduit (ranged)', mode: 'shoot', role: 'att', with: ['hkte'], mates: 'Engage', reroll: 'value', choice: 1 },
+  { team: HK, rule: 'Magnification Conduits', op: 'hkap', w: 'Arcane conduit (ranged)', mode: 'shoot', role: 'att', equip: 'Magnification Conduits', reroll: 'value', choice: 1 },
+  { team: HK, rule: 'Relentless Onslaught', op: 'hkgu', w: 'Gauss blaster', mode: 'shoot', role: 'att', strat: ['Relentless Onslaught'], reroll: 'one', choice: 1 },
+  { team: HK, rule: 'Undying Androids', op: 'hkgu', mode: 'shoot', role: 'def', c: { cover: 'none' }, strat: ['Undying Androids'], own: [{ autoSave: 1 }] },
+  { team: HK, rule: 'Methodical Elimination', op: 'hkgu', w: 'Bayonet', mode: 'fight', role: 'att', strat: ['Methodical Elimination'], own: [{ rules: { accurate: 2 } }] },
+  { team: HK, rule: 'Methodical Elimination', note: 'retaliating', op: 'hkgu', w: 'Bayonet', mode: 'fight', role: 'def', strat: ['Methodical Elimination'], own: [{ rules: { accurate: 2 } }] },
+  { team: HK, rule: 'Chronometron', op: 'hkgu', mode: 'shoot', role: 'def', lst: ['hkcm'], foe: [{ atk: -1 }] },
+  { team: HK, rule: 'Reinforce Metal', op: 'hkgu', mode: 'shoot', role: 'def', lst: ['hkrm'], own: [{ resistAlways: { min: 3, floor: 2 } }] },
+  ...both({ team: HK, rule: 'Reinforce Metal', op: 'hkgu', w: 'Bayonet', lst: ['hkrm'], own: [{ resistAlways: { min: 3, floor: 2 } }] }),
+  ...both({ team: HK, rule: 'Nightmare Shroud', op: 'hkps', w: 'Abyssal lance (melee)', lst: ['hkns'], foeRule: ['lethal'], foe: [{ onlySix: 1 }] }),
+  { team: HK, rule: 'Nightmare Shroud', op: 'hkps', mode: 'shoot', role: 'def', lst: ['hkns'], foeRule: ['lethal'], foe: [{ onlySix: 1 }], choice: 1 },
+  { team: HK, rule: 'Multi-dimensional Vision', op: 'hkdm', w: 'Synaptic disintegrator', mode: 'shoot', role: 'att', unique: 'Multi-dimensional Vision', c: { obscured: 1 }, own: [{ noObscured: 1 }] },
+  { team: HK, rule: 'Deathmarked', op: 'hkdm', w: 'Synaptic disintegrator', mode: 'shoot', role: 'att', foeTok: { hkdt: 1 }, c: { cover: 'light', conceal: 1 }, own: [{ rules: { seek: 1 } }] },
+  { team: HK, rule: 'Augment Weapon', op: 'hkgu', w: 'Gauss blaster', mode: 'shoot', role: 'att', lst: ['hkaw', { w: 'Gauss blaster', r: ['leth', 'sev'] }], own: [{ rules: { lethal: 5, severe: 1 } }] },
+  { team: HK, rule: 'Augment Weapon', note: 'melee', op: 'hkgu', w: 'Bayonet', mode: 'fight', role: 'att', lst: ['hkaw', { w: 'Bayonet', r: ['leth', 'ren'] }], own: [{ rules: { lethal: 5, rending: 1 } }] },
 ];
 
 module.exports = { ALWAYS, always, EFFECTS };

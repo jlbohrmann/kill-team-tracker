@@ -32,9 +32,9 @@ const SLY = ['dwhe', 'wffw'];
 /* further actions of the core rules on the datacard */
 const MORE = { dwma: [['Guard', '1AP']], phma: [['Guard', '1AP']], wffr: [['Guard', '1AP']] };
 /* a unique action can have a button for each of its choices (Hunter's Senses: Severe) */
-const same = (k, n) => /^unique:/.test(k) && [k.slice(7), k.slice(7).replace(/(: | \().*$/, '')].some(y => D.norm(y) === D.norm(n));
+const same = (k, n) => /^unique:/.test(k) && [k.slice(7), k.slice(7).replace(/(: | \(|, ).*$/, '')].some(y => D.norm(y) === D.norm(n));
 /* conditions of single actions that the walk through the actions does not follow */
-const OWN = /nobody is wounded|no suitable operative|marker is in the killzone|already in use|once per battle|once per Turning Point|right after a BOOST|not when counteracting|only wholly within your STORM|already performed|no uses left/;
+const OWN = /nobody is wounded|no suitable operative|marker is in the killzone|already in use|once per battle|once per Turning Point|right after a BOOST|not when counteracting|only wholly within your STORM|already performed|no uses left|not in the first Turning Point|nobody that can regain wounds|one unique action of the Cryptek/;
 const never = (x, k) => (ONLY[x.op.k] && !ONLY[x.op.k].includes(k) ? 'not one of its actions' : '');
 /* Astartes. op = only these operatives; once = not two Shoot or Fight actions in Turning Point 1 (Pyromortis);
    ca = these counteract regardless of their order (without it: all of them); two = a second, different action when they counteract, but not Fight and Shoot */
@@ -70,7 +70,7 @@ function may(x, k, cost) {
     ast = astartes(x.team, x.op.k),
     twice = (x.op.k === 'aqss' && !x.counter && k === 'sht') || (x.team === 'raveners' && !x.counter && k === 'fgt') || (ast && !ast.once && !x.counter && ((k === 'sht' && n('fgt') < 2) || (k === 'fgt' && n('sht') < 2))),
     again = k === 'fgt' && castigates(x),
-    c = k === 'fb' && x.team === AoD && x.tactics.includes('Mobile') ? cost.fb - 1 : again ? 0 : cost[k];
+    c = k === 'fb' && x.team === AoD && x.tactics.includes('Mobile') ? cost.fb - 1 : k === 'fb' && /^hk(ac|re)$/.test(x.op.k) ? cost.fb - 1 : again ? 0 : cost[k];
   if (hidden(x, k)) return 'underground';
   if (x.counter && x.used.includes('Burrow') && MISSION.includes(k)) return 'Burrow was free';
   if (x.counter) {
@@ -118,10 +118,10 @@ function second(x, w, y) {
 /* actions of equipment: [name, AP, what has to be selected in the setup, operatives that cannot perform it]. How often a kill team can perform
    them in a battle or Turning Point: status.cjs. The Cherub has no unique action but its own; Ammo Resupply is a mission action */
 const GEAR = [
-  ['Stun Grenade', '1AP', 'stun', ['cher', 'aqss', 'vsdr', 'wffw']],
-  ['Smoke Grenade', '1AP', 'smoke', ['cher', 'aqss', 'vsdr', 'wffw']],
+  ['Stun Grenade', '1AP', 'stun', ['cher', 'aqss', 'vsdr', 'wffw', 'hkac', 'hkre']],
+  ['Smoke Grenade', '1AP', 'smoke', ['cher', 'aqss', 'vsdr', 'wffw', 'hkac', 'hkre']],
   ['Ammo Resupply', '0AP', 'ammo', []],
-  ['Move with Barricade', '1AP', 'pbar', ['cher', 'aqss', 'vsdr', 'wffw']],
+  ['Move with Barricade', '1AP', 'pbar', ['cher', 'aqss', 'vsdr', 'wffw', 'hkac', 'hkre']],
   ['Sanctification Orb', '1AP', 'f:Sanctification Orbs', ['cher', 'dca', 'mira'], SA],
 ];
 /* the same for a unique action u: [name, AP] */
@@ -138,7 +138,7 @@ function mayUnique(x, u, cost) {
   if (!x.counter && x.spent + u[1] > x.apl) return 'not enough AP';
   if (x.counter && x.n && !second2(x, u[0])) return 'one action per counteraction';
   if (x.counter && u[1] !== 1) return 'not a 1AP action';
-  if (/Flail|Spray|Carving Blow|Shriek/.test(u[0]) && x.order === 'Conceal') return 'Conceal order';
+  if (/Flail|Spray|Carving Blow|Shriek|Geomantic Disturbance/.test(u[0]) && x.order === 'Conceal') return 'Conceal order';
   if (u[0] === 'Guard' && x.order === 'Conceal' && !/^(wffr|phma)$/.test(x.op.k)) return 'Conceal order';
   for (const k of AS[u[0]] || []) {
     const why = may(Object.assign({}, x, { spent: 0 }), k, cost);
@@ -162,6 +162,8 @@ function weapons(x) {
   });
 }
 
+/* the Apprentek has the unique actions of the Cryptek of its kill team */
+const cryptek = (t, team, ros) => t.official.teams[team.key].ops.find(o => /^hk(ch|ps|te)$/.test(ros.find(k => k === (D.card(team, o.n) || {}).k) || '')).act;
 /* four parts that run side by side: every fourth team */
 const sequences = [0, 1, 2, 3].map(nr => ({
   name: 'actions sequences ' + (nr + 1),
@@ -181,7 +183,7 @@ const sequences = [0, 1, 2, 3].map(nr => ({
           if (ros.indexOf(k) !== i) continue;
           const op = team.ops.find(o => o.k === k),
             card = ((t.official.teams[team.key] || {}).ops || []).find(o => (D.card(team, o.n) || {}).k === k);
-          const w = { team: team.key, op, unique: (card ? card.act : []).concat(MORE[k] || [], team.key === 'raveners' ? [['Burrow', '1AP']] : [], gear.filter(g => !g[3].includes(k))), tactics, id: 'p0' + i, target, cost };
+          const w = { team: team.key, op, unique: (k === 'hkap' ? cryptek(t, team, ros) : card ? card.act : []).concat(MORE[k] || [], team.key === 'raveners' ? [['Burrow', '1AP']] : [], gear.filter(g => !g[3].includes(k))), tactics, id: 'p0' + i, target, cost };
           /* every action as the first one: what is possible after it */
           for (const order of ['Engage', 'Conceal'])
             for (const [first, y] of Object.entries(await app.run('pairs', w.id, order, Object.keys(NAME)))) {
@@ -248,7 +250,7 @@ function compare(t, w, x, got) {
     else if (why && !off) t.find('actions.allowed.' + k, `${said}: ${NAME[k]} is offered, but the rules forbid it (${why})`, why);
     else if (!why) {
       open.push(k);
-      const want = x.counter ? null : k === 'fb' && w.team === AoD && w.tactics.includes('Mobile') ? w.cost.fb - 1 : k === 'fgt' && castigates(x) ? 0 : w.cost[k];
+      const want = x.counter ? null : k === 'fb' && w.team === AoD && w.tactics.includes('Mobile') ? w.cost.fb - 1 : k === 'fb' && /^hk(ac|re)$/.test(x.op.k) ? w.cost.fb - 1 : k === 'fgt' && castigates(x) ? 0 : w.cost[k];
       if (want !== null) t.check(c === want, 'actions.cost.' + k, () => `${said}: ${NAME[k]} costs ${c}AP instead of ${want}AP`);
     }
   });
@@ -284,6 +286,7 @@ async function walk(t, app, w) {
       const l = await app.run('targets');
       if (l.length) await app.run('target', l[0]);
       await app.run('firstAnswer');
+      await app.run('skipFree', w.id);
       continue;
     }
     if (k === 'sht') {

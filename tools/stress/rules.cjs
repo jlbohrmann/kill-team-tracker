@@ -41,6 +41,8 @@ const TEAM_WEAPON_RULES = {
   Poison: { token: 'poison', when: 'damage' }, // Raveners: only critical successes, own token
   Crush: {},
   Detonate: {},
+  Magnify: {}, // Hierotek Circle: Ceaseless from the view of another one, in effects.cjs
+  'Dimensional Banishment': {}, // stories/canoptek.cjs
   Custom: {}, // chosen in the setup, none in the comparisons
   'Concealed Position': {},
   Salvo: {},
@@ -100,6 +102,7 @@ function weapon(row) {
      noSaturate            keeps its cover save against Saturate  cover 'one'      Stealthy: one more cover save or one as critical
      cover 'both'          Stealthy with both options             obscured         counts as obscured
      hide                  cannot be selected while it has a Conceal order and is in cover
+     noLight               with a Conceal order Light terrain does not protect it from being a valid target (Weapon Sentinel)
      unseen                is not visible while it has a Conceal order (Stealth Field, from further away than 3")
      dmg4 -1               Dmg stats of 4 or more inflict 1 less  critAsNormal     Critical Dmg counts as Normal Dmg
      resist {min, on}      D6 per attack dice with that much damage, 1 less on that roll
@@ -193,7 +196,7 @@ function coverOf(def, c, r, noDice) {
   if (has(def, 'lurk') && c.cover === 'none') c = Object.assign({}, c, { cover: 'light' });
   const inCover = c.cover !== 'none' && !c.near,
     light = c.cover === 'light',
-    seek = r.seek || (r.seekLight && light),
+    seek = r.seek || ((r.seekLight || has(def, 'noLight')) && light),
     high = c.vantage > 0 && light; // the shooter is on Vantage terrain at least 2" higher: Light terrain gives no protection from being selected
   let valid = !(c.conceal && inCover && !seek && !high);
   if (has(def, 'hide') && c.conceal && inCover) valid = false;

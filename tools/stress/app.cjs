@@ -616,8 +616,10 @@ function LIB(o) {
   const set = (id, x) => {
     const [, o] = need(id);
     if (x.game) Object.assign(G(), JSON.parse(JSON.stringify(x.game)));
+    if (x.lst) (G().lst = G().lst || [{}, {}])[need(id)[0]][x.lst[0]] = Object.assign({ id: o.id, by: G().ops[need(id)[0]].find(y => y !== o).id }, x.lst[1]); // actions that last (rules/shared-abilities)
+    if (x.mates) G().ops[need(id)[0]].forEach(y => (y.order = x.mates === 'Engage' ? 'E' : 'C'));
     if (x.fresh) {
-      ['ape', 'tok', 'optics', 'gf', 'mania', 'incv', 'incvA', 'ihU', 'mir', '_pois', 'ug', 'dds', 'burTP', 'fbTP', 'shB', 'shb', 'mdNo', 'mdTP', 'incvN', 'pvTP', 'ammoTP', 'lim', 'shdU', 'nbx', 'abv', 'lnd', 'noAtk', 'aeg', 'away'].forEach(k => delete o[k]);
+      ['ape', 'tok', 'optics', 'gf', 'mania', 'incv', 'incvA', 'ihU', 'mir', '_pois', 'ug', 'dds', 'burTP', 'fbTP', 'shB', 'shb', 'mdNo', 'mdTP', 'incvN', 'pvTP', 'ammoTP', 'lim', 'shdU', 'nbx', 'abv', 'lnd', 'noAtk', 'aeg', 'away', 'noRea', 'hkA', 'hkI', 'hkR', 'hkR0', 'hkT'].forEach(k => delete o[k]);
       o.w = o.mw;
       o.inc = false;
       if (o.gore != null) o.gore = 1;
@@ -633,6 +635,7 @@ function LIB(o) {
       o.inc = !x.w;
       o.iq = o.inc ? 1 : undefined;
     }
+    if (x.lo) o.lo = x.lo.slice(); // loadout
     if (x.x) o.x = Object.assign({}, o.x, x.x); // Marks of Chaos and other choices from the setup
     if (x.moved) o.lgMv = G().tp;
     if (x.pts != null) (G().ncP = [x.pts, x.pts]), ncPort(need(id)[0]); // Prescience points
@@ -951,6 +954,7 @@ function LIB(o) {
       const l = T.targets();
       if (l.length) T.target(l[0]);
       T.firstAnswer();
+      T.skipFree(id);
       r[k] = { ap: v[1], actions: T.actions(), apl: T.op(id).aplNow, more: T.targets().length };
     });
     T.end();
@@ -1400,6 +1404,11 @@ function LIB(o) {
   };
   T.atk = () => [atkOf('aw'), atkOf('dw')];
   /* the team markers that a player can place in the killzone now */
+  /* the free action that this operative has given to another one (Canoptek Control, Interstitial Command) ends without an action */
+  T.skipFree = id => {
+    if (G().act && G().act.int && String(G().act.id) !== String(id)) press('#step [data-a=endact]');
+  };
+  T.kills = s => kills(s); // incapacitated operatives of the opponent that count for the Kill Op of this side
   T.markers = s => tmkDefs(s).map(m => m.n);
   /* effects the tracker lists for an operative */
   T.effects = id => {

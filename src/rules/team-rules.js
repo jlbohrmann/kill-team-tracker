@@ -6,7 +6,7 @@
              fp: 'atk' or 'act' Firefight Ploy used in this attack or activation, act: 1 not when counteracting, if(c), ask 'text' or ask(c) = box for what
              depends on distances (self: [keys] = never asked for these operatives), and fx what it does:
              wr { weapon rule: value }, hit, atk (max = highest Atk with it), dmg [normal, critical] more, less [from this Dmg, less normal, less critical],
-             noinj, nohit (changes of the Hit stat are ignored), rr [key, one | val | any], sv better Save, crit5, cov additional cover save (2: or a critical one instead), nosat, obs, noobs,
+             noinj, nohit (changes of the Hit stat are ignored), only6 (of the enemy only results of 6 are critical), nc1 (one normal save if there is no cover save), fsl (Light terrain does not protect it with a Conceal order), rr [key, one | val | any], sv better Save, crit5, cov additional cover save (2: or a critical one instead), nosat, obs, noobs,
              n2c one normal success becomes a critical one, noprc, prcm Piercing 1 lower, shl Piercing 1 as Piercing Crits 1, bl2 blocks cancel two successes, duel, bs block before the normal order,
              l1 one normal success of the enemy inflicts 1 less damage in a fight, nohot the weapon loses Hot, drn [name, from this Normal Dmg, D6 needed, 'n'] 1 damage less on a D6, fs first strike of the attacker +1 (max. 7),
              first the defender resolves first, once then none of its other successes, norr1 the enemy cannot re-roll attack dice with a result of 1, f2n one failed save becomes a normal one if any save is critical, fan strike before it is removed, dbl second strike at once, agn another dice right after the first one, dodge, noass; for the enemy: fhit, fatk, norr no re-rolls of its attack dice, norrd of any dice, f6 its attack dice with a 6 are re-rolled once; nosl the weapon loses Seek Light }, t text instead of the automatic one }
@@ -17,9 +17,9 @@
              die: 3 | 6 = then this dice is rolled, or entered from real dice: do(s, v, r);   cost = CP
    btns    buttons in an activation: { k, n, op, if(a, o), t, lab, pick(a, o), do(a, o, v, s, r) = text, die, per 'act' | 'tp' | 'battle' | 'op' (operative, battle), foe: 1 on the enemy's operatives }
    OPSQ    question with several operatives: name of the ploy that asks it (or key for opsAsk) : { t text, max or d3: 1 (up to D3), who 'foe' or own ones, if(s, o), do(s, o) = text }
-   hints   reminders in an activation: { n, op, if(a, o), t }
+   hints   reminders in an activation: { n, op, if(a, o, s), t }; foe: 1 = shown while an enemy operative is active
    UAX     what a unique action does: key: { to(a, o) = operatives to choose from, do(a, o, x) = text, why(a, o) = reason against it, on(s, o) = condition for having it at all, near: 1 = also with an enemy operative within control range } */
-/*         tog: 1 = the button is switched on and off for this activation (a[k]), without do
+/*         tog: 1 = the button is switched on and off for this activation (a[k]), without do; or tog: { on(a, o, s), set(a, o, s, v) } for something that lasts longer
    react   (hook) questions in the middle of an attack: [{ s player, n name, h html with buttons f:... }], asked before the Firefight Ploys of that stage */
 const RULES = {},
   GAMB = {},
@@ -104,6 +104,8 @@ function rNotes(side, o, w) {
     if (f.nosl) by.push('The weapon does not have Seek Light');
     if (f.nohot && w.r.hot) by.push('The weapon does not have Hot');
     if (f.norr) by.push('The enemy cannot re-roll its attack dice');
+    if (f.fatk) by.push(`Atk of the enemy weapon ${f.fatk > 0 ? '+' : '−'}${Math.abs(f.fatk)}`);
+    if (f.fsl) by.push('With a Conceal order it cannot use Light terrain for cover; its cover save stays');
     if (f.norrd) by.push('The enemy operative cannot re-roll its dice');
     if (f.agn) by.push('After your first dice you resolve another one at once');
     if (by.length) L.push([e.n, by.join(', ')]);
@@ -233,7 +235,8 @@ function btnHtml(e, s, a, o) {
   const P = e.pick ? e.pick(a, o, s) : null,
     b = (v, n, i) => `<button data-a="f:abt" data-s="${s}" data-k="${e.k}" data-v="${esc(v)}">${esc(n)}${i ? `<i>${esc(i)}</i>` : ''}</button>`;
   if (P && !P.length) return '';
-  if (e.tog) return `<div class="row nwr" style="margin:8px 0"><button data-a="f:abt" data-s="${s}" data-k="${e.k}" class="${a[e.k] ? 'on' : ''}" aria-pressed="${!!a[e.k]}">${a[e.k] ? '✓ ' : ''}${esc(rTxt(e.lab, a, o, s))}</button>${nib(e.n, s)}</div>`;
+  const on = e.tog && (e.tog.on ? e.tog.on(a, o, s) : a[e.k]);
+  if (e.tog) return `<div class="row nwr" style="margin:8px 0"><button data-a="f:abt" data-s="${s}" data-k="${e.k}" class="${on ? 'on' : ''}" aria-pressed="${!!on}">${on ? '✓ ' : ''}${esc(rTxt(e.lab, a, o, s))}</button>${nib(e.n, s)}</div>`;
   return P
     ? `<div class="box"><h3>${esc(e.n)}${nib(e.n, s)}</h3>${e.t ? `<p class="sm">${esc(rTxt(e.t, a, o, s))}</p>` : ''}<div class="acts">${P.map(x => b(...x)).join('')}</div></div>`
     : `<div class="row nwr" style="margin:8px 0">${b('', rTxt(e.lab, a, o, s) || e.n)}${nib(e.n, s)}</div>`;
@@ -242,15 +245,17 @@ function rActive(a, o) {
   const s = a.s,
     t = teamOf(s);
   if (!isTeamOp(o)) return '';
-  const n = (HINT[t] || []).filter(e => (!e.op || e.op.includes(o.tpl)) && (!e.if || e.if(a, o))).map(e => `<b>${esc(e.n)}:</b> ${esc(rTxt(e.t, a, o))}`);
+  const n = (HINT[t] || []).filter(e => !e.foe && (!e.op || e.op.includes(o.tpl)) && (!e.if || e.if(a, o, s))).map(e => `<b>${esc(e.n)}:</b> ${esc(rTxt(e.t, a, o))}`);
   return (ABTN[t] || []).filter(e => !e.foe && btnOk(e, s, a, o)).map(e => btnHtml(e, s, a, o)).join('') + (n.length ? `<ul class="sm rl hnt">${n.map(x => `<li>${x}</li>`).join('')}</ul>` : '');
 }
 const rFoe = (a, o) =>
   foeSides(a.s, a.ctrl)
     .filter(s => s < 2)
     .map(s => {
-      const P = x => (momOf(s, x.n) || {}).at === 'foe' && !spent(s, x) && !ployWhen(s, x);
+      const P = x => (momOf(s, x.n) || {}).at === 'foe' && !spent(s, x) && !ployWhen(s, x),
+        n = a.int || gbNpo(s) ? [] : (HINT[teamOf(s)] || []).filter(e => e.foe && (!e.if || e.if(a, o, s)));
       return (
+        (n.length ? `<ul class="sm rl hnt">${n.map(e => `<li><b>${esc(e.n)}:</b> ${esc(rTxt(e.t, a, o))}</li>`).join('')}</ul>` : '') +
         (ABTN[teamOf(s)] || []).filter(e => e.foe && btnOk(e, s, a, o)).map(e => btnHtml(e, s, a, o)).join('') +
         (!gbNpo(s) && S.cfg.p[s].ploys.some(x => x.t === 'F' && P(x)) ? `<div class="box" style="border-color:${col(s)}"><h3 style="color:${col(s)}">${esc(pname(s))}: Firefight Ploy possible now</h3>${ployBtns(s, 'F', P)}</div>` : '')
       );
@@ -286,7 +291,8 @@ function rClick(k, t) {
   if (!e || !btnOk(e, s, a, o)) return false;
   if (e.tog) {
     push();
-    a[e.k] = a[e.k] ? 0 : 1;
+    if (e.tog.set) e.tog.set(a, o, s, !e.tog.on(a, o, s));
+    else a[e.k] = a[e.k] ? 0 : 1;
     return true;
   }
   const r = rqDie(e, s, t);
@@ -390,13 +396,22 @@ const rBoon = side => {
     o = dOp(side);
   return b && o && b[2] == o.id ? b : null;
 };
-/* one dice whose damage is lowered: [name, 'n' a Normal Dmg dice inflicts 1 | 'c' a critical success inflicts Normal Dmg], for the operative that has used it */
+/* one dice whose damage is lowered: [name, 'n' a Normal Dmg dice inflicts 1 | 'z' it inflicts nothing | 'c' a critical success inflicts Normal Dmg], for the operative that has used it */
 const rCut = side => {
-  if (FRM) return rVal(side, 'dust') ? [rName(side, 'dust'), 'n'] : rVal(side, 'robe') ? [rName(side, 'robe'), 'c'] : null;
+  if (FRM) return rVal(side, 'dust') ? [rName(side, 'dust'), 'n'] : rVal(side, 'flare') ? [rName(side, 'flare'), 'z'] : rVal(side, 'robe') ? [rName(side, 'robe'), 'c'] : null;
   const b = (dFx('cut') || [])[side],
     o = dOp(side);
   return b && o && b[2] == o.id ? b : null;
 };
+/* a rule lowers one dice of the damage that is resolved now; back = it is taken back */
+function cutDo(n, k, back) {
+  const i = atkVictimSide(),
+    F = (D().res || {}).f,
+    f = (D().fx = D().fx || {});
+  if (F) return void (back ? delete F.ct : (F.ct = [n, k]));
+  f.cut = f.cut || [null, null];
+  f.cut[i] = back ? null : [n, k, dOp(i).id];
+}
 /* the enemy operatives that were incapacitated since this activation began */
 const downNow = a => foeSides(a.s, a.ctrl).flatMap(f => g().ops[f].filter(o => o.inc && !(a.inc0 || []).includes(o.id)));
 /* faction keyword of an operative: IMPERIUM, CHAOS, ... '' = not known */

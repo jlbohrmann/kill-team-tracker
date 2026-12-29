@@ -97,6 +97,8 @@ For an operative:
   of this operative can be left out, each for one 0CP ploy that is chosen instead. See `src/teams/death-korps.js` and `src/teams/sanctifiers.js`.
 - Also in the team: `leadFree: 1` = no leader is required, `half: [keys]` with `halfT` = these operatives count as half a selection each (Warpcoven),
   `grp: [[[keys], number, text]]` = no more than this number of them together, `legal(roster, nemesis)` = own checks as `[[text, 1 = something is missing]]`.
+  `noKill: 1` on a datacard = it does not count for the Kill Op of the opponent (Canoptek Warrior). Unique actions that last until the next activation of the
+  operative: `lstCast`, `lstOn`, `lstE` in `src/rules/shared-abilities.js`; examples `src/teams/hierotek-circle.js`, `src/teams/warpcoven.js`.
   A choice for each operative (Mark of Chaos, Boon of Tzeentch): hook `sel` with `xSel`, read with `opX(o, key)`; examples `src/teams/legionary.js`, `src/teams/warpcoven.js`.
 - `must: 1`: every kill team has to include it.
 - `opt: 'Text'`: weapons to choose from. Unique actions belong into the tables below.
@@ -191,6 +193,8 @@ name of the rule. The last column says where the fields are explained:
 | A free action of an incapacitated operative before it is removed | `LASTACT` | `src/rules/last-action.js` |
 | APL lower until the end of the next activation | `APE` | `src/rules/effects.js` |
 | Long text of a faction equipment | `FEX` | `src/rules/equipment-info.js` |
+| A ploy that gives the attack to another operative of the team (`t` text, `l(s)` the operatives) | `SWAP` | `src/dice/attack.js` |
+| Operative that saves another one from being incapacitated, like Medic! | `MEDK` | `src/rules/shared-abilities.js` |
 | Unique action that every operative of the team has | `UACTT` | `src/rules/team-hooks.js` |
 | Text of a new weapon rule | `XR` (one team) or `KW` | `src/dice/team-helpers.js`, `src/rules/keywords.js` |
 | Nemesis or NPO: something that only the players see, a box in the dice helper | `NBOX` | `src/nemesis/dice.js` |

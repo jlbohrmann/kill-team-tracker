@@ -170,6 +170,7 @@ function renderStep() {
           (opHand() ? `<p>Not every op of this game is stored in the tracker: enter its VP with − and +, then both players confirm.</p>` : '') +
           (opOn() ? opScoreHtml() : scoreEntry()) +
           (opHand() ? tacRevealHtml() : '') +
+          anyPloys() +
           (pve() ? `<p>${esc(MISSIONS[C.mission][2])} Neither has happened yet, so another Turning Point follows.</p>` + jmHtml() : '');
         break;
       case 'end':

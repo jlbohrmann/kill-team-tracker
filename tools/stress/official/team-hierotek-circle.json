@@ -1,0 +1,171 @@
+{
+ "team": "hierotek-circle",
+ "source": "https://wahapedia.ru/kill-team3/kill-teams/hierotek-circle/",
+ "updated": "December 2026",
+ "size": 8,
+ "pick": [
+  [1, ["Chronomancer", "Psychomancer", "Technomancer"]],
+  [1, ["Plasmacyte Accelerator"]],
+  [1, ["Plasmacyte Reanimator"]],
+  [5, ["Apprentek", "Deathmark", "Immortal Despotek", "Immortal Guardian"]]
+ ],
+ "most": {},
+ "tokens": [
+  "Timesplinter Token",
+  "Deathmarked Token",
+  "Nightmare Shroud Token",
+  "Reanimation Marker",
+  "Countertemporal Nanomine Marker",
+  "Chronometron Token",
+  "Reinforce Metal Token",
+  "Augment Weapon Token",
+  "Magnification Conduits Token",
+  "Multidimensional Vision Token",
+  "Madness Token",
+  "Despair Marker",
+  "Phase Shifter Token"
+ ],
+ "arch": ["Recon", "Security"],
+ "fac": [["Reanimation Protocols", ["apl", "limit", "marker", "once_tp", "token"]], ["Magnify", ["dice", "until", "weaponrule"]], ["Living Metal", ["heal"]]],
+ "ploys": [
+  ["Relentless Onslaught", "S", ["weaponrule"]],
+  ["Undying Androids", "S", ["dice", "limit"]],
+  ["Methodical Elimination", "S", ["weaponrule"]],
+  ["Command Underlings", "S", ["free"]],
+  ["Cortical Control", "F", ["ignore", "until"]],
+  ["Reanimated Function", "F", ["apl", "marker", "until"]],
+  ["Living Lightning", "F", ["until", "weaponrule"]],
+  ["Dimensional Ambush", "F", ["order"]]
+ ],
+ "eq": [
+  ["Magnification Conduits", ["once_tp", "until"]],
+  ["Phase Shifter", ["dice", "once_tp", "until"]],
+  ["Tesseract Cube", ["cp", "limit"]],
+  ["Tesla Weave", ["damage", "once_tp"]]
+ ],
+ "xw": [],
+ "ops": [
+  {
+   "n": "Chronomancer",
+   "apl": 3,
+   "mv": 6,
+   "sv": 3,
+   "w": 14,
+   "base": "40",
+   "wp": [
+    ["Aeonstave (ranged)", "R", 5, 3, 3, 3, "Blast 2\", Lethal 5+, Stun, Magnify"],
+    ["Entropic lance (ranged)", "R", 4, 3, 5, 3, "Devastating 3, Piercing 1, Magnify"],
+    ["Aeonstave (melee)", "M", 4, 4, 3, 4, "Lethal 5+, Shock"],
+    ["Entropic lance (melee)", "M", 4, 4, 3, 6, ""]
+   ],
+   "ab": [],
+   "act": [
+    ["Interstitial Command", "1AP", ["action", "counteract", "free", "limit", "near"]],
+    ["Timesplinter", "1AP", ["action", "limit", "near"]],
+    ["Countertemporal Nanomine", "1AP", ["action", "limit", "marker", "near", "stat"]],
+    ["Chronometron", "1AP", ["action", "limit", "near", "stat", "until"]]
+   ]
+  },
+  {
+   "n": "Psychomancer",
+   "apl": 3,
+   "mv": 6,
+   "sv": 3,
+   "w": 14,
+   "base": "40",
+   "wp": [
+    ["Abyssal lance (ranged)", "R", 5, 3, 2, 2, "Blast 2\", 2\" Devastating 1, Piercing 2, Magnify"],
+    ["Abyssal lance (melee)", "M", 4, 4, 4, 4, "Devastating 1"]
+   ],
+   "ab": [],
+   "act": [
+    ["Interstitial Command", "1AP", ["action", "counteract", "free", "limit", "near"]],
+    ["Harbinger of Despair", "1AP", ["action", "apl", "limit", "marker", "near"]],
+    ["Nightmare Shroud", "1AP", ["action", "dice", "limit", "near", "reroll", "until"]],
+    ["Vision of Madness", "1AP", ["action", "dice", "limit", "near", "token", "until"]]
+   ]
+  },
+  {
+   "n": "Technomancer",
+   "apl": 3,
+   "mv": 6,
+   "sv": 3,
+   "w": 14,
+   "base": "50",
+   "wp": [["Staff of light (ranged)", "R", 6, 3, 3, 4, "Rending, Magnify"], ["Staff of light (melee)", "M", 4, 4, 3, 5, "Rending"]],
+   "ab": [],
+   "act": [
+    ["Interstitial Command", "1AP", ["action", "counteract", "free", "limit", "near"]],
+    ["Canoptek Repair", "1AP", ["action", "heal", "limit", "near"]],
+    ["Augment Weapon", "1AP", ["action", "limit", "near", "until"]],
+    ["Reinforce Metal", "1AP", ["action", "damage", "dice", "limit", "near", "until"]]
+   ]
+  },
+  {
+   "n": "Plasmacyte Accelerator",
+   "apl": 2,
+   "mv": 7,
+   "sv": 5,
+   "w": 5,
+   "base": "25",
+   "wp": [["Spark", "R", 4, 4, 2, 3, "Range 4\", Piercing 1"], ["Claws", "M", 3, 5, 1, 2, ""]],
+   "ab": [["Scuttler", ["limit"]]],
+   "act": [["Accelerate", "1AP", ["action", "apl", "limit", "near", "until"]]]
+  },
+  {
+   "n": "Plasmacyte Reanimator",
+   "apl": 2,
+   "mv": 7,
+   "sv": 5,
+   "w": 5,
+   "base": "25",
+   "wp": [["Atomiser beam", "R", 4, 4, 3, 4, "Range 6\", Lethal 5+"], ["Claws", "M", 3, 5, 1, 2, ""]],
+   "ab": [["Scuttler", ["limit"]]],
+   "act": [["Reanimate", "1/2AP", ["action", "limit", "marker", "near"]]]
+  },
+  {
+   "n": "Apprentek",
+   "apl": 3,
+   "mv": 6,
+   "sv": 3,
+   "w": 11,
+   "base": "32",
+   "wp": [["Arcane conduit (ranged)", "R", 4, 3, 4, 5, "Piercing 1, Magnify"], ["Arcane conduit (melee)", "M", 3, 4, 3, 5, ""]],
+   "ab": [["Apprentek Assistance", []]],
+   "act": []
+  },
+  {
+   "n": "Deathmark",
+   "apl": 2,
+   "mv": 5,
+   "sv": 3,
+   "w": 10,
+   "base": "32",
+   "wp": [["Synaptic disintegrator", "R", 4, 2, 4, 3, "Devastating 2, Heavy (Dash only), Piercing 1, Severe"], ["Fists", "M", 3, 3, 3, 4, ""]],
+   "ab": [["Deathmarked", ["token", "weaponrule"]]],
+   "act": [["Multi-dimensional Vision", "1AP", ["action", "dice", "limit", "near", "until"]]]
+  },
+  {
+   "n": "Immortal Despotek",
+   "apl": 2,
+   "mv": 5,
+   "sv": 3,
+   "w": 11,
+   "base": "32",
+   "wp": [["Gauss blaster", "R", 4, 3, 4, 5, "Piercing 1"], ["Tesla carbine", "R", 5, 3, 3, 3, "2\" Devastating 1"], ["Bayonet", "M", 4, 3, 3, 4, ""]],
+   "ab": [["Steadfast", ["apl", "marker"]]],
+   "act": [["Interstitial Command", "1AP", ["action", "counteract", "free", "limit", "near"]]]
+  },
+  {
+   "n": "Immortal Guardian",
+   "apl": 2,
+   "mv": 5,
+   "sv": 3,
+   "w": 10,
+   "base": "32",
+   "wp": [["Gauss blaster", "R", 4, 3, 4, 5, "Piercing 1"], ["Tesla carbine", "R", 5, 3, 3, 3, "2\" Devastating 1"], ["Bayonet", "M", 4, 3, 3, 4, ""]],
+   "ab": [["Steadfast", ["apl", "marker"]]],
+   "act": []
+  }
+ ]
+}

@@ -94,7 +94,7 @@ function nStartGame() {
     pch: [{}, {}],
     eq,
     cards: [{}, {}],
-    start: [o0.length, o1.length, o2.length],
+    start: [o0, o1, o2].map((l, s) => l.filter(o => !noKO(s, o)).length),
     turn: 0,
     act: null,
     ck: {},

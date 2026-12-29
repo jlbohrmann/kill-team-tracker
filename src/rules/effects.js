@@ -56,7 +56,9 @@ const rvSlow = (s, o) => {
   const a = g().act;
   return !!(a && a.bur === 'up' && a.s === s && a.id == o.id);
 };
-const moveNow = (s, o, mv) => Math.min(mv, Math.max(4, mv - (isInj(o) && !moveIgnored(s, o) ? 2 : 0) - (rvSlow(s, o) ? 2 : 0))) + (hook1('mvUp', s, o) || 0);
+/* less: rules of a team (hook mvDn: [[name, inches]]) */
+const mvDn = (s, o) => hookL('mvDn', s, o);
+const moveNow = (s, o, mv) => Math.min(mv, Math.max(4, mv - (isInj(o) && !moveIgnored(s, o) ? 2 : 0) - (rvSlow(s, o) ? 2 : 0) - sum(mvDn(s, o).map(x => x[1])))) + (hook1('mvUp', s, o) || 0);
 /* strategy ploys that act on the opponent's operatives; Nurglings is tracked with the APL buttons */
 const SPFOE = { Contagion: 1, Nurglings: 0 };
 /* firefight ploys that still matter after the moment they are used */
@@ -149,7 +151,7 @@ function fxPanel(s, o) {
   }
   if (t && t.mv) {
     const m = moveNow(s, o, t.mv);
-    tot.push(`<span>Move <b>${m}"</b>${m !== t.mv ? ` = ${t.mv}" <span class="fxt" style="--s:${SRC.C[1]}">−${t.mv - m}" Injured</span>` : ''}</span>`);
+    tot.push(`<span>Move <b>${m}"</b>${m !== t.mv ? ` = ${t.mv}" <span class="fxt" style="--s:${SRC.C[1]}">−${t.mv - m}" ${esc(mvDn(s, o).map(x => x[0]).concat(isInj(o) ? 'Injured' : []).join(', ') || 'Injured')}</span>` : ''}</span>`);
   }
   if (t && t.sv) tot.push(`<span>Save <b>${t.sv}+</b></span>`);
   if (isInj(o) && !o.nem && !injIgn(s, o)) tot.push(`<span>Hit <span class="fxt" style="--s:${SRC.C[1]}">1 worse, Injured</span></span>`);
