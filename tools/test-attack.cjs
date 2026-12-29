@@ -182,6 +182,56 @@ const AOD = 'angel-of-death', PM = 'plague-marines', GO = 'goremonger', SA = 'sa
       const r = await open('nobody can counteract', [AOD, 'iw', 'es'], [SA, 'prea']); await r.k('[data-a=endact]'); await r.k('[data-a=endact]'); await r.k('[data-a=act]'); await r.k('[data-a=order][data-v=C]'); await r.k('.crq [data-v="0"]'); await r.k('[data-a=endact]'); await r.k('[data-a=endact]');
       await r.ev(() => { g().turn = 1; render(); flowTick(); render(); }); ok((await r.g()).turn === 0 && /no operative that can counteract/.test(await r.text()), 'a Conceal order: skipped with a note'); await r.shot('skip');
     },
+    /* what each order allows: every operative of every team, both orders, with and without an enemy within control range */
+    async order() {
+      const teams = await (await open('order', [AOD, 'iw'], [PM, 'war'], 1)).ev(() => Object.entries(TD).map(([k, t]) => [k, ...t.ops.map(o => o.k)]));
+      let seen = 0;
+      for (const t of teams) {
+        const p = await open('order ' + t[0], t, [t[0] === PM ? AOD : PM, t[0] === PM ? 'iw' : 'war'], 1);
+        const rows = await p.ev(() => {
+          const R = [], q = s => document.querySelector('#step ' + s), L = g().ops[0].map(o => o.id), G0 = JSON.stringify(g()), wp = o => wpsOf(0, o).filter(w => w[1] === 'R');
+          for (const id of L) for (const ord of ['E', 'C']) for (const cr of [0, 1]) {
+            Object.keys(g()).forEach(k => delete g()[k]); Object.assign(g(), JSON.parse(G0));
+            const o = g().ops[0].find(x => x.id === id);
+            Object.assign(o, { ug: 0, above: 0 });
+            g().act = { s: 0, id, acts: [], ok: 1, cr: null, bk: JSON.parse(JSON.stringify(o)) }; o.order = ord; render();
+            const b = q(`.crq [data-v="${cr}"]`);
+            if (!b) { R.push([o.tpl]); continue; }
+            const say = b.querySelector('span').textContent; b.click();
+            const can = [...document.querySelectorAll('#step .acts [data-a=do]')].map(e => e.dataset.k);
+            R.push([o.tpl, ord, cr, say, can, wp(o).length, wp(o).filter(w => /Silent/.test(w[6] || '')).length, wp(o).filter(w => /Wreathed/.test(w[6] || '')).length]);
+          }
+          return R;
+        });
+        for (const [tpl, ord, cr, say, can, ranged, silent, wreathed] of rows) {
+          if (!ord) { bad.push(`order ${t[0]} ${tpl}: the control range is not asked`); continue; }
+          seen++;
+          const at = `${tpl}, ${ord === 'C' ? 'Conceal' : 'Engage'}, enemy within control range: ${cr ? 'yes' : 'no'}: `, h = k => can.includes(k);
+          const yes = say.split(', but not')[0];
+          if (ord === 'C') {
+            if (!/^(wffw|dwhe)$/.test(tpl)) ok(!h('chg'), at + 'Charge is offered'); // Fenrisian Wolf, Headtaker: own rules
+            if (!silent) ok(!h('sht'), at + 'Shoot is offered without a Silent weapon');
+          }
+          if (ranged && !cr) ok(h('sht') === (ord === 'E' || silent > 0) || ord === 'E', at + 'Shoot with a Silent weapon');
+          /* the answer promises exactly what is offered afterwards */
+          for (const [k, w] of [['chg', 'charge'], ['sht', 'shoot'], ['fgt', 'fight'], ['fb', 'fall back']]) ok(h(k) === (/^It can /.test(yes) && yes.includes(w)), at + `"${say}", but ${w} is ${h(k) ? '' : 'not '}offered`);
+        }
+      }
+      ok(seen > 400, 'only ' + seen + ' situations');
+      /* Obsessive Bloodlust is a Charge action: not with a Conceal order */
+      for (const ord of ['E', 'C']) {
+        const p = await open('Obsessive Bloodlust', [GO, 'asp'], [PM, 'war'], 1);
+        await p.k('[data-a=act]'); await p.k(`[data-a=order][data-v=${ord}]`); await p.k('.crq [data-v="1"]');
+        await p.shot('order-' + ord);
+        await p.ev(() => { g().act.acts.push(['fgt', 1, 'Fight']); g().act.cr = 0; render(); });
+        ok((await p.has('#step [data-a="f:ob"]')) === (ord === 'E'), 'offered with the order ' + ord);
+      }
+      /* a free action of an operative in play does not change its order, the one of an incapacitated operative can */
+      const f = await open('Proclivity for Murder', ['nemesis-claw', 'ncwa'], [PM, 'war'], 1);
+      const keep = await f.ev(() => { const o = g().ops[0][0]; o.order = 'C'; g().act = { s: 0, id: o.id, acts: [], ok: 1, cr: 0, bk: {} }; tmFree(0, o, 'Proclivity for Murder'); g().act.cr = 0; render(); return [!!document.querySelector('#step [data-a=at-ord]'), [...document.querySelectorAll('#step .acts [data-a=do]')].map(e => e.dataset.k).join()]; });
+      ok(!keep[0], 'the order can be changed'); ok(/dash/.test(keep[1]) && !/chg/.test(keep[1]), 'offered with a Conceal order: ' + keep[1]);
+      const c = await open('Conceal', [GO, 'asp'], [PM, 'war'], 1); await c.k('[data-a=act]'); await c.k('[data-a=order][data-v=C]'); await c.shot('order-conceal');
+    },
   };
   const only = arg('only', ''), L = Object.entries(parts).filter(([k]) => !only || k === only);
   /* the parts share the variable for the name of the scenario, so they run one after the other */

@@ -30,8 +30,18 @@ function crWhy(a, o, k) {
   return '';
 }
 const CRAFTER = { rep: 0, dash: 0, fb: 0, 'ua:das': 0, 'ua:sky': 0, chg: 1, free: null };
-const crAsk = o =>
-  `<div class="crq"><h4 class="ask">Is an enemy operative within control range (1") of ${esc(o.name)}?</h4><div class="fch2"><button data-a="at-cr" data-v="0"><b>No</b><span>It can move and shoot.</span></button><button data-a="at-cr" data-v="1"><b>Yes</b><span>It can fight or fall back.</span></button></div></div>`;
+/* what the answer v (0 = no, 1 = yes) allows, taken from the real limits: order, weapons, AP, rules of the team */
+function crCan(a, o, v) {
+  const L = actsNow(Object.assign({}, a, { cr: v }), o),
+    can = k => L.some(x => x.k === k && !x.w),
+    conc = k => L.some(x => x.k === k && /^Conceal/.test(x.w)),
+    and = (l, w) => (l.length > 1 ? l.slice(0, -1).join(', ') + ` ${w} ` : '') + l[l.length - 1],
+    yes = [(can('rep') || can('dash')) && 'move', can('fgt') && 'fight', can('fb') && 'fall back', can('chg') && 'charge', can('sht') && 'shoot' + (o.order === 'C' ? ' (only Silent weapons)' : '')].filter(Boolean),
+    no = v ? [] : [conc('chg') && 'charge', conc('sht') && 'shoot'].filter(Boolean);
+  return (yes.length ? `It can ${and(yes, v ? 'or' : 'and')}` : 'It cannot ' + (v ? 'fight or fall back' : 'move, charge or shoot') + ' now') + (yes.length && no.length ? `, but not ${and(no, 'or')} (${ORDN[o.order]} order)` : '') + '.';
+}
+const crAsk = (a, o) =>
+  `<div class="crq"><h4 class="ask">Is an enemy operative within control range (1") of ${esc(o.name)}?</h4><div class="fch2"><button data-a="at-cr" data-v="0"><b>No</b><span>${crCan(a, o, 0)}</span></button><button data-a="at-cr" data-v="1"><b>Yes</b><span>${crCan(a, o, 1)}</span></button></div></div>`;
 /* what an operative still has to do before its next action: '' = nothing */
 function actOpen(a, o) {
   const G = g();
@@ -91,7 +101,7 @@ function actBody(a, o, npoTxt, mid) {
   h += plAsk();
   if (a.endQ) return h + endAsk(a, o, X.apl - ap);
   if (a.int && ap) return h + lastBtn(o, 1);
-  if (a.cr == null) h += crAsk(o);
+  if (a.cr == null) h += crAsk(a, o);
   else {
     h += `<p class="sm asum"><span>Enemy within control range (1"): <b>${a.cr ? 'yes' : 'no'}</b></span><button class="mini" data-a="at-cr">Change</button></p>${npoSelf(a, o) ? '' : `<h4 class="ask">${a.acts.length ? 'Next action' : 'First action'} of ${esc(o.name)}</h4>`}`;
     h += (npoSelf(a, o) ? npoHtml(a, o) : actsHtml(a, o)) + mineHtml(a, o) + escHtml(a, o) + (mid || '');
@@ -450,6 +460,7 @@ function onActClick(k, t) {
   const o = actOp();
   switch (k) {
     case 'ord':
+      if (ordKeep(a)) return false;
       push();
       a.ok = 0;
       return true;

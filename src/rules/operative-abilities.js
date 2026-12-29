@@ -42,6 +42,8 @@ function uaTargets(a, o, k) {
   if (k === 'sig') return dkOps(s).filter(x => x.id != o.id);
   return hookL('uaT', a, o, k);
 }
+/* Obsessive Bloodlust: it is a Charge action, so not with a Conceal order */
+const obCan = (a, o) => o.tpl === 'asp' && o.order !== 'C' && !a.cr && a.acts.length && sameAct(a.acts[a.acts.length - 1][0], 'fgt') && (g().obTP || {})[a.s] !== g().tp;
 function abActHtml(a, o) {
   const t = tplOf(a.s, o);
   let h = heroHtml(a.s);
@@ -49,7 +51,7 @@ function abActHtml(a, o) {
     G = g();
   const B = [];
   /* right after a Fight action, if no enemy operative is within control range any more */
-  if (o.tpl === 'asp' && !a.cr && a.acts.length && sameAct(a.acts[a.acts.length - 1][0], 'fgt') && (G.obTP || {})[s] !== G.tp)
+  if (obCan(a, o))
     B.push(`<button data-a="f:ob">Obsessive Bloodlust: free Charge (max. 2")</button>`);
   if (B.length) h += `<div class="row" style="margin:0 0 8px">${B.join('')}</div>`;
   if (t && t.ab && t.ab.length)
@@ -425,7 +427,7 @@ function onFrClick(k, t) {
       return !!G.act && onTst(k, t, G.act);
     case 'ob': {
       const o = ao();
-      if (!o) return false;
+      if (!o || !obCan(G.act, o)) return false;
       push();
       (G.obTP = G.obTP || {})[G.act.s] = G.tp;
       G.act.obl = G.act.acts.length;
