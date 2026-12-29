@@ -520,7 +520,7 @@ function plCheck(s, M, p) {
     w = plOwner(s, M),
     X = { s, M },
     m = tmkGet(s, M.k),
-    out = ((m && m.mv && M.mv) || M.c || '')
+    out = ((m && m.mv && M.mv != null ? M.mv : M.c) || '')
       .split(' ')
       .filter(Boolean)
       .map(x => {

@@ -61,7 +61,7 @@ function escEdge() {
   if (!G || !G.nm) return '';
   return G.nm === 'amb1' ? 'player killzone edge' : G.nm === 'jo3' && G.mv.extr ? G.mv.edge : '';
 }
-const escN = () => g().ops[0].filter(o => o.esc).length;
+const escN = () => g().ops[0].filter(o => o.esc && !noKO(0, o)).length;
 /* offered to the active operative once it has moved */
 const escHtml = (a, o) =>
   a.s === 0 && escEdge() && a.acts.some(x => /^(rep|dash|fb|chg|free|ua:)/.test(x[0]))

@@ -2,8 +2,10 @@
 /* it ends as soon as the operative performs another action, is activated, or the next Turning Point begins; the rest is told to the players */
 UTX.grd =
   'It goes on guard. Once during each enemy activation, after an enemy action, it can interrupt and perform a free Shoot or Fight action. Not with a Conceal order or within control range of an enemy operative.';
+/* on guard with a Conceal order as well; it changes to Engage when it interrupts */
+const GRDC = ['phma', 'hkdm'];
 UAX.grd = {
-  why: (a, o) => (o.tpl === 'wffr' ? (!a.stm ? 'only wholly within your STORM' : a.ca ? 'not when counteracting' : '') : o.order === 'C' && o.tpl !== 'phma' ? 'Conceal order' : a.ca ? 'not when counteracting' : ''),
+  why: (a, o) => (o.tpl === 'wffr' ? (!a.stm ? 'only wholly within your STORM' : a.ca ? 'not when counteracting' : '') : o.order === 'C' && !GRDC.includes(o.tpl) ? 'Conceal order' : a.ca ? 'not when counteracting' : ''),
   do: (a, o) => {
     o.grd = 1;
     return 'It is on guard until it performs another action, moves, changes its order, an enemy operative ends an action within its control range, or the next Turning Point begins.';
@@ -42,8 +44,8 @@ Object.entries({
     /* no counteraction afterwards in this Turning Point */
     o.ca = true;
     delete o.grd;
-    /* Track Target */
-    if (o.tpl === 'phma' && o.order === 'C') {
+    /* Track Target, Dimensional Ambush */
+    if (GRDC.includes(o.tpl) && o.order === 'C') {
       o.order = 'E';
       log(o.name + ': Engage order');
     }

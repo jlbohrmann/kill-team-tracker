@@ -11,6 +11,14 @@ const { EFFECTS, ALWAYS } = require('../effects.cjs'),
   { norm } = require('../duel.cjs');
 
 const TEXT = {
+  'canoptek-circle': {
+    'Cryptogravitic Repulsion': 'movement on the table; a note in every enemy activation',
+    Steadfast: 'control of markers, decided on the table; a note in its activation',
+    'Phase Shifter': 'Piercing 1 lower: a story, and every switch in test-free.cjs',
+  },
+  'hierotek-circle': {
+    Steadfast: 'control of markers, decided on the table; a note in its activation',
+  },
   warpcoven: {
     'Icon Bearer': 'control of markers, decided on the table',
   },
@@ -72,6 +80,8 @@ const TEXT = {
 };
 /* official token -> its name in the tracker, when it is another one */
 const TOKENS = {
+  'hierotek-circle': { 'Multidimensional Vision Token': 'Multi-dimensional Vision' },
+  'canoptek-circle': { 'Obelisk Node marker': 'Obelisk Node marker 1', 'Obelisk Node Matrix template': 'Within the Matrix', 'Awakened Obelisk Node token': 'Awakened Obelisk Nodes' },
   'nemesis-claw': { 'Poison Objective token': 'Poison Objective Token 1' },
   raveners: { 'Poison token': 'Ravener Poison' },
   'tempestus-aquilons': { 'Drop marker': 'Drop Marker 1' },

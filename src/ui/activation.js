@@ -136,7 +136,17 @@ const momFor = M => {
   return !o || isTeamOp(o);
 };
 const caPloy = (s, x) => (momOf(s, x.n) || {}).at === 'ca';
-const pickPloys = s => (!gbNpo(s) && S.cfg.p[s].ploys.some(x => (momOf(s, x.n) || {}).at === 'pick' && !spent(s, x)) ? `<div class="box"><h3>Firefight Ploys</h3>${ployBtns(s, 'F', x => (momOf(s, x.n) || {}).at === 'pick')}</div>` : '');
+/* pc in MOM: also instead of a counteraction */
+const pickPloys = (s, ca) => {
+  const f = x => (momOf(s, x.n) || {}).at === 'pick' && (!ca || !!momOf(s, x.n).pc);
+  return !gbNpo(s) && S.cfg.p[s].ploys.some(x => f(x) && !spent(s, x)) ? `<div class="box"><h3>Firefight Ploys</h3>${ployBtns(s, 'F', f)}</div>` : '';
+};
+/* ploys with the moment 'any': shown to their player during every activation, while an operative is selected and at the end of the Turning Point */
+const anyPloys = () =>
+  [0, 1]
+    .filter(s => !gbNpo(s) && S.cfg.p[s] && S.cfg.p[s].ploys.some(x => (momOf(s, x.n) || {}).at === 'any' && !spent(s, x) && !ployWhen(s, x)))
+    .map(s => `<div class="box" style="border-color:${col(s)}"><h3 style="color:${col(s)}">${esc(pname(s))}: Firefight Ploy possible now</h3>${ployBtns(s, 'F', x => (momOf(s, x.n) || {}).at === 'any')}</div>`)
+    .join('');
 /* reason why a Firefight Ploy does not fit this moment, '' = it does */
 function ployWhen(s, x) {
   const G = g(),
@@ -146,7 +156,8 @@ function ployWhen(s, x) {
   const w = (plx(s, x.n) || {}).w || '';
   if (M.at === 'ca') return !a && G.turn === s && !ready(s).length ? '' : 'When you would counteract';
   if (M.at === 'foe') return a && !a.atk && !a.int && (a.ctrl != null ? a.ctrl : a.s) !== s ? (M.if ? M.if(a, actOp()) : '') : w || 'During the activation of an enemy operative';
-  if (M.at === 'pick') return !a && G.turn === s && !nem() && G.step === 'fire' && fireMode() === 'pick' ? (M.if ? M.if(s) : '') : w || 'When it is your turn to activate an operative';
+  if (M.at === 'any') return G.step === 'fire' || G.step === 'endtp' ? (M.if ? M.if(s) : '') : w;
+  if (M.at === 'pick') return !a && G.turn === s && !nem() && G.step === 'fire' && (fireMode() === 'pick' || (M.pc && fireMode() === 'ca' && caOK(s).length)) ? (M.if ? M.if(s) : '') : w || 'When it is your turn to activate an operative';
   if (M.at === 'inc' || M.at === 'kill' || M.at === 'after') return (G.pend || []).some(p => p.k === 'ploy' && p.s === s && p.n === x.n) ? '' : w || (M.at === 'inc' ? 'When one of your operatives is incapacitated' : 'When one of your operatives incapacitates an enemy operative');
   if (!a) return w || 'During an activation';
   const o = actOp(),
@@ -254,7 +265,10 @@ function ployFx(s, n, back) {
       a.sick = (a.sick || []).filter(k => k.s !== s);
       if (!back) a.sick.push({ s, id: (dOp(side) || {}).id });
     }
-    if (n === 'Unwavering Devotion' && !a.atk.hand) a.atk.st = back ? 'target' : 'swap';
+    if (SWAP[n] && !a.atk.hand) {
+      a.atk.sw = n;
+      a.atk.st = back ? 'target' : 'swap';
+    }
   }
   const o = actOp();
   if (o && n === 'Virulent Poison') a.uaPick = back ? null : 'vir';
@@ -292,7 +306,10 @@ function incScan() {
   G.ops.forEach((l, s) =>
     l.forEach(o => {
       if (!o.inc) {
-        if (o.iq) opUninc(o);
+        if (o.iq) {
+          opUninc(o);
+          tmRun('uninc', s, o);
+        }
         return void delete o.iq;
       }
       if (o.iq) return;
@@ -302,7 +319,8 @@ function incScan() {
     }),
   );
   G.iqv = 1; // games saved before this version: nobody is asked about earlier losses
-  if (G.step !== 'fire') return;
+  q.forEach(([s, o]) => lstGone(o));
+  if (G.step !== 'fire') return q.forEach(([s, o]) => tmRun('inc', s, o));
   q.forEach(([s, o]) => {
     if (s < 2 && !gbNpo(s)) lastScan(s, o);
     if (o.tok && o.tok.carry) abPend('carry', s, o.id, `${o.name} is incapacitated and carried a marker. ${pname(s)} places the marker within its control range before the operative is removed.`);
@@ -314,6 +332,7 @@ function incScan() {
       abPend('ploy', s, x.n, `${o.name} is incapacitated.`, { op: o.id, lv: o.gore || 0 });
     });
   });
+  q.forEach(([s, o]) => tmRun('inc', s, o));
   q.forEach(([s, o]) => killAsk(s, o));
   q.forEach(([s, o]) => opIncAsk(s, o));
   const a = G.act;

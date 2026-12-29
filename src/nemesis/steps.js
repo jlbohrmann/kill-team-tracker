@@ -297,7 +297,7 @@ function nBonus(s) {
   if (id === 'amb2') b += G.mv.bwm[s];
   if (id === 'arc2') b += G.mv.ic[s];
   if (id === 'amb1' && s === 1) {
-    const inc = G.ops[0].filter(o => o.inc).length;
+    const inc = kills(1);
     b += Math.max(0, G.mv.objN - G.mv.elim) + Math.floor((inc * 3) / Math.max(1, G.start[0]));
   }
   return b;
@@ -319,7 +319,7 @@ function nResult() {
   }
   if (id === 'jo2') return V.res == null ? null : { lab: M.resSel[V.res][1], nx: M.resSel[V.res][2], why: M.resSel[V.res][0] };
   if (id === 'jo3') {
-    const e = G.ops[0].filter(o => o.esc).length,
+    const e = escN(),
       f = e / Math.max(1, G.start[0]);
     const r = M.resEsc.find(x => f >= x[0]);
     return { lab: r[1], nx: r[2], why: e + ' of ' + G.start[0] + ' escaped' };

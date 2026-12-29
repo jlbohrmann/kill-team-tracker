@@ -82,7 +82,7 @@ function ployWhy(s, x, w) {
     if (b.end) return 'Both players have passed';
     if (b.t !== s) return 'It is ' + pname(b.t) + "'s turn";
   } else {
-    if (G.step !== 'fire') return 'Firefight Ploys are used in the Firefight phase';
+    if (G.step !== 'fire' && !(G.step === 'endtp' && (momOf(s, x.n) || {}).at === 'any')) return 'Firefight Ploys are used in the Firefight phase';
     const r = ployWhen(s, x);
     if (r) return r;
   }

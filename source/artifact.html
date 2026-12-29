@@ -3036,11 +3036,11 @@ const SOURCES = {
   mandrakes: ['Mandrakes team rules', '2026-12-02', 'eng_02-12_kill_team_team_rules_mandrakes-4r3ce9lvn0-2y6g3camgx.pdf', 'kill-teams/mandrakes', ''],
   'void-dancer-troupe': ['Void-Dancer Troupe team rules', '2026-10-28', 'eng_28-10_kill_team_team_rules_void-dancer_troupe-ssx3dictyj-wqetugnbsb.pdf', 'kill-teams/void-dancer-troupe', ''],
   'brood-brother': ['Brood Brothers team rules', '2026-12-02', 'eng_02-12_kill_team_team_rules_brood_brothers-zwwvkzz8wq-qhbgw1izoi.pdf', 'kill-teams/brood-brother', ''],
-  'canoptek-circle': ['Canoptek Circle team rules', '2026-10-28', 'eng_28-10_kill_team_team_rules_canoptek_circle-bycd4gthzi-muwxpurwyi.pdf', 'kill-teams/canoptek-circle', ''],
+  'canoptek-circle': ['Canoptek Circle team rules', '2026-10-28', 'eng_28-10_kill_team_team_rules_canoptek_circle-bycd4gthzi-muwxpurwyi.pdf', 'kill-teams/canoptek-circle', '2026-12-29'],
   'farstalker-kinband': ['Farstalker Kinband team rules', '2026-07-22', 'eng_22-07_kill_team_team_rules_farstalker_kinband-d5j2c72vs0-mulu2ghc6b.pdf', 'kill-teams/farstalker-kinband', ''],
   'hearthkyn-salvager': ['Hearthkyn Salvagers team rules', '2026-04-29', 'eng_29-04_kill_team_team_rules_hearthkyn_salvagers-7ih6r2u7u4-sof3ovjopi.pdf', 'kill-teams/hearthkyn-salvager', ''],
   'hernkyn-yaegir': ['Hernkyn Yaegirs team rules', '2026-12-02', 'eng_02-12_kill_team_team_rules_hernkyn_yaegirs-d0yqfyo42x-eyptbnkebb.pdf', 'kill-teams/hernkyn-yaegir', ''],
-  'hierotek-circle': ['Hierotek Circle team rules', '2026-12-02', 'eng_02-12_kill_team_team_rules_hierotek_circle-hvibgju874-tpilpli4bp.pdf', 'kill-teams/hierotek-circle', ''],
+  'hierotek-circle': ['Hierotek Circle team rules', '2026-12-02', 'eng_02-12_kill_team_team_rules_hierotek_circle-hvibgju874-tpilpli4bp.pdf', 'kill-teams/hierotek-circle', '2026-12-29'],
   kommandos: ['Kommandos team rules', '2026-06-17', 'eng_17-06_kill_team_team_rules_kommandos_online_rules-ova8v1kjds-ds3ouz4k04.pdf', 'kill-teams/kommandos', ''],
   'nobz-mob': ['Nobz Mob team rules', '2026-12-09', 'eng_09-12_kill_team_team_rules_nobz_mob-vlroswi1qu-kypyw8wxyg.pdf', 'kill-teams/nobz-mob', ''],
   pathfinders: ['Pathfinders team rules', '2026-12-02', 'eng_02-12_kill_team_team_rules_pathfinders-ug3fvofagp-lttqfgjtmo.pdf', 'kill-teams/pathfinders', ''],
@@ -3075,7 +3075,7 @@ const srcLine = (...k) => `<p class="hint isrc">Source: ${k.map(srcRef).join('<b
      hooks                            functions that the engine calls at certain moments (TMH, rules/team-hooks) */
 const teamTables = () => ({
   byTeam: { data: TD, tokens: TOKT, markers: TMKT, PLOYX, MOM, FEX, UACTT, rules: RULES, OPSQ, gambits: GAMB, btns: ABTN, hints: HINT },
-  byName: { PICK, SPCOND, SPTXT, UACT, UTX, HARM, LASTACT, APE, XR, RRPLOY, FREEFX, UAX, IHN, IHP, GRENS },
+  byName: { PICK, SPCOND, SPTXT, UACT, UTX, HARM, LASTACT, APE, XR, RRPLOY, FREEFX, UAX, IHN, IHP, GRENS, SWAP, MEDK },
 });
 /* a mission pack. sh = short name for its maps, hidden = not in the list; its maps belong to the killzone (OFFL, src/killzones) */
 function addPack(k, P) {
@@ -3674,7 +3674,9 @@ const ready = s => g().ops[s].filter(o => !o.inc && !o.esc && o.st === 'R');
 /* Astartes and similar rules: this operative counteracts regardless of its order */
 const astAny = (s, o) => astartes(s) && (!tdOf(s).ast.op || tdOf(s).ast.op.includes(o.tpl)) && (!tdOf(s).ast.if || tdOf(s).ast.if(s, o));
 const caOK = s => g().ops[s].filter(o => !o.inc && !o.esc && !o.abv && !o.away && o.st === 'X' && (o.order === 'E' || astAny(s, o) || gorethirst(s)) && !o.ca);
-const kills = s => g().ops[1 - s].filter(o => o.inc).length;
+/* Expendable Construct (noKill of the datacard): it does not count for the Kill Op, for the starting number, nor as an operative that escaped, survived or was lost */
+const noKO = (s, o) => s < 2 && isTeamOp(o) && !!(tplOf(s, o) || {}).noKill;
+const kills = s => g().ops[1 - s].filter(o => o.inc && !noKO(1 - s, o)).length;
 function grade(s) {
   const n = Math.max(5, Math.min(14, g().start[1 - s]));
   const row = PK().kill[n - 5];
@@ -3770,7 +3772,7 @@ function startGame() {
     pch: [{}, {}],
     eq,
     cards: [{}, {}],
-    start: [ops[0].length, ops[1].length],
+    start: ops.map((l, s) => l.filter(o => !noKO(s, o)).length),
     turn: 0,
     act: null,
     ck: {},
@@ -4160,8 +4162,8 @@ function d3Html(lab, k, o) {
     .map(v => `<button class="mini" data-a="d3" data-k="${esc(k)}" data-v="${v}" ${o.dis ? 'disabled' : ''}>${v}</button>`)
     .join('')}</div>`;
 }
-/* rolls an activation is waiting for: a.d3s = [{k, lab, n, s, id}] */
-const d3Act = a => (a.d3s || []).map((x, i) => d3Html(esc(x.lab), 'act|' + i, { n: x.n })).join('');
+/* rolls an activation is waiting for: a.d3s = [{k, lab, n, d, s, id}], d: 6 = D6 */
+const d3Act = a => (a.d3s || []).map((x, i) => d3Html(esc(x.lab), 'act|' + i, { n: x.n, d: x.d })).join('');
 function d3Add(a, x) {
   a.d3s = (a.d3s || []).concat(x);
 }
@@ -4174,7 +4176,7 @@ function onD3(k, v) {
     n = (q && q.n) || (hp && harmDn(hp)) || 1;
   let r = +v || 0;
   if (!r && p[0] === 'syn') r = d6();
-  if (!r) for (let i = 0; i < n; i++) r += hp && HARM[hp.h].d === 6 ? d6() : d3();
+  if (!r) for (let i = 0; i < n; i++) r += (hp && HARM[hp.h].d === 6) || (q && q.d === 6) ? d6() : d3();
   push();
   if (p[0] === 'crit') {
     S.cfg.crit = PK().crit[r - 1][0];
@@ -4556,6 +4558,7 @@ function renderStep() {
           (opHand() ? `<p>Not every op of this game is stored in the tracker: enter its VP with − and +, then both players confirm.</p>` : '') +
           (opOn() ? opScoreHtml() : scoreEntry()) +
           (opHand() ? tacRevealHtml() : '') +
+          anyPloys() +
           (pve() ? `<p>${esc(MISSIONS[C.mission][2])} Neither has happened yet, so another Turning Point follows.</p>` + jmHtml() : '');
         break;
       case 'end':
@@ -4740,7 +4743,7 @@ function ployWhy(s, x, w) {
     if (b.end) return 'Both players have passed';
     if (b.t !== s) return 'It is ' + pname(b.t) + "'s turn";
   } else {
-    if (G.step !== 'fire') return 'Firefight Ploys are used in the Firefight phase';
+    if (G.step !== 'fire' && !(G.step === 'endtp' && (momOf(s, x.n) || {}).at === 'any')) return 'Firefight Ploys are used in the Firefight phase';
     const r = ployWhen(s, x);
     if (r) return r;
   }
@@ -5165,7 +5168,17 @@ const momFor = M => {
   return !o || isTeamOp(o);
 };
 const caPloy = (s, x) => (momOf(s, x.n) || {}).at === 'ca';
-const pickPloys = s => (!gbNpo(s) && S.cfg.p[s].ploys.some(x => (momOf(s, x.n) || {}).at === 'pick' && !spent(s, x)) ? `<div class="box"><h3>Firefight Ploys</h3>${ployBtns(s, 'F', x => (momOf(s, x.n) || {}).at === 'pick')}</div>` : '');
+/* pc in MOM: also instead of a counteraction */
+const pickPloys = (s, ca) => {
+  const f = x => (momOf(s, x.n) || {}).at === 'pick' && (!ca || !!momOf(s, x.n).pc);
+  return !gbNpo(s) && S.cfg.p[s].ploys.some(x => f(x) && !spent(s, x)) ? `<div class="box"><h3>Firefight Ploys</h3>${ployBtns(s, 'F', f)}</div>` : '';
+};
+/* ploys with the moment 'any': shown to their player during every activation, while an operative is selected and at the end of the Turning Point */
+const anyPloys = () =>
+  [0, 1]
+    .filter(s => !gbNpo(s) && S.cfg.p[s] && S.cfg.p[s].ploys.some(x => (momOf(s, x.n) || {}).at === 'any' && !spent(s, x) && !ployWhen(s, x)))
+    .map(s => `<div class="box" style="border-color:${col(s)}"><h3 style="color:${col(s)}">${esc(pname(s))}: Firefight Ploy possible now</h3>${ployBtns(s, 'F', x => (momOf(s, x.n) || {}).at === 'any')}</div>`)
+    .join('');
 /* reason why a Firefight Ploy does not fit this moment, '' = it does */
 function ployWhen(s, x) {
   const G = g(),
@@ -5175,7 +5188,8 @@ function ployWhen(s, x) {
   const w = (plx(s, x.n) || {}).w || '';
   if (M.at === 'ca') return !a && G.turn === s && !ready(s).length ? '' : 'When you would counteract';
   if (M.at === 'foe') return a && !a.atk && !a.int && (a.ctrl != null ? a.ctrl : a.s) !== s ? (M.if ? M.if(a, actOp()) : '') : w || 'During the activation of an enemy operative';
-  if (M.at === 'pick') return !a && G.turn === s && !nem() && G.step === 'fire' && fireMode() === 'pick' ? (M.if ? M.if(s) : '') : w || 'When it is your turn to activate an operative';
+  if (M.at === 'any') return G.step === 'fire' || G.step === 'endtp' ? (M.if ? M.if(s) : '') : w;
+  if (M.at === 'pick') return !a && G.turn === s && !nem() && G.step === 'fire' && (fireMode() === 'pick' || (M.pc && fireMode() === 'ca' && caOK(s).length)) ? (M.if ? M.if(s) : '') : w || 'When it is your turn to activate an operative';
   if (M.at === 'inc' || M.at === 'kill' || M.at === 'after') return (G.pend || []).some(p => p.k === 'ploy' && p.s === s && p.n === x.n) ? '' : w || (M.at === 'inc' ? 'When one of your operatives is incapacitated' : 'When one of your operatives incapacitates an enemy operative');
   if (!a) return w || 'During an activation';
   const o = actOp(),
@@ -5283,7 +5297,10 @@ function ployFx(s, n, back) {
       a.sick = (a.sick || []).filter(k => k.s !== s);
       if (!back) a.sick.push({ s, id: (dOp(side) || {}).id });
     }
-    if (n === 'Unwavering Devotion' && !a.atk.hand) a.atk.st = back ? 'target' : 'swap';
+    if (SWAP[n] && !a.atk.hand) {
+      a.atk.sw = n;
+      a.atk.st = back ? 'target' : 'swap';
+    }
   }
   const o = actOp();
   if (o && n === 'Virulent Poison') a.uaPick = back ? null : 'vir';
@@ -5321,7 +5338,10 @@ function incScan() {
   G.ops.forEach((l, s) =>
     l.forEach(o => {
       if (!o.inc) {
-        if (o.iq) opUninc(o);
+        if (o.iq) {
+          opUninc(o);
+          tmRun('uninc', s, o);
+        }
         return void delete o.iq;
       }
       if (o.iq) return;
@@ -5331,7 +5351,8 @@ function incScan() {
     }),
   );
   G.iqv = 1; // games saved before this version: nobody is asked about earlier losses
-  if (G.step !== 'fire') return;
+  q.forEach(([s, o]) => lstGone(o));
+  if (G.step !== 'fire') return q.forEach(([s, o]) => tmRun('inc', s, o));
   q.forEach(([s, o]) => {
     if (s < 2 && !gbNpo(s)) lastScan(s, o);
     if (o.tok && o.tok.carry) abPend('carry', s, o.id, `${o.name} is incapacitated and carried a marker. ${pname(s)} places the marker within its control range before the operative is removed.`);
@@ -5343,6 +5364,7 @@ function incScan() {
       abPend('ploy', s, x.n, `${o.name} is incapacitated.`, { op: o.id, lv: o.gore || 0 });
     });
   });
+  q.forEach(([s, o]) => tmRun('inc', s, o));
   q.forEach(([s, o]) => killAsk(s, o));
   q.forEach(([s, o]) => opIncAsk(s, o));
   const a = G.act;
@@ -5597,7 +5619,7 @@ function opUndo(x, s, o) {
 /* ---------- an operative was incapacitated ---------- */
 function opIncAsk(s, o) {
   const G = g();
-  if (!opOn() || !PK().tac || s > 1) return;
+  if (!opOn() || !PK().tac || s > 1 || noKO(s, o)) return;
   [0, 1].forEach(p => {
     const T = opTac(p),
       own = p === s,
@@ -6389,7 +6411,7 @@ function escEdge() {
   if (!G || !G.nm) return '';
   return G.nm === 'amb1' ? 'player killzone edge' : G.nm === 'jo3' && G.mv.extr ? G.mv.edge : '';
 }
-const escN = () => g().ops[0].filter(o => o.esc).length;
+const escN = () => g().ops[0].filter(o => o.esc && !noKO(0, o)).length;
 /* offered to the active operative once it has moved */
 const escHtml = (a, o) =>
   a.s === 0 && escEdge() && a.acts.some(x => /^(rep|dash|fb|chg|free|ua:)/.test(x[0]))
@@ -7041,7 +7063,7 @@ function abPendHtml() {
   if (p.k === 'harm') return box(harmHtml(p, i));
   if (p.k === 'last') return box(lastAsk(p, i));
   if (p.k === 'tm') return box(hook1('pend', p, i));
-  if (p.k === 'dkm') return box(`<h3 style="color:${col(p.s)}">${esc(pname(p.s))}: use Medic!?${nib('Medic!', p.s)}</h3><p class="sm">${esc(p.txt)}</p><div class="row"><button class="pri" data-a="f:pend" data-i="${i}">Use Medic!${p.d3 ? ', roll D3' : ''}</button>${p.d3 ? [1, 2, 3].map(n => `<button class="mini" data-a="f:pend" data-i="${i}" data-v="${n}">${n}</button>`).join('') : ''}${no('No')}</div>`);
+  if (p.k === 'dkm') return box(`<h3 style="color:${col(p.s)}">${esc(pname(p.s))}: use ${esc(p.n)}?${nib(p.n, p.s)}</h3><p class="sm">${esc(p.txt)}</p><div class="row"><button class="pri" data-a="f:pend" data-i="${i}">Use ${esc(p.n)}${p.d3 ? ', roll D3' : ''}</button>${p.d3 ? [1, 2, 3].map(n => `<button class="mini" data-a="f:pend" data-i="${i}" data-v="${n}">${n}</button>`).join('') : ''}${no('No')}</div>`);
   if (p.k === 'op' || p.k === 'opr') return box(opPendHtml(p));
   if (p.k === 'ploy') {
     const x = S.cfg.p[p.s].ploys.find(y => y.n === p.n);
@@ -7569,8 +7591,10 @@ function opInfo(pk, n) {
    ua(a, o, k) = true if it performs this unique action;   uaT(a, o, k) = its possible targets;   tg(a, o, k, x) = text when x was selected;
    freed(a) = a free action that a rule has allowed is over (tmFree);   ploy(s, n, back, a, o) = a ploy is used or taken back;   ways(s, x), way(s, x, w, on) = further ways to use a ploy (rules/ploy-price);
    d3pre(a, o) = html above a D3 that has to be rolled;   chgC(a, o) = it can Charge with a Conceal order (rule);   a.misCr = mission actions within control range of an enemy operative (2 = Pick Up Marker, too);
+   inc(s, o), uninc(s, o) = an operative was incapacitated (after the questions that keep it in play), or is back in play by hand;   mvDn(s, o) = [[name, inches]] less Move, never below 4";
    injIgn(s, o) = name of a rule that ignores the changes from being injured for this operative;   mvUp(s, o) = inches added to its Move stat;
    pickH(t) = html while player t selects the next operative to activate (buttons of either player);
+   pickQ(t) = the same in every mode, for a question that comes before the selection;
    pickWhy(s, o) = reason why it cannot be activated now;   aplB(s, o) = its APL stat before any changes, if a rule gives it another one;
    ending(a, o) = true if a rule asks something at the end of an activation or counteraction (the button has to be tapped again afterwards);
    Dice: aim(a, t) = the target is confirmed;   aimWhy() = reason against this target;   wpWhy(a, o, x) = reason against a weapon;   only(a) = [side, id] of the only possible target;
@@ -7665,7 +7689,7 @@ function gmUse(s, k) {
              fp: 'atk' or 'act' Firefight Ploy used in this attack or activation, act: 1 not when counteracting, if(c), ask 'text' or ask(c) = box for what
              depends on distances (self: [keys] = never asked for these operatives), and fx what it does:
              wr { weapon rule: value }, hit, atk (max = highest Atk with it), dmg [normal, critical] more, less [from this Dmg, less normal, less critical],
-             noinj, nohit (changes of the Hit stat are ignored), rr [key, one | val | any], sv better Save, crit5, cov additional cover save (2: or a critical one instead), nosat, obs, noobs,
+             noinj, nohit (changes of the Hit stat are ignored), only6 (of the enemy only results of 6 are critical), nc1 (one normal save if there is no cover save), fsl (Light terrain does not protect it with a Conceal order), rr [key, one | val | any], sv better Save, crit5, cov additional cover save (2: or a critical one instead), nosat, obs, noobs,
              n2c one normal success becomes a critical one, noprc, prcm Piercing 1 lower, shl Piercing 1 as Piercing Crits 1, bl2 blocks cancel two successes, duel, bs block before the normal order,
              l1 one normal success of the enemy inflicts 1 less damage in a fight, nohot the weapon loses Hot, drn [name, from this Normal Dmg, D6 needed, 'n'] 1 damage less on a D6, fs first strike of the attacker +1 (max. 7),
              first the defender resolves first, once then none of its other successes, norr1 the enemy cannot re-roll attack dice with a result of 1, f2n one failed save becomes a normal one if any save is critical, fan strike before it is removed, dbl second strike at once, agn another dice right after the first one, dodge, noass; for the enemy: fhit, fatk, norr no re-rolls of its attack dice, norrd of any dice, f6 its attack dice with a 6 are re-rolled once; nosl the weapon loses Seek Light }, t text instead of the automatic one }
@@ -7676,9 +7700,9 @@ function gmUse(s, k) {
              die: 3 | 6 = then this dice is rolled, or entered from real dice: do(s, v, r);   cost = CP
    btns    buttons in an activation: { k, n, op, if(a, o), t, lab, pick(a, o), do(a, o, v, s, r) = text, die, per 'act' | 'tp' | 'battle' | 'op' (operative, battle), foe: 1 on the enemy's operatives }
    OPSQ    question with several operatives: name of the ploy that asks it (or key for opsAsk) : { t text, max or d3: 1 (up to D3), who 'foe' or own ones, if(s, o), do(s, o) = text }
-   hints   reminders in an activation: { n, op, if(a, o), t }
+   hints   reminders in an activation: { n, op, if(a, o, s), t }; foe: 1 = shown while an enemy operative is active
    UAX     what a unique action does: key: { to(a, o) = operatives to choose from, do(a, o, x) = text, why(a, o) = reason against it, on(s, o) = condition for having it at all, near: 1 = also with an enemy operative within control range } */
-/*         tog: 1 = the button is switched on and off for this activation (a[k]), without do
+/*         tog: 1 = the button is switched on and off for this activation (a[k]), without do; or tog: { on(a, o, s), set(a, o, s, v) } for something that lasts longer
    react   (hook) questions in the middle of an attack: [{ s player, n name, h html with buttons f:... }], asked before the Firefight Ploys of that stage */
 const RULES = {},
   GAMB = {},
@@ -7763,6 +7787,8 @@ function rNotes(side, o, w) {
     if (f.nosl) by.push('The weapon does not have Seek Light');
     if (f.nohot && w.r.hot) by.push('The weapon does not have Hot');
     if (f.norr) by.push('The enemy cannot re-roll its attack dice');
+    if (f.fatk) by.push(`Atk of the enemy weapon ${f.fatk > 0 ? '+' : '−'}${Math.abs(f.fatk)}`);
+    if (f.fsl) by.push('With a Conceal order it cannot use Light terrain for cover; its cover save stays');
     if (f.norrd) by.push('The enemy operative cannot re-roll its dice');
     if (f.agn) by.push('After your first dice you resolve another one at once');
     if (by.length) L.push([e.n, by.join(', ')]);
@@ -7892,7 +7918,8 @@ function btnHtml(e, s, a, o) {
   const P = e.pick ? e.pick(a, o, s) : null,
     b = (v, n, i) => `<button data-a="f:abt" data-s="${s}" data-k="${e.k}" data-v="${esc(v)}">${esc(n)}${i ? `<i>${esc(i)}</i>` : ''}</button>`;
   if (P && !P.length) return '';
-  if (e.tog) return `<div class="row nwr" style="margin:8px 0"><button data-a="f:abt" data-s="${s}" data-k="${e.k}" class="${a[e.k] ? 'on' : ''}" aria-pressed="${!!a[e.k]}">${a[e.k] ? '✓ ' : ''}${esc(rTxt(e.lab, a, o, s))}</button>${nib(e.n, s)}</div>`;
+  const on = e.tog && (e.tog.on ? e.tog.on(a, o, s) : a[e.k]);
+  if (e.tog) return `<div class="row nwr" style="margin:8px 0"><button data-a="f:abt" data-s="${s}" data-k="${e.k}" class="${on ? 'on' : ''}" aria-pressed="${!!on}">${on ? '✓ ' : ''}${esc(rTxt(e.lab, a, o, s))}</button>${nib(e.n, s)}</div>`;
   return P
     ? `<div class="box"><h3>${esc(e.n)}${nib(e.n, s)}</h3>${e.t ? `<p class="sm">${esc(rTxt(e.t, a, o, s))}</p>` : ''}<div class="acts">${P.map(x => b(...x)).join('')}</div></div>`
     : `<div class="row nwr" style="margin:8px 0">${b('', rTxt(e.lab, a, o, s) || e.n)}${nib(e.n, s)}</div>`;
@@ -7901,15 +7928,17 @@ function rActive(a, o) {
   const s = a.s,
     t = teamOf(s);
   if (!isTeamOp(o)) return '';
-  const n = (HINT[t] || []).filter(e => (!e.op || e.op.includes(o.tpl)) && (!e.if || e.if(a, o))).map(e => `<b>${esc(e.n)}:</b> ${esc(rTxt(e.t, a, o))}`);
+  const n = (HINT[t] || []).filter(e => !e.foe && (!e.op || e.op.includes(o.tpl)) && (!e.if || e.if(a, o, s))).map(e => `<b>${esc(e.n)}:</b> ${esc(rTxt(e.t, a, o))}`);
   return (ABTN[t] || []).filter(e => !e.foe && btnOk(e, s, a, o)).map(e => btnHtml(e, s, a, o)).join('') + (n.length ? `<ul class="sm rl hnt">${n.map(x => `<li>${x}</li>`).join('')}</ul>` : '');
 }
 const rFoe = (a, o) =>
   foeSides(a.s, a.ctrl)
     .filter(s => s < 2)
     .map(s => {
-      const P = x => (momOf(s, x.n) || {}).at === 'foe' && !spent(s, x) && !ployWhen(s, x);
+      const P = x => (momOf(s, x.n) || {}).at === 'foe' && !spent(s, x) && !ployWhen(s, x),
+        n = a.int || gbNpo(s) ? [] : (HINT[teamOf(s)] || []).filter(e => e.foe && (!e.if || e.if(a, o, s)));
       return (
+        (n.length ? `<ul class="sm rl hnt">${n.map(e => `<li><b>${esc(e.n)}:</b> ${esc(rTxt(e.t, a, o))}</li>`).join('')}</ul>` : '') +
         (ABTN[teamOf(s)] || []).filter(e => e.foe && btnOk(e, s, a, o)).map(e => btnHtml(e, s, a, o)).join('') +
         (!gbNpo(s) && S.cfg.p[s].ploys.some(x => x.t === 'F' && P(x)) ? `<div class="box" style="border-color:${col(s)}"><h3 style="color:${col(s)}">${esc(pname(s))}: Firefight Ploy possible now</h3>${ployBtns(s, 'F', P)}</div>` : '')
       );
@@ -7945,7 +7974,8 @@ function rClick(k, t) {
   if (!e || !btnOk(e, s, a, o)) return false;
   if (e.tog) {
     push();
-    a[e.k] = a[e.k] ? 0 : 1;
+    if (e.tog.set) e.tog.set(a, o, s, !e.tog.on(a, o, s));
+    else a[e.k] = a[e.k] ? 0 : 1;
     return true;
   }
   const r = rqDie(e, s, t);
@@ -8049,13 +8079,22 @@ const rBoon = side => {
     o = dOp(side);
   return b && o && b[2] == o.id ? b : null;
 };
-/* one dice whose damage is lowered: [name, 'n' a Normal Dmg dice inflicts 1 | 'c' a critical success inflicts Normal Dmg], for the operative that has used it */
+/* one dice whose damage is lowered: [name, 'n' a Normal Dmg dice inflicts 1 | 'z' it inflicts nothing | 'c' a critical success inflicts Normal Dmg], for the operative that has used it */
 const rCut = side => {
-  if (FRM) return rVal(side, 'dust') ? [rName(side, 'dust'), 'n'] : rVal(side, 'robe') ? [rName(side, 'robe'), 'c'] : null;
+  if (FRM) return rVal(side, 'dust') ? [rName(side, 'dust'), 'n'] : rVal(side, 'flare') ? [rName(side, 'flare'), 'z'] : rVal(side, 'robe') ? [rName(side, 'robe'), 'c'] : null;
   const b = (dFx('cut') || [])[side],
     o = dOp(side);
   return b && o && b[2] == o.id ? b : null;
 };
+/* a rule lowers one dice of the damage that is resolved now; back = it is taken back */
+function cutDo(n, k, back) {
+  const i = atkVictimSide(),
+    F = (D().res || {}).f,
+    f = (D().fx = D().fx || {});
+  if (F) return void (back ? delete F.ct : (F.ct = [n, k]));
+  f.cut = f.cut || [null, null];
+  f.cut[i] = back ? null : [n, k, dOp(i).id];
+}
 /* the enemy operatives that were incapacitated since this activation began */
 const downNow = a => foeSides(a.s, a.ctrl).flatMap(f => g().ops[f].filter(o => o.inc && !(a.inc0 || []).includes(o.id)));
 /* faction keyword of an operative: IMPERIUM, CHAOS, ... '' = not known */
@@ -8259,7 +8298,7 @@ const lastOwn = (s, o) => {
   const a = g().act;
   return a && a.s === s && a.id == o.id ? a.acts.map(x => [x[0], 0, x[2], 1, x[4], 0, x[6]]) : [];
 };
-const lastNo = L => 'not ' + L.no.map(k => ACTN[k] || k).join(' or ');
+const lastNo = L => !L.no.length ? 'any 1AP action' : 'not ' + L.no.map(k => ACTN[k] || k).join(' or ');
 const lastAsk = (p, i) => {
   const o = g().ops[p.s].find(x => x.id == p.op);
   return `<p class="sm" style="margin:0 0 6px">${esc(p.txt)}</p><div class="row"><button class="pri" data-a="f:pend" data-i="${i}">Perform the free action</button><button data-a="f:pendx" data-i="${i}">Remove ${esc(o.name)} now</button></div>`;
@@ -8309,7 +8348,7 @@ const lastHtml = (a, o) =>
   LASTACT[a.int.n].only
     ? `<p class="sm"><b>${esc(a.int.n)}:</b> ${esc(LASTACT[a.int.n].t(o))}${o.inc ? ' Then it is removed.' : ''}</p>`
     :
-  `<p class="sm"><b>${esc(a.int.n)}:</b> one free action${LASTACT[a.int.n].no.length ? ` (${lastNo(LASTACT[a.int.n])})` : ''} before ${esc(o.name)} is removed. It has no wounds left, so it is injured.</p>`;
+  `<p class="sm"><b>${esc(a.int.n)}:</b> one free action${LASTACT[a.int.n].no.length ? ` (${lastNo(LASTACT[a.int.n])})` : ''}${lastOut(o) ? ` before ${esc(o.name)} is removed. It has no wounds left, so it is injured.` : `. ${esc(LASTACT[a.int.n].t(o))}`}</p>`;
 /* rules/ops: Crit Ops and Tac Ops as data: mission actions, gambits, required choices, questions at the end of the Turning Point, VP */
 /* What happened is stored as a list of events, G.ov = [{e: id, k: kind or action, s: player, tp, m: marker, v: choice, id: operative, ids}].
    The state of the markers and the VP are always worked out from it, so taking back an action removes its event and everything fits again.
@@ -9678,7 +9717,7 @@ function plTeam(s) {
     if (M.eq) return plSetOn() && !!(G.eq && G.eq[s] && 'f:' + M.eq in G.eq[s]);
     if (M.ploy) return (p.ploys || []).some(x => x.n === M.ploy && G.used[s][x.id]);
     return true;
-  });
+  }).map(M => (M.nf ? Object.assign({}, M, M.nf(s)) : M));
 }
 /* Ready step: markers that last one Turning Point disappear */
 function tmkReady() {
@@ -9696,8 +9735,10 @@ function tmkReady() {
 /* it ends as soon as the operative performs another action, is activated, or the next Turning Point begins; the rest is told to the players */
 UTX.grd =
   'It goes on guard. Once during each enemy activation, after an enemy action, it can interrupt and perform a free Shoot or Fight action. Not with a Conceal order or within control range of an enemy operative.';
+/* on guard with a Conceal order as well; it changes to Engage when it interrupts */
+const GRDC = ['phma', 'hkdm'];
 UAX.grd = {
-  why: (a, o) => (o.tpl === 'wffr' ? (!a.stm ? 'only wholly within your STORM' : a.ca ? 'not when counteracting' : '') : o.order === 'C' && o.tpl !== 'phma' ? 'Conceal order' : a.ca ? 'not when counteracting' : ''),
+  why: (a, o) => (o.tpl === 'wffr' ? (!a.stm ? 'only wholly within your STORM' : a.ca ? 'not when counteracting' : '') : o.order === 'C' && !GRDC.includes(o.tpl) ? 'Conceal order' : a.ca ? 'not when counteracting' : ''),
   do: (a, o) => {
     o.grd = 1;
     return 'It is on guard until it performs another action, moves, changes its order, an enemy operative ends an action within its control range, or the next Turning Point begins.';
@@ -9736,8 +9777,8 @@ Object.entries({
     /* no counteraction afterwards in this Turning Point */
     o.ca = true;
     delete o.grd;
-    /* Track Target */
-    if (o.tpl === 'phma' && o.order === 'C') {
+    /* Track Target, Dimensional Ambush */
+    if (GRDC.includes(o.tpl) && o.order === 'C') {
       o.order = 'E';
       log(o.name + ': Engage order');
     }
@@ -9747,13 +9788,15 @@ Object.entries({
 }).forEach(([k, f]) => (TMH[k] = TMH[k] || []).push(f));
 /* rules/shared-abilities: Abilities that several kill teams have: Medic!, remotely detonated markers, Haywire Mine, mission actions for 1 less AP, a second dice right after the first one of a Fight action */
 /* ---------- Medic!: asked before an incapacitated operative is removed ---------- */
-/* operative with the ability: { w wounds that remain, or d3: 1 = D3 } */
+/* operative with the ability: { w wounds that remain, or d3: 1 = D3;   where it has another name: n, tok = its token and key in APE, r = where the other one has to be, to = where the Dash ends } */
 const MEDK = { dkmd: { w: 1 }, phhe: { d3: 1 } };
+const medK = o => (o && MEDK[o.tpl] && MEDK[o.tpl].tok) || 'medic';
 function medAsk(s, o) {
-  const m = s < 2 && !gbNpo(s) && isTeamOp(o) && !o.mdNo && !MEDK[o.tpl] && ownOps(s).find(x => MEDK[x.tpl] && !tokUsed(x, 'medic'));
+  const m = s < 2 && !gbNpo(s) && isTeamOp(o) && !o.mdNo && !MEDK[o.tpl] && ownOps(s).find(x => MEDK[x.tpl] && !tokUsed(x, medK(x)));
   if (!m) return false;
-  const d = MEDK[m.tpl].d3;
-  abPend('dkm', s, 'Medic!', `${o.name} would be incapacitated. Is it visible to and within 3" of ${m.name}, is neither of them within control range of an enemy operative, and was ${m.name} no target of this attack? Then it stays in play with ${d ? 'D3 wounds' : '1 wound'} and performs a free Dash into the control range of ${m.name}. Both have APL −1 until the end of their next activation.`, { op: o.id, by: m.id, d3: d });
+  const M = MEDK[m.tpl],
+    d = M.d3;
+  abPend('dkm', s, M.n || 'Medic!', `${o.name} would be incapacitated. Is it visible to and within ${M.r || '3"'} of ${m.name}${M.or || ''}, is neither of them within control range of an enemy operative, and was ${m.name} no target of this attack? Then it stays in play with ${d ? 'D3 wounds' : '1 wound'} and performs a free Dash into the control range of ${m.name}${M.to || ''}. Both have APL −1 until the end of their next activation.`, { op: o.id, by: m.id, d3: d });
   return true;
 }
 function medDo(p, v) {
@@ -9763,11 +9806,11 @@ function medDo(p, v) {
     a = G.act,
     n = p.d3 ? +v || d3() : 1;
   Object.assign(o, { inc: false, w: n, mdTP: G.tp, iq: 0 });
-  tokUse(m, 'medic');
-  apeAdd(o, 'medic');
-  apeAdd(m, 'medic');
+  tokUse(m, medK(m));
+  apeAdd(o, medK(m));
+  apeAdd(m, medK(m));
   posMove(o);
-  log(`${o.name}: Medic!, stays in play with ${n} wound${n > 1 ? 's' : ''}`);
+  log(`${o.name}: ${p.n}, stays in play with ${n} wound${n > 1 ? 's' : ''}`);
   if (a && a.s === p.s && a.id == o.id && !a.int) {
     log(o.name + ': the activation ends');
     if (a.atk) atkEnd();
@@ -9776,6 +9819,24 @@ function medDo(p, v) {
     actGone();
   }
 }
+/* ---------- unique actions that last until the next activation of the operative that performed them, until it is incapacitated or until the action is performed again ---------- */
+/* G.lst[s][k] = { id operative it is for (itself when it needs none), by the operative that performed it, ... more }; k = key of the action */
+const lstX = (s, k) => {
+  const x = (((g() || {}).lst || [])[s] || {})[k],
+    by = x && opAt(s, x.by);
+  return by && !by.inc ? x : null;
+};
+/* id of the operative it is for, '' = not in use */
+const lstE = (s, k) => (lstX(s, k) || { id: '' }).id;
+const lstOn = (k, o) => [0, 1].some(s => lstE(s, k) === o.id);
+function lstCast(a, o, k, x, t, more) {
+  const G = g();
+  G.lst = G.lst || [{}, {}];
+  G.lst[a.s][k] = Object.assign({ id: x.id, by: o.id }, more);
+  return `${x.name}: ${t}`;
+}
+/* the operative is out of the game: what it has performed, and what was performed on it, is over */
+const lstGone = o => (g().lst || []).forEach(E => Object.keys(E).forEach(k => (E[k].by === o.id || E[k].id === o.id) && delete E[k]));
 /* ---------- Detonate: the marker that the weapon hits around ---------- */
 const DETM = { 'death-korps': ['dkmine', 'Mine'], 'phobos-strike-team': ['phexp', 'Explosives'] };
 const detM = s => DETM[teamOf(s)] || ['', 'Mine'];
@@ -9853,6 +9914,13 @@ const lessMis = (a, n, re) => {
 };
 Object.entries({
   foe: hwHtml,
+  start: (a, o) => {
+    const E = !a.ca && !a.int && g().lst;
+    if (!E || !E.some(x => Object.values(x).some(y => y.by === o.id))) return;
+    a.lst0 = JSON.parse(JSON.stringify(E));
+    E.forEach(x => Object.keys(x).forEach(k => x[k].by === o.id && delete x[k]));
+  },
+  unact: a => a.lst0 && (g().lst = a.lst0),
   less: (a, o, k, c) => {
     const L = a.lm;
     return L && new RegExp(L.re).test(k) && !a.acts.some((x, i) => i >= L.i && new RegExp(L.re).test(x[0])) ? [Math.max(0, c - 1)] : null;
@@ -9884,6 +9952,30 @@ Object.entries({
       const by = (TMKT[teamOf(s)] || []).filter(M => M.by && M.pick).map(M => M.by);
       if (!gbNpo(s)) g().ops[s].filter(o => by.includes(o.tpl)).forEach(o => (o.tok = Object.assign({}, o.tok, { carry: 1 })));
     }),
+}).forEach(([k, f]) => (TMH[k] = TMH[k] || []).push(f));
+/* ---------- Phase Shifter (both Necron teams): once per Turning Point, before the defence dice are rolled, Piercing is 1 lower for its operatives ---------- */
+const PHS = ['cnge', 'hkch', 'hkps', 'hkte'];
+Object.entries({
+  react: t => {
+    const o = dOp(1),
+      s = D().ds,
+      n = 'Phase Shifter';
+    if (t.st !== 'atk' || D().mode !== 'shoot' || !D().res || !o || s > 1 || gbNpo(s) || !isTeamOp(o) || !PHS.includes(o.tpl) || !onceLeft(s, n) || dFx('phs') === o.id) return [];
+    const E = evalAtk(0, D().res.a),
+      P = E.C + E.N ? defPlan(E) : null;
+    if (!P || !(P.pr > 0)) return [];
+    return [{ s, n, h: `<h3>${esc(pname(s))}: use ${n}?${nib(n, s)}</h3><p class="sm">${esc(o.name)}: Piercing is 1 lower for this attack, so 1 more defence dice. Once per Turning Point.</p><div class="row"><button class="pri" data-a="f:phs" data-s="${s}">Use it</button></div>` }];
+  },
+  click: (k, t) => {
+    const a = g().act,
+      s = +t.dataset.s,
+      o = dOp(1);
+    if (k !== 'phs' || !a || !a.atk || !o || D().ds !== s || !onceLeft(s, 'Phase Shifter')) return false;
+    push();
+    onceSet(s, 'Phase Shifter', 1);
+    (D().fx = D().fx || {}).phs = o.id;
+    return true;
+  },
 }).forEach(([k, f]) => (TMH[k] = TMH[k] || []).push(f));
 /* rules/placing: What stands on the map besides the terrain: equipment, markers of ploys, gambits and mission actions. What exists when, the official
    conditions, heights of the terrain, places for ladders, a suggested place. Asking and placing: ui/placing, map/killzone3d */
@@ -10407,7 +10499,7 @@ function plCheck(s, M, p) {
     w = plOwner(s, M),
     X = { s, M },
     m = tmkGet(s, M.k),
-    out = ((m && m.mv && M.mv) || M.c || '')
+    out = ((m && m.mv && M.mv != null ? M.mv : M.c) || '')
       .split(' ')
       .filter(Boolean)
       .map(x => {
@@ -10762,7 +10854,9 @@ const rvSlow = (s, o) => {
   const a = g().act;
   return !!(a && a.bur === 'up' && a.s === s && a.id == o.id);
 };
-const moveNow = (s, o, mv) => Math.min(mv, Math.max(4, mv - (isInj(o) && !moveIgnored(s, o) ? 2 : 0) - (rvSlow(s, o) ? 2 : 0))) + (hook1('mvUp', s, o) || 0);
+/* less: rules of a team (hook mvDn: [[name, inches]]) */
+const mvDn = (s, o) => hookL('mvDn', s, o);
+const moveNow = (s, o, mv) => Math.min(mv, Math.max(4, mv - (isInj(o) && !moveIgnored(s, o) ? 2 : 0) - (rvSlow(s, o) ? 2 : 0) - sum(mvDn(s, o).map(x => x[1])))) + (hook1('mvUp', s, o) || 0);
 /* strategy ploys that act on the opponent's operatives; Nurglings is tracked with the APL buttons */
 const SPFOE = { Contagion: 1, Nurglings: 0 };
 /* firefight ploys that still matter after the moment they are used */
@@ -10855,7 +10949,7 @@ function fxPanel(s, o) {
   }
   if (t && t.mv) {
     const m = moveNow(s, o, t.mv);
-    tot.push(`<span>Move <b>${m}"</b>${m !== t.mv ? ` = ${t.mv}" <span class="fxt" style="--s:${SRC.C[1]}">−${t.mv - m}" Injured</span>` : ''}</span>`);
+    tot.push(`<span>Move <b>${m}"</b>${m !== t.mv ? ` = ${t.mv}" <span class="fxt" style="--s:${SRC.C[1]}">−${t.mv - m}" ${esc(mvDn(s, o).map(x => x[0]).concat(isInj(o) ? 'Injured' : []).join(', ') || 'Injured')}</span>` : ''}</span>`);
   }
   if (t && t.sv) tot.push(`<span>Save <b>${t.sv}+</b></span>`);
   if (isInj(o) && !o.nem && !injIgn(s, o)) tot.push(`<span>Hit <span class="fxt" style="--s:${SRC.C[1]}">1 worse, Injured</span></span>`);
@@ -11814,6 +11908,30 @@ const KW = [
     'warpcoven',
   ],
   [
+    'dimban',
+    'Dimensional Banishment\\*?',
+    'Dimensional Banishment',
+    'Weapon rule · Canoptek Circle',
+    'After this weapon was used, if it inflicted damage or retained a critical success: roll 2D6. A result above the remaining wounds of the target incapacitates it. Rules that keep operatives in play, such as Medic!, do not prevent this, and no Reanimation marker is placed. It has no effect on Nemesis operatives. The tracker asks for the roll.',
+    'canoptek-circle',
+  ],
+  [
+    'magnify',
+    'Magnify\\*?',
+    'Magnify',
+    'Weapon rule · Hierotek Circle',
+    'When the target is visible to this operative, another friendly Apprentek or Cryptek that is visible to it can be used: with an Engage order and not within control range of an enemy operative. Whether the target is valid, in cover or obscured is then determined from that other operative, and the weapon has Ceaseless. Distances such as the 8" of Relentless Onslaught are still measured from the operative that shoots. Tick the box in the dice helper.',
+    'hierotek-circle',
+  ],
+  [
+    'reanimated',
+    'REANIMATED',
+    'REANIMATED',
+    'Faction term · Hierotek Circle',
+    'The operative is set up again within 3" of its Reanimation marker, not within control range of an enemy operative, with 1 wound, an order of your choice and ready. The marker is removed. It no longer counts as incapacitated, so the kill grade of your opponent can go down. If there is no place for it, the roll counts as a 1 or 2.',
+    'hierotek-circle',
+  ],
+  [
     'siphon',
     'Siphon Life',
     'Siphon Life',
@@ -12392,7 +12510,7 @@ function actKey(k) {
 /* FREEFX: name (or "team:name", "M:name" for Nemesis and NPO rules) -> parts, or { variant: parts }. A part = [modes, roles, what]:
    modes s shooting, f fighting;  roles a attacker, d target or defender = the side that has the rule.
    what: wr weapon rules its weapon gains;  hit changes its Hit stat;  atk more attack dice;  noinj injury ignored;  noobs / obs target not obscured / obscured;
-         noinj, cont (Contagion against the enemy), norr (the enemy cannot re-roll its attack dice), seal, tilt, sig, sym (equipment below the dice), fx (Firefight Ploys, D().fx);
+         noinj, flare (one Normal Dmg dice inflicts nothing), cont (Contagion against the enemy), norr (the enemy cannot re-roll its attack dice), seal, tilt, sig, sym (equipment below the dice), fx (Firefight Ploys, D().fx);
          ih one Normal Dmg dice ignored, dr / sick Disgustingly Resilient, red4, cap8, tox, sv better save, tough, shd, xdef, arm, xeno, shl, bl2, bs, doi ... as in the hooks;
          the effects of the lists in rules/team-rules (fx) have the same names there;
          rr re-roll of defence or attack dice [key, one | val | any];  "ct:..", "op:.." a Chapter Tactic or the ability of that operative
@@ -14773,7 +14891,7 @@ function nStartGame() {
     pch: [{}, {}],
     eq,
     cards: [{}, {}],
-    start: [o0.length, o1.length, o2.length],
+    start: [o0, o1, o2].map((l, s) => l.filter(o => !noKO(s, o)).length),
     turn: 0,
     act: null,
     ck: {},
@@ -15270,7 +15388,7 @@ function nfireHtml() {
       nThreatBox() +
       `<div class="fcg">${ready(1)
         .map(o => nOpBtn(1, o, 'act'))
-        .join('')}</div>`;
+        .join('')}</div>` + hookS('pickQ', 1);
   } else if (ty === 'pick') {
     const L = dkForce(t) || G.ops[t].filter(o => !gone(o) && (o.nem ? (o.na || 0) < 2 : o.st === 'R'));
     const oth = G.ops[t].some(o => !gone(o) && !o.nem && o.st === 'R');
@@ -15279,7 +15397,7 @@ function nfireHtml() {
       return lock
         ? ffCard(t, o, '<button disabled>Activate</button>', '2nd activation only once all others are expended')
         : nOpBtn(t, o, 'act');
-    }).join('')}</div>`;
+    }).join('')}</div>` + hookS('pickQ', t);
     if (L.some(o => o.nem))
       h += `<p class="hint">${nvs() ? 'The Nemesis must activate twice per TP' : 'Your Nemesis activates twice per TP'}, the second time only once all other friendly operatives are expended. No more than 5AP and 12" of movement per TP in total.</p>`;
   } else if (ty === 'ca') {
@@ -15731,7 +15849,7 @@ function nBonus(s) {
   if (id === 'amb2') b += G.mv.bwm[s];
   if (id === 'arc2') b += G.mv.ic[s];
   if (id === 'amb1' && s === 1) {
-    const inc = G.ops[0].filter(o => o.inc).length;
+    const inc = kills(1);
     b += Math.max(0, G.mv.objN - G.mv.elim) + Math.floor((inc * 3) / Math.max(1, G.start[0]));
   }
   return b;
@@ -15753,7 +15871,7 @@ function nResult() {
   }
   if (id === 'jo2') return V.res == null ? null : { lab: M.resSel[V.res][1], nx: M.resSel[V.res][2], why: M.resSel[V.res][0] };
   if (id === 'jo3') {
-    const e = G.ops[0].filter(o => o.esc).length,
+    const e = escN(),
       f = e / Math.max(1, G.start[0]);
     const r = M.resEsc.find(x => f >= x[0]);
     return { lab: r[1], nx: r[2], why: e + ' of ' + G.start[0] + ' escaped' };
@@ -17813,7 +17931,7 @@ function fireHtml() {
     h += `<div class="fcg">${readyNow(t)
       .map(o => ffCard(t, o, actBtn(t, o, 'act', 'Activate')))
       .join('')}</div>`;
-    h += pickPloys(t) + hookS('pickH', t) + opNow();
+    h += pickPloys(t) + hookS('pickQ', t) + hookS('pickH', t) + anyPloys() + opNow();
     h += `<p class="hint">Still ready: ${esc(pname(0))} ${ready(0).length}, ${esc(pname(1))} ${ready(1).length}.</p>`;
     return h;
   }
@@ -17828,6 +17946,7 @@ function fireHtml() {
       : `<p class="hint">No operative can counteract.</p>`;
     if (astartes(t) && ok.some(o => astAny(t, o))) h += `<p class="hint"><b>${esc(tdOf(t).ast.fgt ? 'Predatory Instincts' : tdOf(t).ast.n || 'Astartes')}:</b> ${tdOf(t).ast.op || tdOf(t).ast.if ? 'operatives with this rule' : 'your operatives'} can counteract regardless of their order.</p>`;
     if (!gbNpo(t) && S.cfg.p[t].ploys.some(x => caPloy(t, x))) h += `<div class="box"><h3>Firefight Ploys</h3>${ployBtns(t, 'F', x => caPloy(t, x))}</div>`;
+    h += pickPloys(t, 1);
     return h + `<div class="row" style="margin-top:8px"><button data-a="passca">Pass</button></div>`;
   }
   // active
@@ -19418,12 +19537,13 @@ function evalAtk(side, dice) {
         ac.A +
         ' dice automatically a normal success',
     ]);
-  const tilt = eqDice('tilt', 1 - side),
+  const only6 = rName(1 - side, 'only6'),
+    tilt = eqDice('tilt', 1 - side) || only6,
     lt = tilt ? 0 : rl(w, 'leth'),
     lw = w.r.leth ? '' : strgLethal(w) ? strgOn() : nOn(side, 'crl') ? 'Close-range Lethality' : !side && zealOn() ? 'Zealous Persecution' : '', // where Lethal comes from
     rot = side ? dice.filter(x => cursed('b', x)).length : 0;
   let au = dice.filter(x => x.auto).length; // already retained as normal successes: Rending cannot retain them again
-  if (tilt) L.push(['Tilting Shields', 'Only results of 6 are critical successes']);
+  if (tilt) L.push([only6 || 'Tilting Shields', 'Only results of 6 are critical successes']);
   if (lt) L.push(lw ? [lw, 'Lethal ' + lt + '+: successes of ' + lt + '+ are critical'] : ['Lethal ' + lt + '+', 'Successes of ' + lt + '+ are critical']);
   if (d.mode === 'shoot' && !side && obsNow() && noObs() === 'Auspex') L.push(['Auspex', 'Target cannot be obscured']);
   if (side && d.mode === 'fight' && strgOn()) L.push([strgOn(), 'Resolves first']);
@@ -19491,8 +19611,10 @@ const condNow = () => (areaOn() ? Object.assign({}, D().cond, { cover: 'none', o
 function defPlan(A) {
   const d = D(),
     c = rvCover(condNow()),
-    r = Object.assign({}, d.aw.r, { seekl: rVal(0, 'nosl') ? 0 : rl(d.aw, 'seekl') }),
-    seek = r.seek || frDoused(),
+    r = Object.assign({}, d.aw.r, { seekl: rVal(1, 'fsl') || (rVal(0, 'nosl') ? 0 : rl(d.aw, 'seekl')) }),
+    sk = rl(d.aw, 'seek'),
+    fsl = rVal(1, 'fsl'),
+    seek = sk || frDoused(),
     L = [];
   const n0 = 3 + nXdef();
   let n = n0;
@@ -19539,7 +19661,7 @@ function defPlan(A) {
       L.push(['Not a valid target', 'Conceal order in cover cannot be shot' + (r.blast ? ', except as a further target of Blast' : '')]);
     } else
       L.push([
-        seek ? (r.seek ? 'Seek' : 'Seek (Doused token)') : r.seekl && c.cover === 'light' ? 'Seek Light' : 'Vantage',
+        seek ? (sk ? 'Seek' : 'Seek (Doused token)') : r.seekl && c.cover === 'light' ? (fsl ? rName(1, 'fsl') : 'Seek Light') : 'Vantage',
         'Conceal target can be selected despite cover, but keeps its cover save',
       ]);
   }
@@ -19584,8 +19706,10 @@ function defPlan(A) {
       L.push(st.l);
     }
   }
-  const own = n - cs - cc > 0 && nOn(1, 'doi') ? 1 : 0;
-  if (own) L.push([NALG.IMPERIUM[1], '1 defence dice is a normal success without rolling']);
+  /* nc1: only as long as there is no cover save */
+  const ownN = nOn(1, 'doi') ? NALG.IMPERIUM[1] : cs + cc === 0 ? rName(1, 'nc1') : '',
+    own = n - cs - cc > 0 && ownN ? 1 : 0;
+  if (own) L.push([ownN, '1 defence dice is a normal success without rolling']);
   return { n, cs, cc, own, roll: Math.max(0, n - cs - cc - own), L, valid, why, vimp, pr };
 }
 function clsSave(v, sv, c5) {
@@ -19668,13 +19792,13 @@ function resolveShot(A, ds, P) {
       return r >= dr[2] ? v - 1 : v;
     });
   }
-  /* All Is Dust, Arcane Robes: one dice inflicts 1 damage, or Normal instead of Critical Dmg */
+  /* All Is Dust, Arcane Robes, Shield Flare: one dice inflicts 1 damage, Normal instead of Critical Dmg, or nothing */
   const ct = rCut(1),
     cn = best.remC - noC,
-    ci = !ct ? -1 : ct[1] === 'c' ? (cn > 0 && cd > nd ? 0 : -1) : inst.findIndex((v, i) => i >= cn && v === Math.max(1, ...inst.slice(cn)) && v > 1);
+    ci = !ct ? -1 : ct[1] === 'c' ? (cn > 0 && cd > nd ? 0 : -1) : inst.findIndex((v, i) => i >= cn && v === Math.max(0, ...inst.slice(cn)) && v > (ct[1] === 'z' ? 0 : 1));
   if (ci >= 0) {
-    const v = ct[1] === 'c' ? Math.min(inst[ci], nd) : 1;
-    L.push(`${ct[0]}: one attack dice inflicts ${v} instead of ${inst[ci]} damage`);
+    const v = ct[1] === 'c' ? Math.min(inst[ci], nd) : ct[1] === 'z' ? 0 : 1;
+    L.push(v ? `${ct[0]}: one attack dice inflicts ${v} instead of ${inst[ci]} damage` : `${ct[0]}: the ${inst[ci]} damage of one attack dice is ignored`);
     inst[ci] = v;
   }
   /* Boons of Damnation: one dice that inflicts 3 or more damage inflicts less */
@@ -20269,8 +20393,8 @@ function onDiceClick(a, t) {
       }
       /* All Is Dust, Arcane Robes (F.ct = used for this strike) */
       const ct = F.ct || (FRM && !(F.ctu || [])[o] && rCut(o));
-      if (ct && ct[1] === t0.k && dm > 0) {
-        const v = ct[1] === 'c' ? Math.min(dm, strikeDm(F, s, { k: 'n' }).dm) : 1;
+      if (ct && (ct[1] === 'z' ? 'n' : ct[1]) === t0.k && dm > 0) {
+        const v = ct[1] === 'c' ? Math.min(dm, strikeDm(F, s, { k: 'n' }).dm) : ct[1] === 'z' ? 0 : 1;
         if (v < dm) {
           rem.push(`${ct[0]}: ${v} instead of ${dm} damage.`);
           (F.ctu = F.ctu || [0, 0])[o] = 1;
@@ -20883,13 +21007,20 @@ function atkDevotion() {
   if (!o) return 'No target selected';
   if (!(o.tpl === 'mira' || (r && r.id == o.id))) return 'Only for the ORATOR or the Miraculist';
   if (d.mode === 'shoot' && (rl(d.aw, 'blast') || rl(d.aw, 'tor'))) return 'Not against Blast or Torrent';
-  return atkSwap().length ? '' : 'No other Sanctifier left';
+  return atkSwap('Unwavering Devotion').length ? '' : 'No other Sanctifier left';
 }
-const atkSwap = () => {
-  const d = D(),
-    r = frOrator(d.ds);
-  return alive(d.ds).filter(o => !o.res && !/^(conf|mira)$/.test(o.tpl) && !(r && r.id == o.id) && o.id != d.dop);
+/* ploys with which another operative takes the attack: name -> { t the condition, l(s) = the operatives of this player that can do it }; more of them come from the teams */
+const SWAP = {
+  'Unwavering Devotion': {
+    t: 'Another Sanctifier visible to and within 3" of',
+    l: s => {
+      const r = frOrator(s);
+      return alive(s).filter(o => !o.res && !/^(conf|mira)$/.test(o.tpl) && !(r && r.id == o.id));
+    },
+  },
 };
+const atkSwN = () => g().act.atk.sw || 'Unwavering Devotion';
+const atkSwap = n => SWAP[n || atkSwN()].l(D().ds).filter(o => o.id != D().dop);
 /* reason why the attack can't begin yet */
 function atkWhy() {
   const d = D();
@@ -21139,7 +21270,7 @@ function atkStage(t, d, fight) {
     else h += condHtml() + optHtml(1);
     return h + stratDice(d, !fight) + nDiceHtml() + pvHtml() + atkBtn(fight ? 'Roll the dice of both sides' : 'Roll attack dice', why);
   }
-  if (t.st === 'swap') return `<h4 class="ask">Unwavering Devotion: who takes the attack?</h4><p class="sm">Another Sanctifier visible to and within 3" of ${nm}.</p>${atkTgHtml(atkSwap().map(o => [d.ds, o]))}`;
+  if (t.st === 'swap') return `<h4 class="ask">${esc(atkSwN())}: who takes the attack?</h4><p class="sm">${esc(SWAP[atkSwN()].t)} ${nm}.</p>${atkTgHtml(atkSwap().map(o => [d.ds, o]))}`;
   if (t.st === 'more')
     return `<h4 class="ask">${atkTwin() ? (d.aw.x || []).find(x => /^(Twin|Salvo)/.test(x)) + ': shoot a second target?' : (detoOn() ? 'Detonate' : skyOn() ? 'Skytorch' : rl(d.aw, 'blast') ? 'Blast' : 'Torrent') + ': another operative hit?'}</h4><p class="sm">${esc(atkTwin() ? xrTxt((d.aw.x || []).find(x => /^(Twin|Salvo)/.test(x))) : skyOn() ? xrTxt('Skytorch') : detoOn() ? xrTxt('Detonate') : wrthOn() ? xrTxt('Wreathed') : rl(d.aw, 'blast') ? wrSay('blast', rl(d.aw, 'blast')) : wrSay('tor', rl(d.aw, 'tor')))}</p>${atkTgHtml(atkTargets())}<div class="row" style="margin-top:10px"><button class="pri" data-a="at-next">No other target</button></div>`;
   if (t.st === 'hot')
@@ -35247,10 +35378,10 @@ addTeam('warpcoven', {
   },
   tokens: [
     ...WCBN.map((b, i) => ({ k: 'wcb' + i, n: b[0], t: b[2], sym: b[1], col: '#7fd8ff', on: 'own', op: WCSO, c: 'R', kw: 'kw|wcb' + i, get: (s, o) => (wcBn(o) === b[0] ? 1 : 0) })),
-    { k: 'wcpf', n: 'Protected By Fate', t: 'When it is shot at, any of its defence dice can be re-rolled.', sym: 'shield', col: '#7fd8ff', on: 'own', c: 'A', get: (s, o) => (wcE(s, 'pf') === o.id ? 1 : 0) },
+    { k: 'wcpf', n: 'Protected By Fate', t: 'When it is shot at, any of its defence dice can be re-rolled.', sym: 'shield', col: '#7fd8ff', on: 'own', c: 'A', get: (s, o) => (lstE(s, 'wcpf') === o.id ? 1 : 0) },
     { k: 'wcfl', n: 'Temporal Flux', t: 'At the end of its next activation it can be set up again at the Temporal Flux marker.', sym: 'eye', col: '#c9b6ff', on: 'own', c: 'A', get: (s, o) => (wcFlux(s) && wcFlux(s).id === o.id ? 1 : 0) },
-    { k: 'wcrd', n: 'Ravage Destiny', t: 'It has to re-roll attack dice with a 6. Its APL counts as 1 lower for the control of markers.', sym: 'skull', col: '#ff7d72', on: 'foe', bad: 1, c: 'A', get: (s, o) => (wcOn('rd', o) ? 1 : 0) },
-    { k: 'wcal', n: 'Alight', t: 'Weapons of the Warpcoven have Ceaseless against it.', sym: 'flame', col: '#ff9a4d', on: 'foe', bad: 1, c: 'A', get: (s, o) => (wcOn('al', o) ? 1 : 0) },
+    { k: 'wcrd', n: 'Ravage Destiny', t: 'It has to re-roll attack dice with a 6. Its APL counts as 1 lower for the control of markers.', sym: 'skull', col: '#ff7d72', on: 'foe', bad: 1, c: 'A', get: (s, o) => (lstOn('wcrd', o) ? 1 : 0) },
+    { k: 'wcal', n: 'Alight', t: 'Weapons of the Warpcoven have Ceaseless against it.', sym: 'flame', col: '#ff9a4d', on: 'foe', bad: 1, c: 'A', get: (s, o) => (lstOn('wcal', o) ? 1 : 0) },
     { k: 'wcmb', n: 'Mindburn', t: 'The Hit stat of its weapons is 1 worse, not cumulative with being injured. Until the end of its next activation.', sym: 'eye', col: '#ff7d72', on: 'foe', bad: 1, c: 'W' },
     { k: 'wcbr', n: 'Brayhorn', t: '+1" Move until the next Ready step.', sym: 'voice', col: '#ffd34d', on: 'own', op: WCTZ, c: 'A', get: (s, o) => (wcHorn(s) ? 1 : 0) },
     { k: 'wcrh', n: 'Relic Hunters', t: 'Used up for this battle.', sym: 'RH', col: '#ffb36b', on: 'own', used: 1, c: 'A', get: (s, o) => (opTpl(s, 'wctw') === o && onceTP(s, 'wcrh') ? 1 : 0) },
@@ -35340,9 +35471,9 @@ addTeam('warpcoven', {
     wcbr: '+1" to the Move stat of your Tzaangors until the next Ready step.',
   },
   UAX: {
-    wcpf: { to: a => ownOps(a.s), do: (a, o, x) => wcCast(a, o, 'pf', x, 'any of its defence dice can be re-rolled') },
-    wcrd: { to: a => foeOps(a.s, a.ctrl), do: (a, o, x) => wcCast(a, o, 'rd', x, 'it has to re-roll attack dice with a 6') },
-    wcal: { to: a => foeOps(a.s, a.ctrl), do: (a, o, x) => wcCast(a, o, 'al', x, 'Alight token') },
+    wcpf: { to: a => ownOps(a.s), do: (a, o, x) => lstCast(a, o, 'wcpf', x, 'any of its defence dice can be re-rolled') },
+    wcrd: { to: a => foeOps(a.s, a.ctrl), do: (a, o, x) => lstCast(a, o, 'wcrd', x, 'it has to re-roll attack dice with a 6') },
+    wcal: { to: a => foeOps(a.s, a.ctrl), do: (a, o, x) => lstCast(a, o, 'wcal', x, 'Alight token') },
     wcrr: {
       why: a => ((g().wcR || [])[a.s] === g().tp ? 'once per Turning Point' : ownOps(a.s).some(x => x.w < x.mw) ? '' : 'nobody is wounded'),
       to: a => ownOps(a.s).filter(x => x.w < x.mw),
@@ -35387,11 +35518,11 @@ addTeam('warpcoven', {
     { n: 'Shield', m: 's', r: 'd', op: ['wctw'], if: c => loHas(c.o).includes('Tzaangor blade & shield'), fx: { sv: 1 } },
     { n: 'Shield', m: 'f', r: 'ad', op: ['wctw'], wp: '^Tzaangor blade & shield', fx: { bl2: 1 } },
     { n: 'Herd Banner', m: 'sf', r: 'ad', op: WCTZ, if: c => (c.shoot ? !!c.side : true) && !!opTpl(c.s, 'wcti'), ask: 'it is visible to and within 3" of the Icon Bearer', self: ['wcti'], fx: { less: [3, 1, 0] } },
-    { n: 'Protected By Fate', m: 's', r: 'd', if: c => !!c.o && wcE(c.s, 'pf') === c.o.id, fx: { rr: ['wcpf', 'any'] } },
-    { n: 'Ravage Destiny', m: 's', r: 'd', if: c => !!c.x && wcE(c.s, 'rd') === c.x.id, fx: { f6: 1 } },
-    { n: 'Ravage Destiny', m: 'f', r: 'ad', if: c => !!c.x && wcE(c.s, 'rd') === c.x.id, fx: { f6: 1 } },
-    { n: 'Alight', m: 's', r: 'a', if: c => !!c.x && wcE(c.s, 'al') === c.x.id, fx: { wr: { cea: 1 } } },
-    { n: 'Alight', m: 'f', r: 'ad', if: c => !!c.x && wcE(c.s, 'al') === c.x.id, fx: { wr: { cea: 1 } } },
+    { n: 'Protected By Fate', m: 's', r: 'd', if: c => !!c.o && lstE(c.s, 'wcpf') === c.o.id, fx: { rr: ['wcpf', 'any'] } },
+    { n: 'Ravage Destiny', m: 's', r: 'd', if: c => !!c.x && lstE(c.s, 'wcrd') === c.x.id, fx: { f6: 1 } },
+    { n: 'Ravage Destiny', m: 'f', r: 'ad', if: c => !!c.x && lstE(c.s, 'wcrd') === c.x.id, fx: { f6: 1 } },
+    { n: 'Alight', m: 's', r: 'a', if: c => !!c.x && lstE(c.s, 'wcal') === c.x.id, fx: { wr: { cea: 1 } } },
+    { n: 'Alight', m: 'f', r: 'ad', if: c => !!c.x && lstE(c.s, 'wcal') === c.x.id, fx: { wr: { cea: 1 } } },
     { n: 'Mindburn', m: 's', r: 'd', if: c => wcBurnt(c), t: 'The Hit stat of the enemy operative is 1 worse', fx: { fhit: 1 } },
     { n: 'Mindburn', m: 'f', r: 'ad', if: c => wcBurnt(c), t: 'The Hit stat of the enemy operative is 1 worse', fx: { fhit: 1 } },
     { n: 'Aetherial Warding', m: 's', r: 'd', ploy: 1, fx: { shl: 1 } },
@@ -35434,7 +35565,7 @@ addTeam('warpcoven', {
   ],
   hints: [
     { n: 'Icon Bearer', op: ['wcri', 'wcti'], t: 'its APL counts as 1 higher for the control of a marker.' },
-    { n: 'Ravage Destiny', op: ['wcsd'], if: (a, o) => !!wcE(a.s, 'rd'), t: 'the APL of the selected enemy operative counts as 1 lower for the control of a marker.' },
+    { n: 'Ravage Destiny', op: ['wcsd'], if: (a, o) => !!lstE(a.s, 'wcrd'), t: 'the APL of the selected enemy operative counts as 1 lower for the control of a marker.' },
     { n: 'Master of the Immaterium', if: (a, o) => wcBn(o) === 'Master of the Immaterium', t: 'the distances of its PSYCHIC actions are 3" longer.' },
     { n: 'Sorcerous Automata', op: WCRU, if: a => !a.ca && !a.int && !wcSor(a.s).length, t: 'no friendly Sorcerer is left, −1 APL.' },
     { n: 'Savage Brutality', op: ['wctc'], if: (a, o) => wcSav(a, o), t: 'it can fight again now for free.' },
@@ -35467,13 +35598,7 @@ addTeam('warpcoven', {
     start: (a, o) => {
       if (!isWc(a.s) || !isTeamOp(o)) return;
       if (wcBn(o) === 'Mutant Appendage') a.misCr = 2;
-      /* the psychic actions of this operative end */
-      const E = (g().wcE || [])[a.s];
-      if (a.ca || a.int || !E) return;
-      a.wcE0 = JSON.parse(JSON.stringify(E));
-      Object.keys(E).forEach(k => E[k].by === o.id && delete E[k]);
     },
-    unact: a => a.wcE0 && (g().wcE[a.s] = a.wcE0),
     acted: o => o.tok && delete o.tok.wcmb,
     endtp: () => (g().wcD = null),
     d3: (a, o, q, r) => {
@@ -35519,7 +35644,7 @@ addTeam('warpcoven', {
   },
 });
 /* ================= CODE ================= */
-/* o.x.bn = Boon of Tzeentch ("Astral Bombardment: Firestorm" names the weapon);   G.wcE[s] = { pf, rd, al: { id target, by the Sorcerer } } psychic actions that last;
+/* o.x.bn = Boon of Tzeentch ("Astral Bombardment: Firestorm" names the weapon);   psychic actions that last (pf, rd, al): lstE in rules/shared-abilities;
    G.wcF[s] = { id, sk } Temporal Flux marker;   G.wcH[s], G.wcR[s] = Turning Point of Brayhorn, Reconstitution Ritual;   G.wcD[s] = [d1, d2] reserved dice, 0 = gone;
    G.wcN[s] = { tp, id, w } weapon lent with Psychic Cabal;   o.wcU = { tp, l } ranged weapons used in this Turning Point;   a.wcC = { u unique action | w weapon } borrowed;
    a.pair = activation of the second Tzaangor (Mutant Herd, core/engine: endAct);   a.wcau = no Sorcerer near;   a.fin = no more actions (Capricious Plan);   t.wcF[s] = number of the target for which a reserved dice was used */
@@ -35529,23 +35654,10 @@ const wcList = tpl => WCBN.flatMap(b => (b[0] === 'Astral Bombardment' && tpl ==
 const wcPsy = c => (c.w.x || []).includes('PSYCHIC');
 const wcSor = s => (g() ? ownOps(s).filter(o => WCSO.includes(o.tpl)) : []);
 const wcHorn = s => ((g() || {}).wcH || [])[s] === (g() || {}).tp && !!g();
-/* id of the operative on which the psychic action k of player s lasts; '' = none */
-const wcE = (s, k) => {
-  const x = (((g() || {}).wcE || [])[s] || {})[k],
-    by = x && opAt(s, x.by);
-  return by && !by.inc ? x.id : '';
-};
-const wcOn = (k, o) => [0, 1].some(s => isWc(s) && wcE(s, k) === o.id);
 const wcFlux = s => {
   const f = ((g() || {}).wcF || [])[s],
     o = f && opAt(s, f.id);
   return o && !o.inc ? f : null;
-};
-const wcCast = (a, o, k, x, t) => {
-  const G = g();
-  G.wcE = G.wcE || [{}, {}];
-  G.wcE[a.s][k] = { id: x.id, by: o.id };
-  return `${x.name}: ${t}`;
 };
 /* the enemy operative has the Mindburn token and is not injured already */
 const wcBurnt = c => !!c.x && tokUsed(c.x, 'wcmb') && !((c.side ? c.d.cond.injA : c.d.cond.injD) && !noInj(1 - c.side));
@@ -35572,19 +35684,10 @@ function wcPloy(s, n, back, a) {
     G.wcD[s] = back ? null : [d6(), d6()];
     if (!back) log(`${n}: reserved dice ${G.wcD[s].join(' and ')}`);
   }
-  if (n === 'All Is Dust' && a && a.atk && !a.atk.hand) wcCut(n, 'n', back);
+  if (n === 'All Is Dust' && a && a.atk && !a.atk.hand) cutDo(n, 'n', back);
   if (back || !a) return;
   if (n === 'Psychic Cabal') abPend('tm', s, n, '', { tq: 'wccb' });
   if (n === 'Capricious Plan') abPend('tm', s, n, '', { tq: 'wccp' });
-}
-/* one dice of the damage that is resolved now is lowered (dice/roller: rCut) */
-function wcCut(n, k, back) {
-  const i = atkVictimSide(),
-    F = (D().res || {}).f,
-    f = (D().fx = D().fx || {});
-  if (F) return void (back ? delete F.ct : (F.ct = [n, k]));
-  f.cut = f.cut || [null, null];
-  f.cut[i] = back ? null : [n, k, dOp(i).id];
 }
 /* ---------- questions ---------- */
 function wcPend(p, i) {
@@ -35699,7 +35802,7 @@ function wcClick(k, t) {
     if (!onceLeft(s, 'Arcane Robes')) return false;
     push();
     onceSet(s, 'Arcane Robes', 1);
-    wcCut('Arcane Robes', 'c');
+    cutDo('Arcane Robes', 'c');
     log(`${pname(s)}: Arcane Robes`);
     return true;
   }
@@ -35716,6 +35819,1102 @@ function wcClick(k, t) {
   (A.wcF = A.wcF || [0, 0])[s] = A.hit.length + 1;
   log(`${pname(s)}: Fate Itself Is My Weapon, ${v} → ${d}${lose ? ', the other reserved dice is lost' : ''}`);
   return true;
+}
+/* teams/canoptek-circle: Canoptek Circle: datacards, ploys, equipment; Obelisk Node Matrix (markers, token per operative), free action of another construct, new Warriors, Dimensional Banishment, Strategy Ploys changed in the Firefight phase */
+const CNCO = ['cnac', 'cnre', 'cnwa', 'cntc'],
+  CNMAX = 3;
+const CNTAIL = ['Claws & tail', 'M', 4, 4, 3, 4, ''],
+  CNNEAR = 'Not within control range of an enemy operative.';
+const cnOp = (k, n, apl, mv, sv, w, x) => Object.assign({ k, n, apl, mv, sv, w, base: 28, ab: [] }, x);
+addTeam('canoptek-circle', {
+  data: {
+    arch: ['Recon', 'Security'],
+    size: 8,
+    min: { cntc: 2, cnwa: 3 },
+    sel: '1 Geomancer, 2 Tomb Crawlers, 1 Macrocyte Accelerator, 1 Macrocyte Reanimator and 3 Macrocyte Warriors. No more than one transdimensional isolator.',
+    ops: [
+      cnOp('cnge', 'Geomancer', 3, 6, 3, 14, {
+        base: 50,
+        lead: 1,
+        wp: [
+          ['Tremorglaive (part matter)', 'R', 4, 3, 4, 5, 'Piercing 1, Piercing Crits 2'],
+          ['Tremorglaive (quake)', 'R', 5, 3, 1, 2, 'Blast 2", Seek Light, Stun'],
+          ['Tremorglaive (sweep)', 'M', 4, 4, 4, 5, 'Severe, Shock, Stun'],
+        ],
+        ab: [
+          ['Obelisk Node Control', 'A mission action that needs control of an objective marker can be performed from one of your Obelisk Node markers that controls it (not Pick Up Marker or Retrieve). Its own APL is not used for this. A hatchway with its access point within 1" of an Obelisk Node marker can be operated from there, too.'],
+          ['Geomantic Disturbance (1AP)', 'Select a point of a terrain feature, visible to and within 8" of it. Roll 2D6 for each operative within 2" of that point: a result above its remaining wounds inflicts the difference as damage. Not with a Conceal order. ' + CNNEAR],
+          ['Canoptek Control (1AP)', 'SUPPORT. One friendly CANOPTEK operative visible to and within 6" of it, or visible to it and within your Matrix, performs a 1AP action for free at once, with no more than 2" of movement. Not when counteracting. ' + CNNEAR],
+          ['Molecular Breach (1AP)', 'SUPPORT. One friendly operative visible to and within 6" of it, or visible to it and within your Matrix: in the next action in which it moves, it is removed and set up again wholly within its Move stat instead (3" for a Dash), measured horizontally. A Charge gives no additional distance. Only a Charge can end within control range of an enemy operative. ' + CNNEAR],
+        ],
+      }),
+      cnOp('cnac', 'Canoptek Macrocyte Accelerator', 2, 7, 4, 7, {
+        must: 1,
+        wp: [['Spark', 'R', 4, 4, 2, 3, 'Range 4", Piercing 1'], ['Claws & spark', 'M', 3, 4, 3, 4, 'Lethal 5+, Stun']],
+        ab: [
+          ['Overcharge (1AP)', 'Another friendly CANOPTEK operative visible to and within 3" of it, or both within your Matrix: +1 APL until the end of its next activation. ' + CNNEAR],
+          ['Cranial Overload (1AP)', 'An enemy operative visible to and within 3" of it, or both within your Matrix: −1 APL until the end of its next activation. ' + CNNEAR],
+        ],
+      }),
+      cnOp('cnre', 'Canoptek Macrocyte Reanimator', 2, 7, 4, 7, {
+        must: 1,
+        wp: [['Atomiser beam', 'R', 4, 4, 3, 4, 'Range 6", Lethal 5+'], CNTAIL],
+        ab: [
+          ['Reanimate', 'Once per Turning Point, when another friendly operative would be incapacitated: if it is visible to and within 6" of the Reanimator, or both are within your Matrix, and neither is within control range of an enemy operative, it stays in play with 1 wound. It performs a free Dash that ends within control range of the Reanimator or within your Matrix. Both have −1 APL until the end of their next activation, and its activation ends if it was active. Not if the Reanimator is incapacitated or a target of the same shot.'],
+          ['Nanoscarab Beam (1AP)', 'One friendly operative visible to and within 6" of it, or both within your Matrix, regains up to 3D3 lost wounds. Not one that was saved with Reanimate in this Turning Point. Once per Turning Point. ' + CNNEAR],
+        ],
+      }),
+      cnOp('cnwa', 'Canoptek Macrocyte Warrior', 2, 7, 4, 7, {
+        multi: CNMAX,
+        noKill: 1,
+        lo: [[['Gauss scalpel', 'Tesla caster']]],
+        wp: [
+          ['Gauss scalpel', 'R', 4, 4, 2, 3, 'Piercing 1'],
+          ['Tesla caster (focused)', 'R', 4, 4, 2, 3, ''],
+          ['Tesla caster (living lightning)', 'R', 4, 4, 2, 3, 'Blast 2"'],
+          ['Claws & tail', 'M', 3, 4, 3, 4, ''],
+        ],
+        ab: [
+          ['Aggressive Defence', 'When an enemy operative within 2" incapacitates it: roll a D3 before it is removed, on a 2+ that enemy operative suffers 1 damage.'],
+          ['Expendable Construct', 'It does not count for the Kill Op of your opponent, not for your starting number of operatives, and not for rules or VP about operatives that escape, survive or are incapacitated by the enemy.'],
+          ['A Ceaseless Scuttling', 'STRATEGIC GAMBIT from the second Turning Point: with fewer than three Warriors in play, set up another one wholly within your drop zone, ready, with a Conceal order and a weapon of your choice. It counts as a new operative.'],
+        ],
+      }),
+      cnOp('cntc', 'Canoptek Tomb Crawler', 2, 5, 3, 18, {
+        base: 50,
+        multi: 2,
+        lo: [[['Twin gauss reapers', 'Transdimensional isolator']]],
+        loMax: [[['Transdimensional isolator'], 1, 'one transdimensional isolator']],
+        wp: [
+          ['Transdimensional isolator', 'R', 5, 4, 5, 6, 'Dimensional Banishment'],
+          ['Twin gauss reapers (focused)', 'R', 5, 4, 4, 5, 'Piercing 1, Severe'],
+          ['Twin gauss reapers (sweeping)', 'R', 4, 4, 4, 5, 'Piercing 1, Severe, Torrent 1"'],
+          ['Claws', 'M', 4, 4, 4, 4, ''],
+        ],
+        ab: [
+          ['Weapon Sentinel', 'With a Conceal order it cannot use Light terrain for cover when your opponent selects a valid target. Its cover save stays.'],
+          ['Steadfast', 'When control of a marker is determined, its APL can count as 3, whatever changes its APL stat.'],
+        ],
+      }),
+    ],
+    fac: [
+      [
+        'Obelisk Node Matrix',
+        'STRATEGIC GAMBIT in the first Turning Point: place your three Obelisk Node markers wholly within your territory. STRATEGIC GAMBIT in each later one: move each of them up to 3" horizontally. They control other markers within 1" that no enemy operative contests. Obelisk Node markers within 6" of each other, and the area between them (a straight line, 20 mm wide, at any height, not through walls), form your Matrix. Your operatives within the Matrix: the weapons of their datacards have Accurate 1, and +1 APL, up to 3.',
+      ],
+    ],
+    ploys: [
+      ['Hypershielding', 'S', 'Shot at through or within your Matrix: re-roll the defence dice of one result.'],
+      ['Cryptogravitic Repulsion', 'S', 'Moving into your Matrix costs enemy operatives 1" more, once per action.'],
+      ['Transdynamic Amplification', 'S', 'Shooting through or into your Matrix: Ceaseless.'],
+      ['Souldrain', 'S', 'Melee weapons of enemies in your Matrix, or fighting somebody in it: −1 to both Dmg stats.'],
+      ['Shield Flare', 'F', 'Ignore the damage of one Normal Dmg attack dice, with the Matrix intervening or around the target.'],
+      ['Nodal Response', 'F', 'Change one of your Strategy Ploys, or use another one now.'],
+      ['Animate Obelisk Nodes', 'F', 'Instead of an activation or counteraction: move your Obelisk Node markers up to 6" combined.'],
+      ['Sacrificial Thrall', 'F', 'Another construct takes the attack for the Geomancer.'],
+    ],
+    eq: [
+      ['Matrix Manipulator', 'Once per battle, the Geomancer counts as a fourth Obelisk Node marker during one activation or counteraction.'],
+      ['Nanoscarab Caskets', 'Each of your operatives regains up to D3 lost wounds when it is activated.'],
+      ['Awakened Obelisk Nodes', 'Roll a D3: so many times in the battle, Animate Obelisk Nodes costs 0CP.'],
+      ['Phase Shifter', 'Once per Turning Point, Piercing is 1 lower when an enemy shoots at the Geomancer.', { tp: 1 }],
+    ],
+  },
+  tokens: [
+    { k: 'cnmx', n: 'Within the Matrix', t: 'The weapons of its datacard have Accurate 1, and it has +1 APL, up to 3.', sym: 'atom', col: '#7dffa8', on: 'own', c: 'R', kw: 'tf|canoptek-circle|0' },
+    { k: 'cnmb', n: 'Molecular Breach', t: 'In its next move it is removed and set up again wholly within its Move stat (3" for a Dash), measured horizontally.', sym: 'MB', col: '#7fd8ff', on: 'own', c: 'A', kw: 'ta|canoptek-circle|cnge|3' },
+    { k: 'cnre', n: 'Reanimate', t: 'Not again before the next Turning Point.', sym: 'cross', col: '#7dffa8', on: 'own', op: ['cnre'], used: 1, tp: 1, c: 'A', kw: 'ta|canoptek-circle|cnre|0' },
+    { k: 'cnnb', n: 'Nanoscarab Beam', t: 'Not again before the next Turning Point.', sym: 'NB', col: '#9fd0ff', on: 'own', op: ['cnre'], used: 1, tp: 1, c: 'A', kw: 'ta|canoptek-circle|cnre|1' },
+    { k: 'cnmm', n: 'Matrix Manipulator', t: 'Used up for this battle.', sym: 'MM', col: '#ffd34d', on: 'own', used: 1, c: 'E', get: (s, o) => (teamTok(s, o) && onceTP(s, 'cnmm') ? 1 : 0) },
+    { k: 'cnaw', n: 'Awakened Obelisk Nodes', t: 'So many times Animate Obelisk Nodes still costs 0CP.', sym: 'crate', col: '#7dffa8', on: 'own', lv: ['none', '1 left', '2 left', '3 left'], c: 'E', get: (s, o) => (teamTok(s, o) && cnFree(s)) || 0 },
+    eqTok('cnps', 'Phase Shifter', 'PS', '#b8e0ff'),
+  ],
+  markers: [1, 2, 3].map(i => ({
+    k: 'cnn' + i,
+    n: 'Obelisk Node marker ' + i,
+    sh: 'Node ' + i,
+    t: 'It controls other markers within 1" that no enemy operative contests. Within 6" of another Obelisk Node marker, both and the area between them belong to your Matrix.',
+    sym: 'atom',
+    col: '#7dffa8',
+    r: 1,
+    ask: 1,
+    c: 'own',
+    mv: '',
+    h: 'the others within 6" of it form the Matrix',
+    on: s => cnNodes(s),
+    info: 'tf|canoptek-circle|0',
+  })),
+  PLOYX: {
+    Hypershielding: {
+      k: 'Re-roll the defence dice of one result.',
+      e: ['Until the end of the TP, when an operative is shooting one of your operatives and your Matrix is intervening, or your operative is within the Matrix: you can re-roll any defence dice of one result, for example all 2s.'],
+      m: 's',
+      r: 'd',
+      dn: 'Re-roll all defence dice of one result.',
+    },
+    'Cryptogravitic Repulsion': {
+      k: 'Moving into your Matrix costs enemies 1" more.',
+      e: ['Until the end of the TP, the first time in each action that an enemy operative would move within your Matrix, that distance counts as 1" more. Without enough movement left it cannot enter.'],
+    },
+    'Transdynamic Amplification': {
+      k: 'Shooting through or into your Matrix has Ceaseless.',
+      e: ['Until the end of the TP, when one of your operatives is shooting and your Matrix is intervening, or the target is within the Matrix: its weapons have Ceaseless.'],
+      m: 's',
+      r: 'a',
+      dn: 'Ceaseless with the Matrix intervening or around the target.',
+    },
+    Souldrain: {
+      k: 'Melee weapons of enemies near your Matrix inflict 1 less damage.',
+      e: ['Until the end of the TP, both Dmg stats of the melee weapons of an enemy operative are 1 lower, to a minimum of 2, until the end of the activation or counteraction:', 'when it is within your Matrix or has moved through it, and when it is fighting or retaliating against one of your operatives within the Matrix.'],
+      m: 'f',
+      r: 'ad',
+      dn: 'Both Dmg stats of the enemy weapon are 1 lower, minimum 2.',
+    },
+    'Shield Flare': {
+      k: 'Ignore the damage of one Normal Dmg attack dice.',
+      w: 'When an attack dice inflicts Normal Dmg on one of your operatives, and your Matrix is intervening or that operative is within it.',
+      e: ['The damage of that attack dice is ignored.', 'Your opponent decides where the targeting lines start on the base of its operative.'],
+      m: 'sf',
+      r: 'ad',
+      dn: 'The damage of one Normal Dmg attack dice is ignored.',
+    },
+    'Nodal Response': {
+      k: 'Change a Strategy Ploy, or use one now.',
+      w: 'During the activation of one of your operatives, before or after an action.',
+      e: ['Replace one of the Strategy Ploys that you have used in this TP by another one; you only pay the difference if it costs more.', 'Or use another Strategy Ploy now for its normal price.'],
+    },
+    'Animate Obelisk Nodes': {
+      k: 'Move your Obelisk Node markers instead of activating an operative.',
+      w: 'When it is your turn to activate an operative or to counteract.',
+      e: ['Move any of your Obelisk Node markers horizontally, up to 6" combined. Each distance is rounded up to a full inch. 0" is allowed, too.', 'Then it is the turn of your opponent as normal.'],
+    },
+    'Sacrificial Thrall': {
+      k: 'Another construct takes the attack for the Geomancer.',
+      w: 'When the Geomancer is selected as the target of a shot or to be fought against, not with Blast or Torrent.',
+      e: ['Select another friendly CANOPTEK operative visible to and within 3" of the Geomancer. It becomes the target instead, even if it could not be selected as normal.', 'In a fight it counts as within control range of the attacker. When it is shot at, it is only in cover or obscured if the Geomancer was.'],
+      m: 'sf',
+      r: 'd',
+    },
+  },
+  MOM: {
+    'Shield Flare': { at: 'res strike', if: () => (atkNum('normal') ? '' : 'Only for Normal Dmg') },
+    'Nodal Response': { at: 'act', if: (a, o) => (a.ca || a.int ? 'Only in an activation' : cnSwap(a.s).length ? '' : 'No other Strategy Ploy, or not enough CP') },
+    'Animate Obelisk Nodes': { at: 'pick', pc: 1, if: s => (cnNodes(s) ? '' : 'Your Obelisk Node markers are not in the killzone') },
+    'Sacrificial Thrall': {
+      at: 'target',
+      by: 'd',
+      if: () => (!dOp(1) || dOp(1).tpl !== 'cnge' ? 'Only for the Geomancer' : D().mode === 'shoot' && (rl(D().aw, 'blast') || rl(D().aw, 'tor')) ? 'Not against Blast or Torrent' : atkSwap('Sacrificial Thrall').length ? '' : 'No other construct left'),
+    },
+  },
+  SWAP: { 'Sacrificial Thrall': { t: 'Another CANOPTEK operative visible to and within 3" of', l: s => ownOps(s).filter(o => CNCO.includes(o.tpl)) } },
+  FEX: {
+    'Matrix Manipulator': ['Once per battle, during the activation or counteraction of one of your operatives:', 'until it ends, your Geomancer counts as a fourth Obelisk Node marker. The Matrix reaches all parts of its base.'],
+    'Nanoscarab Caskets': ['Whenever one of your operatives is activated, it regains up to D3 lost wounds.'],
+    'Awakened Obelisk Nodes': ['Roll a D3 after this equipment was revealed. So many times during the battle you can use Animate Obelisk Nodes for 0CP.', 'It stays limited to once per TP.'],
+    'Phase Shifter': ['Once per TP, when an operative is shooting your Geomancer, before the defence dice are rolled:', 'the value of Piercing is 1 lower for this attack. Piercing 1 is ignored.'],
+  },
+  UACT: {
+    cnge: [['cngd', 'Geomantic Disturbance'], ['cncc', 'Canoptek Control'], ['cnmb', 'Molecular Breach']],
+    cnac: [['cnoc', 'Overcharge'], ['cnco', 'Cranial Overload']],
+    cnre: [['cnnb', 'Nanoscarab Beam']],
+  },
+  UTX: {
+    cngd: 'Select a point of a terrain feature, visible to and within 8" of this operative. Roll 2D6 for each operative within 2" of it, friendly ones too: a result above its remaining wounds inflicts the difference as damage. Not with a Conceal order.',
+    cncc: 'SUPPORT. One friendly CANOPTEK operative visible to and within 6" of this operative, or visible to it and within your Matrix, performs a 1AP action for free at once. It cannot move more than 2" in it. Not when counteracting.',
+    cnmb: 'SUPPORT. One friendly operative visible to and within 6" of this operative, or visible to it and within your Matrix: the next time it would move in an action, it is removed and set up again wholly within its Move stat instead (3" for a Dash, no additional distance for a Charge), measured horizontally.',
+    cnoc: 'One other friendly CANOPTEK operative visible to and within 3" of this operative, or both within your Matrix: +1 APL until the end of its next activation.',
+    cnco: 'One enemy operative visible to and within 3" of this operative, or both within your Matrix: −1 APL until the end of its next activation.',
+    cnnb: 'One friendly operative visible to and within 6" of this operative, or both within your Matrix, regains up to 3D3 lost wounds. Not one that was saved with Reanimate in this Turning Point. Once per Turning Point.',
+  },
+  UAX: {
+    cngd: { why: (a, o) => (o.order === 'C' ? 'Conceal order' : ''), do: (a, o) => (harmAsk('cngd', a.s, o), 'select the operatives within 2" of the point') },
+    cncc: {
+      why: a => (a.ca && !a.int ? 'not when counteracting' : ''),
+      to: a => ownOps(a.s).filter(x => CNCO.includes(x.tpl)),
+      do: (a, o, x) => (tmFree(a.s, x, 'Canoptek Control', {}), `free 1AP action of ${x.name}`),
+    },
+    cnmb: { to: a => ownOps(a.s).filter(x => !tokUsed(x, 'cnmb')), do: (a, o, x) => (tokUse(x, 'cnmb'), `${x.name} is set up again instead of its next move`) },
+    cnoc: { to: (a, o) => ownOps(a.s).filter(x => x !== o && CNCO.includes(x.tpl)), do: (a, o, x) => (aplUp(x, 'Overcharge'), `${x.name}: +1 APL until the end of its next activation`) },
+    cnco: { to: a => foeOps(a.s, a.ctrl), do: (a, o, x) => (apeAdd(x, 'cnco'), `${x.name}: −1 APL until the end of its next activation`) },
+    cnnb: {
+      why: (a, o) => (tokUsed(o, 'cnnb') ? 'once per Turning Point' : cnHurt(a.s).length ? '' : 'nobody that can regain wounds'),
+      to: a => cnHurt(a.s),
+      do: (a, o, x) => (tokUse(o, 'cnnb'), d3Add(a, { k: 'cnnb', n: 3, id: x.id, lab: `Nanoscarab Beam: ${x.name} regains up to 3D3 lost wounds` }), ''),
+    },
+  },
+  APE: { cnco: ['Cranial Overload', 'A'], cnre: ['Reanimate', 'A'] },
+  MEDK: { cnre: { w: 1, n: 'Reanimate', tok: 'cnre', r: '6"', or: ', or are both within your Matrix', to: ', or into your Matrix' } },
+  LASTACT: { 'Canoptek Control': { ploy: 1, live: 1, no: [], t: () => 'Any 1AP action that is possible as normal, with no more than 2" of movement.' } },
+  HARM: {
+    cngd: {
+      n: 'Geomantic Disturbance',
+      i: 'ta|canoptek-circle|cnge|1',
+      t: 'Each operative within 2" of the selected point, friendly ones too. 2D6 above its remaining wounds: the difference is inflicted as damage.',
+      who: 'all',
+      many: 1,
+      d: 6,
+      dn: () => 2,
+      act: 1,
+      lab: (p, o) => `2D6 for ${o.name}, ${o.w} wounds remaining`,
+      hit: (p, s, o, r) => (r > o.w ? `${r}, ` + harmDo(p, s, o, r - o.w) : `${r}, no damage`),
+    },
+    cnag: { n: 'Aggressive Defence', i: 'ta|canoptek-circle|cnwa|0', t: 'Only if the enemy operative is within 2" of it: on a 2+ it suffers 1 damage.', who: 'foe', d: 3, no: 'Not within 2"', lab: (p, o) => `D3 against ${o.name}`, hit: (p, s, o, r) => (r > 1 ? harmDo(p, s, o, 1) : 'no damage') },
+    cnba: {
+      n: 'Dimensional Banishment',
+      i: 'kw|dimban',
+      t: 'A result above its remaining wounds incapacitates it, and no rule can prevent this.',
+      who: 'foe',
+      d: 6,
+      dn: () => 2,
+      no: 'Do not roll',
+      lab: (p, o) => `2D6 for ${o.name}, ${o.w} wounds remaining`,
+      hit: (p, s, o, r) => {
+        if (r <= o.w) return `${r}, it stays`;
+        Object.assign(o, { mdNo: 1, noRea: 1 });
+        return `${r}, ` + harmDo(p, s, o, o.w);
+      },
+    },
+  },
+  rules: [
+    { n: 'Obelisk Node Matrix', m: 's', r: 'a', if: c => cnIn(c.o) && cnCard(c), fx: { wr: { acc: 1 } } },
+    { n: 'Obelisk Node Matrix', m: 'f', r: 'ad', if: c => cnIn(c.o) && cnCard(c), fx: { wr: { acc: 1 } } },
+    { n: 'Hypershielding', m: 's', r: 'd', ploy: 1, if: c => cnIn(c.o), fx: { rr: ['cnhy', 'val'] } },
+    { n: 'Hypershielding', m: 's', r: 'd', ploy: 1, if: c => !cnIn(c.o) && cnNodes(c.s), ask: 'your Matrix is intervening, or it is within the Matrix', fx: { rr: ['cnhy', 'val'] } },
+    { n: 'Transdynamic Amplification', m: 's', r: 'a', ploy: 1, if: c => cnNodes(c.s), ask: 'your Matrix is intervening, or the target is within it', fx: { wr: { cea: 1 } } },
+    { n: 'Souldrain', m: 'f', r: 'ad', ploy: 1, if: c => cnIn(c.o), fx: { less: [3, 1, 1] } },
+    { n: 'Souldrain', m: 'f', r: 'ad', ploy: 1, if: c => !cnIn(c.o) && cnNodes(c.s), ask: 'the enemy operative is within your Matrix, or was in this activation', fx: { less: [3, 1, 1] } },
+    { n: 'Weapon Sentinel', m: 's', r: 'd', op: ['cntc'], if: c => c.d.cond.tord === 'C', fx: { fsl: 1 } },
+    { n: 'Phase Shifter', m: 's', r: 'd', if: c => !!c.o && dFx('phs') === c.o.id, fx: { prcm: 1 } },
+  ],
+  FREEFX: {
+    'Shield Flare': [['s', 'd', { flare: 1 }], ['f', 'ad', { flare: 1 }]],
+    'canoptek-circle:Phase Shifter': [['s', 'd', { prcm: 1 }]],
+    Hypershielding: [['s', 'd', { rr: ['cnhy', 'val'] }]],
+    Souldrain: [['f', 'ad', { less: [3, 1, 1] }]],
+  },
+  gambits: [
+    { k: 'cnpl', n: 'Obelisk Node Matrix', tp: [1], per: 'tp', t: 'Place your three Obelisk Node markers wholly within your territory. This is only possible in the first Turning Point.', lab: 'Place the three markers', do: s => void ((g().cnO = g().cnO || [0, 0])[s] = 1) },
+    { k: 'cnmv', n: 'Obelisk Node Matrix', tp: [2, 3, 4], if: s => cnNodes(s), per: 'tp', t: 'Move each of your Obelisk Node markers up to 3" horizontally, not through walls.', lab: 'Move the markers', do: s => cnMove(s) },
+    {
+      k: 'cnsc',
+      n: 'A Ceaseless Scuttling',
+      tp: [2, 3, 4],
+      if: s => cnWar(s).length < CNMAX || gmUsed(s, 'cnsc'),
+      per: 'tp',
+      t: s => `${cnWar(s).length} of ${CNMAX} Warriors in play: set up another one wholly within your drop zone, ready and with a Conceal order. With which weapon?`,
+      pick: () => ['Gauss scalpel', 'Tesla caster'].map(n => [n, n]),
+      do: (s, v) => cnNew(s, v),
+    },
+  ],
+  btns: [
+    { k: 'cnin', n: 'Obelisk Node Matrix', if: (a, o, s) => cnNodes(s), tog: { on: (a, o) => cnIn(o), set: (a, o, s, v) => cnSet(o, v) }, lab: 'Within your Matrix: Accurate 1, +1 APL up to 3' },
+    { k: 'cnmm', n: 'Matrix Manipulator', per: 'battle', if: (a, o, s) => eqHas(s, 'Matrix Manipulator') && cnNodes(s) && !!opTpl(s, 'cnge') && !a.int, lab: 'Matrix Manipulator: the Geomancer counts as a fourth Obelisk Node', do: a => ((a.cnmm = 1), 'the Geomancer is part of the Matrix until the end of this activation') },
+  ],
+  hints: [
+    { n: 'Matrix Manipulator', if: a => a.cnmm, t: 'the Geomancer counts as a fourth Obelisk Node marker now.' },
+    { n: 'Molecular Breach', if: (a, o) => tokUsed(o, 'cnmb'), t: (a, o) => `in its next move it is set up again wholly within ${moveNow(a.s, o, (tplOf(a.s, o) || {}).mv || 6)}" horizontally (3" for a Dash) instead of moving.` },
+    { n: 'Obelisk Node Control', op: ['cnge'], if: (a, o, s) => cnNodes(s), t: 'mission actions are possible at a marker that one of your Obelisk Node markers controls.' },
+    { n: 'Steadfast', op: ['cntc'], t: 'its APL can count as 3 for the control of a marker.' },
+    { n: 'Cryptogravitic Repulsion', foe: 1, if: (a, o, s) => ployOn(s, 'Cryptogravitic Repulsion') && cnNodes(s), t: 'the first time in each action that this operative moves into the Matrix costs 1" more.' },
+  ],
+  hooks: {
+    apl: (a, o) => (a && isCn(a.s) && cnIn(o) && o.apl < 3 ? [['R', 'Obelisk Node Matrix', 1, 'while it is within the Matrix']] : []),
+    start: (a, o) => {
+      if (isCn(a.s) && isTeamOp(o) && !a.ca && !a.int && eqHas(a.s, 'Nanoscarab Caskets') && o.w < o.mw) d3Add(a, { k: 'cnns', id: o.id, lab: `Nanoscarab Caskets: ${o.name} regains up to D3 lost wounds` });
+    },
+    d3: (a, o, q, r) => {
+      const n = { cnns: 'Nanoscarab Caskets', cnnb: 'Nanoscarab Beam' }[q.k];
+      if (!n) return false;
+      const x = opAt(a.s, q.id),
+        h = heal(x, r);
+      if (q.k === 'cnns') a.bk.heal = h;
+      a.uaM = `${n}: ${x.name} regains ${h} wound${h === 1 ? '' : 's'}`;
+      log(a.uaM);
+      return true;
+    },
+    /* Molecular Breach is over with the first action in which it would have moved */
+    did: (a, o, k) => {
+      if (!isCn(a.s) || !tokUsed(o, 'cnmb') || !/^(rep|dash|fb|chg)$/.test(k)) return;
+      delete o.tok.cnmb;
+      a.cnmb = k;
+      a.uaM = `Molecular Breach: set it up again wholly within ${k === 'dash' ? 3 : moveNow(a.s, o, (tplOf(a.s, o) || {}).mv || 6)}" horizontally instead of moving it`;
+    },
+    undid: (a, o, x) => {
+      if (!a.cnmb || a.cnmb !== x[0]) return;
+      delete a.cnmb;
+      tokUse(o, 'cnmb');
+    },
+    rd: s =>
+      isCn(s) && g().tp === 1 && eqHas(s, 'Awakened Obelisk Nodes')
+        ? [rdDie(s, { k: 'cnaw', n: 'Awakened Obelisk Nodes', info: 'fe|canoptek-circle|Awakened Obelisk Nodes', die: 3, t: 'So many times in this battle, Animate Obelisk Nodes costs 0CP.', say: r => `${r} time${r > 1 ? 's' : ''} for 0CP`, do: r => void ((g().cnA = g().cnA || [0, 0])[s] = r) })]
+        : [],
+    ways: (s, x) => (x.n === 'Animate Obelisk Nodes' && isCn(s) && cnFree(s) ? [{ k: 'cnaw', n: `${x.n}: Awakened Obelisk Nodes (${cnFree(s)} left)`, c: 0 }] : []),
+    way: (s, x, w, on) => w.k === 'cnaw' && (g().cnA[s] += on ? -1 : 1),
+    ploy: (s, n, back, a) => cnPloy(s, n, back, a),
+    inc: (s, o) => {
+      if (o.tpl !== 'cnwa' || !isCn(s) || g().step !== 'fire') return;
+      const k = killer(s, o);
+      if (k && !k[1].inc) harmAsk('cnag', s, o, { c: [k[0], k[1].id], fix: 1, txt: `${o.name} was incapacitated by ${k[1].name}.` });
+    },
+    /* Dimensional Banishment: after the weapon was used, if it inflicted damage or retained a critical success */
+    shot: (att, o, as, ds, A, X, t) => {
+      if (!t || !isCn(as) || !/Dimensional Banishment/.test((D().aw.x || []).join()) || o.nem || !(A.crit || X.dmg > 0)) return;
+      if (o.inc) o.mdNo = 1;
+      else t.cnba = [ds, o.id];
+    },
+    fired: (a, d, t) => t.cnba && a && harmAsk('cnba', a.s, null, { c: t.cnba, fix: 1 }),
+    pend: (p, i) => (p.tq === 'cnnr' ? cnNodal(p, i) : ''),
+    pendDo: (p, t) => p.tq === 'cnnr' && cnNodalDo(p, t.dataset.v),
+    pendNo: p => p.tq === 'cnnr' && unPloy(p.s, ployBy(p.s, 'Nodal Response').id),
+  },
+});
+/* ================= CODE ================= */
+/* o.tok.cnmx = within the Matrix (set by hand);   G.cnO[s] = the Obelisk Node markers are in the killzone;   G.cnA[s] = uses of Animate Obelisk Nodes for 0CP that are left;
+   G.cnN[s] = { o: ploy that was replaced, n: ploy used instead } Nodal Response;   a.cnmm = Matrix Manipulator;   a.cnmb = action in which Molecular Breach was used;
+   o.noRea = no Reanimation marker (Dimensional Banishment) */
+const isCn = s => isT(s, 'canoptek-circle');
+const cnNodes = s => !!((g() || {}).cnO || [])[s];
+const cnFree = s => ((g() || {}).cnA || [])[s] || 0;
+const cnIn = o => !!o && tokUsed(o, 'cnmx');
+const cnSet = (o, v) => (v ? tokUse(o, 'cnmx') : o.tok && delete o.tok.cnmx);
+/* a weapon of its own datacard, no grenade */
+const cnCard = c => ((tplOf(c.s, c.o) || {}).wp || []).some(x => x[0] === c.w.n);
+const cnWar = s => alive(s).filter(o => o.tpl === 'cnwa');
+const cnHurt = s => ownOps(s).filter(o => o.w < o.mw && o.mdTP !== g().tp);
+/* the markers on the map have to be moved */
+function cnMove(s, back) {
+  [1, 2, 3].forEach(i => {
+    const m = tmkGet(s, 'cnn' + i);
+    if (m && m.x != null) back ? delete m.mv : (m.mv = 1);
+  });
+}
+function cnNew(s, v) {
+  const t = tdOf(s).ops.find(o => o.k === 'cnwa'),
+    n = 1 + g().ops[s].filter(o => o.tpl === 'cnwa').length;
+  g().ops[s].push({ id: uid(), name: `${t.n} ${n}`, w: t.w, mw: t.w, apl: t.apl, order: 'C', st: 'R', ca: false, inc: false, tpl: t.k, lo: [v], tok: {} });
+  return `${t.n} ${n} (${v}) is set up wholly within the drop zone`;
+}
+/* ---------- ploys ---------- */
+function cnPloy(s, n, back, a) {
+  const G = g();
+  if (!isCn(s)) return;
+  if (n === 'Shield Flare' && a && a.atk && !a.atk.hand) cutDo(n, 'z', back);
+  if (n === 'Animate Obelisk Nodes') {
+    if (G.act) return;
+    cnMove(s, back);
+    if (back) G.turn = s;
+    else passTurn(s);
+  }
+  if (n !== 'Nodal Response') return;
+  if (!back) return abPend('tm', s, n, '', { tq: 'cnnr' });
+  const N = (G.cnN || [])[s];
+  if (!N) return void (G.pend = (G.pend || []).filter(p => p.tq !== 'cnnr'));
+  G.cnN[s] = 0;
+  if (N.o) cnTurn(s, N.n, N.o);
+  else unPloy(s, N.n);
+}
+/* the ploy x is replaced by y, what was paid for it stays */
+function cnTurn(s, x, y) {
+  const G = g();
+  G.used[s][y] = G.used[s][x];
+  delete G.used[s][x];
+  if (!G.paid) return;
+  G.paid[s][y] = G.paid[s][x];
+  delete G.paid[s][x];
+}
+/* what Nodal Response can do: [value, name, small text] */
+function cnSwap(s) {
+  const G = g(),
+    L = S.cfg.p[s].ploys.filter(x => x.t === 'S'),
+    on = L.filter(x => G.used[s][x.id]),
+    x0 = ployBy(s, 'Nodal Response'),
+    cp = G.cp[s] - (x0 && !G.used[s][x0.id] ? +x0.c : 0);
+  return L.filter(x => !G.used[s][x.id]).flatMap(y => (cp >= +y.c ? [['|' + y.id, y.n, `use it now, ${y.c}CP`]] : []).concat(on.filter(x => +y.c <= +x.c + cp).map(x => [x.id + '|' + y.id, y.n, `instead of ${x.n}`])));
+}
+const cnNodal = (p, i) =>
+  `<h3 style="color:${col(p.s)}">${esc(pname(p.s))}: ${esc(p.n)}${nib(p.n, p.s)}</h3><p class="sm">Which Strategy Ploy applies from now on?</p><div class="acts">${cnSwap(p.s).map(x => `<button data-a="f:pend" data-i="${i}" data-v="${esc(x[0])}">${esc(x[1])}<i>${esc(x[2])}</i></button>`).join('')}</div><div class="row"><button data-a="f:pendx" data-i="${i}">Take the ploy back</button></div>`;
+function cnNodalDo(p, v) {
+  const G = g(),
+    s = p.s,
+    [x, y] = v.split('|'),
+    n = id => S.cfg.p[s].ploys.find(z => z.id == id);
+  G.cnN = G.cnN || [0, 0];
+  if (x) {
+    cnTurn(s, x, y);
+    const more = Math.max(0, +n(y).c - +n(x).c);
+    G.cp[s] -= more;
+  } else {
+    G.cp[s] -= +n(y).c;
+    G.used[s][y] = 1;
+    (G.paid = G.paid || [{}, {}])[s][y] = { c: +n(y).c, sc: 0, w: null };
+  }
+  G.cnN[s] = { o: x, n: y };
+  log(`${pname(s)}: ${p.n}, ${n(y).n}${x ? ' instead of ' + n(x).n : ''}`);
+  return true;
+}
+/* teams/hierotek-circle: Hierotek Circle: datacards, ploys, equipment; Living Metal and Reanimation Protocols (Ready step, markers), Magnify, lasting actions of the Crypteks, Interstitial Command (free action), Vision of Madness (question before an activation), Living Lightning, Dimensional Ambush */
+const HKCR = ['hkch', 'hkps', 'hkte'],
+  HKPL = ['hkac', 'hkre'],
+  HKIM = ['hkds', 'hkgu'];
+const HKNEAR = 'Not within control range of an enemy operative.',
+  HKLAST = 'Until the start of its next activation, until it is incapacitated or until the action is performed again. ',
+  HKIC = ['Interstitial Command (1AP)', 'SUPPORT. Another friendly operative (not Apprentek or Cryptek), visible to and within 6" of it or of a friendly Despotek that is visible to it, performs a 1AP action for free at once. No more than 2" of movement, and no action that it has already performed in this Turning Point; it cannot perform the same action again in this Turning Point. Not when counteracting. ' + HKNEAR],
+  HKSC = ['Scuttler', 'With a Conceal order and in cover it is never a valid target, not even for Seek or from Vantage terrain, except within 2". Fall Back costs 1 less AP. It cannot use other weapons than those of its datacard and no other unique action than its own.'],
+  HKST = ['Steadfast', 'When control of a marker is determined, its APL can count as 3, whatever changes its APL stat.'],
+  HKBAY = ['Bayonet', 'M', 4, 3, 3, 4, ''],
+  HKGUN = [['Gauss blaster', 'R', 4, 3, 4, 5, 'Piercing 1'], ['Tesla carbine', 'R', 5, 3, 3, 3, '2" Devastating 1'], HKBAY],
+  HKLL = ['Tesla carbine (Living Lightning)', 'R', 5, 3, 3, 3, 'Blast 2", Devastating 1'],
+  HKCLAW = ['Claws', 'M', 3, 5, 1, 2, ''];
+/* Augment Weapon: two of these */
+const HKAW = { leth: ['Lethal 5+', 5], ren: ['Rending', 1], sat: ['Saturate', 1], sev: ['Severe', 1] };
+const HKAW2 = Object.keys(HKAW).flatMap((a, i, L) => L.slice(i + 1).map(b => [a, b]));
+const hkOp = (k, n, apl, mv, sv, w, x) => Object.assign({ k, n, apl, mv, sv, w, base: 32, ab: [] }, x);
+const hkMk = (k, n, sh, t, x) => Object.assign({ k, n, sh, t, sym: 'eye', ask: 1 }, x);
+addTeam('hierotek-circle', {
+  data: {
+    arch: ['Recon', 'Security'],
+    size: 8,
+    sel: '1 Cryptek (Chronomancer, Psychomancer or Technomancer), 1 Plasmacyte Accelerator, 1 Plasmacyte Reanimator and 5 operatives from Apprentek, Deathmark, Despotek, Guardian. Only Deathmarks and Guardians can be taken more than once.',
+    ops: [
+      hkOp('hkch', 'Chronomancer', 3, 6, 3, 14, {
+        base: 40,
+        lead: 1,
+        lo: [[['Aeonstave', 'Entropic lance']]],
+        wp: [
+          ['Aeonstave (ranged)', 'R', 5, 3, 3, 3, 'Blast 2", Lethal 5+, Stun, Magnify'],
+          ['Entropic lance (ranged)', 'R', 4, 3, 5, 3, 'Devastating 3, Piercing 1, Magnify'],
+          ['Aeonstave (melee)', 'M', 4, 4, 3, 4, 'Lethal 5+, Shock'],
+          ['Entropic lance (melee)', 'M', 4, 4, 3, 6, ''],
+        ],
+        ab: [
+          HKIC,
+          ['Timesplinter (1AP)', 'Another expended friendly operative visible to and within 5" of it is set up again visible to it and within 5" horizontally. Not in the first Turning Point, once per Turning Point for the kill team. ' + HKNEAR],
+          ['Countertemporal Nanomine (1AP)', 'Place your Countertemporal Nanomine marker visible to and within 8" of it, or within 8" on Vantage terrain of a visible terrain feature. The Move stat of enemy operatives within 4" of the marker is 2" lower. The marker is removed when this operative is activated again, is incapacitated, or the action is performed again. ' + HKNEAR],
+          ['Chronometron (1AP)', 'SUPPORT. One friendly operative visible to and within 6" of it: weapons that shoot at it have 1 less Atk. ' + HKLAST + HKNEAR],
+        ],
+      }),
+      hkOp('hkps', 'Psychomancer', 3, 6, 3, 14, {
+        base: 40,
+        lead: 1,
+        wp: [['Abyssal lance (ranged)', 'R', 5, 3, 2, 2, 'Blast 2", 2" Devastating 1, Piercing 2, Magnify'], ['Abyssal lance (melee)', 'M', 4, 4, 4, 4, 'Devastating 1']],
+        ab: [
+          HKIC,
+          ['Harbinger of Despair (1AP)', 'Place your Despair marker visible to it, or on Vantage terrain of a visible terrain feature. Enemy operatives within 2" of it: Pick Up Marker and mission actions cost 1 additional AP, and the total APL of the enemies that contest a marker counts as 1 lower if one of them is that close. The marker is removed when this operative is activated again, is incapacitated, or the action is performed again. ' + HKNEAR],
+          ['Nightmare Shroud (1AP)', 'Enemy operatives within 4" of it cannot re-roll attack dice when shooting, fighting or retaliating, and only results of 6 are critical successes. ' + HKLAST + HKNEAR],
+          ['Vision of Madness (1AP)', 'One enemy operative visible to it gains your Madness token. When your opponent would activate it, you can roll a D6: with a result of at least its APL it cannot be activated now. The token is removed when it is activated, or when no other enemy operative can be activated. ' + HKLAST + HKNEAR],
+        ],
+      }),
+      hkOp('hkte', 'Technomancer', 3, 6, 3, 14, {
+        base: 50,
+        lead: 1,
+        wp: [['Staff of light (ranged)', 'R', 6, 3, 3, 4, 'Rending, Magnify'], ['Staff of light (melee)', 'M', 4, 4, 3, 5, 'Rending']],
+        ab: [
+          HKIC,
+          ['Canoptek Repair (1AP)', 'SUPPORT. One friendly operative visible to and within 6" of it regains up to D3+3 lost wounds. Once per Turning Point for the kill team. ' + HKNEAR],
+          ['Augment Weapon (1AP)', 'SUPPORT. One weapon of the datacard of a friendly operative visible to and within 6" of it has two of these: Lethal 5+, Rending, Saturate, Severe. Of a staff of light or an arcane conduit only the ranged or the melee profile. ' + HKLAST + HKNEAR],
+          ['Reinforce Metal (1AP)', 'SUPPORT. One friendly operative visible to and within 6" of it: attack dice that inflict 3 or more damage inflict 1 less on it. ' + HKLAST + HKNEAR],
+        ],
+      }),
+      hkOp('hkac', 'Plasmacyte Accelerator', 2, 7, 5, 5, {
+        base: 25,
+        must: 1,
+        solo: 1,
+        wp: [['Spark', 'R', 4, 4, 2, 3, 'Range 4", Piercing 1'], HKCLAW],
+        ab: [HKSC, ['Accelerate (1AP)', 'One friendly Deathmark or Immortal visible to and within 6" of it: +1 APL until the end of its next activation. ' + HKNEAR]],
+      }),
+      hkOp('hkre', 'Plasmacyte Reanimator', 2, 7, 5, 5, {
+        base: 25,
+        must: 1,
+        solo: 1,
+        wp: [['Atomiser beam', 'R', 4, 4, 3, 4, 'Range 6", Lethal 5+'], HKCLAW],
+        ab: [HKSC, ['Reanimate (1/2AP)', 'One of your Reanimation markers visible to and within 6" of it: on a 3+ its operative is REANIMATED. For 1 additional AP no dice is needed. It is set up expended if it was already expended in this Turning Point. ' + HKNEAR]],
+      }),
+      hkOp('hkap', 'Apprentek', 3, 6, 3, 11, {
+        wp: [['Arcane conduit (ranged)', 'R', 4, 3, 4, 5, 'Piercing 1, Magnify'], ['Arcane conduit (melee)', 'M', 3, 4, 3, 5, '']],
+        ab: [['Apprentek Assistance', 'It has the unique actions of the Cryptek of your kill team, but can only perform one of them per Turning Point.']],
+      }),
+      hkOp('hkdm', 'Deathmark', 2, 5, 3, 10, {
+        multi: 1,
+        wp: [['Synaptic disintegrator', 'R', 4, 2, 4, 3, 'Devastating 2, Heavy (Dash only), Piercing 1, Severe'], ['Fists', 'M', 3, 3, 3, 4, '']],
+        ab: [
+          ['Deathmarked', 'After its Shoot action the target, if it is still in play, gains one of your Deathmarked tokens (the primary target). The ranged weapons of your Deathmarks have Seek against an enemy operative with this token.'],
+          ['Multi-dimensional Vision (1AP)', 'Until the start of its next activation, enemy operatives cannot be obscured when it is shooting. ' + HKNEAR],
+        ],
+      }),
+      hkOp('hkds', 'Immortal Despotek', 2, 5, 3, 11, {
+        lo: [[['Gauss blaster', 'Tesla carbine']]],
+        wp: HKGUN,
+        ab: [HKST, ['Interstitial Command (1AP)', 'SUPPORT. Another friendly operative (not Apprentek or Cryptek) visible to and within 6" of it performs a 1AP action for free at once, but not Accelerate. No more than 2" of movement, and no action that it has already performed in this Turning Point; it cannot perform the same action again in this Turning Point. Not when counteracting. ' + HKNEAR]],
+      }),
+      hkOp('hkgu', 'Immortal Guardian', 2, 5, 3, 10, { multi: 1, lo: [[['Gauss blaster', 'Tesla carbine']]], wp: HKGUN, ab: [HKST] }),
+    ],
+    fac: [
+      [
+        'Reanimation Protocols',
+        'The first time that each of your operatives is incapacitated, a Reanimation marker is placed within its control range before it is removed, with all its tokens and effects. In each Ready step select one of these markers and roll a D6. 1-2: it stays, and you go on with another one. 3+: its operative is REANIMATED, and no more dice are rolled. A REANIMATED operative is set up within 3" of the marker, not within control range of an enemy operative, with 1 wound, an order of your choice and ready. If there is no place for it, the roll counts as a 1-2. The kill grade of your opponent can go down, other VP stay.',
+      ],
+      ['Magnify', 'Weapons of the Apprentek and the Crypteks can shoot from the view of another one of them: if the target and that other operative are visible to the active one, and the other one has an Engage order and is not within control range of an enemy operative, valid target, cover and obscured are determined from the other operative, and the weapon has Ceaseless.'],
+      ['Living Metal', 'In each Ready step, before all other faction rules, each of your operatives regains up to D3+1 lost wounds, with a dice of its own.'],
+    ],
+    ploys: [
+      ['Relentless Onslaught', 'S', 'Shooting at a target within 8": Balanced.'],
+      ['Undying Androids', 'S', 'Shot at without any cover save: one defence dice is a normal success.'],
+      ['Methodical Elimination', 'S', 'Melee weapons: Accurate 1, or Accurate 2 when retaliating or after little movement.'],
+      ['Command Underlings', 'S', 'Free Dash actions near the Cryptek or near the Apprentek.'],
+      ['Cortical Control', 'F', 'A SUPPORT action of the Cryptek or Apprentek has no limit of distance.'],
+      ['Reanimated Function', 'F', 'A Reanimation marker counts as an operative with APL 1 for the control of markers.'],
+      ['Living Lightning', 'F', 'The tesla carbine of an Immortal has Blast 2".'],
+      ['Dimensional Ambush', 'F', 'A Deathmark goes on Guard with a Conceal order.'],
+    ],
+    eq: [
+      ['Magnification Conduits', 'Once per Turning Point, any friendly operative except a Plasmacyte can be used for Magnify.'],
+      ['Phase Shifter', 'Once per Turning Point, Piercing is 1 lower when an enemy shoots at the Cryptek.', { tp: 1 }],
+      ['Tesseract Cube', 'In the Ready step, a D6 of 4+ gives 1CP, up to 2CP in the battle. On a 1 it cannot be used any more.'],
+      ['Tesla Weave', 'Once per Turning Point, an enemy operative that ends a Charge within control range of your operatives suffers D3+1 damage.', { tp: 1 }],
+    ],
+  },
+  tokens: [
+    { k: 'hkcm', n: 'Chronometron', t: 'Weapons that shoot at it have 1 less Atk.', sym: 'CM', col: '#7fd8ff', on: 'own', c: 'A', kw: 'ta|hierotek-circle|hkch|3', get: (s, o) => (lstE(s, 'hkcm') === o.id ? 1 : 0) },
+    { k: 'hkrm', n: 'Reinforce Metal', t: 'Attack dice that inflict 3 or more damage inflict 1 less on it.', sym: 'shield', col: '#7dffa8', on: 'own', c: 'A', kw: 'ta|hierotek-circle|hkte|3', get: (s, o) => (lstE(s, 'hkrm') === o.id ? 1 : 0) },
+    { k: 'hkaw', n: 'Augment Weapon', t: 'One of its weapons has two additional weapon rules.', sym: 'blade', col: '#7dffa8', on: 'own', c: 'A', kw: 'ta|hierotek-circle|hkte|2', get: (s, o) => (lstE(s, 'hkaw') === o.id ? 1 : 0) },
+    { k: 'hkns', n: 'Nightmare Shroud', t: 'Enemy operatives within 4" of it cannot re-roll attack dice, and only their results of 6 are critical successes.', sym: 'skull', col: '#c79bff', on: 'own', c: 'A', kw: 'ta|hierotek-circle|hkps|2', get: (s, o) => (lstE(s, 'hkns') === o.id ? 1 : 0) },
+    { k: 'hkmv', n: 'Multi-dimensional Vision', t: 'Enemy operatives cannot be obscured when it is shooting, until its next activation.', sym: 'eye', col: '#7dffa8', on: 'own', op: ['hkdm'], c: 'A', ab: 1, act: 1, kw: 'ta|hierotek-circle|hkdm|1' },
+    { k: 'hkts', n: 'Timesplinter', t: 'Not again before the next Turning Point.', sym: 'TS', col: '#7fd8ff', on: 'own', used: 1, c: 'A', kw: 'ta|hierotek-circle|hkch|1', get: (s, o) => (teamTok(s, o) && hkTP(s, 'hkts') ? 1 : 0) },
+    { k: 'hkcr', n: 'Canoptek Repair', t: 'Not again before the next Turning Point.', sym: 'cross', col: '#7dffa8', on: 'own', used: 1, c: 'A', kw: 'ta|hierotek-circle|hkte|1', get: (s, o) => (teamTok(s, o) && hkTP(s, 'hkcr') ? 1 : 0) },
+    { k: 'hkmd', n: 'Madness', t: 'Before it is activated, the other player can roll a D6: with at least its APL it cannot be activated now.', sym: 'eye', col: '#c79bff', on: 'foe', bad: 1, c: 'A', kw: 'ta|hierotek-circle|hkps|3', get: (s, o) => (lstOn('hkvm', o) ? 1 : 0) },
+    { k: 'hkdt', n: 'Deathmarked', t: 'The ranged weapons of the Deathmarks have Seek against it.', sym: 'aim', col: '#7dffa8', on: 'foe', bad: 1, c: 'A', kw: 'ta|hierotek-circle|hkdm|0' },
+    { k: 'hkmc', n: 'Magnification Conduits', t: 'Used in this Turning Point.', sym: 'MC', col: '#9fd0ff', on: 'own', used: 1, c: 'E', get: (s, o) => (teamTok(s, o) && hkTP(s, 'hkmc') ? 1 : 0) },
+    { k: 'hktc', n: 'Tesseract Cube', t: 'It cannot be used any more in this battle.', sym: 'crate', col: '#7dffa8', on: 'own', used: 1, c: 'E', get: (s, o) => (teamTok(s, o) && hkCube(s).off ? 1 : 0) },
+    eqTok('hkpsh', 'Phase Shifter', 'PS', '#b8e0ff'),
+    eqTok('hktw', 'Tesla Weave', 'TW', '#7dffa8'),
+  ],
+  markers: [0, 1, 2, 3, 4, 5, 6, 7]
+    .map(i =>
+      hkMk('hkr' + i, 'Reanimation marker', 'Reanim.', 'Its operative can come back in the Ready step, or with the Plasmacyte Reanimator.', {
+        sym: 'atom',
+        col: '#7dffa8',
+        r: 3,
+        h: 'within control range of the incapacitated operative',
+        on: s => !!((g() || { ops: [] }).ops[s] || [])[i] && !!g().ops[s][i].hkR,
+        nf: s => {
+          const o = g().ops[s][i],
+            f = hkFun(s) === o.id;
+          return { n: `Reanimation marker: ${o.name}${f ? ' (counts as APL 1)' : ''}` };
+        },
+        info: 'tf|hierotek-circle|0',
+      }),
+    )
+    .concat([
+      hkMk('hkdp', 'Despair marker', 'Despair', 'Enemy operatives within 2": Pick Up Marker and mission actions cost 1 additional AP, and their total APL counts as 1 lower for the control of markers.', { sym: 'skull', col: '#c79bff', r: 2, h: 'visible to the operative, or on Vantage terrain of a visible terrain feature', on: s => !!lstE(s, 'hkhd'), info: 'ta|hierotek-circle|hkps|1' }),
+      hkMk('hknm', 'Countertemporal Nanomine marker', 'Nanomine', 'The Move stat of enemy operatives within 4" of it is 2" lower.', { sym: 'mine', col: '#7fd8ff', r: 4, h: 'visible to and within 8" of the operative, or within 8" on Vantage terrain of a visible terrain feature', on: s => !!lstE(s, 'hkcn'), info: 'ta|hierotek-circle|hkch|2' }),
+    ]),
+  PLOYX: {
+    'Relentless Onslaught': { k: 'Balanced when shooting within 8".', e: ['Until the end of the TP, when one of your operatives is shooting a target within 8" of it, its ranged weapons have Balanced.', 'With Magnify this distance is still measured from the operative that shoots.'], m: 's', r: 'a', dn: 'Balanced against a target within 8".' },
+    'Undying Androids': { k: 'One normal save when there are no cover saves.', e: ['Until the end of the TP, when an operative is shooting one of your operatives and you cannot retain any cover saves: one defence dice is retained as a normal success without rolling it.'], m: 's', r: 'd', dn: 'One defence dice is a normal success if there is no cover save.' },
+    'Methodical Elimination': {
+      k: 'Melee weapons have Accurate 1, often Accurate 2.',
+      e: ['Until the end of the TP, the melee weapons of your operatives have Accurate 1.', 'Accurate 2 instead when it is retaliating, or fighting in an activation in which it has not moved more than its Move stat.'],
+      m: 'f',
+      r: 'ad',
+      dn: 'Accurate 1, or Accurate 2 under its conditions.',
+    },
+    'Command Underlings': {
+      k: 'Free Dash actions near the Cryptek or the Apprentek.',
+      e: ['SUPPORT. Select one of the two. The operatives perform their free Dash actions at once, in any order.'],
+      ch: [
+        ['Cryptek', 'Each other friendly operative visible to and within 6" of your Cryptek can perform a free Dash action now.'],
+        ['Apprentek', 'Each other friendly operative, except the Cryptek, visible to and within 3" of your Apprentek can perform a free Dash action now.'],
+      ],
+    },
+    'Cortical Control': { k: 'A SUPPORT action without a limit of distance.', w: 'When your Cryptek or Apprentek performs a unique action with SUPPORT.', e: ['Until the end of that action, the other friendly operative only has to be visible, at any distance.'] },
+    'Reanimated Function': { k: 'A Reanimation marker counts as an operative with APL 1.', w: 'When control of a marker is determined.', e: ['Select one of your Reanimation markers.', 'Until the start of the next TP it counts as a friendly operative with an APL stat of 1 whenever control of a marker is determined. It has no effect on the Tac Op Martyrs.'] },
+    'Living Lightning': { k: 'The tesla carbine has Blast 2".', w: 'When one of your Immortals performs the Shoot action with a tesla carbine.', e: ['Until the end of the action the weapon has Blast 2" and Devastating 1 without the 2".', 'The tracker offers it as a profile of its own.'] },
+    'Dimensional Ambush': { k: 'A Deathmark can go on Guard with a Conceal order.', w: 'During the activation of one of your Deathmarks with a Conceal order.', e: ['In this activation it can perform the Guard action in every killzone and with its Conceal order.', 'When it interrupts with the free Shoot or Fight action, its order changes to Engage.'] },
+  },
+  MOM: {
+    'Cortical Control': { at: 'act', if: (a, o) => (hkMind(o) ? '' : 'Only for your Cryptek or Apprentek') },
+    'Reanimated Function': { at: 'any', if: s => (hkDown(s).length ? '' : 'No Reanimation marker in the killzone') },
+    'Living Lightning': { at: 'act', if: (a, o) => (!HKIM.includes(o.tpl) || (loHas(o).length && !loHas(o).includes('Tesla carbine')) ? 'Only for an Immortal with a tesla carbine' : didAct(a, 'sht') ? 'It has already performed the Shoot action' : '') },
+    'Dimensional Ambush': { at: 'act', if: (a, o) => (o.tpl !== 'hkdm' || a.ca || a.int ? 'Only in the activation of a Deathmark' : o.order !== 'C' ? 'Only with a Conceal order' : '') },
+  },
+  FEX: {
+    'Magnification Conduits': ['Once per TP, when your Apprentek or Cryptek performs the Shoot action:', 'for this action, select another friendly operative (not a Plasmacyte) with an Engage order, visible to it and not within control range of an enemy operative. It can be used for Magnify.'],
+    'Phase Shifter': ['Once per TP, when an operative is shooting your Cryptek, before the defence dice are rolled:', 'the value of Piercing is 1 lower for this attack. Piercing 1 is ignored.'],
+    'Tesseract Cube': ['In each Ready step, if your Cryptek is in play, not within control range of an enemy operative and was not REANIMATED in this TP: you can roll a D6.', '4+: you gain 1CP. 1: it cannot be used any more. After 2CP it cannot be used any more either.'],
+    'Tesla Weave': ['Once per TP, when an enemy operative ends the Charge action with your operatives within its control range:', 'it suffers D3+1 damage.'],
+  },
+  UACT: {
+    hkch: [['hkic', 'Interstitial Command'], ['hkts', 'Timesplinter'], ['hkcn', 'Countertemporal Nanomine'], ['hkcm', 'Chronometron']],
+    hkps: [['hkic', 'Interstitial Command'], ['hkhd', 'Harbinger of Despair'], ['hkns', 'Nightmare Shroud'], ['hkvm', 'Vision of Madness']],
+    hkte: [['hkic', 'Interstitial Command'], ['hkcr', 'Canoptek Repair'], ['hkaw', 'Augment Weapon'], ['hkrm', 'Reinforce Metal']],
+    hkds: [['hkid', 'Interstitial Command']],
+    hkac: [['hkax', 'Accelerate']],
+    hkre: [['hkr1', 'Reanimate'], ['hkr2', 'Reanimate, automatic']],
+    hkdm: [['hkmv', 'Multi-dimensional Vision']],
+  },
+  UTX: {
+    hkic: HKIC[1],
+    hkid: 'SUPPORT. Another friendly operative (not Apprentek or Cryptek) visible to and within 6" of this operative performs a 1AP action for free at once, but not Accelerate. No more than 2" of movement, and no action that it has already performed in this Turning Point; it cannot perform the same action again in this Turning Point. Not when counteracting.',
+    hkts: 'Another expended friendly operative visible to and within 5" of this operative is removed and set up again, visible to it and within 5" horizontally. Not in the first Turning Point, once per Turning Point for the kill team.',
+    hkcn: 'Place your Countertemporal Nanomine marker visible to and within 8" of this operative, or within 8" on Vantage terrain of a visible terrain feature. The Move stat of enemy operatives within 4" of it is 2" lower. It stays until the next activation of this operative, until it is incapacitated or until this action is performed again.',
+    hkcm: 'SUPPORT. One friendly operative visible to and within 6" of this operative: weapons that shoot at it have 1 less Atk. Until the next activation of this operative, until it is incapacitated or until this action is performed again.',
+    hkhd: 'Place your Despair marker visible to this operative, or on Vantage terrain of a visible terrain feature. Enemy operatives within 2" of it: Pick Up Marker and mission actions cost 1 additional AP, and the total APL of the enemies that contest a marker counts as 1 lower. It stays until the next activation of this operative, until it is incapacitated or until this action is performed again.',
+    hkns: 'Enemy operatives within 4" of this operative cannot re-roll attack dice when shooting, fighting or retaliating, and only results of 6 are critical successes. Until the next activation of this operative, until it is incapacitated or until this action is performed again.',
+    hkvm: 'One enemy operative visible to this operative gains your Madness token. Before it is activated, you can roll a D6: with a result of at least its APL it cannot be activated now. Until it is activated, until the next activation of this operative, until this one is incapacitated or until this action is performed again.',
+    hkcr: 'SUPPORT. One friendly operative visible to and within 6" of this operative regains up to D3+3 lost wounds. Once per Turning Point for the kill team.',
+    hkaw: 'SUPPORT. One friendly operative visible to and within 6" of this operative: one weapon of its datacard has two of Lethal 5+, Rending, Saturate and Severe. Until the next activation of this operative, until it is incapacitated or until this action is performed again.',
+    hkrm: 'SUPPORT. One friendly operative visible to and within 6" of this operative: attack dice that inflict 3 or more damage inflict 1 less on it. Until the next activation of this operative, until it is incapacitated or until this action is performed again.',
+    hkax: 'One friendly Deathmark or Immortal visible to and within 6" of this operative: +1 APL until the end of its next activation.',
+    hkr1: 'One of your Reanimation markers visible to and within 6" of this operative: on a D6 of 3+ its operative is REANIMATED, expended if it was already expended in this Turning Point.',
+    hkr2: 'One of your Reanimation markers visible to and within 6" of this operative: for 1 additional AP its operative is REANIMATED without a dice, expended if it was already expended in this Turning Point.',
+    hkmv: 'Until the start of its next activation, enemy operatives cannot be obscured when this operative is shooting.',
+  },
+  UAX: {
+    hkic: { why: a => (a.ca && !a.int ? 'not when counteracting' : ''), to: (a, o) => hkUnder(a.s, o), do: (a, o, x) => hkCmd(a, x, 0) },
+    hkid: { why: a => (a.ca && !a.int ? 'not when counteracting' : ''), to: (a, o) => hkUnder(a.s, o), do: (a, o, x) => hkCmd(a, x, 1) },
+    hkts: {
+      why: a => (g().tp < 2 ? 'not in the first Turning Point' : hkTP(a.s, 'hkts') ? 'once per Turning Point' : ''),
+      to: (a, o) => ownOps(a.s).filter(x => x !== o && x.st === 'X'),
+      do: (a, o, x) => (onceDo(a.s, 'hkts'), posMove(x), `${x.name} is set up again visible to it and within 5" horizontally`),
+    },
+    hkcn: { do: (a, o) => (lstCast(a, o, 'hkcn', o, ''), hkGone(a.s, 'hknm'), 'the Countertemporal Nanomine marker is placed') },
+    hkcm: { to: a => ownOps(a.s), do: (a, o, x) => lstCast(a, o, 'hkcm', x, 'weapons that shoot at it have 1 less Atk') },
+    hkhd: { do: (a, o) => (lstCast(a, o, 'hkhd', o, ''), hkGone(a.s, 'hkdp'), 'the Despair marker is placed') },
+    hkns: { do: (a, o) => (lstCast(a, o, 'hkns', o, ''), 'enemy operatives within 4" cannot re-roll attack dice, and only their 6s are critical') },
+    hkvm: { to: a => foeOps(a.s, a.ctrl), do: (a, o, x) => lstCast(a, o, 'hkvm', x, 'Madness token') },
+    hkcr: {
+      why: a => (hkTP(a.s, 'hkcr') ? 'once per Turning Point' : ownOps(a.s).some(x => x.w < x.mw) ? '' : 'nobody is wounded'),
+      to: a => ownOps(a.s).filter(x => x.w < x.mw),
+      do: (a, o, x) => (onceDo(a.s, 'hkcr'), d3Add(a, { k: 'hkcr', id: x.id, lab: `Canoptek Repair: ${x.name} regains up to D3+3 lost wounds` }), ''),
+    },
+    hkaw: { to: a => ownOps(a.s), do: (a, o, x) => (lstCast(a, o, 'hkaw', x, ''), abPend('tm', a.s, 'Augment Weapon', '', { tq: 'hkaw', op: x.id }), `${x.name}: select the weapon and two rules`) },
+    hkrm: { to: a => ownOps(a.s), do: (a, o, x) => lstCast(a, o, 'hkrm', x, 'attack dice that inflict 3 or more damage inflict 1 less') },
+    hkax: { to: a => ownOps(a.s).filter(x => x.tpl === 'hkdm' || HKIM.includes(x.tpl)), do: (a, o, x) => (aplUp(x, 'Accelerate'), `${x.name}: +1 APL until the end of its next activation`) },
+    hkr1: {
+      why: a => (a.acts.some(x => x[0] === 'ua:hkr2') ? 'already performed' : ''),
+      to: a => hkDown(a.s),
+      do: (a, o, x) => (d3Add(a, { k: 'hkr1', d: 6, id: x.id, lab: `Reanimate: ${x.name} comes back on a 3+` }), ''),
+    },
+    hkr2: {
+      why: a => (a.ca ? 'only a 1AP action' : a.acts.some(x => x[0] === 'ua:hkr1') ? 'already performed' : ''),
+      to: a => hkDown(a.s),
+      do: (a, o, x) => (abPend('tm', a.s, 'Reanimation Protocols', '', { tq: 'hkor', op: x.id }), `${x.name} is REANIMATED`),
+    },
+    hkmv: { do: (a, o) => (tokUse(o, 'hkmv'), 'enemy operatives cannot be obscured when it is shooting') },
+  },
+  LASTACT: { 'Interstitial Command': { ploy: 1, live: 1, no: [], t: () => 'Any 1AP action that it has not performed in this Turning Point, a free Dash of Command Underlings included, with no more than 2" of movement. It cannot perform the same action again in this Turning Point.' } },
+  HARM: { hktw: { n: 'Tesla Weave', i: 'fe|hierotek-circle|Tesla Weave', t: 'It suffers D3+1 damage.', who: 'foe', d: 3, p: 1, no: 'Cancel', off: p => onceSet(p.s, 'Tesla Weave', 0) } },
+  rules: [
+    { n: 'Magnify', m: 's', r: 'a', if: c => hkMag(c) && hkViews(c).length > 0, ask: c => `use the view of ${hkViews(c).map(o => o.name).join(' or ')} (Engage, visible, not within enemy control range); set cover and obscured as seen from there`, fx: { wr: { cea: 1 } } },
+    { n: 'Magnification Conduits', k: 'hkmc', m: 's', r: 'a', eq: 1, per: 'tp', if: c => hkMag(c), ask: 'use the view of another friendly operative with Engage, not a Plasmacyte; set cover and obscured as seen from there', fx: { wr: { cea: 1 } } },
+    { n: 'Relentless Onslaught', m: 's', r: 'a', ploy: 1, ask: 'the target is within 8" of it', fx: { wr: { bal: 1 } } },
+    { n: 'Undying Androids', m: 's', r: 'd', ploy: 1, fx: { nc1: 1 } },
+    { n: 'Methodical Elimination', m: 'f', r: 'ad', ploy: 1, fx: { wr: { acc: 1 } }, x: 'Accurate 1' },
+    { n: 'Methodical Elimination', m: 'f', r: 'd', ploy: 1, fx: { wr: { acc: 1 } }, x: 'Accurate 2' },
+    { n: 'Methodical Elimination', m: 'f', r: 'a', ploy: 1, if: c => hkSlow(c) === 1, fx: { wr: { acc: 1 } }, x: 'Accurate 2' },
+    { n: 'Methodical Elimination', m: 'f', r: 'a', ploy: 1, if: c => hkSlow(c) === 2, ask: 'it has not moved more than its Move stat in this activation (Accurate 2)', fx: { wr: { acc: 1 } }, x: 'Accurate 2' },
+    { n: 'Chronometron', m: 's', r: 'd', if: c => !!c.o && lstE(c.s, 'hkcm') === c.o.id, fx: { fatk: -1 } },
+    { n: 'Reinforce Metal', m: 'sf', r: 'ad', if: c => !!c.o && lstE(c.s, 'hkrm') === c.o.id, fx: { less: [3, 1, 1] } },
+    { n: 'Nightmare Shroud', m: 'f', r: 'ad', if: c => !!c.o && lstE(c.s, 'hkns') === c.o.id, fx: { norr: 1, only6: 1 } },
+    { n: 'Nightmare Shroud', m: 'f', r: 'ad', if: c => !!lstE(c.s, 'hkns') && lstE(c.s, 'hkns') !== (c.o || {}).id, ask: c => hkShroud(c), fx: { norr: 1, only6: 1 } },
+    { n: 'Nightmare Shroud', m: 's', r: 'd', if: c => !!lstE(c.s, 'hkns'), ask: c => hkShroud(c), fx: { norr: 1, only6: 1 } },
+    { n: 'Deathmarked', m: 's', r: 'a', op: ['hkdm'], if: c => !!c.x && tokUsed(c.x, 'hkdt'), fx: { wr: { seek: 1 } } },
+    { n: 'Multi-dimensional Vision', m: 's', r: 'a', op: ['hkdm'], if: c => tokUsed(c.o, 'hkmv'), fx: { noobs: 1 } },
+    { n: 'Augment Weapon', m: 's', r: 'a', if: c => !!hkAug(c), fx: c => ({ wr: hkAug(c) || {} }) },
+    { n: 'Augment Weapon', m: 'f', r: 'ad', if: c => !!hkAug(c), fx: c => ({ wr: hkAug(c) || {} }) },
+    { n: 'Phase Shifter', m: 's', r: 'd', if: c => !!c.o && dFx('phs') === c.o.id, fx: { prcm: 1 } },
+  ],
+  FREEFX: {
+    'Nightmare Shroud': [['s', 'd', { norr: 1, only6: 1 }], ['f', 'ad', { norr: 1, only6: 1 }]],
+    'Methodical Elimination': { 'Accurate 1': [['f', 'ad', { wr: { acc: 1 } }]], 'Accurate 2': [['f', 'ad', { wr: { acc: 2 } }]] },
+    'Augment Weapon': Object.fromEntries(Object.entries(HKAW).map(([k, [n, v]]) => [n, [['s', 'a', { wr: { [k]: v } }], ['f', 'ad', { wr: { [k]: v } }]]])),
+    'Living Lightning': [['s', 'a', { wr: { blast: '2"' } }]],
+    'hierotek-circle:Phase Shifter': [['s', 'd', { prcm: 1 }]],
+  },
+  btns: [
+    { k: 'hknd', n: 'Countertemporal Nanomine', foe: 1, tog: 1, if: (a, o, s) => !!lstE(s, 'hkcn'), lab: 'Within 4" of the Nanomine marker: Move stat 2" lower' },
+    { k: 'hkdn', n: 'Harbinger of Despair', foe: 1, tog: 1, if: (a, o, s) => !!lstE(s, 'hkhd') && !a.int, lab: 'Within 2" of the Despair marker: Pick Up Marker and mission actions cost 1 AP more' },
+    {
+      k: 'hktw',
+      n: 'Tesla Weave',
+      foe: 1,
+      if: (a, o, s) => onceLeft(s, 'Tesla Weave') && (a.acts[a.acts.length - 1] || [''])[0] === 'chg' && ownOps(s).length > 0,
+      lab: 'Tesla Weave: the Charge has ended within control range of your operatives, D3+1 damage',
+      do: (a, o, v, s) => {
+        onceSet(s, 'Tesla Weave', 1);
+        harmAsk('hktw', s, null, { c: [a.s, a.id], fix: 1 });
+      },
+    },
+  ],
+  hints: [
+    { n: 'Steadfast', op: HKIM, t: 'its APL can count as 3 for the control of a marker.' },
+    { n: 'Cortical Control', if: a => a.hkcc, t: 'its next SUPPORT action only needs visibility, at any distance.' },
+    { n: 'Living Lightning', if: a => a.hkll, t: 'shoot with the profile “Tesla carbine (Living Lightning)”.' },
+    { n: 'Dimensional Ambush', if: a => a.hkda, t: 'it can perform the Guard action with its Conceal order.' },
+    { n: 'Apprentek Assistance', op: ['hkap'], if: (a, o) => hkOne(o), t: 'it has performed its one unique action of the Cryptek in this Turning Point.' },
+    { n: 'Harbinger of Despair', foe: 1, if: (a, o, s) => !!lstE(s, 'hkhd'), t: 'within 2" of the Despair marker the total APL of the enemies that contest a marker counts as 1 lower.' },
+    { n: 'Reanimated Function', if: a => !!hkFun(a.s), t: a => `the Reanimation marker of ${(opAt(a.s, hkFun(a.s)) || {}).name} counts as an operative with APL 1 for the control of a marker.` },
+  ],
+  hooks: {
+    cost: (a, k) => (k === 'hkr2' ? [2] : null),
+    /* unique actions of the Cryptek for the Apprentek; Guard with Dimensional Ambush */
+    uas: (s, o) => {
+      const a = g() && g().act;
+      if (!isHk(s)) return [];
+      if (o.tpl === 'hkap') return UACT[(g().ops[s].find(x => HKCR.includes(x.tpl)) || {}).tpl] || [];
+      return o.tpl === 'hkdm' && a && a.s === s && a.id == o.id && a.hkda ? [['grd', 'Guard']] : [];
+    },
+    actWhy: (a, o, k) => {
+      if (!isHk(a.s) || !isTeamOp(o)) return '';
+      if (a.int && a.int.n === 'Interstitial Command') {
+        if (a.int.ds && k === 'ua:hkax') return 'not with the command of the Despotek';
+        if (k === 'guard' || k === 'ua:grd') return '';
+        if (hkDid(o).some(x => sameAct(x, k))) return 'already performed in this Turning Point';
+      } else if (hkDid(o, 'hkI').some(x => sameAct(x, k))) return 'already performed with Interstitial Command';
+      return o.tpl === 'hkap' && /^ua:/.test(k) && hkOne(o) && hkCU(k) ? 'one unique action of the Cryptek per Turning Point' : '';
+    },
+    did: (a, o, k) => {
+      if (!isHk(a.s) || !isTeamOp(o)) return;
+      hkNote(o, 'hkA', k);
+      if (a.int && a.int.n === 'Interstitial Command') hkNote(o, 'hkI', k);
+    },
+    undid: (a, o, x) => {
+      if (!isHk(a.s)) return;
+      ['hkA', 'hkI'].forEach(f => {
+        const l = hkDid(o, f),
+          i = l.lastIndexOf(x[0]);
+        if (i >= 0) o[f] = { tp: g().tp, l: l.filter((y, j) => j !== i) };
+      });
+    },
+    less: (a, o, k, c) => (isHk(a.s) && k === 'fb' && HKPL.includes(o.tpl) ? [Math.max(0, c - 1)] : a.hkdn && LMRE.test(k) ? [c + 1] : null),
+    mvDn: (s, o) => {
+      const a = g().act;
+      return a && a.hknd && a.s === s && a.id == o.id ? [['Countertemporal Nanomine', 2]] : [];
+    },
+    /* Scuttler */
+    hide: c => (isHk(D().ds) && HKPL.includes((dOp(1) || {}).tpl) && c.tord === 'C' && c.cover !== 'none' && !c.near2 ? ['Scuttler', 'With a Conceal order and in cover it is never a valid target (except within 2")'] : null),
+    wps: (s, o) => {
+      const a = g() && g().act;
+      return a && a.hkll && a.s === s && a.id == o.id ? [HKLL] : [];
+    },
+    wpWhy: (a, o, x) => (a.hkll && isHk(a.s) && x[0] === 'Tesla carbine' ? 'Living Lightning: select the other profile' : ''),
+    ploy: (s, n, back, a) => hkPloy(s, n, back, a),
+    d3: (a, o, q, r) => {
+      const x = /^(hkcr|hkr1)$/.test(q.k) && opAt(a.s, q.id);
+      if (!x) return false;
+      if (q.k === 'hkcr') a.uaM = `Canoptek Repair: ${x.name} regains ${heal(x, r + 3)} wounds`;
+      else {
+        a.uaM = `Reanimate: ${r}, ${x.name} ${r > 2 ? 'is REANIMATED' : 'stays incapacitated, the marker stays, too'}`;
+        if (r > 2) abPend('tm', a.s, 'Reanimation Protocols', '', { tq: 'hkor', op: x.id });
+      }
+      log(a.uaM);
+      return true;
+    },
+    shot: (att, o, as, ds, A, X, t) => {
+      if (t && isHk(as) && att && att.tpl === 'hkdm' && !t.more && ds !== as && !t.hkdt) t.hkdt = [ds, o.id];
+    },
+    fired: (a, d, t) => {
+      const o = t.hkdt && opAt(...t.hkdt);
+      if (o && !o.inc) tokUse(o, 'hkdt');
+    },
+    inc: (s, o) => hkInc(s, o),
+    uninc: (s, o) => {
+      if (!o.hkR) return;
+      delete o.hkR0;
+      hkClear(s, o);
+    },
+    ready: () => [0, 1].filter(s => isHk(s) && !gbNpo(s)).forEach(hkReady),
+    rd: s => hkRd(s),
+    start: (a, o) => {
+      if (!isTeamOp(o) || !isHk(a.s) || a.ca || a.int) return hkStart(a, o);
+      if (o.tok) delete o.tok.hkmv;
+      hkStart(a, o);
+    },
+    unact: (a, o) => {
+      if (a.hkV0) g().hkV = a.hkV0;
+    },
+    pickQ: t => hkMadHtml(t),
+    pickWhy: (s, o) => hkMadWhy(s, o),
+    pend: (p, i) => hkPend(p, i),
+    pendDo: (p, t) => hkPendDo(p, t.dataset.v),
+    click: (k, t) => hkClick(k, t),
+  },
+});
+/* ================= CODE ================= */
+/* G.lst (rules/shared-abilities): hkcm Chronometron, hkcn Nanomine, hkhd Despair, hkns Nightmare Shroud, hkvm Vision of Madness, hkaw Augment Weapon { w weapon, r [two rules] }, hkrm Reinforce Metal;
+   o.hkR = its Reanimation marker is in the killzone;   o.hkR0 = it had its marker (once per battle);   o.hkT = Turning Point in which it was REANIMATED;
+   o.hkA, o.hkI = { tp, l } actions performed in this Turning Point, those with Interstitial Command;   G.hkF[s] = { tp, id } Reanimated Function;   G.hkC[s] = { n CP, off } Tesseract Cube;
+   G.hkQ[s] = { tp, lm operatives for Living Metal, one 1 = one dice after the other, t result, ids markers, re [{ id, pk, r, o }] rolls, tc 1 = Cube possible } the Ready step;
+   G.hkV = { id, ok | no } dice of Vision of Madness;   a.hkcc, a.hkll, a.hkda = Cortical Control, Living Lightning, Dimensional Ambush;   a.hknd, a.hkdn = near the Nanomine, the Despair marker */
+const isHk = s => isT(s, 'hierotek-circle');
+const hkMind = o => o.tpl === 'hkap' || HKCR.includes(o.tpl);
+const hkTP = (s, k) => !!g() && onceTP(s, k) === g().tp;
+const hkCube = s => ((g() || {}).hkC || [])[s] || { n: 0, off: 0 };
+const hkDown = s => g().ops[s].filter(o => o.inc && o.hkR);
+const hkFun = s => {
+  const f = ((g() || {}).hkF || [])[s],
+    o = f && f.tp === g().tp && opAt(s, f.id);
+  return o && o.hkR ? o.id : '';
+};
+/* ---------- dice ---------- */
+const hkMag = c => (c.w.x || []).some(x => /^Magnify/.test(x));
+const hkViews = c => ownOps(c.s).filter(o => o !== c.o && hkMind(o) && o.order === 'E');
+const hkShroud = c => `the enemy operative is within 4" of ${(opAt(c.s, lstE(c.s, 'hkns')) || {}).name}`;
+/* 1 = it cannot have moved more than its Move stat, 2 = perhaps, 0 = counteraction, that is no activation */
+const hkSlow = c => (!c.a || (c.a.ca && !c.a.int) ? 0 : didAct(c.a, 'chg') || c.a.acts.filter(x => /^(rep|dash|fb|free)$/.test(x[0])).length > 1 ? 2 : 1);
+const hkAug = c => {
+  const x = lstX(c.s, 'hkaw');
+  return x && x.r && c.o && x.id === c.o.id && (c.w.n || '').startsWith(x.w) ? Object.fromEntries(x.r.map(k => [k, HKAW[k][1]])) : null;
+};
+/* ---------- actions performed in this Turning Point ---------- */
+const hkDid = (o, f = 'hkA') => (o[f] && o[f].tp === g().tp ? o[f].l : []);
+const hkNote = (o, f, k) => (o[f] = { tp: g().tp, l: hkDid(o, f).concat(k) });
+const hkCU = k => HKCR.some(c => UACT[c].some(u => 'ua:' + u[0] === k));
+const hkOne = o => hkDid(o).some(hkCU);
+const hkUnder = (s, o) => ownOps(s).filter(x => x !== o && !hkMind(x));
+function hkCmd(a, x, ds) {
+  tmFree(a.s, x, 'Interstitial Command', { ds });
+  return `free 1AP action of ${x.name}`;
+}
+/* the marker on the map has to be placed again */
+const hkGone = (s, k) => tmkGet(s, k) && plSet(s, k, null);
+function hkPloy(s, n, back, a) {
+  const G = g();
+  if (!isHk(s)) return;
+  if (a && n === 'Cortical Control') a.hkcc = back ? 0 : 1;
+  if (a && n === 'Living Lightning') a.hkll = back ? 0 : 1;
+  if (a && n === 'Dimensional Ambush') a.hkda = back ? 0 : 1;
+  if (n !== 'Reanimated Function') return;
+  G.hkF = G.hkF || [0, 0];
+  const L = hkDown(s);
+  if (back) {
+    G.hkF[s] = 0;
+    G.pend = (G.pend || []).filter(p => p.tq !== 'hkfn');
+  } else if (L.length === 1) G.hkF[s] = { tp: G.tp, id: L[0].id };
+  else abPend('tm', s, n, '', { tq: 'hkfn' });
+}
+/* ---------- Reanimation Protocols ---------- */
+function hkInc(s, o) {
+  const G = g(),
+    a = G.act;
+  if (!isHk(s) || !isTeamOp(o) || gbNpo(s)) return;
+  if (a && a.s === s && a.id == o.id && !a.ca) o.st = 'X';
+  const no = o.noRea;
+  delete o.noRea;
+  if (o.hkR0 || no) return;
+  o.hkR0 = o.hkR = 1;
+  /* its tokens and effects end */
+  o.tok = (o.tok || {}).carry ? { carry: 1 } : {};
+  ['ape', 'incv', 'incvN', 'incvA', 'scr', 'grd', 'ammoTP'].forEach(k => delete o[k]);
+  log(`${o.name}: Reanimation marker placed`);
+}
+function hkClear(s, o) {
+  delete o.hkR;
+  hkGone(s, 'hkr' + g().ops[s].indexOf(o));
+}
+/* x = also expended if it was */
+function hkUp(s, o, ord, x) {
+  hkClear(s, o);
+  Object.assign(o, { inc: false, w: 1, iq: 0, order: ord, hkT: g().tp });
+  if (!x) o.ca = false;
+  o.st = x && o.st === 'X' ? 'X' : 'R';
+  posMove(o);
+  log(`${o.name} is REANIMATED: 1 wound, ${ORDN[ord]}, ${o.st === 'R' ? 'ready' : 'expended'}`);
+}
+/* ---------- Ready step ---------- */
+function hkReady(s) {
+  const G = g();
+  (G.hkQ = G.hkQ || [0, 0])[s] = {
+    tp: G.tp,
+    lm: ownOps(s).filter(o => o.w < o.mw).map(o => o.id),
+    ids: hkDown(s).map(o => o.id),
+    re: [],
+    tc: eqHas(s, 'Tesseract Cube') && !hkCube(s).off && !!opTpl(s, ...HKCR) ? 1 : 0,
+  };
+}
+function hkRd(s) {
+  const G = g(),
+    Q = (G.hkQ || [])[s],
+    RP = 'Reanimation Protocols';
+  if (!isHk(s) || !Q || Q.tp !== G.tp) return [];
+  const L = [],
+    nm = id => (opAt(s, id) || {}).name;
+  if (Q.lm.length) {
+    const n = 'Living Metal',
+      info = 'tf|hierotek-circle|2';
+    L.push({
+      k: 'hklm' + s,
+      s,
+      n,
+      info,
+      h: B => `<h4 class="ask">${askBy(s)}: each wounded operative regains up to D3+1 lost wounds</h4><p class="sm">${esc(Q.lm.map(nm).join(', '))}</p><div class="acts">${B('r', '🎲 Roll for all of them')}${B('m', 'Real dice, one after the other')}</div>`,
+      val: v => (v === 'm' ? 'one after the other' : Q.t),
+      do: v => {
+        if (v === 'm') Q.one = 1;
+        else {
+          Q.t = Q.lm.map(id => `${nm(id)} +${heal(opAt(s, id), d3() + 1)}`).join(', ');
+          log(`${pname(s)}: ${n}, ${Q.t}`);
+        }
+        return v;
+      },
+    });
+    if (Q.one) Q.lm.forEach(id => L.push(rdDie(s, { k: 'hkl' + id, n: `${n}: ${nm(id)}`, info, die: 3, t: 'It regains the result + 1 lost wounds.', say: r => `${r} + 1`, do: r => void heal(opAt(s, id), r + 1) })));
+  }
+  const info = 'tf|hierotek-circle|0',
+    roll = (j, id) =>
+      Object.assign(rdDie(s, { k: 'hkrr' + j, n: RP, info, die: 6, t: `${nm(id)}: on a 3+ it is REANIMATED. On a 1-2 the marker stays, and you go on with the next one.`, say: r => `${nm(id)}, ${r}${r > 2 ? ': REANIMATED' : ': the marker stays'}`, do: r => void ((Q.re[j] = Q.re[j] || { id }).r = r) })),
+    left = () => Q.ids.filter(id => !Q.re.some(e => e.id === id));
+  Q.re.forEach((e, j) => {
+    if (e.pk) L.push(hkPickQ(s, Q, j, left()));
+    L.push(roll(j, e.id));
+    if (e.r > 2)
+      L.push({
+        k: 'hkro' + j + s,
+        s,
+        n: RP,
+        info,
+        h: B => `<h4 class="ask">${askBy(s)}: set up ${esc(nm(e.id))}. With which order?</h4><p class="sm">Within 3" of its Reanimation marker, not within control range of an enemy operative. It has 1 wound and is ready.</p><div class="acts">${B('E', ORDN.E)}${B('C', ORDN.C)}${B('no', 'There is no place for it')}</div>`,
+        val: v => `${nm(e.id)}: ${v === 'no' ? 'no place, the marker stays' : ORDN[v]}`,
+        do: v => {
+          e.o = v;
+          if (v !== 'no') hkUp(s, opAt(s, e.id), v);
+          return v;
+        },
+      });
+  });
+  const e = Q.re[Q.re.length - 1],
+    busy = e && (!e.r || (e.r > 2 && !e.o)),
+    stop = e && e.r > 2 && e.o && e.o !== 'no',
+    M = left();
+  if (!busy && !stop && M.length) L.push(M.length > 1 ? hkPickQ(s, Q, Q.re.length, M) : roll(Q.re.length, M[0]));
+  if (Q.tc)
+    L.push(
+      rdDie(s, {
+        k: 'hktc',
+        n: 'Tesseract Cube',
+        info: 'fe|hierotek-circle|Tesseract Cube',
+        die: 6,
+        t: `Only if your Cryptek is not within control range of an enemy operative. 4+: 1CP (${hkCube(s).n} of 2 so far). 1: it cannot be used any more.`,
+        no: 'Do not use it',
+        say: r => (r > 3 ? `${r}, +1CP` : r === 1 ? '1, used up' : `${r}, no CP`),
+        do: r => {
+          const c = Object.assign({}, hkCube(s));
+          if (r > 3) {
+            c.n++;
+            G.cp[s]++;
+          }
+          c.off = r === 1 || c.n > 1 ? 1 : 0;
+          (G.hkC = G.hkC || [0, 0])[s] = c;
+        },
+      }),
+    );
+  return L;
+}
+const hkPickQ = (s, Q, j, M) => ({
+  k: 'hkrp' + j + s,
+  s,
+  n: 'Reanimation Protocols',
+  info: 'tf|hierotek-circle|0',
+  h: B => `<h4 class="ask">${askBy(s)}: for which Reanimation marker do you roll ${j ? 'next' : 'first'}?</h4><div class="acts">${M.map(id => B(id, esc((opAt(s, id) || {}).name))).join('')}</div>`,
+  val: v => (opAt(s, v) || {}).name,
+  do: v => {
+    const o = opAt(s, v);
+    Q.re.push({ id: o.id, pk: 1 });
+    return o.id;
+  },
+});
+/* ---------- questions ---------- */
+function hkPend(p, i) {
+  const H = `<h3 style="color:${col(p.s)}">${esc(pname(p.s))}: ${esc(p.n)}${nib(p.n, p.s)}</h3>`,
+    b = (v, t) => `<button data-a="f:pend" data-i="${i}" data-v="${esc(v)}">${t}</button>`,
+    o = p.op != null && opAt(p.s, p.op);
+  if (p.tq === 'hkor') return `${H}<h4 class="ask">Set up ${esc(o.name)}. With which order?</h4><p class="sm">Within 3" of its Reanimation marker, not within control range of an enemy operative. It has 1 wound${o.st === 'X' ? ' and is expended, because it already was' : ' and is ready'}.</p><div class="acts">${b('E', ORDN.E)}${b('C', ORDN.C)}${b('no', 'There is no place for it')}</div>`;
+  if (p.tq === 'hkfn') return `${H}<h4 class="ask">Which Reanimation marker counts as an operative with APL 1?</h4><div class="acts">${hkDown(p.s).map(x => b(x.id, esc(x.name))).join('')}</div>`;
+  if (p.tq !== 'hkaw') return '';
+  if (!p.w) return `${H}<h4 class="ask">Which weapon of ${esc(o.name)}?</h4><div class="acts">${hkWps(p.s, o).map(n => b(n, esc(n))).join('')}</div>`;
+  return `${H}<h4 class="ask">${esc(p.w)}: which two rules?</h4><div class="acts">${HKAW2.map(x => b(x.join(), x.map(k => HKAW[k][0]).join(' and '))).join('')}</div>`;
+}
+/* weapons of its datacard */
+const hkWps = (s, o) => loWeapons(tplOf(s, o), o, tplOf(s, o).wp).map(x => x[0]);
+function hkPendDo(p, v) {
+  const G = g(),
+    a = G.act,
+    o = p.op != null && opAt(p.s, p.op),
+    say = t => {
+      if (a) a.uaM = `${p.n}: ${t}`;
+      log(`${p.n}: ${t}`);
+    };
+  if (p.tq === 'hkor') {
+    if (v === 'no') say(`no place for ${o.name}, the marker stays`);
+    else hkUp(p.s, o, v, 1);
+    return true;
+  }
+  if (p.tq === 'hkfn') {
+    G.hkF[p.s] = { tp: G.tp, id: opAt(p.s, v).id };
+    say(opAt(p.s, v).name);
+    return true;
+  }
+  if (p.tq !== 'hkaw') return false;
+  if (!p.w) {
+    abPend('tm', p.s, p.n, '', { tq: 'hkaw', op: p.op, w: v });
+    return true;
+  }
+  const x = lstX(p.s, 'hkaw'),
+    r = v.split(',');
+  if (x) Object.assign(x, { w: p.w, r });
+  say(`${o.name}, ${p.w}: ${r.map(k => HKAW[k][0]).join(' and ')}`);
+  return true;
+}
+/* ---------- Vision of Madness: asked while the other player selects an operative ---------- */
+/* the player whose Madness token this operative has, -1 = none */
+const hkMadBy = o => [0, 1].findIndex(s => isHk(s) && lstE(s, 'hkvm') === o.id);
+/* the only one that can still be activated */
+const hkSole = (t, o) => !ready(t).some(x => x !== o && !x.away && !scrWhy(t, x));
+function hkMadWhy(t, o) {
+  if (hkMadBy(o) < 0 || hkSole(t, o)) return '';
+  const V = g().hkV;
+  if (!V || V.id !== o.id) return 'Vision of Madness: first the D6 below';
+  return V.no ? 'Vision of Madness: not in this activation' : '';
+}
+function hkMadHtml(t) {
+  return (g().ops[t] || [])
+    .filter(o => inKz(o) && hkMadBy(o) >= 0 && !hkSole(t, o) && (o.nem || o.st === 'R') && (!g().hkV || g().hkV.id !== o.id))
+    .map(o => {
+      const s = hkMadBy(o),
+        b = (v, x, c) => `<button ${c || ''} data-a="f:hkvm" data-s="${s}" data-t="${t}" data-id="${esc(o.id)}" data-v="${v}">${x}</button>`;
+      return `<div class="box" style="border-color:${col(s)}"><h3 style="color:${col(s)}">${esc(pname(s))}: Vision of Madness${nib('Vision of Madness', s)}</h3><p class="sm">Only when ${esc(pname(t))} wants to activate ${esc(o.name)}: with a D6 of ${aplOf(t, o)}+ it cannot be activated now.</p><div class="d3b">${b('r', '🎲 Roll D6', 'class="pri"')}<span class="sm mut">or real dice:</span>${[1, 2, 3, 4, 5, 6].map(v => b(v, v, 'class="mini"')).join('')}</div><div class="row">${b('n', 'Do not roll')}</div></div>`;
+    })
+    .join('');
+}
+function hkClick(k, t) {
+  const G = g(),
+    y = +t.dataset.t,
+    o = k === 'hkvm' && !G.act && opAt(y, t.dataset.id),
+    v = t.dataset.v;
+  if (!o || hkMadBy(o) < 0) return false;
+  push();
+  const r = v === 'n' ? 0 : v === 'r' ? d6() : +v,
+    n = aplOf(y, o),
+    no = r && r >= n;
+  G.hkV = { id: o.id, [no ? 'no' : 'ok']: 1 };
+  if (r) {
+    log(`Vision of Madness: ${o.name}, D6 = ${r}, ${no ? 'it cannot be activated now' : 'it can be activated'}`);
+    toast(`D6 = ${r}: ${o.name} ${no ? 'cannot be activated now' : 'can be activated'}`);
+  }
+  return true;
+}
+/* an activation begins: the dice is over, and with it the token of this operative */
+function hkStart(a, o) {
+  const G = g();
+  if (a.ca || a.int) return;
+  if (G.hkV) {
+    a.hkV0 = G.hkV;
+    G.hkV = null;
+  }
+  const s = hkMadBy(o);
+  if (s < 0) return;
+  a.lst0 = a.lst0 || JSON.parse(JSON.stringify(G.lst));
+  delete G.lst[s].hkvm;
 }
 /* core/boot: Start-up */
 /* ================= BOOT ================= */

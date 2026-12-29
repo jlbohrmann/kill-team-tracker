@@ -131,10 +131,10 @@ addTeam('warpcoven', {
   },
   tokens: [
     ...WCBN.map((b, i) => ({ k: 'wcb' + i, n: b[0], t: b[2], sym: b[1], col: '#7fd8ff', on: 'own', op: WCSO, c: 'R', kw: 'kw|wcb' + i, get: (s, o) => (wcBn(o) === b[0] ? 1 : 0) })),
-    { k: 'wcpf', n: 'Protected By Fate', t: 'When it is shot at, any of its defence dice can be re-rolled.', sym: 'shield', col: '#7fd8ff', on: 'own', c: 'A', get: (s, o) => (wcE(s, 'pf') === o.id ? 1 : 0) },
+    { k: 'wcpf', n: 'Protected By Fate', t: 'When it is shot at, any of its defence dice can be re-rolled.', sym: 'shield', col: '#7fd8ff', on: 'own', c: 'A', get: (s, o) => (lstE(s, 'wcpf') === o.id ? 1 : 0) },
     { k: 'wcfl', n: 'Temporal Flux', t: 'At the end of its next activation it can be set up again at the Temporal Flux marker.', sym: 'eye', col: '#c9b6ff', on: 'own', c: 'A', get: (s, o) => (wcFlux(s) && wcFlux(s).id === o.id ? 1 : 0) },
-    { k: 'wcrd', n: 'Ravage Destiny', t: 'It has to re-roll attack dice with a 6. Its APL counts as 1 lower for the control of markers.', sym: 'skull', col: '#ff7d72', on: 'foe', bad: 1, c: 'A', get: (s, o) => (wcOn('rd', o) ? 1 : 0) },
-    { k: 'wcal', n: 'Alight', t: 'Weapons of the Warpcoven have Ceaseless against it.', sym: 'flame', col: '#ff9a4d', on: 'foe', bad: 1, c: 'A', get: (s, o) => (wcOn('al', o) ? 1 : 0) },
+    { k: 'wcrd', n: 'Ravage Destiny', t: 'It has to re-roll attack dice with a 6. Its APL counts as 1 lower for the control of markers.', sym: 'skull', col: '#ff7d72', on: 'foe', bad: 1, c: 'A', get: (s, o) => (lstOn('wcrd', o) ? 1 : 0) },
+    { k: 'wcal', n: 'Alight', t: 'Weapons of the Warpcoven have Ceaseless against it.', sym: 'flame', col: '#ff9a4d', on: 'foe', bad: 1, c: 'A', get: (s, o) => (lstOn('wcal', o) ? 1 : 0) },
     { k: 'wcmb', n: 'Mindburn', t: 'The Hit stat of its weapons is 1 worse, not cumulative with being injured. Until the end of its next activation.', sym: 'eye', col: '#ff7d72', on: 'foe', bad: 1, c: 'W' },
     { k: 'wcbr', n: 'Brayhorn', t: '+1" Move until the next Ready step.', sym: 'voice', col: '#ffd34d', on: 'own', op: WCTZ, c: 'A', get: (s, o) => (wcHorn(s) ? 1 : 0) },
     { k: 'wcrh', n: 'Relic Hunters', t: 'Used up for this battle.', sym: 'RH', col: '#ffb36b', on: 'own', used: 1, c: 'A', get: (s, o) => (opTpl(s, 'wctw') === o && onceTP(s, 'wcrh') ? 1 : 0) },
@@ -224,9 +224,9 @@ addTeam('warpcoven', {
     wcbr: '+1" to the Move stat of your Tzaangors until the next Ready step.',
   },
   UAX: {
-    wcpf: { to: a => ownOps(a.s), do: (a, o, x) => wcCast(a, o, 'pf', x, 'any of its defence dice can be re-rolled') },
-    wcrd: { to: a => foeOps(a.s, a.ctrl), do: (a, o, x) => wcCast(a, o, 'rd', x, 'it has to re-roll attack dice with a 6') },
-    wcal: { to: a => foeOps(a.s, a.ctrl), do: (a, o, x) => wcCast(a, o, 'al', x, 'Alight token') },
+    wcpf: { to: a => ownOps(a.s), do: (a, o, x) => lstCast(a, o, 'wcpf', x, 'any of its defence dice can be re-rolled') },
+    wcrd: { to: a => foeOps(a.s, a.ctrl), do: (a, o, x) => lstCast(a, o, 'wcrd', x, 'it has to re-roll attack dice with a 6') },
+    wcal: { to: a => foeOps(a.s, a.ctrl), do: (a, o, x) => lstCast(a, o, 'wcal', x, 'Alight token') },
     wcrr: {
       why: a => ((g().wcR || [])[a.s] === g().tp ? 'once per Turning Point' : ownOps(a.s).some(x => x.w < x.mw) ? '' : 'nobody is wounded'),
       to: a => ownOps(a.s).filter(x => x.w < x.mw),
@@ -271,11 +271,11 @@ addTeam('warpcoven', {
     { n: 'Shield', m: 's', r: 'd', op: ['wctw'], if: c => loHas(c.o).includes('Tzaangor blade & shield'), fx: { sv: 1 } },
     { n: 'Shield', m: 'f', r: 'ad', op: ['wctw'], wp: '^Tzaangor blade & shield', fx: { bl2: 1 } },
     { n: 'Herd Banner', m: 'sf', r: 'ad', op: WCTZ, if: c => (c.shoot ? !!c.side : true) && !!opTpl(c.s, 'wcti'), ask: 'it is visible to and within 3" of the Icon Bearer', self: ['wcti'], fx: { less: [3, 1, 0] } },
-    { n: 'Protected By Fate', m: 's', r: 'd', if: c => !!c.o && wcE(c.s, 'pf') === c.o.id, fx: { rr: ['wcpf', 'any'] } },
-    { n: 'Ravage Destiny', m: 's', r: 'd', if: c => !!c.x && wcE(c.s, 'rd') === c.x.id, fx: { f6: 1 } },
-    { n: 'Ravage Destiny', m: 'f', r: 'ad', if: c => !!c.x && wcE(c.s, 'rd') === c.x.id, fx: { f6: 1 } },
-    { n: 'Alight', m: 's', r: 'a', if: c => !!c.x && wcE(c.s, 'al') === c.x.id, fx: { wr: { cea: 1 } } },
-    { n: 'Alight', m: 'f', r: 'ad', if: c => !!c.x && wcE(c.s, 'al') === c.x.id, fx: { wr: { cea: 1 } } },
+    { n: 'Protected By Fate', m: 's', r: 'd', if: c => !!c.o && lstE(c.s, 'wcpf') === c.o.id, fx: { rr: ['wcpf', 'any'] } },
+    { n: 'Ravage Destiny', m: 's', r: 'd', if: c => !!c.x && lstE(c.s, 'wcrd') === c.x.id, fx: { f6: 1 } },
+    { n: 'Ravage Destiny', m: 'f', r: 'ad', if: c => !!c.x && lstE(c.s, 'wcrd') === c.x.id, fx: { f6: 1 } },
+    { n: 'Alight', m: 's', r: 'a', if: c => !!c.x && lstE(c.s, 'wcal') === c.x.id, fx: { wr: { cea: 1 } } },
+    { n: 'Alight', m: 'f', r: 'ad', if: c => !!c.x && lstE(c.s, 'wcal') === c.x.id, fx: { wr: { cea: 1 } } },
     { n: 'Mindburn', m: 's', r: 'd', if: c => wcBurnt(c), t: 'The Hit stat of the enemy operative is 1 worse', fx: { fhit: 1 } },
     { n: 'Mindburn', m: 'f', r: 'ad', if: c => wcBurnt(c), t: 'The Hit stat of the enemy operative is 1 worse', fx: { fhit: 1 } },
     { n: 'Aetherial Warding', m: 's', r: 'd', ploy: 1, fx: { shl: 1 } },
@@ -318,7 +318,7 @@ addTeam('warpcoven', {
   ],
   hints: [
     { n: 'Icon Bearer', op: ['wcri', 'wcti'], t: 'its APL counts as 1 higher for the control of a marker.' },
-    { n: 'Ravage Destiny', op: ['wcsd'], if: (a, o) => !!wcE(a.s, 'rd'), t: 'the APL of the selected enemy operative counts as 1 lower for the control of a marker.' },
+    { n: 'Ravage Destiny', op: ['wcsd'], if: (a, o) => !!lstE(a.s, 'wcrd'), t: 'the APL of the selected enemy operative counts as 1 lower for the control of a marker.' },
     { n: 'Master of the Immaterium', if: (a, o) => wcBn(o) === 'Master of the Immaterium', t: 'the distances of its PSYCHIC actions are 3" longer.' },
     { n: 'Sorcerous Automata', op: WCRU, if: a => !a.ca && !a.int && !wcSor(a.s).length, t: 'no friendly Sorcerer is left, −1 APL.' },
     { n: 'Savage Brutality', op: ['wctc'], if: (a, o) => wcSav(a, o), t: 'it can fight again now for free.' },
@@ -351,13 +351,7 @@ addTeam('warpcoven', {
     start: (a, o) => {
       if (!isWc(a.s) || !isTeamOp(o)) return;
       if (wcBn(o) === 'Mutant Appendage') a.misCr = 2;
-      /* the psychic actions of this operative end */
-      const E = (g().wcE || [])[a.s];
-      if (a.ca || a.int || !E) return;
-      a.wcE0 = JSON.parse(JSON.stringify(E));
-      Object.keys(E).forEach(k => E[k].by === o.id && delete E[k]);
     },
-    unact: a => a.wcE0 && (g().wcE[a.s] = a.wcE0),
     acted: o => o.tok && delete o.tok.wcmb,
     endtp: () => (g().wcD = null),
     d3: (a, o, q, r) => {
@@ -403,7 +397,7 @@ addTeam('warpcoven', {
   },
 });
 /* ================= CODE ================= */
-/* o.x.bn = Boon of Tzeentch ("Astral Bombardment: Firestorm" names the weapon);   G.wcE[s] = { pf, rd, al: { id target, by the Sorcerer } } psychic actions that last;
+/* o.x.bn = Boon of Tzeentch ("Astral Bombardment: Firestorm" names the weapon);   psychic actions that last (pf, rd, al): lstE in rules/shared-abilities;
    G.wcF[s] = { id, sk } Temporal Flux marker;   G.wcH[s], G.wcR[s] = Turning Point of Brayhorn, Reconstitution Ritual;   G.wcD[s] = [d1, d2] reserved dice, 0 = gone;
    G.wcN[s] = { tp, id, w } weapon lent with Psychic Cabal;   o.wcU = { tp, l } ranged weapons used in this Turning Point;   a.wcC = { u unique action | w weapon } borrowed;
    a.pair = activation of the second Tzaangor (Mutant Herd, core/engine: endAct);   a.wcau = no Sorcerer near;   a.fin = no more actions (Capricious Plan);   t.wcF[s] = number of the target for which a reserved dice was used */
@@ -413,23 +407,10 @@ const wcList = tpl => WCBN.flatMap(b => (b[0] === 'Astral Bombardment' && tpl ==
 const wcPsy = c => (c.w.x || []).includes('PSYCHIC');
 const wcSor = s => (g() ? ownOps(s).filter(o => WCSO.includes(o.tpl)) : []);
 const wcHorn = s => ((g() || {}).wcH || [])[s] === (g() || {}).tp && !!g();
-/* id of the operative on which the psychic action k of player s lasts; '' = none */
-const wcE = (s, k) => {
-  const x = (((g() || {}).wcE || [])[s] || {})[k],
-    by = x && opAt(s, x.by);
-  return by && !by.inc ? x.id : '';
-};
-const wcOn = (k, o) => [0, 1].some(s => isWc(s) && wcE(s, k) === o.id);
 const wcFlux = s => {
   const f = ((g() || {}).wcF || [])[s],
     o = f && opAt(s, f.id);
   return o && !o.inc ? f : null;
-};
-const wcCast = (a, o, k, x, t) => {
-  const G = g();
-  G.wcE = G.wcE || [{}, {}];
-  G.wcE[a.s][k] = { id: x.id, by: o.id };
-  return `${x.name}: ${t}`;
 };
 /* the enemy operative has the Mindburn token and is not injured already */
 const wcBurnt = c => !!c.x && tokUsed(c.x, 'wcmb') && !((c.side ? c.d.cond.injA : c.d.cond.injD) && !noInj(1 - c.side));
@@ -456,19 +437,10 @@ function wcPloy(s, n, back, a) {
     G.wcD[s] = back ? null : [d6(), d6()];
     if (!back) log(`${n}: reserved dice ${G.wcD[s].join(' and ')}`);
   }
-  if (n === 'All Is Dust' && a && a.atk && !a.atk.hand) wcCut(n, 'n', back);
+  if (n === 'All Is Dust' && a && a.atk && !a.atk.hand) cutDo(n, 'n', back);
   if (back || !a) return;
   if (n === 'Psychic Cabal') abPend('tm', s, n, '', { tq: 'wccb' });
   if (n === 'Capricious Plan') abPend('tm', s, n, '', { tq: 'wccp' });
-}
-/* one dice of the damage that is resolved now is lowered (dice/roller: rCut) */
-function wcCut(n, k, back) {
-  const i = atkVictimSide(),
-    F = (D().res || {}).f,
-    f = (D().fx = D().fx || {});
-  if (F) return void (back ? delete F.ct : (F.ct = [n, k]));
-  f.cut = f.cut || [null, null];
-  f.cut[i] = back ? null : [n, k, dOp(i).id];
 }
 /* ---------- questions ---------- */
 function wcPend(p, i) {
@@ -583,7 +555,7 @@ function wcClick(k, t) {
     if (!onceLeft(s, 'Arcane Robes')) return false;
     push();
     onceSet(s, 'Arcane Robes', 1);
-    wcCut('Arcane Robes', 'c');
+    cutDo('Arcane Robes', 'c');
     log(`${pname(s)}: Arcane Robes`);
     return true;
   }

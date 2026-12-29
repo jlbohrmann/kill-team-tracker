@@ -23,7 +23,7 @@ function nfireHtml() {
       nThreatBox() +
       `<div class="fcg">${ready(1)
         .map(o => nOpBtn(1, o, 'act'))
-        .join('')}</div>`;
+        .join('')}</div>` + hookS('pickQ', 1);
   } else if (ty === 'pick') {
     const L = dkForce(t) || G.ops[t].filter(o => !gone(o) && (o.nem ? (o.na || 0) < 2 : o.st === 'R'));
     const oth = G.ops[t].some(o => !gone(o) && !o.nem && o.st === 'R');
@@ -32,7 +32,7 @@ function nfireHtml() {
       return lock
         ? ffCard(t, o, '<button disabled>Activate</button>', '2nd activation only once all others are expended')
         : nOpBtn(t, o, 'act');
-    }).join('')}</div>`;
+    }).join('')}</div>` + hookS('pickQ', t);
     if (L.some(o => o.nem))
       h += `<p class="hint">${nvs() ? 'The Nemesis must activate twice per TP' : 'Your Nemesis activates twice per TP'}, the second time only once all other friendly operatives are expended. No more than 5AP and 12" of movement per TP in total.</p>`;
   } else if (ty === 'ca') {

@@ -98,13 +98,20 @@ function atkDevotion() {
   if (!o) return 'No target selected';
   if (!(o.tpl === 'mira' || (r && r.id == o.id))) return 'Only for the ORATOR or the Miraculist';
   if (d.mode === 'shoot' && (rl(d.aw, 'blast') || rl(d.aw, 'tor'))) return 'Not against Blast or Torrent';
-  return atkSwap().length ? '' : 'No other Sanctifier left';
+  return atkSwap('Unwavering Devotion').length ? '' : 'No other Sanctifier left';
 }
-const atkSwap = () => {
-  const d = D(),
-    r = frOrator(d.ds);
-  return alive(d.ds).filter(o => !o.res && !/^(conf|mira)$/.test(o.tpl) && !(r && r.id == o.id) && o.id != d.dop);
+/* ploys with which another operative takes the attack: name -> { t the condition, l(s) = the operatives of this player that can do it }; more of them come from the teams */
+const SWAP = {
+  'Unwavering Devotion': {
+    t: 'Another Sanctifier visible to and within 3" of',
+    l: s => {
+      const r = frOrator(s);
+      return alive(s).filter(o => !o.res && !/^(conf|mira)$/.test(o.tpl) && !(r && r.id == o.id));
+    },
+  },
 };
+const atkSwN = () => g().act.atk.sw || 'Unwavering Devotion';
+const atkSwap = n => SWAP[n || atkSwN()].l(D().ds).filter(o => o.id != D().dop);
 /* reason why the attack can't begin yet */
 function atkWhy() {
   const d = D();
@@ -354,7 +361,7 @@ function atkStage(t, d, fight) {
     else h += condHtml() + optHtml(1);
     return h + stratDice(d, !fight) + nDiceHtml() + pvHtml() + atkBtn(fight ? 'Roll the dice of both sides' : 'Roll attack dice', why);
   }
-  if (t.st === 'swap') return `<h4 class="ask">Unwavering Devotion: who takes the attack?</h4><p class="sm">Another Sanctifier visible to and within 3" of ${nm}.</p>${atkTgHtml(atkSwap().map(o => [d.ds, o]))}`;
+  if (t.st === 'swap') return `<h4 class="ask">${esc(atkSwN())}: who takes the attack?</h4><p class="sm">${esc(SWAP[atkSwN()].t)} ${nm}.</p>${atkTgHtml(atkSwap().map(o => [d.ds, o]))}`;
   if (t.st === 'more')
     return `<h4 class="ask">${atkTwin() ? (d.aw.x || []).find(x => /^(Twin|Salvo)/.test(x)) + ': shoot a second target?' : (detoOn() ? 'Detonate' : skyOn() ? 'Skytorch' : rl(d.aw, 'blast') ? 'Blast' : 'Torrent') + ': another operative hit?'}</h4><p class="sm">${esc(atkTwin() ? xrTxt((d.aw.x || []).find(x => /^(Twin|Salvo)/.test(x))) : skyOn() ? xrTxt('Skytorch') : detoOn() ? xrTxt('Detonate') : wrthOn() ? xrTxt('Wreathed') : rl(d.aw, 'blast') ? wrSay('blast', rl(d.aw, 'blast')) : wrSay('tor', rl(d.aw, 'tor')))}</p>${atkTgHtml(atkTargets())}<div class="row" style="margin-top:10px"><button class="pri" data-a="at-next">No other target</button></div>`;
   if (t.st === 'hot')

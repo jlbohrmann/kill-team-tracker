@@ -181,12 +181,13 @@ function evalAtk(side, dice) {
         ac.A +
         ' dice automatically a normal success',
     ]);
-  const tilt = eqDice('tilt', 1 - side),
+  const only6 = rName(1 - side, 'only6'),
+    tilt = eqDice('tilt', 1 - side) || only6,
     lt = tilt ? 0 : rl(w, 'leth'),
     lw = w.r.leth ? '' : strgLethal(w) ? strgOn() : nOn(side, 'crl') ? 'Close-range Lethality' : !side && zealOn() ? 'Zealous Persecution' : '', // where Lethal comes from
     rot = side ? dice.filter(x => cursed('b', x)).length : 0;
   let au = dice.filter(x => x.auto).length; // already retained as normal successes: Rending cannot retain them again
-  if (tilt) L.push(['Tilting Shields', 'Only results of 6 are critical successes']);
+  if (tilt) L.push([only6 || 'Tilting Shields', 'Only results of 6 are critical successes']);
   if (lt) L.push(lw ? [lw, 'Lethal ' + lt + '+: successes of ' + lt + '+ are critical'] : ['Lethal ' + lt + '+', 'Successes of ' + lt + '+ are critical']);
   if (d.mode === 'shoot' && !side && obsNow() && noObs() === 'Auspex') L.push(['Auspex', 'Target cannot be obscured']);
   if (side && d.mode === 'fight' && strgOn()) L.push([strgOn(), 'Resolves first']);
@@ -254,8 +255,10 @@ const condNow = () => (areaOn() ? Object.assign({}, D().cond, { cover: 'none', o
 function defPlan(A) {
   const d = D(),
     c = rvCover(condNow()),
-    r = Object.assign({}, d.aw.r, { seekl: rVal(0, 'nosl') ? 0 : rl(d.aw, 'seekl') }),
-    seek = r.seek || frDoused(),
+    r = Object.assign({}, d.aw.r, { seekl: rVal(1, 'fsl') || (rVal(0, 'nosl') ? 0 : rl(d.aw, 'seekl')) }),
+    sk = rl(d.aw, 'seek'),
+    fsl = rVal(1, 'fsl'),
+    seek = sk || frDoused(),
     L = [];
   const n0 = 3 + nXdef();
   let n = n0;
@@ -302,7 +305,7 @@ function defPlan(A) {
       L.push(['Not a valid target', 'Conceal order in cover cannot be shot' + (r.blast ? ', except as a further target of Blast' : '')]);
     } else
       L.push([
-        seek ? (r.seek ? 'Seek' : 'Seek (Doused token)') : r.seekl && c.cover === 'light' ? 'Seek Light' : 'Vantage',
+        seek ? (sk ? 'Seek' : 'Seek (Doused token)') : r.seekl && c.cover === 'light' ? (fsl ? rName(1, 'fsl') : 'Seek Light') : 'Vantage',
         'Conceal target can be selected despite cover, but keeps its cover save',
       ]);
   }
@@ -347,8 +350,10 @@ function defPlan(A) {
       L.push(st.l);
     }
   }
-  const own = n - cs - cc > 0 && nOn(1, 'doi') ? 1 : 0;
-  if (own) L.push([NALG.IMPERIUM[1], '1 defence dice is a normal success without rolling']);
+  /* nc1: only as long as there is no cover save */
+  const ownN = nOn(1, 'doi') ? NALG.IMPERIUM[1] : cs + cc === 0 ? rName(1, 'nc1') : '',
+    own = n - cs - cc > 0 && ownN ? 1 : 0;
+  if (own) L.push([ownN, '1 defence dice is a normal success without rolling']);
   return { n, cs, cc, own, roll: Math.max(0, n - cs - cc - own), L, valid, why, vimp, pr };
 }
 function clsSave(v, sv, c5) {
@@ -431,13 +436,13 @@ function resolveShot(A, ds, P) {
       return r >= dr[2] ? v - 1 : v;
     });
   }
-  /* All Is Dust, Arcane Robes: one dice inflicts 1 damage, or Normal instead of Critical Dmg */
+  /* All Is Dust, Arcane Robes, Shield Flare: one dice inflicts 1 damage, Normal instead of Critical Dmg, or nothing */
   const ct = rCut(1),
     cn = best.remC - noC,
-    ci = !ct ? -1 : ct[1] === 'c' ? (cn > 0 && cd > nd ? 0 : -1) : inst.findIndex((v, i) => i >= cn && v === Math.max(1, ...inst.slice(cn)) && v > 1);
+    ci = !ct ? -1 : ct[1] === 'c' ? (cn > 0 && cd > nd ? 0 : -1) : inst.findIndex((v, i) => i >= cn && v === Math.max(0, ...inst.slice(cn)) && v > (ct[1] === 'z' ? 0 : 1));
   if (ci >= 0) {
-    const v = ct[1] === 'c' ? Math.min(inst[ci], nd) : 1;
-    L.push(`${ct[0]}: one attack dice inflicts ${v} instead of ${inst[ci]} damage`);
+    const v = ct[1] === 'c' ? Math.min(inst[ci], nd) : ct[1] === 'z' ? 0 : 1;
+    L.push(v ? `${ct[0]}: one attack dice inflicts ${v} instead of ${inst[ci]} damage` : `${ct[0]}: the ${inst[ci]} damage of one attack dice is ignored`);
     inst[ci] = v;
   }
   /* Boons of Damnation: one dice that inflicts 3 or more damage inflicts less */
@@ -1032,8 +1037,8 @@ function onDiceClick(a, t) {
       }
       /* All Is Dust, Arcane Robes (F.ct = used for this strike) */
       const ct = F.ct || (FRM && !(F.ctu || [])[o] && rCut(o));
-      if (ct && ct[1] === t0.k && dm > 0) {
-        const v = ct[1] === 'c' ? Math.min(dm, strikeDm(F, s, { k: 'n' }).dm) : 1;
+      if (ct && (ct[1] === 'z' ? 'n' : ct[1]) === t0.k && dm > 0) {
+        const v = ct[1] === 'c' ? Math.min(dm, strikeDm(F, s, { k: 'n' }).dm) : ct[1] === 'z' ? 0 : 1;
         if (v < dm) {
           rem.push(`${ct[0]}: ${v} instead of ${dm} damage.`);
           (F.ctu = F.ctu || [0, 0])[o] = 1;

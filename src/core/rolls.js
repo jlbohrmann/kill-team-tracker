@@ -152,8 +152,8 @@ function d3Html(lab, k, o) {
     .map(v => `<button class="mini" data-a="d3" data-k="${esc(k)}" data-v="${v}" ${o.dis ? 'disabled' : ''}>${v}</button>`)
     .join('')}</div>`;
 }
-/* rolls an activation is waiting for: a.d3s = [{k, lab, n, s, id}] */
-const d3Act = a => (a.d3s || []).map((x, i) => d3Html(esc(x.lab), 'act|' + i, { n: x.n })).join('');
+/* rolls an activation is waiting for: a.d3s = [{k, lab, n, d, s, id}], d: 6 = D6 */
+const d3Act = a => (a.d3s || []).map((x, i) => d3Html(esc(x.lab), 'act|' + i, { n: x.n, d: x.d })).join('');
 function d3Add(a, x) {
   a.d3s = (a.d3s || []).concat(x);
 }
@@ -166,7 +166,7 @@ function onD3(k, v) {
     n = (q && q.n) || (hp && harmDn(hp)) || 1;
   let r = +v || 0;
   if (!r && p[0] === 'syn') r = d6();
-  if (!r) for (let i = 0; i < n; i++) r += hp && HARM[hp.h].d === 6 ? d6() : d3();
+  if (!r) for (let i = 0; i < n; i++) r += (hp && HARM[hp.h].d === 6) || (q && q.d === 6) ? d6() : d3();
   push();
   if (p[0] === 'crit') {
     S.cfg.crit = PK().crit[r - 1][0];

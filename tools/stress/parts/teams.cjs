@@ -445,6 +445,8 @@ Object.entries({
   'nemesis-claw': ['nightlords', 'Nemesis Claw'],
   murderwing: ['murderwing', 'Murderwing'],
   warpcoven: ['warpcoven', 'Warpcoven'],
+  'canoptek-circle': ['canoptek', 'Canoptek Circle'],
+  'hierotek-circle': ['hierotek', 'Hierotek Circle'],
 }).forEach(([k, [f, n]]) => (GROUPS[k] = [require(`../stories/${f}.cjs`)(HELP), 'stories about the ' + n]));
 module.exports.parts = Object.entries(GROUPS).map(([g, [stories, what]]) => ({
   name: 'teams ' + g,
