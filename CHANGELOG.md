@@ -2,6 +2,21 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v61 (2026-12-29)
+- Artifact version: `1798554360-412e`
+- Artifact SHA-256: `284da0529d69d1fc…`
+- Activation: the answers about control range say what the order and the weapons really allow (Conceal: no Charge, Shoot only with Silent weapons). Obsessive Bloodlust no longer offers its free Charge with a Conceal order. Free actions of operatives in play keep their order.
+
+## v60 (2026-12-29)
+- Artifact version: `1798553672-ed49`
+- Artifact SHA-256: `e3cd6d6bf840611c…`
+- Question about Medic! and similar rules: the buttons for real dice stand apart from the main button, all in line
+
+## v59 (2026-12-29)
+- Artifact version: `1798533370-5fe9`
+- Artifact SHA-256: `e3bb2dc8676a311c…`
+- NPOs: weapons are selected for each NPO like for a kill team, with the official limits (1 in 3, 1 in 5) and a note when the selection is not legal; also for reinforcements. In the battle an NPO has only these weapons, and its behaviour follows them
+
 ## v58 (2026-12-29)
 - Artifact version: `1798519166-a39c`
 - Artifact SHA-256: `393d3a375cc46ad9…`

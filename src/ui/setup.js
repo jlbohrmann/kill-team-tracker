@@ -72,7 +72,7 @@ function npoBox() {
      const n = C.npo.filter(x => x.card === k).length;
      return `<div class="nadd ${n ? 'on' : ''}"><div class="nn"><b>${esc(c[0])}</b>${ib('dcn|' + k, 'Datacard of ' + c[0])}</div><div class="ns">${c[4]} wounds</div><div class="nc"><button data-a="nadd" data-d="1" data-k="${k}" aria-label="Remove one ${esc(c[0])}" ${n ? '' : 'disabled'}>−</button><b>${n}</b><button data-a="nadd" data-k="${k}" aria-label="Add one ${esc(c[0])}">+</button></div></div>`;
    })
-   .join('')}</div>${npoNames(C.npo.map(n => [n.name, NPOC[n.card][0]]), 'data-f="nn"')}</div>`;
+   .join('')}</div>${nloHtml()}${npoNames(C.npo.map((n, j) => [n.name, nloNm(nloSel().map(x => x.slice(0, 2)), j)]), 'data-f="nn"')}</div>`;
 }
 /* own names for single NPOs, folded because hardly anybody needs them. l = [[name, type], ..] */
 const npoNames = (l, f) =>
@@ -110,7 +110,9 @@ function suInfo(r) {
   if (r[1] === 'map') return { t: 'Maps', s: 'Killzone ' + esc(kz.n), h: mapNote() + `${srcLine(S.cfg.kz)}` };
   if (r[1] === 'lo')
     return { t: 'Selecting weapons', s: 'Setup', h: '<p>Some operatives carry weapons that you choose with the kill team. The lists only offer what the datacard allows; the second choice depends on the first one. In the battle the operative has exactly these weapons.</p><p>Without a choice the dice helper offers all its weapons, and the selection is marked as incomplete.</p>' };
-  if (r[1] === 'npo') return { t: 'NPOs', s: 'Joint Ops', h: "<p>The total wounds of all NPOs cannot exceed the mission's cap. Brawlers rush into melee, Marksmen shoot from cover.</p>" };
+  if (r[1] === 'nlo')
+    return { t: 'Weapons of the NPOs', s: 'Setup', h: '<p>Each NPO has the weapons that its datacard allows. The list offers exactly these, and in the battle the NPO has only what you selected. Its behaviour changes with the weapon where the datacard says so.</p><p><b>1 in 3</b> or <b>1 in 5</b>: only so many NPOs with the same datacard can have a special weapon. The app counts complete groups, so 1 in 5 means one with five, two with ten. Reinforcements count together with all NPOs that were set up in this battle.</p><p>A selection above a limit gets a note. The game can start all the same.</p>' };
+  if (r[1] === 'npo') return { t: 'NPOs', s: 'Joint Ops', h: "<p>The total wounds of all NPOs cannot exceed the mission's cap. Brawlers rush into melee, Marksmen shoot from cover.</p><p>For a harder or easier game, the rules let you raise or lower the cap.</p>" };
   if (r[1] === 'pts') return { t: 'NPOs and points', s: 'Nemesis Joint Ops', h: '<p>NPOs that cost more than the points left cannot be added. Unspent points go into the reinforcement pool.</p><p>For a harder or easier game, start with one point more or less and add one point more or less for each reinforcement.</p>' };
   if (r[1] === 'team' && p)
     return {

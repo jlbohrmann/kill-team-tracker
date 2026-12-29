@@ -149,7 +149,10 @@ function abPendHtml() {
   if (p.k === 'harm') return box(harmHtml(p, i));
   if (p.k === 'last') return box(lastAsk(p, i));
   if (p.k === 'tm') return box(hook1('pend', p, i));
-  if (p.k === 'dkm') return box(`<h3 style="color:${col(p.s)}">${esc(pname(p.s))}: use ${esc(p.n)}?${nib(p.n, p.s)}</h3><p class="sm">${esc(p.txt)}</p><div class="row"><button class="pri" data-a="f:pend" data-i="${i}">Use ${esc(p.n)}${p.d3 ? ', roll D3' : ''}</button>${p.d3 ? [1, 2, 3].map(n => `<button class="mini" data-a="f:pend" data-i="${i}" data-v="${n}">${n}</button>`).join('') : ''}${no('No')}</div>`);
+  if (p.k === 'dkm') {
+    const use = `<button class="pri" data-a="f:pend" data-i="${i}">Use ${esc(p.n)}${p.d3 ? ', roll D3' : ''}</button>`;
+    return box(`<h3 style="color:${col(p.s)}">${esc(pname(p.s))}: use ${esc(p.n)}?${nib(p.n, p.s)}</h3><p class="sm">${esc(p.txt)}</p>${p.d3 ? `<div class="d3b">${use}<span class="sm mut">or real dice:</span>${[1, 2, 3].map(n => `<button class="mini" data-a="f:pend" data-i="${i}" data-v="${n}">${n}</button>`).join('')}</div><div class="row">${no('No')}</div>` : `<div class="row">${use}${no('No')}</div>`}`);
+  }
   if (p.k === 'op' || p.k === 'opr') return box(opPendHtml(p));
   if (p.k === 'ploy') {
     const x = S.cfg.p[p.s].ploys.find(y => y.n === p.n);

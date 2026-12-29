@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Kill Team">
-<meta name="kt-app-version" content="v58 · 1798519166-a39c · 2026-12-29">
+<meta name="kt-app-version" content="v61 · 1798554360-412e · 2026-12-29">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -396,8 +396,8 @@ body{padding-bottom:env(safe-area-inset-bottom)}
     <button data-x="import">Load backup…</button>
     <input type="file" id="x-file" accept="application/json,.json" hidden>
     <p id="x-msg">Saves the current game, setup, rosters, ploys and saved weapons as a file.</p>
-    <p class="vv">Version v58</p>
-    <p>Claude 1798519166-a39c · Build 2026-12-29</p>
+    <p class="vv">Version v61</p>
+    <p>Claude 1798554360-412e · Build 2026-12-29</p>
     <p id="x-ver"></p>
   </div></details>
 </div></header>
@@ -3155,7 +3155,7 @@ const tdOf = s => {
 };
 const tplOf = (s, o) => {
   if (o && o.tpx) return o.tpx;
-  if (o && o.card) return npoTpl(o.card);
+  if (o && o.card) return npoTpl(o.card, o.lo);
   const t = tdOf(s);
   return t && o && o.tpl ? t.ops.find(x => x.k === o.tpl) : null;
 };
@@ -3240,7 +3240,7 @@ const NPOC = {
   hb: ['Heavy, Brawler', 3, 6, '3+', 14, 'B'],
   hm: ['Heavy, Marksman', 3, 6, '3+', 14, 'M'],
 };
-/* their weapons and rules (Core Book, Joint Ops): {wp: as in TD, x: note, two: action that is possible twice per activation} */
+/* their weapons and rules (Core Book, Joint Ops): {wp: as in TD, x: note, two: action that is possible twice per activation, lo: loadouts (ui/npo-loadouts)} */
 const NPOW = {
   tb: { wp: [['Blades', 'M', 4, 4, 3, 4, 'Ceaseless']] },
   tm: {
@@ -3250,6 +3250,10 @@ const NPOW = {
       ['Knife', 'M', 3, 4, 2, 3, ''],
     ],
     x: 'Only 1 in 3 Troopers (Marksman) can have the Special weapon.',
+    lo: [
+      ['Firearm + Knife', 0],
+      ['Special weapon + Knife', 3, 'a special weapon'],
+    ],
   },
   ub: { wp: [['Blades', 'M', 4, 4, 4, 5, 'Ceaseless']] },
   wm: {
@@ -3269,10 +3273,10 @@ const NPOW = {
   },
 };
 /* the same datacard in the form of an operative of a kill team (TD), for the dice helper and the cards */
-const npoTpl = k => {
+const npoTpl = (k, lo) => {
   const c = NPOC[k],
     w = NPOW[k];
-  return c ? { k: 'npo', n: c[0], apl: c[1], mv: c[2], sv: parseInt(c[3], 10), w: c[4], wp: w.wp, opt: w.x || '', ab: [] } : null;
+  return c ? { k: 'npo', n: c[0], apl: c[1], mv: c[2], sv: parseInt(c[3], 10), w: c[4], wp: lo ? nloWps(k, lo.join(' + '), w.wp) : w.wp, opt: lo ? '' : w.x || '', ab: [] } : null;
 };
 const BEH = {
   B: {
@@ -3734,13 +3738,13 @@ function total(s) {
 /* an NPO of the Joint Ops as it enters the battle; reinforcements come back the same way, without tokens or effects */
 const npoNew = n => {
   const c = NPOC[n.card];
-  return { id: n.id, name: n.name || c[0], w: c[4], mw: c[4], apl: c[1], beh: c[5], card: n.card, order: 'C', st: 'R', ca: false, inc: false };
+  return { id: n.id, name: n.name || c[0], w: c[4], mw: c[4], apl: c[1], beh: c[5], card: n.card, order: 'C', st: 'R', ca: false, inc: false, lo: n.lo ? loSplit([].concat(n.lo)) : undefined };
 };
 function startGame() {
   if (nem()) return nStartGame();
   const C = S.cfg;
   const mk = s => {
-    if (s == 1 && pve()) return C.npo.map(npoNew);
+    if (s == 1 && pve()) return C.npo.map((n, j) => npoNew(Object.assign({}, n, { name: nloNm(nloSel(), j) })));
     const td = TD[C.p[s].team];
     return C.p[s].roster.map(r => ({
       id: r.id,
@@ -4999,7 +5003,7 @@ function opStats(s, o) {
     a = g().act,
     m = t && t.mv ? moveNow(s, o, t.mv) : 0,
     mv = m ? (m === t.mv ? m + '"' : `<b class="${m < t.mv ? 'bad' : ''}">${m}"</b>`) : '';
-  return [o.nem ? 'Control ' + o.nem.ctl : 'APL ' + frApl(a && a.id == o.id ? a : { s, acts: [] }, o), mv ? 'Move ' + mv : '', t && t.sv ? 'Save ' + t.sv + '+' : '', o.beh ? esc(behOf(o.beh).n) : '', o.ca ? 'Counteract used' : '']
+  return [o.nem ? 'Control ' + o.nem.ctl : 'APL ' + frApl(a && a.id == o.id ? a : { s, acts: [] }, o), mv ? 'Move ' + mv : '', t && t.sv ? 'Save ' + t.sv + '+' : '', o.beh ? esc(behOf(o.beh).n) : '', o.beh && o.lo ? esc(o.lo.join(', ')) : '', o.ca ? 'Counteract used' : '']
     .filter(Boolean)
     .map(x => `<span>${x}</span>`)
     .join('');
@@ -5085,8 +5089,18 @@ function crWhy(a, o, k) {
   return '';
 }
 const CRAFTER = { rep: 0, dash: 0, fb: 0, 'ua:das': 0, 'ua:sky': 0, chg: 1, free: null };
-const crAsk = o =>
-  `<div class="crq"><h4 class="ask">Is an enemy operative within control range (1") of ${esc(o.name)}?</h4><div class="fch2"><button data-a="at-cr" data-v="0"><b>No</b><span>It can move and shoot.</span></button><button data-a="at-cr" data-v="1"><b>Yes</b><span>It can fight or fall back.</span></button></div></div>`;
+/* what the answer v (0 = no, 1 = yes) allows, taken from the real limits: order, weapons, AP, rules of the team */
+function crCan(a, o, v) {
+  const L = actsNow(Object.assign({}, a, { cr: v }), o),
+    can = k => L.some(x => x.k === k && !x.w),
+    conc = k => L.some(x => x.k === k && /^Conceal/.test(x.w)),
+    and = (l, w) => (l.length > 1 ? l.slice(0, -1).join(', ') + ` ${w} ` : '') + l[l.length - 1],
+    yes = [(can('rep') || can('dash')) && 'move', can('fgt') && 'fight', can('fb') && 'fall back', can('chg') && 'charge', can('sht') && 'shoot' + (o.order === 'C' ? ' (only Silent weapons)' : '')].filter(Boolean),
+    no = v ? [] : [conc('chg') && 'charge', conc('sht') && 'shoot'].filter(Boolean);
+  return (yes.length ? `It can ${and(yes, v ? 'or' : 'and')}` : 'It cannot ' + (v ? 'fight or fall back' : 'move, charge or shoot') + ' now') + (yes.length && no.length ? `, but not ${and(no, 'or')} (${ORDN[o.order]} order)` : '') + '.';
+}
+const crAsk = (a, o) =>
+  `<div class="crq"><h4 class="ask">Is an enemy operative within control range (1") of ${esc(o.name)}?</h4><div class="fch2"><button data-a="at-cr" data-v="0"><b>No</b><span>${crCan(a, o, 0)}</span></button><button data-a="at-cr" data-v="1"><b>Yes</b><span>${crCan(a, o, 1)}</span></button></div></div>`;
 /* what an operative still has to do before its next action: '' = nothing */
 function actOpen(a, o) {
   const G = g();
@@ -5146,7 +5160,7 @@ function actBody(a, o, npoTxt, mid) {
   h += plAsk();
   if (a.endQ) return h + endAsk(a, o, X.apl - ap);
   if (a.int && ap) return h + lastBtn(o, 1);
-  if (a.cr == null) h += crAsk(o);
+  if (a.cr == null) h += crAsk(a, o);
   else {
     h += `<p class="sm asum"><span>Enemy within control range (1"): <b>${a.cr ? 'yes' : 'no'}</b></span><button class="mini" data-a="at-cr">Change</button></p>${npoSelf(a, o) ? '' : `<h4 class="ask">${a.acts.length ? 'Next action' : 'First action'} of ${esc(o.name)}</h4>`}`;
     h += (npoSelf(a, o) ? npoHtml(a, o) : actsHtml(a, o)) + mineHtml(a, o) + escHtml(a, o) + (mid || '');
@@ -5505,6 +5519,7 @@ function onActClick(k, t) {
   const o = actOp();
   switch (k) {
     case 'ord':
+      if (ordKeep(a)) return false;
       push();
       a.ok = 0;
       return true;
@@ -6311,10 +6326,12 @@ function actWhy(a, o, k, c, apl, twice) {
 const caAP = a => (a.wr ? 2 : 1);
 /* the order is chosen before the first action */
 const orderLocked = a => a.acts.some(x => !x[3]);
+/* a free action that a rule allows an operative in play (tmFree): it keeps its order. Only an incapacitated one may change it */
+const ordKeep = a => !!a.int && !!LASTACT[a.int.n].live;
 /* step "order" of an activation; afterwards one line, changeable until the first action */
 function orderHtml(a, o) {
   if (a.ok)
-    return `<p class="sm asum"><span>Order: ${ordSym(o.order)} <b>${ORDN[o.order]}</b></span>${orderLocked(a) || (o.nem && o.nem.tower) ? '' : '<button class="mini" data-a="at-ord">Change</button>'}</p>`;
+    return `<p class="sm asum"><span>Order: ${ordSym(o.order)} <b>${ORDN[o.order]}</b></span>${orderLocked(a) || ordKeep(a) || (o.nem && o.nem.tower) ? '' : '<button class="mini" data-a="at-ord">Change</button>'}</p>`;
   if (npoSelf(a, o)) return npoOrderHtml(a, o);
   const b = (v, t) => `<button data-a="order" data-v="${v}"><b>${ordSym(v)} ${ORDN[v]}</b><span>${t}</span></button>`;
   return `<h4 class="ask">Which order does ${esc(o.name)} get?</h4><div class="fch2">${b('E', a.int ? 'All actions allowed.' : 'All actions allowed, can counteract later.')}${b('C', a.int ? 'No Charge, no Shoot (except Silent weapons).' : 'No Charge, no Shoot (except Silent weapons), no counteraction. Not a valid target while in cover.')}</div><p class="hint">${a.int ? '' : 'It applies until the next activation. '}Now: ${ORDN[o.order]}.</p>`;
@@ -6380,8 +6397,9 @@ function npoList(a, o) {
     K = behKeys(o.beh),
     now = actsNow(a, o),
     no = a.no && a.no.n === a.acts.length ? a.no.l : [];
-  return B.acts.map((t, i) => {
-    const x = now.find(y => y.k === K[i]);
+  return nloOrder(o, B.acts.length).map(i => {
+    const t = B.acts[i],
+      x = now.find(y => y.k === K[i]);
     return { i, t, k: K[i], x, w: x ? x.w : 'not possible', no: no.includes(i) };
   });
 }
@@ -6808,8 +6826,11 @@ function frActF(a, o) {
   let h = '';
   const s = a.s,
     n = [];
-  if (astartes(s) && !tdOf(s).ast.fgt && !a.ca && isTeamOp(o) && astTwo(s, o)) n.push(`<b>${esc(tdOf(s).ast.n || 'Astartes')}:</b> can perform two Shoot or two Fight actions.${tdOf(s).ast.t ? ` One of two Shoot actions needs ${esc(tdOf(s).ast.t)}.` : ''}${tdOf(s).ast.say ? ' ' + esc(tdOf(s).ast.say) : ''}`);
-  if (ctO(s, o, 'Mobile')) n.push('<b>Mobile:</b> Fall Back costs 1 less AP; can Charge while within control range of an enemy operative.');
+  /* with a Conceal order only what it can really do: no Charge, Shoot only with Silent weapons */
+  const hid = o.order === 'C',
+    sh = !hid || wpsOf(s, o).some(x => x[1] === 'R' && /\bSilent\b/.test(x[6] || ''));
+  if (astartes(s) && !tdOf(s).ast.fgt && !a.ca && isTeamOp(o) && astTwo(s, o)) n.push(`<b>${esc(tdOf(s).ast.n || 'Astartes')}:</b> can perform ${sh ? 'two Shoot or ' : ''}two Fight actions.${sh && tdOf(s).ast.t ? ` One of two Shoot actions needs ${esc(tdOf(s).ast.t)}.` : ''}${sh && tdOf(s).ast.say ? ' ' + esc(tdOf(s).ast.say) : ''}`);
+  if (ctO(s, o, 'Mobile')) n.push(`<b>Mobile:</b> Fall Back costs 1 less AP${hid ? '' : '; can Charge while within control range of an enemy operative'}.`);
   if (ctO(s, o, 'Resolute')) n.push('<b>Resolute:</b> changes to its APL stat are ignored.');
   if (isT(s, 'sanctifiers') && !a.ca) {
     const r = frOrator(s);
@@ -6981,6 +7002,8 @@ function uaTargets(a, o, k) {
   if (k === 'sig') return dkOps(s).filter(x => x.id != o.id);
   return hookL('uaT', a, o, k);
 }
+/* Obsessive Bloodlust: it is a Charge action, so not with a Conceal order */
+const obCan = (a, o) => o.tpl === 'asp' && o.order !== 'C' && !a.cr && a.acts.length && sameAct(a.acts[a.acts.length - 1][0], 'fgt') && (g().obTP || {})[a.s] !== g().tp;
 function abActHtml(a, o) {
   const t = tplOf(a.s, o);
   let h = heroHtml(a.s);
@@ -6988,7 +7011,7 @@ function abActHtml(a, o) {
     G = g();
   const B = [];
   /* right after a Fight action, if no enemy operative is within control range any more */
-  if (o.tpl === 'asp' && !a.cr && a.acts.length && sameAct(a.acts[a.acts.length - 1][0], 'fgt') && (G.obTP || {})[s] !== G.tp)
+  if (obCan(a, o))
     B.push(`<button data-a="f:ob">Obsessive Bloodlust: free Charge (max. 2")</button>`);
   if (B.length) h += `<div class="row" style="margin:0 0 8px">${B.join('')}</div>`;
   if (t && t.ab && t.ab.length)
@@ -7086,7 +7109,10 @@ function abPendHtml() {
   if (p.k === 'harm') return box(harmHtml(p, i));
   if (p.k === 'last') return box(lastAsk(p, i));
   if (p.k === 'tm') return box(hook1('pend', p, i));
-  if (p.k === 'dkm') return box(`<h3 style="color:${col(p.s)}">${esc(pname(p.s))}: use ${esc(p.n)}?${nib(p.n, p.s)}</h3><p class="sm">${esc(p.txt)}</p><div class="row"><button class="pri" data-a="f:pend" data-i="${i}">Use ${esc(p.n)}${p.d3 ? ', roll D3' : ''}</button>${p.d3 ? [1, 2, 3].map(n => `<button class="mini" data-a="f:pend" data-i="${i}" data-v="${n}">${n}</button>`).join('') : ''}${no('No')}</div>`);
+  if (p.k === 'dkm') {
+    const use = `<button class="pri" data-a="f:pend" data-i="${i}">Use ${esc(p.n)}${p.d3 ? ', roll D3' : ''}</button>`;
+    return box(`<h3 style="color:${col(p.s)}">${esc(pname(p.s))}: use ${esc(p.n)}?${nib(p.n, p.s)}</h3><p class="sm">${esc(p.txt)}</p>${p.d3 ? `<div class="d3b">${use}<span class="sm mut">or real dice:</span>${[1, 2, 3].map(n => `<button class="mini" data-a="f:pend" data-i="${i}" data-v="${n}">${n}</button>`).join('')}</div><div class="row">${no('No')}</div>` : `<div class="row">${use}${no('No')}</div>`}`);
+  }
   if (p.k === 'op' || p.k === 'opr') return box(opPendHtml(p));
   if (p.k === 'ploy') {
     const x = S.cfg.p[p.s].ploys.find(y => y.n === p.n);
@@ -7364,7 +7390,7 @@ function onFrClick(k, t) {
       return !!G.act && onTst(k, t, G.act);
     case 'ob': {
       const o = ao();
-      if (!o) return false;
+      if (!o || !obCan(G.act, o)) return false;
       push();
       (G.obTP = G.obTP || {})[G.act.s] = G.tp;
       G.act.obl = G.act.acts.length;
@@ -13467,6 +13493,55 @@ const NPOD = {
   ],
   hormagaunt: ['TYRANID', 'Hormagaunt', 2, 6, 5, 7, 1, 'nB', null, [['Scything talons', 'M', 4, 3, 3, 4, '']], '', [], '28mm'],
 };
+/* Weapon options of the datacards, the usual weapons first: [weapons, only 1 in n can have it, name of the group that shares the limit, other behaviour].
+   Datacards that are not listed have no choice. Explained in ui/npo-loadouts */
+const nloSp = (n, group, second, l, beh) => l.map(w => [second ? w + ' + ' + second : w, n, group, beh]);
+const NLO = {
+  guardian: [
+    ['Shuriken catapult + Fists', 0],
+    ['Shuriken pistol + Sword', 0, '', 'nBT'],
+    ...nloSp(5, 'a flamer or fusion gun', 'Fists', ['Flamer', 'Fusion gun']),
+    ['Shuriken pistol + Power weapon', 5, 'a power weapon', 'nBT'],
+  ],
+  wych: [['Splinter pistol + Hekatarii blade', 0], ...nloSp(3, 'a special melee weapon', '', ['Hydra gauntlets', 'Razorflails', 'Shardnet & impaler'], 'nB')],
+  kabalite: [['Splinter rifle + Array of blades', 0], ...nloSp(5, 'a special weapon', 'Array of blades', ['Blaster', 'Dark lance', 'Shredder', 'Splinter cannon'])],
+  legionary: [
+    ['Boltgun + Fists', 0],
+    ['Bolt pistol + Chainsword', 0],
+    ...nloSp(5, 'a special weapon', 'Fists', ['Flamer', 'Heavy bolter', 'Meltagun', 'Missile launcher', 'Plasma gun', 'Reaper chaincannon'], 'nG'),
+  ],
+  cadian: [['Lasgun + Bayonet', 0], ...nloSp(3, 'a special weapon', 'Bayonet', ['Flamer', 'Grenade launcher', 'Meltagun', 'Plasma gun'])],
+  sister: [['Boltgun + Fists', 0], ...nloSp(5, 'a special weapon', 'Fists', ['Flamer', 'Heavy bolter', 'Heavy flamer', 'Meltagun', 'Multi-melta', 'Storm bolter'])],
+  intercessor: [
+    ['Bolt rifle + Fists', 0],
+    ['Heavy bolt pistol + Chainsword', 0, '', 'nBT'],
+  ],
+  hearthkyn: [
+    ['Autoch-pattern bolter + Fists', 0],
+    ['Ion blaster + Fists', 0],
+    ...nloSp(5, 'a special weapon', 'Fists', ['EtaCarn plasma beamer', 'HYLas auto rifle', 'HYLas rotary cannon', 'L7 missile launcher', 'Magna rail rifle']),
+  ],
+  thunderkyn: nloSp(0, '', 'Fists', ['Bolt cannon', 'Graviton blast cannon', 'SP conversion beamer']),
+  nwarrior: nloSp(0, '', 'Combat attachment', ['Gauss flayer', 'Gauss reaper']),
+  lychguard: nloSp(0, '', '', ['Hyperphase sword & dispersion shield', 'Warscythe']),
+  boy: [['Slugga + Choppa', 0], ['Shoota + Fists', 0], ...nloSp(5, 'a special weapon', 'Fists', ['Big shoota', 'Rokkit launcha'], 'nG')],
+  nob: [
+    ['Kustom shoota + Big choppa', 0],
+    ['Kustom shoota + Power klaw', 0],
+  ],
+  firewarrior: nloSp(0, '', 'Gun butt', ['Pulse rifle', 'Pulse blaster']),
+  stealth: [['Burst cannon + Fists', 0], ...nloSp(3, 'a fusion blaster', 'Fists', ['Fusion blaster'])],
+  neophyte: [
+    ['Autogun + Gun butt', 0],
+    ['Shotgun + Gun butt', 0],
+    ...nloSp(3, 'a special weapon', 'Gun butt', ['Flamer', 'Grenade launcher', 'Heavy stubber', 'Mining laser', 'Seismic cannon', 'Webber']),
+  ],
+  acolyte: [
+    ['Autopistol + Cult claws & knife', 0],
+    ['Heavy mining tool', 3, 'a special weapon', 'nB'],
+    ...nloSp(3, 'a special weapon', 'Cult claws & knife', ['Demolition charge', 'Hand flamer']),
+  ],
+};
 /* the fixed NPOs of the Ambull and Archivist packs */
 const NFIX = {
   ambull: {
@@ -14273,9 +14348,10 @@ function fixOp(k, x) {
     x || {},
   );
 }
-function npoOp(k, alt, name) {
+/* lo = its loadout (ui/npo-loadouts); without one (older saved games) it has all weapons of the datacard, alt = the other behaviour */
+function npoOp(k, alt, name, lo) {
   const d = NPOD[k];
-  return {
+  const o = {
     id: uid(),
     name: name || d[1],
     w: d[5],
@@ -14290,6 +14366,7 @@ function npoOp(k, alt, name) {
     tok: {},
     tpx: { k: 'npo', apl: d[2], mv: d[3], sv: d[4], wp: d[9].map(w => w.slice(0, 7)), ab: d[11], opt: d[10] },
   };
+  return lo ? nloArm(o, lo) : o;
 }
 function nBudget() {
   const C = nC(),
@@ -14696,7 +14773,7 @@ const NBOX = [
   { k: 'doi', s: '1', if: o => nAlg(o) === 'IMPERIUM', n: NALG.IMPERIUM[1], t: 'it is wholly within its own territory (one defence dice is a normal success without rolling)' },
   { k: 'shd', s: '1', f: '01', ask: 1, if: o => nemHas(o, 'shielded') && !o.shdU, n: 'Shielded', t: 'ignore the damage of one attack dice (once per battle)' },
   { k: 'sf3', s: '1', if: o => nAb(o, 'Stealth Field') && o.order === 'C' && !atkFar(), n: 'Stealth Field', t: 'the shooter is within 3" (from further away it is not visible while it has a Conceal order)' },
-  { k: 'wsc', s: '1', keep: 1, if: o => nAb(o, 'Shield') && rl(D().aw, 'prc') === 1, n: 'Shield', t: 'it carries a warscythe instead, so Piercing 1 works as usual' },
+  { k: 'wsc', s: '1', keep: 1, if: o => nAb(o, 'Shield') && !o.lo && rl(D().aw, 'prc') === 1, n: 'Shield', t: 'it carries a warscythe instead, so Piercing 1 works as usual' },
 ];
 const nBoxFits = (b, side, o) => ((D().mode === 'shoot' ? b.s : b.f) || '').includes(side) && b.if(o);
 const nBoxV = (b, side, o) => !!(b.keep ? o.nbx || {} : dOpt(side))[b.k];
@@ -14856,7 +14933,7 @@ function nStartGame() {
     o1 = C.nnpo.map(n => {
       const d = NPOD[n.k];
       cnt[n.k] = (cnt[n.k] || 0) + 1;
-      return npoOp(n.k, n.b, n.name || d[1] + ' ' + cnt[n.k]);
+      return npoOp(n.k, n.b, n.name || d[1] + ' ' + cnt[n.k], n.lo);
     });
     if (nemOn(1)) o1.push(nemOp(nemGet(1), true));
   } else {
@@ -15374,7 +15451,7 @@ function nReinHtml(inCard) {
   const L = Object.entries(NPOD).filter(([k, d]) => d[0] === C.nalg);
   return `<div class="box"><h3>Reinforcement pool: ${fpt(G.pool)} points</h3><div class="row"><button data-a="n:pool" data-d="-1" aria-label="Pool minus 1">−1</button><button data-a="n:pool" data-d="1" aria-label="Pool plus 1">+1</button></div>
  <div class="acts wide" style="margin-top:6px">${L.map(([k, d]) => `<button data-a="n:rein" data-k="${k}" ${G.pool + 1e-9 < d[6] ? 'disabled' : ''}>+ ${esc(d[1])}<i>${fpt(d[6])} P</i></button>`).join('')}</div>
- <p class="hint">${esc(nReinWhere())} Tapping an NPO sets it up and deducts its points.</p></div>`;
+ <p class="hint">${esc(nReinWhere())} Tapping an NPO sets it up and deducts its points.</p>${nloReinHtml()}</div>`;
 }
 function nReinWhere() {
   const G = g(),
@@ -16245,16 +16322,10 @@ function npoBoxN() {
     ([k, d]) => {
       const n = C.nnpo.filter(x => x.k === k).length,
         no = wait || pts + d[6] > bud + 1e-9;
-      return `<div class="nadd ${n ? 'on' : ''}"><div class="nn"><b>${esc(d[1])}</b>${ib('nd|' + k, d[1] + ' reveal')}</div><div class="ns"><b>${fpt(d[6])} point${d[6] === 1 ? '' : 's'}</b> · APL ${d[2]} · Move ${d[3]}" · Save ${d[4]}+ · ${d[5]} wounds</div><div class="nc"><button data-a="n:npadd" data-d="1" data-k="${k}" aria-label="Remove one ${esc(d[1])}" ${n ? '' : 'disabled'}>−</button><b>${n}</b><button data-a="n:npadd" data-k="${k}" aria-label="Add one ${esc(d[1])}" title="${no ? 'Not enough points left' : ''}" ${no ? 'disabled' : ''}>+</button></div>${
-        n && d[8]
-          ? `<div class="nb">${C.nnpo
-              .map((x, j) => (x.k === k ? `<label class="ckl sm"><input type="checkbox" data-nf="npb" data-j="${j}" ${x.b ? 'checked' : ''}><span>${esc(x.name || (n > 1 ? 'No. ' + (C.nnpo.slice(0, j).filter(y => y.k === k).length + 1) : ''))}${x.name || n > 1 ? ': ' : ''}${esc(behOf(d[8][0]).n)} ${esc(d[8][1])}</span></label>` : ''))
-              .join('')}<p class="hint">Otherwise ${esc(behOf(d[7]).n)}</p></div>`
-          : ''
-      }</div>`;
+      return `<div class="nadd ${n ? 'on' : ''}"><div class="nn"><b>${esc(d[1])}</b>${ib('nd|' + k, d[1] + ' reveal')}</div><div class="ns"><b>${fpt(d[6])} point${d[6] === 1 ? '' : 's'}</b> · APL ${d[2]} · Move ${d[3]}" · Save ${d[4]}+ · ${d[5]} wounds</div><div class="nc"><button data-a="n:npadd" data-d="1" data-k="${k}" aria-label="Remove one ${esc(d[1])}" ${n ? '' : 'disabled'}>−</button><b>${n}</b><button data-a="n:npadd" data-k="${k}" aria-label="Add one ${esc(d[1])}" title="${no ? 'Not enough points left' : ''}" ${no ? 'disabled' : ''}>+</button></div></div>`;
     },
   ).join('')}</div>
-${wait ? '<p class="hint">First roll the points of the sentries.</p>' : ''}${npoNames(C.nnpo.map(n => [n.name, NPOD[n.k][1]]), 'data-nf="npn"')}</div>`;
+${wait ? '<p class="hint">First roll the points of the sentries.</p>' : ''}${nloHtml()}${npoNames(C.nnpo.map((n, j) => [n.name, nloNm(nloSel().map(x => x.slice(0, 2)), j)]), 'data-nf="npn"')}</div>`;
   return h;
 }
 function nMisSel() {
@@ -16453,9 +16524,17 @@ document.addEventListener('change', e => {
       C.nnpo = C.nnpo.filter(n => NPOD[n.k] && NPOD[n.k][0] === v);
       if (C.nem[1]) C.nem[1].alg = v;
       break;
-    case 'npb':
-      if (C.nnpo[j]) C.nnpo[j].b = t.checked;
+    case 'nlo':
+      if (C.nnpo[j]) C.nnpo[j].lo = v;
       break;
+    case 'nlr': {
+      const o = G && G.ops[1].find(x => String(x.id) === t.dataset.id);
+      if (!o || !nloGet(o.dc, v)) break;
+      push();
+      nloArm(G.ops[1].find(x => String(x.id) === t.dataset.id), v);
+      log(o.name + ': ' + v.replace(/ \+ /g, ', '));
+      break;
+    }
     case 'nnorm':
       C.nnorm[s] = Math.max(5, Math.min(14, +v || 10));
       break;
@@ -16485,7 +16564,7 @@ function onNemClick(a, t) {
         return true;
       }
       if (nPts() + NPOD[t.dataset.k][6] > nBudget() + 1e-9) return true;
-      C.nnpo.push({ id: uid(), k: t.dataset.k, b: false, name: '' });
+      C.nnpo.push({ id: uid(), k: t.dataset.k, name: '', lo: nloDef(t.dataset.k) });
       return true;
     case 'amb1pts':
       C.amb1 = d6() + 10;
@@ -16589,7 +16668,7 @@ function onNemClick(a, t) {
       push();
       G.pool -= d[6];
       const n = G.ops[1].filter(o => o.dc === k).length + 1;
-      const o = npoOp(k, false, d[1] + ' ' + n);
+      const o = npoOp(k, false, d[1] + ' ' + n, nloDef(k));
       o.setTP = G.tp;
       G.ops[1].push(o);
       log('Reinforcements: ' + o.name + ' (' + fpt(d[6]) + ' pts), pool now ' + fpt(G.pool));
@@ -17038,7 +17117,7 @@ const TUTM = {
       'nj-npo',
       'Preparation',
       'NPOs and points',
-      `<p>All NPOs in a game have the same faction, including a NEMESIS NPO. Instead of a kill team you select NPO datacards to match your models.</p><p>Each NPO datacard has a <b>points value</b>, e.g. Cadian 1, Battle Sister 2, Intercessor 3. The mission sets the starting points depending on the NEMESIS NPO, for example in Erosion of Power: 15 without, 11 with a small, 8 with a medium, 5 with a large one.</p><p>Unused points go into the <b>reinforcement pool</b>. NPO gambits and activation cards fill it up. When there are enough, you set up reinforcements and deduct the points.</p><p class="tt-tip">The tracker runs the pool. In the Gambit step it rolls for reinforcements, and tapping a datacard sets up an NPO.</p>`,
+      `<p>All NPOs in a game have the same faction, including a NEMESIS NPO. Instead of a kill team you select NPO datacards to match your models.</p><p>Each NPO datacard has a <b>points value</b>, e.g. Cadian 1, Battle Sister 2, Intercessor 3. It also says which weapons the NPO can have and how many can have a special weapon, e.g. 1 in 3. The mission sets the starting points depending on the NEMESIS NPO, for example in Erosion of Power: 15 without, 11 with a small, 8 with a medium, 5 with a large one.</p><p>Unused points go into the <b>reinforcement pool</b>. NPO gambits and activation cards fill it up. When there are enough, you set up reinforcements and deduct the points.</p><p class="tt-tip">The tracker runs the pool. In the Gambit step it rolls for reinforcements, and tapping a datacard sets up an NPO.</p>`,
     ),
     TT(
       'nj-setup',
@@ -18480,6 +18559,106 @@ function legalHtml(i) {
   if (l.length) return `<div class="box legal" role="status"><p><b>Not a legal kill team</b></p><ul class="sm rl">${l.map(x => `<li>${esc(x[0])}</li>`).join('')}</ul></div>`;
   return full ? '<p class="sm" style="color:var(--ok)">✓ This selection follows the team rules.</p>' : '';
 }
+/* ui/npo-loadouts: Weapons of the NPOs: which datacard allows what (lo in NPOW, table NLO), how many of them can have a special weapon, the choice in the setup and for reinforcements */
+/* A loadout = ['Weapon + Weapon', n, group, behaviour]. n = only 1 in n NPOs with this datacard can have it, 0 = any number.
+   All loadouts of a group share one limit. The behaviour is only given when it differs from the usual one of the datacard.
+   The choice is kept as the text of the loadout: C.npo[].lo, C.nnpo[].lo, and on the operative o.lo = [weapon, weapon]. */
+const nloOf = k => (NPOW[k] || {}).lo || NLO[k] || null;
+/* the usual weapons, for an NPO that was just added; undefined = the datacard offers no choice */
+const nloDef = k => (nloOf(k) || [[]])[0][0];
+const nloGet = (k, v) => (nloOf(k) || []).find(x => x[0] === v) || null;
+/* the weapon rows of the datacard that this loadout has; without a loadout (older saved games) all of them */
+const nloWps = (k, v, wp) => {
+  const x = nloGet(k, v),
+    has = x && loSplit([x[0]]);
+  return has ? wp.filter(w => has.includes(wpBase(w[0]))).map(w => [w[0].replace('*', '')].concat(w.slice(1))) : wp;
+};
+const nloName = k => (NPOC[k] || [])[0] || (NPOD[k] || [])[1];
+/* gives an NPO of the Nemesis Dossier these weapons, with the behaviour and the rules that depend on them */
+function nloArm(o, v) {
+  const d = NPOD[o.dc],
+    x = nloGet(o.dc, v);
+  if (!x) return o;
+  o.lo = loSplit([v]);
+  o.beh = x[3] || d[7];
+  o.tpx.wp = nloWps(o.dc, v, d[9].map(w => w.slice(0, 7)));
+  o.tpx.opt = '';
+  o.tpx.ab = d[11].filter(a => a[0] !== 'Shield' || /shield/.test(v));
+  return o;
+}
+/* with a weapon that is Heavy (Dash only) a Marksman performs Dash before Reposition: the places of its list in the order they are asked */
+function nloOrder(o, n) {
+  const l = Array.from({ length: n }, (_, i) => i),
+    K = behKeys(o.beh),
+    r = K.indexOf('rep'),
+    d = K.indexOf('dash');
+  if (o.dc && o.lo && o.beh === 'nM' && r >= 0 && d > r && o.tpx.wp.some(w => /Heavy \(Dash only\)/.test(w[6] || ''))) [l[r], l[d]] = [d, r];
+  return l;
+}
+/* the NPOs of the selection as [datacard, loadout, own name] */
+const nloSel = () => (nem() ? nC().nnpo.map(n => [n.k, n.lo, n.name]) : S.cfg.npo.map(n => [n.card, n.lo, n.name]));
+/* the name of an NPO, with a number when there are several of its kind */
+const nloNm = (L, j) => L[j][2] || nloName(L[j][0]) + (L.filter(x => x[0] === L[j][0]).length > 1 ? ' ' + L.slice(0, j + 1).filter(x => x[0] === L[j][0]).length : '');
+/* limits that apply to these NPOs: {k, n: NPOs with the datacard, in, g: group, has: with such a weapon, max} */
+function nloLimits(L) {
+  return [...new Set(L.map(x => x[0]))].flatMap(k => {
+    const lo = nloOf(k) || [],
+      own = L.filter(x => x[0] === k);
+    return [...new Set(lo.filter(x => x[1]).map(x => x[2]))].map(gr => {
+      const l = lo.filter(x => x[2] === gr);
+      return { k, n: own.length, in: l[0][1], g: gr, has: own.filter(x => l.some(y => y[0] === x[1])).length, max: Math.floor(own.length / l[0][1]) };
+    });
+  });
+}
+const nloOver = L =>
+  nloLimits(L)
+    .filter(x => x.has > x.max)
+    .map(x => `${nloName(x.k)}: ${x.has} with ${x.g}, allowed ${x.max ? 'no more than ' + x.max : 'none'} (1 in ${x.in}, you have ${x.n}).`);
+/* What breaks the selection rules of the NPOs. A hint like loLegal for kill teams, the game can start all the same */
+function npoLegal() {
+  const L = nloSel(),
+    w = [];
+  if (!nem()) {
+    const tot = sum(S.cfg.npo.map(n => NPOC[n.card][4])),
+      cap = MISSIONS[S.cfg.mission][1];
+    if (tot > cap) w.push(`${tot} wounds in total, this mission allows up to ${cap}. Only go above that on purpose, for a harder game.`);
+  }
+  w.push(...nloOver(L));
+  const miss = L.map((x, j) => (nloOf(x[0]) && !nloGet(x[0], x[1]) ? nloNm(L, j) : '')).filter(Boolean);
+  if (miss.length) w.push(SSL.loMiss(miss.join(', ')));
+  return w;
+}
+const nloWarn = (l, t) => (l.length ? `<div class="box legal" role="status"><p><b>${t}</b></p><ul class="sm rl">${l.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '');
+const nloSelect = (k, v, nm, at) =>
+  `<div class="lo"><b>${esc(nm)}</b><span class="row"><select ${at} aria-label="Weapons of ${esc(nm)}" ${nloGet(k, v) ? '' : 'style="border-color:var(--redt)"'}>${nloGet(k, v) ? '' : '<option value="">Select…</option>'}${nloOf(k)
+    .map(x => `<option value="${esc(x[0])}" ${x[0] === v ? 'selected' : ''}>${esc(x[0].replace(/ \+ /g, ', '))}${x[1] ? ` (1 in ${x[1]})` : ''}</option>`)
+    .join('')}</select></span></div>`;
+const nloLimTxt = L =>
+  nloLimits(L)
+    .map(x => `<li>${esc(nloName(x.k))}, ${esc(x.g)}: <b style="${x.has > x.max ? 'color:var(--redt)' : ''}">${x.has} of ${x.max}</b> (1 in ${x.in})</li>`)
+    .join('');
+/* the weapons below the list of NPOs, and the note about the selection rules */
+function nloHtml() {
+  const L = nloSel(),
+    at = nem() ? 'data-nf="nlo"' : 'data-f="nlo"',
+    l = L.map((x, j) => (nloOf(x[0]) ? nloSelect(x[0], x[1], nloNm(L, j), `${at} data-j="${j}"`) : '')).join(''),
+    lim = nloLimTxt(L),
+    w = npoLegal();
+  return `${l ? `<h3>Weapons${ib('su|nlo', 'How to select the weapons of NPOs')}</h3><div class="los">${l}</div>${lim ? `<p class="sm" style="margin:8px 0 0">Special weapons</p><ul class="sm rl">${lim}</ul>` : ''}` : ''}${L.length ? nloWarn(w, 'Not a legal selection') || '<p class="sm" style="color:var(--ok)">✓ This selection follows the rules for NPOs.</p>' : ''}`;
+}
+/* the NPOs that were set up as reinforcements this Turning Point: their weapons. All NPOs of the battle count for the limits, incapacitated ones too */
+const nloAll = () => g().ops[1].filter(o => o.dc).map(o => [o.dc, (o.lo || []).join(' + '), o.name]);
+function nloReinHtml() {
+  const G = g(),
+    N = G.ops[1].filter(o => o.dc && o.setTP === G.tp && !o.inc && o.st === 'R' && nloOf(o.dc)),
+    L = nloAll(),
+    K = N.map(o => o.dc),
+    own = L.filter(x => K.includes(x[0])),
+    lim = nloLimTxt(own);
+  return N.length
+    ? `<h4 class="ask">Weapons of the reinforcements${ib('su|nlo', 'How to select the weapons of NPOs')}</h4><div class="los">${N.map(o => nloSelect(o.dc, (o.lo || []).join(' + '), o.name, `data-nf="nlr" data-id="${esc(String(o.id))}"`)).join('')}</div>${lim ? `<p class="sm" style="margin:8px 0 0">Special weapons, all NPOs of this battle</p><ul class="sm rl">${lim}</ul>` : ''}${nloWarn(nloOver(own), 'Too many special weapons')}`
+    : '';
+}
 /* ui/setup: Setup screen and master render */
 /* ================= SETUP ================= */
 /* Kill team list, built from the registry: teams with stored data as rows under their faction, all others in one drop-down.
@@ -18554,7 +18733,7 @@ function npoBox() {
      const n = C.npo.filter(x => x.card === k).length;
      return `<div class="nadd ${n ? 'on' : ''}"><div class="nn"><b>${esc(c[0])}</b>${ib('dcn|' + k, 'Datacard of ' + c[0])}</div><div class="ns">${c[4]} wounds</div><div class="nc"><button data-a="nadd" data-d="1" data-k="${k}" aria-label="Remove one ${esc(c[0])}" ${n ? '' : 'disabled'}>−</button><b>${n}</b><button data-a="nadd" data-k="${k}" aria-label="Add one ${esc(c[0])}">+</button></div></div>`;
    })
-   .join('')}</div>${npoNames(C.npo.map(n => [n.name, NPOC[n.card][0]]), 'data-f="nn"')}</div>`;
+   .join('')}</div>${nloHtml()}${npoNames(C.npo.map((n, j) => [n.name, nloNm(nloSel().map(x => x.slice(0, 2)), j)]), 'data-f="nn"')}</div>`;
 }
 /* own names for single NPOs, folded because hardly anybody needs them. l = [[name, type], ..] */
 const npoNames = (l, f) =>
@@ -18592,7 +18771,9 @@ function suInfo(r) {
   if (r[1] === 'map') return { t: 'Maps', s: 'Killzone ' + esc(kz.n), h: mapNote() + `${srcLine(S.cfg.kz)}` };
   if (r[1] === 'lo')
     return { t: 'Selecting weapons', s: 'Setup', h: '<p>Some operatives carry weapons that you choose with the kill team. The lists only offer what the datacard allows; the second choice depends on the first one. In the battle the operative has exactly these weapons.</p><p>Without a choice the dice helper offers all its weapons, and the selection is marked as incomplete.</p>' };
-  if (r[1] === 'npo') return { t: 'NPOs', s: 'Joint Ops', h: "<p>The total wounds of all NPOs cannot exceed the mission's cap. Brawlers rush into melee, Marksmen shoot from cover.</p>" };
+  if (r[1] === 'nlo')
+    return { t: 'Weapons of the NPOs', s: 'Setup', h: '<p>Each NPO has the weapons that its datacard allows. The list offers exactly these, and in the battle the NPO has only what you selected. Its behaviour changes with the weapon where the datacard says so.</p><p><b>1 in 3</b> or <b>1 in 5</b>: only so many NPOs with the same datacard can have a special weapon. The app counts complete groups, so 1 in 5 means one with five, two with ten. Reinforcements count together with all NPOs that were set up in this battle.</p><p>A selection above a limit gets a note. The game can start all the same.</p>' };
+  if (r[1] === 'npo') return { t: 'NPOs', s: 'Joint Ops', h: "<p>The total wounds of all NPOs cannot exceed the mission's cap. Brawlers rush into melee, Marksmen shoot from cover.</p><p>For a harder or easier game, the rules let you raise or lower the cap.</p>" };
   if (r[1] === 'pts') return { t: 'NPOs and points', s: 'Nemesis Joint Ops', h: '<p>NPOs that cost more than the points left cannot be added. Unspent points go into the reinforcement pool.</p><p>For a harder or easier game, start with one point more or less and add one point more or less for each reinforcement.</p>' };
   if (r[1] === 'team' && p)
     return {
@@ -19200,7 +19381,7 @@ document.addEventListener('click', e => {
         if (j >= 0) C.npo.splice(j, 1);
         break;
       }
-      C.npo.push({ id: uid(), card: t.dataset.k, name: '' });
+      C.npo.push({ id: uid(), card: t.dataset.k, name: '', lo: nloDef(t.dataset.k) });
       break;
     default:
       return;
@@ -19294,6 +19475,9 @@ document.addEventListener('input', e => {
       p.ploys[j].c = Math.max(0, +v || 0);
       saveLib(i);
       break;
+    case 'nlo':
+      if (C.npo[j]) C.npo[j].lo = v;
+      break;
     case 'nn':
       C.npo[j].name = v;
       break;
@@ -19380,6 +19564,7 @@ document.addEventListener('change', e => {
     case 'eq':
       C.p[i].equip[t.dataset.k] = t.checked;
       break;
+    case 'nlo':
     case 'lo': // stored by the input event: the second choice, the red frames and the note depend on it
       break;
     default:
@@ -24890,7 +25075,11 @@ function ssSelAdv() {
 }
 /* the note below a player: in full where the selection is open, without details where it is secret */
 function ssLegalNote(s) {
-  const l = ssHuman(s) && ssDone(s) && ssLegal(s);
+  if (!ssHuman(s)) {
+    const w = ssDone(s) ? npoLegal() : [];
+    return w.length ? `<p class="hint" style="color:var(--redt)">NPOs: this selection does not follow the rules. ${esc(w.join(' '))}</p>` : '';
+  }
+  const l = ssDone(s) && ssLegal(s);
   return l && l.length ? `<p class="hint" style="color:var(--redt)">${esc(pname(s))}: this selection does not follow the team rules. ${ssSecret() ? 'Open it to see why.' : esc(l.join(' '))}</p>` : '';
 }
 function ssStepApply() {
@@ -24938,8 +25127,8 @@ function dcBody(t) {
   const ab = t.ab || [];
   return `<p class="sm">${/^–/.test(t.apl) ? String(t.apl).replace(/^– · /, '') : 'APL ' + t.apl} · ${SSL.mv} ${t.mv}" · ${SSL.sv} ${t.sv}+${t.w ? ` · ${t.w} W` : ''}</p>${t.wp && t.wp.length ? wpTable(t) : ''}${t.lo ? `<p class="hint">${esc(loText(t.lo))}</p>` : ''}<h3 style="font-size:20px;margin-top:10px">${SSL.abil}</h3>${ab.length ? `<ul class="rl">${ab.map(x => `<li><b>${esc(x[0])}:</b> ${esc(x[1])}</li>`).join('')}</ul>` : `<p class="sm mut">${SSL.noAb}</p>`}`;
 }
-/* datacards in the selection, before there is a game: dct|team|operative, dcn|NPO card (Core Book), dcm|side (Nemesis) */
-function dcInfo(a) {
+/* datacards in the selection, before there is a game: dct|team|operative, dcn|NPO card (Core Book), dcm|side (Nemesis); lo = the selected weapons of an NPO in the game */
+function dcInfo(a, lo) {
   if (a[0] === 'dct') {
     const t = TD[a[1]] && TD[a[1]].ops.find(x => x.k === a[2]);
     return t ? { t: t.n, s: esc(TEAM[a[1]]) + ' · ' + SSL.dc, h: dcBody(t) + srcLinks(a[1]) } : null;
@@ -24951,7 +25140,7 @@ function dcInfo(a) {
     return {
       t: c[0],
       s: 'NPO · ' + SSL.dc,
-      h: `<p class="sm">APL ${c[1]} · ${SSL.mv} ${c[2]}" · ${SSL.sv} ${c[3]} · ${c[4]} W</p>${wpTable(NPOW[a[1]])}${NPOW[a[1]].x ? `<p>${esc(NPOW[a[1]].x)}</p>` : ''}<h3 style="font-size:20px;margin-top:10px">Behaviour: ${esc(B.n)}</h3><p><b>Order:</b> ${esc(B.ord)}</p><p>It performs the first action that is possible:</p><ol>${B.acts.map(x => `<li>${esc(x)}</li>`).join('')}</ol><p>${esc(B.tgt)}</p>${srcLine('joint')}`,
+      h: `<p class="sm">APL ${c[1]} · ${SSL.mv} ${c[2]}" · ${SSL.sv} ${c[3]} · ${c[4]} W</p>${wpTable(npoTpl(a[1], lo))}${NPOW[a[1]].x && !lo ? `<p>${esc(NPOW[a[1]].x)}</p>` : ''}<h3 style="font-size:20px;margin-top:10px">Behaviour: ${esc(B.n)}</h3><p><b>Order:</b> ${esc(B.ord)}</p><p>It performs the first action that is possible:</p><ol>${B.acts.map(x => `<li>${esc(x)}</li>`).join('')}</ol><p>${esc(B.tgt)}</p>${srcLine('joint')}`,
     };
   }
   const c = nemGet(+a[1]);
@@ -24981,7 +25170,7 @@ function ssInfo(k) {
     const s = +a[1],
       o = (G.ops[s] || []).find(x => String(x.id) === a[2]);
     if (!o) return null;
-    if (o.card) return Object.assign(dcInfo(['dcn', o.card]), { t: o.name, s: NPOC[o.card][0] + ' · ' + o.w + '/' + o.mw + ' W' });
+    if (o.card) return Object.assign(dcInfo(['dcn', o.card], o.lo), { t: o.name, s: NPOC[o.card][0] + ' · ' + o.w + '/' + o.mw + ' W' });
     const t = tplOf(s, o);
     const h = t
       ? `${dcBody(t)}${o.nem || o.beh ? '' : dcMore(s, o)}`
@@ -36996,7 +37185,7 @@ function hkStart(a, o) {
     const b = e.target.closest('[data-x]');
     if (!b) return;
     if (b.dataset.x === 'export') {
-      const data = { app: 'kt-tracker', v: 1, appVersion: 'v58', at: new Date().toISOString(), state: S, lib: LIB };
+      const data = { app: 'kt-tracker', v: 1, appVersion: 'v61', at: new Date().toISOString(), state: S, lib: LIB };
       const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -37045,7 +37234,7 @@ function hkStart(a, o) {
       })
       .catch(() => {});
     /* a phone keeps the app open in the background for days: ask for a newer version at the start and each time it comes back */
-    const mine = +('v58'.match(/^v(\d+)$/) || [])[1];
+    const mine = +('v61'.match(/^v(\d+)$/) || [])[1];
     const look = () => {
       if (!mine || document.hidden || $('x-new')) return;
       fetch('version.json', { cache: 'no-store' })

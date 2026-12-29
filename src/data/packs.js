@@ -31,7 +31,7 @@ const NPOC = {
   hb: ['Heavy, Brawler', 3, 6, '3+', 14, 'B'],
   hm: ['Heavy, Marksman', 3, 6, '3+', 14, 'M'],
 };
-/* their weapons and rules (Core Book, Joint Ops): {wp: as in TD, x: note, two: action that is possible twice per activation} */
+/* their weapons and rules (Core Book, Joint Ops): {wp: as in TD, x: note, two: action that is possible twice per activation, lo: loadouts (ui/npo-loadouts)} */
 const NPOW = {
   tb: { wp: [['Blades', 'M', 4, 4, 3, 4, 'Ceaseless']] },
   tm: {
@@ -41,6 +41,10 @@ const NPOW = {
       ['Knife', 'M', 3, 4, 2, 3, ''],
     ],
     x: 'Only 1 in 3 Troopers (Marksman) can have the Special weapon.',
+    lo: [
+      ['Firearm + Knife', 0],
+      ['Special weapon + Knife', 3, 'a special weapon'],
+    ],
   },
   ub: { wp: [['Blades', 'M', 4, 4, 4, 5, 'Ceaseless']] },
   wm: {
@@ -60,10 +64,10 @@ const NPOW = {
   },
 };
 /* the same datacard in the form of an operative of a kill team (TD), for the dice helper and the cards */
-const npoTpl = k => {
+const npoTpl = (k, lo) => {
   const c = NPOC[k],
     w = NPOW[k];
-  return c ? { k: 'npo', n: c[0], apl: c[1], mv: c[2], sv: parseInt(c[3], 10), w: c[4], wp: w.wp, opt: w.x || '', ab: [] } : null;
+  return c ? { k: 'npo', n: c[0], apl: c[1], mv: c[2], sv: parseInt(c[3], 10), w: c[4], wp: lo ? nloWps(k, lo.join(' + '), w.wp) : w.wp, opt: lo ? '' : w.x || '', ab: [] } : null;
 };
 const BEH = {
   B: {
