@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v58 (2026-12-29)
+- Artifact version: `1798519166-a39c`
+- Artifact SHA-256: `393d3a375cc46ad9…`
+- Team selection: archetypes shown, info box with a short description and the faction rules, Tac Op below the kill team, Tac Ops of other archetypes greyed out
+
 ## v57 (2026-12-29)
 - Artifact version: `1798504026-cd90`
 - Artifact SHA-256: `5a7104e9f2866abb…`

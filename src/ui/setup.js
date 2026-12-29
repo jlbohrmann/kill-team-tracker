@@ -2,27 +2,37 @@
 /* ================= SETUP ================= */
 /* Kill team list, built from the registry: teams with stored data as rows under their faction, all others in one drop-down.
    Once a team is chosen the list folds up to one row. New teams (also from KTX) appear by themselves. */
+const archChips = t => `<span class="arcs">${t.arch.map(a => `<span class="chip arc">${esc(a)}</span>`).join('')}</span>`;
 function teamSel(i) {
   const p = S.cfg.p[i],
     key = 'tl-' + i,
     by = has => TEAMS.map(([g, l]) => [g, l.filter(x => !!TD[x[1]] === has)]).filter(x => x[1].length);
   const row = ([n, k]) =>
-    `<button class="tlr${p.team === k ? ' on' : ''}" data-a="pickteam" data-i="${i}" data-k="${k}" aria-pressed="${p.team === k}"><span class="tln">${esc(n)}</span>${TD[k].size ? `<span class="tlx">${TD[k].size} ${TD[k].half ? 'selections' : 'operatives'}</span>` : ''}</button>`;
+    `<button class="tlr${p.team === k ? ' on' : ''}" data-a="pickteam" data-i="${i}" data-k="${k}" aria-pressed="${p.team === k}"><span class="tln">${esc(n)}${TD[k].arch.length ? `<small>${esc(TD[k].arch.join(' · '))}</small>` : ''}</span>${TD[k].size ? `<span class="tlx">${TD[k].size} ${TD[k].half ? 'selections' : 'operatives'}</span>` : ''}</button>`;
   const list = `${by(true)
     .map(([g, l]) => `<h4>${esc(g)}</h4><div class="tlg">${l.map(row).join('')}</div>`)
     .join('')}<label class="f">Team not in the list (you enter its operatives yourself)<select data-f="team" data-i="${i}"><option value="">Select…</option>${by(false)
     .map(([g, l]) => `<optgroup label="${esc(g)}">${l.map(([n, k]) => `<option value="${k}" ${p.team === k ? 'selected' : ''}>${esc(n)}</option>`).join('')}</optgroup>`)
     .join('')}<option value="custom" ${p.team === 'custom' ? 'selected' : ''}>Other / custom team</option></select></label>`;
   if (!p.team) return `<div class="tl"><div class="tlh">Kill Team</div>${list}</div>`;
-  return `<details class="tl" data-k="${key}" ${OPEN.has(key) ? 'open' : ''}><summary><span class="tlh">Kill Team</span><b>${esc(TEAM[p.team] || 'Other / custom team')}${p.team === 'custom' ? '' : ib('su|team|' + i, 'About ' + TEAM[p.team])}</b><span class="tlx">Change</span></summary>${list}</details>`;
+  return `<details class="tl" data-k="${key}" ${OPEN.has(key) ? 'open' : ''}><summary><span class="tlh">Kill Team</span><b>${esc(TEAM[p.team] || 'Other / custom team')}${p.team === 'custom' ? '' : ib('su|team|' + i, 'About ' + TEAM[p.team])}</b><span class="tlx">Change</span></summary>${list}</details>${(TD[p.team] || { arch: [] }).arch.length ? `<div class="tla"><span class="tlh">Archetypes</span>${archChips(TD[p.team])}</div>` : ''}`;
 }
+/* Tac Ops of archetypes that the kill team does not have cannot be selected. Without stored archetypes all of them can */
+const archOf = i => ((TD[S.cfg.p[i].team] || {}).arch || []);
+const tacFits = (i, n) => {
+  const l = archOf(i),
+    x = l.length && PK().tac && n && n !== '__c' && findTac(n);
+  return !x || l.includes(x[0]);
+};
 function tacSel(i) {
   const p = S.cfg.p[i],
     T = PK().tac;
   if (!T) return '';
-  const opts = ARCH.map(
+  const own = archOf(i),
+    has = a => !own.length || own.includes(a);
+  const opts = [...ARCH.filter(has), ...ARCH.filter(a => !has(a))].map(
     a =>
-      `<optgroup label="${a}">${(T[a] || []).map(t => `<option value="${esc(t[0])}" ${p.tac === t[0] ? 'selected' : ''}>${esc(t[0])}</option>`).join('')}</optgroup>`,
+      `<optgroup label="${a}${has(a) ? '' : ' (not for this team)'}">${(T[a] || []).map(t => `<option value="${esc(t[0])}" ${p.tac === t[0] ? 'selected' : ''} ${has(a) ? '' : 'disabled'}>${esc(t[0])}</option>`).join('')}</optgroup>`,
   ).join('');
   return `<label class="f">Tac Op (hidden)<span class="selib"><select data-f="tac" data-i="${i}"><option value="">Decide later</option>${opts}<option value="__c" ${p.tac === '__c' ? 'selected' : ''}>Custom name…</option></select>${p.tac && p.tac !== '__c' ? ib(opKey(p.tac), p.tac + ' reveal') : ib('g|tac', 'Explain Tac Op')}</span></label>${p.tac === '__c' ? `<label class="f">Tac Op name<input data-f="tacCustom" data-i="${i}" value="${esc(p.tacCustom)}"></label>` : ''}`;
 }
@@ -47,7 +57,7 @@ function equipHtml(i) {
 /* mid = html between the team and its operatives (the Nemesis) */
 function playerBox(i, mid) {
   const p = S.cfg.p[i];
-  return `<div class="pbox" style="--c:${col(i)}"><div class="fg"><label class="f">Name<input data-f="name" data-i="${i}" value="${esc(p.name)}"></label>${pve() ? '' : tacSel(i)}</div>${teamSel(i)}${p.team === 'custom' ? `<label class="f">Team name<input data-f="custom" data-i="${i}" value="${esc(p.custom)}"></label>` : ''}${ctSel(i)}
+  return `<div class="pbox" style="--c:${col(i)}"><div class="fg"><label class="f">Name<input data-f="name" data-i="${i}" value="${esc(p.name)}"></label></div>${teamSel(i)}${p.team === 'custom' ? `<label class="f">Team name<input data-f="custom" data-i="${i}" value="${esc(p.custom)}"></label>` : ''}${pve() ? '' : tacSel(i)}${ctSel(i)}
  ${mid || ''}${rosterHtml(i)}${equipHtml(i)}${tdEquip(i)}</div>`;
 }
 /* takes back one of the n selected operatives of a kind */
@@ -106,7 +116,7 @@ function suInfo(r) {
     return {
       t: tname(i),
       s: 'Kill Team',
-      h: `${td ? `<p>✓ Stats stored, checked against the official team rules. Archetypes: ${esc(td.arch.join(', '))}.</p>` : '<p>No stats are stored for this team: enter its operatives yourself.</p>'}${srcLinks(p.team)}`,
+      h: `${td ? `${td.arch.length ? `<div class="tla"><span class="tlh">Archetypes</span>${archChips(td)}</div>` : ''}${td.about ? `<p>${esc(td.about)}</p>` : ''}${td.fac.length ? `<details class="fold" data-k="su-fac" ${OPEN.has('su-fac') ? 'open' : ''}><summary><b>Faction rules</b> (${td.fac.length})</summary>${facList(i)}</details>` : ''}<p class="hint">✓ Stats stored, checked against the official team rules.</p>` : '<p>No stats are stored for this team: enter its operatives yourself.</p>'}${srcLinks(p.team)}`,
     };
   if (r[1] === 'sel' && td)
     return { t: 'Selecting operatives', s: esc(tname(i)), h: `<p>${esc(td.sel)}</p><p>${td.ops.some(o => o.lead) ? '★ = leader. ' : ''}Tapping adds the operative with its stats, tapping a selected one again (or −) removes it. The i shows its datacard. If its datacard offers a choice of weapons, you select them below the list.</p><p class="hint">Rosters are remembered per team on this device.</p>` };

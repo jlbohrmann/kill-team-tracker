@@ -10,6 +10,7 @@ const PHMB = ['Marksman bolt carbine', 'R', 4, 3, 3, 4, 'Lethal 5+'],
 addTeam('phobos-strike-team', {
   data: {
     arch: ['Infiltration', 'Recon'],
+    about: 'Space Marines for covert missions. They jam enemy operatives, spread terror around markers, and their Incursors shoot at enemies that would be obscured for others.',
     size: 6,
     sel: '1 Sergeant (Infiltrator, Incursor or Reiver) and 5 other operatives. Only the three Warriors can be taken more than once.',
     ops: [

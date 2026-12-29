@@ -2,6 +2,7 @@
 addTeam('plague-marines', {
   data: {
     arch: ['Seek & Destroy', 'Security'],
+    about: 'Slow, very resilient Space Marines of Nurgle. They shrug off part of the damage, wear enemies down with Poison and are strongest at close range.',
     size: 6,
     def: { dr: 1 },
     tok: ['poison'],

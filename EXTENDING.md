@@ -62,7 +62,8 @@ window.KTX.teams.push({
   name: 'New Team',
   src: ['New Team team rules', '2027-01-13', 'https://assets.warhammer-community.com/….pdf', 'kill-teams/new-team', '2027-01-14'],   // see "Sources"
   data: {                          // optional: stored stats (enables one-tap operatives and dice helper)
-    arch: ['Security', 'Seek & Destroy'], size: 6,
+    arch: ['Security', 'Seek & Destroy'], size: 6,   // archetypes: only their Tac Ops can be selected
+    about: 'One or two short sentences: who they are and how they play',   // info box of the team
     sel: 'Selection rule…',
     ops: [ {k: 'leader', n: 'Leader', apl: 3, mv: 6, sv: 3, w: 15, base: 32, lead: 1,
             wp: [['Bolt pistol', 'R', 4, 3, 3, 4, 'Range 8"']],   // name, R/M, atk, hit, dmg, crit dmg, rules

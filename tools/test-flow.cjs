@@ -59,6 +59,20 @@ const cfg = (mode, x) => ({
     const no = await q.ev(() => { S.stab = 'p0'; render(); return [...document.querySelectorAll('[data-ss=p0] [data-a=radt]')].filter(b => !b.parentNode.querySelector('.ib')).length; });
     ok(no === 0, 'each operative in the selection has the i'); await q.close();
   }
+  /* ---------- info box of the team, Tac Ops of its archetypes ---------- */
+  {
+    const q = await open(cfg('pvp'));
+    const bad = await q.ev(() => Object.keys(TD).filter(k => { setTeam(0, k); const d = document.createElement('div'); d.innerHTML = infoContent('su|team|0').h; const t = TD[k], f = d.querySelector('details');
+      return !t.about || t.about.length > 220 || d.querySelectorAll('.arc').length !== 2 || !d.textContent.includes(t.about) || !f || f.open || f.querySelectorAll('.rl>li').length !== t.fac.length; }));
+    ok(!bad.length, 'info box of the team incomplete: ' + bad.join());
+    const wrong = await q.ev(() => PACKLIST.filter(k => PACKS[k].tac).flatMap(pk => { S.cfg.pack = pk; S.stab = 'p0'; SS_OPEN = 0; return Object.keys(TD).filter(k => { setTeam(0, k); render(); const o = [...document.querySelectorAll('[data-ss=p0] [data-f=tac] option')].filter(x => x.value && x.value !== '__c');
+      return !o.length || o.some(x => x.disabled === TD[k].arch.includes(findTac(x.value)[0])); }).map(k => pk + ' ' + k); }));
+    ok(!wrong.length, 'wrong Tac Ops are greyed out: ' + wrong.join());
+    ok(await q.ev(() => { const b = document.querySelector('[data-ss=p0]'), t = b.querySelector('.tl'), x = b.querySelector('[data-f=tac]'); return !!(t.compareDocumentPosition(x) & 4); }), 'the Tac Op comes below the kill team');
+    const chg = await q.ev(() => { const P = S.cfg.p[0]; setTeam(0, 'angel-of-death'); const n = a => PK().tac[a][0][0]; P.tac = n('Security'); setTeam(0, 'warpcoven'); const a = P.tac === n('Security'); setTeam(0, 'raveners'); const b = P.tac === '';
+      P.tac = '__c'; setTeam(0, 'warpcoven'); const c = P.tac === '__c'; P.tac = n('Infiltration'); P.roster = [{ id: 'x', name: 'x', tpl: TD.warpcoven.ops[0].k }]; const d = tacFits(0, P.tac); setTeam(0, 'custom'); return [a, b, c, !d, tacFits(0, n('Recon'))]; });
+    ok(chg.every(Boolean), 'the Tac Op after a change of the team: ' + chg.join()); await q.close();
+  }
   /* ---------- choice of the map and of the drop zone ---------- */
   let p = await open(cfg('pvp', { layout: '' }));
   const maps = () => p.ev(() => [...document.querySelectorAll('[data-a=map]')].filter(e => e.offsetParent).map(e => e.dataset.v + (e.classList.contains('on') ? '!' : '')).join()), n6 = k => [1, 2, 3, 4, 5, 6].map(i => `${k}-volkus-${i}`).join();

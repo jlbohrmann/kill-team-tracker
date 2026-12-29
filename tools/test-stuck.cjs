@@ -73,13 +73,13 @@ const cfg = (mode, x) => ({
         const l = [...root.querySelectorAll('button,select,input[type=checkbox]')].filter(e => !e.disabled && e.offsetParent && !/^(start|resetall|newgame|tut-open|pickteam|info|tosetup|unact|undoact|rdel|radd|pveend|o:qx|o:startx|o:gamdel|o:claimx)$/.test(e.dataset.a || '') && !e.dataset.ex && !/^(team|mode|pack|kz|layout)$/.test(e.dataset.f || '') && !e.dataset.ssk);
         const pick = f => { const x = l.filter(f); return x[Math.floor(R() * x.length)]; };
         const tac = setup && l.find(e => e.dataset.f === 'tac' && !e.value);
-        if (tac) { tac.selectedIndex = 1 + Math.floor(R() * (tac.options.length - 2)); tac.dispatchEvent(new Event('change', { bubbles: true })); continue; }
+        if (tac) { const o = [...tac.options].filter(x => x.value && x.value !== '__c' && !x.disabled); tac.value = o[Math.floor(R() * o.length)].value; tac.dispatchEvent(new Event('change', { bubbles: true })); continue; }
         /* more than 4 equipment options: a player reads the hint and unticks one (random ticking hardly ever gets back to 4) */
         const eq = setup && [0, 1].some(i => /^Too much equipment/.test(ev(`ssWhy(${i})`))) && pick(e => e.dataset.f === 'eq' && e.checked);
         if (eq) { eq.click(); continue; }
         const e = (R() < 0.5 && pick(e => /^(next|back|ss-done|ss-open|endact)$/.test(e.dataset.a || ''))) || pick(() => true);
         if (!e) return { stuck: key, why: 'no control: ' + ev('canAdvance()'), all };
-        if (e.tagName === 'SELECT') { e.selectedIndex = Math.floor(R() * e.options.length); e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }
+        if (e.tagName === 'SELECT') { const o = [...e.options].filter(x => !x.disabled); e.selectedIndex = o[Math.floor(R() * o.length)].index; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }
         else e.click();
       }
     }, MAX);

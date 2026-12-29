@@ -31,6 +31,7 @@ const HBP = ['Heavy bolt pistol', 'R', 4, 3, 3, 4, 'Range 8", Piercing Crits 1']
 addTeam('angel-of-death', {
   data: {
     arch: ['Seek & Destroy', 'Security'],
+    about: 'Space Marines of a loyal Chapter: few, tough and good at everything. Two Chapter Tactics adapt them to your style, and each operative can shoot twice or fight twice in an activation.',
     size: 6,
     sel: '1 leader (Assault Intercessor Sergeant, Intercessor Sergeant or Space Marine Captain) and 5 from Assault Intercessor Grenadier, Assault Intercessor Warrior, Eliminator Sniper, Heavy Intercessor Gunner, Intercessor Gunner, Intercessor Warrior. Other than Warriors, each only once.',
     ops: [

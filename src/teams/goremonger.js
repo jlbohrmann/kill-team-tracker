@@ -3,6 +3,7 @@ const AP = ['Autopistol', 'R', 4, 4, 2, 3, 'Range 8"'];
 addTeam('goremonger', {
   data: {
     arch: ['Seek & Destroy', 'Recon'],
+    about: 'Fast melee fighters of Khorne. They fill their Gore Tanks by killing nearby and spend the blood on healing, speed and extra attacks.',
     size: 8,
     def: { cap8: 1 },
     gore: 1,

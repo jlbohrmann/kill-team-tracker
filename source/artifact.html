@@ -157,6 +157,7 @@ table.vp .tot{font-family:var(--hd);font-size:22px;font-weight:700}
 .tl{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0}.tl h4{font:600 13px/1.2 inherit;font-family:inherit;color:var(--mut);margin:12px 0 6px}.tlh{font-size:14px;color:var(--mut)}.tl>.f{margin-top:14px}
 .tl summary{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;min-height:36px;cursor:pointer;list-style:none}.tl summary::-webkit-details-marker{display:none}.tl summary .tlx{color:var(--p1);text-decoration:underline}
 .tlg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:6px}.tlr{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;text-align:left;width:100%}.tlx{font-size:14px;color:var(--mut);white-space:nowrap}.tlr.on{border-color:var(--ok);background:rgba(156,194,91,.14)}.tlr.on .tln{font-weight:600}
+.tln small{display:block;font-size:13px;font-weight:400;color:var(--mut)}.tla,.arcs{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}.tla{margin:10px 0}.chip.arc{border-color:#e9d77a;color:#e9d77a;background:rgba(233,215,122,.1);font-size:14px;font-weight:600}option:disabled,optgroup:disabled{color:#77756a}
 .acts.opl{grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}.acts.opl .pm>button:first-child{flex-wrap:nowrap;align-items:center}
 .tdbox{border:1px dashed var(--npo);border-radius:10px;padding:10px;margin:8px 0}.acts button.lead{border-color:var(--ink)}
 .tk{display:inline-flex;align-items:center;text-align:left;line-height:1.25;min-height:34px!important;padding:0 10px!important;font-size:13px!important;border-radius:99px}.tk.on{background:#5b2a24;border-color:#e0483e;color:#ffd7d2}
@@ -3092,7 +3093,7 @@ function addTeam(slug, T) {
   const { byTeam, byName } = teamTables();
   if (T.src) SOURCES[slug] = T.src;
   if (T.data) {
-    T.data = Object.assign({ arch: [], size: 0, sel: '', fac: [], ops: [], ploys: [], eq: [] }, T.data);
+    T.data = Object.assign({ arch: [], about: '', size: 0, sel: '', fac: [], ops: [], ploys: [], eq: [] }, T.data);
     T.data.ops.forEach(o => {
       o.wp = o.wp || [];
       o.ab = o.ab || [];
@@ -18461,27 +18462,37 @@ function legalHtml(i) {
 /* ================= SETUP ================= */
 /* Kill team list, built from the registry: teams with stored data as rows under their faction, all others in one drop-down.
    Once a team is chosen the list folds up to one row. New teams (also from KTX) appear by themselves. */
+const archChips = t => `<span class="arcs">${t.arch.map(a => `<span class="chip arc">${esc(a)}</span>`).join('')}</span>`;
 function teamSel(i) {
   const p = S.cfg.p[i],
     key = 'tl-' + i,
     by = has => TEAMS.map(([g, l]) => [g, l.filter(x => !!TD[x[1]] === has)]).filter(x => x[1].length);
   const row = ([n, k]) =>
-    `<button class="tlr${p.team === k ? ' on' : ''}" data-a="pickteam" data-i="${i}" data-k="${k}" aria-pressed="${p.team === k}"><span class="tln">${esc(n)}</span>${TD[k].size ? `<span class="tlx">${TD[k].size} ${TD[k].half ? 'selections' : 'operatives'}</span>` : ''}</button>`;
+    `<button class="tlr${p.team === k ? ' on' : ''}" data-a="pickteam" data-i="${i}" data-k="${k}" aria-pressed="${p.team === k}"><span class="tln">${esc(n)}${TD[k].arch.length ? `<small>${esc(TD[k].arch.join(' · '))}</small>` : ''}</span>${TD[k].size ? `<span class="tlx">${TD[k].size} ${TD[k].half ? 'selections' : 'operatives'}</span>` : ''}</button>`;
   const list = `${by(true)
     .map(([g, l]) => `<h4>${esc(g)}</h4><div class="tlg">${l.map(row).join('')}</div>`)
     .join('')}<label class="f">Team not in the list (you enter its operatives yourself)<select data-f="team" data-i="${i}"><option value="">Select…</option>${by(false)
     .map(([g, l]) => `<optgroup label="${esc(g)}">${l.map(([n, k]) => `<option value="${k}" ${p.team === k ? 'selected' : ''}>${esc(n)}</option>`).join('')}</optgroup>`)
     .join('')}<option value="custom" ${p.team === 'custom' ? 'selected' : ''}>Other / custom team</option></select></label>`;
   if (!p.team) return `<div class="tl"><div class="tlh">Kill Team</div>${list}</div>`;
-  return `<details class="tl" data-k="${key}" ${OPEN.has(key) ? 'open' : ''}><summary><span class="tlh">Kill Team</span><b>${esc(TEAM[p.team] || 'Other / custom team')}${p.team === 'custom' ? '' : ib('su|team|' + i, 'About ' + TEAM[p.team])}</b><span class="tlx">Change</span></summary>${list}</details>`;
+  return `<details class="tl" data-k="${key}" ${OPEN.has(key) ? 'open' : ''}><summary><span class="tlh">Kill Team</span><b>${esc(TEAM[p.team] || 'Other / custom team')}${p.team === 'custom' ? '' : ib('su|team|' + i, 'About ' + TEAM[p.team])}</b><span class="tlx">Change</span></summary>${list}</details>${(TD[p.team] || { arch: [] }).arch.length ? `<div class="tla"><span class="tlh">Archetypes</span>${archChips(TD[p.team])}</div>` : ''}`;
 }
+/* Tac Ops of archetypes that the kill team does not have cannot be selected. Without stored archetypes all of them can */
+const archOf = i => ((TD[S.cfg.p[i].team] || {}).arch || []);
+const tacFits = (i, n) => {
+  const l = archOf(i),
+    x = l.length && PK().tac && n && n !== '__c' && findTac(n);
+  return !x || l.includes(x[0]);
+};
 function tacSel(i) {
   const p = S.cfg.p[i],
     T = PK().tac;
   if (!T) return '';
-  const opts = ARCH.map(
+  const own = archOf(i),
+    has = a => !own.length || own.includes(a);
+  const opts = [...ARCH.filter(has), ...ARCH.filter(a => !has(a))].map(
     a =>
-      `<optgroup label="${a}">${(T[a] || []).map(t => `<option value="${esc(t[0])}" ${p.tac === t[0] ? 'selected' : ''}>${esc(t[0])}</option>`).join('')}</optgroup>`,
+      `<optgroup label="${a}${has(a) ? '' : ' (not for this team)'}">${(T[a] || []).map(t => `<option value="${esc(t[0])}" ${p.tac === t[0] ? 'selected' : ''} ${has(a) ? '' : 'disabled'}>${esc(t[0])}</option>`).join('')}</optgroup>`,
   ).join('');
   return `<label class="f">Tac Op (hidden)<span class="selib"><select data-f="tac" data-i="${i}"><option value="">Decide later</option>${opts}<option value="__c" ${p.tac === '__c' ? 'selected' : ''}>Custom name…</option></select>${p.tac && p.tac !== '__c' ? ib(opKey(p.tac), p.tac + ' reveal') : ib('g|tac', 'Explain Tac Op')}</span></label>${p.tac === '__c' ? `<label class="f">Tac Op name<input data-f="tacCustom" data-i="${i}" value="${esc(p.tacCustom)}"></label>` : ''}`;
 }
@@ -18506,7 +18517,7 @@ function equipHtml(i) {
 /* mid = html between the team and its operatives (the Nemesis) */
 function playerBox(i, mid) {
   const p = S.cfg.p[i];
-  return `<div class="pbox" style="--c:${col(i)}"><div class="fg"><label class="f">Name<input data-f="name" data-i="${i}" value="${esc(p.name)}"></label>${pve() ? '' : tacSel(i)}</div>${teamSel(i)}${p.team === 'custom' ? `<label class="f">Team name<input data-f="custom" data-i="${i}" value="${esc(p.custom)}"></label>` : ''}${ctSel(i)}
+  return `<div class="pbox" style="--c:${col(i)}"><div class="fg"><label class="f">Name<input data-f="name" data-i="${i}" value="${esc(p.name)}"></label></div>${teamSel(i)}${p.team === 'custom' ? `<label class="f">Team name<input data-f="custom" data-i="${i}" value="${esc(p.custom)}"></label>` : ''}${pve() ? '' : tacSel(i)}${ctSel(i)}
  ${mid || ''}${rosterHtml(i)}${equipHtml(i)}${tdEquip(i)}</div>`;
 }
 /* takes back one of the n selected operatives of a kind */
@@ -18565,7 +18576,7 @@ function suInfo(r) {
     return {
       t: tname(i),
       s: 'Kill Team',
-      h: `${td ? `<p>✓ Stats stored, checked against the official team rules. Archetypes: ${esc(td.arch.join(', '))}.</p>` : '<p>No stats are stored for this team: enter its operatives yourself.</p>'}${srcLinks(p.team)}`,
+      h: `${td ? `${td.arch.length ? `<div class="tla"><span class="tlh">Archetypes</span>${archChips(td)}</div>` : ''}${td.about ? `<p>${esc(td.about)}</p>` : ''}${td.fac.length ? `<details class="fold" data-k="su-fac" ${OPEN.has('su-fac') ? 'open' : ''}><summary><b>Faction rules</b> (${td.fac.length})</summary>${facList(i)}</details>` : ''}<p class="hint">✓ Stats stored, checked against the official team rules.</p>` : '<p>No stats are stored for this team: enter its operatives yourself.</p>'}${srcLinks(p.team)}`,
     };
   if (r[1] === 'sel' && td)
     return { t: 'Selecting operatives', s: esc(tname(i)), h: `<p>${esc(td.sel)}</p><p>${td.ops.some(o => o.lead) ? '★ = leader. ' : ''}Tapping adds the operative with its stats, tapping a selected one again (or −) removes it. The i shows its datacard. If its datacard offers a choice of weapons, you select them below the list.</p><p class="hint">Rosters are remembered per team on this device.</p>` };
@@ -21330,6 +21341,7 @@ function setTeam(i, v) {
   p.team = v;
   OPEN.delete('tl-' + i);
   const td = TD[v];
+  if (!tacFits(i, p.tac)) p.tac = '';
   if (LIB[v] && ((LIB[v].roster || []).length || (LIB[v].ploys || []).length)) {
     p.roster = JSON.parse(JSON.stringify(LIB[v].roster || []));
     p.ploys = JSON.parse(JSON.stringify(LIB[v].ploys || []));
@@ -24423,6 +24435,7 @@ const SSL = {
   needCrit: 'Determine the Crit Op first: select it here in the step or in the setup.',
   critLab: 'Crit Op',
   critSel: 'Select…',
+  badTac: (n, t) => t + ' does not match the archetypes of this kill team: ' + n + ' must select another Tac Op.',
   needTac: n => n + ' must select a Tac Op. It stays hidden until its reveal.',
   selT: () => (nem() ? 'Select the kill teams' : pve() ? 'Select operatives, equipment and NPOs' : PK().tac ? 'Select operatives, equipment and Tac Op' : 'Select operatives and equipment'),
   selS: () => 'This has to be done before the game can ' + (lateSel() ? 'continue.' : 'start.') + (ssSecret() ? ' Each player opens their own section alone, selects and confirms. Both selections are revealed together.' : ''),
@@ -24479,7 +24492,8 @@ function ssWhy(s) {
     w = frSelWhy(s) || (n > eqMaxN(s) ? SSL.eqMax(pname(s), n, eqMaxN(s)) : '');
   if (w) return w;
   if (nem()) return nSelWhy(s);
-  return !pve() && PK().tac && !tacName(s) ? SSL.needTac(pname(s)) : '';
+  if (pve() || !PK().tac) return '';
+  return !tacName(s) ? SSL.needTac(pname(s)) : tacFits(s, p.tac) ? '' : SSL.badTac(pname(s), p.tac);
 }
 /* is the selection of this player finished? A secret one counts when it was confirmed */
 const ssDone = s => (ssSecret() && ssHuman(s) ? ssOk(s) : !ssWhy(s));
@@ -24933,6 +24947,8 @@ function dcInfo(a) {
       .join('')}</ul>${tr.length ? '' : '<p class="sm mut">No Nemesis trait selected yet.</p>'}`,
   };
 }
+/* the faction rules of the kill team of player s */
+const facList = s => `<ul class="rl">${TD[S.cfg.p[s].team].fac.map(f => `<li><b>${esc(f[0])}:</b> ${esc(f[1])}${f[0] === 'Chapter Tactics' ? esc(frCtTxt(s)) + ctDet(ctAct(s)) : ''}</li>`).join('')}</ul>`;
 function ssInfo(k) {
   const a = String(k).split('|');
   const ty = a[0];
@@ -24976,7 +24992,7 @@ function ssInfo(k) {
     const t = TD[p.team];
     let h = '';
     if (t && t.fac && t.fac.length)
-      h += `<ul class="rl">${t.fac.map(f => `<li><b>${esc(f[0])}:</b> ${esc(f[1])}${f[0] === 'Chapter Tactics' ? esc(frCtTxt(s)) + ctDet(ctAct(s)) : ''}</li>`).join('')}</ul>`;
+      h += facList(s);
     else h += `<p class="sm mut">${SSL.noFac}</p>`;
     const pl = p.ploys || [];
     [
@@ -26494,6 +26510,7 @@ const HBP = ['Heavy bolt pistol', 'R', 4, 3, 3, 4, 'Range 8", Piercing Crits 1']
 addTeam('angel-of-death', {
   data: {
     arch: ['Seek & Destroy', 'Security'],
+    about: 'Space Marines of a loyal Chapter: few, tough and good at everything. Two Chapter Tactics adapt them to your style, and each operative can shoot twice or fight twice in an activation.',
     size: 6,
     sel: '1 leader (Assault Intercessor Sergeant, Intercessor Sergeant or Space Marine Captain) and 5 from Assault Intercessor Grenadier, Assault Intercessor Warrior, Eliminator Sniper, Heavy Intercessor Gunner, Intercessor Gunner, Intercessor Warrior. Other than Warriors, each only once.',
     ops: [
@@ -26855,6 +26872,7 @@ addTeam('angel-of-death', {
 addTeam('plague-marines', {
   data: {
     arch: ['Seek & Destroy', 'Security'],
+    about: 'Slow, very resilient Space Marines of Nurgle. They shrug off part of the damage, wear enemies down with Poison and are strongest at close range.',
     size: 6,
     def: { dr: 1 },
     tok: ['poison'],
@@ -27191,6 +27209,7 @@ const AP = ['Autopistol', 'R', 4, 4, 2, 3, 'Range 8"'];
 addTeam('goremonger', {
   data: {
     arch: ['Seek & Destroy', 'Recon'],
+    about: 'Fast melee fighters of Khorne. They fill their Gore Tanks by killing nearby and spend the blood on healing, speed and extra attacks.',
     size: 8,
     def: { cap8: 1 },
     gore: 1,
@@ -27530,6 +27549,7 @@ const HF = ['Hand flamer', 'R', 4, 2, 3, 3, 'Range 6", Saturate, Torrent 1", Bla
 addTeam('sanctifiers', {
   data: {
     arch: ['Seek & Destroy', 'Security'],
+    about: 'A crowd of zealots of the Ecclesiarchy with fire and blades. They fight best close to their preaching ORATOR and set enemies ablaze.',
     size: 11,
     tok: ['blaze'],
     sermon: 1,
@@ -27951,6 +27971,7 @@ const PT = ['Pincer tail', 'R', 4, 3, 3, 4, 'Range 3", Silent'],
 addTeam('raveners', {
   data: {
     arch: ['Infiltration', 'Seek & Destroy'],
+    about: 'Five large Tyranid melee beasts. They move underground through their own Tunnel, come up beside the enemy and fight twice.',
     size: 5,
     ast: { fgt: 1 },
     sel: '1 Ravener Prime and 4 from Felltalon, Tremorscythe, Venomspitter, Warrior, Wrecker. Other than Warriors, each only once.',
@@ -28604,6 +28625,7 @@ const LG = ['Lasgun', 'R', 4, 4, 2, 3, ''],
 addTeam('death-korps', {
   data: {
     arch: ['Security', 'Seek & Destroy'],
+    about: 'A large squad of Imperial Guardsmen from Krieg. Single soldiers are weak, but orders, specialists and numbers make up for it.',
     size: 14,
     sel: '1 Watchmaster, 4 Troopers and 9 from Bruiser, Confidant, Gunner (flamer, grenade launcher, meltagun, plasma gun: each once), Medic, Sapper, Sniper, Spotter, Trooper, Veteran, Vox-operator, Zealot. Other than Troopers, each only once. Up to four times, instead of one of the 4 Troopers, a Death Korps ploy can be selected that costs 0CP for the battle.',
     min: { dktr: 4 },
@@ -29344,6 +29366,7 @@ const AQF = ['Fists', 'M', 3, 4, 2, 3, ''],
 addTeam('tempestus-aquilons', {
   data: {
     arch: ['Recon', 'Seek & Destroy'],
+    about: 'Elite Imperial paratroopers. Part of the team waits above and lands where it is needed, with strong weapons at short distance.',
     size: 11,
     sel: '1 Tempestor, 1 Servo-sentry and 9 from Grenadier, Gunfighter, Gunner (melta), Gunner (plasma), Marksman, Precursor, Trooper. Other than Troopers, each only once.',
     ops: [
@@ -30182,6 +30205,7 @@ const VSC = ['Claws', 'M', 3, 4, 3, 4, ''];
 addTeam('vespid-stingwings', {
   data: {
     arch: ['Recon', 'Seek & Destroy'],
+    about: 'Winged insect warriors who fight for the T’au. Very mobile thanks to FLY, with neutron weapons that pierce armour; Communion points keep them under control.',
     size: 11,
     sel: '1 Strain Leader, 1 Oversight Drone and 9 from Longsting, Shadestrain, Skyblast, Swarmguard, Warrior. Other than Warriors, each only once.',
     ops: [
@@ -30959,6 +30983,7 @@ const DWB = ['Special issue bolt pistol', 'R', 4, 3, 3, 4, 'Range 8", Piercing 1
 addTeam('deathwatch', {
   data: {
     arch: ['Seek & Destroy', 'Security'],
+    about: 'Five veteran Space Marines, hunters of xenos. Very few operatives, but each is a specialist with special ammunition and heavy equipment.',
     size: 5,
     sel: '5 different operatives from the list, at most one of them GRAVIS (Bombard, Breacher or Horde-slayer).',
     leadFree: 1,
@@ -31441,6 +31466,7 @@ const LDS = ['Spectral weapons', 'M', 4, 3, 3, 4, 'Brutal'],
 addTeam('legion-of-the-damned', {
   data: {
     arch: ['Seek & Destroy', 'Security'],
+    about: 'Ghostly, burning Space Marines. Most of them appear during the battle near their markers, and they grow stronger with every Turning Point.',
     size: 8,
     sel: '1 Legionnaire Sergeant and 7 operatives from Ancient, Gunner, Incinerator, Spectral Legionnaire. Only Spectral Legionnaires can be taken more than once.',
     ops: [
@@ -31957,6 +31983,7 @@ const PHMB = ['Marksman bolt carbine', 'R', 4, 3, 3, 4, 'Lethal 5+'],
 addTeam('phobos-strike-team', {
   data: {
     arch: ['Infiltration', 'Recon'],
+    about: 'Space Marines for covert missions. They jam enemy operatives, spread terror around markers, and their Incursors shoot at enemies that would be obscured for others.',
     size: 6,
     sel: '1 Sergeant (Infiltrator, Incursor or Reiver) and 5 other operatives. Only the three Warriors can be taken more than once.',
     ops: [
@@ -32444,6 +32471,7 @@ const SCFS = [
 addTeam('scout-squad', {
   data: {
     arch: ['Infiltration', 'Recon'],
+    about: 'Space Marine recruits: more operatives than other Space Marine teams, but less tough. They prepare the battlefield before the battle with traps and early moves.',
     size: 9,
     sel: '1 Scout Sergeant and 8 other operatives. Only Scout Warriors can be taken more than once.',
     ops: [
@@ -32896,6 +32924,7 @@ const WFCB = n => ['Combat blade', 'M', n, 3, 4, 5, ''],
 addTeam('wolf-scouts', {
   data: {
     arch: ['Recon', 'Seek & Destroy'],
+    about: 'Space Wolves hunting in a pack, with a Fenrisian Wolf. Their Storm marker creates an area in which they charge from concealment and strike back.',
     size: 6,
     sel: '1 Fenrisian Wolf and 5 other operatives. Only Hunters can be taken more than once.',
     leadFree: 1,
@@ -33386,6 +33415,7 @@ const LGMK = ['Khorne', 'Nurgle', 'Slaanesh', 'Tzeentch', 'Undivided'],
 addTeam('legionary', {
   data: {
     arch: ['Security', 'Seek & Destroy'],
+    about: 'Chaos Space Marines, versatile and dangerous. A Mark of Chaos for each operative decides whether it is faster, tougher or deadlier.',
     size: 6,
     sel: '1 Aspiring Champion or Chosen, and 5 other operatives. Only Warriors can be taken more than once. Select a Mark of Chaos for each operative.',
     legal: roster => (l => (l.length ? [['No Mark of Chaos selected yet: ' + l.map(r => r.name).join(', '), 1]] : []))(roster.filter(r => !opX(r, 'mk'))),
@@ -34001,6 +34031,7 @@ const NCBG = ['Boltgun', 'R', 4, 3, 3, 4, ''],
 addTeam('nemesis-claw', {
   data: {
     arch: ['Infiltration', 'Seek & Destroy'],
+    about: 'Night Lords who fight from the shadows. They are hard to shoot at from a distance and weaken the enemy with fear and dirty tricks.',
     size: 6,
     sel: '1 Visionary and 5 other operatives. Only Warriors can be taken more than once.',
     ops: [
@@ -34590,6 +34621,7 @@ const MWCS = ['Chainsword', 'M', 5, 3, 4, 5, ''],
 addTeam('murderwing', {
   data: {
     arch: ['Recon', 'Seek & Destroy'],
+    about: 'Chaos Space Marines with jump packs. They leap over the battlefield, strike on the way and look for melee.',
     size: 6,
     sel: '1 Chaos Lord and 5 other operatives. Only Raptors can be taken more than once. No more than two plasma pistols, plasma guns and meltaguns together.',
     legal: roster => {
@@ -35272,6 +35304,7 @@ const wcOp = (k, n, apl, mv, sv, w, x) => Object.assign({ k, n, apl, mv, sv, w, 
 addTeam('warpcoven', {
   data: {
     arch: ['Recon', 'Security'],
+    about: 'Sorcerers of the Thousand Sons with Rubric Marines and Tzaangors. Their psychic powers and Boons of Tzeentch allow many combinations, but need some practice.',
     size: 5,
     leadFree: 1,
     half: WCTZ,
@@ -35829,6 +35862,7 @@ const cnOp = (k, n, apl, mv, sv, w, x) => Object.assign({ k, n, apl, mv, sv, w, 
 addTeam('canoptek-circle', {
   data: {
     arch: ['Recon', 'Security'],
+    about: 'Necron constructs led by a Geomancer. They are strongest inside the Matrix between their three Obelisk Nodes, so placing the nodes is the key.',
     size: 8,
     min: { cntc: 2, cnwa: 3 },
     sel: '1 Geomancer, 2 Tomb Crawlers, 1 Macrocyte Accelerator, 1 Macrocyte Reanimator and 3 Macrocyte Warriors. No more than one transdimensional isolator.',
@@ -36273,6 +36307,7 @@ const hkMk = (k, n, sh, t, x) => Object.assign({ k, n, sh, t, sym: 'eye', ask: 1
 addTeam('hierotek-circle', {
   data: {
     arch: ['Recon', 'Security'],
+    about: 'A Necron Cryptek with its court. The operatives repair themselves and can rise again after they were incapacitated, which makes them hard to wear down.',
     size: 8,
     sel: '1 Cryptek (Chronomancer, Psychomancer or Technomancer), 1 Plasmacyte Accelerator, 1 Plasmacyte Reanimator and 5 operatives from Apprentek, Deathmark, Despotek, Guardian. Only Deathmarks and Guardians can be taken more than once.',
     ops: [

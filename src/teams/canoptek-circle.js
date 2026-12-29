@@ -7,6 +7,7 @@ const cnOp = (k, n, apl, mv, sv, w, x) => Object.assign({ k, n, apl, mv, sv, w, 
 addTeam('canoptek-circle', {
   data: {
     arch: ['Recon', 'Security'],
+    about: 'Necron constructs led by a Geomancer. They are strongest inside the Matrix between their three Obelisk Nodes, so placing the nodes is the key.',
     size: 8,
     min: { cntc: 2, cnwa: 3 },
     sel: '1 Geomancer, 2 Tomb Crawlers, 1 Macrocyte Accelerator, 1 Macrocyte Reanimator and 3 Macrocyte Warriors. No more than one transdimensional isolator.',
