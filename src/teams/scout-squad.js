@@ -18,6 +18,7 @@ const SCFS = [
 addTeam('scout-squad', {
   data: {
     arch: ['Infiltration', 'Recon'],
+    about: 'Space Marine recruits: more operatives than other Space Marine teams, but less tough. They prepare the battlefield before the battle with traps and early moves.',
     size: 9,
     sel: '1 Scout Sergeant and 8 other operatives. Only Scout Warriors can be taken more than once.',
     ops: [

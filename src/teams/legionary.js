@@ -6,6 +6,7 @@ const LGMK = ['Khorne', 'Nurgle', 'Slaanesh', 'Tzeentch', 'Undivided'],
 addTeam('legionary', {
   data: {
     arch: ['Security', 'Seek & Destroy'],
+    about: 'Chaos Space Marines, versatile and dangerous. A Mark of Chaos for each operative decides whether it is faster, tougher or deadlier.',
     size: 6,
     sel: '1 Aspiring Champion or Chosen, and 5 other operatives. Only Warriors can be taken more than once. Select a Mark of Chaos for each operative.',
     legal: roster => (l => (l.length ? [['No Mark of Chaos selected yet: ' + l.map(r => r.name).join(', '), 1]] : []))(roster.filter(r => !opX(r, 'mk'))),

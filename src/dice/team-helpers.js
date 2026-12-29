@@ -35,6 +35,7 @@ function setTeam(i, v) {
   p.team = v;
   OPEN.delete('tl-' + i);
   const td = TD[v];
+  if (!tacFits(i, p.tac)) p.tac = '';
   if (LIB[v] && ((LIB[v].roster || []).length || (LIB[v].ploys || []).length)) {
     p.roster = JSON.parse(JSON.stringify(LIB[v].roster || []));
     p.ploys = JSON.parse(JSON.stringify(LIB[v].ploys || []));

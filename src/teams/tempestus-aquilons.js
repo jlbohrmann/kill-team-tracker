@@ -5,6 +5,7 @@ const AQF = ['Fists', 'M', 3, 4, 2, 3, ''],
 addTeam('tempestus-aquilons', {
   data: {
     arch: ['Recon', 'Seek & Destroy'],
+    about: 'Elite Imperial paratroopers. Part of the team waits above and lands where it is needed, with strong weapons at short distance.',
     size: 11,
     sel: '1 Tempestor, 1 Servo-sentry and 9 from Grenadier, Gunfighter, Gunner (melta), Gunner (plasma), Marksman, Precursor, Trooper. Other than Troopers, each only once.',
     ops: [

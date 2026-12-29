@@ -4,6 +4,7 @@ const LG = ['Lasgun', 'R', 4, 4, 2, 3, ''],
 addTeam('death-korps', {
   data: {
     arch: ['Security', 'Seek & Destroy'],
+    about: 'A large squad of Imperial Guardsmen from Krieg. Single soldiers are weak, but orders, specialists and numbers make up for it.',
     size: 14,
     sel: '1 Watchmaster, 4 Troopers and 9 from Bruiser, Confidant, Gunner (flamer, grenade launcher, meltagun, plasma gun: each once), Medic, Sapper, Sniper, Spotter, Trooper, Veteran, Vox-operator, Zealot. Other than Troopers, each only once. Up to four times, instead of one of the 4 Troopers, a Death Korps ploy can be selected that costs 0CP for the battle.',
     min: { dktr: 4 },

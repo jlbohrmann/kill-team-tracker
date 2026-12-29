@@ -4,6 +4,7 @@ const NCBG = ['Boltgun', 'R', 4, 3, 3, 4, ''],
 addTeam('nemesis-claw', {
   data: {
     arch: ['Infiltration', 'Seek & Destroy'],
+    about: 'Night Lords who fight from the shadows. They are hard to shoot at from a distance and weaken the enemy with fear and dirty tricks.',
     size: 6,
     sel: '1 Visionary and 5 other operatives. Only Warriors can be taken more than once.',
     ops: [

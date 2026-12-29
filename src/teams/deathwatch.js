@@ -3,6 +3,7 @@ const DWB = ['Special issue bolt pistol', 'R', 4, 3, 3, 4, 'Range 8", Piercing 1
 addTeam('deathwatch', {
   data: {
     arch: ['Seek & Destroy', 'Security'],
+    about: 'Five veteran Space Marines, hunters of xenos. Very few operatives, but each is a specialist with special ammunition and heavy equipment.',
     size: 5,
     sel: '5 different operatives from the list, at most one of them GRAVIS (Bombard, Breacher or Horde-slayer).',
     leadFree: 1,

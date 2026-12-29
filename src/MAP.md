@@ -74,42 +74,42 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | tutorial/pack-chapters.js | 316 | Tutorial chapters that depend on the mission pack, sequence chart |
 | ui/side-panels.js | 300 | Operatives, scoring, ploys and rules tabs; objective marker states |
 | ui/loadouts.js | 125 | Weapon options of the operatives in the selection (table lo in src/teams), and does the kill team follow its selection rules? |
-| ui/setup.js | 215 | Setup screen and master render |
+| ui/setup.js | 225 | Setup screen and master render |
 | core/events.js | 682 | Click and input handling |
 | dice/roller.js | 1284 | Dice roller: attack, defence, damage |
 | dice/reroll.js | 269 | Re-rolls only through a rule that allows them: finds the available rules and the pop-up to choose one |
 | dice/attack.js | 386 | The guided attack inside an activation: target, attack dice, defence dice, damage (or a fight, one success at a time), one stage after the other |
-| dice/team-helpers.js | 277 | Team data in setup and dice roller |
+| dice/team-helpers.js | 278 | Team data in setup and dice roller |
 | dice/free.js | 331 | Free mode of the Dice tab: any team, datacard, weapon and rule can be selected by hand, nothing depends on the game |
 | map/layouts.js | 122 | The official maps (Approved Ops, Nemesis) and the map of this game |
 | map/mini-map.js | 183 | Which maps a game offers, small pictures of them (choice of the map and of the drop zone), and which player has which side |
 | map/killzone3d.js | 2183 | 3D and top-down map: drawing, input, measuring, placing |
-| ui/setup-split.js | 228 | Selection of the kill teams: one section per player, behind a cover when it is secret; what is still missing |
+| ui/setup-split.js | 230 | Selection of the kill teams: one section per player, behind a cover when it is secret; what is still missing |
 | ui/placing.js | 207 | Placing equipment, markers, tokens and operatives on the map: panel under the map, prompts at the right moment, lists in the Killzone tab. |
-| ui/late-selection.js | 195 | Operative selection after the drop zones; faction rules pop-up, datacards |
+| ui/late-selection.js | 197 | Operative selection after the drop zones; faction rules pop-up, datacards |
 | packs/prelim.js | 83 | Preliminary Ops of the Core Book, with Secure, Loot and Transmission that every pack uses; the pack behind the Joint Ops |
 | packs/ao24.js | 98 | Approved Ops 2024: short texts of the ops; mission action and VP are entered by hand |
 | packs/ao25.js | 663 | Approved Ops 2025: Crit Ops and Tac Ops, their full text and what the app does with them |
 | packs/ao26.js | 598 | Approved Ops 2026: Crit Ops and Tac Ops, their full text and what the app does with them |
-| teams/angel-of-death.js | 390 | Angels of Death: datacards, ploys, equipment and what the app does with them |
-| teams/plague-marines.js | 335 | Plague Marines: datacards, ploys, equipment, Poison and what the app does with them |
-| teams/goremonger.js | 337 | Goremongers: datacards, ploys, equipment, Gore Tank and what the app does with them |
-| teams/sanctifiers.js | 422 | Sanctifiers: datacards, ploys, equipment, Blaze, SERMON and what the app does with them |
-| teams/raveners.js | 653 | Raveners: datacards, ploys, equipment; underground, Burrow, Tunnel, two Fight actions, Subterranean Ambush, poison |
-| teams/death-korps.js | 739 | Death Korps: datacards, ploys, equipment; Guardsmen Orders, activations one after the other, Medic!, Spotter, Sapper |
-| teams/tempestus-aquilons.js | 840 | Tempestus Aquilons: datacards, ploys, equipment; Drop Insertion (set up above, Drop markers, landing), Gunfight, Command, Eye Above |
-| teams/vespid-stingwings.js | 777 | Vespid Stingwings: datacards, ploys, equipment; Communion points, FLY and Neutron Charge, Skytorch Assault, Neutron Fragment and Fallout |
-| teams/deathwatch.js | 480 | Deathwatch: datacards, ploys, equipment; Special Issue Ammunition, Veteran Astartes, Omni-scrambler, Phase Sweep |
-| teams/legion-of-the-damned.js | 511 | Legion of the Damned: datacards, ploys, equipment; Arrive in Time of Need (reserve, Manifestation markers) and Pyromortis (level, dematerialise test) |
-| teams/phobos-strike-team.js | 479 | Phobos Strike Team: datacards, ploys, equipment; Omni-scrambler, Terror, Tactical Advantage, Voxbreak, Auspex Scan, Comms Array. Medic!, mines, Vanguard: rules/shared-abilities; Track Target: rules/guard |
-| teams/scout-squad.js | 464 | Scout Squad: datacards, ploys, equipment; Forward Scouting (options in the step Set up, markers, gambits), Ambush, Heavy Weapon Bipod, Auspex Scan |
-| teams/wolf-scouts.js | 490 | Wolf Scouts: datacards, ploys, equipment; Elemental Storm (marker, box "wholly within your STORM"), Fenrisian Wolf, Cast the Runes, Call the Storm, Counterattack. Haywire Mine: rules/shared-abilities; Guard: rules/guard |
-| teams/legionary.js | 617 | Legionaries: datacards, ploys, equipment; Marks of Chaos (selected in the setup), Siphon Life, Unleash Daemon, Daemonic Aura, Devastating Onslaught, Grisly Mark, Chaos Talismans |
-| teams/nemesis-claw.js | 588 | Nemesis Claw: datacards, ploys, equipment; Prescience points, Terrorchem, Poison Objective, Disconcerting Mimicry, Vox Scream, Chain Snare, Grisly Trophy |
-| teams/murderwing.js | 662 | Murderwing: datacards, ploys, equipment; BOOST and BOOST actions, Boons of Damnation (Damnation points), Challenge token, Slice the Veil (operative in the warp), Malicious Narcissism, Murderous Descent |
-| teams/warpcoven.js | 575 | Warpcoven: datacards, ploys, equipment; Boons of Tzeentch (selected in the setup), psychic actions that last, Temporal Flux marker, Sorcerous Automata, reserved dice, Psychic Cabal, two Tzaangors at once |
-| teams/canoptek-circle.js | 432 | Canoptek Circle: datacards, ploys, equipment; Obelisk Node Matrix (markers, token per operative), free action of another construct, new Warriors, Dimensional Banishment, Strategy Ploys changed in the Firefight phase |
-| teams/hierotek-circle.js | 664 | Hierotek Circle: datacards, ploys, equipment; Living Metal and Reanimation Protocols (Ready step, markers), Magnify, lasting actions of the Crypteks, Interstitial Command (free action), Vision of Madness (question before an activation), Living Lightning, Dimensional Ambush |
+| teams/angel-of-death.js | 391 | Angels of Death: datacards, ploys, equipment and what the app does with them |
+| teams/plague-marines.js | 336 | Plague Marines: datacards, ploys, equipment, Poison and what the app does with them |
+| teams/goremonger.js | 338 | Goremongers: datacards, ploys, equipment, Gore Tank and what the app does with them |
+| teams/sanctifiers.js | 423 | Sanctifiers: datacards, ploys, equipment, Blaze, SERMON and what the app does with them |
+| teams/raveners.js | 654 | Raveners: datacards, ploys, equipment; underground, Burrow, Tunnel, two Fight actions, Subterranean Ambush, poison |
+| teams/death-korps.js | 740 | Death Korps: datacards, ploys, equipment; Guardsmen Orders, activations one after the other, Medic!, Spotter, Sapper |
+| teams/tempestus-aquilons.js | 841 | Tempestus Aquilons: datacards, ploys, equipment; Drop Insertion (set up above, Drop markers, landing), Gunfight, Command, Eye Above |
+| teams/vespid-stingwings.js | 778 | Vespid Stingwings: datacards, ploys, equipment; Communion points, FLY and Neutron Charge, Skytorch Assault, Neutron Fragment and Fallout |
+| teams/deathwatch.js | 481 | Deathwatch: datacards, ploys, equipment; Special Issue Ammunition, Veteran Astartes, Omni-scrambler, Phase Sweep |
+| teams/legion-of-the-damned.js | 512 | Legion of the Damned: datacards, ploys, equipment; Arrive in Time of Need (reserve, Manifestation markers) and Pyromortis (level, dematerialise test) |
+| teams/phobos-strike-team.js | 480 | Phobos Strike Team: datacards, ploys, equipment; Omni-scrambler, Terror, Tactical Advantage, Voxbreak, Auspex Scan, Comms Array. Medic!, mines, Vanguard: rules/shared-abilities; Track Target: rules/guard |
+| teams/scout-squad.js | 465 | Scout Squad: datacards, ploys, equipment; Forward Scouting (options in the step Set up, markers, gambits), Ambush, Heavy Weapon Bipod, Auspex Scan |
+| teams/wolf-scouts.js | 491 | Wolf Scouts: datacards, ploys, equipment; Elemental Storm (marker, box "wholly within your STORM"), Fenrisian Wolf, Cast the Runes, Call the Storm, Counterattack. Haywire Mine: rules/shared-abilities; Guard: rules/guard |
+| teams/legionary.js | 618 | Legionaries: datacards, ploys, equipment; Marks of Chaos (selected in the setup), Siphon Life, Unleash Daemon, Daemonic Aura, Devastating Onslaught, Grisly Mark, Chaos Talismans |
+| teams/nemesis-claw.js | 589 | Nemesis Claw: datacards, ploys, equipment; Prescience points, Terrorchem, Poison Objective, Disconcerting Mimicry, Vox Scream, Chain Snare, Grisly Trophy |
+| teams/murderwing.js | 663 | Murderwing: datacards, ploys, equipment; BOOST and BOOST actions, Boons of Damnation (Damnation points), Challenge token, Slice the Veil (operative in the warp), Malicious Narcissism, Murderous Descent |
+| teams/warpcoven.js | 576 | Warpcoven: datacards, ploys, equipment; Boons of Tzeentch (selected in the setup), psychic actions that last, Temporal Flux marker, Sorcerous Automata, reserved dice, Psychic Cabal, two Tzaangors at once |
+| teams/canoptek-circle.js | 433 | Canoptek Circle: datacards, ploys, equipment; Obelisk Node Matrix (markers, token per operative), free action of another construct, new Warriors, Dimensional Banishment, Strategy Ploys changed in the Firefight phase |
+| teams/hierotek-circle.js | 665 | Hierotek Circle: datacards, ploys, equipment; Living Metal and Reanimation Protocols (Ready step, markers), Magnify, lasting actions of the Crypteks, Interstitial Command (free action), Vision of Madness (question before an activation), Living Lightning, Dimensional Ambush |
 | core/boot.js | 37 | Start-up |
 | killzones/volkus.js | 53 | name, rules and actions, then every official map (one line per map). |
 | example/01-reference.js | 146 | Helpers, Chapter Tactics, tappable ploys and equipment of the example game |

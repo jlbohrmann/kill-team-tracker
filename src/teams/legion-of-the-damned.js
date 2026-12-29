@@ -5,6 +5,7 @@ const LDS = ['Spectral weapons', 'M', 4, 3, 3, 4, 'Brutal'],
 addTeam('legion-of-the-damned', {
   data: {
     arch: ['Seek & Destroy', 'Security'],
+    about: 'Ghostly, burning Space Marines. Most of them appear during the battle near their markers, and they grow stronger with every Turning Point.',
     size: 8,
     sel: '1 Legionnaire Sergeant and 7 operatives from Ancient, Gunner, Incinerator, Spectral Legionnaire. Only Spectral Legionnaires can be taken more than once.',
     ops: [

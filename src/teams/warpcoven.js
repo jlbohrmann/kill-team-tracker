@@ -25,6 +25,7 @@ const wcOp = (k, n, apl, mv, sv, w, x) => Object.assign({ k, n, apl, mv, sv, w, 
 addTeam('warpcoven', {
   data: {
     arch: ['Recon', 'Security'],
+    about: 'Sorcerers of the Thousand Sons with Rubric Marines and Tzaangors. Their psychic powers and Boons of Tzeentch allow many combinations, but need some practice.',
     size: 5,
     leadFree: 1,
     half: WCTZ,

@@ -6,6 +6,7 @@ const WFCB = n => ['Combat blade', 'M', n, 3, 4, 5, ''],
 addTeam('wolf-scouts', {
   data: {
     arch: ['Recon', 'Seek & Destroy'],
+    about: 'Space Wolves hunting in a pack, with a Fenrisian Wolf. Their Storm marker creates an area in which they charge from concealment and strike back.',
     size: 6,
     sel: '1 Fenrisian Wolf and 5 other operatives. Only Hunters can be taken more than once.',
     leadFree: 1,

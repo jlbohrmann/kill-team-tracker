@@ -19,6 +19,7 @@ const hkMk = (k, n, sh, t, x) => Object.assign({ k, n, sh, t, sym: 'eye', ask: 1
 addTeam('hierotek-circle', {
   data: {
     arch: ['Recon', 'Security'],
+    about: 'A Necron Cryptek with its court. The operatives repair themselves and can rise again after they were incapacitated, which makes them hard to wear down.',
     size: 8,
     sel: '1 Cryptek (Chronomancer, Psychomancer or Technomancer), 1 Plasmacyte Accelerator, 1 Plasmacyte Reanimator and 5 operatives from Apprentek, Deathmark, Despotek, Guardian. Only Deathmarks and Guardians can be taken more than once.',
     ops: [

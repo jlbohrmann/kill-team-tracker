@@ -5,6 +5,7 @@ const HF = ['Hand flamer', 'R', 4, 2, 3, 3, 'Range 6", Saturate, Torrent 1", Bla
 addTeam('sanctifiers', {
   data: {
     arch: ['Seek & Destroy', 'Security'],
+    about: 'A crowd of zealots of the Ecclesiarchy with fire and blades. They fight best close to their preaching ORATOR and set enemies ablaze.',
     size: 11,
     tok: ['blaze'],
     sermon: 1,

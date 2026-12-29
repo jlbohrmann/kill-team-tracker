@@ -4,6 +4,7 @@ const PT = ['Pincer tail', 'R', 4, 3, 3, 4, 'Range 3", Silent'],
 addTeam('raveners', {
   data: {
     arch: ['Infiltration', 'Seek & Destroy'],
+    about: 'Five large Tyranid melee beasts. They move underground through their own Tunnel, come up beside the enemy and fight twice.',
     size: 5,
     ast: { fgt: 1 },
     sel: '1 Ravener Prime and 4 from Felltalon, Tremorscythe, Venomspitter, Warrior, Wrecker. Other than Warriors, each only once.',

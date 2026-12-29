@@ -107,6 +107,8 @@ function dcInfo(a) {
       .join('')}</ul>${tr.length ? '' : '<p class="sm mut">No Nemesis trait selected yet.</p>'}`,
   };
 }
+/* the faction rules of the kill team of player s */
+const facList = s => `<ul class="rl">${TD[S.cfg.p[s].team].fac.map(f => `<li><b>${esc(f[0])}:</b> ${esc(f[1])}${f[0] === 'Chapter Tactics' ? esc(frCtTxt(s)) + ctDet(ctAct(s)) : ''}</li>`).join('')}</ul>`;
 function ssInfo(k) {
   const a = String(k).split('|');
   const ty = a[0];
@@ -150,7 +152,7 @@ function ssInfo(k) {
     const t = TD[p.team];
     let h = '';
     if (t && t.fac && t.fac.length)
-      h += `<ul class="rl">${t.fac.map(f => `<li><b>${esc(f[0])}:</b> ${esc(f[1])}${f[0] === 'Chapter Tactics' ? esc(frCtTxt(s)) + ctDet(ctAct(s)) : ''}</li>`).join('')}</ul>`;
+      h += facList(s);
     else h += `<p class="sm mut">${SSL.noFac}</p>`;
     const pl = p.ploys || [];
     [

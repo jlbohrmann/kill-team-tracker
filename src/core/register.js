@@ -24,7 +24,7 @@ function addTeam(slug, T) {
   const { byTeam, byName } = teamTables();
   if (T.src) SOURCES[slug] = T.src;
   if (T.data) {
-    T.data = Object.assign({ arch: [], size: 0, sel: '', fac: [], ops: [], ploys: [], eq: [] }, T.data);
+    T.data = Object.assign({ arch: [], about: '', size: 0, sel: '', fac: [], ops: [], ploys: [], eq: [] }, T.data);
     T.data.ops.forEach(o => {
       o.wp = o.wp || [];
       o.ab = o.ab || [];

@@ -5,6 +5,7 @@ const MWCS = ['Chainsword', 'M', 5, 3, 4, 5, ''],
 addTeam('murderwing', {
   data: {
     arch: ['Recon', 'Seek & Destroy'],
+    about: 'Chaos Space Marines with jump packs. They leap over the battlefield, strike on the way and look for melee.',
     size: 6,
     sel: '1 Chaos Lord and 5 other operatives. Only Raptors can be taken more than once. No more than two plasma pistols, plasma guns and meltaguns together.',
     legal: roster => {

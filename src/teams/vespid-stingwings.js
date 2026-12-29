@@ -3,6 +3,7 @@ const VSC = ['Claws', 'M', 3, 4, 3, 4, ''];
 addTeam('vespid-stingwings', {
   data: {
     arch: ['Recon', 'Seek & Destroy'],
+    about: 'Winged insect warriors who fight for the T’au. Very mobile thanks to FLY, with neutron weapons that pierce armour; Communion points keep them under control.',
     size: 11,
     sel: '1 Strain Leader, 1 Oversight Drone and 9 from Longsting, Shadestrain, Skyblast, Swarmguard, Warrior. Other than Warriors, each only once.',
     ops: [

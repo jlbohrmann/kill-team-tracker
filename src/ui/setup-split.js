@@ -32,6 +32,7 @@ const SSL = {
   needCrit: 'Determine the Crit Op first: select it here in the step or in the setup.',
   critLab: 'Crit Op',
   critSel: 'Select…',
+  badTac: (n, t) => t + ' does not match the archetypes of this kill team: ' + n + ' must select another Tac Op.',
   needTac: n => n + ' must select a Tac Op. It stays hidden until its reveal.',
   selT: () => (nem() ? 'Select the kill teams' : pve() ? 'Select operatives, equipment and NPOs' : PK().tac ? 'Select operatives, equipment and Tac Op' : 'Select operatives and equipment'),
   selS: () => 'This has to be done before the game can ' + (lateSel() ? 'continue.' : 'start.') + (ssSecret() ? ' Each player opens their own section alone, selects and confirms. Both selections are revealed together.' : ''),
@@ -88,7 +89,8 @@ function ssWhy(s) {
     w = frSelWhy(s) || (n > eqMaxN(s) ? SSL.eqMax(pname(s), n, eqMaxN(s)) : '');
   if (w) return w;
   if (nem()) return nSelWhy(s);
-  return !pve() && PK().tac && !tacName(s) ? SSL.needTac(pname(s)) : '';
+  if (pve() || !PK().tac) return '';
+  return !tacName(s) ? SSL.needTac(pname(s)) : tacFits(s, p.tac) ? '' : SSL.badTac(pname(s), p.tac);
 }
 /* is the selection of this player finished? A secret one counts when it was confirmed */
 const ssDone = s => (ssSecret() && ssHuman(s) ? ssOk(s) : !ssWhy(s));
