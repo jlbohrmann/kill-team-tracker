@@ -557,10 +557,12 @@ const STATS = [
           for (const w of [Math.ceil(o.w / 2), Math.ceil(o.w / 2) - 1]) {
             await s.run('put', id, { w });
             const y = await s.op(id),
-              inj = w * 2 < o.w;
-            s.is([y.injured, y.move], [inj, inj ? Math.max(4, o.mv - 2) : o.mv], `${o.n} with ${w} of ${o.w} wounds: injured, Move`);
+              inj = w * 2 < o.w,
+              /* Spiritual Chirurgy: with a Fangbearer in the kill team being injured changes nothing, except for the wolf */
+              no = l.slice(0, x.size).includes('wffa') && k !== 'wffw';
+            s.is([y.injured, y.move], [inj, inj && !no ? Math.max(4, o.mv - 2) : o.mv], `${o.n} with ${w} of ${o.w} wounds: injured, Move`);
             const text = await s.run('shown', id);
-            if (inj) s.ok(/Injured/.test(text), `${o.n}: injured is not shown`);
+            if (inj) s.ok(no ? /injured, but the changes to its stats are ignored/.test(text) : /Injured/.test(text), `${o.n}: injured is not shown`);
             s.ok(text.includes(`Move ${y.move}"`), `${o.n} with ${w} wounds: the Move that counts now is not shown`);
           }
         }
@@ -1302,11 +1304,13 @@ const LIMITS = [
     for (const x of s.t.data.teams.filter(x => x.markers.length))
       for (const m of x.markers) {
         if (/^(Tunnel Marker [1-4]|Gas Marker)$/.test(m)) continue; // after a gambit: stories in teams.cjs
+        /* there only after an action, a gambit, the set-up or a loss (that they appear then: stories/*.cjs), so never at the start */
+        const later = /^(Drop Marker|Neutron Fallout|Manifestation|Haywire Mine|Trip Alarm|Booby Trap|Storm|Grisly|Poison Objective|Warp|Temporal Flux|Obelisk Node|Reanimation|Despair|Countertemporal Nanomine)\b/.test(m);
         const eq = x.eq.includes(m),
           ploy = x.ploys.some(p => p[0] === m);
         for (const on of [0, 1]) {
           await s.run('start', { teams: [x.key, x.key === AoD ? PM : AoD], equip: [eq && on ? { ['f:' + m]: 1 } : {}] }, 'fire', { ploys: [ploy && on ? [m] : [], []] });
-          s.is((await s.run('markers', 0)).includes(m), !!on || !(eq || ploy), `${m} ${on ? 'selected' : 'not selected'}: the marker is offered`);
+          s.is((await s.run('markers', 0)).includes(m), !later && (!!on || !(eq || ploy)), `${m} ${on ? 'selected' : 'not selected'}: the marker is offered`);
         }
       }
   }],

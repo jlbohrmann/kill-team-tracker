@@ -3,8 +3,14 @@
  "source": "https://wahapedia.ru/kill-team3/kill-teams/canoptek-circle/",
  "updated": "October 2026",
  "size": 8,
- "pick": [[1, ["Geomancer"]], [2, ["Canoptek Tomb Crawler"]], [1, []], [1, []], [3, []]],
- "most": {},
+ "pick": [
+  [1, ["Geomancer"]],
+  [2, ["Canoptek Tomb Crawler"]],
+  [1, ["Canoptek Macrocyte Accelerator"]],
+  [1, ["Canoptek Macrocyte Reanimator"]],
+  [3, ["Canoptek Macrocyte Warrior"]]
+ ],
+ "most": {"Canoptek Tomb Crawler": 2, "Canoptek Macrocyte Warrior": 3},
  "tokens": [
   "Obelisk Node marker",
   "Matrix Manipulator token",
