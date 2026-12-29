@@ -112,9 +112,17 @@ document.addEventListener('change', e => {
       C.nnpo = C.nnpo.filter(n => NPOD[n.k] && NPOD[n.k][0] === v);
       if (C.nem[1]) C.nem[1].alg = v;
       break;
-    case 'npb':
-      if (C.nnpo[j]) C.nnpo[j].b = t.checked;
+    case 'nlo':
+      if (C.nnpo[j]) C.nnpo[j].lo = v;
       break;
+    case 'nlr': {
+      const o = G && G.ops[1].find(x => String(x.id) === t.dataset.id);
+      if (!o || !nloGet(o.dc, v)) break;
+      push();
+      nloArm(G.ops[1].find(x => String(x.id) === t.dataset.id), v);
+      log(o.name + ': ' + v.replace(/ \+ /g, ', '));
+      break;
+    }
     case 'nnorm':
       C.nnorm[s] = Math.max(5, Math.min(14, +v || 10));
       break;
@@ -144,7 +152,7 @@ function onNemClick(a, t) {
         return true;
       }
       if (nPts() + NPOD[t.dataset.k][6] > nBudget() + 1e-9) return true;
-      C.nnpo.push({ id: uid(), k: t.dataset.k, b: false, name: '' });
+      C.nnpo.push({ id: uid(), k: t.dataset.k, name: '', lo: nloDef(t.dataset.k) });
       return true;
     case 'amb1pts':
       C.amb1 = d6() + 10;
@@ -248,7 +256,7 @@ function onNemClick(a, t) {
       push();
       G.pool -= d[6];
       const n = G.ops[1].filter(o => o.dc === k).length + 1;
-      const o = npoOp(k, false, d[1] + ' ' + n);
+      const o = npoOp(k, false, d[1] + ' ' + n, nloDef(k));
       o.setTP = G.tp;
       G.ops[1].push(o);
       log('Reinforcements: ' + o.name + ' (' + fpt(d[6]) + ' pts), pool now ' + fpt(G.pool));

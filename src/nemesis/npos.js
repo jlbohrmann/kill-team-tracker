@@ -493,6 +493,55 @@ const NPOD = {
   ],
   hormagaunt: ['TYRANID', 'Hormagaunt', 2, 6, 5, 7, 1, 'nB', null, [['Scything talons', 'M', 4, 3, 3, 4, '']], '', [], '28mm'],
 };
+/* Weapon options of the datacards, the usual weapons first: [weapons, only 1 in n can have it, name of the group that shares the limit, other behaviour].
+   Datacards that are not listed have no choice. Explained in ui/npo-loadouts */
+const nloSp = (n, group, second, l, beh) => l.map(w => [second ? w + ' + ' + second : w, n, group, beh]);
+const NLO = {
+  guardian: [
+    ['Shuriken catapult + Fists', 0],
+    ['Shuriken pistol + Sword', 0, '', 'nBT'],
+    ...nloSp(5, 'a flamer or fusion gun', 'Fists', ['Flamer', 'Fusion gun']),
+    ['Shuriken pistol + Power weapon', 5, 'a power weapon', 'nBT'],
+  ],
+  wych: [['Splinter pistol + Hekatarii blade', 0], ...nloSp(3, 'a special melee weapon', '', ['Hydra gauntlets', 'Razorflails', 'Shardnet & impaler'], 'nB')],
+  kabalite: [['Splinter rifle + Array of blades', 0], ...nloSp(5, 'a special weapon', 'Array of blades', ['Blaster', 'Dark lance', 'Shredder', 'Splinter cannon'])],
+  legionary: [
+    ['Boltgun + Fists', 0],
+    ['Bolt pistol + Chainsword', 0],
+    ...nloSp(5, 'a special weapon', 'Fists', ['Flamer', 'Heavy bolter', 'Meltagun', 'Missile launcher', 'Plasma gun', 'Reaper chaincannon'], 'nG'),
+  ],
+  cadian: [['Lasgun + Bayonet', 0], ...nloSp(3, 'a special weapon', 'Bayonet', ['Flamer', 'Grenade launcher', 'Meltagun', 'Plasma gun'])],
+  sister: [['Boltgun + Fists', 0], ...nloSp(5, 'a special weapon', 'Fists', ['Flamer', 'Heavy bolter', 'Heavy flamer', 'Meltagun', 'Multi-melta', 'Storm bolter'])],
+  intercessor: [
+    ['Bolt rifle + Fists', 0],
+    ['Heavy bolt pistol + Chainsword', 0, '', 'nBT'],
+  ],
+  hearthkyn: [
+    ['Autoch-pattern bolter + Fists', 0],
+    ['Ion blaster + Fists', 0],
+    ...nloSp(5, 'a special weapon', 'Fists', ['EtaCarn plasma beamer', 'HYLas auto rifle', 'HYLas rotary cannon', 'L7 missile launcher', 'Magna rail rifle']),
+  ],
+  thunderkyn: nloSp(0, '', 'Fists', ['Bolt cannon', 'Graviton blast cannon', 'SP conversion beamer']),
+  nwarrior: nloSp(0, '', 'Combat attachment', ['Gauss flayer', 'Gauss reaper']),
+  lychguard: nloSp(0, '', '', ['Hyperphase sword & dispersion shield', 'Warscythe']),
+  boy: [['Slugga + Choppa', 0], ['Shoota + Fists', 0], ...nloSp(5, 'a special weapon', 'Fists', ['Big shoota', 'Rokkit launcha'], 'nG')],
+  nob: [
+    ['Kustom shoota + Big choppa', 0],
+    ['Kustom shoota + Power klaw', 0],
+  ],
+  firewarrior: nloSp(0, '', 'Gun butt', ['Pulse rifle', 'Pulse blaster']),
+  stealth: [['Burst cannon + Fists', 0], ...nloSp(3, 'a fusion blaster', 'Fists', ['Fusion blaster'])],
+  neophyte: [
+    ['Autogun + Gun butt', 0],
+    ['Shotgun + Gun butt', 0],
+    ...nloSp(3, 'a special weapon', 'Gun butt', ['Flamer', 'Grenade launcher', 'Heavy stubber', 'Mining laser', 'Seismic cannon', 'Webber']),
+  ],
+  acolyte: [
+    ['Autopistol + Cult claws & knife', 0],
+    ['Heavy mining tool', 3, 'a special weapon', 'nB'],
+    ...nloSp(3, 'a special weapon', 'Cult claws & knife', ['Demolition charge', 'Hand flamer']),
+  ],
+};
 /* the fixed NPOs of the Ambull and Archivist packs */
 const NFIX = {
   ambull: {

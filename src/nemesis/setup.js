@@ -76,16 +76,10 @@ function npoBoxN() {
     ([k, d]) => {
       const n = C.nnpo.filter(x => x.k === k).length,
         no = wait || pts + d[6] > bud + 1e-9;
-      return `<div class="nadd ${n ? 'on' : ''}"><div class="nn"><b>${esc(d[1])}</b>${ib('nd|' + k, d[1] + ' reveal')}</div><div class="ns"><b>${fpt(d[6])} point${d[6] === 1 ? '' : 's'}</b> · APL ${d[2]} · Move ${d[3]}" · Save ${d[4]}+ · ${d[5]} wounds</div><div class="nc"><button data-a="n:npadd" data-d="1" data-k="${k}" aria-label="Remove one ${esc(d[1])}" ${n ? '' : 'disabled'}>−</button><b>${n}</b><button data-a="n:npadd" data-k="${k}" aria-label="Add one ${esc(d[1])}" title="${no ? 'Not enough points left' : ''}" ${no ? 'disabled' : ''}>+</button></div>${
-        n && d[8]
-          ? `<div class="nb">${C.nnpo
-              .map((x, j) => (x.k === k ? `<label class="ckl sm"><input type="checkbox" data-nf="npb" data-j="${j}" ${x.b ? 'checked' : ''}><span>${esc(x.name || (n > 1 ? 'No. ' + (C.nnpo.slice(0, j).filter(y => y.k === k).length + 1) : ''))}${x.name || n > 1 ? ': ' : ''}${esc(behOf(d[8][0]).n)} ${esc(d[8][1])}</span></label>` : ''))
-              .join('')}<p class="hint">Otherwise ${esc(behOf(d[7]).n)}</p></div>`
-          : ''
-      }</div>`;
+      return `<div class="nadd ${n ? 'on' : ''}"><div class="nn"><b>${esc(d[1])}</b>${ib('nd|' + k, d[1] + ' reveal')}</div><div class="ns"><b>${fpt(d[6])} point${d[6] === 1 ? '' : 's'}</b> · APL ${d[2]} · Move ${d[3]}" · Save ${d[4]}+ · ${d[5]} wounds</div><div class="nc"><button data-a="n:npadd" data-d="1" data-k="${k}" aria-label="Remove one ${esc(d[1])}" ${n ? '' : 'disabled'}>−</button><b>${n}</b><button data-a="n:npadd" data-k="${k}" aria-label="Add one ${esc(d[1])}" title="${no ? 'Not enough points left' : ''}" ${no ? 'disabled' : ''}>+</button></div></div>`;
     },
   ).join('')}</div>
-${wait ? '<p class="hint">First roll the points of the sentries.</p>' : ''}${npoNames(C.nnpo.map(n => [n.name, NPOD[n.k][1]]), 'data-nf="npn"')}</div>`;
+${wait ? '<p class="hint">First roll the points of the sentries.</p>' : ''}${nloHtml()}${npoNames(C.nnpo.map((n, j) => [n.name, nloNm(nloSel().map(x => x.slice(0, 2)), j)]), 'data-nf="npn"')}</div>`;
   return h;
 }
 function nMisSel() {

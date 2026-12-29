@@ -28,7 +28,11 @@ function ssSelAdv() {
 }
 /* the note below a player: in full where the selection is open, without details where it is secret */
 function ssLegalNote(s) {
-  const l = ssHuman(s) && ssDone(s) && ssLegal(s);
+  if (!ssHuman(s)) {
+    const w = ssDone(s) ? npoLegal() : [];
+    return w.length ? `<p class="hint" style="color:var(--redt)">NPOs: this selection does not follow the rules. ${esc(w.join(' '))}</p>` : '';
+  }
+  const l = ssDone(s) && ssLegal(s);
   return l && l.length ? `<p class="hint" style="color:var(--redt)">${esc(pname(s))}: this selection does not follow the team rules. ${ssSecret() ? 'Open it to see why.' : esc(l.join(' '))}</p>` : '';
 }
 function ssStepApply() {
@@ -76,8 +80,8 @@ function dcBody(t) {
   const ab = t.ab || [];
   return `<p class="sm">${/^–/.test(t.apl) ? String(t.apl).replace(/^– · /, '') : 'APL ' + t.apl} · ${SSL.mv} ${t.mv}" · ${SSL.sv} ${t.sv}+${t.w ? ` · ${t.w} W` : ''}</p>${t.wp && t.wp.length ? wpTable(t) : ''}${t.lo ? `<p class="hint">${esc(loText(t.lo))}</p>` : ''}<h3 style="font-size:20px;margin-top:10px">${SSL.abil}</h3>${ab.length ? `<ul class="rl">${ab.map(x => `<li><b>${esc(x[0])}:</b> ${esc(x[1])}</li>`).join('')}</ul>` : `<p class="sm mut">${SSL.noAb}</p>`}`;
 }
-/* datacards in the selection, before there is a game: dct|team|operative, dcn|NPO card (Core Book), dcm|side (Nemesis) */
-function dcInfo(a) {
+/* datacards in the selection, before there is a game: dct|team|operative, dcn|NPO card (Core Book), dcm|side (Nemesis); lo = the selected weapons of an NPO in the game */
+function dcInfo(a, lo) {
   if (a[0] === 'dct') {
     const t = TD[a[1]] && TD[a[1]].ops.find(x => x.k === a[2]);
     return t ? { t: t.n, s: esc(TEAM[a[1]]) + ' · ' + SSL.dc, h: dcBody(t) + srcLinks(a[1]) } : null;
@@ -89,7 +93,7 @@ function dcInfo(a) {
     return {
       t: c[0],
       s: 'NPO · ' + SSL.dc,
-      h: `<p class="sm">APL ${c[1]} · ${SSL.mv} ${c[2]}" · ${SSL.sv} ${c[3]} · ${c[4]} W</p>${wpTable(NPOW[a[1]])}${NPOW[a[1]].x ? `<p>${esc(NPOW[a[1]].x)}</p>` : ''}<h3 style="font-size:20px;margin-top:10px">Behaviour: ${esc(B.n)}</h3><p><b>Order:</b> ${esc(B.ord)}</p><p>It performs the first action that is possible:</p><ol>${B.acts.map(x => `<li>${esc(x)}</li>`).join('')}</ol><p>${esc(B.tgt)}</p>${srcLine('joint')}`,
+      h: `<p class="sm">APL ${c[1]} · ${SSL.mv} ${c[2]}" · ${SSL.sv} ${c[3]} · ${c[4]} W</p>${wpTable(npoTpl(a[1], lo))}${NPOW[a[1]].x && !lo ? `<p>${esc(NPOW[a[1]].x)}</p>` : ''}<h3 style="font-size:20px;margin-top:10px">Behaviour: ${esc(B.n)}</h3><p><b>Order:</b> ${esc(B.ord)}</p><p>It performs the first action that is possible:</p><ol>${B.acts.map(x => `<li>${esc(x)}</li>`).join('')}</ol><p>${esc(B.tgt)}</p>${srcLine('joint')}`,
     };
   }
   const c = nemGet(+a[1]);
@@ -119,7 +123,7 @@ function ssInfo(k) {
     const s = +a[1],
       o = (G.ops[s] || []).find(x => String(x.id) === a[2]);
     if (!o) return null;
-    if (o.card) return Object.assign(dcInfo(['dcn', o.card]), { t: o.name, s: NPOC[o.card][0] + ' · ' + o.w + '/' + o.mw + ' W' });
+    if (o.card) return Object.assign(dcInfo(['dcn', o.card], o.lo), { t: o.name, s: NPOC[o.card][0] + ' · ' + o.w + '/' + o.mw + ' W' });
     const t = tplOf(s, o);
     const h = t
       ? `${dcBody(t)}${o.nem || o.beh ? '' : dcMore(s, o)}`

@@ -12,7 +12,7 @@ const tdOf = s => {
 };
 const tplOf = (s, o) => {
   if (o && o.tpx) return o.tpx;
-  if (o && o.card) return npoTpl(o.card);
+  if (o && o.card) return npoTpl(o.card, o.lo);
   const t = tdOf(s);
   return t && o && o.tpl ? t.ops.find(x => x.k === o.tpl) : null;
 };

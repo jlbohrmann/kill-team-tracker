@@ -493,7 +493,7 @@ document.addEventListener('click', e => {
         if (j >= 0) C.npo.splice(j, 1);
         break;
       }
-      C.npo.push({ id: uid(), card: t.dataset.k, name: '' });
+      C.npo.push({ id: uid(), card: t.dataset.k, name: '', lo: nloDef(t.dataset.k) });
       break;
     default:
       return;
@@ -587,6 +587,9 @@ document.addEventListener('input', e => {
       p.ploys[j].c = Math.max(0, +v || 0);
       saveLib(i);
       break;
+    case 'nlo':
+      if (C.npo[j]) C.npo[j].lo = v;
+      break;
     case 'nn':
       C.npo[j].name = v;
       break;
@@ -673,6 +676,7 @@ document.addEventListener('change', e => {
     case 'eq':
       C.p[i].equip[t.dataset.k] = t.checked;
       break;
+    case 'nlo':
     case 'lo': // stored by the input event: the second choice, the red frames and the note depend on it
       break;
     default:

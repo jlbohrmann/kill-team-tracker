@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-/* Steps that only some modes have: guided turns of the NPOs, end of a battle against NPOs, required mission steps, Scouting (Approved Ops 2024).
-   node tools/test-modes.cjs [--file F] [--only npo|end|must|scout] [--shots DIR]
+/* Steps that only some modes have: guided turns of the NPOs, end of a battle against NPOs, required mission steps, Scouting (Approved Ops 2024), weapons of the NPOs.
+   node tools/test-modes.cjs [--file F] [--only npo|end|must|scout|weapons] [--shots DIR]
    Every story starts at the step it checks and only uses the buttons of the page. */
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs'), os = require('os');
@@ -133,6 +133,57 @@ const cfg = (mode, x) => ({
       ok(/Anna has to resolve Equip/.test(await p.why()), 'then the other one'); await p.locator('#step select[data-g=xeq]').selectOption({ index: 1 }); await p.shot('scout-equip'); ok(!!(await p.why()), 'Equip is confirmed'); await p.k('[data-a=sc-ok]'); ok(!(await p.why()), 'everything is resolved');
       const eq = Object.keys((await p.g()).eq[0]).length; await p.k('[data-a=sc-again]'); G = await p.g(); ok(!G.scout && Object.keys(G.eq[0]).length < eq, 'choose again: the additional equipment is given back');
       await p.k('[data-a=scout][data-k=p]'); await p.k('[data-a=scout][data-k=p]'); G = await p.g(); ok(G.scoutWin === 0 && G.freeP.join() === 'true,true' && !(await p.why()), 'Ploy twice: nothing to resolve, the other player decides'); await p.k('[data-a=next]'); ok((await p.g()).step === 'init', 'on to the initiative');
+    },
+    weapons: async () => {
+      /* the table: every loadout names weapons of its datacard, every weapon is in one, the usual loadout has no limit */
+      let p = await at(cfg('pve'), 'fire', 1), G;
+      const T = await p.ev(() => {
+        const out = [], cards = Object.keys(NPOD).map(k => [k, NPOD[k][9], NPOD[k][7], NPOD[k][8]]).concat(Object.keys(NPOW).map(k => [k, NPOW[k].wp, NPOC[k][5], null]));
+        cards.forEach(([k, wp, beh, alt]) => {
+          const lo = nloOf(k), names = [...new Set(wp.map(w => wpBase(w[0])))];
+          if (!lo) return names.length > 2 && out.push(k + ': no loadouts');
+          const used = new Set(lo.flatMap(x => loSplit([x[0]])));
+          names.filter(n => !used.has(n)).forEach(n => out.push(k + ': never selected ' + n));
+          [...used].filter(n => !names.includes(n)).forEach(n => out.push(k + ': unknown ' + n));
+          if (lo[0][1]) out.push(k + ': the usual loadout has a limit');
+          if (new Set(lo.map(x => x[0])).size !== lo.length) out.push(k + ': loadout twice');
+          lo.forEach(x => { if (x[1] && !x[2]) out.push(k + ': limit without a name'); if (x[3] && (!alt || alt[0] !== x[3])) out.push(k + ': behaviour ' + x[3]); });
+          if (alt && !lo.some(x => x[3])) out.push(k + ': the other behaviour is never used');
+          wp.filter(w => /\*/.test(w[0])).forEach(w => lo.filter(x => loSplit([x[0]]).includes(wpBase(w[0]))).forEach(x => x[1] || out.push(k + ': no limit for ' + w[0])));
+        });
+        return out;
+      });
+      ok(!T.length, 'table of loadouts: ' + T.join('; '));
+      /* limits: complete groups only, one limit for all weapons of a group */
+      const lim = (k, l) => p.evaluate(([k, l]) => window.__ev(`nloOver(${JSON.stringify(l.map(x => [k, x, '']))}).length`), [k, l]);
+      const L = 'Lasgun + Bayonet', F = 'Flamer + Bayonet', M = 'Meltagun + Bayonet', C = 'Shuriken catapult + Fists';
+      ok((await lim('cadian', [L, F])) === 1, 'two Cadians: no special weapon'); ok((await lim('cadian', [L, L, F])) === 0, 'three: one'); ok((await lim('cadian', [L, L, L, F, M])) === 1, 'five: two are too many'); ok((await lim('cadian', [L, L, L, L, F, M])) === 0, 'six: two different ones');
+      ok((await lim('guardian', [C, C, C, 'Flamer + Fists', 'Shuriken pistol + Power weapon'])) === 0, 'Guardians: one of each group'); ok((await lim('guardian', [C, C, C, 'Flamer + Fists', 'Fusion gun + Fists'])) === 1, 'flamer and fusion gun share a limit');
+      /* the setup, Core Book */
+      const sel = (p, s, v) => p.evaluate(([s, v]) => { const e = document.querySelector(s); if (!e) throw Error('not found: ' + s); e.value = v; if (e.value !== v) throw Error('not offered: ' + v); ['input', 'change'].forEach(t => e.dispatchEvent(new Event(t, { bubbles: true }))); }, [s, v]);
+      const tap = (p, s) => p.evaluate(s => document.querySelector(s).click(), s), txt = p => p.locator('#setup [data-ss=p1]').innerText(), pic = async (p, n) => { if (SHOTS) await p.locator('#setup [data-ss=p1]').screenshot({ path: path.join(SHOTS, n + '.png') }); };
+      const setup = f => p.ev(`() => { S.g = null; S.hist = []; ${f}; S.view = 'setup'; S.stab = 'p1'; render(); }`);
+      p = await at(cfg('pve'), 'fire', 1); await setup('S.cfg.npo = []');
+      for (let i = 0; i < 3; i++) await tap(p, '[data-a=nadd][data-k=tm]:not([data-d])');
+      ok(/follows the rules for NPOs/.test(await txt(p)), 'Core Book: usual weapons are legal'); await sel(p, '[data-f=nlo][data-j="1"]', 'Special weapon + Knife'); ok(/1 of 1/.test(await txt(p)) && !/Not a legal/.test(await txt(p)), 'one special weapon with three Marksmen'); await pic(p, 'weapons-core');
+      await sel(p, '[data-f=nlo][data-j="2"]', 'Special weapon + Knife'); ok(/Not a legal selection/.test(await txt(p)), 'two are too many'); await sel(p, '[data-f=nlo][data-j="2"]', 'Firearm + Knife'); ok(!/Not a legal/.test(await txt(p)), 'and corrected');
+      for (let i = 0; i < 6; i++) await tap(p, '[data-a=nadd][data-k=hb]:not([data-d])'); ok(/105 wounds in total/.test(await txt(p)), 'more wounds than the mission allows'); for (let i = 0; i < 6; i++) await tap(p, '[data-a=nadd][data-k=hb][data-d]');
+      const W = i => p.evaluate(i => window.__ev(`wpsOf(1, g().ops[1][${i}]).map(w => w[0]).join()`), i);
+      await p.ev(() => { startGame(); render(); }); ok((await W(0)) === 'Firearm,Knife' && (await W(1)) === 'Special weapon,Knife', 'in the battle each has its weapons'); ok((await p.g()).ops[1].map(o => o.name).join() === 'Trooper, Marksman 1,Trooper, Marksman 2,Trooper, Marksman 3', 'numbered names');
+      await p.ev(() => { g().ops[1][1] = npoNew(g().ops[1][1]); }); ok((await W(1)) === 'Special weapon,Knife', 'it keeps them as a reinforcement');
+      /* the setup, Nemesis Dossier */
+      p = await at(cfg('njo'), 'fire', 1); ok(/shuriken catapult/i.test(await W(0)) && /flamer/i.test(await W(0)), 'saved game without a selection: all weapons'); await setup(`S.cfg.nalg = 'IMPERIUM'; S.cfg.nnpo = []`);
+      for (let i = 0; i < 5; i++) await tap(p, '[data-a="n:npadd"][data-k=sister]:not([data-d])'); await tap(p, '[data-a="n:npadd"][data-k=intercessor]:not([data-d])');
+      await sel(p, '[data-nf=nlo][data-j="0"]', 'Heavy bolter + Fists'); await sel(p, '[data-nf=nlo][data-j="5"]', 'Heavy bolt pistol + Chainsword'); ok(/1 of 1/.test(await txt(p)) && !/Not a legal/.test(await txt(p)), 'Nemesis Dossier: one of five Battle Sisters'); await pic(p, 'weapons-nemesis');
+      await sel(p, '[data-nf=nlo][data-j="1"]', 'Multi-melta + Fists'); ok(/2 with a special weapon/.test(await txt(p)), 'two are too many'); await pic(p, 'weapons-note'); await sel(p, '[data-nf=nlo][data-j="1"]', 'Boltgun + Fists');
+      await p.ev(() => { startGame(); render(); }); G = await p.g(); ok((await W(0)) === 'Heavy bolter (focused),Heavy bolter (sweeping),Fists' && (await W(1)) === 'Boltgun,Fists', 'both profiles of the weapon, nothing else'); ok(G.ops[1][5].beh === 'nBT' && G.ops[1][0].beh === 'nM', 'the behaviour follows the weapon');
+      const ord = i => p.evaluate(i => window.__ev(`(() => { const o = g().ops[1][${i}]; return nloOrder(o, 4).map(x => behKeys(o.beh)[x]).join(); })()`), i);
+      ok((await ord(0)) === 'fb,sht,dash,rep' && (await ord(1)) === 'fb,sht,rep,dash', 'Heavy (Dash only): Dash before Reposition: ' + (await ord(0)) + ' / ' + (await ord(1)));
+      ok(!(await p.ev(() => npoOp('lychguard', 0, 'x', 'Warscythe').tpx.ab.some(a => a[0] === 'Shield'))), 'no shield with a warscythe');
+      /* reinforcements */
+      p = await at(cfg('njo', { nm: 'jo1', nalg: 'IMPERIUM', nnpo: [1, 2].map(i => ({ id: 'c' + i, k: 'cadian', name: '', lo: L })) }), 'gambit', 2, G => { G.init = 1; G.pool = 3; });
+      await p.k('[data-a=d3][data-k=gam][data-v="1"]'); await p.k('[data-a="n:rein"][data-k=cadian]'); ok(/0 of 1/.test(await p.txt()), 'third Cadian: one special weapon is possible'); await sel(p, '#step [data-nf=nlr]', M); G = await p.g(); ok(G.ops[1][2].lo.join() === 'Meltagun,Bayonet' && (await W(2)) === 'Meltagun,Bayonet', 'reinforcement with its weapon');
+      await p.shot('weapons-reinforcement'); await p.k('[data-a="n:rein"][data-k=cadian]'); await p.evaluate(m => { const l = document.querySelectorAll('#step [data-nf=nlr]'), e = l[l.length - 1]; e.value = m; e.dispatchEvent(new Event('change', { bubbles: true })); }, M); ok(/Too many special weapons/.test(await p.txt()), 'the whole battle counts');
     },
   };
   for (const k of Object.keys(S)) if (!ONLY || k === ONLY) await S[k]().catch(e => bad.push(k + ': ' + e.message + ((e.stack.match(/test-modes\.cjs:\d+/g) || []).join(' < '))));

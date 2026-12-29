@@ -200,6 +200,7 @@ name of the rule. The last column says where the fields are explained:
 | Text of a new weapon rule | `XR` (one team) or `KW` | `src/dice/team-helpers.js`, `src/rules/keywords.js` |
 | Nemesis or NPO: something that only the players see, a box in the dice helper | `NBOX` | `src/nemesis/dice.js` |
 | ... that ignores the damage of one dice, asked for when the damage is known | `ABRX` | `src/ui/activation.js` |
+| Weapon options of an NPO (loadouts, "1 in n", behaviour that follows the weapon) | `NLO`; Core Book: `lo` in `NPOW` | `src/nemesis/npos.js`, `src/data/packs.js`; how it works: `src/ui/npo-loadouts.js` |
 | NPO with conditions for two Shoot actions | `NSHOT2` | `src/nemesis/firefight.js` |
 
 Most tables explain their fields in a comment; otherwise copy a similar entry. Rules that interrupt or change the sequence of the game: `hooks: { … }`,

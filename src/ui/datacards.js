@@ -24,7 +24,7 @@ function opStats(s, o) {
     a = g().act,
     m = t && t.mv ? moveNow(s, o, t.mv) : 0,
     mv = m ? (m === t.mv ? m + '"' : `<b class="${m < t.mv ? 'bad' : ''}">${m}"</b>`) : '';
-  return [o.nem ? 'Control ' + o.nem.ctl : 'APL ' + frApl(a && a.id == o.id ? a : { s, acts: [] }, o), mv ? 'Move ' + mv : '', t && t.sv ? 'Save ' + t.sv + '+' : '', o.beh ? esc(behOf(o.beh).n) : '', o.ca ? 'Counteract used' : '']
+  return [o.nem ? 'Control ' + o.nem.ctl : 'APL ' + frApl(a && a.id == o.id ? a : { s, acts: [] }, o), mv ? 'Move ' + mv : '', t && t.sv ? 'Save ' + t.sv + '+' : '', o.beh ? esc(behOf(o.beh).n) : '', o.beh && o.lo ? esc(o.lo.join(', ')) : '', o.ca ? 'Counteract used' : '']
     .filter(Boolean)
     .map(x => `<span>${x}</span>`)
     .join('');

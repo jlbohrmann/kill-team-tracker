@@ -36,7 +36,7 @@ function nStartGame() {
     o1 = C.nnpo.map(n => {
       const d = NPOD[n.k];
       cnt[n.k] = (cnt[n.k] || 0) + 1;
-      return npoOp(n.k, n.b, n.name || d[1] + ' ' + cnt[n.k]);
+      return npoOp(n.k, n.b, n.name || d[1] + ' ' + cnt[n.k], n.lo);
     });
     if (nemOn(1)) o1.push(nemOp(nemGet(1), true));
   } else {
@@ -554,7 +554,7 @@ function nReinHtml(inCard) {
   const L = Object.entries(NPOD).filter(([k, d]) => d[0] === C.nalg);
   return `<div class="box"><h3>Reinforcement pool: ${fpt(G.pool)} points</h3><div class="row"><button data-a="n:pool" data-d="-1" aria-label="Pool minus 1">−1</button><button data-a="n:pool" data-d="1" aria-label="Pool plus 1">+1</button></div>
  <div class="acts wide" style="margin-top:6px">${L.map(([k, d]) => `<button data-a="n:rein" data-k="${k}" ${G.pool + 1e-9 < d[6] ? 'disabled' : ''}>+ ${esc(d[1])}<i>${fpt(d[6])} P</i></button>`).join('')}</div>
- <p class="hint">${esc(nReinWhere())} Tapping an NPO sets it up and deducts its points.</p></div>`;
+ <p class="hint">${esc(nReinWhere())} Tapping an NPO sets it up and deducts its points.</p>${nloReinHtml()}</div>`;
 }
 function nReinWhere() {
   const G = g(),

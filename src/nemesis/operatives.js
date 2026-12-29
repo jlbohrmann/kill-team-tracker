@@ -167,9 +167,10 @@ function fixOp(k, x) {
     x || {},
   );
 }
-function npoOp(k, alt, name) {
+/* lo = its loadout (ui/npo-loadouts); without one (older saved games) it has all weapons of the datacard, alt = the other behaviour */
+function npoOp(k, alt, name, lo) {
   const d = NPOD[k];
-  return {
+  const o = {
     id: uid(),
     name: name || d[1],
     w: d[5],
@@ -184,6 +185,7 @@ function npoOp(k, alt, name) {
     tok: {},
     tpx: { k: 'npo', apl: d[2], mv: d[3], sv: d[4], wp: d[9].map(w => w.slice(0, 7)), ab: d[11], opt: d[10] },
   };
+  return lo ? nloArm(o, lo) : o;
 }
 function nBudget() {
   const C = nC(),
