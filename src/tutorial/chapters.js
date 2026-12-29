@@ -141,7 +141,7 @@ const TUTM = {
       'nj-npo',
       'Preparation',
       'NPOs and points',
-      `<p>All NPOs in a game have the same faction, including a NEMESIS NPO. Instead of a kill team you select NPO datacards to match your models.</p><p>Each NPO datacard has a <b>points value</b>, e.g. Cadian 1, Battle Sister 2, Intercessor 3. The mission sets the starting points depending on the NEMESIS NPO, for example in Erosion of Power: 15 without, 11 with a small, 8 with a medium, 5 with a large one.</p><p>Unused points go into the <b>reinforcement pool</b>. NPO gambits and activation cards fill it up. When there are enough, you set up reinforcements and deduct the points.</p><p class="tt-tip">The tracker runs the pool. In the Gambit step it rolls for reinforcements, and tapping a datacard sets up an NPO.</p>`,
+      `<p>All NPOs in a game have the same faction, including a NEMESIS NPO. Instead of a kill team you select NPO datacards to match your models.</p><p>Each NPO datacard has a <b>points value</b>, e.g. Cadian 1, Battle Sister 2, Intercessor 3. It also says which weapons the NPO can have and how many can have a special weapon, e.g. 1 in 3. The mission sets the starting points depending on the NEMESIS NPO, for example in Erosion of Power: 15 without, 11 with a small, 8 with a medium, 5 with a large one.</p><p>Unused points go into the <b>reinforcement pool</b>. NPO gambits and activation cards fill it up. When there are enough, you set up reinforcements and deduct the points.</p><p class="tt-tip">The tracker runs the pool. In the Gambit step it rolls for reinforcements, and tapping a datacard sets up an NPO.</p>`,
     ),
     TT(
       'nj-setup',

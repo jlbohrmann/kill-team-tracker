@@ -7,8 +7,9 @@ function npoList(a, o) {
     K = behKeys(o.beh),
     now = actsNow(a, o),
     no = a.no && a.no.n === a.acts.length ? a.no.l : [];
-  return B.acts.map((t, i) => {
-    const x = now.find(y => y.k === K[i]);
+  return nloOrder(o, B.acts.length).map(i => {
+    const t = B.acts[i],
+      x = now.find(y => y.k === K[i]);
     return { i, t, k: K[i], x, w: x ? x.w : 'not possible', no: no.includes(i) };
   });
 }

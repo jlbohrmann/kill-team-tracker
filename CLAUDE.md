@@ -18,7 +18,7 @@ Never read or edit `index.html`, `source/`, `download/`, `versions/`, `2p/` (gen
    `node tools/test-ops.cjs` plays every one of 2025 and 2026 and checks the VP (30 s, `--only NAME`, `--shots DIR`). An op without an entry falls back to the
    general “Mission action”, VP entered by hand and confirmed (all of Approved Ops 2024).
    Games against NPOs (guided NPO turn, end of the battle, Sabotage, Escape): `src/rules/joint.js`; Nemesis missions: `src/nemesis/`;
-   Scouting of Approved Ops 2024: `src/ui/scouting.js`. `node tools/test-modes.cjs` plays these steps (2 min, `--only npo|end|must|scout`, `--shots DIR`).
+   Scouting of Approved Ops 2024: `src/ui/scouting.js`. `node tools/test-modes.cjs` plays these steps (2 min, `--only npo|end|must|scout|weapons`, `--shots DIR`).
    After changing steps or what they require: `node tools/test-stuck.cjs` plays every mode, pack and mission to the end with random taps and fails when a step cannot be left
    or a selected button (class `on` or `sel`) looks like the others (about 1 min; `--only pvp|pve|njo|nvs`; `--teams all` or `--teams a,b` plays these kill teams, about 30 s each).
    Named save file (Menu), score corrected by hand (`vpAdjust` in `src/tutorial/pack-chapters.js`), search in the Rules tab (`rqIndex` in `src/ui/side-panels.js`), folded killzone rules, size of the menu: `node tools/test-app.cjs` (10 s, `--shots DIR`).
@@ -45,6 +45,7 @@ Never read or edit `index.html`, `source/`, `download/`, `versions/`, `2p/` (gen
    `src/rules/equipment-actions.js`. Damage outside of attacks ("who is hit?"): `src/rules/harm.js`; the free action of an incapacitated operative,
    which interrupts the activation: `src/rules/last-action.js`; rules of Nemesis operatives and NPOs in the dice helper: `src/nemesis/dice.js`.
    Loadouts (`lo` of a datacard, `loMax`), several operatives for one selection (`ploy0`), smallest number (`min`), and the note about illegal selections: `src/ui/loadouts.js` (`loLegal`).
+   Weapons of NPOs, their limits (1 in 3, 1 in 5) and the note about the selection: `src/ui/npo-loadouts.js`, table `NLO` in `src/nemesis/npos.js`; `node tools/test-modes.cjs --only weapons`.
    Rules of single teams that interrupt or change the sequence: `src/teams/raveners.js` (underground, Tunnel, Subterranean Ambush), `src/teams/death-korps.js` (orders, Medic!, successive
    activations), `src/teams/tempestus-aquilons.js` (set up above, Drop markers, landing, Gunfight), `src/teams/vespid-stingwings.js` (Communion points, Skytorch
    Assault, Neutron Fallout), `src/teams/legion-of-the-damned.js` (Pyromortis, materialising), `src/teams/murderwing.js` (BOOST, Damnation), `src/teams/warpcoven.js`

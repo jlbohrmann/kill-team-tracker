@@ -68,6 +68,7 @@
     "tutorial/pack-chapters",
     "ui/side-panels",
     "ui/loadouts",
+    "ui/npo-loadouts",
     "ui/setup",
     "core/events",
     "dice/roller",
