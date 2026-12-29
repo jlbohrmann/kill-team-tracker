@@ -9,7 +9,7 @@
   [1, ["Plasmacyte Reanimator"]],
   [5, ["Apprentek", "Deathmark", "Immortal Despotek", "Immortal Guardian"]]
  ],
- "most": {},
+ "most": {"Deathmark": 99, "Immortal Guardian": 99},
  "tokens": [
   "Timesplinter Token",
   "Deathmarked Token",

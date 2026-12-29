@@ -239,12 +239,16 @@ def composition(page, ops):
     for n, name, body in zip(parts[1::3], parts[2::3], parts[3::3]):
         name = name.replace('-', '‑')
         one = [x for x in names if name.endswith(x.upper().split(' ', 1)[-1]) or name.endswith(x.upper())]
+        # "CANOPTEK CIRCLE ACCELERATOR" is the Canoptek Macrocyte Accelerator: the last word, if only one operative has it
+        if not one:
+            one = [x for x in names if x.upper().split()[-1] == name.split()[-1]]
+            one = one if len(one) == 1 else []
         inside = [x for x in names if any(re.search(r'\b' + re.escape(y) + r'\b', body) for y in (x.upper(), x.upper().split(' ', 1)[-1], ' '.join(x.upper().split(' ')[2:])) if y)]
         pick.append([int(n), one if one and 'selected from' not in body[:20] else inside])
     most = {}
     word = {'two': 2, 'three': 3, 'four': 4, 'five': 5}
-    m = re.search(r'Other than ([A-Z][A-Z ,]*?)(?: operatives)?, your kill team can only include each', t)
-    for x in re.split(r', | OR | AND ', m.group(1)) if m else []:
+    m = re.search(r'Other than ([A-Z](?:[A-Z ,]| and )*?)(?: operatives)?, your kill team can only include each', t)
+    for x in re.split(r', | OR | AND | and ', m.group(1)) if m else []:
         for n in names:
             if n.upper().endswith(x.strip()):
                 most[n] = 99
@@ -256,6 +260,10 @@ def composition(page, ops):
         entries = len(re.findall(r'\b' + re.escape(n.upper().split(' ', 1)[-1]) + r' with one of', t))
         if entries > 1 and n not in most:
             most[n] = entries
+    # "3 WARRIOR operatives": always that many of the same operative
+    for n, l in pick:
+        if n > 1 and len(l) == 1:
+            most.setdefault(l[0], n)
     # the Wolf Scouts page leaves out the word "operative"
     one = next((n for n in names if n.endswith('Fenrisian Wolf')), None)
     if one:

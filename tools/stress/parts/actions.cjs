@@ -652,8 +652,11 @@ const RULES = [
   }],
   ['equipment.max', 'At most four equipment options; both kinds of a grenade count as one', async s => {
     const four = { smoke: 1, stun: 1, frag: 1, krak: 1, ammo: 1, razor: 1 };
-    s.ok(!(await s.run('setup', { teams: [AoD, PM], equip: [four] })), 'four options are not accepted');
-    s.ok(await s.run('setup', { teams: [AoD, PM], equip: [Object.assign({ mines: 1 }, four)] }), 'five options are accepted');
+    /* the equipment is selected with the operatives, after the drop zones */
+    for (const [equip, want] of [[four, false], [Object.assign({ mines: 1 }, four), true]]) {
+      await s.run('start', { teams: [AoD, PM], equip: [equip] }, 'pre-select', {});
+      s.is(/equipment/i.test((await s.run('why')) || ''), want, `${want ? 'five' : 'four'} options, refused`);
+    }
   }],
   ['equipment.scout', 'Scouting option Equip: only an option that was not selected yet', async s => {
     await s.run('start', { teams: [AoD, PM], pack: 'ao24', equip: [{ smoke: 1 }] }, 'pre-scout', {});
@@ -687,8 +690,9 @@ const RULES = [
         const must = l.map(key);
         if (l.length !== n || must.some(k => most[k] > 1)) continue; // otherwise these operatives must all be there
         const rest = x.ops.filter(o => !must.includes(o.k) && !leaders.includes(o.k)),
-          many = rest.find(o => most[o.k] > good.filter(k => k === o.k).length) || rest.find(o => !good.includes(o.k)),
-          y = await pick(good.filter(k => !must.includes(k)).concat(many.k));
+          many = rest.find(o => most[o.k] > good.filter(k => k === o.k).length) || rest.find(o => !good.includes(o.k));
+        if (!many) continue; // every place is fixed: nobody can take this one, and one operative too few is checked above
+        const y = await pick(good.filter(k => !must.includes(k)).concat(many.k));
         s.is(y.n.length, good.length, `${x.name} without ${l.join(', ')}: number of operatives`);
         s.ok(y.hint !== bare, `${x.name} without ${l.join(', ')}: no hint`);
       }
@@ -732,11 +736,13 @@ const RULES = [
     ]) {
       const what = `${k} ${JSON.stringify(rest)}`,
         game = Object.assign({ teams: [AoD, PM], rosters: [kt(k)], tactics: [['Hardy', 'Dueller', '']] }, rest);
-      s.is(asks(await s.run('setup', Object.assign({ mode: 'pve' }, game))), !!want, 'against NPOs, asked before the game starts: ' + what);
-      /* player against player the operatives are selected after the drop zones: asked there, not before */
-      s.ok(!asks(await s.run('setup', game)), 'player against player, asked before the operatives are selected: ' + what);
-      await s.run('start', game, 'pre-select', {});
-      s.is(asks(await s.run('why')), !!want, 'player against player, asked with the operatives: ' + what);
+      /* the operatives are selected after the drop zones, also against NPOs: asked there, not before */
+      for (const [mode, n] of [['pvp', 'player against player'], ['pve', 'against NPOs']]) {
+        const x = Object.assign({ mode }, game);
+        s.ok(!asks(await s.run('setup', x)), n + ', asked before the operatives are selected: ' + what);
+        await s.run('start', x, 'pre-select', {});
+        s.is(asks(await s.run('why')), !!want, n + ', asked with the operatives: ' + what);
+      }
     }
   }],
   ['range', 'Control range: an operative with an enemy within 1" can only fight, fall back and place a marker; Mobile allows a Charge, Wreathed a shot; Door Fight, unique actions and equipment as printed', async s => {
@@ -759,7 +765,7 @@ const RULES = [
         const card = cards.find(c => (D.card(x, c.n) || {}).k === o.k),
           own = (card ? card.act : []).concat(gear.filter(g => !g[3].includes(o.k) && may(g[0])).map(g => [g[0], g[1], ['near']])),
           say = (l, n) => l[Object.keys(l).find(k => same(k, n))],
-          free1 = (l, n) => (/no suitable operative|nobody is wounded|right after a BOOST/.test(say(l, n)) ? '' : say(l, n)); // nobody has lost wounds; no BOOST
+          free1 = (l, n) => (/no suitable operative|nobody is wounded|nobody that can regain wounds|not in the first Turning Point|right after a BOOST/.test(say(l, n)) ? '' : say(l, n)); // nobody has lost wounds; Turning Point 1; no BOOST
         await s.run('put', s.a, { order: 'Conceal' });
         const hid = (await s.run('range')).far;
         for (const [n, , f] of own) {
