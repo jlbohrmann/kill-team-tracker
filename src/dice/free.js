@@ -157,7 +157,7 @@ const freeSw = () =>
 const freeInfo = () => ({
   t: 'Free mode',
   s: 'Dice tab, Ploys & Equipment tab',
-  h: `<p>Select any team, operative, weapon and rule yourself. Every ploy, faction rule, equipment and ability can be switched on, no matter what the game says: no CP, no right moment, no conditions.</p><ul class="rl"><li>Rules that change the dice are calculated.</li><li>All others are listed with their text and their rolls, and you resolve them yourself.</li><li>Nothing is switched on by itself. If an operative or an attack was selected before, its rules in use are taken over as a start.</li><li>The game only changes when you tap a button in “Change the game”. Those steps can be undone.</li></ul>`,
+  h: `<p>Select any team, operative, weapon and rule yourself. Every ploy, faction rule, equipment and ability can be switched on.</p><ul class="rl"><li>Rules that change the dice are calculated.</li><li>The game only changes when you tap a button in “Change the game”. Those steps can be undone.</li></ul>`,
 });
 const FREEG = [['S', 'Strategy Ploys'], ['F', 'Firefight Ploys'], ['R', 'Faction rules'], ['A', 'Operative abilities'], ['E', 'Equipment'], ['M', 'Nemesis rules']];
 const freeCol = i => (i ? 'var(--p1)' : 'var(--p0)');
@@ -245,8 +245,8 @@ function freeGame() {
         .join('')
     : '';
   return `<div class="box"><h3>Change the game</h3>${hit ? `<div class="row">${hit}</div>` : ''}<select data-a2="tg" aria-label="Operative to change"><option value="">Select an operative …</option>${[0, 1, 2].filter(s => (G.ops[s] || []).length).map(s => `<optgroup label="${esc(pname(s))}">${G.ops[s].map(o => `<option value="${s}|${esc(o.id)}" ${F.tg === s + '|' + o.id ? 'selected' : ''}>${esc(o.name)} (${o.w}/${o.mw} W)</option>`).join('')}</optgroup>`).join('')}</select>${
-    cur ? `<div class="row" style="margin-top:6px"><span class="sm">Wounds <b>${cur[1].w}/${cur[1].mw}</b></span>${[-3, -1, 1, 3].map(x => wBtn(cur[0], cur[1], x)).join('')}${cur[1].inc ? '' : `<button data-a="info" data-k="fx|${cur[0]}|${esc(cur[1].id)}">Tokens and effects</button>`}</div>` : ''
-  }<div class="row" style="margin-top:6px">${[0, 1].filter(s => !gbNpo(s)).map(s => `<span class="ckl"><b style="color:${col(s)}">${esc(pname(s))}</b> ${G.cp[s]}CP <button class="mini" data-a="cp" data-s="${s}" data-d="-1" aria-label="${esc(pname(s))} loses 1CP">−1</button><button class="mini" data-a="cp" data-s="${s}" data-d="1" aria-label="${esc(pname(s))} gains 1CP">+1</button></span>`).join('')}</div></div>`;
+    cur ? `<div class="frpm"><span>Wounds</span>${wBtn(cur[0], cur[1], -1)}<b>${cur[1].w}/${cur[1].mw}</b>${wBtn(cur[0], cur[1], 1)}</div>${cur[1].inc ? '' : `<button data-a="info" data-k="fx|${cur[0]}|${esc(cur[1].id)}">Tokens and effects</button>`}` : ''
+  }${[0, 1].filter(s => !gbNpo(s)).map(s => `<div class="frpm"><span style="color:${col(s)}">${esc(pname(s))}</span><button data-a="cp" data-s="${s}" data-d="-1" aria-label="${esc(pname(s))} loses 1CP">−</button><b>${G.cp[s]}CP</b><button data-a="cp" data-s="${s}" data-d="1" aria-label="${esc(pname(s))} gains 1CP">+</button></div>`).join('')}</div>`;
 }
 /* the Dice tab in the free mode */
 function freeDiceHtml() {

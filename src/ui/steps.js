@@ -65,7 +65,7 @@ function renderStep() {
             b =
               `<p>Set up the killzone <b>${esc(KZ[C.kz].n)}</b>.</p>` +
               mapStep() +
-              ck(['Set up the terrain as shown on the map', 'Agree on the Crit Op: <b>' + esc(C.crit || 'not yet decided') + '</b>. Put the objective markers where the map shows them']) +
+              ck(['Set up the terrain as shown on the map', 'Agree on the Crit Op. Put the objective markers where the map shows them']) +
               ssCritPick() +
               iniBox;
         }

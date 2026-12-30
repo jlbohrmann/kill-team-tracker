@@ -201,7 +201,7 @@ function glInfo(r) {
   if (ty === 'wrs')
     return {
       t: 'Weapon rules',
-      s: 'Core Rules',
+      s: 'Weapon rule · Core Rules',
       h: `<dl class="idl">${KW.filter(e => /^Weapon rule/.test(e[3] || ''))
         .map(e => `<dt>${esc(e[2])}</dt><dd>${esc(e[4])}</dd>`)
         .join('')}</dl>${srcLine(APX)}`,

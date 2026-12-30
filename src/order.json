@@ -48,6 +48,7 @@
     "rules/placing",
     "rules/positions",
     "rules/effects",
+    "rules/categories",
     "rules/keywords",
     "rules/glossary",
     "rules/free-effects",

@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Kill Team">
-<meta name="kt-app-version" content="v61 · 1798554360-412e · 2026-12-29">
+<meta name="kt-app-version" content="v62 · 1798589634-c43b · 2026-12-30">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -157,7 +157,8 @@ table.vp th:first-child,table.vp td:first-child{text-align:left}
 table.vp td button{min-height:34px;min-width:34px;padding:0 6px;font-size:13px}
 table.vp td:first-child{overflow-wrap:break-word}
 @media(max-width:520px){table.vp{font-size:14px}table.vp th,table.vp td{padding:6px 2px}.vpe tr{display:grid;grid-template-columns:1fr 1fr 72px;align-items:center;border-bottom:1px solid var(--line)}.vpe th:first-child{display:none}.vpe td:first-child{grid-column:1/-1}table.vpe th,table.vpe td{border:0}table.dct{font-size:12.5px}}
-.vpa{display:inline-flex;align-items:center;gap:6px}.vpa b{min-width:20px;font-size:17px}table.vp .vpa button{min-height:40px;min-width:40px;font-size:17px}
+.vpa{display:inline-flex;align-items:center;gap:6px}.vpa b{min-width:20px;font-size:17px}table.vp .vpa button{min-height:40px;min-width:40px;font-size:17px}.vpat .vph td{color:var(--mut);font-size:14px;padding:12px 4px 4px}.vpat td:first-child{white-space:nowrap}
+.frpm{display:grid;grid-template-columns:minmax(0,1fr) 44px 56px 44px;gap:6px;align-items:center;margin:6px 0;max-width:340px}.frpm>b{text-align:center}.frpm>span{font-weight:600;overflow-wrap:anywhere}.frpm button{min-height:44px;min-width:44px;padding:0;font-size:18px}
 table.vp .tot{font-family:var(--hd);font-size:22px;font-weight:700}
 .rules h3{font-size:22px;margin:14px 0 4px}
 .rules p,.rules li{max-width:68ch}
@@ -304,6 +305,7 @@ button.fd-b.fd-hl{border-color:#e3b55b;box-shadow:inset 0 0 0 1px #e3b55b}
 
 /* active effects, colour = kind of source (rules/effects.js) */
 .srcb{display:inline-grid;place-items:center;width:18px;height:18px;flex:none;border-radius:4px;background:var(--s);color:#15170f;font:700 12px/1 Barlow,system-ui,sans-serif;font-style:normal;vertical-align:-3px;margin-right:4px}
+.cat{display:inline-flex;align-items:center;max-width:100%;border:1px solid var(--s);border-radius:6px;padding:0 .5em 0 3px;background:color-mix(in srgb,var(--s) 12%,transparent);color:var(--ink);line-height:1.4;vertical-align:middle;margin-right:.15em}#info-s:has(.cat){margin-bottom:6px}.cat .kw{color:inherit;text-decoration-color:var(--s)}h2 .cat,h3 .cat{padding:1px .45em 1px 4px}
 .fxc{display:inline-flex;align-items:center;border:1px solid var(--s);border-radius:6px;padding:2px 8px 2px 3px;font-size:13px;line-height:1.3;min-height:0;background:color-mix(in srgb,var(--s) 12%,transparent);color:var(--ink)}.fxc.bad{border-style:dashed}.fxc b{color:var(--s)}
 button.fxc{min-height:36px}.fxr{display:flex;flex-wrap:wrap;gap:6px}
 .fxtot{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:16px;margin:4px 0 8px}.fxt{color:var(--s);font-weight:600}
@@ -396,8 +398,8 @@ body{padding-bottom:env(safe-area-inset-bottom)}
     <button data-x="import">Load backup…</button>
     <input type="file" id="x-file" accept="application/json,.json" hidden>
     <p id="x-msg">Saves the current game, setup, rosters, ploys and saved weapons as a file.</p>
-    <p class="vv">Version v61</p>
-    <p>Claude 1798554360-412e · Build 2026-12-29</p>
+    <p class="vv">Version v62</p>
+    <p>Claude 1798589634-c43b · Build 2026-12-30</p>
     <p id="x-ver"></p>
   </div></details>
 </div></header>
@@ -2997,8 +2999,9 @@ const TALG = {
 const teamAlg = s => TALG[s] || TALG[(TEAMS.find(([, l]) => l.some(t => t[1] === s)) || [])[0]] || '';
 const TEAM = {};
 TEAMS.forEach(([g, l]) => l.forEach(([n, s]) => (TEAM[s] = n)));
-/* data/sources: where the rules come from: version and link of every official document, second full text, date of the last check. The only place with such links */
-/* The texts of the app are our own words. Every info box names its document by the key here (srcLine). Monthly check: `python3 tools/sources.py` compares
+/* data/sources: where the rules come from: version and link of every official document, second full text, date of the last check (for the monthly check, not shown). The only place with such links */
+/* The texts of the app are our own words. Every info box names its document by the key here (srcLine);
+   the line is only shown for rules that are looked up in the Rules tab. Monthly check: `python3 tools/sources.py` compares
    this table with the current official downloads; how to go on from there: EXTENDING.md, "Sources". */
 /* second full text, for reading more; another website = another address and the last column but one, no website = url: '' */
 const WEB = { n: 'Wahapedia', url: 'https://wahapedia.ru/kill-team3/' };
@@ -3077,18 +3080,27 @@ const srcDay = d => new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { day:
 /* k = key in SOURCES, also with a place on the page of the second text ("core:#Fight") or on another page of the rules there ("core:killzones/#Guard") */
 function srcRef(k) {
   const [key, at = ''] = String(k).split(/:(.*)/s),
-    [t, day, file, page, chk] = SOURCES[key] || ['Official downloads', '', '', '', ''],
+    [t, day, file, page] = SOURCES[key] || ['Official downloads', '', '', '', ''],
     abs = (base, x) => (/^https?:/.test(x) ? x : base + x);
   return [
     xlnk(file ? abs(GWFILE, file) : GWDL, t + (day ? ', ' + srcDay(day) : '')),
-    chk ? 'checked ' + srcDay(chk) : '',
     WEB.url ? xlnk(abs(WEB.url, /^[^#]/.test(at) ? 'the-rules/' : page || '') + at, WEB.n) : '',
   ]
     .filter(Boolean)
     .join(' · ');
 }
-/* the last line of an info box */
-const srcLine = (...k) => `<p class="hint isrc">Source: ${k.map(srcRef).join('<br>')}</p>`;
+/* the last line of an info box. Sources are only shown in the Rules tab and in the boxes opened from there (Herbert, 29 Dec 2026): srcOn(true, f) runs f with them */
+let SRCON = false;
+function srcOn(on, f) {
+  const old = SRCON;
+  SRCON = on;
+  try {
+    return f();
+  } finally {
+    SRCON = old;
+  }
+}
+const srcLine = (...k) => (!SRCON ? '' : `<p class="hint isrc">Source: ${k.map(srcRef).join('<br>')}</p>`);
 /* core/register: addTeam and addPack: everything about a kill team or a mission pack comes from one file (src/teams, src/packs) and goes into the tables of the engine */
 /* What a team can bring (T), all of it optional (fields: EXTENDING.md and the comment at each table):
      data, tokens, markers            datacards, ploys, equipment; tokens beside the health bars; markers on the map
@@ -3480,6 +3492,18 @@ const ls = {
     } catch (e) {}
   },
 };
+/* "New game": all settings as in a new app. Only the rosters remembered for each kill team (LIB) and the tutorial progress stay */
+function newCfg() {
+  const T = tutS();
+  T.on = false;
+  S = Object.assign(defS(), { tut: T });
+  OPEN.clear();
+}
+/* "Start new game" in the setup, after another game: what the setup does not show is reset (it is selected during the first steps) */
+function cfgNext() {
+  if (!lateSel()) return;
+  Object.assign(S.cfg, { crit: '', npo: [], p: [defP(0), defP(1)] });
+}
 function save() {
   ls.set(SK, S);
 }
@@ -4480,7 +4504,7 @@ function renderStep() {
             b =
               `<p>Set up the killzone <b>${esc(KZ[C.kz].n)}</b>.</p>` +
               mapStep() +
-              ck(['Set up the terrain as shown on the map', 'Agree on the Crit Op: <b>' + esc(C.crit || 'not yet decided') + '</b>. Put the objective markers where the map shows them']) +
+              ck(['Set up the terrain as shown on the map', 'Agree on the Crit Op. Put the objective markers where the map shows them']) +
               ssCritPick() +
               iniBox;
         }
@@ -5009,7 +5033,7 @@ function opStats(s, o) {
     .join('');
 }
 const wBtn = (s, o, d) =>
-  `<button data-a="w" data-s="${s}" data-id="${o.id}" data-d="${d}" aria-label="${d < 0 ? `${-d} damage to ${esc(o.name)}` : `${esc(o.name)} regains ${d} wound`}">${d < 0 ? '−' + -d : '+' + d}</button>`;
+  `<button data-a="w" data-s="${s}" data-id="${o.id}" data-d="${d}" aria-label="${d < 0 ? `${-d} damage to ${esc(o.name)}` : `${esc(o.name)} regains ${d} wound`}">${d < 0 ? '−' : '+'}</button>`;
 const cardBtns = (s, o) =>
   (tplOf(s, o) ? `<button data-a="info" data-k="xdc|${s}|${esc(o.id)}">Datacard</button>` : '') +
   (o.inc ? '' : `<button data-a="info" data-k="fx|${s}|${esc(o.id)}">Effects</button>`);
@@ -5026,7 +5050,7 @@ function opLine(s, o) {
     st = opState(o),
     /* effects stay visible on the closed line; being injured is already shown by the red bar */
     fx = fxChips(s, o, e => !e.inj);
-  return `<details class="ol${o.inc ? ' dead' : o.st === 'X' ? ' x' : ''}" style="--c:${col(s)}" data-k="${esc(k)}" ${OPEN.has(k) ? 'open' : ''}><summary>${o.inc ? '' : ordSym(o.order)}<b>${esc(o.name)}</b>${st === 'ready' ? '' : `<span class="sm mut">${st}</span>`}${hpRow(s, o)}${fx ? `<span class="olf">${fx}</span>` : ''}</summary><div class="olb"><div class="fcs sm">${opStats(s, o)}${fxChips(s, o, e => e.inj)}</div><div class="fca">${wBtn(s, o, -3)}${wBtn(s, o, -1)}${wBtn(s, o, 1)}${lvBtns(s, o)}<button data-a="ord" ${d}>Order ↔</button><button data-a="st" ${d}>${o.st === 'R' ? '→ expended' : '→ ready'}</button><button data-a="kill" ${d}>${o.inc ? 'Back' : 'Incapacitate'}</button>${cardBtns(s, o)}</div>${pve() || nem() ? nOpExtra(s, o) : ''}</div></details>`;
+  return `<details class="ol${o.inc ? ' dead' : o.st === 'X' ? ' x' : ''}" style="--c:${col(s)}" data-k="${esc(k)}" ${OPEN.has(k) ? 'open' : ''}><summary>${o.inc ? '' : ordSym(o.order)}<b>${esc(o.name)}</b>${st === 'ready' ? '' : `<span class="sm mut">${st}</span>`}${hpRow(s, o)}${fx ? `<span class="olf">${fx}</span>` : ''}</summary><div class="olb"><div class="fcs sm">${opStats(s, o)}${fxChips(s, o, e => e.inj)}</div><div class="fca">${wBtn(s, o, -1)}${wBtn(s, o, 1)}${lvBtns(s, o)}<button data-a="ord" ${d}>Order ↔</button><button data-a="st" ${d}>${o.st === 'R' ? '→ expended' : '→ ready'}</button><button data-a="kill" ${d}>${o.inc ? 'Back' : 'Incapacitate'}</button>${cardBtns(s, o)}</div>${pve() || nem() ? nOpExtra(s, o) : ''}</div></details>`;
 }
 /* a rule that keeps it from being activated now (hook pickWhy) is shown instead of the button */
 const actBtn = (s, o, a, lab, x) => (a !== 'ca' && hook1('pickWhy', s, o) ? `<span class="hint">${esc(hook1('pickWhy', s, o))}</span>` : `<button class="pri" data-a="${a}" data-s="${s}" data-id="${o.id}" ${x || ''}>${lab}</button>`);
@@ -6964,7 +6988,9 @@ const UACT = {};
 const UTX = {};
 function uaInfo(k) {
   const n = Object.values(UACT).concat(Object.values(UACTT)).flat().find(x => x[0] === k);
-  return n ? { t: n[1], s: 'Unique action · 1AP', h: `<p>${esc(UTX[k])}</p>` } : null;
+  /* the kill teams that have it */
+  const T = Object.keys(TD).filter(t => (UACTT[t] || []).concat(TD[t].ops.flatMap(o => UACT[o.k] || [])).some(x => x[0] === k));
+  return n ? { t: n[1], s: 'Unique action · 1AP', h: `<p>${esc(UTX[k])}</p>${T.length ? srcLine(...T) : ''}` } : null;
 }
 function uaWhy(a, o, k) {
   if (stopped(a, 'ua:' + k)) return STOP;
@@ -9520,7 +9546,7 @@ function infoContent(k) {
   if (ty === 'cts')
     return {
       t: 'Chapter Tactics',
-      s: 'Angels of Death · Faction Rule',
+      s: 'Faction rule · Angels of Death',
       h: `<p>When assembling your team you select a primary and a secondary Chapter Tactic, which all your Angels of Death operatives have for the battle. Selecting the same Tactic twice achieves nothing. In tournaments both stay the same every battle; Adaptive Tactics swaps the secondary one until the end of the Turning Point.</p>${ctDet()}${srcLinks('angel-of-death')}`,
     };
   if (ty === 'reset')
@@ -9534,15 +9560,25 @@ function infoContent(k) {
     return {
       t: 'Start a new game?',
       s: 'The current game is replaced',
-      h: `<p>The current game is deleted with its scoring and history. This can't be undone.</p><p>${ty === 'newgame' ? 'You come to the setup. Game mode, map, names' : 'Names'}, kill teams and rosters stay as they are now, and you can change them.${$('x-name') ? ' To keep the current game, save a backup in the Menu first.' : ''}</p><div class="row" style="margin-top:12px"><button class="pri warn" data-a="${ty === 'newgame' ? 'newgame' : 'start'}">Yes, new game</button><button data-a="info-x">Cancel</button></div>`,
+      h: `<p>The current game is deleted with its scoring and history. This can't be undone.</p><p>${
+        ty === 'newgame'
+          ? 'You come to the setup, and all settings are reset: game mode, mission, map, names, kill teams, Tac Ops and equipment.'
+          : lateSel()
+            ? 'The new game uses the game mode, mission and map selected here. Names, kill teams, Tac Ops and equipment are reset.'
+            : 'The new game uses everything selected here in the setup.'
+      }${$('x-name') ? ' To keep the current game, save a backup in the Menu first.' : ''}</p><div class="row" style="margin-top:12px"><button class="pri warn" data-a="${ty === 'newgame' ? 'newgame' : 'start'}">Yes, new game</button><button data-a="info-x">Cancel</button></div>`,
     };
   return null;
 }
 let INFO_RET = null,
   INFO_CUR = null,
-  INFO_ST = [];
+  INFO_ST = [],
+  INFO_SRC = false, // opened from the Rules tab: with its source, also in the boxes opened from this one
+  INFO_AT = null; // what was tapped last
+['click', 'keydown'].forEach(t => document.addEventListener(t, e => (INFO_AT = e.target), true));
 function showInfo(k, back) {
-  const c = infoContent(k);
+  if ($('info').hidden) INFO_SRC = !!(INFO_AT && INFO_AT.closest && INFO_AT.closest('#p-rules'));
+  const c = srcOn(INFO_SRC, () => infoContent(k));
   if (!c) return;
   const m0 = $('info');
   if (!back) {
@@ -9742,7 +9778,7 @@ function tokInfo(r) {
     ab = ((tplOf(s, o) || {}).ab || []).find(x => x[0] === D.n);
   return {
     t: tokName(D, v),
-    s: 'Token · ' + esc(o.name),
+    s: SRC[D.c || 'R'][0] + ' · token of ' + esc(o.name),
     h: `<div class="tkbig" style="--t:${esc(D.col || '#ddd')}">${tokSvg(D, v)}</div>${full ? full.h : `<p>${esc(D.t || '')}</p>${ab ? `<p class="hint">${esc(ab[1])}</p>` : ''}`}${D.get ? '' : `<div class="tkr">${tokBtn(s, o, D)}</div>`}`,
   };
 }
@@ -10864,6 +10900,8 @@ function srcOf(label) {
   if (!SRCN) {
     SRCN = {};
     const put = (n, c) => (SRCN[n.replace(/ \(\d?AP\)$/, '')] = c);
+    KW.forEach(e => catOf(e[3]) && put(e[2].replace(/ \(?x.*$/, ''), catOf(e[3])));
+    EQUIP.forEach(e => put(e[1].replace(/^\w+: | \(2x\)$/g, ''), 'E'));
     WR.forEach(r => put(r[1], 'W'));
     ['Extra Defence', 'Xenotech Shielding', 'Ambush Advantage', 'Lightning Reflexes', 'Small'].concat(NTR.map(x => x[1]), Object.values(NALG).map(x => x[1]), NBOX.map(b => b.n)).forEach(n => put(n, 'M'));
     Object.values(TD).forEach(t => {
@@ -11037,14 +11075,61 @@ function fxInfo(k) {
     return {
       t: 'Where effects come from',
       s: 'Colours of the active effects',
-      h: `<p>Every effect on an operative comes from one of these kinds of rules. The letter and colour are the same on the operative cards, in the active effects and in the dice helper.</p><dl class="srcl">${Object.entries(SRC)
-        .map(([c, x]) => `<dt>${srcB(c)} ${x[0]}</dt><dd>${esc(x[2])} <span class="mut">For example: ${esc(x[3])}.</span></dd>`)
+      h: `<p>Every effect on an operative comes from one of these kinds of rules. The letter and colour are the same on the operative cards, in the active effects, in the dice helper and in titles.</p><dl class="srcl">${Object.entries(SRC)
+        .map(([c, x]) => `<dt>${catL(c, x[0])}</dt><dd>${esc(x[2])} <span class="mut">For example: ${esc(x[3])}.</span></dd>`)
         .join('')}</dl><p class="hint">A dashed outline marks an effect to the operative's disadvantage. The tracker does not know distances: check conditions such as “within 3"” on the table.</p>`,
     };
   const r = k.split('|'),
     G = g(),
     o = G && G.ops[+r[1]] && G.ops[+r[1]].find(x => String(x.id) === r[2]);
   return o ? { t: o.name, s: 'Active effects', h: fxPanel(+r[1], o) + `<p class="hint">${ib('src', 'What the colours mean')} What the colours mean</p>` } : null;
+}
+/* rules/categories: Titles that name a kind of effect (Strategy Ploy, Operative ability, Equipment ...) look like the effect badges: colour, outline and letter of SRC (rules/effects) */
+/* Works on the finished page for every screen, box, team and example game, like the tappable keywords (kwify calls it first). A new name of a category = one entry here.
+   Texts, buttons and lists stay as they are; class cat-t marks a title that is not found by CATEL */
+const CATS = [
+  ['S', 'Strategy Ploys?|Combat Doctrine'],
+  ['F', 'Firefight Ploys?'],
+  ['R', "Faction [Rr]ules?|Chapter Tactics?|Boons? of Tzeentch"],
+  ['A', 'Operative abilit(?:y|ies)|Unique actions?'],
+  ['E', '(?:Universal|Faction) equipment'],
+  ['W', 'Weapon rules?'],
+  ['C', 'Core [Rr]ules?|Killzone rules?|Terrain traits?'],
+  ['M', '(?:Mission|Nemesis|NPO) rules?|(?:Nemesis|Faction) traits?|NEMESIS core rules?|NPO abilit(?:y|ies)'],
+];
+/* words that are only a category when they are the whole title */
+const CATS1 = [
+  ['A', 'Abilities'],
+  ['E', 'Equipment'],
+  ['C', 'Terrain'],
+];
+const CATRE = new RegExp('(^\\s*|[:·] )(?:' + CATS.map(c => `(${c[1]})(?=$|[\\s:,·(])`).concat(CATS1.map(c => `(${c[1]})(?=\\s*(?:$|[(·]))`)).join('|') + ')');
+const CATL = CATS.concat(CATS1).map(c => c[0]);
+const CATEL = 'h2,h3,h4,h5,dt,summary,label.f>span,p.sm>b:first-child,.isub,.ih,.st,.sm.mut,.cat-t';
+const catL = (c, t) => `<span class="cat" style="--s:${SRC[c][1]}">${srcB(c)}<span>${esc(t)}</span></span>`;
+/* letter of the category a title names, '' = none */
+const catOf = t => {
+  const m = CATRE.exec(t);
+  return m ? CATL[m.slice(2).findIndex(Boolean)] : '';
+};
+function catify(root) {
+  const L = [...root.querySelectorAll(CATEL)];
+  if (root.matches(CATEL)) L.push(root);
+  L.forEach(el => {
+    if (el.querySelector('.cat,.srcb') || el.closest('.cat') || (el.matches('.sm.mut') && el.textContent.length > 60)) return;
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    while (w.nextNode()) {
+      const n = w.currentNode,
+        m = !n.parentElement.closest('button:not(#rqk button),select,.kw,script,style') && CATRE.exec(n.nodeValue);
+      if (!m) continue;
+      const i = m.index + m[1].length,
+        k = m.slice(2).findIndex(Boolean),
+        r = n.splitText(i);
+      r.nodeValue = r.nodeValue.slice(m[k + 2].length);
+      r.before(document.createRange().createContextualFragment(catL(CATL[k], m[k + 2])));
+      break;
+    }
+  });
 }
 /* rules/keywords: Tappable keywords and their explanations */
 /* own words, after the Core Rules, the killzones and the team rules */
@@ -11848,7 +11933,7 @@ const KW = [
     'presc',
     'Prescience points?',
     'Prescience points',
-    'Rule · Nemesis Claw',
+    'Operative ability · Nemesis Claw',
     'D3 points in the Ready step, discarded at the end of the Turning Point. Each of these uses costs 1 point and is possible once per Turning Point: Foreboding (skip an activation), Portent (ignore the damage of one Normal Dmg dice on the Visionary), Premonition (1AP: 1CP). Not while the Visionary is incapacitated.',
     'nemesis-claw',
   ],
@@ -11856,7 +11941,7 @@ const KW = [
     'boost',
     'BOOST(?: ZONE| actions?)?',
     'BOOST',
-    'Rule · Murderwing',
+    'Faction rule · Murderwing',
     'In Charge, Fall Back or Reposition during its activation, an operative that is not underneath Vantage terrain can be set up again horizontally within x" instead of moving a straight increment; x belongs to the move distance. BOOST actions come right after it, one per activation. BOOST ZONE: the area between the place where the BOOST began and the place where it was set up.',
     'murderwing',
   ],
@@ -11864,7 +11949,7 @@ const KW = [
     'damn',
     'Damnation points?',
     'Damnation points',
-    'Rule · Murderwing',
+    'Operative ability · Murderwing',
     'The Chaos Lord starts with 1. For a Boon of Damnation the D6 has to be higher than this number, then it gains 1 point. A Boon changes the damage of one attack dice by this number. With 6 points no roll is necessary.',
     'murderwing',
   ],
@@ -12230,6 +12315,7 @@ function kwFind(s, c, el, root) {
 /* marks the keywords below root. x: context of the example game */
 function kwify(root, x) {
   if (!root || !root.isConnected) return;
+  catify(root);
   if (!GLRE) glBuild();
   const c = glCtx(root, x),
     seen = new Map();
@@ -12541,7 +12627,7 @@ function glInfo(r) {
   if (ty === 'wrs')
     return {
       t: 'Weapon rules',
-      s: 'Core Rules',
+      s: 'Weapon rule · Core Rules',
       h: `<dl class="idl">${KW.filter(e => /^Weapon rule/.test(e[3] || ''))
         .map(e => `<dt>${esc(e[2])}</dt><dd>${esc(e[4])}</dd>`)
         .join('')}</dl>${srcLine(APX)}`,
@@ -15715,7 +15801,7 @@ function nStep(st) {
           b += `<div class="box"><h3>Roll-off: who has the initiative?</h3>${rollOffHtml()}${sideBtns('setupwin', G.setupWin)}<p class="hint">Both roll a D6, re-roll ties. The winner decides.</p></div>`;
         b += nSideBox();
       }
-      return { h: 'Set up the battle', b: b + rulesBox() + nSrc(M) };
+      return { h: 'Set up the battle', b: b + rulesBox() };
     }
     case 'pre-select': {
       let L;
@@ -16125,7 +16211,7 @@ function nPloyExtra() {
     G = g();
   let h = '';
   if (njo())
-    h += `<div class="pbox" style="--c:var(--npo)"><h3 style="font-size:24px">NPO datacards: ${esc(NALG[C.nalg][0])}</h3>${nDCTable(Object.keys(NPOD).filter(k => NPOD[k][0] === C.nalg))}<p class="hint">Weapons, options and rules via ⓘ. </p>${srcLine('nemo:#NPO-Datacards')}</div>`;
+    h += `<div class="pbox" style="--c:var(--npo)"><h3 style="font-size:24px">NPO datacards: ${esc(NALG[C.nalg][0])}</h3>${nDCTable(Object.keys(NPOD).filter(k => NPOD[k][0] === C.nalg))}<p class="hint">Weapons, options and rules via ⓘ.</p></div>`;
   const ns = G ? G.ops.flat().filter(o => o.nem) : [];
   if (ns.length)
     h += `<div class="pbox" style="--c:var(--tp)"><h3 style="font-size:24px">Nemesis datacards</h3>${ns
@@ -16144,8 +16230,7 @@ function nPloyExtra() {
 function nRulesHtml() {
   const id = nmId(),
     M = NMIS[id];
-  return `<h3>Nemesis Dossier (Kill Team: Nemesis Operatives, May 2026)</h3>${srcLine('nemo', 'ambull', 'archivist')}
- <h3>NEMESIS operatives</h3><ul>${NCORE.map(c => `<li><b>${esc(c[1])}:</b> ${esc(c[2])}</li>`).join('')}<li><b>Control:</b> replaces the APL everywhere except when spending AP, e.g. when controlling markers.</li><li><b>Activation:</b> twice per TP. As a player operative, the second time only once all other friendly operatives are expended; no more than 5AP and 12" of movement per TP in total. As an NPO via the activation cards.</li></ul>
+  return `<h3>NEMESIS operatives</h3><ul>${NCORE.map(c => `<li><b>${esc(c[1])}:</b> ${esc(c[2])}</li>`).join('')}<li><b>Control:</b> replaces the APL everywhere except when spending AP, e.g. when controlling markers.</li><li><b>Activation:</b> twice per TP. As a player operative, the second time only once all other friendly operatives are expended; no more than 5AP and 12" of movement per TP in total. As an NPO via the activation cards.</li></ul>${srcLine('nemo:#7.-Core-Rules')}
  ${
    njo()
      ? `<h3>NPOs (Joint Ops)</h3><ul><li>Initiative: you have it in TP 1, then roll off; if the NPOs win, they always take it.</li><li>NPOs gain no CP and only use their mission's gambits.</li><li>When it is the NPO team's turn, an activation card is drawn, even if all NPOs are expended. NPOs don't counteract.</li><li>Behaviour: each NPO performs the first possible action of its behaviour; if none is possible, it is expended.</li>${Object.entries(
@@ -16153,10 +16238,10 @@ function nRulesHtml() {
        )
          .filter(([k]) => k !== 'ARC')
          .map(([k, B]) => `<li><b>${esc(B.n)}:</b> ${esc(B.ord)} ${esc(B.acts.join(' → '))}</li>`)
-         .join('')}<li><b>Threat principle:</b> make decisions for NPOs in the way that is worst for you, otherwise randomly.</li></ul>`
+         .join('')}<li><b>Threat principle:</b> make decisions for NPOs in the way that is worst for you, otherwise randomly.</li></ul>${srcLine('nemo')}`
      : ''
  }
- <h3>Mission ${esc(M.nr)}: ${esc(M.n)}</h3><ul>${(M.rules || []).map(x => `<li><b>${esc(x[0])}:</b> ${esc(x[1])}</li>`).join('')}${(M.act || []).map(x => `<li><b>${esc(x[0])} (${x[1]}):</b> ${esc(x[2])}</li>`).join('')}<li><b>Victory:</b> ${esc(M.vic)}</li></ul>`;
+ <h3>Mission ${esc(M.nr)}: ${esc(M.n)}</h3><ul>${(M.rules || []).map(x => `<li><b>${esc(x[0])}:</b> ${esc(x[1])}</li>`).join('')}${(M.act || []).map(x => `<li><b>${esc(x[0])} (${x[1]}):</b> ${esc(x[2])}</li>`).join('')}<li><b>Victory:</b> ${esc(M.vic)}</li></ul>${nSrc(M)}`;
 }
 /* ---------- Info-Fenster ---------- */
 function nInfo(r) {
@@ -16365,7 +16450,7 @@ function nMisCard() {
     h += `<p class="sm">Campaign so far: ${hist.map(x => esc((NMIS[x.m] || { nr: '?' }).nr + ' ' + (x.r || (x.w >= 0 ? pname(x.w) + ' wins' : 'Draw')))).join(' → ')} <button class="mini" data-a="n:camp0">Reset campaign</button></p>`;
   return (
     h +
-    `${nSrc(M)}${mapOne()}</div>`
+    `${mapOne()}</div>`
   );
 }
 function renderNemSetup() {
@@ -17967,7 +18052,7 @@ function renderTut() {
  ${i === L.length - 1 ? `<label class="ckl" style="margin:10px 0"><input type="checkbox" data-tut="ex" ${T.ex ? 'checked' : ''}> Show explanations in the game</label>` : ''}
  <div class="row tt-nav"><button data-a="tut-go" data-v="${i - 1}" ${i ? '' : 'disabled'}>← Back</button>${i < L.length - 1 ? `<button class="pri" data-a="tut-go" data-v="${i + 1}">Next →</button>` : `<button class="pri" data-a="tut-setup">Go to setup</button>`}<span class="sp"></span>
  <label class="f" style="min-width:220px">Chapter<select data-tut="ch">${secs.map(sx => `<optgroup label="${esc(sx)}">${L.map((x, j) => (x.s === sx ? `<option value="${j}" ${j === i ? 'selected' : ''}>${j + 1}. ${esc(tH(x))}</option>` : '')).join('')}</optgroup>`).join('')}</select></label></div>
- <p class="hint">Rules in our own words, based on Kill Team 2024. The official Games Workshop rules are binding (${xlnk(GWDL, 'Downloads on Warhammer Community')}); in case of differences, the official version applies.</p>${srcLine('core', ...(md === 'njo' || md === 'nvs' ? ['nemo', 'ambull', 'archivist'] : []))}
+ <p class="hint">Rules in our own words, based on Kill Team 2024. The official Games Workshop rules are binding.</p>
  <div class="row"><button data-a="tut-close">Close tutorial</button>${ML(S.cfg.mode) === 'nvs' ? '' : `<button data-ex="open" data-scn="${exScn(S.cfg.mode, S.cfg.pack)}" class="pri">▶ Play example game</button>`}</div>`;
 }
 function tutBox(step) {
@@ -18088,18 +18173,15 @@ function vpAdjust() {
     cell = (a, s, k, i, v, lo, hi) => `<span class="vpa">${b(a, s, k, i, -1, lo)}<b>${v}</b>${b(a, s, k, i, 1, hi)}</span>`,
     tps = Array.from({ length: Math.min(n ? 9 : 4, Math.max(1, G.tp)) }, (_, i) => i),
     tac = !n && P.tac,
-    tb = s => {
-      const v = n ? null : opVP(s),
-        rows = n
-          ? tps.map(i => `<tr><td>TP${i + 1}</td><td>${cell('vpx', s, 'n', i, G.nvp[s][i], !G.nvp[s][i])}</td></tr>`).join('') + `<tr><td>Other VP</td><td>${cell('vpx', s, 'b', 0, G.nve[s] || 0, nTotal(s) <= 0)}</td></tr>`
-          : tps.map(i => `<tr><td>TP${i + 1}</td>${(tac ? ['c', 't'] : ['c']).map(k => `<td>${cell('vp', s, k, i, G.vp[k][s][i], !G.vp[k][s][i], v[k] >= 6)}</td>`).join('')}</tr>`).join('') +
-            `<tr><td>Kill Op</td><td ${tac ? 'colspan="2"' : ''}>${cell('vpx', s, 'k', 0, v.k, v.k <= 0, v.k >= 6)}</td></tr>`;
-      return `<table class="vp"><thead><tr><th style="color:${col(s)}">${esc(pname(s))}</th>${n ? '<th>VP</th>' : `<th>Crit Op</th>${tac ? '<th>Tac Op</th>' : ''}`}</tr></thead><tbody>${rows}</tbody></table>`;
-    };
-  return `<details class="box" data-k="vpa" ${OPEN.has('vpa') ? 'open' : ''}><summary><b>Adjust the score by hand</b></summary><p class="hint">Your corrections stay. VP that the app counts later are added to them.${n ? '' : ' Each op scores no more than 6VP.'}</p>${[0, 1]
-    .filter(s => !n || nvs() || s === 0 || G.nm === 'amb1')
-    .map(tb)
-    .join('')}</details>`;
+    L = [0, 1].filter(s => !n || nvs() || s === 0 || G.nm === 'amb1'),
+    row = (lab, f) => `<tr><td>${lab}</td>${L.map(s => `<td>${f(s, n ? null : opVP(s))}</td>`).join('')}</tr>`,
+    head = t => `<tr class="vph"><td colspan="${L.length + 1}">${t}</td></tr>`,
+    op = (k, i) => (s, v) => cell('vp', s, k, i, G.vp[k][s][i], !G.vp[k][s][i], v[k] >= 6),
+    rows = n
+      ? tps.map(i => row('TP' + (i + 1), s => cell('vpx', s, 'n', i, G.nvp[s][i], !G.nvp[s][i]))).join('') + row('Other VP', s => cell('vpx', s, 'b', 0, G.nve[s] || 0, nTotal(s) <= 0))
+      : tps.map(i => head('Turning Point ' + (i + 1)) + row('Crit Op', op('c', i)) + (tac ? row('Tac Op', op('t', i)) : '')).join('') + head('Whole battle') + row('Kill Op', (s, v) => cell('vpx', s, 'k', 0, v.k, v.k <= 0, v.k >= 6));
+  /* players as columns, ops as rows */
+  return `<details class="box" data-k="vpa" ${OPEN.has('vpa') ? 'open' : ''}><summary><b>Adjust the score by hand</b></summary><p class="hint">Your corrections stay. VP that the app counts later are added to them.${n ? '' : ' Each op scores no more than 6VP.'}</p><table class="vp vpat"><thead><tr><th></th>${L.map(s => `<th style="color:${col(s)}">${esc(pname(s))}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></details>`;
 }
 function endHtml() {
   const G = g();
@@ -18236,7 +18318,7 @@ function renderVP() {
   let h = vpTable() + vpAdjust();
   if (!pve()) {
     const cr = P.crit.find(c => c[0] === S.cfg.crit);
-    h += `<div class="box"><h3>Crit Op: ${esc(S.cfg.crit || '—')}${S.cfg.crit ? ib(opKey(S.cfg.crit), S.cfg.crit + ' reveal') : ''}</h3><p class="sm">${esc(cr ? cr[1] : 'Not determined.')}</p>${srcLine(pkKey())}</div>`;
+    h += `<div class="box"><h3>Crit Op: ${esc(S.cfg.crit || '—')}${S.cfg.crit ? ib(opKey(S.cfg.crit), S.cfg.crit + ' reveal') : ''}</h3><p class="sm">${esc(cr ? cr[1] : 'Not determined.')}</p></div>`;
     if (P.tac)
       h += `<div class="box"><h3>Tac Ops</h3>${[0, 1]
         .map(s => {
@@ -18256,6 +18338,8 @@ function killTable(bare) {
   if (bare) return tb;
   return `<details class="box"><summary><b>Kill grade table (${esc(P.n)})</b>${ib('g|kill', 'Explain Kill Op')}</summary>${tb}<p class="hint">Each new grade scores 1VP; at the end +1VP for the higher grade.</p></details>`;
 }
+/* equipment that is placed before the battle and used later: its state instead of the uses left */
+const plcd = (k, n) => (k === 'ammo' ? 'placed · ' + (n > 0 ? 'ready' : 'used') : k === 'mines' ? (n > 0 ? 'placed · active' : 'set off') : '');
 function renderPloy() {
   const G = g();
   const el = $('p-ploy');
@@ -18298,40 +18382,41 @@ function renderPloy() {
             const ik = k.startsWith('f:') ? 'fe|' + S.cfg.p[s].team + '|' + k.slice(2) : 'eq|' + k;
             if (once)
               return `<span class="pw"><button data-a="eqo" data-s="${s}" data-k="${esc(fe[0])}" class="${used ? 'done' : ''}" aria-pressed="${used}" title="${used ? 'Used in this Turning Point. Tap to take it back.' : esc(fe[1])}">${esc(fe[0])}<i>${used ? 'used this TP ✓' : '1× per TP'}</i></button>${ib(ik, fe[0] + ' reveal')}</span>`;
-            return `<span class="pw">${e[2] ? `<button data-a="${k === 'mines' && G.step === 'fire' ? 'f:mine' : 'eq'}" data-s="${s}" data-k="${k}" ${n <= 0 ? 'disabled' : ''} title="${esc(e[3])}">${esc(e[1])}<i>${n}× left</i></button>` : `<button disabled title="${esc(e[3])}">${esc(e[1])}<i>${k.startsWith('f:') ? 'selected' : 'placed'}</i></button>`}${ib(ik, e[1] + ' reveal')}</span>${e[2] && n < eqUses(k, p.equip || {}) ? `<button data-a="uneq" data-s="${s}" data-k="${k}">${esc(e[1])}<i>take back 1</i></button>` : ''}`;
+            return `<span class="pw">${e[2] ? `<button data-a="${k === 'mines' && G.step === 'fire' ? 'f:mine' : 'eq'}" data-s="${s}" data-k="${k}" ${n <= 0 ? 'disabled' : ''} title="${esc(e[3])}">${esc(e[1])}<i>${plcd(k, n) || n + '× left'}</i></button>` : `<button disabled title="${esc(e[3])}">${esc(e[1])}<i>${k.startsWith('f:') ? 'selected' : 'placed'}</i></button>`}${ib(ik, e[1] + ' reveal')}</span>${e[2] && n < eqUses(k, p.equip || {}) ? `<button data-a="uneq" data-s="${s}" data-k="${k}">${esc(e[1])}<i>take back 1</i></button>` : ''}`;
           })
           .join('')}</div>`
       : '<p class="hint">No universal equipment selected.</p>';
-    h += `${srcLinks(p.team)}</div>`;
+    h += '</div>';
   });
   if (cpve())
     h += `<div class="pbox" style="--c:var(--npo)"><h3 style="font-size:24px">NPO datacards</h3><table class="vp"><thead><tr><th>Card</th><th>APL</th><th>Move</th><th>Save</th><th>W</th></tr></thead><tbody>${Object.values(
       NPOC,
     )
       .map(c => `<tr><td>${c[0]}</td><td>${c[1]}</td><td>${c[2]}"</td><td>${c[3]}</td><td>${c[4]}</td></tr>`)
-      .join('')}</tbody></table>${srcLine('joint')}</div>`;
+      .join('')}</tbody></table></div>`;
   if (nem()) h += nPloyExtra();
   el.innerHTML = h;
 }
 function renderRules() {
   const kz = KZ[S.cfg.kz],
     el = $('p-rules');
-  el.innerHTML =
-    `<input type="search" id="rq" placeholder="Search rules, abilities, equipment …" aria-label="Search the rules" value="${esc(RQ)}"><p class="hint" id="rq0" hidden>Nothing found.</p><div id="rqk" hidden></div><p class="hint">Our own summaries. The official Games Workshop rules are binding (${xlnk(GWDL, 'Downloads on Warhammer Community')}); in case of differences, the official version applies.</p>${srcLine('core', 'equip', pkKey())}
- <h3>Sequence of a battle</h3><p>Four Turning Points (TP). Each TP has a Strategy phase and a Firefight phase, both in full and in this order.</p>
- <h3>Strategy phase</h3><ul><li><b>Initiative:</b> roll-off, the winner decides. Tie: the player who didn't have it in the previous TP. The player with the initiative activates first.</li><li><b>Ready:</b> TP1 +1CP each. Then +1CP with the initiative, +2CP without. Ready all operatives.</li><li><b>Gambits:</b> alternating from the initiative until both pass in succession. Each gambit once per TP.</li></ul>
- <h3>Firefight phase</h3><ul><li>Alternate activating one ready operative, starting with the initiative.</li><li><b>Order:</b> Engage (everything allowed, can counteract) or Conceal (no Shoot, no Charge, not a valid target while in cover).</li><li><b>Actions:</b> AP up to the APL, no action twice per activation. Then expended.</li><li><b>Counteract:</b> if one side has no ready operatives left, each turn it can have one expended operative with an Engage order perform a 1AP action for free (not Guard, max. 2" of movement, once per TP).</li></ul>
+  /* each topic ends with its source */
+  el.innerHTML = srcOn(true, () =>
+    `<input type="search" id="rq" placeholder="Search rules, abilities, equipment …" aria-label="Search the rules" value="${esc(RQ)}"><p class="hint" id="rq0" hidden>Nothing found.</p><div id="rqk" hidden></div>
+ <h3>Sequence of a battle</h3><p>Four Turning Points (TP). Each TP has a Strategy phase and a Firefight phase, both in full and in this order.</p>${srcLine('core')}
+ <h3>Strategy phase</h3><ul><li><b>Initiative:</b> roll-off, the winner decides. Tie: the player who didn't have it in the previous TP. The player with the initiative activates first.</li><li><b>Ready:</b> TP1 +1CP each. Then +1CP with the initiative, +2CP without. Ready all operatives.</li><li><b>Gambits:</b> alternating from the initiative until both pass in succession. Each gambit once per TP.</li></ul>${srcLine('core:#Strategy-Phase')}
+ <h3>Firefight phase</h3><ul><li>Alternate activating one ready operative, starting with the initiative.</li><li><b>Order:</b> Engage (everything allowed, can counteract) or Conceal (no Shoot, no Charge, not a valid target while in cover).</li><li><b>Actions:</b> AP up to the APL, no action twice per activation. Then expended.</li><li><b>Counteract:</b> if one side has no ready operatives left, each turn it can have one expended operative with an Engage order perform a 1AP action for free (not Guard, max. 2" of movement, once per TP).</li></ul>${srcLine('core:#Firefight-Phase')}
  <h3>Actions</h3><ul>${actList()
    .map(([k, n, c]) => `<li><b>${esc(n)}</b> (${c}AP)</li>`)
    .join(
      '',
-   )}</ul><p class="hint">Reposition: up to Move. Dash: up to 3", no climbing. Fall Back (2AP): move out of control range. Charge: Move +2", must finish within control range. Shoot: not within enemy control range. Fight: enemy operative within control range, both roll, alternate strike or block.</p>
- <h3>Wounds</h3><p>Below half its wounds, an operative is <b>injured</b>: −2" Move, weapons' Hit stat worsened by 1. Incapacitated at 0 wounds.</p>
- <h3>Ploys</h3><p>Ploys usually cost 1CP and can be used once per TP. Command Re-roll (1CP, Firefight): re-roll one attack or defence dice, any number of times per TP.</p>
+   )}</ul><p class="hint">Reposition: up to Move. Dash: up to 3", no climbing. Fall Back (2AP): move out of control range. Charge: Move +2", must finish within control range. Shoot: not within enemy control range. Fight: enemy operative within control range, both roll, alternate strike or block.</p>${srcLine('core:#Actions')}
+ <h3>Wounds</h3><p>Below half its wounds, an operative is <b>injured</b>: −2" Move, weapons' Hit stat worsened by 1. Incapacitated at 0 wounds.</p>${srcLine('core:#Damage')}
+ <h3>Ploys</h3><p>Ploys usually cost 1CP and can be used once per TP. Command Re-roll (1CP, Firefight): re-roll one attack or defence dice, any number of times per TP.</p>${srcLine('core:#Ploys')}
  ${teamRulesHtml()}
- <h3>Killzone ${esc(kz.n)}</h3><p>${esc(kz.d)}</p><ul>${kz.rules.map(r => `<li><b>${esc(r[0])}:</b> ${esc(r[1])}</li>`).join('')}</ul>
- <h3>Terrain traits</h3><ul>${TRAITS.map(t => `<li><b>${t[0]}:</b> ${esc(t[1])}</li>`).join('')}</ul>
- ${nem() ? nRulesHtml() : ''}${cpve() ? `<h3>NPO rules (Joint Ops)</h3><ul><li>NPOs always pass during gambits.</li><li>NPOs counteract according to their behaviour; if no action fits, they pass.</li><li>The battle ends as soon as the mission is won or lost, not after four TPs.</li><li>They always choose the option that is worst for the players, otherwise random.</li><li>Brawler: ${esc(BEH.B.ord)} ${esc(BEH.B.acts.join(' → '))}</li><li>Marksman: ${esc(BEH.M.ord)} ${esc(BEH.M.acts.join(' → '))}</li></ul>` : ''}`;
+ <h3>Killzone ${esc(kz.n)}</h3><p>${esc(kz.d)}</p><ul>${kz.rules.map(r => `<li><b>${esc(r[0])}:</b> ${esc(r[1])}</li>`).join('')}</ul>${srcLine(S.cfg.kz)}
+ <h3>Terrain traits</h3><ul>${TRAITS.map(t => `<li><b>${t[0]}:</b> ${esc(t[1])}</li>`).join('')}</ul>${srcLine('core:killzones/')}
+ ${nem() ? nRulesHtml() : ''}${cpve() ? `<h3>NPO rules (Joint Ops)</h3><ul><li>NPOs always pass during gambits.</li><li>NPOs counteract according to their behaviour; if no action fits, they pass.</li><li>The battle ends as soon as the mission is won or lost, not after four TPs.</li><li>They always choose the option that is worst for the players, otherwise random.</li><li>Brawler: ${esc(BEH.B.ord)} ${esc(BEH.B.acts.join(' → '))}</li><li>Marksman: ${esc(BEH.M.ord)} ${esc(BEH.M.acts.join(' → '))}</li></ul>${srcLine('joint')}` : ''}`);
   /* one closed heading per topic */
   [...el.querySelectorAll(':scope > h3')].forEach(h => {
     const d = document.createElement('details'),
@@ -18407,7 +18492,7 @@ function rqList(q) {
   el.innerHTML = l.length
     ? `<p class="sm mut">${l.length === 1 ? '1 result' : l.length + ' results'}${l.length > RQMAX ? `, the first ${RQMAX} are shown: type more to narrow it down` : ''}</p>${l
         .slice(0, RQMAX)
-        .map(([, x]) => `<button type="button" data-a="info" data-k="${esc(x.k)}"><b>${esc(x.t)}</b><span>${esc(x.s)}</span></button>`)
+        .map(([, x]) => `<button type="button" data-a="info" data-k="${esc(x.k)}"><b>${esc(x.t)}</b><span class="cat-t">${esc(x.s)}</span></button>`)
         .join('')}`
     : '';
   return l.length;
@@ -18702,7 +18787,7 @@ function rosterHtml(i) {
   const own = !TD[p.team],
     key = 'rn-' + i,
     list = `<div class="ros">${p.roster.map((r, j) => `<div class="r"><input data-f="rn" data-i="${i}" data-j="${j}" value="${esc(r.name)}" placeholder="Name" aria-label="Name"><input type="number" min="1" max="40" data-f="rw" data-i="${i}" data-j="${j}" value="${r.w}" aria-label="Wounds"><input type="number" min="1" max="4" data-f="ra" data-i="${i}" data-j="${j}" value="${r.apl}" aria-label="APL"><button data-a="rdel" data-i="${i}" data-j="${j}" aria-label="Remove">✕</button></div>`).join('')}</div>
- <p class="hint">Columns: name · wounds · APL.${own ? ' Stats are in the team rules.' : ''} Rosters are remembered per team on this device.</p>${own ? srcLinks(p.team) : ''}
+ <p class="hint">Columns: name · wounds · APL.${own ? ' Stats are in the team rules.' : ''} Rosters are remembered per team on this device.</p>
  <div class="row"><button data-a="radd" data-i="${i}" ${nFull(i) ? 'disabled' : ''}>+ Operative</button></div>`;
   return `<h3>Operatives${own ? '' : ib('su|sel|' + i, 'How to select operatives')} <span class="sm mut">(${nSel(i)}${nCap(i) != null ? ' of ' + nCap(i) : ''})</span></h3>${tdRoster(i)}${own ? list : p.roster.length ? `<details class="sm fold" data-k="${key}" ${OPEN.has(key) ? 'open' : ''}><summary>Change names or wounds</summary>${list}</details>` : ''}`;
 }
@@ -18766,9 +18851,9 @@ function suInfo(r) {
     return {
       t: 'Setup',
       s: nem() ? 'Nemesis Dossier' : esc(P.n),
-      h: `<p>${nem() ? (ML(S.cfg.mode) === 'njo' ? 'Joint Ops against NPOs, solo or in co-op. In co-op you are one player together.' : 'Nemesis Ops and Adversary Ops, player vs player.') : 'Choose the game mode, mission pack and map, then start the game.'} The tracker guides you through every step${lateSel() ? '; the kill teams are selected when it is their turn in the sequence' : ''}.</p>${P.scout && ML(S.cfg.mode) === 'pvp' ? '<p>Approved Ops 2024 still uses the Scouting step and no initiative cards.</p>' : ''}${srcLine(...(nem() ? [] : [pkKey()]), S.cfg.kz)}`,
+      h: `<p>${nem() ? (ML(S.cfg.mode) === 'njo' ? 'Joint Ops against NPOs, solo or in co-op. In co-op you are one player together.' : 'Nemesis Ops and Adversary Ops, player vs player.') : 'Choose the game mode, mission pack and map, then start the game.'} The tracker guides you through every step${lateSel() ? '; the kill teams are selected when it is their turn in the sequence' : ''}.</p>${P.scout && ML(S.cfg.mode) === 'pvp' ? '<p>Approved Ops 2024 still uses the Scouting step and no initiative cards.</p>' : ''}`,
     };
-  if (r[1] === 'map') return { t: 'Maps', s: 'Killzone ' + esc(kz.n), h: mapNote() + `${srcLine(S.cfg.kz)}` };
+  if (r[1] === 'map') return { t: 'Maps', s: 'Killzone ' + esc(kz.n), h: mapNote() };
   if (r[1] === 'lo')
     return { t: 'Selecting weapons', s: 'Setup', h: '<p>Some operatives carry weapons that you choose with the kill team. The lists only offer what the datacard allows; the second choice depends on the first one. In the battle the operative has exactly these weapons.</p><p>Without a choice the dice helper offers all its weapons, and the selection is marked as incomplete.</p>' };
   if (r[1] === 'nlo')
@@ -18779,7 +18864,7 @@ function suInfo(r) {
     return {
       t: tname(i),
       s: 'Kill Team',
-      h: `${td ? `${td.arch.length ? `<div class="tla"><span class="tlh">Archetypes</span>${archChips(td)}</div>` : ''}${td.about ? `<p>${esc(td.about)}</p>` : ''}${td.fac.length ? `<details class="fold" data-k="su-fac" ${OPEN.has('su-fac') ? 'open' : ''}><summary><b>Faction rules</b> (${td.fac.length})</summary>${facList(i)}</details>` : ''}<p class="hint">✓ Stats stored, checked against the official team rules.</p>` : '<p>No stats are stored for this team: enter its operatives yourself.</p>'}${srcLinks(p.team)}`,
+      h: `${td ? `${td.arch.length ? `<div class="tla"><span class="tlh">Archetypes</span>${archChips(td)}</div>` : ''}${td.about ? `<p>${esc(td.about)}</p>` : ''}${td.fac.length ? `<details class="fold" data-k="su-fac" ${OPEN.has('su-fac') ? 'open' : ''}><summary><b>Faction rules</b> (${td.fac.length})</summary>${facList(i)}</details>` : ''}<p class="hint">✓ Stats stored, checked against the official team rules.</p>` : '<p>No stats are stored for this team: enter its operatives yourself.</p>'}`,
     };
   if (r[1] === 'sel' && td)
     return { t: 'Selecting operatives', s: esc(tname(i)), h: `<p>${esc(td.sel)}</p><p>${td.ops.some(o => o.lead) ? '★ = leader. ' : ''}Tapping adds the operative with its stats, tapping a selected one again (or −) removes it. The i shows its datacard. If its datacard offers a choice of weapons, you select them below the list.</p><p class="hint">Rosters are remembered per team on this device.</p>` };
@@ -18798,15 +18883,13 @@ function renderSetup() {
     renderNemSetup();
     return;
   }
-  const C = S.cfg,
-    P = PK();
+  const C = S.cfg;
   $('setup').innerHTML =
     `<div class="sec" data-ss="gen"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Setup${ib('su|gen', 'About the setup')}</h2><button class="warn" data-a="resetall" title="Delete the current game and all saved selections">Reset everything</button></div>
  <div class="fg"><label class="f">Game mode<select data-f="mode">${modeOpts(C.mode)}</select></label>
  ${
    ML(C.mode) === 'pvp'
-     ? `<label class="f">Mission pack<select data-f="pack">${PACKLIST.map(k => `<option value="${k}" ${C.pack === k ? 'selected' : ''}>${PACKS[k].n}</option>`).join('')}</select></label>
- <label class="f">Crit Op<span class="selib"><select data-f="crit"><option value="">Decide later</option>${P.crit.map(c => `<option ${C.crit === c[0] ? 'selected' : ''}>${esc(c[0])}</option>`).join('')}</select>${C.crit ? ib(opKey(C.crit), C.crit + ' reveal') : ib('g|crit', 'Explain Crit Op')}</span></label>`
+     ? `<label class="f">Mission pack<select data-f="pack">${PACKLIST.map(k => `<option value="${k}" ${C.pack === k ? 'selected' : ''}>${PACKS[k].n}</option>`).join('')}</select></label>`
      : `<label class="f">Mission<select data-f="mission">${Object.entries(MISSIONS)
     .map(([k, m]) => `<option value="${k}" ${C.mission === k ? 'selected' : ''}>${m[0]}</option>`)
     .join('')}</select></label>`
@@ -19007,15 +19090,13 @@ document.addEventListener('click', e => {
     case 'start':
       hideInfo();
       if (setupProblem()) return;
+      if (G) cfgNext();
       startGame();
       toTop();
       break;
     case 'newgame':
       hideInfo();
-      tutS().on = false;
-      S.g = null;
-      histClear();
-      S.view = 'setup';
+      newCfg();
       toTop();
       break;
     case 'rematch':
@@ -21948,7 +22029,7 @@ const freeSw = () =>
 const freeInfo = () => ({
   t: 'Free mode',
   s: 'Dice tab, Ploys & Equipment tab',
-  h: `<p>Select any team, operative, weapon and rule yourself. Every ploy, faction rule, equipment and ability can be switched on, no matter what the game says: no CP, no right moment, no conditions.</p><ul class="rl"><li>Rules that change the dice are calculated.</li><li>All others are listed with their text and their rolls, and you resolve them yourself.</li><li>Nothing is switched on by itself. If an operative or an attack was selected before, its rules in use are taken over as a start.</li><li>The game only changes when you tap a button in “Change the game”. Those steps can be undone.</li></ul>`,
+  h: `<p>Select any team, operative, weapon and rule yourself. Every ploy, faction rule, equipment and ability can be switched on.</p><ul class="rl"><li>Rules that change the dice are calculated.</li><li>The game only changes when you tap a button in “Change the game”. Those steps can be undone.</li></ul>`,
 });
 const FREEG = [['S', 'Strategy Ploys'], ['F', 'Firefight Ploys'], ['R', 'Faction rules'], ['A', 'Operative abilities'], ['E', 'Equipment'], ['M', 'Nemesis rules']];
 const freeCol = i => (i ? 'var(--p1)' : 'var(--p0)');
@@ -22036,8 +22117,8 @@ function freeGame() {
         .join('')
     : '';
   return `<div class="box"><h3>Change the game</h3>${hit ? `<div class="row">${hit}</div>` : ''}<select data-a2="tg" aria-label="Operative to change"><option value="">Select an operative …</option>${[0, 1, 2].filter(s => (G.ops[s] || []).length).map(s => `<optgroup label="${esc(pname(s))}">${G.ops[s].map(o => `<option value="${s}|${esc(o.id)}" ${F.tg === s + '|' + o.id ? 'selected' : ''}>${esc(o.name)} (${o.w}/${o.mw} W)</option>`).join('')}</optgroup>`).join('')}</select>${
-    cur ? `<div class="row" style="margin-top:6px"><span class="sm">Wounds <b>${cur[1].w}/${cur[1].mw}</b></span>${[-3, -1, 1, 3].map(x => wBtn(cur[0], cur[1], x)).join('')}${cur[1].inc ? '' : `<button data-a="info" data-k="fx|${cur[0]}|${esc(cur[1].id)}">Tokens and effects</button>`}</div>` : ''
-  }<div class="row" style="margin-top:6px">${[0, 1].filter(s => !gbNpo(s)).map(s => `<span class="ckl"><b style="color:${col(s)}">${esc(pname(s))}</b> ${G.cp[s]}CP <button class="mini" data-a="cp" data-s="${s}" data-d="-1" aria-label="${esc(pname(s))} loses 1CP">−1</button><button class="mini" data-a="cp" data-s="${s}" data-d="1" aria-label="${esc(pname(s))} gains 1CP">+1</button></span>`).join('')}</div></div>`;
+    cur ? `<div class="frpm"><span>Wounds</span>${wBtn(cur[0], cur[1], -1)}<b>${cur[1].w}/${cur[1].mw}</b>${wBtn(cur[0], cur[1], 1)}</div>${cur[1].inc ? '' : `<button data-a="info" data-k="fx|${cur[0]}|${esc(cur[1].id)}">Tokens and effects</button>`}` : ''
+  }${[0, 1].filter(s => !gbNpo(s)).map(s => `<div class="frpm"><span style="color:${col(s)}">${esc(pname(s))}</span><button data-a="cp" data-s="${s}" data-d="-1" aria-label="${esc(pname(s))} loses 1CP">−</button><b>${G.cp[s]}CP</b><button data-a="cp" data-s="${s}" data-d="1" aria-label="${esc(pname(s))} gains 1CP">+</button></div>`).join('')}</div>`;
 }
 /* the Dice tab in the free mode */
 function freeDiceHtml() {
@@ -24639,7 +24720,7 @@ const SSL = {
   loMax: t => 'Weapon options: ' + t + '.',
   loMiss: n => 'Weapons not selected yet: ' + n + '.',
   must: n => n + ' is missing: every kill team of this kind includes it.',
-  needCrit: 'Determine the Crit Op first: select it here in the step or in the setup.',
+  needCrit: 'Determine the Crit Op first: select it here.',
   critLab: 'Crit Op',
   critSel: 'Select…',
   badTac: (n, t) => t + ' does not match the archetypes of this kill team: ' + n + ' must select another Tac Op.',
@@ -24835,8 +24916,8 @@ function ssAdv() {
 function ssCritPick() {
   const C = S.cfg,
     P = PK();
-  if (C.crit || !P.crit || !P.crit.length) return '';
-  return `<div class="box"><label class="f">${SSL.critLab}<select data-f="crit"><option value="">${SSL.critSel}</option>${P.crit.map(c => `<option>${esc(c[0])}</option>`).join('')}</select></label></div>`;
+  if (!P.crit || !P.crit.length) return '';
+  return `<div class="box"><label class="f">${SSL.critLab}<span class="selib"><select data-f="crit"><option value="">${SSL.critSel}</option>${P.crit.map(c => `<option ${C.crit === c[0] ? 'selected' : ''}>${esc(c[0])}</option>`).join('')}</select>${C.crit ? ib(opKey(C.crit), C.crit + ' reveal') : ib('g|crit', 'Explain Crit Op')}</span></label></div>`;
 }
 /* ui/placing: Placing equipment, markers, tokens and operatives on the map: panel under the map, prompts at the right moment, lists in the Killzone tab.
    What exists when and the official conditions: rules/placing, rules/positions; finger, arrows and drawing: map/killzone3d */
@@ -37185,7 +37266,7 @@ function hkStart(a, o) {
     const b = e.target.closest('[data-x]');
     if (!b) return;
     if (b.dataset.x === 'export') {
-      const data = { app: 'kt-tracker', v: 1, appVersion: 'v61', at: new Date().toISOString(), state: S, lib: LIB };
+      const data = { app: 'kt-tracker', v: 1, appVersion: 'v62', at: new Date().toISOString(), state: S, lib: LIB };
       const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -37234,7 +37315,7 @@ function hkStart(a, o) {
       })
       .catch(() => {});
     /* a phone keeps the app open in the background for days: ask for a newer version at the start and each time it comes back */
-    const mine = +('v61'.match(/^v(\d+)$/) || [])[1];
+    const mine = +('v62'.match(/^v(\d+)$/) || [])[1];
     const look = () => {
       if (!mine || document.hidden || $('x-new')) return;
       fetch('version.json', { cache: 'no-store' })
@@ -38403,10 +38484,10 @@ const CSS = `#kx{position:fixed;inset:0;z-index:9999;background:#141613;color:va
 #kx .kx-hint{max-width:44%;text-align:right}
 #kx .kx-camb{position:absolute;right:10px;top:10px;z-index:2;display:flex;gap:6px}#kx .kx-camb button{min-height:34px;min-width:34px;padding:2px 10px;font-size:13px;background:rgba(28,30,26,.9)}#kx .kx-camb button.on{background:#e9d77a;color:#1a1c19;border-color:#e9d77a}
 #kx .kx-ply{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 5px;align-items:center}#kx .kx-plyl{font-size:11px;color:var(--mut,#a7a493);text-transform:uppercase;letter-spacing:.03em;width:100%}
-#kx button.kx-pc{height:auto;max-width:100%;white-space:normal;min-height:34px;padding:4px 10px 4px 7px;font-size:12.5px;font-weight:700;border-radius:17px;display:inline-flex;align-items:center;gap:5px;line-height:1.15;text-align:left}#kx .kx-pc i{font-style:normal;font-size:11px;font-weight:800;width:18px;height:18px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;flex:none}
-#kx .kx-pc.S{background:rgba(233,215,122,.16);border:1.5px solid #e9d77a;color:#f3e7b0}#kx .kx-pc.S i{background:#e9d77a;color:#1a1c19}#kx .kx-pc.F{background:rgba(255,143,107,.16);border:1.5px solid #ff8f6b;color:#ffd0bf}#kx .kx-pc.F i{background:#ff8f6b;color:#1a1c19}
+#kx button.kx-pc{height:auto;max-width:100%;white-space:normal;min-height:34px;padding:4px 10px 4px 7px;font-size:12.5px;font-weight:700;border-radius:6px;display:inline-flex;align-items:center;gap:5px;line-height:1.15;text-align:left}#kx .kx-pc i{font-style:normal;font-size:11px;font-weight:800;width:18px;height:18px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+#kx .kx-pc.S{background:rgba(242,181,60,.16);border:1.5px solid #f2b53c;color:#f3e7b0}#kx .kx-pc.S i{background:#f2b53c;color:#1a1c19}#kx .kx-pc.F{background:rgba(255,134,173,.16);border:1.5px solid #ff86ad;color:#ffd3e0}#kx .kx-pc.F i{background:#ff86ad;color:#1a1c19}
 #kx .kx-pc.nw{animation:kxglow 1.2s ease-in-out 3;box-shadow:0 0 0 2px rgba(255,255,255,.55)}@keyframes kxglow{50%{box-shadow:0 0 12px 4px rgba(255,230,150,.75)}}
-#kx a.kx-plyb{display:block;text-decoration:none;margin:6px 0 8px;padding:7px 10px;border-radius:8px;border:2px solid #e9d77a;border-left:6px solid var(--c);background:rgba(233,215,122,.12);color:#ece6d6;font-weight:700;font-size:15px}#kx a.kx-plyb.F{border-color:#ff8f6b;border-left-color:var(--c);background:rgba(255,143,107,.12)}#kx a.kx-plyb i{font-style:normal;display:inline-block;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;padding:1px 6px;border-radius:4px;background:#e9d77a;color:#1a1c19;margin-right:4px;vertical-align:1px}#kx a.kx-plyb.F i{background:#ff8f6b}#kx a.kx-plyb small{display:block;font-weight:500;font-size:12.5px;color:var(--mut,#a7a493);margin-top:2px}
+#kx a.kx-plyb{display:block;text-decoration:none;margin:6px 0 8px;padding:7px 10px;border-radius:8px;border:2px solid #f2b53c;border-left:6px solid var(--c);background:rgba(242,181,60,.12);color:#ece6d6;font-weight:700;font-size:15px}#kx a.kx-plyb.F{border-color:#ff86ad;border-left-color:var(--c);background:rgba(255,134,173,.12)}#kx a.kx-plyb small{display:block;font-weight:500;font-size:12.5px;color:var(--mut,#a7a493);margin-top:2px}
 #kx a.xw{color:#ffd27a;text-decoration:underline dotted;text-underline-offset:3px}
 #kx .ordE{color:#ff9d5c;font-weight:700}#kx .ordC{color:#6cc0f0;font-weight:700}
 #kx .kx-legend i{display:inline-block;width:11px;height:11px;border-radius:2px;vertical-align:-1px;margin-right:4px}
@@ -38713,7 +38794,7 @@ function renderSide() {
         .filter(p => p.nw)
         .map(
           p =>
-            `<a href="#" onclick="return false" class="kx-plyb ${p.t}" data-pk="xw:${p.k}" style="--c:${SIDE[s].c}"><i>${p.t === 'S' ? 'Strategy Ploy' : 'Firefight Ploy'}</i> ${esc(p.n)} <small>${SIDE[s].n} · tap for rules</small></a>`,
+            `<a href="#" onclick="return false" class="kx-plyb ${p.t}" data-pk="xw:${p.k}" style="--c:${SIDE[s].c}"><span class="cat-t">${p.t === 'S' ? 'Strategy Ploy' : 'Firefight Ploy'}</span> ${esc(p.n)} <small>${SIDE[s].n} · tap for rules</small></a>`,
         ),
     )
     .join('');

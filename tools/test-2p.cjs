@@ -126,12 +126,12 @@ const wait = async (f, t, ms = 15000) => { const e = Date.now() + ms; while (Dat
         ok((await B.ev('JSON.stringify([S.cfg, S.g])')) === c0 && /Player 1 sets up/.test(await txt(B, '#toast')), q + ': the second device could set up the game');
       }
       for (const p of Q) ok(!(await p.locator('#setup [data-a=ss-go],#setup .sstabs').count()), 'a kill team can be selected before the start');
-      await A.selectOption('[data-f=crit]', { index: 2 });
-      const crit = await A.ev('S.cfg.crit');
-      await wait(async () => (await B.ev('S.cfg.crit')) === crit, 'Crit Op chosen on the first device');
       await tap(A, '[data-a=start]');
       await wait(() => B.ev(`!!S.g && S.g.step === 'pre-setup' && S.view === 'game'`), 'start of the game');
       await synced(A, B);
+      await A.selectOption('#step [data-f=crit]', { index: 2 });
+      const crit = await A.ev('S.cfg.crit');
+      await wait(async () => (await B.ev('S.cfg.crit')) === crit, 'Crit Op chosen on the first device');
       await A.ev(`push(); setSetupWin(0); g().dzo = 0; enter('pre-select'); render()`);
       await wait(() => B.ev(`S.g.step === 'pre-select'`), 'step');
 

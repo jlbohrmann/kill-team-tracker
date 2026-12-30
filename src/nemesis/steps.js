@@ -63,7 +63,7 @@ function nStep(st) {
           b += `<div class="box"><h3>Roll-off: who has the initiative?</h3>${rollOffHtml()}${sideBtns('setupwin', G.setupWin)}<p class="hint">Both roll a D6, re-roll ties. The winner decides.</p></div>`;
         b += nSideBox();
       }
-      return { h: 'Set up the battle', b: b + rulesBox() + nSrc(M) };
+      return { h: 'Set up the battle', b: b + rulesBox() };
     }
     case 'pre-select': {
       let L;

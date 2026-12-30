@@ -164,7 +164,7 @@ function tokInfo(r) {
     ab = ((tplOf(s, o) || {}).ab || []).find(x => x[0] === D.n);
   return {
     t: tokName(D, v),
-    s: 'Token · ' + esc(o.name),
+    s: SRC[D.c || 'R'][0] + ' · token of ' + esc(o.name),
     h: `<div class="tkbig" style="--t:${esc(D.col || '#ddd')}">${tokSvg(D, v)}</div>${full ? full.h : `<p>${esc(D.t || '')}</p>${ab ? `<p class="hint">${esc(ab[1])}</p>` : ''}`}${D.get ? '' : `<div class="tkr">${tokBtn(s, o, D)}</div>`}`,
   };
 }
