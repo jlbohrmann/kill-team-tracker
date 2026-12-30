@@ -354,3 +354,5 @@ h4.ask{font-size:17px;margin:12px 0 4px}
 #appmenu .mn{position:absolute;right:12px;top:calc(100% + 2px);z-index:30;background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:10px;display:grid;gap:6px;width:260px;max-width:calc(100vw - 24px);max-height:calc(100vh - 110px);max-height:calc(100dvh - 110px);overflow-y:auto;box-shadow:0 8px 24px rgba(0,0,0,.5)}
 #appmenu .mn button{text-align:left}#appmenu .mn p{margin:0;font-size:13px;color:var(--mut)}#appmenu .mn .vv{color:var(--ink);font-weight:600}
 #appmenu .mn #mn-new{display:grid;gap:6px;margin:0;padding:10px}#appmenu .mn #mn-new p{color:var(--ink)}
+.wrp{display:inline-flex;align-items:center;margin-right:8px}.wrp .ib{margin:0 0 0 5px}
+#score>.scn{grid-column:1/-1;margin:0}

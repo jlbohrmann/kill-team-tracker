@@ -31,6 +31,8 @@ Never read or edit `index.html`, `source/`, `download/`, `versions/`, `2p/` (gen
    The sides of every map are red and blue; a player is white until the side is chosen (`sideOpen()`), then gets its colour in the whole app (`swapped()` in `src/map/mini-map.js`): use `col(s)`, `sideRgb(s)`, never a fixed colour.
    Sources of the rule texts (official document, version, link, day of the last check): only in `src/data/sources.js`; `python3 tools/sources.py STATE.json` lists documents
    that are newer. Source lines (`srcLine`) only appear in the Rules tab and in boxes opened from there (`srcOn`, `INFO_SRC`), never with the day of the check (Herbert, 29 Dec 2026).
+   The topics of the Rules tab only link to Wahapedia (`srcWeb`), search results name both sources (Herbert, 30 Dec 2026).
+   One of several rules is selected in the setup (Chapter Tactics, Marks, Boons, Commune ...): `ruleSel` in `src/rules/team-rules.js`, a button per rule with its own i, no drop-down list.
    Titles that name a kind of effect (Strategy Ploy, Operative ability, Equipment ...) get the colour, outline and letter of its badge by themselves: `src/rules/categories.js`.
    Other languages: `src/core/lang.js`, `node tools/test-lang.cjs` (40 s).
    After a tap the page stays where it is (`src/ui/hold.js`); code that moves the page on purpose calls `noHold()` or `toTop()`: `node tools/test-jump.cjs` (1 min).

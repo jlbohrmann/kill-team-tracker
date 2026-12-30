@@ -305,11 +305,9 @@ function LIB(o) {
       const b = document.querySelector(`#setup [data-a=radt][data-i="${i}"][data-k="${k}"]`);
       if (vis(b)) b.click();
     });
-    const v = document.querySelector(`#setup [data-fr=ctv][data-i="${i}"]`); // a Sergeant: the same Chapter Tactic again = no effect
-    if (v && !v.value) {
-      v.value = S.cfg.p[i].ct1;
-      v.dispatchEvent(new Event('change', { bubbles: true }));
-    }
+    /* a Sergeant: the same Chapter Tactic again = no effect */
+    const v = !S.cfg.p[i].ctv && document.querySelector(`#setup [data-fr=ctv][data-i="${i}"][data-v="${S.cfg.p[i].ct1}"]`);
+    if (v) v.click();
   };
   /* Gambit step: whose turn it is, is it over, can the game go on */
   T.gambit = () => ({ turn: gbG().t, over: !!gbG().end, next: !canAdvance() });

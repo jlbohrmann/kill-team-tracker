@@ -77,12 +77,12 @@ const SOURCES = {
 };
 const srcDay = d => new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 /* k = key in SOURCES, also with a place on the page of the second text ("core:#Fight") or on another page of the rules there ("core:killzones/#Guard") */
-function srcRef(k) {
+function srcRef(k, web) {
   const [key, at = ''] = String(k).split(/:(.*)/s),
     [t, day, file, page] = SOURCES[key] || ['Official downloads', '', '', '', ''],
     abs = (base, x) => (/^https?:/.test(x) ? x : base + x);
   return [
-    xlnk(file ? abs(GWFILE, file) : GWDL, t + (day ? ', ' + srcDay(day) : '')),
+    web ? '' : xlnk(file ? abs(GWFILE, file) : GWDL, t + (day ? ', ' + srcDay(day) : '')),
     WEB.url ? xlnk(abs(WEB.url, /^[^#]/.test(at) ? 'the-rules/' : page || '') + at, WEB.n) : '',
   ]
     .filter(Boolean)
@@ -100,3 +100,5 @@ function srcOn(on, f) {
   }
 }
 const srcLine = (...k) => (!SRCON ? '' : `<p class="hint isrc">Source: ${k.map(srcRef).join('<br>')}</p>`);
+/* the same for the topics of the Rules tab itself: only the second full text */
+const srcWeb = k => (!SRCON || !WEB.url ? '' : `<p class="hint isrc">Source: ${srcRef(k, 1)}</p>`);

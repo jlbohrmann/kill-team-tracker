@@ -3,6 +3,9 @@ const LGMK = ['Khorne', 'Nurgle', 'Slaanesh', 'Tzeentch', 'Undivided'],
   LGBG = ['Boltgun', 'R', 4, 3, 3, 4, ''],
   LGCS = ['Chainsword', 'M', 5, 3, 4, 5, ''],
   LGTP = ['Tainted bolt pistol', 'R', 4, 3, 3, 5, 'Range 8", Rending'];
+/* the rule of each mark, in the order of LGMK */
+const LGMT = ['Wrathful Onslaught: melee weapons have Severe.', 'Disgusting Vigour: Normal Dmg of 3 or more inflicts 1 less on a 5+.', 'Unnatural Agility: +1" Move.', 'Empyreal Guidance: ranged weapons have Severe.', 'Vicious Reavers: Ceaseless against enemy operatives within 6".'];
+OPTX.legionary = Object.fromEntries(LGMK.map((m, i) => [m, ['Mark of Chaos', LGMT[i]]]));
 addTeam('legionary', {
   data: {
     arch: ['Security', 'Seek & Destroy'],
@@ -202,7 +205,7 @@ addTeam('legionary', {
   tokens: LGMK.map((m, i) => ({
     k: 'lgm' + i,
     n: 'Mark of Chaos ' + m,
-    t: ['Wrathful Onslaught: melee weapons have Severe.', 'Disgusting Vigour: Normal Dmg of 3 or more inflicts 1 less on a 5+.', 'Unnatural Agility: +1" Move.', 'Empyreal Guidance: ranged weapons have Severe.', 'Vicious Reavers: Ceaseless against enemy operatives within 6".'][i],
+    t: LGMT[i],
     sym: m.slice(0, 2),
     col: ['#ff7d72', '#a9d06a', '#e79bff', '#7fb8ff', '#ffd34d'][i],
     on: 'own',
@@ -392,7 +395,7 @@ addTeam('legionary', {
       n: 'Chaos Talismans',
       if: s => eqHas(s, 'Chaos Talismans'),
       t: 'Select one Mark of Chaos:',
-      pick: s => LGMK.filter(m => ownOps(s).some(o => lgM(o) === m)).map(m => [m, m]),
+      pick: s => LGMK.filter(m => ownOps(s).some(o => lgM(o) === m)).map(m => [m, m, '', optKey('legionary', m)]),
       do: (s, v) => {
         (g().lgT = g().lgT || ['', ''])[s] = v;
         return `Chaos Talismans: ${v}`;
@@ -422,7 +425,7 @@ addTeam('legionary', {
       per: 'battle',
       t: 'Once per battle: change the Mark of Chaos of this operative.',
       if: (a, o) => !a.ca && !a.int && !a.acts.length && !(a.lgMut || o.lgNP === g().tp),
-      pick: (a, o) => LGMK.filter(m => m !== lgM(o)).map(m => [m, m]),
+      pick: (a, o) => LGMK.filter(m => m !== lgM(o)).map(m => [m, m, '', optKey('legionary', m)]),
       do: (a, o, v) => {
         o.x = Object.assign({}, o.x, { mk: v });
         return v;
@@ -534,7 +537,7 @@ addTeam('legionary', {
       else log(`Siphon Life: ${o.name} regains ${heal(o, p.n1)} wounds`);
       return true;
     },
-    sel: i => (!isT(i, 'legionary') ? '' : xSel(i, 'mk', 'Marks of Chaos', r => LGMK.filter(m => m !== 'Khorne' || r.tpl !== 'lgba'), null, 'tf|legionary|0')),
+    sel: i => (!isT(i, 'legionary') ? '' : xSel(i, 'mk', 'Marks of Chaos', r => LGMK.filter(m => m !== 'Khorne' || r.tpl !== 'lgba'), null, 'tf|legionary|0', m => ib(optKey('legionary', m), m + ' explain'))),
   },
 });
 /* ================= CODE ================= */
