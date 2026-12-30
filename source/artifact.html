@@ -282,7 +282,7 @@ button.fd-b.fd-hl{border-color:#e3b55b;box-shadow:inset 0 0 0 1px #e3b55b}
 /* the margin keeps the page at the same height: otherwise the banner would come and go at the end of the page */
 @media(min-width:981px){.ban-on #side{top:110px;max-height:calc(100dvh - 120px);margin-bottom:40px}}
 @media(max-width:520px){#b-undo span,#b-redo span{display:none}#b-undo,#b-redo{min-width:44px;justify-content:center;font-size:19px;line-height:1}}
-.acts button,.pw>button:first-child{flex-wrap:wrap;column-gap:8px;row-gap:0;overflow-wrap:anywhere}
+.acts button{padding-left:11px;padding-right:9px}.acts button,.pw>button:first-child{flex-wrap:wrap;column-gap:8px;row-gap:0;overflow-wrap:anywhere}
 .box>.row+.fc{margin-top:8px}
 .box .wr{align-items:center;gap:6px}.box .wr .ib{margin:0 8px 0 0}
 .pw>button:first-child{flex-flow:column nowrap;align-items:flex-start;padding-right:12px;overflow-wrap:break-word}.pw>button:first-child>i{margin-right:26px}
@@ -20627,7 +20627,7 @@ function fightParts() {
       const bru = rl(ws[o], 'bru'),
         two = j => (y => (y ? ' and a ' + kn(y.x.k) + ' one' : ''))(fSecond(F, s, t, j)),
         can = fBlocks(F, s, t);
-      h += `<div class="fch2">${F.bs === s ? '' : `<button class="pri" data-a="d-strike"><b>Strike</b><span>${dm} damage${ih || l1 ? ' (' + (ih || l1) + ')' : hf ? ` (${hf})` : ''}: ${nm[o]} ${lw(o)} → ${Math.max(0, lw(o) - dm) || 'incapacitated'}${!ih && (ws[s].x || []).includes('Crush') && dm < lw(o) ? ', up to 3 more with Crush' : ''}${less}</span></button>`}${can.map(({ x, j }) => `<button data-a="d-block" data-j="${j}"><b>Block</b><span>${nm[o]} loses a ${kn(x.k)} success${two(j)}</span></button>`).join('')}${un(o).length || (bru && t.k !== 'c') || F.fanat === s || F.must === s ? '' : '<button data-a="d-block" data-j="-1"><b>Block nothing</b><span>Use it up without damage</span></button>'}</div>${F.bs !== s && (ih || hf || less) ? `<p class="hint">Lowers the damage: ${esc([ih || (hf && 'Gory Tenacity'), less && (dr[2] > 1 ? dr[0] : 'Sickening Resilience')].filter(Boolean).join(', '))}.</p>` : ''}${bru && t.k !== 'c' ? '<p class="hint">Brutal: you cannot block with normal successes.</p>' : ''}`;
+      h += `<div class="fch2">${F.bs === s ? '' : `<button class="pri" data-a="d-strike"><b>Strike</b><span>${dm} damage${ih || l1 ? ' (' + (ih || l1) + ')' : hf ? ` (${hf})` : ''}: ${nm[o]} ${lw(o)} → ${Math.max(0, lw(o) - dm) || 'incapacitated'}${!ih && (ws[s].x || []).includes('Crush') && dm < lw(o) ? ', up to 3 more with Crush' : ''}${less}</span></button>`}${can.map(({ x, j }) => `<button data-a="d-block" data-j="${j}"><b>Block</b><span>${nm[o]} loses a ${kn(x.k)} success${two(j)}</span></button>`).join('')}${un(o).length || (bru && t.k !== 'c') || F.fanat === s || F.must === s ? '' : '<button data-a="d-block" data-j="-1"><b>Block nothing</b><span>Use it up without damage</span></button>'}</div>${F.bs !== s && (ih || hf || less) ? `<p class="hint">Lowers the damage: ${esc([ih || hf, less && (dr[2] > 1 ? dr[0] : 'Sickening Resilience')].filter(Boolean).join(', '))}.</p>` : ''}${bru && t.k !== 'c' ? '<p class="hint">Brutal: you cannot block with normal successes.</p>' : ''}`;
     } else h += '<p class="hint">Strike inflicts damage at once. Block cancels one success of the enemy; a normal success cannot block a critical one.</p>';
   }
   h += `${F.done && (G_op('a') || G_op('d')) ? `<button class="pri" data-a="d-fapply">Apply damage to the game</button>` : ''}${!F.done ? '<button data-a="d-fend" style="margin-top:6px">End the fight here</button>' : ''}</div>`;
@@ -37593,7 +37593,7 @@ addTeam('hearthkyn-salvager', {
         },
       ),
       hsOp('hsju', 'Hearthkyn Jump Pack Warrior', [HSP, ['Plasma weapon', 'M', 4, 3, 4, 6, 'Lethal 5+, Force Impact']], [
-        ['Jump Pack', 'Whenever it moves with an action it can FLY: remove it and set it up again wholly within its Move stat (3" with Dash) horizontally of where it was. No additional distance with Charge, and only then it can be set up within control range of an enemy operative.'],
+        ['Jump Pack', 'Whenever it moves with an action it can fly: remove it and set it up again wholly within its Move stat (3" with Dash) horizontally of where it was. No additional distance with Charge, and only then it can be set up within control range of an enemy operative.'],
         ['Force Impact', 'When it fights with its plasma weapon after a Charge action in the same activation: Brutal.'],
       ], { mv: 8 }),
       hsBI('hski', 'Hearthkyn Kinlynk', [

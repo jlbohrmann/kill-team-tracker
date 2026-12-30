@@ -44,7 +44,7 @@ Never read or edit `index.html`, `source/`, `download/`, `versions/`, `2p/` (gen
    `src/rules/glossary.js` (automatic for new teams); `node tools/test-keywords.cjs` checks that each one opens a text.
    Tokens beside the health bars and team markers on the map: one table in `src/rules/tokens.js`; `node tools/test-tokens.cjs` checks every entry.
    Free mode of the Dice tab (every rule selectable by hand, `src/dice/free.js`; what each rule does to the dice: table `FREEFX` in
-   `src/rules/free-effects.js`): `node tools/test-free.cjs` switches on every rule of every team (1 min, `--shots DIR`).
+   `src/rules/free-effects.js`): `node tools/test-free.cjs` switches on every rule of every team (3 min, `--part 1/2`, `--teams a,b`, `--shots DIR`).
    What is used up (Limited x, grenades, once per Turning Point): `src/rules/used-up.js`; actions that come with equipment, D6 tests and smoke:
    `src/rules/equipment-actions.js`. Damage outside of attacks ("who is hit?"): `src/rules/harm.js`; the free action of an incapacitated operative,
    which interrupts the activation: `src/rules/last-action.js`; rules of Nemesis operatives and NPOs in the dice helper: `src/nemesis/dice.js`.
@@ -56,8 +56,9 @@ Never read or edit `index.html`, `source/`, `download/`, `versions/`, `2p/` (gen
    activations), `src/teams/tempestus-aquilons.js` (set up above, Drop markers, landing, Gunfight), `src/teams/vespid-stingwings.js` (Communion points, Skytorch
    Assault, Neutron Fallout), `src/teams/legion-of-the-damned.js` (Pyromortis, materialising), `src/teams/murderwing.js` (BOOST, Damnation), `src/teams/warpcoven.js`
    (Boons, reserved dice, two operatives active at once: `a.pair`), `src/teams/canoptek-circle.js` (Obelisk Node Matrix, Nodal Response, new Warriors), `src/teams/hierotek-circle.js`
-   (Living Metal and Reanimation Protocols in the Ready step, Vision of Madness, Interstitial Command). Most rules of the nine Space Marine teams are lists (`RULES`, `GAMB`, `ABTN`, `HINT`, `UAX`), explained in
-   `src/rules/team-rules.js`: start there for a new team. The engine calls them through hooks: `src/rules/team-hooks.js`. Played by `node tools/stress.cjs --only teams` (10 s, stories in `tools/stress/parts/teams.cjs` and `tools/stress/stories/`).
+   (Living Metal and Reanimation Protocols in the Ready step, Vision of Madness, Interstitial Command), `src/teams/hernkyn-yaegir.js` (Resourceful points, Minefield, Fallen Kin marker), `src/teams/hearthkyn-salvager.js` (Grudge tokens, Knux Smash, System Jam, markers),
+   `src/teams/wyrmblade.js` (in hiding, Quicksilver Strike, Assassinate), `src/teams/brood-brother.js` (Crossfire tokens, Patriarch activated twice, Jam, Mental Onslaught, Mind Control, Mastermind). Most rules of the nine Space Marine teams are lists (`RULES`, `GAMB`, `ABTN`, `HINT`, `UAX`), explained in
+   `src/rules/team-rules.js`: start there for a new team. The engine calls them through hooks: `src/rules/team-hooks.js`. Played by `node tools/stress.cjs --only teams` (10 s, stories in `tools/stress/parts/teams.cjs` and `tools/stress/stories/`, short words for them in `tools/stress/tale.cjs`).
    Rules (teams, operatives, weapons, statuses, ploys, equipment, NPOs, modes): `node tools/stress.cjs` compares everything with an independent reference of the
    official rules (about 5 min; `--quick`, `--only NAME`, `--list`, `--report DIR`). It fails only when something new is wrong; known weaknesses are listed in
    `tools/stress/known.json` (none at the moment): delete an entry once it is fixed. New content is played by itself; how to add checks for its rules: `tools/stress/README.md`.

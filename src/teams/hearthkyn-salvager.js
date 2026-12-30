@@ -66,7 +66,7 @@ addTeam('hearthkyn-salvager', {
         },
       ),
       hsOp('hsju', 'Hearthkyn Jump Pack Warrior', [HSP, ['Plasma weapon', 'M', 4, 3, 4, 6, 'Lethal 5+, Force Impact']], [
-        ['Jump Pack', 'Whenever it moves with an action it can FLY: remove it and set it up again wholly within its Move stat (3" with Dash) horizontally of where it was. No additional distance with Charge, and only then it can be set up within control range of an enemy operative.'],
+        ['Jump Pack', 'Whenever it moves with an action it can fly: remove it and set it up again wholly within its Move stat (3" with Dash) horizontally of where it was. No additional distance with Charge, and only then it can be set up within control range of an enemy operative.'],
         ['Force Impact', 'When it fights with its plasma weapon after a Charge action in the same activation: Brutal.'],
       ], { mv: 8 }),
       hsBI('hski', 'Hearthkyn Kinlynk', [

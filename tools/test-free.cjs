@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 /* Checks the free mode of the Dice tab (src/dice/free.js, src/rules/free-effects.js).
-   node tools/test-free.cjs [--file F] [--shots DIR]   (default file: source/artifact.html)
+   node tools/test-free.cjs [--file F] [--part 1/2] [--teams a,b] [--shots DIR]   (default file: source/artifact.html)
    Every rule of every team is switched on for both sides, shooting and fighting, by tapping; a rule that is said to change the dice must change a number,
    the game must stay exactly the same, and the results of important rules are compared with the official rules, worked out by hand. */
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs'), os = require('os');
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i < 0 ? d : process.argv[i + 1]; };
-const FILE = path.resolve(arg('file', path.join(__dirname, '..', 'source', 'artifact.html'))), SHOTS = arg('shots');
+const FILE = path.resolve(arg('file', path.join(__dirname, '..', 'source', 'artifact.html'))), SHOTS = arg('shots'), PART = arg('part', '1/1').split('/').map(Number);
 const HOOK = 'function save() {', page0 = fs.readFileSync(FILE, 'utf8');
 if (page0.split(HOOK).length !== 2) throw Error('hook place not found');
 const TMP = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'ktfree-')), 'page.html');
@@ -57,7 +57,7 @@ const bad = [], ok = (c, m) => { n++; if (!c) bad.push(m); };
   const before = await p.ev(() => JSON.stringify([S.g, S.hist.length]));
   /* every rule, by tapping, for every team, side and kind of attack */
   const teams = await p.ev(() => Object.keys(TD).concat('_n'));
-  const jobs = ['shoot', 'fight'].flatMap(mode => teams.flatMap(t => [0, 1].map(side => [mode, t, side])));
+  const jobs = ['shoot', 'fight'].flatMap(mode => teams.flatMap(t => [0, 1].map(side => [mode, t, side]))).filter((x, i) => i % PART[1] === PART[0] - 1).filter(x => !arg('teams') || arg('teams').split(',').includes(x[1]));
   /* several pages at the same time, each with the same game */
   await Promise.all(Array.from({ length: Math.min(4, os.cpus().length) }, async (_, i) => {
       const p2 = i ? await open() : p;
@@ -93,7 +93,7 @@ const bad = [], ok = (c, m) => { n++; if (!c) bad.push(m); };
             const A = evalAtk(0, R.a), B = mode === 'fight' && evalAtk(1, R.b);
             o.push(A.C, A.N, A.F, A.rot, B && [B.C, B.N, B.F, B.rot], ['sho', 'sat', 'seek', 'seekl', 'blast', 'bru'].map(k => [rl(S.dice.aw, k), rl(S.dice.dw, k)]), effDmg('aw', 1), effDmg('dw', 0), [0, 1].map(drRule), dOpt(0).ih, dOpt(1).ih);
             if (mode === 'shoot') { const P = defPlan(A), X = resolveShot(A, R.d.slice(0, P.roll), P); o.push(P.n, P.cs, P.cc, P.own, [0, 1].map(s => ['robe', 'f6', 'norr1', 'fsl'].map(k => rVal(s, k))), X.dmg, X.CS, X.NS, dragOn(), nOn(1, 'shd')); }
-            else o.push([0, 1].map(s => [frDuel(s), frResol(s), frNoAss(s), goryOn(s), nBlock2(s), bsName(s), nOn(s, 'shd'), ['l1', 'first', 'fan', 'dbl', 'agn', 'fs', 'dust', 'flare', 'robe', 'f6', 'norr1'].map(k => rVal(s, k)), abO(s, 'pers'), rvAcid(s)]), S.dice.fx);
+            else o.push([0, 1].map(s => [frDuel(s), frResol(s), frNoAss(s), goryOn(s), nBlock2(s), bsName(s), nOn(s, 'shd'), ['l1', 'ls1', 'hf1', 'first', 'fan', 'fan6', 'cnt1', 'dbl', 'agn', 'fs', 'dust', 'flare', 'robe', 'f6', 'norr1'].map(k => rVal(s, k)), abO(s, 'pers'), rvAcid(s)]), S.dice.fx);
             return JSON.stringify(o);
           }));
           const num = () => SIT.map(num1).join();

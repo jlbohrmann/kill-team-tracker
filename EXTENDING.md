@@ -97,8 +97,9 @@ For an operative:
   operative only has these weapons. A missing choice or one that breaks the selection rules of the team gives a note (it does not block the game).
 - In the team: `min: { key: 4 }` = at least four of this operative, `loMax` = how often a weapon may be chosen in the kill team, `ploy0: { tpl: key, max: 4 }` = up to four
   of this operative can be left out, each for one 0CP ploy that is chosen instead. See `src/teams/death-korps.js` and `src/teams/sanctifiers.js`.
-- Also in the team: `leadFree: 1` = no leader is required, `half: [keys]` with `halfT` = these operatives count as half a selection each (Warpcoven),
+- Also in the team: `leadFree: 1` = no leader is required, `half: [keys]` with `halfT` = these operatives count as half a selection each (Warpcoven), `cnt: { key: 2 }` = this one counts as so many (Wyrmblade, Brood Brothers),
   `grp: [[[keys], number, text]]` = no more than this number of them together, `legal(roster, nemesis)` = own checks as `[[text, 1 = something is missing]]`.
+  `grpA: 1` on a datacard = Group Activation: afterwards another ready one of them is activated before the opponent (Neophyte Warrior).
   `noKill: 1` on a datacard = it does not count for the Kill Op of the opponent (Canoptek Warrior). Unique actions that last until the next activation of the
   operative: `lstCast`, `lstOn`, `lstE` in `src/rules/shared-abilities.js`; examples `src/teams/hierotek-circle.js`, `src/teams/warpcoven.js`.
   A choice for each operative (Mark of Chaos, Boon of Tzeentch): hook `sel` with `xSel`, read with `opX(o, key)`; examples `src/teams/legionary.js`, `src/teams/warpcoven.js`.
