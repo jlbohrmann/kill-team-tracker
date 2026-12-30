@@ -11,6 +11,10 @@ const { EFFECTS, ALWAYS } = require('../effects.cjs'),
   { norm } = require('../duel.cjs');
 
 const TEXT = {
+  'farstalker-kinband': {
+    Bound: 'climbing on the table; a note in every activation',
+    Poach: 'control of markers, decided on the table; the timing is in actions.cjs, a note in the activation',
+  },
   pathfinders: {
     'Supporting Fire': 'control range on the table; the text of the ploy in the dice helper',
   },
@@ -85,6 +89,7 @@ const TEXT = {
 };
 /* official token -> its name in the tracker, when it is another one */
 const TOKENS = {
+  'farstalker-kinband': { "Pech'ra marker": 'Pech’ra Marker' },
   'xv26-stealth-battlesuits': { 'Ambush marker': 'Ambush Marker', 'Homing Beacon marker': 'Homing Beacon Marker' },
   pathfinders: { 'Markerlight tokens (Values 1 & 2)': 'Markerlight', 'Medic token': 'Medic!' },
   'hearthkyn-salvager': { 'Grudge tokens (Values 1 & 2)': 'Grudge', 'Utility Grenade marker': 'Utility Grenade Marker 1' },

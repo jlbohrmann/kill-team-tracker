@@ -97,6 +97,7 @@ function weapon(row) {
      firstResolve          the defender resolves the first attack dice (Subterranean Horror)
      acid                  D6 for each attack dice that inflicts damage on it in a fight: 5+ = 1 damage to the enemy operative
      oneMore               two or more fails: discard one, another one is a normal success
+     failDmg               in a fight: each fail that the opponent discards inflicts 1 damage on the enemy operative (Vicious Duellist)
      foeHit +1             in a fight: Hit stat of the enemy operative worse (Grav-inhibitor)
      onlySix               results below 6 are never critical successes (Tilting Shields, for the opponent's dice)
    when it is attacked:
@@ -364,11 +365,12 @@ function fightStart(s, q) {
   };
   const A = [side(0), side(1)],
     threes = i => (rot(i) ? (i ? s.dice.b : s.dice.a).slice(0, A[i].atk - A[i].auto).filter(v => v === 3).length : 0);
+  const fails = i => (has(i ? s.att : s.def, 'failDmg') ? A[i].F : 0);
   const begin = s.garrisoned || has(s.def, 'firstResolve') ? 1 : 0; // Garrisoned Stronghold: only the defender is in a stronghold, it resolves first
   const f = {
     s, q, A,
     tok: A.map(x => ({ c: x.C, n: x.N })),
-    left: [s.att.wounds - A[1].dev - threes(0), s.def.wounds - A[0].dev - threes(1)],
+    left: [s.att.wounds - A[1].dev - threes(0) - fails(0), s.def.wounds - A[0].dev - threes(1) - fails(1)],
     turn: begin, first: [true, true], shock: [true, true], ignored: [false, false], inflicted: [false, false], crit: [false, false], bs: false, done: false, start: true,
   };
   if (!open(f, begin)) f.turn = 1 - begin;

@@ -154,7 +154,7 @@ const npo = {
 /* ---------- games with a Nemesis on both sides ---------- */
 const GUN = 'Autocannon',
   FIST = 'Power fist';
-const KEYWORD = { 'angel-of-death': 'IMPERIUM', sanctifiers: 'IMPERIUM', 'plague-marines': 'CHAOS', goremonger: 'CHAOS', raveners: 'TYRANID', 'death-korps': 'IMPERIUM', 'tempestus-aquilons': 'IMPERIUM', 'vespid-stingwings': 'TAU', deathwatch: 'IMPERIUM', 'legion-of-the-damned': 'IMPERIUM', 'phobos-strike-team': 'IMPERIUM', 'scout-squad': 'IMPERIUM', 'wolf-scouts': 'IMPERIUM', legionary: 'CHAOS', 'nemesis-claw': 'CHAOS', murderwing: 'CHAOS', warpcoven: 'CHAOS', 'canoptek-circle': 'NECRON', 'hierotek-circle': 'NECRON', 'hernkyn-yaegir': 'VOTANN', 'hearthkyn-salvager': 'VOTANN', wyrmblade: 'TYRANID', 'brood-brother': 'TYRANID' };
+const KEYWORD = { 'angel-of-death': 'IMPERIUM', sanctifiers: 'IMPERIUM', 'plague-marines': 'CHAOS', goremonger: 'CHAOS', raveners: 'TYRANID', 'death-korps': 'IMPERIUM', 'tempestus-aquilons': 'IMPERIUM', 'vespid-stingwings': 'TAU', deathwatch: 'IMPERIUM', 'legion-of-the-damned': 'IMPERIUM', 'phobos-strike-team': 'IMPERIUM', 'scout-squad': 'IMPERIUM', 'wolf-scouts': 'IMPERIUM', legionary: 'CHAOS', 'nemesis-claw': 'CHAOS', murderwing: 'CHAOS', warpcoven: 'CHAOS', 'canoptek-circle': 'NECRON', 'hierotek-circle': 'NECRON', 'hernkyn-yaegir': 'VOTANN', 'hearthkyn-salvager': 'VOTANN', wyrmblade: 'TYRANID', 'brood-brother': 'TYRANID', pathfinders: 'TAU', 'xv26-stealth-battlesuits': 'TAU', 'farstalker-kinband': 'TAU' };
 /* a kill team with this allegiance (those without a stored datacard are only names) */
 const OTHER = { AELDARI: 'mandrakes', VOTANN: 'hearthkyn-salvager', ORK: 'kommandos', TAU: 'pathfinders', TYRANID: 'raveners' };
 const teamOf = (alg, foe) => OTHER[alg] || Object.keys(KEYWORD).find(k => KEYWORD[k] === alg && k !== foe);
@@ -164,7 +164,9 @@ function few(d, team, ops) {
     n = d.nemTable[(x && x.size) || 10][1];
   if (!x) return Array.from({ length: n }, (_, i) => 'x' + i);
   const l = (ops || []).concat(D.roster(x, ops || [])).filter((k, i, a) => a.indexOf(k) === i);
-  return l.slice(0, n);
+  const out = [];
+  l.forEach(k => D.places(x, out.concat(k)) <= n && out.push(k)); // some operatives take more than one place
+  return out;
 }
 const nemesis = (d, alg, tr, wp) => ({ alg, tr: tr.map(n => d.nemTraitKeys[n] || n), wp: (wp || [GUN, FIST]).map(n => d.nemWeaponKeys[n] || n) });
 

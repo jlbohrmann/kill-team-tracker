@@ -119,8 +119,8 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | teams/brood-brother.js | 567 | Brood Brothers: datacards, ploys, equipment; Crossfire tokens, Broodcoven (Magus, Primus, Patriarch: activated twice), Explosives, Jam, Mental Onslaught, Mind Control, Mastermind |
 | teams/hernkyn-yaegir.js | 463 | Hernkyn Yaegirs: datacards, ploys, equipment; Resourceful points, Dauntless Explorers, Wroughtlock Negotiation, Brazen Killer, Minefield markers, Fallen Kin marker, Bonds that Bind, Stalwart Defence |
 | teams/pathfinders.js | 451 | Pathfinders: datacards, ploys, equipment; Markerlights (tokens, what they give, target of the Shoot action), Art of War, drones, Remote Pilot, Point-Blank Fusillade. Drones, Saviour Protocols, photon grenades: rules/tau |
-| teams/xv26-stealth-battlesuits.js | 439 | XV26 Stealth Battlesuits: datacards, ploys, equipment; Kauyon, Stealth Fields, marked targets, Ambush marker, Homing Beacon, sensor package, counteracting with a Conceal order. Drones, Saviour Protocols, photon grenades: rules/tau |
-| teams/farstalker-kinband.js | 526 | Farstalker Kinband: datacards, ploys, equipment; Call the Kill, Victory Shriek, change of order (Ready step, instead of counteracting), Quick Draw, Bad-tempered, Gather, Savage Assault, Stealth Attack, Pech’ra marker |
+| teams/xv26-stealth-battlesuits.js | 440 | XV26 Stealth Battlesuits: datacards, ploys, equipment; Kauyon, Stealth Fields, marked targets, Ambush marker, Homing Beacon, sensor package, counteracting with a Conceal order. Drones, Saviour Protocols, photon grenades: rules/tau |
+| teams/farstalker-kinband.js | 531 | Farstalker Kinband: datacards, ploys, equipment; Call the Kill, Victory Shriek, change of order (Ready step, instead of counteracting), Quick Draw, Bad-tempered, Gather, Savage Assault, Stealth Attack, Pech’ra marker |
 | core/boot.js | 38 | Start-up |
 | killzones/volkus.js | 53 | name, rules and actions, then every official map (one line per map). |
 | example/01-reference.js | 146 | Helpers, Chapter Tactics, tappable ploys and equipment of the example game |

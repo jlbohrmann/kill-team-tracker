@@ -12,7 +12,7 @@ const XVBC = [
   XVML = ['Markerlight', 'An enemy operative is marked while it is a valid target for this operative, or visible to it and within 2" of your Ambush marker, also when this operative is not active. When your operatives shoot a marked operative, their ranged weapons have Severe.'];
 /* a battlesuit with a burst cannon or a fusion blaster: no more than two fusion blasters in the kill team */
 const xvOp = (k, n, ab, x, more) =>
-  Object.assign({ k, n: 'XV26 ' + n, apl: 3, mv: 6, sv: 3, w: 12, base: 32, slots: 2, wp: XVBC.concat(XVFB, more || [], x && x.lead ? [] : [XVFI]), lo: [[['Burst cannon', 'Fusion blaster']]], ab }, x);
+  Object.assign({ k, n: 'XV26 ' + n, apl: 3, mv: 6, sv: 3, w: 12, base: 32, wp: XVBC.concat(XVFB, more || [], x && x.lead ? [] : [XVFI]), lo: [[['Burst cannon', 'Fusion blaster']]], ab }, x);
 const xvDr = (k, n, wp, ab, L) => ({ k, n: n + ' Drone', apl: 2, mv: 6, sv: 4, w: 7, base: 28, solo: 1, drone: 1, noKill: 1, must: 1, wp: wp.concat([XVRAM]), ab: ab.concat([droneAb(L)]) });
 addTeam('xv26-stealth-battlesuits', {
   data: {
@@ -313,7 +313,7 @@ addTeam('xv26-stealth-battlesuits', {
   ],
   hints: [
     { n: 'Bonds of Unity', if: a => !!a.xvB, t: a => `changes of its APL are ignored; its ${a.xvB === 'm' ? 'Move is not lower' : 'Hit is not worse'} from being injured.` },
-    { n: 'Engage Jet Pack', if: a => (a.fp || []).some(([s, n]) => s === a.s && n === 'Engage Jet Pack'), t: 'one climb and one drop do not count for the distance.' },
+    { n: 'Engage Jet Pack', if: a => !!a.xvP, t: 'one climb and one drop do not count for the distance.' },
     { n: 'Ghostshroud', if: a => a.xvG, t: 'it gets a Conceal order as soon as the activation is completed. No more actions.' },
     { n: 'Stealth Fields', if: (a, o) => !a.ca && o.order === 'C', t: 'enemy operatives more than 3" away cannot see it; Fall Back costs 1 less AP.' },
     { n: 'Hardwired Target Locks', if: a => !!a.xvH, t: 'it can only perform the Shoot action.' },
@@ -324,6 +324,7 @@ addTeam('xv26-stealth-battlesuits', {
       if (!isXv(s)) return;
       if (n === 'Prepare Ambush') (g().xvM = g().xvM || [0, 0])[s] = back ? 0 : 1;
       if (n === 'Ghostshroud' && a) a.xvG = back ? 0 : 1;
+      if (n === 'Engage Jet Pack' && a) a.xvP = back ? 0 : 1;
     },
     endtp: () => {
       g().xvM = [0, 0];
@@ -390,7 +391,7 @@ addTeam('xv26-stealth-battlesuits', {
 });
 /* ================= CODE ================= */
 /* G.xvM[s] = 1: the Ambush marker is in the killzone;   G.xvB[s] = 1: the Homing Beacon marker is discarded;   G.xvD[s] = drone without limits (gambit of the Shas'vre);   G.xvJ[s] = marker of the Counter-network Jammers;
-   a.xvB = Bonds of Unity: m Move, h Hit;   a.xvG = Ghostshroud;   a.xvH = Hardwired Target Locks;   a.atk.xvF = target of the Focused Markerlight that is used, a.atk.xvA = Prepare Ambush is used */
+   a.xvB = Bonds of Unity: m Move, h Hit;   a.xvG = Ghostshroud;   a.xvP = Engage Jet Pack;   a.xvH = Hardwired Target Locks;   a.atk.xvF = target of the Focused Markerlight that is used, a.atk.xvA = Prepare Ambush is used */
 const isXv = s => isT(s, 'xv26-stealth-battlesuits');
 /* For the Greater Good: Accurate 1 more */
 const xvGood = s => !!g() && !!opTpl(s, 'xvsh') && g().ops[s].filter(o => o.inc && isTeamOp(o) && !isDrone(s, o)).length > 1;

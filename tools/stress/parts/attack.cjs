@@ -13,7 +13,7 @@ const TACTICS = ['Aggressive', 'Dueller', 'Resolute', 'Stealthy', 'Mobile', 'Har
 const ALIAS = { 'Sanctification Orbs': 'Doused' };
 const ACTN = { chg: 'Charge', rep: 'Reposition', dash: 'Dash' };
 
-const teams = ['angel-of-death', 'plague-marines', 'goremonger', 'sanctifiers', 'raveners', 'death-korps', 'tempestus-aquilons', 'vespid-stingwings', 'deathwatch', 'legion-of-the-damned', 'phobos-strike-team', 'scout-squad', 'wolf-scouts', 'legionary', 'nemesis-claw', 'murderwing', 'warpcoven', 'canoptek-circle', 'hierotek-circle', 'hernkyn-yaegir', 'hearthkyn-salvager', 'wyrmblade', 'brood-brother'];
+const teams = ['angel-of-death', 'plague-marines', 'goremonger', 'sanctifiers', 'raveners', 'death-korps', 'tempestus-aquilons', 'vespid-stingwings', 'deathwatch', 'legion-of-the-damned', 'phobos-strike-team', 'scout-squad', 'wolf-scouts', 'legionary', 'nemesis-claw', 'murderwing', 'warpcoven', 'canoptek-circle', 'hierotek-circle', 'hernkyn-yaegir', 'hearthkyn-salvager', 'wyrmblade', 'brood-brother', 'pathfinders', 'xv26-stealth-battlesuits', 'farstalker-kinband'];
 /* teams that are added later: one part for all of them together, found when the page is open (add their names above to play them side by side) */
 module.exports.parts = teams.concat('').map(team => ({
   name: 'attack ' + (team || 'other teams'),

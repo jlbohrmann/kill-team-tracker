@@ -122,6 +122,7 @@ module.exports = H => {
       await s.run('cp', [9, 9]);
       await go(s, s.a);
       s.is(await s.run('ploy', 0, 'Engage Jet Pack'), '', 'Engage Jet Pack');
+      s.ok(/one climb and one drop/.test(await text(s)), 'no note about Engage Jet Pack');
       await s.run('act', 'rep', 0, 0);
       s.is(await s.run('ploy', 0, 'Ghostshroud'), '', 'Ghostshroud');
       s.ok(await why(s, 'sht'), 'Shoot afterwards');

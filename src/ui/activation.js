@@ -338,7 +338,7 @@ function incScan() {
     if (s > 1 || gbNpo(s) || !isTeamOp(o) || G.step !== 'fire') return;
     S.cfg.p[s].ploys.forEach(x => {
       const M = momOf(s, x.n);
-      if (!M || M.at !== 'inc' || x.t !== 'F' || G.used[s][x.id] || G.cp[s] < (freeP(s, x) ? 0 : +x.c) || (M.op && !M.op(o, s)) || (G.pend || []).some(p => p.n === x.n)) return;
+      if (!M || M.at !== 'inc' || x.t !== 'F' || G.used[s][x.id] || G.cp[s] < (freeP(s, x) ? 0 : +x.c) || (M.op && !M.op(o, s)) || tmPloyNo(s, x) || (G.pend || []).some(p => p.n === x.n)) return;
       abPend('ploy', s, x.n, `${o.name} is incapacitated.`, { op: o.id, lv: o.gore || 0 });
     });
   });

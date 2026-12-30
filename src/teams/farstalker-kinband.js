@@ -312,14 +312,15 @@ addTeam('farstalker-kinband', {
         a.fkB = (a.fkB || []).concat(h.id);
         h.order = 'E';
         tmFree(s, h, 'Bad-tempered');
+        g().act.cr = 0;
         return `${h.name} performs a free Charge`;
       },
     },
   ],
   hints: [
     { n: 'Bad-tempered', foe: 1, if: (a, o, s) => !a.int && !!opTpl(s, 'fkho') && !didAct(a, 'fgt'), t: 'if this operative fights and could select a Hound, you can force it to fight the Hound.' },
-    { n: 'Gather', op: ['fkho'], if: a => fkGa(a) === 1, t: 'perform the free Dash or Reposition now.' },
-    { n: 'Gather', op: ['fkho'], if: a => fkGa(a) === 2, t: 'Pick Up Marker or Place Marker is free now, at any point of this move. Then it can move the rest of the distance.' },
+    { n: 'Gather', op: ['fkho'], if: a => fkGa(a, FKGM), t: 'perform the free Dash or Reposition now.' },
+    { n: 'Gather', op: ['fkho'], if: a => fkGa(a, FKGP), t: 'one Pick Up Marker or Place Marker is free, at any point of the free move. Then it can move the rest of the distance.' },
     { n: 'Bound', if: (a, o) => ployOn(a.s, 'Bound') && !a.ca && !a.int, t: 'the first 2" of one climb up do not count.' },
     { n: 'Slip Away', if: a => fkFp(a, 'Slip Away'), t: 'Fall Back costs 1 less AP.' },
     { n: 'Poach', if: a => fkFp(a, 'Poach'), t: 'it only needs to contest a marker for Pick Up Marker and mission actions, not to control it.' },
@@ -336,8 +337,7 @@ addTeam('farstalker-kinband', {
       if (!isFk(a.s) || !isTeamOp(o)) return null;
       if (k === 'fb' && fkFp(a, 'Slip Away')) return [Math.max(0, c - 1)];
       if (k === 'fgt' && fkAgain(a)) return [0];
-      const n = o.tpl === 'fkho' ? fkGa(a) : 0;
-      return (n === 1 && /^(rep|dash)$/.test(k)) || (n === 2 && /^(pick|place)$/.test(k)) ? [0] : null;
+      return o.tpl === 'fkho' && [FKGM, FKGP].some(re => re.test(k) && fkGa(a, re)) ? [0] : null;
     },
     twice: (a, o, k) => k === 'fgt' && isFk(a.s) && fkAgain(a),
     only: a => (a && a.atk && a.atk.fksa) || (a && a.int && a.int.n === 'Quick Draw' && a.int.foe) || (a && a.fkF && a.atk && a.atk.k === 'fgt' && !a.int && a.acts.filter(x => sameAct(x[0], 'fgt')).length === 2 ? a.fkF : null),
@@ -352,7 +352,8 @@ addTeam('farstalker-kinband', {
       return true;
     },
     ployNo: (s, x) => (isFk(s) && x.n === 'Vengeance for the Kinband' && g().ops.some((l, i) => i !== s && l.some(o => !o.inc && (o.tok || {}).fkvg)) ? 'Not until the enemy operative of the last one is incapacitated' : ''),
-    ploy: (s, n, back) => {
+    ploy: (s, n, back, a) => {
+      if (isFk(s) && a && /^(Slip Away|Poach)$/.test(n)) a.fkU = (a.fkU || []).filter(x => x !== n).concat(back ? [] : [n]);
       if (isFk(s) && n === 'Vengeance for the Kinband' && back) g().ops.forEach((l, i) => i !== s && l.forEach(o => !o.inc && (o.tok || {}).fkvg && (o.tok = Object.assign({}, o.tok, { fkvg: 0 }))));
     },
     inc: (s, o) => {
@@ -430,12 +431,12 @@ addTeam('farstalker-kinband', {
 });
 /* ================= CODE ================= */
 /* G.fkP[s] = 1: the Pech'ra marker is in the killzone;   G.fkK[s] = id of the enemy that has incapacitated the last one (0 = not known);   G.fkR[s] = operatives whose order was changed in this Ready step;
-   a.fkT = Trophy;   a.fkF = [side, id] of the enemy of the first fight of the Cut-skin;   a.fkB = Hounds that have used Bad-tempered in this activation;   a.fkN = 1 + player who selects a new mark after this action;   a.atk.fksa = Stealth Attack: the only target */
+   a.fkU = Slip Away, Poach used in this activation;   a.fkT = Trophy;   a.fkF = [side, id] of the enemy of the first fight of the Cut-skin;   a.fkB = Hounds that have used Bad-tempered in this activation;   a.fkN = 1 + player who selects a new mark after this action;   a.atk.fksa = Stealth Attack: the only target */
 function isFk(s) {
   return isT(s, 'farstalker-kinband');
 }
 const fkSides = () => [0, 1].filter(s => isFk(s) && !gbNpo(s));
-const fkFp = (a, n) => (a.fp || []).some(([s, x]) => s === a.s && x === n);
+const fkFp = (a, n) => (a.fkU || []).includes(n);
 /* ---------- marks ---------- */
 function fkIs(c, k) {
   return !!((c.x || {}).tok || {})[k];
@@ -477,10 +478,14 @@ function fkPechSet(s, on) {
   mkNew(s, 'fkpm');
 }
 /* ---------- activation ---------- */
-/* Gather: 1 = the free move is still to come, 2 = it was just performed */
-function fkGa(a) {
-  const k = i => (a.acts[a.acts.length - i] || [])[0];
-  return k(1) === 'ua:fkga' ? 1 : k(2) === 'ua:fkga' && /^(rep|dash)$/.test(k(1)) ? 2 : 0;
+/* Gather: is this part of it still to come? The marker action can be entered before or after the free move */
+const FKGM = /^(rep|dash)$/,
+  FKGP = /^(pick|place)$/;
+function fkGa(a, re) {
+  const l = a.acts.map(x => x[0]),
+    i = l.lastIndexOf('ua:fkga'),
+    after = l.slice(i + 1);
+  return i >= 0 && after.length < 2 && !after.some(k => re.test(k) || !(FKGM.test(k) || FKGP.test(k)));
 }
 /* Savage Assault: the second Fight action is possible right now */
 function fkAgain(a) {
@@ -508,10 +513,10 @@ function fkRd(s) {
       info: 'tf|farstalker-kinband|0',
       h: B => `<h4 class="ask">${askBy(s)}: change the order of up to three operatives?</h4><p class="sm">Only operatives that are not within enemy control range. ${L.length ? `Changed: ${esc(L.map(nm).join(', '))}. ` : ''}${3 - L.length} left.</p><div class="acts">${ownOps(s)
         .map(o => B(o.id, `${L.includes(o.id) ? '✓ ' : ''}${esc(o.name)}<i>${ORDN[o.order]}${L.includes(o.id) ? ', tap to take back' : ''}</i>`, L.length > 2 && !L.includes(o.id) ? 'disabled' : ''))
-        .join('')}</div><div class="row">${B('done', L.length ? 'Done' : 'No change', 'class="pri"')}</div>`,
+        .join('')}</div><div class="row">${B('no', L.length ? 'Done' : 'No change', 'class="pri"')}</div>`,
       val: v => (v === '-' ? 'no order changed' : v),
       do: v => {
-        if (v === 'done') {
+        if (v === 'no') {
           if (L.length) log(`${pname(s)}: Farstalker, order changed: ${L.map(nm).join(', ')}`);
           return L.map(nm).join(', ') || '-';
         }

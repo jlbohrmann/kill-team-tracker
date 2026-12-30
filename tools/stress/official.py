@@ -239,7 +239,7 @@ def composition(page, ops):
     pick = []
     for n, name, body in zip(parts[1::3], parts[2::3], parts[3::3]):
         name = name.replace('-', '‑')
-        one = [x for x in names if name.endswith(x.upper().split(' ', 1)[-1]) or name.endswith(x.upper())]
+        one = [x for x in names if name.endswith(x.upper().replace('-', '‑').split(' ', 1)[-1]) or name.endswith(x.upper())]
         # "CANOPTEK CIRCLE ACCELERATOR" is the Canoptek Macrocyte Accelerator: the last word, if only one operative has it
         if not one:
             one = [x for x in names if x.upper().split()[-1] == name.split()[-1]]

@@ -453,6 +453,7 @@ Object.entries({
   'brood-brother': ['brood', 'Brood Brothers'],
   pathfinders: ['pathfinders', 'Pathfinders'],
   'xv26-stealth-battlesuits': ['stealthsuits', 'XV26 Stealth Battlesuits'],
+  'farstalker-kinband': ['farstalkers', 'Farstalker Kinband'],
 }).forEach(([k, [f, n]]) => (GROUPS[k] = [require(`../stories/${f}.cjs`)(HELP), 'stories about the ' + n]));
 module.exports.parts = Object.entries(GROUPS).map(([g, [stories, what]]) => ({
   name: 'teams ' + g,
