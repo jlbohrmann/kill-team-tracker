@@ -38620,6 +38620,11 @@ addTeam('brood-brother', {
         ['Signal (1AP)', 'SUPPORT. One other BROODGUARD operative visible to and within 6" of it: +1 APL until the end of its next activation. Not within enemy control range.'],
         ['Jam (1 or 2AP)', 'Once per Turning Point. One ready enemy operative that is a valid target for it, or only visible to it for 1 additional AP. Roll a D6: it cannot be activated or perform actions until its player has completed that many other activations, or it is the last one. Not within enemy control range.'],
       ]),
+      bbOp('bbfa', 'Psychic Familiar', [['Claws', 'M', 3, 4, 2, 3, 'Rending']], [
+        ['Small', 'It can only use its own weapon and no unique actions. With a Conceal order and in cover it is never a valid target, except within 2". Its Fall Back costs 1 less AP.'],
+        ['Elusive', 'It can perform mission actions within control range of an enemy operative. It can move through enemy operatives and within their control range, and leave it with a Charge.'],
+        ['Group Activation', 'When it is expended, you activate the other ready Psychic Familiar before your opponent.'],
+      ], { w: 3, slots: 2, grpA: 1, solo: 1 }),
       bbCv('bbma', 'Magus', [['Autopistol', 'R', 4, 4, 2, 3, 'Range 8"'], ['Bio dagger', 'M', 2, 4, 3, 6, 'Lethal 4+'], ['Force stave', 'M', 4, 4, 4, 6, 'PSYCHIC, Shock']], [
         ['Spiritual Leader', 'STRATEGIC GAMBIT if it is in the killzone. Select one until the end of the Turning Point or until the Magus is incapacitated: your operatives ignore all changes from being injured, or they ignore all changes to their APL stats.'],
         ['Telepathic Overload (1AP)', 'PSYCHIC. One enemy operative that is a valid target for it: −1 APL until the end of its next activation. Not within enemy control range.'],
@@ -38631,11 +38636,6 @@ addTeam('brood-brother', {
         ['Into Shadow (1AP)', 'Change its order. Not within enemy control range.'],
         ['Mind Control (2AP)', 'PSYCHIC. One enemy operative visible to and within 2" of it: both players roll a D6 and add the APL stat of their operative. If your total is higher, once per battle: it counts as your operative until the end of the activation. You can change its order, and it performs one free action, moving only with Dash (you choose the place, your opponent moves it). Not within control range of another enemy operative.'],
       ], { apl: 4, w: 21, base: 50, solo: 1 }),
-      bbOp('bbfa', 'Psychic Familiar', [['Claws', 'M', 3, 4, 2, 3, 'Rending']], [
-        ['Small', 'It can only use its own weapon and no unique actions. With a Conceal order and in cover it is never a valid target, except within 2". Its Fall Back costs 1 less AP.'],
-        ['Elusive', 'It can perform mission actions within control range of an enemy operative. It can move through enemy operatives and within their control range, and leave it with a Charge.'],
-        ['Group Activation', 'When it is expended, you activate the other ready Psychic Familiar before your opponent.'],
-      ], { w: 3, slots: 2, grpA: 1, solo: 1 }),
       bbCv('bbpr', 'Primus', [['Scoped needle pistol (short range)', 'R', 4, 3, 2, 4, 'Range 8", Lethal 5+, Silent'], ['Scoped needle pistol (long range)', 'R', 4, 3, 2, 4, 'Silent'], ['Bonesword & toxin injector claw', 'M', 5, 3, 4, 5, 'Lethal 5+, Rending']], [
         ['Fist of the Patriarch', 'It can perform two Shoot actions or two Fight actions during its activation.'],
         ['Mastermind', 'Once per Turning Point, after the roll-off for the initiative, if it is in the killzone: add 1 to your result, or re-roll your dice if you did not have the initiative in the previous Turning Point. Each of the two once per battle.'],

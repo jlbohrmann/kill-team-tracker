@@ -67,6 +67,14 @@ const NEW = {
           [/^hknm$/, () => (G.lst = [{ hkcn: { id: id0, by: id0 } }, {}]), () => (G.lst = null)],
           [/^mwwm$/, () => (G.mwW = [id0, 0])],
           [/^sctr/, () => (G.scF = [{ trip: 2 }, {}])],
+          [/^hymn/, () => G.ops[0].forEach(o => o.tpl === 'x' && (o.tpl = 'hyir')), () => G.ops[0].forEach(o => o.tpl === 'hyir' && (o.tpl = 'x'))],
+          [/^hyfk$/, () => (G.hyF = [1, 0]), () => (G.hyF = null)],
+          [/^wytr/, () => (G.wyX = null), () => (G.wyX = [{ 1: 1, 2: 1 }, {}])],
+          [/^bbex$/, () => (G.bbX = [1, 0]), () => (G.bbX = null)],
+          [/^hsat$/, () => (G.hsK = ['a', 0]), () => (G.hsK = null)],
+          [/^hsde$/, () => (G.hsK = ['d', 0]), () => (G.hsK = null)],
+          [/^hspa$/, () => (G.hsP = [1, 0]), () => (G.hsP = null)],
+          [/^hsvy/, () => (G.hsV = [[{ i: 1 }, { i: 2 }], []]), () => (G.hsV = null)],
           [/^scbt$/, () => (G.scF = [{ trap: 1 }, {}])],
         ];
       (TOKT[t] || []).concat(TOKT['*']).forEach(D => {
