@@ -100,7 +100,7 @@ function renderVP() {
   let h = vpTable() + vpAdjust();
   if (!pve()) {
     const cr = P.crit.find(c => c[0] === S.cfg.crit);
-    h += `<div class="box"><h3>Crit Op: ${esc(S.cfg.crit || '—')}${S.cfg.crit ? ib(opKey(S.cfg.crit), S.cfg.crit + ' reveal') : ''}</h3><p class="sm">${esc(cr ? cr[1] : 'Not determined.')}</p>${srcLine(pkKey())}</div>`;
+    h += `<div class="box"><h3>Crit Op: ${esc(S.cfg.crit || '—')}${S.cfg.crit ? ib(opKey(S.cfg.crit), S.cfg.crit + ' reveal') : ''}</h3><p class="sm">${esc(cr ? cr[1] : 'Not determined.')}</p></div>`;
     if (P.tac)
       h += `<div class="box"><h3>Tac Ops</h3>${[0, 1]
         .map(s => {
@@ -120,6 +120,8 @@ function killTable(bare) {
   if (bare) return tb;
   return `<details class="box"><summary><b>Kill grade table (${esc(P.n)})</b>${ib('g|kill', 'Explain Kill Op')}</summary>${tb}<p class="hint">Each new grade scores 1VP; at the end +1VP for the higher grade.</p></details>`;
 }
+/* equipment that is placed before the battle and used later: its state instead of the uses left */
+const plcd = (k, n) => (k === 'ammo' ? 'placed · ' + (n > 0 ? 'ready' : 'used') : k === 'mines' ? (n > 0 ? 'placed · active' : 'set off') : '');
 function renderPloy() {
   const G = g();
   const el = $('p-ploy');
@@ -162,40 +164,41 @@ function renderPloy() {
             const ik = k.startsWith('f:') ? 'fe|' + S.cfg.p[s].team + '|' + k.slice(2) : 'eq|' + k;
             if (once)
               return `<span class="pw"><button data-a="eqo" data-s="${s}" data-k="${esc(fe[0])}" class="${used ? 'done' : ''}" aria-pressed="${used}" title="${used ? 'Used in this Turning Point. Tap to take it back.' : esc(fe[1])}">${esc(fe[0])}<i>${used ? 'used this TP ✓' : '1× per TP'}</i></button>${ib(ik, fe[0] + ' reveal')}</span>`;
-            return `<span class="pw">${e[2] ? `<button data-a="${k === 'mines' && G.step === 'fire' ? 'f:mine' : 'eq'}" data-s="${s}" data-k="${k}" ${n <= 0 ? 'disabled' : ''} title="${esc(e[3])}">${esc(e[1])}<i>${n}× left</i></button>` : `<button disabled title="${esc(e[3])}">${esc(e[1])}<i>${k.startsWith('f:') ? 'selected' : 'placed'}</i></button>`}${ib(ik, e[1] + ' reveal')}</span>${e[2] && n < eqUses(k, p.equip || {}) ? `<button data-a="uneq" data-s="${s}" data-k="${k}">${esc(e[1])}<i>take back 1</i></button>` : ''}`;
+            return `<span class="pw">${e[2] ? `<button data-a="${k === 'mines' && G.step === 'fire' ? 'f:mine' : 'eq'}" data-s="${s}" data-k="${k}" ${n <= 0 ? 'disabled' : ''} title="${esc(e[3])}">${esc(e[1])}<i>${plcd(k, n) || n + '× left'}</i></button>` : `<button disabled title="${esc(e[3])}">${esc(e[1])}<i>${k.startsWith('f:') ? 'selected' : 'placed'}</i></button>`}${ib(ik, e[1] + ' reveal')}</span>${e[2] && n < eqUses(k, p.equip || {}) ? `<button data-a="uneq" data-s="${s}" data-k="${k}">${esc(e[1])}<i>take back 1</i></button>` : ''}`;
           })
           .join('')}</div>`
       : '<p class="hint">No universal equipment selected.</p>';
-    h += `${srcLinks(p.team)}</div>`;
+    h += '</div>';
   });
   if (cpve())
     h += `<div class="pbox" style="--c:var(--npo)"><h3 style="font-size:24px">NPO datacards</h3><table class="vp"><thead><tr><th>Card</th><th>APL</th><th>Move</th><th>Save</th><th>W</th></tr></thead><tbody>${Object.values(
       NPOC,
     )
       .map(c => `<tr><td>${c[0]}</td><td>${c[1]}</td><td>${c[2]}"</td><td>${c[3]}</td><td>${c[4]}</td></tr>`)
-      .join('')}</tbody></table>${srcLine('joint')}</div>`;
+      .join('')}</tbody></table></div>`;
   if (nem()) h += nPloyExtra();
   el.innerHTML = h;
 }
 function renderRules() {
   const kz = KZ[S.cfg.kz],
     el = $('p-rules');
-  el.innerHTML =
-    `<input type="search" id="rq" placeholder="Search rules, abilities, equipment …" aria-label="Search the rules" value="${esc(RQ)}"><p class="hint" id="rq0" hidden>Nothing found.</p><div id="rqk" hidden></div><p class="hint">Our own summaries. The official Games Workshop rules are binding (${xlnk(GWDL, 'Downloads on Warhammer Community')}); in case of differences, the official version applies.</p>${srcLine('core', 'equip', pkKey())}
- <h3>Sequence of a battle</h3><p>Four Turning Points (TP). Each TP has a Strategy phase and a Firefight phase, both in full and in this order.</p>
- <h3>Strategy phase</h3><ul><li><b>Initiative:</b> roll-off, the winner decides. Tie: the player who didn't have it in the previous TP. The player with the initiative activates first.</li><li><b>Ready:</b> TP1 +1CP each. Then +1CP with the initiative, +2CP without. Ready all operatives.</li><li><b>Gambits:</b> alternating from the initiative until both pass in succession. Each gambit once per TP.</li></ul>
- <h3>Firefight phase</h3><ul><li>Alternate activating one ready operative, starting with the initiative.</li><li><b>Order:</b> Engage (everything allowed, can counteract) or Conceal (no Shoot, no Charge, not a valid target while in cover).</li><li><b>Actions:</b> AP up to the APL, no action twice per activation. Then expended.</li><li><b>Counteract:</b> if one side has no ready operatives left, each turn it can have one expended operative with an Engage order perform a 1AP action for free (not Guard, max. 2" of movement, once per TP).</li></ul>
+  /* each topic ends with its source */
+  el.innerHTML = srcOn(true, () =>
+    `<input type="search" id="rq" placeholder="Search rules, abilities, equipment …" aria-label="Search the rules" value="${esc(RQ)}"><p class="hint" id="rq0" hidden>Nothing found.</p><div id="rqk" hidden></div>
+ <h3>Sequence of a battle</h3><p>Four Turning Points (TP). Each TP has a Strategy phase and a Firefight phase, both in full and in this order.</p>${srcLine('core')}
+ <h3>Strategy phase</h3><ul><li><b>Initiative:</b> roll-off, the winner decides. Tie: the player who didn't have it in the previous TP. The player with the initiative activates first.</li><li><b>Ready:</b> TP1 +1CP each. Then +1CP with the initiative, +2CP without. Ready all operatives.</li><li><b>Gambits:</b> alternating from the initiative until both pass in succession. Each gambit once per TP.</li></ul>${srcLine('core:#Strategy-Phase')}
+ <h3>Firefight phase</h3><ul><li>Alternate activating one ready operative, starting with the initiative.</li><li><b>Order:</b> Engage (everything allowed, can counteract) or Conceal (no Shoot, no Charge, not a valid target while in cover).</li><li><b>Actions:</b> AP up to the APL, no action twice per activation. Then expended.</li><li><b>Counteract:</b> if one side has no ready operatives left, each turn it can have one expended operative with an Engage order perform a 1AP action for free (not Guard, max. 2" of movement, once per TP).</li></ul>${srcLine('core:#Firefight-Phase')}
  <h3>Actions</h3><ul>${actList()
    .map(([k, n, c]) => `<li><b>${esc(n)}</b> (${c}AP)</li>`)
    .join(
      '',
-   )}</ul><p class="hint">Reposition: up to Move. Dash: up to 3", no climbing. Fall Back (2AP): move out of control range. Charge: Move +2", must finish within control range. Shoot: not within enemy control range. Fight: enemy operative within control range, both roll, alternate strike or block.</p>
- <h3>Wounds</h3><p>Below half its wounds, an operative is <b>injured</b>: −2" Move, weapons' Hit stat worsened by 1. Incapacitated at 0 wounds.</p>
- <h3>Ploys</h3><p>Ploys usually cost 1CP and can be used once per TP. Command Re-roll (1CP, Firefight): re-roll one attack or defence dice, any number of times per TP.</p>
+   )}</ul><p class="hint">Reposition: up to Move. Dash: up to 3", no climbing. Fall Back (2AP): move out of control range. Charge: Move +2", must finish within control range. Shoot: not within enemy control range. Fight: enemy operative within control range, both roll, alternate strike or block.</p>${srcLine('core:#Actions')}
+ <h3>Wounds</h3><p>Below half its wounds, an operative is <b>injured</b>: −2" Move, weapons' Hit stat worsened by 1. Incapacitated at 0 wounds.</p>${srcLine('core:#Damage')}
+ <h3>Ploys</h3><p>Ploys usually cost 1CP and can be used once per TP. Command Re-roll (1CP, Firefight): re-roll one attack or defence dice, any number of times per TP.</p>${srcLine('core:#Ploys')}
  ${teamRulesHtml()}
- <h3>Killzone ${esc(kz.n)}</h3><p>${esc(kz.d)}</p><ul>${kz.rules.map(r => `<li><b>${esc(r[0])}:</b> ${esc(r[1])}</li>`).join('')}</ul>
- <h3>Terrain traits</h3><ul>${TRAITS.map(t => `<li><b>${t[0]}:</b> ${esc(t[1])}</li>`).join('')}</ul>
- ${nem() ? nRulesHtml() : ''}${cpve() ? `<h3>NPO rules (Joint Ops)</h3><ul><li>NPOs always pass during gambits.</li><li>NPOs counteract according to their behaviour; if no action fits, they pass.</li><li>The battle ends as soon as the mission is won or lost, not after four TPs.</li><li>They always choose the option that is worst for the players, otherwise random.</li><li>Brawler: ${esc(BEH.B.ord)} ${esc(BEH.B.acts.join(' → '))}</li><li>Marksman: ${esc(BEH.M.ord)} ${esc(BEH.M.acts.join(' → '))}</li></ul>` : ''}`;
+ <h3>Killzone ${esc(kz.n)}</h3><p>${esc(kz.d)}</p><ul>${kz.rules.map(r => `<li><b>${esc(r[0])}:</b> ${esc(r[1])}</li>`).join('')}</ul>${srcLine(S.cfg.kz)}
+ <h3>Terrain traits</h3><ul>${TRAITS.map(t => `<li><b>${t[0]}:</b> ${esc(t[1])}</li>`).join('')}</ul>${srcLine('core:killzones/')}
+ ${nem() ? nRulesHtml() : ''}${cpve() ? `<h3>NPO rules (Joint Ops)</h3><ul><li>NPOs always pass during gambits.</li><li>NPOs counteract according to their behaviour; if no action fits, they pass.</li><li>The battle ends as soon as the mission is won or lost, not after four TPs.</li><li>They always choose the option that is worst for the players, otherwise random.</li><li>Brawler: ${esc(BEH.B.ord)} ${esc(BEH.B.acts.join(' → '))}</li><li>Marksman: ${esc(BEH.M.ord)} ${esc(BEH.M.acts.join(' → '))}</li></ul>${srcLine('joint')}` : ''}`);
   /* one closed heading per topic */
   [...el.querySelectorAll(':scope > h3')].forEach(h => {
     const d = document.createElement('details'),
@@ -271,7 +274,7 @@ function rqList(q) {
   el.innerHTML = l.length
     ? `<p class="sm mut">${l.length === 1 ? '1 result' : l.length + ' results'}${l.length > RQMAX ? `, the first ${RQMAX} are shown: type more to narrow it down` : ''}</p>${l
         .slice(0, RQMAX)
-        .map(([, x]) => `<button type="button" data-a="info" data-k="${esc(x.k)}"><b>${esc(x.t)}</b><span>${esc(x.s)}</span></button>`)
+        .map(([, x]) => `<button type="button" data-a="info" data-k="${esc(x.k)}"><b>${esc(x.t)}</b><span class="cat-t">${esc(x.s)}</span></button>`)
         .join('')}`
     : '';
   return l.length;

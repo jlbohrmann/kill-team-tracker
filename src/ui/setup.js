@@ -41,7 +41,7 @@ function rosterHtml(i) {
   const own = !TD[p.team],
     key = 'rn-' + i,
     list = `<div class="ros">${p.roster.map((r, j) => `<div class="r"><input data-f="rn" data-i="${i}" data-j="${j}" value="${esc(r.name)}" placeholder="Name" aria-label="Name"><input type="number" min="1" max="40" data-f="rw" data-i="${i}" data-j="${j}" value="${r.w}" aria-label="Wounds"><input type="number" min="1" max="4" data-f="ra" data-i="${i}" data-j="${j}" value="${r.apl}" aria-label="APL"><button data-a="rdel" data-i="${i}" data-j="${j}" aria-label="Remove">✕</button></div>`).join('')}</div>
- <p class="hint">Columns: name · wounds · APL.${own ? ' Stats are in the team rules.' : ''} Rosters are remembered per team on this device.</p>${own ? srcLinks(p.team) : ''}
+ <p class="hint">Columns: name · wounds · APL.${own ? ' Stats are in the team rules.' : ''} Rosters are remembered per team on this device.</p>
  <div class="row"><button data-a="radd" data-i="${i}" ${nFull(i) ? 'disabled' : ''}>+ Operative</button></div>`;
   return `<h3>Operatives${own ? '' : ib('su|sel|' + i, 'How to select operatives')} <span class="sm mut">(${nSel(i)}${nCap(i) != null ? ' of ' + nCap(i) : ''})</span></h3>${tdRoster(i)}${own ? list : p.roster.length ? `<details class="sm fold" data-k="${key}" ${OPEN.has(key) ? 'open' : ''}><summary>Change names or wounds</summary>${list}</details>` : ''}`;
 }
@@ -105,9 +105,9 @@ function suInfo(r) {
     return {
       t: 'Setup',
       s: nem() ? 'Nemesis Dossier' : esc(P.n),
-      h: `<p>${nem() ? (ML(S.cfg.mode) === 'njo' ? 'Joint Ops against NPOs, solo or in co-op. In co-op you are one player together.' : 'Nemesis Ops and Adversary Ops, player vs player.') : 'Choose the game mode, mission pack and map, then start the game.'} The tracker guides you through every step${lateSel() ? '; the kill teams are selected when it is their turn in the sequence' : ''}.</p>${P.scout && ML(S.cfg.mode) === 'pvp' ? '<p>Approved Ops 2024 still uses the Scouting step and no initiative cards.</p>' : ''}${srcLine(...(nem() ? [] : [pkKey()]), S.cfg.kz)}`,
+      h: `<p>${nem() ? (ML(S.cfg.mode) === 'njo' ? 'Joint Ops against NPOs, solo or in co-op. In co-op you are one player together.' : 'Nemesis Ops and Adversary Ops, player vs player.') : 'Choose the game mode, mission pack and map, then start the game.'} The tracker guides you through every step${lateSel() ? '; the kill teams are selected when it is their turn in the sequence' : ''}.</p>${P.scout && ML(S.cfg.mode) === 'pvp' ? '<p>Approved Ops 2024 still uses the Scouting step and no initiative cards.</p>' : ''}`,
     };
-  if (r[1] === 'map') return { t: 'Maps', s: 'Killzone ' + esc(kz.n), h: mapNote() + `${srcLine(S.cfg.kz)}` };
+  if (r[1] === 'map') return { t: 'Maps', s: 'Killzone ' + esc(kz.n), h: mapNote() };
   if (r[1] === 'lo')
     return { t: 'Selecting weapons', s: 'Setup', h: '<p>Some operatives carry weapons that you choose with the kill team. The lists only offer what the datacard allows; the second choice depends on the first one. In the battle the operative has exactly these weapons.</p><p>Without a choice the dice helper offers all its weapons, and the selection is marked as incomplete.</p>' };
   if (r[1] === 'nlo')
@@ -118,7 +118,7 @@ function suInfo(r) {
     return {
       t: tname(i),
       s: 'Kill Team',
-      h: `${td ? `${td.arch.length ? `<div class="tla"><span class="tlh">Archetypes</span>${archChips(td)}</div>` : ''}${td.about ? `<p>${esc(td.about)}</p>` : ''}${td.fac.length ? `<details class="fold" data-k="su-fac" ${OPEN.has('su-fac') ? 'open' : ''}><summary><b>Faction rules</b> (${td.fac.length})</summary>${facList(i)}</details>` : ''}<p class="hint">✓ Stats stored, checked against the official team rules.</p>` : '<p>No stats are stored for this team: enter its operatives yourself.</p>'}${srcLinks(p.team)}`,
+      h: `${td ? `${td.arch.length ? `<div class="tla"><span class="tlh">Archetypes</span>${archChips(td)}</div>` : ''}${td.about ? `<p>${esc(td.about)}</p>` : ''}${td.fac.length ? `<details class="fold" data-k="su-fac" ${OPEN.has('su-fac') ? 'open' : ''}><summary><b>Faction rules</b> (${td.fac.length})</summary>${facList(i)}</details>` : ''}<p class="hint">✓ Stats stored, checked against the official team rules.</p>` : '<p>No stats are stored for this team: enter its operatives yourself.</p>'}`,
     };
   if (r[1] === 'sel' && td)
     return { t: 'Selecting operatives', s: esc(tname(i)), h: `<p>${esc(td.sel)}</p><p>${td.ops.some(o => o.lead) ? '★ = leader. ' : ''}Tapping adds the operative with its stats, tapping a selected one again (or −) removes it. The i shows its datacard. If its datacard offers a choice of weapons, you select them below the list.</p><p class="hint">Rosters are remembered per team on this device.</p>` };
@@ -137,15 +137,13 @@ function renderSetup() {
     renderNemSetup();
     return;
   }
-  const C = S.cfg,
-    P = PK();
+  const C = S.cfg;
   $('setup').innerHTML =
     `<div class="sec" data-ss="gen"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Setup${ib('su|gen', 'About the setup')}</h2><button class="warn" data-a="resetall" title="Delete the current game and all saved selections">Reset everything</button></div>
  <div class="fg"><label class="f">Game mode<select data-f="mode">${modeOpts(C.mode)}</select></label>
  ${
    ML(C.mode) === 'pvp'
-     ? `<label class="f">Mission pack<select data-f="pack">${PACKLIST.map(k => `<option value="${k}" ${C.pack === k ? 'selected' : ''}>${PACKS[k].n}</option>`).join('')}</select></label>
- <label class="f">Crit Op<span class="selib"><select data-f="crit"><option value="">Decide later</option>${P.crit.map(c => `<option ${C.crit === c[0] ? 'selected' : ''}>${esc(c[0])}</option>`).join('')}</select>${C.crit ? ib(opKey(C.crit), C.crit + ' reveal') : ib('g|crit', 'Explain Crit Op')}</span></label>`
+     ? `<label class="f">Mission pack<select data-f="pack">${PACKLIST.map(k => `<option value="${k}" ${C.pack === k ? 'selected' : ''}>${PACKS[k].n}</option>`).join('')}</select></label>`
      : `<label class="f">Mission<select data-f="mission">${Object.entries(MISSIONS)
     .map(([k, m]) => `<option value="${k}" ${C.mission === k ? 'selected' : ''}>${m[0]}</option>`)
     .join('')}</select></label>`

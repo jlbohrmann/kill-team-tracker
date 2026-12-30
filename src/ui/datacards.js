@@ -30,7 +30,7 @@ function opStats(s, o) {
     .join('');
 }
 const wBtn = (s, o, d) =>
-  `<button data-a="w" data-s="${s}" data-id="${o.id}" data-d="${d}" aria-label="${d < 0 ? `${-d} damage to ${esc(o.name)}` : `${esc(o.name)} regains ${d} wound`}">${d < 0 ? '−' + -d : '+' + d}</button>`;
+  `<button data-a="w" data-s="${s}" data-id="${o.id}" data-d="${d}" aria-label="${d < 0 ? `${-d} damage to ${esc(o.name)}` : `${esc(o.name)} regains ${d} wound`}">${d < 0 ? '−' : '+'}</button>`;
 const cardBtns = (s, o) =>
   (tplOf(s, o) ? `<button data-a="info" data-k="xdc|${s}|${esc(o.id)}">Datacard</button>` : '') +
   (o.inc ? '' : `<button data-a="info" data-k="fx|${s}|${esc(o.id)}">Effects</button>`);
@@ -47,7 +47,7 @@ function opLine(s, o) {
     st = opState(o),
     /* effects stay visible on the closed line; being injured is already shown by the red bar */
     fx = fxChips(s, o, e => !e.inj);
-  return `<details class="ol${o.inc ? ' dead' : o.st === 'X' ? ' x' : ''}" style="--c:${col(s)}" data-k="${esc(k)}" ${OPEN.has(k) ? 'open' : ''}><summary>${o.inc ? '' : ordSym(o.order)}<b>${esc(o.name)}</b>${st === 'ready' ? '' : `<span class="sm mut">${st}</span>`}${hpRow(s, o)}${fx ? `<span class="olf">${fx}</span>` : ''}</summary><div class="olb"><div class="fcs sm">${opStats(s, o)}${fxChips(s, o, e => e.inj)}</div><div class="fca">${wBtn(s, o, -3)}${wBtn(s, o, -1)}${wBtn(s, o, 1)}${lvBtns(s, o)}<button data-a="ord" ${d}>Order ↔</button><button data-a="st" ${d}>${o.st === 'R' ? '→ expended' : '→ ready'}</button><button data-a="kill" ${d}>${o.inc ? 'Back' : 'Incapacitate'}</button>${cardBtns(s, o)}</div>${pve() || nem() ? nOpExtra(s, o) : ''}</div></details>`;
+  return `<details class="ol${o.inc ? ' dead' : o.st === 'X' ? ' x' : ''}" style="--c:${col(s)}" data-k="${esc(k)}" ${OPEN.has(k) ? 'open' : ''}><summary>${o.inc ? '' : ordSym(o.order)}<b>${esc(o.name)}</b>${st === 'ready' ? '' : `<span class="sm mut">${st}</span>`}${hpRow(s, o)}${fx ? `<span class="olf">${fx}</span>` : ''}</summary><div class="olb"><div class="fcs sm">${opStats(s, o)}${fxChips(s, o, e => e.inj)}</div><div class="fca">${wBtn(s, o, -1)}${wBtn(s, o, 1)}${lvBtns(s, o)}<button data-a="ord" ${d}>Order ↔</button><button data-a="st" ${d}>${o.st === 'R' ? '→ expended' : '→ ready'}</button><button data-a="kill" ${d}>${o.inc ? 'Back' : 'Incapacitate'}</button>${cardBtns(s, o)}</div>${pve() || nem() ? nOpExtra(s, o) : ''}</div></details>`;
 }
 /* a rule that keeps it from being activated now (hook pickWhy) is shown instead of the button */
 const actBtn = (s, o, a, lab, x) => (a !== 'ca' && hook1('pickWhy', s, o) ? `<span class="hint">${esc(hook1('pickWhy', s, o))}</span>` : `<button class="pri" data-a="${a}" data-s="${s}" data-id="${o.id}" ${x || ''}>${lab}</button>`);

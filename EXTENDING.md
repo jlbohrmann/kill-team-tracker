@@ -32,7 +32,7 @@ official rule of a new team that no check looks at yet; what to add then is expl
 
 `src/data/sources.js` is the only place with links to rules: per document its title, the date of the official version, its file, the page of the
 second full text (Wahapedia; replace `WEB` there if the website disappears, or set its `url` to `''` to remove the links), and the day on which our texts
-were last compared with it. Every info box ends with this line: `srcLine('key')`, for a team `srcLinks('slug')`; a place on the page follows a colon,
+were last compared with it. Every info box ends with this line (shown only in the Rules tab and in boxes opened from there): `srcLine('key')`, for a team `srcLinks('slug')`; a place on the page follows a colon,
 `srcLine('core:killzones/#Guard')`. Keyword texts name their source in the last field of their entry in `KW`.
 
 Check for new versions: `python3 tools/sources.py STATE.json` lists every document that is newer than the table. Then compare our texts with it, correct them, and

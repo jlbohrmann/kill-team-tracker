@@ -104,6 +104,10 @@ const ok = (c, t) => { n++; if (!c) throw Error(t); };
   }
   await p.click('#rqk button');
   ok((await p.textContent('#info-t')) === 'Vantage', 'a result opens its rule');
+  /* sources: only for what is looked up in the Rules tab, never with the day of the check */
+  ok(/Core Book.*Wahapedia/.test(await p.textContent('#info .isrc')) && !/checked/.test(await p.textContent('#info .isrc')), 'source of a rule looked up in the Rules tab');
+  ok(await ev(`rqIndex().every(x => !/isrc/.test(infoContent(x.k).h))`), 'a source outside of the Rules tab');
+  ok(await p.locator('#info-s .cat').count(), 'category of a rule without its badge');
   await ev('hideInfo()');
   await p.fill('#rq', 'zzzz');
   ok((await p.isVisible('#rq0')) && !(await p.locator('#rqk button').count()), 'nothing found');
@@ -119,8 +123,11 @@ const ok = (c, t) => { n++; if (!c) throw Error(t); };
   ok(await p.isVisible('#b-start'), 'no way to a new game in the setup'); await p.click('#b-start');
   await ev(`g().tp = 3`); await p.click('#info-b [data-a=start]');
   ok((await ev('g().tp')) !== 3 && !(await p.isVisible('#info')) && (await p.isVisible('#step')), 'new game from the setup');
+  await ev(`S.cfg.p[0].name = 'Anna'; S.cfg.crit = 'Loot'; S.cfg.mode = 'pve'`);
   await p.click('#appmenu summary'); await p.click('#mn-game'); await p.click('#info-b [data-a=newgame]');
   ok((await ev('!g() && !S.hist.length')) && (await p.isVisible('#setup [data-a=start]')) && !(await p.isVisible('#info')), 'new game from the menu');
+  ok(await ev(`JSON.stringify(S.cfg) === JSON.stringify(defS().cfg)`), 'a new game keeps settings');
+  ok(!(await p.locator('#setup [data-f=crit]').count()), 'Crit Op in the setup');
   await p.click('#appmenu summary'); ok(!(await p.isVisible('#mn-game')), 'New game in the menu without a game'); await p.click('#appmenu summary');
 
   /* ---- tutorial and example game are in the menu, the setup has no box for beginners and no switches for rules ---- */

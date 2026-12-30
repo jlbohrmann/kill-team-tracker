@@ -4,7 +4,9 @@ const UACT = {};
 const UTX = {};
 function uaInfo(k) {
   const n = Object.values(UACT).concat(Object.values(UACTT)).flat().find(x => x[0] === k);
-  return n ? { t: n[1], s: 'Unique action · 1AP', h: `<p>${esc(UTX[k])}</p>` } : null;
+  /* the kill teams that have it */
+  const T = Object.keys(TD).filter(t => (UACTT[t] || []).concat(TD[t].ops.flatMap(o => UACT[o.k] || [])).some(x => x[0] === k));
+  return n ? { t: n[1], s: 'Unique action · 1AP', h: `<p>${esc(UTX[k])}</p>${T.length ? srcLine(...T) : ''}` } : null;
 }
 function uaWhy(a, o, k) {
   if (stopped(a, 'ua:' + k)) return STOP;

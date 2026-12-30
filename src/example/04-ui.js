@@ -84,10 +84,10 @@ const CSS = `#kx{position:fixed;inset:0;z-index:9999;background:#141613;color:va
 #kx .kx-hint{max-width:44%;text-align:right}
 #kx .kx-camb{position:absolute;right:10px;top:10px;z-index:2;display:flex;gap:6px}#kx .kx-camb button{min-height:34px;min-width:34px;padding:2px 10px;font-size:13px;background:rgba(28,30,26,.9)}#kx .kx-camb button.on{background:#e9d77a;color:#1a1c19;border-color:#e9d77a}
 #kx .kx-ply{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 5px;align-items:center}#kx .kx-plyl{font-size:11px;color:var(--mut,#a7a493);text-transform:uppercase;letter-spacing:.03em;width:100%}
-#kx button.kx-pc{height:auto;max-width:100%;white-space:normal;min-height:34px;padding:4px 10px 4px 7px;font-size:12.5px;font-weight:700;border-radius:17px;display:inline-flex;align-items:center;gap:5px;line-height:1.15;text-align:left}#kx .kx-pc i{font-style:normal;font-size:11px;font-weight:800;width:18px;height:18px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;flex:none}
-#kx .kx-pc.S{background:rgba(233,215,122,.16);border:1.5px solid #e9d77a;color:#f3e7b0}#kx .kx-pc.S i{background:#e9d77a;color:#1a1c19}#kx .kx-pc.F{background:rgba(255,143,107,.16);border:1.5px solid #ff8f6b;color:#ffd0bf}#kx .kx-pc.F i{background:#ff8f6b;color:#1a1c19}
+#kx button.kx-pc{height:auto;max-width:100%;white-space:normal;min-height:34px;padding:4px 10px 4px 7px;font-size:12.5px;font-weight:700;border-radius:6px;display:inline-flex;align-items:center;gap:5px;line-height:1.15;text-align:left}#kx .kx-pc i{font-style:normal;font-size:11px;font-weight:800;width:18px;height:18px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+#kx .kx-pc.S{background:rgba(242,181,60,.16);border:1.5px solid #f2b53c;color:#f3e7b0}#kx .kx-pc.S i{background:#f2b53c;color:#1a1c19}#kx .kx-pc.F{background:rgba(255,134,173,.16);border:1.5px solid #ff86ad;color:#ffd3e0}#kx .kx-pc.F i{background:#ff86ad;color:#1a1c19}
 #kx .kx-pc.nw{animation:kxglow 1.2s ease-in-out 3;box-shadow:0 0 0 2px rgba(255,255,255,.55)}@keyframes kxglow{50%{box-shadow:0 0 12px 4px rgba(255,230,150,.75)}}
-#kx a.kx-plyb{display:block;text-decoration:none;margin:6px 0 8px;padding:7px 10px;border-radius:8px;border:2px solid #e9d77a;border-left:6px solid var(--c);background:rgba(233,215,122,.12);color:#ece6d6;font-weight:700;font-size:15px}#kx a.kx-plyb.F{border-color:#ff8f6b;border-left-color:var(--c);background:rgba(255,143,107,.12)}#kx a.kx-plyb i{font-style:normal;display:inline-block;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;padding:1px 6px;border-radius:4px;background:#e9d77a;color:#1a1c19;margin-right:4px;vertical-align:1px}#kx a.kx-plyb.F i{background:#ff8f6b}#kx a.kx-plyb small{display:block;font-weight:500;font-size:12.5px;color:var(--mut,#a7a493);margin-top:2px}
+#kx a.kx-plyb{display:block;text-decoration:none;margin:6px 0 8px;padding:7px 10px;border-radius:8px;border:2px solid #f2b53c;border-left:6px solid var(--c);background:rgba(242,181,60,.12);color:#ece6d6;font-weight:700;font-size:15px}#kx a.kx-plyb.F{border-color:#ff86ad;border-left-color:var(--c);background:rgba(255,134,173,.12)}#kx a.kx-plyb small{display:block;font-weight:500;font-size:12.5px;color:var(--mut,#a7a493);margin-top:2px}
 #kx a.xw{color:#ffd27a;text-decoration:underline dotted;text-underline-offset:3px}
 #kx .ordE{color:#ff9d5c;font-weight:700}#kx .ordC{color:#6cc0f0;font-weight:700}
 #kx .kx-legend i{display:inline-block;width:11px;height:11px;border-radius:2px;vertical-align:-1px;margin-right:4px}
@@ -394,7 +394,7 @@ function renderSide() {
         .filter(p => p.nw)
         .map(
           p =>
-            `<a href="#" onclick="return false" class="kx-plyb ${p.t}" data-pk="xw:${p.k}" style="--c:${SIDE[s].c}"><i>${p.t === 'S' ? 'Strategy Ploy' : 'Firefight Ploy'}</i> ${esc(p.n)} <small>${SIDE[s].n} · tap for rules</small></a>`,
+            `<a href="#" onclick="return false" class="kx-plyb ${p.t}" data-pk="xw:${p.k}" style="--c:${SIDE[s].c}"><span class="cat-t">${p.t === 'S' ? 'Strategy Ploy' : 'Firefight Ploy'}</span> ${esc(p.n)} <small>${SIDE[s].n} · tap for rules</small></a>`,
         ),
     )
     .join('');

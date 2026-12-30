@@ -189,7 +189,7 @@ function infoContent(k) {
   if (ty === 'cts')
     return {
       t: 'Chapter Tactics',
-      s: 'Angels of Death · Faction Rule',
+      s: 'Faction rule · Angels of Death',
       h: `<p>When assembling your team you select a primary and a secondary Chapter Tactic, which all your Angels of Death operatives have for the battle. Selecting the same Tactic twice achieves nothing. In tournaments both stay the same every battle; Adaptive Tactics swaps the secondary one until the end of the Turning Point.</p>${ctDet()}${srcLinks('angel-of-death')}`,
     };
   if (ty === 'reset')
@@ -203,15 +203,25 @@ function infoContent(k) {
     return {
       t: 'Start a new game?',
       s: 'The current game is replaced',
-      h: `<p>The current game is deleted with its scoring and history. This can't be undone.</p><p>${ty === 'newgame' ? 'You come to the setup. Game mode, map, names' : 'Names'}, kill teams and rosters stay as they are now, and you can change them.${$('x-name') ? ' To keep the current game, save a backup in the Menu first.' : ''}</p><div class="row" style="margin-top:12px"><button class="pri warn" data-a="${ty === 'newgame' ? 'newgame' : 'start'}">Yes, new game</button><button data-a="info-x">Cancel</button></div>`,
+      h: `<p>The current game is deleted with its scoring and history. This can't be undone.</p><p>${
+        ty === 'newgame'
+          ? 'You come to the setup, and all settings are reset: game mode, mission, map, names, kill teams, Tac Ops and equipment.'
+          : lateSel()
+            ? 'The new game uses the game mode, mission and map selected here. Names, kill teams, Tac Ops and equipment are reset.'
+            : 'The new game uses everything selected here in the setup.'
+      }${$('x-name') ? ' To keep the current game, save a backup in the Menu first.' : ''}</p><div class="row" style="margin-top:12px"><button class="pri warn" data-a="${ty === 'newgame' ? 'newgame' : 'start'}">Yes, new game</button><button data-a="info-x">Cancel</button></div>`,
     };
   return null;
 }
 let INFO_RET = null,
   INFO_CUR = null,
-  INFO_ST = [];
+  INFO_ST = [],
+  INFO_SRC = false, // opened from the Rules tab: with its source, also in the boxes opened from this one
+  INFO_AT = null; // what was tapped last
+['click', 'keydown'].forEach(t => document.addEventListener(t, e => (INFO_AT = e.target), true));
 function showInfo(k, back) {
-  const c = infoContent(k);
+  if ($('info').hidden) INFO_SRC = !!(INFO_AT && INFO_AT.closest && INFO_AT.closest('#p-rules'));
+  const c = srcOn(INFO_SRC, () => infoContent(k));
   if (!c) return;
   const m0 = $('info');
   if (!back) {

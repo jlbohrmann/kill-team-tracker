@@ -147,7 +147,7 @@ function renderTut() {
  ${i === L.length - 1 ? `<label class="ckl" style="margin:10px 0"><input type="checkbox" data-tut="ex" ${T.ex ? 'checked' : ''}> Show explanations in the game</label>` : ''}
  <div class="row tt-nav"><button data-a="tut-go" data-v="${i - 1}" ${i ? '' : 'disabled'}>← Back</button>${i < L.length - 1 ? `<button class="pri" data-a="tut-go" data-v="${i + 1}">Next →</button>` : `<button class="pri" data-a="tut-setup">Go to setup</button>`}<span class="sp"></span>
  <label class="f" style="min-width:220px">Chapter<select data-tut="ch">${secs.map(sx => `<optgroup label="${esc(sx)}">${L.map((x, j) => (x.s === sx ? `<option value="${j}" ${j === i ? 'selected' : ''}>${j + 1}. ${esc(tH(x))}</option>` : '')).join('')}</optgroup>`).join('')}</select></label></div>
- <p class="hint">Rules in our own words, based on Kill Team 2024. The official Games Workshop rules are binding (${xlnk(GWDL, 'Downloads on Warhammer Community')}); in case of differences, the official version applies.</p>${srcLine('core', ...(md === 'njo' || md === 'nvs' ? ['nemo', 'ambull', 'archivist'] : []))}
+ <p class="hint">Rules in our own words, based on Kill Team 2024. The official Games Workshop rules are binding.</p>
  <div class="row"><button data-a="tut-close">Close tutorial</button>${ML(S.cfg.mode) === 'nvs' ? '' : `<button data-ex="open" data-scn="${exScn(S.cfg.mode, S.cfg.pack)}" class="pri">▶ Play example game</button>`}</div>`;
 }
 function tutBox(step) {
@@ -268,18 +268,15 @@ function vpAdjust() {
     cell = (a, s, k, i, v, lo, hi) => `<span class="vpa">${b(a, s, k, i, -1, lo)}<b>${v}</b>${b(a, s, k, i, 1, hi)}</span>`,
     tps = Array.from({ length: Math.min(n ? 9 : 4, Math.max(1, G.tp)) }, (_, i) => i),
     tac = !n && P.tac,
-    tb = s => {
-      const v = n ? null : opVP(s),
-        rows = n
-          ? tps.map(i => `<tr><td>TP${i + 1}</td><td>${cell('vpx', s, 'n', i, G.nvp[s][i], !G.nvp[s][i])}</td></tr>`).join('') + `<tr><td>Other VP</td><td>${cell('vpx', s, 'b', 0, G.nve[s] || 0, nTotal(s) <= 0)}</td></tr>`
-          : tps.map(i => `<tr><td>TP${i + 1}</td>${(tac ? ['c', 't'] : ['c']).map(k => `<td>${cell('vp', s, k, i, G.vp[k][s][i], !G.vp[k][s][i], v[k] >= 6)}</td>`).join('')}</tr>`).join('') +
-            `<tr><td>Kill Op</td><td ${tac ? 'colspan="2"' : ''}>${cell('vpx', s, 'k', 0, v.k, v.k <= 0, v.k >= 6)}</td></tr>`;
-      return `<table class="vp"><thead><tr><th style="color:${col(s)}">${esc(pname(s))}</th>${n ? '<th>VP</th>' : `<th>Crit Op</th>${tac ? '<th>Tac Op</th>' : ''}`}</tr></thead><tbody>${rows}</tbody></table>`;
-    };
-  return `<details class="box" data-k="vpa" ${OPEN.has('vpa') ? 'open' : ''}><summary><b>Adjust the score by hand</b></summary><p class="hint">Your corrections stay. VP that the app counts later are added to them.${n ? '' : ' Each op scores no more than 6VP.'}</p>${[0, 1]
-    .filter(s => !n || nvs() || s === 0 || G.nm === 'amb1')
-    .map(tb)
-    .join('')}</details>`;
+    L = [0, 1].filter(s => !n || nvs() || s === 0 || G.nm === 'amb1'),
+    row = (lab, f) => `<tr><td>${lab}</td>${L.map(s => `<td>${f(s, n ? null : opVP(s))}</td>`).join('')}</tr>`,
+    head = t => `<tr class="vph"><td colspan="${L.length + 1}">${t}</td></tr>`,
+    op = (k, i) => (s, v) => cell('vp', s, k, i, G.vp[k][s][i], !G.vp[k][s][i], v[k] >= 6),
+    rows = n
+      ? tps.map(i => row('TP' + (i + 1), s => cell('vpx', s, 'n', i, G.nvp[s][i], !G.nvp[s][i]))).join('') + row('Other VP', s => cell('vpx', s, 'b', 0, G.nve[s] || 0, nTotal(s) <= 0))
+      : tps.map(i => head('Turning Point ' + (i + 1)) + row('Crit Op', op('c', i)) + (tac ? row('Tac Op', op('t', i)) : '')).join('') + head('Whole battle') + row('Kill Op', (s, v) => cell('vpx', s, 'k', 0, v.k, v.k <= 0, v.k >= 6));
+  /* players as columns, ops as rows */
+  return `<details class="box" data-k="vpa" ${OPEN.has('vpa') ? 'open' : ''}><summary><b>Adjust the score by hand</b></summary><p class="hint">Your corrections stay. VP that the app counts later are added to them.${n ? '' : ' Each op scores no more than 6VP.'}</p><table class="vp vpat"><thead><tr><th></th>${L.map(s => `<th style="color:${col(s)}">${esc(pname(s))}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></details>`;
 }
 function endHtml() {
   const G = g();

@@ -30,7 +30,9 @@ Never read or edit `index.html`, `source/`, `download/`, `versions/`, `2p/` (gen
    Map view (zoom, move, turn, recenter; `src/shared/map-view.js`; two fingers in 3D: `twoFingers` in `src/shared/fingers.js`): `node tools/test-map.cjs`.
    The sides of every map are red and blue; a player is white until the side is chosen (`sideOpen()`), then gets its colour in the whole app (`swapped()` in `src/map/mini-map.js`): use `col(s)`, `sideRgb(s)`, never a fixed colour.
    Sources of the rule texts (official document, version, link, day of the last check): only in `src/data/sources.js`; `python3 tools/sources.py STATE.json` lists documents
-   that are newer. Other languages: `src/core/lang.js`, `node tools/test-lang.cjs` (40 s).
+   that are newer. Source lines (`srcLine`) only appear in the Rules tab and in boxes opened from there (`srcOn`, `INFO_SRC`), never with the day of the check (Herbert, 29 Dec 2026).
+   Titles that name a kind of effect (Strategy Ploy, Operative ability, Equipment ...) get the colour, outline and letter of its badge by themselves: `src/rules/categories.js`.
+   Other languages: `src/core/lang.js`, `node tools/test-lang.cjs` (40 s).
    After a tap the page stays where it is (`src/ui/hold.js`); code that moves the page on purpose calls `noHold()` or `toTop()`: `node tools/test-jump.cjs` (1 min).
    Heights of operatives in 3D: `src/shared/heights.js`; sizes of equipment: `PLEQ` in `src/rules/placing.js`.
    Markers, equipment and barricades placed on the map: what exists when, official conditions, heights, ladders: `src/rules/placing.js` (tables explained in

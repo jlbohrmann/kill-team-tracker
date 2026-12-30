@@ -800,7 +800,7 @@ const KW = [
     'presc',
     'Prescience points?',
     'Prescience points',
-    'Rule · Nemesis Claw',
+    'Operative ability · Nemesis Claw',
     'D3 points in the Ready step, discarded at the end of the Turning Point. Each of these uses costs 1 point and is possible once per Turning Point: Foreboding (skip an activation), Portent (ignore the damage of one Normal Dmg dice on the Visionary), Premonition (1AP: 1CP). Not while the Visionary is incapacitated.',
     'nemesis-claw',
   ],
@@ -808,7 +808,7 @@ const KW = [
     'boost',
     'BOOST(?: ZONE| actions?)?',
     'BOOST',
-    'Rule · Murderwing',
+    'Faction rule · Murderwing',
     'In Charge, Fall Back or Reposition during its activation, an operative that is not underneath Vantage terrain can be set up again horizontally within x" instead of moving a straight increment; x belongs to the move distance. BOOST actions come right after it, one per activation. BOOST ZONE: the area between the place where the BOOST began and the place where it was set up.',
     'murderwing',
   ],
@@ -816,7 +816,7 @@ const KW = [
     'damn',
     'Damnation points?',
     'Damnation points',
-    'Rule · Murderwing',
+    'Operative ability · Murderwing',
     'The Chaos Lord starts with 1. For a Boon of Damnation the D6 has to be higher than this number, then it gains 1 point. A Boon changes the damage of one attack dice by this number. With 6 points no roll is necessary.',
     'murderwing',
   ],
@@ -1182,6 +1182,7 @@ function kwFind(s, c, el, root) {
 /* marks the keywords below root. x: context of the example game */
 function kwify(root, x) {
   if (!root || !root.isConnected) return;
+  catify(root);
   if (!GLRE) glBuild();
   const c = glCtx(root, x),
     seen = new Map();

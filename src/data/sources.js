@@ -1,5 +1,6 @@
-/* data/sources: where the rules come from: version and link of every official document, second full text, date of the last check. The only place with such links */
-/* The texts of the app are our own words. Every info box names its document by the key here (srcLine). Monthly check: `python3 tools/sources.py` compares
+/* data/sources: where the rules come from: version and link of every official document, second full text, date of the last check (for the monthly check, not shown). The only place with such links */
+/* The texts of the app are our own words. Every info box names its document by the key here (srcLine);
+   the line is only shown for rules that are looked up in the Rules tab. Monthly check: `python3 tools/sources.py` compares
    this table with the current official downloads; how to go on from there: EXTENDING.md, "Sources". */
 /* second full text, for reading more; another website = another address and the last column but one, no website = url: '' */
 const WEB = { n: 'Wahapedia', url: 'https://wahapedia.ru/kill-team3/' };
@@ -78,15 +79,24 @@ const srcDay = d => new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { day:
 /* k = key in SOURCES, also with a place on the page of the second text ("core:#Fight") or on another page of the rules there ("core:killzones/#Guard") */
 function srcRef(k) {
   const [key, at = ''] = String(k).split(/:(.*)/s),
-    [t, day, file, page, chk] = SOURCES[key] || ['Official downloads', '', '', '', ''],
+    [t, day, file, page] = SOURCES[key] || ['Official downloads', '', '', '', ''],
     abs = (base, x) => (/^https?:/.test(x) ? x : base + x);
   return [
     xlnk(file ? abs(GWFILE, file) : GWDL, t + (day ? ', ' + srcDay(day) : '')),
-    chk ? 'checked ' + srcDay(chk) : '',
     WEB.url ? xlnk(abs(WEB.url, /^[^#]/.test(at) ? 'the-rules/' : page || '') + at, WEB.n) : '',
   ]
     .filter(Boolean)
     .join(' · ');
 }
-/* the last line of an info box */
-const srcLine = (...k) => `<p class="hint isrc">Source: ${k.map(srcRef).join('<br>')}</p>`;
+/* the last line of an info box. Sources are only shown in the Rules tab and in the boxes opened from there (Herbert, 29 Dec 2026): srcOn(true, f) runs f with them */
+let SRCON = false;
+function srcOn(on, f) {
+  const old = SRCON;
+  SRCON = on;
+  try {
+    return f();
+  } finally {
+    SRCON = old;
+  }
+}
+const srcLine = (...k) => (!SRCON ? '' : `<p class="hint isrc">Source: ${k.map(srcRef).join('<br>')}</p>`);

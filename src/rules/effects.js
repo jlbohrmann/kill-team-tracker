@@ -17,6 +17,8 @@ function srcOf(label) {
   if (!SRCN) {
     SRCN = {};
     const put = (n, c) => (SRCN[n.replace(/ \(\d?AP\)$/, '')] = c);
+    KW.forEach(e => catOf(e[3]) && put(e[2].replace(/ \(?x.*$/, ''), catOf(e[3])));
+    EQUIP.forEach(e => put(e[1].replace(/^\w+: | \(2x\)$/g, ''), 'E'));
     WR.forEach(r => put(r[1], 'W'));
     ['Extra Defence', 'Xenotech Shielding', 'Ambush Advantage', 'Lightning Reflexes', 'Small'].concat(NTR.map(x => x[1]), Object.values(NALG).map(x => x[1]), NBOX.map(b => b.n)).forEach(n => put(n, 'M'));
     Object.values(TD).forEach(t => {
@@ -190,8 +192,8 @@ function fxInfo(k) {
     return {
       t: 'Where effects come from',
       s: 'Colours of the active effects',
-      h: `<p>Every effect on an operative comes from one of these kinds of rules. The letter and colour are the same on the operative cards, in the active effects and in the dice helper.</p><dl class="srcl">${Object.entries(SRC)
-        .map(([c, x]) => `<dt>${srcB(c)} ${x[0]}</dt><dd>${esc(x[2])} <span class="mut">For example: ${esc(x[3])}.</span></dd>`)
+      h: `<p>Every effect on an operative comes from one of these kinds of rules. The letter and colour are the same on the operative cards, in the active effects, in the dice helper and in titles.</p><dl class="srcl">${Object.entries(SRC)
+        .map(([c, x]) => `<dt>${catL(c, x[0])}</dt><dd>${esc(x[2])} <span class="mut">For example: ${esc(x[3])}.</span></dd>`)
         .join('')}</dl><p class="hint">A dashed outline marks an effect to the operative's disadvantage. The tracker does not know distances: check conditions such as “within 3"” on the table.</p>`,
     };
   const r = k.split('|'),

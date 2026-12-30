@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v62 (2026-12-30)
+- Artifact version: `1798589634-c43b`
+- Artifact SHA-256: `755f3c6598d41599…`
+- New game resets all settings; Crit Op chosen in the first step; sources only in the Rules tab, without check dates; titles of effect categories look like the effect badges; state of placed equipment; plain minus and plus for wounds and CP; score by hand as one table; shorter free mode text
+
 ## v61 (2026-12-29)
 - Artifact version: `1798554360-412e`
 - Artifact SHA-256: `284da0529d69d1fc…`

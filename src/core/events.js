@@ -119,15 +119,13 @@ document.addEventListener('click', e => {
     case 'start':
       hideInfo();
       if (setupProblem()) return;
+      if (G) cfgNext();
       startGame();
       toTop();
       break;
     case 'newgame':
       hideInfo();
-      tutS().on = false;
-      S.g = null;
-      histClear();
-      S.view = 'setup';
+      newCfg();
       toTop();
       break;
     case 'rematch':

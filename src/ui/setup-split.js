@@ -29,7 +29,7 @@ const SSL = {
   loMax: t => 'Weapon options: ' + t + '.',
   loMiss: n => 'Weapons not selected yet: ' + n + '.',
   must: n => n + ' is missing: every kill team of this kind includes it.',
-  needCrit: 'Determine the Crit Op first: select it here in the step or in the setup.',
+  needCrit: 'Determine the Crit Op first: select it here.',
   critLab: 'Crit Op',
   critSel: 'Select…',
   badTac: (n, t) => t + ' does not match the archetypes of this kill team: ' + n + ' must select another Tac Op.',
@@ -225,6 +225,6 @@ function ssAdv() {
 function ssCritPick() {
   const C = S.cfg,
     P = PK();
-  if (C.crit || !P.crit || !P.crit.length) return '';
-  return `<div class="box"><label class="f">${SSL.critLab}<select data-f="crit"><option value="">${SSL.critSel}</option>${P.crit.map(c => `<option>${esc(c[0])}</option>`).join('')}</select></label></div>`;
+  if (!P.crit || !P.crit.length) return '';
+  return `<div class="box"><label class="f">${SSL.critLab}<span class="selib"><select data-f="crit"><option value="">${SSL.critSel}</option>${P.crit.map(c => `<option ${C.crit === c[0] ? 'selected' : ''}>${esc(c[0])}</option>`).join('')}</select>${C.crit ? ib(opKey(C.crit), C.crit + ' reveal') : ib('g|crit', 'Explain Crit Op')}</span></label></div>`;
 }

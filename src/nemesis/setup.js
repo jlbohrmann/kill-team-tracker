@@ -119,7 +119,7 @@ function nMisCard() {
     h += `<p class="sm">Campaign so far: ${hist.map(x => esc((NMIS[x.m] || { nr: '?' }).nr + ' ' + (x.r || (x.w >= 0 ? pname(x.w) + ' wins' : 'Draw')))).join(' → ')} <button class="mini" data-a="n:camp0">Reset campaign</button></p>`;
   return (
     h +
-    `${nSrc(M)}${mapOne()}</div>`
+    `${mapOne()}</div>`
   );
 }
 function renderNemSetup() {

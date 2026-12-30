@@ -41,6 +41,18 @@ const ls = {
     } catch (e) {}
   },
 };
+/* "New game": all settings as in a new app. Only the rosters remembered for each kill team (LIB) and the tutorial progress stay */
+function newCfg() {
+  const T = tutS();
+  T.on = false;
+  S = Object.assign(defS(), { tut: T });
+  OPEN.clear();
+}
+/* "Start new game" in the setup, after another game: what the setup does not show is reset (it is selected during the first steps) */
+function cfgNext() {
+  if (!lateSel()) return;
+  Object.assign(S.cfg, { crit: '', npo: [], p: [defP(0), defP(1)] });
+}
 function save() {
   ls.set(SK, S);
 }

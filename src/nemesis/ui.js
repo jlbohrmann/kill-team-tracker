@@ -33,7 +33,7 @@ function nPloyExtra() {
     G = g();
   let h = '';
   if (njo())
-    h += `<div class="pbox" style="--c:var(--npo)"><h3 style="font-size:24px">NPO datacards: ${esc(NALG[C.nalg][0])}</h3>${nDCTable(Object.keys(NPOD).filter(k => NPOD[k][0] === C.nalg))}<p class="hint">Weapons, options and rules via ⓘ. </p>${srcLine('nemo:#NPO-Datacards')}</div>`;
+    h += `<div class="pbox" style="--c:var(--npo)"><h3 style="font-size:24px">NPO datacards: ${esc(NALG[C.nalg][0])}</h3>${nDCTable(Object.keys(NPOD).filter(k => NPOD[k][0] === C.nalg))}<p class="hint">Weapons, options and rules via ⓘ.</p></div>`;
   const ns = G ? G.ops.flat().filter(o => o.nem) : [];
   if (ns.length)
     h += `<div class="pbox" style="--c:var(--tp)"><h3 style="font-size:24px">Nemesis datacards</h3>${ns
@@ -52,8 +52,7 @@ function nPloyExtra() {
 function nRulesHtml() {
   const id = nmId(),
     M = NMIS[id];
-  return `<h3>Nemesis Dossier (Kill Team: Nemesis Operatives, May 2026)</h3>${srcLine('nemo', 'ambull', 'archivist')}
- <h3>NEMESIS operatives</h3><ul>${NCORE.map(c => `<li><b>${esc(c[1])}:</b> ${esc(c[2])}</li>`).join('')}<li><b>Control:</b> replaces the APL everywhere except when spending AP, e.g. when controlling markers.</li><li><b>Activation:</b> twice per TP. As a player operative, the second time only once all other friendly operatives are expended; no more than 5AP and 12" of movement per TP in total. As an NPO via the activation cards.</li></ul>
+  return `<h3>NEMESIS operatives</h3><ul>${NCORE.map(c => `<li><b>${esc(c[1])}:</b> ${esc(c[2])}</li>`).join('')}<li><b>Control:</b> replaces the APL everywhere except when spending AP, e.g. when controlling markers.</li><li><b>Activation:</b> twice per TP. As a player operative, the second time only once all other friendly operatives are expended; no more than 5AP and 12" of movement per TP in total. As an NPO via the activation cards.</li></ul>${srcLine('nemo:#7.-Core-Rules')}
  ${
    njo()
      ? `<h3>NPOs (Joint Ops)</h3><ul><li>Initiative: you have it in TP 1, then roll off; if the NPOs win, they always take it.</li><li>NPOs gain no CP and only use their mission's gambits.</li><li>When it is the NPO team's turn, an activation card is drawn, even if all NPOs are expended. NPOs don't counteract.</li><li>Behaviour: each NPO performs the first possible action of its behaviour; if none is possible, it is expended.</li>${Object.entries(
@@ -61,10 +60,10 @@ function nRulesHtml() {
        )
          .filter(([k]) => k !== 'ARC')
          .map(([k, B]) => `<li><b>${esc(B.n)}:</b> ${esc(B.ord)} ${esc(B.acts.join(' → '))}</li>`)
-         .join('')}<li><b>Threat principle:</b> make decisions for NPOs in the way that is worst for you, otherwise randomly.</li></ul>`
+         .join('')}<li><b>Threat principle:</b> make decisions for NPOs in the way that is worst for you, otherwise randomly.</li></ul>${srcLine('nemo')}`
      : ''
  }
- <h3>Mission ${esc(M.nr)}: ${esc(M.n)}</h3><ul>${(M.rules || []).map(x => `<li><b>${esc(x[0])}:</b> ${esc(x[1])}</li>`).join('')}${(M.act || []).map(x => `<li><b>${esc(x[0])} (${x[1]}):</b> ${esc(x[2])}</li>`).join('')}<li><b>Victory:</b> ${esc(M.vic)}</li></ul>`;
+ <h3>Mission ${esc(M.nr)}: ${esc(M.n)}</h3><ul>${(M.rules || []).map(x => `<li><b>${esc(x[0])}:</b> ${esc(x[1])}</li>`).join('')}${(M.act || []).map(x => `<li><b>${esc(x[0])} (${x[1]}):</b> ${esc(x[2])}</li>`).join('')}<li><b>Victory:</b> ${esc(M.vic)}</li></ul>${nSrc(M)}`;
 }
 /* ---------- Info-Fenster ---------- */
 function nInfo(r) {
