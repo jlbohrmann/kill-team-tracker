@@ -37,7 +37,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | rules/faction-rules.js | 424 | Chapter Tactics and other faction rules that change the game |
 | rules/operative-abilities.js | 683 | Abilities of single operatives |
 | rules/team-hooks.js | 107 | The moments at which the engine asks the rules of single kill teams (hooks in src/teams/*.js). New team with rules of this kind = hooks in its own file, nothing here |
-| rules/team-rules.js | 661 | What the rules of a kill team do, written as lists instead of code: changes to the dice, gambits, buttons and reminders in an activation, unique actions |
+| rules/team-rules.js | 663 | What the rules of a kill team do, written as lists instead of code: changes to the dice, gambits, buttons and reminders in an activation, unique actions |
 | rules/last-action.js | 89 | The free action of an operative that was just incapacitated, before it is removed from the killzone |
 | rules/ops.js | 178 | Crit Ops and Tac Ops as data: mission actions, gambits, required choices, questions at the end of the Turning Point, VP |
 | rules/harm.js | 121 | What a rule does to operatives outside of an attack (Crushing Impact, Violent Demise, Flail, Poison Vents, Mines, the "Demise" ploys ...): one question for all of them |
@@ -80,7 +80,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | ui/team-list.js | 31 | List of the kill teams in the setup: favourites, teams by faction, labels Classified and Legacy |
 | ui/setup.js | 216 | Setup screen and master render |
 | core/events.js | 687 | Click and input handling |
-| dice/roller.js | 1341 | Dice roller: attack, defence, damage |
+| dice/roller.js | 1344 | Dice roller: attack, defence, damage |
 | dice/reroll.js | 269 | Re-rolls only through a rule that allows them: finds the available rules and the pop-up to choose one |
 | dice/attack.js | 386 | The guided attack inside an activation: target, attack dice, defence dice, damage (or a fight, one success at a time), one stage after the other |
 | dice/team-helpers.js | 281 | Team data in setup and dice roller |
@@ -120,6 +120,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | teams/hernkyn-yaegir.js | 463 | Hernkyn Yaegirs: datacards, ploys, equipment; Resourceful points, Dauntless Explorers, Wroughtlock Negotiation, Brazen Killer, Minefield markers, Fallen Kin marker, Bonds that Bind, Stalwart Defence |
 | teams/pathfinders.js | 451 | Pathfinders: datacards, ploys, equipment; Markerlights (tokens, what they give, target of the Shoot action), Art of War, drones, Remote Pilot, Point-Blank Fusillade. Drones, Saviour Protocols, photon grenades: rules/tau |
 | teams/xv26-stealth-battlesuits.js | 439 | XV26 Stealth Battlesuits: datacards, ploys, equipment; Kauyon, Stealth Fields, marked targets, Ambush marker, Homing Beacon, sensor package, counteracting with a Conceal order. Drones, Saviour Protocols, photon grenades: rules/tau |
+| teams/farstalker-kinband.js | 526 | Farstalker Kinband: datacards, ploys, equipment; Call the Kill, Victory Shriek, change of order (Ready step, instead of counteracting), Quick Draw, Bad-tempered, Gather, Savage Assault, Stealth Attack, Pech’ra marker |
 | core/boot.js | 38 | Start-up |
 | killzones/volkus.js | 53 | name, rules and actions, then every official map (one line per map). |
 | example/01-reference.js | 146 | Helpers, Chapter Tactics, tappable ploys and equipment of the example game |

@@ -1039,7 +1039,10 @@ function onDiceClick(a, t) {
       const fr = dFx('subh') ? 'Subterranean Horror' : rName(1, 'first'),
         first = strgOn() || fr ? 1 : 0;
       if (fr) L0.push(fr + ': the defender resolves the first attack dice.');
-      R.f = { tok: [tok(A), tok(B)], turn: first, start: first, dmg: [B.dev + (R.tal || 0), A.dev + B.rot], shock: [0, 0], log: L0, pick: null, done: false };
+      /* Vicious Duellist: each fail of the enemy inflicts 1 damage on the enemy */
+      const cut = [rVal(1, 'cut1') ? A.F : 0, rVal(0, 'cut1') ? B.F : 0];
+      cut.forEach((n, i) => n && L0.push(`${rName(1 - i, 'cut1')}: ${n} fail${n > 1 ? 's' : ''} of ${fNames()[i]}, ${n} damage to it.`));
+      R.f = { tok: [tok(A), tok(B)], turn: first, start: first, dmg: [B.dev + (R.tal || 0) + cut[0], A.dev + B.rot + cut[1]], shock: [0, 0], log: L0, pick: null, done: false };
       if (A.dev) R.f.log.push({ s: 0, k: 'dev', d: A.dev });
       if (B.dev) R.f.log.push({ s: 1, k: 'dev', d: B.dev });
       const F = R.f;

@@ -37,7 +37,7 @@ function nfireHtml() {
       h += `<p class="hint">${nvs() ? 'The Nemesis must activate twice per TP' : 'Your Nemesis activates twice per TP'}, the second time only once all other friendly operatives are expended. No more than 5AP and 12" of movement per TP in total.</p>`;
   } else if (ty === 'ca') {
     const ok = caOK(t);
-    h += `<p><b style="color:${col(t)}">${esc(pname(t))}</b> has no ready operatives left, but the other side does. <b>Counteract:</b> an expended operative with an Engage order performs a 1AP action for free (not Guard, max. 2" of movement, once per TP).${njo() ? " NPOs don't counteract." : ''}</p><div class="fcg">${ok.map(o => ffCard(t, o, actBtn(t, o, 'ca', 'Counteract'))).join('')}</div><div class="row" style="margin-top:8px"><button data-a="passca">Pass</button></div>`;
+    h += `<p><b style="color:${col(t)}">${esc(pname(t))}</b> has no ready operatives left, but the other side does. <b>Counteract:</b> an expended operative with an Engage order performs a 1AP action for free (not Guard, max. 2" of movement, once per TP).${njo() ? " NPOs don't counteract." : ''}</p><div class="fcg">${ok.map(o => ffCard(t, o, actBtn(t, o, 'ca', 'Counteract'))).join('')}</div>${hookS('caH', t)}<div class="row" style="margin-top:8px"><button data-a="passca">Pass</button></div>`;
   }
   h += `<details class="sm" style="margin-top:8px"><summary>Special case</summary><p class="hint">If the sequence gets stuck, you can end the Firefight phase. All remaining operatives then count as expended.</p><button class="warn" data-a="n:fend">End Firefight phase</button></details>`;
   return h + nMisBox();
