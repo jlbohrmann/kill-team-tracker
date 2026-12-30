@@ -77,9 +77,9 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | ui/side-panels.js | 303 | Operatives, scoring, ploys and rules tabs; objective marker states |
 | ui/loadouts.js | 168 | Weapon options of the operatives in the selection (table lo in src/teams), and does the kill team follow its selection rules? |
 | ui/npo-loadouts.js | 104 | Weapons of the NPOs: which datacard allows what (lo in NPOW, table NLO), how many of them can have a special weapon, the choice in the setup and for reinforcements |
-| ui/team-list.js | 31 | List of the kill teams in the setup: favourites, teams by faction, labels Classified and Legacy |
+| ui/team-list.js | 48 | List of the kill teams in the setup: teams by faction, filter, favourites, labels Classified and Legacy |
 | ui/setup.js | 216 | Setup screen and master render |
-| core/events.js | 687 | Click and input handling |
+| core/events.js | 690 | Click and input handling |
 | dice/roller.js | 1344 | Dice roller: attack, defence, damage |
 | dice/reroll.js | 269 | Re-rolls only through a rule that allows them: finds the available rules and the pop-up to choose one |
 | dice/attack.js | 386 | The guided attack inside an activation: target, attack dice, defence dice, damage (or a fight, one success at a time), one stage after the other |

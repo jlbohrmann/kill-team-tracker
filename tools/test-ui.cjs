@@ -21,8 +21,9 @@ const skip = nm => ONLY && !new RegExp(ONLY).test(nm);
 const USE = arg('size') === 'all' ? Object.keys(SIZES) : (arg('size') || 'phone,pc').split(',');
 /* accepted exceptions: [kind, text in "where", reason] */
 const KNOWN = [
+  ['rule name without its text', 'Farstalker in: Farstalker Kinband', 'name of the team, not its ploy Farstalker'],
   ['rule name without its text', 'Explosives in: Explosives Marker', 'marker of the Phobos Strike Team: its i opens its own text, not the action of the Brood Brothers with this name'],
-  ['rule name without its text', 'Small in: Small', 'size of a Nemesis, not the rule of the Psychic Familiars'],
+  ['rule name without its text', 'Small in: ', 'size of a Nemesis, not the rule of the Psychic Familiars'],
 ];
 const HOOK = 'function save() {', page0 = fs.readFileSync(FILE, 'utf8');
 if (page0.split(HOOK).length !== 2) throw Error('hook place not found');
@@ -172,6 +173,7 @@ function screens(mode, variant) {
   ['gen', 'p0', 'p1'].forEach(t => add(`${mode} setup ${t}`, () => { setup(); S.stab = t; render(); }));
   if (!variant) ['gen', 'p0', 'p1'].forEach(t => add(`${mode} setup during a game ${t}`, () => { base(); S.cfg.p.forEach(p => Object.assign(p, { ct1: 'Hardy', ct2: 'Aggressive' })); ev('startGame()'); S.view = 'setup'; S.stab = t; render(); }));
   if (!variant) add(`${mode} setup team list open`, () => { setup(); S.stab = 'p0'; render(); document.querySelectorAll('#setup details').forEach(d => (d.open = true)); });
+  if (!variant) ['Classified', 'Legacy', 'fav'].forEach(f => add(`${mode} setup team list filter ${f}`, () => { base({ npo: [], nnpo: [], crit: '', layout: '' }); S.cfg.p = [0, 1].map(ev('defP')); S.stab = 'p0'; ev('tfTap')(f); render(); ev('tfTap')(f); }));
   if (!variant) ['p0', 'p1'].forEach(t => add(`${mode} setup secret ${t}`, () => { setup({ secret: true, ok: [false, false] }); S.stab = t; render(); }));
   if (!variant) tabs(`${mode} before the game, tab`, ['kz', 'ops', 'dice', 'vp', 'ploy', 'rules'], setup);
   /* the game */

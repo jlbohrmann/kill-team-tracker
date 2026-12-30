@@ -365,6 +365,9 @@ document.addEventListener('click', e => {
     case 'pickteam':
       setTeam(+t.dataset.i, C.p[+t.dataset.i].team === t.dataset.k ? '' : t.dataset.k);
       break;
+    case 'tfil':
+      tfTap(t.dataset.v);
+      break;
     case 'fav':
       favTap(t.dataset.k);
       break;
