@@ -209,7 +209,7 @@ const AOD = 'angel-of-death', PM = 'plague-marines', GO = 'goremonger', SA = 'sa
           const at = `${tpl}, ${ord === 'C' ? 'Conceal' : 'Engage'}, enemy within control range: ${cr ? 'yes' : 'no'}: `, h = k => can.includes(k);
           const yes = say.split(', but not')[0];
           if (ord === 'C') {
-            if (!/^(wffw|dwhe|hybl|wyst|bbkn)$/.test(tpl)) ok(!h('chg'), at + 'Charge is offered'); // Fenrisian Wolf, Headtaker, Bladekyn, Talon, Knife Fighter: own rules
+            if (!/^(wffw|dwhe|hybl|wyst|bbkn|fkst)$/.test(tpl)) ok(!h('chg'), at + 'Charge is offered'); // Fenrisian Wolf, Headtaker, Bladekyn, Talon, Knife Fighter, Stalker: own rules
             if (!silent) ok(!h('sht'), at + 'Shoot is offered without a Silent weapon');
           }
           if (ranged && !cr) ok(h('sht') === (ord === 'E' || silent > 0) || ord === 'E', at + 'Shoot with a Silent weapon');

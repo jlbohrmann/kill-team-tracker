@@ -148,6 +148,7 @@ function glPick(n, c, el, root, before, after) {
     f = l.filter(x => x.any || (x.team ? c.teams.includes(x.team) : x.op ? x.pack === c.pack && c.ops.includes(x.op) : x.own ? x.nm === c.nm : x.ms ? x.ms === c.ms : (x.nem && c.nem) || (x.pve && c.pve)));
     /* part of a longer name: Intercessor Grenadier, Sanctifier Cherub, Assault Intercessor */
     if (f.some(x => x.team) && (/(Intercessor|Sanctifier|Marine|Cult) $/.test(before) || (/^cdx/.test(f[0].k) && /^( [A-Z]|-)/.test(after)))) return '';
+    if (n === 'Farstalker' && /^ Kinband/i.test(after)) return ''; // the team, not its ploy
     if (n === 'Flail' && /^ of/.test(after)) return '';
     if (/^(Defence|Offence)$/.test(n) && /^( (dice|\d)|\/)/.test(after)) return '';
     if (n === 'Guardian' && !/[Bb]ehaviour/.test((el.parentElement || el).textContent)) return '';

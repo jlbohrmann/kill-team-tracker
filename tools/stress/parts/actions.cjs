@@ -793,9 +793,9 @@ const RULES = [
         const hid = (await s.run('range')).far;
         for (const [n, , l] of own) {
           /* the card only points to the faction rule (Markerlights), or the free move is impossible there (Gather) */
-          const f = /^(Markerlight|Gather)$/.test(n) ? l.concat('near') : l;
+          const f = /^(Markerlight|Gather)$/.test(n) && o.k !== 'pfsl' ? l.concat('near') : l;
           if (n === 'Stealth Attack') {
-            s.is([free1(r.far, n) === '', free1(hid, n) === ''], [false, true], `${o.n}: ${n}, possible with an Engage order and with a Conceal order`);
+            s.is([say(r.far, n) === '', say(hid, n) === ''], [false, true], `${o.n}: ${n}, possible with an Engage order and with a Conceal order`);
             continue;
           }
           s.is((/BOOST/.test(say(r.near, n)) ? '' : say(r.near, n)) === '', !f.includes('near') || n === 'Mind Control', `${o.n}: ${n}, possible with an enemy within control range`);

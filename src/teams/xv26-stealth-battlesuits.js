@@ -9,7 +9,7 @@ const XVBC = [
   ],
   XVFI = ['Fists', 'M', 3, 4, 3, 4, ''],
   XVRAM = ['Ram', 'M', 3, 5, 2, 3, ''],
-  XVML = ['Markerlight', 'An enemy operative is marked while it is a valid target for this operative, or visible to it and within 2" of your Ambush marker, also when this operative is not active. When your operatives shoot a marked operative, their ranged weapons have Severe.'];
+  XVML = ['Markerlight', 'An enemy operative is marked while it is a valid target for this operative, or visible to it and within 2" of your marker of Prepare Ambush, also when this operative is not active. When your operatives shoot a marked operative, their ranged weapons have Severe.'];
 /* a battlesuit with a burst cannon or a fusion blaster: no more than two fusion blasters in the kill team */
 const xvOp = (k, n, ab, x, more) =>
   Object.assign({ k, n: 'XV26 ' + n, apl: 3, mv: 6, sv: 3, w: 12, base: 32, wp: XVBC.concat(XVFB, more || [], x && x.lead ? [] : [XVFI]), lo: [[['Burst cannon', 'Fusion blaster']]], ab }, x);
