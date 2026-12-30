@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v66 (2026-12-30)
+- Artifact version: `1798634620-bf74`
+- Artifact SHA-256: `5cc48c30804a76a5…`
+- Four new kill teams: Brood Brothers, Wyrmblade, Hearthkyn Salvagers, Hernkyn Yaegirs, with their faction rules in the game sequence. Corrected for all teams: changes of the Dmg stats count before rules that lower the damage of an attack dice; improvements of cover saves by Vantage no longer added up or cancelled wrongly
+
 ## v65 (2026-12-30)
 - Artifact version: `1798630684-1eb9`
 - Artifact SHA-256: `68ac349a851cc128…`
