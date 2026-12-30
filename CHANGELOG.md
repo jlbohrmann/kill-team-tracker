@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v67 (2026-12-30)
+- Artifact version: `1798636148-4773`
+- Artifact SHA-256: `0be696b338fca70f…`
+- Three new kill teams: Pathfinders, XV26 Stealth Battlesuits and Farstalker Kinband, with their faction rules in the game sequence. Names that several teams share (Hardy) open the rule of the right team
+
 ## v66 (2026-12-30)
 - Artifact version: `1798634620-bf74`
 - Artifact SHA-256: `5cc48c30804a76a5…`
