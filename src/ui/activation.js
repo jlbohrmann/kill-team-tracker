@@ -141,8 +141,8 @@ function uaPickHtml(a, o) {
 const MOM = {};
 const momOf = (s, n) => (MOM[(S.cfg.p[s] || {}).team] || {})[n];
 /* A ploy for an attack names the faction keyword: the operative it is for must belong to the kill team (no Nemesis, no NPO) */
-const momFor = M => {
-  const o = dOp(M.by === 'a' ? 0 : M.by === 'd' ? 1 : atkVictimSide());
+const momFor = (M, s) => {
+  const o = dOp(M.by === 'a' ? 0 : M.by === 'd' ? 1 : M.by === 'e' ? (g().act.s === s ? 0 : 1) : atkVictimSide());
   return !o || isTeamOp(o);
 };
 const caPloy = (s, x) => (momOf(s, x.n) || {}).at === 'ca';
@@ -180,19 +180,19 @@ function ployWhen(s, x) {
     return M.if ? M.if(a, o) : '';
   }
   const t = a.atk;
-  if (!t || (M.by === 'a' && !own) || (M.by === 'd' && (own || D().ds !== s)) || (M.m && M.m !== (t.k === 'fgt' ? 'f' : 's'))) return w || 'During an attack';
-  if (!momFor(M)) return 'Not for a Nemesis';
+  if (!t || (M.by === 'a' && !own) || (M.by === 'd' && (own || D().ds !== s)) || (M.by === 'e' && !own && (D().ds !== s || t.k !== 'fgt')) || (M.m && M.m !== (t.k === 'fgt' ? 'f' : 's'))) return w || 'During an attack';
+  if (!momFor(M, s)) return 'Not for a Nemesis';
   /* resolved by hand in the Dice tab: the stage is not known */
   if (t.hand) return /^roll2$/.test(M.at) && M.if ? M.if(a, o) : '';
   if (!M.at.split(' ').includes(t.st)) return w || 'At another moment of the attack';
-  return M.if ? M.if(a, o) : '';
+  return M.if ? M.if(a, o, s) : '';
 }
 /* ---------- question "use it or pass?" at the right moment of an attack; one at a time ---------- */
 /* abilities that ignore the damage of one attack dice, once per battle: k = their box in the free dice helper (D().opt[side]),
    if = does the operative still have it, num = damage it can ignore (atkNum), f = where a fight notes that it was used */
 const ABRX = [
   { k: 'ih', n: side => abIh(side), if: o => !!IHN[o.tpl] && !o.ihU, num: 'normal', f: 'ihs' },
-  { k: 'bru', n: () => 'Bruiser', if: o => o.tpl === 'dkbr' && !tokUsed(o, 'bruis') && D().mode === 'fight', num: 'normal', f: 'bru', per: 'Turning Point' },
+  { k: 'bru', n: side => bruName(side), if: o => !!BRUS[o.tpl] && !tokUsed(o, BRUS[o.tpl][1]) && D().mode === 'fight', num: 'normal', f: 'bru', per: 'Turning Point' },
   { k: 'shd', n: () => 'Shielded', if: o => nemHas(o, 'shielded') && !o.shdU, num: 'any', f: 'shd' },
 ];
 function abRx(t) {
@@ -219,7 +219,7 @@ function rxPloys(G, t) {
     );
 }
 /* the damage prompts only make sense for the side that suffers it */
-const rxFits = (s, n) => momFor(momOf(s, n)) && (!/res|strike/.test(momOf(s, n).at) || (s === atkVictim()) !== !!momOf(s, n).out);
+const rxFits = (s, n) => momFor(momOf(s, n), s) && (!/res|strike/.test(momOf(s, n).at) || (s === atkVictim()) !== !!momOf(s, n).out);
 function rxHtml() {
   const q = rxList()[0];
   if (!q) return '';
@@ -323,19 +323,19 @@ function incScan() {
         return void delete o.iq;
       }
       if (o.iq) return;
-      if (G.iqv && G.step === 'fire' && medAsk(s, o)) return void (o.iq = 1);
+      if (G.iqv && (G.step === 'fire' || G.act) && medAsk(s, o)) return void (o.iq = 1);
       o.iq = 1;
       if (G.iqv) q.push([s, o]);
     }),
   );
   G.iqv = 1; // games saved before this version: nobody is asked about earlier losses
   q.forEach(([s, o]) => lstGone(o));
-  if (G.step !== 'fire') return q.forEach(([s, o]) => tmRun('inc', s, o));
+  if (G.step !== 'fire' && !G.act) return q.forEach(([s, o]) => tmRun('inc', s, o));
   q.forEach(([s, o]) => {
     if (s < 2 && !gbNpo(s)) lastScan(s, o);
     if (o.tok && o.tok.carry) abPend('carry', s, o.id, `${o.name} is incapacitated and carried a marker. ${pname(s)} places the marker within its control range before the operative is removed.`);
     if (nemHas(o, 'violent')) harmAsk('blow', s, o, { txt: o.name + ' is incapacitated.' });
-    if (s > 1 || gbNpo(s) || !isTeamOp(o)) return;
+    if (s > 1 || gbNpo(s) || !isTeamOp(o) || G.step !== 'fire') return;
     S.cfg.p[s].ploys.forEach(x => {
       const M = momOf(s, x.n);
       if (!M || M.at !== 'inc' || x.t !== 'F' || G.used[s][x.id] || G.cp[s] < (freeP(s, x) ? 0 : +x.c) || (M.op && !M.op(o, s)) || (G.pend || []).some(p => p.n === x.n)) return;

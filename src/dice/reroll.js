@@ -12,7 +12,7 @@ const rrSide = grp => (grp === 'a' ? 0 : 1);
 function rrPl(grp) {
   const s = rrSide(grp) ? D().ds : D().as,
     a = g() && g().act;
-  return s === 2 && a && a.s === 2 && a.ctrl != null ? a.ctrl : s;
+  return a && a.ctrl != null && ((s === 2 && a.s === 2) || (a.mc && !rrSide(grp))) ? a.ctrl : s;
 }
 /* the rule that forbids re-rolls of these dice: its name, or '' */
 function rrBlocked(grp) {
@@ -206,7 +206,7 @@ function rrDo(grp, m, k) {
     G.cp[s]--;
     G.used[s].cr = (G.used[s].cr || 0) + 1;
   }
-  if (/^(ard|cmb|hdr)$/.test(k) && r.id) usePloy(s, r.id);
+  if (r.id && Object.values(RRPLOY).some(x => x[0] === k)) usePloy(s, r.id);
   tmRun('rrDone', k, grp, s, dOp(rrSide(grp)));
   R.ru[grp + ':' + k] = r.how === 'val' ? l[0].v : 1;
   const old = l.map(y => y.v);

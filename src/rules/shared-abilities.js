@@ -1,7 +1,7 @@
 /* rules/shared-abilities: Abilities that several kill teams have: Medic!, remotely detonated markers, Haywire Mine, mission actions for 1 less AP, a second dice right after the first one of a Fight action */
 /* ---------- Medic!: asked before an incapacitated operative is removed ---------- */
 /* operative with the ability: { w wounds that remain, or d3: 1 = D3;   where it has another name: n, tok = its token and key in APE, r = where the other one has to be, to = where the Dash ends } */
-const MEDK = { dkmd: { w: 1 }, phhe: { d3: 1 } };
+const MEDK = { dkmd: { w: 1 }, phhe: { d3: 1 }, hsmd: { w: 1 }, bbmd: { w: 1 } };
 const medK = o => (o && MEDK[o.tpl] && MEDK[o.tpl].tok) || 'medic';
 function medAsk(s, o) {
   const m = s < 2 && !gbNpo(s) && isTeamOp(o) && !o.mdNo && !MEDK[o.tpl] && ownOps(s).find(x => MEDK[x.tpl] && !tokUsed(x, medK(x)));

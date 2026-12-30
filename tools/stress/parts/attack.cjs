@@ -13,7 +13,7 @@ const TACTICS = ['Aggressive', 'Dueller', 'Resolute', 'Stealthy', 'Mobile', 'Har
 const ALIAS = { 'Sanctification Orbs': 'Doused' };
 const ACTN = { chg: 'Charge', rep: 'Reposition', dash: 'Dash' };
 
-const teams = ['angel-of-death', 'plague-marines', 'goremonger', 'sanctifiers', 'raveners', 'death-korps', 'tempestus-aquilons', 'vespid-stingwings', 'deathwatch', 'legion-of-the-damned', 'phobos-strike-team', 'scout-squad', 'wolf-scouts', 'legionary', 'nemesis-claw', 'murderwing', 'warpcoven', 'canoptek-circle', 'hierotek-circle'];
+const teams = ['angel-of-death', 'plague-marines', 'goremonger', 'sanctifiers', 'raveners', 'death-korps', 'tempestus-aquilons', 'vespid-stingwings', 'deathwatch', 'legion-of-the-damned', 'phobos-strike-team', 'scout-squad', 'wolf-scouts', 'legionary', 'nemesis-claw', 'murderwing', 'warpcoven', 'canoptek-circle', 'hierotek-circle', 'hernkyn-yaegir', 'hearthkyn-salvager', 'wyrmblade', 'brood-brother'];
 /* teams that are added later: one part for all of them together, found when the page is open (add their names above to play them side by side) */
 module.exports.parts = teams.concat('').map(team => ({
   name: 'attack ' + (team || 'other teams'),
@@ -152,7 +152,7 @@ async function duel(t, app, x) {
         if (o.miracle) L.push(['miracle', '']);
         if (a.dead !== o.dead) L.push(['incapacitated', `${n} is ${a.dead ? '' : 'not '}incapacitated with ${a.w} wounds`]);
         if (o.dead) return;
-        const dif = [...new Set(Object.keys(a.tok).concat(Object.keys(o.tok)))].find(k => !a.tok[k] !== !o.tok[k]);
+        const dif = [...new Set(Object.keys(a.tok).concat(Object.keys(o.tok)))].find(k => !a.tok[k] !== !o.tok[k] && !(k === 'hsgt' && g.pend.length)); // Grudge: once it is settled that the operative is incapacitated
         if (dif) L.push([dif + (me.key === foe.key && o.tok[dif] ? '.mirror' : ''), `tokens of ${n}: ${keys(a.tok)} instead of ${keys(o.tok)}`]);
         if (a.minus.slice().sort().join() !== o.minus.slice().sort().join()) L.push(['stun', `APL −1 of ${n}: ${a.minus.join() || 'none'} instead of ${o.minus.join() || 'none'}`]);
         if (a.gore != null && a.gore !== o.gore) L.push(['gore', `Gore Tank of ${n}: level ${a.gore} instead of ${o.gore}`]);

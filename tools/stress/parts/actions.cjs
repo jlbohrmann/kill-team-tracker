@@ -28,13 +28,15 @@ const hidden = (x, n) => x.under && !/^(Burrow|Toxic Lunge)$/.test(n);
 /* operatives with a list of actions: Aquilon Servo-sentry (Machine), Vespid Oversight Drone (Evasive Drone) */
 const ONLY = { aqss: ['dash', 'fb', 'rep', 'sht'], vsdr: ['chg', 'dash', 'fb', 'fgt', 'rep', 'Aerial Guidance'], wffw: ['chg', 'dash', 'fb', 'fgt', 'rep'] };
 /* operatives that can perform Charge with a Conceal order */
-const SLY = ['dwhe', 'wffw'];
+const SLY = ['dwhe', 'wffw', 'hybl', 'wyst', 'bbkn'];
 /* further actions of the core rules on the datacard */
 const MORE = { dwma: [['Guard', '1AP']], phma: [['Guard', '1AP']], wffr: [['Guard', '1AP']] };
 /* a unique action can have a button for each of its choices (Hunter's Senses: Severe) */
 const same = (k, n) => /^unique:/.test(k) && [k.slice(7), k.slice(7).replace(/(: | \(|, ).*$/, '')].some(y => D.norm(y) === D.norm(n));
 /* conditions of single actions that the walk through the actions does not follow */
 const OWN = /nobody is wounded|no suitable operative|marker is in the killzone|already in use|once per battle|once per Turning Point|right after a BOOST|not when counteracting|only wholly within your STORM|already performed|no uses left|not in the first Turning Point|nobody that can regain wounds|one unique action of the Cryptek/;
+/* unique actions and other actions that exclude each other in one activation */
+const UNOT = { Explosives: ['chg', 'dash', 'fb'] };
 const never = (x, k) => (ONLY[x.op.k] && !ONLY[x.op.k].includes(k) ? 'not one of its actions' : '');
 /* Astartes. op = only these operatives; once = not two Shoot or Fight actions in Turning Point 1 (Pyromortis);
    ca = these counteract regardless of their order (without it: all of them); two = a second, different action when they counteract, but not Fight and Shoot */
@@ -68,10 +70,11 @@ function may(x, k, cost) {
   if (no) return no;
   const n = a => x.done.filter(y => y === a).length,
     ast = astartes(x.team, x.op.k),
-    twice = (x.op.k === 'aqss' && !x.counter && k === 'sht') || (x.team === 'raveners' && !x.counter && k === 'fgt') || (ast && !ast.once && !x.counter && ((k === 'sht' && n('fgt') < 2) || (k === 'fgt' && n('sht') < 2))),
+    twice = (/^(aqss|wyke)$/.test(x.op.k) && !x.counter && k === 'sht') || (x.op.k === 'wylo' && !x.counter && k === 'fgt') || (x.op.k === 'bbpr' && !x.counter && ((k === 'sht' && n('fgt') < 2) || (k === 'fgt' && n('sht') < 2))) || (x.team === 'raveners' && !x.counter && k === 'fgt') || (ast && !ast.once && !x.counter && ((k === 'sht' && n('fgt') < 2) || (k === 'fgt' && n('sht') < 2))),
     again = k === 'fgt' && castigates(x),
-    c = k === 'fb' && x.team === AoD && x.tactics.includes('Mobile') ? cost.fb - 1 : k === 'fb' && /^hk(ac|re)$/.test(x.op.k) ? cost.fb - 1 : again ? 0 : cost[k];
+    c = k === 'fb' && x.team === AoD && x.tactics.includes('Mobile') ? cost.fb - 1 : k === 'fb' && /^(hk(ac|re)|bbfa)$/.test(x.op.k) ? cost.fb - 1 : again ? 0 : cost[k];
   if (hidden(x, k)) return 'underground';
+  if (x.used.some(u => (UNOT[u] || []).includes(k))) return 'not in the same activation';
   if (x.counter && x.used.includes('Burrow') && MISSION.includes(k)) return 'Burrow was free';
   if (x.counter) {
     if (x.n && !second2(x, k)) return 'one action per counteraction';
@@ -86,7 +89,8 @@ function may(x, k, cost) {
   if (k === 'chg' && x.order === 'Conceal' && !SLY.includes(x.op.k) && !x.used.includes('Call the Storm') && !(x.op.k === 'rvtr' && x.used.includes('Burrow'))) return 'Conceal order';
   if (k === 'pick' && x.carry) return 'already carries a marker';
   if (k === 'place' && !x.carry) return 'carries no marker';
-  if (k === 'sht' && !weapons(x).length) return 'no weapon can be used';
+  /* the Sapper has grenades of its own */
+  if (k === 'sht' && !weapons(x).length && !(x.op.k === 'bbsa' && x.order === 'Engage')) return 'no weapon can be used';
   return '';
 }
 /* Astartes: two Shoot actions in one activation. one = one of them has to use such a weapon; once = the same weapon of this kind only in one of
@@ -118,14 +122,14 @@ function second(x, w, y) {
 /* actions of equipment: [name, AP, what has to be selected in the setup, operatives that cannot perform it]. How often a kill team can perform
    them in a battle or Turning Point: status.cjs. The Cherub has no unique action but its own; Ammo Resupply is a mission action */
 const GEAR = [
-  ['Stun Grenade', '1AP', 'stun', ['cher', 'aqss', 'vsdr', 'wffw', 'hkac', 'hkre']],
-  ['Smoke Grenade', '1AP', 'smoke', ['cher', 'aqss', 'vsdr', 'wffw', 'hkac', 'hkre']],
+  ['Stun Grenade', '1AP', 'stun', ['cher', 'aqss', 'vsdr', 'wffw', 'hkac', 'hkre', 'bbpa', 'bbfa']],
+  ['Smoke Grenade', '1AP', 'smoke', ['cher', 'aqss', 'vsdr', 'wffw', 'hkac', 'hkre', 'bbpa', 'bbfa']],
   ['Ammo Resupply', '0AP', 'ammo', []],
-  ['Move with Barricade', '1AP', 'pbar', ['cher', 'aqss', 'vsdr', 'wffw', 'hkac', 'hkre']],
+  ['Move with Barricade', '1AP', 'pbar', ['cher', 'aqss', 'vsdr', 'wffw', 'hkac', 'hkre', 'bbpa', 'bbfa']],
   ['Sanctification Orb', '1AP', 'f:Sanctification Orbs', ['cher', 'dca', 'mira'], SA],
 ];
 /* the same for a unique action u: [name, AP] */
-const AS = { Flail: ['fgt'], 'Dash and Spray': ['dash', 'sht'], 'Move with Barricade': ['rep'], 'Skytorch Assault': ['rep', 'sht'] }; // counts as / contains these actions
+const AS = { Flail: ['fgt'], 'Dash and Spray': ['dash', 'sht'], 'Move with Barricade': ['rep'], 'Skytorch Assault': ['rep', 'sht'], Assassinate: ['chg', 'fgt'] }; // counts as / contains these actions
 function mayUnique(x, u, cost) {
   if (x.used.includes(u[0])) return 'action restrictions';
   if (hidden(x, u[0])) return 'underground';
@@ -139,6 +143,8 @@ function mayUnique(x, u, cost) {
   if (x.counter && x.n && !second2(x, u[0])) return 'one action per counteraction';
   if (x.counter && u[1] !== 1) return 'not a 1AP action';
   if (/Flail|Spray|Carving Blow|Shriek|Geomantic Disturbance/.test(u[0]) && x.order === 'Conceal') return 'Conceal order';
+  if (u[0] === 'Assassinate' && x.order === 'Engage') return 'Engage order';
+  if ((UNOT[u[0]] || []).some(k => x.done.includes(k))) return 'not in the same activation';
   if (u[0] === 'Guard' && x.order === 'Conceal' && !/^(wffr|phma)$/.test(x.op.k)) return 'Conceal order';
   for (const k of AS[u[0]] || []) {
     const why = may(Object.assign({}, x, { spent: 0 }), k, cost);
@@ -220,7 +226,7 @@ function did(x, w, k, ap) {
     if (x.counter && !ap) x.n--; // free, besides the action of the counteraction
   }
   x.done.push(...(AS[u] || []));
-  if (u === 'Trained Assassin') x.order = x.order === 'Engage' ? 'Conceal' : 'Engage';
+  if (/^(Trained Assassin|Into Shadow)$/.test(u)) x.order = x.order === 'Engage' ? 'Conceal' : 'Engage';
 }
 /* compares the action buttons with the rules; returns the actions that are possible */
 function compare(t, w, x, got) {
@@ -250,7 +256,7 @@ function compare(t, w, x, got) {
     else if (why && !off) t.find('actions.allowed.' + k, `${said}: ${NAME[k]} is offered, but the rules forbid it (${why})`, why);
     else if (!why) {
       open.push(k);
-      const want = x.counter ? null : k === 'fb' && w.team === AoD && w.tactics.includes('Mobile') ? w.cost.fb - 1 : k === 'fb' && /^hk(ac|re)$/.test(x.op.k) ? w.cost.fb - 1 : k === 'fgt' && castigates(x) ? 0 : w.cost[k];
+      const want = x.counter ? null : k === 'fb' && w.team === AoD && w.tactics.includes('Mobile') ? w.cost.fb - 1 : k === 'fb' && /^(hk(ac|re)|bbfa)$/.test(x.op.k) ? w.cost.fb - 1 : k === 'fgt' && castigates(x) ? 0 : w.cost[k];
       if (want !== null) t.check(c === want, 'actions.cost.' + k, () => `${said}: ${NAME[k]} costs ${c}AP instead of ${want}AP`);
     }
   });
@@ -375,7 +381,7 @@ const RULES = [
       if (/^(Rally the Flock|Stealth Relocation)$/.test(n)) continue; // not in the first Turning Point
       await s.meet([x.key, x.ops[0].k], [x.key === PM ? AoD : PM, x.key === PM ? 'iw' : 'icon'], { ploys: [[n], []] });
       const st = await s.run('state');
-      if (st.log.some(l => /Cast the Runes.*1CP gained/.test(l))) st.cp[0]--;
+      if (st.log.some(l => /(Cast the Runes|Well Supplied).*1CP gained/.test(l))) st.cp[0]--;
       s.is([st.cp[0], st.cp[1]], [2, 3], `CP after ${n} (${ty})`);
       s.ok((await s.run('ployState', 0, n)).used, n + ' is not marked as used');
     }
@@ -676,13 +682,13 @@ const RULES = [
       const game = { teams: [x.key, x.key === PM ? AoD : PM] },
         key = n => (D.card(x, n) || {}).k,
         most = Object.fromEntries(Object.entries(f.most).map(([n, v]) => [key(n), v])),
-        good = D.rosters(x)[0],
+        good = D.legal(x),
         leaders = f.free ? [] : f.pick[0][1].map(key), // free: no leader is required
         pick = l => s.run('pickTeam', game, 0, l),
         ok = await pick(good),
         bare = ok.hint; // hints that have nothing to do with the operatives
       s.is(ok.n.slice().sort(), good.slice().sort(), x.name + ': a legal kill team');
-      s.ok(!/leader|normally fields/i.test(bare), `${x.name}, a legal kill team: ${bare}`);
+      s.ok(!/leader|normally fields/i.test(bare.replace(/Weapons not selected yet.*/, '')), `${x.name}, a legal kill team: ${bare}`);
       s.ok((await pick(good.slice(0, -1))).hint !== bare, `${x.name}, one operative too few: no hint`);
       if (!f.free) s.ok(/leader/i.test((await pick(good.filter(k => !leaders.includes(k)))).hint), `${x.name}, no leader: no hint`);
       if (leaders.length > 1) s.ok(/leader/i.test((await pick(leaders.concat(good.filter(k => !leaders.includes(k))).slice(0, good.length))).hint), `${x.name}, ${leaders.length} leaders: no hint`);
@@ -765,13 +771,14 @@ const RULES = [
         const card = cards.find(c => (D.card(x, c.n) || {}).k === o.k),
           own = (card ? card.act : []).concat(gear.filter(g => !g[3].includes(o.k) && may(g[0])).map(g => [g[0], g[1], ['near']])),
           say = (l, n) => l[Object.keys(l).find(k => same(k, n))],
-          free1 = (l, n) => (/no suitable operative|nobody is wounded|nobody that can regain wounds|not in the first Turning Point|right after a BOOST/.test(say(l, n)) ? '' : say(l, n)); // nobody has lost wounds; Turning Point 1; no BOOST
+          free1 = (l, n) => (/no suitable operative|nobody is wounded|nobody that can regain wounds|not in the first Turning Point|right after a BOOST|only with a Conceal order/.test(say(l, n)) ? '' : say(l, n)); // nobody has lost wounds; Turning Point 1; no BOOST; Assassinate
         await s.run('put', s.a, { order: 'Conceal' });
         const hid = (await s.run('range')).far;
         for (const [n, , f] of own) {
-          s.is((/BOOST/.test(say(r.near, n)) ? '' : say(r.near, n)) === '', !f.includes('near'), `${o.n}: ${n}, possible with an enemy within control range`);
-          s.is(free1(r.far, n), '', `${o.n}: ${n} without one`);
-          s.is(free1(hid, n) === '', !f.includes('hidden'), `${o.n}: ${n}, possible with a Conceal order`);
+          s.is((/BOOST/.test(say(r.near, n)) ? '' : say(r.near, n)) === '', !f.includes('near') || n === 'Mind Control', `${o.n}: ${n}, possible with an enemy within control range`);
+          if (f.includes('enemy')) s.ok(/only with an enemy/.test(r.far && say(r.far, n)), `${o.n}: ${n} without an enemy within control range`);
+          else s.is(free1(r.far, n), '', `${o.n}: ${n} without one`);
+          if (!f.includes('enemy')) s.is(free1(hid, n) === '', !f.includes('hidden'), `${o.n}: ${n}, possible with a Conceal order`);
         }
       }
     }
@@ -1051,7 +1058,7 @@ const RULES = [
     await s.run('start', { pack: 'prelim', teams: [AoD, PM] }, 'pre-setup', {});
     for (const [i, n] of ['Secure', 'Loot', 'Transmission'].entries()) {
       await s.run('d3', i + 1);
-      s.ok((await s.run('text', '#step')).includes('Selected: ' + n), `a ${i + 1} does not select ${n}`);
+      s.is((await s.run('text', '#step [data-k=crit].on')).trim(), n, `a ${i + 1} does not select ${n}`);
     }
   }],
   ['gambits', 'Strategic gambits: the player with the initiative begins, then they alternate; two passes in a row end the step; the same in every Turning Point', async s => {

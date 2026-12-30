@@ -11,6 +11,8 @@ const { EFFECTS, ALWAYS } = require('../effects.cjs'),
   { norm } = require('../duel.cjs');
 
 const TEXT = {
+  'hearthkyn-salvager': { 'Climbing Rigs': 'movement on the table; the text of the equipment' },
+  'brood-brother': { Pervasive: 'climbing on the table; a note in every activation', 'Cult Icon': 'control of markers, decided on the table; the text on the datacard' },
   'canoptek-circle': {
     'Cryptogravitic Repulsion': 'movement on the table; a note in every enemy activation',
     Steadfast: 'control of markers, decided on the table; a note in its activation',
@@ -80,6 +82,9 @@ const TEXT = {
 };
 /* official token -> its name in the tracker, when it is another one */
 const TOKENS = {
+  'hearthkyn-salvager': { 'Grudge tokens (Values 1 & 2)': 'Grudge', 'Utility Grenade marker': 'Utility Grenade Marker 1' },
+  'hernkyn-yaegir': { 'Resourceful points (Values 1 & 2)': 'Resourceful points', 'HY-Pex Mine marker': 'Minefield Marker 1', 'Minefield marker': 'Minefield Marker 1' },
+  'brood-brother': { 'Crossfire Tokens (Values 1 & 2)': 'Crossfire', 'Medic Token': 'Medic!' },
   'hierotek-circle': { 'Multidimensional Vision Token': 'Multi-dimensional Vision' },
   'canoptek-circle': { 'Obelisk Node marker': 'Obelisk Node marker 1', 'Obelisk Node Matrix template': 'Within the Matrix', 'Awakened Obelisk Node token': 'Awakened Obelisk Nodes' },
   'nemesis-claw': { 'Poison Objective token': 'Poison Objective Token 1' },

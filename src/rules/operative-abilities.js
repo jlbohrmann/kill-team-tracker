@@ -10,6 +10,7 @@ function uaInfo(k) {
 }
 function uaWhy(a, o, k) {
   if (stopped(a, 'ua:' + k)) return STOP;
+  if (lastWhy(a, 'ua:' + k)) return lastWhy(a, 'ua:' + k);
   if (o.ug && !/^(bur|lun)$/.test(k)) return UGWHY;
   if (rvUaWhy(a, o, k)) return rvUaWhy(a, o, k);
   const tm = tmActWhy(a, o, 'ua:' + k);
@@ -123,7 +124,10 @@ function dragHtml(X) {
 /* the ability that ignores one Normal Dmg attack dice, by its operative */
 const abIh = side => fmN(side, 'ih') || IHN[(dOp(side) || {}).tpl] || 'Iron Halo';
 /* operatives that survive once per battle with 1 wound: [name of the rule, what else it does] */
-const MIRK = { mira: ['Miracle', ' and can perform a free Dash or Fall Back (max. 3")'], wfpl: ['Grizzled Veteran', ''] };
+const MIRK = { mira: ['Miracle', ' and can perform a free Dash or Fall Back (max. 3")'], wfpl: ['Grizzled Veteran', ''], hyth: ['Outright Conviction', ''] };
+/* operatives that ignore one normal success in a fight once per Turning Point: [name, token that notes it] */
+const BRUS = { dkbr: ['Bruiser', 'bruis'], bbag: ['Devoted', 'bbdev'] };
+const bruName = i => (BRUS[(dOp(i) || {}).tpl] || ['Bruiser'])[0];
 function abMir(o, nw) {
   if (nw > 0) return nw;
   if (MIRK[o.tpl] && !o.mir) {
@@ -530,11 +534,22 @@ function onFrClick(k, t) {
   }
   return tmClick(k, t);
 }
-const fanName = s => rName(s, 'fan') || (abO(s, 'dkbr') ? 'Bruiser' : 'Fanatical Retribution');
+const fanName = s => rName(s, 'fan') || rName(s, 'fan6') || (abO(s, 'dkbr') ? 'Bruiser' : 'Fanatical Retribution');
 function abFanat(F, W, un) {
   if (F.fanatUsed) return null;
   for (const s of [0, 1]) {
     if (W[s] - F.dmg[s] <= 0 && un(s) && W[1 - s] - F.dmg[1 - s] > 0 && (abO(s, 'pers') || abO(s, 'dkbr') || rName(s, 'fan'))) return s;
+    /* Cult Devotion: a D6 decides; with a normal success only a normal one can strike */
+    if (W[s] - F.dmg[s] <= 0 && un(s) && W[1 - s] - F.dmg[1 - s] > 0 && rName(s, 'fan6')) {
+      const r = d6(),
+        k = cls(r, effHit(s).h, rl(s ? D().dw : D().aw, 'leth'));
+      if (k === 'n') F.tok[s].forEach(t => t.k === 'c' && (t.u = 1));
+      const ok = k !== 'f' && un(s) > 0;
+      F.log.push(`${rName(s, 'fan6')}: ${fNames()[s]} rolls a ${r}, ${ok ? 'one more strike' + (k === 'n' ? ' with a normal success' : '') : 'no effect'}.`);
+      if (ok) return s;
+      F.fanatUsed = 1;
+      return null;
+    }
   }
   return null;
 }
@@ -549,7 +564,7 @@ function abFightHint(F, s) {
   /* before the normal order begins, and only if there is something to block */
   const B = F.go || F.bs != null ? [] : [0, 1].filter(i => bsName(i) && !(F.bsd || []).includes(i) && F.tok[i].some(t => !t.u && fBlocks(F, i, t).length));
   if (B.length)
-    h += `<div class="row" style="margin:4px 0">${B.map(i => `<button data-a="d-bs" data-s="${i}">${bsName(i)}: ${esc(fNames()[i])} blocks before the normal order</button>`).join('')}</div>`;
+    h += `${B.map(i => `<div class="row nwr" style="margin:4px 0"><button data-a="d-bs" data-s="${i}">${bsName(i)}: ${esc(fNames()[i])} blocks before the normal order</button>${nib(bsName(i), i ? D().ds : D().as)}</div>`).join('')}`;
   return h;
 }
 function abEndAct(o) {

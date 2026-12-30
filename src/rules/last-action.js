@@ -4,7 +4,7 @@
      by     (s, o) => the operative whose rule it is (its token tok says "used"); an operative counts as visible to and within range of itself
      if     (s, o) => what the tracker knows about the condition
      no     actions that are excluded; fgt also means everything that is treated as a Fight action
-     only   the only actions that are allowed;   live: the operative was not incapacitated by it, so it stays in play afterwards (rules started with tmFree)
+     only   the only actions that are allowed;   live: the operative was not incapacitated by it, so it stays in play afterwards (rules started with tmFree) and keeps its order;   ord: its order can change all the same
      t      (o, by) => the condition that the players have to check
    The action is a G.act of its own that interrupts what is going on:
      int = {n: name of the rule, act, dice, pend: activation, dice helper and open questions that were interrupted}
@@ -34,7 +34,8 @@ const lastOwn = (s, o) => {
   const a = g().act;
   return a && a.s === s && a.id == o.id ? a.acts.map(x => [x[0], 0, x[2], 1, x[4], 0, x[6]]) : [];
 };
-const lastNo = L => !L.no.length ? 'any 1AP action' : 'not ' + L.no.map(k => ACTN[k] || k).join(' or ');
+const lastAct = k => (k === 'op' ? 'mission action' : /^ua:/.test(k) ? (Object.values(UACT).flat().find(x => 'ua:' + x[0] === k) || [0, k])[1] : ACTN[k] || k);
+const lastNo = L => L.only ? L.only.map(lastAct).join(' or ') : !L.no.length ? 'any 1AP action' : 'not ' + L.no.map(lastAct).join(' or ');
 const lastAsk = (p, i) => {
   const o = g().ops[p.s].find(x => x.id == p.op);
   return `<p class="sm" style="margin:0 0 6px">${esc(p.txt)}</p><div class="row"><button class="pri" data-a="f:pend" data-i="${i}">Perform the free action</button><button data-a="f:pendx" data-i="${i}">Remove ${esc(o.name)} now</button></div>`;
@@ -61,7 +62,8 @@ function lastEnd() {
   G.act = I.act;
   S.dice = I.dice;
   /* a marker that it has placed with its free action needs no question */
-  G.pend = I.pend.filter(p => p.k !== 'carry' || p.n != o.id || (o.tok || {}).carry).concat(G.pend || []);
+  /* and there is only one free action before it is removed */
+  G.pend = I.pend.filter(p => !(p.k === 'last' && p.op == o.id && p.s === G.ops.findIndex(l => l.includes(o)))).filter(p => p.k !== 'carry' || p.n != o.id || (o.tok || {}).carry).concat(G.pend || []);
   const x = actOp();
   if (x && x.inc && !G.act.int) {
     log(x.name + ': the activation ends');
@@ -82,6 +84,6 @@ const lastOut = o => {
 const lastBtn = (o, pri) => `<div class="row" style="margin-top:10px"><button ${pri ? 'class="pri"' : ''} data-a="endact">${lastOut(o) ? 'Remove ' + esc(o.name) : 'End the free action'}</button></div>`;
 const lastHtml = (a, o) =>
   LASTACT[a.int.n].only
-    ? `<p class="sm"><b>${esc(a.int.n)}:</b> ${esc(LASTACT[a.int.n].t(o))}${o.inc ? ' Then it is removed.' : ''}</p>`
+    ? `<p class="sm"><b>${esc(a.int.n)}:</b> ${esc(LASTACT[a.int.n].ploy ? LASTACT[a.int.n].t(o) : `one free action, ${lastNo(LASTACT[a.int.n])}.`)}${o.inc ? ' Then it is removed.' : ''}</p>`
     :
   `<p class="sm"><b>${esc(a.int.n)}:</b> one free action${LASTACT[a.int.n].no.length ? ` (${lastNo(LASTACT[a.int.n])})` : ''}${lastOut(o) ? ` before ${esc(o.name)} is removed. It has no wounds left, so it is injured.` : `. ${esc(LASTACT[a.int.n].t(o))}`}</p>`;

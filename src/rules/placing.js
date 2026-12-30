@@ -478,6 +478,7 @@ const PLCT = {
   cross: { t: () => 'centre on the objective line', f: A => plLineD({ c: A.c, r: 0 }, 1) < 0.06 },
   base: { t: () => 'not on another base', f: (A, n, s, X) => !posOn().some(o => !(o.m.s === X.s && o.m.k === X.M.k) && plGap(plShrink(A), plFoot(o.M, o.m)) === 0) },
   dzgap: { t: (n, s) => `more than ${n}" from ${plWho(s)} drop zone`, d: (A, s) => plIs(plZone(s, 1), z => Math.min(...plOut(A).map(p => plRectD(p, z)))) },
+  dzfoe: { t: (n, s) => `more than ${n}" from ${plWho(1 - s)} drop zone`, d: (A, s) => plIs(plZone(1 - s, 1), z => Math.min(...plOut(A).map(p => plRectD(p, z)))) },
 };
 function plTunnel(A, n, s, k) {
   const m = tmkGet(s, 'tun' + (+k.slice(3) - 1));

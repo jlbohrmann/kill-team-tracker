@@ -60,6 +60,7 @@ const primAsk = s =>
 /* reason why the step can't be left yet */
 function gbWhy() {
   const b = gbG();
+  if (g().act) return 'First finish the free action.';
   if (!b.end && gbNpo(b.t)) return 'The NPOs have to bring their reinforcements first.';
   if (!b.end && flankDue(b.t)) return pname(0) + ' has to select the outflank edge.';
   if (opStart()) return S.cfg.crit + ': both players have to make their choice first.';
@@ -162,6 +163,8 @@ function gambitHtml(npoHtml) {
       .filter(x => G.freeP[x])
       .map(x => esc(pname(x)))
       .join(' and ')} can use one Strategy Ploy for 0CP in this Strategy phase.</p>`;
+  /* free action of a gambit (Wroughtlock Negotiation): Firefight Ploys and Command Re-rolls do not exist in this phase */
+  if (G.act) return h + actBox();
   if (G.pend && G.pend.length) return h + abPendHtml();
   if (opStart()) return h + opStartHtml();
   h += opStartInfo();

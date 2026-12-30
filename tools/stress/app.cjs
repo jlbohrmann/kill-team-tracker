@@ -57,7 +57,7 @@ function LIB(o) {
     teams: Object.keys(TD).map(k => {
       const t = TD[k];
       return {
-        key: k, name: TEAM[k], size: t.size, arch: t.arch, fac: (t.fac || []).map(x => x[0]), ploys: t.ploys.map(x => [x[0], x[1]]), eq: t.eq.map(x => x[0]), xw: Object.values(t.xw || {}).map(row), once: t.eq.filter(x => (x[2] || {}).tp).map(x => x[0]),
+        key: k, name: TEAM[k], size: t.size, cnt: t.cnt, arch: t.arch, fac: (t.fac || []).map(x => x[0]), ploys: t.ploys.map(x => [x[0], x[1]]), eq: t.eq.map(x => x[0]), xw: Object.values(t.xw || {}).map(row), once: t.eq.filter(x => (x[2] || {}).tp).map(x => x[0]),
         ops: t.ops.map(o => ({ k: o.k, n: o.n, apl: o.apl, mv: o.mv, sv: o.sv, w: o.w, base: o.base, lead: !!o.lead, most: o.multi ? (o.multi > 1 ? o.multi : 99) : o.slots || 1, wp: o.wp.map(row), ab: o.ab.map(x => x[0]), act: (UACT[o.k] || []).map(x => x[1]) })),
         tokens: (TOKT[k] || []).map(x => ({ k: x.k, n: x.n, on: x.on, lv: x.lv ? x.lv.length : 0, derived: !!x.get })), markers: (TMKT[k] || []).map(x => x.n),
       };
@@ -436,6 +436,12 @@ function LIB(o) {
   T.cards = () => G().cards.map(c => Object.keys(c).filter(k => !c[k]).sort());
   T.result = () => ({ vp: [0, 1].map(s => total(s)), text: document.getElementById('step').textContent.replace(/\s+/g, ' ') });
   /* the pieces of equipment of a side: how often each can still be used */
+  /* a rule that changes the own dice of the roll-off for the initiative is offered; it is used */
+  T.writ = () => {
+    const b = $$('#step [data-a="f:hs"]').find(vis);
+    if (b) b.click();
+    return !!b;
+  };
   T.eq = s => Object.assign({}, G().eq[s]);
   /* what the scouting option Equip offers */
   T.scoutEquip = s => {
@@ -617,7 +623,7 @@ function LIB(o) {
     if (x.lst) (G().lst = G().lst || [{}, {}])[need(id)[0]][x.lst[0]] = Object.assign({ id: o.id, by: G().ops[need(id)[0]].find(y => y !== o).id }, x.lst[1]); // actions that last (rules/shared-abilities)
     if (x.mates) G().ops[need(id)[0]].forEach(y => (y.order = x.mates === 'Engage' ? 'E' : 'C'));
     if (x.fresh) {
-      ['ape', 'tok', 'optics', 'gf', 'mania', 'incv', 'incvA', 'ihU', 'mir', '_pois', 'ug', 'dds', 'burTP', 'fbTP', 'shB', 'shb', 'mdNo', 'mdTP', 'incvN', 'pvTP', 'ammoTP', 'lim', 'shdU', 'nbx', 'abv', 'lnd', 'noAtk', 'aeg', 'away', 'noRea', 'hkA', 'hkI', 'hkR', 'hkR0', 'hkT'].forEach(k => delete o[k]);
+      ['ape', 'tok', 'optics', 'gf', 'mania', 'incv', 'incvA', 'ihU', 'mir', '_pois', 'ug', 'dds', 'burTP', 'fbTP', 'shB', 'shb', 'mdNo', 'mdTP', 'incvN', 'pvTP', 'ammoTP', 'lim', 'shdU', 'nbx', 'abv', 'lnd', 'noAtk', 'aeg', 'away', 'noRea', 'hkA', 'hkI', 'hkR', 'hkR0', 'hkT', 'hyT', 'hyin', 'hyBz', 'hsKb', 'wySh', 'wyKt', 'bbP', 'scr', 'scrN'].forEach(k => delete o[k]);
       o.w = o.mw;
       o.inc = false;
       if (o.gore != null) o.gore = 1;
@@ -694,7 +700,7 @@ function LIB(o) {
   /* operatives offered as targets right now; a button of this kind for one operative */
   /* the first answer to every open question of a rule */
   T.firstAnswer = () => {
-    for (let n = 0, b; n < 6 && (b = $$('#step [data-a="f:pend"],#step [data-a="f:wfh"]').find(e => vis(e) && !e.disabled)); n++) b.click();
+    for (let n = 0, b; n < 6 && (b = $$('#step [data-a="f:pend"],#step [data-a="f:wfh"],#step [data-a="f:hsmk"]').find(e => vis(e) && !e.disabled)); n++) b.click();
   };
   T.targets = () => $$('#step [data-a="f:tg"]').map(b => b.dataset.id);
   T.tapFor = (act, id) => (answer(), void press(`#step [data-a="${act}"][data-id="${need(id)[1].id}"]`));
@@ -1275,6 +1281,7 @@ function LIB(o) {
     set(x.att, x.put[0]);
     set(x.def, x.put[1]);
     const tok = x.put[0].tok;
+    render(); // without the Group Activation of an earlier duel
     if (tok) need(x.att)[1].tok = {}; // tokens that act on activation are put on afterwards
     T.activate(x.att, 'Engage');
     if (tok) set(x.att, { tok });
@@ -1405,6 +1412,8 @@ function LIB(o) {
   /* the free action that this operative has given to another one (Canoptek Control, Interstitial Command) ends without an action */
   T.skipFree = id => {
     if (G().act && G().act.int && String(G().act.id) !== String(id)) press('#step [data-a=endact]');
+    /* an attack that belongs to the action (Assassinate) */
+    for (let n = 0; n < 20 && G().act && G().act.atk && !G().act.atk.hand; n++) if (!T.next()) ($$('#step [data-a=d-fapply]').find(vis) || $$('#step [data-a=d-fend]').find(vis) || { click() {} }).click();
   };
   T.kills = s => kills(s); // incapacitated operatives of the opponent that count for the Kill Op of this side
   T.markers = s => tmkDefs(s).map(m => m.n);

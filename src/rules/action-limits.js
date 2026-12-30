@@ -118,8 +118,9 @@ function actWhy(a, o, k, c, apl, twice) {
   if (a.gth && !/^(chg|sht|fgt)$/.test(k)) return 'Gorethirst: only Charge, Shoot or Fight';
   /* Hypersensory Hunter: after Burrow in the same activation */
   if (k === 'chg' && o.order === 'C' && !(o.tpl === 'rvtr' && a.bur) && !hook1('chgC', a, o)) return 'Conceal order';
+  /* a.chgD: its only Charge was a free one that still allows a Dash */
   /* a counteraction is no activation: these restrictions do not apply there, the ones of Heavy weapons do */
-  const p = (!a.ca || a.int) && Object.keys(EXCL).find(x => didAct(a, x) && EXCL[x].includes(k));
+  const p = (!a.ca || a.int) && Object.keys(EXCL).find(x => didAct(a, x) && EXCL[x].includes(k) && !(a.chgD && x === 'chg' && k === 'dash'));
   if (p) return 'not after ' + ACTN[p];
   if (a.hv && !a.noHv && /^(rep|dash|fb|chg)$/.test(k) && k !== a.hv) return 'not after shooting a Heavy weapon';
   if (k === 'sht') {
@@ -135,7 +136,7 @@ const caAP = a => (a.wr ? 2 : 1);
 /* the order is chosen before the first action */
 const orderLocked = a => a.acts.some(x => !x[3]);
 /* a free action that a rule allows an operative in play (tmFree): it keeps its order. Only an incapacitated one may change it */
-const ordKeep = a => !!a.int && !!LASTACT[a.int.n].live;
+const ordKeep = a => !!a.int && !!LASTACT[a.int.n].live && !LASTACT[a.int.n].ord;
 /* step "order" of an activation; afterwards one line, changeable until the first action */
 function orderHtml(a, o) {
   if (a.ok)

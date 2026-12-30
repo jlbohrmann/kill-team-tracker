@@ -231,10 +231,14 @@ function fireHtml() {
     h += pickPloys(t, 1);
     return h + `<div class="row" style="margin-top:8px"><button data-a="passca">Pass</button></div>`;
   }
-  // active
-  const a = G.act,
+  return h + actBox();
+}
+/* the activation, or the free action of a STRATEGIC GAMBIT */
+function actBox() {
+  const G = g(),
+    a = G.act,
     o = G.ops[a.s].find(x => x.id == a.id);
-  h += `<div class="box step" style="border-color:${col(a.s)}"><div class="row" style="justify-content:space-between"><h3 style="color:${col(a.s)}">${actTitle(a)}</h3>${cancelBtn(a)}</div>${ffCard(a.s, o, '')}${a.atk ? '' : fxBox(a.s, o)}`;
+  let h = `<div class="box step" style="border-color:${col(a.s)}"><div class="row" style="justify-content:space-between"><h3 style="color:${col(a.s)}">${actTitle(a)}</h3>${cancelBtn(a)}</div>${ffCard(a.s, o, '')}${a.atk ? '' : fxBox(a.s, o)}`;
   h += actBody(
     a,
     o,

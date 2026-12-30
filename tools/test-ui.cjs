@@ -20,7 +20,10 @@ const SIZES = { phone: [390, 844], small: [360, 640], mini: [320, 568], land: [8
 const skip = nm => ONLY && !new RegExp(ONLY).test(nm);
 const USE = arg('size') === 'all' ? Object.keys(SIZES) : (arg('size') || 'phone,pc').split(',');
 /* accepted exceptions: [kind, text in "where", reason] */
-const KNOWN = [];
+const KNOWN = [
+  ['rule name without its text', 'Explosives in: Explosives Marker', 'marker of the Phobos Strike Team: its i opens its own text, not the action of the Brood Brothers with this name'],
+  ['rule name without its text', 'Small in: Small', 'size of a Nemesis, not the rule of the Psychic Familiars'],
+];
 const HOOK = 'function save() {', page0 = fs.readFileSync(FILE, 'utf8');
 if (page0.split(HOOK).length !== 2) throw Error('hook place not found');
 const TMP = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'ktui-')), 'page.html');

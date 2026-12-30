@@ -1,0 +1,159 @@
+{
+ "team": "hernkyn-yaegir",
+ "source": "https://wahapedia.ru/kill-team3/kill-teams/hernkyn-yaegir/",
+ "updated": "December 2026",
+ "size": 10,
+ "pick": [
+  [1, ["Yaegir Theyn"]],
+  [9, ["Yaegir Bladekyn", "Yaegir Bombast", "Yaegir Gunner", "Yaegir Ironbraek", "Yaegir Riflekyn", "Yaegir Tracker", "Yaegir Warrior"]]
+ ],
+ "most": {"Yaegir Warrior": 99},
+ "tokens": [
+  "Outright Conviction token",
+  "Resourceful points (Values 1 & 2)",
+  "HY-Pex Mine marker",
+  "Throwing Plasma Knife token",
+  "Fallen Kin marker",
+  "Stabilised Bolt Shells token",
+  "Throwing Hatchet token",
+  "Minefield marker",
+  "Firestorm Bolt Shells token"
+ ],
+ "arch": ["Infiltration", "Seek & Destroy"],
+ "fac": [["Resourceful", ["apl", "heal", "until"]], ["Dauntless Explorers", ["free", "gambit"]]],
+ "ploys": [
+  ["Hidden Engagement", "S", ["weaponrule"]],
+  ["Masterful Bladework", "S", ["stat", "weaponrule"]],
+  ["Tough Survivalists", "S", ["damage", "dice"]],
+  ["In Position", "S", ["limit"]],
+  ["Sturdy", "F", ["dice"]],
+  ["Bonds That Bind", "F", ["gambit"]],
+  ["No Kin Left Behind", "F", ["dice", "marker"]],
+  ["Stalwart Defence", "F", ["free", "limit"]]
+ ],
+ "eq": [
+  ["Plasma Knives", ["weaponrule"]],
+  ["Stabilised Bolt Shells", ["stat", "until", "weaponrule"]],
+  ["Firestorm Bolt Shells", ["once_tp", "until", "weaponrule"]],
+  ["Kv-ceramide Undersuit", ["dice", "reroll", "weaponrule"]]
+ ],
+ "xw": [["Plasma Knife", "M", 3, 4, 3, 5, "Lethal 5+"]],
+ "ops": [
+  {
+   "n": "Yaegir Theyn",
+   "apl": 2,
+   "mv": 5,
+   "sv": 4,
+   "w": 9,
+   "base": "28",
+   "wp": [
+    ["Bolt revolver", "R", 4, 3, 3, 5, "Range 8\""],
+    ["Bolt shotgun (short range)", "R", 4, 3, 4, 4, "Range 6\""],
+    ["Bolt shotgun (long range)", "R", 4, 5, 2, 3, ""],
+    ["Plasma Knife", "M", 4, 3, 3, 5, "Lethal 5+"]
+   ],
+   "ab": [["Veteran Adventurer", []], ["Outright Conviction", ["dice", "limit"]]],
+   "act": []
+  },
+  {
+   "n": "Yaegir Bladekyn",
+   "apl": 2,
+   "mv": 5,
+   "sv": 4,
+   "w": 8,
+   "base": "28",
+   "wp": [
+    ["Throwing plasma knife", "R", 4, 3, 3, 5, "Range 6\", Lethal 5+, Limited 1, Silent"],
+    ["Dual plasma knives", "M", 4, 3, 3, 5, "Ceaseless, Lethal 5+"]
+   ],
+   "ab": [["Stalker", []], ["Irrepressible Hardiness", ["dice"]]],
+   "act": []
+  },
+  {
+   "n": "Yaegir Bombast",
+   "apl": 2,
+   "mv": 5,
+   "sv": 4,
+   "w": 8,
+   "base": "28",
+   "wp": [["Wroughtlock revolvers", "R", 4, 3, 3, 5, "Range 9\", Ceaseless, Lethal 5+"], ["Fists", "M", 3, 4, 2, 3, ""]],
+   "ab": [["Wroughtlock Negotiation", ["free", "gambit", "order"]], ["Brazen Killer", ["apl", "until"]]],
+   "act": []
+  },
+  {
+   "n": "Yaegir Gunner",
+   "apl": 2,
+   "mv": 5,
+   "sv": 4,
+   "w": 8,
+   "base": "28",
+   "wp": [
+    ["APM launcher (armour piercing)", "R", 5, 4, 4, 5, "Heavy (Reposition only), Piercing 1, Bipod"],
+    ["APM launcher (breaching)", "R", 5, 4, 3, 5, "Blast 2\", Heavy (Reposition only), Bipod"],
+    ["APM launcher (high explosive)", "R", 5, 4, 2, 4, "Blast 3\", Heavy (Reposition only), Bipod"],
+    ["Fists", "M", 3, 4, 2, 3, ""]
+   ],
+   "ab": [["Bipod", ["counteract", "weaponrule"]]],
+   "act": []
+  },
+  {
+   "n": "Yaegir Ironbraek",
+   "apl": 2,
+   "mv": 5,
+   "sv": 4,
+   "w": 8,
+   "base": "28",
+   "wp": [["Bolt revolver", "R", 4, 4, 3, 5, "Range 8\""], ["Entrencher", "M", 3, 4, 3, 4, ""]],
+   "ab": [["Minefield", ["limit", "marker"]], ["HY-Pex Mines", ["damage", "limit", "marker"]]],
+   "act": []
+  },
+  {
+   "n": "Yaegir Riflekyn",
+   "apl": 2,
+   "mv": 5,
+   "sv": 4,
+   "w": 8,
+   "base": "28",
+   "wp": [
+    ["Magna-coil rifle (concealed)", "R", 4, 2, 3, 3, "Devastating 3, Heavy, Piercing 1, Silent, Concealed Position"],
+    ["Magna-coil rifle (mobile)", "R", 4, 3, 3, 4, "Heavy (Reposition only), Piercing 1"],
+    ["Magna-coil rifle (stationary)", "R", 4, 2, 3, 3, "Devastating 3, Heavy, Piercing 1"],
+    ["Fists", "M", 3, 4, 2, 3, ""]
+   ],
+   "ab": [["Concealed Position", []], ["Weavewërke Cloak", ["dice", "ignore"]]],
+   "act": []
+  },
+  {
+   "n": "Yaegir Tracker",
+   "apl": 2,
+   "mv": 5,
+   "sv": 4,
+   "w": 8,
+   "base": "28",
+   "wp": [
+    ["SiNR handbow", "R", 4, 4, 3, 5, "Silent"],
+    ["Throwing hatchet", "R", 4, 3, 3, 5, "Range 6\", Limited 1, Rending, Silent"],
+    ["Hatchet", "M", 4, 3, 4, 5, ""]
+   ],
+   "ab": [["Pan Spectral Visor", ["dice", "limit", "weaponrule"]], ["Tracker", ["weaponrule"]]],
+   "act": []
+  },
+  {
+   "n": "Yaegir Warrior",
+   "apl": 2,
+   "mv": 5,
+   "sv": 4,
+   "w": 8,
+   "base": "28",
+   "wp": [
+    ["Bolt revolver", "R", 4, 4, 3, 5, "Range 8\""],
+    ["Bolt shotgun (short range)", "R", 4, 3, 4, 4, "Range 6\""],
+    ["Bolt shotgun (long range)", "R", 4, 5, 2, 3, ""],
+    ["Fists", "M", 3, 4, 2, 3, ""],
+    ["Plasma Knife", "M", 4, 4, 3, 5, "Lethal 5+"]
+   ],
+   "ab": [["Intrepid", ["apl", "heal", "until"]]],
+   "act": []
+  }
+ ]
+}

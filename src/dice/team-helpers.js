@@ -61,7 +61,6 @@ function tdRoster(i) {
   }).length;
   const n = nSel(i),
     cap = nCap(i),
-    full = nFull(i),
     nm = nem() && nemOn(i);
   const info =
     `Selected: <b style="color:${n === (cap || td.size) ? 'var(--ok)' : 'var(--ink)'}">${n}/${cap || td.size}</b>${nm ? ` alongside a ${NSZN[nemGet(i).sz]} Nemesis. The other selection rules still apply, but you choose who is left out (even the leader).` : ''}${lead > 1 ? ' · <span style="color:#ffb4ad">more than one leader</span>' : ''}${lead === 0 && n && !nm && !td.leadFree ? ' · <span style="color:#ffb4ad">no leader</span>' : ''}`;
@@ -71,7 +70,7 @@ function tdRoster(i) {
      const c = p.roster.filter(r => r.tpl === o.k).length;
      const max = o.multi ? (o.multi > 1 ? o.multi : 99) : o.slots || 1;
      const one = max === 1 && c;
-     return `<span class="pm"><button data-a="radt" data-i="${i}" data-k="${o.k}" ${one ? 'data-d="1"' : ''} class="${o.lead ? 'lead' : ''}${c ? ' sel' : ''}" ${(c >= max || full) && !one ? 'disabled' : ''} title="APL ${o.apl} · Move ${o.mv}&quot; · Save ${o.sv}+ · ${o.w} W">${esc(o.n)}${o.lead ? '\u00a0★' : ''}<i>${o.w}W${one ? ' ✓' : ''}</i></button>${one ? '' : minusBtn(c, `data-a="radt" data-i="${i}" data-k="${o.k}"`, o.n)}${ib('dct|' + p.team + '|' + o.k, 'Datacard of ' + o.n)}</span>`;
+     return `<span class="pm"><button data-a="radt" data-i="${i}" data-k="${o.k}" ${one ? 'data-d="1"' : ''} class="${o.lead ? 'lead' : ''}${c ? ' sel' : ''}" ${(c >= max || nNoFit(i, o.k)) && !one ? 'disabled' : ''} title="APL ${o.apl} · Move ${o.mv}&quot; · Save ${o.sv}+ · ${o.w} W">${esc(o.n)}${o.lead ? '\u00a0★' : ''}<i>${o.w}W${one ? ' ✓' : ''}</i></button>${one ? '' : minusBtn(c, `data-a="radt" data-i="${i}" data-k="${o.k}"`, o.n)}${ib('dct|' + p.team + '|' + o.k, 'Datacard of ' + o.n)}</span>`;
    })
    .join('')}</div>${loHtml(i)}${p0Html(i)}${legalHtml(i)}
  </div>`;
@@ -142,6 +141,8 @@ function gearWps(s, t) {
       /* its datacard has a better weapon of this name (Tempestus dagger of the Precursor) */
       if (t && t.wp.some(y => y[0] === w[0] && y[1] === w[1])) return;
       if (own.includes(k)) L.push(w.concat({}));
+      /* only for these operatives */
+      if (w[7] && w[7].ops && !(t && w[7].ops.includes(t.k))) return;
       /* an eighth field in the data ({}) = no limit */
       else if (w[7] ? eqHas(s, k.slice(2)) : G && G.eq && G.eq[s] && G.eq[s][k] > 0) L.push(w[7] ? w : w.concat({ k: 'eq', n: k }));
     });
@@ -211,6 +212,13 @@ function effDmg(p, tw) {
     cd++;
     L.push(['Toxic', 'Target has Poison: Dmg +1 → ' + nd + '/' + cd]);
   }
+  const change = ([n, a, b]) => {
+    const old = nd + '/' + cd;
+    nd -= a;
+    cd -= b;
+    L.push([n, `${b && a ? 'Dmg' : b ? 'Critical Dmg' : 'Normal Dmg'} inflicts ${Math.abs(a || b)} ${(a || b) > 0 ? 'less' : 'more'}: ${old} → ${nd}/${cd}`]);
+  };
+  rDmgUp(tw).forEach(change);
   if (O.red4) {
     const a = nd,
       b = cd;
@@ -228,12 +236,7 @@ function effDmg(p, tw) {
     if (c && cd >= v) cd--;
     L.push([n, t + old + ' → ' + nd + '/' + cd]);
   });
-  hookL('dmg', p, tw, nd, cd).forEach(([n, a, b]) => {
-    const old = nd + '/' + cd;
-    nd -= a;
-    cd -= b;
-    L.push([n, `${b && a ? 'Dmg' : b ? 'Critical Dmg' : 'Normal Dmg'} inflicts ${Math.abs(a || b)} ${(a || b) > 0 ? 'less' : 'more'}: ${old} → ${nd}/${cd}`]);
-  });
+  hookL('dmg', p, tw, nd, cd).forEach(change);
   if (tw && nXeno() && (nd >= 4 || cd >= 4)) {
     const a = nd,
       b = cd;

@@ -40,6 +40,8 @@ function rosters(team) {
   }
   return out;
 }
+/* a legal kill team: without the operatives that count as more or less than one selection */
+const legal = team => (team.cnt ? roster(Object.assign({}, team, { ops: team.ops.filter(o => !team.cnt[o.k]) }), []) : rosters(team)[0]);
 /* x: {mode, att: {team, op, tactics, state}, def: {...}, w, dw (weapon rows), c, acts}; state = values of the operative in the game */
 function spec(x, dice) {
   const shoot = x.mode === 'shoot',
@@ -75,7 +77,7 @@ function after(x, sp, q, fin) {
     out = [A, B].map((o, i) => {
       let w = Math.max(0, o.state.w - lost[i]),
         miracle = false;
-      if (!w && /^(mira|wfpl)$/.test(o.op.k) && lost[i]) {
+      if (!w && /^(mira|wfpl|hyth)$/.test(o.op.k) && lost[i]) {
         w = 1;
         miracle = true;
       }
@@ -96,6 +98,8 @@ function after(x, sp, q, fin) {
         if (f.minus) o.minus.push(f.k);
         else o.tok[f.k] = 1;
       });
+    if (me.team === 'brood-brother' && !i && !o.dead) o.tok.bbcf = 1; // Crossfire: shooting or fighting, not retaliating
+    if (it.team === 'hearthkyn-salvager' && me.team !== it.team && o.dead && out[i].w) out[i].tok.hsgt = (+out[i].tok.hsgt || 0) + 1; // Grudge
     /* a weapon with Blaze removes the Doused token, whatever kind of attack it is */
     if (me.team === 'sanctifiers' && w.x.includes('Blaze')) delete o.tok.doused;
     if (me.team === 'goremonger') {
@@ -116,4 +120,4 @@ function card(x, name) {
   const short = n => norm(n).split(' ').filter(w => !norm(x.name + ' ' + x.key).split(' ').some(k => k.replace(/s$/, '') === w.replace(/s$/, ''))).join(' ');
   return x.ops.find(y => short(y.n) === short(name)) || x.ops.filter(y => short(name).endsWith(short(y.n)) || short(y.n).endsWith(short(name))).sort((p, q) => q.n.length - p.n.length)[0];
 }
-module.exports = { norm, card, roster, rosters, spec, after, EFFECTS };
+module.exports = { norm, card, roster, rosters, legal, spec, after, EFFECTS };

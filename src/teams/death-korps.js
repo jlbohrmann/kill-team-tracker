@@ -199,6 +199,7 @@ addTeam('death-korps', {
       },
       {
         k: 'dktr',
+        grpA: 1,
         n: 'Trooper',
         apl: 2,
         mv: 6,
@@ -557,26 +558,31 @@ function dkGambit(s) {
 }
 const dkRegr = s => ployOn(s, 'Regroup');
 /* ---------- an activation begins, goes on and ends ---------- */
-/* who has to be activated next, before the opponent: G.force = {s, id} (Directive) or {s, tpl} (Group Activation) */
+/* who has to be activated next, before the opponent: G.force = {s, id, n name of the rule} (Directive, Bonds that Bind; opt: 1 = it can be declined) or {s, tpl} (Group Activation: grpA of the datacard).
+   In every kill team */
 const dkForce = s => {
   const F = g() && g().force;
   if (!F || F.s !== s) return null;
-  const l = ready(s).filter(o => (F.id ? o.id == F.id : o.tpl === F.tpl));
+  const l = ready(s).filter(o => (F.id ? o.id == F.id : o.tpl === F.tpl) && !hook1('pickWhy', s, o));
   return l.length ? l : null;
 };
+const grpA = (s, o) => !!(tplOf(s, o) || {}).grpA;
+const grpName = (s, k) => ((tdOf(s) || { ops: [] }).ops.find(o => o.k === k) || { n: 'operative' }).n;
 const readyNow = s => dkForce(s) || ready(s);
 const forceHtml = s => {
   const F = g().force;
-  return dkForce(s) ? `<p class="hint"><b>${F.id ? 'Directive' : 'Group Activation'}:</b> ${F.id ? 'this operative' : 'another Trooper'} is activated before the opponent.</p>` : '';
+  return dkForce(s)
+    ? `<p class="hint"><b>${F.id ? F.n || 'Directive' : 'Group Activation'}:</b> ${F.id ? 'this operative' : `another ${esc(grpName(s, F.tpl))}`} ${F.opt ? 'can be' : 'is'} activated before the opponent.</p>${F.opt ? `<div class="row"><button data-a="f:frcno" data-s="${s}">Not now: the opponent goes on</button></div>` : ''}`
+    : '';
 };
 /* the activation a of the operative o has ended: true = the same player goes on */
 function dkNext(a, o) {
   const G = g(),
     was = a.grp;
   G.force = null;
-  if (a.ca || a.amb || !isDk(a.s) || !isTeamOp(o)) return false;
-  if (a.dir) G.force = { s: a.s, id: a.dir };
-  else if (o.tpl === 'dktr' && !o.inc && !was) G.force = { s: a.s, tpl: 'dktr' };
+  if (a.ca || a.amb || !isTeamOp(o)) return false;
+  if (a.dir) G.force = Object.assign({ s: a.s, id: a.dir }, a.dirN && { n: a.dirN, opt: 1 });
+  else if (grpA(a.s, o) && !o.inc && !was && !a.noGrp) G.force = { s: a.s, tpl: o.tpl };
   if (!dkForce(a.s)) G.force = null;
   return !!G.force;
 }
@@ -591,7 +597,6 @@ function dkActHtml(a, o) {
   } else if (a.dir && opAt(s, a.dir)) h += `<p class="hint"><b>Directive:</b> ${esc(opAt(s, a.dir).name)} is activated next.</p>`;
   if (!a.ca && o.tpl === 'dkve' && !a.acts.length && !a.vet)
     h += `<div class="box"><h3>Veteran Guardsman${nib('Veteran Guardsman', s)}</h3><p class="sm">It can receive one Guardsman Order now.</p><div class="acts">${Object.entries(DKO).map(([k, n]) => `<button data-a="f:vet" data-k="${k}">${n}</button>`).join('')}</div></div>`;
-  if (!a.ca && o.tpl === 'dktr') h += `<p class="hint"><b>Group Activation:</b> ${a.grp ? 'the second one in succession, then it is the opponent\'s turn.' : 'afterwards another ready Trooper is activated.'}</p>`;
   return h;
 }
 /* the Gas marker of any player: the active operative stands within 3" of it */
@@ -677,7 +682,7 @@ function dkOptHtml(w) {
 /* the damage of this normal success is ignored */
 const dkBruiser = (F, side) => {
   const o = dOp(side);
-  return !FRM && !!o && o.tpl === 'dkbr' && !tokUsed(o, 'bruis') && !!dOpt(side).bru && !(F.bru && F.bru[side]);
+  return !FRM && !!o && !!BRUS[o.tpl] && !tokUsed(o, BRUS[o.tpl][1]) && !!dOpt(side).bru && !(F.bru && F.bru[side]);
 };
 /* its buttons f:... ; true = handled */
 function dkClick(k, t) {

@@ -10,7 +10,7 @@ const EQACT = {
     n: 'Stun Grenade',
     c: 1,
     eq: 'stun',
-    own: ['aqgr'],
+    own: ['aqgr', 'hsgr'],
     per: { scwa: 'Adaptive Equipment' },
     uni: 1,
     i: 'eq|stun',
@@ -32,7 +32,7 @@ const EQACT = {
     n: 'Smoke Grenade',
     c: 1,
     eq: 'smoke',
-    own: ['aqgr'],
+    own: ['aqgr', 'hsgr'],
     per: { scwa: 'Adaptive Equipment' },
     uni: 1,
     i: 'eq|smoke',
@@ -186,6 +186,7 @@ function smkReady() {
 }
 /* an activation is completed (all = the Turning Point ends) */
 function smkTick(all) {
+  tmRun('tick', all);
   smkAll()
     .filter(x => x.left != null)
     .forEach(x => {
