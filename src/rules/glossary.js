@@ -10,7 +10,8 @@ function glBuild() {
   GLN = {};
   const put = (n, k, x) => {
     n = glBare(n);
-    if (KWEX.test(n)) return; /* has its own entry in KW */
+    /* has its own entry in KW; another team can have an ability with the name of a Chapter Tactic (Hardy) */
+    if (KWEX.test(n) && !(CTX[n] && x && x.team)) return;
     (GLN[n] = GLN[n] || []).push(Object.assign({ k }, x));
   };
   Object.entries(TD).forEach(([team, t]) => {
@@ -130,6 +131,13 @@ function glTeam(el, root) {
   }
   return '';
 }
+/* the ability of another team with the name of a Chapter Tactic: only where the Angels of Death are not meant */
+function glSame(n, c, el, root) {
+  const l = (GLN[n] || []).filter(x => x.team && c.teams.includes(x.team));
+  if (!l.length) return '';
+  const y = c.teams.includes('angel-of-death') ? l.find(x => x.team === glTeam(el, root)) : l[0];
+  return y ? y.k : '';
+}
 /* key of the info pop-up for a name at this place, or '' if the word is not meant as a rule here */
 function glPick(n, c, el, root, before, after) {
   const l = GLN[n],
@@ -162,7 +170,7 @@ function nib(n, s) {
     b = glBare(n),
     e = KW.find(x => new RegExp('^(?:' + x[1] + ')$').test(b)),
     x = (GLN[b] || []).find(y => !y.team || y.team === t) || (GLN[b] || [])[0];
-  return e ? ib(kwKey(e), n + ' explain') : x ? ib(x.k, n + ' explain') : '';
+  return e && !(/^=ctx/.test(e[0]) && x && x.team === t) ? ib(kwKey(e), n + ' explain') : x ? ib(x.k, n + ' explain') : '';
 }
 /* pop-ups of the names: tp ploy, tf faction rule, ta ability, cdx doctrine, na NPO ability, kz killzone rule, ms Joint Ops mission, wrs all weapon rules */
 function glInfo(r) {

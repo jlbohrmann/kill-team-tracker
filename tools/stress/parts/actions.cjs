@@ -319,7 +319,7 @@ async function walk(t, app, w) {
       w.op.wp.filter(y => y[1] === 'R').forEach(y => {
         const o = offer.find(z => z[0] === y[0]),
           can = !!o && !o[1];
-        if (o && /marker is not in the killzone/.test(o[1]) && !before.said.includes(NAME.place)) return; // still carried: Detonate is impossible, too
+        if (/Detonate/.test(y[6]) && o && o[1] && !before.said.includes(NAME.place)) return; // still carried: Detonate is impossible, too
         t.check(can === ok.includes(y[0]), can ? 'actions.weapon.allowed' : 'actions.weapon.blocked', () => `${said}: ${y[0]} (${y[6]}) ${can ? 'can be selected although it must not' : 'cannot be selected although it may'}`);
       });
       const l = ok.filter(n => (offer.find(z => z[0] === n) || [0, 1])[1] === false);

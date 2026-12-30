@@ -1205,6 +1205,7 @@ function kwFind(s, c, el, root) {
       e = KW[gi - 2];
       if (e[0] === 'heavyt' && el.closest('table')) e = KWI.heavyw; /* plain "Heavy" in a list of weapon rules */
       k = kwKey(e);
+      if (/^=ctx/.test(e[0])) k = glSame(t, c, el, root) || k;
     }
     if (!k || k === c.self || (c.title && t === c.title)) continue; /* not to the pop-up that is already open */
     L.push({ i: m.index, t, k, e, soft: !!(e && e[6]) });

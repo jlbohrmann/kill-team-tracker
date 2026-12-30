@@ -27,7 +27,7 @@ const bad = [], errs = [], ok = (c, t) => { n++; if (!c) throw Error(t); }, same
 
   const T = {
     async labels() {
-      same(await ev(`Object.keys(TEAM).filter(k => TD[k] && clsOf(k) === 'Legacy').sort()`), ['death-korps', 'hierotek-circle', 'legionary', 'phobos-strike-team', 'warpcoven'].concat(await ev(`['hearthkyn-salvager', 'wyrmblade'].filter(k => TD[k])`)).sort(), 'legacy teams with stored data');
+      same(await ev(`Object.keys(TEAM).filter(k => TD[k] && clsOf(k) === 'Legacy').sort()`), ['death-korps', 'hierotek-circle', 'legionary', 'phobos-strike-team', 'warpcoven'].concat(await ev(`['hearthkyn-salvager', 'wyrmblade', 'pathfinders', 'farstalker-kinband'].filter(k => TD[k])`)).sort(), 'legacy teams with stored data');
       same(await ev(`CLASSIFIED.filter(k => !TEAM[k])`), [], 'unknown teams on the Classified list'); ok((await ev(`new Set(CLASSIFIED).size`)) === 28, 'number of Classified teams');
       ok((await ev(`clsOf('custom') + clsOf('')`)) === '', 'an own team has no label');
       await setup();

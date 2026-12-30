@@ -75,6 +75,8 @@ const NEW = {
           [/^hsde$/, () => (G.hsK = ['d', 0]), () => (G.hsK = null)],
           [/^hspa$/, () => (G.hsP = [1, 0]), () => (G.hsP = null)],
           [/^hsvy/, () => (G.hsV = [[{ i: 1 }, { i: 2 }], []]), () => (G.hsV = null)],
+          [/^xvam$/, () => (G.xvM = [1, 0]), () => (G.xvM = null)],
+          [/^fkpm$/, () => (G.fkP = [1, 0]), () => (G.fkP = null)],
           [/^scbt$/, () => (G.scF = [{ trap: 1 }, {}])],
         ];
       (TOKT[t] || []).concat(TOKT['*']).forEach(D => {
