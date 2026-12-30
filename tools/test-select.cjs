@@ -34,9 +34,10 @@ const bad = [], errs = [], ok = (c, t) => { n++; if (!c) throw Error(t); }, same
       const row = k => p.locator(`#setup [data-ss=p0] .tlg [data-a=pickteam][data-k=${k}]`).first();
       ok(/Classified/.test(await row('angel-of-death').innerText()) && /Legacy/.test(await row('warpcoven').innerText()), 'labels in the list');
       ok((await row('angel-of-death').locator('.cls').evaluate(e => getComputedStyle(e).color)) !== (await row('warpcoven').locator('.cls').evaluate(e => getComputedStyle(e).color)), 'both labels have the same colour');
-      await shot('teams'); await p.click('#setup [data-a=info][data-k="su|cls"]');
+      const below = () => p.evaluate(() => [...document.querySelectorAll('#setup [data-ss=p0] .cln')].filter(e => e.checkVisibility()).filter(e => { const r = document.createRange(); r.setStart(e.parentElement, 0); r.setEndBefore(e); return e.getBoundingClientRect().top < r.getBoundingClientRect().bottom - 1; }).length + (document.querySelectorAll('#setup [data-ss=p0] .cln').length ? 0 : 99));
+      ok(!(await below()), 'a label beside the name in the list'); await shot('teams'); await p.click('#setup [data-a=info][data-k="su|cls"]');
       ok(/Classified format/.test(await p.textContent('#info-b')) && /rules updates/.test(await p.textContent('#info-b')), 'explanation of the labels'); await shot('labels-info'); await ev('hideInfo()');
-      await row('warpcoven').click(); ok(/Legacy/.test(await p.locator('#setup [data-ss=p0] .tl > summary').innerText()), 'label of the selected team');
+      await row('warpcoven').click(); ok(/Legacy/.test(await p.locator('#setup [data-ss=p0] .tl > summary').innerText()), 'label of the selected team'); ok(!(await below()), 'a label beside the name of the selected team'); await shot('team-selected', '#setup [data-ss=p0] .tl');
       await p.click('#setup [data-ss=p0] .tl > summary [data-a=info]'); ok(/Legacy/.test(await p.textContent('#info-b')), 'label in the box of the team'); await ev('hideInfo()');
     },
     async others() {
