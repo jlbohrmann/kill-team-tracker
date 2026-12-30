@@ -118,6 +118,7 @@ addTeam('hearthkyn-salvager', {
     { k: 'hsc8', wp: 'C8 HX charge', n: 'C8 HX Charge', t: 'Limited 1: this weapon cannot be used again in this battle.', sym: 'C8', col: '#ffb36b', on: 'own', op: ['hsgr'], used: 1, c: 'W', ab: 1 },
     { k: 'hsja', n: 'System Jam', t: 'It cannot be activated until every operative of its kill team without this token is expended. Removed when it is activated.', sym: 'radio', col: '#9fd0ff', on: 'foe', c: 'A', bad: 1 },
     { k: 'hsst', n: 'Spot', t: 'Salvagers within 3" of the Lokâtr that shoot it: Seek Light, and it cannot be obscured, until the end of the Turning Point.', sym: 'eye', col: '#ffd34d', on: 'foe', tp: 1, c: 'A', bad: 1 },
+    { k: 'hswr', n: 'Writ of Claim', t: 'Used in this battle.', sym: 'flag', col: '#ffd34d', on: 'own', used: 1, c: 'E', get: (s, o) => eqHas(s, 'Writ of Claim') && !!(g().hs || [])[s] && teamTok(s, o) },
   ],
   markers: [
     { k: 'hsat', n: 'Attack Marker', sh: 'Attack', t: 'Balanced against enemy operatives within 3" of it. Removed in the next Ready step.', sym: 'aim', col: '#ff7d72', r: 3, ask: 1, on: s => hsMk(s) === 'a', info: 'ta|hearthkyn-salvager|hsko|0' },
