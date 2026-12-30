@@ -1,0 +1,201 @@
+{
+ "team": "hearthkyn-salvager",
+ "source": "https://wahapedia.ru/kill-team3/kill-teams/hearthkyn-salvager/",
+ "updated": "April 2026",
+ "size": 10,
+ "pick": [
+  [1, ["Hearthkyn Theyn"]],
+  [
+   9,
+   [
+    "Hearthkyn Dôzr",
+    "Hearthkyn Field Medic",
+    "Hearthkyn Grenadier",
+    "Hearthkyn Gunner",
+    "Hearthkyn Jump Pack Warrior",
+    "Hearthkyn Kinlynk",
+    "Hearthkyn Kognitâar",
+    "Hearthkyn Lokâtr",
+    "Hearthkyn Lugger",
+    "Hearthkyn Warrior"
+   ]
+  ]
+ ],
+ "most": {"Hearthkyn Gunner": 3, "Hearthkyn Jump Pack Warrior": 99, "Hearthkyn Warrior": 99},
+ "tokens": [
+  "Grudge tokens (Values 1 & 2)",
+  "Need Keeps token",
+  "Toil Earns token",
+  "Medic token",
+  "System Jam token",
+  "C8 HX Charge token",
+  "Spot token",
+  "Utility Grenade marker",
+  "Attack marker",
+  "Defence marker",
+  "Writ of Claim token",
+  "Pan Spectral Scan marker"
+ ],
+ "arch": ["Recon", "Security"],
+ "fac": [["Grudge", ["dice", "token"]]],
+ "ploys": [
+  ["Need Keeps", "S", ["apl", "marker", "stat", "weaponrule"]],
+  ["Wrought Defence", "S", ["dice", "reroll"]],
+  ["Toil Earns", "S", ["marker", "token"]],
+  ["Proximate Firepower", "S", ["stat"]],
+  ["The Ancestors Are Watching", "F", ["free", "ignore", "until"]],
+  ["Sturdy", "F", ["dice"]],
+  ["Worth It", "F", ["free"]],
+  ["Engage to Acquire", "F", ["dice", "marker", "reroll"]]
+ ],
+ "eq": [["Plasma Knives", []], ["Excavation Tools", ["marker"]], ["Climbing Rigs", ["ignore"]], ["Writ of Claim", ["marker", "once_battle", "reroll"]]],
+ "xw": [["Plasma knife", "M", 3, 4, 3, 5, "Lethal 5+"]],
+ "ops": [
+  {
+   "n": "Hearthkyn Theyn",
+   "apl": 2,
+   "mv": 5,
+   "sv": 3,
+   "w": 9,
+   "base": "28",
+   "wp": [
+    ["Autoch-pattern bolt pistol", "R", 4, 3, 3, 4, "Range 8\", Accurate 1"],
+    ["Autoch-pattern bolter", "R", 4, 4, 3, 4, "Accurate 1"],
+    ["Bolt revolver", "R", 4, 3, 3, 5, "Range 8\""],
+    ["EtaCarn plasma pistol", "R", 4, 4, 3, 5, "Range 8\", Piercing 1"],
+    ["Ion blaster", "R", 4, 4, 3, 4, "Piercing Crits 1"],
+    ["Ion pistol", "R", 4, 3, 3, 4, "Range 8\", Piercing Crits 1"],
+    ["Concussion gauntlet", "M", 4, 4, 5, 7, "Brutal, Shock"],
+    ["Plasma weapon", "M", 4, 3, 4, 6, "Lethal 5+"]
+   ],
+   "ab": [["Eye of the Ancestors", ["gambit", "token"]], ["Weavefield Crest", ["damage", "dice", "ignore", "once_battle"]]],
+   "act": []
+  },
+  {
+   "n": "Hearthkyn Dôzr",
+   "apl": 2,
+   "mv": 5,
+   "sv": 3,
+   "w": 8,
+   "base": "28",
+   "wp": [["Autoch-pattern bolt pistol", "R", 4, 4, 3, 4, "Range 8\", Accurate 1"], ["Concussion knux", "M", 4, 3, 4, 4, "Ceaseless, Lethal 5+, Shock"]],
+   "ab": [["Brawler", ["damage", "dice", "limit"]]],
+   "act": [["Knux Smash", "1AP", ["action", "apl", "damage", "free", "limit", "until"]]]
+  },
+  {
+   "n": "Hearthkyn Field Medic",
+   "apl": 2,
+   "mv": 5,
+   "sv": 3,
+   "w": 8,
+   "base": "28",
+   "wp": [["Bolt revolver", "R", 4, 4, 3, 5, "Range 8\""], ["Plasma Knife", "M", 4, 4, 3, 5, "Lethal 5+"]],
+   "ab": [["Medic!", ["apl", "free", "limit", "until"]]],
+   "act": [["Medikit", "1AP", ["action", "heal", "limit", "near"]]]
+  },
+  {
+   "n": "Hearthkyn Grenadier",
+   "apl": 2,
+   "mv": 5,
+   "sv": 3,
+   "w": 8,
+   "base": "28",
+   "wp": [
+    ["Autoch-pattern bolt pistol", "R", 4, 4, 3, 4, "Range 8\", Accurate 1"],
+    ["C8 HX charge", "R", 4, 3, 4, 6, "Range 4\", Blast 1\", Heavy (Reposition only), Limited 1, Piercing 1, Saturate"],
+    ["Fists", "M", 3, 4, 2, 3, ""]
+   ],
+   "ab": [["Grenadier", ["stat"]]],
+   "act": [["Vâyr-3 Utility Grenade", "1AP", ["action", "limit", "marker", "near"]]]
+  },
+  {
+   "n": "Hearthkyn Gunner",
+   "apl": 2,
+   "mv": 5,
+   "sv": 3,
+   "w": 8,
+   "base": "28",
+   "wp": [
+    ["EtaCarn plasma beamer", "R", 4, 4, 5, 6, "Piercing 1, Beam"],
+    ["HYLas auto rifle", "R", 4, 4, 4, 5, "Ceaseless, Rending"],
+    ["HYLas rotary cannon (focused)", "R", 5, 4, 4, 5, "Ceaseless, Heavy (Reposition only), Saturate"],
+    ["HYLas rotary cannon (sweeping)", "R", 4, 4, 4, 5, "Ceaseless, Heavy (Reposition only), Saturate, Torrent 1\""],
+    ["L7 missile launcher (blast)", "R", 4, 4, 3, 5, "Blast 2\""],
+    ["L7 missile launcher (focused)", "R", 4, 4, 5, 6, "Piercing 1"],
+    ["Magna rail rifle", "R", 4, 4, 4, 2, "Devastating 3, Heavy (Dash only), Piercing 2"],
+    ["Fists", "M", 3, 4, 2, 3, ""]
+   ],
+   "ab": [["Beam", ["damage", "dice"]]],
+   "act": []
+  },
+  {
+   "n": "Hearthkyn Jump Pack Warrior",
+   "apl": 2,
+   "mv": 8,
+   "sv": 3,
+   "w": 8,
+   "base": "28",
+   "wp": [["Autoch-pattern bolt pistol", "R", 4, 4, 3, 4, "Range 8\", Accurate 1"], ["Plasma weapon", "M", 4, 3, 4, 6, "Lethal 5+, Force Impact"]],
+   "ab": [["Jump Pack", ["limit"]], ["Force Impact", ["weaponrule"]]],
+   "act": []
+  },
+  {
+   "n": "Hearthkyn Kinlynk",
+   "apl": 2,
+   "mv": 5,
+   "sv": 3,
+   "w": 8,
+   "base": "28",
+   "wp": [["Autoch-pattern bolter", "R", 4, 4, 3, 4, "Accurate 1"], ["Ion blaster", "R", 4, 4, 3, 4, "Piercing Crits 1"], ["Fists", "M", 3, 4, 2, 3, ""]],
+   "ab": [],
+   "act": [["Signal", "1AP", ["action", "apl", "limit", "near", "until"]], ["System Jam", "1AP", ["action", "limit", "near", "token", "until"]]]
+  },
+  {
+   "n": "Hearthkyn Kognitâar",
+   "apl": 2,
+   "mv": 5,
+   "sv": 3,
+   "w": 8,
+   "base": "28",
+   "wp": [["Autoch-pattern bolter", "R", 4, 4, 3, 4, "Accurate 1"], ["Ion blaster", "R", 4, 4, 3, 4, "Piercing Crits 1"], ["Fists", "M", 3, 4, 2, 3, ""]],
+   "ab": [["Tactician", ["dice", "gambit", "marker", "reroll", "weaponrule"]]],
+   "act": [["Accelerated Appraisal", "1AP", ["action", "limit", "marker", "near"]]]
+  },
+  {
+   "n": "Hearthkyn Lokâtr",
+   "apl": 2,
+   "mv": 5,
+   "sv": 3,
+   "w": 8,
+   "base": "28",
+   "wp": [["Autoch-pattern bolter", "R", 4, 4, 3, 4, "Accurate 1"], ["Ion blaster", "R", 4, 4, 3, 4, "Piercing Crits 1"], ["Fists", "M", 3, 4, 2, 3, ""]],
+   "ab": [],
+   "act": [
+    ["Spot", "1AP", ["action", "dice", "limit", "near", "until", "weaponrule"]],
+    ["Pan Spectral Scan", "1AP", ["action", "limit", "marker", "near", "weaponrule"]]
+   ]
+  },
+  {
+   "n": "Hearthkyn Lugger",
+   "apl": 2,
+   "mv": 5,
+   "sv": 3,
+   "w": 8,
+   "base": "28",
+   "wp": [["Autoch-pattern bolter", "R", 4, 4, 3, 4, "Accurate 1"], ["Ion blaster", "R", 4, 4, 3, 4, "Piercing Crits 1"], ["Fists", "M", 3, 4, 2, 3, ""]],
+   "ab": [["Well Supplied", ["cp"]], ["I've Got It", ["limit"]]],
+   "act": []
+  },
+  {
+   "n": "Hearthkyn Warrior",
+   "apl": 2,
+   "mv": 5,
+   "sv": 3,
+   "w": 8,
+   "base": "28",
+   "wp": [["Autoch-pattern bolter", "R", 4, 4, 3, 4, "Accurate 1"], ["Ion blaster", "R", 4, 4, 3, 4, "Piercing Crits 1"], ["Fists", "M", 3, 4, 2, 3, ""]],
+   "ab": [["Secure Salvage", ["dice", "marker"]]],
+   "act": []
+  }
+ ]
+}

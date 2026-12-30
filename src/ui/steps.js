@@ -179,7 +179,7 @@ function renderStep() {
         b = endHtml();
         break;
     }
-  if (!(G.step === 'fire' && G.act)) b = plAsk() + b;
+  if (!G.act) b = plAsk() + b;
   if (G.step === 'pre-deploy') b += depHtml();
   if (nem() && !NS) b += nExtra(G.step);
   const why = canAdvance(),

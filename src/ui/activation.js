@@ -192,7 +192,7 @@ function ployWhen(s, x) {
    if = does the operative still have it, num = damage it can ignore (atkNum), f = where a fight notes that it was used */
 const ABRX = [
   { k: 'ih', n: side => abIh(side), if: o => !!IHN[o.tpl] && !o.ihU, num: 'normal', f: 'ihs' },
-  { k: 'bru', n: () => 'Bruiser', if: o => o.tpl === 'dkbr' && !tokUsed(o, 'bruis') && D().mode === 'fight', num: 'normal', f: 'bru', per: 'Turning Point' },
+  { k: 'bru', n: side => bruName(side), if: o => !!BRUS[o.tpl] && !tokUsed(o, BRUS[o.tpl][1]) && D().mode === 'fight', num: 'normal', f: 'bru', per: 'Turning Point' },
   { k: 'shd', n: () => 'Shielded', if: o => nemHas(o, 'shielded') && !o.shdU, num: 'any', f: 'shd' },
 ];
 function abRx(t) {
@@ -323,19 +323,19 @@ function incScan() {
         return void delete o.iq;
       }
       if (o.iq) return;
-      if (G.iqv && G.step === 'fire' && medAsk(s, o)) return void (o.iq = 1);
+      if (G.iqv && (G.step === 'fire' || G.act) && medAsk(s, o)) return void (o.iq = 1);
       o.iq = 1;
       if (G.iqv) q.push([s, o]);
     }),
   );
   G.iqv = 1; // games saved before this version: nobody is asked about earlier losses
   q.forEach(([s, o]) => lstGone(o));
-  if (G.step !== 'fire') return q.forEach(([s, o]) => tmRun('inc', s, o));
+  if (G.step !== 'fire' && !G.act) return q.forEach(([s, o]) => tmRun('inc', s, o));
   q.forEach(([s, o]) => {
     if (s < 2 && !gbNpo(s)) lastScan(s, o);
     if (o.tok && o.tok.carry) abPend('carry', s, o.id, `${o.name} is incapacitated and carried a marker. ${pname(s)} places the marker within its control range before the operative is removed.`);
     if (nemHas(o, 'violent')) harmAsk('blow', s, o, { txt: o.name + ' is incapacitated.' });
-    if (s > 1 || gbNpo(s) || !isTeamOp(o)) return;
+    if (s > 1 || gbNpo(s) || !isTeamOp(o) || G.step !== 'fire') return;
     S.cfg.p[s].ploys.forEach(x => {
       const M = momOf(s, x.n);
       if (!M || M.at !== 'inc' || x.t !== 'F' || G.used[s][x.id] || G.cp[s] < (freeP(s, x) ? 0 : +x.c) || (M.op && !M.op(o, s)) || (G.pend || []).some(p => p.n === x.n)) return;

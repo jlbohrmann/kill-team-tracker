@@ -1,0 +1,258 @@
+{
+ "team": "brood-brother",
+ "source": "https://wahapedia.ru/kill-team3/kill-teams/brood-brother/",
+ "updated": "December 2026",
+ "size": 15,
+ "pick": [
+  [1, ["Brood Brother Commander"]],
+  [3, []],
+  [2, ["Psychic Familiar"]],
+  [
+   9,
+   [
+    "Brood Brother Commander",
+    "Brood Brother Agitator",
+    "Brood Brother Gunner",
+    "Brood Brother Iconward",
+    "Brood Brother Knife Fighter",
+    "Brood Brother Medic",
+    "Brood Brother Sapper",
+    "Brood Brother Trooper",
+    "Brood Brother Veteran",
+    "Brood Brother Vox-Operator",
+    "Patriarch"
+   ]
+  ]
+ ],
+ "most": {"Brood Brother Trooper": 99, "Psychic Familiar": 2},
+ "tokens": [
+  "Crossfire Tokens (Values 1 & 2)",
+  "Mind Control Token",
+  "Devoted Token",
+  "Medic Token",
+  "Broodmind Devotion Token",
+  "Demolition Charge Token",
+  "Gene-Needler Token",
+  "Jam Token",
+  "Explosives Marker",
+  "Cult Talisman Token"
+ ],
+ "arch": ["Infiltration", "Security"],
+ "fac": [["Crossfire", ["dice", "reroll", "token"]]],
+ "ploys": [
+  ["Pervasive", "S", ["ignore"]],
+  ["Uprising", "S", ["dice", "limit", "token"]],
+  ["Embedded", "S", ["dice"]],
+  ["Cult Devotion", "S", ["dice", "reroll"]],
+  ["Ruthless Coordination", "F", ["dice", "until"]],
+  ["Unquestioning Loyalty", "F", ["dice", "weaponrule"]],
+  ["Idolisation", "F", ["dice"]],
+  ["Insidious", "F", ["free", "limit"]]
+ ],
+ "eq": [["Cult Talisman", ["dice", "once_tp"]], ["Covert Guises", ["free", "gambit"]], ["Cult Knives", []], ["Lookout", ["gambit", "token"]]],
+ "xw": [["Cult knife", "M", 3, 4, 3, 4, ""]],
+ "ops": [
+  {
+   "n": "Brood Brother Commander",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 8,
+   "base": "25",
+   "wp": [
+    ["Bolt pistol", "R", 4, 3, 3, 4, "Range 8\""],
+    ["Drum-fed autogun", "R", 4, 3, 2, 3, "Ceaseless"],
+    ["Laspistol", "R", 4, 3, 2, 3, "Range 8\""],
+    ["Bayonet", "M", 3, 3, 2, 3, ""],
+    ["Chainsword & claw", "M", 4, 3, 4, 5, "Balanced, Rending"],
+    ["Power weapon & claw", "M", 4, 3, 4, 6, "Balanced, Lethal 5+"]
+   ],
+   "ab": [["Coordinate", ["gambit", "token"]]],
+   "act": []
+  },
+  {
+   "n": "Brood Brother Agitator",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 7,
+   "base": "25",
+   "wp": [["Shock maul", "M", 4, 4, 4, 4, "Shock"]],
+   "ab": [["Devoted", ["dice", "ignore", "once_tp"]], ["Psiren Caster", ["dice", "reroll"]]],
+   "act": []
+  },
+  {
+   "n": "Brood Brother Gunner",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 7,
+   "base": "25",
+   "wp": [
+    ["Flamer", "R", 4, 2, 3, 3, "Range 8\", Saturate, Torrent 2\""],
+    ["Grenade launcher (frag)", "R", 4, 4, 2, 4, "Blast 2\""],
+    ["Grenade launcher (krak)", "R", 4, 4, 4, 5, "Piercing 1"],
+    ["Meltagun", "R", 4, 4, 6, 3, "Range 6\", Devastating 4, Piercing 2"],
+    ["Plasma gun (standard)", "R", 4, 4, 4, 6, "Piercing 1"],
+    ["Plasma gun (supercharge)", "R", 4, 4, 5, 6, "Hot, Lethal 5+, Piercing 1"],
+    ["Bayonet", "M", 3, 4, 2, 3, ""]
+   ],
+   "ab": [],
+   "act": []
+  },
+  {
+   "n": "Brood Brother Iconward",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 7,
+   "base": "25",
+   "wp": [["Large knife", "M", 4, 4, 3, 5, ""]],
+   "ab": [["Cult Icon", ["apl", "marker"]], ["Broodmind Devotion", ["free", "limit", "once_tp", "order"]]],
+   "act": []
+  },
+  {
+   "n": "Brood Brother Knife Fighter",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 7,
+   "base": "25",
+   "wp": [["Poisoned fighting knives", "M", 4, 3, 3, 4, "Ceaseless, Lethal 5+"]],
+   "ab": [["Assassin", []], ["Counterattack", ["damage", "dice"]]],
+   "act": []
+  },
+  {
+   "n": "Brood Brother Medic",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 7,
+   "base": "25",
+   "wp": [["Lasgun", "R", 4, 4, 2, 3, ""], ["Bayonet", "M", 3, 4, 2, 3, ""], ["Gene-needler", "M", 1, 4, 5, 7, "Lethal 5+, Limited 1"]],
+   "ab": [["Medic!", ["apl", "free", "limit", "until"]]],
+   "act": [["Medikit", "1AP", ["action", "heal", "limit", "near"]]]
+  },
+  {
+   "n": "Brood Brother Sapper",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 7,
+   "base": "25",
+   "wp": [
+    ["Demolition charge", "R", 4, 3, 4, 6, "Range 3\", Blast 2\", Heavy (Reposition only), Limited 1, Piercing 1, Saturate"],
+    ["Bayonet", "M", 3, 4, 2, 3, ""]
+   ],
+   "ab": [["Final Defiance", []], ["Grenadier", ["stat"]]],
+   "act": [["Explosives", "1AP", ["action", "damage", "limit", "marker", "near", "once_battle"]]]
+  },
+  {
+   "n": "Brood Brother Sniper",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 7,
+   "base": "25",
+   "wp": [
+    ["Sniper rifle (concealed)", "R", 4, 2, 3, 3, "Devastating 3, Heavy, Silent, Concealed Position"],
+    ["Sniper rifle (mobile)", "R", 4, 3, 3, 4, ""],
+    ["Sniper rifle (stationary)", "R", 4, 2, 3, 3, "Devastating 3, Heavy"],
+    ["Fists", "M", 3, 4, 2, 3, ""]
+   ],
+   "ab": [["Concealed Position", []]],
+   "act": []
+  },
+  {
+   "n": "Brood Brother Trooper",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 7,
+   "base": "25",
+   "wp": [["Lasgun", "R", 4, 4, 2, 3, ""], ["Bayonet", "M", 3, 4, 2, 3, ""]],
+   "ab": [["Group Activation", ["dice", "limit"]]],
+   "act": []
+  },
+  {
+   "n": "Brood Brother Veteran",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 7,
+   "base": "25",
+   "wp": [
+    ["Combat shotgun (close range)", "R", 4, 3, 4, 4, "Range 6\""],
+    ["Combat shotgun (long range)", "R", 4, 5, 2, 2, ""],
+    ["Bayonet & claw", "M", 3, 4, 2, 3, "Balanced"]
+   ],
+   "ab": [["Resilient", ["damage"]], ["Bodyguard", ["zero_cp"]]],
+   "act": []
+  },
+  {
+   "n": "Brood Brother Vox-Operator",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 7,
+   "base": "25",
+   "wp": [["Lasgun", "R", 4, 4, 2, 3, ""], ["Bayonet", "M", 3, 4, 2, 3, ""]],
+   "ab": [],
+   "act": [["Signal", "1AP", ["action", "apl", "limit", "near", "until"]], ["Jam", "1/2AP", ["action", "limit", "near", "once_tp", "until"]]]
+  },
+  {
+   "n": "Psychic Familiar",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 3,
+   "base": "25",
+   "wp": [["Claws", "M", 3, 4, 2, 3, "Rending"]],
+   "ab": [["Small", ["limit"]], ["Group Activation", []], ["Elusive", []]],
+   "act": []
+  },
+  {
+   "n": "Magus",
+   "apl": 3,
+   "mv": 6,
+   "sv": 4,
+   "w": 9,
+   "base": "32",
+   "wp": [["Autopistol", "R", 4, 4, 2, 3, "Range 8\""], ["Bio dagger", "M", 2, 4, 3, 6, "Lethal 4+"], ["Force stave", "M", 4, 4, 4, 6, "PSYCHIC, Shock"]],
+   "ab": [["Spiritual Leader", ["apl", "gambit", "ignore", "until"]]],
+   "act": [
+    ["Telepathic Overload", "1AP", ["action", "apl", "limit", "near", "until"]],
+    ["Mental Onslaught", "1AP", ["action", "apl", "damage", "limit", "near"]]
+   ]
+  },
+  {
+   "n": "Patriarch",
+   "apl": 4,
+   "mv": 6,
+   "sv": 4,
+   "w": 21,
+   "base": "50",
+   "wp": [["Claws", "M", 5, 3, 5, 6, "Relentless, Rending"]],
+   "ab": [["Alpha Predator", ["ignore", "limit"]], ["Monster", ["dice", "limit"]]],
+   "act": [
+    ["Into Shadow", "1AP", ["action", "limit", "near", "order"]],
+    ["Mind Control", "2AP", ["action", "apl", "limit", "near", "once_battle", "order", "until"]]
+   ]
+  },
+  {
+   "n": "Primus",
+   "apl": 3,
+   "mv": 6,
+   "sv": 4,
+   "w": 9,
+   "base": "32",
+   "wp": [
+    ["Scoped needle pistol (short range)", "R", 4, 3, 2, 4, "Range 8\", Lethal 5+, Silent"],
+    ["Scoped needle pistol (long range)", "R", 4, 3, 2, 4, "Silent"],
+    ["Bonesword & toxin injector claw", "M", 5, 3, 4, 5, "Lethal 5+, Rending"]
+   ],
+   "ab": [["Fist of the Patriarch", []], ["Mastermind", ["limit", "once_battle", "once_tp", "reroll"]]],
+   "act": [["Conspire", "1AP", ["action", "cp", "limit", "near", "once_tp"]]]
+  }
+ ]
+}

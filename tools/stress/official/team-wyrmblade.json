@@ -1,0 +1,168 @@
+{
+ "team": "wyrmblade",
+ "source": "https://wahapedia.ru/kill-team3/kill-teams/wyrmblade/",
+ "updated": "December 2025",
+ "size": 14,
+ "pick": [
+  [1, ["Neophyte Leader"]],
+  [
+   13,
+   ["Kelermorph", "Locus", "Neophyte Gunner", "Neophyte Heavy Gunner", "Neophyte Icon Bearer", "Sanctus Sniper", "Sanctus Talon", "Neophyte Warrior"]
+  ]
+ ],
+ "most": {"Neophyte Warrior": 99, "Neophyte Gunner": 2, "Neophyte Heavy Gunner": 2},
+ "tokens": [],
+ "arch": ["Infiltration", "Seek & Destroy"],
+ "fac": [["Familiar Territory", ["ignore", "limit"]], ["Cult Agent", ["dice", "ignore"]], ["Cult Ambush", ["weaponrule"]]],
+ "ploys": [
+  ["The Day Is At Hand", "S", ["stat", "until", "weaponrule"]],
+  ["Crossfire", "S", ["weaponrule"]],
+  ["One With the Shadows", "S", ["dice"]],
+  ["Divert and Disappear", "S", ["apl", "limit", "until"]],
+  ["Slink Into Darkness", "F", ["limit", "once_battle"]],
+  ["Coiled Serpent", "F", ["dice", "limit"]],
+  ["Unquestioning Loyalty", "F", ["dice", "weaponrule"]],
+  ["A Plan Generations in the Making", "F", ["free"]]
+ ],
+ "eq": [["Blasting Charges", ["once_tp"]], ["Cult Knives", []], ["Explosive Traps", ["limit"]], ["Spotlights", ["dice", "limit"]]],
+ "xw": [["Blasting charge", "R", 4, 4, 3, 5, "Range 4\", Blast 1\", Saturate"], ["Cult knife", "M", 3, 4, 3, 4, ""]],
+ "ops": [
+  {
+   "n": "Neophyte Leader",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 8,
+   "base": "25",
+   "wp": [
+    ["Autogun", "R", 4, 3, 2, 3, ""],
+    ["Bolt pistol", "R", 4, 3, 3, 4, "Range 8\""],
+    ["Master-crafted autopistol", "R", 4, 3, 2, 4, "Range 8\", Lethal 5+"],
+    ["Shotgun", "R", 4, 2, 3, 3, "Range 6\""],
+    ["Web pistol", "R", 4, 3, 3, 4, "Range 6\", Severe, Stun"],
+    ["Chainsword", "M", 4, 3, 4, 5, ""],
+    ["Gun butt", "M", 3, 4, 2, 3, ""],
+    ["Power maul", "M", 4, 3, 4, 6, "Shock"],
+    ["Power pick", "M", 4, 3, 4, 5, "Rending"]
+   ],
+   "ab": [["Shadow Vector", ["once_tp", "zero_cp"]]],
+   "act": []
+  },
+  {
+   "n": "Kelermorph",
+   "apl": 3,
+   "mv": 6,
+   "sv": 4,
+   "w": 9,
+   "base": "32",
+   "wp": [
+    ["Liberator autostubs (hypersense)", "R", 5, 3, 3, 4, "Range 6\", Saturate, Seek Light, Hypersense"],
+    ["Liberator autostubs (long range)", "R", 4, 4, 3, 4, "Piercing Crits 1, Rending"],
+    ["Liberator autostubs (short range)", "R", 5, 3, 3, 4, "Range 8\", Piercing 1, Rending"],
+    ["Kelermorph knife", "M", 3, 4, 3, 4, "Rending"]
+   ],
+   "ab": [["Hypersense", ["dice", "limit"]], ["Expert Gunslinger", []], ["Heroic Inspiration", ["weaponrule"]]],
+   "act": []
+  },
+  {
+   "n": "Locus",
+   "apl": 3,
+   "mv": 6,
+   "sv": 4,
+   "w": 9,
+   "base": "32",
+   "wp": [["Barbed tail", "R", 4, 3, 3, 4, "Range 3\", Silent"], ["Locus blades", "M", 5, 3, 4, 6, "Lethal 5+"]],
+   "ab": [["Expert Swordsman", ["free", "limit"]], ["Bladed Stance", ["dice", "limit"]], ["Quicksilver Strike", ["free", "limit", "once_tp", "order"]]],
+   "act": []
+  },
+  {
+   "n": "Neophyte Gunner",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 7,
+   "base": "25",
+   "wp": [
+    ["Flamer", "R", 4, 2, 3, 3, "Range 8\", Saturate, Torrent 2\""],
+    ["Grenade launcher (frag)", "R", 4, 4, 2, 4, "Blast 2\""],
+    ["Grenade launcher (krak)", "R", 4, 4, 4, 5, "Piercing 1"],
+    ["Webber", "R", 4, 3, 3, 4, "Range 12\", Severe, Stun"],
+    ["Gun butt", "M", 3, 4, 2, 3, ""]
+   ],
+   "ab": [],
+   "act": []
+  },
+  {
+   "n": "Neophyte Heavy Gunner",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 7,
+   "base": "32",
+   "wp": [
+    ["Heavy stubber (focused)", "R", 5, 4, 4, 5, "Heavy (Dash only)"],
+    ["Heavy stubber (sweeping)", "R", 4, 4, 4, 5, "Heavy (Dash only), Torrent 1\""],
+    ["Mining laser", "R", 5, 4, 5, 6, "Heavy (Dash only), Piercing 1"],
+    ["Seismic cannon (long-wave)", "R", 6, 4, 2, 2, "Blast 1\", Heavy (Dash only), Stun"],
+    ["Seismic cannon (short-wave)", "R", 4, 3, 4, 4, "Range 6\", Heavy (Dash only), Piercing Crits 1, Stun"],
+    ["Gun butt", "M", 3, 4, 2, 3, ""]
+   ],
+   "ab": [["Heavy Weapon Bipod", ["counteract", "weaponrule"]]],
+   "act": []
+  },
+  {
+   "n": "Neophyte Icon Bearer",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 7,
+   "base": "25",
+   "wp": [["Autogun", "R", 4, 4, 2, 3, ""], ["Shotgun", "R", 4, 3, 3, 3, "Range 6\""], ["Gun butt", "M", 3, 4, 2, 3, ""]],
+   "ab": [["Icon Bearer", ["apl", "marker"]], ["Overthrow the Oppressors", ["free", "once_tp", "order", "zero_cp"]]],
+   "act": []
+  },
+  {
+   "n": "Sanctus Sniper",
+   "apl": 3,
+   "mv": 6,
+   "sv": 4,
+   "w": 9,
+   "base": "32",
+   "wp": [
+    ["Sanctus sniper rifle (mobile)", "R", 4, 3, 3, 4, ""],
+    ["Sanctus sniper rifle (stationary)", "R", 4, 2, 3, 3, "Devastating 3, Heavy (Dash only), Silent"],
+    ["Fists", "M", 4, 3, 2, 4, ""]
+   ],
+   "ab": [],
+   "act": [
+    ["Target Vulnerability", "1AP", ["action", "limit", "near", "until", "weaponrule"]],
+    ["Familiar's Soulsight", "1AP", ["action", "dice", "limit", "near", "token", "until", "weaponrule"]]
+   ]
+  },
+  {
+   "n": "Sanctus Talon",
+   "apl": 3,
+   "mv": 6,
+   "sv": 4,
+   "w": 9,
+   "base": "32",
+   "wp": [["Sanctus bio-dagger", "M", 4, 3, 3, 6, "Lethal 4+, Shock"]],
+   "ab": [["Creeping Shadow", ["limit"]]],
+   "act": [
+    ["Familiar's Soulsight", "1AP", ["action", "limit", "near", "token", "until", "weaponrule"]],
+    ["Assassinate", "2AP", ["action", "dice", "free", "limit", "near"]]
+   ]
+  },
+  {
+   "n": "Neophyte Warrior",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 7,
+   "base": "25",
+   "wp": [["Autogun", "R", 4, 4, 2, 3, ""], ["Shotgun", "R", 4, 3, 3, 3, "Range 6\""], ["Gun butt", "M", 3, 4, 2, 3, ""]],
+   "ab": [["Group Activation", ["dice", "limit"]]],
+   "act": []
+  }
+ ]
+}

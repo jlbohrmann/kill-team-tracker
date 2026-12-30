@@ -375,7 +375,7 @@ document.addEventListener('click', e => {
         saveLib(i);
         break;
       }
-      if (nFull(i)) break;
+      if (nNoFit(i, o.k)) break;
       p.roster.push({ id: uid(), name: o.n + (o.multi || o.slots ? ' ' + (c + 1) : ''), w: o.w, apl: o.apl, tpl: o.k });
       saveLib(i);
       break;

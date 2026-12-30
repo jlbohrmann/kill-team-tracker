@@ -123,7 +123,10 @@ function dragHtml(X) {
 /* the ability that ignores one Normal Dmg attack dice, by its operative */
 const abIh = side => fmN(side, 'ih') || IHN[(dOp(side) || {}).tpl] || 'Iron Halo';
 /* operatives that survive once per battle with 1 wound: [name of the rule, what else it does] */
-const MIRK = { mira: ['Miracle', ' and can perform a free Dash or Fall Back (max. 3")'], wfpl: ['Grizzled Veteran', ''] };
+const MIRK = { mira: ['Miracle', ' and can perform a free Dash or Fall Back (max. 3")'], wfpl: ['Grizzled Veteran', ''], hyth: ['Outright Conviction', ''] };
+/* operatives that ignore one normal success in a fight once per Turning Point: [name, token that notes it] */
+const BRUS = { dkbr: ['Bruiser', 'bruis'], bbag: ['Devoted', 'bbdev'] };
+const bruName = i => (BRUS[(dOp(i) || {}).tpl] || ['Bruiser'])[0];
 function abMir(o, nw) {
   if (nw > 0) return nw;
   if (MIRK[o.tpl] && !o.mir) {
