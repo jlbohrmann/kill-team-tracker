@@ -3041,11 +3041,11 @@ const SOURCES = {
   'hand-of-the-archon': ['Hand of the Archon team rules', '2026-10-28', 'eng_28-10_kill_team_team_rules_hand_of_the_archon-1pzipa9jpj-tgfmqz67em.pdf', 'kill-teams/hand-of-the-archon', ''],
   mandrakes: ['Mandrakes team rules', '2026-12-02', 'eng_02-12_kill_team_team_rules_mandrakes-4r3ce9lvn0-2y6g3camgx.pdf', 'kill-teams/mandrakes', ''],
   'void-dancer-troupe': ['Void-Dancer Troupe team rules', '2026-10-28', 'eng_28-10_kill_team_team_rules_void-dancer_troupe-ssx3dictyj-wqetugnbsb.pdf', 'kill-teams/void-dancer-troupe', ''],
-  'brood-brother': ['Brood Brothers team rules', '2026-12-02', 'eng_02-12_kill_team_team_rules_brood_brothers-zwwvkzz8wq-qhbgw1izoi.pdf', 'kill-teams/brood-brother', ''],
+  'brood-brother': ['Brood Brothers team rules', '2026-12-02', 'eng_02-12_kill_team_team_rules_brood_brothers-zwwvkzz8wq-qhbgw1izoi.pdf', 'kill-teams/brood-brother', '2026-12-30'],
   'canoptek-circle': ['Canoptek Circle team rules', '2026-10-28', 'eng_28-10_kill_team_team_rules_canoptek_circle-bycd4gthzi-muwxpurwyi.pdf', 'kill-teams/canoptek-circle', '2026-12-29'],
   'farstalker-kinband': ['Farstalker Kinband team rules', '2026-07-22', 'eng_22-07_kill_team_team_rules_farstalker_kinband-d5j2c72vs0-mulu2ghc6b.pdf', 'kill-teams/farstalker-kinband', ''],
-  'hearthkyn-salvager': ['Hearthkyn Salvagers team rules', '2026-04-29', 'eng_29-04_kill_team_team_rules_hearthkyn_salvagers-7ih6r2u7u4-sof3ovjopi.pdf', 'kill-teams/hearthkyn-salvager', ''],
-  'hernkyn-yaegir': ['Hernkyn Yaegirs team rules', '2026-12-02', 'eng_02-12_kill_team_team_rules_hernkyn_yaegirs-d0yqfyo42x-eyptbnkebb.pdf', 'kill-teams/hernkyn-yaegir', ''],
+  'hearthkyn-salvager': ['Hearthkyn Salvagers team rules', '2026-04-29', 'eng_29-04_kill_team_team_rules_hearthkyn_salvagers-7ih6r2u7u4-sof3ovjopi.pdf', 'kill-teams/hearthkyn-salvager', '2026-12-30'],
+  'hernkyn-yaegir': ['Hernkyn Yaegirs team rules', '2026-12-02', 'eng_02-12_kill_team_team_rules_hernkyn_yaegirs-d0yqfyo42x-eyptbnkebb.pdf', 'kill-teams/hernkyn-yaegir', '2026-12-30'],
   'hierotek-circle': ['Hierotek Circle team rules', '2026-12-02', 'eng_02-12_kill_team_team_rules_hierotek_circle-hvibgju874-tpilpli4bp.pdf', 'kill-teams/hierotek-circle', '2026-12-29'],
   kommandos: ['Kommandos team rules', '2026-06-17', 'eng_17-06_kill_team_team_rules_kommandos_online_rules-ova8v1kjds-ds3ouz4k04.pdf', 'kill-teams/kommandos', ''],
   'nobz-mob': ['Nobz Mob team rules', '2026-12-09', 'eng_09-12_kill_team_team_rules_nobz_mob-vlroswi1qu-kypyw8wxyg.pdf', 'kill-teams/nobz-mob', ''],
@@ -3053,7 +3053,7 @@ const SOURCES = {
   raveners: ['Raveners team rules', '2026-10-28', 'eng_28-10_kill_team_team_rules_raveners-h8bosc0ksi-2kdh46uw2b.pdf', 'kill-teams/raveners', '2026-12-25'],
   'vespid-stingwings': ['Vespid Stingwings team rules', '2026-10-28', 'eng_28-10_kill_team_team_rules_vespid_stingwings-nlzpwv7uek-hi7rw05vox.pdf', 'kill-teams/vespid-stingwings', '2026-12-28'],
   'wrecka-krew': ['Wrecka Krew team rules', '2026-06-17', 'eng_17-06_kill_team_team_rules_wrecka_krew_online_rules-1o31d0dshf-1p2z1ugswl.pdf', 'kill-teams/wrecka-krew', ''],
-  wyrmblade: ['Wyrmblade team rules', '2025-12-17', 'eng_17-12_killteam_wyrmblade_online_rules-nzx8yswdj0-9lcmzodiqo.pdf', 'kill-teams/wyrmblade', ''],
+  wyrmblade: ['Wyrmblade team rules', '2025-12-17', 'eng_17-12_killteam_wyrmblade_online_rules-nzx8yswdj0-9lcmzodiqo.pdf', 'kill-teams/wyrmblade', '2026-12-30'],
   'xv26-stealth-battlesuits': ['XV26 Stealth Battlesuits team rules', '2026-10-28', 'eng_28-10_kill_team_team_rules_xv26_stealth_battlesuits-mb2kbsidpq-tuh1yilji3.pdf', 'kill-teams/xv26-stealth-battlesuits', ''],
 };
 const srcDay = d => new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -4604,7 +4604,7 @@ function renderStep() {
         b = endHtml();
         break;
     }
-  if (!(G.step === 'fire' && G.act)) b = plAsk() + b;
+  if (!G.act) b = plAsk() + b;
   if (G.step === 'pre-deploy') b += depHtml();
   if (nem() && !NS) b += nExtra(G.step);
   const why = canAdvance(),
@@ -4758,6 +4758,7 @@ const primAsk = s =>
 /* reason why the step can't be left yet */
 function gbWhy() {
   const b = gbG();
+  if (g().act) return 'First finish the free action.';
   if (!b.end && gbNpo(b.t)) return 'The NPOs have to bring their reinforcements first.';
   if (!b.end && flankDue(b.t)) return pname(0) + ' has to select the outflank edge.';
   if (opStart()) return S.cfg.crit + ': both players have to make their choice first.';
@@ -4860,6 +4861,8 @@ function gambitHtml(npoHtml) {
       .filter(x => G.freeP[x])
       .map(x => esc(pname(x)))
       .join(' and ')} can use one Strategy Ploy for 0CP in this Strategy phase.</p>`;
+  /* free action of a gambit (Wroughtlock Negotiation): Firefight Ploys and Command Re-rolls do not exist in this phase */
+  if (G.act) return h + actBox();
   if (G.pend && G.pend.length) return h + abPendHtml();
   if (opStart()) return h + opStartHtml();
   h += opStartInfo();
@@ -5261,7 +5264,7 @@ function ployWhen(s, x) {
    if = does the operative still have it, num = damage it can ignore (atkNum), f = where a fight notes that it was used */
 const ABRX = [
   { k: 'ih', n: side => abIh(side), if: o => !!IHN[o.tpl] && !o.ihU, num: 'normal', f: 'ihs' },
-  { k: 'bru', n: () => 'Bruiser', if: o => o.tpl === 'dkbr' && !tokUsed(o, 'bruis') && D().mode === 'fight', num: 'normal', f: 'bru', per: 'Turning Point' },
+  { k: 'bru', n: side => bruName(side), if: o => !!BRUS[o.tpl] && !tokUsed(o, BRUS[o.tpl][1]) && D().mode === 'fight', num: 'normal', f: 'bru', per: 'Turning Point' },
   { k: 'shd', n: () => 'Shielded', if: o => nemHas(o, 'shielded') && !o.shdU, num: 'any', f: 'shd' },
 ];
 function abRx(t) {
@@ -5392,19 +5395,19 @@ function incScan() {
         return void delete o.iq;
       }
       if (o.iq) return;
-      if (G.iqv && G.step === 'fire' && medAsk(s, o)) return void (o.iq = 1);
+      if (G.iqv && (G.step === 'fire' || G.act) && medAsk(s, o)) return void (o.iq = 1);
       o.iq = 1;
       if (G.iqv) q.push([s, o]);
     }),
   );
   G.iqv = 1; // games saved before this version: nobody is asked about earlier losses
   q.forEach(([s, o]) => lstGone(o));
-  if (G.step !== 'fire') return q.forEach(([s, o]) => tmRun('inc', s, o));
+  if (G.step !== 'fire' && !G.act) return q.forEach(([s, o]) => tmRun('inc', s, o));
   q.forEach(([s, o]) => {
     if (s < 2 && !gbNpo(s)) lastScan(s, o);
     if (o.tok && o.tok.carry) abPend('carry', s, o.id, `${o.name} is incapacitated and carried a marker. ${pname(s)} places the marker within its control range before the operative is removed.`);
     if (nemHas(o, 'violent')) harmAsk('blow', s, o, { txt: o.name + ' is incapacitated.' });
-    if (s > 1 || gbNpo(s) || !isTeamOp(o)) return;
+    if (s > 1 || gbNpo(s) || !isTeamOp(o) || G.step !== 'fire') return;
     S.cfg.p[s].ploys.forEach(x => {
       const M = momOf(s, x.n);
       if (!M || M.at !== 'inc' || x.t !== 'F' || G.used[s][x.id] || G.cp[s] < (freeP(s, x) ? 0 : +x.c) || (M.op && !M.op(o, s)) || (G.pend || []).some(p => p.n === x.n)) return;
@@ -6337,7 +6340,7 @@ const caAP = a => (a.wr ? 2 : 1);
 /* the order is chosen before the first action */
 const orderLocked = a => a.acts.some(x => !x[3]);
 /* a free action that a rule allows an operative in play (tmFree): it keeps its order. Only an incapacitated one may change it */
-const ordKeep = a => !!a.int && !!LASTACT[a.int.n].live;
+const ordKeep = a => !!a.int && !!LASTACT[a.int.n].live && !LASTACT[a.int.n].ord;
 /* step "order" of an activation; afterwards one line, changeable until the first action */
 function orderHtml(a, o) {
   if (a.ok)
@@ -7095,7 +7098,10 @@ function dragHtml(X) {
 /* the ability that ignores one Normal Dmg attack dice, by its operative */
 const abIh = side => fmN(side, 'ih') || IHN[(dOp(side) || {}).tpl] || 'Iron Halo';
 /* operatives that survive once per battle with 1 wound: [name of the rule, what else it does] */
-const MIRK = { mira: ['Miracle', ' and can perform a free Dash or Fall Back (max. 3")'], wfpl: ['Grizzled Veteran', ''] };
+const MIRK = { mira: ['Miracle', ' and can perform a free Dash or Fall Back (max. 3")'], wfpl: ['Grizzled Veteran', ''], hyth: ['Outright Conviction', ''] };
+/* operatives that ignore one normal success in a fight once per Turning Point: [name, token that notes it] */
+const BRUS = { dkbr: ['Bruiser', 'bruis'], bbag: ['Devoted', 'bbdev'] };
+const bruName = i => (BRUS[(dOp(i) || {}).tpl] || ['Bruiser'])[0];
 function abMir(o, nw) {
   if (nw > 0) return nw;
   if (MIRK[o.tpl] && !o.mir) {
@@ -7646,7 +7652,7 @@ function opInfo(pk, n) {
    gambit(s) = box in the Gambit step;   active(a, o) = box in the activation;   deploy() = the battle begins;   start(a, o) = an activation or counteraction begins;
    click(k, button) = true if the button data-a="f:k" belongs to the team.
    Set up and steps: setup() = box in the step Set up, setupWhy() = what is still missing there;   ini(s) = [name, hint] of a rule that re-rolls the own initiative dice once per battle;
-   ready() = the Ready step begins;   rd(s) = its questions [{k, s, n name, info, h(button) html, val(v) text, do(v) = the answer that is stored}];   endtp(), end() = the end of a Turning Point, of the battle;
+   ready() = the Ready step begins;   tick(all) = an activation is completed (all: the Turning Point ends);   rd(s) = its questions [{k, s, n name, info, h(button) html, val(v) text, do(v) = the answer that is stored}];   endtp(), end() = the end of a Turning Point, of the battle;
    Activation: ask(a, o) = {w: reason, h: html, pre} a question before the next action (pre: even before the order);   foe(a, o) = buttons for the active operative of any team;
    actWhy(a, o, k) = reason against an action (k as in G.act.acts);   less(a, o, k, c) = [AP] of an action that costs another number;   twice(a, o, k) = it can be performed a second time;
    did(a, o, k, x), undid(a, o, x) = an action was entered (x = its entry in G.act.acts) or taken back;   unact(a, o) = the activation is cancelled;   acted(o) = an activation is over;
@@ -7752,7 +7758,8 @@ function gmUse(s, k) {
              depends on distances (self: [keys] = never asked for these operatives), and fx what it does:
              wr { weapon rule: value }, hit, atk (max = highest Atk with it), dmg [normal, critical] more, less [from this Dmg, less normal, less critical],
              noinj, nohit (changes of the Hit stat are ignored), only6 (of the enemy only results of 6 are critical), nc1 (one normal save if there is no cover save), fsl (Light terrain does not protect it with a Conceal order), rr [key, one | val | any], sv better Save, crit5, cov additional cover save (2: or a critical one instead), nosat, obs, noobs,
-             n2c one normal success becomes a critical one, noprc, prcm Piercing 1 lower, shl Piercing 1 as Piercing Crits 1, bl2 blocks cancel two successes, duel, bs block before the normal order,
+             n2c so many normal successes become critical ones, f2s one fail becomes a normal success, c2n the critical successes of the attacker become normal ones (shooting, what they caused stays),
+             f1n one failed save becomes a normal one with no more than one rolled success, hf1 one dice of the enemy inflicts half damage (minimum 2), ls1 one success of the enemy inflicts 1 less damage, noprc, prcm Piercing 1 lower, shl Piercing 1 as Piercing Crits 1, bl2 blocks cancel two successes, duel, bs block before the normal order,
              l1 one normal success of the enemy inflicts 1 less damage in a fight, nohot the weapon loses Hot, drn [name, from this Normal Dmg, D6 needed, 'n'] 1 damage less on a D6, fs first strike of the attacker +1 (max. 7),
              first the defender resolves first, once then none of its other successes, norr1 the enemy cannot re-roll attack dice with a result of 1, f2n one failed save becomes a normal one if any save is critical, fan strike before it is removed, dbl second strike at once, agn another dice right after the first one, dodge, noass; for the enemy: fhit, fatk, norr no re-rolls of its attack dice, norrd of any dice, f6 its attack dice with a 6 are re-rolled once; nosl the weapon loses Seek Light }, t text instead of the automatic one }
              key: entries of the team with the same key share one box, kn = the name in it
@@ -7843,6 +7850,11 @@ function rNotes(side, o, w) {
     if (f.fs) by.push('The first strike inflicts 1 more damage, up to 7');
     if (f.first) by.push('It resolves the first attack dice' + (f.once ? ', then none of its other ones' : ''));
     if (f.norr1) by.push('The enemy cannot re-roll attack dice with a result of 1');
+    if (f.f2s) by.push('One fail becomes a normal success');
+    if (f.c2n) by.push('The critical successes of the attacker become normal ones');
+    if (f.f1n) by.push('With no more than one rolled success, one failed save becomes a normal success');
+    if (f.hf1) by.push('The first attack dice that inflicts damage is halved (rounding up, minimum 2)');
+    if (f.ls1) by.push('One success inflicts 1 less damage on it');
     if (f.f2n) by.push('With a critical save, one failed save becomes a normal success');
     if (f.l1) by.push('One normal success inflicts 1 less damage on it');
     if (f.f6) by.push('The enemy has re-rolled its results of 6 once');
@@ -7932,6 +7944,17 @@ function useUp(e, s, a, o) {
   if (e.per === 'op') o.did = Object.assign({}, o.did, { [e.k]: 1 });
   if (e.per === 'act') a.did = Object.assign({}, a.did, { [e.k]: 1 });
 }
+/* rules that can be used several times per Turning Point: uses so far. G.tpu[s][k] = [Turning Point, uses] */
+const tpN = (s, k) => {
+  const x = (((g() || {}).tpu || [])[s] || {})[k];
+  return x && x[0] === g().tp ? x[1] : 0;
+};
+function tpAdd(s, k) {
+  const G = g();
+  (G.tpu = G.tpu || [{}, {}])[s] = Object.assign({}, G.tpu[s], { [k]: [G.tp, tpN(s, k) + 1] });
+}
+/* Save stat of any operative */
+const foeSv = (s, o) => +((o.tpx || tplOf(s, o) || {}).sv || 4);
 /* the operative of the team in the killzone with this key */
 const opTpl = (s, ...k) => alive(s).find(o => isTeamOp(o) && inKz(o) && k.includes(o.tpl)) || null;
 /* its operatives in the killzone, and all enemies there */
@@ -7992,8 +8015,9 @@ function rActive(a, o) {
   const s = a.s,
     t = teamOf(s);
   if (!isTeamOp(o)) return '';
+  const grp = !a.ca && !a.int && !a.noGrp && !a.dir && grpA(s, o) ? `<p class="hint"><b>Group Activation:</b> ${a.grp ? 'the second one in succession, then it is the opponent\'s turn.' : `afterwards another ready ${esc(grpName(s, o.tpl))} is activated.`}</p>` : '';
   const n = (HINT[t] || []).filter(e => !e.foe && (!e.op || e.op.includes(o.tpl)) && (!e.if || e.if(a, o, s))).map(e => `<b>${esc(e.n)}:</b> ${esc(rTxt(e.t, a, o))}`);
-  return (ABTN[t] || []).filter(e => !e.foe && btnOk(e, s, a, o)).map(e => btnHtml(e, s, a, o)).join('') + (n.length ? `<ul class="sm rl hnt">${n.map(x => `<li>${x}</li>`).join('')}</ul>` : '');
+  return (ABTN[t] || []).filter(e => !e.foe && btnOk(e, s, a, o)).map(e => btnHtml(e, s, a, o)).join('') + grp + (n.length ? `<ul class="sm rl hnt">${n.map(x => `<li>${x}</li>`).join('')}</ul>` : '');
 }
 const rFoe = (a, o) =>
   foeSides(a.s, a.ctrl)
@@ -8016,6 +8040,15 @@ function rClick(k, t) {
   if (k === 'rqx') {
     push();
     G.rq = null;
+    return true;
+  }
+  /* a second activation in succession that is not required */
+  if (k === 'frcno') {
+    if (!dkForce(s) || !G.force.opt || a) return false;
+    push();
+    G.force = null;
+    G.turn = 1 - s;
+    log(`${pname(s)}: no second activation in succession`);
     return true;
   }
   if (k === 'gmb') {
@@ -8239,6 +8272,17 @@ function rRegister(slug, T) {
 }
 /* free mode: what the lists above say about a rule, by its name and team */
 const RFREE = {};
+/* Medikit of several teams (key mdk): 2D3 lost wounds for one operative that was not saved by Medic! in this Turning Point */
+UAX.mdk = {
+  to: a => ownOps(a.s).filter(x => x.mdTP !== g().tp && x.w < x.mw && x.tpl !== 'bbpa'),
+  do: (a, o, x) => {
+    d3Add(a, { k: 'mdk', id: x.id, n: 2, lab: `Medikit: ${x.name} regains 2D3 wounds` });
+    return x.name;
+  },
+};
+UACT.hsmd = [['mdk', 'Medikit']];
+UACT.bbmd = [['mdk', 'Medikit']];
+UTX.mdk = 'One of your operatives within its control range regains up to 2D3 lost wounds, but not one that was saved by Medic! in this Turning Point. Not within control range of an enemy operative.';
 /* hooks that ask the lists */
 Object.entries({
   rule: (side, o, k) => (rWr(side, k) || [0, 0])[1],
@@ -8255,6 +8299,14 @@ Object.entries({
   cond: c => (D().mode === 'shoot' && !c.obs && !areaOn() && rVal(1, 'obs') ? Object.assign({}, c, { obs: true }) : null),
   noPrc: () => rName(1, 'noprc'),
   dodge: () => rName(1, 'dodge'),
+  d3: (a, o, q, r) => {
+    if (q.k !== 'mdk') return false;
+    const x = opAt(a.s, q.id),
+      n = heal(x, r);
+    a.uaM = `Medikit: ${x.name} regains ${n} wound${n === 1 ? '' : 's'}`;
+    log(a.uaM);
+    return true;
+  },
   saves: (cs, cc, n, vimp) => {
     const r = rName(1, 'cov');
     if (!r) return null;
@@ -8348,7 +8400,7 @@ Object.entries({
      by     (s, o) => the operative whose rule it is (its token tok says "used"); an operative counts as visible to and within range of itself
      if     (s, o) => what the tracker knows about the condition
      no     actions that are excluded; fgt also means everything that is treated as a Fight action
-     only   the only actions that are allowed;   live: the operative was not incapacitated by it, so it stays in play afterwards (rules started with tmFree)
+     only   the only actions that are allowed;   live: the operative was not incapacitated by it, so it stays in play afterwards (rules started with tmFree) and keeps its order;   ord: its order can change all the same
      t      (o, by) => the condition that the players have to check
    The action is a G.act of its own that interrupts what is going on:
      int = {n: name of the rule, act, dice, pend: activation, dice helper and open questions that were interrupted}
@@ -9131,7 +9183,7 @@ const EQACT = {
     n: 'Stun Grenade',
     c: 1,
     eq: 'stun',
-    own: ['aqgr'],
+    own: ['aqgr', 'hsgr'],
     per: { scwa: 'Adaptive Equipment' },
     uni: 1,
     i: 'eq|stun',
@@ -9153,7 +9205,7 @@ const EQACT = {
     n: 'Smoke Grenade',
     c: 1,
     eq: 'smoke',
-    own: ['aqgr'],
+    own: ['aqgr', 'hsgr'],
     per: { scwa: 'Adaptive Equipment' },
     uni: 1,
     i: 'eq|smoke',
@@ -9307,6 +9359,7 @@ function smkReady() {
 }
 /* an activation is completed (all = the Turning Point ends) */
 function smkTick(all) {
+  tmRun('tick', all);
   smkAll()
     .filter(x => x.left != null)
     .forEach(x => {
@@ -9880,7 +9933,7 @@ Object.entries({
 /* rules/shared-abilities: Abilities that several kill teams have: Medic!, remotely detonated markers, Haywire Mine, mission actions for 1 less AP, a second dice right after the first one of a Fight action */
 /* ---------- Medic!: asked before an incapacitated operative is removed ---------- */
 /* operative with the ability: { w wounds that remain, or d3: 1 = D3;   where it has another name: n, tok = its token and key in APE, r = where the other one has to be, to = where the Dash ends } */
-const MEDK = { dkmd: { w: 1 }, phhe: { d3: 1 } };
+const MEDK = { dkmd: { w: 1 }, phhe: { d3: 1 }, hsmd: { w: 1 }, bbmd: { w: 1 } };
 const medK = o => (o && MEDK[o.tpl] && MEDK[o.tpl].tok) || 'medic';
 function medAsk(s, o) {
   const m = s < 2 && !gbNpo(s) && isTeamOp(o) && !o.mdNo && !MEDK[o.tpl] && ownOps(s).find(x => MEDK[x.tpl] && !tokUsed(x, medK(x)));
@@ -10548,6 +10601,7 @@ const PLCT = {
   cross: { t: () => 'centre on the objective line', f: A => plLineD({ c: A.c, r: 0 }, 1) < 0.06 },
   base: { t: () => 'not on another base', f: (A, n, s, X) => !posOn().some(o => !(o.m.s === X.s && o.m.k === X.M.k) && plGap(plShrink(A), plFoot(o.M, o.m)) === 0) },
   dzgap: { t: (n, s) => `more than ${n}" from ${plWho(s)} drop zone`, d: (A, s) => plIs(plZone(s, 1), z => Math.min(...plOut(A).map(p => plRectD(p, z)))) },
+  dzfoe: { t: (n, s) => `more than ${n}" from ${plWho(1 - s)} drop zone`, d: (A, s) => plIs(plZone(1 - s, 1), z => Math.min(...plOut(A).map(p => plRectD(p, z)))) },
 };
 function plTunnel(A, n, s, k) {
   const m = tmkGet(s, 'tun' + (+k.slice(3) - 1));
@@ -18141,10 +18195,14 @@ function fireHtml() {
     h += pickPloys(t, 1);
     return h + `<div class="row" style="margin-top:8px"><button data-a="passca">Pass</button></div>`;
   }
-  // active
-  const a = G.act,
+  return h + actBox();
+}
+/* the activation, or the free action of a STRATEGIC GAMBIT */
+function actBox() {
+  const G = g(),
+    a = G.act,
     o = G.ops[a.s].find(x => x.id == a.id);
-  h += `<div class="box step" style="border-color:${col(a.s)}"><div class="row" style="justify-content:space-between"><h3 style="color:${col(a.s)}">${actTitle(a)}</h3>${cancelBtn(a)}</div>${ffCard(a.s, o, '')}${a.atk ? '' : fxBox(a.s, o)}`;
+  let h = `<div class="box step" style="border-color:${col(a.s)}"><div class="row" style="justify-content:space-between"><h3 style="color:${col(a.s)}">${actTitle(a)}</h3>${cancelBtn(a)}</div>${ffCard(a.s, o, '')}${a.atk ? '' : fxBox(a.s, o)}`;
   h += actBody(
     a,
     o,
@@ -18586,7 +18644,7 @@ function p0Html(i) {
   if (!P) return '';
   const f = free0(i),
     o = td.ops.find(x => x.k === P.tpl);
-  return `<h3>Ploys for 0CP instead of ${esc(o.n)}s <span class="sm mut">(${f.length}/${P.max})</span></h3><p class="hint">Each selected ploy takes the place of one of the ${td.min[P.tpl]} ${esc(o.n)}s and costs 0CP for the whole battle.</p><div class="acts p0">${td.ploys
+  return `<h3>Ploys for 0CP instead of ${P.t ? 'operatives' : esc(o.n) + 's'} <span class="sm mut">(${f.length}/${P.max})</span></h3><p class="hint">Each selected ploy takes the place of ${P.t || `one of the ${td.min[P.tpl]} ${esc(o.n)}s`} and costs 0CP for the whole battle.</p><div class="acts p0">${td.ploys
     .map(([n]) => `<span class="pw"><button data-a="p0" data-i="${i}" data-k="${esc(n)}" class="${f.includes(n) ? 'sel' : ''}" ${!f.includes(n) && (f.length >= P.max || nFull(i)) ? 'disabled' : ''}>${esc(n)}${f.includes(n) ? '<i>✓ 0CP</i>' : ''}</button>${ib(`tp|${S.cfg.p[i].team}|${n}`, n + ' explain')}</span>`)
     .join('')}</div>`;
 }
@@ -18595,9 +18653,14 @@ function p0Tap(i, n) {
     f = free0(i);
   p.free0 = f.includes(n) ? f.filter(x => x !== n) : nFull(i) || f.length >= p0Of(i).max ? f : f.concat(n);
 }
-/* how many places of the kill team are taken. half in src/teams = keys of operatives that count as half a selection each */
-const selHalf = (i, k) => ((TD[S.cfg.p[i].team] || {}).half || []).includes(k);
-const nSel = i => sum(S.cfg.p[i].roster.map(r => (selHalf(i, r.tpl) ? 0.5 : 1))) + free0(i).length;
+/* how many places of the kill team are taken. half in src/teams = keys of operatives that count as half a selection each, cnt = { key: number } for other numbers */
+const selCnt = (i, k) => {
+  const td = TD[S.cfg.p[i].team] || {};
+  return (td.cnt || {})[k] || ((td.half || []).includes(k) ? 0.5 : 1);
+};
+const nSel = i => sum(S.cfg.p[i].roster.map(r => selCnt(i, r.tpl))) + free0(i).length;
+/* no place left for this operative */
+const nNoFit = (i, k) => nCap(i) != null && nSel(i) + selCnt(i, k) > nCap(i);
 /* What breaks the selection rules: [text, 1 = only because something is still missing]. A hint, the game can start all the same.
    Alongside a Nemesis the player chooses who is left out, even the leader and operatives that are always included. */
 function loLegal(i) {
@@ -18610,7 +18673,7 @@ function loLegal(i) {
     tot = nSel(i),
     num = k => p.roster.filter(r => r.tpl === k).length,
     ld = sum(td.ops.filter(o => o.lead).map(o => num(o.k)));
-  if (cap && tot !== cap) w.push([SSL.size(tot, cap, own && NSZN[nemGet(i).sz], td.half), tot < cap]);
+  if (cap && tot !== cap) w.push([SSL.size(tot, cap, own && NSZN[nemGet(i).sz], td.half || td.cnt), tot < cap]);
   /* leadFree: a team without a required leader;   grp: groups of operatives [[keys], number, text] */
   if (ld > 1 || (!ld && !own && !td.leadFree)) w.push([SSL.lead(ld), !ld]);
   if (!own) td.ops.filter(o => o.must && !num(o.k)).forEach(o => w.push([SSL.must(o.n), 1]));
@@ -19352,7 +19415,7 @@ document.addEventListener('click', e => {
         saveLib(i);
         break;
       }
-      if (nFull(i)) break;
+      if (nNoFit(i, o.k)) break;
       p.roster.push({ id: uid(), name: o.n + (o.multi || o.slots ? ' ' + (c + 1) : ''), w: o.w, apl: o.apl, tpl: o.k });
       saveLib(i);
       break;
@@ -19870,6 +19933,13 @@ function evalAtk(side, dice) {
     au++;
     L.push([FRM ? 'Purity Seals' : eqkN('seal', side ? d.ds : d.as), '1 fail discarded, another one is a normal success']);
   }
+  /* No Kin Left Behind, Idolisation: one fail is retained as a normal success */
+  if (rVal(side, 'f2s') && F > rf) {
+    F--;
+    N++;
+    au++;
+    L.push([rName(side, 'f2s'), '1 fail → normal success']);
+  }
   if (d.mode === 'shoot' && !side && obsNow() && !noObs()) {
     const t = C + N;
     if (t) {
@@ -19894,22 +19964,33 @@ function evalAtk(side, dice) {
         L.push(['Punishing', '1 fail → normal success']);
       }
     }
-    const nc = !tilt && N > 0 && (FRM ? fmN(side, 'n2c') : rName(side, 'n2c'));
-    if (nc) {
-      N--;
-      C++;
-      L.push([nc, '1 normal success → critical']);
-    }
+    /* n2c = how many: each source adds its own (Grudge tokens) */
+    if (!tilt)
+      rAll(side, 'n2c').forEach(([n, v]) => {
+        const x = Math.min(v, N);
+        if (!x) return;
+        N -= x;
+        C += x;
+        L.push([n, `${x} normal success${x > 1 ? 'es' : ''} → critical`]);
+      });
   }
   /* what follows from retaining critical successes is settled before the defender changes one of them */
   const crit = C > 0,
+    cr0 = C,
     dev = C * rl(w, 'dev');
   if (crit && !side && eqDice('sym', 1)) {
     C--;
     N++;
     L.push(['Imperial Cult Symbols', '1 critical success → normal']);
   }
-  return { h, k, C, N, F, L, crit, dev, rot };
+  /* Sturdy: the critical successes become normal ones, what they have caused stays */
+  if (C && !side && d.mode === 'shoot' && rVal(1, 'c2n')) {
+    L.push([rName(1, 'c2n'), `${C} critical success${C > 1 ? 'es' : ''} → normal`]);
+    N += C;
+    C = 0;
+  }
+  /* cr0 = critical successes that were retained, whatever became of them */
+  return { h, k, C, N, F, L, crit, cr0, dev, rot };
 }
 /* Wreathed: the target is somebody around the operative that shoots, so none of the conditions of a normal shot apply */
 const wrthOn = () => D().mode === 'shoot' && (D().aw.x || []).includes('Wreathed');
@@ -20042,8 +20123,10 @@ function resolveShot(A, ds, P) {
   if (tr >= 0) k[tr] = 'c';
   /* Fickle Fates: with a critical save one fail becomes a normal one */
   const f2 = rVal(1, 'f2n') && k.filter(x => x === 'f').length > rot && k.filter(x => x === 'c').length + P.cc > 0 ? 1 : 0;
+  /* Wrought Defence: with no more than one rolled success one fail becomes a normal one */
+  const w1 = rVal(1, 'f1n') && k.filter(x => x !== 'f').length < 2 && k.filter(x => x === 'f').length - ind > rot ? 1 : 0;
   let CS = k.filter(x => x === 'c').length + P.cc,
-    NS = k.filter(x => x === 'n').length + P.cs + P.own + ind + f2;
+    NS = k.filter(x => x === 'n').length + P.cs + P.own + ind + f2 + w1;
   /* the defender blocks so that it can expect as little damage as possible: dr = damage lowered by a D6 later, ig = one normal dice is ignored,
      shd = one dice of any kind is ignored (Shielded).
      With the same damage it blocks the critical successes, because some of them do more than damage (Blaze) */
@@ -20069,7 +20152,8 @@ function resolveShot(A, ds, P) {
   best.remC -= out[0];
   best.remN -= out[1];
   const L = [];
-  if (tr >= 0) L.push('Transhuman Physiology: one normal save counts as critical');
+  if (tr >= 0) L.push((typeof dFx('trans') === 'string' ? dFx('trans') : 'Transhuman Physiology') + ': one normal save counts as critical');
+  if (w1) L.push(rName(1, 'f1n') + ': one fail counts as a normal save');
   if (f2) L.push(rName(1, 'f2n') + ': one fail counts as a normal save');
   if (rot) L.push(curseL(rot).join(': '));
   if (best.a) L.push(best.a + ' critical save' + (best.a > 1 ? 's' : '') + ' blocks ' + best.a + ' crit');
@@ -20116,6 +20200,18 @@ function resolveShot(A, ds, P) {
   if (bi >= 0 && inst[bi] > 2) {
     L.push(`${bn[0]}: ${Math.min(inst[bi], bn[1])} damage of one attack dice is ignored`);
     inst[bi] = Math.max(0, inst[bi] - bn[1]);
+  }
+  /* Tough Survivalists: one dice is halved (the one with the most damage);   Secure Salvage: one dice inflicts 1 less */
+  const mx = inst.indexOf(Math.max(...inst));
+  if (rVal(1, 'hf1') && inst[mx] > 2) {
+    const v = Math.max(2, Math.ceil(inst[mx] / 2));
+    L.push(`${rName(1, 'hf1')}: one attack dice inflicts ${v} instead of ${inst[mx]} damage`);
+    inst[mx] = v;
+  }
+  const l1i = inst.findIndex(v => v > 0);
+  if (rVal(1, 'ls1') && l1i >= 0) {
+    L.push(rName(1, 'ls1') + ': one success inflicts 1 less damage');
+    inst[l1i]--;
   }
   /* the damage of Devastating cannot be reduced (official FAQ) */
   let dmg = A.dev + sum(inst) + (best.remC ? +dFx('over') || 0 : 0);
@@ -20377,7 +20473,7 @@ function fightParts() {
       const bru = rl(ws[o], 'bru'),
         two = j => (y => (y ? ' and a ' + kn(y.x.k) + ' one' : ''))(fSecond(F, s, t, j)),
         can = fBlocks(F, s, t);
-      h += `<div class="fch2">${F.bs === s ? '' : `<button class="pri" data-a="d-strike"><b>Strike</b><span>${dm} damage${ih || l1 ? ' (' + (ih || l1) + ')' : hf ? ' (Gory Tenacity)' : ''}: ${nm[o]} ${lw(o)} → ${Math.max(0, lw(o) - dm) || 'incapacitated'}${!ih && (ws[s].x || []).includes('Crush') && dm < lw(o) ? ', up to 3 more with Crush' : ''}${less}</span></button>`}${can.map(({ x, j }) => `<button data-a="d-block" data-j="${j}"><b>Block</b><span>${nm[o]} loses a ${kn(x.k)} success${two(j)}</span></button>`).join('')}${un(o).length || (bru && t.k !== 'c') || F.fanat === s || F.must === s ? '' : '<button data-a="d-block" data-j="-1"><b>Block nothing</b><span>Use it up without damage</span></button>'}</div>${F.bs !== s && (ih || hf || less) ? `<p class="hint">Lowers the damage: ${esc([ih || (hf && 'Gory Tenacity'), less && (dr[2] > 1 ? dr[0] : 'Sickening Resilience')].filter(Boolean).join(', '))}.</p>` : ''}${bru && t.k !== 'c' ? '<p class="hint">Brutal: you cannot block with normal successes.</p>' : ''}`;
+      h += `<div class="fch2">${F.bs === s ? '' : `<button class="pri" data-a="d-strike"><b>Strike</b><span>${dm} damage${ih || l1 ? ' (' + (ih || l1) + ')' : hf ? ` (${hf})` : ''}: ${nm[o]} ${lw(o)} → ${Math.max(0, lw(o) - dm) || 'incapacitated'}${!ih && (ws[s].x || []).includes('Crush') && dm < lw(o) ? ', up to 3 more with Crush' : ''}${less}</span></button>`}${can.map(({ x, j }) => `<button data-a="d-block" data-j="${j}"><b>Block</b><span>${nm[o]} loses a ${kn(x.k)} success${two(j)}</span></button>`).join('')}${un(o).length || (bru && t.k !== 'c') || F.fanat === s || F.must === s ? '' : '<button data-a="d-block" data-j="-1"><b>Block nothing</b><span>Use it up without damage</span></button>'}</div>${F.bs !== s && (ih || hf || less) ? `<p class="hint">Lowers the damage: ${esc([ih || (hf && 'Gory Tenacity'), less && (dr[2] > 1 ? dr[0] : 'Sickening Resilience')].filter(Boolean).join(', '))}.</p>` : ''}${bru && t.k !== 'c' ? '<p class="hint">Brutal: you cannot block with normal successes.</p>' : ''}`;
     } else h += '<p class="hint">Strike inflicts damage at once. Block cancels one success of the enemy; a normal success cannot block a critical one.</p>';
   }
   h += `${F.done && (G_op('a') || G_op('d')) ? `<button class="pri" data-a="d-fapply">Apply damage to the game</button>` : ''}${!F.done ? '<button data-a="d-fend" style="margin-top:6px">End the fight here</button>' : ''}</div>`;
@@ -20391,7 +20487,7 @@ function fNames() {
   return [a ? a.name + (b && b.name === a.name ? ' (attacker)' : '') : 'Attacker', b ? b.name + (a && b.name === a.name ? ' (defender)' : '') : 'Defender'];
 }
 /* a strike of side s with the success t: its damage before a D6 such as Disgustingly Resilient lowers it; ih = the rule that ignores it,
-   hf = halved by Gory Tenacity */
+   hf = name of the rule that halves it (Gory Tenacity, Tough Survivalists) */
 function strikeDm(F, s, t) {
   const o = 1 - s,
     E = effDmg(s ? 'dw' : 'aw', o),
@@ -20399,13 +20495,14 @@ function strikeDm(F, s, t) {
     d0 = t.k === 'c' ? E.cd : E.nd,
     /* Shock Assault: the first strike of the attacker inflicts 1 more, up to 7 */
     d1 = first && !s && (dFx('sho') || rVal(0, 'fs')) ? Math.max(d0, Math.min(7, d0 + 1)) : d0,
-    hf = first && d1 > 2 && goryOn(o),
+    hf = first && d1 > 2 && (goryOn(o) ? 'Gory Tenacity' : rName(o, 'hf1')),
     dm = (hf ? Math.max(2, Math.ceil(d1 / 2)) : d1) + (!s && t.k === 'c' ? +dFx('ven') || 0 : 0);
-  if (t.k === 'n' && dm > 0 && dkBruiser(F, o)) return { dm: 0, ih: 'Bruiser' };
+  if (t.k === 'n' && dm > 0 && dkBruiser(F, o)) return { dm: 0, ih: bruName(o) };
   if (dm > 0 && nOn(o, 'shd') && !(F.shd && F.shd[o])) return { dm: 0, ih: 'Shielded' };
   if (t.k === 'n' && dm > 0 && (dFx('ros') || [])[o] && !(F.ros && F.ros[o])) return { dm: 0, ih: 'Rosarius' };
   /* Talismanic Trophies and similar rules: one normal success inflicts 1 less */
   if (t.k === 'n' && dm > 0 && rVal(o, 'l1') && !F.log.some(x => x.s === s && x.k === 'n')) return { dm: dm - 1, l1: rName(o, 'l1') };
+  if (dm > 0 && rVal(o, 'ls1') && first) return { dm: dm - 1, l1: rName(o, 'ls1') };
   return t.k === 'n' && dm > 0 && dOpt(o).ih && !(dOp(o) || {}).ihU && !(F.ihs && F.ihs[o]) ? { dm: 0, ih: abIh(o) } : { dm, hf };
 }
 /* the enemy successes that side s can block with its success t, each kind once: [{ x: success, j: its index }] */
@@ -20683,7 +20780,7 @@ function onDiceClick(a, t) {
       t0.u = 1;
       if (ih) {
         if (ih === 'Rosarius') (F.ros = F.ros || [0, 0])[o] = 1;
-        else if (ih === 'Bruiser') (F.bru = F.bru || [0, 0])[o] = 1;
+        else if (ih === bruName(o)) (F.bru = F.bru || [0, 0])[o] = 1;
         else if (ih === 'Shielded') (F.shd = F.shd || [0, 0])[o] = 1;
         else {
           F.ihs = F.ihs || [0, 0];
@@ -20692,7 +20789,7 @@ function onDiceClick(a, t) {
         rem.push(ih + ': the damage is ignored.');
       }
       if (l1) rem.push(l1 + ': 1 damage less.');
-      if (hf) rem.push('Gory Tenacity: the first strike is halved.');
+      if (hf) rem.push(hf + ': the first strike is halved.');
       const nm = fNames();
       const dr = drRule(o);
       if (drOn(dr, dm, t0.k === 'c')) {
@@ -20843,7 +20940,7 @@ function onDiceClick(a, t) {
         if (F.ihs[0] && A0) A0.ihU = 1;
         if (F.ihs[1] && D0) D0.ihU = 1;
       }
-      (F.bru || []).forEach((x, i) => x && (i ? D0 : A0) && tokUse(i ? D0 : A0, 'bruis'));
+      (F.bru || []).forEach((x, i) => x && (i ? D0 : A0) && tokUse(i ? D0 : A0, BRUS[(i ? D0 : A0).tpl][1]));
       (F.shd || []).forEach((x, i) => x && (i ? D0 : A0) && ((i ? D0 : A0).shdU = 1));
       {
         const ga = frActOf();
@@ -21665,7 +21762,6 @@ function tdRoster(i) {
   }).length;
   const n = nSel(i),
     cap = nCap(i),
-    full = nFull(i),
     nm = nem() && nemOn(i);
   const info =
     `Selected: <b style="color:${n === (cap || td.size) ? 'var(--ok)' : 'var(--ink)'}">${n}/${cap || td.size}</b>${nm ? ` alongside a ${NSZN[nemGet(i).sz]} Nemesis. The other selection rules still apply, but you choose who is left out (even the leader).` : ''}${lead > 1 ? ' · <span style="color:#ffb4ad">more than one leader</span>' : ''}${lead === 0 && n && !nm && !td.leadFree ? ' · <span style="color:#ffb4ad">no leader</span>' : ''}`;
@@ -21675,7 +21771,7 @@ function tdRoster(i) {
      const c = p.roster.filter(r => r.tpl === o.k).length;
      const max = o.multi ? (o.multi > 1 ? o.multi : 99) : o.slots || 1;
      const one = max === 1 && c;
-     return `<span class="pm"><button data-a="radt" data-i="${i}" data-k="${o.k}" ${one ? 'data-d="1"' : ''} class="${o.lead ? 'lead' : ''}${c ? ' sel' : ''}" ${(c >= max || full) && !one ? 'disabled' : ''} title="APL ${o.apl} · Move ${o.mv}&quot; · Save ${o.sv}+ · ${o.w} W">${esc(o.n)}${o.lead ? '\u00a0★' : ''}<i>${o.w}W${one ? ' ✓' : ''}</i></button>${one ? '' : minusBtn(c, `data-a="radt" data-i="${i}" data-k="${o.k}"`, o.n)}${ib('dct|' + p.team + '|' + o.k, 'Datacard of ' + o.n)}</span>`;
+     return `<span class="pm"><button data-a="radt" data-i="${i}" data-k="${o.k}" ${one ? 'data-d="1"' : ''} class="${o.lead ? 'lead' : ''}${c ? ' sel' : ''}" ${(c >= max || nNoFit(i, o.k)) && !one ? 'disabled' : ''} title="APL ${o.apl} · Move ${o.mv}&quot; · Save ${o.sv}+ · ${o.w} W">${esc(o.n)}${o.lead ? '\u00a0★' : ''}<i>${o.w}W${one ? ' ✓' : ''}</i></button>${one ? '' : minusBtn(c, `data-a="radt" data-i="${i}" data-k="${o.k}"`, o.n)}${ib('dct|' + p.team + '|' + o.k, 'Datacard of ' + o.n)}</span>`;
    })
    .join('')}</div>${loHtml(i)}${p0Html(i)}${legalHtml(i)}
  </div>`;
@@ -29122,6 +29218,7 @@ addTeam('death-korps', {
       },
       {
         k: 'dktr',
+        grpA: 1,
         n: 'Trooper',
         apl: 2,
         mv: 6,
@@ -29480,26 +29577,31 @@ function dkGambit(s) {
 }
 const dkRegr = s => ployOn(s, 'Regroup');
 /* ---------- an activation begins, goes on and ends ---------- */
-/* who has to be activated next, before the opponent: G.force = {s, id} (Directive) or {s, tpl} (Group Activation) */
+/* who has to be activated next, before the opponent: G.force = {s, id, n name of the rule} (Directive, Bonds that Bind; opt: 1 = it can be declined) or {s, tpl} (Group Activation: grpA of the datacard).
+   In every kill team */
 const dkForce = s => {
   const F = g() && g().force;
   if (!F || F.s !== s) return null;
-  const l = ready(s).filter(o => (F.id ? o.id == F.id : o.tpl === F.tpl));
+  const l = ready(s).filter(o => (F.id ? o.id == F.id : o.tpl === F.tpl) && !hook1('pickWhy', s, o));
   return l.length ? l : null;
 };
+const grpA = (s, o) => !!(tplOf(s, o) || {}).grpA;
+const grpName = (s, k) => ((tdOf(s) || { ops: [] }).ops.find(o => o.k === k) || { n: 'operative' }).n;
 const readyNow = s => dkForce(s) || ready(s);
 const forceHtml = s => {
   const F = g().force;
-  return dkForce(s) ? `<p class="hint"><b>${F.id ? 'Directive' : 'Group Activation'}:</b> ${F.id ? 'this operative' : 'another Trooper'} is activated before the opponent.</p>` : '';
+  return dkForce(s)
+    ? `<p class="hint"><b>${F.id ? F.n || 'Directive' : 'Group Activation'}:</b> ${F.id ? 'this operative' : `another ${esc(grpName(s, F.tpl))}`} ${F.opt ? 'can be' : 'is'} activated before the opponent.</p>${F.opt ? `<div class="row"><button data-a="f:frcno" data-s="${s}">Not now: the opponent goes on</button></div>` : ''}`
+    : '';
 };
 /* the activation a of the operative o has ended: true = the same player goes on */
 function dkNext(a, o) {
   const G = g(),
     was = a.grp;
   G.force = null;
-  if (a.ca || a.amb || !isDk(a.s) || !isTeamOp(o)) return false;
-  if (a.dir) G.force = { s: a.s, id: a.dir };
-  else if (o.tpl === 'dktr' && !o.inc && !was) G.force = { s: a.s, tpl: 'dktr' };
+  if (a.ca || a.amb || !isTeamOp(o)) return false;
+  if (a.dir) G.force = Object.assign({ s: a.s, id: a.dir }, a.dirN && { n: a.dirN, opt: 1 });
+  else if (grpA(a.s, o) && !o.inc && !was && !a.noGrp) G.force = { s: a.s, tpl: o.tpl };
   if (!dkForce(a.s)) G.force = null;
   return !!G.force;
 }
@@ -29514,7 +29616,6 @@ function dkActHtml(a, o) {
   } else if (a.dir && opAt(s, a.dir)) h += `<p class="hint"><b>Directive:</b> ${esc(opAt(s, a.dir).name)} is activated next.</p>`;
   if (!a.ca && o.tpl === 'dkve' && !a.acts.length && !a.vet)
     h += `<div class="box"><h3>Veteran Guardsman${nib('Veteran Guardsman', s)}</h3><p class="sm">It can receive one Guardsman Order now.</p><div class="acts">${Object.entries(DKO).map(([k, n]) => `<button data-a="f:vet" data-k="${k}">${n}</button>`).join('')}</div></div>`;
-  if (!a.ca && o.tpl === 'dktr') h += `<p class="hint"><b>Group Activation:</b> ${a.grp ? 'the second one in succession, then it is the opponent\'s turn.' : 'afterwards another ready Trooper is activated.'}</p>`;
   return h;
 }
 /* the Gas marker of any player: the active operative stands within 3" of it */
@@ -29600,7 +29701,7 @@ function dkOptHtml(w) {
 /* the damage of this normal success is ignored */
 const dkBruiser = (F, side) => {
   const o = dOp(side);
-  return !FRM && !!o && o.tpl === 'dkbr' && !tokUsed(o, 'bruis') && !!dOpt(side).bru && !(F.bru && F.bru[side]);
+  return !FRM && !!o && !!BRUS[o.tpl] && !tokUsed(o, BRUS[o.tpl][1]) && !!dOpt(side).bru && !(F.bru && F.bru[side]);
 };
 /* its buttons f:... ; true = handled */
 function dkClick(k, t) {
@@ -37258,6 +37359,960 @@ function hkStart(a, o) {
   if (s < 0) return;
   a.lst0 = a.lst0 || JSON.parse(JSON.stringify(G.lst));
   delete G.lst[s].hkvm;
+}
+/* teams/hearthkyn-salvager: Hearthkyn Salvagers: datacards, ploys, equipment; Grudge tokens, Eye of the Ancestors, Knux Smash, Utility Grenade, Beam, System Jam, Tactician and Pan Spectral Scan markers, free actions of The Ancestors Are Watching and Worth It */
+const HSF = ['Fists', 'M', 3, 4, 2, 3, ''],
+  HSP = ['Autoch-pattern bolt pistol', 'R', 4, 4, 3, 4, 'Range 8", Accurate 1'],
+  HSB = ['Autoch-pattern bolter', 'R', 4, 4, 3, 4, 'Accurate 1'],
+  HSI = ['Ion blaster', 'R', 4, 4, 3, 4, 'Piercing Crits 1'],
+  HSLO = [[['Autoch-pattern bolter', 'Ion blaster']]];
+const hsOp = (k, n, wp, ab, x) => Object.assign({ k, n, apl: 2, mv: 5, sv: 3, w: 8, base: 28, wp, ab }, x);
+/* bolter or ion blaster */
+const hsBI = (k, n, ab, x) => hsOp(k, n, [HSB, HSI, HSF], ab, Object.assign({ lo: HSLO }, x));
+addTeam('hearthkyn-salvager', {
+  data: {
+    arch: ['Recon', 'Security'],
+    about: 'Well-armoured specialists of the Leagues of Votann. Enemies that kill one of them gain Grudge tokens, which make later attacks against them deadlier.',
+    size: 10,
+    sel: '1 Hearthkyn Theyn and 9 other operatives. Only Gunners (up to three, each with a different weapon) and Warriors can be taken more than once.',
+    ops: [
+      hsOp(
+        'hsth',
+        'Hearthkyn Theyn',
+        [
+          ['Autoch-pattern bolt pistol', 'R', 4, 3, 3, 4, 'Range 8", Accurate 1'],
+          HSB,
+          ['Bolt revolver', 'R', 4, 3, 3, 5, 'Range 8"'],
+          ['EtaCarn plasma pistol', 'R', 4, 4, 3, 5, 'Range 8", Piercing 1'],
+          HSI,
+          ['Ion pistol', 'R', 4, 3, 3, 4, 'Range 8", Piercing Crits 1'],
+          ['Concussion gauntlet', 'M', 4, 4, 5, 7, 'Brutal, Shock'],
+          ['Plasma weapon', 'M', 4, 3, 4, 6, 'Lethal 5+'],
+        ],
+        [
+          ['Eye of the Ancestors', 'STRATEGIC GAMBIT if it is in the killzone: one enemy operative gains one of your Grudge tokens, or up to two of them if three or more of your operatives are incapacitated.'],
+          ['Weavefield Crest', 'Once per battle, when an attack dice inflicts Normal Dmg on it, that damage is ignored.'],
+        ],
+        { w: 9, lead: 1, must: 1, lo: [[['Autoch-pattern bolt pistol', 'Autoch-pattern bolter', 'Bolt revolver', 'EtaCarn plasma pistol', 'Ion blaster', 'Ion pistol'], ['Concussion gauntlet', 'Plasma weapon']]] },
+      ),
+      hsOp('hsdo', 'Hearthkyn Dôzr', [HSP, ['Concussion knux', 'M', 4, 3, 4, 4, 'Ceaseless, Lethal 5+, Shock']], [
+        ['Brawler', 'When it fights or retaliates: enemy operatives cannot assist; if it is incapacitated, it can strike with one of its unresolved successes before it is removed; Normal Dmg of 4 or more inflicts 1 less damage on it.'],
+        ['Knux Smash (1AP)', 'One enemy operative within its control range: you can move it up to 3", then it suffers D3+1 damage. On a D3 of 3 its APL is also 1 lower until the end of its next activation. Then the Dôzr can perform a free Charge action of up to 3", even if it has already charged. Only while an enemy operative is within its control range.'],
+      ]),
+      hsOp('hsmd', 'Hearthkyn Field Medic', [['Bolt revolver', 'R', 4, 4, 3, 5, 'Range 8"'], ['Plasma knife', 'M', 4, 4, 3, 5, 'Lethal 5+']], [
+        ['Medic!', 'The first time in each Turning Point that another of your operatives would be incapacitated while visible to and within 3" of it, and neither is within control range of an enemy operative: it stays in play with 1 wound and can then perform a free Dash that ends within control range of the Medic. Both have −1 APL until the end of their next activations. If it was its activation, that ends. Not if the Medic is incapacitated or a target of that Shoot action.'],
+        ['Medikit (1AP)', 'One of your operatives within its control range regains up to 2D3 lost wounds, but not one that was saved by Medic! in this Turning Point. Not within enemy control range.'],
+      ]),
+      hsOp('hsgr', 'Hearthkyn Grenadier', [HSP, ['C8 HX charge', 'R', 4, 3, 4, 6, 'Range 4", Blast 1", Heavy (Reposition only), Limited 1, Piercing 1, Saturate'], HSF], [
+        ['Grenadier', 'It can use frag, krak, smoke and stun grenades without using up those of the equipment. Its frag and krak grenades have a Hit stat 1 better.'],
+        ['Vâyr-3 Utility Grenade (1AP)', 'Place a Utility Grenade marker within 6" of it, visible to it or on Vantage terrain of a visible terrain feature. An operative within 3" of the marker spends 1 additional AP for Pick Up Marker and mission actions. In the next Ready step roll a D3: the marker is removed after that many activations, at the latest at the end of the Turning Point. Not within enemy control range.'],
+      ], { gren: ['frag', 'krak'] }),
+      hsOp(
+        'hsgu',
+        'Hearthkyn Gunner',
+        [
+          ['EtaCarn plasma beamer', 'R', 4, 4, 5, 6, 'Piercing 1, Beam'],
+          ['HYLas auto rifle', 'R', 4, 4, 4, 5, 'Ceaseless, Rending'],
+          ['HYLas rotary cannon (focused)', 'R', 5, 4, 4, 5, 'Ceaseless, Heavy (Reposition only), Saturate'],
+          ['HYLas rotary cannon (sweeping)', 'R', 4, 4, 4, 5, 'Ceaseless, Heavy (Reposition only), Saturate, Torrent 1"'],
+          ['L7 missile launcher (blast)', 'R', 4, 4, 3, 5, 'Blast 2"'],
+          ['L7 missile launcher (focused)', 'R', 4, 4, 5, 6, 'Piercing 1'],
+          ['Magna rail rifle', 'R', 4, 4, 4, 2, 'Devastating 3, Heavy (Dash only), Piercing 2'],
+          HSF,
+        ],
+        [['Beam', 'Each retained critical success of the plasma beamer immediately inflicts D3 damage on each other operative along one beam line: a targeting line that crosses the base of the target, but no Heavy terrain. Roll separately for each operative. The target is not affected.']],
+        {
+          slots: 3,
+          lo: [[['EtaCarn plasma beamer', 'HYLas auto rifle', 'HYLas rotary cannon', 'L7 missile launcher', 'Magna rail rifle']]],
+          loMax: ['EtaCarn plasma beamer', 'HYLas auto rifle', 'HYLas rotary cannon', 'L7 missile launcher', 'Magna rail rifle'].map(n => [[n], 1, `only one Gunner with the ${n}`]),
+        },
+      ),
+      hsOp('hsju', 'Hearthkyn Jump Pack Warrior', [HSP, ['Plasma weapon', 'M', 4, 3, 4, 6, 'Lethal 5+, Force Impact']], [
+        ['Jump Pack', 'Whenever it moves with an action it can FLY: remove it and set it up again wholly within its Move stat (3" with Dash) horizontally of where it was. No additional distance with Charge, and only then it can be set up within control range of an enemy operative.'],
+        ['Force Impact', 'When it fights with its plasma weapon after a Charge action in the same activation: Brutal.'],
+      ], { mv: 8 }),
+      hsBI('hski', 'Hearthkyn Kinlynk', [
+        ['Signal (1AP)', 'SUPPORT. One other of your operatives in the killzone: +1 APL until the end of its next activation. Not within enemy control range.'],
+        ['System Jam (1AP)', 'One enemy operative that is a valid target for it and has no System Jam token gains one: it cannot be activated until every enemy operative without such a token is expended. The token is removed when it is activated. Not within enemy control range.'],
+      ]),
+      hsBI('hsko', 'Hearthkyn Kognitâar', [
+        ['Tactician', 'STRATEGIC GAMBIT if it is in the killzone: place your Attack or your Defence marker. Your operatives have Balanced when they shoot, fight or retaliate against an enemy operative within 3" of the Attack marker. When one of your operatives within 3" of the Defence marker is shot at, you can re-roll one defence dice. The marker is removed in the next Ready step.'],
+        ['Accelerated Appraisal (1AP)', 'Remove your Attack or Defence marker from the killzone (if any), then place one of the two. Not within enemy control range.'],
+      ]),
+      hsBI('hslo', 'Hearthkyn Lokâtr', [
+        ['Spot (1AP)', 'SUPPORT. One enemy operative visible to it: until the end of the Turning Point, your operatives within 3" of it have Seek Light when they shoot that operative, and it cannot be obscured. Not within enemy control range.'],
+        ['Pan Spectral Scan (1AP)', 'Place your Pan Spectral Scan marker: when your operatives shoot an enemy operative within 3" of it, their weapons have Accurate 1 and Saturate. The marker is removed when it is next activated, is incapacitated or performs this action again. Not within enemy control range.'],
+      ]),
+      hsBI('hslu', 'Hearthkyn Lugger', [
+        ['Well Supplied', 'You can select one additional equipment option, and gain 1CP in the Ready step of the first Turning Point.'],
+        ["I've Got It", 'Once during each of its activations it can perform a mission action for 1 less AP.'],
+      ], { eqMore: 1 }),
+      hsBI('hswa', 'Hearthkyn Warrior', [['Secure Salvage', 'When it is shot at, fights or retaliates while it contests an objective marker or one of your mission markers: one success inflicts 1 less damage on it.']], { multi: 1 }),
+    ],
+    fac: [
+      [
+        'Grudge',
+        'An enemy operative that incapacitates one of your operatives gains one of your Grudge tokens for the battle. When your operatives shoot, fight or retaliate against it, you can retain one normal success as a critical one for each of these tokens, also one retained with Accurate. The tokens stay.',
+      ],
+    ],
+    ploys: [
+      ['Need Keeps', 'S', 'One objective or mission marker: your total APL there is 1 higher, and within 3" of it melee weapons have +1 Atk (max. 4), or Balanced if they already have 4.'],
+      ['Toil Earns', 'S', 'One objective or mission marker: enemy operatives within 3" of it count as having one additional Grudge token.'],
+      ['Wrought Defence', 'S', 'Shot at with no more than one rolled success: one fail is a normal success.'],
+      ['Proximate Firepower', 'S', 'Shooting within 6": Hit 1 better, to a maximum of 3+.'],
+      ['The Ancestors Are Watching', 'F', 'A free Shoot or a free Fight action, and being injured does not change its weapon stats.'],
+      ['Worth It', 'F', 'An incapacitated operative performs a free mission action before it is removed.'],
+      ['Sturdy', 'F', 'Shot at: the critical successes of the attacker become normal ones.'],
+      ['Engage to Acquire', 'F', 'Re-roll any attack dice against an enemy operative that controls an objective or mission marker.'],
+    ],
+    eq: [
+      ['Plasma Knives', 'Your operatives have a plasma knife: Atk 3, Hit 4+, Dmg 3/5, Lethal 5+. The Field Medic uses the better one of its datacard.'],
+      ['Climbing Rigs', 'Once in each activation: a climb counts as 2" vertically, or the vertical distance of a drop is ignored.'],
+      ['Excavation Tools', 'Pick Up Marker costs your operatives 1 less AP, and they only need to contest the marker, not to control it.'],
+      ['Writ of Claim', 'Once per battle, if your operatives contest two or more objective markers: re-roll your dice of the roll-off for the initiative.'],
+    ],
+    xw: { 'f:Plasma Knives': ['Plasma knife', 'M', 3, 4, 3, 5, 'Lethal 5+', {}] },
+  },
+  tokens: [
+    { k: 'hsgt', n: 'Grudge', t: 'For each token, Salvagers that shoot, fight or retaliate against it can retain one normal success as a critical one. The tokens stay.', sym: 'skull', col: '#ffb13d', on: 'foe', c: 'R', bad: 1, lv: ['0', '1', '2', '3', '4', '5'] },
+    { k: 'medic', n: 'Medic!', t: 'Not again before the next Turning Point.', sym: 'cross', col: '#ff7d72', on: 'own', op: ['hsmd'], used: 1, tp: 1, c: 'A', ab: 1 },
+    { k: 'hswc', f: 'ihU', n: 'Weavefield Crest', t: 'No more damage can be ignored with it in this battle.', sym: 'shield', col: '#ffd34d', on: 'own', op: ['hsth'], used: 1, c: 'A', ab: 1 },
+    { k: 'hsc8', wp: 'C8 HX charge', n: 'C8 HX Charge', t: 'Limited 1: this weapon cannot be used again in this battle.', sym: 'C8', col: '#ffb36b', on: 'own', op: ['hsgr'], used: 1, c: 'W', ab: 1 },
+    { k: 'hsja', n: 'System Jam', t: 'It cannot be activated until every operative of its kill team without this token is expended. Removed when it is activated.', sym: 'radio', col: '#9fd0ff', on: 'foe', c: 'A', bad: 1 },
+    { k: 'hsst', n: 'Spot', t: 'Salvagers within 3" of the Lokâtr that shoot it: Seek Light, and it cannot be obscured, until the end of the Turning Point.', sym: 'eye', col: '#ffd34d', on: 'foe', tp: 1, c: 'A', bad: 1 },
+  ],
+  markers: [
+    { k: 'hsat', n: 'Attack Marker', sh: 'Attack', t: 'Balanced against enemy operatives within 3" of it. Removed in the next Ready step.', sym: 'aim', col: '#ff7d72', r: 3, ask: 1, on: s => hsMk(s) === 'a', info: 'ta|hearthkyn-salvager|hsko|0' },
+    { k: 'hsde', n: 'Defence Marker', sh: 'Defence', t: 'Your operatives within 3" of it that are shot at can re-roll one defence dice. Removed in the next Ready step.', sym: 'shield', col: '#7fd6c2', r: 3, ask: 1, on: s => hsMk(s) === 'd', info: 'ta|hearthkyn-salvager|hsko|0' },
+    { k: 'hspa', n: 'Pan Spectral Scan Marker', sh: 'Scan', t: 'Accurate 1 and Saturate for your operatives that shoot an enemy operative within 3" of it.', sym: 'radio', col: '#9fd0ff', r: 3, ask: 1, on: s => !!(g().hsP || [])[s], info: 'ta|hearthkyn-salvager|hslo|1' },
+    ...[1, 2].map(i => ({
+      k: 'hsvy' + i,
+      n: 'Utility Grenade Marker ' + i,
+      sh: 'Utility ' + i,
+      t: 'Operatives within 3" of it spend 1 additional AP for Pick Up Marker and mission actions.',
+      sym: 'cloud',
+      col: '#b9c3cf',
+      r: 3,
+      ask: 1,
+      h: 'within 6" of the Grenadier',
+      on: s => hsVy(s).some(x => x.i === i),
+      info: 'ta|hearthkyn-salvager|hsgr|1',
+    })),
+    { k: 'hsnk', n: 'Need Keeps', ploy: 'Need Keeps', t: 'The selected marker: your total APL there is 1 higher. Within 3" of it +1 melee Atk (max. 4) or Balanced.', sym: 'flag', col: '#e6b35a', r: 3, tp: 1, h: 'on the selected objective or mission marker', info: 'tp|hearthkyn-salvager|Need Keeps' },
+    { k: 'hste', n: 'Toil Earns', ploy: 'Toil Earns', t: 'The selected marker: enemy operatives within 3" of it count as having one more Grudge token.', sym: 'flag', col: '#ffb13d', r: 3, tp: 1, h: 'on the selected objective or mission marker', info: 'tp|hearthkyn-salvager|Toil Earns' },
+  ],
+  PLOYX: {
+    'Need Keeps': {
+      k: 'Your total APL at one marker is 1 higher, and melee weapons within 3" of it have +1 Atk or Balanced.',
+      e: [
+        'Select one objective marker or one of your mission markers.',
+        'For its control, the total APL of your operatives that contest it is 1 higher, as long as at least one of them does. This is no change of an APL stat.',
+        'While one of your operatives is within 3" of it, its melee weapons have +1 Atk, to a maximum of 4. With an Atk stat of 4 they have Balanced instead.',
+      ],
+      m: 'f',
+      r: 'ad',
+      dn: 'Within 3" of the marker: +1 Atk (max. 4), or Balanced with Atk 4.',
+      cond: 'it is within 3" of the selected marker',
+    },
+    'Toil Earns': {
+      k: 'Enemy operatives within 3" of one marker count as having one additional Grudge token.',
+      e: ['Select one objective marker or one of your mission markers.', 'While an enemy operative is within 3" of it, it counts as having one more of your Grudge tokens.'],
+      m: 'sf',
+      r: 'ad',
+      dn: 'Enemy within 3" of the marker: one more normal success becomes critical.',
+      cond: 'the enemy operative is within 3" of the selected marker',
+    },
+    'Wrought Defence': {
+      k: 'Shot at with no more than one rolled success, re-rolls included: one fail is retained as a normal success.',
+      e: ['Until the end of the TP, when one of your operatives is shot at and you have rolled no more than one success (re-rolls included), you can retain one of your fails as a normal success.'],
+      m: 's',
+      r: 'd',
+      dn: 'With no more than one rolled success, one fail becomes a normal save.',
+    },
+    'Proximate Firepower': {
+      k: 'Shooting an enemy operative within 6": Hit 1 better, to a maximum of 3+.',
+      e: ['Until the end of the TP, when one of your operatives shoots an enemy operative within 6" of it, the Hit stat of its ranged weapons is 1 better, to a maximum of 3+.', 'With several targets it is checked for each of them.'],
+      m: 's',
+      r: 'a',
+      dn: 'Within 6": Hit 1 better, not better than 3+.',
+      cond: 'the enemy operative is within 6"',
+    },
+    'The Ancestors Are Watching': {
+      k: 'It performs a free Shoot or a free Fight action, and being injured does not change its weapon stats.',
+      w: 'During the activation of one of your operatives.',
+      e: ['Until the end of the activation it can perform either a free Shoot or a free Fight action.', 'You can ignore changes to the stats of its weapons from being injured until the end of that activation.', 'It does not allow the same action twice.'],
+      m: 'sf',
+      r: 'a',
+      dn: 'Being injured does not change its weapon stats.',
+    },
+    'Worth It': {
+      k: 'It performs a free mission action before it is removed.',
+      w: 'When one of your operatives is incapacitated.',
+      e: ['It can perform one free mission action before it is removed from the killzone.'],
+    },
+    Sturdy: {
+      k: "The attacker's critical successes become normal successes.",
+      w: 'When an operative shoots one of your operatives, before you roll your defence dice.',
+      e: ['All retained critical successes of the attacker are changed to normal successes.', 'Weapon rules that they have already triggered are not affected, such as Piercing Crits or Devastating.'],
+      m: 's',
+      r: 'd',
+      dn: 'Critical successes of the attacker become normal ones.',
+    },
+    'Engage to Acquire': {
+      k: 'Re-roll any of your attack dice against an operative that controls a marker.',
+      w: 'After rolling attack dice for one of your operatives that shoots or fights against an enemy operative that controls an objective marker or one of your mission markers.',
+      e: ['You can re-roll any of your attack dice.', 'Not when it retaliates.'],
+      m: 'sf',
+      r: 'a',
+      dn: 'Re-roll any attack dice.',
+    },
+  },
+  MOM: {
+    'The Ancestors Are Watching': { at: 'act', if: a => (a.ca ? NOCA : '') },
+    'Worth It': { at: 'inc' },
+    Sturdy: { at: 'atk', by: 'd', m: 's', if: () => (evalAtk(0, (D().res || { a: [] }).a).C ? '' : 'No critical success to change') },
+    'Engage to Acquire': { at: 'atk roll', by: 'a', bar: 1 },
+  },
+  FEX: {
+    'Plasma Knives': ['Your operatives have this melee weapon:', '<b>Plasma knife</b>: Atk 3, Hit 4+, Dmg 3/5, Lethal 5+.', 'The Field Medic has a better one on its datacard.'],
+    'Climbing Rigs': ['During the activation of each of your operatives you can do one of these:', 'When it climbs up, the vertical distance counts as 2", however far it is.', 'When it drops, ignore the vertical distance.'],
+    'Excavation Tools': ['Your operatives can perform Pick Up Marker for 1 less AP.', 'They only need to contest the marker, not to control it. This takes precedence over the conditions of the action.'],
+    'Writ of Claim': ['Once per battle, if your operatives contest two or more objective markers, after the roll-off for the initiative: you can re-roll your dice.'],
+  },
+  UACT: {
+    hsdo: [['hsks', 'Knux Smash']],
+    hsgr: [['hsvg', 'Vâyr-3 Utility Grenade']],
+    hski: [['hssi', 'Signal'], ['hssj', 'System Jam']],
+    hsko: [['hsaa', 'Accelerated Appraisal']],
+    hslo: [['hssp', 'Spot'], ['hsps', 'Pan Spectral Scan']],
+  },
+  UTX: {
+    hsks: 'One enemy operative within its control range: move it up to 3" if you like, then it suffers D3+1 damage. D3 = 3: also −1 APL until the end of its next activation. Then a free Charge of up to 3", even if it has already charged. Only while an enemy operative is within its control range.',
+    hsvg: 'Place a Utility Grenade marker within 6" of it, visible to it or on Vantage terrain of a visible terrain feature. Operatives within 3" of the marker spend 1 additional AP for Pick Up Marker and mission actions. It is removed after D3 activations of the next Turning Point. Not within control range of an enemy operative.',
+    hssi: 'SUPPORT. One other of your operatives in the killzone adds 1 to its APL stat until the end of its next activation. Not within control range of an enemy operative.',
+    hssj: 'One enemy operative that is a valid target for it gains your System Jam token: it cannot be activated until every enemy operative without the token is expended. Removed when it is activated. Not within control range of an enemy operative.',
+    hsaa: 'Remove your Attack or Defence marker (if any), then place your Attack or Defence marker in the killzone. Not within control range of an enemy operative.',
+    hssp: 'SUPPORT. One enemy operative visible to it: until the end of the Turning Point, your operatives within 3" of the Lokâtr have Seek Light against it, and it cannot be obscured. Not within control range of an enemy operative.',
+    hsps: 'Place your Pan Spectral Scan marker: your operatives that shoot an enemy operative within 3" of it have Accurate 1 and Saturate. Removed when the Lokâtr is next activated, is incapacitated or performs this action again. Not within control range of an enemy operative.',
+  },
+  UAX: {
+    hsks: {
+      near: 1,
+      why: a => (a.cr === 0 ? 'only with an enemy operative within its control range' : ''),
+      to: a => foeOps(a.s, a.ctrl),
+      do: (a, o, x) => {
+        a.cr = null;
+        a.hsk = 1;
+        posMove(x);
+        harmAsk('hsks', a.s, o, { c: [sideOf(x), x.id], fix: 1 });
+        return `${x.name} can be moved up to 3"`;
+      },
+    },
+    hsvg: {
+      why: a => (hsVy(a.s).length > 1 ? 'both markers are in the killzone' : ''),
+      do: a => {
+        const G = g(),
+          L = hsVy(a.s);
+        (G.hsV = G.hsV || [[], []])[a.s] = L.concat({ i: L.some(x => x.i === 1) ? 2 : 1, left: null });
+        return 'place the Utility Grenade marker within 6" of it';
+      },
+    },
+    hssi: { to: (a, o) => ownOps(a.s).filter(x => x !== o), do: (a, o, x) => (aplUp(x, 'Signal'), `${x.name}: +1 APL`) },
+    hssj: { to: a => foeOps(a.s, a.ctrl).filter(x => !(x.tok || {}).hsja), do: (a, o, x) => ((x.tok = Object.assign({}, x.tok, { hsja: 1 })), `${x.name} gains a System Jam token`) },
+    hsaa: { do: a => ((a.hsQ = 1), 'select the marker') },
+    hssp: { to: a => foeOps(a.s, a.ctrl).filter(x => !(x.tok || {}).hsst), do: (a, o, x) => ((x.tok = Object.assign({}, x.tok, { hsst: 1 })), `Seek Light against ${x.name} within 3" of the Lokâtr, not obscured`) },
+    hsps: {
+      do: a => {
+        hsScan(a.s, 1);
+        return 'place the Pan Spectral Scan marker';
+      },
+    },
+  },
+  HARM: {
+    hsks: {
+      n: 'Knux Smash',
+      i: 'ta|hearthkyn-salvager|hsdo|1',
+      t: 'You can move it up to 3". Then it suffers D3+1 damage; with a D3 of 3 its APL is 1 lower until the end of its next activation.',
+      who: 'foe',
+      d: 3,
+      act: 1,
+      lab: (p, o) => `Damage to ${o.name}: D3 + 1`,
+      hit: (p, s, o, r) => harmDo(p, s, o, r + 1) + (r === 3 && !o.inc ? (apeAdd(o, 'hsks'), ', APL −1') : ''),
+    },
+    hsbm: { n: 'Beam', i: 'ta|hearthkyn-salvager|hsgu|0', t: 'Each other operative along one beam line, friendly ones too, suffers D3 damage for each critical success that was retained.', who: 'other', many: 1, d: 3, dn: p => p.cr || 1 },
+  },
+  LASTACT: { 'Worth It': { team: 'hearthkyn-salvager', ploy: 1, only: ['op'], no: [], t: () => 'one free mission action.' } },
+  APE: { hsks: ['Knux Smash', 'A'] },
+  IHN: { hsth: 'Weavefield Crest' },
+  GRENS: { hsgr: 1 },
+  RRPLOY: { 'Engage to Acquire': ['hsea', 'hearthkyn-salvager'] },
+  OPSQ: { 'Eye of the Ancestors': { t: s => `Which enemy operative${hsLost(s) > 2 ? 's gain' : ' gains'} a Grudge token?`, who: 'foe', max: 1, do: (s, o) => hsGrudge(o) } },
+  FREEFX: {
+    Grudge: Object.fromEntries([1, 2, 3].map(n => [`${n} token${n > 1 ? 's' : ''}`, [['s', 'a', { n2c: n }], ['f', 'ad', { n2c: n }]]])),
+    'Need Keeps': { '+1 Atk': [['f', 'ad', { atk: 1 }]], Balanced: [['f', 'ad', { wr: { bal: 1 } }]] },
+    'Proximate Firepower': [['s', 'a', { hit: -1 }]],
+    'Engage to Acquire': [['s', 'a', { rr: ['hsea', 'any'] }], ['f', 'a', { rr: ['hsea', 'any'] }]],
+  },
+  rules: [
+    { n: 'Grudge', m: 's', r: 'a', if: c => hsTok(c.x) > 0, fx: c => ({ n2c: hsTok(c.x) }) },
+    { n: 'Grudge', m: 'f', r: 'ad', if: c => hsTok(c.x) > 0, fx: c => ({ n2c: hsTok(c.x) }) },
+    { n: 'Toil Earns', m: 's', r: 'a', ploy: 1, key: 'hste', ask: 'the enemy operative is within 3" of the selected marker', fx: { n2c: 1 } },
+    { n: 'Toil Earns', m: 'f', r: 'ad', ploy: 1, key: 'hste', ask: 'the enemy operative is within 3" of the selected marker', fx: { n2c: 1 } },
+    { n: 'Need Keeps', m: 'f', r: 'ad', ploy: 1, ask: 'it is within 3" of the selected marker', fx: c => (+c.w.atk > 3 ? { wr: { bal: 1 } } : { atk: 1, max: 4 }) },
+    { n: 'Wrought Defence', m: 's', r: 'd', ploy: 1, fx: { f1n: 1 } },
+    { n: 'Proximate Firepower', m: 's', r: 'a', ploy: 1, ask: 'the target is within 6"', fx: c => (hsHit(c) > 3 ? { hit: -1 } : {}) },
+    { n: 'Sturdy', m: 's', r: 'd', fp: 'atk', fx: { c2n: 1 } },
+    { n: 'Brawler', m: 'f', r: 'ad', op: ['hsdo'], fx: { noass: 1, fan: 1, less: [4, 1] } },
+    { n: 'Force Impact', m: 'f', r: 'a', op: ['hsju'], wp: '^plasma weapon', if: c => !!c.a && !c.a.ca && didAct(c.a, 'chg'), fx: { wr: { bru: 1 } } },
+    { n: 'Tactician', x: 'Attack marker', key: 'hsta', m: 's', r: 'a', if: c => hsMk(c.s) === 'a', ask: 'the enemy operative is within 3" of your Attack marker', fx: { wr: { bal: 1 } } },
+    { n: 'Tactician', x: 'Attack marker', key: 'hsta', m: 'f', r: 'ad', if: c => hsMk(c.s) === 'a', ask: 'the enemy operative is within 3" of your Attack marker', fx: { wr: { bal: 1 } } },
+    { n: 'Tactician', x: 'Defence marker', m: 's', r: 'd', if: c => hsMk(c.s) === 'd', ask: 'it is within 3" of your Defence marker', fx: { rr: ['hstd', 'one'] } },
+    { n: 'Spot', m: 's', r: 'a', self: ['hslo'], if: c => !!((c.x || {}).tok || {}).hsst && !!opTpl(c.s, 'hslo'), ask: 'it is within 3" of the Lokâtr', fx: { wr: { seekl: 1 }, noobs: 1 } },
+    { n: 'Pan Spectral Scan', m: 's', r: 'a', if: c => !!(g().hsP || [])[c.s], ask: 'the target is within 3" of the Pan Spectral Scan marker', fx: { wr: { acc: 1, sat: 1 } } },
+    { n: 'Secure Salvage', m: 's', r: 'd', op: ['hswa'], ask: 'it contests an objective marker or one of your mission markers', fx: { ls1: 1 } },
+    { n: 'Secure Salvage', m: 'f', r: 'ad', op: ['hswa'], ask: 'it contests an objective marker or one of your mission markers', fx: { ls1: 1 } },
+  ],
+  gambits: [
+    {
+      k: 'hsey',
+      n: 'Eye of the Ancestors',
+      op: ['hsth'],
+      t: s => (hsLost(s) > 2 ? 'Three or more of your operatives are incapacitated: up to two enemy operatives gain a Grudge token each.' : 'One enemy operative gains a Grudge token.'),
+      lab: 'Select',
+      do: s => opsAsk(s, 'Eye of the Ancestors', { max: hsLost(s) > 2 ? 2 : 1 }),
+    },
+    {
+      k: 'hstc',
+      n: 'Tactician',
+      op: ['hsko'],
+      t: 'Place one of these markers in the killzone. It is removed in the next Ready step.',
+      pick: () => [
+        ['a', 'Attack marker', 'Balanced against enemies within 3"'],
+        ['d', 'Defence marker', 're-roll one defence dice within 3"'],
+      ],
+      do: (s, v) => hsPlace(s, v),
+    },
+  ],
+  btns: [
+    { k: 'hskc', n: 'Knux Smash', op: ['hsdo'], if: a => a.hsk === 1, lab: 'Free Charge of up to 3"', do: a => ((a.hsk = 2), freeAct(a, 'chg', 'Charge (Knux Smash, up to 3")'), (a.cr = null), '') },
+  ],
+  hints: [
+    { n: 'Jump Pack', op: ['hsju'], if: a => !a.ca, t: 'with every move it can be set up within its Move stat (3" with Dash) horizontally instead.' },
+    { n: "I've Got It", op: ['hslu'], if: a => !a.ca && !a.acts.some(x => HSMIS.test(x[0])), t: 'the first mission action of this activation costs 1 less AP.' },
+    { n: 'The Ancestors Are Watching', if: a => a.hsAn === 1, t: 'one Shoot or one Fight action is free.' },
+    { n: 'Excavation Tools', if: (a, o) => eqHas(a.s, 'Excavation Tools') && !(o.tok || {}).carry && actCan(a, o), t: 'Pick Up Marker costs 1 less AP, and contesting the marker is enough.' },
+  ],
+  hooks: {
+    ini: s => (isHs(s) && eqHas(s, 'Writ of Claim') ? ['Writ of Claim', 'Only if your operatives contest two or more objective markers.'] : null),
+    ready: () => {
+      const G = g();
+      hsSides().forEach(s => {
+        if (G.hsK) G.hsK[s] = 0;
+        if (G.tp === 1 && G.ops[s].some(o => o.tpl === 'hslu')) {
+          G.cp[s]++;
+          log(`${pname(s)}: Well Supplied, 1CP gained`);
+        }
+        if (hsVy(s).length)
+          G.hsV[s] = hsVy(s).map(x => {
+            const r = d3();
+            log(`Utility Grenade marker of ${pname(s)}: D3 = ${r}, it is removed after that many activations`);
+            return { i: x.i, left: r };
+          });
+      });
+    },
+    tick: all =>
+      hsSides().forEach(s => {
+        const L = hsVy(s);
+        if (!L.some(x => x.left != null)) return;
+        g().hsV[s] = L.map(x => (x.left == null ? x : { i: x.i, left: x.left - 1 })).filter(x => x.left == null || (x.left > 0 && !all));
+        if (g().hsV[s].length < L.length) toast('Remove the Utility Grenade marker.');
+      }),
+    pickWhy: (s, o) => (s < 2 && (o.tok || {}).hsja && g().ops[s].some(x => x !== o && inKz(x) && x.st === 'R' && !(x.tok || {}).hsja) ? 'System Jam: only after all operatives without the token' : ''),
+    start: (a, o) => {
+      if (a.ca) return;
+      if ((o.tok || {}).hsja) {
+        a.hsJ = 1;
+        o.tok = Object.assign({}, o.tok);
+        delete o.tok.hsja;
+      }
+      if (o.tpl === 'hslo' && (g().hsP || [])[a.s]) {
+        a.hsPW = 1;
+        g().hsP[a.s] = 0;
+      }
+    },
+    unact: (a, o) => {
+      if (a.hsJ) o.tok = Object.assign({}, o.tok, { hsja: 1 });
+      if (a.hsPW) g().hsP[a.s] = 1;
+    },
+    shot: (att, o, as, ds, A) => {
+      if (att && !o.w && isHs(ds) && as !== ds) o.hsKb = [as, att.id];
+      if (att && att.tpl === 'hsgu' && (D().aw.x || []).includes('Beam') && A.cr0) harmAsk('hsbm', as, att, { not: o.id, cr: A.cr0 });
+    },
+    fought: (F, A0, D0) => {
+      const d = D();
+      if (!A0 || !D0) return;
+      if (!A0.w && isHs(d.as)) A0.hsKb = [d.ds, D0.id];
+      if (!D0.w && isHs(d.ds)) D0.hsKb = [d.as, A0.id];
+    },
+    inc: (s, o) => {
+      const x = o.hsKb && opAt(...o.hsKb);
+      delete o.hsKb;
+      if (x && isTeamOp(o)) log(`${x.name}: ${hsGrudge(x)}`);
+      if (o.tpl === 'hslo' && isHs(s)) hsScan(s, 0);
+    },
+    hit: side => {
+      const a = frActOf(),
+        c = D().cond;
+      return !side && !FRM && a && a.hsAn && isHs(a.s) && c.injA && !noInj(0) ? [[-1, 'The Ancestors Are Watching', 'Being injured does not change the Hit stat']] : [];
+    },
+    less: (a, o, k, c) => {
+      let n = c;
+      if (a.hsU && (k === 'pick' || HSMIS.test(k))) n++;
+      if (isHs(a.s) && isTeamOp(o)) {
+        if (a.hsAn === 1 && /^(sht|fgt)$/.test(k)) n = 0;
+        if (k === 'pick' && eqHas(a.s, 'Excavation Tools')) n--;
+        if (o.tpl === 'hslu' && !a.ca && HSMIS.test(k) && !a.acts.some(x => HSMIS.test(x[0]))) n--;
+      }
+      return n === c ? null : [Math.max(0, n)];
+    },
+    did: (a, o, k) => {
+      if (a.hsAn === 1 && /^(sht|fgt)$/.test(k)) a.hsAn = 2;
+    },
+    ask: a =>
+      a.hsQ
+        ? {
+            w: 'First select the marker.',
+            h: `<div class="box"><h3>Accelerated Appraisal${nib('Accelerated Appraisal', a.s)}</h3><h4 class="ask">Which marker is placed?</h4><div class="fch2"><button data-a="f:hsmk" data-v="a"><b>Attack marker</b><span>Balanced against enemies within 3"</span></button><button data-a="f:hsmk" data-v="d"><b>Defence marker</b><span>Re-roll one defence dice within 3"</span></button></div></div>`,
+          }
+        : null,
+    active: a => hsUtil(a),
+    foe: a => (isHs(a.s) ? '' : hsUtil(a)),
+    ploy: (s, n, back, a) => {
+      const G = g();
+      if (!isHs(s)) return;
+      if (n === 'The Ancestors Are Watching' && a) a.hsAn = back ? 0 : 1;
+      if (n !== 'Worth It' || back) return;
+      const p = (G.pend || []).find(x => x.k === 'ploy' && x.s === s && x.n === n);
+      if (!p) return;
+      G.pend.splice(G.pend.indexOf(p), 1);
+      tmFree(s, opAt(s, p.op), n);
+    },
+    click: (k, t) => {
+      const a = g().act;
+      if (k === 'hsmk' && a && a.hsQ) {
+        push();
+        a.hsQ = 0;
+        a.uaM = hsPlace(a.s, t.dataset.v);
+        return true;
+      }
+      if (k === 'hsut' && a) {
+        push();
+        a.hsU = a.hsU ? 0 : 1;
+        return true;
+      }
+      return false;
+    },
+  },
+});
+/* ================= CODE ================= */
+/* G.hsK[s] = marker of the Kognitâar in the killzone: 'a' Attack, 'd' Defence;   G.hsP[s] = 1: Pan Spectral Scan marker;   G.hsV[s] = Utility Grenade markers [{i number, left activations until it goes, null = not rolled yet}];
+   a.hsk = Knux Smash: 1 the free Charge is possible, 2 performed;   a.hsAn = The Ancestors Are Watching: 1 the free action is left, 2 used;   a.hsU = within 3" of a Utility Grenade marker;   a.hsQ = marker to be selected;
+   o.hsKb = [player, operative] that has just incapacitated it */
+const isHs = s => isT(s, 'hearthkyn-salvager');
+const hsSides = () => [0, 1].filter(s => isHs(s) && !gbNpo(s));
+const HSMIS = /^(mis|op:)/;
+const hsTok = o => +((o || {}).tok || {}).hsgt || 0;
+function hsGrudge(o) {
+  o.tok = Object.assign({}, o.tok, { hsgt: Math.min(5, hsTok(o) + 1) });
+  return `gains a Grudge token (${hsTok(o)})`;
+}
+const hsLost = s => g().ops[s].filter(o => o.inc && isTeamOp(o)).length;
+const hsMk = s => ((g() || {}).hsK || [])[s] || 0;
+const hsVy = s => ((g() || {}).hsV || [])[s] || [];
+/* a marker is placed anew: the app asks for its place again */
+const mkNew = (s, ...k) => {
+  const G = g();
+  if (G.tmk) G.tmk = G.tmk.filter(m => !(m.s === s && k.includes(m.k)));
+};
+function hsPlace(s, v) {
+  const G = g();
+  (G.hsK = G.hsK || [0, 0])[s] = v;
+  mkNew(s, 'hsat', 'hsde');
+  return `${v === 'a' ? 'Attack' : 'Defence'} marker placed`;
+}
+function hsScan(s, on) {
+  const G = g();
+  (G.hsP = G.hsP || [0, 0])[s] = on;
+  mkNew(s, 'hspa');
+}
+/* Hit stat of the weapon before Proximate Firepower: not better than 3+ with it */
+const hsHit = c => (+c.w.hit || 4) + (c.d.cond.injA && !noInj(0) && !(c.a && c.a.hsAn) ? 1 : 0) - (c.o && c.o.tpl === 'hsgr' && /grenade/i.test(c.w.n || '') ? 1 : 0);
+/* the active operative of either player stands within 3" of a Utility Grenade marker */
+const hsUtil = a =>
+  a.int || !hsSides().some(s => hsVy(s).length)
+    ? ''
+    : `<div class="row nwr" style="margin:8px 0"><button data-a="f:hsut" class="${a.hsU ? 'on' : ''}" aria-pressed="${!!a.hsU}">${a.hsU ? '✓ Within' : 'Within'} 3" of a Utility Grenade marker: Pick Up Marker and mission actions cost 1 more AP</button>${ib('ta|hearthkyn-salvager|hsgr|1', 'Vâyr-3 Utility Grenade explain')}</div>`;
+/* teams/hernkyn-yaegir: Hernkyn Yaegirs: datacards, ploys, equipment; Resourceful points, Dauntless Explorers, Wroughtlock Negotiation, Brazen Killer, Minefield markers, Fallen Kin marker, Bonds that Bind, Stalwart Defence */
+const HYF = ['Fists', 'M', 3, 4, 2, 3, ''],
+  HYR = ['Bolt revolver', 'R', 4, 4, 3, 5, 'Range 8"'],
+  HYS = ['Bolt shotgun (short range)', 'R', 4, 3, 4, 4, 'Range 6"'],
+  HYL = ['Bolt shotgun (long range)', 'R', 4, 5, 2, 3, ''],
+  HYK = h => ['Plasma knife', 'M', 4, h, 3, 5, 'Lethal 5+'];
+const HYPK = ['Plasma knife', 'M', 3, 4, 3, 5, 'Lethal 5+'];
+/* all operatives have the same body */
+const hyOp = (k, n, wp, ab, x) => Object.assign({ k, n, apl: 2, mv: 5, sv: 4, w: 8, base: 28, wp, ab }, x);
+addTeam('hernkyn-yaegir', {
+  data: {
+    arch: ['Infiltration', 'Seek & Destroy'],
+    about: 'Scouts of the Leagues of Votann: hard to see in cover, dangerous with plasma knives, and supplied with Resourceful points for more actions or healing.',
+    size: 10,
+    sel: '1 Yaegir Theyn and 9 other operatives. Only Warriors can be taken more than once.',
+    ops: [
+      hyOp('hyth', 'Yaegir Theyn', [['Bolt revolver', 'R', 4, 3, 3, 5, 'Range 8"'], HYS, HYL, HYK(3)], [
+        ['Veteran Adventurer', 'In each Ready step after the first one, if it is in the killzone and not within control range of an enemy operative: 1 additional Resourceful point.'],
+        ['Outright Conviction', 'The first time it would be incapacitated during the battle, it is not: it has 1 wound remaining and cannot be incapacitated for the rest of the action. All remaining attack dice are discarded, its own ones too.'],
+      ], { w: 9, lead: 1, must: 1 }),
+      hyOp('hybl', 'Yaegir Bladekyn', [['Throwing plasma knife', 'R', 4, 3, 3, 5, 'Range 6", Lethal 5+, Limited 1, Silent'], ['Dual plasma knives', 'M', 4, 3, 3, 5, 'Ceaseless, Lethal 5+']], [
+        ['Stalker', 'It can Charge with a Conceal order.'],
+        ['Irrepressible Hardiness', 'If it is incapacitated during a Fight action, it can strike with one of its unresolved successes before it is removed.'],
+      ]),
+      hyOp('hybo', 'Yaegir Bombast', [['Wroughtlock revolvers', 'R', 4, 3, 3, 5, 'Range 9", Ceaseless, Lethal 5+'], HYF], [
+        ['Wroughtlock Negotiation', 'STRATEGIC GAMBIT: it performs a free Shoot action. Its order can change to Engage for it.'],
+        ['Brazen Killer', 'When it incapacitates an enemy operative with its wroughtlock revolvers: D6 for each other enemy operative visible to and within 2" of that one. A result above its APL stat: −1 APL until the end of its next activation.'],
+      ]),
+      hyOp('hygu', 'Yaegir Gunner', [
+        ['APM launcher (armour piercing)', 'R', 5, 4, 4, 5, 'Heavy (Reposition only), Piercing 1, Bipod'],
+        ['APM launcher (breaching)', 'R', 5, 4, 3, 5, 'Blast 2", Heavy (Reposition only), Bipod'],
+        ['APM launcher (high explosive)', 'R', 5, 4, 2, 4, 'Blast 3", Heavy (Reposition only), Bipod'],
+        HYF,
+      ], [['Bipod', 'The APM launcher has Ceaseless if the Gunner has not moved in this activation, or when it counteracts. It can still move after shooting.']]),
+      hyOp('hyir', 'Yaegir Ironbraek', [HYR, ['Entrencher', 'M', 3, 4, 3, 4, '']], [
+        ['Minefield', 'Five Minefield markers, three of them HY-Pex mines and two blank, are set up reverse side down like one item of equipment: more than 2" from other markers, access points and Accessible terrain, more than 6" from the drop zone of the opponent and from each other. Whenever it is readied and not within control range of an enemy operative, it can turn one flipped marker within its control range over again.'],
+        ['HY-Pex Mines', 'When a marker is within control range of an enemy operative and not within that of one of your operatives, flip it. A blank has no effect. A HY-Pex mine inflicts 3 damage; then roll a D6: a result below its Save stat inflicts that much more damage. If it is not incapacitated, its action ends. The marker stays.'],
+      ]),
+      hyOp('hyri', 'Yaegir Riflekyn', [
+        ['Magna-coil rifle (concealed)', 'R', 4, 2, 3, 3, 'Devastating 3, Heavy, Piercing 1, Silent, Concealed Position'],
+        ['Magna-coil rifle (mobile)', 'R', 4, 3, 3, 4, 'Heavy (Reposition only), Piercing 1'],
+        ['Magna-coil rifle (stationary)', 'R', 4, 2, 3, 3, 'Devastating 3, Heavy, Piercing 1'],
+        HYF,
+      ], [
+        ['Concealed Position', 'The concealed profile can only be used for its first Shoot action of the battle.'],
+        ['Weavewërke Cloak', 'When it is shot at, Saturate is ignored. If it can retain cover saves, it retains one additional one, or one of them as a critical success. Not cumulative with improved cover saves from Vantage terrain.'],
+      ]),
+      hyOp('hytr', 'Yaegir Tracker', [['SiNR handbow', 'R', 4, 4, 3, 5, 'Silent'], ['Throwing hatchet', 'R', 4, 3, 3, 5, 'Range 6", Limited 1, Rending, Silent'], ['Hatchet', 'M', 4, 3, 4, 5, '']], [
+        ['Pan Spectral Visor', 'When it shoots an operative within 6" of it: Seek Light, and the target cannot be obscured.'],
+        ['Tracker', 'When it shoots or fights against an expended operative within 6" of it: Punishing.'],
+      ]),
+      hyOp('hywa', 'Yaegir Warrior', [HYR, HYS, HYL, HYF, HYK(4)], [['Intrepid', 'When a Resourceful point is spent for it: +1 APL lasts until the start of its next activation, or it regains up to 4 lost wounds.']], {
+        multi: 1,
+        lo: [[['Bolt revolver'], ['Plasma knife']], [['Bolt shotgun'], ['Fists']]],
+      }),
+    ],
+    fac: [
+      [
+        'Resourceful',
+        'In each Ready step after the first one you gain points for your operatives in the killzone that are not within control range of enemy operatives: 2 for five or more, 1 for one to four. During each activation of one of your operatives you can spend 1 point if it is not within control range of an enemy operative: before or after an action for +1 APL until the end of that activation, or when it is activated to regain up to D3+1 lost wounds. At the end of the Turning Point the points are discarded.',
+      ],
+      ['Dauntless Explorers', 'STRATEGIC GAMBIT in the first Turning Point: each of your operatives wholly within your drop zone can perform a free Reposition action that ends wholly within 4" of your drop zone.'],
+    ],
+    ploys: [
+      ['Hidden Engagement', 'S', 'Shooting while in cover from the view of the target: Ceaseless. A weapon that already has it: Ceaseless and Balanced.'],
+      ['Masterful Bladework', 'S', 'Fighting, or retaliating with a Conceal order: +1 Atk (max. 4) and Balanced. A weapon that already has Balanced: Ceaseless instead.'],
+      ['Tough Survivalists', 'S', 'The first attack dice that inflicts damage on each operative in this Turning Point is halved (rounding up, minimum 2).'],
+      ['In Position', 'S', 'With a Conceal order and in cover no valid target, except within 2".'],
+      ['Sturdy', 'F', 'Shot at: the critical successes of the attacker become normal ones.'],
+      ['Bonds that Bind', 'F', 'On activation: another ready operative within 3" can be activated right after it.'],
+      ['No Kin Left Behind', 'F', 'One of yours is incapacitated: place the Fallen Kin marker. Within 3" of it, one fail is a normal success or one normal success a critical one.'],
+      ['Stalwart Defence', 'F', 'After an enemy Charge: another operative within 6" performs a free Shoot action against that enemy.'],
+    ],
+    eq: [
+      ['Plasma Knives', 'Your operatives have a plasma knife: Atk 3, Hit 4+, Dmg 3/5, Lethal 5+. Operatives with a better one use that, and it has Balanced.'],
+      ['Stabilised Bolt Shells', 'Up to twice per Turning Point, when a bolt shotgun (long range) is selected: Hit 1 better, both Dmg stats +1 and Accurate 1 for that action.'],
+      ['Firestorm Bolt Shells', 'Once per Turning Point, when a bolt shotgun (short range) is selected: Blast 1" for that action.', { tp: 1 }],
+      ['Kv-Ceramide Undersuit', 'Shot at with Blast or Torrent: re-roll one defence dice. Devastating with a distance only affects your operatives if they are the target.'],
+    ],
+    xw: { 'f:Plasma Knives': [...HYPK, {}] },
+  },
+  tokens: [
+    { k: 'hypt', n: 'Resourceful points', t: 'Points of the whole kill team until the end of the Turning Point.', sym: 'crate', col: '#e6b35a', on: 'own', c: 'R', lv: ['0', '1', '2', '3'], get: (s, o) => (teamTok(s, o) ? hyPt(s) : 0) },
+    { k: 'hyin', f: 'hyin', n: 'Intrepid', t: '+1 APL until the start of its next activation.', sym: 'move', col: '#8fd0a0', on: 'own', op: ['hywa'], c: 'R', act: 1 },
+    { k: 'hyoc', f: 'mir', n: 'Outright Conviction', t: 'It has survived with 1 wound. That works once per battle.', sym: 'star', col: '#ffd34d', on: 'own', op: ['hyth'], used: 1, c: 'A', ab: 1 },
+    { k: 'hytk', wp: 'Throwing plasma knife', n: 'Throwing Plasma Knife', t: 'Limited 1: this weapon cannot be used again in this battle.', sym: 'TK', col: '#7fd6ff', on: 'own', op: ['hybl'], used: 1, c: 'W', ab: 1 },
+    { k: 'hyth', wp: 'Throwing hatchet', n: 'Throwing Hatchet', t: 'Limited 1: this weapon cannot be used again in this battle.', sym: 'TH', col: '#ffb36b', on: 'own', op: ['hytr'], used: 1, c: 'W', ab: 1 },
+    { k: 'hysb', n: 'Stabilised Bolt Shells', t: 'Uses left in this Turning Point.', sym: 'SB', col: '#9fd0ff', on: 'own', c: 'E', lv: ['0', '1', '2'], get: (s, o) => (eqHas(s, 'Stabilised Bolt Shells') && teamTok(s, o) ? 2 - tpN(s, 'hysb') : 0) },
+    { k: 'hyfs', n: 'Firestorm Bolt Shells', t: 'Used in this Turning Point.', sym: 'FB', col: '#ff9a4d', on: 'own', used: 1, c: 'E', get: (s, o) => onceTP(s, 'hyfs') === g().tp && teamTok(s, o) },
+  ],
+  markers: [1, 2, 3, 4, 5]
+    .map(i => ({
+      k: 'hymn' + i,
+      n: 'Minefield Marker ' + i,
+      sh: 'Mine ' + i,
+      t: 'Reverse side down. It is flipped as soon as it is within control range of an enemy operative and not within that of a Yaegir.',
+      sym: 'mine',
+      col: '#e08a3c',
+      r: 1,
+      ask: 1,
+      c: 'gap2 door2 same6 dzfoe6',
+      h: 'set up like one item of equipment, reverse side down',
+      on: s => plSetOn() && hyMines(s),
+      nf: s => (hyMk(s)[i] ? { n: `Minefield Marker ${i} (flipped: ${hyMk(s)[i] === 'm' ? 'HY-Pex mine' : 'blank'})`, t: 'It has been flipped and has no effect until the Ironbraek turns it over again.', col: '#8a8f98' } : {}),
+      info: 'ta|hernkyn-yaegir|hyir|1',
+    }))
+    .concat({
+      k: 'hyfk',
+      n: 'Fallen Kin Marker',
+      sh: 'Fallen Kin',
+      t: 'Yaegirs within 3" of it that shoot, fight or retaliate can retain one fail as a normal success, or one normal success as a critical one.',
+      sym: 'skull',
+      col: '#e6b35a',
+      r: 3,
+      ask: 1,
+      h: 'within control range of the incapacitated operative',
+      on: s => !!(g().hyF || [])[s],
+      info: 'tp|hernkyn-yaegir|No Kin Left Behind',
+    }),
+  PLOYX: {
+    'Hidden Engagement': {
+      k: 'Shooting from cover: Ceaseless. If the weapon already has it, Ceaseless and Balanced.',
+      e: ['Until the end of the TP, when one of your operatives shoots while it is in cover from the perspective of the target, its weapons have Ceaseless.', 'A weapon that already has Ceaseless has Ceaseless and Balanced.', 'Your opponent still determines the targeting lines for this.'],
+      m: 's',
+      r: 'a',
+      dn: 'Ceaseless, or Ceaseless and Balanced if the weapon already has it.',
+      cond: 'it is in cover from the perspective of the target',
+    },
+    'Masterful Bladework': {
+      k: '+1 Atk (max. 4) and Balanced when fighting, or when retaliating with a Conceal order.',
+      e: ['Until the end of the TP, when one of your operatives fights, or retaliates with a Conceal order:', 'The Atk stat of its melee weapons is 1 higher, to a maximum of 4.', 'They have Balanced. A weapon that already has Balanced has Ceaseless instead.'],
+      m: 'f',
+      r: 'ad',
+      dn: '+1 Atk (max. 4), Balanced.',
+    },
+    'Tough Survivalists': {
+      k: 'The first attack dice that inflicts damage on an operative in this TP is halved (minimum 2).',
+      e: ['The first time in the TP that an attack dice inflicts damage on one of your operatives, you can halve that damage, rounding up, to a minimum of 2.', 'It counts once for each operative. Damage from Devastating is not affected.'],
+      m: 'sf',
+      r: 'ad',
+      dn: 'The first attack dice that inflicts damage is halved.',
+    },
+    'In Position': {
+      k: 'With a Conceal order and in cover it cannot be selected as a valid target, except within 2".',
+      e: ['Until the end of the TP, while one of your operatives has a Conceal order and is in cover, it cannot be selected as a valid target.', 'This takes precedence over all other rules (Seek, Vantage terrain), except being within 2".'],
+      m: 's',
+      r: 'd',
+      dn: 'Conceal order and in cover: no valid target, except within 2".',
+    },
+    Sturdy: {
+      k: "The attacker's critical successes become normal successes.",
+      w: 'When an operative shoots one of your operatives, before you roll your defence dice.',
+      e: ['All retained critical successes of the attacker are changed to normal successes.', 'Weapon rules that they have already triggered are not affected, such as Piercing Crits or Devastating.'],
+      m: 's',
+      r: 'd',
+      dn: 'Critical successes of the attacker become normal ones.',
+    },
+    'Bonds that Bind': {
+      k: 'Another ready operative within 3" can be activated right after this one, before the opponent.',
+      w: 'When one of your operatives is activated.',
+      e: ['Select one other ready friendly operative visible to and within 3" of it.', 'When the first one is expended, you can activate the other one before your opponent activates.', 'Not for a Bombast that has used Wroughtlock Negotiation in this TP.'],
+    },
+    'No Kin Left Behind': {
+      k: 'Place your Fallen Kin marker where one of your operatives was incapacitated.',
+      w: 'When one of your operatives is incapacitated, before it is removed.',
+      e: [
+        'Remove your Fallen Kin marker (if any), then place it within control range of that operative.',
+        'When one of your operatives within 3" of the marker shoots, fights or retaliates, you can retain one fail as a normal success, or one normal success as a critical one.',
+      ],
+      m: 'sf',
+      r: 'ad',
+      dn: 'Within 3" of the marker: one fail → normal success, or one normal success → critical.',
+    },
+    'Stalwart Defence': {
+      k: 'Another operative within 6" performs a free Shoot action against the enemy that has charged.',
+      w: 'When an enemy operative ends a Charge within control range of one of your operatives.',
+      e: [
+        'Select one other friendly operative visible to and within 6" of that one, and not within control range of an enemy operative. It performs a free Shoot action.',
+        'Only that enemy operative can be the target, even though it is within control range of a friendly operative.',
+        'No frag or krak grenade, and no weapon with Blast or Devastating with a distance.',
+        'Not in an activation in which you have interrupted with Guard, and vice versa.',
+      ],
+    },
+  },
+  MOM: {
+    Sturdy: { at: 'atk', by: 'd', m: 's', if: () => (evalAtk(0, (D().res || { a: [] }).a).C ? '' : 'No critical success to change') },
+    'Bonds that Bind': { at: 'start', if: (a, o) => (a.ca ? NOCA : hyNoBond(a.s, o) || (!hyBonds(a, o).length && 'No other ready operative') || '') },
+    'No Kin Left Behind': { at: 'inc' },
+    'Stalwart Defence': {
+      at: 'foe',
+      if: a => {
+        const x = a.acts[a.acts.length - 1];
+        return !a.ca && x && x[0] === 'chg' ? '' : 'After a Charge action of an enemy operative';
+      },
+    },
+  },
+  FEX: {
+    'Plasma Knives': ['Your operatives have this melee weapon:', '<b>Plasma knife</b>: Atk 3, Hit 4+, Dmg 3/5, Lethal 5+.', 'Operatives that already have a better plasma knife (Theyn, Warrior) use that one, and it has Balanced for the battle.'],
+    'Stabilised Bolt Shells': ['Up to twice per TP, when one of your operatives shoots and you select a bolt shotgun (long range).', 'Until the end of that action its Hit stat is 1 better, both Dmg stats are 1 higher and it has Accurate 1.'],
+    'Firestorm Bolt Shells': ['Once per TP, when one of your operatives shoots and you select a bolt shotgun (short range).', 'Until the end of that action the weapon has Blast 1".'],
+    'Kv-Ceramide Undersuit': ['When one of your operatives is shot at with a weapon that has Blast or Torrent, you can re-roll one defence dice.', 'Your operatives are not affected by Devastating with a distance, unless they are the target.'],
+  },
+  APE: { hybk: ['Brazen Killer', 'A'] },
+  HARM: {
+    hybk: {
+      n: 'Brazen Killer',
+      i: 'ta|hernkyn-yaegir|hybo|1',
+      t: 'D6 for each other enemy operative visible to and within 2" of the incapacitated one: a result above its APL stat gives it −1 APL until the end of its next activation.',
+      who: 'foe',
+      many: 1,
+      d: 6,
+      lab: (p, o) => `${o.name} (APL ${aplOf(sideOf(o), o)}): D6`,
+      hit: (p, s, o, r) => (r > aplOf(s, o) ? (apeAdd(o, 'hybk'), `D6 = ${r}, APL −1`) : `D6 = ${r}, no effect`),
+    },
+    hypex: {
+      n: 'HY-Pex Mines',
+      i: 'ta|hernkyn-yaegir|hyir|1',
+      t: '3 damage, and as much more as the D6 shows if the result is below its Save stat. If it is not incapacitated, its action ends.',
+      who: 'foe',
+      d: 6,
+      lab: (p, o) => `3 damage to ${o.name}, D6 against its Save of ${foeSv(sideOf(o), o)}+`,
+      hit: (p, s, o, r) => harmDo(p, s, o, 3 + (r < foeSv(s, o) ? r : 0)) + ` (D6 = ${r})`,
+    },
+  },
+  LASTACT: {
+    'Wroughtlock Negotiation': { team: 'hernkyn-yaegir', ploy: 1, live: 1, ord: 1, only: ['sht'], no: [], t: () => 'one free Shoot action. You can change its order to Engage for it.' },
+    'Stalwart Defence': { team: 'hernkyn-yaegir', ploy: 1, live: 1, only: ['sht'], no: [], t: () => 'one free Shoot action against the enemy operative that has charged.' },
+  },
+  OPSQ: {
+    'Stalwart Defence': {
+      t: 'Which operative shoots? It is visible to and within 6" of the operative that was charged, and not within control range of an enemy operative itself.',
+      max: 1,
+      do: (s, o) => {
+        const a = g().act;
+        tmFree(s, o, 'Stalwart Defence', { foe: [a.s, a.id] });
+        return 'free Shoot action';
+      },
+    },
+  },
+  FREEFX: {
+    'Hidden Engagement': { Ceaseless: [['s', 'a', { wr: { cea: 1 } }]], 'already Ceaseless': [['s', 'a', { wr: { cea: 1, bal: 1 } }]] },
+    'Masterful Bladework': { Balanced: [['f', 'ad', { atk: 1, wr: { bal: 1 } }]], 'already Balanced': [['f', 'ad', { atk: 1, wr: { cea: 1 } }]] },
+    Tracker: [['s', 'a', { wr: { pun: 1 } }], ['f', 'a', { wr: { pun: 1 } }]],
+  },
+  rules: [
+    { n: 'Bipod', m: 's', r: 'a', op: ['hygu'], wp: '^apm', if: c => hyStill(c), fx: { wr: { cea: 1 } } },
+    { n: 'Hidden Engagement', m: 's', r: 'a', ploy: 1, ask: 'it is in cover from the perspective of the target', fx: c => ({ wr: c.w.r.cea || (c.o && c.o.tpl === 'hygu' && /^apm/i.test(c.w.n) && hyStill(c)) ? { cea: 1, bal: 1 } : { cea: 1 } }) },
+    { n: 'Masterful Bladework', m: 'f', r: 'ad', ploy: 1, if: c => hyBlade(c), fx: c => ({ atk: 1, max: 4, wr: hyKnife(c) || c.w.r.bal ? { cea: 1 } : { bal: 1 } }) },
+    { n: 'Plasma Knives', m: 'f', r: 'ad', eq: 1, if: c => hyKnife(c) && !(ployOn(c.s, 'Masterful Bladework') && hyBlade(c)), fx: { wr: { bal: 1 } } },
+    { n: 'Tough Survivalists', m: 's', r: 'd', ploy: 1, if: c => !!c.o && c.o.hyT !== g().tp, fx: { hf1: 1 } },
+    { n: 'Tough Survivalists', m: 'f', r: 'ad', ploy: 1, if: c => !!c.o && c.o.hyT !== g().tp, fx: { hf1: 1 } },
+    { n: 'Sturdy', m: 's', r: 'd', fp: 'atk', fx: { c2n: 1 } },
+    { n: 'Irrepressible Hardiness', m: 'f', r: 'ad', op: ['hybl'], fx: { fan: 1 } },
+    { n: 'Weavewërke Cloak', m: 's', r: 'd', op: ['hyri'], fx: { nosat: 1, cov: 2 } },
+    { n: 'Pan Spectral Visor', m: 's', r: 'a', op: ['hytr'], key: 'hy6', kn: 'Pan Spectral Visor', ask: 'the target is within 6"', fx: { wr: { seekl: 1 }, noobs: 1 } },
+    { n: 'Tracker', m: 's', r: 'a', op: ['hytr'], if: c => !!c.x && c.x.st === 'X', key: 'hy6', kn: 'Pan Spectral Visor', ask: 'the target is within 6"', fx: { wr: { pun: 1 } } },
+    { n: 'Tracker', m: 'f', r: 'a', op: ['hytr'], if: c => !!c.x && c.x.st === 'X', fx: { wr: { pun: 1 } } },
+    { n: 'No Kin Left Behind', m: 's', r: 'a', if: c => !!(g().hyF || [])[c.s], vars: HYNK() },
+    { n: 'No Kin Left Behind', m: 'f', r: 'ad', if: c => !!(g().hyF || [])[c.s], vars: HYNK() },
+    {
+      n: 'Stabilised Bolt Shells',
+      m: 's',
+      r: 'a',
+      eq: 1,
+      wp: '^bolt shotgun \\(long',
+      if: c => !!(c.a && c.a.atk && c.a.atk.hysb) || tpN(c.s, 'hysb') < 2,
+      ask: 'Hit 1 better, +1/+1 Dmg and Accurate 1 for this Shoot action, twice per Turning Point',
+      fx: { hit: -1, dmg: [1, 1], wr: { acc: 1 } },
+      on: (c, v, t) => {
+        tpAdd(c.s, 'hysb');
+        t.hysb = 1;
+      },
+    },
+    { n: 'Firestorm Bolt Shells', k: 'hyfs', m: 's', r: 'a', eq: 1, per: 'tp', wp: '^bolt shotgun \\(short', ask: 'Blast 1" for this Shoot action, once per Turning Point', fx: { wr: { blast: '1"' } } },
+    { n: 'Kv-Ceramide Undersuit', m: 's', r: 'd', eq: 1, if: c => !!(rl(c.d.aw, 'blast') || rl(c.d.aw, 'tor')), fx: { rr: ['hykv', 'one'] } },
+  ],
+  gambits: [
+    { k: 'hyde', n: 'Dauntless Explorers', tp: [1], t: 'Each of your operatives wholly within your drop zone can perform a free Reposition action. It has to end wholly within 4" of your drop zone.', lab: 'All moved', do: s => ownOps(s).forEach(o => posMove(o)) },
+    {
+      k: 'hywl',
+      n: 'Wroughtlock Negotiation',
+      op: ['hybo'],
+      t: 'The Bombast performs a free Shoot action now. Its order can change to Engage for it.',
+      lab: 'Free Shoot action',
+      do: s => tmFree(s, opTpl(s, 'hybo'), 'Wroughtlock Negotiation', {}),
+    },
+  ],
+  btns: [
+    {
+      k: 'hyap',
+      n: 'Resourceful',
+      if: a => hyPay(a),
+      lab: (a, o, s) => `Resourceful: +1 APL (${hyPt(s)} left, not within enemy control range)`,
+      do: (a, o, v, s) => {
+        hySpend(a, s);
+        if (o.tpl === 'hywa') o.hyin = 1;
+        else a.hyA = 1;
+        return '+1 APL';
+      },
+    },
+    {
+      k: 'hyh3',
+      n: 'Resourceful',
+      if: (a, o) => hyPay(a) && !a.acts.length && o.tpl !== 'hywa' && o.w < o.mw,
+      lab: 'Resourceful: regain up to D3+1 wounds',
+      die: 3,
+      do: (a, o, v, s, r) => (hySpend(a, s), `regains ${heal(o, r + 1)} wounds`),
+    },
+    { k: 'hyh4', n: 'Resourceful', if: (a, o) => hyPay(a) && !a.acts.length && o.tpl === 'hywa' && o.w < o.mw, lab: 'Resourceful: regain up to 4 wounds', do: (a, o, v, s) => (hySpend(a, s), `regains ${heal(o, 4)} wounds`) },
+    {
+      k: 'hymi',
+      n: 'Minefield',
+      foe: 1,
+      if: (a, o, s) => hyMines(s) && justMoved(a) && hyDown(s).length > 0,
+      t: (a, o) => `Is a Minefield marker within control range of ${o.name}, and not within that of one of your operatives? Flip it:`,
+      pick: (a, o, s) => hyFlips(s),
+      do: (a, o, v, s) => {
+        const [i, t] = [+v.slice(1), v[0]],
+          G = g();
+        G.hyM = G.hyM || [{}, {}];
+        G.hyM[s] = Object.assign({}, G.hyM[s], { [i]: t });
+        (G.hyK = G.hyK || [{}, {}])[s] = Object.assign({}, G.hyK[s], { [i]: t });
+        if (t === 'm') harmAsk('hypex', s, null, { c: [a.s, a.id], fix: 1 });
+        return `marker ${i} is ${t === 'm' ? 'a HY-Pex mine' : 'a blank, no effect'}`;
+      },
+    },
+  ],
+  hints: [
+    { n: 'Stalker', op: ['hybl'], if: (a, o) => o.order === 'C' && !a.ca, t: 'it can Charge with a Conceal order.' },
+    { n: 'Bonds that Bind', if: a => !!a.bond && !a.dir, t: 'select the operative that is activated next.' },
+  ],
+  hooks: {
+    rd: s => hyRd(s),
+    endtp: () => (g().hyR = [0, 0]),
+    apl: (a, o) => (o.hyin ? [['R', 'Intrepid', 1, 'until the start of its next activation']] : a && a.hyA ? [['R', 'Resourceful', 1, 'until the end of this activation']] : []),
+    chgC: (a, o) => (o.tpl === 'hybl' ? 'Stalker' : ''),
+    wps: (s, o) => (o.tpl === 'hywa' && eqHas(s, 'Plasma Knives') && loHas(o).length && !loHas(o).includes('Plasma knife') ? [[...HYPK, {}]] : []),
+    hide: c => (!FRM && ployOn(D().ds, 'In Position') && isHy(D().ds) && isTeamOp(dOp(1) || {}) && c.tord === 'C' && c.cover !== 'none' && !c.near2 && !atkFar() && !areaOn() ? ['In Position', 'With a Conceal order and in cover it cannot be selected as a valid target (except within 2")'] : null),
+    only: a => (a && a.int && a.int.n === 'Stalwart Defence' ? a.int.foe : null),
+    wpWhy: (a, o, x) => (a.int && a.int.n === 'Stalwart Defence' && (/\bBlast\b|\d" Devastating/.test(x[6] || '') || /^(frag|krak) grenade/i.test(x[0])) ? 'not with Stalwart Defence' : ''),
+    shot: (att, o, as, ds, A, X) => {
+      if (isHy(ds) && X.hitC + X.hitN > 0) o.hyT = g().tp;
+      if (isHy(as) && att && att.tpl === 'hybo' && !o.w && /^wroughtlock/i.test(D().aw.n || '')) o.hyBz = att.id;
+    },
+    fought: (F, A0, D0) => {
+      const d = D();
+      if (A0 && isHy(d.as) && F.dmg[0]) A0.hyT = g().tp;
+      if (D0 && isHy(d.ds) && F.dmg[1]) D0.hyT = g().tp;
+    },
+    inc: (s, o) => {
+      const b = o.hyBz,
+        f = [0, 1].find(t => isHy(t) && t !== s && opAt(t, b));
+      delete o.hyBz;
+      if (b && f != null && foeOps(f).some(x => x !== o)) harmAsk('hybk', f, opAt(f, b), { not: o.id });
+    },
+    active: (a, o) =>
+      a.bond && isHy(a.s)
+        ? `<div class="box"><h3>Bonds that Bind${nib('Bonds that Bind', a.s)}</h3><p class="sm">Which ready operative, visible to and within 3" of it, can be activated right after this one?</p><div class="acts">${hyBonds(a, o)
+            .map(x => `<button data-a="f:hybd" data-id="${esc(x.id)}" class="${a.dir == x.id ? 'on' : ''}" aria-pressed="${a.dir == x.id}">${esc(x.name)}</button>`)
+            .join('')}</div></div>`
+        : '',
+    ploy: (s, n, back, a) => {
+      if (!isHy(s)) return;
+      const G = g();
+      if (n === 'Bonds that Bind' && a) {
+        a.bond = back ? 0 : 1;
+        if (back) delete a.dir;
+      }
+      if (n === 'No Kin Left Behind' && !back) {
+        (G.hyF = G.hyF || [0, 0])[s] = 1;
+        if (G.tmk) G.tmk = G.tmk.filter(m => !(m.s === s && m.k === 'hyfk'));
+      }
+    },
+    click: (k, t) => {
+      const a = g().act;
+      if (k !== 'hybd' || !a || !a.bond) return false;
+      push();
+      a.dir = a.dir == t.dataset.id ? '' : t.dataset.id;
+      a.dirN = 'Bonds that Bind';
+      return true;
+    },
+  },
+});
+/* ================= CODE ================= */
+/* G.hyR[s] = Resourceful points;   G.hyM[s] = flipped Minefield markers {number: 'm' mine | 'b' blank}, G.hyK[s] = what is known about each marker;   G.hyF[s] = 1: the Fallen Kin marker is in the killzone;
+   a.hyS = a point was spent in this activation, a.hyA = for +1 APL;   o.hyT = Turning Point in which Tough Survivalists was used;   o.hyBz = killed by this Bombast;   a.bond = Bonds that Bind */
+const isHy = s => isT(s, 'hernkyn-yaegir');
+const hyPt = s => ((g() || {}).hyR || [])[s] || 0;
+const hyPay = a => !a.ca && !a.hyS && hyPt(a.s) > 0;
+function hySpend(a, s) {
+  const G = g();
+  G.hyR[s]--;
+  a.hyS = 1;
+}
+/* it has not moved in this activation, or it counteracts */
+const hyStill = c => !!c.a && (c.a.ca || !scMoved(c.a));
+/* Masterful Bladework applies: fighting, or retaliating with a Conceal order */
+const hyBlade = c => !c.side || (!!c.o && c.o.order === 'C');
+/* the better plasma knife of the datacard */
+const hyKnife = c => eqHas(c.s, 'Plasma Knives') && !!c.o && /^(hyth|hywa)$/.test(c.o.tpl) && /^plasma knife/i.test(c.w.n || '') && +c.w.atk > 3;
+function HYNK() {
+  return [
+    ['n', 'within 3" of the marker: fail → normal success', { f2s: 1 }],
+    ['c', 'within 3" of the marker: normal → critical success', { n2c: 1 }],
+  ];
+}
+const hyNoBond = (s, o) => (o.tpl === 'hybo' && gmUsed(s, 'hywl') ? 'Not for a Bombast that has used Wroughtlock Negotiation in this Turning Point' : '');
+const hyBonds = (a, o) => ready(a.s).filter(x => x.id != o.id && isTeamOp(x) && inKz(x) && !hyNoBond(a.s, x));
+/* ---------- Minefield ---------- */
+const hyMines = s => isHy(s) && !gbNpo(s) && g().ops[s].some(o => o.tpl === 'hyir');
+const hyMk = s => ((g().hyM || [])[s] || {});
+const hyDown = s => [1, 2, 3, 4, 5].filter(i => !hyMk(s)[i]);
+/* the markers that can be flipped, with what is on their reverse side: the player looks at the real marker the first time */
+function hyFlips(s) {
+  const K = (g().hyK || [])[s] || {},
+    left = t => (t === 'm' ? 3 : 2) - Object.values(K).filter(x => x === t).length;
+  return hyDown(s).flatMap(i => (K[i] ? [K[i]] : ['m', 'b'].filter(left)).map(t => [t + i, `Marker ${i}`, t === 'm' ? 'HY-Pex mine' : 'blank']));
+}
+/* ---------- Ready step: points, and one Minefield marker is turned over again ---------- */
+function hyRd(s) {
+  const G = g(),
+    L = [];
+  if (!isHy(s) || gbNpo(s)) return L;
+  const n = ownOps(s).length,
+    th = opTpl(s, 'hyth');
+  if (G.tp > 1 && n) {
+    const O = [n > 4 && [2, 0], n > 4 && th && [2, 1], [1, 0], th && [1, 1], [0, 0]].filter(Boolean),
+      nm = { 2: 'five or more', 1: 'one to four', 0: 'nobody' };
+    L.push({
+      k: 'hyr' + s,
+      s,
+      n: 'Resourceful',
+      info: 'tf|hernkyn-yaegir|0',
+      h: B => `<h4 class="ask">${askBy(s)}: how many of your operatives in the killzone are not within control range of an enemy operative?</h4><div class="acts">${O.map(([a, b]) => B(a + '' + b, `${nm[a][0].toUpperCase() + nm[a].slice(1)}${b ? ', the Theyn too' : th && a ? ', not the Theyn' : ''}: ${a + b} point${a + b === 1 ? '' : 's'}`)).join('')}</div>`,
+      val: v => `${+v[0] + +v[1]} Resourceful point${+v[0] + +v[1] === 1 ? '' : 's'}`,
+      do: v => {
+        (G.hyR = G.hyR || [0, 0])[s] = +v[0] + +v[1];
+        log(`${pname(s)}: ${G.hyR[s]} Resourceful points`);
+        return v;
+      },
+    });
+  }
+  const F = Object.keys(hyMk(s));
+  if (F.length && opTpl(s, 'hyir'))
+    L.push({
+      k: 'hym' + s,
+      s,
+      n: 'Minefield',
+      info: 'ta|hernkyn-yaegir|hyir|0',
+      h: B => `<h4 class="ask">${askBy(s)}: does the Ironbraek turn over one flipped marker within its control range?</h4><p class="sm">Not while it is within control range of an enemy operative.</p><div class="acts">${F.map(i => B(i, `Marker ${i}`)).join('')}${B('no', 'No')}</div>`,
+      val: v => (v === 'no' ? 'no marker turned over' : `marker ${v} is reverse side down again`),
+      do: v => {
+        if (v !== 'no') {
+          G.hyM[s] = Object.assign({}, G.hyM[s]);
+          delete G.hyM[s][v];
+          log(`${pname(s)}: Minefield marker ${v} is reverse side down again`);
+        }
+        return v;
+      },
+    });
+  return L;
 }
 /* core/boot: Start-up */
 /* ================= BOOT ================= */

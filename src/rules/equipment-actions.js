@@ -186,6 +186,7 @@ function smkReady() {
 }
 /* an activation is completed (all = the Turning Point ends) */
 function smkTick(all) {
+  tmRun('tick', all);
   smkAll()
     .filter(x => x.left != null)
     .forEach(x => {

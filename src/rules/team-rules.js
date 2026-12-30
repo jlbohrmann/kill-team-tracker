@@ -193,6 +193,17 @@ function useUp(e, s, a, o) {
   if (e.per === 'op') o.did = Object.assign({}, o.did, { [e.k]: 1 });
   if (e.per === 'act') a.did = Object.assign({}, a.did, { [e.k]: 1 });
 }
+/* rules that can be used several times per Turning Point: uses so far. G.tpu[s][k] = [Turning Point, uses] */
+const tpN = (s, k) => {
+  const x = (((g() || {}).tpu || [])[s] || {})[k];
+  return x && x[0] === g().tp ? x[1] : 0;
+};
+function tpAdd(s, k) {
+  const G = g();
+  (G.tpu = G.tpu || [{}, {}])[s] = Object.assign({}, G.tpu[s], { [k]: [G.tp, tpN(s, k) + 1] });
+}
+/* Save stat of any operative */
+const foeSv = (s, o) => +((o.tpx || tplOf(s, o) || {}).sv || 4);
 /* the operative of the team in the killzone with this key */
 const opTpl = (s, ...k) => alive(s).find(o => isTeamOp(o) && inKz(o) && k.includes(o.tpl)) || null;
 /* its operatives in the killzone, and all enemies there */
@@ -510,6 +521,17 @@ function rRegister(slug, T) {
 }
 /* free mode: what the lists above say about a rule, by its name and team */
 const RFREE = {};
+/* Medikit of several teams (key mdk): 2D3 lost wounds for one operative that was not saved by Medic! in this Turning Point */
+UAX.mdk = {
+  to: a => ownOps(a.s).filter(x => x.mdTP !== g().tp && x.w < x.mw && x.tpl !== 'bbpa'),
+  do: (a, o, x) => {
+    d3Add(a, { k: 'mdk', id: x.id, n: 2, lab: `Medikit: ${x.name} regains 2D3 wounds` });
+    return x.name;
+  },
+};
+UACT.hsmd = [['mdk', 'Medikit']];
+UACT.bbmd = [['mdk', 'Medikit']];
+UTX.mdk = 'One of your operatives within its control range regains up to 2D3 lost wounds, but not one that was saved by Medic! in this Turning Point. Not within control range of an enemy operative.';
 /* hooks that ask the lists */
 Object.entries({
   rule: (side, o, k) => (rWr(side, k) || [0, 0])[1],
@@ -526,6 +548,14 @@ Object.entries({
   cond: c => (D().mode === 'shoot' && !c.obs && !areaOn() && rVal(1, 'obs') ? Object.assign({}, c, { obs: true }) : null),
   noPrc: () => rName(1, 'noprc'),
   dodge: () => rName(1, 'dodge'),
+  d3: (a, o, q, r) => {
+    if (q.k !== 'mdk') return false;
+    const x = opAt(a.s, q.id),
+      n = heal(x, r);
+    a.uaM = `Medikit: ${x.name} regains ${n} wound${n === 1 ? '' : 's'}`;
+    log(a.uaM);
+    return true;
+  },
   saves: (cs, cc, n, vimp) => {
     const r = rName(1, 'cov');
     if (!r) return null;

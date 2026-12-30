@@ -81,7 +81,7 @@ addTeam('hernkyn-yaegir', {
   },
   tokens: [
     { k: 'hypt', n: 'Resourceful points', t: 'Points of the whole kill team until the end of the Turning Point.', sym: 'crate', col: '#e6b35a', on: 'own', c: 'R', lv: ['0', '1', '2', '3'], get: (s, o) => (teamTok(s, o) ? hyPt(s) : 0) },
-    { k: 'hyin', f: 'hyin', n: 'Intrepid', t: '+1 APL until the start of its next activation.', sym: 'up', col: '#8fd0a0', on: 'own', op: ['hywa'], c: 'R', act: 1 },
+    { k: 'hyin', f: 'hyin', n: 'Intrepid', t: '+1 APL until the start of its next activation.', sym: 'move', col: '#8fd0a0', on: 'own', op: ['hywa'], c: 'R', act: 1 },
     { k: 'hyoc', f: 'mir', n: 'Outright Conviction', t: 'It has survived with 1 wound. That works once per battle.', sym: 'star', col: '#ffd34d', on: 'own', op: ['hyth'], used: 1, c: 'A', ab: 1 },
     { k: 'hytk', wp: 'Throwing plasma knife', n: 'Throwing Plasma Knife', t: 'Limited 1: this weapon cannot be used again in this battle.', sym: 'TK', col: '#7fd6ff', on: 'own', op: ['hybl'], used: 1, c: 'W', ab: 1 },
     { k: 'hyth', wp: 'Throwing hatchet', n: 'Throwing Hatchet', t: 'Limited 1: this weapon cannot be used again in this battle.', sym: 'TH', col: '#ffb36b', on: 'own', op: ['hytr'], used: 1, c: 'W', ab: 1 },
@@ -223,7 +223,7 @@ addTeam('hernkyn-yaegir', {
     },
   },
   LASTACT: {
-    'Wroughtlock Negotiation': { team: 'hernkyn-yaegir', ploy: 1, live: 1, only: ['sht'], no: [], t: () => 'one free Shoot action. You can change its order to Engage for it.' },
+    'Wroughtlock Negotiation': { team: 'hernkyn-yaegir', ploy: 1, live: 1, ord: 1, only: ['sht'], no: [], t: () => 'one free Shoot action. You can change its order to Engage for it.' },
     'Stalwart Defence': { team: 'hernkyn-yaegir', ploy: 1, live: 1, only: ['sht'], no: [], t: () => 'one free Shoot action against the enemy operative that has charged.' },
   },
   OPSQ: {

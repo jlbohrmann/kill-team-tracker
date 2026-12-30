@@ -27,7 +27,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | ui/hold.js | 74 | The page does not jump after a tap: what was tapped (or the nearest thing that is still there) stays at the same height of the screen |
 | ui/score.js | 68 | Header and score cards |
 | ui/steps.js | 275 | What each step of the game shows (strategy, firefight, scoring steps) |
-| ui/gambit.js | 201 | Gambit step: whose turn it is, use a gambit or pass, until both pass in succession |
+| ui/gambit.js | 204 | Gambit step: whose turn it is, use a gambit or pass, until both pass in succession |
 | ui/scouting.js | 90 | Scouting step of Approved Ops 2024: secret choice of each player, joint reveal, then each effect is resolved |
 | ui/datacards.js | 80 | Order symbols, operative cards (Activate, active operative) and one-line operatives that open when tapped |
 | ui/activation.js | 519 | The fixed steps of an activation (start effects, order, control range, action, end), the moment of each Firefight Ploy, and what happens after every tap |
@@ -35,9 +35,9 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | rules/action-limits.js | 198 | Which actions, orders and weapons are possible right now, with the reason if not |
 | rules/joint.js | 150 | Games against NPOs: guided turn of an NPO, end of the battle, mission actions and escape of the Joint Ops |
 | rules/faction-rules.js | 422 | Chapter Tactics and other faction rules that change the game |
-| rules/operative-abilities.js | 668 | Abilities of single operatives |
+| rules/operative-abilities.js | 671 | Abilities of single operatives |
 | rules/team-hooks.js | 105 | The moments at which the engine asks the rules of single kill teams (hooks in src/teams/*.js). New team with rules of this kind = hooks in its own file, nothing here |
-| rules/team-rules.js | 599 | What the rules of a kill team do, written as lists instead of code: changes to the dice, gambits, buttons and reminders in an activation, unique actions |
+| rules/team-rules.js | 645 | What the rules of a kill team do, written as lists instead of code: changes to the dice, gambits, buttons and reminders in an activation, unique actions |
 | rules/last-action.js | 87 | The free action of an operative that was just incapacitated, before it is removed from the killzone |
 | rules/ops.js | 178 | Crit Ops and Tac Ops as data: mission actions, gambits, required choices, questions at the end of the Turning Point, VP |
 | rules/harm.js | 121 | What a rule does to operatives outside of an attack (Crushing Impact, Violent Demise, Flail, Poison Vents, Mines, the "Demise" ploys ...): one question for all of them |
@@ -46,12 +46,12 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | rules/ploy-dice.js | 75 | Strategy Ploys that the dice helper applies by itself, and boxes for what depends on distances |
 | rules/equipment-dice.js | 123 | Faction equipment in the dice helper: what can be used once per Turning Point and is used up, buttons below the dice, boxes |
 | rules/used-up.js | 80 | What is used up: weapons with Limited x, grenades, equipment once per Turning Point. Counts each use and gives it back when its action is taken back |
-| rules/equipment-actions.js | 241 | Actions that come with equipment (Stun and Smoke Grenade, Sanctification Orb, Ammo Resupply, Move with Barricade), D6 tests for several operatives, standing smoke |
+| rules/equipment-actions.js | 242 | Actions that come with equipment (Stun and Smoke Grenade, Sanctification Orb, Ammo Resupply, Move with Barricade), D6 tests for several operatives, standing smoke |
 | rules/equipment-info.js | 258 | Long equipment explanations |
 | rules/tokens.js | 204 | One table of all operative tokens and team markers (Gore Tank, Poison, Totem ...) and their symbols beside the health bar. New team = new entry, see EXTENDING.md |
 | rules/guard.js | 55 | The Guard action for operatives that can perform it in every killzone (Deathwatch Marksman, Incursor Marksman, Wolf Scout Frosteye): unique action "grd" (UACT), o.grd = it is on guard |
 | rules/shared-abilities.js | 191 | Abilities that several kill teams have: Medic!, remotely detonated markers, Haywire Mine, mission actions for 1 less AP, a second dice right after the first one of a Fight action |
-| rules/placing.js | 733 | What stands on the map besides the terrain: equipment, markers of ploys, gambits and mission actions. What exists when, the official |
+| rules/placing.js | 734 | What stands on the map besides the terrain: equipment, markers of ploys, gambits and mission actions. What exists when, the official |
 | rules/positions.js | 86 | Operatives on the map, for those who want it: an overview, and a way to set up the table again another day. Nothing in the game |
 | rules/effects.js | 203 | Active effects of an operative, colour-coded by the kind of rule they come from; totals of APL and Move |
 | rules/categories.js | 47 | Titles that name a kind of effect (Strategy Ploy, Operative ability, Equipment ...) look like the effect badges: colour, outline and letter of SRC (rules/effects) |
@@ -72,16 +72,16 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | nemesis/setup.js | 166 | Nemesis setup screen |
 | nemesis/events.js | 564 | Clicks and inputs of the Nemesis modes |
 | tutorial/chapters.js | 844 | Tutorial chapters (TUT) including co-op and Nemesis |
-| tutorial/pack-chapters.js | 313 | Tutorial chapters that depend on the mission pack, sequence chart |
+| tutorial/pack-chapters.js | 317 | Tutorial chapters that depend on the mission pack, sequence chart |
 | ui/side-panels.js | 303 | Operatives, scoring, ploys and rules tabs; objective marker states |
-| ui/loadouts.js | 125 | Weapon options of the operatives in the selection (table lo in src/teams), and does the kill team follow its selection rules? |
+| ui/loadouts.js | 130 | Weapon options of the operatives in the selection (table lo in src/teams), and does the kill team follow its selection rules? |
 | ui/npo-loadouts.js | 100 | Weapons of the NPOs: which datacard allows what (lo in NPOW, table NLO), how many of them can have a special weapon, the choice in the setup and for reinforcements |
 | ui/setup.js | 225 | Setup screen and master render |
 | core/events.js | 689 | Click and input handling |
-| dice/roller.js | 1284 | Dice roller: attack, defence, damage |
+| dice/roller.js | 1318 | Dice roller: attack, defence, damage |
 | dice/reroll.js | 269 | Re-rolls only through a rule that allows them: finds the available rules and the pop-up to choose one |
 | dice/attack.js | 386 | The guided attack inside an activation: target, attack dice, defence dice, damage (or a fight, one success at a time), one stage after the other |
-| dice/team-helpers.js | 278 | Team data in setup and dice roller |
+| dice/team-helpers.js | 277 | Team data in setup and dice roller |
 | dice/free.js | 331 | Free mode of the Dice tab: any team, datacard, weapon and rule can be selected by hand, nothing depends on the game |
 | map/layouts.js | 122 | The official maps (Approved Ops, Nemesis) and the map of this game |
 | map/mini-map.js | 183 | Which maps a game offers, small pictures of them (choice of the map and of the drop zone), and which player has which side |
@@ -98,7 +98,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | teams/goremonger.js | 338 | Goremongers: datacards, ploys, equipment, Gore Tank and what the app does with them |
 | teams/sanctifiers.js | 423 | Sanctifiers: datacards, ploys, equipment, Blaze, SERMON and what the app does with them |
 | teams/raveners.js | 654 | Raveners: datacards, ploys, equipment; underground, Burrow, Tunnel, two Fight actions, Subterranean Ambush, poison |
-| teams/death-korps.js | 740 | Death Korps: datacards, ploys, equipment; Guardsmen Orders, activations one after the other, Medic!, Spotter, Sapper |
+| teams/death-korps.js | 745 | Death Korps: datacards, ploys, equipment; Guardsmen Orders, activations one after the other, Medic!, Spotter, Sapper |
 | teams/tempestus-aquilons.js | 841 | Tempestus Aquilons: datacards, ploys, equipment; Drop Insertion (set up above, Drop markers, landing), Gunfight, Command, Eye Above |
 | teams/vespid-stingwings.js | 779 | Vespid Stingwings: datacards, ploys, equipment; Communion points, FLY and Neutron Charge, Skytorch Assault, Neutron Fragment and Fallout |
 | teams/deathwatch.js | 481 | Deathwatch: datacards, ploys, equipment; Special Issue Ammunition, Veteran Astartes, Omni-scrambler, Phase Sweep |
@@ -112,6 +112,8 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | teams/warpcoven.js | 578 | Warpcoven: datacards, ploys, equipment; Boons of Tzeentch (selected in the setup), psychic actions that last, Temporal Flux marker, Sorcerous Automata, reserved dice, Psychic Cabal, two Tzaangors at once |
 | teams/canoptek-circle.js | 433 | Canoptek Circle: datacards, ploys, equipment; Obelisk Node Matrix (markers, token per operative), free action of another construct, new Warriors, Dimensional Banishment, Strategy Ploys changed in the Firefight phase |
 | teams/hierotek-circle.js | 665 | Hierotek Circle: datacards, ploys, equipment; Living Metal and Reanimation Protocols (Ready step, markers), Magnify, lasting actions of the Crypteks, Interstitial Command (free action), Vision of Madness (question before an activation), Living Lightning, Dimensional Ambush |
+| teams/hearthkyn-salvager.js | 492 | Hearthkyn Salvagers: datacards, ploys, equipment; Grudge tokens, Eye of the Ancestors, Knux Smash, Utility Grenade, Beam, System Jam, Tactician and Pan Spectral Scan markers, free actions of The Ancestors Are Watching and Worth It |
+| teams/hernkyn-yaegir.js | 462 | Hernkyn Yaegirs: datacards, ploys, equipment; Resourceful points, Dauntless Explorers, Wroughtlock Negotiation, Brazen Killer, Minefield markers, Fallen Kin marker, Bonds that Bind, Stalwart Defence |
 | core/boot.js | 37 | Start-up |
 | killzones/volkus.js | 53 | name, rules and actions, then every official map (one line per map). |
 | example/01-reference.js | 146 | Helpers, Chapter Tactics, tappable ploys and equipment of the example game |

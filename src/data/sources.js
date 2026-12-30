@@ -60,11 +60,11 @@ const SOURCES = {
   'hand-of-the-archon': ['Hand of the Archon team rules', '2026-10-28', 'eng_28-10_kill_team_team_rules_hand_of_the_archon-1pzipa9jpj-tgfmqz67em.pdf', 'kill-teams/hand-of-the-archon', ''],
   mandrakes: ['Mandrakes team rules', '2026-12-02', 'eng_02-12_kill_team_team_rules_mandrakes-4r3ce9lvn0-2y6g3camgx.pdf', 'kill-teams/mandrakes', ''],
   'void-dancer-troupe': ['Void-Dancer Troupe team rules', '2026-10-28', 'eng_28-10_kill_team_team_rules_void-dancer_troupe-ssx3dictyj-wqetugnbsb.pdf', 'kill-teams/void-dancer-troupe', ''],
-  'brood-brother': ['Brood Brothers team rules', '2026-12-02', 'eng_02-12_kill_team_team_rules_brood_brothers-zwwvkzz8wq-qhbgw1izoi.pdf', 'kill-teams/brood-brother', ''],
+  'brood-brother': ['Brood Brothers team rules', '2026-12-02', 'eng_02-12_kill_team_team_rules_brood_brothers-zwwvkzz8wq-qhbgw1izoi.pdf', 'kill-teams/brood-brother', '2026-12-30'],
   'canoptek-circle': ['Canoptek Circle team rules', '2026-10-28', 'eng_28-10_kill_team_team_rules_canoptek_circle-bycd4gthzi-muwxpurwyi.pdf', 'kill-teams/canoptek-circle', '2026-12-29'],
   'farstalker-kinband': ['Farstalker Kinband team rules', '2026-07-22', 'eng_22-07_kill_team_team_rules_farstalker_kinband-d5j2c72vs0-mulu2ghc6b.pdf', 'kill-teams/farstalker-kinband', ''],
-  'hearthkyn-salvager': ['Hearthkyn Salvagers team rules', '2026-04-29', 'eng_29-04_kill_team_team_rules_hearthkyn_salvagers-7ih6r2u7u4-sof3ovjopi.pdf', 'kill-teams/hearthkyn-salvager', ''],
-  'hernkyn-yaegir': ['Hernkyn Yaegirs team rules', '2026-12-02', 'eng_02-12_kill_team_team_rules_hernkyn_yaegirs-d0yqfyo42x-eyptbnkebb.pdf', 'kill-teams/hernkyn-yaegir', ''],
+  'hearthkyn-salvager': ['Hearthkyn Salvagers team rules', '2026-04-29', 'eng_29-04_kill_team_team_rules_hearthkyn_salvagers-7ih6r2u7u4-sof3ovjopi.pdf', 'kill-teams/hearthkyn-salvager', '2026-12-30'],
+  'hernkyn-yaegir': ['Hernkyn Yaegirs team rules', '2026-12-02', 'eng_02-12_kill_team_team_rules_hernkyn_yaegirs-d0yqfyo42x-eyptbnkebb.pdf', 'kill-teams/hernkyn-yaegir', '2026-12-30'],
   'hierotek-circle': ['Hierotek Circle team rules', '2026-12-02', 'eng_02-12_kill_team_team_rules_hierotek_circle-hvibgju874-tpilpli4bp.pdf', 'kill-teams/hierotek-circle', '2026-12-29'],
   kommandos: ['Kommandos team rules', '2026-06-17', 'eng_17-06_kill_team_team_rules_kommandos_online_rules-ova8v1kjds-ds3ouz4k04.pdf', 'kill-teams/kommandos', ''],
   'nobz-mob': ['Nobz Mob team rules', '2026-12-09', 'eng_09-12_kill_team_team_rules_nobz_mob-vlroswi1qu-kypyw8wxyg.pdf', 'kill-teams/nobz-mob', ''],
@@ -72,7 +72,7 @@ const SOURCES = {
   raveners: ['Raveners team rules', '2026-10-28', 'eng_28-10_kill_team_team_rules_raveners-h8bosc0ksi-2kdh46uw2b.pdf', 'kill-teams/raveners', '2026-12-25'],
   'vespid-stingwings': ['Vespid Stingwings team rules', '2026-10-28', 'eng_28-10_kill_team_team_rules_vespid_stingwings-nlzpwv7uek-hi7rw05vox.pdf', 'kill-teams/vespid-stingwings', '2026-12-28'],
   'wrecka-krew': ['Wrecka Krew team rules', '2026-06-17', 'eng_17-06_kill_team_team_rules_wrecka_krew_online_rules-1o31d0dshf-1p2z1ugswl.pdf', 'kill-teams/wrecka-krew', ''],
-  wyrmblade: ['Wyrmblade team rules', '2025-12-17', 'eng_17-12_killteam_wyrmblade_online_rules-nzx8yswdj0-9lcmzodiqo.pdf', 'kill-teams/wyrmblade', ''],
+  wyrmblade: ['Wyrmblade team rules', '2025-12-17', 'eng_17-12_killteam_wyrmblade_online_rules-nzx8yswdj0-9lcmzodiqo.pdf', 'kill-teams/wyrmblade', '2026-12-30'],
   'xv26-stealth-battlesuits': ['XV26 Stealth Battlesuits team rules', '2026-10-28', 'eng_28-10_kill_team_team_rules_xv26_stealth_battlesuits-mb2kbsidpq-tuh1yilji3.pdf', 'kill-teams/xv26-stealth-battlesuits', ''],
 };
 const srcDay = d => new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });

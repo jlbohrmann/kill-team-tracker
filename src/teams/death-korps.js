@@ -563,7 +563,7 @@ const dkRegr = s => ployOn(s, 'Regroup');
 const dkForce = s => {
   const F = g() && g().force;
   if (!F || F.s !== s) return null;
-  const l = ready(s).filter(o => (F.id ? o.id == F.id : o.tpl === F.tpl));
+  const l = ready(s).filter(o => (F.id ? o.id == F.id : o.tpl === F.tpl) && !hook1('pickWhy', s, o));
   return l.length ? l : null;
 };
 const grpA = (s, o) => !!(tplOf(s, o) || {}).grpA;

@@ -106,6 +106,8 @@
     "teams/warpcoven",
     "teams/canoptek-circle",
     "teams/hierotek-circle",
+    "teams/hearthkyn-salvager",
+    "teams/hernkyn-yaegir",
     "core/boot"
   ],
   "twop": ["twop/config", "twop/qr", "twop/net", "twop/sync", "twop/turns", "twop/share"],

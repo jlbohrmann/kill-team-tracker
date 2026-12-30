@@ -248,6 +248,7 @@ function evalAtk(side, dice) {
   }
   /* what follows from retaining critical successes is settled before the defender changes one of them */
   const crit = C > 0,
+    cr0 = C,
     dev = C * rl(w, 'dev');
   if (crit && !side && eqDice('sym', 1)) {
     C--;
@@ -260,7 +261,8 @@ function evalAtk(side, dice) {
     N += C;
     C = 0;
   }
-  return { h, k, C, N, F, L, crit, dev, rot };
+  /* cr0 = critical successes that were retained, whatever became of them */
+  return { h, k, C, N, F, L, crit, cr0, dev, rot };
 }
 /* Wreathed: the target is somebody around the operative that shoots, so none of the conditions of a normal shot apply */
 const wrthOn = () => D().mode === 'shoot' && (D().aw.x || []).includes('Wreathed');

@@ -135,7 +135,7 @@ const caAP = a => (a.wr ? 2 : 1);
 /* the order is chosen before the first action */
 const orderLocked = a => a.acts.some(x => !x[3]);
 /* a free action that a rule allows an operative in play (tmFree): it keeps its order. Only an incapacitated one may change it */
-const ordKeep = a => !!a.int && !!LASTACT[a.int.n].live;
+const ordKeep = a => !!a.int && !!LASTACT[a.int.n].live && !LASTACT[a.int.n].ord;
 /* step "order" of an activation; afterwards one line, changeable until the first action */
 function orderHtml(a, o) {
   if (a.ok)

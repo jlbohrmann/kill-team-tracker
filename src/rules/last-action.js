@@ -4,7 +4,7 @@
      by     (s, o) => the operative whose rule it is (its token tok says "used"); an operative counts as visible to and within range of itself
      if     (s, o) => what the tracker knows about the condition
      no     actions that are excluded; fgt also means everything that is treated as a Fight action
-     only   the only actions that are allowed;   live: the operative was not incapacitated by it, so it stays in play afterwards (rules started with tmFree)
+     only   the only actions that are allowed;   live: the operative was not incapacitated by it, so it stays in play afterwards (rules started with tmFree) and keeps its order;   ord: its order can change all the same
      t      (o, by) => the condition that the players have to check
    The action is a G.act of its own that interrupts what is going on:
      int = {n: name of the rule, act, dice, pend: activation, dice helper and open questions that were interrupted}
