@@ -282,7 +282,7 @@ button.fd-b.fd-hl{border-color:#e3b55b;box-shadow:inset 0 0 0 1px #e3b55b}
 /* the margin keeps the page at the same height: otherwise the banner would come and go at the end of the page */
 @media(min-width:981px){.ban-on #side{top:110px;max-height:calc(100dvh - 120px);margin-bottom:40px}}
 @media(max-width:520px){#b-undo span,#b-redo span{display:none}#b-undo,#b-redo{min-width:44px;justify-content:center;font-size:19px;line-height:1}}
-.acts button,.pw>button:first-child{flex-wrap:wrap;column-gap:8px;row-gap:0;overflow-wrap:anywhere}
+.acts button{padding-left:11px;padding-right:9px}.acts button,.pw>button:first-child{flex-wrap:wrap;column-gap:8px;row-gap:0;overflow-wrap:anywhere}
 .box>.row+.fc{margin-top:8px}
 .box .wr{align-items:center;gap:6px}.box .wr .ib{margin:0 8px 0 0}
 .pw>button:first-child{flex-flow:column nowrap;align-items:flex-start;padding-right:12px;overflow-wrap:break-word}.pw>button:first-child>i{margin-right:26px}
@@ -332,7 +332,7 @@ table.wt th{text-align:left;font-weight:600;color:var(--mut);padding:3px 4px}tab
 /* one line per operative (opLine in ui/datacards.js); tapping opens stats and buttons */
 .ol{border:1px solid var(--line);border-left:4px solid var(--c);border-radius:8px;background:#1d201b;margin-bottom:6px}.ol.x>summary{opacity:.75}.ol.dead>summary{opacity:.75;filter:grayscale(1)}
 .ol>summary{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-height:44px;padding:4px 10px;cursor:pointer;list-style:none}.ol>summary::-webkit-details-marker{display:none}
-.ol>summary>b{flex:1 1 92px;min-width:92px;font-weight:600;line-height:1.2;overflow-wrap:anywhere}.ol .hpr{flex:0 0 auto;margin-left:auto}.ol .hpr .hp{flex:none;width:74px;min-width:0}
+.ol>summary>b{flex:1 1 106px;min-width:106px;font-weight:600;line-height:1.2;overflow-wrap:anywhere}.ol .hpr{flex:0 0 auto;margin-left:auto}.ol .hpr .hp{flex:none;width:74px;min-width:0}
 .olb{display:grid;gap:8px;padding:4px 10px 10px}.ol .fca button{min-height:38px;font-size:14px}
 .fxh{margin:8px 0 4px;font-size:14px;color:var(--mut)}.fxb{margin-top:10px}.fxb h4{margin:0 0 6px;font-size:15px}
 details.fold{margin:8px 0}.fold .tlx{color:var(--p1);text-decoration:underline;margin-left:8px}.fold>summary .fxr{display:inline-flex;vertical-align:middle}
@@ -7571,7 +7571,7 @@ function abFightHint(F, s) {
   /* before the normal order begins, and only if there is something to block */
   const B = F.go || F.bs != null ? [] : [0, 1].filter(i => bsName(i) && !(F.bsd || []).includes(i) && F.tok[i].some(t => !t.u && fBlocks(F, i, t).length));
   if (B.length)
-    h += `<div class="row" style="margin:4px 0">${B.map(i => `<button data-a="d-bs" data-s="${i}">${bsName(i)}: ${esc(fNames()[i])} blocks before the normal order</button>`).join('')}</div>`;
+    h += `${B.map(i => `<div class="row nwr" style="margin:4px 0"><button data-a="d-bs" data-s="${i}">${bsName(i)}: ${esc(fNames()[i])} blocks before the normal order</button>${nib(bsName(i), i ? D().ds : D().as)}</div>`).join('')}`;
   return h;
 }
 function abEndAct(o) {
@@ -20708,7 +20708,7 @@ function fightParts() {
       const bru = rl(ws[o], 'bru'),
         two = j => (y => (y ? ' and a ' + kn(y.x.k) + ' one' : ''))(fSecond(F, s, t, j)),
         can = fBlocks(F, s, t);
-      h += `<div class="fch2">${F.bs === s ? '' : `<button class="pri" data-a="d-strike"><b>Strike</b><span>${dm} damage${ih || l1 ? ' (' + (ih || l1) + ')' : hf ? ` (${hf})` : ''}: ${nm[o]} ${lw(o)} → ${Math.max(0, lw(o) - dm) || 'incapacitated'}${!ih && (ws[s].x || []).includes('Crush') && dm < lw(o) ? ', up to 3 more with Crush' : ''}${less}</span></button>`}${can.map(({ x, j }) => `<button data-a="d-block" data-j="${j}"><b>Block</b><span>${nm[o]} loses a ${kn(x.k)} success${two(j)}</span></button>`).join('')}${un(o).length || (bru && t.k !== 'c') || F.fanat === s || F.must === s ? '' : '<button data-a="d-block" data-j="-1"><b>Block nothing</b><span>Use it up without damage</span></button>'}</div>${F.bs !== s && (ih || hf || less) ? `<p class="hint">Lowers the damage: ${esc([ih || (hf && 'Gory Tenacity'), less && (dr[2] > 1 ? dr[0] : 'Sickening Resilience')].filter(Boolean).join(', '))}.</p>` : ''}${bru && t.k !== 'c' ? '<p class="hint">Brutal: you cannot block with normal successes.</p>' : ''}`;
+      h += `<div class="fch2">${F.bs === s ? '' : `<button class="pri" data-a="d-strike"><b>Strike</b><span>${dm} damage${ih || l1 ? ' (' + (ih || l1) + ')' : hf ? ` (${hf})` : ''}: ${nm[o]} ${lw(o)} → ${Math.max(0, lw(o) - dm) || 'incapacitated'}${!ih && (ws[s].x || []).includes('Crush') && dm < lw(o) ? ', up to 3 more with Crush' : ''}${less}</span></button>`}${can.map(({ x, j }) => `<button data-a="d-block" data-j="${j}"><b>Block</b><span>${nm[o]} loses a ${kn(x.k)} success${two(j)}</span></button>`).join('')}${un(o).length || (bru && t.k !== 'c') || F.fanat === s || F.must === s ? '' : '<button data-a="d-block" data-j="-1"><b>Block nothing</b><span>Use it up without damage</span></button>'}</div>${F.bs !== s && (ih || hf || less) ? `<p class="hint">Lowers the damage: ${esc([ih || hf, less && (dr[2] > 1 ? dr[0] : 'Sickening Resilience')].filter(Boolean).join(', '))}.</p>` : ''}${bru && t.k !== 'c' ? '<p class="hint">Brutal: you cannot block with normal successes.</p>' : ''}`;
     } else h += '<p class="hint">Strike inflicts damage at once. Block cancels one success of the enemy; a normal success cannot block a critical one.</p>';
   }
   h += `${F.done && (G_op('a') || G_op('d')) ? `<button class="pri" data-a="d-fapply">Apply damage to the game</button>` : ''}${!F.done ? '<button data-a="d-fend" style="margin-top:6px">End the fight here</button>' : ''}</div>`;
@@ -37677,7 +37677,7 @@ addTeam('hearthkyn-salvager', {
         },
       ),
       hsOp('hsju', 'Hearthkyn Jump Pack Warrior', [HSP, ['Plasma weapon', 'M', 4, 3, 4, 6, 'Lethal 5+, Force Impact']], [
-        ['Jump Pack', 'Whenever it moves with an action it can FLY: remove it and set it up again wholly within its Move stat (3" with Dash) horizontally of where it was. No additional distance with Charge, and only then it can be set up within control range of an enemy operative.'],
+        ['Jump Pack', 'Whenever it moves with an action it can fly: remove it and set it up again wholly within its Move stat (3" with Dash) horizontally of where it was. No additional distance with Charge, and only then it can be set up within control range of an enemy operative.'],
         ['Force Impact', 'When it fights with its plasma weapon after a Charge action in the same activation: Brutal.'],
       ], { mv: 8 }),
       hsBI('hski', 'Hearthkyn Kinlynk', [
@@ -37728,7 +37728,7 @@ addTeam('hearthkyn-salvager', {
     { k: 'hswc', f: 'ihU', n: 'Weavefield Crest', t: 'No more damage can be ignored with it in this battle.', sym: 'shield', col: '#ffd34d', on: 'own', op: ['hsth'], used: 1, c: 'A', ab: 1 },
     { k: 'hsc8', wp: 'C8 HX charge', n: 'C8 HX Charge', t: 'Limited 1: this weapon cannot be used again in this battle.', sym: 'C8', col: '#ffb36b', on: 'own', op: ['hsgr'], used: 1, c: 'W', ab: 1 },
     { k: 'hsja', n: 'System Jam', t: 'It cannot be activated until every operative of its kill team without this token is expended. Removed when it is activated.', sym: 'radio', col: '#9fd0ff', on: 'foe', c: 'A', bad: 1 },
-    { k: 'hsst', n: 'Spot', t: 'Salvagers within 3" of the Lokâtr that shoot it: Seek Light, and it cannot be obscured, until the end of the Turning Point.', sym: 'eye', col: '#ffd34d', on: 'foe', tp: 1, c: 'A', bad: 1 },
+    { k: 'hsst', n: 'Spot', t: 'Salvagers within 3" of the Lokâtr that shoot it: Seek Light, and it cannot be obscured, until the end of the Turning Point.', sym: 'eye', col: '#ffd34d', on: 'foe', tp: 1, c: 'A', bad: 1, kw: 'ta|hearthkyn-salvager|hslo|0' },
     { k: 'hswr', n: 'Writ of Claim', t: 'Used in this battle.', sym: 'flag', col: '#ffd34d', on: 'own', used: 1, c: 'E', get: (s, o) => eqHas(s, 'Writ of Claim') && !!(g().hs || [])[s] && teamTok(s, o) },
   ],
   markers: [
@@ -39285,7 +39285,7 @@ addTeam('hernkyn-yaegir', {
       h: 'set up like one item of equipment, reverse side down',
       on: s => plSetOn() && hyMines(s),
       nf: s => (hyMk(s)[i] ? { n: `Minefield Marker ${i} (flipped: ${hyMk(s)[i] === 'm' ? 'HY-Pex mine' : 'blank'})`, t: 'It has been flipped and has no effect until the Ironbraek turns it over again.', col: '#8a8f98' } : {}),
-      info: 'ta|hernkyn-yaegir|hyir|1',
+      info: 'ta|hernkyn-yaegir|hyir|0',
     }))
     .concat({
       k: 'hyfk',

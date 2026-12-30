@@ -45,6 +45,7 @@ FLAGS = {
     'limit': r'cannot|must be|once during',
     # conditions of an action: not within control range of an enemy operative, not with a Conceal order
     'near': r'cannot perform this action[^.]*within control range of an enemy operative',
+    'enemy': r'cannot perform this action unless an enemy operative is within its control range',
     'hidden': r'cannot perform this action[^.]*has a Conceal order',
 }
 
@@ -247,16 +248,20 @@ def composition(page, ops):
         inside = [x for x in names if any(re.search(r'\b' + re.escape(y) + r'\b', body) for y in (x.upper(), x.upper().split(' ', 1)[-1], ' '.join(x.upper().split(' ')[2:])) if y)]
         pick.append([int(n), one if one and 'selected from' not in body[:20] else inside])
     most = {}
+
+    def ends(x):
+        """operatives with this title; WARRIOR is the Hearthkyn Warrior, not the Hearthkyn Jump Pack Warrior"""
+        l = [n for n in names if n.upper().endswith(x)]
+        return [n for n in l if not any(m != n and n.upper().startswith(m.upper()[:-len(x)]) for m in l)]
+
     word = {'two': 2, 'three': 3, 'four': 4, 'five': 5}
     m = re.search(r'Other than ([A-Z](?:[A-Z ,]| and )*?)(?: operatives)?, your kill team can only include each', t)
     for x in re.split(r', | OR | AND | and ', m.group(1)) if m else []:
-        for n in names:
-            if n.upper().endswith(x.strip()):
-                most[n] = 99
+        for n in ends(x.strip()):
+            most[n] = 99
     for c, x in re.findall(r'up to (\w+) ([A-Z][A-Z ]+?) operatives', t):
-        for n in names:
-            if n.upper().endswith(x):
-                most[n] = word.get(c, most.get(n, 1))
+        for n in ends(x):
+            most[n] = word.get(c, most.get(n, 1))
     for n in names:
         entries = len(re.findall(r'\b' + re.escape(n.upper().split(' ', 1)[-1]) + r' with one of', t))
         if entries > 1 and n not in most:

@@ -564,7 +564,7 @@ function abFightHint(F, s) {
   /* before the normal order begins, and only if there is something to block */
   const B = F.go || F.bs != null ? [] : [0, 1].filter(i => bsName(i) && !(F.bsd || []).includes(i) && F.tok[i].some(t => !t.u && fBlocks(F, i, t).length));
   if (B.length)
-    h += `<div class="row" style="margin:4px 0">${B.map(i => `<button data-a="d-bs" data-s="${i}">${bsName(i)}: ${esc(fNames()[i])} blocks before the normal order</button>`).join('')}</div>`;
+    h += `${B.map(i => `<div class="row nwr" style="margin:4px 0"><button data-a="d-bs" data-s="${i}">${bsName(i)}: ${esc(fNames()[i])} blocks before the normal order</button>${nib(bsName(i), i ? D().ds : D().as)}</div>`).join('')}`;
   return h;
 }
 function abEndAct(o) {

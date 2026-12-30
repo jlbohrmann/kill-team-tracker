@@ -21,7 +21,7 @@
    ]
   ]
  ],
- "most": {"Hearthkyn Gunner": 3, "Hearthkyn Jump Pack Warrior": 99, "Hearthkyn Warrior": 99},
+ "most": {"Hearthkyn Gunner": 3, "Hearthkyn Warrior": 99},
  "tokens": [
   "Grudge tokens (Values 1 & 2)",
   "Need Keeps token",
@@ -80,7 +80,7 @@
    "base": "28",
    "wp": [["Autoch-pattern bolt pistol", "R", 4, 4, 3, 4, "Range 8\", Accurate 1"], ["Concussion knux", "M", 4, 3, 4, 4, "Ceaseless, Lethal 5+, Shock"]],
    "ab": [["Brawler", ["damage", "dice", "limit"]]],
-   "act": [["Knux Smash", "1AP", ["action", "apl", "damage", "free", "limit", "until"]]]
+   "act": [["Knux Smash", "1AP", ["action", "apl", "damage", "enemy", "free", "limit", "until"]]]
   },
   {
    "n": "Hearthkyn Field Medic",

@@ -49,6 +49,8 @@ function rosters(team) {
   }
   return out;
 }
+/* a legal kill team: without the operatives that count as more or less than one selection */
+const legal = team => (team.cnt ? roster(Object.assign({}, team, { ops: team.ops.filter(o => !team.cnt[o.k]) }), []) : rosters(team)[0]);
 /* x: {mode, att: {team, op, tactics, state}, def: {...}, w, dw (weapon rows), c, acts}; state = values of the operative in the game */
 function spec(x, dice) {
   const shoot = x.mode === 'shoot',
@@ -127,4 +129,4 @@ function card(x, name) {
   const short = n => norm(n).split(' ').filter(w => !norm(x.name + ' ' + x.key).split(' ').some(k => k.replace(/s$/, '') === w.replace(/s$/, ''))).join(' ');
   return x.ops.find(y => short(y.n) === short(name)) || x.ops.filter(y => short(name).endsWith(short(y.n)) || short(y.n).endsWith(short(name))).sort((p, q) => q.n.length - p.n.length)[0];
 }
-module.exports = { norm, card, places, roster, rosters, spec, after, EFFECTS };
+module.exports = { norm, card, places, roster, rosters, legal, spec, after, EFFECTS };

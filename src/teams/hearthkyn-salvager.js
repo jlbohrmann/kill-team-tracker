@@ -66,7 +66,7 @@ addTeam('hearthkyn-salvager', {
         },
       ),
       hsOp('hsju', 'Hearthkyn Jump Pack Warrior', [HSP, ['Plasma weapon', 'M', 4, 3, 4, 6, 'Lethal 5+, Force Impact']], [
-        ['Jump Pack', 'Whenever it moves with an action it can FLY: remove it and set it up again wholly within its Move stat (3" with Dash) horizontally of where it was. No additional distance with Charge, and only then it can be set up within control range of an enemy operative.'],
+        ['Jump Pack', 'Whenever it moves with an action it can fly: remove it and set it up again wholly within its Move stat (3" with Dash) horizontally of where it was. No additional distance with Charge, and only then it can be set up within control range of an enemy operative.'],
         ['Force Impact', 'When it fights with its plasma weapon after a Charge action in the same activation: Brutal.'],
       ], { mv: 8 }),
       hsBI('hski', 'Hearthkyn Kinlynk', [
@@ -117,7 +117,7 @@ addTeam('hearthkyn-salvager', {
     { k: 'hswc', f: 'ihU', n: 'Weavefield Crest', t: 'No more damage can be ignored with it in this battle.', sym: 'shield', col: '#ffd34d', on: 'own', op: ['hsth'], used: 1, c: 'A', ab: 1 },
     { k: 'hsc8', wp: 'C8 HX charge', n: 'C8 HX Charge', t: 'Limited 1: this weapon cannot be used again in this battle.', sym: 'C8', col: '#ffb36b', on: 'own', op: ['hsgr'], used: 1, c: 'W', ab: 1 },
     { k: 'hsja', n: 'System Jam', t: 'It cannot be activated until every operative of its kill team without this token is expended. Removed when it is activated.', sym: 'radio', col: '#9fd0ff', on: 'foe', c: 'A', bad: 1 },
-    { k: 'hsst', n: 'Spot', t: 'Salvagers within 3" of the Lokâtr that shoot it: Seek Light, and it cannot be obscured, until the end of the Turning Point.', sym: 'eye', col: '#ffd34d', on: 'foe', tp: 1, c: 'A', bad: 1 },
+    { k: 'hsst', n: 'Spot', t: 'Salvagers within 3" of the Lokâtr that shoot it: Seek Light, and it cannot be obscured, until the end of the Turning Point.', sym: 'eye', col: '#ffd34d', on: 'foe', tp: 1, c: 'A', bad: 1, kw: 'ta|hearthkyn-salvager|hslo|0' },
     { k: 'hswr', n: 'Writ of Claim', t: 'Used in this battle.', sym: 'flag', col: '#ffd34d', on: 'own', used: 1, c: 'E', get: (s, o) => eqHas(s, 'Writ of Claim') && !!(g().hs || [])[s] && teamTok(s, o) },
   ],
   markers: [
