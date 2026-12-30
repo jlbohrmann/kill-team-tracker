@@ -102,7 +102,7 @@ addTeam('hernkyn-yaegir', {
       h: 'set up like one item of equipment, reverse side down',
       on: s => plSetOn() && hyMines(s),
       nf: s => (hyMk(s)[i] ? { n: `Minefield Marker ${i} (flipped: ${hyMk(s)[i] === 'm' ? 'HY-Pex mine' : 'blank'})`, t: 'It has been flipped and has no effect until the Ironbraek turns it over again.', col: '#8a8f98' } : {}),
-      info: 'ta|hernkyn-yaegir|hyir|1',
+      info: 'ta|hernkyn-yaegir|hyir|0',
     }))
     .concat({
       k: 'hyfk',
