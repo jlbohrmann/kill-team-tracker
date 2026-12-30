@@ -90,7 +90,7 @@ def page(app=None):
 
 def proto_page(s):
     """Own saved games (same web address, so the storage is shared with the normal app), own name, fonts of the normal app."""
-    for old, new, n in [("'kt-tracker-v1'", "'kt2p-tracker-v1'", 1), ("'kt-lib-v1'", "'kt2p-lib-v1'", 1), ("'kt-lang'", "'kt2p-lang'", 2), ("'kt-unit'", "'kt2p-unit'", 2),
+    for old, new, n in [("'kt-tracker-v1'", "'kt2p-tracker-v1'", 1), ("'kt-lib-v1'", "'kt2p-lib-v1'", 1), ("'kt-fav-v1'", "'kt2p-fav-v1'", 1), ("'kt-lang'", "'kt2p-lang'", 2), ("'kt-unit'", "'kt2p-unit'", 2),
                         ("'kt-test-v1'", "'kt2p-test-v1'", 1), ('<title>Kill Team Tracker</title>', '<title>Kill Team 2-player prototype</title>', 1),
                         ('content="Kill Team">', 'content="KT 2P test">', 1), ('href="fonts/fonts.css"', 'href="../fonts/fonts.css"', 1)]:
         if s.count(old) != n:

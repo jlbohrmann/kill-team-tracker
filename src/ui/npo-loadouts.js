@@ -68,10 +68,14 @@ function npoLegal() {
   return w;
 }
 const nloWarn = (l, t) => (l.length ? `<div class="box legal" role="status"><p><b>${t}</b></p><ul class="sm rl">${l.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '');
-const nloSelect = (k, v, nm, at) =>
-  `<div class="lo"><b>${esc(nm)}</b><span class="row"><select ${at} aria-label="Weapons of ${esc(nm)}" ${nloGet(k, v) ? '' : 'style="border-color:var(--redt)"'}>${nloGet(k, v) ? '' : '<option value="">Select…</option>'}${nloOf(k)
-    .map(x => `<option value="${esc(x[0])}" ${x[0] === v ? 'selected' : ''}>${esc(x[0].replace(/ \+ /g, ', '))}${x[1] ? ` (1 in ${x[1]})` : ''}</option>`)
-    .join('')}</select></span></div>`;
+/* the weapons of one NPO: at = data of its buttons. Each button is one loadout of the datacard */
+function nloBox(k, v, nm, at) {
+  const L = nloOf(k),
+    wp = NPOD[k] ? NPOD[k][9] : NPOW[k].wp,
+    G = loGroups(wp, L.map(x => loSplit([x[0]])), 1),
+    val = b => b.q.join(' + ');
+  return loBox(nm, wp, G, !nloGet(k, v), b => val(b) === v, () => 1, b => `${at} data-v="${esc(val(b))}"`, b => (nloGet(k, val(b))[1] ? ` <small>1 in ${nloGet(k, val(b))[1]}</small>` : ''));
+}
 const nloLimTxt = L =>
   nloLimits(L)
     .map(x => `<li>${esc(nloName(x.k))}, ${esc(x.g)}: <b style="${x.has > x.max ? 'color:var(--redt)' : ''}">${x.has} of ${x.max}</b> (1 in ${x.in})</li>`)
@@ -79,11 +83,11 @@ const nloLimTxt = L =>
 /* the weapons below the list of NPOs, and the note about the selection rules */
 function nloHtml() {
   const L = nloSel(),
-    at = nem() ? 'data-nf="nlo"' : 'data-f="nlo"',
-    l = L.map((x, j) => (nloOf(x[0]) ? nloSelect(x[0], x[1], nloNm(L, j), `${at} data-j="${j}"`) : '')).join(''),
+    at = `data-a="${nem() ? 'n:nlo' : 'nlo'}"`,
+    l = L.map((x, j) => (nloOf(x[0]) ? nloBox(x[0], x[1], nloNm(L, j), `${at} data-j="${j}"`) : '')).join(''),
     lim = nloLimTxt(L),
     w = npoLegal();
-  return `${l ? `<h3>Weapons${ib('su|nlo', 'How to select the weapons of NPOs')}</h3><div class="los">${l}</div>${lim ? `<p class="sm" style="margin:8px 0 0">Special weapons</p><ul class="sm rl">${lim}</ul>` : ''}` : ''}${L.length ? nloWarn(w, 'Not a legal selection') || '<p class="sm" style="color:var(--ok)">✓ This selection follows the rules for NPOs.</p>' : ''}`;
+  return `${l ? `<h3>Weapons${ib('su|nlo', 'How to select the weapons of NPOs')}</h3><div class="los lob">${l}</div>${lim ? `<p class="sm" style="margin:8px 0 0">Special weapons</p><ul class="sm rl">${lim}</ul>` : ''}` : ''}${L.length ? nloWarn(w, 'Not a legal selection') || '<p class="sm" style="color:var(--ok)">✓ This selection follows the rules for NPOs.</p>' : ''}`;
 }
 /* the NPOs that were set up as reinforcements this Turning Point: their weapons. All NPOs of the battle count for the limits, incapacitated ones too */
 const nloAll = () => g().ops[1].filter(o => o.dc).map(o => [o.dc, (o.lo || []).join(' + '), o.name]);
@@ -95,6 +99,6 @@ function nloReinHtml() {
     own = L.filter(x => K.includes(x[0])),
     lim = nloLimTxt(own);
   return N.length
-    ? `<h4 class="ask">Weapons of the reinforcements${ib('su|nlo', 'How to select the weapons of NPOs')}</h4><div class="los">${N.map(o => nloSelect(o.dc, (o.lo || []).join(' + '), o.name, `data-nf="nlr" data-id="${esc(String(o.id))}"`)).join('')}</div>${lim ? `<p class="sm" style="margin:8px 0 0">Special weapons, all NPOs of this battle</p><ul class="sm rl">${lim}</ul>` : ''}${nloWarn(nloOver(own), 'Too many special weapons')}`
+    ? `<h4 class="ask">Weapons of the reinforcements${ib('su|nlo', 'How to select the weapons of NPOs')}</h4><div class="los lob">${N.map(o => nloBox(o.dc, (o.lo || []).join(' + '), o.name, `data-a="n:nlr" data-id="${esc(String(o.id))}"`)).join('')}</div>${lim ? `<p class="sm" style="margin:8px 0 0">Special weapons, all NPOs of this battle</p><ul class="sm rl">${lim}</ul>` : ''}${nloWarn(nloOver(own), 'Too many special weapons')}`
     : '';
 }

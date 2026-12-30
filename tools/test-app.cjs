@@ -11,7 +11,7 @@ const HOOK = 'function save() {', page0 = fs.readFileSync(APP, 'utf8');
 if (page0.split(HOOK).length !== 2) throw Error('hook place not found');
 fs.writeFileSync(APP, page0.replace(HOOK, () => 'window.__ev = s => eval(s);\n' + HOOK));
 let n = 0;
-const ok = (c, t) => { n++; if (!c) throw Error(t); };
+const ok = (c, t) => { n++; if (!c) throw Error(t); }, same = (a, b, t) => ok(JSON.stringify(a) === JSON.stringify(b), t);
 (async () => {
   const br = await chromium.launch(), errs = [];
   const p = await br.newPage({ viewport: { width: 393, height: 852 }, deviceScaleFactor: SHOTS ? 2 : 1, hasTouch: true, isMobile: true, acceptDownloads: true });
@@ -76,16 +76,16 @@ const ok = (c, t) => { n++; if (!c) throw Error(t); };
   await ev(`(() => { S.g = null; S.cfg.mode = 'pvp'; S.cfg.pack = 'ao26'; S.cfg.ok = [false, false]; setTeam(0, 'angel-of-death'); S.cfg.p[0].roster = []; S.view = 'setup'; startGame(); enter('pre-select'); render(); })()`);
   ok((await p.locator('#step .ssel.need .pri').count()) === 2, 'the selection is not highlighted');
   await p.click('#step [data-a=ss-go][data-v="0"]'); await p.click('[data-a=ss-open]');
-  const lo = () => p.locator('#setup select[data-f=lo]'), red = () => p.$$eval('#setup select[data-f=lo]', l => l.filter(e => e.style.borderColor).length);
+  const lo = j => p.locator('#setup .lob .lo').nth(j).locator('.wr button'), red = () => p.locator('#setup .lob .lomiss').count();
   const add = async k => p.click(`#setup [data-a=radt][data-k=${k}]:not([data-d])`);
   await add('asg'); for (let j = 0; j < 5; j++) await add('iw');
-  await lo().nth(0).selectOption('Plasma pistol');
-  ok((await lo().nth(1).inputValue()) === 'Chainsword' && (await lo().nth(1).locator('option').count()) === 2, 'the second weapon does not follow the first one');
-  for (let j = 2; j < 7; j++) { await lo().nth(j).selectOption({ index: 1 }); ok((await red()) === 6 - j, 'a chosen weapon is still marked as missing'); }
+  await lo(0).filter({ hasText: 'Plasma pistol' }).click();
+  same(await ev('S.cfg.p[0].roster[0].lo'), ['Plasma pistol', 'Chainsword'], 'the second weapon does not follow the first one');
+  for (let j = 1; j < 6; j++) { await lo(j).nth(0).click(); ok((await red()) === 5 - j, 'a chosen weapon is still marked as missing'); }
   ok(!/Weapons not selected/.test(await p.innerText('#setup')), 'the note about missing weapons stays');
   await p.click('#setup [data-a=radt][data-k=iw][data-d]'); await add('iw');
   ok((await red()) === 1 && /Weapons not selected/.test(await p.innerText('#setup')), 'the new operative has no weapon yet');
-  await lo().last().selectOption({ index: 2 });
+  await lo(5).nth(1).click();
   ok(!(await red()) && !/Weapons not selected/.test(await p.innerText('#setup')), 'weapon of an exchanged operative not recognised');
 
   /* ---- only the current rules, no marks of changed ones (Herbert, 26 Dec 2026) ---- */

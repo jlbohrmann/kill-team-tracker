@@ -1,7 +1,8 @@
 /* core/state: State S, save/load, undo history, helpers */
 /* ================= STATE ================= */
 const SK = 'kt-tracker-v1',
-  LK = 'kt-lib-v1';
+  LK = 'kt-lib-v1',
+  FK = 'kt-fav-v1';
 const uid = () => Math.random().toString(36).slice(2, 9);
 const defP = i => ({
   name: 'Player ' + (i + 1),
@@ -26,7 +27,9 @@ const defS = () => ({
 });
 /* the page itself: S is complete after start() (core/boot), when all packs are known */
 let S = defS(),
-  LIB = {};
+  LIB = {},
+  /* favourite kill teams (keys), on this device: they stay with "New game" */
+  FAVS = [];
 const ls = {
   get(k) {
     try {
@@ -41,7 +44,7 @@ const ls = {
     } catch (e) {}
   },
 };
-/* "New game": all settings as in a new app. Only the rosters remembered for each kill team (LIB) and the tutorial progress stay */
+/* "New game": all settings as in a new app. Only the rosters remembered for each kill team (LIB), the favourites and the tutorial progress stay */
 function newCfg() {
   const T = tutS();
   T.on = false;
@@ -55,6 +58,10 @@ function cfgNext() {
 }
 function save() {
   ls.set(SK, S);
+}
+function favTap(k) {
+  FAVS = FAVS.includes(k) ? FAVS.filter(x => x !== k) : FAVS.concat(k);
+  ls.set(FK, FAVS);
 }
 function saveLib(i) {
   const p = S.cfg.p[i];

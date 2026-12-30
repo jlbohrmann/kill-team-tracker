@@ -1,0 +1,115 @@
+#!/usr/bin/env node
+/* Selection of the kill team: labels Classified / Legacy, favourites, weapons as buttons in the groups Ranged and Melee (kill teams, NPOs, reinforcements).
+   node tools/test-select.cjs [--shots DIR] */
+const { chromium } = require('playwright');
+const path = require('path'), fs = require('fs'), os = require('os');
+const i = process.argv.indexOf('--shots'), SHOTS = i < 0 ? '' : process.argv[i + 1];
+const DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'ktsel-')), APP = path.join(DIR, 'app.html');
+require('child_process').execFileSync('python3', [path.join(__dirname, 'build.py'), '--app', '--out', APP]);
+fs.symlinkSync(path.join(__dirname, '..', 'fonts'), path.join(DIR, 'fonts'));
+const HOOK = 'function save() {', page0 = fs.readFileSync(APP, 'utf8');
+if (page0.split(HOOK).length !== 2) throw Error('hook place not found');
+fs.writeFileSync(APP, page0.replace(HOOK, () => 'window.__ev = s => eval(s);\n' + HOOK));
+let n = 0;
+const bad = [], errs = [], ok = (c, t) => { n++; if (!c) throw Error(t); }, same = (a, b, t) => ok(JSON.stringify(a) === JSON.stringify(b), `${t}: ${JSON.stringify(a)}, expected ${JSON.stringify(b)}`);
+(async () => {
+  const br = await chromium.launch(), p = await br.newPage({ viewport: { width: 393, height: 852 }, deviceScaleFactor: SHOTS ? 2 : 1, hasTouch: true, isMobile: true, acceptDownloads: true });
+  p.setDefaultTimeout(5000);
+  await p.route(/^https?:/, r => r.abort());
+  p.on('pageerror', e => errs.push(e.message));
+  await p.goto('file://' + APP);
+  const ev = s => p.evaluate(s => window.__ev(s), s), shot = async (t, sel) => SHOTS && (sel ? p.locator(sel).first() : p).screenshot({ path: path.join(SHOTS, t + '.png') });
+  const setup = (x = '') => ev(`(() => { hideInfo(); OPEN.clear(); S = defS(); Object.assign(S.cfg, { mode: 'pvp', pack: 'ao26' }); ${x}; startGame(); enter('pre-select'); S.view = 'setup'; S.stab = 'p0'; SS_OPEN = 0; render(); })()`);
+  const team = k => setup(`setTeam(0, '${k}'); S.cfg.p[0].roster = []`), add = k => p.click(`#setup [data-a=radt][data-k=${k}]:not([data-d])`);
+  /* the weapon buttons of one operative or NPO */
+  const box = j => p.locator('#setup .los.lob .lo').nth(j), btn = (j, t) => box(j).locator('.wr button').filter({ hasText: new RegExp('^\\s*' + t + '\\s*$') }), groups = j => box(j).locator('.lok').allTextContents();
+  const texts = async (j, k) => (await box(j).locator('.lgr').filter({ has: p.locator('.lok', { hasText: new RegExp('^' + k + '$') }) }).locator('.wr button').allInnerTexts()).map(x => x.replace(/\s+/g, ' ').trim()), lo = j => ev(`S.cfg.p[0].roster[${j}].lo || null`);
+
+  const T = {
+    async labels() {
+      same(await ev(`Object.keys(TEAM).filter(k => TD[k] && clsOf(k) === 'Legacy').sort()`), ['death-korps', 'hierotek-circle', 'legionary', 'phobos-strike-team', 'warpcoven'].concat(await ev(`['hearthkyn-salvager', 'wyrmblade'].filter(k => TD[k])`)).sort(), 'legacy teams with stored data');
+      same(await ev(`CLASSIFIED.filter(k => !TEAM[k])`), [], 'unknown teams on the Classified list'); ok((await ev(`new Set(CLASSIFIED).size`)) === 28, 'number of Classified teams');
+      ok((await ev(`clsOf('custom') + clsOf('')`)) === '', 'an own team has no label');
+      await setup();
+      const row = k => p.locator(`#setup [data-ss=p0] .tlg [data-a=pickteam][data-k=${k}]`).first();
+      ok(/Classified/.test(await row('angel-of-death').innerText()) && /Legacy/.test(await row('warpcoven').innerText()), 'labels in the list');
+      ok((await row('angel-of-death').locator('.cls').evaluate(e => getComputedStyle(e).color)) !== (await row('warpcoven').locator('.cls').evaluate(e => getComputedStyle(e).color)), 'both labels have the same colour');
+      const below = () => p.evaluate(() => [...document.querySelectorAll('#setup [data-ss=p0] .cln')].filter(e => e.checkVisibility()).filter(e => { const r = document.createRange(); r.setStart(e.parentElement, 0); r.setEndBefore(e); return e.getBoundingClientRect().top < r.getBoundingClientRect().bottom - 1; }).length + (document.querySelectorAll('#setup [data-ss=p0] .cln').length ? 0 : 99));
+      ok(!(await below()), 'a label beside the name in the list'); await shot('teams'); await p.click('#setup [data-a=info][data-k="su|cls"]');
+      ok(/Classified format/.test(await p.textContent('#info-b')) && /rules updates/.test(await p.textContent('#info-b')), 'explanation of the labels'); await shot('labels-info'); await ev('hideInfo()');
+      await row('warpcoven').click(); ok(/Legacy/.test(await p.locator('#setup [data-ss=p0] .tl > summary').innerText()), 'label of the selected team'); ok(!(await below()), 'a label beside the name of the selected team'); await shot('team-selected', '#setup [data-ss=p0] .tl');
+      await p.click('#setup [data-ss=p0] .tl > summary [data-a=info]'); ok(/Legacy/.test(await p.textContent('#info-b')), 'label in the box of the team'); await ev('hideInfo()');
+    },
+    async others() {
+      await setup(); ok(!(await p.locator('#setup select[data-f=team]').count()), 'the drop-down is still there');
+      await p.click('#setup [data-ss=p0] .tlo > summary'); const k = p.locator('#setup [data-ss=p0] .tlo [data-a=pickteam][data-k=kasrkin]'); ok(/Legacy/.test(await k.innerText()), 'label of a team without stored data'); await shot('teams-other', '#setup [data-ss=p0] .tlo');
+      await k.click(); ok((await ev('S.cfg.p[0].team')) === 'kasrkin', 'team without stored data selected');
+      await setup(); await p.click('#setup [data-ss=p0] .tlo > summary'); await p.click('#setup [data-ss=p0] [data-a=pickteam][data-k=custom]'); ok(await p.isVisible('#setup [data-f=custom]'), 'own team');
+    },
+    async favourites() {
+      await ev(`FAVS.length = 0`); await setup();
+      const heads = () => p.locator('#setup [data-ss=p0] .tl h4').allTextContents(), star = (k, f = '') => p.locator(`#setup [data-ss=p0] [data-a=fav][data-k=${k}]${f}`);
+      ok(!(await heads()).includes('Favourites'), 'an empty group'); await star('scout-squad').scrollIntoViewIfNeeded();
+      const y = (await star('scout-squad').boundingBox()).y; await star('scout-squad').click(); await p.waitForTimeout(80);
+      same((await heads())[0], 'Favourites', 'first group'); ok((await star('scout-squad', '[aria-pressed=true]').count()) === 2, 'star is not filled');
+      ok(Math.abs((await star('scout-squad').nth(1).boundingBox()).y - y) < 3, 'the list jumps after a tap on a star'); ok((await ev('S.cfg.p[0].team')) === '', 'the star selects the team');
+      await star('angel-of-death').click(); await p.click('#setup [data-ss=p0] .tlo > summary'); await star('kasrkin').click();
+      const fav = () => p.locator('#setup [data-ss=p0] .tlg.fav .tlr').evaluateAll(l => l.map(e => e.dataset.k)); same(await fav(), ['angel-of-death', 'kasrkin', 'scout-squad'], 'favourites by name'); await ev('scrollTo(0, 0)'); await shot('favourites');
+      await ev(`S.cfg.ok = [true, false]; render()`); await star('kasrkin').first().click(); ok(await ev('S.cfg.ok[0]'), 'a star takes back the confirmed selection'); same(await fav(), ['angel-of-death', 'scout-squad'], 'favourite removed');
+      await ev(`newCfg(); render()`); same(await ev('FAVS.slice()'), ['scout-squad', 'angel-of-death'], 'favourites after New game');
+      await p.reload(); same(await ev('FAVS.slice()'), ['scout-squad', 'angel-of-death'], 'favourites after opening the app again');
+      await p.click('#appmenu summary'); const [d] = await Promise.all([p.waitForEvent('download'), p.click('[data-x=export]')]), f = path.join(DIR, 's.json'); await d.saveAs(f);
+      await ev(`resetAll(); render()`); same(await ev('FAVS.slice()'), [], 'favourites after Reset everything');
+      await p.setInputFiles('#x-file', f); await p.waitForFunction(() => window.__ev('FAVS.length === 2')); await p.reload(); ok((await ev('FAVS.length')) === 2, 'favourites from the save file');
+      const J = JSON.parse(fs.readFileSync(f)); delete J.fav; fs.writeFileSync(f, JSON.stringify(J)); await p.setInputFiles('#x-file', f); await p.waitForTimeout(200); ok((await ev('FAVS.length')) === 2, 'an older save file deletes the favourites');
+    },
+    /* the tables of all kill teams: every weapon exists, its kind is known, ranged first */
+    async data() {
+      same(await ev(`(() => { const out = []; Object.entries(TD).forEach(([k, t]) => t.ops.forEach(o => (o.lo || []).forEach(x => {
+        if (x.length > 2) out.push(k + '/' + o.n + ': more than two lists in one option');
+        x.forEach((l, n) => l.forEach(v => { const K = loKind(o.wp, v); if (!K) out.push(k + '/' + o.n + ': unknown ' + v); if (x[1] && K !== ['R', 'M'][n] && !(n && /M/.test(K))) out.push(k + '/' + o.n + ': ' + v + ' in the wrong list'); }));
+      }))); return out; })()`), [], 'weapon options');
+      /* every option can be selected with taps, and nothing else */
+      same(await ev(`(() => { const out = []; Object.entries(TD).forEach(([k, t]) => t.ops.filter(o => o.lo).forEach(o => {
+        const all = loPairs(o.lo).map(q => q.join('|')).sort(), got = new Set(), seen = new Set(), go = sel => { const s = sel.join('|'); if (seen.has(s)) return; seen.add(s); if (loDone(o.lo, sel)) got.add(s);
+          loGroups(o.wp, loPairs(o.lo)).L.forEach(b => go(loPick(loPairs(o.lo), sel, b.n, b.v))); };
+        go([]); if ([...got].sort().join() !== all.join()) out.push(k + '/' + o.n + ': ' + [...got].sort().join() + ' instead of ' + all.join()); })); return out; })()`), [], 'options that can be selected');
+    },
+    async weapons() {
+      await team('angel-of-death'); await add('asg'); await add('iw');
+      ok(!(await p.locator('#setup select[data-f=lo]').count()), 'the drop-downs are still there');
+      same(await groups(0), ['Ranged', 'Melee'], 'groups of a sergeant'); same(await texts(0, 'Ranged'), ['Hand flamer', 'Heavy bolt pistol', 'Plasma pistol'], 'ranged weapons'); same(await texts(0, 'Melee'), ['Chainsword', 'Power fist', 'Power weapon', 'Thunder hammer'], 'melee weapons');
+      same(await groups(1), ['Ranged'], 'groups of a warrior'); ok(/select/i.test(await box(0).locator('.lomiss').innerText()), 'missing weapons are not marked');
+      await btn(0, 'Power fist').click(); same(await lo(0), ['', 'Power fist'], 'melee first'); ok(await box(0).locator('.lomiss').count(), 'half a selection counts as complete');
+      await btn(0, 'Hand flamer').click(); same(await lo(0), ['Hand flamer', 'Power fist'], 'both'); ok(!(await box(0).locator('.lomiss').count()), 'complete, but marked'); same(await box(0).locator('button.on').allInnerTexts(), ['Hand flamer', 'Power fist'], 'selected buttons');
+      ok(await btn(0, 'Plasma pistol').evaluate(e => e.classList.contains('nofit')), 'an option that does not fit looks like the others');
+      await btn(0, 'Plasma pistol').click(); same(await lo(0), ['Plasma pistol', 'Chainsword'], 'the only melee weapon that fits follows'); await btn(0, 'Thunder hammer').click(); same(await lo(0), ['', 'Thunder hammer'], 'a pistol that does not fit is taken back');
+      await btn(1, 'Bolt rifle').click(); same(await lo(1), ['Bolt rifle'], 'one weapon'); await btn(1, 'Bolt rifle').click(); same(await lo(1), null, 'a second tap takes it back');
+      await btn(1, 'Bolt rifle').click(); same(await ev(`LIB['angel-of-death'].roster[1].lo`), ['Bolt rifle'], 'remembered with the team'); await shot('weapons', '#setup .los.lob');
+    },
+    async fixed() {
+      await team('scout-squad'); await add('scse');
+      same(await groups(0), ['Ranged + melee'], 'fixed combinations'); same(await texts(0, 'Ranged \\+ melee'), ['Ranged Astartes shotgun Melee Fists', 'Ranged Boltgun Melee Fists', 'Ranged Bolt pistol Melee Chainsword'], 'one button for both weapons');
+      await box(0).locator('.wr button').nth(2).click(); same(await lo(0), ['Bolt pistol', 'Chainsword'], 'one tap selects both'); await shot('weapons-fixed', '#setup .los.lob');
+      await team('legionary'); await add(await ev(`TD.legionary.ops.find(o => o.n === 'Chosen').k`)); same(await groups(0), ['Ranged', 'Melee'], 'always the same melee weapon'); same(await texts(0, 'Melee'), [], 'nothing to select'); ok(/Daemon blade/.test(await box(0).innerText()), 'the fixed weapon is shown');
+      await btn(0, 'Plasma pistol').click(); same(await lo(0), ['Plasma pistol', 'Daemon blade'], 'the fixed weapon follows');
+      await team('murderwing'); await add(await ev(`TD.murderwing.ops[0].k`)); await btn(0, 'Bolt pistol').click(); await btn(0, 'Power fist').click(); await btn(0, 'Relic lightning claws').click(); same(await lo(0), ['Relic lightning claws'], 'claws instead of both'); ok(!(await box(0).locator('.lomiss').count()), 'claws are complete');
+      await btn(0, 'Power weapon').click(); same(await lo(0), ['', 'Power weapon'], 'and back');
+      await team('warpcoven'); const tz = await ev(`TD.warpcoven.ops.find(o => o.n === 'Tzaangor Warrior').k`); await add(tz); same(await groups(0), ['Melee', 'Ranged + melee'], 'one weapon or a combination');
+      await team('tempestus-aquilons'); await add(await ev(`TD['tempestus-aquilons'].ops.find(o => o.n === 'Tempestor').k`)); await add('aqss'); await box(0).locator('.wr button').nth(2).click(); same(await lo(0), ['Hot-shot lascarbine', 'Fists'], 'Tempestor');
+      same(await texts(1, 'Ranged'), ['Flamer', 'Grenade launcher', 'Hot-shot volley gun'], 'Servo-sentry'); ok(!(await ev(`loDone(TD['tempestus-aquilons'].ops.find(o => o.k === 'aqss').lo, ['Flamer', 'Grenade launcher'])`)), 'two weapons of an older save count as legal');
+    },
+    async npos() {
+      const su = x => ev(`(() => { hideInfo(); S = defS(); ${x}; S.view = 'setup'; S.stab = 'p1'; render(); })()`);
+      await su(`Object.assign(S.cfg, { mode: 'njo', nalg: 'IMPERIUM' }); S.cfg.nnpo = ['sister', 'sister', 'intercessor'].map(k => ({ id: uid(), k, name: '', lo: nloDef(k) }))`);
+      ok(!(await p.locator('#setup select[data-nf=nlo]').count()), 'the drop-down is still there'); same(await groups(0), ['Ranged', 'Melee'], 'Battle Sister'); same(await texts(0, 'Melee'), [], 'always fists'); same((await texts(0, 'Ranged')).slice(0, 2), ['Boltgun', 'Flamer 1 in 5'], 'limit on the button');
+      same(await groups(2), ['Ranged + melee'], 'Intercessor'); await box(0).locator('.wr button').nth(1).click(); same(await ev('S.cfg.nnpo[0].lo'), 'Flamer + Fists', 'NPO weapon'); ok(/Not a legal/.test(await p.locator('#setup [data-ss=p1]').innerText()), 'limit'); await shot('weapons-npo', '#setup .los.lob');
+      await box(0).locator('.wr button').nth(1).click(); same(await ev('S.cfg.nnpo[0].lo'), 'Flamer + Fists', 'an NPO always has weapons');
+    },
+  };
+  const only = process.argv.indexOf('--only');
+  for (const k of Object.keys(T)) if (only < 0 || k === process.argv[only + 1]) await T[k]().catch(e => bad.push(k + ': ' + e.message.split('\n')[0] + ((e.stack.match(/test-select\.cjs:\d+/g) || []).slice(0, 2).join(' < '))));
+  await br.close();
+  if (bad.length || errs.length) { console.log('FAILED\n- ' + bad.concat([...new Set(errs)]).join('\n- ')); process.exit(1); }
+  console.log(`OK: ${n} checks of the selection`);
+})();

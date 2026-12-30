@@ -49,6 +49,8 @@ Never read or edit `index.html`, `source/`, `download/`, `versions/`, `2p/` (gen
    `src/rules/equipment-actions.js`. Damage outside of attacks ("who is hit?"): `src/rules/harm.js`; the free action of an incapacitated operative,
    which interrupts the activation: `src/rules/last-action.js`; rules of Nemesis operatives and NPOs in the dice helper: `src/nemesis/dice.js`.
    Loadouts (`lo` of a datacard, `loMax`), several operatives for one selection (`ploy0`), smallest number (`min`), and the note about illegal selections: `src/ui/loadouts.js` (`loLegal`).
+   Weapon buttons in groups Ranged / Melee for kill teams and NPOs: `loGroups`, `loPick`, `loBox` in the same file. List of the teams with favourites (`FAVS`) and the labels
+   Classified / Legacy (list `CLASSIFIED` in `src/data/sources.js`, compared with the official table by `tools/sources.py`): `src/ui/team-list.js`. `node tools/test-select.cjs` (15 s, `--only NAME`, `--shots DIR`).
    Weapons of NPOs, their limits (1 in 3, 1 in 5) and the note about the selection: `src/ui/npo-loadouts.js`, table `NLO` in `src/nemesis/npos.js`; `node tools/test-modes.cjs --only weapons`.
    Rules of single teams that interrupt or change the sequence: `src/teams/raveners.js` (underground, Tunnel, Subterranean Ambush), `src/teams/death-korps.js` (orders, Medic!, successive
    activations), `src/teams/tempestus-aquilons.js` (set up above, Drop markers, landing, Gunfight), `src/teams/vespid-stingwings.js` (Communion points, Skytorch

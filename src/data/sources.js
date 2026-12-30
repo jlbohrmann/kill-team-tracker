@@ -102,3 +102,11 @@ function srcOn(on, f) {
 const srcLine = (...k) => (!SRCON ? '' : `<p class="hint isrc">Source: ${k.map(srcRef).join('<br>')}</p>`);
 /* the same for the topics of the Rules tab itself: only the second full text */
 const srcWeb = k => (!SRCON || !WEB.url ? '' : `<p class="hint isrc">Source: ${srcRef(k, 1)}</p>`);
+/* Kill teams that tournaments with the Classified format allow, by their key in TEAMS: the table CLASSIFIED ROTATION of the document `ao26`. All other official teams are
+   "no longer Classified" (label Legacy). tools/sources.py compares this list with the document as well */
+const CLASSIFIED = [
+  'chaos-cult', 'inquisitorial-agent', 'blades-of-khaine', 'scout-squad', 'nemesis-claw', 'mandrakes', 'brood-brother', 'hernkyn-yaegir',
+  'tempestus-aquilons', 'vespid-stingwings', 'plague-marines', 'angel-of-death', 'ratlings', 'wrecka-krew', 'goremonger', 'sanctifiers', 'battleclade', 'raveners',
+  'deathwatch', 'canoptek-circle', 'wolf-scouts', 'xv26-stealth-battlesuits', 'celestian-insidiants', 'murderwing', 'spectre-squad', 'exodite-dragon-masters',
+  'nobz-mob', 'legion-of-the-damned',
+];

@@ -1,7 +1,7 @@
 {
-  "app_version": 63,
-  "tag": "v63",
-  "artifact_version": "1798626845-3df1",
-  "artifact_sha256": "d9bb9be15b0d74d9b81a44c371cf47931fda95770d0e17dd7b88c0c156955651",
+  "app_version": 64,
+  "tag": "v64",
+  "artifact_version": "1798628356-28ce",
+  "artifact_sha256": "bb1466d5589dabf0d07b4cb7603947bd4abc29a7fb70455abc45b7aa55bf6c66",
   "built": "2026-12-30"
 }

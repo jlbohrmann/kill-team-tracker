@@ -365,6 +365,16 @@ document.addEventListener('click', e => {
     case 'pickteam':
       setTeam(+t.dataset.i, C.p[+t.dataset.i].team === t.dataset.k ? '' : t.dataset.k);
       break;
+    case 'fav':
+      favTap(t.dataset.k);
+      break;
+    case 'lo':
+      loSet(+t.dataset.i, +t.dataset.j, t.dataset.n, t.dataset.v);
+      saveLib(+t.dataset.i);
+      break;
+    case 'nlo':
+      if (C.npo[+t.dataset.j]) C.npo[+t.dataset.j].lo = t.dataset.v;
+      break;
     case 'radt': {
       const i = +t.dataset.i,
         p = C.p[i],
@@ -565,10 +575,6 @@ document.addEventListener('input', e => {
     case 'tacCustom':
       p.tacCustom = v;
       break;
-    case 'lo':
-      loSet(i, j, +t.dataset.n, v);
-      saveLib(i);
-      break;
     case 'rn':
       p.roster[j].name = v;
       saveLib(i);
@@ -588,9 +594,6 @@ document.addEventListener('input', e => {
     case 'pc':
       p.ploys[j].c = Math.max(0, +v || 0);
       saveLib(i);
-      break;
-    case 'nlo':
-      if (C.npo[j]) C.npo[j].lo = v;
       break;
     case 'nn':
       C.npo[j].name = v;
@@ -666,9 +669,6 @@ document.addEventListener('change', e => {
     case 'mission':
       C.mission = v;
       break;
-    case 'team':
-      setTeam(i, v);
-      break;
     case 'tac':
       C.p[i].tac = v;
       break;
@@ -678,9 +678,6 @@ document.addEventListener('change', e => {
       break;
     case 'eq':
       C.p[i].equip[t.dataset.k] = t.checked;
-      break;
-    case 'nlo':
-    case 'lo': // stored by the input event: the second choice, the red frames and the note depend on it
       break;
     default:
       return;
