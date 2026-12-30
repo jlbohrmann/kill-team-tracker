@@ -31,11 +31,11 @@ addTeam('brood-brother', {
           ['Drum-fed autogun', 'R', 4, 3, 2, 3, 'Ceaseless'],
           ['Laspistol', 'R', 4, 3, 2, 3, 'Range 8"'],
           ['Bayonet', 'M', 3, 3, 2, 3, ''],
-          ['Chainsword and claw', 'M', 4, 3, 4, 5, 'Balanced, Rending'],
-          ['Power weapon and claw', 'M', 4, 3, 4, 6, 'Balanced, Lethal 5+'],
+          ['Chainsword & claw', 'M', 4, 3, 4, 5, 'Balanced, Rending'],
+          ['Power weapon & claw', 'M', 4, 3, 4, 6, 'Balanced, Lethal 5+'],
         ],
         [['Coordinate', 'STRATEGIC GAMBIT if it is in the killzone: one enemy operative gains one of your Crossfire tokens.']],
-        { w: 8, lead: 1, must: 1, lo: [[['Bolt pistol'], ['Chainsword and claw']], [['Drum-fed autogun'], ['Bayonet']], [['Laspistol'], ['Power weapon and claw']]] },
+        { w: 8, lead: 1, must: 1, lo: [[['Bolt pistol'], ['Chainsword & claw']], [['Drum-fed autogun'], ['Bayonet']], [['Laspistol'], ['Power weapon & claw']]] },
       ),
       bbOp('bbag', 'Brood Brother Agitator', [['Shock maul', 'M', 4, 4, 4, 4, 'Shock']], [
         ['Devoted', 'Once per Turning Point, when it fights or retaliates: ignore the damage of one normal success.'],
@@ -104,7 +104,7 @@ addTeam('brood-brother', {
         ['Elusive', 'It can perform mission actions within control range of an enemy operative. It can move through enemy operatives and within their control range, and leave it with a Charge.'],
         ['Group Activation', 'When it is expended, you activate the other ready Psychic Familiar before your opponent.'],
       ], { w: 3, slots: 2, grpA: 1, solo: 1 }),
-      bbCv('bbpr', 'Primus', [['Scoped needle pistol (short range)', 'R', 4, 3, 2, 4, 'Range 8", Lethal 5+, Silent'], ['Scoped needle pistol (long range)', 'R', 4, 3, 2, 4, 'Silent'], ['Bonesword and toxin injector claw', 'M', 5, 3, 4, 5, 'Lethal 5+, Rending']], [
+      bbCv('bbpr', 'Primus', [['Scoped needle pistol (short range)', 'R', 4, 3, 2, 4, 'Range 8", Lethal 5+, Silent'], ['Scoped needle pistol (long range)', 'R', 4, 3, 2, 4, 'Silent'], ['Bonesword & toxin injector claw', 'M', 5, 3, 4, 5, 'Lethal 5+, Rending']], [
         ['Fist of the Patriarch', 'It can perform two Shoot actions or two Fight actions during its activation.'],
         ['Mastermind', 'Once per Turning Point, after the roll-off for the initiative, if it is in the killzone: add 1 to your result, or re-roll your dice if you did not have the initiative in the previous Turning Point. Each of the two once per battle.'],
         ['Conspire (1AP)', 'You gain 1CP. Once per Turning Point, not within enemy control range.'],

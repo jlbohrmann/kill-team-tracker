@@ -314,7 +314,7 @@ function defPlan(A) {
     L.push(['No cover', 'Shooter is within 2"']);
   }
   const far = atkFar(),
-    vimp = far ? !!atkNow().imp : c.van && c.tord === 'C' && c.cover === 'light' && !(seek || r.seekl);
+    vimp = far ? !!atkNow().imp : c.van && c.tord === 'C' && c.cover === 'light' && !(seek || (!rVal(0, 'nosl') && rl(d.aw, 'seekl')));
   if (c.tord === 'C' && covRaw && !far) {
     const ok = seek || (r.seekl && c.cover === 'light') || (c.van && c.cover === 'light');
     if (!ok) {

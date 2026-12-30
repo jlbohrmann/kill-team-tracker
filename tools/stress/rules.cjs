@@ -43,6 +43,10 @@ const TEAM_WEAPON_RULES = {
   Detonate: {},
   Magnify: {}, // Hierotek Circle: Ceaseless from the view of another one, in effects.cjs
   'Dimensional Banishment': {}, // stories/canoptek.cjs
+  Beam: {}, // Hearthkyn Salvagers: D3 for others along the line, stories/hearthkyn.cjs
+  'Force Impact': {}, // Brutal after a Charge, ALWAYS in effects.cjs
+  Bipod: {}, // Ceaseless without a move, ALWAYS in effects.cjs
+  Hypersense: {}, // not obscured, ALWAYS in effects.cjs
   Custom: {}, // chosen in the setup, none in the comparisons
   'Concealed Position': {},
   Salvo: {},
@@ -118,7 +122,13 @@ function weapon(row) {
      dmg3                  Dmg stats of 3 or more inflict 1 less  strikeTwice      a second strike right after its first strike
      critSavesOne          with a critical save, one failed save becomes a normal success (Fickle Fates)
      softPiercing          Piercing 1 counts as Piercing Crits 1 (Implacable);   resist {normal: 1} only for Normal Dmg
-     lessCrit              one retained critical success of the attacker becomes normal */
+     lessCrit              one retained critical success of the attacker becomes normal
+     noCrits               all of them become normal, what they have caused stays (Sturdy)
+     n2c 1                 (own attack dice) so many normal successes become critical       f2n   one fail becomes a normal success
+     oneSave               with no more than one rolled success one failed save becomes a normal one (Wrought Defence)
+     anyLess               one success, whatever kind, inflicts 1 less (Secure Salvage)
+     counter               each normal success that the enemy resolves in a fight inflicts 1 on the enemy (Counterattack)
+     devoted               like lastStrike, but only with a successful D6; a normal one allows only a normal success (Cult Devotion) */
 const has = (side, k) => (side.mods || []).some(m => m[k] !== undefined && m[k] !== 0);
 const total = (side, k) => (side.mods || []).reduce((n, m) => n + (m[k] || 0), 0);
 const pick = (side, k) => ((side.mods || []).find(m => m[k] !== undefined) || {})[k];
@@ -168,6 +178,10 @@ function attackDice(side, o, dice, q) {
     F--;
     A++; // retained as a normal success: it cannot be retained once more as a critical one
   }
+  if (has(side, 'f2n') && F > 0) {
+    F--;
+    A++;
+  }
   if (o.obscured) {
     const all = C + N + A;
     C = 0;
@@ -187,6 +201,11 @@ function attackDice(side, o, dice, q) {
       F--;
       A++;
     }
+  }
+  if (!o.obscured && !six) {
+    const up = Math.min(total(side, 'n2c'), N + A);
+    C += up;
+    N -= up;
   }
   return { r, hit, atk, auto, natural, C, N: N + A, F, dev: C * (r.devastating || 0) };
 }
@@ -234,6 +253,10 @@ function shoot(s, q) {
     A.C--;
     A.N++;
   }
+  if (has(def, 'noCrits')) {
+    A.N += A.C;
+    A.C = 0;
+  }
   /* defence dice */
   const soft = has(def, 'softPiercing') && thin(r.piercing) === 1;
   let pierce = soft ? (crits ? Math.max(1, thin(r.piercingCrits)) : 0) : thin(r.piercing) + (crits ? thin(r.piercingCrits) : 0);
@@ -255,6 +278,7 @@ function shoot(s, q) {
   }
   const fails = rolled.filter(v => !sc(v) && !sn(v));
   if (has(def, 'oneMore') && fails.length >= 2 && !fails.every(rot)) NS++;
+  if (has(def, 'oneSave') && rolled.length - fails.length < 2 && fails.some(v => !rot(v))) NS++;
   if (has(def, 'critSavesOne') && CS > 0 && fails.some(v => !rot(v))) NS++;
   /* damage of one attack dice against this target */
   const D = damageOf(att, def);
@@ -279,6 +303,10 @@ function shoot(s, q) {
   if (has(def, 'ignoreNormal') || has(def, 'ignoreAny')) {
     const i = has(def, 'ignoreAny') ? hits.reduce((b, h, j) => (b < 0 || h[1] > hits[b][1] ? j : b), -1) : hits.findIndex(h => h[0] === 'n');
     if (i >= 0) hits.splice(i, 1);
+  }
+  if (has(def, 'halfFirst') || has(def, 'anyLess')) {
+    const i = hits.reduce((b, h, j) => (b < 0 || h[1] > hits[b][1] ? j : b), -1);
+    if (i >= 0) hits[i] = [hits[i][0], has(def, 'anyLess') ? Math.max(0, hits[i][1] - 1) : hits[i][1] > 2 ? Math.max(2, Math.ceil(hits[i][1] / 2)) : hits[i][1]];
   }
   const less = resistance(def, s.dice.resist, q);
   let dmg = hits.reduce((n, h) => n + less(h[1], h[0] === 'c'), 0) + (q.resistDev && r.devastating ? A.C * less(r.devastating) : A.dev);
@@ -368,6 +396,7 @@ function fightDo(f, [k, what]) {
   f.start = false;
   delete f.must;
   f.tok[i][k]--;
+  if (k === 'n' && has(foe, 'counter')) f.left[i]--;
   if (what === 'strike') {
     const D = damageOf(me, foe);
     let d = k === 'c' ? D.c : D.n;
@@ -379,6 +408,10 @@ function fightDo(f, [k, what]) {
     f.first[i] = false;
     /* Talismanic Trophies: the first normal success */
     if (k === 'n' && d > 0 && has(foe, 'oneLess') && !(f.less = f.less || {})[j]) {
+      f.less[j] = true;
+      d--;
+    }
+    if (d > 0 && has(foe, 'anyLess') && !(f.less = f.less || {})[j]) {
       f.less[j] = true;
       d--;
     }
@@ -416,6 +449,18 @@ function fightDo(f, [k, what]) {
   }
   const dead = f.left.findIndex(w => w <= 0);
   if (dead >= 0) {
+    if (has(fighter(f, dead), 'devoted') && !has(fighter(f, dead), 'lastStrike') && f.left[1 - dead] > 0) {
+      const y = fighter(f, dead),
+        v = f.s.dice.resist,
+        A = f.A[dead],
+        crit = v === 6 || (A.r.lethal && v >= A.r.lethal && v >= A.hit);
+      if (!crit) f.tok[dead].c = 0;
+      if (y && v !== 1 && (crit || v >= A.hit) && open(f, dead)) {
+        f.last = true;
+        f.turn = dead;
+        return f;
+      }
+    }
     if (has(fighter(f, dead), 'lastStrike') && open(f, dead) && f.left[1 - dead] > 0) {
       f.last = true;
       f.turn = dead;

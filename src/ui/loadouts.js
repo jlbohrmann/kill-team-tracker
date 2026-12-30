@@ -4,31 +4,68 @@
    The choice is kept in the roster and copied to the operative: r.lo = ['Meltagun', 'Chainsword + Holy relic']. */
 const loSplit = l => l.flatMap(x => x.split(' + '));
 const loOf = (i, r) => (((TD[S.cfg.p[i].team] || { ops: [] }).ops.find(o => o.k === r.tpl) || {}).lo) || null;
-/* what can still be chosen in the first (0) or second (1) place; the second place depends on the first */
-function loChoices(lo, sel, n) {
-  const uniq = l => [...new Set(l)];
-  if (!n) return uniq(lo.flatMap(a => a[0]));
-  return uniq(lo.filter(a => a[1] && (!sel || !sel[0] || a[0].includes(sel[0]))).flatMap(a => a[1]));
-}
+/* all combinations that the datacard allows: [[first weapon, second weapon or nothing], ..] */
+const loPairs = lo => lo.flatMap(([a, b]) => a.flatMap(x => (b ? b.map(y => [x, y]) : [[x]])));
+/* 'R' ranged, 'M' melee, 'RM' both (two weapons, or one weapon with both profiles), '' = not a weapon */
+const loKind = (wp, v) => {
+  const l = loSplit([v]);
+  return ['R', 'M'].filter(x => wp.some(w => w[1] === x && l.includes(wpBase(w[0])))).join('');
+};
+const LOK = { R: 'Ranged', M: 'Melee', RM: 'Ranged + melee', '': 'Other' };
 const loText = lo => 'Selected with the kill team: ' + lo.map(a => a.map(l => l.join(' or ')).join(' with ')).join('; or ') + '.';
-const loTwo = lo => lo.some(a => a[1]);
 /* is the choice complete and one of the options of the datacard? */
-const loDone = (lo, sel) => !lo || (!!sel && lo.some(a => a[0].includes(sel[0]) && (!a[1] || a[1].includes(sel[1]))));
+const loDone = (lo, sel) => !lo || (!!sel && loPairs(lo).some(q => q[0] === sel[0] && (q[1] || '') === (sel[1] || '')));
 /* everything that this operative carries by its choice, [] = nothing chosen */
 const loHas = r => loSplit((r.lo || []).filter(Boolean));
+/* The buttons for these combinations P: L = [{g: group, n: place 0 or 1, 'b' = both, v: value, q: the combination if the button decides everything}], fix = [group, weapon that always belongs to it].
+   When each first weapon goes with only one second weapon (or tied is set), one button selects both. */
+function loGroups(wp, P, tied) {
+  const uniq = l => [...new Set(l)],
+    two = P.some(q => q[1]),
+    same = two ? [0, 1].find(n => uniq(P.map(q => q[n] || '')).length === 1) : undefined,
+    kind = v => loKind(wp, v),
+    ord = l => Object.keys(LOK).flatMap(g => l.filter(b => b.g === g));
+  if (same != null && P.length > 1) return { L: ord(P.map(q => ({ g: kind(q[1 - same]), n: 1 - same, v: q[1 - same], q }))), fix: [kind(P[0][same]), P[0][same]] };
+  if (two && (tied || uniq(P.map(q => q[0])).length === P.length)) return { L: ord(P.map(q => ({ g: kind(q.join(' + ')), n: 'b', v: q.join('|'), q }))) };
+  /* the second place is the one for melee, also when the weapon can shoot too (brazier of holy fire) */
+  return { L: ord([0, 1].flatMap(n => uniq(P.map(q => q[n]).filter(Boolean)).map(v => ({ g: n && /M/.test(kind(v)) ? 'M' : kind(v), n, v })))) };
+}
+/* the choice after a tap on v in the place n. The other weapon stays if it fits; if only one fits, it follows. A second tap takes the weapon back */
+function loPick(P, sel, n, v) {
+  let s = [0, 1].map(x => (sel && sel[x]) || '');
+  if (n === 'b') s = s.filter(Boolean).join('|') === v ? [] : v.split('|');
+  else if (s[n] === v) {
+    s[n] = '';
+    if (P.every(q => (q[1 - n] || '') === s[1 - n])) s = [];
+  } else {
+    const l = [...new Set(P.filter(q => q[n] === v).map(q => q[1 - n] || ''))];
+    s[n] = v;
+    if (!l.includes(s[1 - n])) s[1 - n] = l.length === 1 ? l[0] : '';
+  }
+  return s[1] ? s : s[0] ? [s[0]] : [];
+}
 function loSet(i, j, n, v) {
   const r = S.cfg.p[i].roster[j],
     lo = r && loOf(i, r);
   if (!lo) return;
-  const sel = (r.lo || []).slice();
-  sel[n] = v || undefined;
-  if (!n) {
-    const b = loTwo(lo) ? loChoices(lo, sel, 1) : [];
-    if (b.length === 1) sel[1] = v ? b[0] : undefined;
-    else if (!b.includes(sel[1])) sel[1] = undefined;
-  }
-  r.lo = sel.map(x => x || '');
-  if (!loHas(r).length) delete r.lo;
+  const s = loPick(loPairs(lo), r.lo, n === 'b' ? n : +n, v);
+  if (s.length) r.lo = s;
+  else delete r.lo;
+}
+/* One operative with its weapon buttons. on(b) = selected, fit(b) = goes with what is selected, at(b) = data of the button, tag(b) = small addition */
+function loBox(name, wp, G, miss, on, fit, at, tag) {
+  const part = b =>
+      b.g === 'RM' && /[|+]/.test(b.v)
+        ? b.v.split(/ \+ |\|/).map(x => `<span class="lop">${LOK[loKind(wp, x)] === 'Other' ? '' : `<small>${LOK[loKind(wp, x)]}</small> `}${esc(x)}</span>`).join('')
+        : esc(b.v),
+    row = g => {
+      const l = G.L.filter(b => b.g === g),
+        f = G.fix && G.fix[0] === g ? G.fix[1] : '';
+      return l.length || f
+        ? `<div class="lgr"><span class="lok">${LOK[g]}</span>${f ? `<span class="lof">${esc(f)}</span>` : ''}${l.length ? `<div class="wr">${l.map(b => `<button type="button" ${at(b)} class="${on(b) ? 'on' : fit(b) ? '' : 'nofit'}" aria-pressed="${on(b)}">${part(b)}${tag ? tag(b) : ''}</button>`).join('')}</div>` : ''}</div>`
+        : '';
+    };
+  return `<div class="lo" role="group" aria-label="Weapons of ${esc(name)}"><b>${esc(name)}${miss ? ' <span class="sm lomiss">select weapons</span>' : ''}</b>${Object.keys(LOK).map(row).join('')}</div>`;
 }
 /* the weapons of the datacard that the operative has with its choice. Nothing chosen (older saved games) = all of them */
 function loWeapons(t, o, L) {
@@ -42,14 +79,14 @@ function loHtml(i) {
   const p = S.cfg.p[i],
     L = p.roster.map((r, j) => [r, j, loOf(i, r)]).filter(x => x[2]);
   if (!L.length) return '';
-  const sel = (r, j, lo, n) => {
-    const c = loChoices(lo, r.lo, n),
-      v = (r.lo || [])[n] || '';
-    return `<select data-f="lo" data-i="${i}" data-j="${j}" data-n="${n}" aria-label="${esc(r.name)}: ${n ? 'second' : 'first'} weapon" ${v ? '' : 'style="border-color:var(--redt)"'}><option value="">Select…</option>${c.map(x => `<option ${x === v ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>`;
-  };
-  return `<h3>Weapons${ib('su|lo', 'How to select weapons')}</h3><div class="los">${L.map(
-    ([r, j, lo]) => `<div class="lo"><b>${esc(r.name)}</b><span class="row">${sel(r, j, lo, 0)}${loTwo(lo) ? sel(r, j, lo, 1) : ''}</span></div>`,
-  ).join('')}</div>`;
+  return `<h3>Weapons${ib('su|lo', 'How to select weapons')}</h3><div class="los lob">${L.map(([r, j, lo]) => {
+    const P = loPairs(lo),
+      wp = TD[p.team].ops.find(o => o.k === r.tpl).wp,
+      s = [0, 1].map(n => (r.lo || [])[n] || ''),
+      on = b => (b.n === 'b' ? s.filter(Boolean).join('|') === b.v : s[b.n] === b.v),
+      fit = b => b.q || !s[1 - b.n] || P.some(q => q[b.n] === b.v && q[1 - b.n] === s[1 - b.n]);
+    return loBox(r.name, wp, loGroups(wp, P), !loDone(lo, r.lo), on, fit, b => `data-a="lo" data-i="${i}" data-j="${j}" data-n="${b.n}" data-v="${esc(b.v)}"`);
+  }).join('')}</div>`;
 }
 /* Teams that can take a ploy for 0CP instead of an operative (ploy0 in src/teams): the names in p.free0 */
 const p0Of = i => (TD[S.cfg.p[i].team] || {}).ploy0 || null;

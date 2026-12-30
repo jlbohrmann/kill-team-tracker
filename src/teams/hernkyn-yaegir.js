@@ -84,7 +84,7 @@ addTeam('hernkyn-yaegir', {
     { k: 'hyin', f: 'hyin', n: 'Intrepid', t: '+1 APL until the start of its next activation.', sym: 'move', col: '#8fd0a0', on: 'own', op: ['hywa'], c: 'R', act: 1 },
     { k: 'hyoc', f: 'mir', n: 'Outright Conviction', t: 'It has survived with 1 wound. That works once per battle.', sym: 'star', col: '#ffd34d', on: 'own', op: ['hyth'], used: 1, c: 'A', ab: 1 },
     { k: 'hytk', wp: 'Throwing plasma knife', n: 'Throwing Plasma Knife', t: 'Limited 1: this weapon cannot be used again in this battle.', sym: 'TK', col: '#7fd6ff', on: 'own', op: ['hybl'], used: 1, c: 'W', ab: 1 },
-    { k: 'hyth', wp: 'Throwing hatchet', n: 'Throwing Hatchet', t: 'Limited 1: this weapon cannot be used again in this battle.', sym: 'TH', col: '#ffb36b', on: 'own', op: ['hytr'], used: 1, c: 'W', ab: 1 },
+    { k: 'hyhx', wp: 'Throwing hatchet', n: 'Throwing Hatchet', t: 'Limited 1: this weapon cannot be used again in this battle.', sym: 'TH', col: '#ffb36b', on: 'own', op: ['hytr'], used: 1, c: 'W', ab: 1 },
     { k: 'hysb', n: 'Stabilised Bolt Shells', t: 'Uses left in this Turning Point.', sym: 'SB', col: '#9fd0ff', on: 'own', c: 'E', lv: ['0', '1', '2'], get: (s, o) => (eqHas(s, 'Stabilised Bolt Shells') && teamTok(s, o) ? 2 - tpN(s, 'hysb') : 0) },
     { k: 'hyfs', n: 'Firestorm Bolt Shells', t: 'Used in this Turning Point.', sym: 'FB', col: '#ff9a4d', on: 'own', used: 1, c: 'E', get: (s, o) => onceTP(s, 'hyfs') === g().tp && teamTok(s, o) },
   ],

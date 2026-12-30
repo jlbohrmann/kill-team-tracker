@@ -112,17 +112,6 @@ document.addEventListener('change', e => {
       C.nnpo = C.nnpo.filter(n => NPOD[n.k] && NPOD[n.k][0] === v);
       if (C.nem[1]) C.nem[1].alg = v;
       break;
-    case 'nlo':
-      if (C.nnpo[j]) C.nnpo[j].lo = v;
-      break;
-    case 'nlr': {
-      const o = G && G.ops[1].find(x => String(x.id) === t.dataset.id);
-      if (!o || !nloGet(o.dc, v)) break;
-      push();
-      nloArm(G.ops[1].find(x => String(x.id) === t.dataset.id), v);
-      log(o.name + ': ' + v.replace(/ \+ /g, ', '));
-      break;
-    }
     case 'nnorm':
       C.nnorm[s] = Math.max(5, Math.min(14, +v || 10));
       break;
@@ -145,6 +134,19 @@ function onNemClick(a, t) {
     s = +t.dataset.s,
     op = () => G.ops[s].find(x => x.id == t.dataset.id);
   switch (a) {
+    case 'nlo':
+      if (C.nnpo[+t.dataset.j]) C.nnpo[+t.dataset.j].lo = t.dataset.v;
+      return true;
+    /* weapons of a reinforcement */
+    case 'nlr': {
+      const v = t.dataset.v,
+        find = () => G && g().ops[1].find(x => String(x.id) === t.dataset.id);
+      if (!find() || !nloGet(find().dc, v)) return true;
+      push();
+      nloArm(find(), v);
+      log(find().name + ': ' + v.replace(/ \+ /g, ', '));
+      return true;
+    }
     case 'npadd':
       if (t.dataset.d) {
         const j = C.nnpo.map(n => n.k).lastIndexOf(t.dataset.k);

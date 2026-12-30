@@ -569,8 +569,8 @@ Object.entries({
   saves: (cs, cc, n, vimp) => {
     const r = rName(1, 'cov');
     if (!r) return null;
-    if (rVal(1, 'cov') === 2 && D().cond.stl === 'crit' && cs) return { cs: cs - 1, cc: cc + 1, l: [r, '1 cover save retained as a critical success'] };
     if (vimp) return { cs, cc, l: [r, 'Not cumulative with improved cover saves from Vantage terrain'] };
+    if (rVal(1, 'cov') === 2 && D().cond.stl === 'crit' && cs) return { cs: cs - 1, cc: cc + 1, l: [r, '1 cover save retained as a critical success'] };
     return cs + cc < n ? { cs: cs + 1, cc, l: [r, '1 additional cover save'] } : null;
   },
   again: (F, s) => {

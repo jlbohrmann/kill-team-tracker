@@ -15,12 +15,12 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | shared/fight.js | 27 | shows a fight one success at a time, used by the example games (FI in example/06-commands.js) and the dice helper (dice/roller.js). |
 | shared/heights.js | 23 | how tall the operatives stand in the 3D views of the killzone tab and the example games. The rules name base sizes, but no heights. |
 | core/registries.js | 115 | Lists of game modes and mission packs, kill team list |
-| data/sources.js | 104 | where the rules come from: version and link of every official document, second full text, date of the last check (for the monthly check, not shown). The only place with such links |
+| data/sources.js | 112 | where the rules come from: version and link of every official document, second full text, date of the last check (for the monthly check, not shown). The only place with such links |
 | core/register.js | 52 | addTeam and addPack: everything about a kill team or a mission pack comes from one file (src/teams, src/packs) and goes into the tables of the engine |
 | data/teams.js | 66 | The table TD (operatives, weapons, ploys, equipment), filled by src/teams, and the weapon rule parser |
 | data/packs.js | 155 | Approved Ops packs (Crit/Tac/Kill Ops), Core Book missions, NPO cards, universal equipment, basic actions |
 | data/terrain-traits.js | 22 | KZ registry (filled by src/killzones/*) and terrain traits |
-| core/state.js | 93 | State S, save/load, undo history, helpers |
+| core/state.js | 100 | State S, save/load, undo history, helpers |
 | core/history.js | 160 | Undo (every step of the game) and redo (last 15 steps) |
 | core/engine.js | 362 | Game sequence: steps, activations, scoring helpers |
 | core/rolls.js | 238 | Roll-offs (roll in the app or tap the winner), D3 rolls and quick rolls |
@@ -70,14 +70,15 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | nemesis/steps.js | 439 | Nemesis step texts and results |
 | nemesis/ui.js | 153 | Nemesis operative card, ploys/rules tab, info pop-ups |
 | nemesis/setup.js | 166 | Nemesis setup screen |
-| nemesis/events.js | 564 | Clicks and inputs of the Nemesis modes |
-| tutorial/chapters.js | 844 | Tutorial chapters (TUT) including co-op and Nemesis |
+| nemesis/events.js | 566 | Clicks and inputs of the Nemesis modes |
+| tutorial/chapters.js | 846 | Tutorial chapters (TUT) including co-op and Nemesis |
 | tutorial/pack-chapters.js | 317 | Tutorial chapters that depend on the mission pack, sequence chart |
 | ui/side-panels.js | 303 | Operatives, scoring, ploys and rules tabs; objective marker states |
-| ui/loadouts.js | 130 | Weapon options of the operatives in the selection (table lo in src/teams), and does the kill team follow its selection rules? |
-| ui/npo-loadouts.js | 100 | Weapons of the NPOs: which datacard allows what (lo in NPOW, table NLO), how many of them can have a special weapon, the choice in the setup and for reinforcements |
-| ui/setup.js | 232 | Setup screen and master render |
-| core/events.js | 690 | Click and input handling |
+| ui/loadouts.js | 167 | Weapon options of the operatives in the selection (table lo in src/teams), and does the kill team follow its selection rules? |
+| ui/npo-loadouts.js | 104 | Weapons of the NPOs: which datacard allows what (lo in NPOW, table NLO), how many of them can have a special weapon, the choice in the setup and for reinforcements |
+| ui/team-list.js | 29 | List of the kill teams in the setup: favourites, teams by faction, labels Classified and Legacy |
+| ui/setup.js | 216 | Setup screen and master render |
+| core/events.js | 687 | Click and input handling |
 | dice/roller.js | 1325 | Dice roller: attack, defence, damage |
 | dice/reroll.js | 269 | Re-rolls only through a rule that allows them: finds the available rules and the pop-up to choose one |
 | dice/attack.js | 386 | The guided attack inside an activation: target, attack dice, defence dice, damage (or a fight, one success at a time), one stage after the other |
@@ -116,7 +117,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | teams/wyrmblade.js | 512 | Wyrmblade: datacards, ploys, equipment; operatives in hiding, Cult Ambush, Quicksilver Strike, Assassinate, Soulsight, Divert and Disappear, Explosive Traps |
 | teams/brood-brother.js | 567 | Brood Brothers: datacards, ploys, equipment; Crossfire tokens, Broodcoven (Magus, Primus, Patriarch: activated twice), Explosives, Jam, Mental Onslaught, Mind Control, Mastermind |
 | teams/hernkyn-yaegir.js | 462 | Hernkyn Yaegirs: datacards, ploys, equipment; Resourceful points, Dauntless Explorers, Wroughtlock Negotiation, Brazen Killer, Minefield markers, Fallen Kin marker, Bonds that Bind, Stalwart Defence |
-| core/boot.js | 37 | Start-up |
+| core/boot.js | 38 | Start-up |
 | killzones/volkus.js | 53 | name, rules and actions, then every official map (one line per map). |
 | example/01-reference.js | 146 | Helpers, Chapter Tactics, tappable ploys and equipment of the example game |
 | example/02-map.js | 387 | Killzone data, terrain geometry, camera, drawing helpers |

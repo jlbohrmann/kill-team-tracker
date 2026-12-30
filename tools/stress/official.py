@@ -225,7 +225,8 @@ def size(page):
     i = page.find('id="Operative-Selection"')
     t = text(page[i if i > 0 else page.find('Archetype'):page.find('id="Datacards"')])
     m = re.search(r'\bOperatives\b(.*)', t)
-    return sum(int(x) for x in re.findall(r'(?<![\w"])(\d+) [A-Z][A-Z ‑-]+ (?:operatives?|with one)\b', m.group(1) if m else ''))
+    # two operatives that count as one selection are part of the selections above them
+    return sum(int(x) for x in re.findall(r'(?<![\w"])(\d+) [A-Z][A-Z ‑-]+ (?:operatives?|with one)\b(?! \(still)', m.group(1) if m else ''))
 
 
 def composition(page, ops):

@@ -355,7 +355,7 @@ h4.ask{font-size:17px;margin:12px 0 4px}
 .frsw{margin-bottom:10px;align-items:center}.frg details.fold{margin:4px 0}.frn{color:var(--ok)}.frc{display:inline-flex;align-items:center;max-width:100%}.frc .tk.on{background:rgba(156,194,91,.18);border-color:var(--ok);color:var(--ink)}
 .frh{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:10px}.frh li{display:flex;gap:6px;align-items:flex-start}.frh li>div{min-width:0}
 /* weapons of the operatives and the note about the selection rules (ui/loadouts) */
-.los{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px}.lo{display:flex;flex-direction:column;gap:4px}.lo .row{gap:6px;margin:0}.lo select{flex:1 1 130px;min-width:0}
+.los{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px}.lo{display:flex;flex-direction:column;gap:4px}
 .legal{border-color:var(--redt);margin:10px 0}.legal p{margin:0}
 #rqk{margin:8px 0 14px}#rqk[hidden]{display:none}#rqk button{display:flex;flex-direction:column;align-items:flex-start;width:100%;text-align:left;padding:7px 12px;margin-bottom:5px;min-height:44px;line-height:1.3}#rqk button span{font-size:13px;color:var(--mut)}
 .acts.p0 .pw>button:first-child{padding-right:36px}
@@ -366,6 +366,11 @@ h4.ask{font-size:17px;margin:12px 0 4px}
 #appmenu .mn #mn-new{display:grid;gap:6px;margin:0;padding:10px}#appmenu .mn #mn-new p{color:var(--ink)}
 .wrp{display:inline-flex;align-items:center;margin-right:8px}.wrp .ib{margin:0 0 0 5px}
 #score>.scn{grid-column:1/-1;margin:0}
+/* team list: label and star; weapon buttons in groups */
+.cls{display:inline-block;border:1px solid var(--ok);border-radius:99px;padding:0 8px;font-size:12px;font-weight:600;line-height:1.5;color:var(--ok);background:rgba(156,194,91,.14);white-space:nowrap;vertical-align:middle}.cls.leg{border-color:#8d8b80;color:#c9c6b8;background:rgba(201,198,184,.08)}
+.tlk{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-top:8px}.tlk .hint{margin:0}.tlw{display:flex;gap:4px;min-width:0}.tlw .tlr{flex:1;min-width:0}.tlf{flex:none;width:44px;padding:0;justify-content:center;font-size:22px;line-height:1;color:var(--mut)}.tlf.on{color:#e9d77a;border-color:#e9d77a;background:rgba(233,215,122,.1)}
+.tl .tlo{margin-top:14px}.tl .tlo>summary{display:list-item;list-style:revert;padding:6px 0}
+.lob .lo{border:1px solid var(--line);border-radius:10px;padding:8px 10px;gap:8px}.lomiss{color:var(--redt);font-weight:400}.lgr{display:flex;flex-direction:column;gap:4px}.lok{font-size:13px;color:var(--mut)}.lof{font-size:15px}.lob .wr{gap:6px}.lob .wr button{border-radius:10px;min-height:38px;text-align:left}.lob .wr small{font-size:12px;opacity:.85}.lob .wr .nofit{border-style:dashed;color:var(--mut)}.lop{display:block}.lop small{display:inline-block;min-width:46px}
 </style>
 </head>
 <body>
@@ -3083,6 +3088,14 @@ function srcOn(on, f) {
 const srcLine = (...k) => (!SRCON ? '' : `<p class="hint isrc">Source: ${k.map(srcRef).join('<br>')}</p>`);
 /* the same for the topics of the Rules tab itself: only the second full text */
 const srcWeb = k => (!SRCON || !WEB.url ? '' : `<p class="hint isrc">Source: ${srcRef(k, 1)}</p>`);
+/* Kill teams that tournaments with the Classified format allow, by their key in TEAMS: the table CLASSIFIED ROTATION of the document `ao26`. All other official teams are
+   "no longer Classified" (label Legacy). tools/sources.py compares this list with the document as well */
+const CLASSIFIED = [
+  'chaos-cult', 'inquisitorial-agent', 'blades-of-khaine', 'scout-squad', 'nemesis-claw', 'mandrakes', 'brood-brother', 'hernkyn-yaegir',
+  'tempestus-aquilons', 'vespid-stingwings', 'plague-marines', 'angel-of-death', 'ratlings', 'wrecka-krew', 'goremonger', 'sanctifiers', 'battleclade', 'raveners',
+  'deathwatch', 'canoptek-circle', 'wolf-scouts', 'xv26-stealth-battlesuits', 'celestian-insidiants', 'murderwing', 'spectre-squad', 'exodite-dragon-masters',
+  'nobz-mob', 'legion-of-the-damned',
+];
 /* core/register: addTeam and addPack: everything about a kill team or a mission pack comes from one file (src/teams, src/packs) and goes into the tables of the engine */
 /* What a team can bring (T), all of it optional (fields: EXTENDING.md and the comment at each table):
      data, tokens, markers            datacards, ploys, equipment; tokens beside the health bars; markers on the map
@@ -3434,7 +3447,8 @@ OFFL2['nem-volkus-arc2'] = {"p":[["A",5.0,15.0,270],["B",15.0,11.0,270],["C",23.
 /* core/state: State S, save/load, undo history, helpers */
 /* ================= STATE ================= */
 const SK = 'kt-tracker-v1',
-  LK = 'kt-lib-v1';
+  LK = 'kt-lib-v1',
+  FK = 'kt-fav-v1';
 const uid = () => Math.random().toString(36).slice(2, 9);
 const defP = i => ({
   name: 'Player ' + (i + 1),
@@ -3459,7 +3473,9 @@ const defS = () => ({
 });
 /* the page itself: S is complete after start() (core/boot), when all packs are known */
 let S = defS(),
-  LIB = {};
+  LIB = {},
+  /* favourite kill teams (keys), on this device: they stay with "New game" */
+  FAVS = [];
 const ls = {
   get(k) {
     try {
@@ -3474,7 +3490,7 @@ const ls = {
     } catch (e) {}
   },
 };
-/* "New game": all settings as in a new app. Only the rosters remembered for each kill team (LIB) and the tutorial progress stay */
+/* "New game": all settings as in a new app. Only the rosters remembered for each kill team (LIB), the favourites and the tutorial progress stay */
 function newCfg() {
   const T = tutS();
   T.on = false;
@@ -3488,6 +3504,10 @@ function cfgNext() {
 }
 function save() {
   ls.set(SK, S);
+}
+function favTap(k) {
+  FAVS = FAVS.includes(k) ? FAVS.filter(x => x !== k) : FAVS.concat(k);
+  ls.set(FK, FAVS);
 }
 function saveLib(i) {
   const p = S.cfg.p[i];
@@ -8342,8 +8362,8 @@ Object.entries({
   saves: (cs, cc, n, vimp) => {
     const r = rName(1, 'cov');
     if (!r) return null;
-    if (rVal(1, 'cov') === 2 && D().cond.stl === 'crit' && cs) return { cs: cs - 1, cc: cc + 1, l: [r, '1 cover save retained as a critical success'] };
     if (vimp) return { cs, cc, l: [r, 'Not cumulative with improved cover saves from Vantage terrain'] };
+    if (rVal(1, 'cov') === 2 && D().cond.stl === 'crit' && cs) return { cs: cs - 1, cc: cc + 1, l: [r, '1 cover save retained as a critical success'] };
     return cs + cc < n ? { cs: cs + 1, cc, l: [r, '1 additional cover save'] } : null;
   },
   again: (F, s) => {
@@ -9645,7 +9665,7 @@ function infoContent(k) {
     return {
       t: 'Reset everything?',
       s: 'New game from scratch',
-      h: `<p>This deletes on this device:</p><ul class="rl"><li>the current game with its history and scoring</li><li>mode, pack, killzone, map and Crit Op</li><li>both players' names, teams, Tac Ops, operatives, ploys and equipment</li><li>the rosters and ploys remembered for each team</li><li>the tutorial progress</li></ul><div class="row" style="margin-top:12px"><button class="pri warn" data-a="resetall-go">Yes, reset everything</button><button data-a="info-x">Cancel</button></div>`,
+      h: `<p>This deletes on this device:</p><ul class="rl"><li>the current game with its history and scoring</li><li>mode, pack, killzone, map and Crit Op</li><li>both players' names, teams, Tac Ops, operatives, ploys and equipment</li><li>the rosters and ploys remembered for each team, and your favourite teams</li><li>the tutorial progress</li></ul><div class="row" style="margin-top:12px"><button class="pri warn" data-a="resetall-go">Yes, reset everything</button><button data-a="info-x">Cancel</button></div>`,
     };
   /* from the menu: to the setup; from the setup: straight into the new game */
   if (ty === 'newgame' || ty === 'newstart')
@@ -16701,17 +16721,6 @@ document.addEventListener('change', e => {
       C.nnpo = C.nnpo.filter(n => NPOD[n.k] && NPOD[n.k][0] === v);
       if (C.nem[1]) C.nem[1].alg = v;
       break;
-    case 'nlo':
-      if (C.nnpo[j]) C.nnpo[j].lo = v;
-      break;
-    case 'nlr': {
-      const o = G && G.ops[1].find(x => String(x.id) === t.dataset.id);
-      if (!o || !nloGet(o.dc, v)) break;
-      push();
-      nloArm(G.ops[1].find(x => String(x.id) === t.dataset.id), v);
-      log(o.name + ': ' + v.replace(/ \+ /g, ', '));
-      break;
-    }
     case 'nnorm':
       C.nnorm[s] = Math.max(5, Math.min(14, +v || 10));
       break;
@@ -16734,6 +16743,19 @@ function onNemClick(a, t) {
     s = +t.dataset.s,
     op = () => G.ops[s].find(x => x.id == t.dataset.id);
   switch (a) {
+    case 'nlo':
+      if (C.nnpo[+t.dataset.j]) C.nnpo[+t.dataset.j].lo = t.dataset.v;
+      return true;
+    /* weapons of a reinforcement */
+    case 'nlr': {
+      const v = t.dataset.v,
+        find = () => G && g().ops[1].find(x => String(x.id) === t.dataset.id);
+      if (!find() || !nloGet(find().dc, v)) return true;
+      push();
+      nloArm(find(), v);
+      log(find().name + ': ' + v.replace(/ \+ /g, ', '));
+      return true;
+    }
     case 'npadd':
       if (t.dataset.d) {
         const j = C.nnpo.map(n => n.k).lastIndexOf(t.dataset.k);
@@ -17644,9 +17666,11 @@ const tutSel = () => [
 function resetAll() {
   S = defS();
   LIB = {};
+  FAVS = [];
   try {
     localStorage.removeItem(SK);
     localStorage.removeItem(LK);
+    localStorage.removeItem(FK);
   } catch (e) {}
   OPEN.clear();
   save();
@@ -18621,31 +18645,68 @@ document.addEventListener('input', e => {
    The choice is kept in the roster and copied to the operative: r.lo = ['Meltagun', 'Chainsword + Holy relic']. */
 const loSplit = l => l.flatMap(x => x.split(' + '));
 const loOf = (i, r) => (((TD[S.cfg.p[i].team] || { ops: [] }).ops.find(o => o.k === r.tpl) || {}).lo) || null;
-/* what can still be chosen in the first (0) or second (1) place; the second place depends on the first */
-function loChoices(lo, sel, n) {
-  const uniq = l => [...new Set(l)];
-  if (!n) return uniq(lo.flatMap(a => a[0]));
-  return uniq(lo.filter(a => a[1] && (!sel || !sel[0] || a[0].includes(sel[0]))).flatMap(a => a[1]));
-}
+/* all combinations that the datacard allows: [[first weapon, second weapon or nothing], ..] */
+const loPairs = lo => lo.flatMap(([a, b]) => a.flatMap(x => (b ? b.map(y => [x, y]) : [[x]])));
+/* 'R' ranged, 'M' melee, 'RM' both (two weapons, or one weapon with both profiles), '' = not a weapon */
+const loKind = (wp, v) => {
+  const l = loSplit([v]);
+  return ['R', 'M'].filter(x => wp.some(w => w[1] === x && l.includes(wpBase(w[0])))).join('');
+};
+const LOK = { R: 'Ranged', M: 'Melee', RM: 'Ranged + melee', '': 'Other' };
 const loText = lo => 'Selected with the kill team: ' + lo.map(a => a.map(l => l.join(' or ')).join(' with ')).join('; or ') + '.';
-const loTwo = lo => lo.some(a => a[1]);
 /* is the choice complete and one of the options of the datacard? */
-const loDone = (lo, sel) => !lo || (!!sel && lo.some(a => a[0].includes(sel[0]) && (!a[1] || a[1].includes(sel[1]))));
+const loDone = (lo, sel) => !lo || (!!sel && loPairs(lo).some(q => q[0] === sel[0] && (q[1] || '') === (sel[1] || '')));
 /* everything that this operative carries by its choice, [] = nothing chosen */
 const loHas = r => loSplit((r.lo || []).filter(Boolean));
+/* The buttons for these combinations P: L = [{g: group, n: place 0 or 1, 'b' = both, v: value, q: the combination if the button decides everything}], fix = [group, weapon that always belongs to it].
+   When each first weapon goes with only one second weapon (or tied is set), one button selects both. */
+function loGroups(wp, P, tied) {
+  const uniq = l => [...new Set(l)],
+    two = P.some(q => q[1]),
+    same = two ? [0, 1].find(n => uniq(P.map(q => q[n] || '')).length === 1) : undefined,
+    kind = v => loKind(wp, v),
+    ord = l => Object.keys(LOK).flatMap(g => l.filter(b => b.g === g));
+  if (same != null && P.length > 1) return { L: ord(P.map(q => ({ g: kind(q[1 - same]), n: 1 - same, v: q[1 - same], q }))), fix: [kind(P[0][same]), P[0][same]] };
+  if (two && (tied || uniq(P.map(q => q[0])).length === P.length)) return { L: ord(P.map(q => ({ g: kind(q.join(' + ')), n: 'b', v: q.join('|'), q }))) };
+  /* the second place is the one for melee, also when the weapon can shoot too (brazier of holy fire) */
+  return { L: ord([0, 1].flatMap(n => uniq(P.map(q => q[n]).filter(Boolean)).map(v => ({ g: n && /M/.test(kind(v)) ? 'M' : kind(v), n, v })))) };
+}
+/* the choice after a tap on v in the place n. The other weapon stays if it fits; if only one fits, it follows. A second tap takes the weapon back */
+function loPick(P, sel, n, v) {
+  let s = [0, 1].map(x => (sel && sel[x]) || '');
+  if (n === 'b') s = s.filter(Boolean).join('|') === v ? [] : v.split('|');
+  else if (s[n] === v) {
+    s[n] = '';
+    if (P.every(q => (q[1 - n] || '') === s[1 - n])) s = [];
+  } else {
+    const l = [...new Set(P.filter(q => q[n] === v).map(q => q[1 - n] || ''))];
+    s[n] = v;
+    if (!l.includes(s[1 - n])) s[1 - n] = l.length === 1 ? l[0] : '';
+  }
+  return s[1] ? s : s[0] ? [s[0]] : [];
+}
 function loSet(i, j, n, v) {
   const r = S.cfg.p[i].roster[j],
     lo = r && loOf(i, r);
   if (!lo) return;
-  const sel = (r.lo || []).slice();
-  sel[n] = v || undefined;
-  if (!n) {
-    const b = loTwo(lo) ? loChoices(lo, sel, 1) : [];
-    if (b.length === 1) sel[1] = v ? b[0] : undefined;
-    else if (!b.includes(sel[1])) sel[1] = undefined;
-  }
-  r.lo = sel.map(x => x || '');
-  if (!loHas(r).length) delete r.lo;
+  const s = loPick(loPairs(lo), r.lo, n === 'b' ? n : +n, v);
+  if (s.length) r.lo = s;
+  else delete r.lo;
+}
+/* One operative with its weapon buttons. on(b) = selected, fit(b) = goes with what is selected, at(b) = data of the button, tag(b) = small addition */
+function loBox(name, wp, G, miss, on, fit, at, tag) {
+  const part = b =>
+      b.g === 'RM' && /[|+]/.test(b.v)
+        ? b.v.split(/ \+ |\|/).map(x => `<span class="lop">${LOK[loKind(wp, x)] === 'Other' ? '' : `<small>${LOK[loKind(wp, x)]}</small> `}${esc(x)}</span>`).join('')
+        : esc(b.v),
+    row = g => {
+      const l = G.L.filter(b => b.g === g),
+        f = G.fix && G.fix[0] === g ? G.fix[1] : '';
+      return l.length || f
+        ? `<div class="lgr"><span class="lok">${LOK[g]}</span>${f ? `<span class="lof">${esc(f)}</span>` : ''}${l.length ? `<div class="wr">${l.map(b => `<button type="button" ${at(b)} class="${on(b) ? 'on' : fit(b) ? '' : 'nofit'}" aria-pressed="${on(b)}">${part(b)}${tag ? tag(b) : ''}</button>`).join('')}</div>` : ''}</div>`
+        : '';
+    };
+  return `<div class="lo" role="group" aria-label="Weapons of ${esc(name)}"><b>${esc(name)}${miss ? ' <span class="sm lomiss">select weapons</span>' : ''}</b>${Object.keys(LOK).map(row).join('')}</div>`;
 }
 /* the weapons of the datacard that the operative has with its choice. Nothing chosen (older saved games) = all of them */
 function loWeapons(t, o, L) {
@@ -18659,14 +18720,14 @@ function loHtml(i) {
   const p = S.cfg.p[i],
     L = p.roster.map((r, j) => [r, j, loOf(i, r)]).filter(x => x[2]);
   if (!L.length) return '';
-  const sel = (r, j, lo, n) => {
-    const c = loChoices(lo, r.lo, n),
-      v = (r.lo || [])[n] || '';
-    return `<select data-f="lo" data-i="${i}" data-j="${j}" data-n="${n}" aria-label="${esc(r.name)}: ${n ? 'second' : 'first'} weapon" ${v ? '' : 'style="border-color:var(--redt)"'}><option value="">Select…</option>${c.map(x => `<option ${x === v ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>`;
-  };
-  return `<h3>Weapons${ib('su|lo', 'How to select weapons')}</h3><div class="los">${L.map(
-    ([r, j, lo]) => `<div class="lo"><b>${esc(r.name)}</b><span class="row">${sel(r, j, lo, 0)}${loTwo(lo) ? sel(r, j, lo, 1) : ''}</span></div>`,
-  ).join('')}</div>`;
+  return `<h3>Weapons${ib('su|lo', 'How to select weapons')}</h3><div class="los lob">${L.map(([r, j, lo]) => {
+    const P = loPairs(lo),
+      wp = TD[p.team].ops.find(o => o.k === r.tpl).wp,
+      s = [0, 1].map(n => (r.lo || [])[n] || ''),
+      on = b => (b.n === 'b' ? s.filter(Boolean).join('|') === b.v : s[b.n] === b.v),
+      fit = b => b.q || !s[1 - b.n] || P.some(q => q[b.n] === b.v && q[1 - b.n] === s[1 - b.n]);
+    return loBox(r.name, wp, loGroups(wp, P), !loDone(lo, r.lo), on, fit, b => `data-a="lo" data-i="${i}" data-j="${j}" data-n="${b.n}" data-v="${esc(b.v)}"`);
+  }).join('')}</div>`;
 }
 /* Teams that can take a ploy for 0CP instead of an operative (ploy0 in src/teams): the names in p.free0 */
 const p0Of = i => (TD[S.cfg.p[i].team] || {}).ploy0 || null;
@@ -18815,10 +18876,14 @@ function npoLegal() {
   return w;
 }
 const nloWarn = (l, t) => (l.length ? `<div class="box legal" role="status"><p><b>${t}</b></p><ul class="sm rl">${l.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '');
-const nloSelect = (k, v, nm, at) =>
-  `<div class="lo"><b>${esc(nm)}</b><span class="row"><select ${at} aria-label="Weapons of ${esc(nm)}" ${nloGet(k, v) ? '' : 'style="border-color:var(--redt)"'}>${nloGet(k, v) ? '' : '<option value="">Select…</option>'}${nloOf(k)
-    .map(x => `<option value="${esc(x[0])}" ${x[0] === v ? 'selected' : ''}>${esc(x[0].replace(/ \+ /g, ', '))}${x[1] ? ` (1 in ${x[1]})` : ''}</option>`)
-    .join('')}</select></span></div>`;
+/* the weapons of one NPO: at = data of its buttons. Each button is one loadout of the datacard */
+function nloBox(k, v, nm, at) {
+  const L = nloOf(k),
+    wp = NPOD[k] ? NPOD[k][9] : NPOW[k].wp,
+    G = loGroups(wp, L.map(x => loSplit([x[0]])), 1),
+    val = b => b.q.join(' + ');
+  return loBox(nm, wp, G, !nloGet(k, v), b => val(b) === v, () => 1, b => `${at} data-v="${esc(val(b))}"`, b => (nloGet(k, val(b))[1] ? ` <small>1 in ${nloGet(k, val(b))[1]}</small>` : ''));
+}
 const nloLimTxt = L =>
   nloLimits(L)
     .map(x => `<li>${esc(nloName(x.k))}, ${esc(x.g)}: <b style="${x.has > x.max ? 'color:var(--redt)' : ''}">${x.has} of ${x.max}</b> (1 in ${x.in})</li>`)
@@ -18826,11 +18891,11 @@ const nloLimTxt = L =>
 /* the weapons below the list of NPOs, and the note about the selection rules */
 function nloHtml() {
   const L = nloSel(),
-    at = nem() ? 'data-nf="nlo"' : 'data-f="nlo"',
-    l = L.map((x, j) => (nloOf(x[0]) ? nloSelect(x[0], x[1], nloNm(L, j), `${at} data-j="${j}"`) : '')).join(''),
+    at = `data-a="${nem() ? 'n:nlo' : 'nlo'}"`,
+    l = L.map((x, j) => (nloOf(x[0]) ? nloBox(x[0], x[1], nloNm(L, j), `${at} data-j="${j}"`) : '')).join(''),
     lim = nloLimTxt(L),
     w = npoLegal();
-  return `${l ? `<h3>Weapons${ib('su|nlo', 'How to select the weapons of NPOs')}</h3><div class="los">${l}</div>${lim ? `<p class="sm" style="margin:8px 0 0">Special weapons</p><ul class="sm rl">${lim}</ul>` : ''}` : ''}${L.length ? nloWarn(w, 'Not a legal selection') || '<p class="sm" style="color:var(--ok)">✓ This selection follows the rules for NPOs.</p>' : ''}`;
+  return `${l ? `<h3>Weapons${ib('su|nlo', 'How to select the weapons of NPOs')}</h3><div class="los lob">${l}</div>${lim ? `<p class="sm" style="margin:8px 0 0">Special weapons</p><ul class="sm rl">${lim}</ul>` : ''}` : ''}${L.length ? nloWarn(w, 'Not a legal selection') || '<p class="sm" style="color:var(--ok)">✓ This selection follows the rules for NPOs.</p>' : ''}`;
 }
 /* the NPOs that were set up as reinforcements this Turning Point: their weapons. All NPOs of the battle count for the limits, incapacitated ones too */
 const nloAll = () => g().ops[1].filter(o => o.dc).map(o => [o.dc, (o.lo || []).join(' + '), o.name]);
@@ -18842,28 +18907,40 @@ function nloReinHtml() {
     own = L.filter(x => K.includes(x[0])),
     lim = nloLimTxt(own);
   return N.length
-    ? `<h4 class="ask">Weapons of the reinforcements${ib('su|nlo', 'How to select the weapons of NPOs')}</h4><div class="los">${N.map(o => nloSelect(o.dc, (o.lo || []).join(' + '), o.name, `data-nf="nlr" data-id="${esc(String(o.id))}"`)).join('')}</div>${lim ? `<p class="sm" style="margin:8px 0 0">Special weapons, all NPOs of this battle</p><ul class="sm rl">${lim}</ul>` : ''}${nloWarn(nloOver(own), 'Too many special weapons')}`
+    ? `<h4 class="ask">Weapons of the reinforcements${ib('su|nlo', 'How to select the weapons of NPOs')}</h4><div class="los lob">${N.map(o => nloBox(o.dc, (o.lo || []).join(' + '), o.name, `data-a="n:nlr" data-id="${esc(String(o.id))}"`)).join('')}</div>${lim ? `<p class="sm" style="margin:8px 0 0">Special weapons, all NPOs of this battle</p><ul class="sm rl">${lim}</ul>` : ''}${nloWarn(nloOver(own), 'Too many special weapons')}`
     : '';
 }
-/* ui/setup: Setup screen and master render */
-/* ================= SETUP ================= */
-/* Kill team list, built from the registry: teams with stored data as rows under their faction, all others in one drop-down.
-   Once a team is chosen the list folds up to one row. New teams (also from KTX) appear by themselves. */
+/* ui/team-list: List of the kill teams in the setup: favourites, teams by faction, labels Classified and Legacy */
+/* Built from the registry: teams with stored data as rows under their faction, all others in a fold below. Once a team is chosen the list folds up to one row.
+   New teams (also from KTX) appear by themselves; the labels come from CLASSIFIED (data/sources), the favourites from FAVS (core/state). */
 const archChips = t => `<span class="arcs">${t.arch.map(a => `<span class="chip arc">${esc(a)}</span>`).join('')}</span>`;
+/* '' for teams that are not official */
+const clsOf = k => (CLASSIFIED.includes(k) ? 'Classified' : TEAM[k] && SOURCES[k] ? 'Legacy' : '');
+const clsLab = c => `<span class="cls${c === 'Legacy' ? ' leg' : ''}">${c}</span>`;
+const clsChip = k => (clsOf(k) ? clsLab(clsOf(k)) : '');
+const clsInfo = () =>
+  `<p>${clsLab('Classified')} Allowed in every tournament, also in those with the Classified format. Games Workshop recommends this format for events where a ticket to the World Championships can be won.</p><p>${clsLab('Legacy')} No longer on the Classified list. These teams still get rules updates, and tournaments without the Classified format can allow them.</p><p class="hint">Games Workshop changes the list from time to time, for example when new teams are released.</p>`;
 function teamSel(i) {
   const p = S.cfg.p[i],
     key = 'tl-' + i,
-    by = has => TEAMS.map(([g, l]) => [g, l.filter(x => !!TD[x[1]] === has)]).filter(x => x[1].length);
-  const row = ([n, k]) =>
-    `<button class="tlr${p.team === k ? ' on' : ''}" data-a="pickteam" data-i="${i}" data-k="${k}" aria-pressed="${p.team === k}"><span class="tln">${esc(n)}${TD[k].arch.length ? `<small>${esc(TD[k].arch.join(' · '))}</small>` : ''}</span>${TD[k].size ? `<span class="tlx">${TD[k].size} ${TD[k].half ? 'selections' : 'operatives'}</span>` : ''}</button>`;
-  const list = `${by(true)
-    .map(([g, l]) => `<h4>${esc(g)}</h4><div class="tlg">${l.map(row).join('')}</div>`)
-    .join('')}<label class="f">Team not in the list (you enter its operatives yourself)<select data-f="team" data-i="${i}"><option value="">Select…</option>${by(false)
-    .map(([g, l]) => `<optgroup label="${esc(g)}">${l.map(([n, k]) => `<option value="${k}" ${p.team === k ? 'selected' : ''}>${esc(n)}</option>`).join('')}</optgroup>`)
-    .join('')}<option value="custom" ${p.team === 'custom' ? 'selected' : ''}>Other / custom team</option></select></label>`;
+    by = has => TEAMS.map(([g, l]) => [g, l.filter(x => !!TD[x[1]] === has)]).filter(x => x[1].length),
+    favs = TEAMS.flatMap(x => x[1]).filter(x => FAVS.includes(x[1])).sort((a, b) => a[0].localeCompare(b[0]));
+  /* f = row in the group of the favourites, where a team stands a second time */
+  const row = ([n, k], f) => {
+      const t = TD[k],
+        on = p.team === k,
+        fav = FAVS.includes(k),
+        info = t ? (t.size ? [`${t.size} ${t.half ? 'selections' : 'operatives'}`] : []).concat(t.arch).join(' · ') : '',
+        d = `data-i="${i}" data-k="${k}"${f ? ' data-g="fav"' : ''}`;
+      return `<div class="tlw"><button class="tlr${on ? ' on' : ''}" data-a="pickteam" ${d} aria-pressed="${on}"><span class="tln">${esc(n)} ${clsChip(k)}${info ? `<small>${esc(info)}</small>` : ''}</span></button>${k === 'custom' ? '' : `<button class="tlf${fav ? ' on' : ''}" data-a="fav" ${d} aria-pressed="${fav}" aria-label="Favourite: ${esc(n)}">${fav ? '★' : '☆'}</button>`}</div>`;
+    },
+    grp = l => l.map(([g, m]) => `<h4>${esc(g)}</h4><div class="tlg">${m.map(x => row(x)).join('')}</div>`).join('');
+  const list = `<div class="tlk">${clsLab('Classified')}${clsLab('Legacy')}${ib('su|cls', 'Explain Classified and Legacy')}${favs.length ? '' : '<span class="hint">Tap ☆ to put a team at the top.</span>'}</div>${favs.length ? `<h4>Favourites</h4><div class="tlg fav">${favs.map(x => row(x, 1)).join('')}</div>` : ''}${grp(by(true))}<details class="fold tlo" data-k="tlo-${i}" ${OPEN.has('tlo-' + i) ? 'open' : ''}><summary>Other teams (you enter the operatives yourself)</summary>${grp(by(false))}<h4>Not listed</h4><div class="tlg">${row(['Other / custom team', 'custom'])}</div></details>`;
   if (!p.team) return `<div class="tl"><div class="tlh">Kill Team</div>${list}</div>`;
-  return `<details class="tl" data-k="${key}" ${OPEN.has(key) ? 'open' : ''}><summary><span class="tlh">Kill Team</span><b>${esc(TEAM[p.team] || 'Other / custom team')}${p.team === 'custom' ? '' : ib('su|team|' + i, 'About ' + TEAM[p.team])}</b><span class="tlx">Change</span></summary>${list}</details>${(TD[p.team] || { arch: [] }).arch.length ? `<div class="tla"><span class="tlh">Archetypes</span>${archChips(TD[p.team])}</div>` : ''}`;
+  return `<details class="tl" data-k="${key}" ${OPEN.has(key) ? 'open' : ''}><summary><span class="tlh">Kill Team</span><b>${esc(TEAM[p.team] || 'Other / custom team')}${p.team === 'custom' ? '' : ib('su|team|' + i, 'About ' + TEAM[p.team])} ${clsChip(p.team)}</b><span class="tlx">Change</span></summary>${list}</details>${(TD[p.team] || { arch: [] }).arch.length ? `<div class="tla"><span class="tlh">Archetypes</span>${archChips(TD[p.team])}</div>` : ''}`;
 }
+/* ui/setup: Setup screen and master render */
+/* ================= SETUP ================= */
 /* Tac Ops of archetypes that the kill team does not have cannot be selected. Without stored archetypes all of them can */
 const archOf = i => ((TD[S.cfg.p[i].team] || {}).arch || []);
 const tacFits = (i, n) => {
@@ -18963,16 +19040,17 @@ function suInfo(r) {
     };
   if (r[1] === 'map') return { t: 'Maps', s: 'Killzone ' + esc(kz.n), h: mapNote() };
   if (r[1] === 'lo')
-    return { t: 'Selecting weapons', s: 'Setup', h: '<p>Some operatives carry weapons that you choose with the kill team. The lists only offer what the datacard allows; the second choice depends on the first one. In the battle the operative has exactly these weapons.</p><p>Without a choice the dice helper offers all its weapons, and the selection is marked as incomplete.</p>' };
+    return { t: 'Selecting weapons', s: 'Setup', h: '<p>Some operatives carry weapons that you choose with the kill team: one from <b>Ranged</b> and one from <b>Melee</b>. A button that shows both is a fixed combination of the datacard. In the battle the operative has exactly these weapons.</p><p>A weapon with a dashed frame does not go with the one selected now. Tapping it changes the other one. A second tap takes a weapon back.</p><p>Without a choice the dice helper offers all its weapons, and the selection is marked as incomplete.</p>' };
   if (r[1] === 'nlo')
-    return { t: 'Weapons of the NPOs', s: 'Setup', h: '<p>Each NPO has the weapons that its datacard allows. The list offers exactly these, and in the battle the NPO has only what you selected. Its behaviour changes with the weapon where the datacard says so.</p><p><b>1 in 3</b> or <b>1 in 5</b>: only so many NPOs with the same datacard can have a special weapon. The app counts complete groups, so 1 in 5 means one with five, two with ten. Reinforcements count together with all NPOs that were set up in this battle.</p><p>A selection above a limit gets a note. The game can start all the same.</p>' };
+    return { t: 'Weapons of the NPOs', s: 'Setup', h: '<p>Each NPO has the weapons that its datacard allows. The buttons offer exactly these, and in the battle the NPO has only what you selected. Its behaviour changes with the weapon where the datacard says so.</p><p><b>1 in 3</b> or <b>1 in 5</b>: only so many NPOs with the same datacard can have a special weapon. The app counts complete groups, so 1 in 5 means one with five, two with ten. Reinforcements count together with all NPOs that were set up in this battle.</p><p>A selection above a limit gets a note. The game can start all the same.</p>' };
   if (r[1] === 'npo') return { t: 'NPOs', s: 'Joint Ops', h: "<p>The total wounds of all NPOs cannot exceed the mission's cap. Brawlers rush into melee, Marksmen shoot from cover.</p><p>For a harder or easier game, the rules let you raise or lower the cap.</p>" };
   if (r[1] === 'pts') return { t: 'NPOs and points', s: 'Nemesis Joint Ops', h: '<p>NPOs that cost more than the points left cannot be added. Unspent points go into the reinforcement pool.</p><p>For a harder or easier game, start with one point more or less and add one point more or less for each reinforcement.</p>' };
+  if (r[1] === 'cls') return { t: 'Classified and Legacy', s: 'Kill Team', h: clsInfo() };
   if (r[1] === 'team' && p)
     return {
       t: tname(i),
       s: 'Kill Team',
-      h: `${td ? `${td.arch.length ? `<div class="tla"><span class="tlh">Archetypes</span>${archChips(td)}</div>` : ''}${td.about ? `<p>${esc(td.about)}</p>` : ''}${td.fac.length ? `<details class="fold" data-k="su-fac" ${OPEN.has('su-fac') ? 'open' : ''}><summary><b>Faction rules</b> (${td.fac.length})</summary>${facList(i)}</details>` : ''}` : '<p>No stats are stored for this team: enter its operatives yourself.</p>'}`,
+      h: `${clsOf(p.team) ? `<div class="tla">${clsChip(p.team)}${ib('su|cls', 'Explain ' + clsOf(p.team))}</div>` : ''}${td ? `${td.arch.length ? `<div class="tla"><span class="tlh">Archetypes</span>${archChips(td)}</div>` : ''}${td.about ? `<p>${esc(td.about)}</p>` : ''}${td.fac.length ? `<details class="fold" data-k="su-fac" ${OPEN.has('su-fac') ? 'open' : ''}><summary><b>Faction rules</b> (${td.fac.length})</summary>${facList(i)}</details>` : ''}` : '<p>No stats are stored for this team: enter its operatives yourself.</p>'}`,
     };
   if (r[1] === 'sel' && td)
     return { t: 'Selecting operatives', s: esc(tname(i)), h: `<p>${esc(td.sel)}</p><p>${td.ops.some(o => o.lead) ? '★ = leader. ' : ''}Tapping adds the operative with its stats, tapping a selected one again (or −) removes it. The i shows its datacard. If its datacard offers a choice of weapons, you select them below the list.</p><p class="hint">Rosters are remembered per team on this device.</p>` };
@@ -19444,6 +19522,16 @@ document.addEventListener('click', e => {
     case 'pickteam':
       setTeam(+t.dataset.i, C.p[+t.dataset.i].team === t.dataset.k ? '' : t.dataset.k);
       break;
+    case 'fav':
+      favTap(t.dataset.k);
+      break;
+    case 'lo':
+      loSet(+t.dataset.i, +t.dataset.j, t.dataset.n, t.dataset.v);
+      saveLib(+t.dataset.i);
+      break;
+    case 'nlo':
+      if (C.npo[+t.dataset.j]) C.npo[+t.dataset.j].lo = t.dataset.v;
+      break;
     case 'radt': {
       const i = +t.dataset.i,
         p = C.p[i],
@@ -19644,10 +19732,6 @@ document.addEventListener('input', e => {
     case 'tacCustom':
       p.tacCustom = v;
       break;
-    case 'lo':
-      loSet(i, j, +t.dataset.n, v);
-      saveLib(i);
-      break;
     case 'rn':
       p.roster[j].name = v;
       saveLib(i);
@@ -19667,9 +19751,6 @@ document.addEventListener('input', e => {
     case 'pc':
       p.ploys[j].c = Math.max(0, +v || 0);
       saveLib(i);
-      break;
-    case 'nlo':
-      if (C.npo[j]) C.npo[j].lo = v;
       break;
     case 'nn':
       C.npo[j].name = v;
@@ -19745,9 +19826,6 @@ document.addEventListener('change', e => {
     case 'mission':
       C.mission = v;
       break;
-    case 'team':
-      setTeam(i, v);
-      break;
     case 'tac':
       C.p[i].tac = v;
       break;
@@ -19758,9 +19836,6 @@ document.addEventListener('change', e => {
     case 'eq':
       C.p[i].equip[t.dataset.k] = t.checked;
       eqExcl(i, t.dataset.k);
-      break;
-    case 'nlo':
-    case 'lo': // stored by the input event: the second choice, the red frames and the note depend on it
       break;
     default:
       return;
@@ -20083,7 +20158,7 @@ function defPlan(A) {
     L.push(['No cover', 'Shooter is within 2"']);
   }
   const far = atkFar(),
-    vimp = far ? !!atkNow().imp : c.van && c.tord === 'C' && c.cover === 'light' && !(seek || r.seekl);
+    vimp = far ? !!atkNow().imp : c.van && c.tord === 'C' && c.cover === 'light' && !(seek || (!rVal(0, 'nosl') && rl(d.aw, 'seekl')));
   if (c.tord === 'C' && covRaw && !far) {
     const ok = seek || (r.seekl && c.cover === 'light') || (c.van && c.cover === 'light');
     if (!ok) {
@@ -25023,7 +25098,7 @@ document.addEventListener(
     const a = t.dataset.a;
     if (a === 'ss-dz') return; // side of the map (ui/late-selection)
     if (!a.startsWith('ss-')) {
-      if (!/^(info|info-x|info-back|ss-)/.test(a)) ssDirty(t);
+      if (!/^(info|info-x|info-back|ss-|fav$)/.test(a)) ssDirty(t);
       if (a === 'tosetup' || a === 'back' || a === 'start') SS_OPEN = null;
       if (a === 'start' && !setupProblem()) {
         /* a new game: both select again */
@@ -29833,7 +29908,7 @@ addTeam('tempestus-aquilons', {
         base: 28,
         lead: 1,
         must: 1,
-        lo: [[['Hot-shot laspistol', 'Power weapon'], ['Relic bolt pistol', 'Chainsword'], ['Hot-shot lascarbine', 'Fists']]],
+        lo: [[['Hot-shot laspistol'], ['Power weapon']], [['Relic bolt pistol'], ['Chainsword']], [['Hot-shot lascarbine'], ['Fists']]],
         wp: [
           AQC,
           AQP,
@@ -29958,7 +30033,7 @@ addTeam('tempestus-aquilons', {
         must: 1,
         solo: 1,
         machine: 1,
-        lo: [[['Flamer'], ['Grenade launcher'], ['Hot-shot volley gun']]],
+        lo: [[['Flamer', 'Grenade launcher', 'Hot-shot volley gun']]],
         wp: [
           ['Flamer', 'R', 4, 2, 3, 3, 'Range 8", Saturate, Torrent 2"'],
           ['Grenade launcher (frag)', 'R', 4, 4, 2, 4, 'Blast 2"'],
@@ -38447,11 +38522,11 @@ addTeam('brood-brother', {
           ['Drum-fed autogun', 'R', 4, 3, 2, 3, 'Ceaseless'],
           ['Laspistol', 'R', 4, 3, 2, 3, 'Range 8"'],
           ['Bayonet', 'M', 3, 3, 2, 3, ''],
-          ['Chainsword and claw', 'M', 4, 3, 4, 5, 'Balanced, Rending'],
-          ['Power weapon and claw', 'M', 4, 3, 4, 6, 'Balanced, Lethal 5+'],
+          ['Chainsword & claw', 'M', 4, 3, 4, 5, 'Balanced, Rending'],
+          ['Power weapon & claw', 'M', 4, 3, 4, 6, 'Balanced, Lethal 5+'],
         ],
         [['Coordinate', 'STRATEGIC GAMBIT if it is in the killzone: one enemy operative gains one of your Crossfire tokens.']],
-        { w: 8, lead: 1, must: 1, lo: [[['Bolt pistol'], ['Chainsword and claw']], [['Drum-fed autogun'], ['Bayonet']], [['Laspistol'], ['Power weapon and claw']]] },
+        { w: 8, lead: 1, must: 1, lo: [[['Bolt pistol'], ['Chainsword & claw']], [['Drum-fed autogun'], ['Bayonet']], [['Laspistol'], ['Power weapon & claw']]] },
       ),
       bbOp('bbag', 'Brood Brother Agitator', [['Shock maul', 'M', 4, 4, 4, 4, 'Shock']], [
         ['Devoted', 'Once per Turning Point, when it fights or retaliates: ignore the damage of one normal success.'],
@@ -38520,7 +38595,7 @@ addTeam('brood-brother', {
         ['Elusive', 'It can perform mission actions within control range of an enemy operative. It can move through enemy operatives and within their control range, and leave it with a Charge.'],
         ['Group Activation', 'When it is expended, you activate the other ready Psychic Familiar before your opponent.'],
       ], { w: 3, slots: 2, grpA: 1, solo: 1 }),
-      bbCv('bbpr', 'Primus', [['Scoped needle pistol (short range)', 'R', 4, 3, 2, 4, 'Range 8", Lethal 5+, Silent'], ['Scoped needle pistol (long range)', 'R', 4, 3, 2, 4, 'Silent'], ['Bonesword and toxin injector claw', 'M', 5, 3, 4, 5, 'Lethal 5+, Rending']], [
+      bbCv('bbpr', 'Primus', [['Scoped needle pistol (short range)', 'R', 4, 3, 2, 4, 'Range 8", Lethal 5+, Silent'], ['Scoped needle pistol (long range)', 'R', 4, 3, 2, 4, 'Silent'], ['Bonesword & toxin injector claw', 'M', 5, 3, 4, 5, 'Lethal 5+, Rending']], [
         ['Fist of the Patriarch', 'It can perform two Shoot actions or two Fight actions during its activation.'],
         ['Mastermind', 'Once per Turning Point, after the roll-off for the initiative, if it is in the killzone: add 1 to your result, or re-roll your dice if you did not have the initiative in the previous Turning Point. Each of the two once per battle.'],
         ['Conspire (1AP)', 'You gain 1CP. Once per Turning Point, not within enemy control range.'],
@@ -39067,7 +39142,7 @@ addTeam('hernkyn-yaegir', {
     { k: 'hyin', f: 'hyin', n: 'Intrepid', t: '+1 APL until the start of its next activation.', sym: 'move', col: '#8fd0a0', on: 'own', op: ['hywa'], c: 'R', act: 1 },
     { k: 'hyoc', f: 'mir', n: 'Outright Conviction', t: 'It has survived with 1 wound. That works once per battle.', sym: 'star', col: '#ffd34d', on: 'own', op: ['hyth'], used: 1, c: 'A', ab: 1 },
     { k: 'hytk', wp: 'Throwing plasma knife', n: 'Throwing Plasma Knife', t: 'Limited 1: this weapon cannot be used again in this battle.', sym: 'TK', col: '#7fd6ff', on: 'own', op: ['hybl'], used: 1, c: 'W', ab: 1 },
-    { k: 'hyth', wp: 'Throwing hatchet', n: 'Throwing Hatchet', t: 'Limited 1: this weapon cannot be used again in this battle.', sym: 'TH', col: '#ffb36b', on: 'own', op: ['hytr'], used: 1, c: 'W', ab: 1 },
+    { k: 'hyhx', wp: 'Throwing hatchet', n: 'Throwing Hatchet', t: 'Limited 1: this weapon cannot be used again in this battle.', sym: 'TH', col: '#ffb36b', on: 'own', op: ['hytr'], used: 1, c: 'W', ab: 1 },
     { k: 'hysb', n: 'Stabilised Bolt Shells', t: 'Uses left in this Turning Point.', sym: 'SB', col: '#9fd0ff', on: 'own', c: 'E', lv: ['0', '1', '2'], get: (s, o) => (eqHas(s, 'Stabilised Bolt Shells') && teamTok(s, o) ? 2 - tpN(s, 'hysb') : 0) },
     { k: 'hyfs', n: 'Firestorm Bolt Shells', t: 'Used in this Turning Point.', sym: 'FB', col: '#ff9a4d', on: 'own', used: 1, c: 'E', get: (s, o) => onceTP(s, 'hyfs') === g().tp && teamTok(s, o) },
   ],
@@ -39453,6 +39528,7 @@ function start(data) {
   }
   const saved = data && data.cfg ? data : ls.get(SK);
   LIB = ls.get(LK) || {};
+  FAVS = ls.get(FK) || [];
   try {
     localStorage.removeItem('kt-test-v1'); /* left over from the testing mode (v32 to v41) */
   } catch (e) {}

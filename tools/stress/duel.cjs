@@ -75,7 +75,7 @@ function after(x, sp, q, fin) {
     out = [A, B].map((o, i) => {
       let w = Math.max(0, o.state.w - lost[i]),
         miracle = false;
-      if (!w && /^(mira|wfpl)$/.test(o.op.k) && lost[i]) {
+      if (!w && /^(mira|wfpl|hyth)$/.test(o.op.k) && lost[i]) {
         w = 1;
         miracle = true;
       }
@@ -96,6 +96,8 @@ function after(x, sp, q, fin) {
         if (f.minus) o.minus.push(f.k);
         else o.tok[f.k] = 1;
       });
+    if (me.team === 'brood-brother' && !i && !o.dead) o.tok.bbcf = 1; // Crossfire: shooting or fighting, not retaliating
+    if (it.team === 'hearthkyn-salvager' && me.team !== it.team && o.dead && out[i].w) out[i].tok.hsgt = (+out[i].tok.hsgt || 0) + 1; // Grudge
     /* a weapon with Blaze removes the Doused token, whatever kind of attack it is */
     if (me.team === 'sanctifiers' && w.x.includes('Blaze')) delete o.tok.doused;
     if (me.team === 'goremonger') {

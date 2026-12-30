@@ -70,6 +70,7 @@
     "ui/side-panels",
     "ui/loadouts",
     "ui/npo-loadouts",
+    "ui/team-list",
     "ui/setup",
     "core/events",
     "dice/roller",
