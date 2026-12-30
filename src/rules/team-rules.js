@@ -10,7 +10,7 @@
              n2c so many normal successes become critical ones, f2s one fail becomes a normal success, c2n the critical successes of the attacker become normal ones (shooting, what they caused stays),
              f1n one failed save becomes a normal one with no more than one rolled success, hf1 one dice of the enemy inflicts half damage (minimum 2), ls1 one success of the enemy inflicts 1 less damage, cnt1 each normal success that the enemy resolves in a fight inflicts 1 damage on the enemy, fan6 like fan, but only with a successful D6 (rules/operative-abilities: abFanat), noprc, prcm Piercing 1 lower, shl Piercing 1 as Piercing Crits 1, bl2 blocks cancel two successes, duel, bs block before the normal order,
              l1 one normal success of the enemy inflicts 1 less damage in a fight, nohot the weapon loses Hot, drn [name, from this Normal Dmg, D6 needed, 'n'] 1 damage less on a D6, fs first strike of the attacker +1 (max. 7),
-             first the defender resolves first, once then none of its other successes, norr1 the enemy cannot re-roll attack dice with a result of 1, f2n one failed save becomes a normal one if any save is critical, fan strike before it is removed, dbl second strike at once, agn another dice right after the first one, dodge, noass; for the enemy: fhit, fatk, norr no re-rolls of its attack dice, norrd of any dice, f6 its attack dice with a 6 are re-rolled once; nosl the weapon loses Seek Light }, t text instead of the automatic one }
+             first the defender resolves first, once then none of its other successes, norr1 the enemy cannot re-roll attack dice with a result of 1, f2n one failed save becomes a normal one if any save is critical, fan strike before it is removed, dbl second strike at once, agn another dice right after the first one, dodge, noass; for the enemy: fhit, fatk, norr no re-rolls of its attack dice, norrd of any dice, f6 its attack dice with a 6 are re-rolled once; nosl the weapon loses Seek Light; noblk it cannot block in a fight }, t text instead of the automatic one }
              key: entries of the team with the same key share one box, kn = the name in it
              per 'tp' | 'battle' | 'act' with k: used up as soon as such an attack begins;   vars [[value, label, fx, if(c)]] instead of fx: one of them is selected (or none), on(c, value) when the attack begins
              Without its own entry in FREEFX the free mode takes fx from here; x = name of the variant there.
@@ -19,7 +19,7 @@
    btns    buttons in an activation: { k, n, op, if(a, o), t, lab, pick(a, o), do(a, o, v, s, r) = text, die, per 'act' | 'tp' | 'battle' | 'op' (operative, battle), foe: 1 on the enemy's operatives }
    OPSQ    question with several operatives: name of the ploy that asks it (or key for opsAsk) : { t text, max or d3: 1 (up to D3), who 'foe' or own ones, if(s, o, p), do(s, o, p, v) = text; p = the question {max, did}, opts(s, o) = [[value, text]] a second question about each of them, v its answer }
    hints   reminders in an activation: { n, op, if(a, o, s), t }; foe: 1 = shown while an enemy operative is active
-   UAX     what a unique action does: key: { to(a, o) = operatives to choose from, do(a, o, x) = text, why(a, o) = reason against it, on(s, o) = condition for having it at all, near: 1 = also with an enemy operative within control range } */
+   UAX     what a unique action does: key: { to(a, o) = operatives to choose from, do(a, o, x) = text, why(a, o) = reason against it, on(s, o) = condition for having it at all, near: 1 = also with an enemy operative within control range, again: 1 = several times in one activation } */
 /*         tog: 1 = the button is switched on and off for this activation (a[k]), without do; or tog: { on(a, o, s), set(a, o, s, v) } for something that lasts longer
    react   (hook) questions in the middle of an attack: [{ s player, n name, h html with buttons f:... }], asked before the Firefight Ploys of that stage */
 const RULES = {},
@@ -28,7 +28,7 @@ const RULES = {},
   HINT = {},
   UAX = {},
   OPSQ = {};
-/* operatives by their key: ignores one Normal Dmg dice once per battle (IHP: another period, as text); can strike before it is removed; better Hit with grenades */
+/* operatives by their key: ignores one Normal Dmg dice once per battle (IHP: another period, as text); can strike before it is removed; better Hit with grenades (1 = every weapon with this word, or a regular expression) */
 const IHN = { cap: 'Iron Halo', her: 'Impending Apotheosis' },
   IHP = {},
   GRENS = { aig: 1, bomb: 1, aqgr: 1 };
@@ -109,6 +109,7 @@ function rNotes(side, o, w) {
     if (f.f2n) by.push('With a critical save, one failed save becomes a normal success');
     if (f.l1) by.push('One normal success inflicts 1 less damage on it');
     if (f.f6) by.push('The enemy has re-rolled its results of 6 once');
+    if (f.noblk) by.push('It cannot block');
     if (f.nosl) by.push('The weapon does not have Seek Light');
     if (f.nohot && w.r.hot) by.push('The weapon does not have Hot');
     if (f.norr) by.push('The enemy cannot re-roll its attack dice');
@@ -535,7 +536,7 @@ function rRegister(slug, T) {
 const RFREE = {};
 /* Medikit of several teams (key mdk): 2D3 lost wounds for one operative that was not saved by Medic! in this Turning Point */
 UAX.mdk = {
-  to: a => ownOps(a.s).filter(x => x.mdTP !== g().tp && x.w < x.mw && x.tpl !== 'bbpa'),
+  to: a => ownOps(a.s).filter(x => x.mdTP !== g().tp && x.w < x.mw && x.tpl !== 'bbpa' && !isDrone(a.s, x)),
   do: (a, o, x) => {
     d3Add(a, { k: 'mdk', id: x.id, n: 2, lab: `Medikit: ${x.name} regains 2D3 wounds` });
     return x.name;

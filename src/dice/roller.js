@@ -781,7 +781,7 @@ function strikeDm(F, s, t) {
 function fBlocks(F, s, t) {
   const d = D(),
     o = 1 - s;
-  if (F.fanat === s || F.must === s || (rl(o ? d.dw : d.aw, 'bru') && t.k !== 'c')) return [];
+  if (F.fanat === s || F.must === s || rVal(s, 'noblk') || (rl(o ? d.dw : d.aw, 'bru') && t.k !== 'c')) return [];
   return F.tok[o]
     .map((x, j) => ({ x, j }))
     .filter(({ x }) => !x.u && (t.k === 'c' || x.k === 'n' || frDuel(s)))

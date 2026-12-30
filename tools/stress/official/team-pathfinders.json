@@ -1,0 +1,258 @@
+{
+ "team": "pathfinders",
+ "source": "https://wahapedia.ru/kill-team3/kill-teams/pathfinders/",
+ "updated": "December 2026",
+ "size": 11,
+ "pick": [
+  [
+   11,
+   [
+    "Shas'ui Pathfinder",
+    "Shas'la Pathfinder",
+    "Blooded Pathfinder",
+    "Drone Controller Pathfinder",
+    "Transpectral Interference Pathfinder",
+    "Assault Grenadier Pathfinder",
+    "Comms Specialist Pathfinder",
+    "Medical Technician Pathfinder",
+    "Weapons Expert Pathfinder",
+    "Marksman Pathfinder",
+    "MB3 Recon Drone",
+    "MV1 Gun Drone",
+    "MV4 Shield Drone",
+    "MV7 Marker Drone",
+    "MV31 Pulse Accelerator Drone",
+    "MV33 Grav-inhibitor Drone"
+   ]
+  ]
+ ],
+ "most": {},
+ "tokens": [
+  "Markerlight tokens (Values 1 & 2)",
+  "Saviour Protocols tokens",
+  "Fusion Grenade token",
+  "Medic token",
+  "Multi-dimensional token",
+  "Pulse Accelerator token",
+  "Mont'ka token",
+  "Kauyon token",
+  "Target Analysis Optic token",
+  "High-intensity Markerlight token",
+  "Photon Grenade token",
+  "Orbital Survey Uplink token"
+ ],
+ "arch": ["Infiltration", "Recon"],
+ "fac": [["Markerlights", []], ["Markerlight", ["dice", "limit", "marker", "near", "stat", "token"]]],
+ "ploys": [
+  ["Recon Sweep", "S", ["free", "limit"]],
+  ["Suppressing Fire", "S", ["dice", "ignore", "limit", "reroll", "weaponrule"]],
+  ["Bonded", "S", ["weaponrule"]],
+  ["Take Cover", "S", ["dice", "stat"]],
+  ["A Worthy Cause", "F", ["free"]],
+  ["Supporting Fire", "F", []],
+  ["Saviour Protocols", "F", ["dice", "weaponrule"]],
+  ["Point-blank Fusillade", "F", ["counteract", "dice", "limit", "until"]]
+ ],
+ "eq": [
+  ["Target Analysis Optic", ["once_tp", "token", "until", "weaponrule"]],
+  ["High-intensity Markerlight", ["marker", "token"]],
+  ["Photon Grenade", ["action", "limit", "near", "once_tp", "stat", "until"]],
+  ["Orbital Survey Uplink", ["once_tp", "token"]]
+ ],
+ "xw": [],
+ "ops": [
+  {
+   "n": "Shas'ui Pathfinder",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 8,
+   "base": "25",
+   "wp": [["Pulse carbine", "R", 4, 3, 4, 5, ""], ["Gun butt", "M", 3, 4, 2, 3, ""]],
+   "ab": [["Art of War", ["free", "gambit", "limit", "once_battle", "stat", "until"]]],
+   "act": [["Markerlight", "1AP", ["action"]]]
+  },
+  {
+   "n": "Shas'la Pathfinder",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 7,
+   "base": "25",
+   "wp": [["Pulse carbine", "R", 4, 4, 4, 5, ""], ["Gun butt", "M", 3, 5, 2, 3, ""]],
+   "ab": [["Group Activation", ["dice", "limit"]], ["Fearless on the Frontline", []]],
+   "act": [["Markerlight", "1AP", ["action"]]]
+  },
+  {
+   "n": "Blooded Pathfinder",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 8,
+   "base": "25",
+   "wp": [["Suppressed pulse carbine", "R", 4, 3, 4, 5, "Silent"], ["Bionic arm", "M", 3, 4, 3, 4, ""]],
+   "ab": [["Veteran", ["gambit"]]],
+   "act": [["Markerlight", "1AP", ["action"]]]
+  },
+  {
+   "n": "Drone Controller Pathfinder",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 7,
+   "base": "25",
+   "wp": [["Pulse carbine", "R", 4, 4, 4, 5, ""], ["Gun butt", "M", 3, 5, 2, 3, ""]],
+   "ab": [["Drone Controller", ["stat", "zero_cp"]]],
+   "act": [["Markerlight", "1AP", ["action"]], ["Remote Pilot", "1AP", ["action", "limit", "near"]]]
+  },
+  {
+   "n": "Transpectral Interference Pathfinder",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 7,
+   "base": "25",
+   "wp": [["Pulse carbine", "R", 4, 4, 4, 5, ""], ["Gun butt", "M", 3, 5, 2, 3, ""]],
+   "ab": [["Multi-Dimensional Vision", ["dice", "limit"]]],
+   "act": [["Markerlight", "1AP", ["action"]], ["System Jam", "1AP", ["action", "apl", "hidden", "limit", "near", "until"]]]
+  },
+  {
+   "n": "Assault Grenadier Pathfinder",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 7,
+   "base": "25",
+   "wp": [
+    ["Fusion grenade", "R", 4, 3, 4, 3, "Range 6\", Devastating 2, Limited 1, Piercing 2, Saturate"],
+    ["Pulse carbine", "R", 4, 4, 4, 5, ""],
+    ["Gun butt", "M", 3, 5, 2, 3, ""]
+   ],
+   "ab": [["Grenadier Specialist", ["stat"]]],
+   "act": [["Markerlight", "1AP", ["action"]]]
+  },
+  {
+   "n": "Comms Specialist Pathfinder",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 7,
+   "base": "25",
+   "wp": [["Pulse carbine", "R", 4, 4, 4, 5, ""], ["Fists", "M", 3, 5, 2, 3, ""]],
+   "ab": [],
+   "act": [["Markerlight", "1AP", ["action"]], ["Signal", "1AP", ["action", "apl", "limit", "near", "until"]]]
+  },
+  {
+   "n": "Medical Technician Pathfinder",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 7,
+   "base": "25",
+   "wp": [["Pulse carbine", "R", 4, 4, 4, 5, ""], ["Gun butt", "M", 3, 5, 2, 3, ""]],
+   "ab": [["Medic!", ["apl", "free", "limit", "until"]]],
+   "act": [["Markerlight", "1AP", ["action"]], ["Medikit", "1AP", ["action", "heal", "limit", "near"]]]
+  },
+  {
+   "n": "Weapons Expert Pathfinder",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 7,
+   "base": "25",
+   "wp": [
+    ["Ion rifle (standard)", "R", 5, 4, 4, 5, "Piercing Crits 1"],
+    ["Ion rifle (overcharge)", "R", 5, 4, 4, 5, "Hot, Lethal 5+, Piercing 1"],
+    ["Rail rifle", "R", 4, 4, 4, 4, "Devastating 2, Lethal 5+, Piercing 1"],
+    ["Gun butt", "M", 3, 5, 2, 3, ""]
+   ],
+   "ab": [],
+   "act": []
+  },
+  {
+   "n": "Marksman Pathfinder",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 7,
+   "base": "25",
+   "wp": [
+    ["Marksman rail rifle (standard)", "R", 4, 3, 4, 4, "Devastating 2, Lethal 5+, Piercing 1"],
+    ["Marksman rail rifle (dart round)", "R", 4, 3, 3, 4, "Piercing 1, Silent"],
+    ["Gun butt", "M", 3, 5, 2, 3, ""]
+   ],
+   "ab": [["Inertial Dampener", ["ignore"]]],
+   "act": []
+  },
+  {
+   "n": "MB3 Recon Drone",
+   "apl": 3,
+   "mv": 6,
+   "sv": 4,
+   "w": 12,
+   "base": "32",
+   "wp": [
+    ["Burst cannon (focused)", "R", 5, 4, 3, 4, "Ceaseless, Heavy (Reposition only), Punishing"],
+    ["Burst cannon (sweeping)", "R", 4, 4, 3, 4, "Ceaseless, Heavy (Reposition only), Punishing, Torrent 1\""],
+    ["Ram", "M", 3, 5, 2, 3, ""]
+   ],
+   "ab": [["Analyse", ["token"]], ["Drone", ["apl", "limit", "marker"]]],
+   "act": [["Markerlight", "1AP", ["action"]]]
+  },
+  {
+   "n": "MV1 Gun Drone",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 7,
+   "base": "32",
+   "wp": [["Twin pulse carbine", "R", 4, 4, 4, 5, "Ceaseless"], ["Ram", "M", 3, 5, 2, 3, ""]],
+   "ab": [["Drone", ["apl", "limit", "marker"]]],
+   "act": []
+  },
+  {
+   "n": "MV4 Shield Drone",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 7,
+   "base": "32",
+   "wp": [["Ram", "M", 3, 5, 2, 3, ""]],
+   "ab": [["Drone", ["apl", "limit", "marker"]], ["Shield Generator", ["damage", "dice", "ignore", "once_tp", "zero_cp"]]],
+   "act": []
+  },
+  {
+   "n": "MV7 Marker Drone",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 7,
+   "base": "32",
+   "wp": [["Ram", "M", 3, 5, 2, 3, ""]],
+   "ab": [["High-intensity Markerlight", ["token"]], ["Drone", ["apl", "limit", "marker"]]],
+   "act": [["Markerlight", "1AP", ["action"]]]
+  },
+  {
+   "n": "MV31 Pulse Accelerator Drone",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 7,
+   "base": "32",
+   "wp": [["Ram", "M", 3, 5, 2, 3, ""]],
+   "ab": [["Drone", ["apl", "limit", "marker"]]],
+   "act": [["Pulse Accelerator", "1AP", ["action", "until", "weaponrule"]]]
+  },
+  {
+   "n": "MV33 Grav-inhibitor Drone",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 7,
+   "base": "32",
+   "wp": [["Ram", "M", 3, 5, 2, 3, ""]],
+   "ab": [["Drone", ["apl", "limit", "marker"]], ["Grav-inhibitor", ["ignore", "stat"]]],
+   "act": []
+  }
+ ]
+}

@@ -45,6 +45,7 @@
     "rules/tokens",
     "rules/guard",
     "rules/shared-abilities",
+    "rules/tau",
     "rules/placing",
     "rules/positions",
     "rules/effects",
@@ -111,6 +112,7 @@
     "teams/wyrmblade",
     "teams/brood-brother",
     "teams/hernkyn-yaegir",
+    "teams/pathfinders",
     "core/boot"
   ],
   "twop": ["twop/config", "twop/qr", "twop/net", "twop/sync", "twop/turns", "twop/share"],

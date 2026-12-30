@@ -37,7 +37,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | rules/faction-rules.js | 424 | Chapter Tactics and other faction rules that change the game |
 | rules/operative-abilities.js | 683 | Abilities of single operatives |
 | rules/team-hooks.js | 107 | The moments at which the engine asks the rules of single kill teams (hooks in src/teams/*.js). New team with rules of this kind = hooks in its own file, nothing here |
-| rules/team-rules.js | 657 | What the rules of a kill team do, written as lists instead of code: changes to the dice, gambits, buttons and reminders in an activation, unique actions |
+| rules/team-rules.js | 658 | What the rules of a kill team do, written as lists instead of code: changes to the dice, gambits, buttons and reminders in an activation, unique actions |
 | rules/last-action.js | 89 | The free action of an operative that was just incapacitated, before it is removed from the killzone |
 | rules/ops.js | 178 | Crit Ops and Tac Ops as data: mission actions, gambits, required choices, questions at the end of the Turning Point, VP |
 | rules/harm.js | 121 | What a rule does to operatives outside of an attack (Crushing Impact, Violent Demise, Flail, Poison Vents, Mines, the "Demise" ploys ...): one question for all of them |
@@ -51,6 +51,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | rules/tokens.js | 204 | One table of all operative tokens and team markers (Gore Tank, Poison, Totem ...) and their symbols beside the health bar. New team = new entry, see EXTENDING.md |
 | rules/guard.js | 55 | The Guard action for operatives that can perform it in every killzone (Deathwatch Marksman, Incursor Marksman, Wolf Scout Frosteye): unique action "grd" (UACT), o.grd = it is on guard |
 | rules/shared-abilities.js | 191 | Abilities that several kill teams have: Medic!, remotely detonated markers, Haywire Mine, mission actions for 1 less AP, a second dice right after the first one of a Fight action |
+| rules/tau.js | 45 | What the T'au kill teams (Pathfinders, XV26 Stealth Battlesuits) have in common: drones, Saviour Protocols, photon grenades |
 | rules/placing.js | 734 | What stands on the map besides the terrain: equipment, markers of ploys, gambits and mission actions. What exists when, the official |
 | rules/positions.js | 86 | Operatives on the map, for those who want it: an overview, and a way to set up the table again another day. Nothing in the game |
 | rules/effects.js | 203 | Active effects of an operative, colour-coded by the kind of rule they come from; totals of APL and Move |
@@ -117,6 +118,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | teams/wyrmblade.js | 512 | Wyrmblade: datacards, ploys, equipment; operatives in hiding, Cult Ambush, Quicksilver Strike, Assassinate, Soulsight, Divert and Disappear, Explosive Traps |
 | teams/brood-brother.js | 567 | Brood Brothers: datacards, ploys, equipment; Crossfire tokens, Broodcoven (Magus, Primus, Patriarch: activated twice), Explosives, Jam, Mental Onslaught, Mind Control, Mastermind |
 | teams/hernkyn-yaegir.js | 463 | Hernkyn Yaegirs: datacards, ploys, equipment; Resourceful points, Dauntless Explorers, Wroughtlock Negotiation, Brazen Killer, Minefield markers, Fallen Kin marker, Bonds that Bind, Stalwart Defence |
+| teams/pathfinders.js | 451 | Pathfinders: datacards, ploys, equipment; Markerlights (tokens, what they give, target of the Shoot action), Art of War, drones, Remote Pilot, Point-Blank Fusillade. Drones, Saviour Protocols, photon grenades: rules/tau |
 | core/boot.js | 38 | Start-up |
 | killzones/volkus.js | 53 | name, rules and actions, then every official map (one line per map). |
 | example/01-reference.js | 146 | Helpers, Chapter Tactics, tappable ploys and equipment of the example game |

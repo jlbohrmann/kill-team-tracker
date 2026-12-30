@@ -1,0 +1,200 @@
+{
+ "team": "farstalker-kinband",
+ "source": "https://wahapedia.ru/kill-team3/kill-teams/farstalker-kinband/",
+ "updated": "July 2026",
+ "size": 12,
+ "pick": [
+  [1, []],
+  [
+   11,
+   [
+    "Kroot Bow-Hunter",
+    "Kroot Cold-Blood",
+    "Kroot Cut-Skin",
+    "Kroot Heavy Gunner",
+    "Kroot Hound",
+    "Kroot Long-Sight",
+    "Kroot Pistolier",
+    "Kroot Stalker",
+    "Kroot Tracker",
+    "Kroot Warrior"
+   ]
+  ]
+ ],
+ "most": {"Kroot Hound": 2, "Kroot Warrior": 99},
+ "tokens": [
+  "Quick Draw token",
+  "Ready for Anything token",
+  "Call the Kill token",
+  "Vengeance for the Kinband token",
+  "Victory Shriek token",
+  "Pech'ra marker",
+  "Piercing Shot token",
+  "Toxin Shot token",
+  "Meat token",
+  "Trophy token"
+ ],
+ "arch": ["Infiltration", "Recon"],
+ "fac": [["Farstalker", ["counteract", "order"]]],
+ "ploys": [
+  ["Cut-throats", "S", ["stat"]],
+  ["Prey", "S", ["weaponrule"]],
+  ["Rogue", "S", ["dice", "ignore"]],
+  ["Bound", "S", ["ignore"]],
+  ["Savage Ambush", "F", ["dice"]],
+  ["Poach", "F", ["marker", "until"]],
+  ["Slip Away", "F", []],
+  ["Vengeance for the Kinband", "F", ["limit", "until", "weaponrule"]]
+ ],
+ "eq": [
+  ["Piercing Shot", ["limit", "once_tp", "until", "weaponrule"]],
+  ["Meat", ["heal", "once_tp"]],
+  ["Toxin Shot", ["limit", "once_tp", "until", "weaponrule"]],
+  ["Trophy", ["apl", "once_battle", "until"]]
+ ],
+ "xw": [],
+ "ops": [
+  {
+   "n": "Kroot Kill-Broker",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 9,
+   "base": "32",
+   "wp": [["Kroot rifle", "R", 4, 3, 3, 4, ""], ["Pulse weapon", "R", 4, 4, 4, 5, ""], ["Ritual blade", "M", 4, 3, 4, 5, ""]],
+   "ab": [["Call The Kill", ["gambit", "weaponrule"]], ["Victory Shriek", ["once_battle", "until", "weaponrule"]]],
+   "act": []
+  },
+  {
+   "n": "Kroot Bow-Hunter",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 8,
+   "base": "28",
+   "wp": [
+    ["Accelerator bow (fused arrow)", "R", 4, 3, 4, 5, "Piercing 1"],
+    ["Accelerator bow (glide arrow)", "R", 4, 3, 3, 4, "Silent"],
+    ["Accelerator bow (voltaic arrow)", "R", 4, 3, 3, 5, "Blast 1\""],
+    ["Blade", "M", 3, 3, 3, 5, ""]
+   ],
+   "ab": [],
+   "act": [["Energise", "1AP", ["action", "limit", "near", "until", "weaponrule"]]]
+  },
+  {
+   "n": "Kroot Cold-Blood",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 9,
+   "base": "28",
+   "wp": [["Kroot rifle", "R", 4, 3, 3, 4, ""], ["Blade", "M", 3, 3, 3, 5, ""]],
+   "ab": [["Hardy", ["dice"]], ["Cold-blooded", ["weaponrule"]]],
+   "act": []
+  },
+  {
+   "n": "Kroot Cut-Skin",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 8,
+   "base": "28",
+   "wp": [["Cut-skin's blades", "M", 4, 3, 3, 5, "Ceaseless, Lethal 5+"]],
+   "ab": [["Vicious Duellist", ["damage", "dice"]], ["Savage Assault", ["free", "limit"]]],
+   "act": []
+  },
+  {
+   "n": "Kroot Heavy Gunner",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 8,
+   "base": "28",
+   "wp": [
+    ["Dvorgite skinner", "R", 5, 2, 3, 3, "Range 6\", Heavy (Reposition only), Piercing 2, Torrent 2\""],
+    ["Londaxi tribalest", "R", 5, 4, 4, 5, "Heavy (Reposition only), Piercing 1, Rending"],
+    ["Blade", "M", 3, 3, 3, 5, ""]
+   ],
+   "ab": [],
+   "act": []
+  },
+  {
+   "n": "Kroot Hound",
+   "apl": 2,
+   "mv": 8,
+   "sv": 5,
+   "w": 7,
+   "base": "28",
+   "wp": [["Ripping fangs", "M", 4, 3, 3, 4, "Rending"]],
+   "ab": [["Beast", ["limit", "marker"]], ["Bad-tempered", ["free", "order"]]],
+   "act": [["Gather", "1AP", ["action", "marker"]]]
+  },
+  {
+   "n": "Kroot Long-Sight",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 8,
+   "base": "28",
+   "wp": [
+    ["Kroot hunting rifle (concealed)", "R", 4, 2, 3, 3, "Heavy, Devastating 3, Silent, Concealed Position"],
+    ["Kroot hunting rifle (mobile)", "R", 4, 3, 3, 4, ""],
+    ["Kroot hunting rifle (stationary)", "R", 4, 2, 3, 3, "Heavy, Devastating 3"],
+    ["Blade", "M", 3, 3, 3, 5, ""]
+   ],
+   "ab": [["Concealed Position", []]],
+   "act": [["Long-sight", "1AP", ["action", "dice", "limit", "near", "until", "weaponrule"]]]
+  },
+  {
+   "n": "Kroot Pistolier",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 8,
+   "base": "28",
+   "wp": [
+    ["Dual Kroot pistols (focused)", "R", 4, 3, 3, 5, "Range 8\", Ceaseless, Lethal 5+"],
+    ["Dual Kroot pistols (salvo)", "R", 4, 3, 3, 5, "Range 8\", Salvo"],
+    ["Blade", "M", 3, 3, 3, 5, ""]
+   ],
+   "ab": [["Quick Draw", ["free", "limit", "once_tp", "order"]], ["Salvo", []]],
+   "act": []
+  },
+  {
+   "n": "Kroot Stalker",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 8,
+   "base": "28",
+   "wp": [["Kroot scattergun", "R", 4, 3, 3, 3, "Range 6\""], ["Stalker's blade", "M", 4, 3, 3, 5, "Balanced, Rending"]],
+   "ab": [["Stalker", []]],
+   "act": [["Stealth Attack", "2AP", ["action", "dice", "free", "limit", "near"]]]
+  },
+  {
+   "n": "Kroot Tracker",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 8,
+   "base": "28",
+   "wp": [["Kroot rifle", "R", 4, 4, 3, 4, ""], ["Blade", "M", 3, 3, 3, 5, ""]],
+   "ab": [],
+   "act": [
+    ["Marked for the Hunt", "1AP", ["action", "limit", "marker", "near", "weaponrule"]],
+    ["From the Eye Above", "1AP", ["action", "apl", "limit", "near", "until"]]
+   ]
+  },
+  {
+   "n": "Kroot Warrior",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 8,
+   "base": "28",
+   "wp": [["Kroot rifle", "R", 4, 4, 3, 4, ""], ["Kroot scattergun", "R", 4, 3, 3, 3, "Range 6\""], ["Blade", "M", 3, 3, 3, 5, ""]],
+   "ab": [["Ready for Anything", ["once_tp"]]],
+   "act": []
+  }
+ ]
+}

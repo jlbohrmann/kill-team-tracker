@@ -15,7 +15,7 @@ function uaWhy(a, o, k) {
   if (rvUaWhy(a, o, k)) return rvUaWhy(a, o, k);
   const tm = tmActWhy(a, o, 'ua:' + k);
   if (tm) return tm;
-  if (a.acts.some(x => x[0] === 'ua:' + k || (k === 'fla' && x[2] === 'Flail'))) return 'Already used this activation';
+  if (!(UAX[k] || {}).again && a.acts.some(x => x[0] === 'ua:' + k || (k === 'fla' && x[2] === 'Flail'))) return 'Already used this activation';
   if ((k === 'fla' || k === 'das') && o.order === 'C') return 'Not with a Conceal order';
   if (k === 'fla' && a.acts.filter(x => x[0] === 'fgt').length && !frTwice(a, 'fgt')) return 'Already fought';
   if (a.cr === 1 && !UACR.includes(k) && !(UAX[k] || {}).near) return CRWHY;
