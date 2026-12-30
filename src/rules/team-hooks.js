@@ -24,9 +24,9 @@
    cond(c) = changed conditions of a shot;   hide() = [rule, reason] why it is no valid target;   noPrc() = rule that ignores Piercing;   saves(cs, cc, n) = {cs, cc, l} changed cover saves;
    dodge() = rule that ignores one Normal Dmg dice on a 5+;   block2(F, s) = rule with which a block cancels a second success;   again(F, s) = this side resolves another dice;
    fight(F, s) = html above the choice;   shot(att, o, as, ds, A, X, t) = the damage of a shot was applied;   fired(a, d, t) = an attack is over;   rrDone(k, grp, s, o) = a re-roll was used;
-   apl(a, o) = [[kind, name, change, how long]];   noApl(a, o) = changes that lower the APL stat are ignored, noAplUp(a, o) those that raise it;   aplMax(a, o) = [most AP in this activation];   fx(s, o) = effects for the list;   noMove(s) = rule that ignores the lower Move of injured ones;
+   apl(a, o) = [[kind, name, change, how long]];   noApl(a, o) = changes that lower the APL stat are ignored, noAplUp(a, o) those that raise it;   aplMax(a, o) = [most AP in this activation];   fx(s, o) = effects for the list;   noMove(s, o) = rule that ignores the lower Move of injured ones;
    fought(F, A0, D0) = the damage of a fight was applied;   sealX(s, side) = name of a rule that works like Purity Seals, if it can be used now, sealDo(s, on) = true if it notes the use itself;
-   eqNo(k, o, side) = the once per Turning Point equipment k (rules/equipment-dice) is not for this operative;   caOrd(a, o) = condition for changing the order first when counteracting (text);
+   eqNo(k, o, side) = the once per Turning Point equipment k (rules/equipment-dice) is not for this operative;   caAny(s, o) = text: this operative can counteract although it has a Conceal order;   caH(s) = box with something else to do instead of a counteraction;   caOrd(a, o) = condition for changing the order first when counteracting (text);
    wps(s, o) = further weapons right now, rows as in the datacard;   uas(s, o) = further unique actions right now: [[key, name]];
    pend(p, i), pendDo(p, button), pendNo(p) = question of a team in G.pend {k: 'tm'} */
 /* unique actions of a whole kill team, and all unique actions of an operative: [[key, name]] */

@@ -113,6 +113,7 @@
     "teams/brood-brother",
     "teams/hernkyn-yaegir",
     "teams/pathfinders",
+    "teams/xv26-stealth-battlesuits",
     "core/boot"
   ],
   "twop": ["twop/config", "twop/qr", "twop/net", "twop/sync", "twop/turns", "twop/share"],

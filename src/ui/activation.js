@@ -384,6 +384,7 @@ function hurt(o, n, why) {
 /* ---------- counteracting is skipped when nobody can do it ---------- */
 const caCan = s =>
   caOK(s).length > 0 ||
+  !!hookS('caH', s) ||
   (!gbNpo(s) && S.cfg.p[s].ploys.some(x => caPloy(s, x) && !g().used[s][x.id] && !ployWhy(s, x)) && g().ops[s].some(o => !o.inc && o.st === 'X' && !o.ca));
 function caSkip() {
   const G = g();

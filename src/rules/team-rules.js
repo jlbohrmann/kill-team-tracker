@@ -78,7 +78,7 @@ function rWr(side, k) {
   const L = k === 'acc' || FRM ? [] : rAll(side, 'wr').filter(x => x[1][k]).map(([n, w]) => [n, w[k]]);
   return L.sort((p, q) => (k === 'leth' ? p[1] - q[1] : q[1] - p[1]))[0] || null;
 }
-const rAcc = side => (FRM ? [] : rAll(side, 'wr').flatMap(([n, w]) => Array(w.acc || 0).fill(n)));
+const rAcc = side => (FRM ? [] : rAll(side, 'wr').filter(x => x[1].acc).map(([n, w]) => [n, w.acc]));
 /* the lines of the dice helper */
 function rNotes(side, o, w) {
   const L = [];
@@ -110,6 +110,9 @@ function rNotes(side, o, w) {
     if (f.l1) by.push('One normal success inflicts 1 less damage on it');
     if (f.f6) by.push('The enemy has re-rolled its results of 6 once');
     if (f.noblk) by.push('It cannot block');
+    if (f.hol && !obsHit()) by.push('The attacker discards one normal success, or a critical one if there is none');
+    if (f.noobd && obsHit()) by.push('No success is discarded because of the obscured target');
+    if (f.cut1) by.push('Each fail of the enemy inflicts 1 damage on the enemy operative');
     if (f.nosl) by.push('The weapon does not have Seek Light');
     if (f.nohot && w.r.hot) by.push('The weapon does not have Hot');
     if (f.norr) by.push('The enemy cannot re-roll its attack dice');

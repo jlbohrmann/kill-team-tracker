@@ -86,7 +86,12 @@ const d6 = () => {
 };
 const tk = s => (s == 1 && pve() ? '_npo' : (S.cfg.p[s] || {}).team || '_');
 /* Lethal: the best of all sources counts */
-const rl = (w, k) => (k === 'leth' ? Math.min(...[w.r.leth, frRl(w, k), nRl(w, k), strgLethal(w) ? 5 : 0].map(x => x || 9)) % 9 : 0) || w.r[k] || frRl(w, k) || nRl(w, k) || (k === 'leth' && strgLethal(w) ? 5 : 0);
+/* a rule can make Torrent of the weapon wider */
+const torUp = w => {
+  const v = w.r.tor && frRl(w, 'tor');
+  return v && parseInt(v) > parseInt(w.r.tor) ? v : 0;
+};
+const rl = (w, k) => (k === 'tor' && torUp(w)) || (k === 'leth' ? Math.min(...[w.r.leth, frRl(w, k), nRl(w, k), strgLethal(w) ? 5 : 0].map(x => x || 9)) % 9 : 0) || w.r[k] || frRl(w, k) || nRl(w, k) || (k === 'leth' && strgLethal(w) ? 5 : 0);
 const rname = (k, v) => {
   const r = WRK[k];
   return r[1] + (Array.isArray(r[2]) ? ' ' + (k === 'leth' ? v + '+' : typeof r[2][0] === 'string' ? v : v) : '');
@@ -143,8 +148,11 @@ function accOf(side) {
     c = condNow();
   const wa = rl(w, 'acc');
   const va = d.mode === 'shoot' && !side && c.van && c.tord === 'E' ? +c.van : 0,
-    na = nAcc(side); // names of further rules, Accurate 1 each
-  return { A: [wa, va, ...na].filter(Boolean).length > 1 ? 2 : Math.max(wa, va, na.length), wa, va, na };
+    na = nAcc(side), // further rules
+    all = [wa, va, ...na.map(x => x[1])].filter(Boolean),
+    most = Math.max(0, ...all);
+  /* several instances can be treated as Accurate 2 */
+  return { A: all.length > 1 ? Math.max(2, most) : most, wa, va, na: na.map(x => x[0]) };
 }
 function cls(v, h, leth) {
   if (v === 1) return 'f';
@@ -215,10 +223,10 @@ function evalAtk(side, dice) {
   if (d.mode === 'shoot' && !side && obsNow() && !noObs()) {
     const t = C + N;
     if (t) {
-      L.push([c.obs || (dOp(1) || {}).lnd ? 'Obscured' : rName(1, 'obs') || 'Obscured by smoke', (C ? C + ' crit' + (C > 1 ? 's' : '') + ' → normal, ' : '') + '1 success discarded']);
+      L.push([c.obs || (dOp(1) || {}).lnd ? 'Obscured' : rName(1, 'obs') || 'Obscured by smoke', (C ? C + ' crit' + (C > 1 ? 's' : '') + ' → normal, ' : '') + (rVal(0, 'noobd') ? 'no success discarded: ' + rName(0, 'noobd') : '1 success discarded')]);
     }
     C = 0;
-    N = Math.max(0, t - 1);
+    N = rVal(0, 'noobd') ? t : Math.max(0, t - 1);
   } else {
     if (rl(w, 'sev') && !tilt && C === 0 && N > 0) {
       N--;
@@ -261,6 +269,12 @@ function evalAtk(side, dice) {
     N += C;
     C = 0;
   }
+  /* Holowave Countermeasures: one success is discarded, not cumulative with being obscured */
+  if (!side && d.mode === 'shoot' && rVal(1, 'hol') && !obsHit() && C + N) {
+    L.push([rName(1, 'hol'), `1 ${N ? 'normal' : 'critical'} success discarded`]);
+    if (N) N--;
+    else C--;
+  }
   /* cr0 = critical successes that were retained, whatever became of them */
   return { h, k, C, N, F, L, crit, cr0, dev, rot };
 }
@@ -268,6 +282,8 @@ function evalAtk(side, dice) {
 const wrthOn = () => D().mode === 'shoot' && (D().aw.x || []).includes('Wreathed');
 /* Skytorch: everybody in the torch zone is hit, nobody is selected as the target */
 const skyOn = () => D().mode === 'shoot' && (D().aw.x || []).includes('Skytorch');
+/* the target counts as obscured in this shot */
+const obsHit = () => D().mode === 'shoot' && !!obsNow() && !noObs();
 const areaOn = () => wrthOn() || detoOn() || skyOn();
 const condNow = () => (areaOn() ? Object.assign({}, D().cond, { cover: 'none', obs: false, van: 0, near2: false, smk: '' }) : (TMH.cond || []).reduce((c, f) => f(c) || c, D().cond));
 function defPlan(A) {

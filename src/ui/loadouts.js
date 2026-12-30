@@ -151,6 +151,7 @@ function loLegal(i) {
         if (p.roster.filter(r => r.tpl === o.k && loHas(r).some(y => l.includes(y))).length > n) w.push([SSL.loMax(t), 0]);
       }),
     );
+  (td.loMax || []).forEach(([l, n, t]) => p.roster.filter(r => td.ops.some(o => o.k === r.tpl) && loHas(r).some(y => l.includes(y))).length > n && w.push([SSL.loMax(t), 0]));
   const miss = p.roster.filter(r => !loDone(loOf(i, r), r.lo));
   if (miss.length) w.push([SSL.loMiss(miss.map(r => r.name).join(', ')), 1]);
   return w;

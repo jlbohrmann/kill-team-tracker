@@ -95,7 +95,7 @@ For an operative:
   one of the first list with one of the second (the second list can be missing), ranged weapons first, never more than two lists. Alternatives of a single weapon are ONE list:
   `[[['Flamer', 'Meltagun']]]`. The names are those in `wp` without the profile in brackets; R or M there decides the group (Ranged, Melee) in the selection. `'A + B'` = both together. The player chooses during the selection, afterwards the
   operative only has these weapons. A missing choice or one that breaks the selection rules of the team gives a note (it does not block the game).
-- In the team: `min: { key: 4 }` = at least four of this operative, `loMax` = how often a weapon may be chosen in the kill team, `ploy0: { tpl: key, max: 4 }` = up to four
+- In the team: `min: { key: 4 }` = at least four of this operative, `loMax` = how often a weapon may be chosen in the kill team (in a datacard: only for this operative), `ploy0: { tpl: key, max: 4 }` = up to four
   of this operative can be left out, each for one 0CP ploy that is chosen instead. See `src/teams/death-korps.js` and `src/teams/sanctifiers.js`.
 - Also in the team: `leadFree: 1` = no leader is required, `half: [keys]` with `halfT` = these operatives count as half a selection each (Warpcoven),
   `grp: [[[keys], number, text]]` = no more than this number of them together, `legal(roster, nemesis)` = own checks as `[[text, 1 = something is missing]]`.
