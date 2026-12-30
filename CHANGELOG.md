@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v65 (2026-12-30)
+- Artifact version: `1798630684-1eb9`
+- Artifact SHA-256: `68ac349a851cc128…`
+- Info boxes of the terrain pieces shorter: general text and approximate dimensions removed
+
 ## v64 (2026-12-30)
 - Artifact version: `1798628356-28ce`
 - Artifact SHA-256: `bb1466d5589dabf0…`
