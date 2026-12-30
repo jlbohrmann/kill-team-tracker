@@ -46,16 +46,27 @@ const bad = [], errs = [], ok = (c, t) => { n++; if (!c) throw Error(t); }, same
       await k.click(); ok((await ev('S.cfg.p[0].team')) === 'kasrkin', 'team without stored data selected');
       await setup(); await p.click('#setup [data-ss=p0] .tlo > summary'); await p.click('#setup [data-ss=p0] [data-a=pickteam][data-k=custom]'); ok(await p.isVisible('#setup [data-f=custom]'), 'own team');
     },
+    async filter() {
+      const but = f => p.locator(`#setup [data-ss=p0] [data-a=tfil][data-v=${f}]`), shown = () => p.locator('#setup [data-ss=p0] .tlr').evaluateAll(l => l.filter(e => e.checkVisibility()).map(e => e.dataset.k)), cls = l => ev(`${JSON.stringify(l)}.map(clsOf).filter((x, i, a) => a.indexOf(x) === i)`);
+      await ev(`FAVS = ['warpcoven', 'kasrkin', 'angel-of-death']`); await setup(); const all = await shown(); same(await but('Classified').getAttribute('aria-pressed'), 'false', 'a filter is on at the start');
+      await but('Classified').scrollIntoViewIfNeeded(); const y = (await but('Classified').boundingBox()).y; await but('Classified').click(); await p.waitForTimeout(80); let l = await shown(); same(await cls(l), ['Classified'], 'only Classified'); same(l.length, await ev(`CLASSIFIED.filter(k => TD[k]).length`), 'all Classified teams with stored data');
+      ok(Math.abs((await but('Classified').boundingBox()).y - y) < 3, 'the page jumps after a tap on a filter: ' + y + ' ' + (await but('Classified').boundingBox()).y); same(await but('Classified').getAttribute('aria-pressed'), 'true', 'filter pressed'); await shot('filter-classified');
+      await p.click('#setup [data-ss=p0] .tlo > summary'); same(await cls(await shown()), ['Classified'], 'teams without stored data are filtered too'); await p.click('#setup [data-ss=p0] .tlo > summary');
+      await but('Legacy').click(); same(await cls(await shown()), ['Legacy'], 'Legacy instead of Classified'); same(await but('Classified').getAttribute('aria-pressed'), 'false', 'both labels at the same time');
+      await but('fav').click(); same((await shown()).sort(), ['kasrkin', 'warpcoven'], 'Legacy favourites, also one without stored data'); await but('Legacy').click(); same((await shown()).sort(), ['angel-of-death', 'kasrkin', 'warpcoven'], 'all favourites'); await shot('filter-favourites');
+      await ev(`S.cfg.ok = [true, false]; render()`); await but('Legacy').click(); await but('Legacy').click(); ok(await ev('S.cfg.ok[0]'), 'a filter takes back the confirmed selection');
+      await p.locator('#setup [data-ss=p0] [data-a=pickteam][data-k=warpcoven]').click(); ok((await ev('S.cfg.p[0].team')) === 'warpcoven', 'selected from the filtered list');
+      await setup(`S.cfg.p[0].team = ''`); same(await shown(), all, 'a new game shows all teams'); await but('fav').click(); await but('fav').click(); same(await shown(), all, 'a second tap shows all teams');
+      await ev(`FAVS = []; render()`); await but('fav').click(); same(await shown(), [], 'no favourites'); ok(/No favourites yet/.test(await p.innerText('#setup [data-ss=p0] .tl')), 'hint without favourites'); await shot('filter-empty');
+      await but('fav').click(); await ev(`FAVS = ['warpcoven']; render()`); await but('fav').click(); await but('Classified').click(); ok(/No team/.test(await p.innerText('#setup [data-ss=p0] .tl')), 'hint when no favourite fits');
+    },
     async favourites() {
-      await ev(`FAVS.length = 0`); await setup();
-      const heads = () => p.locator('#setup [data-ss=p0] .tl h4').allTextContents(), star = (k, f = '') => p.locator(`#setup [data-ss=p0] [data-a=fav][data-k=${k}]${f}`);
-      ok(!(await heads()).includes('Favourites'), 'an empty group'); await star('scout-squad').scrollIntoViewIfNeeded();
+      await ev(`FAVS.length = 0`); await setup(); const star = (k, f = '') => p.locator(`#setup [data-ss=p0] [data-a=fav][data-k=${k}]${f}`); await star('scout-squad').scrollIntoViewIfNeeded();
       const y = (await star('scout-squad').boundingBox()).y; await star('scout-squad').click(); await p.waitForTimeout(80);
-      same((await heads())[0], 'Favourites', 'first group'); ok((await star('scout-squad', '[aria-pressed=true]').count()) === 2, 'star is not filled');
-      ok(Math.abs((await star('scout-squad').nth(1).boundingBox()).y - y) < 3, 'the list jumps after a tap on a star'); ok((await ev('S.cfg.p[0].team')) === '', 'the star selects the team');
-      await star('angel-of-death').click(); await p.click('#setup [data-ss=p0] .tlo > summary'); await star('kasrkin').click();
-      const fav = () => p.locator('#setup [data-ss=p0] .tlg.fav .tlr').evaluateAll(l => l.map(e => e.dataset.k)); same(await fav(), ['angel-of-death', 'kasrkin', 'scout-squad'], 'favourites by name'); await ev('scrollTo(0, 0)'); await shot('favourites');
-      await ev(`S.cfg.ok = [true, false]; render()`); await star('kasrkin').first().click(); ok(await ev('S.cfg.ok[0]'), 'a star takes back the confirmed selection'); same(await fav(), ['angel-of-death', 'scout-squad'], 'favourite removed');
+      ok((await star('scout-squad', '[aria-pressed=true]').count()) === 1, 'star is not filled, or the team stands twice in the list'); ok(!(await p.locator('#setup [data-ss=p0] .tl h4').allTextContents()).includes('Favourites'), 'the old group at the top');
+      ok(Math.abs((await star('scout-squad').boundingBox()).y - y) < 3, 'the list jumps after a tap on a star'); ok((await ev('S.cfg.p[0].team')) === '', 'the star selects the team');
+      await star('angel-of-death').click(); await p.click('#setup [data-ss=p0] .tlo > summary'); await star('kasrkin').click(); same(await ev('FAVS.slice()'), ['scout-squad', 'angel-of-death', 'kasrkin'], 'three favourites');
+      await ev(`S.cfg.ok = [true, false]; render()`); await star('kasrkin').click(); ok(await ev('S.cfg.ok[0]'), 'a star takes back the confirmed selection');
       await ev(`newCfg(); render()`); same(await ev('FAVS.slice()'), ['scout-squad', 'angel-of-death'], 'favourites after New game');
       await p.reload(); same(await ev('FAVS.slice()'), ['scout-squad', 'angel-of-death'], 'favourites after opening the app again');
       await p.click('#appmenu summary'); const [d] = await Promise.all([p.waitForEvent('download'), p.click('[data-x=export]')]), f = path.join(DIR, 's.json'); await d.saveAs(f);

@@ -176,7 +176,7 @@ document.addEventListener(
     const a = t.dataset.a;
     if (a === 'ss-dz') return; // side of the map (ui/late-selection)
     if (!a.startsWith('ss-')) {
-      if (!/^(info|info-x|info-back|ss-|fav$)/.test(a)) ssDirty(t);
+      if (!/^(info|info-x|info-back|ss-|fav$|tfil$)/.test(a)) ssDirty(t);
       if (a === 'tosetup' || a === 'back' || a === 'start') SS_OPEN = null;
       if (a === 'start' && !setupProblem()) {
         /* a new game: both select again */

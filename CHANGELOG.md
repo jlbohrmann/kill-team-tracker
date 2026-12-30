@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v68 (2026-12-30)
+- Artifact version: `1798636510-c570`
+- Artifact SHA-256: `9a25fbd8d2b770b8…`
+- Team selection: filter buttons Classified, Legacy and Favourites (favourites can be combined with a label) instead of the group of favourites at the top
+
 ## v67 (2026-12-30)
 - Artifact version: `1798636148-4773`
 - Artifact SHA-256: `0be696b338fca70f…`
