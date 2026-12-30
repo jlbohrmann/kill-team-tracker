@@ -228,8 +228,9 @@ addTeam('hernkyn-yaegir', {
   },
   OPSQ: {
     'Stalwart Defence': {
-      t: 'Which operative shoots? It is visible to and within 6" of the operative that was charged, and not within control range of an enemy operative itself.',
+      t: 'Which operative shoots? It is visible to and within 6" of the operative that was charged, and not within control range of an enemy operative itself. With a Conceal order only those with a Silent weapon.',
       max: 1,
+      if: (s, o) => o.order === 'E' || /^(hyri|hytr|hybl)$/.test(o.tpl),
       do: (s, o) => {
         const a = g().act;
         tmFree(s, o, 'Stalwart Defence', { foe: [a.s, a.id] });
@@ -255,8 +256,8 @@ addTeam('hernkyn-yaegir', {
     { n: 'Pan Spectral Visor', m: 's', r: 'a', op: ['hytr'], key: 'hy6', kn: 'Pan Spectral Visor', ask: 'the target is within 6"', fx: { wr: { seekl: 1 }, noobs: 1 } },
     { n: 'Tracker', m: 's', r: 'a', op: ['hytr'], if: c => !!c.x && c.x.st === 'X', key: 'hy6', kn: 'Pan Spectral Visor', ask: 'the target is within 6"', fx: { wr: { pun: 1 } } },
     { n: 'Tracker', m: 'f', r: 'a', op: ['hytr'], if: c => !!c.x && c.x.st === 'X', fx: { wr: { pun: 1 } } },
-    { n: 'No Kin Left Behind', m: 's', r: 'a', if: c => !!(g().hyF || [])[c.s], vars: HYNK() },
-    { n: 'No Kin Left Behind', m: 'f', r: 'ad', if: c => !!(g().hyF || [])[c.s], vars: HYNK() },
+    { key: 'hynk', n: 'No Kin Left Behind', m: 's', r: 'a', if: c => !!(g().hyF || [])[c.s], vars: HYNK() },
+    { key: 'hynk', n: 'No Kin Left Behind', m: 'f', r: 'ad', if: c => !!(g().hyF || [])[c.s], vars: HYNK() },
     {
       n: 'Stabilised Bolt Shells',
       m: 's',

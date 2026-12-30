@@ -436,6 +436,12 @@ function LIB(o) {
   T.cards = () => G().cards.map(c => Object.keys(c).filter(k => !c[k]).sort());
   T.result = () => ({ vp: [0, 1].map(s => total(s)), text: document.getElementById('step').textContent.replace(/\s+/g, ' ') });
   /* the pieces of equipment of a side: how often each can still be used */
+  /* a rule that changes the own dice of the roll-off for the initiative is offered; it is used */
+  T.writ = () => {
+    const b = $$('#step [data-a="f:hs"]').find(vis);
+    if (b) b.click();
+    return !!b;
+  };
   T.eq = s => Object.assign({}, G().eq[s]);
   /* what the scouting option Equip offers */
   T.scoutEquip = s => {
@@ -694,7 +700,7 @@ function LIB(o) {
   /* operatives offered as targets right now; a button of this kind for one operative */
   /* the first answer to every open question of a rule */
   T.firstAnswer = () => {
-    for (let n = 0, b; n < 6 && (b = $$('#step [data-a="f:pend"],#step [data-a="f:wfh"]').find(e => vis(e) && !e.disabled)); n++) b.click();
+    for (let n = 0, b; n < 6 && (b = $$('#step [data-a="f:pend"],#step [data-a="f:wfh"],#step [data-a="f:hsmk"]').find(e => vis(e) && !e.disabled)); n++) b.click();
   };
   T.targets = () => $$('#step [data-a="f:tg"]').map(b => b.dataset.id);
   T.tapFor = (act, id) => (answer(), void press(`#step [data-a="${act}"][data-id="${need(id)[1].id}"]`));
@@ -1406,6 +1412,8 @@ function LIB(o) {
   /* the free action that this operative has given to another one (Canoptek Control, Interstitial Command) ends without an action */
   T.skipFree = id => {
     if (G().act && G().act.int && String(G().act.id) !== String(id)) press('#step [data-a=endact]');
+    /* an attack that belongs to the action (Assassinate) */
+    for (let n = 0; n < 20 && G().act && G().act.atk && !G().act.atk.hand; n++) if (!T.next()) ($$('#step [data-a=d-fapply]').find(vis) || $$('#step [data-a=d-fend]').find(vis) || { click() {} }).click();
   };
   T.kills = s => kills(s); // incapacitated operatives of the opponent that count for the Kill Op of this side
   T.markers = s => tmkDefs(s).map(m => m.n);

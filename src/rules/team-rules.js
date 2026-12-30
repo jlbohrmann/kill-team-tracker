@@ -136,9 +136,11 @@ function rAtk(side, w) {
   });
   return f;
 }
-/* more or less damage for the target tw */
+/* changes of the Dmg stats of the weapon against the target tw: they come before everything that inflicts less damage (rDmg) */
+const rDmgUp = tw => rAll(1 - tw, 'dmg').map(([n, [a, b]]) => [n, -a, -b]);
+/* less damage for the target tw */
 function rDmg(p, tw, nd, cd) {
-  const L = rAll(1 - tw, 'dmg').map(([n, [a, b]]) => [n, -a, -b]);
+  const L = [];
   rAll(tw, 'less').forEach(([n, [m, a, b]]) => {
     const x = [n, nd >= m ? a : 0, cd >= m ? b || 0 : 0];
     if (x[1] || x[2]) L.push(x);

@@ -34,7 +34,8 @@ const lastOwn = (s, o) => {
   const a = g().act;
   return a && a.s === s && a.id == o.id ? a.acts.map(x => [x[0], 0, x[2], 1, x[4], 0, x[6]]) : [];
 };
-const lastNo = L => L.only ? L.only.map(k => (k === 'op' ? 'mission action' : ACTN[k] || k)).join(' or ') : !L.no.length ? 'any 1AP action' : 'not ' + L.no.map(k => ACTN[k] || k).join(' or ');
+const lastAct = k => (k === 'op' ? 'mission action' : /^ua:/.test(k) ? (Object.values(UACT).flat().find(x => 'ua:' + x[0] === k) || [0, k])[1] : ACTN[k] || k);
+const lastNo = L => L.only ? L.only.map(lastAct).join(' or ') : !L.no.length ? 'any 1AP action' : 'not ' + L.no.map(lastAct).join(' or ');
 const lastAsk = (p, i) => {
   const o = g().ops[p.s].find(x => x.id == p.op);
   return `<p class="sm" style="margin:0 0 6px">${esc(p.txt)}</p><div class="row"><button class="pri" data-a="f:pend" data-i="${i}">Perform the free action</button><button data-a="f:pendx" data-i="${i}">Remove ${esc(o.name)} now</button></div>`;
@@ -83,6 +84,6 @@ const lastOut = o => {
 const lastBtn = (o, pri) => `<div class="row" style="margin-top:10px"><button ${pri ? 'class="pri"' : ''} data-a="endact">${lastOut(o) ? 'Remove ' + esc(o.name) : 'End the free action'}</button></div>`;
 const lastHtml = (a, o) =>
   LASTACT[a.int.n].only
-    ? `<p class="sm"><b>${esc(a.int.n)}:</b> ${esc(LASTACT[a.int.n].t(o))}${o.inc ? ' Then it is removed.' : ''}</p>`
+    ? `<p class="sm"><b>${esc(a.int.n)}:</b> ${esc(LASTACT[a.int.n].ploy ? LASTACT[a.int.n].t(o) : `one free action, ${lastNo(LASTACT[a.int.n])}.`)}${o.inc ? ' Then it is removed.' : ''}</p>`
     :
   `<p class="sm"><b>${esc(a.int.n)}:</b> one free action${LASTACT[a.int.n].no.length ? ` (${lastNo(LASTACT[a.int.n])})` : ''}${lastOut(o) ? ` before ${esc(o.name)} is removed. It has no wounds left, so it is injured.` : `. ${esc(LASTACT[a.int.n].t(o))}`}</p>`;

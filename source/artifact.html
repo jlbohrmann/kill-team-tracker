@@ -7930,9 +7930,11 @@ function rAtk(side, w) {
   });
   return f;
 }
-/* more or less damage for the target tw */
+/* changes of the Dmg stats of the weapon against the target tw: they come before everything that inflicts less damage (rDmg) */
+const rDmgUp = tw => rAll(1 - tw, 'dmg').map(([n, [a, b]]) => [n, -a, -b]);
+/* less damage for the target tw */
 function rDmg(p, tw, nd, cd) {
-  const L = rAll(1 - tw, 'dmg').map(([n, [a, b]]) => [n, -a, -b]);
+  const L = [];
   rAll(tw, 'less').forEach(([n, [m, a, b]]) => {
     const x = [n, nd >= m ? a : 0, cd >= m ? b || 0 : 0];
     if (x[1] || x[2]) L.push(x);
@@ -8483,7 +8485,8 @@ const lastOwn = (s, o) => {
   const a = g().act;
   return a && a.s === s && a.id == o.id ? a.acts.map(x => [x[0], 0, x[2], 1, x[4], 0, x[6]]) : [];
 };
-const lastNo = L => L.only ? L.only.map(k => (k === 'op' ? 'mission action' : ACTN[k] || k)).join(' or ') : !L.no.length ? 'any 1AP action' : 'not ' + L.no.map(k => ACTN[k] || k).join(' or ');
+const lastAct = k => (k === 'op' ? 'mission action' : /^ua:/.test(k) ? (Object.values(UACT).flat().find(x => 'ua:' + x[0] === k) || [0, k])[1] : ACTN[k] || k);
+const lastNo = L => L.only ? L.only.map(lastAct).join(' or ') : !L.no.length ? 'any 1AP action' : 'not ' + L.no.map(lastAct).join(' or ');
 const lastAsk = (p, i) => {
   const o = g().ops[p.s].find(x => x.id == p.op);
   return `<p class="sm" style="margin:0 0 6px">${esc(p.txt)}</p><div class="row"><button class="pri" data-a="f:pend" data-i="${i}">Perform the free action</button><button data-a="f:pendx" data-i="${i}">Remove ${esc(o.name)} now</button></div>`;
@@ -8532,7 +8535,7 @@ const lastOut = o => {
 const lastBtn = (o, pri) => `<div class="row" style="margin-top:10px"><button ${pri ? 'class="pri"' : ''} data-a="endact">${lastOut(o) ? 'Remove ' + esc(o.name) : 'End the free action'}</button></div>`;
 const lastHtml = (a, o) =>
   LASTACT[a.int.n].only
-    ? `<p class="sm"><b>${esc(a.int.n)}:</b> ${esc(LASTACT[a.int.n].t(o))}${o.inc ? ' Then it is removed.' : ''}</p>`
+    ? `<p class="sm"><b>${esc(a.int.n)}:</b> ${esc(LASTACT[a.int.n].ploy ? LASTACT[a.int.n].t(o) : `one free action, ${lastNo(LASTACT[a.int.n])}.`)}${o.inc ? ' Then it is removed.' : ''}</p>`
     :
   `<p class="sm"><b>${esc(a.int.n)}:</b> one free action${LASTACT[a.int.n].no.length ? ` (${lastNo(LASTACT[a.int.n])})` : ''}${lastOut(o) ? ` before ${esc(o.name)} is removed. It has no wounds left, so it is injured.` : `. ${esc(LASTACT[a.int.n].t(o))}`}</p>`;
 /* rules/ops: Crit Ops and Tac Ops as data: mission actions, gambits, required choices, questions at the end of the Turning Point, VP */
@@ -12154,6 +12157,38 @@ const KW = [
     'Weapon rule · Warpcoven',
     'If the weapon inflicts damage with a critical success, the enemy operative gains your Mindburn token until the end of its next activation, or until the weapon is used again: the Hit stat of its weapons is 1 worse, not cumulative with being injured. The tracker does this.',
     'warpcoven',
+  ],
+  [
+    'beam',
+    '(?<!Nanoscarab )Beam\\*?',
+    'Beam',
+    'Weapon rule · Hearthkyn Salvagers',
+    'Each retained critical success immediately inflicts D3 damage on each other operative along one beam line, friendly ones too: a targeting line that crosses the base of the target, but no Heavy terrain. Roll separately for each operative; the target itself is not affected. The tracker asks who it is.',
+    'hearthkyn-salvager',
+  ],
+  [
+    'forceimpact',
+    'Force Impact\\*?',
+    'Force Impact',
+    'Weapon rule · Hearthkyn Salvagers',
+    'When the operative fights with this weapon after a Charge action in the same activation, the weapon has Brutal. The tracker does this.',
+    'hearthkyn-salvager',
+  ],
+  [
+    'bipod',
+    '(?<!Weapon )Bipod\\*?',
+    'Bipod',
+    'Weapon rule · Hernkyn Yaegirs',
+    'The weapon has Ceaseless if the operative has not moved in this activation, or when it counteracts. It can still move after shooting. The tracker does this.',
+    'hernkyn-yaegir',
+  ],
+  [
+    'hypersense',
+    'Hypersense\\*?',
+    'Hypersense',
+    'Weapon rule · Wyrmblade',
+    'When the operative shoots with this profile of its weapon, enemy operatives cannot be obscured. The tracker does this.',
+    'wyrmblade',
   ],
   [
     'dimban',
@@ -21378,7 +21413,7 @@ function rrDo(grp, m, k) {
     G.cp[s]--;
     G.used[s].cr = (G.used[s].cr || 0) + 1;
   }
-  if (/^(ard|cmb|hdr)$/.test(k) && r.id) usePloy(s, r.id);
+  if (r.id && Object.values(RRPLOY).some(x => x[0] === k)) usePloy(s, r.id);
   tmRun('rrDone', k, grp, s, dOp(rrSide(grp)));
   R.ru[grp + ':' + k] = r.how === 'val' ? l[0].v : 1;
   const old = l.map(y => y.v);
@@ -22039,6 +22074,13 @@ function effDmg(p, tw) {
     cd++;
     L.push(['Toxic', 'Target has Poison: Dmg +1 → ' + nd + '/' + cd]);
   }
+  const change = ([n, a, b]) => {
+    const old = nd + '/' + cd;
+    nd -= a;
+    cd -= b;
+    L.push([n, `${b && a ? 'Dmg' : b ? 'Critical Dmg' : 'Normal Dmg'} inflicts ${Math.abs(a || b)} ${(a || b) > 0 ? 'less' : 'more'}: ${old} → ${nd}/${cd}`]);
+  };
+  rDmgUp(tw).forEach(change);
   if (O.red4) {
     const a = nd,
       b = cd;
@@ -22056,12 +22098,7 @@ function effDmg(p, tw) {
     if (c && cd >= v) cd--;
     L.push([n, t + old + ' → ' + nd + '/' + cd]);
   });
-  hookL('dmg', p, tw, nd, cd).forEach(([n, a, b]) => {
-    const old = nd + '/' + cd;
-    nd -= a;
-    cd -= b;
-    L.push([n, `${b && a ? 'Dmg' : b ? 'Critical Dmg' : 'Normal Dmg'} inflicts ${Math.abs(a || b)} ${(a || b) > 0 ? 'less' : 'more'}: ${old} → ${nd}/${cd}`]);
-  });
+  hookL('dmg', p, tw, nd, cd).forEach(change);
   if (tw && nXeno() && (nd >= 4 || cd >= 4)) {
     const a = nd,
       b = cd;
@@ -39289,8 +39326,9 @@ addTeam('hernkyn-yaegir', {
   },
   OPSQ: {
     'Stalwart Defence': {
-      t: 'Which operative shoots? It is visible to and within 6" of the operative that was charged, and not within control range of an enemy operative itself.',
+      t: 'Which operative shoots? It is visible to and within 6" of the operative that was charged, and not within control range of an enemy operative itself. With a Conceal order only those with a Silent weapon.',
       max: 1,
+      if: (s, o) => o.order === 'E' || /^(hyri|hytr|hybl)$/.test(o.tpl),
       do: (s, o) => {
         const a = g().act;
         tmFree(s, o, 'Stalwart Defence', { foe: [a.s, a.id] });
@@ -39316,8 +39354,8 @@ addTeam('hernkyn-yaegir', {
     { n: 'Pan Spectral Visor', m: 's', r: 'a', op: ['hytr'], key: 'hy6', kn: 'Pan Spectral Visor', ask: 'the target is within 6"', fx: { wr: { seekl: 1 }, noobs: 1 } },
     { n: 'Tracker', m: 's', r: 'a', op: ['hytr'], if: c => !!c.x && c.x.st === 'X', key: 'hy6', kn: 'Pan Spectral Visor', ask: 'the target is within 6"', fx: { wr: { pun: 1 } } },
     { n: 'Tracker', m: 'f', r: 'a', op: ['hytr'], if: c => !!c.x && c.x.st === 'X', fx: { wr: { pun: 1 } } },
-    { n: 'No Kin Left Behind', m: 's', r: 'a', if: c => !!(g().hyF || [])[c.s], vars: HYNK() },
-    { n: 'No Kin Left Behind', m: 'f', r: 'ad', if: c => !!(g().hyF || [])[c.s], vars: HYNK() },
+    { key: 'hynk', n: 'No Kin Left Behind', m: 's', r: 'a', if: c => !!(g().hyF || [])[c.s], vars: HYNK() },
+    { key: 'hynk', n: 'No Kin Left Behind', m: 'f', r: 'ad', if: c => !!(g().hyF || [])[c.s], vars: HYNK() },
     {
       n: 'Stabilised Bolt Shells',
       m: 's',

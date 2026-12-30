@@ -212,6 +212,13 @@ function effDmg(p, tw) {
     cd++;
     L.push(['Toxic', 'Target has Poison: Dmg +1 → ' + nd + '/' + cd]);
   }
+  const change = ([n, a, b]) => {
+    const old = nd + '/' + cd;
+    nd -= a;
+    cd -= b;
+    L.push([n, `${b && a ? 'Dmg' : b ? 'Critical Dmg' : 'Normal Dmg'} inflicts ${Math.abs(a || b)} ${(a || b) > 0 ? 'less' : 'more'}: ${old} → ${nd}/${cd}`]);
+  };
+  rDmgUp(tw).forEach(change);
   if (O.red4) {
     const a = nd,
       b = cd;
@@ -229,12 +236,7 @@ function effDmg(p, tw) {
     if (c && cd >= v) cd--;
     L.push([n, t + old + ' → ' + nd + '/' + cd]);
   });
-  hookL('dmg', p, tw, nd, cd).forEach(([n, a, b]) => {
-    const old = nd + '/' + cd;
-    nd -= a;
-    cd -= b;
-    L.push([n, `${b && a ? 'Dmg' : b ? 'Critical Dmg' : 'Normal Dmg'} inflicts ${Math.abs(a || b)} ${(a || b) > 0 ? 'less' : 'more'}: ${old} → ${nd}/${cd}`]);
-  });
+  hookL('dmg', p, tw, nd, cd).forEach(change);
   if (tw && nXeno() && (nd >= 4 || cd >= 4)) {
     const a = nd,
       b = cd;
