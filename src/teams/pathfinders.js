@@ -97,6 +97,7 @@ addTeam('pathfinders', {
     { k: 'pfpu', n: 'Pulse Accelerator', t: 'Until its next activation, other Pathfinders within 3" that shoot with a pulse weapon have Lethal 5+ and Severe.', sym: 'atom', col: '#7fd8ff', on: 'own', c: 'A', kw: 'ta|pathfinders|pfpa|0', get: (s, o) => (lstE(s, 'pfpu') === o.id ? 1 : 0) },
     eqTok('pfto', 'Target Analysis Optic', 'eye', '#7fd8ff'),
     eqTok('pfpt', 'Photon Grenade', 'star', '#fff3a0'),
+    { k: 'pfhi', n: 'High-intensity Markerlight', t: 'Used once or twice in this Turning Point.', sym: 'aim', col: '#7fd8ff', on: 'own', used: 1, c: 'E', get: (s, o) => tpN(s, 'pfhi') && teamTok(s, o) },
     eqTok('pfou', 'Orbital Survey Uplink', 'radio', '#7fd8ff'),
   ],
   PLOYX: {
@@ -267,7 +268,6 @@ addTeam('pathfinders', {
     { n: 'Suppressing Fire', m: 's', r: 'd', ploy: 1, ask: 'it is not the closest valid target (Pathfinders with a Conceal order or obscured do not count)', fx: { norr: 1 } },
     { n: 'Bonded', m: 's', r: 'a', ploy: 1, if: c => pfPair(c), ask: 'it is within 3" of another operative (no DRONE)', fx: { wr: { acc: 1 } } },
     { n: 'Bonded', m: 'f', r: 'd', ploy: 1, if: () => !!dFx('pfb'), fx: { wr: { acc: 1 } } },
-    { n: 'Take Cover', m: 's', r: 'd', ploy: 1, if: () => dkCov(), fx: { sv: 1 } },
     { n: 'Point-Blank Fusillade', m: 'f', r: 'd', fp: 'atk', fx: c => (c.o && c.o.st === 'R' && c.o.order === 'E' && PFPULSE.test(c.w.n || '') ? { noblk: 1, first: 1 } : { noblk: 1 }) },
   ],
   gambits: [

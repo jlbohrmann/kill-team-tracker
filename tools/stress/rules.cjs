@@ -97,6 +97,7 @@ function weapon(row) {
      firstResolve          the defender resolves the first attack dice (Subterranean Horror)
      acid                  D6 for each attack dice that inflicts damage on it in a fight: 5+ = 1 damage to the enemy operative
      oneMore               two or more fails: discard one, another one is a normal success
+     foeHit +1             in a fight: Hit stat of the enemy operative worse (Grav-inhibitor)
      onlySix               results below 6 are never critical successes (Tilting Shields, for the opponent's dice)
    when it is attacked:
      save -1               Save stat better                       crit5            saves of 5+ are critical
@@ -346,6 +347,9 @@ function resistance(def, v) {
 
 /* ---------- a fight, step by step ---------- */
 function fightStart(s, q) {
+  /* a rule that makes the Hit stat of the enemy operative worse (Grav-inhibitor) */
+  const worse = (x, y) => (has(y, 'foeHit') ? Object.assign({}, x, { mods: x.mods.concat({ hit: total(y, 'foeHit') }) }) : x);
+  s = Object.assign({}, s, { att: worse(s.att, s.def), def: worse(s.def, s.att) });
   q = q || {};
   const rot = i => has(i ? s.att : s.def, 'minusThree');
   const side = i => {

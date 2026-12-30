@@ -2,8 +2,13 @@
  "team": "xv26-stealth-battlesuits",
  "source": "https://wahapedia.ru/kill-team3/kill-teams/xv26-stealth-battlesuits/",
  "updated": "October 2026",
- "size": 0,
- "pick": [],
+ "size": 7,
+ "pick": [
+  [1, ["XV26 Shas'Vre"]],
+  [1, ["MV75 Marker Drone"]],
+  [1, ["MV15 Gun Drone"]],
+  [4, ["XV26 Designator", "XV26 Infiltrator", "XV26 Liberator", "XV26 Lodestar", "XV26 Neutraliser"]]
+ ],
  "most": {"XV26 Infiltrator": 99},
  "tokens": [
   "Photon Grenade Launcher token",

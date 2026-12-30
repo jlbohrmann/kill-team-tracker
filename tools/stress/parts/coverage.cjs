@@ -11,6 +11,9 @@ const { EFFECTS, ALWAYS } = require('../effects.cjs'),
   { norm } = require('../duel.cjs');
 
 const TEXT = {
+  pathfinders: {
+    'Supporting Fire': 'control range on the table; the text of the ploy in the dice helper',
+  },
   'hearthkyn-salvager': { 'Climbing Rigs': 'movement on the table; the text of the equipment' },
   'brood-brother': { Pervasive: 'climbing on the table; a note in every activation', 'Cult Icon': 'control of markers, decided on the table; the text on the datacard' },
   'canoptek-circle': {
@@ -82,6 +85,7 @@ const TEXT = {
 };
 /* official token -> its name in the tracker, when it is another one */
 const TOKENS = {
+  pathfinders: { 'Markerlight tokens (Values 1 & 2)': 'Markerlight', 'Medic token': 'Medic!' },
   'hearthkyn-salvager': { 'Grudge tokens (Values 1 & 2)': 'Grudge', 'Utility Grenade marker': 'Utility Grenade Marker 1' },
   'hernkyn-yaegir': { 'Resourceful points (Values 1 & 2)': 'Resourceful points', 'HY-Pex Mine marker': 'Minefield Marker 1', 'Minefield marker': 'Minefield Marker 1' },
   'brood-brother': { 'Crossfire Tokens (Values 1 & 2)': 'Crossfire', 'Medic Token': 'Medic!' },
@@ -143,7 +147,8 @@ module.exports = {
       one(x.key, x.name, f ? f.fac.concat(f.ploys, f.eq, f.ops.flatMap(o => (o.ab || []).concat(o.act || []))).map(r => r[0]) : x.fac.concat(x.ploys.map(p => p[0]), x.eq, x.ops.flatMap(o => o.ab.concat(o.act))), HOW.team);
       if (!f) return;
       const have = x.tokens.map(y => y.n).concat(x.markers, x.once); // equipment once per Turning Point is marked as used in its tab
-      f.tokens.filter(n => n !== 'Skytorch marker').forEach(n => { // it only marks the old place while the operative is moved
+      /* tokens that only remind of something: the old place while the operative is moved, an ability that is always on, who takes the shot */
+      f.tokens.filter(n => !/^(Skytorch marker|Multi-dimensional token|Saviour Protocols tokens)$/.test(n)).forEach(n => {
         const alias = (TOKENS[x.key] || {})[n];
         t.check(have.some(y => same(y, alias || n)), 'tokens.missing', `${x.name}: the official ${/marker/i.test(n) ? 'marker' : 'token'} "${n}" cannot be shown`, n);
       });

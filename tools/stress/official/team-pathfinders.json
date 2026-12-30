@@ -2,12 +2,12 @@
  "team": "pathfinders",
  "source": "https://wahapedia.ru/kill-team3/kill-teams/pathfinders/",
  "updated": "December 2026",
- "size": 11,
+ "size": 12,
  "pick": [
+  [1, ["Shas'ui Pathfinder"]],
   [
    11,
    [
-    "Shas'ui Pathfinder",
     "Shas'la Pathfinder",
     "Blooded Pathfinder",
     "Drone Controller Pathfinder",
@@ -26,7 +26,7 @@
    ]
   ]
  ],
- "most": {},
+ "most": {"Shas'la Pathfinder": 99, "Weapons Expert Pathfinder": 2},
  "tokens": [
   "Markerlight tokens (Values 1 & 2)",
   "Saviour Protocols tokens",
