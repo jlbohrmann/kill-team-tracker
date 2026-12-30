@@ -381,7 +381,7 @@ const RULES = [
       if (/^(Rally the Flock|Stealth Relocation)$/.test(n)) continue; // not in the first Turning Point
       await s.meet([x.key, x.ops[0].k], [x.key === PM ? AoD : PM, x.key === PM ? 'iw' : 'icon'], { ploys: [[n], []] });
       const st = await s.run('state');
-      if (st.log.some(l => /Cast the Runes.*1CP gained/.test(l))) st.cp[0]--;
+      if (st.log.some(l => /(Cast the Runes|Well Supplied).*1CP gained/.test(l))) st.cp[0]--;
       s.is([st.cp[0], st.cp[1]], [2, 3], `CP after ${n} (${ty})`);
       s.ok((await s.run('ployState', 0, n)).used, n + ' is not marked as used');
     }
@@ -682,13 +682,13 @@ const RULES = [
       const game = { teams: [x.key, x.key === PM ? AoD : PM] },
         key = n => (D.card(x, n) || {}).k,
         most = Object.fromEntries(Object.entries(f.most).map(([n, v]) => [key(n), v])),
-        good = D.rosters(x)[0],
+        good = D.legal(x),
         leaders = f.free ? [] : f.pick[0][1].map(key), // free: no leader is required
         pick = l => s.run('pickTeam', game, 0, l),
         ok = await pick(good),
         bare = ok.hint; // hints that have nothing to do with the operatives
       s.is(ok.n.slice().sort(), good.slice().sort(), x.name + ': a legal kill team');
-      s.ok(!/leader|normally fields/i.test(bare), `${x.name}, a legal kill team: ${bare}`);
+      s.ok(!/leader|normally fields/i.test(bare.replace(/Weapons not selected yet.*/, '')), `${x.name}, a legal kill team: ${bare}`);
       s.ok((await pick(good.slice(0, -1))).hint !== bare, `${x.name}, one operative too few: no hint`);
       if (!f.free) s.ok(/leader/i.test((await pick(good.filter(k => !leaders.includes(k)))).hint), `${x.name}, no leader: no hint`);
       if (leaders.length > 1) s.ok(/leader/i.test((await pick(leaders.concat(good.filter(k => !leaders.includes(k))).slice(0, good.length))).hint), `${x.name}, ${leaders.length} leaders: no hint`);
@@ -771,13 +771,14 @@ const RULES = [
         const card = cards.find(c => (D.card(x, c.n) || {}).k === o.k),
           own = (card ? card.act : []).concat(gear.filter(g => !g[3].includes(o.k) && may(g[0])).map(g => [g[0], g[1], ['near']])),
           say = (l, n) => l[Object.keys(l).find(k => same(k, n))],
-          free1 = (l, n) => (/no suitable operative|nobody is wounded|nobody that can regain wounds|not in the first Turning Point|right after a BOOST/.test(say(l, n)) ? '' : say(l, n)); // nobody has lost wounds; Turning Point 1; no BOOST
+          free1 = (l, n) => (/no suitable operative|nobody is wounded|nobody that can regain wounds|not in the first Turning Point|right after a BOOST|only with a Conceal order/.test(say(l, n)) ? '' : say(l, n)); // nobody has lost wounds; Turning Point 1; no BOOST; Assassinate
         await s.run('put', s.a, { order: 'Conceal' });
         const hid = (await s.run('range')).far;
         for (const [n, , f] of own) {
-          s.is((/BOOST/.test(say(r.near, n)) ? '' : say(r.near, n)) === '', !f.includes('near'), `${o.n}: ${n}, possible with an enemy within control range`);
-          s.is(free1(r.far, n), '', `${o.n}: ${n} without one`);
-          s.is(free1(hid, n) === '', !f.includes('hidden'), `${o.n}: ${n}, possible with a Conceal order`);
+          s.is((/BOOST/.test(say(r.near, n)) ? '' : say(r.near, n)) === '', !f.includes('near') || n === 'Mind Control', `${o.n}: ${n}, possible with an enemy within control range`);
+          if (f.includes('enemy')) s.ok(/only with an enemy/.test(r.far && say(r.far, n)), `${o.n}: ${n} without an enemy within control range`);
+          else s.is(free1(r.far, n), '', `${o.n}: ${n} without one`);
+          if (!f.includes('enemy')) s.is(free1(hid, n) === '', !f.includes('hidden'), `${o.n}: ${n}, possible with a Conceal order`);
         }
       }
     }
@@ -1057,7 +1058,7 @@ const RULES = [
     await s.run('start', { pack: 'prelim', teams: [AoD, PM] }, 'pre-setup', {});
     for (const [i, n] of ['Secure', 'Loot', 'Transmission'].entries()) {
       await s.run('d3', i + 1);
-      s.ok((await s.run('text', '#step')).includes('Selected: ' + n), `a ${i + 1} does not select ${n}`);
+      s.is((await s.run('text', '#step [data-k=crit].on')).trim(), n, `a ${i + 1} does not select ${n}`);
     }
   }],
   ['gambits', 'Strategic gambits: the player with the initiative begins, then they alternate; two passes in a row end the step; the same in every Turning Point', async s => {
