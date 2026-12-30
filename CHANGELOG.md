@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v63 (2026-12-30)
+- Artifact version: `1798626845-3df1`
+- Artifact SHA-256: `d9bb9be15b0d74d9…`
+- Preliminary Ops: Crit Op roll above the check boxes, Secure, Loot and Transmission as buttons; shorter check boxes; start CP explained at the first score cards; rules selected with the kill team (Commune, Chapter Tactics, Marks, Boons, custom bolt carbine) as buttons with their own info; topics of the Rules tab only link to Wahapedia; notes about checked stats and summaries removed
+
 ## v62 (2026-12-30)
 - Artifact version: `1798589634-c43b`
 - Artifact SHA-256: `755f3c6598d41599…`

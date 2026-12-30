@@ -81,7 +81,6 @@ function nStep(st) {
             ? 'Select datacards for the sentry NPOs'
             : 'Select NPO datacards, all from the same faction' + (nNemNPO() ? ' as the NEMESIS NPO' : ''),
           "Up to 4 equipment options, each only once, in total (not per player). NPOs don't get equipment",
-          'Together you gain 2CP, the NPOs none (already entered)',
         ]);
       } else
         L = (
@@ -90,8 +89,8 @@ function nStep(st) {
                 'Each player creates a Nemesis from the same faction as their kill team',
                 'Select the remaining operatives in secret (fewer as per the table), then reveal simultaneously',
               ]
-            : ['Select operatives in secret according to the selection rules, then reveal simultaneously']
-        ).concat(['Select up to 4 equipment options in secret, each only once, then reveal', 'Each player gains 2CP (already entered)']);
+            : ['Select operatives according to the selection rules']
+        ).concat(['Select up to 4 equipment options']);
       return { h: 'Operatives & equipment', b: ck(L) };
     }
     case 'pre-deploy': {

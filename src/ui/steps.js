@@ -7,6 +7,11 @@ function ck(items) {
 function sideBtns(act, cur, label) {
   return `<div class="seg" role="group">${[0, 1].map(s => `<button data-a="${act}" data-s="${s}" class="${cur === s ? 'on' : ''}">${esc(pname(s))}</button>`).join('')}</div>`;
 }
+/* the Crit Op of the Preliminary Ops: a D3, rolled in the app or tapped after a real dice */
+const critRoll = () =>
+  `<div class="box"><h3>Crit Op${S.cfg.crit ? ib(opKey(S.cfg.crit), S.cfg.crit + ' reveal') : ib('g|crit', 'Explain Crit Op')}</h3><div class="row"><button class="pri" data-a="d3" data-k="crit">🎲 Roll D3</button><span class="sm mut">or select the result of a real dice:</span></div><div class="seg" role="group" aria-label="Crit Op">${PK()
+    .crit.map(([n], i) => `<button data-a="d3" data-k="crit" data-v="${i + 1}" class="${S.cfg.crit === n ? 'on' : ''}" aria-pressed="${S.cfg.crit === n}">${esc(n)}</button>`)
+    .join('')}</div><p class="hint">The player with the initiative rolls: ${PK().crit.map(([n], i) => `${i + 1} ${esc(n)}`).join(', ')}.</p></div>`;
 const NEXTTXT = {
   'pre-setup': ['Select operatives', 'Hidden selection, equipment, Tac Op'],
   'pre-select': ['Set up', 'Place equipment, set up operatives in the drop zone'],
@@ -53,14 +58,12 @@ function renderStep() {
               `<p>Preliminary Ops from the Core Book: set up the killzone <b>${esc(KZ[C.kz].n)}</b>. First the initiative is determined; it sets the order of the following steps.</p>` +
               iniBox +
               mapStep() +
+              critRoll() +
               ck([
                 'Set up the terrain' + (effLay() ? ' as shown on the map' : ''),
-                'Crit Op: the player with the initiative rolls a D3: 1 Secure, 2 Loot, 3 Transmission. Selected: <b>' +
-                  esc(cr || 'not yet decided') +
-                  '</b>',
+                'Determine the Crit Op' + (cr ? ': <b>' + esc(cr) + '</b>' : ''),
                 effLay() ? 'Put the objective markers where the map shows them' : 'Objective markers: the player without the initiative places one on the centreline, more than 2" from neutral killzone edges. Then one per player, the player with the initiative first: wholly within different territories, within 3" of the centreline, more than 5" from other markers and more than 2" from neutral killzone edges',
-              ]) +
-              d3Html('<b>Crit Op</b>', 'crit');
+              ]);
           } else
             b =
               `<p>Set up the killzone <b>${esc(KZ[C.kz].n)}</b>.</p>` +
@@ -73,7 +76,6 @@ function renderStep() {
       case 'pre-select':
         h = P.tac && !pve() ? 'Operatives, equipment and Tac Op' : 'Operatives & equipment';
         b =
-          `<p>Both players start with <b>2CP</b> (already entered).</p>` +
           ck(
             pve()
               ? [
@@ -83,9 +85,9 @@ function renderStep() {
                   'Optional: set up equipment for the NPOs from the equipment pack (e.g. barricades) where it makes sense',
                 ]
               : [
-                  "Select operatives in secret according to your team's selection rules, then reveal simultaneously",
-                  'Select up to 4 equipment options in secret, each only once, then reveal simultaneously',
-                ].concat(P.tac ? ["Select a Tac Op in secret from one of your team's archetypes"] : []),
+                  'Select operatives according to the selection rules',
+                  'Select up to 4 equipment options',
+                ].concat(P.tac ? ['Select a Tac Op from your archetypes'] : []),
           );
         if (!pve() && P.scout) b += `<p class="hint">In ${esc(P.n)}, the Scouting step follows after setting up.</p>`;
         break;

@@ -662,7 +662,6 @@ function opInfo(pk, n) {
     if (X.n) h += `<p class="hint">${esc(X.n)}</p>`;
   } else {
     h += c ? `<p>${esc(c[1])}</p>` : `<p><b>Victory points:</b> ${esc(tc[3])}</p>`;
-    h += `<p class="hint">Summary. You'll find the full text on your card from ${esc(P.n)}.</p>`;
   }
   h += `<p class="hint">Each player scores no more than 6VP from one op.</p>${srcLine(pk)}`;
   return { t: n, s: c ? `Crit Op · ${esc(P.n)}` : `Tac Op · ${esc(tc[0])} · ${esc(P.n)}`, h };

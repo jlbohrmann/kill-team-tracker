@@ -182,23 +182,23 @@ function renderPloy() {
 function renderRules() {
   const kz = KZ[S.cfg.kz],
     el = $('p-rules');
-  /* each topic ends with its source */
+  /* each topic ends with the link to its place on the second website; the official documents are named in the boxes of the search results (Herbert, 30 Dec 2026) */
   el.innerHTML = srcOn(true, () =>
     `<input type="search" id="rq" placeholder="Search rules, abilities, equipment …" aria-label="Search the rules" value="${esc(RQ)}"><p class="hint" id="rq0" hidden>Nothing found.</p><div id="rqk" hidden></div>
- <h3>Sequence of a battle</h3><p>Four Turning Points (TP). Each TP has a Strategy phase and a Firefight phase, both in full and in this order.</p>${srcLine('core')}
- <h3>Strategy phase</h3><ul><li><b>Initiative:</b> roll-off, the winner decides. Tie: the player who didn't have it in the previous TP. The player with the initiative activates first.</li><li><b>Ready:</b> TP1 +1CP each. Then +1CP with the initiative, +2CP without. Ready all operatives.</li><li><b>Gambits:</b> alternating from the initiative until both pass in succession. Each gambit once per TP.</li></ul>${srcLine('core:#Strategy-Phase')}
- <h3>Firefight phase</h3><ul><li>Alternate activating one ready operative, starting with the initiative.</li><li><b>Order:</b> Engage (everything allowed, can counteract) or Conceal (no Shoot, no Charge, not a valid target while in cover).</li><li><b>Actions:</b> AP up to the APL, no action twice per activation. Then expended.</li><li><b>Counteract:</b> if one side has no ready operatives left, each turn it can have one expended operative with an Engage order perform a 1AP action for free (not Guard, max. 2" of movement, once per TP).</li></ul>${srcLine('core:#Firefight-Phase')}
+ <h3>Sequence of a battle</h3><p>Four Turning Points (TP). Each TP has a Strategy phase and a Firefight phase, both in full and in this order.</p>${srcWeb('core')}
+ <h3>Strategy phase</h3><ul><li><b>Initiative:</b> roll-off, the winner decides. Tie: the player who didn't have it in the previous TP. The player with the initiative activates first.</li><li><b>Ready:</b> TP1 +1CP each. Then +1CP with the initiative, +2CP without. Ready all operatives.</li><li><b>Gambits:</b> alternating from the initiative until both pass in succession. Each gambit once per TP.</li></ul>${srcWeb('core:#Strategy-Phase')}
+ <h3>Firefight phase</h3><ul><li>Alternate activating one ready operative, starting with the initiative.</li><li><b>Order:</b> Engage (everything allowed, can counteract) or Conceal (no Shoot, no Charge, not a valid target while in cover).</li><li><b>Actions:</b> AP up to the APL, no action twice per activation. Then expended.</li><li><b>Counteract:</b> if one side has no ready operatives left, each turn it can have one expended operative with an Engage order perform a 1AP action for free (not Guard, max. 2" of movement, once per TP).</li></ul>${srcWeb('core:#Firefight-Phase')}
  <h3>Actions</h3><ul>${actList()
    .map(([k, n, c]) => `<li><b>${esc(n)}</b> (${c}AP)</li>`)
    .join(
      '',
-   )}</ul><p class="hint">Reposition: up to Move. Dash: up to 3", no climbing. Fall Back (2AP): move out of control range. Charge: Move +2", must finish within control range. Shoot: not within enemy control range. Fight: enemy operative within control range, both roll, alternate strike or block.</p>${srcLine('core:#Actions')}
- <h3>Wounds</h3><p>Below half its wounds, an operative is <b>injured</b>: −2" Move, weapons' Hit stat worsened by 1. Incapacitated at 0 wounds.</p>${srcLine('core:#Damage')}
- <h3>Ploys</h3><p>Ploys usually cost 1CP and can be used once per TP. Command Re-roll (1CP, Firefight): re-roll one attack or defence dice, any number of times per TP.</p>${srcLine('core:#Ploys')}
+   )}</ul><p class="hint">Reposition: up to Move. Dash: up to 3", no climbing. Fall Back (2AP): move out of control range. Charge: Move +2", must finish within control range. Shoot: not within enemy control range. Fight: enemy operative within control range, both roll, alternate strike or block.</p>${srcWeb('core:#Actions')}
+ <h3>Wounds</h3><p>Below half its wounds, an operative is <b>injured</b>: −2" Move, weapons' Hit stat worsened by 1. Incapacitated at 0 wounds.</p>${srcWeb('core:#Damage')}
+ <h3>Ploys</h3><p>Ploys usually cost 1CP and can be used once per TP. Command Re-roll (1CP, Firefight): re-roll one attack or defence dice, any number of times per TP.</p>${srcWeb('core:#Ploys')}
  ${teamRulesHtml()}
- <h3>Killzone ${esc(kz.n)}</h3><p>${esc(kz.d)}</p><ul>${kz.rules.map(r => `<li><b>${esc(r[0])}:</b> ${esc(r[1])}</li>`).join('')}</ul>${srcLine(S.cfg.kz)}
- <h3>Terrain traits</h3><ul>${TRAITS.map(t => `<li><b>${t[0]}:</b> ${esc(t[1])}</li>`).join('')}</ul>${srcLine('core:killzones/')}
- ${nem() ? nRulesHtml() : ''}${cpve() ? `<h3>NPO rules (Joint Ops)</h3><ul><li>NPOs always pass during gambits.</li><li>NPOs counteract according to their behaviour; if no action fits, they pass.</li><li>The battle ends as soon as the mission is won or lost, not after four TPs.</li><li>They always choose the option that is worst for the players, otherwise random.</li><li>Brawler: ${esc(BEH.B.ord)} ${esc(BEH.B.acts.join(' → '))}</li><li>Marksman: ${esc(BEH.M.ord)} ${esc(BEH.M.acts.join(' → '))}</li></ul>${srcLine('joint')}` : ''}`);
+ <h3>Killzone ${esc(kz.n)}</h3><p>${esc(kz.d)}</p><ul>${kz.rules.map(r => `<li><b>${esc(r[0])}:</b> ${esc(r[1])}</li>`).join('')}</ul>${srcWeb(S.cfg.kz)}
+ <h3>Terrain traits</h3><ul>${TRAITS.map(t => `<li><b>${t[0]}:</b> ${esc(t[1])}</li>`).join('')}</ul>${srcWeb('core:killzones/')}
+ ${nem() ? nRulesHtml() : ''}${cpve() ? `<h3>NPO rules (Joint Ops)</h3><ul><li>NPOs always pass during gambits.</li><li>NPOs counteract according to their behaviour; if no action fits, they pass.</li><li>The battle ends as soon as the mission is won or lost, not after four TPs.</li><li>They always choose the option that is worst for the players, otherwise random.</li><li>Brawler: ${esc(BEH.B.ord)} ${esc(BEH.B.acts.join(' → '))}</li><li>Marksman: ${esc(BEH.M.ord)} ${esc(BEH.M.acts.join(' → '))}</li></ul>${srcWeb('joint')}` : ''}`);
   /* one closed heading per topic */
   [...el.querySelectorAll(':scope > h3')].forEach(h => {
     const d = document.createElement('details'),

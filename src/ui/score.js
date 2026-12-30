@@ -55,7 +55,9 @@ function renderScore() {
   <div class="tm">${esc(tname(s))} ${G.init === s ? '<span class="ini">Initiative</span>' : ''}</div>
   ${iniCards}</div>`;
   };
-  el.innerHTML = P(0) + P(1);
+  /* explained once, when the score cards appear for the first time */
+  const note = G.step === 'pre-setup' ? `<p class="hint scn">VP and CP are counted here. ${pve() ? 'You start with <b>2CP</b>, the NPOs have none' : 'Each player starts with <b>2CP</b>'}: the app adds them in the next step.</p>` : '';
+  el.innerHTML = P(0) + P(1) + note;
 }
 function cardsHtml(s) {
   const c = g().cards[s];
