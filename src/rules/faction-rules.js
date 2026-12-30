@@ -141,7 +141,7 @@ function frNotes(side) {
 function abGren(side) {
   const d = D(),
     o = dOp(side);
-  return !side && d.mode === 'shoot' && !!o && !!GRENS[o.tpl] && /grenade/i.test(d.aw.n || '');
+  return !side && d.mode === 'shoot' && !!o && !!GRENS[o.tpl] && (GRENS[o.tpl] === 1 ? /grenade/i : GRENS[o.tpl]).test(d.aw.n || '');
 }
 function abBlight(p) {
   const d = D();

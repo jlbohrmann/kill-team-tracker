@@ -614,7 +614,7 @@ const dkCov = () => {
   const c = rvCover(condNow());
   return D().mode === 'shoot' && c.cover !== 'none' && !c.near2 && !rl(D().aw, 'sat');
 };
-const dkTakeCover = () => (FRM ? !!fm(1, 'tcov') : dkOn(1) && ployDice(1, 'death-korps', 'Take Cover')) && dkCov();
+const dkTakeCover = () => (FRM ? !!fm(1, 'tcov') : !noFac(1) && ['death-korps', 'pathfinders'].some(t => ployDice(1, t, 'Take Cover'))) && dkCov();
 /* the shooter is within 3" of the Spotter that has selected the target */
 const dkSpot = () => D().mode === 'shoot' && !FRM && dkOn(0) && dkHas(dOp(1), 'spot') && ((dOp(0) || {}).tpl === 'dksp' || !!dOpt(0).spt);
 const dkPrimer = side => dkOn(side) && dkOps(side ? D().ds : D().as).some(o => o.tpl === 'dkze') && ((dOp(side) || {}).tpl === 'dkze' || !!dOpt(side).prm);

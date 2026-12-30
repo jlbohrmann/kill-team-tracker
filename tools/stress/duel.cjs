@@ -8,19 +8,25 @@ const alwaysOn = x => {
   return { rules, mods: rules.map(r => r[1]) };
 };
 
-/* a complete kill team that contains these operatives: one leader, everybody else once, then those that may be taken more often */
+/* places of the kill team that these operatives take (some count as two or three, some as half a place) */
+const places = (team, l) => l.reduce((n, k) => n + ((team.ops.find(o => o.k === k) || {}).cnt || 1), 0);
+/* a complete kill team that contains these operatives: one leader, those that are always included, everybody else once, then those that
+   may be taken more often; two of an operative that counts as half a place */
 function roster(team, ops) {
   const size = team.size || 6,
     lead = team.ops.filter(o => o.lead).map(o => o.k),
-    rest = team.ops.filter(o => !o.lead),
-    l = ops.slice();
+    rest = team.ops.filter(o => !o.lead && o.must).concat(team.ops.filter(o => !o.lead && !o.must)),
+    l = ops.slice(),
+    fits = o => places(team, l) + Math.max(o.cnt || 1, 1) <= size,
+    add = o => l.push(...Array(o.cnt < 1 ? 2 : 1).fill(o.k));
   if (lead.length && !l.some(k => lead.includes(k))) l.push(lead[0]);
-  rest.forEach(o => l.length < size && !l.includes(o.k) && l.push(o.k));
-  for (let more = true; l.length < size && more; ) {
+  rest.forEach(o => o.cnt < 1 && l.filter(k => k === o.k).length === 1 && l.push(o.k));
+  rest.forEach(o => !l.includes(o.k) && fits(o) && add(o));
+  for (let more = true; more; ) {
     more = false;
     rest.forEach(o => {
-      if (l.length < size && l.filter(k => k === o.k).length < (o.most || 1)) {
-        l.push(o.k);
+      if (fits(o) && l.filter(k => k === o.k).length < (o.most || 1)) {
+        add(o);
         more = true;
       }
     });
@@ -31,12 +37,15 @@ function roster(team, ops) {
 function rosters(team) {
   const lead = team.ops.filter(o => o.lead).map(o => [o.k]),
     heads = lead.length ? lead : [[]],
+    must = team.ops.filter(o => !o.lead && o.must).map(o => o.k),
     out = [];
   let todo = team.ops.filter(o => !o.lead).map(o => o.k);
   for (let i = 0; i < heads.length || todo.length; i++) {
-    const l = roster(team, heads[i % heads.length].concat(todo.slice(0, (team.size || 6) - heads[0].length)));
-    todo = todo.filter(k => !l.includes(k));
-    out.push(l);
+    const l = heads[i % heads.length].concat(must);
+    todo.forEach(k => !l.includes(k) && places(team, l.concat(k)) <= (team.size || 6) && l.push(k));
+    const full = roster(team, l);
+    todo = todo.filter(k => !full.includes(k));
+    out.push(full);
   }
   return out;
 }
@@ -120,4 +129,4 @@ function card(x, name) {
   const short = n => norm(n).split(' ').filter(w => !norm(x.name + ' ' + x.key).split(' ').some(k => k.replace(/s$/, '') === w.replace(/s$/, ''))).join(' ');
   return x.ops.find(y => short(y.n) === short(name)) || x.ops.filter(y => short(name).endsWith(short(y.n)) || short(y.n).endsWith(short(name))).sort((p, q) => q.n.length - p.n.length)[0];
 }
-module.exports = { norm, card, roster, rosters, legal, spec, after, EFFECTS };
+module.exports = { norm, card, places, roster, rosters, legal, spec, after, EFFECTS };

@@ -25,7 +25,9 @@ const foeSides = (s, ctrl) => {
 const ready = s => g().ops[s].filter(o => !o.inc && !o.esc && o.st === 'R');
 /* Astartes and similar rules: this operative counteracts regardless of its order */
 const astAny = (s, o) => astartes(s) && (!tdOf(s).ast.op || tdOf(s).ast.op.includes(o.tpl)) && (!tdOf(s).ast.if || tdOf(s).ast.if(s, o));
-const caOK = s => g().ops[s].filter(o => !o.inc && !o.esc && !o.abv && !o.away && o.st === 'X' && (o.order === 'E' || astAny(s, o) || gorethirst(s)) && !o.ca);
+/* a rule of its team that allows this operative to counteract with a Conceal order: text for its card */
+const caAny = (s, o) => (o.order === 'C' && isTeamOp(o) && hook1('caAny', s, o)) || '';
+const caOK = s => g().ops[s].filter(o => !o.inc && !o.esc && !o.abv && !o.away && o.st === 'X' && (o.order === 'E' || astAny(s, o) || gorethirst(s) || caAny(s, o)) && !o.ca);
 /* Expendable Construct (noKill of the datacard): it does not count for the Kill Op, for the starting number, nor as an operative that escaped, survived or was lost */
 const noKO = (s, o) => s < 2 && isTeamOp(o) && !!(tplOf(s, o) || {}).noKill;
 const kills = s => g().ops[1 - s].filter(o => o.inc && !noKO(1 - s, o)).length;
@@ -283,7 +285,7 @@ function startAct(s, id, ca, quiet) {
     o.order = 'E';
     G.act.ok = 1;
   }
-  if (ca && o.order === 'C' && gorethirst(s) && !astAny(s, o)) {
+  if (ca && o.order === 'C' && gorethirst(s) && !astAny(s, o) && !caAny(s, o)) {
     o.order = 'E';
     G.act.gth = 1;
     G.gth = null;

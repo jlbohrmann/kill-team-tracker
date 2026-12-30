@@ -4,7 +4,7 @@
 const MEDK = { dkmd: { w: 1 }, phhe: { d3: 1 }, hsmd: { w: 1 }, bbmd: { w: 1 } };
 const medK = o => (o && MEDK[o.tpl] && MEDK[o.tpl].tok) || 'medic';
 function medAsk(s, o) {
-  const m = s < 2 && !gbNpo(s) && isTeamOp(o) && !o.mdNo && !MEDK[o.tpl] && ownOps(s).find(x => MEDK[x.tpl] && !tokUsed(x, medK(x)));
+  const m = s < 2 && !gbNpo(s) && isTeamOp(o) && !o.mdNo && !MEDK[o.tpl] && !isDrone(s, o) && ownOps(s).find(x => MEDK[x.tpl] && !tokUsed(x, medK(x)));
   if (!m) return false;
   const M = MEDK[m.tpl],
     d = M.d3;

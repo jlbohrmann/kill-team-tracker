@@ -321,7 +321,7 @@ function nSlot(sl) {
   if (sl === 1 && njo()) return G.nm === 'amb1' ? (ready(1).length ? 'pick' : null) : 'deck';
   if (nAct(sl)) return 'pick';
   const opp = sl === 0 ? 1 : 0;
-  if (nAct(opp) && caOK(sl).length) return 'ca';
+  if (nAct(opp) && (caOK(sl).length || hookS('caH', sl))) return 'ca';
   return null;
 }
 function nAdvance(first) {

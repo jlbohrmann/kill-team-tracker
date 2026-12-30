@@ -224,11 +224,11 @@ function fireHtml() {
         '<p class="hint">NPOs counteract according to their behaviour: an expended NPO with an Engage order performs the first suitable 1AP action. If none is possible, it passes.</p>';
     h += `<p><b style="color:${col(t)}">${esc(pname(t))}</b> has no ready operatives left, but the opponent does. <b>Counteract:</b> an expended operative with an Engage order can perform a 1AP action for free (not Guard, max. 2" of movement, once per TP per operative).</p>`;
     h += ok.length
-      ? `<div class="fcg">${ok.map(o => ffCard(t, o, actBtn(t, o, 'ca', 'Counteract'), o.order === 'C' && gorethirst(t) ? 'Gorethirst: changes to Engage; only Charge, Shoot or Fight.' : '')).join('')}</div>`
+      ? `<div class="fcg">${ok.map(o => ffCard(t, o, actBtn(t, o, 'ca', 'Counteract'), o.order === 'C' && gorethirst(t) ? 'Gorethirst: changes to Engage; only Charge, Shoot or Fight.' : caAny(t, o))).join('')}</div>`
       : `<p class="hint">No operative can counteract.</p>`;
     if (astartes(t) && ok.some(o => astAny(t, o))) h += `<p class="hint"><b>${esc(tdOf(t).ast.fgt ? 'Predatory Instincts' : tdOf(t).ast.n || 'Astartes')}:</b> ${tdOf(t).ast.op || tdOf(t).ast.if ? 'operatives with this rule' : 'your operatives'} can counteract regardless of their order.</p>`;
     if (!gbNpo(t) && S.cfg.p[t].ploys.some(x => caPloy(t, x))) h += `<div class="box"><h3>Firefight Ploys</h3>${ployBtns(t, 'F', x => caPloy(t, x))}</div>`;
-    h += pickPloys(t, 1);
+    h += pickPloys(t, 1) + hookS('caH', t);
     return h + `<div class="row" style="margin-top:8px"><button data-a="passca">Pass</button></div>`;
   }
   return h + actBox();

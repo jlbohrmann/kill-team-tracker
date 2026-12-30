@@ -97,6 +97,8 @@ function weapon(row) {
      firstResolve          the defender resolves the first attack dice (Subterranean Horror)
      acid                  D6 for each attack dice that inflicts damage on it in a fight: 5+ = 1 damage to the enemy operative
      oneMore               two or more fails: discard one, another one is a normal success
+     failDmg               in a fight: each fail that the opponent discards inflicts 1 damage on the enemy operative (Vicious Duellist)
+     foeHit +1             in a fight: Hit stat of the enemy operative worse (Grav-inhibitor)
      onlySix               results below 6 are never critical successes (Tilting Shields, for the opponent's dice)
    when it is attacked:
      save -1               Save stat better                       crit5            saves of 5+ are critical
@@ -123,6 +125,8 @@ function weapon(row) {
      critSavesOne          with a critical save, one failed save becomes a normal success (Fickle Fates)
      softPiercing          Piercing 1 counts as Piercing Crits 1 (Implacable);   resist {normal: 1} only for Normal Dmg
      lessCrit              one retained critical success of the attacker becomes normal
+     discardOne            the attacker discards one normal success, or a critical one, not cumulative with obscured (Holowave Countermeasures)
+     keepAll               (attacker) no success is discarded for an obscured target (Advanced Blacksun Filters)
      noCrits               all of them become normal, what they have caused stays (Sturdy)
      n2c 1                 (own attack dice) so many normal successes become critical       f2n   one fail becomes a normal success
      oneSave               with no more than one rolled success one failed save becomes a normal one (Wrought Defence)
@@ -142,7 +146,7 @@ function rulesOf(side, extraAccurate) {
     else if (k === 'lethal') r.lethal = r.lethal ? Math.min(r.lethal, v) : v;
     else r[k] = typeof v === 'number' && typeof r[k] === 'number' ? Math.max(r[k], v) : v;
   }));
-  r.accurate = acc.length > 1 ? 2 : acc[0] || 0;
+  r.accurate = acc.length > 1 ? Math.max(2, ...acc) : acc[0] || 0;
   if (side.assist > 0 && has(side, 'severeAssist')) r.severe = 1;
   return r;
 }
@@ -186,7 +190,7 @@ function attackDice(side, o, dice, q) {
     const all = C + N + A;
     C = 0;
     A = 0;
-    N = Math.max(0, all - 1);
+    N = Math.max(0, all - (has(side, 'keepAll') ? 0 : 1));
   } else if (C === 0) {
     if (r.severe && N + A > 0) {
       C = 1;
@@ -253,6 +257,8 @@ function shoot(s, q) {
     A.C--;
     A.N++;
   }
+  const hidden = (c.obscured || smoke || has(def, 'obscured')) && !has(att, 'noObscured');
+  if (has(def, 'discardOne') && !hidden) A.N > 0 ? A.N-- : A.C > 0 && A.C--;
   if (has(def, 'noCrits')) {
     A.N += A.C;
     A.C = 0;
@@ -346,6 +352,9 @@ function resistance(def, v) {
 
 /* ---------- a fight, step by step ---------- */
 function fightStart(s, q) {
+  /* a rule that makes the Hit stat of the enemy operative worse (Grav-inhibitor) */
+  const worse = (x, y) => (has(y, 'foeHit') ? Object.assign({}, x, { mods: x.mods.concat({ hit: total(y, 'foeHit') }) }) : x);
+  s = Object.assign({}, s, { att: worse(s.att, s.def), def: worse(s.def, s.att) });
   q = q || {};
   const rot = i => has(i ? s.att : s.def, 'minusThree');
   const side = i => {
@@ -356,11 +365,12 @@ function fightStart(s, q) {
   };
   const A = [side(0), side(1)],
     threes = i => (rot(i) ? (i ? s.dice.b : s.dice.a).slice(0, A[i].atk - A[i].auto).filter(v => v === 3).length : 0);
+  const fails = i => (has(i ? s.att : s.def, 'failDmg') ? A[i].F : 0);
   const begin = s.garrisoned || has(s.def, 'firstResolve') ? 1 : 0; // Garrisoned Stronghold: only the defender is in a stronghold, it resolves first
   const f = {
     s, q, A,
     tok: A.map(x => ({ c: x.C, n: x.N })),
-    left: [s.att.wounds - A[1].dev - threes(0), s.def.wounds - A[0].dev - threes(1)],
+    left: [s.att.wounds - A[1].dev - threes(0) - fails(0), s.def.wounds - A[0].dev - threes(1) - fails(1)],
     turn: begin, first: [true, true], shock: [true, true], ignored: [false, false], inflicted: [false, false], crit: [false, false], bs: false, done: false, start: true,
   };
   if (!open(f, begin)) f.turn = 1 - begin;

@@ -58,7 +58,7 @@ function LIB(o) {
       const t = TD[k];
       return {
         key: k, name: TEAM[k], size: t.size, cnt: t.cnt, arch: t.arch, fac: (t.fac || []).map(x => x[0]), ploys: t.ploys.map(x => [x[0], x[1]]), eq: t.eq.map(x => x[0]), xw: Object.values(t.xw || {}).map(row), once: t.eq.filter(x => (x[2] || {}).tp).map(x => x[0]),
-        ops: t.ops.map(o => ({ k: o.k, n: o.n, apl: o.apl, mv: o.mv, sv: o.sv, w: o.w, base: o.base, lead: !!o.lead, most: o.multi ? (o.multi > 1 ? o.multi : 99) : o.slots || 1, wp: o.wp.map(row), ab: o.ab.map(x => x[0]), act: (UACT[o.k] || []).map(x => x[1]) })),
+        ops: t.ops.map(o => ({ k: o.k, n: o.n, apl: o.apl, mv: o.mv, sv: o.sv, w: o.w, base: o.base, lead: !!o.lead, most: o.multi ? (o.multi > 1 ? o.multi : 99) : o.slots || 1, must: !!o.must, cnt: (t.cnt || {})[o.k] || ((t.half || []).includes(o.k) ? 0.5 : 1), wp: o.wp.map(row), ab: o.ab.map(x => x[0]), act: (UACT[o.k] || []).map(x => x[1]) })),
         tokens: (TOKT[k] || []).map(x => ({ k: x.k, n: x.n, on: x.on, lv: x.lv ? x.lv.length : 0, derived: !!x.get })), markers: (TMKT[k] || []).map(x => x.n),
       };
     }),
@@ -1186,6 +1186,15 @@ function LIB(o) {
     });
     render();
     return r;
+  };
+  /* the box of this rule in a guided attack is ticked, or the option with this text selected; false = it is not there */
+  T.tick = (name, option) => {
+    const l = $$('#step label').find(e => vis(e) && e.textContent.includes(name)),
+      e = l && l.querySelector(option ? 'select' : 'input[type=checkbox]');
+    if (!e) return false;
+    if (option) T.select(`#step [data-df="${e.dataset.df}"]`, [...e.options].find(o => o.textContent.includes(option)).value);
+    else if (!e.checked) e.click();
+    return true;
   };
   /* What the dice helper offers for a rule by name (a checkbox, a "Set ..." button, a button below the dice) is switched on.
      side = 0 attacker, 1 defender: only boxes of this side. Returns what was found. */
