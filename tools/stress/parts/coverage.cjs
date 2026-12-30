@@ -85,6 +85,7 @@ const TEXT = {
 };
 /* official token -> its name in the tracker, when it is another one */
 const TOKENS = {
+  'xv26-stealth-battlesuits': { 'Ambush marker': 'Ambush Marker', 'Homing Beacon marker': 'Homing Beacon Marker' },
   pathfinders: { 'Markerlight tokens (Values 1 & 2)': 'Markerlight', 'Medic token': 'Medic!' },
   'hearthkyn-salvager': { 'Grudge tokens (Values 1 & 2)': 'Grudge', 'Utility Grenade marker': 'Utility Grenade Marker 1' },
   'hernkyn-yaegir': { 'Resourceful points (Values 1 & 2)': 'Resourceful points', 'HY-Pex Mine marker': 'Minefield Marker 1', 'Minefield marker': 'Minefield Marker 1' },

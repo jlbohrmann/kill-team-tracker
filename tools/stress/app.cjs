@@ -1187,6 +1187,15 @@ function LIB(o) {
     render();
     return r;
   };
+  /* the box of this rule in a guided attack is ticked, or the option with this text selected; false = it is not there */
+  T.tick = (name, option) => {
+    const l = $$('#step label').find(e => vis(e) && e.textContent.includes(name)),
+      e = l && l.querySelector(option ? 'select' : 'input[type=checkbox]');
+    if (!e) return false;
+    if (option) T.select(`#step [data-df="${e.dataset.df}"]`, [...e.options].find(o => o.textContent.includes(option)).value);
+    else if (!e.checked) e.click();
+    return true;
+  };
   /* What the dice helper offers for a rule by name (a checkbox, a "Set ..." button, a button below the dice) is switched on.
      side = 0 attacker, 1 defender: only boxes of this side. Returns what was found. */
   T.help = (name, side) => {

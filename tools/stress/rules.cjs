@@ -124,6 +124,8 @@ function weapon(row) {
      critSavesOne          with a critical save, one failed save becomes a normal success (Fickle Fates)
      softPiercing          Piercing 1 counts as Piercing Crits 1 (Implacable);   resist {normal: 1} only for Normal Dmg
      lessCrit              one retained critical success of the attacker becomes normal
+     discardOne            the attacker discards one normal success, or a critical one, not cumulative with obscured (Holowave Countermeasures)
+     keepAll               (attacker) no success is discarded for an obscured target (Advanced Blacksun Filters)
      noCrits               all of them become normal, what they have caused stays (Sturdy)
      n2c 1                 (own attack dice) so many normal successes become critical       f2n   one fail becomes a normal success
      oneSave               with no more than one rolled success one failed save becomes a normal one (Wrought Defence)
@@ -143,7 +145,7 @@ function rulesOf(side, extraAccurate) {
     else if (k === 'lethal') r.lethal = r.lethal ? Math.min(r.lethal, v) : v;
     else r[k] = typeof v === 'number' && typeof r[k] === 'number' ? Math.max(r[k], v) : v;
   }));
-  r.accurate = acc.length > 1 ? 2 : acc[0] || 0;
+  r.accurate = acc.length > 1 ? Math.max(2, ...acc) : acc[0] || 0;
   if (side.assist > 0 && has(side, 'severeAssist')) r.severe = 1;
   return r;
 }
@@ -187,7 +189,7 @@ function attackDice(side, o, dice, q) {
     const all = C + N + A;
     C = 0;
     A = 0;
-    N = Math.max(0, all - 1);
+    N = Math.max(0, all - (has(side, 'keepAll') ? 0 : 1));
   } else if (C === 0) {
     if (r.severe && N + A > 0) {
       C = 1;
@@ -254,6 +256,8 @@ function shoot(s, q) {
     A.C--;
     A.N++;
   }
+  const hidden = (c.obscured || smoke || has(def, 'obscured')) && !has(att, 'noObscured');
+  if (has(def, 'discardOne') && !hidden) A.N > 0 ? A.N-- : A.C > 0 && A.C--;
   if (has(def, 'noCrits')) {
     A.N += A.C;
     A.C = 0;
