@@ -203,7 +203,7 @@ addTeam('wyrmblade', {
   },
   MOM: {
     'Slink into Darkness': { at: 'act', if: (a, o) => (a.ca || a.int ? NOCA : o.order !== 'E' ? 'Only with an Engage order' : tokUsed(o, 'wysl') ? 'Already used for this operative in this battle' : !a.acts.length ? 'At the end of its activation' : '') },
-    'Coiled Serpent': { at: 'atk', by: 'a', if: () => (!wyChg(g().act) ? 'Only after a change from Conceal to Engage' : wyAtks(g().act) !== 1 ? 'Only for its first Shoot or Fight action' : evalAtk(0, (D().res || { a: [] }).a).N ? '' : 'No normal success to change') },
+    'Coiled Serpent': { at: 'atk roll', by: 'a', if: () => (!wyChg(g().act) ? 'Only after a change from Conceal to Engage' : wyAtks(g().act) !== 1 ? 'Only for its first Shoot or Fight action' : evalAtk(0, (D().res || { a: [] }).a).N ? '' : 'No normal success to change') },
     'Unquestioning Loyalty': {
       at: 'target',
       by: 'd',
@@ -217,7 +217,7 @@ addTeam('wyrmblade', {
       get t() {
         return isT(D().ds, 'brood-brother') ? 'Another BROODGUARD operative (not the LEADER) visible to and within 3" of' : 'Another Neophyte (not the Leader) visible to and within 3" of';
       },
-      l: s => ownOps(s).filter(o => (isT(s, 'brood-brother') ? bbGuard(o) && !bbLead(s, o) : WYNE.includes(o.tpl) && o.tpl !== 'wyle')),
+      l: s => ownOps(s).filter(o => (isT(s, 'brood-brother') ? bbGuard(o) && !bbLead(s, o) && (!g().act.atk.bbV || o.tpl === 'bbve') : WYNE.includes(o.tpl) && o.tpl !== 'wyle')),
     },
   },
   FEX: {

@@ -141,8 +141,8 @@ function uaPickHtml(a, o) {
 const MOM = {};
 const momOf = (s, n) => (MOM[(S.cfg.p[s] || {}).team] || {})[n];
 /* A ploy for an attack names the faction keyword: the operative it is for must belong to the kill team (no Nemesis, no NPO) */
-const momFor = M => {
-  const o = dOp(M.by === 'a' ? 0 : M.by === 'd' ? 1 : atkVictimSide());
+const momFor = (M, s) => {
+  const o = dOp(M.by === 'a' ? 0 : M.by === 'd' ? 1 : M.by === 'e' ? (g().act.s === s ? 0 : 1) : atkVictimSide());
   return !o || isTeamOp(o);
 };
 const caPloy = (s, x) => (momOf(s, x.n) || {}).at === 'ca';
@@ -180,12 +180,12 @@ function ployWhen(s, x) {
     return M.if ? M.if(a, o) : '';
   }
   const t = a.atk;
-  if (!t || (M.by === 'a' && !own) || (M.by === 'd' && (own || D().ds !== s)) || (M.m && M.m !== (t.k === 'fgt' ? 'f' : 's'))) return w || 'During an attack';
-  if (!momFor(M)) return 'Not for a Nemesis';
+  if (!t || (M.by === 'a' && !own) || (M.by === 'd' && (own || D().ds !== s)) || (M.by === 'e' && !own && (D().ds !== s || t.k !== 'fgt')) || (M.m && M.m !== (t.k === 'fgt' ? 'f' : 's'))) return w || 'During an attack';
+  if (!momFor(M, s)) return 'Not for a Nemesis';
   /* resolved by hand in the Dice tab: the stage is not known */
   if (t.hand) return /^roll2$/.test(M.at) && M.if ? M.if(a, o) : '';
   if (!M.at.split(' ').includes(t.st)) return w || 'At another moment of the attack';
-  return M.if ? M.if(a, o) : '';
+  return M.if ? M.if(a, o, s) : '';
 }
 /* ---------- question "use it or pass?" at the right moment of an attack; one at a time ---------- */
 /* abilities that ignore the damage of one attack dice, once per battle: k = their box in the free dice helper (D().opt[side]),
@@ -219,7 +219,7 @@ function rxPloys(G, t) {
     );
 }
 /* the damage prompts only make sense for the side that suffers it */
-const rxFits = (s, n) => momFor(momOf(s, n)) && (!/res|strike/.test(momOf(s, n).at) || (s === atkVictim()) !== !!momOf(s, n).out);
+const rxFits = (s, n) => momFor(momOf(s, n), s) && (!/res|strike/.test(momOf(s, n).at) || (s === atkVictim()) !== !!momOf(s, n).out);
 function rxHtml() {
   const q = rxList()[0];
   if (!q) return '';

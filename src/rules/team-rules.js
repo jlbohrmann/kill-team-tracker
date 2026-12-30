@@ -8,7 +8,7 @@
              wr { weapon rule: value }, hit, atk (max = highest Atk with it), dmg [normal, critical] more, less [from this Dmg, less normal, less critical],
              noinj, nohit (changes of the Hit stat are ignored), only6 (of the enemy only results of 6 are critical), nc1 (one normal save if there is no cover save), fsl (Light terrain does not protect it with a Conceal order), rr [key, one | val | any], sv better Save, crit5, cov additional cover save (2: or a critical one instead), nosat, obs, noobs,
              n2c so many normal successes become critical ones, f2s one fail becomes a normal success, c2n the critical successes of the attacker become normal ones (shooting, what they caused stays),
-             f1n one failed save becomes a normal one with no more than one rolled success, hf1 one dice of the enemy inflicts half damage (minimum 2), ls1 one success of the enemy inflicts 1 less damage, noprc, prcm Piercing 1 lower, shl Piercing 1 as Piercing Crits 1, bl2 blocks cancel two successes, duel, bs block before the normal order,
+             f1n one failed save becomes a normal one with no more than one rolled success, hf1 one dice of the enemy inflicts half damage (minimum 2), ls1 one success of the enemy inflicts 1 less damage, cnt1 each normal success that the enemy resolves in a fight inflicts 1 damage on the enemy, fan6 like fan, but only with a successful D6 (rules/operative-abilities: abFanat), noprc, prcm Piercing 1 lower, shl Piercing 1 as Piercing Crits 1, bl2 blocks cancel two successes, duel, bs block before the normal order,
              l1 one normal success of the enemy inflicts 1 less damage in a fight, nohot the weapon loses Hot, drn [name, from this Normal Dmg, D6 needed, 'n'] 1 damage less on a D6, fs first strike of the attacker +1 (max. 7),
              first the defender resolves first, once then none of its other successes, norr1 the enemy cannot re-roll attack dice with a result of 1, f2n one failed save becomes a normal one if any save is critical, fan strike before it is removed, dbl second strike at once, agn another dice right after the first one, dodge, noass; for the enemy: fhit, fatk, norr no re-rolls of its attack dice, norrd of any dice, f6 its attack dice with a 6 are re-rolled once; nosl the weapon loses Seek Light }, t text instead of the automatic one }
              key: entries of the team with the same key share one box, kn = the name in it
@@ -103,6 +103,8 @@ function rNotes(side, o, w) {
     if (f.c2n) by.push('The critical successes of the attacker become normal ones');
     if (f.f1n) by.push('With no more than one rolled success, one failed save becomes a normal success');
     if (f.hf1) by.push('The first attack dice that inflicts damage is halved (rounding up, minimum 2)');
+    if (f.cnt1) by.push('Each normal success that the enemy resolves inflicts 1 damage on the enemy operative');
+    if (f.fan6) by.push('Incapacitated with successes left: a successful D6 allows one more strike');
     if (f.ls1) by.push('One success inflicts 1 less damage on it');
     if (f.f2n) by.push('With a critical save, one failed save becomes a normal success');
     if (f.l1) by.push('One normal success inflicts 1 less damage on it');
@@ -353,10 +355,11 @@ const freeAct = (a, k, n) => {
   a.acts[a.acts.length - 1][3] = 1;
 };
 /* Omni-scramblers: o.scr = number of activations its side still has to complete before it can be activated; the last ready operative always can */
-const scrWhy = (s, o) => (o.scr > 0 && o.st === 'R' && g().ops[s].some(x => x !== o && !x.inc && !x.esc && x.st === 'R' && !(x.scr > 0)) ? `Omni-scrambler: after ${o.scr} more activation${o.scr > 1 ? 's' : ''}` : '');
-const scrSet = (o, n) => {
+const scrWhy = (s, o) => (o.scr > 0 && o.st === 'R' && g().ops[s].some(x => x !== o && !x.inc && !x.esc && x.st === 'R' && !(x.scr > 0)) ? `${o.scrN || 'Omni-scrambler'}: after ${o.scr} more activation${o.scr > 1 ? 's' : ''}` : '');
+const scrSet = (o, n, by) => {
   o.scr = n;
-  return `Omni-scrambler: ${o.name} cannot be activated until ${n} other operative${n === 1 ? ' has' : 's have'} been activated.`;
+  o.scrN = by || '';
+  return `${by || 'Omni-scrambler'}: ${o.name} cannot be activated until ${n} other operative${n === 1 ? ' has' : 's have'} been activated.`;
 };
 /* a question of the Ready step with a dice (hook rd): { k, n, info, die, t, say(r), do(r), no = text of the button for not using it } */
 const rdDie = (s, e) => ({

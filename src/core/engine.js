@@ -16,7 +16,12 @@ const alive = s => (g() ? g().ops[s].filter(o => !o.inc && !o.esc) : []); // the
    or somewhere else because of a rule of its team: o.away = text where it is */
 const inKz = o => !o.inc && !o.res && !o.esc && !o.ug && !o.abv && !o.away;
 /* the sides that are enemies of s: the opponent, and a third side (nemesis missions); not the player ctrl who controls it right now */
-const foeSides = (s, ctrl) => [0, 1, 2].filter(x => x !== s && x !== ctrl && (g().ops[x] || []).length);
+const foeSides = (s, ctrl) => {
+  const A = g().act,
+    /* Mind Control: its own kill team are the enemies of this operative */
+    mc = A && A.mc && A.s === s && ctrl === A.mc[0];
+  return [0, 1, 2].filter(x => (mc || x !== s) && x !== ctrl && (g().ops[x] || []).length);
+};
 const ready = s => g().ops[s].filter(o => !o.inc && !o.esc && o.st === 'R');
 /* Astartes and similar rules: this operative counteracts regardless of its order */
 const astAny = (s, o) => astartes(s) && (!tdOf(s).ast.op || tdOf(s).ast.op.includes(o.tpl)) && (!tdOf(s).ast.if || tdOf(s).ast.if(s, o));

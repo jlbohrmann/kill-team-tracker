@@ -49,6 +49,13 @@ function eqCount(q) {
   const k = Object.keys(q).filter(x => q[x]);
   return k.filter(x => !['smoke', 'stun', 'frag', 'krak'].includes(x)).length + (q.smoke || q.stun ? 1 : 0) + (q.frag || q.krak ? 1 : 0);
 }
+/* faction equipment that excludes a universal one (no in its data): the option that was selected last stays */
+function eqExcl(i, k) {
+  const q = S.cfg.p[i].equip;
+  ((TD[S.cfg.p[i].team] || {}).eq || [])
+    .filter(e => (e[2] || {}).no && q['f:' + e[0]] && q[e[2].no])
+    .forEach(e => (q[k === e[2].no ? 'f:' + e[0] : e[2].no] = false));
+}
 function equipHtml(i) {
   const p = S.cfg.p[i];
   const n = eqCount(p.equip);

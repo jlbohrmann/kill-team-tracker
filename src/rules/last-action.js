@@ -61,7 +61,8 @@ function lastEnd() {
   G.act = I.act;
   S.dice = I.dice;
   /* a marker that it has placed with its free action needs no question */
-  G.pend = I.pend.filter(p => p.k !== 'carry' || p.n != o.id || (o.tok || {}).carry).concat(G.pend || []);
+  /* and there is only one free action before it is removed */
+  G.pend = I.pend.filter(p => !(p.k === 'last' && p.op == o.id && p.s === G.ops.findIndex(l => l.includes(o)))).filter(p => p.k !== 'carry' || p.n != o.id || (o.tok || {}).carry).concat(G.pend || []);
   const x = actOp();
   if (x && x.inc && !G.act.int) {
     log(x.name + ': the activation ends');

@@ -678,6 +678,7 @@ document.addEventListener('change', e => {
       break;
     case 'eq':
       C.p[i].equip[t.dataset.k] = t.checked;
+      eqExcl(i, t.dataset.k);
       break;
     case 'nlo':
     case 'lo': // stored by the input event: the second choice, the red frames and the note depend on it

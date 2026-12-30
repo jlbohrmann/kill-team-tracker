@@ -103,7 +103,7 @@ function loLegal(i) {
       if (num(k) < need) w.push([SSL.minOp(td.ops.find(o => o.k === k).n, num(k), need), 1]);
     });
   (td.grp || []).forEach(([l, n, t]) => sum(l.map(num)) > n && w.push([t, 0]));
-  if (td.legal) w.push(...td.legal(p.roster, own));
+  if (td.legal) w.push(...td.legal(p.roster, own, i));
   const x = p.roster.filter(r => !td.ops.some(o => o.k === r.tpl));
   if (x.length) w.push([SSL.noOp(x.map(r => r.name).join(', ')), 0]);
   /* options that the whole kill team can only have so many times */

@@ -1093,6 +1093,11 @@ function onDiceClick(a, t) {
         rem.push(cr[1]);
       }
       F.dmg[o] += dm;
+      /* Counterattack: a normal success of the enemy hurts the enemy */
+      if (t0.k === 'n' && rVal(o, 'cnt1')) {
+        F.dmg[s]++;
+        rem.push(`${rName(o, 'cnt1')}: 1 damage to ${nm[s]}.`);
+      }
       if (dm > 0 && rvAcid(o)) {
         const r = d6();
         if (r > 4) F.dmg[s]++;
@@ -1155,9 +1160,11 @@ function onDiceClick(a, t) {
         y = x && fSecond(F, s, F.tok[s][F.pick], +t.dataset.j);
       const b2 = y && !nBlock2(s) && hook1('block2', F, s);
       if (b2) (F.two = F.two || [0, 0])[s] = 1;
-      F.tok[s][F.pick].u = 1;
+      const tk0 = F.tok[s][F.pick];
+      tk0.u = 1;
       if (x) x.u = 1;
       if (y) y.x.u = 1;
+      if (tk0.k === 'n' && rVal(o, 'cnt1')) F.dmg[s]++;
       F.log.push(x ? { s, k: x.k === 'c' ? 'bc' : 'bn', t: y ? `${b2 || 'Shield'}: a ${y.x.k === 'c' ? 'critical' : 'normal'} success is blocked, too.` : '' } : fNames()[s] + ' uses a success to block nothing.');
       fNext(bs);
       break;

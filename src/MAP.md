@@ -22,7 +22,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | data/terrain-traits.js | 22 | KZ registry (filled by src/killzones/*) and terrain traits |
 | core/state.js | 93 | State S, save/load, undo history, helpers |
 | core/history.js | 160 | Undo (every step of the game) and redo (last 15 steps) |
-| core/engine.js | 357 | Game sequence: steps, activations, scoring helpers |
+| core/engine.js | 362 | Game sequence: steps, activations, scoring helpers |
 | core/rolls.js | 238 | Roll-offs (roll in the app or tap the winner), D3 rolls and quick rolls |
 | ui/hold.js | 74 | The page does not jump after a tap: what was tapped (or the nearest thing that is still there) stays at the same height of the screen |
 | ui/score.js | 68 | Header and score cards |
@@ -32,13 +32,13 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | ui/datacards.js | 80 | Order symbols, operative cards (Activate, active operative) and one-line operatives that open when tapped |
 | ui/activation.js | 519 | The fixed steps of an activation (start effects, order, control range, action, end), the moment of each Firefight Ploy, and what happens after every tap |
 | ui/ops.js | 614 | The screens of the Crit Ops and Tac Ops (rules/ops): mission action, gambit, Ready step, scoring by question; confirmation of the setup |
-| rules/action-limits.js | 198 | Which actions, orders and weapons are possible right now, with the reason if not |
+| rules/action-limits.js | 199 | Which actions, orders and weapons are possible right now, with the reason if not |
 | rules/joint.js | 150 | Games against NPOs: guided turn of an NPO, end of the battle, mission actions and escape of the Joint Ops |
-| rules/faction-rules.js | 422 | Chapter Tactics and other faction rules that change the game |
-| rules/operative-abilities.js | 671 | Abilities of single operatives |
-| rules/team-hooks.js | 105 | The moments at which the engine asks the rules of single kill teams (hooks in src/teams/*.js). New team with rules of this kind = hooks in its own file, nothing here |
-| rules/team-rules.js | 652 | What the rules of a kill team do, written as lists instead of code: changes to the dice, gambits, buttons and reminders in an activation, unique actions |
-| rules/last-action.js | 87 | The free action of an operative that was just incapacitated, before it is removed from the killzone |
+| rules/faction-rules.js | 424 | Chapter Tactics and other faction rules that change the game |
+| rules/operative-abilities.js | 683 | Abilities of single operatives |
+| rules/team-hooks.js | 107 | The moments at which the engine asks the rules of single kill teams (hooks in src/teams/*.js). New team with rules of this kind = hooks in its own file, nothing here |
+| rules/team-rules.js | 655 | What the rules of a kill team do, written as lists instead of code: changes to the dice, gambits, buttons and reminders in an activation, unique actions |
+| rules/last-action.js | 88 | The free action of an operative that was just incapacitated, before it is removed from the killzone |
 | rules/ops.js | 178 | Crit Ops and Tac Ops as data: mission actions, gambits, required choices, questions at the end of the Turning Point, VP |
 | rules/harm.js | 121 | What a rule does to operatives outside of an attack (Crushing Impact, Violent Demise, Flail, Poison Vents, Mines, the "Demise" ploys ...): one question for all of them |
 | rules/ploy-price.js | 84 | What a ploy costs, and the abilities that make it free or allow it at another moment |
@@ -76,9 +76,9 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | ui/side-panels.js | 303 | Operatives, scoring, ploys and rules tabs; objective marker states |
 | ui/loadouts.js | 130 | Weapon options of the operatives in the selection (table lo in src/teams), and does the kill team follow its selection rules? |
 | ui/npo-loadouts.js | 100 | Weapons of the NPOs: which datacard allows what (lo in NPOW, table NLO), how many of them can have a special weapon, the choice in the setup and for reinforcements |
-| ui/setup.js | 225 | Setup screen and master render |
-| core/events.js | 689 | Click and input handling |
-| dice/roller.js | 1318 | Dice roller: attack, defence, damage |
+| ui/setup.js | 232 | Setup screen and master render |
+| core/events.js | 690 | Click and input handling |
+| dice/roller.js | 1325 | Dice roller: attack, defence, damage |
 | dice/reroll.js | 269 | Re-rolls only through a rule that allows them: finds the available rules and the pop-up to choose one |
 | dice/attack.js | 386 | The guided attack inside an activation: target, attack dice, defence dice, damage (or a fight, one success at a time), one stage after the other |
 | dice/team-helpers.js | 279 | Team data in setup and dice roller |
@@ -114,6 +114,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | teams/hierotek-circle.js | 665 | Hierotek Circle: datacards, ploys, equipment; Living Metal and Reanimation Protocols (Ready step, markers), Magnify, lasting actions of the Crypteks, Interstitial Command (free action), Vision of Madness (question before an activation), Living Lightning, Dimensional Ambush |
 | teams/hearthkyn-salvager.js | 492 | Hearthkyn Salvagers: datacards, ploys, equipment; Grudge tokens, Eye of the Ancestors, Knux Smash, Utility Grenade, Beam, System Jam, Tactician and Pan Spectral Scan markers, free actions of The Ancestors Are Watching and Worth It |
 | teams/wyrmblade.js | 512 | Wyrmblade: datacards, ploys, equipment; operatives in hiding, Cult Ambush, Quicksilver Strike, Assassinate, Soulsight, Divert and Disappear, Explosive Traps |
+| teams/brood-brother.js | 567 | Brood Brothers: datacards, ploys, equipment; Crossfire tokens, Broodcoven (Magus, Primus, Patriarch: activated twice), Explosives, Jam, Mental Onslaught, Mind Control, Mastermind |
 | teams/hernkyn-yaegir.js | 462 | Hernkyn Yaegirs: datacards, ploys, equipment; Resourceful points, Dauntless Explorers, Wroughtlock Negotiation, Brazen Killer, Minefield markers, Fallen Kin marker, Bonds that Bind, Stalwart Defence |
 | core/boot.js | 37 | Start-up |
 | killzones/volkus.js | 53 | name, rules and actions, then every official map (one line per map). |

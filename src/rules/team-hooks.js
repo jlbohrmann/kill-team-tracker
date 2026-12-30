@@ -5,7 +5,7 @@
    d3(a, o, q, r) = true if it takes the result of this D3;   ployNo(s, ploy) = reason against a ploy beyond its moment and price;
    gambit(s) = box in the Gambit step;   active(a, o) = box in the activation;   deploy() = the battle begins;   start(a, o) = an activation or counteraction begins;
    click(k, button) = true if the button data-a="f:k" belongs to the team.
-   Set up and steps: setup() = box in the step Set up, setupWhy() = what is still missing there;   ini(s) = [name, hint] of a rule that re-rolls the own initiative dice once per battle;
+   Set up and steps: setup() = box in the step Set up, setupWhy() = what is still missing there;   ini(s) = [name, hint] of a rule that re-rolls the own initiative dice once per battle; or [name, hint, [[key, text, d => new result]], use(key)] with several ways;
    ready() = the Ready step begins;   tick(all) = an activation is completed (all: the Turning Point ends);   rd(s) = its questions [{k, s, n name, info, h(button) html, val(v) text, do(v) = the answer that is stored}];   endtp(), end() = the end of a Turning Point, of the battle;
    Activation: ask(a, o) = {w: reason, h: html, pre} a question before the next action (pre: even before the order);   foe(a, o) = buttons for the active operative of any team;
    actWhy(a, o, k) = reason against an action (k as in G.act.acts);   less(a, o, k, c) = [AP] of an action that costs another number;   twice(a, o, k) = it can be performed a second time;
@@ -24,7 +24,7 @@
    cond(c) = changed conditions of a shot;   hide() = [rule, reason] why it is no valid target;   noPrc() = rule that ignores Piercing;   saves(cs, cc, n) = {cs, cc, l} changed cover saves;
    dodge() = rule that ignores one Normal Dmg dice on a 5+;   block2(F, s) = rule with which a block cancels a second success;   again(F, s) = this side resolves another dice;
    fight(F, s) = html above the choice;   shot(att, o, as, ds, A, X, t) = the damage of a shot was applied;   fired(a, d, t) = an attack is over;   rrDone(k, grp, s, o) = a re-roll was used;
-   apl(a, o) = [[kind, name, change, how long]];   noApl(a, o) = changes that lower the APL stat are ignored;   fx(s, o) = effects for the list;   noMove(s) = rule that ignores the lower Move of injured ones;
+   apl(a, o) = [[kind, name, change, how long]];   noApl(a, o) = changes that lower the APL stat are ignored, noAplUp(a, o) those that raise it;   aplMax(a, o) = [most AP in this activation];   fx(s, o) = effects for the list;   noMove(s) = rule that ignores the lower Move of injured ones;
    fought(F, A0, D0) = the damage of a fight was applied;   sealX(s, side) = name of a rule that works like Purity Seals, if it can be used now, sealDo(s, on) = true if it notes the use itself;
    eqNo(k, o, side) = the once per Turning Point equipment k (rules/equipment-dice) is not for this operative;   caOrd(a, o) = condition for changing the order first when counteracting (text);
    wps(s, o) = further weapons right now, rows as in the datacard;   uas(s, o) = further unique actions right now: [[key, name]];
@@ -54,18 +54,20 @@ function iniRr() {
   return [0, 1]
     .map(s => [s, !gbNpo(s) && !(G.hs || [])[s] && hook1('ini', s)])
     .filter(x => x[1])
-    .map(([s, [n, t]]) => `<div class="row nwr" style="margin:8px 0"><button data-a="f:hs" data-s="${s}">${esc(pname(s))}: ${esc(n)}, re-roll the ${d[s]}</button>${nib(n, s)}</div>${t ? `<p class="hint">${t}</p>` : ''}`)
+    .map(([s, [n, t, L]]) => `<div class="row nwr" style="margin:8px 0">${(L || [['', 're-roll']]).map(([k, w]) => `<button data-a="f:hs" data-s="${s}" data-v="${k}">${esc(pname(s))}: ${esc(n)}, ${w} ${w === 're-roll' ? 'the' : 'to the'} ${d[s]}</button>`).join('')}${nib(n, s)}</div>${t ? `<p class="hint">${t}</p>` : ''}`)
     .join('');
 }
-function iniRrDo(s) {
+function iniRrDo(s, w) {
   const G = g(),
     x = iniRr() && !(G.hs || [])[s] && hook1('ini', s);
-  if (!x) return false;
+  const e = x && x[2] && x[2].find(y => y[0] === w);
+  if (!x || (x[2] && !e)) return false;
   push();
   const v = G.ro.d[s];
-  (G.hs = G.hs || [0, 0])[s] = 1;
-  G.ro.d[s] = d6();
-  log(`${pname(s)}: ${x[0]}, ${v} re-rolled → ${G.ro.d[s]}`);
+  if (e) x[3](w);
+  else (G.hs = G.hs || [0, 0])[s] = 1;
+  G.ro.d[s] = e ? e[2](v) : d6();
+  log(`${pname(s)}: ${x[0]}, ${v} ${e && e[1] !== 're-roll' ? e[1] : 're-rolled'} → ${G.ro.d[s]}`);
   if (G.rollWin != null) setRollWin(null);
   G.ro.c = null;
   roApply();
@@ -94,7 +96,7 @@ function tmEnd(a, o) {
   if (a.acts.some(x => x[0] === 'sht')) o.shB = 1;
 }
 const tmDeploy = () => (TMH.deploy || []).forEach(f => f());
-const tmClick = (k, t) => (k === 'hs' ? iniRrDo(+t.dataset.s) : !!hook1('click', k, t));
+const tmClick = (k, t) => (k === 'hs' ? iniRrDo(+t.dataset.s, t.dataset.v) : !!hook1('click', k, t));
 /* gambits of a team that can be used once per Turning Point, or once per battle (its own code decides) */
 const gmUsed = (s, k) => (((g().gm || [])[s] || {})[k] || 0) === g().tp;
 function gmUse(s, k) {

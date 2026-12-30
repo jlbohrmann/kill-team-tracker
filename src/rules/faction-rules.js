@@ -220,8 +220,10 @@ function frApl(a, o) {
   const n = aplBase(a, o);
   if (ctO(a.s, o, 'Resolute')) return n;
   /* core rules: never more than 1 above or below the normal APL */
-  const v = sum(aplFx(a, o).map(x => x[2]).filter(x => x > 0 || !hook1('noApl', a, o)));
-  return Math.max(0, n + Math.max(-1, Math.min(1, v)));
+  const v = sum(aplFx(a, o).map(x => x[2]).filter(x => (x > 0 ? !hook1('noAplUp', a, o) : !hook1('noApl', a, o))));
+  /* aplMax: a rule limits the AP of this activation (Alpha Predator) */
+  const m = a.id == o.id && g().act === a && hook1('aplMax', a, o);
+  return Math.max(0, Math.min(n + Math.max(-1, Math.min(1, v)), m ? m[0] : 99));
 }
 /* the APL stat before any changes; a rule can give it another one */
 const aplBase = (a, o) => hook1('aplB', a.s, o) || o.apl;

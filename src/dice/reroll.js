@@ -12,7 +12,7 @@ const rrSide = grp => (grp === 'a' ? 0 : 1);
 function rrPl(grp) {
   const s = rrSide(grp) ? D().ds : D().as,
     a = g() && g().act;
-  return s === 2 && a && a.s === 2 && a.ctrl != null ? a.ctrl : s;
+  return a && a.ctrl != null && ((s === 2 && a.s === 2) || (a.mc && !rrSide(grp))) ? a.ctrl : s;
 }
 /* the rule that forbids re-rolls of these dice: its name, or '' */
 function rrBlocked(grp) {
