@@ -3,8 +3,8 @@
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
 ## v64 (2026-12-30)
-- Artifact version: `1798627792-64fe`
-- Artifact SHA-256: `82af1237bac3d600…`
+- Artifact version: `1798628356-28ce`
+- Artifact SHA-256: `bb1466d5589dabf0…`
 - Selection: labels Classified and Legacy for every kill team, favourites with a star, weapons of kill teams and NPOs as buttons in the groups Ranged and Melee; weapon options of the Tempestor and the Servo-sentry corrected
 
 ## v63 (2026-12-30)
