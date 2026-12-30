@@ -141,6 +141,8 @@ function gearWps(s, t) {
       /* its datacard has a better weapon of this name (Tempestus dagger of the Precursor) */
       if (t && t.wp.some(y => y[0] === w[0] && y[1] === w[1])) return;
       if (own.includes(k)) L.push(w.concat({}));
+      /* only for these operatives */
+      if (w[7] && w[7].ops && !(t && w[7].ops.includes(t.k))) return;
       /* an eighth field in the data ({}) = no limit */
       else if (w[7] ? eqHas(s, k.slice(2)) : G && G.eq && G.eq[s] && G.eq[s][k] > 0) L.push(w[7] ? w : w.concat({ k: 'eq', n: k }));
     });

@@ -34,7 +34,7 @@ const lastOwn = (s, o) => {
   const a = g().act;
   return a && a.s === s && a.id == o.id ? a.acts.map(x => [x[0], 0, x[2], 1, x[4], 0, x[6]]) : [];
 };
-const lastNo = L => !L.no.length ? 'any 1AP action' : 'not ' + L.no.map(k => ACTN[k] || k).join(' or ');
+const lastNo = L => L.only ? L.only.map(k => (k === 'op' ? 'mission action' : ACTN[k] || k)).join(' or ') : !L.no.length ? 'any 1AP action' : 'not ' + L.no.map(k => ACTN[k] || k).join(' or ');
 const lastAsk = (p, i) => {
   const o = g().ops[p.s].find(x => x.id == p.op);
   return `<p class="sm" style="margin:0 0 6px">${esc(p.txt)}</p><div class="row"><button class="pri" data-a="f:pend" data-i="${i}">Perform the free action</button><button data-a="f:pendx" data-i="${i}">Remove ${esc(o.name)} now</button></div>`;

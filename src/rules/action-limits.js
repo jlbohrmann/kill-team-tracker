@@ -118,8 +118,9 @@ function actWhy(a, o, k, c, apl, twice) {
   if (a.gth && !/^(chg|sht|fgt)$/.test(k)) return 'Gorethirst: only Charge, Shoot or Fight';
   /* Hypersensory Hunter: after Burrow in the same activation */
   if (k === 'chg' && o.order === 'C' && !(o.tpl === 'rvtr' && a.bur) && !hook1('chgC', a, o)) return 'Conceal order';
+  /* a.chgD: its only Charge was a free one that still allows a Dash */
   /* a counteraction is no activation: these restrictions do not apply there, the ones of Heavy weapons do */
-  const p = (!a.ca || a.int) && Object.keys(EXCL).find(x => didAct(a, x) && EXCL[x].includes(k));
+  const p = (!a.ca || a.int) && Object.keys(EXCL).find(x => didAct(a, x) && EXCL[x].includes(k) && !(a.chgD && x === 'chg' && k === 'dash'));
   if (p) return 'not after ' + ACTN[p];
   if (a.hv && !a.noHv && /^(rep|dash|fb|chg)$/.test(k) && k !== a.hv) return 'not after shooting a Heavy weapon';
   if (k === 'sht') {
