@@ -306,7 +306,7 @@ addTeam('warpcoven', {
       per: 'battle',
       t: 'Once per battle: select another Boon of Tzeentch for the rest of the battle.',
       if: (a, o, s) => eqHas(s, 'Sorcerous Scrolls') && !a.int && !a.acts.length,
-      pick: (a, o, s) => wcList(o.tpl).filter(b => wcBn({ x: { bn: b } }) !== wcBn(o) && !wcSor(s).some(x => x !== o && wcBn(x) === wcBn({ x: { bn: b } }))).map(b => [b, b]),
+      pick: (a, o, s) => wcList(o.tpl).filter(b => wcBn({ x: { bn: b } }) !== wcBn(o) && !wcSor(s).some(x => x !== o && wcBn(x) === wcBn({ x: { bn: b } }))).map(b => [b, b, '', wcKey(b)]),
       do: (a, o, v) => {
         o.x = Object.assign({}, o.x, { bn: v });
         a.misCr = wcBn(o) === 'Mutant Appendage' ? 2 : 0;
@@ -326,7 +326,7 @@ addTeam('warpcoven', {
     { n: 'Capricious Plan', if: a => a.fin, t: 'the activation is over, no more actions.' },
   ],
   hooks: {
-    sel: i => (isT(i, 'warpcoven') ? xSel(i, 'bn', 'Boons of Tzeentch', r => wcList(r.tpl), WCSO, 'tf|warpcoven|0') : ''),
+    sel: i => (isT(i, 'warpcoven') ? xSel(i, 'bn', 'Boons of Tzeentch', r => wcList(r.tpl), WCSO, 'tf|warpcoven|0', b => ib(wcKey(b), b + ' explain')) : ''),
     cost: (a, k) => (k === 'wcbr' ? [0] : null),
     apl: (a, o) => (a && isWc(a.s) && a.id == o.id && !a.ca && WCRU.includes(o.tpl) && (a.wcau || !wcSor(a.s).length) ? [['A', 'Sorcerous Automata', -1, 'until the end of this activation']] : []),
     mvUp: (s, o) => (isWc(s) && ((WCTZ.includes(o.tpl) && wcHorn(s)) || wcBn(o) === 'Time-Walk') ? 1 : 0),
@@ -404,6 +404,8 @@ addTeam('warpcoven', {
    a.pair = activation of the second Tzaangor (Mutant Herd, core/engine: endAct);   a.wcau = no Sorcerer near;   a.fin = no more actions (Capricious Plan);   t.wcF[s] = number of the target for which a reserved dice was used */
 const isWc = s => isT(s, 'warpcoven');
 const wcBn = o => opX(o, 'bn').split(':')[0];
+/* pop-up of a Boon; Astral Bombardment is offered once for each ranged weapon */
+const wcKey = b => 'kw|wcb' + WCBN.findIndex(x => x[0] === b.split(':')[0]);
 const wcList = tpl => WCBN.flatMap(b => (b[0] === 'Astral Bombardment' && tpl === 'wcsw' ? [b[0] + ': Firestorm', b[0] + ': Mindburn'] : [b[0]]));
 const wcPsy = c => (c.w.x || []).includes('PSYCHIC');
 const wcSor = s => (g() ? ownOps(s).filter(o => WCSO.includes(o.tpl)) : []);

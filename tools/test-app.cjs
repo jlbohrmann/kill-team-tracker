@@ -171,7 +171,24 @@ const ok = (c, t) => { n++; if (!c) throw Error(t); };
   await shot('kz-open', '#kzinfo');
   await ev(`S.view = 'setup'; S.stab = 'gen'; render()`);
   await shot('setup-end', '#setup .nav');
+  /* ---- rules selected in the setup: a button and a text for each of them; the topics of the Rules tab only link to the second website ---- */
+  for (const t of ['vespid-stingwings', 'angel-of-death', 'legionary', 'warpcoven', 'phobos-strike-team']) {
+    await game('pvp');
+    await ev(`(() => { setTeam(0, '${t}'); S.cfg.p[0].roster = TD['${t}'].ops.slice(0, 9).map(o => ({ id: uid(), name: o.n, w: o.w, apl: o.apl, tpl: o.k })); S.view = 'setup'; S.stab = 'p0'; SS_OPEN = 0; render(); })()`);
+    ok(await ev(`(l => l.length > 3 && l.every(b => { const i = b.parentElement.querySelector('.ib'); return i && infoContent(i.dataset.k); }))([...document.querySelectorAll('#setup [data-a=frp]')])`), t + ': a rule without its text');
+    const b = p.locator('#setup [data-a=frp]').nth(1), on = () => b.getAttribute('aria-pressed'), v0 = await on();
+    await b.click(); ok((await on()) !== v0, t + ': the rule is not selected'); await b.click(); ok((await on()) === v0, t + ': the selection is not taken back');
+  }
+  await ev(`S.view = 'game'; S.tab = 'rules'; render()`);
+  ok(await ev(`(l => l.length > 6 && l.every(a => /wahapedia/.test(a.href)))([...document.querySelectorAll('#p-rules .rt .isrc a')])`), 'official document linked in a topic of the Rules tab');
+  /* ---- Preliminary Ops: Crit Op above the check boxes ---- */
+  await ev(`(() => { newCfg(); S.cfg.pack = 'prelim'; startGame(); render(); })()`);
+  ok(!(await ev('S.cfg.crit')) && (await p.locator('#step .seg [data-k=crit].on').count()) === 0, 'Crit Op selected before the roll');
+  await p.click('#step .seg [data-k=crit][data-v="2"]');
+  ok((await ev('S.cfg.crit')) === 'Loot' && /Loot/.test(await p.textContent('#step .seg [data-k=crit].on')), 'Crit Op not selected');
+  ok(await ev(`!!(document.querySelector('#step [data-k=crit]').compareDocumentPosition(document.querySelector('#step .ck')) & 4)`), 'Crit Op below the check boxes');
+  ok(await p.locator('#score .scn').count(), 'start CP not explained'); await ev(`enter('pre-select'); render()`); ok(!(await p.locator('#score .scn').count()), 'start CP explained twice');
   ok(!errs.length, errs.join('; '));
   await br.close();
-  console.log(`OK: ${n} checks (score by hand, named save, search, menu, killzone rules)`);
+  console.log(`OK: ${n} checks (score by hand, named save, search, menu, killzone rules, rules selected in the setup)`);
 })().catch(e => { console.log('FAILED ' + e.message); process.exit(1); });

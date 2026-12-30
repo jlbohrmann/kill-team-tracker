@@ -377,13 +377,12 @@ function frOptF(w) {
 function ctSel(i) {
   const p = S.cfg.p[i];
   if (!isT(i, 'angel-of-death')) return hookS('sel', i);
-  const o = v =>
-    `<option value="">Select …</option>${Object.keys(CTX)
-      .map(x => `<option ${v === x ? 'selected' : ''}>${esc(x)}</option>`)
-      .join('')}`;
+  const o = (k, n, info) =>
+    `<div role="group" aria-label="${n}"><h4 class="ask">${n}${info}</h4>${ruleSel(Object.keys(CTX).map(x => [x, ib('ctx|' + x, x + ' explain')]), p[k] || '', `data-fr="${k}" data-i="${i}"`)}</div>`,
+    all = ib('cts|' + i, 'Explain Chapter Tactics');
   const vet = ctVet(i),
     same = [p.ct1, p.ct2, vet && p.ctv].filter(Boolean);
-  return `<div class="fg" style="margin-top:8px"><label class="f">Primary Chapter Tactic<span class="selib"><select data-fr="ct1" data-i="${i}">${o(p.ct1)}</select>${ib('cts|' + i, 'Explain Chapter Tactics')}</span></label><label class="f">Secondary Chapter Tactic<span class="selib"><select data-fr="ct2" data-i="${i}">${o(p.ct2)}</select>${ib('cts|' + i, 'Explain Chapter Tactics')}</span></label>${vet ? `<label class="f">Chapter Veteran (Sergeant only)<span class="selib"><select data-fr="ctv" data-i="${i}">${o(p.ctv)}</select>${nib('Chapter Veteran', i)}</span></label>` : ''}</div>${new Set(same).size < same.length ? '<p class="hint">Select different Chapter Tactics: having the same one twice changes nothing.</p>' : ''}`;
+  return `${o('ct1', 'Primary Chapter Tactic', all)}${o('ct2', 'Secondary Chapter Tactic', all)}${vet ? o('ctv', 'Chapter Veteran (Sergeant only)', nib('Chapter Veteran', i)) : ''}${new Set(same).size < same.length ? '<p class="hint">Select different Chapter Tactics: having the same one twice changes nothing.</p>' : ''}`;
 }
 /* Chapter Veteran: the kill team has a Sergeant, who gets one more Chapter Tactic */
 const ctVet = i => isT(i, 'angel-of-death') && S.cfg.p[i].roster.some(r => /^(asg|isg)$/.test(r.tpl));
@@ -398,15 +397,18 @@ function frCtTxt(s) {
   const c = ctAct(s);
   return c.length ? ' (selected: ' + c.join(', ') + ')' : '';
 }
-function onFrField(t) {
+/* a rule selected with a button (ruleSel); the selected one again takes it back */
+const frPick = t => frSet(t, t.classList.contains('on') || t.classList.contains('sel') ? '' : t.dataset.v);
+const onFrField = t => frSet(t, t.value);
+function frSet(t, v) {
   const k = t.dataset.fr,
     C = S.cfg;
-  if (/^(ct[12v]|cmn|sx\w+)$/.test(k)) C.p[+t.dataset.i][k] = t.value;
+  if (/^(ct[12v]|cmn|sx\w+)$/.test(k)) C.p[+t.dataset.i][k] = v;
   /* y: = a choice of the whole kill team */
-  if (k.startsWith('y:')) C.p[+t.dataset.i].y = Object.assign({}, C.p[+t.dataset.i].y, { [k.slice(2)]: t.value });
+  if (k.startsWith('y:')) C.p[+t.dataset.i].y = Object.assign({}, C.p[+t.dataset.i].y, { [k.slice(2)]: v });
   if (k.startsWith('x:')) {
     const r = C.p[+t.dataset.i].roster[+t.dataset.j];
-    if (r) r.x = Object.assign({}, r.x, { [k.slice(2)]: t.value });
+    if (r) r.x = Object.assign({}, r.x, { [k.slice(2)]: v });
     saveLib(+t.dataset.i);
   }
   save();

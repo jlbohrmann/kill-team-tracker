@@ -129,6 +129,7 @@ document.addEventListener('click', e => {
       toTop();
       break;
     case 'rematch':
+      if (!pve() && !PK().tac) C.crit = ''; // rolled for each battle
       startGame();
       toTop();
       break;
@@ -462,6 +463,9 @@ document.addEventListener('click', e => {
       enter('end');
       break;
     /* setup */
+    case 'frp':
+      frPick(t);
+      return;
     case 'p0':
       p0Tap(+t.dataset.i, t.dataset.k);
       saveLib(+t.dataset.i);
@@ -641,6 +645,7 @@ document.addEventListener('change', e => {
         toast('Game mode changed: the game in progress has ended.');
       }
       C.mode = v;
+      C.crit = '';
       C.layout = '';
       break;
     case 'pack':

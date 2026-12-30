@@ -13,7 +13,7 @@
              key: entries of the team with the same key share one box, kn = the name in it
              per 'tp' | 'battle' | 'act' with k: used up as soon as such an attack begins;   vars [[value, label, fx, if(c)]] instead of fx: one of them is selected (or none), on(c, value) when the attack begins
              Without its own entry in FREEFX the free mode takes fx from here; x = name of the variant there.
-   gambits { k, n, op or if(s), tp [turning points], per 'tp' | 'battle', t text, lab, pick(s) = [[value, name, small text]], do(s, v) }
+   gambits { k, n, op or if(s), tp [turning points], per 'tp' | 'battle', t text, lab, pick(s) = [[value, name, small text, info key]], do(s, v) }
              die: 3 | 6 = then this dice is rolled, or entered from real dice: do(s, v, r);   cost = CP
    btns    buttons in an activation: { k, n, op, if(a, o), t, lab, pick(a, o), do(a, o, v, s, r) = text, die, per 'act' | 'tp' | 'battle' | 'op' (operative, battle), foe: 1 on the enemy's operatives }
    OPSQ    question with several operatives: name of the ploy that asks it (or key for opsAsk) : { t text, max or d3: 1 (up to D3), who 'foe' or own ones, if(s, o), do(s, o) = text }
@@ -215,6 +215,8 @@ function rqDie(e, s, t) {
   }
   return r === 'r' ? (e.die === 3 ? d3() : d6()) : +r;
 }
+/* a button to choose from, with the i of the rule it stands for (q = info key) */
+const pwI = (q, n, h) => (q ? `<span class="pw">${h}${ib(q, n + ' explain')}</span>` : h);
 function rGambit(s) {
   return gambL(s)
     .map(e => {
@@ -223,7 +225,7 @@ function rGambit(s) {
       if (gone) return '';
       if (!now && rqOn(e.k, s)) return rqHtml(e, s, 'gmb', rqOn(e.k, s));
       const P = !now && e.pick ? e.pick(s) : null,
-        b = (v, n, i) => `<button data-a="f:gmb" data-s="${s}" data-k="${e.k}" data-v="${esc(v)}">${esc(n)}${i ? `<i>${esc(i)}</i>` : ''}</button>`;
+        b = (v, n, i, q) => pwI(q, n, `<button data-a="f:gmb" data-s="${s}" data-k="${e.k}" data-v="${esc(v)}">${esc(n)}${i ? `<i>${esc(i)}</i>` : ''}</button>`);
       return `<div class="box"><h3>${esc(e.n)}${nib(e.n, s)}</h3>${now ? `<p class="sm">${esc(e.did ? rTxt(e.did, s) : 'Used in this Turning Point.')}</p>` : `<p class="sm">${esc((e.per === 'battle' ? 'Once per battle: ' : '') + rTxt(e.t, s))}</p>${P ? `<div class="acts">${P.map(x => b(...x)).join('') || '<span class="hint">Nobody to choose from.</span>'}</div>` : `<div class="row">${b('', e.lab)}</div>`}`}</div>`;
     })
     .join('');
@@ -233,7 +235,7 @@ const btnOk = (e, s, a, o) => (e.foe || !e.op || e.op.includes(o.tpl)) && !usedU
 function btnHtml(e, s, a, o) {
   if (rqOn(e.k, s)) return rqHtml(e, s, 'abt', rqOn(e.k, s));
   const P = e.pick ? e.pick(a, o, s) : null,
-    b = (v, n, i) => `<button data-a="f:abt" data-s="${s}" data-k="${e.k}" data-v="${esc(v)}">${esc(n)}${i ? `<i>${esc(i)}</i>` : ''}</button>`;
+    b = (v, n, i, q) => pwI(q, n, `<button data-a="f:abt" data-s="${s}" data-k="${e.k}" data-v="${esc(v)}">${esc(n)}${i ? `<i>${esc(i)}</i>` : ''}</button>`);
   if (P && !P.length) return '';
   const on = e.tog && (e.tog.on ? e.tog.on(a, o, s) : a[e.k]);
   if (e.tog) return `<div class="row nwr" style="margin:8px 0"><button data-a="f:abt" data-s="${s}" data-k="${e.k}" class="${on ? 'on' : ''}" aria-pressed="${!!on}">${on ? '✓ ' : ''}${esc(rTxt(e.lab, a, o, s))}</button>${nib(e.n, s)}</div>`;
@@ -424,10 +426,26 @@ function facOf(s, o) {
 }
 /* choices for single operatives in the setup, kept in the roster: r.x = { key: value } and o.x in the game */
 const opX = (o, k) => ((o && o.x) || {})[k] || '';
-function xSel(i, k, n, L, tpl, info) {
+/* rules that are selected in the setup or during a game, each with its text: OPTX[team][name] = [kind, text]; pop-up "opt|team|name" */
+const OPTX = {};
+const optKey = (t, n) => ((OPTX[t] || {})[n] ? `opt|${t}|${n}` : '');
+function optInfo(r) {
+  const x = (OPTX[r[1]] || {})[r[2]];
+  return x ? { t: r[2], s: esc(x[0]) + ' · ' + esc(TEAM[r[1]] || r[1]), h: `<p>${esc(x[1])}</p>${srcLinks(r[1])}` } : null;
+}
+/* One of several rules is selected: a button for each of them, with its own i. L = [[value, info button]], at = data of the field (data-fr ...), pill: small buttons in a row.
+   A tap on the selected one takes it back */
+const ruleSel = (L, cur, at, pill) =>
+  `<div class="${pill ? 'wr' : 'acts p0'}">${L.map(([v, inf]) => {
+    const on = v === cur,
+      b = `<button type="button" data-a="frp" ${at} data-v="${esc(v)}" class="${on ? (pill ? 'on' : 'sel') : ''}" aria-pressed="${on}">${esc(v)}</button>${inf}`;
+    return pill ? `<span class="wrp">${b}</span>` : `<span class="pw">${b}</span>`;
+  }).join('')}</div>`;
+/* inf(value) = the info button of one rule */
+function xSel(i, k, n, L, tpl, info, inf) {
   const R = S.cfg.p[i].roster.map((r, j) => [r, j]).filter(([r]) => !tpl || tpl.includes(r.tpl));
   return R.length
-    ? `<h3>${esc(n)}${ib(info, n + ' explain')}</h3><div class="los">${R.map(([r, j]) => `<div class="lo"><b>${esc(r.name)}</b><span class="row"><select data-fr="x:${k}" data-i="${i}" data-j="${j}" aria-label="${esc(r.name)}: ${esc(n)}" ${opX(r, k) ? '' : 'style="border-color:var(--redt)"'}><option value="">Select…</option>${(typeof L === 'function' ? L(r) : L).map(x => `<option ${opX(r, k) === x ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></span></div>`).join('')}</div>`
+    ? `<h3>${esc(n)}${ib(info, n + ' explain')}</h3><div class="los">${R.map(([r, j]) => `<div class="lo" role="group" aria-label="${esc(r.name)}: ${esc(n)}"><b>${esc(r.name)}${opX(r, k) ? '' : ' <span class="sm" style="color:var(--redt)">select one</span>'}</b>${ruleSel((typeof L === 'function' ? L(r) : L).map(x => [x, inf ? inf(x) : nib(x, i)]), opX(r, k), `data-fr="x:${k}" data-i="${i}" data-j="${j}"`, 1)}</div>`).join('')}</div>`
     : '';
 }
 /* ---------- a question with several operatives, one after the other: G.pend {k: 'tm', tq: 'ops', key, max, did [[id, text]]} ---------- */

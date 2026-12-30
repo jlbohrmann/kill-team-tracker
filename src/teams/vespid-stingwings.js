@@ -406,10 +406,11 @@ const VSMV = /^(rep|dash|fb|chg|ua:sky)$/;
 const vsMoved = a => !!a && a.acts.some(x => VSMV.test(x[0]));
 /* ---------- selection: Commune ---------- */
 const vsSel = i =>
-  `<label class="f" style="margin-top:8px"><span>Commune of the Strain Leader: Strategy Ploy for 0CP ${ib('ta|vespid-stingwings|0|1', 'Commune explain')}</span><select data-fr="cmn" data-i="${i}"><option value="">Select …</option>${TD['vespid-stingwings'].ploys
-    .filter(x => x[1] === 'S')
-    .map(x => `<option ${S.cfg.p[i].cmn === x[0] ? 'selected' : ''}>${esc(x[0])}</option>`)
-    .join('')}</select></label>`;
+  `<h4 class="ask">Commune of the Strain Leader: Strategy Ploy for 0CP ${ib('ta|vespid-stingwings|0|1', 'Commune explain')}</h4>${ruleSel(
+    TD['vespid-stingwings'].ploys.filter(x => x[1] === 'S').map(x => [x[0], ib('tp|vespid-stingwings|' + x[0], x[0] + ' explain')]),
+    S.cfg.p[i].cmn,
+    `data-fr="cmn" data-i="${i}"`,
+  )}`;
 const vsWays = (s, x) => (isVs(s) && x.t === 'S' && S.cfg.p[s].cmn === x.n && !freeP(s, x) && alive(s).some(o => o.tpl === 'vssl' && inKz(o)) ? [{ k: 'cmn', n: x.n + ': Commune (Strain Leader not within enemy control range)', c: 0 }] : []);
 /* ---------- Ready step: D3 points, +1 with the Oversight Drone ---------- */
 function vsRd(s) {
