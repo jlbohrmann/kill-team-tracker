@@ -19,7 +19,7 @@ addTeam('tempestus-aquilons', {
         base: 28,
         lead: 1,
         must: 1,
-        lo: [[['Hot-shot laspistol', 'Power weapon'], ['Relic bolt pistol', 'Chainsword'], ['Hot-shot lascarbine', 'Fists']]],
+        lo: [[['Hot-shot laspistol'], ['Power weapon']], [['Relic bolt pistol'], ['Chainsword']], [['Hot-shot lascarbine'], ['Fists']]],
         wp: [
           AQC,
           AQP,
@@ -144,7 +144,7 @@ addTeam('tempestus-aquilons', {
         must: 1,
         solo: 1,
         machine: 1,
-        lo: [[['Flamer'], ['Grenade launcher'], ['Hot-shot volley gun']]],
+        lo: [[['Flamer', 'Grenade launcher', 'Hot-shot volley gun']]],
         wp: [
           ['Flamer', 'R', 4, 2, 3, 3, 'Range 8", Saturate, Torrent 2"'],
           ['Grenade launcher (frag)', 'R', 4, 4, 2, 4, 'Blast 2"'],

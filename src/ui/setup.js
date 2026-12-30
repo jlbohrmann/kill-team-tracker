@@ -1,22 +1,5 @@
 /* ui/setup: Setup screen and master render */
 /* ================= SETUP ================= */
-/* Kill team list, built from the registry: teams with stored data as rows under their faction, all others in one drop-down.
-   Once a team is chosen the list folds up to one row. New teams (also from KTX) appear by themselves. */
-const archChips = t => `<span class="arcs">${t.arch.map(a => `<span class="chip arc">${esc(a)}</span>`).join('')}</span>`;
-function teamSel(i) {
-  const p = S.cfg.p[i],
-    key = 'tl-' + i,
-    by = has => TEAMS.map(([g, l]) => [g, l.filter(x => !!TD[x[1]] === has)]).filter(x => x[1].length);
-  const row = ([n, k]) =>
-    `<button class="tlr${p.team === k ? ' on' : ''}" data-a="pickteam" data-i="${i}" data-k="${k}" aria-pressed="${p.team === k}"><span class="tln">${esc(n)}${TD[k].arch.length ? `<small>${esc(TD[k].arch.join(' · '))}</small>` : ''}</span>${TD[k].size ? `<span class="tlx">${TD[k].size} ${TD[k].half ? 'selections' : 'operatives'}</span>` : ''}</button>`;
-  const list = `${by(true)
-    .map(([g, l]) => `<h4>${esc(g)}</h4><div class="tlg">${l.map(row).join('')}</div>`)
-    .join('')}<label class="f">Team not in the list (you enter its operatives yourself)<select data-f="team" data-i="${i}"><option value="">Select…</option>${by(false)
-    .map(([g, l]) => `<optgroup label="${esc(g)}">${l.map(([n, k]) => `<option value="${k}" ${p.team === k ? 'selected' : ''}>${esc(n)}</option>`).join('')}</optgroup>`)
-    .join('')}<option value="custom" ${p.team === 'custom' ? 'selected' : ''}>Other / custom team</option></select></label>`;
-  if (!p.team) return `<div class="tl"><div class="tlh">Kill Team</div>${list}</div>`;
-  return `<details class="tl" data-k="${key}" ${OPEN.has(key) ? 'open' : ''}><summary><span class="tlh">Kill Team</span><b>${esc(TEAM[p.team] || 'Other / custom team')}${p.team === 'custom' ? '' : ib('su|team|' + i, 'About ' + TEAM[p.team])}</b><span class="tlx">Change</span></summary>${list}</details>${(TD[p.team] || { arch: [] }).arch.length ? `<div class="tla"><span class="tlh">Archetypes</span>${archChips(TD[p.team])}</div>` : ''}`;
-}
 /* Tac Ops of archetypes that the kill team does not have cannot be selected. Without stored archetypes all of them can */
 const archOf = i => ((TD[S.cfg.p[i].team] || {}).arch || []);
 const tacFits = (i, n) => {
@@ -109,16 +92,17 @@ function suInfo(r) {
     };
   if (r[1] === 'map') return { t: 'Maps', s: 'Killzone ' + esc(kz.n), h: mapNote() };
   if (r[1] === 'lo')
-    return { t: 'Selecting weapons', s: 'Setup', h: '<p>Some operatives carry weapons that you choose with the kill team. The lists only offer what the datacard allows; the second choice depends on the first one. In the battle the operative has exactly these weapons.</p><p>Without a choice the dice helper offers all its weapons, and the selection is marked as incomplete.</p>' };
+    return { t: 'Selecting weapons', s: 'Setup', h: '<p>Some operatives carry weapons that you choose with the kill team: one from <b>Ranged</b> and one from <b>Melee</b>. A button that shows both is a fixed combination of the datacard. In the battle the operative has exactly these weapons.</p><p>A weapon with a dashed frame does not go with the one selected now. Tapping it changes the other one. A second tap takes a weapon back.</p><p>Without a choice the dice helper offers all its weapons, and the selection is marked as incomplete.</p>' };
   if (r[1] === 'nlo')
-    return { t: 'Weapons of the NPOs', s: 'Setup', h: '<p>Each NPO has the weapons that its datacard allows. The list offers exactly these, and in the battle the NPO has only what you selected. Its behaviour changes with the weapon where the datacard says so.</p><p><b>1 in 3</b> or <b>1 in 5</b>: only so many NPOs with the same datacard can have a special weapon. The app counts complete groups, so 1 in 5 means one with five, two with ten. Reinforcements count together with all NPOs that were set up in this battle.</p><p>A selection above a limit gets a note. The game can start all the same.</p>' };
+    return { t: 'Weapons of the NPOs', s: 'Setup', h: '<p>Each NPO has the weapons that its datacard allows. The buttons offer exactly these, and in the battle the NPO has only what you selected. Its behaviour changes with the weapon where the datacard says so.</p><p><b>1 in 3</b> or <b>1 in 5</b>: only so many NPOs with the same datacard can have a special weapon. The app counts complete groups, so 1 in 5 means one with five, two with ten. Reinforcements count together with all NPOs that were set up in this battle.</p><p>A selection above a limit gets a note. The game can start all the same.</p>' };
   if (r[1] === 'npo') return { t: 'NPOs', s: 'Joint Ops', h: "<p>The total wounds of all NPOs cannot exceed the mission's cap. Brawlers rush into melee, Marksmen shoot from cover.</p><p>For a harder or easier game, the rules let you raise or lower the cap.</p>" };
   if (r[1] === 'pts') return { t: 'NPOs and points', s: 'Nemesis Joint Ops', h: '<p>NPOs that cost more than the points left cannot be added. Unspent points go into the reinforcement pool.</p><p>For a harder or easier game, start with one point more or less and add one point more or less for each reinforcement.</p>' };
+  if (r[1] === 'cls') return { t: 'Classified and Legacy', s: 'Kill Team', h: clsInfo() };
   if (r[1] === 'team' && p)
     return {
       t: tname(i),
       s: 'Kill Team',
-      h: `${td ? `${td.arch.length ? `<div class="tla"><span class="tlh">Archetypes</span>${archChips(td)}</div>` : ''}${td.about ? `<p>${esc(td.about)}</p>` : ''}${td.fac.length ? `<details class="fold" data-k="su-fac" ${OPEN.has('su-fac') ? 'open' : ''}><summary><b>Faction rules</b> (${td.fac.length})</summary>${facList(i)}</details>` : ''}` : '<p>No stats are stored for this team: enter its operatives yourself.</p>'}`,
+      h: `${clsOf(p.team) ? `<div class="tla">${clsChip(p.team)}${ib('su|cls', 'Explain ' + clsOf(p.team))}</div>` : ''}${td ? `${td.arch.length ? `<div class="tla"><span class="tlh">Archetypes</span>${archChips(td)}</div>` : ''}${td.about ? `<p>${esc(td.about)}</p>` : ''}${td.fac.length ? `<details class="fold" data-k="su-fac" ${OPEN.has('su-fac') ? 'open' : ''}><summary><b>Faction rules</b> (${td.fac.length})</summary>${facList(i)}</details>` : ''}` : '<p>No stats are stored for this team: enter its operatives yourself.</p>'}`,
     };
   if (r[1] === 'sel' && td)
     return { t: 'Selecting operatives', s: esc(tname(i)), h: `<p>${esc(td.sel)}</p><p>${td.ops.some(o => o.lead) ? '★ = leader. ' : ''}Tapping adds the operative with its stats, tapping a selected one again (or −) removes it. The i shows its datacard. If its datacard offers a choice of weapons, you select them below the list.</p><p class="hint">Rosters are remembered per team on this device.</p>` };
