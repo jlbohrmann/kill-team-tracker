@@ -25,7 +25,7 @@ function useOf(s, o, x) {
   const q = x[7],
     G = g();
   if (!G) return null;
-  if (q) return !q.k ? null : { k: q.k, s, n: q.n, left: q.k === 'eq' ? (G.eq[s] || {})[q.n] || 0 : onceLeft(s, q.n) ? 1 : 0 };
+  if (q) return !q.k ? null : { k: q.k, s, n: q.n, left: q.k === 'eq' ? (G.eq[s] || {})[q.n] || 0 : q.k === 'per' ? (onceTP(s, q.n) ? 0 : 1) : onceLeft(s, q.n) ? 1 : 0 };
   const n = limOf(x);
   return n && o ? { k: 'lim', s, n: x[0], id: o.id, left: Math.max(0, n - ((o.lim || {})[x[0]] || 0)) } : null;
 }

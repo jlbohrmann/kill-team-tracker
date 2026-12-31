@@ -404,11 +404,24 @@ function defPlan(A) {
   }
   /* nc1: only as long as there is no cover save */
   const ownN = nOn(1, 'doi') ? NALG.IMPERIUM[1] : cs + cc === 0 ? rName(1, 'nc1') : '',
-    own = n - cs - cc > 0 && ownN ? 1 : 0;
-  if (own) L.push([ownN, '1 defence dice is a normal success without rolling']);
-  return { n, cs, cc, own, roll: Math.max(0, n - cs - cc - own), L, valid, why, vimp, pr };
+    own0 = n - cs - cc > 0 && ownN ? 1 : 0,
+    /* as1: one more dice is retained without rolling it, in addition to a cover save (1 normal, 2 critical) */
+    a1 = n - cs - cc - own0 > 0 ? rVal(1, 'as1') : 0,
+    own = own0 + (a1 === 1 ? 1 : 0),
+    ownC = a1 > 1 ? 1 : 0;
+  if (own0) L.push([ownN, '1 defence dice is a normal success without rolling']);
+  if (a1) L.push([rName(1, 'as1'), `1 defence dice is a ${ownC ? 'critical' : 'normal'} success without rolling`]);
+  return { n, cs, cc, own, ownC, ownN: own0 ? ownN : '', own1: a1 ? rName(1, 'as1') : '', roll: Math.max(0, n - cs - cc - own - ownC), L, valid, why, vimp, pr };
+}
+/* weapons with Soulstrike: a save has to be equal to or less than the APL stat of the target (4 without one), 1 is critical, 6 always fails */
+function soulApl() {
+  if (!((D().aw || {}).x || []).includes('Soulstrike')) return 0;
+  const o = dOp(1);
+  return !o || !g() ? 2 : o.nem || !o.apl ? 4 : aplOf(D().ds, o);
 }
 function clsSave(v, sv, c5) {
+  const sl = soulApl();
+  if (sl) return v === 1 ? 'c' : v === 6 || v > sl ? 'f' : 'n';
   if (v === 1) return 'f';
   if (v === 6) return 'c';
   if (v >= sv) return c5 && v >= 5 ? 'c' : 'n';
@@ -434,7 +447,7 @@ function resolveShot(A, ds, P) {
   /* one result of 3 counts as a normal save */
   const n3v = rVal(1, 'n3'),
     n3 = n3v && ds.some((x, i) => (n3v === 'any' || x.v === (n3v > 1 ? n3v : 3)) && k[i] === 'f' && !cursed('d', x)) ? 1 : 0;
-  let CS = k.filter(x => x === 'c').length + P.cc,
+  let CS = k.filter(x => x === 'c').length + P.cc + (P.ownC || 0),
     NS = k.filter(x => x === 'n').length + P.cs + P.own + ind + f2 + w1 + n3;
   /* one save blocks more: a normal one like a critical one, a critical one twice */
   if (rVal(1, 'blk1')) CS ? CS++ : NS && (NS--, CS++);
@@ -475,7 +488,7 @@ function resolveShot(A, ds, P) {
   if (nn > 0) L.push(nn > 1 ? nn + ' normal saves block ' + nn + ' normal successes' : '1 normal save blocks 1 normal success');
   if (out[0] + out[1]) L.push(`Drag: ${[[out[0], 'critical'], [out[1], 'normal']].filter(x => x[0]).map(([n, k]) => n + ' ' + k).join(' and ')} success${out[0] + out[1] > 1 ? 'es' : ''} discarded`);
   const gone = Math.min(ig, best.remN),
-    ih = gone && igs[0] !== 'Rosarius' ? 1 : 0;
+    ih = gone && igs[0] !== rosNm() ? 1 : 0;
   igs.slice(0, gone).forEach(n => L.push(n + ': one Normal Dmg attack dice ignored'));
   /* Shielded takes the dice with the most damage: noC critical, noN normal */
   const noC = shd && best.remC && avg(cd, 1) === most(best.remC, best.remN) ? 1 : 0,
@@ -720,7 +733,7 @@ function shotParts() {
   const P = defPlan(A);
   const ds = R.d.slice(0, P.roll);
   const X = resolveShot(A, ds, P);
-  const auto = [...Array(P.cs)].map(() => ({ t: 'Cover save' })).concat([...Array(P.cc)].map(() => ({ t: 'Cover save', c: 1 })), P.own ? { t: NALG.IMPERIUM[1] } : []);
+  const auto = [...Array(P.cs)].map(() => ({ t: 'Cover save' })).concat([...Array(P.cc)].map(() => ({ t: 'Cover save', c: 1 })), P.ownN ? { t: P.ownN } : [], P.own1 ? { t: P.own1, c: P.ownC } : []);
   const after = +d.dW - X.dmg;
   const a =
     `<div class="res"><h4>Attack <span class="mut sm">Hit ${A.h}+</span></h4><div class="dice">${R.a.map((x, i) => dieHtml(x, A.k[i], 'a', i)).join('')}</div>${rrBar('a')}${eqBar('a')}${manHtml('a')}
@@ -828,7 +841,7 @@ function strikeDm(F, s, t) {
     fs = first && !s ? (dFx('sho') ? 1 : rVal(0, 'fs')) : 0,
     d1 = fs > 1 ? d0 + fs : fs ? Math.max(d0, Math.min(7, d0 + 1)) : d0,
     hf = first && d1 > 2 && (goryOn(o) ? 'Gory Tenacity' : rName(o, 'hf1')),
-    dm = (hf ? Math.max(2, Math.ceil(d1 / 2)) : d1) + (!s && t.k === 'c' ? +dFx('ven') || 0 : 0) + (t.k === 'c' && !F.log.some(x => x.s === s && x.k === 'c') ? +rVal(s, 'fc1') || 0 : 0);
+    dm = (hf ? Math.max(2, Math.ceil(d1 / 2)) : d1) + (!s && t.k === 'c' ? +dFx('ven') || 0 : 0) + (!F.log.some(x => x.s === s && x.k === t.k) ? +rVal(s, t.k === 'c' ? 'fc1' : 'fn1') || 0 : 0);
   if (t.k === 'n' && dm > 0 && dkBruiser(F, o)) return { dm: 0, ih: bruName(o) };
   if (dm > 0 && nOn(o, 'shd') && !(F.shd && F.shd[o])) return { dm: 0, ih: 'Shielded' };
   if (t.k === 'n' && dm > 0 && (dFx('ros') || [])[o] && !(F.ros && F.ros[o])) return { dm: 0, ih: rosNm() };

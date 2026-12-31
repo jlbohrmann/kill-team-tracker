@@ -145,7 +145,9 @@ function atkFlow() {
       continue;
     }
     if (t.st === 'strike') {
+      const sd = D().res.f.turn;
       onDiceClick('d-strike', { dataset: {}, quiet: 1 });
+      tmRun('struck', D().res.f, sd);
       t.st = 'fight';
       t.rx1 = {};
       continue;

@@ -12,7 +12,7 @@ const GXEN = {
   Balanced: [{ wr: { bal: 1 } }, 'Fleshmelded weapons have Balanced.'],
   Brutal: [{ wr: { bru: 1 } }, 'Fleshmelded weapons have Brutal.'],
   'Lethal 5+': [{ wr: { leth: 5 } }, 'Fleshmelded weapons have Lethal 5+.'],
-  Rending: [{ wr: { rend: 1 } }, 'Fleshmelded weapons have Rending.'],
+  Rending: [{ wr: { ren: 1 } }, 'Fleshmelded weapons have Rending.'],
 };
 OPTX['gellerpox-infected'] = Object.assign(Object.fromEntries(Object.entries(GXTC).map(([k, t]) => [k, ['Techno-Curse', t]])), Object.fromEntries(Object.entries(GXEN).map(([k, x]) => [k, ['Engineered', x[1]]])));
 const GXHU = ['gxvu', 'gxbl', 'gxfl', 'gxlu'], // NIGHTMARE HULK

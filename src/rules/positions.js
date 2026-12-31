@@ -72,7 +72,7 @@ function posSet(s, k, at, bs) {
 /* all operatives standing on the map: [{m: entry, M: thing}] */
 const posOn = () => [0, 1, 2].flatMap(s => posList(s).filter(x => x.o.at).map(x => ({ m: Object.assign({ s, k: x.k }, x.o.at), M: posM(s, x) })));
 /* the operative has moved, n = -1: it was taken back. Its place on the map is old until it is placed again */
-const POSMV = ['rep', 'dash', 'fb', 'chg', 'ua:das', 'ua:sky'];
+const POSMV = ['rep', 'dash', 'fb', 'chg', 'ua:das', 'ua:sky', 'ua:edsp', 'ua:edtu'];
 function posMove(o, n = 1) {
   if (!o || !o.at) return;
   const m = Math.max(0, (o.at.mv || 0) + n);

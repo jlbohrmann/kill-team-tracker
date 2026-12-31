@@ -108,7 +108,7 @@ Object.assign(HARM, {
 });
 
 /* the last action of this activation was a move */
-const justMoved = a => /^(rep|dash|fb|chg|free|ua:sky|ua:das)$/.test((a.acts[a.acts.length - 1] || [''])[0]);
+const justMoved = a => /^(rep|dash|fb|chg|free|ua:sky|ua:das|ua:edsp)$/.test((a.acts[a.acts.length - 1] || [''])[0]);
 const hwHtml = (a, o) =>
   justMoved(a)
     ? [0, 1]

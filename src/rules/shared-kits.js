@@ -209,3 +209,46 @@ const barrage = (tpl, A, B, t) => {
     },
   };
 };
+/* a rule that ignores the damage of one normal success: n name, k key, can(s, o) = it is available for this operative, use(s, o) = note that it was used, t text. Hooks react and click */
+const ignOne = (n, k, can, use, t) => ({
+  react: a => {
+    if (!/^(res|strike)$/.test(a.st)) return [];
+    const i = atkVictimSide(),
+      s = atkVictim(),
+      o = dOp(i);
+    return s < 2 && o && can(s, o) && !(dFx('ros') || [])[i] && atkNum('normal')
+      ? [{ s, n, h: `<h3>${esc(pname(s))}: use ${esc(n)}?${nib(n, s)}</h3><p class="sm">${esc(t || 'The damage of one normal success is ignored.')}</p><div class="row"><button class="pri" data-a="f:${k}" data-s="${s}" data-v="${i}">Use ${esc(n)}</button></div>` }]
+      : [];
+  },
+  click: (x, b) => {
+    const s = +b.dataset.s,
+      i = +b.dataset.v;
+    if (x !== k || !atkNow() || !dOp(i) || !can(s, dOp(i))) return false;
+    push();
+    use(s, dOp(i));
+    const f = (D().fx = D().fx || {});
+    f.ros = (f.ros || [0, 0]).slice();
+    f.ros[i] = 1;
+    f.rosN = n;
+    return true;
+  },
+});
+/* it has performed an action with a move in this Turning Point (o.mvT, noted by the hook did below) */
+const mvdTp = o => !!o && o.mvT === g().tp;
+(TMH.did = TMH.did || []).push((a, o, k) => {
+  if (POSMV.includes(k)) o.mvT = g().tp;
+});
+/* the rule Rifles: no Charge, Fall Back or Reposition in this activation, and no counteraction */
+const rifleOk = c => !!c.a && !c.a.ca && !c.a.int && !['chg', 'fb', 'rep'].some(k => didAct(c.a, k));
+/* none of the attack dice of this shot is a critical success (also while the dice are being worked out, therefore the lock) */
+let ncBusy = 0;
+function noCrit() {
+  const R = D().res;
+  if (ncBusy || !R || !R.a) return false;
+  ncBusy = 1;
+  try {
+    return !evalAtk(0, R.a).crit;
+  } finally {
+    ncBusy = 0;
+  }
+}
