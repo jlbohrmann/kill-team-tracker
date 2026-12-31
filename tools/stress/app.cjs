@@ -1371,7 +1371,7 @@ function LIB(o) {
   };
   /* ---------- what a player sees without tapping ---------- */
   /* every text, tooltip and label on the visible page, one entry per element */
-  T.glance = async () => {
+  const onScreen = async () => {
     /* the tracker makes keywords tappable a moment after drawing */
     for (let i = 0; i < 3; i++) await new Promise(r => requestAnimationFrame(() => setTimeout(r, 15)));
     return $$('#score *,#step *,#side *')
@@ -1382,6 +1382,16 @@ function LIB(o) {
       })
       .map(e => [...e.childNodes].filter(n => n.nodeType === 3).map(n => n.data.trim()).concat(e.getAttribute('title') || '', e.getAttribute('aria-label') || '').filter(Boolean).join(' | '))
       .filter(Boolean);
+  };
+  /* a phone shows either the game or one tool: both count, the tool is one tap on the bar at the bottom away */
+  T.glance = async () => {
+    const l = await onScreen();
+    if (typeof showTool !== 'function' || !narrow()) return l;
+    const was = TOOL;
+    showTool(!was);
+    const more = await onScreen();
+    showTool(was);
+    return l.concat(more);
   };
   /* every status that the tracker can store for an operative. on: 'own' = operatives of the team, 'foe' = enemy operatives of this team.
      New tokens and new reasons for APL −1 appear by themselves; single marks of an operative are listed in FLAG */

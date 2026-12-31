@@ -261,11 +261,23 @@ function evalAtk(side, dice) {
     C = 0;
     N = rVal(0, 'noobd') ? t : Math.max(0, t - 1);
   } else {
+    /* n2c = how many: each source adds its own (Grudge tokens). Before Rending and Punishing, which need a critical success, but after Severe */
+    const up = () =>
+      !tilt &&
+      rAll(side, 'n2c').forEach(([n, v]) => {
+        const x = Math.min(v, N);
+        if (!x) return;
+        N -= x;
+        C += x;
+        L.push([n, `${x} normal success${x > 1 ? 'es' : ''} → critical`]);
+      });
     if (rl(w, 'sev') && !tilt && C === 0 && N > 0) {
       N--;
       C++;
       L.push(['Severe', '1 normal success → critical']);
+      up();
     } else {
+      up();
       /* Severe excludes these two only when it has changed a dice */
       if (rl(w, 'ren') && !tilt && C > 0 && N > au) {
         N--;
@@ -278,15 +290,6 @@ function evalAtk(side, dice) {
         L.push(['Punishing', '1 fail → normal success']);
       }
     }
-    /* n2c = how many: each source adds its own (Grudge tokens) */
-    if (!tilt)
-      rAll(side, 'n2c').forEach(([n, v]) => {
-        const x = Math.min(v, N);
-        if (!x) return;
-        N -= x;
-        C += x;
-        L.push([n, `${x} normal success${x > 1 ? 'es' : ''} → critical`]);
-      });
   }
   /* what follows from retaining critical successes is settled before the defender changes one of them */
   const crit = C > 0,
@@ -476,8 +479,14 @@ function resolveShot(A, ds, P) {
   /* Wrought Defence: with no more than one rolled success one fail becomes a normal one */
   const w1 = rVal(1, 'f1n') && k.filter(x => x !== 'f').length < 2 && k.filter(x => x === 'f').length - ind > rot ? 1 : 0;
   /* one result of 3 counts as a normal save */
-  const n3v = rVal(1, 'n3'),
-    n3 = n3v && ds.some((x, i) => (n3v === 'any' || x.v === (n3v > 1 ? n3v : 3)) && k[i] === 'f' && !cursed('d', x)) ? 1 : 0;
+  const n3f = ds.filter((x, i) => k[i] === 'f' && !cursed('d', x)).map(x => x.v),
+    n3l = rAll(1, 'n3') // each source its own dice; those that need a certain result come first
+      .sort((x, y) => (x[1] === 'any') - (y[1] === 'any'))
+      .filter(([, v]) => {
+        const i = v === 'any' ? (n3f.length ? 0 : -1) : n3f.indexOf(v > 1 ? v : 3);
+        return i >= 0 && n3f.splice(i, 1);
+      }),
+    n3 = n3l.length;
   let CS = k.filter(x => x === 'c').length + P.cc + (P.ownC || 0),
     NS = k.filter(x => x === 'n').length + P.cs + P.own + ind + f2 + w1 + n3;
   /* one save blocks more: a normal one like a critical one, a critical one twice */
@@ -531,7 +540,7 @@ function resolveShot(A, ds, P) {
   if (dom) L.push(dom);
   if (tr >= 0) L.push((typeof dFx('trans') === 'string' ? dFx('trans') : dFx('trans') ? 'Transhuman Physiology' : rName(1, 'd2c')) + ': one normal save counts as critical');
   if (w1) L.push(rName(1, 'f1n') + ': one fail counts as a normal save');
-  if (n3) L.push(rName(1, 'n3') + `: ${n3v === 'any' ? 'one fail' : 'one result of ' + (n3v > 1 ? n3v : 3)} counts as a normal save`);
+  n3l.forEach(([n, v]) => L.push(n + `: ${v === 'any' ? 'one fail' : 'one result of ' + (v > 1 ? v : 3)} counts as a normal save`));
   if (f2) L.push(rName(1, 'f2n') + ': one fail counts as a normal save');
   if (rot) L.push(curseL(rot).join(': '));
   if (best.a) L.push(best.a + ' critical save' + (best.a > 1 ? 's' : '') + ' blocks ' + best.a + ' crit');

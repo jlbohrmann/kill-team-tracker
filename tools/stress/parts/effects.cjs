@@ -15,6 +15,15 @@ const LEVEL = { auto: 'applied by itself', tap: 'applied after one more tap', re
 
 /* a kill team that contains this operative */
 const roster = (d, team, op, more) => !d.teams.some(y => y.key === team) ? [] : D.roster(d.teams.find(y => y.key === team), [op].concat(more || []));
+/* what a rule needs on its own operative and on the enemy operative */
+const putOf = (e, fop) => [{ order: e.order, pts: e.pts, game: e.game, lst: e.lst, mates: e.mates, x: e.x, moved: e.moved, ready: e.ready, under: e.under, burrowed: e.burrowed, w: e.wounds, tok: e.tok, gore: e.gore, one: e.one, cfg: e.cfg }, { ready: e.foeReady, fellBack: e.fellBack, shotBy: e.shotBy, bring: e.bring, tok: e.foeTok, lstOf: e.foeLst, one: e.foeOne, w: e.foeInjured ? Math.max(1, Math.ceil(fop.w / 2) - 1) : undefined }];
+/* the weapon row that a rule is played with */
+const rowOf = (t, e) => {
+  const x = t.data.teams.find(y => y.key === e.team),
+    own = e.row ? e.row : e.grenade !== undefined ? t.official.core.grenades[e.grenade] : x.ops.find(o => o.k === e.op).wp.concat(x.xw).find(w => w[0] === e.w),
+    mine = own && own.slice(0, 7);
+  return mine && e.wAs === 'R' ? [mine[0], 'R', mine[2], mine[3], mine[4], mine[5], ['Range 2"'].concat(String(mine[6]).split(', ').filter(y => y && y !== 'Brutal')).join(', ')] : mine;
+};
 /* one situation in the tracker; returns what the dice helper computes for the given dice, before and after help */
 class Situation {
   constructor(t, app, e, foe) {
@@ -30,10 +39,7 @@ class Situation {
   }
   /* weapon rows of the attacker and (in a fight) the defender */
   rows() {
-    const { e, t } = this,
-      own = e.row ? e.row : e.grenade !== undefined ? t.official.core.grenades[e.grenade] : this.op.wp.concat(t.data.teams.find(x => x.key === e.team).xw).find(w => w[0] === e.w);
-    let mine = own && own.slice(0, 7);
-    if (mine && e.wAs === 'R') mine = [mine[0], 'R', mine[2], mine[3], mine[4], mine[5], ['Range 2"'].concat(String(mine[6]).split(', ').filter(x => x && x !== 'Brutal')).join(', ')];
+    const mine = rowOf(this.t, this.e);
     return this.ownAtt ? [mine, this.shoot ? null : this.foe.w] : [this.foe.w, this.shoot ? null : mine];
   }
   async start() {
@@ -43,7 +49,7 @@ class Situation {
       game: { teams: [e.team, foe.team], rosters: [roster(t.data, e.team, e.op, e.with), roster(t.data, foe.team, foe.op)], equip: [eq, {}], tactics: [this.tactics, this.ftactics] },
       opt: { ploys: e.strat ? [[e.strat[0]], []] : [[], []], choice: e.strat && e.strat[1] ? { [e.strat[0]]: e.strat[1] } : {} },
       ops: [e.op, foe.op],
-      put: [{ order: e.order, pts: e.pts, game: e.game, lst: e.lst, mates: e.mates, x: e.x, moved: e.moved, ready: e.ready, under: e.under, burrowed: e.burrowed, w: e.wounds, tok: e.tok, gore: e.gore, one: e.one, cfg: e.cfg }, { ready: e.foeReady, fellBack: e.fellBack, shotBy: e.shotBy, bring: e.bring, tok: e.foeTok, lstOf: e.foeLst, one: e.foeOne, w: e.foeInjured ? Math.max(1, Math.ceil(this.fop.w / 2) - 1) : undefined }],
+      put: putOf(e, this.fop),
       active: this.ownAtt ? 0 : 1,
       acts: (e.act || []).concat(e.unique ? ['unique:' + e.unique] : []),
     });
@@ -89,7 +95,7 @@ class Situation {
           isAtt = i === att,
           row = isAtt ? wa : wb,
           w = row ? R.weapon(row) : { n: '', x: [], r: {} };
-        const mods = this.mods(own, { c: this.c, acts: (isAtt && e.act && [].concat(e.act)) || [], foeHurt: this.info[1 - i].w < (own ? this.fop : this.op).w, foeInjured: this.info[1 - i].injured, foeStat: (own ? this.fop : this.op).w, team: own ? e.team : foe.team, op: own ? e.op : foe.op, ros: own ? roster(this.t.data, e.team, e.op, e.with) : roster(this.t.data, foe.team, foe.op), att: isAtt, def: !isAtt, shoot: this.shoot, fight: !this.shoot, w, tactics: own ? this.tactics : this.ftactics, moved: isAtt && (e.act || []).some(a => /^(chg|fb|rep)$/.test(a)), foeTok: (own ? e.foeTok : e.tok) || {} }, effect);
+        const mods = this.mods(own, { c: this.c, acts: (isAtt && e.act && [].concat(e.act)) || [], foeHurt: this.info[1 - i].w < (own ? this.fop : this.op).w, foeInjured: this.info[1 - i].injured, foeStat: (own ? this.fop : this.op).w, team: own ? e.team : foe.team, op: own ? e.op : foe.op, ros: own ? roster(this.t.data, e.team, e.op, e.with) : roster(this.t.data, foe.team, foe.op), att: isAtt, def: !isAtt, shoot: this.shoot, fight: !this.shoot, w, order: this.info[i].order, tactics: own ? this.tactics : this.ftactics, moved: isAtt && (e.act || []).some(a => /^(chg|fb|rep)$/.test(a)), foeTok: (own ? e.foeTok : e.tok) || {} }, effect);
         return { w, stat: (own ? this.op : this.fop).w, injured: this.info[i].injured, apl: this.info[i].aplNow || 4, save: +(own ? this.op : this.fop).sv || parseInt((own ? this.op : this.fop).sv, 10), wounds: this.info[i].w, mods, assist: (this.c.assist || [0, 0])[isAtt ? 0 : 1] };
       };
     return { att: side(att), def: side(1 - att), c: this.c, dice };
@@ -150,31 +156,35 @@ class Situation {
   }
 }
 
+/* can this enemy operative with this weapon (row or null) show the effect of the rule e? */
+function suits(e, team, k, w) {
+  if (w && e.foeRule && !e.foeRule.some(r => R.weapon(w).r[r])) return false;
+  if (w && e.foeNot && e.foeNot.some(r => R.weapon(w).r[r])) return false;
+  if (w && e.foePsy && !/PSYCHIC/.test(w[6])) return false;
+  if (w && e.foeDmg && w[5] < e.foeDmg) return false;
+  if (w && e.foeName && !e.foeName.test(w[0])) return false;
+  if (w && e.foeAtk && w[2] < e.foeAtk) return false;
+  if (e.reroll && e.mode === 'fight' && /^(rvpr|ncsc)$/.test(k)) return false; // Neuropredatory Crest, Screecher: no re-rolls against it
+  if (w && e.reroll && e.mode === 'shoot' && /Piercing [23]/.test(w[6])) return false; // with a cover save no dice are left to re-roll
+  if (e.fire && team === 'inquisitorial-agent') return false; // Absolute Authority: the opponent is asked first
+  if (e.team === 'warpcoven' && /^(celestian-insidiants|novitiates)$/.test(team)) return false; // their Psychic Null takes the rules from PSYCHIC weapons
+  if (/^iqs[piw]$/.test(k) && e.team === 'warpcoven') return false;
+  if (k === 'mdnf') return false; // its active Oubliex can ignore a dice
+  if (team === 'celestian-insidiants' && (e.act || []).includes('chg') && e.role === 'def') return false; // a Charge makes it Inspiring: Severe
+  if (w && w[0] === 'Fuel tank') return false; // only when its owner is incapacitated
+  if (w && /Heavy/.test(w[6]) && e.act) return false;
+  if (w && /Wreathed/.test(w[6]) && /^(Cloud of Flies|In Midnight Clad|Slice the Veil)$/.test(e.rule)) return false; // nobody is obscured from it
+  if (w && /Detonate|Skytorch/.test(w[6])) return false; // only after the Mine marker was placed; only for Skytorch Assault
+  if (k === 'cher' && e.mode === 'shoot' && e.role === 'att') return false; // can hardly be selected as a target
+  return true;
+}
 /* enemies that can show the effect: [{team, op, w: weapon row or null}] */
 function enemies(t, e) {
   const need = e.mode === 'fight' ? 'M' : e.role === 'att' ? null : 'R',
     L = [];
   const only = process.env.STRESS_FOE; // regular expression: only enemies of these teams, while others are not finished
   t.data.teams.filter(x => (!only || new RegExp(only).test(x.key)) && (!e.foeTeam || e.foeTeam.includes(x.key))).forEach(x => x.ops.forEach(o => (need ? o.wp.filter(w => w[1] === need) : [null]).forEach(w => {
-    if (w && e.foeRule && !e.foeRule.some(k => R.weapon(w).r[k])) return;
-    if (w && e.foeNot && e.foeNot.some(k => R.weapon(w).r[k])) return;
-    if (w && e.foePsy && !/PSYCHIC/.test(w[6])) return;
-    if (w && e.foeDmg && w[5] < e.foeDmg) return;
-    if (w && e.foeName && !e.foeName.test(w[0])) return;
-    if (w && e.foeAtk && w[2] < e.foeAtk) return;
-    if (e.reroll && e.mode === 'fight' && /^(rvpr|ncsc)$/.test(o.k)) return; // Neuropredatory Crest, Screecher: no re-rolls against it
-    if (w && e.reroll && e.mode === 'shoot' && /Piercing [23]/.test(w[6])) return; // with a cover save no dice are left to re-roll
-    if (e.fire && x.key === 'inquisitorial-agent') return; // Absolute Authority: the opponent is asked first
-    if (e.team === 'warpcoven' && /^(celestian-insidiants|novitiates)$/.test(x.key)) return; // their Psychic Null takes the rules from PSYCHIC weapons
-    if (/^iqs[piw]$/.test(o.k) && e.team === 'warpcoven') return;
-    if (o.k === 'mdnf') return; // its active Oubliex can ignore a dice
-    if (x.key === 'celestian-insidiants' && (e.act || []).includes('chg') && e.role === 'def') return; // a Charge makes it Inspiring: Severe
-    if (w && w[0] === 'Fuel tank') return; // only when its owner is incapacitated
-    if (w && /Heavy/.test(w[6]) && e.act) return;
-    if (w && /Wreathed/.test(w[6]) && /^(Cloud of Flies|In Midnight Clad|Slice the Veil)$/.test(e.rule)) return; // nobody is obscured from it
-    if (w && /Detonate|Skytorch/.test(w[6])) return; // only after the Mine marker was placed; only for Skytorch Assault
-    if (o.k === 'cher' && e.mode === 'shoot' && e.role === 'att') return; // can hardly be selected as a target
-    L.push({ team: x.key, op: o.k, w });
+    if (suits(e, x.key, o.k, w)) L.push({ team: x.key, op: o.k, w });
   })));
   return L;
 }
@@ -307,5 +317,5 @@ async function situation(t, app, e, foe, Kind) {
   }
   return { level: says ? 'reminder' : 'none', ex: m.ex };
 }
-Object.assign(module.exports, { Situation, situation, enemies, LEVEL });
+Object.assign(module.exports, { Situation, situation, enemies, suits, putOf, rowOf, LEVEL });
 module.exports.roster = roster;

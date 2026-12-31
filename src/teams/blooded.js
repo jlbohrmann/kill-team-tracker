@@ -170,7 +170,7 @@ addTeam('blooded', {
     { n: 'Stalk', m: 'f', r: 'ad', op: ['bdfl'], ask: 'Light or Heavy terrain is within its control range', fx: { wr: { leth: 5 } } },
     { n: 'Wretched', m: 'f', r: 'a', op: ['bdfl'], fx: { fan: 1 } },
     { n: 'Wretched', m: 'f', r: 'd', op: ['bdfl'], fx: { fan: 1 } },
-    { n: 'Chem-enhanced', m: 'f', r: 'ad', op: ['bdog'], if: c => !!c.xw.r.sho, fx: { nosho: 1 } },
+    { n: 'Chem-enhanced', m: 'f', r: 'ad', op: ['bdog'], if: c => xHas(c, 'sho'), fx: { nosho: 1 } },
     { n: 'Brute', m: 's', r: 'd', op: ['bdog'], if: c => c.d.cond.tord === 'C', fx: { fsl: 1 } },
     { n: 'Camo Cloak', m: 's', r: 'd', op: ['bdsh'], fx: { cov: 1 } },
     { n: 'Shield', m: 'f', r: 'ad', op: ['bdts'], wp: 'shield', fx: { bl2: 1 } },

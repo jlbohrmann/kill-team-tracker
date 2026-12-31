@@ -14,7 +14,7 @@ module.exports = ({ both }) => ({
   },
   effects: [
     { rule: 'Umbral Entities', note: 'within shadow', control: IN, op: 'mdwa', mode: 'shoot', role: 'def', own: [{ save: -1 }], choice: 1 },
-    { rule: 'Gloaming Shroud', control: IN, op: 'mdwa', mode: 'shoot', role: 'def', strat: ['Gloaming Shroud'], own: [{ autoSave: 1, save: -1 }], choice: 1 },
+    { rule: 'Gloaming Shroud', apart: ['Umbral Entities'], control: IN, op: 'mdwa', mode: 'shoot', role: 'def', strat: ['Gloaming Shroud'], own: [{ autoSave: 1, save: -1 }], choice: 1 },
     { rule: 'Inescapable Nightmare', control: IN, op: 'mdwa', w: BB, mode: 'shoot', role: 'att', strat: ['Inescapable Nightmare'], reroll: 'one', choice: 1 },
     ...both({ rule: 'Inescapable Nightmare', control: IN, op: 'mdwa', w: GB, strat: ['Inescapable Nightmare'], reroll: 'one', choice: 1 }),
     ...both({ rule: 'Shadow Warrior', control: IN, op: 'mdwa', w: GB, own: [{ dmgC: 1 }], choice: 1 }),

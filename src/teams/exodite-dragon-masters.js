@@ -127,7 +127,7 @@ addTeam('exodite-dragon-masters', {
     { n: 'Survivalist Spirit', m: 's', r: 'a', if: c => hasTok(c.o, 'edsv'), fx: { noinj: 1 } },
     { n: 'Survivalist Spirit', m: 'f', r: 'ad', if: c => hasTok(c.o, 'edsv'), fx: { noinj: 1 } },
     { n: 'Implacable Darkscale', m: 'f', r: 'ad', op: ['edle'], wp: EDFT, fx: { noinj: 1 } },
-    { n: 'Scaleshield', m: 's', r: 'd', op: ['edcl'], if: c => !!(c.xw.r.prc || c.xw.r.prcc) && noCrit(), fx: { prcm: 1 } },
+    { n: 'Scaleshield', m: 's', r: 'd', op: ['edcl'], if: c => xHas(c, 'prc', 'prcc') && noCrit(), fx: { prcm: 1 } },
     { n: 'Lileathan Crystal Matrices', m: 's', r: 'a', wp: '^(solar carbine|long rifle)', if: c => !!c.a && c.a.edLc === c.w.n, fx: { wr: { prc: 1 } } },
     { n: 'Lileathan Crystal Matrices', k: 'edlc', m: 's', r: 'a', eq: 1, per: 'tp', wp: '^(solar carbine|long rifle)', if: c => !(c.a && c.a.edLc), ask: 'use it: Piercing 1 until the end of the activation', fx: { wr: { prc: 1 } }, on: c => c.a && (c.a.edLc = c.w.n) },
     { n: 'Spectral Nimbus', m: 'f', r: 'ad', if: c => !!dFx('ednb' + c.side), fx: { only6: 1 } },

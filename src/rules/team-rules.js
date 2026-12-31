@@ -69,6 +69,29 @@ function rList(side, asked) {
   const c = rCtx(side);
   return T.filter(e => rFits(e, c) && (asked || (e.vars ? dOpt(side)[rKey(T, e)] : !rAsk(e, c) || mTick(dOpt(side)[rKey(T, e)], rAsk(e, c), c))));
 }
+/* the enemy operative already has a worse Hit stat from being injured (for rules that are not cumulative with it); not if it ignores that */
+let hurtXon = 0; // the rules of the enemy can ask the same
+const hurtX = c => {
+  if (!isInj(c.x || {})) return false;
+  if (hurtXon) return true;
+  hurtXon = 1;
+  try {
+    return !noInj(1 - c.side);
+  } finally {
+    hurtXon = 0;
+  }
+};
+/* the weapon of the enemy has one of these rules, printed or given by another rule (such as a ploy with Piercing 1) */
+let xHasOn = 0;
+const xHas = (c, ...k) => {
+  if (k.some(y => c.xw.r[y]) || xHasOn) return k.some(y => c.xw.r[y]);
+  xHasOn = 1; // the rules of the enemy can ask the same about this weapon
+  try {
+    return k.some(y => rl(c.xw, y));
+  } finally {
+    xHasOn = 0;
+  }
+};
 /* entries with the same key share one box (kn = its name) */
 const rKey = (T, e) => e.key || 'r' + T.indexOf(e);
 const rAsk = (e, c) => (e.ask && !(e.self && c.o && e.self.includes(c.o.tpl)) ? rTxt(e.ask, c) : '');

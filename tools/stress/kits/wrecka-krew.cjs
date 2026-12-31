@@ -18,7 +18,7 @@ module.exports = ({ both }) => ({
     { rule: 'Extra Armour', op: 'wkfi', mode: 'shoot', role: 'def', equip: 'Extra Armour', own: [{ save: -1 }] },
     { rule: 'Extra Armour', note: 'Bomb Squig', op: 'wksq', mode: 'shoot', role: 'def', equip: 'Extra Armour', noChange: 1 },
     { rule: 'Drill Rokkits', op: 'wkgu', w: RL, mode: 'shoot', role: 'att', equip: 'Drill Rokkits', c: { cover: 'none' }, own: [{ rules: { piercing: 1 } }], choice: 1 },
-    { rule: 'Kaboom!', op: 'wkgu', w: RL, mode: 'shoot', role: 'att', fire: ['Kaboom!'], late: 1, own: [{ rules: { severe: 1 } }] },
+    { rule: 'Kaboom!', apart: ['Drill Rokkits'], op: 'wkgu', w: RL, mode: 'shoot', role: 'att', fire: ['Kaboom!'], late: 1, own: [{ rules: { severe: 1 } }] },
     { rule: 'Shokkwave', note: 'enemy', op: 'wkro', w: RL, mode: 'shoot', role: 'def', game: { wkP: [2, 0] }, foe: [{ hit: 1 }], choice: 1 },
     ...both({ rule: 'Shokkwave', op: 'wkro', w: 'Fists', game: { wkP: [2, 0] }, foe: [{ hit: 1 }], control: 'the enemy operative is within', choice: 1 }),
   ],

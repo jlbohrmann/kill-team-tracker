@@ -77,7 +77,7 @@ addTeam('void-dancer-troupe', {
   rules: [
     { n: 'Epic', m: 'f', r: 'a', if: c => vdHas(c.o) && vdAl(c.s) === 'Epic', fx: { wr: { bal: 1 } } },
     { n: 'Melodrama', m: 's', r: 'a', if: c => vdHas(c.o) && vdAl(c.s) === 'Melodrama', fx: { wr: { bal: 1 } } },
-    { n: 'Harlequin’s Panoply', m: 's', r: 'd', if: c => !!(c.xw.r.prc || c.xw.r.prcc) && noCrit(), fx: { prcm: 1 } },
+    { n: 'Harlequin’s Panoply', m: 's', r: 'd', if: c => xHas(c, 'prc', 'prcc') && noCrit(), fx: { prcm: 1 } },
     { n: 'Prismatic Blur', m: 's', r: 'd', ploy: 1, if: c => mvdTp(c.o), fx: { rr: ['vdpb', 'one'] } },
     { n: 'Murderous Entrance', m: 'f', r: 'a', fp: 'atk', fx: { dbl: 1 } },
     { n: 'Shrieker Toxin Rounds', k: 'vdtr', m: 's', r: 'a', eq: 1, per: 'tp', wp: '^(shuriken pistol|shrieker cannon \\(focused)', ask: 'use them for this action: Devastating 1 (once per Turning Point)', fx: { wr: { dev: 1 } } },

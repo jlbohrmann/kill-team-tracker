@@ -235,17 +235,25 @@ function attackDice(side, o, dice, q) {
     F--;
     A++;
   }
+  const done = () => ({ r, hit, atk, auto, natural, C, N: N + A, F, dev: C * (r.devastating || 0) });
   if (o.obscured) {
     const all = C + N + A;
     C = 0;
     A = 0;
     N = Math.max(0, all - (has(side, 'keepAll') ? 0 : 1));
-  } else if (C === 0) {
-    if (r.severe && N + A > 0) {
+  } else {
+    const severe = C === 0 && r.severe && N + A > 0;
+    if (severe) {
       C = 1;
       N > 0 ? N-- : A--;
     }
-  } else if (!(q.severeOff && r.severe)) {
+    /* a rule that retains normal successes as critical ones: the player does that first, because Rending and Punishing need a critical success */
+    if (!six)
+      for (let up = Math.min(total(side, 'n2c'), N + A); up > 0; up--) {
+        C++;
+        N > 0 ? N-- : A--;
+      }
+    if (!C || severe || (q.severeOff && r.severe)) return done();
     if (r.rending && (N > 0 || (q.rendAuto && A > 0))) {
       C++;
       N > 0 ? N-- : A--;
@@ -255,12 +263,7 @@ function attackDice(side, o, dice, q) {
       A++;
     }
   }
-  if (!o.obscured && !six) {
-    const up = Math.min(total(side, 'n2c'), N + A);
-    C += up;
-    N -= up;
-  }
-  return { r, hit, atk, auto, natural, C, N: N + A, F, dev: C * (r.devastating || 0) };
+  return done();
 }
 
 /* can this target be selected, and which cover saves does it have? */
@@ -353,15 +356,25 @@ function shoot(s, q) {
   const fails = rolled.filter(v => !sc(v) && !sn(v));
   if (has(def, 'oneMore') && fails.length >= 2 && !fails.every(rot)) NS++;
   if (has(def, 'oneSave') && rolled.length - fails.length < 2 && fails.some(v => !rot(v))) NS++;
-  if (has(def, 'failSave') && (pick(def, 'failSave') === 'any' ? fails.length : fails.includes(pick(def, 'failSave')))) NS++;
+  const left = fails.slice(); // every such rule needs a dice of its own
+  def.mods.filter(m => m.failSave).map(m => m.failSave).sort((x, y) => (x === 'any') - (y === 'any')).forEach(x => {
+    const i = x === 'any' ? 0 : left.indexOf(x);
+    if (i < 0 || !left.length) return;
+    left.splice(i, 1);
+    NS++;
+  });
   if (has(def, 'critSavesOne') && CS > 0 && fails.some(v => !rot(v))) NS++;
   /* damage of one attack dice against this target */
   const D = damageOf(att, def);
   /* the defender blocks so that it can expect as little damage as possible (rolls such as Disgustingly Resilient lower large damage);
      when that is equal it blocks the critical successes, because some of them do more than damage */
-  const roll = pick(def, 'resist'),
+  const roll = has(def, 'noRoll') ? null : pick(def, 'resist'),
     sure = pick(def, 'resistAlways') ? resistance(def, 0) : null,
-    expect = (d, crit) => (q.tieCrit ? d : sure ? sure(d) : roll && d >= roll.min && !(crit && roll.normal) ? d - (7 - roll.on) / 6 : d),
+    expect = (d, crit) => {
+      if (q.tieCrit) return d;
+      if (sure) d = sure(d);
+      return roll && d >= roll.min && !(crit && roll.normal) ? d - (7 - roll.on) / 6 : d;
+    },
     /* a rule such as Iron Halo ignores one attack dice of those that get through */
     spare = (c, n) => (has(def, 'ignoreAny') ? Math.max(c && expect(D.c, 1), n && expect(D.n)) : has(def, 'ignoreNormal') && n ? expect(D.n) : 0);
   let best = null;
@@ -419,9 +432,12 @@ function damageOf(att, def) {
 }
 /* Disgustingly Resilient, Tough: 1 less on a roll; v = result of every such roll in this test */
 function resistance(def, v) {
-  const R = pick(def, 'resist'),
+  const R = has(def, 'noRoll') ? null : pick(def, 'resist'), // Sickening Resilience: no roll any more
     all = pick(def, 'resistAlways');
-  return (d, crit) => (all ? (d >= all.min ? Math.max(all.floor, d - 1) : d) : R && d >= R.min && v >= R.on && !(crit && R.normal) ? d - 1 : d);
+  return (d, crit) => {
+    if (all && d >= all.min) d = Math.max(all.floor, d - 1); // first what always counts: it changes the damage that is inflicted
+    return R && d >= R.min && v >= R.on && !(crit && R.normal) ? d - 1 : d;
+  };
 }
 
 /* ---------- a fight, step by step ---------- */

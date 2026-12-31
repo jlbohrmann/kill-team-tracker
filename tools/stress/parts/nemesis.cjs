@@ -340,14 +340,15 @@ async function built(t, app, e, foe) {
 }
 
 /* ---------- no faction keyword ---------- */
-const faction = {
-  name: 'nemesis faction',
+const FSHARES = 4; // parts of the teams that run side by side
+const faction = share => ({
+  name: 'nemesis faction ' + (share + 1),
   what: 'faction rules, Strategy Ploys, Chapter Tactics and faction equipment must not change the dice of the Nemesis of the kill team',
   async run(t) {
     const app = await t.app(),
       d = t.data,
       jobs = [];
-    d.teams.forEach(x => {
+    d.teams.filter((x, i) => i % FSHARES === share).forEach(x => {
       const alg = KEYWORD[x.key];
       if (!t.check(alg, 'suite.keyword', `the allegiance of ${x.name} is missing; add it to KEYWORD in parts/nemesis.cjs`)) return;
       const base = { team: 'nemesis', nem: { alg, tr: ['Violent Demise'] }, own4: x.key },
@@ -379,7 +380,7 @@ const faction = {
       if (r) t.find(r.id || 'nemesis.faction.' + (e.rule === 'faction rules' ? 'rules' : /Tactics/.test(e.rule) ? 'tactics' : e.equip ? 'equipment' : 'ploys'), `Nemesis of ${d.teams.find(x => x.key === e.own4).name}, ${e.rule}${e.note ? ' (' + e.note + ')' : ''}, ${say(e)}: ${r.ex}`);
     }
   },
-};
+});
 
 /* null = the dice of the Nemesis are what its datacard says */
 async function untouched(t, app, e, foe) {
@@ -1267,4 +1268,4 @@ const rules = {
     await tell(t, app, STORIES, 'nemesis');
   },
 };
-module.exports = { parts: [npo, traits, faction, rules], stories: STORIES, names: Object.keys(ON).concat(TRAITS.map(e => e.rule)) };
+module.exports = { parts: [npo, traits, rules].concat(Array.from({ length: FSHARES }, (_, i) => faction(i))), stories: STORIES, names: Object.keys(ON).concat(TRAITS.map(e => e.rule)) };

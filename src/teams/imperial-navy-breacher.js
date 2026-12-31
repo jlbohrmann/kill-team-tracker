@@ -165,7 +165,7 @@ addTeam('imperial-navy-breacher', {
     { n: 'Emboldened', m: 'sf', r: 'ad', op: ['nbax'], if: c => (!c.shoot || !!c.side) && hasTok(c.o, 'nbem'), fx: { drn: ['Emboldened', 3, 5] } },
     { n: 'Shield', m: 'f', r: 'ad', op: ['nben'], wp: '^shield bash', fx: { bl2: 1 } },
     { n: 'Spot', m: 's', r: 'a', if: c => hasTok(c.x, 'nbsp'), fx: { wr: { seekl: 1 }, noobs: 1 } },
-    { n: 'Rebreathers', m: 'f', r: 'ad', eq: 1, if: c => !!c.xw.r.sho, fx: { nosho: 1 } },
+    { n: 'Rebreathers', m: 'f', r: 'ad', eq: 1, if: c => xHas(c, 'sho'), fx: { nosho: 1 } },
     { n: 'Slugs', k: 'nbsl', m: 's', r: 'a', eq: 1, per: 'tp', x: 3, wp: '^navis shotgun \\(long', ask: c => `use them for this action (${3 - tpN(c.s, 'nbsl')} left in this Turning Point)`, fx: { hit: -1, dmg: [1, 1], wr: { acc: 1 } } },
   ],
   btns: [

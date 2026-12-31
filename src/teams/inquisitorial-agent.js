@@ -218,7 +218,7 @@ addTeam('inquisitorial-agent', {
     { n: 'Guidance', key: 'iqgu', m: 's', r: 'a', if: c => lstE(c.s, 'iqgu') === (c.o || {}).id, vars: [['f', 'one fail → normal success', { f2s: 1 }], ['c', 'one normal success → critical', { n2c: 1 }]] },
     { n: 'Guidance', key: 'iqgu', m: 'f', r: 'ad', if: c => lstE(c.s, 'iqgu') === (c.o || {}).id, vars: [['f', 'one fail → normal success', { f2s: 1 }], ['c', 'one normal success → critical', { n2c: 1 }]] },
     { n: 'Protection', key: 'iqpr', m: 's', r: 'd', if: c => lstE(c.s, 'iqpr') === (c.o || {}).id, vars: [['f', 'one failed save → normal save', { n3: 'any' }], ['c', 'one normal save → critical', { d2c: 1 }]] },
-    { n: 'Chem-mask', m: 'f', r: 'ad', op: ['iqpe'], if: c => !!c.xw.r.sho, fx: { nosho: 1 } },
+    { n: 'Chem-mask', m: 'f', r: 'ad', op: ['iqpe'], if: c => xHas(c, 'sho'), fx: { nosho: 1 } },
     { n: 'Cruel', m: 's', r: 'a', op: ['iqpe'], if: c => !!c.x && c.x.w < c.x.mw, fx: { wr: { rel: 1 } } },
     { n: 'Cruel', m: 'f', r: 'ad', op: ['iqpe'], if: c => !!c.x && c.x.w < c.x.mw, fx: { wr: { rel: 1 } } },
     { n: 'Pistolier', m: 's', r: 'a', op: ['iqpi'], fx: { nohit: 1 } },

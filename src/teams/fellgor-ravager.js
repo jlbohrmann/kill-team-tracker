@@ -139,7 +139,7 @@ addTeam('fellgor-ravager', {
     { n: 'Pelting Firepower', m: 's', r: 'a', ploy: 1, if: c => fgShots(c.x, c.o).length > 0, fx: c => ({ wr: fgShots(c.x, c.o).length > 1 ? { rel: 1 } : { cea: 1 } }) },
     { n: 'Reckless Determination', m: 's', r: 'd', ploy: 1, if: c => !!c.o && c.o.st === 'X', fx: { nc1: 1 } },
     { n: 'Gore Marks', m: 'f', r: 'ad', eq: 1, if: c => onceLeft(c.s, 'Gore Marks'), fx: { rr: ['fggm', 'one'] } },
-    { n: 'Chaos Sigil', key: 'fgcs', m: 's', r: 'd', eq: 1, if: c => (c.xw.r.prc || c.xw.r.prcc) && onceLeft(c.s, 'Chaos Sigil'), ask: 'use it now', fx: { prcm: 1 } },
+    { n: 'Chaos Sigil', key: 'fgcs', m: 's', r: 'd', eq: 1, if: c => xHas(c, 'prc', 'prcc') && onceLeft(c.s, 'Chaos Sigil'), ask: 'use it now', fx: { prcm: 1 } },
     { n: 'War Gong', m: 'sf', r: 'ad', if: c => (!c.shoot || !!c.side) && ownOps(c.s).some(o => o.tpl === 'fgdk' && !fgFr(o)) && !fgFr(c.o), self: ['fgdk'], ask: 'the Deathknell is within 3"', fx: { hdy: 1 } },
     { n: 'Gong Knell', m: 's', r: 'd', op: ['fgdk'], if: c => lstOn('fggk', c.o), fx: { sv: 1 } },
     { n: 'Blade Whirl', m: 'f', r: 'ad', op: ['fgfx'], if: c => !fgFr(c.o), fx: { bs: 1 } },

@@ -3,8 +3,11 @@
 const { games, setup } = require('./battle.cjs'),
   { rosters } = require('../duel.cjs');
 
-module.exports = {
-  name: 'texts',
+/* the teams in SHARES parts, the modes, packs and missions in GAMES parts: they run side by side */
+const SHARES = 5,
+  GAMES = 3;
+const part = (share, game) => ({
+  name: game ? `texts games ${share + 1}` : `texts teams ${share + 1}`,
   order: 1,
   what: 'all pages, tabs and info boxes of every team, mode, pack and mission: they open, nothing is broken, nothing is left in German',
   async run(t) {
@@ -21,8 +24,7 @@ module.exports = {
     };
     await look(''); // all names and terms that can be linked
     /* the boxes of each team: all operatives selected one after the other */
-    for (const f of d.teams.filter(y => !process.env.STRESS_TEAM || new RegExp(process.env.STRESS_TEAM).test(y.key))) {
-     if (process.env.STRESS_LOG) console.error(f.key);
+    for (const f of (game ? [] : d.teams.filter((y, i) => i % SHARES === share)).filter(y => !process.env.STRESS_TEAM || new RegExp(process.env.STRESS_TEAM).test(y.key))) {
       t.seen(f.name);
       boxes.clear(); // the same box can say something else for another team
       const L = rosters(f);
@@ -50,7 +52,7 @@ module.exports = {
     }
     boxes.clear();
     const modes = new Set();
-    for (const g of games(t)) {
+    for (const g of game ? games(t).filter((x, i) => i % GAMES === share) : []) {
       t.seen(g.name);
       const x = setup(t, g.x);
       if (!modes.has(g.x.mode)) {
@@ -66,4 +68,5 @@ module.exports = {
       }
     }
   },
-};
+});
+module.exports = { parts: Array.from({ length: SHARES }, (_, i) => part(i)).concat(Array.from({ length: GAMES }, (_, i) => part(i, 1))) };
