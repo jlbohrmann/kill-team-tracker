@@ -171,6 +171,8 @@ function suits(e, team, k, w) {
   if (w && e.foeAtk && w[2] < e.foeAtk) return false;
   if (e.reroll && e.mode === 'fight' && /^(rvpr|ncsc)$/.test(k)) return false; // Neuropredatory Crest, Screecher: no re-rolls against it
   if (w && e.reroll && e.mode === 'shoot' && /Piercing [23]/.test(w[6])) return false; // with a cover save no dice are left to re-roll
+  if (e.foeInjured && e.noChange && /^(esra|drill|iqpe)$/.test(k)) return false; // ignores being injured, so the rule counts after all
+  if (e.choice && team === e.team) return false; // both players would have the same box
   if (e.fire && team === 'inquisitorial-agent') return false; // Absolute Authority: the opponent is asked first
   if (e.team === 'warpcoven' && /^(celestian-insidiants|novitiates)$/.test(team)) return false; // their Psychic Null takes the rules from PSYCHIC weapons
   if (/^iqs[piw]$/.test(k) && e.team === 'warpcoven') return false;
@@ -178,6 +180,7 @@ function suits(e, team, k, w) {
   if (team === 'celestian-insidiants' && (e.act || []).includes('chg') && e.role === 'def') return false; // a Charge makes it Inspiring: Severe
   if (w && w[0] === 'Fuel tank') return false; // only when its owner is incapacitated
   if (w && /Heavy/.test(w[6]) && e.act) return false;
+  if (w && /Wreathed/.test(w[6]) && e.c && e.c.cover && e.c.cover !== 'none') return false; // nor in cover
   if (w && /Wreathed/.test(w[6]) && /^(Cloud of Flies|In Midnight Clad|Slice the Veil)$/.test(e.rule)) return false; // nobody is obscured from it
   if (w && /Detonate|Skytorch|Pulsa|Kaboom/.test(w[6])) return false; // only after the Mine marker was placed; only for Skytorch Assault
   if (k === 'cher' && e.mode === 'shoot' && e.role === 'att') return false; // can hardly be selected as a target

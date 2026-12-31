@@ -557,7 +557,8 @@ function fightDo(f, [k, what]) {
     }
   } else if (what !== 'idle') {
     f.tok[j][what]--;
-    if (k === 'c' && has(me, 'riposte')) f.left[j] -= resistance(foe, f.s.dice.resist)(damageOf(me, foe).c, true);
+    /* damage of a block, not of an attack dice: rules with a roll (Disgustingly Resilient, Emboldened) do not lower it */
+    if (k === 'c' && has(me, 'riposte')) f.left[j] -= has(foe, 'noRoll') ? damageOf(me, foe).c : resistance(foe, 0)(damageOf(me, foe).c, true);
     /* a second success with the same dice: of the same kind, otherwise another one that this dice can block */
     if (has(me, 'blockTwo')) {
       const more = [what, k === 'c' ? 'c' : 'n', 'n'].find(x => f.tok[j][x]);
