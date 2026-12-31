@@ -380,7 +380,7 @@ function ctSel(i) {
   const p = S.cfg.p[i];
   if (!isT(i, 'angel-of-death')) return hookS('sel', i);
   const o = (k, n, info) =>
-    `<div role="group" aria-label="${n}"><h4 class="ask">${n}${info}</h4>${ruleSel(Object.keys(CTX).map(x => [x, ib('ctx|' + x, x + ' explain')]), p[k] || '', `data-fr="${k}" data-i="${i}"`)}</div>`,
+    ruleSel(Object.keys(CTX).map(x => [x, ib('ctx|' + x, x + ' explain')]), p[k] || '', `data-fr="${k}" data-i="${i}"`, n, info),
     all = ib('cts|' + i, 'Explain Chapter Tactics');
   const vet = ctVet(i),
     same = [p.ct1, p.ct2, vet && p.ctv].filter(Boolean);

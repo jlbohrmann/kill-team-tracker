@@ -129,7 +129,7 @@ const wait = async (f, t, ms = 15000) => { const e = Date.now() + ms; while (Dat
       await tap(A, '[data-a=start]');
       await wait(() => B.ev(`!!S.g && S.g.step === 'pre-setup' && S.view === 'game'`), 'start of the game');
       await synced(A, B);
-      await A.selectOption('#step [data-f=crit]', { index: 2 });
+      await A.selectOption('#step [data-f=crit]', { index: 2 }, { force: true });
       const crit = await A.ev('S.cfg.crit');
       await wait(async () => (await B.ev('S.cfg.crit')) === crit, 'Crit Op chosen on the first device');
       await A.ev(`push(); setSetupWin(0); g().dzo = 0; enter('pre-select'); render()`);

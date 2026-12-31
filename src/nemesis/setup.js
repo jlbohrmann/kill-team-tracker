@@ -10,24 +10,17 @@ function nemBox(s, npo) {
     err = nemErr(c, 'Nemesis');
   const lockA = nemAlg(s),
     pre = Object.entries(NPRE).filter(([, p]) => !lockA || p.alg === lockA);
+  const pick = (l, f, opts, cur) => pickSel(l, `data-nf="${f}" data-s="${s}"`, opts, cur);
   const sel = (f, opts, cur) =>
     `<select data-nf="${f}" data-s="${s}">${opts.map(([k, n]) => `<option value="${k}" ${cur === k ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>`;
   const rsel = c.wp.filter(x => NWPI[x] && NWPI[x][2] === 'R' && x !== 'twinned'),
     msel = c.wp.filter(x => NWPI[x] && NWPI[x][2] === 'M' && x !== 'paired');
   return `<h3>${npo ? 'NEMESIS NPO' : 'Your Nemesis'}${ib('nr|nemesis', 'Explain Nemesis operatives')}</h3>
- <div class="fg">${pre.length ? `<label class="f">Template${sel('pre', [['', 'Custom Nemesis']].concat(pre.map(([k, p]) => [k, p.name + ' ‘' + p.nick + '’'])), c.pre)}</label>` : ''}
+ <div class="fg">${pre.length ? pick('Template', 'pre', [['', 'Custom Nemesis']].concat(pre.map(([k, p]) => [k, p.name + ' ‘' + p.nick + '’', 'su|pre|' + k])), c.pre) : ''}
  <label class="f">Name<input data-nf="name" data-s="${s}" value="${esc(c.name)}" placeholder="e.g. Redemptor Dreadnought"></label><label class="f">Epithet<input data-nf="nick" data-s="${s}" value="${esc(c.nick)}" placeholder="optional"></label>
- ${lockA ? '' : `<label class="f">Faction${sel('alg', Object.entries(NALG).map(([k, a]) => [k, a[0]]), c.alg)}</label>`}<label class="f">Size${sel(
-   'sz',
-   Object.entries(NSZ).map(([k, z]) => [k, z.n + ' · ' + z.w + ' W · Control ' + z.ctl]),
-   c.sz,
- )}</label>${
+ ${lockA ? '' : pick('Faction', 'alg', Object.entries(NALG).map(([k, a]) => [k, a[0], 'nr|' + k, a[1]]), c.alg)}${pick('Size', 'sz', Object.entries(NSZ).map(([k, z]) => [k, z.n, 'su|sz|' + k, z.w + ' wounds · Control ' + z.ctl]), c.sz)}${
    npo
-     ? `<label class="f">Behaviour${sel(
-         'beh',
-         ['nB', 'nM', 'nBT', 'nG'].map(k => [k, BEHN[k].n]),
-         c.beh,
-       )}</label>`
+     ? pick('Behaviour', 'beh', ['nB', 'nM', 'nBT', 'nG'].map(k => [k, BEHN[k].n, 'nr|beh-' + k]), c.beh)
      : ''
  }</div>
  ${c.pre && NPRE[c.pre] ? `<p class="hint">Example from the book, intended for ${esc(NPRE[c.pre].team)}.</p>` : ''}${lockA ? '' : '<p class="hint">The faction must match your kill team (e.g. IMPERIUM for Angels of Death and Sanctifiers, CHAOS for Plague Marines and Goremongers).</p>'}
@@ -59,11 +52,7 @@ function npoBoxN() {
     bud = nBudget(),
     pts = nPts();
   const L = Object.entries(NPOD).filter(([k, d]) => d[0] === C.nalg);
-  let h = `<div class="pbox" style="--c:var(--npo)"><div class="fg"><label class="f">NPO faction<select data-nf="nalg">${Object.entries(
-    NALG,
-  )
-    .map(([k, a]) => `<option value="${k}" ${C.nalg === k ? 'selected' : ''}>${esc(a[0])}</option>`)
-    .join('')}</select></label></div>`;
+  let h = `<div class="pbox" style="--c:var(--npo)"><div class="fg">${pickSel('NPO faction', 'data-nf="nalg"', Object.entries(NALG).map(([k, a]) => [k, a[0], 'nr|' + k, a[1]]), C.nalg)}</div>`;
   if (M.set === 'jo') {
     const on = nemOn(1);
     h += `<label class="ckl"><input type="checkbox" data-nf="nemon" data-s="1" ${on ? 'checked' : ''}> The NPOs have a NEMESIS NPO</label>${on ? `<div class="pbox nembox">${nemBox(1, true)}</div>` : ''}<p class="sm">Decide this first: it sets the points for the other NPOs.</p><table class="vp"><thead><tr><th>NEMESIS NPO</th><th>none</th><th>small</th><th>medium</th><th>large</th></tr></thead><tbody><tr><td>Starting points</td><td>${M.pts.N}</td><td>${M.pts.S}</td><td>${M.pts.M}</td><td>${M.pts.L}</td></tr></tbody></table>`;
@@ -84,25 +73,18 @@ ${wait ? '<p class="hint">First roll the points of the sentries.</p>' : ''}${nlo
 }
 function nMisSel() {
   const C = nC();
-  if (ML(C.mode) === 'njo')
-    return `<label class="f">Mission<select data-nf="nm">${NJOM.map(k => {
-      const M = NMIS[k];
-      return `<option value="${k}" ${C.nm === k ? 'selected' : ''}>${esc(M.pk + ' ' + M.nr + ': ' + M.n)}</option>`;
-    }).join('')}</select></label>`;
-  return `<label class="f">Mission<select data-nf="nv"><option value="strat" ${C.nv === 'strat' ? 'selected' : ''}>Nemesis Ops: determine via strategies</option>${NVSM.map(
-    k => {
-      const M = NMIS[k];
-      return `<option value="${k}" ${C.nv === k ? 'selected' : ''}>${esc(M.pk + ' ' + M.nr + ': ' + M.n)}</option>`;
-    },
-  ).join('')}</select></label>`;
+  const row = k => [k, NMIS[k].pk + ' ' + NMIS[k].nr + ': ' + NMIS[k].n, 'nm|' + k, NMIS[k].br[0]];
+  return ML(C.mode) === 'njo'
+    ? pickSel('Mission', 'data-nf="nm"', NJOM.map(row), C.nm)
+    : pickSel('Mission', 'data-nf="nv"', [['strat', 'Nemesis Ops: determine via strategies', 'su|strat', 'Both players choose a strategy in secret.']].concat(NVSM.map(row)), C.nv);
 }
 function nMisCard() {
   const C = nC(),
     id = nmId(),
     M = NMIS[id];
-  let h = `<div class="box"><h3>${esc(M.pk)} ${M.nr}: ${esc(M.n)}${ib('nm|' + id, M.n + ' reveal')}</h3><p class="sm">${esc(M.sum)}</p>`;
+  let h = `<div class="box"><h3>${esc(M.pk)} ${M.nr}: ${esc(M.n)}${ib('nm|' + id, M.n + ' reveal')}</h3>${misHtml(M.br)}`;
   if (ML(C.mode) === 'nvs' && C.nv === 'strat') {
-    h += `<div class="fg">${[0, 1].map(s => `<label class="f">${esc(pname(s))}: strategy (hidden)<select data-nf="nst" data-s="${s}"><option value="0">select…</option>${[1, 2, 3].map(v => `<option value="${v}" ${+C.nst[s] === v ? 'selected' : ''}>${v} · ${NSTRAT[v]}</option>`).join('')}</select></label>`).join('')}</div><p class="hint">Same strategy: 01 Territorial Gains. Advance + Hold: 04 Fracture Defences. Hold + Manoeuvre: 02 Flanking Strike. Manoeuvre + Advance: 03 Counterassault.</p>`;
+    h += `<div class="fg">${[0, 1].map(s => `${pickSel(pname(s) + ': strategy (hidden)', `data-nf="nst" data-s="${s}"`, [1, 2, 3].map(v => [v, v + ' · ' + NSTRAT[v], 'su|nst|' + v]), +C.nst[s] || '', { info: 'su|strat' })}`).join('')}</div>`;
   }
   const r = nRoles(id);
   if (r) {
@@ -139,7 +121,7 @@ function renderNemSetup() {
   };
   $('setup').innerHTML =
     `<div class="sec" data-ss="gen"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Setup${ib('su|gen', 'About the setup')}</h2><button class="warn" data-a="resetall" title="Delete the current game and all saved selections">Reset everything</button></div>
- <div class="fg"><label class="f">Game mode<select data-f="mode">${modeOpts(C.mode)}</select></label>${nMisSel()}
+ <div class="fg">${modeSel()}${nMisSel()}
  ${kzSel()}${langSel()}</div>${nMisCard()}</div>
  <div class="sec" data-ss="p0"><h2 style="color:${col(0)}">${ML(C.mode) === 'njo' ? 'Your kill team' : 'Player 1'}</h2>${playerBox(0, nemSec(0))}</div>
  <div class="sec" data-ss="p1"><h2 style="color:${col(1)}">${ML(C.mode) === 'njo' ? (id === 'amb1' ? 'Opponent: sentry NPOs' : 'Opponent: NPOs') : 'Player 2'}</h2>${ML(C.mode) === 'njo' ? npoBoxN() : playerBox(1, nemSec(1))}</div>

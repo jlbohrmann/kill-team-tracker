@@ -37,8 +37,8 @@ const bad = [], errs = [], ok = (c, t) => { n++; if (!c) throw Error(t); }, same
       const below = () => p.evaluate(() => [...document.querySelectorAll('#setup [data-ss=p0] .cln')].filter(e => e.checkVisibility()).filter(e => { const r = document.createRange(); r.setStart(e.parentElement, 0); r.setEndBefore(e); return e.getBoundingClientRect().top < r.getBoundingClientRect().bottom - 1; }).length + (document.querySelectorAll('#setup [data-ss=p0] .cln').length ? 0 : 99));
       ok(!(await below()), 'a label beside the name in the list'); await shot('teams'); await p.click('#setup [data-a=info][data-k="su|cls"]');
       ok(/Classified format/.test(await p.textContent('#info-b')) && /rules updates/.test(await p.textContent('#info-b')), 'explanation of the labels'); await shot('labels-info'); await ev('hideInfo()');
-      await row('warpcoven').click(); ok(/Legacy/.test(await p.locator('#setup [data-ss=p0] .tl > summary').innerText()), 'label of the selected team'); ok(!(await below()), 'a label beside the name of the selected team'); await shot('team-selected', '#setup [data-ss=p0] .tl');
-      await p.click('#setup [data-ss=p0] .tl > summary [data-a=info]'); ok(/Legacy/.test(await p.textContent('#info-b')), 'label in the box of the team'); await ev('hideInfo()');
+      await row('warpcoven').click(); ok(/Legacy/.test(await p.locator('#setup [data-ss=p0] .tl[data-k="tl-0"] > summary').innerText()), 'label of the selected team'); ok(!(await below()), 'a label beside the name of the selected team'); await shot('team-selected', '#setup [data-ss=p0] .tl');
+      await p.click('#setup [data-ss=p0] .tl[data-k="tl-0"] > summary [data-a=info]'); ok(/Legacy/.test(await p.textContent('#info-b')), 'label in the box of the team'); await ev('hideInfo()');
     },
     async others() {
       await setup(); ok(!(await p.locator('#setup select[data-f=team]').count()), 'the drop-down is still there');

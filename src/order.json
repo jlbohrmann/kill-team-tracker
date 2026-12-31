@@ -73,6 +73,7 @@
     "ui/loadouts",
     "ui/npo-loadouts",
     "ui/team-list",
+    "ui/pick-list",
     "ui/setup",
     "core/events",
     "dice/roller",

@@ -374,6 +374,8 @@ h4.ask{font-size:17px;margin:12px 0 4px}
 .lob .lo{border:1px solid var(--line);border-radius:10px;padding:8px 10px;gap:8px}.lomiss{color:var(--redt);font-weight:400}.lgr{display:flex;flex-direction:column;gap:4px}.lok{font-size:13px;color:var(--mut)}.lof{font-size:15px}.lob .wr{gap:6px}.lob .wr button{border-radius:10px;min-height:38px;text-align:left}.lob .wr small{font-size:12px;opacity:.85}.lob .wr .nofit{border-style:dashed;color:var(--mut)}.lop{display:block}.lop small{display:inline-block;min-width:46px}
 /* objective markers (ui/marker-claims) */
 .mcs{margin:2px 0 6px;flex-wrap:wrap}.mcd{border-color:var(--ok)}.mcb .ckl{margin:6px 0}
+/* fold-out lists with an i on every row (ui/pick-list) */
+.pks{margin:8px 0;padding:8px 12px}.pks>summary{grid-template-columns:minmax(0,1fr) auto;gap:0 12px}.pks>summary .tlh{grid-area:1/1}.pks>summary b{grid-area:2/1;min-width:0}.pks>summary .tlx{grid-area:1/2/3/3}.pkl{margin-top:8px}.pkl h4{grid-column:1/-1;margin:8px 0 0}.pkl .tlw{align-items:center}.pkw{min-width:0}.fg .pks{margin:0}.tln small{display:block;font-weight:400;color:var(--mut)}
 </style>
 </head>
 <body>
@@ -3233,13 +3235,18 @@ const KT_A = [
 const KT_B = KT_A.map((r, i) => (i == 1 ? [1, 2, 3, 5, 6] : r));
 const ARCH = ['Infiltration', 'Recon', 'Security', 'Seek & Destroy'];
 const MISSIONS = {
-  breach: ['Breach', 90, 'Victory if all NPOs are incapacitated. Defeat if all your operatives are incapacitated.', false],
-  sabotage: ['Sabotage', 90, 'Victory if all objective markers are sabotaged. Defeat if all your operatives are incapacitated.', true],
+  breach: ['Breach', 90, 'Victory if all NPOs are incapacitated. Defeat if all your operatives are incapacitated.', false, ['Incapacitate every NPO.', 'There is no mission action, the objective markers have no function, and the NPOs get no reinforcements.', 'You win as soon as all NPOs are incapacitated, and lose when all your operatives are.']],
+  sabotage: ['Sabotage', 90, 'Victory if all objective markers are sabotaged. Defeat if all your operatives are incapacitated.', true, ['Sabotage every objective marker.', 'An operative that controls a marker performs the Sabotage action (1AP). Not in the first Turning Point, not within control range of an enemy operative, and once per marker. When half of the NPOs are incapacitated, reinforcements arrive in every Strategy phase.', 'You win as soon as all markers are sabotaged, and lose when all your operatives are incapacitated.']],
   escape: [
     'Escape',
     77,
     'The battle ends when none of your operatives are left in the killzone. Victory if more than half have escaped.',
     true,
+    [
+      'Get more than half of your operatives out of the killzone.',
+      'An operative escapes when it moves completely over the killzone edge of the NPOs, the far edge behind their drop zone. Any move does it, no special action or AP is needed. Take the model off the table and tap “has escaped” in its activation. When half of the NPOs are incapacitated, reinforcements arrive in every Strategy phase.',
+      'The battle ends when none of your operatives are left in the killzone. You win if more than half have escaped.',
+    ],
   ],
 };
 const NPOC = {
@@ -4336,7 +4343,7 @@ function holdMap() {
 }
 function holdStart(e) {
   const t = e.target;
-  if (!t.closest || t.closest('#kx,#info') || innerWidth > 980) return; // two columns: the right one scrolls by itself
+  if (!t.closest || t.closest('#kx,#info,.pkh') || innerWidth > 980) return; // two columns: the right one scrolls by itself
   const r0 = t.getBoundingClientRect();
   if (r0.bottom < 0 || r0.top > innerHeight) return; // not tapped by a finger
   const tap = t.closest(HOLDSEL) || t,
@@ -4999,7 +5006,7 @@ function scEquip(s) {
   const opts = EQUIP.filter(e => !have.includes(e[0]) && !have.includes(GRPAIR[e[0]]))
     .flatMap(e => [[e[0], e[1] + (GRPAIR[e[0]] ? ' (2x)' : '')]].concat(/^(stun|krak)$/.test(e[0]) ? [[GRPAIR[e[0]] + '+' + e[0], 'one of each: ' + eqName(GRPAIR[e[0]] + '+' + e[0])]] : []))
     .concat(td ? td.eq.filter(e => !have.includes('f:' + e[0])).map(e => ['f:' + e[0], e[0]]) : []);
-  return `<label class="f">Additional equipment<select data-g="xeq" data-s="${s}"><option value="">Select option…</option>${opts.map(o => `<option value="${esc(o[0])}">${esc(o[1])}</option>`).join('')}</select></label><div class="row" style="margin:8px 0"><button data-a="sc-ok" data-s="${s}">No additional equipment</button></div>`;
+  return `${pickSel('Additional equipment', `data-g="xeq" data-s="${s}"`, opts.map(o => [o[0], o[1], o[0].startsWith('f:') ? 'fe|' + S.cfg.p[s].team + '|' + o[0].slice(2) : 'eq|' + o[0].split('+').pop()]), '', { none: 'Select option' })}<div class="row" style="margin:8px 0"><button data-a="sc-ok" data-s="${s}">No additional equipment</button></div>`;
 }
 const scRepos = s =>
   `<h4 class="ask">Which operative performs the free Reposition?</h4><div class="acts">${g()
@@ -6513,9 +6520,9 @@ function jmHtml() {
   const G = g(),
     m = S.cfg.mission,
     n0 = G.ops[1].filter(o => !o.inc).length,
-    t = { breach: `NPOs left: <b>${n0}</b> of ${G.start[1]}.`, sabotage: `Sabotaged objective markers: <b>${jmL().length}</b> of ${jmN()}.`, escape: `Escaped: <b>${escN()}</b> of ${G.start[0]}. For a victory you need ${Math.floor(G.start[0] / 2) + 1}.` }[m];
+    t = { breach: `NPOs left: <b>${n0}</b> of ${G.start[1]}.`, sabotage: `Sabotaged objective markers: <b>${jmL().length}</b> of ${jmN()}.`, escape: `Escaped: <b>${escN()}</b> of ${G.start[0]}. For a victory you need ${Math.floor(G.start[0] / 2) + 1}. An operative escapes when it moves completely over the ${escEdge()}.` }[m];
   if (!t) return '';
-  return `<div class="box"><h3>Mission: ${esc(MISSIONS[m][0])}</h3><p class="sm">${t} The app says when the battle is over.</p><details class="sm fold" data-k="jmf" ${OPEN.has('jmf') ? 'open' : ''}><summary>Correct by hand</summary>${
+  return `<div class="box"><h3>Mission: ${esc(MISSIONS[m][0])}${ib('ms|' + m, MISSIONS[m][0] + ' reveal')}</h3><p class="sm">${t} The app says when the battle is over.</p><details class="sm fold" data-k="jmf" ${OPEN.has('jmf') ? 'open' : ''}><summary>Correct by hand</summary>${
     m === 'sabotage'
       ? `<div class="row">${Array.from({ length: jmN() }, (_, i) => `<button data-a="o:jmt" data-i="${i}" class="${jmL().includes(i) ? 'on' : ''}">Objective ${i + 1}${jmL().includes(i) ? ' sabotaged' : ''}</button>`).join('')}</div>`
       : ''
@@ -6969,7 +6976,7 @@ function ctSel(i) {
   const p = S.cfg.p[i];
   if (!isT(i, 'angel-of-death')) return hookS('sel', i);
   const o = (k, n, info) =>
-    `<div role="group" aria-label="${n}"><h4 class="ask">${n}${info}</h4>${ruleSel(Object.keys(CTX).map(x => [x, ib('ctx|' + x, x + ' explain')]), p[k] || '', `data-fr="${k}" data-i="${i}"`)}</div>`,
+    ruleSel(Object.keys(CTX).map(x => [x, ib('ctx|' + x, x + ' explain')]), p[k] || '', `data-fr="${k}" data-i="${i}"`, n, info),
     all = ib('cts|' + i, 'Explain Chapter Tactics');
   const vet = ctVet(i),
     same = [p.ct1, p.ct2, vet && p.ctv].filter(Boolean);
@@ -8274,19 +8281,18 @@ function optInfo(r) {
   const x = (OPTX[r[1]] || {})[r[2]];
   return x ? { t: r[2], s: esc(x[0]) + ' · ' + esc(TEAM[r[1]] || r[1]), h: `<p>${esc(x[1])}</p>${srcLinks(r[1])}` } : null;
 }
-/* One of several rules is selected: a button for each of them, with its own i. L = [[value, info button]], at = data of the field (data-fr ...), pill: small buttons in a row.
-   A tap on the selected one takes it back */
-const ruleSel = (L, cur, at, pill) =>
-  `<div class="${pill ? 'wr' : 'acts p0'}">${L.map(([v, inf]) => {
-    const on = v === cur,
-      b = `<button type="button" data-a="frp" ${at} data-v="${esc(v)}" class="${on ? (pill ? 'on' : 'sel') : ''}" aria-pressed="${on}">${esc(v)}</button>${inf}`;
-    return pill ? `<span class="wrp">${b}</span>` : `<span class="pw">${b}</span>`;
-  }).join('')}</div>`;
+/* One of several rules is selected: a fold-out list with an i on every row (ui/pick-list). L = [[value, info button]], at = data of the field (data-fr ...),
+   lab = name of the list, inf = its own info button. A tap on the selected one takes it back */
+const ruleSel = (L, cur, at, lab, inf) => {
+  const k = pkKeyOf(at),
+    c = L.find(x => x[0] === cur);
+  return `<details class="tl pks" data-k="${k}" ${OPEN.has(k) ? 'open' : ''}><summary><span class="tlh">${lab}${inf || ''}</span><b>${c ? esc(c[0]) + c[1] : '<span class="lomiss">select one</span>'}</b><span class="tlx">${c ? 'Change' : 'Select'}</span></summary><div class="tlg pkl">${L.map(([v, i]) => `<div class="tlw"><button type="button" class="tlr${v === cur ? ' on' : ''}" data-a="frp" ${at} data-v="${esc(v)}" aria-pressed="${v === cur}"><span class="tln">${esc(v)}</span></button>${i}</div>`).join('')}</div></details>`;
+};
 /* inf(value) = the info button of one rule */
 function xSel(i, k, n, L, tpl, info, inf) {
   const R = S.cfg.p[i].roster.map((r, j) => [r, j]).filter(([r]) => !tpl || tpl.includes(r.tpl));
   return R.length
-    ? `<h3>${esc(n)}${ib(info, n + ' explain')}</h3><div class="los">${R.map(([r, j]) => `<div class="lo" role="group" aria-label="${esc(r.name)}: ${esc(n)}"><b>${esc(r.name)}${opX(r, k) ? '' : ' <span class="sm" style="color:var(--redt)">select one</span>'}</b>${ruleSel((typeof L === 'function' ? L(r) : L).map(x => [x, inf ? inf(x) : nib(x, i)]), opX(r, k), `data-fr="x:${k}" data-i="${i}" data-j="${j}"`, 1)}</div>`).join('')}</div>`
+    ? `<h3>${esc(n)}${ib(info, n + ' explain')}</h3>${R.map(([r, j]) => ruleSel((typeof L === 'function' ? L(r) : L).map(x => [x, inf ? inf(x) : nib(x, i)]), opX(r, k), `data-fr="x:${k}" data-i="${i}" data-j="${j}"`, esc(r.name))).join('')}`
     : '';
 }
 /* ---------- a question with several operatives, one after the other: G.pend {k: 'tm', tq: 'ops', key, max, did [[id, text]]} ---------- */
@@ -12846,7 +12852,7 @@ function glInfo(r) {
   }
   if (ty === 'ms') {
     const m = MISSIONS[r[1]];
-    return m ? { t: m[0], s: 'Joint Ops mission · Core Book', h: `<p>${esc(m[2])}</p><p>NPO wounds: up to ${m[1]} in total.</p>${srcLine('joint')}` } : null;
+    return m ? { t: m[0], s: 'Joint Ops mission · Core Book', h: `${misHtml(m[4]) || `<p>${esc(m[2])}</p>`}<p>NPO wounds: up to ${m[1]} in total.</p>${srcLine('joint')}` } : null;
   }
   if (ty === 'wrs')
     return {
@@ -13307,7 +13313,6 @@ const nShuf = a => {
 const nDeck = n => ({ pile: nShuf(Array.isArray(n) ? n.slice() : Array.from({ length: n }, (_, i) => i + 1)), disc: [] });
 /* source of a mission: src of the mission, otherwise the Nemesis Dossier; a = place on the page */
 const nSrc = M => srcLine((M.src || 'nemo') + (M.a ? ':#' + M.a : ''));
-const modeOpts = c => Object.entries(MODES).map(([k, { n }]) => `<option value="${k}" ${c === k ? 'selected' : ''}>${esc(n || k)}</option>`).join('');
 /* nemesis/npos: NPOs of the Nemesis Dossier and its packs: datacards NPOD and NFIX, ready-made groups, activation cards */
 /* datacards of the NPOs: faction, name, APL, Move, Save, wounds, points, behaviour, [other behaviour, condition], weapons, options, rules, base */
 const NPOD = {
@@ -14018,6 +14023,8 @@ const NNEMVP = 'At the end of the battle: 2VP if the enemy NEMESIS operative is 
 const NTHIRD = 'After the last player has activated and before the first player activates again';
 const NMIS = {
   jo1: {
+    /* goal, how it works, end: the first lines of its info box */
+    br: ["Score at least 5VP, 7VP for a major victory.", "An operative that controls an objective marker performs Sabotage Nexus (1AP, from Turning Point 2, not within control range of an enemy operative) and scores 1VP. Each marker counts once per Turning Point. The third time in the same Turning Point also gives a Sabotage point, which cancels an activation card of the NPOs.", "After four Turning Points."],
     set: 'jo',
     pk: 'Joint Ops',
     nr: '01',
@@ -14046,6 +14053,8 @@ const NMIS = {
     ],
   },
   jo2: {
+    /* goal, how it works, end: the first lines of its info box */
+    br: ["Control two objective markers and contest the third at the end.", "Half of your operatives stay beside the table. In Turning Point 2 you select the left or right killzone edge with your gambit; when these operatives are activated, they enter from there. The marker in your territory nearest to that edge is removed.", "From the end of Turning Point 4 you can end the battle after any Turning Point. The markers at that moment decide."],
     set: 'jo',
     pk: 'Joint Ops',
     nr: '02',
@@ -14079,6 +14088,8 @@ const NMIS = {
     ],
   },
   jo3: {
+    /* goal, how it works, end: the first lines of its info box */
+    br: ["Get at least half of your operatives over the escape edge, three quarters for a major victory.", "First an operative that controls the objective marker performs Coordinate Extraction (1AP, from Turning Point 2). The app then rolls which edge is the escape edge: left, right or the one of the NPOs. From now on an operative wholly within NPO territory can move over that edge. It has escaped as soon as any part of its base crosses it. Tap “has escaped” in its activation.", "When none of your operatives are left in the killzone."],
     set: 'jo',
     pk: 'Joint Ops',
     nr: '03',
@@ -14117,6 +14128,8 @@ const NMIS = {
     ],
   },
   jo4: {
+    /* goal, how it works, end: the first lines of its info box */
+    br: ["As the Offence, move an objective marker to location 3. As the Defence, prevent it.", "There is no mission action. At the end of each Turning Point, whoever controls a marker can move it by one location: the Offence from 1 to 2 to 3, the Defence back again. Both markers start at 1.", "After five Turning Points. One marker at 3 is a victory for the Offence, otherwise the Defence wins."],
     set: 'jo',
     pk: 'Joint Ops',
     nr: '04',
@@ -14156,6 +14169,8 @@ const NMIS = {
     vic: 'The battle ends at the end of the fifth Turning Point. At least one marker at location 3: major win for the Offence, major loss for the Defence. None at 3, but both at 2: minor loss for the Offence, minor win for the Defence. None at 3 and no more than one at 2: major loss for the Offence, major win for the Defence.',
   },
   amb1: {
+    /* goal, how it works, end: the first lines of its info box */
+    br: ["Remove as many objective markers as you can, then escape.", "An operative that controls a marker performs Eliminate Assets (1AP, from Turning Point 2): the marker is removed, you score 1VP, and a card of the Intruder deck is drawn. Your operatives escape by moving over your own killzone edge; any part of the base is enough. Tap “has escaped” in the activation.", "When none of your operatives are left. The NPOs score 1VP for each marker left and for each third of your operatives that was incapacitated. More VP win."],
     set: 'amb',
     pk: 'Ambull',
     nr: '01',
@@ -14202,6 +14217,8 @@ const NMIS = {
     vic: 'The battle ends when all player operatives have escaped or been incapacitated. You score 1VP for each objective marker removed from the killzone. The NPOs together score 1VP for each that has not been removed, and 1VP for each third of your starting operatives that is incapacitated. More VP wins; a tie is a draw.',
   },
   arc1: {
+    /* goal, how it works, end: the first lines of its info box */
+    br: ["Bring the marker out of the Vault and back into your own territory.", "Pick it up in the Vault with the Pick Up Marker action. The Archivist walks to the Vault on your side, but from Turning Point 2 a roll decides whether he changes sides. A carrier cannot perform Dash.", "After five Turning Points. You win if one of your operatives carries the marker in your territory."],
     set: 'arc',
     pk: 'The Archivist',
     nr: '01',
@@ -14240,6 +14257,8 @@ const NMIS = {
     vic: "The battle ends at the end of the fifth Turning Point. Win: a player operative is carrying the objective marker and is in player territory. Otherwise a draw if the Archivist NPO isn't contesting the marker. Loss: the Archivist NPO is contesting the marker, or the marker isn't within player territory.",
   },
   no1: {
+    /* goal, how it works, end: the first lines of its info box */
+    br: ["Secure more objective markers than the opponent.", "An operative that controls a marker performs Secure (1AP, from Turning Point 2). The marker stays yours until the opponent secures it.", "Four Turning Points. From the second on, each marker you have secured scores 1VP at the end of the Turning Point. The enemy Nemesis is worth 2VP incapacitated, 1VP injured."],
     set: 'no',
     pk: 'Nemesis Ops',
     nr: '01',
@@ -14261,6 +14280,8 @@ const NMIS = {
     vic: `At the end of each Turning Point after the first: 1VP for each objective marker secured by your kill team. ${NNEMVP}`,
   },
   no2: {
+    /* goal, how it works, end: the first lines of its info box */
+    br: ["Hold the left and right half (flanks) of the Holding player's territory.", "There is no mission action. Your operatives contest a flank while wholly within it; the higher total APL controls it. Half of the Manoeuvring player's operatives enter from a side edge in Turning Point 2.", "Four Turning Points. At the end of the third and fourth: 2VP for each flank you control, 1VP for each you only contest. The enemy Nemesis is worth 2VP incapacitated, 1VP injured."],
     set: 'no',
     pk: 'Nemesis Ops',
     nr: '02',
@@ -14281,6 +14302,8 @@ const NMIS = {
     vic: `At the end of the third and fourth Turning Point: 2VP for each flank friendly operatives control, 1VP for each flank they contest but don't control. ${NNEMVP}`,
   },
   no3: {
+    /* goal, how it works, end: the first lines of its info box */
+    br: ["Secure objective markers and control the killzone quarters in enemy territory.", "An operative that controls a marker performs Secure (1AP, from Turning Point 2). The operatives of the Manoeuvring player start in reserve and enter from the edges of their territory.", "Four Turning Points. At the end of the third and fourth: 2VP for each secured marker, 1VP for each quarter in enemy territory that you control. The enemy Nemesis is worth 2VP incapacitated, 1VP injured."],
     set: 'no',
     pk: 'Nemesis Ops',
     nr: '03',
@@ -14306,6 +14329,8 @@ const NMIS = {
     vic: `At the end of the third and fourth Turning Point: 2VP for each objective marker secured by your kill team, and 1VP for each killzone quarter wholly within the opponent's territory that friendly operatives control. ${NNEMVP}`,
   },
   no4: {
+    /* goal, how it works, end: the first lines of its info box */
+    br: ["The Advancing player demolishes the three objective markers, the Holding player protects them.", "An Advancing operative that controls a marker performs Demolish (1 to 3AP, from Turning Point 2): one D6 for each AP, and a 3+ removes the marker.", "After Turning Point 4, sometimes later. Each marker left scores 2VP for the Holding player, each removed one 2VP for the Advancing player. The enemy Nemesis is worth 2VP incapacitated, 1VP injured."],
     set: 'no',
     pk: 'Nemesis Ops',
     nr: '04',
@@ -14342,6 +14367,8 @@ const NMIS = {
     vic: `At the end of the battle, the Holding player scores 2VP for each objective marker in the killzone; the Advancing player scores 2VP for each that isn't. ${NNEMVP}`,
   },
   amb2: {
+    /* goal, how it works, end: the first lines of its info box */
+    br: ["Siphon power from the objective markers while the Ambull attacks both teams.", "An operative that controls a marker performs Siphon Power (1AP, from Turning Point 2) for 1VP, no more than 2VP per Turning Point and once per marker. Each time a card of the Intruder deck is drawn, which can bring the Ambull.", "After four Turning Points. Also 2VP for incapacitating the Ambull and 1VP for each Borewyrm marker your operatives carry at the end."],
     set: 'amb',
     pk: 'Ambull',
     nr: '02',
@@ -14383,6 +14410,8 @@ const NMIS = {
     vic: 'The battle ends at the end of the fourth Turning Point; the most VP wins, a tie is a draw. 1VP whenever a friendly operative performs Siphon Power (max. 2VP per Turning Point). 2VP if a friendly operative incapacitates the Ambull. Whenever a Borewyrm is incapacitated, place a Borewyrm marker underneath the centre of its base; player operatives can pick it up. At the end of the battle: 1VP for each Borewyrm marker friendly operatives are carrying.',
   },
   arc2: {
+    /* goal, how it works, end: the first lines of its info box */
+    br: ["Control the most infocore markers at the end.", "Operatives pick up the markers with the Pick Up Marker action. You gain Negotiation points for markers that the enemy controls, and with them you bid for control of the Archivist's next activation.", "After four Turning Points. 1VP for each marker you control, 1VP for incapacitating the Archivist."],
     set: 'arc',
     pk: 'The Archivist',
     nr: '02',
@@ -16480,7 +16509,7 @@ function nInfo(r) {
     return {
       t: M.n,
       s: esc(M.pk + ' · mission ' + M.nr),
-      h: `<p>${esc(M.sum)}</p>${(M.setup || []).length ? `<h3>Set up</h3><ul>${M.setup.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${(M.rules || []).length ? `<h3>Mission rules</h3><ul>${M.rules.map(x => `<li><b>${esc(x[0])}:</b> ${esc(x[1])}</li>`).join('')}</ul>` : ''}${M.gam ? `<h3>NPO gambit</h3><p>${esc(M.gam[1])}</p>` : ''}${(M.act || []).length ? `<h3>Mission action</h3>${M.act.map(x => `<p><b>${esc(x[0])} (${x[1]}):</b> ${esc(x[2])}</p>`).join('')}` : ''}${NDECK[k] ? `<h3>NPO activation cards</h3><ul>${NDECK[k].map(rw => `<li><b>${rw[0] === rw[1] ? rw[0] : rw[0] + '–' + rw[1]}:</b> ${esc(nCtxt({ ty: rw[2], v: rw[3] }))}</li>`).join('')}</ul>` : ''}<h3>Victory</h3><p>${esc(M.vic)}</p>${nSrc(M)}`,
+      h: `${misHtml(M.br)}<details class="fold" data-k="nmx" ${OPEN.has('nmx') ? 'open' : ''}><summary><b>All rules of the mission</b></summary>${(M.setup || []).length ? `<h3>Set up</h3><ul>${M.setup.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${(M.rules || []).length ? `<h3>Mission rules</h3><ul>${M.rules.map(x => `<li><b>${esc(x[0])}:</b> ${esc(x[1])}</li>`).join('')}</ul>` : ''}${M.gam ? `<h3>NPO gambit</h3><p>${esc(M.gam[1])}</p>` : ''}${(M.act || []).length ? `<h3>Mission action</h3>${M.act.map(x => `<p><b>${esc(x[0])} (${x[1]}):</b> ${esc(x[2])}</p>`).join('')}` : ''}${NDECK[k] ? `<h3>NPO activation cards</h3><ul>${NDECK[k].map(rw => `<li><b>${rw[0] === rw[1] ? rw[0] : rw[0] + '–' + rw[1]}:</b> ${esc(nCtxt({ ty: rw[2], v: rw[3] }))}</li>`).join('')}</ul>` : ''}<h3>Victory</h3><p>${esc(M.vic)}</p></details>${nSrc(M)}`,
     };
   }
   if (ty === 'nd') {
@@ -16568,24 +16597,17 @@ function nemBox(s, npo) {
     err = nemErr(c, 'Nemesis');
   const lockA = nemAlg(s),
     pre = Object.entries(NPRE).filter(([, p]) => !lockA || p.alg === lockA);
+  const pick = (l, f, opts, cur) => pickSel(l, `data-nf="${f}" data-s="${s}"`, opts, cur);
   const sel = (f, opts, cur) =>
     `<select data-nf="${f}" data-s="${s}">${opts.map(([k, n]) => `<option value="${k}" ${cur === k ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>`;
   const rsel = c.wp.filter(x => NWPI[x] && NWPI[x][2] === 'R' && x !== 'twinned'),
     msel = c.wp.filter(x => NWPI[x] && NWPI[x][2] === 'M' && x !== 'paired');
   return `<h3>${npo ? 'NEMESIS NPO' : 'Your Nemesis'}${ib('nr|nemesis', 'Explain Nemesis operatives')}</h3>
- <div class="fg">${pre.length ? `<label class="f">Template${sel('pre', [['', 'Custom Nemesis']].concat(pre.map(([k, p]) => [k, p.name + ' ‘' + p.nick + '’'])), c.pre)}</label>` : ''}
+ <div class="fg">${pre.length ? pick('Template', 'pre', [['', 'Custom Nemesis']].concat(pre.map(([k, p]) => [k, p.name + ' ‘' + p.nick + '’', 'su|pre|' + k])), c.pre) : ''}
  <label class="f">Name<input data-nf="name" data-s="${s}" value="${esc(c.name)}" placeholder="e.g. Redemptor Dreadnought"></label><label class="f">Epithet<input data-nf="nick" data-s="${s}" value="${esc(c.nick)}" placeholder="optional"></label>
- ${lockA ? '' : `<label class="f">Faction${sel('alg', Object.entries(NALG).map(([k, a]) => [k, a[0]]), c.alg)}</label>`}<label class="f">Size${sel(
-   'sz',
-   Object.entries(NSZ).map(([k, z]) => [k, z.n + ' · ' + z.w + ' W · Control ' + z.ctl]),
-   c.sz,
- )}</label>${
+ ${lockA ? '' : pick('Faction', 'alg', Object.entries(NALG).map(([k, a]) => [k, a[0], 'nr|' + k, a[1]]), c.alg)}${pick('Size', 'sz', Object.entries(NSZ).map(([k, z]) => [k, z.n, 'su|sz|' + k, z.w + ' wounds · Control ' + z.ctl]), c.sz)}${
    npo
-     ? `<label class="f">Behaviour${sel(
-         'beh',
-         ['nB', 'nM', 'nBT', 'nG'].map(k => [k, BEHN[k].n]),
-         c.beh,
-       )}</label>`
+     ? pick('Behaviour', 'beh', ['nB', 'nM', 'nBT', 'nG'].map(k => [k, BEHN[k].n, 'nr|beh-' + k]), c.beh)
      : ''
  }</div>
  ${c.pre && NPRE[c.pre] ? `<p class="hint">Example from the book, intended for ${esc(NPRE[c.pre].team)}.</p>` : ''}${lockA ? '' : '<p class="hint">The faction must match your kill team (e.g. IMPERIUM for Angels of Death and Sanctifiers, CHAOS for Plague Marines and Goremongers).</p>'}
@@ -16617,11 +16639,7 @@ function npoBoxN() {
     bud = nBudget(),
     pts = nPts();
   const L = Object.entries(NPOD).filter(([k, d]) => d[0] === C.nalg);
-  let h = `<div class="pbox" style="--c:var(--npo)"><div class="fg"><label class="f">NPO faction<select data-nf="nalg">${Object.entries(
-    NALG,
-  )
-    .map(([k, a]) => `<option value="${k}" ${C.nalg === k ? 'selected' : ''}>${esc(a[0])}</option>`)
-    .join('')}</select></label></div>`;
+  let h = `<div class="pbox" style="--c:var(--npo)"><div class="fg">${pickSel('NPO faction', 'data-nf="nalg"', Object.entries(NALG).map(([k, a]) => [k, a[0], 'nr|' + k, a[1]]), C.nalg)}</div>`;
   if (M.set === 'jo') {
     const on = nemOn(1);
     h += `<label class="ckl"><input type="checkbox" data-nf="nemon" data-s="1" ${on ? 'checked' : ''}> The NPOs have a NEMESIS NPO</label>${on ? `<div class="pbox nembox">${nemBox(1, true)}</div>` : ''}<p class="sm">Decide this first: it sets the points for the other NPOs.</p><table class="vp"><thead><tr><th>NEMESIS NPO</th><th>none</th><th>small</th><th>medium</th><th>large</th></tr></thead><tbody><tr><td>Starting points</td><td>${M.pts.N}</td><td>${M.pts.S}</td><td>${M.pts.M}</td><td>${M.pts.L}</td></tr></tbody></table>`;
@@ -16642,25 +16660,18 @@ ${wait ? '<p class="hint">First roll the points of the sentries.</p>' : ''}${nlo
 }
 function nMisSel() {
   const C = nC();
-  if (ML(C.mode) === 'njo')
-    return `<label class="f">Mission<select data-nf="nm">${NJOM.map(k => {
-      const M = NMIS[k];
-      return `<option value="${k}" ${C.nm === k ? 'selected' : ''}>${esc(M.pk + ' ' + M.nr + ': ' + M.n)}</option>`;
-    }).join('')}</select></label>`;
-  return `<label class="f">Mission<select data-nf="nv"><option value="strat" ${C.nv === 'strat' ? 'selected' : ''}>Nemesis Ops: determine via strategies</option>${NVSM.map(
-    k => {
-      const M = NMIS[k];
-      return `<option value="${k}" ${C.nv === k ? 'selected' : ''}>${esc(M.pk + ' ' + M.nr + ': ' + M.n)}</option>`;
-    },
-  ).join('')}</select></label>`;
+  const row = k => [k, NMIS[k].pk + ' ' + NMIS[k].nr + ': ' + NMIS[k].n, 'nm|' + k, NMIS[k].br[0]];
+  return ML(C.mode) === 'njo'
+    ? pickSel('Mission', 'data-nf="nm"', NJOM.map(row), C.nm)
+    : pickSel('Mission', 'data-nf="nv"', [['strat', 'Nemesis Ops: determine via strategies', 'su|strat', 'Both players choose a strategy in secret.']].concat(NVSM.map(row)), C.nv);
 }
 function nMisCard() {
   const C = nC(),
     id = nmId(),
     M = NMIS[id];
-  let h = `<div class="box"><h3>${esc(M.pk)} ${M.nr}: ${esc(M.n)}${ib('nm|' + id, M.n + ' reveal')}</h3><p class="sm">${esc(M.sum)}</p>`;
+  let h = `<div class="box"><h3>${esc(M.pk)} ${M.nr}: ${esc(M.n)}${ib('nm|' + id, M.n + ' reveal')}</h3>${misHtml(M.br)}`;
   if (ML(C.mode) === 'nvs' && C.nv === 'strat') {
-    h += `<div class="fg">${[0, 1].map(s => `<label class="f">${esc(pname(s))}: strategy (hidden)<select data-nf="nst" data-s="${s}"><option value="0">select…</option>${[1, 2, 3].map(v => `<option value="${v}" ${+C.nst[s] === v ? 'selected' : ''}>${v} · ${NSTRAT[v]}</option>`).join('')}</select></label>`).join('')}</div><p class="hint">Same strategy: 01 Territorial Gains. Advance + Hold: 04 Fracture Defences. Hold + Manoeuvre: 02 Flanking Strike. Manoeuvre + Advance: 03 Counterassault.</p>`;
+    h += `<div class="fg">${[0, 1].map(s => `${pickSel(pname(s) + ': strategy (hidden)', `data-nf="nst" data-s="${s}"`, [1, 2, 3].map(v => [v, v + ' · ' + NSTRAT[v], 'su|nst|' + v]), +C.nst[s] || '', { info: 'su|strat' })}`).join('')}</div>`;
   }
   const r = nRoles(id);
   if (r) {
@@ -16697,7 +16708,7 @@ function renderNemSetup() {
   };
   $('setup').innerHTML =
     `<div class="sec" data-ss="gen"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Setup${ib('su|gen', 'About the setup')}</h2><button class="warn" data-a="resetall" title="Delete the current game and all saved selections">Reset everything</button></div>
- <div class="fg"><label class="f">Game mode<select data-f="mode">${modeOpts(C.mode)}</select></label>${nMisSel()}
+ <div class="fg">${modeSel()}${nMisSel()}
  ${kzSel()}${langSel()}</div>${nMisCard()}</div>
  <div class="sec" data-ss="p0"><h2 style="color:${col(0)}">${ML(C.mode) === 'njo' ? 'Your kill team' : 'Player 1'}</h2>${playerBox(0, nemSec(0))}</div>
  <div class="sec" data-ss="p1"><h2 style="color:${col(1)}">${ML(C.mode) === 'njo' ? (id === 'amb1' ? 'Opponent: sentry NPOs' : 'Opponent: NPOs') : 'Player 2'}</h2>${ML(C.mode) === 'njo' ? npoBoxN() : playerBox(1, nemSec(1))}</div>
@@ -19367,7 +19378,7 @@ function teamSel(i) {
         fav = FAVS.includes(k),
         info = t ? (t.size ? [`${t.size} ${t.half ? 'selections' : 'operatives'}`] : []).concat(t.arch).join(' · ') : '',
         d = `data-i="${i}" data-k="${k}"`;
-      return `<div class="tlw"><button class="tlr${on ? ' on' : ''}" data-a="pickteam" ${d} aria-pressed="${on}"><span class="tln">${esc(n)}${clsLine(k)}${info ? `<small>${esc(info)}</small>` : ''}</span></button>${k === 'custom' ? '' : `<button class="tlf${fav ? ' on' : ''}" data-a="fav" ${d} aria-pressed="${fav}" aria-label="Favourite: ${esc(n)}">${fav ? '★' : '☆'}</button>`}</div>`;
+      return `<div class="tlw"><button class="tlr${on ? ' on' : ''}" data-a="pickteam" ${d} aria-pressed="${on}"><span class="tln">${esc(n)}${clsLine(k)}${info ? `<small>${esc(info)}</small>` : ''}</span></button>${k === 'custom' ? '' : `<button class="tlf${fav ? ' on' : ''}" data-a="fav" ${d} aria-pressed="${fav}" aria-label="Favourite: ${esc(n)}">${fav ? '★' : '☆'}</button>`}${t ? ib('su|tm|' + k, 'About ' + n) : ''}</div>`;
     },
     grp = l => l.map(([g, m]) => `<h4>${esc(g)}</h4><div class="tlg">${m.map(row).join('')}</div>`).join(''),
     oth = 'Other teams (you enter the operatives yourself)',
@@ -19378,7 +19389,78 @@ function teamSel(i) {
     : B.length || !any ? `<details class="fold tlo" data-k="tlo-${i}" ${OPEN.has('tlo-' + i) ? 'open' : ''}><summary>${oth}</summary>${grp(B)}${any ? '' : `<h4>Not listed</h4><div class="tlg">${row(['Other / custom team', 'custom'])}</div>`}</details>` : '';
   const list = `<div class="tlk" role="group" aria-label="Show only">${TFIL.map(tfBtn).join('')}${ib('su|cls', 'Explain Classified and Legacy')}</div>${none ? `<p class="hint">${FAVS.length ? 'No team fits this filter.' : 'No favourites yet. Tap ☆ beside a team in the full list.'}</p>` : ''}${grp(A)}${other}`;
   if (!p.team) return `<div class="tl"><div class="tlh">Kill Team</div>${list}</div>`;
-  return `<details class="tl" data-k="${key}" ${OPEN.has(key) ? 'open' : ''}><summary><span class="tlh">Kill Team</span><b>${esc(TEAM[p.team] || 'Other / custom team')}${p.team === 'custom' ? '' : ib('su|team|' + i, 'About ' + TEAM[p.team])}${clsLine(p.team)}</b><span class="tlx">Change</span></summary>${list}</details>${(TD[p.team] || { arch: [] }).arch.length ? `<div class="tla"><span class="tlh">Archetypes</span>${archChips(TD[p.team])}</div>` : ''}`;
+  return `<details class="tl pks" data-k="${key}" ${OPEN.has(key) ? 'open' : ''}><summary><span class="tlh">Kill Team</span><b>${esc(TEAM[p.team] || 'Other / custom team')}${p.team === 'custom' ? '' : ib('su|team|' + i, 'About ' + TEAM[p.team])}${clsLine(p.team)}</b><span class="tlx">Change</span></summary>${list}</details>${(TD[p.team] || { arch: [] }).arch.length ? `<div class="tla"><span class="tlh">Archetypes</span>${archChips(TD[p.team])}</div>` : ''}`;
+}
+/* ui/pick-list: Fold-out list that looks like a drop-down menu but has an i on every row (game mode, mission pack, mission, Crit Op, Tac Op, Nemesis, rules of a kill team ...), and the texts behind these i */
+/* The iPhone's own menu cannot hold an i. The list writes into a hidden <select> with the usual data (data-f, data-nf, data-g) and sends its "change",
+   so a field works like every other one and needs no second handler.
+   pickSel(label, at, opts, cur, x): opts = [[value, name, key of its info box, small second line, not possible, headline above it]];
+   x = {k: name of the list (which one is open), none: text while nothing is selected, info: info box while nothing is selected} */
+const pkKeyOf = at => 'pk-' + at.replace(/data-/g, '').replace(/[^\w]+/g, '-');
+function pickSel(label, at, opts, cur, x) {
+  x = x || {};
+  const k = x.k || pkKeyOf(at),
+    c = opts.find(o => String(o[0]) === String(cur == null ? '' : cur)),
+    sel = c && c[0] !== '';
+  const row = o =>
+    `${o[5] ? `<h4>${esc(o[5])}</h4>` : ''}<div class="tlw"><button type="button" class="tlr${o === c ? ' on' : ''}" data-a="pk" data-v="${esc(o[0])}" aria-pressed="${o === c}" ${o[4] ? 'disabled' : ''}><span class="tln">${esc(o[1])}${o[3] ? `<small>${esc(o[3])}</small>` : ''}</span></button>${o[2] ? ib(o[2], o[1] + ' reveal') : ''}</div>`;
+  return `<div class="pkw"><details class="tl pks" data-k="${k}" ${OPEN.has(k) ? 'open' : ''}><summary><span class="tlh">${esc(label)}</span><b>${c ? esc(c[1]) : esc(x.none || 'Select')}${sel && c[2] ? ib(c[2], c[1] + ' reveal') : x.info ? ib(x.info, label + ' explain') : ''}</b><span class="tlx">${sel ? 'Change' : 'Select'}</span></summary><div class="tlg pkl">${opts.map(row).join('')}</div></details><select class="pkh" hidden aria-hidden="true" tabindex="-1" ${at}>${opts.map(o => `<option value="${esc(o[0])}" ${o === c ? 'selected' : ''} ${o[4] ? 'disabled' : ''}>${esc(o[1])}</option>`).join('')}</select></div>`;
+}
+function pkClose(t) {
+  const d = t.closest('details');
+  if (!d) return;
+  OPEN.delete(d.dataset.k);
+  d.open = false;
+}
+function pkTap(t) {
+  const s = t.closest('.pkw').querySelector('select');
+  pkClose(t);
+  if (s.value === t.dataset.v) return;
+  s.value = t.dataset.v;
+  s.dispatchEvent(new Event('change', { bubbles: true }));
+}
+/* ---------- the lists ---------- */
+const modeSel = () => pickSel('Game mode', 'data-f="mode"', Object.entries(MODES).map(([k, m]) => [k, m.n || k, 'su|mode|' + k]), S.cfg.mode);
+const packSel = () => pickSel('Mission pack', 'data-f="pack"', PACKLIST.map(k => [k, PACKS[k].n, 'su|pack|' + k]), S.cfg.pack);
+const misSel = () => pickSel('Mission', 'data-f="mission"', Object.entries(MISSIONS).map(([k, m]) => [k, m[0], 'ms|' + k, (m[4] || [])[0]]), S.cfg.mission);
+/* ---------- texts ---------- */
+const MODEX = {
+  pvp: 'Two players, each with one kill team. You play a mission of the selected pack and score victory points (VP) for the Crit Op, the Kill Op and, in Approved Ops, a secret Tac Op. The most VP after four Turning Points wins. This is the normal game, also in tournaments.',
+  pve: 'You play alone, or together as one side, against enemies without a player (NPOs). The app tells you what they do. There are no VP: each of the three missions is won or lost. Good for learning the rules.',
+  njo: 'Alone or together against NPOs, with larger missions. Cards decide which NPO acts, reinforcements arrive, and each side can have a Nemesis: a huge operative that you build yourselves. The missions can be linked to a campaign.',
+  nvs: 'Two players. In Nemesis Ops each has a Nemesis, a huge operative that you build yourselves, and fewer other operatives. In Adversary Ops both play with normal kill teams, and a third party attacks both.',
+};
+const PACKX = {
+  prelim: 'The simple missions of the Core Book: a Crit Op (Secure, Loot or Transmission) and the Kill Op. No Tac Op and no Primary Op. Good for the first games.',
+  ao24: 'Crit Op, Tac Op and Kill Op, one of them as your secret Primary Op with a bonus. After setting up there is a Scouting step: both choose in secret between additional equipment, a free move or a free ploy. No initiative cards.',
+  ao25: 'Crit Op, Tac Op and Kill Op, one of them as your secret Primary Op with a bonus. Whoever loses the roll for the initiative gains a card that changes a later roll. No Scouting step.',
+  ao26: 'The newest pack, used in tournaments. Crit Op, Tac Op and Kill Op, one of them as your secret Primary Op with a bonus. Initiative cards as in 2025, new maps and new ops.',
+};
+/* goal, how it works, how it ends: the first lines of every mission text */
+const misHtml = l => (l ? `<p><b>Goal:</b> ${esc(l[0])}</p>${l[1] ? `<p><b>How:</b> ${esc(l[1])}</p>` : ''}${l[2] ? `<p><b>End:</b> ${esc(l[2])}</p>` : ''}` : '');
+function pkInfo(r) {
+  const k = r[2];
+  if (r[1] === 'mode' && MODES[k]) return { t: MODES[k].n, s: 'Game mode', h: `<p>${esc(MODEX[k] || MODEX[ML(k)] || 'A game mode that was added to the app.')}</p>` };
+  if (r[1] === 'pack' && PACKS[k]) return { t: PACKS[k].n, s: 'Mission pack', h: `<p>${esc(PACKX[k] || PACKS[k].about || 'A mission pack that was added to the app.')}</p>${PACKS[k].crit.length ? `<p><b>Crit Ops:</b> ${esc(PACKS[k].crit.map(c => c[0]).join(', '))}</p>` : ''}` };
+  if (r[1] === 'strat')
+    return { t: 'Mission by strategies', s: 'Nemesis Ops', h: `<p>Both players choose a strategy in secret. The combination decides which mission is played:</p><ul class="rl"><li>Both the same: ${esc(NMIS.no1.n)}</li>${[[2, 3], [1, 3], [1, 2]].map(([a, b]) => `<li>${NSTRAT[a]} and ${NSTRAT[b]}: ${esc(NMIS[stratMis(a, b)].n)}</li>`).join('')}</ul>` };
+  if (r[1] === 'nst' && NSTRAT[k])
+    return { t: NSTRAT[k], s: 'Strategy · Nemesis Ops', h: `<p>The mission depends on what the opponent chooses:</p><ul class="rl">${[1, 2, 3].map(b => `<li><b>${NSTRAT[b]}:</b> ${esc(NMIS[stratMis(+k, b)].n)}. ${esc(NMIS[stratMis(+k, b)].br[0])}</li>`).join('')}</ul>` };
+  if (r[1] === 'sz' && NSZ[k]) {
+    const z = NSZ[k];
+    return { t: z.n + ' Nemesis', s: 'Size', h: `<p>${z.w} wounds, Control ${z.ctl}, Move ${z.mv}", Save ${z.sv}+, ${z.ws} weapon selections.</p><p>The larger the Nemesis, the fewer other operatives you select. Control replaces the APL stat when a marker is contested.</p>` };
+  }
+  if (r[1] === 'pre' && NPRE[k]) {
+    const p = NPRE[k],
+      P = nemProf(Object.assign({ mod: {} }, p)),
+      al = NALG[p.alg];
+    return { t: p.name, s: 'Nemesis template · ' + esc(al[0]) + ' · ' + NSZ[p.sz].n, h: `${wpTable({ wp: P.wp })}<h3 style="font-size:20px;margin-top:10px">Traits</h3><ul class="rl">${[[al[1], al[2]]].concat(p.tr.map(x => [NTRI[x][1], NTRI[x][2]])).map(x => `<li><b>${esc(x[0])}:</b> ${esc(x[1])}</li>`).join('')}</ul><p class="hint">Intended for ${esc(p.team)}. You can change everything afterwards.</p>` };
+  }
+  if (r[1] === 'tm' && TD[k]) {
+    const t = TD[k];
+    return { t: TEAM[k], s: 'Kill Team', h: `${clsOf(k) ? `<div class="tla">${clsChip(k)}${ib('su|cls', 'Explain ' + clsOf(k))}</div>` : ''}${t.arch.length ? `<div class="tla"><span class="tlh">Archetypes</span>${archChips(t)}</div>` : ''}${t.about ? `<p>${esc(t.about)}</p>` : ''}${t.fac.length ? `<h3 style="font-size:20px;margin-top:10px">Faction rules</h3><ul class="rl">${t.fac.map(f => `<li><b>${esc(f[0])}:</b> ${esc(f[1])}</li>`).join('')}</ul>` : ''}` };
+  }
+  return null;
 }
 /* ui/setup: Setup screen and master render */
 /* ================= SETUP ================= */
@@ -19395,11 +19477,8 @@ function tacSel(i) {
   if (!T) return '';
   const own = archOf(i),
     has = a => !own.length || own.includes(a);
-  const opts = [...ARCH.filter(has), ...ARCH.filter(a => !has(a))].map(
-    a =>
-      `<optgroup label="${a}${has(a) ? '' : ' (not for this team)'}">${(T[a] || []).map(t => `<option value="${esc(t[0])}" ${p.tac === t[0] ? 'selected' : ''} ${has(a) ? '' : 'disabled'}>${esc(t[0])}</option>`).join('')}</optgroup>`,
-  ).join('');
-  return `<label class="f">Tac Op (hidden)<span class="selib"><select data-f="tac" data-i="${i}"><option value="">Decide later</option>${opts}<option value="__c" ${p.tac === '__c' ? 'selected' : ''}>Custom name…</option></select>${p.tac && p.tac !== '__c' ? ib(opKey(p.tac), p.tac + ' reveal') : ib('g|tac', 'Explain Tac Op')}</span></label>${p.tac === '__c' ? `<label class="f">Tac Op name<input data-f="tacCustom" data-i="${i}" value="${esc(p.tacCustom)}"></label>` : ''}`;
+  const opts = [...ARCH.filter(has), ...ARCH.filter(a => !has(a))].flatMap(a => (T[a] || []).map((t, j) => [t[0], t[0], opKey(t[0]), '', !has(a), j ? '' : a + (has(a) ? '' : ' (not for this team)')]));
+  return `${pickSel('Tac Op (hidden)', `data-f="tac" data-i="${i}"`, [['', 'Decide later']].concat(opts, [['__c', 'Custom name…', '', '', 0, 'Not listed']]), p.tac, { info: 'g|tac' })}${p.tac === '__c' ? `<label class="f">Tac Op name<input data-f="tacCustom" data-i="${i}" value="${esc(p.tacCustom)}"></label>` : ''}`;
 }
 function rosterHtml(i) {
   const p = S.cfg.p[i];
@@ -19479,6 +19558,8 @@ function suInfo(r) {
       s: nem() ? 'Nemesis Dossier' : esc(P.n),
       h: `<p>${nem() ? (ML(S.cfg.mode) === 'njo' ? 'Joint Ops against NPOs, solo or in co-op. In co-op you are one player together.' : 'Nemesis Ops and Adversary Ops, player vs player.') : 'Choose the game mode, mission pack and map, then start the game.'} The tracker guides you through every step${lateSel() ? '; the kill teams are selected when it is their turn in the sequence' : ''}.</p>${P.scout && ML(S.cfg.mode) === 'pvp' ? '<p>Approved Ops 2024 still uses the Scouting step and no initiative cards.</p>' : ''}`,
     };
+  const pk = pkInfo(r);
+  if (pk) return pk;
   if (r[1] === 'map') return { t: 'Maps', s: 'Killzone ' + esc(kz.n), h: mapNote() };
   if (r[1] === 'lo')
     return { t: 'Selecting weapons', s: 'Setup', h: '<p>Some operatives carry weapons that you choose with the kill team: one from <b>Ranged</b> and one from <b>Melee</b>. A button that shows both is a fixed combination of the datacard. In the battle the operative has exactly these weapons.</p><p>A weapon with a dashed frame does not go with the one selected now. Tapping it changes the other one. A second tap takes a weapon back.</p><p>Without a choice the dice helper offers all its weapons, and the selection is marked as incomplete.</p>' };
@@ -19513,13 +19594,11 @@ function renderSetup() {
   const C = S.cfg;
   $('setup').innerHTML =
     `<div class="sec" data-ss="gen"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Setup${ib('su|gen', 'About the setup')}</h2><button class="warn" data-a="resetall" title="Delete the current game and all saved selections">Reset everything</button></div>
- <div class="fg"><label class="f">Game mode<select data-f="mode">${modeOpts(C.mode)}</select></label>
+ <div class="fg">${modeSel()}
  ${
    ML(C.mode) === 'pvp'
-     ? `<label class="f">Mission pack<select data-f="pack">${PACKLIST.map(k => `<option value="${k}" ${C.pack === k ? 'selected' : ''}>${PACKS[k].n}</option>`).join('')}</select></label>`
-     : `<label class="f">Mission<select data-f="mission">${Object.entries(MISSIONS)
-    .map(([k, m]) => `<option value="${k}" ${C.mission === k ? 'selected' : ''}>${m[0]}</option>`)
-    .join('')}</select></label>`
+     ? packSel()
+     : misSel()
  }
  ${kzSel()}${langSel()}</div>${mapPick()}</div>
  <div class="sec" data-ss="p0"><h2 style="color:${col(0)}">${pve() ? 'Your kill team' : 'Player 1'}</h2>${playerBox(0)}</div>
@@ -20078,7 +20157,11 @@ document.addEventListener('click', e => {
       enter('end');
       break;
     /* setup */
+    case 'pk':
+      pkTap(t);
+      return;
     case 'frp':
+      pkClose(t);
       frPick(t);
       return;
     case 'p0':
@@ -25508,7 +25591,7 @@ function ssApply() {
   if (sec)
     root.querySelectorAll('select[data-nf=nst]').forEach(sl => {
       const s = +sl.dataset.s,
-        l = sl.closest('label'),
+        l = sl.closest('label,.pkw'),
         tg = root.querySelector('[data-ss=p' + s + '] h2');
       if (l && tg) {
         const b = document.createElement('div');
@@ -25520,7 +25603,7 @@ function ssApply() {
   secs.forEach(x => (x.hidden = x.dataset.ss !== tab));
   {
     const pk = root.querySelector('select[data-f=pack]');
-    if (modeDef().pack && pk && pk.closest('label')) pk.closest('label').hidden = true;
+    if (modeDef().pack && pk && pk.closest('label,.pkw')) pk.closest('label,.pkw').hidden = true;
   }
   if (tab === 'gen') {
     if (!lateSel() || (g() && g().step !== 'pre-setup')) root.querySelector('[data-ss=gen]').insertAdjacentHTML('beforeend', ssRows());
@@ -25617,7 +25700,7 @@ function ssCritPick() {
   const C = S.cfg,
     P = PK();
   if (!P.crit || !P.crit.length) return '';
-  return `<div class="box"><label class="f">${SSL.critLab}<span class="selib"><select data-f="crit"><option value="">${SSL.critSel}</option>${P.crit.map(c => `<option ${C.crit === c[0] ? 'selected' : ''}>${esc(c[0])}</option>`).join('')}</select>${C.crit ? ib(opKey(C.crit), C.crit + ' reveal') : ib('g|crit', 'Explain Crit Op')}</span></label></div>`;
+  return `${pickSel(SSL.critLab, 'data-f="crit"', P.crit.map(c => [c[0], c[0], opKey(c[0])]), C.crit, { none: SSL.critSel, info: 'g|crit' })}`;
 }
 /* ui/placing: Placing equipment, markers, tokens and operatives on the map: panel under the map, prompts at the right moment, lists in the Killzone tab.
    What exists when and the official conditions: rules/placing, rules/positions; finger, arrows and drawing: map/killzone3d */
@@ -31606,11 +31689,13 @@ const VSMV = /^(rep|dash|fb|chg|ua:sky)$/;
 const vsMoved = a => !!a && a.acts.some(x => VSMV.test(x[0]));
 /* ---------- selection: Commune ---------- */
 const vsSel = i =>
-  `<h4 class="ask">Commune of the Strain Leader: Strategy Ploy for 0CP ${ib('ta|vespid-stingwings|0|1', 'Commune explain')}</h4>${ruleSel(
+  ruleSel(
     TD['vespid-stingwings'].ploys.filter(x => x[1] === 'S').map(x => [x[0], ib('tp|vespid-stingwings|' + x[0], x[0] + ' explain')]),
     S.cfg.p[i].cmn,
     `data-fr="cmn" data-i="${i}"`,
-  )}`;
+    'Commune: Strategy Ploy for 0CP',
+    ib('ta|vespid-stingwings|0|1', 'Commune explain'),
+  );
 const vsWays = (s, x) => (isVs(s) && x.t === 'S' && S.cfg.p[s].cmn === x.n && !freeP(s, x) && alive(s).some(o => o.tpl === 'vssl' && inKz(o)) ? [{ k: 'cmn', n: x.n + ': Commune (Strain Leader not within enemy control range)', c: 0 }] : []);
 /* ---------- Ready step: D3 points, +1 with the Oversight Drone ---------- */
 function vsRd(s) {

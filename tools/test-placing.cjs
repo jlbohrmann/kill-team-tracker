@@ -399,14 +399,14 @@ T['additional equipment of the Scouting step'] = async () => {
   const due = () => p.ev(() => plDue().map(d => d.s + '|' + d.M.k));
   await p.ev(() => { scPick(0, 'e'); scPick(1, 'e'); render(); });
   same([await due(), await ask(p)], [[], ''], 'what was not placed before is not asked for again');
-  await p.selectOption('#step [data-g="xeq"]', 'ladder');
+  await p.selectOption('#step [data-g="xeq"]', 'ladder', { force: true });
   same(await due(), ['0|ladder1', '0|ladder2'], 'both ladders');
   ok(/Ladder 1/.test(await ask(p)) && !/set it up now/.test(await p.textContent('#step')), 'asked for in the step: ' + (await ask(p)));
   await place(p, '[data-a="pl-go"]');
   same(await due(), ['0|ladder2'], 'one stands');
   await p.click('#step [data-a="unxeq"]');
   same([await due(), await on(p)], [[], []], 'given back');
-  await p.selectOption('#step [data-g="xeq"]', 'f:Gory Totem');
+  await p.selectOption('#step [data-g="xeq"]', 'f:Gory Totem', { force: true });
   same(await due(), ['0|totem'], 'faction equipment');
 };
 T['markers of mission actions and gambits'] = async () => {

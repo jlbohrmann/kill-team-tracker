@@ -14,13 +14,18 @@ const KT_A = [
 const KT_B = KT_A.map((r, i) => (i == 1 ? [1, 2, 3, 5, 6] : r));
 const ARCH = ['Infiltration', 'Recon', 'Security', 'Seek & Destroy'];
 const MISSIONS = {
-  breach: ['Breach', 90, 'Victory if all NPOs are incapacitated. Defeat if all your operatives are incapacitated.', false],
-  sabotage: ['Sabotage', 90, 'Victory if all objective markers are sabotaged. Defeat if all your operatives are incapacitated.', true],
+  breach: ['Breach', 90, 'Victory if all NPOs are incapacitated. Defeat if all your operatives are incapacitated.', false, ['Incapacitate every NPO.', 'There is no mission action, the objective markers have no function, and the NPOs get no reinforcements.', 'You win as soon as all NPOs are incapacitated, and lose when all your operatives are.']],
+  sabotage: ['Sabotage', 90, 'Victory if all objective markers are sabotaged. Defeat if all your operatives are incapacitated.', true, ['Sabotage every objective marker.', 'An operative that controls a marker performs the Sabotage action (1AP). Not in the first Turning Point, not within control range of an enemy operative, and once per marker. When half of the NPOs are incapacitated, reinforcements arrive in every Strategy phase.', 'You win as soon as all markers are sabotaged, and lose when all your operatives are incapacitated.']],
   escape: [
     'Escape',
     77,
     'The battle ends when none of your operatives are left in the killzone. Victory if more than half have escaped.',
     true,
+    [
+      'Get more than half of your operatives out of the killzone.',
+      'An operative escapes when it moves completely over the killzone edge of the NPOs, the far edge behind their drop zone. Any move does it, no special action or AP is needed. Take the model off the table and tap “has escaped” in its activation. When half of the NPOs are incapacitated, reinforcements arrive in every Strategy phase.',
+      'The battle ends when none of your operatives are left in the killzone. You win if more than half have escaped.',
+    ],
   ],
 };
 const NPOC = {

@@ -364,3 +364,5 @@ h4.ask{font-size:17px;margin:12px 0 4px}
 .lob .lo{border:1px solid var(--line);border-radius:10px;padding:8px 10px;gap:8px}.lomiss{color:var(--redt);font-weight:400}.lgr{display:flex;flex-direction:column;gap:4px}.lok{font-size:13px;color:var(--mut)}.lof{font-size:15px}.lob .wr{gap:6px}.lob .wr button{border-radius:10px;min-height:38px;text-align:left}.lob .wr small{font-size:12px;opacity:.85}.lob .wr .nofit{border-style:dashed;color:var(--mut)}.lop{display:block}.lop small{display:inline-block;min-width:46px}
 /* objective markers (ui/marker-claims) */
 .mcs{margin:2px 0 6px;flex-wrap:wrap}.mcd{border-color:var(--ok)}.mcb .ckl{margin:6px 0}
+/* fold-out lists with an i on every row (ui/pick-list) */
+.pks{margin:8px 0;padding:8px 12px}.pks>summary{grid-template-columns:minmax(0,1fr) auto;gap:0 12px}.pks>summary .tlh{grid-area:1/1}.pks>summary b{grid-area:2/1;min-width:0}.pks>summary .tlx{grid-area:1/2/3/3}.pkl{margin-top:8px}.pkl h4{grid-column:1/-1;margin:8px 0 0}.pkl .tlw{align-items:center}.pkw{min-width:0}.fg .pks{margin:0}.tln small{display:block;font-weight:400;color:var(--mut)}

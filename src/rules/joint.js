@@ -74,9 +74,9 @@ function jmHtml() {
   const G = g(),
     m = S.cfg.mission,
     n0 = G.ops[1].filter(o => !o.inc).length,
-    t = { breach: `NPOs left: <b>${n0}</b> of ${G.start[1]}.`, sabotage: `Sabotaged objective markers: <b>${jmL().length}</b> of ${jmN()}.`, escape: `Escaped: <b>${escN()}</b> of ${G.start[0]}. For a victory you need ${Math.floor(G.start[0] / 2) + 1}.` }[m];
+    t = { breach: `NPOs left: <b>${n0}</b> of ${G.start[1]}.`, sabotage: `Sabotaged objective markers: <b>${jmL().length}</b> of ${jmN()}.`, escape: `Escaped: <b>${escN()}</b> of ${G.start[0]}. For a victory you need ${Math.floor(G.start[0] / 2) + 1}. An operative escapes when it moves completely over the ${escEdge()}.` }[m];
   if (!t) return '';
-  return `<div class="box"><h3>Mission: ${esc(MISSIONS[m][0])}</h3><p class="sm">${t} The app says when the battle is over.</p><details class="sm fold" data-k="jmf" ${OPEN.has('jmf') ? 'open' : ''}><summary>Correct by hand</summary>${
+  return `<div class="box"><h3>Mission: ${esc(MISSIONS[m][0])}${ib('ms|' + m, MISSIONS[m][0] + ' reveal')}</h3><p class="sm">${t} The app says when the battle is over.</p><details class="sm fold" data-k="jmf" ${OPEN.has('jmf') ? 'open' : ''}><summary>Correct by hand</summary>${
     m === 'sabotage'
       ? `<div class="row">${Array.from({ length: jmN() }, (_, i) => `<button data-a="o:jmt" data-i="${i}" class="${jmL().includes(i) ? 'on' : ''}">Objective ${i + 1}${jmL().includes(i) ? ' sabotaged' : ''}</button>`).join('')}</div>`
       : ''

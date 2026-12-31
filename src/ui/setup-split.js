@@ -117,7 +117,7 @@ function ssApply() {
   if (sec)
     root.querySelectorAll('select[data-nf=nst]').forEach(sl => {
       const s = +sl.dataset.s,
-        l = sl.closest('label'),
+        l = sl.closest('label,.pkw'),
         tg = root.querySelector('[data-ss=p' + s + '] h2');
       if (l && tg) {
         const b = document.createElement('div');
@@ -129,7 +129,7 @@ function ssApply() {
   secs.forEach(x => (x.hidden = x.dataset.ss !== tab));
   {
     const pk = root.querySelector('select[data-f=pack]');
-    if (modeDef().pack && pk && pk.closest('label')) pk.closest('label').hidden = true;
+    if (modeDef().pack && pk && pk.closest('label,.pkw')) pk.closest('label,.pkw').hidden = true;
   }
   if (tab === 'gen') {
     if (!lateSel() || (g() && g().step !== 'pre-setup')) root.querySelector('[data-ss=gen]').insertAdjacentHTML('beforeend', ssRows());
@@ -226,5 +226,5 @@ function ssCritPick() {
   const C = S.cfg,
     P = PK();
   if (!P.crit || !P.crit.length) return '';
-  return `<div class="box"><label class="f">${SSL.critLab}<span class="selib"><select data-f="crit"><option value="">${SSL.critSel}</option>${P.crit.map(c => `<option ${C.crit === c[0] ? 'selected' : ''}>${esc(c[0])}</option>`).join('')}</select>${C.crit ? ib(opKey(C.crit), C.crit + ' reveal') : ib('g|crit', 'Explain Crit Op')}</span></label></div>`;
+  return `${pickSel(SSL.critLab, 'data-f="crit"', P.crit.map(c => [c[0], c[0], opKey(c[0])]), C.crit, { none: SSL.critSel, info: 'g|crit' })}`;
 }

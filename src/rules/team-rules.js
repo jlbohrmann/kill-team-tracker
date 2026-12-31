@@ -471,19 +471,18 @@ function optInfo(r) {
   const x = (OPTX[r[1]] || {})[r[2]];
   return x ? { t: r[2], s: esc(x[0]) + ' · ' + esc(TEAM[r[1]] || r[1]), h: `<p>${esc(x[1])}</p>${srcLinks(r[1])}` } : null;
 }
-/* One of several rules is selected: a button for each of them, with its own i. L = [[value, info button]], at = data of the field (data-fr ...), pill: small buttons in a row.
-   A tap on the selected one takes it back */
-const ruleSel = (L, cur, at, pill) =>
-  `<div class="${pill ? 'wr' : 'acts p0'}">${L.map(([v, inf]) => {
-    const on = v === cur,
-      b = `<button type="button" data-a="frp" ${at} data-v="${esc(v)}" class="${on ? (pill ? 'on' : 'sel') : ''}" aria-pressed="${on}">${esc(v)}</button>${inf}`;
-    return pill ? `<span class="wrp">${b}</span>` : `<span class="pw">${b}</span>`;
-  }).join('')}</div>`;
+/* One of several rules is selected: a fold-out list with an i on every row (ui/pick-list). L = [[value, info button]], at = data of the field (data-fr ...),
+   lab = name of the list, inf = its own info button. A tap on the selected one takes it back */
+const ruleSel = (L, cur, at, lab, inf) => {
+  const k = pkKeyOf(at),
+    c = L.find(x => x[0] === cur);
+  return `<details class="tl pks" data-k="${k}" ${OPEN.has(k) ? 'open' : ''}><summary><span class="tlh">${lab}${inf || ''}</span><b>${c ? esc(c[0]) + c[1] : '<span class="lomiss">select one</span>'}</b><span class="tlx">${c ? 'Change' : 'Select'}</span></summary><div class="tlg pkl">${L.map(([v, i]) => `<div class="tlw"><button type="button" class="tlr${v === cur ? ' on' : ''}" data-a="frp" ${at} data-v="${esc(v)}" aria-pressed="${v === cur}"><span class="tln">${esc(v)}</span></button>${i}</div>`).join('')}</div></details>`;
+};
 /* inf(value) = the info button of one rule */
 function xSel(i, k, n, L, tpl, info, inf) {
   const R = S.cfg.p[i].roster.map((r, j) => [r, j]).filter(([r]) => !tpl || tpl.includes(r.tpl));
   return R.length
-    ? `<h3>${esc(n)}${ib(info, n + ' explain')}</h3><div class="los">${R.map(([r, j]) => `<div class="lo" role="group" aria-label="${esc(r.name)}: ${esc(n)}"><b>${esc(r.name)}${opX(r, k) ? '' : ' <span class="sm" style="color:var(--redt)">select one</span>'}</b>${ruleSel((typeof L === 'function' ? L(r) : L).map(x => [x, inf ? inf(x) : nib(x, i)]), opX(r, k), `data-fr="x:${k}" data-i="${i}" data-j="${j}"`, 1)}</div>`).join('')}</div>`
+    ? `<h3>${esc(n)}${ib(info, n + ' explain')}</h3>${R.map(([r, j]) => ruleSel((typeof L === 'function' ? L(r) : L).map(x => [x, inf ? inf(x) : nib(x, i)]), opX(r, k), `data-fr="x:${k}" data-i="${i}" data-j="${j}"`, esc(r.name))).join('')}`
     : '';
 }
 /* ---------- a question with several operatives, one after the other: G.pend {k: 'tm', tq: 'ops', key, max, did [[id, text]]} ---------- */

@@ -480,7 +480,11 @@ document.addEventListener('click', e => {
       enter('end');
       break;
     /* setup */
+    case 'pk':
+      pkTap(t);
+      return;
     case 'frp':
+      pkClose(t);
       frPick(t);
       return;
     case 'p0':

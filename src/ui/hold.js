@@ -23,7 +23,7 @@ function holdMap() {
 }
 function holdStart(e) {
   const t = e.target;
-  if (!t.closest || t.closest('#kx,#info') || innerWidth > 980) return; // two columns: the right one scrolls by itself
+  if (!t.closest || t.closest('#kx,#info,.pkh') || innerWidth > 980) return; // two columns: the right one scrolls by itself
   const r0 = t.getBoundingClientRect();
   if (r0.bottom < 0 || r0.top > innerHeight) return; // not tapped by a finger
   const tap = t.closest(HOLDSEL) || t,

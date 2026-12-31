@@ -176,11 +176,24 @@ const ok = (c, t) => { n++; if (!c) throw Error(t); }, same = (a, b, t) => ok(JS
     await game('pvp');
     await ev(`(() => { setTeam(0, '${t}'); S.cfg.p[0].roster = TD['${t}'].ops.slice(0, 9).map(o => ({ id: uid(), name: o.n, w: o.w, apl: o.apl, tpl: o.k })); S.view = 'setup'; S.stab = 'p0'; SS_OPEN = 0; render(); })()`);
     ok(await ev(`(l => l.length > 3 && l.every(b => { const i = b.parentElement.querySelector('.ib'); return i && infoContent(i.dataset.k); }))([...document.querySelectorAll('#setup [data-a=frp]')])`), t + ': a rule without its text');
+    const fold = () => p.locator('#setup .pks:has([data-a=frp]) > summary .tlx').first().click();
+    await fold();
     const b = p.locator('#setup [data-a=frp]').nth(1), on = () => b.getAttribute('aria-pressed'), v0 = await on();
-    await b.click(); ok((await on()) !== v0, t + ': the rule is not selected'); await b.click(); ok((await on()) === v0, t + ': the selection is not taken back');
+    await b.click(); ok((await on()) !== v0, t + ': the rule is not selected'); await fold(); await b.click(); ok((await on()) === v0, t + ': the selection is not taken back');
   }
   await ev(`S.view = 'game'; S.tab = 'rules'; render()`);
   ok(await ev(`(l => l.length > 6 && l.every(a => /wahapedia/.test(a.href)))([...document.querySelectorAll('#p-rules .rt .isrc a')])`), 'official document linked in a topic of the Rules tab');
+  /* ---- fold-out lists: every row has an i with a text; a tap selects and closes the list; every mission says goal, how and end ---- */
+  for (const md of ['pvp', 'pve', 'njo', 'nvs'])
+    for (const tab of ['gen', 'p0', 'p1']) {
+      await ev(`(() => { newCfg(); S.g = null; S.cfg.mode = '${md}'; S.cfg.kz = 'volkus'; if (S.cfg.nem) S.cfg.nem.forEach((x, i) => (nemGet(i).on = true)); S.view = 'setup'; S.stab = '${tab}'; SS_OPEN = +'${tab}'[1] || 0; render(); })()`);
+      const l = await ev(`[...document.querySelectorAll('#setup [data-ss=${tab}] .pkl .tlw')].filter(r => { const b = r.querySelector('button'), i = r.querySelector('.ib'); return !/^(|__c)$/.test(b.dataset.v) && !(i && infoContent(i.dataset.k)); }).map(r => r.textContent)`);
+      ok(!l.length, `${md} ${tab}: rows without a text: ${l.join(', ')}`);
+    }
+  await ev(`(() => { newCfg(); S.view = 'setup'; S.stab = 'gen'; render(); })()`);
+  await p.locator('#setup .pks > summary .tlx').first().click(); await p.click('#setup .pkl [data-v=pve]');
+  ok((await ev('S.cfg.mode')) === 'pve' && !(await p.locator('#setup .pks[open]').count()), 'game mode not selected with the list, or the list stays open');
+  ok(await ev(`Object.keys(MISSIONS).every(k => /Goal:.*How:.*End:/.test(infoContent('ms|' + k).h.replace(/<[^>]+>/g, '')))`) && (await ev(`Object.keys(NMIS).every(k => /Goal:.*How:.*End:/.test(infoContent('nm|' + k).h.replace(/<[^>]+>/g, '')))`)), 'mission without goal, how and end');
   /* ---- Preliminary Ops: Crit Op above the check boxes ---- */
   await ev(`(() => { newCfg(); S.cfg.pack = 'prelim'; startGame(); render(); })()`);
   ok(!(await ev('S.cfg.crit')) && (await p.locator('#step .seg [data-k=crit].on').count()) === 0, 'Crit Op selected before the roll');
