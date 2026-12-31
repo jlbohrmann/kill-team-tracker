@@ -167,8 +167,8 @@ function loadTplWeapon(w) {
   const L = wpsOf(s, o),
     x = L.find(q => q[1] === ty && !wpNo(a, s, o, q)) || L.find(q => q[1] === ty);
   if (x) d[w ? 'dw' : 'aw'] = wpObj(x);
-  /* an operative that cannot retaliate */
-  else if (w && d.mode === 'fight' && t.machine) d.dw = Object.assign(defW(6), { n: 'No retaliation', atk: 0, nd: 0, cd: 0 });
+  /* an operative without a melee weapon cannot retaliate (C.A.T. Unit, Tome-Skull, Bomb Squig ...) */
+  else if (w && d.mode === 'fight') d.dw = Object.assign(defW(6), { n: 'No retaliation', atk: 0, nd: 0, cd: 0 });
 }
 function wpPick(w) {
   const d = D(),

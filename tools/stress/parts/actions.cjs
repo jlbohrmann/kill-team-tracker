@@ -2,7 +2,10 @@
    sequences = every operative performs random actions; after each one the buttons are compared with the core rules.
    rules     = scripted cases in the style of status.cjs. */
 const D = require('../duel.cjs'),
+  { KITS } = require('../effects.cjs'),
   { tell } = require('./status.cjs');
+/* what is special about the actions of a team: kits/<team>.cjs, moves = { may, unique, cost, gear }, explained in README.md */
+const kit = x => (KITS.find(k => k.team === x.team) || {}).moves || {};
 const AoD = 'angel-of-death',
   PM = 'plague-marines',
   GM = 'goremonger',
@@ -81,13 +84,15 @@ const gathers = (x, k) => (x.gather || []).some(l => l.includes(k));
 /* May this operative perform action k now? '' = yes, otherwise the reason. x: {team, op, tactics, order, apl, counter, done: [k, ...],
    carry, heavy (move action that is still allowed after a Heavy weapon was used: 'dash', 'rep' or 'none')} */
 function may(x, k, cost) {
+  const own = kit(x).may && kit(x).may(x, k);
+  if (own != null) return own;
   const no = never(x, k) || covert(x, k);
   if (no) return no;
   const n = a => x.done.filter(y => y === a).length,
     ast = astartes(x.team, x.op.k),
     twice = (/^(aqss|wyke)$/.test(x.op.k) && !x.counter && k === 'sht') || (x.op.k === 'wylo' && !x.counter && k === 'fgt') || (x.op.k === 'bbpr' && !x.counter && ((k === 'sht' && n('fgt') < 2) || (k === 'fgt' && n('sht') < 2))) || (x.team === 'raveners' && !x.counter && k === 'fgt') || (ast && !ast.once && !x.counter && ((k === 'sht' && n('fgt') < 2) || (k === 'fgt' && n('sht') < 2))),
     again = k === 'fgt' && castigates(x),
-    c = k === 'fb' && x.team === AoD && x.tactics.includes('Mobile') ? cost.fb - 1 : k === 'fb' && (/^(hk(ac|re)|bbfa|pfsl)$/.test(x.op.k) || (x.team === 'xv26-stealth-battlesuits' && x.order === 'Conceal')) ? cost.fb - 1 : again ? 0 : cost[k];
+    c = kit(x).cost && kit(x).cost(x, k) != null ? kit(x).cost(x, k) : k === 'fb' && x.team === AoD && x.tactics.includes('Mobile') ? cost.fb - 1 : k === 'fb' && (/^(hk(ac|re)|bbfa|pfsl)$/.test(x.op.k) || (x.team === 'xv26-stealth-battlesuits' && x.order === 'Conceal')) ? cost.fb - 1 : again ? 0 : cost[k];
   if (hidden(x, k)) return 'underground';
   if (x.used.some(u => (UNOT[u] || []).includes(k))) return 'not in the same activation';
   if (x.counter && x.used.includes('Burrow') && MISSION.includes(k)) return 'Burrow was free';
@@ -147,6 +152,8 @@ const GEAR = [
 /* the same for a unique action u: [name, AP] */
 const AS = { Flail: ['fgt'], 'Dash and Spray': ['dash', 'sht'], 'Move with Barricade': ['rep'], 'Skytorch Assault': ['rep', 'sht'], Assassinate: ['chg', 'fgt'], 'Stealth Attack': ['chg', 'fgt'] }; // counts as / contains these actions
 function mayUnique(x, u, cost) {
+  const own = kit(x).unique && kit(x).unique(x, u[0], u[1]);
+  if (own != null) return own;
   if (x.used.includes(u[0]) && u[0] !== 'Remote Pilot') return 'action restrictions'; // Remote Pilot: more than once
   if (hidden(x, u[0])) return 'underground';
   if (never(x, u[0]) || covert(x, u[0])) return never(x, u[0]) || covert(x, u[0]);
@@ -187,15 +194,16 @@ function weapons(x) {
 
 /* the Apprentek has the unique actions of the Cryptek of its kill team */
 const cryptek = (t, team, ros) => t.official.teams[team.key].ops.find(o => /^hk(ch|ps|te)$/.test(ros.find(k => k === (D.card(team, o.n) || {}).k) || '')).act;
-/* four parts that run side by side: every fourth team */
-const sequences = [0, 1, 2, 3].map(nr => ({
-  name: 'actions sequences ' + (nr + 1),
+/* one part per kill team; the names come from the attack parts, '' = teams that were added later */
+const names = require('./attack.cjs').teams;
+const sequences = names.concat('').map(key => ({
+  name: 'actions ' + (key || 'other teams'),
   what: 'every operative with every first action and with random actions: which actions and weapons are possible, what they cost',
   async run(t) {
     const app = await t.app(),
       cost = {};
     Object.entries(NAME).forEach(([k, n]) => (cost[k] = t.official.core.actions[n]));
-    for (const team of t.data.teams.filter((x, i) => i % 4 === nr)) {
+    for (const team of t.data.teams.filter(x => (key ? x.key === key : !names.includes(x.key)))) {
       const foe = t.data.teams.find(x => x.key !== team.key);
       for (const ros of D.rosters(team)) {
         const tactics = [t.pick(['Mobile', 'Hardy']), t.pick(['Resolute', 'Dueller'])];
@@ -278,7 +286,7 @@ function compare(t, w, x, got) {
     else if (why && !off) t.find('actions.allowed.' + k, `${said}: ${NAME[k]} is offered, but the rules forbid it (${why})`, why);
     else if (!why) {
       open.push(k);
-      const want = x.counter ? null : gathers(x, k) ? 0 : k === 'fb' && w.team === AoD && w.tactics.includes('Mobile') ? w.cost.fb - 1 : k === 'fb' && (/^(hk(ac|re)|bbfa|pfsl)$/.test(x.op.k) || (w.team === 'xv26-stealth-battlesuits' && x.order === 'Conceal')) ? w.cost.fb - 1 : k === 'fgt' && castigates(x) ? 0 : w.cost[k];
+      const want = x.counter ? null : kit(x).cost && kit(x).cost(x, k) != null ? kit(x).cost(x, k) : gathers(x, k) ? 0 : k === 'fb' && w.team === AoD && w.tactics.includes('Mobile') ? w.cost.fb - 1 : k === 'fb' && (/^(hk(ac|re)|bbfa|pfsl)$/.test(x.op.k) || (w.team === 'xv26-stealth-battlesuits' && x.order === 'Conceal')) ? w.cost.fb - 1 : k === 'fgt' && castigates(x) ? 0 : w.cost[k];
       if (want !== null) t.check(c === want, 'actions.cost.' + k, () => `${said}: ${NAME[k]} costs ${c}AP instead of ${want}AP`);
     }
   });

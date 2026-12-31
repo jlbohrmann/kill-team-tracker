@@ -1157,6 +1157,7 @@ const LIMITS = [
     const l = [];
     s.t.data.teams.forEach(x => x.ops.forEach(o => o.wp.forEach(w => /Limited (\d)/.test(w[6]) && l.push([x.key, o, w]))));
     for (const [team, o, w] of l) {
+      if (/^(Pulsa rokkit|Fuel tank|Gheistskull detonator)$/.test(w[0])) continue; // only after a marker, or when its owner is incapacitated: stories in kits/
       await s.meet([team, o.k], [team === AoD ? PM : AoD, team === AoD ? 'mp' : 'iw'], { active: 0 });
       const mode = w[1] === 'R' ? 'shoot' : 'fight',
         n = +/Limited (\d)/.exec(w[6])[1],
@@ -1305,7 +1306,7 @@ const LIMITS = [
       for (const m of x.markers) {
         if (/^(Tunnel Marker [1-4]|Gas Marker)$/.test(m)) continue; // after a gambit: stories in teams.cjs
         /* there only after an action, a gambit, the set-up or a loss (that they appear then: stories/*.cjs), so never at the start */
-        const later = /^(Drop Marker|Neutron Fallout|Manifestation|Haywire Mine|Trip Alarm|Booby Trap|Storm|Grisly|Poison Objective|Warp|Temporal Flux|Obelisk Node|Reanimation|Despair|Countertemporal Nanomine|Attack|Defence|Weld Shut|Breach|Malefic Vortex|Nuncio-aquila|Techno-curse|Shadow Portal|Weave Darkness|Auto-broadcaster|Pulsa|Demolition)\b/.test(m);
+        const later = /^(Drop Marker|Neutron Fallout|Manifestation|Haywire Mine|Trip Alarm|Booby Trap|Storm|Grisly|Poison Objective|Warp|Temporal Flux|Obelisk Node|Reanimation|Despair|Countertemporal Nanomine|Attack|Defence|Weld Shut|Breach|Malefic Vortex|Nuncio-aquila|Techno-curse|Shadow Portal|Weave Darkness|Auto-broadcaster|Pulsa|Demolition|Pan Spectral Scan|Utility Grenade|Explosive Traps|Explosives|Fallen Kin|Ambush|Pech’ra|Clearance Sweep|Claim|Mine|Melta Mine)\b/.test(m);
         const eq = x.eq.includes(m),
           ploy = x.ploys.some(p => p[0] === m);
         for (const on of [0, 1]) {

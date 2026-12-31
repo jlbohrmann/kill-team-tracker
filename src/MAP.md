@@ -44,7 +44,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | rules/faction-rules.js | 230 | Chapter Tactics and other faction rules that change the game |
 | rules/operative-abilities.js | 664 | Abilities of single operatives |
 | rules/team-hooks.js | 118 | The moments at which the engine asks the rules of single kill teams (hooks in src/teams/*.js). New team with rules of this kind = hooks in its own file, nothing here |
-| rules/team-rules.js | 692 | What the rules of a kill team do, written as lists instead of code: changes to the dice, gambits, buttons and reminders in an activation, unique actions |
+| rules/team-rules.js | 703 | What the rules of a kill team do, written as lists instead of code: changes to the dice, gambits, buttons and reminders in an activation, unique actions |
 | rules/last-action.js | 89 | The free action of an operative that was just incapacitated, before it is removed from the killzone |
 | rules/ops.js | 178 | Crit Ops and Tac Ops as data: mission actions, gambits, required choices, questions at the end of the Turning Point, VP |
 | rules/harm.js | 125 | What a rule does to operatives outside of an attack (Crushing Impact, Violent Demise, Flail, Poison Vents, Mines, the "Demise" ploys ...): one question for all of them |
@@ -94,7 +94,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | ui/pick-list.js | 71 | Fold-out list that looks like a drop-down menu but has an i on every row (game mode, mission pack, mission, Crit Op, Tac Op, Nemesis, rules of a kill team ...), and the texts behind these i |
 | ui/setup.js | 225 | Setup screen and master render |
 | core/events.js | 716 | Click and input handling |
-| dice/roller.js | 1505 | Dice roller: attack, defence, damage |
+| dice/roller.js | 1507 | Dice roller: attack, defence, damage |
 | dice/reroll.js | 275 | Re-rolls only through a rule that allows them: finds the available rules and the pop-up to choose one |
 | dice/attack.js | 398 | The guided attack inside an activation: target, attack dice, defence dice, damage (or a fight, one success at a time), one stage after the other |
 | dice/team-helpers.js | 279 | Team data in setup and dice roller |
@@ -116,7 +116,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | teams/sanctifiers.js | 531 | Sanctifiers: datacards, ploys, equipment, Blaze, SERMON and what the app does with them |
 | teams/raveners.js | 655 | Raveners: datacards, ploys, equipment; underground, Burrow, Tunnel, two Fight actions, Subterranean Ambush, poison |
 | teams/death-korps.js | 749 | Death Korps: datacards, ploys, equipment; Guardsmen Orders, activations one after the other, Medic!, Spotter, Sapper |
-| teams/tempestus-aquilons.js | 842 | Tempestus Aquilons: datacards, ploys, equipment; Drop Insertion (set up above, Drop markers, landing), Gunfight, Command, Eye Above |
+| teams/tempestus-aquilons.js | 841 | Tempestus Aquilons: datacards, ploys, equipment; Drop Insertion (set up above, Drop markers, landing), Gunfight, Command, Eye Above |
 | teams/vespid-stingwings.js | 782 | Vespid Stingwings: datacards, ploys, equipment; Communion points, FLY and Neutron Charge, Skytorch Assault, Neutron Fragment and Fallout |
 | teams/deathwatch.js | 481 | Deathwatch: datacards, ploys, equipment; Special Issue Ammunition, Veteran Astartes, Omni-scrambler, Phase Sweep |
 | teams/legion-of-the-damned.js | 513 | Legion of the Damned: datacards, ploys, equipment; Arrive in Time of Need (reserve, Manifestation markers) and Pyromortis (level, dematerialise test) |

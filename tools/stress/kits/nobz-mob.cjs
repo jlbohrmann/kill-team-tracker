@@ -4,6 +4,11 @@ const AoD = 'angel-of-death',
   KS = 'Kustom shoota';
 module.exports = ({ both }) => ({
   name: 'Nobz Mob',
+  /* Riled: when damage would be inflicted on it or its dice are collected. The Klaw Boss remembers whom it has damaged */
+  after: (o, x) => {
+    if (!o.dead && !/^nz[bkg]g$/.test(x.op) && x.valid) o.tok.nzri = 1;
+    if (x.op === 'nzkl' && x.hurt > 0 && !x.foe.dead) x.foe.tok.nzkw = 1;
+  },
   always: {
     'Ammo Runt': x => /^nz[bkg]g$/.test(x.op) && x.shoot && x.def && { hide: 1 },
     'Armoured Up': x => x.op === 'nzha' && (x.def || x.fight) && { enemy: { onlySix: 1 } },

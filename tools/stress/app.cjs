@@ -631,7 +631,7 @@ function LIB(o) {
     if (x.lstOf) (G().lst = G().lst || [{}, {}])[1 - need(id)[0]][x.lstOf] = { id: o.id, by: G().ops[1 - need(id)[0]][1].id }; // such an action of the opponent on this operative
     if (x.mates) G().ops[need(id)[0]].forEach(y => (y.order = x.mates === 'Engage' ? 'E' : 'C'));
     if (x.fresh) {
-      ['ape', 'tok', 'optics', 'gf', 'mania', 'incv', 'incvA', 'ihU', 'mir', '_pois', 'ug', 'dds', 'burTP', 'fbTP', 'shB', 'shb', 'mdNo', 'mdTP', 'incvN', 'pvTP', 'ammoTP', 'lim', 'shdU', 'nbx', 'abv', 'lnd', 'noAtk', 'aeg', 'away', 'noRea', 'hkA', 'hkI', 'hkR', 'hkR0', 'hkT', 'hyT', 'hyin', 'hyBz', 'hsKb', 'wySh', 'wyKt', 'bbP', 'scr', 'scrN'].forEach(k => delete o[k]);
+      ['ape', 'tok', 'optics', 'gf', 'mania', 'incv', 'incvA', 'ihU', 'mir', '_pois', 'ug', 'dds', 'burTP', 'fbTP', 'shB', 'shb', 'mdNo', 'mdTP', 'incvN', 'pvTP', 'ammoTP', 'lim', 'shdU', 'nbx', 'abv', 'lnd', 'noAtk', 'aeg', 'away', 'noRea', 'spC', 'spR', 'hkA', 'hkI', 'hkR', 'hkR0', 'hkT', 'hyT', 'hyin', 'hyBz', 'hsKb', 'wySh', 'wyKt', 'bbP', 'scr', 'scrN'].forEach(k => delete o[k]);
       o.w = o.mw;
       o.inc = false;
       if (o.gore != null) o.gore = 1;
@@ -804,7 +804,9 @@ function LIB(o) {
   function endNow() {
     want = null;
     for (let n = 0; n < 60 && (G().act || (G().pend || []).length); n++) {
-      const b = ['[data-a="f:pendx"]', '[data-a=d3][data-v]', '[data-a="n:resup"]', '[data-a=order]', '[data-a=at-done]', '[data-a=at-cancel]', '[data-a="f:tst"][data-v]', '[data-a="f:tsx"]', '[data-a=at-uax]', '[data-a=pch]', '[data-a=endact]'].map(q => document.querySelector('#step ' + q)).find(vis);
+      let b = ['[data-a="f:pendx"]', '[data-a=d3][data-v]', '[data-a="n:resup"]', '[data-a=order]', '[data-a=at-done]', '[data-a=at-cancel]', '[data-a="f:tst"][data-v]', '[data-a="f:tsx"]', '[data-a=at-uax]', '[data-a=pch]', '[data-a=endact]'].map(q => document.querySelector('#step ' + q)).find(vis);
+      /* questions of single teams: the last answer is "no" or the one that does least */
+      if (!b) b = $$('#step [data-a="f:pend"]').filter(x => vis(x) && !x.disabled).pop();
       if (!b) throw Error('the activation cannot be ended: ' + T.text('#step').slice(0, 900));
       b.click();
     }
@@ -1320,6 +1322,7 @@ function LIB(o) {
      conditions are selected, then the dice of bulk are compared and those of hit applied. x as in T.hit, plus put: [attacker, defender] */
   T.duel = x => {
     endNow();
+    Object.assign(G(), { once: [{}, {}], tpu: [{}, {}] }); // nothing was used
     G().ops.forEach(l => l.forEach(o => set(o.id, { fresh: 1, ready: 1 }))); // nobody is missing because of an earlier duel
     set(x.att, x.put[0]);
     set(x.def, x.put[1]);
@@ -1330,6 +1333,7 @@ function LIB(o) {
     if (tok) set(x.att, { tok });
     G().act.blz = 1; // the damage of a Blaze token is not part of the duel
     (x.acts || []).forEach(a => T.act(a));
+    if (!/concealed/.test(x.weapon)) G().act.acts.push([x.mode === 'shoot' ? 'sht' : 'fgt', 1]); // the action that the attack belongs to
     if (x.mode === 'shoot') set(x.def, { order: x.c.conceal ? 'Conceal' : 'Engage' });
     const before = [T.op(x.att), T.op(x.def)],
       cp = G().cp.slice(),

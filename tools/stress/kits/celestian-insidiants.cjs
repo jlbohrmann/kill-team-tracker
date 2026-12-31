@@ -8,7 +8,12 @@ const AoD = 'angel-of-death',
   IMP = [AoD, 'death-korps', 'kasrkin', 'deathwatch'];
 module.exports = ({ both }) => ({
   name: 'Celestian Insidiants',
+  /* Inspiring: before a Charge, or by incapacitating an enemy operative with a Wounds stat of 6 or more */
+  after: (o, x) => {
+    if (!o.dead && x.foe.dead && x.it.op.w >= 6) o.tok.ciin = 1;
+  },
   always: {
+    Inspiration: x => (x.st || {}).ciin && (x.att || x.fight) && { rules: { severe: 1 } },
     'Weapons of the Witch Hunters': x => (x.def || x.fight) && { psyNull: 1 },
     Shield: x => x.op === 'ciab' && x.fight && /defensive/.test(x.w.n) && { blockTwo: 1 },
     'Null Field': x => x.op === 'cice' && x.fight && { enemy: { asInjured: 1 } }, // it is within its own null range

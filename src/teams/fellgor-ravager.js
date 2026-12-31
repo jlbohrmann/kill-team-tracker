@@ -144,7 +144,7 @@ addTeam('fellgor-ravager', {
     { n: 'Gong Knell', m: 's', r: 'd', op: ['fgdk'], if: c => lstOn('fggk', c.o), fx: { sv: 1 } },
     { n: 'Blade Whirl', m: 'f', r: 'ad', op: ['fgfx'], if: c => !fgFr(c.o), fx: { bs: 1 } },
     { n: 'Headtaker', m: 'f', r: 'ad', op: ['fggo'], wp: 'skullcleaver', if: c => c.o.fgC > 0, fx: c => ({ dmg: [0, c.o.fgC || 1] }) },
-    { n: 'Whip Control', m: 'f', r: 'ad', if: c => !!opTpl(c.s, 'fghe'), self: ['fghe'], ask: 'the enemy operative is within 3" of the Herd-Goad, and nobody else is in its control range', fx: { fatk: -1 } },
+    { n: 'Whip Control', m: 'f', r: 'ad', if: c => !!opTpl(c.s, 'fghe') && !(c.o && c.o.tpl === 'fghe' && +(c.side ? c.d.cond.assA : c.d.cond.assD)), self: ['fghe'], ask: 'the enemy operative is within 3" of the Herd-Goad, and nobody else is in its control range', fx: { fatk: -1 } },
     { n: 'Tactual Hunter', m: 'f', r: 'a', op: ['fgma'], if: c => c.x.st === 'X', fx: { dbl: 'c' } },
     { n: 'Toxic Blessings', m: 'sf', r: 'ad', op: ['fgtx'], if: c => !c.shoot || !!c.side, fx: { drn: ['Toxic Blessings', 3, 5, 'n'], nosho: 1 } },
     { n: 'Vicious Blows', m: 'f', r: 'a', op: ['fgva'], wp: 'mancrusher', fx: { wr: { cea: 1 } } },

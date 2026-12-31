@@ -9,6 +9,7 @@ const AoD = 'angel-of-death',
 module.exports = ({ both }) => ({
   name: 'Elucidian Starstriders',
   always: {
+    'Normaliser Helm': x => x.op === 'esra' && (x.att || x.fight) && { noInjury: 1 },
     'Disruption Field': x => x.op === 'esev' && x.shoot && x.def && { noPiercing: 1 },
     'Rapid Reflexes': x => x.op === 'esdc' && x.shoot && x.def && { noPiercing: 1 },
     'Bladed Stance': x => x.op === 'esdc' && x.fight && { blockFirst: 1 },

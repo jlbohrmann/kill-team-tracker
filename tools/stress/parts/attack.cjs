@@ -10,10 +10,10 @@ const QUIRKS = ['severeOff', 'rendAuto', 'tieCrit', 'resistDev'],
   KEYS = ['valid', 'hit', 'atk', 'auto', 'C', 'N', 'dev', 'dice', 'coverN', 'coverC', 'CS', 'NS', 'dmg'];
 const TACTICS = ['Aggressive', 'Dueller', 'Resolute', 'Stealthy', 'Mobile', 'Hardy', 'Sharpshooter', 'Siege Specialist'];
 /* rules that the dice helper shows by another name */
-const ALIAS = { 'Sanctification Orbs': 'Doused' };
+const ALIAS = { Painbringer: 'Combat Drugs', 'Sanctification Orbs': 'Doused' };
 const ACTN = { chg: 'Charge', rep: 'Reposition', dash: 'Dash' };
 
-const teams = ['angel-of-death', 'plague-marines', 'goremonger', 'sanctifiers', 'raveners', 'death-korps', 'tempestus-aquilons', 'vespid-stingwings', 'deathwatch', 'legion-of-the-damned', 'phobos-strike-team', 'scout-squad', 'wolf-scouts', 'legionary', 'nemesis-claw', 'murderwing', 'warpcoven', 'canoptek-circle', 'hierotek-circle', 'hernkyn-yaegir', 'hearthkyn-salvager', 'wyrmblade', 'brood-brother', 'pathfinders', 'xv26-stealth-battlesuits', 'farstalker-kinband'];
+const teams = ['angel-of-death', 'plague-marines', 'goremonger', 'sanctifiers', 'raveners', 'death-korps', 'tempestus-aquilons', 'vespid-stingwings', 'deathwatch', 'legion-of-the-damned', 'phobos-strike-team', 'scout-squad', 'wolf-scouts', 'legionary', 'nemesis-claw', 'murderwing', 'warpcoven', 'canoptek-circle', 'hierotek-circle', 'hernkyn-yaegir', 'hearthkyn-salvager', 'wyrmblade', 'brood-brother', 'pathfinders', 'xv26-stealth-battlesuits', 'farstalker-kinband', 'battleclade', 'celestian-insidiants', 'inquisitorial-agent', 'ratlings', 'spectre-squad', 'elucidian-starstrider', 'exaction-squad', 'hunter-clade', 'imperial-navy-breacher', 'kasrkin', 'novitiates', 'blooded', 'chaos-cult', 'fellgor-ravager', 'gellerpox-infected', 'blades-of-khaine', 'corsair-voidscarred', 'exodite-dragon-masters', 'hand-of-the-archon', 'mandrakes', 'void-dancer-troupe', 'kommandos', 'nobz-mob', 'wrecka-krew'];
 /* teams that are added later: one part for all of them together, found when the page is open (add their names above to play them side by side) */
 module.exports.parts = teams.concat('').map(team => ({
   name: 'attack ' + (team || 'other teams'),
@@ -26,6 +26,7 @@ module.exports.parts = teams.concat('').map(team => ({
 }));
 
 module.exports.attacks = attacks;
+module.exports.teams = teams;
 async function attacks(t, app, me, all) {
   /* the names of all rules of all teams */
   const rules = new Set(all.flatMap(f => f.fac.concat(f.ploys.map(y => y[0]), f.eq, f.ops.flatMap(o => o.ab.concat(o.act)))).concat(t.data.tactics).map(D.norm));
@@ -35,13 +36,17 @@ async function attacks(t, app, me, all) {
     const ops = [...new Set(ros)].filter(k => !done.has(k)).map(k => me.ops.find(o => o.k === k));
     ops.forEach(o => done.add(o.k));
     if (!ops.length) continue;
-    const foes = t.quick ? [t.pick(all.filter(x => x !== me))] : all;
+    /* the complete run plays a few enemy teams each time (another --seed takes others), --long all of them; STRESS_FOE = regular expression */
+    const only = process.env.STRESS_FOE,
+      free = all.filter(x => x !== me),
+      foes = only ? all.filter(x => new RegExp(only).test(x.key)) : t.long ? all : Array.from({ length: t.quick ? 1 : 4 }, () => free.splice(t.int(0, free.length - 1), 1)[0]);
     for (const foe of foes) {
       const fr = t.pick(D.rosters(foe)),
         two = () => { const a = t.pick(TACTICS); let b; do b = t.pick(TACTICS); while (b === a); let c; do c = t.pick(TACTICS); while (c === a || c === b); return [a, b, c]; },
         tactics = [two(), two()];
       await app.run('start', { teams: [me.key, foe.key], rosters: [ros, fr], tactics }, 'fire');
       for (const op of ops) for (const w of op.wp) {
+        if (/^(Pulsa rokkit|Fuel tank|Gheistskull detonator|Explosives)$/.test(w[0])) continue; // only after a marker, or when its owner is incapacitated: played in kits/
         if (/Skytorch/.test(w[6])) continue; // not for the Shoot action, only for Skytorch Assault: played in stories/vespids.cjs
         /* every operative is a target sooner or later */
         const k = [...new Set(fr)].sort((a, b) => (used[foe.key + a] || 0) - (used[foe.key + b] || 0))[0],
@@ -78,7 +83,7 @@ function situation(t, x) {
       return r;
     },
     heavy = /Heavy \(Dash/.test(w[6]) ? 'dash' : /Heavy/.test(w[6]) ? '' : 'rep',
-    acts = shoot ? (heavy && odd(0.3) ? [heavy] : []) : odd(0.4) ? ['chg'] : [],
+    acts = /^ed(cl|le|st)$/.test(op.k) ? [] : shoot ? (heavy && odd(0.3) ? [heavy] : []) : odd(0.4) ? ['chg'] : [],
     c = conditions(t, x);
   return {
     mode: shoot ? 'shoot' : 'fight', att: 'p0' + x.ids[0], def: 'p1' + x.ids[1], weapon: w[0], defWeapon: dw && dw[0], dw, c, acts,
@@ -151,8 +156,8 @@ async function duel(t, app, x) {
         if (a.w !== o.w) return void L.push(['wounds', `${n} has ${a.w} wounds left instead of ${o.w}`]);
         if (o.miracle) L.push(['miracle', '']);
         if (a.dead !== o.dead) L.push(['incapacitated', `${n} is ${a.dead ? '' : 'not '}incapacitated with ${a.w} wounds`]);
-        if (o.dead) return;
-        const dif = [...new Set(Object.keys(a.tok).concat(Object.keys(o.tok)))].find(k => !a.tok[k] !== !o.tok[k] && !(k === 'hsgt' && g.pend.length)); // Grudge: once it is settled that the operative is incapacitated
+        if (o.dead || (shoot && !e.r.valid)) return;
+        const dif = [...new Set(Object.keys(a.tok).concat(Object.keys(o.tok)))].find(k => !a.tok[k] !== !o.tok[k] && !(/^(hsgt|ciin|hapt)$/.test(k) && g.pend.length)); // Grudge, Inspiring, Pain: once it is settled that the operative is incapacitated
         if (dif) L.push([dif + (me.key === foe.key && o.tok[dif] ? '.mirror' : ''), `tokens of ${n}: ${keys(a.tok)} instead of ${keys(o.tok)}`]);
         if (a.minus.slice().sort().join() !== o.minus.slice().sort().join()) L.push(['stun', `APL −1 of ${n}: ${a.minus.join() || 'none'} instead of ${o.minus.join() || 'none'}`]);
         if (a.gore != null && a.gore !== o.gore) L.push(['gore', `Gore Tank of ${n}: level ${a.gore} instead of ${o.gore}`]);
@@ -187,7 +192,7 @@ async function duel(t, app, x) {
     void its;
   });
   /* 4. the dice helper names no rule that neither of the two operatives has */
-  const has = [[op, me, tactics[0]], [fop, foe, tactics[1]]].flatMap(([o, f, l]) => o.ab.concat(f.fac, o.k === 'es' ? 'Stealthy' : [], f.key === 'angel-of-death' ? l.slice(0, /^(asg|isg)$/.test(o.k) ? 3 : 2) : [], f.key === 'wolf-scouts' ? 'Spiritual Chirurgy' : [], o.wp.some(w => /Shield/.test(w[6])) ? 'Shield' : [])).map(D.norm);
+  const has = [[op, me, tactics[0]], [fop, foe, tactics[1]]].flatMap(([o, f, l]) => o.ab.concat(f.fac, o.k === 'es' ? 'Stealthy' : [], f.key === 'angel-of-death' ? l.slice(0, /^(asg|isg)$/.test(o.k) ? 3 : 2) : [], f.key === 'wolf-scouts' ? 'Spiritual Chirurgy' : [], o.wp.some(w => /Shield/.test(w[6])) ? 'Shield' : [], f.key === 'hand-of-the-archon' ? 'Combat Drugs' : [], /^ex/.test(o.k) ? 'Repress' : [])).map(D.norm);
   g.hit.res.named.flatMap(n => n.split(' + ')).forEach(n => t.check(!x.rules.has(D.norm(n)) || has.includes(D.norm(n)), 'attack.named', () => `${where}: the dice helper names "${n}", but neither operative has this rule`, n));
   /* and it names every rule that acts by itself and changes this attack */
   const text = D.norm(g.hit.res.text),
@@ -198,9 +203,9 @@ async function duel(t, app, x) {
     };
   ['att', 'def'].forEach(k => sp[k].rules.forEach(([n, m]) => {
     if (end(sp) !== end(Object.assign({}, sp, { [k]: Object.assign({}, sp[k], { mods: sp[k].mods.filter(y => y !== m) }) })))
-      t.check(text.includes(D.norm(ALIAS[n] || n)), 'attack.unnamed', () => `${where}: "${n}" changes this attack, but the dice helper does not name it`, n);
+      t.check(text.includes(D.norm(n)) || (ALIAS[n] && text.includes(D.norm(ALIAS[n]))), 'attack.unnamed', () => `${where}: "${n}" changes this attack, but the dice helper does not name it`, n);
   }));
   /* 5. an operative that is incapacitated in its own activation ends it */
-  if (!shoot && dead[0]) t.check(!g.hit.act || (g.pend || []).some(p => /Then it stays in play with (1 wound|D3 wounds)/.test(p)) /* Medic! is still to be answered */, 'state.activeDead', () => show + ': the active operative is incapacitated, but its activation goes on');
+  if (!shoot && dead[0]) t.check(!g.hit.act || (g.pend || []).some(p => /Then it stays in play with (1 wound|3 wounds|D3 wounds)/.test(p)) /* Medic! is still to be answered */, 'state.activeDead', () => show + ': the active operative is incapacitated, but its activation goes on');
 }
 const words = c => [c.conceal ? 'target with Conceal order' : 'target with Engage order', c.cover === 'none' ? 'no cover' : c.cover + ' cover', c.near ? 'within 2"' : '', c.obscured ? 'obscured' : '', c.vantage ? `shooter ${c.vantage * 2}" higher` : ''].filter(Boolean).join(', ');

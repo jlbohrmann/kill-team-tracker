@@ -142,6 +142,7 @@ function weapon(row) {
      noSaturate            keeps its cover save against Saturate  cover 'one'      Stealthy: one more cover save or one as critical
      cover 'both'          Stealthy with both options             obscured         counts as obscured
      hide                  cannot be selected while it has a Conceal order and is in cover
+     openLight             Light terrain gives it no cover at all (Draconic Cavalry Tactics)
      noLight               with a Conceal order Light terrain does not protect it from being a valid target (Weapon Sentinel)
      unseen                is not visible while it has a Conceal order (Stealth Field, from further away than 3")
      dmg4 -1               Dmg stats of 4 or more inflict 1 less  critAsNormal     Critical Dmg counts as Normal Dmg
@@ -161,6 +162,7 @@ function weapon(row) {
      lessCrit              one retained critical success of the attacker becomes normal
      discardOne            the attacker discards one normal success, or a critical one, not cumulative with obscured (Holowave Countermeasures)
      keepAll               (attacker) no success is discarded for an obscured target (Advanced Blacksun Filters)
+     riposte               a block with a critical success also inflicts Critical Dmg (Riposte)
      noCrits               all of them become normal, what they have caused stays (Sturdy)
      n2c 1                 (own attack dice) so many normal successes become critical       f2n   one fail becomes a normal success
      oneSave               with no more than one rolled success one failed save becomes a normal one (Wrought Defence)
@@ -264,6 +266,7 @@ function attackDice(side, o, dice, q) {
 /* can this target be selected, and which cover saves does it have? */
 function coverOf(def, c, r, noDice) {
   if (has(def, 'lurk') && c.cover === 'none') c = Object.assign({}, c, { cover: 'light' });
+  if (has(def, 'openLight') && c.cover === 'light') c = Object.assign({}, c, { cover: 'none' });
   const inCover = c.cover !== 'none' && !c.near,
     light = c.cover === 'light',
     seek = r.seek || ((r.seekLight || has(def, 'noLight')) && light),
@@ -526,6 +529,7 @@ function fightDo(f, [k, what]) {
     }
   } else if (what !== 'idle') {
     f.tok[j][what]--;
+    if (k === 'c' && has(me, 'riposte')) f.left[j] -= resistance(foe, f.s.dice.resist)(damageOf(me, foe).c, true);
     /* a second success with the same dice: of the same kind, otherwise another one that this dice can block */
     if (has(me, 'blockTwo')) {
       const more = [what, k === 'c' ? 'c' : 'n', 'n'].find(x => f.tok[j][x]);

@@ -6,7 +6,7 @@ const AoD = 'angel-of-death',
 module.exports = ({ both }) => ({
   name: 'Wrecka Krew',
   always: {
-    'Reckless Temperament': x => x.op === 'wkde' && (x.def || x.fight) && { dmg4: 1 }, // with an Engage order both, as in the comparisons
+    'Reckless Temperament': x => x.op === 'wkde' && (x.def || x.fight) && (x.order === 'Conceal' ? { hard4: 1 } : { dmg4: 1 }), // with a Conceal order only the Normal Dmg
     'Armoured Up': x => x.op === 'wkkr' && (x.def || x.fight) && { enemy: { onlySix: 1 } },
   },
   effects: [

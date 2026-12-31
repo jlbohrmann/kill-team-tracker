@@ -5,7 +5,12 @@ const AoD = 'angel-of-death',
   CV = 'Cleaver';
 module.exports = ({ both }) => ({
   name: 'Fellgor Ravagers',
+  /* Frenzy: the first time it would be incapacitated it stays in play and gains the token */
+  after: (o, x) => {
+    if (o.miracle) o.tok.fgfr = 1;
+  },
   always: {
+    'Whip Control': x => x.op === 'fghe' && x.fight && !((x.c || {}).assist || [0, 0])[x.att ? 1 : 0] && { enemy: { atk: -1 } },
     'Blade Whirl': x => x.op === 'fgfx' && x.fight && { blockFirst: 1 },
     'Toxic Blessings': x => x.op === 'fgtx' && (x.fight || x.def) && { resist: { min: 3, on: 5, normal: 1 }, noShock: 1 },
     'War Gong': x => x.op === 'fgdk' && (x.fight || x.def) && { critAsNormal: 1 },

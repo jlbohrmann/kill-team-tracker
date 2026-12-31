@@ -1,10 +1,10 @@
 /* A complete attack of one operative against another one in a real game: the two sides for the reference rules, and what must have
    changed afterwards (wounds, tokens, statuses, Gore Tank, CP), written from the official texts. */
 const R = require('./rules.cjs'),
-  { ALWAYS } = require('./effects.cjs');
+  { ALWAYS, FROM, KITS } = require('./effects.cjs');
 /* the rules that are always on for an operative: rules = [[name, modifier], ...] */
 const alwaysOn = x => {
-  const rules = Object.entries(ALWAYS[x.team] || {}).map(([n, f]) => [n, f(x)]).filter(r => r[1]);
+  const rules = Object.entries(Object.assign({}, x.team === 'inquisitorial-agent' && ALWAYS[FROM[x.op.slice(0, 2)]], ALWAYS[x.team])).map(([n, f]) => [n, f(x)]).filter(r => r[1]);
   return { rules, mods: rules.map(r => r[1]) };
 };
 
@@ -62,7 +62,7 @@ function spec(x, dice) {
         w = row ? R.weapon(row) : { n: '', x: [], r: {}, atk: 0, hit: 6, nd: 0, cd: 0 };
       return {
         w, stat: me.op.w, injured: me.state.injured, save: +me.op.sv || parseInt(me.op.sv, 10), wounds: me.state.w, apl: me.op.apl, assist: ((x.c && x.c.assist) || [0, 0])[isAtt ? 0 : 1],
-        ...alwaysOn({ team: me.team, op: me.op.k, ros: me.ros, att: isAtt, def: !isAtt, shoot, fight: !shoot, w, tactics: me.tactics || [], c: x.c || {}, acts: (isAtt && x.acts) || [], moved: isAtt && (x.acts || []).some(a => /^(chg|fb|rep)$/.test(a)), foeTok: foe.state.tok || {}, foeInjured: foe.state.injured, foeStat: foe.op.w, foeHurt: foe.state.hurt ?? foe.state.w < foe.op.w }),
+        ...alwaysOn({ team: me.team, op: me.op.k, ros: me.ros, att: isAtt, def: !isAtt, shoot, fight: !shoot, w, tactics: me.tactics || [], st: me.state.tok || {}, order: me.state.order, ready: me.state.ready, c: x.c || {}, acts: (isAtt && x.acts) || [], moved: isAtt && (x.acts || []).some(a => /^(chg|fb|rep)$/.test(a)), foeTok: foe.state.tok || {}, foeInjured: foe.state.injured, foeStat: foe.op.w, foeHurt: foe.state.hurt ?? foe.state.w < foe.op.w }),
       };
     };
   return { att: side(x.att, x.def, true), def: side(x.def, x.att, false), c: x.c, dice };
@@ -89,7 +89,7 @@ function after(x, sp, q, fin) {
     out = [A, B].map((o, i) => {
       let w = Math.max(0, o.state.w - lost[i]),
         miracle = false;
-      if (!w && /^(mira|wfpl|hyth)$/.test(o.op.k) && lost[i]) {
+      if (!w && lost[i] && (/^(mira|wfpl|hyth)$/.test(o.op.k) || (o.team === 'fellgor-ravager' && !o.state.tok.fgfr))) {
         w = 1;
         miracle = true;
       }
@@ -122,6 +122,12 @@ function after(x, sp, q, fin) {
       m.gore = Math.min(2, m.gore + up);
       if (me.op.k === 'sk' && /chainaxe/i.test(w.n) && o.dead) cp[i]++;
     }
+  });
+  /* tokens and rules of single teams (after in kits/<team>.cjs) */
+  [A, B].forEach((o, i) => {
+    const f = (KITS.find(k => k.team === o.team) || {}).after,
+      it = i ? A : B;
+    if (f) f(out[i], { op: o.op.k, me: o, it, foe: out[1 - i], acts: (!i && x.acts) || [], shoot, att: !i, w: (i ? sp.def : sp.att).w, lost: lost[i], hurt: lost[1 - i], valid: !shoot || r.valid });
   });
   return { r, out, cp };
 }

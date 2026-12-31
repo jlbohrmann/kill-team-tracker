@@ -7,6 +7,7 @@ const AoD = 'angel-of-death',
 module.exports = ({ both }) => ({
   name: 'Novitiates',
   always: {
+    Riposte: x => x.op === 'nvdu' && x.fight && x.w.n === 'Duelling blades' && { riposte: 1 },
     'Null Rod': x => x.op === 'nvco' && (x.def || x.fight) && { psyNull: 1 },
     'Zealous Rage': x => x.op === 'nvpe' && x.fight && !x.def && { rules: { ceaseless: 1 } },
   },

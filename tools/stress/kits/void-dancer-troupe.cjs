@@ -5,6 +5,9 @@ const AoD = 'angel-of-death',
   saga = (k, x) => Object.assign({ game: { vdA: [k, ''] }, tok: { vdac: 1 } }, x);
 module.exports = ({ both }) => ({
   name: 'Void-dancer Troupe',
+  after: (o, x) => {
+    if (x.w.x.includes('Humbling Cruelty') && x.hurt > 0 && !x.foe.dead) x.foe.tok.vdhc = 1;
+  },
   always: {
     'Harlequin’s Panoply': x => x.shoot && x.def && { panoply: 1 },
   },

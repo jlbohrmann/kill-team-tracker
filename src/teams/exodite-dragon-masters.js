@@ -193,7 +193,7 @@ addTeam('exodite-dragon-masters', {
         if (hasTok(o, 'edww') && !a.ca && !a.int) tokGive(o, 'edww', 0);
       },
       mvDn: (s, o) => (hasTok(o, 'edww') && !isInj(o) ? [['Wails of the World', 2]] : []),
-      cond: c => (D().mode === 'shoot' && isEd(D().ds) && EDMO.includes((dOp(1) || {}).tpl) && c.cover === 'light' ? Object.assign({}, c, { cover: 'none' }) : null),
+      cond: c => (D().mode === 'shoot' && isEd(D().ds) && EDMO.includes((dOp(1) || {}).tpl) && c.cover === 'light' ? Object.assign({}, c, { cover: 'none', cvw: ['Draconic Cavalry Tactics', 'Light terrain gives it no cover'] }) : null),
       saves: (cs, cc) => (cs && rVal(1, 'edgm') ? { cs: cs - 1, cc: cc + 1, l: ['Gloaming Mantle', 'One cover save counts as critical'] } : null),
       eqNo: (k, o) => k === 'seal' && !!o && o.tpl === 'eddr',
       react: t => (t.st === 'roll' && D().mode === 'fight' ? [0, 1].map(i => [i, i ? D().ds : D().as]).filter(([i, s]) => edU(s, dOp(i), 'Spectral Nimbus') && onceTP(s, 'ednb') !== g().tp).map(([i, s]) => ({ s, n: 'Spectral Nimbus', h: `<h3>${esc(pname(s))}: use Spectral Nimbus?${nib('Spectral Nimbus', s)}</h3><p class="sm">Only results of 6 are critical successes for your opponent in this fight.</p><div class="row"><button class="pri" data-a="f:ednb" data-s="${s}" data-v="${i}">Use Spectral Nimbus</button></div>` })) : []),

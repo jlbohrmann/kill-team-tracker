@@ -73,7 +73,7 @@ function nloBox(k, v, nm, at) {
   const L = nloOf(k),
     wp = NPOD[k] ? NPOD[k][9] : NPOW[k].wp,
     G = loGroups(wp, L.map(x => loSplit([x[0]])), 1),
-    val = b => b.q.join(' + ');
+    val = b => (b.q ? b.q.join(' + ') : b.v);
   return loBox(nm, wp, G, !nloGet(k, v), b => val(b) === v, () => 1, b => `${at} data-v="${esc(val(b))}"`, b => (nloGet(k, val(b))[1] ? ` <small>1 in ${nloGet(k, val(b))[1]}</small>` : ''));
 }
 const nloLimTxt = L =>

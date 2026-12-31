@@ -9,6 +9,8 @@ const AoD = 'angel-of-death',
 module.exports = ({ both }) => ({
   name: 'Hunter Clade',
   always: {
+    'Canticle of Elimination': x => x.op === 'hcra' && x.shoot && x.att && { rules: { punishing: 1 } },
+    'Canticle of Shroudpsalm': x => x.op === 'hcip' && x.shoot && x.def && { hide: 1 },
     'Rad-Saturation': x => /^hcv[a-z]$/.test(x.op) && x.fight && { enemy: { asInjured: 1 } }, // within its own range
     'Canticle of the Glow': x => x.op === 'hcva' && x.fight && { enemy: { atk: -1 } },
     'Canticle of Destruction': x => x.op === 'hcrp' && x.fight && !x.def && { firstCrit: 1 },

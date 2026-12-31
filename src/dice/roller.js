@@ -265,7 +265,8 @@ function evalAtk(side, dice) {
       N--;
       C++;
       L.push(['Severe', '1 normal success → critical']);
-    } else if (!rl(w, 'sev') || tilt) {
+    } else {
+      /* Severe excludes these two only when it has changed a dice */
       if (rl(w, 'ren') && !tilt && C > 0 && N > au) {
         N--;
         C++;
@@ -359,6 +360,7 @@ function defPlan(A) {
     cs = 0,
     cc = 0;
   if (c.cover !== condNow().cover) L.push(['Tunnel Lurkers', 'On the Tunnel: in cover as if by Light terrain']);
+  if (c.cvw) L.push(c.cvw); // a hook cond that takes the cover away says why: [name, text]
   if (covRaw && c.near2) {
     covRaw = false;
     L.push(['No cover', 'Shooter is within 2"']);

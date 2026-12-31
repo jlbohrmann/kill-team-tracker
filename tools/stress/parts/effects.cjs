@@ -14,7 +14,7 @@ const QUIRKS = ['severeOff', 'rendAuto', 'tieCrit', 'resistDev'],
 const LEVEL = { auto: 'applied by itself', tap: 'applied after one more tap', reminder: 'only a text, not applied', none: 'neither applied nor mentioned in the dice helper', wrong: 'applied in a wrong way' };
 
 /* a kill team that contains this operative */
-const roster = (d, team, op, more) => D.roster(d.teams.find(y => y.key === team), [op].concat(more || []));
+const roster = (d, team, op, more) => !d.teams.some(y => y.key === team) ? [] : D.roster(d.teams.find(y => y.key === team), [op].concat(more || []));
 /* one situation in the tracker; returns what the dice helper computes for the given dice, before and after help */
 class Situation {
   constructor(t, app, e, foe) {
@@ -164,6 +164,10 @@ function enemies(t, e) {
     if (w && e.foeAtk && w[2] < e.foeAtk) return;
     if (e.reroll && e.mode === 'fight' && /^(rvpr|ncsc)$/.test(o.k)) return; // Neuropredatory Crest, Screecher: no re-rolls against it
     if (w && e.reroll && e.mode === 'shoot' && /Piercing [23]/.test(w[6])) return; // with a cover save no dice are left to re-roll
+    if (e.fire && x.key === 'inquisitorial-agent') return; // Absolute Authority: the opponent is asked first
+    if (e.team === 'warpcoven' && /^(celestian-insidiants|novitiates)$/.test(x.key)) return; // their Psychic Null takes the rules from PSYCHIC weapons
+    if (/^iqs[piw]$/.test(o.k) && e.team === 'warpcoven') return;
+    if (o.k === 'mdnf') return; // its active Oubliex can ignore a dice
     if (w && w[0] === 'Fuel tank') return; // only when its owner is incapacitated
     if (w && /Heavy/.test(w[6]) && e.act) return;
     if (w && /Wreathed/.test(w[6]) && /^(Cloud of Flies|In Midnight Clad|Slice the Veil)$/.test(e.rule)) return; // nobody is obscured from it

@@ -188,7 +188,7 @@ addTeam('nobz-mob', {
     },
     wps: (s, o) => (isNz(s) && g() && g().act && g().act.int && g().act.int.nz && !(tplOf(s, o).wp || []).some(x => x[0] === 'Kombi-rokkit (shoota)' && loHas(o).includes('Kombi-rokkit')) ? [['Kombi-rokkit (shoota)', 'R', 5, 5, 3, 4, 'Balanced']] : []),
     only: a => (a && a.int && a.int.nz && a.int.foe) || null,
-    cond: c => (D().mode === 'shoot' && isNz(D().as) && (D().aw.x || []).includes('Burn') && c.cover !== 'none' ? Object.assign({}, c, { cover: 'none' }) : null),
+    cond: c => (D().mode === 'shoot' && isNz(D().as) && (D().aw.x || []).includes('Burn') && c.cover !== 'none' ? Object.assign({}, c, { cover: 'none', cvw: ['Burn', 'the target cannot be in cover'] }) : null),
     react: t => {
       const d = D(),
         R = d.res || {},

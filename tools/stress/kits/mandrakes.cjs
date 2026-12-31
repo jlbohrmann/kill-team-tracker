@@ -6,6 +6,9 @@ const AoD = 'angel-of-death',
   IN = 'Within Shadow';
 module.exports = ({ both }) => ({
   name: 'Mandrakes',
+  after: (o, x) => {
+    if (x.op === 'mdnf' && !o.dead && !x.shoot && x.w.n === 'Huskblade' && x.foe.dead) o.tok.mdou = 1; // Oubliex
+  },
   always: {
     'Umbral Entities': x => x.shoot && x.def && { noPiercing: 1 },
   },

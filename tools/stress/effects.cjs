@@ -595,4 +595,4 @@ const KITS = require('fs').readdirSync(__dirname + '/kits').filter(f => f.endsWi
   return Object.assign({ team }, k);
 });
 
-module.exports = { ALWAYS, always, EFFECTS, KITS };
+module.exports = { ALWAYS, always, FROM, EFFECTS, KITS };

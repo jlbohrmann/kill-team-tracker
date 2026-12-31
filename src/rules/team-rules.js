@@ -578,10 +578,21 @@ UAX.mdk = {
 UACT.hsmd = [['mdk', 'Medikit']];
 UACT.bbmd = [['mdk', 'Medikit']];
 UTX.mdk = 'One of your operatives within its control range regains up to 2D3 lost wounds, but not one that was saved by Medic! in this Turning Point. Not within control range of an enemy operative.';
+/* weapon rules that a rule of the enemy gives to a weapon (fwr). The conditions of those rules can ask for weapon rules themselves: then without fwr */
+let rFwrOn = 0;
+const rFwr = (side, k) => {
+  if (rFwrOn) return null;
+  rFwrOn = 1;
+  try {
+    return rAll(side, 'fwr').find(x => x[1][k]) || null;
+  } finally {
+    rFwrOn = 0;
+  }
+};
 /* hooks that ask the lists */
 Object.entries({
-  rule: (side, o, k) => (rWr(side, k) || [0, 0])[1] || (rAll(1 - side, 'fwr').find(x => x[1][k]) || [0, {}])[1][k],
-  ruleWhy: (side, o, k) => (rWr(side, k) || rAll(1 - side, 'fwr').find(x => x[1][k]) || [''])[0],
+  rule: (side, o, k) => (rWr(side, k) || [0, 0])[1] || (rFwr(1 - side, k) || [0, {}])[1][k],
+  ruleWhy: (side, o, k) => (rWr(side, k) || rFwr(1 - side, k) || [''])[0],
   notes: rNotes,
   options: rOptHtml,
   hit: side => (FRM ? [] : rHit(side)),

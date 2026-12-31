@@ -11,6 +11,7 @@ module.exports = ({ both }) => {
   return {
     name: 'Exodite Dragon Masters',
     always: {
+      'Draconic Cavalry Tactics': x => /^ed(cl|le|st)$/.test(x.op) && x.shoot && x.def && { openLight: 1 },
       Scaleshield: x => x.op === 'edcl' && x.shoot && x.def && { panoply: 1 },
       'Implacable Darkscale': x => x.op === 'edle' && x.fight && x.w.n === DF && { noInjury: 1 },
     },

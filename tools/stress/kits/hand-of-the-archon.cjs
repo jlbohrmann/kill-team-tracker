@@ -5,6 +5,12 @@ const AoD = 'angel-of-death',
   AB = 'Array of blades';
 module.exports = ({ both }) => ({
   name: 'Hand of the Archon',
+  /* Power From Pain: the action of an operative has injured or incapacitated an enemy operative */
+  after: (o, x) => {
+    const w0 = x.it.state.w,
+      half = x.it.op.w / 2;
+    if (x.att && !o.dead && x.hurt > 0 && (x.foe.dead || (x.foe.w < half && w0 >= half))) o.tok.hapt = x.foe.dead && x.it.op.w >= 12 ? 2 : 1;
+  },
   always: {
     Rifles: x => x.shoot && x.att && x.w.n === SR && !x.moved && { rules: { accurate: 1 } },
     Tangle: x => x.op === 'hadu' && x.fight && x.w.n === 'Razorflail' && { blockTwo: 1 },

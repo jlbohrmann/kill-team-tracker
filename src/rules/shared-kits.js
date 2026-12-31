@@ -17,7 +17,7 @@ function onCard(c) {
 /* it has performed an action with a move in this activation */
 const movedIn = a => ['rep', 'dash', 'fb', 'chg'].some(k => didAct(a, k));
 /* ---------- tokens ---------- */
-const tokGive = (o, k, v = 1) => (o.tok = Object.assign({}, o.tok, { [k]: v }));
+const tokGive = (o, k, v = 1) => (v || (o.tok || {})[k] ? (o.tok = Object.assign({}, o.tok, { [k]: v })) : o.tok);
 const tokOn = (o, k, t) => (tokGive(o, k), t);
 const hasTok = (o, k) => !!((o || {}).tok || {})[k];
 /* Adaptive Equipment: a grenade action that some operatives have together once per Turning Point: used, shown on the first of them */

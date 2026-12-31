@@ -153,8 +153,8 @@ addTeam('mandrakes', {
       actWhy: (a, o, k) => (k === 'fb' && a.mdFb ? 'Chain Snare' : /^(sht|fgt)$/.test(k) && hasTok(o, 'mdsp') ? 'Shadow Passage' : ''),
       start: (a, o) => {
         const G = g();
-        G.mdC = [0, 0];
-        if (!ownAct(a)) return;
+        if (G.mdC) G.mdC = [0, 0];
+        if (!ownAct(a) || !G.mdF) return;
         if (o.tpl === 'mddi' && G.mdF && G.mdF.s === a.s) a.mdHf = [1 - a.s, G.mdF.id];
         G.mdF = null;
       },
@@ -162,7 +162,7 @@ addTeam('mandrakes', {
       acted: () => {
         const G = g(),
           a = G.act;
-        if (a && !a.ca) G.mdC = [0, 1].map(s => (s !== a.s && isMd(s) && ployOn(s, 'Creeping Horror') && G.tp > 1 ? 1 : 0));
+        if (a && !a.ca && (isMd(0) || isMd(1))) G.mdC = [0, 1].map(s => (s !== a.s && isMd(s) && ployOn(s, 'Creeping Horror') && G.tp > 1 ? 1 : 0));
       },
       ployNo: (s, x) => (x.n === 'Creeping Horror' && isMd(s) && g().tp < 2 ? 'Not in the first Turning Point' : ''),
       ploy: (s, n, back) => {

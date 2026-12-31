@@ -7,6 +7,7 @@ const AoD = 'angel-of-death',
 module.exports = ({ both }) => ({
   name: 'Corsair Voidscarred',
   always: {
+    'Faolchú’s Bond': x => x.op === 'cvkh' && x.fight && x.def && x.ready && { firstResolve: 1 },
     Rifles: x => x.shoot && !x.def && LR.test(x.w.n) && !(x.acts || []).some(a => /^(rep|chg|fb)$/.test(a)) && { rules: { accurate: 1 } },
     'Camo Cloak': x => x.op === 'cvfd' && x.shoot && x.def && { noSaturate: 1, cover: 'one' },
     'Bladed Stance': x => x.op === 'cvku' && x.fight && { blockFirst: 1 },

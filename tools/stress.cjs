@@ -11,6 +11,8 @@
      --seed N                             other random numbers
      --save FILE / --compare FILE         stores all results / fails when any result differs from a stored run or from another page (.html);
                                           for code clean-ups that must not change anything
+     --keep DIR                           stores the result of every part there and skips the parts that are already in it: a long run in several goes
+     --limit SEC                          stops a part that takes longer
      --file F                             page under test (default source/artifact.html) */
 const path = require('path'),
   fs = require('fs'),
@@ -29,16 +31,33 @@ function runPart(p, o) {
   return new Promise(done => {
     const t0 = Date.now(),
       c = fork(__filename, ['--worker', p.name, JSON.stringify(o)], { stdio: ['ignore', 'inherit', 'inherit', 'ipc'] });
+    const stop = +arg('limit', 0) && setTimeout(() => c.kill(), arg('limit') * 1000);
     let r = null;
     c.on('message', m => (r = m));
-    c.on('exit', code => done(Object.assign(r || { name: p.name, checks: 0, seen: 0, finds: {}, log: [], crash: 'stopped with code ' + code }, { sec: (Date.now() - t0) / 1000 })));
+    c.on('exit', code => {
+      clearTimeout(stop);
+      done(Object.assign(r || { name: p.name, checks: 0, seen: 0, finds: {}, log: [], crash: 'stopped with code ' + code }, { sec: (Date.now() - t0) / 1000 }));
+    });
   });
 }
 async function runAll(parts, o) {
   const todo = parts.slice(),
+    keep = arg('keep') && path.resolve(arg('keep')),
     out = [];
+  if (keep) fs.mkdirSync(keep, { recursive: true });
   await Promise.all(Array.from({ length: Math.min(4, require('os').cpus().length) }, async () => {
-    while (todo.length) out.push(await runPart(todo.shift(), o));
+    while (todo.length) {
+      const p = todo.shift(),
+        f = keep && path.join(keep, p.name.replace(/ /g, '_') + '.json');
+      if (f && fs.existsSync(f)) {
+        out.push(JSON.parse(fs.readFileSync(f, 'utf8')));
+        continue;
+      }
+      const r = await runPart(p, o);
+      out.push(r);
+      if (f && !(r.crash && /code null/.test(r.crash))) fs.writeFileSync(f, JSON.stringify(r));
+      if (f) fs.appendFileSync(path.join(keep, 'times.txt'), `${r.sec.toFixed(0)} s ${r.name}, ${r.checks} checks, ${Object.keys(r.finds).length} findings${r.crash ? ', ' + r.crash : ''}\n`);
+    }
   }));
   return parts.map(p => out.find(r => r.name === p.name));
 }
