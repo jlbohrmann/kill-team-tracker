@@ -85,6 +85,27 @@ const DATA = `(() => {
   await frame();
   ok(await p.evaluate(() => { const l = [...document.querySelectorAll('#p-dice label')].find(x => /obscured/.test(x.textContent)), c = l.querySelector('input'), v = c.checked; l.querySelector('.ib').click(); return c.checked === v && document.querySelector('#info-t').textContent === 'Obscured'; }), 'info button in the label of a condition');
   await p.evaluate(() => document.querySelector('#info .ix').click());
+  /* setup: every Crit Op and Tac Op named in the info box of a pack (also of one that is not selected) and in the steps before the battle opens its own text */
+  const opsPlain = (pk, sel, all) => p.evaluate(([s]) => __ev(s), [`(() => {
+    const root = document.querySelector('${sel}'), P = PACKS['${pk}'], names = P.crit.concat(...Object.values(P.tac || {})).map(c => c[0]), bad = [];
+    names.forEach(n => {
+      const k = 'o|${pk}|' + n, links = [...root.querySelectorAll('.kw')].filter(x => x.textContent === n);
+      if (links.some(x => x.dataset.k !== k) || (${all} && !links.length) || !infoContent(k)) bad.push(n);
+    });
+    const w = document.createTreeWalker(root, 4);
+    while (w.nextNode()) if (!w.currentNode.parentElement.closest('button,select,summary,.kw')) names.forEach(n => w.currentNode.nodeValue.split(/[^\\w -]+|\\d /).some(x => x.trim() === n) && bad.push(n + ' (plain text)'));
+    return bad.join(', ');
+  })()`]);
+  for (const pk of ['prelim', 'ao24', 'ao25', 'ao26']) {
+    await p.evaluate(([s]) => __ev(s), [`(() => { hideInfo(); S = defS(); Object.assign(S.cfg, { mode: 'pvp', pack: '${pk === 'ao26' ? 'ao25' : 'ao26'}' }); S.view = 'setup'; render(); showInfo('su|pack|${pk}'); })()`]);
+    await frame();
+    const a = await opsPlain(pk, '#info-b', true);
+    ok(!a, `ops in the info box of the pack ${pk} that do not open their text: ${a}`);
+    await p.evaluate(([s]) => __ev(s), [`(() => { hideInfo(); S.cfg.pack = '${pk}'; startGame(); enter('pre-setup'); render(); })()`]);
+    await frame();
+    const b = await opsPlain(pk, '#step', pk === 'prelim');
+    ok(!b, `ops in the first step of the pack ${pk} that do not open their text: ${b}`);
+  }
   /* example missions: keywords in steps, tap opens the pop-up */
   for (const id of ['prelim', 'pvp', 'pve', 'njo']) {
     await p.evaluate(id => KTEX.open(0, id), id);
