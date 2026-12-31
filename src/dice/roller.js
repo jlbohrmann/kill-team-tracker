@@ -199,7 +199,9 @@ function evalAtk(side, dice) {
   if (lt) L.push(lw ? [lw, 'Lethal ' + lt + '+: successes of ' + lt + '+ are critical'] : ['Lethal ' + lt + '+', 'Successes of ' + lt + '+ are critical']);
   if (d.mode === 'shoot' && !side && obsNow() && noObs() === 'Auspex') L.push(['Auspex', 'Target cannot be obscured']);
   if (side && d.mode === 'fight' && strgOn()) L.push([strgOn(), 'Resolves first']);
-  const k = dice.map(x => (x.auto ? 'n' : side && cursed('b', x) ? 'f' : cls(x.v, h, lt)));
+  const no3 = rName(1 - side, 'no3'),
+    k = dice.map(x => (x.auto ? 'n' : (side && cursed('b', x)) || (no3 && x.v === 3) ? 'f' : cls(x.v, h, lt)));
+  if (no3 && h < 4) L.push([no3, 'Results of 3 are fails']);
   if (rot) L.push(curseL(rot));
   let C = k.filter(x => x === 'c').length,
     N = k.filter(x => x === 'n').length,
@@ -214,12 +216,18 @@ function evalAtk(side, dice) {
     L.push([FRM ? 'Purity Seals' : eqkN('seal', side ? d.ds : d.as), '1 fail discarded, another one is a normal success']);
   }
   /* No Kin Left Behind, Idolisation: one fail is retained as a normal success */
-  const f2 = rVal(side, 'f2s') === 2 ? 1 : 0; // 2: it takes a second fail that is discarded
-  if (rVal(side, 'f2s') && F > rf + f2) {
-    F -= 1 + f2;
+  const f2 = rVal(side, 'f2s'); // 2, 3: only with so many fails, and a second one is discarded
+  if (f2 && F - rf >= f2) {
+    F -= f2 > 1 ? 2 : 1;
     N++;
     au++;
     L.push([rName(side, 'f2s'), '1 fail → normal success']);
+  } else if (rVal(side, 'f2c') && F > rf && N && C + N > 2) {
+    F--;
+    N--;
+    C++;
+    au = Math.min(au, N);
+    L.push([rName(side, 'f2c'), '1 fail discarded, 1 normal success → critical']);
   }
   if (d.mode === 'shoot' && !side && obsNow() && !noObs()) {
     const t = C + N;
@@ -414,8 +422,10 @@ function resolveShot(A, ds, P) {
   const f2 = rVal(1, 'f2n') && k.filter(x => x === 'f').length > rot && k.filter(x => x === 'c').length + P.cc > 0 ? 1 : 0;
   /* Wrought Defence: with no more than one rolled success one fail becomes a normal one */
   const w1 = rVal(1, 'f1n') && k.filter(x => x !== 'f').length < 2 && k.filter(x => x === 'f').length - ind > rot ? 1 : 0;
+  /* one result of 3 counts as a normal save */
+  const n3 = rVal(1, 'n3') && ds.some((x, i) => x.v === 3 && k[i] === 'f' && !cursed('d', x)) ? 1 : 0;
   let CS = k.filter(x => x === 'c').length + P.cc,
-    NS = k.filter(x => x === 'n').length + P.cs + P.own + ind + f2 + w1;
+    NS = k.filter(x => x === 'n').length + P.cs + P.own + ind + f2 + w1 + n3;
   /* the defender blocks so that it can expect as little damage as possible: dr = damage lowered by a D6 later, ig = one normal dice is ignored,
      shd = one dice of any kind is ignored (Shielded).
      With the same damage it blocks the critical successes, because some of them do more than damage (Blaze) */
@@ -443,6 +453,7 @@ function resolveShot(A, ds, P) {
   const L = [];
   if (tr >= 0) L.push((typeof dFx('trans') === 'string' ? dFx('trans') : 'Transhuman Physiology') + ': one normal save counts as critical');
   if (w1) L.push(rName(1, 'f1n') + ': one fail counts as a normal save');
+  if (n3) L.push(rName(1, 'n3') + ': one result of 3 counts as a normal save');
   if (f2) L.push(rName(1, 'f2n') + ': one fail counts as a normal save');
   if (rot) L.push(curseL(rot).join(': '));
   if (best.a) L.push(best.a + ' critical save' + (best.a > 1 ? 's' : '') + ' blocks ' + best.a + ' crit');
@@ -988,6 +999,7 @@ function onDiceClick(a, t) {
     case 'd-hot':
       push();
       R.hot = d6();
+      R.hot = (hook1('hot', R.hot, evalAtk(0, R.a).h) || [R.hot])[0];
       break;
     case 'd-apply': {
       const o = G_op('d');
@@ -1052,8 +1064,9 @@ function onDiceClick(a, t) {
         first = strgOn() || fr ? 1 : 0;
       if (fr) L0.push(fr + ': the defender resolves the first attack dice.');
       /* Vicious Duellist: each fail of the enemy inflicts 1 damage on the enemy */
-      const cut = [rVal(1, 'cut1') ? A.F : 0, rVal(0, 'cut1') ? B.F : 0];
-      cut.forEach((n, i) => n && L0.push(`${rName(1 - i, 'cut1')}: ${n} fail${n > 1 ? 's' : ''} of ${fNames()[i]}, ${n} damage to it.`));
+      const cv = i => rAll(i, 'cut1').reduce((n, x) => n + x[1], 0),
+        cut = [cv(1) * A.F, cv(0) * B.F];
+      cut.forEach((n, i) => n && L0.push(`${rName(1 - i, 'cut1')}: ${i ? B.F : A.F} fail${(i ? B.F : A.F) > 1 ? 's' : ''} of ${fNames()[i]}, ${n} damage to it.`));
       R.f = { tok: [tok(A), tok(B)], turn: first, start: first, dmg: [B.dev + (R.tal || 0) + cut[0], A.dev + B.rot + cut[1]], shock: [0, 0], log: L0, pick: null, done: false };
       if (A.dev) R.f.log.push({ s: 0, k: 'dev', d: A.dev });
       if (B.dev) R.f.log.push({ s: 1, k: 'dev', d: B.dev });

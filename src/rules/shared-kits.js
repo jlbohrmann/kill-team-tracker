@@ -130,3 +130,13 @@ const talisman = (is, n, k) => ({
 });
 /* the last action was a Charge */
 const justCh = a => !a.ca && !a.atk && (a.acts[a.acts.length - 1] || [])[0] === 'chg';
+/* another operative joins the kill team during the battle: ready with a Conceal order (st, order: other values in x) */
+function opNew(s, k, x) {
+  const t = tdOf(s).ops.find(o => o.k === k),
+    n = 1 + g().ops[s].filter(o => o.tpl === k).length,
+    o = Object.assign({ id: uid(), name: n > 1 ? `${t.n} ${n}` : t.n, w: t.w, mw: t.w, apl: t.apl, order: 'C', st: 'R', ca: false, inc: false, tpl: k, tok: {} }, x);
+  g().ops[s].push(o);
+  return o;
+}
+/* Small and similar rules: hook hide for operatives that are no valid target with a Conceal order in cover, except within 2" */
+const smallHide = (is, f, n) => c => (!FRM && dOp(1) && is(D().ds) && isTeamOp(dOp(1)) && f(dOp(1)) && c.tord === 'C' && c.cover !== 'none' && !c.near2 && !atkFar() && !areaOn() ? [n, 'With a Conceal order and in cover it is never a valid target (except within 2")'] : null);

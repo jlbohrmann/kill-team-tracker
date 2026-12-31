@@ -563,11 +563,13 @@ const dkRegr = s => ployOn(s, 'Regroup');
 const dkForce = s => {
   const F = g() && g().force;
   if (!F || F.s !== s) return null;
-  const l = ready(s).filter(o => (F.id ? o.id == F.id : o.tpl === F.tpl) && !hook1('pickWhy', s, o));
+  const l = ready(s).filter(o => (F.id ? o.id == F.id : grpK(s, o) === F.tpl) && !hook1('pickWhy', s, o));
   return l.length ? l : null;
 };
 const grpA = (s, o) => !!(tplOf(s, o) || {}).grpA;
-const grpName = (s, k) => ((tdOf(s) || { ops: [] }).ops.find(o => o.k === k) || { n: 'operative' }).n;
+/* grpG: several datacards form one group, with this name */
+const grpK = (s, o) => (tplOf(s, o) || {}).grpG || o.tpl;
+const grpName = (s, k) => ((tdOf(s) || { ops: [] }).ops.find(o => o.k === k) || { n: k }).n;
 const readyNow = s => dkForce(s) || ready(s);
 const forceHtml = s => {
   const F = g().force;
@@ -582,7 +584,7 @@ function dkNext(a, o) {
   G.force = null;
   if (a.ca || a.amb || !isTeamOp(o)) return false;
   if (a.dir) G.force = Object.assign({ s: a.s, id: a.dir }, a.dirN && { n: a.dirN, opt: 1 });
-  else if (grpA(a.s, o) && !o.inc && !was && !a.noGrp) G.force = { s: a.s, tpl: o.tpl };
+  else if (grpA(a.s, o) && !o.inc && !was && !a.noGrp) G.force = { s: a.s, tpl: grpK(a.s, o) };
   if (!dkForce(a.s)) G.force = null;
   return !!G.force;
 }
