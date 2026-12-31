@@ -24,7 +24,7 @@ module.exports = {
         got = await app.run('shots', part.map(({ w, c, injured, save, a, d, resist }) => ({ w, c, injured, save, a, d, resist })));
       part.forEach((s, j) => {
         const w = R.weapon(s.w),
-          spec = { att: { w, injured: s.injured }, def: { save: s.save }, c: s.c, dice: s },
+          spec = { att: { w, injured: s.injured }, def: { save: s.save, apl: 2 }, c: s.c, dice: s },
           run = q => R.shoot(spec, q),
           same = x => KEYS.every(k => x[k] === got[j][k]) && (!w.x.includes('Blaze') || !!got[j].remC === x.blaze) && (!x.stun || got[j].C > 0);
         t.count();

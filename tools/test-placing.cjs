@@ -730,7 +730,7 @@ T['operatives: bases in their true size'] = async () => {
     G.ops[0] = o0; S.cfg.p[0].team = t0;
     return out;
   });
-  Object.keys(F).forEach(k => same(d[k].slice().sort(), F[k].slice().sort(), k)); /* each operative by name: stress.cjs, stats */
+  Object.keys(F).forEach(k => same(F[k].slice().sort(), k === 'inquisitorial-agent' ? d[k].filter((x, i, l) => l.slice(0, i).filter(y => y === x).length < F[k].filter(y => y === x).length).sort() : d[k].slice().sort(), k)); /* each operative by name: stress.cjs, stats. The Inquisitorial Agents also bring in operatives of other teams */
   /* what is drawn: the pixels that change along a line through the centre */
   await p.ev(() => { S.tab = 'kz'; render(); K.cmd('map'); K.cmd('zin'); });
   await p.waitForTimeout(700);
