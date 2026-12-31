@@ -171,6 +171,8 @@
     "example/50-ao24",
     "example/60-ao26",
     "example/70-prelim",
+    "example/80-fracture",
+    "example/90-generatorium",
     "example/20-compile"
   ]
 }

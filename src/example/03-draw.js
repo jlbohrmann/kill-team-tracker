@@ -309,7 +309,12 @@ function draw() {
     if (st.sec != null) s += ' · ' + 'secured' + ' ' + SIDE[st.sec].s;
     if (st.sw) s += ' · ' + 'swept';
     if (st.cl) s += ' · ' + 'cleared';
-    labQ(2, () => label([m.x, m.y, 0.9], s, '#1a1c19', st.sec != null ? SIDE[st.sec].c : 'rgba(233,215,122,.95)'));
+    if (st.sip) s += ' · ' + 'siphoned';
+    /* totals of the sides that contest it; the label has the colour of the side that controls it */
+    const c = SC.ctlOn ? control(m, S) : null,
+      w = c ? holds(c) : st.sec != null ? st.sec : -1;
+    if (c && c.some(x => x.t > 0)) s += ' · ' + (w < 0 ? 'nobody' : SIDE[w].s) + ' ' + c.map(x => x.t).sort((a, b) => b - a).filter((v, i) => i < 2).join(':');
+    labQ(2, () => label([m.x, m.y, 0.9], s, '#1a1c19', w >= 0 ? SIDE[w].c : 'rgba(233,215,122,.95)'));
   });
   /* overlays on top: moves, shots */
   ov.forEach(o => {

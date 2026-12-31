@@ -194,7 +194,7 @@ const ok = (c, t) => { n++; if (!c) throw Error(t); }, same = (a, b, t) => ok(JS
       for (let i = 0; i < n; i++) {
         KTEX._go(i);
         const at = id + ' step ' + (i + 1) + ': ', S = KTEX._state();
-        if (x('.kx-sb .pl').length !== 2 || x('.kx-ops .ol').length !== x('.kx-ops .ol .hp').length) out.push(at + 'score card or health bar missing');
+        if (x('.kx-sb .pl').length !== S.sb.length || x('.kx-ops .ol').length !== x('.kx-ops .ol .hp').length) out.push(at + 'score card or health bar missing');
         if (/[●○✠♨≈✚☣▲✷♦]/.test(document.querySelector('#kx-body').textContent)) out.push(at + 'old token symbol');
         S.ops.filter(o => !o.inc && !(o.res && o.off)).forEach(o => (o.tok || []).forEach(t => { const r = document.querySelector(`#kx-ops [data-op="${o.id}"] [data-pk="tok:${t}"]`); if (!r) out.push(at + 'token ' + t + ' not shown'); else if (!seen[t]) { seen[t] = 1; r.click(); if (document.querySelector('#kx-pop').hidden) out.push(at + 'token ' + t + ' opens nothing'); } }));
         nb += x('.kx-step .cat .srcb').length;
@@ -205,6 +205,8 @@ const ok = (c, t) => { n++; if (!c) throw Error(t); }, same = (a, b, t) => ok(JS
     KTEX.close();
     return { out: [...new Set(out)].slice(0, 12), nb, tok: Object.keys(seen).length };
   });
+  const exv = await ev(`(() => { const c = [S.cfg.mode, S.cfg.nv], r = ['no1', 'no2', 'no3', 'no4', 'amb2', 'arc2', 'strat'].map(nv => { S.cfg.mode = 'nvs'; S.cfg.nv = nv; return exScn(S.cfg.mode, S.cfg.pack); }); [S.cfg.mode, S.cfg.nv] = c; return r.join(); })()`);
+  ok(exv === 'nvs,nvs,nvs,nvs,nvsamb,nvsamb,nvs', 'example of the selected Nemesis or Adversary mission: ' + exv);
   ok(!exl.out.length && exl.nb > 100 && exl.tok > 6, 'example missions: ' + JSON.stringify(exl));
   /* ---- fold-out lists: every row has an i with a text; a tap selects and closes the list; every mission says goal, how and end ---- */
   for (const md of ['pvp', 'pve', 'njo', 'nvs'])

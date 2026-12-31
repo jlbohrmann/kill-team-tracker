@@ -1,179 +1,23 @@
 /* example/05-data: Datacards, faction rules, equipment, terrain and marker texts */
-/* ---------- datacards (own summaries of the official team rules) ---------- */
+/* ---------- datacards: always those of the tracker (KT_UI in ui/example-look), here only the selected weapons and what equipment adds ---------- */
 const WP = (n, a, h, d, r) => ({ n, a, h, d, r: r || '' });
+const AODC = (k, o) => KT_UI.card('angel-of-death', k, o),
+  PLM = (k, o) => KT_UI.card('plague-marines', k, o);
+/* Plague Rounds and Blight Grenades as in the examples */
+const PLR = 'Poison, Severe';
 const DC = {
-  sgt: {
-    n: 'Intercessor Sergeant',
-    base: '32 mm',
-    apl: 3,
-    mv: 6,
-    sv: 3,
-    w: 15,
-    wp: [WP('Bolt rifle', 4, 3, '3/4', 'Piercing Crits 1'), WP('Chainsword', 4, 3, '4/5')],
-    ab: [
-      ['Doctrine Warfare', 'Once per battle each: Combat Doctrine with Assault or with Tactical costs 0CP while he is in the killzone.'],
-      ['Chapter Veteran', 'He gets one extra Chapter Tactic. Here: Hardy (defence results of 5+ are critical saves).'],
-    ],
-  },
-  grn: {
-    n: 'Assault Intercessor Grenadier',
-    base: '32 mm',
-    apl: 3,
-    mv: 6,
-    sv: 3,
-    w: 14,
-    wp: [
-      WP('Heavy bolt pistol', 4, 3, '3/4', 'Range 8", Piercing Crits 1'),
-      WP('Chainsword', 5, 3, '4/5'),
-      WP('Frag grenade', 4, 3, '2/4', 'Range 6", Blast 2", Saturate'),
-      WP('Krak grenade', 4, 3, '4/5', 'Range 6", Piercing 1, Saturate'),
-    ],
-    ab: [['Grenadier', "His frag and krak grenades do not use up the team's grenades, and he hits with them 1 better (3+ instead of 4+)."]],
-  },
-  snp: {
-    n: 'Eliminator Sniper',
-    base: '40 mm',
-    apl: 3,
-    mv: 7,
-    sv: 3,
-    w: 12,
-    wp: [
-      WP('Bolt sniper rifle (executioner)', 4, 2, '3/4', 'Heavy (Dash only), Saturate, Seek Light, Silent'),
-      WP('Bolt sniper rifle (mortis)', 4, 2, '3/3', 'Devastating 3, Heavy (Dash only), Piercing 1, Silent'),
-      WP('Bolt pistol', 4, 3, '3/4', 'Range 8"'),
-    ],
-    ab: [
-      ['Camo Cloak', 'Whenever an operative is shooting him, ignore the Saturate weapon rule. He has the Stealthy Chapter Tactic.'],
-      ['Optics (1AP)', 'Until his next activation, enemies he shoots at are not obscured.'],
-    ],
-  },
-  hvy: {
-    n: 'Heavy Intercessor Gunner',
-    base: '40 mm',
-    apl: 3,
-    mv: 5,
-    sv: 3,
-    w: 18,
-    wp: [
-      WP('Heavy bolter (focused)', 5, 3, '4/5', 'Piercing Crits 1'),
-      WP('Heavy bolter (sweeping)', 4, 3, '4/5', 'Piercing Crits 1, Torrent 1"'),
-      WP('Bolt pistol', 4, 3, '3/4', 'Range 8"'),
-    ],
-    ab: [],
-  },
-  gun: {
-    n: 'Intercessor Gunner',
-    base: '32 mm',
-    apl: 3,
-    mv: 6,
-    sv: 3,
-    w: 14,
-    wp: [
-      WP('Bolt rifle', 4, 3, '3/4', 'Piercing Crits 1'),
-      WP('Aux. grenade launcher (frag)', 4, 3, '2/4', 'Blast 2"'),
-      WP('Aux. grenade launcher (krak)', 4, 3, '4/5', 'Piercing 1'),
-      WP('Fists', 4, 3, '3/4'),
-    ],
-    ab: [],
-  },
-  war: {
-    n: 'Assault Intercessor Warrior',
-    base: '32 mm',
-    apl: 3,
-    mv: 6,
-    sv: 3,
-    w: 14,
-    wp: [WP('Heavy bolt pistol', 4, 3, '3/4', 'Range 8", Piercing Crits 1'), WP('Chainsword', 5, 3, '4/5')],
-    ab: [],
-  },
-  cha: {
-    n: 'Plague Marine Champion',
-    base: '32 mm',
-    apl: 3,
-    mv: 5,
-    sv: 3,
-    w: 15,
-    wp: [WP('Plasma pistol', 4, 3, '3/5', 'Range 8", Piercing 1'), WP('Plague sword', 5, 3, '4/5', 'Severe, Poison, Toxic')],
-    ab: [
-      [
-        "Grandfather's Blessing",
-        'When an enemy with a Poison token within 7" of him loses wounds, he regains just as many (max. 3 per TP).',
-      ],
-    ],
-  },
-  bom: {
-    n: 'Plague Marine Bombardier',
-    base: '32 mm',
-    apl: 3,
-    mv: 5,
-    sv: 3,
-    w: 14,
-    wp: [
-      WP('Boltgun', 4, 3, '3/4', 'Poison, Severe (Plague Rounds)'),
-      WP('Blight grenade', 4, 3, '2/4', 'Range 6", Blast 2", Saturate, Severe, Poison, Toxic'),
-      WP('Fists', 4, 3, '3/4'),
-    ],
-    ab: [['Grenadier', "His blight grenades do not use up the team's two blight grenades; he hits 1 better and they gain Toxic."]],
-  },
-  ftr: {
-    n: 'Plague Marine Fighter',
-    base: '32 mm',
-    apl: 3,
-    mv: 5,
-    sv: 3,
-    w: 14,
-    wp: [
-      WP('Bolt pistol', 4, 3, '3/4', 'Range 8", Poison, Severe (Plague Rounds)'),
-      WP('Flail of Corruption', 5, 3, '4/5', 'Brutal, Severe, Shock, Poison'),
-    ],
-    ab: [['Flail (1AP)', 'Inflicts D3+2 damage on each other operative visible to and within 2", rolled separately. On a D3 result of 3, an enemy operative also gains a Poison token. Counts as a Fight action.']],
-  },
-  hg: {
-    n: 'Plague Marine Heavy Gunner',
-    base: '32 mm',
-    apl: 3,
-    mv: 5,
-    sv: 3,
-    w: 14,
-    wp: [
-      WP('Plague spewer', 5, 2, '3/3', 'Range 7", Saturate, Severe, Torrent 2", Poison'),
-      WP('Bolt pistol', 4, 3, '3/4', 'Range 8", Poison, Severe'),
-    ],
-    ab: [],
-  },
-  icn: {
-    n: 'Plague Marine Icon Bearer',
-    base: '32 mm',
-    apl: 3,
-    mv: 5,
-    sv: 3,
-    w: 14,
-    wp: [WP('Bolt pistol', 4, 3, '3/4', 'Range 8", Poison, Severe'), WP('Plague knife', 5, 3, '3/4', 'Severe, Poison')],
-    ab: [
-      ['Icon Bearer', 'When determining control of a marker, treat his APL stat as 1 higher.'],
-      ['Icon of Contagion', 'The Contagion ploy costs 0CP while he is in enemy territory.'],
-    ],
-  },
-  mpc: {
-    n: 'Malignant Plaguecaster',
-    base: '32 mm',
-    apl: 3,
-    mv: 5,
-    sv: 3,
-    w: 14,
-    wp: [
-      WP('Entropy', 4, 3, '3/7', 'Psychic, Range 7", Saturate, Severe, Poison'),
-      WP('Plague wind', 6, 3, '2/3', 'Psychic, Saturate, Severe, Torrent 1", Poison'),
-      WP('Corrupted staff', 4, 3, '3/4', 'Psychic, Severe, Shock, Stun, Poison'),
-    ],
-    ab: [
-      ['Poisonous Miasma (1AP)', 'One visible enemy within 7" gains a Poison token; if it already has one, it suffers 3 damage instead.'],
-      [
-        'Putrescent Vitality (1AP)',
-        'A friendly operative within 3" regains wounds: roll 2D6, exactly 7 heals 7, otherwise the higher die. Once per TP.',
-      ],
-    ],
-  },
+  sgt: AODC('isg', { wp: ['Bolt rifle', 'Chainsword'] }),
+  grn: AODC('aig', { add: [['Frag grenade', 'R', 4, 3, 2, 4, 'Range 6", Blast 2", Saturate'], ['Krak grenade', 'R', 4, 3, 4, 5, 'Range 6", Piercing 1, Saturate']] }),
+  snp: AODC('es'),
+  hvy: AODC('hig'),
+  gun: AODC('ig', { wp: ['Bolt rifle', 'Aux. grenade launcher (frag)', 'Aux. grenade launcher (krak)', 'Fists'] }),
+  war: AODC('aiw'),
+  cha: PLM('champ'),
+  bom: PLM('bomb', { mod: { Boltgun: PLR }, add: [['Blight grenade', 'R', 4, 3, 2, 4, 'Range 6", Blast 2", Saturate, Severe, Poison, Toxic']] }),
+  ftr: PLM('fight', { mod: { 'Bolt pistol': PLR } }),
+  hg: PLM('hg', { mod: { 'Bolt pistol': PLR } }),
+  icn: PLM('icon', { mod: { 'Bolt pistol': PLR } }),
+  mpc: PLM('mp'),
 };
 /* tokens of an operative: explanation. Symbol, name and colour come from the tracker (TOK in ui/example-look) */
 const TOKS = {
@@ -186,35 +30,18 @@ const TOKS = {
   doused: 'Doused token: Sanctifier Blaze weapons shooting it have Seek; removed after such a weapon is used against it.',
   apl: '+1 APL until the rule that gave it ends (Mania, Incentivise).',
   stun: 'Stunned: −1 APL until the end of its next activation.',
+  ince: 'Incentivise (Cherub): +1 APL until the end of its next activation.',
+  nurg: 'Nurglings: −1 APL until the end of its next activation.',
+  bwm: 'Carries a Borewyrm marker: 1VP at the end of the battle.',
   cad: 'Carries the Bloody Cadaver marker (Pick Up Marker).',
   orator: 'ORATOR: Sanctifiers within 3" (6" for the Confessor) benefit from the SERMON: Normal and Critical Dmg of 4 or more inflicts 1 less damage on them.',
 };
+/* faction rules of a team as in the tracker; tactics = [name, note] of the selected Chapter Tactics */
+const facs = (team, tactics, note) =>
+  KT_UI.facs(team).map(([n, t]) => (n === 'Chapter Tactics' && tactics ? [n, `${note || ''} Selected here:${CTD(tactics.map(x => x[0]), Object.fromEntries(tactics))}`] : [n, t]));
 let FAC = [
-  [
-    [
-      'Astartes',
-      'Two Shoot or two Fight actions in one activation (one of two shots must be a bolt weapon; a second heavy bolter or sniper shot costs 1 AP more). Can counteract whatever their order.',
-    ],
-    [
-      'Chapter Tactics',
-      'Primary: Aggressive. Secondary: Sharpshooter. The Sergeant (Chapter Veteran) also has Hardy; the Eliminator Sniper (Camo Cloak) has Stealthy. Tap a tactic to see what it does:' +
-        CTD(['Aggressive', 'Sharpshooter', 'Hardy', 'Stealthy'], {
-          Aggressive: 'primary',
-          Sharpshooter: 'secondary',
-          Hardy: 'Sergeant only',
-          Stealthy: 'Sniper only',
-        }),
-    ],
-  ],
-  [
-    ['Astartes', 'Two Shoot or two Fight actions in one activation; can counteract whatever their order.'],
-    [
-      'Poison',
-      'Weapons with Poison give the target a Poison token when they damage it. A poisoned operative suffers 1 damage each time it is activated.',
-    ],
-    ['Toxic', '+1 to both Dmg stats against an enemy operative that had a Poison token at the start of the action.'],
-    ['Disgustingly Resilient', 'Each attack dice that would inflict 3 or more damage: roll a D6, on 4+ the damage is reduced by 1.'],
-  ],
+  facs('angel-of-death', [['Aggressive', 'primary'], ['Sharpshooter', 'secondary'], ['Hardy', 'Sergeant only'], ['Stealthy', 'Sniper only (Camo Cloak)']], 'All operatives have the primary and the secondary one; a Chapter Veteran has one more.'),
+  facs('plague-marines'),
 ];
 const EQD = {
   pbar: [
@@ -230,7 +57,7 @@ const EQD = {
   ladder: [
     'Ladders',
     'Universal equipment · Plague Marines',
-    'Insignificant and Exposed terrain. Set up wholly within your territory, upright against terrain at least 2" tall, more than 2" from other equipment terrain and more than 1" from doors and access points. Operatives can move through a ladder as if it were not there (but not end on it) or climb it: once per action, climbing the terrain the ladder stands against counts as 1" vertical distance if the ladder stays within the operative\'s control range for the whole climb. In this example a ladder climb counts as 1" in total; all other conditions of the ladder and climbing rules still apply.',
+    'Insignificant and Exposed terrain. Set up wholly within your territory, upright against terrain at least 2" tall, more than 2" from other equipment terrain and more than 1" from doors and access points. Operatives can move through a ladder as if it were not there (but not end on it) or climb it: once per action, climbing the terrain the ladder stands against counts as 1" vertical distance if the ladder stays within the operative\'s control range for the whole climb.',
   ],
   banner: [
     'Banner (Plant Banner)',

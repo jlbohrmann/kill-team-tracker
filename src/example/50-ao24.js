@@ -1,144 +1,15 @@
 /* example/50-ao24: Approved Ops 2024: Angels of Death vs Goremongers, Crit Op Loot, Volkus map 1 of 2024 */
-/* ---------- Goremonger datacards (own summaries of the official team rules) ---------- */
-const GMTANK = ['Gore Tank', 'Full, half or empty; starts at half. +1 level when it incapacitates an operative within its control range (or visible and within 2"). Each Sanguavitae rule costs one level.'];
-const GMAP = WP('Autopistol', 4, 4, '2/3', 'Range 8"');
-DC.gher = {
-  n: 'Goremonger Blood Herald',
-  apl: 2,
-  mv: 7,
-  sv: 5,
-  w: 11,
-  base: '32 mm',
-  wp: [WP('Icon of Khorne', 4, 2, '4/4', 'Range 8", Saturate'), WP('Chainblade', 4, 3, '4/5', 'Rending')],
-  ab: [
-    ["Khorne's Favour", 'Once during each of its activations, before or after an action, if its Gore Tank is empty, you can increase it.'],
-    ['Impending Apotheosis', 'Once per battle, when an attack dice inflicts Normal Dmg on it, you can ignore that damage.'],
-    GMTANK,
-  ],
-};
-DC.gas1 = {
-  n: 'Goremonger Aspirant',
-  apl: 2,
-  mv: 7,
-  sv: 5,
-  w: 10,
-  base: '32 mm',
-  wp: [GMAP, WP('Chainglaive', 4, 3, '4/5', 'Rending')],
-  ab: [
-    ['Obsessive Bloodlust', 'Once per Turning Point, when it ends a Fight action and is no longer within control range of an enemy, it can make a free Charge of no more than 2".'],
-    GMTANK,
-  ],
-};
-DC.gas2 = DC.gas1;
-DC.gbt = {
-  n: 'Goremonger Bloodtaker',
-  apl: 2,
-  mv: 7,
-  sv: 5,
-  w: 10,
-  base: '32 mm',
-  wp: [GMAP, WP('Ritual blade', 4, 3, '3/5', 'Ritual')],
-  ab: [
-    ['Ritual', 'The first time in each sequence it damages an operative within its control range with the ritual blade, you can increase its Gore Tank.'],
-    ['Transfusion Ritual (1AP)', 'Decrease its Gore Tank to increase the Gore Tank of another Goremonger within 8". Not within control range of an enemy, not with an empty tank.'],
-    GMTANK,
-  ],
-};
-DC.gimp = {
-  n: 'Goremonger Impaler',
-  apl: 2,
-  mv: 7,
-  sv: 5,
-  w: 10,
-  base: '32 mm',
-  wp: [GMAP, WP('Fleshskewer (ranged)', 4, 3, '4/5', 'Range 8", Piercing Crits 1, Stun, Drag'), WP('Fleshskewer (stab)', 4, 3, '3/4')],
-  ab: [
-    ['Drag', 'Before damage is inflicted, you can move the target up to 2" per unblocked success, ending as close as possible to the Impaler, in straight lines.'],
-    ['Gore-Fuel (1AP)', 'Decrease its Gore Tank: until it next uses the fleshskewer, all its profiles have Severe.'],
-    GMTANK,
-  ],
-};
-DC.ginc = {
-  n: 'Goremonger Inciter',
-  apl: 2,
-  mv: 7,
-  sv: 5,
-  w: 10,
-  base: '32 mm',
-  wp: [WP('Dual autopistols (focused)', 4, 3, '2/2', 'Range 8", Ceaseless, Devastating 1, Rending'), WP('Dual autopistols (point-blank)', 4, 3, '3/4', 'Ceaseless, Rending')],
-  ab: [
-    ['Dash and Spray (1AP)', 'A free Dash and a free Shoot with the focused autopistols, in any order. Not with a Conceal order, not within control range of an enemy.'],
-    ['Incite the Hunt', 'When it incapacitates an enemy from more than 2" away, you can increase the Gore Tank of a Goremonger within 8" of that enemy.'],
-    ['Bleeding', 'An enemy it damages with its autopistols but does not incapacitate gains a Bleeding token. A Goremonger within 8" of it can remove the token during its activation to increase its own Gore Tank.'],
-    GMTANK,
-  ],
-};
-DC.gskc = {
-  n: 'Goremonger Skullclaimer',
-  apl: 2,
-  mv: 7,
-  sv: 5,
-  w: 10,
-  base: '32 mm',
-  wp: [GMAP, WP('Great chainaxe', 4, 3, '5/6', 'Brutal')],
-  ab: [
-    ['Brutish', 'When an attack dice would inflict Critical Dmg on it, you can make it inflict Normal Dmg instead.'],
-    ['Claim Skull', 'Once per Turning Point, when it incapacitates an enemy with its great chainaxe, you gain 1CP.'],
-    GMTANK,
-  ],
-};
-DC.gstk = {
-  n: 'Goremonger Stalker',
-  apl: 2,
-  mv: 7,
-  sv: 5,
-  w: 10,
-  base: '32 mm',
-  wp: [GMAP, WP('Pickrippers', 4, 3, '4/5', 'Rending')],
-  ab: [
-    ['Climbing Picks', 'Whenever it climbs up, you can treat the vertical distance as 2", however high it climbs.'],
-    ['Rooftop Stalker', 'Its melee weapons have Relentless when it fights in an activation in which it dropped from Vantage terrain at least 2" above the killzone floor, or against an enemy on such Vantage terrain.'],
-    GMTANK,
-  ],
-};
-const GMW = [
-  ['Gore Tanks?', 'gtank', 'Faction rule · Goremongers', 'Each Goremonger has a Gore Tank: full, half or empty; all start at half. Whenever one incapacitates an operative within its control range (or visible to and within 2" of it), you can increase its tank. Each <b>Sanguavitae</b> rule costs one level.'],
-  [
-    'Sanguavitae',
-    'sang',
-    'Faction rule · Goremongers',
-    'Each costs one level of the Gore Tank; each at most once and at most two per activation or counteraction. <b>Rejuvenate:</b> regain D3+1 wounds. <b>Mania:</b> +1 APL until its next activation. <b>Fury:</b> two Fight actions this activation, the second free (not with Mania). <b>Rake:</b> after its Charge move, D3 damage to an enemy within control range. <b>Surge:</b> +1" Move for a Charge or Reposition. <b>Rage:</b> +1 Atk for its melee weapons in a Fight action.',
-  ],
-  ['Runes of Khorne', 'rok', 'Faction rule · Goremongers', 'Each Goremonger can lose no more than 8 wounds per Shoot action.'],
-  ['Rake', 'rake', 'Sanguavitae · Goremongers', 'When it performs the Charge action in its activation: after the move, inflict D3 damage on one enemy within its control range. Costs one Gore Tank level.'],
-  ['Rejuvenate', 'rejv', 'Sanguavitae · Goremongers', 'During its activation or counteraction, before or after an action: it regains D3+1 lost wounds. Costs one Gore Tank level.'],
-  ['Fury', 'fury', 'Sanguavitae · Goremongers', 'During its activation: it can perform two Fight actions, the second one free. Not together with Mania. Costs one Gore Tank level.'],
-  ['Enhanced Violence', 'enhv', 'Strategy Ploy · Goremongers · 1CP', 'Until the end of the Turning Point: Goremongers with a half Gore Tank have Balanced on their melee weapons, those with a full tank Relentless.'],
-  ['Hunt for Blood', 'hfb', 'Strategy Ploy · Goremongers · 1CP', 'One Goremonger with a Conceal order changes to Engage, then it can make a free Charge of no more than 3".'],
-  ['Unbridled Aggression', 'unag', 'Firefight Ploy · Goremongers · 1CP', 'When a Goremonger fights in an activation in which it charged, at the end of the Roll Attack Dice step: its melee weapons have Severe until the end of that sequence.'],
-  ['Gorethirst', 'gthi', 'Firefight Ploy · Goremongers · 1CP', 'When you would counteract: you can do it with a Goremonger that has a Conceal order. Change it to Engage first; it can only Charge, Shoot or Fight in that counteraction.'],
-  ['Chaos Sigil', 'csig', 'Faction equipment · Goremongers', 'Once per Turning Point, when a Goremonger is shot, at the start of the Roll Defence Dice step: worsen the Piercing of the weapon by 1 for that sequence (Piercing 1 is ignored).'],
-  ['Transfusion Ritual', 'trf', 'Unique action · Bloodtaker · 1AP', 'Decrease its Gore Tank to increase the Gore Tank of another Goremonger within 8". Not within control range of an enemy, not with an empty tank.'],
-  ['Dash and Spray', 'dsp', 'Unique action · Inciter · 1AP', 'A free Dash and a free Shoot with the focused dual autopistols, in any order. Not with a Conceal order, not within control range of an enemy.'],
-  ['Climbing Picks', 'cpk', 'Ability · Stalker', 'Whenever it climbs up, you can treat the vertical distance as 2", however high it climbs.'],
-  ['Rooftop Stalker', 'rts', 'Ability · Stalker', 'Melee weapons have Relentless when it fights in an activation in which it dropped from Vantage terrain at least 2" up, or against an enemy on such terrain.'],
-  ['Claim Skull', 'csk', 'Ability · Skullclaimer', 'Once per Turning Point, when it incapacitates an enemy with its great chainaxe, you gain 1CP.'],
-  ['Gory Tenacity', 'gten', 'Strategy Ploy · Goremongers · 1CP', 'Until the end of the Turning Point: whenever a Goremonger is fighting or retaliating, the first time the opponent strikes it in that sequence, halve the damage (round up, minimum 2).'],
-  ["Khorne's Favour", 'kfav', 'Ability · Blood Herald', 'Once during each of its activations, before or after an action: if its Gore Tank is empty, you can increase it.'],
-  ['Impending Apotheosis', 'iapo', 'Ability · Blood Herald', 'Once per battle, when an attack dice inflicts Normal Dmg on him, you can ignore that damage.'],
-  ['Surge', 'surg', 'Sanguavitae · Goremongers', 'When it performs a Charge or Reposition action: +1" Move until the end of that action. Costs one Gore Tank level.'],
-  ['Incite the Hunt', 'inch', 'Ability · Inciter', 'When it incapacitates an enemy from more than 2" away: you can increase the Gore Tank of a Goremonger within 8" of that enemy.'],
-  ['Drag', 'drag', 'Weapon rule · Impaler', 'Before damage, you can move the target up to 2" per unblocked success, as close as possible to the Impaler, in straight lines rounded up to the inch. Then you may discard unblocked dice.'],
-  ['Brutish', 'brut', 'Ability · Skullclaimer', 'When an attack dice would inflict Critical Dmg on it, you can make it inflict Normal Dmg instead.'],
-  ['Scouting', 'scou', 'Approved Ops 2024', 'After setting up: each player picks Equip, Ploy or Reposition in secret. Equip beats Ploy, Ploy beats Reposition, Reposition beats Equip; the winner decides who has the initiative in TP 1 (same choice: the player who did not have the initiative at setup decides).'],
-];
+/* ---------- Goremongers ---------- */
+const GRM = k => KT_UI.card('goremonger', k);
+DC.gher = GRM('her');
+DC.gas1 = DC.gas2 = GRM('asp');
+DC.gbt = GRM('bt');
+DC.gimp = GRM('imp');
+DC.ginc = GRM('inc');
+DC.gskc = GRM('sk');
+DC.gstk = GRM('st');
 EQD.totem = ['Gory Totem', 'Faction equipment · Goremongers', 'Set up wholly within Goremonger territory, more than 2" from other markers. Enemy operatives within 3" of it cannot re-roll their attack dice when shooting, fighting or retaliating.'];
 EQD.cadaver = ['Bloody Cadaver', 'Faction equipment · Goremongers', 'Set up wholly within Goremonger territory; Goremongers can pick it up. In the Ready step of each Strategy phase, the Gore Tank of a Goremonger that controls it increases (not while within control range of an enemy).'];
-const GMFAC = [
-  ['Gore Tanks', 'Each Goremonger has a Gore Tank: full ●●, half ●○ or empty ○○, all start at half. +1 level when it incapacitates an operative within its control range (or visible and within 2"). Each Sanguavitae rule costs one level: Rejuvenate, Mania, Fury, Rake, Surge, Rage (at most two per activation).'],
-  ['Runes of Khorne', 'Each Goremonger can lose no more than 8 wounds per Shoot action.'],
-  ['Kill team', '1 Blood Herald and 7 more operatives; here 2 Aspirants, Bloodtaker, Impaler, Inciter, Skullclaimer, Stalker. 8 operatives, so the Angels of Death need 2 kills for kill grade 1.'],
-];
 const LOOT = '<b>Crit Op Loot:</b> Loot (1AP) on a marker the operative controls, not in TP 1, not within control range of an enemy and only once per marker per Turning Point: 1VP each time, at most 2VP per Turning Point.';
 scenario('ao24', {
   n: 'Approved Ops 2024: Angels of Death vs Goremongers (Loot)',
@@ -191,7 +62,7 @@ scenario('ao24', {
     { id: 'm2', c: 'or', x: 14.95, y: 5.75, lb: 'Centre' },
     { id: 'm3', c: 'or', x: 18.6, y: 12.68, lb: 'GM marker' },
   ],
-  fac: [SCN.pvp.fac[0], GMFAC],
+  fac: [SCN.pvp.fac[0], facs('goremonger').concat([['Kill team', '1 Blood Herald and 7 more operatives; here 2 Aspirants, Bloodtaker, Impaler, Inciter, Skullclaimer, Stalker. 8 operatives, so the Angels of Death need 2 kills for kill grade 1.']])],
   mkd: {
     or: ['Objective marker', 'One of the three markers of the 2024 map 1: one inside each stronghold, one at the corner of ruin C on the centreline. ' + LOOT],
   },
@@ -206,7 +77,6 @@ function loot(m, s) {
   vp(s, 1);
 }
 const unloot = () => Object.values(S.mks).forEach(m => delete m.loot);
-exw(...GMW);
 /* a fight, strike by strike: one plain sentence per strike */
 const KD = (a, b, c, d) => `${a} incapacitated so far: kill grade ${b}${c ? ' (+1VP)' : ''}${d ? '. ' + d : ''}`;
 /* ---- Setup ---- */
@@ -257,7 +127,7 @@ st({
   },
   b: () =>
     P(
-      `<b style="color:${SIDET(1)}">Goremongers:</b> ${LK('eq:totem', 'Gory Totem')}, ${LK('eq:cad', 'Bloody Cadaver')}, Chaos Sigil and Wrist Chains. <b style="color:${SIDET(0)}">Angels of Death:</b> Purity Seals, Tilting Shields, Frag Grenade and Krak Grenade.`,
+      `<b style="color:${SIDET(1)}">Goremongers:</b> ${LK('eq:totem', 'Gory Totem')}, ${LK('eq:cad', 'Bloody Cadaver')}, Chaos Sigil and Wrist Chains. <b style="color:${SIDET(0)}">Angels of Death:</b> Purity Seals, Tilting Shields, Chapter Reliquaries and Explosive Grenades (1 frag, 1 krak).`,
     ) +
     R('Set up before the battle:', 'the Totem and the Cadaver, each wholly within Goremonger territory and more than 2" from other markers (the two may stand near each other). The Totem guards the way to the centre.'),
   f: () => fo([21, 10], 22, { yaw: 0.3, p: 0.8 }),
@@ -275,7 +145,7 @@ st({
       '<b>Equip</b>: one more equipment option. <b>Ploy</b>: one Strategy Ploy for 0CP in TP 1. <b>Reposition</b>: one operative wholly within the drop zone makes a free Reposition and ends wholly within 3" of it.',
       'Equip beats Ploy, Ploy beats Reposition, Reposition beats Equip. The winner decides who has the initiative in TP 1.',
     ]) +
-    P(`The Angels of Death pick <b>Equip</b> and add a Smoke Grenade. The Goremongers pick <b>Reposition</b>: Reposition beats Equip, so they win the Scouting. Their ${G24('gstk', 'Stalker')} moves 2.4" (counted 3") forward towards ruin D.`),
+    P(`The Angels of Death pick <b>Equip</b> and add Utility Grenades (2 smoke). The Goremongers pick <b>Reposition</b>: Reposition beats Equip, so they win the Scouting. Their ${G24('gstk', 'Stalker')} moves 2.4" (counted 3") forward towards ruin D.`),
   f: { all: 1, d: 38, yaw: 0, p: 1.0 },
 });
 /* ---- TP 1 ---- */
@@ -288,7 +158,7 @@ st({
     cp(0, 1);
     cp(1, 1);
     cp(0, -1);
-    ply(0, 'S', 'Combat Doctrine: Devastator', 'cd');
+    ply(0, 'S', 'Combat Doctrine: Devastator');
   },
   b: () =>
     UL([
@@ -487,9 +357,9 @@ st({
     cp(0, 2);
     gt('gbt', 2);
     cp(1, -2);
-    ply(1, 'S', 'Enhanced Violence', 'enhv');
-    ply(1, 'S', 'Gory Tenacity', 'gten');
-    ply(0, 'S', 'Combat Doctrine: Assault', 'cd');
+    ply(1, 'S', 'Enhanced Violence');
+    ply(1, 'S', 'Gory Tenacity');
+    ply(0, 'S', 'Combat Doctrine: Assault');
     note('op:gbt', 'Gore Tank full: the Bloody Cadaver he carries fed it in the Ready step.');
   },
   b: () =>
@@ -516,7 +386,7 @@ st({
     gt('gstk', 0);
     dmg('sgt', 2);
     cp(1, -1);
-    ply(1, 'F', 'Unbridled Aggression', 'unag');
+    ply(1, 'F', 'Unbridled Aggression');
     dmg('sgt', 9);
     dmg('gstk', 3);
     gt('gstk', 1);
@@ -751,13 +621,13 @@ st({
     cp(0, 2);
     gt('gbt', 2);
     cp(1, -2);
-    ply(1, 'S', 'Hunt for Blood', 'hfb');
-    ply(1, 'S', 'Gory Tenacity', 'gten');
+    ply(1, 'S', 'Hunt for Blood');
+    ply(1, 'S', 'Gory Tenacity');
     act('gskc', 'E');
     mv('gskc', [[14.2, 18.9]], { max: 3, charge: 1, a: 'Charge' });
     O('gskc').act = false;
     cp(0, -1);
-    ply(0, 'S', 'Combat Doctrine: Tactical', 'cd');
+    ply(0, 'S', 'Combat Doctrine: Tactical');
   },
   b: () =>
     P('Roll-off: Goremongers 4, Angels of Death 2. The Goremongers keep the initiative (+1CP, 3CP); the Angels of Death gain 2CP (6CP). The Cadaver fills the Bloodtaker\'s tank again.') +
@@ -880,13 +750,12 @@ st({
   },
   b: () =>
     UL([
-      'The Angels of Death win the roll-off and take the initiative.',
+      'The Angels of Death win the roll-off and take the initiative. Ready: Angels of Death +1CP, Goremongers +2CP.',
       `Their ${N('snp')} shoots the Impaler on the centre marker. 10 damage, but Runes of Khorne stop it at 8 and the Impaler had 7: <b>incapacitated</b>. 4 Goremongers down: still kill grade 2.`,
       `The ${G24('gbt', 'Bloodtaker')} steps onto the free centre marker and loots it (1VP).`,
       `The ${N('war')} loots stronghold B a third time (1VP).`,
       `The ${G24('gskc')} has no target in reach of his 2 remaining wounds; he waits behind stronghold B.`,
       'Nobody else can reach an enemy: the remaining operatives hold their positions with Conceal.',
-      'Roll-off: Angels of Death +1CP, Goremongers +2CP.',
     ]),
   f: { all: 1, d: 36 },
 });

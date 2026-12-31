@@ -11,11 +11,11 @@ st({
     readyAll();
     eqDel('flies');
     cp(1, -1);
-    ply(1, 'S', 'Contagion', 'cont');
-    ply(0, 'S', 'Combat Doctrine: Tactical', 'cd');
+    ply(1, 'S', 'Contagion');
+    ply(0, 'S', 'Combat Doctrine: Tactical');
   },
   b: () =>
-    P('Initiative roll: Plague Marines 5, Angels of Death 3. The Plague Marines take the initiative.') +
+    P('Initiative roll: Plague Marines 5, Angels of Death 3. The Plague Marines take the initiative. The Angels of Death have no initiative card to answer with; as the loser they gain the ±2 card.') +
     DI([
       ['Plague Marines', 'n5'],
       ['Angels of Death', 'n3'],
@@ -112,7 +112,7 @@ st({
     dmg('icn', 4);
     dmg('icn', 5);
     cp(1, -1);
-    ply(1, 'F', 'Poisonous Demise', 'pdem');
+    ply(1, 'F', 'Poisonous Demise');
     dmg('war', 1);
     ex('war');
     note('op:war', '5/14 left and poisoned. From now on he takes 1 damage whenever he is activated.');
@@ -167,7 +167,7 @@ st({
     ) +
     R(
       'Climb, drop, jump:',
-      'climbing needs terrain within 1" horizontally and 3" vertically, and its height is added to the move (at least 2"; with a ladder the whole climb counts 1" in this example). Dropping down costs nothing for the first 2" in an action. Jumping is only allowed from Vantage terrain more than 2" high, up to 4" across in one straight line. Dash may drop and jump, but never climb.',
+      'climbing needs terrain within 1" horizontally and 3" vertically, and its height is added to the move (at least 2"; with a ladder within control range all the way, the whole climb counts as 1"). Dropping down costs nothing for the first 2" in an action. Jumping is only allowed from Vantage terrain more than 2" high, up to 4" across in one straight line. Dash may drop and jump, but never climb.',
     ),
   f: () => fo('mpc', 18, { yaw: 0.6, p: 0.8 }),
 });

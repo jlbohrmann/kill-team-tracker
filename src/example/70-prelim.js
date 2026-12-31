@@ -1,41 +1,5 @@
 /* example/70-prelim: Preliminary Ops (Core Book): Sanctifiers vs Goremongers, Crit Op Transmission, on Volkus map 2 of 2025 */
-DC.srel = SN('Reliquant', 7, [WP('Hand flamer', 4, 2, '3/3', 'Range 6", Saturate, Torrent 1", Blaze'), WP('Gun butt', 3, 4, '2/3')], [
-  ['Cult Icon', 'For a marker within 4" of it that a Sanctifier contests: the Sanctifiers count 1 APL more for control.'],
-  ['Imperial Cult Devotion', 'Once per Turning Point, when a ready Sanctifier visible to and within 6" of it is incapacitated: before it is removed, it can perform one free action (not Fight).'],
-]);
-/* rules that appear only in this example */
-const PRW = [
-  ['The Emperor Protects', 'empro', 'Strategy Ploy · Sanctifiers · 1CP', 'Until the end of the Turning Point: when a Sanctifier that benefits from the SERMON is shot, you can re-roll any of your defence dice that show one same result (for example all 2s).'],
-  ['Rally the Flock', 'rally', 'Strategy Ploy · Sanctifiers · 1CP', 'Each Sanctifier that benefits from the SERMON (not the ORATOR) can make a free Dash or Fall Back (max. 3"), ending closer to an ORATOR and visible to it. Not in TP 1.'],
-  ['Fervent Brawl', 'ferv', 'Strategy Ploy · Sanctifiers · 1CP', 'Until the end of the Turning Point: Sanctifiers that benefit from the SERMON have Ceaseless on their melee weapons.'],
-  ['Rosarius', 'rosa', 'Firefight Ploy · Sanctifiers · 1CP', 'When an attack dice inflicts Normal Dmg on a Sanctifier: ignore that damage.'],
-  ['Ardent Eradication', 'arde', 'Firefight Ploy · Sanctifiers · 1CP', 'After rolling the attack dice of a Sanctifier that shoots or fights an enemy within 3" of the ORATOR (6" for the Confessor): re-roll any of them.'],
-  ['Unwavering Devotion', 'unwa', 'Firefight Ploy · Sanctifiers · 1CP', 'When the ORATOR or the Miraculist is chosen as the target of a Shoot or Fight action: another Sanctifier visible to and within 3" of them becomes the target instead. No effect against Blast and Torrent.'],
-  ['Sanctification Orbs?', 'orbs', 'Faction equipment · Sanctifiers', 'Once per Turning Point, 1AP: choose an enemy visible and within 6". It and each other enemy within 1" of it roll a D6: on 3+ it gains a <b>Doused</b> token. Blaze weapons that shoot a doused operative have Seek; after such an attack the token is removed. Not within control range of an enemy.'],
-  ['Doused', 'dous', 'Sanctification Orb · Sanctifiers', 'Blaze weapons that shoot this operative have Seek: light terrain cannot protect it from being chosen as the target. The token is removed after such an attack.'],
-  ['Imperial Cult Symbols', 'icsy', 'Faction equipment · Sanctifiers', 'Once per Turning Point, when a Sanctifier that benefits from the SERMON is shot, before its defence dice are rolled: change one retained critical success of the attacker to a normal success. Rules it has already triggered (Piercing Crits) still count.'],
-  ['Lead the Procession', 'lead', 'Ability · Confessor', 'From TP 2, as ORATOR: after his Charge, Fall Back or Reposition, each Sanctifier that benefits from the SERMON and sees him can make a free Charge, Fall Back or Reposition of up to 3", ending where it still benefits.'],
-  ['Commanding Declamation', 'cdec', 'Ability · Confessor · once per battle', 'When an enemy visible to and within 6" of him would perform an action, roll a D6. If the result is higher than its APL, it cannot perform that action and the AP is lost; then the rule is used up for the battle.'],
-  ['Twin Torrent', 'twto', 'Weapon rule · Conflagrator', 'Choose up to two different valid targets that are not within control range of friendly operatives and shoot both, each with its own dice.'],
-  ['Incentivise', 'ince', 'Unique action · Cherub · 1AP', 'Another Sanctifier visible and within 2" (not the Confessor, Death Cult Assassin, Miraculist or ORATOR) gets +1 APL until the end of its next activation.'],
-  ['Conversion Field', 'conv', 'Ability · Salvationist', 'When an operative more than 6" from the Salvationist shoots a Sanctifier within 6" of it, that Sanctifier has a Save 1 better.'],
-  ['Spread the Word', 'spwo', 'Ability · Missionary', 'More than 6" from all other Sanctifiers: its weapons have Severe.'],
-  ['Wreathe in Fire', 'wrea', 'Weapon · Miraculist · Limited 1', 'Atk 4, Hit 2+, damage 4 (critical 4), Blast 1", Blaze. She can use it within control range of an enemy: everyone else visible to and within 1" of her is hit, without cover, she is not.'],
-  ['Fanatical Retribution', 'fare', 'Ability · Persecutor', 'If it is incapacitated in a Fight action, it can first strike with one of its unresolved successes.'],
-  ['Imperial Cult Devotion', 'icde', 'Ability · Reliquant', 'Once per Turning Point, when a ready Sanctifier visible to and within 6" of the Reliquant is incapacitated: before it is removed, it can perform one free action (not Fight).'],
-  ['Cult Icon', 'cico', 'Ability · Reliquant', 'For a marker within 4" of the Reliquant that a Sanctifier contests: the Sanctifiers count 1 APL more for control.'],
-  ['Augmented Endurance', 'aend', 'Strategy Ploy · Goremongers · 1CP', 'Until the end of the Turning Point, when a Goremonger is shot: with a half Gore Tank it can re-roll one defence dice, with a full one any of them.'],
-  ['Destructive Demise', 'dede', 'Firefight Ploy · Goremongers · 1CP', 'When a Goremonger is incapacitated: one enemy within its control range suffers D3 damage with an empty Gore Tank, D3+1 with a half one, D3+2 with a full one.'],
-  ['Mania', 'mani', 'Sanguavitae · Goremongers', 'During its activation, before or after an action: +1 APL until the start of its next activation. Not together with Fury. Costs one Gore Tank level.'],
-  ['Rage', 'rage', 'Sanguavitae · Goremongers', 'When it performs the Fight action: +1 Atk for its melee weapons until the end of that action. Costs one Gore Tank level.'],
-  ['Gore-Fuel', 'gfue', 'Unique action · Impaler · 1AP', 'Decrease its Gore Tank: until it next uses its fleshskewer, the weapon has Severe. Not within control range of an enemy.'],
-  ['Ritual', 'ritu', 'Weapon rule · Bloodtaker', 'The first time in each sequence it damages an operative within its control range with the ritual blade, its Gore Tank goes up by one level.'],
-  ['Obsessive Bloodlust', 'obsb', 'Ability · Aspirant', 'Once per Turning Point, when it ends a Fight action and no enemy is within its control range: a free Charge of up to 2".'],
-  ['Bloody Cadaver', 'cadv', 'Faction equipment · Goremongers', EQD.cadaver[2]],
-  ['Gory Totem', 'totm', 'Faction equipment · Goremongers', EQD.totem[2]],
-  ['Wrist Chains', 'wrch', 'Faction equipment · Goremongers', 'Once per Turning Point, when a Goremonger shoots: its chainblade, chainglaive, great chainaxe (without Brutal) or pickrippers count as a ranged weapon with Range 2".'],
-  ['Initiate Transmission', 'intr', 'Mission action · Transmission · 1AP', 'An objective marker the operative controls is transmitting until the start of the next Turning Point. Not in TP 1, not within control range of an enemy.'],
-];
+DC.srel = SNC('reli');
 const TRANS = '<b>Crit Op Transmission:</b> with <b>Initiate Transmission</b> (1AP, from TP 2, not within control range of an enemy) a marker the operative controls is transmitting until the start of the next Turning Point. At the end of each Turning Point after the first: 1VP if you control any transmitting markers, 1VP more if you control more of them than your opponent. It does not matter who started the transmission.';
 scenario('prelim', {
   n: 'Preliminary Ops: Sanctifiers vs Goremongers (Transmission)',
@@ -97,8 +61,8 @@ scenario('prelim', {
     { id: 'n', c: 'or', x: 16.4, y: 18.9, lb: 'North' },
   ],
   fac: [
-    [SNFAC[0], SNFAC[1], ['Kill team', '1 Confessor, 1 Cherub and 9 more: Conflagrator, Death Cult Assassin, Drill Abbot, Miraculist, Missionary, Persecutor, Preacher, Reliquant, Salvationist. 11 operatives, so the Goremongers need 2, 4, 7, 9 and 11 kills.']],
-    [GMFAC[0], GMFAC[1], ['Kill team', '1 Blood Herald and 7 more operatives: 2 Aspirants, Bloodtaker, Impaler, Inciter, Skullclaimer, Stalker. 8 operatives, so the Sanctifiers need 2, 3, 5, 6 and 8 kills.']],
+    facs('sanctifiers').concat([['Kill team', '1 Confessor, 1 Cherub and 9 more: Conflagrator, Death Cult Assassin, Drill Abbot, Miraculist, Missionary, Persecutor, Preacher, Reliquant, Salvationist. 11 operatives, so the Goremongers need 2, 4, 7, 9 and 11 kills.']]),
+    facs('goremonger').concat([['Kill team', '1 Blood Herald and 7 more operatives: 2 Aspirants, Bloodtaker, Impaler, Inciter, Skullclaimer, Stalker. 8 operatives, so the Sanctifiers need 2, 3, 5, 6 and 8 kills.']]),
   ],
   mkd: { or: ['Objective marker', 'Placed by the players: the first on the centreline, then one in each territory, within 3" of the centreline. ' + TRANS] },
   ctl: o => DC[o.id].apl + (o.tok.includes('apl') ? 1 : 0) - (o.id === 'scher' || o.tok.includes('stun') ? 1 : 0),
@@ -106,7 +70,6 @@ scenario('prelim', {
   legend: 'orator blaze doused g2',
   cp: [2, 2],
 });
-exw(...SNW, ...GMW, ...PRW);
 const GP = (id, t) => LK('op:' + id, t || (O(id) || { sh: id }).sh);
 const trm = m => mkf(m, 'tx', 1);
 /* ---- Setup ---- */
@@ -252,7 +215,7 @@ st({
     ex('smiss');
   },
   b: () =>
-    P(`The ${GP('smiss', 'Missionary')} goes 5.9" (6") along the north edge and throws a <b>Sanctification Orb</b> (1AP, once per Turning Point) at the Inciter, 5.6" away (at most 6"). An Orb needs no valid target, only a visible enemy.`) +
+    P(`The ${GP('smiss', 'Missionary')} goes 5.9" (6") along the north edge and uses <b>Sanctification Orbs</b> (1AP, once per Turning Point) against the Inciter, 5.6" away (at most 6"). An Orb needs no valid target, only a visible enemy.`) +
     DI([['Doused test of the Inciter: doused on 3+', 'n4']]) +
     R('Doused (≈):', 'Blaze weapons that shoot him have <b>Seek</b>: the light rubble no longer hides him. The Missionary has no AP left to shoot, but the token stays. Whoever has the initiative in TP 2 will be ahead here.'),
   f: () => fo([14.8, 20], 20, { yaw: 0.2, p: 0.8 }),
@@ -315,10 +278,10 @@ st({
     cp(1, 2);
     gt('gbt', 2);
     cp(0, -1);
-    ply(0, 'S', 'The Emperor Protects', 'empro');
+    ply(0, 'S', 'The Emperor Protects');
     cp(1, -2);
-    ply(1, 'S', 'Enhanced Violence', 'enhv');
-    ply(1, 'S', 'Augmented Endurance', 'aend');
+    ply(1, 'S', 'Enhanced Violence');
+    ply(1, 'S', 'Augmented Endurance');
   },
   b: () =>
     DI([
@@ -580,7 +543,7 @@ st({
     mv('spers', [[14.8, 11.6]], { max: 8, charge: 1 });
     dmg('gher', 6);
     cp(1, -1);
-    ply(1, 'F', 'Destructive Demise', 'dede');
+    ply(1, 'F', 'Destructive Demise');
     dmg('spers', 4);
     ex('spers');
     vp(0, 1);
@@ -609,7 +572,7 @@ st({
     dmg('gskc', 5);
     cp(1, 1);
     cp(0, -1);
-    ply(0, 'F', 'Redeemed Through Fire', 'redft');
+    ply(0, 'F', 'Redeemed Through Fire');
     tok('gskc', 'blaze');
     heal('gskc', 4);
     gt('gskc', 1);
@@ -670,7 +633,7 @@ st({
     act('gas2', 'E');
     mv('gas2', [[15.4, 11.6], [13.3, 11.1]], { max: 9, charge: 1 });
     cp(1, -1);
-    ply(1, 'F', 'Unbridled Aggression', 'unag');
+    ply(1, 'F', 'Unbridled Aggression');
     dmg('smira', 6);
     dmg('gas2', 1);
     mv('smira', [[9.0, 11.2]], { max: 3, back: 1, a: 'Miracle: Fall Back' });
@@ -721,7 +684,7 @@ st({
     mv('srel', [[9.6, 8.95]], { max: 3, a: 'Procession' });
     mv('ssalv', [[7.8, 11.4]], { max: 3, a: 'Procession' });
     cp(0, -1);
-    ply(0, 'F', 'Ardent Eradication', 'arde');
+    ply(0, 'F', 'Ardent Eradication');
     dmg('gas2', 5);
     dmg('sconf', 4);
     dmg('gas2', 5);
@@ -858,11 +821,11 @@ st({
     cp(0, 2);
     gt('gbt', 2);
     cp(1, -1);
-    ply(1, 'S', 'Gory Tenacity', 'gten');
+    ply(1, 'S', 'Gory Tenacity');
     cp(0, -1);
-    ply(0, 'S', 'The Emperor Protects', 'empro');
+    ply(0, 'S', 'The Emperor Protects');
     cp(1, -1);
-    ply(1, 'S', 'Hunt for Blood', 'hfb');
+    ply(1, 'S', 'Hunt for Blood');
     ord('gstk', 'E');
     mv('gstk', [[16.4, 12.8]], { max: 3, charge: 1, a: 'Charge' });
   },
@@ -929,10 +892,10 @@ st({
     mv('srel', [[11.7, 9.2]], { max: 3, a: 'Procession' });
     dmg('gstk', 3);
     cp(0, -1);
-    ply(0, 'F', 'Rosarius', 'rosa');
+    ply(0, 'F', 'Rosarius');
     dmg('gstk', 5);
     cp(1, -1);
-    ply(1, 'F', 'Destructive Demise', 'dede');
+    ply(1, 'F', 'Destructive Demise');
     dmg('sconf', 2);
     ex('sconf');
     vp(0, 1);
@@ -968,7 +931,7 @@ st({
     gt('gimp', 1);
     shot('gimp', 'sconf', 'Fleshskewer (ranged)', { seen: 1 });
     cp(0, -1);
-    ply(0, 'F', 'Unwavering Devotion', 'unwa');
+    ply(0, 'F', 'Unwavering Devotion');
     dmg('ssalv', 6);
     tok('ssalv', 'stun');
     ex('gimp');
@@ -1021,7 +984,7 @@ st({
     dmg('smira', 4);
     gt('gbt', 2);
     cp(0, -1);
-    ply(0, 'F', 'Redeemed Through Fire', 'redft');
+    ply(0, 'F', 'Redeemed Through Fire');
     tok('gbt', 'blaze');
     tok('gimp', 'blaze');
     ex('gbt');
@@ -1133,7 +1096,7 @@ st({
     cp(1, 1);
     cp(0, 2);
     cp(1, -1);
-    ply(1, 'S', 'Enhanced Violence', 'enhv');
+    ply(1, 'S', 'Enhanced Violence');
   },
   b: () =>
     DI([
@@ -1158,7 +1121,7 @@ st({
     untok('gbt', 'blaze');
     mv('gbt', [[16.2, 11.7]], { max: 9, charge: 1 });
     cp(0, -1);
-    ply(0, 'F', 'Unwavering Devotion', 'unwa');
+    ply(0, 'F', 'Unwavering Devotion');
     dmg('ssalv', 4);
     dmg('sconf', 4);
     gt('gbt', 2);

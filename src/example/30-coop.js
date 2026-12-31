@@ -1,92 +1,10 @@
 /* example/30-coop: Core Book Joint Ops (co-op/solo against NPOs): mission Breach, Angels of Death vs NPOs */
 /* ---------- data of this example ---------- */
-Object.assign(CTE, {
-  Mobile:
-    'The operative can perform the Fall Back action for 1 less AP. It can perform the Charge action while within control range of an enemy operative, and can leave that control range to do so (normal requirements for the move then apply).',
-  'Siege Specialist':
-    "The operative's ranged weapons have the Saturate weapon rule (the target cannot retain cover saves). Whenever it is fighting or retaliating, enemy operatives cannot assist.",
-  Dueller:
-    "Whenever the operative is fighting or retaliating, each of its normal successes can block one unresolved critical success (not against Brutal weapons).",
-});
-DC.sgt2 = Object.assign({}, DC.sgt, {
-  ab: [
-    ['Doctrine Warfare', 'Once per battle each: Combat Doctrine with Assault or with Tactical costs 0CP while he is in the killzone.'],
-    ['Chapter Veteran', 'He gets one extra Chapter Tactic. Here: Dueller (his normal successes can block critical successes in melee).'],
-  ],
-});
-const NPOB = [
-  'Brawler',
-  'Engage if it can Fight or Charge in this activation, otherwise Conceal. Actions in this order of priority: 1. Fight. 2. Charge the closest enemy operative by the shortest route. 3. Reposition towards the closest enemy operative, to cover if possible (a Dash afterwards may complete this). 4. Dash towards the closest enemy operative, to cover if possible.',
-];
-const NPOM = [
-  'Marksman',
-  'Engage if it can Shoot in this activation, otherwise Conceal. Actions in this order of priority: 1. Fall Back to cover, ideally to a spot with a valid target that is not obscured. 2. Shoot. 3. Reposition to cover, ideally to a spot with a valid target that is not obscured (a Dash afterwards may complete this). 4. Dash to cover, as for Reposition.',
-];
-DC.hb = {
-  n: 'Heavy (Brawler)',
-  apl: 3,
-  mv: 6,
-  sv: 3,
-  w: 14,
-  base: '40 mm',
-  beh: NPOB,
-  wp: [WP('Blades', 5, 3, '4/5', 'Ceaseless')],
-  ab: [['Two Fight actions', 'This NPO can perform two Fight actions during its activation.']],
-};
-DC.wm1 = {
-  n: 'Warrior (Marksman)',
-  apl: 2,
-  mv: 6,
-  sv: 4,
-  w: 8,
-  base: '32 mm',
-  beh: NPOM,
-  wp: [WP('Firearm', 4, 4, '3/4'), WP('Knife', 3, 4, '2/3')],
-  ab: [],
-};
-DC.wm2 = DC.wm1;
-DC.tm = {
-  n: 'Trooper (Marksman)',
-  apl: 2,
-  mv: 6,
-  sv: 5,
-  w: 7,
-  base: '32 mm',
-  beh: NPOM,
-  wp: [WP('Special weapon', 4, 4, '4/5', 'Piercing 1 (only one in three Trooper Marksmen)'), WP('Knife', 3, 4, '2/3')],
-  ab: [],
-};
-DC.tb = {
-  n: 'Trooper (Brawler)',
-  apl: 2,
-  mv: 6,
-  sv: 5,
-  w: 7,
-  base: '32 mm',
-  beh: NPOB,
-  wp: [WP('Blades', 4, 4, '3/4', 'Ceaseless')],
-  ab: [],
-};
-EXW.push(
-  [
-    'Shock Assault',
-    'sha',
-    'Firefight Ploy · Angels of Death · 1CP',
-    'Use it when a friendly Angels of Death operative fights in an activation in which it charged, at the start of the Resolve Attack Dice step. Until the end of that action its melee weapon has Shock (the first critical strike also discards one of the enemy\'s unresolved normal successes), and its first strike inflicts 1 extra damage (to a maximum of 7).',
-  ],
-  [
-    'Transhuman Physiology',
-    'thp',
-    'Firefight Ploy · Angels of Death · 1CP',
-    'Use it when an operative is shooting a friendly Angels of Death operative, in the Roll Defence Dice step: you can retain one of your normal successes as a critical success instead.',
-  ],
-  [
-    'Ammo (?:Cache|Resupply)',
-    'ammo',
-    'Universal equipment · marker and 0AP mission action',
-    'Before the battle, set up one Ammo Cache marker wholly within your territory. <b>Ammo Resupply (0AP):</b> the cache the active operative controls is used for this Turning Point. Until the start of the next Turning Point, whenever that operative shoots with a weapon from its datacard, you can re-roll one attack dice. Not within control range of an enemy operative, and each cache only once per Turning Point.',
-  ],
-);
+DC.sgt2 = DC.sgt;
+DC.hb = KT_UI.npo('hb', null, 40);
+DC.wm1 = DC.wm2 = KT_UI.npo('wm', null, 32);
+DC.tm = KT_UI.npo('tm', ['Special weapon', 'Knife'], 32);
+DC.tb = KT_UI.npo('tb', null, 32);
 EQD.ammo = [
   'Ammo Cache',
   'Universal equipment · Angels of Death',
@@ -129,19 +47,7 @@ scenario('pve', {
   ],
   mk: [],
   fac: [
-    [
-      FAC[0][0],
-      [
-        'Chapter Tactics',
-        'In this mission: primary Mobile, secondary Siege Specialist. The Sergeant (Chapter Veteran) also has Dueller; the Eliminator Sniper (Camo Cloak) has Stealthy. Tap a tactic to see what it does:' +
-          CTD(['Mobile', 'Siege Specialist', 'Dueller', 'Stealthy'], {
-            Mobile: 'primary',
-            'Siege Specialist': 'secondary',
-            Dueller: 'Sergeant only',
-            Stealthy: 'Sniper only',
-          }),
-      ],
-    ],
+    facs('angel-of-death', [['Mobile', 'primary'], ['Siege Specialist', 'secondary'], ['Dueller', 'Sergeant only'], ['Stealthy', 'Sniper only (Camo Cloak)']], 'All operatives have the primary and the secondary one; a Chapter Veteran has one more.'),
     NPOFAC,
   ],
   mkd: {},
@@ -260,7 +166,7 @@ st({
     S.ini = 0;
     cp(0, 1);
     cp(0, -1);
-    ply(0, 'S', 'Combat Doctrine: Devastator', 'cd');
+    ply(0, 'S', 'Combat Doctrine: Devastator');
   },
   b: () =>
     P('Roll-off for the initiative: Angels of Death 4, NPOs 2. The marines take the initiative.') +
@@ -531,7 +437,7 @@ st({
     readyAll();
     eqGet('ammo').used = 0;
     cp(0, 2);
-    ply(0, 'S', 'Combat Doctrine: Assault', 'cd');
+    ply(0, 'S', 'Combat Doctrine: Assault');
   },
   b: () =>
     P('Roll-off: NPOs 5, Angels of Death 2. When the NPOs win, they always choose to have the initiative.') +
@@ -649,7 +555,7 @@ st({
     act('sgt2', 'E');
     mv('sgt2', [[12.6, 12.9], [16.9, 12.9]], { max: 6, charge: 1, a: 'Charge' });
     cp(0, -1);
-    ply(0, 'F', 'Shock Assault', 'sha');
+    ply(0, 'F', 'Shock Assault');
     dmg('hb', 6);
     dmg('sgt2', 5);
     dmg('hb', 4);
@@ -739,6 +645,6 @@ st({
       'Shown in this example:',
       'NPO behaviours (Brawler, Marksman), activation priority and the threat principle, NPO initiative, Conceal and valid targets, cover, obscured, Saturate (Siege Specialist), Vantage, Astartes double Shoot and the heavy bolter surcharge, Ammo Resupply, a dice that is never re-rolled twice, Charge, Fight with strike and block, Ceaseless, Balanced, Shock Assault, two Fight actions per activation, injured.',
     ) +
-    P('The list at the top has the other examples: Preliminary Ops, Approved Ops 2024 to 2026 and a Nemesis Joint Ops mission.'),
+    P('The list at the top has the other examples: Preliminary Ops, Approved Ops 2024 to 2026 and three missions with Nemesis operatives, two of them player vs player.'),
   f: { all: 1, d: 38 },
 });

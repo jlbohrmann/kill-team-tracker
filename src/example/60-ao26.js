@@ -1,56 +1,16 @@
 /* example/60-ao26: Approved Ops 2026: Sanctifiers vs Plague Marines, Crit Op Sacred Ground, Volkus map 1 of 2026 */
-/* ---------- Sanctifier datacards (own summaries of the official team rules) ---------- */
-const SNHF = WP('Hand flamer', 4, 3, '3/3', 'Range 6", Saturate, Torrent 1", Blaze');
-const SN = (n, w, wp, ab, x) => Object.assign({ n: 'Sanctifier ' + n, apl: 2, mv: 6, sv: 5, w, base: '25 mm', wp, ab }, x || {});
-DC.sconf = SN('Confessor', 10, [WP('Mace of Censure', 4, 3, '5/5', 'Brutal, Shock')], [
-  ['Commanding Declamation', 'Once per battle, when an enemy visible to and within 6" would perform an action: roll a D6; if it is higher than its APL, it cannot perform that action this activation.'],
-  ['Lead the Procession', 'From TP 2, as ORATOR: after its Charge, Fall Back or Reposition, Sanctifiers that benefit from the SERMON and see it can make a free move of up to 3".'],
-], { base: '32 mm' });
-DC.scher = SN('Cherub', 5, [WP('Incentiviser', 3, 5, '1/3', 'Shock')], [
-  ['Cherub', 'Counts 1 APL less for controlling markers. With a Conceal order and in cover it cannot be a valid target (except within 2").'],
-  ['Fly', 'Instead of moving for Charge, Fall Back or Reposition, remove it and set it up wholly within 7" horizontally (no extra 2" for a Charge); not within control range of an enemy unless it charges.'],
-  ['Incentivise (1AP)', 'Another Sanctifier (not Confessor, Death Cult Assassin, Miraculist or ORATOR) visible and within 2" gets +1 APL until the end of its next activation.'],
-], { mv: 7 });
-DC.scfl = SN('Conflagrator', 7, [WP('Twin hand flamers (focused)', 4, 2, '3/3', 'Range 6", Saturate, Torrent 2", Blaze'), WP('Gun butts', 4, 4, '2/3')], [['Sanctification Rack', 'Can throw a Sanctification Orb even without the equipment, in addition to the once per Turning Point.']]);
-DC.sdca = SN('Death Cult Assassin', 8, [WP('Throwing knives', 4, 3, '2/5', 'Range 6", Silent'), WP('Ritual blades', 4, 2, '4/6')], [['Bladed Stance', 'When fighting or retaliating, one success can be resolved first, to block.']], { apl: 3 });
-DC.sdrill = SN('Drill Abbot', 7, [WP('Great hammer', 4, 4, '4/4', 'Brutal, Shock')], [['Null Skull', 'Enemies within 4" cannot have their APL increased.']]);
-DC.smira = SN('Miraculist', 7, [WP('Holy light', 4, 2, '4/3', 'Range 8", Devastating 3, Limited 1, Piercing 1, Saturate, Blaze'), WP('Fists', 2, 5, '1/2')], [
-  ['Miracle', 'The first time she would be incapacitated, she is not: 1 wound left, cannot be incapacitated for the rest of the action, all remaining attack dice are discarded, then a free Dash or Fall Back (max. 3").'],
-], { sv: 4 });
-DC.smiss = SN('Missionary', 8, [WP('Ministorum flamer', 4, 2, '4/4', 'Range 8", Saturate, Torrent 2", Blaze'), WP('Brazier of holy fire', 4, 2, '4/4', 'Range 4", Saturate, Torrent 1", Blaze')], [['Spread the Word', 'More than 6" from other friendly operatives: its weapons have Severe.']]);
-DC.spers = SN('Persecutor', 7, [SNHF, WP('Eviscerator', 4, 4, '5/6', 'Brutal')], [
-  ['Merciless Castigation', 'The first Fight action in each activation: if neither it nor the enemy is incapacitated, it can fight again at once for free, against the same enemy.'],
-  ['Fanatical Retribution', 'If it is incapacitated in a Fight action, it can strike once more with an unresolved success first.'],
-]);
-DC.sprea1 = SN('Preacher', 7, [WP('Hand flamer', 4, 2, '3/3', 'Range 6", Saturate, Torrent 1", Blaze'), WP('Chainsword', 4, 4, '4/5')], [['Defend the Faith', 'While it controls an objective marker, it benefits from the SERMON.']]);
-DC.sprea2 = DC.sprea1;
-DC.ssalv = SN('Salvationist', 7, [WP('Soulstave', 3, 5, '2/3')], [
-  ['Medikit (1AP)', 'A friendly Sanctifier within its control range regains up to 2D3 wounds. Not within control range of an enemy.'],
-  ['Conversion Field', 'A shooter more than 6" away shooting a Sanctifier within 6" of it: Save 1 better.'],
-]);
-const SNW = [
-  ['Ministorum Sermon', 'sermon', 'Faction rule · Sanctifiers', 'STRATEGIC GAMBIT: one Sanctifier becomes the ORATOR (the Confessor, while he lives). Sanctifiers within 3" of the ORATOR (6" if it is the Confessor), or activated there, benefit from the SERMON: Normal and Critical Dmg of 4 or more inflicts 1 less damage on them.'],
-  ['SERMON', 'sermk', 'Faction rule · Sanctifiers', 'Sanctifiers within 3" of the ORATOR (6" for the Confessor): Normal and Critical Dmg of 4 or more inflicts 1 less damage on them.'],
-  ['Blaze', 'blaze', 'Weapon rule · Sanctifiers', 'If the weapon inflicts damage with a critical success, the target gains a Blaze token. When an operative with a Blaze token is activated, it suffers D3 damage; then its player either rolls a D6 (token removed on 3+) or takes −1 APL for that activation to remove it.'],
-  ['Fly', 'fly', 'Ability · Cherub', 'Instead of moving for Charge, Fall Back or Reposition, the Cherub is removed and set up wholly within 7" horizontally of where it was: walls and terrain do not matter.'],
-  ['Miracle', 'mirac', 'Ability · Miraculist', 'The first time she would be incapacitated, she is not: 1 wound left, all remaining attack dice are discarded, then a free Dash or Fall Back (max. 3").'],
-  ['Zealous Persecution', 'zealp', 'Strategy Ploy · Sanctifiers · 1CP', 'Until the end of the Turning Point: a Sanctifier that fights in an activation in which it charged has Lethal 5+ on its melee weapons.'],
-  ['Merciless Castigation', 'mercc', 'Ability · Persecutor', 'The first Fight action in each activation: if neither side is incapacitated, it fights again at once for free, against the same enemy.'],
-  ['Redeemed Through Fire', 'redft', 'Firefight Ploy · Sanctifiers · 1CP', 'When a Sanctifier with a Blaze weapon is incapacitated: each enemy visible to and within 2" of it gains a Blaze token.'],
-  ['Ecclesiarchy Texts', 'eccl', 'Faction equipment · Sanctifiers', "In the Ready step of each Strategy phase, roll 3D6: if the result is less than the ORATOR's remaining wounds, gain 1CP. The ORATOR is chosen later, in the Gambit step, so this does nothing in TP 1."],
-  ['Purity Seals', 'spur', 'Faction equipment · Sanctifiers', 'Once per Turning Point, when a Sanctifier shoots or fights and you roll two or more fails: discard one of them to retain another as a normal success.'],
-  ['Medikit', 'medik', 'Unique action · Salvationist · 1AP', 'A friendly Sanctifier within its control range regains up to 2D3 lost wounds.'],
-  ['Defend the Faith', 'deff', 'Ability · Preacher', 'While it controls an objective marker, it benefits from the SERMON.'],
-  ['Targeted for Elimination', 'tfe', 'Tac Op · Seek & Destroy · Approved Ops 2026', 'STRATEGIC GAMBIT in each Turning Point after the first: pick three enemy operatives; your opponent picks two of them as your targets. 1VP whenever you incapacitate a target. Revealed the first time you use the gambit.'],
-  ['Seekers', 'seek', 'Tac Op · Security · Approved Ops 2026', 'STRATEGIC GAMBIT in each Turning Point after the first: pick three friendly operatives; your opponent picks two of them as your seekers. At the end of each Turning Point, 1VP for each objective marker contested by a seeker that is not within control range of an enemy.'],
-  ['Desecrate', 'desec', 'Mission action · Sacred Ground · 1AP', 'A marker the operative controls that the enemy consecrated is no longer consecrated: 1VP. Not in TP 1, not if an enemy contests the marker, not within control range of an enemy.'],
-  ['initiative card', 'inic', 'Approved Ops 2026', 'Re-roll, ±1, ±2, ±3. After the roll-off, starting with the player who is losing, players alternate playing a card or passing until both pass. ±x changes your result up or down by x. A tie goes to the player who does not currently have the initiative. The loser of the roll-off gains the card with the number of the Turning Point (not in TP 4).'],
-];
-const SNFAC = [
-  ['Ministorum Sermon', 'Strategic gambit: the Confessor is the ORATOR. Sanctifiers within 6" of him benefit from the SERMON: damage of 4 or more against them is 1 less.'],
-  ['Blaze', 'A critical success with a Blaze weapon gives a Blaze token: D3 damage whenever the operative is activated, until removed (D6 3+, or −1 APL).'],
-  ['Kill team', '1 Confessor, 1 Cherub and 9 more: Conflagrator, Death Cult Assassin, Drill Abbot, Miraculist, Missionary, Persecutor, 2 Preachers, Salvationist. 11 operatives, so the Plague Marines need 2, 4, 7, 9 and 11 kills.'],
-];
+/* ---------- Sanctifiers ---------- */
+const SNC = (k, o) => KT_UI.card('sanctifiers', k, o);
+DC.sconf = SNC('conf');
+DC.scher = SNC('cher');
+DC.scfl = SNC('cfl');
+DC.sdca = SNC('dca');
+DC.sdrill = SNC('drill');
+DC.smira = SNC('mira');
+DC.smiss = SNC('miss', { wp: ['Ministorum flamer', 'Brazier of holy fire', 'Brazier of holy fire (melee)'] });
+DC.spers = SNC('pers');
+DC.sprea1 = DC.sprea2 = SNC('prea');
+DC.ssalv = SNC('salv');
 const SACRED = '<b>Crit Op Sacred Ground:</b> at the end of each Turning Point after the first, each marker your operatives control that is not consecrated becomes consecrated by you. Then 1VP for each marker you control that you consecrated. <b>Desecrate</b> (1AP, not in TP 1) removes the enemy\'s consecration from a marker you control: 1VP.';
 scenario('ao26', {
   n: 'Approved Ops 2026: Sanctifiers vs Plague Marines (Sacred Ground)',
@@ -107,14 +67,13 @@ scenario('ao26', {
     { id: 'e', c: 'or', x: 23.98, y: 10.99, lb: 'East' },
     { id: 's', c: 'or', x: 12.26, y: 7.15, lb: 'South' },
   ],
-  fac: [SNFAC, SCN.pvp.fac[1]],
+  fac: [facs('sanctifiers').concat([['Kill team', '1 Confessor, 1 Cherub and 9 more: Conflagrator, Death Cult Assassin, Drill Abbot, Miraculist, Missionary, Persecutor, 2 Preachers, Salvationist. 11 operatives, so the Plague Marines need 2, 4, 7, 9 and 11 kills.']]), SCN.pvp.fac[1]],
   mkd: { or: ['Objective marker', 'One of the three markers of the 2026 map 1: South in Sanctifier territory, North in Plague Marine territory, East on the centreline inside stronghold B. ' + SACRED] },
   ctl: o => DC[o.id].apl + (o.id === 'icn' ? 1 : 0) - (o.id === 'scher' ? 1 : 0),
   mkInfo: (m, s) => `<p>${s.con ? '<b>Consecrated by ' + esc(SIDE[s.con - 1].n) + '.</b> ' : 'Not consecrated. '}${SACRED}</p>`,
   legend: 'orator blaze poison',
   cp: [2, 2],
 });
-exw(...SNW);
 const G26 = (id, t) => LK('op:' + id, t || (O(id) || { sh: id }).sh);
 const SB = s => `<b style="color:${SIDET(s)}">${SIDE[s].n}</b>`;
 /* a fight, strike by strike: one plain sentence per strike */
@@ -127,7 +86,7 @@ st({
   b: () =>
     P(`This example uses the <b>Approved Ops 2026</b> mission pack. The ${SB(0)} (red), zealots of the Ecclesiarchy with flamers and a fiery preacher, fight the ${SB(1)} (blue) on the 2026 <b>Volkus map 1</b>. The drop zones lie along the long edges: Sanctifiers in the south, Plague Marines in the north.`) +
     UL([
-      'What is new in 2026: a roll-off for the initiative in <b>every</b> Turning Point, changed by <b>initiative cards</b>; the Primary Op as a required secret gambit in TP 1; equipment and operatives are set up alternately.',
+      'The sequence is that of 2025: a roll-off for the initiative in <b>every</b> Turning Point, changed by <b>initiative cards</b>, and a secret Primary Op as a gambit in TP 1. New in 2026 are the Crit Ops and Tac Ops, such as Sacred Ground, Seekers and Targeted for Elimination, and the kill grades against six operatives (1, 2, 3, 5 and 6 kills).',
       'The Sanctifiers bring the <b>Ministorum Sermon</b> and <b>Blaze</b>; the Plague Marines <b>Poison</b> and Disgustingly Resilient (as in the 2025 example).',
       'Dice results are made up, but resolved by the rules. TP 1 and TP 2 are shown action by action, TP 3 and TP 4 in short. The official rules are binding.',
     ]),
@@ -161,7 +120,7 @@ st({
   b: () =>
     UL([
       'Roll-off before the battle: the Plague Marines win and take the <b>initiative</b>. They pick the northern drop zone. The Sanctifiers get the south and the <b>Re-roll</b> initiative card.',
-      `Equipment, chosen in secret: ${SB(0)} Sanctification Orbs, Purity Seals, Ecclesiarchy Texts and Imperial Cult Symbols; ${SB(1)} Blight Grenades, Plague Rounds, Frag Grenade and Krak Grenade. In 2026 equipment that is set up before the battle is placed <b>item by item</b>, alternately; here nobody has any.`,
+      `Equipment, chosen in secret: ${SB(0)} Sanctification Orbs, Purity Seals, Ecclesiarchy Texts and Imperial Cult Symbols; ${SB(1)} Blight Grenades, Plague Rounds, Explosive Grenades (1 frag, 1 krak) and Utility Grenades (2 stun). Equipment that is set up before the battle is placed <b>item by item</b>, alternately; here nobody has any.`,
       'The Tac Ops are chosen in secret too. Then the players set up <b>a third of their kill team at a time</b> (rounded up: 4 Sanctifiers, 2 Plague Marines), alternately, starting with the player who has the initiative. All wholly within their drop zone, all with a Conceal order.',
     ]),
   f: { all: 1, d: 38, yaw: 0, p: 1.0 },
@@ -179,7 +138,7 @@ st({
     note('op:sconf', 'ORATOR (✠): Sanctifiers within 6" benefit from the SERMON.');
   },
   b: () =>
-    P('In 2026 there is a roll-off in TP 1 too, and ties are not re-rolled. Plague Marines 4, Sanctifiers 2.') +
+    P('There is a roll-off in TP 1 too, and ties are not re-rolled. Plague Marines 4, Sanctifiers 2.') +
     DI([
       ['Plague Marines', 'n4'],
       ['Sanctifiers: Re-roll card, 2 → 5', 'r2>n5'],
@@ -299,7 +258,7 @@ st({
     cp(0, 2);
     cp(0, 1);
     cp(0, -1);
-    ply(0, 'S', 'Zealous Persecution', 'zealp');
+    ply(0, 'S', 'Zealous Persecution');
     note('op:cha', 'Target of the Sanctifiers this Turning Point (Targeted for Elimination).');
     note('op:hg', 'Target of the Sanctifiers this Turning Point (Targeted for Elimination).');
     note('op:bom', 'Seeker this Turning Point (Plague Marine Tac Op).');
@@ -383,7 +342,7 @@ st({
     shot('mpc', 'spers', 'Entropy');
     dmg('spers', 4);
     cp(0, -1);
-    ply(0, 'F', 'Redeemed Through Fire', 'redft');
+    ply(0, 'F', 'Redeemed Through Fire');
     tok('mpc', 'blaze');
     ex('mpc');
   },

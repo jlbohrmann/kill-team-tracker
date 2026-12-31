@@ -80,14 +80,15 @@ const MAT = {
   gold: [214, 180, 90],
 };
 /* the two sides of an example: Player 1 red and Player 2 blue as in the real game (--p0, --p1, --npo in style.css), NPOs green.
-   [name, short name] each; the second side can be NPOs */
+   [name, short name] each; the second side can be NPOs, or they are the third side (Adversary Ops) */
 const SCOL = { p0: ['#f2756b', '224,72,62'], p1: ['#41a9c9', '65,169,201'], npo: ['#9cc25b', '156,194,91'] };
-const sides = (a, b, npo) =>
-  [a, b].map(([n, s], i) => {
-    const m = i ? (npo ? 'npo' : 'p1') : 'p0',
+const sides = (a, b, npo, third) =>
+  [a, b].concat(third ? [third] : []).map(([n, s], i) => {
+    const green = i === 2 || (i && npo),
+      m = i ? (green ? 'npo' : 'p1') : 'p0',
       [c, z] = SCOL[m];
     /* c = lines and names, z = zones on the map (as in nemesis/mission.js), bg = background of a label */
-    return { c, z, cd: `rgba(${z},.44)`, bg: `rgba(${z.split(',').map(v => Math.round(v * 0.6))},.95)`, n, s, m, npo: i && npo ? 1 : 0 };
+    return { c, z, cd: `rgba(${z},.44)`, bg: `rgba(${z.split(',').map(v => Math.round(v * 0.6))},.95)`, n, s, m, npo: green ? 1 : 0 };
   });
 let SIDE = sides(['Angels of Death', 'AoD'], ['Plague Marines', 'PM']);
 /* the colour of a side as text: lighter, so that it is easy to read on the dark background */

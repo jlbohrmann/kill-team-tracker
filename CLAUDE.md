@@ -9,7 +9,8 @@ Never read or edit `index.html`, `source/`, `download/`, `versions/` (generated,
    What to add for a new team, pack, map, mode or language: EXTENDING.md. Texts are English only, in our own words. Maps: `src/killzones/volkus.js`, one line per map (where each piece stands);
    the shapes of the terrain pieces A-N: `src/shared/volkus-pieces.js` (one definition for all maps).
    Their surface (rivets, pipes, stones; drawing only, no effect on lines of sight): `src/shared/volkus-detail.js`. Touch handling: `src/shared/fingers.js`.
-   Example missions: one file each in `src/example/` (2025: `1x-*.js`), order of the list: `SCNO` in `20-compile.js`; Player 1 red, Player 2 blue, NPOs green (`sides()`),
+   Example missions: one file each in `src/example/` (2025: `1x-*.js`), order of the list: `SCNO` in `20-compile.js`; Player 1 red, Player 2 blue, NPOs green (`sides()`, also as a third side),
+   datacards and rule texts come from the tracker (`KT_UI.card`, `KT_UI.nemesis` ...), who controls a marker is worked out from the positions (`CT('m2')` in `06-commands.js`; the scenario's `ctl`, `ctlx`, `ctlOn`),
    base sizes come from `base` of the datacard. App-only parts (Menu, backup, offline): `src/app/`.
 3. `python3 tools/build.py && node tools/test.cjs && node tools/test-flow.cjs` (about 40 s: random clicks in all modes, all example steps, movement rules; then the scripted game flow: undo, gambits, action limits, re-rolls, D3).
    Activation: fixed steps and the moment of every Firefight Ploy (table `MOM`) in `src/ui/activation.js`, guided attacks in `src/dice/attack.js`;
