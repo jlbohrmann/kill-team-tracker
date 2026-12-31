@@ -110,7 +110,7 @@ addTeam('gellerpox-infected', {
   },
   XR: { Engineered: 'It has the two improvements that you selected for the battle.', Swipe: 'After a Fight action with this profile it can fight again for free with this profile, once against each enemy operative within its control range.', Feast: '+1 Atk and Lethal 5+ against a wounded operative.' },
   HARM: {
-    gxpd: { n: 'Putrescent Demise', i: 'tp|gellerpox-infected|Putrescent Demise', t: 'Each enemy operative visible to and within 2" of it suffers 1 damage.', who: 'foe', many: 1, p: 1 },
+    gxpd: { n: 'Putrescent Demise, 1 damage', i: 'tp|gellerpox-infected|Putrescent Demise', t: 'Each enemy operative visible to and within 2" of it suffers 1 damage.', who: 'foe', many: 1, p: 1 },
     gxp3: { n: 'Putrescent Demise, Nightmare Hulk', i: 'tp|gellerpox-infected|Putrescent Demise', t: 'Each enemy operative visible to and within 2" of it suffers D3 damage.', who: 'foe', many: 1, d: 3 },
     gxsc: { n: 'Spiked Charger', i: 'ta|gellerpox-infected|gxlu|1', t: 'Each enemy operative within its control range suffers D3 damage.', who: 'foe', many: 1, d: 3, act: 1 },
     gxcd: { n: 'Caustic Demise', i: 'ta|gellerpox-infected|gxsl|1', t: 'A D6 for each enemy operative visible to and within 2" of it: 1 damage on a 4+.', who: 'foe', many: 1, d: 6, hit: (p, s, o, r) => (r > 3 ? harmDo(p, s, o, 1) : `D6 = ${r}, no effect`) },

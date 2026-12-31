@@ -144,8 +144,6 @@ addTeam('kommandos', {
     ploy: (s, n, back, a, o) => {
       if (!isKo(s)) return;
       orkScratchDo(n, back);
-      if (n === 'Sssshhhh!' && !back) opsAsk(s, n);
-      if (n === 'Krump ’Em!' && !back) opsAsk(s, n);
       if (n === 'Shake It Off' && o) tokGive(o, 'kosh', back ? 0 : 1);
       if (n === 'Kunnin’ but Brutal' && (D().res || {}).f) D().res.f.tok[0][D().res.f.pick].k = back ? 'n' : 'c';
     },

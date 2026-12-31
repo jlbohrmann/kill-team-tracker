@@ -158,7 +158,7 @@ addTeam('celestian-insidiants', {
       if (!isCi(s)) return;
       const x = S.cfg.p[s].ploys.find(y => y.n === n),
         a = g().act;
-      if (n === 'Suspect & Eliminate') return void (back ? foeOps(s).forEach(o => tokGive(o, 'cisu', 0)) : opsAsk(s, n));
+      if (n === 'Suspect & Eliminate') return void (back && foeOps(s).forEach(o => tokGive(o, 'cisu', 0)));
       if (n === 'Faith & Fury' && a && a.atk) a.atk.ciff = back ? 0 : 1;
       if (!back && x && x.t === 'F' && hook1('freeP', s, x)) onceDo(s, 'cihe');
     },

@@ -17,7 +17,7 @@
    gambits { k, n, op or if(s), tp [turning points], per 'tp' | 'battle', t text, lab, pick(s) = [[value, name, small text, info key]], do(s, v) }
              die: 3 | 6 = then this dice is rolled, or entered from real dice: do(s, v, r);   cost = CP
    btns    buttons in an activation: { k, n, op, if(a, o), t, lab, pick(a, o), do(a, o, v, s, r) = text, die, per 'act' | 'tp' | 'battle' | 'op' (operative, battle), foe: 1 on the enemy's operatives }
-   OPSQ    question with several operatives: name of the ploy that asks it (or key for opsAsk) : { t text, max, d3: 1 (up to D3) or all: 1 (any number), who 'foe', 'any' or own ones, if(s, o, p), do(s, o, p, v) = text; p = the question {max, did}, opts(s, o) = [[value, text]] a second question about each of them, v its answer }
+   OPSQ    question with several operatives: name of the ploy that asks it by itself (own: 1 = the hook ploy of the team asks), or key for opsAsk : { t text, max, d3: 1 (up to D3) or all: 1 (any number), who 'foe', 'any' or own ones, if(s, o, p), do(s, o, p, v) = text; p = the question {max, did}, opts(s, o) = [[value, text]] a second question about each of them, v its answer }
    hints   reminders in an activation: { n, op, if(a, o, s), t }; foe: 1 = shown while an enemy operative is active
    UAX     what a unique action does: key: { to(a, o) = operatives to choose from, do(a, o, x) = text, why(a, o) = reason against it, on(s, o) = condition for having it at all, near: 1 = also with an enemy operative within control range, again: 1 = several times in one activation } */
 /*         tog: 1 = the button is switched on and off for this activation (a[k]), without do; or tog: { on(a, o, s), set(a, o, s, v) } for something that lasts longer
@@ -291,7 +291,7 @@ function rActive(a, o) {
     t = teamOf(s);
   if (!isTeamOp(o)) return '';
   const grp = !a.ca && !a.int && !a.noGrp && !a.dir && grpA(s, o) ? `<p class="hint"><b>Group Activation:</b> ${a.grp ? 'the second one in succession, then it is the opponent\'s turn.' : `afterwards another ready ${esc(grpName(s, grpK(s, o)))} is activated.`}</p>` : '';
-  const n = (HINT[t] || []).filter(e => !e.foe && (!e.op || e.op.includes(o.tpl)) && (!e.if || e.if(a, o, s))).map(e => `<b>${esc(e.n)}:</b> ${esc(rTxt(e.t, a, o))}`);
+  const n = (HINT[t] || []).filter(e => !e.foe && (!e.op || e.op.includes(o.tpl)) && (!e.if || e.if(a, o, s))).map(e => `<b>${esc(e.n)}:</b> ${esc(rTxt(e.t, a, o, s))}`);
   return (ABTN[t] || []).filter(e => !e.foe && btnOk(e, s, a, o)).map(e => btnHtml(e, s, a, o)).join('') + grp + (n.length ? `<ul class="sm rl hnt">${n.map(x => `<li>${x}</li>`).join('')}</ul>` : '');
 }
 const rFoe = (a, o) =>
@@ -301,7 +301,7 @@ const rFoe = (a, o) =>
       const P = x => (momOf(s, x.n) || {}).at === 'foe' && !spent(s, x) && !ployWhen(s, x),
         n = a.int || gbNpo(s) ? [] : (HINT[teamOf(s)] || []).filter(e => e.foe && (!e.if || e.if(a, o, s)));
       return (
-        (n.length ? `<ul class="sm rl hnt">${n.map(e => `<li><b>${esc(e.n)}:</b> ${esc(rTxt(e.t, a, o))}</li>`).join('')}</ul>` : '') +
+        (n.length ? `<ul class="sm rl hnt">${n.map(e => `<li><b>${esc(e.n)}:</b> ${esc(rTxt(e.t, a, o, s))}</li>`).join('')}</ul>` : '') +
         (ABTN[teamOf(s)] || []).filter(e => e.foe && btnOk(e, s, a, o)).map(e => btnHtml(e, s, a, o)).join('') +
         (!gbNpo(s) && S.cfg.p[s].ploys.some(x => x.t === 'F' && P(x)) ? `<div class="box" style="border-color:${col(s)}"><h3 style="color:${col(s)}">${esc(pname(s))}: Firefight Ploy possible now</h3>${ployBtns(s, 'F', P)}</div>` : '')
       );
@@ -540,7 +540,7 @@ function rRegister(slug, T) {
   if (T.rules)
     T.rules.forEach(e => {
       if (e.vars) {
-        if (!(e.n in (T.FREEFX || {}))) (RFREE[e.n] = RFREE[e.n] || {})[slug] = Object.fromEntries(e.vars.map(v => [v[1], [[e.m, e.r, v[2]]]]));
+        if (!(e.n in (T.FREEFX || {}))) (RFREE[e.n] = RFREE[e.n] || {})[slug] = Object.fromEntries(e.vars.map(v => [v[1], Object.keys(v[2]).length ? [[e.m, e.r, v[2]]] : 0]));
         return;
       }
       if (typeof e.fx === 'function' || !Object.keys(e.fx).length || (e.n in (T.FREEFX || {}))) return;
@@ -656,7 +656,8 @@ Object.entries({
   foe: rFoe,
   click: rClick,
   ploy: (s, n, back, a) => {
-    if (!back && (OPSQ[teamOf(s)] || {})[n]) opsAsk(s, n);
+    const q = (OPSQ[teamOf(s)] || {})[n];
+    if (!back && q && !q.own) opsAsk(s, n); // own: the team asks in its hook, with values of its own
     if (!a || !a.atk || rFp(s, n) !== 'atk') return;
     const f = (D().fx = D().fx || {}),
       k = rFpKey(a.s === s ? 0 : 1, n);

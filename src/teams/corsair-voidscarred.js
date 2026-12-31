@@ -179,7 +179,6 @@ addTeam('corsair-voidscarred', {
       ploy: (s, n, back) => {
         const a = g().act;
         if (!isCv(s)) return;
-        if (n === 'Plunderers' && !back) opsAsk(s, n);
         if (n === 'Light Fingers' && a) a.misCr = back ? 0 : 2;
         if (n === 'Opportunistic Fighters' && a && !back) tmAskQ(s, 'cvof', n, { f: [a.s, a.id] });
       },

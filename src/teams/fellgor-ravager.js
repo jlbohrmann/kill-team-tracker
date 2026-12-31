@@ -220,7 +220,6 @@ addTeam('fellgor-ravager', {
         const F = D().res && D().res.f;
         if (F) back ? delete F.bn : (F.bn = { n, d: 1 });
       }
-      if (n === 'Bloodsense' && !back) opsAsk(s, 'Bloodsense');
     },
     rrGot: (k, grp, s, l) => {
       if (k !== 'fggm' || !isFg(s)) return;

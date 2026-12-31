@@ -122,7 +122,7 @@ addTeam('novitiates', {
   },
   MEDK: { nvho: {} },
   HARM: { nvgm: { n: 'Glorious Martyrdom', t: 'Each enemy operative visible to and within 2" of it suffers D3 damage, and you gain 1 Faith point for each.', who: 'foe', many: 1, d: 3, hit: (p, s, o, r) => (nvAdd(p.s, 1, 'Glorious Martyrdom'), harmDo(p, s, o, r)) } },
-  OPSQ: { 'Righteous Advance': { t: 'Which operatives perform a free Dash? Up to a third of those in the killzone.', max: 1, do: (s, o) => (posMove(o), 'free Dash action') } },
+  OPSQ: { 'Righteous Advance': { own: 1, t: 'Which operatives perform a free Dash? Up to a third of those in the killzone.', max: 1, do: (s, o) => (posMove(o), 'free Dash action') } },
   FREEFX: { 'Acts of Faith': { Guidance: [['s', 'a', { rr: ['nvgu', 'one'] }], ['s', 'd', { rr: ['nvgu', 'one'] }], ['f', 'ad', { rr: ['nvgu', 'one'] }]], Blessing: [['s', 'a', { n2c: 1 }], ['s', 'd', { d2c: 1 }], ['f', 'ad', { n2c: 1 }]], Intervention: [['s', 'a', { f2s: 1 }], ['s', 'd', { n3: 'any' }], ['f', 'ad', { f2s: 1 }]] } },
   rules: [
     { n: 'Blessing', m: 's', r: 'a', if: () => !!dFx('nvb0'), fx: { n2c: 1 } },

@@ -77,7 +77,7 @@ addTeam('battleclade', {
   UACT: { bcta: [['bcos', 'Omniscanner']], bcsu: [['bcdc', 'Datacoronal Accumulator'], ['bcno', 'Network Override']], bcap: [['bcgo', 'Gaze of the Omnissiah']], bcbr: [['bcbh', 'Breach']], bcte: [['bcer', 'Expedient Repair']] },
   UTX: { bctp: 'Noospheric Network: after this activation another servitor performs Network Counteract. Once per activation, only with an APL stat of 2 or more.' },
   UAX: {
-    bctp: { near: 1, why: (a, o) => (aplOf(a.s, o) < 2 ? 'only with an APL stat of 2 or more' : ''), do: a => ((a.bcT = 1), 'after this activation another servitor performs Network Counteract') },
+    bctp: { n: 'Transfer Power', near: 1, why: (a, o) => (aplOf(a.s, o) < 2 ? 'only with an APL stat of 2 or more' : ''), do: a => ((a.bcT = 1), 'after this activation another servitor performs Network Counteract') },
     bcos: markUa('bcom', 'Ceaseless against it'),
     bcgo: markUa('bcgz', 'Seek Light against it, not obscured'),
     bcdc: { do: a => (tmAskQ(a.s, 'bcdc', 'Datacoronal Accumulator'), 'count the markers') },
@@ -149,9 +149,6 @@ addTeam('battleclade', {
       const a = g() && g().act;
       if (!a || !a.bcW || a.s !== s || a.id != o.id) return [];
       return tplOf(s, o).wp.filter(x => x[1] === 'R' && !loWeapons(tplOf(s, o), o, tplOf(s, o).wp).includes(x));
-    },
-    ploy: (s, n, back) => {
-      if (isBc(s) && n === 'System Exorcism' && !back) opsAsk(s, 'System Exorcism');
     },
     d3: d3Hook({
       bcer: (a, x, r) => `Expedient Repair: ${x.name} regains ${heal(x, r + 3)} wounds`,

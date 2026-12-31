@@ -71,7 +71,7 @@ function frRl(w, k) {
   if (s == null) return 0;
   const side = w === d.aw ? 0 : 1,
     o = dOp(side);
-  if (FRM) return fmWr(side, k);
+  if (FRM) return fmWr(side, k) || (rAll(1 - side, 'fwr').find(x => x[1][k]) || [0, {}])[1][k] || 0;
   {
     const v = tmRl(side, o, k, w);
     if (v) return v;

@@ -126,7 +126,7 @@ addTeam('wrecka-krew', {
     wkpu: { n: 'Pulsa Rokkit', i: 'ta|wrecka-krew|wkro|0', t: 'Each operative wholly within as many inches of the Pulsa marker as it has points suffers D3 damage.', who: 'all', many: 1, d: 3, act: 1 },
   },
   FREEFX: {
-    'Wrecka Rampage': { '1 point': [['sf', 'ad', { f2m: 1 }]], '2 points': [['sf', 'ad', { f2m: 2 }]] },
+    'Wrecka Rampage': { '1 point': [['s', 'a', { f2m: 1 }], ['f', 'ad', { f2m: 1 }]], '2 points': [['s', 'a', { f2m: 2 }], ['f', 'ad', { f2m: 2 }]] },
     Shokkwave: { 'On your operative': [['sf', 'ad', { hit: -1 }]], 'On the enemy': [['sf', 'ad', { fhit: 1 }]] },
   },
   rules: [
@@ -138,7 +138,8 @@ addTeam('wrecka-krew', {
     { n: 'Drill Rokkits', k: 'wkdr', m: 's', r: 'a', eq: 1, per: 'tp', wp: 'rokkit launcha$', if: () => !dFx(rFpKey(0, 'Kaboom!')), ask: 'use it: the weapon loses Blast and has Piercing 1 (once per Turning Point)', fx: { noblast: 1, wr: { prc: 1 } } },
     { n: 'Extra Armour', m: 's', r: 'd', eq: 1, if: c => !!c.o && c.o.tpl !== 'wksq', fx: { sv: 1 } },
     { n: 'Reckless Temperament', m: 'sf', r: 'ad', op: ['wkde'], if: c => !c.shoot || !!c.side, fx: c => ({ less: [4, 1, c.o && c.o.order === 'E' ? 1 : 0] }) },
-    { n: 'Armoured Up', m: 'sf', r: 'ad', op: ['wkkr'], if: c => !c.shoot || !!c.side, fx: { only6: 1 } },
+    { n: 'Armoured Up', m: 's', r: 'd', op: ['wkkr'], fx: { only6: 1 } },
+    { n: 'Armoured Up', m: 'f', r: 'ad', op: ['wkkr'], fx: { only6: 1 } },
     { n: 'Shokkwave', key: 'wksf', m: 's', r: 'd', if: c => wkP(c.s) > 0, ask: c => wkAsk(c, 'the enemy operative'), fx: { fhit: 1 } },
     { n: 'Shokkwave', key: 'wksf', m: 'f', r: 'ad', if: c => wkP(c.s) > 0, ask: c => wkAsk(c, 'the enemy operative'), fx: { fhit: 1 } },
     { n: 'Shokkwave', key: 'wkso', m: 's', r: 'a', if: c => wkP(c.s) > 0, ask: c => wkAsk(c, 'your operative', 1), fx: { hit: -1 } },

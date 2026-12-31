@@ -130,7 +130,7 @@ addTeam('nobz-mob', {
   HARM: {
     nzhk: { n: 'Hack', i: 'ta|nobz-mob|nzha|1', t: 'Each other operative visible to and within 2" of it suffers 2D3 damage, friendly ones too.', who: 'other', many: 1, d: 3, dn: () => 2, act: 1 },
     nzkb: { n: 'Klobber', i: 'ta|nobz-mob|nzko|1', t: 'One enemy operative within its control range suffers D3 damage and is klobbered.', who: 'foe', d: 3, act: 1, hit: (p, s, o, r) => { const t = harmDo(p, s, o, r); if (o.inc) return t; apeAdd(o, 'nzkb'); return t + ', −1 APL, klobbered'; } },
-    nzus: { n: 'Up for a Scrap', t: 'It suffers D3+1 damage.', who: 'foe', d: 3, p: 1 },
+    nzus: { n: 'Up for a Scrap, damage', t: 'It suffers D3+1 damage.', who: 'foe', d: 3, p: 1 },
     nzoi: { n: 'Oi! Dat’s Mine!', i: 'ta|nobz-mob|nzgg|0', t: 'If the Gun Grot was visible to and within 6" of one of your bosses, it suffers 2D3 damage.', who: 'own', d: 3, dn: () => 2, no: 'No boss within 6"' },
   },
   OPSQ: {
@@ -147,7 +147,8 @@ addTeam('nobz-mob', {
     { n: 'Kustom', m: 'f', r: 'ad', op: ['nznb'], wp: '^kustom choppa', fx: c => ({ wr: { Brutal: { bru: 1 }, 'Lethal 5+': { leth: 5 }, Rending: { ren: 1 } }[nzKu(c.s)] }) },
     { n: 'Green Menace', key: 'nzgf', k: 'nzgm', m: 'f', r: 'a', op: ['nzki'], per: 'battle', ask: 'use it: a second attack dice right after the first one (once per battle, Fight or Shoot)', fx: { agn: 1 } },
     { n: 'Green Menace', key: 'nzgs', k: 'nzgm', m: 's', r: 'a', op: ['nzki'], per: 'battle', wp: NZSH, ask: 'use it: one additional attack dice for each success of the first roll, no re-rolls (once per battle, Fight or Shoot)', fx: { nzgs: 1 } },
-    { n: 'Armoured Up', m: 'sf', r: 'ad', op: ['nzha'], if: c => !c.shoot || !!c.side, fx: { only6: 1 } },
+    { n: 'Armoured Up', m: 's', r: 'd', op: ['nzha'], fx: { only6: 1 } },
+    { n: 'Armoured Up', m: 'f', r: 'ad', op: ['nzha'], fx: { only6: 1 } },
     { n: '’Ard Git', m: 'f', r: 'ad', op: ['nzko'], fx: { less: [3, 1, 1] } },
     { n: 'Duff Up', m: 'f', r: 'a', fp: 'atk', fx: { noblk: 1, noblkE: 1 } },
     { n: 'Bosspoles', m: 'sf', r: 'ad', eq: 1, if: c => !!c.o && !NZGR.includes(c.o.tpl) && (!c.shoot || !c.side) && +c.w.hit >= 5, fx: { nohit: 1 } },
@@ -325,7 +326,6 @@ addTeam('nobz-mob', {
       if (!isNz(s)) return;
       const d = D(),
         t = atkNow();
-      if (n === 'Get Stuck In' && !back) opsAsk(s, n);
       if (n === 'Up for a Scrap' && !back && g().act) harmAsk('nzus', s, null, { c: [g().act.s, g().act.id], fix: 1 });
       if (n === 'Lucky Grot' && t && d.res) {
         const def = t.st === 'def',

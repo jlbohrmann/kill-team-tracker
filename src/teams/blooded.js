@@ -209,7 +209,7 @@ addTeam('blooded', {
     freeP: (s, x) => isBd(s) && x.n === 'Reward Earned' && eqHas(s, 'Chaos Sigil'),
     ploy: (s, n, back, a) => {
       if (!isBd(s)) return;
-      if (n === 'Glory Kill') back ? foeOps(s).forEach(o => tokGive(o, 'bdgk', 0)) : opsAsk(s, 'Glory Kill');
+      if (n === 'Glory Kill' && back) foeOps(s).forEach(o => tokGive(o, 'bdgk', 0));
       if (n === 'Reward Earned') bdGain(s, back ? -1 : 1);
       if (n === 'Callous Disregard' && a && a.atk) a.atk.bdcd = back ? 0 : 1;
     },

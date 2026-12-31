@@ -31,14 +31,14 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | ui/gambit.js | 211 | Gambit step: whose turn it is, use a gambit or pass, until both pass in succession |
 | ui/scouting.js | 90 | Scouting step of Approved Ops 2024: secret choice of each player, joint reveal, then each effect is resolved |
 | ui/datacards.js | 80 | Order symbols, operative cards (Activate, active operative) and one-line operatives that open when tapped |
-| ui/activation.js | 529 | The fixed steps of an activation (start effects, order, control range, action, end), the moment of each Firefight Ploy, and what happens after every tap |
+| ui/activation.js | 531 | The fixed steps of an activation (start effects, order, control range, action, end), the moment of each Firefight Ploy, and what happens after every tap |
 | ui/ops.js | 615 | The screens of the Crit Ops and Tac Ops (rules/ops): mission action, gambit, Ready step, scoring by question; confirmation of the setup |
 | rules/action-limits.js | 199 | Which actions, orders and weapons are possible right now, with the reason if not |
 | rules/joint.js | 150 | Games against NPOs: guided turn of an NPO, end of the battle, mission actions and escape of the Joint Ops |
 | rules/faction-rules.js | 426 | Chapter Tactics and other faction rules that change the game |
 | rules/operative-abilities.js | 686 | Abilities of single operatives |
 | rules/team-hooks.js | 114 | The moments at which the engine asks the rules of single kill teams (hooks in src/teams/*.js). New team with rules of this kind = hooks in its own file, nothing here |
-| rules/team-rules.js | 678 | What the rules of a kill team do, written as lists instead of code: changes to the dice, gambits, buttons and reminders in an activation, unique actions |
+| rules/team-rules.js | 679 | What the rules of a kill team do, written as lists instead of code: changes to the dice, gambits, buttons and reminders in an activation, unique actions |
 | rules/last-action.js | 89 | The free action of an operative that was just incapacitated, before it is removed from the killzone |
 | rules/ops.js | 178 | Crit Ops and Tac Ops as data: mission actions, gambits, required choices, questions at the end of the Turning Point, VP |
 | rules/harm.js | 122 | What a rule does to operatives outside of an attack (Crushing Impact, Violent Demise, Flail, Poison Vents, Mines, the "Demise" ploys ...): one question for all of them |
@@ -86,7 +86,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | ui/pick-list.js | 71 | Fold-out list that looks like a drop-down menu but has an i on every row (game mode, mission pack, mission, Crit Op, Tac Op, Nemesis, rules of a kill team ...), and the texts behind these i |
 | ui/setup.js | 215 | Setup screen and master render |
 | core/events.js | 707 | Click and input handling |
-| dice/roller.js | 1457 | Dice roller: attack, defence, damage |
+| dice/roller.js | 1461 | Dice roller: attack, defence, damage |
 | dice/reroll.js | 275 | Re-rolls only through a rule that allows them: finds the available rules and the pop-up to choose one |
 | dice/attack.js | 391 | The guided attack inside an activation: target, attack dice, defence dice, damage (or a fight, one success at a time), one stage after the other |
 | dice/team-helpers.js | 283 | Team data in setup and dice roller |
@@ -129,14 +129,14 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | teams/xv26-stealth-battlesuits.js | 440 | XV26 Stealth Battlesuits: datacards, ploys, equipment; Kauyon, Stealth Fields, marked targets, Ambush marker, Homing Beacon, sensor package, counteracting with a Conceal order. Drones, Saviour Protocols, photon grenades: rules/tau |
 | teams/farstalker-kinband.js | 531 | Farstalker Kinband: datacards, ploys, equipment; Call the Kill, Victory Shriek, change of order (Ready step, instead of counteracting), Quick Draw, Bad-tempered, Gather, Savage Assault, Stealth Attack, Pech’ra marker |
 | teams/kasrkin.js | 221 | Kasrkin: datacards, ploys, equipment; Skill at Arms, Tactical Command, Rapid Fire, Clearance Sweep marker, Seize the Initiative, Cover Retreat, Proximity Mine |
-| teams/wrecka-krew.js | 369 | Wrecka Krew: datacards, ploys, equipment; Wrecka points, Tanked Up, Demolition marker, Detonate, Pulsa marker, Bomb Squigs |
+| teams/wrecka-krew.js | 370 | Wrecka Krew: datacards, ploys, equipment; Wrecka points, Tanked Up, Demolition marker, Detonate, Pulsa marker, Bomb Squigs |
 | teams/nobz-mob.js | 411 | Nobz Mob: datacards, ploys, equipment; Riled tokens, Ammo Runt, Kustom, Green Menace, Orks Is Never Beaten, Squeeze, Klobber, Boom! and Kaboom! |
-| teams/kommandos.js | 160 | Kommandos: datacards, ploys, equipment; Throat Slittas, Dakka Dash, Bomb Squig, Grot, Kunnin' but Brutal, Krump 'Em! |
+| teams/kommandos.js | 158 | Kommandos: datacards, ploys, equipment; Throat Slittas, Dakka Dash, Bomb Squig, Grot, Kunnin' but Brutal, Krump 'Em! |
 | teams/void-dancer-troupe.js | 227 | Void-dancer Troupe: datacards, ploys, equipment; Saedath (allegory, pivotal role, accolades), Cegorach's Jest, Domino Field, Luck of the Laughing God, Humbling Cruelty |
 | teams/mandrakes.js | 296 | Mandrakes: datacards, ploys, equipment; Within Shadow, Shadow Passage, Soulstrike, Balefire, Harrowing Whispers, Haunting Focus, Soul Harvest |
 | teams/hand-of-the-archon.js | 288 | Hand of the Archon: datacards, ploys, equipment; Pain tokens and invigorations, Combat Drugs, Poison, Devious Scheme, Cunning |
 | teams/exodite-dragon-masters.js | 285 | Exodite Dragon Masters: datacards, ploys, equipment; Sprint and Turn, SPEED, reserve and two activations of MOUNTED operatives, upgrades |
-| teams/corsair-voidscarred.js | 200 | Corsair Voidscarred: datacards, ploys, equipment; Rifles, Aeldari Raiders, One Step Ahead, Erudite Hunter, Warding Shield, Pistol Barrage |
+| teams/corsair-voidscarred.js | 199 | Corsair Voidscarred: datacards, ploys, equipment; Rifles, Aeldari Raiders, One Step Ahead, Erudite Hunter, Warding Shield, Pistol Barrage |
 | teams/blades-of-khaine.js | 222 | Blades of Khaine: datacards, ploys, equipment; Aspect Techniques of Dire Avengers, Howling Banshees and Striking Scorpions, runes |
 | teams/novitiates.js | 318 | Novitiates: datacards, ploys, equipment; Faith points and Acts of Faith, Auto-broadcaster, Whip into Frenzy, Blaze tokens, Blinding Aura |
 | teams/hunter-clade.js | 268 | Hunter Clade: datacards, ploys, equipment; Doctrina Imperatives with a Primary Mode, Control Edict, Rad-Saturation, Omnissiah's Imperative, Extremis Mind-link |
@@ -144,11 +144,11 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | teams/spectre-squad.js | 216 | Spectre Squad: datacards, ploys, equipment; Elite Fieldcraft (points, interruptions), Camo Cloaks, Ambushing Volley, Patience, Silent Killers, Melta Mine |
 | teams/ratlings.js | 227 | Ratlings: datacards, ploys, equipment; Scarper, Early Warning, Evade, Tripwires, Slingshot, stolen equipment |
 | teams/celestian-insidiants.js | 227 | Celestian Insidiants: datacards, ploys, equipment; Inspiring, Martyrdom and Benedictions, Null Field, Zealous Ultimatum |
-| teams/battleclade.js | 187 | Battleclade: datacards, ploys, equipment; Noospheric Network (Transfer Power, Network Counteract), Omniscanner, Seeker of Divine Arcana |
+| teams/battleclade.js | 184 | Battleclade: datacards, ploys, equipment; Noospheric Network (Transfer Power, Network Counteract), Omniscanner, Seeker of Divine Arcana |
 | teams/gellerpox-infected.js | 223 | Gellerpox Infected: datacards, ploys, equipment; Techno-Curse (selection, symptoms), Mutoid Vermin, Engineered, Swipe, Tentacled Grasp |
-| teams/fellgor-ravager.js | 289 | Fellgor Ravagers: datacards, ploys, equipment; Frenzy, Pelting Firepower, Headtaker, Savage, Uncompromising Attack |
+| teams/fellgor-ravager.js | 288 | Fellgor Ravagers: datacards, ploys, equipment; Frenzy, Pelting Firepower, Headtaker, Savage, Uncompromising Attack |
 | teams/chaos-cult.js | 270 | Chaos Cult: datacards, ploys, equipment; Mutation (Devotee, Mutant, Torment), Accursed Gifts, Ruinous Icon, Malefic Vortex, Cut Them Down |
-| teams/exaction-squad.js | 272 | Exaction Squad: datacards, ploys, equipment; Marked for Justice, Repress, Nuncio-aquila, Cyber-mastiff, Execution Order, Manacles |
+| teams/exaction-squad.js | 271 | Exaction Squad: datacards, ploys, equipment; Marked for Justice, Repress, Nuncio-aquila, Cyber-mastiff, Execution Order, Manacles |
 | teams/blooded.js | 295 | Blooded: datacards, ploys, equipment; Blooded tokens, Gaze of the Gods, Stimms, Enforce, Bitter and Explosive Demise |
 | teams/imperial-navy-breacher.js | 254 | Imperial Navy Breachers: datacards, ploys, equipment; Breach and Clear, Attack / Defence Order, Blitz, C.A.T. Unit and Gheistskull |
 | teams/inquisitorial-agent.js | 419 | Inquisitorial Agents: datacards, ploys, equipment; requisitioned operatives of other kill teams, Quarry, Absolute Authority, Inquisitorial Tomes, Scry, Chasten |

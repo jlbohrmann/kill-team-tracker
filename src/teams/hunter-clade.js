@@ -123,7 +123,7 @@ addTeam('hunter-clade', {
       },
     },
     'Scrapcode Overload': { t: 'Which Infiltrator?', max: 1, if: (s, o) => HCIN.includes(o.tpl), do: (s, o) => tokOn(o, 'hcso', 'the APL of enemies within 3" counts less for control of markers') },
-    'Command Override': { t: 'Which imperative does it have until the next Ready step?', max: 1, opts: (s, o) => HCIM.filter(x => x[0] !== hcIm(s, o)).map(x => [x[0], x[1]]), do: (s, o, p, v) => ((o.hcO = v), HCIM.find(x => x[0] === v)[1]) },
+    'Command Override': { own: 1, t: 'Which imperative does it have until the next Ready step?', max: 1, opts: (s, o) => HCIM.filter(x => x[0] !== hcIm(s, o)).map(x => [x[0], x[1]]), do: (s, o, p, v) => ((o.hcO = v), HCIM.find(x => x[0] === v)[1]) },
     'Rad Bombardment': {
       t: 'Which enemy operatives are within control range of the marker or within the drop zone? A D6 for each of them.',
       who: 'foe',
@@ -138,7 +138,7 @@ addTeam('hunter-clade', {
       },
     },
   },
-  FREEFX: { 'Doctrina Imperatives': { Protector: [['s', 'a', { wr: { cea: 1 } }], ['f', 'ad', { hit: 1 }]], Conqueror: [['f', 'ad', { wr: { cea: 1 } }], ['s', 'a', { hit: 1 }]], Bulwark: [['s', 'd', { less: [3, 1, 0] }], ['f', 'ad', { less: [3, 1, 0] }]], Aggressor: [['s', 'd', { sv: -1 }]] }, 'Omnissiah’s Imperative': { Protector: [['s', 'a', { wr: { sev: 1 } }]], Conqueror: [['f', 'a', { agn: 1 }]], Bulwark: [['s', 'd', { sv: 1, ddn: 1 }]] } },
+  FREEFX: { 'Canticle of Shroudpsalm': 0, 'Doctrina Imperatives': { Protector: [['s', 'a', { wr: { cea: 1 } }], ['f', 'ad', { hit: 1 }]], Conqueror: [['f', 'ad', { wr: { cea: 1 } }], ['s', 'a', { hit: 1 }]], Bulwark: [['s', 'd', { less: [3, 1, 0] }], ['f', 'ad', { less: [3, 1, 0] }]], Aggressor: [['s', 'd', { sv: -1 }]] }, 'Omnissiah’s Imperative': { Protector: [['s', 'a', { wr: { sev: 1 } }]], Conqueror: [['f', 'a', { agn: 1 }]], Bulwark: [['s', 'd', { sv: 1, ddn: 1 }]] } },
   rules: [
     { n: 'Protector Imperative', m: 's', r: 'a', if: c => hcIm(c.s, c.o) === 'p', fx: { wr: { cea: 1 } } },
     { n: 'Protector Imperative', m: 'f', r: 'ad', if: c => hcDep(c.s, c.o) === 'p' && !isInj(c.o || {}), fx: { hit: 1 } },

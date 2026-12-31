@@ -240,8 +240,7 @@ addTeam('exaction-squad', {
     },
     ploy: (s, n, back, a, o) => {
       if (!isEx(s)) return;
-      if (n === 'Brutal Backup' && !back) opsAsk(s, n);
-      if (n === 'Execution Order') back ? foeOps(s).forEach(x => tokGive(x, 'exeo', 0)) : opsAsk(s, n);
+      if (n === 'Execution Order' && back) foeOps(s).forEach(x => tokGive(x, 'exeo', 0));
       if (n === 'Exact Punishment' && !back && g().exP) {
         const p = g().exP,
           x = opAt(s, p.op);

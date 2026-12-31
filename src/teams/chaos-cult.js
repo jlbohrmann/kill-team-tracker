@@ -135,7 +135,7 @@ addTeam('chaos-cult', {
     Sinewed: [['f', 'ad', { wr: { bru: 1 }, noinj: 1 }]],
     Chitinous: [['s', 'd', { sv: 1 }]],
     'Unholy Talisman': [['s', 'd', { fx: 'trans' }]],
-    'Vile Blessing': [['s', 'd', { fx: 'ih' }], ['f', 'ad', { fx: 'ih' }]],
+    'Vile Blessing': [['s', 'd', { ih: 1 }], ['f', 'ad', { ih: 1 }]],
     'Fervent Onslaught': { 'Accurate 1': [['f', 'ad', { wr: { acc: 1 } }]], 'Mutant, Torment: Accurate 2': [['f', 'ad', { wr: { acc: 2 } }]] },
   },
   rules: [

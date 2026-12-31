@@ -58,13 +58,14 @@ const cfg = (mode, x) => ({
       const sb = document.querySelector('[data-a=start]');
       if (!sb || sb.disabled) return { skip: ev('setupProblem()') };
       sb.click();
+      const taps = [];
       let last = '', n = 0, all = 0, max = 0, wh = '';
       for (;;) {
         const G = ev('S.g'), key = G.tp + ' ' + G.step;
         if (G.over || G.step === 'end' || G.tp > 4) return { ok: 1, all, max, wh, seen: seen.size, plain };
         if (key !== last) { last = key; n = 0; seen.add(key); }
         if (n > max) { max = n; wh = key; }
-        if (++n > MAX) return { stuck: key, why: ev('canAdvance()'), all };
+        if (++n > MAX) return { stuck: key, why: ev('canAdvance()'), all, last: taps.slice(-30), text: document.querySelector('#step').innerText.replace(/\s+/g, ' ').slice(0, 900) };
         if (++all % 40 === 0) { ev('S.hist.length = 0'); await new Promise(r => setTimeout(r)); }
         /* what the player sees: the step, or the setup section the step sent them to */
         const inf = document.querySelector('#info'), setup = !document.querySelector('#setup').hidden, root = document.querySelector(setup ? '#setup' : '#step');
@@ -77,7 +78,8 @@ const cfg = (mode, x) => ({
         /* more than 4 equipment options: a player reads the hint and unticks one (random ticking hardly ever gets back to 4) */
         const eq = setup && [0, 1].some(i => /^Too much equipment/.test(ev(`ssWhy(${i})`))) && pick(e => e.dataset.f === 'eq' && e.checked);
         if (eq) { eq.click(); continue; }
-        const e = (R() < 0.5 && pick(e => /^(next|back|ss-done|ss-open|endact)$/.test(e.dataset.a || ''))) || pick(() => true);
+        const e = (R() < 0.5 && pick(e => /^(next|back|ss-done|ss-open|endact|gb-pass)$/.test(e.dataset.a || ''))) || pick(() => true);
+        if (e) taps.push([e.dataset.a, e.dataset.f, e.dataset.k, e.dataset.v].filter(Boolean).join(' '));
         if (!e) return { stuck: key, why: 'no control: ' + ev('canAdvance()'), all };
         if (e.tagName === 'SELECT') { const o = [...e.options].filter(x => !x.disabled); e.selectedIndex = o[Math.floor(R() * o.length)].index; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }
         else e.click();

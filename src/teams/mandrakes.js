@@ -107,7 +107,8 @@ addTeam('mandrakes', {
     { n: 'Shadow Warrior', key: 'mdwf', kn: 'Within Shadow', m: 'f', r: 'ad', op: ['mdwa'], wp: '^glimmersteel', ask: () => MDWS, fx: { dmg: [0, 1] } },
     { n: 'Shadow’s Bite', m: 'f', r: 'd', fp: 'atk', fx: { first: 1 } },
     { n: 'Soul Gem', k: 'mdsg', m: 's', r: 'a', eq: 1, per: 'tp', wp: '^baleblast', ask: 'use it: Blast 1" (once per Turning Point)', fx: { wr: { blast: 1 } } },
-    { n: 'Oubliex', m: 'sf', r: 'ad', op: ['mdnf'], if: c => hasTok(c.o, 'mdou'), fx: { ign6: 1, igT: 5 } },
+    { n: 'Oubliex', m: 's', r: 'd', op: ['mdnf'], if: c => hasTok(c.o, 'mdou'), fx: { ign6: 1, igT: 5 } },
+    { n: 'Oubliex', m: 'f', r: 'ad', op: ['mdnf'], if: c => hasTok(c.o, 'mdou'), fx: { ign6: 1, igT: 5 } },
     { n: 'Balefire', m: 's', r: 'a', if: c => !!c.x && lstE(c.s, 'mdbf') === c.x.id, fx: { dmg: [1, 1], wr: { sat: 1 } } },
     { n: 'Pareidolic Projection', m: 's', r: 'd', if: c => mdPar(c), fx: { fhit: 1 } },
     { n: 'Pareidolic Projection', m: 'f', r: 'ad', if: c => mdPar(c), fx: { fhit: 1 } },
@@ -167,7 +168,6 @@ addTeam('mandrakes', {
       ploy: (s, n, back) => {
         const G = g();
         if (!isMd(s)) return;
-        if (n === 'Slither Out of Sight' && !back) opsAsk(s, n);
         if (n === 'Soul Feast' && G.mdS) {
           const o = opAt(s, G.mdS[0]);
           if (back) o.w = G.mdS[2];

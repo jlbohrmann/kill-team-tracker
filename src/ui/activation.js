@@ -305,6 +305,8 @@ function ployFx(s, n, back) {
     harmAsk('bstr', s, o);
   }
   tmRun('ploy', s, n, back, a, o);
+  /* the ploy has started a free action: its question does not come back afterwards */
+  if (!back && G.act && G.act.int && G.act.int.pend) G.act.int.pend = G.act.int.pend.filter(q => !(q.k === 'ploy' && q.s === s && q.n === n));
   const p = (G.pend || []).find(q => q.k === 'ploy' && q.s === s && q.n === n);
   if (p && !back && n === 'In Death, Atonement') {
     G.pend.splice(G.pend.indexOf(p), 1);

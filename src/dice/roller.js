@@ -431,6 +431,10 @@ function soulApl() {
   const o = dOp(1);
   return !o || !g() ? 2 : o.nem || !o.apl ? 4 : aplOf(D().ds, o);
 }
+const svLab = () => {
+  const n = Math.min(5, soulApl());
+  return n ? `Soulstrike: saved with ${n > 1 ? `1 to ${n}` : 'a 1'}` : `Save ${D().sv}+`;
+};
 function clsSave(v, sv, c5) {
   const sl = soulApl();
   if (sl) return v === 1 ? 'c' : v === 6 || v > sl ? 'f' : 'n';
@@ -705,7 +709,7 @@ function pvHtml() {
     const P0 = defPlan({ crit: false });
     pv.push(
       `Defence ${P0.n === P.n ? P0.n : P.n + '–' + P0.n} dice`,
-      `Save ${d.sv}+`,
+      `${svLab()}`,
       P0.cs + P0.cc ? `Cover saves: ${P0.cs + P0.cc}` : 'no cover save',
     );
     if (!P0.valid) pv.unshift('⚠ not a valid target');
@@ -774,7 +778,7 @@ function shotParts() {
   const a =
     `<div class="res"><h4>Attack <span class="mut sm">Hit ${A.h}+</span></h4><div class="dice">${R.a.map((x, i) => dieHtml(x, A.k[i], 'a', i)).join('')}</div>${rrBar('a')}${eqBar('a')}${manHtml('a')}
  <p class="tally"><b class="c">${A.C}</b> critical · <b>${A.N}</b> normal · <span class="mut">${A.F} fail</span>${A.dev ? ` · <b class="c">${A.dev}</b> Devastating damage immediately` : ''}</p>${effList(A.L)}</div>`;
-  const dd = `<div class="res"><h4>Defence <span class="mut sm">Save ${d.sv}+ · ${P.n} dice</span></h4><div class="dice">${auto.map(x => `<span class="die ${x.c ? 'c' : 'n'} auto" title="${x.t}">D</span>`).join('')}${ds.map((x, i) => dieHtml(x, X.k[i], 'd', i)).join('')}${P.n ? '' : '<span class="hint">No defence dice.</span>'}</div>${rrBar('d')}${eqBar('d')}${manHtml('d')}
+  const dd = `<div class="res"><h4>Defence <span class="mut sm">${svLab()} · ${P.n} dice</span></h4><div class="dice">${auto.map(x => `<span class="die ${x.c ? 'c' : 'n'} auto" title="${x.t}">D</span>`).join('')}${ds.map((x, i) => dieHtml(x, X.k[i], 'd', i)).join('')}${P.n ? '' : '<span class="hint">No defence dice.</span>'}</div>${rrBar('d')}${eqBar('d')}${manHtml('d')}
  <p class="tally"><b class="c">${X.CS}</b> critical save · <b>${X.NS}</b> normal</p>${effList(P.L)}</div>`;
   const out = `<div class="res out"><h4>Result</h4>${X.L.length ? `<ul class="sm" style="margin:0 0 6px;padding-left:18px">${X.L.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
  ${X.E.L.length ? effList(X.E.L) : ''}<p class="tally">Through: <b class="c">${X.best.remC}</b> critical × ${X.E.cd} + <b>${X.best.remN}</b> normal × ${X.E.nd}${A.dev ? ` + ${A.dev} Devastating` : ''}${dFx('over') && X.best.remC ? ` + ${dFx('over')} ${overN(d.as)}` : ''}</p>
