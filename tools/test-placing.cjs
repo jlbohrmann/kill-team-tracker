@@ -1098,6 +1098,7 @@ const written = async p => {
     window.__wr = [];
   });
   await p.ev(() => K.redraw());
+  await p.waitForFunction(() => window.__wr.length, null, { timeout: 5000 }).catch(() => 0); // a slow machine needs longer for the next picture
   await p.waitForTimeout(120);
   return p.evaluate(() => [...new Set(window.__wr)]);
 };

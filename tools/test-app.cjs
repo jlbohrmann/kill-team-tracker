@@ -232,7 +232,9 @@ const ok = (c, t) => { n++; if (!c) throw Error(t); }, same = (a, b, t) => ok(JS
   await p.focus('.tabs [data-tab=ops]'); await p.keyboard.press('ArrowRight');
   ok((await ev('S.tab')) === 'dice' && (await p.getAttribute('.tabs [data-tab=dice]', 'aria-selected')) === 'true' && (await p.locator('.tabs [aria-selected=true]').count()) === 1, 'arrow key does not change the tab');
   await p.setViewportSize({ width: 393, height: 852 });
-  await ev(`enter('pre-deploy'); render()`); await p.focus('#step .ck li:nth-child(2)'); await p.keyboard.press('Space'); await p.waitForTimeout(80);
+  await ev(`enter('pre-deploy'); render()`); await p.focus('#step .ck li:nth-child(2)'); await p.keyboard.press('Space');
+  /* the focus comes back with the next frame, which takes longer on a slow machine */
+  await p.waitForFunction(() => { const l = document.querySelector('#step .ck li:nth-child(2)'); return document.activeElement === l && l.getAttribute('aria-checked') === 'true'; }, null, { timeout: 5000 }).catch(() => 0);
   ok(await p.evaluate(() => { const l = document.querySelector('#step .ck li:nth-child(2)'); return l.getAttribute('aria-checked') === 'true' && document.activeElement === l; }), 'Space does not tick a line of the checklist, or the focus is lost');
   /* ---- bar at the bottom of the phone: game or tool, each where it was left ---- */
   {
