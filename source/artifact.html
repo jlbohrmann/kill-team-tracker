@@ -48346,6 +48346,7 @@ addTeam('fellgor-ravager', {
     Bloodsense: { t: 'Which ready operative is activated next?', max: 1, if: (s, o) => o.st === 'R', do: (s, o) => (Object.assign(g().act, { dir: o.id, dirN: 'Bloodsense' }), 'activated next') },
   },
   FREEFX: {
+    'Mantle of Darkness': 0, // whether it is a valid target, not the dice
     'Animalistic Fury': [['f', 'ad', { dmg: [0, 1] }]],
     'War Gong': [['s', 'd', { hdy: 1 }], ['f', 'ad', { hdy: 1 }]],
   },

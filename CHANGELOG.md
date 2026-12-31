@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v75 (2026-12-31)
+- Artifact version: `1798746698-b2b2`
+- Artifact SHA-256: `f9148aae42a96464…`
+- Stress test extended to all 50 kill teams, all modes and the whole sequence, and run completely twice; about 55 faults found and fixed: errors with injured Hearthkyn Salvagers and Pathfinders, rules against Piercing and Shock from ploys, PSYCHIC weapons, no retaliation without a melee weapon, once per Turning Point equipment, actions that cost less, targets with a Conceal order (C.A.T. Unit, Gheistskull, Mantle of Darkness, Burn), The Emperor's Will and Engendered Focus, info buttons without text; Apprehend (Exaction Squad) costs 0AP as in the official update of 28 October 2026
+
 ## v74 (2026-12-31)
 - Artifact version: `1798724130-0979`
 - Artifact SHA-256: `e198ea5a215d0fb3…`

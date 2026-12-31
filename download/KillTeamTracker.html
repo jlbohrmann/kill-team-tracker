@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Kill Team">
-<meta name="kt-app-version" content="v74 · 1798724130-0979 · 2026-12-31">
+<meta name="kt-app-version" content="v75 · 1798746698-b2b2 · 2026-12-31">
 <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAABr0lEQVR4nGMUEhFkoCVgIlXDORPdcya6NLSAVMBIZBBhutrozGUqWEBMaOC3CV8QIZtudOYyBGEait8RLPiNxuM6uBQ82rEqxhJExJhOvBacQUS86fgVo1uAx7PE2IEZHygWkG06HjtontEIWJCSEHXr0lE9HS13F4dbl44mxkXMntpz69JROHJzsSfWAqzhw8zMzMDAwMTEmJ4c+/HT51VrNx0+dnLjlp0MDAyPHj9dvW7LkyfPkdVjhhL2fIAGLM1NdLQ1psyY//Xrt0VLV/Px8vj7uJ89f6m6oZ2gXqLiID4m7Pv3H4uWrSZGMRpgYUD1EdaAEhIU+P79x+/fv/GbhdUconzw9NlzTk4OH09Xot2NAEwMsIIMwkdmw0FNY+fnL1/Cgnzxm4XVHCZkaQYcRePXr9+27dirq6OprqaC3w7MECYQRP/+/WNgYPj37//aDVsZGBhCAr0ZGBj+/f8PlyIIUEpTCosKrCag+ABPKJFnOroFlNiBy/c444AkO/AoxmIBcl2I1Sw0cfw1IPayCB5QeDSjNQmwmsNAh2bLQDe8cNlEfF4ZNG1TsgEAfkHhoELCWFkAAAAASUVORK5CYII=">
 <style>@font-face {
   font-family: 'Barlow';
@@ -486,8 +486,8 @@ body{padding-bottom:max(var(--bar),env(safe-area-inset-bottom))}
     <button data-x="import">Load backup…</button>
     <input type="file" id="x-file" accept="application/json,.json" hidden>
     <p id="x-msg">Saves the current game, setup, rosters, ploys and saved weapons as a file.</p>
-    <p class="vv">Version v74</p>
-    <p>Claude 1798724130-0979 · Build 2026-12-31</p>
+    <p class="vv">Version v75</p>
+    <p>Claude 1798746698-b2b2 · Build 2026-12-31</p>
     <p id="x-ver"></p>
   </div></details>
 </div></header>
@@ -3973,7 +3973,7 @@ const ready = s => g().ops[s].filter(o => !o.inc && !o.esc && o.st === 'R');
 const astAny = (s, o) => astartes(s) && isTeamOp(o) && (!tdOf(s).ast.op || tdOf(s).ast.op.includes(o.tpl)) && (!tdOf(s).ast.if || tdOf(s).ast.if(s, o));
 /* a rule of its team that allows this operative to counteract with a Conceal order: text for its card */
 const caAny = (s, o) => (o.order === 'C' && isTeamOp(o) && hook1('caAny', s, o)) || '';
-const caOK = s => g().ops[s].filter(o => !o.inc && !o.res && !o.esc && !o.abv && !o.away && o.st === 'X' && (o.order === 'E' || astAny(s, o) || gorethirst(s) || caAny(s, o)) && !o.ca);
+const caOK = s => g().ops[s].filter(o => !o.inc && !o.res && !o.esc && !o.abv && !o.away && o.st === 'X' && (o.order === 'E' || astAny(s, o) || gorethirst(s) || caAny(s, o)) && !o.ca && !(isTeamOp(o) && hook1('caNo', s, o)));
 /* Expendable Construct (noKill of the datacard): it does not count for the Kill Op, for the starting number, nor as an operative that escaped, survived or was lost */
 const noKO = (s, o) => s < 2 && isTeamOp(o) && !!(tplOf(s, o) || {}).noKill;
 /* o.kc: it already counts as incapacitated for the opponent although it stays in play (Frenzy) */
@@ -5604,7 +5604,7 @@ const ordSym = v =>
   v === 'E'
     ? `<svg class="osym oE" viewBox="0 0 24 24" role="img" aria-label="Engage"><title>Engage</title><circle cx="12" cy="12" r="6.5"/><path d="M12 1.5v6M12 16.5v6M1.5 12h6M16.5 12h6"/></svg>`
     : `<svg class="osym oC" viewBox="0 0 24 24" role="img" aria-label="Conceal"><title>Conceal</title><path d="M12 2l8.5 3v6.5c0 5-3.5 8.5-8.5 10.5-5-2-8.5-5.5-8.5-10.5V5z"/><path d="M7.5 12h9"/></svg>`;
-const isInj = o => (!o.inc || isLast(o)) && o.w < o.mw / 2;
+const isInj = o => (!o.inc || isLast(o)) && o.w < o.mw / 2 && !hook1('uninj', o);
 /* an injured operative moves 2" less unless a rule ignores that */
 const moveIgnored = (s, o) => (isTeamOp(o) && !!hook1('noMove', s, o)) || !!(o.nem && ((o.nem.tr || []).includes('tenacious') || o.nem.alg === 'TYRANID')) || (isTeamOp(o) && !!injIgn(s, o));
 const noFear = s => ployOn(s, 'And They Shall Know No Fear');
@@ -5866,7 +5866,7 @@ function ployWhen(s, x) {
     if (M.ca && (!a.ca || a.int)) return 'When your operative counteracts';
     if (M.at === 'start' && a.acts.length) return 'Only before its first action';
     if (a.atk && !a.atk.hand) return 'Before or after an action';
-    return M.if ? M.if(a, o) : '';
+    return M.if ? M.if(a, o, s) : '';
   }
   const t = a.atk;
   if (!t || (M.by === 'a' && !own) || (M.by === 'd' && (own || D().ds !== s)) || (M.by === 'e' && !own && (D().ds !== s || t.k !== 'fgt')) || (M.m && M.m !== (t.k === 'fgt' ? 'f' : 's'))) return w || 'During an attack';
@@ -7329,8 +7329,9 @@ function frCost(a, o, k, c) {
 }
 function frTwice(a, k) {
   if (k === 'door') k = 'fgt';
-  if (!/^(sht|fgt)$/.test(k)) return false;
+  if (!/^(sht|fgt|chg)$/.test(k)) return false;
   const n = x => a.acts.filter(y => sameAct(y[0], x)).length;
+  if (k === 'chg') return n(k) === 1 && !!hook1('twice', a, g().ops[a.s].find(x => x.id == a.id), k); // a second Charge, only with a rule of the kill team
   if (n(k) > 1) return !!hook1('more', a, g().ops[a.s].find(x => x.id == a.id), k, n(k));
   if (!n(k)) return false;
   const o = g().ops[a.s].find(x => x.id == a.id);
@@ -8084,6 +8085,7 @@ function opInfo(pk, n) {
    freed(a) = a free action that a rule has allowed is over (tmFree);   ploy(s, n, back, a, o) = a ploy is used or taken back;   ways(s, x), way(s, x, w, on) = further ways to use a ploy (rules/ploy-price);   freeP(s, x) = this ploy costs 0CP now;   ployUp(s, x) = additional CP for it;   paid(s, x, cp, back) = a ploy was paid (back: the CP are refunded);   gbPass(s, first) = the player passes in the Gambit step, first = without any gambit before;
    d3pre(a, o) = html above a D3 that has to be rolled;   chgC(a, o) = it can Charge with a Conceal order (rule);   a.misCr = mission actions within control range of an enemy operative (2 = Pick Up Marker, too);
    inc(s, o), uninc(s, o) = an operative was incapacitated (after the questions that keep it in play), or is back in play by hand;   mvDn(s, o) = [[name, inches]] less Move, never below 4";
+   uninj(o) = this operative cannot be injured;
    injIgn(s, o) = name of a rule that ignores the changes from being injured for this operative;   mvUp(s, o) = inches added to its Move stat;
    pickH(t) = html while player t selects the next operative to activate (buttons of either player);
    pickQ(t) = the same in every mode, for a question that comes before the selection;
@@ -8096,7 +8098,7 @@ function opInfo(pk, n) {
    fight(F, s) = html above the choice;   shot(att, o, as, ds, A, X, t, w0) = the damage of a shot was applied (w0 = wounds before it);   fired(a, d, t) = an attack is over;   rrDone(k, grp, s, o) = a re-roll was used;   rrGot(k, grp, s, l) = l are its new dice;   hot(r, h) = [changed result of the Hot test];   tested(a, k, o, r) = o rolled an r in the test of the equipment action k;
    apl(a, o) = [[kind, name, change, how long]];   noApl(a, o) = changes that lower the APL stat are ignored, noAplUp(a, o) those that raise it;   aplMax(a, o) = [most AP in this activation];   fx(s, o) = effects for the list;   noMove(s, o) = rule that ignores the lower Move of injured ones;
    struck(F, side) = a strike of this side was resolved (F.done = 1 ends the fight);   fought(F, A0, D0) = the damage of a fight was applied;   sealX(s, side) = name of a rule that works like Purity Seals, if it can be used now, sealDo(s, on) = true if it notes the use itself;
-   eqNo(k, o, side) = the once per Turning Point equipment k (rules/equipment-dice) is not for this operative;   caAny(s, o) = text: this operative can counteract although it has a Conceal order;   caH(s) = box with something else to do instead of a counteraction;   caOrd(a, o) = condition for changing the order first when counteracting (text);
+   eqNo(k, o, side) = the once per Turning Point equipment k (rules/equipment-dice) is not for this operative;   caAny(s, o) = text: this operative can counteract although it has a Conceal order;   caNo(s, o) = true: it can never counteract;   caH(s) = box with something else to do instead of a counteraction;   caOrd(a, o) = condition for changing the order first when counteracting (text);
    wps(s, o) = further weapons right now, rows as in the datacard;   uas(s, o) = further unique actions right now: [[key, name]];
    coverAs() = [name, true | false]: the cover save of the target is determined by another rule;   eqMore(i) = more options of equipment;
    silent(a, o, x) = the weapon x is Silent now;   heavy(a, o, x) = the Heavy weapon x allows another action now ('dash', 'rep');   mine(s, o) = 2 D3 for the Mines of player s, or 'no' if they ignore the operative o;
@@ -8191,7 +8193,7 @@ function gmUse(s, k) {
              fp: 'atk' or 'act' Firefight Ploy used in this attack or activation, act: 1 not when counteracting, if(c), ask 'text' or ask(c) = box for what
              depends on distances (self: [keys] = never asked for these operatives), and fx what it does:
              wr { weapon rule: value }, hit, atk (max = highest Atk with it), dmg [normal, critical] more, less [from this Dmg, less normal, less critical],
-             noinj, nohit (changes of the Hit stat are ignored), only6 (of the enemy only results of 6 are critical), nc1 (one normal save if there is no cover save), fsl (Light terrain does not protect it with a Conceal order), rr [key, one | val | any | every (all or none)], sv better Save (-1 = worse), ddn more defence dice, crit5, cov additional cover save (2: or a critical one instead), nosat, obs, noobs,
+             noinj, nohit (changes of the Hit stat are ignored), nostat (lower Atk and Dmg stats, too: DMGSTAT), only6 (of the enemy only results of 6 are critical), nc1 (one normal save if there is no cover save), fsl (Light terrain does not protect it with a Conceal order), rr [key, one | val | any | every (all or none)], sv better Save (-1 = worse), ddn more defence dice, crit5, cov additional cover save (2: or a critical one instead), nosat, obs, noobs,
              n2c so many normal successes become critical ones, f2s one fail becomes a normal success (2, 3 = only with so many fails, a second one is discarded), f2m so many fails become normal successes, noblast the weapon loses Blast, blast1 its Blast is 1" larger, ign6 so many D6 for each dice with damage: a 6 ignores it, once per attack (igT: another result, 5 = 5+), f2c with three successes a fail is discarded and a normal success becomes critical, no3 the enemy cannot retain results of 3, n3 one save of 3 counts (4: one of 4, 'any': one fail), d2c one normal save becomes critical, blk1 one save blocks like a better one (shooting), fwr { weapon rule: value } for the weapon of the enemy, nosho Shock has no effect on it, c2n the critical successes of the attacker become normal ones (shooting, what they caused stays),
              f1n one failed save becomes a normal one with no more than one rolled success, hf1 one dice of the enemy inflicts half damage (minimum 2), ls1 one success of the enemy inflicts 1 less damage, rip a block with a critical success also inflicts the Critical Dmg, cnt1 each normal success that the enemy resolves in a fight inflicts 1 damage on the enemy, fan6 like fan, but only with a successful D6 (rules/operative-abilities: abFanat), noprc, prcm Piercing 1 lower, shl Piercing 1 as Piercing Crits 1, bl2 blocks cancel two successes, duel, bs block before the normal order,
              l1 one normal success of the enemy inflicts 1 less damage (value: only from this Normal Dmg), nohot the weapon loses Hot, drn [name, from this Normal Dmg, D6 needed, 'n'] 1 damage less on a D6, fc1 the first critical strike +1 (fn1 normal one), as1 one defence dice is retained without rolling it, in addition to a cover save (2: as a critical success; asn with as1: so many normal ones), fs first strike of the attacker +1 (max. 7; 3 = +3 without a limit),
@@ -8254,6 +8256,29 @@ function rList(side, asked) {
   const c = rCtx(side);
   return T.filter(e => rFits(e, c) && (asked || (e.vars ? dOpt(side)[rKey(T, e)] : !rAsk(e, c) || mTick(dOpt(side)[rKey(T, e)], rAsk(e, c), c))));
 }
+/* the enemy operative already has a worse Hit stat from being injured (for rules that are not cumulative with it); not if it ignores that */
+let hurtXon = 0; // the rules of the enemy can ask the same
+const hurtX = c => {
+  if (!isInj(c.x || {})) return false;
+  if (hurtXon) return true;
+  hurtXon = 1;
+  try {
+    return !noInj(1 - c.side);
+  } finally {
+    hurtXon = 0;
+  }
+};
+/* the weapon of the enemy has one of these rules, printed or given by another rule (such as a ploy with Piercing 1) */
+let xHasOn = 0;
+const xHas = (c, ...k) => {
+  if (k.some(y => c.xw.r[y]) || xHasOn) return k.some(y => c.xw.r[y]);
+  xHasOn = 1; // the rules of the enemy can ask the same about this weapon
+  try {
+    return k.some(y => rl(c.xw, y));
+  } finally {
+    xHasOn = 0;
+  }
+};
 /* entries with the same key share one box (kn = its name) */
 const rKey = (T, e) => e.key || 'r' + T.indexOf(e);
 const rAsk = (e, c) => (e.ask && !(e.self && c.o && e.self.includes(c.o.tpl)) ? rTxt(e.ask, c) : '');
@@ -8340,7 +8365,7 @@ function rHit(side) {
     .map(([n, v]) => [v, n, `Hit ${v < 0 ? 'improved' : 'worsened'} by ${Math.abs(v)}`]);
 }
 function rAtk(side, w) {
-  const f = rAll(1 - side, 'fatk').map(x => x[1]);
+  const f = rVal(side, 'nostat') ? [] : rAll(1 - side, 'fatk').map(x => x[1]);
   if (FRM) return f;
   rList(side).forEach(e => {
     const x = rFx(e, side);
@@ -8349,6 +8374,8 @@ function rAtk(side, w) {
   return f;
 }
 /* changes of the Dmg stats of the weapon against the target tw: they come before everything that inflicts less damage (rDmg) */
+/* rules that lower a Dmg stat of the enemy weapon (all others: the weapon "inflicts less damage"); fx nostat ignores them */
+const DMGSTAT = ['Souldrain', 'Debilitating Irradiation', 'Balefire'];
 const rDmgUp = tw => rAll(1 - tw, 'dmg').map(([n, [a, b]]) => [n, -a, -b]);
 /* less damage for the target tw */
 function rDmg(p, tw, nd, cd) {
@@ -8360,12 +8387,12 @@ function rDmg(p, tw, nd, cd) {
   if (cd > nd) rAll(tw, 'hdy').forEach(([n]) => L.length || L.push([n, 0, cd - nd]));
   return L;
 }
-/* boxes for what the tracker cannot see */
-function rOptHtml(w) {
+/* boxes for what the tracker cannot see (late: only those of Firefight Ploys that are used after the target was selected) */
+function rOptHtml(w, late) {
   const T = RULES[teamOf(w ? D().ds : D().as)],
     c = rCtx(w),
     seen = {};
-  const all = rList(w, 1),
+  const all = rList(w, 1).filter(e => !late || e.fp),
     L = all.filter(e => !e.vars && rAsk(e, c)),
     more = !!(atkNow() && atkNow().more),
     sel = all
@@ -8763,10 +8790,21 @@ UAX.mdk = {
 UACT.hsmd = [['mdk', 'Medikit']];
 UACT.bbmd = [['mdk', 'Medikit']];
 UTX.mdk = 'One of your operatives within its control range regains up to 2D3 lost wounds, but not one that was saved by Medic! in this Turning Point. Not within control range of an enemy operative.';
+/* weapon rules that a rule of the enemy gives to a weapon (fwr). The conditions of those rules can ask for weapon rules themselves: then without fwr */
+let rFwrOn = 0;
+const rFwr = (side, k) => {
+  if (rFwrOn) return null;
+  rFwrOn = 1;
+  try {
+    return rAll(side, 'fwr').find(x => x[1][k]) || null;
+  } finally {
+    rFwrOn = 0;
+  }
+};
 /* hooks that ask the lists */
 Object.entries({
-  rule: (side, o, k) => (rWr(side, k) || [0, 0])[1] || (rAll(1 - side, 'fwr').find(x => x[1][k]) || [0, {}])[1][k],
-  ruleWhy: (side, o, k) => (rWr(side, k) || rAll(1 - side, 'fwr').find(x => x[1][k]) || [''])[0],
+  rule: (side, o, k) => (rWr(side, k) || [0, 0])[1] || (rFwr(1 - side, k) || [0, {}])[1][k],
+  ruleWhy: (side, o, k) => (rWr(side, k) || rFwr(1 - side, k) || [''])[0],
   notes: rNotes,
   options: rOptHtml,
   hit: side => (FRM ? [] : rHit(side)),
@@ -9602,7 +9640,7 @@ function useAtk() {
     if (x) {
       e[1] += shotMore(a, dOp(0), x);
       e[6] = x[0];
-    }
+    } else if (t.k === 'fgt' && !e[6]) e[6] = d.aw.n;
     return;
   }
   const same = u => a.acts.some(x => (x[5] || []).some(y => y.k === u.k && y.n === u.n));
@@ -9682,7 +9720,7 @@ function eaHas(s, o, X) {
 function eaWhy(a, o, k, apl) {
   const X = EQACT[k];
   if (k === 'pbar' && (tmkGet(a.s, 'pbar') || {}).gone) return 'it was removed from the killzone';
-  if (k === 'pbar') return actWhy(a, o, 'rep', apOf(a, X.c), apl);
+  if (k === 'pbar') return tmActWhy(a, o, 'ua:pbar') || actWhy(a, o, 'rep', apOf(a, X.c), apl);
   if (stopped(a, 'ua:' + k)) return STOP;
   if (a.acts.some(x => x[0] === 'ua:' + k)) return 'already performed';
   if (a.cr === 1) return CRWHY;
@@ -10010,7 +10048,7 @@ function infoContent(k) {
   if (ty === 'p') return ployInfo(+r[1], r.slice(2).join('|'));
   if (ty === 'o') return opInfo(r[1], r.slice(2).join('|'));
   if (ty === 'kw') return kwInfo(r[1]);
-  if (/^(tp|tf|ta|cdx|na|kz|ms|xr|wrs)$/.test(ty)) return glInfo(r);
+  if (/^(tp|tf|tr|ta|cdx|na|kz|ms|xr|wrs)$/.test(ty)) return glInfo(r);
   if (ty === 'opt') return optInfo(r);
   if (ty === 'ctx') {
     const v = r.slice(1).join('|');
@@ -10694,13 +10732,16 @@ const orkBoom = (is, team, E) => {
 };
 /* rules/shared-kits: Small parts that several kill teams use in their lists (rules/team-rules): conditions for the dice, vox actions, two Shoot actions without moving, own actions that are free after another one */
 /* ---------- conditions for the entries in rules (c = the attack, see rCtx) ---------- */
-/* the target is in cover / the weapon of the attacker has Blast or Torrent (no sweeping profile) / it is a weapon of the datacard, not of the equipment */
+/* the target is in cover / the weapon of the attacker has Blast or Torrent (isBlast: no sweeping profile) / it is a weapon of the datacard, not of the equipment */
 function inCover(c) {
   return (c.d.cond || {}).cover !== 'none';
 }
-function isBlast(c) {
+function isBlastAny(c) {
   const w = c.side ? c.xw : c.w;
-  return !!(w.r.blast || w.r.tor) && !/sweep/i.test(w.n || '');
+  return !!(w.r.blast || w.r.tor);
+}
+function isBlast(c) {
+  return isBlastAny(c) && !/sweep/i.test((c.side ? c.xw : c.w).n || '');
 }
 function onCard(c) {
   return !!c.o && ((tplOf(c.s, c.o) || {}).wp || []).some(x => x[0] === c.w.n);
@@ -10708,16 +10749,16 @@ function onCard(c) {
 /* it has performed an action with a move in this activation */
 const movedIn = a => ['rep', 'dash', 'fb', 'chg'].some(k => didAct(a, k));
 /* ---------- tokens ---------- */
-const tokGive = (o, k, v = 1) => (o.tok = Object.assign({}, o.tok, { [k]: v }));
+const tokGive = (o, k, v = 1) => (v || (o.tok || {})[k] ? (o.tok = Object.assign({}, o.tok, { [k]: v })) : o.tok);
 const tokOn = (o, k, t) => (tokGive(o, k), t);
 const hasTok = (o, k) => !!((o || {}).tok || {})[k];
 /* Adaptive Equipment: a grenade action that some operatives have together once per Turning Point: used, shown on the first of them */
 const eaTok = (s, o, tpl, k) => (o.tpl === tpl && g().ops[s].find(x => x.tpl === tpl && !x.inc) === o && onceTP(s, 'ea' + k) === g().tp ? 1 : 0);
 /* ---------- unique action: +1 APL for another operative, up to n times in one activation (vox); f = who can be selected ---------- */
-const commsUa = (n, f, name) => ({
+const commsUa = (n, f, name, max) => ({
   again: n > 1,
   why: a => (a.uaCn >= n ? `no more than ${n > 1 ? 'twice' : 'once'} in one activation` : ''),
-  to: (a, o) => ownOps(a.s).filter(x => x !== o && aplOf(a.s, x) < 3 && (!f || f(x, a, o))),
+  to: (a, o) => ownOps(a.s).filter(x => x !== o && aplOf(a.s, x) <= x.apl && aplOf(a.s, x) < (max || 9) && (!f || f(x, a, o))),
   do: (a, o, x) => {
     a.uaCn = (a.uaCn || 0) + 1;
     aplUp(x, name || 'Battle Comms');
@@ -10748,6 +10789,8 @@ const fpOn = (a, n) => !!a && (a.fp || []).some(x => x[0] === a.s && x[1] === n)
 /* mission actions and actions with a marker (keys in G.act.acts) */
 const MISK = /^(mis|op$|op:|pick|place|ua:ammo)/,
   MISO = /^(mis|op$|op:|pick|ua:ammo)/;
+/* a mission action or an action with a marker was performed in this activation (Ammo Resupply costs nothing, so it does not use up "1 less AP once per activation") */
+const misDone = a => a.acts.some(x => x[0] !== 'ua:ammo' && MISK.test(x[0]));
 /* the active operative belongs to player s and is in its own activation */
 const ownAct = a => !!a && !a.ca && !a.int;
 /* the next activation belongs to this other operative, before the opponent (it can be declined): button of an activation */
@@ -10845,7 +10888,7 @@ function lastStk(f, t) {
 /* the operative can use psychic weapons or actions (keyword PSYKER, taken from its datacard) */
 const isPsyk = (s, o) => {
   const t = o && !o.nem && !o.dc && tplOf(s, o);
-  return !!t && (t.wp || []).concat((t.ab || []).map(x => [0, 0, 0, 0, 0, 0, x[1]])).some(x => /PSYCHIC/.test(x[6] || ''));
+  return !!t && ((t.wp || []).some(x => /PSYCHIC/.test(x[6] || '')) || (t.ab || []).some(x => /PSYCHIC\./.test(x[1])));
 };
 const isPsyW = w => !!w && ((w.x || []).includes('PSYCHIC') || !!(w.r || {}).psy);
 /* an operative with the key tpl takes the attack on another one nearby, without a ploy, once per Turning Point (x.any: always, x.m 's' or 'f': only this kind of attack): hooks react and click; also needs SWAP[n] */
@@ -10895,8 +10938,9 @@ const barrage = (tpl, A, B, t) => {
       actWhy: (a, o, k) => (k === 'sht' && o.tpl === tpl && on(a) && n(a) > 1 ? 'both Shoot actions are used' : ''),
       wpWhy: (a, o, x) => {
         if (o.tpl !== tpl || !on(a)) return '';
-        const w = (a.acts.find(y => y[0] === 'sht') || [])[6];
-        return (!w || w === x[0] ? new RegExp(`${A}|${B}`, 'i') : new RegExp(new RegExp(A, 'i').test(w) ? B : A, 'i')).test(x[0]) ? '' : `only ${t}, one action with each`;
+        /* the other one of the two shots, not the one that is being resolved */
+        const w = (a.acts.find((y, i) => y[0] === 'sht' && y[6] && !(a.atk && a.atk.i === i)) || [])[6];
+        return (!w ? new RegExp(`${A}|${B}`, 'i') : new RegExp(new RegExp(A, 'i').test(w) ? B : A, 'i')).test(x[0]) ? '' : `only ${t}, one action with each`;
       },
     },
   };
@@ -13988,7 +14032,7 @@ function glCtx(root, x) {
     const r = String(INFO_CUR).split('|');
     c.self = INFO_CUR;
     c.title = ($('info-t') || {}).textContent;
-    if (/^(tp|tf|ta|fe|xr|dct|opt)$/.test(r[0])) c.teams = [r[1]];
+    if (/^(tp|tf|tr|ta|fe|xr|dct|opt)$/.test(r[0])) c.teams = [r[1]];
     else if (/^(p|xfr|xdc|fx)$/.test(r[0]) && C.p[+r[1]]) c.teams = [C.p[+r[1]].team];
     else if (/^(ctx|cts|cdx|ch)$/.test(r[0])) c.teams = ['angel-of-death'];
     else if (r[0] === 'kw') c.teams = [{ sang: 'goremonger', gore: 'goremonger', bleed: 'goremonger', pois: ['plague-marines', 'raveners'].find(t => c.teams.includes(t)) || 'plague-marines', crush: 'raveners', deto: 'death-korps', concp: ['death-korps', 'tempestus-aquilons'].find(t => c.teams.includes(t)) || 'death-korps', salvo: 'tempestus-aquilons', nfrag: 'vespid-stingwings', nbomb: 'vespid-stingwings', nfall: 'vespid-stingwings', skyt: 'vespid-stingwings', tox: 'plague-marines', serm: 'sanctifiers', orat: 'sanctifiers', blaze: 'sanctifiers', dous: 'sanctifiers' }[r[1]]].concat(c.teams).filter(Boolean);
@@ -14062,7 +14106,7 @@ function nib(n, s) {
     x = (GLN[b] || []).find(y => !y.team || y.team === t) || (GLN[b] || [])[0];
   return e && !(/^=ctx/.test(e[0]) && x && x.team === t) ? ib(kwKey(e), n + ' explain') : x ? ib(x.k, n + ' explain') : '';
 }
-/* pop-ups of the names: tp ploy, tf faction rule, ta ability, cdx doctrine, na NPO ability, kz killzone rule, ms Joint Ops mission, xr weapon rule of a team, wrs all weapon rules */
+/* pop-ups of the names: tp ploy, tf faction rule (tr: by its name instead of its number), ta ability, cdx doctrine, na NPO ability, kz killzone rule, ms Joint Ops mission, xr weapon rule of a team, wrs all weapon rules */
 function glInfo(r) {
   const ty = r[0],
     td = TD[r[1]],
@@ -14071,6 +14115,10 @@ function glInfo(r) {
   if (ty === 'tf') {
     const f = td && td.fac[+r[2]];
     return f ? { t: f[0], s: 'Faction rule · ' + team, h: `<p>${esc(f[1])}</p>${srcLinks(r[1])}` } : null;
+  }
+  if (ty === 'tr') {
+    const i = td ? td.fac.findIndex(f => f[0] === r[2]) : -1;
+    return i < 0 ? null : glInfo(['tf', r[1], i]);
   }
   if (ty === 'ta') {
     const o = td && (td.ops[+r[2]] || td.ops.find(x => x.k === r[2])),
@@ -20639,7 +20687,7 @@ function nloBox(k, v, nm, at) {
   const L = nloOf(k),
     wp = NPOD[k] ? NPOD[k][9] : NPOW[k].wp,
     G = loGroups(wp, L.map(x => loSplit([x[0]])), 1),
-    val = b => b.q.join(' + ');
+    val = b => (b.q ? b.q.join(' + ') : b.v);
   return loBox(nm, wp, G, !nloGet(k, v), b => val(b) === v, () => 1, b => `${at} data-v="${esc(val(b))}"`, b => (nloGet(k, val(b))[1] ? ` <small>1 in ${nloGet(k, val(b))[1]}</small>` : ''));
 }
 const nloLimTxt = L =>
@@ -21823,8 +21871,19 @@ const torUp = w => {
 };
 /* a rule takes Blast away from the weapon of the attacker (fx noblast) or makes it 1" larger (blast1) */
 const blUp = v => (!v || rVal(0, 'noblast') ? 0 : rVal(0, 'blast1') ? parseInt(v) + 1 + '"' : v);
-const rl = (w, k) => (k === 'blast' ? blUp(rl0(w, k)) : rl0(w, k));
-const rl0 = (w, k) => (k === 'tor' && torUp(w)) || (k === 'leth' ? Math.min(...[w.r.leth, frRl(w, k), nRl(w, k), strgLethal(w) ? 5 : 0].map(x => x || 9)) % 9 : 0) || w.r[k] || frRl(w, k) || nRl(w, k) || (k === 'leth' && strgLethal(w) ? 5 : 0);
+/* a rule takes all weapon rules away from the PSYCHIC melee weapon of the enemy operative (fx norul: Null Rod, Psychic Null ...) */
+let norulNow = 0;
+function noRules(w) {
+  if (norulNow || FRM || !w || !isPsyW(w) || D().mode !== 'fight') return false;
+  norulNow = 1; // the conditions of the rules can ask for weapon rules, too
+  try {
+    return !!rVal(w === D().dw ? 0 : 1, 'norul');
+  } finally {
+    norulNow = 0;
+  }
+}
+const rl = (w, k) => (noRules(w) ? 0 : k === 'blast' ? blUp(rl0(w, k)) : rl0(w, k));
+const rl0 = (w, k) => (k === 'tor' && torUp(w)) || (/^(dev|prc|prcc)$/.test(k) ? Math.max(w.r[k] || 0, +frRl(w, k) || 0, +nRl(w, k) || 0) : 0) || (k === 'leth' ? Math.min(...[w.r.leth, frRl(w, k), nRl(w, k), strgLethal(w) ? 5 : 0].map(x => x || 9)) % 9 : 0) || w.r[k] || frRl(w, k) || nRl(w, k) || (k === 'leth' && strgLethal(w) ? 5 : 0);
 const rname = (k, v) => {
   const r = WRK[k];
   return r[1] + (Array.isArray(r[2]) ? ' ' + (k === 'leth' ? v + '+' : typeof r[2][0] === 'string' ? v : v) : '');
@@ -21980,11 +22039,24 @@ function evalAtk(side, dice) {
     C = 0;
     N = rVal(0, 'noobd') ? t : Math.max(0, t - 1);
   } else {
+    /* n2c = how many: each source adds its own (Grudge tokens). Before Rending and Punishing, which need a critical success, but after Severe */
+    const up = () =>
+      !tilt &&
+      rAll(side, 'n2c').forEach(([n, v]) => {
+        const x = Math.min(v, N);
+        if (!x) return;
+        N -= x;
+        C += x;
+        L.push([n, `${x} normal success${x > 1 ? 'es' : ''} → critical`]);
+      });
     if (rl(w, 'sev') && !tilt && C === 0 && N > 0) {
       N--;
       C++;
       L.push(['Severe', '1 normal success → critical']);
-    } else if (!rl(w, 'sev') || tilt) {
+      up();
+    } else {
+      up();
+      /* Severe excludes these two only when it has changed a dice */
       if (rl(w, 'ren') && !tilt && C > 0 && N > au) {
         N--;
         C++;
@@ -21996,15 +22068,6 @@ function evalAtk(side, dice) {
         L.push(['Punishing', '1 fail → normal success']);
       }
     }
-    /* n2c = how many: each source adds its own (Grudge tokens) */
-    if (!tilt)
-      rAll(side, 'n2c').forEach(([n, v]) => {
-        const x = Math.min(v, N);
-        if (!x) return;
-        N -= x;
-        C += x;
-        L.push([n, `${x} normal success${x > 1 ? 'es' : ''} → critical`]);
-      });
   }
   /* what follows from retaining critical successes is settled before the defender changes one of them */
   const crit = C > 0,
@@ -22078,6 +22141,7 @@ function defPlan(A) {
     cs = 0,
     cc = 0;
   if (c.cover !== condNow().cover) L.push(['Tunnel Lurkers', 'On the Tunnel: in cover as if by Light terrain']);
+  if (c.cvw) L.push(c.cvw); // a hook cond that takes the cover away says why: [name, text]
   if (covRaw && c.near2) {
     covRaw = false;
     L.push(['No cover', 'Shooter is within 2"']);
@@ -22193,8 +22257,14 @@ function resolveShot(A, ds, P) {
   /* Wrought Defence: with no more than one rolled success one fail becomes a normal one */
   const w1 = rVal(1, 'f1n') && k.filter(x => x !== 'f').length < 2 && k.filter(x => x === 'f').length - ind > rot ? 1 : 0;
   /* one result of 3 counts as a normal save */
-  const n3v = rVal(1, 'n3'),
-    n3 = n3v && ds.some((x, i) => (n3v === 'any' || x.v === (n3v > 1 ? n3v : 3)) && k[i] === 'f' && !cursed('d', x)) ? 1 : 0;
+  const n3f = ds.filter((x, i) => k[i] === 'f' && !cursed('d', x)).map(x => x.v),
+    n3l = rAll(1, 'n3') // each source its own dice; those that need a certain result come first
+      .sort((x, y) => (x[1] === 'any') - (y[1] === 'any'))
+      .filter(([, v]) => {
+        const i = v === 'any' ? (n3f.length ? 0 : -1) : n3f.indexOf(v > 1 ? v : 3);
+        return i >= 0 && n3f.splice(i, 1);
+      }),
+    n3 = n3l.length;
   let CS = k.filter(x => x === 'c').length + P.cc + (P.ownC || 0),
     NS = k.filter(x => x === 'n').length + P.cs + P.own + ind + f2 + w1 + n3;
   /* one save blocks more: a normal one like a critical one, a critical one twice */
@@ -22248,7 +22318,7 @@ function resolveShot(A, ds, P) {
   if (dom) L.push(dom);
   if (tr >= 0) L.push((typeof dFx('trans') === 'string' ? dFx('trans') : dFx('trans') ? 'Transhuman Physiology' : rName(1, 'd2c')) + ': one normal save counts as critical');
   if (w1) L.push(rName(1, 'f1n') + ': one fail counts as a normal save');
-  if (n3) L.push(rName(1, 'n3') + `: ${n3v === 'any' ? 'one fail' : 'one result of ' + (n3v > 1 ? n3v : 3)} counts as a normal save`);
+  n3l.forEach(([n, v]) => L.push(n + `: ${v === 'any' ? 'one fail' : 'one result of ' + (v > 1 ? v : 3)} counts as a normal save`));
   if (f2) L.push(rName(1, 'f2n') + ': one fail counts as a normal save');
   if (rot) L.push(curseL(rot).join(': '));
   if (best.a) L.push(best.a + ' critical save' + (best.a > 1 ? 's' : '') + ' blocks ' + best.a + ' crit');
@@ -22328,7 +22398,8 @@ function resolveShot(A, ds, P) {
     inst[l1i]--;
   }
   /* the damage of Devastating cannot be reduced (official FAQ) */
-  let dmg = A.dev + sum(inst) + (best.remC ? +dFx('over') || 0 : 0);
+  const dv = nullHit() ? 0 : A.dev;
+  let dmg = dv + sum(inst) + (best.remC ? +dFx('over') || 0 : 0);
   const raw = dmg;
   dmg += rot;
   if (O.cap8 && dmg > 8) dmg = 8;
@@ -22337,6 +22408,10 @@ function resolveShot(A, ds, P) {
   else if (c5) L.unshift(`${c5 === 'Hardy' ? 'Hardy (Chapter Tactic)' : c5}: critical save on 5+`);
   if (sv < (+d.sv || 4)) L.unshift((nArm() ? 'Armoured' : dkTakeCover() ? 'Take Cover' : rName(1, 'sv') || 'Conversion Field') + ': Save ' + sv + '+');
   return { k, CS, NS, best, thr, L, dmg, rot, E, DR, dr, raw: raw + rot, ih, ig6, sh: noC + noN, hitC: best.remC - noC, hitN: nd ? inst.length - (best.remC - noC) : 0, cap: O.cap8 && raw + rot > 8 };
+}
+/* the weapon cannot inflict any damage on the target (PSYCHIC ranged weapons), Devastating included */
+function nullHit() {
+  return !FRM && D().mode === 'shoot' && rAll(1, 'less').some(([, v]) => v[1] >= 99);
 }
 function opsOpt(s, cur) {
   const G = g();
@@ -22530,11 +22605,11 @@ function shotParts() {
   const after = +d.dW - X.dmg;
   const a =
     `<div class="res"><h4>Attack <span class="mut sm">Hit ${A.h}+</span></h4><div class="dice">${R.a.map((x, i) => dieHtml(x, A.k[i], 'a', i)).join('')}</div>${rrBar('a')}${eqBar('a')}${manHtml('a')}
- <p class="tally"><b class="c">${A.C}</b> critical · <b>${A.N}</b> normal · <span class="mut">${A.F} fail</span>${A.dev ? ` · <b class="c">${A.dev}</b> Devastating damage immediately` : ''}</p>${effList(A.L)}</div>`;
+ <p class="tally"><b class="c">${A.C}</b> critical · <b>${A.N}</b> normal · <span class="mut">${A.F} fail</span>${A.dev && !nullHit() ? ` · <b class="c">${A.dev}</b> Devastating damage immediately` : ''}</p>${effList(A.L)}</div>`;
   const dd = `<div class="res"><h4>Defence <span class="mut sm">${svLab()} · ${P.n} dice</span></h4><div class="dice">${auto.map(x => `<span class="die ${x.c ? 'c' : 'n'} auto" title="${x.t}">D</span>`).join('')}${ds.map((x, i) => dieHtml(x, X.k[i], 'd', i)).join('')}${P.n ? '' : '<span class="hint">No defence dice.</span>'}</div>${rrBar('d')}${eqBar('d')}${manHtml('d')}
  <p class="tally"><b class="c">${X.CS}</b> critical save · <b>${X.NS}</b> normal</p>${effList(P.L)}</div>`;
   const out = `<div class="res out"><h4>Result</h4>${X.L.length ? `<ul class="sm" style="margin:0 0 6px;padding-left:18px">${X.L.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
- ${X.E.L.length ? effList(X.E.L) : ''}<p class="tally">Through: <b class="c">${X.best.remC}</b> critical × ${X.E.cd} + <b>${X.best.remN}</b> normal × ${X.E.nd}${A.dev ? ` + ${A.dev} Devastating` : ''}${dFx('over') && X.best.remC ? ` + ${dFx('over')} ${overN(d.as)}` : ''}</p>
+ ${X.E.L.length ? effList(X.E.L) : ''}<p class="tally">Through: <b class="c">${X.best.remC}</b> critical × ${X.E.cd} + <b>${X.best.remN}</b> normal × ${X.E.nd}${A.dev && !nullHit() ? ` + ${A.dev} Devastating` : ''}${dFx('over') && X.best.remC ? ` + ${dFx('over')} ${overN(d.as)}` : ''}</p>
  ${X.DR.length ? `<p class="sm">${X.dr[0]}: ${X.DR.map(([v, r]) => `${v} damage${X.dr[2] > 1 ? ', D6 ' + r : ''}${r >= X.dr[2] ? ' → −1' : ''}`).join(' · ')}</p>` : ''}${X.cap ? `<p class="sm">Runes of Khorne: ${X.raw} capped at 8 damage.</p>` : ''}
  ${dragHtml(X)}<div class="dmg"><b>${X.dmg}</b> damage <span>${after <= 0 ? '· target incapacitated' : `· target has ${after} W left`}</span></div>
  ${A.crit && rl(d.aw, 'stun') ? '<p class="hint"><b>Stun:</b> the target\'s APL −1 until the end of its next activation.</p>' : ''}
@@ -22613,6 +22688,7 @@ function fightParts() {
       h += `<div class="fch2">${F.bs === s ? '' : `<button class="pri" data-a="d-strike"><b>Strike</b><span>${dm} damage${ih || l1 ? ' (' + (ih || l1) + ')' : hf ? ` (${hf})` : ''}: ${nm[o]} ${lw(o)} → ${Math.max(0, lw(o) - dm) || 'incapacitated'}${!ih && (ws[s].x || []).includes('Crush') && dm < lw(o) ? ', up to 3 more with Crush' : ''}${less}</span></button>`}${can.map(({ x, j }) => `<button data-a="d-block" data-j="${j}"><b>Block</b><span>${nm[o]} loses a ${kn(x.k)} success${two(j)}</span></button>`).join('')}${un(o).length || (bru && t.k !== 'c') || F.fanat === s || F.must === s ? '' : '<button data-a="d-block" data-j="-1"><b>Block nothing</b><span>Use it up without damage</span></button>'}</div>${F.bs !== s && (ih || hf || less) ? `<p class="hint">Lowers the damage: ${esc([ih || hf, less && (dr[2] > 1 ? dr[0] : 'Sickening Resilience')].filter(Boolean).join(', '))}.</p>` : ''}${bru && t.k !== 'c' ? '<p class="hint">Brutal: you cannot block with normal successes.</p>' : ''}`;
     } else h += '<p class="hint">Strike inflicts damage at once. Block cancels one success of the enemy; a normal success cannot block a critical one.</p>';
   }
+  if (F.done) h += hookS('fightEnd', F); // what is still possible before the damage is applied
   h += `${F.done && (G_op('a') || G_op('d')) ? `<button class="pri" data-a="d-fapply">Apply damage to the game</button>` : ''}${!F.done ? '<button data-a="d-fend" style="margin-top:6px">End the fight here</button>' : ''}</div>`;
   return { a, b, stat, f: h };
 }
@@ -22710,7 +22786,11 @@ function diceRoll() {
   };
   /* Ravage Destiny: the enemy has to re-roll its attack dice with a 6 */
   [d.res.a, d.res.b].forEach((l, side) => rVal(1 - side, 'f6') && l.forEach(x => !x.auto && x.v === 6 && Object.assign(x, { v: d6(), rr: 1 })));
-  if (d.mode === 'shoot' && rVal(0, 'f6d')) d.res.d.forEach(x => x.v === 6 && Object.assign(x, { v: d6(), rr: 1 }));
+  defSix();
+}
+/* the defender has to re-roll its defence dice with a 6 (Omen) */
+function defSix() {
+  if (D().mode === 'shoot' && rVal(0, 'f6d')) D().res.d.forEach(x => x.v === 6 && Object.assign(x, { v: d6(), rr: 1 }));
 }
 function onDiceClick(a, t) {
   if (freeEl(t)) return freeDo(() => onDiceClick(a, t));
@@ -23457,8 +23537,18 @@ function syncDice() {
   });
 }
 /* rule that lets an injured operative ignore the changes to its weapons, '' if none */
+const noInjOn = [0, 0]; // the rules asked here can ask for the Hit stat, which asks for this again
 function noInj(side) {
   if (FRM) return fmN(side, 'noinj');
+  if (noInjOn[side]) return '';
+  noInjOn[side] = 1;
+  try {
+    return noInj0(side);
+  } finally {
+    noInjOn[side] = 0;
+  }
+}
+function noInj0(side) {
   const d = D(),
     s = side ? d.ds : d.as,
     o = dOp(side),
@@ -23666,6 +23756,7 @@ function atkDefRoll() {
   const d = D(),
     P = defPlan(evalAtk(0, d.res.a));
   d.res.d = Array.from({ length: P.roll }, () => ({ v: d6(), fresh: 1 }));
+  defSix();
 }
 /* Twin Torrent, Salvo: one more target of the player's choice, no secondary targets (a Salvo with Blast goes on like Blast). Spray, Burn: any number of targets */
 const TWINRE = /^(Twin Torrent|Salvo|Spray|Burn)$/;
@@ -23839,7 +23930,7 @@ function atkFxHtml() {
   Object.entries(f).forEach(([k, v]) => FXP[k] && add(k === 'over' ? overN(D().as) : FXP[k], k === 'oce' || k === 'over' || k === 'ven' ? D().as : D().ds, v > 0 && k !== 'oce' ? `D3 = ${v}, +${v} damage. ${fxD3(k, v)}` : ''));
   (f.ros || []).forEach((x, i) => x && add(rosNm(), i ? D().ds : D().as));
   (G.act.sick || []).forEach(k => add('Sickening Resilience', k.s));
-  return L.length ? `<ul class="sm rl">${L.join('')}</ul>` : '';
+  return (L.length ? `<ul class="sm rl">${L.join('')}</ul>` : '') + (['aim', 'end'].includes(G.act.atk.st) ? '' : rOptHtml(0, 1) + rOptHtml(1, 1));
 }
 /* the button to the next stage; open questions about ploys come first */
 const atkBtn = (lab, why) => rxHtml() || `<div class="row" style="margin-top:10px"><button class="pri big" data-a="at-next" ${why ? 'disabled' : ''}>${lab}</button></div>${why ? `<p class="hint">${esc(why)}</p>` : ''}`;
@@ -24053,8 +24144,8 @@ function loadTplWeapon(w) {
   const L = wpsOf(s, o),
     x = L.find(q => q[1] === ty && !wpNo(a, s, o, q)) || L.find(q => q[1] === ty);
   if (x) d[w ? 'dw' : 'aw'] = wpObj(x);
-  /* an operative that cannot retaliate */
-  else if (w && d.mode === 'fight' && t.machine) d.dw = Object.assign(defW(6), { n: 'No retaliation', atk: 0, nd: 0, cd: 0 });
+  /* an operative without a melee weapon cannot retaliate (C.A.T. Unit, Tome-Skull, Bomb Squig ...) */
+  else if (w && d.mode === 'fight') d.dw = Object.assign(defW(6), { n: 'No retaliation', atk: 0, nd: 0, cd: 0 });
 }
 function wpPick(w) {
   const d = D(),
@@ -24100,8 +24191,8 @@ function effDmg(p, tw) {
   }
   const change = ([n, a, b]) => {
     const old = nd + '/' + cd;
-    nd -= a;
-    cd -= b;
+    nd = Math.max(0, nd - a);
+    cd = Math.max(0, cd - b);
     L.push([n, `${b && a ? 'Dmg' : b ? 'Critical Dmg' : 'Normal Dmg'} inflicts ${Math.abs(a || b)} ${(a || b) > 0 ? 'less' : 'more'}: ${old} → ${nd}/${cd}`]);
   };
   rDmgUp(tw).forEach(change);
@@ -24122,7 +24213,7 @@ function effDmg(p, tw) {
     if (c && cd >= v) cd--;
     L.push([n, t + old + ' → ' + nd + '/' + cd]);
   });
-  hookL('dmg', p, tw, nd, cd).forEach(change);
+  hookL('dmg', p, tw, nd, cd).filter(([n]) => !(DMGSTAT.includes(n) && rVal(1 - tw, 'nostat'))).forEach(change);
   if (tw && nXeno() && (nd >= 4 || cd >= 4)) {
     const a = nd,
       b = cd;
@@ -32556,7 +32647,6 @@ addTeam('tempestus-aquilons', {
         base: 40,
         must: 1,
         solo: 1,
-        machine: 1,
         lo: [[['Flamer', 'Grenade launcher', 'Hot-shot volley gun']]],
         wp: [
           ['Flamer', 'R', 4, 2, 3, 3, 'Range 8", Saturate, Torrent 2"'],
@@ -36824,8 +36914,8 @@ addTeam('legionary', {
     { n: 'Blood for the Blood God', m: 'f', r: 'a', ploy: 1, if: c => lgM(c.o) !== 'Khorne', fx: { fs: 1 } },
     { n: 'Blood for the Blood God', m: 'f', r: 'ad', ploy: 1, if: c => lgM(c.o) === 'Khorne', fx: c => ({ dmg: [+c.w.nd < 7 ? 1 : 0, +c.w.cd < 7 ? 1 : 0] }) },
     { n: 'Implacable', m: 's', r: 'd', ploy: 1, fx: { shl: 1 } },
-    { n: 'Quicksilver Speed', m: 'f', r: 'a', ploy: 1, if: c => lgMoved(c.o) && !c.d.cond.injD, fx: { fhit: 1 } },
-    { n: 'Quicksilver Speed', m: 's', r: 'd', ploy: 1, if: c => lgMoved(c.o) && lgM(c.o) === 'Slaanesh' && !c.d.cond.injA, ask: 'the enemy operative is more than 6" away', fx: { fhit: 1 } },
+    { n: 'Quicksilver Speed', m: 'f', r: 'a', ploy: 1, if: c => lgMoved(c.o) && !hurtX(c), fx: { fhit: 1 } },
+    { n: 'Quicksilver Speed', m: 's', r: 'd', ploy: 1, if: c => lgMoved(c.o) && lgM(c.o) === 'Slaanesh' && !hurtX(c), ask: 'the enemy operative is more than 6" away', fx: { fhit: 1 } },
     { n: 'Fickle Fates', m: 's', r: 'a', ploy: 1, if: c => !!c.x && c.x.st === 'R', fx: { wr: { bal: 1 } } },
     { n: 'Fickle Fates', m: 's', r: 'd', ploy: 1, if: c => !!c.o && c.o.st === 'R' && lgM(c.o) === 'Tzeentch', fx: { f2n: 1 } },
     { n: 'Warded Armour', m: 's', r: 'd', if: c => !!((c.o || {}).tok || {}).lgwa, fx: { sv: 1 } },
@@ -41415,7 +41505,7 @@ addTeam('brood-brother', {
     noAplUp: (a, o) => isBb(a.s) && isTeamOp(o) && bbS(a.s, 'a'),
     chgC: (a, o) => (o.tpl === 'bbkn' ? 'Assassin' : ''),
     cost: (a, k) => (k === 'bbj2' || k === 'bbmi' ? [2] : null),
-    twice: (a, o, k) => !a.ca && o.tpl === 'bbpr' && a.acts.filter(x => sameAct(x[0], k === 'sht' ? 'fgt' : 'sht')).length < 2,
+    twice: (a, o, k) => k !== 'chg' && !a.ca && o.tpl === 'bbpr' && a.acts.filter(x => sameAct(x[0], k === 'sht' ? 'fgt' : 'sht')).length < 2,
     less: (a, o, k, c) => (o.tpl === 'bbfa' && k === 'fb' ? [Math.max(0, c - 1)] : null),
     actWhy: (a, o, k) => {
       if (o.tpl === 'bbsa' && /^(chg|dash|fb)$/.test(k) && didAct(a, 'ua:bbxp')) return 'not after Explosives';
@@ -42870,7 +42960,7 @@ addTeam('xv26-stealth-battlesuits', {
         log('The Ambush marker is removed');
       }
     },
-    hide: c => (!FRM && isXv(D().ds) && isTeamOp(dOp(1) || {}) && c.tord === 'C' && !c.near2 && !dOpt(1).xv3 && !atkFar() && !areaOn() ? ['Stealth Fields', 'With a Conceal order it is not visible to enemy operatives more than 3" away'] : null),
+    hide: c => (!FRM && isXv(D().ds) && isTeamOp(dOp(1) || {}) && c.tord === 'C' && !c.near2 && !dOpt(1).xv3 && !atkFar() && !areaOn() && !(D().aw.x || []).includes('Burn') ? ['Stealth Fields', 'With a Conceal order it is not visible to enemy operatives more than 3" away'] : null),
     cost: (a, k) => (k === 'xvsj' ? [actOp() && actOp().order === 'C' ? 2 : 1] : null),
     less: (a, o, k, c) => (isXv(a.s) && isTeamOp(o) && k === 'fb' && o.order === 'C' ? [Math.max(0, c - 1)] : null),
     noApl: (a, o) => !!a && isXv(a.s) && !!a.xvB && a.id == o.id,
@@ -43450,12 +43540,12 @@ function fkPechSet(s, on) {
   mkNew(s, 'fkpm');
 }
 /* ---------- activation ---------- */
-/* Gather: is this part of it still to come? The marker action can be entered before or after the free move */
+/* Gather (also of the Canid of the Elucidian Starstriders, u = its key): is this part of it still to come? The marker action can be entered before or after the free move */
 const FKGM = /^(rep|dash)$/,
   FKGP = /^(pick|place)$/;
-function fkGa(a, re) {
+function fkGa(a, re, u = 'ua:fkga') {
   const l = a.acts.map(x => x[0]),
-    i = l.lastIndexOf('ua:fkga'),
+    i = l.lastIndexOf(u),
     after = l.slice(i + 1);
   return i >= 0 && after.length < 2 && !after.some(k => re.test(k) || !(FKGM.test(k) || FKGP.test(k)));
 }
@@ -43651,7 +43741,7 @@ addTeam('kasrkin', {
     krtc: { to: a => ownOps(a.s), do: (a, o, x) => (opsAsk(a.s, 'Tactical Command', { cur: x.id }), x.name) },
     krmk: UAX.mdk,
     krau: { do: (a, o) => tokOn(o, 'krau', 'active until its next activation') },
-    krbc: commsUa(2),
+    krbc: commsUa(2, null, '', 3),
   },
   MEDK: { krmd: { w: 1 } },
   HARM: { krpm: { n: 'Proximity Mine', i: 'ta|kasrkin|krde|1', t: 'It suffers 2D6+3 damage. If it is not incapacitated, its action ends. The marker is removed.', who: 'all', d: 6, p: 3, dn: () => 2, no: 'Cancel', off: p => (g().hwm[p.s] = 0), hit: (p, s, o, r) => (mineGone(p), harmDo(p, s, o, r + 3)) } },
@@ -43817,7 +43907,7 @@ addTeam('wrecka-krew', {
   },
   UACT: { wkfi: [['wkbs', 'Break Stuff']], wkro: [['wkpu', 'Pulsa Rokkit']] },
   UAX: {
-    wkbs: { again: 1, do: (a, o) => (tmAskQ(a.s, 'wkbs', 'Break Stuff', { op: o.id }), '') },
+    wkbs: { do: (a, o) => (tmAskQ(a.s, 'wkbs', 'Break Stuff', { op: o.id }), '') },
     wkpu: {
       on: (s, o) => loHas(o).includes('Pulsa rokkit') || !loHas(o).length,
       why: (a, o) => ((o.lim || {})['Pulsa rokkit'] ? 'used up, Limited 1' : o.order === 'C' ? 'not with a Conceal order' : a.ca && a.acts.length ? 'only one action' : didAct(a, 'sht') ? 'it has already performed Shoot' : ['chg', 'fb', 'dash'].some(k => didAct(a, k)) ? 'Heavy (Reposition only)' : ''),
@@ -43907,7 +43997,7 @@ addTeam('wrecka-krew', {
     mvDn: (s, o) => (isWk(s) && isTeamOp(o) && o.tpl !== 'wksq' && eqHas(s, 'Extra Armour') ? [['Extra Armour', 1]] : []).concat(g() && g().act && g().act.wkPu && actOp() === o ? [['Shokkwave', 2]] : []),
     injIgn: (s, o) => (isWk(s) && g().act && g().act.id == o.id && g().act.s === s && g().act.wkOil ? 'Engine Oil' : ''),
     twice: (a, o, k) => isWk(a.s) && ownAct(a) && k === 'fgt' && fpOn(a, 'Proppa Scrap'),
-    actWhy: (a, o, k) => (isWk(a.s) && o.tpl === 'wksq' && !/^(chg|dash|fgt|door|rep|sht)$/.test(k) ? 'Stoopid: it cannot perform this action' : ''),
+    actWhy: (a, o, k) => (isWk(a.s) && o.tpl === 'wksq' && !/^(chg|dash|fgt|door|rep|sht)$/.test(k) ? 'Stoopid: it cannot perform this action' : isWk(a.s) && ownAct(a) && didAct(a, 'ua:wkpu') && /^(chg|dash|fb)$/.test(k) ? 'Pulsa Rokkit: Heavy (Reposition only)' : ''),
     wpWhy: (a, o, x) => (isWk(a.s) && x[0] === 'Pulsa rokkit' ? 'with the button “Pulsa Rokkit”' : ''),
     did: (a, o, k) => {
       if (!isWk(a.s) || !o || !/^(chg|sht|fgt)$/.test(k)) return;
@@ -44302,7 +44392,7 @@ addTeam('nobz-mob', {
     },
     wps: (s, o) => (isNz(s) && g() && g().act && g().act.int && g().act.int.nz && !(tplOf(s, o).wp || []).some(x => x[0] === 'Kombi-rokkit (shoota)' && loHas(o).includes('Kombi-rokkit')) ? [['Kombi-rokkit (shoota)', 'R', 5, 5, 3, 4, 'Balanced']] : []),
     only: a => (a && a.int && a.int.nz && a.int.foe) || null,
-    cond: c => (D().mode === 'shoot' && isNz(D().as) && (D().aw.x || []).includes('Burn') && c.cover !== 'none' ? Object.assign({}, c, { cover: 'none' }) : null),
+    cond: c => (D().mode === 'shoot' && (D().aw.x || []).includes('Burn') && c.cover !== 'none' ? Object.assign({}, c, { cover: 'none', cvw: ['Burn', 'the target cannot be in cover'] }) : null),
     react: t => {
       const d = D(),
         R = d.res || {},
@@ -44409,12 +44499,8 @@ addTeam('nobz-mob', {
         }
       }
     },
-    fight: F => {
-      const l = F.log[F.log.length - 1],
-        i = l && l.s,
-        s = i ? D().ds : D().as;
-      return atkNow() && !F.done && l && /^[cn]$/.test(l.k) && isNz(s) && (dOp(i) || {}).tpl === 'nzkg' ? `<div class="row"><button data-a="f:nzdf" data-s="${s}" data-v="${i}">Devious Fighter: end the fight, free Dash or Fall Back of up to 3"</button>${nib('Devious Fighter', s)}</div>` : '';
-    },
+    fight: F => nzDfHtml(F),
+    fightEnd: F => nzDfHtml(F),
     fired: (a, d, t) => {
       if (!a) return;
       const o = opAt(a.s, a.id),
@@ -44483,7 +44569,7 @@ addTeam('nobz-mob', {
   }, {
     click: (k, b) => {
       const F = (D().res || {}).f;
-      if (k !== 'nzdf' || !atkNow() || !F || F.done) return false;
+      if (k !== 'nzdf' || !atkNow() || !F || atkNow().nzDf) return false;
       push();
       atkNow().nzDf = +b.dataset.v + 1;
       F.log.push('Devious Fighter: the fight ends.');
@@ -44498,6 +44584,13 @@ addTeam('nobz-mob', {
 const isNz = s => isT(s, 'nobz-mob') && !gbNpo(s);
 const NZKU = ['Lethal 5+', 'Brutal', 'Rending'];
 const nzKu = i => (((S.cfg.p[i] || {}).y || {}).nzku) || NZKU[0];
+/* Devious Fighter: offered after each strike of the Knife Grot, also after the last dice */
+function nzDfHtml(F) {
+  const l = F.log[F.log.length - 1],
+    i = l && l.s,
+    s = i ? D().ds : D().as;
+  return atkNow() && !atkNow().nzDf && !fGone(F, [+D().aW, +D().dW], i) && l && /^[cn]$/.test(l.k) && isNz(s) && (dOp(i) || {}).tpl === 'nzkg' ? `<div class="row"><button data-a="f:nzdf" data-s="${s}" data-v="${i}">Devious Fighter: end the fight, free Dash or Fall Back of up to 3"</button>${nib('Devious Fighter', s)}</div>` : '';
+}
 const nzBoss = o => !!o && isTeamOp(o) && !NZGR.includes(o.tpl);
 const nzTok = (s, o) => isNz(s) && nzBoss(o) && o.order === 'E' && hasTok(o, 'nzri');
 const nzGrab = o => (o.mw < 9 ? 1 : 0) + (hasTok(o, 'nzkw') ? 1 : 0);
@@ -44622,7 +44715,7 @@ addTeam('kommandos', {
   UAX: {
     kogd: Object.assign(commsUa(1, x => x.tpl !== 'kosq', 'Get It Dun!'), { why: a => (a.ca ? NOCA : '') }),
     koli: commsUa(1, x => x.tpl !== 'kosq', 'Listen In'),
-    kobr: { again: 1, why: a => (((g().koB || [])[a.s] || 0) > 2 ? 'three Breach markers are placed' : ''), do: a => { const G = g(); G.koB = (G.koB || [0, 0]).slice(); G.koB[a.s]++; return 'place a Breach marker'; } },
+    kobr: { why: a => (((g().koB || [])[a.s] || 0) > 2 ? 'three Breach markers are placed' : ''), do: a => { const G = g(); G.koB = (G.koB || [0, 0]).slice(); G.koB[a.s]++; return 'place a Breach marker'; } },
     kodd: { why: (a, o) => (o.order === 'C' ? 'not with a Conceal order' : didAct(a, 'sht') && didAct(a, 'dash') ? 'it has already performed Shoot and Dash' : ''), do: a => ((a.koD = 1), 'now a free Dash and a free Shoot action with the dakka shoota, in any order') },
     kogh: { why: a => (['rep', 'chg', 'fb'].some(k => didAct(a, k)) ? 'not together with Reposition, Charge or Fall Back' : ''), do: (a, o) => (freeAct(a, 'rep', 'Grappling Hook'), 'set up again, it counts as a Reposition') },
   },
@@ -44685,7 +44778,7 @@ addTeam('kommandos', {
 /* G.koB[s] = number of Breach markers;   a.koD = 1: Dakka Dash, its two free actions can be performed;   o.koS = the Snipa Boy has shot in this battle */
 const isKo = s => isT(s, 'kommandos') && !gbNpo(s);
 /* the marker or mission action with 1 less AP was performed */
-const koPlan = a => a.acts.some(x => MISK.test(x[0]));
+const koPlan = a => misDone(a);
 /* this free action of Dakka Dash was performed: it came after Dakka Dash */
 const koDd = (a, k) => a.acts.some((x, i) => x[0] === k && i > a.acts.findIndex(y => y[0] === 'ua:kodd'));
 /* teams/void-dancer-troupe: Void-dancer Troupe: datacards, ploys, equipment; Saedath (allegory, pivotal role, accolades), Cegorach's Jest, Domino Field, Luck of the Laughing God, Humbling Cruelty */
@@ -44767,7 +44860,7 @@ addTeam('void-dancer-troupe', {
   rules: [
     { n: 'Epic', m: 'f', r: 'a', if: c => vdHas(c.o) && vdAl(c.s) === 'Epic', fx: { wr: { bal: 1 } } },
     { n: 'Melodrama', m: 's', r: 'a', if: c => vdHas(c.o) && vdAl(c.s) === 'Melodrama', fx: { wr: { bal: 1 } } },
-    { n: 'Harlequin’s Panoply', m: 's', r: 'd', if: c => !!(c.xw.r.prc || c.xw.r.prcc) && noCrit(), fx: { prcm: 1 } },
+    { n: 'Harlequin’s Panoply', m: 's', r: 'd', if: c => xHas(c, 'prc', 'prcc') && noCrit(), fx: { prcm: 1 } },
     { n: 'Prismatic Blur', m: 's', r: 'd', ploy: 1, if: c => mvdTp(c.o), fx: { rr: ['vdpb', 'one'] } },
     { n: 'Murderous Entrance', m: 'f', r: 'a', fp: 'atk', fx: { dbl: 1 } },
     { n: 'Shrieker Toxin Rounds', k: 'vdtr', m: 's', r: 'a', eq: 1, per: 'tp', wp: '^(shuriken pistol|shrieker cannon \\(focused)', ask: 'use them for this action: Devastating 1 (once per Turning Point)', fx: { wr: { dev: 1 } } },
@@ -44846,6 +44939,7 @@ addTeam('void-dancer-troupe', {
         if (!isVd(s)) return;
         if (n === 'Elusive Target' && a) tokGive(actOp(), 'vdet', back ? 0 : 1);
         if (n === 'Domino Field') (D().fx = D().fx || {}).domi = back ? 0 : 1;
+        if (n === 'The Curtain Falls') (D().fx = D().fx || {})[rFpKey(0, n)] = back ? 0 : 1;
       },
       inc: (s, o) => {
         const [f, x] = killer(s, o) || [],
@@ -45010,7 +45104,7 @@ addTeam('mandrakes', {
     mdwv: { do: a => (mdPut('mdW', a.s, 1), mkNew(a.s, 'mdwd'), 'the marker is placed') },
   },
   HARM: {
-    mdpc: { n: 'Part Collector', i: 'ta|mandrakes|mdch|1', t: 'It suffers 2D3 damage before it moves.', who: 'foe', d: 3, dn: () => 2, hit: (p, s, o, r) => { const n = o.apl, t = harmDo(p, s, o, r); return t + (o.inc ? mdGain(p.s, n) : ''); } },
+    mdpc: { n: 'Part Collector', i: 'ta|mandrakes|mdch|1', t: 'It suffers 2D3 damage before it moves.', who: 'foe', d: 3, dn: () => 2, hit: (p, s, o, r) => { const n = mdApl(1 - p.s, o), t = harmDo(p, s, o, r); return t + (o.inc ? mdGain(p.s, n) : ''); } },
   },
   OPSQ: {
     'Slither Out of Sight': { t: 'Which operative within shadow gets a Conceal order?', max: 1, if: (s, o) => o.order === 'E', do: (s, o) => ((o.order = 'C'), 'Conceal order') },
@@ -45070,16 +45164,18 @@ addTeam('mandrakes', {
       actWhy: (a, o, k) => (k === 'fb' && a.mdFb ? 'Chain Snare' : /^(sht|fgt)$/.test(k) && hasTok(o, 'mdsp') ? 'Shadow Passage' : ''),
       start: (a, o) => {
         const G = g();
-        G.mdC = [0, 0];
-        if (!ownAct(a)) return;
+        if (G.mdC || G.mdF) a.mdU = [G.mdC, G.mdF];
+        if (G.mdC) G.mdC = [0, 0];
+        if (!ownAct(a) || !G.mdF) return;
         if (o.tpl === 'mddi' && G.mdF && G.mdF.s === a.s) a.mdHf = [1 - a.s, G.mdF.id];
         G.mdF = null;
       },
+      unact: a => void (a.mdU && ([g().mdC, g().mdF] = a.mdU)),
       only: a => (a && a.mdHf && !a.acts.some((x, i) => /^(sht|fgt)$/.test(x[0]) && !(a.atk && a.atk.i === i)) ? a.mdHf : null),
       acted: () => {
         const G = g(),
           a = G.act;
-        if (a && !a.ca) G.mdC = [0, 1].map(s => (s !== a.s && isMd(s) && ployOn(s, 'Creeping Horror') && G.tp > 1 ? 1 : 0));
+        if (a && !a.ca && (isMd(0) || isMd(1))) G.mdC = [0, 1].map(s => (s !== a.s && isMd(s) && ployOn(s, 'Creeping Horror') && G.tp > 1 ? 1 : 0));
       },
       ployNo: (s, x) => (x.n === 'Creeping Horror' && isMd(s) && g().tp < 2 ? 'Not in the first Turning Point' : ''),
       ploy: (s, n, back) => {
@@ -45109,7 +45205,7 @@ addTeam('mandrakes', {
           mdFeast(s, o, f, x, F.log.filter(l => l.s === i && /^[cn]$/.test(l.k)).length);
           if (!x.inc && x.w > 0) return;
           if (o.tpl === 'mdnf' && !o.inc) tokGive(o, 'mdou');
-          if (o.tpl === 'mdch') log(`${o.name}: Soul Harvest${mdGain(s, x.apl)}`);
+          if (o.tpl === 'mdch') log(`${o.name}: Soul Harvest${mdGain(s, mdApl(f, x))}`);
         });
       },
       inc: (s, o) => {
@@ -45129,6 +45225,8 @@ const MDWS = 'it is within shadow (within 1" of Heavy terrain not lower than it,
 const mdPut = (k, s, v) => ((g()[k] = (g()[k] || [0, 0]).slice()), (g()[k][s] = v));
 const mdH = s => ((g() || {}).mdN || [])[s] || 0;
 const mdPor = s => !!((g() || {}).mdP || [])[s];
+/* the APL stat now, with all changes; operatives without one count as 4 */
+const mdApl = (s, o) => (o.nem || !o.apl ? 4 : aplOf(s, o));
 function mdGain(s, apl) {
   const n = +apl >= 3 ? 2 : 1;
   mdPut('mdN', s, mdH(s) + n);
@@ -45139,7 +45237,7 @@ const mdPar = c => !!c.x && lstE(c.s, 'mdpp') === c.x.id && !((c.side ? c.d.cond
 function mdFeast(s, o, f, x, n) {
   const G = g(),
     p = ployBy(s, 'Soul Feast'),
-    v = n * (x.nem || !x.apl ? 4 : aplOf(f, x));
+    v = n * mdApl(f, x);
   if (!p || !G.act || o.inc || o.w <= 0 || o.w >= o.mw || !v || G.used[s][p.id] || G.cp[s] < ployC(s, p)) return;
   G.mdS = [o.id, v];
   abPend('ploy', s, 'Soul Feast', `Only if the enemy operative was within 6": ${o.name} regains up to ${v} wounds.`, { op: o.id });
@@ -45350,7 +45448,7 @@ addTeam('hand-of-the-archon', {
     { n: 'Omen', key: 'haom', m: 's', r: 'a', if: c => hasTok(c.x, 'haom'), fx: { f6d: 1 } },
     { n: 'Omen', key: 'haom', m: 's', r: 'd', if: c => hasTok(c.x, 'haom'), fx: { f6: 1 } },
     { n: 'Omen', key: 'haom', m: 'f', r: 'ad', if: c => hasTok(c.x, 'haom'), fx: { f6: 1 } },
-    { n: 'Mark', m: 's', r: 'a', op: ['hask'], if: c => hasTok(c.x, 'hamk'), fx: { wr: { seekl: 1 }, noobd: 1 } },
+    { n: 'Mark', m: 's', r: 'a', op: ['hask'], if: c => hasTok(c.x, 'hamk'), fx: { wr: { seekl: 1 }, noobs: 1 } },
   ],
   btns: [
     { k: 'hada', n: 'Dark Animus', if: (a, o, s) => haInv(a, o, s) && ownAct(a) && !hasTok(o, 'hada'), lab: 'Dark Animus: +1 APL until its next activation (1 Pain token)', do: (a, o, v, s) => (haPay(a, o, s), tokOn(o, 'hada', '+1 APL')) },
@@ -45578,7 +45676,7 @@ addTeam('exodite-dragon-masters', {
     ],
     eq: [
       ['Dragonscale Mesh', 'Once per Turning Point, when a MOUNTED operative is shot at, one normal save counts as critical.', { tp: 1 }],
-      ['Clan Talismans', 'Once per Turning Point, when a MOUNTED operative shoots, fights or retaliates and you have rolled two or more fails: one is discarded and another one becomes a normal success.', { seal: 1 }],
+      ['Clan Talismans', 'Once per Turning Point, when a MOUNTED operative shoots, fights or retaliates and you have rolled two or more fails: one is discarded and another one becomes a normal success.', { tp: 1, seal: 1 }],
       ['Lileathan Crystal Matrices', 'Once per Turning Point, when one of your operatives shoots with a solar carbine or long rifle: Piercing 1 until the end of this activation.'],
       ['Spirit Stones', 'You gain 1CP when a MOUNTED operative of yours is incapacitated.'],
     ],
@@ -45597,7 +45695,7 @@ addTeam('exodite-dragon-masters', {
     'Survivalist Spirit': { at: 'act', if: (a, o) => (EDMO.includes(o.tpl) ? '' : 'Only for MOUNTED operatives') },
     Leap: { at: 'act', keep: 1, if: (a, o) => (a.ca || a.int ? NOCA : !EDMO.includes(o.tpl) ? 'Only for MOUNTED operatives' : didAct(a, 'ua:edsp') ? 'Before its Sprint' : '') },
     'Riding Mastery': { at: 'act', keep: 1, if: (a, o) => (a.ca || a.int ? NOCA : !EDMO.includes(o.tpl) ? 'Only for MOUNTED operatives' : '') },
-    'Feral Hunger': { at: 'atk', by: 'a', m: 'f', bar: 1, if: () => (edHun() ? '' : 'Only with fangs & talons against a wounded enemy operative') },
+    'Feral Hunger': { at: 'roll', by: 'a', m: 'f', bar: 1, if: () => (edHun() ? '' : 'Only with fangs & talons against a wounded enemy operative') },
   },
   RRPLOY: { 'Feral Hunger': ['edfh', 'exodite-dragon-masters', m => m === 'f' && edHun()] },
   XR: { Aimed: 'Not in an activation in which it has moved more than 3", and it cannot move more than 3" in an activation in which it has used this weapon. Guard stays possible.', 'Earthen Wrath': 'Lethal 5+ if the target is in cover.' },
@@ -45629,7 +45727,7 @@ addTeam('exodite-dragon-masters', {
     { n: 'Survivalist Spirit', m: 's', r: 'a', if: c => hasTok(c.o, 'edsv'), fx: { noinj: 1 } },
     { n: 'Survivalist Spirit', m: 'f', r: 'ad', if: c => hasTok(c.o, 'edsv'), fx: { noinj: 1 } },
     { n: 'Implacable Darkscale', m: 'f', r: 'ad', op: ['edle'], wp: EDFT, fx: { noinj: 1 } },
-    { n: 'Scaleshield', m: 's', r: 'd', op: ['edcl'], if: c => !!(c.xw.r.prc || c.xw.r.prcc) && noCrit(), fx: { prcm: 1 } },
+    { n: 'Scaleshield', m: 's', r: 'd', op: ['edcl'], if: c => xHas(c, 'prc', 'prcc') && noCrit(), fx: { prcm: 1 } },
     { n: 'Lileathan Crystal Matrices', m: 's', r: 'a', wp: '^(solar carbine|long rifle)', if: c => !!c.a && c.a.edLc === c.w.n, fx: { wr: { prc: 1 } } },
     { n: 'Lileathan Crystal Matrices', k: 'edlc', m: 's', r: 'a', eq: 1, per: 'tp', wp: '^(solar carbine|long rifle)', if: c => !(c.a && c.a.edLc), ask: 'use it: Piercing 1 until the end of the activation', fx: { wr: { prc: 1 } }, on: c => c.a && (c.a.edLc = c.w.n) },
     { n: 'Spectral Nimbus', m: 'f', r: 'ad', if: c => !!dFx('ednb' + c.side), fx: { only6: 1 } },
@@ -45695,7 +45793,7 @@ addTeam('exodite-dragon-masters', {
         if (hasTok(o, 'edww') && !a.ca && !a.int) tokGive(o, 'edww', 0);
       },
       mvDn: (s, o) => (hasTok(o, 'edww') && !isInj(o) ? [['Wails of the World', 2]] : []),
-      cond: c => (D().mode === 'shoot' && isEd(D().ds) && EDMO.includes((dOp(1) || {}).tpl) && c.cover === 'light' ? Object.assign({}, c, { cover: 'none' }) : null),
+      cond: c => (D().mode === 'shoot' && isEd(D().ds) && EDMO.includes((dOp(1) || {}).tpl) && c.cover === 'light' ? Object.assign({}, c, { cover: 'none', cvw: ['Draconic Cavalry Tactics', 'Light terrain gives it no cover'] }) : null),
       saves: (cs, cc) => (cs && rVal(1, 'edgm') ? { cs: cs - 1, cc: cc + 1, l: ['Gloaming Mantle', 'One cover save counts as critical'] } : null),
       eqNo: (k, o) => k === 'seal' && !!o && o.tpl === 'eddr',
       react: t => (t.st === 'roll' && D().mode === 'fight' ? [0, 1].map(i => [i, i ? D().ds : D().as]).filter(([i, s]) => edU(s, dOp(i), 'Spectral Nimbus') && onceTP(s, 'ednb') !== g().tp).map(([i, s]) => ({ s, n: 'Spectral Nimbus', h: `<h3>${esc(pname(s))}: use Spectral Nimbus?${nib('Spectral Nimbus', s)}</h3><p class="sm">Only results of 6 are critical successes for your opponent in this fight.</p><div class="row"><button class="pri" data-a="f:ednb" data-s="${s}" data-v="${i}">Use Spectral Nimbus</button></div>` })) : []),
@@ -45918,8 +46016,8 @@ addTeam('corsair-voidscarred', {
     { n: 'Outcasts', key: 'cvou', m: 's', r: 'a', ploy: 1, ask: 'it is more than 5" from your other operatives', fx: { wr: { pun: 1 } } },
     { n: 'Outcasts', key: 'cvou', m: 'f', r: 'ad', ploy: 1, ask: 'it is more than 5" from your other operatives', fx: { wr: { pun: 1 } } },
     { n: 'Contemptuous Adventurer', m: 'sf', r: 'a', if: c => !!c.a && ownAct(c.a) && fpOn(c.a, 'Contemptuous Adventurer') && c.a.acts.filter(x => /^(sht|fgt)$/.test(x[0])).length < 2, fx: { wr: { rel: 1 } } },
-    { n: 'Diuturnal Mantles', m: 's', r: 'd', eq: 1, if: c => isBlast(c), fx: { rr: ['cvdm', 'one'] } },
-    { n: 'Mistfield', k: 'cvmf', m: 's', r: 'd', eq: 1, per: 'tp', if: c => !!(c.xw.r.prc || c.xw.r.prcc), ask: 'use it: Piercing 1 lower (once per Turning Point, more than 3" away)', fx: { prcm: 1 } },
+    { n: 'Diuturnal Mantles', m: 's', r: 'd', eq: 1, if: c => isBlastAny(c), fx: { rr: ['cvdm', 'one'] } },
+    { n: 'Mistfield', k: 'cvmf', m: 's', r: 'd', eq: 1, per: 'tp', if: c => xHas(c, 'prc', 'prcc'), ask: 'use it: Piercing 1 lower (once per Turning Point, more than 3" away)', fx: { prcm: 1 } },
     { n: 'Camo Cloak', m: 's', r: 'd', op: ['cvfd'], fx: { nosat: 1, cov: 2 } },
     { n: 'Bladed Stance', m: 'f', r: 'ad', op: ['cvku'], fx: { bs: 1 } },
     { n: 'Faolchú’s Bond', k: 'cvfb', m: 'f', r: 'd', op: ['cvkh'], per: 'tp', if: c => c.o.st === 'R', fx: { first: 1 } },
@@ -45984,7 +46082,7 @@ addTeam('corsair-voidscarred', {
 /* G.cvA[s] = Turning Point in which an activation of this kill team is over (Contemptuous Adventurer);   a.cvSl = Slicing Attack was used;   o.cvM = Turning Point of its last Charge, Fall Back or Reposition, o.cvW = Turning Point in which it cannot perform them after Warp Fold */
 const isCv = s => isT(s, 'corsair-voidscarred') && !gbNpo(s);
 /* the Felarch has performed its free action in this activation */
-const cvFr = a => a.acts.some(x => x[1] === 0);
+const cvFr = a => a.acts.some(x => x[1] === 0 && x[0] !== 'ua:ammo');
 /* teams/blades-of-khaine: Blades of Khaine: datacards, ploys, equipment; Aspect Techniques of Dire Avengers, Howling Banshees and Striking Scorpions, runes */
 /* Aspect Techniques: key, aspect, name, text */
 const BKT = [
@@ -46044,7 +46142,7 @@ addTeam('blades-of-khaine', {
       ['Rune of Prophecy', 'Once per battle, after rolling for initiative, you add D3 to your result or subtract D3 from it.'],
       ['Rune of Shielding', 'Once per battle you can ignore the damage of one normal success against one of your operatives.'],
       ['Rune of Foresight', 'Roll a D3 when it is revealed: in the Strategy phase of the Turning Point with that number you gain 1 additional CP.'],
-      ['Wraithbone Talisman', 'Once per Turning Point, when one of your operatives shoots, fights or retaliates and you have rolled two or more fails: one is discarded and another one becomes a normal success.', { seal: 1 }],
+      ['Wraithbone Talisman', 'Once per Turning Point, when one of your operatives shoots, fights or retaliates and you have rolled two or more fails: one is discarded and another one becomes a normal success.', { tp: 1, seal: 1 }],
     ],
   },
   tokens: [
@@ -46068,8 +46166,8 @@ addTeam('blades-of-khaine', {
     { n: 'Contempt', m: 'sf', r: 'd', fp: 'atk', fx: { norr: 1 } },
     { n: 'Defence Tactics', key: 'bkdt', m: 's', r: 'a', op: ['bkda', 'bkdw'], ask: 'it or the target contests an objective marker or your mission marker', fx: { wr: { bal: 1 } } },
     { n: 'Defence Tactics', key: 'bkdt', m: 'f', r: 'ad', op: ['bkda', 'bkdw'], ask: 'it contests an objective marker or one of your mission markers', fx: { wr: { bal: 1 } } },
-    { n: 'Shimmershield', m: 's', r: 'd', if: c => !!c.xw.r.prc && ownOps(c.s).some(o => o.tpl === 'bkda' && loHas(o).includes('Shimmershield')), ask: 'it is visible to and within 2" of the Dire Avenger Exarch with the shimmershield, or it is that Exarch', fx: { noprc: 1 } },
-    { n: 'Banshee Mask', m: 'f', r: 'a', op: ['bkhe', 'bkhw'], if: c => !isInj(c.x || {}), fx: { fhit: 1 } },
+    { n: 'Shimmershield', m: 's', r: 'd', if: c => xHas(c, 'prc') && ownOps(c.s).some(o => o.tpl === 'bkda' && loHas(o).includes('Shimmershield')), ask: 'it is visible to and within 2" of the Dire Avenger Exarch with the shimmershield, or it is that Exarch', fx: { noprc: 1 } },
+    { n: 'Banshee Mask', m: 'f', r: 'a', op: ['bkhe', 'bkhw'], if: c => !hurtX(c), fx: { fhit: 1 } },
     { n: 'Mandiblasters', key: 'bkmb', m: 'f', r: 'a', op: ['bkse', 'bksw'], if: c => !!c.x && !(atkNow() || {}).bkmb, ask: 'inflict 2 damage at the start of this fight', fx: {}, on: c => { if (atkNow()) atkNow().bkmb = 1; harmDmg(c.xs, c.x, 2, 'Mandiblasters'); D().dW = c.x.w; if (c.x.inc) atkEnd(); } },
     { n: 'Aspect Techniques', key: 'bkcv', m: 's', r: 'a', op: ['bkda', 'bkdw'], wp: '^(twin )?shuriken catapult', if: c => bkCan(c.s, 'dt') || bkCan(c.s, 'va') || !!(atkNow() || {}).bkv, vars: [['dt', 'Death of a Thousand Blades: Torrent 2", one secondary target', { wr: { tor: 2 } }, c => bkOk(c.s, 'dt')], ['va', 'Vigilance of the Avenger: Lethal 5+', { wr: { leth: 5 } }, c => bkOk(c.s, 'va')]], on: (c, v) => { if (atkNow()) atkNow().bkv = v; bkUse(c.s, v); } },
     { n: 'Scorpion’s Eye', key: 'bkey', m: 's', r: 'a', op: ['bkse', 'bksw'], wp: '^shuriken pistol', if: c => bkOk(c.s, 'se'), ask: 'use this Aspect Technique: Seek Light', fx: { wr: { seekl: 1 } }, on: c => { if (atkNow()) atkNow().bkv = 'se'; bkUse(c.s, 'se'); } },
@@ -46091,7 +46189,7 @@ addTeam('blades-of-khaine', {
   hooks: {
     hide: smallHide(s => isBk(s), o => hasTok(o, 'bkog'), 'One with the Gloom'),
     twice: (a, o, k) => {
-      if (!isBk(a.s) || !ownAct(a) || !isTeamOp(o)) return false;
+      if (k === 'chg' || !isBk(a.s) || !ownAct(a) || !isTeamOp(o)) return false;
       if (fpOn(a, k === 'fgt' ? 'Bladewind' : 'Starfall')) return true;
       return /^bk(da|he|se)$/.test(o.tpl) && a.acts.filter(x => x[0] === (k === 'fgt' ? 'sht' : 'fgt')).length < 2;
     },
@@ -46324,7 +46422,7 @@ addTeam('novitiates', {
   UACT: { nvdi: [['nvsr', 'Stirring Rhetoric'], ['nvab', 'Auto-Broadcaster']], nvex: [['nvwf', 'Whip into Frenzy']], nvho: [['nvct', 'Chirurgeon’s Tools']], nvre: [['nvri', 'Raise Icon']] },
   UAC: { nvab: 0 },
   UAX: {
-    nvsr: commsUa(1, null, 'Stirring Rhetoric'),
+    nvsr: commsUa(1, null, 'Stirring Rhetoric', 3),
     nvab: { do: a => { const t = nvAb(a.s) ? 'the marker is moved' : 'the marker is placed'; (g().nvB = g().nvB || [0, 0])[a.s] = 1; return t; } },
     nvwf: { to: (a, o) => ownOps(a.s).filter(x => x !== o && x.tpl !== 'nvsu' && !hasTok(x, 'nvwf')), do: (a, o, x) => (aplUp(x, 'Whip into Frenzy'), `${x.name}: ${tokOn(x, 'nvwf', '+1 APL, +1" Move, two Fight actions')}`) },
     nvct: { to: (a, o) => UAX.mdk.to(a, o), do: (a, o, x) => (d3Add(a, { k: 'nvct', d: 3, n: 2, id: x.id, lab: `Chirurgeon’s Tools: 2D3 for ${x.name}` }), x.name) },
@@ -46345,14 +46443,14 @@ addTeam('novitiates', {
     { n: 'Ardent Vengeance', m: 'f', r: 'ad', ploy: 1, if: c => !!c.x && c.x.st === 'X', fx: { wr: { pun: 1 } } },
     { n: 'Defenders of the Faith', key: 'nvdf', m: 's', r: 'd', ploy: 1, ask: 'it contests an objective marker', fx: { hf1: 1 } },
     { n: 'Defenders of the Faith', key: 'nvdf', m: 'f', r: 'ad', ploy: 1, ask: 'it contests an objective marker', fx: { hf1: 1 } },
-    { n: 'Guided by Faith', m: 's', r: 'a', fp: 'atk', ask: 'the target is within 6"', fx: { wr: { seekl: 1 } } },
+    { n: 'Guided by Faith', m: 's', r: 'a', fp: 'atk', fx: { wr: { seekl: 1 } } },
     { n: 'Sanctified Rounds', m: 's', r: 'a', eq: 1, wp: '^(' + NVGL + ')', if: () => nvPaid(0) > 0, fx: { wr: { prcc: 1 } } },
     { n: 'Glorious Hymnal', key: 'nvgh', m: 's', r: 'a', if: c => !!opTpl(c.s, 'nvpr'), self: ['nvpr'], ask: 'it is within 3" of the Preceptor', fx: { wr: { sev: 1 } } },
     { n: 'Glorious Hymnal', key: 'nvgh', m: 'f', r: 'ad', if: c => !!opTpl(c.s, 'nvpr'), self: ['nvpr'], ask: 'it is within 3" of the Preceptor', fx: { wr: { sev: 1 } } },
     { n: 'Anti-PSYKER', m: 's', r: 'a', if: c => (c.w.x || []).includes('Anti-PSYKER') && isPsyk(c.xs, c.x), fx: { wr: { leth: 5 }, dmg: [1, 1] } },
     { n: 'Anti-PSYKER', m: 'f', r: 'ad', if: c => (c.w.x || []).includes('Anti-PSYKER') && isPsyk(c.xs, c.x), fx: { wr: { leth: 5 }, dmg: [1, 1] } },
     { n: 'Null Rod', m: 's', r: 'd', op: ['nvco'], if: c => isPsyW(c.xw), fx: { less: [1, 99, 99] } },
-    { n: 'Null Rod', key: 'nvnr', m: 'f', r: 'ad', if: c => isPsyW(c.xw) && !!opTpl(c.s, 'nvco'), self: ['nvco'], ask: 'the enemy operative is within 6" of the Condemnor (PSYCHIC weapon without rules, Dmg of no more than 3/4)', fx: c => ({ less: [4, Math.max(0, c.xw.nd - 3), Math.max(0, c.xw.cd - 4)] }) },
+    { n: 'Null Rod', key: 'nvnr', m: 'f', r: 'ad', if: c => isPsyW(c.xw) && !!opTpl(c.s, 'nvco'), self: ['nvco'], ask: 'the enemy operative is within 6" of the Condemnor (PSYCHIC weapon without rules, Dmg of no more than 3/4)', fx: c => ({ norul: 1, less: [4, Math.max(0, c.xw.nd - 3), Math.max(0, c.xw.cd - 4)] }) },
     { n: 'Auto-Broadcaster', key: 'nvau', m: 's', r: 'd', if: c => nvAb(c.s), ask: 'the enemy operative is within 3" of the Auto-broadcaster marker', fx: { norr: 1 } },
     { n: 'Auto-Broadcaster', key: 'nvau', m: 'f', r: 'ad', if: c => nvAb(c.s), ask: 'the enemy operative is within 3" of the Auto-broadcaster marker', fx: { norr: 1 } },
     { n: 'Riposte', m: 'f', r: 'ad', op: ['nvdu'], wp: '^duelling', fx: { rip: 1 } },
@@ -46467,7 +46565,7 @@ addTeam('novitiates', {
     more: (a, o, k, n) => k === 'fgt' && ownAct(a) && isNv(a.s) && o.tpl === 'nvpe' && hasTok(o, 'nvwf') && (n < 3 || (n === 3 && nvAbs(a, o))),
     less: (a, o, k, c) => {
       if (k === 'fgt' && isNv(a.s) && nvAbs(a, o)) return [0];
-      return o.tpl === 'nvpn' && ownAct(a) && MISK.test(k) && !a.acts.some(x => MISK.test(x[0])) ? [Math.max(0, c - 1)] : null;
+      return o.tpl === 'nvpn' && ownAct(a) && MISK.test(k) && !misDone(a) ? [Math.max(0, c - 1)] : null;
     },
     inc: (s, o) => {
       if (isNv(s) && o.tpl === 'nvdi' && nvAb(s)) g().nvB[s] = 0;
@@ -46624,7 +46722,7 @@ addTeam('hunter-clade', {
   PLOYX: { 'Scouting Protocol': { no1: 1 } },
   MOM: {
     'Control Edict': { at: 'pick', if: s => (hcPair(s).length ? '' : 'Your leader and another operative have to be ready') },
-    'Scrapcode Overload': { at: 'any', if: s => (g().act && ownOps(s).some(o => HCIN.includes(o.tpl)) ? '' : 'During an activation, for one of your Infiltrators') },
+    'Scrapcode Overload': { at: 'any', if: s => (g().act && !g().act.atk && ownOps(s).some(o => HCIN.includes(o.tpl)) ? '' : 'During an activation, for one of your Infiltrators') },
     'Command Override': { at: 'start', if: a => (a.ca || a.int ? NOCA : '') },
     'Omnissiah’s Imperative': { at: 'act atk', m: 's', if: (a, o, s) => { const x = hcWho(a, s); return !x ? 'Not now' : a.ca && !(a.atk && !a.atk.hand) ? NOCA : hasTok(x, 'hcoi') ? 'It has this rule already' : HCOX[hcIm(a.atk && !a.atk.hand && D().ds !== a.s && hcWho(a, D().ds) === x ? D().ds : a.s, x)] || hcIm(sideOf(x), x) ? '' : 'It has no imperative'; } },
   },
@@ -46679,8 +46777,8 @@ addTeam('hunter-clade', {
     { n: 'Omnissiah’s Imperative', m: 's', r: 'a', if: c => hasTok(c.o, 'hcoi') && hcIm(c.s, c.o) === 'p', fx: { wr: { sev: 1 } } },
     { n: 'Omnissiah’s Imperative', m: 'f', r: 'a', if: c => hasTok(c.o, 'hcoi') && hcIm(c.s, c.o) === 'c', fx: { agn: 1 } },
     { n: 'Omnissiah’s Imperative', m: 's', r: 'd', if: c => hasTok(c.o, 'hcoi') && hcIm(c.s, c.o) === 'b', fx: { sv: 1, ddn: 1 } },
-    { n: 'Rad-Saturation', key: 'hcrs', m: 's', r: 'd', if: c => ownOps(c.s).some(o => HCVA.includes(o.tpl)), ask: 'the enemy operative is within 2" of your Vanguard operatives', fx: c => (isInj(c.x || {}) ? {} : { fhit: 1 }) },
-    { n: 'Rad-Saturation', key: 'hcrs', m: 'f', r: 'ad', if: c => ownOps(c.s).some(o => HCVA.includes(o.tpl)), self: HCVA, ask: 'the enemy operative is within 2" of your Vanguard operatives', fx: c => (isInj(c.x || {}) ? {} : { fhit: 1 }) },
+    { n: 'Rad-Saturation', key: 'hcrs', m: 's', r: 'd', if: c => ownOps(c.s).some(o => HCVA.includes(o.tpl)), ask: 'the enemy operative is within 2" of your Vanguard operatives', fx: c => (hurtX(c) ? {} : { fhit: 1 }) },
+    { n: 'Rad-Saturation', key: 'hcrs', m: 'f', r: 'ad', if: c => ownOps(c.s).some(o => HCVA.includes(o.tpl)), self: HCVA, ask: 'the enemy operative is within 2" of your Vanguard operatives', fx: c => (hurtX(c) ? {} : { fhit: 1 }) },
     { n: 'Debilitating Irradiation', key: 'hcrs', m: 's', r: 'd', ploy: 1, op: HCVA, ask: 'the enemy operative is within 2" of your Vanguard operatives', fx: { less: [4, 1, 0] } },
     { n: 'Debilitating Irradiation', m: 'f', r: 'ad', ploy: 1, op: HCVA, fx: { less: [4, 1, 0] } },
     { n: 'Canticle of the Glow', key: 'hcgl', m: 's', r: 'd', if: c => !!opTpl(c.s, 'hcva'), ask: 'the enemy operative is within 3" of the Alpha and affected by Rad-Saturation', fx: { fatk: -1 } },
@@ -46693,7 +46791,7 @@ addTeam('hunter-clade', {
     { n: 'Canticle of Elimination', m: 's', r: 'a', op: HCRA, if: c => !!opTpl(c.s, 'hcra'), self: ['hcra'], ask: 'it is within 3" of the Alpha', fx: { wr: { pun: 1 } } },
     { n: 'Targeting Protocol', m: 's', r: 'a', op: HCRA, if: c => onCard(c) && (!c.a || c.a.ca || !movedIn(c.a)), fx: { wr: { leth: 5 } } },
     { n: 'Spot', m: 's', r: 'a', if: c => hasTok(c.x, 'hcst'), self: ['hcrs', 'hcvs'], ask: 'it is within 3" of the Surveyor', fx: { noobs: 1 } },
-    { n: 'Refractor Field', k: 'hcrf', m: 's', r: 'd', eq: 1, per: 'tp', if: c => !!(c.xw.r.prc || c.xw.r.prcc), ask: 'use it: Piercing 1 lower (once per Turning Point)', fx: { prcm: 1 } },
+    { n: 'Refractor Field', k: 'hcrf', m: 's', r: 'd', eq: 1, per: 'tp', if: c => xHas(c, 'prc', 'prcc'), ask: 'use it: Piercing 1 lower (once per Turning Point)', fx: { prcm: 1 } },
   ],
   gambits: [
     {
@@ -46948,9 +47046,9 @@ addTeam('elucidian-starstrider', {
     { n: 'Hot Shot Capacitor Packs', key: 'eshp', k: 'eshp', m: 's', r: 'a', eq: 1, per: 'tp', x: 2, wp: '^(laspistol|lasgun|relic laspistol)', if: c => !hasTok(c.o, 'eshs'), ask: 'use it until the end of the Turning Point: +1 to both Dmg stats, Hot and Piercing Crits 1', on: c => tokGive(c.o, 'eshs'), fx: { dmg: [1, 1], wr: { hot: 1, prcc: 1 } } },
     { n: 'Improved Coordinates Uplink', m: 's', r: 'a', eq: 1, if: c => esAs(c.w.n), ask: 'the target is within 6" of the Voidmaster or a Voidsman', fx: { noobs: 1, wr: { sat: 1 } } },
     { n: 'Privateer Support Assets', key: 'esvt', m: 's', r: 'a', if: c => esAs(c.w.n), ask: 'a part of the base of the target is underneath Vantage terrain (cover save)', t: 'The target has a cover save, because a part of its base is underneath Vantage terrain.', fx: { esv: 1 } },
-    { n: 'Digital Lasers', key: 'esdl', m: 'f', r: 'a', op: ['esev'], if: c => !!c.x && !(atkNow() || {}).esdl, ask: 'inflict 1 damage at the start of this fight', fx: {}, on: c => { if (atkNow()) atkNow().esdl = 1; harmDmg(c.xs, c.x, 1, 'Digital Lasers'); D().dW = c.x.w; if (c.x.inc) atkEnd(); } },
-    { n: 'Merciless', m: 's', r: 'a', op: ['esev'], if: c => !!c.x && c.x.w < c.x.mw, fx: c => ({ wr: c.w.r.bal ? { cea: 1 } : { bal: 1 } }) },
-    { n: 'Merciless', m: 'f', r: 'ad', op: ['esev'], if: c => !!c.x && c.x.w < c.x.mw, fx: c => ({ wr: c.w.r.bal ? { cea: 1 } : { bal: 1 } }) },
+    { n: 'Digital Lasers', key: 'esdl', m: 'f', r: 'a', op: ['esev'], if: c => !!c.x && !(atkNow() || {}).esdl, ask: 'inflict 1 damage at the start of this fight', fx: {}, on: c => { if (atkNow()) { atkNow().esdl = 1; atkNow().esW0 = c.x.w < c.x.mw; } harmDmg(c.xs, c.x, 1, 'Digital Lasers'); D().dW = c.x.w; if (c.x.inc) atkEnd(); } },
+    { n: 'Merciless', m: 's', r: 'a', op: ['esev'], if: c => !!c.x && esWd(c.x), fx: c => ({ wr: c.w.r.bal ? { cea: 1 } : { bal: 1 } }) },
+    { n: 'Merciless', m: 'f', r: 'ad', op: ['esev'], if: c => !!c.x && esWd(c.x), fx: c => ({ wr: c.w.r.bal ? { cea: 1 } : { bal: 1 } }) },
     { n: 'Disruption Field', m: 's', r: 'd', op: ['esev'], fx: { noprc: 1 } },
     { n: 'Rapid Reflexes', m: 's', r: 'd', op: ['esdc'], fx: { noprc: 1 } },
     { n: 'Bladed Stance', m: 'f', r: 'ad', op: ['esdc'], fx: { bs: 1 } },
@@ -46968,6 +47066,8 @@ addTeam('elucidian-starstrider', {
     { k: 'esfd', n: 'Voltagheist Field', foe: 1, if: (a, o, s) => justMoved(a) && !a.atk && (a.esfd || 0) < a.acts.length && hasTok(opTpl(s, 'eslm'), 'esfi'), lab: 'Voltagheist Field: it is visible to and within 4" of the Lectro-Maester', do: (a, o, v, s) => { a.esfd = a.acts.length; harmAsk('esfi', s, null, { c: [a.s, a.id], fix: 1 }); return ''; } },
   ],
   hints: [
+    { n: 'Gather', op: ['esca'], if: a => fkGa(a, FKGM, 'ua:esga'), t: 'perform the free Dash or Reposition now.' },
+    { n: 'Gather', op: ['esca'], if: a => fkGa(a, FKGP, 'ua:esga'), t: 'one Pick Up Marker or Place Marker is free, at any point of the free move. Then it can move the rest of the distance.' },
     { n: 'Privateer Support Assets', op: ['esev', ...ESNA], if: (a, o, s) => esPa(s).length > 0, t: (a, o, s) => `one can be used in this Turning Point: ${esPa(s).map(x => x[0]).join(', ')}.` },
     { n: 'Normaliser Helm', if: (a, o, s) => isInj(o) && !!opTpl(s, 'esra'), t: 'within 6" of the Rejuvenat Adept it is not slowed down by being injured.' },
   ],
@@ -47007,7 +47107,7 @@ addTeam('elucidian-starstrider', {
         if (o.tpl === 'esca' && !/^(chg|dash|fb|fgt|door|guard|rep|pick|place|ua:esga)$/.test(k)) return 'Beast: it cannot perform this action';
         return isEs(a.s) && a.ca && !a.int && o.tpl === 'esvo' && o.order === 'C' && k !== 'sht' ? 'Crewmen: only Shoot with a Privateer Support Asset' : '';
       },
-      less: (a, o, k, c) => (o.tpl === 'eslm' && ownAct(a) && MISK.test(k) && !a.acts.some(x => MISK.test(x[0])) ? [Math.max(0, c - 1)] : null),
+      less: (a, o, k, c) => (o.tpl === 'esca' && [FKGM, FKGP].some(re => re.test(k) && fkGa(a, re, 'ua:esga')) ? [0] : o.tpl === 'eslm' && ownAct(a) && MISK.test(k) && !misDone(a) ? [Math.max(0, c - 1)] : null),
       mvUp: (s, o) => (isEs(s) && g().act && g().act.s === s && g().act.id == o.id && g().act.esqm ? 1 : 0),
       apl: (a, o) => (a && isEs(a.s) && a.id == o.id && fpOn(a, 'Great Endurance') ? [['F', 'Great Endurance', 1, 'until the end of this activation']] : []),
       noApl: (a, o) => !!a && isEs(a.s) && a.id == o.id && fpOn(a, 'Survivalist'),
@@ -47056,6 +47156,8 @@ function esWs(s) {
   const y = S.cfg.p[s].y || {};
   return ['Consideration', 'Coordinate', 'Coerce'].filter((n, k) => y['es' + k] === 'Use it').concat(((g() || {}).esW || [])[s] || [], ((g() || {}).hs || [])[s] ? ['Seize'] : []);
 }
+/* already wounded when the action started: the damage of Digital Lasers does not count */
+const esWd = x => ('esW0' in (atkNow() || {}) ? atkNow().esW0 : x.w < x.mw);
 const esN = s => esWs(s).length;
 const esCan = (s, n) => isEs(s) && !esWs(s).includes(n) && esN(s) < 4 + ((g().esX || [])[s] || 0);
 function esUse(s, n) {
@@ -47206,7 +47308,7 @@ addTeam('spectre-squad', {
     { n: 'Prepared Defence', m: 'f', r: 'd', fp: 'atk', vars: [['a', 'block with one success before the normal order', { bs: 1 }], ['b', 'blocks can block two successes', { bl2: 1 }]] },
     { n: 'Weapon Assist', m: 's', r: 'a', if: c => !!opTpl(c.s, 'splo') && (c.o || {}).tpl !== 'splo', ask: 'the Loader is within its control range', fx: { rr: ['spwa', 'one'] } },
     { n: 'Suppressive Fire', key: 'spsu', m: 's', r: 'd', if: c => spSup(c.s), ask: 'the enemy operative is visible to and within 3" of the Stub-Gunner, which has no other enemy operative within its control range', fx: c => ({ fatk: +c.xw.atk > 1 ? -1 : 0 }) },
-    { n: 'Suppressive Fire', key: 'spsu', m: 'f', r: 'ad', if: c => spSup(c.s), self: ['spst'], ask: 'the enemy operative is visible to and within 3" of the Stub-Gunner, which has no other enemy operative within its control range', fx: c => ({ fatk: +c.xw.atk > 1 ? -1 : 0 }) },
+    { n: 'Suppressive Fire', key: 'spsu', m: 'f', r: 'ad', if: c => spSup(c.s) && !(c.o && c.o.tpl === 'spst' && +(c.side ? c.d.cond.assA : c.d.cond.assD)), self: ['spst'], ask: 'the enemy operative is visible to and within 3" of the Stub-Gunner, which has no other enemy operative within its control range', fx: c => ({ fatk: +c.xw.atk > 1 ? -1 : 0 }) },
     { n: 'Tvid-feed Triangulation', k: 'sptv', m: 's', r: 'a', eq: 1, per: 'tp', ask: 'use it: the target is a valid target for another one of your operatives too, or within 6" of the Beacon', fx: { noobs: 1 } },
   ],
   gambits: [{ k: 'spsf', n: 'Starshell Flare', if: s => eqHas(s, 'Starshell Flare') && !onceTP(s, 'spsf'), t: 'One of your operatives performs a free Stun Grenade action.', lab: 'Free Stun Grenade action', do: s => (opsAsk(s, 'Starshell Flare'), 'free Stun Grenade action') }],
@@ -47237,6 +47339,7 @@ addTeam('spectre-squad', {
   ],
   hooks: kits({
     hide: smallHide(s => isSp(s), o => hasTok(o, 'spac'), 'Advanced Camouflage'),
+    caNo: (s, o) => o.tpl === 'spbe',
     ready: () => delete g().spF,
     rd: s => (!isSp(s) ? [] : [{ k: 'spf' + s, s, n: 'Elite Fieldcraft', info: 'tr|spectre-squad|Elite Fieldcraft', h: B => `<h4 class="ask">${esc(pname(s))}: Fieldcraft points</h4><div class="acts">${opTpl(s, 'spvo') ? B('2', '2 points: the Vox-Operator is not within enemy control range') : ''}${B('1', '1 point')}</div>`, val: v => `${v} Fieldcraft point${v > 1 ? 's' : ''}`, do: v => (((g().spF = g().spF || [0, 0])[s] = +v), v) }]),
     endtp: () => delete g().spF,
@@ -47486,7 +47589,7 @@ addTeam('ratlings', {
         : [],
     less: (a, o, k, c) => {
       if (RTBG.includes(o.tpl) && MISO.test(k)) return [c + 1];
-      return o.tpl === 'rtsm' && ownAct(a) && MISK.test(k) && !a.acts.some(x => MISK.test(x[0])) ? [Math.max(0, c - 1)] : null;
+      return o.tpl === 'rtsm' && ownAct(a) && MISK.test(k) && !misDone(a) ? [Math.max(0, c - 1)] : null;
     },
     actWhy: (a, o, k) => {
       if (o.tpl === 'rtba' && !/^(chg|dash|fb|fgt|door|rep)$/.test(k)) return 'Beast: it cannot perform this action';
@@ -47625,7 +47728,15 @@ addTeam('celestian-insidiants', {
   HARM: { ciff: { n: 'Faith & Fury', i: 'tp|celestian-insidiants|Faith & Fury', t: 'Each other enemy operative visible to and within 2" of it suffers D3 damage.', who: 'foe', many: 1, d: 3 } },
   SWAP: { 'Holy Defender': { t: 'The Abjuror, visible to and within 2" of', l: s => ownOps(s).filter(o => o.tpl === 'ciab') } },
   OPSQ: {
-    Martyrdom: { t: 'Which operative receives a Benediction? The incapacitated one is visible to it or within 6" of it (Vocifera Mortis: anywhere, once per battle).', max: 1, opts: (s, o) => ciBen(o), do: (s, o, p, v) => ciBless(s, o, v) },
+    Martyrdom: {
+      t: s => `Which operative receives a Benediction? The incapacitated one is visible to it or within 6" of it.${ciVoc(s) ? ' With Vocifera Mortis it can be anywhere, once per battle.' : ''}`,
+      max: 1,
+      opts: (s, o) => ciBen(o),
+      do: (s, o, p, v) => {
+        if (ciVoc(s)) tmAskQ(s, 'civm', 'Vocifera Mortis', { op: o.id });
+        return ciBless(s, o, v);
+      },
+    },
     'Speak of Her Deeds': { t: 'Which other operative visible to and within 6" of the Denuncia receives a Benediction?', max: 1, if: (s, o, p) => o.id !== p.no, opts: (s, o) => ciBen(o).filter(x => x[0] !== 'x'), do: (s, o, p, v) => ciBless(s, o, v) },
     'Suspect & Eliminate': { t: 'Which enemy operatives? One and each other visible to and within 2" of it, or all that contest one marker.', who: 'foe', all: 1, do: (s, o) => tokOn(o, 'cisu', 'Suspicion') },
     'Inspirational Pyre': { t: 'Which operative within 6" of the Cremator becomes Inspiring?', max: 1, if: (s, o) => !ciI(o), do: (s, o) => ciUp(o) },
@@ -47640,7 +47751,7 @@ addTeam('celestian-insidiants', {
     { n: 'Anti-PSYKER', m: 's', r: 'a', if: c => (c.w.x || []).includes('Anti-PSYKER') && isPsyk(c.xs, c.x), fx: { wr: { leth: 5 } } },
     { n: 'Anti-PSYKER', m: 'f', r: 'ad', if: c => (c.w.x || []).includes('Anti-PSYKER') && isPsyk(c.xs, c.x), fx: { wr: { leth: 5 } } },
     { n: 'Weapons of the Witch Hunters', m: 's', r: 'd', if: c => isPsyW(c.xw), fx: { less: [1, 99, 99] } },
-    { n: 'Weapons of the Witch Hunters', m: 'f', r: 'ad', if: c => isPsyW(c.xw), t: 'The PSYCHIC weapon of the enemy has no weapon rules and Dmg of no more than 3/4.', fx: c => ({ less: [4, Math.max(0, c.xw.nd - 3), Math.max(0, c.xw.cd - 4)] }) },
+    { n: 'Weapons of the Witch Hunters', m: 'f', r: 'ad', if: c => isPsyW(c.xw), t: 'The PSYCHIC weapon of the enemy has no weapon rules and Dmg of no more than 3/4.', fx: c => ({ norul: 1, less: [4, Math.max(0, c.xw.nd - 3), Math.max(0, c.xw.cd - 4)] }) },
     { n: 'Suspect & Eliminate', m: 'sf', r: 'a', if: c => hasTok(c.x, 'cisu'), fx: { wr: { pun: 1 } } },
     { n: 'Suffering & Sacrifice', m: 's', r: 'a', ploy: 1, if: c => !!c.o && c.o.w < c.o.mw, fx: { wr: { bal: 1 } } },
     { n: 'Suffering & Sacrifice', m: 'f', r: 'ad', ploy: 1, if: c => !!c.o && c.o.w < c.o.mw, fx: { wr: { bal: 1 } } },
@@ -47653,8 +47764,8 @@ addTeam('celestian-insidiants', {
     { n: 'Saintly Relics', m: 'f', r: 'ad', if: c => ciRel(c.s), fx: c => ({ ign6: ciI(c.o) ? 2 : 1 }) },
     { n: 'Holy Example', m: 'sf', r: 'ad', op: ['cisu'], if: c => ciHe(c.s), fx: { rr: ['cihe', 'one'] } },
     { n: 'Shield', m: 'f', r: 'ad', op: ['ciab'], wp: 'defensive', fx: { bl2: 1 } },
-    { n: 'Null Field', key: 'cinf', m: 's', r: 'd', if: c => !!opTpl(c.s, 'cice') && !isInj(c.x || {}), ask: c => `the enemy operative is within ${opTpl(c.s, 'cice').ciN || 1}" of the Censor`, fx: { fhit: 1 } },
-    { n: 'Null Field', key: 'cinf', m: 'f', r: 'ad', if: c => !!opTpl(c.s, 'cice') && !isInj(c.x || {}), self: ['cice'], ask: c => `the enemy operative is within ${opTpl(c.s, 'cice').ciN || 1}" of the Censor`, fx: { fhit: 1 } },
+    { n: 'Null Field', key: 'cinf', m: 's', r: 'd', if: c => !!opTpl(c.s, 'cice') && !hurtX(c), ask: c => `the enemy operative is within ${opTpl(c.s, 'cice').ciN || 1}" of the Censor`, fx: { fhit: 1 } },
+    { n: 'Null Field', key: 'cinf', m: 'f', r: 'ad', if: c => !!opTpl(c.s, 'cice') && !hurtX(c), self: ['cice'], ask: c => `the enemy operative is within ${opTpl(c.s, 'cice').ciN || 1}" of the Censor`, fx: { fhit: 1 } },
     { n: 'Zealous Ultimatum', m: 'f', r: 'ad', op: ['cimo'], wp: 'broadsword', if: c => c.o.ciP || (ciZ(c.s)[1] === 'a' && ciZ(c.s)[0] === (c.x || {}).id), fx: { atk: 1, max: 5 } },
     { n: 'Zealous Ultimatum', m: 'f', r: 'ad', if: c => ciZ(c.s)[1] === 'd' && ciZ(c.s)[0] === (c.x || {}).id, fx: { fatk: -1 } },
     { n: 'Bladed Stance', m: 'f', r: 'ad', op: ['cimo'], fx: { bs: 1 } },
@@ -47715,6 +47826,12 @@ addTeam('celestian-insidiants', {
         if (o && x && isCi(s) && o.inc && x.inc && isTeamOp(o) && dFx(rFpKey(o === A0 ? 0 : 1, 'Glory to the Martyrs'))) ciUp(o);
       });
     },
+    ...pendH({
+      civm: ynH(p => `Was Vocifera Mortis needed, because the incapacitated operative was neither visible to nor within 6" of ${opAt(p.s, p.op).name}?`, 'Yes, used for this battle', 'No', (p, y) => {
+        if (y) onceDo(p.s, 'civm');
+        log(`Vocifera Mortis: ${y ? 'used' : 'not used'}`);
+      }),
+    }),
     d3: d3Hook({ cirs: (a, x, r) => `Restoration: ${x.name} regains ${heal(x, r + 2)} wounds` }),
     inc: (s, o) => {
       if (isCi(s) && isTeamOp(o) && ciI(o)) opsAsk(s, 'Martyrdom');
@@ -47735,6 +47852,8 @@ function ciRelUse(s) {
   onceSet(s, 'Saintly Relics', 1);
   (g().ciR = g().ciR || [0, 0])[s]++;
 }
+/* Vocifera Mortis can still be used */
+const ciVoc = s => eqHas(s, 'Vocifera Mortis') && !onceTP(s, 'civm');
 const ciBen = o => [o.tpl !== 'cisu' && !hasTok(o, 'ciar') && 'a', !hasTok(o, 'ciwr') && 'w', o.w < o.mw && 'r', 'x'].filter(Boolean).map(k => [k, `${CIBN[k][0]}: ${CIBN[k][1]}`]);
 function ciBless(s, o, v) {
   if (v === 'a') tokGive(o, 'ciar');
@@ -47844,7 +47963,7 @@ addTeam('battleclade', {
     bcbh: { do: a => (((g().bcK = g().bcK || [0, 0])[a.s] = 1), mkNew(a.s, 'bcbk'), 'place the Breach marker') },
     bcer: { to: a => ownOps(a.s).filter(x => x.w < x.mw && x.mdTP !== g().tp), do: (a, o, x) => (d3Add(a, { k: 'bcer', d: 3, id: x.id, lab: `Expedient Repair: D3+3 for ${x.name}` }), x.name) },
   },
-  MEDK: { bcte: { w: 1 } },
+  MEDK: { bcte: { w: 1, noAp: 1, n: 'Mechanosuture Array' } },
   LASTACT: { 'Network Counteract': { team: 'battleclade', ploy: 1, live: 1, ord: 1, no: ['ua:bctp'], t: () => 'one free 1AP action, in which it moves no more than 2". Its order can change first.' } },
   OPSQ: {
     'Network Override': { t: 'What does it do?', max: 1, opts: (s, o) => [bcCan(s, o) && ['c', 'Network Counteract'], ['d', 'free Dash action']].filter(Boolean), do: (s, o, p, v) => (v === 'c' ? bcNet(s, o) : (posMove(o), 'free Dash action')) },
@@ -48295,6 +48414,7 @@ addTeam('fellgor-ravager', {
     Bloodsense: { t: 'Which ready operative is activated next?', max: 1, if: (s, o) => o.st === 'R', do: (s, o) => (Object.assign(g().act, { dir: o.id, dirN: 'Bloodsense' }), 'activated next') },
   },
   FREEFX: {
+    'Mantle of Darkness': 0, // whether it is a valid target, not the dice
     'Animalistic Fury': [['f', 'ad', { dmg: [0, 1] }]],
     'War Gong': [['s', 'd', { hdy: 1 }], ['f', 'ad', { hdy: 1 }]],
   },
@@ -48304,12 +48424,13 @@ addTeam('fellgor-ravager', {
     { n: 'Pelting Firepower', m: 's', r: 'a', ploy: 1, if: c => fgShots(c.x, c.o).length > 0, fx: c => ({ wr: fgShots(c.x, c.o).length > 1 ? { rel: 1 } : { cea: 1 } }) },
     { n: 'Reckless Determination', m: 's', r: 'd', ploy: 1, if: c => !!c.o && c.o.st === 'X', fx: { nc1: 1 } },
     { n: 'Gore Marks', m: 'f', r: 'ad', eq: 1, if: c => onceLeft(c.s, 'Gore Marks'), fx: { rr: ['fggm', 'one'] } },
-    { n: 'Chaos Sigil', key: 'fgcs', m: 's', r: 'd', eq: 1, if: c => (c.xw.r.prc || c.xw.r.prcc) && onceLeft(c.s, 'Chaos Sigil'), ask: 'use it now', fx: { prcm: 1 } },
+    { n: 'Chaos Sigil', key: 'fgcs', m: 's', r: 'd', eq: 1, if: c => xHas(c, 'prc', 'prcc') && onceLeft(c.s, 'Chaos Sigil'), ask: 'use it now', fx: { prcm: 1 } },
     { n: 'War Gong', m: 'sf', r: 'ad', if: c => (!c.shoot || !!c.side) && ownOps(c.s).some(o => o.tpl === 'fgdk' && !fgFr(o)) && !fgFr(c.o), self: ['fgdk'], ask: 'the Deathknell is within 3"', fx: { hdy: 1 } },
+    { n: 'Mantle of Darkness', key: 'fgmd', m: 's', r: 'd', if: c => !!lstE(c.s, 'fgmd') && !!c.o && c.o.order === 'C', self: ['fgsh'], ask: 'it is visible to and within 3" of the Shaman', t: 'It is no valid target in cover, except within 2".', fx: { fgmd: 1 } },
     { n: 'Gong Knell', m: 's', r: 'd', op: ['fgdk'], if: c => lstOn('fggk', c.o), fx: { sv: 1 } },
     { n: 'Blade Whirl', m: 'f', r: 'ad', op: ['fgfx'], if: c => !fgFr(c.o), fx: { bs: 1 } },
     { n: 'Headtaker', m: 'f', r: 'ad', op: ['fggo'], wp: 'skullcleaver', if: c => c.o.fgC > 0, fx: c => ({ dmg: [0, c.o.fgC || 1] }) },
-    { n: 'Whip Control', m: 'f', r: 'ad', if: c => !!opTpl(c.s, 'fghe'), self: ['fghe'], ask: 'the enemy operative is within 3" of the Herd-Goad, and nobody else is in its control range', fx: { fatk: -1 } },
+    { n: 'Whip Control', m: 'f', r: 'ad', if: c => !!opTpl(c.s, 'fghe') && !(c.o && c.o.tpl === 'fghe' && +(c.side ? c.d.cond.assA : c.d.cond.assD)), self: ['fghe'], ask: 'the enemy operative is within 3" of the Herd-Goad, and nobody else is in its control range', fx: { fatk: -1 } },
     { n: 'Tactual Hunter', m: 'f', r: 'a', op: ['fgma'], if: c => c.x.st === 'X', fx: { dbl: 'c' } },
     { n: 'Toxic Blessings', m: 'sf', r: 'ad', op: ['fgtx'], if: c => !c.shoot || !!c.side, fx: { drn: ['Toxic Blessings', 3, 5, 'n'], nosho: 1 } },
     { n: 'Vicious Blows', m: 'f', r: 'a', op: ['fgva'], wp: 'mancrusher', fx: { wr: { cea: 1 } } },
@@ -48326,6 +48447,7 @@ addTeam('fellgor-ravager', {
     { n: 'Mantle of Darkness', foe: 1, if: (a, o, s) => !!lstE(s, 'fgmd'), t: 'operatives with a Conceal order in cover within 3" of the Shaman cannot be a target from more than 2" away.' },
   ],
   hooks: {
+    hide: smallHide(s => isFg(s), () => !!rVal(1, 'fgmd'), 'Mantle of Darkness'),
     start: (a, o) => {
       if (!isFg(a.s) || a.ca || a.int) return;
       a.fgo = o.order;
@@ -48354,7 +48476,7 @@ addTeam('fellgor-ravager', {
     },
     end: () => [0, 1].filter(isFg).forEach(s => ownOps(s).filter(fgFr).forEach(fgOut)),
     ordFix: (a, o) => isFg(a.s) && fgFr(o),
-    injIgn: (s, o) => (o.tpl === 'fgwa' && fgFr(o) ? 'Warrior Frenzy' : ''),
+    uninj: o => o.tpl === 'fgwa' && fgFr(o),
     noMove: (s, o) => isFg(s) && isTeamOp(o) && eqHas(s, 'War Paint'),
     noApl: (a, o) => o.tpl === 'fgtx',
     mvUp: (s, o) => (isFg(s) && g().act && g().act.s === s && g().act.id == o.id && fpOn(g().act, 'Wild Rage') ? 1 : 0),
@@ -48604,8 +48726,8 @@ addTeam('chaos-cult', {
     { n: 'Exaltation in Pain', m: 'f', r: 'd', ploy: 1, if: c => c.o && isInj(c.o), fx: { noinj: 1 } },
     { n: 'Exaltation in Pain', m: 's', r: 'd', ploy: 1, if: c => c.o && c.o.w < c.o.mw, fx: { rr: ['ccep', 'one'] } },
     { n: 'Fervent Onslaught', m: 'f', r: 'ad', ploy: 1, fx: c => ({ wr: { acc: CCMT.includes((c.o || {}).tpl) ? 2 : 1 } }) },
-    { n: 'Sickening Aura', key: 'ccsa', m: 's', r: 'd', ploy: 1, if: c => !isInj(c.x || {}), ask: 'the enemy operative is within control range of a Mutant or Torment', fx: { fhit: 1 } },
-    { n: 'Sickening Aura', key: 'ccsa', m: 'f', r: 'ad', ploy: 1, if: c => !isInj(c.x || {}), self: CCMT, ask: 'the enemy operative is within control range of a Mutant or Torment', fx: { fhit: 1 } },
+    { n: 'Sickening Aura', key: 'ccsa', m: 's', r: 'd', ploy: 1, if: c => !hurtX(c), ask: 'the enemy operative is within control range of a Mutant or Torment', fx: { fhit: 1 } },
+    { n: 'Sickening Aura', key: 'ccsa', m: 'f', r: 'ad', ploy: 1, if: c => !hurtX(c), self: CCMT, ask: 'the enemy operative is within control range of a Mutant or Torment', fx: { fhit: 1 } },
     { n: 'Unnatural Regeneration', m: 'sf', r: 'ad', op: CCMT, if: c => !c.shoot || !!c.side, fx: { drn: ['Unnatural Regeneration', 3, 5] } },
     { n: 'Brute', m: 's', r: 'd', op: ['ccto'], if: c => c.d.cond.tord === 'C', fx: { fsl: 1 } },
     { n: 'Chitinous', m: 's', r: 'd', if: c => ccHas(c.o, 'c', c.s), fx: { sv: 1 } },
@@ -48657,7 +48779,7 @@ addTeam('chaos-cult', {
       return k === 'fgt' && CCMT.includes(o.tpl) && fpOn(a, 'Unleash the Daemon') && !a.acts.some(x => x[0] === 'fgt' && !x[1]) ? [0] : null;
     },
     twice: (a, o, k) => k === 'fgt' && CCMT.includes(o.tpl) && fpOn(a, 'Unleash the Daemon') && a.acts.filter(x => sameAct(x[0], 'fgt')).length < 2,
-    actWhy: (a, o, k) => (o.tpl === 'ccto' && (MISO.test(k) || /^ua:/.test(k)) ? 'Accursed Torment: it cannot perform this action' : ''),
+    actWhy: (a, o, k) => (o.tpl === 'ccto' && (MISO.test(k) || /^ua:/.test(k)) ? 'Accursed Torment: it cannot perform this action' : o.tpl === 'ccmu' && /^ua:(?!ammo)/.test(k) ? 'Accursed Mutant: no unique actions' : ''),
     fx: (s, o) => (isCc(s) && isTeamOp(o) ? CCG.filter(x => ccHas(o, x[0], s)).map(x => ({ c: 'R', n: x[1], t: x[2], sh: '', k: `opt|chaos-cult|${x[1]}` })) : []),
     ploy: (s, n, back, a, o) => {
       if (!isCc(s)) return;
@@ -48779,7 +48901,7 @@ addTeam('exaction-squad', {
         k: 'exdo', n: 'R-VR Cyber-mastiff', apl: 2, mv: 6, sv: 4, w: 8, base: 25, solo: 1, wp: [['Mechanical bite', 'M', 4, 4, 3, 5, 'Lethal 5+']],
         ab: [
           ['Beast', 'It can only perform Apprehend, Charge, Dash, Fall Back, Fight, Guard, Reposition, Pick Up Marker and Place Marker, and only uses the weapon of its datacard.'],
-          ['Apprehend (1AP)', 'An enemy operative within its control range: as long as it stays there, or until the action is performed again, the Hit stats of its weapons are 1 worse (not cumulative with being injured) and it cannot Fall Back.'],
+          ['Apprehend (0AP)', 'An enemy operative within its control range: as long as it stays there, or until the action is performed again, the Hit stats of its weapons are 1 worse (not cumulative with being injured) and it cannot Fall Back.'],
         ],
       },
       {
@@ -48853,7 +48975,7 @@ addTeam('exaction-squad', {
   UAX: {
     exnu: { do: a => (((g().exN = g().exN || [0, 0])[a.s] = 1), mkNew(a.s, 'exnu'), 'place or move the Nuncio-aquila marker, up to 6"') },
     exmd: UAX.mdk,
-    exrv: { near: 1, to: a => ownOps(a.s).filter(x => x.tpl === 'exdo'), do: (a, o, x) => (opsAsk(a.s, 'R-VR Command', { cur: x.id }), x.name) },
+    exrv: { near: 1, to: a => ownOps(a.s).filter(x => x.tpl === 'exdo' && EXPA.some(e => hasTok(x, 'exp' + e[0]))), do: (a, o, x) => (opsAsk(a.s, 'R-VR Command', { cur: x.id }), x.name) },
     exap: { near: 1, why: a => (a.cr === 1 ? '' : 'only with an enemy operative within control range'), to: a => foeOps(a.s, a.ctrl), do: (a, o, x) => lstCast(a, o, 'exap', x, 'Hit stats 1 worse and no Fall Back') },
     exve: { to: a => foeOps(a.s, a.ctrl), do: (a, o, x) => lstCast(a, o, 'exve', x, 'Lethal 5+ and Severe against it') },
     exop: { do: (a, o) => tokOn(o, 'exop', 'Lethal 5+ and no obscured targets until its next activation') },
@@ -48884,17 +49006,17 @@ addTeam('exaction-squad', {
     { n: 'Terminal Decree', m: 's', r: 'a', ploy: 1, ask: 'the target is within 6"', self: ['exgu'], fx: { wr: { bal: 1 } } },
     { n: 'Assault Shield', m: 's', r: 'd', op: ['expr'], if: c => loHas(c.o).includes('Dominator maul & assault shield'), fx: { sv: 1 } },
     { n: 'Zealous Dedication', m: 'sf', r: 'ad', op: ['exca'], if: c => !c.shoot || !!c.side, fx: { drn: ['Zealous Dedication', 3, 5] } },
-    { n: 'Engendered Focus', m: 'sf', r: 'ad', op: ['exca'], if: c => !c.shoot || !c.side, fx: { nohit: 1 } },
+    { n: 'Engendered Focus', m: 'sf', r: 'ad', op: ['exca'], if: c => !c.shoot || !c.side, fx: { nohit: 1, nostat: 1 } },
     { n: 'Stubborn Subjugator', m: 'f', r: 'ad', op: ['exsu'], fx: { nohit: 1 } },
     { n: 'Attack Pattern', m: 'f', r: 'ad', op: ['exdo'], if: c => hasTok(c.o, 'expg'), fx: { wr: { rel: 1 } } },
     { n: 'Attack Pattern', m: 's', r: 'd', op: ['exdo'], if: c => hasTok(c.o, 'expd'), fx: { sv: 1 } },
-    { n: 'Apprehend', m: 's', r: 'd', if: c => lstE(c.s, 'exap') === (c.x || {}).id && !isInj(c.x), fx: { fhit: 1 } },
-    { n: 'Apprehend', m: 'f', r: 'ad', if: c => lstE(c.s, 'exap') === (c.x || {}).id && !isInj(c.x), fx: { fhit: 1 } },
+    { n: 'Apprehend', m: 's', r: 'd', if: c => lstE(c.s, 'exap') === (c.x || {}).id && !hurtX(c), fx: { fhit: 1 } },
+    { n: 'Apprehend', m: 'f', r: 'ad', if: c => lstE(c.s, 'exap') === (c.x || {}).id && !hurtX(c), fx: { fhit: 1 } },
     { n: 'Veriscant', m: 's', r: 'a', if: c => lstE(c.s, 'exve') === (c.x || {}).id, fx: { wr: { leth: 5, sev: 1 } } },
     { n: 'Veriscant', m: 'f', r: 'ad', if: c => lstE(c.s, 'exve') === (c.x || {}).id, fx: { wr: { leth: 5, sev: 1 } } },
     { n: 'Optics', m: 's', r: 'a', op: ['exmk'], wp: '^executioner', if: c => hasTok(c.o, 'exop'), fx: c => (/mobile/.test(c.w.n) ? { noobs: 1 } : { noobs: 1, wr: { leth: 5 } }) },
     { n: 'Spot', m: 's', r: 'a', if: c => hasTok(c.x, 'exsp'), fx: { wr: { seekl: 1 }, noobs: 1 } },
-    { n: 'Reinforced Mirror-Visor', m: 'f', r: 'ad', eq: 1, if: c => !!c.xw.r.sho, fx: { nosho: 1 } },
+    { n: 'Reinforced Mirror-Visor', m: 'f', r: 'ad', eq: 1, if: c => xHas(c, 'sho'), fx: { nosho: 1 } },
     { n: 'Strobing Phosphor-Lumen', m: 's', r: 'd', eq: 1, ask: 'the enemy operative is within 2"', fx: { norr1: 1 } },
     { n: 'Strobing Phosphor-Lumen', m: 'f', r: 'ad', eq: 1, fx: { norr1: 1 } },
     {
@@ -48942,9 +49064,9 @@ addTeam('exaction-squad', {
     mvUp: (s, o) => (hasTok(o, 'exps') && o.tpl === 'exdo' ? 2 : 0),
     less: (a, o, k, c) => {
       if (a.exnq && !isEx(a.s) && MISO.test(k)) return [c + 1];
-      return o.tpl === 'exma' && ownAct(a) && (MISK.test(k) || k === 'ua:exve') && !a.acts.some(x => MISK.test(x[0]) || x[0] === 'ua:exve') ? [Math.max(0, c - 1)] : null;
+      return o.tpl === 'exma' && ownAct(a) && (MISK.test(k) || k === 'ua:exve') && !(misDone(a) || didAct(a, 'ua:exve')) ? [Math.max(0, c - 1)] : null;
     },
-    cost: (a, k) => (k === 'exve' && ownAct(a) && !a.acts.some(x => MISK.test(x[0]) || x[0] === 'ua:exve') ? [0] : null),
+    cost: (a, k) => (k === 'exve' && ownAct(a) && !(misDone(a) || didAct(a, 'ua:exve')) ? [0] : null),
     actWhy: (a, o, k) => {
       if (k === 'fb' && !isEx(a.s) && a.exar) return 'Castigator’s Arrest';
       if (k === 'fb' && a.exmn === 1) return 'Manacles';
@@ -49173,7 +49295,7 @@ addTeam('blooded', {
     { n: 'Stalk', m: 'f', r: 'ad', op: ['bdfl'], ask: 'Light or Heavy terrain is within its control range', fx: { wr: { leth: 5 } } },
     { n: 'Wretched', m: 'f', r: 'a', op: ['bdfl'], fx: { fan: 1 } },
     { n: 'Wretched', m: 'f', r: 'd', op: ['bdfl'], fx: { fan: 1 } },
-    { n: 'Chem-enhanced', m: 'f', r: 'ad', op: ['bdog'], if: c => !!c.xw.r.sho, fx: { nosho: 1 } },
+    { n: 'Chem-enhanced', m: 'f', r: 'ad', op: ['bdog'], if: c => xHas(c, 'sho'), fx: { nosho: 1 } },
     { n: 'Brute', m: 's', r: 'd', op: ['bdog'], if: c => c.d.cond.tord === 'C', fx: { fsl: 1 } },
     { n: 'Camo Cloak', m: 's', r: 'd', op: ['bdsh'], fx: { cov: 1 } },
     { n: 'Shield', m: 'f', r: 'ad', op: ['bdts'], wp: 'shield', fx: { bl2: 1 } },
@@ -49332,7 +49454,7 @@ addTeam('imperial-navy-breacher', {
       {
         k: 'nbca', n: 'Navis C.A.T. Unit', apl: 2, mv: 8, sv: 5, w: 5, base: 25, solo: 1, noKill: 1, wp: [],
         ab: [
-          ['Machine', 'It can only perform Charge, Dash, Fall Back, Reposition and Spot, and no action (nor an activation) within control range of an enemy operative or once your Surveyor is incapacitated. The Turning Point can end while it is ready. It cannot retaliate, assist, climb or jump. It sees with every part of the model.'],
+          ['Machine', 'It can only perform Charge, Dash, Fall Back, Reposition and Spot, and no action (nor an activation) within control range of an enemy operative or once your Surveyor is incapacitated. The Turning Point can end while it is ready. It cannot retaliate, assist, climb or jump. With a Conceal order and in cover it cannot be a target from more than 2" away, whatever other rules say (Seek, Vantage terrain). It sees with every part of the model.'],
           ['Expendable', 'It is ignored for the Kill Op of your opponent, and for victory conditions and VP about operatives that escape, survive or are incapacitated.'],
           ['Spot (1AP)', 'Select an enemy operative visible to it. Until the end of the Turning Point, as long as it stays visible to it: your operatives have Seek Light against that operative, and it cannot be obscured. Not within enemy control range.'],
         ],
@@ -49348,7 +49470,7 @@ addTeam('imperial-navy-breacher', {
       {
         k: 'nbgh', n: 'Navis Gheistskull', apl: 2, mv: 8, sv: 5, w: 5, base: 25, solo: 1, noKill: 1, wp: [],
         ab: [
-          ['Machine', 'It can only perform Boost, Charge, Dash, Fall Back and Reposition. It cannot retaliate or assist.'],
+          ['Machine', 'It can only perform Boost, Charge, Dash, Fall Back and Reposition. It cannot retaliate or assist. With a Conceal order and in cover it cannot be a target from more than 2" away, whatever other rules say (Seek, Vantage terrain).'],
           ['Expendable', 'It is ignored for the Kill Op of your opponent, and for victory conditions and VP about operatives that escape, survive or are incapacitated.'],
           ['Boost (1AP)', 'Its next Charge in this activation goes 4" further than its Move stat instead of 2". Once per battle, not in the first Turning Point.'],
         ],
@@ -49463,7 +49585,7 @@ addTeam('imperial-navy-breacher', {
     { n: 'Emboldened', m: 'sf', r: 'ad', op: ['nbax'], if: c => (!c.shoot || !!c.side) && hasTok(c.o, 'nbem'), fx: { drn: ['Emboldened', 3, 5] } },
     { n: 'Shield', m: 'f', r: 'ad', op: ['nben'], wp: '^shield bash', fx: { bl2: 1 } },
     { n: 'Spot', m: 's', r: 'a', if: c => hasTok(c.x, 'nbsp'), fx: { wr: { seekl: 1 }, noobs: 1 } },
-    { n: 'Rebreathers', m: 'f', r: 'ad', eq: 1, if: c => !!c.xw.r.sho, fx: { nosho: 1 } },
+    { n: 'Rebreathers', m: 'f', r: 'ad', eq: 1, if: c => xHas(c, 'sho'), fx: { nosho: 1 } },
     { n: 'Slugs', k: 'nbsl', m: 's', r: 'a', eq: 1, per: 'tp', x: 3, wp: '^navis shotgun \\(long', ask: c => `use them for this action (${3 - tpN(c.s, 'nbsl')} left in this Turning Point)`, fx: { hit: -1, dmg: [1, 1], wr: { acc: 1 } } },
   ],
   btns: [
@@ -49491,6 +49613,7 @@ addTeam('imperial-navy-breacher', {
     { n: 'Breachwall', foe: 1, if: (a, o, s) => ((opTpl(s, 'nben') || {}).order === 'E'), t: 'an operative that touches the base of the intervening Endurant is no valid target, if it is the only one.' },
   ],
   hooks: {
+    hide: smallHide(s => isNb(s), o => /^nb(ca|gh)$/.test(o.tpl), 'Machine'),
     ready: () => delete g().nbO,
     ploy: (s, n, back, a, o) => {
       if (!isNb(s)) return;
@@ -49763,7 +49886,7 @@ addTeam('inquisitorial-agent', {
     { n: 'Quarry', m: 's', r: 'a', if: c => hasTok(c.x, 'iqqu'), fx: { wr: { cea: 1 } } },
     { n: 'Quarry', m: 'f', r: 'ad', if: c => hasTok(c.x, 'iqqu'), fx: { wr: { cea: 1 } } },
     { n: 'Irrefutable Jurisdiction', key: 'iqij', m: 's', r: 'd', ploy: 1, vars: [['a', 'within 3" of an objective marker: re-roll one dice', { rr: ['iqij', 'one'] }], ['b', 'it contests that marker: re-roll all dice of one result', { rr: ['iqij', 'val'] }]] },
-    { n: "The Emperor's Will", m: 'sf', r: 'a', if: c => fpOn(c.a, "The Emperor's Will"), fx: { nohit: 1 } },
+    { n: "The Emperor's Will", m: 'sf', r: 'a', if: c => fpOn(c.a, "The Emperor's Will"), fx: { nohit: 1, nostat: 1 } },
     { n: 'Combat Daggers', m: 'f', r: 'ad', op: ['iqsp', 'iqsi', 'iqsw'], wp: '^combat dagger', fx: { atk: 1 } },
     { n: 'Armoured Bodysuits', m: 's', r: 'd', eq: 1, if: c => !!c.o && c.o.tpl !== 'iqts' && foeSv(c.s, c.o) === 5, fx: { n3: 4 } },
     { n: 'Denunciation', key: 'iqde', m: 's', r: 'a', if: c => !!iqTome(c.s, 'iqde'), ask: c => `the enemy operative is within 2" of ${iqTome(c.s, 'iqde').name}`, fx: { atk: 1 } },
@@ -49774,7 +49897,7 @@ addTeam('inquisitorial-agent', {
     { n: 'Guidance', key: 'iqgu', m: 's', r: 'a', if: c => lstE(c.s, 'iqgu') === (c.o || {}).id, vars: [['f', 'one fail → normal success', { f2s: 1 }], ['c', 'one normal success → critical', { n2c: 1 }]] },
     { n: 'Guidance', key: 'iqgu', m: 'f', r: 'ad', if: c => lstE(c.s, 'iqgu') === (c.o || {}).id, vars: [['f', 'one fail → normal success', { f2s: 1 }], ['c', 'one normal success → critical', { n2c: 1 }]] },
     { n: 'Protection', key: 'iqpr', m: 's', r: 'd', if: c => lstE(c.s, 'iqpr') === (c.o || {}).id, vars: [['f', 'one failed save → normal save', { n3: 'any' }], ['c', 'one normal save → critical', { d2c: 1 }]] },
-    { n: 'Chem-mask', m: 'f', r: 'ad', op: ['iqpe'], if: c => !!c.xw.r.sho, fx: { nosho: 1 } },
+    { n: 'Chem-mask', m: 'f', r: 'ad', op: ['iqpe'], if: c => xHas(c, 'sho'), fx: { nosho: 1 } },
     { n: 'Cruel', m: 's', r: 'a', op: ['iqpe'], if: c => !!c.x && c.x.w < c.x.mw, fx: { wr: { rel: 1 } } },
     { n: 'Cruel', m: 'f', r: 'ad', op: ['iqpe'], if: c => !!c.x && c.x.w < c.x.mw, fx: { wr: { rel: 1 } } },
     { n: 'Pistolier', m: 's', r: 'a', op: ['iqpi'], fx: { nohit: 1 } },
@@ -49782,6 +49905,7 @@ addTeam('inquisitorial-agent', {
     { n: 'Zealot', m: 's', r: 'd', op: ['iqqk'], fx: { drn: ['Zealot', 3, 5] } },
     { n: 'Zealot', m: 'f', r: 'ad', op: ['iqqk'], fx: { drn: ['Zealot', 3, 5] } },
     { n: 'Psychic Null', m: 's', r: 'd', op: ['iqsp', 'iqsi', 'iqsw'], if: c => isPsyW(c.xw), fx: { less: [1, 99, 99] } },
+    { n: 'Psychic Null', m: 'f', r: 'ad', op: ['iqsp', 'iqsi', 'iqsw'], if: c => isPsyW(c.xw), t: 'The PSYCHIC weapon of the enemy has no weapon rules and Dmg of no more than 3/4.', fx: c => ({ norul: 1, less: [4, Math.max(0, c.xw.nd - 3), Math.max(0, c.xw.cd - 4)] }) },
     ...iqFrom(RULES),
   ],
   gambits: [
@@ -49816,7 +49940,6 @@ addTeam('inquisitorial-agent', {
     ...iqFrom(HINT),
   ],
   hooks: kits(barrage('iqpi', 'plasma', 'suppressed', 'scoped plasma pistol and suppressed autopistol').hooks, {
-    dmg: (p, tw, nd, cd) => (!FRM && D().mode === 'fight' && isPsyW(tw ? D().aw : D().dw) && isIq(tw ? D().ds : D().as) && IQRQ.ss[1].includes((dOp(tw) || {}).tpl) ? [['Psychic Null', Math.max(0, nd - 3), Math.max(0, cd - 4)]] : []),
     sel: i => (isT(i, 'inquisitorial-agent') ? ruleSel([['More agents', '']].concat(Object.values(IQRQ).map(r => [r[0], nib('Requisition: ' + r[0], i)])), (S.cfg.p[i].y || {}).req || 'More agents', `data-fr="y:req" data-i="${i}"`, 'Second half of the kill team', nib('Inquisitorial Requisition', i)) : ''),
     hide: smallHide(s => isIq(s), o => o.tpl === 'iqts', 'Machine'),
     chgC: (a, o) => o.tpl === 'iqdw' && isTeamOp(o),
@@ -50000,7 +50123,7 @@ function iqNew() {
     const b = e.target.closest('[data-x]');
     if (!b) return;
     if (b.dataset.x === 'export') {
-      const data = { app: 'kt-tracker', v: 1, appVersion: 'v74', at: new Date().toISOString(), state: S, lib: LIB, fav: FAVS, log: (mlSave(), GLOG) };
+      const data = { app: 'kt-tracker', v: 1, appVersion: 'v75', at: new Date().toISOString(), state: S, lib: LIB, fav: FAVS, log: (mlSave(), GLOG) };
       const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -50059,7 +50182,7 @@ function iqNew() {
       })
       .catch(() => {});
     /* a phone keeps the app open in the background for days: ask for a newer version at the start and each time it comes back */
-    const mine = +('v74'.match(/^v(\d+)$/) || [])[1];
+    const mine = +('v75'.match(/^v(\d+)$/) || [])[1];
     const look = () => {
       if (!mine || document.hidden || $('x-new')) return;
       fetch('version.json', { cache: 'no-store' })
