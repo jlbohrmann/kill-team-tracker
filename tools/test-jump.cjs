@@ -25,6 +25,8 @@ async function tap(i) {
   const top = e.getBoundingClientRect().top, y = scrollY, st = step();
   e.click();
   await wait(/^(do|at-|d-)/.test(a) ? 420 : 60);
+  /* hold.js puts the page back in the next animation frame, before anything is painted; on a busy computer that frame can come later than the 60 ms */
+  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
   if (st !== step() || go.includes(e)) return { a, st, ok: 1 };
   const f = e.isConnected && e.checkVisibility() ? e : [...document.querySelectorAll('#step button,#setup button,#side button')].find(x => key(x) === k && x.checkVisibility()), s = document.querySelector('#step').getBoundingClientRect();
   const d = Math.round(f ? f.getBoundingClientRect().top - top : scrollY - y);
