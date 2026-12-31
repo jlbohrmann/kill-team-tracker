@@ -167,7 +167,7 @@ function lib() {
     const title = k => (k in window.__title ? window.__title[k] : (window.__title[k] = (() => { try { return (window.__ev('infoContent')(k) || {}).t || ''; } catch (e) { return ''; } })()));
     const opens = (box, n) => [...box.querySelectorAll('[data-a=info][data-k]')].some(e => e.textContent.trim() === n || title(e.dataset.k).includes(n) || (e.dataset.k === 'kw|sang' && window.__ev('GLSANG').includes(n))); /* parts of Sanguavitae share one text */
     for (const x of new Set(T.map(x => x.n))) {
-      const e = x.parentElement; if (e.closest('.kw,a,select,#kx-ops .ols>b,h1,h2,#info-t,.legend,svg,[data-a=info],#kx h3,.kx-pc,.ctd>summary,.posb .plq')) continue; /* .posb: names of operatives */
+      const e = x.parentElement; if (e.closest('.kw,a,select,#kx-ops .ols>b,h1,h2,#info-t,.legend,svg,[data-a=info],#kx h3,.kx-pc,.ctd>summary,.posb .plq,.fxc[data-pk]')) continue; /* .posb: names of operatives; .fxc[data-pk]: an effect of the example missions, opens its own text */
       const ctl = e.closest('button,label,summary'); let first = 1;
       for (const m of x.data.replace(window.__other, w => '_'.repeat(w.length)).matchAll(window.__names)) {
         const n = m[1]; if (ctl && !first) break; first = 0; /* a button or check box explains its own rule, the text of that one links further */

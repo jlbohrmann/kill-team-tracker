@@ -100,9 +100,11 @@ const BEH = {
     tgt: 'Shoot target: not obscured → not in cover → holding an objective → closest → wounded → ready.',
   },
 };
-/* which example mission the "Play example game" buttons open: one per game mode, for player vs player one per mission pack */
+/* which example mission the "Play example game" buttons open: one per game mode, for player vs player one per mission pack,
+   for Nemesis and Adversary Ops the one that belongs to the selected mission (nvs: each player has a Nemesis, nvsamb: a third party attacks both) */
 const exScn = (mode, pack) => {
   const m = ML(mode);
+  if (m === 'nvs') return NMIS[nmId()].set === 'no' ? 'nvs' : 'nvsamb';
   if (m !== 'pvp') return m;
   return { prelim: 'prelim', ao24: 'ao24', ao26: 'ao26' }[pack] || 'pvp';
 };

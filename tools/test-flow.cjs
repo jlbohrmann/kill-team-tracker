@@ -310,7 +310,11 @@ const cfg = (mode, x) => ({
   await p.ord('E'); await p.cr(0); ok(!(await p.has('#step .react')), 'NPO active: no reaction before it does something');
   if (await p.has(p.act('sht'))) { await p.k(p.act('sht')); await p.k('#step [data-a=at-tg]'); await p.k('#step .cvq [data-v=none]'); await p.k('#step [data-a=at-next]'); } else { await p.cr(1); await p.k(p.act('fgt')); await p.k('#step [data-a=at-tg]'); await p.k('#step [data-a=at-next]'); }
   ok(await p.has('#step #atk .die'), 'the attack of the NPO is resolved in the step');
-  await p.evaluate(() => document.querySelector('#atk').scrollIntoView({ block: 'center' })); await p.waitForTimeout(150);
+  /* first the app ends the last tap (ui/hold puts the page back in its place with the next frame), then the page is scrolled */
+  await p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+  await p.evaluate(() => document.querySelector('#atk').scrollIntoView({ block: 'center' }));
+  /* the line is drawn with the next frame after the scroll event, which takes longer on a slow machine */
+  await p.waitForFunction(() => !document.querySelector('#ban').hidden, null, { timeout: 5000 }).catch(() => 0);
   ok(!(await p.locator('#ban').evaluate(e => e.hidden)), 'status line visible after scrolling');
   await p.shot('m-react');
   ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no sideways scrolling on a phone');

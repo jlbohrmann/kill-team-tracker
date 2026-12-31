@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Parts beside the game sequence: named save file and loading it (Menu of the app), score corrected by hand (Scoring tab, all modes with VP),
    menu on every screen size, no marks of changed rules, folded killzone rules.   node tools/test-app.cjs [--shots DIR] */
-const { browser } = require('./browser.cjs');
+const { browser, WK } = require('./browser.cjs');
 const path = require('path'), fs = require('fs'), os = require('os');
 const i = process.argv.indexOf('--shots'), SHOTS = i < 0 ? '' : process.argv[i + 1];
 const DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'ktapp-')), APP = path.join(DIR, 'app.html');
@@ -58,7 +58,8 @@ const ok = (c, t) => { n++; if (!c) throw Error(t); }, same = (a, b, t) => ok(JS
   await shot('menu');
   const save = async () => { const [d] = await Promise.all([p.waitForEvent('download'), p.click('[data-x=export]')]); const f = path.join(DIR, 'save.json'); await d.saveAs(f); return [d.suggestedFilename(), f]; };
   const [nm, f] = await save();
-  ok(/^Friday- Anna-Ben \d{4}-\d\d-\d\d\.json$/.test(nm), 'file name: ' + nm);
+  /* WebKit on Linux reports the spaces of a file name as _ */
+  ok(/^Friday- Anna-Ben \d{4}-\d\d-\d\d\.json$/.test(WK ? nm.replace(/_/g, ' ') : nm), 'file name: ' + nm);
   await p.fill('#x-name', '..');
   ok(/^killteam-backup-\d{4}-\d\d-\d\d\.json$/.test((await save())[0]), 'file name without a usable name');
   await p.fill('#x-name', 'Friday: Anna/Ben');
@@ -194,7 +195,7 @@ const ok = (c, t) => { n++; if (!c) throw Error(t); }, same = (a, b, t) => ok(JS
       for (let i = 0; i < n; i++) {
         KTEX._go(i);
         const at = id + ' step ' + (i + 1) + ': ', S = KTEX._state();
-        if (x('.kx-sb .pl').length !== 2 || x('.kx-ops .ol').length !== x('.kx-ops .ol .hp').length) out.push(at + 'score card or health bar missing');
+        if (x('.kx-sb .pl').length !== S.sb.length || x('.kx-ops .ol').length !== x('.kx-ops .ol .hp').length) out.push(at + 'score card or health bar missing');
         if (/[●○✠♨≈✚☣▲✷♦]/.test(document.querySelector('#kx-body').textContent)) out.push(at + 'old token symbol');
         S.ops.filter(o => !o.inc && !(o.res && o.off)).forEach(o => (o.tok || []).forEach(t => { const r = document.querySelector(`#kx-ops [data-op="${o.id}"] [data-pk="tok:${t}"]`); if (!r) out.push(at + 'token ' + t + ' not shown'); else if (!seen[t]) { seen[t] = 1; r.click(); if (document.querySelector('#kx-pop').hidden) out.push(at + 'token ' + t + ' opens nothing'); } }));
         nb += x('.kx-step .cat .srcb').length;
@@ -205,6 +206,8 @@ const ok = (c, t) => { n++; if (!c) throw Error(t); }, same = (a, b, t) => ok(JS
     KTEX.close();
     return { out: [...new Set(out)].slice(0, 12), nb, tok: Object.keys(seen).length };
   });
+  const exv = await ev(`(() => { const c = [S.cfg.mode, S.cfg.nv], r = ['no1', 'no2', 'no3', 'no4', 'amb2', 'arc2', 'strat'].map(nv => { S.cfg.mode = 'nvs'; S.cfg.nv = nv; return exScn(S.cfg.mode, S.cfg.pack); }); [S.cfg.mode, S.cfg.nv] = c; return r.join(); })()`);
+  ok(exv === 'nvs,nvs,nvs,nvs,nvsamb,nvsamb,nvs', 'example of the selected Nemesis or Adversary mission: ' + exv);
   ok(!exl.out.length && exl.nb > 100 && exl.tok > 6, 'example missions: ' + JSON.stringify(exl));
   /* ---- fold-out lists: every row has an i with a text; a tap selects and closes the list; every mission says goal, how and end ---- */
   for (const md of ['pvp', 'pve', 'njo', 'nvs'])
@@ -229,7 +232,9 @@ const ok = (c, t) => { n++; if (!c) throw Error(t); }, same = (a, b, t) => ok(JS
   await p.focus('.tabs [data-tab=ops]'); await p.keyboard.press('ArrowRight');
   ok((await ev('S.tab')) === 'dice' && (await p.getAttribute('.tabs [data-tab=dice]', 'aria-selected')) === 'true' && (await p.locator('.tabs [aria-selected=true]').count()) === 1, 'arrow key does not change the tab');
   await p.setViewportSize({ width: 393, height: 852 });
-  await ev(`enter('pre-deploy'); render()`); await p.focus('#step .ck li:nth-child(2)'); await p.keyboard.press('Space'); await p.waitForTimeout(80);
+  await ev(`enter('pre-deploy'); render()`); await p.focus('#step .ck li:nth-child(2)'); await p.keyboard.press('Space');
+  /* the focus comes back with the next frame, which takes longer on a slow machine */
+  await p.waitForFunction(() => { const l = document.querySelector('#step .ck li:nth-child(2)'); return document.activeElement === l && l.getAttribute('aria-checked') === 'true'; }, null, { timeout: 5000 }).catch(() => 0);
   ok(await p.evaluate(() => { const l = document.querySelector('#step .ck li:nth-child(2)'); return l.getAttribute('aria-checked') === 'true' && document.activeElement === l; }), 'Space does not tick a line of the checklist, or the focus is lost');
   /* ---- bar at the bottom of the phone: game or tool, each where it was left ---- */
   {

@@ -1,84 +1,12 @@
 /* example/40-nemesis: Nemesis Dossier Joint Ops: mission 01 Erosion of Power on Volkus,
    Redemptor Dreadnought + 2 Angels of Death against a Screamer-Killer and Tyranid NPOs */
 /* ---------- data of this example ---------- */
-const NEMCORE = [
-  ['Extra Defence', 'Whenever it is shot at, it rolls one additional defence dice, unless it is injured.'],
-  ['Bulky', 'Cannot be placed on Vantage terrain more than 2" above the killzone floor. When it fights, its control range can be 1" horizontally and 4" vertically for that action. It can move through other operatives (not NEMESIS) and ignores all changes to its APL.'],
-  ['Towering Size', 'It can never be given a Conceal order in the Firefight phase. It cannot be in cover or obscured by Light terrain, terrain parts less than 3" tall or terrain that is not wholly intervening. Being within control range of other operatives does not stop it being a valid target. It moves through terrain parts less than 2" tall, but not through Accessible terrain (doors) taller than that. If it finishes a move in a terrain feature less than 2" tall, that feature is taken off the killzone until it leaves.'],
-];
-DC.drd = {
-  n: 'Redemptor Dreadnought "Venerable Carrius"',
-  apl: 5,
-  ctl: 6,
-  mv: 6,
-  sv: 4,
-  w: 75,
-  base: '90 mm',
-  wp: [WP('Heavy onslaught gatling cannon', 6, 3, '4/5', 'Heavy (Reposition only), Torrent 2"'), WP('Power fist', 4, 3, '6/8', 'Brutal, Shock')],
-  ab: [
-    ['Player NEMESIS', 'Activates twice per Turning Point, the second time only once all other friendly operatives are expended. No more than 12" of movement and 5AP in total per Turning Point. Cannot perform mission actions.'],
-    ['Defenders of the Imperium', 'IMPERIUM allegiance trait: whenever it is shot while wholly within your territory, one of its defence dice is retained as a normal success without rolling (in addition to any cover save).'],
-    ['Implacable', 'Nemesis trait: ignore changes to its weapon stats from being injured.'],
-  ].concat(NEMCORE),
-  op: { hd: 'p0' },
-};
-DC.sk = {
-  n: 'Screamer-Killer "The Deathdirge of Varl"',
-  apl: 3,
-  ctl: 6,
-  mv: 6,
-  sv: 4,
-  w: 75,
-  base: '90 mm',
-  beh: [
-    'Battler (NEMESIS NPO)',
-    'As a NEMESIS NPO always Engage. Actions in this order of priority: 1. Fight. 2. Charge the closest player operative by the shortest route. 3. Reposition towards the closest player operative, to cover if possible. 4. Shoot. 5. Dash towards the closest player operative.',
-  ],
-  wp: [
-    WP('Plasma cannon (standard)', 4, 4, '4/6', 'Blast 2", Heavy (Reposition only), Piercing 1'),
-    WP('Plasma cannon (supercharge)', 4, 4, '5/6', 'Blast 2", Heavy (Reposition only), Hot, Lethal 5+, Piercing 1'),
-    WP('Paired scything talons', 6, 3, '4/6', 'Relentless'),
-  ],
-  ab: [
-    ['Will of the Hive Mind', 'TYRANID allegiance trait: ignore changes to its stats from being injured.'],
-    ['Fury', 'Nemesis trait: its melee weapons have Ceaseless (if they already have it, Relentless instead); its ranged weapons hit 1 worse (already included above).'],
-    ['APL from the card', 'Activated only by NPO activation cards 11-13, with APL 3. No more than twice and 12" of movement per Turning Point.'],
-  ].concat(NEMCORE),
-  op: { hd: 'bone' },
-};
-const TYB = ['Brawler', 'Engage if it will Fight or Charge in this activation, otherwise Conceal. 1. Fight. 2. Charge the closest player operative by the shortest route. 3. Reposition towards it, to cover if possible. 4. Dash towards it, to cover if possible.'];
-const TYM = ['Marksman', 'Engage if it will Shoot in this activation, otherwise Conceal. 1. Fall Back, ideally to a spot with an unobscured valid target. 2. Shoot. 3. Reposition, ideally to such a spot, otherwise to a spot that helps the NPOs win the mission. 4. Dash, as for Reposition.'];
-const TGX = { hd: 'bone' };
-DC.tg = { n: 'Termagant', apl: 2, mv: 6, sv: 5, w: 7, base: '28 mm', beh: TYM, wp: [WP('Fleshborer', 4, 4, '3/4'), WP('Claws & teeth', 3, 4, '2/3')], ab: [['Points 1', 'Costs 1 point of the NPO budget.']], op: TGX };
-DC.hm = { n: 'Hormagaunt', apl: 2, mv: 6, sv: 5, w: 7, base: '28 mm', beh: TYB, wp: [WP('Scything talons', 4, 3, '3/4')], ab: [['Points 1', 'Costs 1 point of the NPO budget.']], op: TGX };
+DC.drd = Object.assign(KT_UI.nemesis('redemptor', 90), { op: { hd: 'p0' } });
+DC.sk = Object.assign(KT_UI.nemesis('screamer', 90, 1), { op: { hd: 'bone' } });
+DC.tg = Object.assign(KT_UI.nnpo('termagant'), { op: { hd: 'bone' } });
+DC.hm = Object.assign(KT_UI.nnpo('hormagaunt'), { op: { hd: 'bone' } });
 ['t1', 't2', 't3', 'r2', 'r3', 'r6', 'r8'].forEach(k => (DC[k] = DC.tg));
 ['h1', 'h2', 'r1', 'r4', 'r5', 'r7', 'r9'].forEach(k => (DC[k] = DC.hm));
-EXW.push(
-  [
-    'Wrath of Vengeance',
-    'wov',
-    'Firefight Ploy · Angels of Death · 1CP',
-    'Use it when a friendly Angels of Death operative is counteracting: it can perform an additional 1AP action for free during that counteraction, but both actions must be different.',
-  ],
-  [
-    'And They Shall Know No Fear',
-    'atsk',
-    'Strategy Ploy · Angels of Death · 1CP',
-    'Until the end of the Turning Point you can ignore any changes to the stats of friendly Angels of Death operatives from being injured (including their weapons\' stats).',
-  ],
-  [
-    'Smoke [Gg]renade',
-    'smk',
-    'Universal equipment · Utility Grenades',
-    '<b>Smoke Grenade (1AP):</b> place a Smoke Grenade marker visible to and within 6" of the operative. It creates an area of smoke 1" around it, unlimited in height. An operative wholly within the smoke is obscured to operatives more than 2" away, and vice versa; Piercing 2 / Piercing Crits 2 become 1 against it from more than 2". In the next Ready step roll a D3: the marker is removed after that many activations, or at the end of that Turning Point.',
-  ],
-  [
-    'Sabotage Nexus',
-    'sabn',
-    'Mission action · Erosion of Power · 1AP',
-    'An objective marker the active operative controls is sabotaged until the end of the Turning Point: 1VP each time. The third Sabotage Nexus in one Turning Point also gains 1 Sabotage point, which can be spent to discard a drawn NPO activation card without effect. Not in TP 1, not within control range of an enemy operative, not on a marker already sabotaged this Turning Point, and not by a NEMESIS operative.',
-  ],
-);
 EQD.smoke = ['Smoke Grenade', 'Utility Grenades · Angels of Death', 'Area of smoke 1" around the marker: an operative wholly within it is obscured to operatives more than 2" away, and vice versa.'];
 EQD.ladder2 = ['Ladders', 'Universal equipment · Angels of Death', EQD.ladder[2]];
 const NEMFAC = [
@@ -143,14 +71,7 @@ scenario('njo', {
     { id: 'm3', c: 'or', x: 15.37, y: 9.28, lb: 'Centre marker' },
   ],
   fac: [
-    [
-      FAC[0][0],
-      [
-        'Chapter Tactics',
-        'In this mission: primary Mobile, secondary Siege Specialist; the Sergeant (Chapter Veteran) also has Dueller. They apply to the Angels of Death, not to the Redemptor (a NEMESIS has no faction keyword).' +
-          CTD(['Mobile', 'Siege Specialist', 'Dueller'], { Mobile: 'primary', 'Siege Specialist': 'secondary', Dueller: 'Sergeant only' }),
-      ],
-    ],
+    facs('angel-of-death', [['Mobile', 'primary'], ['Siege Specialist', 'secondary'], ['Dueller', 'Sergeant only']], 'They apply to the Angels of Death, not to the Redemptor: a NEMESIS has no faction keyword.'),
     NEMFAC,
   ],
   mkd: {
@@ -248,7 +169,7 @@ st({
   b: () =>
     P(
       `Four options in total for the players: <b>Purity Seals</b>, <b>Auspex</b>, <b>Utility Grenades</b> (1 smoke, 1 stun) and ${LK('eq:lad', 'Ladders')}. The NPOs get no equipment. The players set up all their equipment before the NPOs.`,
-    ) + R('Ladder:', 'in this example a climb with a ladder counts as 1" in total. The Sergeant will use it to reach the upper floor of ruin D.'),
+    ) + R('Ladder:', 'a climb with a ladder within control range all the way counts as 1" in total, however high it is. The Sergeant will use it to reach the upper floor of ruin D.'),
   f: () => fo([8.7, 3.8], 16, { yaw: -0.6, p: 0.8 }),
 });
 st({
@@ -609,7 +530,7 @@ st({
     put('r3', 12.6, 21.45);
     put('r4', 10.8, 21.45);
     pool(-2);
-    ply(0, 'S', 'Combat Doctrine: Assault', 'cd');
+    ply(0, 'S', 'Combat Doctrine: Assault');
   },
   b: () =>
     P('Roll-off: NPOs 4, players 3. The NPOs always take the initiative.') +
@@ -851,7 +772,7 @@ st({
     S.np.disc = [];
     cp(0, 1);
     cp(0, -1);
-    ply(0, 'S', 'And They Shall Know No Fear', 'atsk');
+    ply(0, 'S', 'And They Shall Know No Fear');
     put('r7', 16.0, 21.45);
     note('eq:smk', 'D3 in the Ready step: 1. The marker is removed after the first activation of TP 3.');
   },
@@ -887,7 +808,7 @@ st({
     dmg('t3', 7);
     mv('grn', [[13.0, 7.0]], { max: 2 });
     cp(0, -1);
-    ply(0, 'F', 'Wrath of Vengeance', 'wov');
+    ply(0, 'F', 'Wrath of Vengeance');
     S.np.disc.push(4, 9, 12, 1);
     put('r8', 8.0, 21.45);
     note('op:grn', 'Counteracted with Wrath of Vengeance: shot Termagant T3, then stepped back 1.2".');

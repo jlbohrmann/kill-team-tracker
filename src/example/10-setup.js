@@ -74,6 +74,23 @@ st({
   f: { all: 1, d: 36, yaw: 0, p: 1.2 },
 });
 st({
+  h: 'Initiative and drop zones',
+  fn: () => {
+    S.ini = AOD;
+  },
+  b: () =>
+    P('Roll-off: Angels of Death 5, Plague Marines 2. The Angels of Death win, take the initiative and choose the left drop zone.') +
+    DI([
+      ['Angels of Death', 'n5'],
+      ['Plague Marines', 'f2'],
+    ]) +
+    R(
+      'Approved Ops 2025:',
+      'the player without the initiative takes the other drop zone and gets the <b>Re-roll</b> initiative card. The Plague Marines keep it for later.',
+    ),
+  f: { all: 1, d: 40, yaw: 0, p: 1.0 },
+});
+st({
   h: 'The two kill teams',
   fn: () => {
     S.ops.forEach(o => {
@@ -100,7 +117,7 @@ st({
     });
   },
   b: () =>
-    P('Both players field six operatives, shown here next to the board. Tap one to see its datacard.') +
+    P('Now that the drop zones are known, both players select their operatives in secret and reveal them together: six each, shown here next to the board. Tap one to see its datacard.') +
     P(
       `<b style="color:${SIDET(0)}">Angels of Death:</b> ` +
         ['sgt', 'grn', 'snp', 'hvy', 'gun', 'war'].map(id => LK('op:' + id, DC[id].n)).join(', ') +
@@ -128,26 +145,9 @@ st({
   f: { all: 1, d: 42, yaw: 0, p: 1.0 },
 });
 st({
-  h: 'Initiative and drop zones',
-  fn: () => {
-    S.ini = AOD;
-  },
-  b: () =>
-    P('Roll-off: Angels of Death 5, Plague Marines 2. The Angels of Death win, take the initiative and choose the left drop zone.') +
-    DI([
-      ['Angels of Death', 'n5'],
-      ['Plague Marines', 'f2'],
-    ]) +
-    R(
-      'Approved Ops 2025:',
-      'the player without the initiative gets the <b>Re-roll</b> initiative card. The Plague Marines keep it for later.',
-    ),
-  f: { all: 1, d: 40, yaw: 0, p: 1.0 },
-});
-st({
   h: 'Secret choices',
   b: () =>
-    P('Both players now choose in secret and reveal together. Each starts with <b>2CP</b>.') +
+    P('The equipment is selected in secret too and revealed together. Each player starts with <b>2CP</b>, then picks a Tac Op, which stays secret.') +
     P(
       `<b style="color:${SIDET(0)}">Angels of Death equipment:</b> Purity Seals and Tilting Shields (faction), Explosive Grenades (1 frag, 1 krak) and a Portable Barricade (universal).`,
     ) +
@@ -172,7 +172,7 @@ st({
   },
   b: () =>
     P(
-      'Equipment that goes on the battlefield is set up alternately, one option at a time, starting with the player who has the initiative.',
+      'Equipment that goes on the battlefield is set up alternately, one <b>item</b> at a time (not one option), starting with the player who has the initiative.',
     ) +
     P(`The Angels of Death place their ${LK('eq:pbar', 'Portable Barricade')} south of their ${LK('mk:g', 'grey marker')}.`) +
     R(
@@ -212,7 +212,7 @@ st({
   },
   b: () =>
     P(
-      `The Angels of Death have nothing more to place (grenades, seals and shields are not set up), so the Plague Marines place their last option: two ${LK('eq:lad1', 'Ladders')}, one against ruin ${LK('tr:D', 'D')}, one against ruin ${LK('tr:C', 'C')}.`,
+      `The Angels of Death have nothing more to place (grenades, seals and shields are not set up), so the Plague Marines place their two ${LK('eq:lad1', 'Ladders')} one after the other: one against ruin ${LK('tr:D', 'D')}, one against ruin ${LK('tr:C', 'C')}.`,
     ) +
     R(
       'Placement:',

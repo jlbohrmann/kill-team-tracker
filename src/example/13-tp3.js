@@ -10,17 +10,21 @@ st({
     cp(0, 2);
     readyAll();
     cp(1, -1);
-    ply(1, 'S', 'Lumbering Death', 'lum');
-    ply(0, 'S', 'Combat Doctrine: Assault', 'cd');
+    ply(1, 'S', 'Lumbering Death');
+    ply(0, 'S', 'Combat Doctrine: Assault');
   },
   b: () =>
     P(
-      'Initiative roll: Angels of Death 5, Plague Marines 3. Now the Plague Marines play their <b>Re-roll</b> initiative card: they roll their die again and get a 6. Plague Marines take the initiative.',
+      'Initiative roll: Angels of Death 5, Plague Marines 3. Now the Plague Marines play their <b>Re-roll</b> initiative card: they roll their die again and get a 6.',
     ) +
     DI([
       ['Angels of Death', 'n5'],
       ['Plague Marines', 'r3>c6'],
     ]) +
+    R(
+      'Why no answer?',
+      'the Angels of Death could play their ±2 card: 5 becomes 7. They pass: without the initiative they gain 2CP instead of 1, and their Sniper can wait until all Plague Marines are expended. The Plague Marines take the initiative, the Angels of Death gain the ±3 card as the loser.',
+    ) +
     UL([
       'Ready: Plague Marines +1CP (2), Angels of Death +2CP (6).',
       '<b>Plague Marines: Lumbering Death (1CP).</b> Their weapons gain <b>Ceaseless</b> (re-roll any dice showing one chosen result) when the operative has moved no more than 3" in its activation, and always when striking back.',
@@ -373,7 +377,7 @@ st({
     act('snp', 'C');
     shot('snp', 'cha', 'Executioner');
     cp(0, -1);
-    ply(0, 'F', 'Command Re-roll', 'crr');
+    ply(0, 'F', 'Command Re-roll');
     dmg('cha', 2);
     ex('snp');
     note('tr:I', 'Light rubble between the sniper and the Champion: Light terrain never obscures, so no Optics was needed.');

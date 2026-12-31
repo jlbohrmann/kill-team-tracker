@@ -10,11 +10,11 @@ st({
     cp(0, 2);
     readyAll();
     cp(0, -1);
-    ply(0, 'S', 'Combat Doctrine: Devastator', 'cd');
+    ply(0, 'S', 'Combat Doctrine: Devastator');
   },
   b: () =>
     P(
-      'Initiative roll: Plague Marines 4, Angels of Death 2. Plague Marines take the initiative. Ready: Plague Marines 2CP, Angels of Death 7CP.',
+      'Initiative roll: Plague Marines 4, Angels of Death 2. The Angels of Death hold the ±2 and ±3 cards and could still win with 4 or 5, but they want to answer last: the banner is decided by who stands there at the end. The Plague Marines take the initiative. Ready: Plague Marines 2CP, Angels of Death 7CP.',
     ) +
     DI([
       ['Plague Marines', 'n4'],

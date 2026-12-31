@@ -7,7 +7,7 @@ let CH = [];
    scenario(id, d) starts a new one; the step files that follow it add their steps to it.
    d: n (name in the list), mode (tracker game mode), lay (map), side, ops [id, side, short name, x, y, z, extra],
    mk (markers), fac (faction rules per side), mkd (marker texts), mkInfo (mission text in the marker pop-up),
-   ctl (control value of an operative), legend (keys of the tokens to explain), sb (score card line for a side without VP/CP), cp (starting CP). */
+   ctl (control value of an operative), ctlx (what changes the total of a side at a marker: [[name, value]]), ctlOn (1 = the label of a marker shows the totals), teams, nm, ops2 (for the tappable words), legend (keys of the tokens to explain), sb (score card line for a side without VP/CP), cp (starting CP). */
 const SCN = {},
   SCNL = [];
 let SC = null,
@@ -287,7 +287,7 @@ function dmg(id, n) {
   o.w = Math.max(0, o.w - n);
   if (!o.w) {
     o.inc = true;
-    S.kills[1 - o.s]++;
+    if (o.s < 2) S.kills[1 - o.s]++;
   }
   return o.w;
 }
@@ -312,8 +312,9 @@ function gt(id, n) {
 function vp(s, n) {
   S.vp[s] += n;
 }
-function ply(s, t, n, k) {
-  (S.ply = S.ply || [[], []])[s].push({ t, n, k, nw: 1 });
+/* a ploy is used: s = side, t = S or F, n = its name as in the tracker, with the selected option after a colon */
+function ply(s, t, n) {
+  (S.ply = S.ply || [[], []])[s].push({ t, n, k: n.split(':')[0], nw: 1 });
 }
 function cp(s, n) {
   S.cp[s] += n;
@@ -332,6 +333,41 @@ function sec(m, s) {
 }
 function mkf(m, k, v) {
   (S.mks[m] = S.mks[m] || {})[k] = v;
+}
+/* the marker leaves the killzone */
+function unmk(m) {
+  S.mk = S.mk.filter(x => x.id !== m);
+}
+/* who controls a marker, always worked out from the positions, never typed in: for each side { l: [[operative, value, note]], x: [[name, value]], t: total } */
+function control(m, S) {
+  const sum = l => l.reduce((a, x) => a + x[1], 0);
+  return SIDE.map((_, s) => {
+    const l = S.ops
+        .filter(o => o.s === s && !o.inc && !o.off && (o.z || 0) < 1 && Math.hypot(o.x - m.x, o.y - m.y) <= 1 + RR(o) + BR + 0.05)
+        .map(o => [o].concat(SC.ctl(o))),
+      x = SC.ctlx ? SC.ctlx(m, s, S, l) : [];
+    return { l, x, t: sum(l) + sum(x) };
+  });
+}
+/* index of the side that controls it, -1 = nobody */
+const holds = c => {
+  const b = Math.max(...c.map(x => x.t));
+  return b > 0 && c.filter(x => x.t === b).length === 1 ? c.findIndex(x => x.t === b) : -1;
+};
+/* the sum in words, one line for each side */
+const ctlList = c =>
+  UL(
+    c
+      .map((x, s) => [x, s])
+      .filter(([x]) => x.l.length)
+      .map(([x, s]) => `${SIDE[s].n}: ${x.l.map(([o, v, t]) => `${LK('op:' + o.id, o.n)} ${v}${t ? ` (${t})` : ''}`).join(' + ')}${x.x.map(([n, v]) => ` ${v < 0 ? '−' + -v : '+' + v} (${n})`).join('')} = <b>${x.t}</b>`),
+  );
+/* box for the text of a step: who controls marker m */
+function CT(m, h) {
+  const k = S.mk.find(x => x.id === m),
+    c = control(k, S),
+    w = holds(c);
+  return `<div class="kx-rule"><b>Who controls ${LK('mk:' + m, k.lb)}?</b>${ctlList(c)}<b>${w < 0 ? 'Nobody controls it.' : SIDE[w].n.split(' + ')[0] + (/s$/.test(SIDE[w].n.split(' + ')[0]) ? ' control it.' : ' controls it.')}</b>${h ? ' ' + h : ''}</div>`;
 }
 function ring(x, y, r, l, c, top) {
   S.ov.push({ k: 'rg', x, y, r, l, c, top });

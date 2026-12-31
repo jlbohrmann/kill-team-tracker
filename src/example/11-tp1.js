@@ -19,8 +19,8 @@ st({
     ]) +
     P('Ready step: each player gains 1CP (now 3CP each). All operatives are ready.') +
     R(
-      'Primary Op:',
-      'each player also picks a Primary Op in secret. Angels of Death choose the Crit Op, Plague Marines the Kill Op. At the end, the Primary Op scores half its VP again.',
+      'Initiative cards:',
+      'the Plague Marines are losing the roll-off and could play their Re-roll card. They keep it. The <b>loser of the roll-off</b> gains the card with the number of the Turning Point: the Plague Marines get the ±1 card, which can change a later roll by 1.',
     ),
   f: { all: 1, d: 36 },
 });
@@ -30,8 +30,8 @@ st({
   fn: () => {
     cp(0, -1);
     cp(1, -1);
-    ply(0, 'S', 'Combat Doctrine: Devastator', 'cd');
-    ply(1, 'S', 'Cloud of Flies', 'cof');
+    ply(0, 'S', 'Combat Doctrine: Devastator');
+    ply(1, 'S', 'Cloud of Flies');
     eqAdd({ id: 'flies', t: 'flies', x: 21.4, y: 11.0 });
     ring(21.4, 11.0, around(1), '1"', '#a6c25b');
     note(
@@ -40,8 +40,9 @@ st({
     );
   },
   b: () =>
-    P('Starting with the initiative, the players alternate using Strategy Ploys or passing:') +
+    P('Starting with the initiative, the players alternate using a <b>Strategic Gambit</b> or passing. Strategy Ploys are the most common ones:') +
     UL([
+      '<b>Primary Op:</b> in TP 1 each player selects one of the three ops in secret. The Angels of Death choose the Crit Op, the Plague Marines the Kill Op. At the end it scores half its VP again.',
       '<b>Angels of Death: Combat Doctrine (1CP), Devastator.</b> Until the end of the TP, their weapons gain <b>Balanced</b> (re-roll one attack dice) when shooting at targets more than 6" away.',
       `<b>Plague Marines: Cloud of Flies (1CP).</b> They place the ${LK('eq:flies', 'Cloud of Flies marker')}. A Plague Marine wholly within 1" of it is obscured against shooters more than 3" away.`,
       'Both pass in turn, so the Gambit step ends. CP: 2 each.',

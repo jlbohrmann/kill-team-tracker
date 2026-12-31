@@ -1,6 +1,6 @@
 /* example/20-compile: Builds the states from the steps; pop-ups */
 /* order in the list: Preliminary Ops, Approved Ops by year, then the games against NPOs (the files are in the order they build on each other) */
-const SCNO = ['prelim', 'ao24', 'pvp', 'ao26', 'pve', 'njo'];
+const SCNO = ['prelim', 'ao24', 'pvp', 'ao26', 'pve', 'njo', 'nvs', 'nvsamb'];
 SCNL.sort((a, b) => SCNO.indexOf(a) - SCNO.indexOf(b));
 useScn(SCNL[0]);
 /* ---------- compile all steps into states ---------- */
@@ -33,12 +33,16 @@ KX.chapters = () => CH.map(([i, n]) => [i, i + 1 + '. ' + n]);
 const facHtml = s => `<ul class="rl">${FAC[s].map(([a, b]) => `<li><b>${a}:</b> ${b}</li>`).join('')}</ul>`;
 KX.info = function (sel, S, i) {
   const nt = S.notes[sel.k + ':' + sel.id];
+  if (sel.k === 'rl') {
+    const e = KT_UI.rule(sel.id, exCtx());
+    if (!e) return '';
+    const own = [0, 1].map(s => ((S.ply && S.ply[s]) || []).filter(p => p.k === sel.id).map(p => `${SIDE[s].n}: ${esc(p.n)}`)).flat();
+    return `<h4>${esc(e.t)}</h4><div class="st">${e.s}</div>${own.length ? `<div class="now">Used in this Turning Point: ${own.join(' · ')}</div>` : ''}${e.h}`;
+  }
   if (sel.k === 'xw') {
     exwIndex();
     const e = EXWI[sel.id];
-    if (!e) return '';
-    const own = [0, 1].map(s => ((S.ply && S.ply[s]) || []).filter(p => p.k === sel.id).map(p => `${SIDE[s].n}: ${esc(p.n)}`)).flat();
-    return `<h4>${esc(e[0].split('|')[0].replace(/\[Gg\]renades\?/, 'Grenades'))}</h4><div class="st">${e[2]}</div>${own.length ? `<div class="now">Used in this Turning Point: ${own.join(' · ')}</div>` : ''}<p>${e[3]}</p>`;
+    return e ? `<h4>${esc(e[0].split('|')[0].replace(/\[(\w)\w\]/g, '$1').replace('?', ''))}</h4><div class="st">${e[2]}</div><p>${e[3]}</p>` : '';
   }
   if (sel.k === 'door') {
     const d = DOORS[+sel.id];
@@ -86,15 +90,14 @@ KX.info = function (sel, S, i) {
   }
   if (sel.k === 'mk') {
     const m = S.mk.find(x => x.id === sel.id);
+    if (!m) return '';
     const d = MKD[m.c];
     const s = S.mks[m.id] || {};
-    const ctl = [0, 1].map(sd =>
-      S.ops
-        .filter(o => o.s === sd && !o.inc && !o.off && Math.hypot(o.x - m.x, o.y - m.y) <= 1 + RR(o) + 0.79 + 0.05)
-        .reduce((a, o) => a + SC.ctl(o), 0),
-    );
-    const who = ctl[0] > ctl[1] ? SIDE[0].n : ctl[1] > ctl[0] ? SIDE[1].n : ctl[0] ? 'contested, nobody' : 'nobody';
-    return `<h4>${d[0]}</h4><div class="st">Objective marker · controlled by ${who} (APL ${ctl[0]} : ${ctl[1]})${s.sec != null ? ' · ' + 'secured by' + ' ' + SIDE[s.sec].n : ''}${s.cl ? ' · ' + 'cleared' : ''}${s.sw ? ' · ' + 'swept' : ''}</div>${nt ? `<div class="now">${nt}</div>` : ''}<p>${d[1]}</p>${SC.mkInfo ? SC.mkInfo(m, s) : ''}`;
+    const c = control(m, S),
+      w = holds(c),
+      ctl = c.map(x => x.t),
+      who = w >= 0 ? SIDE[w].n : ctl.some(v => v > 0) ? 'nobody, it is contested' : 'nobody';
+    return `<h4>${d[0]}</h4><div class="st">Objective marker · controlled by ${who} (total APL ${ctl.join(' : ')})${s.sec != null ? ' · ' + 'secured by' + ' ' + SIDE[s.sec].n : ''}${s.cl ? ' · ' + 'cleared' : ''}${s.sw ? ' · ' + 'swept' : ''}</div>${nt ? `<div class="now">${nt}</div>` : ''}<p>${d[1]}</p>${c.some(x => x.l.length) ? `<h5>Who contests it</h5>${ctlList(c)}` : ''}${SC.mkInfo ? SC.mkInfo(m, s) : ''}`;
   }
   if (sel.k === 'eq') {
     const e = S.eq.find(x => x.id === sel.id);

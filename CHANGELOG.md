@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v77 (2026-12-31)
+- Artifact version: `1798757111-a1fc`
+- Artifact SHA-256: `ccd6b7778756eaf4…`
+- Two new example missions, Sanctifiers vs Plague Marines, both about objective markers: Nemesis Ops 04 Fracture Defences (placing and removing markers, Nemesis, reserve) and Adversary Ops Decaying Generatorium (Siphon Power, the Ambull as a third side, carried markers), offered in the Menu and the tutorial for the selected mission. The six older examples take datacards and rule texts from the tracker and follow the current rules; tap a marker to see who contests it
+
 ## v76 (2026-12-31)
 - Artifact version: `1798753068-4b3f`
 - Artifact SHA-256: `f0dd0b9fe87b8110…`

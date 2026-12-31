@@ -161,8 +161,7 @@ function setWhy() {
 function renderMenu() {
   const T = tutS(),
     md = ML(S.cfg.mode),
-    ex = md !== 'nvs',
-    h = `<b>New to ${nem() ? 'this mode' : 'Kill Team'}?</b><p>The tutorial explains setup and sequence from start to finish${ex ? `, the example game shows a ${md === 'njo' ? 'whole mission' : 'full match'}` : ''}.</p><button data-a="tut-open" data-v="0">Start tutorial</button>${T.i ? `<button data-a="tut-open" data-v="${T.i}">Continue tutorial (chapter ${T.i + 1})</button>` : ''}${ex ? `<button data-ex="open" data-scn="${md === 'njo' ? 'njo' : exScn(S.cfg.mode, S.cfg.pack)}">▶ Example game</button>` : ''}`,
+    h = `<b>New to ${nem() ? 'this mode' : 'Kill Team'}?</b><p>The tutorial explains setup and sequence from start to finish, the example game shows a ${/^n/.test(md) ? 'whole mission' : 'full match'}.</p><button data-a="tut-open" data-v="0">Start tutorial</button>${T.i ? `<button data-a="tut-open" data-v="${T.i}">Continue tutorial (chapter ${T.i + 1})</button>` : ''}<button data-ex="open" data-scn="${exScn(S.cfg.mode, S.cfg.pack)}">▶ Example game</button>`,
     el = $('mn-new');
   if (renderMenu.h !== h) el.innerHTML = renderMenu.h = h;
   $('mn-game').hidden = !g();

@@ -33,7 +33,7 @@ const CSS = `#kx{position:fixed;inset:0;z-index:9999;background:var(--well);colo
 #kx .kx-body{flex:1;overflow:auto;min-height:0}
 #kx .kx-sb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding:8px 10px;border-bottom:1px solid var(--line)}
 #kx .kx-sb .pl{padding:8px 10px;gap:2px 10px;background:var(--pan2)}#kx .kx-sb .pl .nm{font-size:18px;grid-column:1/-1}#kx .kx-sb .pl .tm{grid-column:1/-1;font-size:13px;min-height:1.3em}#kx .kx-sb .pl .big{font-size:30px}#kx .kx-sb .pl .vpb{grid-row:3;grid-column:1;text-align:left}#kx .kx-sb .pl .cpv{grid-row:3;grid-column:3}
-#kx .kx-npo{grid-column:1/-1;font-size:14px;line-height:1.35}
+#kx .kx-sb .kx-3rd{grid-column:1/-1}#kx .kx-npo{grid-column:1/-1;font-size:14px;line-height:1.35}
 #kx .kx-ops{padding:4px 14px 14px;border-top:1px solid var(--line)}#kx .kx-ops h3{margin:12px 0 6px;font-family:var(--hd);font-size:20px}
 #kx .ol{cursor:pointer}#kx .ols{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-height:44px;padding:4px 10px}#kx .ols>b{flex:1 1 130px;min-width:130px;font-weight:600;line-height:1.2;overflow-wrap:anywhere}#kx .ol.x>.ols{opacity:.75}#kx .ol.dead>.ols{opacity:.75;filter:grayscale(1)}#kx .ol .hpr{flex:0 0 auto;margin-left:auto}#kx .ol .hpr .hp{flex:none;width:74px;min-width:0}
 #kx .kx-sh{font:700 12px/1 var(--hd);border:1px solid var(--line);border-radius:4px;padding:3px 5px;color:var(--mut)}
@@ -357,17 +357,17 @@ function opRow(o) {
   return `<div class="ol${o.inc ? ' dead' : o.exp ? ' x' : ''}" style="--c:${SIDE[o.s].c}" data-op="${o.id}"><div class="ols">${o.inc ? '' : KT_UI.ordSym(o.ord)}<b>${esc(o.n)}</b><span class="kx-sh" title="Name on the map">${esc(o.sh)}</span>${st ? `<span class="sm mut">${st}</span>` : ''}<div class="hpr">${KT_UI.hpBar(o)}${o.inc ? '' : KT_UI.tokBar(o.tok || [], PKT)}</div>${o.inc ? '' : fxOf(o)}</div></div>`;
 }
 /* effects that are no tokens in the tracker either: changes to the APL */
-const FXC = { apl: ['R', 'Rule in effect', 'APL +1'], stun: ['W', 'Stun', 'APL −1', 1] };
+const FXC = { apl: ['R', 'Rule in effect', 'APL +1'], stun: ['W', 'Stun', 'APL −1', 1], ince: ['A', 'Incentivise', 'APL +1'], nurg: ['S', 'Nurglings', 'APL −1', 1] };
 const fxOf = o => (o.tok || []).filter(t => FXC[t]).map(t => KT_UI.chip(...FXC[t].concat(FXC[t].length < 4 ? [0] : []), PKT(t))).join('');
 /* score card of a side, as in the tracker */
 function plCard(s) {
   const S = ST[cur],
     d = SIDE[s],
     ply = (S.ply && S.ply[s]) || [];
-  return `<div class="pl" style="--c:${d.c}"><div class="nm">${d.n}</div><div class="tm">${d.npo ? 'No player' : 'Player ' + (s + 1)} ${S.ini === s ? '<span class="ini">Initiative</span>' : ''}</div>${
+  return `<div class="pl${s === 2 ? ' kx-3rd' : ''}" style="--c:${d.c}"><div class="nm">${d.n}</div><div class="tm">${d.npo ? 'No player' : 'Player ' + (s + 1)} ${S.ini === s ? '<span class="ini">Initiative</span>' : ''}</div>${
     d.npo ? `<div class="kx-npo">${S.sb[s] || '&nbsp;'}</div>` : `<div class="big vpb">${S.vp[s]}<small>VP</small></div><div class="big cpv">${S.cp[s]}<small>CP</small></div>`
   }<div class="kx-ply">${FAC[s] && FAC[s].length ? `<button type="button" class="tk kx-fr" data-pk="fac:${s}">📜 ${d.npo ? 'NPO rules' : 'Faction rules'}</button>` : ''}${ply
-    .map(p => `<button type="button" class="fxc kx-pc${p.nw ? ' nw' : ''}" style="--s:${KT_UI.col(p.t)}" data-pk="xw:${p.k}">${KT_UI.srcB(p.t)}<span>${esc(p.n)}</span></button>`)
+    .map(p => `<button type="button" class="fxc kx-pc${p.nw ? ' nw' : ''}" style="--s:${KT_UI.col(p.t)}" data-pk="rl:${esc(p.k)}">${KT_UI.srcB(p.t)}<span>${esc(p.n)}</span></button>`)
     .join('')}</div></div>`;
 }
 /* names of ploys, faction rules, abilities and equipment in the text look like the badges of the tracker: the first time in each step, later as usual tappable words */
@@ -399,9 +399,9 @@ const GLY = { '●●': 'g2', '●○': 'g1', '○○': 'g0', '✠': 'orator', '
 const symHtml = h => h.replace(/ \([▲✷]\)/g, '').replace(/●●|●○|○○|[✠♨≈✚☣♦]/g, c => `<span class="kx-lt" style="color:${KT_UI.tok(GLY[c]).D.col}">${KT_UI.tokInfo(GLY[c]).svg}</span>`);
 function renderSide() {
   const S = ST[cur];
-  $x('kx-sb').innerHTML = [0, 1].map(plCard).join('');
-  $x('kx-ops').innerHTML = [0, 1]
-    .map(s => {
+  $x('kx-sb').innerHTML = SIDE.map((_, s) => plCard(s)).join('');
+  $x('kx-ops').innerHTML = SIDE
+    .map((_, s) => {
       const l = S.ops.filter(o => o.s === s && !(o.res && o.off));
       return l.length ? `<h3 style="color:${SIDET(s)}">${SIDE[s].n} <span class="sm mut">${l.filter(o => !o.inc).length}/${S.ops.filter(o => o.s === s).length}</span></h3>${l.map(opRow).join('')}` : '';
     })
@@ -413,7 +413,7 @@ function renderSide() {
         .filter(p => p.nw)
         .map(
           p =>
-            `<a href="#" onclick="return false" class="kx-plyb ${p.t}" data-pk="xw:${p.k}" style="--c:${SIDE[s].c}"><span class="cat-t">${p.t === 'S' ? 'Strategy Ploy' : 'Firefight Ploy'}</span> ${esc(p.n)} <small>${SIDE[s].n} · tap for rules</small></a>`,
+            `<a href="#" onclick="return false" class="kx-plyb ${p.t}" data-pk="rl:${esc(p.k)}" style="--c:${SIDE[s].c}"><span class="cat-t">${p.t === 'S' ? 'Strategy Ploy' : 'Firefight Ploy'}</span> ${esc(p.n)} <small>${SIDE[s].n} · tap for rules</small></a>`,
         ),
     )
     .join('');

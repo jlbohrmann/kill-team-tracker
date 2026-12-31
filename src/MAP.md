@@ -20,7 +20,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | data/sources.js | 112 | where the rules come from: version and link of every official document, second full text, date of the last check (for the monthly check, not shown). The only place with such links |
 | core/register.js | 79 | addTeam and addPack: everything about a kill team or a mission pack comes from one file (src/teams, src/packs) and goes into the tables of the engine |
 | data/teams.js | 66 | The table TD (operatives, weapons, ploys, equipment), filled by src/teams, and the weapon rule parser |
-| data/packs.js | 160 | Approved Ops packs (Crit/Tac/Kill Ops), Core Book missions, NPO cards, universal equipment, basic actions |
+| data/packs.js | 162 | Approved Ops packs (Crit/Tac/Kill Ops), Core Book missions, NPO cards, universal equipment, basic actions |
 | data/terrain-traits.js | 22 | KZ registry (filled by src/killzones/*) and terrain traits |
 | core/state.js | 115 | State S, save/load, undo history, helpers |
 | core/history.js | 161 | Undo (every step of the game) and redo (last 15 steps) |
@@ -92,7 +92,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | ui/npo-loadouts.js | 104 | Weapons of the NPOs: which datacard allows what (lo in NPOW, table NLO), how many of them can have a special weapon, the choice in the setup and for reinforcements |
 | ui/team-list.js | 48 | List of the kill teams in the setup: teams by faction, filter, favourites, labels Classified and Legacy |
 | ui/pick-list.js | 71 | Fold-out list that looks like a drop-down menu but has an i on every row (game mode, mission pack, mission, Crit Op, Tac Op, Nemesis, rules of a kill team ...), and the texts behind these i |
-| ui/setup.js | 225 | Setup screen and master render |
+| ui/setup.js | 224 | Setup screen and master render |
 | core/events.js | 716 | Click and input handling |
 | dice/roller.js | 1516 | Dice roller: attack, defence, damage |
 | dice/reroll.js | 285 | Re-rolls only through a rule that allows them: finds the available rules and the pop-up to choose one |
@@ -105,7 +105,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | ui/setup-split.js | 230 | Selection of the kill teams: one section per player, behind a cover when it is secret; what is still missing |
 | ui/placing.js | 206 | Placing equipment, markers, tokens and operatives on the map: panel under the map, prompts at the right moment, lists in the Killzone tab. |
 | ui/late-selection.js | 202 | Operative selection after the drop zones; faction rules pop-up, datacards |
-| ui/example-look.js | 67 | What the example missions take from the tracker, so that both always look alike: orders, health bars, tokens, effects, weapon tables, dice, colours of the kinds of rules |
+| ui/example-look.js | 124 | What the example missions take from the tracker, so that both always look alike: orders, health bars, tokens, effects, weapon tables, dice, colours of the kinds of rules |
 | packs/prelim.js | 83 | Preliminary Ops of the Core Book, with Secure, Loot and Transmission that every pack uses; the pack behind the Joint Ops |
 | packs/ao24.js | 98 | Approved Ops 2024: short texts of the ops; mission action and VP are entered by hand |
 | packs/ao25.js | 663 | Approved Ops 2025: Crit Ops and Tac Ops, their full text and what the app does with them |
@@ -162,20 +162,22 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | teams/inquisitorial-agent.js | 423 | Inquisitorial Agents: datacards, ploys, equipment; requisitioned operatives of other kill teams, Quarry, Absolute Authority, Inquisitorial Tomes, Scry, Chasten |
 | core/boot.js | 39 | Start-up |
 | killzones/volkus.js | 56 | name, rules and actions, then every official map (one line per map). |
-| example/01-reference.js | 146 | Helpers, Chapter Tactics, tappable ploys and equipment of the example game |
-| example/02-map.js | 436 | Killzone data, terrain geometry, camera, drawing helpers |
-| example/03-draw.js | 497 | Drawing of the example map, operatives, markers |
+| example/01-reference.js | 87 | Helpers, Chapter Tactics, tappable ploys and equipment of the example game |
+| example/02-map.js | 437 | Killzone data, terrain geometry, camera, drawing helpers |
+| example/03-draw.js | 502 | Drawing of the example map, operatives, markers |
 | example/04-ui.js | 492 | Example game window: CSS, buttons, score cards |
-| example/05-data.js | 266 | Datacards, faction rules, equipment, terrain and marker texts |
-| example/06-commands.js | 400 | Commands used by the steps: mv, shot, dmg, vp, cp, ply, st ... |
+| example/05-data.js | 93 | Datacards, faction rules, equipment, terrain and marker texts |
+| example/06-commands.js | 436 | Commands used by the steps: mv, shot, dmg, vp, cp, ply, st ... |
 | example/10-setup.js | 301 | Steps: setup |
-| example/11-tp1.js | 313 | Steps: Turning Point 1 |
+| example/11-tp1.js | 314 | Steps: Turning Point 1 |
 | example/12-tp2.js | 424 | Steps: Turning Point 2 |
-| example/13-tp3.js | 414 | Steps: Turning Point 3 |
+| example/13-tp3.js | 418 | Steps: Turning Point 3 |
 | example/14-tp4.js | 268 | Steps: Turning Point 4 and result |
-| example/30-coop.js | 744 | Core Book Joint Ops (co-op/solo against NPOs): mission Breach, Angels of Death vs NPOs |
-| example/40-nemesis.js | 954 | Nemesis Dossier Joint Ops: mission 01 Erosion of Power on Volkus, |
-| example/50-ao24.js | 910 | Approved Ops 2024: Angels of Death vs Goremongers, Crit Op Loot, Volkus map 1 of 2024 |
-| example/60-ao26.js | 583 | Approved Ops 2026: Sanctifiers vs Plague Marines, Crit Op Sacred Ground, Volkus map 1 of 2026 |
-| example/70-prelim.js | 1250 | Preliminary Ops (Core Book): Sanctifiers vs Goremongers, Crit Op Transmission, on Volkus map 2 of 2025 |
-| example/20-compile.js | 106 | Builds the states from the steps; pop-ups |
+| example/30-coop.js | 650 | Core Book Joint Ops (co-op/solo against NPOs): mission Breach, Angels of Death vs NPOs |
+| example/40-nemesis.js | 875 | Nemesis Dossier Joint Ops: mission 01 Erosion of Power on Volkus, |
+| example/50-ao24.js | 779 | Approved Ops 2024: Angels of Death vs Goremongers, Crit Op Loot, Volkus map 1 of 2024 |
+| example/60-ao26.js | 542 | Approved Ops 2026: Sanctifiers vs Plague Marines, Crit Op Sacred Ground, Volkus map 1 of 2026 |
+| example/70-prelim.js | 1213 | Preliminary Ops (Core Book): Sanctifiers vs Goremongers, Crit Op Transmission, on Volkus map 2 of 2025 |
+| example/80-fracture.js | 1100 | Nemesis Ops, mission 04 Fracture Defences on Volkus: Sanctifiers + Penitent Engine against Plague Marines + Foetid Bloat-Drone. |
+| example/90-generatorium.js | 1138 | Adversary Ops, mission 02 Decaying Generatorium (Ambull mission pack) on Volkus: Sanctifiers against Plague Marines, the Ambull and its Borewyrms attack both. |
+| example/20-compile.js | 109 | Builds the states from the steps; pop-ups |
