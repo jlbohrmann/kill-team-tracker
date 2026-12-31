@@ -90,3 +90,28 @@ const pendH = E => ({
   pend: (p, i) => (E[p.tq] ? E[p.tq].h(p, (v, t, c) => `<button class="${c || ''}" data-a="f:pend" data-i="${i}" data-v="${v}">${t}</button>`) : ''),
   pendDo: (p, t) => (E[p.tq] ? (E[p.tq].do(p, t.dataset.v), true) : false),
 });
+/* the results of the attack dice of this side that are fails */
+const failVals = side => {
+  const R = D().res || {};
+  return (side ? R.b : R.a || []).filter(x => !x.auto && !x.off && cls(x.v, effHit(side).h, rl(side ? D().dw : D().aw, 'leth')) === 'f').map(x => x.v);
+};
+/* the operative of player s in the attack going on, for conditions of MOM (at: 'kill') */
+const atkOp = s => dOp(D().as === s ? 0 : 1);
+/* yes or no: a question of its own in G.pend; E = pendH entry made with ynH */
+const ynH = (t, yes, no, f) => ({
+  h: (p, b) => `<h3 style="color:${col(p.s)}">${esc(pname(p.s))}: ${esc(p.n)}${nib(p.n, p.s)}</h3><h4 class="ask">${esc(rTxt(t, p))}</h4><div class="row">${b('y', esc(rTxt(yes, p)), 'pri')}${b('n', esc(rTxt(no, p)))}</div>`,
+  do: (p, v) => f(p, v === 'y'),
+});
+const tmAskQ = (s, tq, n, x) => abPend('tm', s, n, '', Object.assign({ tq }, x));
+/* an activation of its own that interrupts the activation of an enemy operative (Execution Order): x has to shoot or fight that operative first, otherwise it is cancelled (rvAmbEnd, teams/raveners) */
+function ambAct(s, x, n) {
+  const G = g(),
+    a = G.act,
+    I = { act: a, dice: S.dice, pend: G.pend || [], s: a.s, id: a.id, bk: JSON.stringify(x), n };
+  G.pend = [];
+  G.act = null;
+  startAct(s, x.id, false, true);
+  if (G.act) G.act.amb = I;
+  S.dice = JSON.parse(JSON.stringify(S.dice || null));
+  Object.assign(D(), { res: null, fx: {}, dop: '' });
+}

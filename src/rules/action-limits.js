@@ -82,7 +82,7 @@ function wpWhy(a, o, x) {
   if (dkWpWhy(a, o, x)) return dkWpWhy(a, o, x);
   const tm = hook1('wpWhy', a, o, x);
   if (tm) return tm;
-  if (a.cr === 1 && !isWrth(x) && !grdNow(a)) return CRWHY;
+  if (a.cr === 1 && !isWrth(x) && !grdNow(a) && !hook1('shtCr', a, o)) return CRWHY;
   if (o.order === 'C' && !/\bSilent\b/.test(x[6] || '')) return 'Conceal order: only Silent weapons';
   const hv = !a.noHv && heavyOf(x[6]);
   if (hv) {

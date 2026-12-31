@@ -499,8 +499,8 @@ function rvAmbEnd() {
   if (!I.ok && t && !t.inc) {
     Object.keys(t).forEach(k => delete t[k]);
     Object.assign(t, JSON.parse(I.bk));
-    log(`${t.name}: Subterranean Ambush is cancelled, the rule was not used`);
-    toast('Subterranean Ambush cancelled: it did not shoot or fight that operative.');
+    log(`${t.name}: ${I.n || 'Subterranean Ambush'} is cancelled, the rule was not used`);
+    toast((I.n || 'Subterranean Ambush') + ' cancelled: it did not shoot or fight that operative.');
   } else if (t) {
     if (a.ca) t.ca = true;
     else {
