@@ -26,6 +26,11 @@ module.exports = ({ both }) => ({
     { rule: 'Achillan Eye', op: 'bccs', w: PB, with: ['bcap'], mode: 'shoot', role: 'att', c: { cover: 'light', near: 0 }, own: [{ rules: { saturate: 1 } }], choice: 1 },
     { rule: 'Gaze of the Omnissiah', op: 'bccs', w: PB, foeTok: { bcgz: 1 }, mode: 'shoot', role: 'att', c: { obscured: 1 }, own: [{ rules: { seekLight: 1 }, noObscured: 1 }] },
   ],
+  moves: {
+    more: Object.fromEntries(['bcap', 'bcbr', 'bccs', 'bcgs', 'bcte'].map(k => [k, [['Transfer Power', '1AP']]])),
+    absent: (x, n) => x.counter && n === 'Transfer Power',
+    times: () => ({ 'Network Override': 2 }),
+  },
   text: {},
   tokens: {},
   stories: H => {

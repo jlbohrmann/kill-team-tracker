@@ -26,6 +26,10 @@ module.exports = ({ both }) => ({
     { rule: 'Feast', op: 'gxcu', w: 'Bloodsucking proboscis', mode: 'fight', role: 'att', foeInjured: 1, own: [{ atk: 1, rules: { lethal: 5 } }] },
     { rule: 'Daemonic', op: 'gxgl', mode: 'shoot', role: 'def', foeRule: ['piercing', 'piercingCrits'], own: [{ noPiercing: 1 }], extra: 'ALWAYS' },
   ],
+  moves: {
+    slow: ['gxbl', 'gxfl', 'gxlu'],
+    slips: ['gxcu', 'gxey', 'gxsl'],
+  },
   text: {},
   tokens: {},
   stories: H => {

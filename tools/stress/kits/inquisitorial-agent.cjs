@@ -49,6 +49,16 @@ module.exports = ({ both }) => ({
     { rule: 'Psychic Null', op: 'iqsp', mode: 'shoot', role: 'def', extra: 'ALWAYS', foePsy: 1, own: [{ psyNull: 1 }] },
     ...both({ rule: 'Psychic Null', op: 'iqsi', w: 'Executioner greatblade', extra: 'ALWAYS', foePsy: 1, own: [{ psyNull: 1 }] }),
   ],
+  moves: {
+    handy: ['exma'],
+    handyU: { exma: ['Veriscant'] }, // the action with 1 less AP can also be this one
+    times: x => ({ 'Battle Comms': 2, Signal: x.op.k === 'iqsv' ? 2 : 1 }),
+    slips: ['nben'],
+    may: (x, k) => (x.op.k === 'nbca' && k === 'fb' ? 'no action within enemy control range' : undefined),
+    not: { 'Pistol Barrage': ['sht'] },
+    loud: ['Pistol Barrage'],
+    barrage: ['Pistol Barrage'],
+  },
   text: {},
   tokens: { 'Denounce token': 'Denounce', 'Tome-skull marker': 'Denunciation' },
   stories: H => {

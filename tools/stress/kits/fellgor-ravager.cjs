@@ -3,6 +3,10 @@ const AoD = 'angel-of-death',
   ME = 'fellgor-ravager',
   AP = 'Autopistol',
   CV = 'Cleaver';
+const count = (x, k) => x.done.filter(y => y === k).length;
+const savage = (x, k) => x.op.k === 'fgma' && !x.counter && k === 'fgt' && x.last === 'fgt' && count(x, 'fgt') === 1;
+const unc = (x, k) => x.used.includes('Uncompromising Attack') && /^(fgt|sht)$/.test(k) && !x.done.includes(k); // not a second one in the same activation
+
 module.exports = ({ both }) => ({
   name: 'Fellgor Ravagers',
   /* Frenzy: the first time it would be incapacitated it stays in play and gains the token */
@@ -28,6 +32,14 @@ module.exports = ({ both }) => ({
     { rule: 'Vicious Blows', op: 'fgva', w: 'Mancrusher', mode: 'fight', role: 'att', reroll: 'value' },
     { rule: 'Vicious Blows', note: 'retaliating', op: 'fgva', w: 'Mancrusher', mode: 'fight', role: 'def', reroll: 'none' },
   ],
+  moves: {
+    slow: ['fgma'],
+    loud: ['Cleaver Flurry', 'Sweeping Blow'],
+    two: (x, k) => (x.op.k === 'fggo' && k === 'fgt' ? 2 : 1),
+    /* Savage: a free Fight right after the first one; Uncompromising Attack: a free Fight and a free Shoot */
+    may: (x, k) => (savage(x, k) || (!x.counter && unc(x, k) && !(k === 'sht' && x.order === 'Conceal')) ? '' : undefined),
+    cost: (x, k) => (savage(x, k) || (!x.counter && unc(x, k)) ? 0 : null),
+  },
   text: {},
   tokens: {},
   stories: H => {

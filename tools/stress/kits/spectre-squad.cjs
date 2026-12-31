@@ -23,6 +23,11 @@ module.exports = ({ both }) => ({
     { rule: 'Advanced Camouflage', op: 'sptr', mode: 'shoot', role: 'def', equip: 'Advanced Camouflage', tok: { spac: 1 }, order: 'Conceal', c: FULL, foeRule: ['seek', 'seekLight'], own: [{ hide: 1 }] },
     { rule: 'Grenadier', op: 'spgr', w: 'Krak grenade', grenade: 1, mode: 'shoot', role: 'att', own: [{ hit: -1 }] },
   ],
+  moves: {
+    idle: ['spbe'],
+    not: { 'Load Weapon': ['chg', 'dash', 'sht'] },
+    unique: (x, n) => (x.counter && n === 'Load Weapon' ? 'not when counteracting' : undefined),
+  },
   text: {},
   tokens: {},
   stories: H => {

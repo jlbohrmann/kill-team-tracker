@@ -35,6 +35,9 @@ module.exports = ({ both }) => ({
     { rule: 'Invigorations', note: 'Stimulated Senses', as: 'Stimulated Senses', op: 'haag', w: SR, mode: 'shoot', role: 'att', tok: { hapt: 1 }, reroll: 'value' },
     { rule: 'Mark', op: 'hask', w: 'Shardcarbine', mode: 'shoot', role: 'att', foeTok: { hamk: 1 }, c: { obscured: 1 }, own: [{ noObscured: 1 }] },
   ],
+  moves: {
+    two: (x, k) => ((x.op.k === 'hadu' && k === 'fgt') || (x.op.k === 'hask' && k === 'sht' && !x.used.includes('Mark')) ? 2 : 1),
+  },
   text: {},
   tokens: { Hypex: 'Combat Drug', 'Painbringer': 'Combat Drug', Adrenalight: 'Combat Drug', 'Pain token': 'Pain', 'Poison token': 'Poison' },
   stories: H => {

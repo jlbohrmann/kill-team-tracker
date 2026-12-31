@@ -22,6 +22,13 @@ module.exports = ({ both }) => ({
     { rule: 'Shokkwave', note: 'enemy', op: 'wkro', w: RL, mode: 'shoot', role: 'def', game: { wkP: [2, 0] }, foe: [{ hit: 1 }], choice: 1 },
     ...both({ rule: 'Shokkwave', op: 'wkro', w: 'Fists', game: { wkP: [2, 0] }, foe: [{ hit: 1 }], control: 'the enemy operative is within', choice: 1 }),
   ],
+  moves: {
+    bold: ['wksq'],
+    as: { 'Pulsa Rokkit': ['sht'] },
+    /* Heavy (Reposition only) */
+    not: { 'Pulsa Rokkit': ['dash', 'fb', 'chg'] },
+    more: { wkro: [['Pulsa Rokkit', '1AP']] },
+  },
   text: {},
   tokens: { 'Wrecka Points (Values 1 & 2)': 'Wrecka points', 'Pulsa Point token': 'Pulsa Marker', 'Breach marker': 'Breach Marker 1' },
   stories: H => {

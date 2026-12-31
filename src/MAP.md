@@ -60,7 +60,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | rules/shared-abilities.js | 191 | Abilities that several kill teams have: Medic!, remotely detonated markers, Haywire Mine, mission actions for 1 less AP, a second dice right after the first one of a Fight action |
 | rules/tau.js | 45 | What the T'au kill teams (Pathfinders, XV26 Stealth Battlesuits) have in common: drones, Saviour Protocols, photon grenades |
 | rules/orks.js | 74 | What the Ork kill teams (Kommandos, Nobz Mob, Wrecka Krew) have in common: Dakka and Waaagh ploys, Just a Scratch, the Bomb Squig, weapons that explode around their own operative (Boom!, Kaboom!) |
-| rules/shared-kits.js | 261 | Small parts that several kill teams use in their lists (rules/team-rules): conditions for the dice, vox actions, two Shoot actions without moving, own actions that are free after another one |
+| rules/shared-kits.js | 263 | Small parts that several kill teams use in their lists (rules/team-rules): conditions for the dice, vox actions, two Shoot actions without moving, own actions that are free after another one |
 | rules/placing.js | 767 | What stands on the map besides the terrain: equipment, markers of ploys, gambits and mission actions. What exists when, the official |
 | rules/positions.js | 86 | Operatives on the map, for those who want it: an overview, and a way to set up the table again another day. Nothing in the game |
 | rules/measure.js | 375 | Distances and lines of sight between operatives that stand on the map: the app answers "within 6 inches?" and "visible?" itself. |
@@ -148,7 +148,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | teams/blades-of-khaine.js | 222 | Blades of Khaine: datacards, ploys, equipment; Aspect Techniques of Dire Avengers, Howling Banshees and Striking Scorpions, runes |
 | teams/novitiates.js | 319 | Novitiates: datacards, ploys, equipment; Faith points and Acts of Faith, Auto-broadcaster, Whip into Frenzy, Blaze tokens, Blinding Aura |
 | teams/hunter-clade.js | 269 | Hunter Clade: datacards, ploys, equipment; Doctrina Imperatives with a Primary Mode, Control Edict, Rad-Saturation, Omnissiah's Imperative, Extremis Mind-link |
-| teams/elucidian-starstrider.js | 283 | Elucidian Starstriders: datacards, ploys, equipment; Warrant of Trade, Privateer Support Assets, Crewmen, Loyal Companion, Voltagheist |
+| teams/elucidian-starstrider.js | 285 | Elucidian Starstriders: datacards, ploys, equipment; Warrant of Trade, Privateer Support Assets, Crewmen, Loyal Companion, Voltagheist |
 | teams/spectre-squad.js | 218 | Spectre Squad: datacards, ploys, equipment; Elite Fieldcraft (points, interruptions), Camo Cloaks, Ambushing Volley, Patience, Silent Killers, Melta Mine |
 | teams/ratlings.js | 227 | Ratlings: datacards, ploys, equipment; Scarper, Early Warning, Evade, Tripwires, Slingshot, stolen equipment |
 | teams/celestian-insidiants.js | 231 | Celestian Insidiants: datacards, ploys, equipment; Inspiring, Martyrdom and Benedictions, Null Field, Zealous Ultimatum |

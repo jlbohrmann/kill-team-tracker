@@ -2,6 +2,9 @@
 const AoD = 'angel-of-death',
   ME = 'kasrkin',
   skill = (a, b) => ({ krS: [a, b || ''] });
+const MOVE = /^(rep|dash|fb|chg)$/,
+  RAPID = /^(bolt pistol|hot-shot las(gun|pistol))/i;
+
 module.exports = ({ both }) => ({
   name: 'Kasrkin',
   always: {
@@ -33,6 +36,12 @@ module.exports = ({ both }) => ({
     { rule: 'Long-Range Scope', op: 'krtr', w: 'Hot-shot lasgun', mode: 'shoot', role: 'att', equip: 'Long-Range Scope', c: { cover: 'light', near: 0 }, own: [{ rules: { saturate: 1 } }], choice: 1, only: /^Hot-shot/ },
     { rule: 'Combat Daggers', op: 'krtr', w: 'Combat dagger', mode: 'fight', role: 'att', equip: 'Combat Daggers', weapon: 1 },
   ],
+  moves: {
+    /* Rapid Fire: two Shoot actions without a move, both with one of these weapons */
+    two: (x, k) => (k === 'sht' && !x.done.some(y => MOVE.test(y)) && x.op.wp.some(w => RAPID.test(w[0])) && !(x.shot && !RAPID.test(x.shot[0])) ? 2 : 1),
+    may: (x, k) => (MOVE.test(k) && x.done.filter(y => y === 'sht').length > 1 ? 'no move after two Shoot actions' : undefined),
+    times: () => ({ 'Battle Comms': 2 }),
+  },
   text: {
     'Give No Ground': 'control of a marker, decided on the table; when it can be used is in the story about the ploys',
   },

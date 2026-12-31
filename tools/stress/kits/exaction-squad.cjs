@@ -35,6 +35,10 @@ module.exports = ({ both }) => ({
     { rule: 'Special Issue Shells', note: 'Saturate', op: 'exvi', w: CR, mode: 'shoot', role: 'att', equip: 'Special Issue Shells', c: { cover: 'light' }, field: ['opt.0.exsi', 's'], own: [{ rules: { saturate: 1 } }], choice: 1 },
     { rule: 'Special Issue Shells', note: 'Piercing 1', op: 'exvi', w: LR, mode: 'shoot', role: 'att', equip: 'Special Issue Shells', foeTeam: ['angel-of-death'], field: ['opt.0.exsi', 'p'], own: [{ rules: { piercing: 1 } }], choice: 1 },
   ],
+  moves: {
+    handy: ['exma'],
+    handyU: { exma: ['Veriscant'] }, // the action with 1 less AP can also be this one
+  },
   text: {},
   tokens: { 'Apprehend token': 'Apprehended' },
   stories: H => {

@@ -258,7 +258,7 @@ addTeam('novitiates', {
     more: (a, o, k, n) => k === 'fgt' && ownAct(a) && isNv(a.s) && o.tpl === 'nvpe' && hasTok(o, 'nvwf') && (n < 3 || (n === 3 && nvAbs(a, o))),
     less: (a, o, k, c) => {
       if (k === 'fgt' && isNv(a.s) && nvAbs(a, o)) return [0];
-      return o.tpl === 'nvpn' && ownAct(a) && MISK.test(k) && !a.acts.some(x => MISK.test(x[0])) ? [Math.max(0, c - 1)] : null;
+      return o.tpl === 'nvpn' && ownAct(a) && MISK.test(k) && !misDone(a) ? [Math.max(0, c - 1)] : null;
     },
     inc: (s, o) => {
       if (isNv(s) && o.tpl === 'nvdi' && nvAb(s)) g().nvB[s] = 0;

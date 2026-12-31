@@ -171,6 +171,8 @@ addTeam('elucidian-starstrider', {
     { k: 'esfd', n: 'Voltagheist Field', foe: 1, if: (a, o, s) => justMoved(a) && !a.atk && (a.esfd || 0) < a.acts.length && hasTok(opTpl(s, 'eslm'), 'esfi'), lab: 'Voltagheist Field: it is visible to and within 4" of the Lectro-Maester', do: (a, o, v, s) => { a.esfd = a.acts.length; harmAsk('esfi', s, null, { c: [a.s, a.id], fix: 1 }); return ''; } },
   ],
   hints: [
+    { n: 'Gather', op: ['esca'], if: a => fkGa(a, FKGM, 'ua:esga'), t: 'perform the free Dash or Reposition now.' },
+    { n: 'Gather', op: ['esca'], if: a => fkGa(a, FKGP, 'ua:esga'), t: 'one Pick Up Marker or Place Marker is free, at any point of the free move. Then it can move the rest of the distance.' },
     { n: 'Privateer Support Assets', op: ['esev', ...ESNA], if: (a, o, s) => esPa(s).length > 0, t: (a, o, s) => `one can be used in this Turning Point: ${esPa(s).map(x => x[0]).join(', ')}.` },
     { n: 'Normaliser Helm', if: (a, o, s) => isInj(o) && !!opTpl(s, 'esra'), t: 'within 6" of the Rejuvenat Adept it is not slowed down by being injured.' },
   ],
@@ -210,7 +212,7 @@ addTeam('elucidian-starstrider', {
         if (o.tpl === 'esca' && !/^(chg|dash|fb|fgt|door|guard|rep|pick|place|ua:esga)$/.test(k)) return 'Beast: it cannot perform this action';
         return isEs(a.s) && a.ca && !a.int && o.tpl === 'esvo' && o.order === 'C' && k !== 'sht' ? 'Crewmen: only Shoot with a Privateer Support Asset' : '';
       },
-      less: (a, o, k, c) => (o.tpl === 'eslm' && ownAct(a) && MISK.test(k) && !a.acts.some(x => MISK.test(x[0])) ? [Math.max(0, c - 1)] : null),
+      less: (a, o, k, c) => (o.tpl === 'esca' && [FKGM, FKGP].some(re => re.test(k) && fkGa(a, re, 'ua:esga')) ? [0] : o.tpl === 'eslm' && ownAct(a) && MISK.test(k) && !misDone(a) ? [Math.max(0, c - 1)] : null),
       mvUp: (s, o) => (isEs(s) && g().act && g().act.s === s && g().act.id == o.id && g().act.esqm ? 1 : 0),
       apl: (a, o) => (a && isEs(a.s) && a.id == o.id && fpOn(a, 'Great Endurance') ? [['F', 'Great Endurance', 1, 'until the end of this activation']] : []),
       noApl: (a, o) => !!a && isEs(a.s) && a.id == o.id && fpOn(a, 'Survivalist'),

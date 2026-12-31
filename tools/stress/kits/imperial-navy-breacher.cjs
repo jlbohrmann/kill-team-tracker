@@ -32,6 +32,10 @@ module.exports = ({ both }) => ({
     { rule: 'Slugs', op: 'nbar', w: LR, mode: 'shoot', role: 'att', equip: 'Slugs', own: [{ hit: -1, dmg: 1, rules: { accurate: 1 } }], choice: 1 },
     ...both({ rule: 'Shield', op: 'nben', w: 'Shield bash', extra: 'ALWAYS', own: [{ blockTwo: 1 }] }),
   ],
+  moves: {
+    slips: ['nben'],
+    may: (x, k) => (x.op.k === 'nbca' && k === 'fb' ? 'no action within enemy control range' : undefined),
+  },
   text: {},
   tokens: { 'Breach marker': 'Breach Marker 1' },
   stories: H => {

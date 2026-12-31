@@ -27,6 +27,12 @@ module.exports = ({ both }) => ({
     { rule: 'Mek Speshul', note: 'not the kustom big shoota', op: 'nzki', w: 'Kustom big shoota (focused)', mode: 'shoot', role: 'att', equip: 'Mek Speshul', noChange: 1 },
     { rule: 'Green Menace', op: 'nzki', w: 'Kustom choppa', mode: 'fight', role: 'att', own: [{ again: 1 }], choice: 1 },
   ],
+  moves: {
+    two: (x, k) => (/^(fgt|sht)$/.test(k) && !/^nz(bg|kg|gg)$/.test(x.op.k) ? 2 : 1),
+    as: { Hack: ['fgt'], Klobber: ['fgt'] },
+    times: () => ({ Hack: 2, Klobber: 2 }),
+    loud: ['Hack', 'Klobber'],
+  },
   text: { Sneaky: 'moves through enemy operatives, on the table; the Charge with Conceal and within enemy control range is in the story nobz.grots' },
   tokens: { 'Burn marker': 'no marker needed: the operatives are selected one after the other' },
   stories: H => {

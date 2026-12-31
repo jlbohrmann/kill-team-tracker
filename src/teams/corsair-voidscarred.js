@@ -196,4 +196,4 @@ addTeam('corsair-voidscarred', {
 /* G.cvA[s] = Turning Point in which an activation of this kill team is over (Contemptuous Adventurer);   a.cvSl = Slicing Attack was used;   o.cvM = Turning Point of its last Charge, Fall Back or Reposition, o.cvW = Turning Point in which it cannot perform them after Warp Fold */
 const isCv = s => isT(s, 'corsair-voidscarred') && !gbNpo(s);
 /* the Felarch has performed its free action in this activation */
-const cvFr = a => a.acts.some(x => x[1] === 0);
+const cvFr = a => a.acts.some(x => x[1] === 0 && x[0] !== 'ua:ammo');

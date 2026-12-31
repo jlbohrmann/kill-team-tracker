@@ -1458,7 +1458,11 @@ function LIB(o) {
   /* the team markers that a player can place in the killzone now */
   /* the free action that this operative has given to another one (Canoptek Control, Interstitial Command) ends without an action */
   T.skipFree = id => {
-    if (G().act && G().act.int && String(G().act.id) !== String(id)) press('#step [data-a=endact]');
+    if (G().act && G().act.int && String(G().act.id) !== String(id)) {
+      const b = $$('#step [data-a=order]').find(vis); // Network Counteract asks for the order first
+      if (b && !$$('#step [data-a=endact]').some(vis)) b.click();
+      press('#step [data-a=endact]');
+    }
     /* an attack that belongs to the action (Assassinate) */
     for (let n = 0; n < 20 && G().act && G().act.atk && !G().act.atk.hand; n++) if (!T.next()) ($$('#step [data-a=d-fapply]').find(vis) || $$('#step [data-a=d-fend]').find(vis) || { click() {} }).click();
   };

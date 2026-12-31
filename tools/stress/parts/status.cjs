@@ -1352,11 +1352,11 @@ module.exports.parts = Object.entries(GROUPS).map(([g, [stories, what]]) => ({
   },
 }));
 /* plays stories; every broken expectation is a finding with the id of the story */
-async function tell(t, app, stories, prefix) {
+async function tell(t, app, stories, prefix, more) {
   const only = process.env.STRESS_STORY; // regular expression: only these stories, while working on them
   for (const [id, what, f] of stories) {
     if (only && !new RegExp(only).test(id)) continue;
-    const s = new Story(t, app);
+    const s = Object.assign(new Story(t, app), more);
     t.seen(id);
     try {
       await f(s);

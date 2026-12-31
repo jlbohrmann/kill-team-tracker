@@ -200,7 +200,7 @@ addTeam('chaos-cult', {
       return k === 'fgt' && CCMT.includes(o.tpl) && fpOn(a, 'Unleash the Daemon') && !a.acts.some(x => x[0] === 'fgt' && !x[1]) ? [0] : null;
     },
     twice: (a, o, k) => k === 'fgt' && CCMT.includes(o.tpl) && fpOn(a, 'Unleash the Daemon') && a.acts.filter(x => sameAct(x[0], 'fgt')).length < 2,
-    actWhy: (a, o, k) => (o.tpl === 'ccto' && (MISO.test(k) || /^ua:/.test(k)) ? 'Accursed Torment: it cannot perform this action' : ''),
+    actWhy: (a, o, k) => (o.tpl === 'ccto' && (MISO.test(k) || /^ua:/.test(k)) ? 'Accursed Torment: it cannot perform this action' : o.tpl === 'ccmu' && /^ua:(?!ammo)/.test(k) ? 'Accursed Mutant: no unique actions' : ''),
     fx: (s, o) => (isCc(s) && isTeamOp(o) ? CCG.filter(x => ccHas(o, x[0], s)).map(x => ({ c: 'R', n: x[1], t: x[2], sh: '', k: `opt|chaos-cult|${x[1]}` })) : []),
     ploy: (s, n, back, a, o) => {
       if (!isCc(s)) return;

@@ -35,6 +35,12 @@ module.exports = ({ both }) => {
       E('Stonesinger Upgrades', 'edst', { note: 'Earthen Wrath in the open', w: 'Earthen Wrath', mode: 'shoot', role: 'att', cfg: { edst0: 'Earthen Wrath' }, c: { cover: 'none' }, weapon: 1 }),
       E('Stonesinger Upgrades', 'edst', { note: 'Earthen Wrath, target in cover', control: 'Earthen Wrath', w: 'Earthen Wrath', mode: 'shoot', role: 'att', cfg: { edst0: 'Earthen Wrath' }, c: { cover: 'light', near: 0 }, own: [{ rules: { lethal: 5 } }] }),
     ].map(e => (/Earthen Wrath/.test(e.w || '') ? { ...e, row: ['Earthen Wrath', 'R', 4, 3, 4, 3, 'Devastating 2, Saturate'] } : e)),
+    /* the mounted ones Sprint and Turn instead of the four moves */
+    moves: {
+      more: Object.fromEntries(['edcl', 'edle', 'edst'].map(k => [k, [['Sprint', '0AP'], ['Turn', '1AP']]])),
+      may: (x, k) => (/^ed(cl|le|st)$/.test(x.op.k) && /^(rep|dash|fb|chg)$/.test(k) ? 'Drakesteed Agility' : undefined),
+      unique: (x, n) => (!/^ed(cl|le|st)$/.test(x.op.k) ? undefined : n === 'Move with Barricade' ? 'Drakesteed Agility' : x.counter && /^(Sprint|Turn)$/.test(n) ? 'not when counteracting' : undefined),
+    },
     text: { Leap: 'where it is set up again: on the table; what follows from it is in the story dragons.sprint', Beast: 'story dragons.drakolithe' },
     tokens: { 'Speed 3-': 'Mercurial Speed', 'Speed 4+': 'Mercurial Speed', 'Speed 7+': 'Mercurial Speed' },
     stories: H => {

@@ -33,6 +33,11 @@ module.exports = ({ both }) => ({
     { rule: 'Vile Blessing', op: 'ccmu', mode: 'shoot', role: 'def', equip: 'Vile Blessing', own: [{ ignoreNormal: 1 }], choice: 1 },
     { rule: 'Vile Blessing', op: 'ccbb', w: 'Commune blade', mode: 'fight', role: 'att', equip: 'Vile Blessing', own: [{ ignoreNormal: 1 }], choice: 1 },
   ],
+  moves: {
+    slow: ['ccmu'],
+    may: (x, k) => (x.op.k === 'ccto' && /^(pick|place)$/.test(k) ? 'Accursed Torment' : undefined),
+    unique: (x, n) => (x.op.k === 'ccto' && n === 'Ammo Resupply' ? 'Accursed Torment' : undefined),
+  },
   text: {},
   tokens: {},
   stories: H => {

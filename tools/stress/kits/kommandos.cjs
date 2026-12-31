@@ -15,6 +15,17 @@ module.exports = ({ both }) => ({
     { rule: 'Dynamite', op: 'kobo', w: 'Dynamite', mode: 'shoot', role: 'att', equip: 'Dynamite', weapon: 1 },
     { rule: 'Harpoon', op: 'kobo', w: 'Harpoon', mode: 'shoot', role: 'att', equip: 'Harpoon', weapon: 1 },
   ],
+  moves: {
+    bold: ['kosq'],
+    two: (x, k) => (x.op.k === 'kobn' && k === 'fgt' ? 2 : 1),
+    handy: ['koco'],
+    as: { 'Grappling Hook': ['rep'] },
+    not: { 'Grappling Hook': ['chg', 'fb'] },
+    loud: ['Dakka Dash'],
+    /* during a Reposition or Charge */
+    costU: (x, n) => (n === 'Breach' && /^(rep|chg|unique:Move with Barricade)$/.test(x.last) ? 0 : null),
+    cost: (x, k) => (x.used.includes('Dakka Dash') && !x.counter && /^(dash|sht)$/.test(k) && !x.done.slice(x.doneAt['Dakka Dash']).includes(k) ? 0 : null),
+  },
   text: { 'Collapsible Stocks': 'range of the weapon, measured on the table; named in the activation (story kommandos.grenades)' },
   tokens: { 'Breach marker': 'Breach Marker 1' },
   stories: H => {

@@ -48,7 +48,7 @@ addTeam('exaction-squad', {
         k: 'exdo', n: 'R-VR Cyber-mastiff', apl: 2, mv: 6, sv: 4, w: 8, base: 25, solo: 1, wp: [['Mechanical bite', 'M', 4, 4, 3, 5, 'Lethal 5+']],
         ab: [
           ['Beast', 'It can only perform Apprehend, Charge, Dash, Fall Back, Fight, Guard, Reposition, Pick Up Marker and Place Marker, and only uses the weapon of its datacard.'],
-          ['Apprehend (1AP)', 'An enemy operative within its control range: as long as it stays there, or until the action is performed again, the Hit stats of its weapons are 1 worse (not cumulative with being injured) and it cannot Fall Back.'],
+          ['Apprehend (0AP)', 'An enemy operative within its control range: as long as it stays there, or until the action is performed again, the Hit stats of its weapons are 1 worse (not cumulative with being injured) and it cannot Fall Back.'],
         ],
       },
       {
@@ -122,7 +122,7 @@ addTeam('exaction-squad', {
   UAX: {
     exnu: { do: a => (((g().exN = g().exN || [0, 0])[a.s] = 1), mkNew(a.s, 'exnu'), 'place or move the Nuncio-aquila marker, up to 6"') },
     exmd: UAX.mdk,
-    exrv: { near: 1, to: a => ownOps(a.s).filter(x => x.tpl === 'exdo'), do: (a, o, x) => (opsAsk(a.s, 'R-VR Command', { cur: x.id }), x.name) },
+    exrv: { near: 1, to: a => ownOps(a.s).filter(x => x.tpl === 'exdo' && EXPA.some(e => hasTok(x, 'exp' + e[0]))), do: (a, o, x) => (opsAsk(a.s, 'R-VR Command', { cur: x.id }), x.name) },
     exap: { near: 1, why: a => (a.cr === 1 ? '' : 'only with an enemy operative within control range'), to: a => foeOps(a.s, a.ctrl), do: (a, o, x) => lstCast(a, o, 'exap', x, 'Hit stats 1 worse and no Fall Back') },
     exve: { to: a => foeOps(a.s, a.ctrl), do: (a, o, x) => lstCast(a, o, 'exve', x, 'Lethal 5+ and Severe against it') },
     exop: { do: (a, o) => tokOn(o, 'exop', 'Lethal 5+ and no obscured targets until its next activation') },
@@ -211,9 +211,9 @@ addTeam('exaction-squad', {
     mvUp: (s, o) => (hasTok(o, 'exps') && o.tpl === 'exdo' ? 2 : 0),
     less: (a, o, k, c) => {
       if (a.exnq && !isEx(a.s) && MISO.test(k)) return [c + 1];
-      return o.tpl === 'exma' && ownAct(a) && (MISK.test(k) || k === 'ua:exve') && !a.acts.some(x => MISK.test(x[0]) || x[0] === 'ua:exve') ? [Math.max(0, c - 1)] : null;
+      return o.tpl === 'exma' && ownAct(a) && (MISK.test(k) || k === 'ua:exve') && !(misDone(a) || didAct(a, 'ua:exve')) ? [Math.max(0, c - 1)] : null;
     },
-    cost: (a, k) => (k === 'exve' && ownAct(a) && !a.acts.some(x => MISK.test(x[0]) || x[0] === 'ua:exve') ? [0] : null),
+    cost: (a, k) => (k === 'exve' && ownAct(a) && !(misDone(a) || didAct(a, 'ua:exve')) ? [0] : null),
     actWhy: (a, o, k) => {
       if (k === 'fb' && !isEx(a.s) && a.exar) return 'Castigator’s Arrest';
       if (k === 'fb' && a.exmn === 1) return 'Manacles';

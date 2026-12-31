@@ -4,6 +4,9 @@ const AoD = 'angel-of-death',
   AG = 'Autogun',
   NB = 'Novitiate blade',
   FULL = { cover: 'light', conceal: 1, near: 0, vantage: 0 };
+/* Absolution Through Destruction: a free Fight right after a Fight, not more than two in succession */
+const twin = (x, k) => x.op.k === 'nvpe' && k === 'fgt' && x.last === 'fgt' && x.done.filter(y => y === 'fgt').length === 1;
+
 module.exports = ({ both }) => ({
   name: 'Novitiates',
   always: {
@@ -24,6 +27,11 @@ module.exports = ({ both }) => ({
     { rule: 'Zealous Rage', op: 'nvpe', w: 'Penitent eviscerator', mode: 'fight', role: 'att', reroll: 'value' },
     { rule: 'Zealous Rage', note: 'retaliating', op: 'nvpe', w: 'Penitent eviscerator', mode: 'fight', role: 'def', reroll: 'none' },
   ],
+  moves: {
+    handy: ['nvpn'],
+    may: (x, k) => (twin(x, k) ? '' : undefined),
+    cost: (x, k) => (twin(x, k) ? 0 : null),
+  },
   text: {},
   tokens: { 'Auto-broadcaster marker': 'Auto-broadcaster Marker' },
   stories: H => {

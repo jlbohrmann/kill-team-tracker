@@ -57,6 +57,8 @@ const fpOn = (a, n) => !!a && (a.fp || []).some(x => x[0] === a.s && x[1] === n)
 /* mission actions and actions with a marker (keys in G.act.acts) */
 const MISK = /^(mis|op$|op:|pick|place|ua:ammo)/,
   MISO = /^(mis|op$|op:|pick|ua:ammo)/;
+/* a mission action or an action with a marker was performed in this activation (Ammo Resupply costs nothing, so it does not use up "1 less AP once per activation") */
+const misDone = a => a.acts.some(x => x[0] !== 'ua:ammo' && MISK.test(x[0]));
 /* the active operative belongs to player s and is in its own activation */
 const ownAct = a => !!a && !a.ca && !a.int;
 /* the next activation belongs to this other operative, before the opponent (it can be declined): button of an activation */

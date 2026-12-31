@@ -46,6 +46,9 @@ module.exports = ({ both }) => ({
     { rule: 'Shielding', op: 'bdts', mode: 'shoot', role: 'def', tok: { bdsd: 1 }, reroll: 'any', dice: 'd' },
     { rule: 'A Name Whispered In Blood', control: 'Gaze of the Gods|Whispered', op: 'bdsh', w: 'Long-las (mobile)', mode: 'shoot', role: 'att', foeTok: { bdnm: 1 }, own: [{ rules: { accurate: 1 }, n2c: 1 }] },
   ],
+  moves: {
+    slow: ['bdog'],
+  },
   text: {},
   tokens: { 'Blooded Icon Token': 'Blooded', 'Enraged Stimm Token': 'Enraged', 'Fortified Stimm Token': 'Fortified', 'Under The Gaze of The Gods Token': 'Gaze of the Gods' },
   stories: H => {

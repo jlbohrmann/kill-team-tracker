@@ -35,6 +35,14 @@ module.exports = ({ both }) => ({
     ...both({ rule: 'Normaliser Helm', op: 'esvo', w: GB, with: ['esra'], wounds: 2, own: [{ noInjury: 1 }], choice: 1 }),
     { rule: 'Disciplinarian', op: 'esvo', w: LG, with: ['esvm'], mode: 'shoot', role: 'att', reroll: 'one', choice: 1 },
   ],
+  moves: {
+    handy: ['eslm'],
+    /* Privateer Support Assets: Heavy (Reposition only), Silent */
+    armed: x => /^es(ev|vm|vo)$/.test(x.op.k) && (x.counter || !x.done.some(k => /^(dash|fb|chg)$/.test(k))),
+    not: { 'Uncompromising Fire': ['sht'] },
+    loud: ['Uncompromising Fire'],
+    barrage: ['Uncompromising Fire'],
+  },
   text: {},
   tokens: { 'Claim marker': 'Claim Marker' },
   stories: H => {

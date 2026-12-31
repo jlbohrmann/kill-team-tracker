@@ -478,12 +478,12 @@ function fkPechSet(s, on) {
   mkNew(s, 'fkpm');
 }
 /* ---------- activation ---------- */
-/* Gather: is this part of it still to come? The marker action can be entered before or after the free move */
+/* Gather (also of the Canid of the Elucidian Starstriders, u = its key): is this part of it still to come? The marker action can be entered before or after the free move */
 const FKGM = /^(rep|dash)$/,
   FKGP = /^(pick|place)$/;
-function fkGa(a, re) {
+function fkGa(a, re, u = 'ua:fkga') {
   const l = a.acts.map(x => x[0]),
-    i = l.lastIndexOf('ua:fkga'),
+    i = l.lastIndexOf(u),
     after = l.slice(i + 1);
   return i >= 0 && after.length < 2 && !after.some(k => re.test(k) || !(FKGM.test(k) || FKGP.test(k)));
 }

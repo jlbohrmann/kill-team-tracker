@@ -28,6 +28,12 @@ module.exports = ({ both }) => ({
     { rule: 'Optics', note: 'mobile', op: 'rtsk', w: 'Suppressed sniper rifle (mobile)', mode: 'shoot', role: 'att', unique: 'Optics', c: { obscured: 1 }, own: [{ noObscured: 1 }] },
     { rule: 'Spot', op: 'rtsn', w: SM, with: ['rtsp'], mode: 'shoot', role: 'att', foeTok: { rtst: 1 }, c: { obscured: 1 }, own: [{ rules: { seekLight: 1 }, noObscured: 1 }], choice: 1 },
   ],
+  moves: {
+    slow: ['rtbu', 'rtog'],
+    handy: ['rtsm'],
+    as: { Slingshot: ['rep'] },
+    not: { Slingshot: ['chg', 'fb', 'sht'] },
+  },
   text: {},
   tokens: {},
   stories: H => {

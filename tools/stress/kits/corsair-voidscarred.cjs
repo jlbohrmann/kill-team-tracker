@@ -28,6 +28,15 @@ module.exports = ({ both }) => ({
     { rule: 'Diuturnal Mantles', note: 'another weapon', op: 'cvwa', mode: 'shoot', role: 'def', equip: 'Diuturnal Mantles', foeNot: ['torrent', 'blast'], reroll: 'none', dice: 'd' },
     { rule: 'Mistfield', op: 'cvwa', mode: 'shoot', role: 'def', equip: 'Mistfield', foeRule: ['piercing'], own: [{ piercing: -1 }], choice: 1 },
   ],
+  moves: {
+    /* one free Dash; the Felarch: any 1AP action instead (x.free = it has had one) */
+    cost: (x, k) => (x.counter ? null : x.op.k === 'cvfe' ? (k !== 'fb' && !x.free ? 0 : null) : k === 'dash' ? 0 : null),
+    not: { 'Pistol Barrage': ['sht'] },
+    /* Blademaster: Dash after a Charge */
+    may: (x, k) => (x.op.k === 'cvku' && k === 'dash' && !x.counter && x.done.includes('chg') && !x.done.includes('dash') && !x.done.includes('fb') && !x.heavy ? '' : undefined),
+    loud: ['Pistol Barrage'],
+    barrage: ['Pistol Barrage'],
+  },
   text: {},
   tokens: {},
   stories: H => {

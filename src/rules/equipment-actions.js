@@ -66,7 +66,7 @@ function eaHas(s, o, X) {
 function eaWhy(a, o, k, apl) {
   const X = EQACT[k];
   if (k === 'pbar' && (tmkGet(a.s, 'pbar') || {}).gone) return 'it was removed from the killzone';
-  if (k === 'pbar') return actWhy(a, o, 'rep', apOf(a, X.c), apl);
+  if (k === 'pbar') return tmActWhy(a, o, 'ua:pbar') || actWhy(a, o, 'rep', apOf(a, X.c), apl);
   if (stopped(a, 'ua:' + k)) return STOP;
   if (a.acts.some(x => x[0] === 'ua:' + k)) return 'already performed';
   if (a.cr === 1) return CRWHY;

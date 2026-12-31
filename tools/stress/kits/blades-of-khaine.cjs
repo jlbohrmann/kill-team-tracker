@@ -28,6 +28,9 @@ module.exports = ({ both }) => ({
     { rule: AT, note: 'Raging Heat of the Dying Flame', as: 'Raging Heat of the Dying Flame', op: 'bkdw', w: SC, mode: 'shoot', role: 'att', wounds: 3, button: 'Raging Heat of the Dying Flame', own: [{ noInjury: 1 }] },
     { rule: AT, note: 'Raging Heat, retaliating', as: 'Raging Heat of the Dying Flame', op: 'bkdw', w: 'Fists', mode: 'fight', role: 'def', wounds: 3, tok: { bkrh: 1 }, own: [{ noInjury: 1 }] },
   ],
+  moves: {
+    two: (x, k) => (/^bk(da|he|se)$/.test(x.op.k) && ((k === 'sht' && !x.done.includes('fgt')) || (k === 'fgt' && !x.done.includes('sht')) || (/^(sht|fgt)$/.test(k) && x.done.filter(y => y === { sht: 'fgt', fgt: 'sht' }[k]).length < 2)) ? 2 : 1),
+  },
   text: {},
   tokens: {},
   stories: H => {
