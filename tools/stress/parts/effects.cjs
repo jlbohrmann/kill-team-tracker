@@ -79,6 +79,11 @@ class Situation {
     if (e.on) await app.run('help', e.on, this.ownAtt ? 0 : 1);
     this.info = [await app.run('op', me), await app.run('op', it)];
   }
+  /* the operatives of a player in this game */
+  rosterOf(own) {
+    const { t, e, foe } = this;
+    return own ? roster(t.data, e.team, e.op, e.with) : roster(t.data, foe.team, foe.op);
+  }
   /* modifiers of one side: what is always on, and the rule (effect). x = what always() has to know */
   mods(own, x, effect) {
     const { e } = this;
@@ -95,7 +100,7 @@ class Situation {
           isAtt = i === att,
           row = isAtt ? wa : wb,
           w = row ? R.weapon(row) : { n: '', x: [], r: {} };
-        const mods = this.mods(own, { c: this.c, acts: (isAtt && e.act && [].concat(e.act)) || [], foeHurt: this.info[1 - i].w < (own ? this.fop : this.op).w, foeInjured: this.info[1 - i].injured, foeStat: (own ? this.fop : this.op).w, team: own ? e.team : foe.team, op: own ? e.op : foe.op, ros: own ? roster(this.t.data, e.team, e.op, e.with) : roster(this.t.data, foe.team, foe.op), att: isAtt, def: !isAtt, shoot: this.shoot, fight: !this.shoot, w, order: this.info[i].order, tactics: own ? this.tactics : this.ftactics, moved: isAtt && (e.act || []).some(a => /^(chg|fb|rep)$/.test(a)), foeTok: (own ? e.foeTok : e.tok) || {} }, effect);
+        const mods = this.mods(own, { c: this.c, acts: (isAtt && e.act && [].concat(e.act)) || [], foeHurt: this.info[1 - i].w < (own ? this.fop : this.op).w, foeInjured: this.info[1 - i].injured, foeStat: (own ? this.fop : this.op).w, team: own ? e.team : foe.team, op: own ? e.op : foe.op, ros: this.rosterOf(own), att: isAtt, def: !isAtt, shoot: this.shoot, fight: !this.shoot, w, order: this.info[i].order, ready: this.info[i].ready, tactics: own ? this.tactics : this.ftactics, moved: isAtt && (e.act || []).some(a => /^(chg|fb|rep)$/.test(a)), foeTok: (own ? e.foeTok : e.tok) || {} }, effect);
         return { w, stat: (own ? this.op : this.fop).w, injured: this.info[i].injured, apl: this.info[i].aplNow || 4, save: +(own ? this.op : this.fop).sv || parseInt((own ? this.op : this.fop).sv, 10), wounds: this.info[i].w, mods, assist: (this.c.assist || [0, 0])[isAtt ? 0 : 1] };
       };
     return { att: side(att), def: side(1 - att), c: this.c, dice };

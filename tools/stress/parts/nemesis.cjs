@@ -237,6 +237,9 @@ class NemSituation extends Situation {
       mine = own && own.slice(0, 7);
     return this.ownAtt ? [mine, this.shoot ? null : this.foe.w] : [this.foe.w, this.shoot ? null : mine];
   }
+  rosterOf(own) {
+    return own ? [] : this.e.nem ? few(this.t.data, this.foe.team, [this.foe.op]) : super.rosterOf(own);
+  }
   async start() {
     const { app, e, foe, t } = this,
       d = t.data,
@@ -265,6 +268,7 @@ class NemSituation extends Situation {
     const own = this.ids[0];
     if (e.wounds) await app.run('put', own, { w: e.wounds });
     if (e.foeDone) await app.run('put', this.ids[1], { ready: false });
+    if (e.own4 && !this.ownAtt) await app.run('activate', this.ids[1], 'Engage'); // some rules only count for the active operative
     if (e.act) {
       await app.run('activate', own, 'Engage');
       for (const a of e.act) await app.run('act', a);
@@ -353,7 +357,7 @@ const faction = share => ({
       if (!t.check(alg, 'suite.keyword', `the allegiance of ${x.name} is missing; add it to KEYWORD in parts/nemesis.cjs`)) return;
       const base = { team: 'nemesis', nem: { alg, tr: ['Violent Demise'] }, own4: x.key },
         /* own = what the faction rules that are always on would do: they are a finding of their own, not one of every ploy */
-        add = (rule, y) => jobs.push(Object.assign({}, base, { rule, own: rule === 'faction rules' ? [] : always({ team: x.key, op: '', att: y.role === 'att', def: y.role === 'def', shoot: y.mode === 'shoot', fight: y.mode === 'fight', w: { n: '', x: [], r: {} }, tactics: [], moved: false, foeTok: {}, tok: {} }) }, y));
+        add = (rule, y) => jobs.push(Object.assign({}, base, { rule, base: alg === 'ORK' ? [y.mode === 'shoot' ? { hit: 1 } : { rules: { severe: 1 } }] : [], own: rule === 'faction rules' ? [] : always({ team: x.key, op: '', att: y.role === 'att', def: y.role === 'def', shoot: y.mode === 'shoot', fight: y.mode === 'fight', w: { n: '', x: [], r: {} }, tactics: [], moved: false, foeTok: {}, tok: {} }) }, y));
       [['shoot', 'def'], ['fight', 'att'], ['fight', 'def'], ['shoot', 'att']].forEach(([mode, role]) => {
         const w = role === 'def' && mode === 'shoot' ? undefined : mode === 'shoot' ? GUN : FIST;
         add('faction rules', { mode, role, w });
@@ -361,14 +365,14 @@ const faction = share => ({
         const seen = {};
         EFFECTS.filter(e => e.team === x.key && e.mode === mode && e.role === role && (e.strat || e.equip) && !e.extra).forEach(e => {
           const k = JSON.stringify([e.strat, e.equip]);
-          if (seen[k]) return;
+          if (seen[k] || (alg === 'ORK' && e.rule === 'Waaagh!')) return; // an ORK Nemesis has a trait with the same name
           seen[k] = 1;
           add(e.rule, { note: e.note, mode, role, w, strat: e.strat, equip: e.equip, tactics: e.tactics, reroll: e.reroll ? 'none' : undefined });
         });
       });
     });
     for (const e of jobs) {
-      const foe = t.pick(foes(d, e).filter(f => f.team !== e.own4));
+      const foe = t.pick(foes(d, e).filter(f => f.team !== e.own4 && f.op !== 'mdnf')); // its active Oubliex can ignore a dice
       t.seen(e.own4 + e.rule);
       let r;
       try {
