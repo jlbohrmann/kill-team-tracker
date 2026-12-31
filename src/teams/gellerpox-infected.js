@@ -98,7 +98,7 @@ addTeam('gellerpox-infected', {
     eq: [
       ['Mutoid Vermin', 'Four Mutoid Vermin of your choice (Cursemite, Eyestinger Swarm, Sludge-Grub) join your kill team for the battle.'],
       ['Mutated Symptoms', 'Once per battle, when one of your operatives is activated, it gains a second Techno-Curse until the end of the Turning Point.'],
-      ['Polluted Stockpile', 'When it is revealed, roll 2D6: on a 7+ you remove one equipment option of your opponent, otherwise your opponent removes one of their choice. It cannot be selected again. Not after the step Select Operatives.'],
+      ['Polluted Stockpile', 'When it is revealed, roll 2D6: on a 7+ you remove one equipment option of your opponent, otherwise your opponent removes one of their choice. It cannot be selected again. Not after the step Select Operatives.', { first: 1 }],
       ['Plague Bellows', 'When a Nightmare Hulk is shot at from more than 6" away, one defence dice with a result of 3 is a normal success.'],
     ],
   },
@@ -155,6 +155,13 @@ addTeam('gellerpox-infected', {
     { n: 'Mutoid Vermin', foe: 1, if: (a, o, s) => ownOps(s).some(x => GXVE.includes(x.tpl)), t: 'operatives can move through Mutoid Vermin. Alone they do not stop Reposition, Dash or Charge.' },
   ],
   hooks: {
+    reveal: () => {
+      const s = gxPol();
+      return s == null ? '' : gxPolHtml(s);
+    },
+    setup: () => ((g().gxP || [])).map((q, s) => (q && q.k ? `<p class="sm"><b>Polluted Stockpile</b>${nib('Polluted Stockpile', s)} 2D6 = ${q.r}: ${esc(pname(1 - s))} has lost ${esc(q.k)}.</p>` : '')).join(''),
+    setupWhy: () => (gxPol() == null ? '' : 'First resolve Polluted Stockpile.'),
+    click: (k, t) => gxPolDo(k, t),
     sel: i => (isT(i, 'gellerpox-infected') ? xSel(i, 'tc', 'Techno-Curse', Object.keys(GXTC), ['gxvu'], 'tf|gellerpox-infected|0', gxI) + xSel(i, 'e1', 'Engineered, first improvement', Object.keys(GXEN), ['gxvu'], 'ta|gellerpox-infected|gxvu|2', gxI) + xSel(i, 'e2', 'Engineered, second improvement', r => Object.keys(GXEN).filter(k => k !== opX(r, 'e1')), ['gxvu'], 'ta|gellerpox-infected|gxvu|2', gxI) : ''),
     ready: () =>
       [0, 1].filter(isGx).forEach(s => {
@@ -215,6 +222,45 @@ addTeam('gellerpox-infected', {
 /* ================= CODE ================= */
 /* x.tc of Vulgrar = Techno-Curse, x.e1, x.e2 = Engineered;   o.gxC = [second curse, Turning Point];   G.gxS[s] = 1: a marker has the token;   G.gxV[s] = the Mutoid Vermin were asked for;   a.gxF = fights before Frightening Onslaught */
 const isGx = s => isT(s, 'gellerpox-infected') && !gbNpo(s);
+/* ---------- Polluted Stockpile: G.gxP[s] = { r: 2D6, k: name of the option that was removed } ---------- */
+const GXP = 'Polluted Stockpile';
+/* the player whose 2D6 is due, the one with the initiative first; also if the opponent has removed this very option in the meantime */
+const gxPol = () => {
+  const G = g(),
+    a = G.setupWin || 0;
+  return G.step === 'pre-deploy' ? [a, 1 - a].find(s => isGx(s) && !gbNpo(1 - s) && !((G.gxP || [])[s] || {}).k && (eqHas(s, GXP) || ((G.eqOut || [])[s] || []).includes('f:' + GXP)) && eqOpts(1 - s).length) : null;
+};
+function gxPolHtml(s) {
+  const f = 1 - s,
+    { r } = (g().gxP || [])[s] || {},
+    by = r > 6 ? s : f,
+    b = (v, t, c) => `<button class="${c || 'mini'}" data-a="f:gxp" data-s="${s}" data-v="${v}">${t}</button>`;
+  return `<div class="box prim"><h3 style="color:${col(s)}">${esc(pname(s))}: ${GXP}${nib(GXP, s)}</h3>${
+    r
+      ? `<p class="sm">2D6 = <b>${r}</b></p><h4 class="ask">${esc(pname(by))}: which equipment option does ${by === f ? 'your kill team' : esc(pname(f))} lose?</h4><div class="acts">${eqOpts(f).map(([l, n]) => `<span class="pw">${b(esc(l.join('+')), esc(n), 'eqx')}${l.map(k => ib(k.startsWith('f:') ? 'fe|' + S.cfg.p[f].team + '|' + k.slice(2) : 'eq|' + k, eqName(k) + ' explain')).join('')}</span>`).join('')}</div>`
+      : `<p class="sm">On a 7+ ${esc(pname(s))} removes one equipment option of ${esc(pname(f))}, otherwise ${esc(pname(f))} selects which one.</p><div class="d3b">${b('r', '🎲 Roll 2D6', 'pri')}<span class="sm mut">or the total of real dice:</span>${Array.from({ length: 11 }, (_, i) => b(i + 2, i + 2)).join('')}</div>`
+  }</div>`;
+}
+function gxPolDo(k, t) {
+  const s = +t.dataset.s,
+    v = t.dataset.v,
+    G = g();
+  if (k !== 'gxp' || gxPol() !== s) return false;
+  const q = (G.gxP || [])[s],
+    x = q && eqOpts(1 - s).find(([l]) => l.join('+') === v);
+  if (q && !x) return false;
+  push();
+  G.gxP = (G.gxP || [null, null]).slice();
+  if (!q) {
+    G.gxP[s] = { r: v === 'r' ? d6() + d6() : +v };
+    log(`${pname(s)}: ${GXP}, 2D6 = ${G.gxP[s].r}`);
+    return true;
+  }
+  G.gxP[s] = { r: q.r, k: x[1] };
+  eqLose(1 - s, x[0]);
+  log(`${pname(1 - s)} loses the equipment option ${x[1]} (${GXP})`);
+  return true;
+}
 const gxI = v => ib(optKey('gellerpox-infected', v), v + ' explain');
 const gxC = s => opX(g().ops[s].find(o => o.tpl === 'gxvu'), 'tc');
 const gxOwn = o => (o && o.gxC && o.gxC[1] === g().tp ? o.gxC[0] : '');

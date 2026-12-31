@@ -510,6 +510,9 @@ function LIB(o) {
       const e = $$('#step [data-a=prim]').find(e => vis(e) && !G().prim[+e.dataset.s] && e.dataset.k === opt.prim[+e.dataset.s]);
       if (e) return void e.click();
     }
+    /* Gellerpox Infected: Polluted Stockpile */
+    const po = $$('#step [data-a="f:gxp"]').find(vis);
+    if (po) return po.click();
     /* Wolf Scouts: Cast the Runes */
     const ru = $$('#step [data-a="f:wfru"][data-v=r]').find(vis);
     if (ru) return ru.click();

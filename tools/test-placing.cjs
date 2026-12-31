@@ -2,7 +2,7 @@
 /* Placing markers, tokens and equipment on the map (src/rules/placing.js, src/ui/placing.js, map/killzone3d): what can be placed when, the official
    conditions of each thing, upper floors, ladders against walls, touch, buttons, taking back. Operatives on the map: --only operatives
    node tools/test-placing.cjs [--file F] [--only TEXT] [--part 1/3] [--shots DIR]   (default file: source/artifact.html; parts can run side by side) */
-const { chromium } = require('playwright');
+const { browser } = require('./browser.cjs');
 const path = require('path'),
   fs = require('fs'),
   os = require('os');
@@ -237,6 +237,7 @@ T['every piece has its symbol on the map'] = async () => {
       S.tab = 'kz'; render(); K.cmd('map');
       return tmkOn().length;
     });
+    await p.evaluate(() => document.getElementById('kz').scrollIntoView({ block: 'center' })); // the map is only drawn while it is on the screen
     await p.waitForTimeout(300);
     const t = await p.evaluate(() => KTK.tags().filter(t => /^tmk/.test(t[4])));
     same(new Set(t.map(x => x[4])).size, n, 'symbols');
@@ -1266,7 +1267,7 @@ T['operatives: button below the step'] = async () => {
   }
 };
 (async () => {
-  br = await chromium.launch();
+  br = await browser.launch();
   const [pa, pn] = arg('part', '1/1').split('/').map(Number);
   for (const [i, k] of Object.keys(T).entries()) {
     if (i % pn !== pa - 1 || (ONLY && !k.toLowerCase().includes(ONLY))) continue;

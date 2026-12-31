@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Test of the top-down map view: zoom, move, turn and recenter with mouse, two fingers and buttons, in the killzone tab and the example game.
    node tools/test-map.cjs [--shots DIR] [--phone=killzone|example] */
-const { chromium, devices } = require('playwright');
+const { browser, devices, toucher } = require('./browser.cjs');
 const path = require('path');
 const ONLY = (process.argv.find(a => a.startsWith('--phone=')) || '').slice(8); /* only the phone views of the killzone tab or the example: two runs side by side take half the time */
 const i = process.argv.indexOf('--shots'), SHOTS = i < 0 ? '' : process.argv[i + 1];
@@ -11,7 +11,7 @@ const ok = (c, m) => { if (!c) { bad++; console.log('FAILED: ' + m); } };
 const near = (a, b, t = 1.5) => Math.hypot(a[0] - b[0], a[1] - b[1]) < t;
 
 (async () => {
-  const br = await chromium.launch();
+  const br = await browser.launch();
   const p = await br.newPage({ viewport: { width: 1200, height: 900 }, deviceScaleFactor: SHOTS ? 2 : 1 });
   await p.route(/^https?:/, r => r.abort());
   p.on('pageerror', e => ok(false, 'page error ' + e.message));
@@ -92,12 +92,11 @@ const near = (a, b, t = 1.5) => Math.hypot(a[0] - b[0], a[1] - b[1]) < t;
   await p.click('#kx-ctr'); await rest(); ok((await pic()) === e0, 'example game: recenter restores the start view');
 
   /* real touches on an iPhone screen, in all four views; also after iOS has swallowed the end of a touch */
-  const cx = await br.newContext({ ...devices['iPhone 14'] }), m = await cx.newPage(), cdp = await cx.newCDPSession(m);
+  const cx = await br.newContext({ ...devices['iPhone 14'] }), m = await cx.newPage(), T = await toucher(m);
   await m.route(/^https?:/, r => r.abort());
   m.on('pageerror', e => ok(false, 'iPhone: page error ' + e.message));
   await m.goto('file://' + FILE);
   await m.click('#setup [data-a=map]');
-  const T = (type, q) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: q.map((a, i) => ({ x: a[0], y: a[1], id: i + 1 })) });
   const touch = async (A, B, rest = 800) => {
     const F = [A, B].filter(Boolean);
     await T('touchStart', [A[0]]);

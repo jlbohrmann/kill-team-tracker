@@ -124,5 +124,5 @@ A part is `{ name, what, run(t) }`; the longest ones have `order: 1` or `2` and 
 
 - Where the models stand. The tracker does not know it either, so a control to tap or a reminder counts as correct for rules about distance.
 - Layout: that is `tools/test-ui.cjs`. Lines of sight: `tools/los.cjs`. Touch gestures on the map: `tools/test-map.cjs`.
-- A real iPhone. Everything runs in Chromium in the size of a phone and of a PC.
+- A real iPhone. Everything runs in Chromium in the size of a phone and of a PC; `BROWSER=webkit` in front of the call uses the engine of the iPhone instead (three to five times slower, so only for some parts).
 - Rules that the reference understood wrongly. Unclear rules have a comment with the reading that was chosen.

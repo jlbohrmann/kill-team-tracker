@@ -3,7 +3,7 @@
    node tools/test-free.cjs [--file F] [--part 1/2] [--teams a,b] [--shots DIR]   (default file: source/artifact.html)
    Every rule of every team is switched on for both sides, shooting and fighting, by tapping; a rule that is said to change the dice must change a number,
    the game must stay exactly the same, and the results of important rules are compared with the official rules, worked out by hand. */
-const { chromium } = require('playwright');
+const { browser, WK } = require('./browser.cjs');
 const path = require('path'), fs = require('fs'), os = require('os');
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i < 0 ? d : process.argv[i + 1]; };
 const FILE = path.resolve(arg('file', path.join(__dirname, '..', 'source', 'artifact.html'))), SHOTS = arg('shots'), PART = arg('part', '1/1').split('/').map(Number);
@@ -14,7 +14,7 @@ fs.writeFileSync(TMP, page0.replace(HOOK, () => 'window.__ev = s => eval(s);\n' 
 let n = 0;
 const bad = [], ok = (c, m) => { n++; if (!c) bad.push(m); };
 (async () => {
-  const br = await chromium.launch(), errs = [];
+  const br = await browser.launch(), errs = [];
   const open = async vp => {
     const p = await (await br.newContext(vp || { viewport: { width: 1200, height: 900 } })).newPage();
     await p.route(/^https?:/, r => r.abort());
@@ -65,7 +65,7 @@ const bad = [], ok = (c, m) => { n++; if (!c) bad.push(m); };
         await game(p2, ['angel-of-death', 'plague-marines']);
         await p2.click('[data-a="fm:on"][data-v="1"]');
       }
-      const cdp = await p2.context().newCDPSession(p2);
+      const cdp = WK ? null : await p2.context().newCDPSession(p2);
       for (let j; (j = jobs.shift()); ) {
         const [mode, t, side] = j;
         const r = await p2.ev(([mode, t, side]) => {
@@ -124,7 +124,7 @@ const bad = [], ok = (c, m) => { n++; if (!c) bad.push(m); };
           return [out, cat.length];
         }, [mode, t, side]);
         n += r[1] * 6;
-        await cdp.send('HeapProfiler.collectGarbage'); // the browser keeps thousands of old drawings otherwise and runs out of memory
+        if (cdp) await cdp.send('HeapProfiler.collectGarbage'); // the browser keeps thousands of old drawings otherwise and runs out of memory
         bad.push(...r[0]);
       }
   }));

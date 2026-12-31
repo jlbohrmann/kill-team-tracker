@@ -1,0 +1,32 @@
+# The tests in WebKit, the engine of Safari and of every browser on an iPhone. Started by hand: Actions, "iPhone engine (WebKit)", Run workflow (or: BROWSER=webkit node tools/test-app.cjs)
+name: iPhone engine (WebKit)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: webkit-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      BROWSER: webkit
+    strategy:
+      fail-fast: false
+      matrix:
+        test: [test, test-flow, test-saves, test-app, test-jump, test-tokens, test-keywords, test-attack, test-ops, test-modes, test-stuck, test-select, test-markers, test-measure, test-map, test-3d, test-lang, test-update, test-placing]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/versions/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: python3 tools/build.py
+      - run: npm install --no-save --no-package-lock playwright@1.63.0 && npx playwright install --with-deps webkit
+      - run: node tools/${{ matrix.test }}.cjs

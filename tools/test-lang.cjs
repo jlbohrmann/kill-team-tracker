@@ -5,7 +5,7 @@
    node tools/test-lang.cjs --list       the same, prints all texts that were seen: the list for a new translation
    node tools/test-lang.cjs --lang de    with src/lang/de.js: prints the texts that were seen and have no translation yet
    Options: --file F, --steps N (clicks per mode, default 150) */
-const { chromium } = require('playwright');
+const { browser } = require('./browser.cjs');
 const path = require('path'), fs = require('fs'), os = require('os');
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i < 0 ? d : process.argv[i + 1]; };
 const FILE = path.resolve(arg('file', path.join(__dirname, '..', 'source', 'artifact.html'))), STEPS = +arg('steps', 150), REAL = arg('lang', '');
@@ -16,7 +16,7 @@ const HOOK = 'window.KT_KW = kwify;';
   if (src.split(HOOK).length !== 2) throw Error('hook not found: ' + HOOK);
   const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'ktlang-')), 'page.html');
   fs.writeFileSync(file, src.replace(HOOK, () => 'window.__ev = s => eval(s);\n' + HOOK));
-  const b = await chromium.launch(), seen = new Set(), left = new Set(), errs = [], kw = [];
+  const b = await browser.launch(), seen = new Set(), left = new Set(), errs = [], kw = [];
   await Promise.all(['pvp', 'pve', 'njo', 'nvs'].map(async (mode, nr) => {
     const p = await b.newPage({ viewport: { width: 1200, height: 900 } });
     await p.route(/^https?:/, r => r.abort());

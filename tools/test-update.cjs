@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* How the app gets a new version: a local web server with the page cache of GitHub Pages (10 minutes), first with version 1, then with version 2.
    Opened again, brought back from the background, offline, saved game.   node tools/test-update.cjs [--shots DIR] */
-const { chromium } = require('playwright');
+const { browser } = require('./browser.cjs');
 const path = require('path'), fs = require('fs'), os = require('os'), http = require('http');
 const i = process.argv.indexOf('--shots'), SHOTS = i < 0 ? '' : process.argv[i + 1];
 const ROOT = path.join(__dirname, '..'), DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'ktupd-')), APP = path.join(DIR, 'app.html');
@@ -29,7 +29,7 @@ let fails = 0;
 const ok = (c, t) => { console.log((c ? 'ok    ' : 'FAIL  ') + t); if (!c) fails++; };
 (async () => {
   await new Promise(r => srv.listen(0, '127.0.0.1', r));
-  const URL0 = `http://127.0.0.1:${srv.address().port}/`, br = await chromium.launch();
+  const URL0 = `http://127.0.0.1:${srv.address().port}/`, br = await browser.launch();
   const start = async () => {
     ver = 1; up = true;
     const c = await br.newContext({ viewport: { width: 393, height: 852 }, deviceScaleFactor: SHOTS ? 2 : 1, isMobile: true, hasTouch: true });

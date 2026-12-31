@@ -2,7 +2,7 @@
 /* Plays the Crit Ops and Tac Ops (src/rules/ops.js, src/ui/ops.js) with the buttons of the app and compares the VP with values worked out by hand
    from the official texts; also the choices of the Ready step and Gambit step, taking back, secrecy of the Tac Op, initiative cards and the confirmations.
    node tools/test-ops.cjs [--file F] [--only TEXT] [--shots DIR]   (default file: source/artifact.html) */
-const { chromium } = require('playwright');
+const { browser } = require('./browser.cjs');
 const path = require('path'),
   fs = require('fs'),
   os = require('os');
@@ -65,7 +65,7 @@ const HELP = () => {
   window.T = T;
 };
 (async () => {
-  const br = await chromium.launch(), errs = [];
+  const br = await browser.launch(), errs = [];
   const mk = async () => {
     const p = await (await br.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: SHOTS ? 2 : 1 })).newPage();
     p.setDefaultTimeout(5000);

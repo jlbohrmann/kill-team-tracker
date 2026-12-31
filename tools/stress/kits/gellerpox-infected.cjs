@@ -32,7 +32,6 @@ module.exports = ({ both }) => ({
   },
   text: {
     'Drawn to the Hum': 'movement on the table, named in the activation',
-    'Polluted Stockpile': '2D6 in the setup, the equipment is changed by hand',
   },
   tokens: {},
   stories: H => {
@@ -146,6 +145,20 @@ module.exports = ({ both }) => ({
         s.ok(((await gf(s, 'gxS')) || [0])[0], 'token on the marker');
         s.is(await can(s, 'gmb', 'gxsg'), false, 'a second time');
       }],
+      ...[[7, 0], [6, 1]].map(([r, by]) => [`pox.stockpile${r}`, `Polluted Stockpile: 2D6 = ${r}, ${by ? 'the opponent removes one of their own options' : 'you remove one option of the opponent'}; both grenades of a pair are one option; not again in the Scouting step`, async s => {
+        await s.run('start', { teams: [ME, AoD], pack: 'ao24', equip: [{ 'f:Polluted Stockpile': 1 }, { smoke: 1, stun: 1, ammo: 1 }] }, 'pre-deploy', {});
+        s.ok(!/everything is placed/.test(await text(s)), 'nothing is set up before the dice');
+        await s.run('press', `#step [data-a="f:gxp"][data-v="${r}"]`);
+        s.is(/does your kill team lose/.test(await text(s)), !!by, 'who selects');
+        s.is(await s.run('count', '#step [data-a="f:gxp"]'), 2, 'options to select from');
+        await s.run('press', '#step [data-a="f:gxp"][data-v="smoke+stun"]');
+        s.is(Object.keys(await s.run('eq', 1)), ['ammo'], 'equipment that is left');
+        await s.run('go', 'pre-scout');
+        const l = await s.run('scoutEquip', 1);
+        await s.run('press', '#step [data-a=sc-again]');
+        s.is([l.some(x => /Smoke|Stun/.test(x)), l.some(x => /Frag/.test(x))], [false, true], 'Scouting: the removed option and another one');
+        s.is((await s.run('scoutEquip', 0)).some(x => /Stockpile/.test(x)), false, 'Scouting: Polluted Stockpile');
+      }]),
       ['pox.engineered', 'Engineered: two improvements for the fleshmelded weapons', async s => {
         await s.meet([ME, 'gxvu'], [AoD, 'iw'], {});
         await s.run('activate', s.a, 'Engage');

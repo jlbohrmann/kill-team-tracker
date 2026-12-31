@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v76 (2026-12-31)
+- Artifact version: `1798753068-4b3f`
+- Artifact SHA-256: `f0dd0b9fe87b8110…`
+- Polluted Stockpile (Gellerpox Infected): the app asks for the 2D6 in the step Set up and removes the equipment option, which cannot be selected again in the Scouting step. All tests also run in WebKit, the engine of the iPhone; found and fixed there: a value that was typed in got lost when a button was tapped right after it, drop-down lists looked different, the simple score scrolled sideways
+
 ## v75 (2026-12-31)
 - Artifact version: `1798746698-b2b2`
 - Artifact SHA-256: `f9148aae42a96464…`

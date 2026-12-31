@@ -2,7 +2,7 @@
 /* Saved games of older versions still open. tools/saves/*.json are real saves, made by random clicks in those versions (all modes).
    node tools/test-saves.cjs [--file F]     loads each save, opens every tab, goes on playing; fails on page errors, a lost game or a changed score (15 s)
    node tools/test-saves.cjs --make 71      plays version 71 (versions/v71) and adds its saves: do this after a release that changed how a game is stored */
-const { chromium } = require('playwright');
+const { browser } = require('./browser.cjs');
 const fs = require('fs'), path = require('path');
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i < 0 ? d : process.argv[i + 1]; };
 const FILE = path.resolve(arg('file', path.join(__dirname, '..', 'source', 'artifact.html'))), DIR = path.join(__dirname, 'saves');
@@ -38,7 +38,7 @@ const act = (p, i, sel) => p.evaluate(([i, sel]) => {
 }, [i, sel]);
 const saved = p => p.evaluate(() => JSON.parse(localStorage.getItem('kt-tracker-v1')));
 (async () => {
-  const br = await chromium.launch(), mk = arg('make');
+  const br = await browser.launch(), mk = arg('make');
   if (mk) {
     fs.mkdirSync(DIR, { recursive: true });
     for (const mode of MODES) {

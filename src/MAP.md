@@ -26,16 +26,16 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | core/history.js | 161 | Undo (every step of the game) and redo (last 15 steps) |
 | core/engine.js | 369 | Game sequence: steps, activations, scoring helpers |
 | core/rolls.js | 238 | Roll-offs (roll in the app or tap the winner), D3 rolls and quick rolls |
-| ui/hold.js | 105 | The page does not jump after a tap: what was tapped (or the nearest thing that is still there) stays at the same height of the screen |
+| ui/hold.js | 123 | The page does not jump after a tap: what was tapped (or the nearest thing that is still there) stays at the same height of the screen |
 | ui/tab-bar.js | 54 | Phone and narrow tablet: the fixed bar at the bottom. It shows either the game (score, step) or one of the tools (tabs of #side), each at the place where it was left |
 | ui/main-button.js | 9 | Solid red (class pri) means: this is the next thing to do. A screen has one such button at a time, all others that could be next are only outlined (class alt). |
 | ui/match-log.js | 93 | Match log (Menu): finished games, and games that were saved with "Save backup" before their end. It is kept on the device and in every backup, also with "New game" |
-| ui/simple-score.js | 87 | Simple score (Menu): names, kill teams, CP and VP on one screen, without guided steps. The guided game stays as it is behind it. |
+| ui/simple-score.js | 89 | Simple score (Menu): names, kill teams, CP and VP on one screen, without guided steps. The guided game stays as it is behind it. |
 | ui/awake.js | 45 | The screen stays on while a game (or the simple score) is running and somebody has tapped within the last 20 minutes; switched off in the Menu. |
 | ui/score.js | 71 | Header and score cards |
 | ui/steps.js | 276 | What each step of the game shows (strategy, firefight, scoring steps) |
 | ui/gambit.js | 216 | Gambit step: whose turn it is, use a gambit or pass, until both pass in succession |
-| ui/scouting.js | 90 | Scouting step of Approved Ops 2024: secret choice of each player, joint reveal, then each effect is resolved |
+| ui/scouting.js | 99 | Scouting step of Approved Ops 2024: secret choice of each player, joint reveal, then each effect is resolved |
 | ui/datacards.js | 87 | Order symbols, operative cards (Activate, active operative) and one-line operatives that open when tapped |
 | ui/activation.js | 531 | The fixed steps of an activation (start effects, order, control range, action, end), the moment of each Firefight Ploy, and what happens after every tap |
 | ui/ops.js | 609 | The screens of the Crit Ops and Tac Ops (rules/ops): mission action, gambit, Ready step, scoring by question; confirmation of the setup |
@@ -153,7 +153,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | teams/ratlings.js | 227 | Ratlings: datacards, ploys, equipment; Scarper, Early Warning, Evade, Tripwires, Slingshot, stolen equipment |
 | teams/celestian-insidiants.js | 247 | Celestian Insidiants: datacards, ploys, equipment; Inspiring, Martyrdom and Benedictions, Null Field, Zealous Ultimatum |
 | teams/battleclade.js | 185 | Battleclade: datacards, ploys, equipment; Noospheric Network (Transfer Power, Network Counteract), Omniscanner, Seeker of Divine Arcana |
-| teams/gellerpox-infected.js | 227 | Gellerpox Infected: datacards, ploys, equipment; Techno-Curse (selection, symptoms), Mutoid Vermin, Engineered, Swipe, Tentacled Grasp |
+| teams/gellerpox-infected.js | 273 | Gellerpox Infected: datacards, ploys, equipment; Techno-Curse (selection, symptoms), Mutoid Vermin, Engineered, Swipe, Tentacled Grasp |
 | teams/fellgor-ravager.js | 295 | Fellgor Ravagers: datacards, ploys, equipment; Frenzy, Pelting Firepower, Headtaker, Savage, Uncompromising Attack |
 | teams/chaos-cult.js | 274 | Chaos Cult: datacards, ploys, equipment; Mutation (Devotee, Mutant, Torment), Accursed Gifts, Ruinous Icon, Malefic Vortex, Cut Them Down |
 | teams/exaction-squad.js | 272 | Exaction Squad: datacards, ploys, equipment; Marked for Justice, Repress, Nuncio-aquila, Cyber-mastiff, Execution Order, Manacles |

@@ -2,7 +2,7 @@
 /* Steps that only some modes have: guided turns of the NPOs, end of a battle against NPOs, required mission steps, Scouting (Approved Ops 2024), weapons of the NPOs.
    node tools/test-modes.cjs [--file F] [--only npo|end|must|scout|weapons] [--shots DIR]
    Every story starts at the step it checks and only uses the buttons of the page. */
-const { chromium } = require('playwright');
+const { browser } = require('./browser.cjs');
 const path = require('path'), fs = require('fs'), os = require('os');
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i < 0 ? d : process.argv[i + 1]; };
 const FILE = path.resolve(arg('file', path.join(__dirname, '..', 'source', 'artifact.html'))), ONLY = arg('only', ''), SHOTS = arg('shots', '');
@@ -25,7 +25,7 @@ const cfg = (mode, x) => ({
   ], ...x,
 });
 (async () => {
-  const br = await chromium.launch();
+  const br = await browser.launch();
   /* a game at this step; fn = changes to the game before the step begins */
   const at = async (c, step, tp, fn) => {
     const p = await br.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: SHOTS ? 2 : 1 });

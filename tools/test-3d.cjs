@@ -3,7 +3,7 @@
    The expected picture is worked out here, pixel by pixel and without the graphics chip, and compared with the canvas (surfaces only, edges left out).
    Also: the drawing without the chip (older devices) shows the ground correctly near the camera, the chip can be lost and comes back, a tap finds the nearest piece.
    node tools/test-3d.cjs [--maps N] [--shots DIR] */
-const { chromium, devices } = require('playwright');
+const { browser, devices } = require('./browser.cjs');
 const path = require('path'),
   fs = require('fs');
 const arg = n => { const i = process.argv.indexOf(n); return i < 0 ? '' : process.argv[i + 1]; };
@@ -58,7 +58,7 @@ const lib = () => {
 };
 
 (async () => {
-  const br = await chromium.launch(), c = await br.newContext({ ...devices['iPhone 14'] }), p = await c.newPage();
+  const br = await browser.launch(), c = await br.newContext({ ...devices['iPhone 14'] }), p = await c.newPage();
   await p.route(/^https?:/, r => r.abort());
   p.on('pageerror', e => ok(false, 'page error ' + e.message));
   await p.goto('file://' + FILE);

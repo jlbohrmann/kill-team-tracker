@@ -2,7 +2,7 @@
 /* Check of the tappable keywords (src/rules/keywords.js, src/rules/glossary.js).
    node tools/test-keywords.cjs [--file F]   (default file: source/artifact.html)
    Every ploy, faction rule, ability, equipment, op, trait and weapon rule in the data must be tappable in its own context and open a pop-up with a text. */
-const { chromium } = require('playwright');
+const { browser } = require('./browser.cjs');
 const path = require('path'),
   fs = require('fs'),
   os = require('os');
@@ -73,7 +73,7 @@ const DATA = `(() => {
 })()`;
 
 (async () => {
-  const br = await chromium.launch(), errs = [], p = await br.newPage({ viewport: { width: 1200, height: 900 } });
+  const br = await browser.launch(), errs = [], p = await br.newPage({ viewport: { width: 1200, height: 900 } });
   await p.route(/^https?:/, r => r.abort());
   p.on('pageerror', e => errs.push(e.message));
   await p.goto('file://' + TMP);

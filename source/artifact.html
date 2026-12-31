@@ -25,6 +25,8 @@ button:hover:not(:disabled){border-color:var(--mut)}
 button:disabled{cursor:default}button:disabled:not(.die){opacity:.85;color:var(--mut)}button:disabled:not(.on,.sel,.die){background:transparent;border-color:var(--line)}
 button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 select,input{background:var(--well);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px;font-size:16px;width:100%}
+/* Safari ignores most of this for a select as long as it draws it itself, so the arrow is drawn here */
+select{appearance:none;-webkit-appearance:none;padding-right:28px;text-overflow:ellipsis;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(-45deg,transparent 50%,currentColor 50%);background-size:6px 6px;background-position:right 16px center,right 10px center;background-repeat:no-repeat}
 .mut{color:var(--mut)}.sm{font-size:14px}
 .pri{background:var(--cta);border-color:var(--cta);color:#fff;font-weight:600}
 .pri:hover:not(:disabled){filter:brightness(1.1);border-color:var(--red)}
@@ -167,7 +169,7 @@ table.vp .tot{font-family:var(--hd);font-size:22px;font-weight:700}
 .acts.opl{grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}.acts.opl .pm>button:first-child{flex-wrap:nowrap;align-items:center}
 .tdbox{border:1px dashed var(--npo);border-radius:10px;padding:10px;margin:8px 0}.acts button.lead{border-color:var(--ink)}
 .tk{display:inline-flex;align-items:center;text-align:left;line-height:1.25;min-height:34px!important;padding:0 10px!important;font-size:13px!important;border-radius:99px}.tk.on{background:var(--warnbg);border-color:var(--red);color:var(--warn)}
-table.wt{width:100%;border-collapse:collapse;margin:6px 0;font-size:13px}table.wt td{border-bottom:1px solid var(--line);padding:3px 4px}table.wt td{overflow-wrap:break-word}
+table.wt{width:100%;border-collapse:collapse;margin:6px 0;font-size:13px}table.wt td{border-bottom:1px solid var(--line);padding:3px 4px}table.wt td{overflow-wrap:break-word}table.wt td:first-child{min-width:88px}
 .wpick{margin:8px 0}.wpick .acts{margin-top:4px}.wpick button.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}.wpick button.on i{color:var(--bg)}
 .fg4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}.fg4 label:first-child{grid-column:1/-1}
 @media(max-width:560px){.fg4{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -218,7 +220,7 @@ button.mini{min-height:34px;min-width:34px;padding:2px 9px;font-size:13px;margin
 button.ib{position:relative;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;min-width:0;min-height:0;padding:0;margin:0 0 0 6px;border-radius:50%;border:1.5px solid var(--mut);background:transparent;color:var(--ink);font:italic 700 13px/1 Georgia,"Times New Roman",serif;vertical-align:middle;flex:none;cursor:pointer}
 button.ib::after{content:"";position:absolute;inset:-10px}
 button.ib:hover,button.ib:focus-visible{border-color:var(--ink);background:var(--pan2)}
-.pw{position:relative;display:block;min-width:0}.pw>button:first-child{width:100%;height:100%;padding-right:36px}.pw>.ib{position:absolute;right:8px;bottom:8px;margin:0}
+.pw{position:relative;display:block;min-width:0}.pw>button:first-child{width:100%;height:100%;padding-right:36px}.pw>.ib{position:absolute;right:8px;bottom:8px;margin:0}.pw>.ib+.ib{right:42px}
 .pin{display:flex;gap:6px;align-items:center;min-width:0}.pin input{flex:1;min-width:0}
 @media(max-width:640px){.ros .r{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px}.ros .r>input:first-child{grid-column:1/-1}.ros .r+.r{margin-top:8px}.ros .r.p{grid-template-columns:minmax(0,1fr) 44px 44px}}
 #info{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:16px}
@@ -4503,6 +4505,24 @@ function holdKey(e, b) {
   k.n = holdLike(k).indexOf(e);
   return k;
 }
+/* A field that is still being typed in, when a button is tapped. On an iPhone the tap does not end the entry: the button would work with the old value.
+   Elsewhere the entry ends too early: the page is drawn anew under the finger and the tap is lost. So the entry ends here, then the button is pressed */
+const typing = e => {
+  const a = document.activeElement,
+    b = e.target.closest && e.target.closest('button,[data-a]');
+  return b && a !== b && a.matches('input:not([type=checkbox],[type=radio],[type=file]),textarea') ? [a, b] : null;
+};
+addEventListener('mousedown', e => typing(e) && e.preventDefault(), true);
+addEventListener('click', e => {
+  const [a, b] = typing(e) || [];
+  if (!a) return;
+  const k = holdKey(b, b.parentElement.closest('[id]') || document.body);
+  a.blur();
+  if (b.isConnected) return;
+  e.stopImmediatePropagation();
+  const n = k.b && holdLike(k)[k.n];
+  if (n) n.click();
+}, true);
 function holdStart(e) {
   const t = e.target;
   if (!t.closest || t.closest('#kx,#info,.pkh') || innerWidth > 980) return; // two columns: the right one scrolls by itself
@@ -4825,12 +4845,14 @@ document.addEventListener('click', e => {
   }
   render();
 });
-document.addEventListener('change', e => {
-  const k = e.target.dataset && e.target.dataset.smf;
-  if (!k) return;
-  S.sim.p[+e.target.dataset.i][k] = k === 'n' ? e.target.value.trim() || 'Player ' + (+e.target.dataset.i + 1) : e.target.value;
-  render();
-});
+function smField(t) {
+  const k = t.dataset && t.dataset.smf;
+  if (k) S.sim.p[+t.dataset.i][k] = k === 'n' ? t.value.trim() || 'Player ' + (+t.dataset.i + 1) : t.value;
+  return !!k;
+}
+/* with every letter: on an iPhone a tap on a button does not end the entry, so there is no change event before the page is drawn again */
+document.addEventListener('input', e => smField(e.target) && save());
+document.addEventListener('change', e => smField(e.target) && render());
 /* ui/awake: The screen stays on while a game (or the simple score) is running and somebody has tapped within the last 20 minutes; switched off in the Menu.
    iPhone: from iOS 18.4 for the app on the Home Screen; where the browser does not know it, nothing happens */
 const WK = 'kt-awake-v1',
@@ -5132,7 +5154,7 @@ function renderStep() {
         break;
     }
   if (!G.act) b = plAsk() + b;
-  if (G.step === 'pre-deploy') b += depHtml();
+  if (G.step === 'pre-deploy') b = hookS('reveal') || b + depHtml();
   if (nem() && !NS) b += nExtra(G.step);
   const why = canAdvance(),
     due = battleDue();
@@ -5489,6 +5511,14 @@ function scDone(s, id) {
   posMove(o);
   log(o ? o.name + ': free Reposition (Scouting)' : pname(s) + ' does not use the free Reposition');
 }
+/* the selected options of a player: [[keys, name]], both grenades of a pair are one option */
+const eqOpts = s => Object.keys(g().eq[s]).filter((k, i, l) => !l.slice(0, i).includes(GRPAIR[k])).map(k => { const l = GRPAIR[k] && GRPAIR[k] in g().eq[s] ? [k, GRPAIR[k]] : [k]; return [l, eqName(l.join('+'))]; });
+/* removes an option for the rest of the game: G.eqOut = what the player cannot select again */
+function eqLose(s, l) {
+  const G = g();
+  l.forEach(k => delete G.eq[s][k]);
+  (G.eqOut = G.eqOut || [[], []])[s] = G.eqOut[s].concat(l, l.map(k => GRPAIR[k]).filter(Boolean));
+}
 /* gives the additional equipment back */
 function xeqDrop(s) {
   const G = g();
@@ -5502,9 +5532,10 @@ function scEquip(s) {
     have = Object.keys(G.eq[s] || {});
   if (G.xeq && G.xeq[s])
     return `<p class="sm">Additionally selected: <b>${esc(eqName(G.xeq[s]))}</b> <button class="mini" data-a="unxeq" data-s="${s}">Change</button></p>${tmkDefs(s).some(M => plXeq(s, M)) && (!plMap() || G.plOff) ? '<p class="hint">Set it up now.</p>' : ''}<div class="row"><button class="pri" data-a="sc-ok" data-s="${s}">Done</button></div>`;
-  const opts = EQUIP.filter(e => !have.includes(e[0]) && !have.includes(GRPAIR[e[0]]))
+  const gone = (G.eqOut || [])[s] || [];
+  const opts = EQUIP.filter(e => !gone.includes(e[0]) && !have.includes(e[0]) && !have.includes(GRPAIR[e[0]]))
     .flatMap(e => [[e[0], e[1] + (GRPAIR[e[0]] ? ' (2x)' : '')]].concat(/^(stun|krak)$/.test(e[0]) ? [[GRPAIR[e[0]] + '+' + e[0], 'one of each: ' + eqName(GRPAIR[e[0]] + '+' + e[0])]] : []))
-    .concat(td ? td.eq.filter(e => !have.includes('f:' + e[0])).map(e => ['f:' + e[0], e[0]]) : []);
+    .concat(td ? td.eq.filter(e => !have.includes('f:' + e[0]) && !gone.includes('f:' + e[0]) && !(e[2] || {}).first).map(e => ['f:' + e[0], e[0]]) : []);
   return `${pickSel('Additional equipment', `data-g="xeq" data-s="${s}"`, opts.map(o => [o[0], o[1], o[0].startsWith('f:') ? 'fe|' + S.cfg.p[s].team + '|' + o[0].slice(2) : 'eq|' + o[0].split('+').pop()]), '', { none: 'Select option' })}<div class="row" style="margin:8px 0"><button data-a="sc-ok" data-s="${s}">No additional equipment</button></div>`;
 }
 const scRepos = s =>
@@ -8006,7 +8037,7 @@ function opInfo(pk, n) {
    d3(a, o, q, r) = true if it takes the result of this D3;   ployNo(s, ploy) = reason against a ploy beyond its moment and price;
    gambit(s) = box in the Gambit step;   active(a, o) = box in the activation;   deploy() = the battle begins;   start(a, o) = an activation or counteraction begins;
    click(k, button) = true if the button data-a="f:k" belongs to the team.
-   Set up and steps: setup() = box in the step Set up, setupWhy() = what is still missing there;   ini(s) = [name, hint] of a rule that re-rolls the own initiative dice once per battle; or [name, hint, [[key, text, d => new result]], use(key)] with several ways;
+   Set up and steps: reveal() = question as soon as the equipment is revealed, before anything is set up (alone in the step Set up);   setup() = box in the step Set up, setupWhy() = what is still missing there;   ini(s) = [name, hint] of a rule that re-rolls the own initiative dice once per battle; or [name, hint, [[key, text, d => new result]], use(key)] with several ways;
    ready() = the Ready step begins;   tick(all) = an activation is completed (all: the Turning Point ends);   rd(s) = its questions [{k, s, n name, info, h(button) html, val(v) text, do(v) = the answer that is stored}];   endtp(), end() = the end of a Turning Point, of the battle;
    Activation: ask(a, o) = {w: reason, h: html, pre} a question before the next action (pre: even before the order);   foe(a, o) = buttons for the active operative of any team;   trap(a, o) = markers that go off, in the question after a move;
    ended(a, o) = an activation or counteraction ends;   dead(o, w, x) = [wounds left] of an operative that has no wounds left, if a rule keeps it in play (x = result of the shot or fight);   fdead(F, i) = 'y' or 'n': a rule decides whether side i is out of the fight;
@@ -10989,7 +11020,7 @@ const plMany = (D, k, x) => {
 const eqTwo = (s, k) => ((PLEQ[k] || {}).x2 && isT(s, 'ratlings') && ((g() || {}).ops || [])[s] && g().ops[s].some(o => o.tpl === PLEQ[k].x2) ? 1 : 0);
 const eqMax = (s, k) => eqUses(k, S.cfg.p[s].equip || {}) + eqTwo(s, k);
 function plEq(s) {
-  if (s && pve()) return [];
+  if ((s && pve()) || (g().step === 'pre-deploy' && hookS('reveal'))) return [];
   const q = (g().eq || [])[s] || {};
   return Object.keys(PLEQ)
     .filter(k => k in q && (!PLEQ[k].on || PLEQ[k].on(s)))
@@ -48087,7 +48118,7 @@ addTeam('gellerpox-infected', {
     eq: [
       ['Mutoid Vermin', 'Four Mutoid Vermin of your choice (Cursemite, Eyestinger Swarm, Sludge-Grub) join your kill team for the battle.'],
       ['Mutated Symptoms', 'Once per battle, when one of your operatives is activated, it gains a second Techno-Curse until the end of the Turning Point.'],
-      ['Polluted Stockpile', 'When it is revealed, roll 2D6: on a 7+ you remove one equipment option of your opponent, otherwise your opponent removes one of their choice. It cannot be selected again. Not after the step Select Operatives.'],
+      ['Polluted Stockpile', 'When it is revealed, roll 2D6: on a 7+ you remove one equipment option of your opponent, otherwise your opponent removes one of their choice. It cannot be selected again. Not after the step Select Operatives.', { first: 1 }],
       ['Plague Bellows', 'When a Nightmare Hulk is shot at from more than 6" away, one defence dice with a result of 3 is a normal success.'],
     ],
   },
@@ -48144,6 +48175,13 @@ addTeam('gellerpox-infected', {
     { n: 'Mutoid Vermin', foe: 1, if: (a, o, s) => ownOps(s).some(x => GXVE.includes(x.tpl)), t: 'operatives can move through Mutoid Vermin. Alone they do not stop Reposition, Dash or Charge.' },
   ],
   hooks: {
+    reveal: () => {
+      const s = gxPol();
+      return s == null ? '' : gxPolHtml(s);
+    },
+    setup: () => ((g().gxP || [])).map((q, s) => (q && q.k ? `<p class="sm"><b>Polluted Stockpile</b>${nib('Polluted Stockpile', s)} 2D6 = ${q.r}: ${esc(pname(1 - s))} has lost ${esc(q.k)}.</p>` : '')).join(''),
+    setupWhy: () => (gxPol() == null ? '' : 'First resolve Polluted Stockpile.'),
+    click: (k, t) => gxPolDo(k, t),
     sel: i => (isT(i, 'gellerpox-infected') ? xSel(i, 'tc', 'Techno-Curse', Object.keys(GXTC), ['gxvu'], 'tf|gellerpox-infected|0', gxI) + xSel(i, 'e1', 'Engineered, first improvement', Object.keys(GXEN), ['gxvu'], 'ta|gellerpox-infected|gxvu|2', gxI) + xSel(i, 'e2', 'Engineered, second improvement', r => Object.keys(GXEN).filter(k => k !== opX(r, 'e1')), ['gxvu'], 'ta|gellerpox-infected|gxvu|2', gxI) : ''),
     ready: () =>
       [0, 1].filter(isGx).forEach(s => {
@@ -48204,6 +48242,45 @@ addTeam('gellerpox-infected', {
 /* ================= CODE ================= */
 /* x.tc of Vulgrar = Techno-Curse, x.e1, x.e2 = Engineered;   o.gxC = [second curse, Turning Point];   G.gxS[s] = 1: a marker has the token;   G.gxV[s] = the Mutoid Vermin were asked for;   a.gxF = fights before Frightening Onslaught */
 const isGx = s => isT(s, 'gellerpox-infected') && !gbNpo(s);
+/* ---------- Polluted Stockpile: G.gxP[s] = { r: 2D6, k: name of the option that was removed } ---------- */
+const GXP = 'Polluted Stockpile';
+/* the player whose 2D6 is due, the one with the initiative first; also if the opponent has removed this very option in the meantime */
+const gxPol = () => {
+  const G = g(),
+    a = G.setupWin || 0;
+  return G.step === 'pre-deploy' ? [a, 1 - a].find(s => isGx(s) && !gbNpo(1 - s) && !((G.gxP || [])[s] || {}).k && (eqHas(s, GXP) || ((G.eqOut || [])[s] || []).includes('f:' + GXP)) && eqOpts(1 - s).length) : null;
+};
+function gxPolHtml(s) {
+  const f = 1 - s,
+    { r } = (g().gxP || [])[s] || {},
+    by = r > 6 ? s : f,
+    b = (v, t, c) => `<button class="${c || 'mini'}" data-a="f:gxp" data-s="${s}" data-v="${v}">${t}</button>`;
+  return `<div class="box prim"><h3 style="color:${col(s)}">${esc(pname(s))}: ${GXP}${nib(GXP, s)}</h3>${
+    r
+      ? `<p class="sm">2D6 = <b>${r}</b></p><h4 class="ask">${esc(pname(by))}: which equipment option does ${by === f ? 'your kill team' : esc(pname(f))} lose?</h4><div class="acts">${eqOpts(f).map(([l, n]) => `<span class="pw">${b(esc(l.join('+')), esc(n), 'eqx')}${l.map(k => ib(k.startsWith('f:') ? 'fe|' + S.cfg.p[f].team + '|' + k.slice(2) : 'eq|' + k, eqName(k) + ' explain')).join('')}</span>`).join('')}</div>`
+      : `<p class="sm">On a 7+ ${esc(pname(s))} removes one equipment option of ${esc(pname(f))}, otherwise ${esc(pname(f))} selects which one.</p><div class="d3b">${b('r', '🎲 Roll 2D6', 'pri')}<span class="sm mut">or the total of real dice:</span>${Array.from({ length: 11 }, (_, i) => b(i + 2, i + 2)).join('')}</div>`
+  }</div>`;
+}
+function gxPolDo(k, t) {
+  const s = +t.dataset.s,
+    v = t.dataset.v,
+    G = g();
+  if (k !== 'gxp' || gxPol() !== s) return false;
+  const q = (G.gxP || [])[s],
+    x = q && eqOpts(1 - s).find(([l]) => l.join('+') === v);
+  if (q && !x) return false;
+  push();
+  G.gxP = (G.gxP || [null, null]).slice();
+  if (!q) {
+    G.gxP[s] = { r: v === 'r' ? d6() + d6() : +v };
+    log(`${pname(s)}: ${GXP}, 2D6 = ${G.gxP[s].r}`);
+    return true;
+  }
+  G.gxP[s] = { r: q.r, k: x[1] };
+  eqLose(1 - s, x[0]);
+  log(`${pname(1 - s)} loses the equipment option ${x[1]} (${GXP})`);
+  return true;
+}
 const gxI = v => ib(optKey('gellerpox-infected', v), v + ' explain');
 const gxC = s => opX(g().ops[s].find(o => o.tpl === 'gxvu'), 'tc');
 const gxOwn = o => (o && o.gxC && o.gxC[1] === g().tp ? o.gxC[0] : '');

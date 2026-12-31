@@ -18,6 +18,24 @@ function holdKey(e, b) {
   k.n = holdLike(k).indexOf(e);
   return k;
 }
+/* A field that is still being typed in, when a button is tapped. On an iPhone the tap does not end the entry: the button would work with the old value.
+   Elsewhere the entry ends too early: the page is drawn anew under the finger and the tap is lost. So the entry ends here, then the button is pressed */
+const typing = e => {
+  const a = document.activeElement,
+    b = e.target.closest && e.target.closest('button,[data-a]');
+  return b && a !== b && a.matches('input:not([type=checkbox],[type=radio],[type=file]),textarea') ? [a, b] : null;
+};
+addEventListener('mousedown', e => typing(e) && e.preventDefault(), true);
+addEventListener('click', e => {
+  const [a, b] = typing(e) || [];
+  if (!a) return;
+  const k = holdKey(b, b.parentElement.closest('[id]') || document.body);
+  a.blur();
+  if (b.isConnected) return;
+  e.stopImmediatePropagation();
+  const n = k.b && holdLike(k)[k.n];
+  if (n) n.click();
+}, true);
 function holdStart(e) {
   const t = e.target;
   if (!t.closest || t.closest('#kx,#info,.pkh') || innerWidth > 980) return; // two columns: the right one scrolls by itself
