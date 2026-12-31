@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Parts beside the game sequence: named save file and loading it (Menu of the app), score corrected by hand (Scoring tab, all modes with VP),
    menu on every screen size, no marks of changed rules, folded killzone rules.   node tools/test-app.cjs [--shots DIR] */
-const { browser } = require('./browser.cjs');
+const { browser, WK } = require('./browser.cjs');
 const path = require('path'), fs = require('fs'), os = require('os');
 const i = process.argv.indexOf('--shots'), SHOTS = i < 0 ? '' : process.argv[i + 1];
 const DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'ktapp-')), APP = path.join(DIR, 'app.html');
@@ -58,7 +58,8 @@ const ok = (c, t) => { n++; if (!c) throw Error(t); }, same = (a, b, t) => ok(JS
   await shot('menu');
   const save = async () => { const [d] = await Promise.all([p.waitForEvent('download'), p.click('[data-x=export]')]); const f = path.join(DIR, 'save.json'); await d.saveAs(f); return [d.suggestedFilename(), f]; };
   const [nm, f] = await save();
-  ok(/^Friday- Anna-Ben \d{4}-\d\d-\d\d\.json$/.test(nm), 'file name: ' + nm);
+  /* WebKit on Linux reports the spaces of a file name as _ */
+  ok(/^Friday- Anna-Ben \d{4}-\d\d-\d\d\.json$/.test(WK ? nm.replace(/_/g, ' ') : nm), 'file name: ' + nm);
   await p.fill('#x-name', '..');
   ok(/^killteam-backup-\d{4}-\d\d-\d\d\.json$/.test((await save())[0]), 'file name without a usable name');
   await p.fill('#x-name', 'Friday: Anna/Ben');
