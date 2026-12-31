@@ -311,7 +311,7 @@ function shoot(s, q) {
   s = crossed(s);
   q = q || {};
   /* Wreathed hits everybody around the operative: nobody is in cover or obscured, and nobody within 1" stands 2" lower */
-  if ((s.att.w.x || []).some(x => /^(Wreathed|Detonate|Skytorch)$/.test(x))) s = Object.assign({}, s, { c: Object.assign({}, s.c, { cover: 'none', near: 0, obscured: 0, smoke: '', vantage: 0 }) });
+  if ((s.att.w.x || []).some(x => /^(Wreathed|Detonate|Skytorch)$/.test(x))) s = Object.assign({}, s, { c: Object.assign({}, s.c, { cover: 'none', near: 0, obscured: 0, smoke: '', vantage: 0 }, (s.att.w.x || []).includes('Detonate') ? { conceal: 0 } : {}) }); // Detonate selects no target
   const { att, def, c } = s,
     accurate = c.vantage && !c.conceal ? c.vantage : 0,
     /* Condensed Stronghold: the target is in a stronghold */
@@ -432,9 +432,9 @@ function damageOf(att, def) {
   return { n, c };
 }
 /* Disgustingly Resilient, Tough: 1 less on a roll; v = result of every such roll in this test */
-function resistance(def, v) {
+function resistance(def, v, notAll) {
   const R = has(def, 'noRoll') ? null : pick(def, 'resist'), // Sickening Resilience: no roll any more
-    all = pick(def, 'resistAlways');
+    all = notAll ? null : pick(def, 'resistAlways');
   return (d, crit) => {
     if (all && d >= all.min) d = Math.max(all.floor, d - 1); // first what always counts: it changes the damage that is inflicted
     return R && d >= R.min && v >= R.on && !(crit && R.normal) ? d - 1 : d;
@@ -502,9 +502,12 @@ function fightDo(f, [k, what]) {
   if (what === 'strike') {
     const D = damageOf(me, foe);
     let d = k === 'c' ? D.c : D.n;
+    /* "Dmg of 3 or more inflicts 1 less" looks at the Dmg stat; damage that is added to the first strike comes after it */
+    const all = pick(foe, 'resistAlways'),
+      stat = d;
     if (f.first[i]) {
       const up = pick(me, 'firstStrike');
-      if (up && d < 7) d = Math.min(7, d + up);
+      if (up && d < 7) (d = Math.min(7, d + up)), (f.up = true);
       if (has(foe, 'halfFirst')) d = Math.min(d, Math.max(2, Math.ceil(d / 2)));
     }
     f.first[i] = false;
@@ -531,7 +534,8 @@ function fightDo(f, [k, what]) {
       lost = true;
       d = 0;
     }
-    d = resistance(foe, f.s.dice.resist)(d, k === 'c');
+    d = resistance(foe, f.s.dice.resist, all && f.up && stat < all.min)(d, k === 'c');
+    f.up = false;
     /* all dice of the test show the same: a roll-off is only won with the +1 against 9 wounds or less */
     if (!lost && me.w.x.includes('Crush') && foe.stat <= 9) d++;
     f.left[j] -= d;

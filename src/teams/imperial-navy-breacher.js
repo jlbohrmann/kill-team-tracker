@@ -34,7 +34,7 @@ addTeam('imperial-navy-breacher', {
       {
         k: 'nbca', n: 'Navis C.A.T. Unit', apl: 2, mv: 8, sv: 5, w: 5, base: 25, solo: 1, noKill: 1, wp: [],
         ab: [
-          ['Machine', 'It can only perform Charge, Dash, Fall Back, Reposition and Spot, and no action (nor an activation) within control range of an enemy operative or once your Surveyor is incapacitated. The Turning Point can end while it is ready. It cannot retaliate, assist, climb or jump. It sees with every part of the model.'],
+          ['Machine', 'It can only perform Charge, Dash, Fall Back, Reposition and Spot, and no action (nor an activation) within control range of an enemy operative or once your Surveyor is incapacitated. The Turning Point can end while it is ready. It cannot retaliate, assist, climb or jump. With a Conceal order and in cover it cannot be a target from more than 2" away, whatever other rules say (Seek, Vantage terrain). It sees with every part of the model.'],
           ['Expendable', 'It is ignored for the Kill Op of your opponent, and for victory conditions and VP about operatives that escape, survive or are incapacitated.'],
           ['Spot (1AP)', 'Select an enemy operative visible to it. Until the end of the Turning Point, as long as it stays visible to it: your operatives have Seek Light against that operative, and it cannot be obscured. Not within enemy control range.'],
         ],
@@ -50,7 +50,7 @@ addTeam('imperial-navy-breacher', {
       {
         k: 'nbgh', n: 'Navis Gheistskull', apl: 2, mv: 8, sv: 5, w: 5, base: 25, solo: 1, noKill: 1, wp: [],
         ab: [
-          ['Machine', 'It can only perform Boost, Charge, Dash, Fall Back and Reposition. It cannot retaliate or assist.'],
+          ['Machine', 'It can only perform Boost, Charge, Dash, Fall Back and Reposition. It cannot retaliate or assist. With a Conceal order and in cover it cannot be a target from more than 2" away, whatever other rules say (Seek, Vantage terrain).'],
           ['Expendable', 'It is ignored for the Kill Op of your opponent, and for victory conditions and VP about operatives that escape, survive or are incapacitated.'],
           ['Boost (1AP)', 'Its next Charge in this activation goes 4" further than its Move stat instead of 2". Once per battle, not in the first Turning Point.'],
         ],
@@ -193,6 +193,7 @@ addTeam('imperial-navy-breacher', {
     { n: 'Breachwall', foe: 1, if: (a, o, s) => ((opTpl(s, 'nben') || {}).order === 'E'), t: 'an operative that touches the base of the intervening Endurant is no valid target, if it is the only one.' },
   ],
   hooks: {
+    hide: smallHide(s => isNb(s), o => /^nb(ca|gh)$/.test(o.tpl), 'Machine'),
     ready: () => delete g().nbO,
     ploy: (s, n, back, a, o) => {
       if (!isNb(s)) return;

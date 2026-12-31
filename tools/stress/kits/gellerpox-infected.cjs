@@ -8,6 +8,7 @@ const AoD = 'angel-of-death',
 module.exports = ({ both }) => ({
   name: 'Gellerpox Infected',
   always: {
+    Feast: x => x.op === 'gxcu' && x.fight && x.foeHurt && { atk: 1, rules: { lethal: 5 } },
     'Revoltingly Resilient': x => (HULK.test(x.op) || x.op === 'gxmu') && (x.fight || x.def) && { resist: { min: 3, on: 4 } },
     'Nightmare Hulks': x => HULK.test(x.op) && x.shoot && x.def && { noLight: 1 },
     Daemonic: x => x.op === 'gxgl' && x.shoot && x.def && { noPiercing: 1 },
@@ -23,7 +24,6 @@ module.exports = ({ both }) => ({
     ...both({ rule: 'Rust Emanations', op: 'gxlu', w: CL, strat: ['Rust Emanations'], foe: [{ noThree: 1 }] }),
     { rule: 'Rust Emanations', note: 'Mutoid Vermin', op: 'gxey', w: 'Sting', mode: 'fight', role: 'att', strat: ['Rust Emanations'], noChange: 1 },
     { rule: 'Plague Bellows', op: 'gxlu', mode: 'shoot', role: 'def', equip: 'Plague Bellows', own: [{ failSave: 3 }], choice: 1 },
-    { rule: 'Feast', op: 'gxcu', w: 'Bloodsucking proboscis', mode: 'fight', role: 'att', foeInjured: 1, own: [{ atk: 1, rules: { lethal: 5 } }] },
     { rule: 'Daemonic', op: 'gxgl', mode: 'shoot', role: 'def', foeRule: ['piercing', 'piercingCrits'], own: [{ noPiercing: 1 }], extra: 'ALWAYS' },
   ],
   moves: {

@@ -158,7 +158,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | teams/chaos-cult.js | 274 | Chaos Cult: datacards, ploys, equipment; Mutation (Devotee, Mutant, Torment), Accursed Gifts, Ruinous Icon, Malefic Vortex, Cut Them Down |
 | teams/exaction-squad.js | 272 | Exaction Squad: datacards, ploys, equipment; Marked for Justice, Repress, Nuncio-aquila, Cyber-mastiff, Execution Order, Manacles |
 | teams/blooded.js | 295 | Blooded: datacards, ploys, equipment; Blooded tokens, Gaze of the Gods, Stimms, Enforce, Bitter and Explosive Demise |
-| teams/imperial-navy-breacher.js | 258 | Imperial Navy Breachers: datacards, ploys, equipment; Breach and Clear, Attack / Defence Order, Blitz, C.A.T. Unit and Gheistskull |
+| teams/imperial-navy-breacher.js | 259 | Imperial Navy Breachers: datacards, ploys, equipment; Breach and Clear, Attack / Defence Order, Blitz, C.A.T. Unit and Gheistskull |
 | teams/inquisitorial-agent.js | 423 | Inquisitorial Agents: datacards, ploys, equipment; requisitioned operatives of other kill teams, Quarry, Absolute Authority, Inquisitorial Tomes, Scry, Chasten |
 | core/boot.js | 39 | Start-up |
 | killzones/volkus.js | 56 | name, rules and actions, then every official map (one line per map). |

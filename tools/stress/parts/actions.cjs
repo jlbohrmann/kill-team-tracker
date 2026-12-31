@@ -183,8 +183,10 @@ function mayUnique(x, u, cost) {
     if (x.counter && !x.done.some(k => MISSION.includes(k))) return '';
   }
   if (!x.counter && x.spent + u[1] > x.apl) return 'not enough AP';
-  if (x.counter && x.n && !second2(x, u[0])) return 'one action per counteraction';
-  if (x.counter && u[1] !== 1) return 'not a 1AP action';
+  /* a part of the Charge or Reposition, not an action of its own */
+  const part = kit(x).during && kit(x).during(x, u[0]);
+  if (x.counter && x.n && !second2(x, u[0]) && !part) return 'one action per counteraction';
+  if (x.counter && u[1] !== 1 && !part) return 'not a 1AP action';
   if (/Flail|Spray|Carving Blow|Shriek|Geomantic Disturbance/.test(u[0]) && x.order === 'Conceal') return 'Conceal order';
   if (u[0] === 'System Jam' && /^pf/.test(x.op.k) && x.order === 'Conceal') return 'Conceal order';
   if (/^(Assassinate|Stealth Attack)$/.test(u[0]) && x.order === 'Engage') return 'Engage order';
@@ -201,6 +203,8 @@ function weapons(x) {
   return x.op.wp.filter(w => {
     if (w[1] !== 'R') return false;
     if (/Skytorch/.test(w[6])) return false; // only for Skytorch Assault
+    if (/Kaboom!/.test(w[6])) return false; // only when it is incapacitated
+    if (x.used.includes('Pistol Barrage') && x.shot && gun(w) === gun(x.shot)) return false; // one action with each of the two pistols
     if (/Detonate/.test(w[6]) && x.carry) return false; // the Mine marker is not in the killzone
     if (x.order === 'Conceal' && !/Silent/.test(w[6])) return false;
     const h = /Heavy(?: \((Dash|Reposition) only\))?/.exec(w[6]);
@@ -310,6 +314,7 @@ function compare(t, w, x, got) {
       [, c, off] = got[k];
     t.count();
     if (!why && off && OWN.test(off)) return;
+    if (!why && k === 'sht' && /marker is not in the killzone/.test(off) && !x.said.includes(NAME.place)) return; // still carried since the start, no other silent weapon
     if (k === 'chg' && w.team === 'wolf-scouts' && w.game.storm) return why || off || open.push(k); // Elemental Storm: may be over
     if (!why && off) t.find('actions.blocked.' + k, `${said}: ${NAME[k]} is not possible (${off}), but the rules allow it`, off);
     else if (why && !off) t.find('actions.allowed.' + k, `${said}: ${NAME[k]} is offered, but the rules forbid it (${why})`, why);

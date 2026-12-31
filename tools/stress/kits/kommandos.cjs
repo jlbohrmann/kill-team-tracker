@@ -24,6 +24,7 @@ module.exports = ({ both }) => ({
     loud: ['Dakka Dash'],
     /* during a Reposition or Charge */
     costU: (x, n) => (n === 'Breach' && /^(rep|chg|unique:Move with Barricade)$/.test(x.last) ? 0 : null),
+    during: (x, n) => n === 'Breach' && /^(rep|chg)$/.test(x.last),
     cost: (x, k) => (x.used.includes('Dakka Dash') && !x.counter && /^(dash|sht)$/.test(k) && !x.done.slice(x.doneAt['Dakka Dash']).includes(k) ? 0 : null),
   },
   text: {

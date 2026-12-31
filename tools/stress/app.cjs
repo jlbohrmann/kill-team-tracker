@@ -548,7 +548,8 @@ function LIB(o) {
     return ['[data-a=sc-ok]:not([data-id])', '[data-a=reinf]', G().mv && G().mv.flank ? 'x-none' : '[data-a="n:flank"]', '[data-a="n:reinok"]', '[data-a="n:gam"]', '[data-a="n:intr"][data-v=end]', '[data-a="n:vpok"]:not(.on)', '[data-a="n:ext"][data-v=no]'].concat(open('n:mq', 'i'), open('n:nq', 's'));
   }
   /* starts the game and goes on to a step of a Turning Point */
-  let eq0 = '[{},{}]'; // the uses of all equipment at the start of the battle
+  let eq0 = '[{},{}]', // the uses of all equipment at the start of the battle
+    card0 = {}; // the datacards at the start of the battle (a Devotee becomes a Mutant)
   T.start = (x, to, opt) => {
     const why = T.setup(x);
     if (why) throw Error('setup: ' + why);
@@ -556,6 +557,7 @@ function LIB(o) {
     S.cfg.ok = [true, true]; // the kill teams are given: both players have confirmed them
     render();
     eq0 = JSON.stringify(G().eq);
+    card0 = Object.fromEntries(G().ops.flat().map(o => [o.id, { tpl: o.tpl, name: o.name, mw: o.mw, apl: o.apl, lo: o.lo }]));
     T.go(to || 'fire', 1, opt);
     return T.state();
   };
@@ -631,7 +633,8 @@ function LIB(o) {
     if (x.lstOf) (G().lst = G().lst || [{}, {}])[1 - need(id)[0]][x.lstOf] = { id: o.id, by: G().ops[1 - need(id)[0]][1].id }; // such an action of the opponent on this operative
     if (x.mates) G().ops[need(id)[0]].forEach(y => (y.order = x.mates === 'Engage' ? 'E' : 'C'));
     if (x.fresh) {
-      ['ape', 'tok', 'optics', 'gf', 'mania', 'incv', 'incvA', 'ihU', 'mir', '_pois', 'ug', 'dds', 'burTP', 'fbTP', 'shB', 'shb', 'mdNo', 'mdTP', 'incvN', 'pvTP', 'ammoTP', 'lim', 'shdU', 'nbx', 'abv', 'lnd', 'noAtk', 'aeg', 'away', 'noRea', 'spC', 'spR', 'hkA', 'hkI', 'hkR', 'hkR0', 'hkT', 'hyT', 'hyin', 'hyBz', 'hsKb', 'wySh', 'wyKt', 'bbP', 'scr', 'scrN'].forEach(k => delete o[k]);
+      if (card0[o.id] && card0[o.id].tpl !== o.tpl) Object.assign(o, card0[o.id]);
+      ['ape', 'ca', 'tok', 'optics', 'gf', 'mania', 'incv', 'incvA', 'ihU', 'mir', '_pois', 'ug', 'dds', 'burTP', 'fbTP', 'shB', 'shb', 'mdNo', 'mdTP', 'incvN', 'pvTP', 'ammoTP', 'lim', 'shdU', 'nbx', 'abv', 'lnd', 'noAtk', 'aeg', 'away', 'noRea', 'spC', 'spR', 'hkA', 'hkI', 'hkR', 'hkR0', 'hkT', 'hyT', 'hyin', 'hyBz', 'hsKb', 'wySh', 'wyKt', 'bbP', 'scr', 'scrN'].forEach(k => delete o[k]);
       o.w = o.mw;
       o.inc = false;
       if (o.gore != null) o.gore = 1;
@@ -1323,6 +1326,7 @@ function LIB(o) {
   T.duel = x => {
     endNow();
     Object.assign(G(), { once: [{}, {}], tpu: [{}, {}] }); // nothing was used
+    delete G().ccG; // Accursed Gifts of a Mutant of an earlier duel
     G().ops.forEach(l => l.forEach(o => set(o.id, { fresh: 1, ready: 1 }))); // nobody is missing because of an earlier duel
     set(x.att, x.put[0]);
     set(x.def, x.put[1]);

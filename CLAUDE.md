@@ -79,8 +79,10 @@ Never read or edit `index.html`, `source/`, `download/`, `versions/` (generated,
    `src/rules/tau.js` (drones, Saviour Protocols), all Ork teams `src/rules/orks.js`, `src/teams/farstalker-kinband.js` (Call the Kill, change of order, Quick Draw, Bad-tempered, Gather, Pech’ra marker). The 24 teams of v71 are lists with short hooks, too; what several of them share: `src/rules/shared-kits.js`. Rules of Angels of Death, Plague Marines, Goremongers and Sanctifiers: hooks in their own files, too. Most rules of the nine Space Marine teams are lists (`RULES`, `GAMB`, `ABTN`, `HINT`, `UAX`), explained in
    `src/rules/team-rules.js`: start there for a new team. The engine calls them through hooks: `src/rules/team-hooks.js`. Played by `node tools/stress.cjs --only teams` (10 s; one group: `--only "teams xenos"`; `STRESS_TEAM=REGEX`, `STRESS_STORY=REGEX` and `STRESS_EX=99` limit teams and stories or show more examples; stories in `tools/stress/parts/teams.cjs` and `tools/stress/stories/`, short words for them in `tools/stress/tale.cjs`).
    Rules (teams, operatives, weapons, statuses, ploys, equipment, NPOs, modes): `node tools/stress.cjs` compares everything with an independent reference of the
-   official rules (about 5 min; `--quick`, `--only NAME`, `--list`, `--report DIR`). It fails only when something new is wrong; known weaknesses are listed in
-   `tools/stress/known.json` (none at the moment): delete an entry once it is fixed. New content is played by itself; how to add checks for its rules: `tools/stress/README.md`.
+   official rules (complete: more than an hour, `--quick` about 25 min; normally only the parts of what was changed: `--only "effects kasrkin,actions kasrkin"`, `--list`, `--report DIR`;
+   `--keep DIR` stores finished parts, the same call again goes on where it stopped). It fails only when something new is wrong; known weaknesses are listed in
+   `tools/stress/known.json` (none at the moment): delete an entry once it is fixed. The reference of a team stands in `tools/stress/kits/<team>.cjs`
+   (older teams: `tools/stress/effects.cjs`). New content is played by itself; how to add checks for its rules: `tools/stress/README.md`.
    For a pure clean-up, `node tools/test.cjs --compare versions/vN/artifact.html` proves nothing changed; `node tools/stress.cjs --save FILE` before and
    `--compare FILE` after it does the same for all results of the rules.
    3D views (killzone tab and example game): solid shapes are drawn by the graphics chip (`src/shared/gl-view.js`, WebGL 2, depth per pixel; terrain is sent once,
