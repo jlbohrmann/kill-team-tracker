@@ -643,6 +643,8 @@ function LIB(o) {
       G().dko = G().force = G().btd = null;
       G().smk = [];
       G().eq = JSON.parse(eq0);
+      G().esA = [[], []]; // Privateer Support Assets
+      (G().once || []).forEach(l => delete l.espa);
       G().used.forEach(u => Object.keys(u).forEach(k => /^q:/.test(k) && delete u[k])); // equipment once per Turning Point
     }
     if (x.w != null) {
