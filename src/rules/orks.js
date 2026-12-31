@@ -23,7 +23,6 @@ const ORK_SQUIG = {
   hint: k => ({ n: 'Boom!', op: [k + 'sq'], if: (a, o) => !(o.lim || {}).Explosives, t: 'Shoot with the explosives: it is the primary target itself, then every operative within 1" is hit.' }),
 };
 /* ---------- weapons that explode around the operative. E = { operative: { w weapon, n name of the rule, only: 1 = this weapon only explodes when it is incapacitated } }. Hooks and the entry in LASTACT ---------- */
-XR.Explosive = 'It is always the primary target itself, never in cover or obscured, and can shoot within enemy control range.';
 LASTACT['Boom!'] = { ploy: 1, ord: 1, only: ['sht'], no: [], t: () => 'a free Shoot action with its bombs: it is the primary target itself.' };
 const orkBoom = (is, team, E) => {
   const X = (s, o) => (is(s) && o && isTeamOp(o) && E[o.tpl]) || null,

@@ -2,6 +2,10 @@
 const NZGR = ['nzbg', 'nzgg', 'nzkg'],
   NZSH = 'shoota',
   NZBOOM = orkBoom(s => isNz(s), 'nobz-mob', { nzbg: { w: 'Bag of bombs', n: 'Boom!', near: 1 }, nzsk: { w: 'Fuel tank', n: 'Kaboom!', only: 1 } });
+/* declared as functions: the lists below use them at once */
+function nzHk(a, o) {
+  return o.order === 'C' && !a.int ? 'not with a Conceal order' : nzFt(a) > 1 ? 'two Fight actions already' : '';
+}
 addTeam('nobz-mob', {
   brief: 1,
   data: {
@@ -26,7 +30,7 @@ addTeam('nobz-mob', {
         k: 'nzha', n: 'Hacka Boss', apl: 3, mv: 6, sv: 5, w: 15, base: 40, wp: [['Slugga', 'R', 4, 5, 3, 4, 'Range 8"'], ['’Uge choppa', 'M', 5, 4, 6, 7, '']],
         ab: [
           ['Armoured Up', 'When it is shot at, fights or retaliates, only results of 6 are critical successes for the enemy.'],
-          ['Hack (1AP)', 'Each other operative visible to and within 2" of it suffers 2D3 damage, friendly ones too.'],
+          ['Hack (1AP)', 'Each other operative visible to and within 2" of it suffers 2D3 damage, friendly ones too. Counts as a Fight action. Not with a Conceal order.'],
         ],
       },
       {
@@ -40,7 +44,7 @@ addTeam('nobz-mob', {
         k: 'nzko', n: 'Klobber Boss', apl: 3, mv: 6, sv: 5, w: 15, base: 40, lo: [[['Kombi-rokkit', 'Kustom shoota'], ['Gobsmakka']]], wp: [['Kombi-rokkit (rokkit)', 'R', 6, 5, 4, 5, 'Range 8", Blast 1", Limited 1'], ['Kombi-rokkit (shoota)', 'R', 5, 5, 3, 4, 'Balanced'], ['Kustom shoota', 'R', 5, 5, 3, 4, 'Ceaseless'], ['Gobsmakka', 'M', 5, 3, 4, 5, 'Shock']],
         ab: [
           ['’Ard Git', 'When it fights or retaliates, each attack dice that would inflict 3 or more damage on it inflicts 1 less.'],
-          ['Klobber (1AP)', 'An enemy operative within its control range suffers D3 damage, has −1 APL and is klobbered until the end of its next activation. Your operatives can move into and out of the control range of a klobbered one, and it does not prevent them from Charge, Dash and Reposition.'],
+          ['Klobber (1AP)', 'An enemy operative within its control range suffers D3 damage, has −1 APL and is klobbered until the end of its next activation. Your operatives can move into and out of the control range of a klobbered one, and it does not prevent them from Charge, Dash and Reposition. Counts as a Fight action. Not with a Conceal order.'],
         ],
       },
       {
@@ -105,7 +109,7 @@ addTeam('nobz-mob', {
     'Up for a Scrap': { at: 'after' },
     'Lucky Grot': { at: 'atk def roll', if: () => { const d = D(), t = g().act.atk; if (!d.res) return 'No dice'; const s = t.st === 'atk' ? 0 : t.st === 'def' ? 1 : isNz(d.as) && NZGR.includes((dOp(0) || {}).tpl) ? 0 : 1, l = t.st === 'def' ? d.res.d : s ? d.res.b : d.res.a; return !isNz(s ? d.ds : d.as) || !NZGR.includes((dOp(s) || {}).tpl) ? 'Only for a Grot' : (l || []).some(x => x.rr) ? 'Not after a re-roll' : ''; } },
     'Duff Up': { at: 'roll2', by: 'a', m: 'f', if: () => (NZGR.includes((dOp(0) || {}).tpl) ? 'Not for a Grot' : '') },
-    '’Ere We Go!': { at: 'act', keep: 1, if: (a, o) => (a.ca || a.int ? NOCA : NZGR.includes(o.tpl) ? 'Not for a Grot' : !a.nzK || a.acts.some(x => !/^(chg|fgt)$/.test(x[0])) || !didAct(a, 'chg') ? 'Only after a Charge and a Fight action in which it has incapacitated an enemy operative' : '') },
+    '’Ere We Go!': { at: 'act', keep: 1, if: (a, o) => (a.ca || a.int ? NOCA : NZGR.includes(o.tpl) ? 'Not for a Grot' : !a.nzK || a.acts.some(x => !/^(chg|fgt|ua:nzhk|ua:nzkb)$/.test(x[0])) || !didAct(a, 'chg') ? 'Only after a Charge and a Fight action in which it has incapacitated an enemy operative' : '') },
   },
   XR: {
     Spray: 'Any number of different valid targets that are not within control range of your operatives. Each one is shot at with its own dice.',
@@ -115,8 +119,8 @@ addTeam('nobz-mob', {
   },
   UACT: { nzha: [['nzhk', 'Hack']], nzko: [['nzkb', 'Klobber']] },
   UAX: {
-    nzhk: { near: 1, do: (a, o) => (harmAsk('nzhk', a.s, o), '') },
-    nzkb: { near: 1, why: a => (a.cr === 0 ? 'no enemy operative is within control range' : ''), do: (a, o) => (harmAsk('nzkb', a.s, o), '') },
+    nzhk: { near: 1, again: 1, why: nzHk, do: (a, o) => (harmAsk('nzhk', a.s, o), '') },
+    nzkb: { near: 1, again: 1, why: (a, o) => nzHk(a, o) || (a.cr === 0 ? 'only with an enemy operative within control range' : ''), do: (a, o) => (harmAsk('nzkb', a.s, o), '') },
   },
   APE: { nzkb: ['Klobber', 'A'] },
   LASTACT: Object.assign(NZBOOM.last, {
@@ -169,11 +173,11 @@ addTeam('nobz-mob', {
     mvDn: (s, o) => (isNz(s) && nzBoss(o) && eqHas(s, '’Eavy Armour') ? [['’Eavy Armour', 1]] : []),
     noApl: (a, o) => isNz(a.s) && nzBoss(o) && eqHas(a.s, 'Bosspoles'),
     apl: (a, o) => (a && a.id == o.id && a.nzSv ? [['E', 'Skav Squig', -1, 'until the end of this activation']] : []),
-    twice: (a, o, k) => isNz(a.s) && ownAct(a) && ((/^(fgt|sht)$/.test(k) && nzBoss(o) && (k === 'fgt' || ownOps(a.s).some(x => NZGR.includes(x.tpl)))) || (k === 'chg' && fpOn(a, '’Ere We Go!'))),
+    twice: (a, o, k) => isNz(a.s) && ownAct(a) && ((/^(fgt|sht)$/.test(k) && nzBoss(o) && (k === 'fgt' ? nzFt(a) < 2 : ownOps(a.s).some(x => NZGR.includes(x.tpl)))) || (k === 'chg' && fpOn(a, '’Ere We Go!'))),
     less: (a, o, k) => (k === 'chg' && isNz(a.s) && fpOn(a, '’Ere We Go!') && a.acts.filter(x => x[0] === 'chg').length < 2 ? [0] : null),
     chgC: (a, o) => (o.tpl === 'nzkg' ? 'Sneaky' : ''),
     crOk: (a, o, k) => isNz(a.s) && ((o.tpl === 'nzkg' && k === 'chg') || (/^(chg|dash|rep)$/.test(k) && foeOps(a.s).some(x => (x.ape || {}).nzkb))),
-    actWhy: (a, o, k) => (isNz(a.s) && o.tpl === 'nzkl' && !/^(chg|dash|fb|fgt|rep|door|breach)$/.test(k) ? 'Klaw Hands: it cannot perform this action' : ''),
+    actWhy: (a, o, k) => (isNz(a.s) && o.tpl === 'nzkl' && !/^(chg|dash|fb|fgt|rep|door|breach)$/.test(k) ? 'Klaw Hands: it cannot perform this action' : isNz(a.s) && k === 'fgt' && nzFt(a) > 1 ? 'two Fight actions already' : ''),
     wpWhy: (a, o, x) => {
       if (!isNz(a.s) || !isTeamOp(o)) return '';
       if (a.int && a.int.nz) return x[0] === 'Kombi-rokkit (shoota)' ? '' : 'Let Me Try Dat One!: only the kombi-rokkit (shoota)';
@@ -390,6 +394,8 @@ function nzGain(s, o, i, t) {
   tokGive(o, 'nzri');
   log(`${o.name}: Riled token gained`);
 }
+/* Hack and Klobber count as Fight actions: no more than two of them together in an activation */
+const nzFt = a => a.acts.filter(x => /^(fgt|ua:nzhk|ua:nzkb)$/.test(x[0])).length;
 const nzSucc = () => {
   const A = atkEval();
   return A ? A.C + A.N : 0;

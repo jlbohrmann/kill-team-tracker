@@ -411,7 +411,7 @@ addTeam('wyrmblade', {
         a = G.act,
         o = a && actOp(),
         l = isWy(s) && /^(Slink into Darkness|Coiled Serpent)$/.test(x.n) && opTpl(s, 'wyle');
-      return l && !tokUsed(l, 'wysv') && a.s === s && WYNE.includes(o.tpl) ? [{ k: 'wysv', n: `${x.n}: Shadow Vector${o.id === l.id ? '' : ' (visible to the Leader)'}`, c: 0 }] : [];
+      return l && a && !tokUsed(l, 'wysv') && a.s === s && WYNE.includes(o.tpl) ? [{ k: 'wysv', n: `${x.n}: Shadow Vector${o.id === l.id ? '' : ' (visible to the Leader)'}`, c: 0 }] : [];
     },
     way: (s, x, w, on) => {
       if (w.k !== 'wysv') return;

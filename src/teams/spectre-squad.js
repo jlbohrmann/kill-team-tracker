@@ -74,8 +74,9 @@ addTeam('spectre-squad', {
       ['Sniper Overwatch', 'Once per Turning Point one of your operatives can use the ranged weapon Sniper Overwatch (4 Atk, 3+, 3/3, Devastating 2, Heavy (Dash only), Saturate, Silent).', { tp: 1 }],
       ['Tvid-feed Triangulation', 'Once per Turning Point, when one of your operatives selects its target: the target cannot be obscured if it is also a valid target for another one of yours, or within 6" of the Vox-Relay Beacon.'],
       ['Starshell Flare', 'STRATEGIC GAMBIT. One of your operatives performs a free Stun Grenade action that does not count for the limits. Once it has changed the APL stat of an enemy operative, it cannot be used again in this battle.'],
-      ['Advanced Camouflage (1AP)', 'Your operatives (not the Beacon) have this action: until its next activation it is never a valid target with a Conceal order in cover, except within 2". Not while visible to and within 3" of an enemy operative.'],
+      ['Advanced Camouflage', 'Your operatives (not the Beacon) have this 1AP action: until its next activation it is never a valid target with a Conceal order in cover, except within 2". Not while visible to and within 3" of an enemy operative.'],
     ],
+    xw: { 'f:Sniper Overwatch': ['Sniper Overwatch', 'R', 4, 3, 3, 3, 'Devastating 2, Heavy (Dash only), Saturate, Silent', { k: 'tp', n: 'Sniper Overwatch', ops: ['spse', 'spme', 'spgr', 'spgu', 'spgn', 'sphg', 'splo', 'spsh', 'spst', 'sptr', 'spvo'] }] },
   },
   tokens: [
     { k: 'sppt', n: 'Fieldcraft Points', t: 'Points to interrupt the activations of enemy operatives. Lost at the end of the Turning Point.', sym: 'Fp', col: '#8fe08a', on: 'own', num: 1, c: 'R', get: (s, o) => (teamTok(s, o) ? spP(s) : 0) },
@@ -103,7 +104,7 @@ addTeam('spectre-squad', {
     spsg: commsUa(1, x => x.tpl !== 'spbe', 'Signal'),
     spmk: { to: (a, o) => UAX.mdk.to(a, o).filter(x => x.tpl !== 'spbe'), do: UAX.mdk.do },
     splw: { why: a => (a.ca ? 'not when counteracting' : ['chg', 'dash', 'sht'].some(k => didAct(a, k)) ? 'not after Charge, Dash or Shoot' : ''), to: (a, o) => ownOps(a.s).filter(x => x !== o && x.tpl !== 'spbe'), do: (a, o, x) => (tmFree(a.s, x, 'Load Weapon', {}), `${x.name} performs a free Shoot action`) },
-    spac: { on: (s, o) => o.tpl !== 'spbe' && eqHas(s, 'Advanced Camouflage (1AP)'), do: (a, o) => tokOn(o, 'spac', 'no valid target in cover until its next activation') },
+    spac: { on: (s, o) => o.tpl !== 'spbe' && eqHas(s, 'Advanced Camouflage'), do: (a, o) => tokOn(o, 'spac', 'no valid target in cover until its next activation') },
   },
   MEDK: { spme: { w: 1 } },
   GRENS: { spgr: /^(frag|krak)/i },
@@ -172,9 +173,7 @@ addTeam('spectre-squad', {
       return true;
     },
     heavy: (a, o, x) => (o.tpl === 'sphg' && a.spwt && /^Missile/.test(x[0]) ? 'dash' : ''),
-    wps: (s, o) => (isSp(s) && isTeamOp(o) && o.tpl !== 'spbe' && onceLeft(s, 'Sniper Overwatch') ? [['Sniper Overwatch', 'R', 4, 3, 3, 3, 'Devastating 2, Heavy (Dash only), Saturate, Silent']] : []),
     fired: (a, d) => {
-      if (d.mode === 'shoot' && isSp(d.as) && (d.aw || {}).n === 'Sniper Overwatch') onceSet(d.as, 'Sniper Overwatch', 1);
       if (a && d.mode === 'fight' && isSp(d.as) && fpOn(a, 'Silent Killers')) a.spsk = 1;
     },
     only: a => (a && a.int && a.int.n === 'Elite Fieldcraft' && a.int.foe) || null,

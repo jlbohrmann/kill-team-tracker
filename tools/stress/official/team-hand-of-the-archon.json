@@ -5,21 +5,9 @@
  "size": 9,
  "pick": [
   [1, ["Kabalite Archsybarite"]],
-  [
-   8,
-   [
-    "Kabalite Agent",
-    "Kabalite Crimson Duellist",
-    "Kabalite Disciple of Yaelindra",
-    "Kabalite Elixicant",
-    "Kabalite Flayer",
-    "Kabalite Gunner",
-    "Kabalite Heavy Gunner",
-    "Kabalite Skysplinter Assassin"
-   ]
-  ]
+  [8, ["Kabalite Agent", "Kabalite Crimson Duellist", "Kabalite Disciple of Yaelindra", "Kabalite Elixicant", "Kabalite Flayer", "Kabalite Gunner", "Kabalite Heavy Gunner", "Kabalite Skysplinter Assassin"]]
  ],
- "most": {"Kabalite Agent": 99, "Kabalite Gunner": 2},
+ "most": {"Kabalite Agent": 99},
  "tokens": [
   "Pain tokens (Values 1 & 2)",
   "Omen token",

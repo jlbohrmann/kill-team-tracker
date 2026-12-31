@@ -174,7 +174,7 @@ addTeam('void-dancer-troupe', {
         opsAsk(f, 'Accolade');
       },
       d3: d3Hook({ vdfd: (a, x, r) => scrSet(x, r, 'Fog of Dreams') }),
-      ways: (s, x) => (x.t === 'F' && vdLuck(s, x.n) && vdFor(s, x) ? [{ k: 'vdlu', n: `${x.n}: Luck of the Laughing God`, c: 0 }] : []),
+      ways: (s, x) => (g() && x.t === 'F' && vdLuck(s, x.n) && vdFor(s, x) ? [{ k: 'vdlu', n: `${x.n}: Luck of the Laughing God`, c: 0 }] : []),
       way: (s, x, w, on) => {
         if (w.k === 'vdlu') vdLuckDo(s, x.n, on);
       },
@@ -208,7 +208,7 @@ const vdPut = (k, s, v) => ((g()[k] = (g()[k] || [0, 0]).slice()), (g()[k][s] = 
 const vdAl = s => ((g() || {}).vdA || [])[s] || '';
 const vdHas = o => hasTok(o, 'vdpi') || hasTok(o, 'vdac');
 const vdHum = c => hasTok(c.x, 'vdhc') && !((c.side ? c.d.cond.injA : c.d.cond.injD) && !noInj(1 - c.side));
-const vdLuck = (s, n) => isVd(s) && onceTP(s, 'vdlu') !== g().tp && !((g().vdL || [])[s] || {})[n];
+const vdLuck = (s, n) => !!g() && isVd(s) && onceTP(s, 'vdlu') !== g().tp && !((g().vdL || [])[s] || {})[n];
 function vdLuckDo(s, n, on) {
   vdPut('vdL', s, Object.assign({}, (g().vdL || [])[s], { [n]: on ? 1 : 0 }));
   if (on) onceDo(s, 'vdlu');

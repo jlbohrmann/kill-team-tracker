@@ -54,8 +54,8 @@ const pairDo = (n, o) => {
 /* a Firefight Ploy with keep: 1 in MOM that its player has used in this activation */
 const fpOn = (a, n) => !!a && (a.fp || []).some(x => x[0] === a.s && x[1] === n);
 /* mission actions and actions with a marker (keys in G.act.acts) */
-const MISK = /^(mis|op$|op:|pick|place)/,
-  MISO = /^(mis|op$|op:|pick)/;
+const MISK = /^(mis|op$|op:|pick|place|ua:ammo)/,
+  MISO = /^(mis|op$|op:|pick|ua:ammo)/;
 /* the active operative belongs to player s and is in its own activation */
 const ownAct = a => !!a && !a.ca && !a.int;
 /* the next activation belongs to this other operative, before the opponent (it can be declined): button of an activation */
@@ -196,7 +196,7 @@ const barrage = (tpl, A, B, t) => {
   const on = a => ownAct(a) && a.barr,
     n = a => a.acts.filter(x => x[0] === 'sht').length;
   return {
-    ua: { why: (a, o) => (o.order === 'C' ? 'not with a Conceal order' : n(a) ? 'not after a Shoot action' : ''), do: a => ((a.barr = 1), `two free Shoot actions: ${t}`) },
+    ua: { near: 1, why: (a, o) => (o.order === 'C' ? 'not with a Conceal order' : n(a) ? 'not after a Shoot action' : ''), do: a => ((a.barr = 1), `two free Shoot actions: ${t}`) },
     hooks: {
       less: (a, o, k) => (k === 'sht' && o.tpl === tpl && on(a) && n(a) < 2 ? [0] : null),
       twice: (a, o, k) => k === 'sht' && o.tpl === tpl && on(a) && n(a) < 2,

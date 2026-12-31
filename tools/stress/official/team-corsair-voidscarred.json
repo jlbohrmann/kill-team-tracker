@@ -5,23 +5,9 @@
  "size": 9,
  "pick": [
   [1, ["Voidscarred Felarch"]],
-  [
-   8,
-   [
-    "Voidscarred Fate Dealer",
-    "Voidscarred Gunner",
-    "Voidscarred Heavy Gunner",
-    "Voidscarred Kurnathi",
-    "Voidscarred Kurnite Hunter",
-    "Voidscarred Shade Runner",
-    "Voidscarred Soul Weaver",
-    "Voidscarred Starstorm Duellist",
-    "Voidscarred Warrior",
-    "Voidscarred Way Seeker"
-   ]
-  ]
+  [8, ["Voidscarred Fate Dealer", "Voidscarred Gunner", "Voidscarred Heavy Gunner", "Voidscarred Kurnathi", "Voidscarred Kurnite Hunter", "Voidscarred Shade Runner", "Voidscarred Soul Weaver", "Voidscarred Starstorm Duellist", "Voidscarred Warrior", "Voidscarred Way Seeker"]]
  ],
- "most": {"Voidscarred Warrior": 99, "Voidscarred Gunner": 2},
+ "most": {"Voidscarred Warrior": 99},
  "tokens": ["Erudite Hunter token", "Warding Shield token", "Mistfield token", "Faolchú's Bond token", "One Step Ahead token", "Runes of Guidance token"],
  "arch": ["Infiltration", "Recon"],
  "fac": [["Rifles", ["weaponrule"]], ["Aeldari Raiders", ["free"]]],

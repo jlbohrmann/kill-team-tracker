@@ -58,7 +58,7 @@ function LIB(o) {
       const t = TD[k];
       return {
         key: k, name: TEAM[k], size: t.size, cnt: t.cnt, arch: t.arch, fac: (t.fac || []).map(x => x[0]), ploys: t.ploys.map(x => [x[0], x[1]]), eq: t.eq.map(x => x[0]), xw: Object.values(t.xw || {}).map(row), once: t.eq.filter(x => (x[2] || {}).tp).map(x => x[0]),
-        ops: t.ops.map(o => ({ k: o.k, n: o.n, apl: o.apl, mv: o.mv, sv: o.sv, w: o.w, base: o.base, lead: !!o.lead, most: o.multi ? (o.multi > 1 ? o.multi : 99) : o.slots || 1, must: !!o.must, cnt: (t.cnt || {})[o.k] || ((t.half || []).includes(o.k) ? 0.5 : 1), wp: o.wp.map(row), ab: o.ab.map(x => x[0]), act: (UACT[o.k] || []).map(x => x[1]) })),
+        ops: t.ops.map(o => ({ k: o.k, n: o.n, apl: o.apl, mv: o.mv, sv: o.sv, w: o.w, base: o.base, lead: !!o.lead, no: !!(o.noSel || o.req), most: o.multi ? (o.multi > 1 ? o.multi : 99) : o.slots || 1, must: !!o.must, cnt: (t.cnt || {})[o.k] || ((t.half || []).includes(o.k) ? 0.5 : 1), wp: o.wp.map(row), ab: o.ab.map(x => x[0]), act: (UACT[o.k] || []).map(x => x[1]) })),
         tokens: (TOKT[k] || []).map(x => ({ k: x.k, n: x.n, on: x.on, lv: x.lv ? x.lv.length : 0, derived: !!x.get })), markers: (TMKT[k] || []).map(x => x.n),
       };
     }),
@@ -257,13 +257,14 @@ function LIB(o) {
     const P = PACKS[c.pack];
     if (P && P.crit && P.crit.length && !c.crit) c.crit = P.crit[0][0];
     c.p = [0, 1].map(i => {
+      const y = { hcpm: 'Protector Imperative' }; // Hunter Clade: Primary Mode
       const team = x.teams[i],
         td = TD[team],
         tpl = (x.rosters && x.rosters[i]) || (td ? td.ops.slice(0, td.size || 6).map(o => o.k) : []),
         tac = x.tac && x.tac[i],
         tact = Object.assign(['Hardy', 'Aggressive'], (x.tactics || [])[i]);
       return Object.assign(defS().cfg.p[i], {
-        name: i ? 'Ben' : 'Anna', team, tac: tac || '__c', tacCustom: tac ? '' : 'Own op', equip: Object.assign({}, (x.equip || [])[i]),
+        name: i ? 'Ben' : 'Anna', team, tac: tac || '__c', tacCustom: tac ? '' : 'Own op', equip: Object.assign({}, (x.equip || [])[i]), y,
         cmn: 'Sting', ct1: tact[0], ct2: tact[1], ctv: tact[2] !== undefined ? tact[2] : tpl.some(k => /^(asg|isg)$/.test(k)) ? tact[0] : '', // the same one twice = no effect
         roster: tpl.map((k, j) => {
           const o = td && td.ops.find(y => y.k === k);
@@ -577,6 +578,8 @@ function LIB(o) {
         }
       } else forward(opt);
     }
+    /* Dragon Masters: everybody is in the killzone, unless opt.reserve */
+    if (!opt.reserve) G().ops.forEach(l => l.forEach(o => o.away === 'in reserve' && delete o.away));
     return T.state();
   };
   const op = id => G().ops.flatMap((l, s) => l.map(o => [s, o])).find(([, o]) => o.id === id || o.tpl === id || o.name === id);

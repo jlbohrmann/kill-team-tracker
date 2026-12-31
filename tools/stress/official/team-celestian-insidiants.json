@@ -96,7 +96,7 @@
    "w": 9,
    "base": "32",
    "wp": [["Virge of admonition", "M", 4, 4, 5, 5, "Brutal, Shock, Anti-PSYKER"]],
-   "ab": [["Virge of Admonition Icon Bearer", ["apl", "marker"]], ["Null Field", ["stat"]]],
+   "ab": [["Icon Bearer", ["apl", "marker"]], ["Null Field", ["stat"]]],
    "act": [["Nullifying Ritual", "1AP", ["action", "limit", "marker", "near", "once_tp", "token"]]]
   },
   {
@@ -108,7 +108,7 @@
    "base": "32",
    "wp": [
     ["Hand flamer (standard)", "R", 4, 2, 3, 3, "Range 6\", Saturate, Torrent 1\""],
-    ["Hand flamer (deluge)", "R", 4, 2, 3, 3, "Range 4\", Saturate, Seek Light, Torrent 0\"1"],
+    ["Hand flamer (deluge)", "R", 4, 2, 3, 3, "Range 4\", Saturate, Seek Light, Torrent 0\""],
     ["Null mace", "M", 4, 3, 4, 4, "Shock, Anti-PSYKER"]
    ],
    "ab": [["Inspirational Pyre", ["damage", "limit", "once_tp", "weaponrule"]]],
@@ -148,7 +148,7 @@
     ["Condemnor stakethrower", "R", 4, 3, 2, 2, "Devastating 1, Piercing Crits 1, Silent, Anti-PSYKER"],
     ["Gun butt", "M", 3, 3, 2, 3, ""]
    ],
-   "ab": [["Simulacrum Nullificatus Icon Bearer", ["apl", "marker"]], ["Devotion", ["marker"]]],
+   "ab": [["Icon Bearer", ["apl", "marker"]], ["Devotion", ["marker"]]],
    "act": []
   },
   {

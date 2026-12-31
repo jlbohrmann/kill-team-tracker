@@ -44,7 +44,7 @@ async function work(part, o) {
       const f = (out.finds[id] = out.finds[id] || { n: 0, ex: [], on: [] });
       f.n++;
       if (on && !f.on.includes(on)) f.on.push(on);
-      if (f.ex.length < 5 && !f.ex.includes(example)) f.ex.push(example);
+      if (f.ex.length < (+process.env.STRESS_EX || 5) && !f.ex.includes(example)) f.ex.push(example);
     },
     check: (ok, id, example, on) => { t.count(); if (!ok) t.find(id, typeof example === 'function' ? example() : example, on); return ok; },
     app: async x => { const a = await A.open(br, o.file, x); apps.push(a); if (!t.data) t.data = await a.run('data'); return a; },

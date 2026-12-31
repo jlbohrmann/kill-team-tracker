@@ -1,6 +1,7 @@
 /* dice/team-helpers: Team data in setup and dice roller */
 /* ================= TEAM INTEGRATION ================= */
 const XR = {
+  Explosive: 'It is always the primary target itself, never in cover or obscured, and can shoot within enemy control range.',
   Poison: 'The target gains a Poison token. Plague Marines: with any success that inflicts damage, 1 damage whenever it is activated. Raveners: only with a critical success, D3 damage.',
   Psychic: 'Psychic weapon.',
 };

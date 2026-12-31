@@ -127,7 +127,7 @@ addTeam('imperial-navy-breacher', {
   UACT: { nbca: [['nbsp', 'Spot']], nbgh: [['nbbo', 'Boost']], nbha: [['nbwe', 'Weld Shut'], ['nbbp', 'Breach Point']], nbsu: [['nbwa', 'Wayfind'], ['nbrc', 'Remote Control']], nbvj: [['nbip', 'Interference Pulse']] },
   UAX: {
     nbsp: markUa('nbsp', 'Seek Light against it, and it cannot be obscured'),
-    nbbo: { why: (a, o) => (hasTok(o, 'nbbo') ? 'once per battle' : g().tp < 2 ? 'not in the first Turning Point' : ''), do: (a, o) => (tokUse(o, 'nbbo'), (a.nbbo = 1), 'its next Charge goes 4" further than its Move stat') },
+    nbbo: { near: 1, why: (a, o) => (hasTok(o, 'nbbo') ? 'once per battle' : g().tp < 2 ? 'not in the first Turning Point' : ''), do: (a, o) => (tokUse(o, 'nbbo'), (a.nbbo = 1), 'its next Charge goes 4" further than its Move stat') },
     nbwe: { do: a => (((g().nbW = g().nbW || [0, 0])[a.s] = 1), mkNew(a.s, 'nbws'), 'the hatchway is welded shut') },
     nbbp: { why: a => (((g().nbB || [])[a.s] || 0) > 2 ? 'all Breach markers are placed' : ''), do: a => ((g().nbB = g().nbB || [0, 0])[a.s]++, 'place a Breach marker') },
     nbwa: { to: (a, o) => ownOps(a.s).filter(x => x !== o && !NBDR.includes(x.tpl)), do: (a, o, x) => (aplUp(x, 'Wayfind'), `${x.name}: +1 APL`) },

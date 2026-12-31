@@ -33,7 +33,7 @@ addTeam('exaction-squad', {
         ],
       },
       {
-        k: 'exgu', n: 'Arbites Gunner', apl: 2, mv: 6, sv: 4, w: 8, base: 28, slots: 2, lo: [[['Grenade launcher', 'Heavy stubber', 'Webber']]], loMax: ['Grenade launcher', 'Heavy stubber', 'Webber'].map(n => [[n], 1, `only one Gunner with the ${n.toLowerCase()}`]), wp: [['Grenade launcher', 'R', 5, 4, 4, 5, 'Piercing 1'], ['Heavy stubber (focused)', 'R', 5, 4, 4, 5, 'Heavy (Dash Only)'], ['Heavy stubber (sweeping)', 'R', 4, 4, 4, 5, 'Heavy (Dash Only), Torrent 1"'], ['Webber', 'R', 4, 3, 4, 5, 'Range 12", Severe, Stun'], ['Repression baton', 'M', 3, 4, 2, 3, '']],
+        k: 'exgu', n: 'Arbites Gunner', apl: 2, mv: 6, sv: 4, w: 8, base: 28, slots: 2, lo: [[['Grenade launcher', 'Heavy stubber', 'Webber']]], loMax: ['Grenade launcher', 'Heavy stubber', 'Webber'].map(n => [[n], 1, `only one Gunner with the ${n.toLowerCase()}`]), wp: [['Grenade launcher', 'R', 5, 4, 4, 5, 'Piercing 1'], ['Heavy stubber (focused)', 'R', 5, 4, 4, 5, 'Heavy (Dash only)'], ['Heavy stubber (sweeping)', 'R', 4, 4, 4, 5, 'Heavy (Dash only), Torrent 1"'], ['Webber', 'R', 4, 3, 4, 5, 'Range 12", Severe, Stun'], ['Repression baton', 'M', 3, 4, 2, 3, '']],
       },
       {
         k: 'exle', n: 'Arbites Leashmaster', apl: 2, mv: 6, sv: 4, w: 8, base: 28, wp: [['Combat shotgun (close range)', 'R', 4, 3, 4, 4, 'Range 6"'], ['Combat shotgun (long range)', 'R', 4, 5, 2, 2, ''], ['Shotpistol', 'R', 4, 4, 3, 3, 'Range 8"'], ['Repression baton', 'M', 3, 4, 2, 3, '']],
@@ -121,7 +121,7 @@ addTeam('exaction-squad', {
   UAX: {
     exnu: { do: a => (((g().exN = g().exN || [0, 0])[a.s] = 1), mkNew(a.s, 'exnu'), 'place or move the Nuncio-aquila marker, up to 6"') },
     exmd: UAX.mdk,
-    exrv: { to: a => ownOps(a.s).filter(x => x.tpl === 'exdo'), do: (a, o, x) => (opsAsk(a.s, 'R-VR Command', { cur: x.id }), x.name) },
+    exrv: { near: 1, to: a => ownOps(a.s).filter(x => x.tpl === 'exdo'), do: (a, o, x) => (opsAsk(a.s, 'R-VR Command', { cur: x.id }), x.name) },
     exap: { near: 1, why: a => (a.cr === 1 ? '' : 'only with an enemy operative within control range'), to: a => foeOps(a.s, a.ctrl), do: (a, o, x) => lstCast(a, o, 'exap', x, 'Hit stats 1 worse and no Fall Back') },
     exve: { to: a => foeOps(a.s, a.ctrl), do: (a, o, x) => lstCast(a, o, 'exve', x, 'Lethal 5+ and Severe against it') },
     exop: { do: (a, o) => tokOn(o, 'exop', 'Lethal 5+ and no obscured targets until its next activation') },

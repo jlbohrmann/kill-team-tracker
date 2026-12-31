@@ -31,9 +31,15 @@ const DRONE = ['chg', 'dash', 'fb', 'fgt', 'rep'],
 const ONLY = { aqss: ['dash', 'fb', 'rep', 'sht'], vsdr: ['chg', 'dash', 'fb', 'fgt', 'rep', 'Aerial Guidance'], wffw: ['chg', 'dash', 'fb', 'fgt', 'rep'],
   /* T'au drones, Kroot Hound */
   pfrd: DRONE.concat('sht', 'Markerlight'), pfgd: DRONE.concat('sht'), pfsd: DRONE, pfkd: DRONE.concat('Markerlight'), pfpa: DRONE.concat('Pulse Accelerator'), pfgi: DRONE,
-  xvmd: DRONE.concat('sht'), xvgd: DRONE.concat('sht', 'Photon Grenade Launcher'), fkho: DRONE.concat('Gather', 'pick', 'place') };
+  xvmd: DRONE.concat('sht'), xvgd: DRONE.concat('sht', 'Photon Grenade Launcher'), fkho: DRONE.concat('Gather', 'pick', 'place'),
+  /* the 24 teams of v71 */
+  ...Object.fromEntries(['gxcu', 'gxey', 'gxsl'].map(k => [k, DRONE.concat('sht')])), rtba: DRONE, spbe: ['Signal'], esca: DRONE.concat('Gather', 'pick', 'place'), exdo: DRONE.concat('Apprehend', 'pick', 'place'),
+  nbgh: ['chg', 'dash', 'fb', 'rep', 'Boost'], nbca: ['chg', 'dash', 'fb', 'rep', 'Spot'], iqts: ['chg', 'dash', 'fb', 'rep'], eddr: DRONE.concat('pick', 'place', 'Ammo Resupply'),
+  kosq: ['chg', 'dash', 'fgt', 'rep', 'sht'], wksq: ['chg', 'dash', 'fgt', 'rep', 'sht'], nzkl: DRONE };
+/* no unique actions, also not those that come with equipment */
+const NOUNI = ['ccmu', 'ccto', 'gxvu', 'gxbl', 'gxfl', 'gxlu', 'gxgl', 'iqas'];
 /* operatives that can perform Charge with a Conceal order */
-const SLY = ['dwhe', 'wffw', 'hybl', 'wyst', 'bbkn', 'fkst'];
+const SLY = ['bdfl', 'rtha', 'iqdw', 'nzkg', 'kobn', 'kobo', 'kobr', 'kobu', 'koco', 'koda', 'kogr', 'koro', 'kosl', 'kosn', 'dwhe', 'wffw', 'hybl', 'wyst', 'bbkn', 'fkst'];
 /* further actions of the core rules on the datacard */
 const MORE = { dwma: [['Guard', '1AP']], phma: [['Guard', '1AP']], wffr: [['Guard', '1AP']] };
 /* a unique action can have a button for each of its choices (Hunter's Senses: Severe) */
@@ -132,10 +138,10 @@ function second(x, w, y) {
 /* actions of equipment: [name, AP, what has to be selected in the setup, operatives that cannot perform it]. How often a kill team can perform
    them in a battle or Turning Point: status.cjs. The Cherub has no unique action but its own; Ammo Resupply is a mission action */
 const GEAR = [
-  ['Stun Grenade', '1AP', 'stun', ['cher', 'aqss', 'vsdr', 'wffw', 'hkac', 'hkre', 'bbpa', 'bbfa'].concat(BEASTS)],
-  ['Smoke Grenade', '1AP', 'smoke', ['cher', 'aqss', 'vsdr', 'wffw', 'hkac', 'hkre', 'bbpa', 'bbfa'].concat(BEASTS)],
+  ['Stun Grenade', '1AP', 'stun', [...NOUNI, 'cher', 'aqss', 'vsdr', 'wffw', 'hkac', 'hkre', 'bbpa', 'bbfa'].concat(BEASTS)],
+  ['Smoke Grenade', '1AP', 'smoke', [...NOUNI, 'cher', 'aqss', 'vsdr', 'wffw', 'hkac', 'hkre', 'bbpa', 'bbfa'].concat(BEASTS)],
   ['Ammo Resupply', '0AP', 'ammo', []],
-  ['Move with Barricade', '1AP', 'pbar', ['cher', 'aqss', 'vsdr', 'wffw', 'hkac', 'hkre', 'bbpa', 'bbfa'].concat(BEASTS)],
+  ['Move with Barricade', '1AP', 'pbar', [...NOUNI, 'cher', 'aqss', 'vsdr', 'wffw', 'hkac', 'hkre', 'bbpa', 'bbfa'].concat(BEASTS)],
   ['Sanctification Orb', '1AP', 'f:Sanctification Orbs', ['cher', 'dca', 'mira'], SA],
 ];
 /* the same for a unique action u: [name, AP] */
@@ -394,7 +400,7 @@ const RULES = [
     }
   }],
   ['ploy.cost', 'Every ploy costs 1CP and can be used once per Turning Point; Command Re-roll again and again', async s => {
-    for (const x of s.t.data.teams) for (const [n, ty] of x.ploys.filter(p => p[1] === 'S')) {
+    for (const x of s.t.data.teams.filter(y => !process.env.STRESS_TEAM || new RegExp(process.env.STRESS_TEAM).test(y.key))) for (const [n, ty] of x.ploys.filter(p => p[1] === 'S')) {
       if (/^(Rally the Flock|Stealth Relocation|Recon Sweep)$/.test(n)) continue; // not in the first Turning Point
       await s.meet([x.key, x.ops[0].k], [x.key === PM ? AoD : PM, x.key === PM ? 'iw' : 'icon'], { ploys: [[n], []] });
       const st = await s.run('state');
@@ -693,7 +699,7 @@ const RULES = [
     }
   }],
   ['team.legal', 'The setup points out kill teams that are not legal: number of operatives, leader, operatives that must be there', async s => {
-    for (const x of s.t.data.teams) {
+    for (const x of s.t.data.teams.filter(y => !process.env.STRESS_TEAM || new RegExp(process.env.STRESS_TEAM).test(y.key))) {
       const f = s.t.official.teams[x.key];
       if (!f) continue;
       const game = { teams: [x.key, x.key === PM ? AoD : PM] },
@@ -711,7 +717,7 @@ const RULES = [
       if (leaders.length > 1) s.ok(/leader/i.test((await pick(leaders.concat(good.filter(k => !leaders.includes(k))).slice(0, good.length))).hint), `${x.name}, ${leaders.length} leaders: no hint`);
       for (const [n, l] of f.pick.slice(1)) {
         const must = l.map(key);
-        if (l.length !== n || must.some(k => most[k] > 1)) continue; // otherwise these operatives must all be there
+        if (l.length !== n || f.pick.every(([a, b]) => a === b.length || b.length === 1) || must.some(k => most[k] > 1)) continue; // otherwise these operatives must all be there
         const rest = x.ops.filter(o => !must.includes(o.k) && !leaders.includes(o.k)),
           many = rest.find(o => most[o.k] > good.filter(k => k === o.k).length) || rest.find(o => !good.includes(o.k));
         if (!many) continue; // every place is fixed: nobody can take this one, and one operative too few is checked above
@@ -732,14 +738,14 @@ const RULES = [
     }
   }],
   ['team.most', 'Every operative can be selected as often as the rules allow, not more often', async s => {
-    for (const x of s.t.data.teams) {
+    for (const x of s.t.data.teams.filter(y => !process.env.STRESS_TEAM || new RegExp(process.env.STRESS_TEAM).test(y.key))) {
       const f = s.t.official.teams[x.key];
       if (!f) continue;
       const game = { teams: [x.key, x.key === PM ? AoD : PM] },
         lead = (x.ops.find(o => o.lead) || {}).k,
-        free = f.pick[f.pick.length - 1][0],
+        free = Math.max(...f.pick.map(p => p[0])),
         often = Object.fromEntries(Object.entries(f.most).map(([n, v]) => [(D.card(x, n) || {}).k, v]));
-      for (const o of x.ops.filter(y => !y.lead)) {
+      for (const o of x.ops.filter(y => !y.lead && !y.no)) {
         const most = Math.min(often[o.k] || 1, free),
           n = async k => (await s.run('pickTeam', game, 0, (lead ? [lead] : []).concat(Array(k).fill(o.k)))).n.filter(z => z === o.k).length;
         s.is(await n(most), most, `${o.n} (${x.name}), ${most} times`);
@@ -770,25 +776,27 @@ const RULES = [
   }],
   ['range', 'Control range: an operative with an enemy within 1" can only fight, fall back and place a marker; Mobile allows a Charge, Wreathed a shot; Door Fight, unique actions and equipment as printed', async s => {
     const cost = Object.keys(NAME);
-    for (const x of s.t.data.teams) {
+    for (const x of s.t.data.teams.filter(y => !process.env.STRESS_TEAM || new RegExp(process.env.STRESS_TEAM).test(y.key))) {
       const cards = (s.t.official.teams[x.key] || {}).ops || [],
         gear = GEAR.filter(g => !g[4] || g[4] === x.key);
       for (const o of x.ops) {
         const mobile = x.key === AoD;
+        if (s.t.data.teams.some(y => y.key !== x.key && y.key !== 'legion' && x.key === 'inquisitorial-agent' && y.ops.some(z => z.k === o.k))) continue; // requisitioned: checked in their own team
         await s.meet([x.key, o.k], [x.key === PM ? AoD : PM, x.key === PM ? 'iw' : 'war'], { active: 0, tactics: [[mobile ? 'Mobile' : 'Hardy', 'Dueller']], equip: [gear.map(g => g[2].replace('f:', ''))] });
         const r = await s.run('range'),
           free = l => cost.filter(k => l[k] === ''),
           shoots = o.wp.some(w => w[1] === 'R'),
-          holds = /^(dksa|phsa|phmi|wftr|xvlo)$/.test(o.k); // they start with their Mine marker (Lodestar: Homing Beacon marker)
-        const may = k => !never({ op: o }, k);
-        s.is(free(r.near), cost.filter(may).filter(k => /^(fb|fgt)$/.test(k) || (k === 'place' && holds) || (k === 'chg' && mobile) || (k === 'sht' && o.wp.some(w => /Wreathed/.test(w[6])))), `${o.n}: possible with an enemy within control range`);
+          holds = /^(krde|spgr|dksa|phsa|phmi|wftr|xvlo)$/.test(o.k); // they start with their Mine marker (Lodestar: Homing Beacon marker)
+        const drive = /^ed(cl|le|st)$/.test(o.k), // Dragon Masters: Sprint and Turn instead of the actions with a move
+          may = k => !never({ op: o }, k) && !(drive && /^(rep|dash|chg|fb|Move with Barricade)$/.test(k)) && !(k === 'fb' && o.k === 'iqgs') && !(k === 'fb' && o.k === 'nbca') && !(o.k === 'ccto' && /^(pick|Ammo Resupply)$/.test(k)); // APL 1; the C.A.T. Unit does nothing there
+        s.is(free(r.near), cost.filter(may).filter(k => /^(fb|fgt)$/.test(k) || (k === 'place' && holds) || (k === 'chg' && (mobile || o.k === 'nzkg')) || (k === 'sht' && (/^(cvsd|exvi)$/.test(o.k) || o.wp.some(w => /Wreathed|Explosive/.test(w[6]))))), `${o.n}: possible with an enemy within control range`);
         s.is(free(r.far), cost.filter(may).filter(k => /^(rep|dash|chg)$/.test(k) || k === (holds ? 'place' : 'pick') || (k === 'sht' && shoots)), `${o.n}: possible without one`);
         /* actions of the killzone, the datacard and the equipment: the conditions "not within control range" and "not with a Conceal order" */
         s.is([r.near.door === '', r.far.door === ''], [false, may('fgt')], `${o.n}: Door Fight, possible with an enemy within control range and without one`);
         const card = cards.find(c => (D.card(x, c.n) || {}).k === o.k),
           own = (card ? card.act : []).concat(gear.filter(g => !g[3].includes(o.k) && may(g[0])).map(g => [g[0], g[1], ['near']])),
           say = (l, n) => l[Object.keys(l).find(k => same(k, n))],
-          free1 = (l, n) => (/no suitable operative|nobody is wounded|nobody that can regain wounds|not in the first Turning Point|right after a BOOST|only with a Conceal order/.test(say(l, n)) ? '' : say(l, n)); // nobody has lost wounds; Turning Point 1; no BOOST; Assassinate
+          free1 = (l, n) => (/no suitable operative|it has no Blooded token|nobody is wounded|nobody that can regain wounds|not in the first Turning Point|right after a BOOST|only with a Conceal order/.test(say(l, n)) ? '' : say(l, n)); // nobody has lost wounds; Turning Point 1; no BOOST; Assassinate
         await s.run('put', s.a, { order: 'Conceal' });
         const hid = (await s.run('range')).far;
         for (const [n, , l] of own) {
@@ -798,7 +806,7 @@ const RULES = [
             s.is([say(r.far, n) === '', say(hid, n) === ''], [false, true], `${o.n}: ${n}, possible with an Engage order and with a Conceal order`);
             continue;
           }
-          s.is((/BOOST/.test(say(r.near, n)) ? '' : say(r.near, n)) === '', !f.includes('near') || n === 'Mind Control', `${o.n}: ${n}, possible with an enemy within control range`);
+          s.is(((n === 'Boost' ? /first Turning Point/ : /BOOST/).test(say(r.near, n)) ? '' : say(r.near, n)) === '', (!f.includes('near') && n !== 'Cleaver Flurry') || n === 'Pistol Barrage' || /^(Mind Control|Pareidolic Projection)$/.test(n), `${o.n}: ${n}, possible with an enemy within control range`);
           if (f.includes('enemy')) s.ok(/only with an enemy/.test(r.far && say(r.far, n)), `${o.n}: ${n} without an enemy within control range`);
           else s.is(free1(r.far, n), '', `${o.n}: ${n} without one`);
           if (!f.includes('enemy')) s.is(free1(hid, n) === '', !f.includes('hidden'), `${o.n}: ${n}, possible with a Conceal order`);

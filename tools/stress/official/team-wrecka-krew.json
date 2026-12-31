@@ -2,12 +2,13 @@
  "team": "wrecka-krew",
  "source": "https://wahapedia.ru/kill-team3/kill-teams/wrecka-krew/",
  "updated": "June 2026",
- "size": 7,
+ "size": 8,
  "pick": [
+  [1, ["Wrecka Boss Nob"]],
   [2, ["Wrecka Bomb Squig"]],
-  [5, ["Wrecka Bomb Squig", "Breaka Boy Demolisha", "Breaka Boy Fighter", "Breaka Boy Krusha", "Tankbusta Gunner", "Tankbusta Rokkiteer"]]
+  [5, ["Breaka Boy Demolisha", "Breaka Boy Fighter", "Breaka Boy Krusha", "Tankbusta Gunner", "Tankbusta Rokkiteer"]]
  ],
- "most": {"Wrecka Bomb Squig": 99, "Breaka Boy Fighter": 99, "Tankbusta Gunner": 99},
+ "most": {"Wrecka Bomb Squig": 2, "Breaka Boy Fighter": 99, "Tankbusta Gunner": 99},
  "tokens": [
   "Wrecka Points (Values 1 & 2)",
   "Tankhammer token",
@@ -76,7 +77,7 @@
    "sv": 4,
    "w": 12,
    "base": "32",
-   "wp": [["Tankhammer (bash)", "M", 4, 3, 4, 5, ""], ["Tankhammer (detonate)", "M", 4, 3, null, null, "Lethal 5+, Limited 1, Detonate"]],
+   "wp": [["Tankhammer (bash)", "M", 4, 3, 4, 5, ""], ["Tankhammer (detonate)", "M", 4, 3, 0, 0, "Lethal 5+, Limited 1, Detonate"]],
    "ab": [["Reckless Temperament", ["damage"]], ["Detonate", ["damage", "dice", "limit"]]],
    "act": []
   },
@@ -125,7 +126,7 @@
    "w": 12,
    "base": "32",
    "wp": [
-    ["Pulsa rokkit", "R", 6, 5, null, null, "Heavy (Reposition only), Limited 1, Pulsa"],
+    ["Pulsa rokkit", "R", 6, 5, 0, 0, "Heavy (Reposition only), Limited 1, Pulsa"],
     ["Rokkit launcha", "R", 6, 5, 4, 5, "Blast 1\""],
     ["Rokkit rack", "R", 6, 5, 4, 5, "Blast 2\", Heavy (Reposition only), Limited 1, Relentless"],
     ["Fists", "M", 3, 3, 3, 4, ""]

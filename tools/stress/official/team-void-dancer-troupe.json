@@ -3,7 +3,10 @@
  "source": "https://wahapedia.ru/kill-team3/kill-teams/void-dancer-troupe/",
  "updated": "October 2026",
  "size": 8,
- "pick": [[1, ["Lead Player", "Player"]], [7, ["Lead Player", "Death Jester", "Player", "Shadowseer"]]],
+ "pick": [
+  [1, ["Lead Player"]],
+  [7, ["Death Jester", "Player", "Shadowseer"]]
+ ],
  "most": {"Player": 99},
  "tokens": [],
  "arch": ["Infiltration", "Recon"],

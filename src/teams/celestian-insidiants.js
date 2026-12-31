@@ -17,17 +17,17 @@ addTeam('celestian-insidiants', {
       },
       {
         k: 'ciab', n: 'Insidiant Abjuror', apl: 2, mv: 6, sv: 2, w: 11, base: 32, wp: [['Blessed sword & praesidium protectiva (defensive)', 'M', 4, 3, 4, 6, 'Shield'], ['Blessed sword & praesidium protectiva (offensive)', 'M', 4, 3, 4, 6, 'Lethal 5+']],
-        ab: [['Holy Defender', 'Once per Turning Point, when another of your operatives visible to and within 2" of it is selected as the target of a shot or to be fought against, it takes the attack instead. It is only in cover or obscured if the first target was. Not with Blast or Torrent.']],
+        ab: [['Shield', 'When it fights or retaliates with the defensive profile, each block cancels two unresolved successes instead of one.'], ['Holy Defender', 'Once per Turning Point, when another of your operatives visible to and within 2" of it is selected as the target of a shot or to be fought against, it takes the attack instead. It is only in cover or obscured if the first target was. Not with Blast or Torrent.']],
       },
       {
         k: 'cice', n: 'Insidiant Censor', apl: 2, mv: 6, sv: 3, w: 9, base: 32, wp: [['Virge of admonition', 'M', 4, 4, 5, 5, 'Brutal, Shock, Anti-PSYKER']],
         ab: [
           ['Icon Bearer', 'For control of a marker its APL stat counts as 1 higher.'],
-          ['Null Field', 'Enemy operatives within its null range (1" at the start of the battle) have 2" less Move and a Hit stat 1 worse, not cumulative with being injured.'],
-          ['Nullifying Ritual (1AP)', 'Its null range grows by 1", up to 5". Once per Turning Point, not within enemy control range.'],
+          ['Null Field', 'Enemy operatives within its Null range (1" at the start of the battle) have 2" less Move and a Hit stat 1 worse, not cumulative with being injured.'],
+          ['Nullifying Ritual (1AP)', 'Its Null range grows by 1", up to 5". Once per Turning Point, not within enemy control range.'],
         ],
       },
-      { k: 'cicr', n: 'Insidiant Cremator', apl: 2, mv: 6, sv: 3, w: 9, base: 32, slots: 2, wp: [['Hand flamer (standard)', 'R', 4, 2, 3, 3, 'Range 6", Saturate, Torrent 1"'], ['Hand flamer (deluge)', 'R', 4, 2, 3, 3, 'Range 4", Saturate, Seek Light, Torrent 0"1'], ['Null mace', 'M', 4, 3, 4, 4, 'Shock, Anti-PSYKER']], ab: [['Inspirational Pyre', 'Once per Turning Point, when its hand flamer inflicts damage on an enemy operative without incapacitating it, one of your operatives within 6" of it becomes Inspiring.']] },
+      { k: 'cicr', n: 'Insidiant Cremator', apl: 2, mv: 6, sv: 3, w: 9, base: 32, slots: 2, wp: [['Hand flamer (standard)', 'R', 4, 2, 3, 3, 'Range 6", Saturate, Torrent 1"'], ['Hand flamer (deluge)', 'R', 4, 2, 3, 3, 'Range 4", Saturate, Seek Light, Torrent 0"'], ['Null mace', 'M', 4, 3, 4, 4, 'Shock, Anti-PSYKER']], ab: [['Inspirational Pyre', 'Once per Turning Point, when its hand flamer inflicts damage on an enemy operative without incapacitating it, one of your operatives within 6" of it becomes Inspiring.']] },
       {
         k: 'cide', n: 'Insidiant Denuncia', apl: 2, mv: 6, sv: 3, w: 9, base: 32, wp: [['Voice of condemnation', 'R', 5, 3, 1, 1, 'Range 6", Seek, Stun'], ['Staff of declamation', 'M', 4, 3, 3, 3, 'Shock']],
         ab: [
@@ -79,7 +79,7 @@ addTeam('celestian-insidiants', {
     { k: 'ciwr', n: 'Wrath', t: 'Weapons of its datacard have Ceaseless for the battle.', sym: 'flame', col: '#ff6b5e', on: 'own', c: 'R' },
     { k: 'cisu', n: 'Suspicion', t: 'Weapons of the Celestian Insidiants have Punishing against it until the end of the Turning Point.', sym: 'eye', col: '#ffb35a', on: 'foe', tp: 1, c: 'S' },
     { k: 'cizu', n: 'Zealous Ultimatum', t: 'Accepted: the Mortisanctus has +1 Atk against it. Declined: it has 1 less Atk in fights.', sym: 'blade', col: '#c79bff', on: 'foe', c: 'A', get: (s, o) => (ciZ(1 - s)[0] === o.id ? 1 : 0) },
-    { k: 'cinf', n: 'Null Field', t: 'The null range of the Censor in inches.', sym: 'hole', col: '#8fd0ff', on: 'own', op: ['cice'], num: 1, c: 'A', get: (s, o) => o.ciN || 1 },
+    { k: 'cinf', n: 'Null Field', t: 'The Null range of the Censor in inches.', sym: 'hole', col: '#8fd0ff', on: 'own', op: ['cice'], num: 1, c: 'A', get: (s, o) => o.ciN || 1 },
     eqTok('cisr', 'Saintly Relics', 'cross', '#ffd34d'),
   ],
   MOM: {
@@ -92,7 +92,7 @@ addTeam('celestian-insidiants', {
   UACT: { cisu: [['cism', 'Spiritual Mentor']], cice: [['cinr', 'Nullifying Ritual']], cide: [['cish', 'Speak of Her Deeds']] },
   UAX: {
     cism: { why: a => (onceTP(a.s, 'cism') === g().tp ? 'only once per Turning Point' : ''), to: a => ownOps(a.s).filter(x => !ciI(x)), do: (a, o, x) => (onceDo(a.s, 'cism'), `${x.name}: ${ciUp(x)}`) },
-    cinr: { why: (a, o) => (onceTP(a.s, 'cinr') === g().tp ? 'only once per Turning Point' : (o.ciN || 1) > 4 ? 'the null range is 5" already' : ''), do: (a, o) => (onceDo(a.s, 'cinr'), (o.ciN = (o.ciN || 1) + 1), `null range ${o.ciN}"`) },
+    cinr: { why: (a, o) => (onceTP(a.s, 'cinr') === g().tp ? 'only once per Turning Point' : (o.ciN || 1) > 4 ? 'the Null range is 5" already' : ''), do: (a, o) => (onceDo(a.s, 'cinr'), (o.ciN = (o.ciN || 1) + 1), `Null range ${o.ciN}"`) },
     cish: { to: a => ownOps(a.s).filter(ciI), do: (a, o, x) => (tokGive(x, 'ciin', 0), opsAsk(a.s, 'Speak of Her Deeds', { no: x.id }), `${x.name} is no longer Inspiring`) },
   },
   LASTACT: { Exigence: { team: 'celestian-insidiants', ploy: 1, live: 1, only: ['chg', 'dash'], no: [], t: () => 'one free Dash, or a free Charge of no more than 3", ending closer to the incapacitated operative.' } },
@@ -198,7 +198,7 @@ addTeam('celestian-insidiants', {
   }),
 });
 /* ================= CODE ================= */
-/* token ciin = Inspiring, ciar, ciwr = Benedictions for the battle;   o.ciN = null range;   G.ciZ[s] = [enemy operative, 'a' accepted | 'd' declined];   o.ciP = its ultimatum is fulfilled;   G.ciR[s] = dice ignored by Saintly Relics */
+/* token ciin = Inspiring, ciar, ciwr = Benedictions for the battle;   o.ciN = Null range;   G.ciZ[s] = [enemy operative, 'a' accepted | 'd' declined];   o.ciP = its ultimatum is fulfilled;   G.ciR[s] = dice ignored by Saintly Relics */
 const isCi = s => isT(s, 'celestian-insidiants') && !gbNpo(s);
 const ciI = o => hasTok(o, 'ciin');
 const ciUp = o => tokOn(o, 'ciin', 'becomes Inspiring');

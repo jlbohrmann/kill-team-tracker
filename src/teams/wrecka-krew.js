@@ -182,7 +182,7 @@ addTeam('wrecka-krew', {
     mvDn: (s, o) => (isWk(s) && isTeamOp(o) && o.tpl !== 'wksq' && eqHas(s, 'Extra Armour') ? [['Extra Armour', 1]] : []).concat(g() && g().act && g().act.wkPu && actOp() === o ? [['Shokkwave', 2]] : []),
     injIgn: (s, o) => (isWk(s) && g().act && g().act.id == o.id && g().act.s === s && g().act.wkOil ? 'Engine Oil' : ''),
     twice: (a, o, k) => isWk(a.s) && ownAct(a) && k === 'fgt' && fpOn(a, 'Proppa Scrap'),
-    actWhy: (a, o, k) => (isWk(a.s) && o.tpl === 'wksq' && !/^(chg|dash|fgt|rep|sht)$/.test(k) ? 'Stoopid: it cannot perform this action' : ''),
+    actWhy: (a, o, k) => (isWk(a.s) && o.tpl === 'wksq' && !/^(chg|dash|fgt|door|rep|sht)$/.test(k) ? 'Stoopid: it cannot perform this action' : ''),
     wpWhy: (a, o, x) => (isWk(a.s) && x[0] === 'Pulsa rokkit' ? 'with the button “Pulsa Rokkit”' : ''),
     did: (a, o, k) => {
       if (!isWk(a.s) || !o || !/^(chg|sht|fgt)$/.test(k)) return;

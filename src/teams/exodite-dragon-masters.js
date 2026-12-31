@@ -164,7 +164,7 @@ addTeam('exodite-dragon-masters', {
       actWhy: (a, o, k) => {
         if (!isEd(a.s)) return '';
         if (EDMO.includes(o.tpl) && /^(rep|dash|fb|chg)$/.test(k)) return 'Drakesteed Agility: Sprint and Turn instead';
-        if (o.tpl !== 'eddr' || /^(chg|dash|fb|fgt|guard|rep)$/.test(k)) return '';
+        if (o.tpl !== 'eddr' || /^(chg|dash|fb|fgt|door|guard|rep)$/.test(k)) return '';
         return !MISK.test(k) ? 'Beast: it cannot perform this action' : opTpl(a.s, 'edle') ? '' : 'Beast: only while the Leystalker is in play';
       },
       did: (a, o, k) => {

@@ -194,7 +194,7 @@ addTeam('ratlings', {
       return o.tpl === 'rtsm' && ownAct(a) && MISK.test(k) && !a.acts.some(x => MISK.test(x[0])) ? [Math.max(0, c - 1)] : null;
     },
     actWhy: (a, o, k) => {
-      if (o.tpl === 'rtba' && !/^(chg|dash|fb|fgt|rep)$/.test(k)) return 'Beast: it cannot perform this action';
+      if (o.tpl === 'rtba' && !/^(chg|dash|fb|fgt|door|rep)$/.test(k)) return 'Beast: it cannot perform this action';
       return o.tpl === 'rtra' && didAct(a, 'ua:rtsl') && /^(rep|chg|fb|sht)$/.test(k) ? 'not after Slingshot' : '';
     },
     wpWhy: (a, o, x) => (o.tpl === 'rtba' && x[0] !== 'Bite' ? 'Beast' : ''),

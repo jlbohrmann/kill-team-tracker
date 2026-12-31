@@ -6,18 +6,9 @@
  "pick": [
   [1, ["Battleclade Technoarcheologist"]],
   [1, ["Battleclade Servitor Underseer"]],
-  [
-   8,
-   [
-    "Battleclade Auto-Proxy Servitor",
-    "Battleclade Breacher Servitor",
-    "Battleclade Combat Servitor",
-    "Battleclade Gun Servitor",
-    "Battleclade Technomedic Servitor"
-   ]
-  ]
+  [8, ["Battleclade Auto-Proxy Servitor", "Battleclade Breacher Servitor", "Battleclade Combat Servitor", "Battleclade Gun Servitor", "Battleclade Technomedic Servitor"]]
  ],
- "most": {"Battleclade Combat Servitor": 3},
+ "most": {"Battleclade Combat Servitor": 99, "Battleclade Gun Servitor": 2},
  "tokens": [
   "Omniscanner token",
   "Prioritised Acquisition token",

@@ -3,7 +3,7 @@ const BCTP = ['bcta', 'bcsu']; // TECH-PRIEST; all others are SERVITORS
 addTeam('battleclade', {
   brief: 1,
   data: {
-    arch: ['Security', 'Recon'],
+    arch: ['Infiltration', 'Recon'],
     about: 'Two Tech-Priests command a unit of servitors. A servitor can pass on its power, so that another one counteracts right after its activation.',
     size: 10,
     sel: '1 Technoarcheologist, 1 Servitor Underseer and 8 servitors: Auto-Proxy, Breacher, Technomedic and each Gun Servitor (heavy arc rifle, heavy bolter) once, any number of Combat Servitors (no more than 1 meltagun and 3 incendine igniters).',

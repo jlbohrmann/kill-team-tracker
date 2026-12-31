@@ -5,20 +5,9 @@
  "size": 10,
  "pick": [
   [1, ["Kasrkin Sergeant"]],
-  [
-   9,
-   [
-    "Kasrkin Combat Medic",
-    "Kasrkin Demo-Trooper",
-    "Kasrkin Gunner",
-    "Kasrkin Recon-Trooper",
-    "Kasrkin Sharpshooter",
-    "Kasrkin Trooper",
-    "Kasrkin Vox-Trooper"
-   ]
-  ]
+  [9, ["Kasrkin Combat Medic", "Kasrkin Demo-Trooper", "Kasrkin Gunner", "Kasrkin Recon-Trooper", "Kasrkin Sharpshooter", "Kasrkin Trooper", "Kasrkin Vox-Trooper"]]
  ],
- "most": {"Kasrkin Trooper": 99},
+ "most": {"Kasrkin Trooper": 99, "Kasrkin Gunner": 4},
  "tokens": ["Medic token", "Tactical Command token", "Auspex Scan token", "Melta Mine marker", "Relics of Cadia token", "Clearance Sweep marker"],
  "arch": ["Security", "Seek & Destroy"],
  "fac": [["Skill at Arms", ["damage", "dice", "gambit", "stat", "weaponrule"]], ["Rapid Fire", ["limit"]]],

@@ -63,6 +63,32 @@ const TEAM_WEAPON_RULES = {
   'Phase Sweep': {},
   Wreathed: {},
   'Twin Torrent': {},
+  Explosive: {}, // Bomb Squigs: the operative itself is the primary target
+  Smash: {}, // Krusha: moves the enemy operative
+  Pulsa: {}, // Rokkiteer: places a marker
+  Spray: {}, // Dakka Boss: any number of targets
+  /* what these do is played by hooks of the team (src/teams), not by the dice of the reference */
+  'Blood Offering': {},
+  Stalk: {},
+  'Anti-PSYKER': {},
+  Repress: {},
+  Aimed: {},
+  Headtaker: {},
+  'Tactual Hunter': {},
+  'Vicious Blows': {},
+  Engineered: {},
+  Swipe: {},
+  Feast: {},
+  Tangle: {},
+  Stinger: {},
+  Flay: {},
+  Soulstrike: {},
+  Squeeze: {},
+  Burn: {},
+  'Kaboom!': {},
+  Riposte: {},
+  'Zealous Rage': {},
+  'Humbling Cruelty': {},
 };
 /* a weapon row [name, 'R'|'M', atk, hit, normal, critical, 'Rule, Rule'] -> weapon for the reference */
 function weapon(row) {

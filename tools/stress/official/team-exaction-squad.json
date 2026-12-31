@@ -110,8 +110,8 @@
    "base": "28",
    "wp": [
     ["Grenade launcher", "R", 5, 4, 4, 5, "Piercing 1"],
-    ["Heavy stubber (focused)", "R", 5, 4, 4, 5, "Heavy (Dash Only)"],
-    ["Heavy stubber (sweeping)", "R", 4, 4, 4, 5, "Heavy (Dash Only), Torrent 1\""],
+    ["Heavy stubber (focused)", "R", 5, 4, 4, 5, "Heavy (Dash only)"],
+    ["Heavy stubber (sweeping)", "R", 4, 4, 4, 5, "Heavy (Dash only), Torrent 1\""],
     ["Webber", "R", 4, 3, 4, 5, "Range 12\", Severe, Stun"],
     ["Repression baton", "M", 3, 4, 2, 3, ""]
    ],

@@ -166,8 +166,8 @@ addTeam('gellerpox-infected', {
     crOk: (a, o, k) => isGx(a.s) && fpOn(a, 'Barge') && /^(chg|rep)$/.test(k),
     actWhy: (a, o, k) => {
       if (!isGx(a.s) || !isTeamOp(o)) return '';
-      if (GXHU.includes(o.tpl) && /^ua:/.test(k)) return 'Nightmare Hulks perform no unique actions';
-      return GXVE.includes(o.tpl) && !/^(chg|dash|fb|fgt|rep|sht)$/.test(k) ? 'Mutoid Vermin cannot perform this action' : '';
+      if (GXHU.includes(o.tpl) && /^ua:(?!ammo)/.test(k)) return 'Nightmare Hulks perform no unique actions';
+      return GXVE.includes(o.tpl) && !/^(chg|dash|fb|fgt|door|rep|sht)$/.test(k) ? 'Mutoid Vermin cannot perform this action' : '';
     },
     less: (a, o, k, c) => {
       if (a.gxfs && MISO.test(k)) return [c + 1];

@@ -54,7 +54,7 @@ const cfg = (mode, x) => ({
   };
   /* ---------- datacards in the operative selection ---------- */
   {
-    const q = await open(cfg('pvp')), miss = await q.ev(() => Object.keys(TD).flatMap(k => TD[k].ops.map(o => 'dct|' + k + '|' + o.k)).concat(Object.keys(NPOC).map(k => 'dcn|' + k)).filter(k => { const c = infoContent(k); return !c || !/table class="wt"/.test(c.h) || /undefined/.test(c.h); }));
+    const q = await open(cfg('pvp')), miss = await q.ev(() => Object.keys(TD).flatMap(k => TD[k].ops.map(o => 'dct|' + k + '|' + o.k)).concat(Object.keys(NPOC).map(k => 'dcn|' + k)).filter(k => { const c = infoContent(k); const [y, t, n] = k.split('|'), un = y === 'dct' && !TD[t].ops.find(o => o.k === n).wp.length; return !c || (!un && !/table class="wt"/.test(c.h)) || /undefined/.test(c.h); }));
     ok(!miss.length, 'datacards missing or incomplete: ' + miss.join());
     const no = await q.ev(() => { S.stab = 'p0'; render(); return [...document.querySelectorAll('[data-ss=p0] [data-a=radt]')].filter(b => !b.parentNode.querySelector('.ib')).length; });
     ok(no === 0, 'each operative in the selection has the i'); await q.close();
@@ -63,7 +63,7 @@ const cfg = (mode, x) => ({
   {
     const q = await open(cfg('pvp'));
     const bad = await q.ev(() => Object.keys(TD).filter(k => { setTeam(0, k); const d = document.createElement('div'); d.innerHTML = infoContent('su|team|0').h; const t = TD[k], f = d.querySelector('details');
-      return !t.about || t.about.length > 220 || d.querySelectorAll('.arc').length !== 2 || !d.textContent.includes(t.about) || !f || f.open || f.querySelectorAll('.rl>li').length !== t.fac.length; }));
+      return !t.about || t.about.length > 220 || d.querySelectorAll('.arc').length !== t.arch.length || !d.textContent.includes(t.about) || !f || f.open || f.querySelectorAll('.rl>li').length !== t.fac.length; }));
     ok(!bad.length, 'info box of the team incomplete: ' + bad.join());
     const wrong = await q.ev(() => PACKLIST.filter(k => PACKS[k].tac).flatMap(pk => { S.cfg.pack = pk; S.stab = 'p0'; SS_OPEN = 0; return Object.keys(TD).filter(k => { setTeam(0, k); render(); const o = [...document.querySelectorAll('[data-ss=p0] [data-f=tac] option')].filter(x => x.value && x.value !== '__c');
       return !o.length || o.some(x => x.disabled === TD[k].arch.includes(findTac(x.value)[0])); }).map(k => pk + ' ' + k); }));

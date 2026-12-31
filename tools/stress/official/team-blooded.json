@@ -5,23 +5,10 @@
  "size": 14,
  "pick": [
   [1, ["Traitor Chieftain"]],
-  [
-   9,
-   [
-    "Traitor Brimstone Grenadier",
-    "Traitor Butcher",
-    "Traitor Commsman",
-    "Traitor Corpseman",
-    "Traitor Flenser",
-    "Traitor Gunner",
-    "Traitor Thug",
-    "Traitor Trench Sweeper",
-    "Traitor Trooper"
-   ]
-  ],
+  [9, ["Traitor Brimstone Grenadier", "Traitor Butcher", "Traitor Commsman", "Traitor Corpseman", "Traitor Flenser", "Traitor Gunner", "Traitor Thug", "Traitor Trench Sweeper", "Traitor Trooper"]],
   [4, ["Traitor Enforcer", "Traitor Ogryn", "Traitor Trooper"]]
  ],
- "most": {"Traitor Trooper": 99},
+ "most": {"Traitor Trooper": 99, "Traitor Gunner": 3},
  "tokens": [
   "Blooded Token",
   "Blooded Icon Token",
@@ -120,7 +107,7 @@
    "w": 7,
    "base": "25",
    "wp": [["Lasgun", "R", 4, 4, 2, 3, ""], ["Bayonet", "M", 3, 4, 2, 3, ""], ["Stimm needle", "M", 3, 5, 1, 4, "Lethal 5+"]],
-   "ab": [["STIMM Rules", ["damage", "dice", "heal", "weaponrule"]], ["Regular Dosage", []]],
+   "ab": [["Regular Dosage", []]],
    "act": [["Stimms", "1AP", ["action", "limit", "near", "once_battle"]]]
   },
   {

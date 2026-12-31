@@ -7,9 +7,9 @@
   [1, ["Dire Avenger Exarch", "Howling Banshee Exarch", "Striking Scorpion Exarch"]],
   [7, ["Dire Avenger Warrior", "Howling Banshee Warrior", "Striking Scorpion Warrior"]]
  ],
- "most": {},
+ "most": {"Dire Avenger Warrior": 99, "Howling Banshee Warrior": 99, "Striking Scorpion Warrior": 99},
  "tokens": ["Wraithbone Talisman token", "Rune of Shielding token", "Rune of Prophecy token"],
- "arch": [],
+ "arch": ["Infiltration", "Recon", "Security", "Seek & Destroy"],
  "fac": [["Aspect Techniques", ["counteract", "damage", "dice", "free", "ignore", "limit", "once_tp", "order", "until", "weaponrule"]]],
  "ploys": [
   ["Forewarned", "S", ["dice", "reroll"]],

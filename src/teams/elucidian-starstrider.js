@@ -207,7 +207,7 @@ addTeam('elucidian-starstrider', {
       coverAs: () => (isEs(D().as) && esAs((D().aw || {}).n) ? ['Privateer Support Assets', !!rVal(0, 'esv')] : null),
       caAny: (s, o) => (isEs(s) && o.tpl === 'esvo' && esPa(s).length && onceTP(s, 'espa') !== g().tp ? 'Crewmen: with a Conceal order only a Shoot action with a Privateer Support Asset.' : ''),
       actWhy: (a, o, k) => {
-        if (o.tpl === 'esca' && !/^(chg|dash|fb|fgt|guard|rep|pick|place|ua:esga)$/.test(k)) return 'Beast: it cannot perform this action';
+        if (o.tpl === 'esca' && !/^(chg|dash|fb|fgt|door|guard|rep|pick|place|ua:esga)$/.test(k)) return 'Beast: it cannot perform this action';
         return isEs(a.s) && a.ca && !a.int && o.tpl === 'esvo' && o.order === 'C' && k !== 'sht' ? 'Crewmen: only Shoot with a Privateer Support Asset' : '';
       },
       less: (a, o, k, c) => (o.tpl === 'eslm' && ownAct(a) && MISK.test(k) && !a.acts.some(x => MISK.test(x[0])) ? [Math.max(0, c - 1)] : null),

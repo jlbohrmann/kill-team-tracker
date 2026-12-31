@@ -13,7 +13,7 @@ const iqKeys = Object.values(IQRQ).flatMap(r => r[1]);
 /* what the lists of those kill teams say about these operatives; Void Armour only for them */
 const iqFrom = T => Object.values(IQRQ).filter(r => r[8]).flatMap(r => (T[r[8]] || []).filter(e => !e.ploy && !e.eq && !e.fp && ((e.op && e.op.some(k => r[1].includes(k))) || r[3].includes(e.n) || r[4].concat(r[5]).includes(e.k))).map(e => (e.n === 'Void Armour' && !e.op ? Object.assign({}, e, { if: c => !!c.o && r[1].includes(c.o.tpl) && e.if(c) }) : e)));
 const iqOps = Object.entries(IQRQ).filter(([, r]) => r[8]).flatMap(([q, r]) => r[1].map(k => TD[r[8]].ops.find(o => o.k === k)).map(o => Object.assign({}, o, { req: q, ab: (o.ab || []).filter(x => !IQNO.includes(x[0])) }, o.k === 'exsu' && { multi: 2 }, o.k === 'exgu' && { slots: 1 }, o.k === 'nbgu' && { slots: 1 })));
-const iqNull = ['Psychic Null', 'PSYCHIC ranged weapons inflict no damage on it, and PSYCHIC actions cannot affect it. An operative within 6" of it cannot use PSYCHIC ranged weapons.'];
+const iqNull = ['Psychic Null', 'PSYCHIC ranged weapons inflict no damage on it, and PSYCHIC actions cannot affect it. An operative within 6" of it cannot use PSYCHIC ranged weapons, actions or additional rules, and its PSYCHIC melee weapons have no weapon rules and Dmg stats of no more than 3/4.'];
 addTeam('inquisitorial-agent', {
   brief: 1,
   data: {
@@ -256,6 +256,7 @@ addTeam('inquisitorial-agent', {
     ...iqFrom(HINT),
   ],
   hooks: kits(barrage('iqpi', 'plasma', 'suppressed', 'scoped plasma pistol and suppressed autopistol').hooks, {
+    dmg: (p, tw, nd, cd) => (!FRM && D().mode === 'fight' && isPsyW(tw ? D().aw : D().dw) && isIq(tw ? D().ds : D().as) && IQRQ.ss[1].includes((dOp(tw) || {}).tpl) ? [['Psychic Null', Math.max(0, nd - 3), Math.max(0, cd - 4)]] : []),
     sel: i => (isT(i, 'inquisitorial-agent') ? ruleSel([['More agents', '']].concat(Object.values(IQRQ).map(r => [r[0], nib('Requisition: ' + r[0], i)])), (S.cfg.p[i].y || {}).req || 'More agents', `data-fr="y:req" data-i="${i}"`, 'Second half of the kill team', nib('Inquisitorial Requisition', i)) : ''),
     hide: smallHide(s => isIq(s), o => o.tpl === 'iqts', 'Machine'),
     chgC: (a, o) => o.tpl === 'iqdw' && isTeamOp(o),

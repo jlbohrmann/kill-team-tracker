@@ -2,23 +2,11 @@
  "team": "spectre-squad",
  "source": "https://wahapedia.ru/kill-team3/kill-teams/spectre-squad/",
  "updated": "October 2026",
- "size": 9,
+ "size": 11,
  "pick": [
-  [
-   9,
-   [
-    "Spectre Field Medicae",
-    "Spectre Grenadier",
-    "Spectre Guide",
-    "Spectre Gunner",
-    "Spectre Heavy Gunner",
-    "Spectre Loader",
-    "Spectre Sharpshooter",
-    "Spectre Stub-Gunner",
-    "Spectre Trooper",
-    "Spectre Vox-Operator"
-   ]
-  ]
+  [1, ["Spectre Veteran Sergeant"]],
+  [1, ["Spectre Vox-Relay Beacon"]],
+  [9, ["Spectre Field Medicae", "Spectre Grenadier", "Spectre Guide", "Spectre Gunner", "Spectre Heavy Gunner", "Spectre Loader", "Spectre Sharpshooter", "Spectre Stub-Gunner", "Spectre Trooper", "Spectre Vox-Operator"]]
  ],
  "most": {"Spectre Trooper": 99},
  "tokens": [

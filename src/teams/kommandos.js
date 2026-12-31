@@ -130,7 +130,7 @@ addTeam('kommandos', {
       return o.tpl === 'koco' && MISK.test(k) && !koPlan(a) ? [Math.max(0, c - 1)] : null;
     },
     twice: (a, o, k) => isKo(a.s) && ownAct(a) && k === 'fgt' && o.tpl === 'kobn',
-    actWhy: (a, o, k) => (isKo(a.s) && o.tpl === 'kosq' && !/^(chg|dash|fgt|rep|sht)$/.test(k) ? 'Stoopid: it cannot perform this action' : ''),
+    actWhy: (a, o, k) => (isKo(a.s) && o.tpl === 'kosq' && !/^(chg|dash|fgt|door|rep|sht)$/.test(k) ? 'Stoopid: it cannot perform this action' : ''),
     wpWhy: (a, o, x) => (o.tpl === 'kosn' && o.koS && /concealed/.test(x[0]) ? 'only for its first Shoot action in the battle' : ''),
     noApl: (a, o) => hasTok(o, 'kosh'),
     fired: (a, d, t) => {

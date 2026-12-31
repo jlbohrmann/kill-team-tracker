@@ -2,9 +2,17 @@
  "team": "elucidian-starstrider",
  "source": "https://wahapedia.ru/kill-team3/kill-teams/elucidian-starstrider/",
  "updated": "December 2026",
- "size": 0,
- "pick": [],
- "most": {},
+ "size": 10,
+ "pick": [
+  [1, ["Elucia Vhane"]],
+  [1, ["Canid"]],
+  [1, ["Death Cult Executioner"]],
+  [1, ["Lectro-Maester"]],
+  [1, ["Rejuvenat Adept"]],
+  [1, ["Voidmaster"]],
+  [4, ["Voidsman"]]
+ ],
+ "most": {"Voidsman": 4},
  "tokens": [],
  "arch": ["Recon", "Security"],
  "fac": [

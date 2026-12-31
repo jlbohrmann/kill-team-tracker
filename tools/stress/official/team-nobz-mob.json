@@ -4,11 +4,11 @@
  "updated": "December 2026",
  "size": 8,
  "pick": [
-  [1, ["Killa Boss", "Dakka Boss", "Hacka Boss", "Klaw Boss", "Klobber Boss", "Skorcha Boss"]],
-  [1, ["Bomb Grot", "Knife Grot", "Gun Grot"]],
-  [1, ["Bomb Grot", "Knife Grot", "Gun Grot"]],
-  [1, ["Bomb Grot", "Knife Grot", "Gun Grot"]],
-  [4, ["Killa Boss", "Boss Nob", "Dakka Boss", "Hacka Boss", "Klaw Boss", "Klobber Boss", "Skorcha Boss"]]
+  [1, ["Killa Boss"]],
+  [1, ["Bomb Grot"]],
+  [1, ["Gun Grot"]],
+  [1, ["Knife Grot"]],
+  [4, ["Boss Nob", "Dakka Boss", "Hacka Boss", "Klaw Boss", "Klobber Boss", "Skorcha Boss"]]
  ],
  "most": {"Boss Nob": 99},
  "tokens": [
@@ -131,7 +131,7 @@
     ["Gobsmakka", "M", 5, 3, 4, 5, "Shock"]
    ],
    "ab": [["'Ard Git", ["damage"]]],
-   "act": [["Klobber", "1AP", ["action", "apl", "damage", "hidden", "limit", "until"]]]
+   "act": [["Klobber", "1AP", ["enemy", "action", "apl", "damage", "hidden", "limit", "until"]]]
   },
   {
    "n": "Skorcha Boss",

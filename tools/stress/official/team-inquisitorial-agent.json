@@ -2,8 +2,12 @@
  "team": "inquisitorial-agent",
  "source": "https://wahapedia.ru/kill-team3/kill-teams/inquisitorial-agent/",
  "updated": "December 2026",
- "size": 43,
- "pick": [[1, []], [1, ["Tome-Skull"]], [5, ["Requisitioned Gun Servitor"]], [5, ["Requisitioned Gun Servitor"]]],
+ "size": 12,
+ "pick": [
+  [1, ["Interrogator Agent"]],
+  [1, ["Tome-Skull"]],
+  [10, ["Autosavant Agent", "Questkeeper Agent", "Death World Veteran Agent", "Enlightener Agent", "Hexorcist Agent", "Mystic Agent", "Penal Legionnaire Agent", "Pistolier Agent", "Requisitioned Gun Servitor"]]
+ ],
  "most": {"Requisitioned Gun Servitor": 2},
  "tokens": [
   "Denounce token",
@@ -19,7 +23,7 @@
   "Weathered token",
   "Inquisitorial Rosette token"
  ],
- "arch": [],
+ "arch": ["Infiltration", "Recon", "Security", "Seek & Destroy"],
  "fac": [["Inquisitorial Requisition", ["limit"]]],
  "ploys": [
   ["Denounce", "S", ["cp", "limit"]],

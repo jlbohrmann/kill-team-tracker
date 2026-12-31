@@ -5,30 +5,9 @@
  "size": 10,
  "pick": [
   [1, ["Sicarian Ruststalker Princeps", "Sicarian Infiltrator Princeps", "Skitarii Ranger Alpha", "Skitarii Vanguard Alpha"]],
-  [
-   9,
-   [
-    "Sicarian Infiltrator Warrior",
-    "Sicarian Ruststalker Warrior",
-    "Skitarii Ranger Diktat",
-    "Skitarii Ranger Gunner",
-    "Skitarii Ranger Surveyor",
-    "Skitarii Ranger Warrior",
-    "Skitarii Vanguard Diktat",
-    "Skitarii Vanguard Gunner",
-    "Skitarii Vanguard Surveyor",
-    "Skitarii Vanguard Warrior"
-   ]
-  ]
+  [9, ["Sicarian Infiltrator Warrior", "Sicarian Ruststalker Warrior", "Skitarii Ranger Diktat", "Skitarii Ranger Gunner", "Skitarii Ranger Surveyor", "Skitarii Ranger Warrior", "Skitarii Vanguard Diktat", "Skitarii Vanguard Gunner", "Skitarii Vanguard Surveyor", "Skitarii Vanguard Warrior"]]
  ],
- "most": {
-  "Skitarii Ranger Gunner": 99,
-  "Skitarii Vanguard Gunner": 99,
-  "Sicarian Infiltrator Warrior": 99,
-  "Sicarian Ruststalker Warrior": 99,
-  "Skitarii Ranger Warrior": 99,
-  "Skitarii Vanguard Warrior": 99
- },
+ "most": {"Skitarii Ranger Gunner": 3, "Skitarii Vanguard Gunner": 3, "Sicarian Infiltrator Warrior": 99, "Sicarian Ruststalker Warrior": 99, "Skitarii Ranger Warrior": 99, "Skitarii Vanguard Warrior": 99},
  "tokens": [],
  "arch": ["Recon", "Seek & Destroy"],
  "fac": [["Doctrina Imperatives", ["damage", "gambit", "ignore", "once_battle", "stat", "until", "weaponrule"]]],
