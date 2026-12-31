@@ -174,7 +174,7 @@ function ployWhen(s, x) {
   if (!a) return w || 'During an activation';
   const o = actOp(),
     own = (a.ctrl != null ? a.ctrl : a.s) === s;
-  if (M.at === 'act' || M.at === 'start') {
+  if (M.at === 'act' || M.at === 'start' || (M.at === 'act target' && !(a.atk && !a.atk.hand))) {
     if (!own || !isTeamOp(o)) return 'During the activation of your own operative';
     if (M.ca && (!a.ca || a.int)) return 'When your operative counteracts';
     if (M.at === 'start' && a.acts.length) return 'Only before its first action';

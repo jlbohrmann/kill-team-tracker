@@ -37,11 +37,11 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | rules/joint.js | 150 | Games against NPOs: guided turn of an NPO, end of the battle, mission actions and escape of the Joint Ops |
 | rules/faction-rules.js | 424 | Chapter Tactics and other faction rules that change the game |
 | rules/operative-abilities.js | 686 | Abilities of single operatives |
-| rules/team-hooks.js | 112 | The moments at which the engine asks the rules of single kill teams (hooks in src/teams/*.js). New team with rules of this kind = hooks in its own file, nothing here |
-| rules/team-rules.js | 670 | What the rules of a kill team do, written as lists instead of code: changes to the dice, gambits, buttons and reminders in an activation, unique actions |
+| rules/team-hooks.js | 113 | The moments at which the engine asks the rules of single kill teams (hooks in src/teams/*.js). New team with rules of this kind = hooks in its own file, nothing here |
+| rules/team-rules.js | 671 | What the rules of a kill team do, written as lists instead of code: changes to the dice, gambits, buttons and reminders in an activation, unique actions |
 | rules/last-action.js | 89 | The free action of an operative that was just incapacitated, before it is removed from the killzone |
 | rules/ops.js | 178 | Crit Ops and Tac Ops as data: mission actions, gambits, required choices, questions at the end of the Turning Point, VP |
-| rules/harm.js | 121 | What a rule does to operatives outside of an attack (Crushing Impact, Violent Demise, Flail, Poison Vents, Mines, the "Demise" ploys ...): one question for all of them |
+| rules/harm.js | 122 | What a rule does to operatives outside of an attack (Crushing Impact, Violent Demise, Flail, Poison Vents, Mines, the "Demise" ploys ...): one question for all of them |
 | rules/ploy-price.js | 84 | What a ploy costs, and the abilities that make it free or allow it at another moment |
 | rules/stronghold.js | 29 | Condensed and Garrisoned Stronghold (Volkus) in the dice helper: the players tick who stands in a stronghold |
 | rules/ploy-dice.js | 75 | Strategy Ploys that the dice helper applies by itself, and boxes for what depends on distances |
@@ -85,7 +85,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | ui/pick-list.js | 71 | Fold-out list that looks like a drop-down menu but has an i on every row (game mode, mission pack, mission, Crit Op, Tac Op, Nemesis, rules of a kill team ...), and the texts behind these i |
 | ui/setup.js | 214 | Setup screen and master render |
 | core/events.js | 706 | Click and input handling |
-| dice/roller.js | 1393 | Dice roller: attack, defence, damage |
+| dice/roller.js | 1396 | Dice roller: attack, defence, damage |
 | dice/reroll.js | 272 | Re-rolls only through a rule that allows them: finds the available rules and the pop-up to choose one |
 | dice/attack.js | 386 | The guided attack inside an activation: target, attack dice, defence dice, damage (or a fight, one success at a time), one stage after the other |
 | dice/team-helpers.js | 282 | Team data in setup and dice roller |
@@ -128,6 +128,8 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | teams/xv26-stealth-battlesuits.js | 440 | XV26 Stealth Battlesuits: datacards, ploys, equipment; Kauyon, Stealth Fields, marked targets, Ambush marker, Homing Beacon, sensor package, counteracting with a Conceal order. Drones, Saviour Protocols, photon grenades: rules/tau |
 | teams/farstalker-kinband.js | 531 | Farstalker Kinband: datacards, ploys, equipment; Call the Kill, Victory Shriek, change of order (Ready step, instead of counteracting), Quick Draw, Bad-tempered, Gather, Savage Assault, Stealth Attack, Pech’ra marker |
 | teams/kasrkin.js | 221 | Kasrkin: datacards, ploys, equipment; Skill at Arms, Tactical Command, Rapid Fire, Clearance Sweep marker, Seize the Initiative, Cover Retreat, Proximity Mine |
+| teams/spectre-squad.js | 217 | Spectre Squad: datacards, ploys, equipment; Elite Fieldcraft (points, interruptions), Camo Cloaks, Ambushing Volley, Patience, Silent Killers, Melta Mine |
+| teams/ratlings.js | 227 | Ratlings: datacards, ploys, equipment; Scarper, Early Warning, Evade, Tripwires, Slingshot, stolen equipment |
 | teams/celestian-insidiants.js | 227 | Celestian Insidiants: datacards, ploys, equipment; Inspiring, Martyrdom and Benedictions, Null Field, Zealous Ultimatum |
 | teams/battleclade.js | 187 | Battleclade: datacards, ploys, equipment; Noospheric Network (Transfer Power, Network Counteract), Omniscanner, Seeker of Divine Arcana |
 | teams/gellerpox-infected.js | 223 | Gellerpox Infected: datacards, ploys, equipment; Techno-Curse (selection, symptoms), Mutoid Vermin, Engineered, Swipe, Tentacled Grasp |

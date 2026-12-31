@@ -207,14 +207,14 @@ addTeam('imperial-navy-breacher', {
     less: (a, o, k, c) => {
       if (o.tpl === 'nben' && k === 'fb') return [Math.max(0, c - 1)];
       if (!isNb(a.s) || !isTeamOp(o)) return null;
-      if (k === 'door' && fpOn(a, 'Deck Hand') && !didAct(a, 'door')) return [0];
-      return a.nbso && /^(door|breach)$/.test(k) ? [Math.max(0, c - 1)] : null;
+      if (k === 'hatch' && fpOn(a, 'Deck Hand') && !didAct(a, 'hatch')) return [0];
+      return a.nbso && /^(hatch|breach)$/.test(k) ? [Math.max(0, c - 1)] : null;
     },
     did: (a, o, k) => {
       if (k === 'chg' && o.tpl === 'nbax') tokGive(o, 'nbem');
       if (!isNb(a.s) || !isTeamOp(o)) return;
       if (/^(sht|fgt)$/.test(k)) tpAdd(a.s, 'nbsf');
-      if (a.nbso && /^(door|breach)$/.test(k)) {
+      if (a.nbso && /^(hatch|breach)$/.test(k)) {
         onceDo(a.s, 'nbso');
         a.nbso = 0;
       }

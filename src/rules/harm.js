@@ -21,6 +21,7 @@ const HARM = {
     t: 'The first operative that has the Mines marker within its control range suffers D3+3 damage. The marker is then removed.',
     who: 'all',
     d: 3,
+    dn: p => (hook1('mine', p.s) === 2 ? 2 : 1),
     p: 3,
     no: 'Cancel',
     off: p => g().eq[p.s].mines++,
@@ -110,7 +111,7 @@ function mineHtml(a, o) {
   const x = a.acts[a.acts.length - 1];
   return x && /^(rep|dash|fb|chg|free)$/.test(x[0])
     ? [0, 1]
-        .filter(mineOn)
+        .filter(s => mineOn(s) && hook1('mine', s, o) !== 'no')
         .map(s => `<div class="row nwr" style="margin:8px 0"><button data-a="f:mine" data-s="${s}" data-id="${esc(o.id)}">Mines of ${esc(pname(s))} within control range of ${esc(o.name)}</button>${ib('eq|mines', 'Mines explain')}</div>`)
         .join('')
     : '';

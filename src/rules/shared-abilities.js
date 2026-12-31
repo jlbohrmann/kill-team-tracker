@@ -66,7 +66,7 @@ function detoEnd(s) {
   if (detoOn() && plMap() && tmkDefs(s).some(M => M.k === k)) plSet(s, k, { gone: 1 });
 }
 /* ---------- Haywire Mine: carried by one operative, goes off when another one comes near it. G.hwm[s] = 1: it has gone off ---------- */
-const HWM = { phmi: { mk: 'phhw' }, wftr: { mk: 'wfhw', st: 1 }, krde: { mk: 'krmm', n: 'Proximity Mine', h: 'krpm' } };
+const HWM = { phmi: { mk: 'phhw' }, wftr: { mk: 'wfhw', st: 1 }, krde: { mk: 'krmm', n: 'Proximity Mine', h: 'krpm' }, spgr: { mk: 'spmm', n: 'Proximity Mine', h: 'krpm' } };
 /* another mine of this kind: { mk marker, n name, h its entry in HARM }. mineGone(p) in hit: its marker is removed.
    D3+6 instead when the marker is within the STORM of the Wolf Scouts: second button (st) */
 const mineGone = p => plMap() && tmkDefs(p.s).some(M => M.k === HWM[hwMan(p.s).tpl].mk) && plSet(p.s, HWM[hwMan(p.s).tpl].mk, { gone: 1 });

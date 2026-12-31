@@ -427,6 +427,8 @@ function resolveShot(A, ds, P) {
     n3 = n3v && ds.some((x, i) => (n3v === 'any' || x.v === (n3v > 1 ? n3v : 3)) && k[i] === 'f' && !cursed('d', x)) ? 1 : 0;
   let CS = k.filter(x => x === 'c').length + P.cc,
     NS = k.filter(x => x === 'n').length + P.cs + P.own + ind + f2 + w1 + n3;
+  /* one save blocks more: a normal one like a critical one, a critical one twice */
+  if (rVal(1, 'blk1')) CS ? CS++ : NS && (NS--, CS++);
   /* the defender blocks so that it can expect as little damage as possible: dr = damage lowered by a D6 later, ig = one normal dice is ignored,
      shd = one dice of any kind is ignored (Shielded).
      With the same damage it blocks the critical successes, because some of them do more than damage (Blaze) */
@@ -814,7 +816,8 @@ function strikeDm(F, s, t) {
     first = !F.log.some(x => x.s === s && /^[cn]$/.test(x.k)),
     d0 = t.k === 'c' ? E.cd : E.nd,
     /* Shock Assault: the first strike of the attacker inflicts 1 more, up to 7 */
-    d1 = first && !s && (dFx('sho') || rVal(0, 'fs')) ? Math.max(d0, Math.min(7, d0 + 1)) : d0,
+    fs = first && !s ? (dFx('sho') ? 1 : rVal(0, 'fs')) : 0,
+    d1 = fs > 1 ? d0 + fs : fs ? Math.max(d0, Math.min(7, d0 + 1)) : d0,
     hf = first && d1 > 2 && (goryOn(o) ? 'Gory Tenacity' : rName(o, 'hf1')),
     dm = (hf ? Math.max(2, Math.ceil(d1 / 2)) : d1) + (!s && t.k === 'c' ? +dFx('ven') || 0 : 0);
   if (t.k === 'n' && dm > 0 && dkBruiser(F, o)) return { dm: 0, ih: bruName(o) };
@@ -853,7 +856,7 @@ function fNext(bs) {
   const un = s => F.tok[s].filter(t => !t.u).length;
   F.pick = null;
   /* Dirty Fighter: only one success */
-  if (rVal(1, 'once') && F.tok[1].some(t => t.u)) F.tok[1].forEach(t => (t.u = 1));
+  [0, 1].forEach(i => rVal(i, 'once') && F.log.some(x => x.s === i && (i ? /^b?[cn]$/ : /^[cn]$/).test(x.k)) && F.tok[i].forEach(t => (t.u = 1)));
   delete F.must; // a second strike at once (rules/team-rules: dbl)
   if (!bs) F.go = 1;
   {

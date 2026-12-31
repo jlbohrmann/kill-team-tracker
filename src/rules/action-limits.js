@@ -83,8 +83,8 @@ function wpWhy(a, o, x) {
   const tm = hook1('wpWhy', a, o, x);
   if (tm) return tm;
   if (a.cr === 1 && !isWrth(x) && !grdNow(a) && !hook1('shtCr', a, o)) return CRWHY;
-  if (o.order === 'C' && !/\bSilent\b/.test(x[6] || '')) return 'Conceal order: only Silent weapons';
-  const hv = !a.noHv && heavyOf(x[6]);
+  if (o.order === 'C' && !/\bSilent\b/.test(x[6] || '') && !hook1('silent', a, o, x)) return 'Conceal order: only Silent weapons';
+  const hv = !a.noHv && heavyOf(x[6]) && (hook1('heavy', a, o, x) || heavyOf(x[6]));
   if (hv) {
     const m = ['rep', 'dash', 'fb', 'chg'].find(k => k !== hv && didAct(a, k));
     if (m) return 'Heavy: not after ' + ACTN[m];
