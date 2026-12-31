@@ -189,7 +189,7 @@ addTeam('fellgor-ravager', {
     },
     end: () => [0, 1].filter(isFg).forEach(s => ownOps(s).filter(fgFr).forEach(fgOut)),
     ordFix: (a, o) => isFg(a.s) && fgFr(o),
-    injIgn: (s, o) => (o.tpl === 'fgwa' && fgFr(o) ? 'Warrior Frenzy' : ''),
+    uninj: o => o.tpl === 'fgwa' && fgFr(o),
     noMove: (s, o) => isFg(s) && isTeamOp(o) && eqHas(s, 'War Paint'),
     noApl: (a, o) => o.tpl === 'fgtx',
     mvUp: (s, o) => (isFg(s) && g().act && g().act.s === s && g().act.id == o.id && fpOn(g().act, 'Wild Rage') ? 1 : 0),

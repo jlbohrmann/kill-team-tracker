@@ -27,7 +27,7 @@ const ready = s => g().ops[s].filter(o => !o.inc && !o.esc && o.st === 'R');
 const astAny = (s, o) => astartes(s) && isTeamOp(o) && (!tdOf(s).ast.op || tdOf(s).ast.op.includes(o.tpl)) && (!tdOf(s).ast.if || tdOf(s).ast.if(s, o));
 /* a rule of its team that allows this operative to counteract with a Conceal order: text for its card */
 const caAny = (s, o) => (o.order === 'C' && isTeamOp(o) && hook1('caAny', s, o)) || '';
-const caOK = s => g().ops[s].filter(o => !o.inc && !o.res && !o.esc && !o.abv && !o.away && o.st === 'X' && (o.order === 'E' || astAny(s, o) || gorethirst(s) || caAny(s, o)) && !o.ca);
+const caOK = s => g().ops[s].filter(o => !o.inc && !o.res && !o.esc && !o.abv && !o.away && o.st === 'X' && (o.order === 'E' || astAny(s, o) || gorethirst(s) || caAny(s, o)) && !o.ca && !(isTeamOp(o) && hook1('caNo', s, o)));
 /* Expendable Construct (noKill of the datacard): it does not count for the Kill Op, for the starting number, nor as an operative that escaped, survived or was lost */
 const noKO = (s, o) => s < 2 && isTeamOp(o) && !!(tplOf(s, o) || {}).noKill;
 /* o.kc: it already counts as incapacitated for the opponent although it stays in play (Frenzy) */

@@ -114,8 +114,10 @@ function weapon(row) {
      asInjured             Hit 1 worse, not cumulative with being injured, but no change "from being injured" (Contagion)
      noWorse               ignores everything that makes its Hit stat worse (Adaptive Swordsmanship)
      noObscured            its target cannot be obscured          dmg +1           both Dmg stats
+     dmgC +1               only the Critical Dmg stat               dimmed           both Dmg stats of the attacker are 1 lower, minimum 1 (Balefire)
      dmgN +1               only the Normal Dmg stat               severeAssist     Severe when it is assisted (Savage Herd)
      firstStrike +1        damage of the first strike in a fight (max. 7)
+     firstCrit             the first strike with a critical success in a fight inflicts 1 more (Canticle of Destruction)
      normalBlocksCrit      Dueller                                noShock          Resolute
      blockTwo              each of its blocks cancels two successes (Shield of the Lychguard)
      blockFirst            may resolve one success before the normal order, to block
@@ -124,10 +126,16 @@ function weapon(row) {
      acid                  D6 for each attack dice that inflicts damage on it in a fight: 5+ = 1 damage to the enemy operative
      oneMore               two or more fails: discard one, another one is a normal success
      failDmg               in a fight: each fail that the opponent discards inflicts 1 damage on the enemy operative (Vicious Duellist)
+     psyNull               PSYCHIC weapons of the enemy operative: no damage when it is shot at, no rules and Dmg of no more than 3/4 in a fight
+     enemy {...}           any of these modifiers for the enemy operative
      foeHit +1             in a fight: Hit stat of the enemy operative worse (Grav-inhibitor)
+     blessings             three or more fails: one is discarded, another one a normal success; three or more successes: one fail is discarded, one normal success becomes critical (Blessings of Infection)
+     noThree               results of 3 are no successes (Rust Emanations, for the opponent's dice)
+     cut1                  in a fight: 1 damage to the enemy operative if it discards any fail (Screaming Rustspikes)
      onlySix               results below 6 are never critical successes (Tilting Shields, for the opponent's dice)
    when it is attacked:
      save -1               Save stat better                       crit5            saves of 5+ are critical
+     failSave x            one failed save of x becomes a normal success, 'any' = whatever its result (Armoured Undersuit)
      saveCrit              one rolled normal save becomes critical (Transhuman Physiology)
      dice +1               more defence dice                      autoSave         one defence dice is a normal success without rolling
      noPiercing            ignores Piercing                       piercing -1      x of Piercing 1 lower
@@ -156,8 +164,11 @@ function weapon(row) {
      noCrits               all of them become normal, what they have caused stays (Sturdy)
      n2c 1                 (own attack dice) so many normal successes become critical       f2n   one fail becomes a normal success
      oneSave               with no more than one rolled success one failed save becomes a normal one (Wrought Defence)
+     firstN x              the first dice with Normal Dmg of x or more inflicts 1 less (Ice in Your Veins)
      anyLess               one success, whatever kind, inflicts 1 less (Secure Salvage)
      counter               each normal success that the enemy resolves in a fight inflicts 1 on the enemy (Counterattack)
+     autoCrit              one defence dice is a critical success without rolling
+     panoply               x of Piercing 1 lower without a critical success (Harlequin's Panoply)
      devoted               like lastStrike, but only with a successful D6; a normal one allows only a normal success (Cult Devotion) */
 const has = (side, k) => (side.mods || []).some(m => m[k] !== undefined && m[k] !== 0);
 const total = (side, k) => (side.mods || []).reduce((n, m) => n + (m[k] || 0), 0);
@@ -192,7 +203,7 @@ function attackDice(side, o, dice, q) {
     auto = Math.min(atk, r.accurate),
     rolled = dice.slice(0, atk - auto);
   const crit = v => v === 6 || (v !== 1 && v >= hit && r.lethal && v >= r.lethal),
-    success = v => v !== 1 && (v === 6 || v >= hit);
+    success = v => v !== 1 && (v === 6 || v >= hit) && !(v === 3 && has(side, 'noThree'));
   if (o.lethal5) r.lethal = Math.min(r.lethal || 5, 5);
   const six = has(side, 'onlySix'),
     lost = side.lost || (() => false); // results that count for nothing (Curse of Rot)
@@ -207,6 +218,16 @@ function attackDice(side, o, dice, q) {
     gone ? gone-- : F--; // discarded: a result that counts for nothing is a fail, too
     F--;
     A++; // retained as a normal success: it cannot be retained once more as a critical one
+  }
+  if (has(side, 'blessings')) {
+    if (F >= 3) {
+      F -= 2;
+      A++;
+    } else if (F && C + N + A >= 3 && N + A) {
+      F--;
+      C++;
+      N ? N-- : A--;
+    }
   }
   if (has(side, 'f2n') && F > 0) {
     F--;
@@ -265,7 +286,22 @@ function coverOf(def, c, r, noDice) {
   n = Math.min(n, noDice - k);
   return { valid, n, k };
 }
+/* enemy {…}: modifiers that a rule puts on the enemy operative */
+function crossed(s) {
+  /* psyNull: PSYCHIC ranged weapons inflict no damage, PSYCHIC melee weapons have no rules and Dmg of no more than 3/4 (Psychic Null) */
+  const nul = (x, y) => {
+    if (!has(y, 'psyNull') || !(x.w.x || []).includes('PSYCHIC')) return x;
+    const ra = x.w.ty === 'R';
+    return Object.assign({}, x, { w: Object.assign({}, x.w, ra ? { nd: 0, cd: 0, r: Object.assign({}, x.w.r, { devastating: 0 }) } : { nd: Math.min(3, x.w.nd), cd: Math.min(4, x.w.cd), r: {}, x: [] }) });
+  };
+  if (has(s.att, 'psyNull') || has(s.def, 'psyNull')) s = Object.assign({}, s, { att: nul(s.att, s.def), def: s.def.w ? nul(s.def, s.att) : s.def });
+  const m = x => (x.mods || []).map(y => y.enemy).filter(Boolean),
+    a = m(s.att),
+    d = m(s.def);
+  return a.length || d.length ? Object.assign({}, s, { att: Object.assign({}, s.att, { mods: (s.att.mods || []).concat(d) }), def: Object.assign({}, s.def, { mods: (s.def.mods || []).concat(a) }) }) : s;
+}
 function shoot(s, q) {
+  s = crossed(s);
   q = q || {};
   /* Wreathed hits everybody around the operative: nobody is in cover or obscured, and nobody within 1" stands 2" lower */
   if ((s.att.w.x || []).some(x => /^(Wreathed|Detonate|Skytorch)$/.test(x))) s = Object.assign({}, s, { c: Object.assign({}, s.c, { cover: 'none', near: 0, obscured: 0, smoke: '', vantage: 0 }) });
@@ -292,11 +328,12 @@ function shoot(s, q) {
   /* defence dice */
   const soft = has(def, 'softPiercing') && thin(r.piercing) === 1;
   let pierce = soft ? (crits ? Math.max(1, thin(r.piercingCrits)) : 0) : thin(r.piercing) + (crits ? thin(r.piercingCrits) : 0);
-  pierce = has(def, 'noPiercing') ? 0 : Math.max(0, pierce + total(def, 'piercing'));
+  pierce = has(def, 'noPiercing') ? 0 : Math.max(0, pierce + total(def, 'piercing') - (has(def, 'panoply') && !crits ? 1 : 0));
   const dice = Math.max(0, 3 + total(def, 'dice') - pierce),
     cov = coverOf(def, c, r, dice);
-  let own = has(def, 'autoSave') && dice - cov.n - cov.k > 0 ? 1 : 0;
-  const rollN = dice - cov.n - cov.k - own,
+  const freeCrit = has(def, 'autoCrit') && dice - cov.n - cov.k > 0 ? 1 : 0; // a critical save without rolling
+  let own = has(def, 'autoSave') && dice - cov.n - cov.k - freeCrit > 0 ? 1 : 0;
+  const rollN = dice - cov.n - cov.k - own - freeCrit,
     rolled = s.dice.d.slice(0, rollN),
     save = Math.max(2, def.save + total(def, 'save') + (cov.n + cov.k ? total(def, 'coverSave') : 0));
   const rot = has(att, 'minusThree') ? v => v === 3 : () => false, // Curse of Rot: 3s are discarded, 1 damage each
@@ -304,7 +341,7 @@ function shoot(s, q) {
     soul = (att.w.x || []).includes('Soulstrike'),
     sc = v => soul ? v === 1 : !rot(v) && (v === 6 || (has(def, 'crit5') && v === 5)),
     sn = v => soul ? v !== 1 && v !== 6 && v <= def.apl : !rot(v) && v !== 1 && !sc(v) && v >= save;
-  let CS = rolled.filter(sc).length + cov.k,
+  let CS = rolled.filter(sc).length + cov.k + freeCrit,
     NS = rolled.filter(sn).length + cov.n + own;
   if (has(def, 'saveCrit') && rolled.some(sn)) {
     NS--;
@@ -313,6 +350,7 @@ function shoot(s, q) {
   const fails = rolled.filter(v => !sc(v) && !sn(v));
   if (has(def, 'oneMore') && fails.length >= 2 && !fails.every(rot)) NS++;
   if (has(def, 'oneSave') && rolled.length - fails.length < 2 && fails.some(v => !rot(v))) NS++;
+  if (has(def, 'failSave') && (pick(def, 'failSave') === 'any' ? fails.length : fails.includes(pick(def, 'failSave')))) NS++;
   if (has(def, 'critSavesOne') && CS > 0 && fails.some(v => !rot(v))) NS++;
   /* damage of one attack dice against this target */
   const D = damageOf(att, def);
@@ -338,6 +376,10 @@ function shoot(s, q) {
     const i = has(def, 'ignoreAny') ? hits.reduce((b, h, j) => (b < 0 || h[1] > hits[b][1] ? j : b), -1) : hits.findIndex(h => h[0] === 'n');
     if (i >= 0) hits.splice(i, 1);
   }
+  if (has(def, 'firstN') && D.n >= pick(def, 'firstN')) {
+    const i = hits.findIndex(h => h[0] === 'n');
+    if (i >= 0) hits[i] = ['n', hits[i][1] - 1];
+  }
   if (has(def, 'halfFirst') || has(def, 'anyLess')) {
     const i = hits.reduce((b, h, j) => (b < 0 || h[1] > hits[b][1] ? j : b), -1);
     if (i >= 0) hits[i] = [hits[i][0], has(def, 'anyLess') ? Math.max(0, hits[i][1] - 1) : hits[i][1] > 2 ? Math.max(2, Math.ceil(hits[i][1] / 2)) : hits[i][1]];
@@ -357,7 +399,8 @@ function shoot(s, q) {
 /* damage of a normal and of a critical success against this target, before rolls and limits */
 function damageOf(att, def) {
   let n = att.w.nd + total(att, 'dmg') + total(att, 'dmgN'),
-    c = att.w.cd + total(att, 'dmg');
+    c = att.w.cd + total(att, 'dmg') + total(att, 'dmgC');
+  if (has(def, 'dimmed')) (n = Math.max(1, n - 1)), (c = Math.max(1, c - 1));
   if (has(def, 'dmg4')) {
     if (n >= 4) n--;
     if (c >= 4) c--;
@@ -380,6 +423,7 @@ function resistance(def, v) {
 
 /* ---------- a fight, step by step ---------- */
 function fightStart(s, q) {
+  s = crossed(s);
   /* a rule that makes the Hit stat of the enemy operative worse (Grav-inhibitor) */
   const worse = (x, y) => (has(y, 'foeHit') ? Object.assign({}, x, { mods: x.mods.concat({ hit: total(y, 'foeHit') }) }) : x);
   s = Object.assign({}, s, { att: worse(s.att, s.def), def: worse(s.def, s.att) });
@@ -393,7 +437,7 @@ function fightStart(s, q) {
   };
   const A = [side(0), side(1)],
     threes = i => (rot(i) ? (i ? s.dice.b : s.dice.a).slice(0, A[i].atk - A[i].auto).filter(v => v === 3).length : 0);
-  const fails = i => (has(i ? s.att : s.def, 'failDmg') ? A[i].F : 0);
+  const fails = i => (has(i ? s.att : s.def, 'failDmg') ? A[i].F : has(i ? s.att : s.def, 'cut1') && A[i].F ? 1 : 0);
   const begin = s.garrisoned || has(s.def, 'firstResolve') ? 1 : 0; // Garrisoned Stronghold: only the defender is in a stronghold, it resolves first
   const f = {
     s, q, A,
@@ -444,8 +488,16 @@ function fightDo(f, [k, what]) {
       if (has(foe, 'halfFirst')) d = Math.min(d, Math.max(2, Math.ceil(d / 2)));
     }
     f.first[i] = false;
+    if (k === 'c' && has(me, 'firstCrit') && !(f.crit = f.crit || {})[i]) {
+      f.crit[i] = true;
+      d++;
+    }
     /* Talismanic Trophies: the first normal success */
     if (k === 'n' && d > 0 && has(foe, 'oneLess') && !(f.less = f.less || {})[j]) {
+      f.less[j] = true;
+      d--;
+    }
+    if (k === 'n' && has(foe, 'firstN') && D.n >= pick(foe, 'firstN') && !(f.less = f.less || {})[j]) {
       f.less[j] = true;
       d--;
     }

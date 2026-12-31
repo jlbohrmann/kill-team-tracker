@@ -76,7 +76,7 @@ addTeam('exodite-dragon-masters', {
     ],
     eq: [
       ['Dragonscale Mesh', 'Once per Turning Point, when a MOUNTED operative is shot at, one normal save counts as critical.', { tp: 1 }],
-      ['Clan Talismans', 'Once per Turning Point, when a MOUNTED operative shoots, fights or retaliates and you have rolled two or more fails: one is discarded and another one becomes a normal success.', { seal: 1 }],
+      ['Clan Talismans', 'Once per Turning Point, when a MOUNTED operative shoots, fights or retaliates and you have rolled two or more fails: one is discarded and another one becomes a normal success.', { tp: 1, seal: 1 }],
       ['Lileathan Crystal Matrices', 'Once per Turning Point, when one of your operatives shoots with a solar carbine or long rifle: Piercing 1 until the end of this activation.'],
       ['Spirit Stones', 'You gain 1CP when a MOUNTED operative of yours is incapacitated.'],
     ],
@@ -95,7 +95,7 @@ addTeam('exodite-dragon-masters', {
     'Survivalist Spirit': { at: 'act', if: (a, o) => (EDMO.includes(o.tpl) ? '' : 'Only for MOUNTED operatives') },
     Leap: { at: 'act', keep: 1, if: (a, o) => (a.ca || a.int ? NOCA : !EDMO.includes(o.tpl) ? 'Only for MOUNTED operatives' : didAct(a, 'ua:edsp') ? 'Before its Sprint' : '') },
     'Riding Mastery': { at: 'act', keep: 1, if: (a, o) => (a.ca || a.int ? NOCA : !EDMO.includes(o.tpl) ? 'Only for MOUNTED operatives' : '') },
-    'Feral Hunger': { at: 'atk', by: 'a', m: 'f', bar: 1, if: () => (edHun() ? '' : 'Only with fangs & talons against a wounded enemy operative') },
+    'Feral Hunger': { at: 'roll', by: 'a', m: 'f', bar: 1, if: () => (edHun() ? '' : 'Only with fangs & talons against a wounded enemy operative') },
   },
   RRPLOY: { 'Feral Hunger': ['edfh', 'exodite-dragon-masters', m => m === 'f' && edHun()] },
   XR: { Aimed: 'Not in an activation in which it has moved more than 3", and it cannot move more than 3" in an activation in which it has used this weapon. Guard stays possible.', 'Earthen Wrath': 'Lethal 5+ if the target is in cover.' },

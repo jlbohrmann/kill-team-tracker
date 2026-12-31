@@ -6,7 +6,7 @@
      text     TEXT below: the rule is about positions, visibility or what the players do on the table; its text on the datacard is enough
    A new kill team, NPO, piece of equipment or killzone therefore shows up here with all its rules until somebody has decided how each of
    them is checked. Also: can the tracker show every token of the official marker and token guides? */
-const { EFFECTS, ALWAYS } = require('../effects.cjs'),
+const { EFFECTS, ALWAYS, KITS } = require('../effects.cjs'),
   { knows } = require('../rules.cjs'),
   { norm } = require('../duel.cjs');
 
@@ -108,6 +108,7 @@ const TOKENS = {
   'wolf-scouts': { "Hunter's Senses token": "Hunter's Senses: Severe" },
   goremonger: { 'Gore Tank token (full)': 'Gore Tank', 'Gore Tank token (half)': 'Gore Tank' },
 };
+KITS.forEach(k => (Object.assign((TEXT[k.team] = TEXT[k.team] || {}), k.text), Object.assign((TOKENS[k.team] = TOKENS[k.team] || {}), k.tokens)));
 const same = (a, b) => {
   const f = x => norm(x).replace(/(token|marker)s?$/, '').trim().replace(/s$/, '');
   return f(a) === f(b);

@@ -67,7 +67,7 @@ function useAtk() {
     if (x) {
       e[1] += shotMore(a, dOp(0), x);
       e[6] = x[0];
-    }
+    } else if (t.k === 'fgt' && !e[6]) e[6] = d.aw.n;
     return;
   }
   const same = u => a.acts.some(x => (x[5] || []).some(y => y.k === u.k && y.n === u.n));

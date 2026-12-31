@@ -118,7 +118,7 @@ addTeam('celestian-insidiants', {
     { n: 'Anti-PSYKER', m: 's', r: 'a', if: c => (c.w.x || []).includes('Anti-PSYKER') && isPsyk(c.xs, c.x), fx: { wr: { leth: 5 } } },
     { n: 'Anti-PSYKER', m: 'f', r: 'ad', if: c => (c.w.x || []).includes('Anti-PSYKER') && isPsyk(c.xs, c.x), fx: { wr: { leth: 5 } } },
     { n: 'Weapons of the Witch Hunters', m: 's', r: 'd', if: c => isPsyW(c.xw), fx: { less: [1, 99, 99] } },
-    { n: 'Weapons of the Witch Hunters', m: 'f', r: 'ad', if: c => isPsyW(c.xw), t: 'The PSYCHIC weapon of the enemy has no weapon rules and Dmg of no more than 3/4.', fx: c => ({ less: [4, Math.max(0, c.xw.nd - 3), Math.max(0, c.xw.cd - 4)] }) },
+    { n: 'Weapons of the Witch Hunters', m: 'f', r: 'ad', if: c => isPsyW(c.xw), t: 'The PSYCHIC weapon of the enemy has no weapon rules and Dmg of no more than 3/4.', fx: c => ({ norul: 1, less: [4, Math.max(0, c.xw.nd - 3), Math.max(0, c.xw.cd - 4)] }) },
     { n: 'Suspect & Eliminate', m: 'sf', r: 'a', if: c => hasTok(c.x, 'cisu'), fx: { wr: { pun: 1 } } },
     { n: 'Suffering & Sacrifice', m: 's', r: 'a', ploy: 1, if: c => !!c.o && c.o.w < c.o.mw, fx: { wr: { bal: 1 } } },
     { n: 'Suffering & Sacrifice', m: 'f', r: 'ad', ploy: 1, if: c => !!c.o && c.o.w < c.o.mw, fx: { wr: { bal: 1 } } },

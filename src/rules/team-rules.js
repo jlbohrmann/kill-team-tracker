@@ -175,12 +175,12 @@ function rDmg(p, tw, nd, cd) {
   if (cd > nd) rAll(tw, 'hdy').forEach(([n]) => L.length || L.push([n, 0, cd - nd]));
   return L;
 }
-/* boxes for what the tracker cannot see */
-function rOptHtml(w) {
+/* boxes for what the tracker cannot see (late: only those of Firefight Ploys that are used after the target was selected) */
+function rOptHtml(w, late) {
   const T = RULES[teamOf(w ? D().ds : D().as)],
     c = rCtx(w),
     seen = {};
-  const all = rList(w, 1),
+  const all = rList(w, 1).filter(e => !late || e.fp),
     L = all.filter(e => !e.vars && rAsk(e, c)),
     more = !!(atkNow() && atkNow().more),
     sel = all

@@ -129,7 +129,9 @@ const ALWAYS = {
     Small: x => x.op === 'bbfa' && x.shoot && x.def && { hide: 1 },
   },
 };
-const always = x => Object.values(ALWAYS[x.team] || {}).map(f => f(x)).filter(Boolean);
+/* requisitioned operatives of the Inquisitorial Agents keep the rules of their own datacards */
+const FROM = { ex: 'exaction-squad', nb: 'imperial-navy-breacher', kr: 'kasrkin', dk: 'death-korps' };
+const always = x => Object.values(Object.assign({}, x.team === 'inquisitorial-agent' && ALWAYS[FROM[x.op.slice(0, 2)]], ALWAYS[x.team])).map(f => f(x)).filter(Boolean);
 
 /* One entry = one situation. Player 1 has the rule.
      team, rule      names as printed; note = which part of the rule
@@ -584,4 +586,13 @@ const EFFECTS = [
   { team: HK, rule: 'Augment Weapon', note: 'melee', op: 'hkgu', w: 'Bayonet', mode: 'fight', role: 'att', lst: ['hkaw', { w: 'Bayonet', r: ['leth', 'ren'] }], own: [{ rules: { lethal: 5, rending: 1 } }] },
 ];
 
-module.exports = { ALWAYS, always, EFFECTS };
+/* teams with a file of their own: kits/<team>.cjs = { always, effects, text, tokens, stories }; everything about one team is there */
+const KITS = require('fs').readdirSync(__dirname + '/kits').filter(f => f.endsWith('.cjs')).map(f => {
+  const team = f.slice(0, -4),
+    k = require('./kits/' + f)({ both, MARINES });
+  if (k.always) ALWAYS[team] = k.always;
+  EFFECTS.push(...(k.effects || []).map(e => Object.assign({ team }, e)));
+  return Object.assign({ team }, k);
+});
+
+module.exports = { ALWAYS, always, EFFECTS, KITS };

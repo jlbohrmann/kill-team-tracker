@@ -159,6 +159,7 @@ addTeam('spectre-squad', {
   ],
   hooks: kits({
     hide: smallHide(s => isSp(s), o => hasTok(o, 'spac'), 'Advanced Camouflage'),
+    caNo: (s, o) => o.tpl === 'spbe',
     ready: () => delete g().spF,
     rd: s => (!isSp(s) ? [] : [{ k: 'spf' + s, s, n: 'Elite Fieldcraft', info: 'tr|spectre-squad|Elite Fieldcraft', h: B => `<h4 class="ask">${esc(pname(s))}: Fieldcraft points</h4><div class="acts">${opTpl(s, 'spvo') ? B('2', '2 points: the Vox-Operator is not within enemy control range') : ''}${B('1', '1 point')}</div>`, val: v => `${v} Fieldcraft point${v > 1 ? 's' : ''}`, do: v => (((g().spF = g().spF || [0, 0])[s] = +v), v) }]),
     endtp: () => delete g().spF,

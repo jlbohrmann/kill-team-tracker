@@ -10,6 +10,8 @@ const CONCEAL = {
   'xv26-stealth-battlesuits': ['xvin'], // Infiltrator: Covert Protocols
   'legion-of-the-damned': 'all', // Pyromortis level 2 = Turning Point 2; the level of the Sergeant is 1 higher (Grasp of Reality)
 };
+/* "cannot counteract", whatever its order */
+const NEVER = { 'spectre-squad': ['spbe'] };
 const FROM = { 'legion-of-the-damned': 2 };
 const may = (team, op, tp) => {
   const c = CONCEAL[team];
@@ -37,7 +39,7 @@ async function run(t) {
             const x = team.ops.find(o => o.k === k);
             if (!x) continue;
             left.delete(k);
-            const want = order === 'E' || may(team.key, x, tp);
+            const want = !(NEVER[team.key] || []).includes(k) && (order === 'E' || may(team.key, x, tp));
             t.check(got === want, `counter.order.${team.key}`, `${team.name}, ${x.n}, ${order === 'E' ? 'Engage' : 'Conceal'} order, Turning Point ${tp}: ${got ? 'offered' : 'not offered'} for counteracting`);
           }
         }

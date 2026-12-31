@@ -148,7 +148,7 @@ addTeam('kasrkin', {
     krtc: { to: a => ownOps(a.s), do: (a, o, x) => (opsAsk(a.s, 'Tactical Command', { cur: x.id }), x.name) },
     krmk: UAX.mdk,
     krau: { do: (a, o) => tokOn(o, 'krau', 'active until its next activation') },
-    krbc: commsUa(2),
+    krbc: commsUa(2, null, '', 3),
   },
   MEDK: { krmd: { w: 1 } },
   HARM: { krpm: { n: 'Proximity Mine', i: 'ta|kasrkin|krde|1', t: 'It suffers 2D6+3 damage. If it is not incapacitated, its action ends. The marker is removed.', who: 'all', d: 6, p: 3, dn: () => 2, no: 'Cancel', off: p => (g().hwm[p.s] = 0), hit: (p, s, o, r) => (mineGone(p), harmDo(p, s, o, r + 3)) } },

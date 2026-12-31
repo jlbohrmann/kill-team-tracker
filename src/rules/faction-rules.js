@@ -154,8 +154,9 @@ function frCost(a, o, k, c) {
 }
 function frTwice(a, k) {
   if (k === 'door') k = 'fgt';
-  if (!/^(sht|fgt)$/.test(k)) return false;
+  if (!/^(sht|fgt|chg)$/.test(k)) return false;
   const n = x => a.acts.filter(y => sameAct(y[0], x)).length;
+  if (k === 'chg') return n(k) === 1 && !!hook1('twice', a, g().ops[a.s].find(x => x.id == a.id), k); // a second Charge, only with a rule of the kill team
   if (n(k) > 1) return !!hook1('more', a, g().ops[a.s].find(x => x.id == a.id), k, n(k));
   if (!n(k)) return false;
   const o = g().ops[a.s].find(x => x.id == a.id);

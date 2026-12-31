@@ -91,7 +91,7 @@ addTeam('battleclade', {
     bcbh: { do: a => (((g().bcK = g().bcK || [0, 0])[a.s] = 1), mkNew(a.s, 'bcbk'), 'place the Breach marker') },
     bcer: { to: a => ownOps(a.s).filter(x => x.w < x.mw && x.mdTP !== g().tp), do: (a, o, x) => (d3Add(a, { k: 'bcer', d: 3, id: x.id, lab: `Expedient Repair: D3+3 for ${x.name}` }), x.name) },
   },
-  MEDK: { bcte: { w: 1 } },
+  MEDK: { bcte: { w: 1, noAp: 1, n: 'Mechanosuture Array' } },
   LASTACT: { 'Network Counteract': { team: 'battleclade', ploy: 1, live: 1, ord: 1, no: ['ua:bctp'], t: () => 'one free 1AP action, in which it moves no more than 2". Its order can change first.' } },
   OPSQ: {
     'Network Override': { t: 'What does it do?', max: 1, opts: (s, o) => [bcCan(s, o) && ['c', 'Network Counteract'], ['d', 'free Dash action']].filter(Boolean), do: (s, o, p, v) => (v === 'c' ? bcNet(s, o) : (posMove(o), 'free Dash action')) },

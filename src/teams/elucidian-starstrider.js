@@ -151,9 +151,9 @@ addTeam('elucidian-starstrider', {
     { n: 'Hot Shot Capacitor Packs', key: 'eshp', k: 'eshp', m: 's', r: 'a', eq: 1, per: 'tp', x: 2, wp: '^(laspistol|lasgun|relic laspistol)', if: c => !hasTok(c.o, 'eshs'), ask: 'use it until the end of the Turning Point: +1 to both Dmg stats, Hot and Piercing Crits 1', on: c => tokGive(c.o, 'eshs'), fx: { dmg: [1, 1], wr: { hot: 1, prcc: 1 } } },
     { n: 'Improved Coordinates Uplink', m: 's', r: 'a', eq: 1, if: c => esAs(c.w.n), ask: 'the target is within 6" of the Voidmaster or a Voidsman', fx: { noobs: 1, wr: { sat: 1 } } },
     { n: 'Privateer Support Assets', key: 'esvt', m: 's', r: 'a', if: c => esAs(c.w.n), ask: 'a part of the base of the target is underneath Vantage terrain (cover save)', t: 'The target has a cover save, because a part of its base is underneath Vantage terrain.', fx: { esv: 1 } },
-    { n: 'Digital Lasers', key: 'esdl', m: 'f', r: 'a', op: ['esev'], if: c => !!c.x && !(atkNow() || {}).esdl, ask: 'inflict 1 damage at the start of this fight', fx: {}, on: c => { if (atkNow()) atkNow().esdl = 1; harmDmg(c.xs, c.x, 1, 'Digital Lasers'); D().dW = c.x.w; if (c.x.inc) atkEnd(); } },
-    { n: 'Merciless', m: 's', r: 'a', op: ['esev'], if: c => !!c.x && c.x.w < c.x.mw, fx: c => ({ wr: c.w.r.bal ? { cea: 1 } : { bal: 1 } }) },
-    { n: 'Merciless', m: 'f', r: 'ad', op: ['esev'], if: c => !!c.x && c.x.w < c.x.mw, fx: c => ({ wr: c.w.r.bal ? { cea: 1 } : { bal: 1 } }) },
+    { n: 'Digital Lasers', key: 'esdl', m: 'f', r: 'a', op: ['esev'], if: c => !!c.x && !(atkNow() || {}).esdl, ask: 'inflict 1 damage at the start of this fight', fx: {}, on: c => { if (atkNow()) { atkNow().esdl = 1; atkNow().esW0 = c.x.w < c.x.mw; } harmDmg(c.xs, c.x, 1, 'Digital Lasers'); D().dW = c.x.w; if (c.x.inc) atkEnd(); } },
+    { n: 'Merciless', m: 's', r: 'a', op: ['esev'], if: c => !!c.x && esWd(c.x), fx: c => ({ wr: c.w.r.bal ? { cea: 1 } : { bal: 1 } }) },
+    { n: 'Merciless', m: 'f', r: 'ad', op: ['esev'], if: c => !!c.x && esWd(c.x), fx: c => ({ wr: c.w.r.bal ? { cea: 1 } : { bal: 1 } }) },
     { n: 'Disruption Field', m: 's', r: 'd', op: ['esev'], fx: { noprc: 1 } },
     { n: 'Rapid Reflexes', m: 's', r: 'd', op: ['esdc'], fx: { noprc: 1 } },
     { n: 'Bladed Stance', m: 'f', r: 'ad', op: ['esdc'], fx: { bs: 1 } },
@@ -259,6 +259,8 @@ function esWs(s) {
   const y = S.cfg.p[s].y || {};
   return ['Consideration', 'Coordinate', 'Coerce'].filter((n, k) => y['es' + k] === 'Use it').concat(((g() || {}).esW || [])[s] || [], ((g() || {}).hs || [])[s] ? ['Seize'] : []);
 }
+/* already wounded when the action started: the damage of Digital Lasers does not count */
+const esWd = x => ('esW0' in (atkNow() || {}) ? atkNow().esW0 : x.w < x.mw);
 const esN = s => esWs(s).length;
 const esCan = (s, n) => isEs(s) && !esWs(s).includes(n) && esN(s) < 4 + ((g().esX || [])[s] || 0);
 function esUse(s, n) {

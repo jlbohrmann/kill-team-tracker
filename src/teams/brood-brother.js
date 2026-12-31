@@ -371,7 +371,7 @@ addTeam('brood-brother', {
     noAplUp: (a, o) => isBb(a.s) && isTeamOp(o) && bbS(a.s, 'a'),
     chgC: (a, o) => (o.tpl === 'bbkn' ? 'Assassin' : ''),
     cost: (a, k) => (k === 'bbj2' || k === 'bbmi' ? [2] : null),
-    twice: (a, o, k) => !a.ca && o.tpl === 'bbpr' && a.acts.filter(x => sameAct(x[0], k === 'sht' ? 'fgt' : 'sht')).length < 2,
+    twice: (a, o, k) => k !== 'chg' && !a.ca && o.tpl === 'bbpr' && a.acts.filter(x => sameAct(x[0], k === 'sht' ? 'fgt' : 'sht')).length < 2,
     less: (a, o, k, c) => (o.tpl === 'bbfa' && k === 'fb' ? [Math.max(0, c - 1)] : null),
     actWhy: (a, o, k) => {
       if (o.tpl === 'bbsa' && /^(chg|dash|fb)$/.test(k) && didAct(a, 'ua:bbxp')) return 'not after Explosives';

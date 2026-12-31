@@ -137,7 +137,7 @@ addTeam('hand-of-the-archon', {
     { n: 'Omen', key: 'haom', m: 's', r: 'a', if: c => hasTok(c.x, 'haom'), fx: { f6d: 1 } },
     { n: 'Omen', key: 'haom', m: 's', r: 'd', if: c => hasTok(c.x, 'haom'), fx: { f6: 1 } },
     { n: 'Omen', key: 'haom', m: 'f', r: 'ad', if: c => hasTok(c.x, 'haom'), fx: { f6: 1 } },
-    { n: 'Mark', m: 's', r: 'a', op: ['hask'], if: c => hasTok(c.x, 'hamk'), fx: { wr: { seekl: 1 }, noobd: 1 } },
+    { n: 'Mark', m: 's', r: 'a', op: ['hask'], if: c => hasTok(c.x, 'hamk'), fx: { wr: { seekl: 1 }, noobs: 1 } },
   ],
   btns: [
     { k: 'hada', n: 'Dark Animus', if: (a, o, s) => haInv(a, o, s) && ownAct(a) && !hasTok(o, 'hada'), lab: 'Dark Animus: +1 APL until its next activation (1 Pain token)', do: (a, o, v, s) => (haPay(a, o, s), tokOn(o, 'hada', '+1 APL')) },

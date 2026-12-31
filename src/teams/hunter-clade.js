@@ -96,7 +96,7 @@ addTeam('hunter-clade', {
   PLOYX: { 'Scouting Protocol': { no1: 1 } },
   MOM: {
     'Control Edict': { at: 'pick', if: s => (hcPair(s).length ? '' : 'Your leader and another operative have to be ready') },
-    'Scrapcode Overload': { at: 'any', if: s => (g().act && ownOps(s).some(o => HCIN.includes(o.tpl)) ? '' : 'During an activation, for one of your Infiltrators') },
+    'Scrapcode Overload': { at: 'any', if: s => (g().act && !g().act.atk && ownOps(s).some(o => HCIN.includes(o.tpl)) ? '' : 'During an activation, for one of your Infiltrators') },
     'Command Override': { at: 'start', if: a => (a.ca || a.int ? NOCA : '') },
     'Omnissiah’s Imperative': { at: 'act atk', m: 's', if: (a, o, s) => { const x = hcWho(a, s); return !x ? 'Not now' : a.ca && !(a.atk && !a.atk.hand) ? NOCA : hasTok(x, 'hcoi') ? 'It has this rule already' : HCOX[hcIm(a.atk && !a.atk.hand && D().ds !== a.s && hcWho(a, D().ds) === x ? D().ds : a.s, x)] || hcIm(sideOf(x), x) ? '' : 'It has no imperative'; } },
   },

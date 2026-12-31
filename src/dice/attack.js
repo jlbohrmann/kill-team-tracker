@@ -177,6 +177,7 @@ function atkDefRoll() {
   const d = D(),
     P = defPlan(evalAtk(0, d.res.a));
   d.res.d = Array.from({ length: P.roll }, () => ({ v: d6(), fresh: 1 }));
+  defSix();
 }
 /* Twin Torrent, Salvo: one more target of the player's choice, no secondary targets (a Salvo with Blast goes on like Blast). Spray, Burn: any number of targets */
 const TWINRE = /^(Twin Torrent|Salvo|Spray|Burn)$/;
@@ -350,7 +351,7 @@ function atkFxHtml() {
   Object.entries(f).forEach(([k, v]) => FXP[k] && add(k === 'over' ? overN(D().as) : FXP[k], k === 'oce' || k === 'over' || k === 'ven' ? D().as : D().ds, v > 0 && k !== 'oce' ? `D3 = ${v}, +${v} damage. ${fxD3(k, v)}` : ''));
   (f.ros || []).forEach((x, i) => x && add(rosNm(), i ? D().ds : D().as));
   (G.act.sick || []).forEach(k => add('Sickening Resilience', k.s));
-  return L.length ? `<ul class="sm rl">${L.join('')}</ul>` : '';
+  return (L.length ? `<ul class="sm rl">${L.join('')}</ul>` : '') + (['aim', 'end'].includes(G.act.atk.st) ? '' : rOptHtml(0, 1) + rOptHtml(1, 1));
 }
 /* the button to the next stage; open questions about ploys come first */
 const atkBtn = (lab, why) => rxHtml() || `<div class="row" style="margin-top:10px"><button class="pri big" data-a="at-next" ${why ? 'disabled' : ''}>${lab}</button></div>${why ? `<p class="hint">${esc(why)}</p>` : ''}`;

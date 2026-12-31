@@ -99,7 +99,7 @@ function LIB(o) {
     const A = evalAtk(0, d.res.a),
       P = defPlan(A),
       X = resolveShot(A, d.res.d.slice(0, P.roll), P);
-    return { valid: P.valid, hit: A.h, atk: d.res.a.length, auto: d.res.a.filter(x => x.auto).length, C: A.C, N: A.N, dev: A.dev, dice: P.n, coverN: P.cs, coverC: P.cc, roll: P.roll, CS: X.CS, NS: X.NS, remC: X.best.remC, remN: X.best.remN, dmg: X.dmg };
+    return { valid: P.valid, hit: A.h, atk: d.res.a.length, auto: d.res.a.filter(x => x.auto).length, C: A.C, N: A.N, dev: nullHit() ? 0 : A.dev, dice: P.n, coverN: P.cs, coverC: P.cc, roll: P.roll, CS: X.CS, NS: X.NS, remC: X.best.remC, remN: X.best.remN, dmg: X.dmg };
   }
   const setCond = (d, c) => Object.assign(d.cond, { cover: c.cover, obs: !!c.obscured, smk: c.smoke || '', near2: !!c.near, van: c.vantage || 0, vimp: c.improved || 'extra', stl: c.stealthy || 'extra', strg: !!c.stronghold });
   /* puts the given dice into the dice helper as if they had been rolled */
@@ -592,6 +592,9 @@ function LIB(o) {
   /* tokens that only say "used up"; the parts that check a rule look at T.shown for them */
   const spent = (s, o) => tokDefs(s, o).filter(D => D.used);
   /* the game in neutral words; nothing here depends on how the tracker stores it */
+  /* a field of the game or of one operative that no button shows (points of the kill team, markers) */
+  T.gf = k => JSON.parse(JSON.stringify(G()[k] === undefined ? null : G()[k]));
+  T.of = (id, k) => JSON.parse(JSON.stringify(need(id)[1][k] === undefined ? null : need(id)[1][k]));
   T.op = id => {
     const [s, o] = need(id),
       t = tplOf(s, o),
@@ -624,6 +627,8 @@ function LIB(o) {
     const [, o] = need(id);
     if (x.game) Object.assign(G(), JSON.parse(JSON.stringify(x.game)));
     if (x.lst) (G().lst = G().lst || [{}, {}])[need(id)[0]][x.lst[0]] = Object.assign({ id: o.id, by: G().ops[need(id)[0]].find(y => y !== o).id }, x.lst[1]); // actions that last (rules/shared-abilities)
+    if (x.cfg) S.cfg.p[need(id)[0]].y = Object.assign({}, S.cfg.p[need(id)[0]].y, x.cfg); // selections from the setup (upgrades, combat drugs)
+    if (x.lstOf) (G().lst = G().lst || [{}, {}])[1 - need(id)[0]][x.lstOf] = { id: o.id, by: G().ops[1 - need(id)[0]][1].id }; // such an action of the opponent on this operative
     if (x.mates) G().ops[need(id)[0]].forEach(y => (y.order = x.mates === 'Engage' ? 'E' : 'C'));
     if (x.fresh) {
       ['ape', 'tok', 'optics', 'gf', 'mania', 'incv', 'incvA', 'ihU', 'mir', '_pois', 'ug', 'dds', 'burTP', 'fbTP', 'shB', 'shb', 'mdNo', 'mdTP', 'incvN', 'pvTP', 'ammoTP', 'lim', 'shdU', 'nbx', 'abv', 'lnd', 'noAtk', 'aeg', 'away', 'noRea', 'hkA', 'hkI', 'hkR', 'hkR0', 'hkT', 'hyT', 'hyin', 'hyBz', 'hsKb', 'wySh', 'wyKt', 'bbP', 'scr', 'scrN'].forEach(k => delete o[k]);
@@ -642,9 +647,10 @@ function LIB(o) {
       o.inc = !x.w;
       o.iq = o.inc ? 1 : undefined;
     }
+    if (x.one) Object.assign(o, JSON.parse(JSON.stringify(x.one))); // fields of this operative
     if (x.lo) o.lo = x.lo.slice(); // loadout
     if (x.x) o.x = Object.assign({}, o.x, x.x); // Marks of Chaos and other choices from the setup
-    if (x.moved) o.lgMv = G().tp;
+    if (x.moved) o.lgMv = o.mvT = G().tp;
     if (x.pts != null) (G().ncP = [x.pts, x.pts]), ncPort(need(id)[0]); // Prescience points
     if (x.order) o.order = x.order === 'Engage' ? 'E' : 'C';
     if (x.ready != null) o.st = x.ready ? 'R' : 'X';

@@ -214,8 +214,8 @@ function effDmg(p, tw) {
   }
   const change = ([n, a, b]) => {
     const old = nd + '/' + cd;
-    nd -= a;
-    cd -= b;
+    nd = Math.max(0, nd - a);
+    cd = Math.max(0, cd - b);
     L.push([n, `${b && a ? 'Dmg' : b ? 'Critical Dmg' : 'Normal Dmg'} inflicts ${Math.abs(a || b)} ${(a || b) > 0 ? 'less' : 'more'}: ${old} → ${nd}/${cd}`]);
   };
   rDmgUp(tw).forEach(change);

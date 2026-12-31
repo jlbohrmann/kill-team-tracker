@@ -1,5 +1,6 @@
 /* Stories about the Raveners and the Death Korps: actions, activations, gambits, tokens, limits. How a story works: status.cjs */
-const { tell } = require('./status.cjs');
+const { tell } = require('./status.cjs'),
+  { roster } = require('./effects.cjs');
 const AoD = 'angel-of-death',
   RV = 'raveners',
   DK = 'death-korps';
@@ -430,7 +431,16 @@ const KORPS = [
     s.ok(!(await has(s, 'dir')), 'Directive after Second in Command');
   }],
 ];
-const HELP = { gam, again, btn, has };
+/* the first Gambit step of the battle, the first player is up; s.a and s.b as with meet() */
+const first = async (s, a, b, o) => {
+  const d = s.t.data,
+    eq = l => Object.fromEntries((l || []).map(n => [d.equip.some(e => e.k === n) ? n : 'f:' + n, 1]));
+  await s.run('start', { teams: [a[0], b[0]], rosters: [roster(d, a[0], a[1]), roster(d, b[0], b[1])], equip: [eq((o || {}).equip), {}], tactics: [['Mobile', 'Hardy'], ['Mobile', 'Hardy']] }, 'gambit', {});
+  s.a = await s.run('idOf', 0, a[1]);
+  s.b = await s.run('idOf', 1, b[1]);
+  await s.run('cp', [6, 6]);
+};
+const HELP = { gam, again, btn, has, first };
 const GROUPS = { raveners: [RAVENERS, 'stories about the Raveners'], 'death-korps': [KORPS, 'stories about the Death Korps'] };
 /* a team with a file of its own in stories/ */
 Object.entries({
@@ -458,6 +468,8 @@ Object.entries({
   'xv26-stealth-battlesuits': ['stealthsuits', 'XV26 Stealth Battlesuits'],
   'farstalker-kinband': ['farstalkers', 'Farstalker Kinband'],
 }).forEach(([k, [f, n]]) => (GROUPS[k] = [require(`../stories/${f}.cjs`)(HELP), 'stories about the ' + n]));
+/* teams with everything in one file: kits/<team>.cjs */
+require('../effects.cjs').KITS.filter(k => k.stories).forEach(k => (GROUPS[k.team] = [k.stories(HELP), 'stories about ' + k.name]));
 module.exports.parts = Object.entries(GROUPS).map(([g, [stories, what]]) => ({
   name: 'teams ' + g,
   what,
@@ -466,3 +478,4 @@ module.exports.parts = Object.entries(GROUPS).map(([g, [stories, what]]) => ({
   },
 }));
 module.exports.stories = Object.values(GROUPS).flatMap(x => x[0]);
+module.exports.HELP = HELP;

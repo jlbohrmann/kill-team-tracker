@@ -156,6 +156,7 @@ addTeam('void-dancer-troupe', {
         if (!isVd(s)) return;
         if (n === 'Elusive Target' && a) tokGive(actOp(), 'vdet', back ? 0 : 1);
         if (n === 'Domino Field') (D().fx = D().fx || {}).domi = back ? 0 : 1;
+        if (n === 'The Curtain Falls') (D().fx = D().fx || {})[rFpKey(0, n)] = back ? 0 : 1;
       },
       inc: (s, o) => {
         const [f, x] = killer(s, o) || [],

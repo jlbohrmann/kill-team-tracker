@@ -226,6 +226,7 @@ addTeam('inquisitorial-agent', {
     { n: 'Zealot', m: 's', r: 'd', op: ['iqqk'], fx: { drn: ['Zealot', 3, 5] } },
     { n: 'Zealot', m: 'f', r: 'ad', op: ['iqqk'], fx: { drn: ['Zealot', 3, 5] } },
     { n: 'Psychic Null', m: 's', r: 'd', op: ['iqsp', 'iqsi', 'iqsw'], if: c => isPsyW(c.xw), fx: { less: [1, 99, 99] } },
+    { n: 'Psychic Null', m: 'f', r: 'ad', op: ['iqsp', 'iqsi', 'iqsw'], if: c => isPsyW(c.xw), t: 'The PSYCHIC weapon of the enemy has no weapon rules and Dmg of no more than 3/4.', fx: c => ({ norul: 1, less: [4, Math.max(0, c.xw.nd - 3), Math.max(0, c.xw.cd - 4)] }) },
     ...iqFrom(RULES),
   ],
   gambits: [
@@ -260,7 +261,6 @@ addTeam('inquisitorial-agent', {
     ...iqFrom(HINT),
   ],
   hooks: kits(barrage('iqpi', 'plasma', 'suppressed', 'scoped plasma pistol and suppressed autopistol').hooks, {
-    dmg: (p, tw, nd, cd) => (!FRM && D().mode === 'fight' && isPsyW(tw ? D().aw : D().dw) && isIq(tw ? D().ds : D().as) && IQRQ.ss[1].includes((dOp(tw) || {}).tpl) ? [['Psychic Null', Math.max(0, nd - 3), Math.max(0, cd - 4)]] : []),
     sel: i => (isT(i, 'inquisitorial-agent') ? ruleSel([['More agents', '']].concat(Object.values(IQRQ).map(r => [r[0], nib('Requisition: ' + r[0], i)])), (S.cfg.p[i].y || {}).req || 'More agents', `data-fr="y:req" data-i="${i}"`, 'Second half of the kill team', nib('Inquisitorial Requisition', i)) : ''),
     hide: smallHide(s => isIq(s), o => o.tpl === 'iqts', 'Machine'),
     chgC: (a, o) => o.tpl === 'iqdw' && isTeamOp(o),

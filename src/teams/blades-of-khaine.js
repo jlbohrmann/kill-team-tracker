@@ -57,7 +57,7 @@ addTeam('blades-of-khaine', {
       ['Rune of Prophecy', 'Once per battle, after rolling for initiative, you add D3 to your result or subtract D3 from it.'],
       ['Rune of Shielding', 'Once per battle you can ignore the damage of one normal success against one of your operatives.'],
       ['Rune of Foresight', 'Roll a D3 when it is revealed: in the Strategy phase of the Turning Point with that number you gain 1 additional CP.'],
-      ['Wraithbone Talisman', 'Once per Turning Point, when one of your operatives shoots, fights or retaliates and you have rolled two or more fails: one is discarded and another one becomes a normal success.', { seal: 1 }],
+      ['Wraithbone Talisman', 'Once per Turning Point, when one of your operatives shoots, fights or retaliates and you have rolled two or more fails: one is discarded and another one becomes a normal success.', { tp: 1, seal: 1 }],
     ],
   },
   tokens: [
@@ -104,7 +104,7 @@ addTeam('blades-of-khaine', {
   hooks: {
     hide: smallHide(s => isBk(s), o => hasTok(o, 'bkog'), 'One with the Gloom'),
     twice: (a, o, k) => {
-      if (!isBk(a.s) || !ownAct(a) || !isTeamOp(o)) return false;
+      if (k === 'chg' || !isBk(a.s) || !ownAct(a) || !isTeamOp(o)) return false;
       if (fpOn(a, k === 'fgt' ? 'Bladewind' : 'Starfall')) return true;
       return /^bk(da|he|se)$/.test(o.tpl) && a.acts.filter(x => x[0] === (k === 'fgt' ? 'sht' : 'fgt')).length < 2;
     },
