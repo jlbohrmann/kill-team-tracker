@@ -51,7 +51,14 @@ function rFits(e, c) {
   if (e.fp === 'act' && !(!c.side && G.act && (G.act.fp || []).some(([s, n]) => s === c.s && n === e.n))) return false;
   if (e.per && !rNow(e, c.side) && usedUp(e, c.s, G && G.act, c.o || {})) return false;
   if (e.wp && !new RegExp(e.wp, 'i').test(c.w.n || '')) return false;
-  return !e.if || !!e.if(c);
+  if (!e.if) return true;
+  try {
+    return !!e.if(c);
+  } catch (x) {
+    /* no operative or target selected yet: a condition that looks at it is not met */
+    if (c.o && c.x) throw x;
+    return false;
+  }
 }
 /* the entries that apply to this side as far as the tracker can see; asked = with those that wait for their box */
 function rList(side, asked) {

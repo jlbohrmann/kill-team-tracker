@@ -9,6 +9,9 @@ independent reference. The reference was written from the official rules, never 
     node tools/stress.cjs --report DIR                          also writes report.md (to read) and findings.json
     node tools/stress.cjs --seed 2                              other dice and other random games; --long for a night
 
+    STRESS_TEAM='kasrkin|mandrakes' STRESS_STORY='range' STRESS_EX=99 node tools/stress.cjs --only "actions rules" --verbose
+                                                                only these kill teams (actions, texts) and stories; up to 99 examples of each finding
+
 The last line is `OK` or `FAILED` (exit code 1). It fails when something is wrong that `known.json` does not list, when a part breaks off,
 or when `--compare` finds a difference.
 

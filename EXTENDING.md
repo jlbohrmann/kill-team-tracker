@@ -208,6 +208,12 @@ name of the rule. The last column says where the fields are explained:
 Most tables explain their fields in a comment; otherwise copy a similar entry. Rules that interrupt or change the sequence of the game: `hooks: { … }`,
 functions that the engine calls at certain moments (list: `src/rules/team-hooks.js`, examples: `src/teams/raveners.js`, `src/teams/death-korps.js`, `src/teams/tempestus-aquilons.js`, `src/teams/vespid-stingwings.js`,
 short ones: `src/teams/murderwing.js`, `src/teams/scout-squad.js`).
+Before writing a new effect look at `src/rules/shared-kits.js` (parts that several teams use: two Shoot actions, vox actions, talisman, questions with yes and no `ynH`, own questions `pendH`,
+`kits` = several sets of hooks for one team, `barrage`, `ignOne`), `src/rules/tau.js` and `src/rules/orks.js` (Bomb Squig, shared Ork ploys).
+A ploy whose name is in `OPSQ` asks its question by itself; do not ask it again in the hook `ploy` (or set `own: 1`). A `HARM` entry with exactly the name of the ploy is used for the
+question of the ploy by itself, too: give it another name when the hook decides which damage it is.
+Operatives that only appear in the battle: `noSel: 1`; operatives of another kill team that can be requisitioned: `req` (example: `src/teams/inquisitorial-agent.js`, which has to stay the last team in `src/order.json`).
+All 50 official kill teams have `data` (31 Dec 2026).
 "Counteracting isn't an activation" (Core Rules): a rule "during its activation" must not work while `G.act.ca` is set.
 
 ## Mission packs

@@ -111,11 +111,20 @@ module.exports = H => {
       await s.run('d3', 2).catch(() => 0);
       s.is((await s.op(s.b)).w, w - 3, 'wounds after D3+1');
     }],
+    ['xenos.never', 'Nobz Mob, Orks Is Never Beaten: a dice retained by Accurate is matched by a normal save', async s => {
+      await s.meet([NZ, 'nzki'], [AoD, 'iw'], { ploys: [['Orks Is Never Beaten'], []] });
+      await go(s, s.b);
+      await aim(s, null, 'sht', s.a);
+      await roll(s, [6, 5, 4, 1]);
+      await s.run('dice', [1, 1, 1]);
+      await s.run('next');
+      s.ok(/critical save/.test(await text(s)), 'the defence dice are not shown');
+    }],
     ['xenos.wrecka', 'Wrecka Krew, Wrecka points: a 6 gives one, up to two can be spent', async s => {
       await s.meet([WK, 'wkro'], [AoD, 'iw'], {});
       await go(s, s.a);
       await aim(s, null);
-      await roll(s, [6, 6, 1, 1, 1]);
+      await roll(s, [6, 6, 1, 1, 1, 1]);
       s.is(await s.run('count', '#step [data-a="f:wksp"]'), 2, '1 or 2 points');
       await btn(s, 'wksp', '');
       const t = await text(s);

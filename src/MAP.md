@@ -38,7 +38,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | rules/faction-rules.js | 426 | Chapter Tactics and other faction rules that change the game |
 | rules/operative-abilities.js | 686 | Abilities of single operatives |
 | rules/team-hooks.js | 114 | The moments at which the engine asks the rules of single kill teams (hooks in src/teams/*.js). New team with rules of this kind = hooks in its own file, nothing here |
-| rules/team-rules.js | 679 | What the rules of a kill team do, written as lists instead of code: changes to the dice, gambits, buttons and reminders in an activation, unique actions |
+| rules/team-rules.js | 686 | What the rules of a kill team do, written as lists instead of code: changes to the dice, gambits, buttons and reminders in an activation, unique actions |
 | rules/last-action.js | 89 | The free action of an operative that was just incapacitated, before it is removed from the killzone |
 | rules/ops.js | 178 | Crit Ops and Tac Ops as data: mission actions, gambits, required choices, questions at the end of the Turning Point, VP |
 | rules/harm.js | 122 | What a rule does to operatives outside of an attack (Crushing Impact, Violent Demise, Flail, Poison Vents, Mines, the "Demise" ploys ...): one question for all of them |
@@ -54,7 +54,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | rules/shared-abilities.js | 193 | Abilities that several kill teams have: Medic!, remotely detonated markers, Haywire Mine, mission actions for 1 less AP, a second dice right after the first one of a Fight action |
 | rules/tau.js | 45 | What the T'au kill teams (Pathfinders, XV26 Stealth Battlesuits) have in common: drones, Saviour Protocols, photon grenades |
 | rules/orks.js | 74 | What the Ork kill teams (Kommandos, Nobz Mob, Wrecka Krew) have in common: Dakka and Waaagh ploys, Just a Scratch, the Bomb Squig, weapons that explode around their own operative (Boom!, Kaboom!) |
-| rules/shared-kits.js | 259 | Small parts that several kill teams use in their lists (rules/team-rules): conditions for the dice, vox actions, two Shoot actions without moving, own actions that are free after another one |
+| rules/shared-kits.js | 257 | Small parts that several kill teams use in their lists (rules/team-rules): conditions for the dice, vox actions, two Shoot actions without moving, own actions that are free after another one |
 | rules/placing.js | 734 | What stands on the map besides the terrain: equipment, markers of ploys, gambits and mission actions. What exists when, the official |
 | rules/positions.js | 86 | Operatives on the map, for those who want it: an overview, and a way to set up the table again another day. Nothing in the game |
 | rules/effects.js | 203 | Active effects of an operative, colour-coded by the kind of rule they come from; totals of APL and Move |
@@ -130,7 +130,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | teams/farstalker-kinband.js | 531 | Farstalker Kinband: datacards, ploys, equipment; Call the Kill, Victory Shriek, change of order (Ready step, instead of counteracting), Quick Draw, Bad-tempered, Gather, Savage Assault, Stealth Attack, Pech’ra marker |
 | teams/kasrkin.js | 221 | Kasrkin: datacards, ploys, equipment; Skill at Arms, Tactical Command, Rapid Fire, Clearance Sweep marker, Seize the Initiative, Cover Retreat, Proximity Mine |
 | teams/wrecka-krew.js | 370 | Wrecka Krew: datacards, ploys, equipment; Wrecka points, Tanked Up, Demolition marker, Detonate, Pulsa marker, Bomb Squigs |
-| teams/nobz-mob.js | 411 | Nobz Mob: datacards, ploys, equipment; Riled tokens, Ammo Runt, Kustom, Green Menace, Orks Is Never Beaten, Squeeze, Klobber, Boom! and Kaboom! |
+| teams/nobz-mob.js | 418 | Nobz Mob: datacards, ploys, equipment; Riled tokens, Ammo Runt, Kustom, Green Menace, Orks Is Never Beaten, Squeeze, Klobber, Boom! and Kaboom! |
 | teams/kommandos.js | 158 | Kommandos: datacards, ploys, equipment; Throat Slittas, Dakka Dash, Bomb Squig, Grot, Kunnin' but Brutal, Krump 'Em! |
 | teams/void-dancer-troupe.js | 227 | Void-dancer Troupe: datacards, ploys, equipment; Saedath (allegory, pivotal role, accolades), Cegorach's Jest, Domino Field, Luck of the Laughing God, Humbling Cruelty |
 | teams/mandrakes.js | 296 | Mandrakes: datacards, ploys, equipment; Within Shadow, Shadow Passage, Soulstrike, Balefire, Harrowing Whispers, Haunting Focus, Soul Harvest |
@@ -151,7 +151,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | teams/exaction-squad.js | 271 | Exaction Squad: datacards, ploys, equipment; Marked for Justice, Repress, Nuncio-aquila, Cyber-mastiff, Execution Order, Manacles |
 | teams/blooded.js | 295 | Blooded: datacards, ploys, equipment; Blooded tokens, Gaze of the Gods, Stimms, Enforce, Bitter and Explosive Demise |
 | teams/imperial-navy-breacher.js | 254 | Imperial Navy Breachers: datacards, ploys, equipment; Breach and Clear, Attack / Defence Order, Blitz, C.A.T. Unit and Gheistskull |
-| teams/inquisitorial-agent.js | 419 | Inquisitorial Agents: datacards, ploys, equipment; requisitioned operatives of other kill teams, Quarry, Absolute Authority, Inquisitorial Tomes, Scry, Chasten |
+| teams/inquisitorial-agent.js | 418 | Inquisitorial Agents: datacards, ploys, equipment; requisitioned operatives of other kill teams, Quarry, Absolute Authority, Inquisitorial Tomes, Scry, Chasten |
 | core/boot.js | 38 | Start-up |
 | killzones/volkus.js | 53 | name, rules and actions, then every official map (one line per map). |
 | example/01-reference.js | 146 | Helpers, Chapter Tactics, tappable ploys and equipment of the example game |

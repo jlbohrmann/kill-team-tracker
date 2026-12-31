@@ -9,7 +9,6 @@ const IQRQ = {
   ts: ['Tempestus Scions', ['iqsg', 'iqsm', 'iqst', 'iqsv'], 5, [], [], [], [], '5 Tempestus Scions: each one once, up to two different Gunners, any number of Troopers.'],
 };
 const IQNO = ['Second in Command', 'Relay Orders', 'Veteran Guardsman', 'Reconnoitre Killzone'];
-const iqKeys = Object.values(IQRQ).flatMap(r => r[1]);
 /* what the lists of those kill teams say about these operatives; Void Armour only for them */
 const iqFrom = T => Object.values(IQRQ).filter(r => r[8]).flatMap(r => (T[r[8]] || []).filter(e => !e.ploy && !e.eq && !e.fp && ((e.op && e.op.some(k => r[1].includes(k))) || r[3].includes(e.n) || r[4].concat(r[5]).includes(e.k))).map(e => (e.n === 'Void Armour' && !e.op ? Object.assign({}, e, { if: c => !!c.o && r[1].includes(c.o.tpl) && e.if(c) }) : e)));
 const iqOps = Object.entries(IQRQ).filter(([, r]) => r[8]).flatMap(([q, r]) => r[1].map(k => TD[r[8]].ops.find(o => o.k === k)).map(o => Object.assign({}, o, { req: q, ab: (o.ab || []).filter(x => !IQNO.includes(x[0])) }, o.k === 'exsu' && { multi: 2 }, o.k === 'exgu' && { slots: 1 }, o.k === 'nbgu' && { slots: 1 })));

@@ -401,11 +401,18 @@ const nzSucc = () => {
   return A ? A.C + A.N : 0;
 };
 /* Orks Is Never Beaten: dice retained without rolling, and a fail that Punishing has saved */
+let nzBusy = 0; // working out the attack dice asks for all rules again, this one included
 function nzNever() {
-  const A = atkEval(),
-    R = D().res;
-  if (!A) return {};
-  const n = R.a.filter(x => x.auto).length,
-    p = rl(D().aw, 'pun') && A.C > 0 && failVals(0).length > 0;
-  return Object.assign({}, n ? { as1: 1, asn: n } : {}, p ? { n3: 'any' } : {});
+  if (nzBusy) return {};
+  nzBusy = 1;
+  try {
+    const A = atkEval(),
+      R = D().res;
+    if (!A) return {};
+    const n = R.a.filter(x => x.auto).length,
+      p = rl(D().aw, 'pun') && A.C > 0 && failVals(0).length > 0;
+    return Object.assign({}, n ? { as1: 1, asn: n } : {}, p ? { n3: 'any' } : {});
+  } finally {
+    nzBusy = 0;
+  }
 }

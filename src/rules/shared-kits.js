@@ -13,8 +13,6 @@ function onCard(c) {
 }
 /* it has performed an action with a move in this activation */
 const movedIn = a => ['rep', 'dash', 'fb', 'chg'].some(k => didAct(a, k));
-/* it charged in this activation / it fights (not retaliates) in its own activation after a Charge */
-const chgIn = c => !!c.a && !c.a.ca && didAct(c.a, 'chg');
 /* ---------- tokens ---------- */
 const tokGive = (o, k, v = 1) => (o.tok = Object.assign({}, o.tok, { [k]: v }));
 const tokOn = (o, k, t) => (tokGive(o, k), t);
