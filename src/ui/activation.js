@@ -85,7 +85,7 @@ function actBody(a, o, npoTxt, mid) {
     h += a.int ? lastHtml(a, o) : npoTxt || '';
     h += orderHtml(a, o);
     if (!a.ok) return h;
-  } else h += `<p class="sm">One free action for 1AP${a.wr ? ', and a second, different one (' + (a.wrN || 'Wrath of Vengeance') + ')' : ''}. It moves no more than <b>2"</b> in total. No Guard action.${a.gth ? ' Gorethirst: only Charge, Shoot or Fight.' : ''}</p>${rvOrder(a, o)}`;
+  } else h += `<p class="sm">One free action for 1AP${a.wr ? ', and a second, different one (' + (a.wrN || 'Wrath of Vengeance') + ')' : ''}. It moves no more than <b>2"</b> in total.${grdAny() ? ' No Guard action.' : ''}${a.gth ? ' Gorethirst: only Charge, Shoot or Fight.' : ''}</p>${rvOrder(a, o)}`;
   h += `<p class="sm asum"><span>${a.int ? 'Free action' : a.ca ? 'Counteraction' : X.apl === 1 ? 'Action point' : 'Action points'}: <b>${Math.max(0, X.apl - ap)}</b> of ${X.apl} left</span></p><div class="apbar">${Array.from({ length: Math.max(1, X.apl) }, (_, i) => `<span class="${i < ap ? 'u' : ''}"></span>`).join('')}</div>`;
   if (a.atk) return h + atkHtml(a, o);
   h += doneHtml(a);

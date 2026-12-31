@@ -51,6 +51,10 @@ document.addEventListener('click', e => {
     if (onOpClick(a.slice(2), t)) flowRender();
     return;
   }
+  if (a.startsWith('mc:')) {
+    if (onMcClick(a.slice(3), t)) flowRender();
+    return;
+  }
   if (a.startsWith('pl-')) {
     onPlClick(a.slice(3), t);
     return;

@@ -125,8 +125,9 @@ function ssInfo(k) {
     if (!o) return null;
     if (o.card) return Object.assign(dcInfo(['dcn', o.card], o.lo), { t: o.name, s: NPOC[o.card][0] + ' · ' + o.w + '/' + o.mw + ' W' });
     const t = tplOf(s, o);
+    /* the selection is confirmed: only the weapons it has */
     const h = t
-      ? `${dcBody(t)}${o.nem || o.beh ? '' : dcMore(s, o)}`
+      ? `${dcBody(loTpl(t, o))}${o.nem || o.beh ? '' : dcMore(s, o)}`
       : `<p class="sm">APL ${o.apl} · ${o.mw} W</p><p class="hint">${SSL.noTpl}</p>`;
     return { t: o.name, s: esc(tname(s)) + ' · ' + SSL.dc + ' · ' + o.w + '/' + o.mw + ' W', h };
   }

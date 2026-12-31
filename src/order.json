@@ -69,6 +69,7 @@
     "tutorial/chapters",
     "tutorial/pack-chapters",
     "ui/side-panels",
+    "ui/marker-claims",
     "ui/loadouts",
     "ui/npo-loadouts",
     "ui/team-list",

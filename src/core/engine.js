@@ -24,10 +24,10 @@ const foeSides = (s, ctrl) => {
 };
 const ready = s => g().ops[s].filter(o => !o.inc && !o.esc && o.st === 'R');
 /* Astartes and similar rules: this operative counteracts regardless of its order */
-const astAny = (s, o) => astartes(s) && (!tdOf(s).ast.op || tdOf(s).ast.op.includes(o.tpl)) && (!tdOf(s).ast.if || tdOf(s).ast.if(s, o));
+const astAny = (s, o) => astartes(s) && isTeamOp(o) && (!tdOf(s).ast.op || tdOf(s).ast.op.includes(o.tpl)) && (!tdOf(s).ast.if || tdOf(s).ast.if(s, o));
 /* a rule of its team that allows this operative to counteract with a Conceal order: text for its card */
 const caAny = (s, o) => (o.order === 'C' && isTeamOp(o) && hook1('caAny', s, o)) || '';
-const caOK = s => g().ops[s].filter(o => !o.inc && !o.esc && !o.abv && !o.away && o.st === 'X' && (o.order === 'E' || astAny(s, o) || gorethirst(s) || caAny(s, o)) && !o.ca);
+const caOK = s => g().ops[s].filter(o => !o.inc && !o.res && !o.esc && !o.abv && !o.away && o.st === 'X' && (o.order === 'E' || astAny(s, o) || gorethirst(s) || caAny(s, o)) && !o.ca);
 /* Expendable Construct (noKill of the datacard): it does not count for the Kill Op, for the starting number, nor as an operative that escaped, survived or was lost */
 const noKO = (s, o) => s < 2 && isTeamOp(o) && !!(tplOf(s, o) || {}).noKill;
 const kills = s => g().ops[1 - s].filter(o => o.inc && !noKO(1 - s, o)).length;
@@ -163,6 +163,7 @@ function enter(st) {
   if (st === 'pre-deploy') tmDeploy();
   const G = g();
   G.step = st;
+  MCQ = {};
   G.ck = {};
   if (st === 'pre-select') {
     G.cp = pve() ? [2, 0] : [2, 2];
@@ -323,6 +324,7 @@ function pairEnd() {
 }
 /* the caller has already called push() */
 function endAct() {
+  mcRec(g().act);
   if (g().act.int) return lastEnd();
   if (pairOf(g().act)) return pairEnd();
   tmEnd(g().act, actOp());

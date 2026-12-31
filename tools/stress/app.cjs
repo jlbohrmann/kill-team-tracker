@@ -846,6 +846,19 @@ function LIB(o) {
     press(b);
     return T.state();
   };
+  /* who is offered for counteracting when every operative of side s has this order (E or C): [id, datacard, offered]; does not start one */
+  T.counterList = (s, order) => {
+    endNow();
+    G().ops[s].forEach(x => Object.assign(x, { st: 'X', ca: false, order }, x.nem ? { na: 2 } : {}));
+    G().ops[1 - s].filter(x => !x.inc).forEach(x => (x.st = 'R'));
+    G().turn = s;
+    G().gth = null;
+    render();
+    return G().ops[s].filter(o => !o.inc).map(o => {
+      const e = document.querySelector(`#step [data-a=ca][data-id="${o.id}"]`);
+      return [o.id, o.nem ? 'nemesis' : o.tpl, !!e && !e.disabled];
+    });
+  };
   /* a counteraction without an action would be a pass, so it gets one */
   T.end = () => {
     const a = G().act,

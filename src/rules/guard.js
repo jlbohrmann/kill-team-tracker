@@ -14,6 +14,11 @@ UAX.grd = {
 LASTACT.Guard = { ploy: 1, live: 1, only: ['sht', 'fgt'], no: [], t: () => 'one free Shoot or Fight action against any target that is possible as normal. Within control range of an enemy operative it can shoot, too: only at that operative, with Hit worsened by 1.' };
 /* point-blank: the free Shoot action on guard within control range */
 const grdNow = a => !!a && !!a.int && a.int.n === 'Guard';
+/* Guard is only mentioned when the killzone has this action (close quarters) or a rule of an operative allows it, and that operative is still in the game */
+const GRDT = ['dwma', 'phma', 'wffr', 'hkdm'];
+const grdKz = () => KZ[S.cfg.kz].act.some(x => x[0] === 'guard');
+const grdAny = () => [0, 1].some(s => !gbNpo(s) && alive(s).some(o => grdKz() || (isTeamOp(o) && GRDT.includes(o.tpl))));
+const grdNot = () => (grdAny() ? 'not Guard, ' : '');
 const grdOps = s => (s < 2 && !gbNpo(s) ? ownOps(s).filter(o => o.grd) : []);
 const grdHtml = (a, o) =>
   a.int || !a.acts.length || a.atk

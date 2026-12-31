@@ -1903,7 +1903,7 @@ const K = (() => {
       if (!m) return back;
       const G = g(),
         st = mksTxt(i);
-      return `<h3>${esc(m.n)}</h3><p class="sm">X ${f1(m.x)} · Y ${f1(m.y)} · 40 mm marker (radius about 0.8")${st ? ' · <b>' + esc(st) + '</b>' : ''}</p><ul class="sm"><li>An operative contests a marker if the marker is within its control range (1").</li><li>A player controls it if the total APL of their operatives contesting it is greater than the opponent's.</li><li>Crit Op: ${esc(S.cfg.crit || '—')}${S.cfg.crit ? ' – ' + 'see the scoring tab for its rules.' : ''}</li></ul>${G ? mksRow(i) + `<p class="hint">Change who holds it and its state; the map shows the player's colour.</p>` : `<p class="hint">During a game you can set here who holds the marker and its state (secured, looted …).</p>`}${plDef(-1, 'obj' + i) ? `<p><button data-kz="tmk-put" data-v="-1|obj${i}">Move it</button></p>` : ''}${back}`;
+      return `<h3>${esc(m.n)}</h3>${st ? `<p class="sm"><b>${esc(st)}</b></p>` : ''}${G ? mcPanel(i) : `<p class="hint">During a game you set here who controls the marker and which operative performs the mission action.</p>`}<details class="sm fold" data-k="mkr" ${OPEN.has('mkr') ? 'open' : ''}><summary>Rules of objective markers</summary><ul class="sm"><li>An operative contests a marker if the marker is within its control range (1").</li><li>A player controls it if the total APL of their operatives contesting it is greater than the opponent's.</li><li>40 mm marker at X ${f1(m.x)} · Y ${f1(m.y)}.</li></ul></details>${plDef(-1, 'obj' + i) ? `<p><button data-kz="tmk-put" data-v="-1|obj${i}">Move it</button></p>` : ''}${back}`;
     }
     const D = doorInfo(id);
     return D ? `<h3>${esc(D.t)}</h3><p class="sm">${D.s}</p>${D.h}${back}` : back;

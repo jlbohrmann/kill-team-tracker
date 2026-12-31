@@ -214,7 +214,7 @@ function nEnter(st) {
     nAdvance(true);
   }
   if (st === 'endtp' && nScoreNow() && M.act && M.act[0][0] === 'Secure') {
-    [0, 1].forEach(x => (G.nvp[x][G.tp - 1] = Math.max(0, nSecN(x) * (G.nm === 'no3' ? 2 : 1) + ((G.nva || {})[x + '|' + G.tp] || 0))));
+    [0, 1].forEach(x => (G.nvp[x][G.tp - 1] = Math.max(0, nSecN(x) * nSecVP() + ((G.nva || {})[x + '|' + G.tp] || 0))));
     log('VP from secured markers: ' + [0, 1].map(x => pname(x) + ' ' + G.nvp[x][G.tp - 1]).join(', '));
   }
   if (st === 'end') {

@@ -372,6 +372,8 @@ h4.ask{font-size:17px;margin:12px 0 4px}
 .tlk{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-top:8px}.tff{min-height:36px;padding:2px 12px;border-radius:99px;font-size:14px;font-weight:600;color:var(--ok);border-color:var(--ok);background:transparent}.tff.leg{color:#c9c6b8;border-color:#8d8b80}.tff.fav{color:#e9d77a;border-color:#e9d77a}.tff.on{background:var(--ok);color:#1a1c19}.tff.leg.on{background:#c9c6b8;color:#1a1c19}.tff.fav.on{background:#e9d77a;color:#1a1c19}.tlw{display:flex;gap:4px;min-width:0}.tlw .tlr{flex:1;min-width:0}.tlf{flex:none;width:44px;padding:0;justify-content:center;font-size:22px;line-height:1;color:var(--mut)}.tlf.on{color:#e9d77a;border-color:#e9d77a;background:rgba(233,215,122,.1)}
 .tl .tlo{margin-top:14px}.tl .tlo>summary{display:list-item;list-style:revert;padding:6px 0}
 .lob .lo{border:1px solid var(--line);border-radius:10px;padding:8px 10px;gap:8px}.lomiss{color:var(--redt);font-weight:400}.lgr{display:flex;flex-direction:column;gap:4px}.lok{font-size:13px;color:var(--mut)}.lof{font-size:15px}.lob .wr{gap:6px}.lob .wr button{border-radius:10px;min-height:38px;text-align:left}.lob .wr small{font-size:12px;opacity:.85}.lob .wr .nofit{border-style:dashed;color:var(--mut)}.lop{display:block}.lop small{display:inline-block;min-width:46px}
+/* objective markers (ui/marker-claims) */
+.mcs{margin:2px 0 6px;flex-wrap:wrap}.mcd{border-color:var(--ok)}.mcb .ckl{margin:6px 0}
 </style>
 </head>
 <body>
@@ -3731,10 +3733,10 @@ const foeSides = (s, ctrl) => {
 };
 const ready = s => g().ops[s].filter(o => !o.inc && !o.esc && o.st === 'R');
 /* Astartes and similar rules: this operative counteracts regardless of its order */
-const astAny = (s, o) => astartes(s) && (!tdOf(s).ast.op || tdOf(s).ast.op.includes(o.tpl)) && (!tdOf(s).ast.if || tdOf(s).ast.if(s, o));
+const astAny = (s, o) => astartes(s) && isTeamOp(o) && (!tdOf(s).ast.op || tdOf(s).ast.op.includes(o.tpl)) && (!tdOf(s).ast.if || tdOf(s).ast.if(s, o));
 /* a rule of its team that allows this operative to counteract with a Conceal order: text for its card */
 const caAny = (s, o) => (o.order === 'C' && isTeamOp(o) && hook1('caAny', s, o)) || '';
-const caOK = s => g().ops[s].filter(o => !o.inc && !o.esc && !o.abv && !o.away && o.st === 'X' && (o.order === 'E' || astAny(s, o) || gorethirst(s) || caAny(s, o)) && !o.ca);
+const caOK = s => g().ops[s].filter(o => !o.inc && !o.res && !o.esc && !o.abv && !o.away && o.st === 'X' && (o.order === 'E' || astAny(s, o) || gorethirst(s) || caAny(s, o)) && !o.ca);
 /* Expendable Construct (noKill of the datacard): it does not count for the Kill Op, for the starting number, nor as an operative that escaped, survived or was lost */
 const noKO = (s, o) => s < 2 && isTeamOp(o) && !!(tplOf(s, o) || {}).noKill;
 const kills = s => g().ops[1 - s].filter(o => o.inc && !noKO(1 - s, o)).length;
@@ -3870,6 +3872,7 @@ function enter(st) {
   if (st === 'pre-deploy') tmDeploy();
   const G = g();
   G.step = st;
+  MCQ = {};
   G.ck = {};
   if (st === 'pre-select') {
     G.cp = pve() ? [2, 0] : [2, 2];
@@ -4030,6 +4033,7 @@ function pairEnd() {
 }
 /* the caller has already called push() */
 function endAct() {
+  mcRec(g().act);
   if (g().act.int) return lastEnd();
   if (pairOf(g().act)) return pairEnd();
   tmEnd(g().act, actOp());
@@ -4606,7 +4610,7 @@ function renderStep() {
             .map(s => `<li>${esc(pname(s))}: +${G.tp === 1 ? 1 : s === ini ? 1 : 2}CP (now ${G.cp[s]}CP)</li>`)
             .join('')}<li>All surviving operatives are ready again</li><li>Ploy uses and counteracts are reset</li></ul>` +
           rdHtml() +
-          ck(['Remove “activated” markers on the table'].concat(KZ[C.kz].act.some(x => x[0] === 'guard') ? ['Guard ends for all operatives'] : []));
+          ck(['Remove “activated” markers on the table'].concat(grdAny() ? ['Guard ends for all operatives'] : []));
         break;
       case 'gambit':
         h = 'Gambits';
@@ -4621,6 +4625,7 @@ function renderStep() {
         h = 'End of TP ' + G.tp;
         b =
           (opHand() ? `<p>Not every op of this game is stored in the tracker: enter its VP with − and +, then both players confirm.</p>` : '') +
+          mcScore() +
           (opOn() ? opScoreHtml() : scoreEntry()) +
           (opHand() ? tacRevealHtml() : '') +
           anyPloys() +
@@ -5067,7 +5072,7 @@ function opLine(s, o) {
     st = opState(o),
     /* effects stay visible on the closed line; being injured is already shown by the red bar */
     fx = fxChips(s, o, e => !e.inj);
-  return `<details class="ol${o.inc ? ' dead' : o.st === 'X' ? ' x' : ''}" style="--c:${col(s)}" data-k="${esc(k)}" ${OPEN.has(k) ? 'open' : ''}><summary>${o.inc ? '' : ordSym(o.order)}<b>${esc(o.name)}</b>${st === 'ready' ? '' : `<span class="sm mut">${st}</span>`}${hpRow(s, o)}${fx ? `<span class="olf">${fx}</span>` : ''}</summary><div class="olb"><div class="fcs sm">${opStats(s, o)}${fxChips(s, o, e => e.inj)}</div><div class="fca">${wBtn(s, o, -1)}${wBtn(s, o, 1)}${lvBtns(s, o)}<button data-a="ord" ${d}>Order ↔</button><button data-a="st" ${d}>${o.st === 'R' ? '→ expended' : '→ ready'}</button><button data-a="kill" ${d}>${o.inc ? 'Back' : 'Incapacitate'}</button>${cardBtns(s, o)}</div>${pve() || nem() ? nOpExtra(s, o) : ''}</div></details>`;
+  return `<details class="ol${o.inc ? ' dead' : o.st === 'X' ? ' x' : ''}" style="--c:${col(s)}" data-k="${esc(k)}" ${OPEN.has(k) ? 'open' : ''}><summary>${o.inc ? '' : ordSym(o.order)}<b>${esc(o.name)}</b>${st === 'ready' ? '' : `<span class="sm mut">${st}</span>`}${hpRow(s, o)}${fx ? `<span class="olf">${fx}</span>` : ''}${mcChip(o) ? `<span class="olf">${mcChip(o)}</span>` : ''}</summary><div class="olb"><div class="fcs sm">${opStats(s, o)}${fxChips(s, o, e => e.inj)}</div>${mcLine(o)}<div class="fca">${wBtn(s, o, -1)}${wBtn(s, o, 1)}${lvBtns(s, o)}<button data-a="ord" ${d}>Order ↔</button><button data-a="st" ${d}>${o.st === 'R' ? '→ expended' : '→ ready'}</button><button data-a="kill" ${d}>${o.inc ? 'Back' : 'Incapacitate'}</button>${cardBtns(s, o)}</div>${pve() || nem() ? nOpExtra(s, o) : ''}</div></details>`;
 }
 /* a rule that keeps it from being activated now (hook pickWhy) is shown instead of the button */
 const actBtn = (s, o, a, lab, x) => (a !== 'ca' && hook1('pickWhy', s, o) ? `<span class="hint">${esc(hook1('pickWhy', s, o))}</span>` : `<button class="pri" data-a="${a}" data-s="${s}" data-id="${o.id}" ${x || ''}>${lab}</button>`);
@@ -5185,7 +5190,7 @@ function actBody(a, o, npoTxt, mid) {
     h += a.int ? lastHtml(a, o) : npoTxt || '';
     h += orderHtml(a, o);
     if (!a.ok) return h;
-  } else h += `<p class="sm">One free action for 1AP${a.wr ? ', and a second, different one (' + (a.wrN || 'Wrath of Vengeance') + ')' : ''}. It moves no more than <b>2"</b> in total. No Guard action.${a.gth ? ' Gorethirst: only Charge, Shoot or Fight.' : ''}</p>${rvOrder(a, o)}`;
+  } else h += `<p class="sm">One free action for 1AP${a.wr ? ', and a second, different one (' + (a.wrN || 'Wrath of Vengeance') + ')' : ''}. It moves no more than <b>2"</b> in total.${grdAny() ? ' No Guard action.' : ''}${a.gth ? ' Gorethirst: only Charge, Shoot or Fight.' : ''}</p>${rvOrder(a, o)}`;
   h += `<p class="sm asum"><span>${a.int ? 'Free action' : a.ca ? 'Counteraction' : X.apl === 1 ? 'Action point' : 'Action points'}: <b>${Math.max(0, X.apl - ap)}</b> of ${X.apl} left</span></p><div class="apbar">${Array.from({ length: Math.max(1, X.apl) }, (_, i) => `<span class="${i < ap ? 'u' : ''}"></span>`).join('')}</div>`;
   if (a.atk) return h + atkHtml(a, o);
   h += doneHtml(a);
@@ -6028,6 +6033,7 @@ function opEnter(st) {
   if (st === 'endtp') {
     G.oq = G.oq || {};
     G.oq[G.tp] = { a: {}, ok: [0, 0], sel: [] };
+    mcPrefill();
   }
   if (st === 'gambit') G.gp = null;
 }
@@ -9957,6 +9963,11 @@ UAX.grd = {
 LASTACT.Guard = { ploy: 1, live: 1, only: ['sht', 'fgt'], no: [], t: () => 'one free Shoot or Fight action against any target that is possible as normal. Within control range of an enemy operative it can shoot, too: only at that operative, with Hit worsened by 1.' };
 /* point-blank: the free Shoot action on guard within control range */
 const grdNow = a => !!a && !!a.int && a.int.n === 'Guard';
+/* Guard is only mentioned when the killzone has this action (close quarters) or a rule of an operative allows it, and that operative is still in the game */
+const GRDT = ['dwma', 'phma', 'wffr', 'hkdm'];
+const grdKz = () => KZ[S.cfg.kz].act.some(x => x[0] === 'guard');
+const grdAny = () => [0, 1].some(s => !gbNpo(s) && alive(s).some(o => grdKz() || (isTeamOp(o) && GRDT.includes(o.tpl))));
+const grdNot = () => (grdAny() ? 'not Guard, ' : '');
 const grdOps = s => (s < 2 && !gbNpo(s) ? ownOps(s).filter(o => o.grd) : []);
 const grdHtml = (a, o) =>
   a.int || !a.acts.length || a.atk
@@ -14719,8 +14730,9 @@ function nOrange(run) {
 /* strength of the map colours: drop zone, territory (same colour, weaker), drop zone drawn on top of the territory */
 const ZNA = { dz: 0.62, terr: 0.32, dzOn: 0.44 };
 const znPal = (a, b) => ({ P: `rgba(${a},${ZNA.dz})`, p: `rgba(${a},${ZNA.terr})`, N: `rgba(${b},${ZNA.dz})`, n: `rgba(${b},${ZNA.terr})` });
-/* red and blue as on the printed map (map/mini-map) */
-const nemZn = () => znPal(zoneRgb(0), zoneRgb(1));
+/* red and blue as on the printed map (map/mini-map); green where the map of the mission says which side the NPOs have (Joint Ops, Ambush): i = 0 red, 1 blue side */
+const nemRgb = i => (njo() && (nOrange() === 1 ? 0 : 1) === i ? SIDEC[3][0] : zoneRgb(i));
+const nemZn = () => znPal(nemRgb(0), nemRgb(1));
 /* names of the killzone edges (l, r, t, b), their colours (c) and whose side it is (s) */
 function nemEl(L) {
   if (!nem() || !L || !L.zn) return null;
@@ -14745,8 +14757,8 @@ function nemEl(L) {
     n2 = x ? 'b' : 'r';
   e[kA] = o == null ? 'RED SIDE' : nm(o);
   e[kB] = o == null ? 'BLUE SIDE' : nm(1 - o);
-  e.c[kA] = zoneRgb(0);
-  e.c[kB] = zoneRgb(1);
+  e.c[kA] = nemRgb(0);
+  e.c[kB] = nemRgb(1);
   /* neutral edges are only named when the mission uses them (left/right as seen from the player's edge) */
   const esc3 = V && id === 'jo3' && V.edge ? { left: n1, NPO: kB, right: n2 }[V.edge.split(' ')[0]] : '';
   if (esc3) {
@@ -15006,6 +15018,8 @@ function nSecure(i) {
   log(pname(a.s) + ' secures objective marker ' + (i + 1));
 }
 const nSecN = s => Object.values(g().mks || {}).filter(m => m && m.st === 'sec' && m.o === s).length;
+/* VP for each secured marker */
+const nSecVP = () => (g().nm === 'no3' ? 2 : 1);
 function nSab() {
   const G = g(),
     V = G.mv;
@@ -15411,7 +15425,7 @@ function nEnter(st) {
     nAdvance(true);
   }
   if (st === 'endtp' && nScoreNow() && M.act && M.act[0][0] === 'Secure') {
-    [0, 1].forEach(x => (G.nvp[x][G.tp - 1] = Math.max(0, nSecN(x) * (G.nm === 'no3' ? 2 : 1) + ((G.nva || {})[x + '|' + G.tp] || 0))));
+    [0, 1].forEach(x => (G.nvp[x][G.tp - 1] = Math.max(0, nSecN(x) * nSecVP() + ((G.nva || {})[x + '|' + G.tp] || 0))));
     log('VP from secured markers: ' + [0, 1].map(x => pname(x) + ' ' + G.nvp[x][G.tp - 1]).join(', '));
   }
   if (st === 'end') {
@@ -15776,7 +15790,7 @@ function nfireHtml() {
     return (
       h +
       `<p><b>All operatives are activated.</b> The Firefight phase is over.</p>` +
-      ck(['Check ongoing Guard effects', 'Continue to the end of the TP and score']) +
+      ck([grdAny() && 'Check ongoing Guard effects', 'Continue to the end of the TP and score'].filter(Boolean)) +
       nMisBox()
     );
   const ty = nSlot(t);
@@ -15802,7 +15816,7 @@ function nfireHtml() {
       h += `<p class="hint">${nvs() ? 'The Nemesis must activate twice per TP' : 'Your Nemesis activates twice per TP'}, the second time only once all other friendly operatives are expended. No more than 5AP and 12" of movement per TP in total.</p>`;
   } else if (ty === 'ca') {
     const ok = caOK(t);
-    h += `<p><b style="color:${col(t)}">${esc(pname(t))}</b> has no ready operatives left, but the other side does. <b>Counteract:</b> an expended operative with an Engage order performs a 1AP action for free (not Guard, max. 2" of movement, once per TP).${njo() ? " NPOs don't counteract." : ''}</p><div class="fcg">${ok.map(o => ffCard(t, o, actBtn(t, o, 'ca', 'Counteract'))).join('')}</div>${hookS('caH', t)}<div class="row" style="margin-top:8px"><button data-a="passca">Pass</button></div>`;
+    h += `<p><b style="color:${col(t)}">${esc(pname(t))}</b> has no ready operatives left, but the other side does. <b>Counteract:</b> an expended operative with an Engage order performs a 1AP action for free (${grdNot()}max. 2" of movement, once per TP).${njo() ? " NPOs don't counteract." : ''}</p><div class="fcg">${ok.map(o => ffCard(t, o, actBtn(t, o, 'ca', 'Counteract'))).join('')}</div>${hookS('caH', t)}<div class="row" style="margin-top:8px"><button data-a="passca">Pass</button></div>`;
   }
   h += `<details class="sm" style="margin-top:8px"><summary>Special case</summary><p class="hint">If the sequence gets stuck, you can end the Firefight phase. All remaining operatives then count as expended.</p><button class="warn" data-a="n:fend">End Firefight phase</button></details>`;
   return h + nMisBox();
@@ -15843,7 +15857,7 @@ function nActBox() {
     beh = (x ? `<p class="hint"><b>Mission:</b> ${x}</p>` : '') + nMTP();
   }
   if (t && ((t.ab && t.ab.length) || t.wp))
-    h += `<details class="sm"><summary>Weapons and rules</summary>${wpTable(t)}${t.ab && t.ab.length ? `<ul class="rl">${t.ab.map(x => `<li><b>${esc(x[0])}:</b> ${esc(x[1])}</li>`).join('')}</ul>` : ''}</details>`;
+    h += `<details class="sm"><summary>Weapons and rules</summary>${wpTable(loTpl(t, o))}${t.ab && t.ab.length ? `<ul class="rl">${t.ab.map(x => `<li><b>${esc(x[0])}:</b> ${esc(x[1])}</li>`).join('')}</ul>` : ''}</details>`;
   return h + actBody(a, o, beh, nMisHtml(a, o)) + '</div>';
 }
 /* NPOs with conditions for two Shoot actions, fields as in shot2 (rules/action-limits) */
@@ -16130,7 +16144,7 @@ function nStep(st) {
       return { h: 'Gambits', b };
     }
     case 'endtp': {
-      let b = '';
+      let b = mcScore();
       if (P) {
         if (id === 'jo4')
           b += nMqHtml();
@@ -18325,7 +18339,7 @@ function fireHtml() {
   if (m === 'done')
     return (
       `<p><b>All operatives are activated.</b> The Firefight phase is over.</p>` +
-      ck(['Check ongoing Guard effects', 'Continue to the end of the TP and score'])
+      ck([grdAny() && 'Check ongoing Guard effects', 'Continue to the end of the TP and score'].filter(Boolean))
     );
   if (m === 'pick') {
     const npo = t == 1 && pve();
@@ -18344,7 +18358,7 @@ function fireHtml() {
     if (t == 1 && pve())
       h +=
         '<p class="hint">NPOs counteract according to their behaviour: an expended NPO with an Engage order performs the first suitable 1AP action. If none is possible, it passes.</p>';
-    h += `<p><b style="color:${col(t)}">${esc(pname(t))}</b> has no ready operatives left, but the opponent does. <b>Counteract:</b> an expended operative with an Engage order can perform a 1AP action for free (not Guard, max. 2" of movement, once per TP per operative).</p>`;
+    h += `<p><b style="color:${col(t)}">${esc(pname(t))}</b> has no ready operatives left, but the opponent does. <b>Counteract:</b> an expended operative with an Engage order can perform a 1AP action for free (${grdNot()}max. 2" of movement, once per TP per operative).</p>`;
     h += ok.length
       ? `<div class="fcg">${ok.map(o => ffCard(t, o, actBtn(t, o, 'ca', 'Counteract'), o.order === 'C' && gorethirst(t) ? 'Gorethirst: changes to Engage; only Charge, Shoot or Fight.' : caAny(t, o))).join('')}</div>`
       : `<p class="hint">No operative can counteract.</p>`;
@@ -18472,9 +18486,13 @@ function mksList() {
 }
 function mksGet(i) {
   const G = g();
-  if (G && opCrit()) return opMk(i);
   if (G && jmOn()) return jmL().includes(i) ? { t: 'sabotaged', o: 0 } : null;
-  return (G && G.mks && G.mks[i]) || null;
+  const m = (G && (opCrit() ? opMk(i) : G.mks && G.mks[i])) || null,
+    c = G && !G.over && mcCtlOn() ? mcCtl(i) : null;
+  if (c !== 0 && c !== 1) return m;
+  /* who controls it now (ui/marker-claims) stands behind its state */
+  const t = m && (m.t || m.st) ? (m.t || MKSL[m.st] + (m.o != null ? ' by ' + pname(m.o) : '')) + ', ' : '';
+  return { t: t + 'controlled by ' + pname(c), o: m && m.o != null ? m.o : c };
 }
 function mksTxt(i) {
   const m = mksGet(i);
@@ -18501,7 +18519,7 @@ function mksBox() {
   const L = curLay();
   if (!L || !L.mk || !L.mk.length) return '';
   if (cpve() && !jmOn()) return '';
-  if (opCrit() || jmOn()) return `<div class="box"><h3>Objective markers</h3>${L.mk.map((m, i) => `<p class="sm"><b>${esc(opCrit() ? opMkName(i) : 'Objective ' + (i + 1))}:</b> ${esc(mksTxt(i) || 'nothing yet')}</p>`).join('')}<p class="hint">Set by the mission actions. The map shows the same.</p></div>`;
+  if (opCrit() || jmOn()) return `<div class="box"><h3>Objective markers</h3>${L.mk.map((m, i) => `<p class="sm"><b>${esc(opCrit() ? opMkName(i) : 'Objective ' + (i + 1))}:</b> ${esc(mksTxt(i) || 'nothing yet')}</p>`).join('')}<p class="hint">Set by the mission actions and on the map: tap a marker there.</p></div>`;
   return `<div class="box"><h3>Objective markers</h3><p class="hint">Set who holds each marker and its Crit Op state (secured, looted …). The 3D map colours the marker in that player's colour and labels it.</p>${L.mk.map((m, i) => mksRow(i)).join('')}</div>`;
 }
 document.addEventListener('change', e => {
@@ -18740,6 +18758,306 @@ document.addEventListener('input', e => {
   RQ = e.target.value;
   ruleSearch();
 });
+/* ui/marker-claims: Objective markers on the map: who controls one, which operative performed the mission action of this game at it (also entered later, before scoring) and the actions an operative has performed in this Turning Point */
+/* G.mc[tp][i] = who controls objective marker i in that Turning Point (0, 1, 2 = nobody); it is the answer to the question of the scoring step.
+   o.acd = {tp, l: [{n: action, m: marker, late: entered afterwards, e: its event, jm: 1}]}: what the operative has performed; the active operative: G.act.acts.
+   The mission action always runs over the rules of the mode: rules/ops (Crit Op, Tac Op), rules/joint (Sabotage), nemesis/mission, or the general one (ops entered by hand) */
+/* what is open on the screen: i = marker, k = action, id = operative that is asked for its choice, any = the check box of the scoring step */
+let MCQ = {};
+/* ---------- control ---------- */
+const mcCtl = i => {
+  const G = g();
+  if (!G) return null;
+  const v = opOn() ? opAns(G.tp, 'ctl' + i) : null;
+  return v != null ? v : ((G.mc || {})[G.tp] || {})[i] != null ? G.mc[G.tp][i] : null;
+};
+/* does control matter in this game, and is it set here? Ops entered by hand have their own lists */
+const mcCtlOn = () => !!g() && (!!opCrit() || (nem() && !njo()) || (nem() && /^jo[1-4]$/.test(g().nm)));
+/* the first answers of the scoring step: what was set on the map in this Turning Point */
+function mcPrefill() {
+  const G = g(),
+    c = (G.mc || {})[G.tp] || {};
+  opQs().forEach(q => {
+    const m = /^ctl(\d+)$/.exec(q.k);
+    if (m && c[m[1]] != null) G.oq[G.tp].a[q.k] = c[m[1]];
+  });
+}
+/* something changed after the VP were confirmed */
+function mcOpen() {
+  const G = g(),
+    q = opOn() && G.step === 'endtp' && (G.oq || {})[G.tp];
+  if (q) q.ok = [0, 0];
+  return q;
+}
+/* ---------- what an operative has performed ---------- */
+const mcMk = i => (opOn() ? opMkName(i) : 'Objective ' + (i + 1));
+function mcActs(a) {
+  return a.acts
+    .filter(x => !x[0].startsWith('no:'))
+    .map(x => {
+      const e = x[7] && (g().ov || []).find(y => y.e === x[7]),
+        m = e ? e.m : x[0] === 'mis' ? (x[12] != null ? x[12] : a.jm != null ? a.jm : a.sec) : null;
+      return Object.assign({ n: x[2], mis: /^(op:|mis$)/.test(x[0]) ? 1 : 0 }, m != null ? { m } : {});
+    });
+}
+/* the active operative is finished */
+function mcRec(a) {
+  const o = a && g().ops[a.s].find(x => x.id == a.id),
+    l = o ? mcActs(a) : [];
+  if (l.length) o.acd = { tp: g().tp, l: mcDid(o).concat(l) };
+}
+const mcDid = o => (o.acd && g() && o.acd.tp === g().tp ? o.acd.l : []);
+const mcAll = o => {
+  const a = g() && g().act;
+  return mcDid(o).concat(a && a.id == o.id ? mcActs(a) : []);
+};
+const mcTxt = x => x.n + (x.m != null ? ', ' + mcMk(x.m) : '');
+/* Operatives tab: mission actions on the closed line, everything on the open card */
+const mcChip = o =>
+  mcAll(o)
+    .filter(x => x.mis)
+    .map(x => `<span class="chip mcd">✓ ${esc(x.n)}${x.m != null ? ' · Obj. ' + (x.m + 1) : ''}</span>`)
+    .join('');
+const mcLine = o => {
+  const l = mcAll(o);
+  return l.length ? `<p class="sm mut">Performed in this Turning Point: ${esc(l.map(mcTxt).join('; '))}</p>` : '';
+};
+/* ---------- the mission actions at a marker: [{k, n, s: [players], t: kind, d}] ---------- */
+function mcList(i) {
+  const G = g();
+  if (!G || G.over) return [];
+  if (jmOn()) return [{ k: 'mis', n: 'Sabotage', s: [0], t: 'jm' }];
+  if (nem()) {
+    const M = NMIS[G.nm];
+    return M.act ? [{ k: 'mis', n: M.act[0][0], s: njo() ? [0] : [0, 1], t: 'nem' }] : [];
+  }
+  if (!opOn()) return [];
+  const c = opCrit()
+      ? (opCrit().act || []).filter(d => d.mk).map(d => ({ k: 'op:' + d.k, n: d.k, s: [0, 1], t: 'op', d }))
+      : S.cfg.crit
+        ? [{ k: 'mis', n: 'Mission action: ' + S.cfg.crit, s: [0, 1], t: 'hand' }]
+        : [],
+    t = [0, 1].flatMap(s => (G.tacRev[s] && opTac(s) ? (opTac(s).act || []).filter(d => d.mk).map(d => ({ k: 'op:' + d.k, n: d.k, s: [s], t: 'op', d, tac: 1 })) : []));
+  return c.concat(t.filter(x => !c.some(y => y.k === x.k)));
+}
+/* does the mission use its objective markers at all? */
+const mcUsed = () => !!g() && (!cpve() || jmOn());
+/* the activation is far enough for an action: the order is chosen, no attack or question is open */
+const mcNow = (s, o) => {
+  const a = g().act;
+  return !!a && a.s === s && a.id == o.id && (a.ok || a.ca) && !a.atk && !a.opp && !a.jq;
+};
+/* an operative that is not active: as if it still had its activation */
+const mcLate = (s, o) => ({ s, id: o.id, acts: [], cr: 0, ok: 1, late: 1 });
+/* why this operative cannot have performed action A at marker i, '' = possible */
+function mcWhy(A, s, o, i) {
+  const G = g(),
+    gone = (mkNow()[i] || {}).off;
+  if (gone && A.t !== 'op') return 'the marker is ' + gone;
+  if (A.t === 'nem' && !nMisAct(s, o)) return 'it cannot perform this action';
+  if (mcNow(s, o)) {
+    const a = G.act,
+      x = actsNow(a, o).find(y => y.k === A.k);
+    return !x ? 'it cannot perform this action' : (A.d && A.d.mk(i, s, a, o)) || x.w;
+  }
+  if (G.act && G.act.id == o.id) return 'finish the step that is open in its activation first';
+  if (!/^(fire|endtp)$/.test(G.step)) return 'possible in the Firefight phase and before scoring';
+  const n = A.d ? A.d.tp || 2 : 2;
+  if (G.tp < n) return n === 2 ? 'not during the first Turning Point' : 'from Turning Point ' + n;
+  if (o.st !== 'X' || o.res) return 'not activated yet in this Turning Point';
+  if (mcDid(o).some(x => x.mis && x.n === mcName(A))) return 'has already performed it';
+  const a = mcLate(s, o);
+  if (A.t === 'jm') return jmL().includes(i) ? 'already sabotaged' : '';
+  if (A.t === 'nem') return nMisWhy(a);
+  return A.d ? (A.d.no && A.d.no(s, a, o)) || A.d.mk(i, s, a, o) || '' : '';
+}
+const mcName = A => (A.t === 'hand' ? 'Mission action' : A.n);
+/* ---------- taps ---------- */
+/* operative o of player s performs A at marker i; v = its choice */
+function mcDo(A, s, o, i, v) {
+  const G = g(),
+    a = G.act,
+    now = mcNow(s, o);
+  if (mcWhy(A, s, o, i)) return false;
+  push();
+  if (A.t === 'op') {
+    if (now) {
+      a.opt = 0;
+      a.opp = { k: A.d.k, m: i };
+      opCommit(a, o, v);
+      return true;
+    }
+    const e = { k: A.d.k, s, id: o.id, m: i };
+    if (v != null) e.v = /^\d+$/.test(v) && !G.ops.flat().some(x => x.id === v) ? +v : v;
+    if (A.d.k === 'Send Data') e.n = opData(i);
+    const car = A.d.car && !o.inc && !(o.tok || {}).carry ? 1 : 0;
+    mcAdd(o, { e: opAdd(e), car }, A, i);
+    if (car) tokCarry(s, o, 1);
+    if (A.d.mkc && plMap() && !o.inc) plTake('-1|obj' + i, o);
+    mcOpen();
+    return true;
+  }
+  if (now) {
+    const x = actsNow(a, o).find(y => y.k === 'mis');
+    actAdd('mis', x.c, x.n);
+    a.acts[a.acts.length - 1][12] = i;
+    if (A.t === 'nem') mcNem(i);
+    else if (A.t === 'jm') {
+      G.jm = jmL().concat(i);
+      a.jm = i;
+    }
+    log(`${o.name}: ${mcName(A)}, ${mcMk(i)}`);
+    return true;
+  }
+  if (A.t === 'jm') G.jm = jmL().concat(i);
+  if (A.t === 'nem') {
+    /* the rules of the mission ask the active operative */
+    G.act = mcLate(s, o);
+    const n = [0, 1].map(nSecN);
+    mcNem(i);
+    G.act = a;
+    /* the VP of secured markers were entered when the step began */
+    const p = G.step === 'endtp' && nScoreNow() && nSecVP();
+    if (p) [0, 1].forEach(q => (G.nvp[q][G.tp - 1] = Math.max(0, G.nvp[q][G.tp - 1] + (nSecN(q) - n[q]) * p)));
+    if (p) G.mv.vpok = 0;
+  }
+  mcAdd(o, A.t === 'jm' ? { jm: 1 } : A.t === 'nem' ? { fix: 1 } : {}, A, i);
+  return true;
+}
+function mcNem(i) {
+  nMisDo();
+  if (nMisAct(g().act.s, actOp())[0] === 'Secure') nSecure(i);
+}
+function mcAdd(o, x, A, i) {
+  o.acd = { tp: g().tp, l: mcDid(o).concat(Object.assign({ n: mcName(A), mis: 1, m: i, late: 1 }, x)) };
+  log(`${o.name}: ${mcName(A)}, ${mcMk(i)} (entered afterwards)`);
+}
+/* an entry that was made afterwards is taken back */
+function mcDel(s, o, j) {
+  const x = mcDid(o)[j];
+  if (!x || !x.late || x.fix) return false;
+  push();
+  if (x.e) opDel(e => e.e === x.e);
+  if (x.car) tokCarry(s, o, 0);
+  if (x.jm) g().jm = jmL().filter(i => i !== x.m);
+  o.acd.l.splice(j, 1);
+  log(`${o.name}: ${mcTxt(x)} taken back`);
+  mcOpen();
+  return true;
+}
+/* ---------- screens ---------- */
+/* everything about marker i: on the map, and in the scoring step */
+function mcPanel(i) {
+  const G = g();
+  if (!mcUsed()) return '<p class="hint">Objective markers have no function in this mission.</p>';
+  if (G.step.startsWith('pre') || G.over) return '';
+  const L = mcList(i),
+    A = MCQ.i === i && L.find(x => x.k === MCQ.k),
+    c = mcCtl(i);
+  let h = '';
+  if (mcCtlOn()) {
+    const b = (v, n) => `<button data-a="mc:ctl" data-i="${i}" data-v="${v}" class="${c === v ? 'on' : ''}" aria-pressed="${c === v}">${n}</button>`;
+    h += `<h4 class="ask">Who controls it now?</h4><div class="seg mcs">${[0, 1].map(s => b(s, esc(pname(s)))).join('')}${b(2, 'Nobody')}</div>${opCrit() ? '<p class="hint">Used for scoring at the end of this Turning Point; you can change it there.</p>' : ''}`;
+  }
+  if (!opOn() || opCrit()) h += '';
+  else h += `<h4 class="ask">Its state</h4>${mksRow(i)}`;
+  if (!L.length) return h;
+  if (!A) return h + `<h4 class="ask">Mission action at this marker</h4><div class="acts">${L.map(x => `<button data-a="mc:k" data-i="${i}" data-k="${esc(x.k)}">${esc(x.n)}</button>`).join('')}</div>`;
+  const o = MCQ.id && G.ops.flat().find(x => x.id === MCQ.id);
+  if (o) {
+    const s = sideOf(o),
+      q = A.d.ask({ s, m: i }, mcNow(s, o) ? G.act : mcLate(s, o), o);
+    return `${h}<div class="box"><h3>${esc(A.n)}: ${esc(o.name)}</h3><h4 class="ask">${esc(q.t)}</h4><div class="acts">${q.o.map(([v, n]) => `<button data-a="mc:v" data-i="${i}" data-v="${esc(v)}">${esc(n)}</button>`).join('')}</div><div class="row"><button data-a="mc:x">Cancel</button></div></div>`;
+  }
+  const why = [];
+  const list = A.s
+    .map(s => {
+      const l = G.ops[s].filter(x => !x.esc && !(x.nem || x.beh) && (!x.inc || x.st === 'X')).map(x => [x, mcWhy(A, s, x, i)]),
+        ok = l.filter(x => !x[1]);
+      if (l.length && !ok.length) why.push(`${pname(s)}: ${[...new Set(l.map(x => x[1]))].slice(0, 2).join('; ')}`);
+      return ok.length
+        ? `<p class="sm" style="margin:6px 0 4px"><b style="color:${col(s)}">${esc(pname(s))}</b></p><div class="acts">${ok
+            .map(([x]) => `<button data-a="mc:o" data-i="${i}" data-id="${esc(x.id)}">${esc(x.name)}<i>${mcNow(s, x) ? 'active, spends its AP' : x.inc ? 'incapacitated' : 'already activated'}</i></button>`)
+            .join('')}</div>`
+        : '';
+    })
+    .join('');
+  return `${h}<div class="box"><h3>${esc(A.n)}</h3><h4 class="ask">Which operative performs it?</h4>${list}${why.length ? `<p class="hint">${esc(why.join('. '))}.</p>` : ''}<div class="row"><button data-a="mc:x">Cancel</button></div></div>`;
+}
+/* scoring step: what was entered, and whether something is missing */
+function mcScore() {
+  const G = g(),
+    n = (curLay().mk || []).length;
+  if (!mcUsed() || !n || !mcList(0).length) return '';
+  const L = G.ops.flatMap((l, s) => l.flatMap(o => mcDid(o).map((x, j) => ({ s, o, x, j })))).filter(q => q.x.mis),
+    i = MCQ.any && MCQ.i != null && MCQ.i < n ? MCQ.i : null;
+  return `<div class="box mcb"><h3>Objective markers</h3>${
+    L.length
+      ? `<ul class="rl">${L.map(q => `<li><b style="color:${col(q.s)}">${esc(q.o.name)}</b>: ${esc(mcTxt(q.x))}${q.x.late && !q.x.fix ? ` <button class="mini" data-a="mc:del" data-s="${q.s}" data-id="${esc(q.o.id)}" data-j="${q.j}">Take back</button>` : ''}</li>`).join('')}</ul>`
+      : '<p class="sm">No mission action was entered in this Turning Point.</p>'
+  }<label class="ckl"><input type="checkbox" data-mcany ${MCQ.any ? 'checked' : ''}> Another marker was claimed: enter it now</label>${
+    MCQ.any
+      ? `<h4 class="ask">Which objective marker?</h4><div class="acts">${Array.from({ length: n }, (_, j) => `<button data-a="mc:i" data-i="${j}" class="${i === j ? 'on' : ''}">${esc(mcMk(j))}</button>`).join('')}</div>${i != null ? mcPanel(i) : ''}`
+      : ''
+  }</div>`;
+}
+function onMcClick(k, t) {
+  const G = g(),
+    i = +t.dataset.i,
+    v = t.dataset.v;
+  if (!G) return false;
+  const op = id => G.ops.flat().find(x => x.id == id);
+  switch (k) {
+    case 'i':
+      MCQ = { any: 1, i };
+      return true;
+    case 'k':
+      MCQ = { any: MCQ.any, i, k: t.dataset.k };
+      return true;
+    case 'x':
+      MCQ = { any: MCQ.any, i: MCQ.i };
+      return true;
+    case 'ctl': {
+      push();
+      G.mc = G.mc || {};
+      const M = (G.mc[G.tp] = G.mc[G.tp] || {}),
+        x = mcCtl(i) === +v ? null : +v;
+      if (x == null) delete M[i];
+      else M[i] = x;
+      const q = mcOpen();
+      if (q && opQs().some(y => y.k === 'ctl' + i)) {
+        if (x == null) delete q.a['ctl' + i];
+        else q.a['ctl' + i] = x;
+      }
+      log(`${mcMk(i)}: ${x == null ? 'control not set' : x === 2 ? 'controlled by nobody' : 'controlled by ' + pname(x)}`);
+      return true;
+    }
+    case 'o':
+    case 'v': {
+      const A = mcList(i).find(x => x.k === MCQ.k),
+        o = op(k === 'o' ? t.dataset.id : MCQ.id);
+      if (!A || !o) return false;
+      if (k === 'o' && A.d && A.d.ask) {
+        MCQ.id = o.id;
+        return true;
+      }
+      const ok = mcDo(A, sideOf(o), o, i, v);
+      if (ok) MCQ = { any: MCQ.any };
+      return ok;
+    }
+    case 'del': {
+      const o = op(t.dataset.id);
+      return !!o && mcDel(+t.dataset.s, o, +t.dataset.j);
+    }
+  }
+  return false;
+}
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (!t || !t.dataset || t.dataset.mcany == null) return;
+  MCQ = t.checked ? { any: 1 } : {};
+  flowRender();
+});
 /* ui/loadouts: Weapon options of the operatives in the selection (table lo in src/teams), and does the kill team follow its selection rules? */
 /* lo of an operative = the options of its datacard, one of them is selected: [[ranged weapons ...], [melee weapons ...]].
    "A + B" = both together; something that is not a weapon (Holy relic) is allowed too. Weapons in none of the options always belong to it.
@@ -18816,6 +19134,8 @@ function loWeapons(t, o, L) {
     has = loHas(o);
   return L.filter(w => !all.includes(wpBase(w[0])) || has.includes(wpBase(w[0])));
 }
+/* the datacard of an operative in the game: with the weapons that were selected, without the sentence about the options */
+const loTpl = (t, o) => (t && t.lo && loHas(o).length && loDone(t.lo, o.lo) ? Object.assign({}, t, { wp: loWeapons(t, o, t.wp), lo: null }) : t);
 /* the choices below the list of operatives */
 function loHtml(i) {
   const p = S.cfg.p[i],
@@ -19327,6 +19647,10 @@ document.addEventListener('click', e => {
   }
   if (a.startsWith('o:')) {
     if (onOpClick(a.slice(2), t)) flowRender();
+    return;
+  }
+  if (a.startsWith('mc:')) {
+    if (onMcClick(a.slice(3), t)) flowRender();
     return;
   }
   if (a.startsWith('pl-')) {
@@ -24787,7 +25111,7 @@ const K = (() => {
       if (!m) return back;
       const G = g(),
         st = mksTxt(i);
-      return `<h3>${esc(m.n)}</h3><p class="sm">X ${f1(m.x)} · Y ${f1(m.y)} · 40 mm marker (radius about 0.8")${st ? ' · <b>' + esc(st) + '</b>' : ''}</p><ul class="sm"><li>An operative contests a marker if the marker is within its control range (1").</li><li>A player controls it if the total APL of their operatives contesting it is greater than the opponent's.</li><li>Crit Op: ${esc(S.cfg.crit || '—')}${S.cfg.crit ? ' – ' + 'see the scoring tab for its rules.' : ''}</li></ul>${G ? mksRow(i) + `<p class="hint">Change who holds it and its state; the map shows the player's colour.</p>` : `<p class="hint">During a game you can set here who holds the marker and its state (secured, looted …).</p>`}${plDef(-1, 'obj' + i) ? `<p><button data-kz="tmk-put" data-v="-1|obj${i}">Move it</button></p>` : ''}${back}`;
+      return `<h3>${esc(m.n)}</h3>${st ? `<p class="sm"><b>${esc(st)}</b></p>` : ''}${G ? mcPanel(i) : `<p class="hint">During a game you set here who controls the marker and which operative performs the mission action.</p>`}<details class="sm fold" data-k="mkr" ${OPEN.has('mkr') ? 'open' : ''}><summary>Rules of objective markers</summary><ul class="sm"><li>An operative contests a marker if the marker is within its control range (1").</li><li>A player controls it if the total APL of their operatives contesting it is greater than the opponent's.</li><li>40 mm marker at X ${f1(m.x)} · Y ${f1(m.y)}.</li></ul></details>${plDef(-1, 'obj' + i) ? `<p><button data-kz="tmk-put" data-v="-1|obj${i}">Move it</button></p>` : ''}${back}`;
     }
     const D = doorInfo(id);
     return D ? `<h3>${esc(D.t)}</h3><p class="sm">${D.s}</p>${D.h}${back}` : back;
@@ -25629,8 +25953,9 @@ function ssInfo(k) {
     if (!o) return null;
     if (o.card) return Object.assign(dcInfo(['dcn', o.card], o.lo), { t: o.name, s: NPOC[o.card][0] + ' · ' + o.w + '/' + o.mw + ' W' });
     const t = tplOf(s, o);
+    /* the selection is confirmed: only the weapons it has */
     const h = t
-      ? `${dcBody(t)}${o.nem || o.beh ? '' : dcMore(s, o)}`
+      ? `${dcBody(loTpl(t, o))}${o.nem || o.beh ? '' : dcMore(s, o)}`
       : `<p class="sm">APL ${o.apl} · ${o.mw} W</p><p class="hint">${SSL.noTpl}</p>`;
     return { t: o.name, s: esc(tname(s)) + ' · ' + SSL.dc + ' · ' + o.w + '/' + o.mw + ' W', h };
   }

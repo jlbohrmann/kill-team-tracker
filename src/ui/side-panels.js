@@ -33,9 +33,13 @@ function mksList() {
 }
 function mksGet(i) {
   const G = g();
-  if (G && opCrit()) return opMk(i);
   if (G && jmOn()) return jmL().includes(i) ? { t: 'sabotaged', o: 0 } : null;
-  return (G && G.mks && G.mks[i]) || null;
+  const m = (G && (opCrit() ? opMk(i) : G.mks && G.mks[i])) || null,
+    c = G && !G.over && mcCtlOn() ? mcCtl(i) : null;
+  if (c !== 0 && c !== 1) return m;
+  /* who controls it now (ui/marker-claims) stands behind its state */
+  const t = m && (m.t || m.st) ? (m.t || MKSL[m.st] + (m.o != null ? ' by ' + pname(m.o) : '')) + ', ' : '';
+  return { t: t + 'controlled by ' + pname(c), o: m && m.o != null ? m.o : c };
 }
 function mksTxt(i) {
   const m = mksGet(i);
@@ -62,7 +66,7 @@ function mksBox() {
   const L = curLay();
   if (!L || !L.mk || !L.mk.length) return '';
   if (cpve() && !jmOn()) return '';
-  if (opCrit() || jmOn()) return `<div class="box"><h3>Objective markers</h3>${L.mk.map((m, i) => `<p class="sm"><b>${esc(opCrit() ? opMkName(i) : 'Objective ' + (i + 1))}:</b> ${esc(mksTxt(i) || 'nothing yet')}</p>`).join('')}<p class="hint">Set by the mission actions. The map shows the same.</p></div>`;
+  if (opCrit() || jmOn()) return `<div class="box"><h3>Objective markers</h3>${L.mk.map((m, i) => `<p class="sm"><b>${esc(opCrit() ? opMkName(i) : 'Objective ' + (i + 1))}:</b> ${esc(mksTxt(i) || 'nothing yet')}</p>`).join('')}<p class="hint">Set by the mission actions and on the map: tap a marker there.</p></div>`;
   return `<div class="box"><h3>Objective markers</h3><p class="hint">Set who holds each marker and its Crit Op state (secured, looted …). The 3D map colours the marker in that player's colour and labels it.</p>${L.mk.map((m, i) => mksRow(i)).join('')}</div>`;
 }
 document.addEventListener('change', e => {
