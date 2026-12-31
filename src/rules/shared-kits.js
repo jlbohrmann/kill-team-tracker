@@ -156,11 +156,11 @@ const isPsyk = (s, o) => {
   return !!t && (t.wp || []).concat((t.ab || []).map(x => [0, 0, 0, 0, 0, 0, x[1]])).some(x => /PSYCHIC/.test(x[6] || ''));
 };
 const isPsyW = w => !!w && ((w.x || []).includes('PSYCHIC') || !!(w.r || {}).psy);
-/* an operative with the key tpl takes the attack on another one nearby, without a ploy, once per Turning Point (Holy Defender): hooks react and click; also needs SWAP[n] */
-const guardSwap = (is, tpl, n, k, t) => ({
+/* an operative with the key tpl takes the attack on another one nearby, without a ploy, once per Turning Point (x.any: always, x.m 's' or 'f': only this kind of attack): hooks react and click; also needs SWAP[n] */
+const guardSwap = (is, tpl, n, k, t, x = {}) => ({
   react: a => {
     const s = D().ds;
-    return a.st === 'target' && !a.swap && is(s) && dOp(1) && isTeamOp(dOp(1)) && dOp(1).tpl !== tpl && opTpl(s, tpl) && onceTP(s, k) !== g().tp && !isBlastNow()
+    return a.st === 'target' && !a.swap && (!x.m || (x.m === 'f') === (D().mode === 'fight')) && is(s) && dOp(1) && isTeamOp(dOp(1)) && dOp(1).tpl !== tpl && opTpl(s, tpl) && (x.any || onceTP(s, k) !== g().tp) && !isBlastNow()
       ? [{ s, n, h: `<h3>${esc(pname(s))}: use ${esc(n)}?${nib(n, s)}</h3><p class="sm">${esc(t)}</p><div class="row"><button class="pri" data-a="f:${k}" data-s="${s}">Use ${esc(n)}</button></div>` }]
       : [];
   },

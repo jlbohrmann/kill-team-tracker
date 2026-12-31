@@ -160,6 +160,8 @@ function cls(v, h, leth) {
   if (v >= h) return leth && v >= leth ? 'c' : 'n';
   return 'f';
 }
+/* the rule that ignores one Normal Dmg dice in this attack (fx.ros); another one than Rosarius has its name in fx.rosN */
+const rosNm = () => dFx('rosN') || 'Rosarius';
 /* Firefight Ploys used in this attack (set by ployFx): trans, curse, sev, sho = 1, ros = [attacker, defender] ignores one Normal Dmg */
 const dFx = k => (D().fx || {})[k];
 /* Curse of Rot: this 3 of the enemy is no success and cannot be re-rolled */
@@ -303,7 +305,8 @@ function defPlan(A) {
     fsl = rVal(1, 'fsl'),
     seek = sk || frDoused(),
     L = [];
-  const n0 = 3 + nXdef();
+  const dd = d.mode === 'shoot' ? rVal(1, 'ddn') || 0 : 0,
+    n0 = 3 + nXdef() + dd;
   let n = n0;
   /* smoke: Piercing 2 and Piercing Crits 2 count as 1 */
   const thin = v => (smkOn() === 't' && v === 2 ? 1 : v),
@@ -315,7 +318,7 @@ function defPlan(A) {
     np = nXeno() ? 'Xenotech Shielding' : d.mode === 'shoot' ? hook1('noPrc') : '',
     low = pr0 > sig && rVal(1, 'prcm') ? 1 : 0,
     pr = np ? 0 : pr0 - sig - low;
-  if (n0 > 3) L.push(['Extra Defence', 'Defender collects 1 additional dice']);
+  if (n0 > 3) L.push([dd ? rName(1, 'ddn') : 'Extra Defence', 'Defender collects 1 additional dice']);
   if (thin(pc) < pc || (A.crit && thin(pk) < pk)) L.push(['Smoke Grenade', 'Piercing 2 counts as Piercing 1']);
   if (shl) L.push([rName(1, 'shl') || 'Shield', 'Piercing 1 counts as Piercing Crits 1']);
   if (pr0 && np) L.push([np, 'Piercing is ignored']);
@@ -351,6 +354,12 @@ function defPlan(A) {
         seek ? (sk ? 'Seek' : 'Seek (Doused token)') : r.seekl && c.cover === 'light' ? (fsl ? rName(1, 'fsl') : 'Seek Light') : 'Vantage',
         'Conceal target can be selected despite cover, but keeps its cover save',
       ]);
+  }
+  /* a rule that determines the cover save in another way (hook coverAs = [name, true | false]) */
+  const cvo = d.mode === 'shoot' && !far && hook1('coverAs');
+  if (cvo) {
+    covRaw = cvo[1];
+    L.push([cvo[0], covRaw ? 'the target has a cover save' : 'no cover save']);
   }
   if (covRaw) {
     if (rl(d.aw, 'sat') && abCamo()) L.push([rName(1, 'nosat') || 'Camo Cloak', 'Saturate is ignored']);
@@ -434,7 +443,7 @@ function resolveShot(A, ds, P) {
      With the same damage it blocks the critical successes, because some of them do more than damage (Blaze) */
   const dr = drRule(1),
     avg = (v, c) => (drOn(dr, v, c) ? v - (7 - dr[2]) / 6 : v),
-    igs = [O.ih && !(dOp(1) || {}).ihU && abIh(1), (dFx('ros') || [])[1] && 'Rosarius'].filter(Boolean),
+    igs = [O.ih && !(dOp(1) || {}).ihU && abIh(1), (dFx('ros') || [])[1] && rosNm()].filter(Boolean),
     ig = igs.length,
     shd = nOn(1, 'shd'),
     most = (c, n) => Math.max(c ? avg(cd, 1) : 0, n ? avg(nd) : 0);
@@ -819,10 +828,10 @@ function strikeDm(F, s, t) {
     fs = first && !s ? (dFx('sho') ? 1 : rVal(0, 'fs')) : 0,
     d1 = fs > 1 ? d0 + fs : fs ? Math.max(d0, Math.min(7, d0 + 1)) : d0,
     hf = first && d1 > 2 && (goryOn(o) ? 'Gory Tenacity' : rName(o, 'hf1')),
-    dm = (hf ? Math.max(2, Math.ceil(d1 / 2)) : d1) + (!s && t.k === 'c' ? +dFx('ven') || 0 : 0);
+    dm = (hf ? Math.max(2, Math.ceil(d1 / 2)) : d1) + (!s && t.k === 'c' ? +dFx('ven') || 0 : 0) + (t.k === 'c' && !F.log.some(x => x.s === s && x.k === 'c') ? +rVal(s, 'fc1') || 0 : 0);
   if (t.k === 'n' && dm > 0 && dkBruiser(F, o)) return { dm: 0, ih: bruName(o) };
   if (dm > 0 && nOn(o, 'shd') && !(F.shd && F.shd[o])) return { dm: 0, ih: 'Shielded' };
-  if (t.k === 'n' && dm > 0 && (dFx('ros') || [])[o] && !(F.ros && F.ros[o])) return { dm: 0, ih: 'Rosarius' };
+  if (t.k === 'n' && dm > 0 && (dFx('ros') || [])[o] && !(F.ros && F.ros[o])) return { dm: 0, ih: rosNm() };
   /* Talismanic Trophies and similar rules: one normal success inflicts 1 less */
   if (t.k === 'n' && dm > 0 && dm >= rVal(o, 'l1') && rVal(o, 'l1') && !F.log.some(x => x.s === s && x.k === 'n')) return { dm: dm - 1, l1: rName(o, 'l1') };
   if (dm > 0 && rVal(o, 'ls1') && first) return { dm: dm - 1, l1: rName(o, 'ls1') };
@@ -1112,7 +1121,7 @@ function onDiceClick(a, t) {
       const rem = [];
       t0.u = 1;
       if (ih) {
-        if (ih === 'Rosarius') (F.ros = F.ros || [0, 0])[o] = 1;
+        if (ih === rosNm()) (F.ros = F.ros || [0, 0])[o] = 1;
         else if (ih === bruName(o)) (F.bru = F.bru || [0, 0])[o] = 1;
         else if (ih === 'Shielded') (F.shd = F.shd || [0, 0])[o] = 1;
         else {
@@ -1236,7 +1245,9 @@ function onDiceClick(a, t) {
       if (x) x.u = 1;
       if (y) y.x.u = 1;
       if (tk0.k === 'n' && rVal(o, 'cnt1')) F.dmg[s]++;
-      F.log.push(x ? { s, k: x.k === 'c' ? 'bc' : 'bn', t: y ? `${b2 || 'Shield'}: a ${y.x.k === 'c' ? 'critical' : 'normal'} success is blocked, too.` : '' } : fNames()[s] + ' uses a success to block nothing.');
+      const rip = x && tk0.k === 'c' && rVal(s, 'rip') ? effDmg(s ? 'dw' : 'aw', o).cd : 0;
+      F.dmg[o] += rip;
+      F.log.push(x ? { s, k: x.k === 'c' ? 'bc' : 'bn', t: y ? `${b2 || 'Shield'}: a ${y.x.k === 'c' ? 'critical' : 'normal'} success is blocked, too.` : rip ? `${rName(s, 'rip')}: ${rip} damage.` : '' } : fNames()[s] + ' uses a success to block nothing.');
       fNext(bs);
       break;
     }

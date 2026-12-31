@@ -197,7 +197,8 @@ function abCherub() {
 function abSv() {
   const d = D(),
     O = dOpt(1);
-  return Math.max(2, (+d.sv || 4) - ((O.cvf && isT(d.ds, 'sanctifiers')) || rVal(1, 'sv') ? 1 : 0) - (nArm() ? 1 : 0) - (dkTakeCover() ? 1 : 0));
+  const L = rAll(1, 'sv').map(x => +x[1]);
+  return Math.max(2, (+d.sv || 4) - Math.max(O.cvf && isT(d.ds, 'sanctifiers') ? 1 : 0, ...L) - Math.min(0, ...L) - (nArm() ? 1 : 0) - (dkTakeCover() ? 1 : 0));
 }
 function frHardy() {
   const d = D();
@@ -244,7 +245,8 @@ function frTwice(a, k) {
   if (k === 'door') k = 'fgt';
   if (!/^(sht|fgt)$/.test(k)) return false;
   const n = x => a.acts.filter(y => sameAct(y[0], x)).length;
-  if (n(k) !== 1) return false;
+  if (n(k) > 1) return !!hook1('more', a, g().ops[a.s].find(x => x.id == a.id), k, n(k));
+  if (!n(k)) return false;
   const o = g().ops[a.s].find(x => x.id == a.id);
   if (k === 'fgt' && frFgt2(a, o)) return true;
   if (hook1('twice', a, o, k)) return true;

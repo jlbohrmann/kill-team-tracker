@@ -136,6 +136,7 @@ function uaPickHtml(a, o) {
        in an attack (dice/attack.js): target, atk, def, res (damage of a shot), roll, roll2 (all dice final), strike (damage of a fight)
    by  a = the attacker uses it, d = the player whose operative is attacked; without by: both
    out in res and strike the side that inflicts the damage uses it, otherwise the one that suffers it
+   'act target', 'act atk' ... = before or after an own action, or at this moment of an attack
    keep  1 = noted for the rest of the activation (fpOn(a, name), rules/shared-kits)
    m   s = only when shooting, f = only when fighting;   if(a, o) = reason against it, '' = possible
    A ploy that is not listed (teams entered by hand) can be used at any time in the Ploys tab.
@@ -174,7 +175,7 @@ function ployWhen(s, x) {
   if (!a) return w || 'During an activation';
   const o = actOp(),
     own = (a.ctrl != null ? a.ctrl : a.s) === s;
-  if (M.at === 'act' || M.at === 'start' || (M.at === 'act target' && !(a.atk && !a.atk.hand))) {
+  if (M.at === 'act' || M.at === 'start' || (/^act /.test(M.at) && !(a.atk && !a.atk.hand))) {
     if (!own || !isTeamOp(o)) return 'During the activation of your own operative';
     if (M.ca && (!a.ca || a.int)) return 'When your operative counteracts';
     if (M.at === 'start' && a.acts.length) return 'Only before its first action';

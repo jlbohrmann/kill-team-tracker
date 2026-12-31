@@ -7,6 +7,8 @@
 const RRHOW = { bal: 'one', cea: 'val', rel: 'any' };
 /* Firefight Ploys that re-roll attack dice: their key here, the kill team, condition */
 const RRPLOY = {};
+/* two teams with a ploy of the same name: the key is 'team:name' */
+const rrDef = (tm, n) => RRPLOY[tm + ':' + n] || RRPLOY[n];
 const rrSide = grp => (grp === 'a' ? 0 : 1);
 /* the player who rolls these dice and pays the CP: a third side is controlled by a player for single activations (G.act.ctrl), otherwise nobody pays */
 function rrPl(grp) {
@@ -82,9 +84,9 @@ function rrRules(grp) {
     tmRr(grp, add, side, s, o);
     if (grp === 'a')
       S.cfg.p[s].ploys
-        .filter(x => RRPLOY[x.n] && RRPLOY[x.n][1] === tm && (!RRPLOY[x.n][2] || RRPLOY[x.n][2](m)))
+        .filter(x => rrDef(tm, x.n) && rrDef(tm, x.n)[1] === tm && (!rrDef(tm, x.n)[2] || rrDef(tm, x.n)[2](m)))
         .forEach(x => {
-          const k = RRPLOY[x.n][0];
+          const k = rrDef(tm, x.n)[0];
           if (ru['a:' + k]) add(k, x.n, 'any', 'Firefight Ploy, already used for this roll.');
           else if (!ployWhy(s, x)) add(k, x.n, 'any', 'Firefight Ploy. ' + plx(s, x.n).dn, { cp: freeP(s, x) ? 0 : +x.c, id: x.id });
         });

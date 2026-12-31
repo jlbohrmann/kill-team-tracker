@@ -90,7 +90,7 @@ function opIncAsk(s, o) {
     }
     if (!T) return;
     /* the Tac Op is still secret: the question names everything that this team could have, not what it has */
-    const l = (TD[S.cfg.p[p].team] || { arch: ARCH }).arch.flatMap(a => PK().tac[a] || []).filter(x => OPST[x[0]] && fits(OPST[x[0]]) && !OPST[x[0]].inc.rev);
+    const l = (TD[S.cfg.p[p].team] ? archOf(p) : ARCH).flatMap(a => PK().tac[a] || []).filter(x => OPST[x[0]] && fits(OPST[x[0]]) && !OPST[x[0]].inc.rev);
     if (l.length) abPend('opr', p, '', `${o.name} is incapacitated.`, { op: o.id, l: l.map(x => x[0]) });
   });
 }
@@ -317,7 +317,7 @@ function opQs() {
   /* a Tac Op that is revealed with its first VP at the end of a Turning Point */
   if (tp > 1 && PK().tac)
     [0, 1].forEach(s => {
-      const l = (TD[S.cfg.p[s].team] || { arch: ARCH }).arch.flatMap(a => PK().tac[a] || []).filter(x => (OPST[x[0]] || {}).late);
+      const l = (TD[S.cfg.p[s].team] ? archOf(s) : ARCH).flatMap(a => PK().tac[a] || []).filter(x => (OPST[x[0]] || {}).late);
       if (opTac(s) && l.length && (!G.tacRev[s] || opAns(tp, 'late' + s) != null))
         L.push({
           k: 'late' + s,

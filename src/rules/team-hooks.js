@@ -10,7 +10,7 @@
    Activation: ask(a, o) = {w: reason, h: html, pre} a question before the next action (pre: even before the order);   foe(a, o) = buttons for the active operative of any team;
    ended(a, o) = an activation or counteraction ends;   dead(o, w, x) = [wounds left] of an operative that has no wounds left, if a rule keeps it in play (x = result of the shot or fight);   fdead(F, i) = 'y' or 'n': a rule decides whether side i is out of the fight;
    ordFix(a, o) = its order cannot be changed;   crOk(a, o, k) = this action is possible although an enemy operative is within its control range;   shtCr(a, o) = it can shoot although an enemy operative is within its control range;
-   actWhy(a, o, k) = reason against an action (k as in G.act.acts);   less(a, o, k, c) = [AP] of an action that costs another number;   twice(a, o, k) = it can be performed a second time;
+   actWhy(a, o, k) = reason against an action (k as in G.act.acts);   less(a, o, k, c) = [AP] of an action that costs another number;   twice(a, o, k) = it can be performed a second time;   more(a, o, k, n) = also after n times;
    did(a, o, k, x), undid(a, o, x) = an action was entered (x = its entry in G.act.acts) or taken back;   unact(a, o) = the activation is cancelled;   acted(o) = an activation is over;
    ua(a, o, k) = true if it performs this unique action;   uaT(a, o, k) = its possible targets;   tg(a, o, k, x) = text when x was selected;
    freed(a) = a free action that a rule has allowed is over (tmFree);   ploy(s, n, back, a, o) = a ploy is used or taken back;   ways(s, x), way(s, x, w, on) = further ways to use a ploy (rules/ploy-price);   freeP(s, x) = this ploy costs 0CP now;
@@ -30,6 +30,7 @@
    fought(F, A0, D0) = the damage of a fight was applied;   sealX(s, side) = name of a rule that works like Purity Seals, if it can be used now, sealDo(s, on) = true if it notes the use itself;
    eqNo(k, o, side) = the once per Turning Point equipment k (rules/equipment-dice) is not for this operative;   caAny(s, o) = text: this operative can counteract although it has a Conceal order;   caH(s) = box with something else to do instead of a counteraction;   caOrd(a, o) = condition for changing the order first when counteracting (text);
    wps(s, o) = further weapons right now, rows as in the datacard;   uas(s, o) = further unique actions right now: [[key, name]];
+   coverAs() = [name, true | false]: the cover save of the target is determined by another rule;   eqMore(i) = more options of equipment;
    silent(a, o, x) = the weapon x is Silent now;   heavy(a, o, x) = the Heavy weapon x allows another action now ('dash', 'rep');   mine(s, o) = 2 D3 for the Mines of player s, or 'no' if they ignore the operative o;
    pend(p, i), pendDo(p, button), pendNo(p) = question of a team in G.pend {k: 'tm'} */
 /* unique actions of a whole kill team, and all unique actions of an operative: [[key, name]] */

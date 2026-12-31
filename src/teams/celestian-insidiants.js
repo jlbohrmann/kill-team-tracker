@@ -88,7 +88,7 @@ addTeam('celestian-insidiants', {
     'Faith & Fury': { at: 'strike', by: 'a', m: 'f', out: 1, if: () => (critNow() ? '' : 'Only for a critical strike') },
     'Fervent Hate': { at: 'atk roll', if: () => (ciHate() ? '' : 'Not against IMPERIUM operatives') },
   },
-  XR: { 'Anti-PSYKER': 'Lethal 5+ against an operative with the keyword PSYKER.' },
+  XR: { 'Anti-PSYKER': 'Lethal 5+ against an operative with the keyword PSYKER. The weapons of the Novitiate Condemnor also have +1 to both Dmg stats against it.' },
   UACT: { cisu: [['cism', 'Spiritual Mentor']], cice: [['cinr', 'Nullifying Ritual']], cide: [['cish', 'Speak of Her Deeds']] },
   UAX: {
     cism: { why: a => (onceTP(a.s, 'cism') === g().tp ? 'only once per Turning Point' : ''), to: a => ownOps(a.s).filter(x => !ciI(x)), do: (a, o, x) => (onceDo(a.s, 'cism'), `${x.name}: ${ciUp(x)}`) },

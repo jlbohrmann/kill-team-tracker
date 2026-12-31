@@ -13,7 +13,7 @@ addTeam('spectre-squad', {
         ab: [['Issue Mission (0AP)', 'One expended operative visible to it (not the Vox-Relay Beacon) that has not used Elite Fieldcraft in this Turning Point can still interrupt with it. Then it cannot counteract in this Turning Point, and it cannot perform a second Reposition. Not within enemy control range.']],
       },
       {
-        k: 'spbe', n: 'Spectre Vox-Relay Beacon', apl: 1, mv: 0, sv: 5, w: 3, base: 25, must: 1, solo: 1, noKill: 1, wp: [],
+        k: 'spbe', n: 'Spectre Vox-Relay Beacon', apl: 1, mv: 0, sv: 5, w: 3, base: 25, must: 1, solo: 1, noKill: 1, noMed: 1, wp: [],
         ab: [
           ['Pre-Deploy', 'It can be set up outside of your drop zone, wholly within your territory and more than 2" from markers and equipment terrain.'],
           ['Expendable', 'It can only perform Signal, and it cannot counteract, retaliate, assist or contest markers. It is ignored for the Kill Op of your opponent, and for victory conditions and VP about operatives that escape, survive or are incapacitated. Operatives can move through it, and its control range can be ignored.'],

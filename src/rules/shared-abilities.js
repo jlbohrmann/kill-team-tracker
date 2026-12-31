@@ -1,14 +1,15 @@
 /* rules/shared-abilities: Abilities that several kill teams have: Medic!, remotely detonated markers, Haywire Mine, mission actions for 1 less AP, a second dice right after the first one of a Fight action */
 /* ---------- Medic!: asked before an incapacitated operative is removed ---------- */
 /* operative with the ability: { w wounds that remain, or d3: 1 = D3;   where it has another name: n, tok = its token and key in APE, r = where the other one has to be, to = where the Dash ends } */
+/* noAp: 1 = no change of the APL stats; noMed: 1 on a datacard = it cannot be saved */
 const MEDK = { dkmd: { w: 1 }, phhe: { d3: 1 }, hsmd: { w: 1 }, bbmd: { w: 1 } };
 const medK = o => (o && MEDK[o.tpl] && MEDK[o.tpl].tok) || 'medic';
 function medAsk(s, o) {
-  const m = s < 2 && !gbNpo(s) && isTeamOp(o) && !o.mdNo && !MEDK[o.tpl] && !isDrone(s, o) && ownOps(s).find(x => MEDK[x.tpl] && !tokUsed(x, medK(x)));
+  const m = s < 2 && !gbNpo(s) && isTeamOp(o) && !o.mdNo && !(tplOf(s, o) || {}).noMed && !MEDK[o.tpl] && !isDrone(s, o) && ownOps(s).find(x => MEDK[x.tpl] && !tokUsed(x, medK(x)));
   if (!m) return false;
   const M = MEDK[m.tpl],
     d = M.d3;
-  abPend('dkm', s, M.n || 'Medic!', `${o.name} would be incapacitated. Is it visible to and within ${M.r || '3"'} of ${m.name}${M.or || ''}, is neither of them within control range of an enemy operative, and was ${m.name} no target of this attack? Then it stays in play with ${d ? 'D3 wounds' : '1 wound'} and performs a free Dash into the control range of ${m.name}${M.to || ''}. Both have APL −1 until the end of their next activation.`, { op: o.id, by: m.id, d3: d });
+  abPend('dkm', s, M.n || 'Medic!', `${o.name} would be incapacitated. Is it visible to and within ${M.r || '3"'} of ${m.name}${M.or || ''}, is neither of them within control range of an enemy operative, and was ${m.name} no target of this attack? Then it stays in play with ${d ? 'D3 wounds' : M.w > 1 ? M.w + ' wounds' : '1 wound'} and performs a free Dash into the control range of ${m.name}${M.to || ''}. ${M.noAp ? '' : 'Both have APL −1 until the end of their next activation.'}`, { op: o.id, by: m.id, d3: d });
   return true;
 }
 function medDo(p, v) {
@@ -16,11 +17,10 @@ function medDo(p, v) {
     o = opAt(p.s, p.op),
     m = opAt(p.s, p.by),
     a = G.act,
-    n = p.d3 ? +v || d3() : 1;
+    n = p.d3 ? +v || d3() : MEDK[m.tpl].w || 1;
   Object.assign(o, { inc: false, w: n, mdTP: G.tp, iq: 0 });
   tokUse(m, medK(m));
-  apeAdd(o, medK(m));
-  apeAdd(m, medK(m));
+  if (!MEDK[m.tpl].noAp) [o, m].forEach(x => apeAdd(x, medK(m)));
   posMove(o);
   log(`${o.name}: ${p.n}, stays in play with ${n} wound${n > 1 ? 's' : ''}`);
   if (a && a.s === p.s && a.id == o.id && !a.int) {

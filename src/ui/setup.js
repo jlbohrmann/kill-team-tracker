@@ -1,7 +1,8 @@
 /* ui/setup: Setup screen and master render */
 /* ================= SETUP ================= */
 /* Tac Ops of archetypes that the kill team does not have cannot be selected. Without stored archetypes all of them can */
-const archOf = i => ((TD[S.cfg.p[i].team] || {}).arch || []);
+/* archF of a team: its archetypes depend on the selected operatives */
+const archOf = i => { const t = TD[S.cfg.p[i].team] || {}; return (t.archF ? t.archF(i) : t.arch) || []; };
 const tacFits = (i, n) => {
   const l = archOf(i),
     x = l.length && PK().tac && n && n !== '__c' && findTac(n);
