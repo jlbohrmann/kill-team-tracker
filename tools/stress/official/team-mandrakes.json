@@ -1,0 +1,123 @@
+{
+ "team": "mandrakes",
+ "source": "https://wahapedia.ru/kill-team3/kill-teams/mandrakes/",
+ "updated": "December 2026",
+ "size": 9,
+ "pick": [
+  [1, ["Mandrake Nightfiend"]],
+  [8, ["Mandrake Abyssal", "Mandrake Chooser of The Flesh", "Mandrake Dirgemaw", "Mandrake Shadeweaver", "Mandrake Warrior"]]
+ ],
+ "most": {"Mandrake Warrior": 99},
+ "tokens": [
+  "Shadow Passage Token",
+  "Haunting Focus Token",
+  "Shadow Portal Marker",
+  "Weave Darkness Marker",
+  "Oubliex Token",
+  "Pareidolic Projection Token",
+  "Shadow Glyph Token",
+  "Balefire Token",
+  "Soul Harvest Points (Values 1 & 2)",
+  "Soul Gem Token"
+ ],
+ "arch": ["Infiltration", "Recon"],
+ "fac": [
+  ["Soulstrike", ["apl", "dice", "weaponrule"]],
+  ["Shadow Passage", ["limit", "once_tp", "until"]],
+  ["Umbral Entities", ["ignore", "stat"]],
+  ["Within Shadow", ["marker"]]
+ ],
+ "ploys": [
+  ["Creeping Horror", "S", ["free", "limit", "once_tp"]],
+  ["Gloaming Shroud", "S", ["dice"]],
+  ["Blade in the Dark", "S", []],
+  ["Inescapable Nightmare", "S", ["dice", "reroll"]],
+  ["Slither Out of Sight", "F", ["order"]],
+  ["Soul Feast", "F", ["apl", "damage", "dice", "heal", "limit"]],
+  ["Nowhere to Hide", "F", ["limit", "until"]],
+  ["Shadow's Bite", "F", ["dice"]]
+ ],
+ "eq": [
+  ["Chain Snare", ["counteract", "limit"]],
+  ["Shadow Glyph", ["limit", "once_tp", "until"]],
+  ["Soul Gem", ["once_tp", "until", "weaponrule"]],
+  ["Bone Darts", ["once_tp"]]
+ ],
+ "xw": [["Bone dart", "R", 4, 3, 2, 4, "Range 6\", Rending, Silent"]],
+ "ops": [
+  {
+   "n": "Mandrake Nightfiend",
+   "apl": 2,
+   "mv": 7,
+   "sv": 5,
+   "w": 9,
+   "base": "28",
+   "wp": [["Baleblast", "R", 4, 3, 3, 4, "Soulstrike"], ["Huskblade", "M", 5, 3, 4, 6, "Lethal 5+, Shock"]],
+   "ab": [["Harrowing Whispers", ["apl", "limit"]], ["Oubliex", ["damage", "dice", "ignore"]]],
+   "act": []
+  },
+  {
+   "n": "Mandrake Abyssal",
+   "apl": 2,
+   "mv": 7,
+   "sv": 5,
+   "w": 8,
+   "base": "28",
+   "wp": [
+    ["Balesurge (blast)", "R", 5, 3, 3, 4, "Blast 2\", Soulstrike"],
+    ["Balesurge (burn)", "R", 5, 3, 3, 4, "Lethal 5+, Soulstrike"],
+    ["Glimmersteel blade", "M", 4, 3, 4, 5, "Lethal 5+"]
+   ],
+   "ab": [["Balefire", ["stat", "token", "weaponrule"]]],
+   "act": [["Wreathe in Balefire", "1AP", ["action", "limit", "near", "token", "until"]]]
+  },
+  {
+   "n": "Mandrake Chooser of The Flesh",
+   "apl": 2,
+   "mv": 7,
+   "sv": 5,
+   "w": 8,
+   "base": "28",
+   "wp": [["Baleblast", "R", 4, 3, 3, 4, "Soulstrike"], ["Baleblade", "M", 4, 3, 5, 6, "Brutal, Lethal 5+"]],
+   "ab": [["Soul Harvest", ["apl", "heal", "until"]], ["Part Collector", ["damage"]]],
+   "act": []
+  },
+  {
+   "n": "Mandrake Dirgemaw",
+   "apl": 2,
+   "mv": 7,
+   "sv": 5,
+   "w": 8,
+   "base": "28",
+   "wp": [
+    ["Baleblast", "R", 4, 3, 3, 4, "Soulstrike"],
+    ["Horrifying scream", "R", 5, 2, 2, 2, "Range 6\", Devastating 2, Seek Light, Stun, Soulstrike"],
+    ["Glimmersteel blade", "M", 4, 3, 4, 5, "Lethal 5+"]
+   ],
+   "ab": [["Haunting Focus", ["gambit", "limit", "token"]]],
+   "act": [["Pareidolic Projection", "1AP", ["action", "limit", "near", "stat", "until"]]]
+  },
+  {
+   "n": "Mandrake Shadeweaver",
+   "apl": 2,
+   "mv": 7,
+   "sv": 5,
+   "w": 8,
+   "base": "28",
+   "wp": [["Baleblast", "R", 4, 3, 3, 4, "Soulstrike"], ["Glimmersteel blade", "M", 4, 3, 4, 5, "Lethal 5+"]],
+   "ab": [["Shadow Portal", ["marker", "once_tp"]]],
+   "act": [["Weave Darkness", "1AP", ["action", "limit", "marker", "near"]]]
+  },
+  {
+   "n": "Mandrake Warrior",
+   "apl": 2,
+   "mv": 7,
+   "sv": 5,
+   "w": 8,
+   "base": "28",
+   "wp": [["Baleblast", "R", 4, 3, 3, 4, "Soulstrike"], ["Glimmersteel blade", "M", 4, 3, 4, 5, "Lethal 5+"]],
+   "ab": [["Shadow Warrior", ["stat"]]],
+   "act": []
+  }
+ ]
+}

@@ -6,18 +6,18 @@
              fp: 'atk' or 'act' Firefight Ploy used in this attack or activation, act: 1 not when counteracting, if(c), ask 'text' or ask(c) = box for what
              depends on distances (self: [keys] = never asked for these operatives), and fx what it does:
              wr { weapon rule: value }, hit, atk (max = highest Atk with it), dmg [normal, critical] more, less [from this Dmg, less normal, less critical],
-             noinj, nohit (changes of the Hit stat are ignored), only6 (of the enemy only results of 6 are critical), nc1 (one normal save if there is no cover save), fsl (Light terrain does not protect it with a Conceal order), rr [key, one | val | any], sv better Save, crit5, cov additional cover save (2: or a critical one instead), nosat, obs, noobs,
-             n2c so many normal successes become critical ones, f2s one fail becomes a normal success, c2n the critical successes of the attacker become normal ones (shooting, what they caused stays),
-             f1n one failed save becomes a normal one with no more than one rolled success, hf1 one dice of the enemy inflicts half damage (minimum 2), ls1 one success of the enemy inflicts 1 less damage, cnt1 each normal success that the enemy resolves in a fight inflicts 1 damage on the enemy, fan6 like fan, but only with a successful D6 (rules/operative-abilities: abFanat), noprc, prcm Piercing 1 lower, shl Piercing 1 as Piercing Crits 1, bl2 blocks cancel two successes, duel, bs block before the normal order,
-             l1 one normal success of the enemy inflicts 1 less damage in a fight, nohot the weapon loses Hot, drn [name, from this Normal Dmg, D6 needed, 'n'] 1 damage less on a D6, fs first strike of the attacker +1 (max. 7),
-             first the defender resolves first, once then none of its other successes, norr1 the enemy cannot re-roll attack dice with a result of 1, f2n one failed save becomes a normal one if any save is critical, fan strike before it is removed, dbl second strike at once, agn another dice right after the first one, dodge, noass; for the enemy: fhit, fatk, norr no re-rolls of its attack dice, norrd of any dice, f6 its attack dice with a 6 are re-rolled once; nosl the weapon loses Seek Light; noblk it cannot block in a fight, hol the attacker discards one success (not cumulative with obscured), noobd no success is discarded for an obscured target, cut1 each fail of the enemy inflicts 1 damage on the enemy in a fight, hdy critical successes of the enemy inflict Normal Dmg }, t text instead of the automatic one }
+             noinj, nohit (changes of the Hit stat are ignored), only6 (of the enemy only results of 6 are critical), nc1 (one normal save if there is no cover save), fsl (Light terrain does not protect it with a Conceal order), rr [key, one | val | any | every (all or none)], sv better Save (-1 = worse), ddn more defence dice, crit5, cov additional cover save (2: or a critical one instead), nosat, obs, noobs,
+             n2c so many normal successes become critical ones, f2s one fail becomes a normal success (2, 3 = only with so many fails, a second one is discarded), f2m so many fails become normal successes, noblast the weapon loses Blast, blast1 its Blast is 1" larger, ign6 so many D6 for each dice with damage: a 6 ignores it, once per attack (igT: another result, 5 = 5+), f2c with three successes a fail is discarded and a normal success becomes critical, no3 the enemy cannot retain results of 3, n3 one save of 3 counts (4: one of 4, 'any': one fail), d2c one normal save becomes critical, blk1 one save blocks like a better one (shooting), fwr { weapon rule: value } for the weapon of the enemy, nosho Shock has no effect on it, c2n the critical successes of the attacker become normal ones (shooting, what they caused stays),
+             f1n one failed save becomes a normal one with no more than one rolled success, hf1 one dice of the enemy inflicts half damage (minimum 2), ls1 one success of the enemy inflicts 1 less damage, rip a block with a critical success also inflicts the Critical Dmg, cnt1 each normal success that the enemy resolves in a fight inflicts 1 damage on the enemy, fan6 like fan, but only with a successful D6 (rules/operative-abilities: abFanat), noprc, prcm Piercing 1 lower, shl Piercing 1 as Piercing Crits 1, bl2 blocks cancel two successes, duel, bs block before the normal order,
+             l1 one normal success of the enemy inflicts 1 less damage (value: only from this Normal Dmg), nohot the weapon loses Hot, drn [name, from this Normal Dmg, D6 needed, 'n'] 1 damage less on a D6, fc1 the first critical strike +1 (fn1 normal one), as1 one defence dice is retained without rolling it, in addition to a cover save (2: as a critical success; asn with as1: so many normal ones), fs first strike of the attacker +1 (max. 7; 3 = +3 without a limit),
+             first the defender resolves first, once then none of its other successes, norr1 the enemy cannot re-roll attack dice with a result of 1, f2n one failed save becomes a normal one if any save is critical, fan strike before it is removed, dbl second strike at once ('c' = after its first critical strike), agn another dice right after the first one, dodge, noass; for the enemy: fhit, fatk, norr no re-rolls of its attack dice, norrd of any dice, f6 its attack dice with a 6 are re-rolled once (f6d: its defence dice); nosl the weapon loses Seek Light; noblk it cannot block in a fight (noblkE: the enemy cannot), hol the attacker discards one success (not cumulative with obscured), noobd no success is discarded for an obscured target, cut1 each fail of the enemy inflicts 1 damage on the enemy in a fight, hdy critical successes of the enemy inflict Normal Dmg }, t text instead of the automatic one }
              key: entries of the team with the same key share one box, kn = the name in it
-             per 'tp' | 'battle' | 'act' with k: used up as soon as such an attack begins;   vars [[value, label, fx, if(c)]] instead of fx: one of them is selected (or none), on(c, value) when the attack begins
+             per 'tp' | 'battle' | 'act' with k: used up as soon as such an attack begins (tp with x: so many times);   vars [[value, label, fx, if(c)]] instead of fx: one of them is selected (or none), on(c, value) when the attack begins
              Without its own entry in FREEFX the free mode takes fx from here; x = name of the variant there.
    gambits { k, n, op or if(s), tp [turning points], per 'tp' | 'battle', t text, lab, pick(s) = [[value, name, small text, info key]], do(s, v) }
              die: 3 | 6 = then this dice is rolled, or entered from real dice: do(s, v, r);   cost = CP
    btns    buttons in an activation: { k, n, op, if(a, o), t, lab, pick(a, o), do(a, o, v, s, r) = text, die, per 'act' | 'tp' | 'battle' | 'op' (operative, battle), foe: 1 on the enemy's operatives }
-   OPSQ    question with several operatives: name of the ploy that asks it (or key for opsAsk) : { t text, max or d3: 1 (up to D3), who 'foe' or own ones, if(s, o, p), do(s, o, p, v) = text; p = the question {max, did}, opts(s, o) = [[value, text]] a second question about each of them, v its answer }
+   OPSQ    question with several operatives: name of the ploy that asks it by itself (own: 1 = the hook ploy of the team asks), or key for opsAsk : { t text, max, d3: 1 (up to D3) or all: 1 (any number), who 'foe', 'any' or own ones, if(s, o, p), do(s, o, p, v) = text; p = the question {max, did}, opts(s, o) = [[value, text]] a second question about each of them, v its answer }
    hints   reminders in an activation: { n, op, if(a, o, s), t }; foe: 1 = shown while an enemy operative is active
    UAX     what a unique action does: key: { to(a, o) = operatives to choose from, do(a, o, x) = text, why(a, o) = reason against it, on(s, o) = condition for having it at all, near: 1 = also with an enemy operative within control range, again: 1 = several times in one activation } */
 /*         tog: 1 = the button is switched on and off for this activation (a[k]), without do; or tog: { on(a, o, s), set(a, o, s, v) } for something that lasts longer
@@ -43,7 +43,7 @@ const rFpKey = (side, n) => `p:${side}:${n}`;
 function rFits(e, c) {
   const G = g();
   if (!e.m.includes(c.shoot ? 's' : 'f') || !e.r.includes(c.side ? 'd' : 'a')) return false;
-  if (e.op && !(c.o && e.op.includes(c.o.tpl))) return false;
+  if (e.op && !(c.o && e.op.includes(c.o.tpl) && c.o.chas !== e.n)) return false;
   if (e.ploy && !ployOn(c.s, e.n)) return false;
   if (e.eq && !eqHas(c.s, e.n)) return false;
   if (e.act && !c.side && caNow()) return false;
@@ -51,7 +51,14 @@ function rFits(e, c) {
   if (e.fp === 'act' && !(!c.side && G.act && (G.act.fp || []).some(([s, n]) => s === c.s && n === e.n))) return false;
   if (e.per && !rNow(e, c.side) && usedUp(e, c.s, G && G.act, c.o || {})) return false;
   if (e.wp && !new RegExp(e.wp, 'i').test(c.w.n || '')) return false;
-  return !e.if || !!e.if(c);
+  if (!e.if) return true;
+  try {
+    return !!e.if(c);
+  } catch (x) {
+    /* no operative or target selected yet: a condition that looks at it is not met */
+    if (c.o && c.x) throw x;
+    return false;
+  }
 }
 /* the entries that apply to this side as far as the tracker can see; asked = with those that wait for their box */
 function rList(side, asked) {
@@ -96,20 +103,35 @@ function rNotes(side, o, w) {
     if (f.bl2) by.push('Each block cancels two successes');
     if (f.noass) by.push('Enemy operatives cannot assist');
     if (f.drn) by.push(`Normal Dmg of ${f.drn[1]} or more: 1 less on a D6 of ${f.drn[2]}+`);
-    if (f.fs) by.push('The first strike inflicts 1 more damage, up to 7');
+    if (f.fn1) by.push('The first normal strike inflicts 1 more damage');
+    if (f.as1) by.push(`One defence dice is a ${f.as1 > 1 ? 'critical' : 'normal'} success without rolling it`);
+    if (f.fc1) by.push('The first critical strike inflicts 1 more damage');
+    if (f.fs) by.push(f.fs > 1 ? `The first strike inflicts ${f.fs} more damage` : 'The first strike inflicts 1 more damage, up to 7');
     if (f.first) by.push('It resolves the first attack dice' + (f.once ? ', then none of its other ones' : ''));
     if (f.norr1) by.push('The enemy cannot re-roll attack dice with a result of 1');
-    if (f.f2s) by.push('One fail becomes a normal success');
+    if (f.f2s) by.push(f.f2s > 1 ? `With ${f.f2s === 2 ? 'two' : 'three'} or more fails, one is discarded and another one becomes a normal success` : 'One fail becomes a normal success');
+    if (f.fwr) by.push('The weapon of the enemy has ' + Object.entries(f.fwr).map(([k, v]) => rname(k, v)).join(' and '));
+    if (f.no3) by.push('Results of 3 are fails for the enemy');
+    if (f.n3) by.push(f.n3 === 'any' ? 'One failed save becomes a normal success' : `One defence dice with a ${f.n3 > 1 ? f.n3 : 3} is a normal success`);
+    if (f.ddn) by.push(`+${f.ddn} defence dice`);
+    if (f.blk1) by.push('One save blocks more: a normal one can block a critical success, a critical one two successes');
+    if (f.d2c) by.push('One normal save becomes critical');
+    if (f.f2c) by.push('With three or more successes, one fail is discarded and a normal success becomes critical');
+    if (f.ign6) by.push(`${f.ign6 > 1 ? f.ign6 + ' D6' : 'A D6'} for each attack dice that inflicts damage: a ${f.igT ? f.igT + '+' : 6} ignores the damage of one`);
+    if (f.nosho) by.push('Not affected by Shock');
     if (f.c2n) by.push('The critical successes of the attacker become normal ones');
     if (f.f1n) by.push('With no more than one rolled success, one failed save becomes a normal success');
     if (f.hf1) by.push('The first attack dice that inflicts damage is halved (rounding up, minimum 2)');
+    if (f.rip) by.push('A block with a critical success also inflicts Critical Dmg');
     if (f.cnt1) by.push('Each normal success that the enemy resolves inflicts 1 damage on the enemy operative');
     if (f.fan6) by.push('Incapacitated with successes left: a successful D6 allows one more strike');
     if (f.ls1) by.push('One success inflicts 1 less damage on it');
     if (f.f2n) by.push('With a critical save, one failed save becomes a normal success');
     if (f.l1) by.push('One normal success inflicts 1 less damage on it');
+    if (f.f6d) by.push('The enemy has re-rolled its results of 6 once');
     if (f.f6) by.push('The enemy has re-rolled its results of 6 once');
     if (f.noblk) by.push('It cannot block');
+    if (f.noblkE) by.push('The enemy cannot block');
     if (f.hol && !obsHit()) by.push('The attacker discards one normal success, or a critical one if there is none');
     if (f.noobd && obsHit()) by.push('No success is discarded because of the obscured target');
     if (f.cut1) by.push('Each fail of the enemy inflicts 1 damage on the enemy operative');
@@ -197,9 +219,10 @@ function onceDo(s, k) {
   G.once = G.once || [{}, {}];
   G.once[s][k] = G.tp;
 }
-const usedUp = (e, s, a, o) => (e.per === 'battle' ? !!onceTP(s, e.k) : e.per === 'tp' ? onceTP(s, e.k) === g().tp : e.per === 'op' ? !!(o.did || {})[e.k] : e.per === 'act' ? !!(a && (a.did || {})[e.k]) : false);
+const usedUp = (e, s, a, o) => (e.per === 'battle' ? !!onceTP(s, e.k) : e.per === 'tp' ? (e.x ? tpN(s, e.k) >= e.x : onceTP(s, e.k) === g().tp) : e.per === 'op' ? !!(o.did || {})[e.k] : e.per === 'act' ? !!(a && (a.did || {})[e.k]) : false);
 function useUp(e, s, a, o) {
-  if (e.per === 'battle' || e.per === 'tp') onceDo(s, e.k);
+  if (e.x) tpAdd(s, e.k);
+  else if (e.per === 'battle' || e.per === 'tp') onceDo(s, e.k);
   if (e.per === 'op') o.did = Object.assign({}, o.did, { [e.k]: 1 });
   if (e.per === 'act') a.did = Object.assign({}, a.did, { [e.k]: 1 });
 }
@@ -258,7 +281,7 @@ function rGambit(s) {
     .join('');
 }
 /* ---------- buttons and reminders in an activation ---------- */
-const btnOk = (e, s, a, o) => (e.foe || !e.op || e.op.includes(o.tpl)) && !usedUp(e, s, a, o) && (!e.if || e.if(a, o, s));
+const btnOk = (e, s, a, o) => (e.foe || !e.op || (e.op.includes(o.tpl) && o.chas !== e.n)) && !usedUp(e, s, a, o) && (!e.if || e.if(a, o, s));
 function btnHtml(e, s, a, o) {
   if (rqOn(e.k, s)) return rqHtml(e, s, 'abt', rqOn(e.k, s));
   const P = e.pick ? e.pick(a, o, s) : null,
@@ -274,8 +297,8 @@ function rActive(a, o) {
   const s = a.s,
     t = teamOf(s);
   if (!isTeamOp(o)) return '';
-  const grp = !a.ca && !a.int && !a.noGrp && !a.dir && grpA(s, o) ? `<p class="hint"><b>Group Activation:</b> ${a.grp ? 'the second one in succession, then it is the opponent\'s turn.' : `afterwards another ready ${esc(grpName(s, o.tpl))} is activated.`}</p>` : '';
-  const n = (HINT[t] || []).filter(e => !e.foe && (!e.op || e.op.includes(o.tpl)) && (!e.if || e.if(a, o, s))).map(e => `<b>${esc(e.n)}:</b> ${esc(rTxt(e.t, a, o))}`);
+  const grp = !a.ca && !a.int && !a.noGrp && !a.dir && grpA(s, o) ? `<p class="hint"><b>Group Activation:</b> ${a.grp ? 'the second one in succession, then it is the opponent\'s turn.' : `afterwards another ready ${esc(grpName(s, grpK(s, o)))} is activated.`}</p>` : '';
+  const n = (HINT[t] || []).filter(e => !e.foe && (!e.op || e.op.includes(o.tpl)) && (!e.if || e.if(a, o, s))).map(e => `<b>${esc(e.n)}:</b> ${esc(rTxt(e.t, a, o, s))}`);
   return (ABTN[t] || []).filter(e => !e.foe && btnOk(e, s, a, o)).map(e => btnHtml(e, s, a, o)).join('') + grp + (n.length ? `<ul class="sm rl hnt">${n.map(x => `<li>${x}</li>`).join('')}</ul>` : '');
 }
 const rFoe = (a, o) =>
@@ -285,7 +308,7 @@ const rFoe = (a, o) =>
       const P = x => (momOf(s, x.n) || {}).at === 'foe' && !spent(s, x) && !ployWhen(s, x),
         n = a.int || gbNpo(s) ? [] : (HINT[teamOf(s)] || []).filter(e => e.foe && (!e.if || e.if(a, o, s)));
       return (
-        (n.length ? `<ul class="sm rl hnt">${n.map(e => `<li><b>${esc(e.n)}:</b> ${esc(rTxt(e.t, a, o))}</li>`).join('')}</ul>` : '') +
+        (n.length ? `<ul class="sm rl hnt">${n.map(e => `<li><b>${esc(e.n)}:</b> ${esc(rTxt(e.t, a, o, s))}</li>`).join('')}</ul>` : '') +
         (ABTN[teamOf(s)] || []).filter(e => e.foe && btnOk(e, s, a, o)).map(e => btnHtml(e, s, a, o)).join('') +
         (!gbNpo(s) && S.cfg.p[s].ploys.some(x => x.t === 'F' && P(x)) ? `<div class="box" style="border-color:${col(s)}"><h3 style="color:${col(s)}">${esc(pname(s))}: Firefight Ploy possible now</h3>${ployBtns(s, 'F', P)}</div>` : '')
       );
@@ -386,7 +409,7 @@ const rdDie = (s, e) => ({
   },
 });
 /* more than four options of equipment: eqMore of a datacard */
-const eqMaxN = i => 4 + sum((S.cfg.p[i].roster || []).map(r => (((TD[S.cfg.p[i].team] || { ops: [] }).ops.find(o => o.k === r.tpl) || {}).eqMore || 0)));
+const eqMaxN = i => 4 + sum((S.cfg.p[i].roster || []).map(r => (((TD[S.cfg.p[i].team] || { ops: [] }).ops.find(o => o.k === r.tpl) || {}).eqMore || 0))) + (hook1('eqMore', i) || 0);
 /* tokens for something the whole kill team has: shown on its first operative; eqTok = equipment that is used up for this Turning Point */
 const teamTok = (s, o) => alive(s).find(isTeamOp) === o;
 const eqTok = (k, n, sym, col) => ({ k, n, t: 'Used in this Turning Point.', sym, col, on: 'own', used: 1, c: 'E', get: (s, o) => onceUsed(s, n) && teamTok(s, o) });
@@ -486,7 +509,7 @@ function xSel(i, k, n, L, tpl, info, inf) {
     : '';
 }
 /* ---------- a question with several operatives, one after the other: G.pend {k: 'tm', tq: 'ops', key, max, did [[id, text]]} ---------- */
-const opsAsk = (s, key, x) => abPend('tm', s, key, '', Object.assign({ tq: 'ops', key, did: [], max: OPSQ[teamOf(s)][key].max || 0 }, x));
+const opsAsk = (s, key, x) => abPend('tm', s, key, '', Object.assign({ tq: 'ops', key, did: [], max: OPSQ[teamOf(s)][key].max || (OPSQ[teamOf(s)][key].all ? 99 : 0) }, x));
 function opsHtml(p, i) {
   const E = OPSQ[teamOf(p.s)][p.key],
     b = (v, t, c) => `<button ${c ? `class="${c}"` : ''} data-a="f:pend" data-i="${i}" data-v="${v}">${t}</button>`,
@@ -494,8 +517,8 @@ function opsHtml(p, i) {
   if (!p.max) return `${h}<div class="d3b">${b('r', '🎲 Roll D3', 'pri')}<span class="sm mut">or real dice:</span>${[1, 2, 3].map(n => b(n, n, 'mini')).join('')}</div>`;
   const c = p.cur && g().ops.flat().find(x => x.id == p.cur);
   if (c) return `${h}<h4 class="ask">${esc(c.name)}: what does it do?</h4><div class="acts">${E.opts(p.s, c).map(([v, t]) => b(esc(v), esc(t))).join('')}</div>`;
-  const L = (E.who === 'foe' ? foeOps(p.s) : ownOps(p.s)).filter(o => !p.did.some(x => x[0] === o.id) && (!E.if || E.if(p.s, o, p)));
-  return `${h}<h4 class="ask">Which operatives? ${p.max - p.did.length} left</h4><div class="acts">${L.map(o => b(esc(o.id), `${esc(o.name)}<i>${ORDN[o.order]}</i>`)).join('') || '<span class="hint">Nobody to choose from.</span>'}</div><div class="row"><button ${p.did.length ? 'class="pri"' : ''} data-a="f:pendx" data-i="${i}">Done</button></div>`;
+  const L = (E.who === 'foe' ? foeOps(p.s) : E.who === 'any' ? foeOps(p.s).concat(ownOps(p.s)) : ownOps(p.s)).filter(o => !p.did.some(x => x[0] === o.id) && (!E.if || E.if(p.s, o, p)));
+  return `${h}<h4 class="ask">Which operatives?${E.all ? '' : ` ${p.max - p.did.length} left`}</h4><div class="acts">${L.map(o => b(esc(o.id), `${esc(o.name)}<i>${ORDN[o.order]}</i>`)).join('') || '<span class="hint">Nobody to choose from.</span>'}</div><div class="row"><button ${p.did.length ? 'class="pri"' : ''} data-a="f:pendx" data-i="${i}">Done</button></div>`;
 }
 /* the button was tapped; the question is already taken out of G.pend and comes back while something is left */
 function opsDo(p, v) {
@@ -524,7 +547,7 @@ function rRegister(slug, T) {
   if (T.rules)
     T.rules.forEach(e => {
       if (e.vars) {
-        if (!(e.n in (T.FREEFX || {}))) (RFREE[e.n] = RFREE[e.n] || {})[slug] = Object.fromEntries(e.vars.map(v => [v[1], [[e.m, e.r, v[2]]]]));
+        if (!(e.n in (T.FREEFX || {}))) (RFREE[e.n] = RFREE[e.n] || {})[slug] = Object.fromEntries(e.vars.map(v => [v[1], Object.keys(v[2]).length ? [[e.m, e.r, v[2]]] : 0]));
         return;
       }
       if (typeof e.fx === 'function' || !Object.keys(e.fx).length || (e.n in (T.FREEFX || {}))) return;
@@ -551,8 +574,8 @@ UACT.bbmd = [['mdk', 'Medikit']];
 UTX.mdk = 'One of your operatives within its control range regains up to 2D3 lost wounds, but not one that was saved by Medic! in this Turning Point. Not within control range of an enemy operative.';
 /* hooks that ask the lists */
 Object.entries({
-  rule: (side, o, k) => (rWr(side, k) || [0, 0])[1],
-  ruleWhy: (side, o, k) => (rWr(side, k) || [''])[0],
+  rule: (side, o, k) => (rWr(side, k) || [0, 0])[1] || (rAll(1 - side, 'fwr').find(x => x[1][k]) || [0, {}])[1][k],
+  ruleWhy: (side, o, k) => (rWr(side, k) || rAll(1 - side, 'fwr').find(x => x[1][k]) || [''])[0],
   notes: rNotes,
   options: rOptHtml,
   hit: side => (FRM ? [] : rHit(side)),
@@ -589,7 +612,7 @@ Object.entries({
     }
     const r = rName(s, 'dbl'),
       l = F.log[F.log.length - 1];
-    if (!r || (F.dbl || [])[s] || !l || l.s !== s || !/^[cn]$/.test(l.k)) return false;
+    if (!r || (F.dbl || [])[s] || !l || l.s !== s || !(rVal(s, 'dbl') === 'c' ? /^c$/ : /^[cn]$/).test(l.k)) return false;
     (F.dbl = F.dbl || [0, 0])[s] = 1;
     F.must = s;
     F.log.push(r + ': it strikes a second time at once.');
@@ -640,7 +663,8 @@ Object.entries({
   foe: rFoe,
   click: rClick,
   ploy: (s, n, back, a) => {
-    if (!back && (OPSQ[teamOf(s)] || {})[n]) opsAsk(s, n);
+    const q = (OPSQ[teamOf(s)] || {})[n];
+    if (!back && q && !q.own) opsAsk(s, n); // own: the team asks in its hook, with values of its own
     if (!a || !a.atk || rFp(s, n) !== 'atk') return;
     const f = (D().fx = D().fx || {}),
       k = rFpKey(a.s === s ? 0 : 1, n);

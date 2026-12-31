@@ -448,6 +448,8 @@ addTeam('death-korps', {
 /* The orders are tokens of the operatives (rules/tokens): aim, fix, dig, mov. G.dko = order that is being issued:
    {s: player, by: id of the operative that issues it, src: 'gam' gambit or 'ploy', k: order, ids: who receives it, one: Comm-Beads, vox: question of the Vox-operator} */
 const isDk = s => isT(s, 'death-korps');
+/* also with Death Korps operatives that Inquisitorial Agents have requisitioned: only the rules of their datacards */
+const dkIn = s => isDk(s) || isT(s, 'inquisitorial-agent');
 const DKO = { aim: 'Take Aim!', fix: 'Fix Bayonets!', dig: 'Dig In!', mov: 'Move! Move! Move!' };
 const dkOps = s => alive(s).filter(o => inKz(o) && isTeamOp(o));
 const dkHas = (o, k) => !!(o && (o.tok || {})[k]);
@@ -563,11 +565,13 @@ const dkRegr = s => ployOn(s, 'Regroup');
 const dkForce = s => {
   const F = g() && g().force;
   if (!F || F.s !== s) return null;
-  const l = ready(s).filter(o => (F.id ? o.id == F.id : o.tpl === F.tpl) && !hook1('pickWhy', s, o));
+  const l = ready(s).filter(o => (F.id ? o.id == F.id : grpK(s, o) === F.tpl) && !hook1('pickWhy', s, o));
   return l.length ? l : null;
 };
 const grpA = (s, o) => !!(tplOf(s, o) || {}).grpA;
-const grpName = (s, k) => ((tdOf(s) || { ops: [] }).ops.find(o => o.k === k) || { n: 'operative' }).n;
+/* grpG: several datacards form one group, with this name */
+const grpK = (s, o) => (tplOf(s, o) || {}).grpG || o.tpl;
+const grpName = (s, k) => ((tdOf(s) || { ops: [] }).ops.find(o => o.k === k) || { n: k }).n;
 const readyNow = s => dkForce(s) || ready(s);
 const forceHtml = s => {
   const F = g().force;
@@ -582,20 +586,20 @@ function dkNext(a, o) {
   G.force = null;
   if (a.ca || a.amb || !isTeamOp(o)) return false;
   if (a.dir) G.force = Object.assign({ s: a.s, id: a.dir }, a.dirN && { n: a.dirN, opt: 1 });
-  else if (grpA(a.s, o) && !o.inc && !was && !a.noGrp) G.force = { s: a.s, tpl: o.tpl };
+  else if (grpA(a.s, o) && !o.inc && !was && !a.noGrp) G.force = { s: a.s, tpl: grpK(a.s, o) };
   if (!dkForce(a.s)) G.force = null;
   return !!G.force;
 }
 function dkActHtml(a, o) {
   const s = a.s;
   let h = '';
-  if (!isDk(s) || !isTeamOp(o) || a.int) return h;
+  if (!dkIn(s) || !isTeamOp(o) || a.int) return h;
   if (!a.ca && o.tpl === 'dkco' && !(g().sic || [])[s] && !a.acts.length) {
     const L = ready(s).filter(x => x.id != o.id && inKz(x) && isTeamOp(x));
     if (L.length)
       h += `<div class="box"><h3>Directive${nib('Directive', s)}</h3><p class="sm">Select one ready operative visible to and within 6" of it. It is activated right after this one.</p><div class="acts">${L.map(x => `<button data-a="f:dir" data-id="${esc(x.id)}" class="${a.dir == x.id ? 'on' : ''}">${esc(x.name)}</button>`).join('')}</div></div>`;
   } else if (a.dir && opAt(s, a.dir)) h += `<p class="hint"><b>Directive:</b> ${esc(opAt(s, a.dir).name)} is activated next.</p>`;
-  if (!a.ca && o.tpl === 'dkve' && !a.acts.length && !a.vet)
+  if (isDk(s) && !a.ca && o.tpl === 'dkve' && !a.acts.length && !a.vet)
     h += `<div class="box"><h3>Veteran Guardsman${nib('Veteran Guardsman', s)}</h3><p class="sm">It can receive one Guardsman Order now.</p><div class="acts">${Object.entries(DKO).map(([k, n]) => `<button data-a="f:vet" data-k="${k}">${n}</button>`).join('')}</div></div>`;
   return h;
 }
@@ -608,7 +612,7 @@ function dkWpWhy(a, o, x) {
   if (/\bConcealed Position\b/.test(r) && (o.shB || a.acts.some((y, i) => y[0] === 'sht' && !(a.atk && a.atk.i === i)))) return 'only for the first Shoot action of the battle';
   return '';
 }
-const dkOn = side => !FRM && isDk(side ? D().ds : D().as) && !noFac(side);
+const dkOn = side => !FRM && dkIn(side ? D().ds : D().as) && !noFac(side);
 /* the target can retain cover saves */
 const dkCov = () => {
   const c = rvCover(condNow());
@@ -650,7 +654,7 @@ function dkNotes(side, o, w) {
   return Object.entries(by).map(([n, l]) => [n, l.join(', ')]);
 }
 function dkRr(grp, add, side, s, o) {
-  if (grp !== 'd' || !isDk(s) || !o) return;
+  if (grp !== 'd' || !dkIn(s) || !o) return;
   if (dkHas(o, 'dig') && dkCov()) add('dig', DKO.dig, 'val', 'Guardsman Order. Any defence dice of one result.');
   if (o.tpl === 'dkze') add('zeal', 'The Emperor Protects', 'any', 'Ability of the Zealot.');
 }

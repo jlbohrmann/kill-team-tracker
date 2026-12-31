@@ -52,7 +52,7 @@ function atkTargets() {
     a = G.act,
     t = a.atk,
     en = foeSides(a.s, a.ctrl),
-    sides = t && ((rl(D().aw, 'blast') && (t.st === 'more' || t.more)) || areaOn()) ? en.concat([0, 1, 2].filter(s => !en.includes(s))) : en;
+    sides = t && ((rl(D().aw, 'blast') && (t.st === 'more' || t.more)) || (atkTwinX() === 'Burn' && (t.st === 'more' || t.more)) || areaOn()) ? en.concat([0, 1, 2].filter(s => !en.includes(s))) : en;
   const only = hook1('only', a);
   if (only) return [[only[0], opAt(...only)]].filter(([, o]) => o && !(t && t.hit.includes(o.id)));
   return rvAmbOnly(sides.flatMap(s => (G.ops[s] || []).filter(o => inKz(o) && !(s === a.s && o.id == a.id) && !(t && t.hit.includes(o.id))).map(o => [s, o])));
@@ -145,7 +145,9 @@ function atkFlow() {
       continue;
     }
     if (t.st === 'strike') {
+      const sd = D().res.f.turn;
       onDiceClick('d-strike', { dataset: {}, quiet: 1 });
+      tmRun('struck', D().res.f, sd);
       t.st = 'fight';
       t.rx1 = {};
       continue;
@@ -175,8 +177,11 @@ function atkDefRoll() {
     P = defPlan(evalAtk(0, d.res.a));
   d.res.d = Array.from({ length: P.roll }, () => ({ v: d6(), fresh: 1 }));
 }
-/* Twin Torrent, Salvo: one more target of the player's choice, no secondary targets */
-const atkTwin = () => (D().aw.x || []).some(x => /^(Twin Torrent|Salvo)$/.test(x));
+/* Twin Torrent, Salvo: one more target of the player's choice, no secondary targets (a Salvo with Blast goes on like Blast). Spray, Burn: any number of targets */
+const TWINRE = /^(Twin Torrent|Salvo|Spray|Burn)$/;
+const atkTwinX = () => (rl(D().aw, 'blast') ? '' : (D().aw.x || []).find(x => TWINRE.test(x)) || '');
+const atkTwin = () => !!atkTwinX();
+const atkTwinN = () => (/^(Spray|Burn)$/.test(atkTwinX()) ? 99 : 2);
 /* damage was applied: next target, Hot, or the end of the action. Also called from the free dice helper */
 function atkApplied(dead) {
   const a = g() && g().act,
@@ -188,7 +193,7 @@ function atkApplied(dead) {
     if (dead) a.cr = null;
     return atkEnd();
   }
-  if (atkTwin() ? t.hit.length < 2 : detoOn() || skyOn() || rl(d.aw, 'blast') || (rl(d.aw, 'tor') && !torZero(d.aw))) t.st = 'more';
+  if (atkTwin() ? t.hit.length < atkTwinN() : detoOn() || skyOn() || rl(d.aw, 'blast') || (rl(d.aw, 'tor') && !torZero(d.aw))) t.st = 'more';
   else atkHot();
 }
 /* Hot applies to the weapon that was used */
@@ -337,7 +342,7 @@ function atkFxHtml() {
   if (f.subh) add('Subterranean Horror', D().ds);
   Object.keys(f).forEach(k => /^p:/.test(k) && add(k.slice(4), k[2] === '1' ? D().ds : D().as));
   Object.entries(f).forEach(([k, v]) => FXP[k] && add(k === 'over' ? overN(D().as) : FXP[k], k === 'oce' || k === 'over' || k === 'ven' ? D().as : D().ds, v > 0 && k !== 'oce' ? `D3 = ${v}, +${v} damage. ${fxD3(k, v)}` : ''));
-  (f.ros || []).forEach((x, i) => x && add('Rosarius', i ? D().ds : D().as));
+  (f.ros || []).forEach((x, i) => x && add(rosNm(), i ? D().ds : D().as));
   (G.act.sick || []).forEach(k => add('Sickening Resilience', k.s));
   return L.length ? `<ul class="sm rl">${L.join('')}</ul>` : '';
 }
@@ -363,7 +368,7 @@ function atkStage(t, d, fight) {
   }
   if (t.st === 'swap') return `<h4 class="ask">${esc(atkSwN())}: who takes the attack?</h4><p class="sm">${esc(SWAP[atkSwN()].t)} ${nm}.</p>${atkTgHtml(atkSwap().map(o => [d.ds, o]))}`;
   if (t.st === 'more')
-    return `<h4 class="ask">${atkTwin() ? (d.aw.x || []).find(x => /^(Twin|Salvo)/.test(x)) + ': shoot a second target?' : (detoOn() ? 'Detonate' : skyOn() ? 'Skytorch' : rl(d.aw, 'blast') ? 'Blast' : 'Torrent') + ': another operative hit?'}</h4><p class="sm">${esc(atkTwin() ? xrTxt((d.aw.x || []).find(x => /^(Twin|Salvo)/.test(x))) : skyOn() ? xrTxt('Skytorch') : detoOn() ? xrTxt('Detonate') : wrthOn() ? xrTxt('Wreathed') : rl(d.aw, 'blast') ? wrSay('blast', rl(d.aw, 'blast')) : wrSay('tor', rl(d.aw, 'tor')))}</p>${atkTgHtml(atkTargets())}<div class="row" style="margin-top:10px"><button class="pri" data-a="at-next">No other target</button></div>`;
+    return `<h4 class="ask">${atkTwin() ? atkTwinX() + (atkTwinN() > 2 ? ': shoot another target?' : ': shoot a second target?') : (detoOn() ? 'Detonate' : skyOn() ? 'Skytorch' : rl(d.aw, 'blast') ? 'Blast' : 'Torrent') + ': another operative hit?'}</h4><p class="sm">${esc(atkTwin() ? xrTxt(atkTwinX()) : skyOn() ? xrTxt('Skytorch') : detoOn() ? xrTxt('Detonate') : wrthOn() ? xrTxt('Wreathed') : rl(d.aw, 'blast') ? wrSay('blast', rl(d.aw, 'blast')) : wrSay('tor', rl(d.aw, 'tor')))}</p>${atkTgHtml(atkTargets())}<div class="row" style="margin-top:10px"><button class="pri" data-a="at-next">No other target</button></div>`;
   if (t.st === 'hot')
     return `<h4 class="ask">Hot: roll a D6 for ${esc(dOp(0).name)}</h4><p class="sm">Below ${t.hh}: it suffers twice the result as damage.</p><div class="d3b"><button class="pri" data-a="at-hot">🎲 Roll D6</button><span class="sm mut">or real dice:</span>${[1, 2, 3, 4, 5, 6].map(v => `<button class="mini" data-a="at-hot" data-v="${v}">${v}</button>`).join('')}</div>`;
   if (fight) {

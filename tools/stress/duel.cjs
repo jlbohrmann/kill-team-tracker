@@ -18,9 +18,9 @@ function roster(team, ops) {
     rest = team.ops.filter(o => !o.lead && o.must).concat(team.ops.filter(o => !o.lead && !o.must)),
     l = ops.slice(),
     fits = o => places(team, l) + Math.max(o.cnt || 1, 1) <= size,
-    add = o => l.push(...Array(o.cnt < 1 ? 2 : 1).fill(o.k));
+    add = o => l.push(...Array(o.cnt < 1 ? Math.min(2, o.most || 1) : 1).fill(o.k));
   if (lead.length && !l.some(k => lead.includes(k))) l.push(lead[0]);
-  rest.forEach(o => o.cnt < 1 && l.filter(k => k === o.k).length === 1 && l.push(o.k));
+  rest.forEach(o => o.cnt < 1 && o.most > 1 && l.filter(k => k === o.k).length === 1 && l.push(o.k));
   rest.forEach(o => !l.includes(o.k) && fits(o) && add(o));
   for (let more = true; more; ) {
     more = false;
@@ -50,7 +50,10 @@ function rosters(team) {
   return out;
 }
 /* a legal kill team: without the operatives that count as more or less than one selection */
-const legal = team => (team.cnt ? roster(Object.assign({}, team, { ops: team.ops.filter(o => !team.cnt[o.k]) }), []) : rosters(team)[0]);
+const legal = all => {
+  const team = Object.assign({}, all, { ops: all.ops.filter(o => !o.no) }); // no: only in the battle, or requisitioned from another kill team
+  return team.cnt ? roster(Object.assign({}, team, { ops: team.ops.filter(o => !team.cnt[o.k]) }), []) : rosters(team)[0];
+};
 /* x: {mode, att: {team, op, tactics, state}, def: {...}, w, dw (weapon rows), c, acts}; state = values of the operative in the game */
 function spec(x, dice) {
   const shoot = x.mode === 'shoot',
@@ -58,7 +61,7 @@ function spec(x, dice) {
       const row = isAtt ? x.w : x.dw,
         w = row ? R.weapon(row) : { n: '', x: [], r: {}, atk: 0, hit: 6, nd: 0, cd: 0 };
       return {
-        w, stat: me.op.w, injured: me.state.injured, save: +me.op.sv || parseInt(me.op.sv, 10), wounds: me.state.w, assist: ((x.c && x.c.assist) || [0, 0])[isAtt ? 0 : 1],
+        w, stat: me.op.w, injured: me.state.injured, save: +me.op.sv || parseInt(me.op.sv, 10), wounds: me.state.w, apl: me.op.apl, assist: ((x.c && x.c.assist) || [0, 0])[isAtt ? 0 : 1],
         ...alwaysOn({ team: me.team, op: me.op.k, ros: me.ros, att: isAtt, def: !isAtt, shoot, fight: !shoot, w, tactics: me.tactics || [], c: x.c || {}, acts: (isAtt && x.acts) || [], moved: isAtt && (x.acts || []).some(a => /^(chg|fb|rep)$/.test(a)), foeTok: foe.state.tok || {}, foeInjured: foe.state.injured, foeStat: foe.op.w, foeHurt: foe.state.hurt ?? foe.state.w < foe.op.w }),
       };
     };

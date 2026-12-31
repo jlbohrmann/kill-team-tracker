@@ -1,0 +1,148 @@
+{
+ "team": "gellerpox-infected",
+ "source": "https://wahapedia.ru/kill-team3/kill-teams/gellerpox-infected/",
+ "updated": "October 2026",
+ "size": 11,
+ "pick": [
+  [1, ["Vulgrar Thrice-Cursed"]],
+  [1, ["Bloatspawn"]],
+  [1, ["Fleshscreamer"]],
+  [1, ["Lumberghast"]],
+  [4, ["Glitchling"]],
+  [3, ["Mutant"]]
+ ],
+ "most": {"Glitchling": 4, "Mutant": 3},
+ "tokens": [],
+ "arch": ["Security", "Seek & Destroy"],
+ "fac": [
+  ["Techno-Curse", ["apl", "damage", "dice", "limit", "stat"]],
+  ["Mutoid Vermin", ["limit", "marker"]],
+  ["Nightmare Hulks", ["dice", "limit", "marker"]],
+  ["Revoltingly Resilient", ["damage", "dice"]]
+ ],
+ "ploys": [
+  ["Plagueridden Determination", "S", ["dice", "reroll"]],
+  ["Drawn to the Hum", "S", ["marker", "stat", "until"]],
+  ["Blessings of Infection", "S", ["dice"]],
+  ["Rust Emanations", "S", ["dice", "limit"]],
+  ["Revolting Technology", "F", ["until", "weaponrule"]],
+  ["Putrescent Demise", "F", ["damage"]],
+  ["Barge", "F", ["counteract"]],
+  ["Frightening Onslaught", "F", ["free"]]
+ ],
+ "eq": [["Mutoid Vermin", []], ["Mutated Symptoms", ["limit", "once_battle", "until"]], ["Polluted Stockpile", ["limit"]], ["Plague Bellows", ["dice"]]],
+ "xw": [],
+ "ops": [
+  {
+   "n": "Vulgrar Thrice-Cursed",
+   "apl": 2,
+   "mv": 5,
+   "sv": 5,
+   "w": 21,
+   "base": "40",
+   "wp": [
+    ["Pyregut (standard)", "R", 5, 2, 3, 3, "Range 6\", Saturate, Torrent 2\""],
+    ["Pyregut (deluge)", "R", 5, 2, 3, 3, "Range 4\", Saturate, Seek Light"],
+    ["Fleshmelded weapons", "M", 5, 3, 4, 5, "Engineered"]
+   ],
+   "ab": [["Nightmare Hulk", ["limit"]], ["Spread the Glorious Gifts", ["apl", "damage", "gambit", "limit", "marker", "once_battle", "token", "until"]], ["Engineered", ["stat"]]],
+   "act": []
+  },
+  {
+   "n": "Bloatspawn",
+   "apl": 2,
+   "mv": 5,
+   "sv": 5,
+   "w": 20,
+   "base": "40",
+   "wp": [
+    ["Mutant tentacles", "R", 5, 4, 3, 4, "Range 3\", Torrent 1\""],
+    ["Mutant claw & tentacles (slashing)", "M", 6, 4, 3, 4, ""],
+    ["Mutant claw & tentacles (swiping)", "M", 4, 4, 3, 4, "Swipe"]
+   ],
+   "ab": [["Nightmare Hulk", ["limit"]], ["Tentacled Grasp", ["counteract", "limit"]], ["Swipe", ["counteract", "free"]]],
+   "act": []
+  },
+  {
+   "n": "Fleshscreamer",
+   "apl": 2,
+   "mv": 5,
+   "sv": 5,
+   "w": 20,
+   "base": "40",
+   "wp": [["Mutant fist and cleaver (lopping blow)", "M", 1, 3, 8, 9, "Lethal 5+"], ["Mutant fist and cleaver (slashing)", "M", 5, 4, 5, 6, ""]],
+   "ab": [["Nightmare Hulk", ["limit"]], ["Horrifying Shrieking", ["apl", "marker"]]],
+   "act": []
+  },
+  {
+   "n": "Lumberghast",
+   "apl": 2,
+   "mv": 5,
+   "sv": 5,
+   "w": 20,
+   "base": "40",
+   "wp": [["Mutant claw", "M", 4, 4, 6, 7, "Brutal"]],
+   "ab": [["Nightmare Hulk", ["limit"]], ["Spiked Charger", ["damage"]]],
+   "act": []
+  },
+  {
+   "n": "Mutant",
+   "apl": 2,
+   "mv": 5,
+   "sv": 5,
+   "w": 7,
+   "base": "25",
+   "wp": [
+    ["Frag grenade", "R", 4, 4, 2, 4, "Range 6\", Blast 2\", Limited 1, Saturate"],
+    ["Heavy axe", "M", 3, 4, 4, 5, "Brutal"],
+    ["Improvised weapon", "M", 4, 4, 3, 4, "Ceaseless"]
+   ],
+   "ab": [["Group Activation", ["dice", "limit"]], ["Gellercaust Masks", ["dice"]]],
+   "act": []
+  },
+  {
+   "n": "Glitchling",
+   "apl": 2,
+   "mv": 6,
+   "sv": 6,
+   "w": 3,
+   "base": "25",
+   "wp": [["Diseased effluence", "R", 4, 4, 2, 2, "Range 6\""], ["Diseased nippers", "M", 3, 4, 1, 2, ""]],
+   "ab": [["Daemonic", ["ignore"]], ["Small", ["limit"]], ["Group Activation", ["dice", "limit"]]],
+   "act": []
+  },
+  {
+   "n": "Cursemite",
+   "apl": 2,
+   "mv": 6,
+   "sv": 6,
+   "w": 2,
+   "base": "25",
+   "wp": [["Bloodsucking proboscis", "M", 2, 4, 2, 3, "Rending, Feast"]],
+   "ab": [["Group Activation", ["dice", "limit"]], ["Feast", ["stat", "weaponrule"]]],
+   "act": []
+  },
+  {
+   "n": "Eyestinger Swarm",
+   "apl": 2,
+   "mv": 6,
+   "sv": 6,
+   "w": 2,
+   "base": "25",
+   "wp": [["Swarm", "R", 5, 6, 0, 0, "Range 6\", Stun"], ["Sting", "M", 5, 5, 1, 2, "Shock"]],
+   "ab": [["Group Activation", ["dice", "limit"]]],
+   "act": []
+  },
+  {
+   "n": "Sludge-Grub",
+   "apl": 2,
+   "mv": 4,
+   "sv": 6,
+   "w": 2,
+   "base": "25",
+   "wp": [["Acid spit", "R", 4, 4, 2, 2, "Range 6\", 1\" Devastating 1, Piercing 1"], ["Fanged maw", "M", 2, 4, 1, 3, ""]],
+   "ab": [["Group Activation", ["dice", "limit"]], ["Caustic Demise", ["damage"]]],
+   "act": []
+  }
+ ]
+}

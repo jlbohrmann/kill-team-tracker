@@ -4,14 +4,14 @@ const nNemG = () => nem() && !!g() && !!g().nm;
 function nNorm(s) {
   const C = nC(),
     td = TD[C.p[s].team];
-  return td && td.size ? td.size : C.nnorm[s] || 10;
+  return td && td.size ? tdSize(s) : C.nnorm[s] || 10;
 }
 /* most operatives this side may select (without the Nemesis), null = no limit known */
 function nCap(s) {
   if (!nem() || (s === 1 && njo())) return null;
   if (nemOn(s)) return NTAB[Math.max(5, Math.min(14, nNorm(s)))][['S', 'M', 'L'].indexOf(nemGet(s).sz)];
   const td = TD[nC().p[s].team];
-  return td && td.size ? td.size : null;
+  return td && td.size ? tdSize(s) : null;
 }
 const nFull = s => nCap(s) != null && nSel(s) >= nCap(s);
 const NSZN = { S: 'small', M: 'medium', L: 'large' };

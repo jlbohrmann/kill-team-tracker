@@ -36,7 +36,7 @@ const bad = [], errs = [], ok = (c, t) => { n++; if (!c) throw Error(t); }, same
         await p.click(F + `[data-a=pickteam][data-k="${t}"]`);
         ok((await ev('ofS().p.team')) === t && (await p.locator(F + '[data-a=radt]').count()) >= 2, t + ': not selectable in the free mode');
         /* fill the kill team, as in the setup */
-        const n = await ev(`(() => { const full = () => ofDo(() => [nSel(0), nCap(0) || TD[S.cfg.p[0].team].size]); for (let k = 0; k < 30 && full()[0] < full()[1]; k++) { const b = [...document.querySelectorAll('${F}[data-a=radt]')].find(b => !b.disabled && !b.dataset.d); if (!b) break; b.click(); } return full(); })()`);
+        const n = await ev(`(() => { const full = () => ofDo(() => [nSel(0), nCap(0) || TD[S.cfg.p[0].team].size]); for (let k = 0; k < 30 && full()[0] < full()[1]; k++) { const b = [...document.querySelectorAll('${F}[data-a=radt]')].find(b => !b.disabled && !b.dataset.d && ofDo(() => nSel(0) + selCnt(0, b.dataset.k) <= (nCap(0) || TD[S.cfg.p[0].team].size))); if (!b) break; b.click(); } return full(); })()`);
         ok(n[0] === n[1], `${t}: ${n[0]} of ${n[1]} selected`);
         ok(await p.locator(F + '.legal, ' + F + 'p:has-text("follows the team rules")').count(), t + ': no note about the selection rules');
         ok(await p.locator(F + '[data-k=ofc] .wt').count(), t + ': no datacards of the selection');
@@ -48,7 +48,8 @@ const bad = [], errs = [], ok = (c, t) => { n++; if (!c) throw Error(t); }, same
       await p.click('#p-ops [data-a=of-on][data-v="0"]'); ok(!(await p.locator(F).count()) && (await p.locator('#p-ops .opgrid').count()), 'no way back to the game');
     },
     async labels() {
-      same(await ev(`Object.keys(TEAM).filter(k => TD[k] && clsOf(k) === 'Legacy').sort()`), ['death-korps', 'hierotek-circle', 'legionary', 'phobos-strike-team', 'warpcoven'].concat(await ev(`['hearthkyn-salvager', 'wyrmblade', 'pathfinders', 'farstalker-kinband'].filter(k => TD[k])`)).sort(), 'legacy teams with stored data');
+      same(await ev(`Object.keys(TEAM).filter(k => TD[k] && clsOf(k) === 'Legacy').sort()`), ['blooded', 'corsair-voidscarred', 'death-korps', 'elucidian-starstrider', 'exaction-squad', 'farstalker-kinband', 'fellgor-ravager', 'gellerpox-infected', 'hand-of-the-archon', 'hearthkyn-salvager', 'hierotek-circle',
+        'hunter-clade', 'imperial-navy-breacher', 'kasrkin', 'kommandos', 'legionary', 'novitiates', 'pathfinders', 'phobos-strike-team', 'void-dancer-troupe', 'warpcoven', 'wyrmblade'], 'legacy teams with stored data');
       same(await ev(`CLASSIFIED.filter(k => !TEAM[k])`), [], 'unknown teams on the Classified list'); ok((await ev(`new Set(CLASSIFIED).size`)) === 28, 'number of Classified teams');
       ok((await ev(`clsOf('custom') + clsOf('')`)) === '', 'an own team has no label');
       await setup();
@@ -62,12 +63,14 @@ const bad = [], errs = [], ok = (c, t) => { n++; if (!c) throw Error(t); }, same
       await p.click('#setup [data-ss=p0] .tl[data-k="tl-0"] > summary [data-a=info]'); ok(/Legacy/.test(await p.textContent('#info-b')), 'label in the box of the team'); await ev('hideInfo()');
     },
     async others() {
+      await ev(`window.__k = TD.kasrkin; delete TD.kasrkin`); /* every official team has its data now: one without it, as a new team would be */
       await setup(); ok(!(await p.locator('#setup select[data-f=team]').count()), 'the drop-down is still there');
       await p.click('#setup [data-ss=p0] .tlo > summary'); const k = p.locator('#setup [data-ss=p0] .tlo [data-a=pickteam][data-k=kasrkin]'); ok(/Legacy/.test(await k.innerText()), 'label of a team without stored data'); await shot('teams-other', '#setup [data-ss=p0] .tlo');
       await k.click(); ok((await ev('S.cfg.p[0].team')) === 'kasrkin', 'team without stored data selected');
       await setup(); await p.click('#setup [data-ss=p0] .tlo > summary'); await p.click('#setup [data-ss=p0] [data-a=pickteam][data-k=custom]'); ok(await p.isVisible('#setup [data-f=custom]'), 'own team');
     },
     async filter() {
+      await ev(`window.__k = TD.kasrkin || window.__k; delete TD.kasrkin; window.__m = TD.mandrakes; delete TD.mandrakes`);
       const but = f => p.locator(`#setup [data-ss=p0] [data-a=tfil][data-v=${f}]`), shown = () => p.locator('#setup [data-ss=p0] .tlr').evaluateAll(l => l.filter(e => e.checkVisibility()).map(e => e.dataset.k)), cls = l => ev(`${JSON.stringify(l)}.map(clsOf).filter((x, i, a) => a.indexOf(x) === i)`);
       await ev(`FAVS = ['warpcoven', 'kasrkin', 'angel-of-death']`); await setup(); const all = await shown(); same(await but('Classified').getAttribute('aria-pressed'), 'false', 'a filter is on at the start');
       await but('Classified').scrollIntoViewIfNeeded(); const y = (await but('Classified').boundingBox()).y; await but('Classified').click(); await p.waitForTimeout(80); let l = await shown(); same(await cls(l), ['Classified'], 'only Classified'); same(l.length, await ev(`CLASSIFIED.filter(k => TD[k]).length`), 'all Classified teams with stored data');
@@ -80,6 +83,7 @@ const bad = [], errs = [], ok = (c, t) => { n++; if (!c) throw Error(t); }, same
       await setup(`S.cfg.p[0].team = ''`); same(await shown(), all, 'a new game shows all teams'); await but('fav').click(); await but('fav').click(); same(await shown(), all, 'a second tap shows all teams');
       await ev(`FAVS = []; render()`); await but('fav').click(); same(await shown(), [], 'no favourites'); ok(/No favourites yet/.test(await p.innerText('#setup [data-ss=p0] .tl')), 'hint without favourites'); await shot('filter-empty');
       await but('fav').click(); await ev(`FAVS = ['warpcoven']; render()`); await but('fav').click(); await but('Classified').click(); ok(/No team/.test(await p.innerText('#setup [data-ss=p0] .tl')), 'hint when no favourite fits');
+      await ev(`FAVS = []; TD.kasrkin = window.__k; TD.mandrakes = window.__m`);
     },
     async favourites() {
       await ev(`FAVS.length = 0`); await setup(); const star = (k, f = '') => p.locator(`#setup [data-ss=p0] [data-a=fav][data-k=${k}]${f}`); await star('scout-squad').scrollIntoViewIfNeeded();
@@ -99,7 +103,7 @@ const bad = [], errs = [], ok = (c, t) => { n++; if (!c) throw Error(t); }, same
     async data() {
       same(await ev(`(() => { const out = []; Object.entries(TD).forEach(([k, t]) => t.ops.forEach(o => (o.lo || []).forEach(x => {
         if (x.length > 2) out.push(k + '/' + o.n + ': more than two lists in one option');
-        x.forEach((l, n) => l.forEach(v => { const K = loKind(o.wp, v); if (!K) out.push(k + '/' + o.n + ': unknown ' + v); if (x[1] && K !== ['R', 'M'][n] && !(n && /M/.test(K))) out.push(k + '/' + o.n + ': ' + v + ' in the wrong list'); }));
+        x.forEach((l, n) => l.forEach(v => { const K = v === 'Shimmershield' ? 'R' : loKind(o.wp, v); /* no weapon, instead of the pistol */ if (k === 'ratlings' && o.multi) return; /* Bullgryn: gauntlet or maul, and one of two shields */ if (!K) out.push(k + '/' + o.n + ': unknown ' + v); if (x[1] && !K.includes(['R', 'M'][n])) out.push(k + '/' + o.n + ': ' + v + ' in the wrong list'); }));
       }))); return out; })()`), [], 'weapon options');
       /* every option can be selected with taps, and nothing else */
       same(await ev(`(() => { const out = []; Object.entries(TD).forEach(([k, t]) => t.ops.filter(o => o.lo).forEach(o => {

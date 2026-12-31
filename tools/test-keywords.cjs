@@ -33,8 +33,13 @@ const DATA = `(() => {
     t.eq.forEach(x => name(team + ' equipment', x[0], c, own));
     t.ops.forEach(o => o.ab.forEach(x => name(team + ' ability', x[0], c, own)));
   });
+  /* the weapon rules of each kill team, in a game with that team; every one has a text of its own in the dice helper */
+  Object.entries(TD).forEach(([team, t]) => new Set(t.ops.flatMap(o => o.wp.flatMap(w => w[6].split(', ')))).forEach(r => {
+    if (!r || r === 'Ritual') return; /* explained by the Bloodtaker's ability, checked above */
+    name(team + ' weapon rule', r, { teams: [team] }, new RegExp('^kw|^(xr|ta|tf)\\\\|' + team));
+    out.push([team + ' weapon rule without a text: ' + r, !/^Team rule, see/.test(xrTxt(r))]);
+  }));
   const wr = new Set();
-  Object.values(TD).forEach(t => t.ops.forEach(o => o.wp.forEach(w => w[6].split(', ').forEach(r => wr.add(r)))));
   Object.values(NPOD).forEach(d => d[9].forEach(w => w[6].split(', ').forEach(r => wr.add(r))));
   wr.delete('');
   wr.delete('Ritual'); /* explained by the Bloodtaker's ability, checked above */

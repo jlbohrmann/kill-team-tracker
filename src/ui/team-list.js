@@ -36,7 +36,7 @@ function teamSel(i) {
       return `<div class="tlw"><button class="tlr${on ? ' on' : ''}" data-a="pickteam" ${d} aria-pressed="${on}"><span class="tln">${esc(n)}${clsLine(k)}${info ? `<small>${esc(info)}</small>` : ''}</span></button>${k === 'custom' ? '' : `<button class="tlf${fav ? ' on' : ''}" data-a="fav" ${d} aria-pressed="${fav}" aria-label="Favourite: ${esc(n)}">${fav ? '★' : '☆'}</button>`}${t ? ib('su|tm|' + k, 'About ' + n) : ''}</div>`;
     },
     grp = l => l.map(([g, m]) => `<h4>${esc(g)}</h4><div class="tlg">${m.map(row).join('')}</div>`).join(''),
-    oth = 'Other teams (you enter the operatives yourself)',
+    oth = B.length ? 'Other teams (you enter the operatives yourself)' : 'A team of your own (you enter the operatives yourself)',
     none = !A.length && !B.length;
   /* favourites without stored data stand in the open: there are only a few of them */
   const other = tfOn('fav')

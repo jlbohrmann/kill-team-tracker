@@ -6,6 +6,8 @@ let GLN = null,
 const glBare = n => String(n).replace(/ \(\d?AP\)$/, '').replace(/ \(2x\)$/, '').replace(/^(Utility|Explosive): /, '');
 /* parts of the Sanguavitae rule and the doctrines are used by their own name */
 const GLSANG = ['Rejuvenate', 'Mania', 'Fury', 'Rake', 'Surge', 'Rage'];
+/* names of the weapon rules of a team that have their text in XR (dice/team-helpers) */
+const xrOf = t => [...new Set(t.ops.flatMap(o => o.wp.flatMap(w => w[6].split(', '))))].filter(n => n in XR);
 function glBuild() {
   GLN = {};
   const put = (n, k, x) => {
@@ -17,6 +19,9 @@ function glBuild() {
   Object.entries(TD).forEach(([team, t]) => {
     t.ploys.forEach(p => put(p[0], 'tp|' + team + '|' + p[0], { team }));
     t.fac.forEach((f, i) => put(f[0], f[0] === 'Chapter Tactics' ? 'cts' : 'tf|' + team + '|' + i, { team }));
+    const ab = t.ops.flatMap(o => o.ab.map(a => a[0]));
+    /* weapon rules of the team; an ability with the same name says more */
+    xrOf(t).forEach(n => ab.includes(n) || put(n, 'xr|' + team + '|' + n, { team }));
     t.eq.forEach(e => put(e[0], 'fe|' + team + '|' + e[0], { team }));
     const seen = {};
     t.ops.forEach((o, i) =>
@@ -76,7 +81,10 @@ function glBuild() {
     alt = f => L.filter(f).map(esR).join('|'),
     end = '(?![A-Za-zÄÖÜäöüß])';
   /* names of several words first, then the fixed keywords, then single words. Group 1 = name, last group = single word */
-  GLRE = new RegExp('\\b(' + alt(n => / /.test(n)) + ')' + end + '|' + KW.map(e => '\\b(' + e[1] + ')' + end).join('|') + '|\\b(' + alt(n => !/ /.test(n)) + ')' + end, 'g');
+  /* a name can also begin with an apostrophe (’Eavy Armour) */
+  const beg = '(?:\\b|(?=’))(',
+    more = n => /[ -]/.test(n);
+  GLRE = new RegExp(beg + alt(more) + ')' + end + '|' + KW.map(e => '\\b(' + e[1] + ')' + end).join('|') + '|' + beg + alt(n => !more(n)) + ')' + end, 'g');
 }
 /* names of all Crit Ops and Tac Ops of a pack */
 const packOps = pk => {
@@ -109,7 +117,7 @@ function glCtx(root, x) {
     const r = String(INFO_CUR).split('|');
     c.self = INFO_CUR;
     c.title = ($('info-t') || {}).textContent;
-    if (/^(tp|tf|ta|fe|dct|opt)$/.test(r[0])) c.teams = [r[1]];
+    if (/^(tp|tf|ta|fe|xr|dct|opt)$/.test(r[0])) c.teams = [r[1]];
     else if (/^(p|xfr|xdc|fx)$/.test(r[0]) && C.p[+r[1]]) c.teams = [C.p[+r[1]].team];
     else if (/^(ctx|cts|cdx|ch)$/.test(r[0])) c.teams = ['angel-of-death'];
     else if (r[0] === 'kw') c.teams = [{ sang: 'goremonger', gore: 'goremonger', bleed: 'goremonger', pois: ['plague-marines', 'raveners'].find(t => c.teams.includes(t)) || 'plague-marines', crush: 'raveners', deto: 'death-korps', concp: ['death-korps', 'tempestus-aquilons'].find(t => c.teams.includes(t)) || 'death-korps', salvo: 'tempestus-aquilons', nfrag: 'vespid-stingwings', nbomb: 'vespid-stingwings', nfall: 'vespid-stingwings', skyt: 'vespid-stingwings', tox: 'plague-marines', serm: 'sanctifiers', orat: 'sanctifiers', blaze: 'sanctifiers', dous: 'sanctifiers' }[r[1]]].concat(c.teams).filter(Boolean);
@@ -183,7 +191,7 @@ function nib(n, s) {
     x = (GLN[b] || []).find(y => !y.team || y.team === t) || (GLN[b] || [])[0];
   return e && !(/^=ctx/.test(e[0]) && x && x.team === t) ? ib(kwKey(e), n + ' explain') : x ? ib(x.k, n + ' explain') : '';
 }
-/* pop-ups of the names: tp ploy, tf faction rule, ta ability, cdx doctrine, na NPO ability, kz killzone rule, ms Joint Ops mission, wrs all weapon rules */
+/* pop-ups of the names: tp ploy, tf faction rule, ta ability, cdx doctrine, na NPO ability, kz killzone rule, ms Joint Ops mission, xr weapon rule of a team, wrs all weapon rules */
 function glInfo(r) {
   const ty = r[0],
     td = TD[r[1]],
@@ -200,6 +208,7 @@ function glInfo(r) {
     const w = td.ops.filter(x => x.ab.some(y => y[0] === a[0] && y[1] === a[1])).map(x => x.n);
     return { t: a[0], s: 'Operative ability · ' + team, h: `<p class="hint">${esc(w.join(', '))}</p><p>${esc(a[1])}</p>${srcLinks(r[1])}` };
   }
+  if (ty === 'xr') return XR[r[2]] ? { t: r[2], s: 'Weapon rule · ' + team, h: `<p>${esc(XR[r[2]])}</p>${srcLinks(r[1])}` } : null;
   if (ty === 'cdx') return CDX[r[1]] ? { t: r[1], s: 'Combat Doctrine · Angels of Death', h: `<p>${esc(chText('Combat Doctrine', r[1]))}</p>${srcLinks('angel-of-death')}` } : null;
   if (ty === 'na') {
     const d = NPOD[r[1]],
@@ -222,7 +231,9 @@ function glInfo(r) {
       t: 'Weapon rules',
       s: 'Weapon rule · Core Rules',
       h: `<dl class="idl">${KW.filter(e => /^Weapon rule/.test(e[3] || ''))
-        .map(e => `<dt>${esc(e[2])}</dt><dd>${esc(e[4])}</dd>`)
+        .map(e => [e[2], e[4]])
+        .concat(Object.keys(XR).filter(n => !KWEX.test(n)).map(n => [n, XR[n]]))
+        .map(e => `<dt>${esc(e[0])}</dt><dd>${esc(e[1])}</dd>`)
         .join('')}</dl>${srcLine(APX)}`,
     };
   return null;

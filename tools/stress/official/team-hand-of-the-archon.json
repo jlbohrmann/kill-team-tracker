@@ -1,0 +1,167 @@
+{
+ "team": "hand-of-the-archon",
+ "source": "https://wahapedia.ru/kill-team3/kill-teams/hand-of-the-archon/",
+ "updated": "October 2026",
+ "size": 9,
+ "pick": [
+  [1, ["Kabalite Archsybarite"]],
+  [8, ["Kabalite Agent", "Kabalite Crimson Duellist", "Kabalite Disciple of Yaelindra", "Kabalite Elixicant", "Kabalite Flayer", "Kabalite Gunner", "Kabalite Heavy Gunner", "Kabalite Skysplinter Assassin"]]
+ ],
+ "most": {"Kabalite Agent": 99},
+ "tokens": [
+  "Pain tokens (Values 1 & 2)",
+  "Omen token",
+  "Toxin Coating token",
+  "Brutal Display token",
+  "Hypex token",
+  "Refined Poison token",
+  "Poison token",
+  "Painbringer token",
+  "Sadistic Competition token"
+ ],
+ "arch": ["Recon", "Seek & Destroy"],
+ "fac": [
+  ["Power From Pain", ["counteract", "limit", "token"]],
+  ["Invigorations", ["apl", "counteract", "dice", "free", "heal", "reroll", "until"]],
+  ["Rifles", ["weaponrule"]]
+ ],
+ "ploys": [
+  ["Blade Artists", "S", ["weaponrule"]],
+  ["From Darkness, Death", "S", ["dice", "until"]],
+  ["Merciless Sadists", "S", ["weaponrule"]],
+  ["Denizens of Night", "S", ["dice", "reroll"]],
+  ["Cruel Deception", "F", []],
+  ["Heinous Arrogance", "F", []],
+  ["Devious Scheme", "F", ["cp", "limit", "zero_cp"]],
+  ["Prey On the Wounded", "F", ["dice", "reroll"]]
+ ],
+ "eq": [
+  ["Chain Snare", ["counteract", "limit"]],
+  ["Toxin Coating", ["until", "weaponrule"]],
+  ["Wicked Blades", ["stat"]],
+  ["Refined Poison", ["stat", "until"]]
+ ],
+ "xw": [],
+ "ops": [
+  {
+   "n": "Kabalite Archsybarite",
+   "apl": 2,
+   "mv": 7,
+   "sv": 4,
+   "w": 9,
+   "base": "25",
+   "wp": [
+    ["Blast pistol", "R", 4, 3, 3, 4, "Range 8\", Piercing 2"],
+    ["Splinter pistol", "R", 4, 3, 2, 4, "Range 8\", Lethal 5+"],
+    ["Splinter rifle", "R", 4, 3, 2, 4, "Lethal 5+"],
+    ["Agoniser", "M", 4, 3, 3, 5, "Brutal, Lethal 5+, Shock"],
+    ["Array of blades", "M", 3, 3, 3, 4, ""],
+    ["Power weapon", "M", 4, 3, 4, 6, "Lethal 5+"],
+    ["Venom blade", "M", 4, 3, 4, 5, "Lethal 4+"]
+   ],
+   "ab": [["Cunning", ["cp", "gambit", "ignore"]], ["Torturous Vision", ["limit", "token"]]],
+   "act": []
+  },
+  {
+   "n": "Kabalite Agent",
+   "apl": 2,
+   "mv": 7,
+   "sv": 4,
+   "w": 8,
+   "base": "25",
+   "wp": [["Splinter rifle", "R", 4, 3, 2, 4, "Lethal 5+"], ["Array of blades", "M", 3, 3, 3, 4, ""]],
+   "ab": [["Sadistic Competition", ["once_tp", "token"]]],
+   "act": []
+  },
+  {
+   "n": "Kabalite Crimson Duellist",
+   "apl": 2,
+   "mv": 7,
+   "sv": 4,
+   "w": 8,
+   "base": "25",
+   "wp": [["Splinter pistol", "R", 4, 3, 2, 4, "Range 8\", Lethal 5+"], ["Razorflail", "M", 4, 2, 4, 5, "Brutal, Tangle"]],
+   "ab": [["Brutal Display", ["limit", "marker", "once_tp", "until"]], ["Crimson Duellist", []], ["Tangle", ["dice"]]],
+   "act": []
+  },
+  {
+   "n": "Kabalite Disciple of Yaelindra",
+   "apl": 2,
+   "mv": 7,
+   "sv": 4,
+   "w": 8,
+   "base": "25",
+   "wp": [["Stinger pistol", "R", 4, 3, 3, 5, "Range 8\", Lethal 5+, Stinger"], ["Array of blades", "M", 3, 3, 3, 4, ""]],
+   "ab": [["Stinger", ["damage"]]],
+   "act": [["Torment Grenade", "1AP", ["action", "damage", "limit", "near", "stat", "token"]]]
+  },
+  {
+   "n": "Kabalite Elixicant",
+   "apl": 2,
+   "mv": 7,
+   "sv": 4,
+   "w": 8,
+   "base": "25",
+   "wp": [
+    ["Splinter rifle", "R", 4, 3, 2, 4, "Lethal 5+"],
+    ["Stim-needler", "R", 4, 3, 0, 0, "Range 3\", Lethal 3+, Stun"],
+    ["Array of blades", "M", 3, 3, 3, 4, ""]
+   ],
+   "ab": [["Combat Drugs", ["damage", "dice", "ignore", "token"]]],
+   "act": [["Administer Drug", "1AP", ["action", "heal", "limit", "near"]]]
+  },
+  {
+   "n": "Kabalite Flayer",
+   "apl": 2,
+   "mv": 7,
+   "sv": 4,
+   "w": 8,
+   "base": "25",
+   "wp": [["Pain sculptors", "M", 4, 3, 4, 5, "Ceaseless, Flay"]],
+   "ab": [["Insensible to Pain", ["damage"]], ["Flay", ["dice", "token"]]],
+   "act": []
+  },
+  {
+   "n": "Kabalite Gunner",
+   "apl": 2,
+   "mv": 7,
+   "sv": 4,
+   "w": 8,
+   "base": "25",
+   "wp": [["Blaster", "R", 4, 3, 4, 5, "Piercing 2"], ["Shredder", "R", 4, 3, 4, 5, "Rending, Torrent 2\""], ["Array of blades", "M", 3, 3, 3, 4, ""]],
+   "ab": [],
+   "act": []
+  },
+  {
+   "n": "Kabalite Heavy Gunner",
+   "apl": 2,
+   "mv": 7,
+   "sv": 4,
+   "w": 8,
+   "base": "25",
+   "wp": [
+    ["Dark lance", "R", 4, 3, 6, 7, "Heavy (Dash only), Piercing 2"],
+    ["Splinter cannon (focused)", "R", 5, 3, 3, 5, "Heavy (Dash only), Lethal 5+"],
+    ["Splinter cannon (sweeping)", "R", 4, 3, 3, 5, "Heavy (Dash only), Lethal 5+, Torrent 1\""],
+    ["Array of blades", "M", 3, 3, 3, 4, ""]
+   ],
+   "ab": [],
+   "act": []
+  },
+  {
+   "n": "Kabalite Skysplinter Assassin",
+   "apl": 2,
+   "mv": 7,
+   "sv": 4,
+   "w": 8,
+   "base": "25",
+   "wp": [
+    ["Razorwing", "R", 4, 4, 1, 2, "Saturate, Seek, Silent"],
+    ["Shardcarbine", "R", 4, 2, 2, 2, "Devastating 2, Lethal 5+"],
+    ["Array of blades", "M", 3, 3, 3, 4, ""]
+   ],
+   "ab": [["Merciless Hunter", ["limit"]], ["Omen", ["dice", "reroll"]]],
+   "act": [["Mark", "1AP", ["action", "dice", "limit", "near", "until", "weaponrule"]]]
+  }
+ ]
+}

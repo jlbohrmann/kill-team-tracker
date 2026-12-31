@@ -21,6 +21,15 @@ const skip = nm => ONLY && !new RegExp(ONLY).test(nm);
 const USE = arg('size') === 'all' ? Object.keys(SIZES) : (arg('size') || 'phone,pc').split(',');
 /* accepted exceptions: [kind, text in "where", reason] */
 const KNOWN = [
+  ['rule name without its text', 'Hunter in: ', 'part of Hunter Clade and Tactual Hunter, not the ability of the Ratling Hardbit'],
+  ['rule name without its text', 'Vanguard in: against one of your Vanguard', 'keyword of the Hunter Clade, not the ability of the Phobos Strike Team'],
+  ['rule name without its text', 'Assassin in: The Skysplinter Assassin', 'name of an operative of the Hand of the Archon, not the ability of the Brood Brothers'],
+  ['rule name without its text', 'Breach in: ', 'the action, named in lists and conditions; it opens its text where it can be used'],
+  ['rule name without its text', 'Mark in: Once per battle, when one of your Warriors', 'a mark of the Legionaries, not the token of the same name'],
+  ['rule name without its text', 'Melta Mine in: Melta Mine Marker', 'a button; the name beside its question opens the text'],
+  ['rule name without its text', 'Farstalker in: TP1: Game started', 'name of the kill team in the log'],
+  ['rule name without its text', 'Rifles have', 'the weapons of the Ratlings, not the rule of the Aeldari teams'],
+  ['rule name without its text', ' in: Abilities: ', 'its text stands right below'],
   ['rule name without its text', 'Farstalker in: Farstalker Kinband', 'name of the team, not its ploy Farstalker'],
   ['rule name without its text', 'Explosives in: Explosives Marker', 'marker of the Phobos Strike Team: its i opens its own text, not the action of the Brood Brothers with this name'],
   ['rule name without its text', 'Custom in: Custom Nemesis', 'the choice of an own Nemesis, not the rule of the Phobos Strike Team'],
@@ -296,7 +305,7 @@ const nap = p => p.evaluate(() => window.__ev('kwRun()'));
   const open = async size => {
     const [width, height] = SIZES[size], ctx = await br.newContext({ viewport: { width, height }, hasTouch: width < 900, isMobile: width < 900 }), p = await ctx.newPage();
     await p.route(/^https?:/, r => r.abort());
-    p.on('pageerror', e => errs.push(size + ': ' + e.message));
+    p.on('pageerror', e => errs.push(size + ': ' + e.message + (process.env.STACK ? e.stack.slice(0, 700) : '')));
     await p.addInitScript(() => { window.confirm = () => true; window.open = () => null; Element.prototype.scrollIntoView = () => {}; /* smooth scrolling would go on during the next screen */ });
     /* the maps are not checked here: leave out the drawing, it costs most of the time */
     if (!SCREENS && !SHOTS) await p.addInitScript(() => { for (const k of ['fill', 'stroke', 'fillRect', 'strokeRect', 'clearRect', 'fillText', 'strokeText', 'drawImage', 'putImageData']) CanvasRenderingContext2D.prototype[k] = () => {}; });

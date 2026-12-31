@@ -1,0 +1,217 @@
+{
+ "team": "imperial-navy-breacher",
+ "source": "https://wahapedia.ru/kill-team3/kill-teams/imperial-navy-breacher/",
+ "updated": "December 2026",
+ "size": 11,
+ "pick": [
+  [1, ["Navis Sergeant-At-Arms"]],
+  [
+   10,
+   [
+    "Navis Armsman",
+    "Navis Axejack",
+    "Navis C.A.T. Unit",
+    "Navis Endurant",
+    "Navis Gheistskull",
+    "Navis Grenadier",
+    "Navis Gunner",
+    "Navis Hatchcutter",
+    "Navis Surveyor",
+    "Navis Void-Jammer"
+   ]
+  ]
+ ],
+ "most": {"Navis Armsman": 99, "Navis Gunner": 2},
+ "tokens": [
+  "Emboldened token",
+  "Spot token",
+  "Attack Order marker",
+  "Demolition Charge token",
+  "Gheistskull Detonator token",
+  "Defence Order marker",
+  "Lock it Down token",
+  "Weld Shut marker",
+  "System Override Device token",
+  "Slugs token",
+  "Breach marker"
+ ],
+ "arch": ["Security", "Seek & Destroy"],
+ "fac": [["Void Armour", ["dice", "reroll", "weaponrule"]], ["Breach and Clear", ["once_tp"]]],
+ "ploys": [
+  ["Attack Order", "S", ["limit", "marker", "weaponrule"]],
+  ["Defence Order", "S", ["dice", "limit", "marker", "reroll"]],
+  ["Close Assault", "S", ["dice", "stat"]],
+  ["Brace for Counterattack", "S", ["damage"]],
+  ["Overwhelm Target", "F", ["apl", "until"]],
+  ["Blitz", "F", ["weaponrule"]],
+  ["Lock It Down", "F", ["apl", "marker", "until"]],
+  ["Deck Hand", "F", ["limit"]]
+ ],
+ "eq": [
+  ["Rebreathers", ["apl", "ignore"]],
+  ["Slugs", ["stat", "until", "weaponrule"]],
+  ["Combat Stimms", ["ignore"]],
+  ["System Override Device", ["once_tp"]]
+ ],
+ "xw": [],
+ "ops": [
+  {
+   "n": "Navis Sergeant-At-Arms",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 9,
+   "base": "25",
+   "wp": [
+    ["Bolt pistol", "R", 4, 4, 3, 4, "Range 8\""],
+    ["Heirloom autopistol", "R", 4, 3, 2, 4, "Range 8\", Lethal 5+"],
+    ["Navis shotgun (close range)", "R", 4, 3, 3, 3, "Range 6\""],
+    ["Navis shotgun (long range)", "R", 4, 5, 1, 2, ""],
+    ["Chainsword", "M", 4, 3, 4, 5, ""],
+    ["Navis hatchet", "M", 3, 4, 3, 4, ""],
+    ["Power weapon", "M", 4, 3, 4, 6, "Lethal 5+"]
+   ],
+   "ab": [["Command Breach", ["limit", "marker", "order", "zero_cp"]]],
+   "act": []
+  },
+  {
+   "n": "Navis Armsman",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 8,
+   "base": "25",
+   "wp": [
+    ["Navis shotgun (close range)", "R", 4, 3, 3, 3, "Range 6\""],
+    ["Navis shotgun (long range)", "R", 4, 5, 1, 2, ""],
+    ["Navis hatchet", "M", 3, 4, 3, 4, ""]
+   ],
+   "ab": [["Group Activation", ["dice", "ignore", "limit"]]],
+   "act": []
+  },
+  {
+   "n": "Navis Axejack",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 8,
+   "base": "25",
+   "wp": [["Autopistol", "R", 4, 4, 2, 3, "Range 8\""], ["Power weapon", "M", 4, 3, 4, 6, "Lethal 5+"]],
+   "ab": [["Emboldened", ["damage", "dice"]]],
+   "act": []
+  },
+  {
+   "n": "Navis C.A.T. Unit",
+   "apl": 2,
+   "mv": 8,
+   "sv": 5,
+   "w": 5,
+   "base": "25",
+   "wp": [],
+   "ab": [["Machine", ["apl", "limit", "marker", "order"]], ["Expendable", []]],
+   "act": [["Spot", "1AP", ["action", "dice", "limit", "near", "until", "weaponrule"]]]
+  },
+  {
+   "n": "Navis Endurant",
+   "apl": 2,
+   "mv": 4,
+   "sv": 2,
+   "w": 11,
+   "base": "28",
+   "wp": [
+    ["Navis heavy shotgun (close range)", "R", 4, 3, 3, 3, "Range 6\", Relentless"],
+    ["Navis heavy shotgun (long range)", "R", 4, 5, 1, 2, "Relentless"],
+    ["Shield bash", "M", 3, 4, 1, 2, "Brutal, Shield"]
+   ],
+   "ab": [["Breachwall", ["limit"]], ["Shield", ["dice"]], ["Disengage", []]],
+   "act": []
+  },
+  {
+   "n": "Navis Gheistskull",
+   "apl": 2,
+   "mv": 8,
+   "sv": 5,
+   "w": 5,
+   "base": "25",
+   "wp": [],
+   "ab": [["Machine", ["apl", "limit", "marker", "order"]], ["Expendable", []]],
+   "act": [["Boost", "1AP", ["action", "limit", "once_battle"]]]
+  },
+  {
+   "n": "Navis Grenadier",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 8,
+   "base": "25",
+   "wp": [
+    ["Demolition charge", "R", 4, 3, 4, 6, "Range 3\", Blast 2\", Heavy (Reposition only), Limited 1, Piercing 1, Saturate"],
+    ["Navis shotgun (close range)", "R", 4, 3, 3, 3, "Range 6\""],
+    ["Navis shotgun (long range)", "R", 4, 5, 1, 2, ""],
+    ["Navis hatchet", "M", 3, 4, 3, 4, ""]
+   ],
+   "ab": [["Grenadier", ["stat"]]],
+   "act": []
+  },
+  {
+   "n": "Navis Gunner",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 9,
+   "base": "28",
+   "wp": [
+    ["Meltagun", "R", 4, 4, 6, 3, "Range 6\", Devastating 4, Piercing 2"],
+    ["Navis las-volley (focused)", "R", 5, 4, 4, 5, "Heavy (Dash only), Rending"],
+    ["Navis las-volley (sweeping)", "R", 4, 4, 4, 5, "Heavy (Dash only), Rending, Torrent 1\""],
+    ["Plasma gun (standard)", "R", 4, 4, 4, 6, "Piercing 1"],
+    ["Plasma gun (supercharge)", "R", 4, 4, 5, 6, "Hot, Lethal 5+, Piercing 1"],
+    ["Gun butt", "M", 3, 4, 2, 3, ""]
+   ],
+   "ab": [],
+   "act": []
+  },
+  {
+   "n": "Navis Hatchcutter",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 8,
+   "base": "25",
+   "wp": [["Autopistol", "R", 4, 4, 2, 3, "Range 8\""], ["Chainfist", "M", 4, 4, 5, 6, "Brutal, Rending"]],
+   "ab": [],
+   "act": [["Weld Shut", "1AP", ["action", "limit", "near"]], ["Breach Point", "1AP", ["action", "limit", "marker", "near"]]]
+  },
+  {
+   "n": "Navis Surveyor",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 8,
+   "base": "25",
+   "wp": [
+    ["Navis shotgun (close range)", "R", 4, 3, 3, 3, "Range 6\""],
+    ["Navis shotgun (long range)", "R", 4, 5, 1, 2, ""],
+    ["Navis hatchet", "M", 3, 4, 3, 4, ""]
+   ],
+   "ab": [],
+   "act": [["Wayfind", "1AP", ["action", "apl", "limit", "marker", "near", "until"]], ["Remote Control", "1AP", ["action", "limit", "near"]]]
+  },
+  {
+   "n": "Navis Void-Jammer",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 8,
+   "base": "25",
+   "wp": [
+    ["Gheistskull detonator", "R", 4, 3, 3, 4, "Blast 1\", Lethal 4+, Limited 1, Silent, Stun, Detonate"],
+    ["Navis shotgun (close range)", "R", 4, 3, 3, 3, "Range 6\""],
+    ["Navis shotgun (long range)", "R", 4, 5, 1, 2, ""],
+    ["Navis hatchet", "M", 3, 4, 3, 4, ""]
+   ],
+   "ab": [["Detonate", ["dice", "limit"]]],
+   "act": [["Interference Pulse", "1AP", ["action", "apl", "limit", "near", "until"]]]
+  }
+ ]
+}

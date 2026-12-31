@@ -1,0 +1,214 @@
+{
+ "team": "blooded",
+ "source": "https://wahapedia.ru/kill-team3/kill-teams/blooded/",
+ "updated": "October 2026",
+ "size": 14,
+ "pick": [
+  [1, ["Traitor Chieftain"]],
+  [9, ["Traitor Brimstone Grenadier", "Traitor Butcher", "Traitor Commsman", "Traitor Corpseman", "Traitor Flenser", "Traitor Gunner", "Traitor Thug", "Traitor Trench Sweeper", "Traitor Trooper"]],
+  [4, ["Traitor Enforcer", "Traitor Ogryn", "Traitor Trooper"]]
+ ],
+ "most": {"Traitor Trooper": 99, "Traitor Gunner": 3},
+ "tokens": [
+  "Blooded Token",
+  "Blooded Icon Token",
+  "Enraged Stimm Token",
+  "A Name Whispered in Blood Token",
+  "Under The Gaze of The Gods Token",
+  "Fortified Stimm Token",
+  "Shielding Token",
+  "Diabolyk Bomb Token",
+  "Glory Kill Token"
+ ],
+ "arch": ["Infiltration", "Seek & Destroy"],
+ "fac": [["Blooded", ["dice", "gambit", "limit", "token", "until", "weaponrule"]]],
+ "ploys": [
+  ["Glory Kill", "S", ["token", "until", "weaponrule"]],
+  ["Reckless Aspirant", "S", ["token", "weaponrule"]],
+  ["Malevolent Grit", "S", ["dice", "reroll", "token"]],
+  ["Bitter Demise", "S", ["damage", "token"]],
+  ["Callous Disregard", "F", ["damage", "dice", "until"]],
+  ["Moment of Repute", "F", ["apl", "until"]],
+  ["Reward Earned", "F", ["token"]],
+  ["Dark Favour", "F", ["dice", "token", "weaponrule"]]
+ ],
+ "eq": [
+  ["Chaos Sigil", ["zero_cp"]],
+  ["Sinister Trophies", ["dice", "limit", "reroll", "token"]],
+  ["Symbols of Bloody Worship", ["damage", "heal"]],
+  ["Wicked Blades", ["stat"]]
+ ],
+ "xw": [],
+ "ops": [
+  {
+   "n": "Traitor Chieftain",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 8,
+   "base": "25",
+   "wp": [
+    ["Autopistol", "R", 4, 3, 2, 3, "Range 8\""],
+    ["Bolt pistol", "R", 4, 3, 3, 4, "Range 8\""],
+    ["Boltgun", "R", 4, 3, 3, 4, ""],
+    ["Laspistol", "R", 4, 3, 2, 3, "Range 8\""],
+    ["Plasma pistol (standard)", "R", 4, 3, 3, 5, "Range 8\", Piercing 1"],
+    ["Plasma pistol (supercharge)", "R", 4, 3, 4, 5, "Range 8\", Hot, Lethal 5+, Piercing 1"],
+    ["Bayonet", "M", 3, 3, 2, 3, ""],
+    ["Chainsword", "M", 4, 3, 4, 5, ""],
+    ["Improvised blade", "M", 4, 3, 2, 3, ""],
+    ["Power weapon", "M", 4, 3, 4, 6, "Lethal 5+"]
+   ],
+   "ab": [["Blooded Icon", ["heal", "once_tp", "token"]], ["Lead With Strength", ["token"]]],
+   "act": []
+  },
+  {
+   "n": "Traitor Brimstone Grenadier",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 7,
+   "base": "25",
+   "wp": [
+    ["Diabolyk bomb", "R", 4, 3, 4, 3, "Range 6\", Blast 2\", Devastating 2, Limited 1, Heavy (Reposition only), Piercing 1, Saturate"],
+    ["Lasgun", "R", 4, 4, 2, 3, ""],
+    ["Bayonet", "M", 3, 4, 2, 3, ""]
+   ],
+   "ab": [["Grenadier", ["stat"]], ["Explosive Demise", ["damage"]]],
+   "act": []
+  },
+  {
+   "n": "Traitor Butcher",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 8,
+   "base": "25",
+   "wp": [["Power weapon & cleaver", "M", 4, 3, 4, 6, "Ceaseless, Lethal 5+, Blood Offering"]],
+   "ab": [["Unholy Sustenance", ["heal"]], ["Blood Offering", ["dice", "token"]]],
+   "act": []
+  },
+  {
+   "n": "Traitor Commsman",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 7,
+   "base": "25",
+   "wp": [["Lasgun", "R", 4, 4, 2, 3, ""], ["Bayonet", "M", 3, 4, 2, 3, ""]],
+   "ab": [],
+   "act": [["Signal", "1AP", ["action", "apl", "limit", "near", "until"]], ["Sacrilegious Actuation", "1AP", ["action", "limit", "near", "token"]]]
+  },
+  {
+   "n": "Traitor Corpseman",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 7,
+   "base": "25",
+   "wp": [["Lasgun", "R", 4, 4, 2, 3, ""], ["Bayonet", "M", 3, 4, 2, 3, ""], ["Stimm needle", "M", 3, 5, 1, 4, "Lethal 5+"]],
+   "ab": [["Regular Dosage", []]],
+   "act": [["Stimms", "1AP", ["action", "limit", "near", "once_battle"]]]
+  },
+  {
+   "n": "Traitor Enforcer",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 9,
+   "base": "32",
+   "wp": [["Bolt pistol", "R", 4, 3, 3, 4, "Range 8\""], ["Power fist", "M", 4, 4, 5, 7, "Brutal"]],
+   "ab": [["Gruelling Disciplinarian", ["ignore", "until"]]],
+   "act": [["Enforce", "1AP", ["action", "free", "limit", "near"]]]
+  },
+  {
+   "n": "Traitor Flenser",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 7,
+   "base": "25",
+   "wp": [["Skinning blades", "M", 4, 3, 3, 4, "Ceaseless, Stalk"]],
+   "ab": [["Stalk", ["weaponrule"]], ["Wretched", ["dice"]]],
+   "act": []
+  },
+  {
+   "n": "Traitor Gunner",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 7,
+   "base": "25",
+   "wp": [
+    ["Flamer", "R", 4, 2, 3, 3, "Range 8\", Saturate, Torrent 2\""],
+    ["Grenade launcher (frag)", "R", 4, 4, 2, 4, "Blast 2\""],
+    ["Grenade launcher (krak)", "R", 4, 4, 4, 5, "Piercing 1"],
+    ["Meltagun", "R", 4, 4, 6, 3, "Range 6\", Devastating 4, Piercing 2"],
+    ["Plasma gun (standard)", "R", 4, 4, 4, 6, "Piercing 1"],
+    ["Plasma gun (supercharge)", "R", 4, 4, 5, 6, "Hot, Lethal 5+, Piercing 1"],
+    ["Bayonet", "M", 3, 4, 2, 3, ""]
+   ],
+   "ab": [],
+   "act": []
+  },
+  {
+   "n": "Traitor Ogryn",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 16,
+   "base": "40",
+   "wp": [["Power maul & mutant claw", "M", 4, 3, 5, 6, "Rending, Shock"]],
+   "ab": [["Avalanche of Muscle", ["damage"]], ["Chem-enhanced", ["apl", "ignore"]], ["Brute", ["dice", "limit"]], ["Slow-witted", ["marker"]]],
+   "act": []
+  },
+  {
+   "n": "Traitor Sharpshooter",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 7,
+   "base": "25",
+   "wp": [
+    ["Long-las (mobile)", "R", 4, 3, 3, 4, ""],
+    ["Long-las (stationary)", "R", 4, 2, 3, 3, "Devastating 1, Heavy (Dash only), Silent"],
+    ["Bayonet", "M", 3, 4, 2, 3, ""]
+   ],
+   "ab": [["Camo Cloak", ["dice"]], ["A Name Whispered In Blood", ["gambit", "token"]]],
+   "act": []
+  },
+  {
+   "n": "Traitor Thug",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 7,
+   "base": "25",
+   "wp": [["Heavy club", "M", 4, 3, 4, 4, "Brutal"]],
+   "ab": [["Tough", ["damage"]]],
+   "act": []
+  },
+  {
+   "n": "Traitor Trench Sweeper",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 9,
+   "base": "25",
+   "wp": [["Shotgun", "R", 4, 3, 3, 3, "Range 6\""], ["Bayonet & shield", "M", 3, 3, 2, 3, "Shield"]],
+   "ab": [["Shield", ["dice"]], ["Shielding", ["dice", "reroll", "stat", "until"]]],
+   "act": []
+  },
+  {
+   "n": "Traitor Trooper",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 7,
+   "base": "25",
+   "wp": [["Lasgun", "R", 4, 4, 2, 3, ""], ["Bayonet", "M", 3, 4, 2, 3, ""]],
+   "ab": [["Group Activation", ["dice", "limit"]]],
+   "act": []
+  }
+ ]
+}

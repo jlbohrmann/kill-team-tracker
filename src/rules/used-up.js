@@ -3,6 +3,7 @@
    k = lim  weapon n of the operative id with Limited x, counted in o.lim[n] for the battle
        eq   equipment n with a number of uses: G.eq[s][n] = uses left
        tp   faction equipment once per Turning Point: onceUsed() in rules/equipment-dice
+       bat  weapon n of faction equipment once per battle (G.once)
        per  rule n that some operatives can use once per Turning Point (G.once)
    The uses of an action are the 6th field of its entry in G.act.acts. */
 const limOf = x => +(/\bLimited (\d+)/.exec((x && x[6]) || '') || [0, 0])[1];
@@ -11,7 +12,7 @@ function useSet(u, back) {
     q = back ? -1 : 1;
   if (u.k === 'eq') G.eq[u.s][u.n] -= q;
   else if (u.k === 'tp') onceSet(u.s, u.n, !back);
-  else if (u.k === 'per') {
+  else if (u.k === 'per' || u.k === 'bat') {
     if (back) delete G.once[u.s][u.n];
     else onceDo(u.s, u.n);
   } else {
@@ -25,7 +26,7 @@ function useOf(s, o, x) {
   const q = x[7],
     G = g();
   if (!G) return null;
-  if (q) return !q.k ? null : { k: q.k, s, n: q.n, left: q.k === 'eq' ? (G.eq[s] || {})[q.n] || 0 : onceLeft(s, q.n) ? 1 : 0 };
+  if (q) return !q.k ? null : { k: q.k, s, n: q.n, left: q.k === 'eq' ? (G.eq[s] || {})[q.n] || 0 : q.k === 'per' ? (onceTP(s, q.n) === G.tp ? 0 : 1) : q.k === 'bat' ? (onceTP(s, q.n) ? 0 : 1) : onceLeft(s, q.n) ? 1 : 0 };
   const n = limOf(x);
   return n && o ? { k: 'lim', s, n: x[0], id: o.id, left: Math.max(0, n - ((o.lim || {})[x[0]] || 0)) } : null;
 }

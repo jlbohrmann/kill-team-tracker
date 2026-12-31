@@ -2,7 +2,7 @@
 /* One entry per rule. New rule = a new entry here and harmAsk(key, side with the rule, its operative) at its moment.
    A Firefight Ploy used when an operative is incapacitated (at: 'inc' in MOM, ui/activation) is found by its name.
    n, i  name and key of the full text (without i: the ploy n);   t = what it does, in one sentence
-   who   foe = enemy operatives of that side, other = every operative except the one with the rule, all = every operative
+   who   foe = enemy operatives of that side, other = every operative except the one with the rule, all = every operative, own = operatives of that side
    many  several operatives, one after the other, each with a dice of its own
    d, p  dice (3 = D3, 6 = D6) and what is added to the result: number, or function of the question; without d there are no dice
    dn    (p) = number of dice, without it one
@@ -21,6 +21,7 @@ const HARM = {
     t: 'The first operative that has the Mines marker within its control range suffers D3+3 damage. The marker is then removed.',
     who: 'all',
     d: 3,
+    dn: p => (hook1('mine', p.s) === 2 ? 2 : 1),
     p: 3,
     no: 'Cancel',
     off: p => g().eq[p.s].mines++,
@@ -60,7 +61,7 @@ function harmTok(s, o, k) {
 /* the operatives that can be hit, enemies first: [side, operative] */
 function harmL(p) {
   const w = HARM[p.h].who;
-  return foeSides(p.s)
+  return (w === 'own' ? [] : foeSides(p.s))
     .concat(w === 'foe' ? [] : p.s)
     .flatMap(s => g().ops[s].filter(o => inKz(o) && !(w === 'other' && s === p.s && o.id == p.op) && p.not != o.id).map(o => [s, o]));
 }
@@ -110,7 +111,7 @@ function mineHtml(a, o) {
   const x = a.acts[a.acts.length - 1];
   return x && /^(rep|dash|fb|chg|free)$/.test(x[0])
     ? [0, 1]
-        .filter(mineOn)
+        .filter(s => mineOn(s) && hook1('mine', s, o) !== 'no')
         .map(s => `<div class="row nwr" style="margin:8px 0"><button data-a="f:mine" data-s="${s}" data-id="${esc(o.id)}">Mines of ${esc(pname(s))} within control range of ${esc(o.name)}</button>${ib('eq|mines', 'Mines explain')}</div>`)
         .join('')
     : '';

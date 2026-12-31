@@ -71,7 +71,7 @@ function frRl(w, k) {
   if (s == null) return 0;
   const side = w === d.aw ? 0 : 1,
     o = dOp(side);
-  if (FRM) return fmWr(side, k);
+  if (FRM) return fmWr(side, k) || (rAll(1 - side, 'fwr').find(x => x[1][k]) || [0, {}])[1][k] || 0;
   {
     const v = tmRl(side, o, k, w);
     if (v) return v;
@@ -197,7 +197,8 @@ function abCherub() {
 function abSv() {
   const d = D(),
     O = dOpt(1);
-  return Math.max(2, (+d.sv || 4) - ((O.cvf && isT(d.ds, 'sanctifiers')) || rVal(1, 'sv') ? 1 : 0) - (nArm() ? 1 : 0) - (dkTakeCover() ? 1 : 0));
+  const L = rAll(1, 'sv').map(x => +x[1]);
+  return Math.max(2, (+d.sv || 4) - Math.max(O.cvf && isT(d.ds, 'sanctifiers') ? 1 : 0, ...L) - Math.min(0, ...L) - (nArm() ? 1 : 0) - (dkTakeCover() ? 1 : 0));
 }
 function frHardy() {
   const d = D();
@@ -213,7 +214,7 @@ function frDuel(s) {
 }
 function frResol(s) {
   const d = D();
-  return ctO(s ? d.ds : d.as, dOp(s), 'Resolute');
+  return ctO(s ? d.ds : d.as, dOp(s), 'Resolute') || !!rVal(s, 'nosho');
 }
 /* activation */
 function frApl(a, o) {
@@ -244,7 +245,8 @@ function frTwice(a, k) {
   if (k === 'door') k = 'fgt';
   if (!/^(sht|fgt)$/.test(k)) return false;
   const n = x => a.acts.filter(y => sameAct(y[0], x)).length;
-  if (n(k) !== 1) return false;
+  if (n(k) > 1) return !!hook1('more', a, g().ops[a.s].find(x => x.id == a.id), k, n(k));
+  if (!n(k)) return false;
   const o = g().ops[a.s].find(x => x.id == a.id);
   if (k === 'fgt' && frFgt2(a, o)) return true;
   if (hook1('twice', a, o, k)) return true;

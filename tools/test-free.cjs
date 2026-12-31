@@ -79,7 +79,7 @@ const bad = [], ok = (c, m) => { n++; if (!c) bad.push(m); };
             { r: { leth: 5 }, nd: 5, a: [5, 4, 4, 4, 4], b: [5, 4, 4, 4, 4], d: [1, 1, 4], c: { obs: true, injA: false, injD: false } },
             { r: {}, nd: 5, a: [4, 4, 4, 4, 4], b: [4, 4, 4, 4, 4], d: [1, 1, 4], c: { obs: false, injA: false, injD: false } },
             { r: { prc: 1 }, nd: 3, a: [4, 4, 4, 4, 1], b: [4, 4, 4, 4, 1], d: [5, 5, 5], c: { obs: false, injA: false, injD: false } },
-            { r: {}, nd: 3, a: [6, 4, 4, 4, 1], b: [6, 4, 4, 4, 1], d: [6, 1, 1], c: { obs: false, injA: false, injD: false } },
+            { r: { leth: 5 }, nd: 3, a: [6, 5, 4, 4, 1], b: [6, 5, 4, 4, 1], d: [6, 1, 1], c: { obs: false, injA: false, injD: false } },
           ];
           const set = x => {
             const W = () => ({ n: 'Test bolt', atk: 5, hit: 4, nd: x.nd, cd: 6, r: Object.assign({}, x.r), x: [] }), die = l => l.map(v => ({ v }));
@@ -91,9 +91,9 @@ const bad = [], ok = (c, m) => { n++; if (!c) bad.push(m); };
           const num1 = x => (set(x), freeDo(() => {
             const R = S.dice.res, o = [effHit(0).h, effHit(1).h, accOf(0).A, accOf(1).A, atkOf('aw'), atkOf('dw'), abSv(), nXdef(), ['a', mode === 'shoot' ? 'd' : 'b'].map(k => rrRules(k).map(x => x.k + x.n))];
             const A = evalAtk(0, R.a), B = mode === 'fight' && evalAtk(1, R.b);
-            o.push(A.C, A.N, A.F, A.rot, B && [B.C, B.N, B.F, B.rot], ['sho', 'sat', 'seek', 'seekl', 'blast', 'tor', 'bru'].map(k => [rl(S.dice.aw, k), rl(S.dice.dw, k)]), effDmg('aw', 1), effDmg('dw', 0), [0, 1].map(drRule), dOpt(0).ih, dOpt(1).ih);
-            if (mode === 'shoot') { const P = defPlan(A), X = resolveShot(A, R.d.slice(0, P.roll), P); o.push(P.n, P.cs, P.cc, P.own, [0, 1].map(s => ['robe', 'f6', 'norr1', 'fsl'].map(k => rVal(s, k))), X.dmg, X.CS, X.NS, dragOn(), nOn(1, 'shd')); }
-            else o.push([0, 1].map(s => [frDuel(s), frResol(s), frNoAss(s), goryOn(s), nBlock2(s), bsName(s), nOn(s, 'shd'), ['l1', 'ls1', 'hf1', 'first', 'fan', 'fan6', 'cnt1', 'dbl', 'agn', 'fs', 'dust', 'flare', 'robe', 'f6', 'norr1', 'noblk', 'cut1'].map(k => rVal(s, k)), abO(s, 'pers'), rvAcid(s)]), S.dice.fx);
+            o.push(A.C, A.N, A.F, A.rot, B && [B.C, B.N, B.F, B.rot], ['hot', 'sho', 'sat', 'seek', 'seekl', 'blast', 'tor', 'bru'].map(k => [rl(S.dice.aw, k), rl(S.dice.dw, k)]), effDmg('aw', 1), effDmg('dw', 0), [0, 1].map(drRule), dOpt(0).ih, dOpt(1).ih);
+            if (mode === 'shoot') { const P = defPlan(A), X = resolveShot(A, R.d.slice(0, P.roll), P); o.push(P.n, P.cs, P.cc, P.own, [0, 1].map(s => ['robe', 'f6', 'norr1', 'fsl', 'ign6', 'nzgs', 'f6d', 'n3'].map(k => rVal(s, k))), X.dmg, X.CS, X.NS, dragOn(), nOn(1, 'shd')); }
+            else o.push([0, 1].map(s => [frDuel(s), frResol(s), frNoAss(s), goryOn(s), nBlock2(s), bsName(s), nOn(s, 'shd'), ['l1', 'ls1', 'hf1', 'first', 'fan', 'fan6', 'cnt1', 'dbl', 'agn', 'fs', 'dust', 'flare', 'robe', 'f6', 'norr1', 'noblk', 'cut1', 'ign6', 'fn1', 'fc1', 'no3'].map(k => rVal(s, k)), abO(s, 'pers'), rvAcid(s)]), S.dice.fx);
             return JSON.stringify(o);
           }));
           const num = () => SIT.map(num1).join();

@@ -4,9 +4,12 @@
    the other dice of the same result (R.ru holds that result, the rule carries it as v). */
 /* R.rs = re-roll being chosen: { g: group of dice, k: rule, i: [marked dice] }. Works the same for attack dice (a), the defender's dice in a fight (b) and defence dice (d) */
 /* weapon rules that allow a re-roll */
+const RRCR = { id: 'cr', n: 'Command Re-roll', c: 1, t: 'F' };
 const RRHOW = { bal: 'one', cea: 'val', rel: 'any' };
 /* Firefight Ploys that re-roll attack dice: their key here, the kill team, condition */
 const RRPLOY = {};
+/* two teams with a ploy of the same name: the key is 'team:name' */
+const rrDef = (tm, n) => RRPLOY[tm + ':' + n] || RRPLOY[n];
 const rrSide = grp => (grp === 'a' ? 0 : 1);
 /* the player who rolls these dice and pays the CP: a third side is controlled by a player for single activations (G.act.ctrl), otherwise nobody pays */
 function rrPl(grp) {
@@ -82,11 +85,11 @@ function rrRules(grp) {
     tmRr(grp, add, side, s, o);
     if (grp === 'a')
       S.cfg.p[s].ploys
-        .filter(x => RRPLOY[x.n] && RRPLOY[x.n][1] === tm && (!RRPLOY[x.n][2] || RRPLOY[x.n][2](m)))
+        .filter(x => rrDef(tm, x.n) && rrDef(tm, x.n)[1] === tm && (!rrDef(tm, x.n)[2] || rrDef(tm, x.n)[2](m)))
         .forEach(x => {
-          const k = RRPLOY[x.n][0];
+          const k = rrDef(tm, x.n)[0];
           if (ru['a:' + k]) add(k, x.n, 'any', 'Firefight Ploy, already used for this roll.');
-          else if (!ployWhy(s, x)) add(k, x.n, 'any', 'Firefight Ploy. ' + plx(s, x.n).dn, { cp: freeP(s, x) ? 0 : +x.c, id: x.id });
+          else if (!ployWhy(s, x)) add(k, x.n, 'any', 'Firefight Ploy. ' + plx(s, x.n).dn, { cp: ployC(s, x), id: x.id });
         });
     if (grp === 'a' && m === 's' && o && o.ammoTP === G.tp && ammoWp(s, o, w)) add('ammo', 'Ammo Cache', 'one', 'It performed Ammo Resupply in this Turning Point.');
     if (tm && !TD[tm]) add('team', 'Rule of ' + tname(s), 'any', "This team's rules are not stored in the tracker. Check that the rule allows a re-roll.");
@@ -100,7 +103,7 @@ function rrRules(grp) {
   }
   if (!npo) {
     if (!G) add('cr', 'Command Re-roll', 'one', FRM ? 'Firefight Ploy, 1CP. CP are not counted in the free mode.' : 'Firefight Ploy, 1CP (no game is running, CP are not counted).');
-    else if (G.step === 'fire' && G.cp[pl] >= 1) add('cr', 'Command Re-roll', 'one', 'Firefight Ploy, any number of times per TP.', { cp: 1 });
+    else if (G.step === 'fire' && G.cp[pl] >= 1 + ployUp(pl, RRCR)) add('cr', 'Command Re-roll', 'one', 'Firefight Ploy, any number of times per TP.', { cp: 1 + ployUp(pl, RRCR) });
   }
   if (FRM) add('fre', 'Without a rule', 'any', 'For anything that is not listed.');
   return L;
@@ -138,6 +141,7 @@ function rrStart(grp, k, i) {
     fail = l.filter(({ x }) => rrCls(grp, x) === 'f').sort((p, q) => p.x.v - q.x.v);
   let m = i != null ? (r.how === 'val' ? l.filter(y => y.x.v === rrDice(grp)[i].v).map(y => y.i) : [i]) : fail.map(y => y.i);
   if (i == null && r.how === 'one') m = m.slice(0, 1);
+  if (r.how === 'every') m = l.map(y => y.i);
   if (i == null && r.how === 'val' && r.v) m = l.map(y => y.i);
   else if (i == null && r.how === 'val' && fail.length) {
     const n = v => fail.filter(y => y.x.v === v).length,
@@ -153,6 +157,7 @@ function rrTap(grp, i) {
     L = rrDice(grp),
     on = m.includes(i);
   if (!rrFits(grp, r, L[i])) return;
+  if (r.how === 'every') return;
   if (on) q.i = m.filter(j => j !== i);
   else if (r.how === 'one') q.i = [i];
   else if (r.how === 'any' || (m.length && L[m[0]].v === L[i].v)) q.i = m.concat(i);
@@ -167,7 +172,7 @@ function rrBar(grp) {
     n = q && q.i.length;
   if (!L || !rrDice(grp).some(x => rrOpen(grp, x))) return '';
   if (q)
-    return `<div class="rrb"><p class="sm"><b>${esc(q.r.n)}</b>: ${{ one: 'tap the dice to re-roll.', val: q.r.v ? `only dice showing ${q.r.v}.` : 'any dice of one result. Tap a marked dice to keep it.', any: 'tap all dice to re-roll.' }[q.r.how]}</p><button class="pri" data-a="d-rrgo" data-g="${grp}" ${n ? '' : 'disabled'}>Re-roll ${n || ''} dice${q.r.cp ? ` · ${q.r.cp}CP` : ''}</button><button data-a="d-rrx">Cancel</button></div>`;
+    return `<div class="rrb"><p class="sm"><b>${esc(q.r.n)}</b>: ${{ one: 'tap the dice to re-roll.', val: q.r.v ? `only dice showing ${q.r.v}.` : 'any dice of one result. Tap a marked dice to keep it.', every: 'all dice, not only some.', any: 'tap all dice to re-roll.' }[q.r.how]}</p><button class="pri" data-a="d-rrgo" data-g="${grp}" ${n ? '' : 'disabled'}>Re-roll ${n || ''} dice${q.r.cp ? ` · ${q.r.cp}CP` : ''}</button><button data-a="d-rrx">Cancel</button></div>`;
   if (L.length)
     return `<div class="rrb"><span class="sm mut">Re-roll:</span>${L.map(r => `<span class="nw"><button data-a="d-rrs" data-g="${grp}" data-k="${r.k}">${esc(r.n)}${r.cp != null ? ` · ${r.cp}CP` : ''}</button>${nib(r.n.split(/:| \(/)[0], s)}</span>`).join('')}</div>`;
   if (gbNpo(s)) return '';
@@ -180,7 +185,7 @@ function rrInfo(grp, i) {
   if (!rrOpen(grp, x)) return null;
   const s = rrPl(grp),
     L = rrRules(grp).filter(r => rrFits(grp, r, x));
-  const eff = { one: 'Re-rolls this dice', val: 'Re-rolls any dice showing ' + x.v, any: 'Re-rolls this dice and any others you mark next' };
+  const eff = { one: 'Re-rolls this dice', val: 'Re-rolls any dice showing ' + x.v, every: 'Re-rolls all of these dice', any: 'Re-rolls this dice and any others you mark next' };
   return {
     t: 'Re-roll the ' + x.v + ': which rule?',
     s: esc(pname(s)) + ' · ' + (grp === 'd' ? 'defence dice' : 'attack dice'),
@@ -206,7 +211,7 @@ function rrDo(grp, m, k) {
     G.cp[s]--;
     G.used[s].cr = (G.used[s].cr || 0) + 1;
   }
-  if (r.id && Object.values(RRPLOY).some(x => x[0] === k)) usePloy(s, r.id);
+  if (r.id && Object.values(RRPLOY).some(x => x[0] === k)) usePloy(s, r.id, '', 1);
   tmRun('rrDone', k, grp, s, dOp(rrSide(grp)));
   R.ru[grp + ':' + k] = r.how === 'val' ? l[0].v : 1;
   const old = l.map(y => y.v);
@@ -221,6 +226,7 @@ function rrDo(grp, m, k) {
     delete y.v0;
     y.fresh = 1;
   });
+  tmRun('rrGot', k, grp, s, l);
   if (G) log(pname(s) + ': ' + r.n + ', re-rolled ' + old.join(', ') + ' → ' + l.map(y => y.v).join(', '));
 }
 /* ---------- automatic conditions: whatever follows from the state of the selected operatives ---------- */

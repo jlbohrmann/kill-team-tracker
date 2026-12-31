@@ -11,7 +11,7 @@ const EQACT = {
     c: 1,
     eq: 'stun',
     own: ['aqgr', 'hsgr', 'xvli'],
-    per: { scwa: 'Adaptive Equipment' },
+    per: { scwa: 'Adaptive Equipment', krtr: 'Adaptive Equipment', iqst: 'Adaptive Equipment', kobo: 'Taktical Wot-notz' },
     uni: 1,
     i: 'eq|stun',
     t: 'One enemy operative visible to and within 6" of it, and each other operative within 1" of that one (friendly ones too), takes a stun test: D6, on a 3+ its APL is 1 lower until the end of its next activation. On a 2+ if it is a valid target.',
@@ -33,7 +33,7 @@ const EQACT = {
     c: 1,
     eq: 'smoke',
     own: ['aqgr', 'hsgr', 'xvli'],
-    per: { scwa: 'Adaptive Equipment' },
+    per: { scwa: 'Adaptive Equipment', krtr: 'Adaptive Equipment', iqst: 'Adaptive Equipment', kobo: 'Taktical Wot-notz' },
     uni: 1,
     i: 'eq|smoke',
     t: 'Place a Smoke Grenade marker within 6" of it, where it can see it. Smoke covers 1" around the marker and everything above it.',
@@ -167,6 +167,7 @@ function onTst(k, t, a) {
     T.cur = null;
     log(X.n + ', ' + tstSay(T, x));
     if (x[4]) X.set(s, o);
+    tmRun('tested', a, T.k, o, r);
   }
   return true;
 }

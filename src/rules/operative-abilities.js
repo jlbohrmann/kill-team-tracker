@@ -6,11 +6,12 @@ function uaInfo(k) {
   const n = Object.values(UACT).concat(Object.values(UACTT)).flat().find(x => x[0] === k);
   /* the kill teams that have it */
   const T = Object.keys(TD).filter(t => (UACTT[t] || []).concat(TD[t].ops.flatMap(o => UACT[o.k] || [])).some(x => x[0] === k));
-  return n ? { t: n[1], s: 'Unique action · 1AP', h: `<p>${esc(UTX[k])}</p>${T.length ? srcLine(...T) : ''}` } : null;
+  return n ? { t: n[1], s: `Unique action · ${k in UAC ? UAC[k] : 1}AP`, h: `<p>${esc(UTX[k])}</p>${T.length ? srcLine(...T) : ''}` } : null;
 }
 function uaWhy(a, o, k) {
   if (stopped(a, 'ua:' + k)) return STOP;
   if (lastWhy(a, 'ua:' + k)) return lastWhy(a, 'ua:' + k);
+  if (a.ca && !a.int && UAC[k] === 0) return 'only a 1AP action'; /* counteracting: a 0AP action is none */
   if (o.ug && !/^(bur|lun)$/.test(k)) return UGWHY;
   if (rvUaWhy(a, o, k)) return rvUaWhy(a, o, k);
   const tm = tmActWhy(a, o, 'ua:' + k);
@@ -128,8 +129,11 @@ const MIRK = { mira: ['Miracle', ' and can perform a free Dash or Fall Back (max
 /* operatives that ignore one normal success in a fight once per Turning Point: [name, token that notes it] */
 const BRUS = { dkbr: ['Bruiser', 'bruis'], bbag: ['Devoted', 'bbdev'] };
 const bruName = i => (BRUS[(dOp(i) || {}).tpl] || ['Bruiser'])[0];
-function abMir(o, nw) {
+/* x = the result of the shot (resolveShot) or the fight (D().res.f) that inflicts the damage, nothing for other damage */
+function abMir(o, nw, x) {
   if (nw > 0) return nw;
+  const h = hook1('dead', o, nw, x);
+  if (h) return h[0];
   if (MIRK[o.tpl] && !o.mir) {
     o.mir = 1;
     if (g().act) g().act.mirA = 1;
@@ -163,7 +167,7 @@ function abPendHtml() {
   if (p.k === 'ploy') {
     const x = S.cfg.p[p.s].ploys.find(y => y.n === p.n);
     return box(
-      `<h3 style="color:${col(p.s)}">${esc(pname(p.s))}: use ${esc(p.n)}?${ib('p|' + p.s + '|' + p.n, p.n + ' reveal')}</h3><p class="sm">${esc(p.txt)} ${esc((plx(p.s, p.n) || {}).k || '')}</p><div class="row"><button class="pri" data-a="ploy" data-s="${p.s}" data-id="${esc(x.id)}">Use for ${freeP(p.s, x) ? 0 : +x.c}CP</button>${no('Pass')}</div>`,
+      `<h3 style="color:${col(p.s)}">${esc(pname(p.s))}: use ${esc(p.n)}?${ib('p|' + p.s + '|' + p.n, p.n + ' reveal')}</h3><p class="sm">${esc(p.txt)} ${esc((plx(p.s, p.n) || {}).k || '')}</p><div class="row"><button class="pri" data-a="ploy" data-s="${p.s}" data-id="${esc(x.id)}">Use for ${ployC(p.s, x)}CP</button>${no('Pass')}</div>`,
     );
   }
   const b =
@@ -538,9 +542,9 @@ const fanName = s => rName(s, 'fan') || rName(s, 'fan6') || (abO(s, 'dkbr') ? 'B
 function abFanat(F, W, un) {
   if (F.fanatUsed) return null;
   for (const s of [0, 1]) {
-    if (W[s] - F.dmg[s] <= 0 && un(s) && W[1 - s] - F.dmg[1 - s] > 0 && (abO(s, 'pers') || abO(s, 'dkbr') || rName(s, 'fan'))) return s;
+    if (fGone(F, W, s) && un(s) && !fGone(F, W, 1 - s) && !hook1('fdead', F, s) && (abO(s, 'pers') || abO(s, 'dkbr') || rName(s, 'fan'))) return s;
     /* Cult Devotion: a D6 decides; with a normal success only a normal one can strike */
-    if (W[s] - F.dmg[s] <= 0 && un(s) && W[1 - s] - F.dmg[1 - s] > 0 && rName(s, 'fan6')) {
+    if (fGone(F, W, s) && un(s) && !fGone(F, W, 1 - s) && !hook1('fdead', F, s) && rName(s, 'fan6')) {
       const r = d6(),
         k = cls(r, effHit(s).h, rl(s ? D().dw : D().aw, 'leth'));
       if (k === 'n') F.tok[s].forEach(t => t.k === 'c' && (t.u = 1));

@@ -18,6 +18,9 @@ function freeP(s, x) {
   if (free0(s).includes(x.n) || hook1('freeP', s, x)) return 'fr';
   return x.t === 'S' && G.tp === 1 && G.step === 'gambit' && G.freeP && G.freeP[s] ? 'sc' : '';
 }
+/* additional CP that a rule of the opponent demands for this ploy (hook ployUp), and what it costs now */
+const ployUp = (s, x) => (g() ? hook1('ployUp', s, x) || 0 : 0);
+const ployC = (s, x) => (freeP(s, x) ? 0 : +x.c || 0) + ployUp(s, x);
 /* Abilities that let a player use a ploy in another way than for its price at its normal moment. Each way gets a button of its own:
    {k: ability, v: selection that comes with it, n: text of the button, c: CP}. What the tracker cannot see (positions) is part of the text. */
 function ployWays(s, x) {

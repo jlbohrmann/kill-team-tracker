@@ -1,0 +1,267 @@
+{
+ "team": "inquisitorial-agent",
+ "source": "https://wahapedia.ru/kill-team3/kill-teams/inquisitorial-agent/",
+ "updated": "December 2026",
+ "size": 12,
+ "pick": [
+  [1, ["Interrogator Agent"]],
+  [1, ["Tome-Skull"]],
+  [10, ["Autosavant Agent", "Questkeeper Agent", "Death World Veteran Agent", "Enlightener Agent", "Hexorcist Agent", "Mystic Agent", "Penal Legionnaire Agent", "Pistolier Agent", "Requisitioned Gun Servitor"]]
+ ],
+ "most": {"Requisitioned Gun Servitor": 2},
+ "tokens": [
+  "Denounce token",
+  "Medic token",
+  "Chasten token",
+  "Servo-skull token",
+  "Denunciation token",
+  "Protection token",
+  "Quarry token",
+  "Tome-skull marker",
+  "Sanctification token",
+  "Guidance token",
+  "Weathered token",
+  "Inquisitorial Rosette token"
+ ],
+ "arch": ["Infiltration", "Recon", "Security", "Seek & Destroy"],
+ "fac": [["Inquisitorial Requisition", ["limit"]]],
+ "ploys": [
+  ["Denounce", "S", ["cp", "limit"]],
+  ["Intense Scrutiny", "S", ["dice", "limit"]],
+  ["Quarry", "S", ["weaponrule"]],
+  ["Irrefutable Jurisdiction", "S", ["dice", "marker", "reroll"]],
+  ["Absolute Authority", "F", ["cp", "limit", "once_battle", "reroll", "zero_cp"]],
+  ["Relentless in Pursuit", "F", ["free", "limit"]],
+  ["The Emperor's Will", "F", ["ignore", "until"]],
+  ["Intimidating Presence", "F", ["limit", "marker"]]
+ ],
+ "eq": [
+  ["Inquisitorial Rosette", ["once_battle", "until"]],
+  ["Combat Daggers", ["stat"]],
+  ["Armoured Bodysuits", ["dice"]],
+  ["Servo-skull", ["once_battle"]]
+ ],
+ "xw": [["Combat dagger", "M", 3, 4, 3, 4, ""]],
+ "ops": [
+  {
+   "n": "Interrogator Agent",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 8,
+   "base": "25",
+   "wp": [["Extended stock relic autopistol", "R", 4, 3, 2, 4, "Range 12\", Lethal 5+"], ["Fists", "M", 3, 4, 2, 3, ""]],
+   "ab": [["Inquisitorial Tomes", ["gambit", "ignore", "limit", "stat"]]],
+   "act": []
+  },
+  {
+   "n": "Tome-Skull",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 5,
+   "base": "25",
+   "wp": [],
+   "ab": [["Consecrated Tome", []], ["Machine", ["apl", "limit", "marker", "order"]], ["Expendable", []], ["Group Activation", []]],
+   "act": []
+  },
+  {
+   "n": "Autosavant Agent",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 7,
+   "base": "25",
+   "wp": [["Mechanical appendages", "M", 3, 5, 1, 2, ""]],
+   "ab": [["Scrivener", ["cp", "reroll"]], ["Irrefutable Report", ["marker"]], ["Lightly Armed", ["limit"]]],
+   "act": []
+  },
+  {
+   "n": "Death World Veteran Agent",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 7,
+   "base": "25",
+   "wp": [["Autopistol", "R", 4, 4, 2, 3, "Range 8\""], ["Knife", "M", 1, 2, 5, 7, "Lethal 5+"], ["Polearm", "M", 4, 3, 4, 5, ""]],
+   "ab": [["Hunter", []], ["Weathered", ["dice", "ignore", "once_tp"]]],
+   "act": []
+  },
+  {
+   "n": "Enlightener Agent",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 7,
+   "base": "25",
+   "wp": [["Autopistol", "R", 4, 4, 2, 3, "Range 8\""], ["Paired blades", "M", 4, 3, 3, 5, "Balanced, Rending"]],
+   "ab": [["No Escape", ["counteract", "limit"]], ["Extract Information", ["cp"]]],
+   "act": []
+  },
+  {
+   "n": "Hexorcist Agent",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 7,
+   "base": "25",
+   "wp": [["Shotgun", "R", 4, 3, 3, 3, "Range 6\""], ["Fists", "M", 3, 4, 2, 3, ""]],
+   "ab": [["Hexorcise", ["dice", "limit", "reroll"]]],
+   "act": [["Chasten", "1AP", ["action", "limit", "near", "until"]]]
+  },
+  {
+   "n": "Mystic Agent",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 7,
+   "base": "25",
+   "wp": [["Autopistol", "R", 4, 2, 2, 3, "Range 8\", Seek"], ["Fists", "M", 3, 5, 2, 3, ""]],
+   "ab": [["Icon Bearer", ["apl", "marker"]], ["Lightly Armed", ["limit"]]],
+   "act": [["Scry", "1AP", ["action", "dice", "limit", "near", "until"]]]
+  },
+  {
+   "n": "Penal Legionnaire Agent",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 7,
+   "base": "25",
+   "wp": [["Hand flamer", "R", 4, 2, 3, 3, "Range 6\", Saturate, Torrent 1\""], ["Chainsword", "M", 4, 4, 4, 5, ""]],
+   "ab": [["Chem-mask", ["apl", "ignore"]], ["Cruel", ["weaponrule"]]],
+   "act": []
+  },
+  {
+   "n": "Pistolier Agent",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 7,
+   "base": "25",
+   "wp": [
+    ["Scoped plasma pistol (standard)", "R", 4, 3, 3, 5, "Range 12\", Piercing 1"],
+    ["Scoped plasma pistol (supercharge)", "R", 4, 3, 4, 5, "Range 12\", Hot, Lethal 5+, Piercing 1"],
+    ["Suppressed autopistol", "R", 4, 3, 2, 3, "Range 8\", Silent"],
+    ["Fists", "M", 3, 4, 2, 3, ""]
+   ],
+   "ab": [["Pistolier", ["ignore"]]],
+   "act": [["Pistol Barrage", "1AP", ["action", "free", "hidden", "limit"]]]
+  },
+  {
+   "n": "Questkeeper Agent",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 7,
+   "base": "25",
+   "wp": [["Autopistol", "R", 4, 4, 2, 3, "Range 8\""], ["Eviscerator", "M", 4, 4, 5, 6, "Brutal"]],
+   "ab": [["Irrepressible Purpose", ["dice"]], ["Zealot", ["damage", "dice"]]],
+   "act": []
+  },
+  {
+   "n": "Requisitioned Gun Servitor",
+   "apl": 1,
+   "mv": 5,
+   "sv": 4,
+   "w": 11,
+   "base": "32",
+   "wp": [
+    ["Heavy bolter (focused)", "R", 5, 4, 4, 5, "Heavy (Dash only), Piercing Crits 1"],
+    ["Heavy bolter (sweeping)", "R", 4, 4, 4, 5, "Heavy (Dash only), Piercing Crits 1, Torrent 1\""],
+    ["Multi-melta", "R", 4, 4, 6, 3, "Devastating 4, Heavy (Dash only), Piercing 2"],
+    ["Plasma cannon (standard)", "R", 4, 4, 4, 6, "Blast 2\", Heavy (Dash only), Piercing 1"],
+    ["Plasma cannon (supercharge)", "R", 4, 4, 5, 6, "Blast 2\", Heavy (Dash only), Hot, Lethal 5+, Piercing 1"],
+    ["Servo claw", "M", 3, 4, 4, 5, ""]
+   ],
+   "ab": [["Lobotomised", ["apl", "until"]]],
+   "act": []
+  },
+  {
+   "n": "Sister of Silence Prosecutor",
+   "apl": 2,
+   "mv": 6,
+   "sv": 3,
+   "w": 8,
+   "base": "32",
+   "wp": [["Boltgun", "R", 4, 3, 3, 4, ""], ["Gun butt", "M", 4, 4, 2, 3, ""]],
+   "ab": [["Psychic Null", ["damage", "limit"]]],
+   "act": []
+  },
+  {
+   "n": "Sister of Silence Vigilator",
+   "apl": 2,
+   "mv": 6,
+   "sv": 3,
+   "w": 8,
+   "base": "32",
+   "wp": [["Executioner greatblade", "M", 4, 3, 4, 6, "Lethal 5+"]],
+   "ab": [["Psychic Null", ["damage", "limit"]]],
+   "act": []
+  },
+  {
+   "n": "Sister of Silence Witchseeker",
+   "apl": 2,
+   "mv": 6,
+   "sv": 3,
+   "w": 8,
+   "base": "32",
+   "wp": [["Flamer", "R", 4, 2, 3, 3, "Range 8\", Saturate, Torrent 2\""], ["Gun butt", "M", 4, 4, 2, 3, ""]],
+   "ab": [["Psychic Null", ["damage", "limit"]]],
+   "act": []
+  },
+  {
+   "n": "Tempestus Scion Gunner",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 8,
+   "base": "25",
+   "wp": [
+    ["Flamer", "R", 4, 2, 3, 3, "Range 8\", Saturate, Torrent 2\""],
+    ["Grenade launcher (frag)", "R", 4, 3, 2, 4, "Blast 2\""],
+    ["Grenade launcher (krak)", "R", 4, 3, 4, 5, "Piercing 1"],
+    ["Hot-shot volley gun (focused)", "R", 5, 3, 3, 4, "Piercing Crits 1"],
+    ["Hot-shot volley gun (sweeping)", "R", 4, 3, 3, 4, "Piercing Crits 1, Torrent 1\""],
+    ["Meltagun", "R", 4, 3, 6, 3, "Range 6\", Devastating 4, Piercing 2"],
+    ["Plasma gun (standard)", "R", 4, 3, 4, 6, "Piercing 1"],
+    ["Plasma gun (supercharge)", "R", 4, 3, 5, 6, "Hot, Lethal 5+, Piercing 1"],
+    ["Gun butt", "M", 3, 4, 2, 3, ""]
+   ],
+   "ab": [],
+   "act": []
+  },
+  {
+   "n": "Tempestus Scion Medic",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 8,
+   "base": "25",
+   "wp": [["Hot-shot lasgun", "R", 4, 3, 3, 4, ""], ["Gun butt", "M", 3, 4, 2, 3, ""]],
+   "ab": [["Medic!", ["apl", "free", "limit", "until"]]],
+   "act": [["Medikit", "1AP", ["action", "heal", "limit", "near"]]]
+  },
+  {
+   "n": "Tempestus Scion Trooper",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 8,
+   "base": "25",
+   "wp": [["Hot-shot lasgun", "R", 4, 3, 3, 4, ""], ["Gun butt", "M", 3, 4, 2, 3, ""]],
+   "ab": [["Adaptive Equipment", ["once_tp"]]],
+   "act": []
+  },
+  {
+   "n": "Tempestus Scion Vox-Operator",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 8,
+   "base": "25",
+   "wp": [["Hot-shot lasgun", "R", 4, 3, 3, 4, ""], ["Gun butt", "M", 3, 4, 2, 3, ""]],
+   "ab": [],
+   "act": [["Signal", "1AP", ["action", "apl", "limit", "near", "until"]]]
+  }
+ ]
+}

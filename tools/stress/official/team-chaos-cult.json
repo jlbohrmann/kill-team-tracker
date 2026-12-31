@@ -1,0 +1,118 @@
+{
+ "team": "chaos-cult",
+ "source": "https://wahapedia.ru/kill-team3/kill-teams/chaos-cult/",
+ "updated": "December 2026",
+ "size": 14,
+ "pick": [[1, ["Cult Demagogue"]], [2, ["Blessed Blade"]], [9, ["Chaos Devotee"]], [1, ["Iconarch"]], [1, ["Mindwitch"]]],
+ "most": {"Blessed Blade": 2, "Chaos Devotee": 9},
+ "tokens": [],
+ "arch": ["Infiltration", "Seek & Destroy"],
+ "fac": [["Accursed Gifts", ["damage", "ignore", "limit", "once_battle", "stat", "weaponrule"]], ["Mutation", ["gambit", "heal", "limit", "once_tp"]]],
+ "ploys": [
+  ["Exaltation in Pain", "S", ["dice", "ignore", "reroll"]],
+  ["Fervent Onslaught", "S", ["weaponrule"]],
+  ["Creatures of Nightmare", "S", ["apl", "marker"]],
+  ["Sickening Aura", "S", ["stat"]],
+  ["Faithful Follower", "F", ["dice", "weaponrule"]],
+  ["Abhorrent Mutation", "F", ["limit", "once_battle"]],
+  ["Frenzied Demise", "F", ["damage"]],
+  ["Unleash the Daemon", "F", []]
+ ],
+ "eq": [
+  ["Baleful Script", ["gambit", "once_battle"]],
+  ["Covert Guises", ["free", "gambit"]],
+  ["Unholy Talisman", ["dice", "once_tp"]],
+  ["Vile Blessing", ["damage", "dice", "ignore", "limit", "once_battle"]]
+ ],
+ "xw": [],
+ "ops": [
+  {
+   "n": "Cult Demagogue",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 8,
+   "base": "32",
+   "wp": [
+    ["Diabolical stave (ranged)", "R", 4, 4, 3, 6, "Range 2\", Stun"],
+    ["Pistol", "R", 4, 4, 2, 3, "Range 8\""],
+    ["Diabolical stave (melee)", "M", 4, 4, 3, 6, "Shock, Stun"]
+   ],
+   "ab": [],
+   "act": [["Incite Slaughter", "1AP", ["action", "free", "limit", "near"]], ["Incite Urgency", "1AP", ["action", "limit", "near"]]]
+  },
+  {
+   "n": "Blessed Blade",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 8,
+   "base": "28",
+   "wp": [["Commune blade", "M", 4, 4, 4, 6, "Lethal 5+"]],
+   "ab": [["Cut Them Down", ["damage"]], ["Attuned In Purpose", []]],
+   "act": []
+  },
+  {
+   "n": "Iconarch",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 8,
+   "base": "32",
+   "wp": [
+    ["Burning censer", "R", 4, 2, 4, 4, "Range 5\", Saturate, Torrent 2\""],
+    ["Pistol", "R", 4, 4, 2, 3, "Range 8\""],
+    ["Crude melee weapon", "M", 3, 4, 2, 3, ""]
+   ],
+   "ab": [["Icon Bearer", ["apl", "marker"]]],
+   "act": [["Ruinous Icon", "1AP", ["action", "damage", "limit", "near", "until"]]]
+  },
+  {
+   "n": "Mindwitch",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 8,
+   "base": "32",
+   "wp": [["Infernal gaze", "R", 5, 3, 0, 0, "PSYCHIC, Range 6\", Devastating 2, Lethal 3+"], ["Fists", "M", 3, 5, 1, 2, ""]],
+   "ab": [],
+   "act": [
+    ["Heinous Deluge", "1AP", ["action", "apl", "limit", "near", "until"]],
+    ["Malefic Vortex", "1AP", ["action", "damage", "limit", "marker", "near"]]
+   ]
+  },
+  {
+   "n": "Chaos Devotee",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 7,
+   "base": "25",
+   "wp": [["Pistol", "R", 4, 4, 2, 3, "Range 8\""], ["Crude melee weapon", "M", 4, 4, 2, 3, ""]],
+   "ab": [["Group Activation", ["dice", "limit"]]],
+   "act": []
+  },
+  {
+   "n": "Chaos Mutant",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 7,
+   "base": "25",
+   "wp": [["Blasphemous appendages", "M", 4, 4, 3, 4, "Ceaseless, Rending"]],
+   "ab": [["Accursed Mutant", ["limit", "marker"]], ["Unnatural Regeneration", ["damage", "dice"]]],
+   "act": []
+  },
+  {
+   "n": "Chaos Torment",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 13,
+   "base": "40",
+   "wp": [["Hideous mutations", "M", 5, 4, 4, 5, "Ceaseless, Rending"]],
+   "ab": [["Accursed Torment", ["limit", "marker"]], ["Brute", ["dice", "limit"]], ["Unnatural Regeneration", ["damage", "dice"]]],
+   "act": []
+  }
+ ]
+}

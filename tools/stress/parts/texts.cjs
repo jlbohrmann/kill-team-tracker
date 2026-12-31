@@ -21,7 +21,8 @@ module.exports = {
     };
     await look(''); // all names and terms that can be linked
     /* the boxes of each team: all operatives selected one after the other */
-    for (const f of d.teams) {
+    for (const f of d.teams.filter(y => !process.env.STRESS_TEAM || new RegExp(process.env.STRESS_TEAM).test(y.key))) {
+     if (process.env.STRESS_LOG) console.error(f.key);
       t.seen(f.name);
       boxes.clear(); // the same box can say something else for another team
       const L = rosters(f);

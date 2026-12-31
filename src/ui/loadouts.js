@@ -113,6 +113,11 @@ const selCnt = (i, k) => {
   const td = TD[S.cfg.p[i].team] || {};
   return (td.cnt || {})[k] || ((td.half || []).includes(k) ? 0.5 : 1);
 };
+/* number of selections of the kill team (sizeF: it depends on what was selected) */
+const tdSize = i => {
+  const td = TD[S.cfg.p[i].team];
+  return td ? (td.sizeF ? td.sizeF(i) : td.size) : 0;
+};
 const nSel = i => sum(S.cfg.p[i].roster.map(r => selCnt(i, r.tpl))) + free0(i).length;
 /* no place left for this operative */
 const nNoFit = (i, k) => nCap(i) != null && nSel(i) + selCnt(i, k) > nCap(i);
@@ -124,7 +129,7 @@ function loLegal(i) {
     w = [];
   if (!td || !p.roster.length) return w;
   const own = nem() && nemOn(i),
-    cap = nem() ? nCap(i) : td.size,
+    cap = nem() ? nCap(i) : tdSize(i),
     tot = nSel(i),
     num = k => p.roster.filter(r => r.tpl === k).length,
     ld = sum(td.ops.filter(o => o.lead).map(o => num(o.k)));
@@ -134,7 +139,8 @@ function loLegal(i) {
   if (!own) td.ops.filter(o => o.must && !num(o.k)).forEach(o => w.push([SSL.must(o.n), 1]));
   td.ops.forEach(o => {
     const max = o.lead ? 99 : o.multi ? (o.multi > 1 ? o.multi : 99) : o.slots || 1;
-    if (num(o.k) > max) w.push([SSL.maxOp(o.n, num(o.k), max), 0]);
+    if (o.noSel && num(o.k)) w.push([`${o.n}: cannot be selected, only in the battle`, 0]);
+    else if (num(o.k) > max) w.push([SSL.maxOp(o.n, num(o.k), max), 0]);
   });
   if (!own)
     Object.entries(td.min || {}).forEach(([k, n]) => {
@@ -162,7 +168,7 @@ function loLegal(i) {
 function legalHtml(i) {
   const td = TD[S.cfg.p[i].team],
     L = loLegal(i),
-    cap = nem() ? nCap(i) : td && td.size,
+    cap = nem() ? nCap(i) : tdSize(i),
     full = cap && nSel(i) >= cap,
     l = L.filter(x => full || !x[1]);
   if (l.length) return `<div class="box legal" role="status"><p><b>Not a legal kill team</b></p><ul class="sm rl">${l.map(x => `<li>${esc(x[0])}</li>`).join('')}</ul></div>`;

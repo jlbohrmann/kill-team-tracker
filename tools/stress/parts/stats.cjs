@@ -79,6 +79,13 @@ module.exports = {
         o.act.forEach(a => t.check(own.some(n => n.includes(norm(a[0]))), 'stats.action.missing', `${o.n}: unique action "${a[0]}" is not on the datacard`));
         o.act.forEach(a => t.check(g.act.some(n => norm(n) === norm(a[0]) || norm(n.split(':')[0]) === norm(a[0])), 'stats.action.nobutton', `${o.n}: unique action "${a[0]}" has no action button`));
       });
+      /* operatives requisitioned from another kill team: compared with the facts of that team */
+      x.ops.filter(o => !o.found).forEach(o => {
+        const q = Object.values(F.teams).filter(y => y !== f).flatMap(y => y.ops).find(q => card({ ops: [o] }, q.n) && ['apl', 'mv', 'sv', 'w'].every(k => parseInt(o[k], 10) === q[k]) && q.wp.every(w => o.wp.some(g => key(g) === key(w))));
+        if (!q) return;
+        o.found = 1;
+        weapons('stats.operative', `${x.name}, ${o.n}`, o.wp, q.wp);
+      });
       x.ops.filter(o => !o.found).forEach(o => t.find('stats.operative.extra', `${x.name}: operative "${o.n}" does not exist officially`));
     }
     /* NPOs */

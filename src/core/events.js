@@ -535,21 +535,23 @@ function flowRender() {
   diceSeen();
 }
 /* use a ploy: pay the CP and remember what was paid, so it can be taken back; wid = way that comes from an ability (rules/ploy-price) */
-function usePloy(s, id, wid) {
+function usePloy(s, id, wid, go) {
   const G = g(),
     pl = id === 'cr' ? { id, n: 'Command Re-roll', c: 1, t: 'F' } : S.cfg.p[s].ploys.find(x => x.id == id),
     w = wid ? ployWays(s, pl).find(x => wayId(x) === wid) : null;
   if (!pl || (wid && !w) || ployWhy(s, pl, w) || (id !== 'cr' && G.used[s][id])) return;
   const fr = w ? '' : freeP(s, pl),
-    cost = w ? w.c : fr ? 0 : +pl.c || 0;
+    cost = (w ? w.c : fr ? 0 : +pl.c || 0) + ployUp(s, pl);
+  if (cost && !go && id !== 'cr' && tmPloyAsk(s, pl, cost, wid)) return;
   G.cp[s] -= cost;
   if (fr === 'sc') G.freeP[s] = false;
   G.used[s][id] = (G.used[s][id] || 0) + 1;
   G.paid = G.paid || [{}, {}];
   G.paid[s][id] = { c: cost, sc: fr === 'sc' ? 1 : 0, w };
   if (w) wayMark(s, pl, w, 1);
+  tmRun('paid', s, pl, cost, 0);
   if (pl.n === 'Wrath of Vengeance' && G.act) G.act.wr = 1;
-  if (pl.t === 'F' && G.act && (FPLAST.includes(pl.n) || rFp(s, pl.n) === 'act')) (G.act.fp = G.act.fp || []).push([s, pl.n]);
+  if (pl.t === 'F' && G.act && (FPLAST.includes(pl.n) || rFp(s, pl.n) === 'act' || (momOf(s, pl.n) || {}).keep)) (G.act.fp = G.act.fp || []).push([s, pl.n]);
   if (pl.n === 'Gorethirst') G.gth = { s, tp: G.tp };
   log(pname(s) + (fr === 'sc' ? ' uses the scouting ploy: ' : ' uses ') + (w && w.v ? pl.n + ', ' : '') + (w ? w.n : pl.n) + ' (' + cost + 'CP)');
   if (pl.t !== 'S') return ployFx(s, pl.n);

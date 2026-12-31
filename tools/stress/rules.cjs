@@ -63,6 +63,32 @@ const TEAM_WEAPON_RULES = {
   'Phase Sweep': {},
   Wreathed: {},
   'Twin Torrent': {},
+  Explosive: {}, // Bomb Squigs: the operative itself is the primary target
+  Smash: {}, // Krusha: moves the enemy operative
+  Pulsa: {}, // Rokkiteer: places a marker
+  Spray: {}, // Dakka Boss: any number of targets
+  /* what these do is played by hooks of the team (src/teams), not by the dice of the reference */
+  'Blood Offering': {},
+  Stalk: {},
+  'Anti-PSYKER': {},
+  Repress: {},
+  Aimed: {},
+  Headtaker: {},
+  'Tactual Hunter': {},
+  'Vicious Blows': {},
+  Engineered: {},
+  Swipe: {},
+  Feast: {},
+  Tangle: {},
+  Stinger: {},
+  Flay: {},
+  Soulstrike: {},
+  Squeeze: {},
+  Burn: {},
+  'Kaboom!': {},
+  Riposte: {},
+  'Zealous Rage': {},
+  'Humbling Cruelty': {},
 };
 /* a weapon row [name, 'R'|'M', atk, hit, normal, critical, 'Rule, Rule'] -> weapon for the reference */
 function weapon(row) {
@@ -246,7 +272,7 @@ function shoot(s, q) {
   const { att, def, c } = s,
     accurate = c.vantage && !c.conceal ? c.vantage : 0,
     /* Condensed Stronghold: the target is in a stronghold */
-    lethal5 = c.stronghold && !!(att.w.r.blast || att.w.r.torrent || att.w.r.devDistance),
+    lethal5 = c.stronghold && !!(att.w.r.blast || att.w.r.torrent || att.w.r.devastatingRange),
     /* Smoke Grenade: c.smoke = 't' the target, 's' only the shooter is wholly within smoke; no effect within 2" */
     smoke = c.near ? '' : c.smoke || '',
     thin = v => (smoke === 't' && v === 2 ? 1 : v || 0), // Piercing 2 and Piercing Crits 2 count as 1
@@ -274,8 +300,10 @@ function shoot(s, q) {
     rolled = s.dice.d.slice(0, rollN),
     save = Math.max(2, def.save + total(def, 'save') + (cov.n + cov.k ? total(def, 'coverSave') : 0));
   const rot = has(att, 'minusThree') ? v => v === 3 : () => false, // Curse of Rot: 3s are discarded, 1 damage each
-    sc = v => !rot(v) && (v === 6 || (has(def, 'crit5') && v === 5)),
-    sn = v => !rot(v) && v !== 1 && !sc(v) && v >= save;
+    /* Soulstrike: the APL stat of the target instead of its Save stat, a 1 is critical, a 6 fails */
+    soul = (att.w.x || []).includes('Soulstrike'),
+    sc = v => soul ? v === 1 : !rot(v) && (v === 6 || (has(def, 'crit5') && v === 5)),
+    sn = v => soul ? v !== 1 && v !== 6 && v <= def.apl : !rot(v) && v !== 1 && !sc(v) && v >= save;
   let CS = rolled.filter(sc).length + cov.k,
     NS = rolled.filter(sn).length + cov.n + own;
   if (has(def, 'saveCrit') && rolled.some(sn)) {

@@ -1,0 +1,193 @@
+{
+ "team": "fellgor-ravager",
+ "source": "https://wahapedia.ru/kill-team3/kill-teams/fellgor-ravager/",
+ "updated": "October 2026",
+ "size": 10,
+ "pick": [
+  [1, ["Fellgor Ironhorn"]],
+  [
+   9,
+   [
+    "Fellgor Deathknell",
+    "Fellgor Fluxbray",
+    "Fellgor Gnarlscar",
+    "Fellgor Gorehorn",
+    "Fellgor Herd-Goad",
+    "Fellgor Mangler",
+    "Fellgor Shaman",
+    "Fellgor Toxhorn",
+    "Fellgor Vandal",
+    "Fellgor Warrior"
+   ]
+  ]
+ ],
+ "most": {"Fellgor Warrior": 99},
+ "tokens": [
+  "Frenzy token",
+  "Chaos Sigil token",
+  "Pelting Firepower token",
+  "Gong Knell token",
+  "Brass Adornments token",
+  "Mantle of Darkness token",
+  "Gore Marks token"
+ ],
+ "arch": ["Recon", "Seek & Destroy"],
+ "fac": [["Frenzy", ["apl", "counteract", "dice", "limit", "marker", "order", "token"]]],
+ "ploys": [
+  ["Violent Temperament", "S", ["dice", "limit", "reroll"]],
+  ["Ambush", "S", ["dice", "limit", "token"]],
+  ["Pelting Firepower", "S", ["weaponrule"]],
+  ["Reckless Determination", "S", ["dice", "limit"]],
+  ["Ruthless Rampage", "F", ["free", "limit"]],
+  ["Wild Rage", "F", ["stat", "until"]],
+  ["Animalistic Fury", "F", ["damage", "dice"]],
+  ["Bloodsense", "F", []]
+ ],
+ "eq": [
+  ["Brass Adornments", ["once_battle", "zero_cp"]],
+  ["Gore Marks", ["damage", "dice", "once_tp", "reroll"]],
+  ["Chaos Sigil", ["dice", "once_tp", "until"]],
+  ["War Paint", ["ignore"]]
+ ],
+ "xw": [],
+ "ops": [
+  {
+   "n": "Fellgor Ironhorn",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 11,
+   "base": "32",
+   "wp": [
+    ["Corrupted pistol", "R", 4, 4, 3, 5, "Range 8\", Rending"],
+    ["Plasma pistol (standard)", "R", 4, 4, 3, 5, "Range 8\", Piercing 1"],
+    ["Plasma pistol (supercharge)", "R", 4, 4, 4, 5, "Range 8\", Hot, Lethal 5+, Piercing 1"],
+    ["Bludgeon", "M", 4, 3, 4, 4, "Brutal"],
+    ["Corrupted chainsword", "M", 4, 3, 4, 5, "Rending"]
+   ],
+   "ab": [["Call the Attack", ["free", "gambit", "token"]]],
+   "act": []
+  },
+  {
+   "n": "Fellgor Deathknell",
+   "apl": 2,
+   "mv": 6,
+   "sv": 4,
+   "w": 10,
+   "base": "32",
+   "wp": [["Autopistol", "R", 4, 4, 2, 3, "Range 8\""], ["Bludgeon", "M", 4, 3, 4, 4, "Brutal"]],
+   "ab": [["Icon Bearer", ["apl", "marker"]], ["War Gong", ["dice", "token"]]],
+   "act": [["Gong Knell", "1AP", ["action", "stat", "until"]]]
+  },
+  {
+   "n": "Fellgor Fluxbray",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 10,
+   "base": "32",
+   "wp": [["Triple cleavers", "M", 4, 3, 4, 5, "Ceaseless"]],
+   "ab": [["Blade Whirl", ["dice", "limit", "token"]]],
+   "act": [["Cleaver Flurry", "2AP", ["action", "damage", "free", "hidden", "limit"]]]
+  },
+  {
+   "n": "Fellgor Gnarlscar",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 10,
+   "base": "32",
+   "wp": [["Autopistol", "R", 4, 4, 2, 3, "Range 8\""], ["Bionic fist", "M", 4, 3, 4, 5, "Brutal"]],
+   "ab": [["Sagacious", ["order"]]],
+   "act": [["Uncompromising Attack", "1AP", ["action", "free"]]]
+  },
+  {
+   "n": "Fellgor Gorehorn",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 10,
+   "base": "32",
+   "wp": [["Autopistol", "R", 4, 4, 2, 3, "Range 8\""], ["Skullcleaver", "M", 4, 3, 4, 5, "Lethal 5+, Headtaker"]],
+   "ab": [["Champion", []], ["Headtaker", ["heal", "stat", "token", "until"]]],
+   "act": []
+  },
+  {
+   "n": "Fellgor Herd-Goad",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 10,
+   "base": "32",
+   "wp": [
+    ["Autopistol", "R", 4, 4, 2, 3, "Range 8\""],
+    ["Crackthorn whip (ranged)", "R", 4, 2, 2, 3, "Range 3\", Lethal 4+, Stun"],
+    ["Crackthorn whip (melee)", "M", 4, 3, 2, 3, "Lethal 4+, Shock"]
+   ],
+   "ab": [["Whip Control", ["stat"]]],
+   "act": [["Incite Fury", "1AP", ["action", "apl", "limit", "near", "until"]]]
+  },
+  {
+   "n": "Fellgor Mangler",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 10,
+   "base": "32",
+   "wp": [["Vicious claws", "M", 4, 4, 4, 6, "Ceaseless, Tactual Hunter"]],
+   "ab": [["Tactual Hunter", ["dice"]], ["Berserker", ["free", "limit", "marker"]], ["Savage", ["free", "limit"]]],
+   "act": []
+  },
+  {
+   "n": "Fellgor Shaman",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 10,
+   "base": "32",
+   "wp": [
+    ["Autopistol", "R", 4, 4, 2, 3, "Range 8\""],
+    ["Tech-curse", "R", 4, 3, 1, 3, "PSYCHIC, Rending, Saturate, Seek Light"],
+    ["Braystave", "M", 4, 3, 3, 5, "Shock"]
+   ],
+   "ab": [],
+   "act": [
+    ["Apoplectic Rejuvenation", "1AP", ["action", "heal", "limit", "near", "token"]],
+    ["Mantle of Darkness", "1AP", ["action", "limit", "near", "until"]]
+   ]
+  },
+  {
+   "n": "Fellgor Toxhorn",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 10,
+   "base": "32",
+   "wp": [["Autopistol", "R", 4, 4, 2, 3, "Range 8\""], ["Cleaver", "M", 4, 3, 4, 5, ""]],
+   "ab": [["Toxic Blessings", ["apl", "damage", "dice", "ignore"]], ["Pox Bomb", ["damage"]]],
+   "act": []
+  },
+  {
+   "n": "Fellgor Vandal",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 10,
+   "base": "32",
+   "wp": [["Mancrusher", "M", 4, 4, 5, 5, "Brutal, Vicious Blows"]],
+   "ab": [["Vicious Blows", ["weaponrule"]]],
+   "act": [["Sweeping Blow", "1AP", ["action", "damage", "hidden", "limit"]]]
+  },
+  {
+   "n": "Fellgor Warrior",
+   "apl": 2,
+   "mv": 6,
+   "sv": 5,
+   "w": 10,
+   "base": "32",
+   "wp": [["Autopistol", "R", 4, 4, 2, 3, "Range 8\""], ["Bludgeon", "M", 4, 3, 4, 4, "Brutal"], ["Cleaver", "M", 4, 3, 4, 5, ""]],
+   "ab": [["Warrior Frenzy", ["limit", "token"]]],
+   "act": []
+  }
+ ]
+}

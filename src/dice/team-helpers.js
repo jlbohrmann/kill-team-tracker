@@ -1,11 +1,14 @@
 /* dice/team-helpers: Team data in setup and dice roller */
 /* ================= TEAM INTEGRATION ================= */
 const XR = {
+  Explosive: 'It is always the primary target itself, never in cover or obscured, and can shoot within enemy control range.',
   Poison: 'The target gains a Poison token. Plague Marines: with any success that inflicts damage, 1 damage whenever it is activated. Raveners: only with a critical success, D3 damage.',
   Psychic: 'Psychic weapon.',
+  Shield: 'When it fights or retaliates with this weapon, each of its blocks can block two unresolved successes instead of one.',
+  Soulstrike: 'The defender does not roll against its Save stat: a defence dice is a success when its result is not higher than the APL stat of the target. A 1 is always a critical success, a 6 always a fail.',
 };
 /* what a weapon rule of a kill team does, also from the list of keywords (rules/keywords) */
-const xrTxt = x => (/^Range/.test(x) ? 'Only targets within ' + x.slice(6) + '.' : XR[x.split(' ')[0]] || (KW.find(e => e[4] && new RegExp('^(?:' + e[1] + ')$').test(x)) || [])[4] || 'Team rule, see team page.');
+const xrTxt = x => (/^Range/.test(x) ? 'Only targets within ' + x.slice(6) + '.' : XR[x] || XR[x.split(' ')[0]] || (KW.find(e => e[4] && new RegExp('^(?:' + e[1] + ')$').test(x)) || [])[4] || 'Team rule, see team page.');
 function eqName(k) {
   if (k.startsWith('f:')) return k.slice(2);
   if (k.includes('+')) return k.split('+').map(eqName).join(' and ');
@@ -63,9 +66,10 @@ function tdRoster(i) {
     cap = nCap(i),
     nm = nem() && nemOn(i);
   const info =
-    `Selected: <b style="color:${n === (cap || td.size) ? 'var(--ok)' : 'var(--ink)'}">${n}/${cap || td.size}</b>${nm ? ` alongside a ${NSZN[nemGet(i).sz]} Nemesis. The other selection rules still apply, but you choose who is left out (even the leader).` : ''}${lead > 1 ? ' · <span style="color:#ffb4ad">more than one leader</span>' : ''}${lead === 0 && n && !nm && !td.leadFree ? ' · <span style="color:#ffb4ad">no leader</span>' : ''}`;
+    `Selected: <b style="color:${n === (cap || tdSize(i)) ? 'var(--ok)' : 'var(--ink)'}">${n}/${cap || tdSize(i)}</b>${nm ? ` alongside a ${NSZN[nemGet(i).sz]} Nemesis. The other selection rules still apply, but you choose who is left out (even the leader).` : ''}${lead > 1 ? ' · <span style="color:#ffb4ad">more than one leader</span>' : ''}${lead === 0 && n && !nm && !td.leadFree ? ' · <span style="color:#ffb4ad">no leader</span>' : ''}`;
   return `<div class="tdbox"><p class="sm">${info}</p>
  <div class="acts opl">${td.ops
+   .filter(o => (!o.noSel && (!td.show || td.show(o, i))) || p.roster.some(r => r.tpl === o.k))
    .map(o => {
      const c = p.roster.filter(r => r.tpl === o.k).length;
      const max = o.multi ? (o.multi > 1 ? o.multi : 99) : o.slots || 1;

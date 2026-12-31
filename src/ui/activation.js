@@ -23,6 +23,7 @@ const UACR = ['fla', 'bur', 'lun', 'dds'];
 const CRWHY = 'an enemy operative is within control range';
 function crWhy(a, o, k) {
   if (a.cr === 1) {
+    if (hook1('crOk', a, o, k) || (k === 'sht' && hook1('shtCr', a, o))) return '';
     if (k === 'sht' && (grdNow(a) || wpsOf(a.s, o).some(isWrth))) return ''; // only with this weapon, see wpWhy; on guard (rules/guard)
     if (k === 'pick' && a.misCr === 2) return ''; // Mutant Appendage
     if (/^(rep|dash|sht|pick|door)$/.test(k) || (k === 'chg' && !ctO(a.s, o, 'Mobile') && !a.sli)) return CRWHY;
@@ -135,6 +136,8 @@ function uaPickHtml(a, o) {
        in an attack (dice/attack.js): target, atk, def, res (damage of a shot), roll, roll2 (all dice final), strike (damage of a fight)
    by  a = the attacker uses it, d = the player whose operative is attacked; without by: both
    out in res and strike the side that inflicts the damage uses it, otherwise the one that suffers it
+   'act target', 'act atk' ... = before or after an own action, or at this moment of an attack
+   keep  1 = noted for the rest of the activation (fpOn(a, name), rules/shared-kits)
    m   s = only when shooting, f = only when fighting;   if(a, o) = reason against it, '' = possible
    A ploy that is not listed (teams entered by hand) can be used at any time in the Ploys tab.
    A reaction of a killzone, such as Guard after an enemy action in close quarters, would be one more moment here. */
@@ -172,7 +175,7 @@ function ployWhen(s, x) {
   if (!a) return w || 'During an activation';
   const o = actOp(),
     own = (a.ctrl != null ? a.ctrl : a.s) === s;
-  if (M.at === 'act' || M.at === 'start') {
+  if (M.at === 'act' || M.at === 'start' || (/^act /.test(M.at) && !(a.atk && !a.atk.hand))) {
     if (!own || !isTeamOp(o)) return 'During the activation of your own operative';
     if (M.ca && (!a.ca || a.int)) return 'When your operative counteracts';
     if (M.at === 'start' && a.acts.length) return 'Only before its first action';
@@ -231,7 +234,7 @@ function rxHtml() {
   if (q.ab)
     return `<div class="box react" style="--c:${col(s)}"><h3>${esc(pname(s))}: use ${esc(q.n)}?</h3><p class="sm">${esc(q.o.name)} ignores the damage of ${more ? 'this strike' : q.ab === 'ih' ? 'one Normal Dmg attack dice' : 'one attack dice'}, once per ${q.per || 'battle'}.</p><div class="row"><button class="pri" data-a="at-ab" data-k="${q.ab}" data-i="${q.i}">Use ${esc(q.n)}</button>${no(q.n)}</div></div>`;
   const X = plx(s, x.n) || {};
-  return `<div class="box react" style="--c:${col(s)}"><h3>${esc(pname(s))}: use ${esc(x.n)}?${ib('p|' + s + '|' + x.n, x.n + ' reveal')}</h3><p class="sm">${esc(X.k || x.d || '')}</p>${X.w ? `<p class="hint">Only allowed: ${esc(X.w)}</p>` : ''}<div class="row"><button class="pri" data-a="ploy" data-s="${s}" data-id="${esc(x.id)}" ${ployWhy(s, x) ? 'disabled' : ''}>Use for ${freeP(s, x) ? 0 : +x.c}CP</button>${wayBtns(s, x)}${no(x.n)}</div><p class="hint">${esc(pname(s))} has ${G.cp[s]}CP.</p></div>`;
+  return `<div class="box react" style="--c:${col(s)}"><h3>${esc(pname(s))}: use ${esc(x.n)}?${ib('p|' + s + '|' + x.n, x.n + ' reveal')}</h3><p class="sm">${esc(X.k || x.d || '')}</p>${X.w ? `<p class="hint">Only allowed: ${esc(X.w)}</p>` : ''}<div class="row"><button class="pri" data-a="ploy" data-s="${s}" data-id="${esc(x.id)}" ${ployWhy(s, x) ? 'disabled' : ''}>Use for ${ployC(s, x)}CP</button>${wayBtns(s, x)}${no(x.n)}</div><p class="hint">${esc(pname(s))} has ${G.cp[s]}CP.</p></div>`;
 }
 /* ---------- own ploys between two actions; ploys without a stored moment stay available for both players ---------- */
 function ffPloys(a) {
@@ -302,6 +305,8 @@ function ployFx(s, n, back) {
     harmAsk('bstr', s, o);
   }
   tmRun('ploy', s, n, back, a, o);
+  /* the ploy has started a free action: its question does not come back afterwards */
+  if (!back && G.act && G.act.int && G.act.int.pend) G.act.int.pend = G.act.int.pend.filter(q => !(q.k === 'ploy' && q.s === s && q.n === n));
   const p = (G.pend || []).find(q => q.k === 'ploy' && q.s === s && q.n === n);
   if (p && !back && n === 'In Death, Atonement') {
     G.pend.splice(G.pend.indexOf(p), 1);
@@ -312,9 +317,14 @@ function ployFx(s, n, back) {
 /* ---------- an operative was incapacitated: questions before it is removed ---------- */
 function incScan() {
   const G = g(),
-    q = [];
+    q = [],
+    kc = []; // they only count as incapacitated for the opponent (o.kc)
   G.ops.forEach((l, s) =>
     l.forEach(o => {
+      if (!o.inc && o.kc && !o.kq) {
+        o.kq = 1;
+        if (G.iqv) kc.push([s, o]);
+      }
       if (!o.inc) {
         if (o.iq) {
           opUninc(o);
@@ -330,7 +340,7 @@ function incScan() {
   );
   G.iqv = 1; // games saved before this version: nobody is asked about earlier losses
   q.forEach(([s, o]) => lstGone(o));
-  if (G.step !== 'fire' && !G.act) return q.forEach(([s, o]) => tmRun('inc', s, o));
+  if (G.step !== 'fire' && !G.act) return q.concat(kc).forEach(([s, o]) => tmRun('inc', s, o));
   q.forEach(([s, o]) => {
     if (s < 2 && !gbNpo(s)) lastScan(s, o);
     if (o.tok && o.tok.carry) abPend('carry', s, o.id, `${o.name} is incapacitated and carried a marker. ${pname(s)} places the marker within its control range before the operative is removed.`);
@@ -338,13 +348,14 @@ function incScan() {
     if (s > 1 || gbNpo(s) || !isTeamOp(o) || G.step !== 'fire') return;
     S.cfg.p[s].ploys.forEach(x => {
       const M = momOf(s, x.n);
-      if (!M || M.at !== 'inc' || x.t !== 'F' || G.used[s][x.id] || G.cp[s] < (freeP(s, x) ? 0 : +x.c) || (M.op && !M.op(o, s)) || tmPloyNo(s, x) || (G.pend || []).some(p => p.n === x.n)) return;
+      if (!M || M.at !== 'inc' || x.t !== 'F' || G.used[s][x.id] || G.cp[s] < ployC(s, x) || (M.op && !M.op(o, s)) || tmPloyNo(s, x) || (G.pend || []).some(p => p.n === x.n)) return;
       abPend('ploy', s, x.n, `${o.name} is incapacitated.`, { op: o.id, lv: o.gore || 0 });
     });
   });
-  q.forEach(([s, o]) => tmRun('inc', s, o));
-  q.forEach(([s, o]) => killAsk(s, o));
-  q.forEach(([s, o]) => opIncAsk(s, o));
+  const q1 = q.filter(([, o]) => !o.kq).concat(kc);
+  q1.forEach(([s, o]) => tmRun('inc', s, o));
+  q1.forEach(([s, o]) => killAsk(s, o));
+  q1.forEach(([s, o]) => opIncAsk(s, o));
   const a = G.act;
   if (a && q.some(([s, o]) => s === a.s && o.id == a.id)) {
     log(actOp().name + ': the activation ends');

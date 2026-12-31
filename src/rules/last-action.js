@@ -34,7 +34,7 @@ const lastOwn = (s, o) => {
   const a = g().act;
   return a && a.s === s && a.id == o.id ? a.acts.map(x => [x[0], 0, x[2], 1, x[4], 0, x[6]]) : [];
 };
-const lastAct = k => (k === 'op' ? 'mission action' : /^ua:/.test(k) ? (Object.values(UACT).flat().find(x => 'ua:' + x[0] === k) || [0, k])[1] : ACTN[k] || k);
+const lastAct = k => (k === 'op' ? 'mission action' : /^ua:/.test(k) ? (Object.values(UACT).flat().find(x => 'ua:' + x[0] === k) || [0, (UAX[k.slice(3)] || {}).n || k])[1] : ACTN[k] || k);
 const lastNo = L => L.only ? L.only.map(lastAct).join(' or ') : !L.no.length ? 'any 1AP action' : 'not ' + L.no.map(lastAct).join(' or ');
 const lastAsk = (p, i) => {
   const o = g().ops[p.s].find(x => x.id == p.op);

@@ -56,7 +56,7 @@ async function main() {
     const x = (finds[id] = finds[id] || { id, part: r.name, n: 0, ex: [], on: [] });
     x.n += f.n;
     x.on = [...new Set(x.on.concat(f.on))];
-    x.ex = x.ex.concat(f.ex).slice(0, 5);
+    x.ex = x.ex.concat(f.ex).slice(0, +process.env.STRESS_EX || 5);
   }));
   const fresh = Object.values(finds).filter(f => !known[f.id]),
     old = Object.values(finds).filter(f => known[f.id]),
@@ -68,7 +68,7 @@ async function main() {
   }
   if (O.report) require('./stress/report.cjs').write(O.report, { res, finds, known, fixed, file: O.file, options: O });
   fixed.forEach(id => console.log(`no longer happens: ${id} (${known[id].title}). Remove it from tools/stress/known.json.`));
-  fresh.forEach(f => console.log(`NEW ${f.id} (${f.n}x)\n${f.ex.slice(0, has('verbose') ? 5 : 2).map(e => '    ' + e).join('\n')}`));
+  fresh.forEach(f => console.log(`NEW ${f.id} (${f.n}x)\n${f.ex.slice(0, has('verbose') ? 99 : 2).map(e => '    ' + e).join('\n')}`));
   let diff = '';
   if (arg('save')) fs.writeFileSync(arg('save'), JSON.stringify(res.map(r => [r.name, r.log])));
   if (arg('compare')) diff = await compare(arg('compare'), parts, res);
