@@ -122,6 +122,7 @@
     "teams/xv26-stealth-battlesuits",
     "teams/farstalker-kinband",
     "teams/kasrkin",
+    "teams/imperial-navy-breacher",
     "core/boot"
   ],
   "twop": ["twop/config", "twop/qr", "twop/net", "twop/sync", "twop/turns", "twop/share"],

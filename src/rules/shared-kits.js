@@ -40,3 +40,53 @@ const twoShots = (is, re, n, t) => ({
 });
 /* ---------- the last action was x, so y is free now (Melta Mine: Place Marker, then a free Dash) ---------- */
 const freeAfter = (a, x, y) => !a.ca && !a.int && (a.acts[a.acts.length - 1] || [''])[0] === x && !a.acts.some((q, i) => q[0] === y && i > a.acts.length - 1);
+/* ---------- two operatives at the same time (Mutant Herd, Handler): question for OPSQ; f(s, active, other) = who can be the second one ---------- */
+const pairDo = (n, o) => {
+  const G = g(),
+    a = G.act;
+  startAct(a.s, o.id, false, true);
+  const b = G.act;
+  G.act = a;
+  a.pair = b;
+  a.pairN = n;
+  return 'activated at the same time';
+};
+/* a Firefight Ploy with keep: 1 in MOM that its player has used in this activation */
+const fpOn = (a, n) => !!a && (a.fp || []).some(x => x[0] === a.s && x[1] === n);
+/* mission actions and actions with a marker (keys in G.act.acts) */
+const MISK = /^(mis|op$|op:|pick|place)/,
+  MISO = /^(mis|op$|op:|pick)/;
+/* the active operative belongs to player s and is in its own activation */
+const ownAct = a => !!a && !a.ca && !a.int;
+/* the next activation belongs to this other operative, before the opponent (it can be declined): button of an activation */
+const nextBtn = (k, n, t, who, more) =>
+  Object.assign(
+    {
+      k,
+      n,
+      per: 'tp',
+      if: (a, o, s) => ownAct(a) && !a.dir && !a.grp && !(a.fc && a.fc.id) && ownOps(s).some(x => x.id != o.id && x.st === 'R' && who(x, o, s)),
+      t,
+      pick: (a, o, s) => opPick(ownOps(s).filter(x => x.id != o.id && x.st === 'R' && who(x, o, s))),
+      do: (a, o, v, s) => {
+        a.dir = v;
+        a.dirN = n;
+        return `${opAt(s, v).name} is activated next`;
+      },
+    },
+    more,
+  );
+/* Spot and similar actions: a token on the enemy operative until the end of the Turning Point */
+const markUa = (k, t, f) => ({ to: a => foeOps(a.s, a.ctrl).filter(x => !hasTok(x, k) && (!f || f(x, a))), do: (a, o, x) => `${x.name}: ${tokOn(x, k, t)}` });
+/* counted uses of a D3 or D6 result: d3 hook that runs f(a, operative of the question, result, question) for the key k and shows its text */
+const d3Hook = E => (a, o, q, r) => {
+  if (!E[q.k]) return false;
+  a.uaM = E[q.k](a, q.id != null ? g().ops.flat().find(x => x.id == q.id) : o, r, q);
+  if (a.uaM) log(a.uaM);
+  return true;
+};
+/* buttons for a question of its own in G.pend: hooks pend / pendDo with p.tq; E = { tq: { h(p, b) = html, do(p, v) } } */
+const pendH = E => ({
+  pend: (p, i) => (E[p.tq] ? E[p.tq].h(p, (v, t, c) => `<button class="${c || ''}" data-a="f:pend" data-i="${i}" data-v="${v}">${t}</button>`) : ''),
+  pendDo: (p, t) => (E[p.tq] ? (E[p.tq].do(p, t.dataset.v), true) : false),
+});

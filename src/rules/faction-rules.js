@@ -213,7 +213,7 @@ function frDuel(s) {
 }
 function frResol(s) {
   const d = D();
-  return ctO(s ? d.ds : d.as, dOp(s), 'Resolute');
+  return ctO(s ? d.ds : d.as, dOp(s), 'Resolute') || !!rVal(s, 'nosho');
 }
 /* activation */
 function frApl(a, o) {

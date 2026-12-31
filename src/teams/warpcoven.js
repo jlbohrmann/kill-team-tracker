@@ -494,7 +494,7 @@ function wcPendDo(p, t) {
 /* ---------- Mutant Herd: the other one of the two ---------- */
 function wcPair(a) {
   const o = a.pair && opAt(a.s, a.pair.id);
-  return o && !o.inc ? `<div class="row nwr" style="margin:8px 0"><button data-a="f:wcsw">Go on with ${esc(o.name)}</button>${nib('Mutant Herd', a.s)}</div>` : '';
+  return o && !o.inc ? `<div class="row nwr" style="margin:8px 0"><button data-a="f:wcsw">Go on with ${esc(o.name)}</button>${nib(a.pairN || a.pair.pairN || 'Mutant Herd', a.s)}</div>` : '';
 }
 /* ---------- Fate Itself Is My Weapon ---------- */
 const wcFate = s => ((g() || {}).wcD || [])[s] || [0, 0];

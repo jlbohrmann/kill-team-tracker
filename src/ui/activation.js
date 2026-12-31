@@ -135,6 +135,7 @@ function uaPickHtml(a, o) {
        in an attack (dice/attack.js): target, atk, def, res (damage of a shot), roll, roll2 (all dice final), strike (damage of a fight)
    by  a = the attacker uses it, d = the player whose operative is attacked; without by: both
    out in res and strike the side that inflicts the damage uses it, otherwise the one that suffers it
+   keep  1 = noted for the rest of the activation (fpOn(a, name), rules/shared-kits)
    m   s = only when shooting, f = only when fighting;   if(a, o) = reason against it, '' = possible
    A ploy that is not listed (teams entered by hand) can be used at any time in the Ploys tab.
    A reaction of a killzone, such as Guard after an enemy action in close quarters, would be one more moment here. */

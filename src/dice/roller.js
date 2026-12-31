@@ -214,8 +214,9 @@ function evalAtk(side, dice) {
     L.push([FRM ? 'Purity Seals' : eqkN('seal', side ? d.ds : d.as), '1 fail discarded, another one is a normal success']);
   }
   /* No Kin Left Behind, Idolisation: one fail is retained as a normal success */
-  if (rVal(side, 'f2s') && F > rf) {
-    F--;
+  const f2 = rVal(side, 'f2s') === 2 ? 1 : 0; // 2: it takes a second fail that is discarded
+  if (rVal(side, 'f2s') && F > rf + f2) {
+    F -= 1 + f2;
     N++;
     au++;
     L.push([rName(side, 'f2s'), '1 fail → normal success']);
@@ -1138,7 +1139,7 @@ function onDiceClick(a, t) {
       F.log.push(L);
       if (t0.k === 'c' && rl(w, 'sho') && !F.shock[s] && frResol(o)) {
         F.shock[s] = 1;
-        rem.push('Resolute: not affected by Shock.');
+        rem.push((rName(o, 'nosho') || 'Resolute') + ': not affected by Shock.');
       }
       if (t0.k === 'c' && rl(w, 'sho') && !F.shock[s]) {
         F.shock[s] = 1;

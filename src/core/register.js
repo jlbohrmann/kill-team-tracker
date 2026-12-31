@@ -28,6 +28,8 @@ function addTeam(slug, T) {
     T.data.ops.forEach(o => {
       o.wp = o.wp || [];
       o.ab = o.ab || [];
+      /* gren can also name the smoke and stun grenades */
+      (o.gren || []).forEach(k => EQACT[k] && EQACT[k].own.push(o.k));
     });
   }
   Object.keys(byTeam).forEach(k => T[k] && (byTeam[k][slug] = T[k]));
