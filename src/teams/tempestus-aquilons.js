@@ -144,7 +144,6 @@ addTeam('tempestus-aquilons', {
         base: 40,
         must: 1,
         solo: 1,
-        machine: 1,
         lo: [[['Flamer', 'Grenade launcher', 'Hot-shot volley gun']]],
         wp: [
           ['Flamer', 'R', 4, 2, 3, 3, 'Range 8", Saturate, Torrent 2"'],

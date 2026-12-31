@@ -46,7 +46,7 @@ const ALWAYS = {
   pathfinders: {
     'Shield Generator': x => x.op === 'pfsd' && x.shoot && x.def && { noPiercing: 1 },
     'Multi-Dimensional Vision': x => x.op === 'pfti' && x.shoot && x.att && { noObscured: 1 },
-    'Inertial Dampener': x => x.op === 'pfmm' && x.shoot && x.att && /rail rifle/.test(x.w.n) && { noInjury: 1 },
+    'Inertial Dampener': x => x.op === 'pfmm' && x.shoot && x.att && /rail rifle/.test(x.w.n) && { noInjury: 1, noWorse: 1 },
     'Grav-inhibitor': x => x.op === 'pfgi' && x.fight && { foeHit: 1 },
   },
   'tempestus-aquilons': {
@@ -129,7 +129,9 @@ const ALWAYS = {
     Small: x => x.op === 'bbfa' && x.shoot && x.def && { hide: 1 },
   },
 };
-const always = x => Object.values(ALWAYS[x.team] || {}).map(f => f(x)).filter(Boolean);
+/* requisitioned operatives of the Inquisitorial Agents keep the rules of their own datacards */
+const FROM = { ex: 'exaction-squad', nb: 'imperial-navy-breacher', kr: 'kasrkin', dk: 'death-korps' };
+const always = x => Object.values(Object.assign({}, x.team === 'inquisitorial-agent' && ALWAYS[FROM[x.op.slice(0, 2)]], ALWAYS[x.team])).map(f => f(x)).filter(Boolean);
 
 /* One entry = one situation. Player 1 has the rule.
      team, rule      names as printed; note = which part of the rule
@@ -214,8 +216,8 @@ const EFFECTS = [
   { team: PM, rule: 'Lumbering Death', note: 'shooting', op: 'bomb', w: 'Boltgun', mode: 'shoot', role: 'att', strat: ['Lumbering Death'], reroll: 'value', choice: 1 },
   ...both({ team: PM, rule: 'Lumbering Death', op: 'icon', w: 'Plague knife', strat: ['Lumbering Death'], reroll: 'value', choice: 1 }),
   { team: PM, rule: 'Cloud of Flies', op: 'icon', mode: 'shoot', role: 'def', strat: ['Cloud of Flies'], own: [{ obscured: 1 }], field: ['cond.obs', true], choice: 1 },
-  { team: PM, rule: 'Sickening Resilience', op: 'icon', mode: 'shoot', role: 'def', fire: ['Sickening Resilience'], own: [{ resistAlways: { min: 3, floor: 2 } }] },
-  ...both({ team: PM, rule: 'Sickening Resilience', op: 'icon', w: 'Plague knife', fire: ['Sickening Resilience'], own: [{ resistAlways: { min: 3, floor: 2 } }] }),
+  { team: PM, rule: 'Sickening Resilience', op: 'icon', mode: 'shoot', role: 'def', fire: ['Sickening Resilience'], own: [{ noRoll: 1, resistAlways: { min: 3, floor: 2 } }] },
+  ...both({ team: PM, rule: 'Sickening Resilience', op: 'icon', w: 'Plague knife', fire: ['Sickening Resilience'], own: [{ noRoll: 1, resistAlways: { min: 3, floor: 2 } }] }),
   { team: PM, rule: 'Curse of Rot', note: 'shooting', op: 'bomb', w: 'Boltgun', mode: 'shoot', role: 'att', fire: ['Curse of Rot'], own: [{ minusThree: 1 }] },
   { team: PM, rule: 'Curse of Rot', note: 'fighting', op: 'icon', w: 'Plague knife', mode: 'fight', role: 'att', fire: ['Curse of Rot'], own: [{ minusThree: 1 }] },
   { team: PM, rule: 'Plague Bells', op: 'bomb', w: 'Boltgun', mode: 'shoot', role: 'att', equip: 'Plague Bells', wounds: 3, own: [{ noInjury: 1 }] },
@@ -367,7 +369,6 @@ const EFFECTS = [
   { team: SC, rule: 'Combat Blade', op: 'sctr', w: 'Combat blade', mode: 'fight', role: 'att', equip: 'Combat Blade', weapon: 1 },
   { team: SC, rule: 'Designate Target', op: 'schu', w: 'Bolt pistol', mode: 'shoot', role: 'att', foeTok: { dtgt: 1 }, reroll: 'one' },
   ...both({ team: SC, rule: 'Designate Target', op: 'schu', w: 'Combat blade', foeTok: { dtgt: 1 }, reroll: 'one' }),
-  { team: WF, rule: 'Spiritual Chirurgy', op: 'wftr', w: 'Plasma pistol (standard)', mode: 'shoot', role: 'att', wounds: 3, own: [{ noInjury: 1 }] },
   /* ---------- Wolf Scouts: STORM = the Storm marker is in the killzone, the box "wholly within your STORM" is ticked ---------- */
   { team: WF, rule: "Tempest's Fury", op: 'wfgu', w: 'Plasma gun (standard)', mode: 'shoot', role: 'att', ...STORM, own: [{ rules: { punishing: 1 } }] },
   { team: WF, rule: 'Fierce Temperament', note: 'shooting', op: 'wfhu', w: 'Plasma pistol (standard)', mode: 'shoot', role: 'att', ...STORM, own: [{ rules: { severe: 1 } }] },
@@ -392,12 +393,12 @@ const EFFECTS = [
   ...both({ team: LG, rule: 'Marks of Chaos', note: 'Undivided', op: 'lggu', w: 'Fists', ...mark('Undivided'), control: 'Vicious Reavers', reroll: 'value', as: 'Vicious Reavers|Ceaseless' }),
   ...both({ team: LG, rule: 'Unleash Daemon', op: 'lgan', w: 'Daemonic claw', tok: { lgud: 1 }, own: [{ rules: { lethal: 5 }, dmg4: 1 }] }),
   { team: LG, rule: 'Unleash Daemon', op: 'lgan', mode: 'shoot', role: 'def', tok: { lgud: 1 }, own: [{ dmg4: 1 }] },
-  { team: LG, rule: 'Blood for the Blood God', op: 'lggu', w: 'Fists', mode: 'fight', role: 'att', strat: ['Blood for the Blood God'], own: [{ firstStrike: 1 }] },
-  ...both({ team: LG, rule: 'Blood for the Blood God', note: 'Khorne', op: 'lggu', w: 'Fists', ...mark('Khorne'), strat: ['Blood for the Blood God'], base: [{ rules: { severe: 1 } }], own: [{ dmg: 1 }] }),
+  { team: LG, rule: 'Blood for the Blood God', op: 'lggu', w: 'Fists', mode: 'fight', role: 'att', ...mark('Slaanesh'), strat: ['Blood for the Blood God'], own: [{ firstStrike: 1 }] },
+  ...both({ team: LG, rule: 'Blood for the Blood God', note: 'Khorne', op: 'lggu', w: 'Fists', ...mark('Khorne'), strat: ['Blood for the Blood God'], base: [{ rules: { severe: 1 } }], own: [{ dmg7: 1 }] }),
   { team: LG, rule: 'Implacable', op: 'lggu', mode: 'shoot', role: 'def', strat: ['Implacable'], foeRule: ['piercing'], own: [{ softPiercing: 1 }] },
   { team: LG, rule: 'Implacable', note: 'Nurgle', op: 'lggu', w: 'Bolt pistol', mode: 'shoot', role: 'att', ...mark('Nurgle'), strat: ['Implacable'], wounds: 3, own: [{ noInjury: 1 }] },
-  { team: LG, rule: 'Quicksilver Speed', op: 'lggu', w: 'Fists', mode: 'fight', role: 'att', strat: ['Quicksilver Speed'], moved: 1, foe: [{ hit: 1 }] },
-  { team: LG, rule: 'Quicksilver Speed', note: 'Slaanesh', op: 'lggu', mode: 'shoot', role: 'def', strat: ['Quicksilver Speed'], ...mark('Slaanesh'), moved: 1, foe: [{ hit: 1 }], choice: 1 },
+  { team: LG, rule: 'Quicksilver Speed', op: 'lggu', w: 'Fists', mode: 'fight', role: 'att', strat: ['Quicksilver Speed'], moved: 1, foe: [{ asInjured: 1 }] },
+  { team: LG, rule: 'Quicksilver Speed', note: 'Slaanesh', op: 'lggu', mode: 'shoot', role: 'def', strat: ['Quicksilver Speed'], ...mark('Slaanesh'), moved: 1, foe: [{ asInjured: 1 }], choice: 1 },
   { team: LG, rule: 'Fickle Fates', op: 'lggu', w: 'Bolt pistol', mode: 'shoot', role: 'att', strat: ['Fickle Fates'], foeReady: 1, reroll: 'one', as: 'Fickle Fates|Balanced' },
   { team: LG, rule: 'Fickle Fates', note: 'Tzeentch', op: 'lggu', mode: 'shoot', role: 'def', ...mark('Tzeentch'), strat: ['Fickle Fates'], ready: 1, own: [{ critSavesOne: 1 }] },
   { team: LG, rule: 'Malignant Aura', op: 'lggu', w: 'Bolt pistol', mode: 'shoot', role: 'att', ...mark('Nurgle'), fire: ['Malignant Aura'], own: [{ rules: { piercing: 1 } }], choice: 1 },
@@ -448,8 +449,8 @@ const EFFECTS = [
   { team: CN, rule: 'Hypershielding', op: 'cnwa', mode: 'shoot', role: 'def', tok: { cnmx: 1 }, strat: ['Hypershielding'], dice: 'd', reroll: 'value' },
   { team: CN, rule: 'Hypershielding', note: 'intervening', op: 'cnge', mode: 'shoot', role: 'def', game: NODES, strat: ['Hypershielding'], dice: 'd', reroll: 'value', choice: 1 },
   { team: CN, rule: 'Transdynamic Amplification', op: 'cntc', w: 'Twin gauss reapers (focused)', mode: 'shoot', role: 'att', game: NODES, strat: ['Transdynamic Amplification'], reroll: 'value', choice: 1 },
-  ...both({ team: CN, rule: 'Souldrain', op: 'cntc', w: 'Claws', tok: { cnmx: 1 }, base: 1, strat: ['Souldrain'], own: [{ rules: { accurate: 1 }, resistAlways: { min: 3, floor: 2 } }] }),
-  ...both({ team: CN, rule: 'Souldrain', note: 'the enemy is within the Matrix', op: 'cnge', w: 'Tremorglaive (sweep)', game: NODES, strat: ['Souldrain'], own: [{ resistAlways: { min: 3, floor: 2 } }], choice: 1 }),
+  ...both({ team: CN, rule: 'Souldrain', apart: ['Obelisk Node Matrix'], op: 'cntc', w: 'Claws', tok: { cnmx: 1 }, base: 1, strat: ['Souldrain'], own: [{ rules: { accurate: 1 }, statLess: [3, 1, 1] }] }),
+  ...both({ team: CN, rule: 'Souldrain', note: 'the enemy is within the Matrix', op: 'cnge', w: 'Tremorglaive (sweep)', game: NODES, strat: ['Souldrain'], own: [{ statLess: [3, 1, 1] }], choice: 1 }),
   /* ---------- XV26 Stealth Battlesuits ---------- */
   ...[1, 2, 3].map(n => ({ team: XV, rule: 'Kauyon', note: 'Accurate ' + n, op: 'xvin', w: XVB, mode: 'shoot', role: 'att', own: [{ rules: { accurate: n } }], choice: 1, field: ['opt.0.xvka', String(n)] })),
   { team: XV, rule: 'Markerlight', op: 'xvin', w: XVB, mode: 'shoot', role: 'att', own: [{ rules: { severe: 1 } }], choice: 1 },
@@ -468,13 +469,13 @@ const EFFECTS = [
   { team: PF, rule: 'Markerlights', note: 'Balanced', op: 'pfsl', w: 'Pulse carbine', mode: 'shoot', role: 'att', foeTok: { pfml: 1 }, reroll: 'one' },
   { team: PF, rule: 'Markerlights', note: '1 token', op: 'pfsl', w: 'Pulse carbine', mode: 'shoot', role: 'att', foeTok: { pfml: 1 }, own: [{ rules: { saturate: 1 } }] },
   { team: PF, rule: 'Markerlights', note: '2 tokens', op: 'pfsl', w: 'Pulse carbine', mode: 'shoot', role: 'att', foeTok: { pfml: 2 }, own: [{ hit: -1, rules: { saturate: 1 } }] },
-  { team: PF, rule: 'Markerlights', note: '2 tokens, already 3+', op: 'pfsu', w: 'Pulse carbine', mode: 'shoot', role: 'att', foeTok: { pfml: 2 }, own: [{ rules: { saturate: 1 } }] },
+  { team: PF, rule: 'Markerlights', note: '2 tokens, already 3+', op: 'pfsu', wounds: 8, /* not injured: that is taken back by the tokens */ w: 'Pulse carbine', mode: 'shoot', role: 'att', foeTok: { pfml: 2 }, own: [{ rules: { saturate: 1 } }] },
   { team: PF, rule: 'Markerlights', note: '3 tokens', op: 'pfsl', w: 'Pulse carbine', mode: 'shoot', role: 'att', foeTok: { pfml: 3 }, c: { obscured: 1, near: 0 }, own: [{ hit: -1, noObscured: 1, rules: { saturate: 1 } }] },
   { team: PF, rule: 'Markerlights', note: '4 tokens', op: 'pfsl', w: 'Pulse carbine', mode: 'shoot', role: 'att', foeTok: { pfml: 4 }, c: { cover: 'light', conceal: 1, near: 0 }, own: [{ hit: -1, noObscured: 1, rules: { saturate: 1, seekLight: 1 } }] },
   { team: PF, rule: 'Markerlights', note: '5 tokens within 8"', op: 'pfsl', w: 'Pulse carbine', mode: 'shoot', role: 'att', foeTok: { pfml: 5 }, c: { cover: 'heavy', conceal: 1, near: 0 }, base: [{ hit: -1, noObscured: 1, rules: { saturate: 1, seekLight: 1 } }], own: [{ rules: { seek: 1 } }], choice: 1 },
   { team: PF, rule: 'Markerlights', note: 'not with the fusion grenade', op: 'pfag', w: 'Fusion grenade', mode: 'shoot', role: 'att', foeTok: { pfml: 3 }, reroll: 'none' },
-  { team: PF, rule: 'Target Analysis Optic', op: 'pfsl', w: 'Pulse carbine', mode: 'shoot', role: 'att', equip: 'Target Analysis Optic', foeTok: { pfml: 1 }, base: [{ rules: { saturate: 1 } }], own: [{ hit: -1 }], choice: 1 },
-  { team: PF, rule: 'Inertial Dampener', op: 'pfmm', w: 'Marksman rail rifle (standard)', mode: 'shoot', role: 'att', wounds: 3, own: [{ noInjury: 1 }], extra: 'ALWAYS' },
+  { team: PF, rule: 'Target Analysis Optic', apart: ['Grenadier Specialist'], /* 3+ at most */ op: 'pfsl', w: 'Pulse carbine', mode: 'shoot', role: 'att', equip: 'Target Analysis Optic', foeTok: { pfml: 1 }, base: [{ rules: { saturate: 1 } }], own: [{ hit: -1 }], choice: 1 },
+  { team: PF, rule: 'Inertial Dampener', op: 'pfmm', w: 'Marksman rail rifle (standard)', mode: 'shoot', role: 'att', wounds: 3, own: [{ noInjury: 1, noWorse: 1 }], extra: 'ALWAYS' },
   { team: PF, rule: 'Multi-Dimensional Vision', op: 'pfti', w: 'Pulse carbine', mode: 'shoot', role: 'att', c: { obscured: 1, near: 0 }, own: [{ noObscured: 1 }], extra: 'ALWAYS' },
   { team: PF, rule: 'Pulse Accelerator', op: 'pfsl', w: 'Pulse carbine', mode: 'shoot', role: 'att', lst: ['pfpu'], own: [{ rules: { lethal: 5, severe: 1 } }], choice: 1 },
   ...both({ team: PF, rule: 'Grav-inhibitor', op: 'pfsl', w: 'Gun butt', with: ['pfgi'], foe: [{ hit: 1 }], choice: 1 }),
@@ -501,10 +502,10 @@ const EFFECTS = [
   { team: FK, rule: 'Long-sight', op: 'fkls', w: 'Kroot hunting rifle (stationary)', mode: 'shoot', role: 'att', unique: 'Long-sight', c: { obscured: 1, near: 0 }, own: [{ rules: { lethal: 5 }, noObscured: 1 }] },
   { team: FK, rule: 'Long-sight', note: 'mobile', op: 'fkls', w: 'Kroot hunting rifle (mobile)', mode: 'shoot', role: 'att', unique: 'Long-sight', c: { obscured: 1, near: 0 }, own: [{ noObscured: 1 }] },
   { team: FK, rule: 'Marked for the Hunt', op: 'fkwa', w: 'Kroot rifle', mode: 'shoot', role: 'att', game: { fkP: [1, 1] }, c: { cover: 'light', conceal: 1, near: 0 }, own: [{ rules: { seekLight: 1 } }], choice: 1 },
-  { team: FK, rule: 'Piercing Shot', op: 'fkkb', w: 'Kroot rifle', mode: 'shoot', role: 'att', equip: 'Piercing Shot', own: [{ rules: { piercing: 1 } }], choice: 1 },
-  { team: FK, rule: 'Toxin Shot', op: 'fkkb', w: 'Kroot rifle', mode: 'shoot', role: 'att', equip: 'Toxin Shot', own: [{ rules: { lethal: 5, stun: 1 } }], choice: 1 },
-  { team: FK, rule: 'Ready for Anything', note: 'Piercing Shot', op: 'fkwa', w: 'Kroot rifle', mode: 'shoot', role: 'att', own: [{ rules: { piercing: 1 } }], choice: 1, field: ['opt.0.fkra', 'p'] },
-  { team: FK, rule: 'Ready for Anything', note: 'Toxin Shot', op: 'fkwa', w: 'Kroot rifle', mode: 'shoot', role: 'att', own: [{ rules: { lethal: 5, stun: 1 } }], choice: 1, field: ['opt.0.fkra', 't'] },
+  { team: FK, rule: 'Piercing Shot', only1: 'shot', op: 'fkkb', w: 'Kroot rifle', mode: 'shoot', role: 'att', equip: 'Piercing Shot', own: [{ rules: { piercing: 1 } }], choice: 1 },
+  { team: FK, rule: 'Toxin Shot', only1: 'shot', op: 'fkkb', w: 'Kroot rifle', mode: 'shoot', role: 'att', equip: 'Toxin Shot', own: [{ rules: { lethal: 5, stun: 1 } }], choice: 1 },
+  { team: FK, rule: 'Ready for Anything', note: 'Piercing Shot', only1: 'shot', op: 'fkwa', w: 'Kroot rifle', mode: 'shoot', role: 'att', own: [{ rules: { piercing: 1 } }], choice: 1, field: ['opt.0.fkra', 'p'] },
+  { team: FK, rule: 'Ready for Anything', note: 'Toxin Shot', only1: 'shot', op: 'fkwa', w: 'Kroot rifle', mode: 'shoot', role: 'att', own: [{ rules: { lethal: 5, stun: 1 } }], choice: 1, field: ['opt.0.fkra', 't'] },
   /* ---------- Hernkyn Yaegirs ---------- */
   { team: HY, rule: 'Bipod', op: 'hygu', w: 'APM launcher (armour piercing)', mode: 'shoot', role: 'att', reroll: 'value' },
   { team: HY, rule: 'Hidden Engagement', op: 'hywa', w: 'Bolt revolver', mode: 'shoot', role: 'att', strat: ['Hidden Engagement'], reroll: 'value', choice: 1 },
@@ -529,7 +530,7 @@ const EFFECTS = [
   { team: HS, rule: 'Toil Earns', op: 'hswa', w: 'Ion blaster', mode: 'shoot', role: 'att', strat: ['Toil Earns'], own: [{ n2c: 1 }], choice: 1 },
   ...both({ team: HS, rule: 'Toil Earns', op: 'hsth', w: 'Plasma weapon', strat: ['Toil Earns'], own: [{ n2c: 1 }], choice: 1 }),
   { team: HS, rule: 'Wrought Defence', op: 'hswa', mode: 'shoot', role: 'def', strat: ['Wrought Defence'], own: [{ oneSave: 1 }] },
-  { team: HS, rule: 'Proximate Firepower', op: 'hswa', w: 'Ion blaster', mode: 'shoot', role: 'att', strat: ['Proximate Firepower'], own: [{ hit: -1 }], choice: 1 },
+  { team: HS, rule: 'Proximate Firepower', apart: ['Grenadier'], /* 3+ at most */ op: 'hswa', w: 'Ion blaster', mode: 'shoot', role: 'att', strat: ['Proximate Firepower'], own: [{ hit: -1 }], choice: 1 },
   { team: HS, rule: 'Weavefield Crest', op: 'hsth', mode: 'shoot', role: 'def', own: [{ ignoreNormal: 1 }], choice: 1 },
   ...both({ team: HS, rule: 'Weavefield Crest', op: 'hsth', w: 'Plasma weapon', own: [{ ignoreNormal: 1 }], choice: 1 }),
   { team: HS, rule: 'Plasma Knives', op: 'hswa', w: KN, mode: 'fight', role: 'att', equip: 'Plasma Knives', weapon: 1 },
@@ -584,4 +585,13 @@ const EFFECTS = [
   { team: HK, rule: 'Augment Weapon', note: 'melee', op: 'hkgu', w: 'Bayonet', mode: 'fight', role: 'att', lst: ['hkaw', { w: 'Bayonet', r: ['leth', 'ren'] }], own: [{ rules: { lethal: 5, rending: 1 } }] },
 ];
 
-module.exports = { ALWAYS, always, EFFECTS };
+/* teams with a file of their own: kits/<team>.cjs = { always, effects, text, tokens, stories }; everything about one team is there */
+const KITS = require('fs').readdirSync(__dirname + '/kits').filter(f => f.endsWith('.cjs')).map(f => {
+  const team = f.slice(0, -4),
+    k = require('./kits/' + f)({ both, MARINES });
+  if (k.always) ALWAYS[team] = k.always;
+  EFFECTS.push(...(k.effects || []).map(e => Object.assign({ team }, e)));
+  return Object.assign({ team }, k);
+});
+
+module.exports = { ALWAYS, always, FROM, EFFECTS, KITS };

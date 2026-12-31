@@ -180,7 +180,7 @@ function ployWhen(s, x) {
     if (M.ca && (!a.ca || a.int)) return 'When your operative counteracts';
     if (M.at === 'start' && a.acts.length) return 'Only before its first action';
     if (a.atk && !a.atk.hand) return 'Before or after an action';
-    return M.if ? M.if(a, o) : '';
+    return M.if ? M.if(a, o, s) : '';
   }
   const t = a.atk;
   if (!t || (M.by === 'a' && !own) || (M.by === 'd' && (own || D().ds !== s)) || (M.by === 'e' && !own && (D().ds !== s || t.k !== 'fgt')) || (M.m && M.m !== (t.k === 'fgt' ? 'f' : 's'))) return w || 'During an attack';

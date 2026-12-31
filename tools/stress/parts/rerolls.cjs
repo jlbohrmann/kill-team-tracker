@@ -80,7 +80,7 @@ const STORIES = [
   ['fails', 'The shortcut that re-rolls the failed dice: Balanced one failed dice, Ceaseless all dice of the most frequent failed result, Relentless all failed dice', async s => {
     const own = { balanced: [2, 4, 1, 1], ceaseless: [2, 2, 1, 5], relentless: [1, 2, 4, 5] },
       key = { balanced: 'bal', ceaseless: 'cea', relentless: 'rel' },
-      want = { balanced: 1, ceaseless: 2, relentless: 2 };
+      want = { balanced: 1, ceaseless: 2 }; // Relentless: all fails
     for (const rule of Object.keys(own)) {
       /* a weapon that has the rule itself */
       const all = s.t.data.teams.flatMap(x => x.ops.flatMap(o => o.wp.filter(w => new RegExp('\\b' + rule, 'i').test(w[6]) && w[2] >= 4 && !/Accurate/.test(w[6])).map(w => ({ team: x.key, o, w }))));
@@ -99,7 +99,7 @@ const STORIES = [
         }
         const l = await s.run('rolled', 'a'),
           again = l.map(x => x[1]);
-        s.is([again.filter(Boolean).length, again.every((x, i) => !x || bad[i])], [want[rule], true], `${w[0]} (${w[6]}, Hit ${hit}+) with ${own[rule].join(' ')}: number of dice re-rolled, only failed ones`);
+        s.is([again.filter(Boolean).length, again.every((x, i) => !x || bad[i])], [want[rule] || bad.filter(Boolean).length, true], `${w[0]} (${w[6]}, Hit ${hit}+) with ${own[rule].join(' ')}: number of dice re-rolled, only failed ones`);
         if (how === 'button') s.is(await s.run('rerollFails', key[rule]), '', `${w[0]}: the button is there a second time`);
       }
     }

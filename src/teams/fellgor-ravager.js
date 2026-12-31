@@ -130,6 +130,7 @@ addTeam('fellgor-ravager', {
     Bloodsense: { t: 'Which ready operative is activated next?', max: 1, if: (s, o) => o.st === 'R', do: (s, o) => (Object.assign(g().act, { dir: o.id, dirN: 'Bloodsense' }), 'activated next') },
   },
   FREEFX: {
+    'Mantle of Darkness': 0, // whether it is a valid target, not the dice
     'Animalistic Fury': [['f', 'ad', { dmg: [0, 1] }]],
     'War Gong': [['s', 'd', { hdy: 1 }], ['f', 'ad', { hdy: 1 }]],
   },
@@ -139,12 +140,13 @@ addTeam('fellgor-ravager', {
     { n: 'Pelting Firepower', m: 's', r: 'a', ploy: 1, if: c => fgShots(c.x, c.o).length > 0, fx: c => ({ wr: fgShots(c.x, c.o).length > 1 ? { rel: 1 } : { cea: 1 } }) },
     { n: 'Reckless Determination', m: 's', r: 'd', ploy: 1, if: c => !!c.o && c.o.st === 'X', fx: { nc1: 1 } },
     { n: 'Gore Marks', m: 'f', r: 'ad', eq: 1, if: c => onceLeft(c.s, 'Gore Marks'), fx: { rr: ['fggm', 'one'] } },
-    { n: 'Chaos Sigil', key: 'fgcs', m: 's', r: 'd', eq: 1, if: c => (c.xw.r.prc || c.xw.r.prcc) && onceLeft(c.s, 'Chaos Sigil'), ask: 'use it now', fx: { prcm: 1 } },
+    { n: 'Chaos Sigil', key: 'fgcs', m: 's', r: 'd', eq: 1, if: c => xHas(c, 'prc', 'prcc') && onceLeft(c.s, 'Chaos Sigil'), ask: 'use it now', fx: { prcm: 1 } },
     { n: 'War Gong', m: 'sf', r: 'ad', if: c => (!c.shoot || !!c.side) && ownOps(c.s).some(o => o.tpl === 'fgdk' && !fgFr(o)) && !fgFr(c.o), self: ['fgdk'], ask: 'the Deathknell is within 3"', fx: { hdy: 1 } },
+    { n: 'Mantle of Darkness', key: 'fgmd', m: 's', r: 'd', if: c => !!lstE(c.s, 'fgmd') && !!c.o && c.o.order === 'C', self: ['fgsh'], ask: 'it is visible to and within 3" of the Shaman', t: 'It is no valid target in cover, except within 2".', fx: { fgmd: 1 } },
     { n: 'Gong Knell', m: 's', r: 'd', op: ['fgdk'], if: c => lstOn('fggk', c.o), fx: { sv: 1 } },
     { n: 'Blade Whirl', m: 'f', r: 'ad', op: ['fgfx'], if: c => !fgFr(c.o), fx: { bs: 1 } },
     { n: 'Headtaker', m: 'f', r: 'ad', op: ['fggo'], wp: 'skullcleaver', if: c => c.o.fgC > 0, fx: c => ({ dmg: [0, c.o.fgC || 1] }) },
-    { n: 'Whip Control', m: 'f', r: 'ad', if: c => !!opTpl(c.s, 'fghe'), self: ['fghe'], ask: 'the enemy operative is within 3" of the Herd-Goad, and nobody else is in its control range', fx: { fatk: -1 } },
+    { n: 'Whip Control', m: 'f', r: 'ad', if: c => !!opTpl(c.s, 'fghe') && !(c.o && c.o.tpl === 'fghe' && +(c.side ? c.d.cond.assA : c.d.cond.assD)), self: ['fghe'], ask: 'the enemy operative is within 3" of the Herd-Goad, and nobody else is in its control range', fx: { fatk: -1 } },
     { n: 'Tactual Hunter', m: 'f', r: 'a', op: ['fgma'], if: c => c.x.st === 'X', fx: { dbl: 'c' } },
     { n: 'Toxic Blessings', m: 'sf', r: 'ad', op: ['fgtx'], if: c => !c.shoot || !!c.side, fx: { drn: ['Toxic Blessings', 3, 5, 'n'], nosho: 1 } },
     { n: 'Vicious Blows', m: 'f', r: 'a', op: ['fgva'], wp: 'mancrusher', fx: { wr: { cea: 1 } } },
@@ -161,6 +163,7 @@ addTeam('fellgor-ravager', {
     { n: 'Mantle of Darkness', foe: 1, if: (a, o, s) => !!lstE(s, 'fgmd'), t: 'operatives with a Conceal order in cover within 3" of the Shaman cannot be a target from more than 2" away.' },
   ],
   hooks: {
+    hide: smallHide(s => isFg(s), () => !!rVal(1, 'fgmd'), 'Mantle of Darkness'),
     start: (a, o) => {
       if (!isFg(a.s) || a.ca || a.int) return;
       a.fgo = o.order;
@@ -189,7 +192,7 @@ addTeam('fellgor-ravager', {
     },
     end: () => [0, 1].filter(isFg).forEach(s => ownOps(s).filter(fgFr).forEach(fgOut)),
     ordFix: (a, o) => isFg(a.s) && fgFr(o),
-    injIgn: (s, o) => (o.tpl === 'fgwa' && fgFr(o) ? 'Warrior Frenzy' : ''),
+    uninj: o => o.tpl === 'fgwa' && fgFr(o),
     noMove: (s, o) => isFg(s) && isTeamOp(o) && eqHas(s, 'War Paint'),
     noApl: (a, o) => o.tpl === 'fgtx',
     mvUp: (s, o) => (isFg(s) && g().act && g().act.s === s && g().act.id == o.id && fpOn(g().act, 'Wild Rage') ? 1 : 0),

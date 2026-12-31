@@ -188,7 +188,7 @@ addTeam('nobz-mob', {
     },
     wps: (s, o) => (isNz(s) && g() && g().act && g().act.int && g().act.int.nz && !(tplOf(s, o).wp || []).some(x => x[0] === 'Kombi-rokkit (shoota)' && loHas(o).includes('Kombi-rokkit')) ? [['Kombi-rokkit (shoota)', 'R', 5, 5, 3, 4, 'Balanced']] : []),
     only: a => (a && a.int && a.int.nz && a.int.foe) || null,
-    cond: c => (D().mode === 'shoot' && isNz(D().as) && (D().aw.x || []).includes('Burn') && c.cover !== 'none' ? Object.assign({}, c, { cover: 'none' }) : null),
+    cond: c => (D().mode === 'shoot' && (D().aw.x || []).includes('Burn') && c.cover !== 'none' ? Object.assign({}, c, { cover: 'none', cvw: ['Burn', 'the target cannot be in cover'] }) : null),
     react: t => {
       const d = D(),
         R = d.res || {},
@@ -295,12 +295,8 @@ addTeam('nobz-mob', {
         }
       }
     },
-    fight: F => {
-      const l = F.log[F.log.length - 1],
-        i = l && l.s,
-        s = i ? D().ds : D().as;
-      return atkNow() && !F.done && l && /^[cn]$/.test(l.k) && isNz(s) && (dOp(i) || {}).tpl === 'nzkg' ? `<div class="row"><button data-a="f:nzdf" data-s="${s}" data-v="${i}">Devious Fighter: end the fight, free Dash or Fall Back of up to 3"</button>${nib('Devious Fighter', s)}</div>` : '';
-    },
+    fight: F => nzDfHtml(F),
+    fightEnd: F => nzDfHtml(F),
     fired: (a, d, t) => {
       if (!a) return;
       const o = opAt(a.s, a.id),
@@ -369,7 +365,7 @@ addTeam('nobz-mob', {
   }, {
     click: (k, b) => {
       const F = (D().res || {}).f;
-      if (k !== 'nzdf' || !atkNow() || !F || F.done) return false;
+      if (k !== 'nzdf' || !atkNow() || !F || atkNow().nzDf) return false;
       push();
       atkNow().nzDf = +b.dataset.v + 1;
       F.log.push('Devious Fighter: the fight ends.');
@@ -384,6 +380,13 @@ addTeam('nobz-mob', {
 const isNz = s => isT(s, 'nobz-mob') && !gbNpo(s);
 const NZKU = ['Lethal 5+', 'Brutal', 'Rending'];
 const nzKu = i => (((S.cfg.p[i] || {}).y || {}).nzku) || NZKU[0];
+/* Devious Fighter: offered after each strike of the Knife Grot, also after the last dice */
+function nzDfHtml(F) {
+  const l = F.log[F.log.length - 1],
+    i = l && l.s,
+    s = i ? D().ds : D().as;
+  return atkNow() && !atkNow().nzDf && !fGone(F, [+D().aW, +D().dW], i) && l && /^[cn]$/.test(l.k) && isNz(s) && (dOp(i) || {}).tpl === 'nzkg' ? `<div class="row"><button data-a="f:nzdf" data-s="${s}" data-v="${i}">Devious Fighter: end the fight, free Dash or Fall Back of up to 3"</button>${nib('Devious Fighter', s)}</div>` : '';
+}
 const nzBoss = o => !!o && isTeamOp(o) && !NZGR.includes(o.tpl);
 const nzTok = (s, o) => isNz(s) && nzBoss(o) && o.order === 'E' && hasTok(o, 'nzri');
 const nzGrab = o => (o.mw < 9 ? 1 : 0) + (hasTok(o, 'nzkw') ? 1 : 0);

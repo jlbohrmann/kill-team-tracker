@@ -103,7 +103,15 @@ addTeam('celestian-insidiants', {
   HARM: { ciff: { n: 'Faith & Fury', i: 'tp|celestian-insidiants|Faith & Fury', t: 'Each other enemy operative visible to and within 2" of it suffers D3 damage.', who: 'foe', many: 1, d: 3 } },
   SWAP: { 'Holy Defender': { t: 'The Abjuror, visible to and within 2" of', l: s => ownOps(s).filter(o => o.tpl === 'ciab') } },
   OPSQ: {
-    Martyrdom: { t: 'Which operative receives a Benediction? The incapacitated one is visible to it or within 6" of it (Vocifera Mortis: anywhere, once per battle).', max: 1, opts: (s, o) => ciBen(o), do: (s, o, p, v) => ciBless(s, o, v) },
+    Martyrdom: {
+      t: s => `Which operative receives a Benediction? The incapacitated one is visible to it or within 6" of it.${ciVoc(s) ? ' With Vocifera Mortis it can be anywhere, once per battle.' : ''}`,
+      max: 1,
+      opts: (s, o) => ciBen(o),
+      do: (s, o, p, v) => {
+        if (ciVoc(s)) tmAskQ(s, 'civm', 'Vocifera Mortis', { op: o.id });
+        return ciBless(s, o, v);
+      },
+    },
     'Speak of Her Deeds': { t: 'Which other operative visible to and within 6" of the Denuncia receives a Benediction?', max: 1, if: (s, o, p) => o.id !== p.no, opts: (s, o) => ciBen(o).filter(x => x[0] !== 'x'), do: (s, o, p, v) => ciBless(s, o, v) },
     'Suspect & Eliminate': { t: 'Which enemy operatives? One and each other visible to and within 2" of it, or all that contest one marker.', who: 'foe', all: 1, do: (s, o) => tokOn(o, 'cisu', 'Suspicion') },
     'Inspirational Pyre': { t: 'Which operative within 6" of the Cremator becomes Inspiring?', max: 1, if: (s, o) => !ciI(o), do: (s, o) => ciUp(o) },
@@ -118,7 +126,7 @@ addTeam('celestian-insidiants', {
     { n: 'Anti-PSYKER', m: 's', r: 'a', if: c => (c.w.x || []).includes('Anti-PSYKER') && isPsyk(c.xs, c.x), fx: { wr: { leth: 5 } } },
     { n: 'Anti-PSYKER', m: 'f', r: 'ad', if: c => (c.w.x || []).includes('Anti-PSYKER') && isPsyk(c.xs, c.x), fx: { wr: { leth: 5 } } },
     { n: 'Weapons of the Witch Hunters', m: 's', r: 'd', if: c => isPsyW(c.xw), fx: { less: [1, 99, 99] } },
-    { n: 'Weapons of the Witch Hunters', m: 'f', r: 'ad', if: c => isPsyW(c.xw), t: 'The PSYCHIC weapon of the enemy has no weapon rules and Dmg of no more than 3/4.', fx: c => ({ less: [4, Math.max(0, c.xw.nd - 3), Math.max(0, c.xw.cd - 4)] }) },
+    { n: 'Weapons of the Witch Hunters', m: 'f', r: 'ad', if: c => isPsyW(c.xw), t: 'The PSYCHIC weapon of the enemy has no weapon rules and Dmg of no more than 3/4.', fx: c => ({ norul: 1, less: [4, Math.max(0, c.xw.nd - 3), Math.max(0, c.xw.cd - 4)] }) },
     { n: 'Suspect & Eliminate', m: 'sf', r: 'a', if: c => hasTok(c.x, 'cisu'), fx: { wr: { pun: 1 } } },
     { n: 'Suffering & Sacrifice', m: 's', r: 'a', ploy: 1, if: c => !!c.o && c.o.w < c.o.mw, fx: { wr: { bal: 1 } } },
     { n: 'Suffering & Sacrifice', m: 'f', r: 'ad', ploy: 1, if: c => !!c.o && c.o.w < c.o.mw, fx: { wr: { bal: 1 } } },
@@ -131,8 +139,8 @@ addTeam('celestian-insidiants', {
     { n: 'Saintly Relics', m: 'f', r: 'ad', if: c => ciRel(c.s), fx: c => ({ ign6: ciI(c.o) ? 2 : 1 }) },
     { n: 'Holy Example', m: 'sf', r: 'ad', op: ['cisu'], if: c => ciHe(c.s), fx: { rr: ['cihe', 'one'] } },
     { n: 'Shield', m: 'f', r: 'ad', op: ['ciab'], wp: 'defensive', fx: { bl2: 1 } },
-    { n: 'Null Field', key: 'cinf', m: 's', r: 'd', if: c => !!opTpl(c.s, 'cice') && !isInj(c.x || {}), ask: c => `the enemy operative is within ${opTpl(c.s, 'cice').ciN || 1}" of the Censor`, fx: { fhit: 1 } },
-    { n: 'Null Field', key: 'cinf', m: 'f', r: 'ad', if: c => !!opTpl(c.s, 'cice') && !isInj(c.x || {}), self: ['cice'], ask: c => `the enemy operative is within ${opTpl(c.s, 'cice').ciN || 1}" of the Censor`, fx: { fhit: 1 } },
+    { n: 'Null Field', key: 'cinf', m: 's', r: 'd', if: c => !!opTpl(c.s, 'cice') && !hurtX(c), ask: c => `the enemy operative is within ${opTpl(c.s, 'cice').ciN || 1}" of the Censor`, fx: { fhit: 1 } },
+    { n: 'Null Field', key: 'cinf', m: 'f', r: 'ad', if: c => !!opTpl(c.s, 'cice') && !hurtX(c), self: ['cice'], ask: c => `the enemy operative is within ${opTpl(c.s, 'cice').ciN || 1}" of the Censor`, fx: { fhit: 1 } },
     { n: 'Zealous Ultimatum', m: 'f', r: 'ad', op: ['cimo'], wp: 'broadsword', if: c => c.o.ciP || (ciZ(c.s)[1] === 'a' && ciZ(c.s)[0] === (c.x || {}).id), fx: { atk: 1, max: 5 } },
     { n: 'Zealous Ultimatum', m: 'f', r: 'ad', if: c => ciZ(c.s)[1] === 'd' && ciZ(c.s)[0] === (c.x || {}).id, fx: { fatk: -1 } },
     { n: 'Bladed Stance', m: 'f', r: 'ad', op: ['cimo'], fx: { bs: 1 } },
@@ -193,6 +201,12 @@ addTeam('celestian-insidiants', {
         if (o && x && isCi(s) && o.inc && x.inc && isTeamOp(o) && dFx(rFpKey(o === A0 ? 0 : 1, 'Glory to the Martyrs'))) ciUp(o);
       });
     },
+    ...pendH({
+      civm: ynH(p => `Was Vocifera Mortis needed, because the incapacitated operative was neither visible to nor within 6" of ${opAt(p.s, p.op).name}?`, 'Yes, used for this battle', 'No', (p, y) => {
+        if (y) onceDo(p.s, 'civm');
+        log(`Vocifera Mortis: ${y ? 'used' : 'not used'}`);
+      }),
+    }),
     d3: d3Hook({ cirs: (a, x, r) => `Restoration: ${x.name} regains ${heal(x, r + 2)} wounds` }),
     inc: (s, o) => {
       if (isCi(s) && isTeamOp(o) && ciI(o)) opsAsk(s, 'Martyrdom');
@@ -213,6 +227,8 @@ function ciRelUse(s) {
   onceSet(s, 'Saintly Relics', 1);
   (g().ciR = g().ciR || [0, 0])[s]++;
 }
+/* Vocifera Mortis can still be used */
+const ciVoc = s => eqHas(s, 'Vocifera Mortis') && !onceTP(s, 'civm');
 const ciBen = o => [o.tpl !== 'cisu' && !hasTok(o, 'ciar') && 'a', !hasTok(o, 'ciwr') && 'w', o.w < o.mw && 'r', 'x'].filter(Boolean).map(k => [k, `${CIBN[k][0]}: ${CIBN[k][1]}`]);
 function ciBless(s, o, v) {
   if (v === 'a') tokGive(o, 'ciar');

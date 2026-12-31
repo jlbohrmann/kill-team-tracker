@@ -147,8 +147,8 @@ addTeam('chaos-cult', {
     { n: 'Exaltation in Pain', m: 'f', r: 'd', ploy: 1, if: c => c.o && isInj(c.o), fx: { noinj: 1 } },
     { n: 'Exaltation in Pain', m: 's', r: 'd', ploy: 1, if: c => c.o && c.o.w < c.o.mw, fx: { rr: ['ccep', 'one'] } },
     { n: 'Fervent Onslaught', m: 'f', r: 'ad', ploy: 1, fx: c => ({ wr: { acc: CCMT.includes((c.o || {}).tpl) ? 2 : 1 } }) },
-    { n: 'Sickening Aura', key: 'ccsa', m: 's', r: 'd', ploy: 1, if: c => !isInj(c.x || {}), ask: 'the enemy operative is within control range of a Mutant or Torment', fx: { fhit: 1 } },
-    { n: 'Sickening Aura', key: 'ccsa', m: 'f', r: 'ad', ploy: 1, if: c => !isInj(c.x || {}), self: CCMT, ask: 'the enemy operative is within control range of a Mutant or Torment', fx: { fhit: 1 } },
+    { n: 'Sickening Aura', key: 'ccsa', m: 's', r: 'd', ploy: 1, if: c => !hurtX(c), ask: 'the enemy operative is within control range of a Mutant or Torment', fx: { fhit: 1 } },
+    { n: 'Sickening Aura', key: 'ccsa', m: 'f', r: 'ad', ploy: 1, if: c => !hurtX(c), self: CCMT, ask: 'the enemy operative is within control range of a Mutant or Torment', fx: { fhit: 1 } },
     { n: 'Unnatural Regeneration', m: 'sf', r: 'ad', op: CCMT, if: c => !c.shoot || !!c.side, fx: { drn: ['Unnatural Regeneration', 3, 5] } },
     { n: 'Brute', m: 's', r: 'd', op: ['ccto'], if: c => c.d.cond.tord === 'C', fx: { fsl: 1 } },
     { n: 'Chitinous', m: 's', r: 'd', if: c => ccHas(c.o, 'c', c.s), fx: { sv: 1 } },
@@ -200,7 +200,7 @@ addTeam('chaos-cult', {
       return k === 'fgt' && CCMT.includes(o.tpl) && fpOn(a, 'Unleash the Daemon') && !a.acts.some(x => x[0] === 'fgt' && !x[1]) ? [0] : null;
     },
     twice: (a, o, k) => k === 'fgt' && CCMT.includes(o.tpl) && fpOn(a, 'Unleash the Daemon') && a.acts.filter(x => sameAct(x[0], 'fgt')).length < 2,
-    actWhy: (a, o, k) => (o.tpl === 'ccto' && (MISO.test(k) || /^ua:/.test(k)) ? 'Accursed Torment: it cannot perform this action' : ''),
+    actWhy: (a, o, k) => (o.tpl === 'ccto' && (MISO.test(k) || /^ua:/.test(k)) ? 'Accursed Torment: it cannot perform this action' : o.tpl === 'ccmu' && /^ua:(?!ammo)/.test(k) ? 'Accursed Mutant: no unique actions' : ''),
     fx: (s, o) => (isCc(s) && isTeamOp(o) ? CCG.filter(x => ccHas(o, x[0], s)).map(x => ({ c: 'R', n: x[1], t: x[2], sh: '', k: `opt|chaos-cult|${x[1]}` })) : []),
     ploy: (s, n, back, a, o) => {
       if (!isCc(s)) return;

@@ -130,8 +130,8 @@ addTeam('corsair-voidscarred', {
     { n: 'Outcasts', key: 'cvou', m: 's', r: 'a', ploy: 1, ask: 'it is more than 5" from your other operatives', fx: { wr: { pun: 1 } } },
     { n: 'Outcasts', key: 'cvou', m: 'f', r: 'ad', ploy: 1, ask: 'it is more than 5" from your other operatives', fx: { wr: { pun: 1 } } },
     { n: 'Contemptuous Adventurer', m: 'sf', r: 'a', if: c => !!c.a && ownAct(c.a) && fpOn(c.a, 'Contemptuous Adventurer') && c.a.acts.filter(x => /^(sht|fgt)$/.test(x[0])).length < 2, fx: { wr: { rel: 1 } } },
-    { n: 'Diuturnal Mantles', m: 's', r: 'd', eq: 1, if: c => isBlast(c), fx: { rr: ['cvdm', 'one'] } },
-    { n: 'Mistfield', k: 'cvmf', m: 's', r: 'd', eq: 1, per: 'tp', if: c => !!(c.xw.r.prc || c.xw.r.prcc), ask: 'use it: Piercing 1 lower (once per Turning Point, more than 3" away)', fx: { prcm: 1 } },
+    { n: 'Diuturnal Mantles', m: 's', r: 'd', eq: 1, if: c => isBlastAny(c), fx: { rr: ['cvdm', 'one'] } },
+    { n: 'Mistfield', k: 'cvmf', m: 's', r: 'd', eq: 1, per: 'tp', if: c => xHas(c, 'prc', 'prcc'), ask: 'use it: Piercing 1 lower (once per Turning Point, more than 3" away)', fx: { prcm: 1 } },
     { n: 'Camo Cloak', m: 's', r: 'd', op: ['cvfd'], fx: { nosat: 1, cov: 2 } },
     { n: 'Bladed Stance', m: 'f', r: 'ad', op: ['cvku'], fx: { bs: 1 } },
     { n: 'Faolchú’s Bond', k: 'cvfb', m: 'f', r: 'd', op: ['cvkh'], per: 'tp', if: c => c.o.st === 'R', fx: { first: 1 } },
@@ -196,4 +196,4 @@ addTeam('corsair-voidscarred', {
 /* G.cvA[s] = Turning Point in which an activation of this kill team is over (Contemptuous Adventurer);   a.cvSl = Slicing Attack was used;   o.cvM = Turning Point of its last Charge, Fall Back or Reposition, o.cvW = Turning Point in which it cannot perform them after Warp Fold */
 const isCv = s => isT(s, 'corsair-voidscarred') && !gbNpo(s);
 /* the Felarch has performed its free action in this activation */
-const cvFr = a => a.acts.some(x => x[1] === 0);
+const cvFr = a => a.acts.some(x => x[1] === 0 && x[0] !== 'ua:ammo');

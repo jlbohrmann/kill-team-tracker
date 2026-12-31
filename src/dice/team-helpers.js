@@ -167,8 +167,8 @@ function loadTplWeapon(w) {
   const L = wpsOf(s, o),
     x = L.find(q => q[1] === ty && !wpNo(a, s, o, q)) || L.find(q => q[1] === ty);
   if (x) d[w ? 'dw' : 'aw'] = wpObj(x);
-  /* an operative that cannot retaliate */
-  else if (w && d.mode === 'fight' && t.machine) d.dw = Object.assign(defW(6), { n: 'No retaliation', atk: 0, nd: 0, cd: 0 });
+  /* an operative without a melee weapon cannot retaliate (C.A.T. Unit, Tome-Skull, Bomb Squig ...) */
+  else if (w && d.mode === 'fight') d.dw = Object.assign(defW(6), { n: 'No retaliation', atk: 0, nd: 0, cd: 0 });
 }
 function wpPick(w) {
   const d = D(),
@@ -214,8 +214,8 @@ function effDmg(p, tw) {
   }
   const change = ([n, a, b]) => {
     const old = nd + '/' + cd;
-    nd -= a;
-    cd -= b;
+    nd = Math.max(0, nd - a);
+    cd = Math.max(0, cd - b);
     L.push([n, `${b && a ? 'Dmg' : b ? 'Critical Dmg' : 'Normal Dmg'} inflicts ${Math.abs(a || b)} ${(a || b) > 0 ? 'less' : 'more'}: ${old} → ${nd}/${cd}`]);
   };
   rDmgUp(tw).forEach(change);
@@ -236,7 +236,7 @@ function effDmg(p, tw) {
     if (c && cd >= v) cd--;
     L.push([n, t + old + ' → ' + nd + '/' + cd]);
   });
-  hookL('dmg', p, tw, nd, cd).forEach(change);
+  hookL('dmg', p, tw, nd, cd).filter(([n]) => !(DMGSTAT.includes(n) && rVal(1 - tw, 'nostat'))).forEach(change);
   if (tw && nXeno() && (nd >= 4 || cd >= 4)) {
     const a = nd,
       b = cd;

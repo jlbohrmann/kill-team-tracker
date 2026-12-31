@@ -5,7 +5,7 @@ const ordSym = v =>
   v === 'E'
     ? `<svg class="osym oE" viewBox="0 0 24 24" role="img" aria-label="Engage"><title>Engage</title><circle cx="12" cy="12" r="6.5"/><path d="M12 1.5v6M12 16.5v6M1.5 12h6M16.5 12h6"/></svg>`
     : `<svg class="osym oC" viewBox="0 0 24 24" role="img" aria-label="Conceal"><title>Conceal</title><path d="M12 2l8.5 3v6.5c0 5-3.5 8.5-8.5 10.5-5-2-8.5-5.5-8.5-10.5V5z"/><path d="M7.5 12h9"/></svg>`;
-const isInj = o => (!o.inc || isLast(o)) && o.w < o.mw / 2;
+const isInj = o => (!o.inc || isLast(o)) && o.w < o.mw / 2 && !hook1('uninj', o);
 /* an injured operative moves 2" less unless a rule ignores that */
 const moveIgnored = (s, o) => (isTeamOp(o) && !!hook1('noMove', s, o)) || !!(o.nem && ((o.nem.tr || []).includes('tenacious') || o.nem.alg === 'TYRANID')) || (isTeamOp(o) && !!injIgn(s, o));
 const noFear = s => ployOn(s, 'And They Shall Know No Fear');

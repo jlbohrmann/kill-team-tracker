@@ -554,16 +554,19 @@ const STATS = [
         for (const k of l.slice(0, x.size)) {
           const o = x.ops.find(y => y.k === k),
             id = await s.run('idOf', 0, k);
-          for (const w of [Math.ceil(o.w / 2), Math.ceil(o.w / 2) - 1]) {
+          for (const w of [Math.ceil(o.w / 2), Math.ceil(o.w / 2) - 1].filter(Boolean)) {
             await s.run('put', id, { w });
             const y = await s.op(id),
               inj = w * 2 < o.w,
               /* Spiritual Chirurgy: with a Fangbearer in the kill team being injured changes nothing, except for the wolf */
-              no = l.slice(0, x.size).includes('wffa') && k !== 'wffw';
-            s.is([y.injured, y.move], [inj, inj && !no ? Math.max(4, o.mv - 2) : o.mv], `${o.n} with ${w} of ${o.w} wounds: injured, Move`);
+              /* Engendered Focus, Chem-mask: changes to its stats are ignored */
+              no = /^(exca|iqpe)$/.test(k) || (l.slice(0, x.size).includes('wffa') && k !== 'wffw');
+            /* Drone Controller: +2" for the drones, the Spectre Beacon cannot move */
+            const mv = o.mv + (/^pf(rd|gd|sd|kd|pa)$/.test(k) && l.slice(0, x.size).includes('pfdc') ? 2 : 0);
+            s.is([y.injured, y.move || 0], [inj, inj && !no && mv ? Math.max(4, mv - 2) : mv], `${o.n} with ${w} of ${o.w} wounds: injured, Move`);
             const text = await s.run('shown', id);
             if (inj) s.ok(no ? /injured, but the changes to its stats are ignored/.test(text) : /Injured/.test(text), `${o.n}: injured is not shown`);
-            s.ok(text.includes(`Move ${y.move}"`), `${o.n} with ${w} wounds: the Move that counts now is not shown`);
+            s.ok(y.move == null || text.includes(`Move ${y.move}"`), `${o.n} with ${w} wounds: the Move that counts now is not shown`);
           }
         }
       }
@@ -1157,6 +1160,7 @@ const LIMITS = [
     const l = [];
     s.t.data.teams.forEach(x => x.ops.forEach(o => o.wp.forEach(w => /Limited (\d)/.test(w[6]) && l.push([x.key, o, w]))));
     for (const [team, o, w] of l) {
+      if (/^(Pulsa rokkit|Fuel tank|Gheistskull detonator)$/.test(w[0])) continue; // only after a marker, or when its owner is incapacitated: stories in kits/
       await s.meet([team, o.k], [team === AoD ? PM : AoD, team === AoD ? 'mp' : 'iw'], { active: 0 });
       const mode = w[1] === 'R' ? 'shoot' : 'fight',
         n = +/Limited (\d)/.exec(w[6])[1],
@@ -1305,12 +1309,12 @@ const LIMITS = [
       for (const m of x.markers) {
         if (/^(Tunnel Marker [1-4]|Gas Marker)$/.test(m)) continue; // after a gambit: stories in teams.cjs
         /* there only after an action, a gambit, the set-up or a loss (that they appear then: stories/*.cjs), so never at the start */
-        const later = /^(Drop Marker|Neutron Fallout|Manifestation|Haywire Mine|Trip Alarm|Booby Trap|Storm|Grisly|Poison Objective|Warp|Temporal Flux|Obelisk Node|Reanimation|Despair|Countertemporal Nanomine|Attack|Defence|Weld Shut|Breach|Malefic Vortex|Nuncio-aquila|Techno-curse|Shadow Portal|Weave Darkness|Auto-broadcaster|Pulsa|Demolition)\b/.test(m);
+        const later = /^(Drop Marker|Neutron Fallout|Manifestation|Haywire Mine|Trip Alarm|Booby Trap|Storm|Grisly|Poison Objective|Warp|Temporal Flux|Obelisk Node|Reanimation|Despair|Countertemporal Nanomine|Attack|Defence|Weld Shut|Breach|Malefic Vortex|Nuncio-aquila|Techno-curse|Shadow Portal|Weave Darkness|Auto-broadcaster|Pulsa|Demolition|Pan Spectral Scan|Utility Grenade|Explosive Traps|Fallen Kin|Ambush|Pech’ra|Clearance Sweep|Claim)\b/.test(m);
         const eq = x.eq.includes(m),
           ploy = x.ploys.some(p => p[0] === m);
         for (const on of [0, 1]) {
           await s.run('start', { teams: [x.key, x.key === AoD ? PM : AoD], equip: [eq && on ? { ['f:' + m]: 1 } : {}] }, 'fire', { ploys: [ploy && on ? [m] : [], []] });
-          s.is((await s.run('markers', 0)).includes(m), !later && (!!on || !(eq || ploy)), `${m} ${on ? 'selected' : 'not selected'}: the marker is offered`);
+          s.is((await s.run('markers', 0)).includes(m), !later && !(/^(brood-brother|inquisitorial-agent)$/.test(x.key) && /Explosives|Mine/.test(m)) && (!!on || !(eq || ploy)), `${x.key}: ${m} ${on ? 'selected' : 'not selected'}: the marker is offered`);
         }
       }
   }],
@@ -1351,11 +1355,11 @@ module.exports.parts = Object.entries(GROUPS).map(([g, [stories, what]]) => ({
   },
 }));
 /* plays stories; every broken expectation is a finding with the id of the story */
-async function tell(t, app, stories, prefix) {
+async function tell(t, app, stories, prefix, more) {
   const only = process.env.STRESS_STORY; // regular expression: only these stories, while working on them
   for (const [id, what, f] of stories) {
     if (only && !new RegExp(only).test(id)) continue;
-    const s = new Story(t, app);
+    const s = Object.assign(new Story(t, app), more);
     t.seen(id);
     try {
       await f(s);

@@ -3,14 +3,17 @@
 Plays every kill team, operative, weapon, status, ploy, piece of equipment and game mode of the tracker and compares what happens with an
 independent reference. The reference was written from the official rules, never from the code of the tracker.
 
-    python3 tools/build.py && node tools/stress.cjs             everything, about 5 minutes
-    node tools/stress.cjs --quick                               fewer dice and shorter games, about 3 minutes
+    python3 tools/build.py && node tools/stress.cjs             everything, more than an hour; for a shorter answer use --only
+    node tools/stress.cjs --quick                               fewer dice and shorter games, about 25 minutes
     node tools/stress.cjs --only "effects goremonger,status"    only some parts; --list shows them all
     node tools/stress.cjs --report DIR                          also writes report.md (to read) and findings.json
+    node tools/stress.cjs --keep DIR --limit 500                writes the result of each part to DIR and stops after 500 s; the same call again goes on
+                                                                with the parts that are missing (DIR/times.txt = duration of each part). A new DIR after each change
     node tools/stress.cjs --seed 2                              other dice and other random games; --long for a night
 
     STRESS_TEAM='kasrkin|mandrakes' STRESS_STORY='range' STRESS_EX=99 node tools/stress.cjs --only "actions rules" --verbose
-                                                                only these kill teams (actions, texts) and stories; up to 99 examples of each finding
+                                                                only these kill teams (actions, texts, pairs) and stories; up to 99 examples of each finding
+    STRESS_FOE='hunter-clade' STRESS_PAIR='Contagion.*Bells'    only enemies of this kill team (effects, pairs), only these two rules together (pairs)
 
 The last line is `OK` or `FAILED` (exit code 1). It fails when something is wrong that `known.json` does not list, when a part breaks off,
 or when `--compare` finds a difference.
@@ -47,11 +50,36 @@ are compared with the reference, their tokens are switched on and looked for on 
    - it changes dice: one line in `effects.cjs` (`ALWAYS` = always on; `EFFECTS` = ploys, abilities and equipment that are switched on).
      Once the tracker applies it, the parts `pairs` also play it together with every other rule;
    - it gives an action with equipment: one line in `GEAR` in `parts/actions.cjs`;
+     Pairs are far too many for one run: each run takes a sample, another `--seed` another one, `--long` all of them. A finding says whether each of
+     the two rules is right alone with the same operatives;
    - it changes wounds, tokens, AP, actions or limits: a story in `parts/status.cjs` or `parts/actions.cjs` (ten lines, copy a similar one);
    - it works "during its activation": check that a counteraction does not get it (story `counter.activation`);
    - it is about positions or what the players do on the table: one line with the reason in `TEXT` of `parts/coverage.cjs`.
 3. A weapon rule that only this team has: one line in `TEAM_WEAPON_RULES` of `rules.cjs`.
 4. Tokens that its attacks give or remove: `EFFECTS` in `duel.cjs`.
+
+All of this can stand in one file, `kits/<key of the team>.cjs`; the 24 newest teams are written this way, copy one of them:
+
+| Field | What it holds |
+|---|---|
+| `always` | rules that change dice and are always on, as in `ALWAYS` |
+| `effects` | ploys, abilities, equipment that change dice, as in `EFFECTS`. `apart: [names]` = never on together with these rules (they exclude each other or contain the other one); `only1: 'x'` = only one rule with the same word |
+| `after(o, x)` | what an attack leaves behind (tokens, damage) |
+| `text` | rules about positions or the table: name and reason why no check is needed |
+| `tokens` | which check looks at a token; a value that starts with `=` is the reason why there is no token |
+| `stories` | short games: `[id, what it proves, async s => ...]`; `s.meet(a, b, { with: [...] })` brings further operatives |
+| `moves` | which actions are possible and what they cost, see below |
+
+Fields of `moves`; x is the operative with its order, its actions so far and its target:
+
+| Field | Meaning |
+|---|---|
+| `may(x, k)`, `unique(x, name, ap)` | is this action possible? undefined = as in the core rules, `''` = yes, a text = the reason why not |
+| `cost(x, k)`, `costU(x, name)` | AP of an action or a unique action |
+| `two(x, k)`, `times(x)` | actions that are possible twice; unique actions and how often |
+| `handy`, `handyU`, `slow`, `slips` | operatives with 1 AP less for one marker or mission action, unique actions that count for that, 1 AP more for markers, 1 AP less for Fall Back |
+| `as`, `not`, `loud`, `barrage`, `more` | unique actions that count as a core action, that exclude core actions, that need Engage, that give two free Shoot actions, additional ones |
+| `bold`, `idle`, `armed(x)`, `absent(x, name)` | operatives that never have Conceal, that cannot counteract, further weapons, buttons that may be missing |
 
 **New Nemesis mission or NPO card**: `official.py --npo`, then `CARDS`, `ON` or a story in `parts/nemesis.cjs`.
 **New killzone rule**: a story in `parts/killzone.cjs`. **Changed official rules**: run `official.py --known` and `--npo` again; `stats` shows what is different.

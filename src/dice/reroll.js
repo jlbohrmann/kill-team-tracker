@@ -243,8 +243,18 @@ function syncDice() {
   });
 }
 /* rule that lets an injured operative ignore the changes to its weapons, '' if none */
+const noInjOn = [0, 0]; // the rules asked here can ask for the Hit stat, which asks for this again
 function noInj(side) {
   if (FRM) return fmN(side, 'noinj');
+  if (noInjOn[side]) return '';
+  noInjOn[side] = 1;
+  try {
+    return noInj0(side);
+  } finally {
+    noInjOn[side] = 0;
+  }
+}
+function noInj0(side) {
   const d = D(),
     s = side ? d.ds : d.as,
     o = dOp(side),

@@ -1,4 +1,4 @@
-/* Does a player see the state of an operative without tapping, on the phone and on the PC? Every status that the tracker can store is
+/* Does a player see the state of an operative at once: on the PC without tapping, on the phone in the game or in the Operatives tab of the bar at the bottom? Every status that the tracker can store is
    switched on at three moments: while the players choose who is activated, for the active operative, and for an operative that stands by
    while an enemy is active (is it a good target?). The visible page before and after is compared, so nothing here depends on how the
    page is built. Statuses come from the tables of the tracker: new ones are checked by themselves. */
@@ -27,14 +27,15 @@ const less = (a, b) => {
   });
   return l;
 };
-const part = size => ({
-  name: 'screens ' + size,
-  what: `are all statuses of an operative visible without tapping, screen of a ${size}?`,
+const SHARES = 3; // parts of the teams that run side by side
+const part = (size, share) => ({
+  name: `screens ${size} ${share + 1}`,
+  what: `are all statuses of an operative visible at once, screen of a ${size}?`,
   async run(t) {
     const app = await t.app(Object.assign({ layout: 1 }, SIZES[size])),
       d = t.data,
       all = await app.run('statuses');
-    for (const own of d.teams) {
+    for (const own of d.teams.filter((x, i) => i % SHARES === share)) {
       const foe = d.teams.find(x => x.key !== own.key && all.every(s => s.team !== x.key || s.on !== 'own')) || d.teams.find(x => x.key !== own.key),
         list = all.filter(s => s.team === own.key || (!s.team && own === d.teams[0])).concat(own === d.teams[0] ? BASIC : []);
       for (const [when, moment] of WHEN)
@@ -62,7 +63,7 @@ const part = size => ({
           t.seen(s.n + when);
           t.log(`${size} ${when} ${s.n}: ${seen.join(' ; ').slice(0, 200)}`);
           t.check(
-            seen.some(x => word.test(x)),
+            seen.some(x => word.test(x)) || (!!s.tok && !!(op.tok || {})[s.tok] && a.some(x => word.test(x))), // or it was there from the start (Oubliex)
             `screen.${when}.${s.apl ? 'APL −1' : s.n}`,
             `${s.n} on ${op.name} ${moment}, ${size}: ${seen.length ? 'only this changes on the screen: ' + seen.join(', ').slice(0, 160) : 'nothing changes on the screen, only after tapping'}`,
           );
@@ -80,7 +81,11 @@ const part = size => ({
         }
         await app.run('show', 'ops');
         const ops = (await app.run('state')).ops;
-        if (!(await app.run('effects', ops[0][1].id)).ploys.concat((await app.run('effects', ops[1][1].id)).ploys).some(n => n.startsWith(ploy))) {
+        /* an operative that the ploy is for: not every one, such as drones */
+        const shows = async o => (await app.run('effects', o.id)).ploys.some(n => n.startsWith(ploy)),
+          who = [];
+        for (const side of [0, 1]) for (const o of ops[side].slice(1).concat(ops[side][0])) if (!who[side] && (await shows(o))) who[side] = o;
+        if (!who.length) {
           const { ploys } = t.official.teams[own.key] || { ploys: [] },
             lasts = ((ploys.find(p => p[0] === ploy) || [])[2] || []).some(x => /^(dice|weaponrule|ignore|stat)$/.test(x));
           t.check(!lasts, 'screen.ploy.missing', `${ploy} is in use and changes attacks or values until the end of the Turning Point, but it is not in the overview of any operative`);
@@ -88,7 +93,7 @@ const part = size => ({
         }
         for (const side of [0, 1]) {
           if (side) await app.run('end');
-          await app.run('activate', ops[side][1].id, 'Engage');
+          await app.run('activate', (who[side] || ops[side][1]).id, 'Engage');
           const seen = (await app.run('glance')).some(x => x.includes(ploy));
           t.seen(ploy + side);
           t.log(`${size} ${side} ${ploy}: ${seen}`);
@@ -98,4 +103,4 @@ const part = size => ({
     }
   },
 });
-module.exports = { parts: Object.keys(SIZES).map(part) };
+module.exports = { parts: Object.keys(SIZES).flatMap(size => Array.from({ length: SHARES }, (_, i) => part(size, i))) };

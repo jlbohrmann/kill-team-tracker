@@ -191,7 +191,7 @@ addTeam('ratlings', {
         : [],
     less: (a, o, k, c) => {
       if (RTBG.includes(o.tpl) && MISO.test(k)) return [c + 1];
-      return o.tpl === 'rtsm' && ownAct(a) && MISK.test(k) && !a.acts.some(x => MISK.test(x[0])) ? [Math.max(0, c - 1)] : null;
+      return o.tpl === 'rtsm' && ownAct(a) && MISK.test(k) && !misDone(a) ? [Math.max(0, c - 1)] : null;
     },
     actWhy: (a, o, k) => {
       if (o.tpl === 'rtba' && !/^(chg|dash|fb|fgt|door|rep)$/.test(k)) return 'Beast: it cannot perform this action';

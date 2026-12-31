@@ -150,7 +150,7 @@ function infoContent(k) {
   if (ty === 'p') return ployInfo(+r[1], r.slice(2).join('|'));
   if (ty === 'o') return opInfo(r[1], r.slice(2).join('|'));
   if (ty === 'kw') return kwInfo(r[1]);
-  if (/^(tp|tf|ta|cdx|na|kz|ms|xr|wrs)$/.test(ty)) return glInfo(r);
+  if (/^(tp|tf|tr|ta|cdx|na|kz|ms|xr|wrs)$/.test(ty)) return glInfo(r);
   if (ty === 'opt') return optInfo(r);
   if (ty === 'ctx') {
     const v = r.slice(1).join('|');

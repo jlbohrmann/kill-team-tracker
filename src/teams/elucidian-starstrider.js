@@ -151,9 +151,9 @@ addTeam('elucidian-starstrider', {
     { n: 'Hot Shot Capacitor Packs', key: 'eshp', k: 'eshp', m: 's', r: 'a', eq: 1, per: 'tp', x: 2, wp: '^(laspistol|lasgun|relic laspistol)', if: c => !hasTok(c.o, 'eshs'), ask: 'use it until the end of the Turning Point: +1 to both Dmg stats, Hot and Piercing Crits 1', on: c => tokGive(c.o, 'eshs'), fx: { dmg: [1, 1], wr: { hot: 1, prcc: 1 } } },
     { n: 'Improved Coordinates Uplink', m: 's', r: 'a', eq: 1, if: c => esAs(c.w.n), ask: 'the target is within 6" of the Voidmaster or a Voidsman', fx: { noobs: 1, wr: { sat: 1 } } },
     { n: 'Privateer Support Assets', key: 'esvt', m: 's', r: 'a', if: c => esAs(c.w.n), ask: 'a part of the base of the target is underneath Vantage terrain (cover save)', t: 'The target has a cover save, because a part of its base is underneath Vantage terrain.', fx: { esv: 1 } },
-    { n: 'Digital Lasers', key: 'esdl', m: 'f', r: 'a', op: ['esev'], if: c => !!c.x && !(atkNow() || {}).esdl, ask: 'inflict 1 damage at the start of this fight', fx: {}, on: c => { if (atkNow()) atkNow().esdl = 1; harmDmg(c.xs, c.x, 1, 'Digital Lasers'); D().dW = c.x.w; if (c.x.inc) atkEnd(); } },
-    { n: 'Merciless', m: 's', r: 'a', op: ['esev'], if: c => !!c.x && c.x.w < c.x.mw, fx: c => ({ wr: c.w.r.bal ? { cea: 1 } : { bal: 1 } }) },
-    { n: 'Merciless', m: 'f', r: 'ad', op: ['esev'], if: c => !!c.x && c.x.w < c.x.mw, fx: c => ({ wr: c.w.r.bal ? { cea: 1 } : { bal: 1 } }) },
+    { n: 'Digital Lasers', key: 'esdl', m: 'f', r: 'a', op: ['esev'], if: c => !!c.x && !(atkNow() || {}).esdl, ask: 'inflict 1 damage at the start of this fight', fx: {}, on: c => { if (atkNow()) { atkNow().esdl = 1; atkNow().esW0 = c.x.w < c.x.mw; } harmDmg(c.xs, c.x, 1, 'Digital Lasers'); D().dW = c.x.w; if (c.x.inc) atkEnd(); } },
+    { n: 'Merciless', m: 's', r: 'a', op: ['esev'], if: c => !!c.x && esWd(c.x), fx: c => ({ wr: c.w.r.bal ? { cea: 1 } : { bal: 1 } }) },
+    { n: 'Merciless', m: 'f', r: 'ad', op: ['esev'], if: c => !!c.x && esWd(c.x), fx: c => ({ wr: c.w.r.bal ? { cea: 1 } : { bal: 1 } }) },
     { n: 'Disruption Field', m: 's', r: 'd', op: ['esev'], fx: { noprc: 1 } },
     { n: 'Rapid Reflexes', m: 's', r: 'd', op: ['esdc'], fx: { noprc: 1 } },
     { n: 'Bladed Stance', m: 'f', r: 'ad', op: ['esdc'], fx: { bs: 1 } },
@@ -171,6 +171,8 @@ addTeam('elucidian-starstrider', {
     { k: 'esfd', n: 'Voltagheist Field', foe: 1, if: (a, o, s) => justMoved(a) && !a.atk && (a.esfd || 0) < a.acts.length && hasTok(opTpl(s, 'eslm'), 'esfi'), lab: 'Voltagheist Field: it is visible to and within 4" of the Lectro-Maester', do: (a, o, v, s) => { a.esfd = a.acts.length; harmAsk('esfi', s, null, { c: [a.s, a.id], fix: 1 }); return ''; } },
   ],
   hints: [
+    { n: 'Gather', op: ['esca'], if: a => fkGa(a, FKGM, 'ua:esga'), t: 'perform the free Dash or Reposition now.' },
+    { n: 'Gather', op: ['esca'], if: a => fkGa(a, FKGP, 'ua:esga'), t: 'one Pick Up Marker or Place Marker is free, at any point of the free move. Then it can move the rest of the distance.' },
     { n: 'Privateer Support Assets', op: ['esev', ...ESNA], if: (a, o, s) => esPa(s).length > 0, t: (a, o, s) => `one can be used in this Turning Point: ${esPa(s).map(x => x[0]).join(', ')}.` },
     { n: 'Normaliser Helm', if: (a, o, s) => isInj(o) && !!opTpl(s, 'esra'), t: 'within 6" of the Rejuvenat Adept it is not slowed down by being injured.' },
   ],
@@ -210,7 +212,7 @@ addTeam('elucidian-starstrider', {
         if (o.tpl === 'esca' && !/^(chg|dash|fb|fgt|door|guard|rep|pick|place|ua:esga)$/.test(k)) return 'Beast: it cannot perform this action';
         return isEs(a.s) && a.ca && !a.int && o.tpl === 'esvo' && o.order === 'C' && k !== 'sht' ? 'Crewmen: only Shoot with a Privateer Support Asset' : '';
       },
-      less: (a, o, k, c) => (o.tpl === 'eslm' && ownAct(a) && MISK.test(k) && !a.acts.some(x => MISK.test(x[0])) ? [Math.max(0, c - 1)] : null),
+      less: (a, o, k, c) => (o.tpl === 'esca' && [FKGM, FKGP].some(re => re.test(k) && fkGa(a, re, 'ua:esga')) ? [0] : o.tpl === 'eslm' && ownAct(a) && MISK.test(k) && !misDone(a) ? [Math.max(0, c - 1)] : null),
       mvUp: (s, o) => (isEs(s) && g().act && g().act.s === s && g().act.id == o.id && g().act.esqm ? 1 : 0),
       apl: (a, o) => (a && isEs(a.s) && a.id == o.id && fpOn(a, 'Great Endurance') ? [['F', 'Great Endurance', 1, 'until the end of this activation']] : []),
       noApl: (a, o) => !!a && isEs(a.s) && a.id == o.id && fpOn(a, 'Survivalist'),
@@ -259,6 +261,8 @@ function esWs(s) {
   const y = S.cfg.p[s].y || {};
   return ['Consideration', 'Coordinate', 'Coerce'].filter((n, k) => y['es' + k] === 'Use it').concat(((g() || {}).esW || [])[s] || [], ((g() || {}).hs || [])[s] ? ['Seize'] : []);
 }
+/* already wounded when the action started: the damage of Digital Lasers does not count */
+const esWd = x => ('esW0' in (atkNow() || {}) ? atkNow().esW0 : x.w < x.mw);
 const esN = s => esWs(s).length;
 const esCan = (s, n) => isEs(s) && !esWs(s).includes(n) && esN(s) < 4 + ((g().esX || [])[s] || 0);
 function esUse(s, n) {

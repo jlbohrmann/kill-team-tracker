@@ -93,7 +93,7 @@ addTeam('mandrakes', {
     mdwv: { do: a => (mdPut('mdW', a.s, 1), mkNew(a.s, 'mdwd'), 'the marker is placed') },
   },
   HARM: {
-    mdpc: { n: 'Part Collector', i: 'ta|mandrakes|mdch|1', t: 'It suffers 2D3 damage before it moves.', who: 'foe', d: 3, dn: () => 2, hit: (p, s, o, r) => { const n = o.apl, t = harmDo(p, s, o, r); return t + (o.inc ? mdGain(p.s, n) : ''); } },
+    mdpc: { n: 'Part Collector', i: 'ta|mandrakes|mdch|1', t: 'It suffers 2D3 damage before it moves.', who: 'foe', d: 3, dn: () => 2, hit: (p, s, o, r) => { const n = mdApl(1 - p.s, o), t = harmDo(p, s, o, r); return t + (o.inc ? mdGain(p.s, n) : ''); } },
   },
   OPSQ: {
     'Slither Out of Sight': { t: 'Which operative within shadow gets a Conceal order?', max: 1, if: (s, o) => o.order === 'E', do: (s, o) => ((o.order = 'C'), 'Conceal order') },
@@ -153,16 +153,18 @@ addTeam('mandrakes', {
       actWhy: (a, o, k) => (k === 'fb' && a.mdFb ? 'Chain Snare' : /^(sht|fgt)$/.test(k) && hasTok(o, 'mdsp') ? 'Shadow Passage' : ''),
       start: (a, o) => {
         const G = g();
-        G.mdC = [0, 0];
-        if (!ownAct(a)) return;
+        if (G.mdC || G.mdF) a.mdU = [G.mdC, G.mdF];
+        if (G.mdC) G.mdC = [0, 0];
+        if (!ownAct(a) || !G.mdF) return;
         if (o.tpl === 'mddi' && G.mdF && G.mdF.s === a.s) a.mdHf = [1 - a.s, G.mdF.id];
         G.mdF = null;
       },
+      unact: a => void (a.mdU && ([g().mdC, g().mdF] = a.mdU)),
       only: a => (a && a.mdHf && !a.acts.some((x, i) => /^(sht|fgt)$/.test(x[0]) && !(a.atk && a.atk.i === i)) ? a.mdHf : null),
       acted: () => {
         const G = g(),
           a = G.act;
-        if (a && !a.ca) G.mdC = [0, 1].map(s => (s !== a.s && isMd(s) && ployOn(s, 'Creeping Horror') && G.tp > 1 ? 1 : 0));
+        if (a && !a.ca && (isMd(0) || isMd(1))) G.mdC = [0, 1].map(s => (s !== a.s && isMd(s) && ployOn(s, 'Creeping Horror') && G.tp > 1 ? 1 : 0));
       },
       ployNo: (s, x) => (x.n === 'Creeping Horror' && isMd(s) && g().tp < 2 ? 'Not in the first Turning Point' : ''),
       ploy: (s, n, back) => {
@@ -192,7 +194,7 @@ addTeam('mandrakes', {
           mdFeast(s, o, f, x, F.log.filter(l => l.s === i && /^[cn]$/.test(l.k)).length);
           if (!x.inc && x.w > 0) return;
           if (o.tpl === 'mdnf' && !o.inc) tokGive(o, 'mdou');
-          if (o.tpl === 'mdch') log(`${o.name}: Soul Harvest${mdGain(s, x.apl)}`);
+          if (o.tpl === 'mdch') log(`${o.name}: Soul Harvest${mdGain(s, mdApl(f, x))}`);
         });
       },
       inc: (s, o) => {
@@ -212,6 +214,8 @@ const MDWS = 'it is within shadow (within 1" of Heavy terrain not lower than it,
 const mdPut = (k, s, v) => ((g()[k] = (g()[k] || [0, 0]).slice()), (g()[k][s] = v));
 const mdH = s => ((g() || {}).mdN || [])[s] || 0;
 const mdPor = s => !!((g() || {}).mdP || [])[s];
+/* the APL stat now, with all changes; operatives without one count as 4 */
+const mdApl = (s, o) => (o.nem || !o.apl ? 4 : aplOf(s, o));
 function mdGain(s, apl) {
   const n = +apl >= 3 ? 2 : 1;
   mdPut('mdN', s, mdH(s) + n);
@@ -222,7 +226,7 @@ const mdPar = c => !!c.x && lstE(c.s, 'mdpp') === c.x.id && !((c.side ? c.d.cond
 function mdFeast(s, o, f, x, n) {
   const G = g(),
     p = ployBy(s, 'Soul Feast'),
-    v = n * (x.nem || !x.apl ? 4 : aplOf(f, x));
+    v = n * mdApl(f, x);
   if (!p || !G.act || o.inc || o.w <= 0 || o.w >= o.mw || !v || G.used[s][p.id] || G.cp[s] < ployC(s, p)) return;
   G.mdS = [o.id, v];
   abPend('ploy', s, 'Soul Feast', `Only if the enemy operative was within 6": ${o.name} regains up to ${v} wounds.`, { op: o.id });

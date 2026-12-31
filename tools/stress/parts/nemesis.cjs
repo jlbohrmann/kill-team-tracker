@@ -154,7 +154,7 @@ const npo = {
 /* ---------- games with a Nemesis on both sides ---------- */
 const GUN = 'Autocannon',
   FIST = 'Power fist';
-const KEYWORD = { 'angel-of-death': 'IMPERIUM', sanctifiers: 'IMPERIUM', 'plague-marines': 'CHAOS', goremonger: 'CHAOS', raveners: 'TYRANID', 'death-korps': 'IMPERIUM', 'tempestus-aquilons': 'IMPERIUM', 'vespid-stingwings': 'TAU', deathwatch: 'IMPERIUM', 'legion-of-the-damned': 'IMPERIUM', 'phobos-strike-team': 'IMPERIUM', 'scout-squad': 'IMPERIUM', 'wolf-scouts': 'IMPERIUM', legionary: 'CHAOS', 'nemesis-claw': 'CHAOS', murderwing: 'CHAOS', warpcoven: 'CHAOS', 'canoptek-circle': 'NECRON', 'hierotek-circle': 'NECRON', 'hernkyn-yaegir': 'VOTANN', 'hearthkyn-salvager': 'VOTANN', wyrmblade: 'TYRANID', 'brood-brother': 'TYRANID', pathfinders: 'TAU', 'xv26-stealth-battlesuits': 'TAU', 'farstalker-kinband': 'TAU' };
+const KEYWORD = { 'angel-of-death': 'IMPERIUM', sanctifiers: 'IMPERIUM', 'plague-marines': 'CHAOS', goremonger: 'CHAOS', raveners: 'TYRANID', 'death-korps': 'IMPERIUM', 'tempestus-aquilons': 'IMPERIUM', 'vespid-stingwings': 'TAU', deathwatch: 'IMPERIUM', 'legion-of-the-damned': 'IMPERIUM', 'phobos-strike-team': 'IMPERIUM', 'scout-squad': 'IMPERIUM', 'wolf-scouts': 'IMPERIUM', legionary: 'CHAOS', 'nemesis-claw': 'CHAOS', murderwing: 'CHAOS', warpcoven: 'CHAOS', 'canoptek-circle': 'NECRON', 'hierotek-circle': 'NECRON', 'hernkyn-yaegir': 'VOTANN', 'hearthkyn-salvager': 'VOTANN', wyrmblade: 'TYRANID', 'brood-brother': 'TYRANID', pathfinders: 'TAU', 'xv26-stealth-battlesuits': 'TAU', 'farstalker-kinband': 'TAU', battleclade: 'IMPERIUM', 'celestian-insidiants': 'IMPERIUM', 'inquisitorial-agent': 'IMPERIUM', ratlings: 'IMPERIUM', 'spectre-squad': 'IMPERIUM', 'elucidian-starstrider': 'IMPERIUM', 'exaction-squad': 'IMPERIUM', 'hunter-clade': 'IMPERIUM', 'imperial-navy-breacher': 'IMPERIUM', kasrkin: 'IMPERIUM', novitiates: 'IMPERIUM', blooded: 'CHAOS', 'chaos-cult': 'CHAOS', 'fellgor-ravager': 'CHAOS', 'gellerpox-infected': 'CHAOS', 'blades-of-khaine': 'AELDARI', 'corsair-voidscarred': 'AELDARI', 'exodite-dragon-masters': 'AELDARI', 'hand-of-the-archon': 'AELDARI', mandrakes: 'AELDARI', 'void-dancer-troupe': 'AELDARI', kommandos: 'ORK', 'nobz-mob': 'ORK', 'wrecka-krew': 'ORK' };
 /* a kill team with this allegiance (those without a stored datacard are only names) */
 const OTHER = { AELDARI: 'mandrakes', VOTANN: 'hearthkyn-salvager', ORK: 'kommandos', TAU: 'pathfinders', TYRANID: 'raveners' };
 const teamOf = (alg, foe) => OTHER[alg] || Object.keys(KEYWORD).find(k => KEYWORD[k] === alg && k !== foe);
@@ -237,6 +237,9 @@ class NemSituation extends Situation {
       mine = own && own.slice(0, 7);
     return this.ownAtt ? [mine, this.shoot ? null : this.foe.w] : [this.foe.w, this.shoot ? null : mine];
   }
+  rosterOf(own) {
+    return own ? [] : this.e.nem ? few(this.t.data, this.foe.team, [this.foe.op]) : super.rosterOf(own);
+  }
   async start() {
     const { app, e, foe, t } = this,
       d = t.data,
@@ -265,6 +268,7 @@ class NemSituation extends Situation {
     const own = this.ids[0];
     if (e.wounds) await app.run('put', own, { w: e.wounds });
     if (e.foeDone) await app.run('put', this.ids[1], { ready: false });
+    if (e.own4 && !this.ownAtt) await app.run('activate', this.ids[1], 'Engage'); // some rules only count for the active operative
     if (e.act) {
       await app.run('activate', own, 'Engage');
       for (const a of e.act) await app.run('act', a);
@@ -289,15 +293,15 @@ const traits = {
       d = t.data;
     for (const e of TRAITS) {
       const id = [e.rule, e.note, e.mode, e.role].filter(Boolean).join(', '),
-        /* not the Ravener Prime for re-rolls: its Neuropredatory Crest forbids them */
-        L = foes(d, e).filter(f => (!e.npo || f.team === AoD) && !(e.reroll && f.op === 'rvpr'));
+        /* not the Ravener Prime and the Screecher for re-rolls: they forbid them */
+        L = foes(d, e).filter(f => (!e.npo || f.team === AoD) && !(e.reroll && /^(rvpr|ncsc)$/.test(f.op)));
       t.seen(e.rule);
       const rank = ['auto', 'tap', 'reminder', 'none', 'wrong'];
       let level = '',
         ex = '';
       /* the dice of some enemies never show a difference: then another one is taken */
       for (let i = 0; i < (t.quick ? 1 : t.long ? 6 : 2) || (!level && i < 8); i++) {
-        const foe = t.pick(L);
+        const foe = t.pick(L.filter(f => f.op !== 'mdnf'));
         let r;
         try {
           if (e.before || e.mention) r = await offered(t, app, e, foe);
@@ -340,19 +344,20 @@ async function built(t, app, e, foe) {
 }
 
 /* ---------- no faction keyword ---------- */
-const faction = {
-  name: 'nemesis faction',
+const FSHARES = 4; // parts of the teams that run side by side
+const faction = share => ({
+  name: 'nemesis faction ' + (share + 1),
   what: 'faction rules, Strategy Ploys, Chapter Tactics and faction equipment must not change the dice of the Nemesis of the kill team',
   async run(t) {
     const app = await t.app(),
       d = t.data,
       jobs = [];
-    d.teams.forEach(x => {
+    d.teams.filter((x, i) => i % FSHARES === share).forEach(x => {
       const alg = KEYWORD[x.key];
       if (!t.check(alg, 'suite.keyword', `the allegiance of ${x.name} is missing; add it to KEYWORD in parts/nemesis.cjs`)) return;
       const base = { team: 'nemesis', nem: { alg, tr: ['Violent Demise'] }, own4: x.key },
         /* own = what the faction rules that are always on would do: they are a finding of their own, not one of every ploy */
-        add = (rule, y) => jobs.push(Object.assign({}, base, { rule, own: rule === 'faction rules' ? [] : always({ team: x.key, op: '', att: y.role === 'att', def: y.role === 'def', shoot: y.mode === 'shoot', fight: y.mode === 'fight', w: { n: '', x: [], r: {} }, tactics: [], moved: false, foeTok: {}, tok: {} }) }, y));
+        add = (rule, y) => jobs.push(Object.assign({}, base, { rule, base: alg === 'ORK' ? [y.mode === 'shoot' ? { hit: 1 } : { rules: { severe: 1 } }] : [], own: rule === 'faction rules' ? [] : always({ team: x.key, op: '', att: y.role === 'att', def: y.role === 'def', shoot: y.mode === 'shoot', fight: y.mode === 'fight', w: { n: '', x: [], r: {} }, tactics: [], moved: false, foeTok: {}, tok: {} }) }, y));
       [['shoot', 'def'], ['fight', 'att'], ['fight', 'def'], ['shoot', 'att']].forEach(([mode, role]) => {
         const w = role === 'def' && mode === 'shoot' ? undefined : mode === 'shoot' ? GUN : FIST;
         add('faction rules', { mode, role, w });
@@ -360,14 +365,14 @@ const faction = {
         const seen = {};
         EFFECTS.filter(e => e.team === x.key && e.mode === mode && e.role === role && (e.strat || e.equip) && !e.extra).forEach(e => {
           const k = JSON.stringify([e.strat, e.equip]);
-          if (seen[k]) return;
+          if (seen[k] || (alg === 'ORK' && e.rule === 'Waaagh!')) return; // an ORK Nemesis has a trait with the same name
           seen[k] = 1;
           add(e.rule, { note: e.note, mode, role, w, strat: e.strat, equip: e.equip, tactics: e.tactics, reroll: e.reroll ? 'none' : undefined });
         });
       });
     });
     for (const e of jobs) {
-      const foe = t.pick(foes(d, e).filter(f => f.team !== e.own4));
+      const foe = t.pick(foes(d, e).filter(f => f.team !== e.own4 && f.op !== 'mdnf')); // its active Oubliex can ignore a dice
       t.seen(e.own4 + e.rule);
       let r;
       try {
@@ -379,7 +384,7 @@ const faction = {
       if (r) t.find(r.id || 'nemesis.faction.' + (e.rule === 'faction rules' ? 'rules' : /Tactics/.test(e.rule) ? 'tactics' : e.equip ? 'equipment' : 'ploys'), `Nemesis of ${d.teams.find(x => x.key === e.own4).name}, ${e.rule}${e.note ? ' (' + e.note + ')' : ''}, ${say(e)}: ${r.ex}`);
     }
   },
-};
+});
 
 /* null = the dice of the Nemesis are what its datacard says */
 async function untouched(t, app, e, foe) {
@@ -1267,4 +1272,4 @@ const rules = {
     await tell(t, app, STORIES, 'nemesis');
   },
 };
-module.exports = { parts: [npo, traits, faction, rules], stories: STORIES, names: Object.keys(ON).concat(TRAITS.map(e => e.rule)) };
+module.exports = { parts: [npo, traits, rules].concat(Array.from({ length: FSHARES }, (_, i) => faction(i))), stories: STORIES, names: Object.keys(ON).concat(TRAITS.map(e => e.rule)) };

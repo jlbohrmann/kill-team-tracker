@@ -90,7 +90,7 @@ addTeam('kommandos', {
   UAX: {
     kogd: Object.assign(commsUa(1, x => x.tpl !== 'kosq', 'Get It Dun!'), { why: a => (a.ca ? NOCA : '') }),
     koli: commsUa(1, x => x.tpl !== 'kosq', 'Listen In'),
-    kobr: { again: 1, why: a => (((g().koB || [])[a.s] || 0) > 2 ? 'three Breach markers are placed' : ''), do: a => { const G = g(); G.koB = (G.koB || [0, 0]).slice(); G.koB[a.s]++; return 'place a Breach marker'; } },
+    kobr: { why: a => (((g().koB || [])[a.s] || 0) > 2 ? 'three Breach markers are placed' : ''), do: a => { const G = g(); G.koB = (G.koB || [0, 0]).slice(); G.koB[a.s]++; return 'place a Breach marker'; } },
     kodd: { why: (a, o) => (o.order === 'C' ? 'not with a Conceal order' : didAct(a, 'sht') && didAct(a, 'dash') ? 'it has already performed Shoot and Dash' : ''), do: a => ((a.koD = 1), 'now a free Dash and a free Shoot action with the dakka shoota, in any order') },
     kogh: { why: a => (['rep', 'chg', 'fb'].some(k => didAct(a, k)) ? 'not together with Reposition, Charge or Fall Back' : ''), do: (a, o) => (freeAct(a, 'rep', 'Grappling Hook'), 'set up again, it counts as a Reposition') },
   },
@@ -153,6 +153,6 @@ addTeam('kommandos', {
 /* G.koB[s] = number of Breach markers;   a.koD = 1: Dakka Dash, its two free actions can be performed;   o.koS = the Snipa Boy has shot in this battle */
 const isKo = s => isT(s, 'kommandos') && !gbNpo(s);
 /* the marker or mission action with 1 less AP was performed */
-const koPlan = a => a.acts.some(x => MISK.test(x[0]));
+const koPlan = a => misDone(a);
 /* this free action of Dakka Dash was performed: it came after Dakka Dash */
 const koDd = (a, k) => a.acts.some((x, i) => x[0] === k && i > a.acts.findIndex(y => y[0] === 'ua:kodd'));

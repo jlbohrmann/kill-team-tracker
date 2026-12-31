@@ -96,7 +96,7 @@ addTeam('hunter-clade', {
   PLOYX: { 'Scouting Protocol': { no1: 1 } },
   MOM: {
     'Control Edict': { at: 'pick', if: s => (hcPair(s).length ? '' : 'Your leader and another operative have to be ready') },
-    'Scrapcode Overload': { at: 'any', if: s => (g().act && ownOps(s).some(o => HCIN.includes(o.tpl)) ? '' : 'During an activation, for one of your Infiltrators') },
+    'Scrapcode Overload': { at: 'any', if: s => (g().act && !g().act.atk && ownOps(s).some(o => HCIN.includes(o.tpl)) ? '' : 'During an activation, for one of your Infiltrators') },
     'Command Override': { at: 'start', if: a => (a.ca || a.int ? NOCA : '') },
     'Omnissiah’s Imperative': { at: 'act atk', m: 's', if: (a, o, s) => { const x = hcWho(a, s); return !x ? 'Not now' : a.ca && !(a.atk && !a.atk.hand) ? NOCA : hasTok(x, 'hcoi') ? 'It has this rule already' : HCOX[hcIm(a.atk && !a.atk.hand && D().ds !== a.s && hcWho(a, D().ds) === x ? D().ds : a.s, x)] || hcIm(sideOf(x), x) ? '' : 'It has no imperative'; } },
   },
@@ -151,8 +151,8 @@ addTeam('hunter-clade', {
     { n: 'Omnissiah’s Imperative', m: 's', r: 'a', if: c => hasTok(c.o, 'hcoi') && hcIm(c.s, c.o) === 'p', fx: { wr: { sev: 1 } } },
     { n: 'Omnissiah’s Imperative', m: 'f', r: 'a', if: c => hasTok(c.o, 'hcoi') && hcIm(c.s, c.o) === 'c', fx: { agn: 1 } },
     { n: 'Omnissiah’s Imperative', m: 's', r: 'd', if: c => hasTok(c.o, 'hcoi') && hcIm(c.s, c.o) === 'b', fx: { sv: 1, ddn: 1 } },
-    { n: 'Rad-Saturation', key: 'hcrs', m: 's', r: 'd', if: c => ownOps(c.s).some(o => HCVA.includes(o.tpl)), ask: 'the enemy operative is within 2" of your Vanguard operatives', fx: c => (isInj(c.x || {}) ? {} : { fhit: 1 }) },
-    { n: 'Rad-Saturation', key: 'hcrs', m: 'f', r: 'ad', if: c => ownOps(c.s).some(o => HCVA.includes(o.tpl)), self: HCVA, ask: 'the enemy operative is within 2" of your Vanguard operatives', fx: c => (isInj(c.x || {}) ? {} : { fhit: 1 }) },
+    { n: 'Rad-Saturation', key: 'hcrs', m: 's', r: 'd', if: c => ownOps(c.s).some(o => HCVA.includes(o.tpl)), ask: 'the enemy operative is within 2" of your Vanguard operatives', fx: c => (hurtX(c) ? {} : { fhit: 1 }) },
+    { n: 'Rad-Saturation', key: 'hcrs', m: 'f', r: 'ad', if: c => ownOps(c.s).some(o => HCVA.includes(o.tpl)), self: HCVA, ask: 'the enemy operative is within 2" of your Vanguard operatives', fx: c => (hurtX(c) ? {} : { fhit: 1 }) },
     { n: 'Debilitating Irradiation', key: 'hcrs', m: 's', r: 'd', ploy: 1, op: HCVA, ask: 'the enemy operative is within 2" of your Vanguard operatives', fx: { less: [4, 1, 0] } },
     { n: 'Debilitating Irradiation', m: 'f', r: 'ad', ploy: 1, op: HCVA, fx: { less: [4, 1, 0] } },
     { n: 'Canticle of the Glow', key: 'hcgl', m: 's', r: 'd', if: c => !!opTpl(c.s, 'hcva'), ask: 'the enemy operative is within 3" of the Alpha and affected by Rad-Saturation', fx: { fatk: -1 } },
@@ -165,7 +165,7 @@ addTeam('hunter-clade', {
     { n: 'Canticle of Elimination', m: 's', r: 'a', op: HCRA, if: c => !!opTpl(c.s, 'hcra'), self: ['hcra'], ask: 'it is within 3" of the Alpha', fx: { wr: { pun: 1 } } },
     { n: 'Targeting Protocol', m: 's', r: 'a', op: HCRA, if: c => onCard(c) && (!c.a || c.a.ca || !movedIn(c.a)), fx: { wr: { leth: 5 } } },
     { n: 'Spot', m: 's', r: 'a', if: c => hasTok(c.x, 'hcst'), self: ['hcrs', 'hcvs'], ask: 'it is within 3" of the Surveyor', fx: { noobs: 1 } },
-    { n: 'Refractor Field', k: 'hcrf', m: 's', r: 'd', eq: 1, per: 'tp', if: c => !!(c.xw.r.prc || c.xw.r.prcc), ask: 'use it: Piercing 1 lower (once per Turning Point)', fx: { prcm: 1 } },
+    { n: 'Refractor Field', k: 'hcrf', m: 's', r: 'd', eq: 1, per: 'tp', if: c => xHas(c, 'prc', 'prcc'), ask: 'use it: Piercing 1 lower (once per Turning Point)', fx: { prcm: 1 } },
   ],
   gambits: [
     {

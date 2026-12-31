@@ -128,7 +128,7 @@ addTeam('spectre-squad', {
     { n: 'Prepared Defence', m: 'f', r: 'd', fp: 'atk', vars: [['a', 'block with one success before the normal order', { bs: 1 }], ['b', 'blocks can block two successes', { bl2: 1 }]] },
     { n: 'Weapon Assist', m: 's', r: 'a', if: c => !!opTpl(c.s, 'splo') && (c.o || {}).tpl !== 'splo', ask: 'the Loader is within its control range', fx: { rr: ['spwa', 'one'] } },
     { n: 'Suppressive Fire', key: 'spsu', m: 's', r: 'd', if: c => spSup(c.s), ask: 'the enemy operative is visible to and within 3" of the Stub-Gunner, which has no other enemy operative within its control range', fx: c => ({ fatk: +c.xw.atk > 1 ? -1 : 0 }) },
-    { n: 'Suppressive Fire', key: 'spsu', m: 'f', r: 'ad', if: c => spSup(c.s), self: ['spst'], ask: 'the enemy operative is visible to and within 3" of the Stub-Gunner, which has no other enemy operative within its control range', fx: c => ({ fatk: +c.xw.atk > 1 ? -1 : 0 }) },
+    { n: 'Suppressive Fire', key: 'spsu', m: 'f', r: 'ad', if: c => spSup(c.s) && !(c.o && c.o.tpl === 'spst' && +(c.side ? c.d.cond.assA : c.d.cond.assD)), self: ['spst'], ask: 'the enemy operative is visible to and within 3" of the Stub-Gunner, which has no other enemy operative within its control range', fx: c => ({ fatk: +c.xw.atk > 1 ? -1 : 0 }) },
     { n: 'Tvid-feed Triangulation', k: 'sptv', m: 's', r: 'a', eq: 1, per: 'tp', ask: 'use it: the target is a valid target for another one of your operatives too, or within 6" of the Beacon', fx: { noobs: 1 } },
   ],
   gambits: [{ k: 'spsf', n: 'Starshell Flare', if: s => eqHas(s, 'Starshell Flare') && !onceTP(s, 'spsf'), t: 'One of your operatives performs a free Stun Grenade action.', lab: 'Free Stun Grenade action', do: s => (opsAsk(s, 'Starshell Flare'), 'free Stun Grenade action') }],
@@ -159,6 +159,7 @@ addTeam('spectre-squad', {
   ],
   hooks: kits({
     hide: smallHide(s => isSp(s), o => hasTok(o, 'spac'), 'Advanced Camouflage'),
+    caNo: (s, o) => o.tpl === 'spbe',
     ready: () => delete g().spF,
     rd: s => (!isSp(s) ? [] : [{ k: 'spf' + s, s, n: 'Elite Fieldcraft', info: 'tr|spectre-squad|Elite Fieldcraft', h: B => `<h4 class="ask">${esc(pname(s))}: Fieldcraft points</h4><div class="acts">${opTpl(s, 'spvo') ? B('2', '2 points: the Vox-Operator is not within enemy control range') : ''}${B('1', '1 point')}</div>`, val: v => `${v} Fieldcraft point${v > 1 ? 's' : ''}`, do: v => (((g().spF = g().spF || [0, 0])[s] = +v), v) }]),
     endtp: () => delete g().spF,

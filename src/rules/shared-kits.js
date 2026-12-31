@@ -1,12 +1,15 @@
 /* rules/shared-kits: Small parts that several kill teams use in their lists (rules/team-rules): conditions for the dice, vox actions, two Shoot actions without moving, own actions that are free after another one */
 /* ---------- conditions for the entries in rules (c = the attack, see rCtx) ---------- */
-/* the target is in cover / the weapon of the attacker has Blast or Torrent (no sweeping profile) / it is a weapon of the datacard, not of the equipment */
+/* the target is in cover / the weapon of the attacker has Blast or Torrent (isBlast: no sweeping profile) / it is a weapon of the datacard, not of the equipment */
 function inCover(c) {
   return (c.d.cond || {}).cover !== 'none';
 }
-function isBlast(c) {
+function isBlastAny(c) {
   const w = c.side ? c.xw : c.w;
-  return !!(w.r.blast || w.r.tor) && !/sweep/i.test(w.n || '');
+  return !!(w.r.blast || w.r.tor);
+}
+function isBlast(c) {
+  return isBlastAny(c) && !/sweep/i.test((c.side ? c.xw : c.w).n || '');
 }
 function onCard(c) {
   return !!c.o && ((tplOf(c.s, c.o) || {}).wp || []).some(x => x[0] === c.w.n);
@@ -14,16 +17,16 @@ function onCard(c) {
 /* it has performed an action with a move in this activation */
 const movedIn = a => ['rep', 'dash', 'fb', 'chg'].some(k => didAct(a, k));
 /* ---------- tokens ---------- */
-const tokGive = (o, k, v = 1) => (o.tok = Object.assign({}, o.tok, { [k]: v }));
+const tokGive = (o, k, v = 1) => (v || (o.tok || {})[k] ? (o.tok = Object.assign({}, o.tok, { [k]: v })) : o.tok);
 const tokOn = (o, k, t) => (tokGive(o, k), t);
 const hasTok = (o, k) => !!((o || {}).tok || {})[k];
 /* Adaptive Equipment: a grenade action that some operatives have together once per Turning Point: used, shown on the first of them */
 const eaTok = (s, o, tpl, k) => (o.tpl === tpl && g().ops[s].find(x => x.tpl === tpl && !x.inc) === o && onceTP(s, 'ea' + k) === g().tp ? 1 : 0);
 /* ---------- unique action: +1 APL for another operative, up to n times in one activation (vox); f = who can be selected ---------- */
-const commsUa = (n, f, name) => ({
+const commsUa = (n, f, name, max) => ({
   again: n > 1,
   why: a => (a.uaCn >= n ? `no more than ${n > 1 ? 'twice' : 'once'} in one activation` : ''),
-  to: (a, o) => ownOps(a.s).filter(x => x !== o && aplOf(a.s, x) < 3 && (!f || f(x, a, o))),
+  to: (a, o) => ownOps(a.s).filter(x => x !== o && aplOf(a.s, x) <= x.apl && aplOf(a.s, x) < (max || 9) && (!f || f(x, a, o))),
   do: (a, o, x) => {
     a.uaCn = (a.uaCn || 0) + 1;
     aplUp(x, name || 'Battle Comms');
@@ -54,6 +57,8 @@ const fpOn = (a, n) => !!a && (a.fp || []).some(x => x[0] === a.s && x[1] === n)
 /* mission actions and actions with a marker (keys in G.act.acts) */
 const MISK = /^(mis|op$|op:|pick|place|ua:ammo)/,
   MISO = /^(mis|op$|op:|pick|ua:ammo)/;
+/* a mission action or an action with a marker was performed in this activation (Ammo Resupply costs nothing, so it does not use up "1 less AP once per activation") */
+const misDone = a => a.acts.some(x => x[0] !== 'ua:ammo' && MISK.test(x[0]));
 /* the active operative belongs to player s and is in its own activation */
 const ownAct = a => !!a && !a.ca && !a.int;
 /* the next activation belongs to this other operative, before the opponent (it can be declined): button of an activation */
@@ -151,7 +156,7 @@ function lastStk(f, t) {
 /* the operative can use psychic weapons or actions (keyword PSYKER, taken from its datacard) */
 const isPsyk = (s, o) => {
   const t = o && !o.nem && !o.dc && tplOf(s, o);
-  return !!t && (t.wp || []).concat((t.ab || []).map(x => [0, 0, 0, 0, 0, 0, x[1]])).some(x => /PSYCHIC/.test(x[6] || ''));
+  return !!t && ((t.wp || []).some(x => /PSYCHIC/.test(x[6] || '')) || (t.ab || []).some(x => /PSYCHIC\./.test(x[1])));
 };
 const isPsyW = w => !!w && ((w.x || []).includes('PSYCHIC') || !!(w.r || {}).psy);
 /* an operative with the key tpl takes the attack on another one nearby, without a ploy, once per Turning Point (x.any: always, x.m 's' or 'f': only this kind of attack): hooks react and click; also needs SWAP[n] */
@@ -201,8 +206,9 @@ const barrage = (tpl, A, B, t) => {
       actWhy: (a, o, k) => (k === 'sht' && o.tpl === tpl && on(a) && n(a) > 1 ? 'both Shoot actions are used' : ''),
       wpWhy: (a, o, x) => {
         if (o.tpl !== tpl || !on(a)) return '';
-        const w = (a.acts.find(y => y[0] === 'sht') || [])[6];
-        return (!w || w === x[0] ? new RegExp(`${A}|${B}`, 'i') : new RegExp(new RegExp(A, 'i').test(w) ? B : A, 'i')).test(x[0]) ? '' : `only ${t}, one action with each`;
+        /* the other one of the two shots, not the one that is being resolved */
+        const w = (a.acts.find((y, i) => y[0] === 'sht' && y[6] && !(a.atk && a.atk.i === i)) || [])[6];
+        return (!w ? new RegExp(`${A}|${B}`, 'i') : new RegExp(new RegExp(A, 'i').test(w) ? B : A, 'i')).test(x[0]) ? '' : `only ${t}, one action with each`;
       },
     },
   };

@@ -51,7 +51,7 @@ module.exports = H => {
       await roll(s, [4, 4, 1, 1, 1]);
       s.is(await s.run('count', '#step [data-a=d-rrs][data-k=cea]'), 1, 'Ceaseless');
       s.is(await s.run('ploy', 0, 'Coiled Serpent'), '', 'Coiled Serpent');
-      s.ok(/Coiled Serpent/.test(await text(s)) && /1 critical/.test(await text(s)), 'no critical success: ' + (await text(s)).slice(300, 900));
+      s.ok(/Coiled Serpent/.test(await text(s)) && /2 critical/.test(await text(s)), 'one critical success, and a second one by Rending: ' + (await text(s)).slice(300, 900));
       await s.run('dice', [1, 1, 1]);
       await through(s);
       s.is((await acts(s)).sht[2], '', 'a second Shoot action');
@@ -127,7 +127,7 @@ module.exports = H => {
       s.is([(await s.op(w)).dead, (await s.op(s.a)).w], [true, 9], 'Warrior incapacitated, wounds of the Kelermorph');
     }],
     ['wyrmblade.oppressors', 'Overthrow the Oppressors: free Shoot or mission action before a ready Neophyte is removed, once per Turning Point. A Plan Generations in the Making: free mission action', async s => {
-      await s.meet([WY, 'wyic'], [AoD, 'iw'], { active: 1 });
+      await s.meet([WY, 'wyic'], [AoD, 'iw'], { active: 1, with: ['wywa', 'wywa'] });
       await s.run('cp', [6, 6]);
       const w = await own(s, 'wywa'),
         v = await own(s, 'wywa', 1);
@@ -176,7 +176,7 @@ module.exports = H => {
       s.is([(await s.op(w)).order, await has(s, 'pend')], ['Engage', false], 'order of the Warrior, somebody left');
     }],
     ['wyrmblade.strategy', 'The Day Is at Hand: Rending, or +1 Atk. Crossfire: Accurate 1 after another operative has shot it. One with the Shadows', async s => {
-      await s.meet([WY, 'wywa'], [AoD, 'iw'], { ploys: [['The Day Is at Hand', 'Crossfire', 'One with the Shadows'], []], put: [{ order: 'Conceal' }], start: { ploys: [['The Day Is at Hand', 'Crossfire', 'One with the Shadows'], []] } });
+      await s.meet([WY, 'wywa'], [AoD, 'iw'], { with: ['wywa'], ploys: [['The Day Is at Hand', 'Crossfire', 'One with the Shadows'], []], put: [{ order: 'Conceal' }], start: { ploys: [['The Day Is at Hand', 'Crossfire', 'One with the Shadows'], []] } });
       await go(s, s.a, 'Engage');
       await aim(s, null);
       const t = await text(s);
@@ -195,7 +195,7 @@ module.exports = H => {
       s.ok(await s.run('says', 'One with the Shadows'), 'One with the Shadows is not asked');
     }],
     ['wyrmblade.group', 'Group Activation: a second ready Warrior before the opponent, not a third', async s => {
-      await s.meet([WY, 'wywa'], [AoD, 'iw'], {});
+      await s.meet([WY, 'wywa'], [AoD, 'iw'], { with: ['wywa', 'wyle'] });
       await go(s, s.a);
       await s.run('finish');
       const l = await s.run('offered'),

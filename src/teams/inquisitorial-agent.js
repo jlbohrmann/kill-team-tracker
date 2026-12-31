@@ -207,7 +207,7 @@ addTeam('inquisitorial-agent', {
     { n: 'Quarry', m: 's', r: 'a', if: c => hasTok(c.x, 'iqqu'), fx: { wr: { cea: 1 } } },
     { n: 'Quarry', m: 'f', r: 'ad', if: c => hasTok(c.x, 'iqqu'), fx: { wr: { cea: 1 } } },
     { n: 'Irrefutable Jurisdiction', key: 'iqij', m: 's', r: 'd', ploy: 1, vars: [['a', 'within 3" of an objective marker: re-roll one dice', { rr: ['iqij', 'one'] }], ['b', 'it contests that marker: re-roll all dice of one result', { rr: ['iqij', 'val'] }]] },
-    { n: "The Emperor's Will", m: 'sf', r: 'a', if: c => fpOn(c.a, "The Emperor's Will"), fx: { nohit: 1 } },
+    { n: "The Emperor's Will", m: 'sf', r: 'a', if: c => fpOn(c.a, "The Emperor's Will"), fx: { nohit: 1, nostat: 1 } },
     { n: 'Combat Daggers', m: 'f', r: 'ad', op: ['iqsp', 'iqsi', 'iqsw'], wp: '^combat dagger', fx: { atk: 1 } },
     { n: 'Armoured Bodysuits', m: 's', r: 'd', eq: 1, if: c => !!c.o && c.o.tpl !== 'iqts' && foeSv(c.s, c.o) === 5, fx: { n3: 4 } },
     { n: 'Denunciation', key: 'iqde', m: 's', r: 'a', if: c => !!iqTome(c.s, 'iqde'), ask: c => `the enemy operative is within 2" of ${iqTome(c.s, 'iqde').name}`, fx: { atk: 1 } },
@@ -218,7 +218,7 @@ addTeam('inquisitorial-agent', {
     { n: 'Guidance', key: 'iqgu', m: 's', r: 'a', if: c => lstE(c.s, 'iqgu') === (c.o || {}).id, vars: [['f', 'one fail → normal success', { f2s: 1 }], ['c', 'one normal success → critical', { n2c: 1 }]] },
     { n: 'Guidance', key: 'iqgu', m: 'f', r: 'ad', if: c => lstE(c.s, 'iqgu') === (c.o || {}).id, vars: [['f', 'one fail → normal success', { f2s: 1 }], ['c', 'one normal success → critical', { n2c: 1 }]] },
     { n: 'Protection', key: 'iqpr', m: 's', r: 'd', if: c => lstE(c.s, 'iqpr') === (c.o || {}).id, vars: [['f', 'one failed save → normal save', { n3: 'any' }], ['c', 'one normal save → critical', { d2c: 1 }]] },
-    { n: 'Chem-mask', m: 'f', r: 'ad', op: ['iqpe'], if: c => !!c.xw.r.sho, fx: { nosho: 1 } },
+    { n: 'Chem-mask', m: 'f', r: 'ad', op: ['iqpe'], if: c => xHas(c, 'sho'), fx: { nosho: 1 } },
     { n: 'Cruel', m: 's', r: 'a', op: ['iqpe'], if: c => !!c.x && c.x.w < c.x.mw, fx: { wr: { rel: 1 } } },
     { n: 'Cruel', m: 'f', r: 'ad', op: ['iqpe'], if: c => !!c.x && c.x.w < c.x.mw, fx: { wr: { rel: 1 } } },
     { n: 'Pistolier', m: 's', r: 'a', op: ['iqpi'], fx: { nohit: 1 } },
@@ -226,6 +226,7 @@ addTeam('inquisitorial-agent', {
     { n: 'Zealot', m: 's', r: 'd', op: ['iqqk'], fx: { drn: ['Zealot', 3, 5] } },
     { n: 'Zealot', m: 'f', r: 'ad', op: ['iqqk'], fx: { drn: ['Zealot', 3, 5] } },
     { n: 'Psychic Null', m: 's', r: 'd', op: ['iqsp', 'iqsi', 'iqsw'], if: c => isPsyW(c.xw), fx: { less: [1, 99, 99] } },
+    { n: 'Psychic Null', m: 'f', r: 'ad', op: ['iqsp', 'iqsi', 'iqsw'], if: c => isPsyW(c.xw), t: 'The PSYCHIC weapon of the enemy has no weapon rules and Dmg of no more than 3/4.', fx: c => ({ norul: 1, less: [4, Math.max(0, c.xw.nd - 3), Math.max(0, c.xw.cd - 4)] }) },
     ...iqFrom(RULES),
   ],
   gambits: [
@@ -260,7 +261,6 @@ addTeam('inquisitorial-agent', {
     ...iqFrom(HINT),
   ],
   hooks: kits(barrage('iqpi', 'plasma', 'suppressed', 'scoped plasma pistol and suppressed autopistol').hooks, {
-    dmg: (p, tw, nd, cd) => (!FRM && D().mode === 'fight' && isPsyW(tw ? D().aw : D().dw) && isIq(tw ? D().ds : D().as) && IQRQ.ss[1].includes((dOp(tw) || {}).tpl) ? [['Psychic Null', Math.max(0, nd - 3), Math.max(0, cd - 4)]] : []),
     sel: i => (isT(i, 'inquisitorial-agent') ? ruleSel([['More agents', '']].concat(Object.values(IQRQ).map(r => [r[0], nib('Requisition: ' + r[0], i)])), (S.cfg.p[i].y || {}).req || 'More agents', `data-fr="y:req" data-i="${i}"`, 'Second half of the kill team', nib('Inquisitorial Requisition', i)) : ''),
     hide: smallHide(s => isIq(s), o => o.tpl === 'iqts', 'Machine'),
     chgC: (a, o) => o.tpl === 'iqdw' && isTeamOp(o),

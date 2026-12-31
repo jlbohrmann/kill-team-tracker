@@ -99,7 +99,7 @@ function LIB(o) {
     const A = evalAtk(0, d.res.a),
       P = defPlan(A),
       X = resolveShot(A, d.res.d.slice(0, P.roll), P);
-    return { valid: P.valid, hit: A.h, atk: d.res.a.length, auto: d.res.a.filter(x => x.auto).length, C: A.C, N: A.N, dev: A.dev, dice: P.n, coverN: P.cs, coverC: P.cc, roll: P.roll, CS: X.CS, NS: X.NS, remC: X.best.remC, remN: X.best.remN, dmg: X.dmg };
+    return { valid: P.valid, hit: A.h, atk: d.res.a.length, auto: d.res.a.filter(x => x.auto).length, C: A.C, N: A.N, dev: nullHit() ? 0 : A.dev, dice: P.n, coverN: P.cs, coverC: P.cc, roll: P.roll, CS: X.CS, NS: X.NS, remC: X.best.remC, remN: X.best.remN, dmg: X.dmg };
   }
   const setCond = (d, c) => Object.assign(d.cond, { cover: c.cover, obs: !!c.obscured, smk: c.smoke || '', near2: !!c.near, van: c.vantage || 0, vimp: c.improved || 'extra', stl: c.stealthy || 'extra', strg: !!c.stronghold });
   /* puts the given dice into the dice helper as if they had been rolled */
@@ -128,7 +128,7 @@ function LIB(o) {
     if (G().act) delete G().act.lgTu; // Chaos Talismans: once per activation
   };
   /* the tracker rolls 3 dice plus those of Extra Defence and leaves away what is not needed; more dice than that never happen */
-  const defPlanDice = () => 3 + (typeof nXdef === 'function' ? nXdef() : 0);
+  const defPlanDice = () => 3 + (typeof nXdef === 'function' ? nXdef() : 0) + (D().mode === 'shoot' && typeof rVal === 'function' ? +rVal(1, 'ddn') || 0 : 0);
   T.shots = list => pure(() => list.map(s => {
     S.dice = null;
     const d = D();
@@ -548,7 +548,8 @@ function LIB(o) {
     return ['[data-a=sc-ok]:not([data-id])', '[data-a=reinf]', G().mv && G().mv.flank ? 'x-none' : '[data-a="n:flank"]', '[data-a="n:reinok"]', '[data-a="n:gam"]', '[data-a="n:intr"][data-v=end]', '[data-a="n:vpok"]:not(.on)', '[data-a="n:ext"][data-v=no]'].concat(open('n:mq', 'i'), open('n:nq', 's'));
   }
   /* starts the game and goes on to a step of a Turning Point */
-  let eq0 = '[{},{}]'; // the uses of all equipment at the start of the battle
+  let eq0 = '[{},{}]', // the uses of all equipment at the start of the battle
+    card0 = {}; // the datacards at the start of the battle (a Devotee becomes a Mutant)
   T.start = (x, to, opt) => {
     const why = T.setup(x);
     if (why) throw Error('setup: ' + why);
@@ -556,6 +557,7 @@ function LIB(o) {
     S.cfg.ok = [true, true]; // the kill teams are given: both players have confirmed them
     render();
     eq0 = JSON.stringify(G().eq);
+    card0 = Object.fromEntries(G().ops.flat().map(o => [o.id, { tpl: o.tpl, name: o.name, mw: o.mw, apl: o.apl, lo: o.lo }]));
     T.go(to || 'fire', 1, opt);
     return T.state();
   };
@@ -592,6 +594,9 @@ function LIB(o) {
   /* tokens that only say "used up"; the parts that check a rule look at T.shown for them */
   const spent = (s, o) => tokDefs(s, o).filter(D => D.used);
   /* the game in neutral words; nothing here depends on how the tracker stores it */
+  /* a field of the game or of one operative that no button shows (points of the kill team, markers) */
+  T.gf = k => JSON.parse(JSON.stringify(G()[k] === undefined ? null : G()[k]));
+  T.of = (id, k) => JSON.parse(JSON.stringify(need(id)[1][k] === undefined ? null : need(id)[1][k]));
   T.op = id => {
     const [s, o] = need(id),
       t = tplOf(s, o),
@@ -624,9 +629,12 @@ function LIB(o) {
     const [, o] = need(id);
     if (x.game) Object.assign(G(), JSON.parse(JSON.stringify(x.game)));
     if (x.lst) (G().lst = G().lst || [{}, {}])[need(id)[0]][x.lst[0]] = Object.assign({ id: o.id, by: G().ops[need(id)[0]].find(y => y !== o).id }, x.lst[1]); // actions that last (rules/shared-abilities)
+    if (x.cfg) S.cfg.p[need(id)[0]].y = Object.assign({}, S.cfg.p[need(id)[0]].y, x.cfg); // selections from the setup (upgrades, combat drugs)
+    if (x.lstOf) (G().lst = G().lst || [{}, {}])[1 - need(id)[0]][x.lstOf] = { id: o.id, by: G().ops[1 - need(id)[0]][1].id }; // such an action of the opponent on this operative
     if (x.mates) G().ops[need(id)[0]].forEach(y => (y.order = x.mates === 'Engage' ? 'E' : 'C'));
     if (x.fresh) {
-      ['ape', 'tok', 'optics', 'gf', 'mania', 'incv', 'incvA', 'ihU', 'mir', '_pois', 'ug', 'dds', 'burTP', 'fbTP', 'shB', 'shb', 'mdNo', 'mdTP', 'incvN', 'pvTP', 'ammoTP', 'lim', 'shdU', 'nbx', 'abv', 'lnd', 'noAtk', 'aeg', 'away', 'noRea', 'hkA', 'hkI', 'hkR', 'hkR0', 'hkT', 'hyT', 'hyin', 'hyBz', 'hsKb', 'wySh', 'wyKt', 'bbP', 'scr', 'scrN'].forEach(k => delete o[k]);
+      if (card0[o.id] && card0[o.id].tpl !== o.tpl) Object.assign(o, card0[o.id]);
+      ['ape', 'ca', 'tok', 'optics', 'gf', 'mania', 'incv', 'incvA', 'ihU', 'mir', '_pois', 'ug', 'dds', 'burTP', 'fbTP', 'shB', 'shb', 'mdNo', 'mdTP', 'incvN', 'pvTP', 'ammoTP', 'lim', 'shdU', 'nbx', 'abv', 'lnd', 'noAtk', 'aeg', 'away', 'noRea', 'spC', 'spR', 'hkA', 'hkI', 'hkR', 'hkR0', 'hkT', 'hyT', 'hyin', 'hyBz', 'hsKb', 'wySh', 'wyKt', 'bbP', 'scr', 'scrN'].forEach(k => delete o[k]);
       o.w = o.mw;
       o.inc = false;
       if (o.gore != null) o.gore = 1;
@@ -635,6 +643,8 @@ function LIB(o) {
       G().dko = G().force = G().btd = null;
       G().smk = [];
       G().eq = JSON.parse(eq0);
+      G().esA = [[], []]; // Privateer Support Assets
+      (G().once || []).forEach(l => delete l.espa);
       G().used.forEach(u => Object.keys(u).forEach(k => /^q:/.test(k) && delete u[k])); // equipment once per Turning Point
     }
     if (x.w != null) {
@@ -642,9 +652,10 @@ function LIB(o) {
       o.inc = !x.w;
       o.iq = o.inc ? 1 : undefined;
     }
+    if (x.one) Object.assign(o, JSON.parse(JSON.stringify(x.one))); // fields of this operative
     if (x.lo) o.lo = x.lo.slice(); // loadout
     if (x.x) o.x = Object.assign({}, o.x, x.x); // Marks of Chaos and other choices from the setup
-    if (x.moved) o.lgMv = G().tp;
+    if (x.moved) o.lgMv = o.mvT = G().tp;
     if (x.pts != null) (G().ncP = [x.pts, x.pts]), ncPort(need(id)[0]); // Prescience points
     if (x.order) o.order = x.order === 'Engage' ? 'E' : 'C';
     if (x.ready != null) o.st = x.ready ? 'R' : 'X';
@@ -798,7 +809,9 @@ function LIB(o) {
   function endNow() {
     want = null;
     for (let n = 0; n < 60 && (G().act || (G().pend || []).length); n++) {
-      const b = ['[data-a="f:pendx"]', '[data-a=d3][data-v]', '[data-a="n:resup"]', '[data-a=order]', '[data-a=at-done]', '[data-a=at-cancel]', '[data-a="f:tst"][data-v]', '[data-a="f:tsx"]', '[data-a=at-uax]', '[data-a=pch]', '[data-a=endact]'].map(q => document.querySelector('#step ' + q)).find(vis);
+      let b = ['[data-a="f:pendx"]', '[data-a=d3][data-v]', '[data-a="n:resup"]', '[data-a=order]', '[data-a=at-done]', '[data-a=at-cancel]', '[data-a="f:tst"][data-v]', '[data-a="f:tsx"]', '[data-a=at-uax]', '[data-a=pch]', '[data-a=endact]'].map(q => document.querySelector('#step ' + q)).find(vis);
+      /* questions of single teams: the last answer is "no" or the one that does least */
+      if (!b) b = $$('#step [data-a="f:pend"]').filter(x => vis(x) && !x.disabled).pop();
       if (!b) throw Error('the activation cannot be ended: ' + T.text('#step').slice(0, 900));
       b.click();
     }
@@ -1314,6 +1327,8 @@ function LIB(o) {
      conditions are selected, then the dice of bulk are compared and those of hit applied. x as in T.hit, plus put: [attacker, defender] */
   T.duel = x => {
     endNow();
+    Object.assign(G(), { once: [{}, {}], tpu: [{}, {}] }); // nothing was used
+    delete G().ccG; // Accursed Gifts of a Mutant of an earlier duel
     G().ops.forEach(l => l.forEach(o => set(o.id, { fresh: 1, ready: 1 }))); // nobody is missing because of an earlier duel
     set(x.att, x.put[0]);
     set(x.def, x.put[1]);
@@ -1324,6 +1339,7 @@ function LIB(o) {
     if (tok) set(x.att, { tok });
     G().act.blz = 1; // the damage of a Blaze token is not part of the duel
     (x.acts || []).forEach(a => T.act(a));
+    if (!/concealed/.test(x.weapon)) G().act.acts.push([x.mode === 'shoot' ? 'sht' : 'fgt', 1]); // the action that the attack belongs to
     if (x.mode === 'shoot') set(x.def, { order: x.c.conceal ? 'Conceal' : 'Engage' });
     const before = [T.op(x.att), T.op(x.def)],
       cp = G().cp.slice(),
@@ -1361,7 +1377,7 @@ function LIB(o) {
   };
   /* ---------- what a player sees without tapping ---------- */
   /* every text, tooltip and label on the visible page, one entry per element */
-  T.glance = async () => {
+  const onScreen = async () => {
     /* the tracker makes keywords tappable a moment after drawing */
     for (let i = 0; i < 3; i++) await new Promise(r => requestAnimationFrame(() => setTimeout(r, 15)));
     return $$('#score *,#step *,#side *')
@@ -1372,6 +1388,16 @@ function LIB(o) {
       })
       .map(e => [...e.childNodes].filter(n => n.nodeType === 3).map(n => n.data.trim()).concat(e.getAttribute('title') || '', e.getAttribute('aria-label') || '').filter(Boolean).join(' | '))
       .filter(Boolean);
+  };
+  /* a phone shows either the game or one tool: both count, the tool is one tap on the bar at the bottom away */
+  T.glance = async () => {
+    const l = await onScreen();
+    if (typeof showTool !== 'function' || !narrow()) return l;
+    const was = TOOL;
+    showTool(!was);
+    const more = await onScreen();
+    showTool(was);
+    return l.concat(more);
   };
   /* every status that the tracker can store for an operative. on: 'own' = operatives of the team, 'foe' = enemy operatives of this team.
      New tokens and new reasons for APL −1 appear by themselves; single marks of an operative are listed in FLAG */
@@ -1448,7 +1474,11 @@ function LIB(o) {
   /* the team markers that a player can place in the killzone now */
   /* the free action that this operative has given to another one (Canoptek Control, Interstitial Command) ends without an action */
   T.skipFree = id => {
-    if (G().act && G().act.int && String(G().act.id) !== String(id)) press('#step [data-a=endact]');
+    if (G().act && G().act.int && String(G().act.id) !== String(id)) {
+      const b = $$('#step [data-a=order]').find(vis); // Network Counteract asks for the order first
+      if (b && !$$('#step [data-a=endact]').some(vis)) b.click();
+      press('#step [data-a=endact]');
+    }
     /* an attack that belongs to the action (Assassinate) */
     for (let n = 0; n < 20 && G().act && G().act.atk && !G().act.atk.hand; n++) if (!T.next()) ($$('#step [data-a=d-fapply]').find(vis) || $$('#step [data-a=d-fend]').find(vis) || { click() {} }).click();
   };
@@ -1761,7 +1791,7 @@ function LIB(o) {
       if (!g1) break;
       out.seen[g1.tp + ' ' + g1.step] = 1;
       if (a) out.seen[a + (/^(do|f:ua|order)$/.test(a) ? ' ' + (key || e.dataset.v || '') : a === 'ploy' ? ' ' + label.replace(/\d.*/, '').trim() : '')] = 1;
-      /* nobody is activated twice in a Turning Point (NEMESIS operatives twice, Borewyrms any number of times) */
+      /* nobody is activated twice in a Turning Point (NEMESIS operatives and the Patriarch twice, Borewyrms any number of times) */
       if (last !== g1.tp) {
         last = g1.tp;
         count = {};
@@ -1769,7 +1799,7 @@ function LIB(o) {
       if (a === 'act' && g1.act && g1.act.id === id) {
         const o = g1.ops[g1.act.s].find(x => x.id === id);
         count[id] = (count[id] || 0) + 1;
-        if (count[id] > (o.nem ? 2 : 1) && !o.fix) hit('twice', `${o.name} is activated ${count[id]} times in one Turning Point`);
+        if (count[id] > (o.nem || o.tpl === 'bbpa' ? 2 : 1) && !o.fix) hit('twice', `${o.name} is activated ${count[id]} times in one Turning Point`);
         /* a cancelled activation leaves nothing behind */
         const c = document.querySelector('#step [data-a=unact]');
         if (vis(c) && rnd() < 0.25) {
@@ -1823,6 +1853,9 @@ function LIB(o) {
   T.screen = () => {
     const inf = document.getElementById('info');
     if (inf && !inf.hidden) inf.querySelector('.ix').click();
+    /* what is only a view and not stored on purpose: the filter of the team list, the chooser of a marker that is not finished yet */
+    if (typeof TFIL === 'object') TFIL.forEach(x => OPEN.delete('tf-' + x));
+    if (typeof MCQ === 'object') MCQ = {};
     render();
     return ['step', 'score'].concat(S.tab === 'kz' ? [] : ['side']).map(i => document.getElementById(i).innerText.replace(/\s+/g, ' ')).join('\n');
   };

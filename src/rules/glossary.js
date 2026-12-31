@@ -117,7 +117,7 @@ function glCtx(root, x) {
     const r = String(INFO_CUR).split('|');
     c.self = INFO_CUR;
     c.title = ($('info-t') || {}).textContent;
-    if (/^(tp|tf|ta|fe|xr|dct|opt)$/.test(r[0])) c.teams = [r[1]];
+    if (/^(tp|tf|tr|ta|fe|xr|dct|opt)$/.test(r[0])) c.teams = [r[1]];
     else if (/^(p|xfr|xdc|fx)$/.test(r[0]) && C.p[+r[1]]) c.teams = [C.p[+r[1]].team];
     else if (/^(ctx|cts|cdx|ch)$/.test(r[0])) c.teams = ['angel-of-death'];
     else if (r[0] === 'kw') c.teams = [{ sang: 'goremonger', gore: 'goremonger', bleed: 'goremonger', pois: ['plague-marines', 'raveners'].find(t => c.teams.includes(t)) || 'plague-marines', crush: 'raveners', deto: 'death-korps', concp: ['death-korps', 'tempestus-aquilons'].find(t => c.teams.includes(t)) || 'death-korps', salvo: 'tempestus-aquilons', nfrag: 'vespid-stingwings', nbomb: 'vespid-stingwings', nfall: 'vespid-stingwings', skyt: 'vespid-stingwings', tox: 'plague-marines', serm: 'sanctifiers', orat: 'sanctifiers', blaze: 'sanctifiers', dous: 'sanctifiers' }[r[1]]].concat(c.teams).filter(Boolean);
@@ -191,7 +191,7 @@ function nib(n, s) {
     x = (GLN[b] || []).find(y => !y.team || y.team === t) || (GLN[b] || [])[0];
   return e && !(/^=ctx/.test(e[0]) && x && x.team === t) ? ib(kwKey(e), n + ' explain') : x ? ib(x.k, n + ' explain') : '';
 }
-/* pop-ups of the names: tp ploy, tf faction rule, ta ability, cdx doctrine, na NPO ability, kz killzone rule, ms Joint Ops mission, xr weapon rule of a team, wrs all weapon rules */
+/* pop-ups of the names: tp ploy, tf faction rule (tr: by its name instead of its number), ta ability, cdx doctrine, na NPO ability, kz killzone rule, ms Joint Ops mission, xr weapon rule of a team, wrs all weapon rules */
 function glInfo(r) {
   const ty = r[0],
     td = TD[r[1]],
@@ -200,6 +200,10 @@ function glInfo(r) {
   if (ty === 'tf') {
     const f = td && td.fac[+r[2]];
     return f ? { t: f[0], s: 'Faction rule · ' + team, h: `<p>${esc(f[1])}</p>${srcLinks(r[1])}` } : null;
+  }
+  if (ty === 'tr') {
+    const i = td ? td.fac.findIndex(f => f[0] === r[2]) : -1;
+    return i < 0 ? null : glInfo(['tf', r[1], i]);
   }
   if (ty === 'ta') {
     const o = td && (td.ops[+r[2]] || td.ops.find(x => x.k === r[2])),

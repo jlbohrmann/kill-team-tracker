@@ -57,7 +57,7 @@ addTeam('blades-of-khaine', {
       ['Rune of Prophecy', 'Once per battle, after rolling for initiative, you add D3 to your result or subtract D3 from it.'],
       ['Rune of Shielding', 'Once per battle you can ignore the damage of one normal success against one of your operatives.'],
       ['Rune of Foresight', 'Roll a D3 when it is revealed: in the Strategy phase of the Turning Point with that number you gain 1 additional CP.'],
-      ['Wraithbone Talisman', 'Once per Turning Point, when one of your operatives shoots, fights or retaliates and you have rolled two or more fails: one is discarded and another one becomes a normal success.', { seal: 1 }],
+      ['Wraithbone Talisman', 'Once per Turning Point, when one of your operatives shoots, fights or retaliates and you have rolled two or more fails: one is discarded and another one becomes a normal success.', { tp: 1, seal: 1 }],
     ],
   },
   tokens: [
@@ -81,8 +81,8 @@ addTeam('blades-of-khaine', {
     { n: 'Contempt', m: 'sf', r: 'd', fp: 'atk', fx: { norr: 1 } },
     { n: 'Defence Tactics', key: 'bkdt', m: 's', r: 'a', op: ['bkda', 'bkdw'], ask: 'it or the target contests an objective marker or your mission marker', fx: { wr: { bal: 1 } } },
     { n: 'Defence Tactics', key: 'bkdt', m: 'f', r: 'ad', op: ['bkda', 'bkdw'], ask: 'it contests an objective marker or one of your mission markers', fx: { wr: { bal: 1 } } },
-    { n: 'Shimmershield', m: 's', r: 'd', if: c => !!c.xw.r.prc && ownOps(c.s).some(o => o.tpl === 'bkda' && loHas(o).includes('Shimmershield')), ask: 'it is visible to and within 2" of the Dire Avenger Exarch with the shimmershield, or it is that Exarch', fx: { noprc: 1 } },
-    { n: 'Banshee Mask', m: 'f', r: 'a', op: ['bkhe', 'bkhw'], if: c => !isInj(c.x || {}), fx: { fhit: 1 } },
+    { n: 'Shimmershield', m: 's', r: 'd', if: c => xHas(c, 'prc') && ownOps(c.s).some(o => o.tpl === 'bkda' && loHas(o).includes('Shimmershield')), ask: 'it is visible to and within 2" of the Dire Avenger Exarch with the shimmershield, or it is that Exarch', fx: { noprc: 1 } },
+    { n: 'Banshee Mask', m: 'f', r: 'a', op: ['bkhe', 'bkhw'], if: c => !hurtX(c), fx: { fhit: 1 } },
     { n: 'Mandiblasters', key: 'bkmb', m: 'f', r: 'a', op: ['bkse', 'bksw'], if: c => !!c.x && !(atkNow() || {}).bkmb, ask: 'inflict 2 damage at the start of this fight', fx: {}, on: c => { if (atkNow()) atkNow().bkmb = 1; harmDmg(c.xs, c.x, 2, 'Mandiblasters'); D().dW = c.x.w; if (c.x.inc) atkEnd(); } },
     { n: 'Aspect Techniques', key: 'bkcv', m: 's', r: 'a', op: ['bkda', 'bkdw'], wp: '^(twin )?shuriken catapult', if: c => bkCan(c.s, 'dt') || bkCan(c.s, 'va') || !!(atkNow() || {}).bkv, vars: [['dt', 'Death of a Thousand Blades: Torrent 2", one secondary target', { wr: { tor: 2 } }, c => bkOk(c.s, 'dt')], ['va', 'Vigilance of the Avenger: Lethal 5+', { wr: { leth: 5 } }, c => bkOk(c.s, 'va')]], on: (c, v) => { if (atkNow()) atkNow().bkv = v; bkUse(c.s, v); } },
     { n: 'Scorpion’s Eye', key: 'bkey', m: 's', r: 'a', op: ['bkse', 'bksw'], wp: '^shuriken pistol', if: c => bkOk(c.s, 'se'), ask: 'use this Aspect Technique: Seek Light', fx: { wr: { seekl: 1 } }, on: c => { if (atkNow()) atkNow().bkv = 'se'; bkUse(c.s, 'se'); } },
@@ -104,7 +104,7 @@ addTeam('blades-of-khaine', {
   hooks: {
     hide: smallHide(s => isBk(s), o => hasTok(o, 'bkog'), 'One with the Gloom'),
     twice: (a, o, k) => {
-      if (!isBk(a.s) || !ownAct(a) || !isTeamOp(o)) return false;
+      if (k === 'chg' || !isBk(a.s) || !ownAct(a) || !isTeamOp(o)) return false;
       if (fpOn(a, k === 'fgt' ? 'Bladewind' : 'Starfall')) return true;
       return /^bk(da|he|se)$/.test(o.tpl) && a.acts.filter(x => x[0] === (k === 'fgt' ? 'sht' : 'fgt')).length < 2;
     },

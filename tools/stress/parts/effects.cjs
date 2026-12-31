@@ -14,7 +14,16 @@ const QUIRKS = ['severeOff', 'rendAuto', 'tieCrit', 'resistDev'],
 const LEVEL = { auto: 'applied by itself', tap: 'applied after one more tap', reminder: 'only a text, not applied', none: 'neither applied nor mentioned in the dice helper', wrong: 'applied in a wrong way' };
 
 /* a kill team that contains this operative */
-const roster = (d, team, op, more) => D.roster(d.teams.find(y => y.key === team), [op].concat(more || []));
+const roster = (d, team, op, more) => !d.teams.some(y => y.key === team) ? [] : D.roster(d.teams.find(y => y.key === team), [op].concat(more || []));
+/* what a rule needs on its own operative and on the enemy operative */
+const putOf = (e, fop) => [{ order: e.order, pts: e.pts, game: e.game, lst: e.lst, mates: e.mates, x: e.x, moved: e.moved, ready: e.ready, under: e.under, burrowed: e.burrowed, w: e.wounds, tok: e.tok, gore: e.gore, one: e.one, cfg: e.cfg }, { ready: e.foeReady, fellBack: e.fellBack, shotBy: e.shotBy, bring: e.bring, tok: e.foeTok, lstOf: e.foeLst, one: e.foeOne, w: e.foeInjured ? Math.max(1, Math.ceil(fop.w / 2) - 1) : undefined }];
+/* the weapon row that a rule is played with */
+const rowOf = (t, e) => {
+  const x = t.data.teams.find(y => y.key === e.team),
+    own = e.row ? e.row : e.grenade !== undefined ? t.official.core.grenades[e.grenade] : x.ops.find(o => o.k === e.op).wp.concat(x.xw).find(w => w[0] === e.w),
+    mine = own && own.slice(0, 7);
+  return mine && e.wAs === 'R' ? [mine[0], 'R', mine[2], mine[3], mine[4], mine[5], ['Range 2"'].concat(String(mine[6]).split(', ').filter(y => y && y !== 'Brutal')).join(', ')] : mine;
+};
 /* one situation in the tracker; returns what the dice helper computes for the given dice, before and after help */
 class Situation {
   constructor(t, app, e, foe) {
@@ -30,10 +39,7 @@ class Situation {
   }
   /* weapon rows of the attacker and (in a fight) the defender */
   rows() {
-    const { e, t } = this,
-      own = e.grenade !== undefined ? t.official.core.grenades[e.grenade] : this.op.wp.concat(t.data.teams.find(x => x.key === e.team).xw).find(w => w[0] === e.w);
-    let mine = own && own.slice(0, 7);
-    if (mine && e.wAs === 'R') mine = [mine[0], 'R', mine[2], mine[3], mine[4], mine[5], ['Range 2"'].concat(String(mine[6]).split(', ').filter(x => x && x !== 'Brutal')).join(', ')];
+    const mine = rowOf(this.t, this.e);
     return this.ownAtt ? [mine, this.shoot ? null : this.foe.w] : [this.foe.w, this.shoot ? null : mine];
   }
   async start() {
@@ -43,10 +49,11 @@ class Situation {
       game: { teams: [e.team, foe.team], rosters: [roster(t.data, e.team, e.op, e.with), roster(t.data, foe.team, foe.op)], equip: [eq, {}], tactics: [this.tactics, this.ftactics] },
       opt: { ploys: e.strat ? [[e.strat[0]], []] : [[], []], choice: e.strat && e.strat[1] ? { [e.strat[0]]: e.strat[1] } : {} },
       ops: [e.op, foe.op],
-      put: [{ order: e.order, pts: e.pts, game: e.game, lst: e.lst, mates: e.mates, x: e.x, moved: e.moved, ready: e.ready, under: e.under, burrowed: e.burrowed, w: e.wounds, tok: e.tok, gore: e.gore }, { ready: e.foeReady, fellBack: e.fellBack, shotBy: e.shotBy, bring: e.bring, tok: e.foeTok, w: e.foeInjured ? Math.max(1, Math.ceil(this.fop.w / 2) - 1) : undefined }],
+      put: putOf(e, this.fop),
       active: this.ownAtt ? 0 : 1,
       acts: (e.act || []).concat(e.unique ? ['unique:' + e.unique] : []),
     });
+    if (e.mate) await app.run('put', await app.run('idOf', 0, e.mate[0]), e.mate[1]); // values of another operative of the kill team
   }
   /* firefight ploys and buttons; returns a reason if the tracker does not allow it */
   async use() {
@@ -72,6 +79,11 @@ class Situation {
     if (e.on) await app.run('help', e.on, this.ownAtt ? 0 : 1);
     this.info = [await app.run('op', me), await app.run('op', it)];
   }
+  /* the operatives of a player in this game */
+  rosterOf(own) {
+    const { t, e, foe } = this;
+    return own ? roster(t.data, e.team, e.op, e.with) : roster(t.data, foe.team, foe.op);
+  }
   /* modifiers of one side: what is always on, and the rule (effect). x = what always() has to know */
   mods(own, x, effect) {
     const { e } = this;
@@ -88,8 +100,8 @@ class Situation {
           isAtt = i === att,
           row = isAtt ? wa : wb,
           w = row ? R.weapon(row) : { n: '', x: [], r: {} };
-        const mods = this.mods(own, { c: this.c, acts: (isAtt && e.act && [].concat(e.act)) || [], foeHurt: this.info[1 - i].w < (own ? this.fop : this.op).w, foeInjured: this.info[1 - i].injured, foeStat: (own ? this.fop : this.op).w, team: own ? e.team : foe.team, op: own ? e.op : foe.op, ros: own ? roster(this.t.data, e.team, e.op, e.with) : roster(this.t.data, foe.team, foe.op), att: isAtt, def: !isAtt, shoot: this.shoot, fight: !this.shoot, w, tactics: own ? this.tactics : this.ftactics, moved: isAtt && (e.act || []).some(a => /^(chg|fb|rep)$/.test(a)), foeTok: (own ? e.foeTok : e.tok) || {} }, effect);
-        return { w, stat: (own ? this.op : this.fop).w, injured: this.info[i].injured, save: +(own ? this.op : this.fop).sv || parseInt((own ? this.op : this.fop).sv, 10), wounds: this.info[i].w, mods, assist: (this.c.assist || [0, 0])[isAtt ? 0 : 1] };
+        const mods = this.mods(own, { c: this.c, acts: (isAtt && e.act && [].concat(e.act)) || [], foeHurt: this.info[1 - i].w < (own ? this.fop : this.op).w, foeInjured: this.info[1 - i].injured, foeStat: (own ? this.fop : this.op).w, foeOp: own ? foe.op : e.op, team: own ? e.team : foe.team, op: own ? e.op : foe.op, ros: this.rosterOf(own), att: isAtt, def: !isAtt, shoot: this.shoot, fight: !this.shoot, w, order: this.info[i].order, ready: this.info[i].ready, tactics: own ? this.tactics : this.ftactics, moved: isAtt && (e.act || []).some(a => /^(chg|fb|rep)$/.test(a)), foeTok: (own ? e.foeTok : e.tok) || {} }, effect);
+        return { w, stat: (own ? this.op : this.fop).w, injured: this.info[i].injured, apl: this.info[i].aplNow || 4, save: +(own ? this.op : this.fop).sv || parseInt((own ? this.op : this.fop).sv, 10), wounds: this.info[i].w, mods, assist: (this.c.assist || [0, 0])[isAtt ? 0 : 1] };
       };
     return { att: side(att), def: side(1 - att), c: this.c, dice };
   }
@@ -136,34 +148,51 @@ class Situation {
       return `${wa[0]} at ${this.ownAtt ? this.fop.n : this.op.n}, dice ${s.a.slice(0, x.atk - x.auto).join(' ')} against ${s.d.slice(0, x.roll).join(' ') || 'none'}: ${KEYS.filter(k => x[k] !== g[k]).map(k => `${k} ${g[k]} instead of ${x[k]}`).join(', ') || 'same numbers, other allocation'}`;
     }
     const b = compare(spec, g, { noIdleBlock: 1 });
-    return `${wa[0]} against ${wb[0]}, dice ${s.a.slice(0, wa[2]).join(' ')} against ${s.b.slice(0, wb[2]).join(' ')}: ${b ? b.t : ''}`;
+    return `${wa[0]} against ${wb[0]} (${this.foe.team} ${this.foe.op}), dice ${s.a.slice(0, wa[2]).join(' ')} against ${s.b.slice(0, wb[2]).join(' ')}: ${b ? b.t : ''}`;
   }
   /* re-rolls that the tracker offers for the dice of the group */
   async offered(grp) {
     const { app } = this;
-    await app.run('shotNow', { a: [2, 2, 3, 1, 2, 2, 3, 1, 2], d: [1, 1, 2, 1, 1, 1], b: [2, 2, 3, 1, 2, 2, 3, 1, 2] });
+    const ones = this.e.foeReroll === 'ones'; // the rule only forbids to re-roll results of 1
+    await app.run('shotNow', ones ? { a: Array(9).fill(1), d: Array(6).fill(1), b: Array(9).fill(1) } : { a: [2, 2, 3, 1, 2, 2, 3, 1, 2], d: [1, 1, 2, 1, 1, 1], b: [2, 2, 3, 1, 2, 2, 3, 1, 2] });
     const l = await app.run('rerolls', grp);
     await app.run('clear');
     return l;
   }
 }
 
+/* can this enemy operative with this weapon (row or null) show the effect of the rule e? */
+function suits(e, team, k, w) {
+  if (w && e.foeRule && !e.foeRule.some(r => R.weapon(w).r[r])) return false;
+  if (w && e.foeNot && e.foeNot.some(r => R.weapon(w).r[r])) return false;
+  if (w && e.foePsy && !/PSYCHIC/.test(w[6])) return false;
+  if (w && e.foeDmg && w[5] < e.foeDmg) return false;
+  if (w && e.foeName && !e.foeName.test(w[0])) return false;
+  if (w && e.foeAtk && w[2] < e.foeAtk) return false;
+  if (e.reroll && e.mode === 'fight' && /^(rvpr|ncsc)$/.test(k)) return false; // Neuropredatory Crest, Screecher: no re-rolls against it
+  if (w && e.reroll && e.mode === 'shoot' && /Piercing [23]/.test(w[6])) return false; // with a cover save no dice are left to re-roll
+  if (e.foeInjured && e.noChange && /^(esra|drill|iqpe)$/.test(k)) return false; // ignores being injured, so the rule counts after all
+  if (e.choice && team === e.team) return false; // both players would have the same box
+  if (e.fire && team === 'inquisitorial-agent') return false; // Absolute Authority: the opponent is asked first
+  if (e.team === 'warpcoven' && /^(celestian-insidiants|novitiates)$/.test(team)) return false; // their Psychic Null takes the rules from PSYCHIC weapons
+  if (/^iqs[piw]$/.test(k) && e.team === 'warpcoven') return false;
+  if (k === 'mdnf') return false; // its active Oubliex can ignore a dice
+  if (team === 'celestian-insidiants' && (e.act || []).includes('chg') && e.role === 'def') return false; // a Charge makes it Inspiring: Severe
+  if (w && w[0] === 'Fuel tank') return false; // only when its owner is incapacitated
+  if (w && /Heavy/.test(w[6]) && e.act) return false;
+  if (w && /Wreathed/.test(w[6]) && e.c && e.c.cover && e.c.cover !== 'none') return false; // nor in cover
+  if (w && /Wreathed/.test(w[6]) && /^(Cloud of Flies|In Midnight Clad|Slice the Veil)$/.test(e.rule)) return false; // nobody is obscured from it
+  if (w && /Detonate|Skytorch|Pulsa|Kaboom/.test(w[6])) return false; // only after the Mine marker was placed; only for Skytorch Assault
+  if (k === 'cher' && e.mode === 'shoot' && e.role === 'att') return false; // can hardly be selected as a target
+  return true;
+}
 /* enemies that can show the effect: [{team, op, w: weapon row or null}] */
 function enemies(t, e) {
   const need = e.mode === 'fight' ? 'M' : e.role === 'att' ? null : 'R',
     L = [];
-  t.data.teams.filter(x => !e.foeTeam || e.foeTeam.includes(x.key)).forEach(x => x.ops.forEach(o => (need ? o.wp.filter(w => w[1] === need) : [null]).forEach(w => {
-    if (w && e.foeRule && !e.foeRule.some(k => R.weapon(w).r[k])) return;
-    if (w && e.foeNot && e.foeNot.some(k => R.weapon(w).r[k])) return;
-    if (w && e.foeDmg && w[5] < e.foeDmg) return;
-    if (w && e.foeAtk && w[2] < e.foeAtk) return;
-    if (e.reroll && e.mode === 'fight' && /^(rvpr|ncsc)$/.test(o.k)) return; // Neuropredatory Crest, Screecher: no re-rolls against it
-    if (w && e.reroll && e.mode === 'shoot' && /Piercing [23]/.test(w[6])) return; // with a cover save no dice are left to re-roll
-    if (w && /Heavy/.test(w[6]) && e.act) return;
-    if (w && /Wreathed/.test(w[6]) && /^(Cloud of Flies|In Midnight Clad|Slice the Veil)$/.test(e.rule)) return; // nobody is obscured from it
-    if (w && /Detonate|Skytorch/.test(w[6])) return; // only after the Mine marker was placed; only for Skytorch Assault
-    if (o.k === 'cher' && e.mode === 'shoot' && e.role === 'att') return; // can hardly be selected as a target
-    L.push({ team: x.key, op: o.k, w });
+  const only = process.env.STRESS_FOE; // regular expression: only enemies of these teams, while others are not finished
+  t.data.teams.filter(x => (!only || new RegExp(only).test(x.key)) && (!e.foeTeam || e.foeTeam.includes(x.key))).forEach(x => x.ops.forEach(o => (need ? o.wp.filter(w => w[1] === need) : [null]).forEach(w => {
+    if (suits(e, x.key, o.k, w)) L.push({ team: x.key, op: o.k, w });
   })));
   return L;
 }
@@ -172,15 +201,15 @@ module.exports.parts = [...new Set(EFFECTS.map(e => e.team))].map(team => ({
   name: 'effects ' + team,
   what: 'every ploy, ability, faction rule and equipment of this team that changes dice, switched on in a real game',
   async run(t) {
-    const app = await t.app(),
-      all = t.data.teams;
+    const app = await t.app();
     t.results = [];
     for (const e of EFFECTS.filter(x => x.team === team)) {
       const id = [e.team, e.rule, e.note, e.mode, e.role].filter(Boolean).join(', ');
       t.seen(e.team + e.rule);
       const L = enemies(t, e),
-        /* one enemy operative of every team, all of them in the long run */
-        list = t.long ? L : (t.quick ? [t.pick(L)] : all.map(x => L.filter(y => y.team === x.key)).filter(l => l.length).map(l => t.pick(l)));
+        /* one enemy operative of each of 6 teams, other ones with every --seed; of every team in the long run */
+        T = [...new Set(L.map(y => y.team))].map(k => [t.rnd(), k]).sort((p, q) => p[0] - q[0]).map(x => x[1]),
+        list = t.quick ? [t.pick(L)] : (t.long ? T : T.slice(0, 6)).map(k => t.pick(L.filter(y => y.team === k)));
       let level = '',
         ex = '',
         rank = ['auto', 'tap', 'reminder', 'none', 'wrong'];
@@ -244,6 +273,10 @@ async function situation(t, app, e, foe, Kind) {
     const h = await app.run('help', name, at),
       l2 = await s.offered(g);
     if (h.length && l2.some(x => x[1] === want)) return { level: 'tap' };
+    if (e.field) {
+      await app.run('field', e.field[0], e.field[1]);
+      if ((await s.offered(g)).some(x => x[1] === want)) return { level: 'tap' };
+    }
     return { level: (await app.run('says', name)) ? 'reminder' : 'none', ex: `no such re-roll is offered (enemy: ${[foe.team, foe.op, (foe.w || foe.wp || [])[0]].join(' ')})` };
   }
   /* what the dice helper says and offers before the firefight ploy is used */
@@ -292,5 +325,5 @@ async function situation(t, app, e, foe, Kind) {
   }
   return { level: says ? 'reminder' : 'none', ex: m.ex };
 }
-Object.assign(module.exports, { Situation, situation, enemies, LEVEL });
+Object.assign(module.exports, { Situation, situation, enemies, suits, putOf, rowOf, LEVEL });
 module.exports.roster = roster;

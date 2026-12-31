@@ -6,7 +6,7 @@
      text     TEXT below: the rule is about positions, visibility or what the players do on the table; its text on the datacard is enough
    A new kill team, NPO, piece of equipment or killzone therefore shows up here with all its rules until somebody has decided how each of
    them is checked. Also: can the tracker show every token of the official marker and token guides? */
-const { EFFECTS, ALWAYS } = require('../effects.cjs'),
+const { EFFECTS, ALWAYS, KITS } = require('../effects.cjs'),
   { knows } = require('../rules.cjs'),
   { norm } = require('../duel.cjs');
 
@@ -85,9 +85,10 @@ const TEXT = {
   },
   killzone: {
     'Broken vent and gaps': 'visibility on the table',
+    'Fire steps': 'climbing and cover on the table; the map uses it (test-measure.cjs, los.cjs --check)',
   },
 };
-/* official token -> its name in the tracker, when it is another one */
+/* official token -> its name in the tracker, when it is another one; '=reason' when the tracker needs no token for it */
 const TOKENS = {
   'farstalker-kinband': { "Pech'ra marker": 'Pech’ra Marker' },
   'xv26-stealth-battlesuits': { 'Ambush marker': 'Ambush Marker', 'Homing Beacon marker': 'Homing Beacon Marker' },
@@ -108,6 +109,7 @@ const TOKENS = {
   'wolf-scouts': { "Hunter's Senses token": "Hunter's Senses: Severe" },
   goremonger: { 'Gore Tank token (full)': 'Gore Tank', 'Gore Tank token (half)': 'Gore Tank' },
 };
+KITS.forEach(k => (Object.assign((TEXT[k.team] = TEXT[k.team] || {}), k.text), Object.assign((TOKENS[k.team] = TOKENS[k.team] || {}), k.tokens)));
 const same = (a, b) => {
   const f = x => norm(x).replace(/(token|marker)s?$/, '').trim().replace(/s$/, '');
   return f(a) === f(b);
@@ -156,6 +158,7 @@ module.exports = {
       /* tokens that only remind of something: the old place while the operative is moved, an ability that is always on, who takes the shot */
       f.tokens.filter(n => !/^(Skytorch marker|Multi-dimensional token|Saviour Protocols tokens)$/.test(n)).forEach(n => {
         const alias = (TOKENS[x.key] || {})[n];
+        if (/^=/.test(alias || '')) return; // no token needed: the reason is in the kit
         t.check(have.some(y => same(y, alias || n)), 'tokens.missing', `${x.name}: the official ${/marker/i.test(n) ? 'marker' : 'token'} "${n}" cannot be shown`, n);
       });
     });

@@ -47,7 +47,7 @@ const NEW = {
   const probe = await open(['angel-of-death', 'angel-of-death']);
   const teams = await probe.ev(() => [...new Set(Object.keys(TD).concat(Object.keys(TOKT), Object.keys(TMKT)))].filter(t => t !== '*'));
   await probe.close();
-  await Promise.all(teams.map(async t => {
+  const one = async t => {
     const foe = t === 'angel-of-death' ? 'plague-marines' : 'angel-of-death', p = await open([t, foe]);
     const r = await p.ev(t => {
       const out = [], bad = (c, m) => { if (!c) out.push(t + ' ' + m); }, vis = (s, o, k) => [...document.querySelectorAll('#p-ops .tkb')].some(b => b.dataset.k === `tok|${s}|${o.id}|${k}`);
@@ -169,7 +169,10 @@ const NEW = {
     }, t);
     n += r.n; bad.push(...r.out);
     await p.close();
-  }));
+  };
+  /* four pages at a time: all kill teams at once are too much for one browser */
+  const queue = teams.slice();
+  await Promise.all([0, 1, 2, 3].map(async () => { while (queue.length) await one(queue.shift()); }));
   /* carried marker: set by Pick Up Marker, gone when the action is taken back */
   let p = await open(['goremonger', 'sanctifiers']);
   const c = await p.ev(() => {

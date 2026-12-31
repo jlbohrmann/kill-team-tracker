@@ -115,7 +115,7 @@ addTeam('novitiates', {
   UACT: { nvdi: [['nvsr', 'Stirring Rhetoric'], ['nvab', 'Auto-Broadcaster']], nvex: [['nvwf', 'Whip into Frenzy']], nvho: [['nvct', 'Chirurgeon’s Tools']], nvre: [['nvri', 'Raise Icon']] },
   UAC: { nvab: 0 },
   UAX: {
-    nvsr: commsUa(1, null, 'Stirring Rhetoric'),
+    nvsr: commsUa(1, null, 'Stirring Rhetoric', 3),
     nvab: { do: a => { const t = nvAb(a.s) ? 'the marker is moved' : 'the marker is placed'; (g().nvB = g().nvB || [0, 0])[a.s] = 1; return t; } },
     nvwf: { to: (a, o) => ownOps(a.s).filter(x => x !== o && x.tpl !== 'nvsu' && !hasTok(x, 'nvwf')), do: (a, o, x) => (aplUp(x, 'Whip into Frenzy'), `${x.name}: ${tokOn(x, 'nvwf', '+1 APL, +1" Move, two Fight actions')}`) },
     nvct: { to: (a, o) => UAX.mdk.to(a, o), do: (a, o, x) => (d3Add(a, { k: 'nvct', d: 3, n: 2, id: x.id, lab: `Chirurgeon’s Tools: 2D3 for ${x.name}` }), x.name) },
@@ -136,14 +136,14 @@ addTeam('novitiates', {
     { n: 'Ardent Vengeance', m: 'f', r: 'ad', ploy: 1, if: c => !!c.x && c.x.st === 'X', fx: { wr: { pun: 1 } } },
     { n: 'Defenders of the Faith', key: 'nvdf', m: 's', r: 'd', ploy: 1, ask: 'it contests an objective marker', fx: { hf1: 1 } },
     { n: 'Defenders of the Faith', key: 'nvdf', m: 'f', r: 'ad', ploy: 1, ask: 'it contests an objective marker', fx: { hf1: 1 } },
-    { n: 'Guided by Faith', m: 's', r: 'a', fp: 'atk', ask: 'the target is within 6"', fx: { wr: { seekl: 1 } } },
+    { n: 'Guided by Faith', m: 's', r: 'a', fp: 'atk', fx: { wr: { seekl: 1 } } },
     { n: 'Sanctified Rounds', m: 's', r: 'a', eq: 1, wp: '^(' + NVGL + ')', if: () => nvPaid(0) > 0, fx: { wr: { prcc: 1 } } },
     { n: 'Glorious Hymnal', key: 'nvgh', m: 's', r: 'a', if: c => !!opTpl(c.s, 'nvpr'), self: ['nvpr'], ask: 'it is within 3" of the Preceptor', fx: { wr: { sev: 1 } } },
     { n: 'Glorious Hymnal', key: 'nvgh', m: 'f', r: 'ad', if: c => !!opTpl(c.s, 'nvpr'), self: ['nvpr'], ask: 'it is within 3" of the Preceptor', fx: { wr: { sev: 1 } } },
     { n: 'Anti-PSYKER', m: 's', r: 'a', if: c => (c.w.x || []).includes('Anti-PSYKER') && isPsyk(c.xs, c.x), fx: { wr: { leth: 5 }, dmg: [1, 1] } },
     { n: 'Anti-PSYKER', m: 'f', r: 'ad', if: c => (c.w.x || []).includes('Anti-PSYKER') && isPsyk(c.xs, c.x), fx: { wr: { leth: 5 }, dmg: [1, 1] } },
     { n: 'Null Rod', m: 's', r: 'd', op: ['nvco'], if: c => isPsyW(c.xw), fx: { less: [1, 99, 99] } },
-    { n: 'Null Rod', key: 'nvnr', m: 'f', r: 'ad', if: c => isPsyW(c.xw) && !!opTpl(c.s, 'nvco'), self: ['nvco'], ask: 'the enemy operative is within 6" of the Condemnor (PSYCHIC weapon without rules, Dmg of no more than 3/4)', fx: c => ({ less: [4, Math.max(0, c.xw.nd - 3), Math.max(0, c.xw.cd - 4)] }) },
+    { n: 'Null Rod', key: 'nvnr', m: 'f', r: 'ad', if: c => isPsyW(c.xw) && !!opTpl(c.s, 'nvco'), self: ['nvco'], ask: 'the enemy operative is within 6" of the Condemnor (PSYCHIC weapon without rules, Dmg of no more than 3/4)', fx: c => ({ norul: 1, less: [4, Math.max(0, c.xw.nd - 3), Math.max(0, c.xw.cd - 4)] }) },
     { n: 'Auto-Broadcaster', key: 'nvau', m: 's', r: 'd', if: c => nvAb(c.s), ask: 'the enemy operative is within 3" of the Auto-broadcaster marker', fx: { norr: 1 } },
     { n: 'Auto-Broadcaster', key: 'nvau', m: 'f', r: 'ad', if: c => nvAb(c.s), ask: 'the enemy operative is within 3" of the Auto-broadcaster marker', fx: { norr: 1 } },
     { n: 'Riposte', m: 'f', r: 'ad', op: ['nvdu'], wp: '^duelling', fx: { rip: 1 } },
@@ -258,7 +258,7 @@ addTeam('novitiates', {
     more: (a, o, k, n) => k === 'fgt' && ownAct(a) && isNv(a.s) && o.tpl === 'nvpe' && hasTok(o, 'nvwf') && (n < 3 || (n === 3 && nvAbs(a, o))),
     less: (a, o, k, c) => {
       if (k === 'fgt' && isNv(a.s) && nvAbs(a, o)) return [0];
-      return o.tpl === 'nvpn' && ownAct(a) && MISK.test(k) && !a.acts.some(x => MISK.test(x[0])) ? [Math.max(0, c - 1)] : null;
+      return o.tpl === 'nvpn' && ownAct(a) && MISK.test(k) && !misDone(a) ? [Math.max(0, c - 1)] : null;
     },
     inc: (s, o) => {
       if (isNv(s) && o.tpl === 'nvdi' && nvAb(s)) g().nvB[s] = 0;
