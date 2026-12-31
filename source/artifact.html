@@ -7111,6 +7111,7 @@ function uaInfo(k) {
 function uaWhy(a, o, k) {
   if (stopped(a, 'ua:' + k)) return STOP;
   if (lastWhy(a, 'ua:' + k)) return lastWhy(a, 'ua:' + k);
+  if (a.ca && !a.int && UAC[k] === 0) return 'only a 1AP action'; /* counteracting: a 0AP action is none */
   if (o.ug && !/^(bur|lun)$/.test(k)) return UGWHY;
   if (rvUaWhy(a, o, k)) return rvUaWhy(a, o, k);
   const tm = tmActWhy(a, o, 'ua:' + k);
@@ -44260,7 +44261,7 @@ addTeam('exodite-dragon-masters', {
         ab: [['Song of Renewal (1AP)', 'PSYCHIC. One of your operatives visible to it regains up to 2D3 lost wounds, or each of your operatives regains up to D3. Once per Turning Point, not within enemy control range.'], ['Stonesinger Upgrades', 'Up to two different upgrades for the battle.']],
       },
       {
-        k: 'eddr', n: 'Drakolithe', apl: 2, mv: 8, sv: 5, w: 7, base: 32, must: 1, multi: 2, wp: [['Fangs & talons', 'M', 4, 3, 3, 4, 'Rending']],
+        k: 'eddr', solo: 1, n: 'Drakolithe', apl: 2, mv: 8, sv: 5, w: 7, base: 32, must: 1, multi: 2, wp: [['Fangs & talons', 'M', 4, 3, 3, 4, 'Rending']],
         ab: [
           ['Preternatural Evasion', 'After a Charge, Fall Back or Reposition it has SPEED 4+ if it ends more than 2" from where it was, or SPEED 7+ if more than 5". It goes back to SPEED 3- at the end of an activation in which it has not gained SPEED.'],
           ['Beast', 'It can only perform Charge, Dash, Fall Back, Fight, Guard and Reposition, and Pick Up Marker, Place Marker and mission actions while your Leystalker is in play. It cannot use weapons that are not on its datacard.'],
@@ -45533,7 +45534,7 @@ addTeam('elucidian-starstrider', {
         ],
       },
       {
-        k: 'esca', n: 'Canid', apl: 2, mv: 8, sv: 5, w: 7, base: 25, must: 1, wp: [['Vicious bite', 'M', 4, 3, 3, 4, 'Rending']],
+        k: 'esca', n: 'Canid', apl: 2, mv: 8, sv: 5, w: 7, base: 25, must: 1, solo: 1, wp: [['Vicious bite', 'M', 4, 3, 3, 4, 'Rending']],
         ab: [
           ['Beast', 'It can only perform Charge, Dash, Fall Back, Fight, Gather, Guard, Reposition, Pick Up Marker and Place Marker, and it cannot use weapons that are not on its datacard.'],
           ['Loyal Companion', 'If an enemy operative fights and could also select this operative, you can make it fight this one. After the Charge of an enemy operative that ends within control range of another operative of yours within 3" of this one, it can perform a free Charge to that enemy operative (its order changes to Engage), if no enemy operative is within its control range.'],

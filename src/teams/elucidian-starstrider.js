@@ -29,7 +29,7 @@ addTeam('elucidian-starstrider', {
         ],
       },
       {
-        k: 'esca', n: 'Canid', apl: 2, mv: 8, sv: 5, w: 7, base: 25, must: 1, wp: [['Vicious bite', 'M', 4, 3, 3, 4, 'Rending']],
+        k: 'esca', n: 'Canid', apl: 2, mv: 8, sv: 5, w: 7, base: 25, must: 1, solo: 1, wp: [['Vicious bite', 'M', 4, 3, 3, 4, 'Rending']],
         ab: [
           ['Beast', 'It can only perform Charge, Dash, Fall Back, Fight, Gather, Guard, Reposition, Pick Up Marker and Place Marker, and it cannot use weapons that are not on its datacard.'],
           ['Loyal Companion', 'If an enemy operative fights and could also select this operative, you can make it fight this one. After the Charge of an enemy operative that ends within control range of another operative of yours within 3" of this one, it can perform a free Charge to that enemy operative (its order changes to Engage), if no enemy operative is within its control range.'],

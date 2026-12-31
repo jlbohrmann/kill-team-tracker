@@ -48,7 +48,7 @@ addTeam('exodite-dragon-masters', {
         ab: [['Song of Renewal (1AP)', 'PSYCHIC. One of your operatives visible to it regains up to 2D3 lost wounds, or each of your operatives regains up to D3. Once per Turning Point, not within enemy control range.'], ['Stonesinger Upgrades', 'Up to two different upgrades for the battle.']],
       },
       {
-        k: 'eddr', n: 'Drakolithe', apl: 2, mv: 8, sv: 5, w: 7, base: 32, must: 1, multi: 2, wp: [['Fangs & talons', 'M', 4, 3, 3, 4, 'Rending']],
+        k: 'eddr', solo: 1, n: 'Drakolithe', apl: 2, mv: 8, sv: 5, w: 7, base: 32, must: 1, multi: 2, wp: [['Fangs & talons', 'M', 4, 3, 3, 4, 'Rending']],
         ab: [
           ['Preternatural Evasion', 'After a Charge, Fall Back or Reposition it has SPEED 4+ if it ends more than 2" from where it was, or SPEED 7+ if more than 5". It goes back to SPEED 3- at the end of an activation in which it has not gained SPEED.'],
           ['Beast', 'It can only perform Charge, Dash, Fall Back, Fight, Guard and Reposition, and Pick Up Marker, Place Marker and mission actions while your Leystalker is in play. It cannot use weapons that are not on its datacard.'],

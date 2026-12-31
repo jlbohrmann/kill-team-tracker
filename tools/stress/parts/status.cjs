@@ -1161,7 +1161,7 @@ const LIMITS = [
       const mode = w[1] === 'R' ? 'shoot' : 'fight',
         n = +/Limited (\d)/.exec(w[6])[1],
         x = { mode, att: s.a, def: s.b, weapon: w[0], defWeapon: 'Fists', a: [1, 1, 1, 1], b: [1, 1, 1, 1], d: [1, 1, 1], c: { cover: 'none' } };
-      if (/Detonate/.test(w[6])) await s.run('act', 'place'); // the Mine marker
+      if (/Detonate/.test(w[6]) && team !== 'wrecka-krew') await s.run('act', 'place'); // the Mine marker
       for (let i = 0; i < n; i++) await s.run('hit', x);
       await s.run('aim', { mode, att: s.a, def: s.b });
       const y = (await s.run('weapons', 0)).find(z => z[0] === w[0]);
@@ -1203,7 +1203,7 @@ const LIMITS = [
       const x = { mode: 'shoot', att: s.a, def: s.b, weapon: 'Krak grenade', a: [1, 1, 1, 1], d: [1, 1, 1], c: { cover: 'none' } };
       for (let i = 0; i < 3; i++) await s.run('hit', x);
       await s.run('aim', { mode: 'shoot', att: s.a, def: s.b });
-      s.is((await s.run('weapons', 0)).filter(w => w[0] === 'Krak grenade').map(w => w[1]), [false], `${op}: a fourth krak grenade`);
+      s.is([...new Set((await s.run('weapons', 0)).filter(w => w[0] === 'Krak grenade').map(w => w[1]))], [false], `${op}: a fourth krak grenade`);
       s.is((await s.run('eq', 0)).krak, 2, `${op}: krak grenades left for the others`);
     }
   }],
@@ -1305,7 +1305,7 @@ const LIMITS = [
       for (const m of x.markers) {
         if (/^(Tunnel Marker [1-4]|Gas Marker)$/.test(m)) continue; // after a gambit: stories in teams.cjs
         /* there only after an action, a gambit, the set-up or a loss (that they appear then: stories/*.cjs), so never at the start */
-        const later = /^(Drop Marker|Neutron Fallout|Manifestation|Haywire Mine|Trip Alarm|Booby Trap|Storm|Grisly|Poison Objective|Warp|Temporal Flux|Obelisk Node|Reanimation|Despair|Countertemporal Nanomine)\b/.test(m);
+        const later = /^(Drop Marker|Neutron Fallout|Manifestation|Haywire Mine|Trip Alarm|Booby Trap|Storm|Grisly|Poison Objective|Warp|Temporal Flux|Obelisk Node|Reanimation|Despair|Countertemporal Nanomine|Attack|Defence|Weld Shut|Breach|Malefic Vortex|Nuncio-aquila|Techno-curse|Shadow Portal|Weave Darkness|Auto-broadcaster|Pulsa|Demolition)\b/.test(m);
         const eq = x.eq.includes(m),
           ploy = x.ploys.some(p => p[0] === m);
         for (const on of [0, 1]) {

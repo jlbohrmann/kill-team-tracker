@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v71 (2026-12-31)
+- Artifact version: `1798714919-45ee`
+- Artifact SHA-256: `debbba438236c8f0…`
+- 24 more kill teams, so all 50 official teams are in the app: Blooded, Chaos Cult, Fellgor Ravagers, Gellerpox Infected, Battleclade, Celestian Insidiants, Inquisitorial Agents, Ratlings, Spectre Squad, Elucidian Starstriders, Exaction Squad, Hunter Clade, Imperial Navy Breachers, Kasrkin, Novitiates, Blades of Khaine, Corsair Voidscarred, Exodite Dragon Masters, Hand of the Archon, Mandrakes, Void-dancer Troupe, Kommandos, Nobz Mob, Wrecka Krew
+
 ## v70 (2026-12-31)
 - Artifact version: `1798703575-d2e4`
 - Artifact SHA-256: `60cf1c5774a4c997…`

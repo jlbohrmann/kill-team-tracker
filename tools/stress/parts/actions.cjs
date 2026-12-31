@@ -289,7 +289,7 @@ const situation = (w, x) => `${w.op.n} (${w.team}${w.team === AoD ? ', ' + w.tac
 async function walk(t, app, w) {
   const order = t.pick(['Engage', 'Engage', 'Conceal']),
     ast = astartes(w.team, w.op.k),
-    any = w.team === 'raveners' || w.op.k === 'xvin' || (!!ast && (!ast.ca || ast.ca.includes(w.op.k))), // counteracts regardless of the order
+    any = w.team === 'raveners' || w.op.k === 'xvin' || w.op.k === 'esvo' || (!!ast && (!ast.ca || ast.ca.includes(w.op.k))), // counteracts regardless of the order
     x = begin(w, order);
   t.seen(w.team + w.op.k);
   await app.run('put', w.id, { fresh: 1, order, com: 9 });

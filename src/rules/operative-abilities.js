@@ -11,6 +11,7 @@ function uaInfo(k) {
 function uaWhy(a, o, k) {
   if (stopped(a, 'ua:' + k)) return STOP;
   if (lastWhy(a, 'ua:' + k)) return lastWhy(a, 'ua:' + k);
+  if (a.ca && !a.int && UAC[k] === 0) return 'only a 1AP action'; /* counteracting: a 0AP action is none */
   if (o.ug && !/^(bur|lun)$/.test(k)) return UGWHY;
   if (rvUaWhy(a, o, k)) return rvUaWhy(a, o, k);
   const tm = tmActWhy(a, o, 'ua:' + k);

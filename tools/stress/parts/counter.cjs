@@ -3,6 +3,7 @@
 const { roster } = require('./effects.cjs');
 /* "can counteract regardless of its order": all = every operative of the team, or only these datacards; tp = from this Turning Point */
 const CONCEAL = {
+  'elucidian-starstrider': ['esvo'], // Crewmen: only to use a Privateer Support Asset
   'angel-of-death': 'all', deathwatch: 'all', 'phobos-strike-team': 'all', 'plague-marines': 'all', legionary: 'all', murderwing: 'all', 'nemesis-claw': 'all', 'wolf-scouts': 'all', raveners: 'all',
   'scout-squad': ['scse'], // Sergeant: Astartes
   warpcoven: ['Sorcerer', 'Rubric'], // HERETIC ASTARTES, by name
