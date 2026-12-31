@@ -448,7 +448,9 @@ T['markers of mission actions and gambits'] = async () => {
 T['nothing that is placed is forgotten'] = async () => {
   const p = await open({ step: 'fire' });
   /* universal equipment that never stands on the map; smoke has its own markers */
-  const NOT = ['smoke', 'stun', 'frag', 'krak', 'breach'];
+  const NOT = ['smoke', 'stun', 'frag', 'krak', 'breach',
+    'spectre-squad: Pre-Deploy', /* set up away from markers */
+    'ratlings: Well Stocked']; /* the second Ammo Cache marker: only a reminder, it stands on the table */
   const miss = () => p.ev(NOT => {
     const out = [], PUT = /\b(?:place|leave|set up|gains?)\b[^.;:]*?\b(\w+)(?: \w+)? markers?\b/i, txt = x => (Array.isArray(x) ? x.map(txt).join('. ') : String(x == null ? '' : x)).replace(/<[^>]+>/g, ' ');
     EQUIP.forEach(e => PLEQ[e[0]] || NOT.includes(e[0]) || out.push('equipment ' + e[1]));
@@ -458,7 +460,7 @@ T['nothing that is placed is forgotten'] = async () => {
     }));
     Object.entries(TD).forEach(([k, t]) => t.ploys.concat(t.fac, t.eq, t.ops.flatMap(o => o.ab || [])).forEach(r => {
       const m = txt(r.slice(1)).match(PUT);
-      if (m && !/objective/i.test(m[0]) && !(TMKT[k] || []).some(M => m[0].includes(M.n.split(' ').pop()) || (M.sh && m[0].includes(M.sh.split(' ')[0])))) out.push(k + ': ' + r[0]);
+      if (m && !/objective/i.test(m[0]) && !NOT.includes(k + ': ' + r[0]) && !(TMKT[k] || []).some(M => m[0].includes(M.n.split(' ').pop()) || (M.sh && m[0].toLowerCase().includes(M.sh.split(' ')[0].toLowerCase())))) out.push(k + ': ' + r[0]);
     }));
     return out;
   }, NOT);
@@ -728,7 +730,7 @@ T['operatives: bases in their true size'] = async () => {
     G.ops[0] = o0; S.cfg.p[0].team = t0;
     return out;
   });
-  Object.keys(F).forEach(k => same(d[k], F[k], k));
+  Object.keys(F).forEach(k => same(d[k].slice().sort(), F[k].slice().sort(), k)); /* each operative by name: stress.cjs, stats */
   /* what is drawn: the pixels that change along a line through the centre */
   await p.ev(() => { S.tab = 'kz'; render(); K.cmd('map'); K.cmd('zin'); });
   await p.waitForTimeout(700);

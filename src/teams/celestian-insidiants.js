@@ -9,7 +9,7 @@ addTeam('celestian-insidiants', {
     sel: '1 Superior and 8 others: each one of the list once, no more than 2 Cremators, any number of Warriors.',
     ops: [
       {
-        k: 'cisu', n: 'Insidiant Superior', apl: 3, mv: 6, sv: 3, w: 10, base: 32, lead: 1, must: 1, lo: [[['Relic condemnor stakethrower'], ['Relic bolt pistol'], ['Null mace']], [['Inferno pistol'], ['Null mace']]], wp: [['Inferno pistol', 'R', 4, 3, 4, 2, 'Range 3", Devastating 3, Piercing 2'], ['Relic bolt pistol', 'R', 4, 3, 3, 5, 'Range 8", Lethal 5+'], ['Relic condemnor stakethrower', 'R', 4, 3, 2, 2, 'Devastating 2, Lethal 5+, Piercing Crits 1, Silent, Anti-PSYKER'], ['Null mace', 'M', 4, 3, 4, 4, 'Shock, Anti-PSYKER']],
+        k: 'cisu', n: 'Insidiant Superior', apl: 3, mv: 6, sv: 3, w: 10, base: 32, lead: 1, must: 1, lo: [[['Relic condemnor stakethrower + Relic bolt pistol'], ['Null mace']], [['Inferno pistol'], ['Null mace']]], wp: [['Inferno pistol', 'R', 4, 3, 4, 2, 'Range 3", Devastating 3, Piercing 2'], ['Relic bolt pistol', 'R', 4, 3, 3, 5, 'Range 8", Lethal 5+'], ['Relic condemnor stakethrower', 'R', 4, 3, 2, 2, 'Devastating 2, Lethal 5+, Piercing Crits 1, Silent, Anti-PSYKER'], ['Null mace', 'M', 4, 3, 4, 4, 'Shock, Anti-PSYKER']],
         ab: [
           ['Holy Example', 'Once per Turning Point, while it is Inspiring, a Firefight Ploy for this operative costs 0CP, also a Command Re-roll of its dice.'],
           ['Spiritual Mentor (1AP)', 'SUPPORT. One of your operatives visible to and within 6" of it becomes Inspiring. Once per Turning Point, not within enemy control range.'],

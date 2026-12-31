@@ -90,7 +90,7 @@ addTeam('chaos-cult', {
     { k: 'ccmt', n: 'Mutated', t: 'It has mutated in this Turning Point.', sym: 'Mu', col: '#c79bff', on: 'own', used: 1, c: 'R', get: (s, o) => o.ccM === g().tp },
     { k: 'ccxg', n: 'Abhorrent Mutation', t: 'It has a gift of its own for the battle.', sym: 'fang', col: '#ff9a4d', on: 'own', c: 'F', get: (s, o) => !!o.ccX },
     { k: 'ccri', n: 'Ruinous Icon', t: 'Invigoration or Deterioration within 4" of it until its next activation.', sym: 'flag', col: '#c79bff', on: 'own', op: ['ccic'], c: 'A', get: (s, o) => lstE(s, 'ccri') === o.id },
-    { k: 'ccvb', f: 'ihU', n: 'Vile Blessing', t: 'Used up for this battle, or not selected.', sym: 'shield', col: '#ffd34d', on: 'own', op: [], used: 1, c: 'E' },
+    { k: 'ccvb', n: 'Vile Blessing', t: 'Used up for this battle.', sym: 'shield', col: '#ffd34d', on: 'own', used: 1, c: 'E', get: (s, o) => onceTP(s, 'ccvb') > 0 && teamTok(s, o) },
     eqTok('ccut', 'Unholy Talisman', 'eye', '#c79bff'),
   ],
   markers: [{ k: 'ccmv', n: 'Malefic Vortex Marker', sh: 'Vortex', t: 'Each enemy operative with it within its control range suffers 1 damage when it is placed and in each Ready step.', sym: 'hole', col: '#c79bff', r: 1, ask: 1, h: 'visible to the Mindwitch, or on Vantage terrain of a visible terrain feature', on: s => !!((g() || {}).ccV || [])[s], info: 'ta|chaos-cult|ccmw|1' }],

@@ -33,7 +33,7 @@ addTeam('elucidian-starstrider', {
         ab: [
           ['Beast', 'It can only perform Charge, Dash, Fall Back, Fight, Gather, Guard, Reposition, Pick Up Marker and Place Marker, and it cannot use weapons that are not on its datacard.'],
           ['Loyal Companion', 'If an enemy operative fights and could also select this operative, you can make it fight this one. After the Charge of an enemy operative that ends within control range of another operative of yours within 3" of this one, it can perform a free Charge to that enemy operative (its order changes to Engage), if no enemy operative is within its control range.'],
-          ['Gather (1AP)', 'It performs a free Dash or Reposition. During that move it can pick up or place a marker for free, and then use the rest of the distance.'],
+          ['Gather (1AP)', 'It performs a free Dash or Reposition. During that move it can perform a free Pick Up Marker or Place Marker action, and then use the rest of the distance.'],
         ],
       },
       {

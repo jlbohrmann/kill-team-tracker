@@ -4,6 +4,8 @@ const XR = {
   Explosive: 'It is always the primary target itself, never in cover or obscured, and can shoot within enemy control range.',
   Poison: 'The target gains a Poison token. Plague Marines: with any success that inflicts damage, 1 damage whenever it is activated. Raveners: only with a critical success, D3 damage.',
   Psychic: 'Psychic weapon.',
+  Shield: 'When it fights or retaliates with this weapon, each of its blocks can block two unresolved successes instead of one.',
+  Soulstrike: 'The defender does not roll against its Save stat: a defence dice is a success when its result is not higher than the APL stat of the target. A 1 is always a critical success, a 6 always a fail.',
 };
 /* what a weapon rule of a kill team does, also from the list of keywords (rules/keywords) */
 const xrTxt = x => (/^Range/.test(x) ? 'Only targets within ' + x.slice(6) + '.' : XR[x] || XR[x.split(' ')[0]] || (KW.find(e => e[4] && new RegExp('^(?:' + e[1] + ')$').test(x)) || [])[4] || 'Team rule, see team page.');

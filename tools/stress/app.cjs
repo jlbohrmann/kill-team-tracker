@@ -579,7 +579,7 @@ function LIB(o) {
       } else forward(opt);
     }
     /* Dragon Masters: everybody is in the killzone, unless opt.reserve */
-    if (!opt.reserve) G().ops.forEach(l => l.forEach(o => o.away === 'in reserve' && delete o.away));
+    if (!opt.reserve) G().ops.forEach((l, i) => S.cfg.p[i].team === 'exodite-dragon-masters' && l.forEach(o => o.away === 'in reserve' && delete o.away));
     return T.state();
   };
   const op = id => G().ops.flatMap((l, s) => l.map(o => [s, o])).find(([, o]) => o.id === id || o.tpl === id || o.name === id);

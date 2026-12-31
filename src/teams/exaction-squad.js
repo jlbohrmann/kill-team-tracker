@@ -14,7 +14,7 @@ addTeam('exaction-squad', {
         ab: [
           ['Assault Shield', 'With the dominator maul & assault shield its Save stat is 3+.'],
           ['Nuncio-aquila', 'Enemy operatives within 3" of your Nuncio-aquila marker (or of the Proctor while the marker is not in the killzone) spend 1 additional AP for Pick Up Marker and mission actions. If at least one of them there contests a marker, their total APL for control of it counts as 1 lower.'],
-          ['Deploy Nuncio-aquila (0AP)', 'Place the marker within 6" horizontally of it, or move it up to 6" horizontally. It is removed together with the Proctor. Not within enemy control range.'],
+          ['Deploy Nuncio-aquila (0AP)', 'Place the Aquila marker within 6" horizontally of it, or move it up to 6" horizontally. It is removed together with the Proctor. Not within enemy control range.'],
         ],
       },
       {

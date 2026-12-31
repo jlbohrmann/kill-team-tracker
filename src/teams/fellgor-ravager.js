@@ -96,7 +96,7 @@ addTeam('fellgor-ravager', {
     { k: 'fgmd', n: 'Mantle of Darkness', t: 'Your operatives in cover with a Conceal order within 3" cannot be a target from more than 2" away.', sym: 'Dk', col: '#c79bff', on: 'own', op: ['fgsh'], c: 'A', get: (s, o) => lstE(s, 'fgmd') === o.id },
     { k: 'fgpf', n: 'Shot in this Turning Point', t: 'Number of Fellgor operatives that have shot it in this Turning Point (Pelting Firepower).', sym: 'aim', col: '#ffb35a', on: 'foe', c: 'S', num: 1, get: (s, o) => (ployOn(1 - s, 'Pelting Firepower') ? fgShots(o).length : 0) },
     { k: 'fght', n: 'Headtaker', t: 'Added to the Critical Dmg of its skullcleaver for the battle.', sym: 'skull', col: '#ff9a4d', on: 'own', op: ['fggo'], num: 1, c: 'W', get: (s, o) => o.fgC || 0 },
-    { k: 'fgba', n: 'Brass Adornments', t: 'Free uses of Animalistic Fury and Wild Rage that are left.', sym: 'Br', col: '#ffd34d', on: 'team', num: 1, c: 'E', get: s => (eqHas(s, 'Brass Adornments') ? ['Animalistic Fury', 'Wild Rage'].filter(n => !onceTP(s, 'fg' + n)).length : 0) },
+    { k: 'fgba', n: 'Brass Adornments', t: 'Free uses of Animalistic Fury and Wild Rage that are left.', sym: 'Br', col: '#ffd34d', on: 'own', c: 'E', lv: ['0', '1', '2'], get: (s, o) => (teamTok(s, o) && eqHas(s, 'Brass Adornments') ? ['Animalistic Fury', 'Wild Rage'].filter(n => !onceTP(s, 'fg' + n)).length : 0) },
     eqTok('fggm', 'Gore Marks', 'drop', '#ff6b5e'),
     eqTok('fgcs', 'Chaos Sigil', 'star', '#c79bff'),
   ],
