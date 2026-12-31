@@ -554,7 +554,7 @@ const STATS = [
         for (const k of l.slice(0, x.size)) {
           const o = x.ops.find(y => y.k === k),
             id = await s.run('idOf', 0, k);
-          for (const w of [Math.ceil(o.w / 2), Math.ceil(o.w / 2) - 1]) {
+          for (const w of [Math.ceil(o.w / 2), Math.ceil(o.w / 2) - 1].filter(Boolean)) {
             await s.run('put', id, { w });
             const y = await s.op(id),
               inj = w * 2 < o.w,
