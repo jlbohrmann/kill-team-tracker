@@ -401,11 +401,12 @@ const RULES = [
   }],
   ['ploy.cost', 'Every ploy costs 1CP and can be used once per Turning Point; Command Re-roll again and again', async s => {
     for (const x of s.t.data.teams.filter(y => !process.env.STRESS_TEAM || new RegExp(process.env.STRESS_TEAM).test(y.key))) for (const [n, ty] of x.ploys.filter(p => p[1] === 'S')) {
-      if (/^(Rally the Flock|Stealth Relocation|Recon Sweep)$/.test(n)) continue; // not in the first Turning Point
-      await s.meet([x.key, x.ops[0].k], [x.key === PM ? AoD : PM, x.key === PM ? 'iw' : 'icon'], { ploys: [[n], []] });
+      if (/^(Rally the Flock|Stealth Relocation|Recon Sweep|Relocate|Sssshhhh!|Creeping Horror|Plunderers|Righteous Advance|Scouting Protocol)$/.test(n)) continue; // not in the first Turning Point
+      const e = await s.meet([x.key, x.ops[0].k], [x.key === PM ? AoD : PM, x.key === PM ? 'iw' : 'icon'], { ploys: [[n], []] }).then(() => '', e => e.message);
+      if (e) { s.no(`${x.name}, ${n}: ${e}`); continue; }
       const st = await s.run('state');
       if (st.log.some(l => /(Cast the Runes|Well Supplied).*1CP gained/.test(l))) st.cp[0]--;
-      s.is([st.cp[0], st.cp[1]], [2, 3], `CP after ${n} (${ty})`);
+      s.is([st.cp[0], st.cp[1]], [/^(Attack|Defence) Order$/.test(n) ? 3 : 2, 3], `CP after ${n} (${ty})`);
       s.ok((await s.run('ployState', 0, n)).used, n + ' is not marked as used');
     }
     await s.meet([AoD, 'iw'], [PM, 'icon'], { active: 0 });
@@ -718,7 +719,7 @@ const RULES = [
       for (const [n, l] of f.pick.slice(1)) {
         const must = l.map(key);
         if (l.length !== n || f.pick.every(([a, b]) => a === b.length || b.length === 1) || must.some(k => most[k] > 1)) continue; // otherwise these operatives must all be there
-        const rest = x.ops.filter(o => !must.includes(o.k) && !leaders.includes(o.k)),
+        const rest = x.ops.filter(o => !o.no && !must.includes(o.k) && !leaders.includes(o.k)),
           many = rest.find(o => most[o.k] > good.filter(k => k === o.k).length) || rest.find(o => !good.includes(o.k));
         if (!many) continue; // every place is fixed: nobody can take this one, and one operative too few is checked above
         const y = await pick(good.filter(k => !must.includes(k)).concat(many.k));

@@ -480,7 +480,7 @@ function LIB(o) {
     }
     const s0 = opt.winner || 0;
     /* a ploy asks for several operatives */
-    if (G().step === 'gambit' && (G().pend || []).length) return void press($$('#step [data-a="f:pend"][data-v=r], #step [data-a="f:pendx"]').find(vis));
+    if (G().step === 'gambit' && (G().pend || []).length) return void press($$('#step [data-a="f:pend"][data-v=r], #step [data-a="f:pendx"]').find(vis) || $$('#step [data-a="f:pend"]').filter(vis).pop());
     /* tap: selectors that are pressed in the step Set up */
     if (G().step === 'pre-deploy' && (opt.tap || []).length) return void press('#step ' + opt.tap.shift());
     if (G().step === 'gambit') {

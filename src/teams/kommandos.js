@@ -103,7 +103,7 @@ addTeam('kommandos', {
   rules: [
     ORK_RULES.dakka,
     ORK_RULES.waaagh,
-    { n: 'Skulk About', m: 's', r: 'd', ploy: 1, if: c => c.o.order === 'C', fx: { as1: 1 } },
+    { n: 'Skulk About', m: 's', r: 'd', ploy: 1, if: c => !!c.o && c.o.order === 'C', fx: { as1: 1 } },
   ],
   hints: [
     ORK_SQUIG.hint('ko'),
