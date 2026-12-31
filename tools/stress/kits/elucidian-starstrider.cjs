@@ -24,7 +24,7 @@ module.exports = ({ both }) => ({
     { rule: 'Armoured Undersuit', op: 'esvo', mode: 'shoot', role: 'def', equip: 'Armoured Undersuit', own: [{ failSave: 4 }] },
     { rule: HS, op: 'esvo', w: LG, mode: 'shoot', role: 'att', tok: { eshs: 1 }, own: [{ dmg: 1, rules: { hot: 1, piercingCrits: 1 } }] },
     { rule: HS, note: 'question', op: 'esra', w: 'Laspistol', mode: 'shoot', role: 'att', equip: HS, own: [{ dmg: 1, rules: { hot: 1, piercingCrits: 1 } }], choice: 1 },
-    { rule: 'Improved Coordinates Uplink', op: 'esvo', w: 'Guided shell', row: SHELL, mode: 'shoot', role: 'att', equip: 'Improved Coordinates Uplink', c: { obscured: 1 }, own: [{ noObscured: 1, rules: { saturate: 1 } }], choice: 1 },
+    { rule: 'Improved Coordinates Uplink', op: 'esvo', w: 'Guided shell', row: SHELL, mode: 'shoot', role: 'att', equip: 'Improved Coordinates Uplink', c: { obscured: 1, cover: 'none' }, own: [{ noObscured: 1, rules: { saturate: 1 } }], choice: 1 },
     { rule: 'Privateer Support Assets', op: 'esvo', w: 'Plasma battery', row: PLASMA, mode: 'shoot', role: 'att', c: { cover: 'none' }, weapon: 1 },
     { rule: 'Merciless', op: 'esev', w: 'Heirloom relic pistol', mode: 'shoot', role: 'att', foeInjured: 1, reroll: 'one' },
     ...both({ rule: 'Merciless', op: 'esev', w: 'Monomolecular cane-rapier', foeInjured: 1, reroll: 'one' }),

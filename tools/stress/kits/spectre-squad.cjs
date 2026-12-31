@@ -7,7 +7,7 @@ const AoD = 'angel-of-death',
 module.exports = ({ both }) => ({
   name: 'Spectre Squad',
   always: {
-    'Suppressive Fire': x => x.op === 'spst' && x.fight && !(x.acts || []).includes('chg') && !((x.c || {}).assist || [0, 0])[x.att ? 1 : 0] && { enemy: { atk: -1 } }, // with an Engage order
+    'Suppressive Fire': x => x.op === 'spst' && x.fight && x.order !== 'Conceal' && x.order !== 'C' && !(x.acts || []).includes('chg') && !((x.c || {}).assist || [0, 0])[x.att ? 1 : 0] && { enemy: { atk: -1 } }, // with an Engage order
     'Camo Cloaks': x => x.op !== 'spbe' && x.shoot && x.def && { cover: 'one' },
   },
   effects: [

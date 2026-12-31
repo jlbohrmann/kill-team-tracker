@@ -179,7 +179,7 @@ function suits(e, team, k, w) {
   if (w && w[0] === 'Fuel tank') return false; // only when its owner is incapacitated
   if (w && /Heavy/.test(w[6]) && e.act) return false;
   if (w && /Wreathed/.test(w[6]) && /^(Cloud of Flies|In Midnight Clad|Slice the Veil)$/.test(e.rule)) return false; // nobody is obscured from it
-  if (w && /Detonate|Skytorch/.test(w[6])) return false; // only after the Mine marker was placed; only for Skytorch Assault
+  if (w && /Detonate|Skytorch|Pulsa|Kaboom/.test(w[6])) return false; // only after the Mine marker was placed; only for Skytorch Assault
   if (k === 'cher' && e.mode === 'shoot' && e.role === 'att') return false; // can hardly be selected as a target
   return true;
 }

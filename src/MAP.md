@@ -151,7 +151,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | teams/elucidian-starstrider.js | 285 | Elucidian Starstriders: datacards, ploys, equipment; Warrant of Trade, Privateer Support Assets, Crewmen, Loyal Companion, Voltagheist |
 | teams/spectre-squad.js | 218 | Spectre Squad: datacards, ploys, equipment; Elite Fieldcraft (points, interruptions), Camo Cloaks, Ambushing Volley, Patience, Silent Killers, Melta Mine |
 | teams/ratlings.js | 227 | Ratlings: datacards, ploys, equipment; Scarper, Early Warning, Evade, Tripwires, Slingshot, stolen equipment |
-| teams/celestian-insidiants.js | 231 | Celestian Insidiants: datacards, ploys, equipment; Inspiring, Martyrdom and Benedictions, Null Field, Zealous Ultimatum |
+| teams/celestian-insidiants.js | 247 | Celestian Insidiants: datacards, ploys, equipment; Inspiring, Martyrdom and Benedictions, Null Field, Zealous Ultimatum |
 | teams/battleclade.js | 185 | Battleclade: datacards, ploys, equipment; Noospheric Network (Transfer Power, Network Counteract), Omniscanner, Seeker of Divine Arcana |
 | teams/gellerpox-infected.js | 227 | Gellerpox Infected: datacards, ploys, equipment; Techno-Curse (selection, symptoms), Mutoid Vermin, Engineered, Swipe, Tentacled Grasp |
 | teams/fellgor-ravager.js | 292 | Fellgor Ravagers: datacards, ploys, equipment; Frenzy, Pelting Firepower, Headtaker, Savage, Uncompromising Attack |

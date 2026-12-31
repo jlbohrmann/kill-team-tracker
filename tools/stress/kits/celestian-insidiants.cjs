@@ -44,7 +44,7 @@ module.exports = ({ both }) => ({
   tokens: {
     'Ardour Benediction token': 'Ardour',
     'Wrath Benediction token': 'Wrath',
-    'Vocifera Mortis token': '=named in the question about Martyrdom, counted by the player',
+    'Vocifera Mortis token': '=asked after the Benediction, once per battle',
     'Psyk-Out Grenades token': '=counted as Stun Grenades',
     'Holy Defender token': '=used up is counted by the app: once per Turning Point',
     'Nullification token': '=used up is counted by the app: once per Turning Point',
@@ -76,7 +76,7 @@ module.exports = ({ both }) => ({
         await s.run('d3', 2);
         s.is(await left(s, r), 3 + 4, 'wounds after Restoration with D3 = 2');
       }],
-      ['insidiants.exigence', 'Martyrdom: Exigence is a free Dash or a Charge. Vocifera Mortis', async s => {
+      ['insidiants.exigence', 'Martyrdom: Exigence is a free Dash or a Charge', async s => {
         await s.meet([ME, 'ciwa'], [AoD, 'iw'], { equip: [['Vocifera Mortis']], put: [{ tok: { ciin: 1 } }] });
         const r = await own(s, 'cire');
         await go(s, s.b);
@@ -84,6 +84,21 @@ module.exports = ({ both }) => ({
         await say(s, r);
         await say(s, 'x');
         s.ok(/Exigence/.test(await text(s)), 'free action');
+      }],
+      ['insidiants.vocifera', 'Vocifera Mortis: the operative that receives a Benediction can be anywhere, once per battle', async s => {
+        await s.meet([ME, 'ciwa'], [AoD, 'iw'], { equip: [['Vocifera Mortis']], put: [{ tok: { ciin: 1 } }] });
+        const r = await own(s, 'cire');
+        await go(s, s.b);
+        await kill(s, s.a);
+        s.ok(/can be anywhere/.test(await text(s)), 'named in the question');
+        await say(s, r);
+        await say(s, 'w');
+        s.ok(/Was Vocifera Mortis needed/.test(await text(s)), 'question about Vocifera Mortis');
+        await say(s, 'y');
+        await s.run('put', r, { tok: { ciin: 1 } });
+        await kill(s, r);
+        const x = await text(s);
+        s.is([/receives a Benediction/.test(x), /can be anywhere/.test(x)], [true, false], 'Martyrdom again, but without Vocifera Mortis');
       }],
       ['insidiants.kill', 'Inspiration: incapacitates an enemy operative with a Wounds stat of 6 or more', async s => {
         await s.meet([ME, 'cire'], [AoD, 'iw'], { put: [{}, { w: 1 }] });
@@ -223,6 +238,7 @@ module.exports = ({ both }) => ({
         const b = await own(s, 'ciab');
         await go(s, s.b);
         await aim(s, 'Bolt rifle', 'sht', s.a);
+        await s.run('dice', [4, 1, 1, 1]); // for the case that the next step rolls already
         for (let i = 0; i < 4 && !(await can(s, 'cihd')); i++) await s.run('next');
         await btn(s, 'cihd');
         await say(s, b).catch(() => s.run('pickTarget', b));
