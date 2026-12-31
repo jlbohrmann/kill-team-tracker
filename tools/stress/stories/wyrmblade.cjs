@@ -51,7 +51,7 @@ module.exports = H => {
       await roll(s, [4, 4, 1, 1, 1]);
       s.is(await s.run('count', '#step [data-a=d-rrs][data-k=cea]'), 1, 'Ceaseless');
       s.is(await s.run('ploy', 0, 'Coiled Serpent'), '', 'Coiled Serpent');
-      s.ok(/Coiled Serpent/.test(await text(s)) && /1 critical/.test(await text(s)), 'no critical success: ' + (await text(s)).slice(300, 900));
+      s.ok(/Coiled Serpent/.test(await text(s)) && /2 critical/.test(await text(s)), 'one critical success, and a second one by Rending: ' + (await text(s)).slice(300, 900));
       await s.run('dice', [1, 1, 1]);
       await through(s);
       s.is((await acts(s)).sht[2], '', 'a second Shoot action');

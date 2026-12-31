@@ -360,7 +360,7 @@ function shoot(s, q) {
   if (has(def, 'oneMore') && fails.length >= 2 && !fails.every(rot)) NS++;
   if (has(def, 'oneSave') && rolled.length - fails.length < 2 && fails.some(v => !rot(v))) NS++;
   const left = fails.slice(); // every such rule needs a dice of its own
-  def.mods.filter(m => m.failSave).map(m => m.failSave).sort((x, y) => (x === 'any') - (y === 'any')).forEach(x => {
+  (def.mods || []).filter(m => m.failSave).map(m => m.failSave).sort((x, y) => (x === 'any') - (y === 'any')).forEach(x => {
     const i = x === 'any' ? 0 : left.indexOf(x);
     if (i < 0 || !left.length) return;
     left.splice(i, 1);

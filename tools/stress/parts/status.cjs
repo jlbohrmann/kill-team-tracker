@@ -560,10 +560,12 @@ const STATS = [
               inj = w * 2 < o.w,
               /* Spiritual Chirurgy: with a Fangbearer in the kill team being injured changes nothing, except for the wolf */
               no = l.slice(0, x.size).includes('wffa') && k !== 'wffw';
-            s.is([y.injured, y.move], [inj, inj && !no ? Math.max(4, o.mv - 2) : o.mv], `${o.n} with ${w} of ${o.w} wounds: injured, Move`);
+            /* Drone Controller: +2" for the drones, the Spectre Beacon cannot move */
+            const mv = o.mv + (/^pf(rd|gd|sd|kd|pa)$/.test(k) && l.slice(0, x.size).includes('pfdc') ? 2 : 0);
+            s.is([y.injured, y.move || 0], [inj, inj && !no && mv ? Math.max(4, mv - 2) : mv], `${o.n} with ${w} of ${o.w} wounds: injured, Move`);
             const text = await s.run('shown', id);
             if (inj) s.ok(no ? /injured, but the changes to its stats are ignored/.test(text) : /Injured/.test(text), `${o.n}: injured is not shown`);
-            s.ok(text.includes(`Move ${y.move}"`), `${o.n} with ${w} wounds: the Move that counts now is not shown`);
+            s.ok(y.move == null || text.includes(`Move ${y.move}"`), `${o.n} with ${w} wounds: the Move that counts now is not shown`);
           }
         }
       }

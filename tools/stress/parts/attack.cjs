@@ -39,7 +39,7 @@ async function attacks(t, app, me, all) {
     /* the complete run plays a few enemy teams each time (another --seed takes others), --long all of them; STRESS_FOE = regular expression */
     const only = process.env.STRESS_FOE,
       free = all.filter(x => x !== me),
-      foes = only ? all.filter(x => new RegExp(only).test(x.key)) : t.long ? all : Array.from({ length: t.quick ? 1 : 4 }, () => free.splice(t.int(0, free.length - 1), 1)[0]);
+      foes = only ? all.filter(x => new RegExp(only).test(x.key)) : t.long ? all : Array.from({ length: Math.min(free.length, t.quick ? 1 : 4) }, () => free.splice(t.int(0, free.length - 1), 1)[0]);
     for (const foe of foes) {
       const fr = t.pick(D.rosters(foe)),
         two = () => { const a = t.pick(TACTICS); let b; do b = t.pick(TACTICS); while (b === a); let c; do c = t.pick(TACTICS); while (c === a || c === b); return [a, b, c]; },
