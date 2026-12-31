@@ -5,6 +5,10 @@ const CNTAIL = ['Claws & tail', 'M', 4, 4, 3, 4, ''],
   CNNEAR = 'Not within control range of an enemy operative.';
 const cnOp = (k, n, apl, mv, sv, w, x) => Object.assign({ k, n, apl, mv, sv, w, base: 28, ab: [] }, x);
 addTeam('canoptek-circle', {
+  ctl: [
+    { n: 'Steadfast', op: ['cntc'], as: 3, max: 1 },
+    { n: 'Obelisk Node Matrix', node: s => (cnNodes(s) ? ctlMk(s, /^cnn/) : []) },
+  ],
   data: {
     arch: ['Recon', 'Security'],
     about: 'Necron constructs led by a Geomancer. They are strongest inside the Matrix between their three Obelisk Nodes, so placing the nodes is the key.',

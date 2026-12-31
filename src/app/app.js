@@ -63,6 +63,14 @@
     };
     r.readAsText(f);
   });
+  /* browsers may delete the data of pages that were not used for a while: ask them to keep it, once a game is running */
+  document.addEventListener('click', function keep() {
+    if (!g()) return;
+    document.removeEventListener('click', keep);
+    try {
+      navigator.storage.persist().catch(() => {});
+    } catch (e) {}
+  });
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     navigator.serviceWorker
       .register('sw.js')

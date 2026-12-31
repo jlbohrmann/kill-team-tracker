@@ -12,6 +12,10 @@ OPTX['chaos-cult'] = Object.fromEntries(CCG.map(([, n, t]) => [n, ['Accursed Gif
 const CCDC = ['ccdg', 'ccbb', 'ccic', 'ccmw'], // DARK COMMUNE
   CCMT = ['ccmu', 'ccto'];
 addTeam('chaos-cult', {
+  ctl: [
+    { n: 'Icon Bearer', op: ['ccic'], me: 1 },
+    { n: 'Creatures of Nightmare', if: s => ployOn(s, 'Creatures of Nightmare'), foe: -1, d: 2, at: s => ctlAt(s, CCMT) },
+  ],
   brief: 1,
   data: {
     arch: ['Seek & Destroy', 'Infiltration'],

@@ -7,19 +7,16 @@ const noHold = () => {
 };
 const HOLDFAR = 120;
 const HOLDSEL = '[data-a],[data-tab],[data-kz],[data-f],summary,h2,h3,h4';
-/* things that can be found again after the page was drawn anew: kind, data and position among equal ones */
+/* things that can be found again after the page was drawn anew: kind, data, text of a heading and position among equal ones */
 const HOLDBOX = '#score,#left,#side';
-function holdMap() {
-  const n = {},
-    m = new Map();
-  document.querySelectorAll(HOLDBOX).forEach(b =>
-    b.querySelectorAll(HOLDSEL).forEach(e => {
-      const k = b.id + e.tagName + JSON.stringify(e.dataset) + (/^(H\d|SUMMARY)$/.test(e.tagName) ? e.textContent : '');
-      n[k] = (n[k] || 0) + 1;
-      m.set(k + n[k], e);
-    }),
-  );
-  return m;
+const holdText = e => (/^(H\d|SUMMARY)$/.test(e.tagName) ? e.textContent : null);
+/* all things in the box b that look like this one */
+const holdLike = ({ b, q, x }) => [...$(b).querySelectorAll(q)].filter(e => x === null || e.textContent === x);
+function holdKey(e, b) {
+  const k = { b: b.id, x: holdText(e), q: e.tagName };
+  for (const a of e.attributes) if (a.name.startsWith('data-')) k.q += `[${a.name}="${CSS.escape(a.value)}"]`;
+  k.n = holdLike(k).indexOf(e);
+  return k;
 }
 function holdStart(e) {
   const t = e.target;
@@ -29,10 +26,12 @@ function holdStart(e) {
   const tap = t.closest(HOLDSEL) || t,
     y = (t.closest(HOLDBOX) ? tap.getBoundingClientRect().top : innerHeight / 2) + 1,
     l = [];
-  holdMap().forEach((x, k) => {
-    const r = x.getBoundingClientRect();
-    if (r.height && r.bottom > 0 && r.top <= y) l.push([k, r.top, x]);
-  });
+  document.querySelectorAll(HOLDBOX).forEach(b =>
+    b.querySelectorAll(HOLDSEL).forEach(x => {
+      const r = x.getBoundingClientRect();
+      if (r.height && r.bottom > 0 && r.top <= y) l.push([holdKey(x, b), r.top, x]);
+    }),
+  );
   /* the tapped thing first, then what stands above it. What stands below does not count: it moves when a list gets shorter */
   const far = q => (q[2] === tap ? -1 : y - q[1]);
   l.sort((a, b) => far(a) - far(b));
@@ -47,9 +46,9 @@ function holdEnd(h) {
   let y = h.y;
   if (h.in && vis(h.t)) y = scrollY + h.t.getBoundingClientRect().top - h.top;
   else {
-    const m = holdMap(),
-      to = ([k, top]) => scrollY + m.get(k).getBoundingClientRect().top - top,
-      same = q => m.has(q[0]) && vis(m.get(q[0])),
+    const now = q => (q[3] = q[3] || holdLike(q[0])[q[0].n]),
+      to = q => scrollY + now(q).getBoundingClientRect().top - q[1],
+      same = q => !!now(q) && vis(now(q)),
       tap = h.l[0] && h.l[0][2] === h.tap && same(h.l[0]) ? h.l[0] : null,
       /* a neighbour that moved far: something new stands above it, which has to stay in view */
       f = tap || h.l.find(q => same(q) && Math.abs(to(q) - y) <= HOLDFAR);
@@ -70,5 +69,37 @@ addEventListener('scroll', () => {
     n = scrollY + innerHeight;
   if (B.style.minHeight && n < parseFloat(B.style.minHeight) - 1) B.style.minHeight = n + 'px';
 }, { passive: true });
+/* keyboard: the focus stays on what was pressed, also when the page was drawn anew; Space and Enter tick a line of the checklist, arrows change the tab */
+addEventListener('click', e => {
+  if (e.detail || !e.isTrusted) return; // finger or mouse
+  const t = e.target.closest && e.target.closest(HOLDSEL),
+    b = t && t.closest(HOLDBOX);
+  if (b) keyHold(holdKey(t, b));
+}, true);
+function keyHold(k) {
+  requestAnimationFrame(() => {
+    const a = document.activeElement,
+      n = (!a || a === document.body) && $('info').hidden && holdLike(k)[k.n];
+    if (n) n.focus({ preventScroll: true });
+  });
+}
+addEventListener('keydown', e => {
+  const t = e.target;
+  if (!t || !t.matches) return;
+  if (t.matches('[role=checkbox]') && (e.key === ' ' || e.key === 'Enter')) {
+    e.preventDefault();
+    const k = holdKey(t, t.closest(HOLDBOX));
+    t.click();
+    keyHold(k);
+  }
+  const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+  if (d && t.matches('.tabs [role=tab]')) {
+    const l = [...t.parentNode.children],
+      n = l[(l.indexOf(t) + d + l.length) % l.length];
+    e.preventDefault();
+    n.click();
+    n.focus();
+  }
+});
 addEventListener('click', holdStart, true);
 addEventListener('change', holdStart, true);

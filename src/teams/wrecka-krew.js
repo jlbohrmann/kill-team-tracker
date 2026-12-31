@@ -78,7 +78,7 @@ addTeam('wrecka-krew', {
   markers: [
     { k: 'wkpm', n: 'Pulsa Marker', sh: 'Pulsa', t: 'Operatives within as many inches as it has points: −2" Move, Hit 1 worse. It loses 1 point in each Ready step.', sym: 'splash', col: '#7fe0ff', r: 3, ask: 1, h: 'visible to the Rokkiteer, or on Vantage terrain of a terrain feature visible to it', on: s => wkP(s) > 0, info: 'ta|wrecka-krew|wkro|1' },
     { k: 'wkdm', n: 'Demolition Marker', sh: 'Demolition', t: 'Against operatives within 3" of it 1 Wrecka point can be spent for free. Removed in the next Ready step.', sym: 'mine', col: '#ff7d5c', r: 3, ask: 1, h: 'within control range of the target', on: s => !!((g() || {}).wkD || [])[s] },
-    ...[1, 2, 3].map(i => ({ k: 'wkb' + i, n: 'Breach Marker ' + i, sh: 'Breach ' + i, t: 'Within 1" of it, parts of the terrain feature that are no more than 1" thick are Accessible.', sym: 'chute', col: '#e3c27a', r: 1, ask: 1, h: 'within control range of the Fighter, as close as possible to the terrain feature', on: s => (((g() || {}).wkB || [])[s] || 0) >= i, info: 'ta|wrecka-krew|wkfi|0' })),
+    ...[1, 2, 3].map(i => ({ k: 'wkb' + i, brk: 1, n: 'Breach Marker ' + i, sh: 'Breach ' + i, t: 'Within 1" of it, parts of the terrain feature that are no more than 1" thick are Accessible (outlined in orange on the map).', sym: 'chute', col: '#e3c27a', r: 1, ask: 1, h: 'within control range of the Fighter, as close as possible to the terrain feature', on: s => (((g() || {}).wkB || [])[s] || 0) >= i, info: 'ta|wrecka-krew|wkfi|0' })),
   ],
   MOM: {
     'Just a Scratch': orkScratch(['wksq']),
@@ -301,12 +301,32 @@ addTeam('wrecka-krew', {
       wkbs: {
         h: (p, b) => `<h3 style="color:${col(p.s)}">Break Stuff${nib(p.n, p.s)}</h3><p class="sm">Which terrain feature within its control range?</p><div class="acts">${(((g().wkB || [])[p.s] || 0) < 3 ? b('m', 'Killzone terrain: place a Breach marker', 'pri') : '') + b('e', 'Equipment (barricade, ladder ...): remove it')}</div>`,
         do: (p, v) => {
-          const G = g();
+          const G = g(),
+            l = v === 'e' && plMap() ? tmkOn().filter(x => x.M.eq && x.M.b) : [];
+          if (l.length) return tmAskQ(p.s, 'wkbe', 'Break Stuff', { op: p.op });
           if (v === 'm') {
             G.wkB = (G.wkB || [0, 0]).slice();
             G.wkB[p.s]++;
           }
           log(`Break Stuff: ${v === 'm' ? 'a Breach marker is placed' : 'the equipment is removed from the killzone'}`);
+        },
+      },
+      /* which piece of equipment is broken: it leaves the map and no longer gives cover */
+      wkbe: {
+        h: (p, b) => {
+          const o = opAt(p.s, p.op),
+            P = o && mPl(o),
+            l = tmkOn()
+              .filter(x => x.M.eq && x.M.b)
+              .map(x => ({ v: x.m.s + '|' + x.m.k, n: plName(x.m.s, x.M), d: P ? plGap(P.A, plFoot(x.M, x.m)) : null }))
+              .sort((x, y) => x.d - y.d);
+          return `<h3 style="color:${col(p.s)}">Break Stuff${nib(p.n, p.s)}</h3><p class="sm">Which equipment is removed from the killzone? It has to be within control range of ${esc(o ? o.name : 'the operative')}.</p><div class="acts">${l.map(x => b(x.v, esc(x.n) + (x.d == null ? '' : ` · ${mNum(x.d)}`), x.d != null && x.d <= 1.005 ? 'pri' : '')).join('')}${b('-', 'One that is not on the map')}</div>`;
+        },
+        do: (p, v) => {
+          const [s, k] = v.split('|'),
+            M = k && plDef(+s, k);
+          if (M) plSet(+s, k, { gone: 1 });
+          log(`Break Stuff: ${M ? plName(+s, M) : 'the equipment'} is removed from the killzone`);
         },
       },
       wkpu: {

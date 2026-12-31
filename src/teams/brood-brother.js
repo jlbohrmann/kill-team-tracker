@@ -6,6 +6,7 @@ const BBCOV = ['bbma', 'bbpa', 'bbpr'],
 const bbOp = (k, n, wp, ab, x) => Object.assign({ k, n, apl: 2, mv: 6, sv: 5, w: 7, base: 25, wp, ab }, x);
 const bbCv = (k, n, wp, ab, x) => Object.assign({ k, n, apl: 3, mv: 6, sv: 4, w: 9, base: 32, wp, ab }, x);
 addTeam('brood-brother', {
+  ctl: [{ n: 'Cult Icon', own: 1, d: 4, at: s => ctlAt(s, ['bbic']) }],
   data: {
     arch: ['Infiltration', 'Security'],
     about: 'Soldiers corrupted by a Genestealer Cult. They mark enemies with Crossfire tokens for later re-rolls, and can bring a Magus, a Primus or even the Patriarch.',

@@ -7,6 +7,7 @@ const NVACT = [
 ];
 const NVGL = 'autogun|autopistol|relic bol';
 addTeam('novitiates', {
+  ctl: [{ n: 'Icon Bearer', op: ['nvre'], me: 1 }],
   brief: 1,
   data: {
     arch: ['Recon', 'Security'],

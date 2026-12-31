@@ -20,7 +20,7 @@ const atkFar = () => {
   return !!(t && t.k === 'sht' && t.more && rl(D().aw, 'blast'));
 };
 /* nothing is known about the target yet */
-const CONDNEW = { cover: 'none', obs: false, van: 0, near2: false, vimp: 'extra', stl: 'extra', strg: false, ausp: false, smk: '' };
+const CONDNEW = { cover: 'none', obs: false, van: 0, near2: false, vimp: 'extra', stl: 'extra', strg: false, ausp: false, smk: '', mq: '' };
 /* starts neutral: nothing is left over from the attack before */
 function atkStart(k, only) {
   const G = g(),
@@ -318,6 +318,7 @@ function atkHtml(a, o) {
   if (t.hand)
     return `<div class="box" id="atk"><h3>${fight ? 'Fight' : 'Shoot'}: resolved by hand</h3><p class="sm">Use the Dice tab, or real dice and the wounds on the cards.</p><div class="row"><button class="pri" data-a="at-done">Attack finished</button><button data-tab="dice">Go to the Dice tab</button></div></div>`;
   syncDice();
+  if (t.st === 'aim' && !atkFar()) mFill();
   const L = fight ? ['Target', 'Roll', 'Resolve'] : ['Target', 'Attack', 'Defence', 'Damage'],
     x = dOp(1);
   let h = `<div class="box atk" id="atk"><div class="row" style="justify-content:space-between"><h3>${fight ? 'Fight' : 'Shoot'}</h3>${t.st === 'aim' && !t.more ? '<button class="mini" data-a="at-cancel">Cancel action</button>' : ''}</div><ol class="stg">${L.map((n, i) => `<li class="${i < ATKST[t.st] ? 'was' : i === ATKST[t.st] ? 'on' : ''}">${n}</li>`).join('')}</ol>`;
@@ -349,7 +350,7 @@ function atkFxHtml() {
 /* the button to the next stage; open questions about ploys come first */
 const atkBtn = (lab, why) => rxHtml() || `<div class="row" style="margin-top:10px"><button class="pri big" data-a="at-next" ${why ? 'disabled' : ''}>${lab}</button></div>${why ? `<p class="hint">${esc(why)}</p>` : ''}`;
 const atkTgHtml = l =>
-  `<div class="acts wide">${l.map(([s, o]) => `<button data-a="at-tg" data-s="${s}" data-id="${esc(o.id)}" class="${o.id == D().dop && s === D().ds ? 'sel' : ''}" aria-pressed="${o.id == D().dop}"><span ${l.some(x => x[0] !== s) ? `style="color:${col(s)}"` : ''}>${ordSym(o.order)} ${esc(o.name)}</span><i>${o.w}/${o.mw} W</i></button>`).join('')}</div>`;
+  `<div class="acts wide">${l.map(([s, o]) => `<button data-a="at-tg" data-s="${s}" data-id="${esc(o.id)}" class="${o.id == D().dop && s === D().ds ? 'sel' : ''}" aria-pressed="${o.id == D().dop}"><span ${l.some(x => x[0] !== s) ? `style="color:${col(s)}"` : ''}>${ordSym(o.order)} ${esc(o.name)}</span><i>${o.w}/${o.mw} W${esc(mTag(o, D().ds === s && g().act.atk.st === 'swap' ? dOp(1) : 0))}</i></button>`).join('')}</div>`;
 function atkStage(t, d, fight) {
   const x = dOp(1),
     nm = x ? esc(x.name) : '';

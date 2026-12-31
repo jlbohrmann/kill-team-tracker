@@ -11,7 +11,7 @@ archive folder `versions/vN/` with:
 
 The commit that published a version has a message starting with `vN:`. Nothing is ever deleted.
 
-**Which version am I running?** In the app, tap **⋯** (top right). It shows the app version (e.g. `v8`),
+**Which version am I running?** In the app, open the **Menu** (top right). It shows the app version (e.g. `v8`),
 the artifact version it was built from, and the build date.
 
 ## 1. Quickest: open an older version right now (no changes needed)
@@ -48,4 +48,4 @@ GitHub Pages republishes within 1–2 minutes. The app then loads the old versio
 
 ## Your game data
 Rosters, ploys and games live on each device, not in the repository, and survive updates and rollbacks.
-Before a rollback, save a backup with **⋯ → Save backup** to be safe.
+Before a rollback, save a backup with **Menu → Save backup** to be safe.

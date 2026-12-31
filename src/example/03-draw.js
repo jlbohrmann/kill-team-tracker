@@ -11,7 +11,6 @@ function opById(S, id) {
   return S.ops.find(o => o.id === id);
 }
 /* injured operatives: neither the red nor the blue of a side */
-const INJ = '#ffc400';
 /* faces of the terrain, for the drawing without the graphics chip and to find the piece under a finger */
 function terrainFaces(hiT) {
   PIECES.forEach(p =>

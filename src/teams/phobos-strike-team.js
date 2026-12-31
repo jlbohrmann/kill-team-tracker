@@ -8,6 +8,7 @@ const PHMB = ['Marksman bolt carbine', 'R', 4, 3, 3, 4, 'Lethal 5+'],
   PHSGT = ['phis', 'phcs', 'phrs'],
   PHCU = { Balanced: { bal: 1 }, 'Lethal 5+': { leth: 5 }, 'Piercing Crits 1': { prcc: 1 }, Rending: { ren: 1 }, Saturate: { sat: 1 } };
 addTeam('phobos-strike-team', {
+  ctl: [{ n: 'Terror', foe: -1, d: 3, at: s => ctlAt(s, ['phrs', 'phrw']) }],
   data: {
     arch: ['Infiltration', 'Recon'],
     about: 'Space Marines for covert missions. They jam enemy operatives, spread terror around markers, and their Incursors shoot at enemies that would be obscured for others.',

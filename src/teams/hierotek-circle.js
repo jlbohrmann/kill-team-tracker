@@ -17,6 +17,11 @@ const HKAW2 = Object.keys(HKAW).flatMap((a, i, L) => L.slice(i + 1).map(b => [a,
 const hkOp = (k, n, apl, mv, sv, w, x) => Object.assign({ k, n, apl, mv, sv, w, base: 32, ab: [] }, x);
 const hkMk = (k, n, sh, t, x) => Object.assign({ k, n, sh, t, sym: 'eye', ask: 1 }, x);
 addTeam('hierotek-circle', {
+  ctl: [
+    { n: 'Steadfast', op: HKIM, as: 3, max: 1 },
+    { n: 'Reanimated Function', apl: 1, node: s => (hkFun(s) ? ctlMk(s, new RegExp('^hkr' + g().ops[s].findIndex(o => o.id === hkFun(s)) + '$')) : []) },
+    { n: 'Despair marker', foe: -1, d: 2, at: s => ctlMk(s, /^hkdp$/) },
+  ],
   data: {
     arch: ['Recon', 'Security'],
     about: 'A Necron Cryptek with its court. The operatives repair themselves and can rise again after they were incapacitated, which makes them hard to wear down.',

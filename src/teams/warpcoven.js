@@ -23,6 +23,10 @@ const WCPF = ['Force stave', 'M', 4, 3, 4, 6, 'PSYCHIC, Shock'],
   WCLO = [[['Inferno bolt pistol', 'Prosperine khopesh', 'Warpflame pistol']]];
 const wcOp = (k, n, apl, mv, sv, w, x) => Object.assign({ k, n, apl, mv, sv, w, base: 32, ab: [] }, x);
 addTeam('warpcoven', {
+  ctl: [
+    { n: 'Icon Bearer', op: ['wcri', 'wcti'], me: 1 },
+    { n: 'Ravage Destiny', foeIs: (f, o) => !!lstOn('wcrd', o), me: -1 },
+  ],
   data: {
     arch: ['Recon', 'Security'],
     about: 'Sorcerers of the Thousand Sons with Rubric Marines and Tzaangors. Their psychic powers and Boons of Tzeentch allow many combinations, but need some practice.',
@@ -271,7 +275,7 @@ addTeam('warpcoven', {
     { n: 'Slow and Purposeful', m: 's', r: 'a', op: ['wcrw'], if: c => !c.a || c.a.ca || !(didAct(c.a, 'chg') || didAct(c.a, 'rep')), fx: { wr: { cea: 1 } } },
     { n: 'Shield', m: 's', r: 'd', op: ['wctw'], if: c => loHas(c.o).includes('Tzaangor blade & shield'), fx: { sv: 1 } },
     { n: 'Shield', m: 'f', r: 'ad', op: ['wctw'], wp: '^Tzaangor blade & shield', fx: { bl2: 1 } },
-    { n: 'Herd Banner', m: 'sf', r: 'ad', op: WCTZ, if: c => (c.shoot ? !!c.side : true) && !!opTpl(c.s, 'wcti'), ask: 'it is visible to and within 3" of the Icon Bearer', self: ['wcti'], fx: { less: [3, 1, 0] } },
+    { n: 'Herd Banner', m: 'sf', r: 'ad', op: WCTZ, if: c => (c.shoot ? !!c.side : true) && !!opTpl(c.s, 'wcti'), ask: 'it is visible to and within 3" of the Tzaangor Icon Bearer', self: ['wcti'], fx: { less: [3, 1, 0] } },
     { n: 'Protected By Fate', m: 's', r: 'd', if: c => !!c.o && lstE(c.s, 'wcpf') === c.o.id, fx: { rr: ['wcpf', 'any'] } },
     { n: 'Ravage Destiny', m: 's', r: 'd', if: c => !!c.x && lstE(c.s, 'wcrd') === c.x.id, fx: { f6: 1 } },
     { n: 'Ravage Destiny', m: 'f', r: 'ad', if: c => !!c.x && lstE(c.s, 'wcrd') === c.x.id, fx: { f6: 1 } },

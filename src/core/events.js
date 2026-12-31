@@ -161,6 +161,9 @@ document.addEventListener('click', function onDocClick(e) {
     case 'map-chg':
       onMapClick(a, t.dataset.v);
       break;
+    case 'nosave':
+      $('nosave').hidden = true;
+      return;
     case 'ck':
       push();
       G.ck[t.dataset.i] = !G.ck[t.dataset.i];
@@ -648,7 +651,7 @@ document.addEventListener('change', function onDocChange(e) {
       k = t.value;
     const C0 = S.cfg.p[sd];
     const l = k.split('+');
-    l.forEach(x => (G.eq[sd][x] = eqUses(x, Object.assign({}, C0.equip, ...l.map(y => ({ [y]: 1 }))))));
+    l.forEach(x => (G.eq[sd][x] = eqUses(x, Object.assign({}, C0.equip, ...l.map(y => ({ [y]: 1 })))) + eqTwo(sd, x)));
     G.xeq = G.xeq || [null, null];
     G.xeq[sd] = k;
     log(pname(sd) + ' additionally selects via Equip: ' + eqName(k));

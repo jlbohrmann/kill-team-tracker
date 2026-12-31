@@ -1,5 +1,6 @@
 /* teams/plague-marines: Plague Marines: datacards, ploys, equipment, Poison and what the app does with them */
 addTeam('plague-marines', {
+  ctl: [{ n: 'Icon Bearer', op: ['icon'], me: 1 }],
   data: {
     arch: ['Seek & Destroy', 'Security'],
     about: 'Slow, very resilient Space Marines of Nurgle. They shrug off part of the damage, wear enemies down with Poison and are strongest at close range.',
@@ -333,4 +334,33 @@ addTeam('plague-marines', {
     'Plague Rounds': [['s', 'a', { wr: { sev: 1 } }]],
     'Repulsive Fortitude': [['s', 'd', { crit5: 1 }]],
   },
+  hooks: {
+    ways: (s, x) => (x.n === 'Contagion' && isT(s, 'plague-marines') && alive(s).some(o => o.tpl === 'icon') ? [{ k: 'icon', n: x.n + ': Icon Bearer in enemy territory', c: 0 }] : []),
+    /* Plague Rounds */
+    wpUp: (s, L) =>
+      isT(s, 'plague-marines') && eqHas(s, 'Plague Rounds')
+        ? L.map(x => (/^bolt(gun| pistol)$/i.test(x[0]) ? x.slice(0, 6).concat([...new Set((x[6] || '').split(', ').concat('Severe', 'Poison'))].filter(Boolean).join(', ')) : x))
+        : null,
+    foeTick: s => (isT(s, 'plague-marines') ? [['pois', `Toxic: has a Poison token ${ib('kw|tox', 'Toxic explain')}`]] : []),
+    tick: s => (isT(s, 'plague-marines') ? [['dr', 'Disgustingly Resilient (D6 per attack dice with 3+ damage)']] : []),
+    boxSay: (w, o) => (o.tpl === 'sk' ? ['<b>Brutish:</b> Critical Dmg on it can be inflicted as Normal Dmg instead.'] : []),
+  },
 });
+/* Contagion against the operative that rolls: '' = no, 'fight' = certainly, because it is within control range, otherwise the condition */
+function contAsk(side) {
+  const d = D(),
+    s = side ? d.ds : d.as,
+    e = side ? d.as : d.ds,
+    o = dOp(side),
+    x = dOp(1 - side);
+  if (s === e || (side && d.mode === 'shoot') || !isT(e, 'plague-marines') || !ployOn(e, 'Contagion')) return '';
+  const pois = !!(o && o.tok && o.tok.poison),
+    icon = alive(e).some(y => y.tpl === 'icon');
+  if (d.mode === 'fight' && x && isTeamOp(x) && (pois || x.tpl === 'icon')) return 'fight';
+  return pois ? 'has a Poison token and is within 3" of a Plague Marine' : icon ? 'is within 3" of the Icon Bearer' : '';
+}
+const contOn = side => {
+  if (FRM) return !!fm(1 - side, 'cont');
+  const q = contAsk(side);
+  return q === 'fight' || !!(q && dOpt(side).cont);
+};

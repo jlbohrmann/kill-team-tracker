@@ -1,6 +1,10 @@
 /* teams/celestian-insidiants: Celestian Insidiants: datacards, ploys, equipment; Inspiring, Martyrdom and Benedictions, Null Field, Zealous Ultimatum */
 const CIBN = { a: ['Ardour', '+1 APL for the battle'], w: ['Wrath', 'Ceaseless for the battle'], r: ['Restoration', 'regains D3+2 wounds'], x: ['Exigence', 'free Dash, or free Charge of no more than 3"'] };
 addTeam('celestian-insidiants', {
+  ctl: [
+    { n: 'Icon Bearer', op: ['cice'], me: 1 },
+    { n: 'Icon Bearer', foe: -1, d: 3, at: s => ctlAt(s, ['cire']) },
+  ],
   brief: 1,
   data: {
     arch: ['Seek & Destroy', 'Security'],

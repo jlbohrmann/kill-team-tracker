@@ -21,15 +21,15 @@
   <div id="step" class="card" hidden></div>
 </section>
 <aside id="side">
-  <nav class="tabs" role="tablist">
-    <button data-tab="kz" class="on">Killzone 3D</button>
-    <button data-tab="ops">Operatives</button>
-    <button data-tab="dice">Dice</button>
-    <button data-tab="vp">Scoring</button>
-    <button data-tab="ploy">Ploys &amp; Equipment</button>
-    <button data-tab="rules">Rules</button>
+  <nav class="tabs" role="tablist" aria-label="Tools">
+    <button data-tab="kz" role="tab" aria-controls="p-kz" aria-selected="true" class="on">Killzone 3D</button>
+    <button data-tab="ops" role="tab" aria-controls="p-ops" aria-selected="false">Operatives</button>
+    <button data-tab="dice" role="tab" aria-controls="p-dice" aria-selected="false">Dice</button>
+    <button data-tab="vp" role="tab" aria-controls="p-vp" aria-selected="false">Scoring</button>
+    <button data-tab="ploy" role="tab" aria-controls="p-ploy" aria-selected="false">Ploys &amp; Equipment</button>
+    <button data-tab="rules" role="tab" aria-controls="p-rules" aria-selected="false">Rules</button>
   </nav>
-  <div class="panel" id="p-kz">
+  <div class="panel" id="p-kz" role="tabpanel">
     <div id="kzwrap"><canvas id="kz" aria-label="Rotatable 3D model of the killzone"></canvas><div class="legend" id="kzleg"></div></div>
     <div id="kzplace" hidden></div>
     <div id="kzbar">
@@ -51,13 +51,14 @@
     </div>
     <div id="kzinfo"></div>
   </div>
-  <div class="panel" id="p-ops" hidden></div>
-  <div class="panel" id="p-dice" hidden></div>
-  <div class="panel" id="p-vp" hidden></div>
-  <div class="panel" id="p-ploy" hidden></div>
-  <div class="panel rules" id="p-rules" hidden></div>
+  <div class="panel" id="p-ops" role="tabpanel" hidden></div>
+  <div class="panel" id="p-dice" role="tabpanel" hidden></div>
+  <div class="panel" id="p-vp" role="tabpanel" hidden></div>
+  <div class="panel" id="p-ploy" role="tabpanel" hidden></div>
+  <div class="panel rules" id="p-rules" role="tabpanel" hidden></div>
 </aside>
 </main>
+<div id="nosave" role="alert" hidden></div>
 <div id="toast" role="status" hidden></div>
 <div id="info" hidden><div class="ibk" data-a="info-x"></div><div class="icard" role="dialog" aria-modal="true" aria-labelledby="info-t"><button type="button" class="ix" data-a="info-x" aria-label="Close">✕</button><button type="button" class="iback mini" data-a="info-back" hidden>← Back</button><p class="isub" id="info-s"></p><h3 id="info-t"></h3><div id="info-b"></div></div></div>
 <button type="button" id="b-up" data-a="totop" hidden>↑ To the sequence</button>

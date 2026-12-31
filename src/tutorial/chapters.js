@@ -521,8 +521,18 @@ function upBtn() {
   b.hidden = !show;
   b.textContent = el && el.id === 'step' ? '↑ To the sequence' : '↑ Back to top';
 }
-addEventListener('scroll', upBtn, { passive: true });
-addEventListener('resize', upBtn);
+/* the “up” button and the status line: once per picture, after the page was put back in its place (ui/hold): each measuring costs a new layout */
+let UPS = 0;
+const upSoon = () => {
+  if (!UPS)
+    UPS = requestAnimationFrame(() => {
+      UPS = 0;
+      upBtn();
+      banShow();
+    });
+};
+addEventListener('scroll', upSoon, { passive: true });
+addEventListener('resize', upSoon);
 document.addEventListener('change', e => {
   const t = e.target;
   if (!t || !t.dataset || !t.dataset.tut) return;
@@ -650,7 +660,7 @@ const TUT = [
   {
     s: 'Basics',
     h: "What it's about",
-    b: '<p>Kill Team is a skirmish game for two players. Each player commands a small squad, the <b>kill team</b>, whose models are called <b>operatives</b>. It is played on a <b>killzone</b> of 30" × 22" with lots of terrain.</p><p>A game lasts <b>four Turning Points (TP)</b>. Mission objectives and incapacitated enemy operatives score <b>victory points (VP)</b>. The player with more VP at the end wins.</p><p><b>How the tracker helps:</b></p><ul><li>The step card always shows the current step with a checklist. <b>Next</b> takes you to the next one.</li><li>The tool tabs sit next to it on a wide screen and below it on a phone: 3D killzone, operatives with wounds, dice, scoring, ploys and rules.</li><li>At the top you see the TP and phase, below them both players\' VP and CP. <b>Undo</b> reverts any number of steps, <b>Redo</b> repeats up to 15.</li></ul><p class="tt-tip">You can open and close this tutorial at any time with the “Tutorial” button at the top. A game in progress is kept.</p>',
+    b: '<p>Kill Team is a skirmish game for two players. Each player commands a small squad, the <b>kill team</b>, whose models are called <b>operatives</b>. It is played on a <b>killzone</b> of 30" × 22" with lots of terrain.</p><p>A game lasts <b>four Turning Points (TP)</b>. Mission objectives and incapacitated enemy operatives score <b>victory points (VP)</b>. The player with more VP at the end wins.</p><p><b>How the tracker helps:</b></p><ul><li>The step card always shows the current step with a checklist. <b>Next</b> takes you to the next one.</li><li>The tool tabs sit next to it on a wide screen and below it on a phone: 3D killzone, operatives with wounds, dice, scoring, ploys and rules.</li><li>At the top you see the TP and phase, below them both players\' VP and CP. <b>Undo</b> reverts any number of steps, <b>Redo</b> repeats up to 15.</li></ul><p class="tt-tip">You can open and close this tutorial at any time: open it in the <b>Menu</b> at the top, close it with “Close”. A game in progress is kept.</p>',
     a: [],
   },
   { s: 'Basics', h: 'Game sequence at a glance', b: '', a: [], f: 'flow' },

@@ -184,13 +184,13 @@ function nStep(st) {
           b += nMqHtml();
         else if (id === 'amb1' && G.tp >= 2)
           b += nIntrEnd();
-        else b += `<p>End of TP ${G.tp}. ${esc(M.vic)}</p>`;
+        else b += `<p>End of TP ${G.tp}. ${esc(M.vic)}</p>`; // these missions have a box of their own below (nMisBox)
         if (id === 'jo2' && G.tp >= 4)
           b += `<div class="box"><h3>End the battle?</h3><p class="sm">From the end of TP 4 you can end the battle. With Next, another Turning Point follows.</p><div class="row"><button data-a="n:end">End the battle now</button></div></div>`;
       } else {
         const sc = nScoreNow();
         b +=
-          `<p>${esc(M.vic)}</p>` +
+          (/^(amb2|arc2)$/.test(id) ? `<p>${esc(M.vic)}</p>` : '') + // the others: in the box of the mission (nMisBox)
           (sc
             ? `<div class="box"><h3>VP in TP ${G.tp}</h3><div class="row">${[0, 1].map(s => `<span class="row" style="gap:4px"><b style="color:${col(s)}">${esc(pname(s))}</b><button data-a="n:vp" data-s="${s}" data-d="-1" aria-label="minus">−</button><b style="min-width:20px;text-align:center">${G.nvp[s][G.tp - 1]}</b><button data-a="n:vp" data-s="${s}" data-d="1" aria-label="plus">+</button></span>`).join('')}</div><p class="hint">${esc(sc)}</p>${
                 M.act && M.act[0][0] === 'Secure'
@@ -383,7 +383,7 @@ function nEndHtml() {
     const R = nResult();
     if (V.res != null) h += `<button class="mini" data-a="n:res" data-v="-1">Change the answer</button>`;
     h =
-      `<h2 style="font-size:46px;color:${/Sieg|[Vv]ictory/.test(R.lab) ? 'var(--ok)' : /Niederlage|[Dd]efeat/.test(R.lab) ? 'var(--red)' : 'var(--ink)'}">${esc(R.lab)}</h2><p class="sm">${esc(R.why)}</p>` +
+      `<h2 style="font-size:44px;color:${/Sieg|[Vv]ictory/.test(R.lab) ? 'var(--ok)' : /Niederlage|[Dd]efeat/.test(R.lab) ? 'var(--red)' : 'var(--ink)'}">${esc(R.lab)}</h2><p class="sm">${esc(R.why)}</p>` +
       h;
     if (R.nx)
       h += `<div class="box"><h3>Campaign</h3><p>${esc(nNextLab(R.nx))}</p>${R.nx !== 'win' && R.nx !== 'loss' ? `<div class="row"><button class="pri" data-a="n:camp" data-v="${R.nx}">Prepare next mission</button></div><p class="hint">Teams and NPOs stay entered. You can adjust them in the setup.</p>` : ''}</div>`;
@@ -405,7 +405,7 @@ function nEndHtml() {
   if (M.set === 'no')
     tb += `<p class="hint">Bonuses include the enemy Nemesis: 2VP if it is incapacitated, 1VP if it is injured${id === 'no4' ? ', plus 2VP per objective marker' : ''}.</p>`;
   h =
-    `<h2 style="font-size:52px;color:${t0 === t1 ? 'var(--ink)' : col(t0 > t1 ? 0 : 1)}">${w}</h2><p style="font-family:var(--hd);font-size:30px;margin:4px 0 12px">${t0} : ${t1}</p>` +
+    `<h2 style="font-size:44px;color:${t0 === t1 ? 'var(--ink)' : col(t0 > t1 ? 0 : 1)}">${w}</h2><p style="font-family:var(--hd);font-size:30px;margin:4px 0 12px">${t0} : ${t1}</p>` +
     h +
     tb;
   if (M.set === 'no') {

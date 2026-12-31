@@ -8,6 +8,7 @@ const hsOp = (k, n, wp, ab, x) => Object.assign({ k, n, apl: 2, mv: 5, sv: 3, w:
 /* bolter or ion blaster */
 const hsBI = (k, n, ab, x) => hsOp(k, n, [HSB, HSI, HSF], ab, Object.assign({ lo: HSLO }, x));
 addTeam('hearthkyn-salvager', {
+  ctl: [{ n: 'Need Keeps', if: s => ployOn(s, 'Need Keeps'), own: 1, sel: 1, mk: /^hsnk$/ }],
   data: {
     arch: ['Recon', 'Security'],
     about: 'Well-armoured specialists of the Leagues of Votann. Enemies that kill one of them gain Grudge tokens, which make later attacks against them deadlier.',

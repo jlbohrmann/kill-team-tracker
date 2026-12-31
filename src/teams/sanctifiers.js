@@ -3,6 +3,10 @@ const HF = ['Hand flamer', 'R', 4, 2, 3, 3, 'Range 6", Saturate, Torrent 1", Bla
   GB = ['Gun butt', 'M', 3, 4, 2, 3, ''],
   CS4 = ['Chainsword', 'M', 4, 4, 4, 5, ''];
 addTeam('sanctifiers', {
+  ctl: [
+    { n: 'Cherub', op: ['cher'], me: -1 },
+    { n: 'Cult Icon', own: 1, d: 4, at: s => ctlAt(s, ['reli']) },
+  ],
   data: {
     arch: ['Seek & Destroy', 'Security'],
     about: 'A crowd of zealots of the Ecclesiarchy with fire and blades. They fight best close to their preaching ORATOR and set enemies ablaze.',
@@ -420,4 +424,108 @@ addTeam('sanctifiers', {
     'Fanatical Retribution': [['f', 'ad', { 'op:pers': 1 }]],
     'Conversion Field': [['s', 'd', { sv: 1 }]],
   },
+  hooks: {
+    gambit: sermGambit,
+    say(a, o) {
+      if (!isT(a.s, 'sanctifiers') || a.ca) return [];
+      const r = frOrator(a.s);
+      return ['<b>Sermon:</b> if activated within 3" of the ORATOR (6" if it\'s the Confessor), it benefits from the SERMON until the end of the activation.' + (r ? ' ORATOR: ' + esc(r.name) + '.' : '')];
+    },
+    /* for the active operative of the opponent, whoever it is: also NPOs and Nemeses */
+    foe: (a, o) =>
+      foeSides(a.s, a.ctrl)
+        .filter(s => isT(s, 'sanctifiers'))
+        .map(s => {
+          const has = k => alive(s).find(x => x.tpl === k),
+            cf = has('conf');
+          return (
+            (cf && !tokUsed(cf, 'decl') ? `<div class="row nwr" style="margin:0 0 8px"><button data-a="f:cd" data-s="${s}">Roll Commanding Declamation (${esc(pname(s))})</button>${nib('Commanding Declamation', s)}</div>` : '') +
+            (has('drill') && !o.nem && frApl(a, o) > o.apl ? '<p class="hint"><b>Null Skull:</b> within 4" of the Drill Abbot its APL cannot be added to.</p>' : '')
+          );
+        })
+        .join(''),
+    rule(side, o, k) {
+      const f = D().mode === 'fight';
+      if (k === 'leth' && f && !side && zealOn()) return 5;
+      return o && ((k === 'sev' && o.tpl === 'miss' && dOpt(side).stw) || (k === 'rel' && o.tpl === 'st' && f && dOpt(side).rts)) ? 1 : 0;
+    },
+    notes: (side, o, w) => [
+      D().mode === 'shoot' && !side && frDoused() && !w.r.seek && ['Doused token', 'Weapons with Blaze have Seek; the token is removed after this action'],
+      o && o.tpl === 'miss' && dOpt(side).stw && !w.r.sev && ['Spread the Word of the God-Emperor', 'Weapons have Severe'],
+      o && o.tpl === 'st' && D().mode === 'fight' && dOpt(side).rts && !w.r.rel && ['Rooftop Stalker', 'Melee weapons have Relentless'],
+    ].filter(Boolean),
+    hide: c => (abO(1, 'cher') && c.tord === 'C' && c.cover !== 'none' && !c.near2 ? ['Cherub', 'With a Conceal order and in cover it cannot be selected as a valid target (except within 2")'] : null),
+    hitBy: frDry,
+    options(w) {
+      const s = D().ds;
+      if (!w || noFac(w) || !isT(s, 'sanctifiers')) return '';
+      const r = frOrator(s);
+      return `<p class="hint">${r ? 'ORATOR: ' + esc(r.name) : 'No ORATOR selected yet.'}</p>`;
+    },
+    box: sanBox,
+    boxSay: (w, o) => [SANSAY[o.tpl] && SANSAY[o.tpl](w, D().mode === 'shoot')].filter(Boolean),
+    ticked(s, o, O) {
+      if (!isT(s, 'sanctifiers')) return;
+      if (sermSelf(s, o)) O.red4 = true;
+      if (o.tpl === 'drill') O.sch = true;
+    },
+    tick: s => (isT(s, 'sanctifiers') ? [['red4', 'Sermon active: Dmg of 4+ reduced by 1']] : []),
+    rd(s) {
+      const o = isT(s, 'sanctifiers') && eqHas(s, 'Ecclesiarchy Texts') && frOrator(s);
+      return o ? [{ k: 'tx' + s, s, n: 'Ecclesiarchy Texts', info: 'fe|sanctifiers|Ecclesiarchy Texts', o }] : [];
+    },
+  },
 });
+/* a Sanctifier shoots an operative with a Doused token with a Blaze weapon */
+function frDoused() {
+  const d = D(),
+    o = dOp(1);
+  return !!(d.mode === 'shoot' && isT(d.as, 'sanctifiers') && (d.aw.x || []).includes('Blaze') && o && o.tok && o.tok.doused);
+}
+/* using a weapon with Blaze against an operative removes its Doused token, whether it hit or not */
+function frDry(o, s, w) {
+  if (!isT(s, 'sanctifiers') || !(w.x || []).includes('Blaze') || !o.tok.doused) return;
+  o.tok.doused = 0;
+  log(o.name + ' loses Doused');
+}
+function frOrator(s) {
+  const G = g();
+  const id = G && G.orator && G.orator[s];
+  return id ? G.ops[s].find(o => o.id == id && !o.inc) : null;
+}
+/* benefits from the SERMON at any place: the ORATOR itself and the Missionary with a holy relic */
+const sermSelf = (s, o) => !!o && ((frOrator(s) || {}).id == o.id || (o.tpl === 'miss' && /Holy relic/.test((o.lo || []).join())));
+/* fighting after a Charge in this activation */
+const zealOn = () => {
+  const a = frActOf();
+  return !!a && !a.ca && D().mode === 'fight' && didAct(a, 'chg') && ployDice(0, 'sanctifiers', 'Zealous Persecution');
+};
+/* Ministorum Sermon: which operative is the ORATOR */
+function sermGambit(s) {
+  if (!isT(s, 'sanctifiers')) return '';
+  const al = alive(s).filter(isTeamOp),
+    conf = al.find(o => o.tpl === 'conf'),
+    r = frOrator(s),
+    opts = conf ? [conf] : al;
+  return `<div class="box"><h3 style="color:${col(s)}">${esc(pname(s))}: Ministorum Sermon</h3><p class="sm">STRATEGIC GAMBIT: select one friendly operative to be the ORATOR. If the Confessor hasn't been incapacitated, you must select it. Lasts until you use this gambit again.</p><div class="acts">${opts.map(o => `<button data-a="f:ora" data-s="${s}" data-id="${o.id}" class="${r && r.id == o.id ? 'done' : ''}">${esc(o.name)}</button>`).join('')}</div><p class="hint">${r ? 'ORATOR: ' + esc(r.name) : 'No ORATOR selected yet.'}</p></div>`;
+}
+/* boxes to tick below the dice (operative o, side w), and what the players apply themselves */
+function sanBox(w, o, s) {
+  const d = D(),
+    shoot = d.mode === 'shoot',
+    T = isT(s, 'sanctifiers'),
+    has = k => alive(s).some(x => x.tpl === k),
+    it = [];
+  if (o && o.tpl === 'miss') it.push(['stw', 'More than 6" from other friendly operatives (Spread the Word of the God-Emperor): Severe']);
+  if (o && o.tpl === 'st' && !shoot) it.push(['rts', 'Rooftop Stalker: dropped from Vantage terrain (2"+ high) this activation, or the enemy operative is on it (Relentless)']);
+  if (w && shoot && T && has('salv')) it.push(['cvf', `Conversion Field: shooter more than 6" away${o && o.tpl === 'salv' ? '' : ', target within 6" of the Salvationist'} (Save improved by 1)`]);
+  if (T && has('drill') && (w ? d.cond.injD : d.cond.injA)) it.push(['sch', 'Within 6" of the Drill Abbot: ignore injury']);
+  return it;
+}
+const SANSAY = {
+  miss: () => '<b>Holy Relic:</b> if equipped with a holy relic, it always benefits from the SERMON.',
+  prea: () => '<b>Defend the Faith:</b> while it controls an objective marker it benefits from the SERMON.',
+  cher: (w, sh) => w && sh && !atkFar() && '<b>Cherub:</b> with a Conceal order and in cover it cannot be selected as a valid target (except within 2").',
+  dca: (w, sh) => !sh && '<b>Bladed Stance:</b> can resolve one of its successes before the normal order; that success must block.',
+  pers: (w, sh) => !sh && '<b>Fanatical Retribution:</b> if incapacitated during the Fight action, it can strike with one of its unresolved successes before it is removed.',
+};

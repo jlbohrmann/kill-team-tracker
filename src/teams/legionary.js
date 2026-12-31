@@ -7,6 +7,10 @@ const LGMK = ['Khorne', 'Nurgle', 'Slaanesh', 'Tzeentch', 'Undivided'],
 const LGMT = ['Wrathful Onslaught: melee weapons have Severe.', 'Disgusting Vigour: Normal Dmg of 3 or more inflicts 1 less on a 5+.', 'Unnatural Agility: +1" Move.', 'Empyreal Guidance: ranged weapons have Severe.', 'Vicious Reavers: Ceaseless against enemy operatives within 6".'];
 OPTX.legionary = Object.fromEntries(LGMK.map((m, i) => [m, ['Mark of Chaos', LGMT[i]]]));
 addTeam('legionary', {
+  ctl: [
+    { n: 'Icon Bearer', op: ['lgic'], me: 1 },
+    { n: 'Grisly Mark', foe: -1, d: 3, at: s => ctlMk(s, /^lggri$/) },
+  ],
   data: {
     arch: ['Security', 'Seek & Destroy'],
     about: 'Chaos Space Marines, versatile and dangerous. A Mark of Chaos for each operative decides whether it is faster, tougher or deadlier.',

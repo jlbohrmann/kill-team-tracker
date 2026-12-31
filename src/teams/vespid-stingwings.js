@@ -1,6 +1,7 @@
 /* teams/vespid-stingwings: Vespid Stingwings: datacards, ploys, equipment; Communion points, FLY and Neutron Charge, Skytorch Assault, Neutron Fragment and Fallout */
 const VSC = ['Claws', 'M', 3, 4, 3, 4, ''];
 addTeam('vespid-stingwings', {
+  ctl: [{ n: 'Evasive Drone', op: ['vsdr'], me: -1 }],
   data: {
     arch: ['Recon', 'Seek & Destroy'],
     about: 'Winged insect warriors who fight for the T’au. Very mobile thanks to FLY, with neutron weapons that pierce armour; Communion points keep them under control.',

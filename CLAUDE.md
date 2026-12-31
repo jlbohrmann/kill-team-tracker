@@ -22,6 +22,10 @@ Never read or edit `index.html`, `source/`, `download/`, `versions/`, `2p/` (gen
    After changing steps or what they require: `node tools/test-stuck.cjs` plays every mode, pack and mission to the end with random taps and fails when a step cannot be left
    or a selected button (class `on` or `sel`) looks like the others (about 1 min; `--only pvp|pve|njo|nvs`; `--teams all` or `--teams a,b` plays these kill teams, about 30 s each).
    Named save file (Menu), score corrected by hand (`vpAdjust` in `src/tutorial/pack-chapters.js`), search in the Rules tab (`rqIndex` in `src/ui/side-panels.js`), folded killzone rules, size of the menu: `node tools/test-app.cjs` (10 s, `--shots DIR`).
+   Look: text sizes, corners and colours only from the lists at the top of `src/style.css` (the build stops at another size or corner).
+   Speed: the 3D map is only drawn while it is on the screen and something changed (`touch()` in `src/map/killzone3d.js`); what measures the page after a tap runs once, in `upSoon` and `src/ui/hold.js`.
+   Saved games of older versions: `node tools/test-saves.cjs` (20 s, real saves in `tools/saves/`; `--make N` adds those of version N after a change of how a game is stored).
+   `.github/workflows/quick-tests.yml` runs the quick tests for every pull request.
    How the app gets a new version (`tools/sw.template.js`, message “Version N is available” at the end of `src/app/app.js`): `node tools/test-update.cjs` (10 s).
    Rules changed by Games Workshop: change the rule in the data. The app shows only the current rule, without marks or old values (Herbert, 26 Dec 2026);
    what changed is written in the patch notes doc and CHANGELOG.md.
@@ -44,6 +48,10 @@ Never read or edit `index.html`, `source/`, `download/`, `versions/`, `2p/` (gen
    Markers, equipment and barricades placed on the map: what exists when, official conditions, heights, ladders: `src/rules/placing.js` (tables explained in
    EXTENDING.md, "Things on the map"); questions, panel and list: `src/ui/placing.js`; touch and drawing: `src/map/killzone3d.js` (`PL`). `node tools/test-placing.cjs`
    (2 min, `--only TEXT`, `--part 1/3`, `--shots DIR`). Operatives on the map (voluntary; base sizes, places, "moved"): `src/rules/positions.js`, `--only operatives`. Which maps a mode offers, drop zones and the small pictures: `src/map/mini-map.js`.
+   Measuring on the map (both operatives stand on it): distances, visible, cover, obscured and the conditions of the rules in words (`ask`): `src/rules/measure.js`, lines of sight
+   `src/shared/sight.js`; who controls a marker with every rule that changes it: `src/rules/control.js`, one list `ctl` per team; without places on the map the app asks as before.
+   Breach markers (`brk`, walls outlined by `plBreach`): `src/rules/placing.js`; they change movement, never lines of sight. `node tools/test-measure.cjs` (20 s, `--only TEXT`, `--shots DIR`,
+   `--list` shows the conditions that the map cannot answer).
    Tappable keywords: fixed terms in `src/rules/keywords.js`, names from the data (ploys, abilities, equipment, ops ...) in
    `src/rules/glossary.js` (automatic for new teams); `node tools/test-keywords.cjs` checks that each one opens a text.
    Tokens beside the health bars and team markers on the map: one table in `src/rules/tokens.js`; `node tools/test-tokens.cjs` checks every entry.
@@ -63,7 +71,7 @@ Never read or edit `index.html`, `source/`, `download/`, `versions/`, `2p/` (gen
    (Living Metal and Reanimation Protocols in the Ready step, Vision of Madness, Interstitial Command), `src/teams/hernkyn-yaegir.js` (Resourceful points, Minefield, Fallen Kin marker), `src/teams/hearthkyn-salvager.js` (Grudge tokens, Knux Smash, System Jam, markers),
    `src/teams/wyrmblade.js` (in hiding, Quicksilver Strike, Assassinate), `src/teams/brood-brother.js` (Crossfire tokens, Patriarch activated twice, Jam, Mental Onslaught, Mind Control, Mastermind),
    `src/teams/pathfinders.js` (Markerlights, Art of War, Remote Pilot, Point-Blank Fusillade), `src/teams/xv26-stealth-battlesuits.js` (Kauyon, Ambush and Homing Beacon markers, sensor package), both share
-   `src/rules/tau.js` (drones, Saviour Protocols), all Ork teams `src/rules/orks.js`, `src/teams/farstalker-kinband.js` (Call the Kill, change of order, Quick Draw, Bad-tempered, Gather, Pech’ra marker). The 24 teams of v71 are lists with short hooks, too; what several of them share: `src/rules/shared-kits.js`. Most rules of the nine Space Marine teams are lists (`RULES`, `GAMB`, `ABTN`, `HINT`, `UAX`), explained in
+   `src/rules/tau.js` (drones, Saviour Protocols), all Ork teams `src/rules/orks.js`, `src/teams/farstalker-kinband.js` (Call the Kill, change of order, Quick Draw, Bad-tempered, Gather, Pech’ra marker). The 24 teams of v71 are lists with short hooks, too; what several of them share: `src/rules/shared-kits.js`. Rules of Angels of Death, Plague Marines, Goremongers and Sanctifiers: hooks in their own files, too. Most rules of the nine Space Marine teams are lists (`RULES`, `GAMB`, `ABTN`, `HINT`, `UAX`), explained in
    `src/rules/team-rules.js`: start there for a new team. The engine calls them through hooks: `src/rules/team-hooks.js`. Played by `node tools/stress.cjs --only teams` (10 s; one group: `--only "teams xenos"`; `STRESS_TEAM=REGEX`, `STRESS_STORY=REGEX` and `STRESS_EX=99` limit teams and stories or show more examples; stories in `tools/stress/parts/teams.cjs` and `tools/stress/stories/`, short words for them in `tools/stress/tale.cjs`).
    Rules (teams, operatives, weapons, statuses, ploys, equipment, NPOs, modes): `node tools/stress.cjs` compares everything with an independent reference of the
    official rules (about 5 min; `--quick`, `--only NAME`, `--list`, `--report DIR`). It fails only when something new is wrong; known weaknesses are listed in

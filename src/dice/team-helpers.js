@@ -114,10 +114,7 @@ function autoOpt(w) {
   d.opt[w] = Object.assign({}, (td && td.def) || {}, (t && t.def) || {});
   if (o) d.opt[w].pois = !!(o.tok && o.tok.poison);
   /* an operative is always within range of itself: these boxes start ticked for the operative with the rule, for nobody else */
-  if (o && isT(s, 'sanctifiers') && isTeamOp(o) && !noFac(w)) {
-    if (sermSelf(s, o)) d.opt[w].red4 = true;
-    if (o.tpl === 'drill') d.opt[w].sch = true;
-  }
+  if (o && isTeamOp(o) && !noFac(w)) tmRun('ticked', s, o, d.opt[w]);
 }
 /* the weapons of an operative right now, rows as in the team data: its datacard, changed by equipment, and what gearWps adds */
 function wpsOf(s, o) {
@@ -125,8 +122,7 @@ function wpsOf(s, o) {
   let L = t ? t.wp : [];
   if (!o || !isTeamOp(o)) return L;
   L = loWeapons(t, o, L);
-  if (isT(s, 'plague-marines') && eqHas(s, 'Plague Rounds'))
-    L = L.map(x => (/^bolt(gun| pistol)$/i.test(x[0]) ? x.slice(0, 6).concat([...new Set((x[6] || '').split(', ').concat('Severe', 'Poison'))].filter(Boolean).join(', ')) : x));
+  (TMH.wpUp || []).forEach(f => (L = f(s, L) || L));
   L = L.concat(hookL('wps', s, o));
   return t && t.solo ? L : L.concat(gearWps(s, t));
 }
@@ -262,11 +258,9 @@ function optHtml(w) {
     so = w ? D().as : D().ds;
   const c5 = w && shoot ? autoCrit5() : '';
   const it = [
-    !noFac(1 - w) && isT(so, 'plague-marines') ? ['pois', `Toxic: has a Poison token ${ib('kw|tox', 'Toxic explain')}`] : null,
+    ...(noFac(1 - w) ? [] : hookL('foeTick', so, w)),
     shoot && w ? ['dcrit5', 'Critical save on 5+' + (c5 ? ` <span class="mut">· set automatically: ${esc(c5)}</span>` : ''), c5] : null,
-    F && isT(sw, 'sanctifiers') ? ['red4', 'Sermon active: Dmg of 4+ reduced by 1'] : null,
-    F && isT(sw, 'plague-marines') ? ['dr', 'Disgustingly Resilient (D6 per attack dice with 3+ damage)'] : null,
-    shoot && w && F && isT(sw, 'goremonger') ? ['cap8', 'Runes of Khorne: max. 8 damage per shot'] : null,
+    ...(F ? hookL('tick', sw, w, shoot) : []),
   ].filter(Boolean);
   return (
     `<div class="row" style="margin-top:6px">${it.map(([k, l, auto]) => `<label class="ckl"><input type="checkbox" data-df="opt.${w}.${k}" ${auto || O[k] ? 'checked' : ''} ${auto ? 'disabled' : ''}> ${l}</label>`).join('')}</div>` +

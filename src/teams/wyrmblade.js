@@ -9,6 +9,7 @@ const wyNe = (k, n, wp, ab, x) => Object.assign({ k, n, apl: 2, mv: 6, sv: 5, w:
 const wyAg = (k, n, wp, ab) => ({ k, n, apl: 3, mv: 6, sv: 4, w: 9, base: 32, wp, ab });
 const WYSOUL = 'One enemy operative visible to it gains your Soulsight token, until the end of the battle or until this action is performed again. ';
 addTeam('wyrmblade', {
+  ctl: [{ n: 'Icon Bearer', op: ['wyic'], me: 1 }],
   data: {
     arch: ['Infiltration', 'Seek & Destroy'],
     about: 'A Genestealer Cult ambush force: many fragile Neophytes, some of them hidden at the start, and up to two deadly Cult Agents. Strongest when it changes from Conceal to Engage.',

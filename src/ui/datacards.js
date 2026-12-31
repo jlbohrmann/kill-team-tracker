@@ -63,8 +63,7 @@ function renderBan() {
       `<span class="bp" style="--c:${col(s)}"><b>${esc(pname(s))}</b><span>${s === 1 && pve() ? alive(1).length + ' left' : G.cp[s] + 'CP'}</span>${pve() && !nem() ? '' : `<span>${total(s)}VP</span>`}</span>`;
     const ur = (a, n, t) => `<button type="button" data-a="${a}" aria-label="${n}" title="${t}" ${$('b-' + a).disabled ? 'disabled' : ''}>${a === 'undo' ? '↶' : '↷'}</button>`;
     el.innerHTML = ur('undo', 'Undo', 'Undo the last step') + P(0) + `<span class="bt">${G.step.startsWith('pre') ? 'Setup' : G.over ? 'End' : 'TP ' + G.tp}</span>` + P(1) + ur('redo', 'Redo', 'Redo the last undone step');
-  }
-  banShow();
+  } else el.hidden = true;
 }
 function banShow() {
   const el = $('ban'),
@@ -76,5 +75,3 @@ function banShow() {
   el.hidden = !show;
   document.body.classList.toggle('ban-on', show);
 }
-addEventListener('scroll', banShow, { passive: true });
-addEventListener('resize', banShow);

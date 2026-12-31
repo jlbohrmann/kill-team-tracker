@@ -15,6 +15,10 @@ const xvOp = (k, n, ab, x, more) =>
   Object.assign({ k, n: 'XV26 ' + n, apl: 3, mv: 6, sv: 3, w: 12, base: 32, wp: XVBC.concat(XVFB, more || [], x && x.lead ? [] : [XVFI]), lo: [[['Burst cannon', 'Fusion blaster']]], ab }, x);
 const xvDr = (k, n, wp, ab, L) => ({ k, n: n + ' Drone', apl: 2, mv: 6, sv: 4, w: 7, base: 28, solo: 1, drone: 1, noKill: 1, must: 1, wp: wp.concat([XVRAM]), ab: ab.concat([droneAb(L)]) });
 addTeam('xv26-stealth-battlesuits', {
+  ctl: [
+    { n: 'Drone', is: isDrone, me: -1 },
+    { n: 'Counter-network Jammers', if: s => !!((g().xvJ || [])[s]), foe: -1, d: 3, sel: 1, at: s => ownOps(s).map(mPl).filter(Boolean) },
+  ],
   data: {
     arch: ['Infiltration', 'Recon'],
     about: 'Five nearly invisible T’au battlesuits and two drones. With a Conceal order they cannot be seen from more than 3" away, and they shoot better the closer the enemy comes to their territory.',

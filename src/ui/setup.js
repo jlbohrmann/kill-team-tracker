@@ -196,11 +196,14 @@ function render() {
   renderTab();
   save();
   doTop();
-  upBtn();
   renderBan();
+  upSoon();
 }
 function renderTab() {
-  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === S.tab));
+  document.querySelectorAll('.tabs button').forEach(b => {
+    b.classList.toggle('on', b.dataset.tab === S.tab);
+    b.setAttribute('aria-selected', b.dataset.tab === S.tab);
+  });
   ['kz', 'ops', 'dice', 'vp', 'ploy', 'rules'].forEach(t => ($('p-' + t).hidden = t !== S.tab));
   if (S.tab === 'dice') renderDice();
   if (S.tab === 'ops') renderOps();

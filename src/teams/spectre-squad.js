@@ -1,6 +1,7 @@
 /* teams/spectre-squad: Spectre Squad: datacards, ploys, equipment; Elite Fieldcraft (points, interruptions), Camo Cloaks, Ambushing Volley, Patience, Silent Killers, Melta Mine */
 const SPLA = [[['Lascarbine', 'Lasrifle']]];
 addTeam('spectre-squad', {
+  ctl: [{ n: 'Expendable', op: ['spbe'], no: 1 }],
   brief: 1,
   data: {
     arch: ['Infiltration', 'Recon'],

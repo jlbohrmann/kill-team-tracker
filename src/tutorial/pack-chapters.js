@@ -296,7 +296,7 @@ function endHtml() {
     const v = opVP(s);
     return k ? `${{ c: 'Crit Op', t: 'Tac Op', k: 'Kill Op' }[k]}: +${Math.ceil(v[k] / 2)} VP` : 'none selected';
   };
-  return `<h2 style="font-size:52px;color:${t0 === t1 ? 'var(--ink)' : col(t0 > t1 ? 0 : 1)}">${w}</h2><p style="font-family:var(--hd);font-size:30px;margin:4px 0 12px">${t0} : ${t1}</p>
+  return `<h2 style="font-size:44px;color:${t0 === t1 ? 'var(--ink)' : col(t0 > t1 ? 0 : 1)}">${w}</h2><p style="font-family:var(--hd);font-size:30px;margin:4px 0 12px">${t0} : ${t1}</p>
  ${PK().prim ? `<div class="box"><h3>Primary Ops revealed</h3><p>${esc(pname(0))}: ${pr(0)}<br>${esc(pname(1))}: ${pr(1)}</p></div>` : ''}
  <p class="hint">Kill Op: +1VP for the higher kill grade is included.</p>${vpTable()}<div class="row"><button data-a="newgame">New game</button><button data-a="rematch">Rematch (same setup)</button><button class="warn" data-a="resetall">Reset everything</button></div>`;
 }

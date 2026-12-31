@@ -224,7 +224,21 @@ const ok = (c, t) => { n++; if (!c) throw Error(t); }, same = (a, b, t) => ok(JS
   ok((await ev('S.cfg.crit')) === 'Loot' && /Loot/.test(await p.textContent('#step .seg [data-k=crit].on')), 'Crit Op not selected');
   ok(await ev(`!!(document.querySelector('#step [data-k=crit]').compareDocumentPosition(document.querySelector('#step .ck')) & 4)`), 'Crit Op below the check boxes');
   ok(await p.locator('#score .scn').count(), 'start CP not explained'); await ev(`enter('pre-select'); render()`); ok(!(await p.locator('#score .scn').count()), 'start CP explained twice');
+  /* ---- keyboard: tabs with the arrows, a line of the checklist with Space, the focus stays there ---- */
+  await p.focus('.tabs [data-tab=ops]'); await p.keyboard.press('ArrowRight');
+  ok((await ev('S.tab')) === 'dice' && (await p.getAttribute('.tabs [data-tab=dice]', 'aria-selected')) === 'true' && (await p.locator('.tabs [aria-selected=true]').count()) === 1, 'arrow key does not change the tab');
+  await ev(`enter('pre-deploy'); render()`); await p.focus('#step .ck li:nth-child(2)'); await p.keyboard.press('Space'); await p.waitForTimeout(80);
+  ok(await p.evaluate(() => { const l = document.querySelector('#step .ck li:nth-child(2)'); return l.getAttribute('aria-checked') === 'true' && document.activeElement === l; }), 'Space does not tick a line of the checklist, or the focus is lost');
+  /* ---- a full or blocked storage: a message until it works again ---- */
+  ok(await p.isHidden('#nosave'), 'message about the storage without a reason');
+  await p.evaluate(() => { Storage.prototype.setItem0 = Storage.prototype.setItem; Storage.prototype.setItem = () => { throw new DOMException('full', 'QuotaExceededError'); }; }); await ev('save()');
+  ok(/not being saved/.test(await p.innerText('#nosave')) && /backup in the Menu/.test(await p.innerText('#nosave')), 'no message when saving fails'); await shot('nosave');
+  await p.click('#nosave button'); await ev('save()'); ok(await p.isHidden('#nosave'), 'the closed message comes back');
+  await p.evaluate(() => { Storage.prototype.setItem = Storage.prototype.setItem0; }); await ev('save()'); ok(await p.isHidden('#nosave') && !(await ev('NOSAVE')), 'message although saving works again');
+  /* ---- ploys without enough CP say what they need ---- */
+  await game('pvp', "S.cfg.layout = '';"); await ev(`g().cp = [0, 0]; S.tab = 'ploy'; render()`);
+  ok(/needs 1CP/.test(await p.innerText('#step')), 'reason missing on a ploy that costs too much');
   ok(!errs.length, errs.join('; '));
   await br.close();
-  console.log(`OK: ${n} checks (score by hand, named save, search, menu, killzone rules, rules selected in the setup)`);
+  console.log(`OK: ${n} checks (score by hand, named save, search, menu, killzone rules, rules selected in the setup, keyboard, full storage)`);
 })().catch(e => { console.log('FAILED ' + e.message); process.exit(1); });

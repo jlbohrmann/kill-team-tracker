@@ -2,6 +2,7 @@
 const PT = ['Pincer tail', 'R', 4, 3, 3, 4, 'Range 3", Silent'],
   ST = ['Scything talons', 'M', 5, 3, 4, 5, ''];
 addTeam('raveners', {
+  ctl: [{ n: 'Neuropredatory Crest', foe: -1, d: 3, at: s => ctlAt(s, ['rvpr']) }],
   data: {
     arch: ['Infiltration', 'Seek & Destroy'],
     about: 'Five large Tyranid melee beasts. They move underground through their own Tunnel, come up beside the enemy and fight twice.',

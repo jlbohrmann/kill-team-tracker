@@ -27,6 +27,7 @@ const EDUP = {
 };
 const EDUN = { edcl: 'Clanblade', edle: 'Leystalker', edst: 'Stonesinger' };
 addTeam('exodite-dragon-masters', {
+  ctl: [{ n: 'Sow the Seeds', if: s => ctlOps(s, ['edst']).some(o => hasTok(o, 'edse')), sel: 1, far: 1 }],
   brief: 1,
   data: {
     arch: ['Recon', 'Seek & Destroy'],

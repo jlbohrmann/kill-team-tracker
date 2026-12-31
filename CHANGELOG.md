@@ -2,6 +2,16 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v73 (2026-12-31)
+- Artifact version: `1798720339-47fa`
+- Artifact SHA-256: `c2c02f29890248b8…`
+- The map answers distances, visibility, cover and conditions of the rules when the operatives stand on it; control of markers with every rule that changes it; Breach markers show the opened walls; Break Stuff removes equipment from the map; second Ammo Cache of the Ratling Stashmaster
+
+## v72 (2026-12-31)
+- Artifact version: `1798719604-b614`
+- Artifact SHA-256: `db0df0c42b581c0e…`
+- Faster map and taps, warning when a game cannot be saved, reasons on greyed-out ploys, keyboard use, unified text sizes and colours; the four oldest teams restructured; fix: Hand of the Archon stopped with an error when an operative was incapacitated
+
 ## v71 (2026-12-31)
 - Artifact version: `1798714919-45ee`
 - Artifact SHA-256: `debbba438236c8f0…`

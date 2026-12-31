@@ -3,6 +3,7 @@ const AQF = ['Fists', 'M', 3, 4, 2, 3, ''],
   AQP = ['Hot-shot laspistol', 'R', 4, 3, 3, 4, 'Range 8"'],
   AQC = ['Hot-shot lascarbine', 'R', 4, 3, 3, 4, ''];
 addTeam('tempestus-aquilons', {
+  ctl: [{ n: 'Drop and Secure', if: s => ployOn(s, 'Drop and Secure'), own: 1, sel: 1, mk: /^dsec$/ }],
   data: {
     arch: ['Recon', 'Seek & Destroy'],
     about: 'Elite Imperial paratroopers. Part of the team waits above and lands where it is needed, with strong weapons at short distance.',

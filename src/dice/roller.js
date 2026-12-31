@@ -684,7 +684,7 @@ function condHtml() {
     const cov = c.cover !== 'none' && !c.near2;
     return `<div class="pbox" style="--c:var(--mut)"><h3>Conditions</h3><p class="sm">As for the primary target: <b>${cov ? 'in cover (' + (c.cover === 'light' ? 'Light' : 'Heavy') + ' terrain)' : 'not in cover'}, ${obsNow() && !noObs() ? 'obscured' : 'not obscured'}</b>.${c.tord === 'C' && cov ? ' Its Conceal order does not protect it.' : ''}</p>${c.tord === 'E' ? van : ''}${cov && atkNow().imp ? imp : ''}${strgHtml()}</div>`;
   }
-  return `<div class="pbox" style="--c:var(--mut)"><h3>Conditions</h3><div class="fg"><label class="f">Target's cover<select data-df="cond.cover"><option value="none" ${c.cover === 'none' ? 'selected' : ''}>None</option><option value="light" ${c.cover === 'light' ? 'selected' : ''}>Light terrain</option><option value="heavy" ${c.cover === 'heavy' ? 'selected' : ''}>Heavy terrain</option></select></label>
+  return `<div class="pbox" style="--c:var(--mut)"><h3>Conditions</h3>${mShotHtml()}<div class="fg"><label class="f">Target's cover<select data-df="cond.cover"><option value="none" ${c.cover === 'none' ? 'selected' : ''}>None</option><option value="light" ${c.cover === 'light' ? 'selected' : ''}>Light terrain</option><option value="heavy" ${c.cover === 'heavy' ? 'selected' : ''}>Heavy terrain</option></select></label>
   ${van}</div>
   <div class="row" style="margin-top:8px"><label class="ckl"><input type="checkbox" data-df="cond.obs" ${c.obs ? 'checked' : ''}> Target obscured (intervening Heavy terrain more than 1" from both)</label><label class="ckl"><input type="checkbox" data-df="cond.near2" ${c.near2 ? 'checked' : ''}> Shooter within 2" of the target (no cover)</label></div>${(dOp(1) || {}).lnd ? '<p class="hint">Obscured after landing: the tracker counts it.</p>' : ''}${smkCond()}${auspHtml()}
   ${c.obs && c.cover && c.cover !== 'none' ? '<p class="hint">Cover and obscuring from <b>the same</b> terrain feature don\'t combine: the defender chooses one of the two when the target is determined. If they come from different terrain features, both apply.</p>' : ''}
@@ -1098,7 +1098,7 @@ function onDiceClick(a, t) {
       o.w = abMir(o, o.w - X.dmg, X);
       o.tok = o.tok || {};
       const xs = d.aw.x || [];
-      frDry(o, d.as, d.aw);
+      tmRun('hitBy', o, d.as, d.aw);
       dkShot(o, d.as, d.aop);
       rvAmbHit();
       if (isRv(d.as)) {
@@ -1114,7 +1114,7 @@ function onDiceClick(a, t) {
       if (o.w === 0) {
         o.inc = true;
         log(o.name + ' incapacitated (' + X.dmg + ' damage)');
-        if (d.aw.thr) frGoreKill(att, o, d.as);
+        if (d.aw.thr) tmRun('slain', att, o, d.as);
         else if (isT(d.as, 'goremonger')) toast('Gore Tank: if the target was visible and within 2", increase the shooter\'s tank.');
       } else log(o.name + ' suffers ' + X.dmg + ' damage');
       abAfter(att, o, d.as, d.ds, d.aw, w0 - o.w, X.best.remC > 0);
@@ -1328,7 +1328,7 @@ function onDiceClick(a, t) {
         const xs = (s ? d.aw : d.dw).x || [];
         if (rl(s ? d.aw : d.dw, 'stun') && evalAtk(1 - s, s ? R.a : R.b).crit) apeAdd(o, 'stun');
         const st = 1 - s;
-        frDry(o, s ? d.as : d.ds, s ? d.aw : d.dw);
+        tmRun('hitBy', o, s ? d.as : d.ds, s ? d.aw : d.dw);
         if (isRv(s ? d.as : d.ds)) {
           if (xs.includes('Poison') && d.ds !== d.as) rvPoison(s ? d.as : d.ds, o, F.cr && F.cr[st]);
         } else if (F.hit && F.hit[st] && xs.includes('Poison') && !o.tok.poison && d.ds !== d.as) {
@@ -1346,8 +1346,8 @@ function onDiceClick(a, t) {
           log(o.name + ' incapacitated in melee');
         } else log(o.name + ' suffers ' + F.dmg[s] + ' damage in melee');
       });
-      frGoreKill(A0, D0, d.as);
-      frGoreKill(D0, A0, d.ds);
+      tmRun('slain', A0, D0, d.as);
+      tmRun('slain', D0, A0, d.ds);
       abAfter(A0, D0, d.as, d.ds, d.aw, F.dmg[1], 0);
       abAfter(D0, A0, d.ds, d.as, d.dw, F.dmg[0], 0);
       tmRun('fought', F, A0, D0);

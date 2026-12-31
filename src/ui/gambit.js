@@ -76,6 +76,7 @@ function gbWhy() {
   if (!b.end && primMissing(b.t)) return pname(b.t) + ' must still choose a Primary Op: tap Crit Op, Tac Op or Kill Op above.';
   return b.end ? '' : 'Alternate using gambits until both players pass in succession.';
 }
+const NOCP = 'Not enough CP';
 /* reason why a ploy can't be used right now, '' = possible; w = a way to use it that comes from an ability (rules/ploy-price) */
 function ployWhy(s, x, w) {
   const G = g();
@@ -95,7 +96,7 @@ function ployWhy(s, x, w) {
     if (r) return r;
   }
   if (tmPloyNo(s, x)) return tmPloyNo(s, x);
-  return G.cp[s] < (w ? w.c + ployUp(s, x) : ployC(s, x)) ? 'Not enough CP' : '';
+  return G.cp[s] < (w ? w.c + ployUp(s, x) : ployC(s, x)) ? NOCP : '';
 }
 const spent = (s, x) => !!g().used[s][x.id] && x.id !== 'cr';
 function ployBtns(s, type, only, head) {
@@ -105,7 +106,11 @@ function ployBtns(s, type, only, head) {
   const all = (type === 'F' ? [{ id: 'cr', n: 'Command Re-roll', c: 1, t: 'F' }] : []).concat(list).filter(x => !only || only(x));
   if (!list.length && type === 'S')
     return `<p class="hint">${esc(pname(s))}: no Strategy Ploys stored for this team. Enter them in the Ploys &amp; Equipment tab.</p>`;
-  return `<div style="margin:6px 0"><span class="sm mut">${head || `CP available: ${G.cp[s]}`}</span><div class="acts" style="margin-top:4px">${all
+  /* why not: the same reason for all once above the buttons, otherwise on the button */
+  const open = all.filter(x => !spent(s, x)).map(x => ployWhy(s, x)),
+    same = open.length > 1 && open[0] && open[0] !== NOCP && open.every(w => w === open[0]) ? open[0] : '',
+    no = w => (w && w !== same && w !== NOCP ? `<i class="why">${esc(w)}</i>` : '');
+  return `<div style="margin:6px 0"><span class="sm mut">${head || `CP available: ${G.cp[s]}`}${same ? ` · ${esc(same)}` : ''}</span><div class="acts" style="margin-top:4px">${all
     .map(x => {
       const cr = x.id === 'cr',
         n = G.used[s][x.id] || 0,
@@ -113,7 +118,7 @@ function ployBtns(s, type, only, head) {
         info = ib(cr ? 'cr' : 'p|' + s + '|' + x.n, x.n + ' reveal');
       if (spent(s, x))
         return `<span class="pw"><button data-a="unploy" data-s="${s}" data-id="${esc(x.id)}" class="done" title="Used. Tap to take it back.">${esc(x.n)}<i>✓</i></button>${info}</span>`;
-      return `<span class="pw"><button data-a="ploy" data-s="${s}" data-id="${esc(x.id)}" title="${esc(why || (cr ? 'Re-roll one attack or defence dice' : plk(s, x)))}" ${why ? 'disabled' : ''}>${esc(x.n)}<i>${ployC(s, x)}CP</i></button>${info}</span>${wayBtns(s, x)}${
+      return `<span class="pw"><button data-a="ploy" data-s="${s}" data-id="${esc(x.id)}" title="${esc(why || (cr ? 'Re-roll one attack or defence dice' : plk(s, x)))}" ${why ? 'disabled' : ''}>${esc(x.n)}<i>${why === NOCP ? 'needs ' : ''}${ployC(s, x)}CP</i>${no(why)}</button>${info}</span>${wayBtns(s, x)}${
         cr && n ? `<button data-a="unploy" data-s="${s}" data-id="cr">Command Re-roll used ${n}×<i>take back 1</i></button>` : ''
       }`;
     })

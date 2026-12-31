@@ -67,7 +67,7 @@ function rList(side, asked) {
     T = !FRM && g() && RULES[teamOf(s)];
   if (!T || noFac(side)) return [];
   const c = rCtx(side);
-  return T.filter(e => rFits(e, c) && (asked || !(e.vars || rAsk(e, c)) || dOpt(side)[rKey(T, e)]));
+  return T.filter(e => rFits(e, c) && (asked || (e.vars ? dOpt(side)[rKey(T, e)] : !rAsk(e, c) || mTick(dOpt(side)[rKey(T, e)], rAsk(e, c), c))));
 }
 /* entries with the same key share one box (kn = its name) */
 const rKey = (T, e) => e.key || 'r' + T.indexOf(e);
@@ -192,13 +192,13 @@ function rOptHtml(w) {
       })
       .join('');
   if (!L.length && !sel) return '';
-  return `<div class="row" style="margin-top:6px">${sel}${L.map(e => {
-    const k = rKey(T, e),
-      t = e.key || e.n + rAsk(e, c);
-    if (seen[t]) return '';
-    seen[t] = 1;
-    return `<label class="ckl"><input type="checkbox" data-df="opt.${w}.${k}" ${dOpt(w)[k] ? 'checked' : ''}> ${esc(e.kn || e.n)}: ${esc(rAsk(e, c))} ${nib(e.kn || e.n, c.s)}</label>`;
-  }).join('')}</div>`;
+  return `<div class="row" style="margin-top:6px">${sel}${mBoxes(
+    L.filter(e => {
+      const t = e.key || e.n + rAsk(e, c);
+      return seen[t] ? false : (seen[t] = 1);
+    }).map(e => ({ k: `opt.${w}.${rKey(T, e)}`, v: dOpt(w)[rKey(T, e)], n: e.kn || e.n, t: rAsk(e, c), i: nib(e.kn || e.n, c.s) })),
+    c,
+  )}</div>`;
 }
 /* what the list of Strategy Ploys says about a ploy with entries here, '' = there are none */
 function rPloy(n, side) {
@@ -242,7 +242,7 @@ const opTpl = (s, ...k) => alive(s).find(o => isTeamOp(o) && inKz(o) && k.includ
 /* its operatives in the killzone, and all enemies there */
 const ownOps = s => alive(s).filter(o => isTeamOp(o) && inKz(o));
 const foeOps = (s, ctrl) => foeSides(s, ctrl).flatMap(f => g().ops[f].filter(inKz));
-const opPick = L => L.map(o => [o.id, o.name, `${o.w}/${o.mw} W`]);
+const opPick = L => L.map(o => [o.id, o.name, `${o.w}/${o.mw} W${mTag(o)}`]);
 /* ---------- STRATEGIC GAMBITS ---------- */
 const gambL = s => (GAMB[teamOf(s)] || []).filter(e => (!e.op || opTpl(s, ...e.op)) && (!e.tp || e.tp.includes(g().tp)) && (!e.if || e.if(s)));
 /* a dice that a rule asks for: G.rq = { k rule, s, v selection, id active operative } */
@@ -275,7 +275,7 @@ function rGambit(s) {
       if (gone) return '';
       if (!now && rqOn(e.k, s)) return rqHtml(e, s, 'gmb', rqOn(e.k, s));
       const P = !now && e.pick ? e.pick(s) : null,
-        b = (v, n, i, q) => pwI(q, n, `<button data-a="f:gmb" data-s="${s}" data-k="${e.k}" data-v="${esc(v)}">${esc(n)}${i ? `<i>${esc(i)}</i>` : ''}</button>`);
+        b = (v, n, i, q) => pwI(q, n, `<button${i && i.length > 30 ? ' class="wide"' : ''} data-a="f:gmb" data-s="${s}" data-k="${e.k}" data-v="${esc(v)}">${esc(n)}${i ? `<i>${esc(i)}</i>` : ''}</button>`);
       return `<div class="box"><h3>${esc(e.n)}${nib(e.n, s)}</h3>${now ? `<p class="sm">${esc(e.did ? rTxt(e.did, s) : 'Used in this Turning Point.')}</p>` : `<p class="sm">${esc((e.per === 'battle' ? 'Once per battle: ' : '') + rTxt(e.t, s))}</p>${P ? `<div class="acts">${P.map(x => b(...x)).join('') || '<span class="hint">Nobody to choose from.</span>'}</div>` : `<div class="row">${b('', e.lab)}</div>`}`}</div>`;
     })
     .join('');
@@ -518,7 +518,7 @@ function opsHtml(p, i) {
   const c = p.cur && g().ops.flat().find(x => x.id == p.cur);
   if (c) return `${h}<h4 class="ask">${esc(c.name)}: what does it do?</h4><div class="acts">${E.opts(p.s, c).map(([v, t]) => b(esc(v), esc(t))).join('')}</div>`;
   const L = (E.who === 'foe' ? foeOps(p.s) : E.who === 'any' ? foeOps(p.s).concat(ownOps(p.s)) : ownOps(p.s)).filter(o => !p.did.some(x => x[0] === o.id) && (!E.if || E.if(p.s, o, p)));
-  return `${h}<h4 class="ask">Which operatives?${E.all ? '' : ` ${p.max - p.did.length} left`}</h4><div class="acts">${L.map(o => b(esc(o.id), `${esc(o.name)}<i>${ORDN[o.order]}</i>`)).join('') || '<span class="hint">Nobody to choose from.</span>'}</div><div class="row"><button ${p.did.length ? 'class="pri"' : ''} data-a="f:pendx" data-i="${i}">Done</button></div>`;
+  return `${h}<h4 class="ask">Which operatives?${E.all ? '' : ` ${p.max - p.did.length} left`}</h4><div class="acts">${L.map(o => b(esc(o.id), `${esc(o.name)}<i>${ORDN[o.order]}${esc(mTag(o, p.op && opAt(p.s, p.op)))}</i>`)).join('') || '<span class="hint">Nobody to choose from.</span>'}</div><div class="row"><button ${p.did.length ? 'class="pri"' : ''} data-a="f:pendx" data-i="${i}">Done</button></div>`;
 }
 /* the button was tapped; the question is already taken out of G.pend and comes back while something is left */
 function opsDo(p, v) {
@@ -629,7 +629,7 @@ Object.entries({
           (t.rn = t.rn || []).push(side + e.k);
           useUp(e, c.s, a, c.o || {});
         }
-        if (e.on) e.on(c, dOpt(side)[rKey(RULES[teamOf(c.s)], e)], t);
+        if (e.on) e.on(c, e.vars ? dOpt(side)[rKey(RULES[teamOf(c.s)], e)] : 1, t);
         log(`${pname(c.s)}: ${e.n}`);
       });
     });
