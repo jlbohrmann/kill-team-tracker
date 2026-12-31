@@ -138,6 +138,7 @@ function rrStart(grp, k, i) {
     fail = l.filter(({ x }) => rrCls(grp, x) === 'f').sort((p, q) => p.x.v - q.x.v);
   let m = i != null ? (r.how === 'val' ? l.filter(y => y.x.v === rrDice(grp)[i].v).map(y => y.i) : [i]) : fail.map(y => y.i);
   if (i == null && r.how === 'one') m = m.slice(0, 1);
+  if (r.how === 'every') m = l.map(y => y.i);
   if (i == null && r.how === 'val' && r.v) m = l.map(y => y.i);
   else if (i == null && r.how === 'val' && fail.length) {
     const n = v => fail.filter(y => y.x.v === v).length,
@@ -153,6 +154,7 @@ function rrTap(grp, i) {
     L = rrDice(grp),
     on = m.includes(i);
   if (!rrFits(grp, r, L[i])) return;
+  if (r.how === 'every') return;
   if (on) q.i = m.filter(j => j !== i);
   else if (r.how === 'one') q.i = [i];
   else if (r.how === 'any' || (m.length && L[m[0]].v === L[i].v)) q.i = m.concat(i);
@@ -167,7 +169,7 @@ function rrBar(grp) {
     n = q && q.i.length;
   if (!L || !rrDice(grp).some(x => rrOpen(grp, x))) return '';
   if (q)
-    return `<div class="rrb"><p class="sm"><b>${esc(q.r.n)}</b>: ${{ one: 'tap the dice to re-roll.', val: q.r.v ? `only dice showing ${q.r.v}.` : 'any dice of one result. Tap a marked dice to keep it.', any: 'tap all dice to re-roll.' }[q.r.how]}</p><button class="pri" data-a="d-rrgo" data-g="${grp}" ${n ? '' : 'disabled'}>Re-roll ${n || ''} dice${q.r.cp ? ` · ${q.r.cp}CP` : ''}</button><button data-a="d-rrx">Cancel</button></div>`;
+    return `<div class="rrb"><p class="sm"><b>${esc(q.r.n)}</b>: ${{ one: 'tap the dice to re-roll.', val: q.r.v ? `only dice showing ${q.r.v}.` : 'any dice of one result. Tap a marked dice to keep it.', every: 'all dice, not only some.', any: 'tap all dice to re-roll.' }[q.r.how]}</p><button class="pri" data-a="d-rrgo" data-g="${grp}" ${n ? '' : 'disabled'}>Re-roll ${n || ''} dice${q.r.cp ? ` · ${q.r.cp}CP` : ''}</button><button data-a="d-rrx">Cancel</button></div>`;
   if (L.length)
     return `<div class="rrb"><span class="sm mut">Re-roll:</span>${L.map(r => `<span class="nw"><button data-a="d-rrs" data-g="${grp}" data-k="${r.k}">${esc(r.n)}${r.cp != null ? ` · ${r.cp}CP` : ''}</button>${nib(r.n.split(/:| \(/)[0], s)}</span>`).join('')}</div>`;
   if (gbNpo(s)) return '';
@@ -180,7 +182,7 @@ function rrInfo(grp, i) {
   if (!rrOpen(grp, x)) return null;
   const s = rrPl(grp),
     L = rrRules(grp).filter(r => rrFits(grp, r, x));
-  const eff = { one: 'Re-rolls this dice', val: 'Re-rolls any dice showing ' + x.v, any: 'Re-rolls this dice and any others you mark next' };
+  const eff = { one: 'Re-rolls this dice', val: 'Re-rolls any dice showing ' + x.v, every: 'Re-rolls all of these dice', any: 'Re-rolls this dice and any others you mark next' };
   return {
     t: 'Re-roll the ' + x.v + ': which rule?',
     s: esc(pname(s)) + ' · ' + (grp === 'd' ? 'defence dice' : 'attack dice'),
@@ -221,6 +223,7 @@ function rrDo(grp, m, k) {
     delete y.v0;
     y.fresh = 1;
   });
+  tmRun('rrGot', k, grp, s, l);
   if (G) log(pname(s) + ': ' + r.n + ', re-rolled ' + old.join(', ') + ' → ' + l.map(y => y.v).join(', '));
 }
 /* ---------- automatic conditions: whatever follows from the state of the selected operatives ---------- */

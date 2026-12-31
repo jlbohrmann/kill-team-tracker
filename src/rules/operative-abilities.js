@@ -128,9 +128,10 @@ const MIRK = { mira: ['Miracle', ' and can perform a free Dash or Fall Back (max
 /* operatives that ignore one normal success in a fight once per Turning Point: [name, token that notes it] */
 const BRUS = { dkbr: ['Bruiser', 'bruis'], bbag: ['Devoted', 'bbdev'] };
 const bruName = i => (BRUS[(dOp(i) || {}).tpl] || ['Bruiser'])[0];
-function abMir(o, nw) {
+/* x = the result of the shot (resolveShot) or the fight (D().res.f) that inflicts the damage, nothing for other damage */
+function abMir(o, nw, x) {
   if (nw > 0) return nw;
-  const h = hook1('dead', o, nw);
+  const h = hook1('dead', o, nw, x);
   if (h) return h[0];
   if (MIRK[o.tpl] && !o.mir) {
     o.mir = 1;

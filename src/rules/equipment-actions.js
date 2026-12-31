@@ -167,6 +167,7 @@ function onTst(k, t, a) {
     T.cur = null;
     log(X.n + ', ' + tstSay(T, x));
     if (x[4]) X.set(s, o);
+    tmRun('tested', a, T.k, o, r);
   }
   return true;
 }

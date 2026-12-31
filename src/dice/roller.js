@@ -1003,7 +1003,7 @@ function onDiceClick(a, t) {
       if (X.sh) o.shdU = 1;
       if (A.crit && rl(d.aw, 'stun')) apeAdd(o, 'stun');
       const w0 = o.w;
-      o.w = abMir(o, o.w - X.dmg);
+      o.w = abMir(o, o.w - X.dmg, X);
       o.tok = o.tok || {};
       const xs = d.aw.x || [];
       frDry(o, d.as, d.aw);
@@ -1030,7 +1030,7 @@ function onDiceClick(a, t) {
       if (R.hot && R.hot < A.h) {
         const ao = G_op('a');
         if (ao) {
-          ao.w = Math.max(0, ao.w - R.hot * 2);
+          ao.w = abMir(ao, ao.w - R.hot * 2);
           if (!ao.w) ao.inc = true;
           log(ao.name + ' suffers ' + R.hot * 2 + ' damage from Hot');
         }
@@ -1235,7 +1235,7 @@ function onDiceClick(a, t) {
           log(o.name + ' gains a Blaze token');
         }
         if (!F.dmg[s]) return;
-        o.w = abMir(o, o.w - F.dmg[s]);
+        o.w = abMir(o, o.w - F.dmg[s], F);
         if (!o.w) {
           o.inc = true;
           log(o.name + ' incapacitated in melee');
