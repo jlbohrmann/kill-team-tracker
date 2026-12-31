@@ -366,3 +366,4 @@ h4.ask{font-size:17px;margin:12px 0 4px}
 .mcs{margin:2px 0 6px;flex-wrap:wrap}.mcd{border-color:var(--ok)}.mcb .ckl{margin:6px 0}
 /* fold-out lists with an i on every row (ui/pick-list) */
 .pks{margin:8px 0;padding:8px 12px}.pks>summary{grid-template-columns:minmax(0,1fr) auto;gap:0 12px}.pks>summary .tlh{grid-area:1/1}.pks>summary b{grid-area:2/1;min-width:0}.pks>summary .tlx{grid-area:1/2/3/3}.pkl{margin-top:8px}.pkl h4{grid-column:1/-1;margin:8px 0 0}.pkl .tlw{align-items:center}.pkw{min-width:0}.fg .pks{margin:0}.tln small{display:block;font-weight:400;color:var(--mut)}
+.ofc{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}

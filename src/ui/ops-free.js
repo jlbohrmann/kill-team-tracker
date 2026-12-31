@@ -51,7 +51,7 @@ function ofCards() {
     else L.push({ k, n: 1, t: c });
   });
   if (!L.length) return '';
-  return `<details class="fold" data-k="ofc" ${OPEN.has('ofc') ? 'open' : ''}><summary>Datacards of the selection</summary>${L.map(x => `<div class="box"><h3>${x.n > 1 ? x.n + ' × ' : ''}${esc(x.t.n)}</h3>${dcBody(Object.assign({}, x.t, { lo: null }))}</div>`).join('')}</details>`;
+  return `<details class="fold" data-k="ofc" ${OPEN.has('ofc') ? 'open' : ''}><summary>Datacards of the selection</summary>${L.map(x => `<div class="ofc"><h3>${x.n > 1 ? x.n + ' × ' : ''}${esc(x.t.n)}</h3>${dcBody(Object.assign({}, x.t, { lo: null }))}</div>`).join('')}</details>`;
 }
 const ofHtml = () =>
   ofDo(() => {

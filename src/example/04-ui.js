@@ -35,7 +35,7 @@ const CSS = `#kx{position:fixed;inset:0;z-index:9999;background:#141613;color:va
 #kx .kx-sb .pl{padding:8px 10px;gap:2px 10px;background:var(--pan2,#2c302a)}#kx .kx-sb .pl .nm{font-size:18px;grid-column:1/-1}#kx .kx-sb .pl .tm{grid-column:1/-1;font-size:13px;min-height:1.3em}#kx .kx-sb .pl .big{font-size:30px}#kx .kx-sb .pl .vpb{grid-row:3;grid-column:1;text-align:left}#kx .kx-sb .pl .cpv{grid-row:3;grid-column:3}
 #kx .kx-npo{grid-column:1/-1;font-size:14px;line-height:1.35}
 #kx .kx-ops{padding:4px 14px 14px;border-top:1px solid var(--line,#3d4239)}#kx .kx-ops h3{margin:12px 0 6px;font-family:var(--hd);font-size:20px}
-#kx .ol{cursor:pointer}#kx .ols{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-height:44px;padding:4px 10px}#kx .ols>b{flex:1 1 106px;min-width:106px;font-weight:600;line-height:1.2;overflow-wrap:anywhere}#kx .ol.x>.ols{opacity:.75}#kx .ol.dead>.ols{opacity:.75;filter:grayscale(1)}#kx .ol .hpr{flex:0 0 auto;margin-left:auto}#kx .ol .hpr .hp{flex:none;width:74px;min-width:0}
+#kx .ol{cursor:pointer}#kx .ols{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-height:44px;padding:4px 10px}#kx .ols>b{flex:1 1 130px;min-width:130px;font-weight:600;line-height:1.2;overflow-wrap:anywhere}#kx .ol.x>.ols{opacity:.75}#kx .ol.dead>.ols{opacity:.75;filter:grayscale(1)}#kx .ol .hpr{flex:0 0 auto;margin-left:auto}#kx .ol .hpr .hp{flex:none;width:74px;min-width:0}
 #kx .kx-sh{font:700 12px/1 var(--hd);border:1px solid var(--line,#3d4239);border-radius:4px;padding:3px 5px;color:var(--mut,#a7a493)}
 #kx .kx-step{padding:10px 14px 14px}
 #kx .kx-step h3{margin:2px 0 8px;font-family:var(--hd);font-size:26px;line-height:1.1}

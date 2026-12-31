@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v69 (2026-12-31)
+- Artifact version: `1798702898-9ae5`
+- Artifact SHA-256: `3b4c66df63544741…`
+- Free mode of the Operatives tab, fold-out lists with an i and a short description of every mission, objective markers entered on the map count for the score, counteracting and Guard only where allowed, datacards with the selected weapons only, NPO side green on the map, example missions in the look of the tracker
+
 ## v68 (2026-12-30)
 - Artifact version: `1798636510-c570`
 - Artifact SHA-256: `9a25fbd8d2b770b8…`
