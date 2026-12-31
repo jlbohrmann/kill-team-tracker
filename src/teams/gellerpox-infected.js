@@ -101,7 +101,7 @@ addTeam('gellerpox-infected', {
   tokens: [
     { k: 'gxsy', n: 'Mutated Symptoms', t: 'It has a second Techno-Curse until the end of the Turning Point.', sym: 'C2', col: '#a8d65c', on: 'own', c: 'E', get: (s, o) => !!gxOwn(o) },
   ],
-  markers: [{ k: 'gxtc', n: 'Techno-curse Token', sh: 'Curse', t: 'Enemy operatives with this objective marker within their control range are affected by the Techno-Curse and its additional effect.', sym: 'fly', col: '#a8d65c', r: 1, ask: 1, h: 'on the objective marker that Vulgrar controls', on: s => !!((g() || {}).gxS || [])[s], info: 'ta|gellerpox-infected|gxvu|1' }],
+  markers: [{ k: 'gxtc', n: 'Techno-curse Token', sh: 'Curse', t: 'Enemy operatives with this objective marker within their control range are affected by the Techno-Curse and its additional effect.', sym: 'poison', col: '#a8d65c', r: 1, ask: 1, h: 'on the objective marker that Vulgrar controls', on: s => !!((g() || {}).gxS || [])[s], info: 'ta|gellerpox-infected|gxvu|1' }],
   MOM: {
     'Revolting Technology': { at: 'target', by: 'd', m: 's' },
     'Putrescent Demise': { at: 'inc', op: o => !GXVE.includes(o.tpl) },

@@ -140,3 +140,5 @@ function opNew(s, k, x) {
 }
 /* Small and similar rules: hook hide for operatives that are no valid target with a Conceal order in cover, except within 2" */
 const smallHide = (is, f, n) => c => (!FRM && dOp(1) && is(D().ds) && isTeamOp(dOp(1)) && f(dOp(1)) && c.tord === 'C' && c.cover !== 'none' && !c.near2 && !atkFar() && !areaOn() ? [n, 'With a Conceal order and in cover it is never a valid target (except within 2")'] : null);
+/* the shot going on is made with Blast or Torrent: no other operative can become the target */
+const isBlastNow = () => D().mode === 'shoot' && !!(rl(D().aw, 'blast') || rl(D().aw, 'tor'));
