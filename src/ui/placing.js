@@ -47,10 +47,7 @@ let PLBACK = 0; // where the page was before it moved to the map
 function plAfter(P, c) {
   render();
   const more = plDue().length || plWhich().length;
-  if (P.back && !(more && c !== 'pl-x') && innerWidth <= 980) {
-    noHold();
-    scrollTo({ top: PLBACK, behavior: 'smooth' });
-  }
+  if (P.back && PLBACK >= 0 && !(more && c !== 'pl-x')) showTool(false, PLBACK);
 }
 /* ---------- a thing on the map is tapped ---------- */
 function plSelHtml(v) {
@@ -180,9 +177,10 @@ function onPlClick(a, t) {
   const G = g(),
     v = t.dataset.v;
   if (a === 'go') {
-    if (t.closest('#step')) PLBACK = scrollY;
+    PLBACK = t.closest('#step') ? scrollY : -1;
     S.tab = 'kz';
     render();
+    showTool(true, 0);
     K.place(v, { map: 1, back: 1 });
     return;
   }
@@ -191,6 +189,7 @@ function onPlClick(a, t) {
     OPEN.add('pos');
     K.cmd('desel');
     render();
+    showTool(true, 0);
     noHold();
     document.querySelector('#kzinfo .posb').scrollIntoView({ block: 'center' });
     return;

@@ -113,7 +113,7 @@ const near = (a, b, t = 1.5) => Math.hypot(a[0] - b[0], a[1] - b[1]) < t;
     ['example 3D', '#kx-cv', () => m.evaluate(() => KTEX.open(5, 'pvp')), '#kx-ctr'],
     ['example map', '#kx-cv', () => m.click('#kx-view'), '#kx-ctr'],
   ];
-  await m.click('[data-tab="kz"]').catch(() => {});
+  await m.click('#bar [data-bar=kz]');
   const doorBox = ex => m.evaluate(ex => { const e = document.querySelector(ex ? '#kx-pop' : '#info'); return e && !e.hidden ? e.innerText : ''; }, ex);
   for (const [n, sel, go, ctr] of views.filter(v => !ONLY || v[0].startsWith(ONLY))) {
     await go();

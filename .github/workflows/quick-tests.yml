@@ -22,7 +22,6 @@ jobs:
           sparse-checkout: |
             /*
             !/versions/
-            !/2p/
           sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v4
         with:

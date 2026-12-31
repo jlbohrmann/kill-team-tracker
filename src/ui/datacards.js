@@ -36,8 +36,16 @@ const cardBtns = (s, o) =>
   (o.inc ? '' : `<button data-a="info" data-k="fx|${s}|${esc(o.id)}">Effects</button>`);
 /* large card. btn = html of the main button (Activate ..), '' for the active operative: its effects are listed below the card */
 function ffCard(s, o, btn, note) {
+  OPEN.forEach(k => k.startsWith('ff-') && OPEN.delete(k)); // the next list starts closed
   const gone = o.inc && !isLast(o);
   return `<div class="fc ${gone ? 'dead' : o.st === 'X' ? 'x' : ''}" style="--c:${col(s)}"><div class="fch">${gone ? '' : ordSym(o.order)}<b>${esc(o.name)}</b><span class="sm mut">${opState(o)}</span></div>${hpRow(s, o, 1)}<div class="fcs sm">${opStats(s, o)}${btn === '' ? '' : fxChips(s, o)}</div>${note ? `<p class="hint">${note}</p>` : ''}<div class="fca">${wBtn(s, o, -1)}${wBtn(s, o, 1)}${lvBtns(s, o)}${cardBtns(s, o)}${btn || ''}</div></div>`;
+}
+/* one line per operative that can be selected (Activate, Counteract): order, name, stats, effects, wounds. Tapping opens its buttons, one operative at a time.
+   btn = html of the main button, one = the only one in the list: already open */
+function ffLine(s, o, btn, note, one) {
+  const k = 'ff-' + s + '-' + o.id,
+    fx = fxChips(s, o);
+  return `<details class="ol ffl" name="ff-${s}" style="--c:${col(s)}" data-k="${esc(k)}" ${one || OPEN.has(k) ? 'open' : ''}><summary>${ordSym(o.order)}<b>${esc(o.name)}</b>${hpRow(s, o)}<span class="olf fcs sm">${opStats(s, o)}${fx}</span></summary><div class="olb">${note ? `<p class="hint">${note}</p>` : ''}<div class="fca">${btn || ''}${wBtn(s, o, -1)}${wBtn(s, o, 1)}${lvBtns(s, o)}${cardBtns(s, o)}</div></div></details>`;
 }
 /* one line per operative: order, name, state, tokens, health bar. Tapping opens stats and buttons,
    order, state and wounds can be changed by hand (Operatives tab) */
@@ -56,7 +64,7 @@ function renderBan() {
   const G = g(),
     el = $('ban');
   if (!el) return;
-  const on = !!G && S.view === 'game' && !tutS().on;
+  const on = !!G && S.view === 'game' && !tutS().on && !smOn();
   el.dataset.on = on ? 1 : '';
   if (on) {
     const P = s =>
@@ -69,8 +77,10 @@ function banShow() {
   const el = $('ban'),
     sc = $('score');
   if (!el) return;
-  const top = getComputedStyle($('top')).position === 'sticky' ? $('top').offsetHeight : 0,
-    show = !!el.dataset.on && sc.getBoundingClientRect().bottom < top + 8;
+  /* a tool on the phone: the line takes the place of the header */
+  const tool = TOOL && narrow(),
+    top = !tool && getComputedStyle($('top')).position === 'sticky' ? $('top').offsetHeight : 0,
+    show = !!el.dataset.on && (tool || sc.getBoundingClientRect().bottom < top + 8);
   el.style.top = top + 'px';
   el.hidden = !show;
   document.body.classList.toggle('ban-on', show);

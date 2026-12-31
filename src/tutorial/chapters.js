@@ -19,7 +19,7 @@ const TUTM = {
       'pv0',
       'Basics',
       "What it's about",
-      `<p>In <b>Joint Ops</b> from the Core Book you don't play against each other, but alone or together against <b>NPOs</b> (non-player operatives). Nobody at the table controls them: their behaviour is on their datacard, and you make every open decision according to the <b>threat principle</b>, i.e. in the way that is worst for you.</p><p>If several of you play, you are still <b>one</b> player: there is only one set of CP and equipment, which you share.</p><p>Joint Ops is meant as an introduction: for new players learning with help, and for solo games without an opponent. The Joint Ops from the Nemesis Dossier offer more of a challenge.</p><p>How the tracker helps: the current step with a checklist is shown in the step card (next to the tools on a wide screen, above them on a phone). For every NPO activation it shows which order and which action the NPO selects.</p>`,
+      `<p>In <b>Joint Ops</b> from the Core Book you don't play against each other, but alone or together against <b>NPOs</b> (non-player operatives). Nobody at the table controls them: their behaviour is on their datacard, and you make every open decision according to the <b>threat principle</b>, i.e. in the way that is worst for you.</p><p>If several of you play, you are still <b>one</b> player and share CP and equipment.</p><p>It suits new players and solo games. The Joint Ops from the Nemesis Dossier are harder.</p><p>The tracker leads you through every step and shows which order and which action each NPO selects.</p>`,
     ),
     { k: 'flow', s: 'Basics', h: 'Game sequence at a glance', fb: () => flowPve() },
     TT(
@@ -270,7 +270,7 @@ const TUTM = {
       'nv-adv',
       'Special missions',
       'Adversary Ops: Ambull and Archivist',
-      `<p>The third party always activates after the second player has activated and before the first player's turn again, via its own card deck.</p><p>Its target is the closest suitable player operative. It is controlled by the <b>opponent</b> of the player that target belongs to; they must make it attack as best they can.</p><h3>Decaying Generatorium</h3><p>The Ambull and Borewyrms arrive via the intruder deck, including after each mission action. Siphon Power scores 1VP (no more than 2 per TP), incapacitating the Ambull 2VP, carried Borewyrm markers 1VP each. An operative with an objective marker within control range cannot re-roll dice.</p><h3>Negotiation</h3><p>The Archivist appears in TP 2. When he would activate, each player bids negotiation points in secret. Whoever bids more controls him for this activation. Points are gained at the end of each TP, per infocore under enemy control. At the end each controlled infocore scores 1VP, incapacitating the Archivist 1VP.</p>`,
+      `<p>The third party always activates after the second player has activated and before the first player's turn again, via its own card deck.</p><p>Its target is the closest suitable player operative. The <b>opponent</b> of that operative's player controls it and must make it attack as best they can.</p><h3>Decaying Generatorium</h3><p>The Ambull and Borewyrms arrive via the intruder deck, including after each mission action. Siphon Power scores 1VP (no more than 2 per TP), incapacitating the Ambull 2VP, carried Borewyrm markers 1VP each. An operative with an objective marker within control range cannot re-roll dice.</p><h3>Negotiation</h3><p>The Archivist appears in TP 2. When he would activate, each player bids negotiation points in secret. Whoever bids more controls him for this activation. Points are gained at the end of each TP, per infocore under enemy control. At the end each controlled infocore scores 1VP, incapacitating the Archivist 1VP.</p>`,
     ),
     TT(
       'nv-score',
@@ -492,10 +492,12 @@ function resetAll() {
   S = defS();
   LIB = {};
   FAVS = [];
+  GLOG = [];
   try {
     localStorage.removeItem(SK);
     localStorage.removeItem(LK);
     localStorage.removeItem(FK);
+    localStorage.removeItem(GK);
   } catch (e) {}
   OPEN.clear();
   save();
@@ -507,27 +509,19 @@ const toTop = () => {
 function doTop() {
   if (!WANT_TOP) return;
   WANT_TOP = false;
+  if (TOOL && narrow()) showTool(false, 0);
   noHold();
   const ae = document.activeElement;
   if (ae && ae !== document.body && ae.blur) ae.blur();
   window.scrollTo(0, 0);
   requestAnimationFrame(() => window.scrollTo(0, 0));
 }
-function upBtn() {
-  const b = $('b-up');
-  if (!b) return;
-  const el = S.view === 'setup' || !g() ? $('setup') : $('step');
-  const show = innerWidth <= 980 && !tutS().on && el && !el.hidden && el.getBoundingClientRect().top < -160;
-  b.hidden = !show;
-  b.textContent = el && el.id === 'step' ? '↑ To the sequence' : '↑ Back to top';
-}
-/* the “up” button and the status line: once per picture, after the page was put back in its place (ui/hold): each measuring costs a new layout */
+/* the status line: once per picture, after the page was put back in its place (ui/hold): each measuring costs a new layout */
 let UPS = 0;
 const upSoon = () => {
   if (!UPS)
     UPS = requestAnimationFrame(() => {
       UPS = 0;
-      upBtn();
       banShow();
     });
 };
@@ -660,7 +654,7 @@ const TUT = [
   {
     s: 'Basics',
     h: "What it's about",
-    b: '<p>Kill Team is a skirmish game for two players. Each player commands a small squad, the <b>kill team</b>, whose models are called <b>operatives</b>. It is played on a <b>killzone</b> of 30" × 22" with lots of terrain.</p><p>A game lasts <b>four Turning Points (TP)</b>. Mission objectives and incapacitated enemy operatives score <b>victory points (VP)</b>. The player with more VP at the end wins.</p><p><b>How the tracker helps:</b></p><ul><li>The step card always shows the current step with a checklist. <b>Next</b> takes you to the next one.</li><li>The tool tabs sit next to it on a wide screen and below it on a phone: 3D killzone, operatives with wounds, dice, scoring, ploys and rules.</li><li>At the top you see the TP and phase, below them both players\' VP and CP. <b>Undo</b> reverts any number of steps, <b>Redo</b> repeats up to 15.</li></ul><p class="tt-tip">You can open and close this tutorial at any time: open it in the <b>Menu</b> at the top, close it with “Close”. A game in progress is kept.</p>',
+    b: '<p>Kill Team is a skirmish game for two players. Each player commands a small squad, the <b>kill team</b>, whose models are called <b>operatives</b>. It is played on a <b>killzone</b> of 30" × 22" with lots of terrain.</p><p>A game lasts <b>four Turning Points (TP)</b>. Mission objectives and incapacitated enemy operatives score <b>victory points (VP)</b>. The player with more VP at the end wins.</p><p><b>How the tracker helps:</b></p><ul><li>It leads you through every step. <b>Next</b> takes you to the next one.</li><li>Map, operatives, dice, scoring, ploys and rules are always one tap away: in the bar at the bottom of a phone, beside the game on a wide screen.</li><li><b>Undo</b> at the top takes back any number of steps.</li></ul><p class="tt-tip">This tutorial is in the <b>Menu</b>. A game in progress is kept.</p>',
     a: [],
   },
   { s: 'Basics', h: 'Game sequence at a glance', b: '', a: [], f: 'flow' },
@@ -728,7 +722,7 @@ const TUT = [
   {
     s: 'A Turning Point',
     h: 'Sequence of a Turning Point',
-    b: '<p>Each TP has two phases, always in this order:</p><ol class="flow"><li><b>Strategy phase</b>: Initiative, Ready, Gambits</li><li><b>Firefight phase</b>: alternate activating operatives until all are activated</li><li>Then score and start the next TP</li></ol><p>The battle ends after the fourth TP.</p><p class="tt-tip">The bar in the header at the top shows which TP you are in.</p>',
+    b: '<p>Each TP has two phases, always in this order:</p><ol class="flow"><li><b>Strategy phase</b>: Initiative, Ready, Gambits</li><li><b>Firefight phase</b>: alternate activating operatives until all are activated</li><li>Then score and start the next TP</li></ol><p>The battle ends after the fourth TP.</p><p class="tt-tip">The TP is always shown at the top.</p>',
     a: [],
   },
   {
@@ -766,7 +760,7 @@ const TUT = [
   {
     s: 'A Turning Point',
     h: 'Shooting',
-    b: '<ol class="flow"><li><b>Select a weapon</b> and take as many dice as its Atk stat.</li><li><b>Select a valid target</b>: an Engage target must be visible, a Conceal target visible and not in cover. No friendly operative can be within its control range.</li><li><b>Attack dice</b>: each roll equal to or above the Hit stat is a success, each 6 is critical, each 1 fails.</li><li><b>Defence</b>: the defender rolls 3 dice against their Save. If the target is in cover, they retain one of them as a normal success without rolling it (cover save).</li><li><b>Blocking</b>: one normal save blocks one normal success, two normal saves block one critical success, one critical save blocks any.</li><li><b>Damage</b>: each unblocked success inflicts the weapon\'s normal or critical damage.</li></ol><p>A target is <b>in cover</b> if intervening terrain is within its control range, unless the shooter is within 2". It is <b>obscured</b> behind Heavy terrain that is more than 1" from both: the attacker then loses one success and critical successes count only as normal successes.</p><p class="tt-tip">The Dice tab calculates all of this, including cover, obscured, Vantage and weapon rules. Try it with the example.</p>',
+    b: '<ol class="flow"><li><b>Select a weapon</b> and take as many dice as its Atk stat.</li><li><b>Select a valid target</b>: an Engage target must be visible, a Conceal target visible and not in cover. No friendly operative can be within its control range.</li><li><b>Attack dice</b>: each roll equal to or above the Hit stat is a success, each 6 is critical, each 1 fails.</li><li><b>Defence</b>: the defender rolls 3 dice against their Save. If the target is in cover, they retain one of them as a normal success without rolling it (cover save).</li><li><b>Blocking</b>: one normal save blocks one normal success, two normal saves block one critical success, one critical save blocks any.</li><li><b>Damage</b>: each unblocked success inflicts the weapon\'s normal or critical damage.</li></ol><p>A target is <b>in cover</b> if intervening terrain is within its control range, unless the shooter is within 2". It is <b>obscured</b> behind Heavy terrain that is more than 1" from both: the attacker then loses one success and critical successes count only as normal successes.</p><p class="tt-tip">In a game, <b>Shoot</b> leads you through all of this and calculates it. The Dice tab does the same without a game. Try it with the example.</p>',
     a: [['Example: roll a shot', 'demo', 'shoot']],
   },
   {
@@ -796,7 +790,7 @@ const TUT = [
   {
     s: 'A Turning Point',
     h: 'Damage and incapacitation',
-    b: '<ul><li>Damage removes wounds.</li><li>Below half its starting wounds, the operative is <b>injured</b>: −2" Move, Hit worsened by 1.</li><li>At 0 wounds it is <b>incapacitated</b> and removed after the current action.</li><li>Incapacitated enemy operatives count for the Kill Op.</li></ul><p class="tt-tip">Tap −1 or +1 on a datacard in the Firefight step or in the Operatives tab to change its wounds. After a dice result you can apply the damage with one tap.</p>',
+    b: '<ul><li>Damage removes wounds.</li><li>Below half its starting wounds, the operative is <b>injured</b>: −2" Move, Hit worsened by 1.</li><li>At 0 wounds it is <b>incapacitated</b> and removed after the current action.</li><li>Incapacitated enemy operatives count for the Kill Op.</li></ul><p class="tt-tip">The tracker deducts the damage of its attacks. Tap − or + at an operative to change its wounds by hand.</p>',
     a: [['Operatives tab', 'tab', 'ops']],
   },
   {

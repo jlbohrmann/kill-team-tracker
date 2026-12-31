@@ -31,7 +31,7 @@ const cfg = (mode, x) => ({
     await p.route(/^https?:/, r => r.abort());
     p.on('pageerror', e => errs.push(e.message));
     await p.addInitScript(s => { if (!localStorage.getItem('kt-tracker-v1')) localStorage.setItem('kt-tracker-v1', JSON.stringify(s)); }, { v: 1, view: 'setup', tab: 'kz', cfg: c, g: null, hist: [], tut: { on: false, i: 0, ex: false } });
-    await p.goto('file://' + TMP);
+    await p.goto('file://' + TMP); await require('./both.cjs')(p);
     p.k = async (s, i = 0) => { const l = p.locator(s).nth(i); if (!(await l.count())) throw Error('not found: ' + s); await l.evaluate(e => { if (e.disabled) throw Error('disabled: ' + e.outerHTML.slice(0, 160)); e.click(); });
       /* the kill teams are given: both players have confirmed them */
       if (s === '[data-a=start]') await p.evaluate(() => window.__ev('S.cfg.ok = [true, true]; render()')); };
@@ -175,7 +175,7 @@ const cfg = (mode, x) => ({
   await p.k('#info .ix'); await p.k('[data-a=next]');
   /* firefight */
   ok(!/Enter wounds/.test(await p.locator('#step').innerText()), 'no Enter wounds field');
-  ok((await p.locator('#step .hp').count()) === (await p.locator('#step .fc').count()) && (await p.locator('#step .fc').count()) === (await p.g()).ops[0].filter(o => o.st === 'R').length && !(await p.has('#step .ol')), 'ready operatives as cards with health bar, no list of the others below');
+  ok((await p.locator('#step .hp').count()) === (await p.locator('#step .ffl').count()) && (await p.locator('#step .ffl').count()) === (await p.g()).ops[0].filter(o => o.st === 'R').length && !(await p.has('#step .ol:not(.ffl)')), 'ready operatives as lines with health bar, no list of the others below');
   await p.shot('pick', '#step');
   await p.k('#step [data-a=act][data-id=a1]'); await p.k('#step [data-a=unact]');
   ok((await p.g()).act === null && (await p.g()).ops[0][0].st === 'R', 'activation can be cancelled');
@@ -308,7 +308,7 @@ const cfg = (mode, x) => ({
   await p.k('[data-a=next]'); await p.shot('m-pick');
   await p.k('#step [data-a=act]');
   await p.ord('E'); await p.cr(0); ok(!(await p.has('#step .react')), 'NPO active: no reaction before it does something');
-  if (await p.has(p.act('sht'))) { await p.k(p.act('sht')); await p.k('#step [data-a=at-tg]'); await p.k('#step [data-a=at-next]'); } else { await p.cr(1); await p.k(p.act('fgt')); await p.k('#step [data-a=at-tg]'); await p.k('#step [data-a=at-next]'); }
+  if (await p.has(p.act('sht'))) { await p.k(p.act('sht')); await p.k('#step [data-a=at-tg]'); await p.k('#step .cvq [data-v=none]'); await p.k('#step [data-a=at-next]'); } else { await p.cr(1); await p.k(p.act('fgt')); await p.k('#step [data-a=at-tg]'); await p.k('#step [data-a=at-next]'); }
   ok(await p.has('#step #atk .die'), 'the attack of the NPO is resolved in the step');
   await p.evaluate(() => document.querySelector('#atk').scrollIntoView({ block: 'center' })); await p.waitForTimeout(150);
   ok(!(await p.locator('#ban').evaluate(e => e.hidden)), 'status line visible after scrolling');
@@ -407,7 +407,7 @@ const cfg = (mode, x) => ({
   ok(await p.ev(() => { const o = g().ops[0][0], a = moveNow(0, o, 5), b = moveNow(0, o, 7); return a === 4 && b === 5; }), 'injured Move is never below 4"');
   await p.k('#step [data-a=act][data-id=a1]');
   ok(!(await p.has('.fxb .fxtot')) && (await p.locator('.fxb .fxl').count()) >= 5, 'overview is shown in the activation'); await p.shot('fx-act', '#step');
-  await p.k('#step .fc [data-k^="fx|"]'); ok(await p.has('#info .fxtot'), 'totals are behind the Effects button'); await p.k('#info [data-a="f:ape"][data-k=stun]'); ok(!(await p.g()).ops[0][0].ape.stun, 'APL button removes the effect'); await p.k('#info [data-a="f:ape"][data-k=stun]');
+  await p.k('#step :is(.fc,.ffl) [data-k^="fx|"]'); ok(await p.has('#info .fxtot'), 'totals are behind the Effects button'); await p.k('#info [data-a="f:ape"][data-k=stun]'); ok(!(await p.g()).ops[0][0].ape.stun, 'APL button removes the effect'); await p.k('#info [data-a="f:ape"][data-k=stun]');
   ok((await p.g()).ops[0][0].ape.stun.a === 1, 'and sets it again'); await p.k('#info .ix');
   await p.k('#step [data-a=unact]'); ok(!((await p.g()).pend || []).length, 'cancelled activation takes its question back'); ok((await p.g()).ops[0][0].ape.sgr.a === undefined, 'cancelled activation keeps the APL change');
   await p.k('#step [data-a=act][data-id=a1]'); await p.k('#step [data-a="f:pendx"]'); ok(!(await p.has('#step [data-a=unact]')), 'an answered question cannot be asked again by cancelling'); await p.ord('E'); await p.cr(0); await p.k('#step [data-a=endact]'); await p.k('#step [data-a=endact]');

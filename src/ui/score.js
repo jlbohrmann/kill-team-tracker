@@ -23,6 +23,8 @@ function renderTop() {
   $('tps').title = G && (nem() || cpve()) ? 'Turning Points: ' + nMaxTxt() : 'Turning Points: of 4';
   $('phase').textContent = tutS().on
     ? 'Tutorial'
+    : smOn()
+      ? 'Simple score'
     : !G || S.view === 'setup'
       ? 'Setup'
       : G.over
@@ -32,10 +34,11 @@ function renderTop() {
           : G.step === 'endtp'
             ? 'End of TP ' + G.tp
             : 'TP ' + G.tp + ' · ' + PHN[G.step];
-  $('b-undo').disabled = !S.hist.length || S.view !== 'game';
-  $('b-redo').disabled = !(S.redo || []).length || S.view !== 'game';
+  $('b-undo').disabled = !S.hist.length || S.view !== 'game' || smOn();
+  $('b-redo').disabled = !(S.redo || []).length || S.view !== 'game' || smOn();
   $('b-setup').textContent = S.view === 'game' ? 'Setup' : 'Go to game';
   $('b-setup').disabled = S.view === 'setup' && !G;
+  if (smOn()) $('b-setup').disabled = false, ($('b-setup').textContent = G ? 'Go to game' : 'Setup');
 }
 function renderScore() {
   const G = g();

@@ -13,13 +13,16 @@ fs.writeFileSync(TMP, page0.replace(HOOK, () => 'window.__ev = s => eval(s);\n' 
 /* runs in the page: one tap */
 async function tap(i) {
   const wait = ms => new Promise(r => setTimeout(r, ms)), step = () => window.__ev("g() ? g().step + g().tp : 'setup'");
-  const key = e => JSON.stringify([e.tagName, { ...e.dataset }, e.closest('#step,#setup,#side').id]);
-  const can = [...document.querySelectorAll('#step button,#setup button,#p-ops button,#p-ploy button,#p-dice button')].filter(e => e.dataset.a && !e.disabled && e.checkVisibility()
+  const key = e => JSON.stringify([e.tagName, { ...e.dataset }, e.closest('#step,#setup,#side').id, e.tagName === 'SUMMARY' && e.parentElement.dataset.k]);
+  /* every third tap in one of the tools (bar at the bottom) */
+  const tool = t => { if (t) window.__ev(`S.tab = '${t}'; renderTab()`); window.__ev(`showTool(${!!t})`); };
+  tool(i % 3 === 1 ? ['ops', 'ploy', 'dice'][i % 9 / 3 | 0] : '');
+  const can = [...document.querySelectorAll('#step .ffl>summary,#step button,#setup button,#p-ops button,#p-ploy button,#p-dice button')].filter(e => (e.dataset.a || e.tagName === 'SUMMARY') && !e.disabled && e.checkVisibility()
     /* these move the page on purpose, or leave the game */
     && !/^(info|resetall|tut|undo|redo|tosetup|totop|back|rematch|newgame|rad|ss-(?!dz)|pl-|at-hand)/.test(e.dataset.a));
   const go = can.filter(e => /^(next|start)$/.test(e.dataset.a)), rest = can.filter(e => !go.includes(e)), L = (i % 3 === 0 && go.length) || !rest.length ? go : rest;
   if (!L.length) return null;
-  const e = L[Math.floor(Math.random() * L.length)], a = e.dataset.a, k = key(e);
+  const e = L[Math.floor(Math.random() * L.length)], a = e.dataset.a || 'line', k = key(e);
   e.scrollIntoView({ block: 'center' });
   await wait(20);
   const top = e.getBoundingClientRect().top, y = scrollY, st = step();
@@ -28,7 +31,7 @@ async function tap(i) {
   /* hold.js puts the page back in the next animation frame, before anything is painted; on a busy computer that frame can come later than the 60 ms */
   await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
   if (st !== step() || go.includes(e)) return { a, st, ok: 1 };
-  const f = e.isConnected && e.checkVisibility() ? e : [...document.querySelectorAll('#step button,#setup button,#side button')].find(x => key(x) === k && x.checkVisibility()), s = document.querySelector('#step').getBoundingClientRect();
+  const f = e.isConnected && e.checkVisibility() ? e : [...document.querySelectorAll('#step .ffl>summary,#step button,#setup button,#side button')].find(x => key(x) === k && x.checkVisibility()), s = document.querySelector('#step').getBoundingClientRect();
   const d = Math.round(f ? f.getBoundingClientRect().top - top : scrollY - y);
   return { a, st, d, ok: f ? Math.abs(d) <= 2 : Math.abs(d) <= 121 || Math.abs(s.top - 56) < 3, gone: !f };
 }
@@ -44,7 +47,7 @@ async function tap(i) {
     await p.evaluate(m => { let s = 7; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647; window.__ev(`Object.assign(S.cfg, { mode: '${m}', pack: 'ao26', crit: 'Secure' }); S.tab = 'rules';
       S.cfg.p.forEach((q, i) => { setTeam(i, ['angel-of-death', 'plague-marines'][i]); Object.assign(q, { ct1: 'Hardy', ct2: 'Mobile', ctv: 'Dueller', tac: '__c', tacCustom: 'T', roster: TD[q.team].ops.slice(0, 6).map(o => ({ id: uid(), name: o.n, w: o.w, apl: o.apl, tpl: o.k })) }); });
       if (cpve()) S.cfg.npo = [{ id: 'n1', card: 'tb', name: 'Brawler' }, { id: 'n2', card: 'tm', name: 'Marksman' }]; if (nem()) S.cfg.nnpo = [{ k: 'guardian' }, { k: 'guardian' }]; render()`); }, mode);
-    for (let i = 0; i < TAPS; i++) { const r = await p.evaluate(tap, i); if (!r) break; n++; if (!r.ok) bad.push(`${mode} ${r.st} [${r.a}]: ${r.gone ? 'the page' : 'the tapped control'} moved by ${r.d} px`); }
+    for (let i = 0; i < TAPS; i++) { const r = await p.evaluate(tap, i); if (!r) continue; n++; if (!r.ok) bad.push(`${mode} ${r.st} [${r.a}]: ${r.gone ? 'the page' : 'the tapped control'} moved by ${r.d} px`); }
   }));
   await br.close();
   if (bad.length || errs.length || n < TAPS * 2) { console.log(`FAILED ${bad.length} of ${n} taps\n` + [...new Set(bad)].concat(errs).map(x => '- ' + x).join('\n')); process.exit(1); }

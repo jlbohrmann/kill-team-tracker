@@ -386,13 +386,11 @@ addTeam('scout-squad', {
       const q = (G.scA = G.scA || [{}, {}]);
       if (q[a.s].tp !== G.tp) q[a.s] = { tp: G.tp, id: o.id };
     },
-    foe: (a, o) =>
-      justMoved(a)
-        ? foeSides(a.s, a.ctrl)
+    trap: (a, o) =>
+      foeSides(a.s, a.ctrl)
             .filter(s => s < 2 && scTrap(s))
             .map(s => `<div class="row nwr" style="margin:8px 0"><button data-a="f:sctrap" data-s="${s}">Booby Trap of ${esc(pname(s))} within control range of ${esc(o.name)}</button>${ib('kw|btrap', 'Booby Trap explain')}</div>`)
-            .join('')
-        : '',
+            .join(''),
     click: (k, t) => scClick(k, t),
   },
 });

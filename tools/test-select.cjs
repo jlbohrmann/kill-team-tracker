@@ -17,7 +17,7 @@ const bad = [], errs = [], ok = (c, t) => { n++; if (!c) throw Error(t); }, same
   p.setDefaultTimeout(5000);
   await p.route(/^https?:/, r => r.abort());
   p.on('pageerror', e => errs.push(e.message));
-  await p.goto('file://' + APP);
+  await p.goto('file://' + APP); await require('./both.cjs')(p);
   const ev = s => p.evaluate(s => window.__ev(s), s), shot = async (t, sel) => SHOTS && (sel ? p.locator(sel).first() : p).screenshot({ path: path.join(SHOTS, t + '.png') });
   const setup = (x = '') => ev(`(() => { hideInfo(); OPEN.clear(); S = defS(); Object.assign(S.cfg, { mode: 'pvp', pack: 'ao26' }); ${x}; startGame(); enter('pre-select'); S.view = 'setup'; S.stab = 'p0'; SS_OPEN = 0; render(); })()`);
   const team = k => setup(`setTeam(0, '${k}'); S.cfg.p[0].roster = []`), add = k => p.click(`#setup [data-a=radt][data-k=${k}]:not([data-d])`);

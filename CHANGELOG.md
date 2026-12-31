@@ -2,6 +2,11 @@
 
 Newest first. Each version is archived in versions/vN/ and its commit message starts with "vN:".
 
+## v74 (2026-12-31)
+- Artifact version: `1798724130-0979`
+- Artifact SHA-256: `e198ea5a215d0fb3…`
+- Phone: fixed bar at the bottom, one line per operative in the Firefight phase, solid red only for the main button. Menu: simple score, match log, screen stays on during a game. The guided Shoot action asks about cover before the dice; after a move the app asks about Mines and similar markers. Labels on the maps of the example missions no longer cover each other. Shorter tutorial. The two-device version is archived.
+
 ## v73 (2026-12-31)
 - Artifact version: `1798720339-47fa`
 - Artifact SHA-256: `c2c02f29890248b8…`

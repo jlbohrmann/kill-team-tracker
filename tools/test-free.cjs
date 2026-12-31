@@ -19,7 +19,7 @@ const bad = [], ok = (c, m) => { n++; if (!c) bad.push(m); };
     const p = await (await br.newContext(vp || { viewport: { width: 1200, height: 900 } })).newPage();
     await p.route(/^https?:/, r => r.abort());
     p.on('pageerror', e => errs.push(e.message));
-    await p.goto('file://' + TMP);
+    await p.goto('file://' + TMP); await require('./both.cjs')(p);
     p.ev = (f, a) => p.evaluate(([s, a]) => window.__ev('(' + s + ')')(a), [String(f), a]);
     return p;
   };
@@ -65,6 +65,7 @@ const bad = [], ok = (c, m) => { n++; if (!c) bad.push(m); };
         await game(p2, ['angel-of-death', 'plague-marines']);
         await p2.click('[data-a="fm:on"][data-v="1"]');
       }
+      const cdp = await p2.context().newCDPSession(p2);
       for (let j; (j = jobs.shift()); ) {
         const [mode, t, side] = j;
         const r = await p2.ev(([mode, t, side]) => {
@@ -123,6 +124,7 @@ const bad = [], ok = (c, m) => { n++; if (!c) bad.push(m); };
           return [out, cat.length];
         }, [mode, t, side]);
         n += r[1] * 6;
+        await cdp.send('HeapProfiler.collectGarbage'); // the browser keeps thousands of old drawings otherwise and runs out of memory
         bad.push(...r[0]);
       }
   }));

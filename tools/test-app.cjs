@@ -17,7 +17,7 @@ const ok = (c, t) => { n++; if (!c) throw Error(t); }, same = (a, b, t) => ok(JS
   const p = await br.newPage({ viewport: { width: 393, height: 852 }, deviceScaleFactor: SHOTS ? 2 : 1, hasTouch: true, isMobile: true, acceptDownloads: true });
   await p.route(/^https?:/, r => r.abort());
   p.on('pageerror', e => errs.push(e.message));
-  await p.goto('file://' + APP);
+  await p.goto('file://' + APP); await require('./both.cjs')(p);
   const ev = s => p.evaluate(s => window.__ev(s), s), shot = async (t, sel) => SHOTS && (sel ? p.locator(sel).first() : p).screenshot({ path: path.join(SHOTS, t + '.png') });
   const game = (mode, x = '') => ev(`(() => { S.cfg.mode = '${mode}'; S.cfg.pack = 'ao25'; S.cfg.crit = 'Secure'; S.cfg.layout = 'ao25-volkus-1'; ${x}
     S.cfg.p.forEach((q, i) => { setTeam(i, ['angel-of-death', 'goremonger'][i]); q.ct1 = 'Hardy'; q.ct2 = 'Mobile'; q.roster = TD[q.team].ops.slice(0, 6).map(o => ({ id: uid(), name: o.n, w: o.w, apl: o.apl, tpl: o.k })); });
@@ -225,10 +225,44 @@ const ok = (c, t) => { n++; if (!c) throw Error(t); }, same = (a, b, t) => ok(JS
   ok(await ev(`!!(document.querySelector('#step [data-k=crit]').compareDocumentPosition(document.querySelector('#step .ck')) & 4)`), 'Crit Op below the check boxes');
   ok(await p.locator('#score .scn').count(), 'start CP not explained'); await ev(`enter('pre-select'); render()`); ok(!(await p.locator('#score .scn').count()), 'start CP explained twice');
   /* ---- keyboard: tabs with the arrows, a line of the checklist with Space, the focus stays there ---- */
+  await p.setViewportSize({ width: 1200, height: 852 });
   await p.focus('.tabs [data-tab=ops]'); await p.keyboard.press('ArrowRight');
   ok((await ev('S.tab')) === 'dice' && (await p.getAttribute('.tabs [data-tab=dice]', 'aria-selected')) === 'true' && (await p.locator('.tabs [aria-selected=true]').count()) === 1, 'arrow key does not change the tab');
+  await p.setViewportSize({ width: 393, height: 852 });
   await ev(`enter('pre-deploy'); render()`); await p.focus('#step .ck li:nth-child(2)'); await p.keyboard.press('Space'); await p.waitForTimeout(80);
   ok(await p.evaluate(() => { const l = document.querySelector('#step .ck li:nth-child(2)'); return l.getAttribute('aria-checked') === 'true' && document.activeElement === l; }), 'Space does not tick a line of the checklist, or the focus is lost');
+  /* ---- bar at the bottom of the phone: game or tool, each where it was left ---- */
+  {
+    const q = await br.newPage({ viewport: { width: 393, height: 852 }, hasTouch: true, isMobile: true }); q.on('pageerror', e => errs.push(e.message)); await q.goto('file://' + APP);
+    const at = () => q.evaluate(() => [...document.querySelectorAll('#left,#side')].filter(e => e.checkVisibility()).map(e => e.id).join() + '|' + (document.querySelector('#bar .on') || {}).textContent + '|' + document.querySelector('#ban').hidden), bar = k => q.click(`#bar [data-bar="${k}"]`);
+    ok((await at()) === 'left|Game|true', 'bar at the start: ' + (await at())); await bar('dice'); ok(/^side\|Dice/.test(await at()), 'bar does not open the dice');
+    await bar(''); ok(/^left\|Game/.test(await at()), 'bar does not lead back to the game');
+    await q.evaluate(() => scrollTo(0, 300)); const y = await q.evaluate(() => scrollY); await bar('rules'); ok((await q.evaluate(() => scrollY)) === 0, 'a tool does not start at its top'); await bar('');
+    ok(y > 0 && (await q.evaluate(() => scrollY)) === y, 'the game is not where it was left'); await q.setViewportSize({ width: 1200, height: 852 }); ok(await q.isHidden('#bar') && (await q.isVisible('#side')) && (await q.isVisible('#left')), 'wide screen shows the bar, or not both columns'); await q.close();
+  }
+  /* ---- simple score, match log, screen stays on ---- */
+  {
+    const q = await br.newPage({ viewport: { width: 393, height: 852 }, hasTouch: true, isMobile: true }); q.on('pageerror', e => errs.push(e.message)); await q.route(/^https?:/, r => r.abort());
+    await q.addInitScript(() => Object.defineProperty(navigator, 'wakeLock', { value: { request: async () => { window.WK = (window.WK || 0) + 1; const l = new EventTarget(); l.release = async () => { window.WK--; l.dispatchEvent(new Event('release')); }; return l; } } }));
+    await q.goto('file://' + APP);
+    const qe = s => q.evaluate(s => window.__ev(s), s), wk = async () => { await q.waitForTimeout(60); return q.evaluate(() => window.WK || 0); }, menu = async sel => { await q.click('#appmenu summary'); await q.click(sel); };
+    await q.click('#top h1'); ok((await wk()) === 0, 'the screen is kept on without a game');
+    await menu('#mn-sim'); ok(await q.isVisible('#sim') && (await wk()) === 1, 'simple score: not open, or the screen may go off');
+    await q.fill('[data-smf=n][data-i="0"]', 'Anna'); await q.selectOption('[data-smf=t][data-i="0"]', 'kommandos'); await q.click('[data-sm=tp][data-i="1"]');
+    for (let j = 0; j < 7; j++) if (await q.isEnabled('[data-sm=n][data-i="0"][data-k=c][data-d="1"]')) await q.click('[data-sm=n][data-i="0"][data-k=c][data-d="1"]');
+    await q.selectOption('[data-smf=pr][data-i="0"]', 'c');
+    same(await qe('[S.sim.tp, S.sim.p[0].c, smTotal(S.sim.p[0]), S.sim.p[0].cp, S.sim.p[1].cp]'), [2, 6, 9, 5, 4], 'simple score: 6VP at most, half of the Primary Op, CP of the next Turning Point');
+    await q.reload(); ok(await q.isVisible('#sim') && (await q.inputValue('[data-smf=n][data-i="0"]')) === 'Anna', 'simple score lost after loading the page again');
+    await q.click('[data-sm=end]'); ok(/Anna wins/.test(await q.innerText('#info')) && /Kommandos/.test(await q.innerText('#info')), 'simple score not in the match log'); await q.click('#info .ix');
+    ok(!(await q.isVisible('#sim')), 'simple score still open after the end');
+    /* a guided game: entered when it is over, corrected with it, taken back with Undo */
+    await qe(`(() => { S.cfg.mode = 'pvp'; S.cfg.p.forEach((q, i) => { setTeam(i, ['angel-of-death', 'goremonger'][i]); q.roster = TD[q.team].ops.slice(0, 6).map(o => ({ id: uid(), name: o.n, w: o.w, apl: o.apl, tpl: o.k })); }); startGame(); const G = g(); G.init = 0; G.dz = [0, 1]; G.tp = 4; enter('endtp'); render(); })()`);
+    ok((await qe('GLOG.length')) === 1, 'a running game is in the log'); await q.click('#top h1'); ok((await wk()) === 1, 'the screen may go off during a game');
+    await qe(`push(); g().over = true; save(); render()`); ok((await qe('GLOG.length')) === 2 && (await qe('GLOG[0].ov')), 'a finished game is not in the log'); await q.click('#top h1'); ok((await wk()) === 0, 'the screen stays on after the game');
+    await q.click('#b-undo'); ok((await qe('GLOG.length')) === 1, 'the end was taken back, the entry stays');
+    await menu('#appmenu [data-gl=open]'); const del = '#info [data-gl]:not([data-gl=open])'; await q.click(del); ok((await qe('GLOG.length')) === 1, 'deleted without asking'); await q.click(del); ok((await qe('GLOG.length')) === 0, 'entry not deleted');
+    await q.click('#info .ix'); await q.click('#appmenu summary'); await q.uncheck('#mn-wake'); ok((await wk()) === 0, 'the screen is kept on although it is switched off'); await q.close();
+  }
   /* ---- a full or blocked storage: a message until it works again ---- */
   ok(await p.isHidden('#nosave'), 'message about the storage without a reason');
   await p.evaluate(() => { Storage.prototype.setItem0 = Storage.prototype.setItem; Storage.prototype.setItem = () => { throw new DOMException('full', 'QuotaExceededError'); }; }); await ev('save()');

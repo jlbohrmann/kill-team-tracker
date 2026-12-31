@@ -20,7 +20,7 @@ const atkFar = () => {
   return !!(t && t.k === 'sht' && t.more && rl(D().aw, 'blast'));
 };
 /* nothing is known about the target yet */
-const CONDNEW = { cover: 'none', obs: false, van: 0, near2: false, vimp: 'extra', stl: 'extra', strg: false, ausp: false, smk: '', mq: '' };
+const CONDNEW = { cover: 'none', obs: false, van: 0, near2: false, vimp: 'extra', stl: 'extra', strg: false, ausp: false, smk: '', mq: '', cq: 0 };
 /* starts neutral: nothing is left over from the attack before */
 function atkStart(k, only) {
   const G = g(),
@@ -120,6 +120,7 @@ function atkWhy() {
     w = x && wpNo(g().act, d.as, dOp(0), x);
   if (w) return d.aw.n + ': ' + w + '.';
   if (hook1('aimWhy')) return hook1('aimWhy');
+  if (d.mode === 'shoot' && !g().act.atk.swap && !atkFar() && !areaOn() && cvDue()) return 'Is the target in cover?';
   if (d.mode === 'shoot' && !g().act.atk.swap && !atkFar()) {
     const P = defPlan({ crit: false });
     if (!P.valid) return 'Not a valid target: ' + P.why + '.';
@@ -235,7 +236,11 @@ function onAtkClick(k, t, a) {
       push();
       A.hand = 1;
       S.tab = 'dice';
-      if (innerWidth <= 980) setTimeout(() => $('side').scrollIntoView({ behavior: 'smooth' }), 60);
+      setTimeout(() => showTool(true, 0), 0);
+      return true;
+    case 'cv':
+      Object.assign(d.cond, { cover: dv.v, cq: 1 });
+      if (dv.v !== 'none') d.cond.near2 = false;
       return true;
     case 'done':
       push();

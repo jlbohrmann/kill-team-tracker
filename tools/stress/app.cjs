@@ -939,7 +939,8 @@ function LIB(o) {
   };
   /* one shot of the guided attack at this operative, up to the question about the next one or the end; returns what the step says then */
   T.guidedShot = id => {
-    if (id) press(`#step [data-a=at-tg][data-id="${need(id)[1].id}"]`);
+    if (id) T.pickTarget(id);
+    else T.noCover();
     for (let n = 0; n < 12; n++) {
       const b = $$('#step [data-a=at-pass],#step [data-a="f:pendx"],#step [data-a=at-hot],#step [data-a=at-next]').find(e => vis(e) && !e.disabled);
       if (!b || !G().act || !G().act.atk || (G().act.atk.st === 'more' && b.dataset.a !== 'f:pendx')) break;
@@ -949,9 +950,19 @@ function LIB(o) {
   };
   /* the guided attack step by step: selects the target; the ploys and abilities asked for now, as [player, name]; one tap further (false =
      there is nothing left to tap: the attack is over or a success has to be selected) */
-  T.pickTarget = id => press(`#step [data-a=at-tg][data-id="${need(id)[1].id}"]`);
+  T.pickTarget = id => {
+    press(`#step [data-a=at-tg][data-id="${need(id)[1].id}"]`);
+    T.noCover();
+  };
+  /* the question about cover in a guided attack: "No cover", unless it is answered already */
+  T.noCover = () => {
+    const b = document.querySelector('#step .cvq.need [data-v=none]');
+    if (b) b.click();
+    return !!b;
+  };
   T.reactions = () => $$('#step .react h3').map(e => /^(.*): use (.*?)\?/.exec(e.textContent)).map(x => [[0, 1].find(p => pname(p) === x[1]), x[2]]);
   T.next = () => {
+    T.noCover();
     const b = $$('#step [data-a=at-pass],#step [data-a="f:pendx"],#step [data-a=at-hot],#step [data-a=at-next]').find(e => vis(e) && !e.disabled);
     if (b && G().act && G().act.atk) b.click();
     return !!b && !!G().act && !!G().act.atk;
@@ -1058,7 +1069,7 @@ function LIB(o) {
   };
   T.field = field;
   /* the conditions that can be changed now, {field: value} */
-  T.fieldsNow = () => Object.fromEntries($$(`${attackHere()} [data-df^="cond."]`).filter(e => /cover|van|obs|near2/.test(e.dataset.df)).map(e => [e.dataset.df, e.type === 'checkbox' ? e.checked : e.value]));
+  T.fieldsNow = () => Object.assign(document.querySelector(attackHere() + ' .cvq') ? { 'cond.cover': D().cond.cover } : {}, Object.fromEntries($$(`${attackHere()} [data-df^="cond."]`).filter(e => /cover|van|obs|near2/.test(e.dataset.df)).map(e => [e.dataset.df, e.type === 'checkbox' ? e.checked : e.value])));
   /* does the dice helper know the side of this operative at all? */
   T.weaponsOf = id => {
     const [s, o] = need(id);
@@ -1100,7 +1111,8 @@ function LIB(o) {
   T.cond = c => {
     const d = D();
     if (d.mode === 'shoot') {
-      field('cond.cover', c.cover || 'none');
+      if (document.querySelector(attackHere() + ' .cvq')) press(`${attackHere()} .cvq [data-v=${c.cover || 'none'}]`);
+      else field('cond.cover', c.cover || 'none');
       field('cond.van', c.vantage || 0);
       field('cond.obs', !!c.obscured);
       field('cond.smk', c.smoke || '');

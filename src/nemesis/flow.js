@@ -468,7 +468,7 @@ function nDeckHtml(w) {
   const npoList = () => {
     const L = G.ops[1].filter(o => !gone(o) && !o.nem && o.st === 'R');
     return L.length
-      ? nThreatBox() + `<div class="fcg">${L.map(o => nOpBtn(1, o, 'act')).join('')}</div>`
+      ? nThreatBox() + `<div class="fcg">${L.map(o => nOpBtn(1, o, 'act', 0, L.length)).join('')}</div>`
       : `<p class="hint">No ready NPO.</p><div class="row">${skip()}</div>`;
   };
   switch (c.ty) {
@@ -499,7 +499,7 @@ function nDeckHtml(w) {
       const R = L.filter(o => o.st === 'R');
       const use = R.length ? R : L;
       h += use.length
-        ? `<div class="fcg">${use.map(o => nOpBtn(2, o, 'act')).join('')}</div>${nMTP()}`
+        ? `<div class="fcg">${use.map(o => nOpBtn(2, o, 'act', 0, use.length)).join('')}</div>${nMTP()}`
         : `<p class="hint">No Borewyrm in the killzone.</p><div class="row">${skip()}</div>`;
       break;
     }
@@ -541,9 +541,9 @@ function nMTP() {
 function nThreatBox() {
   return `<div class="box"><h3>Which NPO?${ib('nr|threat', 'Explain the threat principle')}</h3><ol class="flow"><li>One that can shoot or fight according to its behaviour and is the most threatening doing so (more likely to incapacitate one of your operatives or prevent your victory)</li><li>One that is not in cover from a player operative</li><li>One that is closer to a player operative</li></ol><p class="hint">If in doubt, the option that is worst for you, otherwise random.</p></div>`;
 }
-function nOpBtn(s, o, a, apl) {
+function nOpBtn(s, o, a, apl, list) {
   const n = [nResNote(o), o.nem ? `Nemesis activation ${(o.na || 0) + 1} of 2` : '', apl ? 'APL ' + apl + ' during this activation' : ''].filter(Boolean).join(' · ');
-  return ffCard(s, o, actBtn(s, o, a, 'Activate', apl ? `data-v="${apl}"` : ''), n);
+  return ffLine(s, o, actBtn(s, o, a, 'Activate', apl ? `data-v="${apl}"` : ''), n, !(list > 1));
 }
 /* ---------- reinforcements ---------- */
 /* can any NPO of the faction be paid from the pool? */

@@ -22,7 +22,7 @@ function nfireHtml() {
       `<p><b style="color:${col(1)}">Sentries</b> are up: activate a ready sentry NPO. They don't counteract.</p>` +
       nThreatBox() +
       `<div class="fcg">${ready(1)
-        .map(o => nOpBtn(1, o, 'act'))
+        .map((o, i, l) => nOpBtn(1, o, 'act', 0, l.length))
         .join('')}</div>` + hookS('pickQ', 1);
   } else if (ty === 'pick') {
     const L = dkForce(t) || G.ops[t].filter(o => !gone(o) && (o.nem ? (o.na || 0) < 2 : o.st === 'R'));
@@ -30,14 +30,14 @@ function nfireHtml() {
     h += `<p><b style="color:${col(t)}">${esc(pname(t))}</b> ${pname(t) === 'NPOs' ? 'are' : 'is'} up: activate an operative.</p>${forceHtml(t)}<div class="fcg">${L.map(o => {
       const lock = o.nem && (o.na || 0) >= 1 && oth;
       return lock
-        ? ffCard(t, o, '<button disabled>Activate</button>', '2nd activation only once all others are expended')
-        : nOpBtn(t, o, 'act');
+        ? ffLine(t, o, '<button disabled>Activate</button>', '2nd activation only once all others are expended')
+        : nOpBtn(t, o, 'act', 0, L.length);
     }).join('')}</div>` + hookS('pickQ', t);
     if (L.some(o => o.nem))
       h += `<p class="hint">${nvs() ? 'The Nemesis must activate twice per TP' : 'Your Nemesis activates twice per TP'}, the second time only once all other friendly operatives are expended. No more than 5AP and 12" of movement per TP in total.</p>`;
   } else if (ty === 'ca') {
     const ok = caOK(t);
-    h += `<p><b style="color:${col(t)}">${esc(pname(t))}</b> has no ready operatives left, but the other side does. <b>Counteract:</b> an expended operative with an Engage order performs a 1AP action for free (${grdNot()}max. 2" of movement, once per TP).${njo() ? " NPOs don't counteract." : ''}</p><div class="fcg">${ok.map(o => ffCard(t, o, actBtn(t, o, 'ca', 'Counteract'))).join('')}</div>${hookS('caH', t)}<div class="row" style="margin-top:8px"><button data-a="passca">Pass</button></div>`;
+    h += `<p><b style="color:${col(t)}">${esc(pname(t))}</b> has no ready operatives left, but the other side does. <b>Counteract:</b> an expended operative with an Engage order performs a 1AP action for free (${grdNot()}max. 2" of movement, once per TP).${njo() ? " NPOs don't counteract." : ''}</p><div class="fcg">${ok.map(o => ffLine(t, o, actBtn(t, o, 'ca', 'Counteract'), '', ok.length < 2)).join('')}</div>${hookS('caH', t)}<div class="row" style="margin-top:8px"><button data-a="passca">Pass</button></div>`;
   }
   h += `<details class="sm" style="margin-top:8px"><summary>Special case</summary><p class="hint">If the sequence gets stuck, you can end the Firefight phase. All remaining operatives then count as expended.</p><button class="warn" data-a="n:fend">End Firefight phase</button></details>`;
   return h + nMisBox();

@@ -6,8 +6,6 @@
                                                also build the standalone app as the next version vN:
                                                index.html, sw.js, version.json, download/, CHANGELOG.md, versions/vN/
   --keep-version  rebuild the app without raising the version number
-  python3 tools/build.py proto                 the two-device prototype (src/twop) as its next version in 2p/, beside the normal app, which stays as it is
-                                               (--keep-version: same number; --proto --out FILE: test build, writes only FILE)
   --app --out FILE  test build of the app page (with the Menu), writes only FILE
   --all-killzones / --killzones a,b  test build with archived killzones (writes only the file given with --out)
 """
@@ -16,14 +14,13 @@ import argparse, base64, datetime, hashlib, json, os, re, shutil, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 P = lambda *a: os.path.join(ROOT, *a)
 ap = argparse.ArgumentParser()
-ap.add_argument('cmd', nargs='?', default='assemble', choices=['assemble', 'release', 'proto'])
+ap.add_argument('cmd', nargs='?', default='assemble', choices=['assemble', 'release'])
 ap.add_argument('--artifact-version')
 ap.add_argument('--note', default='')
 ap.add_argument('--keep-version', action='store_true')
 ap.add_argument('--all-killzones', action='store_true')
 ap.add_argument('--killzones')
 ap.add_argument('--app', action='store_true')
-ap.add_argument('--proto', action='store_true')
 ap.add_argument('--out')
 args = ap.parse_args()
 if args.cmd == 'release' and not args.artifact_version:
@@ -61,7 +58,7 @@ def look_check():
     bad = []
     for d, _, fs in os.walk(P('src')):
         for f in fs:
-            if 'twop' in d or not f.endswith(('.js', '.css', '.html')):
+            if not f.endswith(('.js', '.css', '.html')):
                 continue
             with open(os.path.join(d, f), encoding='utf-8') as h:
                 for n, line in enumerate(h, 1):
@@ -75,16 +72,13 @@ look_check()
 
 
 def page(app=None):
-    """The whole page. app = {'__APPVER__': .., ..} adds the standalone parts (Menu, backup, offline); with '__PROTOVER__' also the two-device prototype."""
-    two = bool(app and '__PROTOVER__' in app)
-    sub = lambda s: re.sub(r'__(APPVER|ARTVER|DATE|PROTOVER)__', lambda m: app[m.group(0)], s)
+    """The whole page. app = {'__APPVER__': .., ..} adds the standalone parts (Menu, backup, offline)."""
+    sub = lambda s: re.sub(r'__(APPVER|ARTVER|DATE)__', lambda m: app[m.group(0)], s)
     html = read('src', 'page.html')
     main = []
     for m in ORDER['main']:
         if app and m == 'core/boot':
             main.append(sub(read('src', 'app', 'app.js')))
-            if two:
-                main += [sub(read('src', m + '.js')) for m in ORDER['twop']]
         main.append(read('src', m + '.js'))
         if m == 'data/terrain-traits':
             main += [read(*kz_file(k)) for k in KZS]
@@ -94,53 +88,17 @@ def page(app=None):
             sys.exit('Build stopped: the box for beginners in the menu of src/page.html was not found, backup and version go after it.')
         html = html.replace(anchor, anchor + sub(read('src', 'app', 'menu.html')))
     fonts = '<link rel="stylesheet" href="fonts/fonts.css">\n' if app else read('src', 'fonts.html')
-    out = ''.join([
+    return ''.join([
         '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n',
         '<meta name="viewport" content="width=device-width,initial-scale=1' + (',viewport-fit=cover' if app else '') + '">\n',
         '<title>Kill Team Tracker</title>\n', read('src', 'description.html'),
         sub(read('src', 'app', 'head.html')) if app else '', fonts,
-        '<style>\n', read('src', 'style.css'), read('src', 'app', 'app.css') if app else '', read('src', 'twop', 'style.css') if two else '', '</style>\n</head>\n<body>\n', html,
+        '<style>\n', read('src', 'style.css'), read('src', 'app', 'app.css') if app else '', '</style>\n</head>\n<body>\n', html,
         '<script>\n', *[read('src', m + '.js') for m in ORDER['shared']], '</script>\n',
         '<script>\n{\n', *main, '}\n</script>\n',
         "<script>\n(function () {\n'use strict';\n", *[read('src', m + '.js') for m in ORDER['example']], '})();\n</script>\n',
         '</body>\n</html>\n'])
-    return proto_page(out) if two else out
 
-
-def proto_page(s):
-    """Own saved games (same web address, so the storage is shared with the normal app), own name, fonts of the normal app."""
-    for old, new, n in [("'kt-tracker-v1'", "'kt2p-tracker-v1'", 1), ("'kt-lib-v1'", "'kt2p-lib-v1'", 1), ("'kt-fav-v1'", "'kt2p-fav-v1'", 1), ("'kt-lang'", "'kt2p-lang'", 2), ("'kt-unit'", "'kt2p-unit'", 2),
-                        ("'kt-test-v1'", "'kt2p-test-v1'", 1), ('<title>Kill Team Tracker</title>', '<title>Kill Team 2-player prototype</title>', 1),
-                        ('content="Kill Team">', 'content="KT 2P test">', 1), ('href="fonts/fonts.css"', 'href="../fonts/fonts.css"', 1)]:
-        if s.count(old) != n:
-            sys.exit(f'Build stopped: {old} was expected {n} times in the page, found {s.count(old)}. The prototype must not share saved games with the normal app.')
-        s = s.replace(old, new)
-    return s
-
-
-def proto(ver, today):
-    main = json.loads(read('version.json'))
-    return page({'__APPVER__': f'2P prototype {ver}, based on v{main["app_version"]}', '__ARTVER__': main['artifact_version'], '__DATE__': today, '__PROTOVER__': str(ver)})
-
-
-if args.cmd == 'proto' and not args.out:
-    d = lambda *a: P('2p', *a)
-    os.makedirs(d(), exist_ok=True)
-    ver = json.loads(read('2p', 'version.json'))['prototype'] if os.path.exists(d('version.json')) else 0
-    ver += 0 if args.keep_version and ver else 1
-    today = datetime.date.today().isoformat()
-    write(d('index.html'), proto(ver, today))
-    write(d('version.json'), json.dumps({'prototype': ver, 'based_on': json.loads(read('version.json'))['app_version'], 'built': today}, indent=2) + '\n')
-    sw = read('tools', 'sw.template.js').replace('__VERSION__', f'kt2p-{ver}').replace("'kt-v'", "'kt2p-'").replace("'fonts/", "'../fonts/")
-    write(d('sw.js'), sw)
-    man = json.loads(read('manifest.webmanifest'))
-    man.update(name='Kill Team 2-player prototype', short_name='KT 2P test', description='Test version of the Kill Team Tracker for two devices', lang='en', theme_color='#e8a317')
-    write(d('manifest.webmanifest'), json.dumps(man, indent=2) + '\n')
-    print(f'2p/: 2-player prototype {ver}')
-    sys.exit(0)
-if args.proto:
-    write(args.out, proto('test', '-'))
-    sys.exit(0)
 
 art = page()
 if args.out:

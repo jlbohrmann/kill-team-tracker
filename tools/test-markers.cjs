@@ -53,7 +53,7 @@ const HELP = () => {
     p.setDefaultTimeout(5000);
     await p.route(/^https?:/, r => r.abort());
     p.on('pageerror', e => errs.push(now + ': ' + e.message));
-    await p.goto('file://' + TMP, { timeout: 30000 });
+    await p.goto('file://' + TMP, { timeout: 30000 }); await require('./both.cjs')(p);
     p.ev = (f, x) => p.evaluate(([s, x]) => window.__ev('(' + s + ')')(x), [String(f), x]);
     await p.ev(HELP);
     p.T = (m, ...a) => p.ev(([m, a]) => window.T[m](...a), [m, a]);

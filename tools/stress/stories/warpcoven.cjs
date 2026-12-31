@@ -228,7 +228,7 @@ module.exports = ({ gam, btn, has }) => {
       await s.meet([WC, 'wcsd'], [AoD, 'aiw'], { active: 1, equip: [['Arcane Robes']] });
       await s.run('act', 'fgt', 1, 1);
       if ((await s.run('aims')).includes(s.a)) await s.run('pickTarget', s.a);
-      await fight(s, [6, 6, 1, 1, 1, 1, 1, 1, 1, 1], use(s, '#step [data-a="f:wcro"]'));
+      await fight(s, [6, 6, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], use(s, '#step [data-a="f:wcro"]'));
       s.is([n, 15 - (await s.op(s.a)).w], [1, 9], 'Arcane Robes in a fight: times asked, damage of two critical strikes');
     }],
     ['warpcoven.ploys', 'Capricious Plan: free Dash after a Charge, or the other order, then the activation is over. Psychic Cabal: action or weapon of another Sorcerer', async s => {

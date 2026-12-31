@@ -12,7 +12,6 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
-  if (!registration.scope.endsWith('/2p/') && new URL(req.url).pathname.includes('/2p/')) return; // the two-device prototype has its own cache
   // Network first for the page. 'no-cache' asks the server each time: the website lets browsers keep a page for 10 minutes, which showed the old version after a release.
   if (req.mode === 'navigate') {
     const own = [registration.scope, registration.scope + 'index.html'].includes(req.url.split(/[?#]/)[0]); // not the archived versions in versions/

@@ -211,7 +211,7 @@ function fireHtml() {
     if (npo)
       h += `<div class="box"><h3>Which NPO?</h3><ol class="flow"><li>One that can fight or shoot according to its behaviour and is the most threatening</li><li>One that is not in cover from a player operative</li><li>One that is closer to a player operative</li></ol><p class="hint">If in doubt: whatever is worst for the players, otherwise random.</p></div>`;
     h += `<div class="fcg">${readyNow(t)
-      .map(o => ffCard(t, o, actBtn(t, o, 'act', 'Activate')))
+      .map((o, i, l) => ffLine(t, o, actBtn(t, o, 'act', 'Activate'), '', l.length < 2))
       .join('')}</div>`;
     h += pickPloys(t) + hookS('pickQ', t) + hookS('pickH', t) + anyPloys() + opNow();
     h += `<p class="hint">Still ready: ${esc(pname(0))} ${ready(0).length}, ${esc(pname(1))} ${ready(1).length}.</p>`;
@@ -224,7 +224,7 @@ function fireHtml() {
         '<p class="hint">NPOs counteract according to their behaviour: an expended NPO with an Engage order performs the first suitable 1AP action. If none is possible, it passes.</p>';
     h += `<p><b style="color:${col(t)}">${esc(pname(t))}</b> has no ready operatives left, but the opponent does. <b>Counteract:</b> an expended operative with an Engage order can perform a 1AP action for free (${grdNot()}max. 2" of movement, once per TP per operative).</p>`;
     h += ok.length
-      ? `<div class="fcg">${ok.map(o => ffCard(t, o, actBtn(t, o, 'ca', 'Counteract'), o.order === 'C' && gorethirst(t) ? 'Gorethirst: changes to Engage; only Charge, Shoot or Fight.' : caAny(t, o))).join('')}</div>`
+      ? `<div class="fcg">${ok.map(o => ffLine(t, o, actBtn(t, o, 'ca', 'Counteract'), o.order === 'C' && gorethirst(t) ? 'Gorethirst: changes to Engage; only Charge, Shoot or Fight.' : caAny(t, o), ok.length < 2)).join('')}</div>`
       : `<p class="hint">No operative can counteract.</p>`;
     if (astartes(t) && ok.some(o => astAny(t, o))) h += `<p class="hint"><b>${esc(tdOf(t).ast.fgt ? 'Predatory Instincts' : tdOf(t).ast.n || 'Astartes')}:</b> ${tdOf(t).ast.op || tdOf(t).ast.if ? 'operatives with this rule' : 'your operatives'} can counteract regardless of their order.</p>`;
     if (!gbNpo(t) && S.cfg.p[t].ploys.some(x => caPloy(t, x))) h += `<div class="box"><h3>Firefight Ploys</h3>${ployBtns(t, 'F', x => caPloy(t, x))}</div>`;

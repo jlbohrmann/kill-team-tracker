@@ -215,7 +215,7 @@ function mFill() {
   if (d.mode !== 'shoot') return;
   const v = mCover(a, b),
     h = (a.at.z || 0) - (b.at.z || 0);
-  Object.assign(c, { cover: v.cover, obs: v.obs && !v.one, near2: mDist(a, b) <= 2.005, van: h >= 3.95 ? 2 : h >= 1.95 ? 1 : 0 });
+  Object.assign(c, { cq: 1, cover: v.cover, obs: v.obs && !v.one, near2: mDist(a, b) <= 2.005, van: h >= 3.95 ? 2 : h >= 1.95 ? 1 : 0 });
 }
 /* Range of a weapon, 0 = no limit */
 const mRng = w => +((/^Range (\d+)/.exec((w.x || []).find(x => /^Range /.test(x)) || '') || [])[1] || (w.r || {}).rng || 0);

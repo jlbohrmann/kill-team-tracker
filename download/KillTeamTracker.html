@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Kill Team">
-<meta name="kt-app-version" content="v73 · 1798720339-47fa · 2026-12-31">
+<meta name="kt-app-version" content="v74 · 1798724130-0979 · 2026-12-31">
 <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAABr0lEQVR4nGMUEhFkoCVgIlXDORPdcya6NLSAVMBIZBBhutrozGUqWEBMaOC3CV8QIZtudOYyBGEait8RLPiNxuM6uBQ82rEqxhJExJhOvBacQUS86fgVo1uAx7PE2IEZHygWkG06HjtontEIWJCSEHXr0lE9HS13F4dbl44mxkXMntpz69JROHJzsSfWAqzhw8zMzMDAwMTEmJ4c+/HT51VrNx0+dnLjlp0MDAyPHj9dvW7LkyfPkdVjhhL2fIAGLM1NdLQ1psyY//Xrt0VLV/Px8vj7uJ89f6m6oZ2gXqLiID4m7Pv3H4uWrSZGMRpgYUD1EdaAEhIU+P79x+/fv/GbhdUconzw9NlzTk4OH09Xot2NAEwMsIIMwkdmw0FNY+fnL1/Cgnzxm4XVHCZkaQYcRePXr9+27dirq6OprqaC3w7MECYQRP/+/WNgYPj37//aDVsZGBhCAr0ZGBj+/f8PlyIIUEpTCosKrCag+ABPKJFnOroFlNiBy/c444AkO/AoxmIBcl2I1Sw0cfw1IPayCB5QeDSjNQmwmsNAh2bLQDe8cNlEfF4ZNG1TsgEAfkHhoELCWFkAAAAASUVORK5CYII=">
 <style>@font-face {
   font-family: 'Barlow';
@@ -82,6 +82,7 @@ select,input{background:var(--well);border:1px solid var(--line);border-radius:8
 .mut{color:var(--mut)}.sm{font-size:14px}
 .pri{background:var(--cta);border-color:var(--cta);color:#fff;font-weight:600}
 .pri:hover:not(:disabled){filter:brightness(1.1);border-color:var(--red)}
+.pri.alt{background:transparent;border-color:var(--ink);color:var(--ink)}
 .chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:99px;padding:2px 10px;font-size:13px;white-space:nowrap}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -177,7 +178,7 @@ details.box>summary,details.sm>summary,details.fold>summary{padding:6px 0;min-he
 .pl-on #kz{height:clamp(240px,calc(100vh - 350px),420px);height:clamp(240px,calc(100dvh - 350px),420px)}@media(max-width:560px){.pl-on #kz{height:clamp(240px,calc(100vh - 350px),350px);height:clamp(240px,calc(100dvh - 350px),350px)}}
 /* phone held sideways: the panel stands beside the map */
 @media(max-height:500px) and (min-width:640px){#p-kz.pl-on:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:0 14px}.pl-on #kzbar{grid-column:1/-1}.pl-on #kz{height:clamp(240px,calc(100vh - 72px),420px);height:clamp(240px,calc(100dvh - 72px),420px)}.pl-on #kzplace{margin-top:0}}
-body:has(#p-kz.pl-on:not([hidden])) #b-up{display:none}
+
 #kzplace{margin-top:8px;scroll-margin-bottom:12px}#kzplace .hint{margin:2px 0 4px}
 .plh{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:18px}.plh .ib{margin:0 4px 0 0}
 .plbs{display:inline-flex;gap:6px}.plseg .plbs button{min-width:38px}
@@ -287,8 +288,17 @@ button.ib:hover,button.ib:focus-visible{border-color:var(--ink);background:var(-
 #info .isrc{margin-top:12px}
 @media(max-width:600px){#info{align-items:flex-end;padding:0}#info .icard{max-width:none;border-radius:16px 16px 0 0;max-height:82dvh;padding-bottom:calc(18px + env(safe-area-inset-bottom))}}
 button.warn{border-color:var(--warnln);color:var(--warn)}button.pri.warn{background:var(--inj);border-color:var(--inj);color:#fff}
-#b-up{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;border-radius:99px;padding:8px 14px;font-size:15px;min-height:0;background:var(--ink);color:var(--bg);font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.45)}
-#b-up[hidden]{display:none}
+/* bar at the bottom of phones and narrow tablets (ui/tab-bar): --bar = its height, 0 on wide screens */
+:root{--bar:0px}#bar{display:none}
+@media(max-width:980px){:root{--bar:calc(58px + env(safe-area-inset-bottom))}body{padding-bottom:var(--bar)}
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:48;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));height:var(--bar);padding:0 2px env(safe-area-inset-bottom);background:var(--top);border-top:1px solid var(--line)}
+#bar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:0;min-width:0;padding:0;border:0;border-radius:0;background:transparent;color:var(--mut);font:600 14px/1 var(--hd)}
+#bar button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#bar button.on{color:var(--gold);box-shadow:inset 0 3px var(--gold)}
+#side>.tabs,body:not(.tool) #side,body.tool #left,body.tool #score{display:none}
+body.tool.ban-on #top{display:none}body.tool.ban-on #main{padding-top:48px}#kzwrap{scroll-margin-top:48px}}
+@media(max-width:350px){#bar button{font-size:12px}}
+@media(max-width:520px){#ban .bp{flex-wrap:wrap;gap:0 6px;font-size:13px;line-height:1.2}#ban .bp b{flex:1 0 100%}#ban .bp:last-of-type{text-align:right}}
 .tt-pk{max-width:320px;margin:8px 0 4px}
 .fd{display:flex;flex-direction:column;margin:12px 0 6px}
 .fd-g{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg)}
@@ -308,14 +318,14 @@ button.fd-b.fd-hl{border-color:var(--amb);box-shadow:inset 0 0 0 1px var(--amb)}
 .kw{color:var(--kw);text-decoration:underline dotted 1.5px;text-underline-offset:3px;cursor:pointer;border-radius:4px}
 .ph .kw,.fch .kw,.kw:hover,.kw:focus-visible{color:var(--kwh);text-decoration-style:solid;outline:none;background:rgba(240,207,134,.12)}
 #info .iback{margin:0 0 8px;min-height:34px;padding:4px 10px}
-#nosave{position:fixed;z-index:49;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:460px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:10px;background:var(--card);border:1px solid var(--red);box-shadow:0 4px 18px rgba(0,0,0,.5)}#nosave[hidden]{display:none}#nosave button{flex:none}#nosave:not([hidden])+#toast{bottom:150px}
+#nosave{position:fixed;z-index:49;left:12px;right:12px;bottom:calc(12px + var(--bar));max-width:460px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:10px;background:var(--card);border:1px solid var(--red);box-shadow:0 4px 18px rgba(0,0,0,.5)}#nosave[hidden]{display:none}#nosave button{flex:none}#nosave:not([hidden])+#toast{bottom:calc(150px + var(--bar))}
 .acts button i.why{flex-basis:100%;font-size:13px;font-weight:400;text-align:left}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:50;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;max-width:calc(100% - 32px);box-shadow:0 8px 30px rgba(0,0,0,.5)}
+#toast{position:fixed;left:50%;bottom:calc(20px + var(--bar));transform:translateX(-50%);z-index:50;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;max-width:calc(100% - 32px);box-shadow:0 8px 30px rgba(0,0,0,.5)}
 .sscover{text-align:center;padding:36px 14px;border:2px dashed var(--c);border-radius:12px;margin:8px 0 16px;display:grid;gap:10px;justify-items:center}
 .sscover .sslock{font-size:44px;line-height:1}.sscover h2{color:var(--c)}.sscover p{margin:0;max-width:46ch}
 .sshint{font-size:14px;background:var(--card);border:1px solid var(--warnln);border-radius:8px;padding:6px 10px;margin:8px 0}
 #setup .nav[hidden]{display:none}.ssel.need{border:2px solid var(--gold);background:rgba(233,215,122,.04)}.ssr{display:grid;grid-template-columns:minmax(90px,1fr) auto auto;align-items:center;gap:8px;margin:10px 0}.ssr .chip{white-space:normal}.ssr .pri{font-size:18px;padding:10px 18px}@media(max-width:520px){.ssr{grid-template-columns:1fr auto}.ssr button{grid-column:1/-1}}
-.sslockbar{position:sticky;bottom:0;z-index:5;background:var(--pan);border-top:1px solid var(--line);padding:10px 0 4px;margin-top:12px;display:grid;gap:6px}
+.sslockbar{position:sticky;bottom:var(--bar);z-index:5;background:var(--pan);border-top:1px solid var(--line);padding:10px 0 4px;margin-top:12px;display:grid;gap:6px}
 .acts button i{flex:none;max-width:100%}.acts .pw>button:first-child>i{max-width:calc(100% - 26px)}.pw:has(>.wide){grid-column:1/-1}.row>button:has(+.ib){max-width:calc(100% - 50px)}.lvn>*{flex:none}.lvn>span:last-child{flex:0 1 auto;min-width:0}
 @media(max-width:380px){.acts .pw>button:first-child{font-size:14px}}
 #info{z-index:10001}
@@ -352,6 +362,7 @@ button.fd-b.fd-hl{border-color:var(--amb);box-shadow:inset 0 0 0 1px var(--amb)}
 @media(max-width:520px){#b-tut span{display:none}#top #tps{display:none}#top #phase{order:1;margin-left:auto;font-size:15px}#top .sp{order:2;flex:0 0 100%;margin-top:-8px}#top #b-tut,#top #b-setup{flex:1;white-space:nowrap}}
 @media(max-width:389px){#b-tut:not([hidden])~#b-setup{font-size:13px;padding:0 4px}#b-tut{padding:0 8px}}
 .acts.wide{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.acts.cvq{grid-template-columns:repeat(3,minmax(0,1fr));margin:8px 0 10px}.acts.cvq button{justify-content:center;text-align:center}
 .nadds{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:8px;margin:8px 0}
 .nadd{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px}.nadd.on{border-color:var(--ok);background:rgba(156,194,91,.1)}
 .nadd .nn b,.nr .nn b{overflow-wrap:anywhere}.nadd .ns{grid-column:1;font-size:14px;color:var(--mut)}.nadd .nc{grid-column:2;grid-row:1/3;display:flex;align-items:center;gap:6px}.nadd .nc>b{min-width:20px;text-align:center}.nadd .nc button{width:44px;padding:0}
@@ -395,6 +406,7 @@ table.wt th{text-align:left;font-weight:600;color:var(--mut);padding:3px 4px}tab
 .ol{border:1px solid var(--line);border-left:4px solid var(--c);border-radius:8px;background:var(--card);margin-bottom:6px}.ol.x>summary{opacity:.75}.ol.dead>summary{opacity:.75;filter:grayscale(1)}
 .ol>summary{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-height:44px;padding:4px 10px;cursor:pointer;list-style:none}.ol>summary::-webkit-details-marker{display:none}
 .ol>summary>b{flex:1 1 106px;min-width:106px;font-weight:600;line-height:1.2;overflow-wrap:anywhere}.ol .hpr{flex:0 1 auto;margin-left:auto;justify-content:flex-end}.ol .hpr .hp{flex:none;width:74px;min-width:0}
+.fcg:has(>.ffl){gap:6px;align-items:start}.ffl{margin:0}.ffl[open]{border-color:var(--c)}.ffl>summary>b{min-width:126px}.ffl>summary{min-height:52px;padding-right:28px;position:relative}.ffl>summary::after{content:"";position:absolute;right:12px;top:21px;width:8px;height:8px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg) scale(.9)}.ffl[open]>summary::after{transform:translateY(4px) rotate(225deg) scale(.9)}.ffl>summary .olf{gap:2px 10px;color:var(--mut);padding-left:30px}
 .olb{display:grid;gap:8px;padding:4px 10px 10px}.ol .fca button{min-height:38px;font-size:14px}
 .fxh{margin:8px 0 4px;font-size:14px;color:var(--mut)}.fxb{margin-top:10px}.fxb h4{margin:0 0 6px;font-size:15px}
 details.fold{margin:8px 0}.fold .tlx{color:var(--p1);text-decoration:underline;margin-left:8px}.fold>summary .fxr{display:inline-flex;vertical-align:middle}
@@ -438,14 +450,18 @@ h4.ask{font-size:18px;margin:12px 0 4px}
 /* fold-out lists with an i on every row (ui/pick-list) */
 .pks{margin:8px 0;padding:8px 12px}.pks>summary{grid-template-columns:minmax(0,1fr) auto;gap:0 12px}.pks>summary .tlh{grid-area:1/1}.pks>summary b{grid-area:2/1;min-width:0}.pks>summary .tlx{grid-area:1/2/3/3}.pkl{margin-top:8px}.pkl h4{grid-column:1/-1;margin:8px 0 0}.pkl .tlw{align-items:center}.pkw{min-width:0}.fg .pks{margin:0}.tln small{display:block;font-weight:400;color:var(--mut)}
 .ofc{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
+/* match log and simple score (Menu) */
+.gl{padding:10px 12px;margin:8px 0;display:grid;gap:6px}.glh,.glp{display:flex;justify-content:space-between;align-items:center;gap:8px}.glp>span{min-width:0;overflow-wrap:break-word}.glv{font-family:var(--hd);font-size:20px}.glh .mini{flex:none}
+.smh{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:14px 0}.smh .pl{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:10px}.smh .big{text-align:center}.smh input,.smh select{width:100%;min-width:0}.smt select{width:100%;min-width:0}.smt th{font-weight:600}.smt tbody th{text-align:left}
+#appmenu .mnw{display:flex;align-items:center;gap:8px;min-height:40px;font-size:15px;cursor:pointer}#appmenu .mnw[hidden]{display:none}#appmenu .mnw input{width:20px;height:20px;min-height:0;flex:none;margin:0}
 /* answers from the map (rules/measure, rules/control) */
 .mpl{margin:0 0 8px}.mno{color:var(--redt)}.mpt{color:var(--mut);font-size:13px;white-space:nowrap;margin:0 6px}.mnd{margin:6px 0}.mnd>summary{font-size:14px;color:var(--mut);padding:6px 0;cursor:pointer}.ctl{margin:6px 0}.ctl ul{margin:2px 0 6px}
 .ckl+.box{margin-top:12px}
 /* only in the standalone app: safe areas */
 #top{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
-body{padding-bottom:env(safe-area-inset-bottom)}
+body{padding-bottom:max(var(--bar),env(safe-area-inset-bottom))}
 /* message about a newer version */
-#x-new{position:fixed;z-index:90;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:460px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-radius:10px;background:var(--card);color:#fff;border:1px solid var(--amb);box-shadow:0 4px 18px rgba(0,0,0,.5)}
+#x-new{position:fixed;z-index:90;left:12px;right:12px;bottom:calc(12px + max(var(--bar),env(safe-area-inset-bottom)));max-width:460px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-radius:10px;background:var(--card);color:#fff;border:1px solid var(--amb);box-shadow:0 4px 18px rgba(0,0,0,.5)}
 #x-new button{flex:none;padding:9px 14px;border:0;border-radius:8px;background:var(--amb);color:var(--bg);font-weight:600}
 </style>
 </head>
@@ -461,14 +477,17 @@ body{padding-bottom:env(safe-area-inset-bottom)}
   <button id="b-setup" data-a="tosetup">Setup</button>
   <details id="appmenu"><summary>Menu</summary><div class="mn">
     <button type="button" id="mn-game" data-a="info" data-k="newgame" hidden>New game</button>
+    <button type="button" id="mn-sim" data-sm="open">Simple score</button>
+    <button type="button" data-gl="open">Match log</button>
+    <label class="mnw"><input type="checkbox" id="mn-wake">Keep the screen on during a game</label>
     <div class="box tt-ex" id="mn-new"></div>
     <label class="f">Name of the save (optional)<input type="text" id="x-name" maxlength="40" autocomplete="off" placeholder="e.g. Friday game"></label>
     <button data-x="export">Save backup</button>
     <button data-x="import">Load backup…</button>
     <input type="file" id="x-file" accept="application/json,.json" hidden>
     <p id="x-msg">Saves the current game, setup, rosters, ploys and saved weapons as a file.</p>
-    <p class="vv">Version v73</p>
-    <p>Claude 1798720339-47fa · Build 2026-12-31</p>
+    <p class="vv">Version v74</p>
+    <p>Claude 1798724130-0979 · Build 2026-12-31</p>
     <p id="x-ver"></p>
   </div></details>
 </div></header>
@@ -477,6 +496,7 @@ body{padding-bottom:env(safe-area-inset-bottom)}
 <main id="main">
 <section id="left">
   <div id="tut" class="card" hidden></div>
+  <div id="sim" class="card" hidden></div>
   <div id="setup" class="card"></div>
   <div id="step" class="card" hidden></div>
 </section>
@@ -521,7 +541,7 @@ body{padding-bottom:env(safe-area-inset-bottom)}
 <div id="nosave" role="alert" hidden></div>
 <div id="toast" role="status" hidden></div>
 <div id="info" hidden><div class="ibk" data-a="info-x"></div><div class="icard" role="dialog" aria-modal="true" aria-labelledby="info-t"><button type="button" class="ix" data-a="info-x" aria-label="Close">✕</button><button type="button" class="iback mini" data-a="info-back" hidden>← Back</button><p class="isub" id="info-s"></p><h3 id="info-t"></h3><div id="info-b"></div></div></div>
-<button type="button" id="b-up" data-a="totop" hidden>↑ To the sequence</button>
+<nav id="bar" aria-label="Game and tools"></nav>
 <script>
 /* core/ktx: EXTENSIONS: new kill teams, mission packs, killzones, equipment, game modes and languages that come from outside of src/. Format and examples: EXTENDING.md */
 window.KTX = window.KTX || { teams: [], packs: {}, killzones: {}, equip: [], modes: {} };
@@ -3712,7 +3732,7 @@ const ls = {
 function newCfg() {
   const T = tutS();
   T.on = false;
-  S = Object.assign(defS(), { tut: T });
+  S = Object.assign(defS(), { tut: T, sim: S.sim && Object.assign(S.sim, { on: false }) });
   OPEN.clear();
 }
 /* "Start new game" in the setup, after another game: what the setup does not show is reset (it is selected during the first steps) */
@@ -3995,6 +4015,7 @@ const npoNew = n => {
   return { id: n.id, name: n.name || c[0], w: c[4], mw: c[4], apl: c[1], beh: c[5], card: n.card, order: 'C', st: 'R', ca: false, inc: false, lo: n.lo ? loSplit([].concat(n.lo)) : undefined };
 };
 function startGame() {
+  S.gid = null; // a new entry in the match log
   if (nem()) return nStartGame();
   const C = S.cfg;
   const mk = s => {
@@ -4635,6 +4656,294 @@ addEventListener('keydown', e => {
 });
 addEventListener('click', holdStart, true);
 addEventListener('change', holdStart, true);
+/* ui/tab-bar: Phone and narrow tablet: the fixed bar at the bottom. It shows either the game (score, step) or one of the tools (tabs of #side), each at the place where it was left */
+/* Wide screens show both side by side and the row of tabs, the bar is hidden there (style.css, max-width 980px) */
+const narrow = () => innerWidth <= 980;
+const BARS = [
+  ['', 'Game', '<path d="M5 21V4M5 5h13l-3 4 3 4H5"/>'],
+  ['kz', 'Map', '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/>'],
+  ['ops', 'Operatives', '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6.5 6.5-6.5s6.5 2.5 6.5 6.5M15.5 4.8a3.5 3.5 0 0 1 0 6.4M18 14c2.3 1 3.5 3.2 3.5 6"/>'],
+  ['dice', 'Dice', '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01" stroke-width="2.6"/>'],
+  ['vp', 'Scoring', '<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H3.5c0 3 1.5 5 4 5M17 6h3.5c0 3-1.5 5-4 5M12 14v4M8 20.5h8"/>'],
+  ['ploy', 'Ploys', '<rect x="8" y="3" width="12" height="16" rx="2"/><path d="M8 6.5l-3.5 1 3 13.5 9-2M14 7.5l2.5 3.5-2.5 3.5-2.5-3.5z"/>'],
+  ['rules', 'Rules', '<path d="M12 6c-2-1.7-5-2-8-2v14c3 0 6 .3 8 2 2-1.7 5-2 8-2V4c-3 0-6 .3-8 2zM12 6v14"/>'],
+];
+let TOOL = false; // a tool is on the screen, not the game
+const BARY = {}; // where the page was, per entry of the bar
+const barKey = () => (TOOL ? S.tab : '');
+/* shows a tool (S.tab) or the game; y = place on the page, else where it was left */
+function showTool(on, y) {
+  if (!narrow()) return;
+  noHold();
+  if (TOOL !== !!on) BARY[barKey()] = scrollY;
+  TOOL = !!on;
+  barDraw();
+  scrollTo(0, y != null ? y : BARY[barKey()] || 0);
+  if (TOOL) renderTab(); // sizes are only known now
+  upSoon();
+}
+function barDraw() {
+  document.body.classList.toggle('tool', TOOL);
+  const k = barKey();
+  $('bar').querySelectorAll('button').forEach(b => {
+    const on = b.dataset.bar === k;
+    b.classList.toggle('on', on);
+    on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
+  });
+}
+$('bar').innerHTML = BARS.map(([k, n, p]) => `<button type="button" data-bar="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg><span>${n}</span></button>`).join('');
+barDraw();
+$('bar').addEventListener('click', e => {
+  const b = e.target.closest('[data-bar]');
+  if (!b) return;
+  const k = b.dataset.bar;
+  if (k === barKey()) {
+    /* a second tap: back to the top */
+    noHold();
+    return scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  BARY[barKey()] = scrollY;
+  if (k) {
+    S.tab = k;
+    TOOL = true;
+    save();
+  }
+  showTool(!!k, BARY[k] || 0);
+});
+/* ui/main-button: Solid red (class pri) means: this is the next thing to do. A screen has one such button at a time, all others that could be next are only outlined (class alt).
+   "Next" if it is possible, otherwise the first button that is waiting. Works by itself for every button with the class pri: after render() and renderTab(), and in kwRun() for whatever else was drawn */
+function mainBtn(root) {
+  const l = [...root.querySelectorAll('button.pri')].filter(b => !b.disabled && !b.closest('[hidden],details:not([open])')),
+    m = l.find(b => b.dataset.a === 'next') || l[0];
+  l.forEach(b => b.classList.toggle('alt', b !== m));
+}
+const mainAll = () => ['left', 'side'].forEach(k => mainBtn($(k)));
+['left', 'side'].forEach(k => $(k).addEventListener('toggle', mainAll, true));
+/* ui/match-log: Match log (Menu): finished games, and games that were saved with "Save backup" before their end. It is kept on the device and in every backup, also with "New game" */
+const GK = 'kt-log-v1',
+  GMAX = 300;
+let GLOG = [];
+/* this game: what the log keeps of it. sv = it was saved before its end */
+function mlNow() {
+  const G = g(),
+    C = S.cfg,
+    n = nem(),
+    M = n ? NMIS[nmId()] : null,
+    r = n ? (njo() ? (nResult() || {}).lab || '' : '') : cpve() ? { win: 'Mission accomplished', lose: 'Mission failed' }[G.result] || '' : '';
+  return {
+    md: M ? M.pk + ' ' + M.nr + ': ' + M.n : cpve() ? 'Joint Ops: ' + MISSIONS[C.mission][0] : PK().n,
+    mp: layName(effLay()),
+    cr: ML(C.mode) === 'pvp' ? C.crit : '',
+    tp: Math.min(G.tp, n || cpve() ? 99 : 4),
+    ov: !!G.over,
+    r: G.over ? r : '',
+    p: [0, 1].map(s => ({ n: pname(s), t: s === 1 && pve() ? '' : tname(s), v: pve() && (s || !n) ? null : total(s), tac: PK().tac && ML(C.mode) === 'pvp' ? (S.cfg.p[s].tac === '__c' ? S.cfg.p[s].tacCustom : tacName(s)) || '' : '' })),
+  };
+}
+function mlPut(id, e) {
+  const i = GLOG.findIndex(x => x.id === id),
+    o = i < 0 ? null : GLOG[i],
+    x = Object.assign({ id, at: (o && o.at) || Date.now() }, e, o && o.sv ? { sv: 1 } : {});
+  if (o && JSON.stringify(o) === JSON.stringify(x)) return;
+  i < 0 ? GLOG.unshift(x) : (GLOG[i] = x);
+  GLOG = GLOG.slice(0, GMAX);
+  ls.set(GK, GLOG);
+}
+/* after every change: a finished game is entered or corrected; if its end is taken back, the entry goes, too */
+function mlSync() {
+  const G = g();
+  if (!G) return;
+  if (!G.gid) G.gid = S.gid || uid();
+  S.gid = G.gid;
+  const o = GLOG.find(x => x.id === G.gid);
+  if (G.over) mlPut(G.gid, mlNow());
+  else if (o && o.sv) mlPut(G.gid, mlNow());
+  else if (o) mlDel(G.gid);
+}
+/* "Save backup" enters a game that is still running */
+function mlSave() {
+  const G = g();
+  if (!G) return;
+  mlSync();
+  mlPut(G.gid, Object.assign(mlNow(), { sv: 1 }));
+}
+function mlDel(id) {
+  GLOG = GLOG.filter(x => x.id !== id);
+  ls.set(GK, GLOG);
+}
+/* entries of a backup file that are not here yet */
+function mlMerge(l) {
+  if (!Array.isArray(l)) return;
+  const have = new Set(GLOG.map(x => x.id));
+  GLOG = GLOG.concat(l.filter(x => x && x.id && Array.isArray(x.p) && !have.has(x.id)))
+    .sort((a, b) => b.at - a.at)
+    .slice(0, GMAX);
+  ls.set(GK, GLOG);
+}
+const mlDay = t => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+function mlRes(e) {
+  const [a, b] = e.p;
+  if (!e.ov) return `Not finished, TP ${e.tp}`;
+  if (e.r) return esc(e.r);
+  if (a.v == null || b.v == null) return '';
+  return a.v === b.v ? 'Draw' : esc((a.v > b.v ? a : b).n) + ' wins';
+}
+function mlInfo() {
+  const row = p => `<div class="glp"><span><b>${esc(p.n)}</b>${p.t ? `<span class="sm mut"> ${esc(p.t)}</span>` : ''}${p.tac ? `<span class="sm mut"> · ${esc(p.tac)}</span>` : ''}</span>${p.v == null ? '' : `<b class="glv">${p.v}</b>`}</div>`;
+  return {
+    t: 'Match log',
+    s: GLOG.length === 1 ? '1 game' : GLOG.length + ' games',
+    h: `${GLOG.map(
+      e =>
+        `<div class="box gl"><div class="glh"><b>${mlRes(e)}</b><span class="sm mut">${mlDay(e.at)}</span></div>${e.p.map(row).join('')}<div class="glh"><span class="sm mut">${[e.md, e.cr, e.mp].filter(Boolean).map(esc).join(' · ')}</span><button type="button" class="mini" data-gl="${esc(e.id)}" aria-label="Delete this entry">Delete</button></div></div>`,
+    ).join('') || '<p>No games yet.</p>'}<p class="hint">Finished games are entered by themselves, ${$('x-file') ? 'and running games when you save a backup. The log is part of every backup.' : 'also those of the simple score.'}</p>`,
+  };
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-gl]');
+  if (!b) return;
+  if (b.dataset.gl === 'open') return showInfo('mlog');
+  /* two taps: the first one asks */
+  if (!b.classList.contains('warn')) {
+    b.classList.add('warn');
+    b.textContent = 'Really delete?';
+    return;
+  }
+  mlDel(b.dataset.gl);
+  showInfo('mlog', true);
+});
+/* ui/simple-score: Simple score (Menu): names, kill teams, CP and VP on one screen, without guided steps. The guided game stays as it is behind it.
+   S.sim = { on, tp, ini, id, p: [{ n name, t team, cp, c Crit Op, k Kill Op, tac Tac Op, pr Primary Op }] } */
+const smNew = () => ({ on: true, tp: 1, ini: null, id: uid(), p: [0, 1].map(i => ({ n: 'Player ' + (i + 1), t: '', cp: 3, c: 0, tac: 0, k: 0, pr: '' })) });
+const smOn = () => !!(S.sim && S.sim.on) && !tutS().on;
+const SMOPS = [
+  ['c', 'Crit Op'],
+  ['tac', 'Tac Op'],
+  ['k', 'Kill Op'],
+];
+const smTotal = p => p.c + p.tac + p.k + (p.pr ? Math.ceil(p[p.pr] / 2) : 0);
+function renderSim() {
+  const M = S.sim,
+    c = i => `style="--c:var(--p${i})"`,
+    num = (i, k, lo, hi) => `<span class="vpa"><button data-sm="n" data-i="${i}" data-k="${k}" data-d="-1" ${M.p[i][k] <= lo ? 'disabled' : ''} aria-label="minus">−</button><b>${M.p[i][k]}</b><button data-sm="n" data-i="${i}" data-k="${k}" data-d="1" ${M.p[i][k] >= hi ? 'disabled' : ''} aria-label="plus">+</button></span>`,
+    row = (lab, f) => `<tr><th scope="row">${lab}</th>${[0, 1].map(i => `<td>${f(i)}</td>`).join('')}</tr>`,
+    teams = Object.entries(TEAM).filter(([k]) => k && k !== 'custom').sort((a, b) => a[1].localeCompare(b[1]));
+  $('sim').innerHTML = `<div class="row" style="justify-content:space-between"><h2 style="margin:0">Simple score</h2><button data-sm="x">Close</button></div>
+ <div class="smh">${[0, 1]
+   .map(
+     i =>
+       `<div class="pl" ${c(i)}><input type="text" aria-label="Name of player ${i + 1}" data-smf="n" data-i="${i}" maxlength="24" value="${esc(M.p[i].n)}"><select aria-label="Kill team of player ${i + 1}" data-smf="t" data-i="${i}"><option value="">Kill team</option>${teams.map(([k, n]) => `<option value="${k}" ${M.p[i].t === k ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select><div class="big">${smTotal(M.p[i])}<small>VP</small></div></div>`,
+   )
+   .join('')}</div>
+ <table class="vp vpat smt"><thead><tr><th></th>${[0, 1].map(i => `<th style="color:var(--p${i})">${esc(M.p[i].n)}</th>`).join('')}</tr></thead><tbody>
+ ${row('CP', i => num(i, 'cp', 0, 99))}${SMOPS.map(([k, n]) => row(n, i => num(i, k, 0, 6))).join('')}
+ ${row('Primary Op', i => `<select data-smf="pr" data-i="${i}" aria-label="Primary Op of player ${i + 1}"><option value="">at the end</option>${SMOPS.map(([k, n]) => `<option value="${k}" ${M.p[i].pr === k ? 'selected' : ''}>${n}${M.p[i].pr === k ? ` +${Math.ceil(M.p[i][k] / 2)}` : ''}</option>`).join('')}</select>`)}
+ </tbody></table><p class="hint">Each op scores no more than 6VP. The Primary Op adds half of its VP, rounding up; leave it empty if your mission pack has none.</p>
+ <div class="box"><h3>Turning Point ${M.tp} of 4</h3>${
+   M.tp < 4
+     ? `<p class="ask">Who has the initiative in Turning Point ${M.tp + 1}?</p><div class="row">${[0, 1].map(i => `<button data-sm="tp" data-i="${i}">${esc(M.p[i].n)}</button>`).join('')}</div><p class="hint">Starts it: 1CP for the player with the initiative, 2CP for the other one.</p>`
+     : '<p>The last Turning Point. Enter the VP, then finish the game.</p>'
+ }</div>
+ <div class="row"><button class="pri" data-sm="end">Finish: into the match log</button><button data-sm="new" class="warn">Start again</button></div>`;
+}
+function smEntry() {
+  const M = S.sim;
+  return { md: 'Simple score', mp: '', cr: '', tp: M.tp, ov: true, r: '', p: M.p.map(p => ({ n: p.n, t: TEAM[p.t] || '', v: smTotal(p), tac: '' })) };
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-sm]');
+  if (!b) return;
+  const a = b.dataset.sm,
+    i = +b.dataset.i;
+  if (a === 'open') {
+    tutS().on = false;
+    S.sim = S.sim ? Object.assign(S.sim, { on: true }) : smNew();
+    toTop();
+  }
+  const M = S.sim,
+    p = M && M.p[i];
+  if (a === 'x') {
+    M.on = false;
+    toTop();
+  }
+  if (a === 'n') p[b.dataset.k] = Math.max(0, p[b.dataset.k] + +b.dataset.d);
+  if (a === 'tp') {
+    M.tp++;
+    M.ini = i;
+    p.cp++;
+    M.p[1 - i].cp += 2;
+  }
+  if (a === 'end') {
+    mlPut(M.id, smEntry());
+    S.sim = Object.assign(smNew(), { on: false });
+    toTop();
+    render();
+    return showInfo('mlog');
+  }
+  if (a === 'new') {
+    if (!b.dataset.sure) {
+      b.dataset.sure = 1;
+      b.textContent = 'Really set everything to 0?';
+      return;
+    }
+    const nw = smNew();
+    nw.p.forEach((q, j) => Object.assign(q, { n: M.p[j].n, t: M.p[j].t }));
+    S.sim = nw;
+    toTop();
+  }
+  render();
+});
+document.addEventListener('change', e => {
+  const k = e.target.dataset && e.target.dataset.smf;
+  if (!k) return;
+  S.sim.p[+e.target.dataset.i][k] = k === 'n' ? e.target.value.trim() || 'Player ' + (+e.target.dataset.i + 1) : e.target.value;
+  render();
+});
+/* ui/awake: The screen stays on while a game (or the simple score) is running and somebody has tapped within the last 20 minutes; switched off in the Menu.
+   iPhone: from iOS 18.4 for the app on the Home Screen; where the browser does not know it, nothing happens */
+const WK = 'kt-awake-v1',
+  WMIN = 20;
+let WLOCK = null,
+  WASK = false,
+  WTAP = 0,
+  WOFF = false;
+const wakeWant = () => !WOFF && !document.hidden && Date.now() - WTAP < WMIN * 6e4 && (smOn() || !!(g() && !g().over && S.view === 'game'));
+async function wakeSync() {
+  if (!navigator.wakeLock || WASK) return;
+  const want = wakeWant();
+  if (want === !!WLOCK) return;
+  WASK = true;
+  try {
+    if (want) {
+      const l = (WLOCK = await navigator.wakeLock.request('screen'));
+      l.addEventListener('release', () => WLOCK === l && (WLOCK = null));
+    } else {
+      const l = WLOCK;
+      WLOCK = null;
+      await l.release();
+    }
+  } catch (e) {
+    WLOCK = null; // refused, for example at low battery: the next tap asks again
+  }
+  WASK = false;
+}
+document.addEventListener('click', () => {
+  WTAP = Date.now();
+  setTimeout(wakeSync, 0);
+});
+document.addEventListener('visibilitychange', wakeSync);
+setInterval(wakeSync, 6e4);
+{
+  const b = $('mn-wake');
+  WOFF = ls.get(WK) === 0;
+  b.parentElement.hidden = !navigator.wakeLock;
+  b.checked = !WOFF;
+  b.addEventListener('change', () => {
+    WOFF = !b.checked;
+    ls.set(WK, WOFF ? 0 : 1);
+    wakeSync();
+  });
+}
 /* ui/score: Header and score cards */
 /* ================= RENDER: HEADER & SCORE ================= */
 const PHN = {
@@ -4660,6 +4969,8 @@ function renderTop() {
   $('tps').title = G && (nem() || cpve()) ? 'Turning Points: ' + nMaxTxt() : 'Turning Points: of 4';
   $('phase').textContent = tutS().on
     ? 'Tutorial'
+    : smOn()
+      ? 'Simple score'
     : !G || S.view === 'setup'
       ? 'Setup'
       : G.over
@@ -4669,10 +4980,11 @@ function renderTop() {
           : G.step === 'endtp'
             ? 'End of TP ' + G.tp
             : 'TP ' + G.tp + ' · ' + PHN[G.step];
-  $('b-undo').disabled = !S.hist.length || S.view !== 'game';
-  $('b-redo').disabled = !(S.redo || []).length || S.view !== 'game';
+  $('b-undo').disabled = !S.hist.length || S.view !== 'game' || smOn();
+  $('b-redo').disabled = !(S.redo || []).length || S.view !== 'game' || smOn();
   $('b-setup').textContent = S.view === 'game' ? 'Setup' : 'Go to game';
   $('b-setup').disabled = S.view === 'setup' && !G;
+  if (smOn()) $('b-setup').disabled = false, ($('b-setup').textContent = G ? 'Go to game' : 'Setup');
 }
 function renderScore() {
   const G = g();
@@ -5323,8 +5635,16 @@ const cardBtns = (s, o) =>
   (o.inc ? '' : `<button data-a="info" data-k="fx|${s}|${esc(o.id)}">Effects</button>`);
 /* large card. btn = html of the main button (Activate ..), '' for the active operative: its effects are listed below the card */
 function ffCard(s, o, btn, note) {
+  OPEN.forEach(k => k.startsWith('ff-') && OPEN.delete(k)); // the next list starts closed
   const gone = o.inc && !isLast(o);
   return `<div class="fc ${gone ? 'dead' : o.st === 'X' ? 'x' : ''}" style="--c:${col(s)}"><div class="fch">${gone ? '' : ordSym(o.order)}<b>${esc(o.name)}</b><span class="sm mut">${opState(o)}</span></div>${hpRow(s, o, 1)}<div class="fcs sm">${opStats(s, o)}${btn === '' ? '' : fxChips(s, o)}</div>${note ? `<p class="hint">${note}</p>` : ''}<div class="fca">${wBtn(s, o, -1)}${wBtn(s, o, 1)}${lvBtns(s, o)}${cardBtns(s, o)}${btn || ''}</div></div>`;
+}
+/* one line per operative that can be selected (Activate, Counteract): order, name, stats, effects, wounds. Tapping opens its buttons, one operative at a time.
+   btn = html of the main button, one = the only one in the list: already open */
+function ffLine(s, o, btn, note, one) {
+  const k = 'ff-' + s + '-' + o.id,
+    fx = fxChips(s, o);
+  return `<details class="ol ffl" name="ff-${s}" style="--c:${col(s)}" data-k="${esc(k)}" ${one || OPEN.has(k) ? 'open' : ''}><summary>${ordSym(o.order)}<b>${esc(o.name)}</b>${hpRow(s, o)}<span class="olf fcs sm">${opStats(s, o)}${fx}</span></summary><div class="olb">${note ? `<p class="hint">${note}</p>` : ''}<div class="fca">${btn || ''}${wBtn(s, o, -1)}${wBtn(s, o, 1)}${lvBtns(s, o)}${cardBtns(s, o)}</div></div></details>`;
 }
 /* one line per operative: order, name, state, tokens, health bar. Tapping opens stats and buttons,
    order, state and wounds can be changed by hand (Operatives tab) */
@@ -5343,7 +5663,7 @@ function renderBan() {
   const G = g(),
     el = $('ban');
   if (!el) return;
-  const on = !!G && S.view === 'game' && !tutS().on;
+  const on = !!G && S.view === 'game' && !tutS().on && !smOn();
   el.dataset.on = on ? 1 : '';
   if (on) {
     const P = s =>
@@ -5356,8 +5676,10 @@ function banShow() {
   const el = $('ban'),
     sc = $('score');
   if (!el) return;
-  const top = getComputedStyle($('top')).position === 'sticky' ? $('top').offsetHeight : 0,
-    show = !!el.dataset.on && sc.getBoundingClientRect().bottom < top + 8;
+  /* a tool on the phone: the line takes the place of the header */
+  const tool = TOOL && narrow(),
+    top = !tool && getComputedStyle($('top')).position === 'sticky' ? $('top').offsetHeight : 0,
+    show = !!el.dataset.on && (tool || sc.getBoundingClientRect().bottom < top + 8);
   el.style.top = top + 'px';
   el.hidden = !show;
   document.body.classList.toggle('ban-on', show);
@@ -5463,13 +5785,13 @@ function actBody(a, o, npoTxt, mid) {
   if (a.adj) return h + `<div class="box"><h3>Adjust Doctrine</h3><p class="sm">Select the new doctrine. It applies to your whole team at once.</p>${ployChoices(a.s, 'S', 'Combat Doctrine')}</div>`;
   if (a.dcl) return h + stopHtml(a, o);
   if (a.uaM || a.sgvl || a.abM) h += [a.uaM, a.sgvl, a.abM].filter(Boolean).map(x => `<p class="sm"><b>${esc(x)}</b></p>`).join('');
-  h += plAsk();
+  h += plAsk() + trapHtml(a, o);
   if (a.endQ) return h + endAsk(a, o, X.apl - ap);
   if (a.int && ap) return h + lastBtn(o, 1);
   if (a.cr == null) h += crAsk(a, o);
   else {
     h += `<p class="sm asum"><span>Enemy within control range (1"): <b>${a.cr ? 'yes' : 'no'}</b></span><button class="mini" data-a="at-cr">Change</button></p>${npoSelf(a, o) ? '' : `<h4 class="ask">${a.acts.length ? 'Next action' : 'First action'} of ${esc(o.name)}</h4>`}`;
-    h += (npoSelf(a, o) ? npoHtml(a, o) : actsHtml(a, o)) + mineHtml(a, o) + escHtml(a, o) + (mid || '');
+    h += (npoSelf(a, o) ? npoHtml(a, o) : actsHtml(a, o)) + escHtml(a, o) + (mid || '');
     if (X.pl) h += frActHtml(a, o);
     h += hookS('foe', a, o) + gasHtml(a) + rvAmbush(a, o);
     h += ffPloys(a);
@@ -7585,6 +7907,10 @@ function onFrClick(k, t) {
       push();
       G.pend[+t.dataset.i].c = null;
       return true;
+    case 'trapno':
+      push();
+      G.act.trp = G.act.acts.length;
+      return true;
     case 'mine':
       if (!mineOn(s)) return false;
       push();
@@ -7749,7 +8075,7 @@ function opInfo(pk, n) {
    click(k, button) = true if the button data-a="f:k" belongs to the team.
    Set up and steps: setup() = box in the step Set up, setupWhy() = what is still missing there;   ini(s) = [name, hint] of a rule that re-rolls the own initiative dice once per battle; or [name, hint, [[key, text, d => new result]], use(key)] with several ways;
    ready() = the Ready step begins;   tick(all) = an activation is completed (all: the Turning Point ends);   rd(s) = its questions [{k, s, n name, info, h(button) html, val(v) text, do(v) = the answer that is stored}];   endtp(), end() = the end of a Turning Point, of the battle;
-   Activation: ask(a, o) = {w: reason, h: html, pre} a question before the next action (pre: even before the order);   foe(a, o) = buttons for the active operative of any team;
+   Activation: ask(a, o) = {w: reason, h: html, pre} a question before the next action (pre: even before the order);   foe(a, o) = buttons for the active operative of any team;   trap(a, o) = markers that go off, in the question after a move;
    ended(a, o) = an activation or counteraction ends;   dead(o, w, x) = [wounds left] of an operative that has no wounds left, if a rule keeps it in play (x = result of the shot or fight);   fdead(F, i) = 'y' or 'n': a rule decides whether side i is out of the fight;
    ordFix(a, o) = its order cannot be changed;   crOk(a, o, k) = this action is possible although an enemy operative is within its control range;   shtCr(a, o) = it can shoot although an enemy operative is within its control range;
    actWhy(a, o, k) = reason against an action (k as in G.act.acts);   less(a, o, k, c) = [AP] of an action that costs another number;   twice(a, o, k) = it can be performed a second time;   more(a, o, k, n) = also after n times;
@@ -7875,7 +8201,7 @@ function gmUse(s, k) {
              Without its own entry in FREEFX the free mode takes fx from here; x = name of the variant there.
    gambits { k, n, op or if(s), tp [turning points], per 'tp' | 'battle', t text, lab, pick(s) = [[value, name, small text, info key]], do(s, v) }
              die: 3 | 6 = then this dice is rolled, or entered from real dice: do(s, v, r);   cost = CP
-   btns    buttons in an activation: { k, n, op, if(a, o), t, lab, pick(a, o), do(a, o, v, s, r) = text, die, per 'act' | 'tp' | 'battle' | 'op' (operative, battle), foe: 1 on the enemy's operatives }
+   btns    buttons in an activation: { k, n, op, if(a, o), t, lab, pick(a, o), do(a, o, v, s, r) = text, die, per 'act' | 'tp' | 'battle' | 'op' (operative, battle), foe: 1 on the enemy's operatives, trap: 1 with it = a marker that goes off: part of the question after a move }
    OPSQ    question with several operatives: name of the ploy that asks it by itself (own: 1 = the hook ploy of the team asks), or key for opsAsk : { t text, max, d3: 1 (up to D3) or all: 1 (any number), who 'foe', 'any' or own ones, if(s, o, p), do(s, o, p, v) = text; p = the question {max, did}, opts(s, o) = [[value, text]] a second question about each of them, v its answer }
    hints   reminders in an activation: { n, op, if(a, o, s), t }; foe: 1 = shown while an enemy operative is active
    UAX     what a unique action does: key: { to(a, o) = operatives to choose from, do(a, o, x) = text, why(a, o) = reason against it, on(s, o) = condition for having it at all, near: 1 = also with an enemy operative within control range, again: 1 = several times in one activation } */
@@ -8160,6 +8486,12 @@ function rActive(a, o) {
   const n = (HINT[t] || []).filter(e => !e.foe && (!e.op || e.op.includes(o.tpl)) && (!e.if || e.if(a, o, s))).map(e => `<b>${esc(e.n)}:</b> ${esc(rTxt(e.t, a, o, s))}`);
   return (ABTN[t] || []).filter(e => !e.foe && btnOk(e, s, a, o)).map(e => btnHtml(e, s, a, o)).join('') + grp + (n.length ? `<ul class="sm rl hnt">${n.map(x => `<li>${x}</li>`).join('')}</ul>` : '');
 }
+/* rows of the question after a move (trapHtml, rules/harm): entries with trap: 1 */
+const trapBtns = (a, o) =>
+  foeSides(a.s, a.ctrl)
+    .filter(s => s < 2)
+    .flatMap(s => (ABTN[teamOf(s)] || []).filter(e => e.trap && btnOk(e, s, a, o)).map(e => btnHtml(e, s, a, o)))
+    .join('');
 const rFoe = (a, o) =>
   foeSides(a.s, a.ctrl)
     .filter(s => s < 2)
@@ -8168,7 +8500,7 @@ const rFoe = (a, o) =>
         n = a.int || gbNpo(s) ? [] : (HINT[teamOf(s)] || []).filter(e => e.foe && (!e.if || e.if(a, o, s)));
       return (
         (n.length ? `<ul class="sm rl hnt">${n.map(e => `<li><b>${esc(e.n)}:</b> ${esc(rTxt(e.t, a, o, s))}</li>`).join('')}</ul>` : '') +
-        (ABTN[teamOf(s)] || []).filter(e => e.foe && btnOk(e, s, a, o)).map(e => btnHtml(e, s, a, o)).join('') +
+        (ABTN[teamOf(s)] || []).filter(e => e.foe && !e.trap && btnOk(e, s, a, o)).map(e => btnHtml(e, s, a, o)).join('') +
         (!gbNpo(s) && S.cfg.p[s].ploys.some(x => x.t === 'F' && P(x)) ? `<div class="box" style="border-color:${col(s)}"><h3 style="color:${col(s)}">${esc(pname(s))}: Firefight Ploy possible now</h3>${ployBtns(s, 'F', P)}</div>` : '')
       );
     })
@@ -8918,15 +9250,18 @@ function harmOff(p) {
 }
 /* ---------- Mines: G.eq[s].mines = 1 while the marker is in the killzone ---------- */
 const mineOn = s => ((g().eq || [])[s] || {}).mines > 0;
-/* offered to the active operative right after a move */
-function mineHtml(a, o) {
-  const x = a.acts[a.acts.length - 1];
-  return x && /^(rep|dash|fb|chg|free)$/.test(x[0])
-    ? [0, 1]
-        .filter(s => mineOn(s) && hook1('mine', s, o) !== 'no')
-        .map(s => `<div class="row nwr" style="margin:8px 0"><button data-a="f:mine" data-s="${s}" data-id="${esc(o.id)}">Mines of ${esc(pname(s))} within control range of ${esc(o.name)}</button>${ib('eq|mines', 'Mines explain')}</div>`)
-        .join('')
-    : '';
+/* ---------- after a move: is one of the markers that go off near it now? The question stays until it is answered (a.trp = number of actions it was answered for) ----------
+   Rows: Mines here; entries with trap: 1 in ABTN (rules/team-rules); hook trap(a, o) */
+const MOVED = /^(rep|dash|fb|chg|free|ua:sky|ua:das|ua:edsp)$/;
+const trapDue = a => a.acts.slice(a.trp || 0).some(x => MOVED.test(x[0]));
+const mineHtml = (a, o) =>
+  [0, 1]
+    .filter(s => mineOn(s) && hook1('mine', s, o) !== 'no')
+    .map(s => `<div class="row nwr" style="margin:8px 0"><button data-a="f:mine" data-s="${s}" data-id="${esc(o.id)}">Mines of ${esc(pname(s))} within control range of ${esc(o.name)}</button>${ib('eq|mines', 'Mines explain')}</div>`)
+    .join('');
+function trapHtml(a, o) {
+  const h = trapDue(a) && !o.inc ? mineHtml(a, o) + trapBtns(a, o) + hookS('trap', a, o) : '';
+  return h ? `<div class="box react trap" style="--c:var(--gold)"><h4 class="ask">Did ${esc(o.name)} come within control range (1") of a marker that goes off?</h4><p class="sm">Also while it was moving.</p>${h}<div class="row"><button data-a="f:trapno">No marker</button></div></div>` : '';
 }
 function mineAsk(s, id) {
   g().eq[s].mines--;
@@ -9662,6 +9997,7 @@ function infoContent(k) {
   const r = String(k).split('|');
   const ty = r[0];
   if (ty === 'vdr') return K.door(r[1]);
+  if (ty === 'mlog') return mlInfo();
   if (ty === 'free') return freeInfo();
   if (ty === 'ofree') return ofInfo();
   if (ty === 'rr') return r[3] ? freeDo(() => rrInfo(r[1], +r[2])) : rrInfo(r[1], +r[2]);
@@ -9723,7 +10059,7 @@ function infoContent(k) {
     return {
       t: 'Reset everything?',
       s: 'New game from scratch',
-      h: `<p>This deletes on this device:</p><ul class="rl"><li>the current game with its history and scoring</li><li>mode, pack, killzone, map and Crit Op</li><li>both players' names, teams, Tac Ops, operatives, ploys and equipment</li><li>the rosters and ploys remembered for each team, and your favourite teams</li><li>the tutorial progress</li></ul><div class="row" style="margin-top:12px"><button class="pri warn" data-a="resetall-go">Yes, reset everything</button><button data-a="info-x">Cancel</button></div>`,
+      h: `<p>This deletes on this device:</p><ul class="rl"><li>the current game with its history and scoring</li><li>mode, pack, killzone, map and Crit Op</li><li>both players' names, teams, Tac Ops, operatives, ploys and equipment</li><li>the rosters and ploys remembered for each team, and your favourite teams</li><li>the match log, the simple score and the tutorial progress</li></ul><div class="row" style="margin-top:12px"><button class="pri warn" data-a="resetall-go">Yes, reset everything</button><button data-a="info-x">Cancel</button></div>`,
     };
   /* from the menu: to the setup; from the setup: straight into the new game */
   if (ty === 'newgame' || ty === 'newstart')
@@ -10156,18 +10492,16 @@ Object.assign(HARM, {
 });
 
 /* the last action of this activation was a move */
-const justMoved = a => /^(rep|dash|fb|chg|free|ua:sky|ua:das|ua:edsp)$/.test((a.acts[a.acts.length - 1] || [''])[0]);
+const justMoved = a => MOVED.test((a.acts[a.acts.length - 1] || [''])[0]);
 const hwHtml = (a, o) =>
-  justMoved(a)
-    ? [0, 1]
+  [0, 1]
         .filter(s => hwState(s) === 'k' && o !== hwMan(s))
         .map(s => {
           const b = (st, t) => `<button data-a="f:hwm" data-s="${s}" data-st="${st}">${esc(HWM[hwMan(s).tpl].n || 'Haywire Mine')} of ${esc(pname(s))} within control range of ${esc(o.name)}${t}</button>`,
             two = HWM[hwMan(s).tpl].st && wfOn(s);
           return `<div class="row${two ? '' : ' nwr'}" style="margin:8px 0">${b(0, two ? ', marker outside the STORM (2D3+3)' : '')}${two ? b(1, ', marker wholly within the STORM (D3+6)') : ''}${HWM[hwMan(s).tpl].n ? nib(HWM[hwMan(s).tpl].n, s) : ib('kw|haywire', 'Haywire Mine explain')}</div>`;
         })
-        .join('')
-    : '';
+        .join('');
 /* ---------- one Pick Up Marker or mission action of this activation costs 1 less AP: a.lm = { i: number of actions when it was used, n: rule, re: which actions } ---------- */
 const LMRE = /^(pick|mis|op:)/;
 const lessMis = (a, n, re) => {
@@ -10175,7 +10509,7 @@ const lessMis = (a, n, re) => {
   return `${re ? 'a mission action' : 'one Pick Up Marker or mission action'} costs 1 less AP in this activation`;
 };
 Object.entries({
-  foe: hwHtml,
+  trap: hwHtml,
   start: (a, o) => {
     const E = !a.ca && !a.int && g().lst;
     if (!E || !E.some(x => Object.values(x).some(y => y.by === o.id))) return;
@@ -11685,7 +12019,7 @@ function mFill() {
   if (d.mode !== 'shoot') return;
   const v = mCover(a, b),
     h = (a.at.z || 0) - (b.at.z || 0);
-  Object.assign(c, { cover: v.cover, obs: v.obs && !v.one, near2: mDist(a, b) <= 2.005, van: h >= 3.95 ? 2 : h >= 1.95 ? 1 : 0 });
+  Object.assign(c, { cq: 1, cover: v.cover, obs: v.obs && !v.one, near2: mDist(a, b) <= 2.005, van: h >= 3.95 ? 2 : h >= 1.95 ? 1 : 0 });
 }
 /* Range of a weapon, 0 = no limit */
 const mRng = w => +((/^Range (\d+)/.exec((w.x || []).find(x => /^Range /.test(x)) || '') || [])[1] || (w.r || {}).rng || 0);
@@ -13493,6 +13827,7 @@ let KWOBS = null,
 const KWROOTS = ['score', 'step', 'tut', 'setup', 'kzplace', 'kzinfo', 'p-ops', 'p-dice', 'p-vp', 'p-ploy', 'p-rules', 'info-s', 'info-b'];
 function kwRun() {
   KWPEND = false;
+  mainAll();
   if (KWOBS) KWOBS.disconnect();
   KWROOTS.forEach(id => {
     try {
@@ -16618,7 +16953,7 @@ function nDeckHtml(w) {
   const npoList = () => {
     const L = G.ops[1].filter(o => !gone(o) && !o.nem && o.st === 'R');
     return L.length
-      ? nThreatBox() + `<div class="fcg">${L.map(o => nOpBtn(1, o, 'act')).join('')}</div>`
+      ? nThreatBox() + `<div class="fcg">${L.map(o => nOpBtn(1, o, 'act', 0, L.length)).join('')}</div>`
       : `<p class="hint">No ready NPO.</p><div class="row">${skip()}</div>`;
   };
   switch (c.ty) {
@@ -16649,7 +16984,7 @@ function nDeckHtml(w) {
       const R = L.filter(o => o.st === 'R');
       const use = R.length ? R : L;
       h += use.length
-        ? `<div class="fcg">${use.map(o => nOpBtn(2, o, 'act')).join('')}</div>${nMTP()}`
+        ? `<div class="fcg">${use.map(o => nOpBtn(2, o, 'act', 0, use.length)).join('')}</div>${nMTP()}`
         : `<p class="hint">No Borewyrm in the killzone.</p><div class="row">${skip()}</div>`;
       break;
     }
@@ -16691,9 +17026,9 @@ function nMTP() {
 function nThreatBox() {
   return `<div class="box"><h3>Which NPO?${ib('nr|threat', 'Explain the threat principle')}</h3><ol class="flow"><li>One that can shoot or fight according to its behaviour and is the most threatening doing so (more likely to incapacitate one of your operatives or prevent your victory)</li><li>One that is not in cover from a player operative</li><li>One that is closer to a player operative</li></ol><p class="hint">If in doubt, the option that is worst for you, otherwise random.</p></div>`;
 }
-function nOpBtn(s, o, a, apl) {
+function nOpBtn(s, o, a, apl, list) {
   const n = [nResNote(o), o.nem ? `Nemesis activation ${(o.na || 0) + 1} of 2` : '', apl ? 'APL ' + apl + ' during this activation' : ''].filter(Boolean).join(' · ');
-  return ffCard(s, o, actBtn(s, o, a, 'Activate', apl ? `data-v="${apl}"` : ''), n);
+  return ffLine(s, o, actBtn(s, o, a, 'Activate', apl ? `data-v="${apl}"` : ''), n, !(list > 1));
 }
 /* ---------- reinforcements ---------- */
 /* can any NPO of the faction be paid from the pool? */
@@ -16740,7 +17075,7 @@ function nfireHtml() {
       `<p><b style="color:${col(1)}">Sentries</b> are up: activate a ready sentry NPO. They don't counteract.</p>` +
       nThreatBox() +
       `<div class="fcg">${ready(1)
-        .map(o => nOpBtn(1, o, 'act'))
+        .map((o, i, l) => nOpBtn(1, o, 'act', 0, l.length))
         .join('')}</div>` + hookS('pickQ', 1);
   } else if (ty === 'pick') {
     const L = dkForce(t) || G.ops[t].filter(o => !gone(o) && (o.nem ? (o.na || 0) < 2 : o.st === 'R'));
@@ -16748,14 +17083,14 @@ function nfireHtml() {
     h += `<p><b style="color:${col(t)}">${esc(pname(t))}</b> ${pname(t) === 'NPOs' ? 'are' : 'is'} up: activate an operative.</p>${forceHtml(t)}<div class="fcg">${L.map(o => {
       const lock = o.nem && (o.na || 0) >= 1 && oth;
       return lock
-        ? ffCard(t, o, '<button disabled>Activate</button>', '2nd activation only once all others are expended')
-        : nOpBtn(t, o, 'act');
+        ? ffLine(t, o, '<button disabled>Activate</button>', '2nd activation only once all others are expended')
+        : nOpBtn(t, o, 'act', 0, L.length);
     }).join('')}</div>` + hookS('pickQ', t);
     if (L.some(o => o.nem))
       h += `<p class="hint">${nvs() ? 'The Nemesis must activate twice per TP' : 'Your Nemesis activates twice per TP'}, the second time only once all other friendly operatives are expended. No more than 5AP and 12" of movement per TP in total.</p>`;
   } else if (ty === 'ca') {
     const ok = caOK(t);
-    h += `<p><b style="color:${col(t)}">${esc(pname(t))}</b> has no ready operatives left, but the other side does. <b>Counteract:</b> an expended operative with an Engage order performs a 1AP action for free (${grdNot()}max. 2" of movement, once per TP).${njo() ? " NPOs don't counteract." : ''}</p><div class="fcg">${ok.map(o => ffCard(t, o, actBtn(t, o, 'ca', 'Counteract'))).join('')}</div>${hookS('caH', t)}<div class="row" style="margin-top:8px"><button data-a="passca">Pass</button></div>`;
+    h += `<p><b style="color:${col(t)}">${esc(pname(t))}</b> has no ready operatives left, but the other side does. <b>Counteract:</b> an expended operative with an Engage order performs a 1AP action for free (${grdNot()}max. 2" of movement, once per TP).${njo() ? " NPOs don't counteract." : ''}</p><div class="fcg">${ok.map(o => ffLine(t, o, actBtn(t, o, 'ca', 'Counteract'), '', ok.length < 2)).join('')}</div>${hookS('caH', t)}<div class="row" style="margin-top:8px"><button data-a="passca">Pass</button></div>`;
   }
   h += `<details class="sm" style="margin-top:8px"><summary>Special case</summary><p class="hint">If the sequence gets stuck, you can end the Firefight phase. All remaining operatives then count as expended.</p><button class="warn" data-a="n:fend">End Firefight phase</button></details>`;
   return h + nMisBox();
@@ -18230,7 +18565,7 @@ const TUTM = {
       'pv0',
       'Basics',
       "What it's about",
-      `<p>In <b>Joint Ops</b> from the Core Book you don't play against each other, but alone or together against <b>NPOs</b> (non-player operatives). Nobody at the table controls them: their behaviour is on their datacard, and you make every open decision according to the <b>threat principle</b>, i.e. in the way that is worst for you.</p><p>If several of you play, you are still <b>one</b> player: there is only one set of CP and equipment, which you share.</p><p>Joint Ops is meant as an introduction: for new players learning with help, and for solo games without an opponent. The Joint Ops from the Nemesis Dossier offer more of a challenge.</p><p>How the tracker helps: the current step with a checklist is shown in the step card (next to the tools on a wide screen, above them on a phone). For every NPO activation it shows which order and which action the NPO selects.</p>`,
+      `<p>In <b>Joint Ops</b> from the Core Book you don't play against each other, but alone or together against <b>NPOs</b> (non-player operatives). Nobody at the table controls them: their behaviour is on their datacard, and you make every open decision according to the <b>threat principle</b>, i.e. in the way that is worst for you.</p><p>If several of you play, you are still <b>one</b> player and share CP and equipment.</p><p>It suits new players and solo games. The Joint Ops from the Nemesis Dossier are harder.</p><p>The tracker leads you through every step and shows which order and which action each NPO selects.</p>`,
     ),
     { k: 'flow', s: 'Basics', h: 'Game sequence at a glance', fb: () => flowPve() },
     TT(
@@ -18481,7 +18816,7 @@ const TUTM = {
       'nv-adv',
       'Special missions',
       'Adversary Ops: Ambull and Archivist',
-      `<p>The third party always activates after the second player has activated and before the first player's turn again, via its own card deck.</p><p>Its target is the closest suitable player operative. It is controlled by the <b>opponent</b> of the player that target belongs to; they must make it attack as best they can.</p><h3>Decaying Generatorium</h3><p>The Ambull and Borewyrms arrive via the intruder deck, including after each mission action. Siphon Power scores 1VP (no more than 2 per TP), incapacitating the Ambull 2VP, carried Borewyrm markers 1VP each. An operative with an objective marker within control range cannot re-roll dice.</p><h3>Negotiation</h3><p>The Archivist appears in TP 2. When he would activate, each player bids negotiation points in secret. Whoever bids more controls him for this activation. Points are gained at the end of each TP, per infocore under enemy control. At the end each controlled infocore scores 1VP, incapacitating the Archivist 1VP.</p>`,
+      `<p>The third party always activates after the second player has activated and before the first player's turn again, via its own card deck.</p><p>Its target is the closest suitable player operative. The <b>opponent</b> of that operative's player controls it and must make it attack as best they can.</p><h3>Decaying Generatorium</h3><p>The Ambull and Borewyrms arrive via the intruder deck, including after each mission action. Siphon Power scores 1VP (no more than 2 per TP), incapacitating the Ambull 2VP, carried Borewyrm markers 1VP each. An operative with an objective marker within control range cannot re-roll dice.</p><h3>Negotiation</h3><p>The Archivist appears in TP 2. When he would activate, each player bids negotiation points in secret. Whoever bids more controls him for this activation. Points are gained at the end of each TP, per infocore under enemy control. At the end each controlled infocore scores 1VP, incapacitating the Archivist 1VP.</p>`,
     ),
     TT(
       'nv-score',
@@ -18703,10 +19038,12 @@ function resetAll() {
   S = defS();
   LIB = {};
   FAVS = [];
+  GLOG = [];
   try {
     localStorage.removeItem(SK);
     localStorage.removeItem(LK);
     localStorage.removeItem(FK);
+    localStorage.removeItem(GK);
   } catch (e) {}
   OPEN.clear();
   save();
@@ -18718,27 +19055,19 @@ const toTop = () => {
 function doTop() {
   if (!WANT_TOP) return;
   WANT_TOP = false;
+  if (TOOL && narrow()) showTool(false, 0);
   noHold();
   const ae = document.activeElement;
   if (ae && ae !== document.body && ae.blur) ae.blur();
   window.scrollTo(0, 0);
   requestAnimationFrame(() => window.scrollTo(0, 0));
 }
-function upBtn() {
-  const b = $('b-up');
-  if (!b) return;
-  const el = S.view === 'setup' || !g() ? $('setup') : $('step');
-  const show = innerWidth <= 980 && !tutS().on && el && !el.hidden && el.getBoundingClientRect().top < -160;
-  b.hidden = !show;
-  b.textContent = el && el.id === 'step' ? '↑ To the sequence' : '↑ Back to top';
-}
-/* the “up” button and the status line: once per picture, after the page was put back in its place (ui/hold): each measuring costs a new layout */
+/* the status line: once per picture, after the page was put back in its place (ui/hold): each measuring costs a new layout */
 let UPS = 0;
 const upSoon = () => {
   if (!UPS)
     UPS = requestAnimationFrame(() => {
       UPS = 0;
-      upBtn();
       banShow();
     });
 };
@@ -18871,7 +19200,7 @@ const TUT = [
   {
     s: 'Basics',
     h: "What it's about",
-    b: '<p>Kill Team is a skirmish game for two players. Each player commands a small squad, the <b>kill team</b>, whose models are called <b>operatives</b>. It is played on a <b>killzone</b> of 30" × 22" with lots of terrain.</p><p>A game lasts <b>four Turning Points (TP)</b>. Mission objectives and incapacitated enemy operatives score <b>victory points (VP)</b>. The player with more VP at the end wins.</p><p><b>How the tracker helps:</b></p><ul><li>The step card always shows the current step with a checklist. <b>Next</b> takes you to the next one.</li><li>The tool tabs sit next to it on a wide screen and below it on a phone: 3D killzone, operatives with wounds, dice, scoring, ploys and rules.</li><li>At the top you see the TP and phase, below them both players\' VP and CP. <b>Undo</b> reverts any number of steps, <b>Redo</b> repeats up to 15.</li></ul><p class="tt-tip">You can open and close this tutorial at any time: open it in the <b>Menu</b> at the top, close it with “Close”. A game in progress is kept.</p>',
+    b: '<p>Kill Team is a skirmish game for two players. Each player commands a small squad, the <b>kill team</b>, whose models are called <b>operatives</b>. It is played on a <b>killzone</b> of 30" × 22" with lots of terrain.</p><p>A game lasts <b>four Turning Points (TP)</b>. Mission objectives and incapacitated enemy operatives score <b>victory points (VP)</b>. The player with more VP at the end wins.</p><p><b>How the tracker helps:</b></p><ul><li>It leads you through every step. <b>Next</b> takes you to the next one.</li><li>Map, operatives, dice, scoring, ploys and rules are always one tap away: in the bar at the bottom of a phone, beside the game on a wide screen.</li><li><b>Undo</b> at the top takes back any number of steps.</li></ul><p class="tt-tip">This tutorial is in the <b>Menu</b>. A game in progress is kept.</p>',
     a: [],
   },
   { s: 'Basics', h: 'Game sequence at a glance', b: '', a: [], f: 'flow' },
@@ -18939,7 +19268,7 @@ const TUT = [
   {
     s: 'A Turning Point',
     h: 'Sequence of a Turning Point',
-    b: '<p>Each TP has two phases, always in this order:</p><ol class="flow"><li><b>Strategy phase</b>: Initiative, Ready, Gambits</li><li><b>Firefight phase</b>: alternate activating operatives until all are activated</li><li>Then score and start the next TP</li></ol><p>The battle ends after the fourth TP.</p><p class="tt-tip">The bar in the header at the top shows which TP you are in.</p>',
+    b: '<p>Each TP has two phases, always in this order:</p><ol class="flow"><li><b>Strategy phase</b>: Initiative, Ready, Gambits</li><li><b>Firefight phase</b>: alternate activating operatives until all are activated</li><li>Then score and start the next TP</li></ol><p>The battle ends after the fourth TP.</p><p class="tt-tip">The TP is always shown at the top.</p>',
     a: [],
   },
   {
@@ -18977,7 +19306,7 @@ const TUT = [
   {
     s: 'A Turning Point',
     h: 'Shooting',
-    b: '<ol class="flow"><li><b>Select a weapon</b> and take as many dice as its Atk stat.</li><li><b>Select a valid target</b>: an Engage target must be visible, a Conceal target visible and not in cover. No friendly operative can be within its control range.</li><li><b>Attack dice</b>: each roll equal to or above the Hit stat is a success, each 6 is critical, each 1 fails.</li><li><b>Defence</b>: the defender rolls 3 dice against their Save. If the target is in cover, they retain one of them as a normal success without rolling it (cover save).</li><li><b>Blocking</b>: one normal save blocks one normal success, two normal saves block one critical success, one critical save blocks any.</li><li><b>Damage</b>: each unblocked success inflicts the weapon\'s normal or critical damage.</li></ol><p>A target is <b>in cover</b> if intervening terrain is within its control range, unless the shooter is within 2". It is <b>obscured</b> behind Heavy terrain that is more than 1" from both: the attacker then loses one success and critical successes count only as normal successes.</p><p class="tt-tip">The Dice tab calculates all of this, including cover, obscured, Vantage and weapon rules. Try it with the example.</p>',
+    b: '<ol class="flow"><li><b>Select a weapon</b> and take as many dice as its Atk stat.</li><li><b>Select a valid target</b>: an Engage target must be visible, a Conceal target visible and not in cover. No friendly operative can be within its control range.</li><li><b>Attack dice</b>: each roll equal to or above the Hit stat is a success, each 6 is critical, each 1 fails.</li><li><b>Defence</b>: the defender rolls 3 dice against their Save. If the target is in cover, they retain one of them as a normal success without rolling it (cover save).</li><li><b>Blocking</b>: one normal save blocks one normal success, two normal saves block one critical success, one critical save blocks any.</li><li><b>Damage</b>: each unblocked success inflicts the weapon\'s normal or critical damage.</li></ol><p>A target is <b>in cover</b> if intervening terrain is within its control range, unless the shooter is within 2". It is <b>obscured</b> behind Heavy terrain that is more than 1" from both: the attacker then loses one success and critical successes count only as normal successes.</p><p class="tt-tip">In a game, <b>Shoot</b> leads you through all of this and calculates it. The Dice tab does the same without a game. Try it with the example.</p>',
     a: [['Example: roll a shot', 'demo', 'shoot']],
   },
   {
@@ -19007,7 +19336,7 @@ const TUT = [
   {
     s: 'A Turning Point',
     h: 'Damage and incapacitation',
-    b: '<ul><li>Damage removes wounds.</li><li>Below half its starting wounds, the operative is <b>injured</b>: −2" Move, Hit worsened by 1.</li><li>At 0 wounds it is <b>incapacitated</b> and removed after the current action.</li><li>Incapacitated enemy operatives count for the Kill Op.</li></ul><p class="tt-tip">Tap −1 or +1 on a datacard in the Firefight step or in the Operatives tab to change its wounds. After a dice result you can apply the damage with one tap.</p>',
+    b: '<ul><li>Damage removes wounds.</li><li>Below half its starting wounds, the operative is <b>injured</b>: −2" Move, Hit worsened by 1.</li><li>At 0 wounds it is <b>incapacitated</b> and removed after the current action.</li><li>Incapacitated enemy operatives count for the Kill Op.</li></ul><p class="tt-tip">The tracker deducts the damage of its attacks. Tap − or + at an operative to change its wounds by hand.</p>',
     a: [['Operatives tab', 'tab', 'ops']],
   },
   {
@@ -19278,7 +19607,7 @@ function fireHtml() {
     if (npo)
       h += `<div class="box"><h3>Which NPO?</h3><ol class="flow"><li>One that can fight or shoot according to its behaviour and is the most threatening</li><li>One that is not in cover from a player operative</li><li>One that is closer to a player operative</li></ol><p class="hint">If in doubt: whatever is worst for the players, otherwise random.</p></div>`;
     h += `<div class="fcg">${readyNow(t)
-      .map(o => ffCard(t, o, actBtn(t, o, 'act', 'Activate')))
+      .map((o, i, l) => ffLine(t, o, actBtn(t, o, 'act', 'Activate'), '', l.length < 2))
       .join('')}</div>`;
     h += pickPloys(t) + hookS('pickQ', t) + hookS('pickH', t) + anyPloys() + opNow();
     h += `<p class="hint">Still ready: ${esc(pname(0))} ${ready(0).length}, ${esc(pname(1))} ${ready(1).length}.</p>`;
@@ -19291,7 +19620,7 @@ function fireHtml() {
         '<p class="hint">NPOs counteract according to their behaviour: an expended NPO with an Engage order performs the first suitable 1AP action. If none is possible, it passes.</p>';
     h += `<p><b style="color:${col(t)}">${esc(pname(t))}</b> has no ready operatives left, but the opponent does. <b>Counteract:</b> an expended operative with an Engage order can perform a 1AP action for free (${grdNot()}max. 2" of movement, once per TP per operative).</p>`;
     h += ok.length
-      ? `<div class="fcg">${ok.map(o => ffCard(t, o, actBtn(t, o, 'ca', 'Counteract'), o.order === 'C' && gorethirst(t) ? 'Gorethirst: changes to Engage; only Charge, Shoot or Fight.' : caAny(t, o))).join('')}</div>`
+      ? `<div class="fcg">${ok.map(o => ffLine(t, o, actBtn(t, o, 'ca', 'Counteract'), o.order === 'C' && gorethirst(t) ? 'Gorethirst: changes to Engage; only Charge, Shoot or Fight.' : caAny(t, o), ok.length < 2)).join('')}</div>`
       : `<p class="hint">No operative can counteract.</p>`;
     if (astartes(t) && ok.some(o => astAny(t, o))) h += `<p class="hint"><b>${esc(tdOf(t).ast.fgt ? 'Predatory Instincts' : tdOf(t).ast.n || 'Astartes')}:</b> ${tdOf(t).ast.op || tdOf(t).ast.if ? 'operatives with this rule' : 'your operatives'} can counteract regardless of their order.</p>`;
     if (!gbNpo(t) && S.cfg.p[t].ploys.some(x => caPloy(t, x))) h += `<div class="box"><h3>Firefight Ploys</h3>${ployBtns(t, 'F', x => caPloy(t, x))}</div>`;
@@ -20630,7 +20959,7 @@ function renderMenu() {
 /* a choice in the menu or a tap beside it closes the menu */
 document.addEventListener('click', e => {
   const m = $('appmenu');
-  if (m.open && e.isTrusted && (!m.contains(e.target) || e.target.closest('[data-a],[data-ex]'))) m.open = false;
+  if (m.open && e.isTrusted && (!m.contains(e.target) || e.target.closest('[data-a],[data-ex],[data-sm],[data-gl]'))) m.open = false;
 });
 /* ================= MASTER RENDER ================= */
 function render() {
@@ -20639,13 +20968,17 @@ function render() {
   renderScore();
   ssScoreApply();
   const tu = tutS().on,
+    sm = smOn(),
     sv = S.view === 'setup' || !g();
+  if (sm) $('score').hidden = true;
+  $('sim').hidden = !sm;
   $('tut').hidden = !tu;
-  $('setup').hidden = tu || !sv;
-  $('step').hidden = tu || sv;
+  $('setup').hidden = tu || sm || !sv;
+  $('step').hidden = tu || sm || sv;
   $('b-tut').hidden = !tu;
   renderMenu();
   if (tu) renderTut();
+  else if (sm) renderSim();
   else if (sv) {
     renderSetup();
     ssApply();
@@ -20653,6 +20986,7 @@ function render() {
     renderStep();
     ssStepApply();
   }
+  mlSync();
   renderTab();
   save();
   doTop();
@@ -20660,6 +20994,7 @@ function render() {
   upSoon();
 }
 function renderTab() {
+  if (TOOL) barDraw();
   document.querySelectorAll('.tabs button').forEach(b => {
     b.classList.toggle('on', b.dataset.tab === S.tab);
     b.setAttribute('aria-selected', b.dataset.tab === S.tab);
@@ -20675,6 +21010,7 @@ function renderTab() {
     K.resize();
     K.info();
   }
+  mainAll();
 }
 /* core/events: Click and input handling */
 /* ================= EVENTS ================= */
@@ -20696,7 +21032,7 @@ document.addEventListener('click', function onDocClick(e) {
     S.tab = tb.dataset.tab;
     renderTab();
     save();
-    if (!tb.closest('.tabs') && innerWidth <= 980) noHold(), $('side').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (!tb.closest('.tabs')) showTool(true, 0);
     return;
   }
   const kb = e.target.closest('[data-kz]');
@@ -20749,6 +21085,11 @@ document.addEventListener('click', function onDocClick(e) {
       break;
     case 'tosetup':
       tutS().on = false;
+      if (smOn()) {
+        S.sim.on = false;
+        toTop();
+        break;
+      }
       if (S.view === 'game') {
         S.view = 'setup';
         S.stab = 'gen'; // not the section of a player that was open last
@@ -20796,8 +21137,9 @@ document.addEventListener('click', function onDocClick(e) {
     }
     case 'tut-demo':
       tutDemo(t.dataset.v);
-      if (innerWidth <= 980) setTimeout(() => $('side').scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
-      break;
+      render();
+      showTool(true, 0);
+      return;
     case 'back':
       S.view = 'game';
       toTop();
@@ -22061,6 +22403,24 @@ function effList(L) {
     ? `<ul class="eff">${L.map(([a, b]) => `<li>${srcB(srcOf(a))}<span><b>${esc(a)}</b> ${esc(b)}</span></li>`).join('')}</ul>`
     : '<p class="hint">No modifiers.</p>';
 }
+/* the question about cover in a guided attack: nothing is preselected, the dice wait for the answer (cond.cq = answered, also by the map) */
+const cvDue = () => {
+  const c = D().cond;
+  return !(c.cq || c.cover !== 'none' || c.near2);
+};
+const cvHtml = () => {
+  const c = D().cond;
+  return `<h4 class="ask">Is the target in cover?</h4><div class="acts wide cvq${cvDue() ? ' need' : ''}" role="group">${[
+    ['none', 'No cover', ''],
+    ['light', 'Light terrain', ''],
+    ['heavy', 'Heavy terrain', ''],
+  ]
+    .map(([v, n]) => {
+      const on = !cvDue() && (c.near2 ? 'none' : c.cover) === v;
+      return `<button data-a="at-cv" data-v="${v}" class="${on ? 'sel' : ''}" aria-pressed="${on}">${n}</button>`;
+    })
+    .join('')}</div>`;
+};
 /* cover, Vantage, obscured: what the tracker cannot see on the table */
 function condHtml() {
   const d = D(),
@@ -22072,7 +22432,12 @@ function condHtml() {
     const cov = c.cover !== 'none' && !c.near2;
     return `<div class="pbox" style="--c:var(--mut)"><h3>Conditions</h3><p class="sm">As for the primary target: <b>${cov ? 'in cover (' + (c.cover === 'light' ? 'Light' : 'Heavy') + ' terrain)' : 'not in cover'}, ${obsNow() && !noObs() ? 'obscured' : 'not obscured'}</b>.${c.tord === 'C' && cov ? ' Its Conceal order does not protect it.' : ''}</p>${c.tord === 'E' ? van : ''}${cov && atkNow().imp ? imp : ''}${strgHtml()}</div>`;
   }
-  return `<div class="pbox" style="--c:var(--mut)"><h3>Conditions</h3>${mShotHtml()}<div class="fg"><label class="f">Target's cover<select data-df="cond.cover"><option value="none" ${c.cover === 'none' ? 'selected' : ''}>None</option><option value="light" ${c.cover === 'light' ? 'selected' : ''}>Light terrain</option><option value="heavy" ${c.cover === 'heavy' ? 'selected' : ''}>Heavy terrain</option></select></label>
+  const ask = !!atkNow() && !FRM; // guided attack: a question of its own
+  return `<div class="pbox" style="--c:var(--mut)"><h3>Conditions</h3>${mShotHtml()}${ask ? cvHtml() : ''}<div class="fg">${
+    ask
+      ? ''
+      : `<label class="f">Target's cover<select data-df="cond.cover"><option value="none" ${c.cover === 'none' ? 'selected' : ''}>None</option><option value="light" ${c.cover === 'light' ? 'selected' : ''}>Light terrain</option><option value="heavy" ${c.cover === 'heavy' ? 'selected' : ''}>Heavy terrain</option></select></label>`
+  }
   ${van}</div>
   <div class="row" style="margin-top:8px"><label class="ckl"><input type="checkbox" data-df="cond.obs" ${c.obs ? 'checked' : ''}> Target obscured (intervening Heavy terrain more than 1" from both)</label><label class="ckl"><input type="checkbox" data-df="cond.near2" ${c.near2 ? 'checked' : ''}> Shooter within 2" of the target (no cover)</label></div>${(dOp(1) || {}).lnd ? '<p class="hint">Obscured after landing: the tracker counts it.</p>' : ''}${smkCond()}${auspHtml()}
   ${c.obs && c.cover && c.cover !== 'none' ? '<p class="hint">Cover and obscuring from <b>the same</b> terrain feature don\'t combine: the defender chooses one of the two when the target is determined. If they come from different terrain features, both apply.</p>' : ''}
@@ -23144,7 +23509,7 @@ const atkFar = () => {
   return !!(t && t.k === 'sht' && t.more && rl(D().aw, 'blast'));
 };
 /* nothing is known about the target yet */
-const CONDNEW = { cover: 'none', obs: false, van: 0, near2: false, vimp: 'extra', stl: 'extra', strg: false, ausp: false, smk: '', mq: '' };
+const CONDNEW = { cover: 'none', obs: false, van: 0, near2: false, vimp: 'extra', stl: 'extra', strg: false, ausp: false, smk: '', mq: '', cq: 0 };
 /* starts neutral: nothing is left over from the attack before */
 function atkStart(k, only) {
   const G = g(),
@@ -23244,6 +23609,7 @@ function atkWhy() {
     w = x && wpNo(g().act, d.as, dOp(0), x);
   if (w) return d.aw.n + ': ' + w + '.';
   if (hook1('aimWhy')) return hook1('aimWhy');
+  if (d.mode === 'shoot' && !g().act.atk.swap && !atkFar() && !areaOn() && cvDue()) return 'Is the target in cover?';
   if (d.mode === 'shoot' && !g().act.atk.swap && !atkFar()) {
     const P = defPlan({ crit: false });
     if (!P.valid) return 'Not a valid target: ' + P.why + '.';
@@ -23359,7 +23725,11 @@ function onAtkClick(k, t, a) {
       push();
       A.hand = 1;
       S.tab = 'dice';
-      if (innerWidth <= 980) setTimeout(() => $('side').scrollIntoView({ behavior: 'smooth' }), 60);
+      setTimeout(() => showTool(true, 0), 0);
+      return true;
+    case 'cv':
+      Object.assign(d.cond, { cover: dv.v, cq: 1 });
+      if (dv.v !== 'none') d.cond.near2 = false;
       return true;
     case 'done':
       push();
@@ -26918,10 +27288,7 @@ let PLBACK = 0; // where the page was before it moved to the map
 function plAfter(P, c) {
   render();
   const more = plDue().length || plWhich().length;
-  if (P.back && !(more && c !== 'pl-x') && innerWidth <= 980) {
-    noHold();
-    scrollTo({ top: PLBACK, behavior: 'smooth' });
-  }
+  if (P.back && PLBACK >= 0 && !(more && c !== 'pl-x')) showTool(false, PLBACK);
 }
 /* ---------- a thing on the map is tapped ---------- */
 function plSelHtml(v) {
@@ -27051,9 +27418,10 @@ function onPlClick(a, t) {
   const G = g(),
     v = t.dataset.v;
   if (a === 'go') {
-    if (t.closest('#step')) PLBACK = scrollY;
+    PLBACK = t.closest('#step') ? scrollY : -1;
     S.tab = 'kz';
     render();
+    showTool(true, 0);
     K.place(v, { map: 1, back: 1 });
     return;
   }
@@ -27062,6 +27430,7 @@ function onPlClick(a, t) {
     OPEN.add('pos');
     K.cmd('desel');
     render();
+    showTool(true, 0);
     noHold();
     document.querySelector('#kzinfo .posb').scrollIntoView({ block: 'center' });
     return;
@@ -35528,13 +35897,11 @@ addTeam('scout-squad', {
       const q = (G.scA = G.scA || [{}, {}]);
       if (q[a.s].tp !== G.tp) q[a.s] = { tp: G.tp, id: o.id };
     },
-    foe: (a, o) =>
-      justMoved(a)
-        ? foeSides(a.s, a.ctrl)
+    trap: (a, o) =>
+      foeSides(a.s, a.ctrl)
             .filter(s => s < 2 && scTrap(s))
             .map(s => `<div class="row nwr" style="margin:8px 0"><button data-a="f:sctrap" data-s="${s}">Booby Trap of ${esc(pname(s))} within control range of ${esc(o.name)}</button>${ib('kw|btrap', 'Booby Trap explain')}</div>`)
-            .join('')
-        : '',
+            .join(''),
     click: (k, t) => scClick(k, t),
   },
 });
@@ -40507,7 +40874,8 @@ addTeam('wyrmblade', {
       k: 'wytp',
       n: 'Explosive Traps',
       foe: 1,
-      if: (a, o, s) => justMoved(a) && wyTraps(s).length > 0,
+      trap: 1,
+      if: (a, o, s) => trapDue(a) && wyTraps(s).length > 0,
       t: (a, o) => `Is one of these markers within control range of ${o.name}?`,
       pick: (a, o, s) => wyTraps(s).map(i => [i, 'Marker ' + i, 'D3+3 damage']),
       do: (a, o, v, s) => {
@@ -41556,7 +41924,8 @@ addTeam('hernkyn-yaegir', {
       k: 'hymi',
       n: 'Minefield',
       foe: 1,
-      if: (a, o, s) => hyMines(s) && justMoved(a) && hyDown(s).length > 0,
+      trap: 1,
+      if: (a, o, s) => hyMines(s) && trapDue(a) && hyDown(s).length > 0,
       t: (a, o) => `Is a Minefield marker within control range of ${o.name}, and not within that of one of your operatives? Flip it:`,
       pick: (a, o, s) => hyFlips(s),
       do: (a, o, v, s) => {
@@ -47081,7 +47450,7 @@ addTeam('ratlings', {
     { k: 'rtbc', n: 'Bayonet Charge', op: ['rtog'], if: a => justCh(a) && !a.rtbc, lab: 'Bayonet Charge: D3+1 damage', do: (a, o) => { a.rtbc = 1; harmAsk('rtbc', a.s, o); return ''; } },
     { k: 'rtev', n: 'Evade', foe: 1, per: 'tp', if: (a, o, s) => !a.atk && a.acts.length > 0 && !!opTpl(s, 'rtsk'), lab: 'Evade: the Sneak performs a free Dash', do: (a, o, v, s) => (posMove(opTpl(s, 'rtsk')), 'the Sneak performs a free Dash') },
     { k: 'rtew', n: 'Early Warning', foe: 1, per: 'tp', if: (a, o, s) => justMoved(a) && !a.atk && !!opTpl(s, 'rtba'), lab: 'Early Warning of the Battlemutt', do: (a, o, v, s) => (opsAsk(s, 'Early Warning'), '') },
-    { k: 'rttw', n: 'Tripwire', foe: 1, if: (a, o, s) => justMoved(a) && !a.atk && rtTw(s) > 0, lab: (a, o, s) => `Tripwire within control range of ${o.name} (${rtTw(s)} left)`, do: (a, o, v, s) => { apeAdd(o, 'rttw'); (g().rtT = g().rtT || [0, 0])[s]++; return `${o.name}: −1 APL, and its action ends. Remove the marker`; } },
+    { k: 'rttw', n: 'Tripwire', foe: 1, trap: 1, if: (a, o, s) => trapDue(a) && !a.atk && rtTw(s) > 0, lab: (a, o, s) => `Tripwire within control range of ${o.name} (${rtTw(s)} left)`, do: (a, o, v, s) => { apeAdd(o, 'rttw'); (g().rtT = g().rtT || [0, 0])[s]++; return `${o.name}: −1 APL, and its action ends. Remove the marker`; } },
   ],
   hints: [
     { n: 'Sniper Positions', if: (a, o, s) => ployOn(s, 'Sniper Positions') && o.order === 'C' && (wpsOf(s, o) || []).some(w => new RegExp(RTST).test(w[0])), t: 'the stationary profile is only Silent more than 6" from enemy operatives and within 1" of Heavy terrain.' },
@@ -49631,7 +50000,7 @@ function iqNew() {
     const b = e.target.closest('[data-x]');
     if (!b) return;
     if (b.dataset.x === 'export') {
-      const data = { app: 'kt-tracker', v: 1, appVersion: 'v73', at: new Date().toISOString(), state: S, lib: LIB, fav: FAVS };
+      const data = { app: 'kt-tracker', v: 1, appVersion: 'v74', at: new Date().toISOString(), state: S, lib: LIB, fav: FAVS, log: (mlSave(), GLOG) };
       const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -49659,6 +50028,7 @@ function iqNew() {
         LIB = d.lib || {};
         ktMigrate();
         ls.set(LK, LIB);
+        mlMerge(d.log);
         if (Array.isArray(d.fav)) ls.set(FK, (FAVS = d.fav));
         if (!S.g && S.view === 'game') S.view = 'setup';
         K.build(true);
@@ -49689,7 +50059,7 @@ function iqNew() {
       })
       .catch(() => {});
     /* a phone keeps the app open in the background for days: ask for a newer version at the start and each time it comes back */
-    const mine = +('v73'.match(/^v(\d+)$/) || [])[1];
+    const mine = +('v74'.match(/^v(\d+)$/) || [])[1];
     const look = () => {
       if (!mine || document.hidden || $('x-new')) return;
       fetch('version.json', { cache: 'no-store' })
@@ -49723,6 +50093,7 @@ function start(data) {
   const saved = data && data.cfg ? data : ls.get(SK);
   LIB = ls.get(LK) || {};
   FAVS = ls.get(FK) || [];
+  GLOG = ls.get(GK) || [];
   try {
     localStorage.removeItem('kt-test-v1'); /* left over from the testing mode (v32 to v41) */
   } catch (e) {}
@@ -50263,17 +50634,66 @@ function ring3(x, y, r, c, w, dash, z, fill) {
   poly(P, fill || null, c, w || 1.5);
   cx.setLineDash([]);
 }
-function label(p, s, fg, bg, font, dy) {
+/* place of a label: as close as possible to where it belongs without covering another one (list labs in shared/map-view).
+   Returns [x, y], null = no room within so many rows; a label at the edge of the picture moves inside */
+function labPut(x, y, w, h, rows) {
+  if (x + w > 0 && x < W) x = Math.max(2, Math.min(W - w - 2, x));
+  let best = null;
+  for (let r = 0; r <= rows * 2; r++)
+    for (const v of r ? [-r, r] : [0])
+      for (const u of [0, -1, 1, -2, 2]) {
+        const dx = u * (w * 0.3 + 6),
+          dy = (v / 2) * (h + 2),
+          d = Math.hypot(dx * 1.2, dy);
+        if ((!best || d < best[2]) && labFree(x + dx - 1, y + dy - 1, w + 2, h + 2)) best = [x + dx, y + dy, d];
+      }
+  if (best) labs.push([best[0], best[1], w, h]);
+  return best;
+}
+/* thin line from a label that had to move to its place */
+function labLine(q, x, y, w, h, c) {
+  const a = [Math.max(x, Math.min(x + w, q[0])), Math.max(y, Math.min(y + h, q[1]))];
+  if (Math.hypot(a[0] - q[0], a[1] - q[1]) < 9) return;
+  LL.push([a, q, c]);
+}
+/* the labels of a picture are written after everything else, the most important ones choose their place first:
+   0 operatives, 1 distances and other overlays, 2 objective markers, 3 equipment, 4 doors, 5 letters of the terrain (4 and 5 are left out without room) */
+let LQ = [], // [importance, function that finds the place and hands over the painting with labP]
+  LL = [], // lines
+  LP = []; // painting
+const labQ = (pr, f) => LQ.push([pr, f]);
+const labP = f => LP.push(f);
+function labAll() {
+  LL = [];
+  LP = [];
+  LQ.sort((a, b) => a[0] - b[0]).forEach(x => x[1]());
+  LL.forEach(([a, b, c]) => {
+    cx.strokeStyle = c;
+    cx.lineWidth = 1.5;
+    cx.beginPath();
+    cx.moveTo(...a);
+    cx.lineTo(b[0], b[1]);
+    cx.stroke();
+  });
+  LP.forEach(f => f());
+}
+function label(p, s, fg, bg, font, opt) {
   const q = proj(p);
   cx.font = font || '600 12px Barlow,sans-serif';
   cx.textAlign = 'center';
   const w = cx.measureText(s).width + 10,
-    y = labY(q[0] - w / 2, q[1] - 9 + (dy || 0), w, 18);
-  cx.fillStyle = bg || 'rgba(18,20,17,.82)';
-  cx.fillRect(q[0] - w / 2, y, w, 18);
-  cx.fillStyle = fg || '#ece6d6';
-  cx.fillText(s, q[0], y + 13);
-  return [q[0] - w / 2, y, w, 18];
+    l = labPut(q[0] - w / 2, q[1] - 9, w, 18, opt ? 1 : 4) || (opt ? null : [q[0] - w / 2, q[1] - 9]);
+  if (!l) return;
+  const [x, y] = l;
+  if (!opt) labLine(q, x, y, w, 18, bg);
+  labP(() => {
+    cx.font = font || '600 12px Barlow,sans-serif';
+    cx.textAlign = 'center';
+    cx.fillStyle = bg || 'rgba(18,20,17,.82)';
+    cx.fillRect(x, y, w, 18);
+    cx.fillStyle = fg || '#ece6d6';
+    cx.fillText(s, x + w / 2, y + 13);
+  });
 }
 function arrowHead(a, b, c, z) {
   const A = proj([a[0], a[1], z]),
@@ -50332,6 +50752,13 @@ function draw() {
   cx.setTransform(dpr, 0, 0, dpr, 0, 0);
   cx.clearRect(0, 0, W, H);
   labNew();
+  LQ = [];
+  /* from above the markers themselves stay free, too */
+  if (ortho)
+    S.mk.forEach(m => {
+      const q = proj([m.x, m.y, 0]);
+      labs.push([q[0] - 9, q[1] - 9, 18, 18]);
+    });
   /* board, drop zones, centreline, grid */
   poly(
     [
@@ -50545,36 +50972,45 @@ function draw() {
   DOORS.forEach((d, i) => {
     const s = d.k === 'd' ? 'Door' : '?';
     const q = proj([d.x, d.y, ortho ? 0.5 : 2.3]);
-    cx.font = '600 11px Barlow,sans-serif';
-    cx.textAlign = 'center';
-    const w = cx.measureText(s).width + 8,
-      on = sel && sel.k === 'door' && sel.id == i,
-      y = labY(q[0] - w / 2, q[1] - 8, w, 15);
-    cx.fillStyle = on ? 'rgba(150,40,34,.95)' : 'rgba(70,58,46,.92)';
-    cx.fillRect(q[0] - w / 2, y, w, 15);
-    cx.strokeStyle = '#d9b77a';
-    cx.lineWidth = 1;
-    cx.strokeRect(q[0] - w / 2 + 0.5, y + 0.5, w - 1, 14);
-    cx.fillStyle = '#f3e6c8';
-    cx.fillText(s, q[0], y + 11);
-    dtags.push([q[0] - w / 2, y, w, 15, i]);
-    dhit.push([q[0], y + 8, i], [...proj([d.x, d.y, ortho ? 0 : 1]).slice(0, 2), i]);
+    dhit.push([...proj([d.x, d.y, ortho ? 0 : 1]).slice(0, 2), i]);
+    labQ(4, () => {
+      cx.font = '600 11px Barlow,sans-serif';
+      cx.textAlign = 'center';
+      const w = cx.measureText(s).width + 8,
+        on = sel && sel.k === 'door' && sel.id == i,
+        l = labPut(q[0] - w / 2, q[1] - 8, w, 15, on ? 4 : 1.5);
+      if (!l) return;
+      const [x, y] = l;
+      labP(() => {
+        cx.font = '600 11px Barlow,sans-serif';
+        cx.textAlign = 'center';
+        cx.fillStyle = on ? 'rgba(150,40,34,.95)' : 'rgba(70,58,46,.92)';
+        cx.fillRect(x, y, w, 15);
+        cx.strokeStyle = '#d9b77a';
+        cx.lineWidth = 1;
+        cx.strokeRect(x + 0.5, y + 0.5, w - 1, 14);
+        cx.fillStyle = '#f3e6c8';
+        cx.fillText(s, x + w / 2, y + 11);
+      });
+      dtags.push([x, y, w, 15, i]);
+      dhit.push([x + w / 2, y + 8, i]);
+    });
   });
   (S.eq || []).forEach(e => {
     if (e.t === 'flies' && !e.gone)
-      label([e.x, e.y, 1.25], 'Cloud of Flies', '#1a1c19', 'rgba(196,226,90,.96)', '700 12px Barlow,sans-serif');
-    if (e.t === 'smoke' && !e.gone) label([e.x, e.y, (e.z || 0) + 1.9], 'Smoke', '#1a1c19', 'rgba(230,230,230,.96)', '700 12px Barlow,sans-serif');
-    if (e.t === 'ammo' && !e.gone) label([e.x, e.y, 0.9], e.used ? 'Ammo Cache · used' : 'Ammo Cache', '#1a1c19', 'rgba(201,166,64,.96)', '700 11px Barlow,sans-serif');
-    if (e.t === 'mkr' && !e.gone) label([e.x, e.y, (e.z || 0) + (e.h || 0.9) + 0.3], e.l, '#1a1c19', 'rgba(230,220,200,.96)', '700 11px Barlow,sans-serif');
+      labQ(3, () => label([e.x, e.y, 1.25], 'Cloud of Flies', '#1a1c19', 'rgba(196,226,90,.96)', '700 12px Barlow,sans-serif'));
+    if (e.t === 'smoke' && !e.gone) labQ(3, () => label([e.x, e.y, (e.z || 0) + 1.9], 'Smoke', '#1a1c19', 'rgba(230,230,230,.96)', '700 12px Barlow,sans-serif'));
+    if (e.t === 'ammo' && !e.gone) labQ(3, () => label([e.x, e.y, 0.9], e.used ? 'Ammo Cache · used' : 'Ammo Cache', '#1a1c19', 'rgba(201,166,64,.96)', '700 11px Barlow,sans-serif'));
+    if (e.t === 'mkr' && !e.gone) labQ(3, () => label([e.x, e.y, (e.z || 0) + (e.h || 0.9) + 0.3], e.l, '#1a1c19', 'rgba(230,220,200,.96)', '700 11px Barlow,sans-serif'));
     if (e.t === 'ladder' && !e.gone && ortho)
-      label([e.x, e.y, 0.2], 'Ladder', '#1a1c19', 'rgba(226,180,60,.96)', '700 11px Barlow,sans-serif');
+      labQ(3, () => label([e.x, e.y, 0.2], 'Ladder', '#1a1c19', 'rgba(226,180,60,.96)', '700 11px Barlow,sans-serif'));
   });
   /* terrain letters */
   cx.font = '600 12px Barlow,sans-serif';
   PIECES.forEach(p => {
     const big = /^(stronghold|strongholdB|large|small)$/.test(p.t);
     if (!big && !ortho && !(hiT === p.id)) return;
-    label([p.x, p.y, p.top + 0.5], p.id, hiT === p.id ? '#ffd27a' : '#ece6d6');
+    labQ(5, () => label([p.x, p.y, p.top + 0.5], p.id, hiT === p.id ? '#ffd27a' : '#ece6d6', null, null, hiT !== p.id));
   });
   /* marker letters */
   S.mk.forEach(m => {
@@ -50583,10 +51019,9 @@ function draw() {
     if (st.sec != null) s += ' · ' + 'secured' + ' ' + SIDE[st.sec].s;
     if (st.sw) s += ' · ' + 'swept';
     if (st.cl) s += ' · ' + 'cleared';
-    label([m.x, m.y, 0.9], s, '#1a1c19', st.sec != null ? SIDE[st.sec].c : 'rgba(233,215,122,.95)');
+    labQ(2, () => label([m.x, m.y, 0.9], s, '#1a1c19', st.sec != null ? SIDE[st.sec].c : 'rgba(233,215,122,.95)'));
   });
   /* overlays on top: moves, shots */
-  const mvL = []; /* distances of the moves: written last, beside the operative tags */
   ov.forEach(o => {
     if (o.k === 'mv') {
       const c = o.c != null ? SIDE[o.c].c : '#e9d77a',
@@ -50618,7 +51053,9 @@ function draw() {
           cx.stroke();
         }
         if (i < last && !o.n) continue;
-        mvL.push([[(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, Math.max(0.2, ((p[2] || 0) + (q[2] || 0)) / 2)], i < last ? o.n[i] : o.l || fmt(o.d != null ? o.d : d), bg]);
+        const at = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, Math.max(0.2, ((p[2] || 0) + (q[2] || 0)) / 2)],
+          t = i < last ? o.n[i] : o.l || fmt(o.d != null ? o.d : d);
+        labQ(1, () => label(at, t, '#fff', bg));
       }
     }
     if (o.k === 'sh') {
@@ -50627,15 +51064,15 @@ function draw() {
         s = SIDE[o.c];
       seg(A, B, s.c, 2.6, [2, 5]);
       const m = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2, (A[2] + B[2]) / 2 + 0.4];
-      label(m, o.l || fmt(Math.hypot(B[0] - A[0], B[1] - A[1])), '#fff', s.bg);
+      labQ(1, () => label(m, o.l || fmt(Math.hypot(B[0] - A[0], B[1] - A[1])), '#fff', s.bg));
     }
     if (o.k === 'rg' && o.top) ring3(o.x, o.y, o.r, o.c || '#e9d77a', o.w || 2, o.dash || [5, 4], o.top, o.fill);
-    if (o.k === 'rg' && o.l) label([o.x + o.r * 0.71, o.y - o.r * 0.71, 0.1], o.l, '#1a1c19', 'rgba(233,215,122,.95)');
-    if (o.k === 'zone' && o.l) label([o.lx, o.ly, 0.1], o.l, '#1a1c19', 'rgba(233,215,122,.95)');
-    if (o.k === 'tx') label([o.x, o.y, o.z || 0.3], o.l, '#fff', 'rgba(30,30,30,.9)');
+    if (o.k === 'rg' && o.l) labQ(1, () => label([o.x + o.r * 0.71, o.y - o.r * 0.71, 0.1], o.l, '#1a1c19', 'rgba(233,215,122,.95)'));
+    if (o.k === 'zone' && o.l) labQ(1, () => label([o.lx, o.ly, 0.1], o.l, '#1a1c19', 'rgba(233,215,122,.95)'));
+    if (o.k === 'tx') labQ(1, () => label([o.x, o.y, o.z || 0.3], o.l, '#fff', 'rgba(30,30,30,.9)'));
   });
   /* operative tags */
-  tags.forEach(o => {
+  labQ(0, () => tags.forEach(o => {
     const z = opZ(o) + 2.55 * (o.hs || 1);
     const q = proj([o.x, o.y, z]);
     cx.font = '700 12px Barlow,sans-serif';
@@ -50644,56 +51081,53 @@ function draw() {
       const s = '✕ ' + o.sh;
       cx.font = '700 12px Barlow,sans-serif';
       const w = cx.measureText(s).width + 14,
-        x0 = q[0] - w / 2,
-        y0 = q[1] + 18;
-      cx.fillStyle = 'rgba(40,40,38,.9)';
-      cx.fillRect(x0, y0, w, 20);
-      cx.strokeStyle = '#8a8a84';
-      cx.lineWidth = 1;
-      cx.strokeRect(x0 + 0.5, y0 + 0.5, w - 1, 19);
-      cx.fillStyle = '#c9c6bc';
-      cx.textAlign = 'center';
-      cx.fillText(s, q[0], y0 + 14);
+        [x0, y0] = labPut(q[0] - w / 2, q[1] + 18, w, 20, 5) || [q[0] - w / 2, q[1] + 18];
       o._tag = [x0, y0, w, 20];
+      labP(() => {
+        cx.font = '700 12px Barlow,sans-serif';
+        cx.fillStyle = 'rgba(40,40,38,.9)';
+        cx.fillRect(x0, y0, w, 20);
+        cx.strokeStyle = '#8a8a84';
+        cx.lineWidth = 1;
+        cx.strokeRect(x0 + 0.5, y0 + 0.5, w - 1, 19);
+        cx.fillStyle = '#c9c6bc';
+        cx.textAlign = 'center';
+        cx.fillText(s, x0 + w / 2, y0 + 14);
+      });
       return;
     }
     /* as on the map of the tracker: colour of the side, order, name, wounds as a line; then the symbols of its tokens */
     const T = (o.tok || []).map(t => [t, KT_UI.tok(t)]).filter(x => x[1]),
       inj = o.w * 2 < o.mw,
       w = cx.measureText(o.sh).width + 28 + T.length * 17,
-      x0 = q[0] - w / 2,
-      y0 = q[1] - 20;
-    cx.globalAlpha = o.exp ? 0.62 : 1;
-    cx.fillStyle = `rgba(${KT_UI.dark(SIDE[o.s].npo ? 'npo' : o.s)},.95)`;
-    cx.fillRect(x0, y0, w, 23);
-    cx.fillStyle = 'rgba(0,0,0,.45)';
-    cx.fillRect(x0, y0 + 20, w, 3);
-    cx.fillStyle = inj ? '#ffd27a' : '#fff';
-    cx.fillRect(x0, y0 + 20, w * Math.max(0, o.w / o.mw), 3);
-    cx.fillStyle = cx.strokeStyle = '#fff';
-    svgDraw(cx, svgPaths('order' + o.ord, () => KT_UI.ordSym(o.ord)), x0 + 4, y0 + 2.5, 15);
-    cx.textAlign = 'left';
-    cx.fillText(o.sh, x0 + 23, y0 + 14.5);
-    T.forEach(([t, { D, v }], i) => {
-      const x = x0 + w - 3 - (T.length - i) * 17;
-      cx.fillStyle = 'rgba(15,17,14,.85)';
-      cx.fillRect(x, y0 + 2, 16, 16);
-      cx.fillStyle = cx.strokeStyle = D.col;
-      const P = svgPaths(D.k + v, KT_UI.TSYM[D.sym], v, D.lv ? D.lv.length - 1 : 1);
-      if (P) svgDraw(cx, P, x + 1, y0 + 3, 14);
-    });
-    cx.globalAlpha = 1;
+      [x0, y0] = labPut(q[0] - w / 2, q[1] - 20, w, 23, 5) || [q[0] - w / 2, q[1] - 20];
+    labLine(q, x0, y0, w, 23, `rgba(${KT_UI.dark(SIDE[o.s].npo ? 'npo' : o.s)},.95)`);
     o._tag = [x0, y0, w, 23];
-  });
-  const used = tags.map(o => o._tag);
-  cx.font = '600 12px Barlow,sans-serif';
-  mvL.forEach(([p, s, bg]) => {
-    const [x, y] = proj(p),
-      w = cx.measureText(s).width + 10,
-      free = dy => !used.some(t => x - w / 2 < t[0] + t[2] && x + w / 2 > t[0] && y - 9 + dy < t[1] + t[3] && y + 9 + dy > t[1]),
-      dy = [0, 12, -12, 22, -22, 34, -34, 46].find(free) || 0;
-    used.push(label([p[0], p[1], p[2]], s, '#fff', bg, null, dy));
-  });
+    labP(() => {
+      cx.font = '700 12px Barlow,sans-serif';
+      cx.globalAlpha = o.exp ? 0.62 : 1;
+      cx.fillStyle = `rgba(${KT_UI.dark(SIDE[o.s].npo ? 'npo' : o.s)},.95)`;
+      cx.fillRect(x0, y0, w, 23);
+      cx.fillStyle = 'rgba(0,0,0,.45)';
+      cx.fillRect(x0, y0 + 20, w, 3);
+      cx.fillStyle = inj ? '#ffd27a' : '#fff';
+      cx.fillRect(x0, y0 + 20, w * Math.max(0, o.w / o.mw), 3);
+      cx.fillStyle = cx.strokeStyle = '#fff';
+      svgDraw(cx, svgPaths('order' + o.ord, () => KT_UI.ordSym(o.ord)), x0 + 4, y0 + 2.5, 15);
+      cx.textAlign = 'left';
+      cx.fillText(o.sh, x0 + 23, y0 + 14.5);
+      T.forEach(([t, { D, v }], i) => {
+        const x = x0 + w - 3 - (T.length - i) * 17;
+        cx.fillStyle = 'rgba(15,17,14,.85)';
+        cx.fillRect(x, y0 + 2, 16, 16);
+        cx.fillStyle = cx.strokeStyle = D.col;
+        const P = svgPaths(D.k + v, KT_UI.TSYM[D.sym], v, D.lv ? D.lv.length - 1 : 1);
+        if (P) svgDraw(cx, P, x + 1, y0 + 3, 14);
+      });
+      cx.globalAlpha = 1;
+    });
+  }));
+  labAll();
 }
 function resize() {
   if (!cv) return;
@@ -51238,7 +51672,7 @@ window.KTEX = {
   open,
   close,
   _KX: KX,
-  doorPx: () => dhit.filter((q, i) => i === dhit.findIndex(z => z[2] === q[2])),
+  doorPx: () => dhit.filter((q, i) => i === dhit.findLastIndex(z => z[2] === q[2])), // its label, otherwise the door itself
   _go: go,
   _state: () => ST[cur],
   at: (x, y, z) => proj([x, y, z || 0]),

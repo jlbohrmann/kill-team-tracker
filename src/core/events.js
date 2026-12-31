@@ -18,7 +18,7 @@ document.addEventListener('click', function onDocClick(e) {
     S.tab = tb.dataset.tab;
     renderTab();
     save();
-    if (!tb.closest('.tabs') && innerWidth <= 980) noHold(), $('side').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (!tb.closest('.tabs')) showTool(true, 0);
     return;
   }
   const kb = e.target.closest('[data-kz]');
@@ -71,6 +71,11 @@ document.addEventListener('click', function onDocClick(e) {
       break;
     case 'tosetup':
       tutS().on = false;
+      if (smOn()) {
+        S.sim.on = false;
+        toTop();
+        break;
+      }
       if (S.view === 'game') {
         S.view = 'setup';
         S.stab = 'gen'; // not the section of a player that was open last
@@ -118,8 +123,9 @@ document.addEventListener('click', function onDocClick(e) {
     }
     case 'tut-demo':
       tutDemo(t.dataset.v);
-      if (innerWidth <= 980) setTimeout(() => $('side').scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
-      break;
+      render();
+      showTool(true, 0);
+      return;
     case 'back':
       S.view = 'game';
       toTop();
