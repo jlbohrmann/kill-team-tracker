@@ -24,7 +24,7 @@ module.exports = ({ both }) => ({
     ...both({ rule: 'Quarry', op: 'iqhe', w: FI, foeTok: { iqqu: 1 }, reroll: 'value' }),
     { rule: 'Irrefutable Jurisdiction', op: 'iqen', mode: 'shoot', role: 'def', strat: ['Irrefutable Jurisdiction'], field: ['opt.1.iqij', 'a'], reroll: 'one', dice: 'd', choice: 1 },
     { rule: 'Irrefutable Jurisdiction', note: 'contests the marker', op: 'iqen', mode: 'shoot', role: 'def', strat: ['Irrefutable Jurisdiction'], field: ['opt.1.iqij', 'b'], reroll: 'value', dice: 'd', choice: 1 },
-    { rule: 'The Emperor’s Will', op: 'iqen', w: AP, mode: 'shoot', role: 'att', wounds: 2, fire: ['The Emperor\'s Will'], own: [{ noInjury: 1 }] },
+    { rule: 'The Emperor’s Will', op: 'iqen', w: AP, mode: 'shoot', role: 'att', wounds: 2, fire: ['The Emperor\'s Will'], own: [{ noInjury: 1, noWorse: 1, noStat: 1 }] },
     { rule: 'Combat Daggers', op: 'iqen', w: CD, mode: 'fight', role: 'att', equip: 'Combat Daggers', weapon: 1 },
     { rule: 'Armoured Bodysuits', op: 'iqen', mode: 'shoot', role: 'def', equip: 'Armoured Bodysuits', own: [{ failSave: 4 }] },
     { rule: 'Armoured Bodysuits', note: 'Save 3+', op: 'iqsp', mode: 'shoot', role: 'def', equip: 'Armoured Bodysuits', noChange: 1 },

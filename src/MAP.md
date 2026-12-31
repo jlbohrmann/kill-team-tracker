@@ -44,7 +44,7 @@ Find a function with `grep -rn "name" src`. Files are joined in this order.
 | rules/faction-rules.js | 230 | Chapter Tactics and other faction rules that change the game |
 | rules/operative-abilities.js | 664 | Abilities of single operatives |
 | rules/team-hooks.js | 118 | The moments at which the engine asks the rules of single kill teams (hooks in src/teams/*.js). New team with rules of this kind = hooks in its own file, nothing here |
-| rules/team-rules.js | 726 | What the rules of a kill team do, written as lists instead of code: changes to the dice, gambits, buttons and reminders in an activation, unique actions |
+| rules/team-rules.js | 728 | What the rules of a kill team do, written as lists instead of code: changes to the dice, gambits, buttons and reminders in an activation, unique actions |
 | rules/last-action.js | 89 | The free action of an operative that was just incapacitated, before it is removed from the killzone |
 | rules/ops.js | 178 | Crit Ops and Tac Ops as data: mission actions, gambits, required choices, questions at the end of the Turning Point, VP |
 | rules/harm.js | 125 | What a rule does to operatives outside of an attack (Crushing Impact, Violent Demise, Flail, Poison Vents, Mines, the "Demise" ploys ...): one question for all of them |

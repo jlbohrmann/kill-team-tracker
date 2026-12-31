@@ -236,7 +236,7 @@ function effDmg(p, tw) {
     if (c && cd >= v) cd--;
     L.push([n, t + old + ' → ' + nd + '/' + cd]);
   });
-  hookL('dmg', p, tw, nd, cd).forEach(change);
+  hookL('dmg', p, tw, nd, cd).filter(([n]) => !(DMGSTAT.includes(n) && rVal(1 - tw, 'nostat'))).forEach(change);
   if (tw && nXeno() && (nd >= 4 || cd >= 4)) {
     const a = nd,
       b = cd;

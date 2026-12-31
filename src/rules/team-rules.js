@@ -6,7 +6,7 @@
              fp: 'atk' or 'act' Firefight Ploy used in this attack or activation, act: 1 not when counteracting, if(c), ask 'text' or ask(c) = box for what
              depends on distances (self: [keys] = never asked for these operatives), and fx what it does:
              wr { weapon rule: value }, hit, atk (max = highest Atk with it), dmg [normal, critical] more, less [from this Dmg, less normal, less critical],
-             noinj, nohit (changes of the Hit stat are ignored), only6 (of the enemy only results of 6 are critical), nc1 (one normal save if there is no cover save), fsl (Light terrain does not protect it with a Conceal order), rr [key, one | val | any | every (all or none)], sv better Save (-1 = worse), ddn more defence dice, crit5, cov additional cover save (2: or a critical one instead), nosat, obs, noobs,
+             noinj, nohit (changes of the Hit stat are ignored), nostat (lower Atk and Dmg stats, too: DMGSTAT), only6 (of the enemy only results of 6 are critical), nc1 (one normal save if there is no cover save), fsl (Light terrain does not protect it with a Conceal order), rr [key, one | val | any | every (all or none)], sv better Save (-1 = worse), ddn more defence dice, crit5, cov additional cover save (2: or a critical one instead), nosat, obs, noobs,
              n2c so many normal successes become critical ones, f2s one fail becomes a normal success (2, 3 = only with so many fails, a second one is discarded), f2m so many fails become normal successes, noblast the weapon loses Blast, blast1 its Blast is 1" larger, ign6 so many D6 for each dice with damage: a 6 ignores it, once per attack (igT: another result, 5 = 5+), f2c with three successes a fail is discarded and a normal success becomes critical, no3 the enemy cannot retain results of 3, n3 one save of 3 counts (4: one of 4, 'any': one fail), d2c one normal save becomes critical, blk1 one save blocks like a better one (shooting), fwr { weapon rule: value } for the weapon of the enemy, nosho Shock has no effect on it, c2n the critical successes of the attacker become normal ones (shooting, what they caused stays),
              f1n one failed save becomes a normal one with no more than one rolled success, hf1 one dice of the enemy inflicts half damage (minimum 2), ls1 one success of the enemy inflicts 1 less damage, rip a block with a critical success also inflicts the Critical Dmg, cnt1 each normal success that the enemy resolves in a fight inflicts 1 damage on the enemy, fan6 like fan, but only with a successful D6 (rules/operative-abilities: abFanat), noprc, prcm Piercing 1 lower, shl Piercing 1 as Piercing Crits 1, bl2 blocks cancel two successes, duel, bs block before the normal order,
              l1 one normal success of the enemy inflicts 1 less damage (value: only from this Normal Dmg), nohot the weapon loses Hot, drn [name, from this Normal Dmg, D6 needed, 'n'] 1 damage less on a D6, fc1 the first critical strike +1 (fn1 normal one), as1 one defence dice is retained without rolling it, in addition to a cover save (2: as a critical success; asn with as1: so many normal ones), fs first strike of the attacker +1 (max. 7; 3 = +3 without a limit),
@@ -178,7 +178,7 @@ function rHit(side) {
     .map(([n, v]) => [v, n, `Hit ${v < 0 ? 'improved' : 'worsened'} by ${Math.abs(v)}`]);
 }
 function rAtk(side, w) {
-  const f = rAll(1 - side, 'fatk').map(x => x[1]);
+  const f = rVal(side, 'nostat') ? [] : rAll(1 - side, 'fatk').map(x => x[1]);
   if (FRM) return f;
   rList(side).forEach(e => {
     const x = rFx(e, side);
@@ -187,6 +187,8 @@ function rAtk(side, w) {
   return f;
 }
 /* changes of the Dmg stats of the weapon against the target tw: they come before everything that inflicts less damage (rDmg) */
+/* rules that lower a Dmg stat of the enemy weapon (all others: the weapon "inflicts less damage"); fx nostat ignores them */
+const DMGSTAT = ['Souldrain', 'Debilitating Irradiation', 'Balefire'];
 const rDmgUp = tw => rAll(1 - tw, 'dmg').map(([n, [a, b]]) => [n, -a, -b]);
 /* less damage for the target tw */
 function rDmg(p, tw, nd, cd) {

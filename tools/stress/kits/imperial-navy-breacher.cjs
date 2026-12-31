@@ -9,6 +9,7 @@ module.exports = ({ both }) => ({
   name: 'Imperial Navy Breachers',
   always: {
     Shield: x => x.op === 'nben' && x.fight && /^Shield bash/.test(x.w.n) && { blockTwo: 1 },
+    Emboldened: x => x.op === 'nbax' && x.fight && (x.acts || []).includes('chg') && { resist: { min: 3, on: 5 } },
     Machine: x => /^nb(ca|gh)$/.test(x.op) && ((x.fight && { atk: -9 }) || (x.shoot && x.def && { hide: 1 })),
   },
   effects: [

@@ -151,6 +151,7 @@ function weapon(row) {
      ignoreNormal          ignores one Normal Dmg attack dice     ignoreAny        ignores one attack dice
      halfFirst             the first strike against it is halved (rounded up, minimum 2)
      oneLess               one normal success inflicts 1 less in a fight
+     statLess [from, n, c] Dmg stats of the enemy weapon lower    noStat           its own Atk and Dmg stats cannot be lowered
      noAssist              enemy operatives cannot assist against it
      coverSave -1          Save stat better if it can retain a cover save (Take Cover)
      lurk                  in cover (Light terrain) unless near    moreCover        one more cover save, if any (not with improved ones)
@@ -202,7 +203,7 @@ function hitOf(side, assist) {
 function attackDice(side, o, dice, q) {
   const r = rulesOf(side, o.accurate),
     hit = hitOf(side, o.assist),
-    atk = Math.max(0, side.w.atk + total(side, 'atk')),
+    atk = Math.max(0, side.w.atk + (has(side, 'noStat') ? (side.mods || []).reduce((n, x) => n + Math.max(0, x.atk || 0), 0) : total(side, 'atk'))),
     auto = Math.min(atk, r.accurate),
     rolled = dice.slice(0, atk - auto);
   const crit = v => v === 6 || (v !== 1 && v >= hit && r.lethal && v >= r.lethal),
@@ -417,9 +418,13 @@ function shoot(s, q) {
 }
 /* damage of a normal and of a critical success against this target, before rolls and limits */
 function damageOf(att, def) {
-  let n = att.w.nd + total(att, 'dmg') + total(att, 'dmgN'),
-    c = att.w.cd + total(att, 'dmg') + total(att, 'dmgC');
-  if (has(def, 'dimmed')) (n = Math.max(1, n - 1)), (c = Math.max(1, c - 1));
+  /* dmg7: 1 more, to a maximum of 7 (Blood for the Blood God) */
+  const to7 = x => (has(att, 'dmg7') && x < 7 ? 1 : 0);
+  let n = att.w.nd + total(att, 'dmg') + total(att, 'dmgN') + to7(att.w.nd),
+    c = att.w.cd + total(att, 'dmg') + total(att, 'dmgC') + to7(att.w.cd);
+  const low = !has(att, 'noStat') && pick(def, 'statLess');
+  if (low) (n -= n >= low[0] ? low[1] : 0), (c -= c >= low[0] ? low[2] : 0);
+  if (has(def, 'dimmed') && !has(att, 'noStat')) (n = Math.max(1, n - 1)), (c = Math.max(1, c - 1));
   if (has(def, 'dmg4')) {
     if (n >= 4) n--;
     if (c >= 4) c--;

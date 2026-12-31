@@ -207,7 +207,7 @@ addTeam('inquisitorial-agent', {
     { n: 'Quarry', m: 's', r: 'a', if: c => hasTok(c.x, 'iqqu'), fx: { wr: { cea: 1 } } },
     { n: 'Quarry', m: 'f', r: 'ad', if: c => hasTok(c.x, 'iqqu'), fx: { wr: { cea: 1 } } },
     { n: 'Irrefutable Jurisdiction', key: 'iqij', m: 's', r: 'd', ploy: 1, vars: [['a', 'within 3" of an objective marker: re-roll one dice', { rr: ['iqij', 'one'] }], ['b', 'it contests that marker: re-roll all dice of one result', { rr: ['iqij', 'val'] }]] },
-    { n: "The Emperor's Will", m: 'sf', r: 'a', if: c => fpOn(c.a, "The Emperor's Will"), fx: { nohit: 1 } },
+    { n: "The Emperor's Will", m: 'sf', r: 'a', if: c => fpOn(c.a, "The Emperor's Will"), fx: { nohit: 1, nostat: 1 } },
     { n: 'Combat Daggers', m: 'f', r: 'ad', op: ['iqsp', 'iqsi', 'iqsw'], wp: '^combat dagger', fx: { atk: 1 } },
     { n: 'Armoured Bodysuits', m: 's', r: 'd', eq: 1, if: c => !!c.o && c.o.tpl !== 'iqts' && foeSv(c.s, c.o) === 5, fx: { n3: 4 } },
     { n: 'Denunciation', key: 'iqde', m: 's', r: 'a', if: c => !!iqTome(c.s, 'iqde'), ask: c => `the enemy operative is within 2" of ${iqTome(c.s, 'iqde').name}`, fx: { atk: 1 } },

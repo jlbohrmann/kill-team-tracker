@@ -11,7 +11,7 @@ module.exports = ({ both }) => ({
   always: {
     Repress: x => x.fight && /assault shield/.test(x.w.n) && (x.def ? { blockTwo: 1, firstResolve: 1 } : { blockTwo: 1 }),
     'Zealous Dedication': x => x.op === 'exca' && (x.def || x.fight) && { resist: { min: 3, on: 5 } },
-    'Engendered Focus': x => x.op === 'exca' && (x.att || x.fight) && { noInjury: 1, noWorse: 1 },
+    'Engendered Focus': x => x.op === 'exca' && (x.att || x.fight) && { noInjury: 1, noWorse: 1, noStat: 1 },
     'Stubborn Subjugator': x => x.op === 'exsu' && x.fight && { noInjury: 1, noWorse: 1 },
   },
   effects: [

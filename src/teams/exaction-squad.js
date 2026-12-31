@@ -153,7 +153,7 @@ addTeam('exaction-squad', {
     { n: 'Terminal Decree', m: 's', r: 'a', ploy: 1, ask: 'the target is within 6"', self: ['exgu'], fx: { wr: { bal: 1 } } },
     { n: 'Assault Shield', m: 's', r: 'd', op: ['expr'], if: c => loHas(c.o).includes('Dominator maul & assault shield'), fx: { sv: 1 } },
     { n: 'Zealous Dedication', m: 'sf', r: 'ad', op: ['exca'], if: c => !c.shoot || !!c.side, fx: { drn: ['Zealous Dedication', 3, 5] } },
-    { n: 'Engendered Focus', m: 'sf', r: 'ad', op: ['exca'], if: c => !c.shoot || !c.side, fx: { nohit: 1 } },
+    { n: 'Engendered Focus', m: 'sf', r: 'ad', op: ['exca'], if: c => !c.shoot || !c.side, fx: { nohit: 1, nostat: 1 } },
     { n: 'Stubborn Subjugator', m: 'f', r: 'ad', op: ['exsu'], fx: { nohit: 1 } },
     { n: 'Attack Pattern', m: 'f', r: 'ad', op: ['exdo'], if: c => hasTok(c.o, 'expg'), fx: { wr: { rel: 1 } } },
     { n: 'Attack Pattern', m: 's', r: 'd', op: ['exdo'], if: c => hasTok(c.o, 'expd'), fx: { sv: 1 } },
